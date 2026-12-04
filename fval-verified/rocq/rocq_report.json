@@ -1,0 +1,96 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "rocq_version": "The Rocq Prover, version 9.3.0",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 48.489,
+  "admitted_count": 0,
+  "zero_custom_axioms": true,
+  "zero_obj_magic": true,
+  "assumptions_checked": 160,
+  "closed_under_global_context_count": 92,
+  "stdlib_reals_only_count": 68,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "unexpected_axioms": [],
+  "theorem_count": 199,
+  "lemma_count": 246,
+  "total_proved_statements": 445,
+  "theorems_by_file": {
+    "FvalFloat.v": 39,
+    "FvalSpec.v": 32,
+    "FvalLattice.v": 9,
+    "FvalArith.v": 22,
+    "FvalBackward.v": 15,
+    "FvalCast.v": 22,
+    "NegativeWitnesses.v": 10,
+    "FvalApi.v": 4,
+    "CompCertFloatsSpec.v": 0,
+    "FvalCompCertBridge.v": 46,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "FvalFloat.v": 96,
+    "FvalSpec.v": 1,
+    "FvalLattice.v": 8,
+    "FvalArith.v": 19,
+    "FvalBackward.v": 43,
+    "FvalCast.v": 6,
+    "NegativeWitnesses.v": 10,
+    "FvalApi.v": 0,
+    "CompCertFloatsSpec.v": 63,
+    "FvalCompCertBridge.v": 0,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 11036,
+  "rocq_loc_by_file": {
+    "FvalFloat.v": 2823,
+    "FvalSpec.v": 638,
+    "FvalLattice.v": 445,
+    "FvalArith.v": 1420,
+    "FvalBackward.v": 1951,
+    "FvalCast.v": 768,
+    "NegativeWitnesses.v": 571,
+    "FvalApi.v": 285,
+    "CompCertFloatsSpec.v": 1023,
+    "FvalCompCertBridge.v": 624,
+    "Extract.v": 488
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "float_shim.ml": 361,
+    "float_shim_stubs.c": 125,
+    "extracted/fval_core_rocq.ml": 1605,
+    "extracted/fval_core_rocq.mli": 325
+  },
+  "negative_witnesses": {
+    "refute_buggy_backward_cast_d2s": "refuted",
+    "refute_buggy_backward_cast_d2s_pos_inf": "refuted",
+    "refute_buggy_backward_add": "refuted",
+    "refute_buggy_backward_sub": "refuted"
+  },
+  "compcert_bridge": {
+    "mode": "mirrored_compcert_3_17_floats",
+    "upstream_reference": "CompCert 3.17 lib/Floats.v & lib/IEEE754_extra.v (Float binary64 & Float32 binary32 over Flocq IEEE754.Binary; coq-compcert unavailable on Rocq 9.3.0 / OCaml 5.5)",
+    "formats_covered": [
+      "Float32 (binary32)",
+      "Float (binary64)"
+    ],
+    "bridge_theorem_count": 46,
+    "spec_lemma_count": 63,
+    "zero_custom_axioms": true
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "extracted_files": [
+    "extracted/fval_core_rocq.ml",
+    "extracted/fval_core_rocq.mli",
+    "zarith_shim.ml",
+    "float_shim.ml",
+    "float_shim_stubs.c"
+  ]
+}
