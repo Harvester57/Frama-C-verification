@@ -397,7 +397,7 @@ Definition gamma_rm (st : rich_model) (M : mem) : Prop :=
   | RMTop => True
   | RMMap nb bl dead =>
       Mem.nextblock M = nb /\
-      forall b rb, bl_find b bl = Some rb ->
+      forall b rb, In (b, rb) bl ->
         0 < b /\ Plt (Z.to_pos b) nb /\ gamma_block dead M b rb
   end.
 
