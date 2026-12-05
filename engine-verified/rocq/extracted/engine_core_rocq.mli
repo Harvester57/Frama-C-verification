@@ -2649,6 +2649,10 @@ val ts_store_val : type0 -> cval -> v_or_uninit option
 
 val ts_store : actx -> expr -> location -> cval -> model -> model
 
+val ts_write_status : actx -> expr -> location -> model -> alarm_status
+
+val ts_alarm1 : Zarith_shim.z -> alarm_status -> alarmset
+
 val ts_assign :
   eval_ops -> actx -> Zarith_shim.z -> expr -> expr -> abs_state -> abs_out
 

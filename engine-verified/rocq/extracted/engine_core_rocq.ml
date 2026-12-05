@@ -11740,6 +11740,31 @@ let ts_store ax a1 loc cv mem0 = match mem0 with
   else MTop
 | x -> x
 
+(** val ts_write_status :
+    actx -> expr -> location -> model -> alarm_status **)
+
+let ts_write_status ax a1 loc = function
+| MTop -> STUnknown
+| _ ->
+  if ts_lvalue_full ax.ax_cenv a1
+  then (match access_mode (typeof a1) with
+        | By_value chunk ->
+          if (&&)
+               (ts_loc_size_is loc
+                 (Zarith_shim.z_mul (Zarith_shim.z_2p (Zarith_shim.z_2p
+                   (Zarith_shim.z_2p Zarith_shim.z_one))) (size_chunk chunk)))
+               (loc_is_valid ax.ax_menv AKWrite loc)
+          then STTrue
+          else STUnknown
+        | _ -> STUnknown)
+  else STUnknown
+
+(** val ts_alarm1 : Zarith_shim.z -> alarm_status -> alarmset **)
+
+let ts_alarm1 key s = match s with
+| STTrue -> ASJust []
+| _ -> ASJust ((key, s) :: [])
+
 (** val ts_assign :
     eval_ops -> actx -> Zarith_shim.z -> expr -> expr -> abs_state -> abs_out **)
 
@@ -11749,7 +11774,13 @@ let ts_assign ops ax site a1 a2 st = match st with
   let rl = ops.ev_lvalue ax site a1 st in
   let rv = ops.ev_expr ax site a2 st in
   let rc = ops.ev_cast ax site (typeof a2) (typeof a1) (fst rv) in
-  let als = ts_as_join (snd rl) (ts_as_join (snd rv) (snd rc)) in
+  let alw =
+    ts_alarm1 (alarm_key AKMemoryAccess site)
+      (ts_write_status ax a1 (fst rl) mem0)
+  in
+  let als =
+    ts_as_join (snd rl) (ts_as_join (snd rv) (ts_as_join (snd rc) alw))
+  in
   out_normal (ASState (tm, (ts_store ax a1 (fst rl) (fst rc) mem0),
     (ts_as_join al als))) als
 

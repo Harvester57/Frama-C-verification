@@ -8,7 +8,8 @@
     - Section 1: expression, lvalue, cast and condition soundness, and
       definedness;
     - Section 2: progress ("no alarm implies defined") for division, modulo,
-      shifts and 32-bit loads;
+      shifts and 32-bit loads (the progress theorem for stores is in
+      Section 5);
     - Section 3: statement soundness for every [Clight.statement] and its
       per-outcome corollaries;
     - Section 4: the loop invariant contains every loop-head state of
@@ -28,9 +29,13 @@
     assigned, stored or returned is defined, and (4) the progress theorems
     of Section 2 apply to the guarded operations.  It does NOT exclude the
     top loop invariant of an exhausted fixpoint fuel (a loop whose body
-    raises no alarm from [abs_top] keeps an empty alarm set), and the engine
-    raises no alarm for writes: the validity of assignment targets is not
-    covered by any alarm. *)
+    raises no alarm from [abs_top] keeps an empty alarm set; such a body
+    performs no assignment, since every assignment from a top memory raises
+    the write alarm).  Writes are covered: an assignment raises the
+    [AKMemoryAccess] alarm of its site unless its target is surely valid
+    for writing ([TransferStmt.ts_write_status]), and
+    [exec_assign_clight_no_alarm_progress] (Section 5) turns the absence of
+    that alarm into a defined [Mem.storev]. *)
 
 From Stdlib Require Import ZArith List Bool Lia.
 From compcert.lib Require Import Coqlib Maps Integers.
@@ -534,7 +539,8 @@ Fixpoint alarm_free (ax : actx) (hints : list Z) (wfuel nfuel : nat) (site : Z)
           only_true (snd (ev_expr gops ax site a2 st)) = true /\
           only_true
             (snd (ev_cast gops ax site (typeof a2) (typeof a1)
-                    (fst (ev_expr gops ax site a2 st)))) = true
+                    (fst (ev_expr gops ax site a2 st)))) = true /\
+          ts_write_status ax a1 (fst (ev_lvalue gops ax site a1 st)) (as_mem st) = STTrue
       | Sset _ a => only_true (snd (ev_expr gops ax site a st)) = true
       | Ssequence s1 s2 =>
           alarm_free ax hints wfuel nfuel (2 * site) s1 st /\
@@ -595,9 +601,18 @@ Proof.
     destruct (Hwl ax site a1 _ Wax Wst) as [_ W4].
     destruct (Hwc ax site (typeof a2) (typeof a1) _ Wax W1) as [_ W6].
     apply cb_only_true_join in H;
-      [| exact W4 | apply ts_as_join_wf; assumption].
-    destruct H as [H1 H]. apply cb_only_true_join in H; [| exact W2 | exact W6].
-    destruct H as [H2 H3]. cbn [alarm_free]. split; [exact H1 |]. split; assumption.
+      [| exact W4
+       | apply ts_as_join_wf; [exact W2 |];
+         apply ts_as_join_wf; [exact W6 | apply ts_alarm1_wf]].
+    destruct H as [H1 H]. apply cb_only_true_join in H;
+      [| exact W2 | apply ts_as_join_wf; [exact W6 | apply ts_alarm1_wf]].
+    destruct H as [H2 H]. apply cb_only_true_join in H;
+      [| exact W6 | apply ts_alarm1_wf].
+    destruct H as [H3 H4].
+    pose proof (AlarmsetSpec.as_only_true_find _ (alarm_key AKMemoryAccess site) H4) as H5.
+    rewrite ts_alarm1_find in H5.
+    cbn [alarm_free as_mem]. split; [exact H1 |]. split; [exact H2 |].
+    split; [exact H3 | exact H5].
   - (* Sset *)
     unfold ts_set, out_normal in H. cbn [ao_alarms] in H. cbv zeta in H. exact H.
   - (* Scall *) simpl in H. discriminate H.
@@ -686,7 +701,10 @@ Proof.
 Qed.
 
 (** Under the zero-alarm premise, the right-hand side of a memory
-    assignment is defined, and so is the stored (cast) value. *)
+    assignment is defined, and so is the stored (cast) value; the lvalue
+    evaluation raised no alarm and the target is surely valid for writing
+    (see [exec_assign_clight_no_alarm_progress] for the CompCert
+    consequence). *)
 Theorem alarm_free_Sassign_defined :
   forall ge ax hints wfuel nfuel site a1 a2 st e le m v2 v,
     wf_actx ax -> wf_state ax st -> ctx_ok ge ax e ->
@@ -698,18 +716,99 @@ Theorem alarm_free_Sassign_defined :
     CvalCompCertBridge.gamma_cc_val engine_bm (sg_of_type (typeof a2))
       (fst (ev_expr eops ax site a2 st)) v2 /\
     (forall k, as_find k (snd (ev_expr eops ax site a2 st)) = STTrue) /\
-    (forall k, as_find k (snd (ev_lvalue eops ax site a1 st)) = STTrue).
+    (forall k, as_find k (snd (ev_lvalue eops ax site a1 st)) = STTrue) /\
+    ts_write_status ax a1 (fst (ev_lvalue gops ax site a1 st)) (as_mem st) = STTrue.
 Proof.
   intros ge ax hints wfuel nfuel site a1 a2 st e le m v2 v Wax Wst Hctx G Haf Hev Hc.
   destruct st as [| tm mem al]; [contradiction |]. cbn [alarm_free] in Haf.
-  destruct Haf as (Hl & He & _).
+  destruct Haf as (Hl & He & _ & Hw).
   pose proof (cb_guard_expr_true ax site a2 _ (alarm_key AKInitialization site) He) as Hi.
-  split; [| split; [| split]].
+  split; [| split; [| split; [| split; [| exact Hw]]]].
   - exact (eval_expr_clight_defined ge ax site _ e le m a2 v2 Wax Wst Hctx G Hev Hi).
   - exact (eval_expr_clight_sound_defined ge ax site _ e le m a2 v2 Wax Wst Hctx G Hev Hi).
   - intros k. exact (cb_guard_expr_true ax site a2 _ k He).
   - intros k. apply ts_guard_alarms_true.
     exact (AlarmsetSpec.as_only_true_find _ k Hl).
+Qed.
+
+(** Stores.  When the [AKMemoryAccess] alarm of the site is [STTrue] in
+    the alarms accumulated by the analysis of [a1 = a2] (in particular
+    when they are all [STTrue]), the type of [a1] is stored by value with
+    chunk [chunk] (any chunk: integers of every width, pointers, floats),
+    and [a1] evaluates to an aligned location in a valid block whose range
+    does not wrap around the address space (the side condition of
+    CompCert's [Mem.storev]), then the abstract memory is not [MTop], the
+    lvalue is not a bitfield, the access is valid for writing and the
+    store of every value is defined: [assign_loc] holds.  Alignment and
+    block validity are not tracked by the memory model and are premises,
+    as for loads. *)
+Theorem exec_assign_clight_no_alarm_progress :
+  forall ge ax hints wfuel nfuel site a1 a2 st e le m blk ofs bf chunk,
+    wf_actx ax -> wf_state ax st -> ctx_ok ge ax e ->
+    gamma_state ax st (mk_conc e le m) ->
+    Clight.eval_lvalue ge e le m a1 blk ofs bf ->
+    Mem.valid_block m blk ->
+    access_mode (typeof a1) = By_value chunk ->
+    (align_chunk chunk | Ptrofs.unsigned ofs) ->
+    Ptrofs.unsigned ofs + size_chunk chunk <= Ptrofs.modulus ->
+    as_find (alarm_key AKMemoryAccess site)
+      (ao_alarms (transfer_stmt eops ax hints wfuel nfuel site (Sassign a1 a2) st))
+    = STTrue ->
+    as_mem st <> MTop /\
+    bf = Full /\
+    Mem.valid_access m chunk blk (Ptrofs.unsigned ofs) Writable /\
+    forall v, exists m',
+      Mem.storev chunk m (Vptr blk ofs) v = Some m' /\
+      assign_loc ge (typeof a1) m blk ofs bf v m'.
+Proof.
+  intros ge ax hints wfuel nfuel site a1 a2 st e le m blk ofs bf chunk
+    Wax Wst Hctx G Hlv Hvb Hacc Hal Hno H.
+  destruct st as [| tm mem al]; [contradiction |].
+  unfold transfer_stmt in H. cbn [transfer_stmt_g] in H.
+  apply ts_assign_write_alarm_true in H;
+    [| apply ts_guard_ops_wf | exact Wax | exact Wst].
+  destruct (ts_guard_ops_sound eops EvalExprs.engine_eval_ops_sound)
+    as (_ & Hls & _).
+  destruct (Hls ge ax site _ e le m a1 blk ofs bf Wax Wst Hctx G Hlv) as (Wl & _ & Gl).
+  destruct G as [_ Gm]. cbn [cc_mem] in Gm.
+  destruct (ts_write_status_valid ax a1 _ mem m blk (Ptrofs.unsigned ofs) chunk
+              Wl Gm Gl Hvb Hacc Hal H) as (Hnt & Hfull & VA).
+  rewrite (proj1 Hctx) in Hfull.
+  pose proof (ts_lvalue_full_sound _ _ _ _ _ _ _ _ Hlv Hfull) as Hbf. subst bf.
+  split; [exact Hnt |]. split; [reflexivity |]. split; [exact VA |].
+  intros v.
+  destruct (Mem.valid_access_store m chunk blk (Ptrofs.unsigned ofs) v VA) as [m' Hm'].
+  assert (Hsv : Mem.storev chunk m (Vptr blk ofs) v = Some m').
+  { cbn [Mem.storev].
+    destruct (zle (Ptrofs.unsigned ofs + size_chunk chunk) Ptrofs.modulus) as [_ | Hc];
+      [exact Hm' | contradiction]. }
+  exists m'. split; [exact Hsv |].
+  eapply assign_loc_value; eassumption.
+Qed.
+
+(** The same with the zero-alarm premise in the [as_only_true] form. *)
+Theorem exec_assign_clight_only_true_progress :
+  forall ge ax hints wfuel nfuel site a1 a2 st e le m blk ofs bf chunk,
+    wf_actx ax -> wf_state ax st -> ctx_ok ge ax e ->
+    gamma_state ax st (mk_conc e le m) ->
+    Clight.eval_lvalue ge e le m a1 blk ofs bf ->
+    Mem.valid_block m blk ->
+    access_mode (typeof a1) = By_value chunk ->
+    (align_chunk chunk | Ptrofs.unsigned ofs) ->
+    Ptrofs.unsigned ofs + size_chunk chunk <= Ptrofs.modulus ->
+    AlarmsetSpec.as_only_true
+      (ao_alarms (transfer_stmt eops ax hints wfuel nfuel site (Sassign a1 a2) st))
+    = true ->
+    forall v, exists m',
+      Mem.storev chunk m (Vptr blk ofs) v = Some m' /\
+      assign_loc ge (typeof a1) m blk ofs bf v m'.
+Proof.
+  intros ge ax hints wfuel nfuel site a1 a2 st e le m blk ofs bf chunk
+    Wax Wst Hctx G Hlv Hvb Hacc Hal Hno H.
+  exact (proj2 (proj2 (proj2
+           (exec_assign_clight_no_alarm_progress ge ax hints wfuel nfuel site a1 a2 st
+              e le m blk ofs bf chunk Wax Wst Hctx G Hlv Hvb Hacc Hal Hno
+              (AlarmsetSpec.as_only_true_find _ _ H))))).
 Qed.
 
 (** Under the zero-alarm premise, no unsupported statement is analyzed

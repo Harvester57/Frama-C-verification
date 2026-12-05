@@ -36,6 +36,7 @@ From OffsetmapVerified Require Import OffsetmapCompCertBridge.
 From CvalueVerified Require CvalTypes CvalApi CvalSpec CvalLattice.
 From CvalueVerified Require CvalForwardBackward CvalCompCertBridge CvalOffsetmapBridge.
 From ModelVerified Require Import ModelTypes LmapModel ModelCompCertBridge.
+From ModelVerified Require LocationsSpec.
 From EngineVerified Require Import EngineTypes.
 
 Import ListNotations.
@@ -1415,6 +1416,102 @@ Proof.
       exact (ts_int_only_sound _ _ _ Eio Gv).
 Qed.
 
+(** Status of the [Memory_access] (for writing) alarm of the assignment
+    [a1 = ...] where [loc] describes the address of [a1]: [STTrue] only
+    when the abstract memory is not [MTop] (the top memory describes
+    memories that do not match the base environment), the lvalue is not a
+    bitfield, its type is stored by value with some chunk, the size of the
+    location is the size of that chunk, and the location is surely valid
+    for writing in the base environment ([LocationsSpec.loc_is_valid] with
+    [AKWrite]: every base is writable and every offset in bounds).  Every
+    other case (read-only base, possibly out-of-bounds or invalid offset,
+    top location, size mismatch, by-copy / by-reference / bitfield
+    assignment, top memory) is [STUnknown]; [STFalse] is never produced. *)
+Definition ts_write_status (ax : actx) (a1 : expr) (loc : location) (mem : model)
+  : alarm_status :=
+  match mem with
+  | MTop => STUnknown
+  | _ =>
+      if ts_lvalue_full (ax_cenv ax) a1
+      then
+        match access_mode (typeof a1) with
+        | By_value chunk =>
+            if ts_loc_size_is loc (8 * size_chunk chunk)
+               && LocationsSpec.loc_is_valid (ax_menv ax) AKWrite loc
+            then STTrue
+            else STUnknown
+        | _ => STUnknown
+        end
+      else STUnknown
+  end.
+
+(** The canonical alarm set holding one alarm. *)
+Definition ts_alarm1 (key : Z) (s : alarm_status) : alarmset :=
+  match s with
+  | STTrue => ASJust []
+  | _ => ASJust [(key, s)]
+  end.
+
+Lemma ts_alarm1_wf : forall key s, wf_alarmset (ts_alarm1 key s).
+Proof.
+  intros key s. destruct s; cbn [ts_alarm1]; try exact wf_alarmset_none;
+    (split; [exact I | constructor; [cbn; discriminate | constructor]]).
+Qed.
+
+Lemma ts_alarm1_find : forall key s, as_find key (ts_alarm1 key s) = s.
+Proof.
+  intros key s. destruct s; cbn [ts_alarm1]; unfold as_find; cbn [as_get am_find];
+    try rewrite Z.eqb_refl; reflexivity.
+Qed.
+
+Lemma ts_status_join_true : forall a b,
+  ts_status_join a b = STTrue -> a = STTrue /\ b = STTrue.
+Proof. intros [] [] H; cbn in H; try discriminate H; split; reflexivity. Qed.
+
+(** A write whose alarm status is [STTrue] is a valid CompCert access:
+    the block of the lvalue is writable on the whole range of the chunk.
+    Alignment is not tracked by the memory model and is a premise. *)
+Lemma ts_write_status_valid : forall ax a1 loc mem m blk ofs chunk,
+  wf_loc loc ->
+  gamma_mem (ax_menv ax) mem m ->
+  gamma_loc loc (Z.pos blk) (8 * ofs) ->
+  Mem.valid_block m blk ->
+  access_mode (typeof a1) = By_value chunk ->
+  (align_chunk chunk | ofs) ->
+  ts_write_status ax a1 loc mem = STTrue ->
+  mem <> MTop /\
+  ts_lvalue_full (ax_cenv ax) a1 = true /\
+  Mem.valid_access m chunk blk ofs Writable.
+Proof.
+  intros ax a1 loc mem m blk ofs chunk Wl Gm Gl Hvb Hacc Hal H.
+  assert (Hnt : mem <> MTop) by (intros E; subst mem; discriminate H).
+  assert (H' : (if ts_lvalue_full (ax_cenv ax) a1
+                then
+                  match access_mode (typeof a1) with
+                  | By_value chunk =>
+                      if ts_loc_size_is loc (8 * size_chunk chunk)
+                         && LocationsSpec.loc_is_valid (ax_menv ax) AKWrite loc
+                      then STTrue
+                      else STUnknown
+                  | _ => STUnknown
+                  end
+                else STUnknown) = STTrue)
+    by (destruct mem; [exact H | contradiction | exact H]).
+  clear H. split; [exact Hnt |].
+  destruct (ts_lvalue_full (ax_cenv ax) a1); [| discriminate H'].
+  split; [reflexivity |]. rewrite Hacc in H'.
+  destruct (ts_loc_size_is loc (8 * size_chunk chunk)) eqn:Es; [| discriminate H'].
+  destruct (LocationsSpec.loc_is_valid (ax_menv ax) AKWrite loc) eqn:Ev;
+    [| discriminate H'].
+  apply ts_loc_size_is_sound in Es.
+  destruct (gamma_mem_inv _ _ _ Gm) as [E | (cs & _ & B & C & _)]; [contradiction |].
+  assert (Hlive : cs_live cs (Z.pos blk) = true) by (apply C; [lia | exact Hvb]).
+  destruct (compcert_loc_is_valid_valid_access (ax_menv ax) m cs AKWrite loc (Z.pos blk)
+              ofs chunk (or_intror eq_refl) B Wl Ev Es Gl ltac:(lia) Hlive Hal)
+    as [VA _].
+  exact VA.
+Qed.
+
 Definition ts_assign (ops : eval_ops) (ax : actx) (site : Z) (a1 a2 : expr)
   (st : abs_state) : abs_out :=
   match st with
@@ -1423,7 +1520,9 @@ Definition ts_assign (ops : eval_ops) (ax : actx) (site : Z) (a1 a2 : expr)
       let rl := ev_lvalue ops ax site a1 st in
       let rv := ev_expr ops ax site a2 st in
       let rc := ev_cast ops ax site (typeof a2) (typeof a1) (fst rv) in
-      let als := ts_as_join (snd rl) (ts_as_join (snd rv) (snd rc)) in
+      let alw :=
+        ts_alarm1 (alarm_key AKMemoryAccess site) (ts_write_status ax a1 (fst rl) mem) in
+      let als := ts_as_join (snd rl) (ts_as_join (snd rv) (ts_as_join (snd rc) alw)) in
       out_normal
         (ASState tm (ts_store ax a1 (fst rl) (fst rc) mem) (ts_as_join al als))
         als
@@ -1438,16 +1537,48 @@ Proof.
   destruct (He ax site a2 _ Wax Wst) as [W1 W2].
   destruct (Hl ax site a1 _ Wax Wst) as [W3 W4].
   destruct (Hc ax site (typeof a2) (typeof a1) _ Wax W1) as [W5 W6].
-  destruct Wst as (T1 & T2 & T3). unfold ts_assign.
+  destruct Wst as (T1 & T2 & T3). unfold ts_assign. cbv zeta.
   assert (Wals : wf_alarmset
             (ts_as_join (snd (ev_lvalue ops ax site a1 (ASState tm mem al)))
                (ts_as_join (snd (ev_expr ops ax site a2 (ASState tm mem al)))
-                  (snd (ev_cast ops ax site (typeof a2) (typeof a1)
-                          (fst (ev_expr ops ax site a2 (ASState tm mem al)))))))).
-  { apply ts_as_join_wf; [exact W4 |]. apply ts_as_join_wf; assumption. }
+                  (ts_as_join
+                     (snd (ev_cast ops ax site (typeof a2) (typeof a1)
+                             (fst (ev_expr ops ax site a2 (ASState tm mem al)))))
+                     (ts_alarm1 (alarm_key AKMemoryAccess site)
+                        (ts_write_status ax a1
+                           (fst (ev_lvalue ops ax site a1 (ASState tm mem al))) mem)))))).
+  { apply ts_as_join_wf; [exact W4 |]. apply ts_as_join_wf; [exact W2 |].
+    apply ts_as_join_wf; [exact W6 | apply ts_alarm1_wf]. }
   apply out_normal_wf; [| exact Wals].
   apply wf_state_as; [exact T1 | | apply ts_as_join_wf; assumption].
   apply ts_store_wf; assumption.
+Qed.
+
+(** The write alarm is part of the alarms accumulated by the assignment:
+    when the [AKMemoryAccess] alarm of the site is [STTrue] in the alarms
+    of the statement, the write status is [STTrue]. *)
+Lemma ts_assign_write_alarm_true : forall ops ax site a1 a2 tm mem al,
+  eval_ops_wf ops -> wf_actx ax -> wf_state ax (ASState tm mem al) ->
+  as_find (alarm_key AKMemoryAccess site)
+    (ao_alarms (ts_assign ops ax site a1 a2 (ASState tm mem al))) = STTrue ->
+  ts_write_status ax a1 (fst (ev_lvalue ops ax site a1 (ASState tm mem al))) mem = STTrue.
+Proof.
+  intros ops ax site a1 a2 tm mem al (He & Hl & Hc & _) Wax Wst H.
+  destruct (He ax site a2 _ Wax Wst) as [W1 W2].
+  destruct (Hl ax site a1 _ Wax Wst) as [W3 W4].
+  destruct (Hc ax site (typeof a2) (typeof a1) _ Wax W1) as [W5 W6].
+  unfold ts_assign, out_normal in H. cbn [ao_alarms] in H. cbv zeta in H.
+  rewrite ts_as_join_find in H;
+    [| exact W4
+     | apply ts_as_join_wf; [exact W2 |];
+       apply ts_as_join_wf; [exact W6 | apply ts_alarm1_wf]].
+  apply ts_status_join_true in H. destruct H as [_ H].
+  rewrite ts_as_join_find in H;
+    [| exact W2 | apply ts_as_join_wf; [exact W6 | apply ts_alarm1_wf]].
+  apply ts_status_join_true in H. destruct H as [_ H].
+  rewrite ts_as_join_find in H; [| exact W6 | apply ts_alarm1_wf].
+  apply ts_status_join_true in H. destruct H as [_ H].
+  rewrite ts_alarm1_find in H. exact H.
 Qed.
 
 Lemma ts_assign_sound : forall ops ge ax site a1 a2 st e le m blk ofs bf v2 v m',

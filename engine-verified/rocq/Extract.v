@@ -154,7 +154,7 @@ Print Assumptions EngineApi.api_as_is_included_sound.
 Print Assumptions EngineApi.api_as_union_find.
 Print Assumptions EngineApi.api_obs_cval_int_sound.
 
-(* ClightBridge.v (30 theorems) *)
+(* ClightBridge.v (32 theorems) *)
 Print Assumptions ClightBridge.eval_expr_clight_sound.
 Print Assumptions ClightBridge.eval_expr_clight_defined.
 Print Assumptions ClightBridge.eval_expr_clight_sound_defined.
@@ -177,6 +177,8 @@ Print Assumptions ClightBridge.ts_as_join_union_find.
 Print Assumptions ClightBridge.transfer_stmt_only_true_alarm_free.
 Print Assumptions ClightBridge.alarm_free_Sset_defined.
 Print Assumptions ClightBridge.alarm_free_Sassign_defined.
+Print Assumptions ClightBridge.exec_assign_clight_no_alarm_progress.
+Print Assumptions ClightBridge.exec_assign_clight_only_true_progress.
 Print Assumptions ClightBridge.alarm_free_supported.
 Print Assumptions ClightBridge.analyze_stmt_zero_alarm_safe.
 Print Assumptions ClightBridge.analyze_stmt_zero_alarm_safe_none.
