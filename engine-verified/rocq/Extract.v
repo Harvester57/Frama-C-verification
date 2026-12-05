@@ -6,7 +6,7 @@ From Flocq Require Import IEEE754.BinarySingleNaN.
 From IvalVerified Require Import IvalSpec.
 From FvalVerified Require Import FvalFloat FvalSpec.
 From CvalueVerified Require Import IvalUnified.
-From EngineVerified Require EngineTypes AlarmsetSpec EvalExprs TransferStmt EngineApi ClightBridge.
+From EngineVerified Require EngineTypes AlarmsetSpec EvalExprs TransferStmt EngineApi ClightBridge NegativeWitnesses.
 
 (** ========================================================================= *)
 (** Axiom audit: every top-level [Theorem] of every engine-verified file.     *)
@@ -187,6 +187,20 @@ Print Assumptions ClightBridge.api_init_mem_fresh_gamma.
 Print Assumptions ClightBridge.api_init_state_gamma_fresh.
 Print Assumptions ClightBridge.api_init_mem_store_gamma.
 Print Assumptions ClightBridge.gamma_state_inhabited_example.
+
+(* NegativeWitnesses.v (12 theorems) *)
+Print Assumptions NegativeWitnesses.buggy_alarmset_combine_noncanonical_witness.
+Print Assumptions NegativeWitnesses.refute_buggy_alarmset_combine_noncanonical_is_empty.
+Print Assumptions NegativeWitnesses.refute_buggy_alarmset_combine_noncanonical_equal.
+Print Assumptions NegativeWitnesses.refute_buggy_alarmset_combine_noncanonical.
+Print Assumptions NegativeWitnesses.fixed_alarmset_combine_noncanonical_satisfies_spec.
+Print Assumptions NegativeWitnesses.fixed_alarmset_combine_noncanonical_witness.
+Print Assumptions NegativeWitnesses.precond_alarmset_combine_inconsistent_total.
+Print Assumptions NegativeWitnesses.buggy_stale_status_after_tuning_revert_witness.
+Print Assumptions NegativeWitnesses.refute_buggy_stale_status_after_tuning_revert.
+Print Assumptions NegativeWitnesses.buggy_stale_status_without_revert_is_fresh.
+Print Assumptions NegativeWitnesses.fixed_stale_status_after_tuning_revert_satisfies_spec.
+Print Assumptions NegativeWitnesses.fixed_stale_status_after_tuning_revert_witness.
 
 (** ========================================================================= *)
 (** Native OCaml + Zarith_shim + Float_shim extraction directives             *)
