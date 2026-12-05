@@ -223,8 +223,11 @@ Definition gamma_val (sg : bool) (cv : CvalTypes.cval) (v : val) : Prop :=
 Definition gamma_val_ty (ty : type) (cv : CvalTypes.cval) (v : val) : Prop :=
   gamma_val (sg_of_type ty) cv v.
 
+(** A bound temporary holds a defined value: [Sset] binds a temporary only
+    when the assigned value is surely not [Vundef] (see
+    [ev_expr_defined]), and unbinds it otherwise. *)
 Definition gamma_tval (tv : tval) (v : val) : Prop :=
-  gamma_val (tv_signed tv) (tv_val tv) v.
+  CvalCompCertBridge.gamma_cc_val engine_bm (tv_signed tv) (tv_val tv) v.
 
 Definition gamma_temps (tm : temp_map) (le : Clight.temp_env) : Prop :=
   forall id tv v,
@@ -353,8 +356,19 @@ Definition ev_reduce_sound (ops : eval_ops) : Prop :=
     wf_state ax (ev_reduce ops ax b a st) /\
     gamma_state ax (ev_reduce ops ax b a st) (mk_conc e le m).
 
+(** Definedness: when the [AKInitialization] alarm of the site is [STTrue]
+    in the alarms returned for an expression, its value is not [Vundef]. *)
+Definition ev_expr_defined (ops : eval_ops) : Prop :=
+  forall ge ax site st e le m a v,
+    wf_actx ax -> wf_state ax st -> ctx_ok ge ax e ->
+    gamma_state ax st (mk_conc e le m) ->
+    Clight.eval_expr ge e le m a v ->
+    as_find (alarm_key AKInitialization site) (snd (ev_expr ops ax site a st)) = STTrue ->
+    v <> Vundef.
+
 Definition eval_ops_sound (ops : eval_ops) : Prop :=
-  ev_expr_sound ops /\ ev_lvalue_sound ops /\ ev_cast_sound ops /\ ev_reduce_sound ops.
+  ev_expr_sound ops /\ ev_lvalue_sound ops /\ ev_cast_sound ops /\
+  ev_reduce_sound ops /\ ev_expr_defined ops.
 
 (** ========================================================================= *)
 (** Section 5: Basic facts                                                    *)
