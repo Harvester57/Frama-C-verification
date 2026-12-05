@@ -5,6 +5,7 @@ From Corelib Require BinNums.PosDef BinNums.NatDef.
 From ModelVerified Require Import
   ModelTypes MemoryZone LocationsSpec LmapBitwise LmapModel ModelApi.
 From ModelVerified Require ModelCompCertBridge.
+From ModelVerified Require NegativeWitnesses.
 
 (** ========================================================================= *)
 (** Axiom audit: every top-level [Theorem] of every model-verified file.      *)
@@ -324,6 +325,25 @@ Print Assumptions ModelCompCertBridge.compcert_loc_is_valid_range_perm.
 Print Assumptions ModelCompCertBridge.compcert_loc_is_valid_valid_access.
 Print Assumptions ModelCompCertBridge.compcert_byte_overlap_loc_overlaps.
 Print Assumptions ModelCompCertBridge.compcert_shared_byte_z_valid_intersects.
+
+(* NegativeWitnesses.v (16 theorems: refutations of Frama-C 34.0~beta defects
+   and the matching fixed-specification theorems) *)
+Print Assumptions NegativeWitnesses.refute_buggy_zone_of_bases_extra_bit.
+Print Assumptions NegativeWitnesses.fixed_zone_of_bases_extra_bit_satisfies_spec.
+Print Assumptions NegativeWitnesses.fixed_zone_of_bases_extra_bit_witness.
+Print Assumptions NegativeWitnesses.refute_buggy_lmap_add_binding_exact_multibase.
+Print Assumptions NegativeWitnesses.fixed_lmap_add_binding_exact_multibase_satisfies_spec.
+Print Assumptions NegativeWitnesses.fixed_lmap_add_binding_exact_multibase_witness.
+Print Assumptions NegativeWitnesses.refute_buggy_locations_overlaps_partial_prefix.
+Print Assumptions NegativeWitnesses.fixed_locations_overlaps_partial_prefix_satisfies_spec.
+Print Assumptions NegativeWitnesses.fixed_locations_overlaps_partial_prefix_witness.
+Print Assumptions NegativeWitnesses.refute_buggy_lmap_bitwise_find_bottom_top_zone.
+Print Assumptions NegativeWitnesses.fixed_lmap_bitwise_find_bottom_top_zone_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_lmap_bitwise_add_binding_bottom_top_zone.
+Print Assumptions NegativeWitnesses.fixed_lmap_bitwise_add_binding_bottom_top_zone_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_lmap_paste_offsetmap_invalid_not_bottom.
+Print Assumptions NegativeWitnesses.fixed_lmap_paste_offsetmap_invalid_not_bottom_satisfies_spec.
+Print Assumptions NegativeWitnesses.fixed_lmap_paste_offsetmap_agrees_with_add_binding.
 
 (** ========================================================================= *)
 (** Native OCaml + Zarith_shim extraction directives                          *)

@@ -1,0 +1,125 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 48.398,
+  "admitted_count": 0,
+  "zero_custom_axioms": true,
+  "zero_axioms_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "exported_operations_count": 116,
+  "assumptions_checked": 312,
+  "closed_under_global_context_count": 305,
+  "stdlib_reals_only_count": 7,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "unexpected_axioms": [],
+  "theorem_count": 312,
+  "lemma_count": 357,
+  "total_proved_statements": 669,
+  "theorems_by_file": {
+    "ModelTypes.v": 0,
+    "MemoryZone.v": 46,
+    "LocationsSpec.v": 51,
+    "LmapBitwise.v": 65,
+    "LmapModel.v": 67,
+    "ModelApi.v": 39,
+    "ModelCompCertBridge.v": 28,
+    "NegativeWitnesses.v": 16,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "ModelTypes.v": 43,
+    "MemoryZone.v": 55,
+    "LocationsSpec.v": 77,
+    "LmapBitwise.v": 48,
+    "LmapModel.v": 92,
+    "ModelApi.v": 0,
+    "ModelCompCertBridge.v": 26,
+    "NegativeWitnesses.v": 16,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 11267,
+  "rocq_loc_by_file": {
+    "ModelTypes.v": 930,
+    "MemoryZone.v": 1344,
+    "LocationsSpec.v": 1777,
+    "LmapBitwise.v": 1916,
+    "LmapModel.v": 2447,
+    "ModelApi.v": 496,
+    "ModelCompCertBridge.v": 1176,
+    "NegativeWitnesses.v": 598,
+    "Extract.v": 583
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "extracted/model_core_rocq.ml": 5373,
+    "extracted/model_core_rocq.mli": 1374
+  },
+  "negative_witnesses": {
+    "refute_buggy_zone_of_bases_extra_bit": "refuted",
+    "refute_buggy_lmap_add_binding_exact_multibase": "refuted",
+    "refute_buggy_locations_overlaps_partial_prefix": "refuted",
+    "refute_buggy_lmap_bitwise_find_bottom_top_zone": "refuted",
+    "refute_buggy_lmap_bitwise_add_binding_bottom_top_zone": "refuted",
+    "refute_buggy_lmap_paste_offsetmap_invalid_not_bottom": "refuted"
+  },
+  "negative_witness_fixed_theorems": [
+    "fixed_zone_of_bases_extra_bit_satisfies_spec",
+    "fixed_lmap_add_binding_exact_multibase_satisfies_spec",
+    "fixed_locations_overlaps_partial_prefix_satisfies_spec",
+    "fixed_lmap_bitwise_find_bottom_top_zone_satisfies_spec",
+    "fixed_lmap_bitwise_add_binding_bottom_top_zone_satisfies_spec",
+    "fixed_lmap_paste_offsetmap_invalid_not_bottom_satisfies_spec"
+  ],
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_memory_multiblock",
+    "upstream_reference": "coq-compcert 3.18 (compcert.common.Memory Mem.mem, compcert.common.Memdata, compcert.common.Values, compcert.lib.Integers)",
+    "operations_covered": [
+      "Mem.alloc",
+      "Mem.free",
+      "Mem.load",
+      "Mem.loadbytes",
+      "Mem.perm",
+      "Mem.range_perm",
+      "Mem.store",
+      "Mem.storebytes",
+      "Mem.valid_access"
+    ],
+    "endiannesses_covered": [
+      "big_endian",
+      "little_endian"
+    ],
+    "bridge_theorem_count": 28,
+    "bridge_lemma_count": 26,
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [
+      "IvalVerified",
+      "FvalVerified",
+      "OffsetmapVerified",
+      "CvalueVerified"
+    ],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "extracted_files": [
+    "extracted/model_core_rocq.ml",
+    "extracted/model_core_rocq.mli",
+    "zarith_shim.ml"
+  ]
+}
