@@ -1,0 +1,207 @@
+# Formally Verified `Model_core` Prototype (Rocq 9.2 + Upstream CompCert 3.18 Multi-Block `Mem.mem` Bridge + C99 Oracle)
+
+Isolated formal verification prototype of Frama-C `34.0~beta`'s whole-program abstract memory layer: `Memory_zone` (`Locations.Zone`), `Addresses.Bits` + `Locations`, `Lmap_bitwise`, the generic `Lmap` and its `Cvalue.Model` instance (**116 exported operations**). It is proved in **Rocq 9.2.0** with **zero `Admitted`** and **zero custom axioms**, composed directly on the sibling theories [`Ival_core`](../ival-verified/README.md), [`Fval_core`](../fval-verified/README.md), [`Offsetmap_core`](../offsetmap-verified/README.md) and [`Cvalue_core`](../cvalue-verified/README.md) (no proof duplication, no edits to sibling `.v` files), bridged to upstream **CompCert `3.18`** multi-block `Mem.mem` (`compcert.common.Memory`, `compcert.common.Memdata`, `compcert.common.Values`, `compcert.lib.Integers`) with zero manual CompCert mirrors, extracted to native **OCaml 5.5.2** with a single audited Zarith shim (byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml)), and validated against live **Frama-C 34.0~beta** plus a 4-way C99 `gcc`/`clang` multi-object ground-truth oracle, with zero modifications to Frama-C itself.
+
+---
+
+## File Index
+
+- **Rocq 9.2 + Flocq 4.2.2 + CompCert 3.18 Verification Image:** [`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq) (`model-rocq:local`; byte-identical `ARG`/`FROM`/`RUN`/`ENV` layers before `LABEL` to [`../cvalue-verified/docker/Dockerfile.rocq`](../cvalue-verified/docker/Dockerfile.rocq), so every layer is a Docker cache hit)
+- **Rocq Formalization & Proofs (`11,766` LoC, `9` `.v` files, `695` proved statements = `327` Theorems + `368` Lemmas):**
+  - [`./rocq/dune`](./rocq/dune), [`./rocq/dune-project`](./rocq/dune-project): theory `ModelVerified` depending on `Stdlib Flocq compcert IvalVerified FvalVerified OffsetmapVerified CvalueVerified`
+  - [`./rocq/ModelTypes.v`](./rocq/ModelTypes.v): frozen Phase 0 foundation: base environment (`model_env`, `base_info`, default offsetmaps), concrete state `cstate`, `model`, `zone`, `addr_bits`, `location`, `gamma_model` / `gamma_zone` / `gamma_addr` / `gamma_loc`, sorted association-map combinators (`am_find`, `am_add`, `am_remove`, `am_filter_map`, `am_merge`, `am_forall2`) and the `Lmap_bitwise` lattice records `lat_ops` / `lat_laws` (`930` LoC, `0` Theorems, `43` Lemmas)
+  - [`./rocq/MemoryZone.v`](./rocq/MemoryZone.v): `Memory_zone` / `Locations.Zone` and base sets (`1,344` LoC, `46` Theorems, `55` Lemmas)
+  - [`./rocq/LocationsSpec.v`](./rocq/LocationsSpec.v): `Addresses.Bits`, `Base` validity offsets and `Locations` (`1,777` LoC, `51` Theorems, `77` Lemmas)
+  - [`./rocq/LmapBitwise.v`](./rocq/LmapBitwise.v): `Lmap_bitwise.Make_bitwise` and bitwise offsetmaps, generic over `lat_ops`, plus the boolean instance (`1,916` LoC, `65` Theorems, `48` Lemmas)
+  - [`./rocq/LmapModel.v`](./rocq/LmapModel.v): generic `Lmap` instantiated as `Cvalue.Model` over `OffsetmapVerified` offsetmaps (`2,447` LoC, `67` Theorems, `92` Lemmas)
+  - [`./rocq/ModelApi.v`](./rocq/ModelApi.v): the 116-operation non-dependent extraction API, `api_exported_ops := 116`, and `api_*_sound` re-exports (`496` LoC, `39` Theorems, `0` Lemmas)
+  - [`./rocq/ModelCompCertBridge.v`](./rocq/ModelCompCertBridge.v): direct upstream CompCert `3.18` multi-block memory bridge (`1,176` LoC, `28` Theorems, `26` Lemmas)
+  - [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v): formal refutations of the 11 confirmed Frama-C `34.0~beta` defects and fixed-spec theorems (`1,082` LoC, `31` Theorems, `27` Lemmas; all `31` theorems `Closed under the global context`)
+  - [`./rocq/Extract.v`](./rocq/Extract.v): `Print Assumptions` on every top-level theorem (`327/327`) and OCaml/Zarith extraction directives (`598` LoC)
+- **Audited Shim, Extracted OCaml & Verification Driver:**
+  - [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (`121` LoC, byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml); no float shim, no C stubs)
+  - [`./rocq/extracted/model_core_rocq.ml`](./rocq/extracted/model_core_rocq.ml) (`5,373` LoC), [`./rocq/extracted/model_core_rocq.mli`](./rocq/extracted/model_core_rocq.mli) (`1,374` LoC)
+  - [`./rocq/verify.sh`](./rocq/verify.sh) (6 gates), [`./rocq/rocq_report.json`](./rocq/rocq_report.json)
+- **Differential Harness & C99 Multi-Object Oracle:**
+  - [`./diff/c99_model_oracle.c`](./diff/c99_model_oracle.c) (`1,262` LoC), [`./diff/diff_probe.ml`](./diff/diff_probe.ml) (`3,246` LoC), [`./diff/run_diff.sh`](./diff/run_diff.sh) (`81` LoC), [`./diff/diff_report.json`](./diff/diff_report.json)
+- **Trusted Computing Base Audit:** [`./TCB_AUDIT.md`](./TCB_AUDIT.md)
+- **Host & Docker Test Suite:** [`./tests/test_model_verified.py`](./tests/test_model_verified.py)
+- **Plan and swarm topology:** [`../docs/PLAN_MODEL_VERIFIED.md`](../docs/PLAN_MODEL_VERIFIED.md)
+- **Reference Frama-C Container:** `framac-analysis:latest` (override via `FRAMAC_IMAGE`; Frama-C `34.0~beta`, OCaml `5.5.2`)
+
+---
+
+## Scope (116 Exported `MODEL_CORE` Operations)
+
+The extracted [`./rocq/extracted/model_core_rocq.ml`](./rocq/extracted/model_core_rocq.ml) exposes 116 `api_*` operations (counted by `api_exported_ops` in [`./rocq/ModelApi.v`](./rocq/ModelApi.v); zero `Obj.magic`, zero `assert false`, zero physical equality `==`, zero mutable references):
+
+- **`Memory_zone` / `Locations.Zone` (23):** `api_bs_union`, `api_bs_inter`, `api_bs_included`, `api_bs_intersects`, `api_z_bottom`, `api_z_top`, `api_z_is_bottom`, `api_z_is_top`, `api_z_inject`, `api_z_add`, `api_z_find`, `api_z_mem_base`, `api_z_get_bases`, `api_z_of_bases`, `api_z_is_included`, `api_z_join`, `api_z_narrow`, `api_z_diff`, `api_z_intersects`, `api_valid_itvs`, `api_z_valid_intersects`, `api_z_filter_base`, `api_z_link`
+- **`Addresses.Bits` / `Base` validity / `Locations` (29):** `api_ab_bottom`, `api_ab_top`, `api_ab_inject`, `api_ab_add`, `api_ab_filter_base`, `api_ab_cardinal_zero_or_one`, `api_ab_map_ival`, `api_ab_of_bytes`, `api_ab_to_bytes`, `api_ab_to_bytes_under`, `api_ab_intersects`, `api_offset_for_validity`, `api_valid_offset`, `api_offset_is_in_validity`, `api_is_valid_offset`, `api_loc_bottom`, `api_loc_top`, `api_loc_make`, `api_loc_addr_bytes`, `api_loc_is_valid`, `api_loc_valid_part`, `api_loc_cardinal_zero_or_one`, `api_loc_valid_cardinal_zero_or_one`, `api_loc_filter_base`, `api_loc_overlaps`, `api_loc_enumerate_bits`, `api_loc_enumerate_bits_under`, `api_loc_enumerate_valid_bits`, `api_loc_enumerate_valid_bits_under`
+- **`Lmap_bitwise` (35, polymorphic in the lattice plus the boolean instance):** `api_bo_create`, `api_bo_get`, `api_bo_map`, `api_bo_add`, `api_bo_find_itv`, `api_bo_join_all`, `api_bo_find_iset`, `api_bo_add_iset`, `api_bo_join`, `api_bo_is_included`, `api_bo_is_default`, `api_bo_canon`, `api_lmb_bottom`, `api_lmb_top`, `api_lmb_empty`, `api_lmb_is_bottom`, `api_lmb_is_empty`, `api_lmb_default_bo`, `api_lmb_find_bo`, `api_lmb_get`, `api_zone_memb`, `api_lmb_add_binding`, `api_lmb_find`, `api_lmb_join`, `api_lmb_is_included`, `api_lmb_add_base`, `api_lmb_remove_base`, `api_lmb_filter_base`, `api_lmb_map`, `api_loc_memb`, `api_loc_zone`, `api_loc_is_single`, `api_lmb_loc_exact`, `api_lmb_add_binding_loc`, `api_bool_lat_ops`
+- **`Lmap` / `Cvalue.Model` (29):** `api_model_plevel`, `api_vou_make_initialized`, `api_m_bottom`, `api_m_top`, `api_m_empty`, `api_m_is_reachable`, `api_m_is_top`, `api_m_is_empty`, `api_m_find_base`, `api_m_find_base_or_default`, `api_m_join`, `api_m_widen`, `api_m_is_included`, `api_m_narrow`, `api_m_merge`, `api_m_add_base`, `api_m_add_base_value`, `api_m_remove_base`, `api_m_filter_base`, `api_m_remove_variables`, `api_m_replace_base`, `api_m_find_indeterminate`, `api_m_find`, `api_m_add_indeterminate_binding`, `api_m_add_binding`, `api_m_reduce_indeterminate_binding`, `api_m_reduce_previous_binding`, `api_m_copy_offsetmap`, `api_m_paste_offsetmap`
+
+Every exported operation has a `wf`-preservation theorem and a soundness theorem stated against the frozen concretizations of [`./rocq/ModelTypes.v`](./rocq/ModelTypes.v) (`gamma_zone`, `gamma_addr`, `gamma_loc`, `gamma_lmb`, `gamma_model`).
+
+---
+
+## Semantics and Design Decisions
+
+1. **Stored values are scalar, pointer-free offsetmaps (deviation).** `OffsetmapVerified.offsetmap` is fixed over the scalar `V_Or_Uninitialized` lattice (`VBot | VZero | VInt | VTop` with `init`/`esc` flags). `Model_core` stores those offsetmaps directly, so `Cvalue.Model` is verified over pointer-free contents, not over full `Cvalue.V` (no garbled mixes or addresses stored in memory). `CvalueVerified` contributes base identifiers, base sets, origins and the sorted-key invariant (`CvalTypes`). The extracted code stays float-free, which is why the only shim is `zarith_shim.ml`.
+2. **Concrete state with liveness.** A concrete state is `cstate = { cs_live : base_id -> bool; cs_mem : base_id -> BitVal.mem }`. One concretization, `gamma_model`, is used everywhere: invalid bases carry no memory; static bases (every valid base that is not dynamically allocated) are always live; a live base is described by its bound offsetmap or its default; a dead allocated base is unconstrained. This is what makes `Mem.free` and allocated (possibly dead) bases expressible.
+3. **Unbound bases use `Cvalue`'s default offsetmaps.** `find_or_default` reads a missing base as `Cvalue.Default_offsetmap` does: variables are uninitialized, allocated / `NULL` / absolute bases are bottom. Every map operation of [`./rocq/LmapModel.v`](./rocq/LmapModel.v) combines a missing key with this real default (Frama-C's `Cvalue.Model` instead declares `default_contents = Lmap.Bottom` for `join`/`widen`/`narrow`/`is_included`; see `design_cvalue_missing_var_is_bottom` below).
+4. **Effective exactness.** `m_add_binding` / `m_add_indeterminate_binding` pass `exact && single_key keys` to the offsetmap update (strong update only when the location targets a single base, see [`./rocq/LmapModel.v`](./rocq/LmapModel.v)), and within that base the sibling `OffsetmapVerified.om_update` (proved sound by `om_update_sound`) is responsible for non-singleton offset sets; `lmb_add_binding_loc` uses `exact && lmb_loc_exact env loc` (single base, single offset, non-weak base). A zero-size write is a no-op. Frama-C's `paste_offsetmap` intersects `exact` with `Locations.cardinal_zero_or_one`, but its `add_binding` and `Lmap_bitwise.add_binding_loc` do not (two confirmed soundness defects below).
+5. **`Lmap_bitwise` is generic over `lat_ops`.** The semilattice is an explicit record `lat_ops V` with a law record `lat_laws ops vle` (no `Variable`/`Parameter`/`Context`), so extraction produces plain polymorphic OCaml; `api_bool_lat_ops` provides the boolean instance (with a `default_is_bottom` flag) used by the differential probe. The concretization `gamma_lmb` assigns one lattice value per bit.
+6. **Origins** are not part of any concretization; binary zone operations keep the left origin, as `CvalueVerified` does for `Origin.join`.
+7. **Total operations.** Where Frama-C asserts a precondition (`Lmap.widen` on non-included arguments, `reduce_*_binding` on imprecise locations, `replace_base` across sizes), the model is total and sound (returns the left state, the unchanged state, or `Top`).
+
+---
+
+## Summary of Verified Results
+
+All metrics below are copied from [`./rocq/rocq_report.json`](./rocq/rocq_report.json) and [`./diff/diff_report.json`](./diff/diff_report.json), produced offline (`--network=none`) inside `model-rocq:local` and `framac-analysis:latest`:
+
+| Verification Layer | Result | Key Metric |
+| :--- | :--- | :--- |
+| **Rocq 9.2.0 Proof Suite** | PASS | `695` proved statements (`327` Theorems + `368` Lemmas) across `11,766` Rocq LoC (`9` `.v` files); isolated multi-theory dune build (`IvalVerified` + `FvalVerified` + `OffsetmapVerified` + `CvalueVerified` + `ModelVerified`) in `47.974s`; **`0` `Admitted`**, **`0` custom axioms** (`327/327` audited: `320` `Closed under the global context` + `7` `Stdlib.Reals`-only `Mem.load` corollaries, `unexpected_axioms: []`) |
+| **Upstream CompCert `3.18` Multi-Block Memory Bridge** | PASS | `28` bridge theorems + `26` bridge lemmas in [`./rocq/ModelCompCertBridge.v`](./rocq/ModelCompCertBridge.v) covering `Mem.alloc`, `Mem.free`, `Mem.load`, `Mem.loadbytes`, `Mem.perm`, `Mem.range_perm`, `Mem.store`, `Mem.storebytes`, `Mem.valid_access`, big- and little-endian, `0` manual mirrors, `0` custom axioms |
+| **Negative Witnesses** | PASS | `11/11` confirmed defects `refuted` in [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) (`31` Theorems + `27` Lemmas; all `31` theorems `Closed under the global context`) |
+| **Extraction & Native OCaml 5.5.2 Build** | PASS | `extracted/model_core_rocq.ml` (`5,373` LoC) + `.mli` (`1,374` LoC); **`0` `Obj.magic`**, **`0` `assert false`**, **`0` `==`**, **`0` mutable refs**; compiles against the byte-identical `zarith_shim.ml` (`ocaml_compile_ok: true`, `signature_check_ok: true`) |
+| **Differential Probe vs. Live Frama-C 34.0~beta** | PASS | `116` ops, `20,632` `Model_core` cases (`9.217s`, `seed=42`, `random_cases=150`): **`Model_core` has `0` wf, `0` soundness, `0` crashes, `0` design-assumption divergences**; on its `20,148` comparable cases Frama-C `34.0~beta` has **`60` soundness failures**, **`4` crashes** and `43` design-assumption divergences, every one attributed to a catalogued entry (`framac_unexplained_samples: []`) |
+| **C99 `gcc`/`clang` Multi-Object Oracle** | PASS | `55,230` concrete records agree bit-for-bit across `gcc -O2/-O0` and `clang -O2/-O0`; **`220,920` checks** in `0.822s` with **`0` `Model_core` failures** (Frama-C: `489` failures, all `alias_check` overlap answers on the same base and offset) |
+
+---
+
+## Frama-C 34.0~beta Findings
+
+[`./diff/diff_report.json`](./diff/diff_report.json) catalogs 18 `known_bugs` entries and 2 `rejected_candidates`. Only the 11 `bug_*` entries (categories `soundness`, `crash`, `precision_defect`) count as defects; each is reproduced live through the public `Frama_c_kernel` API, handled soundly by `Model_core` (`model_core_sound: true`, `reproduced_and_fixed: true`), and refuted in [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) (`negative_witnesses` in [`./rocq/rocq_report.json`](./rocq/rocq_report.json)). Source paths are relative to the Frama-C tree (`src/kernel/services/abstract_interp/`). Upstream packaging of these findings follows the routing rule in [`../AGENTS.md`](../AGENTS.md).
+
+### Confirmed defects: soundness (6)
+
+1. **`bug_lmap_add_binding_exact_multibase`** (`lmap.ml:131-166`, `Offsetmap.update` at `:146`; contract `lmap_sig.ml:107-115`). `Cvalue.Model.add_binding ~exact:true` keeps the strong update on an imprecise location (it never intersects `exact` with `Locations.cardinal_zero_or_one`). Witness: state `{g32 = bytes 1,0,0,0; l32 = bytes 1,0,0,0}`; write value 5 at `{g32+0, l32+0}` (8 bits) and read `l32`; write 5 at `g32 + {0, 8}` and read `g32[1]`. Frama-C: `two-base: read l32 = {5} ; two-offset: read g32[1] = {5}`. Model_core: `two-base: read l32 = [1..5],0%1 ; two-offset: read g32[1] = Top`. Theorems: `refute_buggy_lmap_add_binding_exact_multibase`, `fixed_lmap_add_binding_exact_multibase_satisfies_spec`. Live sweep: `21` Frama-C soundness failures (`api_m_add_binding` `12`, `api_m_add_indeterminate_binding` `9`).
+2. **`bug_locations_overlaps_partial_prefix`** (`addresses.ml:292` via `locations.ml:275`). `Locations.overlaps ~partial:true` uses a minimal distance of 1 and ignores sizes, so bits `0..7` vs bits `0..15` of the same base (overlapping, not equal) answer `false`. Frama-C: `overlaps ~partial:true (g32,0,8) (g32,0,16) = false`. Model_core: `loc_overlaps true = true`. Theorems: `refute_buggy_locations_overlaps_partial_prefix`, `fixed_locations_overlaps_partial_prefix_satisfies_spec`. Live sweep: `5` soundness failures; the C99 oracle's `alias_check` tag adds `489` Frama-C failures of the same kind.
+3. **`bug_lmap_merge_into_top`** (`lmap.ml:703-705`). `Lmap.merge ~into:Top t` returns `t`, dropping every state `Top` described. Witness: `Cvalue.Model.merge ~into:Cvalue.Model.top Cvalue.Model.empty_map`. Frama-C: `merge ~into:Top empty_map is_top=false is_empty_map=true`. Model_core: `merge ~into:MTop (MMap []) = Top`. Theorems: `refute_buggy_lmap_merge_into_top`, `fixed_lmap_merge_into_top_satisfies_spec`.
+4. **`bug_lmap_paste_size0_garbled_dst`** (`lmap.ml:496-506`, `find_imprecise` on `validity_from_size 0`). Pasting a 0-bit offsetmap (a `memcpy` of 0 bytes) through a garbled destination `Top({g32, g64})` makes the whole state unreachable. Frama-C: `reachable after paste = false`. Model_core: `unchanged = true`. Theorems: `refute_buggy_lmap_paste_size0_garbled_dst`, `fixed_lmap_paste_size0_garbled_dst_satisfies_spec`.
+5. **`bug_lmap_bitwise_is_included_fast_path`** (`lmap_bitwise.ml:323-331`, `decide_fast_inclusion`). With `default_is_bottom = false` the Hptmap fast path answers `true` whenever the left subtree is empty, so bases bound only on the right are never compared with the default. Witness: `Make_bitwise(bool, default true)`: `is_included empty {g32 bits 0..31 = false}` and `is_included {l32 = true} {g32 = false}`. Frama-C: `is_included empty m2 = true ; is_included {l32} m2 = true`. Model_core: `lmb_is_included = false ; false`. Theorems: `refute_buggy_lmap_bitwise_is_included_fast_path`, `fixed_lmap_bitwise_is_included_fast_path_satisfies_spec`. Live sweep: `24` soundness failures.
+6. **`bug_lmap_bitwise_add_binding_loc_exact_imprecise`** (`lmap_bitwise.ml:269-277`). `Lmap_bitwise.add_binding_loc ~exact:true` writes strongly through imprecise locations. Witness: from `{g64 bits 0..63 = true; g32 bits 0..31 = true}`, write `false` at (a) `g64` offsets `[0..32]` size 32, (b) `{g32+0, g64+0}` size 8, (c) `g64` offsets `{0, 32}` size 8. Frama-C: `range [0..32]/32: g64 bit0=false ; two-base {g32+0,g64+0}/8: g32 bit0=false g64 bit0=false ; sparse {0,32}/8: g64 bit0=false bit32=false`. Model_core: every listed bit stays `true`. Theorems: `refute_buggy_lmap_bitwise_add_binding_loc_exact_imprecise`, `fixed_lmap_bitwise_add_binding_loc_exact_imprecise_satisfies_spec`. Live sweep: `10` soundness failures.
+
+### Confirmed defects: crash (1)
+
+7. **`bug_base_offset_for_validity_bitfield_false`** (`base.ml:358` -> `int_val.ml:77`). `Locations.valid_part ~bitfield:false` on a base of validity `Known(1,6)` with a 1-bit read: the byte-aligned valid offset set is empty and reducing `[1..6]` to a multiple of 8 trips an assertion. Frama-C: `exception File "src/kernel/services/abstract_interp/int_val.ml", line 77, characters 4-10: Assertion failed` (`Base.valid_offset ~bitfield:false (Read 1)` raises the same). Model_core: `valid_part = ABBot/1`. Theorems: `refute_buggy_base_offset_for_validity_bitfield_false`, `fixed_base_offset_for_validity_bitfield_false_satisfies_spec`. Live sweep: `4` crashes (`api_loc_valid_part` `2`, `api_offset_for_validity` `1`, `api_valid_offset` `1`).
+
+### Confirmed defects: precision (4)
+
+Frama-C stays sound on these (`framac_sound: true`) but loses information that `Model_core` keeps.
+
+8. **`bug_memory_zone_of_bases_extra_bit`** (`memory_zone.ml:72`). `Memory_zone.of_bases` binds `Int_Intervals.inject_bounds 0 size` (inclusive), one bit past the end of every base. Witness: `of_bases {g32}`. Frama-C: `{b2:[0..32]}`. Model_core: `{b2:[0..31]}`. Theorems: `refute_buggy_memory_zone_of_bases_extra_bit`, `fixed_memory_zone_of_bases_extra_bit_satisfies_spec`. All `162` `api_z_of_bases` cases are `model_core_tighter`.
+9. **`bug_lmap_bitwise_bottom_top_zone`** (`lmap_bitwise.ml:289` `find` and `:265` `add_binding`). On the Bottom state, `find` with a Top zone returns `V.top` and `add_binding` returns Top: an unreachable state becomes reachable. Frama-C: `find Bottom Top = true ; add_binding Bottom Top = Top`. Model_core: `find = Bottom ; add_binding = Bottom`. Theorems: `refute_buggy_lmap_bitwise_bottom_top_zone_find`, `refute_buggy_lmap_bitwise_bottom_top_zone_add`, `fixed_lmap_bitwise_bottom_top_zone_find_satisfies_spec`, `fixed_lmap_bitwise_bottom_top_zone_add_satisfies_spec`.
+10. **`bug_lmap_paste_all_invalid_unchanged`** (`lmap.ml:468-494`, `had_non_bottom := true` at `:484`). Pasting only at invalid offsets (`g32 + 800` bits) returns the state unchanged, while `add_binding` on the same location returns Bottom. Frama-C: `paste reachable=true equal_input=true ; add_binding reachable=false`. Model_core: `paste = Bottom`. Theorems: `refute_buggy_lmap_paste_all_invalid_unchanged`, `fixed_lmap_paste_all_invalid_unchanged_satisfies_spec`.
+11. **`bug_lmap_write_empty_base`** (`lmap.ml:131-166` on an `Empty` base). Writing 8 bits into a base of validity `Empty` has no valid target, so the result must be Bottom. Frama-C: `reachable=true`. Model_core: `result = Bottom`. Theorems: `refute_buggy_lmap_write_empty_base`, `fixed_lmap_write_empty_base_satisfies_spec`.
+
+### Design assumptions (not defects)
+
+- **`design_cvalue_missing_var_is_bottom`** (`cvalue.ml:987`, `Default_offsetmap.default_contents = Lmap.Bottom`). `Cvalue.Model` treats a missing `Var` base as Bottom in `join`/`is_included` although `find_or_default` reads it as uninitialized: joining `{g32=1}` with the empty map reads `g32` as initialized. Frama-C: `read g32 after join = {1} ; is_included empty st0 = true`. Model_core: `read g32 after join = {1}|UNINIT`. Documented in a `cvalue.ml` comment; sound under Eva's usage.
+- **`design_lmap_narrow_allocated_bottom`** (`lmap.ml:692-699`, `cvalue.ml:944-947` `NarrowReturnsBottom`). Narrowing two states whose allocated base `heap_strong64` holds `{1}` vs `{2}` returns Bottom although an allocated base may be dead; Eva relies on this to cut paths. Frama-C: `narrow reachable=false`. Model_core: `narrow = {}`. This is the source of all `43` `design_assumption_divergences` (`api_m_narrow`).
+- **`design_bits_to_bytes_under_unaligned`** (`addresses.ml:443-445`, `Ival.scale_div_under`). `Bits.to_bytes_under {bit 1}` returns byte `{0}`, which meets Frama-C's own under-approximation contract (`ival.mli:236-241`); the model's contract is stronger (byte `ob` only if bit `8*ob` is in the input). Frama-C: `to_bytes_under {1} = {b2:{0}}`. Model_core: `ab_to_bytes_under {1} = ABBot`.
+- **`design_lmap_bitwise_map_unbound`** (rejected candidate, `lmap_bitwise.ml:226`). `Lmap_bitwise.map g` does not apply `g` to unbound bases; this is sound only when `g default <= default`. `Model_core` behaves the same and states the hypothesis in `lmb_map_sound` (both print `find after map = false`).
+
+### Precondition assertions (not defects)
+
+- **`precond_lmap_widen_not_included`** (`lmap.ml:729`): `Lmap.widen` asserts `m1 <= m2`. Frama-C: `exception File "src/kernel/services/abstract_interp/lmap.ml", line 729, characters 31-37: Assertion failed`. Model_core (total): `widen st Bottom = st`.
+- **`precond_cvalue_reduce_imprecise_loc`** (`cvalue.ml:1024` and `:1029`): `reduce_{indeterminate,previous}_binding` assert `Locations.cardinal_zero_or_one`. Frama-C: `exception File "src/kernel/services/abstract_interp/cvalue.ml", line 1029, characters 4-10: Assertion failed`. Model_core: `unchanged = true`.
+- **`precond_lmap_bitwise_invalid_base`** (`lmap_bitwise.ml:101`, `raise Invalid_base`): once `NULL` is bound explicitly with `add_base`, `join` / `is_included` raise `Invalid_base`. Binding an invalid base is outside the model's contract too (`wf_lmb` requires a valid size). Frama-C: `add_base(NULL) -> exception Frama_c_kernel_base.Lmap_bitwise.Make_bitwise(V).Invalid_base; join(m_null, empty) empty; is_included(empty, m_null) true; find(m_null, NULL zone) Bottom; add_binding(NULL zone) ok, join=empty, is_included=true`. Model_core: `add_binding(NULL zone) = {} ; join = {} ; add_base NULL wf=false`.
+- **`precond_lmap_replace_base_size_mismatch`** (`offsetmap.ml:936` via `lmap.ml:645-650`): `replace_base g32 -> g64` (different sizes) trips an assertion in `Offsetmap.merge`; the same-size substitution works. Undocumented precondition. Frama-C: `g32->l32: ok ; g32->g64: exception File "src/kernel/services/abstract_interp/offsetmap.ml", line 936, characters 23-29: Assertion failed`. Model_core: `g32->g64 = Top`.
+
+### Rejected candidate
+
+- **`cand_lmap_bitwise_exact_weak_base`** (`lmap_bitwise.ml:261-266`): an exact `add_binding` of a zone over the weak base `heap_weak32_64` performs a strong update in both implementations, which is the zone semantics (every bit of the zone is written). Both print `{b7=[0..7:false;8..63:true]}`; not a defect.
+
+---
+
+## Precision Comparison vs. Live Frama-C 34.0~beta
+
+Measured by [`./diff/run_diff.sh`](./diff/run_diff.sh) (`DIFF_SEED=42`, `DIFF_RANDOM_CASES=150`). The probe decides soundness from independent concrete semantics (sampled base/bit point sets, concrete multi-base memories, documented contracts) and never calls the extracted code to do so. Frama-C values are converted to congruence intervals (small sets are hulled), and whole states are compared with `Model_core`'s `m_is_included` on the converted Frama-C state.
+
+| Implementation | Ops | Cases | WF Failures | Soundness Failures | Crashes | Design-Assumption Divergences |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Verified `Model_core`** | 116 | 20,632 | **0** | **0** | **0** | **0** |
+| **Frama-C `34.0~beta`** | 116 | 20,148 | 0 | **60** | **4** | 43 |
+
+Frama-C runs `484` fewer cases: the probe runs `api_lmb_find_bo` (`302`) and `api_model_plevel` (`1`) on `Model_core` only (`~fc:None` in [`./diff/diff_probe.ml`](./diff/diff_probe.ml)), and some cases fall outside Frama-C's preconditions (for example `api_m_replace_base` across sizes, `api_m_reduce_*_binding` on imprecise locations).
+
+| Comparison on the 20,148 comparable cases | Count |
+| :--- | ---: |
+| Exact equality (`equal`) | 19,056 |
+| `Model_core` strictly tighter (`model_core_tighter`) | 309 |
+| Frama-C strictly tighter (`framac_tighter`) | 666 |
+| Incomparable | 10 |
+| Skipped (Frama-C unsound or crashed) | 107 |
+
+- **`82` of `116` operations are equal on every case** (criterion: `equal == cases` in `per_op`, counted from [`./diff/diff_report.json`](./diff/diff_report.json)), including the whole base-set and bit-offsetmap families.
+- **Where `Model_core` is tighter (`309`):** `api_z_of_bases` (`162`, the extra bit of `bug_memory_zone_of_bases_extra_bit`), `api_m_paste_offsetmap` (`32`), `api_ab_to_bytes_under` (`23`), `api_lmb_map` (`19`), `api_lmb_find` (`18`), `api_m_copy_offsetmap` (`14`), `api_z_valid_intersects` (`13`), `api_z_diff` (`9`), and small counts on `api_m_add_binding`, `api_m_add_indeterminate_binding`, `api_loc_zone`, `api_loc_is_single`, `api_loc_memb`, `api_m_find`, `api_m_find_indeterminate`, `api_lmb_add_binding`.
+- **Where `Model_core` is LESS precise (`666`):**
+  - `api_m_join` (`151`), `api_m_widen` (`144` + `7` incomparable), `api_m_narrow` (`108`): `Model_core` combines a base bound on one side with its real default (uninitialized variable) instead of Bottom (`design_cvalue_missing_var_is_bottom`; the samples show `UNINIT` flags on `Model_core`'s side), and stored values are congruence intervals without small sets (recorded observation: `join {g32[0]=29} {g32[0]=247}` reads `[29..247],0%1` in `Model_core` and `{29; 247}` in Frama-C). The separate `43` `api_m_narrow` cases where Frama-C cuts an allocated base to Bottom (`design_lmap_narrow_allocated_bottom`) are counted as skipped, not in these `108`.
+  - `api_ab_to_bytes_under` (`44` + `2` incomparable): the stronger byte-boundary contract (`design_bits_to_bytes_under_unaligned`).
+  - `api_m_replace_base` (`35`), `api_lmb_is_empty` (`35`), `api_m_add_binding` (`30`), `api_m_add_indeterminate_binding` (`30`), `api_m_paste_offsetmap` (`25`), `api_ab_add` (`11`), `api_ab_intersects` (`10`), `api_m_copy_offsetmap` (`10`), `api_loc_valid_part` (`9`), `api_lmb_add_binding_loc` (`8`), `api_m_find` (`7`), `api_m_find_indeterminate` (`7`), `api_loc_overlaps` (`2`). The recorded samples show congruence-only offsets where Frama-C keeps a sparser set (`api_ab_add`: `[12..20],0%1` vs `[16..20],0%2`; `api_m_find`: `[0..110],0%1` vs `[0..110],0%110`), multi-byte reads that `Model_core` answers with `Top`, and `api_lmb_is_empty` answering `false` on maps whose only binding equals the default. No cause beyond these samples is claimed.
+
+---
+
+## Reproducible Commands (Windows PowerShell)
+
+All offline Docker runs use `docker create --network=none` + `docker cp` + `docker start -a` + `docker cp` + `docker rm -f` (no `-v` bind mounts under Docker VMM on OneDrive). `verify.sh` needs the four sibling `rocq/` directories next to `model-verified/`.
+
+### 1. Build the Verification Image (One-Time)
+
+```powershell
+docker build -f model-verified/docker/Dockerfile.rocq -t model-rocq:local model-verified
+```
+
+### 2. Replay the Proofs Offline (multi-theory staging)
+
+```powershell
+$stage = Join-Path $env:TEMP "model-stage"
+Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue
+New-Item -ItemType Directory $stage | Out-Null
+Copy-Item -Recurse model-verified "$stage/model-verified"
+foreach ($d in "ival", "fval", "offsetmap", "cvalue") {
+  New-Item -ItemType Directory -Force "$stage/$d-verified" | Out-Null
+  Copy-Item -Recurse "$d-verified/rocq" "$stage/$d-verified/rocq"
+}
+$cid = docker create --network=none --entrypoint bash model-rocq:local -lc `
+  "cp -r /tmp/src /tmp/work && cd /tmp/work/model-verified/rocq && bash verify.sh"
+try {
+  docker cp "$stage/." "${cid}:/tmp/src"
+  docker start -a $cid
+  # Optional: inspect the regenerated report outside the repository tree.
+  # docker cp "${cid}:/tmp/work/model-verified/rocq/rocq_report.json" "$stage/rocq_report.json"
+} finally {
+  docker rm -f $cid | Out-Null
+}
+```
+
+### 3. Host Unit Tests, Linters & Offline Docker Integration Tests
+
+```powershell
+$env:PYTHONIOENCODING="utf-8"
+python -m pytest model-verified/tests -n auto
+python -m ruff check model-verified/tests
+python -m ruff format --check model-verified/tests
+python -m mypy model-verified/tests
+
+# Replays rocq/verify.sh in model-rocq:local and diff/run_diff.sh in framac-analysis:latest via docker cp:
+$env:FRAMAC_DOCKER_TESTS="1"
+python -m pytest model-verified/tests -n 2
+Remove-Item Env:FRAMAC_DOCKER_TESTS
+```
+
+---
+
+## Limitations
+
+1. **No pointer contents.** Memory holds scalar `V_Or_Uninitialized` values only; addresses and garbled mixes stored in memory (full `Cvalue.V`) are not modelled.
+2. **No absolute-address conversion.** `Bits.convert_absolute_addresses` and `Bits.remove_absolute_addresses` are not modelled; absolute bases are ordinary bases.
+3. **No alignment.** Accesses are characterized by bit offsets and sizes; alignment constraints of the C front-end are not part of the model.
+4. **`Base.final_empty_struct` is not modelled** (no C types). For zero-size accesses, possibly-valid offsets use `max + 1` and surely-valid offsets use `max`, which over-approximates both Frama-C cases.
+5. **Probe sampling limits.** Soundness is checked on sampled point sets over a fixed window of bases and offsets; Frama-C values are hulled into congruence intervals before comparison; a weak base is modelled by one concrete block; writes to read-only bases have no concrete counterpart.
+6. **Not integrated into Frama-C.** As for the other domains, the extracted module is exercised in isolation and through the differential plugin, not wired into `Frama_c_kernel`.
+
+See [`./TCB_AUDIT.md`](./TCB_AUDIT.md) for the axiom audit, the symbol-by-symbol Zarith shim review, extraction hygiene, and the C99 oracle audit.
