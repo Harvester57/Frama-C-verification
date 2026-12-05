@@ -1,0 +1,398 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates": [
+    "source_hygiene",
+    "clean_build",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 80.553,
+  "engine_build_warning_count": 2,
+  "admitted_count": 0,
+  "zero_custom_axioms": true,
+  "zero_axioms_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "extraction_identical_to_committed": true,
+  "extracted_sha256": {
+    "extracted/engine_core_rocq.ml": "5daf93cf507d81a7af578a286b50476b14938ee411aac387bde9847af83d366f",
+    "extracted/engine_core_rocq.mli": "c5131f13a82e0bc608e9317b52022142a438c185de2b2a5791a18294ed7eae57"
+  },
+  "exported_operations_count": 64,
+  "assumptions_checked": 171,
+  "closed_under_global_context_count": 111,
+  "stdlib_reals_only_count": 46,
+  "stdlib_reals_and_compcert_count": 14,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "upstream_compcert_parameters": [
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem"
+  ],
+  "unexpected_axioms": [],
+  "assumption_file_max_class": {
+    "EngineTypes.v": "closed",
+    "AlarmsetSpec.v": "closed",
+    "NegativeWitnesses.v": "closed",
+    "EvalExprs.v": "reals",
+    "TransferStmt.v": "reals_compcert",
+    "EngineApi.v": "reals_compcert",
+    "ClightBridge.v": "reals_compcert"
+  },
+  "assumption_class_counts_by_file": {
+    "AlarmsetSpec.v": {
+      "closed": 61,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "TransferStmt.v": {
+      "closed": 12,
+      "reals": 7,
+      "reals_compcert": 2
+    },
+    "EngineApi.v": {
+      "closed": 19,
+      "reals": 10,
+      "reals_compcert": 2
+    },
+    "ClightBridge.v": {
+      "closed": 7,
+      "reals": 15,
+      "reals_compcert": 10
+    },
+    "NegativeWitnesses.v": {
+      "closed": 12,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EvalExprs.v": {
+      "closed": 0,
+      "reals": 14,
+      "reals_compcert": 0
+    }
+  },
+  "closed_under_global_context_theorems": [
+    "AlarmsetSpec.as_status_join_comm",
+    "AlarmsetSpec.as_status_join_assoc",
+    "AlarmsetSpec.as_status_join_idem",
+    "AlarmsetSpec.as_status_is_included_refl",
+    "AlarmsetSpec.as_status_is_included_trans",
+    "AlarmsetSpec.as_status_is_included_antisym",
+    "AlarmsetSpec.as_status_join_upper_l",
+    "AlarmsetSpec.as_status_join_upper_r",
+    "AlarmsetSpec.as_status_join_least",
+    "AlarmsetSpec.as_status_narrow_comm",
+    "AlarmsetSpec.as_status_narrow_lower",
+    "AlarmsetSpec.as_status_narrow_greatest",
+    "AlarmsetSpec.status_holds_included",
+    "AlarmsetSpec.status_holds_join",
+    "AlarmsetSpec.status_holds_narrow",
+    "AlarmsetSpec.as_ext",
+    "AlarmsetSpec.as_none_wf",
+    "AlarmsetSpec.as_all_wf",
+    "AlarmsetSpec.as_none_find",
+    "AlarmsetSpec.as_all_find",
+    "AlarmsetSpec.as_singleton_wf",
+    "AlarmsetSpec.as_singleton_find",
+    "AlarmsetSpec.as_set_find",
+    "AlarmsetSpec.as_set_wf",
+    "AlarmsetSpec.as_union_wf",
+    "AlarmsetSpec.as_union_find",
+    "AlarmsetSpec.as_combine_wf",
+    "AlarmsetSpec.as_combine_find",
+    "AlarmsetSpec.as_inter_wf",
+    "AlarmsetSpec.as_inter_find",
+    "AlarmsetSpec.as_inter_defined",
+    "AlarmsetSpec.as_is_included_spec",
+    "AlarmsetSpec.as_is_empty_spec",
+    "AlarmsetSpec.as_only_true_find",
+    "AlarmsetSpec.as_only_true_complete",
+    "AlarmsetSpec.as_union_comm",
+    "AlarmsetSpec.as_union_assoc",
+    "AlarmsetSpec.as_union_idem",
+    "AlarmsetSpec.as_union_true_iff",
+    "AlarmsetSpec.as_is_included_refl",
+    "AlarmsetSpec.as_is_included_trans",
+    "AlarmsetSpec.as_is_included_antisym",
+    "AlarmsetSpec.as_union_upper_l",
+    "AlarmsetSpec.as_union_upper_r",
+    "AlarmsetSpec.as_union_least",
+    "AlarmsetSpec.as_inter_lower",
+    "AlarmsetSpec.as_inter_greatest",
+    "AlarmsetSpec.as_inter_comm",
+    "AlarmsetSpec.as_all_greatest",
+    "AlarmsetSpec.as_none_least",
+    "AlarmsetSpec.as_none_minimal",
+    "AlarmsetSpec.as_all_holds",
+    "AlarmsetSpec.as_none_holds",
+    "AlarmsetSpec.as_singleton_holds",
+    "AlarmsetSpec.as_set_holds",
+    "AlarmsetSpec.as_is_included_sound",
+    "AlarmsetSpec.as_union_sound",
+    "AlarmsetSpec.as_inter_sound",
+    "AlarmsetSpec.as_combine_sound",
+    "AlarmsetSpec.as_only_true_sound",
+    "AlarmsetSpec.as_holds_true",
+    "TransferStmt.fixpoint_loop_post",
+    "TransferStmt.fixpoint_loop_wf",
+    "TransferStmt.fixpoint_loop_init",
+    "TransferStmt.fixpoint_loop_step",
+    "TransferStmt.fixpoint_loop_iter_sound",
+    "TransferStmt.st_join_sound",
+    "TransferStmt.st_widen_sound",
+    "TransferStmt.st_narrow_sound_both",
+    "TransferStmt.st_is_included_gamma",
+    "TransferStmt.st_lattice_wf",
+    "TransferStmt.out_join_sound",
+    "TransferStmt.out_top_gamma",
+    "EngineApi.api_actx_wf",
+    "EngineApi.api_sanitize_wf",
+    "EngineApi.api_sanitize_sound",
+    "EngineApi.api_init_state_wf",
+    "EngineApi.api_fixpoint_loop_wf",
+    "EngineApi.api_fixpoint_loop_init",
+    "EngineApi.api_fixpoint_loop_step",
+    "EngineApi.api_fixpoint_loop_iter_sound",
+    "EngineApi.api_st_join_sound",
+    "EngineApi.api_st_widen_sound",
+    "EngineApi.api_st_narrow_sound",
+    "EngineApi.api_st_is_included_sound",
+    "EngineApi.api_st_lattice_wf",
+    "EngineApi.api_out_join_sound",
+    "EngineApi.api_out_top_sound",
+    "EngineApi.api_as_union_sound",
+    "EngineApi.api_as_is_included_sound",
+    "EngineApi.api_as_union_find",
+    "EngineApi.api_obs_cval_int_sound",
+    "ClightBridge.ts_as_join_union",
+    "ClightBridge.ts_as_join_union_find",
+    "ClightBridge.api_init_state_gamma",
+    "ClightBridge.api_init_mem_fresh_gamma",
+    "ClightBridge.api_init_state_gamma_fresh",
+    "ClightBridge.api_init_mem_store_gamma",
+    "ClightBridge.gamma_state_inhabited_example",
+    "NegativeWitnesses.buggy_alarmset_combine_noncanonical_witness",
+    "NegativeWitnesses.refute_buggy_alarmset_combine_noncanonical_is_empty",
+    "NegativeWitnesses.refute_buggy_alarmset_combine_noncanonical_equal",
+    "NegativeWitnesses.refute_buggy_alarmset_combine_noncanonical",
+    "NegativeWitnesses.fixed_alarmset_combine_noncanonical_satisfies_spec",
+    "NegativeWitnesses.fixed_alarmset_combine_noncanonical_witness",
+    "NegativeWitnesses.precond_alarmset_combine_inconsistent_total",
+    "NegativeWitnesses.buggy_stale_status_after_tuning_revert_witness",
+    "NegativeWitnesses.refute_buggy_stale_status_after_tuning_revert",
+    "NegativeWitnesses.buggy_stale_status_without_revert_is_fresh",
+    "NegativeWitnesses.fixed_stale_status_after_tuning_revert_satisfies_spec",
+    "NegativeWitnesses.fixed_stale_status_after_tuning_revert_witness"
+  ],
+  "stdlib_reals_only_theorems": [
+    "EvalExprs.engine_ev_expr_sound",
+    "EvalExprs.engine_ev_expr_defined",
+    "EvalExprs.engine_ev_lvalue_sound",
+    "EvalExprs.engine_ev_cast_sound",
+    "EvalExprs.engine_ev_reduce_sound",
+    "EvalExprs.engine_eval_ops_sound",
+    "EvalExprs.ev_progress_div_int",
+    "EvalExprs.ev_progress_div_long",
+    "EvalExprs.ev_progress_shift_int",
+    "EvalExprs.ev_progress_shift_long",
+    "EvalExprs.ev_progress_overflow_int",
+    "EvalExprs.ev_progress_overflow_long",
+    "EvalExprs.ev_progress_load",
+    "EvalExprs.ev_progress_read_int32",
+    "TransferStmt.transfer_stmt_wf",
+    "TransferStmt.analyze_stmt_wf",
+    "TransferStmt.transfer_Sset_sound",
+    "TransferStmt.transfer_Sassign_sound",
+    "TransferStmt.transfer_Sifthenelse_branch_sound",
+    "TransferStmt.transfer_Ssequence_sound",
+    "TransferStmt.transfer_Sloop_unfold",
+    "EngineApi.mini_stmt_sugar",
+    "EngineApi.api_transfer_stmt_wf",
+    "EngineApi.api_analyze_wf",
+    "EngineApi.api_transfer_set_sound",
+    "EngineApi.api_transfer_assign_sound",
+    "EngineApi.api_eval_expr_sound",
+    "EngineApi.api_eval_expr_defined",
+    "EngineApi.api_eval_lvalue_sound",
+    "EngineApi.api_eval_cast_sound",
+    "EngineApi.api_reduce_by_cond_sound",
+    "ClightBridge.eval_expr_clight_sound",
+    "ClightBridge.eval_expr_clight_defined",
+    "ClightBridge.eval_expr_clight_sound_defined",
+    "ClightBridge.eval_lvalue_clight_sound",
+    "ClightBridge.sem_cast_clight_sound",
+    "ClightBridge.bool_val_clight_reduce_sound",
+    "ClightBridge.eval_expr_clight_no_alarm_progress_div",
+    "ClightBridge.eval_expr_clight_no_alarm_progress_shift",
+    "ClightBridge.eval_expr_clight_no_alarm_progress_read_int32",
+    "ClightBridge.transfer_stmt_only_true_alarm_free",
+    "ClightBridge.alarm_free_Sset_defined",
+    "ClightBridge.alarm_free_Sassign_defined",
+    "ClightBridge.exec_assign_clight_no_alarm_progress",
+    "ClightBridge.exec_assign_clight_only_true_progress",
+    "ClightBridge.alarm_free_supported"
+  ],
+  "stdlib_reals_and_compcert_theorems": [
+    "TransferStmt.transfer_stmt_exec_sound",
+    "TransferStmt.analyze_stmt_sound",
+    "EngineApi.api_transfer_stmt_sound",
+    "EngineApi.api_analyze_sound",
+    "ClightBridge.exec_stmt_clight_sound",
+    "ClightBridge.exec_stmt_clight_transfer_sound",
+    "ClightBridge.exec_stmt_clight_normal_sound",
+    "ClightBridge.exec_stmt_clight_break_sound",
+    "ClightBridge.exec_stmt_clight_continue_sound",
+    "ClightBridge.exec_stmt_clight_return_sound",
+    "ClightBridge.exec_stmt_clight_bottom_unreachable",
+    "ClightBridge.sloop_iterations_clight_sound",
+    "ClightBridge.analyze_stmt_zero_alarm_safe",
+    "ClightBridge.analyze_stmt_zero_alarm_safe_none"
+  ],
+  "theorem_count": 171,
+  "lemma_count": 457,
+  "total_proved_statements": 628,
+  "theorems_by_file": {
+    "EngineTypes.v": 0,
+    "AlarmsetSpec.v": 61,
+    "EvalExprs.v": 14,
+    "TransferStmt.v": 21,
+    "EngineApi.v": 31,
+    "ClightBridge.v": 32,
+    "NegativeWitnesses.v": 12,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "EngineTypes.v": 9,
+    "AlarmsetSpec.v": 21,
+    "EvalExprs.v": 270,
+    "TransferStmt.v": 118,
+    "EngineApi.v": 10,
+    "ClightBridge.v": 15,
+    "NegativeWitnesses.v": 14,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 12587,
+  "rocq_loc_by_file": {
+    "EngineTypes.v": 424,
+    "AlarmsetSpec.v": 895,
+    "EvalExprs.v": 5102,
+    "TransferStmt.v": 2726,
+    "EngineApi.v": 1078,
+    "ClightBridge.v": 1258,
+    "NegativeWitnesses.v": 590,
+    "Extract.v": 514
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "float_shim.ml": 361,
+    "float_shim_stubs.c": 125,
+    "extracted/engine_core_rocq.ml": 12896,
+    "extracted/engine_core_rocq.mli": 3013
+  },
+  "negative_witnesses": {
+    "bug_alarmset_combine_noncanonical": "refuted",
+    "bug_stale_status_after_tuning_revert": "refuted"
+  },
+  "negative_witness_details": {
+    "bug_alarmset_combine_noncanonical": {
+      "diff_report_id": "bug_alarmset_combine_noncanonical",
+      "refutations": [
+        "refute_buggy_alarmset_combine_noncanonical_is_empty",
+        "refute_buggy_alarmset_combine_noncanonical_equal",
+        "refute_buggy_alarmset_combine_noncanonical"
+      ],
+      "fixed_theorems": [
+        "fixed_alarmset_combine_noncanonical_satisfies_spec"
+      ]
+    },
+    "bug_stale_status_after_tuning_revert": {
+      "diff_report_id": "bug_stale_status_after_tuning_revert",
+      "refutations": [
+        "refute_buggy_stale_status_after_tuning_revert"
+      ],
+      "fixed_theorems": [
+        "fixed_stale_status_after_tuning_revert_satisfies_spec"
+      ]
+    }
+  },
+  "precondition_witnesses": {
+    "precond_alarmset_combine_inconsistent": {
+      "diff_report_id": "precond_alarmset_combine_inconsistent",
+      "theorems": [
+        "precond_alarmset_combine_inconsistent_total"
+      ]
+    }
+  },
+  "diff_report": {
+    "status": "passed",
+    "frama_c_version": "34.0~beta",
+    "known_bug_ids": [
+      "bug_alarmset_combine_noncanonical",
+      "bug_stale_status_after_tuning_revert"
+    ],
+    "documented_precondition_ids": [
+      "precond_alarmset_combine_inconsistent",
+      "precond_alarmset_iter_fold_all_but"
+    ]
+  },
+  "clight_bridge": {
+    "mode": "upstream_coq_compcert_3_18_clight_bigstep",
+    "upstream_reference": "coq-compcert 3.18 (compcert.cfrontend.Clight, ClightBigstep, Cop, Ctypes; compcert.common.Memory, Values, Events, Globalenvs; compcert.lib.Integers, Floats)",
+    "bridge_theorem_count": 32,
+    "bridge_lemma_count": 15,
+    "exec_stmt_theorems": [
+      "TransferStmt.transfer_stmt_exec_sound",
+      "TransferStmt.analyze_stmt_sound",
+      "EngineApi.api_transfer_stmt_sound",
+      "EngineApi.api_analyze_sound",
+      "ClightBridge.exec_stmt_clight_sound",
+      "ClightBridge.exec_stmt_clight_transfer_sound",
+      "ClightBridge.exec_stmt_clight_normal_sound",
+      "ClightBridge.exec_stmt_clight_break_sound",
+      "ClightBridge.exec_stmt_clight_continue_sound",
+      "ClightBridge.exec_stmt_clight_return_sound",
+      "ClightBridge.exec_stmt_clight_bottom_unreachable",
+      "ClightBridge.analyze_stmt_zero_alarm_safe",
+      "ClightBridge.analyze_stmt_zero_alarm_safe_none"
+    ],
+    "eval_expr_theorem_count": 21,
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [
+      "IvalVerified",
+      "FvalVerified",
+      "OffsetmapVerified",
+      "CvalueVerified",
+      "ModelVerified"
+    ],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_files": [
+    "extracted/engine_core_rocq.ml",
+    "extracted/engine_core_rocq.mli",
+    "zarith_shim.ml",
+    "float_shim.ml",
+    "float_shim_stubs.c"
+  ]
+}
