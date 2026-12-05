@@ -13,7 +13,7 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["ival-verified/tests", "fval-verified/tests"]
+testpaths = ["ival-verified/tests", "fval-verified/tests", "offsetmap-verified/tests", "cvalue-verified/tests", "octagons-verified/tests"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
@@ -31,7 +31,7 @@ markers = [
 [tool.ruff]
 line-length = 120
 target-version = "py314"
-src = ["ival-verified/tests", "fval-verified/tests"]
+src = ["ival-verified/tests", "fval-verified/tests", "offsetmap-verified/tests", "cvalue-verified/tests", "octagons-verified/tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

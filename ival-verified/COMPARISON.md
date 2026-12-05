@@ -1,6 +1,6 @@
-# Track A (Cameleer) vs. Track B (Rocq 9.3) Head-to-Head Comparison (Milestones 1 & 2)
+# Track A (Cameleer) vs. Track B (Rocq 9.2) Head-to-Head Comparison (Milestones 1 & 2)
 
-Independent verification report comparing **Track A** (headless Cameleer + GOSPEL + Why3 SMT) and **Track B** (Rocq 9.3 + mirrored CompCert 3.17 C99 bridge + native OCaml/Zarith extraction) on the identical **32-operation** `IVAL_CORE` abstract domain (24 Milestone 1 arithmetic/lattice/comparison/backward ops + 8 Milestone 2 bitwise/shift/bit-extraction ops) modeled on Frama-C `34.0~beta`.
+Independent verification report comparing **Track A** (headless Cameleer + GOSPEL + Why3 SMT) and **Track B** (Rocq 9.2 + upstream `coq-compcert.3.18` C99 bridge + native OCaml/Zarith extraction) on the identical **32-operation** `IVAL_CORE` abstract domain (24 Milestone 1 arithmetic/lattice/comparison/backward ops + 8 Milestone 2 bitwise/shift/bit-extraction ops) modeled on Frama-C `34.0~beta`.
 
 All metrics below were independently reproduced offline (`--network=none`) from clean container runs on the checked-in artifacts.
 
@@ -8,17 +8,17 @@ All metrics below were independently reproduced offline (`--network=none`) from 
 
 ## 1. Headline Metrics (All 32 Operations)
 
-| Dimension | Track A: Cameleer + GOSPEL + Why3 | Track B: Rocq 9.3 + Zarith Extraction |
+| Dimension | Track A: Cameleer + GOSPEL + Why3 | Track B: Rocq 9.2 + Zarith Extraction |
 | :--- | :--- | :--- |
 | **Container image** | `ival-cameleer:local` ([`./docker/Dockerfile.cameleer`](./docker/Dockerfile.cameleer)) | `ival-rocq:local` ([`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq)) |
-| **Toolchain** | OCaml `4.14.5`, Zarith `1.14`, Why3 `1.8.2`, Alt-Ergo `2.6.4`, CVC5 `1.1.2`, Z3 `4.13.3`, headless `gospel` + `cameleer` | Rocq `9.3.0`, `rocq-stdlib 9.2.0`, OCaml `5.5.2`, Zarith `1.14`, `dune`, `ocamlfind` |
+| **Toolchain** | OCaml `4.14.5`, Zarith `1.14`, Why3 `1.8.2`, Alt-Ergo `2.6.4`, CVC5 `1.1.2`, Z3 `4.13.3`, headless `gospel` + `cameleer` | Rocq `9.2.0`, `rocq-stdlib 9.2.0`, `coq-flocq 4.2.2`, `coq-compcert 3.18`, OCaml `5.5.2`, Zarith `1.14`, `dune`, `ocamlfind` |
 | **OCaml 5.5.2 compatibility** | Compiles directly with `ocamlopt -package zarith` (0 warnings) | Extracted OCaml compiles directly with `ocamlopt -package zarith` (0 warnings) |
-| **Source / proof LoC** | `3,638` LoC [`./cameleer/ival_core.ml`](./cameleer/ival_core.ml) + `234` LoC [`./cameleer/z_spec.mli`](./cameleer/z_spec.mli) + `324` LoC negative witnesses = **`4,196` LoC** | `7,216` LoC across 9 `.v` files (`5,538` core/bitwise/refutations + `1,678` CompCert bridge) + `121` LoC [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) = **`7,337` LoC** (`1,993` extracted `.ml`/`.mli`) |
-| **Proof obligations** | **`245/245` goals, `1,643/1,643` split VCs** (`Alt-Ergo`: 1,146, `CVC5`: 497, `Z3`: 0) | **`284` proved statements** (`124` Theorems + `160` Lemmas; `68` core/bitwise/refutation + `56` CompCert bridge) |
-| **Proof holes / axioms** | `0` `assume`/`axiom` in `ival_core.ml`; **`18` mathematical axioms** (`8` `gcd_z` + `2` `pow2_z` + `8` `logand_z`/`logxor_z`) + `3` constant defs in [`./cameleer/z_spec.mli`](./cameleer/z_spec.mli) | **`0` `Admitted`, `0` axioms** (`124/124` `Print Assumptions` verified `Closed under the global context`; all bitwise theorems proved from first principles via `Z.testbit`) |
-| **Clean verification wall time** | `638.04s` (`593.57s` positive + `44.08s` negative, `workers=6, timeout=6s`) | **`26.42s`** (`27.76s` checked-in / `26.42s` independent offline re-run; full build + extraction + OCaml compile) |
+| **Source / proof LoC** | `3,638` LoC [`./cameleer/ival_core.ml`](./cameleer/ival_core.ml) + `234` LoC [`./cameleer/z_spec.mli`](./cameleer/z_spec.mli) + `324` LoC negative witnesses = **`4,196` LoC** | `7,066` LoC across 8 `.v` files (`5,541` core/bitwise/refutations/extract + `1,525` upstream CompCert bridge) + `121` LoC [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) = **`7,187` LoC** (`1,993` extracted `.ml`/`.mli`) |
+| **Proof obligations** | **`245/245` goals, `1,643/1,643` split VCs** (`Alt-Ergo`: 1,146, `CVC5`: 497, `Z3`: 0) | **`294` proved statements** (`127` Theorems + `167` Lemmas; `68` core/bitwise/refutation + `59` upstream CompCert bridge) |
+| **Proof holes / axioms** | `0` `assume`/`axiom` in `ival_core.ml`; **`18` mathematical axioms** (`8` `gcd_z` + `2` `pow2_z` + `8` `logand_z`/`logxor_z`) + `3` constant defs in [`./cameleer/z_spec.mli`](./cameleer/z_spec.mli) | **`0` `Admitted`, `0` axioms** (`127/127` `Print Assumptions` verified `Closed under the global context`; all bitwise theorems proved from first principles via `Z.testbit`) |
+| **Clean verification wall time** | `638.04s` (`593.57s` positive + `44.08s` negative, `workers=6, timeout=6s`) | **`28.98s`** (clean offline build + upstream CompCert bridge + extraction + OCaml compile) |
 | **3 Frama-C 34.0~beta negative witnesses** | **3/3 rejected** across all 3 provers (Alt-Ergo, CVC5, Z3) | **3/3 formally refuted** (`~ sound_...` proved with zero axioms in [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v)) |
-| **CompCert C99 semantics bridge** | Not formalized in Why3 (validated empirically by C99 oracle) | **56 formal bridge theorems** in [`./rocq/IvalCompCertBridge.v`](./rocq/IvalCompCertBridge.v) against CompCert 3.17 `Integers.Make` across 8/16/32/64 bits (arithmetic, casts, `not`, `and`, `or`, `xor`, `shl`, `shru`, `shr`) |
+| **CompCert C99 semantics bridge** | Not formalized in Why3 (validated empirically by C99 oracle) | **59 formal bridge theorems** in [`./rocq/IvalCompCertBridge.v`](./rocq/IvalCompCertBridge.v) directly against upstream `coq-compcert 3.18` `compcert.lib.Integers` (`Byte`, `Short`, `Int`, `Int64`) across 8/16/32/64 bits (arithmetic, casts, `not`, `and`, `or`, `xor`, `shl`, `shru`, `shr`) |
 | **Differential probe (32 ops, 20,641 cases)** | `0` wf, `0` soundness, `0` crash | `0` wf, `0` soundness, `0` crash |
 | **Real C99 `gcc`/`clang` oracle (110,746 checks)** | **`0` failures** (`0.136s` combined) | **`0` failures** (`0.136s` combined) |
 
@@ -80,10 +80,9 @@ Key precision takeaways on Milestone 2:
 
 ## 3. Closing Specification Risk: CompCert C99 Bridge & Real `gcc`/`clang` Oracle
 
-1. **Formal Proof Anchor (Track B — CompCert 3.17 Bridge):**
-   - `coq-compcert` is unavailable in the pinned Rocq `9.3.0` / OCaml `5.5.2` opam switch (upstream CompCert `3.17` targets up to Rocq `9.1`).
-   - [`./rocq/CompCertIntegersSpec.v`](./rocq/CompCertIntegersSpec.v) (`770` LoC, `36` lemmas) faithfully mirrors CompCert `3.17` `lib/Integers.v` `Integers.Make` across `Byte` (8-bit), `Short` (16-bit), `Int` (32-bit), and `Int64` (64-bit), including `add`, `sub`, `mul`, `neg`, `divs`, `divu`, `mods`, `modu`, `cmp`, `cmpu`, `sign_ext`, `zero_ext`, `not`, `and`, `or`, `xor`, `shl`, `shru`, and `shr`.
-   - [`./rocq/IvalCompCertBridge.v`](./rocq/IvalCompCertBridge.v) (`908` LoC, **56 bridge theorems**, `0` axioms) proves exact soundness against CompCert's C99 machine-integer semantics with explicit ISO C99 §6.5.5 division UB guards (`y <> 0`, `~(x = min_signed /\ y = -1)`) and ISO C99 §6.5.7 shift UB guards (`0 <= y < w`, non-negative non-overflowing signed `shl`).
+1. **Formal Proof Anchor (Track B — Upstream CompCert `3.18` Bridge):**
+   - `ival-rocq:local` installs upstream `coq-compcert.3.18` directly alongside `rocq-core.9.2.0` and OCaml `5.5.2` (zero manual CompCert mirror).
+   - [`./rocq/IvalCompCertBridge.v`](./rocq/IvalCompCertBridge.v) (`1,525` LoC, **59 bridge theorems** + `49` helper lemmas, `0` axioms) imports `compcert.lib.Integers` (`Byte`, `Short := Integers.Make(Wordsize_16)`, `Int`, `Int64`) directly and proves exact soundness against CompCert's C99 machine-integer semantics with explicit ISO C99 §6.5.5 division UB guards (`y <> 0`, `~(x = min_signed /\ y = -1)`) and ISO C99 §6.5.7 shift UB guards (`0 <= y < w`, non-negative non-overflowing signed `shl`).
 2. **Empirical Compiler Ground-Truth Oracle (`gcc 14.2.0` + `clang 19.1.7`):**
    - [`./diff/c99_oracle.c`](./diff/c99_oracle.c) compiles cleanly under `-std=c99 -Wall -Wextra -Werror` with all four compiler configurations (`gcc -O2`, `gcc -O0`, `clang -O2`, `clang -O0`) inside `framac-analysis:latest`.
    - All four compiled binaries agree **bit-for-bit** on **`44,679` concrete C99 executions** across `int8_t`..`uint64_t` (arithmetic, casts, comparisons, `&`, `|`, `^`, `~`, `<<`, `>>`, and bit extraction, strictly excluding C99 UB).
@@ -107,23 +106,23 @@ Key precision takeaways on Milestone 2:
 
 ### Track B (`rocq/zarith_shim.ml` + `rocq/Extract.v` + `rocq/extracted/ival_core_rocq.ml`)
 
-- **Zero-axiom kernel proofs:** All `124` top-level theorems (core, bitwise/shift, 3 formal bug refutations, 56 CompCert bridge theorems) print `Closed under the global context` under Rocq `9.3.0`, with `0` `Admitted`, `0` `Axiom`, `0` `Parameter`, `0` `Conjecture`. Unlike Track A's 8 bitwise axioms, every bitwise/shift property in [`./rocq/IvalBitwise.v`](./rocq/IvalBitwise.v) is proved from first principles using Rocq's `Z.testbit` specification.
+- **Zero-axiom kernel proofs:** All `127` top-level theorems (core, bitwise/shift, 3 formal bug refutations, 59 upstream CompCert `3.18` bridge theorems) print `Closed under the global context` under Rocq `9.2.0`, with `0` `Admitted`, `0` `Axiom`, `0` `Parameter`, `0` `Conjecture`. Unlike Track A's 8 bitwise axioms, every bitwise/shift property in [`./rocq/IvalBitwise.v`](./rocq/IvalBitwise.v) is proved from first principles using Rocq's `Z.testbit` specification.
 - **Extraction shim audit (`zarith_shim.ml`, 121 LoC):** Audited all `29` `Zarith_shim.*` symbols referenced in extracted bodies of [`./rocq/extracted/ival_core_rocq.ml`](./rocq/extracted/ival_core_rocq.ml) (including Milestone 2's `z_land`, `z_lor`, `z_lxor`, `z_lnot`, `z_log2`, `z_shiftr`, `z_shiftl`):
   - `z_land`/`z_lor`/`z_lxor`/`z_lnot`: direct Zarith `Z.logand`/`Z.logor`/`Z.logxor`/`Z.lognot` (infinite two's complement).
   - `z_log2 a`: returns `0` for `a <= 1`, `Z.of_int (Z.log2 a)` for `a >= 2`, matching Rocq `Z.log2`.
   - `z_shiftr a b`: total over all `Z`; for `b > max_int` returns `-1` if `a < 0` else `0` (immune to `Z.Overflow`).
   - `z_shiftl a b`: guarded in `IvalBitwise.v` by `shift_cap = 1024`, preventing OOM on huge shift counts.
   - Zero pruned Stdlib helpers (`Pos`, `Coq_Pos`, `N`, `size_nat`, `iter`, `N.sub`, `compare_cont`) appear in any extracted function body.
-- **TCB caveats:** Includes Rocq `9.3.0`'s kernel + OCaml extraction + the 121-line `zarith_shim.ml` (`z_pow` uses `Z.to_int` on `cast` bit-widths, bounded in practice; `CompCertIntegersSpec.v` mirrors upstream CompCert `3.17` `lib/Integers.v`).
+- **TCB caveats:** Includes Rocq `9.2.0`'s kernel + OCaml extraction + upstream `coq-compcert.3.18`'s `compcert.lib.Integers` definitions + the 121-line `zarith_shim.ml` (`z_pow` uses `Z.to_int` on `cast` bit-widths, bounded in practice).
 
 ---
 
 ## 5. Engineering Trade-Offs & Production Recommendation
 
 1. **Scalability gap widened in Milestone 2:** Adding the 8 bitwise/shift operations confirmed the structural difference between the two tracks:
-   - **Track B (Rocq 9.3)** proved all 32 ops + 56 CompCert bridge theorems with **0 axioms** (using `Z.testbit` induction/case analysis), achieved higher bitwise/shift precision (`747` cases tighter than Track A; `1,040` cases tighter than Frama-C 34.0~beta), and still verifies cleanly from scratch in **`26.4s`**.
-   - **Track A (Cameleer + Why3)** required adding `10` new axioms to `z_spec.mli` (because first-order SMT solvers lack native inductive two's-complement bitvector reasoning over unbounded `Int`), took `638.0s` (**24x slower**) to replay `1,643` split VCs across Alt-Ergo and CVC5, and could not easily encode power-of-2 congruence preservation on arbitrary bitwise ops without further axiomatization.
+   - **Track B (Rocq 9.2 + Upstream CompCert 3.18)** proved all 32 ops + 59 CompCert bridge theorems with **0 axioms** (using `Z.testbit` induction/case analysis), achieved higher bitwise/shift precision (`747` cases tighter than Track A; `1,040` cases tighter than Frama-C 34.0~beta), and still verifies cleanly from scratch in **`29.0s`**.
+   - **Track A (Cameleer + Why3)** required adding `10` new axioms to `z_spec.mli` (because first-order SMT solvers lack native inductive two's-complement bitvector reasoning over unbounded `Int`), took `638.0s` (**22x slower**) to replay `1,643` split VCs across Alt-Ergo and CVC5, and could not easily encode power-of-2 congruence preservation on arbitrary bitwise ops without further axiomatization.
 2. **Production recommendation:**
-   - **Primary formal verification engine: Track B (Rocq 9.3 + Zarith extraction + CompCert bridge)** — 24x faster CI (`26.4s`), zero axioms, constructive bug refutations, direct alignment with CompCert C99 semantics, and superior bitwise/shift precision.
+   - **Primary formal verification engine: Track B (Rocq 9.2 + Zarith extraction + upstream CompCert 3.18 bridge)** — 22x faster CI (`29.0s`), zero axioms, constructive bug refutations, direct alignment with upstream CompCert C99 semantics, and superior bitwise/shift precision.
    - **Always-on CI guardrail: [`./diff/run_diff.sh`](./diff/run_diff.sh) (`0.49s`)** — compiles both tracks + live Frama-C `34.0~beta` + `gcc`/`clang` C99 oracle (`44,679` executions, `110,746` checks per track) to immediately detect any shim, extraction, or kernel regression.
    - **Secondary reference: Track A (Cameleer)** — valuable where direct in-place GOSPEL verification of human-maintained OCaml arithmetic modules is preferred over extraction.

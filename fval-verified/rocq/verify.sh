@@ -15,7 +15,6 @@ ROCQ_FILES=(
   FvalCast.v
   NegativeWitnesses.v
   FvalApi.v
-  CompCertFloatsSpec.v
   FvalCompCertBridge.v
   Extract.v
 )
@@ -60,7 +59,7 @@ if hits:
 print(f"  Verified: 0 forbidden proof holes across {len(sys.argv) - 1} .v files.")
 PY
 
-echo "[2/6] Running clean offline Rocq 9.3 build and extraction via dune in isolated workspace..."
+echo "[2/6] Running clean offline Rocq 9.2 + Flocq 4.2.2 + CompCert 3.18 build and extraction via dune in isolated workspace..."
 WORK_DIR="$(mktemp -d)"
 BUILD_DIR="$(mktemp -d)"
 BUILD_LOG="$(mktemp)"
@@ -498,14 +497,14 @@ report = {
         "refute_buggy_backward_sub": "refuted",
     },
     "compcert_bridge": {
-        "mode": "mirrored_compcert_3_17_floats",
-        "upstream_reference": "CompCert 3.17 lib/Floats.v & lib/IEEE754_extra.v (Float binary64 & Float32 binary32 over Flocq IEEE754.Binary; coq-compcert unavailable on Rocq 9.3.0 / OCaml 5.5)",
+        "mode": "upstream_coq_compcert_3_18_floats",
+        "upstream_reference": "coq-compcert 3.18 (compcert.lib.Floats & compcert.lib.IEEE754_extra: Float binary64 & Float32 binary32 over Flocq 4.2.2 IEEE754.Binary)",
         "formats_covered": [
             "Float32 (binary32)",
             "Float (binary64)",
         ],
         "bridge_theorem_count": theorems_by_file["FvalCompCertBridge.v"],
-        "spec_lemma_count": lemmas_by_file["CompCertFloatsSpec.v"],
+        "bridge_lemma_count": lemmas_by_file["FvalCompCertBridge.v"],
         "zero_custom_axioms": True,
     },
     "ocaml_compile_ok": True,

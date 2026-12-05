@@ -1,0 +1,119 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 95.3,
+  "admitted_count": 0,
+  "zero_custom_axioms": true,
+  "zero_axioms_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "exported_operations_count": 106,
+  "assumptions_checked": 447,
+  "closed_under_global_context_count": 366,
+  "stdlib_reals_only_count": 81,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "unexpected_axioms": [],
+  "theorem_count": 447,
+  "lemma_count": 190,
+  "total_proved_statements": 637,
+  "theorems_by_file": {
+    "CvalTypes.v": 0,
+    "IntSet.v": 35,
+    "IvalUnified.v": 93,
+    "CvalSpec.v": 54,
+    "CvalLattice.v": 22,
+    "CvalPointerArith.v": 42,
+    "CvalForwardBackward.v": 61,
+    "CvalApi.v": 8,
+    "CvalCompCertBridge.v": 60,
+    "CvalOffsetmapBridge.v": 54,
+    "NegativeWitnesses.v": 18,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "CvalTypes.v": 5,
+    "IntSet.v": 17,
+    "IvalUnified.v": 36,
+    "CvalSpec.v": 33,
+    "CvalLattice.v": 25,
+    "CvalPointerArith.v": 13,
+    "CvalForwardBackward.v": 37,
+    "CvalApi.v": 1,
+    "CvalCompCertBridge.v": 16,
+    "CvalOffsetmapBridge.v": 7,
+    "NegativeWitnesses.v": 0,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 17073,
+  "rocq_loc_by_file": {
+    "CvalTypes.v": 392,
+    "IntSet.v": 856,
+    "IvalUnified.v": 3314,
+    "CvalSpec.v": 1602,
+    "CvalLattice.v": 1647,
+    "CvalPointerArith.v": 1307,
+    "CvalForwardBackward.v": 3619,
+    "CvalApi.v": 267,
+    "CvalCompCertBridge.v": 1720,
+    "CvalOffsetmapBridge.v": 826,
+    "NegativeWitnesses.v": 714,
+    "Extract.v": 809
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "float_shim.ml": 361,
+    "float_shim_stubs.c": 125,
+    "extracted/cvalue_core_rocq.ml": 9069,
+    "extracted/cvalue_core_rocq.mli": 1358
+  },
+  "negative_witnesses": {
+    "refute_buggy_int_val_forward_comp": "refuted",
+    "refute_buggy_ival_narrow_zero_neg_zero": "refuted",
+    "refute_buggy_cast_int_to_float_inverse_int": "refuted",
+    "refute_buggy_merge_distinct_bits_float": "refuted",
+    "refute_buggy_cast_int_to_int_float": "refuted",
+    "refute_buggy_assume_pointer_float": "refuted",
+    "refute_buggy_forward_binop_int_float": "refuted",
+    "refute_buggy_backward_binop_float": "refuted",
+    "refute_buggy_ival_widen_int_float": "refuted"
+  },
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_values",
+    "upstream_reference": "coq-compcert 3.18 (compcert.common.Values, compcert.common.Memory, compcert.lib.Integers, compcert.lib.Floats, compcert.lib.IEEE754_extra)",
+    "value_kinds_covered": [
+      "Vint",
+      "Vlong",
+      "Vsingle",
+      "Vfloat",
+      "Vptr"
+    ],
+    "bridge_theorem_count": 60,
+    "bridge_lemma_count": 16,
+    "zero_custom_axioms": true
+  },
+  "offsetmap_bridge": {
+    "mode": "direct_composition_offsetmap_core",
+    "upstream_reference": "OffsetmapVerified (BitVal, TrOffset, VOrUninit, OffsetmapSpec, OffsetmapRead, OffsetmapWrite)",
+    "bridge_theorem_count": 54,
+    "bridge_lemma_count": 7,
+    "zero_custom_axioms": true
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "extracted_files": [
+    "extracted/cvalue_core_rocq.ml",
+    "extracted/cvalue_core_rocq.mli",
+    "zarith_shim.ml",
+    "float_shim.ml",
+    "float_shim_stubs.c"
+  ]
+}

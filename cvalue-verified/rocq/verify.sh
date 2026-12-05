@@ -1,0 +1,673 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
+
+IVAL_ROCQ_DIR="${IVAL_ROCQ_DIR:-../../ival-verified/rocq}"
+FVAL_ROCQ_DIR="${FVAL_ROCQ_DIR:-../../fval-verified/rocq}"
+OFFSETMAP_ROCQ_DIR="${OFFSETMAP_ROCQ_DIR:-../../offsetmap-verified/rocq}"
+
+for dep_dir in "$IVAL_ROCQ_DIR" "$FVAL_ROCQ_DIR" "$OFFSETMAP_ROCQ_DIR"; do
+  if [ ! -d "$dep_dir" ]; then
+    echo "ERROR: Required sibling theory directory not found: $dep_dir" >&2
+    exit 1
+  fi
+done
+
+mkdir -p extracted
+
+ROCQ_FILES=(
+  CvalTypes.v
+  IntSet.v
+  IvalUnified.v
+  CvalSpec.v
+  CvalLattice.v
+  CvalPointerArith.v
+  CvalForwardBackward.v
+  CvalApi.v
+  CvalCompCertBridge.v
+  CvalOffsetmapBridge.v
+  NegativeWitnesses.v
+  Extract.v
+)
+
+echo "[1/6] Checking for forbidden proof holes (Admitted, Axiom, Parameter, Conjecture, Variable)..."
+python3 - "${ROCQ_FILES[@]}" <<'PY'
+import pathlib, re, sys
+
+def strip_coq_comments(text: str) -> str:
+    out = []
+    i = 0
+    n = len(text)
+    depth = 0
+    while i < n:
+        if i + 1 < n and text[i] == "(" and text[i + 1] == "*":
+            depth += 1
+            i += 2
+        elif i + 1 < n and text[i] == "*" and text[i + 1] == ")" and depth > 0:
+            depth -= 1
+            i += 2
+        else:
+            if depth == 0:
+                out.append(text[i])
+            elif text[i] == chr(10):
+                out.append(chr(10))
+            i += 1
+    return "".join(out)
+
+pat = re.compile(r"\b(Admitted|Axiom|Axioms|Parameter|Parameters|Conjecture|Variable)\b")
+hits = []
+for fname in sys.argv[1:]:
+    text = strip_coq_comments(pathlib.Path(fname).read_text(encoding="utf-8"))
+    for lineno, line in enumerate(text.splitlines(), 1):
+        m = pat.search(line)
+        if m:
+            hits.append(f"{fname}:{lineno}: {line.strip()}")
+if hits:
+    print("ERROR: Found forbidden proof hole or axiom declaration:")
+    for h in hits:
+        print("  " + h)
+    sys.exit(1)
+print(f"  Verified: 0 forbidden proof holes across {len(sys.argv) - 1} .v files.")
+PY
+
+echo "[2/6] Running clean offline Rocq 9.2 + Flocq 4.2.2 + CompCert 3.18 multi-theory build via dune..."
+WORK_DIR="$(mktemp -d)"
+BUILD_DIR="$(mktemp -d)"
+BUILD_LOG="$(mktemp)"
+TMP_COMPILE="$(mktemp -d)"
+ASSUMP_JSON="$(mktemp)"
+cleanup() {
+  rm -rf "$WORK_DIR" "$BUILD_DIR" "$BUILD_LOG" "$TMP_COMPILE" "$ASSUMP_JSON"
+}
+trap cleanup EXIT
+
+cp -f dune-project "$WORK_DIR/dune-project"
+mkdir -p "$WORK_DIR/ival" "$WORK_DIR/fval" "$WORK_DIR/offsetmap" "$WORK_DIR/cvalue"
+
+copy_theory_no_extract() {
+  local src="$1"
+  local dst="$2"
+  cp -f "$src/dune" "$dst/dune"
+  for f in "$src"/*.v; do
+    local base
+    base="$(basename "$f")"
+    if [ "$base" != "Extract.v" ]; then
+      cp -f "$f" "$dst/$base"
+    fi
+  done
+}
+
+copy_theory_no_extract "$IVAL_ROCQ_DIR" "$WORK_DIR/ival"
+copy_theory_no_extract "$FVAL_ROCQ_DIR" "$WORK_DIR/fval"
+copy_theory_no_extract "$OFFSETMAP_ROCQ_DIR" "$WORK_DIR/offsetmap"
+cp -f dune "${ROCQ_FILES[@]}" "$WORK_DIR/cvalue/"
+
+START_NS="$(date +%s%N)"
+(
+  cd "$WORK_DIR"
+  dune build --build-dir "$BUILD_DIR"
+) >"$BUILD_LOG" 2>&1 || {
+  cat "$BUILD_LOG"
+  exit 1
+}
+END_NS="$(date +%s%N)"
+BUILD_SECONDS="$(python3 -c "print(round(($END_NS - $START_NS) / 1e9, 3))")"
+echo "  Dune build succeeded in ${BUILD_SECONDS}s (source tree untouched, zero .cache pollution)."
+
+echo "[3/6] Verifying Print Assumptions outputs (0 custom axioms; 100% discrete theorems Closed under the global context)..."
+python3 - Extract.v "$BUILD_LOG" "$ASSUMP_JSON" <<'PY'
+import json, pathlib, re, sys
+
+extract_text = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
+log_lines = pathlib.Path(sys.argv[2]).read_text(encoding="utf-8").splitlines()
+out_path = pathlib.Path(sys.argv[3])
+
+expected_thms = re.findall(r"^Print Assumptions\s+([A-Za-z0-9_.]+)\.\s*$", extract_text, re.M)
+if not expected_thms:
+    sys.exit("ERROR: No Print Assumptions directives found in Extract.v")
+
+ALLOWED_REALS_AXIOMS = {
+    "ClassicalDedekindReals.sig_not_dec",
+    "ClassicalDedekindReals.sig_forall_dec",
+    "FunctionalExtensionality.functional_extensionality_dep",
+    "Classical_Prop.classic",
+}
+
+ALLOWED_REALS_THMS = {
+    # IvalUnified Flocq-backed IEEE-754 bit reinterpretation & int<->float rounding theorems
+    "IvalUnified.flt32_of_to_bits",
+    "IvalUnified.flt64_of_to_bits",
+    "IvalUnified.flt32_to_of_bits_non_nan",
+    "IvalUnified.flt64_to_of_bits_non_nan",
+    "IvalUnified.flt32_of_bits_is_nan_iff",
+    "IvalUnified.flt64_of_bits_is_nan_iff",
+    "IvalUnified.flt32_of_bits_pos_mono",
+    "IvalUnified.flt32_of_bits_neg_antimono",
+    "IvalUnified.flt64_of_bits_pos_mono",
+    "IvalUnified.flt64_of_bits_neg_antimono",
+    "IvalUnified.iv_reinterpret_as_float_wf",
+    "IvalUnified.iv_reinterpret_as_float32_sound",
+    "IvalUnified.iv_reinterpret_as_float64_sound",
+    "IvalUnified.iv_reinterpret_as_int_sound_f32",
+    "IvalUnified.iv_reinterpret_as_int_sound_f64",
+    "IvalUnified.iv_cast_float_to_int_sound_f32",
+    "IvalUnified.iv_cast_float_to_int_sound_f64",
+    "IvalUnified.iv_cast_int_to_float_wf",
+    "IvalUnified.iv_cast_int_to_float_sound_f32",
+    "IvalUnified.iv_cast_int_to_float_sound_f64",
+    "IvalUnified.iv_cast_float_to_int_inverse_wf",
+    "IvalUnified.iv_cast_float_to_int_inverse_sound_f32",
+    "IvalUnified.iv_cast_float_to_int_inverse_sound_f64",
+    "IvalUnified.iv_cast_int_to_float_inverse_wf",
+    "IvalUnified.iv_cast_int_to_float_inverse_sound_f32",
+    "IvalUnified.iv_cast_int_to_float_inverse_sound_f64",
+    # CvalForwardBackward Flocq-backed float arithmetic/cast/reinterpret/backward theorems
+    "CvalForwardBackward.forward_binop_float_wf",
+    "CvalForwardBackward.forward_binop_float_sound_f32",
+    "CvalForwardBackward.forward_binop_float_sound_f64",
+    "CvalForwardBackward.forward_binop_float_comp_sound_f32",
+    "CvalForwardBackward.forward_binop_float_comp_sound_f64",
+    "CvalForwardBackward.forward_cast_wf",
+    "CvalForwardBackward.forward_cast_sound_int_to_int",
+    "CvalForwardBackward.forward_cast_sound_s2d",
+    "CvalForwardBackward.forward_cast_sound_d2s",
+    "CvalForwardBackward.forward_cast_sound_int_to_f32",
+    "CvalForwardBackward.forward_cast_sound_int_to_f64",
+    "CvalForwardBackward.forward_cast_sound_f32_to_int",
+    "CvalForwardBackward.forward_cast_sound_f64_to_int",
+    "CvalForwardBackward.reinterpret_wf",
+    "CvalForwardBackward.reinterpret_sound_int_to_f32",
+    "CvalForwardBackward.reinterpret_sound_int_to_f64",
+    "CvalForwardBackward.reinterpret_sound_f32_to_int",
+    "CvalForwardBackward.reinterpret_sound_f64_to_int",
+    "CvalForwardBackward.reinterpret_sound_ptr",
+    "CvalForwardBackward.backward_binop_wf",
+    "CvalForwardBackward.backward_binop_sound_int",
+    "CvalForwardBackward.backward_binop_sound_add_f32",
+    "CvalForwardBackward.backward_binop_sound_sub_f32",
+    "CvalForwardBackward.backward_binop_sound_add_f64",
+    "CvalForwardBackward.backward_binop_sound_sub_f64",
+    "CvalForwardBackward.backward_binop_sound_comp_f32",
+    "CvalForwardBackward.backward_binop_sound_comp_f64",
+    "CvalForwardBackward.backward_cast_wf",
+    "CvalForwardBackward.backward_cast_sound_int_to_int",
+    "CvalForwardBackward.backward_cast_sound_f32_to_int",
+    "CvalForwardBackward.backward_cast_sound_f64_to_int",
+    "CvalForwardBackward.backward_cast_sound_int_to_f32",
+    "CvalForwardBackward.backward_cast_sound_int_to_f64",
+    "CvalForwardBackward.backward_cast_sound_s2d",
+    "CvalForwardBackward.backward_cast_sound_d2s",
+    # CvalApi Flocq-backed corollaries
+    "CvalApi.api_reinterpret_sound_f32",
+    "CvalApi.api_backward_binop_sound_int",
+    "CvalApi.api_backward_cast_sound_f32_to_int",
+    "CvalApi.api_backward_cast_sound_int_to_f32",
+    # CvalCompCertBridge Flocq/CompCert real-valued float & bit-reinterpretation theorems
+    "CvalCompCertBridge.compcert_val_addf_sound",
+    "CvalCompCertBridge.compcert_val_subf_sound",
+    "CvalCompCertBridge.compcert_val_mulf_sound",
+    "CvalCompCertBridge.compcert_val_divf_sound",
+    "CvalCompCertBridge.compcert_val_cmpf_sound",
+    "CvalCompCertBridge.compcert_val_addfs_sound",
+    "CvalCompCertBridge.compcert_val_subfs_sound",
+    "CvalCompCertBridge.compcert_val_mulfs_sound",
+    "CvalCompCertBridge.compcert_val_divfs_sound",
+    "CvalCompCertBridge.compcert_val_cmpfs_sound",
+    "CvalCompCertBridge.compcert_val_bits_of_single_sound",
+    "CvalCompCertBridge.compcert_val_single_of_bits_sound",
+    "CvalCompCertBridge.compcert_val_bits_of_float_sound",
+    "CvalCompCertBridge.compcert_val_float_of_bits_sound",
+    "CvalCompCertBridge.compcert_val_singleoffloat_sound",
+    "CvalCompCertBridge.compcert_val_floatofsingle_sound",
+    "CvalCompCertBridge.compcert_val_intoffloat_sound",
+    "CvalCompCertBridge.compcert_val_intuoffloat_sound",
+    "CvalCompCertBridge.compcert_val_floatofint_sound",
+    "CvalCompCertBridge.compcert_val_floatofintu_sound",
+    "CvalCompCertBridge.compcert_val_intofsingle_sound",
+    "CvalCompCertBridge.compcert_val_intuofsingle_sound",
+    "CvalCompCertBridge.compcert_val_singleofint_sound",
+    "CvalCompCertBridge.compcert_val_singleofintu_sound",
+}
+
+blocks = []
+i = 0
+n = len(log_lines)
+ax_pat = re.compile(r"^([A-Za-z0-9_.']+)\s*:")
+while i < n:
+    line = log_lines[i]
+    if line == "Closed under the global context":
+        blocks.append(("closed", []))
+        i += 1
+    elif line == "Axioms:":
+        axioms = []
+        i += 1
+        while i < n:
+            cur = log_lines[i]
+            if cur == "Closed under the global context" or cur == "Axioms:":
+                break
+            if cur.startswith("File ") or cur.startswith("Warning:"):
+                break
+            if cur and not cur[0].isspace():
+                m = ax_pat.match(cur)
+                if m:
+                    axioms.append(m.group(1))
+                else:
+                    break
+            i += 1
+        blocks.append(("axioms", axioms))
+    else:
+        i += 1
+
+if len(blocks) != len(expected_thms):
+    sys.exit(
+        f"ERROR: Expected {len(expected_thms)} Print Assumptions blocks, parsed {len(blocks)}"
+    )
+
+closed_count = 0
+reals_only_count = 0
+non_closed_discrete = []
+unexpected = []
+for thm, (kind, axioms) in zip(expected_thms, blocks):
+    if kind == "closed":
+        closed_count += 1
+    else:
+        if thm not in ALLOWED_REALS_THMS:
+            non_closed_discrete.append((thm, axioms))
+        bad = [a for a in axioms if a not in ALLOWED_REALS_AXIOMS]
+        if bad:
+            unexpected.append({"theorem": thm, "axioms": bad})
+        else:
+            reals_only_count += 1
+
+if non_closed_discrete:
+    print("ERROR: Discrete theorems unexpectedly depend on axioms:")
+    for thm, axs in non_closed_discrete:
+        print(f"  {thm}: {axs}")
+    sys.exit(1)
+
+if unexpected:
+    print("ERROR: Unexpected axioms detected outside Stdlib.Reals allowlist:")
+    for item in unexpected:
+        print(f"  {item}")
+    sys.exit(1)
+
+summary = {
+    "assumptions_checked": len(expected_thms),
+    "closed_under_global_context_count": closed_count,
+    "stdlib_reals_only_count": reals_only_count,
+    "allowed_stdlib_reals_axioms": sorted(ALLOWED_REALS_AXIOMS),
+    "unexpected_axioms": [],
+}
+out_path.write_text(json.dumps(summary) + chr(10), encoding="utf-8", newline=chr(10))
+print(
+    f"  Verified {len(expected_thms)}/{len(expected_thms)} theorems: "
+    f"{closed_count} Closed under the global context, "
+    f"{reals_only_count} Stdlib.Reals-only (Flocq/CompCert real-valued float ops), 0 unexpected axioms."
+)
+PY
+
+echo "[4/6] Copying extracted OCaml files and checking zero Obj.magic / assert false / == / mutable refs..."
+EXTRACTED_DIR="$BUILD_DIR/default"
+if [ -f "$BUILD_DIR/default/cvalue/cvalue_core_rocq.ml" ]; then
+  EXTRACTED_DIR="$BUILD_DIR/default/cvalue"
+fi
+python3 - "$EXTRACTED_DIR/cvalue_core_rocq.ml" "$EXTRACTED_DIR/cvalue_core_rocq.mli" <<'PY'
+import pathlib, re, sys
+
+for src_s, dst_s in [
+    (sys.argv[1], "extracted/cvalue_core_rocq.ml"),
+    (sys.argv[2], "extracted/cvalue_core_rocq.mli"),
+]:
+    text = pathlib.Path(src_s).read_text(encoding="utf-8").replace(chr(13) + chr(10), chr(10))
+    pathlib.Path(dst_s).write_text(text, encoding="utf-8", newline=chr(10))
+    if "Obj.magic" in text:
+        sys.exit(f"ERROR: Found Obj.magic in {dst_s}")
+    if dst_s.endswith(".ml"):
+        if "assert false" in text:
+            sys.exit(f"ERROR: Found unreachable assert false in {dst_s}")
+        if "==" in text:
+            sys.exit(f"ERROR: Found physical equality (==) in {dst_s}")
+        if re.search(r"\bref\b|:=|\bmutable\b", text):
+            sys.exit(f"ERROR: Found mutable state in {dst_s}")
+print("  Verified: 0 Obj.magic, 0 assert false, 0 ==, 0 mutable refs in extracted/cvalue_core_rocq.{ml,mli} (LF).")
+PY
+
+echo "[5/6] Compiling C99 shim + Zarith/Float shims + extracted OCaml + 106-op CVALUE_CORE signature & smoke tests..."
+cp -f zarith_shim.ml "$TMP_COMPILE/zarith_shim.ml"
+cp -f float_shim.ml "$TMP_COMPILE/float_shim.ml"
+cp -f float_shim_stubs.c "$TMP_COMPILE/float_shim_stubs.c"
+cp -f extracted/cvalue_core_rocq.ml "$TMP_COMPILE/cvalue_core_rocq.ml"
+cp -f extracted/cvalue_core_rocq.mli "$TMP_COMPILE/cvalue_core_rocq.mli"
+
+python3 - "$TMP_COMPILE/sig_check.ml" <<'PY'
+import pathlib, sys
+
+code = r"""module type CVALUE_CORE = sig
+  type itv = { min : Z.t option; max : Z.t option; rem : Z.t; modu : Z.t }
+  type fprec = Single | Double
+  type flt = float
+  type fval = FNaN | FItv of flt * flt * bool
+  type base_validity =
+    | VInvalid
+    | VEmpty
+    | VKnown of Z.t * Z.t
+    | VUnknown of Z.t * Z.t * Z.t
+    | VVariable of bool * Z.t * Z.t
+  type 'a cval_or_bottom = CVBot | CVVal of 'a
+  type crel = CLt | CLe | CGt | CGe | CEq | CNe
+  type ctruth = CTTrue | CTFalse | CTUnknown
+  type 'a atruth = TTrue | TFalse | TUnknown of 'a
+  type int_set = Z.t list
+  type ival =
+    | ISet of int_set
+    | IFloat32 of fval
+    | IFloat64 of fval
+    | ITop of itv
+  type base_id = Z.t
+  type base_env = base_id -> base_validity
+  type base_set = BSTop | BSFin of base_id list
+  type origin = Z.t
+  type cval =
+    | CVTop of base_set * origin
+    | CVMap of (base_id * ival) list
+  type unop = UNeg | UBNot | ULNot
+  type binop =
+    | BPlusA | BMinusA | BMult | BDiv | BMod
+    | BShiftlt | BShiftrt | BBAnd | BBOr | BBXor
+    | BLt | BGt | BLe | BGe | BEq | BNe
+    | BPlusPI of Z.t | BMinusPI of Z.t | BMinusPP of Z.t
+  type ikind = { ik_size : Z.t; ik_signed : bool }
+  type ctype = CTInt of ikind | CTFloat of fprec | CTPtr of Z.t
+
+  (* Section 1: Unified Ival operations (43 operations) *)
+  val api_iv_bottom : ival
+  val api_iv_zero : ival
+  val api_iv_one : ival
+  val api_iv_top : ival
+  val api_iv_inject_singleton : Z.t -> ival
+  val api_iv_inject_set : Z.t list -> ival
+  val api_iv_inject_range : Z.t option -> Z.t option -> ival
+  val api_iv_inject_interval : Z.t option -> Z.t option -> Z.t -> Z.t -> ival
+  val api_iv_inject_float32 : fval -> ival
+  val api_iv_inject_float64 : fval -> ival
+  val api_iv_is_bottom : ival -> bool
+  val api_iv_is_zero : ival -> bool
+  val api_iv_is_int : ival -> bool
+  val api_iv_is_float : ival -> bool
+  val api_iv_contains_zero : ival -> bool
+  val api_iv_contains_non_zero : ival -> bool
+  val api_iv_cardinal_zero_or_one : ival -> bool
+  val api_iv_project_small_set : ival -> int_set option
+  val api_iv_is_included : ival -> ival -> bool
+  val api_iv_join : ival -> ival -> ival option
+  val api_iv_narrow : ival -> ival -> ival
+  val api_iv_widen : Z.t list -> ival -> ival -> ival option
+  val api_iv_add_int : ival -> ival -> ival
+  val api_iv_sub_int : ival -> ival -> ival
+  val api_iv_mul : ival -> ival -> ival
+  val api_iv_div : ival -> ival -> ival
+  val api_iv_c_rem : ival -> ival -> ival
+  val api_iv_cast_int_to_int : Z.t -> bool -> ival -> ival
+  val api_iv_bitwise_and : ival -> ival -> ival
+  val api_iv_bitwise_or : ival -> ival -> ival
+  val api_iv_bitwise_xor : ival -> ival -> ival
+  val api_iv_bitwise_not : Z.t -> bool -> ival -> ival
+  val api_iv_shift_left : ival -> ival -> ival
+  val api_iv_shift_right : ival -> ival -> ival
+  val api_iv_forward_comp_int : crel -> ival -> ival -> ctruth
+  val api_iv_backward_comp_int_left : crel -> ival -> ival -> ival
+  val api_iv_backward_mult_int_left : ival -> ival -> ival option cval_or_bottom
+  val api_iv_reinterpret_as_float : fprec -> ival -> ival
+  val api_iv_reinterpret_as_int : bool -> Z.t -> ival -> ival
+  val api_iv_cast_float_to_int : bool -> Z.t -> ival -> ival
+  val api_iv_cast_int_to_float : fprec -> ival -> ival
+  val api_iv_cast_float_to_int_inverse : fprec -> ival -> ival option
+  val api_iv_cast_int_to_float_inverse : fprec -> ival -> ival option
+
+  (* Section 2: Cvalue.V operations (48 operations) *)
+  val api_cv_bottom : cval
+  val api_cv_top : cval
+  val api_cv_top_int : cval
+  val api_cv_singleton_zero : cval
+  val api_cv_inject_int : Z.t -> cval
+  val api_cv_inject_ival : ival -> cval
+  val api_cv_inject_float32 : fval -> cval
+  val api_cv_inject_float64 : fval -> cval
+  val api_cv_inject_ptr : base_id -> ival -> cval
+  val api_cv_is_bottom : cval -> bool
+  val api_cv_is_arithmetic : cval -> bool
+  val api_cv_is_isotropic : cval -> bool
+  val api_cv_contains_zero : cval -> bool
+  val api_cv_contains_non_zero : cval -> bool
+  val api_cv_cardinal_zero_or_one : cval -> bool
+  val api_cv_may_reach : base_id -> cval -> bool
+  val api_cv_topify_with_origin : origin -> cval -> cval
+  val api_cv_filter_base : (base_id -> bool) -> cval -> cval
+  val api_cv_remove_escaping_locals : (base_id -> bool) -> cval -> cval
+  val api_cv_replace_base : base_id -> base_id -> cval -> cval
+  val api_cv_is_included : cval -> cval -> bool
+  val api_cv_join : cval -> cval -> cval
+  val api_cv_narrow : cval -> cval -> cval
+  val api_cv_widen : Z.t list -> cval -> cval -> cval
+  val api_cv_anisotropic_cast : Z.t -> cval -> cval
+  val api_cv_extract_bits : bool -> Z.t -> Z.t -> Z.t -> cval -> cval
+  val api_cv_shift_bits : Z.t -> cval -> cval
+  val api_cv_merge_neutral_element : cval
+  val api_cv_merge_distinct_bits : bool -> cval -> cval -> cval
+  val api_cv_add_untyped : Z.t -> cval -> cval -> cval
+  val api_cv_sub_untyped_pointwise : Z.t -> cval -> cval -> cval
+  val api_cv_cast_int_to_int : Z.t -> bool -> cval -> cval
+  val api_cv_mul : cval -> cval -> cval
+  val api_cv_div : cval -> cval -> cval
+  val api_cv_c_rem : cval -> cval -> cval
+  val api_cv_shift_left : cval -> cval -> cval
+  val api_cv_shift_right : cval -> cval -> cval
+  val api_cv_bitwise_and : cval -> cval -> cval
+  val api_cv_bitwise_or : cval -> cval -> cval
+  val api_cv_bitwise_xor : cval -> cval -> cval
+  val api_cv_bitwise_not : cval -> cval
+  val api_cv_forward_comp_int : crel -> cval -> cval -> ctruth
+  val api_cv_backward_comp_int_left : crel -> cval -> cval -> cval
+  val api_cv_backward_comp_float32_left_true : crel -> cval -> cval -> cval
+  val api_cv_backward_comp_float32_left_false : crel -> cval -> cval -> cval
+  val api_cv_backward_comp_float64_left_true : crel -> cval -> cval -> cval
+  val api_cv_backward_comp_float64_left_false : crel -> cval -> cval -> cval
+  val api_cv_backward_mult_int_left : cval -> cval -> cval option cval_or_bottom
+
+  (* Section 3: Cvalue_forward & Cvalue_backward operations (15 operations) *)
+  val api_assume_non_zero : cval -> cval atruth
+  val api_assume_bounded : Z.t -> Z.t -> cval -> cval atruth
+  val api_assume_not_nan : fprec -> cval -> cval atruth
+  val api_assume_pointer : cval -> cval atruth
+  val api_assume_aligned : Z.t -> cval -> cval atruth
+  val api_assume_comparable : base_env -> crel -> cval -> cval -> (cval * cval) atruth
+  val api_forward_unop : unop -> ctype -> cval -> cval
+  val api_forward_binop_int : binop -> ikind -> cval -> cval -> cval
+  val api_forward_binop_float : fprec -> binop -> cval -> cval -> cval
+  val api_forward_cast : ctype -> ctype -> cval -> cval
+  val api_rewrap_integer : ikind -> cval -> cval
+  val api_reinterpret : ctype -> cval -> cval
+  val api_backward_unop : unop -> ctype -> cval -> cval -> cval option
+  val api_backward_binop : binop -> ctype -> cval -> cval -> cval -> (cval * cval) option
+  val api_backward_cast : ctype -> ctype -> cval -> cval -> cval option
+end
+
+module Check : CVALUE_CORE = Cvalue_core_rocq
+
+let zi = Z.of_int
+let neg_zero = Int64.float_of_bits Int64.min_int
+let ik_sint32 = { Check.ik_size = zi 32; ik_signed = true }
+let iv_one_f32 = Check.api_iv_inject_float32 (Check.FItv (1.0, 1.0, false))
+let iv_neg_zero_f32 = Check.api_iv_inject_float32 (Check.FItv (neg_zero, neg_zero, false))
+let cv_one_f32 = Check.api_cv_inject_float32 (Check.FItv (1.0, 1.0, false))
+let cv_0_10 = Check.api_cv_inject_ival (Check.api_iv_inject_range (Some (zi 0)) (Some (zi 10)))
+
+let () =
+  (* 1. Bug 1 fixed: int_val.ml:549 disjoint congruences *)
+  let ev = Check.api_iv_inject_interval (Some (zi 0)) (Some (zi 20)) (zi 0) (zi 2) in
+  let od = Check.api_iv_inject_interval (Some (zi 1)) (Some (zi 21)) (zi 1) (zi 2) in
+  assert (Check.api_iv_forward_comp_int Check.CEq ev od = Check.CTFalse);
+  assert (Check.api_iv_forward_comp_int Check.CNe ev od = Check.CTTrue);
+
+  (* 2. Bug 2 fixed: Ival.narrow {0} {-0.0} = Bottom and [0..1] /\ {-0.0} = Bottom *)
+  assert (Check.api_iv_is_bottom (Check.api_iv_narrow Check.api_iv_zero iv_neg_zero_f32));
+  let iv01 = Check.api_iv_inject_range (Some (zi 0)) (Some (zi 1)) in
+  assert (Check.api_iv_is_bottom (Check.api_iv_narrow iv01 iv_neg_zero_f32));
+
+  (* 3. Bug 3 fixed: cast_int_to_float_inverse on {5} returns None without crash *)
+  assert (Check.api_iv_cast_int_to_float_inverse Check.Single (Check.api_iv_inject_singleton (zi 5)) = None);
+
+  (* 4. Bug 4 fixed: merge_distinct_bits on {1.0} + {1} returns CVTop without crash *)
+  assert (Check.api_cv_merge_distinct_bits true cv_one_f32 (Check.api_cv_inject_int (zi 1))
+          = Check.CVTop (Check.BSFin [], zi 0));
+
+  (* 5. Bug 5 fixed: cast_int_to_int ~size:8 ~signed:false on {1.0} returns [0..255] *)
+  let c8 = Check.api_cv_cast_int_to_int (zi 8) false cv_one_f32 in
+  assert (Check.api_cv_is_included (Check.api_cv_inject_int (zi 0)) c8);
+  assert (Check.api_cv_is_included (Check.api_cv_inject_int (zi 255)) c8);
+  assert (not (Check.api_cv_is_included (Check.api_cv_inject_int (zi 256)) c8));
+
+  (* 6. Bug 6 fixed: assume_pointer {1.0} returns TFalse *)
+  assert (Check.api_assume_pointer cv_one_f32 = Check.TFalse);
+
+  (* 7. Bug 7 fixed: forward_binop_int PlusA on {1.0} + [0..10] returns CVTop without crash *)
+  assert (Check.api_forward_binop_int Check.BPlusA ik_sint32 cv_one_f32 cv_0_10
+          = Check.CVTop (Check.BSFin [], zi 0));
+
+  (* 8. Bug 8 fixed: backward_binop Eq with res={1.0} returns Some(v1, v2) without crash *)
+  assert (Check.api_backward_binop Check.BEq (Check.CTInt ik_sint32) cv_0_10 cv_0_10 cv_one_f32
+          = Some (cv_0_10, cv_0_10));
+
+  (* 9. Bug 9 fixed: iv_widen on [0..8] vs {1.0} returns None without crash *)
+  let iv08 = Check.api_iv_inject_range (Some (zi 0)) (Some (zi 8)) in
+  assert (Check.api_iv_widen [] iv08 iv_one_f32 = None);
+
+  print_endline "OCaml CVALUE_CORE 106-op signature + smoke check passed."
+"""
+
+pathlib.Path(sys.argv[1]).write_text(code, encoding="utf-8", newline=chr(10))
+PY
+
+(
+  cd "$TMP_COMPILE"
+  OCAML_INC="$(ocamlc -where)"
+  gcc -std=c99 -O2 -fPIC -frounding-math -Wall -Wextra -Werror \
+    -I "$OCAML_INC" -c float_shim_stubs.c -o float_shim_stubs.o
+  ocamlfind ocamlopt -package zarith -linkpkg \
+    zarith_shim.ml float_shim.ml cvalue_core_rocq.mli cvalue_core_rocq.ml sig_check.ml \
+    float_shim_stubs.o -cclib -lm -o sig_check
+  ./sig_check
+)
+
+echo "[6/6] Writing rocq_report.json..."
+python3 - "$BUILD_SECONDS" "$ASSUMP_JSON" "${ROCQ_FILES[@]}" <<'PY'
+import json, pathlib, re, subprocess, sys
+
+build_seconds = float(sys.argv[1])
+assump = json.loads(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"))
+rocq_files = sys.argv[3:]
+
+loc_by_file = {}
+theorems_by_file = {}
+lemmas_by_file = {}
+for fname in rocq_files:
+    text = pathlib.Path(fname).read_text(encoding="utf-8")
+    loc_by_file[fname] = len(text.splitlines())
+    theorems_by_file[fname] = len(re.findall(r"^\s*Theorem\s+", text, re.M))
+    lemmas_by_file[fname] = len(re.findall(r"^\s*Lemma\s+", text, re.M))
+
+ocaml_loc = {}
+for fname in [
+    "zarith_shim.ml",
+    "float_shim.ml",
+    "float_shim_stubs.c",
+    "extracted/cvalue_core_rocq.ml",
+    "extracted/cvalue_core_rocq.mli",
+]:
+    ocaml_loc[fname] = len(pathlib.Path(fname).read_text(encoding="utf-8").splitlines())
+
+rocq_ver = subprocess.check_output(["rocq", "-v"], text=True).splitlines()[0].strip()
+ocaml_ver = subprocess.check_output(["ocamlopt", "-version"], text=True).strip()
+
+total_theorems = sum(theorems_by_file.values())
+total_lemmas = sum(lemmas_by_file.values())
+
+report = {
+    "track": "B",
+    "tool": "rocq",
+    "rocq_version": rocq_ver,
+    "ocaml_version": ocaml_ver,
+    "build_time_seconds": build_seconds,
+    "admitted_count": 0,
+    "zero_custom_axioms": True,
+    "zero_axioms_core": True,
+    "zero_obj_magic": True,
+    "zero_assert_false": True,
+    "zero_physical_equality": True,
+    "zero_mutable_refs": True,
+    "exported_operations_count": 106,
+    "assumptions_checked": assump["assumptions_checked"],
+    "closed_under_global_context_count": assump["closed_under_global_context_count"],
+    "stdlib_reals_only_count": assump["stdlib_reals_only_count"],
+    "allowed_stdlib_reals_axioms": assump["allowed_stdlib_reals_axioms"],
+    "unexpected_axioms": assump["unexpected_axioms"],
+    "theorem_count": total_theorems,
+    "lemma_count": total_lemmas,
+    "total_proved_statements": total_theorems + total_lemmas,
+    "theorems_by_file": theorems_by_file,
+    "lemmas_by_file": lemmas_by_file,
+    "rocq_loc_total": sum(loc_by_file.values()),
+    "rocq_loc_by_file": loc_by_file,
+    "ocaml_loc": ocaml_loc,
+    "negative_witnesses": {
+        "refute_buggy_int_val_forward_comp": "refuted",
+        "refute_buggy_ival_narrow_zero_neg_zero": "refuted",
+        "refute_buggy_cast_int_to_float_inverse_int": "refuted",
+        "refute_buggy_merge_distinct_bits_float": "refuted",
+        "refute_buggy_cast_int_to_int_float": "refuted",
+        "refute_buggy_assume_pointer_float": "refuted",
+        "refute_buggy_forward_binop_int_float": "refuted",
+        "refute_buggy_backward_binop_float": "refuted",
+        "refute_buggy_ival_widen_int_float": "refuted",
+    },
+    "compcert_bridge": {
+        "mode": "upstream_coq_compcert_3_18_values",
+        "upstream_reference": "coq-compcert 3.18 (compcert.common.Values, compcert.common.Memory, compcert.lib.Integers, compcert.lib.Floats, compcert.lib.IEEE754_extra)",
+        "value_kinds_covered": [
+            "Vint",
+            "Vlong",
+            "Vsingle",
+            "Vfloat",
+            "Vptr",
+        ],
+        "bridge_theorem_count": theorems_by_file["CvalCompCertBridge.v"],
+        "bridge_lemma_count": lemmas_by_file["CvalCompCertBridge.v"],
+        "zero_custom_axioms": True,
+    },
+    "offsetmap_bridge": {
+        "mode": "direct_composition_offsetmap_core",
+        "upstream_reference": "OffsetmapVerified (BitVal, TrOffset, VOrUninit, OffsetmapSpec, OffsetmapRead, OffsetmapWrite)",
+        "bridge_theorem_count": theorems_by_file["CvalOffsetmapBridge.v"],
+        "bridge_lemma_count": lemmas_by_file["CvalOffsetmapBridge.v"],
+        "zero_custom_axioms": True,
+    },
+    "ocaml_compile_ok": True,
+    "signature_check_ok": True,
+    "extracted_files": [
+        "extracted/cvalue_core_rocq.ml",
+        "extracted/cvalue_core_rocq.mli",
+        "zarith_shim.ml",
+        "float_shim.ml",
+        "float_shim_stubs.c",
+    ],
+}
+
+pathlib.Path("rocq_report.json").write_text(
+    json.dumps(report, indent=2) + chr(10),
+    encoding="utf-8",
+    newline=chr(10),
+)
+print(json.dumps(report, indent=2))
+PY

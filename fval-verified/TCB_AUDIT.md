@@ -6,13 +6,13 @@ All figures below were independently verified offline (`--network=none`) from cl
 
 ---
 
-## 1. Rocq 9.3.0 + Flocq 4.2.2 Proof & Axiom Boundary
+## 1. Rocq 9.2.0 + Flocq 4.2.2 + CompCert 3.18 Proof & Axiom Boundary
 
 ### Toolchain & Proof Inventory
 
-- **Container image:** `fval-rocq:local` ([`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq)) pinning `rocq-core.9.3.0`, `coq-core.9.3.0`, `rocq-stdlib.9.2.0`, `coq-flocq.4.2.2`, `zarith.1.14`, `OCaml 5.5.2`, `dune`, and `ocamlfind`.
-- **Clean build time:** `48.489s` in an isolated temporary dune workspace via [`./rocq/verify.sh`](./rocq/verify.sh) (zero `.lia.cache` / `.nia.cache` / `.nra.cache` files written to the repository tree).
-- **Proof holes & custom declarations:** **`0` `Admitted`**, **`0` `Axiom` / `Axioms`**, **`0` `Parameter` / `Parameters`**, **`0` `Conjecture`**, **`0` `Variable`** across all 11 `.v` source files (mechanically enforced in step `[1/6]` of [`./rocq/verify.sh`](./rocq/verify.sh) and in [`./tests/test_fval_verified.py`](./tests/test_fval_verified.py)).
+- **Container image:** `fval-rocq:local` ([`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq)) pinning `rocq-core.9.2.0`, `coq-core.9.2.0`, `rocq-stdlib.9.2.0`, `coq-flocq.4.2.2`, `coq-compcert.3.18`, `zarith.1.14`, `OCaml 5.5.2`, `dune`, and `ocamlfind`.
+- **Clean build time:** `51.298s` in an isolated temporary dune workspace via [`./rocq/verify.sh`](./rocq/verify.sh) (zero `.lia.cache` / `.nia.cache` / `.nra.cache` files written to the repository tree).
+- **Proof holes & custom declarations:** **`0` `Admitted`**, **`0` `Axiom` / `Axioms`**, **`0` `Parameter` / `Parameters`**, **`0` `Conjecture`**, **`0` `Variable`** across all 10 `.v` source files (mechanically enforced in step `[1/6]` of [`./rocq/verify.sh`](./rocq/verify.sh) and in [`./tests/test_fval_verified.py`](./tests/test_fval_verified.py)).
 
 | Rocq Source File | LoC | Theorems | Lemmas | `Print Assumptions` Checked | `Closed under the global context` | Flocq `Stdlib.Reals`-Only |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -24,14 +24,13 @@ All figures below were independently verified offline (`--network=none`) from cl
 | [`./rocq/FvalCast.v`](./rocq/FvalCast.v) | 768 | 22 | 6 | 22 | 6 | 16 |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 571 | 10 | 10 | 10 | 4 | 6 |
 | [`./rocq/FvalApi.v`](./rocq/FvalApi.v) | 285 | 4 | 0 | 4 | 0 | 4 |
-| [`./rocq/CompCertFloatsSpec.v`](./rocq/CompCertFloatsSpec.v) | 1,023 | 0 | 63 | *(CompCert spec)* | — | — |
-| [`./rocq/FvalCompCertBridge.v`](./rocq/FvalCompCertBridge.v) | 624 | 46 | 0 | 46 | 18 | 28 |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 488 | 0 | 0 | *(driver)* | — | — |
-| **Total** | **11,036** | **199** | **246** | **160** | **92** | **68** |
+| [`./rocq/FvalCompCertBridge.v`](./rocq/FvalCompCertBridge.v) | 1,047 | 48 | 49 | 48 | 18 | 30 |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 490 | 0 | 0 | *(driver)* | — | — |
+| **Total** | **10,438** | **201** | **232** | **162** | **92** | **70** |
 
-### Exact `Print Assumptions` Breakdown (160 Top-Level Theorems)
+### Exact `Print Assumptions` Breakdown (162 Top-Level Theorems)
 
-[`./rocq/Extract.v`](./rocq/Extract.v) runs `Print Assumptions` on all `160` top-level well-formedness, soundness, completeness, refutation, and CompCert bridge theorems, and [`./rocq/verify.sh`](./rocq/verify.sh) mechanically verifies every block against a strict partition:
+[`./rocq/Extract.v`](./rocq/Extract.v) runs `Print Assumptions` on all `162` top-level well-formedness, soundness, completeness, refutation, and upstream CompCert `3.18` bridge theorems, and [`./rocq/verify.sh`](./rocq/verify.sh) mechanically verifies every block against a strict partition:
 
 1. **92 Completely Axiom-Free Theorems (`Closed under the global context`):**
    - All `32` theorems in [`./rocq/FvalSpec.v`](./rocq/FvalSpec.v) (constructors, `add_nan`/`add_*_infinity`, and all 11 predicates).
@@ -40,25 +39,25 @@ All figures below were independently verified offline (`--network=none`) from cl
    - `11` discrete theorems in [`./rocq/FvalBackward.v`](./rocq/FvalBackward.v) (`forward_comp`, `backward_comp_left_true`/`false`, `backward_is_nan`, `backward_is_infinite`, `backward_is_finite`).
    - `6` discrete theorems in [`./rocq/FvalCast.v`](./rocq/FvalCast.v) (`forward_cast_id`, `backward_cast_id`, `cast_float_to_int` wf and soundness).
    - All `4` core bug refutations in [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) (`refute_buggy_backward_cast_d2s`, `refute_buggy_backward_cast_d2s_pos_inf`, `refute_buggy_backward_add`, `refute_buggy_backward_sub`).
-   - `18` discrete CompCert `3.17` bridge theorems in [`./rocq/FvalCompCertBridge.v`](./rocq/FvalCompCertBridge.v) (`Float` and `Float32`: `neg`, `abs`, `forward_comp`, `backward_comp_left_true`, `backward_comp_left_false`, `to_int`, `to_intu`, `to_long`, `to_longu`).
-2. **68 Flocq Real-Arithmetic Theorems (`Stdlib.Reals`-Only, `unexpected_axioms: []`):**
+   - `18` discrete upstream CompCert `3.18` bridge theorems in [`./rocq/FvalCompCertBridge.v`](./rocq/FvalCompCertBridge.v) (`Float` and `Float32`: `neg`, `abs`, `forward_comp`, `backward_comp_left_true`, `backward_comp_left_false`, `to_int`, `to_intu`, `to_long`, `to_longu`).
+2. **70 Flocq Real-Arithmetic Theorems (`Stdlib.Reals`-Only, `unexpected_axioms: []`):**
    - `10` theorems in [`./rocq/FvalArith.v`](./rocq/FvalArith.v) (`sqrt`, `add`, `sub`, `mul`, `div` wf and soundness).
    - `4` theorems in [`./rocq/FvalBackward.v`](./rocq/FvalBackward.v) (`backward_add`, `backward_sub` wf and soundness).
    - `16` theorems in [`./rocq/FvalCast.v`](./rocq/FvalCast.v) (general / Single->Double / Double->Single `forward_cast` & `backward_cast`, `cast_int_to_float`).
    - `6` Flocq instantiation/fix theorems in [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v).
    - `4` dispatched `FvalApi` cast theorems in [`./rocq/FvalApi.v`](./rocq/FvalApi.v).
-   - `28` Flocq-backed CompCert `3.17` bridge theorems in [`./rocq/FvalCompCertBridge.v`](./rocq/FvalCompCertBridge.v) (`Float` and `Float32`: `add`, `sub`, `mul`, `div`, `backward_add`, `backward_sub`, `Float.of_single`/`Float.to_single`/`Float32.of_double`/`Float32.to_double` forward and backward casts, and `of_int`/`of_intu`/`of_long`/`of_longu`).
-   - Every one of these `68` theorems depends **exclusively** on the standard 4 axioms of Rocq's `Stdlib.Reals` required by Flocq `4.2.2`'s `R`-valued floating-point rounding specification (`B2R` / `round radix2`):
+   - `30` Flocq-backed upstream CompCert `3.18` bridge theorems in [`./rocq/FvalCompCertBridge.v`](./rocq/FvalCompCertBridge.v) (`Float` and `Float32`: `sqrt`, `add`, `sub`, `mul`, `div`, `backward_add`, `backward_sub`, `Float.of_single`/`Float.to_single`/`Float32.of_double`/`Float32.to_double` forward and backward casts, and `of_int`/`of_intu`/`of_long`/`of_longu`).
+   - Every one of these `70` theorems depends **exclusively** on the standard 4 axioms of Rocq's `Stdlib.Reals` required by Flocq `4.2.2`'s `R`-valued floating-point rounding specification (`B2R` / `round radix2`):
      1. `ClassicalDedekindReals.sig_forall_dec`
      2. `ClassicalDedekindReals.sig_not_dec`
      3. `Classical_Prop.classic`
      4. `FunctionalExtensionality.functional_extensionality_dep`
 
-### CompCert 3.17 `Floats` C99 Semantics Bridge
+### Upstream CompCert `3.18` `Floats` C99 Semantics Bridge
 
-- **Why a standalone mirror:** `coq-compcert` (`3.17` targets up to Rocq `9.1`) does not build in the pinned Rocq `9.3.0` / OCaml `5.5.2` switch. [`./rocq/CompCertFloatsSpec.v`](./rocq/CompCertFloatsSpec.v) (`1,023` LoC, `63` Lemmas) faithfully mirrors CompCert `3.17` `lib/Floats.v` and `lib/IEEE754_extra.v` directly over Flocq `4.2.2`'s payload-bearing `IEEE754.Binary.binary_float 53 1024` (`Float`) and `IEEE754.Binary.binary_float 24 128` (`Float32`), together with CompCert's `Int` (32-bit) and `Int64` (64-bit) machine integers, `BofZ`, `ZofB`, `ZofB_range`, and `Bconv`.
-- **Architecture-independent `B2BSN` homomorphisms:** All generic `B2BSN` abstraction homomorphism lemmas in [`./rocq/CompCertFloatsSpec.v`](./rocq/CompCertFloatsSpec.v) are universally quantified over arbitrary NaN payload propagation functions (`opp_nan`, `abs_nan`, `plus_nan`, `minus_nan`, `mult_nan`, `div_nan`, `conv_nan`), so soundness holds regardless of target architecture NaN payload conventions.
-- **Concrete coverage ([`./rocq/FvalCompCertBridge.v`](./rocq/FvalCompCertBridge.v), `46` Theorems):** Connects `Fval_core` via `gamma_cc64 v x := gamma v (B2BSN 53 1024 x)` and `gamma_cc32 v x := gamma v (B2BSN 24 128 x)` for forward arithmetic (`12`), comparisons across all 6 CompCert `cc_comparison` operators (`6`), backward add/sub (`4`), `Float <-> Float32` forward and backward casts (`8`), and ISO C99 §6.3.1.4 integer conversions (`16`, with explicit `to_* = Some n` undefined-behavior guards).
+- **Direct upstream linking (zero manual mirror):** `fval-rocq:local` installs upstream `coq-compcert.3.18` directly on `rocq-core.9.2.0` / `coq-flocq.4.2.2` / `OCaml 5.5.2`. [`./rocq/FvalCompCertBridge.v`](./rocq/FvalCompCertBridge.v) (`1,047` LoC, `48` Theorems, `49` Lemmas) imports `compcert.lib.Integers`, `compcert.lib.Floats`, and `compcert.lib.IEEE754_extra` directly.
+- **Proof-irrelevance-free UIP & architecture-independent `B2BSN` homomorphisms:** Uses constructive `Eqdep_dec.UIP_dec` on `Datatypes.comparison` (0 axioms) to align Flocq `Prec_gt_0` / `Prec_lt_emax` proof terms between CompCert and `FvalFloat`, and quantifies all generic `B2BSN` homomorphism lemmas over arbitrary NaN payload propagation functions (`opp_nan`, `abs_nan`, `sqrt_nan`, `plus_nan`, `minus_nan`, `mult_nan`, `div_nan`, `conv_nan`).
+- **Concrete coverage ([`./rocq/FvalCompCertBridge.v`](./rocq/FvalCompCertBridge.v), `48` Theorems):** Connects `Fval_core` via `gamma_cc64 v x := gamma v (B2BSN 53 1024 x)` and `gamma_cc32 v x := gamma v (B2BSN 24 128 x)` for forward arithmetic (`14`, including `Float.sqrt` and `Float32.sqrt`), comparisons across all 6 CompCert `Integers.comparison` operators (`6`), backward add/sub (`4`), `Float <-> Float32` forward and backward casts (`8`), and ISO C99 §6.3.1.4 integer conversions (`16`, with explicit `to_* = Some n` undefined-behavior guards).
 
 ---
 
@@ -114,7 +113,7 @@ Compiled with `gcc -std=c99 -O2 -fPIC -frounding-math -Wall -Wextra -Werror` (in
 ### TCB Summary & Caveats
 
 The remaining Trusted Computing Base consists of:
-1. The **Rocq `9.3.0` kernel** + OCaml extraction mechanism + Flocq `4.2.2` IEEE-754 definitions + the 4 standard `Stdlib.Reals` axioms (used only by the 68 real-valued Flocq theorems; 0 axioms for the 92 discrete theorems).
+1. The **Rocq `9.2.0` kernel** + OCaml extraction mechanism + Flocq `4.2.2` IEEE-754 definitions + upstream `coq-compcert.3.18` `compcert.lib` definitions + the 4 standard `Stdlib.Reals` axioms (used only by the 70 real-valued Flocq/CompCert theorems; 0 axioms for the 92 discrete theorems).
 2. The **OCaml `5.5.2` compiler**, **Zarith `1.14` / GMP**, **GCC `14.2.0` + glibc `libm`**, and the audited `607`-LoC shim layer (`zarith_shim.ml` + `float_shim.ml` + `float_shim_stubs.c`).
 3. Note on `c99_float_oracle.c` vs. shim trust: the independent C99 oracle (Section 4) executes the concrete C99 IEEE-754 operations directly under both `gcc` and `clang` (`-O2` and `-O0`) without invoking `float_shim_stubs.c`, closing the gap between Flocq's mathematical model, the OCaml/C99 shims, and real x86-64/SSE hardware execution.
 

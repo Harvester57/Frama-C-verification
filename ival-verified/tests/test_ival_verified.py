@@ -57,9 +57,66 @@ DOCKER_TESTS_ENABLED = os.environ.get("FRAMAC_DOCKER_TESTS") == "1"
 FRAMAC_IMAGE = os.environ.get("FRAMAC_IMAGE", "framac-analysis:latest")
 
 
-def _docker_mount_path(path: Path) -> str:
-    """Normalize a host path for Docker -v mounts on Windows/Linux."""
-    return path.resolve().as_posix()
+def _run_offline_docker_job(
+    image: str,
+    command: list[str],
+    copy_src: Path,
+    container_src: str,
+    container_out: str,
+    host_out: Path,
+    *,
+    entrypoint: str | None = None,
+    env: dict[str, str] | None = None,
+    timeout: int = 300,
+) -> subprocess.CompletedProcess[str]:
+    """Run an offline (--network=none) Docker container using docker cp for host isolation."""
+    create_cmd = ["docker", "create", "--network=none"]
+    if entrypoint is not None:
+        create_cmd.extend(["--entrypoint", entrypoint])
+    if env:
+        for key, val in env.items():
+            create_cmd.extend(["-e", f"{key}={val}"])
+    create_cmd.append(image)
+    create_cmd.extend(command)
+
+    created = subprocess.run(create_cmd, capture_output=True, text=True, encoding="utf-8", check=True, timeout=60)
+    cid = created.stdout.strip()
+    try:
+        subprocess.run(
+            ["docker", "cp", str(copy_src), f"{cid}:{container_src}"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=True,
+            timeout=60,
+        )
+        proc = subprocess.run(
+            ["docker", "start", "-a", cid],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+            timeout=timeout,
+        )
+        if proc.returncode == 0:
+            subprocess.run(
+                ["docker", "cp", f"{cid}:{container_out}", str(host_out)],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=True,
+                timeout=60,
+            )
+        return proc
+    finally:
+        subprocess.run(
+            ["docker", "rm", "-f", cid],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+            timeout=60,
+        )
 
 
 def _strip_ocaml_comments(src: str) -> str:
@@ -103,7 +160,6 @@ def test_prototype_layout_and_required_files() -> None:
         "rocq/verify.sh",
         "rocq/IvalBitwise.v",
         "rocq/NegativeWitnesses.v",
-        "rocq/CompCertIntegersSpec.v",
         "rocq/IvalCompCertBridge.v",
         "rocq/Extract.v",
         "rocq/extracted/ival_core_rocq.ml",
@@ -262,14 +318,16 @@ def test_track_reports_green_when_present() -> None:
         assert rdata["admitted_count"] == 0
         assert rdata["zero_axioms"] is True
         assert rdata["axiom_check_status"] == "closed_under_global_context"
-        assert rdata["assumptions_checked"] >= 124
-        assert rdata["theorem_count"] >= 124
+        assert rdata["assumptions_checked"] >= 127
+        assert rdata["theorem_count"] >= 127
         assert rdata["ocaml_compile_ok"] is True
         assert rdata["signature_check_ok"] is True
         assert all(v == "refuted" for v in rdata["negative_witnesses"].values())
         bridge = rdata["compcert_bridge"]
+        assert bridge["mode"] == "upstream_coq_compcert_3_18_integers"
+        assert "coq-compcert 3.18" in bridge["upstream_reference"]
         assert bridge["zero_axioms"] is True
-        assert bridge["bridge_theorem_count"] >= 56
+        assert bridge["bridge_theorem_count"] >= 59
         assert bridge["widths_covered"] == [8, 16, 32, 64]
 
 
@@ -278,25 +336,20 @@ def test_track_reports_green_when_present() -> None:
 @pytest.mark.skipif(not DOCKER_TESTS_ENABLED, reason="Set FRAMAC_DOCKER_TESTS=1 to run Docker integration tests")
 def test_docker_diff_probe_live_framac(tmp_path: Path) -> None:
     out_file = tmp_path / "diff_report.json"
-    cmd = [
-        "docker",
-        "run",
-        "--rm",
-        "--network=none",
-        "-v",
-        f"{_docker_mount_path(PROTO_ROOT)}:/workspace:ro",
-        "-v",
-        f"{_docker_mount_path(tmp_path)}:/out",
-        "-e",
-        "DIFF_OUT=/out/diff_report.json",
-        "-e",
-        "DIFF_SEED=42",
-        "-e",
-        "DIFF_RANDOM_CASES=100",
-        FRAMAC_IMAGE,
-        "bash /workspace/diff/run_diff.sh",
-    ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", check=False, timeout=180)
+    proc = _run_offline_docker_job(
+        image=FRAMAC_IMAGE,
+        command=["bash /tmp/work/diff/run_diff.sh"],
+        copy_src=PROTO_ROOT,
+        container_src="/tmp/work",
+        container_out="/tmp/diff_report.json",
+        host_out=out_file,
+        env={
+            "DIFF_OUT": "/tmp/diff_report.json",
+            "DIFF_SEED": "42",
+            "DIFF_RANDOM_CASES": "100",
+        },
+        timeout=180,
+    )
     assert proc.returncode == 0, f"run_diff.sh failed (rc={proc.returncode}):\n{proc.stdout}\n{proc.stderr}"
     assert out_file.is_file(), "diff_report.json was not written"
     data = json.loads(out_file.read_text(encoding="utf-8"))
@@ -317,24 +370,20 @@ def test_docker_diff_probe_live_framac(tmp_path: Path) -> None:
 @pytest.mark.slow
 @pytest.mark.skipif(not DOCKER_TESTS_ENABLED, reason="Set FRAMAC_DOCKER_TESTS=1 to run Docker integration tests")
 def test_docker_cameleer_verify(tmp_path: Path) -> None:
-    cmd = [
-        "docker",
-        "run",
-        "--rm",
-        "--network=none",
-        "-v",
-        f"{_docker_mount_path(PROTO_ROOT)}:/src:ro",
-        "-v",
-        f"{_docker_mount_path(tmp_path)}:/out",
-        "--entrypoint",
-        "bash",
-        "ival-cameleer:local",
-        "-lc",
-        "cp -r /src /tmp/work && WHY3_WORKERS=6 bash /tmp/work/cameleer/verify.sh && cp /tmp/work/cameleer/cameleer_report.json /out/",
-    ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", check=False, timeout=1200)
+    out_file = tmp_path / "cameleer_report.json"
+    proc = _run_offline_docker_job(
+        image="ival-cameleer:local",
+        entrypoint="bash",
+        command=["-lc", "cp -r /tmp/src /tmp/work && WHY3_WORKERS=6 bash /tmp/work/cameleer/verify.sh"],
+        copy_src=PROTO_ROOT,
+        container_src="/tmp/src",
+        container_out="/tmp/work/cameleer/cameleer_report.json",
+        host_out=out_file,
+        timeout=1200,
+    )
     assert proc.returncode == 0, f"cameleer/verify.sh failed (rc={proc.returncode}):\n{proc.stdout}\n{proc.stderr}"
-    rep = json.loads((tmp_path / "cameleer_report.json").read_text(encoding="utf-8"))
+    assert out_file.is_file(), "cameleer_report.json was not written"
+    rep = json.loads(out_file.read_text(encoding="utf-8"))
     assert rep["all_passed"] is True
     assert rep["positive_proof"]["goals_total"] >= 245
 
@@ -343,24 +392,22 @@ def test_docker_cameleer_verify(tmp_path: Path) -> None:
 @pytest.mark.slow
 @pytest.mark.skipif(not DOCKER_TESTS_ENABLED, reason="Set FRAMAC_DOCKER_TESTS=1 to run Docker integration tests")
 def test_docker_rocq_verify(tmp_path: Path) -> None:
-    cmd = [
-        "docker",
-        "run",
-        "--rm",
-        "--network=none",
-        "-v",
-        f"{_docker_mount_path(PROTO_ROOT)}:/src:ro",
-        "-v",
-        f"{_docker_mount_path(tmp_path)}:/out",
-        "--entrypoint",
-        "bash",
-        "ival-rocq:local",
-        "-lc",
-        "cp -r /src /tmp/work && bash /tmp/work/rocq/verify.sh && cp /tmp/work/rocq/rocq_report.json /out/",
-    ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", check=False, timeout=300)
+    out_file = tmp_path / "rocq_report.json"
+    proc = _run_offline_docker_job(
+        image="ival-rocq:local",
+        entrypoint="bash",
+        command=["-lc", "cp -r /tmp/src /tmp/work && bash /tmp/work/rocq/verify.sh"],
+        copy_src=PROTO_ROOT,
+        container_src="/tmp/src",
+        container_out="/tmp/work/rocq/rocq_report.json",
+        host_out=out_file,
+        timeout=300,
+    )
     assert proc.returncode == 0, f"rocq/verify.sh failed (rc={proc.returncode}):\n{proc.stdout}\n{proc.stderr}"
-    rep = json.loads((tmp_path / "rocq_report.json").read_text(encoding="utf-8"))
+    assert out_file.is_file(), "rocq_report.json was not written"
+    rep = json.loads(out_file.read_text(encoding="utf-8"))
     assert rep["zero_axioms"] is True
     assert rep["admitted_count"] == 0
-    assert rep["assumptions_checked"] >= 124
+    assert rep["assumptions_checked"] >= 127
+    assert rep["compcert_bridge"]["mode"] == "upstream_coq_compcert_3_18_integers"
+    assert rep["compcert_bridge"]["bridge_theorem_count"] >= 59

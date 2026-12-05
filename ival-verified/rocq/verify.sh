@@ -8,14 +8,14 @@ mkdir -p extracted
 
 echo "[1/5] Checking for forbidden proof holes (Admitted, Axiom, Parameter, Conjecture)..."
 ADMITTED_HITS="$(grep -En '(\bAdmitted\b|^[[:space:]]*(Axiom|Axioms|Parameter|Parameters|Conjecture|Variable)\b)' \
-  IvalSpec.v IvalLattice.v IvalArith.v IvalBackward.v IvalBitwise.v NegativeWitnesses.v CompCertIntegersSpec.v IvalCompCertBridge.v Extract.v || true)"
+  IvalSpec.v IvalLattice.v IvalArith.v IvalBackward.v IvalBitwise.v NegativeWitnesses.v IvalCompCertBridge.v Extract.v || true)"
 if [ -n "$ADMITTED_HITS" ]; then
   echo "ERROR: Found forbidden proof hole or axiom declaration:"
   echo "$ADMITTED_HITS"
   exit 1
 fi
 
-echo "[2/5] Running clean Rocq 9.3 build and extraction via dune..."
+echo "[2/5] Running clean Rocq 9.2 + CompCert 3.18 build and extraction via dune..."
 BUILD_DIR="$(mktemp -d)"
 BUILD_LOG="$(mktemp)"
 cleanup() {
@@ -196,7 +196,6 @@ rocq_files = [
     "IvalBackward.v",
     "IvalBitwise.v",
     "NegativeWitnesses.v",
-    "CompCertIntegersSpec.v",
     "IvalCompCertBridge.v",
     "Extract.v",
 ]
@@ -247,11 +246,11 @@ report = {
         "refute_buggy_backward_mult_int_left": "refuted",
     },
     "compcert_bridge": {
-        "mode": "mirrored_compcert_3_17_integers",
-        "upstream_reference": "CompCert 3.17 lib/Integers.v (Integers.Make; coq-compcert unavailable on Rocq 9.3.0 / OCaml 5.5)",
+        "mode": "upstream_coq_compcert_3_18_integers",
+        "upstream_reference": "coq-compcert 3.18 (compcert.lib.Integers: Byte, Short := Make(Wordsize_16), Int, Int64)",
         "widths_covered": [8, 16, 32, 64],
         "bridge_theorem_count": theorems_by_file["IvalCompCertBridge.v"],
-        "spec_lemma_count": lemmas_by_file["CompCertIntegersSpec.v"],
+        "bridge_lemma_count": lemmas_by_file["IvalCompCertBridge.v"],
         "zero_axioms": True,
     },
     "ocaml_compile_ok": True,

@@ -1,0 +1,495 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
+
+mkdir -p extracted
+
+ROCQ_FILES=(
+  BitVal.v
+  IntIntervals.v
+  TrOffset.v
+  VOrUninit.v
+  OffsetmapSpec.v
+  OffsetmapLattice.v
+  OffsetmapRead.v
+  OffsetmapWrite.v
+  OffsetmapSlice.v
+  OffsetmapApi.v
+  NegativeWitnesses.v
+  OffsetmapCompCertBridge.v
+  Extract.v
+)
+
+echo "[1/6] Checking for forbidden proof holes (Admitted, Axiom, Parameter, Conjecture, Variable)..."
+python3 - "${ROCQ_FILES[@]}" <<'PY'
+import pathlib, re, sys
+
+def strip_coq_comments(text: str) -> str:
+    out = []
+    i = 0
+    n = len(text)
+    depth = 0
+    while i < n:
+        if i + 1 < n and text[i] == "(" and text[i + 1] == "*":
+            depth += 1
+            i += 2
+        elif i + 1 < n and text[i] == "*" and text[i + 1] == ")" and depth > 0:
+            depth -= 1
+            i += 2
+        else:
+            if depth == 0:
+                out.append(text[i])
+            elif text[i] == chr(10):
+                out.append(chr(10))
+            i += 1
+    return "".join(out)
+
+pat = re.compile(r"\b(Admitted|Axiom|Axioms|Parameter|Parameters|Conjecture|Variable)\b")
+hits = []
+for fname in sys.argv[1:]:
+    text = strip_coq_comments(pathlib.Path(fname).read_text(encoding="utf-8"))
+    for lineno, line in enumerate(text.splitlines(), 1):
+        m = pat.search(line)
+        if m:
+            hits.append(f"{fname}:{lineno}: {line.strip()}")
+if hits:
+    print("ERROR: Found forbidden proof hole or axiom declaration:")
+    for h in hits:
+        print("  " + h)
+    sys.exit(1)
+print(f"  Verified: 0 forbidden proof holes across {len(sys.argv) - 1} .v files.")
+PY
+
+echo "[2/6] Running clean offline Rocq 9.2 + CompCert 3.18 build and extraction via dune in isolated workspace..."
+WORK_DIR="$(mktemp -d)"
+BUILD_DIR="$(mktemp -d)"
+BUILD_LOG="$(mktemp)"
+TMP_COMPILE="$(mktemp -d)"
+ASSUMP_JSON="$(mktemp)"
+cleanup() {
+  rm -rf "$WORK_DIR" "$BUILD_DIR" "$BUILD_LOG" "$TMP_COMPILE" "$ASSUMP_JSON"
+}
+trap cleanup EXIT
+
+cp -f dune dune-project "${ROCQ_FILES[@]}" "$WORK_DIR/"
+
+START_NS="$(date +%s%N)"
+(
+  cd "$WORK_DIR"
+  dune build --build-dir "$BUILD_DIR"
+) >"$BUILD_LOG" 2>&1 || {
+  cat "$BUILD_LOG"
+  exit 1
+}
+END_NS="$(date +%s%N)"
+BUILD_SECONDS="$(python3 -c "print(round(($END_NS - $START_NS) / 1e9, 3))")"
+echo "  Dune build succeeded in ${BUILD_SECONDS}s (source tree untouched, zero .cache pollution)."
+
+echo "[3/6] Verifying Print Assumptions outputs (0 custom axioms; 100% discrete theorems Closed under the global context)..."
+python3 - Extract.v "$BUILD_LOG" "$ASSUMP_JSON" <<'PY'
+import json, pathlib, re, sys
+
+extract_text = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
+log_lines = pathlib.Path(sys.argv[2]).read_text(encoding="utf-8").splitlines()
+out_path = pathlib.Path(sys.argv[3])
+
+expected_thms = re.findall(r"^Print Assumptions\s+([A-Za-z0-9_.]+)\.\s*$", extract_text, re.M)
+if not expected_thms:
+    sys.exit("ERROR: No Print Assumptions directives found in Extract.v")
+
+ALLOWED_REALS_AXIOMS = {
+    "ClassicalDedekindReals.sig_not_dec",
+    "ClassicalDedekindReals.sig_forall_dec",
+    "FunctionalExtensionality.functional_extensionality_dep",
+    "Classical_Prop.classic",
+}
+
+ALLOWED_REALS_THMS = {
+    "OffsetmapCompCertBridge.c99_load_bool_sound",
+    "OffsetmapCompCertBridge.c99_load_int8unsigned_sound",
+    "OffsetmapCompCertBridge.c99_load_int8signed_sound",
+    "OffsetmapCompCertBridge.c99_load_int16unsigned_sound",
+    "OffsetmapCompCertBridge.c99_load_int16signed_sound",
+    "OffsetmapCompCertBridge.c99_load_int32_sound",
+    "OffsetmapCompCertBridge.c99_load_int64_sound",
+}
+
+blocks = []
+i = 0
+n = len(log_lines)
+ax_pat = re.compile(r"^([A-Za-z0-9_.']+)\s*:")
+while i < n:
+    line = log_lines[i]
+    if line == "Closed under the global context":
+        blocks.append(("closed", []))
+        i += 1
+    elif line == "Axioms:":
+        axioms = []
+        i += 1
+        while i < n:
+            cur = log_lines[i]
+            if cur == "Closed under the global context" or cur == "Axioms:":
+                break
+            if cur.startswith("File ") or cur.startswith("Warning:"):
+                break
+            if cur and not cur[0].isspace():
+                m = ax_pat.match(cur)
+                if m:
+                    axioms.append(m.group(1))
+                else:
+                    break
+            i += 1
+        blocks.append(("axioms", axioms))
+    else:
+        i += 1
+
+if len(blocks) != len(expected_thms):
+    sys.exit(
+        f"ERROR: Expected {len(expected_thms)} Print Assumptions blocks, parsed {len(blocks)}"
+    )
+
+closed_count = 0
+reals_only_count = 0
+non_closed_discrete = []
+unexpected = []
+for thm, (kind, axioms) in zip(expected_thms, blocks):
+    if kind == "closed":
+        closed_count += 1
+    else:
+        if thm not in ALLOWED_REALS_THMS:
+            non_closed_discrete.append((thm, axioms))
+        bad = [a for a in axioms if a not in ALLOWED_REALS_AXIOMS]
+        if bad:
+            unexpected.append({"theorem": thm, "axioms": bad})
+        else:
+            reals_only_count += 1
+
+if non_closed_discrete:
+    print("ERROR: Discrete theorems unexpectedly depend on axioms:")
+    for thm, axs in non_closed_discrete:
+        print(f"  {thm}: {axs}")
+    sys.exit(1)
+
+if unexpected:
+    print("ERROR: Unexpected axioms detected outside Stdlib.Reals allowlist:")
+    for item in unexpected:
+        print(f"  {item}")
+    sys.exit(1)
+
+summary = {
+    "assumptions_checked": len(expected_thms),
+    "closed_under_global_context_count": closed_count,
+    "stdlib_reals_only_count": reals_only_count,
+    "allowed_stdlib_reals_axioms": sorted(ALLOWED_REALS_AXIOMS),
+    "unexpected_axioms": [],
+}
+out_path.write_text(json.dumps(summary) + chr(10), encoding="utf-8", newline=chr(10))
+print(
+    f"  Verified {len(expected_thms)}/{len(expected_thms)} theorems: "
+    f"{closed_count} Closed under the global context, "
+    f"{reals_only_count} Stdlib.Reals-only (upstream CompCert Mem.load/decode_val), 0 unexpected axioms."
+)
+PY
+
+echo "[4/6] Copying extracted OCaml files and checking zero Obj.magic / assert false / == / mutable refs..."
+python3 - "$BUILD_DIR/default/offsetmap_core_rocq.ml" "$BUILD_DIR/default/offsetmap_core_rocq.mli" <<'PY'
+import pathlib, re, sys
+
+for src_s, dst_s in [
+    (sys.argv[1], "extracted/offsetmap_core_rocq.ml"),
+    (sys.argv[2], "extracted/offsetmap_core_rocq.mli"),
+]:
+    text = pathlib.Path(src_s).read_text(encoding="utf-8").replace(chr(13) + chr(10), chr(10))
+    pathlib.Path(dst_s).write_text(text, encoding="utf-8", newline=chr(10))
+    if "Obj.magic" in text:
+        sys.exit(f"ERROR: Found Obj.magic in {dst_s}")
+    if dst_s.endswith(".ml"):
+        if "assert false" in text:
+            sys.exit(f"ERROR: Found unreachable assert false in {dst_s}")
+        if "==" in text:
+            sys.exit(f"ERROR: Found physical equality (==) in {dst_s}")
+        if re.search(r"\bref\b|:=|\bmutable\b", text):
+            sys.exit(f"ERROR: Found mutable state in {dst_s}")
+print("  Verified: 0 Obj.magic, 0 assert false, 0 ==, 0 mutable refs in extracted/offsetmap_core_rocq.{ml,mli} (LF).")
+PY
+
+echo "[5/6] Compiling Zarith shim + extracted OCaml + 66-op OFFSETMAP_CORE signature & smoke tests..."
+cp -f zarith_shim.ml "$TMP_COMPILE/zarith_shim.ml"
+cp -f extracted/offsetmap_core_rocq.ml "$TMP_COMPILE/offsetmap_core_rocq.ml"
+cp -f extracted/offsetmap_core_rocq.mli "$TMP_COMPILE/offsetmap_core_rocq.mli"
+
+python3 - "$TMP_COMPILE/sig_check.ml" <<'PY'
+import pathlib, sys
+
+code = """module type OFFSETMAP_CORE = sig
+  type 'a or_bottom = Bottom | Value of 'a
+  type ival_in = IBot | IRange of Z.t option * Z.t option * Z.t * Z.t
+  type int_intervals = IItvBot | IItvTop | IItvList of (Z.t * Z.t) list
+  type base_validity =
+    | VInvalid
+    | VEmpty
+    | VKnown of Z.t * Z.t
+    | VUnknown of Z.t * Z.t * Z.t
+    | VVariable of bool * Z.t * Z.t
+  type tr_offset =
+    | TrInvalid
+    | TrSet of Z.t list
+    | TrInterval of Z.t * Z.t * Z.t
+    | TrOverlap of Z.t * Z.t
+  type v_flags = { v_init : bool; v_esc : bool }
+  type v_scalar =
+    | VBot
+    | VZero
+    | VInt of Z.t option * Z.t option * Z.t * Z.t
+    | VTop
+  type v_or_uninit = { vou_flags : v_flags; vou_val : v_scalar }
+  type slice = {
+    sl_lo : Z.t;
+    sl_hi : Z.t;
+    sl_rem : Z.t;
+    sl_modu : Z.t;
+    sl_val : v_or_uninit;
+  }
+  type offsetmap = slice list
+
+  (* 15 Int_Intervals ops *)
+  val itv_bottom : int_intervals
+  val itv_top : int_intervals
+  val itv_is_top : int_intervals -> bool
+  val itv_is_bottom : int_intervals -> bool
+  val itv_mem : Z.t -> int_intervals -> bool
+  val itv_inject_bounds : Z.t -> Z.t -> int_intervals
+  val itv_inject_list : (Z.t * Z.t) list -> int_intervals
+  val itv_is_included : int_intervals -> int_intervals -> bool
+  val itv_intersects : int_intervals -> int_intervals -> bool
+  val itv_join : int_intervals -> int_intervals -> int_intervals
+  val itv_narrow : int_intervals -> int_intervals -> int_intervals
+  val itv_diff : int_intervals -> int_intervals -> int_intervals
+  val itv_project_singleton : int_intervals -> (Z.t * Z.t) option
+  val itv_from_ival_size : ival_in -> Z.t -> int_intervals
+  val itv_from_ival_size_under : ival_in -> Z.t -> int_intervals
+
+  (* 3 Tr_offset ops *)
+  val is_weak_validity : base_validity -> bool
+  val size_from_validity : base_validity -> Z.t or_bottom
+  val trim_by_validity : ival_in -> Z.t -> base_validity -> tr_offset
+
+  (* 23 V_Or_Uninitialized ops *)
+  val vou_bottom : v_or_uninit
+  val vou_uninitialized : v_or_uninit
+  val vou_zero : v_or_uninit
+  val vou_top : v_or_uninit
+  val vou_singleton : Z.t -> v_or_uninit
+  val vou_of_ival : ival_in -> v_or_uninit
+  val vou_is_bottom : v_or_uninit -> bool
+  val vou_is_isotropic : v_or_uninit -> bool
+  val vou_topify : v_or_uninit -> v_or_uninit
+  val vou_anisotropic_cast : Z.t -> v_or_uninit -> v_or_uninit
+  val vou_extract_bits : bool -> Z.t -> Z.t -> Z.t -> v_or_uninit -> v_or_uninit
+  val vou_shift_bits : Z.t -> v_or_uninit -> v_or_uninit
+  val vou_merge_distinct_bits : bool -> v_or_uninit -> v_or_uninit -> v_or_uninit
+  val vou_merge_neutral_element : v_or_uninit
+  val vou_is_included : v_or_uninit -> v_or_uninit -> bool
+  val vou_join : v_or_uninit -> v_or_uninit -> v_or_uninit
+  val vou_narrow : v_or_uninit -> v_or_uninit -> v_or_uninit
+  val vou_narrow_reinterpret : bool -> Z.t -> v_or_uninit -> v_or_uninit -> v_or_uninit
+  val vou_widen : v_or_uninit -> v_or_uninit -> v_or_uninit
+  val vou_cardinal_zero_or_one : v_or_uninit -> bool
+  val vou_reduce_by_initializedness : bool -> v_or_uninit -> v_or_uninit
+  val vou_reduce_by_danglingness : bool -> v_or_uninit -> v_or_uninit
+  val vou_remove_indeterminateness : v_or_uninit -> v_or_uninit
+
+  (* 25 Offsetmap ops *)
+  val om_empty : offsetmap
+  val om_create : Z.t -> v_or_uninit -> Z.t -> offsetmap
+  val om_create_isotropic : Z.t -> v_or_uninit -> offsetmap
+  val om_size : offsetmap -> Z.t
+  val om_bounds : offsetmap -> (Z.t * Z.t) option
+  val om_is_single_interval : offsetmap -> bool
+  val om_single_interval_value : offsetmap -> v_or_uninit option
+  val om_is_same_value : offsetmap -> v_or_uninit -> bool
+  val om_cardinal_zero_or_one : offsetmap -> bool
+  val om_is_included : offsetmap -> offsetmap -> bool
+  val om_join : offsetmap -> offsetmap -> offsetmap
+  val om_narrow : offsetmap -> offsetmap -> offsetmap or_bottom
+  val om_narrow_reinterpret : bool -> offsetmap -> offsetmap -> offsetmap or_bottom
+  val om_widen : offsetmap -> offsetmap -> offsetmap
+  val om_map_on_values : (v_or_uninit -> v_or_uninit) -> offsetmap -> offsetmap
+  val om_find : bool -> bool -> base_validity -> ival_in -> Z.t -> offsetmap -> v_or_uninit
+  val om_find_single : bool -> bool -> Z.t -> Z.t -> offsetmap -> v_or_uninit
+  val om_find_imprecise : int_intervals -> offsetmap -> v_or_uninit
+  val om_find_imprecise_everywhere : offsetmap -> v_or_uninit
+  val om_add : bool -> Z.t -> Z.t -> Z.t -> Z.t -> v_or_uninit -> offsetmap -> offsetmap
+  val om_update : bool -> bool -> base_validity -> ival_in -> Z.t -> v_or_uninit -> Z.t -> offsetmap -> offsetmap or_bottom
+  val om_update_under : bool -> bool -> base_validity -> ival_in -> Z.t -> v_or_uninit -> Z.t -> offsetmap -> offsetmap or_bottom
+  val om_update_imprecise_everywhere : base_validity -> v_or_uninit -> offsetmap -> offsetmap or_bottom
+  val om_copy_slice : Z.t -> Z.t -> offsetmap -> offsetmap or_bottom
+  val om_paste_slice : base_validity -> bool -> offsetmap -> Z.t -> ival_in -> offsetmap -> offsetmap or_bottom
+end
+
+module Check : OFFSETMAP_CORE = Offsetmap_core_rocq
+
+let zi = Z.of_int
+
+let () =
+  (* 1. Bug 1 fixed: paste_slice on IBot returns Bottom (no crash), and VInvalid/size=0 returns Bottom *)
+  let src8 = Check.om_create_isotropic (zi 8) Check.vou_zero in
+  let dst32 = Check.om_create_isotropic (zi 32) Check.vou_zero in
+  assert (Check.om_paste_slice (Check.VKnown (zi 0, zi 31)) true src8 (zi 8) Check.IBot dst32 = Check.Bottom);
+  assert (Check.om_paste_slice Check.VInvalid true Check.om_empty (zi 0) (Check.IRange (Some (zi 0), Some (zi 0), zi 0, zi 1)) dst32 = Check.Bottom);
+
+  (* 2. Bug 2 fixed: update_under on TrOverlap returns dst unchanged (no Top_int over-approximation) *)
+  let dst72 = Check.om_create_isotropic (zi 72) Check.vou_zero in
+  let offs_ov = Check.IRange (Some (zi 0), Some (zi 64), zi 0, zi 4) in
+  assert (Check.om_update_under true false (Check.VKnown (zi 0, zi 71)) offs_ov (zi 8) (Check.vou_singleton (zi 1)) (zi 100) dst72 = Check.Value dst72);
+
+  (* 3. Bug 3 fixed: vou_widen preserves uninit/esc flags from v1 *)
+  let v1 = { Check.vou_flags = { Check.v_init = false; v_esc = false }; vou_val = Check.VZero } in
+  let v2 = Check.vou_singleton (zi 1) in
+  let w = Check.vou_widen v1 v2 in
+  assert (w.Check.vou_flags.Check.v_init = false);
+  assert (Check.vou_is_included (Check.vou_join v1 v2) w);
+
+  (* 4. Bug 4 fixed: weak add of isotropic {0} over [4..11]->{255} includes 240 (topifies instead of keeping {0;255}) *)
+  let m16 = Check.om_create_isotropic (zi 16) Check.vou_zero in
+  let m16 = Check.om_add true (zi 4) (zi 11) (zi 0) (zi 8) (Check.vou_singleton (zi 255)) m16 in
+  let m16_w = Check.om_add false (zi 0) (zi 15) (zi 0) (zi 1) Check.vou_zero m16 in
+  let r4 = Check.om_find_single true true (zi 4) (zi 8) m16_w in
+  assert (Check.vou_is_included (Check.vou_singleton (zi 240)) r4);
+
+  (* 5. Endianness round-trip: write 0x1234 in 16 bits, read byte 0 and byte 1 in LE and BE *)
+  let m_le = Check.om_create (zi 16) (Check.vou_singleton (zi 0x1234)) (zi 16) in
+  let b0_le = Check.om_find_single true true (zi 0) (zi 8) m_le in
+  let b1_le = Check.om_find_single true true (zi 8) (zi 8) m_le in
+  assert (b0_le = Check.vou_singleton (zi 0x34));
+  assert (b1_le = Check.vou_singleton (zi 0x12));
+  let b0_be = Check.om_find_single false true (zi 0) (zi 8) m_le in
+  let b1_be = Check.om_find_single false true (zi 8) (zi 8) m_le in
+  assert (b0_be = Check.vou_singleton (zi 0x12));
+  assert (b1_be = Check.vou_singleton (zi 0x34));
+
+  (* 6. copy_slice + paste_slice round-trip *)
+  (match Check.om_copy_slice (zi 0) (zi 7) m_le with
+   | Check.Value sub ->
+     (match Check.om_paste_slice (Check.VKnown (zi 0, zi 31)) true sub (zi 8)
+              (Check.IRange (Some (zi 16), Some (zi 16), zi 0, zi 1)) dst32 with
+      | Check.Value dst32' ->
+        let r = Check.om_find_single true true (zi 16) (zi 8) dst32' in
+        assert (r = Check.vou_singleton (zi 0x34))
+      | Check.Bottom -> assert false)
+   | Check.Bottom -> assert false);
+
+  print_endline "OCaml OFFSETMAP_CORE 66-op signature + smoke check passed."
+"""
+
+pathlib.Path(sys.argv[1]).write_text(code, encoding="utf-8", newline=chr(10))
+PY
+
+(
+  cd "$TMP_COMPILE"
+  ocamlfind ocamlopt -package zarith -linkpkg \
+    zarith_shim.ml offsetmap_core_rocq.mli offsetmap_core_rocq.ml sig_check.ml \
+    -o sig_check
+  ./sig_check
+)
+
+echo "[6/6] Writing rocq_report.json..."
+python3 - "$BUILD_SECONDS" "$ASSUMP_JSON" "${ROCQ_FILES[@]}" <<'PY'
+import json, pathlib, re, subprocess, sys
+
+build_seconds = float(sys.argv[1])
+assump = json.loads(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"))
+rocq_files = sys.argv[3:]
+
+loc_by_file = {}
+theorems_by_file = {}
+lemmas_by_file = {}
+for fname in rocq_files:
+    text = pathlib.Path(fname).read_text(encoding="utf-8")
+    loc_by_file[fname] = len(text.splitlines())
+    theorems_by_file[fname] = len(re.findall(r"^\s*Theorem\s+", text, re.M))
+    lemmas_by_file[fname] = len(re.findall(r"^\s*Lemma\s+", text, re.M))
+
+ocaml_loc = {}
+for fname in [
+    "zarith_shim.ml",
+    "extracted/offsetmap_core_rocq.ml",
+    "extracted/offsetmap_core_rocq.mli",
+]:
+    ocaml_loc[fname] = len(pathlib.Path(fname).read_text(encoding="utf-8").splitlines())
+
+rocq_ver = subprocess.check_output(["rocq", "-v"], text=True).splitlines()[0].strip()
+ocaml_ver = subprocess.check_output(["ocamlopt", "-version"], text=True).strip()
+
+total_theorems = sum(theorems_by_file.values())
+total_lemmas = sum(lemmas_by_file.values())
+
+report = {
+    "track": "B",
+    "tool": "rocq",
+    "rocq_version": rocq_ver,
+    "ocaml_version": ocaml_ver,
+    "build_time_seconds": build_seconds,
+    "admitted_count": 0,
+    "zero_custom_axioms": True,
+    "zero_axioms_core": True,
+    "zero_obj_magic": True,
+    "zero_assert_false": True,
+    "zero_physical_equality": True,
+    "zero_mutable_refs": True,
+    "exported_operations_count": 66,
+    "assumptions_checked": assump["assumptions_checked"],
+    "closed_under_global_context_count": assump["closed_under_global_context_count"],
+    "stdlib_reals_only_count": assump["stdlib_reals_only_count"],
+    "allowed_stdlib_reals_axioms": assump["allowed_stdlib_reals_axioms"],
+    "unexpected_axioms": assump["unexpected_axioms"],
+    "theorem_count": total_theorems,
+    "lemma_count": total_lemmas,
+    "total_proved_statements": total_theorems + total_lemmas,
+    "theorems_by_file": theorems_by_file,
+    "lemmas_by_file": lemmas_by_file,
+    "rocq_loc_total": sum(loc_by_file.values()),
+    "rocq_loc_by_file": loc_by_file,
+    "ocaml_loc": ocaml_loc,
+    "negative_witnesses": {
+        "refute_buggy_paste_slice_bottom": "refuted",
+        "refute_buggy_paste_slice_invalid_zero": "refuted",
+        "refute_buggy_update_under_overlap": "refuted",
+        "refute_buggy_v_or_uninit_widen": "refuted",
+        "refute_buggy_update_itv_isotropic": "refuted",
+    },
+    "compcert_bridge": {
+        "mode": "upstream_coq_compcert_3_18_memdata_memory",
+        "upstream_reference": "coq-compcert 3.18 (compcert.common.Memdata, compcert.common.Memory, compcert.common.Values, compcert.lib.Integers)",
+        "chunks_covered": [
+            "Mbool",
+            "Mint8signed",
+            "Mint8unsigned",
+            "Mint16signed",
+            "Mint16unsigned",
+            "Mint32",
+            "Mint64",
+        ],
+        "endiannesses_covered": ["little_endian", "big_endian"],
+        "bridge_theorem_count": theorems_by_file["OffsetmapCompCertBridge.v"],
+        "bridge_lemma_count": lemmas_by_file["OffsetmapCompCertBridge.v"],
+        "zero_custom_axioms": True,
+    },
+    "ocaml_compile_ok": True,
+    "signature_check_ok": True,
+    "extracted_files": [
+        "extracted/offsetmap_core_rocq.ml",
+        "extracted/offsetmap_core_rocq.mli",
+        "zarith_shim.ml",
+    ],
+}
+
+pathlib.Path("rocq_report.json").write_text(
+    json.dumps(report, indent=2) + chr(10),
+    encoding="utf-8",
+    newline=chr(10),
+)
+print(json.dumps(report, indent=2))
+PY

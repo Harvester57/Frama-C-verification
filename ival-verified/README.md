@@ -3,7 +3,7 @@
 Isolated dual-track formal verification prototype implementing and proving the full Frama-C integer congruence-interval abstract domain (`Int_interval` + core `Ival` backward, bitwise, shift, and bit-extraction transfer functions — **32 exported operations** across Milestone 1 and Milestone 2) with zero modifications to Frama-C itself.
 
 - **Track A (Cameleer + GOSPEL + Why3):** [`./docker/Dockerfile.cameleer`](./docker/Dockerfile.cameleer), [`./cameleer/z_spec.mli`](./cameleer/z_spec.mli), [`./cameleer/ival_core.ml`](./cameleer/ival_core.ml), [`./cameleer/verify.sh`](./cameleer/verify.sh), [`./cameleer/cameleer_report.json`](./cameleer/cameleer_report.json)
-- **Track B (Rocq 9.3 + CompCert 3.17 Bridge + Zarith Extraction):** [`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq), [`./rocq/IvalSpec.v`](./rocq/IvalSpec.v), [`./rocq/IvalLattice.v`](./rocq/IvalLattice.v), [`./rocq/IvalArith.v`](./rocq/IvalArith.v), [`./rocq/IvalBackward.v`](./rocq/IvalBackward.v), [`./rocq/IvalBitwise.v`](./rocq/IvalBitwise.v), [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v), [`./rocq/CompCertIntegersSpec.v`](./rocq/CompCertIntegersSpec.v), [`./rocq/IvalCompCertBridge.v`](./rocq/IvalCompCertBridge.v), [`./rocq/Extract.v`](./rocq/Extract.v), [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml), [`./rocq/extracted/ival_core_rocq.ml`](./rocq/extracted/ival_core_rocq.ml), [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json)
+- **Track B (Rocq 9.2 + Upstream CompCert 3.18 Bridge + Zarith Extraction):** [`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq), [`./rocq/IvalSpec.v`](./rocq/IvalSpec.v), [`./rocq/IvalLattice.v`](./rocq/IvalLattice.v), [`./rocq/IvalArith.v`](./rocq/IvalArith.v), [`./rocq/IvalBackward.v`](./rocq/IvalBackward.v), [`./rocq/IvalBitwise.v`](./rocq/IvalBitwise.v), [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v), [`./rocq/IvalCompCertBridge.v`](./rocq/IvalCompCertBridge.v), [`./rocq/Extract.v`](./rocq/Extract.v), [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml), [`./rocq/extracted/ival_core_rocq.ml`](./rocq/extracted/ival_core_rocq.ml), [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json)
 - **Differential Harness & Real C99 Oracle:** [`./diff/diff_probe.ml`](./diff/diff_probe.ml), [`./diff/c99_oracle.c`](./diff/c99_oracle.c), [`./diff/run_diff.sh`](./diff/run_diff.sh), [`./diff/diff_report.json`](./diff/diff_report.json)
 - **Host & Docker Test Suite:** [`./tests/test_ival_verified.py`](./tests/test_ival_verified.py)
 - **Detailed Head-to-Head Comparison & TCB Audit:** [`./COMPARISON.md`](./COMPARISON.md)
@@ -28,7 +28,7 @@ Both tracks export the exact same pure OCaml + Zarith `IVAL_CORE` signature (zer
 | Verification Layer | Result | Key Metric |
 | :--- | :--- | :--- |
 | **Track A (Cameleer + GOSPEL + Why3)** | PASS | `245/245` goals, `1,643/1,643` split VCs proved (`Alt-Ergo`: 1,146, `CVC5`: 497); `3/3` negative witnesses rejected across Alt-Ergo, CVC5, and Z3; `ocamlopt` clean on OCaml 4.14.5 & 5.5.2 |
-| **Track B (Rocq 9.3 + CompCert Bridge)** | PASS | `284` proved statements (`124` Theorems + `160` Lemmas), `0` `Admitted`, **`124/124` `Print Assumptions` `Closed under the global context`** (`zero_axioms: true`); `3/3` formal refutations; `56` CompCert 3.17 bridge theorems across 8/16/32/64 bits (arithmetic + casts + bitwise + shifts) |
+| **Track B (Rocq 9.2 + Upstream CompCert 3.18)** | PASS | `294` proved statements (`127` Theorems + `167` Lemmas), `0` `Admitted`, **`127/127` `Print Assumptions` `Closed under the global context`** (`zero_axioms: true`); `3/3` formal refutations; `59` upstream `coq-compcert 3.18` bridge theorems across 8/16/32/64 bits (arithmetic + casts + bitwise + shifts) |
 | **Differential Probe vs. Live Frama-C 34.0~beta** | PASS | `32` ops, `20,641` cases (`0.490s`): `0` wf/soundness/crash failures on Track A & Track B; `100%` Track A/B parity across all 24 Milestone 1 ops + `bitwise_signed_not`/`bitwise_unsigned_not`/`extract_bits`; Frama-C 34.0~beta fails on `243` cases exclusively across the 3 known upstream bugs |
 | **Real C99 `gcc`/`clang` Ground-Truth Oracle** | PASS | `44,679` concrete C99 executions across `int8_t`..`uint64_t` (arithmetic, casts, comparisons, `&`, `|`, `^`, `~`, `<<`, `>>`, bit extraction); `gcc 14.2.0` (`-O2`/`-O0`) and `clang 19.1.7` (`-O2`/`-O0`) agree bit-for-bit; `110,746` singleton + enclosing-interval checks per track, **`0` failures** on Track A and Track B |
 
@@ -57,7 +57,7 @@ docker run --rm --network=none -e WHY3_WORKERS=6 `
   ival-cameleer:local "bash /work/verify.sh"
 ```
 
-### 3. Re-Run Track B (Rocq 9.3 + CompCert Bridge + Extraction, Offline)
+### 3. Re-Run Track B (Rocq 9.2 + Upstream CompCert 3.18 Bridge + Extraction, Offline)
 
 ```powershell
 docker run --rm --network=none `

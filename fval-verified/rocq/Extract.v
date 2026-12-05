@@ -5,7 +5,7 @@ From Corelib Require BinNums.PosDef BinNums.NatDef BinNums.IntDef.
 From Flocq Require Import IEEE754.BinarySingleNaN.
 From FvalVerified Require Import
   FvalFloat FvalSpec FvalLattice FvalArith FvalBackward FvalCast
-  NegativeWitnesses FvalApi CompCertFloatsSpec FvalCompCertBridge.
+  NegativeWitnesses FvalApi FvalCompCertBridge.
 
 (** ========================================================================= *)
 (** Axiom audit: every top-level well-formedness, soundness, and refutation   *)
@@ -143,15 +143,17 @@ Print Assumptions FvalApi.forward_cast_sound.
 Print Assumptions FvalApi.backward_cast_wf.
 Print Assumptions FvalApi.backward_cast_sound.
 
-(* FvalCompCertBridge (46 CompCert 3.17 bridge theorems: 18 discrete, 28 Flocq-backed) *)
+(* FvalCompCertBridge (48 upstream CompCert 3.18 bridge theorems: 18 discrete, 30 Flocq-backed) *)
 Print Assumptions FvalCompCertBridge.compcert_float_neg_sound.
 Print Assumptions FvalCompCertBridge.compcert_float_abs_sound.
+Print Assumptions FvalCompCertBridge.compcert_float_sqrt_sound.
 Print Assumptions FvalCompCertBridge.compcert_float_add_sound.
 Print Assumptions FvalCompCertBridge.compcert_float_sub_sound.
 Print Assumptions FvalCompCertBridge.compcert_float_mul_sound.
 Print Assumptions FvalCompCertBridge.compcert_float_div_sound.
 Print Assumptions FvalCompCertBridge.compcert_float32_neg_sound.
 Print Assumptions FvalCompCertBridge.compcert_float32_abs_sound.
+Print Assumptions FvalCompCertBridge.compcert_float32_sqrt_sound.
 Print Assumptions FvalCompCertBridge.compcert_float32_add_sound.
 Print Assumptions FvalCompCertBridge.compcert_float32_sub_sound.
 Print Assumptions FvalCompCertBridge.compcert_float32_mul_sound.
