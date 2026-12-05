@@ -21,7 +21,7 @@ From ModelVerified Require Import ModelTypes.
 From CvalueVerified Require CvalTypes CvalSpec CvalLattice CvalCompCertBridge
   CvalOffsetmapBridge.
 From EngineVerified Require Import EngineTypes AlarmsetSpec EvalExprs.
-From EngineVerified Require TransferStmt.
+From EngineVerified Require TransferStmt EngineApi.
 From RichEngineVerified Require Import RichMemTypes RichOffsetmap RichModel OctProduct
   RichEval.
 
@@ -730,7 +730,8 @@ Record rctx : Type := mk_rctx {
 }.
 
 Definition chandler : Type :=
-  function -> list (acv * bool) -> rich_model -> rich_model * (acv * bool).
+  function -> list (acv * bool) -> rich_model ->
+  (rich_model * (acv * bool)) * alarmset.
 
 Fixpoint args_ok (tys : list type) (avs : list (acv * bool)) (vs : list val) : Prop :=
   match tys, avs, vs with
@@ -742,16 +743,17 @@ Fixpoint args_ok (tys : list type) (avs : list (acv * bool)) (vs : list val) : P
 
 Definition ch_wf (ch : chandler) : Prop :=
   forall f avs mem, wf_rm mem ->
-    wf_rm (fst (ch f avs mem)) /\ wfc (fst (snd (ch f avs mem))).
+    wf_rm (fst (fst (ch f avs mem))) /\ wfc (fst (snd (fst (ch f avs mem)))) /\
+    wf_alarmset (snd (ch f avs mem)).
 
 Definition ch_sound (ge : genv) (ch : chandler) : Prop :=
   forall f avs mem m vargs t m' vres,
     wf_rm mem -> gamma_rm mem m ->
     args_ok (type_of_params (fn_params f)) avs vargs ->
     eval_funcall function_entry2 ge m (Internal f) vargs t m' vres ->
-    gamma_rm (fst (ch f avs mem)) m' /\
-    rvs (sg_of_type (fn_return f)) (fst (snd (ch f avs mem))) (snd (snd (ch f avs mem)))
-      vres.
+    gamma_rm (fst (fst (ch f avs mem))) m' /\
+    rvs (sg_of_type (fn_return f)) (fst (snd (fst (ch f avs mem))))
+      (snd (snd (fst (ch f avs mem)))) vres.
 
 Definition funcs_ok (ge : genv) (fs : func_env) : Prop :=
   forall id f, fe_find id fs = Some f ->
@@ -814,10 +816,10 @@ Qed.
 
 Definition call_res (fs : func_env) (ch : chandler) (ax : actx) (site : Z)
     (tm : temp_map) (mem : rich_model) (a : expr) (al : list expr)
-    : rich_model * (acv * bool) :=
+    : (rich_model * (acv * bool)) * alarmset :=
   match call_target fs a with
   | Some f => ch f (rev_args ax site tm mem al (type_of_params (fn_params f))) mem
-  | None => (RMTop, (ctop, false))
+  | None => ((RMTop, (ctop, false)), ASAllBut [])
   end.
 
 Definition call_sg (fs : func_env) (a : expr) : bool :=
@@ -835,24 +837,29 @@ Definition call_bind (optid : option ident) (sg : bool)
         (fst res) (op_forget id oc)
   end.
 
+Definition call_fin (optid : option ident) (sg : bool) (tm : temp_map) (oc : oct)
+    (al : alarmset) (res : (rich_model * (acv * bool)) * alarmset) : rstate * alarmset :=
+  (call_bind optid sg (fst res) tm oc, al_merge al (snd res)).
+
 Definition rt_call (cx : rctx) (ch : chandler) (site : Z) (optid : option ident)
     (a : expr) (al : list expr) (st : rstate) : rstate * alarmset :=
   match st with
   | RBot => (RBot, as_none)
   | RSt tm mem oc =>
-      (call_bind optid (call_sg (cf_funcs (rc_cfg cx)) a)
-         (call_res (cf_funcs (rc_cfg cx)) ch (rc_ax cx) site tm mem a al) tm oc,
-       args_al (rc_ax cx) site tm mem al)
+      call_fin optid (call_sg (cf_funcs (rc_cfg cx)) a) tm oc
+        (args_al (rc_ax cx) site tm mem al)
+        (call_res (cf_funcs (rc_cfg cx)) ch (rc_ax cx) site tm mem a al)
   end.
 
 Lemma call_res_wf : forall fs ch ax site tm mem a al,
   ch_wf ch -> wf_rm mem ->
-  wf_rm (fst (call_res fs ch ax site tm mem a al)) /\
-  wfc (fst (snd (call_res fs ch ax site tm mem a al))).
+  wf_rm (fst (fst (call_res fs ch ax site tm mem a al))) /\
+  wfc (fst (snd (fst (call_res fs ch ax site tm mem a al)))) /\
+  wf_alarmset (snd (call_res fs ch ax site tm mem a al)).
 Proof.
   intros fs ch ax site tm mem a al Cw W. unfold call_res.
   destruct (call_target fs a) as [f|]; [apply Cw; exact W|].
-  split; [exact I | exact ctop_wf].
+  split; [exact I | split; [exact ctop_wf | exact wf_alarmset_all]].
 Qed.
 
 Lemma rt_call_wf : forall cx ch site optid a al st,
@@ -860,11 +867,12 @@ Lemma rt_call_wf : forall cx ch site optid a al st,
   wf_rst (fst (rt_call cx ch site optid a al st)) /\
   wf_alarmset (snd (rt_call cx ch site optid a al st)).
 Proof.
-  intros cx ch site optid a al [| tm mem oc] Cw W; cbn [rt_call fst snd].
+  intros cx ch site optid a al [| tm mem oc] Cw W; cbn [rt_call].
   - split; [exact I | apply as_none_wf].
-  - destruct W as (W1 & W2 & W3). split; [|apply args_al_wf].
+  - destruct W as (W1 & W2 & W3). unfold call_fin. cbn [fst snd].
     destruct (call_res_wf (cf_funcs (rc_cfg cx)) ch (rc_ax cx) site tm mem a al Cw W2)
-      as [Wm Wc].
+      as (Wm & Wc & Wa).
+    split; [|apply al_merge_wf; [apply args_al_wf | exact Wa]].
     unfold call_bind. destruct optid as [id|].
     + split; [|split; [exact Wm | apply op_forget_wf; exact W3]].
       apply TransferStmt.ts_bind_temp_wf; [exact W1 | exact Wc].
@@ -880,9 +888,9 @@ Lemma call_res_sound : forall ge fs ch ax site tm mem e le m a al tyargs tyres c
   Genv.find_funct ge vf = Some fd ->
   type_of_fundef fd = Tfunction tyargs tyres cc ->
   eval_funcall function_entry2 ge m fd vargs t m' vres ->
-  gamma_rm (fst (call_res fs ch ax site tm mem a al)) m' /\
-  rvs (call_sg fs a) (fst (snd (call_res fs ch ax site tm mem a al)))
-    (snd (snd (call_res fs ch ax site tm mem a al))) vres.
+  gamma_rm (fst (fst (call_res fs ch ax site tm mem a al))) m' /\
+  rvs (call_sg fs a) (fst (snd (fst (call_res fs ch ax site tm mem a al))))
+    (snd (snd (fst (call_res fs ch ax site tm mem a al)))) vres.
 Proof.
   intros ge fs ch ax site tm mem e le m a al tyargs tyres cc vf vargs fd t m' vres
     Cs Fo Ns W G Hcl Ev Ha Hff Hty Hfc.
@@ -923,9 +931,10 @@ Lemma rt_call_sound : forall ge cx ch site optid a al st e le m tyargs tyres cc 
 Proof.
   intros ge cx ch site optid a al [| tm mem oc] e le m tyargs tyres cc vf vargs fd t m'
     vres Wax Cw Cs Fo Ns Hctx W G Hcl Ev Eal Hff Hty Hfc; [contradiction|].
-  destruct W as (W1 & W2 & W3). destruct G as (G1 & G2 & G3). cbn [rt_call fst].
+  destruct W as (W1 & W2 & W3). destruct G as (G1 & G2 & G3). cbn [rt_call].
+  unfold call_fin. cbn [fst].
   destruct (call_res_wf (cf_funcs (rc_cfg cx)) ch (rc_ax cx) site tm mem a al Cw W2)
-    as [Wm Wc].
+    as (Wm & Wc & _).
   destruct (call_res_sound ge (cf_funcs (rc_cfg cx)) ch (rc_ax cx) site tm mem e le m a al
               tyargs tyres cc vf vargs fd t m' vres Cs Fo Ns W2 G2 Hcl Ev) as [Gm Gv];
     try assumption.
@@ -1347,15 +1356,17 @@ with rt_ls (cx : rctx) (ch : chandler) (site : Z) (ent : option Z -> rstate)
 Definition stmt_ok (ge : genv) (cx : rctx) (ch : chandler) (s : statement) : Prop :=
   forall site st, wf_rst st ->
     wf_rout (rt_stmt cx ch site s st) /\
+    (ch_sound ge ch -> funcs_ok ge (cf_funcs (rc_cfg cx)) ->
     forall e le m t le' m' out,
       ctx_ok ge (rc_ax cx) e -> noshadow (cf_funcs (rc_cfg cx)) e ->
       exec_stmt function_entry2 ge e le m s t le' m' out ->
       gamma_rst st le m ->
-      out_ok (rc_ret cx) (rt_stmt cx ch site s st) le' m' out.
+      out_ok (rc_ret cx) (rt_stmt cx ch site s st) le' m' out).
 
 Definition ls_ok (ge : genv) (cx : rctx) (ch : chandler) (sl : labeled_statements) : Prop :=
   forall site ent fall, wf_rst fall -> (forall l, wf_rst (ent l)) ->
     wf_rout (rt_ls cx ch site ent sl fall) /\
+    (ch_sound ge ch -> funcs_ok ge (cf_funcs (rc_cfg cx)) ->
     forall e le m t le' m' out,
       ctx_ok ge (rc_ax cx) e -> noshadow (cf_funcs (rc_cfg cx)) e ->
       (exec_stmt function_entry2 ge e le m (seq_of_labeled_statement sl) t le' m' out ->
@@ -1373,66 +1384,64 @@ Definition ls_ok (ge : genv) (cx : rctx) (ch : chandler) (sl : labeled_statement
        exec_stmt function_entry2 ge e le m
          (seq_of_labeled_statement (select_switch_default sl)) t le' m' out ->
        gamma_rst (ent None) le m ->
-       out_ok (rc_ret cx) (rt_ls cx ch site ent sl fall) le' m' out).
+       out_ok (rc_ret cx) (rt_ls cx ch site ent sl fall) le' m' out)).
 
 Scheme stmt_ind2 := Induction for statement Sort Prop
   with lstmt_ind2 := Induction for labeled_statements Sort Prop.
 
 Theorem rt_stmt_ok : forall ge cx ch,
-  wf_actx (rc_ax cx) -> ch_wf ch -> ch_sound ge ch ->
-  funcs_ok ge (cf_funcs (rc_cfg cx)) ->
-  forall s, stmt_ok ge cx ch s.
+  wf_actx (rc_ax cx) -> ch_wf ch -> forall s, stmt_ok ge cx ch s.
 Proof.
-  intros ge cx ch Wax Cw Cs Fo.
+  intros ge cx ch Wax Cw.
   apply (stmt_ind2 (stmt_ok ge cx ch) (ls_ok ge cx ch)).
   - (* Sskip *)
     intros site st W. cbn [rt_stmt].
     split; [apply out_norm_wf; [exact W | apply as_none_wf]|].
-    intros e le m t le' m' out Hc Hn Ex G. inversion Ex; subst. exact G.
+    intros Cs Fo e le m t le' m' out Hc Hn Ex G. inversion Ex; subst. exact G.
   - (* Sassign *)
     intros a1 a2 site st W. cbn [rt_stmt].
     destruct (rt_assign_wf (rc_ax cx) site a1 a2 st W) as [W1 W2].
     split; [apply out_norm_wf; assumption|].
-    intros e le m t le' m' out Hc Hn Ex G. inversion Ex; subst.
+    intros Cs Fo e le m t le' m' out Hc Hn Ex G. inversion Ex; subst.
     cbn [out_ok out_norm ro_norm]. eapply rt_assign_sound; eassumption.
   - (* Sset *)
     intros id a site st W. cbn [rt_stmt].
     destruct (rt_set_wf (rc_ax cx) site id a st W) as [W1 W2].
     split; [apply out_norm_wf; assumption|].
-    intros e le m t le' m' out Hc Hn Ex G. inversion Ex; subst.
+    intros Cs Fo e le m t le' m' out Hc Hn Ex G. inversion Ex; subst.
     cbn [out_ok out_norm ro_norm]. eapply rt_set_sound; eassumption.
   - (* Scall *)
     intros optid a al site st W. cbn [rt_stmt].
     destruct (rt_call_wf cx ch site optid a al st Cw W) as [W1 W2].
     split; [apply out_norm_wf; assumption|].
-    intros e le m t le' m' out Hc Hn Ex G. inversion Ex; subst.
+    intros Cs Fo e le m t le' m' out Hc Hn Ex G. inversion Ex; subst.
     cbn [out_ok out_norm ro_norm]. eapply rt_call_sound; eassumption.
   - (* Sbuiltin *)
     intros optid ef tys al site st W. cbn [rt_stmt]. split.
     + apply out_norm_wf; [destruct st; [exact I | exact top_st_wf] | exact wf_alarmset_all].
-    + intros e le m t le' m' out Hc Hn Ex G. inversion Ex; subst.
+    + intros Cs Fo e le m t le' m' out Hc Hn Ex G. inversion Ex; subst.
       destruct st; [contradiction|]. apply top_st_g.
   - (* Ssequence *)
     intros s1 IH1 s2 IH2 site st W. cbn [rt_stmt]. unfold seq_k.
     destruct (IH1 (2 * site) st W) as [Wo1 S1].
     destruct (IH2 (2 * site + 1) _ (proj1 Wo1)) as [Wo2 S2].
     split; [apply out_seq_wf; assumption|].
-    intros e le m t le' m' out Hc Hn Ex G. inversion Ex; subst.
+    intros Cs Fo e le m t le' m' out Hc Hn Ex G. inversion Ex; subst.
     + apply out_seq_r; try assumption.
-      eapply S2; [exact Hc | exact Hn | eassumption|].
-      eapply (S1 e le m _ _ _ Out_normal); eassumption.
+      eapply (S2 Cs Fo); [exact Hc | exact Hn | eassumption|].
+      eapply (S1 Cs Fo e le m _ _ _ Out_normal); eassumption.
     + apply out_seq_l; try assumption. eapply S1; eassumption.
   - (* Sifthenelse *)
     intros a s1 IH1 s2 IH2 site st W. cbn [rt_stmt].
     destruct (IH1 (2 * site) _ (rt_guard_wf (rc_ax cx) site true a st W)) as [Wo1 S1].
     destruct (IH2 (2 * site + 1) _ (rt_guard_wf (rc_ax cx) site false a st W)) as [Wo2 S2].
     split; [apply out_al_wf; [apply st_al_wf | apply out_join_wf; assumption]|].
-    intros e le m t le' m' out Hc Hn Ex G. inversion Ex; subst. apply out_al_ok.
+    intros Cs Fo e le m t le' m' out Hc Hn Ex G. inversion Ex; subst. apply out_al_ok.
     destruct b.
     + apply out_join_l; try assumption.
-      eapply S1; [exact Hc | exact Hn | eassumption|]. eapply rt_guard_sound; eassumption.
+      eapply (S1 Cs Fo); [exact Hc | exact Hn | eassumption|]. eapply rt_guard_sound; eassumption.
     + apply out_join_r; try assumption.
-      eapply S2; [exact Hc | exact Hn | eassumption|]. eapply rt_guard_sound; eassumption.
+      eapply (S2 Cs Fo); [exact Hc | exact Hn | eassumption|]. eapply rt_guard_sound; eassumption.
   - (* Sloop *)
     intros s1 IH1 s2 IH2 site st W. cbn [rt_stmt]. unfold loop_k.
     assert (Wstep : forall x, wf_rst x ->
@@ -1446,7 +1455,7 @@ Proof.
     destruct (IH2 (2 * site + 1) _ (lc_wf _ Wo1)) as [Wo2 S2].
     destruct (rst_incl _ H) eqn:Hi; [|split; [exact out_top_wf | intros; apply out_top_ok]].
     split; [apply loop_out_wf; assumption|].
-    intros e le m t le' m' out Hc Hn Ex G.
+    intros Cs Fo e le m t le' m' out Hc Hn Ex G.
     eapply loop_sound; [exact WH | exact Wo1 | exact Wo2 | | | exact Hi | exact Ex|].
     + intros le0 m0 t0 le0' m0' out0 Ex0 G0. eapply S1; eassumption.
     + intros le0 m0 t0 le0' m0' out0 Ex0 G0. eapply S2; eassumption.
@@ -1454,18 +1463,18 @@ Proof.
   - (* Sbreak *)
     intros site st W. cbn [rt_stmt].
     split; [exact (conj I (conj W (conj I (conj I (conj cbot_wf as_none_wf)))))|].
-    intros e le m t le' m' out Hc Hn Ex G. inversion Ex; subst. exact G.
+    intros Cs Fo e le m t le' m' out Hc Hn Ex G. inversion Ex; subst. exact G.
   - (* Scontinue *)
     intros site st W. cbn [rt_stmt].
     split; [exact (conj I (conj I (conj W (conj I (conj cbot_wf as_none_wf)))))|].
-    intros e le m t le' m' out Hc Hn Ex G. inversion Ex; subst. exact G.
+    intros Cs Fo e le m t le' m' out Hc Hn Ex G. inversion Ex; subst. exact G.
   - (* Sreturn *)
     intros [a|] site st W; cbn [rt_stmt].
     + split; [apply rt_return_wf; exact W|].
-      intros e le m t le' m' out Hc Hn Ex G. inversion Ex; subst.
+      intros Cs Fo e le m t le' m' out Hc Hn Ex G. inversion Ex; subst.
       eapply rt_return_sound; eassumption.
     + split; [exact (conj I (conj I (conj I (conj W (conj cbot_wf as_none_wf)))))|].
-      intros e le m t le' m' out Hc Hn Ex G. inversion Ex; subst.
+      intros Cs Fo e le m t le' m' out Hc Hn Ex G. inversion Ex; subst.
       split; [exact G|]. destruct st; [contradiction | reflexivity].
   - (* Sswitch *)
     intros a sl IHsl site st W. cbn [rt_stmt].
@@ -1475,14 +1484,14 @@ Proof.
     assert (Wx : wf_rst (if ls_has_default sl then RBot else ent None))
       by (destruct (ls_has_default sl); [exact I | apply We]).
     split; [apply out_al_wf; [apply st_al_wf | apply sw_out_wf; assumption]|].
-    intros e le m t le' m' out Hc Hn Ex G.
+    intros Cs Fo e le m t le' m' out Hc Hn Ex G.
     inversion Ex as [| | | | | | | | | | | | | | | e0 le0 m0 a0 t0 v n sl0 le1 m1 out0 Ev Hsa
                        Exs]; subst.
     apply out_al_ok.
     assert (Hr : forall lo hi, rng = Some (lo, hi) -> lo <= n <= hi).
     { intros lo hi Er. unfold rng in Er.
       exact (sw_range_sound ge (rc_ax cx) site a st e le m v n lo hi Wax W Hc G Ev Hsa Er). }
-    destruct (S e le m t le' m' out0 Hc Hn) as (SA & SB & SC).
+    destruct (S Cs Fo e le m t le' m' out0 Hc Hn) as (SA & SB & SC).
     unfold select_switch in Exs.
     destruct (select_switch_case n sl) as [sl'|] eqn:Sc.
     + apply sw_out_ok; try assumption. apply (SB n sl' Sc Exs).
@@ -1503,7 +1512,7 @@ Proof.
   - (* LSnil *)
     intros site ent fall Wf We. cbn [rt_ls].
     split; [apply out_norm_wf; [exact Wf | apply as_none_wf]|].
-    intros e le m t le' m' out Hc Hn. split; [|split].
+    intros Cs Fo e le m t le' m' out Hc Hn. split; [|split].
     + intros Ex [G | []]. cbn [seq_of_labeled_statement] in Ex. inversion Ex; subst.
       exact G.
     + intros n sl' Hs. discriminate Hs.
@@ -1514,7 +1523,7 @@ Proof.
     destruct (IHs (2 * site) _ Wj) as [Wo1 S1].
     destruct (IHr (2 * site + 1) ent _ (proj1 Wo1) We) as [Wo2 S2].
     split; [apply out_seq_wf; assumption|].
-    intros e le m t le' m' out Hc Hn.
+    intros Cs Fo e le m t le' m' out Hc Hn.
     assert (A : exec_stmt function_entry2 ge e le m
                   (seq_of_labeled_statement (LScons lbl s rest)) t le' m' out ->
                 gamma_rst fall le m \/ gamma_rst (ent lbl) le m ->
@@ -1530,21 +1539,337 @@ Proof.
       - apply out_seq_r; try assumption.
         match goal with
         | X : exec_stmt _ _ _ ?l1 ?mm1 (seq_of_labeled_statement rest) ?tt _ _ _ |- _ =>
-            destruct (S2 e l1 mm1 tt le' m' out Hc Hn) as (SA & _ & _);
+            destruct (S2 Cs Fo e l1 mm1 tt le' m' out Hc Hn) as (SA & _ & _);
             apply SA; [exact X|]
         end.
-        left. eapply (S1 e le m _ _ _ Out_normal); eassumption.
+        left. eapply (S1 Cs Fo e le m _ _ _ Out_normal); eassumption.
       - apply out_seq_l; try assumption. eapply S1; eassumption. }
     split; [exact A | split].
     + intros n sl' Hs Ex G. cbn [select_switch_case] in Hs.
-      destruct (S2 e le m t le' m' out Hc Hn) as (_ & SB & _).
+      destruct (S2 Cs Fo e le m t le' m' out Hc Hn) as (_ & SB & _).
       destruct lbl as [c|].
       * destruct (zeq c n) as [E | E].
         -- injection Hs as <-. subst c. apply A; [exact Ex | right; exact G].
         -- apply out_seq_r; try assumption. eapply SB; eassumption.
       * apply out_seq_r; try assumption. eapply SB; eassumption.
-    + intros D Ex G. destruct (S2 e le m t le' m' out Hc Hn) as (_ & _ & SC).
+    + intros D Ex G. destruct (S2 Cs Fo e le m t le' m' out Hc Hn) as (_ & _ & SC).
       destruct lbl as [c|]; cbn [ls_has_default select_switch_default] in D, Ex.
       * apply out_seq_r; try assumption. apply SC; assumption.
       * apply A; [exact Ex | right; exact G].
+Qed.
+
+(** ========================================================================= *)
+(** Section 10: Function entry and exit                                       *)
+(** ========================================================================= *)
+
+Definition rich_menv : model_env := EngineApi.api_menv [].
+
+Definition wf_vars_b (vm : list (Z * base_id)) : bool :=
+  TransferStmt.ts_sorted_b (map fst vm) &&
+  forallb (fun kv => (0 <? fst kv) && (0 <? snd kv)) vm.
+
+Lemma wf_vars_b_sound : forall ce vm,
+  wf_vars_b vm = true -> wf_actx (mk_actx rich_menv vm ce).
+Proof.
+  intros ce vm H. apply andb_prop in H. destruct H as [H1 H2].
+  split; [apply EngineApi.eng_menv_wf|]. split; cbn [ax_vars].
+  - apply TransferStmt.ts_sorted_b_sound. exact H1.
+  - apply Forall_forall. intros kv Hin. rewrite forallb_forall in H2.
+    specialize (H2 kv Hin). apply andb_prop in H2. destruct H2 as [A B].
+    split; apply Z.ltb_lt; assumption.
+Qed.
+
+(** Allocation of the addressable locals of a frame: each variable gets
+    the next block of the abstract memory, exactly as [Mem.alloc] does. *)
+Fixpoint alloc_vars (ce : composite_env) (vars : list (ident * type)) (mem : rich_model)
+    (vm : list (Z * base_id)) (bs : list Z) {struct vars}
+    : rich_model * (list (Z * base_id) * list Z) :=
+  match vars with
+  | [] => (mem, (vm, bs))
+  | (id, ty) :: r =>
+      match mem with
+      | RMMap nb _ _ =>
+          alloc_vars ce r (rm_alloc (sizeof ce ty) mem) (am_add (Z.pos id) (Z.pos nb) vm)
+            (Z.pos nb :: bs)
+      | _ => (mem, (vm, bs))
+      end
+  end.
+
+Definition is_map (mem : rich_model) : Prop :=
+  match mem with
+  | RMMap _ _ _ => True
+  | _ => False
+  end.
+
+Lemma alloc_vars_wf : forall ce vars mem vm bs,
+  wf_rm mem -> wf_rm (fst (alloc_vars ce vars mem vm bs)).
+Proof.
+  intros ce vars. induction vars as [| [id ty] r IH]; intros mem vm bs W;
+    cbn [alloc_vars]; [exact W|].
+  destruct mem as [| | nb bl dead]; try exact W.
+  apply IH. apply rm_alloc_wf. exact W.
+Qed.
+
+Definition env_inv (ge : genv) (fs : func_env) (vm : list (Z * base_id)) (bs : list Z)
+    (e : env) : Prop :=
+  sorted_keys vm /\
+  (forall id b l, am_find (Z.pos id) vm = Some b ->
+     ((exists ty, e ! id = Some (l, ty)) \/
+      (e ! id = None /\ Genv.find_symbol ge id = Some l)) -> b = Z.pos l) /\
+  (forall id b ty, e ! id = Some (b, ty) -> In (Z.pos b) bs) /\
+  noshadow fs e.
+
+Definition fn_ok (fs : func_env) (f : function) : bool :=
+  forallb (fun v => match fe_find (fst v) fs with None => true | Some _ => false end)
+    (fn_vars f).
+
+Lemma alloc_vars_sound : forall ge fs vars e0 m e m',
+  alloc_variables ge e0 m vars e m' ->
+  forall mem vm bs,
+  forallb (fun v => match fe_find (fst v) fs with None => true | Some _ => false end) vars
+    = true ->
+  is_map mem -> gamma_rm mem m -> env_inv ge fs vm bs e0 ->
+  gamma_rm (fst (alloc_vars (genv_cenv ge) vars mem vm bs)) m' /\
+  env_inv ge fs (fst (snd (alloc_vars (genv_cenv ge) vars mem vm bs)))
+    (snd (snd (alloc_vars (genv_cenv ge) vars mem vm bs))) e.
+Proof.
+  intros ge fs vars e0 m e m' Al.
+  induction Al as [e0 m | e0 m id ty vars m1 b1 m2 e2 Ha Al IH]; intros mem vm bs Hf Im G Inv;
+    cbn [alloc_vars].
+  - split; assumption.
+  - cbn [forallb fst] in Hf. apply andb_prop in Hf. destruct Hf as [Hf1 Hf2].
+    destruct mem as [| | nb bl dead]; try contradiction.
+    assert (Eb : b1 = nb).
+    { destruct G as [Gn _]. pose proof (Mem.alloc_result _ _ _ _ _ Ha). congruence. }
+    subst b1. destruct Inv as (I1 & I2 & I3 & I4).
+    apply IH; [exact Hf2 | exact I | eapply rm_alloc_sound; [exact G | exact Ha]|].
+    split; [apply am_add_sorted; exact I1|]. split; [|split].
+    + intros id' b l Hfind Hres. rewrite am_find_add in Hfind by exact I1.
+      destruct (Z.eqb_spec (Z.pos id) (Z.pos id')) as [E | E].
+      * injection E as E. subst id'. injection Hfind as <-.
+        destruct Hres as [[ty' Hres] | [Hres _]]; rewrite PTree.gss in Hres;
+          [|discriminate Hres].
+        injection Hres as <- _. reflexivity.
+      * assert (N : id' <> id) by congruence. apply (I2 id' b l Hfind).
+        destruct Hres as [[ty' Hres] | [Hres Hs]]; rewrite PTree.gso in Hres by exact N;
+          [left; eauto | right; auto].
+    + intros id' b ty' He. destruct (peq id' id) as [E | E].
+      * subst id'. rewrite PTree.gss in He. injection He as <- _. left. reflexivity.
+      * rewrite PTree.gso in He by exact E. right. eapply I3. exact He.
+    + intros id' f Hfe. destruct (peq id' id) as [E | E].
+      * subst id'. rewrite Hfe in Hf1. discriminate Hf1.
+      * rewrite PTree.gso by exact E. eapply I4. exact Hfe.
+Qed.
+
+Fixpoint bind_params (ps : list (ident * type)) (avs : list (acv * bool)) (tm : temp_map)
+    {struct ps} : temp_map :=
+  match ps, avs with
+  | (id, ty) :: ps', cd :: avs' =>
+      bind_params ps' avs'
+        (TransferStmt.ts_bind_temp (snd cd) id
+           (mk_tval (sg_of_type ty) (TransferStmt.ts_guard_cval (fst cd))) tm)
+  | _, _ => tm
+  end.
+
+Lemma bind_params_wf : forall ps avs tm, wf_temps tm -> wf_temps (bind_params ps avs tm).
+Proof.
+  induction ps as [| [id ty] ps IH]; intros avs tm W; cbn [bind_params]; [exact W|].
+  destruct avs as [| cd avs]; [exact W|].
+  apply IH. apply TransferStmt.ts_bind_temp_wf; [exact W|].
+  apply TransferStmt.ts_guard_cval_wf.
+Qed.
+
+Lemma bind_params_sound : forall ps avs vs tm le le',
+  wf_temps tm -> gamma_temps tm le ->
+  args_ok (type_of_params ps) avs vs ->
+  bind_parameter_temps ps vs le = Some le' ->
+  gamma_temps (bind_params ps avs tm) le'.
+Proof.
+  induction ps as [| [id ty] ps IH]; intros avs vs tm le le' W G Ha Hb;
+    cbn [bind_params].
+  - destruct vs; [|discriminate Hb]. cbn in Hb. injection Hb as <-. exact G.
+  - unfold type_of_params in Ha. cbn [map snd args_ok] in Ha.
+    destruct avs as [| cd avs]; [contradiction|].
+    destruct vs as [| v vs]; [contradiction|].
+    destruct Ha as (Wc & Hv & Ha). cbn [bind_parameter_temps] in Hb.
+    eapply IH; [| | exact Ha | exact Hb].
+    + apply TransferStmt.ts_bind_temp_wf; [exact W|].
+      apply TransferStmt.ts_guard_cval_wf.
+    + apply TransferStmt.ts_bind_temp_sound; [exact W | exact G|].
+      intros D. unfold rvs in Hv. rewrite D in Hv. apply guard_gcc. exact Hv.
+Qed.
+
+Definition fun_fallback : (rich_model * (acv * bool)) * alarmset :=
+  ((RMTop, (ctop, false)), ASAllBut []).
+
+Lemma fun_fallback_wf :
+  wf_rm (fst (fst fun_fallback)) /\ wfc (fst (snd (fst fun_fallback))) /\
+  wf_alarmset (snd fun_fallback).
+Proof. split; [exact I | split; [exact ctop_wf | exact wf_alarmset_all]]. Qed.
+
+Lemma fun_fallback_ok : forall sg m v,
+  gamma_rm (fst (fst fun_fallback)) m /\
+  rvs sg (fst (snd (fst fun_fallback))) (snd (snd (fst fun_fallback))) v.
+Proof. intros sg m v. split; [exact I | apply gcc_or_undef_top]. Qed.
+
+Definition is_bot (st : rstate) : bool :=
+  match st with
+  | RBot => true
+  | RSt _ _ _ => false
+  end.
+
+(** Exit of a frame: the memories of the normal and [return] exits are
+    joined and the frame bases are freed. *)
+Definition fun_exit (bs : list Z) (o : rout) : (rich_model * (acv * bool)) * alarmset :=
+  (match rst_join (ro_norm o) (ro_ret o) with
+   | RBot => (RMBottom, (cbot, true))
+   | RSt _ mem2 _ => (rm_free bs mem2, (ro_rv o, ro_rdef o && is_bot (ro_norm o)))
+   end, ro_al o).
+
+Definition fun_run (cfg : rcfg) (ch : chandler) (f : function) (avs : list (acv * bool))
+    (al : rich_model * (list (Z * base_id) * list Z))
+    : (rich_model * (acv * bool)) * alarmset :=
+  if wf_vars_b (fst (snd al)) then
+    fun_exit (snd (snd al))
+      (rt_stmt (mk_rctx cfg (mk_actx rich_menv (fst (snd al)) (cf_cenv cfg)) (fn_return f))
+         ch 1 (fn_body f)
+         (RSt (bind_params (fn_params f) avs []) (fst al) OctLattice.oct_top))
+  else fun_fallback.
+
+Definition rt_fun_body (cfg : rcfg) (ch : chandler) : chandler :=
+  fun f avs mem =>
+    match mem with
+    | RMMap _ _ _ =>
+        if fn_ok (cf_funcs cfg) f
+        then fun_run cfg ch f avs
+               (alloc_vars (cf_cenv cfg) (fn_vars f) mem (cf_gvars cfg) [])
+        else fun_fallback
+    | _ => fun_fallback
+    end.
+
+(** The interprocedural analysis: [n] bounds the depth of analyzed calls;
+    deeper calls (and recursion beyond the bound) use the sound fallback. *)
+Fixpoint rt_fun (cfg : rcfg) (n : nat) {struct n} : chandler :=
+  match n with
+  | O => fun _ _ _ => fun_fallback
+  | S k => rt_fun_body cfg (rt_fun cfg k)
+  end.
+
+Definition cfg_ok (ge : genv) (cfg : rcfg) : Prop :=
+  cf_cenv cfg = genv_cenv ge /\
+  sorted_keys (cf_gvars cfg) /\
+  (forall id b l, am_find (Z.pos id) (cf_gvars cfg) = Some b ->
+     Genv.find_symbol ge id = Some l -> b = Z.pos l) /\
+  funcs_ok ge (cf_funcs cfg).
+
+Definition dummy_ge : genv :=
+  Build_genv (Genv.empty_genv fundef type nil) (PTree.empty composite).
+
+Lemma rvs_weak : forall sg c d d' v, rvs sg c d v -> rvs sg c (d && d') v.
+Proof.
+  intros sg c d d' v H. unfold rvs in *. destruct d; cbn [andb]; [|exact H].
+  destruct d'; [exact H | right; exact H].
+Qed.
+
+Theorem rt_fun_body_wf : forall cfg ch, ch_wf ch -> ch_wf (rt_fun_body cfg ch).
+Proof.
+  intros cfg ch Cw f avs mem W. unfold rt_fun_body.
+  destruct mem as [| | nb bl dead]; try exact fun_fallback_wf.
+  destruct (fn_ok (cf_funcs cfg) f); [|exact fun_fallback_wf].
+  unfold fun_run.
+  set (al := alloc_vars (cf_cenv cfg) (fn_vars f) (RMMap nb bl dead) (cf_gvars cfg) []).
+  destruct (wf_vars_b (fst (snd al))) eqn:Wv; [|exact fun_fallback_wf].
+  pose proof (wf_vars_b_sound (cf_cenv cfg) _ Wv) as Wax.
+  set (cx := mk_rctx cfg (mk_actx rich_menv (fst (snd al)) (cf_cenv cfg)) (fn_return f)).
+  set (st0 := RSt (bind_params (fn_params f) avs []) (fst al) OctLattice.oct_top).
+  assert (W0 : wf_rst st0).
+  { split; [apply bind_params_wf; exact wf_temps_nil|].
+    split; [apply alloc_vars_wf; exact W | exact OctLattice.oct_top_wf]. }
+  destruct (rt_stmt_ok dummy_ge cx ch Wax Cw (fn_body f) 1 st0 W0) as [Wo _].
+  unfold fun_exit. destruct Wo as (A1 & A2 & A3 & A4 & A5 & A6). cbn [fst snd].
+  pose proof (rst_join_wf _ _ A1 A4) as Wj.
+  destruct (rst_join _ _) as [| tm2 mem2 oc2]; cbn [fst snd].
+  - split; [exact I | split; [exact cbot_wf | exact A6]].
+  - split; [apply rm_free_wf; exact (proj1 (proj2 Wj)) | split; [exact A5 | exact A6]].
+Qed.
+
+Theorem rt_fun_body_sound : forall ge cfg ch,
+  cfg_ok ge cfg -> ch_wf ch -> ch_sound ge ch -> ch_sound ge (rt_fun_body cfg ch).
+Proof.
+  intros ge cfg ch (Ce & Gs & Gv & Fo) Cw Cs f avs mem m vargs t m3 vres W G Ha Hfc.
+  unfold rt_fun_body.
+  destruct mem as [| | nb bl dead]; try apply fun_fallback_ok.
+  destruct (fn_ok (cf_funcs cfg) f) eqn:Fk; [|apply fun_fallback_ok].
+  inversion Hfc as [m0 f0 vargs0 t0 e le1 le2 m1 m2 out vres0 m30 Hent Hex Hres Hfree |];
+    subst.
+  inversion Hent as [Hn1 Hn2 Hd Hal Hbp].
+  assert (Inv0 : env_inv ge (cf_funcs cfg) (cf_gvars cfg) [] empty_env).
+  { split; [exact Gs|]. split; [|split].
+    - intros id b l Hf [[ty Hx] | [_ Hx]]; [rewrite PTree.gempty in Hx; discriminate Hx|].
+      eapply Gv; eassumption.
+    - intros id b ty Hx. rewrite PTree.gempty in Hx. discriminate Hx.
+    - intros id f0 _. apply PTree.gempty. }
+  unfold fun_run. rewrite Ce.
+  destruct (alloc_vars_sound ge (cf_funcs cfg) (fn_vars f) empty_env m e m1 Hal
+              (RMMap nb bl dead) (cf_gvars cfg) [] Fk I G Inv0) as [G1 Inv].
+  set (al := alloc_vars (genv_cenv ge) (fn_vars f) (RMMap nb bl dead) (cf_gvars cfg) [])
+    in *.
+  destruct (wf_vars_b (fst (snd al))) eqn:Wv; [|apply fun_fallback_ok].
+  pose proof (wf_vars_b_sound (genv_cenv ge) _ Wv) as Wax.
+  set (cx := mk_rctx cfg (mk_actx rich_menv (fst (snd al)) (genv_cenv ge)) (fn_return f)).
+  set (st0 := RSt (bind_params (fn_params f) avs []) (fst al) OctLattice.oct_top).
+  assert (W0 : wf_rst st0).
+  { split; [apply bind_params_wf; exact wf_temps_nil|].
+    split; [apply alloc_vars_wf; exact W | exact OctLattice.oct_top_wf]. }
+  assert (G0 : gamma_rst st0 le1 m1).
+  { split; [|split; [exact G1 | apply goct_top]].
+    eapply bind_params_sound; [exact wf_temps_nil | apply gamma_temps_nil | exact Ha
+                              | exact Hbp]. }
+  destruct (rt_stmt_ok ge cx ch Wax Cw (fn_body f) 1 st0 W0) as [Wo So].
+  destruct Inv as (I1 & I2 & I3 & I4).
+  assert (Hctx : ctx_ok ge (rc_ax cx) e) by (split; [reflexivity | exact I2]).
+  pose proof (So Cs Fo e le1 m1 t le2 m2 out Hctx I4 Hex G0) as Ok.
+  set (o := rt_stmt cx ch 1 (fn_body f) st0) in *.
+  unfold fun_exit. cbn [fst snd]. destruct Wo as (A1 & A2 & A3 & A4 & A5 & A6).
+  assert (Gx : gamma_rst (rst_join (ro_norm o) (ro_ret o)) le2 m2 /\
+               rvs (sg_of_type (fn_return f)) (ro_rv o)
+                 (ro_rdef o && is_bot (ro_norm o)) vres).
+  { destruct out as [| | | [[v' t']|]]; cbn [out_ok outcome_result_value] in Ok, Hres.
+    - destruct (fn_return f); contradiction.
+    - destruct (fn_return f); contradiction.
+    - destruct (fn_return f); try contradiction.
+      split; [apply rst_join_l; assumption|].
+      destruct (ro_norm o); [contradiction|]. cbn [is_bot]. rewrite andb_false_r.
+      left. exact Hres.
+    - destruct Hres as [Nv Hc]. destruct Ok as [Ok1 Ok2].
+      split; [apply rst_join_r; assumption|].
+      apply rvs_weak. exact (Ok2 _ Hc).
+    - destruct (fn_return f); try contradiction. destruct Ok as [Ok1 Ok2].
+      split; [apply rst_join_r; assumption|].
+      rewrite Ok2. left. exact Hres. }
+  destruct Gx as [Gx Gr].
+  destruct (rst_join (ro_norm o) (ro_ret o)) as [| tm2 mem2 oc2]; [contradiction|].
+  cbn [fst snd]. split; [|exact Gr].
+  destruct Gx as (_ & Gm2 & _).
+  destruct (free_list_facts _ _ _ Hfree) as (Fn & Fp & Fl).
+  eapply rm_free_sound; [exact Gm2 | exact Fn | | exact Fl].
+  intros b ofs k p Hnin Hp. apply Fp; [|exact Hp]. intros Hin. apply Hnin.
+  apply in_map_iff in Hin. destruct Hin as ([[b' lo] hi] & Eb & Hin). cbn in Eb. subst b'.
+  unfold blocks_of_env in Hin. apply in_map_iff in Hin.
+  destruct Hin as ([id [b'' ty]] & Eq & Hel). cbn in Eq. injection Eq as -> _ _.
+  apply PTree.elements_complete in Hel. eapply I3. exact Hel.
+Qed.
+
+Theorem rt_fun_wf : forall cfg n, ch_wf (rt_fun cfg n).
+Proof.
+  intros cfg n. induction n as [| k IH]; cbn [rt_fun].
+  - intros f avs mem W. exact fun_fallback_wf.
+  - apply rt_fun_body_wf. exact IH.
+Qed.
+
+Theorem rt_fun_sound : forall ge cfg n, cfg_ok ge cfg -> ch_sound ge (rt_fun cfg n).
+Proof.
+  intros ge cfg n Hc. induction n as [| k IH]; cbn [rt_fun].
+  - intros f avs mem m vargs t m' vres W G Ha Hfc. apply fun_fallback_ok.
+  - apply rt_fun_body_sound; [exact Hc | apply rt_fun_wf | exact IH].
 Qed.
