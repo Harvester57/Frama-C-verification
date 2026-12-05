@@ -452,34 +452,6 @@ Fixpoint fe_find (id : ident) (l : func_env) : option function :=
   | (k, f) :: r => if Pos.eqb k id then Some f else fe_find id r
   end.
 
-Fixpoint vm_find (id : ident) (l : list (ident * Z)) : option Z :=
-  match l with
-  | [] => None
-  | (k, b) :: r => if Pos.eqb k id then Some b else vm_find id r
-  end.
-
-(** [rc_lvars]: the addressable variables of the current frame (exact);
-    [rc_gvars]: global variables; [rc_ret]: return type of the current
-    function. *)
-Record rctx : Type := mk_rctx {
-  rc_cenv : comp_env;
-  rc_gvars : list (ident * Z);
-  rc_lvars : list (ident * Z);
-  rc_funcs : func_env;
-  rc_ret : type
-}.
-
-Definition rctx_ok (ge : genv) (rc : rctx) (e : env) : Prop :=
-  rc_cenv rc = genv_cenv ge /\
-  (forall id l ty, e ! id = Some (l, ty) -> vm_find id (rc_lvars rc) = Some (Z.pos l)) /\
-  (forall id b, vm_find id (rc_lvars rc) = Some b ->
-     exists l ty, e ! id = Some (l, ty) /\ b = Z.pos l) /\
-  (forall id b l, vm_find id (rc_gvars rc) = Some b ->
-     Genv.find_symbol ge id = Some l -> b = Z.pos l) /\
-  (forall id f, fe_find id (rc_funcs rc) = Some f ->
-     exists l, Genv.find_symbol ge id = Some l /\
-               Genv.find_funct_ptr ge l = Some (Internal f)).
-
 (** ========================================================================= *)
 (** Section 6: Memval-level facts of upstream [Memdata]                       *)
 (** ========================================================================= *)
