@@ -321,6 +321,51 @@ Print Assumptions GaugesCompCertBridge.bridge_example_a_sound.
 Print Assumptions GaugesCompCertBridge.bridge_example_b_exit_interval.
 Print Assumptions GaugesCompCertBridge.bridge_example_b_sound.
 
+(* NegativeWitnesses (42 theorems) *)
+From GaugesVerified Require NegativeWitnesses.
+Print Assumptions NegativeWitnesses.refute_join_iterations_swap.
+Print Assumptions NegativeWitnesses.refute_join_iterations_swap_widen.
+Print Assumptions NegativeWitnesses.fixed_join_iterations_swap_satisfies_spec.
+Print Assumptions NegativeWitnesses.fixed_join_iterations_swap_widen_satisfies_spec.
+Print Assumptions NegativeWitnesses.companion_join_iterations_swap_instance.
+Print Assumptions NegativeWitnesses.companion_join_iterations_swap_single_loop_instance.
+Print Assumptions NegativeWitnesses.companion_messy_join_empty_outside_gamma.
+Print Assumptions NegativeWitnesses.refute_messy_join.
+Print Assumptions NegativeWitnesses.fixed_messy_join_satisfies_spec.
+Print Assumptions NegativeWitnesses.fixed_messy_join_none_satisfies_spec.
+Print Assumptions NegativeWitnesses.fixed_messy_join_is_included_satisfies_spec.
+Print Assumptions NegativeWitnesses.companion_messy_join_instance.
+Print Assumptions NegativeWitnesses.companion_messy_join_top_keeps_stack.
+Print Assumptions NegativeWitnesses.refute_pointer_narrow_cast.
+Print Assumptions NegativeWitnesses.fixed_pointer_narrow_cast_satisfies_spec.
+Print Assumptions NegativeWitnesses.companion_pointer_narrow_cast_instance.
+Print Assumptions NegativeWitnesses.refute_pointer_narrow_cast_assign.
+Print Assumptions NegativeWitnesses.fixed_pointer_narrow_cast_assign_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_absolute_pointer_wrap.
+Print Assumptions NegativeWitnesses.fixed_absolute_pointer_wrap_satisfies_spec.
+Print Assumptions NegativeWitnesses.companion_absolute_pointer_wrap_instance.
+Print Assumptions NegativeWitnesses.refute_gauge_from_state_truncation.
+Print Assumptions NegativeWitnesses.fixed_gauge_from_state_truncation_satisfies_spec.
+Print Assumptions NegativeWitnesses.companion_gauge_from_state_truncation_dense.
+Print Assumptions NegativeWitnesses.companion_gauge_from_state_truncation_store_dense.
+Print Assumptions NegativeWitnesses.refute_backward_loop_distinct_ids.
+Print Assumptions NegativeWitnesses.fixed_backward_loop_distinct_ids_satisfies_spec.
+Print Assumptions NegativeWitnesses.companion_backward_loop_distinct_ids_preserved.
+Print Assumptions NegativeWitnesses.refute_bounds_delta_not_pointwise.
+Print Assumptions NegativeWitnesses.fixed_bounds_delta_not_pointwise_satisfies_spec.
+Print Assumptions NegativeWitnesses.companion_bounds_delta_not_pointwise_difference.
+Print Assumptions NegativeWitnesses.refute_store_gauge_precise_coeff.
+Print Assumptions NegativeWitnesses.fixed_store_gauge_precise_coeff_satisfies_spec.
+Print Assumptions NegativeWitnesses.companion_store_gauge_precise_coeff_instance.
+Print Assumptions NegativeWitnesses.refute_empty_loop_stack_inc.
+Print Assumptions NegativeWitnesses.refute_empty_loop_stack_leave.
+Print Assumptions NegativeWitnesses.fixed_empty_loop_stack_inc_satisfies_spec.
+Print Assumptions NegativeWitnesses.fixed_empty_loop_stack_leave_satisfies_spec.
+Print Assumptions NegativeWitnesses.companion_empty_loop_stack_in_loop.
+Print Assumptions NegativeWitnesses.refute_mul_ct_zero_imprecise.
+Print Assumptions NegativeWitnesses.fixed_mul_ct_zero_imprecise_satisfies_spec.
+Print Assumptions NegativeWitnesses.companion_mul_ct_zero_imprecise_instance.
+
 (** ========================================================================= *)
 (** Native OCaml 5.5.2 + Zarith extraction directives (integer-only domain:  *)
 (** no float shim).                                                           *)
