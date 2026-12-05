@@ -14,12 +14,14 @@
     - [Theorem]s re-exporting the soundness results of [TransferStmt] and
       [AlarmsetSpec] on that surface.
 
-    The statement and expression functions are generic over the evaluator
-    record [eval_ops] of [EngineTypes]; their theorems take the ordinary
-    premise [eval_ops_sound ops].  Every statement- and expression-level
-    function first sanitizes its input state ([api_sanitize]: a state
-    rejected by the boolean well-formedness check is replaced by [abs_top]),
-    so those theorems have no well-formedness premise.
+    The statement and expression functions are instantiated with the
+    verified evaluator [EvalExprs.engine_eval_ops] ([eng_ops]); their
+    theorems are unconditional in the evaluator (its soundness
+    [EvalExprs.engine_eval_ops_sound] is discharged here).  Every
+    statement- and expression-level function first sanitizes its input
+    state ([api_sanitize]: a state rejected by the boolean well-formedness
+    check is replaced by [abs_top]), so those theorems have no
+    well-formedness premise.
 
     Every type of this file is non-dependent.  The composite environment
     of [api_actx] is empty: struct types translate to [Tstruct], but field
@@ -31,13 +33,19 @@ From compcert.common Require Import AST Values Memory Globalenvs.
 From compcert.cfrontend Require Import Ctypes Cop Clight ClightBigstep.
 From OffsetmapVerified Require Import BitVal TrOffset VOrUninit OffsetmapCompCertBridge.
 From IvalVerified Require IvalSpec.
-From CvalueVerified Require CvalTypes CvalApi CvalSpec CvalOffsetmapBridge.
+From CvalueVerified Require CvalTypes CvalApi CvalSpec CvalOffsetmapBridge CvalPointerArith.
 From ModelVerified Require Import ModelTypes LmapModel.
 From EngineVerified Require Import EngineTypes TransferStmt.
-From EngineVerified Require AlarmsetSpec.
+From EngineVerified Require AlarmsetSpec EvalExprs.
 
 Import ListNotations.
 Open Scope Z_scope.
+
+(** The evaluator of the API: the verified instance of [EvalExprs]. *)
+Definition eng_ops : eval_ops := EvalExprs.engine_eval_ops.
+
+Lemma eng_ops_sound : eval_ops_sound eng_ops.
+Proof. exact EvalExprs.engine_eval_ops_sound. Qed.
 
 (** ========================================================================= *)
 (** Section 1: Mini-AST and its translation to Clight                         *)
@@ -415,40 +423,40 @@ Definition api_state_top : abs_state := abs_top.
 (** Section 3: Statement analysis                                             *)
 (** ========================================================================= *)
 
-Definition api_transfer_stmt (ops : eval_ops) (cfg : api_config) (site : Z)
+Definition api_transfer_stmt (cfg : api_config) (site : Z)
   (s : mini_stmt) (st : abs_state) : abs_out :=
-  transfer_stmt ops (api_actx cfg) (ac_hints cfg)
+  transfer_stmt eng_ops (api_actx cfg) (ac_hints cfg)
     (Z.to_nat (ac_wfuel cfg)) (Z.to_nat (ac_nfuel cfg)) site
     (mini_stmt_to_clight s) (api_sanitize cfg st).
 
 (** Whole-statement analysis from the root alarm site [1]. *)
-Definition api_analyze (ops : eval_ops) (cfg : api_config) (s : mini_stmt)
+Definition api_analyze (cfg : api_config) (s : mini_stmt)
   (st : abs_state) : abs_out :=
-  api_transfer_stmt ops cfg 1 s st.
+  api_transfer_stmt cfg 1 s st.
 
-Definition api_transfer_set (ops : eval_ops) (cfg : api_config) (site : Z)
+Definition api_transfer_set (cfg : api_config) (site : Z)
   (id : Z) (a : mini_expr) (st : abs_state) : abs_out :=
-  api_transfer_stmt ops cfg site (MSset id a) st.
+  api_transfer_stmt cfg site (MSset id a) st.
 
-Definition api_transfer_assign (ops : eval_ops) (cfg : api_config) (site : Z)
+Definition api_transfer_assign (cfg : api_config) (site : Z)
   (a1 a2 : mini_expr) (st : abs_state) : abs_out :=
-  api_transfer_stmt ops cfg site (MSassign a1 a2) st.
+  api_transfer_stmt cfg site (MSassign a1 a2) st.
 
-Definition api_transfer_if (ops : eval_ops) (cfg : api_config) (site : Z)
+Definition api_transfer_if (cfg : api_config) (site : Z)
   (a : mini_expr) (s1 s2 : mini_stmt) (st : abs_state) : abs_out :=
-  api_transfer_stmt ops cfg site (MSif a s1 s2) st.
+  api_transfer_stmt cfg site (MSif a s1 s2) st.
 
-Definition api_transfer_seq (ops : eval_ops) (cfg : api_config) (site : Z)
+Definition api_transfer_seq (cfg : api_config) (site : Z)
   (s1 s2 : mini_stmt) (st : abs_state) : abs_out :=
-  api_transfer_stmt ops cfg site (MSseq s1 s2) st.
+  api_transfer_stmt cfg site (MSseq s1 s2) st.
 
-Definition api_transfer_loop (ops : eval_ops) (cfg : api_config) (site : Z)
+Definition api_transfer_loop (cfg : api_config) (site : Z)
   (s1 s2 : mini_stmt) (st : abs_state) : abs_out :=
-  api_transfer_stmt ops cfg site (MSloop s1 s2) st.
+  api_transfer_stmt cfg site (MSloop s1 s2) st.
 
-Definition api_transfer_return (ops : eval_ops) (cfg : api_config) (site : Z)
+Definition api_transfer_return (cfg : api_config) (site : Z)
   (a : option mini_expr) (st : abs_state) : abs_out :=
-  api_transfer_stmt ops cfg site (MSreturn a) st.
+  api_transfer_stmt cfg site (MSreturn a) st.
 
 (** The loop solver on an arbitrary abstract iteration [F]. *)
 Definition api_fixpoint_loop (cfg : api_config) (F : abs_state -> abs_state)
@@ -475,25 +483,25 @@ Definition api_out_top : abs_out := out_top.
 (** Section 4: Expression evaluation                                          *)
 (** ========================================================================= *)
 
-Definition api_eval_expr (ops : eval_ops) (cfg : api_config) (site : Z)
+Definition api_eval_expr (cfg : api_config) (site : Z)
   (a : mini_expr) (st : abs_state) : CvalTypes.cval * alarmset :=
-  ev_expr (ts_guard_ops ops) (api_actx cfg) site (mini_expr_to_clight a)
+  ev_expr (ts_guard_ops eng_ops) (api_actx cfg) site (mini_expr_to_clight a)
     (api_sanitize cfg st).
 
-Definition api_eval_lvalue (ops : eval_ops) (cfg : api_config) (site : Z)
+Definition api_eval_lvalue (cfg : api_config) (site : Z)
   (a : mini_expr) (st : abs_state) : location * alarmset :=
-  ev_lvalue (ts_guard_ops ops) (api_actx cfg) site (mini_expr_to_clight a)
+  ev_lvalue (ts_guard_ops eng_ops) (api_actx cfg) site (mini_expr_to_clight a)
     (api_sanitize cfg st).
 
-Definition api_eval_cast (ops : eval_ops) (cfg : api_config) (site : Z)
+Definition api_eval_cast (cfg : api_config) (site : Z)
   (t1 t2 : mini_type) (cv : CvalTypes.cval) : CvalTypes.cval * alarmset :=
-  ev_cast (ts_guard_ops ops) (api_actx cfg) site (mini_type_to_clight t1)
+  ev_cast (ts_guard_ops eng_ops) (api_actx cfg) site (mini_type_to_clight t1)
     (mini_type_to_clight t2) (ts_guard_cval cv).
 
 (** Backward reduction of [st] by the truth value [b] of the condition. *)
-Definition api_reduce_by_cond (ops : eval_ops) (cfg : api_config) (b : bool)
+Definition api_reduce_by_cond (cfg : api_config) (b : bool)
   (a : mini_expr) (st : abs_state) : abs_state :=
-  ev_reduce (ts_guard_ops ops) (api_actx cfg) b (mini_expr_to_clight a)
+  ev_reduce (ts_guard_ops eng_ops) (api_actx cfg) b (mini_expr_to_clight a)
     (api_sanitize cfg st).
 
 (** ========================================================================= *)
@@ -551,9 +559,136 @@ Definition api_state_mem_find (cfg : api_config) (st : abs_state) (b ofs size : 
   m_find (api_menv (ac_vars cfg)) cc_le true (as_mem st)
     (mk_loc (ABMap [(b, ival_in_singleton ofs)]) (SValue size)).
 
+(** *** Plain-data observations (for differential probes)
+
+    An abstract value is summarized by a kind and, for integers, by its
+    bounds ([None]: unbounded on that side).  Congruence information is
+    dropped.  The kinds:
+    - [VKBottom]: no value;
+    - [VKInt]: integers only ([CVMap] with the single base [0] holding an
+      integer set or interval);
+    - [VKFloat]: floating-point values only (no bounds are reported);
+    - [VKPointer]: a map that mentions at least one non-null base (it may
+      also contain integers);
+    - [VKTop]: no information. *)
+Inductive api_vkind : Type :=
+| VKBottom
+| VKInt
+| VKFloat
+| VKPointer
+| VKTop.
+
+Record api_obs : Type := mk_api_obs {
+  ob_kind : api_vkind;
+  ob_lo : option Z;
+  ob_hi : option Z;
+  ob_signed : bool;
+  ob_init : bool
+}.
+
+Definition eng_ival_bounds (iv : CvalTypes.ival) : option (option Z * option Z) :=
+  match iv with
+  | CvalTypes.ITop t => Some (IvalSpec.min t, IvalSpec.max t)
+  | CvalTypes.ISet (x :: xs) =>
+      Some (Some (fold_right Z.min x xs), Some (fold_right Z.max x xs))
+  | _ => None
+  end.
+
+Definition eng_summary (cv : CvalTypes.cval) : api_vkind * (option Z * option Z) :=
+  match cv with
+  | CvalTypes.CVTop _ _ => (VKTop, (None, None))
+  | CvalTypes.CVMap [] => (VKBottom, (None, None))
+  | CvalTypes.CVMap [(b, iv)] =>
+      if Z.eqb b 0 then
+        match iv with
+        | CvalTypes.ISet [] => (VKBottom, (None, None))
+        | CvalTypes.IFloat32 _ => (VKFloat, (None, None))
+        | CvalTypes.IFloat64 _ => (VKFloat, (None, None))
+        | _ =>
+            match eng_ival_bounds iv with
+            | Some bnds => (VKInt, bnds)
+            | None => (VKTop, (None, None))
+            end
+        end
+      else (VKPointer, (None, None))
+  | CvalTypes.CVMap _ => (VKPointer, (None, None))
+  end.
+
+(** Summary of an abstract value read at signedness [sg] (for instance a
+    result of [api_eval_expr]). *)
+Definition api_obs_cval (sg : bool) (cv : CvalTypes.cval) : api_obs :=
+  let s := eng_summary cv in
+  mk_api_obs (fst s) (fst (snd s)) (snd (snd s)) sg true.
+
+(** Summary of the temporary [id].  An unbound temporary is reported as
+    [VKTop] with [ob_init = false] (it may hold [Vundef]); a bound one
+    holds a defined value read at its recorded signedness.  In the bottom
+    state every temporary is [VKBottom]. *)
+Definition api_obs_temp (st : abs_state) (id : Z) : api_obs :=
+  match st with
+  | ASBottom => mk_api_obs VKBottom None None false false
+  | ASState tm _ _ =>
+      match am_find id tm with
+      | Some tv => api_obs_cval (tv_signed tv) (tv_val tv)
+      | None => mk_api_obs VKTop None None false false
+      end
+  end.
+
+(** Summary of the [size]-bit integer cell at bit offset [ofs] of base
+    [b], read at signedness [sg] (the abstract memory stores the unsigned
+    reading; it is reinterpreted here).  [ob_init] is [true] when the
+    cell is surely initialized and holds no pointer fragment. *)
+Definition api_obs_cell (cfg : api_config) (st : abs_state) (b ofs size : Z)
+  (sg : bool) : api_obs :=
+  match st with
+  | ASBottom => mk_api_obs VKBottom None None sg false
+  | ASState _ MTop _ => mk_api_obs VKTop None None sg false
+  | ASState _ mem _ =>
+      let v :=
+        m_find_indeterminate (api_menv (ac_vars cfg)) cc_le false mem
+          (mk_loc (ABMap [(b, ival_in_singleton ofs)]) (SValue size)) in
+      let s :=
+        eng_summary
+          (CvalPointerArith.cv_cast_int_to_int size sg
+             (CvalOffsetmapBridge.cval_of_vou v)) in
+      mk_api_obs (fst s) (fst (snd s)) (snd (snd s)) sg
+        (v_init (vou_flags v) && negb (v_esc (vou_flags v)))
+  end.
+
+(** Alarm sets as plain data: the explicit bindings (sorted by key) and
+    whether every other alarm is [STUnknown] ([true]) or [STTrue]
+    ([false]).  A key decodes to its site and to the index of its kind
+    ([alarm_kind_index]). *)
+Definition api_alarm_list (a : alarmset) : list (Z * alarm_status) := as_get a.
+Definition api_alarm_is_all_but (a : alarmset) : bool :=
+  match a with
+  | ASJust _ => false
+  | ASAllBut _ => true
+  end.
+Definition api_alarm_key_site (key : Z) : Z := Z.div key 16.
+Definition api_alarm_key_kind (key : Z) : Z := Z.modulo key 16.
+
+Definition api_state_is_top (st : abs_state) : bool :=
+  match st with
+  | ASState [] MTop _ => true
+  | _ => false
+  end.
+
+Definition api_mem_is_bottom (st : abs_state) : bool :=
+  match as_mem st with
+  | MBottom => true
+  | _ => false
+  end.
+
+Definition api_mem_is_top (st : abs_state) : bool :=
+  match as_mem st with
+  | MTop => true
+  | _ => false
+  end.
+
 (** Number of [api_*] functions and constants of this file, itself
     excluded. *)
-Definition api_exported_ops : Z := 54.
+Definition api_exported_ops : Z := 64.
 
 (** ========================================================================= *)
 (** Section 7: Soundness on the API surface                                   *)
@@ -581,10 +716,10 @@ Theorem mini_stmt_sugar : forall a s init body incr,
       (mini_stmt_to_clight body) (mini_stmt_to_clight incr).
 Proof. intros. split; [| split]; reflexivity. Qed.
 
-Theorem api_transfer_stmt_wf : forall ops cfg site s st,
-  wf_out (api_actx cfg) (api_transfer_stmt ops cfg site s st).
+Theorem api_transfer_stmt_wf : forall cfg site s st,
+  wf_out (api_actx cfg) (api_transfer_stmt cfg site s st).
 Proof.
-  intros ops cfg site s st. unfold api_transfer_stmt.
+  intros cfg site s st. unfold api_transfer_stmt.
   apply transfer_stmt_wf; [apply api_actx_wf | apply api_sanitize_wf].
 Qed.
 
@@ -593,17 +728,17 @@ Qed.
     statement, started in a state described by [st], ends in a state
     described by the channel of its outcome. *)
 Theorem api_transfer_stmt_sound :
-  forall ops cfg site s st fe ge e le m t le' m' out,
-    eval_ops_sound ops -> ctx_ok ge (api_actx cfg) e ->
+  forall cfg site s st fe ge e le m t le' m' out,
+    ctx_ok ge (api_actx cfg) e ->
     gamma_state (api_actx cfg) st (mk_conc e le m) ->
     exec_stmt fe ge e le m (mini_stmt_to_clight s) t le' m' out ->
-    gamma_out (api_actx cfg) (api_transfer_stmt ops cfg site s st) out
+    gamma_out (api_actx cfg) (api_transfer_stmt cfg site s st) out
       (mk_conc e le' m').
 Proof.
-  intros ops cfg site s st fe ge e le m t le' m' out Hs Hctx G Hex.
+  intros cfg site s st fe ge e le m t le' m' out Hctx G Hex.
   unfold api_transfer_stmt.
   eapply transfer_stmt_exec_sound.
-  - exact Hs.
+  - exact eng_ops_sound.
   - apply api_actx_wf.
   - exact Hctx.
   - apply api_sanitize_wf.
@@ -611,33 +746,33 @@ Proof.
   - exact Hex.
 Qed.
 
-Theorem api_analyze_wf : forall ops cfg s st,
-  wf_out (api_actx cfg) (api_analyze ops cfg s st).
+Theorem api_analyze_wf : forall cfg s st,
+  wf_out (api_actx cfg) (api_analyze cfg s st).
 Proof. intros. apply api_transfer_stmt_wf. Qed.
 
 Theorem api_analyze_sound :
-  forall ops cfg s st fe ge e le m t le' m' out,
-    eval_ops_sound ops -> ctx_ok ge (api_actx cfg) e ->
+  forall cfg s st fe ge e le m t le' m' out,
+    ctx_ok ge (api_actx cfg) e ->
     gamma_state (api_actx cfg) st (mk_conc e le m) ->
     exec_stmt fe ge e le m (mini_stmt_to_clight s) t le' m' out ->
-    gamma_out (api_actx cfg) (api_analyze ops cfg s st) out (mk_conc e le' m').
+    gamma_out (api_actx cfg) (api_analyze cfg s st) out (mk_conc e le' m').
 Proof.
-  intros ops cfg s st fe ge e le m t le' m' out Hs Hctx G Hex.
+  intros cfg s st fe ge e le m t le' m' out Hctx G Hex.
   unfold api_analyze. eapply api_transfer_stmt_sound; eassumption.
 Qed.
 
 Theorem api_transfer_set_sound :
-  forall ops cfg site id a st ge e le m v,
-    eval_ops_sound ops -> ctx_ok ge (api_actx cfg) e ->
+  forall cfg site id a st ge e le m v,
+    ctx_ok ge (api_actx cfg) e ->
     gamma_state (api_actx cfg) st (mk_conc e le m) ->
     Clight.eval_expr ge e le m (mini_expr_to_clight a) v ->
-    gamma_out (api_actx cfg) (api_transfer_set ops cfg site id a st) Out_normal
+    gamma_out (api_actx cfg) (api_transfer_set cfg site id a st) Out_normal
       (mk_conc e (PTree.set (Z.to_pos id) v le) m).
 Proof.
-  intros ops cfg site id a st ge e le m v Hs Hctx G Hev.
+  intros cfg site id a st ge e le m v Hctx G Hev.
   unfold api_transfer_set, api_transfer_stmt. cbn [mini_stmt_to_clight].
   eapply transfer_Sset_sound.
-  - exact Hs.
+  - exact eng_ops_sound.
   - apply api_actx_wf.
   - exact Hctx.
   - apply api_sanitize_wf.
@@ -646,21 +781,21 @@ Proof.
 Qed.
 
 Theorem api_transfer_assign_sound :
-  forall ops cfg site a1 a2 st ge e le m blk ofs bf v2 v m',
-    eval_ops_sound ops -> ctx_ok ge (api_actx cfg) e ->
+  forall cfg site a1 a2 st ge e le m blk ofs bf v2 v m',
+    ctx_ok ge (api_actx cfg) e ->
     gamma_state (api_actx cfg) st (mk_conc e le m) ->
     Clight.eval_lvalue ge e le m (mini_expr_to_clight a1) blk ofs bf ->
     Clight.eval_expr ge e le m (mini_expr_to_clight a2) v2 ->
     sem_cast v2 (typeof (mini_expr_to_clight a2)) (typeof (mini_expr_to_clight a1)) m
       = Some v ->
     assign_loc ge (typeof (mini_expr_to_clight a1)) m blk ofs bf v m' ->
-    gamma_out (api_actx cfg) (api_transfer_assign ops cfg site a1 a2 st) Out_normal
+    gamma_out (api_actx cfg) (api_transfer_assign cfg site a1 a2 st) Out_normal
       (mk_conc e le m').
 Proof.
-  intros ops cfg site a1 a2 st ge e le m blk ofs bf v2 v m' Hs Hctx G Hlv Hev Hc Has.
+  intros cfg site a1 a2 st ge e le m blk ofs bf v2 v m' Hctx G Hlv Hev Hc Has.
   unfold api_transfer_assign, api_transfer_stmt. cbn [mini_stmt_to_clight].
   eapply transfer_Sassign_sound.
-  - exact Hs.
+  - exact eng_ops_sound.
   - apply api_actx_wf.
   - exact Hctx.
   - apply api_sanitize_wf.
@@ -753,17 +888,17 @@ Proof. intros cfg out c. apply out_top_gamma. Qed.
 (** Expression evaluation against upstream [Clight.eval_expr],
     [Clight.eval_lvalue], [Cop.sem_cast] and [Cop.bool_val]. *)
 Theorem api_eval_expr_sound :
-  forall ops cfg site a st ge e le m v,
-    eval_ops_sound ops -> ctx_ok ge (api_actx cfg) e ->
+  forall cfg site a st ge e le m v,
+    ctx_ok ge (api_actx cfg) e ->
     gamma_state (api_actx cfg) st (mk_conc e le m) ->
     Clight.eval_expr ge e le m (mini_expr_to_clight a) v ->
-    CvalTypes.wf_cval engine_sc (fst (api_eval_expr ops cfg site a st)) /\
-    wf_alarmset (snd (api_eval_expr ops cfg site a st)) /\
+    CvalTypes.wf_cval engine_sc (fst (api_eval_expr cfg site a st)) /\
+    wf_alarmset (snd (api_eval_expr cfg site a st)) /\
     gamma_val_ty (typeof (mini_expr_to_clight a))
-      (fst (api_eval_expr ops cfg site a st)) v.
+      (fst (api_eval_expr cfg site a st)) v.
 Proof.
-  intros ops cfg site a st ge e le m v Hs Hctx G Hev.
-  destruct (ts_guard_ops_sound ops Hs) as (He & _).
+  intros cfg site a st ge e le m v Hctx G Hev.
+  destruct (ts_guard_ops_sound eng_ops eng_ops_sound) as (He & _).
   unfold api_eval_expr.
   exact (He ge (api_actx cfg) site _ e le m _ v (api_actx_wf cfg)
            (api_sanitize_wf cfg st) Hctx (api_sanitize_sound cfg st _ G) Hev).
@@ -772,66 +907,65 @@ Qed.
 (** Progress on definedness: when the initialization alarm of the site is
     [STTrue], the value of the expression is not [Vundef]. *)
 Theorem api_eval_expr_defined :
-  forall ops cfg site a st ge e le m v,
-    eval_ops_sound ops -> ctx_ok ge (api_actx cfg) e ->
+  forall cfg site a st ge e le m v,
+    ctx_ok ge (api_actx cfg) e ->
     gamma_state (api_actx cfg) st (mk_conc e le m) ->
     Clight.eval_expr ge e le m (mini_expr_to_clight a) v ->
     api_as_find (api_alarm_key AKInitialization site)
-      (snd (api_eval_expr ops cfg site a st)) = STTrue ->
+      (snd (api_eval_expr cfg site a st)) = STTrue ->
     v <> Vundef.
 Proof.
-  intros ops cfg site a st ge e le m v Hs Hctx G Hev Hal.
-  destruct (ts_guard_ops_sound ops Hs) as (_ & _ & _ & _ & Hd).
+  intros cfg site a st ge e le m v Hctx G Hev Hal.
+  destruct (ts_guard_ops_sound eng_ops eng_ops_sound) as (_ & _ & _ & _ & Hd).
   unfold api_eval_expr, api_as_find, api_alarm_key in Hal.
   exact (Hd ge (api_actx cfg) site _ e le m _ v (api_actx_wf cfg)
            (api_sanitize_wf cfg st) Hctx (api_sanitize_sound cfg st _ G) Hev Hal).
 Qed.
 
 Theorem api_eval_lvalue_sound :
-  forall ops cfg site a st ge e le m blk ofs bf,
-    eval_ops_sound ops -> ctx_ok ge (api_actx cfg) e ->
+  forall cfg site a st ge e le m blk ofs bf,
+    ctx_ok ge (api_actx cfg) e ->
     gamma_state (api_actx cfg) st (mk_conc e le m) ->
     Clight.eval_lvalue ge e le m (mini_expr_to_clight a) blk ofs bf ->
-    wf_loc (fst (api_eval_lvalue ops cfg site a st)) /\
-    wf_alarmset (snd (api_eval_lvalue ops cfg site a st)) /\
-    gamma_loc (fst (api_eval_lvalue ops cfg site a st)) (Z.pos blk)
+    wf_loc (fst (api_eval_lvalue cfg site a st)) /\
+    wf_alarmset (snd (api_eval_lvalue cfg site a st)) /\
+    gamma_loc (fst (api_eval_lvalue cfg site a st)) (Z.pos blk)
       (8 * Ptrofs.unsigned ofs).
 Proof.
-  intros ops cfg site a st ge e le m blk ofs bf Hs Hctx G Hev.
-  destruct (ts_guard_ops_sound ops Hs) as (_ & Hl & _).
+  intros cfg site a st ge e le m blk ofs bf Hctx G Hev.
+  destruct (ts_guard_ops_sound eng_ops eng_ops_sound) as (_ & Hl & _).
   unfold api_eval_lvalue.
   exact (Hl ge (api_actx cfg) site _ e le m _ blk ofs bf (api_actx_wf cfg)
            (api_sanitize_wf cfg st) Hctx (api_sanitize_sound cfg st _ G) Hev).
 Qed.
 
 Theorem api_eval_cast_sound :
-  forall ops cfg site t1 t2 cv v v' m,
-    eval_ops_sound ops ->
+  forall cfg site t1 t2 cv v v' m,
     gamma_val_ty (mini_type_to_clight t1) cv v ->
     Cop.sem_cast v (mini_type_to_clight t1) (mini_type_to_clight t2) m = Some v' ->
-    CvalTypes.wf_cval engine_sc (fst (api_eval_cast ops cfg site t1 t2 cv)) /\
-    wf_alarmset (snd (api_eval_cast ops cfg site t1 t2 cv)) /\
+    CvalTypes.wf_cval engine_sc (fst (api_eval_cast cfg site t1 t2 cv)) /\
+    wf_alarmset (snd (api_eval_cast cfg site t1 t2 cv)) /\
     gamma_val_ty (mini_type_to_clight t2)
-      (fst (api_eval_cast ops cfg site t1 t2 cv)) v'.
+      (fst (api_eval_cast cfg site t1 t2 cv)) v'.
 Proof.
-  intros ops cfg site t1 t2 cv v v' m Hs G Hc.
-  destruct (ts_guard_ops_sound ops Hs) as (_ & _ & Hcs & _).
+  intros cfg site t1 t2 cv v v' m G Hc.
+  destruct (ts_guard_ops_sound eng_ops eng_ops_sound) as (_ & _ & Hcs & _).
   unfold api_eval_cast.
   exact (Hcs (api_actx cfg) site _ _ _ v v' m (api_actx_wf cfg)
            (ts_guard_cval_wf cv) (ts_guard_cval_sound _ cv v G) Hc).
 Qed.
 
 Theorem api_reduce_by_cond_sound :
-  forall ops cfg a st ge e le m v b,
-    eval_ops_sound ops -> ctx_ok ge (api_actx cfg) e ->
+  forall cfg a st ge e le m v b,
+    ctx_ok ge (api_actx cfg) e ->
     gamma_state (api_actx cfg) st (mk_conc e le m) ->
     Clight.eval_expr ge e le m (mini_expr_to_clight a) v ->
     Cop.bool_val v (typeof (mini_expr_to_clight a)) m = Some b ->
-    wf_state (api_actx cfg) (api_reduce_by_cond ops cfg b a st) /\
-    gamma_state (api_actx cfg) (api_reduce_by_cond ops cfg b a st) (mk_conc e le m).
+    wf_state (api_actx cfg) (api_reduce_by_cond cfg b a st) /\
+    gamma_state (api_actx cfg) (api_reduce_by_cond cfg b a st) (mk_conc e le m).
 Proof.
-  intros ops cfg a st ge e le m v b Hs Hctx G Hev Hb.
-  destruct (ts_guard_ops_sound ops Hs) as (_ & _ & _ & Hr & _).
+  intros cfg a st ge e le m v b Hctx G Hev Hb.
+  destruct (ts_guard_ops_sound eng_ops eng_ops_sound) as (_ & _ & _ & Hr & _).
   unfold api_reduce_by_cond.
   exact (Hr ge (api_actx cfg) _ e le m _ v b (api_actx_wf cfg)
            (api_sanitize_wf cfg st) Hctx (api_sanitize_sound cfg st _ G) Hev Hb).
@@ -854,71 +988,50 @@ Theorem api_as_union_find : forall a b k,
   api_as_status_join (api_as_find k a) (api_as_find k b).
 Proof. exact AlarmsetSpec.as_union_find. Qed.
 
+(** Observations: an [VKInt] summary bounds every integer of the abstract
+    value, and a [VKBottom] summary means that it contains no integer. *)
+Lemma eng_fold_min_max : forall xs x z,
+  In z (x :: xs) -> fold_right Z.min x xs <= z <= fold_right Z.max x xs.
+Proof.
+  induction xs as [| y ys IH]; intros x z H; cbn [fold_right].
+  - destruct H as [E | []]. subst z. lia.
+  - destruct H as [E | [E | H]].
+    + subst z. pose proof (IH x x (or_introl eq_refl)). lia.
+    + subst z. lia.
+    + pose proof (IH x z (or_intror H)). lia.
+Qed.
+
+Theorem api_obs_cval_int_sound : forall sg cv z,
+  CvalTypes.gamma_cval cv (CvalTypes.CCInt z) ->
+  ob_kind (api_obs_cval sg cv) <> VKBottom /\
+  (ob_kind (api_obs_cval sg cv) = VKInt ->
+   IvalSpec.bound_le (ob_lo (api_obs_cval sg cv)) z /\
+   IvalSpec.bound_ge (ob_hi (api_obs_cval sg cv)) z).
+Proof.
+  intros sg cv z G. unfold api_obs_cval. cbn [ob_kind ob_lo ob_hi].
+  destruct cv as [bs o | m]; cbn [eng_summary fst snd].
+  - split; [discriminate | intro H; discriminate H].
+  - cbn [CvalTypes.gamma_cval] in G. change CvalTypes.base_null with 0 in G.
+    destruct m as [| [b iv] r]; [contradiction |].
+    destruct r as [| kv r'].
+    + cbn [CvalTypes.map_lookup] in G.
+      destruct (Z.eqb b 0) eqn:Eb.
+      * destruct iv as [s | f | f | t]; cbn [CvalTypes.gamma_ival] in G.
+        -- destruct s as [| x xs]; [contradiction |].
+           cbn [eng_ival_bounds fst snd]. split; [discriminate |]. intros _.
+           cbn [IvalSpec.bound_le IvalSpec.bound_ge].
+           apply eng_fold_min_max. exact G.
+        -- contradiction.
+        -- contradiction.
+        -- cbn [eng_ival_bounds fst snd]. split; [discriminate |]. intros _.
+           destruct G as (A & B & _). split; assumption.
+      * cbn [fst snd]. split; [discriminate | intro H; discriminate H].
+    + cbn [fst snd]. split; [discriminate | intro H; discriminate H].
+Qed.
+
 (** ========================================================================= *)
 (** Section 8: Non-vacuity                                                    *)
 (** ========================================================================= *)
-
-(** A small test evaluator for the program below (integer constants,
-    temporaries, addition, reduction by [temp < constant]).  It is only
-    executed here; no soundness claim is made about it, and the real
-    evaluator is the one of [EvalExprs]. *)
-Fixpoint demo_expr (st : abs_state) (a : expr) : CvalTypes.cval :=
-  match a with
-  | Econst_int i _ => CvalSpec.cv_inject_int (Int.signed i)
-  | Etempvar id _ =>
-      match am_find (Z.pos id) (as_temps st) with
-      | Some tv => tv_val tv
-      | None => CvalSpec.cv_top
-      end
-  | Ebinop Cop.Oadd a1 a2 _ =>
-      CvalApi.api_forward_binop_int CvalTypes.BPlusA (CvalTypes.mk_ikind 32 true)
-        (demo_expr st a1) (demo_expr st a2)
-  | _ => CvalSpec.cv_top
-  end.
-
-Definition demo_clip (b : bool) (n : Z) (v : CvalTypes.cval) : CvalTypes.cval :=
-  match v with
-  | CvalTypes.CVMap [(0, CvalTypes.ISet s)] =>
-      CvalTypes.CVMap
-        [(0, CvalTypes.ISet (List.filter (fun z => if b then Z.ltb z n else Z.leb n z) s))]
-  | CvalTypes.CVMap [(0, CvalTypes.ITop (IvalSpec.mk_itv mn mx 0 1))] =>
-      if b then
-        let mx' := match mx with Some m => Z.min m (n - 1) | None => n - 1 end in
-        match mn with
-        | Some l =>
-            if Z.ltb mx' l then CvalTypes.CVMap []
-            else CvalTypes.CVMap [(0, CvalTypes.ITop (IvalSpec.mk_itv mn (Some mx') 0 1))]
-        | None => CvalTypes.CVMap [(0, CvalTypes.ITop (IvalSpec.mk_itv mn (Some mx') 0 1))]
-        end
-      else
-        let mn' := match mn with Some m => Z.max m n | None => n end in
-        match mx with
-        | Some h =>
-            if Z.ltb h mn' then CvalTypes.CVMap []
-            else CvalTypes.CVMap [(0, CvalTypes.ITop (IvalSpec.mk_itv (Some mn') mx 0 1))]
-        | None => CvalTypes.CVMap [(0, CvalTypes.ITop (IvalSpec.mk_itv (Some mn') mx 0 1))]
-        end
-  | _ => v
-  end.
-
-Definition demo_reduce (b : bool) (a : expr) (st : abs_state) : abs_state :=
-  match a, st with
-  | Ebinop Cop.Olt (Etempvar id _) (Econst_int n _) _, ASState tm mem al =>
-      match am_find (Z.pos id) tm with
-      | Some tv =>
-          let v := demo_clip b (Int.signed n) (tv_val tv) in
-          if CvalSpec.cv_is_bottom v then ASBottom
-          else ASState (am_add (Z.pos id) (mk_tval (tv_signed tv) v) tm) mem al
-      | None => st
-      end
-  | _, _ => st
-  end.
-
-Definition demo_ops : eval_ops :=
-  mk_eval_ops (fun _ _ a st => (demo_expr st a, ASJust []))
-    (fun _ _ _ _ => (ts_loc_top, ASAllBut []))
-    (fun _ _ _ _ cv => (cv, ASJust []))
-    (fun _ b a st => demo_reduce b a st).
 
 (** [i = 0; while (i < 10) i = i + 1;] on the temporary [i]. *)
 Definition demo_prog : mini_stmt :=
@@ -928,13 +1041,38 @@ Definition demo_prog : mini_stmt :=
 
 Definition demo_cfg : api_config := mk_api_config [10] 6 0 [].
 
-(** The analysis is not vacuous: with the widening hint [10], the loop
-    solver stabilizes without falling back to [abs_top], and the normal
-    exit state binds [i] to exactly [{10}]. *)
+(** The analysis is not vacuous, with the REAL evaluator [eng_ops]: with
+    the widening hint [10] and no narrowing, the loop solver stabilizes
+    without falling back to [abs_top], and the normal exit state binds [i]
+    to exactly [10].  The Rocq kernel evaluates this by [vm_compute].
+    (Configurations that run the narrowing phase are exercised on the
+    extracted code only: kernel reduction of interval narrowing gets stuck
+    on an opaque accessibility proof of [IvalVerified].) *)
 Lemma api_analyze_demo_exact :
-  api_state_temp
-    (api_out_normal (api_analyze demo_ops demo_cfg demo_prog (api_init_state demo_cfg [] [])))
+  api_obs_temp
+    (api_out_normal (api_analyze demo_cfg demo_prog (api_init_state demo_cfg [] [])))
     1
-  = Some (mk_tval true
-            (CvalTypes.CVMap [(0, CvalTypes.ITop (IvalSpec.mk_itv (Some 10) (Some 10) 0 1))])).
+  = mk_api_obs VKInt (Some 10) (Some 10) true true.
 Proof. vm_compute. reflexivity. Qed.
+
+Lemma api_analyze_demo_no_alarm :
+  api_as_only_true
+    (api_out_alarms (api_analyze demo_cfg demo_prog (api_init_state demo_cfg [] [])))
+  = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(** Branch reduction and join with the real evaluator: for [x] in
+    [[0, 10]], [if (x < 5) y = x; else y = 7;] gives [y] in [[0, 7]]. *)
+Definition demo_branch : mini_stmt :=
+  MSif (MEbinop MBlt (MEtemp 2 MI32) (MEint 5 MI32) MI32)
+    (MSset 3 (MEtemp 2 MI32)) (MSset 3 (MEint 7 MI32)).
+
+Lemma api_analyze_demo_branch :
+  api_obs_temp
+    (api_out_normal
+       (api_analyze demo_cfg demo_branch
+          (api_init_state demo_cfg [mk_api_temp 2 true 0 10] [])))
+    3
+  = mk_api_obs VKInt (Some 0) (Some 7) true true.
+Proof. vm_compute. reflexivity. Qed.
+
