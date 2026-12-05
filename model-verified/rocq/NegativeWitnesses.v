@@ -2,36 +2,73 @@
     the whole-program memory layer, paired with proofs that the verified
     [Model_core] operations satisfy the very same specifications.
 
-    Each defect is modelled by a small Rocq function [buggy_*] that mirrors
-    the Frama-C algorithm on our types (file:line cited), and comes with two
-    theorems stated against ONE specification predicate:
-    - [refute_buggy_<id>]: the buggy model violates the specification on a
-      concrete witness input;
-    - [fixed_<id>_satisfies_spec]: our verified operation satisfies it
-      (in general when a general theorem exists, otherwise on the witness).
+    Each defect [bug_<stem>] is modelled by a small Rocq function [buggy_*]
+    that mirrors the Frama-C algorithm on our types (file:line cited), and
+    comes with theorems stated against ONE specification predicate:
+    - [refute_buggy_<stem>] (or [refute_buggy_<stem>_<variant>]): the buggy
+      model violates the specification on a concrete witness input;
+    - [fixed_<stem>[_<variant>]_satisfies_spec]: our verified operation
+      satisfies it (in general when a general theorem exists, otherwise on
+      the witness input).
 
-    Defects (confirmed live by the exploratory probe):
-      1. [bug_zone_of_bases_extra_bit] (memory_zone.ml:72, precision):
+    The machine-readable list below (one [WITNESS] line per defect, with its
+    identifier in model-verified/diff/diff_report.json) is read by verify.sh
+    to build the [negative_witnesses] section of rocq_report.json.
+
+    WITNESS bug_memory_zone_of_bases_extra_bit diff=bug_memory_zone_of_bases_extra_bit
+    WITNESS bug_lmap_add_binding_exact_multibase diff=bug_lmap_add_binding_exact_multibase
+    WITNESS bug_locations_overlaps_partial_prefix diff=bug_locations_overlaps_partial_prefix
+    WITNESS bug_lmap_bitwise_bottom_top_zone diff=bug_lmap_bitwise_bottom_top_zone
+    WITNESS bug_lmap_paste_all_invalid_unchanged diff=bug_lmap_paste_all_invalid_unchanged
+    WITNESS bug_lmap_merge_into_top diff=bug_lmap_merge_into_top
+    WITNESS bug_lmap_paste_size0_garbled_dst diff=bug_lmap_paste_size0_garbled_dst
+    WITNESS bug_lmap_bitwise_is_included_fast_path diff=bug_lmap_bitwise_is_included_fast_path
+    WITNESS bug_lmap_bitwise_add_binding_loc_exact_imprecise diff=bug_lmap_bitwise_add_binding_loc_exact_imprecise
+    WITNESS bug_base_offset_for_validity_bitfield_false diff=bug_base_offset_for_validity_bitfield_false
+    WITNESS bug_lmap_write_empty_base diff=bug_lmap_write_empty_base
+
+    Defects (all confirmed live against Frama-C 34.0~beta):
+      1. [bug_memory_zone_of_bases_extra_bit] (memory_zone.ml:72, precision):
          [of_bases] binds [Int_Intervals.inject_bounds 0 size] (inclusive):
          a 32-bit base gets bits [0..32] instead of [0..31].
-      2. [bug_lmap_add_binding_exact_multibase] (lmap.ml [M.add_binding];
-         lmap.ml:131-146, contract of lmap_sig.ml; soundness): [~exact:true] is passed to
-         every base of a multi-base location, so a write through
+      2. [bug_lmap_add_binding_exact_multibase] (lmap.ml:131-166, update at
+         lmap.ml:146; contract lmap_sig.ml:107-115; soundness): [~exact:true]
+         is passed to every base of a multi-base location, so a write through
          [{b1:{0}; b2:{0}}] strongly updates both bases.
       3. [bug_locations_overlaps_partial_prefix] (locations.ml:275-278 and
          addresses.ml:285-303; locations.mli:77-82 contract; soundness):
          with [size = max n1 n2] and [~partial:true], two accesses at the
          same offset with different sizes are reported as not overlapping.
-      4. [bug_lmap_bitwise_find_bottom_top_zone] (lmap_bitwise.ml:287-290,
-         precision): [find Bottom (Top zone)] answers [`Value V.top];
-         [bug_lmap_bitwise_add_binding_bottom_top_zone]
-         (lmap_bitwise.ml:261-266, precision): [add_binding Bottom (Top)]
-         answers [Top].
-      5. [bug_lmap_paste_offsetmap_invalid_not_bottom] (lmap.ml:473-495 and
-         lmap.ml:733-740, precision): [had_non_bottom := true] is set before
-         the result of [paste_slice] is inspected, so a paste whose every
-         target offset is invalid returns the state unchanged instead of
-         Bottom. *)
+      4. [bug_lmap_bitwise_bottom_top_zone] (lmap_bitwise.ml:287-290 [find]
+         and lmap_bitwise.ml:261-266 [add_binding], precision): on the
+         Bottom state with a Top zone, [find] answers [`Value V.top] and
+         [add_binding] answers [Top].
+      5. [bug_lmap_paste_all_invalid_unchanged] (lmap.ml:468-494 and
+         lmap.ml:733-740, precision): [had_non_bottom := true] (lmap.ml:484)
+         is set before the result of [paste_slice] is inspected, so a paste
+         whose every target offset is invalid returns the state unchanged.
+      6. [bug_lmap_merge_into_top] (lmap.ml:703-705, soundness):
+         [merge ~into:Top t] returns [t], dropping every state of [Top].
+      7. [bug_lmap_paste_size0_garbled_dst] (lmap.ml:496-506, soundness):
+         a 0-bit paste through a garbled destination [Top (Set {b1; b2})]
+         makes the state Bottom ([find_imprecise] on the 0-size validity).
+      8. [bug_lmap_bitwise_is_included_fast_path] (lmap_bitwise.ml:323-331,
+         soundness, [default_is_bottom = false]): the fast path "left map
+         empty => included" answers [true] for [is_included empty m2] even
+         when [m2] binds a base below the (top) default.
+      9. [bug_lmap_bitwise_add_binding_loc_exact_imprecise]
+         (lmap_bitwise.ml:269-277, soundness): [add_binding_loc ~exact:true]
+         passes [exact] unchanged and strongly updates every target of an
+         imprecise location.
+     10. [bug_base_offset_for_validity_bitfield_false] (base.ml:358 ->
+         int_val.ml:77, crash): [offset_for_validity ~bitfield:false] on
+         [Known (1, 6)] for a 1-bit read rounds [1..6] to multiples of 8,
+         obtaining min 8 > max 0, and [Int_val.make] fails its assertion.
+     11. [bug_lmap_write_empty_base] (lmap.ml:131-166 with tr_offset.ml:47,
+         precision): an 8-bit write into a base of validity [Empty] trims
+         its offsets to [Set []], [Offsetmap.update] returns the offsetmap
+         unchanged, [had_non_bottom] is set, and the state stays reachable
+         although no concrete write exists. *)
 
 From Stdlib Require Import ZArith List Bool Lia.
 From OffsetmapVerified Require Import BitVal IntIntervals TrOffset VOrUninit
@@ -168,7 +205,7 @@ Definition zenv (b : base_id) : base_info :=
   if b =? 0 then mk_base_info BKNull VInvalid false
   else mk_base_info BKGlobal (VKnown 0 31) false.
 
-Theorem refute_buggy_zone_of_bases_extra_bit :
+Theorem refute_buggy_memory_zone_of_bases_extra_bit :
   ~ zone_of_bases_spec buggy_z_of_bases.
 Proof.
   intros H. destruct (H zenv [1] 1 32) as (_ & _ & Hp).
@@ -176,12 +213,12 @@ Proof.
   - specialize (Hp 32 ltac:(discriminate) eq_refl). lia.
 Qed.
 
-Theorem fixed_zone_of_bases_extra_bit_satisfies_spec :
+Theorem fixed_memory_zone_of_bases_extra_bit_satisfies_spec :
   zone_of_bases_spec z_of_bases.
 Proof. intros env l b p H. exact (z_of_bases_precise env l b p H). Qed.
 
 (** On the witness, our zone is exactly bits [0 .. 31] of base 1. *)
-Theorem fixed_zone_of_bases_extra_bit_witness :
+Theorem fixed_memory_zone_of_bases_extra_bit_witness :
   z_of_bases zenv [1] = ZMap [(1, IItvList [(0, 31)])].
 Proof. reflexivity. Qed.
 
@@ -458,14 +495,14 @@ Definition lmb_find_bottom_spec
   (f : forall V : Type, lat_ops V -> model_env -> lmap_bitwise V -> zone -> option V) : Prop :=
   forall V (ops : lat_ops V) env z, f V ops env LMBBottom z = None.
 
-Theorem refute_buggy_lmap_bitwise_find_bottom_top_zone :
+Theorem refute_buggy_lmap_bitwise_bottom_top_zone_find :
   ~ lmb_find_bottom_spec (@buggy_lmb_find).
 Proof.
   intros H. specialize (H bool (bool_lat_ops true) wenv (ZTop CvalTypes.BSTop 0)).
   vm_compute in H. discriminate.
 Qed.
 
-Theorem fixed_lmap_bitwise_find_bottom_top_zone_satisfies_spec :
+Theorem fixed_lmap_bitwise_bottom_top_zone_find_satisfies_spec :
   lmb_find_bottom_spec (@lmb_find).
 Proof. intros V ops env z. apply lmb_find_bottom. Qed.
 
@@ -476,14 +513,14 @@ Definition lmb_add_binding_bottom_spec
        lmap_bitwise V) : Prop :=
   forall V (ops : lat_ops V) env exact z v, f V ops env exact LMBBottom z v = LMBBottom.
 
-Theorem refute_buggy_lmap_bitwise_add_binding_bottom_top_zone :
+Theorem refute_buggy_lmap_bitwise_bottom_top_zone_add :
   ~ lmb_add_binding_bottom_spec (@buggy_lmb_add_binding).
 Proof.
   intros H. specialize (H bool (bool_lat_ops true) wenv true (ZTop CvalTypes.BSTop 0) true).
   vm_compute in H. discriminate.
 Qed.
 
-Theorem fixed_lmap_bitwise_add_binding_bottom_top_zone_satisfies_spec :
+Theorem fixed_lmap_bitwise_bottom_top_zone_add_satisfies_spec :
   lmb_add_binding_bottom_spec (@lmb_add_binding).
 Proof. intros V ops env exact z v. reflexivity. Qed.
 
@@ -569,7 +606,7 @@ Proof.
      [intros k _; reflexivity | intros p _; reflexivity]).
 Qed.
 
-Theorem refute_buggy_lmap_paste_offsetmap_invalid_not_bottom :
+Theorem refute_buggy_lmap_paste_all_invalid_unchanged :
   ~ paste_no_valid_target_spec buggy_m_paste_offsetmap
       wenv true true (MMap []) (om_val 3) p_dst 8.
 Proof.
@@ -581,7 +618,7 @@ Proof.
   exact p_empty_gamma.
 Qed.
 
-Theorem fixed_lmap_paste_offsetmap_invalid_not_bottom_satisfies_spec :
+Theorem fixed_lmap_paste_all_invalid_unchanged_satisfies_spec :
   paste_no_valid_target_spec m_paste_offsetmap
     wenv true true (MMap []) (om_val 3) p_dst 8.
 Proof.
@@ -592,7 +629,454 @@ Proof.
 Qed.
 
 (** Our paste agrees with [add_binding] on the same invalid destination. *)
-Theorem fixed_lmap_paste_offsetmap_agrees_with_add_binding :
+Theorem fixed_lmap_paste_all_invalid_unchanged_agrees_with_add_binding :
   m_paste_offsetmap wenv true true (MMap []) (om_val 3) p_dst 8 = MBottom /\
   m_add_binding wenv true true (MMap []) (mk_loc p_dst (SValue 8)) (vou_singleton 3) = MBottom.
 Proof. split; vm_compute; reflexivity. Qed.
+
+(** ========================================================================= *)
+(** Shared helpers for the defects below                                      *)
+(** ========================================================================= *)
+
+Lemma am_find_single_inv : forall (A : Type) (k b : Z) (x y : A),
+  am_find b [(k, x)] = Some y -> b = k /\ y = x.
+Proof.
+  intros A k b x y H. cbn in H. destruct (Z.eqb_spec k b) as [E | N].
+  - inversion H; subst. split; reflexivity.
+  - destruct (b <? k); discriminate.
+Qed.
+
+Lemma am_find_cons : forall (A : Type) (b k : Z) (x : A) r,
+  am_find b ((k, x) :: r) = if k =? b then Some x else if b <? k then None else am_find b r.
+Proof. reflexivity. Qed.
+
+Lemma am_find_pair_inv : forall (A : Type) (b : Z) (x1 x2 y : A),
+  am_find b [(1, x1); (2, x2)] = Some y -> (b = 1 /\ y = x1) \/ (b = 2 /\ y = x2).
+Proof.
+  intros A b x1 x2 y H. rewrite am_find_cons in H. revert H.
+  destruct (Z.eqb_spec 1 b) as [E | N]; intros H.
+  - left. inversion H; subst. split; reflexivity.
+  - destruct (b <? 1); [discriminate |].
+    apply am_find_single_inv in H. right. exact H.
+Qed.
+
+(** [w_cs] (both 8-bit bases hold [1]) is not a state of the empty map,
+    whose bases are uninitialized. *)
+Lemma w_cs_not_empty : ~ gamma_model wenv true (MMap []) w_cs.
+Proof.
+  intros H. specialize (H 1 ltac:(lia)).
+  cbn [gamma_base wenv Z.eqb orb bi_validity bi_kind] in H.
+  destruct H as [_ H]. destruct (H eq_refl) as [om [E G]].
+  cbn in E. inversion E; subst om.
+  inversion G as [| ? ? Hs _]; subst.
+  destruct (Hs 0) as [cw [Hv Hm]];
+    cbv [sl_lo sl_hi sl_rem sl_modu sl_val abs_rem]; [reflexivity | lia | lia |].
+  cbv [sl_lo sl_hi sl_rem sl_modu sl_val abs_rem] in Hm, Hv.
+  pose proof (Hm 0 ltac:(lia)) as H0. cbn in H0.
+  specialize (Hv 0 ltac:(lia)). rewrite <- H0 in Hv. cbn in Hv. exact Hv.
+Qed.
+
+(** ========================================================================= *)
+(** Defect 6: [bug_lmap_merge_into_top] (lmap.ml:703-705)                     *)
+(** ========================================================================= *)
+
+(** lmap.ml:703-705: [| Bottom, _ | _, Bottom | Top, _ | _, Top -> t]. *)
+Definition buggy_m_merge (into t : model) : model :=
+  match into, t with
+  | MBottom, _ | _, MBottom | MTop, _ | _, MTop => t
+  | MMap _, MMap _ => m_merge into t
+  end.
+
+(** Specification ([m_merge_sound_frame], lmap_sig.ml: merge adds the
+    bindings of [t] into [into]): a concrete state that agrees with a state
+    of [t] on the bases bound in [t] and with a state of [into] elsewhere is
+    a state of the merge. *)
+Definition merge_frame_spec (f : model -> model -> model) : Prop :=
+  forall env le into mt cs1 cs2 cs,
+    wf_model env into -> wf_model env (MMap mt) ->
+    gamma_model env le into cs1 -> gamma_model env le (MMap mt) cs2 ->
+    (forall b, am_find b mt <> None ->
+       cs_live cs b = cs_live cs2 b /\ forall p, cs_mem cs b p = cs_mem cs2 b p) ->
+    (forall b, am_find b mt = None ->
+       cs_live cs b = cs_live cs1 b /\ forall p, cs_mem cs b p = cs_mem cs1 b p) ->
+    gamma_model env le (f into (MMap mt)) cs.
+
+Theorem refute_buggy_lmap_merge_into_top : ~ merge_frame_spec buggy_m_merge.
+Proof.
+  intros H. apply w_cs_not_empty.
+  apply (H wenv true MTop [] w_cs p_cs w_cs I (m_empty_wf wenv) I p_empty_gamma).
+  - intros b Hn. exfalso. apply Hn. reflexivity.
+  - intros b _. split; [reflexivity | intros p; reflexivity].
+Qed.
+
+Theorem fixed_lmap_merge_into_top_satisfies_spec : merge_frame_spec m_merge.
+Proof.
+  intros env le [| | mi] mt cs1 cs2 cs Hw1 Hw2 Hg1 Hg2 Ht Hi.
+  - exact (False_ind _ Hg1).
+  - exact I.
+  - exact (m_merge_sound_frame env le mi mt cs1 cs2 cs Hw1 Hw2 Hg1 Hg2 Ht Hi).
+Qed.
+
+Theorem fixed_lmap_merge_into_top_witness : m_merge MTop (MMap []) = MTop.
+Proof. reflexivity. Qed.
+
+(** ========================================================================= *)
+(** Defect 7: [bug_lmap_paste_size0_garbled_dst] (lmap.ml:496-506)            *)
+(** ========================================================================= *)
+
+(** lmap.ml:496-506: a garbled destination [Top (Set s)] reads
+    [Offsetmap.find_imprecise ~validity:(Base.validity_from_size size) from];
+    a 0-bit paste is not special-cased, the read on the empty validity is
+    [`Bottom] and [M.paste_offsetmap] returns [false, m], so
+    [Lmap.paste_offsetmap] (lmap.ml:740) answers Bottom.  For positive sizes
+    and other destinations the computation is that of our model. *)
+Definition buggy_m_paste_garbled (env : model_env) (le exact : bool) (st : model)
+  (from : offsetmap) (dst : addr_bits) (size : Z) : model :=
+  match st, dst with
+  | MMap _, ABTop (CvalTypes.BSFin _) _ =>
+      if size <=? 0 then MBottom else m_paste_offsetmap env le exact st from dst size
+  | _, _ => m_paste_offsetmap env le exact st from dst size
+  end.
+
+(** Specification: a 0-bit paste (memcpy of 0 bytes) is a no-op, so every
+    concrete state of the input is a state of the result. *)
+Definition paste_noop_spec
+  (f : model_env -> bool -> bool -> model -> offsetmap -> addr_bits -> Z -> model) : Prop :=
+  forall env le exact st from dst cs,
+    wf_env env -> wf_model env st -> wf_addr dst -> wf_offsetmap from -> om_size from = 0 ->
+    gamma_model env le st cs -> gamma_model env le (f env le exact st from dst 0) cs.
+
+Definition g_dst : addr_bits := ABTop (CvalTypes.BSFin [1; 2]) 0.
+
+Theorem refute_buggy_lmap_paste_size0_garbled_dst : ~ paste_noop_spec buggy_m_paste_garbled.
+Proof.
+  intros H.
+  assert (Hw : wf_addr g_dst).
+  { split; [cbn; lia | repeat constructor; lia]. }
+  exact (H wenv true true w_state om_empty g_dst w_cs wenv_wf w_state_wf Hw I eq_refl
+           w_state_gamma).
+Qed.
+
+Theorem fixed_lmap_paste_size0_garbled_dst_satisfies_spec : paste_noop_spec m_paste_offsetmap.
+Proof.
+  intros env le exact [| | m] from dst cs _ _ _ _ _ Hg; [exact Hg | exact I | exact Hg].
+Qed.
+
+(** ========================================================================= *)
+(** Defect 8: [bug_lmap_bitwise_is_included_fast_path]                        *)
+(** (lmap_bitwise.ml:323-331)                                                 *)
+(** ========================================================================= *)
+
+(** lmap_bitwise.ml:323-331: [is_included_map] passes
+    [~decide_fast:LBase.decide_fast_inclusion], which answers [true] as soon
+    as the left (sub)map is empty, whatever the default value; bases bound
+    only on the right are then never compared with the default.  Modelled
+    on the whole map (the empty-left case); otherwise as our model. *)
+Definition buggy_lmb_is_included {V : Type} (ops : lat_ops V) (env : model_env)
+  (m1 m2 : lmap_bitwise V) : bool :=
+  match m1, m2 with
+  | _, LMBTop => true
+  | LMBTop, _ => false
+  | LMBBottom, _ => true
+  | _, LMBBottom => false
+  | LMBMap mm1, LMBMap mm2 => am_is_nil mm1 || lmb_is_included_map ops env mm1 mm2
+  end.
+
+(** Specification: [lmb_is_included_sound]. *)
+Definition lmb_is_included_spec
+  (f : forall V : Type, lat_ops V -> model_env -> lmap_bitwise V -> lmap_bitwise V -> bool)
+  : Prop :=
+  forall V (ops : lat_ops V) vle env m1 m2 g,
+    lat_laws ops vle -> wf_lmb ops env m1 -> wf_lmb ops env m2 ->
+    f V ops env m1 m2 = true -> gamma_lmb ops vle env m1 g -> gamma_lmb ops vle env m2 g.
+
+(** Witness ([default_is_bottom = false], default [true]): the empty map
+    (every bit [true]) is reported included in [{1 -> all bits false}]. *)
+Theorem refute_buggy_lmap_bitwise_is_included_fast_path :
+  ~ lmb_is_included_spec (@buggy_lmb_is_included).
+Proof.
+  intros H.
+  assert (Hg : gamma_lmb (bool_lat_ops false) bool_vle wenv
+                 (LMBMap [(1, bo_create 8 false)]) (fun _ _ => true)).
+  { apply (H bool (bool_lat_ops false) bool_vle wenv (LMBMap []) (LMBMap [(1, bo_create 8 false)])
+             (fun _ _ => true) (bool_lat_laws false)).
+    - apply lmb_empty_wf.
+    - split; [exact I |]. intros b bo E. apply am_find_single_inv in E.
+      destruct E as [-> ->]. exists 8. split; [reflexivity | apply bo_create_wf; lia].
+    - reflexivity.
+    - apply gamma_lmb_empty. intros b p _ _. reflexivity. }
+  destruct (Hg 1 0 ltac:(lia)) as (x & Ex & Hle).
+  - exists 8. split; [reflexivity | lia].
+  - vm_compute in Ex. inversion Ex; subst x. vm_compute in Hle. discriminate.
+Qed.
+
+Theorem fixed_lmap_bitwise_is_included_fast_path_satisfies_spec :
+  lmb_is_included_spec (@lmb_is_included).
+Proof. intros V ops vle env m1 m2 g. apply lmb_is_included_sound. Qed.
+
+Theorem fixed_lmap_bitwise_is_included_fast_path_witness :
+  lmb_is_included (bool_lat_ops false) wenv (LMBMap []) (LMBMap [(1, bo_create 8 false)]) = false.
+Proof. vm_compute. reflexivity. Qed.
+
+(** ========================================================================= *)
+(** Defect 9: [bug_lmap_bitwise_add_binding_loc_exact_imprecise]              *)
+(** (lmap_bitwise.ml:269-277)                                                 *)
+(** ========================================================================= *)
+
+(** lmap_bitwise.ml:269-277: [add_binding_loc ~exact] passes [exact]
+    unchanged to [LOffset.add_binding_ival] on every base of the location
+    (no [cardinal_zero_or_one] test). *)
+Definition buggy_lmb_add_binding_loc {V : Type} (ops : lat_ops V) (env : model_env)
+  (exact : bool) (m : lmap_bitwise V) (loc : location) (v : V) : lmap_bitwise V :=
+  lmb_add_binding ops env exact m (loc_zone loc) v.
+
+(** Specification (concrete semantics of one write through the location):
+    the concrete write hits one target [(b0, o0)] of the location; its [n]
+    bits receive (an approximation of) [v], every other bit keeps its old
+    value.  An [exact] write must remain sound for every such target. *)
+Definition loc_target_write_spec
+  (f : forall V : Type, lat_ops V -> model_env -> bool -> lmap_bitwise V -> location -> V ->
+       lmap_bitwise V) : Prop :=
+  forall V (ops : lat_ops V) vle env m loc v g g' b0 o0 n,
+    lat_laws ops vle -> wf_lmb ops env m -> wf_loc loc ->
+    gamma_lmb ops vle env m g -> gamma_loc loc b0 o0 -> loc_size loc = SValue n ->
+    (forall b p, 0 <= b -> in_range env b p ->
+       if (b =? b0) && (o0 <=? p) && (p <? o0 + n) then vle (g' b p) v
+       else vle (g' b p) (g b p)) ->
+    gamma_lmb ops vle env (f V ops env true m loc v) g'.
+
+Lemma exact_loc_unique : forall env loc b o b' o',
+  lmb_loc_exact env loc = true -> gamma_loc loc b o -> gamma_loc loc b' o' ->
+  b = b' /\ o = o'.
+Proof.
+  intros env [[bs org | [| [b1 iv] [| x r]]] sz] b o b' o' H G G';
+    unfold lmb_loc_exact in H; cbn [loc_addr] in H; try discriminate.
+  apply andb_true_iff in H. destruct H as [Hs _].
+  unfold loc_is_single in Hs. cbn [loc_addr loc_size] in Hs.
+  destruct sz as [n |]; [| discriminate].
+  destruct iv as [| [lo |] [hi |] rem modu]; cbn in Hs; try discriminate.
+  revert Hs. destruct (Z.eqb_spec lo hi) as [Ehl | Nhl]; intros Hs; [subst hi | discriminate].
+  destruct G as [iv1 [E1 G1]]. destruct G' as [iv2 [E2 G2]].
+  cbn [loc_addr] in E1, E2.
+  apply am_find_single_inv in E1. apply am_find_single_inv in E2.
+  destruct E1 as [-> ->]. destruct E2 as [-> ->].
+  cbn in G1, G2. split; [reflexivity | lia].
+Qed.
+
+Theorem fixed_lmap_bitwise_add_binding_loc_exact_imprecise_satisfies_spec :
+  loc_target_write_spec (@lmb_add_binding_loc).
+Proof.
+  intros V ops vle env m loc v g g' b0 o0 n HL Hwf Hl Hg Hloc Hn Hw.
+  destruct (lmb_loc_exact env loc) eqn:Ex.
+  - apply (lmb_add_binding_loc_exact_sound V ops vle env m loc v g g' HL Hwf Hl Hg).
+    intros b p Hb Hr. specialize (Hw b p Hb Hr).
+    replace (loc_memb loc b p) with ((b =? b0) && (o0 <=? p) && (p <? o0 + n)); [exact Hw |].
+    apply eq_true_iff_eq. rewrite (loc_memb_spec _ _ _ Hl). unfold loc_covers. rewrite Hn.
+    rewrite !andb_true_iff, Z.eqb_eq, Z.leb_le, Z.ltb_lt. split.
+    + intros [[-> H1] H2]. exists o0. split; [exact Hloc | lia].
+    + intros (o & Go & Hp). destruct (exact_loc_unique env loc b o b0 o0 Ex Go Hloc) as [-> ->].
+      split; [split; [reflexivity | lia] | lia].
+  - rewrite lmb_add_binding_loc_not_exact by exact Ex.
+    apply (lmb_add_binding_loc_weak_sound V ops vle env m loc v g g' HL Hwf Hl Hg).
+    intros b p Hb Hr. specialize (Hw b p Hb Hr).
+    destruct ((b =? b0) && (o0 <=? p) && (p <? o0 + n)) eqn:T; [right | left; exact Hw].
+    split; [| exact Hw].
+    rewrite !andb_true_iff, Z.eqb_eq, Z.leb_le, Z.ltb_lt in T. destruct T as [[-> H1] H2].
+    unfold loc_covers. rewrite Hn. exists o0. split; [exact Hloc | lia].
+Qed.
+
+(** Witness: every bit of the 8-bit bases 1 and 2 is [true]; [false] is
+    written exactly through [{1:{0}; 2:{0}}] (size 8); the concrete write
+    hits base 1, so bit 0 of base 2 is still [true]. *)
+Definition lb_state : lmap_bitwise bool := LMBMap [(1, bo_create 8 true); (2, bo_create 8 true)].
+
+Definition lb_after (b : base_id) (p : Z) : bool :=
+  negb ((b =? 1) && (0 <=? p) && (p <? 8)).
+
+Lemma lb_state_wf : wf_lmb (bool_lat_ops true) wenv lb_state.
+Proof.
+  split; [cbn; lia |]. intros b bo E. apply am_find_pair_inv in E.
+  destruct E as [[-> ->] | [-> ->]];
+    (exists 8; split; [reflexivity | apply bo_create_wf; lia]).
+Qed.
+
+Lemma lb_state_gamma : gamma_lmb (bool_lat_ops true) bool_vle wenv lb_state (fun _ _ => true).
+Proof.
+  intros b p Hb (sz & Hsz & Hp). exists true. split; [| reflexivity].
+  destruct (wenv_cases b) as [-> | [-> | E]].
+  - cbn in Hsz. inversion Hsz; subst sz.
+    transitivity (bo_get p (bo_create 8 true : bit_offsetmap bool)); [reflexivity |].
+    rewrite bo_get_create. destruct (Z.leb_spec 0 p); [| lia].
+    destruct (Z.ltb_spec p 8); [reflexivity | lia].
+  - cbn in Hsz. inversion Hsz; subst sz.
+    transitivity (bo_get p (bo_create 8 true : bit_offsetmap bool)); [reflexivity |].
+    rewrite bo_get_create. destruct (Z.leb_spec 0 p); [| lia].
+    destruct (Z.ltb_spec p 8); [reflexivity | lia].
+  - rewrite E in Hsz. discriminate.
+Qed.
+
+Theorem refute_buggy_lmap_bitwise_add_binding_loc_exact_imprecise :
+  ~ loc_target_write_spec (@buggy_lmb_add_binding_loc).
+Proof.
+  intros H.
+  assert (Hg : gamma_lmb (bool_lat_ops true) bool_vle wenv
+                 (buggy_lmb_add_binding_loc (bool_lat_ops true) wenv true lb_state w_loc false)
+                 lb_after).
+  { apply (H bool (bool_lat_ops true) bool_vle wenv lb_state w_loc false (fun _ _ => true)
+             lb_after 1 0 8 (bool_lat_laws true) lb_state_wf w_loc_wf lb_state_gamma).
+    - exists (ival_in_singleton 0). split; [reflexivity | cbn; split; [lia | split; [lia | reflexivity]]].
+    - reflexivity.
+    - intros b p _ _. unfold lb_after. rewrite Z.add_0_l.
+      destruct ((b =? 1) && (0 <=? p) && (p <? 8)); reflexivity. }
+  destruct (Hg 2 0 ltac:(lia)) as (x & Ex & Hle).
+  - exists 8. split; [reflexivity | lia].
+  - vm_compute in Ex. inversion Ex; subst x. vm_compute in Hle. discriminate.
+Qed.
+
+(** ========================================================================= *)
+(** Defect 10: [bug_base_offset_for_validity_bitfield_false]                  *)
+(** (base.ml:350-358 -> int_val.ml:77)                                        *)
+(** ========================================================================= *)
+
+(** base.ml:350-358: for [Known (min, max)] / [Unknown (min, _, max)] with
+    [~bitfield:false], [Ival.inject_interval ~min ~max ~rem:0 ~modu:8]
+    rounds [min] up and [max] down to multiples of 8 and [Int_val.make]
+    asserts [min <= max] (int_val.ml:77); [None] models that
+    [Assert_failure].  Every other case computes our result. *)
+Definition buggy_offset_for_validity (bitfield : bool) (ak : access_kind) (n : Z)
+  (val : base_validity) : option ival_in :=
+  match val with
+  | VKnown lo hi | VUnknown lo _ hi =>
+      if bitfield then Some (offset_for_validity bitfield ak n val)
+      else if round_down_mod (last_valid_offset ak n hi) 0 8 <? round_up_mod lo 0 8 then None
+      else Some (offset_for_validity bitfield ak n val)
+  | _ => Some (offset_for_validity bitfield ak n val)
+  end.
+
+(** Specification: [offset_for_validity] is total on well-formed validities
+    and returns a well-formed offset set ([offset_for_validity_wf]). *)
+Definition offset_for_validity_total_spec
+  (f : bool -> access_kind -> Z -> base_validity -> option ival_in) : Prop :=
+  forall bf ak n val, wf_validity val -> exists iv, f bf ak n val = Some iv /\ wf_ival_in iv.
+
+Theorem refute_buggy_base_offset_for_validity_bitfield_false :
+  ~ offset_for_validity_total_spec buggy_offset_for_validity.
+Proof.
+  intros H. destruct (H false AKRead 1 (VKnown 1 6) ltac:(cbn; lia)) as (iv & E & _).
+  vm_compute in E. discriminate.
+Qed.
+
+Theorem fixed_base_offset_for_validity_bitfield_false_satisfies_spec :
+  offset_for_validity_total_spec (fun bf ak n val => Some (offset_for_validity bf ak n val)).
+Proof.
+  intros bf ak n val _. eexists. split; [reflexivity | apply offset_for_validity_wf].
+Qed.
+
+(** On the witness, our byte-aligned offset set is empty. *)
+Theorem fixed_base_offset_for_validity_bitfield_false_witness :
+  offset_for_validity false AKRead 1 (VKnown 1 6) = IBot.
+Proof. vm_compute. reflexivity. Qed.
+
+(** ========================================================================= *)
+(** Defect 11: [bug_lmap_write_empty_base] (lmap.ml:131-166)                  *)
+(** ========================================================================= *)
+
+(** Base 3 has validity [Empty] (size 0); the others are as in [wenv]. *)
+Definition eenv (b : base_id) : base_info :=
+  if b =? 3 then mk_base_info BKGlobal VEmpty false else wenv b.
+
+(** tr_offset.ml:47 trims every offset of an [Empty] base to [Set []];
+    [Offsetmap.update] (offsetmap.ml:1867-1873) then updates no offset and
+    returns the offsetmap unchanged, so [Lmap.add_binding] sets
+    [had_non_bottom] (lmap.ml:150) and the state stays reachable. *)
+Definition buggy_upd_value (env : model_env) (le exact : bool) (v : v_or_uninit) (n : Z)
+  (b : base_id) (iv : ival_in) (om : offsetmap) : or_bottom offsetmap :=
+  match env_validity env b with
+  | VEmpty => Value om
+  | _ => upd_value env le exact v n b iv om
+  end.
+
+Definition buggy_m_add_binding_empty (env : model_env) (le exact : bool) (st : model)
+  (loc : location) (v0 : v_or_uninit) : model :=
+  let v := vou_make_initialized v0 in
+  if vou_is_bottom v then MBottom
+  else
+    match st with
+    | MBottom => MBottom
+    | MTop => MTop
+    | MMap m =>
+        if addr_top_all (loc_addr loc) then MTop
+        else
+          let keys := loc_keys (loc_addr loc) in
+          match loc_size loc with
+          | SValue n =>
+              if n <=? 0 then st
+              else mm_write env m keys (buggy_upd_value env le (exact && single_key keys) v n)
+          | STop => mm_write env m keys (upd_imprecise env v)
+          end
+    end.
+
+(** Specification (precision): when no concrete target of the location is a
+    valid access, no concrete write exists and the result is unreachable. *)
+Definition write_no_valid_target_spec
+  (f : model_env -> bool -> bool -> model -> location -> v_or_uninit -> model)
+  (env : model_env) (le exact : bool) (st : model) (loc : location) (v : v_or_uninit)
+  (n : Z) : Prop :=
+  wf_env env -> wf_model env st -> wf_loc loc -> wf_vou v -> loc_size loc = SValue n -> 0 < n ->
+  (forall b o, gamma_loc loc b o -> ~ valid_access (env_validity env b) o n) ->
+  forall cs, ~ gamma_model env le (f env le exact st loc v) cs.
+
+Definition e_loc : location := mk_loc (ABMap [(3, ival_in_singleton 0)]) (SValue 8).
+
+Lemma eenv_wf : wf_env eenv.
+Proof.
+  intros b Hb. unfold eenv. destruct (Z.eqb_spec b 3) as [-> | N].
+  - cbn. split; [exact I |]. split; [| discriminate].
+    split; [unfold base_null, CvalTypes.base_null; lia | discriminate].
+  - exact (wenv_wf b Hb).
+Qed.
+
+Lemma e_loc_wf : wf_loc e_loc.
+Proof.
+  split; [| cbn; lia]. split; [cbn; exact I |].
+  repeat constructor; try lia; discriminate.
+Qed.
+
+Lemma e_loc_invalid : forall b o,
+  gamma_loc e_loc b o -> ~ valid_access (env_validity eenv b) o 8.
+Proof.
+  intros b o [iv [E _]] Hva. apply am_find_single_inv in E. destruct E as [-> _].
+  unfold valid_access in Hva. cbn in Hva. destruct Hva as [_ []].
+Qed.
+
+Lemma e_state_gamma : gamma_model eenv true (MMap [(3, [])]) p_cs.
+Proof.
+  intros b Hb. destruct (Z.eqb_spec b 3) as [-> | N3].
+  - cbn. split; [intros _; reflexivity |]. intros _. exists []. split; [reflexivity | constructor].
+  - assert (Heq : eenv b = wenv b)
+      by (unfold eenv; rewrite (proj2 (Z.eqb_neq b 3) N3); reflexivity).
+    pose proof (p_empty_gamma b Hb) as G.
+    unfold find_or_default. rewrite am_find_single_other by exact N3. rewrite Heq.
+    exact G.
+Qed.
+
+Theorem refute_buggy_lmap_write_empty_base :
+  ~ write_no_valid_target_spec buggy_m_add_binding_empty
+      eenv true true (MMap []) e_loc (vou_singleton 3) 8.
+Proof.
+  intros H.
+  apply (H eenv_wf (m_empty_wf eenv) e_loc_wf (vou_singleton_wf 3) eq_refl ltac:(lia)
+           e_loc_invalid p_cs).
+  replace (buggy_m_add_binding_empty eenv true true (MMap []) e_loc (vou_singleton 3))
+    with (MMap [(3, @nil slice)]) by (vm_compute; reflexivity).
+  exact e_state_gamma.
+Qed.
+
+Theorem fixed_lmap_write_empty_base_satisfies_spec :
+  write_no_valid_target_spec m_add_binding eenv true true (MMap []) e_loc (vou_singleton 3) 8.
+Proof.
+  intros _ _ _ _ _ _ _ cs Hg.
+  replace (m_add_binding eenv true true (MMap []) e_loc (vou_singleton 3))
+    with MBottom in Hg by (vm_compute; reflexivity).
+  exact Hg.
+Qed.

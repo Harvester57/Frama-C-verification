@@ -3,7 +3,7 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 48.398,
+  "build_time_seconds": 47.974,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_axioms_core": true,
@@ -12,8 +12,8 @@
   "zero_physical_equality": true,
   "zero_mutable_refs": true,
   "exported_operations_count": 116,
-  "assumptions_checked": 312,
-  "closed_under_global_context_count": 305,
+  "assumptions_checked": 327,
+  "closed_under_global_context_count": 320,
   "stdlib_reals_only_count": 7,
   "allowed_stdlib_reals_axioms": [
     "ClassicalDedekindReals.sig_forall_dec",
@@ -22,9 +22,9 @@
     "FunctionalExtensionality.functional_extensionality_dep"
   ],
   "unexpected_axioms": [],
-  "theorem_count": 312,
-  "lemma_count": 357,
-  "total_proved_statements": 669,
+  "theorem_count": 327,
+  "lemma_count": 368,
+  "total_proved_statements": 695,
   "theorems_by_file": {
     "ModelTypes.v": 0,
     "MemoryZone.v": 46,
@@ -33,7 +33,7 @@
     "LmapModel.v": 67,
     "ModelApi.v": 39,
     "ModelCompCertBridge.v": 28,
-    "NegativeWitnesses.v": 16,
+    "NegativeWitnesses.v": 31,
     "Extract.v": 0
   },
   "lemmas_by_file": {
@@ -44,10 +44,10 @@
     "LmapModel.v": 92,
     "ModelApi.v": 0,
     "ModelCompCertBridge.v": 26,
-    "NegativeWitnesses.v": 16,
+    "NegativeWitnesses.v": 27,
     "Extract.v": 0
   },
-  "rocq_loc_total": 11267,
+  "rocq_loc_total": 11766,
   "rocq_loc_by_file": {
     "ModelTypes.v": 930,
     "MemoryZone.v": 1344,
@@ -56,8 +56,8 @@
     "LmapModel.v": 2447,
     "ModelApi.v": 496,
     "ModelCompCertBridge.v": 1176,
-    "NegativeWitnesses.v": 598,
-    "Extract.v": 583
+    "NegativeWitnesses.v": 1082,
+    "Extract.v": 598
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
@@ -65,21 +65,121 @@
     "extracted/model_core_rocq.mli": 1374
   },
   "negative_witnesses": {
-    "refute_buggy_zone_of_bases_extra_bit": "refuted",
-    "refute_buggy_lmap_add_binding_exact_multibase": "refuted",
-    "refute_buggy_locations_overlaps_partial_prefix": "refuted",
-    "refute_buggy_lmap_bitwise_find_bottom_top_zone": "refuted",
-    "refute_buggy_lmap_bitwise_add_binding_bottom_top_zone": "refuted",
-    "refute_buggy_lmap_paste_offsetmap_invalid_not_bottom": "refuted"
+    "bug_memory_zone_of_bases_extra_bit": "refuted",
+    "bug_lmap_add_binding_exact_multibase": "refuted",
+    "bug_locations_overlaps_partial_prefix": "refuted",
+    "bug_lmap_bitwise_bottom_top_zone": "refuted",
+    "bug_lmap_paste_all_invalid_unchanged": "refuted",
+    "bug_lmap_merge_into_top": "refuted",
+    "bug_lmap_paste_size0_garbled_dst": "refuted",
+    "bug_lmap_bitwise_is_included_fast_path": "refuted",
+    "bug_lmap_bitwise_add_binding_loc_exact_imprecise": "refuted",
+    "bug_base_offset_for_validity_bitfield_false": "refuted",
+    "bug_lmap_write_empty_base": "refuted"
   },
-  "negative_witness_fixed_theorems": [
-    "fixed_zone_of_bases_extra_bit_satisfies_spec",
-    "fixed_lmap_add_binding_exact_multibase_satisfies_spec",
-    "fixed_locations_overlaps_partial_prefix_satisfies_spec",
-    "fixed_lmap_bitwise_find_bottom_top_zone_satisfies_spec",
-    "fixed_lmap_bitwise_add_binding_bottom_top_zone_satisfies_spec",
-    "fixed_lmap_paste_offsetmap_invalid_not_bottom_satisfies_spec"
-  ],
+  "negative_witness_details": {
+    "bug_memory_zone_of_bases_extra_bit": {
+      "diff_report_id": "bug_memory_zone_of_bases_extra_bit",
+      "refutations": [
+        "refute_buggy_memory_zone_of_bases_extra_bit"
+      ],
+      "fixed_theorems": [
+        "fixed_memory_zone_of_bases_extra_bit_satisfies_spec"
+      ]
+    },
+    "bug_lmap_add_binding_exact_multibase": {
+      "diff_report_id": "bug_lmap_add_binding_exact_multibase",
+      "refutations": [
+        "refute_buggy_lmap_add_binding_exact_multibase"
+      ],
+      "fixed_theorems": [
+        "fixed_lmap_add_binding_exact_multibase_satisfies_spec"
+      ]
+    },
+    "bug_locations_overlaps_partial_prefix": {
+      "diff_report_id": "bug_locations_overlaps_partial_prefix",
+      "refutations": [
+        "refute_buggy_locations_overlaps_partial_prefix"
+      ],
+      "fixed_theorems": [
+        "fixed_locations_overlaps_partial_prefix_satisfies_spec"
+      ]
+    },
+    "bug_lmap_bitwise_bottom_top_zone": {
+      "diff_report_id": "bug_lmap_bitwise_bottom_top_zone",
+      "refutations": [
+        "refute_buggy_lmap_bitwise_bottom_top_zone_find",
+        "refute_buggy_lmap_bitwise_bottom_top_zone_add"
+      ],
+      "fixed_theorems": [
+        "fixed_lmap_bitwise_bottom_top_zone_find_satisfies_spec",
+        "fixed_lmap_bitwise_bottom_top_zone_add_satisfies_spec"
+      ]
+    },
+    "bug_lmap_paste_all_invalid_unchanged": {
+      "diff_report_id": "bug_lmap_paste_all_invalid_unchanged",
+      "refutations": [
+        "refute_buggy_lmap_paste_all_invalid_unchanged"
+      ],
+      "fixed_theorems": [
+        "fixed_lmap_paste_all_invalid_unchanged_satisfies_spec"
+      ]
+    },
+    "bug_lmap_merge_into_top": {
+      "diff_report_id": "bug_lmap_merge_into_top",
+      "refutations": [
+        "refute_buggy_lmap_merge_into_top"
+      ],
+      "fixed_theorems": [
+        "fixed_lmap_merge_into_top_satisfies_spec"
+      ]
+    },
+    "bug_lmap_paste_size0_garbled_dst": {
+      "diff_report_id": "bug_lmap_paste_size0_garbled_dst",
+      "refutations": [
+        "refute_buggy_lmap_paste_size0_garbled_dst"
+      ],
+      "fixed_theorems": [
+        "fixed_lmap_paste_size0_garbled_dst_satisfies_spec"
+      ]
+    },
+    "bug_lmap_bitwise_is_included_fast_path": {
+      "diff_report_id": "bug_lmap_bitwise_is_included_fast_path",
+      "refutations": [
+        "refute_buggy_lmap_bitwise_is_included_fast_path"
+      ],
+      "fixed_theorems": [
+        "fixed_lmap_bitwise_is_included_fast_path_satisfies_spec"
+      ]
+    },
+    "bug_lmap_bitwise_add_binding_loc_exact_imprecise": {
+      "diff_report_id": "bug_lmap_bitwise_add_binding_loc_exact_imprecise",
+      "refutations": [
+        "refute_buggy_lmap_bitwise_add_binding_loc_exact_imprecise"
+      ],
+      "fixed_theorems": [
+        "fixed_lmap_bitwise_add_binding_loc_exact_imprecise_satisfies_spec"
+      ]
+    },
+    "bug_base_offset_for_validity_bitfield_false": {
+      "diff_report_id": "bug_base_offset_for_validity_bitfield_false",
+      "refutations": [
+        "refute_buggy_base_offset_for_validity_bitfield_false"
+      ],
+      "fixed_theorems": [
+        "fixed_base_offset_for_validity_bitfield_false_satisfies_spec"
+      ]
+    },
+    "bug_lmap_write_empty_base": {
+      "diff_report_id": "bug_lmap_write_empty_base",
+      "refutations": [
+        "refute_buggy_lmap_write_empty_base"
+      ],
+      "fixed_theorems": [
+        "fixed_lmap_write_empty_base_satisfies_spec"
+      ]
+    }
+  },
   "compcert_bridge": {
     "mode": "upstream_coq_compcert_3_18_memory_multiblock",
     "upstream_reference": "coq-compcert 3.18 (compcert.common.Memory Mem.mem, compcert.common.Memdata, compcert.common.Values, compcert.lib.Integers)",

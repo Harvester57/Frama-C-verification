@@ -478,6 +478,11 @@ let wenv b =
   else if Z.equal b (zi 1) || Z.equal b (zi 2) then global_info 7
   else invalid_info
 
+(* NegativeWitnesses.eenv: base 3 has validity Empty, others as wenv. *)
+let eenv b =
+  if Z.equal b (zi 3) then { M.bi_kind = M.BKGlobal; bi_validity = M.VEmpty; bi_read_only = false }
+  else wenv b
+
 let single z = M.IRange (Some (zi z), Some (zi z), zi 0, zi 1)
 let vou lo hi =
   { M.vou_flags = { M.v_init = true; v_esc = false };
@@ -523,6 +528,36 @@ let () =
   assert (Check.api_m_paste_offsetmap wenv true true Check.api_m_empty [slice8 3 3] dst (zi 8) = M.MBottom);
   assert (Check.api_m_add_binding wenv true true Check.api_m_empty
             { M.loc_addr = dst; loc_size = M.SValue (zi 8) } (vou 3 3) = M.MBottom);
+
+  (* 6. bug_lmap_merge_into_top: merge ~into:Top (empty map) stays Top. *)
+  assert (Check.api_m_merge M.MTop Check.api_m_empty = M.MTop);
+
+  (* 7. bug_lmap_paste_size0_garbled_dst: a 0-bit paste through
+     Top(Set {1; 2}) leaves the state unchanged. *)
+  assert (Check.api_m_paste_offsetmap wenv true true st [] (M.ABTop (M.BSFin [zi 1; zi 2], zi 0)) (zi 0) = st);
+
+  (* 8. bug_lmap_bitwise_is_included_fast_path: with default true, the
+     empty map is not included in {1 -> all bits false}. *)
+  let bops_top = Check.api_bool_lat_ops false in
+  assert (not (Check.api_lmb_is_included bops_top wenv Check.api_lmb_empty
+                 (M.LMBMap [(zi 1, Check.api_bo_create (zi 8) false)])));
+
+  (* 9. bug_lmap_bitwise_add_binding_loc_exact_imprecise: an exact write of
+     false through {1:{0}; 2:{0}} keeps bit 0 of both bases possibly true. *)
+  let lb = M.LMBMap [(zi 1, Check.api_bo_create (zi 8) true); (zi 2, Check.api_bo_create (zi 8) true)] in
+  (match Check.api_lmb_add_binding_loc bops wenv true lb (loc8 [(zi 1, single 0); (zi 2, single 0)]) false with
+   | M.LMBMap mm ->
+       assert (Check.api_lmb_get bops wenv mm (zi 1) (zi 0) = Some true);
+       assert (Check.api_lmb_get bops wenv mm (zi 2) (zi 0) = Some true)
+   | _ -> assert (1 = 0));
+
+  (* 10. bug_base_offset_for_validity_bitfield_false: no crash, empty set. *)
+  assert (Check.api_offset_for_validity false M.AKRead (zi 1) (M.VKnown (zi 1, zi 6)) = M.IBot);
+
+  (* 11. bug_lmap_write_empty_base: an 8-bit write into an Empty base is
+     unreachable. *)
+  assert (Check.api_m_add_binding eenv true true Check.api_m_empty (loc8 [(zi 3, single 0)]) (vou 3 3)
+          = M.MBottom);
 
   (* Operation count: every api_* value of the signature but api_exported_ops. *)
   let n = Z.to_int Check.api_exported_ops in
@@ -610,12 +645,41 @@ ocaml_ver = subprocess.check_output(["ocamlopt", "-version"], text=True).strip()
 total_theorems = sum(theorems_by_file.values())
 total_lemmas = sum(lemmas_by_file.values())
 
-nw = stripped["NegativeWitnesses.v"]
-refuted = re.findall(r"^\s*Theorem\s+(refute_buggy_[A-Za-z0-9_']+)", nw, re.M)
-fixed = re.findall(r"^\s*Theorem\s+(fixed_[A-Za-z0-9_']+_satisfies_spec)", nw, re.M)
-for r in refuted:
-    if f"fixed_{r[len('refute_buggy_'):]}_satisfies_spec" not in fixed:
-        sys.exit(f"ERROR: {r} has no matching fixed_*_satisfies_spec theorem")
+# Defect ids: the WITNESS lines of NegativeWitnesses.v (inside its header
+# comment).  Each refute_buggy_<stem>[_variant] / fixed_<stem>[_variant]_satisfies_spec
+# Theorem belongs to the id bug_<stem> with the longest matching stem.
+nw_raw = pathlib.Path("NegativeWitnesses.v").read_text(encoding="utf-8")
+witness_ids = re.findall(r"^\s*WITNESS\s+(bug_[A-Za-z0-9_]+)\s+diff=(\S+)\s*$", nw_raw, re.M)
+ids = [w[0] for w in witness_ids]
+if not ids or len(set(ids)) != len(ids):
+    sys.exit(f"ERROR: missing or duplicate WITNESS ids in NegativeWitnesses.v: {ids}")
+nw_thms = re.findall(r"^\s*Theorem\s+([A-Za-z0-9_']+)", stripped["NegativeWitnesses.v"], re.M)
+
+def owner(name, prefix, suffix):
+    best = None
+    for bid in ids:
+        stem = prefix + bid[len("bug_"):]
+        if name == stem + suffix or (name.startswith(stem + "_") and name.endswith(suffix)):
+            if best is None or len(bid) > len(best):
+                best = bid
+    return best
+
+details = {bid: {"diff_report_id": diff, "refutations": [], "fixed_theorems": []}
+           for bid, diff in witness_ids}
+for t in nw_thms:
+    if t.startswith("refute_buggy_"):
+        bid = owner(t, "refute_buggy_", "")
+        if bid is None:
+            sys.exit(f"ERROR: refutation {t} matches no WITNESS id")
+        details[bid]["refutations"].append(t)
+    elif t.startswith("fixed_") and t.endswith("_satisfies_spec"):
+        bid = owner(t, "fixed_", "_satisfies_spec")
+        if bid is None:
+            sys.exit(f"ERROR: fixed theorem {t} matches no WITNESS id")
+        details[bid]["fixed_theorems"].append(t)
+for bid, d in details.items():
+    if not d["refutations"] or not d["fixed_theorems"]:
+        sys.exit(f"ERROR: {bid} needs at least one refute_buggy_* and one fixed_*_satisfies_spec Theorem")
 
 bridge = stripped["ModelCompCertBridge.v"]
 statements = re.findall(r"^\s*Theorem\s+[A-Za-z0-9_']+\s*:(.*?)^\s*Proof\.", bridge, re.M | re.S)
@@ -659,8 +723,8 @@ report = {
     "rocq_loc_total": sum(loc_by_file.values()),
     "rocq_loc_by_file": loc_by_file,
     "ocaml_loc": ocaml_loc,
-    "negative_witnesses": {r: "refuted" for r in refuted},
-    "negative_witness_fixed_theorems": fixed,
+    "negative_witnesses": {bid: "refuted" for bid in ids},
+    "negative_witness_details": details,
     "compcert_bridge": {
         "mode": "upstream_coq_compcert_3_18_memory_multiblock",
         "upstream_reference": "coq-compcert 3.18 (compcert.common.Memory Mem.mem, compcert.common.Memdata, compcert.common.Values, compcert.lib.Integers)",

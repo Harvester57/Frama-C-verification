@@ -326,24 +326,39 @@ Print Assumptions ModelCompCertBridge.compcert_loc_is_valid_valid_access.
 Print Assumptions ModelCompCertBridge.compcert_byte_overlap_loc_overlaps.
 Print Assumptions ModelCompCertBridge.compcert_shared_byte_z_valid_intersects.
 
-(* NegativeWitnesses.v (16 theorems: refutations of Frama-C 34.0~beta defects
+(* NegativeWitnesses.v (31 theorems: refutations of Frama-C 34.0~beta defects
    and the matching fixed-specification theorems) *)
-Print Assumptions NegativeWitnesses.refute_buggy_zone_of_bases_extra_bit.
-Print Assumptions NegativeWitnesses.fixed_zone_of_bases_extra_bit_satisfies_spec.
-Print Assumptions NegativeWitnesses.fixed_zone_of_bases_extra_bit_witness.
+Print Assumptions NegativeWitnesses.refute_buggy_memory_zone_of_bases_extra_bit.
+Print Assumptions NegativeWitnesses.fixed_memory_zone_of_bases_extra_bit_satisfies_spec.
+Print Assumptions NegativeWitnesses.fixed_memory_zone_of_bases_extra_bit_witness.
 Print Assumptions NegativeWitnesses.refute_buggy_lmap_add_binding_exact_multibase.
 Print Assumptions NegativeWitnesses.fixed_lmap_add_binding_exact_multibase_satisfies_spec.
 Print Assumptions NegativeWitnesses.fixed_lmap_add_binding_exact_multibase_witness.
 Print Assumptions NegativeWitnesses.refute_buggy_locations_overlaps_partial_prefix.
 Print Assumptions NegativeWitnesses.fixed_locations_overlaps_partial_prefix_satisfies_spec.
 Print Assumptions NegativeWitnesses.fixed_locations_overlaps_partial_prefix_witness.
-Print Assumptions NegativeWitnesses.refute_buggy_lmap_bitwise_find_bottom_top_zone.
-Print Assumptions NegativeWitnesses.fixed_lmap_bitwise_find_bottom_top_zone_satisfies_spec.
-Print Assumptions NegativeWitnesses.refute_buggy_lmap_bitwise_add_binding_bottom_top_zone.
-Print Assumptions NegativeWitnesses.fixed_lmap_bitwise_add_binding_bottom_top_zone_satisfies_spec.
-Print Assumptions NegativeWitnesses.refute_buggy_lmap_paste_offsetmap_invalid_not_bottom.
-Print Assumptions NegativeWitnesses.fixed_lmap_paste_offsetmap_invalid_not_bottom_satisfies_spec.
-Print Assumptions NegativeWitnesses.fixed_lmap_paste_offsetmap_agrees_with_add_binding.
+Print Assumptions NegativeWitnesses.refute_buggy_lmap_bitwise_bottom_top_zone_find.
+Print Assumptions NegativeWitnesses.fixed_lmap_bitwise_bottom_top_zone_find_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_lmap_bitwise_bottom_top_zone_add.
+Print Assumptions NegativeWitnesses.fixed_lmap_bitwise_bottom_top_zone_add_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_lmap_paste_all_invalid_unchanged.
+Print Assumptions NegativeWitnesses.fixed_lmap_paste_all_invalid_unchanged_satisfies_spec.
+Print Assumptions NegativeWitnesses.fixed_lmap_paste_all_invalid_unchanged_agrees_with_add_binding.
+Print Assumptions NegativeWitnesses.refute_buggy_lmap_merge_into_top.
+Print Assumptions NegativeWitnesses.fixed_lmap_merge_into_top_satisfies_spec.
+Print Assumptions NegativeWitnesses.fixed_lmap_merge_into_top_witness.
+Print Assumptions NegativeWitnesses.refute_buggy_lmap_paste_size0_garbled_dst.
+Print Assumptions NegativeWitnesses.fixed_lmap_paste_size0_garbled_dst_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_lmap_bitwise_is_included_fast_path.
+Print Assumptions NegativeWitnesses.fixed_lmap_bitwise_is_included_fast_path_satisfies_spec.
+Print Assumptions NegativeWitnesses.fixed_lmap_bitwise_is_included_fast_path_witness.
+Print Assumptions NegativeWitnesses.fixed_lmap_bitwise_add_binding_loc_exact_imprecise_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_lmap_bitwise_add_binding_loc_exact_imprecise.
+Print Assumptions NegativeWitnesses.refute_buggy_base_offset_for_validity_bitfield_false.
+Print Assumptions NegativeWitnesses.fixed_base_offset_for_validity_bitfield_false_satisfies_spec.
+Print Assumptions NegativeWitnesses.fixed_base_offset_for_validity_bitfield_false_witness.
+Print Assumptions NegativeWitnesses.refute_buggy_lmap_write_empty_base.
+Print Assumptions NegativeWitnesses.fixed_lmap_write_empty_base_satisfies_spec.
 
 (** ========================================================================= *)
 (** Native OCaml + Zarith_shim extraction directives                          *)
