@@ -12,10 +12,10 @@ From SymbolicLocsVerified Require
 (** ========================================================================= *)
 (** Axiom audit: every top-level Theorem of the symbolic-locations files.     *)
 (** SymLocTypes (20), SymLocState (34), SymLocDomain (37), SymLocApi (18), SymLocCompCertBridge (33), NegativeWitnesses (24) = 166 theorems.
-    Classes: every theorem outside SymLocCompCertBridge.v must print
-    "Closed under the global context"; SymLocCompCertBridge.v theorems may
-    only use the 4 standard Stdlib.Reals axioms and the CompCert Events
-    parameters (Events.external_functions_sem, Events.inline_assembly_sem). *)
+    Classes: a theorem is closed under the global context, or uses only the
+    4 standard Stdlib.Reals axioms that the Flocq-based concretization of
+    abstract values brings in; SymLocCompCertBridge.v may also use the
+    CompCert Events parameters (Events.external_functions_sem, Events.inline_assembly_sem). *)
 (** ========================================================================= *)
 
 (* SymLocTypes (20 theorems) *)
