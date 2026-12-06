@@ -143,6 +143,48 @@ Proof.
   - eapply op_incl_sound; [exact A3 | exact B3 | exact H3 | exact G3].
 Qed.
 
+Definition rstate_narrow (a b : rstate) : rstate :=
+  match a, b with
+  | RBot, _ | _, RBot => RBot
+  | RSt t1 m1 o1, RSt t2 m2 o2 =>
+      match rm_narrow m1 m2, op_narrow o1 o2 with
+      | RMBottom, _ | _, None => RBot
+      | m', Some o' => RSt (TransferStmt.tm_narrow t1 t2) m' o'
+      end
+  end.
+
+Theorem rstate_narrow_wf : forall a b, wf_rst a -> wf_rst b -> wf_rst (rstate_narrow a b).
+Proof.
+  intros [| t1 m1 o1] [| t2 m2 o2] Wa Wb; cbn [rstate_narrow]; try exact I.
+  destruct Wa as (A1 & A2 & A3), Wb as (B1 & B2 & B3).
+  pose proof (rm_narrow_wf m1 m2 A2 B2) as Wm.
+  destruct (rm_narrow m1 m2) as [| | nb bl dead].
+  - exact I.
+  - destruct (op_narrow o1 o2) as [o'|] eqn:Eo; [|exact I].
+    split; [apply TransferStmt.tm_narrow_wf; assumption
+           | split; [exact Wm | exact (op_narrow_wf o1 o2 o' A3 B3 Eo)]].
+  - destruct (op_narrow o1 o2) as [o'|] eqn:Eo; [|exact I].
+    split; [apply TransferStmt.tm_narrow_wf; assumption
+           | split; [exact Wm | exact (op_narrow_wf o1 o2 o' A3 B3 Eo)]].
+Qed.
+
+Theorem rstate_narrow_sound : forall a b le m,
+  wf_rst a -> wf_rst b ->
+  gamma_rst a le m -> gamma_rst b le m ->
+  gamma_rst (rstate_narrow a b) le m.
+Proof.
+  intros [| t1 m1 o1] [| t2 m2 o2] le m Wa Wb Ga Gb; cbn [rstate_narrow]; try contradiction.
+  destruct Wa as (A1 & A2 & A3), Wb as (B1 & B2 & B3).
+  destruct Ga as (Ga1 & Ga2 & Ga3), Gb as (Gb1 & Gb2 & Gb3).
+  pose proof (rm_narrow_sound m1 m2 m A2 B2 Ga2 Gb2) as Gm.
+  destruct (op_narrow_sound o1 o2 le A3 B3 Ga3 Gb3) as (o' & Eo & Go).
+  rewrite Eo.
+  destruct (rm_narrow m1 m2) as [| | nb bl dead].
+  - contradiction.
+  - split; [apply TransferStmt.tm_narrow_sound; assumption | split; [exact Gm | exact Go]].
+  - split; [apply TransferStmt.tm_narrow_sound; assumption | split; [exact Gm | exact Go]].
+Qed.
+
 (** ========================================================================= *)
 (** Section 2: Abstract outcomes                                              *)
 (** ========================================================================= *)
@@ -403,7 +445,8 @@ Definition store_val (ax : actx) (ty1 : type) (full : bool) (p : acv) (d : bool)
       if full
       then rm_store chunk (sg_of_type ty1) p (mk_cvou (mk_v_flags d false) cv) mem
       else rm_havoc mem
-  | By_copy => if full then rm_kill p (sizeof (ax_cenv ax) ty1) mem else rm_havoc mem
+  | By_copy =>
+      if full then rm_copy_slice cv p (sizeof (ax_cenv ax) ty1) mem else rm_havoc mem
   | _ => rm_havoc mem
   end.
 
@@ -414,7 +457,7 @@ Proof.
   destruct (access_mode ty1); try (apply rm_havoc_wf; exact W);
     destruct full; try (apply rm_havoc_wf; exact W).
   - apply rm_store_wf; [exact Wc | exact W].
-  - apply rm_kill_wf; exact W.
+  - apply rm_copy_slice_wf; exact W.
 Qed.
 
 Lemma storev_store : forall chunk m b ofs v m',
@@ -457,11 +500,11 @@ Proof.
     + intros N. destruct d; [exact Hv | destruct Hv; [contradiction | assumption]].
     + intros _ b0 o0 _ Hin. exact Hin.
   - rewrite Am.
-    eapply rm_kill_sound; [exact Wp | exact G | exact Gp | exact Fr|].
-    intros chunk b0 o0 Hd. eapply Mem.load_storebytes_other; [exact Sb|].
-    rewrite (Mem.loadbytes_length _ _ _ _ _ Lb).
-    rewrite Z2Nat.id by (pose proof (sizeof_pos (ax_cenv ax) ty1); lia).
-    destruct Hd as [Hd | [Hd | Hd]]; auto.
+    assert (Gsrc : gcv cv (CvalTypes.CCPtr (Z.pos b') (Ptrofs.unsigned ofs'))).
+    { unfold rvs in Hv. destruct d; [exact Hv | destruct Hv as [Hd | Hv]; [discriminate Hd | exact Hv]]. }
+    eapply rm_copy_slice_sound;
+      [exact Wc | exact Wp | exact W | exact G | exact Gsrc | exact Gp
+      | pose proof (sizeof_pos (ax_cenv ax) ty1); lia | exact Lb | exact Sb].
 Qed.
 
 Definition rt_assign (ax : actx) (site : Z) (a1 a2 : expr) (st : rstate)
@@ -1104,10 +1147,56 @@ Proof.
   split; [exact G1 | split; [exact G2 | apply goct_top]].
 Qed.
 
+(** Bounded descending narrowing phase after widening stabilizes:
+    each narrowed candidate is accepted only if it still includes [entry]
+    and remains a post-fixpoint of [step], so soundness needs no
+    monotonicity hypothesis on [step]. *)
+Fixpoint loop_narrow (step : rstate -> rstate) (entry : rstate) (fuel : nat) (inv : rstate)
+    {struct fuel} : rstate :=
+  match fuel with
+  | O => inv
+  | S k =>
+      let cand := rstate_narrow inv (rst_join entry (step inv)) in
+      if rst_incl entry cand && rst_incl (step cand) cand then
+        if rst_incl inv cand then inv else loop_narrow step entry k cand
+      else inv
+  end.
+
+Lemma loop_narrow_wf : forall step entry fuel inv,
+  (forall x, wf_rst x -> wf_rst (step x)) -> wf_rst entry -> wf_rst inv ->
+  wf_rst (loop_narrow step entry fuel inv).
+Proof.
+  intros step entry fuel. induction fuel as [| k IH]; intros inv Hs We Wi;
+    cbn [loop_narrow]; [exact Wi|].
+  set (cand := rstate_narrow inv (rst_join entry (step inv))).
+  assert (Wc : wf_rst cand)
+    by (apply rstate_narrow_wf; [exact Wi | apply rst_join_wf; [exact We | apply Hs; exact Wi]]).
+  destruct (rst_incl entry cand && rst_incl (step cand) cand); [|exact Wi].
+  destruct (rst_incl inv cand); [exact Wi | apply IH; assumption].
+Qed.
+
+Lemma loop_narrow_ge : forall step entry fuel inv le m,
+  (forall x, wf_rst x -> wf_rst (step x)) -> wf_rst entry -> wf_rst inv ->
+  gamma_rst entry le m -> gamma_rst inv le m ->
+  gamma_rst (loop_narrow step entry fuel inv) le m.
+Proof.
+  intros step entry fuel. induction fuel as [| k IH]; intros inv le m Hs We Wi Ge Gi;
+    cbn [loop_narrow]; [exact Gi|].
+  set (cand := rstate_narrow inv (rst_join entry (step inv))).
+  assert (Wc : wf_rst cand)
+    by (apply rstate_narrow_wf; [exact Wi | apply rst_join_wf; [exact We | apply Hs; exact Wi]]).
+  destruct (rst_incl entry cand && rst_incl (step cand) cand) eqn:Hok; [|exact Gi].
+  apply andb_prop in Hok. destruct Hok as [He _].
+  destruct (rst_incl inv cand); [exact Gi|].
+  apply IH; [exact Hs | exact We | exact Wc | exact Ge|].
+  eapply rst_incl_sound; [exact We | exact Wc | exact He | exact Ge].
+Qed.
+
 Definition loop_inv (step : rstate -> rstate) (h : list Z) (n delay : nat) (I : rstate)
     : rstate :=
   let H0 := loop_search step h n delay I in
-  if rst_incl (step H0) H0 then H0 else loop_search step h n O (drop_oct H0).
+  let H1 := if rst_incl (step H0) H0 then H0 else loop_search step h n O (drop_oct H0) in
+  if rst_incl (step H1) H1 then loop_narrow step I 4%nat H1 else H1.
 
 Lemma loop_inv_wf : forall step h n delay I,
   (forall x, wf_rst x -> wf_rst (step x)) -> wf_rst I ->
@@ -1115,8 +1204,14 @@ Lemma loop_inv_wf : forall step h n delay I,
 Proof.
   intros step h n delay I Hs W. unfold loop_inv. cbv zeta.
   assert (W0 : wf_rst (loop_search step h n delay I)) by (apply loop_search_wf; assumption).
-  destruct (rst_incl _ _); [exact W0|].
-  apply loop_search_wf; [exact Hs | apply drop_oct_wf; exact W0].
+  set (H1 := if rst_incl (step (loop_search step h n delay I)) (loop_search step h n delay I)
+             then loop_search step h n delay I
+             else loop_search step h n O (drop_oct (loop_search step h n delay I))).
+  assert (W1 : wf_rst H1).
+  { subst H1. destruct (rst_incl _ _); [exact W0|].
+    apply loop_search_wf; [exact Hs | apply drop_oct_wf; exact W0]. }
+  destruct (rst_incl (step H1) H1); [|exact W1].
+  apply loop_narrow_wf; assumption.
 Qed.
 
 Lemma loop_inv_ge : forall step h n delay I le m,
@@ -1127,8 +1222,17 @@ Proof.
   assert (W0 : wf_rst (loop_search step h n delay I)) by (apply loop_search_wf; assumption).
   assert (G0 : gamma_rst (loop_search step h n delay I) le m)
     by (apply loop_search_ge; assumption).
-  destruct (rst_incl _ _); [exact G0|].
-  apply loop_search_ge; [exact Hs | apply drop_oct_wf; exact W0 | apply drop_oct_ge; exact G0].
+  set (H1 := if rst_incl (step (loop_search step h n delay I)) (loop_search step h n delay I)
+             then loop_search step h n delay I
+             else loop_search step h n O (drop_oct (loop_search step h n delay I))).
+  assert (W1 : wf_rst H1).
+  { subst H1. destruct (rst_incl _ _); [exact W0|].
+    apply loop_search_wf; [exact Hs | apply drop_oct_wf; exact W0]. }
+  assert (G1 : gamma_rst H1 le m).
+  { subst H1. destruct (rst_incl _ _); [exact G0|].
+    apply loop_search_ge; [exact Hs | apply drop_oct_wf; exact W0 | apply drop_oct_ge; exact G0]. }
+  destruct (rst_incl (step H1) H1); [|exact G1].
+  apply loop_narrow_ge; assumption.
 Qed.
 
 Definition lc (o : rout) : rstate := rst_join (ro_norm o) (ro_cont o).

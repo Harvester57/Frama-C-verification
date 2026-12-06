@@ -27,7 +27,7 @@ From Stdlib Require Import ZArith List Bool Lia.
 From compcert.lib Require Import Coqlib Maps Integers.
 From compcert.common Require Import AST Values Memory Globalenvs.
 From compcert.cfrontend Require Import Ctypes Cop Clight.
-From IvalVerified Require IvalSpec.
+From IvalVerified Require IvalSpec IvalArith.
 From OctagonsVerified Require OctTypes OctDiamond OctLattice OctTransfer.
 From ModelVerified Require Import ModelTypes.
 From CvalueVerified Require CvalTypes CvalSpec CvalLattice CvalCompCertBridge.
@@ -190,7 +190,9 @@ Proof.
 Qed.
 
 Definition op_lin (x y : ident) (c : Z) (oc : oct) : oct :=
-  if int_only_b oc then
+  if c =? 0 then
+    if Pos.eqb x y then oc else op_copy x y oc
+  else if int_only_b oc then
     match OctTransfer.oct_assign_int_checked true 32 true (Z.pos x) (Z.pos y) false c oc with
     | OctTypes.OVal st' => st'
     | OctTypes.OBot => op_forget x oc
@@ -200,10 +202,12 @@ Definition op_lin (x y : ident) (c : Z) (oc : oct) : oct :=
 Lemma op_lin_wf : forall x y c oc, wf_oct oc -> wf_oct (op_lin x y c oc).
 Proof.
   intros x y c oc W. unfold op_lin.
-  destruct (int_only_b oc); [|apply op_forget_wf; exact W].
-  destruct (OctTransfer.oct_assign_int_checked true 32 true (Z.pos x) (Z.pos y) false c oc)
-    as [| st'] eqn:E; [apply op_forget_wf; exact W|].
-  eapply OctTransfer.oct_assign_int_checked_wf; [exact W | exact E].
+  destruct (c =? 0).
+  - destruct (Pos.eqb x y); [exact W | apply op_copy_wf; exact W].
+  - destruct (int_only_b oc); [|apply op_forget_wf; exact W].
+    destruct (OctTransfer.oct_assign_int_checked true 32 true (Z.pos x) (Z.pos y) false c oc)
+      as [| st'] eqn:E; [apply op_forget_wf; exact W|].
+    eapply OctTransfer.oct_assign_int_checked_wf; [exact W | exact E].
 Qed.
 
 Lemma op_lin_sound : forall x y c oc le iy,
@@ -211,13 +215,21 @@ Lemma op_lin_sound : forall x y c oc le iy,
   goct (op_lin x y c oc) (PTree.set x (Vint (Int.repr (Int.signed iy + c))) le).
 Proof.
   intros x y c oc le iy W G Hy. unfold op_lin.
-  destruct (int_only_b oc) eqn:IO; [|apply op_forget_sound; assumption].
-  apply int_only_b_sound in IO.
-  destruct (OctTransfer.oct_assign_int_checked_sound_discrete true 32 true (Z.pos x)
-              (Z.pos y) false c oc (tenv le) ltac:(lia) W IO G) as (st' & E & G').
-  rewrite E. apply goct_set. cbn zeta in G'.
-  rewrite (tenv_pos _ _ _ Hy) in G'. cbn [tenv1].
-  rewrite CvalCompCertBridge.int_signed_repr_z_cast. exact G'.
+  destruct (Z.eqb_spec c 0) as [-> | Hc].
+  - rewrite Z.add_0_r, Int.repr_signed.
+    destruct (Pos.eqb_spec x y) as [<- | Hxy].
+    + unfold goct in *. eapply gamma_oct_int_ext; [|exact G].
+      intros z. rewrite tenv_set. unfold OctTransfer.env_update_Z.
+      destruct (Z.eqb_spec z (Z.pos x)) as [-> | Hne]; [|reflexivity].
+      rewrite (tenv_pos _ _ _ Hy). reflexivity.
+    + apply op_copy_sound; assumption.
+  - destruct (int_only_b oc) eqn:IO; [|apply op_forget_sound; assumption].
+    apply int_only_b_sound in IO.
+    destruct (OctTransfer.oct_assign_int_checked_sound_discrete true 32 true (Z.pos x)
+                (Z.pos y) false c oc (tenv le) ltac:(lia) W IO G) as (st' & E & G').
+    rewrite E. apply goct_set. cbn zeta in G'.
+    rewrite (tenv_pos _ _ _ Hy) in G'. cbn [tenv1].
+    rewrite CvalCompCertBridge.int_signed_repr_z_cast. exact G'.
 Qed.
 
 Inductive lin : Type :=
@@ -642,12 +654,121 @@ Proof.
 Qed.
 
 (** ========================================================================= *)
-(** Section 5: Lattice                                                        *)
+(** Section 5: Relational evaluation of [x + y] and [x - y]                   *)
+(** ========================================================================= *)
+
+Definition itv_to_si_cval (t : IvalSpec.itv) : option acv :=
+  let t' := IvalArith.cast 32 true t in
+  if ord_ok (IvalSpec.min t') (IvalSpec.max t') then
+    Some (EvalExprs.rng_cval (IvalSpec.min t') (IvalSpec.max t'))
+  else None.
+
+Lemma itv_to_si_cval_wf : forall t c, itv_to_si_cval t = Some c -> wfc c.
+Proof.
+  intros t c H. unfold itv_to_si_cval in H.
+  destruct (ord_ok (IvalSpec.min (IvalArith.cast 32 true t))
+              (IvalSpec.max (IvalArith.cast 32 true t))) eqn:O; [|discriminate H].
+  injection H as <-. apply EvalExprs.rng_cval_wf. apply ord_ok_sound. exact O.
+Qed.
+
+Lemma itv_to_si_cval_sound : forall t z c,
+  IvalSpec.wf t -> IvalSpec.gamma t z -> itv_to_si_cval t = Some c ->
+  gcc true c (Vint (Int.repr z)).
+Proof.
+  intros t z c Wt G H. unfold itv_to_si_cval in H.
+  destruct (ord_ok (IvalSpec.min (IvalArith.cast 32 true t))
+              (IvalSpec.max (IvalArith.cast 32 true t))) eqn:O; [|discriminate H].
+  injection H as <-.
+  pose proof (IvalArith.cast_sound 32 true t ltac:(lia) Wt z G) as (A1 & A2 & _).
+  unfold CvalCompCertBridge.gamma_cc_val.
+  rewrite CvalCompCertBridge.int_signed_repr_z_cast.
+  apply EvalExprs.rng_cval_g; assumption.
+Qed.
+
+Definition op_eval_add (x y : ident) (oc : oct) : option acv :=
+  if int_only_b oc then
+    match OctTransfer.oct_eval_add (Z.pos x) (Z.pos y) OctTypes.VKInt oc with
+    | OctTypes.OVInt t => itv_to_si_cval t
+    | OctTypes.OVFloat _ => None
+    end
+  else None.
+
+Definition op_eval_sub (x y : ident) (oc : oct) : option acv :=
+  if int_only_b oc then
+    match OctTransfer.oct_eval_sub (Z.pos x) (Z.pos y) OctTypes.VKInt oc with
+    | OctTypes.OVInt t => itv_to_si_cval t
+    | OctTypes.OVFloat _ => None
+    end
+  else None.
+
+Theorem op_eval_add_wf : forall x y oc c,
+  wf_oct oc -> op_eval_add x y oc = Some c -> wfc c.
+Proof.
+  intros x y oc c W H. unfold op_eval_add in H.
+  destruct (int_only_b oc); [|discriminate H].
+  destruct (OctTransfer.oct_eval_add (Z.pos x) (Z.pos y) OctTypes.VKInt oc) as [t | f];
+    [eapply itv_to_si_cval_wf; exact H | discriminate H].
+Qed.
+
+Theorem op_eval_sub_wf : forall x y oc c,
+  wf_oct oc -> op_eval_sub x y oc = Some c -> wfc c.
+Proof.
+  intros x y oc c W H. unfold op_eval_sub in H.
+  destruct (int_only_b oc); [|discriminate H].
+  destruct (OctTransfer.oct_eval_sub (Z.pos x) (Z.pos y) OctTypes.VKInt oc) as [t | f];
+    [eapply itv_to_si_cval_wf; exact H | discriminate H].
+Qed.
+
+Theorem op_eval_add_sound : forall x y oc le i1 i2 c,
+  wf_oct oc -> goct oc le ->
+  le ! x = Some (Vint i1) -> le ! y = Some (Vint i2) ->
+  op_eval_add x y oc = Some c ->
+  gcc true c (Vint (Int.add i1 i2)).
+Proof.
+  intros x y oc le i1 i2 c W G Hx Hy H. unfold op_eval_add in H.
+  destruct (int_only_b oc) eqn:IO; [|discriminate H].
+  apply int_only_b_sound in IO.
+  destruct (OctTransfer.oct_eval_add_sound_discrete (Z.pos x) (Z.pos y) oc (tenv le) W IO G)
+    as (t & E & Gt).
+  pose proof (proj1 (OctTransfer.oct_eval_add_wf (Z.pos x) (Z.pos y) OctTypes.VKInt oc W)) as Wt.
+  rewrite E in H, Wt. cbn [OctTypes.wf_oct_val] in Wt.
+  rewrite (tenv_pos _ _ _ Hx), (tenv_pos _ _ _ Hy) in Gt. cbn [tenv1] in Gt.
+  rewrite Int.add_signed. eapply itv_to_si_cval_sound; eassumption.
+Qed.
+
+Theorem op_eval_sub_sound : forall x y oc le i1 i2 c,
+  wf_oct oc -> goct oc le ->
+  le ! x = Some (Vint i1) -> le ! y = Some (Vint i2) ->
+  op_eval_sub x y oc = Some c ->
+  gcc true c (Vint (Int.sub i1 i2)).
+Proof.
+  intros x y oc le i1 i2 c W G Hx Hy H. unfold op_eval_sub in H.
+  destruct (int_only_b oc) eqn:IO; [|discriminate H].
+  apply int_only_b_sound in IO.
+  destruct (OctTransfer.oct_eval_sub_sound_discrete (Z.pos x) (Z.pos y) oc (tenv le) W IO G)
+    as (t & E & Gt).
+  pose proof (proj1 (OctTransfer.oct_eval_sub_wf (Z.pos x) (Z.pos y) OctTypes.VKInt oc W)) as Wt.
+  rewrite E in H, Wt. cbn [OctTypes.wf_oct_val] in Wt.
+  rewrite (tenv_pos _ _ _ Hx), (tenv_pos _ _ _ Hy) in Gt. cbn [tenv1] in Gt.
+  rewrite Int.sub_signed. eapply itv_to_si_cval_sound; eassumption.
+Qed.
+
+(** ========================================================================= *)
+(** Section 6: Lattice                                                        *)
 (** ========================================================================= *)
 
 Definition op_join (a b : oct) : oct := OctLattice.oct_join true a b.
 
-Definition op_widen (hints : list Z) (a b : oct) : oct := OctLattice.oct_widen true hints a b.
+(** Widening passes [infer_itvs = false] so that pairs absent from one
+    side are dropped rather than re-synthesized from intervals, ensuring
+    ascending-chain termination under [op_incl]. *)
+Definition op_widen (hints : list Z) (a b : oct) : oct := OctLattice.oct_widen false hints a b.
+
+Definition op_narrow (a b : oct) : option oct :=
+  match OctLattice.oct_narrow a b with
+  | OctTypes.OVal st' => Some st'
+  | OctTypes.OBot => None
+  end.
 
 Definition op_incl (a b : oct) : bool := OctLattice.oct_is_included a b.
 
@@ -656,6 +777,14 @@ Proof. intros a b. apply OctLattice.oct_join_wf. Qed.
 
 Lemma op_widen_wf : forall h a b, wf_oct a -> wf_oct b -> wf_oct (op_widen h a b).
 Proof. intros h a b. apply OctLattice.oct_widen_wf. Qed.
+
+Theorem op_narrow_wf : forall a b c,
+  wf_oct a -> wf_oct b -> op_narrow a b = Some c -> wf_oct c.
+Proof.
+  intros a b c Wa Wb H. unfold op_narrow in H.
+  destruct (OctLattice.oct_narrow a b) as [| st'] eqn:E; [discriminate H|].
+  injection H as <-. exact (OctLattice.oct_narrow_wf a b st' Wa Wb E).
+Qed.
 
 Theorem op_join_sound : forall a b le,
   wf_oct a -> wf_oct b -> goct a le \/ goct b le -> goct (op_join a b) le.
@@ -671,6 +800,19 @@ Proof.
   intros h a b le Wa Wb H. unfold goct, op_widen. apply OctLattice.gamma_oct_int_iff.
   apply OctLattice.oct_widen_sound; [exact Wa | exact Wb |].
   destruct H as [H | H]; [left | right]; apply OctLattice.gamma_oct_int_iff; exact H.
+Qed.
+
+Theorem op_narrow_sound : forall a b le,
+  wf_oct a -> wf_oct b -> goct a le -> goct b le ->
+  exists c, op_narrow a b = Some c /\ goct c le.
+Proof.
+  intros a b le Wa Wb Ga Gb. unfold op_narrow, goct in *.
+  destruct (OctLattice.oct_narrow_sound a b Wa Wb (fun v => OctTypes.CVInt (tenv le v)))
+    as (st' & E & G').
+  - apply OctLattice.gamma_oct_int_iff. exact Ga.
+  - apply OctLattice.gamma_oct_int_iff. exact Gb.
+  - rewrite E. exists st'. split; [reflexivity|].
+    apply OctLattice.gamma_oct_int_iff. exact G'.
 Qed.
 
 Theorem op_incl_sound : forall a b le,
