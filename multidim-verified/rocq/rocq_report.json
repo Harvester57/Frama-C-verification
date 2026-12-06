@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 31.943,
+  "build_time_seconds": 32.083,
   "multidim_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -278,8 +278,8 @@
       "upstream_lines": "228",
       "has_refutation": true,
       "diff_report_id": "bug_multidim_union_padding",
-      "live_status": "not_checked_no_diff_report",
-      "category": null,
+      "live_status": "confirmed_live",
+      "category": "soundness",
       "refutations": [
         "refute_raw_union_padding"
       ],
@@ -298,8 +298,8 @@
       "upstream_lines": "166-184,224-240",
       "has_refutation": true,
       "diff_report_id": "bug_multidim_unsigned_wrap_bound",
-      "live_status": "not_checked_no_diff_report",
-      "category": null,
+      "live_status": "confirmed_live",
+      "category": "soundness",
       "refutations": [
         "refute_bound_unsigned_wrap",
         "refute_bound_unsigned_wrap_incr"
@@ -318,8 +318,8 @@
       "upstream_lines": "96-115",
       "has_refutation": true,
       "diff_report_id": "bug_multidim_pointer_index_range",
-      "live_status": "not_checked_no_diff_report",
-      "category": null,
+      "live_status": "confirmed_live",
+      "category": "soundness",
       "refutations": [
         "refute_add_index_out_of_range"
       ],
@@ -339,8 +339,8 @@
       "upstream_lines": "515-518",
       "has_refutation": true,
       "diff_report_id": "bug_multidim_partition_empty_crash",
-      "live_status": "not_checked_no_diff_report",
-      "category": null,
+      "live_status": "confirmed_live",
+      "category": "crash",
       "refutations": [
         "refute_empty_segmentation"
       ],
@@ -360,7 +360,7 @@
       "upstream_lines": "250-262",
       "has_refutation": true,
       "diff_report_id": null,
-      "live_status": "not_checked_no_diff_report",
+      "live_status": "no_diff_report_entry",
       "category": null,
       "refutations": [
         "refute_weak_erase_array_bounds"
@@ -386,62 +386,131 @@
       "id": "bug_multidim_copy_loses_referers",
       "upstream_file": "src/plugins/eva/domains/multidim/cell_memory.ml",
       "upstream_lines": "310-343,626-637",
-      "live_status": "not_checked_no_diff_report",
-      "category": null
+      "live_status": "confirmed_live",
+      "category": "soundness"
     },
     {
       "id": "bug_multidim_unsigned_wrap_incr",
       "upstream_file": "src/plugins/eva/domains/multidim/cell_memory.ml",
       "upstream_lines": "234-249",
-      "live_status": "not_checked_no_diff_report",
-      "category": null
+      "live_status": "confirmed_live",
+      "category": "soundness"
     },
     {
       "id": "bug_multidim_scope_drops_referers",
       "upstream_file": "src/plugins/eva/domains/multidim/cell_memory.ml",
       "upstream_lines": "212-217,741-747",
-      "live_status": "not_checked_no_diff_report",
-      "category": null
+      "live_status": "confirmed_live",
+      "category": "soundness"
     },
     {
       "id": "bug_multidim_oracle_addrof_crash",
       "upstream_file": "src/plugins/eva/domains/multidim/cell_oracle.ml",
       "upstream_lines": "42-45",
-      "live_status": "not_checked_no_diff_report",
-      "category": null
+      "live_status": "confirmed_live",
+      "category": "crash"
     },
     {
       "id": "bug_multidim_linearity_addrof",
       "upstream_file": "src/plugins/eva/domains/multidim/segmentation.ml",
       "upstream_lines": "137-160",
-      "live_status": "not_checked_no_diff_report",
-      "category": null
+      "live_status": "confirmed_live",
+      "category": "soundness"
     },
     {
       "id": "bug_multidim_memexec_stale_bounds",
       "upstream_file": "src/plugins/eva/domains/multidim/cell_memory.ml",
       "upstream_lines": "774-780",
-      "live_status": "not_checked_no_diff_report",
-      "category": null
+      "live_status": "confirmed_live",
+      "category": "soundness"
     }
   ],
   "diff_report": {
-    "present": false,
-    "path": "../diff/diff_report.json"
+    "present": true,
+    "path": "../diff/diff_report.json",
+    "schema_version": 1,
+    "status": "passed",
+    "passed": true,
+    "frama_c_version": "34.0~beta",
+    "known_bug_ids": [
+      "bug_multidim_copy_loses_referers",
+      "bug_multidim_linearity_addrof",
+      "bug_multidim_memexec_stale_bounds",
+      "bug_multidim_oracle_addrof_crash",
+      "bug_multidim_partition_empty_crash",
+      "bug_multidim_pointer_index_range",
+      "bug_multidim_scope_drops_referers",
+      "bug_multidim_union_padding",
+      "bug_multidim_unsigned_wrap_bound",
+      "bug_multidim_unsigned_wrap_incr"
+    ],
+    "known_bugs_reproduced_live": [
+      "bug_multidim_copy_loses_referers",
+      "bug_multidim_linearity_addrof",
+      "bug_multidim_memexec_stale_bounds",
+      "bug_multidim_oracle_addrof_crash",
+      "bug_multidim_partition_empty_crash",
+      "bug_multidim_pointer_index_range",
+      "bug_multidim_scope_drops_referers",
+      "bug_multidim_union_padding",
+      "bug_multidim_unsigned_wrap_bound",
+      "bug_multidim_unsigned_wrap_incr"
+    ],
+    "rejected_candidate_ids": [
+      "cand_multidim_bound_variable_written_indirectly",
+      "cand_multidim_degenerate_partition_hints",
+      "cand_multidim_disjunctive_invariants",
+      "cand_multidim_initialized_claims",
+      "cand_multidim_narrow_unsigned_index_wrap",
+      "cand_multidim_segment_limit_below_three",
+      "cand_multidim_typ_compatible_reinterpretation"
+    ],
+    "documented_precondition_ids": [],
+    "multidim_core": {
+      "section": "part_e_multidim_core",
+      "available": true,
+      "status": "passed",
+      "checks": 110280,
+      "soundness_failures": 0,
+      "crashes": 0,
+      "failure_samples": 0
+    },
+    "framac": {
+      "catalogued_defects": 10,
+      "catalogued_defects_not_reproduced": 0,
+      "catalogued_defects_where_multidim_core_fails": 0,
+      "control_run_failures": 0,
+      "crashes": 0,
+      "failures_also_in_control_run": 0,
+      "failures_attributed_to_known_bugs": 779,
+      "failures_not_in_control_run": 779,
+      "failures_unexplained": 0,
+      "oracle_programs_with_failures": 3
+    },
+    "top_level_keys": [
+      "config",
+      "documented_preconditions",
+      "frama_c_version",
+      "framac",
+      "framac_attributed_samples",
+      "framac_control_failure_samples",
+      "framac_unexplained_samples",
+      "known_bugs",
+      "multidim_core_failure_samples",
+      "ocaml_version",
+      "part_a_oracle",
+      "part_b_live_multidim",
+      "part_d_direct_calls",
+      "part_e_multidim_core",
+      "passed",
+      "random_cases",
+      "rejected_candidates",
+      "schema_version",
+      "seed",
+      "status"
+    ]
   },
-  "notes": [
-    "differential report not found: ../diff/diff_report.json (live classification not cross-checked)",
-    "classified as a live defect, not confirmed by diff_report.json: bug_raw_union_padding (diff=bug_multidim_union_padding: diff_report.json absent)",
-    "classified as a live defect, not confirmed by diff_report.json: bug_bound_unsigned_wrap (diff=bug_multidim_unsigned_wrap_bound: diff_report.json absent)",
-    "classified as a live defect, not confirmed by diff_report.json: bug_add_index_out_of_range (diff=bug_multidim_pointer_index_range: diff_report.json absent)",
-    "classified as a live defect, not confirmed by diff_report.json: bug_empty_segmentation (diff=bug_multidim_partition_empty_crash: diff_report.json absent)",
-    "classified as a live defect, not confirmed by diff_report.json: LIVE bug_multidim_copy_loses_referers (diff_report.json absent)",
-    "classified as a live defect, not confirmed by diff_report.json: LIVE bug_multidim_unsigned_wrap_incr (diff_report.json absent)",
-    "classified as a live defect, not confirmed by diff_report.json: LIVE bug_multidim_scope_drops_referers (diff_report.json absent)",
-    "classified as a live defect, not confirmed by diff_report.json: LIVE bug_multidim_oracle_addrof_crash (diff_report.json absent)",
-    "classified as a live defect, not confirmed by diff_report.json: LIVE bug_multidim_linearity_addrof (diff_report.json absent)",
-    "classified as a live defect, not confirmed by diff_report.json: LIVE bug_multidim_memexec_stale_bounds (diff_report.json absent)"
-  ],
+  "notes": [],
   "compcert_bridge": {
     "mode": "upstream_coq_compcert_3_18_clight_bigstep",
     "upstream_reference": "coq-compcert 3.18 (compcert.lib.Integers, compcert.common.Values, Memory, Memdata, Globalenvs, Events, compcert.cfrontend.Clight, ClightBigstep, Cop, Ctypes)",
