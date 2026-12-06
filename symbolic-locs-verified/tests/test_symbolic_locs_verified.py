@@ -270,6 +270,21 @@ ALLOWED_REALS_AXIOMS: tuple[str, ...] = (
 # Modules the extracted code may reference without defining them.
 EXTERNAL_OCAML_MODULES: frozenset[str] = frozenset({"Stdlib", "Zarith_shim", "Float_shim", "Int32", "Int64"})
 
+# Pruning stubs of Extract.v for standard-library helpers the model never calls:
+# none of these bodies may occur in the extracted code.
+INEXACT_EXTRACTION_STUBS: tuple[str, ...] = (
+    "(fun a -> (a, a))",
+    "(fun _ _ p -> p)",
+    "(fun _ x _ -> x)",
+    "(fun x -> x)",
+    "(fun _ -> 0)",
+)
+
+# Stub bodies whose text is also that of a legitimate case arm (a branch of a
+# comparison or of N's zero case): they may occur only alone on a line, as an
+# argument of a case function, never applied to a value.
+STUBS_SHARED_WITH_CASE_ARMS: tuple[str, ...] = ("(fun _ -> false)", "(fun _ -> Zarith_shim.z_zero)")
+
 MARKDOWN_DOCS: tuple[Path, ...] = (PROTO_ROOT / "README.md", PROTO_ROOT / "TCB_AUDIT.md", PLAN_DOC)
 
 EMOJI_RE = re.compile("[\U0001f300-\U0001faff\U00002600-\U000027bf\U0001f1e0-\U0001f1ff\U0000fe0f]")
@@ -842,6 +857,16 @@ def test_extracted_ocaml_hygiene() -> None:
     used_modules = set(re.findall(r"\b([A-Z][A-Za-z0-9_]*)\.[a-z_]", ml_code)) - EXTERNAL_OCAML_MODULES
     defined_modules = set(re.findall(r"^module ([A-Z][A-Za-z0-9_]*) =", ml_code, re.M))
     assert used_modules <= defined_modules, f"modules used but not defined here: {used_modules - defined_modules}"
+
+    extract_raw = (ROCQ_DIR / "Extract.v").read_text(encoding="utf-8")
+    for stub in INEXACT_EXTRACTION_STUBS:
+        assert f'"{stub}"' in extract_raw, f"Extract.v no longer declares the stub {stub}"
+        assert stub not in ml_code, f"inexact extraction stub {stub} reached the extracted code"
+    for stub in STUBS_SHARED_WITH_CASE_ARMS:
+        assert f'"{stub}"' in extract_raw, f"Extract.v no longer declares the stub {stub}"
+        for lineno, line in enumerate(ml_code.splitlines(), 1):
+            if stub in line:
+                assert line.strip() == stub, f"line {lineno}: {stub} is applied, not a case arm: {line.strip()}"
 
     rdata = _load_rocq_report()
     assert rdata["extracted_sha256"] == {

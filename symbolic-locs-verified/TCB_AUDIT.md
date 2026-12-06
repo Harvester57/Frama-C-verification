@@ -78,7 +78,7 @@ A refutation is a statement about the transcription of the upstream code in the 
 ### 2.3 Extraction realizations
 
 - `Z`, `positive` and `N` are realized by Zarith integers through the shim; `nat` is realized by OCaml `int` (`0`, `Stdlib.succ`); `comparison` is realized by OCaml `int`. The `nat`-to-`int` realization is exact only below `max_int`; no proof bounds the `nat` values of the model, which is a trusted point of the extraction.
-- `Extract.v` carries the realizations and pruning stubs of `Cvalue_core` for standard-library helpers (such as `Pos.size`, `Pos.iter`, `Z.sqrtrem`). They are trusted as they are in `cvalue-verified`.
+- `Extract.v` carries the realizations and inexact pruning stubs of `Cvalue_core` for standard-library helpers the model never calls (such as `Pos.size`, `Pos.iter`, `Z.even`, `Z.sqrtrem`). The test suite checks that none of the stub bodies is used in the extracted `.ml`: five of them do not occur at all, and the two whose text is also that of an ordinary case arm (`(fun _ -> false)`, `(fun _ -> Zarith_shim.z_zero)`) occur only as case arms of comparisons and of `N.land`, never applied to a value.
 
 ### 2.4 Trusted
 
