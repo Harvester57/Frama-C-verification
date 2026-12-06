@@ -10,7 +10,8 @@
     - [fixed_<stem>_satisfies_spec]: the positive counterpart, for every
       input, proved for the verified SymbolicLocs_core operation;
     - [companion_<stem>_<what>]: a concrete instance or consequence.
-    All theorems in this file are [Closed under the global context].
+    No theorem of this file depends on an axiom other than the four standard
+    Stdlib.Reals axioms inherited from Flocq through [CvalTypes.gamma_cval].
 
     Machine-readable witness catalogue (read by verify.sh):
 
@@ -21,6 +22,7 @@
     WITNESS stem=recursive_start_stale class=bug lines=symbolic_locs.ml:343-349,538-545 diff=live_recursive_start_stale
     WITNESS stem=leave_scope_syntactic class=precond lines=symbolic_locs.ml:343-349,455-457 diff=none
     WITNESS stem=assign_self_reference class=precond lines=symbolic_locs.ml:357-372 diff=none
+    WITNESS stem=widen_orphan_zone class=cand lines=symbolic_locs.ml:311-314 diff=none
 *)
 
 From Stdlib Require Import ZArith List Bool Lia.
@@ -487,7 +489,7 @@ Proof. vm_compute. reflexivity. Qed.
     for a key without value.  The lookup functions never read such an
     entry, so this is not a soundness defect; the verified [sl_widen]
     prunes both maps. *)
-Theorem companion_widen_upstream_orphan_zone :
+Theorem companion_widen_orphan_zone_upstream :
   kfind nw_t (sl_values (sl_widen_upstream 8 [] sl_top nw_t_x)) = None /\
   kfind nw_t (sl_zones (sl_widen_upstream 8 [] sl_top nw_t_x)) = Some (nw_zvar 3).
 Proof. split; vm_compute; reflexivity. Qed.
