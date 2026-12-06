@@ -472,6 +472,7 @@ def _assert_diff_report_valid(data: dict[str, Any]) -> None:
     compared = ("equal", "rich_engine_more_precise", "engine_core_more_precise", "incomparable")
     assert sum(gains[key] for key in compared) == gains["comparable"]
     assert gains["rich_engine_more_precise"] > gains["engine_core_more_precise"]
+    assert len(gains["engine_core_more_precise_programs"]) == gains["engine_core_more_precise"]
     assert gains["gains"], "the report lists no precision gain over Engine_core"
     for entry in gains["gains"]:
         assert isinstance(entry["program"], str) and entry["program"]
@@ -637,7 +638,9 @@ def test_rocq_sources_have_no_admitted_or_axioms() -> None:
                 violations.append(f"{name}:{lineno}: {m.group(1)}")
     assert not violations, f"Forbidden Rocq holes / declarations: {violations}"
     for name in RICH_V_FILES:
-        assert "Obj.magic" not in _rocq_source(name)
+        src = _rocq_source(name)
+        assert not re.search(r"\bProgram\b|\bFunction\b", src), f"{name} uses Program/Function"
+        assert "Obj.magic" not in src
 
 
 @pytest.mark.unit
@@ -688,6 +691,11 @@ def test_extracted_ocaml_hygiene() -> None:
     assert direct == ALLOWED_DIRECT_RUNTIME_REFS, f"Unexpected direct runtime references: {sorted(direct)}"
     # The hand-written realization of B754_finite is used at exactly one place (Binary.B2BSN).
     assert ml_code.count("Stdlib.ldexp") == 1
+    # Float cells are encoded by extracted Flocq code, not by OCaml bit-level float primitives; the
+    # pattern-matching stub of the float type is not used either.
+    inherited = sorted(set(re.findall(r"\bInt(?:32|64)\.(?:bits_of_float|float_of_bits)\b", ml_code)))
+    assert not inherited, f"Unexpected OCaml bit-level float primitives: {inherited}"
+    assert "fun _ _ _ _ _ -> Float_shim.f_nan" not in ml_code
 
 
 @pytest.mark.unit
@@ -757,6 +765,8 @@ def test_diff_report_green() -> None:
     assert data["soundness"]["concrete_results_checked"] >= 1000
     reasons = data["precision_gains_over_engine_core"]["not_expressible_reasons"]
     assert all(reasons[key] > 0 for key in ("call", "switch", "composite"))
+    # On the committed corpus RichEngine_core is never less precise than Engine_core.
+    assert data["precision_gains_over_engine_core"]["engine_core_more_precise_programs"] == []
 
 
 @pytest.mark.unit

@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 71.676,
+  "build_time_seconds": 66.708,
   "rich_engine_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -24,8 +24,8 @@
   "zero_mutable_refs": true,
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/rich_engine_core_rocq.ml": "1dc34fc5ced82a4baa6e5db3ef4f14d924b629625d5b65849cbacb2b8f543528",
-    "extracted/rich_engine_core_rocq.mli": "77cb2d1fcd651c5c74a1f2b037c49a3fb51e95cb2240df0ff2883fe6c3f1123f"
+    "extracted/rich_engine_core_rocq.ml": "d1e9ae67362c05c6ecd6c067011a28bf871c76616fccfdffdcfb7929494ffb4b",
+    "extracted/rich_engine_core_rocq.mli": "9babef47016acb1e26be158b22d43848e84f3d770ab5a426d312ad4057424053"
   },
   "exported_operations_count": 12,
   "assumptions_checked": 85,
@@ -193,8 +193,8 @@
     "RichClightBridge.rich_main_obs_sound"
   ],
   "theorem_count": 85,
-  "lemma_count": 216,
-  "total_proved_statements": 301,
+  "lemma_count": 220,
+  "total_proved_statements": 305,
   "theorems_by_file": {
     "RichMemTypes.v": 6,
     "RichOffsetmap.v": 17,
@@ -213,20 +213,20 @@
     "RichModel.v": 22,
     "OctProduct.v": 30,
     "RichEval.v": 19,
-    "RichTransfer.v": 81,
+    "RichTransfer.v": 85,
     "RichEngineApi.v": 3,
     "RichClightBridge.v": 1,
     "NegativeWitnesses.v": 0,
     "Extract.v": 0
   },
-  "rocq_loc_total": 6554,
+  "rocq_loc_total": 6602,
   "rocq_loc_by_file": {
     "RichMemTypes.v": 506,
     "RichOffsetmap.v": 754,
     "RichModel.v": 789,
     "OctProduct.v": 685,
     "RichEval.v": 731,
-    "RichTransfer.v": 1894,
+    "RichTransfer.v": 1942,
     "RichEngineApi.v": 499,
     "RichClightBridge.v": 215,
     "NegativeWitnesses.v": 90,
@@ -236,8 +236,8 @@
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/rich_engine_core_rocq.ml": 13791,
-    "extracted/rich_engine_core_rocq.mli": 3280
+    "extracted/rich_engine_core_rocq.ml": 13804,
+    "extracted/rich_engine_core_rocq.mli": 3285
   },
   "negative_witnesses": {},
   "design_trap_theorems": [

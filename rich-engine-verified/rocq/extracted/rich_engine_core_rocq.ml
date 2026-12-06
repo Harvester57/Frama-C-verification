@@ -13069,6 +13069,19 @@ let rec loop_search step h n0 delay i =
               delay))
     n0
 
+(** val drop_oct : rstate -> rstate **)
+
+let drop_oct = function
+| RBot -> RBot
+| RSt (t0, m, _) -> RSt (t0, m, oct_top)
+
+(** val loop_inv :
+    (rstate -> rstate) -> Zarith_shim.z list -> int -> int -> rstate -> rstate **)
+
+let loop_inv step h n0 delay i =
+  let h0 = loop_search step h n0 delay i in
+  if rst_incl (step h0) h0 then h0 else loop_search step h n0 0 (drop_oct h0)
+
 (** val lc : rout -> rstate **)
 
 let lc o =
@@ -13087,7 +13100,7 @@ let loop_out o1 o2 =
     -> rstate -> rout **)
 
 let loop_k b1 b2 h n0 d st =
-  let h0 = loop_search (fun i -> (b2 (lc (b1 i))).ro_norm) h n0 d st in
+  let h0 = loop_inv (fun i -> (b2 (lc (b1 i))).ro_norm) h n0 d st in
   let o1 = b1 h0 in
   let o2 = b2 (lc o1) in
   if rst_incl o2.ro_norm h0 then loop_out o1 o2 else out_top

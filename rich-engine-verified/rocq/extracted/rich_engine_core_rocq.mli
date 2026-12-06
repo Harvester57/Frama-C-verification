@@ -3083,6 +3083,11 @@ val rt_return : actx -> Zarith_shim.z -> type0 -> expr -> rstate -> rout
 val loop_search :
   (rstate -> rstate) -> Zarith_shim.z list -> int -> int -> rstate -> rstate
 
+val drop_oct : rstate -> rstate
+
+val loop_inv :
+  (rstate -> rstate) -> Zarith_shim.z list -> int -> int -> rstate -> rstate
+
 val lc : rout -> rstate
 
 val loop_out : rout -> rout -> rout

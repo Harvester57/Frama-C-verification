@@ -22,14 +22,14 @@ Axiom, shim, extraction and oracle audit for the formally verified `RichEngine_c
 | [`./rocq/RichModel.v`](./rocq/RichModel.v) | 789 | 20 | 22 | 8 | 12 | 0 |
 | [`./rocq/OctProduct.v`](./rocq/OctProduct.v) | 685 | 10 | 30 | 2 | 8 | 0 |
 | [`./rocq/RichEval.v`](./rocq/RichEval.v) | 731 | 4 | 19 | 0 | 4 | 0 |
-| [`./rocq/RichTransfer.v`](./rocq/RichTransfer.v) | 1,894 | 5 | 81 | 0 | 0 | 5 |
+| [`./rocq/RichTransfer.v`](./rocq/RichTransfer.v) | 1,942 | 5 | 85 | 0 | 0 | 5 |
 | [`./rocq/RichEngineApi.v`](./rocq/RichEngineApi.v) | 499 | 6 | 3 | 1 | 4 | 1 |
 | [`./rocq/RichClightBridge.v`](./rocq/RichClightBridge.v) | 215 | 10 | 1 | 1 | 3 | 6 |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 90 | 7 | 0 | 6 | 1 | 0 |
 | [`./rocq/Extract.v`](./rocq/Extract.v) | 391 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **6,554** | **85** | **216** | **29** | **44** | **12** |
+| **Total** | **6,602** | **85** | **220** | **29** | **44** | **12** |
 
-Only `Theorem` statements are under `Print Assumptions`; the `216` Lemmas are not audited one by one. Every lemma is used in the same build, and a lemma that depended on a foreign axiom would show in the theorems that use it, but a lemma that no theorem uses is not covered by the audit.
+Only `Theorem` statements are under `Print Assumptions`; the `220` Lemmas are not audited one by one. A lemma that depended on a foreign axiom would show in the theorems that use it; a lemma that no theorem uses is not covered by the audit, and whether such lemmas exist was not checked. The sources declare no axiom (gate 1), so an uncovered lemma could only inherit the axioms of the libraries.
 
 ### Axiom Partition
 
@@ -53,7 +53,7 @@ The third class is a property of the upstream semantics: the two parameters are 
 
 ## 2. OCaml Extraction and Shim Audit
 
-- **Size:** [`./rocq/extracted/rich_engine_core_rocq.ml`](./rocq/extracted/rich_engine_core_rocq.ml) `13,791` LoC and [`./rocq/extracted/rich_engine_core_rocq.mli`](./rocq/extracted/rich_engine_core_rocq.mli) `3,280` LoC. The closure contains CompCert code (`Integers`, `Floats`, `Maps`, `Ctypes`, `Cop`, `Clight` data types) because the AST is translated to Clight inside the extracted module, and the code of the sibling theories it uses.
+- **Size:** [`./rocq/extracted/rich_engine_core_rocq.ml`](./rocq/extracted/rich_engine_core_rocq.ml) `13,804` LoC and [`./rocq/extracted/rich_engine_core_rocq.mli`](./rocq/extracted/rich_engine_core_rocq.mli) `3,285` LoC. The closure contains CompCert code (`Integers`, `Floats`, `Maps`, `Ctypes`, `Cop`, `Clight` data types) because the AST is translated to Clight inside the extracted module, and the code of the sibling theories it uses.
 - **Zero unsafe constructs:** `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` `ref` / `:=` / `mutable`; enforced by gate 4 and by the host tests on the comment-stripped code.
 - **Operation count:** `rich_exported_ops` is extracted as a binary literal that the host tests decode to `12` and compare with the `Extraction` command of [`./rocq/Extract.v`](./rocq/Extract.v), the `Definition` in [`./rocq/RichEngineApi.v`](./rocq/RichEngineApi.v) and the Rocq report. The `.mli` exposes the whole closure, not only these 12 values; the other values are reachable by a client but are not part of the documented interface.
 - **No runtime module outside the pure core:** no reference to `Obj`, `Unix`, `Sys`, `Marshal`, `Printf`, `Format`, `Hashtbl`, `Array` or `Bytes`. The only direct references to OCaml or Zarith library values outside the shims are `Stdlib.succ` (realization of `nat`) and `Stdlib.ldexp`, `Stdlib.Float.neg`, `Q.of_bigint`, `Q.to_float`, `Q.to_int` (the realization of `B754_finite`); the host tests pin this set.

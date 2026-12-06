@@ -27,15 +27,15 @@
   },
   "precision_against_frama_c": {
     "eva": {
-      "equal": 157,
+      "equal": 161,
       "rich_engine_more_precise": 2,
-      "frama_c_more_precise": 24,
+      "frama_c_more_precise": 20,
       "incomparable": 0
     },
     "eva_octagon": {
-      "equal": 154,
+      "equal": 158,
       "rich_engine_more_precise": 1,
-      "frama_c_more_precise": 28,
+      "frama_c_more_precise": 24,
       "incomparable": 0
     }
   },
@@ -43,9 +43,9 @@
     "oct_guard_lt"
   ],
   "alarm_classes_against_frama_c": {
-    "same_or_no_alarm": 164,
+    "same_or_no_alarm": 168,
     "more_classes_in_rich_engine_core": 13,
-    "rich_engine_core_all_alarms_fallback": 5,
+    "rich_engine_core_all_alarms_fallback": 1,
     "class_only_in_frama_c": 1,
     "class_only_in_frama_c_programs": [
       "recursion_fact"
@@ -60,9 +60,9 @@
       "switch": 32
     },
     "comparable": 99,
-    "equal": 83,
+    "equal": 85,
     "rich_engine_more_precise": 14,
-    "engine_core_more_precise": 2,
+    "engine_core_more_precise": 0,
     "incomparable": 0,
     "gains": [
       {
@@ -298,6 +298,10 @@
         "gain": "not expressible in Engine_core (call)"
       },
       {
+        "program": "snip_048",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
         "program": "snip_050",
         "gain": "not expressible in Engine_core (switch)"
       },
@@ -315,6 +319,10 @@
       },
       {
         "program": "snip_059",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "snip_061",
         "gain": "not expressible in Engine_core (switch)"
       },
       {
@@ -445,7 +453,8 @@
         "program": "snip_119",
         "gain": "not expressible in Engine_core (switch)"
       }
-    ]
+    ],
+    "engine_core_more_precise_programs": []
   },
   "defect_catalog": [
     {
@@ -688,20 +697,6 @@
       "frama_c": "[-10..2]"
     },
     {
-      "program": "snip_012",
-      "configuration": "base",
-      "class": "precision_gap_of_rich_engine_core",
-      "rich_engine_core": "top",
-      "frama_c": "[0..2]"
-    },
-    {
-      "program": "snip_012",
-      "configuration": "oct",
-      "class": "precision_gap_of_rich_engine_core",
-      "rich_engine_core": "top",
-      "frama_c": "[0..2]"
-    },
-    {
       "program": "snip_025",
       "configuration": "base",
       "class": "precision_gap_of_rich_engine_core",
@@ -723,34 +718,6 @@
       "frama_c": "[-1..6]"
     },
     {
-      "program": "snip_043",
-      "configuration": "base",
-      "class": "precision_gap_of_rich_engine_core",
-      "rich_engine_core": "top",
-      "frama_c": "[-11..-4]"
-    },
-    {
-      "program": "snip_043",
-      "configuration": "oct",
-      "class": "precision_gap_of_rich_engine_core",
-      "rich_engine_core": "top",
-      "frama_c": "[-11..-4]"
-    },
-    {
-      "program": "snip_048",
-      "configuration": "base",
-      "class": "precision_gap_of_rich_engine_core",
-      "rich_engine_core": "top",
-      "frama_c": "[-1..-1]"
-    },
-    {
-      "program": "snip_048",
-      "configuration": "oct",
-      "class": "precision_gap_of_rich_engine_core",
-      "rich_engine_core": "top",
-      "frama_c": "[-1..-1]"
-    },
-    {
       "program": "snip_053",
       "configuration": "base",
       "class": "precision_gap_of_rich_engine_core",
@@ -763,20 +730,6 @@
       "class": "precision_gap_of_rich_engine_core",
       "rich_engine_core": "[2..5]",
       "frama_c": "[2..4]"
-    },
-    {
-      "program": "snip_061",
-      "configuration": "base",
-      "class": "precision_gap_of_rich_engine_core",
-      "rich_engine_core": "top",
-      "frama_c": "[-1..-1]"
-    },
-    {
-      "program": "snip_061",
-      "configuration": "oct",
-      "class": "precision_gap_of_rich_engine_core",
-      "rich_engine_core": "top",
-      "frama_c": "[-1..-1]"
     },
     {
       "program": "snip_083",

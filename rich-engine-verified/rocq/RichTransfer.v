@@ -1083,6 +1083,54 @@ Proof.
   - destruct delay; [apply rst_widen_l | apply rst_join_l]; auto.
 Qed.
 
+(** When the search does not stabilize, a second search starts from its
+    last candidate with the octagon forgotten and widens at once: the
+    interval and memory components then decide alone. *)
+Definition drop_oct (a : rstate) : rstate :=
+  match a with
+  | RBot => RBot
+  | RSt t m _ => RSt t m OctLattice.oct_top
+  end.
+
+Lemma drop_oct_wf : forall a, wf_rst a -> wf_rst (drop_oct a).
+Proof.
+  intros [| t m o] W; [exact W|]. destruct W as (A1 & A2 & _).
+  split; [exact A1 | split; [exact A2 | exact OctLattice.oct_top_wf]].
+Qed.
+
+Lemma drop_oct_ge : forall a le m, gamma_rst a le m -> gamma_rst (drop_oct a) le m.
+Proof.
+  intros [| t mm o] le m G; [exact G|]. destruct G as (G1 & G2 & _).
+  split; [exact G1 | split; [exact G2 | apply goct_top]].
+Qed.
+
+Definition loop_inv (step : rstate -> rstate) (h : list Z) (n delay : nat) (I : rstate)
+    : rstate :=
+  let H0 := loop_search step h n delay I in
+  if rst_incl (step H0) H0 then H0 else loop_search step h n O (drop_oct H0).
+
+Lemma loop_inv_wf : forall step h n delay I,
+  (forall x, wf_rst x -> wf_rst (step x)) -> wf_rst I ->
+  wf_rst (loop_inv step h n delay I).
+Proof.
+  intros step h n delay I Hs W. unfold loop_inv. cbv zeta.
+  assert (W0 : wf_rst (loop_search step h n delay I)) by (apply loop_search_wf; assumption).
+  destruct (rst_incl _ _); [exact W0|].
+  apply loop_search_wf; [exact Hs | apply drop_oct_wf; exact W0].
+Qed.
+
+Lemma loop_inv_ge : forall step h n delay I le m,
+  (forall x, wf_rst x -> wf_rst (step x)) -> wf_rst I -> gamma_rst I le m ->
+  gamma_rst (loop_inv step h n delay I) le m.
+Proof.
+  intros step h n delay I le m Hs W G. unfold loop_inv. cbv zeta.
+  assert (W0 : wf_rst (loop_search step h n delay I)) by (apply loop_search_wf; assumption).
+  assert (G0 : gamma_rst (loop_search step h n delay I) le m)
+    by (apply loop_search_ge; assumption).
+  destruct (rst_incl _ _); [exact G0|].
+  apply loop_search_ge; [exact Hs | apply drop_oct_wf; exact W0 | apply drop_oct_ge; exact G0].
+Qed.
+
 Definition lc (o : rout) : rstate := rst_join (ro_norm o) (ro_cont o).
 
 Lemma lc_wf : forall o, wf_rout o -> wf_rst (lc o).
@@ -1173,7 +1221,7 @@ Proof.
 Qed.
 
 Definition loop_k (b1 b2 : rstate -> rout) (h : list Z) (n d : nat) (st : rstate) : rout :=
-  let H := loop_search (fun I => ro_norm (b2 (lc (b1 I)))) h n d st in
+  let H := loop_inv (fun I => ro_norm (b2 (lc (b1 I)))) h n d st in
   let o1 := b1 H in
   let o2 := b2 (lc o1) in
   if rst_incl (ro_norm o2) H then loop_out o1 o2 else out_top.
@@ -1468,8 +1516,8 @@ Proof.
                                  (lc (rt_stmt cx ch (2 * site) s1 x))))).
     { intros x Wx. destruct (IH1 (2 * site) x Wx) as [Wo1 _].
       destruct (IH2 (2 * site + 1) _ (lc_wf _ Wo1)) as [Wo2 _]. exact (proj1 Wo2). }
-    set (H := loop_search _ _ _ _ st).
-    assert (WH : wf_rst H) by (apply loop_search_wf; assumption).
+    set (H := loop_inv _ _ _ _ st).
+    assert (WH : wf_rst H) by (apply loop_inv_wf; assumption).
     destruct (IH1 (2 * site) H WH) as [Wo1 S1].
     destruct (IH2 (2 * site + 1) _ (lc_wf _ Wo1)) as [Wo2 S2].
     destruct (rst_incl _ H) eqn:Hi; [|split; [exact out_top_wf | intros; apply out_top_ok]].
@@ -1478,7 +1526,7 @@ Proof.
     eapply loop_sound; [exact WH | exact Wo1 | exact Wo2 | | | exact Hi | exact Ex|].
     + intros le0 m0 t0 le0' m0' out0 Ex0 G0. eapply S1; eassumption.
     + intros le0 m0 t0 le0' m0' out0 Ex0 G0. eapply S2; eassumption.
-    + apply loop_search_ge; assumption.
+    + apply loop_inv_ge; assumption.
   - (* Sbreak *)
     intros site st W. cbn [rt_stmt].
     split; [exact (conj I (conj W (conj I (conj I (conj cbot_wf as_none_wf)))))|].

@@ -1145,7 +1145,7 @@ let check () =
   let failures = ref [] in
   let fail fmt = Printf.ksprintf (fun s -> failures := s :: !failures) fmt in
   let divergences = ref [] in
-  let gains = ref [] in
+  let gains = ref [] and losses = ref [] in
   let t_base = tally () and t_oct = tally () in
   let concrete = ref 0 and viol_rich = ref 0 and viol_fc = ref 0 and interp_checked = ref 0 in
   let eng_unsupported = ref 0 and eng_cmp = tally () in
@@ -1235,6 +1235,7 @@ let check () =
               let rel = relate rich er in
               count eng_cmp rel;
               if rel = FirstFiner then gains := (c.name, res_str rich ^ " against " ^ res_str er) :: !gains;
+              if rel = SecondFiner then losses := (c.name, res_str rich ^ " against " ^ res_str er) :: !losses;
               res_str er in
         if set = "oracle" then
           rows :=
@@ -1285,7 +1286,9 @@ let check () =
               ("comparable", I (eng_cmp.eq + eng_cmp.rich_finer + eng_cmp.fc_finer + eng_cmp.incomp));
               ("equal", I eng_cmp.eq); ("rich_engine_more_precise", I eng_cmp.rich_finer);
               ("engine_core_more_precise", I eng_cmp.fc_finer); ("incomparable", I eng_cmp.incomp);
-              ("gains", L (List.rev_map (fun (n, w) -> O [ ("program", S n); ("gain", S w) ]) !gains)) ]);
+              ("gains", L (List.rev_map (fun (n, w) -> O [ ("program", S n); ("gain", S w) ]) !gains));
+              ("engine_core_more_precise_programs",
+                L (List.rev_map (fun (n, w) -> O [ ("program", S n); ("result", S w) ]) !losses)) ]);
         ("defect_catalog", L (List.rev !divergences));
         ("known_bugs", L []);
         ("documented_preconditions", L []);
