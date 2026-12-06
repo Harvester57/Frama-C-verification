@@ -1,0 +1,521 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates": [
+    "source_hygiene",
+    "clean_build",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 45.955,
+  "equality_build_warning_count": 1,
+  "admitted_count": 0,
+  "zero_custom_axioms": true,
+  "zero_axioms_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "zero_float_primitives": true,
+  "zarith_shim_identical_to_fval": true,
+  "zarith_shim_sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
+  "extraction_identical_to_committed": true,
+  "extracted_sha256": {
+    "extracted/equality_core_rocq.ml": "131b8418f8462f9311498613ffbaf60a50d766129b22ee93641572e8343690e4",
+    "extracted/equality_core_rocq.mli": "3b2146c7106889e78d0a5bd4e8db9e37a8ec74ae6219b4a7a1be384b1c6e5f74"
+  },
+  "exported_operations_count": 80,
+  "assumptions_checked": 205,
+  "closed_under_global_context_count": 173,
+  "stdlib_reals_only_count": 20,
+  "stdlib_reals_and_compcert_count": 12,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "upstream_compcert_parameters": [
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem"
+  ],
+  "unexpected_axioms": [],
+  "assumption_file_max_class": {
+    "EqTypes.v": "closed",
+    "EqPartition.v": "closed",
+    "EqDomain.v": "closed",
+    "EqApi.v": "closed",
+    "NegativeWitnesses.v": "closed",
+    "EqCompCertBridge.v": "reals_compcert"
+  },
+  "assumption_class_counts_by_file": {
+    "EqTypes.v": {
+      "closed": 8,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EqPartition.v": {
+      "closed": 66,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EqDomain.v": {
+      "closed": 40,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EqApi.v": {
+      "closed": 36,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EqCompCertBridge.v": {
+      "closed": 9,
+      "reals": 20,
+      "reals_compcert": 12
+    },
+    "NegativeWitnesses.v": {
+      "closed": 14,
+      "reals": 0,
+      "reals_compcert": 0
+    }
+  },
+  "closed_under_global_context_theorems": [
+    "EqTypes.sym_expr_cmp_refl",
+    "EqTypes.sym_expr_cmp_eq",
+    "EqTypes.sym_expr_eqb_eq",
+    "EqTypes.sym_expr_eq_dec",
+    "EqTypes.sym_expr_cmp_antisym",
+    "EqTypes.sym_expr_cmp_trans",
+    "EqTypes.cval_c99_eq_bit_eq_safe",
+    "EqTypes.eval_sym_expr_frame",
+    "EqPartition.eq_pair_trivial_iff",
+    "EqPartition.eq_pair_wf",
+    "EqPartition.eq_pair_in",
+    "EqPartition.eq_pair_sound",
+    "EqPartition.eq_mem_iff",
+    "EqPartition.eq_add_in",
+    "EqPartition.eq_add_sorted",
+    "EqPartition.eq_add_wf",
+    "EqPartition.eq_add_sound",
+    "EqPartition.eq_remove_wf",
+    "EqPartition.eq_remove_in",
+    "EqPartition.eq_remove_sound",
+    "EqPartition.eq_union_in",
+    "EqPartition.eq_union_sorted",
+    "EqPartition.eq_union_wf",
+    "EqPartition.eq_union_sound",
+    "EqPartition.eq_inter_wf",
+    "EqPartition.eq_inter_in",
+    "EqPartition.eq_inter_sound_l",
+    "EqPartition.eq_inter_sound_r",
+    "EqPartition.eq_intersects_iff",
+    "EqPartition.eq_subset_iff",
+    "EqPartition.eq_subset_refl",
+    "EqPartition.eq_subset_trans",
+    "EqPartition.eq_subset_sound",
+    "EqPartition.eq_equal_eq",
+    "EqPartition.eq_equal_iff",
+    "EqPartition.eq_filter_wf",
+    "EqPartition.eq_filter_in",
+    "EqPartition.eq_filter_sound",
+    "EqPartition.eq_choose_in",
+    "EqPartition.eq_choose_some",
+    "EqPartition.eq_cardinal_wf",
+    "EqPartition.eqs_empty_wf",
+    "EqPartition.eqs_empty_sound",
+    "EqPartition.eqs_is_empty_iff",
+    "EqPartition.eqs_find_some",
+    "EqPartition.eqs_find_none",
+    "EqPartition.eqs_contains_iff",
+    "EqPartition.eqs_mem_iff",
+    "EqPartition.eqs_subset_iff",
+    "EqPartition.eqs_subset_sound",
+    "EqPartition.eqs_subset_refl",
+    "EqPartition.eqs_subset_trans",
+    "EqPartition.eqs_equal_eq",
+    "EqPartition.eqs_subset_antisym",
+    "EqPartition.eqs_equal_iff",
+    "EqPartition.eqs_unite_wf",
+    "EqPartition.eqs_unite_sound",
+    "EqPartition.eqs_union_wf",
+    "EqPartition.eqs_union_sound",
+    "EqPartition.eqs_union_sup_r",
+    "EqPartition.eqs_union_sup_l",
+    "EqPartition.eqs_inter_in",
+    "EqPartition.eqs_inter_wf",
+    "EqPartition.eqs_inter_sound_l",
+    "EqPartition.eqs_inter_sound_r",
+    "EqPartition.eqs_inter_subset_l",
+    "EqPartition.eqs_inter_subset_r",
+    "EqPartition.eqs_remove_expr_wf",
+    "EqPartition.eqs_remove_expr_not_contains",
+    "EqPartition.eqs_remove_expr_sound",
+    "EqPartition.eqs_filter_exprs_wf",
+    "EqPartition.eqs_filter_exprs_sound",
+    "EqPartition.eqs_kill_zone_wf",
+    "EqPartition.eqs_kill_zone_sound",
+    "EqDomain.dep_join_wf",
+    "EqDomain.dep_join_sound_l",
+    "EqDomain.dep_join_sound_r",
+    "EqDomain.eqd_empty_wf",
+    "EqDomain.eqd_empty_sound",
+    "EqDomain.eqd_top_wf",
+    "EqDomain.eqd_top_sound",
+    "EqDomain.eqd_is_included_sound",
+    "EqDomain.eqd_is_included_mod_sound",
+    "EqDomain.eqd_join_wf",
+    "EqDomain.eqd_join_sound_l",
+    "EqDomain.eqd_join_sound_r",
+    "EqDomain.eqd_widen_wf",
+    "EqDomain.eqd_widen_sound_l",
+    "EqDomain.eqd_widen_sound_r",
+    "EqDomain.eqd_narrow_wf",
+    "EqDomain.eqd_narrow_sound",
+    "EqDomain.eqd_concat_wf",
+    "EqDomain.eqd_concat_sound",
+    "EqDomain.eqd_kill_zone_wf",
+    "EqDomain.eqd_kill_zone_sound",
+    "EqDomain.eqd_kill_zone_modified_mono",
+    "EqDomain.eqd_kill_zone_modified_covers",
+    "EqDomain.eqd_assign_wf",
+    "EqDomain.eqd_assign_sound",
+    "EqDomain.eqd_assume_eq_wf",
+    "EqDomain.eqd_assume_eq_sound",
+    "EqDomain.eqd_find_equivalents_sound",
+    "EqDomain.eqd_substitute_sound",
+    "EqDomain.eqd_substitute_height",
+    "EqDomain.eqs_choose_wf",
+    "EqDomain.eqs_choose_sound",
+    "EqDomain.eqd_enter_scope_wf",
+    "EqDomain.eqd_enter_scope_sound",
+    "EqDomain.eqd_leave_scope_wf",
+    "EqDomain.eqd_leave_scope_sound",
+    "EqDomain.eqd_start_call_wf",
+    "EqDomain.eqd_start_call_sound",
+    "EqDomain.eqd_finalize_call_wf",
+    "EqDomain.eqd_finalize_call_sound",
+    "EqApi.api_eq_pair_sound",
+    "EqApi.api_eq_add_sound",
+    "EqApi.api_eq_remove_sound",
+    "EqApi.api_eq_union_sound",
+    "EqApi.api_eq_inter_sound_l",
+    "EqApi.api_eq_inter_sound_r",
+    "EqApi.api_eq_subset_sound",
+    "EqApi.api_eq_filter_sound",
+    "EqApi.api_eqs_empty_sound",
+    "EqApi.api_eqs_subset_sound",
+    "EqApi.api_eqs_unite_sound",
+    "EqApi.api_eqs_union_sound",
+    "EqApi.api_eqs_inter_sound_l",
+    "EqApi.api_eqs_inter_sound_r",
+    "EqApi.api_eqs_remove_expr_sound",
+    "EqApi.api_eqs_filter_exprs_sound",
+    "EqApi.api_eqs_kill_zone_sound",
+    "EqApi.api_eqs_choose_sound",
+    "EqApi.api_eqd_empty_sound",
+    "EqApi.api_eqd_top_sound",
+    "EqApi.api_eqd_is_included_sound",
+    "EqApi.api_eqd_join_sound_l",
+    "EqApi.api_eqd_join_sound_r",
+    "EqApi.api_eqd_widen_sound_l",
+    "EqApi.api_eqd_widen_sound_r",
+    "EqApi.api_eqd_narrow_sound",
+    "EqApi.api_eqd_concat_sound",
+    "EqApi.api_eqd_kill_zone_sound",
+    "EqApi.api_eqd_assign_sound",
+    "EqApi.api_eqd_assume_eq_sound",
+    "EqApi.api_eqd_find_equivalents_sound",
+    "EqApi.api_eqd_substitute_sound",
+    "EqApi.api_eqd_enter_scope_sound",
+    "EqApi.api_eqd_leave_scope_sound",
+    "EqApi.api_eqd_start_call_sound",
+    "EqApi.api_eqd_finalize_call_sound",
+    "EqCompCertBridge.val_to_cval_of_cval_to_val_ptr",
+    "EqCompCertBridge.float_pos_zero_bits",
+    "EqCompCertBridge.float_neg_zero_bits",
+    "EqCompCertBridge.float_neg_zero_bits_ne_pos_zero_bits",
+    "EqCompCertBridge.float_neg_zero_ne_pos_zero",
+    "EqCompCertBridge.float32_pos_zero_bits",
+    "EqCompCertBridge.float32_neg_zero_bits",
+    "EqCompCertBridge.float32_neg_zero_bits_ne_pos_zero_bits",
+    "EqCompCertBridge.float32_neg_zero_ne_pos_zero",
+    "NegativeWitnesses.fixed_stale_addrof_kill_satisfies_spec",
+    "NegativeWitnesses.refute_stale_addrof_kill",
+    "NegativeWitnesses.fixed_recursive_unscope_diff_satisfies_spec",
+    "NegativeWitnesses.refute_recursive_unscope_diff",
+    "NegativeWitnesses.companion_recursive_unscope_diff_finalize_unsound",
+    "NegativeWitnesses.fixed_union_partition_corrupt_satisfies_spec",
+    "NegativeWitnesses.refute_union_partition_corrupt",
+    "NegativeWitnesses.fixed_choose_empty_dep_only_satisfies_spec",
+    "NegativeWitnesses.refute_choose_empty_dep_only",
+    "NegativeWitnesses.refute_float_signed_zero_eq",
+    "NegativeWitnesses.fixed_float_signed_zero_eq_satisfies_spec",
+    "NegativeWitnesses.companion_float_signed_zero_eq_blocked_when_false",
+    "NegativeWitnesses.fixed_volatile_non_equality_satisfies_spec",
+    "NegativeWitnesses.refute_volatile_non_equality"
+  ],
+  "stdlib_reals_only_theorems": [
+    "EqCompCertBridge.cval_to_val_of_val_to_cval_int32",
+    "EqCompCertBridge.cval_to_val_of_val_to_cval_int64",
+    "EqCompCertBridge.cval_to_val_of_val_to_cval_float",
+    "EqCompCertBridge.cval_to_val_of_val_to_cval_single",
+    "EqCompCertBridge.cval_to_val_of_val_to_cval_ptr",
+    "EqCompCertBridge.val_to_cval_of_cval_to_val_float",
+    "EqCompCertBridge.val_to_cval_of_cval_to_val_single",
+    "EqCompCertBridge.cval_to_val_roundtrip",
+    "EqCompCertBridge.val_to_cval_injective",
+    "EqCompCertBridge.tr_clight_const_float_agree",
+    "EqCompCertBridge.tr_clight_const_single_agree",
+    "EqCompCertBridge.float_sem_cmp_neg_zero_pos_zero_true",
+    "EqCompCertBridge.float32_sem_cmp_neg_zero_pos_zero_true",
+    "EqCompCertBridge.bridge_sem_cmp_eq_sound",
+    "EqCompCertBridge.bridge_eval_oeq_true_sound",
+    "EqCompCertBridge.eval_expr_det",
+    "EqCompCertBridge.eval_lvalue_det",
+    "EqCompCertBridge.mem_load_store_disjoint",
+    "EqCompCertBridge.eval_expr_store_iff",
+    "EqCompCertBridge.eval_expr_set_temp_iff"
+  ],
+  "stdlib_reals_and_compcert_theorems": [
+    "EqCompCertBridge.bridge_sassign_sound",
+    "EqCompCertBridge.bridge_stmt_sskip",
+    "EqCompCertBridge.bridge_stmt_sbreak",
+    "EqCompCertBridge.bridge_stmt_scontinue",
+    "EqCompCertBridge.bridge_stmt_sset",
+    "EqCompCertBridge.bridge_stmt_sassign",
+    "EqCompCertBridge.bridge_stmt_ssequence",
+    "EqCompCertBridge.bridge_stmt_sifthenelse",
+    "EqCompCertBridge.bridge_stmt_sifthenelse_oeq",
+    "EqCompCertBridge.bridge_stmt_sloop",
+    "EqCompCertBridge.bridge_example1_transitive_eq",
+    "EqCompCertBridge.bridge_example2_memory_sassign"
+  ],
+  "theorem_count": 205,
+  "lemma_count": 126,
+  "total_proved_statements": 331,
+  "theorems_by_file": {
+    "EqTypes.v": 8,
+    "EqPartition.v": 66,
+    "EqDomain.v": 40,
+    "EqApi.v": 36,
+    "EqCompCertBridge.v": 41,
+    "NegativeWitnesses.v": 14,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "EqTypes.v": 20,
+    "EqPartition.v": 48,
+    "EqDomain.v": 20,
+    "EqApi.v": 0,
+    "EqCompCertBridge.v": 38,
+    "NegativeWitnesses.v": 0,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 7160,
+  "rocq_loc_by_file": {
+    "EqTypes.v": 893,
+    "EqPartition.v": 2024,
+    "EqDomain.v": 1204,
+    "EqApi.v": 444,
+    "EqCompCertBridge.v": 1741,
+    "NegativeWitnesses.v": 378,
+    "Extract.v": 476
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "extracted/equality_core_rocq.ml": 2013,
+    "extracted/equality_core_rocq.mli": 598
+  },
+  "negative_witness_classes": {
+    "bug": "defect confirmed on live Frama-C by the differential probe",
+    "design": "design assumption or latent defect, proved on the model only, not shown reachable",
+    "precond": "documented precondition (guard of the source), total answer of the model",
+    "cand": "rejected candidate"
+  },
+  "negative_witness_count": 6,
+  "negative_witness_ids_by_class": {
+    "bug": [
+      "bug_choose_empty_dep_only",
+      "bug_recursive_unscope_diff",
+      "bug_stale_addrof_kill",
+      "bug_union_partition_corrupt"
+    ],
+    "design": [],
+    "precond": [
+      "precond_float_signed_zero_eq",
+      "precond_volatile_non_equality"
+    ],
+    "cand": []
+  },
+  "negative_witnesses": [
+    {
+      "id": "bug_stale_addrof_kill",
+      "stem": "stale_addrof_kill",
+      "classification": "bug",
+      "upstream_lines": "equality.ml:248-252,hcexprs.ml:64-67,136-137",
+      "diff_report_id": "live_addr_index_stale",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_stale_addrof_kill"
+      ],
+      "fixed_theorems": [
+        "fixed_stale_addrof_kill_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_recursive_unscope_diff",
+      "stem": "recursive_unscope_diff",
+      "classification": "bug",
+      "upstream_lines": "equality_domain.ml:261-265,282-288,501-515",
+      "diff_report_id": "live_rec_unscope_modified_zone",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_recursive_unscope_diff"
+      ],
+      "fixed_theorems": [
+        "fixed_recursive_unscope_diff_satisfies_spec"
+      ],
+      "companions": [
+        "companion_recursive_unscope_diff_finalize_unsound"
+      ]
+    },
+    {
+      "id": "bug_union_partition_corrupt",
+      "stem": "union_partition_corrupt",
+      "classification": "bug",
+      "upstream_lines": "equality.ml:320-330",
+      "diff_report_id": "union_breaks_partition_invariant",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_union_partition_corrupt"
+      ],
+      "fixed_theorems": [
+        "fixed_union_partition_corrupt_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_choose_empty_dep_only",
+      "stem": "choose_empty_dep_only",
+      "classification": "bug",
+      "upstream_lines": "equality.ml:359-360",
+      "diff_report_id": "choose_returns_empty_and_crashes_mem",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_choose_empty_dep_only"
+      ],
+      "fixed_theorems": [
+        "fixed_choose_empty_dep_only_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "precond_float_signed_zero_eq",
+      "stem": "float_signed_zero_eq",
+      "classification": "precond",
+      "upstream_lines": "equality_domain.ml:298-302",
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "refutations": [
+        "refute_float_signed_zero_eq"
+      ],
+      "fixed_theorems": [
+        "fixed_float_signed_zero_eq_satisfies_spec"
+      ],
+      "companions": [
+        "companion_float_signed_zero_eq_blocked_when_false"
+      ]
+    },
+    {
+      "id": "precond_volatile_non_equality",
+      "stem": "volatile_non_equality",
+      "classification": "precond",
+      "upstream_lines": "equality_domain.ml:386-400",
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "refutations": [
+        "refute_volatile_non_equality"
+      ],
+      "fixed_theorems": [
+        "fixed_volatile_non_equality_satisfies_spec"
+      ],
+      "companions": []
+    }
+  ],
+  "diff_report": {
+    "present": true,
+    "path": "../diff/diff_report.json",
+    "status": "passed",
+    "oracle_programs": 84,
+    "confirmed_live_ids": [
+      "choose_returns_empty_and_crashes_mem",
+      "live_addr_field_stale",
+      "live_addr_index_stale",
+      "live_rec_unscope_modified_zone",
+      "live_startof_stale",
+      "union_breaks_partition_invariant"
+    ]
+  },
+  "notes": [],
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_clight_bigstep",
+    "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memory}, compcert.cfrontend.{Clight,ClightBigstep,Cop,Ctypes})",
+    "bridge_theorem_count": 41,
+    "bridge_lemma_count": 38,
+    "closed_count": 9,
+    "stdlib_reals_only_count": 20,
+    "stdlib_reals_and_compcert_count": 12,
+    "compcert_parameter_theorems": [
+      "EqCompCertBridge.bridge_sassign_sound",
+      "EqCompCertBridge.bridge_stmt_sskip",
+      "EqCompCertBridge.bridge_stmt_sbreak",
+      "EqCompCertBridge.bridge_stmt_scontinue",
+      "EqCompCertBridge.bridge_stmt_sset",
+      "EqCompCertBridge.bridge_stmt_sassign",
+      "EqCompCertBridge.bridge_stmt_ssequence",
+      "EqCompCertBridge.bridge_stmt_sifthenelse",
+      "EqCompCertBridge.bridge_stmt_sifthenelse_oeq",
+      "EqCompCertBridge.bridge_stmt_sloop",
+      "EqCompCertBridge.bridge_example1_transitive_eq",
+      "EqCompCertBridge.bridge_example2_memory_sassign"
+    ],
+    "theorems_naming_exec_stmt_in_statement": [
+      "EqCompCertBridge.bridge_sassign_sound",
+      "EqCompCertBridge.bridge_stmt_sassign",
+      "EqCompCertBridge.bridge_example1_transitive_eq",
+      "EqCompCertBridge.bridge_example2_memory_sassign"
+    ],
+    "theorems_naming_eval_expr_in_statement_count": 11,
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [
+      "IvalVerified",
+      "FvalVerified",
+      "OffsetmapVerified",
+      "CvalueVerified",
+      "ModelVerified"
+    ],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_files": [
+    "extracted/equality_core_rocq.ml",
+    "extracted/equality_core_rocq.mli",
+    "zarith_shim.ml"
+  ]
+}

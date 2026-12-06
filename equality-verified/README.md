@@ -1,0 +1,178 @@
+# `Equality_core`: Formally Verified Model of the Eva Equality Domain
+
+`Equality_core` is a Rocq `9.2.0` model and verified implementation of Frama-C `34.0~beta`'s symbolic expression equality abstract domain (`src/plugins/eva/domains/equality/equality.{mli,ml}` + `equality_domain.{mli,ml}`, `974` lines, `-eva-domains equality`). The model is composed over five sibling verified theories (`IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`, `ModelVerified`), proved sound with zero `Admitted` and zero custom axioms, bridged directly to upstream CompCert `3.18` `Clight` / `ClightBigstep`, extracted to OCaml `5.5.2`, and differentially tested against live Frama-C `34.0~beta` and a four-way `gcc` / `clang` C99 oracle. It follows the unified Track B stack of [`../AGENTS.md`](../AGENTS.md).
+
+The proof and differential figures below come from [`./rocq/rocq_report.json`](./rocq/rocq_report.json) (written by [`./rocq/verify.sh`](./rocq/verify.sh)) and [`./diff/diff_report.json`](./diff/diff_report.json) (written by [`./diff/run_diff.sh`](./diff/run_diff.sh)); [`./tests/test_equality_verified.py`](./tests/test_equality_verified.py) checks the headline figures against both reports.
+
+---
+
+## File Index
+
+| File | Role |
+| :--- | :--- |
+| [`./rocq/EqTypes.v`](./rocq/EqTypes.v) | Symbolic expressions (`sym_expr`), total order (`sym_expr_cmp`), bit-level `cval`, C99 `==`, dependency footprints (`ModelVerified`), frame theorem (`eval_sym_expr_frame`), partition invariants and concretization |
+| [`./rocq/EqPartition.v`](./rocq/EqPartition.v) | Equivalence classes (`eq_class`) and canonical pairwise-disjoint partitions (`eq_set`), lattice laws (`eqs_union`, `eqs_inter`, `eqs_subset`), and zone invalidation (`eqs_kill_zone`) |
+| [`./rocq/EqDomain.v`](./rocq/EqDomain.v) | Equality domain state (`eq_domain_state`), lattice (`eqd_join`, `eqd_narrow`, `eqd_widen`), transfer (`eqd_kill_zone`, `eqd_assign`, `eqd_assume_eq`, `eqd_find_equivalents`, `eqd_substitute`), scope/call lifecycle (`eqd_enter_scope`, `eqd_leave_scope`, `eqd_start_call`, `eqd_finalize_call`), plus 4 `_upstream` bug models |
+| [`./rocq/EqApi.v`](./rocq/EqApi.v) | Non-dependent `EQUALITY_CORE` API (`80` exported `api_*` values) and `36` soundness theorems |
+| [`./rocq/EqCompCertBridge.v`](./rocq/EqCompCertBridge.v) | Direct bridge to upstream CompCert `3.18` (`Integers`, `Floats`, `Values`, `Memory`, `Ctypes`, `Cop`, `Clight`, `ClightBigstep`) |
+| [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | `6` catalogued negative witnesses (`14` closed theorems: `4` confirmed live bugs, `2` soundness preconditions) |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for every theorem (`205`/`205`), OCaml extraction directives |
+| [`./rocq/extracted/equality_core_rocq.ml`](./rocq/extracted/equality_core_rocq.ml), [`./rocq/extracted/equality_core_rocq.mli`](./rocq/extracted/equality_core_rocq.mli) | Committed extraction (`2,013` and `598` lines) |
+| [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) | Zarith shim, byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) |
+| [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json) | Six-gate offline verification and its report |
+| [`./diff/c99_equality_oracle.c`](./diff/c99_equality_oracle.c) | C99 oracle: `84` UB-free programs (`5,355` lines, `8,009` value checks) |
+| [`./diff/diff_probe.ml`](./diff/diff_probe.ml), [`./diff/run_diff.sh`](./diff/run_diff.sh), [`./diff/diff_report.json`](./diff/diff_report.json) | Live differential probe (Parts A to E) and its report |
+| [`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq) | Image `equality-rocq:local` (layers before `LABEL` byte-identical to `Engine_core`) |
+| [`./TCB_AUDIT.md`](./TCB_AUDIT.md) | Trusted computing base audit |
+| [`../docs/PLAN_EQUALITY_VERIFIED.md`](../docs/PLAN_EQUALITY_VERIFIED.md) | Architecture and verification plan (completed) |
+
+There are `7` `.v` files: `6` proof files and `Extract.v`.
+
+---
+
+## Scope: 80 Exported Operations
+
+[`./rocq/EqApi.v`](./rocq/EqApi.v) exports `80` `api_*` values, all listed in [`./rocq/Extract.v`](./rocq/Extract.v) and present in [`./rocq/extracted/equality_core_rocq.mli`](./rocq/extracted/equality_core_rocq.mli):
+
+| Group | Count | Content |
+| :--- | ---: | :--- |
+| `EqTypes` (AST, order, `cval`, `dep_map`) | 28 | `api_ty_{int,float,ptr}`, `api_{econst_int,econst_float,elvar,elmem,eaddrof,eunop,ebinop,ecast}`, `api_{is_lval,expr_ty,expr_height,expr_is_volatile}`, `api_{scalar_ty_cmp,scalar_ty_eqb,sym_expr_cmp,sym_expr_eqb}`, `api_{ieee_neg_zero,ieee_is_nan,ieee_is_zero,cval_c99_eq}`, `api_{dep_find,dep_add,dep_remove,dep_join,expr_deps}` |
+| `EqPartition` (`eq_class` + `eq_set`) | 27 | `api_eq_{pair,mem,add,remove,union,inter,intersects,subset,equal,filter,choose,cardinal}`, `api_eqs_{empty,is_empty,find,contains,mem,unite,union,inter,subset,equal,remove_expr,filter_exprs,kill_zone,cardinal,choose}` |
+| `EqDomain` (state, lattice, transfer, calls) | 20 | `api_state_{make,eqs,deps,modified}`, `api_eqd_{empty,top,is_included,join,widen,narrow,concat,kill_zone,assign,assume_eq,find_equivalents,substitute,enter_scope,leave_scope,start_call,finalize_call}` |
+| Upstream bug models (differential only) | 5 | `api_eqd_kill_zone_upstream`, `api_eqd_leave_scope_upstream`, `api_eqd_finalize_call_upstream`, `api_eqs_union_upstream`, `api_eqs_choose_upstream` |
+
+The `5` `_upstream` values are faithful transcriptions of the four confirmed Frama-C `34.0~beta` bugs, exported so Part E of [`./diff/diff_probe.ml`](./diff/diff_probe.ml) can compare them side by side against the verified operations. They carry no soundness theorem and are formally refuted in [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v).
+
+---
+
+## Semantics and Design Decisions
+
+- **Bit-level concrete values (`cval`).** Integers carry `(value, bits, signed)`; IEEE-754 floats carry exact bit patterns `(bits64, is_double)`, explicitly distinguishing `+0.0` from `-0.0` and distinct `NaN` payloads; pointers carry `(base, ofs)`.
+- **Canonical partitions (`eq_class`, `eq_set`).** Each equivalence class is a strictly ascending `list sym_expr` of length `>= 2` under `sym_expr_cmp`. Each partition `eq_set` is a list of pairwise-disjoint `eq_class` sorted by head element (`wf_eq_set`). Transitive closure (`eqs_unite`, `eqs_union`) merges all overlapping classes in a single canonical pass and re-inserts in sorted head order, preventing the partition corruption of upstream `Equality.Set.union`.
+- **Memory footprints (`ModelVerified`).** `expr_deps` maps expressions to `ModelTypes.zone` using `MemoryZone.z_join`, including pointer-dereference footprints inside `EAddrOf (ELMem ptr _ _)` so `eqd_kill_zone` invalidates `&a[i]` and `&p->f` whenever `i` or `p` is modified.
+- **Monotonic `eds_modified` across `KDeleted`.** `eqd_leave_scope` kills deleted-variable expressions from the partition without subtracting their zones from `eds_modified`, so recursive calls mutating a caller's local via pointer cannot lose writes before `eqd_finalize_call`.
+- **Precondition guards.** `eqd_assume_eq` requires non-volatile expressions, matching scalar types, and `no_signed_zero_conflict = true` for float types (backed by `cval_c99_eq_bit_eq_safe` and CompCert's `bridge_sem_cmp_eq_sound`). `eqd_assign` requires a non-volatile lvalue destination, non-volatile RHS, matching scalar types, and write-zone disjointness of RHS and indirect lvalue dependencies.
+
+---
+
+## What the Theorems Claim (and Do Not Claim)
+
+**Claimed.**
+
+- Well-formedness preservation (`*_wf`) and exact membership / lattice laws for every `eq_class` and `eq_set` operation (`eqs_subset_refl`, `eqs_subset_trans`, `eqs_subset_antisym`, `eqs_union_sup_l`, `eqs_union_sup_r`, `eqs_inter_subset_l`, `eqs_inter_subset_r`, `eqs_kill_zone_sound`).
+- Concretization soundness (`gamma_eq_domain`) for every verified domain operation (`eqd_empty_sound`, `eqd_top_sound`, `eqd_is_included_sound`, `eqd_join_sound_l` / `r`, `eqd_widen_sound_l` / `r`, `eqd_narrow_sound`, `eqd_concat_sound`, `eqd_kill_zone_sound`, `eqd_assign_sound`, `eqd_assume_eq_sound`, `eqd_find_equivalents_sound`, `eqd_substitute_sound`, `eqd_enter_scope_sound`, `eqd_leave_scope_sound`, `eqd_start_call_sound`, `eqd_finalize_call_sound`) and all `36` `api_*_sound` theorems.
+- On the CompCert `3.18` side (`EqCompCertBridge.v`): bit-level value round-trips (`cval` <-> `Values.val`); IEEE-754 `-0.0` vs `+0.0` bit separation in `Floats.Float` / `Floats.Float32` alongside `Cop.sem_cmp Ceq` guard soundness (`bridge_sem_cmp_eq_sound`, `bridge_eval_oeq_true_sound`); `Mem.store` frame separation (`mem_load_store_disjoint`, `eval_expr_store_iff`, `bridge_sassign_sound`); big-step `ClightBigstep.exec_stmt` soundness across `Sskip`, `Sbreak`, `Scontinue`, `Sset`, `Sassign`, `Ssequence`, `Sifthenelse` (with `Oeq` guard), and `Sloop`; plus two end-to-end worked Clight examples (`bridge_example1_transitive_eq`, `bridge_example2_memory_sassign`).
+
+**Not claimed.**
+
+- Nothing is proved directly about Frama-C's OCaml implementation; agreement with live Frama-C is tested differentially.
+- No completeness, optimality, or termination/convergence of widening.
+- The CompCert bridge covers terminating big-step executions (`ClightBigstep.exec_stmt`) on scalar expressions/values and does not cover `Scall`, `Sswitch`, `Sgoto`, or `Out_return`.
+
+---
+
+## Summary of Verified Results
+
+| Item | Value |
+| :--- | :--- |
+| `verify.sh` | 6/6 gates: `source_hygiene`, `clean_build`, `assumption_audit`, `extraction_hygiene`, `ocaml_compile_and_smoke`, `negative_witnesses_and_report` |
+| Proved statements | `331`: `205` Theorems + `126` Lemmas, `0` `Admitted`, `0` custom axioms |
+| `Print Assumptions` | `205` theorems audited: `173` closed under the global context, `20` with the 4 standard `Stdlib.Reals` axioms only, `12` with those and CompCert's `Events.external_functions_sem` / `Events.inline_assembly_sem`; `unexpected_axioms: []` |
+| Rocq size | `7,160` lines in `7` `.v` files |
+| CompCert bridge | `41` theorems + `38` lemmas (`9` closed, `20` Reals-only, `12` with the two `Events` parameters) |
+| Negative witnesses | `6` entries, `14` theorems, all closed: `4` `bug` (confirmed live), `2` `precond` |
+| Extraction | `80` `api_*` values; `2,013`-line `.ml`, `598`-line `.mli`; no `Obj.magic`, `assert false`, physical equality, mutable reference or float primitive; byte-identical to committed files |
+| C99 oracle (Part A) | `84` programs, `5,355` lines (`8,009` value checks), 4-way byte-identical (`gcc`/`clang`, `-O2`/`-O0`) and ASan/UBSan clean |
+| Live Frama-C oracle (Part B) | `oracle_cvalue` control: `8,009`/`8,009` sound (`0` misses); `oracle_eq_formals` and `oracle_eq_none`: `7` buggy programs (Bugs 1 and 2); `oracle_eq_all`: `5` buggy programs (Bug 1) |
+| Seeded C99 snippets (Part C) | `100` snippets, `10,000` records, `0` dropped by ASan/UBSan, `0` misses across cvalue and equality `{formals,all,none}` |
+| Direct OCaml `Eva__Equality.Set` (Part D) | `2,200` algebraic law checks (`0` failures on non-buggy laws); Bugs 3 (`9`/`200` random hits + deterministic reproducer) and 4 reproduced live; duplicate cache name benign (`subset_equal_cache_poisoned: false`) |
+| Extracted `Equality_core_rocq` (Part E) | All `4` bugs fixed by verified operations and reproduced by `_upstream` variants; `precondition_guards_ok: true`; `4,200` partition law checks (`0` failures); `6,000` concrete soundness checks (`0` failures) |
+
+---
+
+## Frama-C `34.0~beta` Findings
+
+Per Section 1 of [`../AGENTS.md`](../AGENTS.md), no upstream bug report is created in this repository. The four confirmed live defects below are documented for later packaging in the `frama-c` repository.
+
+### Confirmed live defects (4)
+
+All four are reproduced deterministically by [`./diff/run_diff.sh`](./diff/run_diff.sh) on live Frama-C `34.0~beta`, formally refuted in [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v), fixed by the verified `Equality_core` operations, and reproduced by the `_upstream` variants in Part E:
+
+1. **Stale `AddrOf` / `StartOf` equalities survive `Modified` kills (`bug_stale_addrof_kill`; `equality.ml:248-252`, `hcexprs.ml:64-67,136-137`).**
+   - Diff report IDs: `live_addr_index_stale` (`repro_1_addr_index.c`: `&a[i]` after `i = i + 1`), `live_addr_field_stale` (`repro_2_addr_field.c`: `&ptr->y` after `ptr = &s3`), `live_startof_stale` (`repro_3_startof.c`: `StartOf m[i]` after `i = i + 1`).
+   - Impact: Catastrophic C-level soundness failure under default `-eva -eva-domains equality` (`led to bottom without alarms` / `NON TERMINATING FUNCTION`), while cvalue control is sound.
+   - Witnesses: `refute_stale_addrof_kill`, `fixed_stale_addrof_kill_satisfies_spec`.
+2. **Recursive `unscope` `Memory_zone.diff` drops caller-local writes before `finalize_call` (`bug_recursive_unscope_diff`; `equality_domain.ml:261-265,282-288,501-515`).**
+   - Diff report ID: `live_rec_unscope_modified_zone` (`repro_4_rec_unscope.c`).
+   - Impact: Catastrophic C-level soundness failure under default `-eva -eva-domains equality -eva-unroll-recursive-calls 2` (`-eva-equality-through-calls formals` and `none`): `leave_scope` subtracts the local variable's zone from `modified_zone`, so `finalize_call` fails to invalidate `x == y` in `pre` (`led to bottom without alarms`). Cvalue control and `-eva-equality-through-calls all` are sound.
+   - Witnesses: `refute_recursive_unscope_diff`, `fixed_recursive_unscope_diff_satisfies_spec`, `companion_recursive_unscope_diff_finalize_unsound`.
+3. **`Eva__Equality.Set.union` corrupts partition invariant (`bug_union_partition_corrupt`; `equality.ml:320-330`).**
+   - Diff report ID: `union_breaks_partition_invariant`.
+   - Impact: `transitive_closure.join.add` only collects keys of `equality` rather than all keys of the merged class `eq'`, leaving stale smaller classes in `missing_equalities` and violating `EqSet.subset b (EqSet.union a b)` and associativity (`9`/`200` randomized trials + deterministic reproducer).
+   - Witnesses: `refute_union_partition_corrupt`, `fixed_union_partition_corrupt_satisfies_spec`.
+4. **`Eva__Equality.Set.choose` returns empty class and crashes `mem` (`bug_choose_empty_dep_only`; `equality.ml:359-360`).**
+   - Diff report ID: `choose_returns_empty_and_crashes_mem`.
+   - Impact: On a non-empty map containing a dependency-only lvalue (`b = a + 1`), `choose` returns `Equality.empty` (cardinal `0`), and `EqSet.mem (EqSet.choose s) s` raises `Not_found`.
+   - Witnesses: `refute_choose_empty_dep_only`, `fixed_choose_empty_dep_only_satisfies_spec`.
+
+### Documented preconditions (2, not live defects)
+
+- **`precond_float_signed_zero_eq`** (`equality_domain.ml:298-302`): C99 `+0.0 == -0.0` evaluates to true even though bit patterns differ; `eqd_assume_eq` guards float equalities with `no_signed_zero_conflict = true` (`refute_float_signed_zero_eq`, `fixed_float_signed_zero_eq_satisfies_spec`, `companion_float_signed_zero_eq_blocked_when_false`).
+- **`precond_volatile_non_equality`** (`equality_domain.ml:386-400`): volatile reads/writes do not establish equalities; `eqd_assign` and `eqd_assume_eq` block volatile expressions (`refute_volatile_non_equality`, `fixed_volatile_non_equality_satisfies_spec`).
+
+### Rejected / benign candidates
+
+- **Bitfield truncation (`s.a = x`)**: Sound in Frama-C `34.0~beta`; CIL inserts a bitfield-attributed cast distinct from the plain cast.
+- **Pointer replacement + `Deps` staleness (`p = q; r = *p; p = &b; a = 99;`)**: Sound; `Deps` maps `*p -> {p, a}`.
+- **IEEE-754 `-0.0`/`+0.0`, `NaN`, signed/unsigned casts**: Sound; `incompatible_zeros` guards both `float` and `double`.
+- **Duplicate `PersistentCache "Equality.Set.subset"` name (`equality.ml:106,115`)**: Cosmetic only; `Hptmap.binary_predicate` allocates separate tables (`subset_equal_cache_poisoned: false`).
+
+---
+
+## Reproducible Commands (Windows PowerShell)
+
+Run from the repository root. No `-v` bind mount is used ([`../AGENTS.md`](../AGENTS.md), Section 2).
+
+```powershell
+# 1. Build the proof image (one time)
+docker build -f equality-verified/docker/Dockerfile.rocq -t equality-rocq:local equality-verified
+
+# 2. Replay the proofs offline: stage the domain next to its five sibling theories
+$stage = Join-Path $env:TEMP "equality-stage"
+Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Force $stage | Out-Null
+Copy-Item -Recurse equality-verified (Join-Path $stage "equality-verified")
+foreach ($d in "ival-verified", "fval-verified", "offsetmap-verified", "cvalue-verified", "model-verified") {
+  New-Item -ItemType Directory -Force (Join-Path $stage $d) | Out-Null
+  Copy-Item -Recurse (Join-Path $d "rocq") (Join-Path $stage "$d/rocq")
+}
+$cid = docker create --network=none --entrypoint bash equality-rocq:local -lc `
+  "cp -r /tmp/src /tmp/work && cd /tmp/work/equality-verified/rocq && bash verify.sh"
+try {
+  docker cp "$stage/." "${cid}:/tmp/src"
+  docker start -a $cid
+  docker cp "${cid}:/tmp/work/equality-verified/rocq/rocq_report.json" equality-verified/rocq/rocq_report.json
+} finally {
+  docker rm -f $cid | Out-Null
+}
+
+# 3. Host tests and linters
+$env:PYTHONIOENCODING="utf-8"
+python -m pytest equality-verified/tests -n auto
+python -m ruff check equality-verified/tests
+python -m ruff format --check equality-verified/tests
+python -m mypy equality-verified/tests
+
+# 4. Offline proof replay and live differential probe through the test suite
+$env:FRAMAC_DOCKER_TESTS="1"
+python -m pytest equality-verified/tests -n 2
+Remove-Item Env:FRAMAC_DOCKER_TESTS
+```
+
+---
+
+## Limitations
+
+- The model is standalone: it is not wired into Frama-C's Eva plugin, and its correspondence with upstream OCaml is checked by differential testing rather than verified compilation of Frama-C itself.
+- The CompCert bridge covers terminating big-step Clight executions on scalar values and does not cover `Scall`, `Sswitch`, `Sgoto`, or `Out_return`.
+- The trusted computing base is audited in [`./TCB_AUDIT.md`](./TCB_AUDIT.md).
