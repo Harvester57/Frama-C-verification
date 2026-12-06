@@ -1,0 +1,3 @@
+(rocq.theory
+ (name MultidimGlueVerified)
+ (theories Stdlib Flocq compcert IvalVerified FvalVerified OffsetmapVerified CvalueVerified ModelVerified MultidimVerified))

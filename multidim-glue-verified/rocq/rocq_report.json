@@ -1,0 +1,130 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "status": "passed",
+  "gates_passed": 6,
+  "gates_total": 6,
+  "build_seconds": 24.325,
+  "admitted_count": 0,
+  "zarith_shim_sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
+  "theorems_total": 85,
+  "lemmas_total": 53,
+  "proved_statements_total": 138,
+  "lines_total": 3593,
+  "theorems_by_file": {
+    "BoundExp.v": 7,
+    "CellLocation.v": 8,
+    "CellMemory.v": 31,
+    "MultidimDomain.v": 11,
+    "MultidimGlueApi.v": 0,
+    "MultidimGlueCompCertBridge.v": 10,
+    "NegativeWitnesses.v": 18,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "BoundExp.v": 13,
+    "CellLocation.v": 0,
+    "CellMemory.v": 34,
+    "MultidimDomain.v": 0,
+    "MultidimGlueApi.v": 0,
+    "MultidimGlueCompCertBridge.v": 3,
+    "NegativeWitnesses.v": 3,
+    "Extract.v": 0
+  },
+  "lines_by_file": {
+    "BoundExp.v": 694,
+    "CellLocation.v": 279,
+    "CellMemory.v": 1260,
+    "MultidimDomain.v": 200,
+    "MultidimGlueApi.v": 129,
+    "MultidimGlueCompCertBridge.v": 277,
+    "NegativeWitnesses.v": 414,
+    "Extract.v": 340
+  },
+  "axiom_audit": {
+    "closed_under_global_context": 81,
+    "stdlib_4_axioms_only": 3,
+    "stdlib_4_plus_compcert_events": 1,
+    "unexpected_axioms": []
+  },
+  "extraction": {
+    "multidim_glue_rocq.ml": {
+      "lines": 4147,
+      "bytes": 119981,
+      "sha256": "44f3162b918ab6ac49c04e81da39958ac583f19acf7a6178a16faa32afe51ecf"
+    },
+    "multidim_glue_rocq.mli": {
+      "lines": 1167,
+      "bytes": 31650,
+      "sha256": "b8b73164dee2384fa078f45edaf8e3eb4304f0e141c891c3d126ee75604022e7"
+    }
+  },
+  "negative_witnesses": [
+    {
+      "stem": "bound_unsigned_wrap",
+      "class": "bug",
+      "file": "segmentation.ml",
+      "lines": "166-184",
+      "diff": "bug_multidim_unsigned_wrap_bound"
+    },
+    {
+      "stem": "incr_unsigned_wrap",
+      "class": "bug",
+      "file": "cell_memory.ml",
+      "lines": "234-249",
+      "diff": "bug_multidim_unsigned_wrap_incr"
+    },
+    {
+      "stem": "add_index_out_of_range",
+      "class": "bug",
+      "file": "abstract_offset.ml",
+      "lines": "96-115",
+      "diff": "bug_multidim_pointer_index_range"
+    },
+    {
+      "stem": "copy_loses_referers",
+      "class": "bug",
+      "file": "cell_memory.ml",
+      "lines": "310-343,626-637",
+      "diff": "bug_multidim_copy_loses_referers"
+    },
+    {
+      "stem": "scope_drops_referers",
+      "class": "bug",
+      "file": "cell_memory.ml",
+      "lines": "212-217,741-747",
+      "diff": "bug_multidim_scope_drops_referers"
+    },
+    {
+      "stem": "memexec_stale_bounds",
+      "class": "bug",
+      "file": "cell_memory.ml",
+      "lines": "446-452,774-780",
+      "diff": "bug_multidim_memexec_stale_bounds"
+    },
+    {
+      "stem": "linearity_addrof",
+      "class": "bug",
+      "file": "segmentation.ml",
+      "lines": "137-160",
+      "diff": "bug_multidim_linearity_addrof"
+    },
+    {
+      "stem": "oracle_addrof_crash",
+      "class": "bug",
+      "file": "cell_oracle.ml",
+      "lines": "42-45",
+      "diff": "bug_multidim_oracle_addrof_crash"
+    },
+    {
+      "stem": "narrow_drops_referers",
+      "class": "design",
+      "file": "cell_memory.ml",
+      "lines": "73,395-401",
+      "diff": "none"
+    }
+  ],
+  "notes": []
+}

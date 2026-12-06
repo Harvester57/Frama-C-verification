@@ -1,0 +1,129 @@
+(** * MultidimGlueApi: the non-dependent extraction interface of MultidimGlue_core
+
+    Plain wrappers ([api_glue_<name>]) over the verified Eva glue operations:
+    - [BoundExp] / [CellOracle]: total expression oracle, linearity/vars
+      extraction, unsigned wraparound guard, guarded bound and increment
+      extraction;
+    - [CellLocation]: checked inner-array indexing ([add_index_checked]),
+      multi-base abstract locations;
+    - [CellMemory]: multi-base memory map with referer-set invariant,
+      tracking scope, lattice ops ([join]/[widen]/[narrow]/[is_included]),
+      and memexec [overwrite];
+    - [MultidimDomain]: Eva domain transfer entrypoints ([assign], [assume],
+      [start_call], [finalize_call], [enter_scope], [leave_scope],
+      [array_partition], [eva_domain_scope], [memexec_reuse]). *)
+
+From Stdlib Require Import ZArith Bool List.
+From IvalVerified Require IvalSpec.
+From MultidimVerified Require Import MultidimTypes AbstractOffset Segmentation TypedMemory.
+From MultidimGlueVerified Require Import BoundExp CellLocation CellMemory MultidimDomain.
+
+Import ListNotations.
+Open Scope Z_scope.
+
+(** ------------------------------------------------------------------------- *)
+(** 1. BoundExp and CellOracle                                                *)
+(** ------------------------------------------------------------------------- *)
+
+Definition api_glue_ityp_eval : ityp -> Z -> Z := ityp_eval.
+Definition api_glue_be_eval : env -> bexp -> Z := be_eval.
+Definition api_glue_be_vars : bexp -> list var_id := be_vars.
+Definition api_glue_be_linearity : var_id -> bexp -> option Z := be_linearity.
+Definition api_glue_co_eval_exp : oracle -> bexp -> IvalSpec.itv := co_eval_exp.
+Definition api_glue_guard_no_wrap : Z -> oracle -> var_id -> Z -> bool := guard_no_wrap.
+Definition api_glue_bound_of_exp_guarded : oracle -> bexp -> option mbound := bound_of_exp_guarded.
+Definition api_glue_incr_of_exp_guarded : oracle -> var_id -> bexp -> option Z :=
+  incr_of_exp_guarded.
+
+(** ------------------------------------------------------------------------- *)
+(** 2. CellLocation                                                           *)
+(** ------------------------------------------------------------------------- *)
+
+Definition api_glue_ao_in_bounds : oracle -> mtyp -> aoffset -> bool := ao_in_bounds.
+Definition api_glue_add_index_checked : oracle -> mtyp -> aoffset -> mbound -> option aoffset :=
+  add_index_checked.
+Definition api_glue_cloc_empty : cloc := cloc_empty.
+Definition api_glue_cloc_singleton : base_id -> option aoffset -> cloc := cloc_singleton.
+Definition api_glue_cloc_of_var : base_id -> mtyp -> cloc := cloc_of_var.
+Definition api_glue_cloc_bases : cloc -> list base_id := cloc_bases.
+Definition api_glue_cloc_to_singleton : cloc -> option (base_id * option aoffset) :=
+  cloc_to_singleton.
+Definition api_glue_cloc_is_singleton : (base_id -> bool) -> oracle -> cloc -> bool :=
+  cloc_is_singleton.
+Definition api_glue_cloc_to_singleton_var : (base_id -> option mtyp) -> cloc -> option base_id :=
+  cloc_to_singleton_var.
+Definition api_glue_cloc_references : cloc -> list var_id := cloc_references.
+Definition api_glue_cloc_append_offset_checked :
+  comp_env -> oracle -> mtyp -> mtyp -> IvalSpec.itv -> option mbound -> option aoffset ->
+  option aoffset := cloc_append_offset_checked.
+Definition api_glue_cloc_of_lval_var : base_id -> option aoffset -> cloc := cloc_of_lval_var.
+Definition api_glue_cloc_of_lval_mem :
+  comp_env -> (base_id -> option mtyp) -> oracle -> mtyp -> option mbound -> option aoffset ->
+  list (base_id * IvalSpec.itv) -> cloc := cloc_of_lval_mem.
+
+(** ------------------------------------------------------------------------- *)
+(** 3. CellMemory                                                             *)
+(** ------------------------------------------------------------------------- *)
+
+Definition api_glue_mem_vars : mem -> list var_id := mem_vars.
+Definition api_glue_cm_top : cm_state := cm_top.
+Definition api_glue_cm_find_mem : cm_state -> base_id -> mem := cm_find_mem.
+Definition api_glue_cm_find_refs : cm_state -> var_id -> list base_id := cm_find_refs.
+Definition api_glue_cm_add_references : cm_state -> base_id -> list base_id -> cm_state :=
+  cm_add_references.
+Definition api_glue_cm_write_base : cm_state -> base_id -> mem -> cm_state := cm_write_base.
+Definition api_glue_cm_update_var_references :
+  cfg -> oracle -> var_id -> option Z -> cm_state -> cm_state := cm_update_var_references_nodup.
+Definition api_glue_cm_update_references :
+  cfg -> oracle -> (base_id -> option mtyp) -> cloc -> option bexp -> cm_state -> cm_state :=
+  cm_update_references.
+Definition api_glue_cm_get : oracle -> cm_state -> cloc -> option mval := cm_get.
+Definition api_glue_cm_extract : cfg -> oracle -> cm_state -> cloc -> option mem := cm_extract.
+Definition api_glue_cm_set :
+  cfg -> (base_id -> bool) -> oracle -> cm_state -> cloc -> mval -> cm_state := cm_set.
+Definition api_glue_cm_replace :
+  cfg -> (base_id -> bool) -> oracle -> cm_state -> cloc -> cloc -> cm_state := cm_replace.
+Definition api_glue_cm_erase :
+  cfg -> (base_id -> bool) -> oracle -> option bool -> cm_state -> cloc -> bit -> cm_state :=
+  cm_erase.
+Definition api_glue_cm_reinforce :
+  cfg -> oracle -> (mval -> option mval) -> cm_state -> cloc -> option cm_state := cm_reinforce.
+Definition api_glue_cm_segmentation_hint :
+  cfg -> oracle -> cm_state -> cloc -> list mbound -> cm_state := cm_segmentation_hint.
+Definition api_glue_cm_remove : cfg -> oracle -> base_id -> cm_state -> cm_state := cm_remove.
+Definition api_glue_cm_set_tracking : cm_state -> list base_id -> cm_state := cm_set_tracking.
+Definition api_glue_cm_is_included : cm_state -> cm_state -> bool := cm_is_included.
+Definition api_glue_cm_join : cfg -> bioracle -> cm_state -> cm_state -> cm_state := cm_join.
+Definition api_glue_cm_widen :
+  cfg -> bioracle -> (base_id -> list Z) -> cm_state -> cm_state -> cm_state := cm_widen.
+Definition api_glue_cm_narrow : cm_state -> cm_state -> cm_state := cm_narrow.
+Definition api_glue_cm_overwrite : cfg -> list base_id -> cm_state -> cm_state -> cm_state :=
+  cm_overwrite_sound_op.
+
+(** ------------------------------------------------------------------------- *)
+(** 4. MultidimDomain transfer entrypoints                                    *)
+(** ------------------------------------------------------------------------- *)
+
+Definition api_glue_dom_assign :
+  cfg -> (base_id -> bool) -> (base_id -> option mtyp) -> oracle ->
+  option cloc -> option bexp -> dom_assigned_val -> cm_state -> cm_state := dom_assign.
+Definition api_glue_dom_assume :
+  cfg -> (base_id -> bool) -> oracle ->
+  option cloc -> (mval -> option mval) -> cm_state -> option cm_state := dom_assume.
+Definition api_glue_dom_start_call :
+  cfg -> (base_id -> bool) -> (base_id -> option mtyp) -> oracle ->
+  list dom_arg -> cm_state -> cm_state := dom_start_call.
+Definition api_glue_dom_finalize_call :
+  cfg -> (base_id -> bool) -> (base_id -> option mtyp) -> oracle ->
+  option (base_id * mtyp * mval) -> cm_state -> cm_state := dom_finalize_call.
+Definition api_glue_dom_enter_scope :
+  cfg -> (base_id -> bool) -> oracle -> list (base_id * mtyp) -> cm_state -> cm_state :=
+  dom_enter_scope.
+Definition api_glue_dom_leave_scope :
+  cfg -> oracle -> list base_id -> cm_state -> cm_state := dom_leave_scope.
+Definition api_glue_dom_array_partition :
+  cfg -> oracle -> option cloc -> list bexp -> cm_state -> cm_state := dom_array_partition.
+Definition api_glue_dom_eva_domain_scope : list base_id -> cm_state -> cm_state :=
+  dom_eva_domain_scope.
+Definition api_glue_dom_memexec_reuse :
+  cfg -> list base_id -> cm_state -> cm_state -> cm_state := dom_memexec_reuse.
