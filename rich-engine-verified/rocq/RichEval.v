@@ -449,6 +449,75 @@ Proof.
   exact (psub_pp_sound _ _ _ _ _ _ _ _ W1 W2 G1 G2 Zl E).
 Qed.
 
+Definition rbinop_oct (oc : oct) (op : binary_operation) (a1 a2 : expr) (sgo : bool)
+    (base : acv) : acv :=
+  if sgo then
+    match op, a1, a2 with
+    | Oadd, Etempvar x t1, Etempvar y t2 =>
+        if is_si t1 && is_si t2 then
+          match op_eval_add x y oc with
+          | Some co => CvalLattice.cv_narrow base co
+          | None => base
+          end
+        else base
+    | Osub, Etempvar x t1, Etempvar y t2 =>
+        if is_si t1 && is_si t2 then
+          match op_eval_sub x y oc with
+          | Some co => CvalLattice.cv_narrow base co
+          | None => base
+          end
+        else base
+    | _, _, _ => base
+    end
+  else base.
+
+Lemma rbinop_oct_wf : forall oc op a1 a2 sgo base,
+  OctTypes.wf_oct oc -> wfc base ->
+  wfc (rbinop_oct oc op a1 a2 sgo base).
+Proof.
+  intros oc op a1 a2 sgo base Woc Wb. unfold rbinop_oct.
+  destruct sgo; [|exact Wb].
+  destruct op; try exact Wb.
+  - destruct a1; try exact Wb; destruct a2; try exact Wb.
+    destruct (is_si t && is_si t0); [|exact Wb].
+    destruct (op_eval_add i i0 oc) as [co|] eqn:Eo; [|exact Wb].
+    apply CvalLattice.cv_narrow_wf; [apply sc_ge0 | exact Wb | eapply op_eval_add_wf; eassumption].
+  - destruct a1; try exact Wb; destruct a2; try exact Wb.
+    destruct (is_si t && is_si t0); [|exact Wb].
+    destruct (op_eval_sub i i0 oc) as [co|] eqn:Eo; [|exact Wb].
+    apply CvalLattice.cv_narrow_wf; [apply sc_ge0 | exact Wb | eapply op_eval_sub_wf; eassumption].
+Qed.
+
+Lemma rbinop_oct_sound : forall ge e le m oc op a1 a2 sgo base v1 v2 v,
+  OctTypes.wf_oct oc -> goct oc le ->
+  wfc base -> gcc sgo base v ->
+  eval_expr ge e le m a1 v1 -> eval_expr ge e le m a2 v2 ->
+  sem_binary_operation (genv_cenv ge) op v1 (typeof a1) v2 (typeof a2) m = Some v ->
+  gcc sgo (rbinop_oct oc op a1 a2 sgo base) v.
+Proof.
+  intros ge e le m oc op a1 a2 sgo base v1 v2 v Woc Goc Wb Gb E1 E2 Hs.
+  unfold rbinop_oct. destruct sgo; [|exact Gb].
+  destruct op; try exact Gb.
+  - destruct a1; try exact Gb; destruct a2; try exact Gb.
+    destruct (is_si t && is_si t0) eqn:S; [|exact Gb].
+    apply andb_prop in S. destruct S as [S1 S2]. cbn [typeof] in Hs.
+    destruct (op_eval_add i i0 oc) as [co|] eqn:Eo; [|exact Gb].
+    destruct (sem_add_si _ _ _ _ _ _ _ S1 S2 Hs) as (i1 & i2 & -> & -> & ->).
+    pose proof (eval_tempvar_inv _ _ _ _ _ _ _ E1) as Hx.
+    pose proof (eval_tempvar_inv _ _ _ _ _ _ _ E2) as Hy.
+    apply gcc_narrow; [exact Wb | eapply op_eval_add_wf; eassumption | exact Gb |].
+    eapply op_eval_add_sound; eassumption.
+  - destruct a1; try exact Gb; destruct a2; try exact Gb.
+    destruct (is_si t && is_si t0) eqn:S; [|exact Gb].
+    apply andb_prop in S. destruct S as [S1 S2]. cbn [typeof] in Hs.
+    destruct (op_eval_sub i i0 oc) as [co|] eqn:Eo; [|exact Gb].
+    destruct (sem_sub_si _ _ _ _ _ _ _ S1 S2 Hs) as (i1 & i2 & -> & -> & ->).
+    pose proof (eval_tempvar_inv _ _ _ _ _ _ _ E1) as Hx.
+    pose proof (eval_tempvar_inv _ _ _ _ _ _ _ E2) as Hy.
+    apply gcc_narrow; [exact Wb | eapply op_eval_sub_wf; eassumption | exact Gb |].
+    eapply op_eval_sub_sound; eassumption.
+Qed.
+
 (** ========================================================================= *)
 (** Section 4: Memory reads                                                   *)
 (** ========================================================================= *)
@@ -500,7 +569,7 @@ Qed.
 (** Section 5: The evaluator                                                  *)
 (** ========================================================================= *)
 
-Fixpoint rev (ax : actx) (site : Z) (tm : temp_map) (mem : rich_model) (a : expr)
+Fixpoint rev (ax : actx) (site : Z) (tm : temp_map) (mem : rich_model) (oc : oct) (a : expr)
     {struct a} : res :=
   match a with
   | Econst_int i ty => (inj (rd32 (sg_of_type ty) i), true, as_none)
@@ -512,47 +581,48 @@ Fixpoint rev (ax : actx) (site : Z) (tm : temp_map) (mem : rich_model) (a : expr
       (fst (find_temp tm id (sg_of_type ty)), snd (find_temp tm id (sg_of_type ty)),
        as_none)
   | Ederef a1 ty =>
-      rread site mem ty (fst (fst (rev ax site tm mem a1))) (snd (rev ax site tm mem a1))
+      rread site mem ty (fst (fst (rev ax site tm mem oc a1))) (snd (rev ax site tm mem oc a1))
   | Eaddrof a1 ty =>
-      (fst (lv_ptr ax (rev ax site tm mem) a1), true,
-       snd (lv_ptr ax (rev ax site tm mem) a1))
+      (fst (lv_ptr ax (rev ax site tm mem oc) a1), true,
+       snd (lv_ptr ax (rev ax site tm mem oc) a1))
   | Eunop op a1 ty =>
-      (abs_unop op (typeof a1) (sg_of_type ty) (fst (fst (rev ax site tm mem a1))),
+      (abs_unop op (typeof a1) (sg_of_type ty) (fst (fst (rev ax site tm mem oc a1))),
        true,
-       al_merge (snd (rev ax site tm mem a1))
-         (unop_alarms site op (typeof a1) (fst (fst (rev ax site tm mem a1)))))
+       al_merge (snd (rev ax site tm mem oc a1))
+         (unop_alarms site op (typeof a1) (fst (fst (rev ax site tm mem oc a1)))))
   | Ebinop op a1 a2 ty =>
-      (rbinop (ax_cenv ax) op (typeof a1) (typeof a2) (sg_of_type ty)
-         (fst (fst (rev ax site tm mem a1))) (fst (fst (rev ax site tm mem a2))),
+      (rbinop_oct oc op a1 a2 (sg_of_type ty)
+         (rbinop (ax_cenv ax) op (typeof a1) (typeof a2) (sg_of_type ty)
+            (fst (fst (rev ax site tm mem oc a1))) (fst (fst (rev ax site tm mem oc a2)))),
        true,
        al_merge
-         (al_merge (snd (rev ax site tm mem a1)) (snd (rev ax site tm mem a2)))
+         (al_merge (snd (rev ax site tm mem oc a1)) (snd (rev ax site tm mem oc a2)))
          (binop_alarms site op (typeof a1) (typeof a2)
-            (fst (fst (rev ax site tm mem a1))) (fst (fst (rev ax site tm mem a2)))))
+            (fst (fst (rev ax site tm mem oc a1))) (fst (fst (rev ax site tm mem oc a2)))))
   | Ecast a1 ty =>
-      (abs_cast (typeof a1) ty (fst (fst (rev ax site tm mem a1))),
-       snd (fst (rev ax site tm mem a1)),
-       al_merge (snd (rev ax site tm mem a1)) (cast_alarms site (typeof a1) ty))
+      (abs_cast (typeof a1) ty (fst (fst (rev ax site tm mem oc a1))),
+       snd (fst (rev ax site tm mem oc a1)),
+       al_merge (snd (rev ax site tm mem oc a1)) (cast_alarms site (typeof a1) ty))
   | Efield a1 i ty =>
-      match fld_ptr (ax_cenv ax) (typeof a1) i (fst (fst (rev ax site tm mem a1))) with
-      | Some p => rread site mem ty p (snd (rev ax site tm mem a1))
+      match fld_ptr (ax_cenv ax) (typeof a1) i (fst (fst (rev ax site tm mem oc a1))) with
+      | Some p => rread site mem ty p (snd (rev ax site tm mem oc a1))
       | None =>
           (ctop, false,
-           al_merge (snd (rev ax site tm mem a1)) (al1 AKMemoryAccess site STUnknown))
+           al_merge (snd (rev ax site tm mem oc a1)) (al1 AKMemoryAccess site STUnknown))
       end
   | Esizeof _ _ => (ctop, true, as_none)
   | Ealignof _ _ => (ctop, true, as_none)
   end.
 
-Lemma rev_sound : forall ge ax site tm mem e le m,
-  wf_actx ax -> wf_temps tm -> wf_rm mem ->
-  ctx_ok ge ax e -> gamma_temps tm le -> gamma_rm mem m ->
+Lemma rev_sound : forall ge ax site tm mem oc e le m,
+  wf_actx ax -> wf_temps tm -> wf_rm mem -> OctTypes.wf_oct oc ->
+  ctx_ok ge ax e -> gamma_temps tm le -> gamma_rm mem m -> goct oc le ->
   (forall a v, eval_expr ge e le m a v ->
-     res_ok (sg_of_type (typeof a)) (rev ax site tm mem a) v) /\
+     res_ok (sg_of_type (typeof a)) (rev ax site tm mem oc a) v) /\
   (forall a b o bf, eval_lvalue ge e le m a b o bf ->
-     lv_ok ax (rev ax site tm mem) a b o bf).
+     lv_ok ax (rev ax site tm mem oc) a b o bf).
 Proof.
-  intros ge ax site tm mem e le m Wax Wt Wm Hctx Gt Gm.
+  intros ge ax site tm mem oc e le m Wax Wt Wm Woc Hctx Gt Gm Goc.
   apply eval_expr_lvalue_ind.
   - intros i ty. cbn [rev typeof].
     apply res_ok_def; [apply inj_wf | rewrite gcc_vint; apply inj_g | apply as_none_wf].
@@ -570,19 +640,21 @@ Proof.
     apply res_ok_def; [apply abs_unop_wf; exact (proj1 R) |
                        | apply al_merge_wf; [exact Wal | apply unop_alarms_wf]].
     eapply abs_unop_sound; [exact (proj1 R) | exact G | exact Hs].
-  - intros op a1 a2 ty v1 v2 v _ [R1 Wal1] _ [R2 Wal2] Hs. cbn [rev typeof].
+  - intros op a1 a2 ty v1 v2 v Ev1 [R1 Wal1] Ev2 [R2 Wal2] Hs. cbn [rev typeof].
     destruct (sem_binop_args_def _ _ _ _ _ _ _ _ Hs) as [D1 D2].
     pose proof (rsound_strong _ _ _ _ R1 D1) as G1.
     pose proof (rsound_strong _ _ _ _ R2 D2) as G2.
+    pose proof Hs as Hs0.
     rewrite <- (proj1 Hctx) in Hs.
     apply res_ok_def.
-    + apply rbinop_wf; [exact (proj1 R1) | exact (proj1 R2)].
-    + eapply rbinop_sound; [exact (proj1 R1) | exact (proj1 R2) | exact G1 | exact G2 | exact Hs].
+    + apply rbinop_oct_wf; [exact Woc | apply rbinop_wf; [exact (proj1 R1) | exact (proj1 R2)]].
+    + eapply rbinop_oct_sound; [exact Woc | exact Goc | apply rbinop_wf; [exact (proj1 R1) | exact (proj1 R2)] | | exact Ev1 | exact Ev2 | exact Hs0].
+      eapply rbinop_sound; [exact (proj1 R1) | exact (proj1 R2) | exact G1 | exact G2 | exact Hs].
     + apply al_merge_wf; [apply al_merge_wf; assumption | apply binop_alarms_wf].
   - intros a ty v1 v _ [[W G] Wal] Hs. cbn [rev typeof].
     split; [split|]; cbn [fst snd].
     + apply abs_cast_wf. exact W.
-    + destruct (snd (fst (rev ax site tm mem a))).
+    + destruct (snd (fst (rev ax site tm mem oc a))).
       * eapply abs_cast_sound; eauto.
       * destruct G as [-> | G].
         -- left. eapply sem_cast_undef; eauto.
@@ -620,7 +692,7 @@ Proof.
     destruct (fld_ofs (ax_cenv ax) (typeof a) i) as [d|] eqn:Eo.
     + pose proof Eo as Eo'. rewrite Hty in Eo'.
       destruct (fld_ofs_struct _ _ _ _ _ _ _ _ Hco Hfo Eo') as [-> ->].
-      destruct (fld_ptr (ax_cenv ax) (typeof a) i (fst (fst (rev ax site tm mem a))))
+      destruct (fld_ptr (ax_cenv ax) (typeof a) i (fst (fst (rev ax site tm mem oc a))))
         as [p|] eqn:Ep; [|unfold fld_ptr in Ep; rewrite Eo in Ep; discriminate Ep].
       split; [exact (fld_ptr_wf _ _ _ _ _ (proj1 R) Ep)
              | split; [exact Wal | split; [|reflexivity]]].
@@ -635,7 +707,7 @@ Proof.
     destruct (fld_ofs (ax_cenv ax) (typeof a) i) as [d|] eqn:Eo.
     + pose proof Eo as Eo'. rewrite Hty in Eo'.
       destruct (fld_ofs_union _ _ _ _ _ _ _ _ Hco Hfo Eo') as [-> ->].
-      destruct (fld_ptr (ax_cenv ax) (typeof a) i (fst (fst (rev ax site tm mem a))))
+      destruct (fld_ptr (ax_cenv ax) (typeof a) i (fst (fst (rev ax site tm mem oc a))))
         as [p|] eqn:Ep; [|unfold fld_ptr in Ep; rewrite Eo in Ep; discriminate Ep].
       split; [exact (fld_ptr_wf _ _ _ _ _ (proj1 R) Ep)
              | split; [exact Wal | split; [|reflexivity]]].
@@ -665,16 +737,16 @@ Proof.
   apply (CvalSpec.cv_top_sound (CvalTypes.CCPtr (Z.pos b) o)). reflexivity.
 Qed.
 
-Definition rev_expr (ax : actx) (site : Z) (tm : temp_map) (mem : rich_model)
+Definition rev_expr (ax : actx) (site : Z) (tm : temp_map) (mem : rich_model) (oc : oct)
     (a : expr) : res :=
-  (TransferStmt.ts_guard_cval (fst (fst (rev ax site tm mem a))),
-   snd (fst (rev ax site tm mem a)),
-   TransferStmt.ts_guard_alarms (snd (rev ax site tm mem a))).
+  (TransferStmt.ts_guard_cval (fst (fst (rev ax site tm mem oc a))),
+   snd (fst (rev ax site tm mem oc a)),
+   TransferStmt.ts_guard_alarms (snd (rev ax site tm mem oc a))).
 
-Definition rev_lval (ax : actx) (site : Z) (tm : temp_map) (mem : rich_model)
+Definition rev_lval (ax : actx) (site : Z) (tm : temp_map) (mem : rich_model) (oc : oct)
     (a : expr) : acv * alarmset :=
-  (TransferStmt.ts_guard_cval (fst (lv_ptr ax (rev ax site tm mem) a)),
-   TransferStmt.ts_guard_alarms (snd (lv_ptr ax (rev ax site tm mem) a))).
+  (TransferStmt.ts_guard_cval (fst (lv_ptr ax (rev ax site tm mem oc) a)),
+   TransferStmt.ts_guard_alarms (snd (lv_ptr ax (rev ax site tm mem oc) a))).
 
 Definition lv_full (ax : actx) (a : expr) : bool :=
   match a with
@@ -686,44 +758,44 @@ Definition lv_full (ax : actx) (a : expr) : bool :=
   | _ => true
   end.
 
-Theorem rev_expr_wf : forall ax site tm mem a,
-  wfc (fst (fst (rev_expr ax site tm mem a))) /\
-  wf_alarmset (snd (rev_expr ax site tm mem a)).
+Theorem rev_expr_wf : forall ax site tm mem oc a,
+  wfc (fst (fst (rev_expr ax site tm mem oc a))) /\
+  wf_alarmset (snd (rev_expr ax site tm mem oc a)).
 Proof.
   intros. split; [apply TransferStmt.ts_guard_cval_wf | apply TransferStmt.ts_guard_alarms_wf].
 Qed.
 
-Theorem rev_lval_wf : forall ax site tm mem a,
-  wfc (fst (rev_lval ax site tm mem a)) /\ wf_alarmset (snd (rev_lval ax site tm mem a)).
+Theorem rev_lval_wf : forall ax site tm mem oc a,
+  wfc (fst (rev_lval ax site tm mem oc a)) /\ wf_alarmset (snd (rev_lval ax site tm mem oc a)).
 Proof.
   intros. split; [apply TransferStmt.ts_guard_cval_wf | apply TransferStmt.ts_guard_alarms_wf].
 Qed.
 
-Theorem rev_expr_sound : forall ge ax site tm mem e le m a v,
-  wf_actx ax -> wf_temps tm -> wf_rm mem ->
-  ctx_ok ge ax e -> gamma_temps tm le -> gamma_rm mem m ->
+Theorem rev_expr_sound : forall ge ax site tm mem oc e le m a v,
+  wf_actx ax -> wf_temps tm -> wf_rm mem -> OctTypes.wf_oct oc ->
+  ctx_ok ge ax e -> gamma_temps tm le -> gamma_rm mem m -> goct oc le ->
   eval_expr ge e le m a v ->
-  if snd (fst (rev_expr ax site tm mem a))
-  then gcc (sg_of_type (typeof a)) (fst (fst (rev_expr ax site tm mem a))) v
-  else v = Vundef \/ gcc (sg_of_type (typeof a)) (fst (fst (rev_expr ax site tm mem a))) v.
+  if snd (fst (rev_expr ax site tm mem oc a))
+  then gcc (sg_of_type (typeof a)) (fst (fst (rev_expr ax site tm mem oc a))) v
+  else v = Vundef \/ gcc (sg_of_type (typeof a)) (fst (fst (rev_expr ax site tm mem oc a))) v.
 Proof.
-  intros ge ax site tm mem e le m a v Wax Wt Wm Hctx Gt Gm Ev.
-  destruct (rev_sound ge ax site tm mem e le m Wax Wt Wm Hctx Gt Gm) as [S _].
+  intros ge ax site tm mem oc e le m a v Wax Wt Wm Woc Hctx Gt Gm Goc Ev.
+  destruct (rev_sound ge ax site tm mem oc e le m Wax Wt Wm Woc Hctx Gt Gm Goc) as [S _].
   destruct (S _ _ Ev) as [[W G] _]. unfold rev_expr. cbn [fst snd].
-  destruct (snd (fst (rev ax site tm mem a))).
+  destruct (snd (fst (rev ax site tm mem oc a))).
   - apply guard_gcc. exact G.
   - destruct G as [G | G]; [left; exact G | right; apply guard_gcc; exact G].
 Qed.
 
-Theorem rev_lval_sound : forall ge ax site tm mem e le m a b o bf,
-  wf_actx ax -> wf_temps tm -> wf_rm mem ->
-  ctx_ok ge ax e -> gamma_temps tm le -> gamma_rm mem m ->
+Theorem rev_lval_sound : forall ge ax site tm mem oc e le m a b o bf,
+  wf_actx ax -> wf_temps tm -> wf_rm mem -> OctTypes.wf_oct oc ->
+  ctx_ok ge ax e -> gamma_temps tm le -> gamma_rm mem m -> goct oc le ->
   eval_lvalue ge e le m a b o bf ->
-  gcv (fst (rev_lval ax site tm mem a)) (CvalTypes.CCPtr (Z.pos b) (Ptrofs.unsigned o)) /\
+  gcv (fst (rev_lval ax site tm mem oc a)) (CvalTypes.CCPtr (Z.pos b) (Ptrofs.unsigned o)) /\
   (lv_full ax a = true -> bf = Full).
 Proof.
-  intros ge ax site tm mem e le m a b o bf Wax Wt Wm Hctx Gt Gm Ev.
-  destruct (rev_sound ge ax site tm mem e le m Wax Wt Wm Hctx Gt Gm) as [_ S].
+  intros ge ax site tm mem oc e le m a b o bf Wax Wt Wm Woc Hctx Gt Gm Goc Ev.
+  destruct (rev_sound ge ax site tm mem oc e le m Wax Wt Wm Woc Hctx Gt Gm Goc) as [_ S].
   destruct (S _ _ _ _ Ev) as (W & Wal & G & Bf). unfold rev_lval. cbn [fst snd].
   split; [apply guard_ptr; exact G|].
   intros F. destruct a; try exact Bf. cbn [lv_full] in F.

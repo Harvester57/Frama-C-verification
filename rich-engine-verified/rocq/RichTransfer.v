@@ -389,15 +389,15 @@ Definition rt_set (ax : actx) (site : Z) (id : ident) (a : expr) (st : rstate)
   | RBot => (RBot, as_none)
   | RSt tm mem oc =>
       (RSt
-         (TransferStmt.ts_bind_temp (snd (fst (rev_expr ax site tm mem a))) id
-            (mk_tval (sg_of_type (typeof a)) (fst (fst (rev_expr ax site tm mem a)))) tm)
+         (TransferStmt.ts_bind_temp (snd (fst (rev_expr ax site tm mem oc a))) id
+            (mk_tval (sg_of_type (typeof a)) (fst (fst (rev_expr ax site tm mem oc a)))) tm)
          mem
          (op_push id
-            (TransferStmt.ts_bind_temp (snd (fst (rev_expr ax site tm mem a))) id
-               (mk_tval (sg_of_type (typeof a)) (fst (fst (rev_expr ax site tm mem a))))
+            (TransferStmt.ts_bind_temp (snd (fst (rev_expr ax site tm mem oc a))) id
+               (mk_tval (sg_of_type (typeof a)) (fst (fst (rev_expr ax site tm mem oc a))))
                tm)
             (op_assign id a oc)),
-       snd (rev_expr ax site tm mem a))
+       snd (rev_expr ax site tm mem oc a))
   end.
 
 Lemma rt_set_wf : forall ax site id a st,
@@ -407,7 +407,7 @@ Proof.
   intros ax site id a [| tm mem oc] W; cbn [rt_set fst snd].
   - split; [exact I | apply as_none_wf].
   - destruct W as (W1 & W2 & W3).
-    destruct (rev_expr_wf ax site tm mem a) as [Wc Wal].
+    destruct (rev_expr_wf ax site tm mem oc a) as [Wc Wal].
     split; [|exact Wal]. split; [|split].
     + apply TransferStmt.ts_bind_temp_wf; [exact W1 | exact Wc].
     + exact W2.
@@ -421,11 +421,11 @@ Lemma rt_set_sound : forall ge ax site id a st e le m v,
 Proof.
   intros ge ax site id a [| tm mem oc] e le m v Wax W Hctx G Ev; [contradiction|].
   destruct W as (W1 & W2 & W3). destruct G as (G1 & G2 & G3). cbn [rt_set fst].
-  pose proof (rev_expr_sound ge ax site tm mem e le m a v Wax W1 W2 Hctx G1 G2 Ev) as S.
-  destruct (rev_expr_wf ax site tm mem a) as [Wc _].
+  pose proof (rev_expr_sound ge ax site tm mem oc e le m a v Wax W1 W2 W3 Hctx G1 G2 G3 Ev) as S.
+  destruct (rev_expr_wf ax site tm mem oc a) as [Wc _].
   assert (Gt : gamma_temps
-            (TransferStmt.ts_bind_temp (snd (fst (rev_expr ax site tm mem a))) id
-               (mk_tval (sg_of_type (typeof a)) (fst (fst (rev_expr ax site tm mem a))))
+            (TransferStmt.ts_bind_temp (snd (fst (rev_expr ax site tm mem oc a))) id
+               (mk_tval (sg_of_type (typeof a)) (fst (fst (rev_expr ax site tm mem oc a))))
                tm) (PTree.set id v le)).
   { apply TransferStmt.ts_bind_temp_sound; [exact W1 | exact G1|].
     intros D. rewrite D in S. exact S. }
@@ -513,17 +513,17 @@ Definition rt_assign (ax : actx) (site : Z) (a1 a2 : expr) (st : rstate)
   | RBot => (RBot, as_none)
   | RSt tm mem oc =>
       (RSt tm
-         (store_val ax (typeof a1) (lv_full ax a1) (fst (rev_lval ax site tm mem a1))
-            (snd (fst (rev_expr ax site tm mem a2)))
-            (abs_cast (typeof a2) (typeof a1) (fst (fst (rev_expr ax site tm mem a2))))
+         (store_val ax (typeof a1) (lv_full ax a1) (fst (rev_lval ax site tm mem oc a1))
+            (snd (fst (rev_expr ax site tm mem oc a2)))
+            (abs_cast (typeof a2) (typeof a1) (fst (fst (rev_expr ax site tm mem oc a2))))
             mem)
          oc,
-       al_merge (snd (rev_lval ax site tm mem a1))
-         (al_merge (snd (rev_expr ax site tm mem a2))
+       al_merge (snd (rev_lval ax site tm mem oc a1))
+         (al_merge (snd (rev_expr ax site tm mem oc a2))
             (al1 AKMemoryAccess (site + 1)
                (match access_mode (typeof a1) with
                 | By_value chunk =>
-                    if rm_access_ok (size_chunk chunk) (fst (rev_lval ax site tm mem a1)) mem
+                    if rm_access_ok (size_chunk chunk) (fst (rev_lval ax site tm mem oc a1)) mem
                     then STTrue else STUnknown
                 | _ => STUnknown
                 end))))
@@ -537,8 +537,8 @@ Proof.
   intros ax site a1 a2 [| tm mem oc] W; cbn [rt_assign fst snd].
   - split; [exact I | apply as_none_wf].
   - destruct W as (W1 & W2 & W3).
-    destruct (rev_expr_wf ax site tm mem a2) as [Wc Wal].
-    destruct (rev_lval_wf ax site tm mem a1) as [Wp Wal1].
+    destruct (rev_expr_wf ax site tm mem oc a2) as [Wc Wal].
+    destruct (rev_lval_wf ax site tm mem oc a1) as [Wp Wal1].
     split.
     + split; [exact W1 | split; [|exact W3]].
       apply store_val_wf; [apply abs_cast_wf; exact Wc | exact W2].
@@ -556,17 +556,17 @@ Proof.
   intros ge ax site a1 a2 [| tm mem oc] e le m loc ofs bf v2 v m' Wax W Hctx G El Ev Hc Ha;
     [contradiction|].
   destruct W as (W1 & W2 & W3). destruct G as (G1 & G2 & G3). cbn [rt_assign fst].
-  pose proof (rev_expr_sound ge ax site tm mem e le m a2 v2 Wax W1 W2 Hctx G1 G2 Ev) as S.
-  destruct (rev_lval_sound ge ax site tm mem e le m a1 loc ofs bf Wax W1 W2 Hctx G1 G2 El)
+  pose proof (rev_expr_sound ge ax site tm mem oc e le m a2 v2 Wax W1 W2 W3 Hctx G1 G2 G3 Ev) as S.
+  destruct (rev_lval_sound ge ax site tm mem oc e le m a1 loc ofs bf Wax W1 W2 W3 Hctx G1 G2 G3 El)
     as [Gp Hf].
-  destruct (rev_expr_wf ax site tm mem a2) as [Wc _].
-  destruct (rev_lval_wf ax site tm mem a1) as [Wp _].
+  destruct (rev_expr_wf ax site tm mem oc a2) as [Wc _].
+  destruct (rev_lval_wf ax site tm mem oc a1) as [Wp _].
   split; [exact G1 | split; [|exact G3]].
   rewrite <- (proj1 Hctx) in Ha.
   eapply store_val_sound; [exact Wp | apply abs_cast_wf; exact Wc | exact W2 | exact G2
                           | exact Gp | exact Hf | | | exact Ha].
   - eapply cast_val_is_casted. exact Hc.
-  - unfold rvs. destruct (snd (fst (rev_expr ax site tm mem a2))).
+  - unfold rvs. destruct (snd (fst (rev_expr ax site tm mem oc a2))).
     + eapply abs_cast_sound; [exact Wc | exact S | exact Hc].
     + destruct S as [-> | S].
       * left. eapply sem_cast_undef. exact Hc.
@@ -723,7 +723,7 @@ Definition rt_guard (ax : actx) (site : Z) (b : bool) (a : expr) (st : rstate) :
   match st with
   | RBot => RBot
   | RSt tm mem oc =>
-      if cond_dead b (typeof a) (fst (fst (rev_expr ax site tm mem a))) then RBot
+      if cond_dead b (typeof a) (fst (fst (rev_expr ax site tm mem oc a))) then RBot
       else
         match red_tm ax b a tm with
         | None => RBot
@@ -754,9 +754,9 @@ Lemma rt_guard_sound : forall ge ax site b a st e le m v,
 Proof.
   intros ge ax site b a [| tm mem oc] e le m v Wax W Hctx G Ev Hb; [contradiction|].
   destruct W as (W1 & W2 & W3). destruct G as (G1 & G2 & G3). cbn [rt_guard].
-  pose proof (rev_expr_sound ge ax site tm mem e le m a v Wax W1 W2 Hctx G1 G2 Ev) as S.
-  assert (Gv : gcc (sg_of_type (typeof a)) (fst (fst (rev_expr ax site tm mem a))) v).
-  { destruct (snd (fst (rev_expr ax site tm mem a))); [exact S|].
+  pose proof (rev_expr_sound ge ax site tm mem oc e le m a v Wax W1 W2 W3 Hctx G1 G2 G3 Ev) as S.
+  assert (Gv : gcc (sg_of_type (typeof a)) (fst (fst (rev_expr ax site tm mem oc a))) v).
+  { destruct (snd (fst (rev_expr ax site tm mem oc a))); [exact S|].
     destruct S as [-> | S]; [|exact S].
     unfold bool_val in Hb. destruct (classify_bool (typeof a)); discriminate Hb. }
   rewrite (cond_dead_sound _ _ _ _ _ _ Gv Hb).
@@ -835,41 +835,41 @@ Definition call_target (fs : func_env) (a : expr) : option function :=
   | _ => None
   end.
 
-Fixpoint rev_args (ax : actx) (site : Z) (tm : temp_map) (mem : rich_model)
+Fixpoint rev_args (ax : actx) (site : Z) (tm : temp_map) (mem : rich_model) (oc : oct)
     (al : list expr) (tys : list type) : list (acv * bool) :=
   match al, tys with
   | a :: al', ty :: tys' =>
-      (abs_cast (typeof a) ty (fst (fst (rev_expr ax site tm mem a))),
-       snd (fst (rev_expr ax site tm mem a))) :: rev_args ax site tm mem al' tys'
+      (abs_cast (typeof a) ty (fst (fst (rev_expr ax site tm mem oc a))),
+       snd (fst (rev_expr ax site tm mem oc a))) :: rev_args ax site tm mem oc al' tys'
   | _, _ => []
   end.
 
-Fixpoint args_al (ax : actx) (site : Z) (tm : temp_map) (mem : rich_model)
+Fixpoint args_al (ax : actx) (site : Z) (tm : temp_map) (mem : rich_model) (oc : oct)
     (al : list expr) : alarmset :=
   match al with
   | [] => as_none
-  | a :: r => al_merge (snd (rev_expr ax site tm mem a)) (args_al ax site tm mem r)
+  | a :: r => al_merge (snd (rev_expr ax site tm mem oc a)) (args_al ax site tm mem oc r)
   end.
 
-Lemma args_al_wf : forall ax site tm mem al, wf_alarmset (args_al ax site tm mem al).
+Lemma args_al_wf : forall ax site tm mem oc al, wf_alarmset (args_al ax site tm mem oc al).
 Proof.
-  intros ax site tm mem al. induction al as [| a r IH]; cbn [args_al];
+  intros ax site tm mem oc al. induction al as [| a r IH]; cbn [args_al];
     [apply as_none_wf|].
-  apply al_merge_wf; [exact (proj2 (rev_expr_wf ax site tm mem a)) | exact IH].
+  apply al_merge_wf; [exact (proj2 (rev_expr_wf ax site tm mem oc a)) | exact IH].
 Qed.
 
-Lemma rev_args_ok : forall ge ax site tm mem e le m,
-  wf_actx ax -> wf_temps tm -> wf_rm mem ->
-  ctx_ok ge ax e -> gamma_temps tm le -> gamma_rm mem m ->
+Lemma rev_args_ok : forall ge ax site tm mem oc e le m,
+  wf_actx ax -> wf_temps tm -> wf_rm mem -> wf_oct oc ->
+  ctx_ok ge ax e -> gamma_temps tm le -> gamma_rm mem m -> goct oc le ->
   forall al tys vs, eval_exprlist ge e le m al tys vs ->
-  args_ok tys (rev_args ax site tm mem al tys) vs.
+  args_ok tys (rev_args ax site tm mem oc al tys) vs.
 Proof.
-  intros ge ax site tm mem e le m Wax Wt Wm Hctx Gt Gm al tys vs Ev.
+  intros ge ax site tm mem oc e le m Wax Wt Wm Woc Hctx Gt Gm Goc al tys vs Ev.
   induction Ev as [| a bl ty tyl v1 v2 vl Ea Hc Eb IH]; cbn [rev_args args_ok]; [exact I|].
-  pose proof (rev_expr_sound ge ax site tm mem e le m a v1 Wax Wt Wm Hctx Gt Gm Ea) as S.
-  destruct (rev_expr_wf ax site tm mem a) as [Wc _]. cbn [fst snd].
+  pose proof (rev_expr_sound ge ax site tm mem oc e le m a v1 Wax Wt Wm Woc Hctx Gt Gm Goc Ea) as S.
+  destruct (rev_expr_wf ax site tm mem oc a) as [Wc _]. cbn [fst snd].
   split; [apply abs_cast_wf; exact Wc | split; [|exact IH]].
-  unfold rvs. destruct (snd (fst (rev_expr ax site tm mem a))).
+  unfold rvs. destruct (snd (fst (rev_expr ax site tm mem oc a))).
   - eapply abs_cast_sound; [exact Wc | exact S | exact Hc].
   - destruct S as [-> | S].
     + left. eapply sem_cast_undef. exact Hc.
@@ -877,10 +877,10 @@ Proof.
 Qed.
 
 Definition call_res (fs : func_env) (ch : chandler) (ax : actx) (site : Z)
-    (tm : temp_map) (mem : rich_model) (a : expr) (al : list expr)
+    (tm : temp_map) (mem : rich_model) (oc : oct) (a : expr) (al : list expr)
     : (rich_model * (acv * bool)) * alarmset :=
   match call_target fs a with
-  | Some f => ch f (rev_args ax site tm mem al (type_of_params (fn_params f))) mem
+  | Some f => ch f (rev_args ax site tm mem oc al (type_of_params (fn_params f))) mem
   | None => ((RMTop, (ctop, false)), ASAllBut [])
   end.
 
@@ -909,17 +909,17 @@ Definition rt_call (cx : rctx) (ch : chandler) (site : Z) (optid : option ident)
   | RBot => (RBot, as_none)
   | RSt tm mem oc =>
       call_fin optid (call_sg (cf_funcs (rc_cfg cx)) a) tm oc
-        (args_al (rc_ax cx) site tm mem al)
-        (call_res (cf_funcs (rc_cfg cx)) ch (rc_ax cx) site tm mem a al)
+        (args_al (rc_ax cx) site tm mem oc al)
+        (call_res (cf_funcs (rc_cfg cx)) ch (rc_ax cx) site tm mem oc a al)
   end.
 
-Lemma call_res_wf : forall fs ch ax site tm mem a al,
+Lemma call_res_wf : forall fs ch ax site tm mem oc a al,
   ch_wf ch -> wf_rm mem ->
-  wf_rm (fst (fst (call_res fs ch ax site tm mem a al))) /\
-  wfc (fst (snd (fst (call_res fs ch ax site tm mem a al)))) /\
-  wf_alarmset (snd (call_res fs ch ax site tm mem a al)).
+  wf_rm (fst (fst (call_res fs ch ax site tm mem oc a al))) /\
+  wfc (fst (snd (fst (call_res fs ch ax site tm mem oc a al)))) /\
+  wf_alarmset (snd (call_res fs ch ax site tm mem oc a al)).
 Proof.
-  intros fs ch ax site tm mem a al Cw W. unfold call_res.
+  intros fs ch ax site tm mem oc a al Cw W. unfold call_res.
   destruct (call_target fs a) as [f|]; [apply Cw; exact W|].
   split; [exact I | split; [exact ctop_wf | exact wf_alarmset_all]].
 Qed.
@@ -932,7 +932,7 @@ Proof.
   intros cx ch site optid a al [| tm mem oc] Cw W; cbn [rt_call].
   - split; [exact I | apply as_none_wf].
   - destruct W as (W1 & W2 & W3). unfold call_fin. cbn [fst snd].
-    destruct (call_res_wf (cf_funcs (rc_cfg cx)) ch (rc_ax cx) site tm mem a al Cw W2)
+    destruct (call_res_wf (cf_funcs (rc_cfg cx)) ch (rc_ax cx) site tm mem oc a al Cw W2)
       as (Wm & Wc & Wa).
     split; [|apply al_merge_wf; [apply args_al_wf | exact Wa]].
     unfold call_bind. destruct optid as [id|].
@@ -941,20 +941,20 @@ Proof.
     + split; [exact W1 | split; [exact Wm | exact W3]].
 Qed.
 
-Lemma call_res_sound : forall ge fs ch ax site tm mem e le m a al tyargs tyres cc vf
+Lemma call_res_sound : forall ge fs ch ax site tm mem oc e le m a al tyargs tyres cc vf
     vargs fd t m' vres,
   ch_sound ge ch -> funcs_ok ge fs -> noshadow fs e -> wf_rm mem -> gamma_rm mem m ->
   classify_fun (typeof a) = fun_case_f tyargs tyres cc ->
   eval_expr ge e le m a vf ->
-  (forall tys, tys = tyargs -> args_ok tys (rev_args ax site tm mem al tys) vargs) ->
+  (forall tys, tys = tyargs -> args_ok tys (rev_args ax site tm mem oc al tys) vargs) ->
   Genv.find_funct ge vf = Some fd ->
   type_of_fundef fd = Tfunction tyargs tyres cc ->
   eval_funcall function_entry2 ge m fd vargs t m' vres ->
-  gamma_rm (fst (fst (call_res fs ch ax site tm mem a al))) m' /\
-  rvs (call_sg fs a) (fst (snd (fst (call_res fs ch ax site tm mem a al))))
-    (snd (snd (fst (call_res fs ch ax site tm mem a al)))) vres.
+  gamma_rm (fst (fst (call_res fs ch ax site tm mem oc a al))) m' /\
+  rvs (call_sg fs a) (fst (snd (fst (call_res fs ch ax site tm mem oc a al))))
+    (snd (snd (fst (call_res fs ch ax site tm mem oc a al)))) vres.
 Proof.
-  intros ge fs ch ax site tm mem e le m a al tyargs tyres cc vf vargs fd t m' vres
+  intros ge fs ch ax site tm mem oc e le m a al tyargs tyres cc vf vargs fd t m' vres
     Cs Fo Ns W G Hcl Ev Ha Hff Hty Hfc.
   unfold call_res, call_sg. destruct (call_target fs a) as [f|] eqn:T.
   - destruct a as [| | | | id ty | | | | | | | | |]; try discriminate T.
@@ -995,9 +995,9 @@ Proof.
     vres Wax Cw Cs Fo Ns Hctx W G Hcl Ev Eal Hff Hty Hfc; [contradiction|].
   destruct W as (W1 & W2 & W3). destruct G as (G1 & G2 & G3). cbn [rt_call].
   unfold call_fin. cbn [fst].
-  destruct (call_res_wf (cf_funcs (rc_cfg cx)) ch (rc_ax cx) site tm mem a al Cw W2)
+  destruct (call_res_wf (cf_funcs (rc_cfg cx)) ch (rc_ax cx) site tm mem oc a al Cw W2)
     as (Wm & Wc & _).
-  destruct (call_res_sound ge (cf_funcs (rc_cfg cx)) ch (rc_ax cx) site tm mem e le m a al
+  destruct (call_res_sound ge (cf_funcs (rc_cfg cx)) ch (rc_ax cx) site tm mem oc e le m a al
               tyargs tyres cc vf vargs fd t m' vres Cs Fo Ns W2 G2 Hcl Ev) as [Gm Gv];
     try assumption.
   { intros tys ->. eapply rev_args_ok; eauto. }
@@ -1029,13 +1029,13 @@ Proof. intros ret al o le m out H. destruct out as [| | | [[v ty]|]]; exact H. Q
 Definition st_al (ax : actx) (site : Z) (a : expr) (st : rstate) : alarmset :=
   match st with
   | RBot => as_none
-  | RSt tm mem _ => snd (rev_expr ax site tm mem a)
+  | RSt tm mem oc => snd (rev_expr ax site tm mem oc a)
   end.
 
 Lemma st_al_wf : forall ax site a st, wf_alarmset (st_al ax site a st).
 Proof.
   intros ax site a [| tm mem oc]; [apply as_none_wf|].
-  exact (proj2 (rev_expr_wf ax site tm mem a)).
+  exact (proj2 (rev_expr_wf ax site tm mem oc a)).
 Qed.
 
 Definition rt_return (ax : actx) (site : Z) (ret : type) (a : expr) (st : rstate) : rout :=
@@ -1043,9 +1043,9 @@ Definition rt_return (ax : actx) (site : Z) (ret : type) (a : expr) (st : rstate
   | RBot => out_norm RBot as_none
   | RSt tm mem oc =>
       mk_rout RBot RBot RBot st
-        (abs_cast (typeof a) ret (fst (fst (rev_expr ax site tm mem a))))
-        (snd (fst (rev_expr ax site tm mem a)))
-        (snd (rev_expr ax site tm mem a))
+        (abs_cast (typeof a) ret (fst (fst (rev_expr ax site tm mem oc a))))
+        (snd (fst (rev_expr ax site tm mem oc a)))
+        (snd (rev_expr ax site tm mem oc a))
   end.
 
 Lemma rt_return_wf : forall ax site ret a st,
@@ -1053,7 +1053,7 @@ Lemma rt_return_wf : forall ax site ret a st,
 Proof.
   intros ax site ret a [| tm mem oc] W; cbn [rt_return].
   - apply out_norm_wf; [exact I | apply as_none_wf].
-  - destruct (rev_expr_wf ax site tm mem a) as [Wc Wal].
+  - destruct (rev_expr_wf ax site tm mem oc a) as [Wc Wal].
     exact (conj I (conj I (conj I (conj W (conj (abs_cast_wf _ _ _ Wc) Wal))))).
 Qed.
 
@@ -1065,9 +1065,9 @@ Proof.
   intros ge ax site ret a [| tm mem oc] e le m v Wax W Hctx G Ev; [contradiction|].
   cbn [rt_return out_ok ro_ret ro_rv ro_rdef]. split; [exact G|].
   destruct W as (W1 & W2 & W3). destruct G as (G1 & G2 & G3).
-  pose proof (rev_expr_sound ge ax site tm mem e le m a v Wax W1 W2 Hctx G1 G2 Ev) as S.
-  destruct (rev_expr_wf ax site tm mem a) as [Wc _].
-  intros vres Hc. unfold rvs. destruct (snd (fst (rev_expr ax site tm mem a))).
+  pose proof (rev_expr_sound ge ax site tm mem oc e le m a v Wax W1 W2 W3 Hctx G1 G2 G3 Ev) as S.
+  destruct (rev_expr_wf ax site tm mem oc a) as [Wc _].
+  intros vres Hc. unfold rvs. destruct (snd (fst (rev_expr ax site tm mem oc a))).
   - eapply abs_cast_sound; [exact Wc | exact S | exact Hc].
   - destruct S as [-> | S].
     + left. eapply sem_cast_undef. exact Hc.
@@ -1368,11 +1368,11 @@ Qed.
 Definition sw_range (ax : actx) (site : Z) (a : expr) (st : rstate) : option (Z * Z) :=
   match st with
   | RBot => None
-  | RSt tm mem _ =>
+  | RSt tm mem oc =>
       match classify_switch (typeof a) with
       | switch_case_i =>
           match cv_bounds (rr 32 (sg_of_type (typeof a)) false
-                             (fst (fst (rev_expr ax site tm mem a)))) with
+                             (fst (fst (rev_expr ax site tm mem oc a)))) with
           | Some (Some lo, Some hi) => Some (lo, hi)
           | _ => None
           end
@@ -1388,13 +1388,13 @@ Proof.
   intros ge ax site a [| tm mem oc] e le m v n lo hi Wax W Hctx G Ev Hn Hr;
     [contradiction|].
   destruct W as (W1 & W2 & W3). destruct G as (G1 & G2 & G3).
-  pose proof (rev_expr_sound ge ax site tm mem e le m a v Wax W1 W2 Hctx G1 G2 Ev) as S.
-  destruct (rev_expr_wf ax site tm mem a) as [Wc _].
+  pose proof (rev_expr_sound ge ax site tm mem oc e le m a v Wax W1 W2 W3 Hctx G1 G2 G3 Ev) as S.
+  destruct (rev_expr_wf ax site tm mem oc a) as [Wc _].
   cbn [sw_range] in Hr. unfold sem_switch_arg in Hn.
   destruct (classify_switch (typeof a)); try discriminate Hr.
   destruct v; try discriminate Hn. injection Hn as <-.
-  assert (Gv : gcc (sg_of_type (typeof a)) (fst (fst (rev_expr ax site tm mem a))) (Vint i)).
-  { destruct (snd (fst (rev_expr ax site tm mem a))); [exact S|].
+  assert (Gv : gcc (sg_of_type (typeof a)) (fst (fst (rev_expr ax site tm mem oc a))) (Vint i)).
+  { destruct (snd (fst (rev_expr ax site tm mem oc a))); [exact S|].
     destruct S as [S | S]; [discriminate S | exact S]. }
   pose proof (rr32 _ false _ _ Wc Gv) as Gu. rewrite gcc_vint in Gu.
   destruct (cv_bounds _) as [[[l|] [h|]]|] eqn:B; try discriminate Hr.
