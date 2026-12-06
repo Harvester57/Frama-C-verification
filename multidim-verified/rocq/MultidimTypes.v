@@ -720,6 +720,25 @@ Definition pun (t rest tg : ctree) : Prop :=
   forall b : bit,
     leaves_sat (gamma_bit b) t -> leaves_sat (gamma_bit b) rest -> leaves_sat (gamma_bit b) tg.
 
+Lemma pun_self_l : forall t rest, pun t rest t.
+Proof. intros t rest b H _. exact H. Qed.
+
+Lemma pun_self_r : forall t rest, pun t rest rest.
+Proof. intros t rest b _ H. exact H. Qed.
+
+(** The content [tg] and the residue [rg] that member [fi] shows in a union
+    whose active member is [a]: the union itself when [a = fi], any
+    reinterpretation otherwise. *)
+Definition uview (a fi : field_id) (t r tg rg : ctree) : Prop :=
+  (a = fi /\ tg = t /\ rg = r) \/ (a <> fi /\ pun t r tg /\ pun t r rg).
+
+Lemma uview_self : forall a fi t r, uview a fi t r t r.
+Proof.
+  intros a fi t r. destruct (Z.eq_dec a fi) as [Heq|Hne].
+  - left. repeat split; assumption.
+  - right. split; [exact Hne |]. split; [apply pun_self_l | apply pun_self_r].
+Qed.
+
 Definition zupd (cells : Z -> ctree) (i : Z) (c : ctree) : Z -> ctree :=
   fun j => if Z.eqb j i then c else cells j.
 
@@ -914,7 +933,8 @@ Fixpoint gamma (e : env) (m : mem) (t : ctree) {struct m} : Prop :=
   | MDisj _ cases => cases_sat (gamma e) cases t
   | MUnion fi pad m' =>
     match t with
-    | CUnion a t' r => a = fi /\ gamma e m' t' /\ leaves_sat (gamma_bit pad) r
+    | CUnion a t' r =>
+      forall tg rg, uview a fi t' r tg rg -> gamma e m' tg /\ leaves_sat (gamma_bit pad) rg
     | _ => False
     end
   | MArray _ start segs pad =>
@@ -1028,7 +1048,8 @@ Proof.
     destruct (raw_cases_fold_sound _ (fun c => raw (snd c)) cases t
                 (ex_intro _ c (conj Hin Hraw))) as [b [Hb Hs]].
     rewrite Hb. exact Hs.
-  - destruct t as [| | |a t' r]; try contradiction. destruct Hg as [_ [Hm Hr]].
+  - destruct t as [| | |a t' r]; try contradiction.
+    destruct (Hg t' r (uview_self a fi t' r)) as [Hm Hr].
     change (raw (MUnion fi pad m)) with (bit_join (raw m) pad). simpl. split.
     + apply leaves_sat_join_l. apply IH. exact Hm.
     + apply leaves_sat_join_r. exact Hr.
