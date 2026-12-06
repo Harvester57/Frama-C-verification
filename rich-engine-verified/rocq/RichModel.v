@@ -467,6 +467,123 @@ Proof.
     subst b. congruence.
 Qed.
 
+(** Singleton-location extraction: [Some (base, offset)] when [p] denotes
+    exactly one base and one exact offset. *)
+Definition ptr_singleton (p : acv) : option (Z * Z) :=
+  match p with
+  | CvalTypes.CVMap [(b, iv)] =>
+      match iv_range iv with
+      | Some (lo, hi) => if lo =? hi then Some (b, lo) else None
+      | None => None
+      end
+  | _ => None
+  end.
+
+Lemma ptr_singleton_sound : forall p b o blk ofs,
+  wfc p -> gcv p (CvalTypes.CCPtr (Z.pos blk) ofs) ->
+  ptr_singleton p = Some (b, o) -> b = Z.pos blk /\ o = ofs.
+Proof.
+  intros p b o blk ofs Wp Gp H. destruct p as [bs ob | [| [k iv] [| e r]]]; try discriminate H.
+  cbn [ptr_singleton] in H.
+  destruct (iv_range iv) as [[lo hi]|] eqn:R; [|discriminate H].
+  destruct (Z.eqb_spec lo hi) as [E | E]; [|discriminate H].
+  injection H as <- <-.
+  destruct (ptr_lookup [(k, iv)] _ _ Wp Gp) as (iv0 & Lk & Wi & Gi).
+  cbn [CvalTypes.map_lookup] in Lk.
+  destruct (Z.eqb_spec k (Z.pos blk)) as [Eb | Eb];
+    [|destruct (Z.pos blk <? k); discriminate Lk].
+  injection Lk as <-.
+  pose proof (iv_range_sound _ _ _ _ Wi R Gi) as Ho.
+  split; [exact Eb | lia].
+Qed.
+
+(** Slice-preserving composite copy: when both [src_p] and [dst_p] are
+    non-overlapping singletons in described blocks, copy aligned typed
+    slices from [src_p] to [dst_p] via [rom_copy_slice]; otherwise fall
+    back to [rm_kill dst_p sz st]. *)
+Definition rm_copy_slice (src_p dst_p : acv) (sz : Z) (st : rich_model) : rich_model :=
+  match st with
+  | RMMap nb bl dead =>
+      match ptr_singleton src_p, ptr_singleton dst_p with
+      | Some (sb, so), Some (db, do_) =>
+          if (0 <=? sz) &&
+             (negb (sb =? db) || (so + sz <=? do_) || (do_ + sz <=? so)) then
+            match bl_find sb bl, bl_find db bl with
+            | Some srb, Some _ =>
+                RMMap nb
+                  (bl_map (fun b rb =>
+                             if b =? db then
+                               mk_rb (rb_size rb)
+                                 (rom_copy_slice so do_ sz (rb_map srb) (rb_map rb))
+                             else rb) bl) dead
+            | _, _ => rm_kill dst_p sz st
+            end
+          else rm_kill dst_p sz st
+      | _, _ => rm_kill dst_p sz st
+      end
+  | _ => st
+  end.
+
+Theorem rm_copy_slice_wf : forall src_p dst_p sz st,
+  wf_rm st -> wf_rm (rm_copy_slice src_p dst_p sz st).
+Proof.
+  intros src_p dst_p sz st W.
+  assert (Wk : wf_rm (rm_kill dst_p sz st)) by (apply rm_kill_wf; exact W).
+  destruct st as [| | nb bl dead]; try exact W.
+  cbn [rm_copy_slice].
+  destruct (ptr_singleton src_p) as [[sb so]|]; [|exact Wk].
+  destruct (ptr_singleton dst_p) as [[db do_]|]; [|exact Wk].
+  destruct ((0 <=? sz) && _); [|exact Wk].
+  destruct (bl_find sb bl) as [srb|] eqn:Fs; [|exact Wk].
+  destruct (bl_find db bl) as [drb|] eqn:Fd; [|exact Wk].
+  apply wf_rm_bl_map; [|exact W]. intros b rb Wr.
+  destruct (b =? db); [|exact Wr]. cbn [rb_map].
+  apply rom_copy_slice_wf; [eapply wf_rm_find; eauto | exact Wr].
+Qed.
+
+Theorem rm_copy_slice_sound : forall src_p dst_p sz st M M' src_blk src_ofs dst_blk dst_ofs bytes,
+  wfc src_p -> wfc dst_p -> wf_rm st -> gamma_rm st M ->
+  gcv src_p (CvalTypes.CCPtr (Z.pos src_blk) src_ofs) ->
+  gcv dst_p (CvalTypes.CCPtr (Z.pos dst_blk) dst_ofs) ->
+  0 <= sz ->
+  Mem.loadbytes M src_blk src_ofs sz = Some bytes ->
+  Mem.storebytes M dst_blk dst_ofs bytes = Some M' ->
+  gamma_rm (rm_copy_slice src_p dst_p sz st) M'.
+Proof.
+  intros src_p dst_p sz st M M' src_blk src_ofs dst_blk dst_ofs bytes
+    Ws Wd W G Gs Gd Hsz Lb Sb.
+  pose proof (mem_frame_storebytes _ _ _ _ _ Sb) as Fr.
+  assert (Hk : gamma_rm (rm_kill dst_p sz st) M').
+  { eapply rm_kill_sound; [exact Wd | exact G | exact Gd | exact Fr|].
+    intros chunk b' o' Hd. eapply Mem.load_storebytes_other; [exact Sb|].
+    rewrite (Mem.loadbytes_length _ _ _ _ _ Lb).
+    rewrite Z2Nat.id by exact Hsz.
+    destruct Hd as [Hd | [Hd | Hd]]; auto. }
+  destruct st as [| | nb bl dead]; try exact G.
+  cbn [rm_copy_slice].
+  destruct (ptr_singleton src_p) as [[sb so]|] eqn:Ps; [|exact Hk].
+  destruct (ptr_singleton dst_p) as [[db do_]|] eqn:Pd; [|exact Hk].
+  destruct ((0 <=? sz) && _); [|exact Hk].
+  destruct (bl_find sb bl) as [srb|] eqn:Fs; [|exact Hk].
+  destruct (bl_find db bl) as [drb|] eqn:Fd; [|exact Hk].
+  destruct (ptr_singleton_sound _ _ _ _ _ Ws Gs Ps) as [Esb Eso].
+  destruct (ptr_singleton_sound _ _ _ _ _ Wd Gd Pd) as [Edb Edo].
+  subst sb so db do_.
+  pose proof (wf_rm_find nb bl dead (Z.pos src_blk) srb W Fs) as Wsrb.
+  destruct G as [Gn Gb].
+  assert (Gsrb : gamma_rom dead M src_blk (rb_map srb)).
+  { destruct (Gb _ _ (bl_find_in _ _ _ Fs)) as (_ & _ & _ & Gr). exact Gr. }
+  eapply gamma_rm_bl_map; [exact Fr | | split; [exact Gn | exact Gb]].
+  intros b rb Hin Pb Gr.
+  destruct (Z.eqb_spec b (Z.pos dst_blk)) as [Eb | Eb].
+  - subst b. cbn [rb_size rb_map Z.to_pos]. split; [reflexivity|].
+    eapply rom_copy_slice_sound; [exact Wsrb | exact Gsrb | exact Gr | exact Lb | exact Sb].
+  - split; [reflexivity|]. apply gamma_rom_ext with (M := M); [|exact Gr].
+    intros c o' v' Hl. rewrite <- Hl. symmetry.
+    eapply Mem.load_storebytes_other; [exact Sb|].
+    left. intro E. apply Eb. rewrite <- E. symmetry. apply Z2Pos.id. exact Pb.
+Qed.
+
 (** The access of [sz] bytes through [p] is surely within a described
     (hence writable) block. *)
 Definition access_ok1 (sz : Z) (bl : list (Z * rich_block)) (kv : Z * CvalTypes.ival)
@@ -747,6 +864,73 @@ Theorem rm_widen_sound_r : forall h a b M,
 Proof.
   intros h a b M. apply rm_merge_sound_r. intros dead M0 blk m1 m2.
   apply rom_widen_sound_r.
+Qed.
+
+Definition bl_narrow1 (b2 : list (Z * rich_block)) (kb : Z * rich_block)
+    : Z * rich_block :=
+  match bl_find (fst kb) b2 with
+  | Some rb2 =>
+      if rb_size (snd kb) =? rb_size rb2
+      then (fst kb, mk_rb (rb_size (snd kb)) (rom_narrow (rb_map (snd kb)) (rb_map rb2)))
+      else kb
+  | None => kb
+  end.
+
+Definition bl_narrow (b1 b2 : list (Z * rich_block)) : list (Z * rich_block) :=
+  map (bl_narrow1 b2) b1.
+
+Definition rm_narrow (a b : rich_model) : rich_model :=
+  match a, b with
+  | RMBottom, _ => RMBottom
+  | _, RMBottom => RMBottom
+  | RMTop, _ => b
+  | _, RMTop => a
+  | RMMap n1 b1 d1, RMMap n2 b2 d2 =>
+      if Pos.eqb n1 n2 then
+        if zl_eqb d1 d2 then RMMap n1 (bl_narrow b1 b2) d1
+        else a
+      else RMBottom
+  end.
+
+Theorem rm_narrow_wf : forall a b, wf_rm a -> wf_rm b -> wf_rm (rm_narrow a b).
+Proof.
+  intros [| | n1 b1 d1] [| | n2 b2 d2] Wa Wb; cbn [rm_narrow]; try exact I; try assumption.
+  destruct (Pos.eqb n1 n2); [|exact I].
+  destruct (zl_eqb d1 d2); [|exact Wa].
+  cbn [wf_rm]. unfold bl_narrow. rewrite Forall_forall.
+  intros kb Hin. apply in_map_iff in Hin. destruct Hin as ([k rb1] & <- & Hin).
+  unfold bl_narrow1. cbn [fst snd].
+  destruct (bl_find k b2) as [rb2|] eqn:E; [|exact (wf_rm_in n1 b1 d1 k rb1 Wa Hin)].
+  destruct (rb_size rb1 =? rb_size rb2); [|exact (wf_rm_in n1 b1 d1 k rb1 Wa Hin)].
+  cbn [snd rb_map]. apply rom_narrow_wf.
+  - exact (wf_rm_in n1 b1 d1 k rb1 Wa Hin).
+  - exact (wf_rm_find n2 b2 d2 k rb2 Wb E).
+Qed.
+
+Theorem rm_narrow_sound : forall a b M,
+  wf_rm a -> wf_rm b -> gamma_rm a M -> gamma_rm b M -> gamma_rm (rm_narrow a b) M.
+Proof.
+  intros [| | n1 b1 d1] [| | n2 b2 d2] M Wa Wb Ga Gb; cbn [rm_narrow];
+    try contradiction; try assumption.
+  destruct (Pos.eqb_spec n1 n2) as [<- | Hne].
+  - destruct (zl_eqb d1 d2) eqn:Ed; [|exact Ga].
+    apply zl_eqb_eq in Ed. subst d2.
+    destruct Ga as [Gn1 Gb1], Gb as [_ Gb2]. split; [exact Gn1|].
+    intros k rb Hin. unfold bl_narrow in Hin. apply in_map_iff in Hin.
+    destruct Hin as ([k1 rb1] & E & Hin1). unfold bl_narrow1 in E. cbn [fst snd] in E.
+    destruct (bl_find k1 b2) as [rb2|] eqn:F2.
+    + destruct (Z.eqb_spec (rb_size rb1) (rb_size rb2)) as [Es | Es].
+      * injection E as <- <-.
+        destruct (Gb1 _ _ Hin1) as (Pb & Pl & Pr & Pg1).
+        destruct (Gb2 _ _ (bl_find_in _ _ _ F2)) as (_ & _ & _ & Pg2).
+        split; [exact Pb|]. split; [exact Pl|]. split; [exact Pr|]. cbn [rb_map].
+        apply rom_narrow_sound;
+          [exact (wf_rm_in n1 b1 d1 k1 rb1 Wa Hin1)
+          | exact (wf_rm_find n1 b2 d1 k1 rb2 Wb F2)
+          | exact Pg1 | exact Pg2].
+      * injection E as <- <-. exact (Gb1 _ _ Hin1).
+    + injection E as <- <-. exact (Gb1 _ _ Hin1).
+  - destruct Ga as [Gn1 _], Gb as [Gn2 _]. congruence.
 Qed.
 
 Definition bl_incl1 (b1 : list (Z * rich_block)) (kb : Z * rich_block) : bool :=

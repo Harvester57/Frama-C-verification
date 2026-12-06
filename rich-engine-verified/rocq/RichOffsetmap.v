@@ -752,3 +752,185 @@ Proof.
   intros k v Hk L. unfold with_val in *. cbn [rs_ofs rs_count rs_chunk rs_sg rs_val] in *.
   apply gamma_cvou_mark. apply (G s0 Hin k v Hk). apply U. exact L.
 Qed.
+
+(** ========================================================================= *)
+(** Section 8: Slice-preserving composite copy                                *)
+(** ========================================================================= *)
+
+(** Cells of [s] whose byte ranges lie completely inside [[src_ofs, src_ofs + sz)],
+    shifted to the destination offset by [dst_ofs - src_ofs].  Slices whose
+    chunk alignment is not preserved by the shift are dropped (sound top). *)
+Definition rs_copy_shift (src_ofs dst_ofs sz : Z) (s : rich_slice) : list rich_slice :=
+  let csz := size_chunk (rs_chunk s) in
+  if (dst_ofs - src_ofs) mod csz =? 0 then
+    let k0 := Z.max 0 ((src_ofs - rs_ofs s + csz - 1) / csz) in
+    let k1 := Z.min (rs_count s) ((src_ofs + sz - rs_ofs s) / csz) in
+    if k0 <? k1 then
+      [mk_rs (rs_ofs s + k0 * csz + (dst_ofs - src_ofs)) (k1 - k0)
+         (rs_chunk s) (rs_sg s) (rs_val s)]
+    else []
+  else [].
+
+Definition rom_copy_slice (src_ofs dst_ofs sz : Z)
+    (src_rom dst_rom : rich_offsetmap) : rich_offsetmap :=
+  if 0 <=? sz then
+    flat_map (rs_copy_shift src_ofs dst_ofs sz) src_rom ++
+    rom_kill dst_ofs (dst_ofs + sz) dst_rom
+  else
+    rom_kill dst_ofs dst_ofs dst_rom.
+
+Lemma rs_copy_shift_wf : forall src_ofs dst_ofs sz s,
+  wf_slice s -> Forall wf_slice (rs_copy_shift src_ofs dst_ofs sz s).
+Proof.
+  intros src_ofs dst_ofs sz s W. unfold rs_copy_shift.
+  destruct ((dst_ofs - src_ofs) mod size_chunk (rs_chunk s) =? 0); [|constructor].
+  destruct (_ <? _); constructor; [exact W | constructor].
+Qed.
+
+Theorem rom_copy_slice_wf : forall src_ofs dst_ofs sz src_rom dst_rom,
+  wf_rom src_rom -> wf_rom dst_rom ->
+  wf_rom (rom_copy_slice src_ofs dst_ofs sz src_rom dst_rom).
+Proof.
+  intros src_ofs dst_ofs sz src_rom dst_rom Ws Wd. unfold rom_copy_slice.
+  destruct (0 <=? sz); [|apply rom_kill_wf; exact Wd].
+  unfold wf_rom in *. apply Forall_app. split; [|apply rom_kill_wf; exact Wd].
+  apply Forall_flat_map_intro. intros s Hin.
+  rewrite Forall_forall in Ws. apply rs_copy_shift_wf. exact (Ws s Hin).
+Qed.
+
+Lemma app_eq_length : forall (A : Type) (l1 l2 r1 r2 : list A),
+  l1 ++ l2 = r1 ++ r2 -> length l1 = length r1 -> l1 = r1 /\ l2 = r2.
+Proof.
+  intros A l1. induction l1 as [| x l1 IH]; intros l2 [| y r1] r2 E L;
+    cbn in E, L; try discriminate L.
+  - split; [reflexivity | exact E].
+  - injection E as <- E. injection L as L.
+    destruct (IH l2 r1 r2 E L) as [<- <-]. split; reflexivity.
+Qed.
+
+Lemma loadbytes_subrange : forall M blk ofs n bytes d1 d2 d3,
+  Mem.loadbytes M blk ofs n = Some bytes ->
+  0 <= d1 -> 0 <= d2 -> 0 <= d3 -> d1 + (d2 + d3) = n ->
+  exists b1 b2 b3,
+    length b1 = Z.to_nat d1 /\
+    length b2 = Z.to_nat d2 /\
+    bytes = b1 ++ b2 ++ b3 /\
+    Mem.loadbytes M blk (ofs + d1) d2 = Some b2.
+Proof.
+  intros M blk ofs n bytes d1 d2 d3 Lb Hd1 Hd2 Hd3 Hn.
+  rewrite <- Hn in Lb.
+  destruct (Mem.loadbytes_split M blk ofs d1 (d2 + d3) bytes Lb ltac:(lia) ltac:(lia))
+    as (b1 & b23 & Lb1 & Lb23 & Eb).
+  destruct (Mem.loadbytes_split M blk (ofs + d1) d2 d3 b23 Lb23 ltac:(lia) ltac:(lia))
+    as (b2 & b3 & Lb2 & Lb3 & Eb23).
+  exists b1, b2, b3.
+  split; [eapply Mem.loadbytes_length; exact Lb1|].
+  split; [eapply Mem.loadbytes_length; exact Lb2|].
+  split; [subst; reflexivity | exact Lb2].
+Qed.
+
+Lemma load_storebytes_copy : forall M M' src_blk dst_blk src_ofs dst_ofs sz bytes chunk o v,
+  0 <= sz ->
+  Mem.loadbytes M src_blk src_ofs sz = Some bytes ->
+  Mem.storebytes M dst_blk dst_ofs bytes = Some M' ->
+  chunk_ok chunk = true ->
+  (size_chunk chunk | dst_ofs - src_ofs) ->
+  src_ofs <= o -> o + size_chunk chunk <= src_ofs + sz ->
+  Mem.load chunk M' dst_blk (o + (dst_ofs - src_ofs)) = Some v ->
+  Mem.load chunk M src_blk o = Some v.
+Proof.
+  intros M M' src_blk dst_blk src_ofs dst_ofs sz bytes chunk o v
+    Hsz Lb Sb Ok Hdiv Ho1 Ho2 L.
+  pose proof (size_chunk_pos' chunk) as Hcsz.
+  destruct (Mem.load_loadbytes _ _ _ _ _ L) as (cell & Lcell & Ev).
+  pose proof (Mem.loadbytes_storebytes_same _ _ _ _ _ Sb) as Lb'.
+  rewrite (Mem.loadbytes_length _ _ _ _ _ Lb) in Lb'.
+  rewrite Z2Nat.id in Lb' by exact Hsz.
+  set (d1 := o - src_ofs).
+  set (d2 := size_chunk chunk).
+  set (d3 := src_ofs + sz - (o + size_chunk chunk)).
+  assert (Hd1 : 0 <= d1) by (unfold d1; lia).
+  assert (Hd2 : 0 <= d2) by (unfold d2; lia).
+  assert (Hd3 : 0 <= d3) by (unfold d3; lia).
+  assert (Hsum : d1 + (d2 + d3) = sz) by (unfold d1, d2, d3; lia).
+  destruct (loadbytes_subrange M src_blk src_ofs sz bytes d1 d2 d3 Lb Hd1 Hd2 Hd3 Hsum)
+    as (b1 & b2 & b3 & Hl1 & Hl2 & Eb & Lsrc).
+  destruct (loadbytes_subrange M' dst_blk dst_ofs sz bytes d1 d2 d3 Lb' Hd1 Hd2 Hd3 Hsum)
+    as (c1 & c2 & c3 & Hc1 & Hc2 & Ec & Ldst).
+  assert (Ebc : b1 ++ b2 ++ b3 = c1 ++ c2 ++ c3) by congruence.
+  destruct (app_eq_length _ b1 (b2 ++ b3) c1 (c2 ++ c3) Ebc ltac:(congruence)) as [_ E23].
+  destruct (app_eq_length _ b2 b3 c2 c3 E23 ltac:(congruence)) as [Eb2 _].
+  replace (src_ofs + d1) with o in Lsrc by (unfold d1; lia).
+  replace (dst_ofs + d1) with (o + (dst_ofs - src_ofs)) in Ldst by (unfold d1; lia).
+  unfold d2 in Lsrc, Ldst.
+  assert (Ecell : b2 = cell) by congruence.
+  rewrite Ecell in Lsrc.
+  rewrite Ev. apply Mem.loadbytes_load; [exact Lsrc|].
+  pose proof (proj2 (Mem.load_valid_access _ _ _ _ _ L)) as Hal.
+  rewrite (chunk_ok_align _ Ok) in Hal |- *.
+  replace o with ((o + (dst_ofs - src_ofs)) - (dst_ofs - src_ofs)) by lia.
+  apply Z.divide_sub_r; assumption.
+Qed.
+
+Lemma rs_copy_shift_sound : forall dead M M' src_blk dst_blk src_ofs dst_ofs sz bytes s,
+  0 <= sz ->
+  wf_slice s ->
+  Mem.loadbytes M src_blk src_ofs sz = Some bytes ->
+  Mem.storebytes M dst_blk dst_ofs bytes = Some M' ->
+  gamma_slice dead M src_blk s ->
+  Forall (gamma_slice dead M' dst_blk) (rs_copy_shift src_ofs dst_ofs sz s).
+Proof.
+  intros dead M M' src_blk dst_blk src_ofs dst_ofs sz bytes s Hsz [Ok _] Lb Sb G.
+  unfold rs_copy_shift.
+  pose proof (size_chunk_pos' (rs_chunk s)) as Hcsz.
+  set (csz := size_chunk (rs_chunk s)) in *.
+  destruct ((dst_ofs - src_ofs) mod csz =? 0) eqn:Hmod; [|constructor].
+  apply (mod0_divide _ _ Hcsz) in Hmod.
+  set (k0 := Z.max 0 ((src_ofs - rs_ofs s + csz - 1) / csz)).
+  set (k1 := Z.min (rs_count s) ((src_ofs + sz - rs_ofs s) / csz)).
+  destruct (k0 <? k1) eqn:Hk; [|constructor].
+  apply Z.ltb_lt in Hk. constructor; [|constructor].
+  intros k' v Hk' L. cbn [rs_ofs rs_count rs_chunk rs_sg rs_val] in *.
+  fold csz in L.
+  assert (Hlo : src_ofs <= rs_ofs s + (k0 + k') * csz).
+  { pose proof (Z_div_mod_eq_full (src_ofs - rs_ofs s + csz - 1) csz) as D.
+    pose proof (Z.mod_pos_bound (src_ofs - rs_ofs s + csz - 1) csz Hcsz) as B.
+    assert (Hk0 : (src_ofs - rs_ofs s + csz - 1) / csz <= k0) by (unfold k0; lia).
+    nia. }
+  assert (Hhi : rs_ofs s + (k0 + k') * csz + csz <= src_ofs + sz).
+  { pose proof (Z.mul_div_le (src_ofs + sz - rs_ofs s) csz Hcsz) as D.
+    assert (Hk1 : k0 + k' + 1 <= (src_ofs + sz - rs_ofs s) / csz) by (unfold k1 in Hk'; lia).
+    nia. }
+  assert (Hidx : 0 <= k0 + k' < rs_count s) by (unfold k0, k1 in *; lia).
+  replace (rs_ofs s + k0 * csz + (dst_ofs - src_ofs) + k' * csz)
+    with (rs_ofs s + (k0 + k') * csz + (dst_ofs - src_ofs)) in L by ring.
+  apply (G (k0 + k') v Hidx).
+  eapply load_storebytes_copy; eassumption.
+Qed.
+
+Theorem rom_copy_slice_sound : forall dead M M' src_blk dst_blk src_ofs dst_ofs sz bytes
+    src_rom dst_rom,
+  wf_rom src_rom ->
+  gamma_rom dead M src_blk src_rom ->
+  gamma_rom dead M dst_blk dst_rom ->
+  Mem.loadbytes M src_blk src_ofs sz = Some bytes ->
+  Mem.storebytes M dst_blk dst_ofs bytes = Some M' ->
+  gamma_rom dead M' dst_blk (rom_copy_slice src_ofs dst_ofs sz src_rom dst_rom).
+Proof.
+  intros dead M M' src_blk dst_blk src_ofs dst_ofs sz bytes src_rom dst_rom
+    Ws Gs Gd Lb Sb.
+  unfold rom_copy_slice. destruct (0 <=? sz) eqn:Hsz.
+  - apply Z.leb_le in Hsz. unfold gamma_rom in *. apply Forall_app. split.
+    + apply Forall_flat_map_intro. intros s Hin.
+      unfold wf_rom in Ws. rewrite Forall_forall in Ws, Gs.
+      eapply rs_copy_shift_sound;
+        [exact Hsz | exact (Ws s Hin) | exact Lb | exact Sb | exact (Gs s Hin)].
+    + eapply rom_kill_sound; [|exact Gd].
+      intros chunk o Ho. eapply Mem.load_storebytes_other; [exact Sb|].
+      rewrite (Mem.loadbytes_length _ _ _ _ _ Lb).
+      rewrite Z2Nat.id by exact Hsz. right. exact Ho.
+  - apply Z.leb_gt in Hsz. eapply rom_kill_sound; [|exact Gd].
+    intros chunk o Ho. eapply Mem.load_storebytes_other; [exact Sb|].
+    rewrite (Mem.loadbytes_length _ _ _ _ _ Lb).
+    replace (Z.to_nat sz) with O by lia. cbn [Z.of_nat]. right. lia.
+Qed.
