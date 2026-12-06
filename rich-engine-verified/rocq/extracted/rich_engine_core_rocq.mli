@@ -1858,10 +1858,14 @@ val flags_is_included : v_flags -> v_flags -> bool
 
 val flags_join : v_flags -> v_flags -> v_flags
 
+val flags_narrow : v_flags -> v_flags -> v_flags
+
 val cvou_is_included : cval_or_uninit -> cval_or_uninit -> bool
 
 val cvou_join :
   Zarith_shim.z -> cval_or_uninit -> cval_or_uninit -> cval_or_uninit
+
+val cvou_narrow : cval_or_uninit -> cval_or_uninit -> cval_or_uninit
 
 val cvou_widen :
   Zarith_shim.z -> Zarith_shim.z list -> cval_or_uninit -> cval_or_uninit ->
@@ -2144,6 +2148,10 @@ val tv_combine :
   (cval -> cval -> cval) -> Zarith_shim.z -> tval -> tval -> tval option
 
 val tm_combine : (cval -> cval -> cval) -> temp_map -> temp_map -> temp_map
+
+val tv_narrow : Zarith_shim.z -> tval -> tval -> tval option
+
+val tm_narrow : temp_map -> temp_map -> temp_map
 
 val tm_is_included : temp_map -> temp_map -> bool
 
@@ -2522,6 +2530,8 @@ val cvou_join0 : cval_or_uninit -> cval_or_uninit -> cval_or_uninit
 val cvou_widen0 :
   Zarith_shim.z list -> cval_or_uninit -> cval_or_uninit -> cval_or_uninit
 
+val cvou_narrow0 : cval_or_uninit -> cval_or_uninit -> cval_or_uninit
+
 val cvou_incl : cval_or_uninit -> cval_or_uninit -> bool
 
 val reread : memory_chunk -> bool -> bool -> cval -> cval
@@ -2589,11 +2599,21 @@ val rom_widen :
 
 val rom_incl : rich_offsetmap -> rich_offsetmap -> bool
 
+val rom_narrow : rich_offsetmap -> rich_offsetmap -> rich_offsetmap
+
 val cv_may_bases : Zarith_shim.z list -> cval -> bool
 
 val cvou_mark : Zarith_shim.z list -> cval_or_uninit -> cval_or_uninit
 
 val rom_mark_esc : Zarith_shim.z list -> rich_offsetmap -> rich_offsetmap
+
+val rs_copy_shift :
+  Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> rich_slice -> rich_slice
+  list
+
+val rom_copy_slice :
+  Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> rich_offsetmap ->
+  rich_offsetmap -> rich_offsetmap
 
 val iv_range : ival -> (Zarith_shim.z * Zarith_shim.z) option
 
@@ -2630,6 +2650,10 @@ val kill_block :
 
 val rm_kill : cval -> Zarith_shim.z -> rich_model -> rich_model
 
+val ptr_singleton : cval -> (Zarith_shim.z * Zarith_shim.z) option
+
+val rm_copy_slice : cval -> cval -> Zarith_shim.z -> rich_model -> rich_model
+
 val access_ok1 :
   Zarith_shim.z -> (Zarith_shim.z * rich_block) list -> (Zarith_shim.z * ival)
   -> bool
@@ -2661,6 +2685,16 @@ val rm_merge :
 val rm_join : rich_model -> rich_model -> rich_model
 
 val rm_widen : Zarith_shim.z list -> rich_model -> rich_model -> rich_model
+
+val bl_narrow1 :
+  (Zarith_shim.z * rich_block) list -> (Zarith_shim.z * rich_block) ->
+  Zarith_shim.z * rich_block
+
+val bl_narrow :
+  (Zarith_shim.z * rich_block) list -> (Zarith_shim.z * rich_block) list ->
+  (Zarith_shim.z * rich_block) list
+
+val rm_narrow : rich_model -> rich_model -> rich_model
 
 val bl_incl1 :
   (Zarith_shim.z * rich_block) list -> (Zarith_shim.z * rich_block) -> bool
@@ -2863,6 +2897,14 @@ val oct_join : bool -> oct_state -> oct_state -> oct_state
 val oct_widen :
   bool -> Zarith_shim.z list -> oct_state -> oct_state -> oct_state
 
+val merge_octs_narrow :
+  oct_entry list -> oct_entry list -> oct_entry list oct_result
+
+val merge_itvs_narrow :
+  itv_entry list -> itv_entry list -> itv_entry list oct_result
+
+val oct_narrow : oct_state -> oct_state -> oct_state oct_result
+
 val oct_forget_var : var_id -> oct_state -> oct_state
 
 val comparison_range : oct_rel_op -> Zarith_shim.z -> itv
@@ -2951,9 +2993,17 @@ val op_push : ident -> temp_map -> oct_state -> oct_state
 
 val op_pull : ident -> oct_state -> temp_map -> temp_map
 
+val itv_to_si_cval : itv -> cval option
+
+val op_eval_add : ident -> ident -> oct_state -> cval option
+
+val op_eval_sub : ident -> ident -> oct_state -> cval option
+
 val op_join : oct_state -> oct_state -> oct_state
 
 val op_widen : Zarith_shim.z list -> oct_state -> oct_state -> oct_state
+
+val op_narrow : oct_state -> oct_state -> oct_state option
 
 val op_incl : oct_state -> oct_state -> bool
 
@@ -2984,14 +3034,20 @@ val rbinop :
   composite_env -> binary_operation -> type0 -> type0 -> bool -> cval -> cval
   -> cval
 
+val rbinop_oct :
+  oct_state -> binary_operation -> expr -> expr -> bool -> cval -> cval
+
 val rread : Zarith_shim.z -> rich_model -> type0 -> cval -> alarmset -> res0
 
-val rev : actx -> Zarith_shim.z -> temp_map -> rich_model -> expr -> res0
+val rev :
+  actx -> Zarith_shim.z -> temp_map -> rich_model -> oct_state -> expr -> res0
 
-val rev_expr : actx -> Zarith_shim.z -> temp_map -> rich_model -> expr -> res0
+val rev_expr :
+  actx -> Zarith_shim.z -> temp_map -> rich_model -> oct_state -> expr -> res0
 
 val rev_lval :
-  actx -> Zarith_shim.z -> temp_map -> rich_model -> expr -> cval * alarmset
+  actx -> Zarith_shim.z -> temp_map -> rich_model -> oct_state -> expr ->
+  cval * alarmset
 
 val lv_full : actx -> expr -> bool
 
@@ -3002,6 +3058,8 @@ val rst_join : rstate -> rstate -> rstate
 val rst_widen : Zarith_shim.z list -> rstate -> rstate -> rstate
 
 val rst_incl : rstate -> rstate -> bool
+
+val rstate_narrow : rstate -> rstate -> rstate
 
 type rout = { ro_norm : rstate; ro_brk : rstate; ro_cont : rstate;
               ro_ret : rstate; ro_rv : cval; ro_rdef : bool; ro_al : 
@@ -3050,15 +3108,16 @@ type chandler =
 val call_target : func_env -> expr -> function0 option
 
 val rev_args :
-  actx -> Zarith_shim.z -> temp_map -> rich_model -> expr list -> type0 list
-  -> (cval * bool) list
+  actx -> Zarith_shim.z -> temp_map -> rich_model -> oct_state -> expr list ->
+  type0 list -> (cval * bool) list
 
 val args_al :
-  actx -> Zarith_shim.z -> temp_map -> rich_model -> expr list -> alarmset
+  actx -> Zarith_shim.z -> temp_map -> rich_model -> oct_state -> expr list ->
+  alarmset
 
 val call_res :
   func_env -> chandler -> actx -> Zarith_shim.z -> temp_map -> rich_model ->
-  expr -> expr list -> (rich_model * (cval * bool)) * alarmset
+  oct_state -> expr -> expr list -> (rich_model * (cval * bool)) * alarmset
 
 val call_sg : func_env -> expr -> bool
 
@@ -3084,6 +3143,8 @@ val loop_search :
   (rstate -> rstate) -> Zarith_shim.z list -> int -> int -> rstate -> rstate
 
 val drop_oct : rstate -> rstate
+
+val loop_narrow : (rstate -> rstate) -> rstate -> int -> rstate -> rstate
 
 val loop_inv :
   (rstate -> rstate) -> Zarith_shim.z list -> int -> int -> rstate -> rstate

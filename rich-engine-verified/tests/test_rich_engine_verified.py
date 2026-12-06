@@ -113,13 +113,13 @@ COMPCERT_PARAM_THEOREMS: frozenset[str] = frozenset(
 # Class sizes per file: (closed, Stdlib.Reals only, Stdlib.Reals plus CompCert parameters).
 CLASS_COUNTS_BY_FILE: dict[str, tuple[int, int, int]] = {
     "RichMemTypes.v": (4, 2, 0),
-    "RichOffsetmap.v": (7, 10, 0),
-    "RichModel.v": (8, 12, 0),
-    "OctProduct.v": (2, 8, 0),
+    "RichOffsetmap.v": (8, 11, 0),
+    "RichModel.v": (10, 14, 0),
+    "OctProduct.v": (3, 13, 0),
     "RichEval.v": (0, 4, 0),
-    "RichTransfer.v": (0, 0, 5),
+    "RichTransfer.v": (1, 1, 5),
     "RichEngineApi.v": (1, 4, 1),
-    "RichClightBridge.v": (1, 3, 6),
+    "RichClightBridge.v": (1, 8, 6),
     "NegativeWitnesses.v": (6, 1, 0),
 }
 
@@ -127,6 +127,11 @@ HEADLINE_THEOREMS: frozenset[str] = frozenset(
     {
         "RichClightBridge.rich_eval_expr_sound",
         "RichClightBridge.rich_eval_lvalue_sound",
+        "RichClightBridge.rich_eval_expr_no_alarm_progress_div",
+        "RichClightBridge.rich_eval_expr_no_alarm_progress_shift",
+        "RichClightBridge.rich_eval_expr_no_alarm_progress_load",
+        "RichClightBridge.rich_exec_assign_no_alarm_progress",
+        "RichClightBridge.rich_exec_assign_only_true_progress",
         "RichClightBridge.rich_exec_stmt_sound",
         "RichClightBridge.rich_eval_funcall_sound",
         "RichClightBridge.rich_analyze_sound",
@@ -775,6 +780,8 @@ def test_oracle_covers_the_new_features() -> None:
     assert len(set(names)) == len(names)
     for family in ("call_", "recursion_", "switch_", "struct_", "union_", "psub_", "pcmp_", "oct_", "double_", "ptr_"):
         assert any(name.startswith(family) or f"_{family}" in name for name in names), f"no {family}* oracle program"
+    for required_case in ("struct_copy", "loop_narrow_bound", "oct_diff", "oct_sub_const", "oct_loop_add_zero"):
+        assert required_case in names, f"missing required oracle program {required_case}"
     src = (DIFF_DIR / "c99_rich_engine_oracle.c").read_text(encoding="utf-8")
     assert "__FRAMAC__" in src
     assert "Frama_C_show_each_res" in src

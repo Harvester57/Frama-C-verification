@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 66.708,
+  "build_time_seconds": 94.739,
   "rich_engine_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -24,13 +24,13 @@
   "zero_mutable_refs": true,
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/rich_engine_core_rocq.ml": "d1e9ae67362c05c6ecd6c067011a28bf871c76616fccfdffdcfb7929494ffb4b",
-    "extracted/rich_engine_core_rocq.mli": "9babef47016acb1e26be158b22d43848e84f3d770ab5a426d312ad4057424053"
+    "extracted/rich_engine_core_rocq.ml": "32186246cc53711a5c7e36c7acc4738973fb0b837ec90f140af7295d9bc8cc56",
+    "extracted/rich_engine_core_rocq.mli": "bed6462285a166d8d5b5f4f6d699cf49b9c361e19e0873c5eb6eaf8781126e22"
   },
   "exported_operations_count": 12,
-  "assumptions_checked": 85,
-  "closed_under_global_context_count": 29,
-  "stdlib_reals_only_count": 44,
+  "assumptions_checked": 104,
+  "closed_under_global_context_count": 34,
+  "stdlib_reals_only_count": 58,
   "stdlib_reals_and_compcert_count": 12,
   "allowed_stdlib_reals_axioms": [
     "ClassicalDedekindReals.sig_forall_dec",
@@ -61,19 +61,24 @@
       "reals_compcert": 0
     },
     "RichOffsetmap.v": {
-      "closed": 7,
-      "reals": 10,
+      "closed": 8,
+      "reals": 11,
       "reals_compcert": 0
     },
     "RichModel.v": {
-      "closed": 8,
-      "reals": 12,
+      "closed": 10,
+      "reals": 14,
       "reals_compcert": 0
     },
     "OctProduct.v": {
-      "closed": 2,
-      "reals": 8,
+      "closed": 3,
+      "reals": 13,
       "reals_compcert": 0
+    },
+    "RichTransfer.v": {
+      "closed": 1,
+      "reals": 1,
+      "reals_compcert": 5
     },
     "RichEngineApi.v": {
       "closed": 1,
@@ -82,7 +87,7 @@
     },
     "RichClightBridge.v": {
       "closed": 1,
-      "reals": 3,
+      "reals": 8,
       "reals_compcert": 6
     },
     "NegativeWitnesses.v": {
@@ -94,11 +99,6 @@
       "closed": 0,
       "reals": 4,
       "reals_compcert": 0
-    },
-    "RichTransfer.v": {
-      "closed": 0,
-      "reals": 0,
-      "reals_compcert": 5
     }
   },
   "closed_under_global_context_theorems": [
@@ -113,16 +113,21 @@
     "RichOffsetmap.rom_widen_wf",
     "RichOffsetmap.rom_narrow_wf",
     "RichOffsetmap.rom_mark_esc_wf",
+    "RichOffsetmap.rom_copy_slice_wf",
     "RichModel.rm_havoc_wf",
     "RichModel.rm_load_wf",
     "RichModel.rm_store_wf",
     "RichModel.rm_kill_wf",
+    "RichModel.rm_copy_slice_wf",
     "RichModel.rm_alloc_wf",
     "RichModel.rm_free_wf",
     "RichModel.rm_join_wf",
     "RichModel.rm_widen_wf",
+    "RichModel.rm_narrow_wf",
     "OctProduct.op_push_wf",
     "OctProduct.op_push_sound",
+    "OctProduct.op_narrow_wf",
+    "RichTransfer.rstate_narrow_wf",
     "RichEngineApi.rich_ret_obs_int_sound",
     "RichClightBridge.rich_args_ok",
     "NegativeWitnesses.trap_psub_distinct_blocks",
@@ -145,10 +150,12 @@
     "RichOffsetmap.rom_incl_sound",
     "RichOffsetmap.rom_narrow_sound",
     "RichOffsetmap.rom_mark_esc_sound",
+    "RichOffsetmap.rom_copy_slice_sound",
     "RichModel.rm_havoc_sound",
     "RichModel.rm_load_sound",
     "RichModel.rm_store_sound",
     "RichModel.rm_kill_sound",
+    "RichModel.rm_copy_slice_sound",
     "RichModel.rm_access_ok_sound",
     "RichModel.rm_alloc_sound",
     "RichModel.rm_free_sound",
@@ -156,19 +163,26 @@
     "RichModel.rm_join_sound_r",
     "RichModel.rm_widen_sound_l",
     "RichModel.rm_widen_sound_r",
+    "RichModel.rm_narrow_sound",
     "RichModel.rm_incl_sound",
     "OctProduct.op_assign_wf",
     "OctProduct.op_assign_sound",
     "OctProduct.op_guard_sound",
     "OctProduct.op_pull_wf",
     "OctProduct.op_pull_sound",
+    "OctProduct.op_eval_add_wf",
+    "OctProduct.op_eval_sub_wf",
+    "OctProduct.op_eval_add_sound",
+    "OctProduct.op_eval_sub_sound",
     "OctProduct.op_join_sound",
     "OctProduct.op_widen_sound",
+    "OctProduct.op_narrow_sound",
     "OctProduct.op_incl_sound",
     "RichEval.rev_expr_wf",
     "RichEval.rev_lval_wf",
     "RichEval.rev_expr_sound",
     "RichEval.rev_lval_sound",
+    "RichTransfer.rstate_narrow_sound",
     "RichEngineApi.rich_funcs_ok",
     "RichEngineApi.rich_cfg_ok",
     "RichEngineApi.rich_program_exists",
@@ -176,6 +190,11 @@
     "RichClightBridge.rich_eval_expr_sound",
     "RichClightBridge.rich_eval_expr_defined",
     "RichClightBridge.rich_eval_lvalue_sound",
+    "RichClightBridge.rich_eval_expr_no_alarm_progress_div",
+    "RichClightBridge.rich_eval_expr_no_alarm_progress_shift",
+    "RichClightBridge.rich_eval_expr_no_alarm_progress_load",
+    "RichClightBridge.rich_exec_assign_no_alarm_progress",
+    "RichClightBridge.rich_exec_assign_only_true_progress",
     "NegativeWitnesses.trap_freed_frame_load"
   ],
   "stdlib_reals_and_compcert_theorems": [
@@ -192,52 +211,52 @@
     "RichClightBridge.rich_main_sound",
     "RichClightBridge.rich_main_obs_sound"
   ],
-  "theorem_count": 85,
-  "lemma_count": 220,
-  "total_proved_statements": 305,
+  "theorem_count": 104,
+  "lemma_count": 234,
+  "total_proved_statements": 338,
   "theorems_by_file": {
     "RichMemTypes.v": 6,
-    "RichOffsetmap.v": 17,
-    "RichModel.v": 20,
-    "OctProduct.v": 10,
+    "RichOffsetmap.v": 19,
+    "RichModel.v": 24,
+    "OctProduct.v": 16,
     "RichEval.v": 4,
-    "RichTransfer.v": 5,
+    "RichTransfer.v": 7,
     "RichEngineApi.v": 6,
-    "RichClightBridge.v": 10,
+    "RichClightBridge.v": 15,
     "NegativeWitnesses.v": 7,
     "Extract.v": 0
   },
   "lemmas_by_file": {
     "RichMemTypes.v": 37,
-    "RichOffsetmap.v": 23,
-    "RichModel.v": 22,
-    "OctProduct.v": 30,
-    "RichEval.v": 19,
-    "RichTransfer.v": 85,
+    "RichOffsetmap.v": 28,
+    "RichModel.v": 23,
+    "OctProduct.v": 32,
+    "RichEval.v": 21,
+    "RichTransfer.v": 87,
     "RichEngineApi.v": 3,
-    "RichClightBridge.v": 1,
+    "RichClightBridge.v": 3,
     "NegativeWitnesses.v": 0,
     "Extract.v": 0
   },
-  "rocq_loc_total": 6602,
+  "rocq_loc_total": 7550,
   "rocq_loc_by_file": {
     "RichMemTypes.v": 506,
-    "RichOffsetmap.v": 754,
-    "RichModel.v": 789,
-    "OctProduct.v": 685,
-    "RichEval.v": 731,
-    "RichTransfer.v": 1942,
+    "RichOffsetmap.v": 936,
+    "RichModel.v": 973,
+    "OctProduct.v": 827,
+    "RichEval.v": 803,
+    "RichTransfer.v": 2046,
     "RichEngineApi.v": 499,
-    "RichClightBridge.v": 215,
+    "RichClightBridge.v": 460,
     "NegativeWitnesses.v": 90,
-    "Extract.v": 391
+    "Extract.v": 410
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/rich_engine_core_rocq.ml": 13804,
-    "extracted/rich_engine_core_rocq.mli": 3285
+    "extracted/rich_engine_core_rocq.ml": 14164,
+    "extracted/rich_engine_core_rocq.mli": 3346
   },
   "negative_witnesses": {},
   "design_trap_theorems": [
@@ -260,8 +279,8 @@
   "clight_bridge": {
     "mode": "upstream_coq_compcert_3_18_clight_bigstep",
     "upstream_reference": "coq-compcert 3.18 (compcert.cfrontend.Clight, ClightBigstep, Cop, Ctypes; compcert.common.Memory, Values, Events, Globalenvs; compcert.lib.Integers, Floats)",
-    "bridge_theorem_count": 10,
-    "bridge_lemma_count": 1,
+    "bridge_theorem_count": 15,
+    "bridge_lemma_count": 3,
     "exec_stmt_theorems": [
       "RichClightBridge.rich_exec_stmt_sound"
     ],
@@ -271,7 +290,7 @@
       "RichClightBridge.rich_main_sound",
       "RichClightBridge.rich_main_obs_sound"
     ],
-    "eval_expr_theorem_count": 7,
+    "eval_expr_theorem_count": 12,
     "zero_custom_axioms": true
   },
   "composition": {

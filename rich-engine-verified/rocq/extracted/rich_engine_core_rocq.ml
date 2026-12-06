@@ -7617,6 +7617,11 @@ let flags_is_included f1 f2 =
 let flags_join f1 f2 =
   { v_init = ((&&) f1.v_init f2.v_init); v_esc = ((||) f1.v_esc f2.v_esc) }
 
+(** val flags_narrow : v_flags -> v_flags -> v_flags **)
+
+let flags_narrow f1 f2 =
+  { v_init = ((||) f1.v_init f2.v_init); v_esc = ((&&) f1.v_esc f2.v_esc) }
+
 (** val cvou_is_included : cval_or_uninit -> cval_or_uninit -> bool **)
 
 let cvou_is_included v1 v2 =
@@ -7629,6 +7634,12 @@ let cvou_is_included v1 v2 =
 let cvou_join sc v1 v2 =
   { cvou_flags = (flags_join v1.cvou_flags v2.cvou_flags); cvou_val =
     (cv_join sc v1.cvou_val v2.cvou_val) }
+
+(** val cvou_narrow : cval_or_uninit -> cval_or_uninit -> cval_or_uninit **)
+
+let cvou_narrow v1 v2 =
+  { cvou_flags = (flags_narrow v1.cvou_flags v2.cvou_flags); cvou_val =
+    (cv_narrow v1.cvou_val v2.cvou_val) }
 
 (** val cvou_widen :
     Zarith_shim.z -> Zarith_shim.z list -> cval_or_uninit -> cval_or_uninit ->
@@ -8468,6 +8479,19 @@ let tv_combine f _ t1 t2 =
 
 let tm_combine f tm1 tm2 =
   am_merge (tv_combine f) (fun _ _ -> None) (fun _ _ -> None) tm1 tm2
+
+(** val tv_narrow : Zarith_shim.z -> tval -> tval -> tval option **)
+
+let tv_narrow _ t1 t2 =
+  if eqb t1.tv_signed t2.tv_signed
+  then Some { tv_signed = t1.tv_signed; tv_val =
+         (cv_narrow t1.tv_val t2.tv_val) }
+  else Some t1
+
+(** val tm_narrow : temp_map -> temp_map -> temp_map **)
+
+let tm_narrow tm1 tm2 =
+  am_merge tv_narrow (fun _ t0 -> Some t0) (fun _ t0 -> Some t0) tm1 tm2
 
 (** val tm_is_included : temp_map -> temp_map -> bool **)
 
@@ -10490,6 +10514,11 @@ let cvou_join0 a b =
 let cvou_widen0 hints a b =
   cvou_widen engine_sc hints a b
 
+(** val cvou_narrow0 : cval_or_uninit -> cval_or_uninit -> cval_or_uninit **)
+
+let cvou_narrow0 =
+  cvou_narrow
+
 (** val cvou_incl : cval_or_uninit -> cval_or_uninit -> bool **)
 
 let cvou_incl =
@@ -10712,6 +10741,14 @@ let rom_incl m1 m2 =
     | Some x -> cvou_incl x s2.rs_val
     | None -> false) m2
 
+(** val rom_narrow : rich_offsetmap -> rich_offsetmap -> rich_offsetmap **)
+
+let rom_narrow m1 m2 =
+  map (fun s1 ->
+    match covered_val m2 s1 with
+    | Some x -> with_val s1 (cvou_narrow0 s1.rs_val x)
+    | None -> s1) m1
+
 (** val cv_may_bases : Zarith_shim.z list -> cval -> bool **)
 
 let cv_may_bases bs = function
@@ -10731,6 +10768,48 @@ let cvou_mark bs x =
 
 let rom_mark_esc bs m =
   map (fun s -> with_val s (cvou_mark bs s.rs_val)) m
+
+(** val rs_copy_shift :
+    Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> rich_slice ->
+    rich_slice list **)
+
+let rs_copy_shift src_ofs dst_ofs sz s =
+  let csz = size_chunk s.rs_chunk in
+  if Zarith_shim.z_eqb
+       (Zarith_shim.z_fmod (Zarith_shim.z_sub dst_ofs src_ofs) csz)
+       Zarith_shim.z_zero
+  then let k0 =
+         Zarith_shim.z_max Zarith_shim.z_zero
+           (Zarith_shim.z_fdiv
+             (Zarith_shim.z_sub
+               (Zarith_shim.z_add (Zarith_shim.z_sub src_ofs s.rs_ofs) csz)
+               Zarith_shim.z_one)
+             csz)
+       in
+       let k1 =
+         Zarith_shim.z_min s.rs_count
+           (Zarith_shim.z_fdiv
+             (Zarith_shim.z_sub (Zarith_shim.z_add src_ofs sz) s.rs_ofs) csz)
+       in
+       if Zarith_shim.z_ltb k0 k1
+       then { rs_ofs =
+              (Zarith_shim.z_add
+                (Zarith_shim.z_add s.rs_ofs (Zarith_shim.z_mul k0 csz))
+                (Zarith_shim.z_sub dst_ofs src_ofs));
+              rs_count = (Zarith_shim.z_sub k1 k0); rs_chunk = s.rs_chunk;
+              rs_sg = s.rs_sg; rs_val = s.rs_val } :: []
+       else []
+  else []
+
+(** val rom_copy_slice :
+    Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> rich_offsetmap ->
+    rich_offsetmap -> rich_offsetmap **)
+
+let rom_copy_slice src_ofs dst_ofs sz src_rom dst_rom =
+  if Zarith_shim.z_leb Zarith_shim.z_zero sz
+  then app (flat_map (rs_copy_shift src_ofs dst_ofs sz) src_rom)
+         (rom_kill dst_ofs (Zarith_shim.z_add dst_ofs sz) dst_rom)
+  else rom_kill dst_ofs dst_ofs dst_rom
 
 (** val iv_range : ival -> (Zarith_shim.z * Zarith_shim.z) option **)
 
@@ -10859,6 +10938,58 @@ let rm_kill p len st = match st with
    | CVMap m -> RMMap (nb, (bl_map (kill_block m len) bl), dead))
 | _ -> st
 
+(** val ptr_singleton : cval -> (Zarith_shim.z * Zarith_shim.z) option **)
+
+let ptr_singleton = function
+| CVTop (_, _) -> None
+| CVMap m ->
+  (match m with
+   | [] -> None
+   | p0 :: l ->
+     let (b, iv) = p0 in
+     (match l with
+      | [] ->
+        (match iv_range iv with
+         | Some p1 ->
+           let (lo, hi) = p1 in
+           if Zarith_shim.z_eqb lo hi then Some (b, lo) else None
+         | None -> None)
+      | _ :: _ -> None))
+
+(** val rm_copy_slice :
+    cval -> cval -> Zarith_shim.z -> rich_model -> rich_model **)
+
+let rm_copy_slice src_p dst_p sz st = match st with
+| RMMap (nb, bl, dead) ->
+  (match ptr_singleton src_p with
+   | Some p ->
+     let (sb, so) = p in
+     (match ptr_singleton dst_p with
+      | Some p0 ->
+        let (db, do_) = p0 in
+        if (&&) (Zarith_shim.z_leb Zarith_shim.z_zero sz)
+             ((||)
+               ((||) (negb (Zarith_shim.z_eqb sb db))
+                 (Zarith_shim.z_leb (Zarith_shim.z_add so sz) do_))
+               (Zarith_shim.z_leb (Zarith_shim.z_add do_ sz) so))
+        then (match bl_find sb bl with
+              | Some srb ->
+                (match bl_find db bl with
+                 | Some _ ->
+                   RMMap (nb,
+                     (bl_map (fun b rb ->
+                       if Zarith_shim.z_eqb b db
+                       then { rb_size = rb.rb_size; rb_map =
+                              (rom_copy_slice so do_ sz srb.rb_map rb.rb_map) }
+                       else rb) bl),
+                     dead)
+                 | None -> rm_kill dst_p sz st)
+              | None -> rm_kill dst_p sz st)
+        else rm_kill dst_p sz st
+      | None -> rm_kill dst_p sz st)
+   | None -> rm_kill dst_p sz st)
+| _ -> st
+
 (** val access_ok1 :
     Zarith_shim.z -> (Zarith_shim.z * rich_block) list ->
     (Zarith_shim.z * ival) -> bool **)
@@ -10971,6 +11102,43 @@ let rm_join a b =
 
 let rm_widen hints a b =
   rm_merge (rom_widen hints) a b
+
+(** val bl_narrow1 :
+    (Zarith_shim.z * rich_block) list -> (Zarith_shim.z * rich_block) ->
+    Zarith_shim.z * rich_block **)
+
+let bl_narrow1 b2 kb =
+  match bl_find (fst kb) b2 with
+  | Some rb2 ->
+    if Zarith_shim.z_eqb (snd kb).rb_size rb2.rb_size
+    then ((fst kb), { rb_size = (snd kb).rb_size; rb_map =
+           (rom_narrow (snd kb).rb_map rb2.rb_map) })
+    else kb
+  | None -> kb
+
+(** val bl_narrow :
+    (Zarith_shim.z * rich_block) list -> (Zarith_shim.z * rich_block) list ->
+    (Zarith_shim.z * rich_block) list **)
+
+let bl_narrow b1 b2 =
+  map (bl_narrow1 b2) b1
+
+(** val rm_narrow : rich_model -> rich_model -> rich_model **)
+
+let rm_narrow a b =
+  match a with
+  | RMBottom -> RMBottom
+  | RMTop -> (match b with
+              | RMBottom -> RMBottom
+              | _ -> b)
+  | RMMap (n1, b1, d1) ->
+    (match b with
+     | RMBottom -> RMBottom
+     | RMTop -> a
+     | RMMap (n2, b2, d2) ->
+       if Coq_Pos.eqb n1 n2
+       then if zl_eqb d1 d2 then RMMap (n1, (bl_narrow b1 b2), d1) else a
+       else RMBottom)
 
 (** val bl_incl1 :
     (Zarith_shim.z * rich_block) list -> (Zarith_shim.z * rich_block) -> bool **)
@@ -11833,6 +12001,80 @@ let oct_widen infer_itvs hints st1 st2 =
   let deps = dep_union_aux st1.os_deps st2.os_deps in
   { os_octs = octs; os_itvs = itvs; os_rels = rels; os_deps = deps }
 
+(** val merge_octs_narrow :
+    oct_entry list -> oct_entry list -> oct_entry list oct_result **)
+
+let rec merge_octs_narrow l1 =
+  let rec go l2 =
+    match l1 with
+    | [] -> OVal l2
+    | e1 :: es1 ->
+      (match l2 with
+       | [] -> OVal l1
+       | e2 :: es2 ->
+         ((fun fEq fLt fGt c -> if c = 0 then fEq () else if c < 0 then fLt () else fGt ())
+            (fun _ ->
+            match diamond_narrow e1.oe_diamond e2.oe_diamond with
+            | OBot -> OBot
+            | OVal d ->
+              (match merge_octs_narrow es1 es2 with
+               | OBot -> OBot
+               | OVal rest ->
+                 OVal ({ oe_pair = e1.oe_pair; oe_diamond = d } :: rest)))
+            (fun _ ->
+            match merge_octs_narrow es1 (e2 :: es2) with
+            | OBot -> OBot
+            | OVal rest -> OVal (e1 :: rest))
+            (fun _ ->
+            match go es2 with
+            | OBot -> OBot
+            | OVal rest -> OVal (e2 :: rest))
+            (pair_compare e1.oe_pair e2.oe_pair)))
+  in go
+
+(** val merge_itvs_narrow :
+    itv_entry list -> itv_entry list -> itv_entry list oct_result **)
+
+let rec merge_itvs_narrow l1 =
+  let rec go l2 =
+    match l1 with
+    | [] -> OVal l2
+    | e1 :: es1 ->
+      (match l2 with
+       | [] -> OVal l1
+       | e2 :: es2 ->
+         ((fun fEq fLt fGt c -> if c = 0 then fEq () else if c < 0 then fLt () else fGt ())
+            (fun _ ->
+            match ov_narrow e1.ie_val e2.ie_val with
+            | OBot -> OBot
+            | OVal ov ->
+              (match merge_itvs_narrow es1 es2 with
+               | OBot -> OBot
+               | OVal rest ->
+                 OVal ({ ie_var = e1.ie_var; ie_val = ov } :: rest)))
+            (fun _ ->
+            match merge_itvs_narrow es1 (e2 :: es2) with
+            | OBot -> OBot
+            | OVal rest -> OVal (e1 :: rest))
+            (fun _ ->
+            match go es2 with
+            | OBot -> OBot
+            | OVal rest -> OVal (e2 :: rest))
+            (Zarith_shim.z_compare e1.ie_var e2.ie_var)))
+  in go
+
+(** val oct_narrow : oct_state -> oct_state -> oct_state oct_result **)
+
+let oct_narrow st1 st2 =
+  match merge_octs_narrow st1.os_octs st2.os_octs with
+  | OBot -> OBot
+  | OVal octs ->
+    (match merge_itvs_narrow st1.os_itvs st2.os_itvs with
+     | OBot -> OBot
+     | OVal itvs ->
+       OVal { os_octs = octs; os_itvs = itvs; os_rels = (rels_from_octs octs);
+         os_deps = (dep_union_aux st1.os_deps st2.os_deps) })
+
 (** val oct_forget_var : var_id -> oct_state -> oct_state **)
 
 let oct_forget_var x st =
@@ -12227,13 +12469,16 @@ let op_copy x y oc =
 (** val op_lin : ident -> ident -> Zarith_shim.z -> oct_state -> oct_state **)
 
 let op_lin x y c oc =
-  if int_only_b oc
-  then (match oct_assign_int_checked true (Zarith_shim.z_2p (Zarith_shim.z_2p
-                (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
-                Zarith_shim.z_one))))) true x y false c oc with
-        | OBot -> op_forget x oc
-        | OVal st' -> st')
-  else op_forget x oc
+  if Zarith_shim.z_eqb c Zarith_shim.z_zero
+  then if Coq_Pos.eqb x y then oc else op_copy x y oc
+  else if int_only_b oc
+       then (match oct_assign_int_checked true (Zarith_shim.z_2p
+                     (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+                     (Zarith_shim.z_2p Zarith_shim.z_one))))) true x y false c
+                     oc with
+             | OBot -> op_forget x oc
+             | OVal st' -> st')
+       else op_forget x oc
 
 type lin =
 | LNone
@@ -12388,6 +12633,33 @@ let op_pull x oc tm =
     else tm
   | None -> tm
 
+(** val itv_to_si_cval : itv -> cval option **)
+
+let itv_to_si_cval t0 =
+  let t' =
+    cast (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p Zarith_shim.z_one))))) true t0
+  in
+  if ord_ok t'.min t'.max0 then Some (rng_cval t'.min t'.max0) else None
+
+(** val op_eval_add : ident -> ident -> oct_state -> cval option **)
+
+let op_eval_add x y oc =
+  if int_only_b oc
+  then (match oct_eval_add x y VKInt0 oc with
+        | OVInt t0 -> itv_to_si_cval t0
+        | OVFloat _ -> None)
+  else None
+
+(** val op_eval_sub : ident -> ident -> oct_state -> cval option **)
+
+let op_eval_sub x y oc =
+  if int_only_b oc
+  then (match oct_eval_sub x y VKInt0 oc with
+        | OVInt t0 -> itv_to_si_cval t0
+        | OVFloat _ -> None)
+  else None
+
 (** val op_join : oct_state -> oct_state -> oct_state **)
 
 let op_join a b =
@@ -12397,7 +12669,14 @@ let op_join a b =
     Zarith_shim.z list -> oct_state -> oct_state -> oct_state **)
 
 let op_widen hints a b =
-  oct_widen true hints a b
+  oct_widen false hints a b
+
+(** val op_narrow : oct_state -> oct_state -> oct_state option **)
+
+let op_narrow a b =
+  match oct_narrow a b with
+  | OBot -> None
+  | OVal st' -> Some st'
 
 (** val op_incl : oct_state -> oct_state -> bool **)
 
@@ -12636,6 +12915,39 @@ let rbinop ce op t1 t2 sgo c1 c2 =
         | _ -> binop_val ce op t1 t2 sgo c1 c2)
      | None -> binop_val ce op t1 t2 sgo c1 c2)
 
+(** val rbinop_oct :
+    oct_state -> binary_operation -> expr -> expr -> bool -> cval -> cval **)
+
+let rbinop_oct oc op a1 a2 sgo base =
+  if sgo
+  then (match op with
+        | Oadd ->
+          (match a1 with
+           | Etempvar (x, t1) ->
+             (match a2 with
+              | Etempvar (y, t2) ->
+                if (&&) (is_si t1) (is_si t2)
+                then (match op_eval_add x y oc with
+                      | Some co -> cv_narrow base co
+                      | None -> base)
+                else base
+              | _ -> base)
+           | _ -> base)
+        | Osub ->
+          (match a1 with
+           | Etempvar (x, t1) ->
+             (match a2 with
+              | Etempvar (y, t2) ->
+                if (&&) (is_si t1) (is_si t2)
+                then (match op_eval_sub x y oc with
+                      | Some co -> cv_narrow base co
+                      | None -> base)
+                else base
+              | _ -> base)
+           | _ -> base)
+        | _ -> base)
+  else base
+
 (** val rread :
     Zarith_shim.z -> rich_model -> type0 -> cval -> alarmset -> res0 **)
 
@@ -12663,9 +12975,10 @@ let rread site mem0 ty p al =
   | _ -> ((p, true), al)
 
 (** val rev :
-    actx -> Zarith_shim.z -> temp_map -> rich_model -> expr -> res0 **)
+    actx -> Zarith_shim.z -> temp_map -> rich_model -> oct_state -> expr ->
+    res0 **)
 
-let rec rev ax site tm mem0 = function
+let rec rev ax site tm mem0 oc = function
 | Econst_int (i, ty) ->
   (((cv_inject_int (rd32 (sg_of_type ty) i)), true), as_none)
 | Econst_float (f, _) -> (((fconst64 f), true), as_none)
@@ -12677,55 +12990,61 @@ let rec rev ax site tm mem0 = function
   (((fst (find_temp tm id (sg_of_type ty))),
     (snd (find_temp tm id (sg_of_type ty)))), as_none)
 | Ederef (a1, ty) ->
-  rread site mem0 ty (fst (fst (rev ax site tm mem0 a1)))
-    (snd (rev ax site tm mem0 a1))
+  rread site mem0 ty (fst (fst (rev ax site tm mem0 oc a1)))
+    (snd (rev ax site tm mem0 oc a1))
 | Eaddrof (a1, _) ->
-  (((fst (lv_ptr ax (rev ax site tm mem0) a1)), true),
-    (snd (lv_ptr ax (rev ax site tm mem0) a1)))
+  (((fst (lv_ptr ax (rev ax site tm mem0 oc) a1)), true),
+    (snd (lv_ptr ax (rev ax site tm mem0 oc) a1)))
 | Eunop (op, a1, ty) ->
   (((abs_unop op (typeof a1) (sg_of_type ty)
-      (fst (fst (rev ax site tm mem0 a1)))),
+      (fst (fst (rev ax site tm mem0 oc a1)))),
     true),
-    (al_merge (snd (rev ax site tm mem0 a1))
-      (unop_alarms site op (typeof a1) (fst (fst (rev ax site tm mem0 a1))))))
+    (al_merge (snd (rev ax site tm mem0 oc a1))
+      (unop_alarms site op (typeof a1)
+        (fst (fst (rev ax site tm mem0 oc a1))))))
 | Ebinop (op, a1, a2, ty) ->
-  (((rbinop ax.ax_cenv op (typeof a1) (typeof a2) (sg_of_type ty)
-      (fst (fst (rev ax site tm mem0 a1)))
-      (fst (fst (rev ax site tm mem0 a2)))),
+  (((rbinop_oct oc op a1 a2 (sg_of_type ty)
+      (rbinop ax.ax_cenv op (typeof a1) (typeof a2) (sg_of_type ty)
+        (fst (fst (rev ax site tm mem0 oc a1)))
+        (fst (fst (rev ax site tm mem0 oc a2))))),
     true),
     (al_merge
-      (al_merge (snd (rev ax site tm mem0 a1)) (snd (rev ax site tm mem0 a2)))
+      (al_merge (snd (rev ax site tm mem0 oc a1))
+        (snd (rev ax site tm mem0 oc a2)))
       (binop_alarms site op (typeof a1) (typeof a2)
-        (fst (fst (rev ax site tm mem0 a1)))
-        (fst (fst (rev ax site tm mem0 a2))))))
+        (fst (fst (rev ax site tm mem0 oc a1)))
+        (fst (fst (rev ax site tm mem0 oc a2))))))
 | Ecast (a1, ty) ->
-  (((abs_cast (typeof a1) ty (fst (fst (rev ax site tm mem0 a1)))),
-    (snd (fst (rev ax site tm mem0 a1)))),
-    (al_merge (snd (rev ax site tm mem0 a1))
+  (((abs_cast (typeof a1) ty (fst (fst (rev ax site tm mem0 oc a1)))),
+    (snd (fst (rev ax site tm mem0 oc a1)))),
+    (al_merge (snd (rev ax site tm mem0 oc a1))
       (cast_alarms site (typeof a1) ty)))
 | Efield (a1, i, ty) ->
-  (match fld_ptr ax.ax_cenv (typeof a1) i (fst (fst (rev ax site tm mem0 a1))) with
-   | Some p -> rread site mem0 ty p (snd (rev ax site tm mem0 a1))
+  (match fld_ptr ax.ax_cenv (typeof a1) i
+           (fst (fst (rev ax site tm mem0 oc a1))) with
+   | Some p -> rread site mem0 ty p (snd (rev ax site tm mem0 oc a1))
    | None ->
      ((cv_top, false),
-       (al_merge (snd (rev ax site tm mem0 a1))
+       (al_merge (snd (rev ax site tm mem0 oc a1))
          (al1 AKMemoryAccess site STUnknown))))
 | _ -> ((cv_top, true), as_none)
 
 (** val rev_expr :
-    actx -> Zarith_shim.z -> temp_map -> rich_model -> expr -> res0 **)
+    actx -> Zarith_shim.z -> temp_map -> rich_model -> oct_state -> expr ->
+    res0 **)
 
-let rev_expr ax site tm mem0 a =
-  (((ts_guard_cval (fst (fst (rev ax site tm mem0 a)))),
-    (snd (fst (rev ax site tm mem0 a)))),
-    (ts_guard_alarms (snd (rev ax site tm mem0 a))))
+let rev_expr ax site tm mem0 oc a =
+  (((ts_guard_cval (fst (fst (rev ax site tm mem0 oc a)))),
+    (snd (fst (rev ax site tm mem0 oc a)))),
+    (ts_guard_alarms (snd (rev ax site tm mem0 oc a))))
 
 (** val rev_lval :
-    actx -> Zarith_shim.z -> temp_map -> rich_model -> expr -> cval * alarmset **)
+    actx -> Zarith_shim.z -> temp_map -> rich_model -> oct_state -> expr ->
+    cval * alarmset **)
 
-let rev_lval ax site tm mem0 a =
-  ((ts_guard_cval (fst (lv_ptr ax (rev ax site tm mem0) a))),
-    (ts_guard_alarms (snd (lv_ptr ax (rev ax site tm mem0) a))))
+let rev_lval ax site tm mem0 oc a =
+  ((ts_guard_cval (fst (lv_ptr ax (rev ax site tm mem0 oc) a))),
+    (ts_guard_alarms (snd (lv_ptr ax (rev ax site tm mem0 oc) a))))
 
 (** val lv_full : actx -> expr -> bool **)
 
@@ -12776,6 +13095,22 @@ let rst_incl a b =
      | RSt (t2, m2, o2) ->
        (&&) ((&&) (tm_is_included t1 t2) (rm_incl m1 m2)) (op_incl o1 o2))
 
+(** val rstate_narrow : rstate -> rstate -> rstate **)
+
+let rstate_narrow a b =
+  match a with
+  | RBot -> RBot
+  | RSt (t1, m1, o1) ->
+    (match b with
+     | RBot -> RBot
+     | RSt (t2, m2, o2) ->
+       (match rm_narrow m1 m2 with
+        | RMBottom -> RBot
+        | x ->
+          (match op_narrow o1 o2 with
+           | Some o' -> RSt ((tm_narrow t1 t2), x, o')
+           | None -> RBot)))
+
 type rout = { ro_norm : rstate; ro_brk : rstate; ro_cont : rstate;
               ro_ret : rstate; ro_rv : cval; ro_rdef : bool; ro_al : 
               alarmset }
@@ -12816,16 +13151,16 @@ let rt_set ax site id a = function
 | RBot -> (RBot, as_none)
 | RSt (tm, mem0, oc) ->
   ((RSt
-    ((ts_bind_temp (snd (fst (rev_expr ax site tm mem0 a))) id { tv_signed =
-       (sg_of_type (typeof a)); tv_val =
-       (fst (fst (rev_expr ax site tm mem0 a))) } tm),
+    ((ts_bind_temp (snd (fst (rev_expr ax site tm mem0 oc a))) id
+       { tv_signed = (sg_of_type (typeof a)); tv_val =
+       (fst (fst (rev_expr ax site tm mem0 oc a))) } tm),
     mem0,
     (op_push id
-      (ts_bind_temp (snd (fst (rev_expr ax site tm mem0 a))) id { tv_signed =
-        (sg_of_type (typeof a)); tv_val =
-        (fst (fst (rev_expr ax site tm mem0 a))) } tm)
+      (ts_bind_temp (snd (fst (rev_expr ax site tm mem0 oc a))) id
+        { tv_signed = (sg_of_type (typeof a)); tv_val =
+        (fst (fst (rev_expr ax site tm mem0 oc a))) } tm)
       (op_assign id a oc)))),
-    (snd (rev_expr ax site tm mem0 a)))
+    (snd (rev_expr ax site tm mem0 oc a)))
 
 (** val store_val :
     actx -> type0 -> bool -> cval -> bool -> cval -> rich_model -> rich_model **)
@@ -12838,7 +13173,9 @@ let store_val ax ty1 full p d cv mem0 =
            v_esc = false }; cvou_val = cv } mem0
     else rm_havoc mem0
   | By_copy ->
-    if full then rm_kill p (sizeof ax.ax_cenv ty1) mem0 else rm_havoc mem0
+    if full
+    then rm_copy_slice cv p (sizeof ax.ax_cenv ty1) mem0
+    else rm_havoc mem0
   | _ -> rm_havoc mem0
 
 (** val rt_assign :
@@ -12849,19 +13186,19 @@ let rt_assign ax site a1 a2 = function
 | RSt (tm, mem0, oc) ->
   ((RSt (tm,
     (store_val ax (typeof a1) (lv_full ax a1)
-      (fst (rev_lval ax site tm mem0 a1))
-      (snd (fst (rev_expr ax site tm mem0 a2)))
+      (fst (rev_lval ax site tm mem0 oc a1))
+      (snd (fst (rev_expr ax site tm mem0 oc a2)))
       (abs_cast (typeof a2) (typeof a1)
-        (fst (fst (rev_expr ax site tm mem0 a2))))
+        (fst (fst (rev_expr ax site tm mem0 oc a2))))
       mem0),
     oc)),
-    (al_merge (snd (rev_lval ax site tm mem0 a1))
-      (al_merge (snd (rev_expr ax site tm mem0 a2))
+    (al_merge (snd (rev_lval ax site tm mem0 oc a1))
+      (al_merge (snd (rev_expr ax site tm mem0 oc a2))
         (al1 AKMemoryAccess (Zarith_shim.z_add site Zarith_shim.z_one)
           (match access_mode (typeof a1) with
            | By_value chunk ->
              if rm_access_ok (size_chunk chunk)
-                  (fst (rev_lval ax site tm mem0 a1)) mem0
+                  (fst (rev_lval ax site tm mem0 oc a1)) mem0
              then STTrue
              else STUnknown
            | _ -> STUnknown)))))
@@ -12929,7 +13266,7 @@ let rec pull_list l oc tm =
 let rt_guard ax site b a = function
 | RBot -> RBot
 | RSt (tm, mem0, oc) ->
-  if cond_dead b (typeof a) (fst (fst (rev_expr ax site tm mem0 a)))
+  if cond_dead b (typeof a) (fst (fst (rev_expr ax site tm mem0 oc a)))
   then RBot
   else (match red_tm ax b a tm with
         | Some tm1 ->
@@ -12959,36 +13296,38 @@ let call_target fs = function
 | _ -> None
 
 (** val rev_args :
-    actx -> Zarith_shim.z -> temp_map -> rich_model -> expr list -> type0 list
-    -> (cval * bool) list **)
+    actx -> Zarith_shim.z -> temp_map -> rich_model -> oct_state -> expr list
+    -> type0 list -> (cval * bool) list **)
 
-let rec rev_args ax site tm mem0 al tys =
+let rec rev_args ax site tm mem0 oc al tys =
   match al with
   | [] -> []
   | a :: al' ->
     (match tys with
      | [] -> []
      | ty :: tys' ->
-       ((abs_cast (typeof a) ty (fst (fst (rev_expr ax site tm mem0 a)))),
-         (snd (fst (rev_expr ax site tm mem0 a)))) :: (rev_args ax site tm
-                                                        mem0 al' tys'))
+       ((abs_cast (typeof a) ty (fst (fst (rev_expr ax site tm mem0 oc a)))),
+         (snd (fst (rev_expr ax site tm mem0 oc a)))) :: (rev_args ax site tm
+                                                           mem0 oc al' tys'))
 
 (** val args_al :
-    actx -> Zarith_shim.z -> temp_map -> rich_model -> expr list -> alarmset **)
+    actx -> Zarith_shim.z -> temp_map -> rich_model -> oct_state -> expr list
+    -> alarmset **)
 
-let rec args_al ax site tm mem0 = function
+let rec args_al ax site tm mem0 oc = function
 | [] -> as_none
 | a :: r ->
-  al_merge (snd (rev_expr ax site tm mem0 a)) (args_al ax site tm mem0 r)
+  al_merge (snd (rev_expr ax site tm mem0 oc a))
+    (args_al ax site tm mem0 oc r)
 
 (** val call_res :
     func_env -> chandler -> actx -> Zarith_shim.z -> temp_map -> rich_model ->
-    expr -> expr list -> (rich_model * (cval * bool)) * alarmset **)
+    oct_state -> expr -> expr list -> (rich_model * (cval * bool)) * alarmset **)
 
-let call_res fs ch ax site tm mem0 a al =
+let call_res fs ch ax site tm mem0 oc a al =
   match call_target fs a with
   | Some f ->
-    ch f (rev_args ax site tm mem0 al (type_of_params f.fn_params)) mem0
+    ch f (rev_args ax site tm mem0 oc al (type_of_params f.fn_params)) mem0
   | None -> ((RMTop, (cv_top, false)), (ASAllBut []))
 
 (** val call_sg : func_env -> expr -> bool **)
@@ -13026,8 +13365,8 @@ let rt_call cx ch site optid a al = function
 | RBot -> (RBot, as_none)
 | RSt (tm, mem0, oc) ->
   call_fin optid (call_sg cx.rc_cfg.cf_funcs a) tm oc
-    (args_al cx.rc_ax site tm mem0 al)
-    (call_res cx.rc_cfg.cf_funcs ch cx.rc_ax site tm mem0 a al)
+    (args_al cx.rc_ax site tm mem0 oc al)
+    (call_res cx.rc_cfg.cf_funcs ch cx.rc_ax site tm mem0 oc a al)
 
 (** val out_al : alarmset -> rout -> rout **)
 
@@ -13040,18 +13379,18 @@ let out_al al o =
 
 let st_al ax site a = function
 | RBot -> as_none
-| RSt (tm, mem0, _) -> snd (rev_expr ax site tm mem0 a)
+| RSt (tm, mem0, oc) -> snd (rev_expr ax site tm mem0 oc a)
 
 (** val rt_return :
     actx -> Zarith_shim.z -> type0 -> expr -> rstate -> rout **)
 
 let rt_return ax site ret a st = match st with
 | RBot -> out_norm RBot as_none
-| RSt (tm, mem0, _) ->
+| RSt (tm, mem0, oc) ->
   { ro_norm = RBot; ro_brk = RBot; ro_cont = RBot; ro_ret = st; ro_rv =
-    (abs_cast (typeof a) ret (fst (fst (rev_expr ax site tm mem0 a))));
-    ro_rdef = (snd (fst (rev_expr ax site tm mem0 a))); ro_al =
-    (snd (rev_expr ax site tm mem0 a)) }
+    (abs_cast (typeof a) ret (fst (fst (rev_expr ax site tm mem0 oc a))));
+    ro_rdef = (snd (fst (rev_expr ax site tm mem0 oc a))); ro_al =
+    (snd (rev_expr ax site tm mem0 oc a)) }
 
 (** val loop_search :
     (rstate -> rstate) -> Zarith_shim.z list -> int -> int -> rstate -> rstate **)
@@ -13075,12 +13414,33 @@ let drop_oct = function
 | RBot -> RBot
 | RSt (t0, m, _) -> RSt (t0, m, oct_top)
 
+(** val loop_narrow :
+    (rstate -> rstate) -> rstate -> int -> rstate -> rstate **)
+
+let rec loop_narrow step entry fuel inv =
+  (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+    (fun _ -> inv)
+    (fun k ->
+    let cand = rstate_narrow inv (rst_join entry (step inv)) in
+    if (&&) (rst_incl entry cand) (rst_incl (step cand) cand)
+    then if rst_incl inv cand then inv else loop_narrow step entry k cand
+    else inv)
+    fuel
+
 (** val loop_inv :
     (rstate -> rstate) -> Zarith_shim.z list -> int -> int -> rstate -> rstate **)
 
 let loop_inv step h n0 delay i =
   let h0 = loop_search step h n0 delay i in
-  if rst_incl (step h0) h0 then h0 else loop_search step h n0 0 (drop_oct h0)
+  let h1 =
+    if rst_incl (step h0) h0
+    then h0
+    else loop_search step h n0 0 (drop_oct h0)
+  in
+  if rst_incl (step h1) h1
+  then loop_narrow step i (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+         0)))) h1
+  else h1
 
 (** val lc : rout -> rstate **)
 
@@ -13149,14 +13509,14 @@ let sw_covered lo hi sl =
 
 let sw_range ax site a = function
 | RBot -> None
-| RSt (tm, mem0, _) ->
+| RSt (tm, mem0, oc) ->
   (match classify_switch (typeof a) with
    | Switch_case_i ->
      (match cv_bounds
               (rr (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
                 (Zarith_shim.z_2p (Zarith_shim.z_2p Zarith_shim.z_one)))))
                 (sg_of_type (typeof a)) false
-                (fst (fst (rev_expr ax site tm mem0 a)))) with
+                (fst (fst (rev_expr ax site tm mem0 oc a)))) with
       | Some p ->
         let (o, o0) = p in
         (match o with
