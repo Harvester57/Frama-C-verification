@@ -9,8 +9,8 @@ From MultidimVerified Require Import
 
 (** ========================================================================= *)
 (** Axiom audit: 100% of the top-level theorems of the multidim files.       *)
-(** MultidimTypes (0), AbstractOffset (11), Segmentation (16), AbstractStructure (19), TypedMemory (21), MultidimApi (0), MultidimCompCertBridge (29), NegativeWitnesses (15) *)
-(** = 111 theorems.
+(** MultidimTypes (0), AbstractOffset (11), Segmentation (16), AbstractStructure (19), TypedMemory (21), MultidimApi (0), MultidimCompCertBridge (29), NegativeWitnesses (17) *)
+(** = 113 theorems.
     Classes: every theorem of the types, offset, segmentation, structure,
     typed-memory, API and negative-witness files must print
     "Closed under the global context"; bridge theorems over [Values],
