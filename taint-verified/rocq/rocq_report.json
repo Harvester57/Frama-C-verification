@@ -1,0 +1,173 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 40.183,
+  "admitted_count": 0,
+  "zero_custom_axioms": true,
+  "zero_axioms_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "exported_operations_count": 87,
+  "assumptions_checked": 150,
+  "closed_under_global_context_count": 132,
+  "stdlib_reals_only_count": 18,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "unexpected_axioms": [],
+  "theorem_count": 150,
+  "lemma_count": 65,
+  "total_proved_statements": 215,
+  "theorems_by_file": {
+    "TaintTypes.v": 31,
+    "TaintState.v": 45,
+    "TaintDomain.v": 25,
+    "TaintApi.v": 8,
+    "TaintCompCertBridge.v": 25,
+    "NegativeWitnesses.v": 16,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "TaintTypes.v": 16,
+    "TaintState.v": 12,
+    "TaintDomain.v": 1,
+    "TaintApi.v": 0,
+    "TaintCompCertBridge.v": 33,
+    "NegativeWitnesses.v": 3,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 5287,
+  "rocq_loc_by_file": {
+    "TaintTypes.v": 595,
+    "TaintState.v": 1145,
+    "TaintDomain.v": 880,
+    "TaintApi.v": 326,
+    "TaintCompCertBridge.v": 1645,
+    "NegativeWitnesses.v": 337,
+    "Extract.v": 359
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "extracted/taint_core_rocq.ml": 2587,
+    "extracted/taint_core_rocq.mli": 910
+  },
+  "negative_witnesses": {
+    "bug_taint_recursive_unscope_drops_caller_taint": "refuted",
+    "bug_taint_memexec_acsl_taint_dropped": "refuted",
+    "bug_taint_is_included_ignores_assume_stmts": "refuted",
+    "bug_taint_start_call_ignores_callee_fnptr": "refuted",
+    "bug_taint_logic_assign_drops_control_and_lhs_taint": "refuted",
+    "bug_taint_logic_assign_misclassifies_indirect_as_direct": "refuted",
+    "bug_taint_auto_taint_arg_only_first_byte": "refuted",
+    "bug_taint_slevel_one_sided_branch_drops_taint": "refuted"
+  },
+  "negative_witness_details": {
+    "bug_taint_recursive_unscope_drops_caller_taint": {
+      "diff_report_id": "bug_taint_recursive_unscope_drops_caller_taint",
+      "refutations": [
+        "refute_buggy_taint_recursive_unscope_drops_caller_taint"
+      ],
+      "fixed_theorems": [
+        "fixed_taint_recursive_unscope_drops_caller_taint_satisfies_spec"
+      ]
+    },
+    "bug_taint_memexec_acsl_taint_dropped": {
+      "diff_report_id": "bug_taint_memexec_acsl_taint_dropped",
+      "refutations": [
+        "refute_buggy_taint_memexec_acsl_taint_dropped"
+      ],
+      "fixed_theorems": [
+        "fixed_taint_memexec_acsl_taint_dropped_satisfies_spec"
+      ]
+    },
+    "bug_taint_is_included_ignores_assume_stmts": {
+      "diff_report_id": "bug_taint_is_included_ignores_assume_stmts",
+      "refutations": [
+        "refute_buggy_taint_is_included_ignores_assume_stmts"
+      ],
+      "fixed_theorems": [
+        "fixed_taint_is_included_ignores_assume_stmts_satisfies_spec"
+      ]
+    },
+    "bug_taint_start_call_ignores_callee_fnptr": {
+      "diff_report_id": "bug_taint_start_call_ignores_callee_fnptr",
+      "refutations": [
+        "refute_buggy_taint_start_call_ignores_callee_fnptr"
+      ],
+      "fixed_theorems": [
+        "fixed_taint_start_call_ignores_callee_fnptr_satisfies_spec"
+      ]
+    },
+    "bug_taint_logic_assign_drops_control_and_lhs_taint": {
+      "diff_report_id": "bug_taint_logic_assign_drops_control_and_lhs_taint",
+      "refutations": [
+        "refute_buggy_taint_logic_assign_drops_control_and_lhs_taint"
+      ],
+      "fixed_theorems": [
+        "fixed_taint_logic_assign_drops_control_and_lhs_taint_satisfies_spec"
+      ]
+    },
+    "bug_taint_logic_assign_misclassifies_indirect_as_direct": {
+      "diff_report_id": "bug_taint_logic_assign_misclassifies_indirect_as_direct",
+      "refutations": [
+        "refute_buggy_taint_logic_assign_misclassifies_indirect_as_direct"
+      ],
+      "fixed_theorems": [
+        "fixed_taint_logic_assign_misclassifies_indirect_as_direct_satisfies_spec"
+      ]
+    },
+    "bug_taint_auto_taint_arg_only_first_byte": {
+      "diff_report_id": "bug_taint_auto_taint_arg_only_first_byte",
+      "refutations": [
+        "refute_buggy_taint_auto_taint_arg_only_first_byte"
+      ],
+      "fixed_theorems": [
+        "fixed_taint_auto_taint_arg_only_first_byte_satisfies_spec"
+      ]
+    },
+    "bug_taint_slevel_one_sided_branch_drops_taint": {
+      "diff_report_id": "bug_taint_slevel_one_sided_branch_drops_taint",
+      "refutations": [
+        "refute_buggy_taint_slevel_one_sided_branch_drops_taint"
+      ],
+      "fixed_theorems": [
+        "fixed_taint_slevel_one_sided_branch_drops_taint_satisfies_spec"
+      ]
+    }
+  },
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_clight_bigstep_noninterference",
+    "upstream_reference": "coq-compcert 3.18 (compcert.cfrontend.ClightBigstep, Clight, Cop, Ctypes; compcert.common.Memory, Values, Globalenvs, Events)",
+    "bridge_theorem_count": 25,
+    "bridge_lemma_count": 33,
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [
+      "IvalVerified",
+      "FvalVerified",
+      "OffsetmapVerified",
+      "CvalueVerified",
+      "ModelVerified"
+    ],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "extracted_files": [
+    "extracted/taint_core_rocq.ml",
+    "extracted/taint_core_rocq.mli",
+    "zarith_shim.ml"
+  ]
+}

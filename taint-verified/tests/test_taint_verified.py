@@ -1,0 +1,417 @@
+"""Host unit tests and offline Docker integration tests for taint-verified/."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import subprocess
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+PROTO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = PROTO_ROOT.parent
+ROCQ_DIR = PROTO_ROOT / "rocq"
+DIFF_DIR = PROTO_ROOT / "diff"
+PLAN_DOC = REPO_ROOT / "docs" / "PLAN_TAINT_VERIFIED.md"
+
+CORE_V_FILES: tuple[str, ...] = (
+    "TaintTypes.v",
+    "TaintState.v",
+    "TaintDomain.v",
+    "TaintApi.v",
+    "TaintCompCertBridge.v",
+    "NegativeWitnesses.v",
+    "Extract.v",
+)
+
+REQUIRED_TAINT_OPS: tuple[str, ...] = (
+    # Taint lattice (5)
+    "api_taint_leb",
+    "api_taint_eqb",
+    "api_taint_join",
+    "api_taint_meet",
+    "api_taint_lat_ops",
+    # LmapBitwise taint maps (11)
+    "api_tlmb_empty",
+    "api_tlmb_top",
+    "api_tlmb_bottom",
+    "api_tlmb_find",
+    "api_tlmb_add_binding",
+    "api_tlmb_add_binding_loc",
+    "api_tlmb_join",
+    "api_tlmb_is_included",
+    "api_tlmb_remove_base",
+    "api_tlmb_filter_base",
+    "api_ts_to_lmb",
+    # Zones and statement sets (17)
+    "api_z_bottom",
+    "api_z_top",
+    "api_z_inject",
+    "api_z_add",
+    "api_z_join",
+    "api_z_diff",
+    "api_z_narrow",
+    "api_z_is_included",
+    "api_z_intersects",
+    "api_z_of_bases",
+    "api_zone_memb",
+    "api_ss_empty",
+    "api_ss_add",
+    "api_ss_union",
+    "api_ss_inter",
+    "api_ss_included",
+    "api_ss_mem",
+    # Single-taint state (13)
+    "api_ts_empty",
+    "api_ts_top",
+    "api_ts_join",
+    "api_ts_widen",
+    "api_ts_narrow",
+    "api_ts_is_included",
+    "api_ts_intersects",
+    "api_ts_is_in_tainted_scope",
+    "api_ts_bit_taint",
+    "api_ts_write",
+    "api_ts_remove_bases",
+    "api_ts_filter_memexec",
+    "api_ts_reuse_memexec",
+    # Multi-taint state (12)
+    "api_mt_empty",
+    "api_mt_top",
+    "api_mt_join",
+    "api_mt_widen",
+    "api_mt_narrow",
+    "api_mt_is_included",
+    "api_mt_is_tainted",
+    "api_mt_taint_names_by_kind",
+    "api_mt_remove_bases",
+    "api_mt_relate",
+    "api_mt_filter",
+    "api_mt_reuse",
+    # Transfers (22)
+    "api_ts_eval_deps",
+    "api_et_kind",
+    "api_ts_filter_assumes",
+    "api_ts_assume",
+    "api_ts_assign_aux",
+    "api_ts_assign",
+    "api_ts_assign_loc",
+    "api_ts_start_call",
+    "api_ts_finalize_call",
+    "api_mt_assign",
+    "api_mt_assume",
+    "api_mt_start_call",
+    "api_mt_finalize_call",
+    "api_mt_enter_scope",
+    "api_mt_leave_scope",
+    "api_ts_acsl_taint",
+    "api_ts_acsl_untaint",
+    "api_mt_acsl_taint",
+    "api_mt_acsl_untaint",
+    "api_ts_logic_assign",
+    "api_mt_logic_assign",
+    "api_ts_auto_taint_buf",
+    # Faithful upstream models (6)
+    "api_mt_leave_scope_upstream",
+    "api_ts_filter_upstream",
+    "api_ts_is_included_upstream",
+    "api_ts_start_call_upstream",
+    "api_ts_logic_assign_upstream",
+    "api_ts_auto_taint_buf_upstream",
+)
+
+CONFIRMED_DEFECT_ISSUES: tuple[int, ...] = (33, 34, 43, 44, 45, 46, 47, 48)
+
+MARKDOWN_DOCS: tuple[Path, ...] = (
+    PROTO_ROOT / "README.md",
+    PROTO_ROOT / "TCB_AUDIT.md",
+    PLAN_DOC,
+)
+
+EMOJI_RE = re.compile("[\U0001f300-\U0001faff\U00002600-\U000027bf\U0001f1e0-\U0001f1ff\U0000fe0f]")
+MD_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+
+DOCKER_TESTS_ENABLED = os.environ.get("FRAMAC_DOCKER_TESTS") == "1"
+FRAMAC_IMAGE = os.environ.get("FRAMAC_IMAGE", "framac-analysis:latest")
+DIFF_RUN_TIMEOUT = 300
+
+
+def _strip_ocaml_comments(src: str) -> str:
+    """Remove nested (* ... *) comments from Rocq or OCaml source."""
+    out: list[str] = []
+    i = 0
+    depth = 0
+    n = len(src)
+    while i < n:
+        if i + 1 < n and src[i : i + 2] == "(*":
+            depth += 1
+            i += 2
+        elif depth > 0 and i + 1 < n and src[i : i + 2] == "*)":
+            depth -= 1
+            i += 2
+        elif depth == 0:
+            out.append(src[i])
+            i += 1
+        else:
+            if src[i] == "\n":
+                out.append("\n")
+            i += 1
+    return "".join(out)
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _load_diff_report() -> dict[str, Any]:
+    path = DIFF_DIR / "diff_report.json"
+    assert path.is_file(), f"Missing {path}"
+    data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    return data
+
+
+def _extract_pre_label_dockerfile(path: Path) -> str:
+    lines = path.read_text(encoding="utf-8").splitlines()
+    out: list[str] = []
+    for line in lines:
+        if line.strip().startswith("LABEL "):
+            break
+        out.append(line)
+    return "\n".join(out)
+
+
+@pytest.mark.unit
+def test_required_files_exist() -> None:
+    expected = [
+        PROTO_ROOT / "README.md",
+        PROTO_ROOT / "TCB_AUDIT.md",
+        PROTO_ROOT / "docker" / "Dockerfile.rocq",
+        ROCQ_DIR / "_CoqProject",
+        ROCQ_DIR / "dune",
+        ROCQ_DIR / "dune-project",
+        ROCQ_DIR / "verify.sh",
+        ROCQ_DIR / "rocq_report.json",
+        ROCQ_DIR / "zarith_shim.ml",
+        ROCQ_DIR / "extracted" / "taint_core_rocq.ml",
+        ROCQ_DIR / "extracted" / "taint_core_rocq.mli",
+        DIFF_DIR / "c99_taint_oracle.c",
+        DIFF_DIR / "diff_probe.ml",
+        DIFF_DIR / "run_diff.sh",
+        DIFF_DIR / "diff_report.json",
+        PLAN_DOC,
+    ]
+    for name in CORE_V_FILES:
+        expected.append(ROCQ_DIR / name)
+    for path in expected:
+        assert path.is_file(), f"Missing required file: {path}"
+
+
+@pytest.mark.unit
+def test_no_solver_cache_files() -> None:
+    bad: list[Path] = []
+    for ext in ("*.lia.cache", "*.nia.cache", "*.nra.cache"):
+        bad.extend(PROTO_ROOT.rglob(ext))
+    assert bad == [], f"Solver cache files found: {bad}"
+
+
+@pytest.mark.unit
+def test_lf_line_endings_and_no_emojis() -> None:
+    exts = {".v", ".ml", ".mli", ".sh", ".c", ".py", ".md"}
+    files: list[Path] = [PROTO_ROOT / "docker" / "Dockerfile.rocq", PLAN_DOC]
+    for path in PROTO_ROOT.rglob("*"):
+        if path.is_file() and path.suffix in exts:
+            files.append(path)
+    for path in files:
+        raw = path.read_bytes()
+        assert b"\r" not in raw, f"CRLF detected in {path}"
+        text = raw.decode("utf-8")
+        assert EMOJI_RE.search(text) is None, f"Emoji detected in {path}"
+
+
+@pytest.mark.unit
+def test_markdown_relative_links() -> None:
+    for doc in MARKDOWN_DOCS:
+        text = doc.read_text(encoding="utf-8")
+        for match in MD_LINK_RE.finditer(text):
+            target = match.group(1).strip()
+            if target.startswith(("http://", "https://", "#")):
+                continue
+            assert target.startswith(("./", "../")), f"Non-explicit relative link '{target}' in {doc}"
+            rel_path = target.split("#", 1)[0]
+            resolved = (doc.parent / rel_path).resolve()
+            assert resolved.exists(), f"Broken relative link '{target}' in {doc} -> {resolved}"
+
+
+@pytest.mark.unit
+def test_dockerfile_and_shim_parity() -> None:
+    taint_df = PROTO_ROOT / "docker" / "Dockerfile.rocq"
+    model_df = REPO_ROOT / "model-verified" / "docker" / "Dockerfile.rocq"
+    assert _extract_pre_label_dockerfile(taint_df) == _extract_pre_label_dockerfile(model_df)
+
+    taint_shim = ROCQ_DIR / "zarith_shim.ml"
+    fval_shim = REPO_ROOT / "fval-verified" / "rocq" / "zarith_shim.ml"
+    assert _sha256(taint_shim) == _sha256(fval_shim)
+
+
+@pytest.mark.unit
+def test_rocq_source_hygiene_and_compcert_imports() -> None:
+    forbidden = re.compile(r"\b(Admitted|Axiom|Parameter|Conjecture|Variable|Hypothesis|Context|Abort)\b")
+    for v_path in sorted(ROCQ_DIR.glob("*.v")):
+        stripped = _strip_ocaml_comments(v_path.read_text(encoding="utf-8"))
+        m = forbidden.search(stripped)
+        assert m is None, f"Forbidden keyword '{m.group(0)}' in {v_path.name}"
+
+    bridge_src = (ROCQ_DIR / "TaintCompCertBridge.v").read_text(encoding="utf-8")
+    assert "From compcert." in bridge_src, "TaintCompCertBridge.v must import upstream compcert directly"
+    assert "ClightBigstep" in bridge_src, "TaintCompCertBridge.v must bridge ClightBigstep"
+
+
+@pytest.mark.unit
+def test_extraction_hygiene_and_api_ops() -> None:
+    ml_path = ROCQ_DIR / "extracted" / "taint_core_rocq.ml"
+    mli_path = ROCQ_DIR / "extracted" / "taint_core_rocq.mli"
+    ml_stripped = _strip_ocaml_comments(ml_path.read_text(encoding="utf-8"))
+    mli_text = mli_path.read_text(encoding="utf-8")
+
+    assert "Obj.magic" not in ml_stripped
+    assert "assert false" not in ml_stripped
+    assert "==" not in ml_stripped
+    assert "ref " not in ml_stripped
+    assert ":=" not in ml_stripped
+    assert "mutable " not in ml_stripped
+
+    exported = set(re.findall(r"^val (api_[A-Za-z0-9_]+)\b", mli_text, flags=re.MULTILINE))
+    assert "api_exported_ops" in exported
+    exported.discard("api_exported_ops")
+    expected = set(REQUIRED_TAINT_OPS)
+    assert exported == expected, f"Mismatch: missing={expected - exported}, extra={exported - expected}"
+
+
+@pytest.mark.unit
+def test_c99_oracle_structure() -> None:
+    src = (DIFF_DIR / "c99_taint_oracle.c").read_text(encoding="utf-8")
+    assert "/* HELPERS-BEGIN */" in src
+    assert "/* HELPERS-END */" in src
+    begins = re.findall(r"/\* PROG-BEGIN id=(\d+) name=([A-Za-z0-9_]+) \*/", src)
+    ends = re.findall(r"/\* PROG-END id=(\d+) \*/", src)
+    assert len(begins) == 60
+    assert len(ends) == 60
+    assert [int(x[0]) for x in begins] == list(range(1, 61))
+    assert [int(x) for x in ends] == list(range(1, 61))
+
+
+@pytest.mark.unit
+def test_diff_report_parts_a_through_e() -> None:
+    rep = _load_diff_report()
+    assert rep["schema_version"] == 1
+    assert rep["status"] == "passed"
+    assert rep["passed"] is True
+    assert rep["api_exported_ops"] == 86
+    assert rep["ops_tested"] == 86
+    assert rep["api_ops_missing"] == []
+    assert rep["api_ops_unexpected"] == []
+
+    # Part A
+    part_a = rep["part_a_oracle"]
+    assert part_a["programs"] == 60
+    assert part_a["paired_verdicts"] == 132
+    assert part_a["concretely_tainted"] >= 70
+    assert part_a["four_way_identical"] is True
+    assert part_a["asan_ubsan_clean"] is True
+
+    # Part B
+    part_b = rep["part_b_oracle"]
+    assert len(part_b) == 3
+    for entry in part_b:
+        assert entry["checks"] == 132
+        assert entry["unexplained_misses"] == 0
+
+    # Part C
+    part_c = rep["part_c_snippets"]
+    assert part_c["snippet_count"] == 80
+    assert part_c["four_way_identical"] is True
+    assert part_c["asan_ubsan_clean"] is True
+    assert len(part_c["runs"]) == 3
+    for entry in part_c["runs"]:
+        assert entry["checks"] == 160
+        assert entry["soundness_misses"] == 0
+
+    # Part D
+    part_d = rep["part_d_live_defects"]
+    assert part_d["confirmed_count"] == len(CONFIRMED_DEFECT_ISSUES)
+    assert part_d["all_reproduced_live"] is True
+    assert part_d["direct_eva_checks"] >= 10
+    assert part_d["direct_eva_failures"] == 0
+    found_issues = tuple(d["github_issue"] for d in part_d["defects"])
+    assert found_issues == CONFIRMED_DEFECT_ISSUES
+    for defect in part_d["defects"]:
+        assert defect["reproduced_live"] is True
+        assert defect["control_ok"] is True
+
+    # Part E
+    part_e = rep["part_e_extracted_core"]
+    assert part_e["status"] == "passed"
+    assert part_e["lattice_law_checks"] >= 2000
+    assert part_e["lattice_law_failures"] == 0
+    assert part_e["concrete_ni_checks"] >= 4000
+    assert part_e["concrete_ni_failures"] == 0
+    assert part_e["all_bugs_contrasted_and_fixed"] is True
+    assert len(part_e["bug_contrasts"]) == 7
+    for contrast in part_e["bug_contrasts"]:
+        assert contrast["upstream_model_reproduces"] is True
+        assert contrast["verified_core_fixes"] is True
+
+
+@pytest.mark.unit
+def test_rocq_report_passes_six_gates() -> None:
+    report_path = ROCQ_DIR / "rocq_report.json"
+    assert report_path.is_file(), f"Missing {report_path}"
+    rep: dict[str, Any] = json.loads(report_path.read_text(encoding="utf-8"))
+    assert rep["track"] == "B"
+    assert rep["admitted_count"] == 0
+    assert rep["zero_custom_axioms"] is True
+    assert rep["zero_axioms_core"] is True
+    assert rep["zero_obj_magic"] is True
+    assert rep["zero_assert_false"] is True
+    assert rep["zero_physical_equality"] is True
+    assert rep["zero_mutable_refs"] is True
+    assert rep["unexpected_axioms"] == []
+    assert rep["assumptions_checked"] == rep["theorem_count"]
+    assert rep["theorem_count"] >= 150
+    assert rep["total_proved_statements"] == rep["theorem_count"] + rep["lemma_count"]
+    assert len(rep["negative_witnesses"]) == len(CONFIRMED_DEFECT_ISSUES)
+    assert all(status == "refuted" for status in rep["negative_witnesses"].values())
+    assert rep["compcert_bridge"]["zero_custom_axioms"] is True
+    assert rep["compcert_bridge"]["bridge_theorem_count"] >= 25
+
+
+@pytest.mark.integration
+@pytest.mark.skipif(not DOCKER_TESTS_ENABLED, reason="Set FRAMAC_DOCKER_TESTS=1 to run offline Docker diff suite")
+def test_offline_docker_diff_suite(tmp_path: Path) -> None:
+    script = (
+        "set -euo pipefail; rm -rf /tmp/work; mkdir -p /tmp/work/taint-verified; "
+        "cp -r /tmp/src/* /tmp/work/taint-verified/; "
+        "chmod +x /tmp/work/taint-verified/diff/run_diff.sh; "
+        "cd /tmp/work/taint-verified; bash diff/run_diff.sh"
+    )
+    cid = subprocess.check_output(
+        ["docker", "create", "--network=none", FRAMAC_IMAGE, script],
+        text=True,
+    ).strip()
+    try:
+        subprocess.run(["docker", "cp", str(PROTO_ROOT), f"{cid}:/tmp/src"], check=True)
+        res = subprocess.run(["docker", "start", "-a", cid], timeout=DIFF_RUN_TIMEOUT, check=False)
+        assert res.returncode == 0
+        out_json = tmp_path / "diff_report.json"
+        subprocess.run(
+            ["docker", "cp", f"{cid}:/tmp/work/taint-verified/diff/diff_report.json", str(out_json)],
+            check=True,
+        )
+        rep = json.loads(out_json.read_text(encoding="utf-8"))
+        assert rep["passed"] is True
+    finally:
+        subprocess.run(["docker", "rm", "-f", cid], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

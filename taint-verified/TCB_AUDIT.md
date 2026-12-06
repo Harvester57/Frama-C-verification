@@ -1,0 +1,62 @@
+# Trusted Computing Base Audit: `Taint_core`
+
+This audit states what must be trusted for the soundness claims in [`./README.md`](./README.md) and what is checked mechanically by [`./rocq/verify.sh`](./rocq/verify.sh), [`./diff/run_diff.sh`](./diff/run_diff.sh), and [`./tests/test_taint_verified.py`](./tests/test_taint_verified.py).
+
+---
+
+## 1. Rocq Proof and Axiom Boundary
+
+### 1.1 Toolchain and Composition
+
+- **Stack:** Track B (`rocq-core.9.2.0`, `coq-core.9.2.0`, `rocq-stdlib.9.2.0`, `coq-flocq.4.2.2`, `coq-compcert.3.18`, OCaml `5.5.2`, Zarith `1.14`), pinned in [`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq).
+- **Layer Cache Parity:** All `RUN` layers before `LABEL` in [`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq) are byte-identical to sibling Track B Dockerfiles (verified by the test suite).
+- **Read-Only Sibling Composition:** `TaintVerified` composes read-only on `IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`, and `ModelVerified` (`MemoryZone`, `LmapBitwise`) without modifying any sibling directory.
+- **Offline Execution:** Every Docker build and test run uses `--network=none` and `docker cp` into a writable `/tmp/work` directory (never `-v` bind mounts on OneDrive).
+
+### 1.2 Six-Gate Verification (`verify.sh`)
+
+[`./rocq/verify.sh`](./rocq/verify.sh) enforces six gates:
+
+1. **`source_hygiene`:** Comment-stripped scan across every `.v` file verifying zero `Admitted`, `Axiom`, `Parameter`, `Conjecture`, `Variable`, `Hypothesis`, `Context`, or `Abort`; LF line endings; zero solver cache files (`.lia.cache`, `.nia.cache`, `.nra.cache`); shim parity.
+2. **`clean_build`:** Isolated `dune build` of the five sibling theories and `TaintVerified` from scratch.
+3. **`assumption_audit`:** Every `Theorem` across all `Taint*.v` and `NegativeWitnesses.v` files is audited with `Print Assumptions`. Core theories (`TaintTypes.v`, `TaintState.v`, `TaintDomain.v`, `TaintApi.v`, `NegativeWitnesses.v`) are 100% `Closed under the global context` (zero axioms). CompCert bridge theorems in `TaintCompCertBridge.v` may only depend on the standard CompCert `Stdlib` axioms (`ClassicalDedekindReals.sig_forall_dec`, `ClassicalDedekindReals.sig_not_dec`, `Classical_Prop.classic`, `FunctionalExtensionality.functional_extensionality_dep`) and CompCert's `Events.external_functions_sem` / `Events.inline_assembly_sem` parameters. Zero custom axioms are permitted anywhere.
+4. **`extraction_hygiene`:** Scans [`./rocq/extracted/taint_core_rocq.ml`](./rocq/extracted/taint_core_rocq.ml) and [`./rocq/extracted/taint_core_rocq.mli`](./rocq/extracted/taint_core_rocq.mli) for zero `Obj.magic`, zero `assert false`, zero physical equality (`==`), and zero mutable references (`ref`, `:=`, `mutable`).
+5. **`ocaml_compile_and_smoke`:** Compiles [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) and `taint_core_rocq.{mli,ml}` with `ocamlfind ocamlopt -package zarith -linkpkg` and executes native smoke checks.
+6. **`negative_witnesses_and_report`:** Audits negative witness theorems for all `8` confirmed defects (`#33`, `#34`, `#43`..`#48`) and writes [`./rocq/rocq_report.json`](./rocq/rocq_report.json).
+
+### 1.3 Verified Proof Inventory
+
+From [`./rocq/rocq_report.json`](./rocq/rocq_report.json) (`40.183` s offline clean build):
+
+| File | Lines | Theorems | Lemmas | Role |
+| :--- | ---: | ---: | ---: | :--- |
+| [`./rocq/TaintTypes.v`](./rocq/TaintTypes.v) | 595 | 31 | 16 | Taint lattice, `LmapBitwise` taint maps, relational `gamma_single_rel` / `gamma_multi_rel` |
+| [`./rocq/TaintState.v`](./rocq/TaintState.v) | 1,145 | 45 | 12 | Single- and multi-taint lattice, strong/weak writes, `Mem_exec` `relate`/`filter`/`reuse` |
+| [`./rocq/TaintDomain.v`](./rocq/TaintDomain.v) | 880 | 25 | 1 | Transfer soundness, ACSL taint/untaint, `logic_assign`, `auto_taint_buf`, `_upstream` models |
+| [`./rocq/TaintApi.v`](./rocq/TaintApi.v) | 326 | 8 | 0 | `86` exported `api_*` operations + `api_exported_ops` |
+| [`./rocq/TaintCompCertBridge.v`](./rocq/TaintCompCertBridge.v) | 1,645 | 25 | 33 | Upstream CompCert `3.18` `ClightBigstep` two-execution non-interference bridge |
+| [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 337 | 16 | 3 | Closed refutation + fixed-spec theorems for all `8` defects (`#33`, `#34`, `#43`..`#48`) |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 359 | 0 | 0 | `Print Assumptions` audit (`150` Theorems) and extraction directives |
+| **Total** | **5,287** | **150** | **65** | **`215` proved statements, `0` `Admitted`, `132` closed, `18` CompCert/`Stdlib.Reals`-only, `0` unexpected axioms** |
+
+### 1.4 CompCert `3.18` Bridge Boundary
+
+[`./rocq/TaintCompCertBridge.v`](./rocq/TaintCompCertBridge.v) imports upstream `coq-compcert.3.18` modules directly (`compcert.common.{Values,Memory,Globalenvs,Events}`, `compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep}`) with zero manual CompCert mirrors. Its non-interference bridge theorem is big-step (quantifying over terminating `ClightBigstep.exec_stmt` executions) and covers `Sskip`, `Sset`, `Sassign`, `Ssequence`, `Sifthenelse`, `Sloop`, and `Scall` / `eval_funcall`. Non-terminating executions (termination-sensitive non-interference) and timing side channels are outside the stated claim.
+
+---
+
+## 2. OCaml Extraction and Shim Audit
+
+- **Extracted Files:** [`./rocq/extracted/taint_core_rocq.ml`](./rocq/extracted/taint_core_rocq.ml) (`2,587` lines) and [`./rocq/extracted/taint_core_rocq.mli`](./rocq/extracted/taint_core_rocq.mli) (`910` lines), exporting `86` `api_*` operations plus `api_exported_ops`.
+- **Shim:** [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (`121` lines) is SHA-256 identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) (checked mechanically by [`./tests/test_taint_verified.py`](./tests/test_taint_verified.py)). No float shim and no C FFI stubs are used.
+- **Trusted Components:** Rocq `9.2.0` kernel and extraction mechanism, upstream CompCert `3.18` definitions, OCaml `5.5.2` compiler/runtime (`ocamlopt`), Zarith `1.14` / GMP, [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml), and the faithfulness of the relational concretization `gamma_single_rel` / `gamma_multi_rel` and `_upstream` models to Frama-C `34.0~beta`'s `taint_domain.ml`.
+- **Outside the Proof TCB:** [`./diff/c99_taint_oracle.c`](./diff/c99_taint_oracle.c), [`./diff/diff_probe.ml`](./diff/diff_probe.ml), [`./diff/run_diff.sh`](./diff/run_diff.sh), and [`./tests/test_taint_verified.py`](./tests/test_taint_verified.py) are independent checking harnesses; a bug in them cannot invalidate a Rocq theorem.
+
+---
+
+## 3. Differential Suite and C99 Oracle Audit
+
+- **Part A (C99 Paired-Input Oracle):** [`./diff/c99_taint_oracle.c`](./diff/c99_taint_oracle.c) (`60` programs, `132` paired-input verdicts) is compiled four ways (`gcc`/`clang`, `-O2`/`-O0`, `-std=c99 -Wall -Wextra -Werror`) plus `clang -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all`. All five binaries produce byte-identical output with zero sanitizer diagnostics.
+- **Parts B-C (Live Frama-C Eva):** Live `frama-c -eva -eva-domains taint` is checked on the `60` oracle programs and `80` seeded C99 paired-input snippets across three configurations (`default`, `-eva-slevel`, `-eva-no-memexec`). Every concretely differing variable (`P ... 1`) must be reported tainted (`Unknown` for `!\tainted(v)`). The single miss on `prog_31` under `-eva-slevel 16` uncovered live defect `#48` (`bug_taint_slevel_one_sided_branch_drops_taint`); all other `875` checks across Parts B and C have zero unexplained misses.
+- **Part D (Live Defect Replay + Direct OCaml):** All `8` confirmed live Frama-C `34.0~beta` soundness defects (`#33`, `#34`, `#43`..`#48`) are replayed live on `frama-c -eva -eva-domains taint` (`8/8` reproduced), alongside `12` direct OCaml checks on `Eva__Taint_domain` (`0` failures).
+- **Part E (Extracted `Taint_core_rocq`):** Exercises all `86/86` exported `api_*` operations, runs `2,600` randomized lattice/algebraic law checks (`0` failures), `4,800` randomized concrete two-execution non-interference checks (`0` failures), and contrasts all `7` extracted `_upstream` bug models against verified `Taint_core_rocq` (`7/7` upstream models reproduce and verified operations fix).

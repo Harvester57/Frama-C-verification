@@ -1,0 +1,326 @@
+(** * TaintApi: OCaml-extraction API of [Taint_core].
+
+    Re-exports every operation of [TaintTypes], [TaintState], and
+    [TaintDomain] (plus zone/statement-set constructors and faithful
+    [_upstream] models for Part E differential testing) under the frozen name
+    [api_<op>].  All types are non-dependent, so OCaml extraction yields plain
+    OCaml with zero [Obj.magic] and zero [assert false]. *)
+
+From Stdlib Require Import ZArith List Bool.
+From OffsetmapVerified Require Import BitVal IntIntervals TrOffset.
+From CvalueVerified Require CvalTypes.
+From ModelVerified Require Import ModelTypes.
+From ModelVerified Require MemoryZone LmapBitwise.
+From TaintVerified Require Import TaintTypes.
+From TaintVerified Require TaintState TaintDomain.
+
+Import ListNotations.
+Open Scope Z_scope.
+
+(** ========================================================================= *)
+(** Taint lattice (5 operations)                                              *)
+(** ========================================================================= *)
+
+Definition api_taint_leb (t1 t2 : taint_kind) : bool := taint_leb t1 t2.
+Definition api_taint_eqb (t1 t2 : taint_kind) : bool := taint_eqb t1 t2.
+Definition api_taint_join (t1 t2 : taint_kind) : taint_kind := taint_join t1 t2.
+Definition api_taint_meet (t1 t2 : taint_kind) : taint_kind := taint_meet t1 t2.
+Definition api_taint_lat_ops : lat_ops taint_kind := taint_lat_ops.
+
+(** ========================================================================= *)
+(** Bit-granular taint maps over LmapBitwise (11 operations)                  *)
+(** ========================================================================= *)
+
+Definition api_tlmb_empty : taint_lmb := tlmb_empty.
+Definition api_tlmb_top : taint_lmb := tlmb_top.
+Definition api_tlmb_bottom : taint_lmb := tlmb_bottom.
+Definition api_tlmb_find (env : model_env) (m : taint_lmb) (z : zone) : taint_kind :=
+  tlmb_find env m z.
+Definition api_tlmb_add_binding (env : model_env) (exact : bool)
+  (m : taint_lmb) (z : zone) (t : taint_kind) : taint_lmb :=
+  tlmb_add_binding env exact m z t.
+Definition api_tlmb_add_binding_loc (env : model_env) (exact : bool)
+  (m : taint_lmb) (loc : location) (t : taint_kind) : taint_lmb :=
+  tlmb_add_binding_loc env exact m loc t.
+Definition api_tlmb_join (env : model_env) (m1 m2 : taint_lmb) : taint_lmb :=
+  tlmb_join env m1 m2.
+Definition api_tlmb_is_included (env : model_env) (m1 m2 : taint_lmb) : bool :=
+  tlmb_is_included env m1 m2.
+Definition api_tlmb_remove_base (b : base_id) (m : taint_lmb) : taint_lmb :=
+  tlmb_remove_base b m.
+Definition api_tlmb_filter_base (fb : base_id -> bool) (m : taint_lmb) : taint_lmb :=
+  tlmb_filter_base fb m.
+Definition api_ts_to_lmb (env : model_env) (st : single_taint_state) : taint_lmb :=
+  ts_to_lmb env st.
+
+(** ========================================================================= *)
+(** Zone and statement-set constructors/queries (17 operations)               *)
+(** ========================================================================= *)
+
+Definition api_z_bottom : zone := MemoryZone.z_bottom.
+Definition api_z_top : zone := MemoryZone.z_top.
+Definition api_z_inject (b : base_id) (s : int_intervals) : zone :=
+  MemoryZone.z_inject b s.
+Definition api_z_add (b : base_id) (s : int_intervals) (z : zone) : zone :=
+  MemoryZone.z_add b s z.
+Definition api_z_join (z1 z2 : zone) : zone := MemoryZone.z_join z1 z2.
+Definition api_z_diff (z1 z2 : zone) : zone := MemoryZone.z_diff z1 z2.
+Definition api_z_narrow (z1 z2 : zone) : zone := MemoryZone.z_narrow z1 z2.
+Definition api_z_is_included (z1 z2 : zone) : bool := MemoryZone.z_is_included z1 z2.
+Definition api_z_intersects (z1 z2 : zone) : bool := MemoryZone.z_intersects z1 z2.
+Definition api_z_of_bases (env : model_env) (l : list base_id) : zone :=
+  MemoryZone.z_of_bases env l.
+Definition api_zone_memb (z : zone) (b : base_id) (p : Z) : bool :=
+  LmapBitwise.zone_memb z b p.
+Definition api_ss_empty : stmt_set := ss_empty.
+Definition api_ss_add (id : stmt_id) (s : stmt_set) : stmt_set := ss_add id s.
+Definition api_ss_union (s1 s2 : stmt_set) : stmt_set := ss_union s1 s2.
+Definition api_ss_inter (s1 s2 : stmt_set) : stmt_set := ss_inter s1 s2.
+Definition api_ss_included (s1 s2 : stmt_set) : bool := ss_included s1 s2.
+Definition api_ss_mem (id : stmt_id) (s : stmt_set) : bool := ss_mem id s.
+
+(** ========================================================================= *)
+(** Single-taint state operations (13 operations)                             *)
+(** ========================================================================= *)
+
+Definition api_ts_empty : single_taint_state := ts_empty.
+Definition api_ts_top : single_taint_state := TaintState.ts_top.
+Definition api_ts_join (t1 t2 : single_taint_state) : single_taint_state :=
+  TaintState.ts_join t1 t2.
+Definition api_ts_widen (t1 t2 : single_taint_state) : single_taint_state :=
+  TaintState.ts_widen t1 t2.
+Definition api_ts_narrow (t1 t2 : single_taint_state) : single_taint_state :=
+  TaintState.ts_narrow t1 t2.
+Definition api_ts_is_included (t1 t2 : single_taint_state) : bool :=
+  TaintState.ts_is_included t1 t2.
+Definition api_ts_intersects (t : single_taint_state) (z : zone) : bool :=
+  TaintState.ts_intersects t z.
+Definition api_ts_is_in_tainted_scope (st : single_taint_state) : bool :=
+  ts_is_in_tainted_scope st.
+Definition api_ts_bit_taint (st : single_taint_state) (b : base_id) (p : Z) : taint_kind :=
+  ts_bit_taint st b p.
+Definition api_ts_write (dt ct is_s : bool) (lv_z : zone) (st : single_taint_state)
+  : single_taint_state :=
+  TaintState.ts_write dt ct is_s lv_z st.
+Definition api_ts_remove_bases (bases : list base_id) (st : single_taint_state)
+  : single_taint_state :=
+  TaintState.ts_remove_bases bases st.
+Definition api_ts_filter_memexec (bases : list base_id) (st : single_taint_state)
+  : single_taint_state :=
+  TaintState.ts_filter_memexec bases st.
+Definition api_ts_reuse_memexec (bases : list base_id) (cur_in prev_out : single_taint_state)
+  : single_taint_state :=
+  TaintState.ts_reuse_memexec bases cur_in prev_out.
+
+(** ========================================================================= *)
+(** Multi-taint state operations (12 operations)                              *)
+(** ========================================================================= *)
+
+Definition api_mt_empty : multi_taint_state := TaintState.mt_empty.
+Definition api_mt_top : multi_taint_state := TaintState.mt_top.
+Definition api_mt_join (st1 st2 : multi_taint_state) : multi_taint_state :=
+  TaintState.mt_join st1 st2.
+Definition api_mt_widen (st1 st2 : multi_taint_state) : multi_taint_state :=
+  TaintState.mt_widen st1 st2.
+Definition api_mt_narrow (st1 st2 : multi_taint_state) : multi_taint_state :=
+  TaintState.mt_narrow st1 st2.
+Definition api_mt_is_included (st1 st2 : multi_taint_state) : bool :=
+  TaintState.mt_is_included st1 st2.
+Definition api_mt_is_tainted (names : list taint_ns) (st : multi_taint_state) (z : zone)
+  : taint_kind :=
+  TaintState.mt_is_tainted names st z.
+Definition api_mt_taint_names_by_kind (st : multi_taint_state) (z : zone)
+  : or_top taint_names_by_kind :=
+  TaintState.mt_taint_names_by_kind st z.
+Definition api_mt_remove_bases (bases : list base_id) (st : multi_taint_state)
+  : multi_taint_state :=
+  TaintState.mt_remove_bases bases st.
+Definition api_mt_relate (bases : list base_id) (st : multi_taint_state) : base_set :=
+  TaintState.mt_relate bases st.
+Definition api_mt_filter (bases : list base_id) (st : multi_taint_state)
+  : multi_taint_state :=
+  TaintState.mt_filter bases st.
+Definition api_mt_reuse (bases : list base_id) (cur_in prev_out : multi_taint_state)
+  : multi_taint_state :=
+  TaintState.mt_reuse bases cur_in prev_out.
+
+(** ========================================================================= *)
+(** Transfer functions (22 operations)                                        *)
+(** ========================================================================= *)
+
+Definition api_ts_eval_deps (st : single_taint_state) (d : TaintDomain.deps)
+  : TaintDomain.eval_taint :=
+  TaintDomain.ts_eval_deps st d.
+Definition api_et_kind (et : TaintDomain.eval_taint) : taint_kind :=
+  TaintDomain.et_kind et.
+Definition api_ts_filter_assumes (postdom : stmt_id -> stmt_id -> bool)
+  (cur_stmt : stmt_id) (st : single_taint_state) : single_taint_state :=
+  TaintDomain.ts_filter_assumes postdom cur_stmt st.
+Definition api_ts_assume (postdom : stmt_id -> stmt_id -> bool) (cur_stmt : stmt_id)
+  (exp_zone : zone) (st : single_taint_state) : single_taint_state :=
+  TaintDomain.ts_assume postdom cur_stmt exp_zone st.
+Definition api_ts_assign_aux (lv : TaintDomain.lval_info) (exp_deps : TaintDomain.deps)
+  (st : single_taint_state) : single_taint_state :=
+  TaintDomain.ts_assign_aux lv exp_deps st.
+Definition api_ts_assign (postdom : stmt_id -> stmt_id -> bool) (cur_stmt : stmt_id)
+  (lv : TaintDomain.lval_info) (exp_deps : TaintDomain.deps)
+  (st : single_taint_state) : single_taint_state :=
+  TaintDomain.ts_assign postdom cur_stmt lv exp_deps st.
+Definition api_ts_assign_loc (env : model_env) (postdom : stmt_id -> stmt_id -> bool)
+  (cur_stmt : stmt_id) (loc : location) (lv_ind : zone) (exp_deps : TaintDomain.deps)
+  (st : single_taint_state) : single_taint_state :=
+  TaintDomain.ts_assign_loc env postdom cur_stmt loc lv_ind exp_deps st.
+Definition api_ts_start_call (postdom : stmt_id -> stmt_id -> bool) (call_stmt : stmt_id)
+  (callee_zone : zone) (args : list (zone * TaintDomain.deps))
+  (st : single_taint_state) : single_taint_state :=
+  TaintDomain.ts_start_call postdom call_stmt callee_zone args st.
+Definition api_ts_finalize_call (pre post : single_taint_state) : single_taint_state :=
+  TaintDomain.ts_finalize_call pre post.
+Definition api_mt_assign (postdom : stmt_id -> stmt_id -> bool) (cur_stmt : stmt_id)
+  (lv : TaintDomain.lval_info) (exp_deps : TaintDomain.deps)
+  (st : multi_taint_state) : multi_taint_state :=
+  TaintDomain.mt_assign postdom cur_stmt lv exp_deps st.
+Definition api_mt_assume (postdom : stmt_id -> stmt_id -> bool) (cur_stmt : stmt_id)
+  (exp_zone : zone) (st : multi_taint_state) : multi_taint_state :=
+  TaintDomain.mt_assume postdom cur_stmt exp_zone st.
+Definition api_mt_start_call (postdom : stmt_id -> stmt_id -> bool) (call_stmt : stmt_id)
+  (callee_zone : zone) (args : list (zone * TaintDomain.deps))
+  (st : multi_taint_state) : multi_taint_state :=
+  TaintDomain.mt_start_call postdom call_stmt callee_zone args st.
+Definition api_mt_finalize_call (pre post : multi_taint_state) : multi_taint_state :=
+  TaintDomain.mt_finalize_call pre post.
+Definition api_mt_enter_scope (secure_flow : bool) (private_zones : list zone)
+  (st : multi_taint_state) : multi_taint_state :=
+  TaintDomain.mt_enter_scope secure_flow private_zones st.
+Definition api_mt_leave_scope (is_recursive : bool) (vars : list base_id)
+  (st : multi_taint_state) : multi_taint_state :=
+  TaintDomain.mt_leave_scope is_recursive vars st.
+Definition api_ts_acsl_taint (kind : TaintDomain.acsl_taint_kind) (over_z : zone)
+  (st : single_taint_state) : single_taint_state :=
+  TaintDomain.ts_acsl_taint kind over_z st.
+Definition api_ts_acsl_untaint (kind : TaintDomain.acsl_taint_kind) (under_z : zone)
+  (st : single_taint_state) : single_taint_state :=
+  TaintDomain.ts_acsl_untaint kind under_z st.
+Definition api_mt_acsl_taint (namespaces : list taint_ns)
+  (kind : TaintDomain.acsl_taint_kind) (over_z : zone)
+  (st : multi_taint_state) : multi_taint_state :=
+  TaintDomain.mt_acsl_taint namespaces kind over_z st.
+Definition api_mt_acsl_untaint (namespaces : list taint_ns)
+  (kind : TaintDomain.acsl_taint_kind) (under_z : zone)
+  (st : multi_taint_state) : multi_taint_state :=
+  TaintDomain.mt_acsl_untaint namespaces kind under_z st.
+Definition api_ts_logic_assign (from_zones : list zone) (lhs_indirect dst_zone : zone)
+  (pre_st cur_st : single_taint_state) : single_taint_state :=
+  TaintDomain.ts_logic_assign from_zones lhs_indirect dst_zone pre_st cur_st.
+Definition api_mt_logic_assign (from_zones : list zone) (lhs_indirect dst_zone : zone)
+  (pre_st cur_st : multi_taint_state) : multi_taint_state :=
+  TaintDomain.mt_logic_assign from_zones lhs_indirect dst_zone pre_st cur_st.
+Definition api_ts_auto_taint_buf (env : model_env) (buf_base : base_id)
+  (st : single_taint_state) : single_taint_state :=
+  TaintDomain.ts_auto_taint_buf env buf_base st.
+
+(** ========================================================================= *)
+(** Faithful upstream models for Part E differential testing (6 operations)   *)
+(** ========================================================================= *)
+
+Definition api_mt_leave_scope_upstream (vars : list base_id) (st : multi_taint_state)
+  : multi_taint_state :=
+  TaintDomain.mt_leave_scope_upstream vars st.
+Definition api_ts_filter_upstream (bases : list base_id) (st : single_taint_state)
+  : single_taint_state :=
+  TaintDomain.ts_filter_upstream bases st.
+Definition api_ts_is_included_upstream (t1 t2 : single_taint_state) : bool :=
+  TaintDomain.ts_is_included_upstream t1 t2.
+Definition api_ts_start_call_upstream (postdom : stmt_id -> stmt_id -> bool)
+  (call_stmt : stmt_id) (args : list (zone * TaintDomain.deps))
+  (st : single_taint_state) : single_taint_state :=
+  TaintDomain.ts_start_call_upstream postdom call_stmt args st.
+Definition api_ts_logic_assign_upstream (from_zones : list zone) (dst_zone : zone)
+  (pre_st cur_st : single_taint_state) : single_taint_state :=
+  TaintDomain.ts_logic_assign_upstream from_zones dst_zone pre_st cur_st.
+Definition api_ts_auto_taint_buf_upstream (buf_base : base_id)
+  (st : single_taint_state) : single_taint_state :=
+  TaintDomain.ts_auto_taint_buf_upstream buf_base st.
+
+(** Single source of truth for the number of exported operations
+    (5 + 11 + 17 + 13 + 12 + 22 + 6 = 86). *)
+Definition api_exported_ops : Z := 86.
+
+(** ========================================================================= *)
+(** API-level soundness re-exports                                            *)
+(** ========================================================================= *)
+
+Theorem api_ts_join_sound : forall Val env t1 t2 (m1 m2 : base_id -> Z -> Val) cd,
+  wf_single t1 -> wf_single t2 ->
+  gamma_single_rel env t1 m1 m2 cd ->
+  gamma_single_rel env (api_ts_join t1 t2) m1 m2 cd.
+Proof. exact TaintState.ts_join_sound_l. Qed.
+
+Theorem api_ts_is_included_sound : forall Val env t1 t2 (m1 m2 : base_id -> Z -> Val) cd,
+  wf_single t1 -> wf_single t2 ->
+  api_ts_is_included t1 t2 = true ->
+  gamma_single_rel env t1 m1 m2 cd ->
+  gamma_single_rel env t2 m1 m2 cd.
+Proof. exact TaintState.ts_is_included_sound. Qed.
+
+Theorem api_mt_is_tainted_sound : forall Val env names ns st z (m1 m2 : base_id -> Z -> Val) cd b p,
+  wf_multi st -> wf_zone z ->
+  (names = [] \/ In ns names) ->
+  gamma_multi_rel env ns st m1 m2 cd ->
+  0 <= b -> LmapBitwise.in_range env b p ->
+  gamma_zone z b p ->
+  api_mt_is_tainted names st z = Untainted ->
+  m1 b p = m2 b p.
+Proof. exact TaintState.mt_is_tainted_sound. Qed.
+
+Theorem api_ts_assume_sound : forall Val env postdom cur_stmt exp_zone st
+  (m1 m2 : base_id -> Z -> Val) cd cd',
+  wf_single st -> wf_zone exp_zone ->
+  gamma_single_rel env st m1 m2 cd ->
+  (cd' = true ->
+     (exists b p, 0 <= b /\ LmapBitwise.in_range env b p /\ gamma_zone exp_zone b p /\ m1 b p <> m2 b p) \/
+     ts_tainted_call st = true \/
+     (exists s, In s (ts_assumes st) /\ postdom cur_stmt s = false)) ->
+  gamma_single_rel env (api_ts_assume postdom cur_stmt exp_zone st) m1 m2 cd'.
+Proof. exact TaintDomain.ts_assume_sound. Qed.
+
+Theorem api_ts_start_call_callee_taint_sound : forall Val env postdom call_stmt callee_zone args st
+  (m1 m2 : base_id -> Z -> Val) cd b p,
+  wf_single st -> wf_zone callee_zone ->
+  gamma_single_rel env st m1 m2 cd ->
+  0 <= b -> LmapBitwise.in_range env b p ->
+  gamma_zone callee_zone b p ->
+  m1 b p <> m2 b p ->
+  ts_tainted_call (api_ts_start_call postdom call_stmt callee_zone args st) = true.
+Proof. exact TaintDomain.ts_start_call_callee_taint_sound. Qed.
+
+Theorem api_ts_logic_assign_sound : forall Val env from_zones lhs_indirect dst_zone pre_st cur_st
+  (m1_pre m2_pre m1 m2 m1' m2' : base_id -> Z -> Val) cd_pre cd,
+  wf_single pre_st -> wf_single cur_st ->
+  Forall wf_zone from_zones -> wf_zone lhs_indirect -> wf_zone dst_zone ->
+  gamma_single_rel env pre_st m1_pre m2_pre cd_pre ->
+  gamma_single_rel env cur_st m1 m2 cd ->
+  (forall b p, 0 <= b -> LmapBitwise.in_range env b p ->
+     (m1' b p = m1 b p /\ m2' b p = m2 b p) \/
+     (gamma_zone dst_zone b p /\
+      (cd = false ->
+       (forall b' p', 0 <= b' -> LmapBitwise.in_range env b' p' ->
+          gamma_zone lhs_indirect b' p' -> m1_pre b' p' = m2_pre b' p') ->
+       (forall z b' p', In z from_zones -> 0 <= b' -> LmapBitwise.in_range env b' p' ->
+          gamma_zone z b' p' -> m1_pre b' p' = m2_pre b' p') ->
+       m1' b p = m2' b p))) ->
+  gamma_single_rel env (api_ts_logic_assign from_zones lhs_indirect dst_zone pre_st cur_st) m1' m2' cd.
+Proof. exact TaintDomain.ts_logic_assign_sound. Qed.
+
+Theorem api_mt_leave_scope_recursive_sound : forall Val env ns vars st
+  (m1 m2 : base_id -> Z -> Val) cd,
+  gamma_multi_rel env ns st m1 m2 cd ->
+  gamma_multi_rel env ns (api_mt_leave_scope true vars st) m1 m2 cd.
+Proof. exact TaintDomain.mt_leave_scope_recursive_sound. Qed.
+
+Theorem api_ts_auto_taint_buf_covers : forall env buf_base st p sz,
+  wf_single st -> 0 <= buf_base ->
+  size_from_validity (bi_validity (env buf_base)) = Value sz ->
+  0 <= p < sz ->
+  gamma_zone (ts_data (api_ts_auto_taint_buf env buf_base st)) buf_base p.
+Proof. exact TaintDomain.ts_auto_taint_buf_covers. Qed.
