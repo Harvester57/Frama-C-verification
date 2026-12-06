@@ -27,7 +27,7 @@ Print Assumptions RichMemTypes.store_pointer_loadbytes_fragments.
 Print Assumptions RichMemTypes.store_pointer_load_same.
 Print Assumptions RichMemTypes.store_pointer_load_pointer.
 
-(* RichOffsetmap.v (17 theorems) *)
+(* RichOffsetmap.v (19 theorems) *)
 Print Assumptions RichOffsetmap.rom_find_wf.
 Print Assumptions RichOffsetmap.rom_find_sound.
 Print Assumptions RichOffsetmap.rom_update_strong_wf.
@@ -45,8 +45,10 @@ Print Assumptions RichOffsetmap.rom_narrow_wf.
 Print Assumptions RichOffsetmap.rom_narrow_sound.
 Print Assumptions RichOffsetmap.rom_mark_esc_wf.
 Print Assumptions RichOffsetmap.rom_mark_esc_sound.
+Print Assumptions RichOffsetmap.rom_copy_slice_wf.
+Print Assumptions RichOffsetmap.rom_copy_slice_sound.
 
-(* RichModel.v (20 theorems) *)
+(* RichModel.v (24 theorems) *)
 Print Assumptions RichModel.rm_havoc_wf.
 Print Assumptions RichModel.rm_havoc_sound.
 Print Assumptions RichModel.rm_load_wf.
@@ -55,6 +57,8 @@ Print Assumptions RichModel.rm_store_wf.
 Print Assumptions RichModel.rm_store_sound.
 Print Assumptions RichModel.rm_kill_wf.
 Print Assumptions RichModel.rm_kill_sound.
+Print Assumptions RichModel.rm_copy_slice_wf.
+Print Assumptions RichModel.rm_copy_slice_sound.
 Print Assumptions RichModel.rm_access_ok_sound.
 Print Assumptions RichModel.rm_alloc_wf.
 Print Assumptions RichModel.rm_alloc_sound.
@@ -66,9 +70,11 @@ Print Assumptions RichModel.rm_join_sound_l.
 Print Assumptions RichModel.rm_join_sound_r.
 Print Assumptions RichModel.rm_widen_sound_l.
 Print Assumptions RichModel.rm_widen_sound_r.
+Print Assumptions RichModel.rm_narrow_wf.
+Print Assumptions RichModel.rm_narrow_sound.
 Print Assumptions RichModel.rm_incl_sound.
 
-(* OctProduct.v (10 theorems) *)
+(* OctProduct.v (16 theorems) *)
 Print Assumptions OctProduct.op_assign_wf.
 Print Assumptions OctProduct.op_assign_sound.
 Print Assumptions OctProduct.op_guard_sound.
@@ -76,8 +82,14 @@ Print Assumptions OctProduct.op_push_wf.
 Print Assumptions OctProduct.op_push_sound.
 Print Assumptions OctProduct.op_pull_wf.
 Print Assumptions OctProduct.op_pull_sound.
+Print Assumptions OctProduct.op_eval_add_wf.
+Print Assumptions OctProduct.op_eval_sub_wf.
+Print Assumptions OctProduct.op_eval_add_sound.
+Print Assumptions OctProduct.op_eval_sub_sound.
+Print Assumptions OctProduct.op_narrow_wf.
 Print Assumptions OctProduct.op_join_sound.
 Print Assumptions OctProduct.op_widen_sound.
+Print Assumptions OctProduct.op_narrow_sound.
 Print Assumptions OctProduct.op_incl_sound.
 
 (* RichEval.v (4 theorems) *)
@@ -86,7 +98,9 @@ Print Assumptions RichEval.rev_lval_wf.
 Print Assumptions RichEval.rev_expr_sound.
 Print Assumptions RichEval.rev_lval_sound.
 
-(* RichTransfer.v (5 theorems) *)
+(* RichTransfer.v (7 theorems) *)
+Print Assumptions RichTransfer.rstate_narrow_wf.
+Print Assumptions RichTransfer.rstate_narrow_sound.
 Print Assumptions RichTransfer.rt_stmt_ok.
 Print Assumptions RichTransfer.rt_fun_body_wf.
 Print Assumptions RichTransfer.rt_fun_body_sound.
@@ -101,10 +115,15 @@ Print Assumptions RichEngineApi.rich_analyze_wf.
 Print Assumptions RichEngineApi.rcallee_declared.
 Print Assumptions RichEngineApi.rich_ret_obs_int_sound.
 
-(* RichClightBridge.v (10 theorems) *)
+(* RichClightBridge.v (15 theorems) *)
 Print Assumptions RichClightBridge.rich_eval_expr_sound.
 Print Assumptions RichClightBridge.rich_eval_expr_defined.
 Print Assumptions RichClightBridge.rich_eval_lvalue_sound.
+Print Assumptions RichClightBridge.rich_eval_expr_no_alarm_progress_div.
+Print Assumptions RichClightBridge.rich_eval_expr_no_alarm_progress_shift.
+Print Assumptions RichClightBridge.rich_eval_expr_no_alarm_progress_load.
+Print Assumptions RichClightBridge.rich_exec_assign_no_alarm_progress.
+Print Assumptions RichClightBridge.rich_exec_assign_only_true_progress.
 Print Assumptions RichClightBridge.rich_exec_stmt_sound.
 Print Assumptions RichClightBridge.rich_exec_stmt_wf.
 Print Assumptions RichClightBridge.rich_eval_funcall_sound.

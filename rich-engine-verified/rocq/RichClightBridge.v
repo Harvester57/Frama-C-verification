@@ -8,15 +8,16 @@
 
     The big-step theorems speak about terminating executions: the result
     of the analysis contains the final memory and the returned value of
-    every terminating execution.  The alarm sets are computed data; the
-    only alarm-related fact that is proved is the definedness flag of a
-    value (when it is [true] the value is not [Vundef]). *)
+    every terminating execution.  Section 1b proves progress ("no alarm
+    implies defined") for division/modulo, shifts, memory loads, and
+    memory stores. *)
 
 From Stdlib Require Import ZArith List Bool Lia.
 From compcert.lib Require Import Coqlib Maps Integers.
 From compcert.common Require Import AST Values Memdata Memory Globalenvs Events Errors.
 From compcert.cfrontend Require Import Ctypes Cop Clight ClightBigstep.
 From IvalVerified Require IvalSpec.
+From OctagonsVerified Require OctTypes.
 From ModelVerified Require Import ModelTypes.
 From CvalueVerified Require CvalTypes CvalSpec CvalLattice CvalCompCertBridge.
 From EngineVerified Require Import EngineTypes AlarmsetSpec EvalExprs.
@@ -36,37 +37,281 @@ Local Abbreviation gcc := (CvalCompCertBridge.gamma_cc_val engine_bm).
 (** Section 1: Expressions and lvalues                                        *)
 (** ========================================================================= *)
 
-Theorem rich_eval_expr_sound : forall ge ax site tm mem e le m a v,
-  wf_actx ax -> wf_temps tm -> wf_rm mem ->
-  ctx_ok ge ax e -> gamma_temps tm le -> gamma_rm mem m ->
+Theorem rich_eval_expr_sound : forall ge ax site tm mem oc e le m a v,
+  wf_actx ax -> wf_temps tm -> wf_rm mem -> OctTypes.wf_oct oc ->
+  ctx_ok ge ax e -> gamma_temps tm le -> gamma_rm mem m -> goct oc le ->
   Clight.eval_expr ge e le m a v ->
-  rvs (sg_of_type (typeof a)) (fst (fst (rev_expr ax site tm mem a)))
-    (snd (fst (rev_expr ax site tm mem a))) v.
+  rvs (sg_of_type (typeof a)) (fst (fst (rev_expr ax site tm mem oc a)))
+    (snd (fst (rev_expr ax site tm mem oc a))) v.
 Proof.
-  intros ge ax site tm mem e le m a v Wax Wt Wm Hctx Gt Gm Ev. unfold rvs.
-  exact (rev_expr_sound ge ax site tm mem e le m a v Wax Wt Wm Hctx Gt Gm Ev).
+  intros ge ax site tm mem oc e le m a v Wax Wt Wm Woc Hctx Gt Gm Goc Ev. unfold rvs.
+  exact (rev_expr_sound ge ax site tm mem oc e le m a v Wax Wt Wm Woc Hctx Gt Gm Goc Ev).
 Qed.
 
 (** A value whose definedness flag is set is not [Vundef]. *)
-Theorem rich_eval_expr_defined : forall ge ax site tm mem e le m a v,
-  wf_actx ax -> wf_temps tm -> wf_rm mem ->
-  ctx_ok ge ax e -> gamma_temps tm le -> gamma_rm mem m ->
+Theorem rich_eval_expr_defined : forall ge ax site tm mem oc e le m a v,
+  wf_actx ax -> wf_temps tm -> wf_rm mem -> OctTypes.wf_oct oc ->
+  ctx_ok ge ax e -> gamma_temps tm le -> gamma_rm mem m -> goct oc le ->
   Clight.eval_expr ge e le m a v ->
-  snd (fst (rev_expr ax site tm mem a)) = true -> v <> Vundef.
+  snd (fst (rev_expr ax site tm mem oc a)) = true -> v <> Vundef.
 Proof.
-  intros ge ax site tm mem e le m a v Wax Wt Wm Hctx Gt Gm Ev D.
-  pose proof (rev_expr_sound ge ax site tm mem e le m a v Wax Wt Wm Hctx Gt Gm Ev) as S.
+  intros ge ax site tm mem oc e le m a v Wax Wt Wm Woc Hctx Gt Gm Goc Ev D.
+  pose proof (rev_expr_sound ge ax site tm mem oc e le m a v Wax Wt Wm Woc Hctx Gt Gm Goc Ev) as S.
   rewrite D in S. intros ->. exact S.
 Qed.
 
-Theorem rich_eval_lvalue_sound : forall ge ax site tm mem e le m a b o bf,
-  wf_actx ax -> wf_temps tm -> wf_rm mem ->
-  ctx_ok ge ax e -> gamma_temps tm le -> gamma_rm mem m ->
+Theorem rich_eval_lvalue_sound : forall ge ax site tm mem oc e le m a b o bf,
+  wf_actx ax -> wf_temps tm -> wf_rm mem -> OctTypes.wf_oct oc ->
+  ctx_ok ge ax e -> gamma_temps tm le -> gamma_rm mem m -> goct oc le ->
   Clight.eval_lvalue ge e le m a b o bf ->
-  gcv (fst (rev_lval ax site tm mem a)) (CvalTypes.CCPtr (Z.pos b) (Ptrofs.unsigned o)).
+  gcv (fst (rev_lval ax site tm mem oc a)) (CvalTypes.CCPtr (Z.pos b) (Ptrofs.unsigned o)).
 Proof.
-  intros ge ax site tm mem e le m a b o bf Wax Wt Wm Hctx Gt Gm Ev.
-  exact (proj1 (rev_lval_sound ge ax site tm mem e le m a b o bf Wax Wt Wm Hctx Gt Gm Ev)).
+  intros ge ax site tm mem oc e le m a b o bf Wax Wt Wm Woc Hctx Gt Gm Goc Ev.
+  exact (proj1 (rev_lval_sound ge ax site tm mem oc e le m a b o bf Wax Wt Wm Woc Hctx Gt Gm Goc Ev)).
+Qed.
+
+(** ========================================================================= *)
+(** Section 1b: Progress (no alarm implies defined)                           *)
+(** ========================================================================= *)
+
+Lemma rcb_cast_def : forall v t1 t2 m v',
+  Cop.sem_cast v t1 t2 m = Some v' -> v' <> Vundef -> v <> Vundef.
+Proof.
+  intros v t1 t2 m v' H Hd E. subst v. apply Hd.
+  eapply EvalExprs.sem_cast_undef. exact H.
+Qed.
+
+Lemma rcb_binop_alarm_true : forall ge ax site tm mem oc e le m op a1 a2 ty v1 v2 k,
+  wf_actx ax -> wf_temps tm -> wf_rm mem -> OctTypes.wf_oct oc ->
+  ctx_ok ge ax e -> gamma_temps tm le -> gamma_rm mem m -> goct oc le ->
+  Clight.eval_expr ge e le m a1 v1 -> Clight.eval_expr ge e le m a2 v2 ->
+  as_find k (snd (rev_expr ax site tm mem oc (Ebinop op a1 a2 ty))) = STTrue ->
+  as_find k
+    (EvalExprs.binop_alarms site op (typeof a1) (typeof a2)
+       (fst (fst (rev ax site tm mem oc a1)))
+       (fst (fst (rev ax site tm mem oc a2)))) = STTrue.
+Proof.
+  intros ge ax site tm mem oc e le m op a1 a2 ty v1 v2 k
+    Wax Wt Wm Woc Hctx Gt Gm Goc Hev1 Hev2 H.
+  destruct (rev_sound ge ax site tm mem oc e le m Wax Wt Wm Woc Hctx Gt Gm Goc) as [S _].
+  destruct (S _ _ Hev1) as [_ W1].
+  destruct (S _ _ Hev2) as [_ W2].
+  unfold rev_expr in H. cbn [snd] in H.
+  apply TransferStmt.ts_guard_alarms_true in H.
+  cbn [rev snd] in H.
+  apply EvalExprs.al_merge_true in H;
+    [| apply EvalExprs.al_merge_wf; assumption | apply EvalExprs.binop_alarms_wf].
+  exact (proj2 H).
+Qed.
+
+(** Division and modulo (32-bit and 64-bit): when every alarm returned for
+    [a1 op a2] is [STTrue], the CompCert operation is defined. *)
+Theorem rich_eval_expr_no_alarm_progress_div :
+  forall ge ax site tm mem oc e le m op a1 a2 ty v1 v2,
+    wf_actx ax -> wf_temps tm -> wf_rm mem -> OctTypes.wf_oct oc ->
+    ctx_ok ge ax e -> gamma_temps tm le -> gamma_rm mem m -> goct oc le ->
+    op = Odiv \/ op = Omod ->
+    Clight.eval_expr ge e le m a1 v1 -> Clight.eval_expr ge e le m a2 v2 ->
+    ((exists sg n1 n2,
+        classify_binarith (typeof a1) (typeof a2) = bin_case_i sg /\
+        sem_cast v1 (typeof a1) (Tint I32 sg noattr) m = Some (Vint n1) /\
+        sem_cast v2 (typeof a2) (Tint I32 sg noattr) m = Some (Vint n2)) \/
+     (exists sg n1 n2,
+        classify_binarith (typeof a1) (typeof a2) = bin_case_l sg /\
+        sem_cast v1 (typeof a1) (Tlong sg noattr) m = Some (Vlong n1) /\
+        sem_cast v2 (typeof a2) (Tlong sg noattr) m = Some (Vlong n2))) ->
+    AlarmsetSpec.as_only_true (snd (rev_expr ax site tm mem oc (Ebinop op a1 a2 ty))) = true ->
+    exists v, Clight.eval_expr ge e le m (Ebinop op a1 a2 ty) v.
+Proof.
+  intros ge ax site tm mem oc e le m op a1 a2 ty v1 v2
+    Wax Wt Wm Woc Hctx Gt Gm Goc Hop Hev1 Hev2 Hcase Hal.
+  assert (Hk : forall k,
+            as_find k
+              (EvalExprs.binop_alarms site op (typeof a1) (typeof a2)
+                 (fst (fst (rev ax site tm mem oc a1)))
+                 (fst (fst (rev ax site tm mem oc a2)))) = STTrue).
+  { intros k. eapply rcb_binop_alarm_true; try eassumption.
+    apply AlarmsetSpec.as_only_true_find. exact Hal. }
+  destruct (rev_sound ge ax site tm mem oc e le m Wax Wt Wm Woc Hctx Gt Gm Goc) as [S _].
+  destruct (S _ _ Hev1) as [R1 _].
+  destruct (S _ _ Hev2) as [R2 _].
+  assert (Hsem : exists v,
+            sem_binary_operation ge op v1 (typeof a1) v2 (typeof a2) m = Some v).
+  { destruct Hcase as [(sg & n1 & n2 & Hc & C1 & C2) | (sg & n1 & n2 & Hc & C1 & C2)].
+    - assert (D1 : v1 <> Vundef) by (eapply rcb_cast_def; [exact C1 | discriminate]).
+      assert (D2 : v2 <> Vundef) by (eapply rcb_cast_def; [exact C2 | discriminate]).
+      exact (EvalExprs.ev_progress_div_int ge site op (typeof a1) (typeof a2) _ _ v1 v2 m
+               sg n1 n2 Hop (proj1 R1) (proj1 R2)
+               (EvalExprs.rsound_strong _ _ _ _ R1 D1)
+               (EvalExprs.rsound_strong _ _ _ _ R2 D2) Hc C1 C2 (Hk _) (Hk _)).
+    - assert (D1 : v1 <> Vundef) by (eapply rcb_cast_def; [exact C1 | discriminate]).
+      assert (D2 : v2 <> Vundef) by (eapply rcb_cast_def; [exact C2 | discriminate]).
+      exact (EvalExprs.ev_progress_div_long ge site op (typeof a1) (typeof a2) _ _ v1 v2 m
+               sg n1 n2 Hop (proj1 R1) (proj1 R2)
+               (EvalExprs.rsound_strong _ _ _ _ R1 D1)
+               (EvalExprs.rsound_strong _ _ _ _ R2 D2) Hc C1 C2 (Hk _) (Hk _)). }
+  destruct Hsem as [v Hv]. exists v. eapply eval_Ebinop; eassumption.
+Qed.
+
+(** Shifts (32-bit and 64-bit): when every alarm returned for [a1 op a2] is
+    [STTrue], the CompCert shift is defined. *)
+Theorem rich_eval_expr_no_alarm_progress_shift :
+  forall ge ax site tm mem oc e le m op a1 a2 ty v1 v2,
+    wf_actx ax -> wf_temps tm -> wf_rm mem -> OctTypes.wf_oct oc ->
+    ctx_ok ge ax e -> gamma_temps tm le -> gamma_rm mem m -> goct oc le ->
+    op = Oshl \/ op = Oshr ->
+    Clight.eval_expr ge e le m a1 v1 -> Clight.eval_expr ge e le m a2 v2 ->
+    ((exists sg i1 i2,
+        classify_shift (typeof a1) (typeof a2) = shift_case_ii sg /\
+        v1 = Vint i1 /\ v2 = Vint i2) \/
+     (exists sg i1 i2,
+        classify_shift (typeof a1) (typeof a2) = shift_case_ll sg /\
+        v1 = Vlong i1 /\ v2 = Vlong i2)) ->
+    AlarmsetSpec.as_only_true (snd (rev_expr ax site tm mem oc (Ebinop op a1 a2 ty))) = true ->
+    exists v, Clight.eval_expr ge e le m (Ebinop op a1 a2 ty) v.
+Proof.
+  intros ge ax site tm mem oc e le m op a1 a2 ty v1 v2
+    Wax Wt Wm Woc Hctx Gt Gm Goc Hop Hev1 Hev2 Hcase Hal.
+  assert (Hk : forall k,
+            as_find k
+              (EvalExprs.binop_alarms site op (typeof a1) (typeof a2)
+                 (fst (fst (rev ax site tm mem oc a1)))
+                 (fst (fst (rev ax site tm mem oc a2)))) = STTrue).
+  { intros k. eapply rcb_binop_alarm_true; try eassumption.
+    apply AlarmsetSpec.as_only_true_find. exact Hal. }
+  destruct (rev_sound ge ax site tm mem oc e le m Wax Wt Wm Woc Hctx Gt Gm Goc) as [S _].
+  destruct (S _ _ Hev2) as [R2 _].
+  assert (Hsem : exists v,
+            sem_binary_operation ge op v1 (typeof a1) v2 (typeof a2) m = Some v).
+  { destruct Hcase as [(sg & i1 & i2 & Hc & E1 & E2) | (sg & i1 & i2 & Hc & E1 & E2)];
+      subst v1 v2.
+    - exact (EvalExprs.ev_progress_shift_int ge site op (typeof a1) (typeof a2) _ _ i1 i2 m
+               sg Hop (proj1 R2)
+               (EvalExprs.rsound_strong _ _ _ _ R2 ltac:(discriminate)) Hc (Hk _)).
+    - exact (EvalExprs.ev_progress_shift_long ge site op (typeof a1) (typeof a2) _ _ i1 i2 m
+               sg Hop (proj1 R2)
+               (EvalExprs.rsound_strong _ _ _ _ R2 ltac:(discriminate)) Hc (Hk _)). }
+  destruct Hsem as [v Hv]. exists v. eapply eval_Ebinop; eassumption.
+Qed.
+
+(** Memory loads (any [By_value chunk]): when every alarm returned for [*a1]
+    is [STTrue] and [a1] evaluates to an aligned non-wrapping pointer, the
+    CompCert load is defined and [*a1] evaluates. *)
+Theorem rich_eval_expr_no_alarm_progress_load :
+  forall ge ax site tm mem oc e le m a1 ty blk ofs chunk,
+    wf_actx ax -> wf_temps tm -> wf_rm mem -> OctTypes.wf_oct oc ->
+    ctx_ok ge ax e -> gamma_temps tm le -> gamma_rm mem m -> goct oc le ->
+    Clight.eval_expr ge e le m a1 (Vptr blk ofs) ->
+    access_mode ty = By_value chunk ->
+    (align_chunk chunk | Ptrofs.unsigned ofs) ->
+    Ptrofs.unsigned ofs + size_chunk chunk <= Ptrofs.modulus ->
+    AlarmsetSpec.as_only_true (snd (rev_expr ax site tm mem oc (Ederef a1 ty))) = true ->
+    exists v, Clight.eval_expr ge e le m (Ederef a1 ty) v.
+Proof.
+  intros ge ax site tm mem oc e le m a1 ty blk ofs chunk
+    Wax Wt Wm Woc Hctx Gt Gm Goc Hev Hacc Hal Hno Hot.
+  destruct (rev_sound ge ax site tm mem oc e le m Wax Wt Wm Woc Hctx Gt Gm Goc) as [S _].
+  destruct (S _ _ Hev) as [R1 W1].
+  pose proof (AlarmsetSpec.as_only_true_find _ (alarm_key AKMemoryAccess site) Hot) as H.
+  unfold rev_expr in H. cbn [snd] in H.
+  apply TransferStmt.ts_guard_alarms_true in H.
+  cbn [rev] in H. unfold rread in H. rewrite Hacc in H. cbn [snd] in H.
+  apply EvalExprs.al_merge_true in H;
+    [| exact W1
+     | apply EvalExprs.al_merge_wf; [apply EvalExprs.al1_wf | apply EvalExprs.al_merge_wf; apply EvalExprs.al1_wf]].
+  destruct H as [_ H].
+  apply EvalExprs.al_merge_true in H;
+    [| apply EvalExprs.al1_wf | apply EvalExprs.al_merge_wf; apply EvalExprs.al1_wf].
+  destruct H as [H _].
+  rewrite EvalExprs.al1_find in H.
+  destruct (rm_access_ok (size_chunk chunk) (fst (fst (rev ax site tm mem oc a1))) mem) eqn:Hok;
+    [| discriminate H].
+  pose proof (EvalExprs.rsound_strong _ _ _ _ R1 ltac:(discriminate)) as Gp.
+  pose proof (rm_access_ok_sound (size_chunk chunk) _ mem m blk (Ptrofs.unsigned ofs)
+                (proj1 R1) Gm Gp Hok) as Hrp.
+  assert (Hva : Mem.valid_access m chunk blk (Ptrofs.unsigned ofs) Readable).
+  { split; [| exact Hal].
+    intros q Hq. eapply Mem.perm_implies; [apply Hrp; exact Hq | constructor]. }
+  destruct (Mem.valid_access_load m chunk blk (Ptrofs.unsigned ofs) Hva) as [v Hv].
+  exists v. eapply eval_Elvalue.
+  - apply eval_Ederef. exact Hev.
+  - eapply deref_loc_value; [exact Hacc |].
+    unfold Mem.loadv.
+    destruct (zle (Ptrofs.unsigned ofs + size_chunk chunk) Ptrofs.modulus) as [_ | Hc];
+      [exact Hv | contradiction].
+Qed.
+
+(** Memory stores (any [By_value chunk]): when the store [AKMemoryAccess]
+    alarm at [site + 1] in [rt_stmt cx ch site (Sassign a1 a2) st] is
+    [STTrue] and [a1] evaluates to an aligned non-wrapping location, the
+    access is valid for writing and [Mem.storev] is defined (and [assign_loc]
+    holds when [bf = Full]). *)
+Theorem rich_exec_assign_no_alarm_progress :
+  forall ge cx ch site a1 a2 st e le m blk ofs bf chunk,
+    wf_actx (rc_ax cx) -> wf_rst st -> ctx_ok ge (rc_ax cx) e ->
+    gamma_rst st le m ->
+    Clight.eval_lvalue ge e le m a1 blk ofs bf ->
+    access_mode (typeof a1) = By_value chunk ->
+    (align_chunk chunk | Ptrofs.unsigned ofs) ->
+    Ptrofs.unsigned ofs + size_chunk chunk <= Ptrofs.modulus ->
+    as_find (alarm_key AKMemoryAccess (site + 1))
+      (ro_al (rt_stmt cx ch site (Sassign a1 a2) st)) = STTrue ->
+    Mem.valid_access m chunk blk (Ptrofs.unsigned ofs) Writable /\
+    forall v, exists m',
+      Mem.storev chunk m (Vptr blk ofs) v = Some m' /\
+      (bf = Full -> assign_loc ge (typeof a1) m blk ofs bf v m').
+Proof.
+  intros ge cx ch site a1 a2 st e le m blk ofs bf chunk
+    Wax Wst Hctx G Hlv Hacc Hal Hno H.
+  destruct st as [| tm mem oc]; [contradiction |].
+  destruct Wst as (Wt & Wm & Woc). destruct G as (Gt & Gm & Goc).
+  cbn [rt_stmt out_norm ro_al rt_assign snd] in H.
+  destruct (rev_lval_wf (rc_ax cx) site tm mem oc a1) as [Wp Wal1].
+  destruct (rev_expr_wf (rc_ax cx) site tm mem oc a2) as [_ Wal2].
+  apply EvalExprs.al_merge_true in H;
+    [| exact Wal1 | apply EvalExprs.al_merge_wf; [exact Wal2 | apply EvalExprs.al1_wf]].
+  destruct H as [_ H].
+  apply EvalExprs.al_merge_true in H; [| exact Wal2 | apply EvalExprs.al1_wf].
+  destruct H as [_ H].
+  rewrite EvalExprs.al1_find, Hacc in H.
+  destruct (rm_access_ok (size_chunk chunk) (fst (rev_lval (rc_ax cx) site tm mem oc a1)) mem) eqn:Hok;
+    [| discriminate H].
+  destruct (rev_lval_sound ge (rc_ax cx) site tm mem oc e le m a1 blk ofs bf
+              Wax Wt Wm Woc Hctx Gt Gm Goc Hlv) as [Gp _].
+  pose proof (rm_access_ok_sound (size_chunk chunk) _ mem m blk (Ptrofs.unsigned ofs)
+                Wp Gm Gp Hok) as Hrp.
+  assert (Hva : Mem.valid_access m chunk blk (Ptrofs.unsigned ofs) Writable)
+    by (split; [exact Hrp | exact Hal]).
+  split; [exact Hva |].
+  intros v.
+  destruct (Mem.valid_access_store m chunk blk (Ptrofs.unsigned ofs) v Hva) as [m' Hm'].
+  assert (Hsv : Mem.storev chunk m (Vptr blk ofs) v = Some m').
+  { cbn [Mem.storev].
+    destruct (zle (Ptrofs.unsigned ofs + size_chunk chunk) Ptrofs.modulus) as [_ | Hc];
+      [exact Hm' | contradiction]. }
+  exists m'. split; [exact Hsv |].
+  intros ->. eapply assign_loc_value; eassumption.
+Qed.
+
+(** The same store progress theorem with [as_only_true] on the statement alarms. *)
+Theorem rich_exec_assign_only_true_progress :
+  forall ge cx ch site a1 a2 st e le m blk ofs bf chunk,
+    wf_actx (rc_ax cx) -> wf_rst st -> ctx_ok ge (rc_ax cx) e ->
+    gamma_rst st le m ->
+    Clight.eval_lvalue ge e le m a1 blk ofs bf ->
+    access_mode (typeof a1) = By_value chunk ->
+    (align_chunk chunk | Ptrofs.unsigned ofs) ->
+    Ptrofs.unsigned ofs + size_chunk chunk <= Ptrofs.modulus ->
+    AlarmsetSpec.as_only_true (ro_al (rt_stmt cx ch site (Sassign a1 a2) st)) = true ->
+    Mem.valid_access m chunk blk (Ptrofs.unsigned ofs) Writable /\
+    forall v, exists m',
+      Mem.storev chunk m (Vptr blk ofs) v = Some m' /\
+      (bf = Full -> assign_loc ge (typeof a1) m blk ofs bf v m').
+Proof.
+  intros ge cx ch site a1 a2 st e le m blk ofs bf chunk
+    Wax Wst Hctx G Hlv Hacc Hal Hno Hot.
+  eapply rich_exec_assign_no_alarm_progress; try eassumption.
+  apply AlarmsetSpec.as_only_true_find. exact Hot.
 Qed.
 
 (** ========================================================================= *)
