@@ -1,0 +1,1677 @@
+{
+  "status": "passed",
+  "passed": true,
+  "frama_c_version": "34.0~beta (Selenium)",
+  "seed": 42,
+  "random_cases": 120,
+  "oracle": {
+    "programs": 63,
+    "compilers": "gcc -O2, gcc -O0, clang -O2, clang -O0 (-std=c99 -Wall -Wextra -Werror), identical outputs"
+  },
+  "snippets": {
+    "programs": 120,
+    "sanitizers": "ubsan+asan+msan",
+    "interpreter_cross_checks": 903
+  },
+  "parameters": {
+    "rich_loop_iterations": 60,
+    "rich_widening_delay": 12,
+    "rich_call_depth": 8,
+    "frama_c_base": "frama-c -no-unicode -kernel-verbose 0 -eva -warn-special-float none -warn-signed-overflow -no-warn-unsigned-overflow -eva-no-show-progress",
+    "frama_c_octagon": "frama-c -no-unicode -kernel-verbose 0 -eva -warn-special-float none -warn-signed-overflow -no-warn-unsigned-overflow -eva-no-show-progress -eva-domains octagon -eva-octagon-through-calls"
+  },
+  "soundness": {
+    "concrete_results_checked": 1311,
+    "outside_rich_engine_core": 0,
+    "outside_frama_c": 0
+  },
+  "precision_against_frama_c": {
+    "eva": {
+      "equal": 157,
+      "rich_engine_more_precise": 2,
+      "frama_c_more_precise": 24,
+      "incomparable": 0
+    },
+    "eva_octagon": {
+      "equal": 154,
+      "rich_engine_more_precise": 1,
+      "frama_c_more_precise": 28,
+      "incomparable": 0
+    }
+  },
+  "programs_where_only_the_octagon_run_matches_rich_engine_core": [
+    "oct_guard_lt"
+  ],
+  "alarm_classes_against_frama_c": {
+    "same_or_no_alarm": 164,
+    "more_classes_in_rich_engine_core": 13,
+    "rich_engine_core_all_alarms_fallback": 5,
+    "class_only_in_frama_c": 1,
+    "class_only_in_frama_c_programs": [
+      "recursion_fact"
+    ]
+  },
+  "precision_gains_over_engine_core": {
+    "programs": 183,
+    "not_expressible_in_engine_core": 84,
+    "not_expressible_reasons": {
+      "call": 48,
+      "composite": 4,
+      "switch": 32
+    },
+    "comparable": 99,
+    "equal": 83,
+    "rich_engine_more_precise": 14,
+    "engine_core_more_precise": 2,
+    "incomparable": 0,
+    "gains": [
+      {
+        "program": "double_cell",
+        "gain": "[7..7] against top"
+      },
+      {
+        "program": "double_arg",
+        "gain": "[1..3] against top"
+      },
+      {
+        "program": "union_sign",
+        "gain": "not expressible in Engine_core (composite)"
+      },
+      {
+        "program": "ptr_in_cell",
+        "gain": "[11..11] against top"
+      },
+      {
+        "program": "ptr_in_struct",
+        "gain": "not expressible in Engine_core (composite)"
+      },
+      {
+        "program": "struct_double_field",
+        "gain": "not expressible in Engine_core (composite)"
+      },
+      {
+        "program": "nested_struct",
+        "gain": "not expressible in Engine_core (composite)"
+      },
+      {
+        "program": "psub_same_array",
+        "gain": "[5..5] against top"
+      },
+      {
+        "program": "psub_range",
+        "gain": "[2..5] against top"
+      },
+      {
+        "program": "pcmp_lt_same_array",
+        "gain": "[1..1] against [0..1]"
+      },
+      {
+        "program": "pcmp_eq_distinct",
+        "gain": "[0..0] against [0..1]"
+      },
+      {
+        "program": "pcmp_ne_same",
+        "gain": "[0..0] against [0..1]"
+      },
+      {
+        "program": "loop_break",
+        "gain": "[3..3] against [0..3]"
+      },
+      {
+        "program": "switch_all",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "switch_low",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "switch_default_only",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "switch_no_default",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "switch_in_loop",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "switch_return",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "call_add",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "call_range",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "call_out_param",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "call_nested",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "call_twice",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "call_callee_locals",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "call_struct_ptr",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "call_in_loop",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "recursion_fact",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "oct_guard_lt",
+        "gain": "[0..4] against [0..9]"
+      },
+      {
+        "program": "oct_diff",
+        "gain": "[-8..10] against [-9..10]"
+      },
+      {
+        "program": "snip_001",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_002",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_003",
+        "gain": "[1..2] against [-2..2]"
+      },
+      {
+        "program": "snip_004",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "snip_005",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_006",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_007",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "snip_008",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_009",
+        "gain": "[-1..-1] against [-2147483648..2147483647]"
+      },
+      {
+        "program": "snip_010",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_013",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_014",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_017",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_022",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_023",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "snip_024",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_026",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_029",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "snip_031",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_032",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_033",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "snip_035",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_038",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_039",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "snip_040",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_045",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "snip_046",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "snip_047",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_050",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "snip_051",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_056",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_058",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_059",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "snip_062",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_067",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_068",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_069",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_070",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "snip_073",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_075",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "snip_076",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_077",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "snip_081",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_083",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "snip_084",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_085",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "snip_086",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_088",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_090",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_092",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_093",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "snip_094",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_097",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "snip_098",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "snip_100",
+        "gain": "[3..3] against [3..4]"
+      },
+      {
+        "program": "snip_101",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "snip_102",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "snip_107",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_110",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_112",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
+        "program": "snip_113",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "snip_114",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "snip_116",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "snip_117",
+        "gain": "not expressible in Engine_core (switch)"
+      },
+      {
+        "program": "snip_119",
+        "gain": "not expressible in Engine_core (switch)"
+      }
+    ]
+  },
+  "defect_catalog": [
+    {
+      "program": "array_loop_fill",
+      "configuration": "base",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "top",
+      "frama_c": "[0..6]"
+    },
+    {
+      "program": "array_loop_fill",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "top",
+      "frama_c": "[0..6]"
+    },
+    {
+      "program": "array_ptr_walk",
+      "configuration": "base",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "top",
+      "frama_c": "[0..2147483647]"
+    },
+    {
+      "program": "array_ptr_walk",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "top",
+      "frama_c": "[0..2147483647]"
+    },
+    {
+      "program": "pcmp_null",
+      "configuration": "base",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[0..1]",
+      "frama_c": "[1..1]"
+    },
+    {
+      "program": "pcmp_null",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[0..1]",
+      "frama_c": "[1..1]"
+    },
+    {
+      "program": "pcmp_guard",
+      "configuration": "base",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[-2147483648..2147483647]",
+      "frama_c": "[0..3]"
+    },
+    {
+      "program": "pcmp_guard",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[-2147483648..2147483647]",
+      "frama_c": "[0..3]"
+    },
+    {
+      "program": "for_sum",
+      "configuration": "base",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[--..--]",
+      "frama_c": "[0..2147483647]"
+    },
+    {
+      "program": "for_sum",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[--..--]",
+      "frama_c": "[3..2147483647]"
+    },
+    {
+      "program": "loop_continue",
+      "configuration": "base",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[--..--]",
+      "frama_c": "[0..2147483647]"
+    },
+    {
+      "program": "loop_continue",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[--..--]",
+      "frama_c": "[0..2147483647]"
+    },
+    {
+      "program": "loop_long",
+      "configuration": "base",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[--..--]",
+      "frama_c": "[0..2147483647]"
+    },
+    {
+      "program": "loop_long",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[--..--]",
+      "frama_c": "[0..2147483647]"
+    },
+    {
+      "program": "nested_loops",
+      "configuration": "base",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[--..--]",
+      "frama_c": "[0..2147483647]"
+    },
+    {
+      "program": "nested_loops",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[--..--]",
+      "frama_c": "[0..2147483647]"
+    },
+    {
+      "program": "switch_in_loop",
+      "configuration": "base",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[--..--]",
+      "frama_c": "[0..2147483647]"
+    },
+    {
+      "program": "switch_in_loop",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[--..--]",
+      "frama_c": "[0..2147483647]"
+    },
+    {
+      "program": "call_in_loop",
+      "configuration": "base",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[--..--]",
+      "frama_c": "[0..2147483646]"
+    },
+    {
+      "program": "call_in_loop",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[--..--]",
+      "frama_c": "[0..2147483646]"
+    },
+    {
+      "program": "recursion_fact",
+      "configuration": "base",
+      "class": "alarm_class_only_in_frama_c",
+      "alarm_classes": [
+        1
+      ]
+    },
+    {
+      "program": "recursion_deep",
+      "configuration": "base",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "top",
+      "frama_c": "[-2147483647..2147483647]"
+    },
+    {
+      "program": "recursion_deep",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "top",
+      "frama_c": "[-2147483647..2147483647]"
+    },
+    {
+      "program": "oct_copy_shift",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[0..10]",
+      "frama_c": "[0..3]"
+    },
+    {
+      "program": "oct_two_counters",
+      "configuration": "base",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[--..--]",
+      "frama_c": "[0..2147483647]"
+    },
+    {
+      "program": "oct_two_counters",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[--..--]",
+      "frama_c": "[0..2147483647]"
+    },
+    {
+      "program": "oct_diff",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[-8..10]",
+      "frama_c": "[0..10]"
+    },
+    {
+      "program": "index_maybe_oob",
+      "configuration": "base",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "top",
+      "frama_c": "[1..1]"
+    },
+    {
+      "program": "index_maybe_oob",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "top",
+      "frama_c": "[1..1]"
+    },
+    {
+      "program": "uninit_maybe",
+      "configuration": "base",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "top",
+      "frama_c": "[1..1]"
+    },
+    {
+      "program": "uninit_maybe",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "top",
+      "frama_c": "[1..1]"
+    },
+    {
+      "program": "overflow_maybe",
+      "configuration": "base",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[-2147483648..2147483647]",
+      "frama_c": "[2147483645..2147483647]"
+    },
+    {
+      "program": "overflow_maybe",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[-2147483648..2147483647]",
+      "frama_c": "[2147483645..2147483647]"
+    },
+    {
+      "program": "snip_004",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[-10..8]",
+      "frama_c": "[-10..2]"
+    },
+    {
+      "program": "snip_012",
+      "configuration": "base",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "top",
+      "frama_c": "[0..2]"
+    },
+    {
+      "program": "snip_012",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "top",
+      "frama_c": "[0..2]"
+    },
+    {
+      "program": "snip_025",
+      "configuration": "base",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[-2147483648..2147483647]",
+      "frama_c": "[-2147483643..2147483647]"
+    },
+    {
+      "program": "snip_025",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[-2147483648..2147483647]",
+      "frama_c": "[-2147483643..2147483647]"
+    },
+    {
+      "program": "snip_035",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[-3..8]",
+      "frama_c": "[-1..6]"
+    },
+    {
+      "program": "snip_043",
+      "configuration": "base",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "top",
+      "frama_c": "[-11..-4]"
+    },
+    {
+      "program": "snip_043",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "top",
+      "frama_c": "[-11..-4]"
+    },
+    {
+      "program": "snip_048",
+      "configuration": "base",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "top",
+      "frama_c": "[-1..-1]"
+    },
+    {
+      "program": "snip_048",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "top",
+      "frama_c": "[-1..-1]"
+    },
+    {
+      "program": "snip_053",
+      "configuration": "base",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[2..5]",
+      "frama_c": "[2..4]"
+    },
+    {
+      "program": "snip_053",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[2..5]",
+      "frama_c": "[2..4]"
+    },
+    {
+      "program": "snip_061",
+      "configuration": "base",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "top",
+      "frama_c": "[-1..-1]"
+    },
+    {
+      "program": "snip_061",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "top",
+      "frama_c": "[-1..-1]"
+    },
+    {
+      "program": "snip_083",
+      "configuration": "base",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[-2147483648..2147483647]",
+      "frama_c": "[-6..2147483645]"
+    },
+    {
+      "program": "snip_083",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[-2147483648..2147483647]",
+      "frama_c": "[-6..2147483645]"
+    },
+    {
+      "program": "snip_099",
+      "configuration": "base",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[-2147483648..2147483647]",
+      "frama_c": "[-2147483647..11]"
+    },
+    {
+      "program": "snip_099",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[-2147483648..2147483647]",
+      "frama_c": "[-2147483647..11]"
+    },
+    {
+      "program": "snip_104",
+      "configuration": "base",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[--..--]",
+      "frama_c": "[0..2147483646]"
+    },
+    {
+      "program": "snip_104",
+      "configuration": "oct",
+      "class": "precision_gap_of_rich_engine_core",
+      "rich_engine_core": "[--..--]",
+      "frama_c": "[0..2147483646]"
+    }
+  ],
+  "known_bugs": [],
+  "documented_preconditions": [],
+  "failures": [],
+  "oracle_programs": [
+    {
+      "id": 1,
+      "name": "const",
+      "inputs": 1,
+      "rich_engine_core": "[7..7]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[7..7]",
+      "frama_c_eva_octagon": "[7..7]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[7..7]"
+    },
+    {
+      "id": 2,
+      "name": "local_int",
+      "inputs": 1,
+      "rich_engine_core": "[12..12]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[12..12]",
+      "frama_c_eva_octagon": "[12..12]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[12..12]"
+    },
+    {
+      "id": 3,
+      "name": "local_u8_wrap",
+      "inputs": 1,
+      "rich_engine_core": "[44..44]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[44..44]",
+      "frama_c_eva_octagon": "[44..44]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[44..44]"
+    },
+    {
+      "id": 4,
+      "name": "local_i8_sign",
+      "inputs": 1,
+      "rich_engine_core": "[-56..-56]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[-56..-56]",
+      "frama_c_eva_octagon": "[-56..-56]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[-56..-56]"
+    },
+    {
+      "id": 5,
+      "name": "local_i16",
+      "inputs": 1,
+      "rich_engine_core": "[-2..-2]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[-2..-2]",
+      "frama_c_eva_octagon": "[-2..-2]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[-2..-2]"
+    },
+    {
+      "id": 6,
+      "name": "local_i64",
+      "inputs": 1,
+      "rich_engine_core": "[5..5]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[5..5]",
+      "frama_c_eva_octagon": "[5..5]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[5..5]"
+    },
+    {
+      "id": 7,
+      "name": "local_u32",
+      "inputs": 1,
+      "rich_engine_core": "[1..1]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[1..1]",
+      "frama_c_eva_octagon": "[1..1]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[1..1]"
+    },
+    {
+      "id": 8,
+      "name": "double_cell",
+      "inputs": 1,
+      "rich_engine_core": "[7..7]",
+      "defined": true,
+      "rich_alarm_classes": [
+        7
+      ],
+      "frama_c_eva": "[7..7]",
+      "frama_c_eva_octagon": "[7..7]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "top"
+    },
+    {
+      "id": 9,
+      "name": "double_arg",
+      "inputs": 5,
+      "rich_engine_core": "[1..3]",
+      "defined": true,
+      "rich_alarm_classes": [
+        7
+      ],
+      "frama_c_eva": "[1..3]",
+      "frama_c_eva_octagon": "[1..3]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "top"
+    },
+    {
+      "id": 10,
+      "name": "union_sign",
+      "inputs": 1,
+      "rich_engine_core": "[1..1]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[1..1]",
+      "frama_c_eva_octagon": "[1..1]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "unsupported: composite"
+    },
+    {
+      "id": 11,
+      "name": "ptr_local",
+      "inputs": 1,
+      "rich_engine_core": "[9..9]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[9..9]",
+      "frama_c_eva_octagon": "[9..9]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[9..9]"
+    },
+    {
+      "id": 12,
+      "name": "ptr_in_cell",
+      "inputs": 1,
+      "rich_engine_core": "[11..11]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[11..11]",
+      "frama_c_eva_octagon": "[11..11]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "top"
+    },
+    {
+      "id": 13,
+      "name": "ptr_in_struct",
+      "inputs": 1,
+      "rich_engine_core": "[5..5]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[5..5]",
+      "frama_c_eva_octagon": "[5..5]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "unsupported: composite"
+    },
+    {
+      "id": 14,
+      "name": "struct_double_field",
+      "inputs": 1,
+      "rich_engine_core": "[8..8]",
+      "defined": true,
+      "rich_alarm_classes": [
+        7
+      ],
+      "frama_c_eva": "[8..8]",
+      "frama_c_eva_octagon": "[8..8]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "unsupported: composite"
+    },
+    {
+      "id": 15,
+      "name": "nested_struct",
+      "inputs": 1,
+      "rich_engine_core": "[30..30]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[30..30]",
+      "frama_c_eva_octagon": "[30..30]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "unsupported: composite"
+    },
+    {
+      "id": 16,
+      "name": "ptr_select",
+      "inputs": 2,
+      "rich_engine_core": "[3..4]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[3..4]",
+      "frama_c_eva_octagon": "[3..4]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[3..4]"
+    },
+    {
+      "id": 17,
+      "name": "ptr_weak_update",
+      "inputs": 2,
+      "rich_engine_core": "[3..9]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[3..9]",
+      "frama_c_eva_octagon": "[3..9]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[3..9]"
+    },
+    {
+      "id": 18,
+      "name": "array_const_index",
+      "inputs": 1,
+      "rich_engine_core": "[6..6]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[6..6]",
+      "frama_c_eva_octagon": "[6..6]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[6..6]"
+    },
+    {
+      "id": 19,
+      "name": "array_loop_fill",
+      "inputs": 1,
+      "rich_engine_core": "top",
+      "defined": false,
+      "rich_alarm_classes": [
+        5,
+        6
+      ],
+      "frama_c_eva": "[0..6]",
+      "frama_c_eva_octagon": "[0..6]",
+      "frama_c_alarm_classes": [
+        5
+      ],
+      "engine_core": "top"
+    },
+    {
+      "id": 20,
+      "name": "array_ptr_walk",
+      "inputs": 1,
+      "rich_engine_core": "top",
+      "defined": true,
+      "rich_alarm_classes": [
+        1,
+        4,
+        5,
+        6,
+        9
+      ],
+      "frama_c_eva": "[0..2147483647]",
+      "frama_c_eva_octagon": "[0..2147483647]",
+      "frama_c_alarm_classes": [
+        1,
+        5
+      ],
+      "engine_core": "top"
+    },
+    {
+      "id": 21,
+      "name": "psub_same_array",
+      "inputs": 1,
+      "rich_engine_core": "[5..5]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[5..5]",
+      "frama_c_eva_octagon": "[5..5]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "top"
+    },
+    {
+      "id": 22,
+      "name": "psub_range",
+      "inputs": 4,
+      "rich_engine_core": "[2..5]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[2..5]",
+      "frama_c_eva_octagon": "[2..5]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "top"
+    },
+    {
+      "id": 23,
+      "name": "pcmp_lt_same_array",
+      "inputs": 1,
+      "rich_engine_core": "[1..1]",
+      "defined": true,
+      "rich_alarm_classes": [
+        9
+      ],
+      "frama_c_eva": "[1..1]",
+      "frama_c_eva_octagon": "[1..1]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[0..1]"
+    },
+    {
+      "id": 24,
+      "name": "pcmp_eq_distinct",
+      "inputs": 1,
+      "rich_engine_core": "[0..0]",
+      "defined": true,
+      "rich_alarm_classes": [
+        9
+      ],
+      "frama_c_eva": "[0..0]",
+      "frama_c_eva_octagon": "[0..0]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[0..1]"
+    },
+    {
+      "id": 25,
+      "name": "pcmp_ne_same",
+      "inputs": 1,
+      "rich_engine_core": "[0..0]",
+      "defined": true,
+      "rich_alarm_classes": [
+        9
+      ],
+      "frama_c_eva": "[0..0]",
+      "frama_c_eva_octagon": "[0..0]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[0..1]"
+    },
+    {
+      "id": 26,
+      "name": "pcmp_null",
+      "inputs": 1,
+      "rich_engine_core": "[0..1]",
+      "defined": true,
+      "rich_alarm_classes": [
+        9
+      ],
+      "frama_c_eva": "[1..1]",
+      "frama_c_eva_octagon": "[1..1]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[0..1]"
+    },
+    {
+      "id": 27,
+      "name": "pcmp_guard",
+      "inputs": 7,
+      "rich_engine_core": "[-2147483648..2147483647]",
+      "defined": true,
+      "rich_alarm_classes": [
+        9
+      ],
+      "frama_c_eva": "[0..3]",
+      "frama_c_eva_octagon": "[0..3]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "top"
+    },
+    {
+      "id": 28,
+      "name": "if_join",
+      "inputs": 10,
+      "rich_engine_core": "[1..2]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[1..2]",
+      "frama_c_eva_octagon": "[1..2]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[1..2]"
+    },
+    {
+      "id": 29,
+      "name": "while_count",
+      "inputs": 1,
+      "rich_engine_core": "[10..10]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[10..10]",
+      "frama_c_eva_octagon": "[10..10]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[10..10]"
+    },
+    {
+      "id": 30,
+      "name": "dowhile",
+      "inputs": 1,
+      "rich_engine_core": "[5..5]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[5..5]",
+      "frama_c_eva_octagon": "[5..5]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[5..5]"
+    },
+    {
+      "id": 31,
+      "name": "for_sum",
+      "inputs": 1,
+      "rich_engine_core": "[--..--]",
+      "defined": true,
+      "rich_alarm_classes": [
+        1
+      ],
+      "frama_c_eva": "[0..2147483647]",
+      "frama_c_eva_octagon": "[3..2147483647]",
+      "frama_c_alarm_classes": [
+        1
+      ],
+      "engine_core": "[-2147483648..2147483647]"
+    },
+    {
+      "id": 32,
+      "name": "loop_break",
+      "inputs": 1,
+      "rich_engine_core": "[3..3]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[3..3]",
+      "frama_c_eva_octagon": "[3..3]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[0..3]"
+    },
+    {
+      "id": 33,
+      "name": "loop_continue",
+      "inputs": 1,
+      "rich_engine_core": "[--..--]",
+      "defined": true,
+      "rich_alarm_classes": [
+        1
+      ],
+      "frama_c_eva": "[0..2147483647]",
+      "frama_c_eva_octagon": "[0..2147483647]",
+      "frama_c_alarm_classes": [
+        1
+      ],
+      "engine_core": "[--..--]"
+    },
+    {
+      "id": 34,
+      "name": "loop_long",
+      "inputs": 4,
+      "rich_engine_core": "[--..--]",
+      "defined": true,
+      "rich_alarm_classes": [
+        1
+      ],
+      "frama_c_eva": "[0..2147483647]",
+      "frama_c_eva_octagon": "[0..2147483647]",
+      "frama_c_alarm_classes": [
+        1
+      ],
+      "engine_core": "[-2147483648..2147483647]"
+    },
+    {
+      "id": 35,
+      "name": "nested_loops",
+      "inputs": 1,
+      "rich_engine_core": "[--..--]",
+      "defined": true,
+      "rich_alarm_classes": [
+        1
+      ],
+      "frama_c_eva": "[0..2147483647]",
+      "frama_c_eva_octagon": "[0..2147483647]",
+      "frama_c_alarm_classes": [
+        1
+      ],
+      "engine_core": "[-2147483648..2147483647]"
+    },
+    {
+      "id": 36,
+      "name": "switch_all",
+      "inputs": 4,
+      "rich_engine_core": "[10..40]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[10..40]",
+      "frama_c_eva_octagon": "[10..40]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "unsupported: switch"
+    },
+    {
+      "id": 37,
+      "name": "switch_low",
+      "inputs": 2,
+      "rich_engine_core": "[10..30]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[10..30]",
+      "frama_c_eva_octagon": "[10..30]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "unsupported: switch"
+    },
+    {
+      "id": 38,
+      "name": "switch_default_only",
+      "inputs": 5,
+      "rich_engine_core": "[40..40]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[40..40]",
+      "frama_c_eva_octagon": "[40..40]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "unsupported: switch"
+    },
+    {
+      "id": 39,
+      "name": "switch_no_default",
+      "inputs": 6,
+      "rich_engine_core": "[1..7]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[1..7]",
+      "frama_c_eva_octagon": "[1..7]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "unsupported: switch"
+    },
+    {
+      "id": 40,
+      "name": "switch_in_loop",
+      "inputs": 1,
+      "rich_engine_core": "[--..--]",
+      "defined": true,
+      "rich_alarm_classes": [
+        1
+      ],
+      "frama_c_eva": "[0..2147483647]",
+      "frama_c_eva_octagon": "[0..2147483647]",
+      "frama_c_alarm_classes": [
+        1
+      ],
+      "engine_core": "unsupported: switch"
+    },
+    {
+      "id": 41,
+      "name": "switch_return",
+      "inputs": 3,
+      "rich_engine_core": "[5..7]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[5..7]",
+      "frama_c_eva_octagon": "[5..7]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "unsupported: switch"
+    },
+    {
+      "id": 42,
+      "name": "call_add",
+      "inputs": 1,
+      "rich_engine_core": "[5..5]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[5..5]",
+      "frama_c_eva_octagon": "[5..5]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "unsupported: call"
+    },
+    {
+      "id": 43,
+      "name": "call_range",
+      "inputs": 5,
+      "rich_engine_core": "[1..9]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[1..9]",
+      "frama_c_eva_octagon": "[1..9]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "unsupported: call"
+    },
+    {
+      "id": 44,
+      "name": "call_out_param",
+      "inputs": 1,
+      "rich_engine_core": "[42..42]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[42..42]",
+      "frama_c_eva_octagon": "[42..42]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "unsupported: call"
+    },
+    {
+      "id": 45,
+      "name": "call_nested",
+      "inputs": 4,
+      "rich_engine_core": "[2..8]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[2..8]",
+      "frama_c_eva_octagon": "[2..8]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "unsupported: call"
+    },
+    {
+      "id": 46,
+      "name": "call_twice",
+      "inputs": 1,
+      "rich_engine_core": "[7..7]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[7..7]",
+      "frama_c_eva_octagon": "[7..7]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "unsupported: call"
+    },
+    {
+      "id": 47,
+      "name": "call_callee_locals",
+      "inputs": 1,
+      "rich_engine_core": "[5..5]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[5..5]",
+      "frama_c_eva_octagon": "[5..5]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "unsupported: call"
+    },
+    {
+      "id": 48,
+      "name": "call_struct_ptr",
+      "inputs": 1,
+      "rich_engine_core": "[7..7]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[7..7]",
+      "frama_c_eva_octagon": "[7..7]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "unsupported: call"
+    },
+    {
+      "id": 49,
+      "name": "call_in_loop",
+      "inputs": 1,
+      "rich_engine_core": "[--..--]",
+      "defined": true,
+      "rich_alarm_classes": [
+        1
+      ],
+      "frama_c_eva": "[0..2147483646]",
+      "frama_c_eva_octagon": "[0..2147483646]",
+      "frama_c_alarm_classes": [
+        1
+      ],
+      "engine_core": "unsupported: call"
+    },
+    {
+      "id": 50,
+      "name": "recursion_fact",
+      "inputs": 6,
+      "rich_engine_core": "[1..120]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[-2147483648..2147483647]",
+      "frama_c_eva_octagon": "[-2147483648..2147483647]",
+      "frama_c_alarm_classes": [
+        1
+      ],
+      "engine_core": "unsupported: call"
+    },
+    {
+      "id": 51,
+      "name": "recursion_deep",
+      "inputs": 4,
+      "rich_engine_core": "top",
+      "defined": true,
+      "rich_alarm_classes": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "frama_c_eva": "[-2147483647..2147483647]",
+      "frama_c_eva_octagon": "[-2147483647..2147483647]",
+      "frama_c_alarm_classes": [
+        1
+      ],
+      "engine_core": "unsupported: call"
+    },
+    {
+      "id": 52,
+      "name": "oct_guard_lt",
+      "inputs": 121,
+      "rich_engine_core": "[0..4]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[0..9]",
+      "frama_c_eva_octagon": "[0..4]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[0..9]"
+    },
+    {
+      "id": 53,
+      "name": "oct_copy_shift",
+      "inputs": 11,
+      "rich_engine_core": "[0..10]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[0..10]",
+      "frama_c_eva_octagon": "[0..3]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[0..10]"
+    },
+    {
+      "id": 54,
+      "name": "oct_two_counters",
+      "inputs": 1,
+      "rich_engine_core": "[--..--]",
+      "defined": true,
+      "rich_alarm_classes": [
+        1
+      ],
+      "frama_c_eva": "[0..2147483647]",
+      "frama_c_eva_octagon": "[0..2147483647]",
+      "frama_c_alarm_classes": [
+        1
+      ],
+      "engine_core": "[-2147483648..2147483647]"
+    },
+    {
+      "id": 55,
+      "name": "oct_diff",
+      "inputs": 121,
+      "rich_engine_core": "[-8..10]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[-8..10]",
+      "frama_c_eva_octagon": "[0..10]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[-9..10]"
+    },
+    {
+      "id": 56,
+      "name": "div_safe",
+      "inputs": 4,
+      "rich_engine_core": "[3..12]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[3..12]",
+      "frama_c_eva_octagon": "[3..12]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[3..12]"
+    },
+    {
+      "id": 57,
+      "name": "div_maybe_zero",
+      "inputs": 3,
+      "rich_engine_core": "[4..12]",
+      "defined": true,
+      "rich_alarm_classes": [
+        0
+      ],
+      "frama_c_eva": "[4..12]",
+      "frama_c_eva_octagon": "[4..12]",
+      "frama_c_alarm_classes": [
+        0
+      ],
+      "engine_core": "[4..12]"
+    },
+    {
+      "id": 58,
+      "name": "mod_shift",
+      "inputs": 8,
+      "rich_engine_core": "[0..30]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[0..30]",
+      "frama_c_eva_octagon": "[0..30]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[0..30]"
+    },
+    {
+      "id": 59,
+      "name": "bitand",
+      "inputs": 16,
+      "rich_engine_core": "[0..6]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[0..6]",
+      "frama_c_eva_octagon": "[0..6]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[0..6]"
+    },
+    {
+      "id": 60,
+      "name": "neg_cast",
+      "inputs": 6,
+      "rich_engine_core": "[-5..0]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[-5..0]",
+      "frama_c_eva_octagon": "[-5..0]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[-5..0]"
+    },
+    {
+      "id": 61,
+      "name": "index_maybe_oob",
+      "inputs": 4,
+      "rich_engine_core": "top",
+      "defined": false,
+      "rich_alarm_classes": [
+        4,
+        5,
+        6
+      ],
+      "frama_c_eva": "[1..1]",
+      "frama_c_eva_octagon": "[1..1]",
+      "frama_c_alarm_classes": [
+        4,
+        5
+      ],
+      "engine_core": "top"
+    },
+    {
+      "id": 62,
+      "name": "uninit_maybe",
+      "inputs": 2,
+      "rich_engine_core": "top",
+      "defined": false,
+      "rich_alarm_classes": [
+        5,
+        6
+      ],
+      "frama_c_eva": "[1..1]",
+      "frama_c_eva_octagon": "[1..1]",
+      "frama_c_alarm_classes": [
+        5
+      ],
+      "engine_core": "top"
+    },
+    {
+      "id": 63,
+      "name": "overflow_maybe",
+      "inputs": 3,
+      "rich_engine_core": "[-2147483648..2147483647]",
+      "defined": true,
+      "rich_alarm_classes": [
+        1
+      ],
+      "frama_c_eva": "[2147483645..2147483647]",
+      "frama_c_eva_octagon": "[2147483645..2147483647]",
+      "frama_c_alarm_classes": [
+        1
+      ],
+      "engine_core": "[-2147483648..2147483647]"
+    }
+  ]
+}

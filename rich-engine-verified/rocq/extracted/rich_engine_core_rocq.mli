@@ -3028,6 +3028,8 @@ val cond_dead : bool -> type0 -> cval -> bool
 
 val red_tm : actx -> bool -> expr -> temp_map -> temp_map option
 
+val push_e : expr -> temp_map -> oct_state -> oct_state
+
 val guard_push : expr -> temp_map -> oct_state -> oct_state
 
 val pull_list : temp_map -> oct_state -> temp_map -> temp_map

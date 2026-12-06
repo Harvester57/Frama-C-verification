@@ -12895,17 +12895,18 @@ let red_tm ax b a tm =
   | ASBottom -> None
   | ASState (tm', _, _) -> Some (if ts_wf_temps_b tm' then tm' else tm)
 
+(** val push_e : expr -> temp_map -> oct_state -> oct_state **)
+
+let push_e a tm oc =
+  match a with
+  | Etempvar (x, _) -> op_push x tm oc
+  | _ -> oc
+
 (** val guard_push : expr -> temp_map -> oct_state -> oct_state **)
 
 let guard_push a tm oc =
   match a with
-  | Ebinop (_, e, e0, _) ->
-    (match e with
-     | Etempvar (x, _) ->
-       (match e0 with
-        | Etempvar (y, _) -> op_push y tm (op_push x tm oc)
-        | _ -> oc)
-     | _ -> oc)
+  | Ebinop (_, a1, a2, _) -> push_e a2 tm (push_e a1 tm oc)
   | _ -> oc
 
 (** val pull_list : temp_map -> oct_state -> temp_map -> temp_map **)

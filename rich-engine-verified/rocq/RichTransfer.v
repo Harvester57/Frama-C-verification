@@ -593,29 +593,48 @@ Proof.
   destruct (TransferStmt.ts_wf_temps_b t1); [exact (proj1 Gs) | exact G].
 Qed.
 
-Definition guard_push (a : expr) (tm : temp_map) (oc : oct) : oct :=
+Definition push_e (a : expr) (tm : temp_map) (oc : oct) : oct :=
   match a with
-  | Ebinop _ (Etempvar x _) (Etempvar y _) _ => op_push y tm (op_push x tm oc)
+  | Etempvar x _ => op_push x tm oc
   | _ => oc
   end.
 
+(** The intervals of the temporaries compared by a guard (already reduced
+    by the value component) are pushed into the octagon. *)
+Definition guard_push (a : expr) (tm : temp_map) (oc : oct) : oct :=
+  match a with
+  | Ebinop _ a1 a2 _ => push_e a2 tm (push_e a1 tm oc)
+  | _ => oc
+  end.
+
+Lemma push_e_wf : forall a tm oc, wf_oct oc -> wf_oct (push_e a tm oc).
+Proof.
+  intros a tm oc W. destruct a; try exact W. cbn [push_e]. apply op_push_wf. exact W.
+Qed.
+
+Lemma push_e_sound : forall ge e le m a v tm oc,
+  wf_oct oc -> gamma_temps tm le -> goct oc le -> eval_expr ge e le m a v ->
+  goct (push_e a tm oc) le.
+Proof.
+  intros ge e le m a v tm oc W Gt G Ev. destruct a; try exact G. cbn [push_e].
+  pose proof (eval_tempvar_inv _ _ _ _ _ _ _ Ev) as Hx.
+  eapply op_push_sound; [exact W | exact Gt | exact G | exact Hx].
+Qed.
+
 Lemma guard_push_wf : forall a tm oc, wf_oct oc -> wf_oct (guard_push a tm oc).
 Proof.
-  intros a tm oc W. destruct a; try exact W. destruct a1; try exact W.
-  destruct a2; try exact W. cbn [guard_push]. apply op_push_wf. apply op_push_wf. exact W.
+  intros a tm oc W. destruct a; try exact W. cbn [guard_push].
+  apply push_e_wf. apply push_e_wf. exact W.
 Qed.
 
 Lemma guard_push_sound : forall ge e le m a v tm oc,
   wf_oct oc -> gamma_temps tm le -> goct oc le -> eval_expr ge e le m a v ->
   goct (guard_push a tm oc) le.
 Proof.
-  intros ge e le m a v tm oc W Gt G Ev. destruct a; try exact G. destruct a1; try exact G.
-  destruct a2; try exact G. cbn [guard_push].
+  intros ge e le m a v tm oc W Gt G Ev. destruct a; try exact G. cbn [guard_push].
   destruct (eval_binop_inv _ _ _ _ _ _ _ _ _ Ev) as (v1 & v2 & E1 & E2 & _).
-  pose proof (eval_tempvar_inv _ _ _ _ _ _ _ E1) as Hx.
-  pose proof (eval_tempvar_inv _ _ _ _ _ _ _ E2) as Hy.
-  eapply op_push_sound; [apply op_push_wf; exact W | exact Gt | | exact Hy].
-  eapply op_push_sound; [exact W | exact Gt | exact G | exact Hx].
+  eapply push_e_sound; [apply push_e_wf; exact W | exact Gt | | exact E2].
+  eapply push_e_sound; [exact W | exact Gt | exact G | exact E1].
 Qed.
 
 Fixpoint pull_list (l : temp_map) (oc : oct) (tm : temp_map) : temp_map :=
