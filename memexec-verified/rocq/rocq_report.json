@@ -1,0 +1,343 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates": [
+    "source_hygiene",
+    "clean_build",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 27.894,
+  "memexec_build_warning_count": 1,
+  "admitted_count": 0,
+  "zero_custom_axioms": true,
+  "zero_axioms_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "zero_float_primitives": true,
+  "zarith_shim_sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
+  "extraction_identical_to_committed": true,
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_sha256": {
+    "extracted/memexec_core_rocq.ml": "0e100b28aa443ac2071f86b92bb52ec9f32d9e0c56c13571ea9e40fe8680ea17",
+    "extracted/memexec_core_rocq.mli": "115c4767f0f7a51776e771ce7e62fa2f717943f327f21ea84c976d9bd783d3ab"
+  },
+  "extracted_files": [
+    "extracted/memexec_core_rocq.ml",
+    "extracted/memexec_core_rocq.mli",
+    "zarith_shim.ml"
+  ],
+  "exported_operations_count": 34,
+  "theorem_count": 76,
+  "lemma_count": 45,
+  "total_proved_statements": 121,
+  "theorems_by_file": {
+    "MemExecContract.v": 8,
+    "MemExecCache.v": 11,
+    "InoutRecursion.v": 19,
+    "MemExecApi.v": 11,
+    "MemExecCompCertBridge.v": 14,
+    "NegativeWitnesses.v": 13,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "MemExecContract.v": 13,
+    "MemExecCache.v": 9,
+    "InoutRecursion.v": 6,
+    "MemExecApi.v": 10,
+    "MemExecCompCertBridge.v": 7,
+    "NegativeWitnesses.v": 0,
+    "Extract.v": 0
+  },
+  "loc_by_file": {
+    "MemExecContract.v": 513,
+    "MemExecCache.v": 821,
+    "InoutRecursion.v": 658,
+    "MemExecApi.v": 744,
+    "MemExecCompCertBridge.v": 650,
+    "NegativeWitnesses.v": 213,
+    "Extract.v": 300
+  },
+  "assumptions_checked": 76,
+  "closed_under_global_context_count": 62,
+  "stdlib_reals_only_count": 10,
+  "stdlib_reals_and_compcert_count": 4,
+  "closed_under_global_context_theorems": [
+    "MemExecContract.sure_write_implies_frame_separated",
+    "MemExecContract.bsl_is_included_sound",
+    "MemExecContract.bsl_join_included_iff",
+    "MemExecContract.prod_filter_sound",
+    "MemExecContract.prod_reuse_sound",
+    "MemExecContract.product_relate_filter_closed_sound",
+    "MemExecContract.product_memexec_contract_preserved",
+    "MemExecContract.product_one_step_relate_insufficient",
+    "MemExecCache.diff_base_full_zone_sorted",
+    "MemExecCache.diff_base_full_zone_subset",
+    "MemExecCache.diff_base_full_zone_keeps_variable",
+    "MemExecCache.diff_base_full_zone_removes_only_full_known",
+    "MemExecCache.expand_inputs_wf",
+    "MemExecCache.expand_inputs_sound_closed",
+    "MemExecCache.expand_inputs_exceeded_returns_top",
+    "MemExecCache.reuse_preserves_partition_keys",
+    "MemExecCache.memexec_cache_replay_sound",
+    "MemExecCache.store_computed_call_preserves_cache_sound",
+    "MemExecCache.memexec_cache_replay_sound_sure_outputs",
+    "InoutRecursion.acc_wf_bottom",
+    "InoutRecursion.acc_wf_join",
+    "InoutRecursion.acc_is_bottom_sound",
+    "InoutRecursion.acc_is_included_refl",
+    "InoutRecursion.acc_is_included_sound",
+    "InoutRecursion.acc_join_lub_l",
+    "InoutRecursion.acc_join_lub_r",
+    "InoutRecursion.acc_mk_filter_wf",
+    "InoutRecursion.acc_mk_filter_sound",
+    "InoutRecursion.acc_keep_globals_only_sound",
+    "InoutRecursion.stmt_access_overapprox_sound",
+    "InoutRecursion.use_spec_consistent_with_target",
+    "InoutRecursion.recursion_depth_forces_spec",
+    "InoutRecursion.merge_status_partial_absorbs",
+    "InoutRecursion.rec_revert_involutive",
+    "InoutRecursion.rec_subst_revert_id",
+    "InoutRecursion.recursion_frame_push_pop_pointer_alias_sound",
+    "InoutRecursion.bounded_rec_unroll_sound",
+    "InoutRecursion.recursion_modified_zone_revert_sound",
+    "MemExecApi.vm_memexec_contract",
+    "MemExecApi.rs_memexec_contract",
+    "MemExecApi.api_diff_base_full_zone_sound",
+    "MemExecApi.api_expand_relations_prod_closed",
+    "MemExecApi.api_reuse_call_prod_sound",
+    "MemExecApi.api_acc_join_sound",
+    "MemExecApi.api_stmt_access_sound",
+    "MemExecApi.api_rec_finalize_mem_sound",
+    "MemExecApi.api_rec_finalize_oct_fixed_kills_reverted",
+    "MemExecApi.api_taint_memexec_store_fixed_keeps_acsl",
+    "MemExecApi.api_rec_finalize_taint_fixed_preserves_caller_taint",
+    "NegativeWitnesses.refute_octagons_recursive_finalize_modified",
+    "NegativeWitnesses.companion_octagons_recursive_finalize_bottom",
+    "NegativeWitnesses.fixed_octagons_recursive_finalize_modified_satisfies_spec",
+    "NegativeWitnesses.refute_taint_recursive_unscope_drops_caller_taint",
+    "NegativeWitnesses.fixed_taint_recursive_unscope_drops_caller_taint_satisfies_spec",
+    "NegativeWitnesses.refute_taint_memexec_acsl_taint_dropped",
+    "NegativeWitnesses.fixed_taint_memexec_acsl_taint_dropped_satisfies_spec",
+    "NegativeWitnesses.refute_omitting_relate_closure",
+    "NegativeWitnesses.fixed_omitting_relate_closure_satisfies_spec",
+    "NegativeWitnesses.refute_omitting_output_invalidation_reuse",
+    "NegativeWitnesses.fixed_omitting_output_invalidation_reuse_satisfies_spec",
+    "NegativeWitnesses.refute_dropping_caller_frame_ptr_writes",
+    "NegativeWitnesses.fixed_dropping_caller_frame_ptr_writes_satisfies_spec"
+  ],
+  "stdlib_reals_only_theorems": [
+    "MemExecCompCertBridge.mem_agree_on_refl",
+    "MemExecCompCertBridge.mem_agree_on_sym",
+    "MemExecCompCertBridge.mem_agree_on_trans",
+    "MemExecCompCertBridge.mem_load_store_other_block",
+    "MemExecCompCertBridge.mem_store_preserves_outside",
+    "MemExecCompCertBridge.mem_store_agree_on_same",
+    "MemExecCompCertBridge.patch_mem_blocks_exists",
+    "MemExecCompCertBridge.eval_expr_lvalue_mem_agree",
+    "MemExecCompCertBridge.eval_expr_mem_agree",
+    "MemExecCompCertBridge.eval_lvalue_mem_agree"
+  ],
+  "stdlib_reals_and_compcert_theorems": [
+    "MemExecCompCertBridge.eval_funcall_sassign_frame_separated",
+    "MemExecCompCertBridge.clight_memexec_eval_funcall_sound",
+    "MemExecCompCertBridge.clight_worked_cached_call_sound",
+    "MemExecCompCertBridge.clight_worked_program_terminates_sound"
+  ],
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "upstream_compcert_parameters": [
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem"
+  ],
+  "assumption_file_max_class": {
+    "MemExecContract.v": "closed",
+    "MemExecCache.v": "closed",
+    "InoutRecursion.v": "closed",
+    "MemExecApi.v": "closed",
+    "NegativeWitnesses.v": "closed",
+    "MemExecCompCertBridge.v": "reals_compcert"
+  },
+  "assumption_class_counts_by_file": {
+    "MemExecContract.v": {
+      "closed": 8,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "MemExecCache.v": {
+      "closed": 11,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "InoutRecursion.v": {
+      "closed": 19,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "MemExecApi.v": {
+      "closed": 11,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "NegativeWitnesses.v": {
+      "closed": 13,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "MemExecCompCertBridge.v": {
+      "closed": 0,
+      "reals": 10,
+      "reals_compcert": 4
+    }
+  },
+  "unexpected_axioms": [],
+  "negative_witness_count": 6,
+  "negative_witness_classes": [
+    "bug",
+    "design"
+  ],
+  "negative_witness_ids_by_class": {
+    "bug": [
+      "bug_octagons_recursive_finalize_modified",
+      "bug_taint_recursive_unscope_drops_caller_taint",
+      "bug_taint_memexec_acsl_taint_dropped"
+    ],
+    "design": [
+      "design_omitting_relate_closure",
+      "design_omitting_output_invalidation_reuse",
+      "design_dropping_caller_frame_ptr_writes"
+    ]
+  },
+  "negative_witnesses": [
+    {
+      "id": "bug_octagons_recursive_finalize_modified",
+      "stem": "octagons_recursive_finalize_modified",
+      "classification": "bug",
+      "upstream_lines": "octagons.ml:1828-1830",
+      "diff_report_id": "live_oct_rec_finalize",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_octagons_recursive_finalize_modified"
+      ],
+      "fixed_theorems": [
+        "fixed_octagons_recursive_finalize_modified_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_taint_recursive_unscope_drops_caller_taint",
+      "stem": "taint_recursive_unscope_drops_caller_taint",
+      "classification": "bug",
+      "upstream_lines": "taint_domain.ml:476-488,544-548,773-775",
+      "diff_report_id": "live_taint_rec_unscope",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_taint_recursive_unscope_drops_caller_taint"
+      ],
+      "fixed_theorems": [
+        "fixed_taint_recursive_unscope_drops_caller_taint_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_taint_memexec_acsl_taint_dropped",
+      "stem": "taint_memexec_acsl_taint_dropped",
+      "classification": "bug",
+      "upstream_lines": "mem_exec.ml:183,217-232;taint_domain.ml:787-805",
+      "diff_report_id": "live_taint_memexec_acsl",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_taint_memexec_acsl_taint_dropped"
+      ],
+      "fixed_theorems": [
+        "fixed_taint_memexec_acsl_taint_dropped_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "design_omitting_relate_closure",
+      "stem": "omitting_relate_closure",
+      "classification": "design",
+      "upstream_lines": "mem_exec.ml:166-175",
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "refutations": [
+        "refute_omitting_relate_closure"
+      ],
+      "fixed_theorems": [
+        "fixed_omitting_relate_closure_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "design_omitting_output_invalidation_reuse",
+      "stem": "omitting_output_invalidation_reuse",
+      "classification": "design",
+      "upstream_lines": "octagons.ml:1892-1927",
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "refutations": [
+        "refute_omitting_output_invalidation_reuse"
+      ],
+      "fixed_theorems": [
+        "fixed_omitting_output_invalidation_reuse_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "design_dropping_caller_frame_ptr_writes",
+      "stem": "dropping_caller_frame_ptr_writes",
+      "classification": "design",
+      "upstream_lines": "recursion.ml:91-130",
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "refutations": [
+        "refute_dropping_caller_frame_ptr_writes"
+      ],
+      "fixed_theorems": [
+        "fixed_dropping_caller_frame_ptr_writes_satisfies_spec"
+      ],
+      "companions": []
+    }
+  ],
+  "diff_report": {
+    "present": true,
+    "status": "passed",
+    "oracle_programs": 42
+  },
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_clight_bigstep",
+    "upstream_reference": "coq-compcert.3.18 (ClightBigstep.eval_funcall & bigstep_program_terminates)",
+    "bridge_theorem_count": 14,
+    "bridge_lemma_count": 7,
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [
+      "IvalVerified",
+      "FvalVerified",
+      "OffsetmapVerified",
+      "CvalueVerified",
+      "ModelVerified"
+    ],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  }
+}
