@@ -299,6 +299,12 @@ let oracle : case list =
                asg (fld nv 2 (RTptr s102)) (addr (fld nv 1 s102));
                ret (add (fld (deref (fld nv 2 (RTptr s102))) 1 i32)
                       (fld (deref (fld nv 2 (RTptr s102))) 2 i32)) ]) ];
+    case "struct_copy" ~comps:[ c_s102 ] ~expect:(7, 7)
+      [ main
+          (seq
+             [ asg (fld (var s102 22) 1 i32) (ci 3); asg (fld (var s102 22) 2 i32) (ci 4);
+               asg (var s102 23) (var s102 22);
+               ret (add (fld (var s102 23) 1 i32) (fld (var s102 23) 2 i32)) ]) ];
     case "ptr_select" ~args:[ (0, 1) ] ~expect:(3, 4)
       [ main ~params:[ 1 ]
           (seq
@@ -345,6 +351,8 @@ let oracle : case list =
       [ main ~params:[ 1 ] (seq [ RSif (lt (t 1) (ci 5), set (t 2) (ci 1), set (t 2) (ci 2)); ret (t 2) ]) ];
     case "while_count" ~expect:(10, 10)
       [ main (seq [ set (t 2) (ci 0); RSwhile (lt (t 2) (ci 10), set (t 2) (add (t 2) (ci 1))); ret (t 2) ]) ];
+    case "loop_narrow_bound" ~expect:(50, 50)
+      [ main (seq [ set (t 2) (ci 0); RSwhile (lt (t 2) (ci 50), set (t 2) (add (t 2) (ci 1))); ret (t 2) ]) ];
     case "dowhile" ~expect:(5, 5)
       [ main (seq [ set (t 2) (ci 0); RSdowhile (lt (t 2) (ci 5), set (t 2) (add (t 2) (ci 1))); ret (t 2) ]) ];
     case "for_sum"
@@ -451,9 +459,27 @@ let oracle : case list =
              [ set (t 2) (ci 0); set (t 3) (ci 0);
                RSwhile (lt (t 2) (ci 50), seq [ set (t 2) (add (t 2) (ci 1)); set (t 3) (add (t 3) (ci 1)) ]);
                ret (t 3) ]) ];
-    case "oct_diff" ~args:[ (0, 10); (0, 10) ]
+    case "oct_diff" ~args:[ (0, 10); (0, 10) ] ~expect:(0, 10)
       [ main ~params:[ 1; 2 ]
           (seq [ set (t 3) (ci 0); RSif (lt (t 1) (t 2), set (t 3) (sub (t 2) (t 1)), RSskip); ret (t 3) ]) ];
+    case "oct_sub_const" ~args:[ (0, 10) ] ~expect:(3, 3)
+      [ main ~params:[ 1 ]
+          (seq
+             [ RSif (le (t 1) (ci 10), seq [ set (t 2) (add (t 1) (ci 3)); ret (sub (t 2) (t 1)) ], RSskip);
+               ret (ci 3) ]) ];
+    case "oct_loop_add_zero" ~args:[ (0, 10); (0, 10) ] ~expect:(0, 4)
+      [ main ~params:[ 1; 2 ]
+          (seq
+             [ set (t 3) (ci 0);
+               RSif
+                 ( lt (t 1) (t 2),
+                   seq
+                     [ RSwhile
+                         ( lt (t 3) (ci 3),
+                           seq [ set (t 1) (add (t 1) (ci 0)); set (t 3) (add (t 3) (ci 1)) ] );
+                       RSif (le (t 2) (ci 5), ret (t 1), RSskip) ],
+                   RSskip );
+               ret (ci 0) ]) ];
     (* --- arithmetic, alarms on excluded inputs --------------------------- *)
     case "div_safe" ~args:[ (1, 4) ] ~expect:(3, 12)
       [ main ~params:[ 1 ] (ret (div (ci 12) (t 1))) ];

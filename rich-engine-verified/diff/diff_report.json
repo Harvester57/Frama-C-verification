@@ -5,7 +5,7 @@
   "seed": 42,
   "random_cases": 120,
   "oracle": {
-    "programs": 63,
+    "programs": 67,
     "compilers": "gcc -O2, gcc -O0, clang -O2, clang -O0 (-std=c99 -Wall -Wextra -Werror), identical outputs"
   },
   "snippets": {
@@ -21,29 +21,32 @@
     "frama_c_octagon": "frama-c -no-unicode -kernel-verbose 0 -eva -warn-special-float none -warn-signed-overflow -no-warn-unsigned-overflow -eva-no-show-progress -eva-domains octagon -eva-octagon-through-calls"
   },
   "soundness": {
-    "concrete_results_checked": 1311,
+    "concrete_results_checked": 1445,
     "outside_rich_engine_core": 0,
     "outside_frama_c": 0
   },
   "precision_against_frama_c": {
     "eva": {
       "equal": 161,
-      "rich_engine_more_precise": 2,
-      "frama_c_more_precise": 20,
+      "rich_engine_more_precise": 7,
+      "frama_c_more_precise": 19,
       "incomparable": 0
     },
     "eva_octagon": {
-      "equal": 158,
-      "rich_engine_more_precise": 1,
-      "frama_c_more_precise": 24,
+      "equal": 162,
+      "rich_engine_more_precise": 3,
+      "frama_c_more_precise": 22,
       "incomparable": 0
     }
   },
   "programs_where_only_the_octagon_run_matches_rich_engine_core": [
-    "oct_guard_lt"
+    "oct_guard_lt",
+    "oct_diff",
+    "oct_sub_const",
+    "oct_loop_add_zero"
   ],
   "alarm_classes_against_frama_c": {
-    "same_or_no_alarm": 168,
+    "same_or_no_alarm": 172,
     "more_classes_in_rich_engine_core": 13,
     "rich_engine_core_all_alarms_fallback": 1,
     "class_only_in_frama_c": 1,
@@ -52,16 +55,16 @@
     ]
   },
   "precision_gains_over_engine_core": {
-    "programs": 183,
-    "not_expressible_in_engine_core": 84,
+    "programs": 187,
+    "not_expressible_in_engine_core": 85,
     "not_expressible_reasons": {
       "call": 48,
-      "composite": 4,
+      "composite": 5,
       "switch": 32
     },
-    "comparable": 99,
-    "equal": 85,
-    "rich_engine_more_precise": 14,
+    "comparable": 102,
+    "equal": 84,
+    "rich_engine_more_precise": 18,
     "engine_core_more_precise": 0,
     "incomparable": 0,
     "gains": [
@@ -91,6 +94,10 @@
       },
       {
         "program": "nested_struct",
+        "gain": "not expressible in Engine_core (composite)"
+      },
+      {
+        "program": "struct_copy",
         "gain": "not expressible in Engine_core (composite)"
       },
       {
@@ -178,12 +185,24 @@
         "gain": "not expressible in Engine_core (call)"
       },
       {
+        "program": "recursion_deep",
+        "gain": "not expressible in Engine_core (call)"
+      },
+      {
         "program": "oct_guard_lt",
         "gain": "[0..4] against [0..9]"
       },
       {
         "program": "oct_diff",
-        "gain": "[-8..10] against [-9..10]"
+        "gain": "[0..10] against [-9..10]"
+      },
+      {
+        "program": "oct_sub_const",
+        "gain": "[3..3] against [-7..13]"
+      },
+      {
+        "program": "oct_loop_add_zero",
+        "gain": "[0..4] against [0..9]"
       },
       {
         "program": "snip_001",
@@ -310,6 +329,10 @@
         "gain": "not expressible in Engine_core (call)"
       },
       {
+        "program": "snip_053",
+        "gain": "[2..4] against [2..5]"
+      },
+      {
         "program": "snip_056",
         "gain": "not expressible in Engine_core (call)"
       },
@@ -426,6 +449,10 @@
         "gain": "not expressible in Engine_core (call)"
       },
       {
+        "program": "snip_108",
+        "gain": "[3..5] against [1..7]"
+      },
+      {
         "program": "snip_110",
         "gain": "not expressible in Engine_core (call)"
       },
@@ -517,14 +544,14 @@
       "program": "for_sum",
       "configuration": "base",
       "class": "precision_gap_of_rich_engine_core",
-      "rich_engine_core": "[--..--]",
+      "rich_engine_core": "[-2147483648..2147483647]",
       "frama_c": "[0..2147483647]"
     },
     {
       "program": "for_sum",
       "configuration": "oct",
       "class": "precision_gap_of_rich_engine_core",
-      "rich_engine_core": "[--..--]",
+      "rich_engine_core": "[-2147483648..2147483647]",
       "frama_c": "[3..2147483647]"
     },
     {
@@ -545,28 +572,28 @@
       "program": "loop_long",
       "configuration": "base",
       "class": "precision_gap_of_rich_engine_core",
-      "rich_engine_core": "[--..--]",
+      "rich_engine_core": "[-2147483648..2147483647]",
       "frama_c": "[0..2147483647]"
     },
     {
       "program": "loop_long",
       "configuration": "oct",
       "class": "precision_gap_of_rich_engine_core",
-      "rich_engine_core": "[--..--]",
+      "rich_engine_core": "[-2147483648..2147483647]",
       "frama_c": "[0..2147483647]"
     },
     {
       "program": "nested_loops",
       "configuration": "base",
       "class": "precision_gap_of_rich_engine_core",
-      "rich_engine_core": "[--..--]",
+      "rich_engine_core": "[-2147483648..2147483647]",
       "frama_c": "[0..2147483647]"
     },
     {
       "program": "nested_loops",
       "configuration": "oct",
       "class": "precision_gap_of_rich_engine_core",
-      "rich_engine_core": "[--..--]",
+      "rich_engine_core": "[-2147483648..2147483647]",
       "frama_c": "[0..2147483647]"
     },
     {
@@ -587,14 +614,14 @@
       "program": "call_in_loop",
       "configuration": "base",
       "class": "precision_gap_of_rich_engine_core",
-      "rich_engine_core": "[--..--]",
+      "rich_engine_core": "[-2147483648..2147483647]",
       "frama_c": "[0..2147483646]"
     },
     {
       "program": "call_in_loop",
       "configuration": "oct",
       "class": "precision_gap_of_rich_engine_core",
-      "rich_engine_core": "[--..--]",
+      "rich_engine_core": "[-2147483648..2147483647]",
       "frama_c": "[0..2147483646]"
     },
     {
@@ -609,14 +636,14 @@
       "program": "recursion_deep",
       "configuration": "base",
       "class": "precision_gap_of_rich_engine_core",
-      "rich_engine_core": "top",
+      "rich_engine_core": "[-2147483648..2147483647]",
       "frama_c": "[-2147483647..2147483647]"
     },
     {
       "program": "recursion_deep",
       "configuration": "oct",
       "class": "precision_gap_of_rich_engine_core",
-      "rich_engine_core": "top",
+      "rich_engine_core": "[-2147483648..2147483647]",
       "frama_c": "[-2147483647..2147483647]"
     },
     {
@@ -630,22 +657,15 @@
       "program": "oct_two_counters",
       "configuration": "base",
       "class": "precision_gap_of_rich_engine_core",
-      "rich_engine_core": "[--..--]",
+      "rich_engine_core": "[-2147483648..2147483647]",
       "frama_c": "[0..2147483647]"
     },
     {
       "program": "oct_two_counters",
       "configuration": "oct",
       "class": "precision_gap_of_rich_engine_core",
-      "rich_engine_core": "[--..--]",
+      "rich_engine_core": "[-2147483648..2147483647]",
       "frama_c": "[0..2147483647]"
-    },
-    {
-      "program": "oct_diff",
-      "configuration": "oct",
-      "class": "precision_gap_of_rich_engine_core",
-      "rich_engine_core": "[-8..10]",
-      "frama_c": "[0..10]"
     },
     {
       "program": "index_maybe_oob",
@@ -718,20 +738,6 @@
       "frama_c": "[-1..6]"
     },
     {
-      "program": "snip_053",
-      "configuration": "base",
-      "class": "precision_gap_of_rich_engine_core",
-      "rich_engine_core": "[2..5]",
-      "frama_c": "[2..4]"
-    },
-    {
-      "program": "snip_053",
-      "configuration": "oct",
-      "class": "precision_gap_of_rich_engine_core",
-      "rich_engine_core": "[2..5]",
-      "frama_c": "[2..4]"
-    },
-    {
       "program": "snip_083",
       "configuration": "base",
       "class": "precision_gap_of_rich_engine_core",
@@ -763,14 +769,14 @@
       "program": "snip_104",
       "configuration": "base",
       "class": "precision_gap_of_rich_engine_core",
-      "rich_engine_core": "[--..--]",
+      "rich_engine_core": "[-2147483648..2147483647]",
       "frama_c": "[0..2147483646]"
     },
     {
       "program": "snip_104",
       "configuration": "oct",
       "class": "precision_gap_of_rich_engine_core",
-      "rich_engine_core": "[--..--]",
+      "rich_engine_core": "[-2147483648..2147483647]",
       "frama_c": "[0..2147483646]"
     }
   ],
@@ -966,6 +972,20 @@
     },
     {
       "id": 16,
+      "name": "struct_copy",
+      "inputs": 1,
+      "rich_engine_core": "[7..7]",
+      "defined": true,
+      "rich_alarm_classes": [
+        4
+      ],
+      "frama_c_eva": "[7..7]",
+      "frama_c_eva_octagon": "[7..7]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "unsupported: composite"
+    },
+    {
+      "id": 17,
       "name": "ptr_select",
       "inputs": 2,
       "rich_engine_core": "[3..4]",
@@ -977,7 +997,7 @@
       "engine_core": "[3..4]"
     },
     {
-      "id": 17,
+      "id": 18,
       "name": "ptr_weak_update",
       "inputs": 2,
       "rich_engine_core": "[3..9]",
@@ -989,7 +1009,7 @@
       "engine_core": "[3..9]"
     },
     {
-      "id": 18,
+      "id": 19,
       "name": "array_const_index",
       "inputs": 1,
       "rich_engine_core": "[6..6]",
@@ -1001,7 +1021,7 @@
       "engine_core": "[6..6]"
     },
     {
-      "id": 19,
+      "id": 20,
       "name": "array_loop_fill",
       "inputs": 1,
       "rich_engine_core": "top",
@@ -1018,7 +1038,7 @@
       "engine_core": "top"
     },
     {
-      "id": 20,
+      "id": 21,
       "name": "array_ptr_walk",
       "inputs": 1,
       "rich_engine_core": "top",
@@ -1039,7 +1059,7 @@
       "engine_core": "top"
     },
     {
-      "id": 21,
+      "id": 22,
       "name": "psub_same_array",
       "inputs": 1,
       "rich_engine_core": "[5..5]",
@@ -1051,7 +1071,7 @@
       "engine_core": "top"
     },
     {
-      "id": 22,
+      "id": 23,
       "name": "psub_range",
       "inputs": 4,
       "rich_engine_core": "[2..5]",
@@ -1063,7 +1083,7 @@
       "engine_core": "top"
     },
     {
-      "id": 23,
+      "id": 24,
       "name": "pcmp_lt_same_array",
       "inputs": 1,
       "rich_engine_core": "[1..1]",
@@ -1077,7 +1097,7 @@
       "engine_core": "[0..1]"
     },
     {
-      "id": 24,
+      "id": 25,
       "name": "pcmp_eq_distinct",
       "inputs": 1,
       "rich_engine_core": "[0..0]",
@@ -1091,7 +1111,7 @@
       "engine_core": "[0..1]"
     },
     {
-      "id": 25,
+      "id": 26,
       "name": "pcmp_ne_same",
       "inputs": 1,
       "rich_engine_core": "[0..0]",
@@ -1105,7 +1125,7 @@
       "engine_core": "[0..1]"
     },
     {
-      "id": 26,
+      "id": 27,
       "name": "pcmp_null",
       "inputs": 1,
       "rich_engine_core": "[0..1]",
@@ -1119,7 +1139,7 @@
       "engine_core": "[0..1]"
     },
     {
-      "id": 27,
+      "id": 28,
       "name": "pcmp_guard",
       "inputs": 7,
       "rich_engine_core": "[-2147483648..2147483647]",
@@ -1133,7 +1153,7 @@
       "engine_core": "top"
     },
     {
-      "id": 28,
+      "id": 29,
       "name": "if_join",
       "inputs": 10,
       "rich_engine_core": "[1..2]",
@@ -1145,7 +1165,7 @@
       "engine_core": "[1..2]"
     },
     {
-      "id": 29,
+      "id": 30,
       "name": "while_count",
       "inputs": 1,
       "rich_engine_core": "[10..10]",
@@ -1157,7 +1177,19 @@
       "engine_core": "[10..10]"
     },
     {
-      "id": 30,
+      "id": 31,
+      "name": "loop_narrow_bound",
+      "inputs": 1,
+      "rich_engine_core": "[50..50]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[50..50]",
+      "frama_c_eva_octagon": "[50..50]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[50..50]"
+    },
+    {
+      "id": 32,
       "name": "dowhile",
       "inputs": 1,
       "rich_engine_core": "[5..5]",
@@ -1169,10 +1201,10 @@
       "engine_core": "[5..5]"
     },
     {
-      "id": 31,
+      "id": 33,
       "name": "for_sum",
       "inputs": 1,
-      "rich_engine_core": "[--..--]",
+      "rich_engine_core": "[-2147483648..2147483647]",
       "defined": true,
       "rich_alarm_classes": [
         1
@@ -1185,7 +1217,7 @@
       "engine_core": "[-2147483648..2147483647]"
     },
     {
-      "id": 32,
+      "id": 34,
       "name": "loop_break",
       "inputs": 1,
       "rich_engine_core": "[3..3]",
@@ -1197,7 +1229,7 @@
       "engine_core": "[0..3]"
     },
     {
-      "id": 33,
+      "id": 35,
       "name": "loop_continue",
       "inputs": 1,
       "rich_engine_core": "[--..--]",
@@ -1213,10 +1245,10 @@
       "engine_core": "[--..--]"
     },
     {
-      "id": 34,
+      "id": 36,
       "name": "loop_long",
       "inputs": 4,
-      "rich_engine_core": "[--..--]",
+      "rich_engine_core": "[-2147483648..2147483647]",
       "defined": true,
       "rich_alarm_classes": [
         1
@@ -1229,10 +1261,10 @@
       "engine_core": "[-2147483648..2147483647]"
     },
     {
-      "id": 35,
+      "id": 37,
       "name": "nested_loops",
       "inputs": 1,
-      "rich_engine_core": "[--..--]",
+      "rich_engine_core": "[-2147483648..2147483647]",
       "defined": true,
       "rich_alarm_classes": [
         1
@@ -1245,7 +1277,7 @@
       "engine_core": "[-2147483648..2147483647]"
     },
     {
-      "id": 36,
+      "id": 38,
       "name": "switch_all",
       "inputs": 4,
       "rich_engine_core": "[10..40]",
@@ -1257,7 +1289,7 @@
       "engine_core": "unsupported: switch"
     },
     {
-      "id": 37,
+      "id": 39,
       "name": "switch_low",
       "inputs": 2,
       "rich_engine_core": "[10..30]",
@@ -1269,7 +1301,7 @@
       "engine_core": "unsupported: switch"
     },
     {
-      "id": 38,
+      "id": 40,
       "name": "switch_default_only",
       "inputs": 5,
       "rich_engine_core": "[40..40]",
@@ -1281,7 +1313,7 @@
       "engine_core": "unsupported: switch"
     },
     {
-      "id": 39,
+      "id": 41,
       "name": "switch_no_default",
       "inputs": 6,
       "rich_engine_core": "[1..7]",
@@ -1293,7 +1325,7 @@
       "engine_core": "unsupported: switch"
     },
     {
-      "id": 40,
+      "id": 42,
       "name": "switch_in_loop",
       "inputs": 1,
       "rich_engine_core": "[--..--]",
@@ -1309,7 +1341,7 @@
       "engine_core": "unsupported: switch"
     },
     {
-      "id": 41,
+      "id": 43,
       "name": "switch_return",
       "inputs": 3,
       "rich_engine_core": "[5..7]",
@@ -1321,7 +1353,7 @@
       "engine_core": "unsupported: switch"
     },
     {
-      "id": 42,
+      "id": 44,
       "name": "call_add",
       "inputs": 1,
       "rich_engine_core": "[5..5]",
@@ -1333,7 +1365,7 @@
       "engine_core": "unsupported: call"
     },
     {
-      "id": 43,
+      "id": 45,
       "name": "call_range",
       "inputs": 5,
       "rich_engine_core": "[1..9]",
@@ -1345,7 +1377,7 @@
       "engine_core": "unsupported: call"
     },
     {
-      "id": 44,
+      "id": 46,
       "name": "call_out_param",
       "inputs": 1,
       "rich_engine_core": "[42..42]",
@@ -1357,7 +1389,7 @@
       "engine_core": "unsupported: call"
     },
     {
-      "id": 45,
+      "id": 47,
       "name": "call_nested",
       "inputs": 4,
       "rich_engine_core": "[2..8]",
@@ -1369,7 +1401,7 @@
       "engine_core": "unsupported: call"
     },
     {
-      "id": 46,
+      "id": 48,
       "name": "call_twice",
       "inputs": 1,
       "rich_engine_core": "[7..7]",
@@ -1381,7 +1413,7 @@
       "engine_core": "unsupported: call"
     },
     {
-      "id": 47,
+      "id": 49,
       "name": "call_callee_locals",
       "inputs": 1,
       "rich_engine_core": "[5..5]",
@@ -1393,7 +1425,7 @@
       "engine_core": "unsupported: call"
     },
     {
-      "id": 48,
+      "id": 50,
       "name": "call_struct_ptr",
       "inputs": 1,
       "rich_engine_core": "[7..7]",
@@ -1405,10 +1437,10 @@
       "engine_core": "unsupported: call"
     },
     {
-      "id": 49,
+      "id": 51,
       "name": "call_in_loop",
       "inputs": 1,
-      "rich_engine_core": "[--..--]",
+      "rich_engine_core": "[-2147483648..2147483647]",
       "defined": true,
       "rich_alarm_classes": [
         1
@@ -1421,7 +1453,7 @@
       "engine_core": "unsupported: call"
     },
     {
-      "id": 50,
+      "id": 52,
       "name": "recursion_fact",
       "inputs": 6,
       "rich_engine_core": "[1..120]",
@@ -1435,10 +1467,10 @@
       "engine_core": "unsupported: call"
     },
     {
-      "id": 51,
+      "id": 53,
       "name": "recursion_deep",
       "inputs": 4,
-      "rich_engine_core": "top",
+      "rich_engine_core": "[-2147483648..2147483647]",
       "defined": true,
       "rich_alarm_classes": [
         0,
@@ -1459,7 +1491,7 @@
       "engine_core": "unsupported: call"
     },
     {
-      "id": 52,
+      "id": 54,
       "name": "oct_guard_lt",
       "inputs": 121,
       "rich_engine_core": "[0..4]",
@@ -1471,7 +1503,7 @@
       "engine_core": "[0..9]"
     },
     {
-      "id": 53,
+      "id": 55,
       "name": "oct_copy_shift",
       "inputs": 11,
       "rich_engine_core": "[0..10]",
@@ -1483,10 +1515,10 @@
       "engine_core": "[0..10]"
     },
     {
-      "id": 54,
+      "id": 56,
       "name": "oct_two_counters",
       "inputs": 1,
-      "rich_engine_core": "[--..--]",
+      "rich_engine_core": "[-2147483648..2147483647]",
       "defined": true,
       "rich_alarm_classes": [
         1
@@ -1499,10 +1531,10 @@
       "engine_core": "[-2147483648..2147483647]"
     },
     {
-      "id": 55,
+      "id": 57,
       "name": "oct_diff",
       "inputs": 121,
-      "rich_engine_core": "[-8..10]",
+      "rich_engine_core": "[0..10]",
       "defined": true,
       "rich_alarm_classes": [],
       "frama_c_eva": "[-8..10]",
@@ -1511,7 +1543,31 @@
       "engine_core": "[-9..10]"
     },
     {
-      "id": 56,
+      "id": 58,
+      "name": "oct_sub_const",
+      "inputs": 11,
+      "rich_engine_core": "[3..3]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[-7..13]",
+      "frama_c_eva_octagon": "[3..3]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[-7..13]"
+    },
+    {
+      "id": 59,
+      "name": "oct_loop_add_zero",
+      "inputs": 121,
+      "rich_engine_core": "[0..4]",
+      "defined": true,
+      "rich_alarm_classes": [],
+      "frama_c_eva": "[0..9]",
+      "frama_c_eva_octagon": "[0..4]",
+      "frama_c_alarm_classes": [],
+      "engine_core": "[0..9]"
+    },
+    {
+      "id": 60,
       "name": "div_safe",
       "inputs": 4,
       "rich_engine_core": "[3..12]",
@@ -1523,7 +1579,7 @@
       "engine_core": "[3..12]"
     },
     {
-      "id": 57,
+      "id": 61,
       "name": "div_maybe_zero",
       "inputs": 3,
       "rich_engine_core": "[4..12]",
@@ -1539,7 +1595,7 @@
       "engine_core": "[4..12]"
     },
     {
-      "id": 58,
+      "id": 62,
       "name": "mod_shift",
       "inputs": 8,
       "rich_engine_core": "[0..30]",
@@ -1551,7 +1607,7 @@
       "engine_core": "[0..30]"
     },
     {
-      "id": 59,
+      "id": 63,
       "name": "bitand",
       "inputs": 16,
       "rich_engine_core": "[0..6]",
@@ -1563,7 +1619,7 @@
       "engine_core": "[0..6]"
     },
     {
-      "id": 60,
+      "id": 64,
       "name": "neg_cast",
       "inputs": 6,
       "rich_engine_core": "[-5..0]",
@@ -1575,7 +1631,7 @@
       "engine_core": "[-5..0]"
     },
     {
-      "id": 61,
+      "id": 65,
       "name": "index_maybe_oob",
       "inputs": 4,
       "rich_engine_core": "top",
@@ -1594,7 +1650,7 @@
       "engine_core": "top"
     },
     {
-      "id": 62,
+      "id": 66,
       "name": "uninit_maybe",
       "inputs": 2,
       "rich_engine_core": "top",
@@ -1611,7 +1667,7 @@
       "engine_core": "top"
     },
     {
-      "id": 63,
+      "id": 67,
       "name": "overflow_maybe",
       "inputs": 3,
       "rich_engine_core": "[-2147483648..2147483647]",

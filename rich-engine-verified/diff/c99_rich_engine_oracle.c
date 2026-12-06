@@ -335,10 +335,37 @@ void eva_oracle_15(void)
 #endif
 /* PROG-END id=15 */
 
-/* PROG-BEGIN id=16 name=ptr_select */
-static int o16_f50(int t1);
+/* PROG-BEGIN id=16 name=struct_copy */
+struct o16_s102 {
+  int f1;
+  int f2;
+};
 
-static int o16_f50(int t1)
+static int o16_f50(void);
+
+static int o16_f50(void)
+{
+  struct o16_s102 v22;
+  struct o16_s102 v23;
+  v22.f1 = 3;
+  v22.f2 = 4;
+  v23 = v22;
+  return (v23.f1 + v23.f2);
+}
+
+#ifdef __FRAMAC__
+void eva_oracle_16(void)
+{
+  int r = o16_f50();
+  Frama_C_show_each_res(r);
+}
+#endif
+/* PROG-END id=16 */
+
+/* PROG-BEGIN id=17 name=ptr_select */
+static int o17_f50(int t1);
+
+static int o17_f50(int t1)
 {
   int v11;
   int v12;
@@ -354,19 +381,19 @@ static int o16_f50(int t1)
 }
 
 #ifdef __FRAMAC__
-void eva_oracle_16(void)
+void eva_oracle_17(void)
 {
   int a0 = Frama_C_interval(0, 1);
-  int r = o16_f50(a0);
+  int r = o17_f50(a0);
   Frama_C_show_each_res(r);
 }
 #endif
-/* PROG-END id=16 */
+/* PROG-END id=17 */
 
-/* PROG-BEGIN id=17 name=ptr_weak_update */
-static int o17_f50(int t1);
+/* PROG-BEGIN id=18 name=ptr_weak_update */
+static int o18_f50(int t1);
 
-static int o17_f50(int t1)
+static int o18_f50(int t1)
 {
   int v11;
   int v12;
@@ -383,46 +410,24 @@ static int o17_f50(int t1)
 }
 
 #ifdef __FRAMAC__
-void eva_oracle_17(void)
-{
-  int a0 = Frama_C_interval(0, 1);
-  int r = o17_f50(a0);
-  Frama_C_show_each_res(r);
-}
-#endif
-/* PROG-END id=17 */
-
-/* PROG-BEGIN id=18 name=array_const_index */
-static int o18_f50(void);
-
-static int o18_f50(void)
-{
-  int v10[4];
-  v10[0] = 2;
-  v10[3] = 4;
-  return (v10[0] + v10[3]);
-}
-
-#ifdef __FRAMAC__
 void eva_oracle_18(void)
 {
-  int r = o18_f50();
+  int a0 = Frama_C_interval(0, 1);
+  int r = o18_f50(a0);
   Frama_C_show_each_res(r);
 }
 #endif
 /* PROG-END id=18 */
 
-/* PROG-BEGIN id=19 name=array_loop_fill */
+/* PROG-BEGIN id=19 name=array_const_index */
 static int o19_f50(void);
 
 static int o19_f50(void)
 {
   int v10[4];
-  int t2;
-  for (t2 = 0; (t2 < 4); t2 = (t2 + 1)) {
-    v10[t2] = (t2 * 2);
-  }
-  return v10[3];
+  v10[0] = 2;
+  v10[3] = 4;
+  return (v10[0] + v10[3]);
 }
 
 #ifdef __FRAMAC__
@@ -434,10 +439,32 @@ void eva_oracle_19(void)
 #endif
 /* PROG-END id=19 */
 
-/* PROG-BEGIN id=20 name=array_ptr_walk */
+/* PROG-BEGIN id=20 name=array_loop_fill */
 static int o20_f50(void);
 
 static int o20_f50(void)
+{
+  int v10[4];
+  int t2;
+  for (t2 = 0; (t2 < 4); t2 = (t2 + 1)) {
+    v10[t2] = (t2 * 2);
+  }
+  return v10[3];
+}
+
+#ifdef __FRAMAC__
+void eva_oracle_20(void)
+{
+  int r = o20_f50();
+  Frama_C_show_each_res(r);
+}
+#endif
+/* PROG-END id=20 */
+
+/* PROG-BEGIN id=21 name=array_ptr_walk */
+static int o21_f50(void);
+
+static int o21_f50(void)
 {
   int v10[4];
   int t2;
@@ -454,18 +481,18 @@ static int o20_f50(void)
 }
 
 #ifdef __FRAMAC__
-void eva_oracle_20(void)
+void eva_oracle_21(void)
 {
-  int r = o20_f50();
+  int r = o21_f50();
   Frama_C_show_each_res(r);
 }
 #endif
-/* PROG-END id=20 */
+/* PROG-END id=21 */
 
-/* PROG-BEGIN id=21 name=psub_same_array */
-static int o21_f50(void);
+/* PROG-BEGIN id=22 name=psub_same_array */
+static int o22_f50(void);
 
-static int o21_f50(void)
+static int o22_f50(void)
 {
   int v10[10];
   int *t5;
@@ -476,18 +503,18 @@ static int o21_f50(void)
 }
 
 #ifdef __FRAMAC__
-void eva_oracle_21(void)
+void eva_oracle_22(void)
 {
-  int r = o21_f50();
+  int r = o22_f50();
   Frama_C_show_each_res(r);
 }
 #endif
-/* PROG-END id=21 */
+/* PROG-END id=22 */
 
-/* PROG-BEGIN id=22 name=psub_range */
-static int o22_f50(int t1);
+/* PROG-BEGIN id=23 name=psub_range */
+static int o23_f50(int t1);
 
-static int o22_f50(int t1)
+static int o23_f50(int t1)
 {
   int v10[10];
   int *t5;
@@ -498,19 +525,19 @@ static int o22_f50(int t1)
 }
 
 #ifdef __FRAMAC__
-void eva_oracle_22(void)
+void eva_oracle_23(void)
 {
   int a0 = Frama_C_interval(0, 3);
-  int r = o22_f50(a0);
+  int r = o23_f50(a0);
   Frama_C_show_each_res(r);
 }
 #endif
-/* PROG-END id=22 */
+/* PROG-END id=23 */
 
-/* PROG-BEGIN id=23 name=pcmp_lt_same_array */
-static int o23_f50(void);
+/* PROG-BEGIN id=24 name=pcmp_lt_same_array */
+static int o24_f50(void);
 
-static int o23_f50(void)
+static int o24_f50(void)
 {
   int v10[10];
   int *t5;
@@ -521,18 +548,18 @@ static int o23_f50(void)
 }
 
 #ifdef __FRAMAC__
-void eva_oracle_23(void)
+void eva_oracle_24(void)
 {
-  int r = o23_f50();
+  int r = o24_f50();
   Frama_C_show_each_res(r);
 }
 #endif
-/* PROG-END id=23 */
+/* PROG-END id=24 */
 
-/* PROG-BEGIN id=24 name=pcmp_eq_distinct */
-static int o24_f50(void);
+/* PROG-BEGIN id=25 name=pcmp_eq_distinct */
+static int o25_f50(void);
 
-static int o24_f50(void)
+static int o25_f50(void)
 {
   int v11;
   int v12;
@@ -546,18 +573,18 @@ static int o24_f50(void)
 }
 
 #ifdef __FRAMAC__
-void eva_oracle_24(void)
+void eva_oracle_25(void)
 {
-  int r = o24_f50();
+  int r = o25_f50();
   Frama_C_show_each_res(r);
 }
 #endif
-/* PROG-END id=24 */
+/* PROG-END id=25 */
 
-/* PROG-BEGIN id=25 name=pcmp_ne_same */
-static int o25_f50(void);
+/* PROG-BEGIN id=26 name=pcmp_ne_same */
+static int o26_f50(void);
 
-static int o25_f50(void)
+static int o26_f50(void)
 {
   int v11;
   int *t5;
@@ -569,18 +596,18 @@ static int o25_f50(void)
 }
 
 #ifdef __FRAMAC__
-void eva_oracle_25(void)
+void eva_oracle_26(void)
 {
-  int r = o25_f50();
+  int r = o26_f50();
   Frama_C_show_each_res(r);
 }
 #endif
-/* PROG-END id=25 */
+/* PROG-END id=26 */
 
-/* PROG-BEGIN id=26 name=pcmp_null */
-static int o26_f50(void);
+/* PROG-BEGIN id=27 name=pcmp_null */
+static int o27_f50(void);
 
-static int o26_f50(void)
+static int o27_f50(void)
 {
   int v11;
   int *t5;
@@ -590,18 +617,18 @@ static int o26_f50(void)
 }
 
 #ifdef __FRAMAC__
-void eva_oracle_26(void)
+void eva_oracle_27(void)
 {
-  int r = o26_f50();
+  int r = o27_f50();
   Frama_C_show_each_res(r);
 }
 #endif
-/* PROG-END id=26 */
+/* PROG-END id=27 */
 
-/* PROG-BEGIN id=27 name=pcmp_guard */
-static int o27_f50(int t1);
+/* PROG-BEGIN id=28 name=pcmp_guard */
+static int o28_f50(int t1);
 
-static int o27_f50(int t1)
+static int o28_f50(int t1)
 {
   int v10[10];
   int *t5;
@@ -617,19 +644,19 @@ static int o27_f50(int t1)
 }
 
 #ifdef __FRAMAC__
-void eva_oracle_27(void)
+void eva_oracle_28(void)
 {
   int a0 = Frama_C_interval(0, 6);
-  int r = o27_f50(a0);
+  int r = o28_f50(a0);
   Frama_C_show_each_res(r);
 }
 #endif
-/* PROG-END id=27 */
+/* PROG-END id=28 */
 
-/* PROG-BEGIN id=28 name=if_join */
-static int o28_f50(int t1);
+/* PROG-BEGIN id=29 name=if_join */
+static int o29_f50(int t1);
 
-static int o28_f50(int t1)
+static int o29_f50(int t1)
 {
   int t2;
   if ((t1 < 5)) {
@@ -641,47 +668,25 @@ static int o28_f50(int t1)
 }
 
 #ifdef __FRAMAC__
-void eva_oracle_28(void)
-{
-  int a0 = Frama_C_interval(0, 9);
-  int r = o28_f50(a0);
-  Frama_C_show_each_res(r);
-}
-#endif
-/* PROG-END id=28 */
-
-/* PROG-BEGIN id=29 name=while_count */
-static int o29_f50(void);
-
-static int o29_f50(void)
-{
-  int t2;
-  t2 = 0;
-  while ((t2 < 10)) {
-    t2 = (t2 + 1);
-  }
-  return t2;
-}
-
-#ifdef __FRAMAC__
 void eva_oracle_29(void)
 {
-  int r = o29_f50();
+  int a0 = Frama_C_interval(0, 9);
+  int r = o29_f50(a0);
   Frama_C_show_each_res(r);
 }
 #endif
 /* PROG-END id=29 */
 
-/* PROG-BEGIN id=30 name=dowhile */
+/* PROG-BEGIN id=30 name=while_count */
 static int o30_f50(void);
 
 static int o30_f50(void)
 {
   int t2;
   t2 = 0;
-  do {
+  while ((t2 < 10)) {
     t2 = (t2 + 1);
-  } while ((t2 < 5));
+  }
   return t2;
 }
 
@@ -694,18 +699,17 @@ void eva_oracle_30(void)
 #endif
 /* PROG-END id=30 */
 
-/* PROG-BEGIN id=31 name=for_sum */
+/* PROG-BEGIN id=31 name=loop_narrow_bound */
 static int o31_f50(void);
 
 static int o31_f50(void)
 {
   int t2;
-  int t3;
-  t3 = 0;
-  for (t2 = 0; (t2 < 5); t2 = (t2 + 1)) {
-    t3 = (t3 + t2);
+  t2 = 0;
+  while ((t2 < 50)) {
+    t2 = (t2 + 1);
   }
-  return t3;
+  return t2;
 }
 
 #ifdef __FRAMAC__
@@ -717,10 +721,55 @@ void eva_oracle_31(void)
 #endif
 /* PROG-END id=31 */
 
-/* PROG-BEGIN id=32 name=loop_break */
+/* PROG-BEGIN id=32 name=dowhile */
 static int o32_f50(void);
 
 static int o32_f50(void)
+{
+  int t2;
+  t2 = 0;
+  do {
+    t2 = (t2 + 1);
+  } while ((t2 < 5));
+  return t2;
+}
+
+#ifdef __FRAMAC__
+void eva_oracle_32(void)
+{
+  int r = o32_f50();
+  Frama_C_show_each_res(r);
+}
+#endif
+/* PROG-END id=32 */
+
+/* PROG-BEGIN id=33 name=for_sum */
+static int o33_f50(void);
+
+static int o33_f50(void)
+{
+  int t2;
+  int t3;
+  t3 = 0;
+  for (t2 = 0; (t2 < 5); t2 = (t2 + 1)) {
+    t3 = (t3 + t2);
+  }
+  return t3;
+}
+
+#ifdef __FRAMAC__
+void eva_oracle_33(void)
+{
+  int r = o33_f50();
+  Frama_C_show_each_res(r);
+}
+#endif
+/* PROG-END id=33 */
+
+/* PROG-BEGIN id=34 name=loop_break */
+static int o34_f50(void);
+
+static int o34_f50(void)
 {
   int t2;
   t2 = 0;
@@ -734,18 +783,18 @@ static int o32_f50(void)
 }
 
 #ifdef __FRAMAC__
-void eva_oracle_32(void)
+void eva_oracle_34(void)
 {
-  int r = o32_f50();
+  int r = o34_f50();
   Frama_C_show_each_res(r);
 }
 #endif
-/* PROG-END id=32 */
+/* PROG-END id=34 */
 
-/* PROG-BEGIN id=33 name=loop_continue */
-static int o33_f50(void);
+/* PROG-BEGIN id=35 name=loop_continue */
+static int o35_f50(void);
 
-static int o33_f50(void)
+static int o35_f50(void)
 {
   int t2;
   int t3;
@@ -760,18 +809,18 @@ static int o33_f50(void)
 }
 
 #ifdef __FRAMAC__
-void eva_oracle_33(void)
+void eva_oracle_35(void)
 {
-  int r = o33_f50();
+  int r = o35_f50();
   Frama_C_show_each_res(r);
 }
 #endif
-/* PROG-END id=33 */
+/* PROG-END id=35 */
 
-/* PROG-BEGIN id=34 name=loop_long */
-static int o34_f50(int t1);
+/* PROG-BEGIN id=36 name=loop_long */
+static int o36_f50(int t1);
 
-static int o34_f50(int t1)
+static int o36_f50(int t1)
 {
   int t2;
   int t3;
@@ -783,19 +832,19 @@ static int o34_f50(int t1)
 }
 
 #ifdef __FRAMAC__
-void eva_oracle_34(void)
+void eva_oracle_36(void)
 {
   int a0 = Frama_C_interval(0, 3);
-  int r = o34_f50(a0);
+  int r = o36_f50(a0);
   Frama_C_show_each_res(r);
 }
 #endif
-/* PROG-END id=34 */
+/* PROG-END id=36 */
 
-/* PROG-BEGIN id=35 name=nested_loops */
-static int o35_f50(void);
+/* PROG-BEGIN id=37 name=nested_loops */
+static int o37_f50(void);
 
-static int o35_f50(void)
+static int o37_f50(void)
 {
   int t2;
   int t3;
@@ -810,79 +859,15 @@ static int o35_f50(void)
 }
 
 #ifdef __FRAMAC__
-void eva_oracle_35(void)
-{
-  int r = o35_f50();
-  Frama_C_show_each_res(r);
-}
-#endif
-/* PROG-END id=35 */
-
-/* PROG-BEGIN id=36 name=switch_all */
-static int o36_f50(int t1);
-
-static int o36_f50(int t1)
-{
-  int t2;
-  switch (t1) {
-  case 0:
-      t2 = 10;
-      break;
-  case 1:
-      t2 = 20;
-    /* fall through */
-  case 2:
-      t2 = 30;
-      break;
-  default:
-      t2 = 40;
-  }
-  return t2;
-}
-
-#ifdef __FRAMAC__
-void eva_oracle_36(void)
-{
-  int a0 = Frama_C_interval(0, 3);
-  int r = o36_f50(a0);
-  Frama_C_show_each_res(r);
-}
-#endif
-/* PROG-END id=36 */
-
-/* PROG-BEGIN id=37 name=switch_low */
-static int o37_f50(int t1);
-
-static int o37_f50(int t1)
-{
-  int t2;
-  switch (t1) {
-  case 0:
-      t2 = 10;
-      break;
-  case 1:
-      t2 = 20;
-    /* fall through */
-  case 2:
-      t2 = 30;
-      break;
-  default:
-      t2 = 40;
-  }
-  return t2;
-}
-
-#ifdef __FRAMAC__
 void eva_oracle_37(void)
 {
-  int a0 = Frama_C_interval(0, 1);
-  int r = o37_f50(a0);
+  int r = o37_f50();
   Frama_C_show_each_res(r);
 }
 #endif
 /* PROG-END id=37 */
 
-/* PROG-BEGIN id=38 name=switch_default_only */
+/* PROG-BEGIN id=38 name=switch_all */
 static int o38_f50(int t1);
 
 static int o38_f50(int t1)
@@ -907,17 +892,81 @@ static int o38_f50(int t1)
 #ifdef __FRAMAC__
 void eva_oracle_38(void)
 {
-  int a0 = Frama_C_interval(5, 9);
+  int a0 = Frama_C_interval(0, 3);
   int r = o38_f50(a0);
   Frama_C_show_each_res(r);
 }
 #endif
 /* PROG-END id=38 */
 
-/* PROG-BEGIN id=39 name=switch_no_default */
+/* PROG-BEGIN id=39 name=switch_low */
 static int o39_f50(int t1);
 
 static int o39_f50(int t1)
+{
+  int t2;
+  switch (t1) {
+  case 0:
+      t2 = 10;
+      break;
+  case 1:
+      t2 = 20;
+    /* fall through */
+  case 2:
+      t2 = 30;
+      break;
+  default:
+      t2 = 40;
+  }
+  return t2;
+}
+
+#ifdef __FRAMAC__
+void eva_oracle_39(void)
+{
+  int a0 = Frama_C_interval(0, 1);
+  int r = o39_f50(a0);
+  Frama_C_show_each_res(r);
+}
+#endif
+/* PROG-END id=39 */
+
+/* PROG-BEGIN id=40 name=switch_default_only */
+static int o40_f50(int t1);
+
+static int o40_f50(int t1)
+{
+  int t2;
+  switch (t1) {
+  case 0:
+      t2 = 10;
+      break;
+  case 1:
+      t2 = 20;
+    /* fall through */
+  case 2:
+      t2 = 30;
+      break;
+  default:
+      t2 = 40;
+  }
+  return t2;
+}
+
+#ifdef __FRAMAC__
+void eva_oracle_40(void)
+{
+  int a0 = Frama_C_interval(5, 9);
+  int r = o40_f50(a0);
+  Frama_C_show_each_res(r);
+}
+#endif
+/* PROG-END id=40 */
+
+/* PROG-BEGIN id=41 name=switch_no_default */
+static int o41_f50(int t1);
+
+static int o41_f50(int t1)
 {
   int t2;
   t2 = 7;
@@ -933,19 +982,19 @@ static int o39_f50(int t1)
 }
 
 #ifdef __FRAMAC__
-void eva_oracle_39(void)
+void eva_oracle_41(void)
 {
   int a0 = Frama_C_interval(0, 5);
-  int r = o39_f50(a0);
+  int r = o41_f50(a0);
   Frama_C_show_each_res(r);
 }
 #endif
-/* PROG-END id=39 */
+/* PROG-END id=41 */
 
-/* PROG-BEGIN id=40 name=switch_in_loop */
-static int o40_f50(void);
+/* PROG-BEGIN id=42 name=switch_in_loop */
+static int o42_f50(void);
 
-static int o40_f50(void)
+static int o42_f50(void)
 {
   int t2;
   int t3;
@@ -965,18 +1014,18 @@ static int o40_f50(void)
 }
 
 #ifdef __FRAMAC__
-void eva_oracle_40(void)
+void eva_oracle_42(void)
 {
-  int r = o40_f50();
+  int r = o42_f50();
   Frama_C_show_each_res(r);
 }
 #endif
-/* PROG-END id=40 */
+/* PROG-END id=42 */
 
-/* PROG-BEGIN id=41 name=switch_return */
-static int o41_f50(int t1);
+/* PROG-BEGIN id=43 name=switch_return */
+static int o43_f50(int t1);
 
-static int o41_f50(int t1)
+static int o43_f50(int t1)
 {
   switch (t1) {
   case 0:
@@ -988,82 +1037,29 @@ static int o41_f50(int t1)
 }
 
 #ifdef __FRAMAC__
-void eva_oracle_41(void)
-{
-  int a0 = Frama_C_interval(0, 2);
-  int r = o41_f50(a0);
-  Frama_C_show_each_res(r);
-}
-#endif
-/* PROG-END id=41 */
-
-/* PROG-BEGIN id=42 name=call_add */
-static int o42_f50(void);
-static int o42_f51(int t1, int t2);
-
-static int o42_f51(int t1, int t2)
-{
-  return (t1 + t2);
-}
-
-static int o42_f50(void)
-{
-  int t3;
-  t3 = o42_f51(2, 3);
-  return t3;
-}
-
-#ifdef __FRAMAC__
-void eva_oracle_42(void)
-{
-  int r = o42_f50();
-  Frama_C_show_each_res(r);
-}
-#endif
-/* PROG-END id=42 */
-
-/* PROG-BEGIN id=43 name=call_range */
-static int o43_f50(int t1);
-static int o43_f51(int t1, int t2);
-
-static int o43_f51(int t1, int t2)
-{
-  return ((t1 * 2) + t2);
-}
-
-static int o43_f50(int t1)
-{
-  int t3;
-  t3 = o43_f51(t1, 1);
-  return t3;
-}
-
-#ifdef __FRAMAC__
 void eva_oracle_43(void)
 {
-  int a0 = Frama_C_interval(0, 4);
+  int a0 = Frama_C_interval(0, 2);
   int r = o43_f50(a0);
   Frama_C_show_each_res(r);
 }
 #endif
 /* PROG-END id=43 */
 
-/* PROG-BEGIN id=44 name=call_out_param */
+/* PROG-BEGIN id=44 name=call_add */
 static int o44_f50(void);
-static void o44_f51(int *t1, int t2);
+static int o44_f51(int t1, int t2);
 
-static void o44_f51(int *t1, int t2)
+static int o44_f51(int t1, int t2)
 {
-  (*t1) = t2;
-  return;
+  return (t1 + t2);
 }
 
 static int o44_f50(void)
 {
-  int v11;
-  v11 = 0;
-  o44_f51((&v11), 42);
-  return v11;
+  int t3;
+  t3 = o44_f51(2, 3);
+  return t3;
 }
 
 #ifdef __FRAMAC__
@@ -1075,56 +1071,48 @@ void eva_oracle_44(void)
 #endif
 /* PROG-END id=44 */
 
-/* PROG-BEGIN id=45 name=call_nested */
+/* PROG-BEGIN id=45 name=call_range */
 static int o45_f50(int t1);
-static int o45_f51(int t1);
-static int o45_f52(int t1);
+static int o45_f51(int t1, int t2);
 
-static int o45_f52(int t1)
+static int o45_f51(int t1, int t2)
 {
-  return (t1 + 1);
-}
-
-static int o45_f51(int t1)
-{
-  int t2;
-  t2 = o45_f52(t1);
-  return (t2 * 2);
+  return ((t1 * 2) + t2);
 }
 
 static int o45_f50(int t1)
 {
   int t3;
-  t3 = o45_f51(t1);
+  t3 = o45_f51(t1, 1);
   return t3;
 }
 
 #ifdef __FRAMAC__
 void eva_oracle_45(void)
 {
-  int a0 = Frama_C_interval(0, 3);
+  int a0 = Frama_C_interval(0, 4);
   int r = o45_f50(a0);
   Frama_C_show_each_res(r);
 }
 #endif
 /* PROG-END id=45 */
 
-/* PROG-BEGIN id=46 name=call_twice */
+/* PROG-BEGIN id=46 name=call_out_param */
 static int o46_f50(void);
-static int o46_f51(int t1);
+static void o46_f51(int *t1, int t2);
 
-static int o46_f51(int t1)
+static void o46_f51(int *t1, int t2)
 {
-  return (t1 + 1);
+  (*t1) = t2;
+  return;
 }
 
 static int o46_f50(void)
 {
-  int t3;
-  int t4;
-  t3 = o46_f51(2);
-  t4 = o46_f51(t3);
-  return (t3 + t4);
+  int v11;
+  v11 = 0;
+  o46_f51((&v11), 42);
+  return v11;
 }
 
 #ifdef __FRAMAC__
@@ -1136,59 +1124,56 @@ void eva_oracle_46(void)
 #endif
 /* PROG-END id=46 */
 
-/* PROG-BEGIN id=47 name=call_callee_locals */
-static int o47_f50(void);
+/* PROG-BEGIN id=47 name=call_nested */
+static int o47_f50(int t1);
 static int o47_f51(int t1);
+static int o47_f52(int t1);
+
+static int o47_f52(int t1)
+{
+  return (t1 + 1);
+}
 
 static int o47_f51(int t1)
 {
-  int v11;
-  int v12;
-  v11 = t1;
-  v12 = (v11 + 1);
-  return ((v11 + v12) - t1);
+  int t2;
+  t2 = o47_f52(t1);
+  return (t2 * 2);
 }
 
-static int o47_f50(void)
+static int o47_f50(int t1)
 {
   int t3;
-  int t4;
-  t3 = o47_f51(2);
-  t4 = o47_f51(1);
-  return (t3 + t4);
+  t3 = o47_f51(t1);
+  return t3;
 }
 
 #ifdef __FRAMAC__
 void eva_oracle_47(void)
 {
-  int r = o47_f50();
+  int a0 = Frama_C_interval(0, 3);
+  int r = o47_f50(a0);
   Frama_C_show_each_res(r);
 }
 #endif
 /* PROG-END id=47 */
 
-/* PROG-BEGIN id=48 name=call_struct_ptr */
-struct o48_s102 {
-  int f1;
-  int f2;
-};
-
+/* PROG-BEGIN id=48 name=call_twice */
 static int o48_f50(void);
-static int o48_f51(struct o48_s102 *t1);
+static int o48_f51(int t1);
 
-static int o48_f51(struct o48_s102 *t1)
+static int o48_f51(int t1)
 {
-  return ((*t1).f1 + (*t1).f2);
+  return (t1 + 1);
 }
 
 static int o48_f50(void)
 {
-  struct o48_s102 v22;
   int t3;
-  v22.f1 = 3;
-  v22.f2 = 4;
-  t3 = o48_f51((&v22));
-  return t3;
+  int t4;
+  t3 = o48_f51(2);
+  t4 = o48_f51(t3);
+  return (t3 + t4);
 }
 
 #ifdef __FRAMAC__
@@ -1200,24 +1185,26 @@ void eva_oracle_48(void)
 #endif
 /* PROG-END id=48 */
 
-/* PROG-BEGIN id=49 name=call_in_loop */
+/* PROG-BEGIN id=49 name=call_callee_locals */
 static int o49_f50(void);
 static int o49_f51(int t1);
 
 static int o49_f51(int t1)
 {
-  return (t1 + 2);
+  int v11;
+  int v12;
+  v11 = t1;
+  v12 = (v11 + 1);
+  return ((v11 + v12) - t1);
 }
 
 static int o49_f50(void)
 {
-  int t2;
   int t3;
-  t3 = 0;
-  for (t2 = 0; (t2 < 4); t2 = (t2 + 1)) {
-    t3 = o49_f51(t3);
-  }
-  return t3;
+  int t4;
+  t3 = o49_f51(2);
+  t4 = o49_f51(1);
+  return (t3 + t4);
 }
 
 #ifdef __FRAMAC__
@@ -1229,64 +1216,126 @@ void eva_oracle_49(void)
 #endif
 /* PROG-END id=49 */
 
-/* PROG-BEGIN id=50 name=recursion_fact */
-static int o50_f50(int t1);
+/* PROG-BEGIN id=50 name=call_struct_ptr */
+struct o50_s102 {
+  int f1;
+  int f2;
+};
 
-static int o50_f50(int t1)
+static int o50_f50(void);
+static int o50_f51(struct o50_s102 *t1);
+
+static int o50_f51(struct o50_s102 *t1)
 {
-  int t2;
-  if ((t1 <= 1)) {
-    return 1;
-  }
-  t2 = o50_f50((t1 - 1));
-  return (t1 * t2);
+  return ((*t1).f1 + (*t1).f2);
+}
+
+static int o50_f50(void)
+{
+  struct o50_s102 v22;
+  int t3;
+  v22.f1 = 3;
+  v22.f2 = 4;
+  t3 = o50_f51((&v22));
+  return t3;
 }
 
 #ifdef __FRAMAC__
 void eva_oracle_50(void)
 {
-  int a0 = Frama_C_interval(0, 5);
-  int r = o50_f50(a0);
+  int r = o50_f50();
   Frama_C_show_each_res(r);
 }
 #endif
 /* PROG-END id=50 */
 
-/* PROG-BEGIN id=51 name=recursion_deep */
-static int o51_f50(int t1);
+/* PROG-BEGIN id=51 name=call_in_loop */
+static int o51_f50(void);
 static int o51_f51(int t1);
 
 static int o51_f51(int t1)
 {
-  int t2;
-  if ((t1 <= 0)) {
-    return 0;
-  }
-  t2 = o51_f51((t1 - 1));
-  return (t2 + 1);
+  return (t1 + 2);
 }
 
-static int o51_f50(int t1)
+static int o51_f50(void)
 {
+  int t2;
   int t3;
-  t3 = o51_f51(20);
-  return (t3 + t1);
+  t3 = 0;
+  for (t2 = 0; (t2 < 4); t2 = (t2 + 1)) {
+    t3 = o51_f51(t3);
+  }
+  return t3;
 }
 
 #ifdef __FRAMAC__
 void eva_oracle_51(void)
 {
-  int a0 = Frama_C_interval(0, 3);
-  int r = o51_f50(a0);
+  int r = o51_f50();
   Frama_C_show_each_res(r);
 }
 #endif
 /* PROG-END id=51 */
 
-/* PROG-BEGIN id=52 name=oct_guard_lt */
-static int o52_f50(int t1, int t2);
+/* PROG-BEGIN id=52 name=recursion_fact */
+static int o52_f50(int t1);
 
-static int o52_f50(int t1, int t2)
+static int o52_f50(int t1)
+{
+  int t2;
+  if ((t1 <= 1)) {
+    return 1;
+  }
+  t2 = o52_f50((t1 - 1));
+  return (t1 * t2);
+}
+
+#ifdef __FRAMAC__
+void eva_oracle_52(void)
+{
+  int a0 = Frama_C_interval(0, 5);
+  int r = o52_f50(a0);
+  Frama_C_show_each_res(r);
+}
+#endif
+/* PROG-END id=52 */
+
+/* PROG-BEGIN id=53 name=recursion_deep */
+static int o53_f50(int t1);
+static int o53_f51(int t1);
+
+static int o53_f51(int t1)
+{
+  int t2;
+  if ((t1 <= 0)) {
+    return 0;
+  }
+  t2 = o53_f51((t1 - 1));
+  return (t2 + 1);
+}
+
+static int o53_f50(int t1)
+{
+  int t3;
+  t3 = o53_f51(20);
+  return (t3 + t1);
+}
+
+#ifdef __FRAMAC__
+void eva_oracle_53(void)
+{
+  int a0 = Frama_C_interval(0, 3);
+  int r = o53_f50(a0);
+  Frama_C_show_each_res(r);
+}
+#endif
+/* PROG-END id=53 */
+
+/* PROG-BEGIN id=54 name=oct_guard_lt */
+static int o54_f50(int t1, int t2);
+
+static int o54_f50(int t1, int t2)
 {
   if ((t1 < t2)) {
     if ((t2 <= 5)) {
@@ -1297,20 +1346,20 @@ static int o52_f50(int t1, int t2)
 }
 
 #ifdef __FRAMAC__
-void eva_oracle_52(void)
+void eva_oracle_54(void)
 {
   int a0 = Frama_C_interval(0, 10);
   int a1 = Frama_C_interval(0, 10);
-  int r = o52_f50(a0, a1);
+  int r = o54_f50(a0, a1);
   Frama_C_show_each_res(r);
 }
 #endif
-/* PROG-END id=52 */
+/* PROG-END id=54 */
 
-/* PROG-BEGIN id=53 name=oct_copy_shift */
-static int o53_f50(int t1);
+/* PROG-BEGIN id=55 name=oct_copy_shift */
+static int o55_f50(int t1);
 
-static int o53_f50(int t1)
+static int o55_f50(int t1)
 {
   int t2;
   t2 = (t1 + 3);
@@ -1321,19 +1370,19 @@ static int o53_f50(int t1)
 }
 
 #ifdef __FRAMAC__
-void eva_oracle_53(void)
+void eva_oracle_55(void)
 {
   int a0 = Frama_C_interval(0, 10);
-  int r = o53_f50(a0);
+  int r = o55_f50(a0);
   Frama_C_show_each_res(r);
 }
 #endif
-/* PROG-END id=53 */
+/* PROG-END id=55 */
 
-/* PROG-BEGIN id=54 name=oct_two_counters */
-static int o54_f50(void);
+/* PROG-BEGIN id=56 name=oct_two_counters */
+static int o56_f50(void);
 
-static int o54_f50(void)
+static int o56_f50(void)
 {
   int t2;
   int t3;
@@ -1347,18 +1396,18 @@ static int o54_f50(void)
 }
 
 #ifdef __FRAMAC__
-void eva_oracle_54(void)
+void eva_oracle_56(void)
 {
-  int r = o54_f50();
+  int r = o56_f50();
   Frama_C_show_each_res(r);
 }
 #endif
-/* PROG-END id=54 */
+/* PROG-END id=56 */
 
-/* PROG-BEGIN id=55 name=oct_diff */
-static int o55_f50(int t1, int t2);
+/* PROG-BEGIN id=57 name=oct_diff */
+static int o57_f50(int t1, int t2);
 
-static int o55_f50(int t1, int t2)
+static int o57_f50(int t1, int t2)
 {
   int t3;
   t3 = 0;
@@ -1369,110 +1418,163 @@ static int o55_f50(int t1, int t2)
 }
 
 #ifdef __FRAMAC__
-void eva_oracle_55(void)
+void eva_oracle_57(void)
 {
   int a0 = Frama_C_interval(0, 10);
   int a1 = Frama_C_interval(0, 10);
-  int r = o55_f50(a0, a1);
-  Frama_C_show_each_res(r);
-}
-#endif
-/* PROG-END id=55 */
-
-/* PROG-BEGIN id=56 name=div_safe */
-static int o56_f50(int t1);
-
-static int o56_f50(int t1)
-{
-  return (12 / t1);
-}
-
-#ifdef __FRAMAC__
-void eva_oracle_56(void)
-{
-  int a0 = Frama_C_interval(1, 4);
-  int r = o56_f50(a0);
-  Frama_C_show_each_res(r);
-}
-#endif
-/* PROG-END id=56 */
-
-/* PROG-BEGIN id=57 name=div_maybe_zero */
-static int o57_f50(int t1);
-
-static int o57_f50(int t1)
-{
-  return (12 / t1);
-}
-
-#ifdef __FRAMAC__
-void eva_oracle_57(void)
-{
-  int a0 = Frama_C_interval(0, 3);
-  int r = o57_f50(a0);
+  int r = o57_f50(a0, a1);
   Frama_C_show_each_res(r);
 }
 #endif
 /* PROG-END id=57 */
 
-/* PROG-BEGIN id=58 name=mod_shift */
+/* PROG-BEGIN id=58 name=oct_sub_const */
 static int o58_f50(int t1);
 
 static int o58_f50(int t1)
 {
-  return ((t1 % 3) + ((t1 << 4) >> 2));
+  int t2;
+  if ((t1 <= 10)) {
+    t2 = (t1 + 3);
+    return (t2 - t1);
+  }
+  return 3;
 }
 
 #ifdef __FRAMAC__
 void eva_oracle_58(void)
 {
-  int a0 = Frama_C_interval(0, 7);
+  int a0 = Frama_C_interval(0, 10);
   int r = o58_f50(a0);
   Frama_C_show_each_res(r);
 }
 #endif
 /* PROG-END id=58 */
 
-/* PROG-BEGIN id=59 name=bitand */
-static int o59_f50(int t1);
+/* PROG-BEGIN id=59 name=oct_loop_add_zero */
+static int o59_f50(int t1, int t2);
 
-static int o59_f50(int t1)
+static int o59_f50(int t1, int t2)
 {
-  return (t1 & 6);
+  int t3;
+  t3 = 0;
+  if ((t1 < t2)) {
+    while ((t3 < 3)) {
+      t1 = (t1 + 0);
+      t3 = (t3 + 1);
+    }
+    if ((t2 <= 5)) {
+      return t1;
+    }
+  }
+  return 0;
 }
 
 #ifdef __FRAMAC__
 void eva_oracle_59(void)
 {
-  int a0 = Frama_C_interval(0, 15);
-  int r = o59_f50(a0);
+  int a0 = Frama_C_interval(0, 10);
+  int a1 = Frama_C_interval(0, 10);
+  int r = o59_f50(a0, a1);
   Frama_C_show_each_res(r);
 }
 #endif
 /* PROG-END id=59 */
 
-/* PROG-BEGIN id=60 name=neg_cast */
+/* PROG-BEGIN id=60 name=div_safe */
 static int o60_f50(int t1);
 
 static int o60_f50(int t1)
 {
-  return (-t1);
+  return (12 / t1);
 }
 
 #ifdef __FRAMAC__
 void eva_oracle_60(void)
 {
-  int a0 = Frama_C_interval(0, 5);
+  int a0 = Frama_C_interval(1, 4);
   int r = o60_f50(a0);
   Frama_C_show_each_res(r);
 }
 #endif
 /* PROG-END id=60 */
 
-/* PROG-BEGIN id=61 name=index_maybe_oob */
+/* PROG-BEGIN id=61 name=div_maybe_zero */
 static int o61_f50(int t1);
 
 static int o61_f50(int t1)
+{
+  return (12 / t1);
+}
+
+#ifdef __FRAMAC__
+void eva_oracle_61(void)
+{
+  int a0 = Frama_C_interval(0, 3);
+  int r = o61_f50(a0);
+  Frama_C_show_each_res(r);
+}
+#endif
+/* PROG-END id=61 */
+
+/* PROG-BEGIN id=62 name=mod_shift */
+static int o62_f50(int t1);
+
+static int o62_f50(int t1)
+{
+  return ((t1 % 3) + ((t1 << 4) >> 2));
+}
+
+#ifdef __FRAMAC__
+void eva_oracle_62(void)
+{
+  int a0 = Frama_C_interval(0, 7);
+  int r = o62_f50(a0);
+  Frama_C_show_each_res(r);
+}
+#endif
+/* PROG-END id=62 */
+
+/* PROG-BEGIN id=63 name=bitand */
+static int o63_f50(int t1);
+
+static int o63_f50(int t1)
+{
+  return (t1 & 6);
+}
+
+#ifdef __FRAMAC__
+void eva_oracle_63(void)
+{
+  int a0 = Frama_C_interval(0, 15);
+  int r = o63_f50(a0);
+  Frama_C_show_each_res(r);
+}
+#endif
+/* PROG-END id=63 */
+
+/* PROG-BEGIN id=64 name=neg_cast */
+static int o64_f50(int t1);
+
+static int o64_f50(int t1)
+{
+  return (-t1);
+}
+
+#ifdef __FRAMAC__
+void eva_oracle_64(void)
+{
+  int a0 = Frama_C_interval(0, 5);
+  int r = o64_f50(a0);
+  Frama_C_show_each_res(r);
+}
+#endif
+/* PROG-END id=64 */
+
+/* PROG-BEGIN id=65 name=index_maybe_oob */
+static int o65_f50(int t1);
+
+static int o65_f50(int t1)
 {
   int v10[4];
   int t2;
@@ -1483,19 +1585,19 @@ static int o61_f50(int t1)
 }
 
 #ifdef __FRAMAC__
-void eva_oracle_61(void)
+void eva_oracle_65(void)
 {
   int a0 = Frama_C_interval(0, 5);
-  int r = o61_f50(a0);
+  int r = o65_f50(a0);
   Frama_C_show_each_res(r);
 }
 #endif
-/* PROG-END id=61 */
+/* PROG-END id=65 */
 
-/* PROG-BEGIN id=62 name=uninit_maybe */
-static int o62_f50(int t1);
+/* PROG-BEGIN id=66 name=uninit_maybe */
+static int o66_f50(int t1);
 
-static int o62_f50(int t1)
+static int o66_f50(int t1)
 {
   int v10[4];
   int t2;
@@ -1506,32 +1608,32 @@ static int o62_f50(int t1)
 }
 
 #ifdef __FRAMAC__
-void eva_oracle_62(void)
+void eva_oracle_66(void)
 {
   int a0 = Frama_C_interval(0, 4);
-  int r = o62_f50(a0);
+  int r = o66_f50(a0);
   Frama_C_show_each_res(r);
 }
 #endif
-/* PROG-END id=62 */
+/* PROG-END id=66 */
 
-/* PROG-BEGIN id=63 name=overflow_maybe */
-static int o63_f50(int t1);
+/* PROG-BEGIN id=67 name=overflow_maybe */
+static int o67_f50(int t1);
 
-static int o63_f50(int t1)
+static int o67_f50(int t1)
 {
   return (2147483645 + t1);
 }
 
 #ifdef __FRAMAC__
-void eva_oracle_63(void)
+void eva_oracle_67(void)
 {
   int a0 = Frama_C_interval(0, 3);
-  int r = o63_f50(a0);
+  int r = o67_f50(a0);
   Frama_C_show_each_res(r);
 }
 #endif
-/* PROG-END id=63 */
+/* PROG-END id=67 */
 
 #ifndef __FRAMAC__
 int main(void)
@@ -1555,29 +1657,23 @@ int main(void)
   printf("R 13 0 %d\n", o13_f50());
   printf("R 14 0 %d\n", o14_f50());
   printf("R 15 0 %d\n", o15_f50());
-  printf("R 16 0 %d\n", o16_f50(0));
-  printf("R 16 1 %d\n", o16_f50(1));
+  printf("R 16 0 %d\n", o16_f50());
   printf("R 17 0 %d\n", o17_f50(0));
   printf("R 17 1 %d\n", o17_f50(1));
-  printf("R 18 0 %d\n", o18_f50());
+  printf("R 18 0 %d\n", o18_f50(0));
+  printf("R 18 1 %d\n", o18_f50(1));
   printf("R 19 0 %d\n", o19_f50());
   printf("R 20 0 %d\n", o20_f50());
   printf("R 21 0 %d\n", o21_f50());
-  printf("R 22 0 %d\n", o22_f50(0));
-  printf("R 22 1 %d\n", o22_f50(1));
-  printf("R 22 2 %d\n", o22_f50(2));
-  printf("R 22 3 %d\n", o22_f50(3));
-  printf("R 23 0 %d\n", o23_f50());
+  printf("R 22 0 %d\n", o22_f50());
+  printf("R 23 0 %d\n", o23_f50(0));
+  printf("R 23 1 %d\n", o23_f50(1));
+  printf("R 23 2 %d\n", o23_f50(2));
+  printf("R 23 3 %d\n", o23_f50(3));
   printf("R 24 0 %d\n", o24_f50());
   printf("R 25 0 %d\n", o25_f50());
   printf("R 26 0 %d\n", o26_f50());
-  printf("R 27 0 %d\n", o27_f50(0));
-  printf("R 27 1 %d\n", o27_f50(1));
-  printf("R 27 2 %d\n", o27_f50(2));
-  printf("R 27 3 %d\n", o27_f50(3));
-  printf("R 27 4 %d\n", o27_f50(4));
-  printf("R 27 5 %d\n", o27_f50(5));
-  printf("R 27 6 %d\n", o27_f50(6));
+  printf("R 27 0 %d\n", o27_f50());
   printf("R 28 0 %d\n", o28_f50(0));
   printf("R 28 1 %d\n", o28_f50(1));
   printf("R 28 2 %d\n", o28_f50(2));
@@ -1585,326 +1681,327 @@ int main(void)
   printf("R 28 4 %d\n", o28_f50(4));
   printf("R 28 5 %d\n", o28_f50(5));
   printf("R 28 6 %d\n", o28_f50(6));
-  printf("R 28 7 %d\n", o28_f50(7));
-  printf("R 28 8 %d\n", o28_f50(8));
-  printf("R 28 9 %d\n", o28_f50(9));
-  printf("R 29 0 %d\n", o29_f50());
+  printf("R 29 0 %d\n", o29_f50(0));
+  printf("R 29 1 %d\n", o29_f50(1));
+  printf("R 29 2 %d\n", o29_f50(2));
+  printf("R 29 3 %d\n", o29_f50(3));
+  printf("R 29 4 %d\n", o29_f50(4));
+  printf("R 29 5 %d\n", o29_f50(5));
+  printf("R 29 6 %d\n", o29_f50(6));
+  printf("R 29 7 %d\n", o29_f50(7));
+  printf("R 29 8 %d\n", o29_f50(8));
+  printf("R 29 9 %d\n", o29_f50(9));
   printf("R 30 0 %d\n", o30_f50());
   printf("R 31 0 %d\n", o31_f50());
   printf("R 32 0 %d\n", o32_f50());
   printf("R 33 0 %d\n", o33_f50());
-  printf("R 34 0 %d\n", o34_f50(0));
-  printf("R 34 1 %d\n", o34_f50(1));
-  printf("R 34 2 %d\n", o34_f50(2));
-  printf("R 34 3 %d\n", o34_f50(3));
+  printf("R 34 0 %d\n", o34_f50());
   printf("R 35 0 %d\n", o35_f50());
   printf("R 36 0 %d\n", o36_f50(0));
   printf("R 36 1 %d\n", o36_f50(1));
   printf("R 36 2 %d\n", o36_f50(2));
   printf("R 36 3 %d\n", o36_f50(3));
-  printf("R 37 0 %d\n", o37_f50(0));
-  printf("R 37 1 %d\n", o37_f50(1));
-  printf("R 38 0 %d\n", o38_f50(5));
-  printf("R 38 1 %d\n", o38_f50(6));
-  printf("R 38 2 %d\n", o38_f50(7));
-  printf("R 38 3 %d\n", o38_f50(8));
-  printf("R 38 4 %d\n", o38_f50(9));
+  printf("R 37 0 %d\n", o37_f50());
+  printf("R 38 0 %d\n", o38_f50(0));
+  printf("R 38 1 %d\n", o38_f50(1));
+  printf("R 38 2 %d\n", o38_f50(2));
+  printf("R 38 3 %d\n", o38_f50(3));
   printf("R 39 0 %d\n", o39_f50(0));
   printf("R 39 1 %d\n", o39_f50(1));
-  printf("R 39 2 %d\n", o39_f50(2));
-  printf("R 39 3 %d\n", o39_f50(3));
-  printf("R 39 4 %d\n", o39_f50(4));
-  printf("R 39 5 %d\n", o39_f50(5));
-  printf("R 40 0 %d\n", o40_f50());
+  printf("R 40 0 %d\n", o40_f50(5));
+  printf("R 40 1 %d\n", o40_f50(6));
+  printf("R 40 2 %d\n", o40_f50(7));
+  printf("R 40 3 %d\n", o40_f50(8));
+  printf("R 40 4 %d\n", o40_f50(9));
   printf("R 41 0 %d\n", o41_f50(0));
   printf("R 41 1 %d\n", o41_f50(1));
   printf("R 41 2 %d\n", o41_f50(2));
+  printf("R 41 3 %d\n", o41_f50(3));
+  printf("R 41 4 %d\n", o41_f50(4));
+  printf("R 41 5 %d\n", o41_f50(5));
   printf("R 42 0 %d\n", o42_f50());
   printf("R 43 0 %d\n", o43_f50(0));
   printf("R 43 1 %d\n", o43_f50(1));
   printf("R 43 2 %d\n", o43_f50(2));
-  printf("R 43 3 %d\n", o43_f50(3));
-  printf("R 43 4 %d\n", o43_f50(4));
   printf("R 44 0 %d\n", o44_f50());
   printf("R 45 0 %d\n", o45_f50(0));
   printf("R 45 1 %d\n", o45_f50(1));
   printf("R 45 2 %d\n", o45_f50(2));
   printf("R 45 3 %d\n", o45_f50(3));
+  printf("R 45 4 %d\n", o45_f50(4));
   printf("R 46 0 %d\n", o46_f50());
-  printf("R 47 0 %d\n", o47_f50());
+  printf("R 47 0 %d\n", o47_f50(0));
+  printf("R 47 1 %d\n", o47_f50(1));
+  printf("R 47 2 %d\n", o47_f50(2));
+  printf("R 47 3 %d\n", o47_f50(3));
   printf("R 48 0 %d\n", o48_f50());
   printf("R 49 0 %d\n", o49_f50());
-  printf("R 50 0 %d\n", o50_f50(0));
-  printf("R 50 1 %d\n", o50_f50(1));
-  printf("R 50 2 %d\n", o50_f50(2));
-  printf("R 50 3 %d\n", o50_f50(3));
-  printf("R 50 4 %d\n", o50_f50(4));
-  printf("R 50 5 %d\n", o50_f50(5));
-  printf("R 51 0 %d\n", o51_f50(0));
-  printf("R 51 1 %d\n", o51_f50(1));
-  printf("R 51 2 %d\n", o51_f50(2));
-  printf("R 51 3 %d\n", o51_f50(3));
-  printf("R 52 0 %d\n", o52_f50(0, 0));
-  printf("R 52 1 %d\n", o52_f50(0, 1));
-  printf("R 52 2 %d\n", o52_f50(0, 2));
-  printf("R 52 3 %d\n", o52_f50(0, 3));
-  printf("R 52 4 %d\n", o52_f50(0, 4));
-  printf("R 52 5 %d\n", o52_f50(0, 5));
-  printf("R 52 6 %d\n", o52_f50(0, 6));
-  printf("R 52 7 %d\n", o52_f50(0, 7));
-  printf("R 52 8 %d\n", o52_f50(0, 8));
-  printf("R 52 9 %d\n", o52_f50(0, 9));
-  printf("R 52 10 %d\n", o52_f50(0, 10));
-  printf("R 52 11 %d\n", o52_f50(1, 0));
-  printf("R 52 12 %d\n", o52_f50(1, 1));
-  printf("R 52 13 %d\n", o52_f50(1, 2));
-  printf("R 52 14 %d\n", o52_f50(1, 3));
-  printf("R 52 15 %d\n", o52_f50(1, 4));
-  printf("R 52 16 %d\n", o52_f50(1, 5));
-  printf("R 52 17 %d\n", o52_f50(1, 6));
-  printf("R 52 18 %d\n", o52_f50(1, 7));
-  printf("R 52 19 %d\n", o52_f50(1, 8));
-  printf("R 52 20 %d\n", o52_f50(1, 9));
-  printf("R 52 21 %d\n", o52_f50(1, 10));
-  printf("R 52 22 %d\n", o52_f50(2, 0));
-  printf("R 52 23 %d\n", o52_f50(2, 1));
-  printf("R 52 24 %d\n", o52_f50(2, 2));
-  printf("R 52 25 %d\n", o52_f50(2, 3));
-  printf("R 52 26 %d\n", o52_f50(2, 4));
-  printf("R 52 27 %d\n", o52_f50(2, 5));
-  printf("R 52 28 %d\n", o52_f50(2, 6));
-  printf("R 52 29 %d\n", o52_f50(2, 7));
-  printf("R 52 30 %d\n", o52_f50(2, 8));
-  printf("R 52 31 %d\n", o52_f50(2, 9));
-  printf("R 52 32 %d\n", o52_f50(2, 10));
-  printf("R 52 33 %d\n", o52_f50(3, 0));
-  printf("R 52 34 %d\n", o52_f50(3, 1));
-  printf("R 52 35 %d\n", o52_f50(3, 2));
-  printf("R 52 36 %d\n", o52_f50(3, 3));
-  printf("R 52 37 %d\n", o52_f50(3, 4));
-  printf("R 52 38 %d\n", o52_f50(3, 5));
-  printf("R 52 39 %d\n", o52_f50(3, 6));
-  printf("R 52 40 %d\n", o52_f50(3, 7));
-  printf("R 52 41 %d\n", o52_f50(3, 8));
-  printf("R 52 42 %d\n", o52_f50(3, 9));
-  printf("R 52 43 %d\n", o52_f50(3, 10));
-  printf("R 52 44 %d\n", o52_f50(4, 0));
-  printf("R 52 45 %d\n", o52_f50(4, 1));
-  printf("R 52 46 %d\n", o52_f50(4, 2));
-  printf("R 52 47 %d\n", o52_f50(4, 3));
-  printf("R 52 48 %d\n", o52_f50(4, 4));
-  printf("R 52 49 %d\n", o52_f50(4, 5));
-  printf("R 52 50 %d\n", o52_f50(4, 6));
-  printf("R 52 51 %d\n", o52_f50(4, 7));
-  printf("R 52 52 %d\n", o52_f50(4, 8));
-  printf("R 52 53 %d\n", o52_f50(4, 9));
-  printf("R 52 54 %d\n", o52_f50(4, 10));
-  printf("R 52 55 %d\n", o52_f50(5, 0));
-  printf("R 52 56 %d\n", o52_f50(5, 1));
-  printf("R 52 57 %d\n", o52_f50(5, 2));
-  printf("R 52 58 %d\n", o52_f50(5, 3));
-  printf("R 52 59 %d\n", o52_f50(5, 4));
-  printf("R 52 60 %d\n", o52_f50(5, 5));
-  printf("R 52 61 %d\n", o52_f50(5, 6));
-  printf("R 52 62 %d\n", o52_f50(5, 7));
-  printf("R 52 63 %d\n", o52_f50(5, 8));
-  printf("R 52 64 %d\n", o52_f50(5, 9));
-  printf("R 52 65 %d\n", o52_f50(5, 10));
-  printf("R 52 66 %d\n", o52_f50(6, 0));
-  printf("R 52 67 %d\n", o52_f50(6, 1));
-  printf("R 52 68 %d\n", o52_f50(6, 2));
-  printf("R 52 69 %d\n", o52_f50(6, 3));
-  printf("R 52 70 %d\n", o52_f50(6, 4));
-  printf("R 52 71 %d\n", o52_f50(6, 5));
-  printf("R 52 72 %d\n", o52_f50(6, 6));
-  printf("R 52 73 %d\n", o52_f50(6, 7));
-  printf("R 52 74 %d\n", o52_f50(6, 8));
-  printf("R 52 75 %d\n", o52_f50(6, 9));
-  printf("R 52 76 %d\n", o52_f50(6, 10));
-  printf("R 52 77 %d\n", o52_f50(7, 0));
-  printf("R 52 78 %d\n", o52_f50(7, 1));
-  printf("R 52 79 %d\n", o52_f50(7, 2));
-  printf("R 52 80 %d\n", o52_f50(7, 3));
-  printf("R 52 81 %d\n", o52_f50(7, 4));
-  printf("R 52 82 %d\n", o52_f50(7, 5));
-  printf("R 52 83 %d\n", o52_f50(7, 6));
-  printf("R 52 84 %d\n", o52_f50(7, 7));
-  printf("R 52 85 %d\n", o52_f50(7, 8));
-  printf("R 52 86 %d\n", o52_f50(7, 9));
-  printf("R 52 87 %d\n", o52_f50(7, 10));
-  printf("R 52 88 %d\n", o52_f50(8, 0));
-  printf("R 52 89 %d\n", o52_f50(8, 1));
-  printf("R 52 90 %d\n", o52_f50(8, 2));
-  printf("R 52 91 %d\n", o52_f50(8, 3));
-  printf("R 52 92 %d\n", o52_f50(8, 4));
-  printf("R 52 93 %d\n", o52_f50(8, 5));
-  printf("R 52 94 %d\n", o52_f50(8, 6));
-  printf("R 52 95 %d\n", o52_f50(8, 7));
-  printf("R 52 96 %d\n", o52_f50(8, 8));
-  printf("R 52 97 %d\n", o52_f50(8, 9));
-  printf("R 52 98 %d\n", o52_f50(8, 10));
-  printf("R 52 99 %d\n", o52_f50(9, 0));
-  printf("R 52 100 %d\n", o52_f50(9, 1));
-  printf("R 52 101 %d\n", o52_f50(9, 2));
-  printf("R 52 102 %d\n", o52_f50(9, 3));
-  printf("R 52 103 %d\n", o52_f50(9, 4));
-  printf("R 52 104 %d\n", o52_f50(9, 5));
-  printf("R 52 105 %d\n", o52_f50(9, 6));
-  printf("R 52 106 %d\n", o52_f50(9, 7));
-  printf("R 52 107 %d\n", o52_f50(9, 8));
-  printf("R 52 108 %d\n", o52_f50(9, 9));
-  printf("R 52 109 %d\n", o52_f50(9, 10));
-  printf("R 52 110 %d\n", o52_f50(10, 0));
-  printf("R 52 111 %d\n", o52_f50(10, 1));
-  printf("R 52 112 %d\n", o52_f50(10, 2));
-  printf("R 52 113 %d\n", o52_f50(10, 3));
-  printf("R 52 114 %d\n", o52_f50(10, 4));
-  printf("R 52 115 %d\n", o52_f50(10, 5));
-  printf("R 52 116 %d\n", o52_f50(10, 6));
-  printf("R 52 117 %d\n", o52_f50(10, 7));
-  printf("R 52 118 %d\n", o52_f50(10, 8));
-  printf("R 52 119 %d\n", o52_f50(10, 9));
-  printf("R 52 120 %d\n", o52_f50(10, 10));
+  printf("R 50 0 %d\n", o50_f50());
+  printf("R 51 0 %d\n", o51_f50());
+  printf("R 52 0 %d\n", o52_f50(0));
+  printf("R 52 1 %d\n", o52_f50(1));
+  printf("R 52 2 %d\n", o52_f50(2));
+  printf("R 52 3 %d\n", o52_f50(3));
+  printf("R 52 4 %d\n", o52_f50(4));
+  printf("R 52 5 %d\n", o52_f50(5));
   printf("R 53 0 %d\n", o53_f50(0));
   printf("R 53 1 %d\n", o53_f50(1));
   printf("R 53 2 %d\n", o53_f50(2));
   printf("R 53 3 %d\n", o53_f50(3));
-  printf("R 53 4 %d\n", o53_f50(4));
-  printf("R 53 5 %d\n", o53_f50(5));
-  printf("R 53 6 %d\n", o53_f50(6));
-  printf("R 53 7 %d\n", o53_f50(7));
-  printf("R 53 8 %d\n", o53_f50(8));
-  printf("R 53 9 %d\n", o53_f50(9));
-  printf("R 53 10 %d\n", o53_f50(10));
-  printf("R 54 0 %d\n", o54_f50());
-  printf("R 55 0 %d\n", o55_f50(0, 0));
-  printf("R 55 1 %d\n", o55_f50(0, 1));
-  printf("R 55 2 %d\n", o55_f50(0, 2));
-  printf("R 55 3 %d\n", o55_f50(0, 3));
-  printf("R 55 4 %d\n", o55_f50(0, 4));
-  printf("R 55 5 %d\n", o55_f50(0, 5));
-  printf("R 55 6 %d\n", o55_f50(0, 6));
-  printf("R 55 7 %d\n", o55_f50(0, 7));
-  printf("R 55 8 %d\n", o55_f50(0, 8));
-  printf("R 55 9 %d\n", o55_f50(0, 9));
-  printf("R 55 10 %d\n", o55_f50(0, 10));
-  printf("R 55 11 %d\n", o55_f50(1, 0));
-  printf("R 55 12 %d\n", o55_f50(1, 1));
-  printf("R 55 13 %d\n", o55_f50(1, 2));
-  printf("R 55 14 %d\n", o55_f50(1, 3));
-  printf("R 55 15 %d\n", o55_f50(1, 4));
-  printf("R 55 16 %d\n", o55_f50(1, 5));
-  printf("R 55 17 %d\n", o55_f50(1, 6));
-  printf("R 55 18 %d\n", o55_f50(1, 7));
-  printf("R 55 19 %d\n", o55_f50(1, 8));
-  printf("R 55 20 %d\n", o55_f50(1, 9));
-  printf("R 55 21 %d\n", o55_f50(1, 10));
-  printf("R 55 22 %d\n", o55_f50(2, 0));
-  printf("R 55 23 %d\n", o55_f50(2, 1));
-  printf("R 55 24 %d\n", o55_f50(2, 2));
-  printf("R 55 25 %d\n", o55_f50(2, 3));
-  printf("R 55 26 %d\n", o55_f50(2, 4));
-  printf("R 55 27 %d\n", o55_f50(2, 5));
-  printf("R 55 28 %d\n", o55_f50(2, 6));
-  printf("R 55 29 %d\n", o55_f50(2, 7));
-  printf("R 55 30 %d\n", o55_f50(2, 8));
-  printf("R 55 31 %d\n", o55_f50(2, 9));
-  printf("R 55 32 %d\n", o55_f50(2, 10));
-  printf("R 55 33 %d\n", o55_f50(3, 0));
-  printf("R 55 34 %d\n", o55_f50(3, 1));
-  printf("R 55 35 %d\n", o55_f50(3, 2));
-  printf("R 55 36 %d\n", o55_f50(3, 3));
-  printf("R 55 37 %d\n", o55_f50(3, 4));
-  printf("R 55 38 %d\n", o55_f50(3, 5));
-  printf("R 55 39 %d\n", o55_f50(3, 6));
-  printf("R 55 40 %d\n", o55_f50(3, 7));
-  printf("R 55 41 %d\n", o55_f50(3, 8));
-  printf("R 55 42 %d\n", o55_f50(3, 9));
-  printf("R 55 43 %d\n", o55_f50(3, 10));
-  printf("R 55 44 %d\n", o55_f50(4, 0));
-  printf("R 55 45 %d\n", o55_f50(4, 1));
-  printf("R 55 46 %d\n", o55_f50(4, 2));
-  printf("R 55 47 %d\n", o55_f50(4, 3));
-  printf("R 55 48 %d\n", o55_f50(4, 4));
-  printf("R 55 49 %d\n", o55_f50(4, 5));
-  printf("R 55 50 %d\n", o55_f50(4, 6));
-  printf("R 55 51 %d\n", o55_f50(4, 7));
-  printf("R 55 52 %d\n", o55_f50(4, 8));
-  printf("R 55 53 %d\n", o55_f50(4, 9));
-  printf("R 55 54 %d\n", o55_f50(4, 10));
-  printf("R 55 55 %d\n", o55_f50(5, 0));
-  printf("R 55 56 %d\n", o55_f50(5, 1));
-  printf("R 55 57 %d\n", o55_f50(5, 2));
-  printf("R 55 58 %d\n", o55_f50(5, 3));
-  printf("R 55 59 %d\n", o55_f50(5, 4));
-  printf("R 55 60 %d\n", o55_f50(5, 5));
-  printf("R 55 61 %d\n", o55_f50(5, 6));
-  printf("R 55 62 %d\n", o55_f50(5, 7));
-  printf("R 55 63 %d\n", o55_f50(5, 8));
-  printf("R 55 64 %d\n", o55_f50(5, 9));
-  printf("R 55 65 %d\n", o55_f50(5, 10));
-  printf("R 55 66 %d\n", o55_f50(6, 0));
-  printf("R 55 67 %d\n", o55_f50(6, 1));
-  printf("R 55 68 %d\n", o55_f50(6, 2));
-  printf("R 55 69 %d\n", o55_f50(6, 3));
-  printf("R 55 70 %d\n", o55_f50(6, 4));
-  printf("R 55 71 %d\n", o55_f50(6, 5));
-  printf("R 55 72 %d\n", o55_f50(6, 6));
-  printf("R 55 73 %d\n", o55_f50(6, 7));
-  printf("R 55 74 %d\n", o55_f50(6, 8));
-  printf("R 55 75 %d\n", o55_f50(6, 9));
-  printf("R 55 76 %d\n", o55_f50(6, 10));
-  printf("R 55 77 %d\n", o55_f50(7, 0));
-  printf("R 55 78 %d\n", o55_f50(7, 1));
-  printf("R 55 79 %d\n", o55_f50(7, 2));
-  printf("R 55 80 %d\n", o55_f50(7, 3));
-  printf("R 55 81 %d\n", o55_f50(7, 4));
-  printf("R 55 82 %d\n", o55_f50(7, 5));
-  printf("R 55 83 %d\n", o55_f50(7, 6));
-  printf("R 55 84 %d\n", o55_f50(7, 7));
-  printf("R 55 85 %d\n", o55_f50(7, 8));
-  printf("R 55 86 %d\n", o55_f50(7, 9));
-  printf("R 55 87 %d\n", o55_f50(7, 10));
-  printf("R 55 88 %d\n", o55_f50(8, 0));
-  printf("R 55 89 %d\n", o55_f50(8, 1));
-  printf("R 55 90 %d\n", o55_f50(8, 2));
-  printf("R 55 91 %d\n", o55_f50(8, 3));
-  printf("R 55 92 %d\n", o55_f50(8, 4));
-  printf("R 55 93 %d\n", o55_f50(8, 5));
-  printf("R 55 94 %d\n", o55_f50(8, 6));
-  printf("R 55 95 %d\n", o55_f50(8, 7));
-  printf("R 55 96 %d\n", o55_f50(8, 8));
-  printf("R 55 97 %d\n", o55_f50(8, 9));
-  printf("R 55 98 %d\n", o55_f50(8, 10));
-  printf("R 55 99 %d\n", o55_f50(9, 0));
-  printf("R 55 100 %d\n", o55_f50(9, 1));
-  printf("R 55 101 %d\n", o55_f50(9, 2));
-  printf("R 55 102 %d\n", o55_f50(9, 3));
-  printf("R 55 103 %d\n", o55_f50(9, 4));
-  printf("R 55 104 %d\n", o55_f50(9, 5));
-  printf("R 55 105 %d\n", o55_f50(9, 6));
-  printf("R 55 106 %d\n", o55_f50(9, 7));
-  printf("R 55 107 %d\n", o55_f50(9, 8));
-  printf("R 55 108 %d\n", o55_f50(9, 9));
-  printf("R 55 109 %d\n", o55_f50(9, 10));
-  printf("R 55 110 %d\n", o55_f50(10, 0));
-  printf("R 55 111 %d\n", o55_f50(10, 1));
-  printf("R 55 112 %d\n", o55_f50(10, 2));
-  printf("R 55 113 %d\n", o55_f50(10, 3));
-  printf("R 55 114 %d\n", o55_f50(10, 4));
-  printf("R 55 115 %d\n", o55_f50(10, 5));
-  printf("R 55 116 %d\n", o55_f50(10, 6));
-  printf("R 55 117 %d\n", o55_f50(10, 7));
-  printf("R 55 118 %d\n", o55_f50(10, 8));
-  printf("R 55 119 %d\n", o55_f50(10, 9));
-  printf("R 55 120 %d\n", o55_f50(10, 10));
-  printf("R 56 0 %d\n", o56_f50(1));
-  printf("R 56 1 %d\n", o56_f50(2));
-  printf("R 56 2 %d\n", o56_f50(3));
-  printf("R 56 3 %d\n", o56_f50(4));
-  printf("R 57 0 %d\n", o57_f50(1));
-  printf("R 57 1 %d\n", o57_f50(2));
-  printf("R 57 2 %d\n", o57_f50(3));
+  printf("R 54 0 %d\n", o54_f50(0, 0));
+  printf("R 54 1 %d\n", o54_f50(0, 1));
+  printf("R 54 2 %d\n", o54_f50(0, 2));
+  printf("R 54 3 %d\n", o54_f50(0, 3));
+  printf("R 54 4 %d\n", o54_f50(0, 4));
+  printf("R 54 5 %d\n", o54_f50(0, 5));
+  printf("R 54 6 %d\n", o54_f50(0, 6));
+  printf("R 54 7 %d\n", o54_f50(0, 7));
+  printf("R 54 8 %d\n", o54_f50(0, 8));
+  printf("R 54 9 %d\n", o54_f50(0, 9));
+  printf("R 54 10 %d\n", o54_f50(0, 10));
+  printf("R 54 11 %d\n", o54_f50(1, 0));
+  printf("R 54 12 %d\n", o54_f50(1, 1));
+  printf("R 54 13 %d\n", o54_f50(1, 2));
+  printf("R 54 14 %d\n", o54_f50(1, 3));
+  printf("R 54 15 %d\n", o54_f50(1, 4));
+  printf("R 54 16 %d\n", o54_f50(1, 5));
+  printf("R 54 17 %d\n", o54_f50(1, 6));
+  printf("R 54 18 %d\n", o54_f50(1, 7));
+  printf("R 54 19 %d\n", o54_f50(1, 8));
+  printf("R 54 20 %d\n", o54_f50(1, 9));
+  printf("R 54 21 %d\n", o54_f50(1, 10));
+  printf("R 54 22 %d\n", o54_f50(2, 0));
+  printf("R 54 23 %d\n", o54_f50(2, 1));
+  printf("R 54 24 %d\n", o54_f50(2, 2));
+  printf("R 54 25 %d\n", o54_f50(2, 3));
+  printf("R 54 26 %d\n", o54_f50(2, 4));
+  printf("R 54 27 %d\n", o54_f50(2, 5));
+  printf("R 54 28 %d\n", o54_f50(2, 6));
+  printf("R 54 29 %d\n", o54_f50(2, 7));
+  printf("R 54 30 %d\n", o54_f50(2, 8));
+  printf("R 54 31 %d\n", o54_f50(2, 9));
+  printf("R 54 32 %d\n", o54_f50(2, 10));
+  printf("R 54 33 %d\n", o54_f50(3, 0));
+  printf("R 54 34 %d\n", o54_f50(3, 1));
+  printf("R 54 35 %d\n", o54_f50(3, 2));
+  printf("R 54 36 %d\n", o54_f50(3, 3));
+  printf("R 54 37 %d\n", o54_f50(3, 4));
+  printf("R 54 38 %d\n", o54_f50(3, 5));
+  printf("R 54 39 %d\n", o54_f50(3, 6));
+  printf("R 54 40 %d\n", o54_f50(3, 7));
+  printf("R 54 41 %d\n", o54_f50(3, 8));
+  printf("R 54 42 %d\n", o54_f50(3, 9));
+  printf("R 54 43 %d\n", o54_f50(3, 10));
+  printf("R 54 44 %d\n", o54_f50(4, 0));
+  printf("R 54 45 %d\n", o54_f50(4, 1));
+  printf("R 54 46 %d\n", o54_f50(4, 2));
+  printf("R 54 47 %d\n", o54_f50(4, 3));
+  printf("R 54 48 %d\n", o54_f50(4, 4));
+  printf("R 54 49 %d\n", o54_f50(4, 5));
+  printf("R 54 50 %d\n", o54_f50(4, 6));
+  printf("R 54 51 %d\n", o54_f50(4, 7));
+  printf("R 54 52 %d\n", o54_f50(4, 8));
+  printf("R 54 53 %d\n", o54_f50(4, 9));
+  printf("R 54 54 %d\n", o54_f50(4, 10));
+  printf("R 54 55 %d\n", o54_f50(5, 0));
+  printf("R 54 56 %d\n", o54_f50(5, 1));
+  printf("R 54 57 %d\n", o54_f50(5, 2));
+  printf("R 54 58 %d\n", o54_f50(5, 3));
+  printf("R 54 59 %d\n", o54_f50(5, 4));
+  printf("R 54 60 %d\n", o54_f50(5, 5));
+  printf("R 54 61 %d\n", o54_f50(5, 6));
+  printf("R 54 62 %d\n", o54_f50(5, 7));
+  printf("R 54 63 %d\n", o54_f50(5, 8));
+  printf("R 54 64 %d\n", o54_f50(5, 9));
+  printf("R 54 65 %d\n", o54_f50(5, 10));
+  printf("R 54 66 %d\n", o54_f50(6, 0));
+  printf("R 54 67 %d\n", o54_f50(6, 1));
+  printf("R 54 68 %d\n", o54_f50(6, 2));
+  printf("R 54 69 %d\n", o54_f50(6, 3));
+  printf("R 54 70 %d\n", o54_f50(6, 4));
+  printf("R 54 71 %d\n", o54_f50(6, 5));
+  printf("R 54 72 %d\n", o54_f50(6, 6));
+  printf("R 54 73 %d\n", o54_f50(6, 7));
+  printf("R 54 74 %d\n", o54_f50(6, 8));
+  printf("R 54 75 %d\n", o54_f50(6, 9));
+  printf("R 54 76 %d\n", o54_f50(6, 10));
+  printf("R 54 77 %d\n", o54_f50(7, 0));
+  printf("R 54 78 %d\n", o54_f50(7, 1));
+  printf("R 54 79 %d\n", o54_f50(7, 2));
+  printf("R 54 80 %d\n", o54_f50(7, 3));
+  printf("R 54 81 %d\n", o54_f50(7, 4));
+  printf("R 54 82 %d\n", o54_f50(7, 5));
+  printf("R 54 83 %d\n", o54_f50(7, 6));
+  printf("R 54 84 %d\n", o54_f50(7, 7));
+  printf("R 54 85 %d\n", o54_f50(7, 8));
+  printf("R 54 86 %d\n", o54_f50(7, 9));
+  printf("R 54 87 %d\n", o54_f50(7, 10));
+  printf("R 54 88 %d\n", o54_f50(8, 0));
+  printf("R 54 89 %d\n", o54_f50(8, 1));
+  printf("R 54 90 %d\n", o54_f50(8, 2));
+  printf("R 54 91 %d\n", o54_f50(8, 3));
+  printf("R 54 92 %d\n", o54_f50(8, 4));
+  printf("R 54 93 %d\n", o54_f50(8, 5));
+  printf("R 54 94 %d\n", o54_f50(8, 6));
+  printf("R 54 95 %d\n", o54_f50(8, 7));
+  printf("R 54 96 %d\n", o54_f50(8, 8));
+  printf("R 54 97 %d\n", o54_f50(8, 9));
+  printf("R 54 98 %d\n", o54_f50(8, 10));
+  printf("R 54 99 %d\n", o54_f50(9, 0));
+  printf("R 54 100 %d\n", o54_f50(9, 1));
+  printf("R 54 101 %d\n", o54_f50(9, 2));
+  printf("R 54 102 %d\n", o54_f50(9, 3));
+  printf("R 54 103 %d\n", o54_f50(9, 4));
+  printf("R 54 104 %d\n", o54_f50(9, 5));
+  printf("R 54 105 %d\n", o54_f50(9, 6));
+  printf("R 54 106 %d\n", o54_f50(9, 7));
+  printf("R 54 107 %d\n", o54_f50(9, 8));
+  printf("R 54 108 %d\n", o54_f50(9, 9));
+  printf("R 54 109 %d\n", o54_f50(9, 10));
+  printf("R 54 110 %d\n", o54_f50(10, 0));
+  printf("R 54 111 %d\n", o54_f50(10, 1));
+  printf("R 54 112 %d\n", o54_f50(10, 2));
+  printf("R 54 113 %d\n", o54_f50(10, 3));
+  printf("R 54 114 %d\n", o54_f50(10, 4));
+  printf("R 54 115 %d\n", o54_f50(10, 5));
+  printf("R 54 116 %d\n", o54_f50(10, 6));
+  printf("R 54 117 %d\n", o54_f50(10, 7));
+  printf("R 54 118 %d\n", o54_f50(10, 8));
+  printf("R 54 119 %d\n", o54_f50(10, 9));
+  printf("R 54 120 %d\n", o54_f50(10, 10));
+  printf("R 55 0 %d\n", o55_f50(0));
+  printf("R 55 1 %d\n", o55_f50(1));
+  printf("R 55 2 %d\n", o55_f50(2));
+  printf("R 55 3 %d\n", o55_f50(3));
+  printf("R 55 4 %d\n", o55_f50(4));
+  printf("R 55 5 %d\n", o55_f50(5));
+  printf("R 55 6 %d\n", o55_f50(6));
+  printf("R 55 7 %d\n", o55_f50(7));
+  printf("R 55 8 %d\n", o55_f50(8));
+  printf("R 55 9 %d\n", o55_f50(9));
+  printf("R 55 10 %d\n", o55_f50(10));
+  printf("R 56 0 %d\n", o56_f50());
+  printf("R 57 0 %d\n", o57_f50(0, 0));
+  printf("R 57 1 %d\n", o57_f50(0, 1));
+  printf("R 57 2 %d\n", o57_f50(0, 2));
+  printf("R 57 3 %d\n", o57_f50(0, 3));
+  printf("R 57 4 %d\n", o57_f50(0, 4));
+  printf("R 57 5 %d\n", o57_f50(0, 5));
+  printf("R 57 6 %d\n", o57_f50(0, 6));
+  printf("R 57 7 %d\n", o57_f50(0, 7));
+  printf("R 57 8 %d\n", o57_f50(0, 8));
+  printf("R 57 9 %d\n", o57_f50(0, 9));
+  printf("R 57 10 %d\n", o57_f50(0, 10));
+  printf("R 57 11 %d\n", o57_f50(1, 0));
+  printf("R 57 12 %d\n", o57_f50(1, 1));
+  printf("R 57 13 %d\n", o57_f50(1, 2));
+  printf("R 57 14 %d\n", o57_f50(1, 3));
+  printf("R 57 15 %d\n", o57_f50(1, 4));
+  printf("R 57 16 %d\n", o57_f50(1, 5));
+  printf("R 57 17 %d\n", o57_f50(1, 6));
+  printf("R 57 18 %d\n", o57_f50(1, 7));
+  printf("R 57 19 %d\n", o57_f50(1, 8));
+  printf("R 57 20 %d\n", o57_f50(1, 9));
+  printf("R 57 21 %d\n", o57_f50(1, 10));
+  printf("R 57 22 %d\n", o57_f50(2, 0));
+  printf("R 57 23 %d\n", o57_f50(2, 1));
+  printf("R 57 24 %d\n", o57_f50(2, 2));
+  printf("R 57 25 %d\n", o57_f50(2, 3));
+  printf("R 57 26 %d\n", o57_f50(2, 4));
+  printf("R 57 27 %d\n", o57_f50(2, 5));
+  printf("R 57 28 %d\n", o57_f50(2, 6));
+  printf("R 57 29 %d\n", o57_f50(2, 7));
+  printf("R 57 30 %d\n", o57_f50(2, 8));
+  printf("R 57 31 %d\n", o57_f50(2, 9));
+  printf("R 57 32 %d\n", o57_f50(2, 10));
+  printf("R 57 33 %d\n", o57_f50(3, 0));
+  printf("R 57 34 %d\n", o57_f50(3, 1));
+  printf("R 57 35 %d\n", o57_f50(3, 2));
+  printf("R 57 36 %d\n", o57_f50(3, 3));
+  printf("R 57 37 %d\n", o57_f50(3, 4));
+  printf("R 57 38 %d\n", o57_f50(3, 5));
+  printf("R 57 39 %d\n", o57_f50(3, 6));
+  printf("R 57 40 %d\n", o57_f50(3, 7));
+  printf("R 57 41 %d\n", o57_f50(3, 8));
+  printf("R 57 42 %d\n", o57_f50(3, 9));
+  printf("R 57 43 %d\n", o57_f50(3, 10));
+  printf("R 57 44 %d\n", o57_f50(4, 0));
+  printf("R 57 45 %d\n", o57_f50(4, 1));
+  printf("R 57 46 %d\n", o57_f50(4, 2));
+  printf("R 57 47 %d\n", o57_f50(4, 3));
+  printf("R 57 48 %d\n", o57_f50(4, 4));
+  printf("R 57 49 %d\n", o57_f50(4, 5));
+  printf("R 57 50 %d\n", o57_f50(4, 6));
+  printf("R 57 51 %d\n", o57_f50(4, 7));
+  printf("R 57 52 %d\n", o57_f50(4, 8));
+  printf("R 57 53 %d\n", o57_f50(4, 9));
+  printf("R 57 54 %d\n", o57_f50(4, 10));
+  printf("R 57 55 %d\n", o57_f50(5, 0));
+  printf("R 57 56 %d\n", o57_f50(5, 1));
+  printf("R 57 57 %d\n", o57_f50(5, 2));
+  printf("R 57 58 %d\n", o57_f50(5, 3));
+  printf("R 57 59 %d\n", o57_f50(5, 4));
+  printf("R 57 60 %d\n", o57_f50(5, 5));
+  printf("R 57 61 %d\n", o57_f50(5, 6));
+  printf("R 57 62 %d\n", o57_f50(5, 7));
+  printf("R 57 63 %d\n", o57_f50(5, 8));
+  printf("R 57 64 %d\n", o57_f50(5, 9));
+  printf("R 57 65 %d\n", o57_f50(5, 10));
+  printf("R 57 66 %d\n", o57_f50(6, 0));
+  printf("R 57 67 %d\n", o57_f50(6, 1));
+  printf("R 57 68 %d\n", o57_f50(6, 2));
+  printf("R 57 69 %d\n", o57_f50(6, 3));
+  printf("R 57 70 %d\n", o57_f50(6, 4));
+  printf("R 57 71 %d\n", o57_f50(6, 5));
+  printf("R 57 72 %d\n", o57_f50(6, 6));
+  printf("R 57 73 %d\n", o57_f50(6, 7));
+  printf("R 57 74 %d\n", o57_f50(6, 8));
+  printf("R 57 75 %d\n", o57_f50(6, 9));
+  printf("R 57 76 %d\n", o57_f50(6, 10));
+  printf("R 57 77 %d\n", o57_f50(7, 0));
+  printf("R 57 78 %d\n", o57_f50(7, 1));
+  printf("R 57 79 %d\n", o57_f50(7, 2));
+  printf("R 57 80 %d\n", o57_f50(7, 3));
+  printf("R 57 81 %d\n", o57_f50(7, 4));
+  printf("R 57 82 %d\n", o57_f50(7, 5));
+  printf("R 57 83 %d\n", o57_f50(7, 6));
+  printf("R 57 84 %d\n", o57_f50(7, 7));
+  printf("R 57 85 %d\n", o57_f50(7, 8));
+  printf("R 57 86 %d\n", o57_f50(7, 9));
+  printf("R 57 87 %d\n", o57_f50(7, 10));
+  printf("R 57 88 %d\n", o57_f50(8, 0));
+  printf("R 57 89 %d\n", o57_f50(8, 1));
+  printf("R 57 90 %d\n", o57_f50(8, 2));
+  printf("R 57 91 %d\n", o57_f50(8, 3));
+  printf("R 57 92 %d\n", o57_f50(8, 4));
+  printf("R 57 93 %d\n", o57_f50(8, 5));
+  printf("R 57 94 %d\n", o57_f50(8, 6));
+  printf("R 57 95 %d\n", o57_f50(8, 7));
+  printf("R 57 96 %d\n", o57_f50(8, 8));
+  printf("R 57 97 %d\n", o57_f50(8, 9));
+  printf("R 57 98 %d\n", o57_f50(8, 10));
+  printf("R 57 99 %d\n", o57_f50(9, 0));
+  printf("R 57 100 %d\n", o57_f50(9, 1));
+  printf("R 57 101 %d\n", o57_f50(9, 2));
+  printf("R 57 102 %d\n", o57_f50(9, 3));
+  printf("R 57 103 %d\n", o57_f50(9, 4));
+  printf("R 57 104 %d\n", o57_f50(9, 5));
+  printf("R 57 105 %d\n", o57_f50(9, 6));
+  printf("R 57 106 %d\n", o57_f50(9, 7));
+  printf("R 57 107 %d\n", o57_f50(9, 8));
+  printf("R 57 108 %d\n", o57_f50(9, 9));
+  printf("R 57 109 %d\n", o57_f50(9, 10));
+  printf("R 57 110 %d\n", o57_f50(10, 0));
+  printf("R 57 111 %d\n", o57_f50(10, 1));
+  printf("R 57 112 %d\n", o57_f50(10, 2));
+  printf("R 57 113 %d\n", o57_f50(10, 3));
+  printf("R 57 114 %d\n", o57_f50(10, 4));
+  printf("R 57 115 %d\n", o57_f50(10, 5));
+  printf("R 57 116 %d\n", o57_f50(10, 6));
+  printf("R 57 117 %d\n", o57_f50(10, 7));
+  printf("R 57 118 %d\n", o57_f50(10, 8));
+  printf("R 57 119 %d\n", o57_f50(10, 9));
+  printf("R 57 120 %d\n", o57_f50(10, 10));
   printf("R 58 0 %d\n", o58_f50(0));
   printf("R 58 1 %d\n", o58_f50(1));
   printf("R 58 2 %d\n", o58_f50(2));
@@ -1913,37 +2010,176 @@ int main(void)
   printf("R 58 5 %d\n", o58_f50(5));
   printf("R 58 6 %d\n", o58_f50(6));
   printf("R 58 7 %d\n", o58_f50(7));
-  printf("R 59 0 %d\n", o59_f50(0));
-  printf("R 59 1 %d\n", o59_f50(1));
-  printf("R 59 2 %d\n", o59_f50(2));
-  printf("R 59 3 %d\n", o59_f50(3));
-  printf("R 59 4 %d\n", o59_f50(4));
-  printf("R 59 5 %d\n", o59_f50(5));
-  printf("R 59 6 %d\n", o59_f50(6));
-  printf("R 59 7 %d\n", o59_f50(7));
-  printf("R 59 8 %d\n", o59_f50(8));
-  printf("R 59 9 %d\n", o59_f50(9));
-  printf("R 59 10 %d\n", o59_f50(10));
-  printf("R 59 11 %d\n", o59_f50(11));
-  printf("R 59 12 %d\n", o59_f50(12));
-  printf("R 59 13 %d\n", o59_f50(13));
-  printf("R 59 14 %d\n", o59_f50(14));
-  printf("R 59 15 %d\n", o59_f50(15));
-  printf("R 60 0 %d\n", o60_f50(0));
-  printf("R 60 1 %d\n", o60_f50(1));
-  printf("R 60 2 %d\n", o60_f50(2));
-  printf("R 60 3 %d\n", o60_f50(3));
-  printf("R 60 4 %d\n", o60_f50(4));
-  printf("R 60 5 %d\n", o60_f50(5));
-  printf("R 61 0 %d\n", o61_f50(0));
-  printf("R 61 1 %d\n", o61_f50(1));
-  printf("R 61 2 %d\n", o61_f50(2));
-  printf("R 61 3 %d\n", o61_f50(3));
-  printf("R 62 0 %d\n", o62_f50(3));
-  printf("R 62 1 %d\n", o62_f50(4));
+  printf("R 58 8 %d\n", o58_f50(8));
+  printf("R 58 9 %d\n", o58_f50(9));
+  printf("R 58 10 %d\n", o58_f50(10));
+  printf("R 59 0 %d\n", o59_f50(0, 0));
+  printf("R 59 1 %d\n", o59_f50(0, 1));
+  printf("R 59 2 %d\n", o59_f50(0, 2));
+  printf("R 59 3 %d\n", o59_f50(0, 3));
+  printf("R 59 4 %d\n", o59_f50(0, 4));
+  printf("R 59 5 %d\n", o59_f50(0, 5));
+  printf("R 59 6 %d\n", o59_f50(0, 6));
+  printf("R 59 7 %d\n", o59_f50(0, 7));
+  printf("R 59 8 %d\n", o59_f50(0, 8));
+  printf("R 59 9 %d\n", o59_f50(0, 9));
+  printf("R 59 10 %d\n", o59_f50(0, 10));
+  printf("R 59 11 %d\n", o59_f50(1, 0));
+  printf("R 59 12 %d\n", o59_f50(1, 1));
+  printf("R 59 13 %d\n", o59_f50(1, 2));
+  printf("R 59 14 %d\n", o59_f50(1, 3));
+  printf("R 59 15 %d\n", o59_f50(1, 4));
+  printf("R 59 16 %d\n", o59_f50(1, 5));
+  printf("R 59 17 %d\n", o59_f50(1, 6));
+  printf("R 59 18 %d\n", o59_f50(1, 7));
+  printf("R 59 19 %d\n", o59_f50(1, 8));
+  printf("R 59 20 %d\n", o59_f50(1, 9));
+  printf("R 59 21 %d\n", o59_f50(1, 10));
+  printf("R 59 22 %d\n", o59_f50(2, 0));
+  printf("R 59 23 %d\n", o59_f50(2, 1));
+  printf("R 59 24 %d\n", o59_f50(2, 2));
+  printf("R 59 25 %d\n", o59_f50(2, 3));
+  printf("R 59 26 %d\n", o59_f50(2, 4));
+  printf("R 59 27 %d\n", o59_f50(2, 5));
+  printf("R 59 28 %d\n", o59_f50(2, 6));
+  printf("R 59 29 %d\n", o59_f50(2, 7));
+  printf("R 59 30 %d\n", o59_f50(2, 8));
+  printf("R 59 31 %d\n", o59_f50(2, 9));
+  printf("R 59 32 %d\n", o59_f50(2, 10));
+  printf("R 59 33 %d\n", o59_f50(3, 0));
+  printf("R 59 34 %d\n", o59_f50(3, 1));
+  printf("R 59 35 %d\n", o59_f50(3, 2));
+  printf("R 59 36 %d\n", o59_f50(3, 3));
+  printf("R 59 37 %d\n", o59_f50(3, 4));
+  printf("R 59 38 %d\n", o59_f50(3, 5));
+  printf("R 59 39 %d\n", o59_f50(3, 6));
+  printf("R 59 40 %d\n", o59_f50(3, 7));
+  printf("R 59 41 %d\n", o59_f50(3, 8));
+  printf("R 59 42 %d\n", o59_f50(3, 9));
+  printf("R 59 43 %d\n", o59_f50(3, 10));
+  printf("R 59 44 %d\n", o59_f50(4, 0));
+  printf("R 59 45 %d\n", o59_f50(4, 1));
+  printf("R 59 46 %d\n", o59_f50(4, 2));
+  printf("R 59 47 %d\n", o59_f50(4, 3));
+  printf("R 59 48 %d\n", o59_f50(4, 4));
+  printf("R 59 49 %d\n", o59_f50(4, 5));
+  printf("R 59 50 %d\n", o59_f50(4, 6));
+  printf("R 59 51 %d\n", o59_f50(4, 7));
+  printf("R 59 52 %d\n", o59_f50(4, 8));
+  printf("R 59 53 %d\n", o59_f50(4, 9));
+  printf("R 59 54 %d\n", o59_f50(4, 10));
+  printf("R 59 55 %d\n", o59_f50(5, 0));
+  printf("R 59 56 %d\n", o59_f50(5, 1));
+  printf("R 59 57 %d\n", o59_f50(5, 2));
+  printf("R 59 58 %d\n", o59_f50(5, 3));
+  printf("R 59 59 %d\n", o59_f50(5, 4));
+  printf("R 59 60 %d\n", o59_f50(5, 5));
+  printf("R 59 61 %d\n", o59_f50(5, 6));
+  printf("R 59 62 %d\n", o59_f50(5, 7));
+  printf("R 59 63 %d\n", o59_f50(5, 8));
+  printf("R 59 64 %d\n", o59_f50(5, 9));
+  printf("R 59 65 %d\n", o59_f50(5, 10));
+  printf("R 59 66 %d\n", o59_f50(6, 0));
+  printf("R 59 67 %d\n", o59_f50(6, 1));
+  printf("R 59 68 %d\n", o59_f50(6, 2));
+  printf("R 59 69 %d\n", o59_f50(6, 3));
+  printf("R 59 70 %d\n", o59_f50(6, 4));
+  printf("R 59 71 %d\n", o59_f50(6, 5));
+  printf("R 59 72 %d\n", o59_f50(6, 6));
+  printf("R 59 73 %d\n", o59_f50(6, 7));
+  printf("R 59 74 %d\n", o59_f50(6, 8));
+  printf("R 59 75 %d\n", o59_f50(6, 9));
+  printf("R 59 76 %d\n", o59_f50(6, 10));
+  printf("R 59 77 %d\n", o59_f50(7, 0));
+  printf("R 59 78 %d\n", o59_f50(7, 1));
+  printf("R 59 79 %d\n", o59_f50(7, 2));
+  printf("R 59 80 %d\n", o59_f50(7, 3));
+  printf("R 59 81 %d\n", o59_f50(7, 4));
+  printf("R 59 82 %d\n", o59_f50(7, 5));
+  printf("R 59 83 %d\n", o59_f50(7, 6));
+  printf("R 59 84 %d\n", o59_f50(7, 7));
+  printf("R 59 85 %d\n", o59_f50(7, 8));
+  printf("R 59 86 %d\n", o59_f50(7, 9));
+  printf("R 59 87 %d\n", o59_f50(7, 10));
+  printf("R 59 88 %d\n", o59_f50(8, 0));
+  printf("R 59 89 %d\n", o59_f50(8, 1));
+  printf("R 59 90 %d\n", o59_f50(8, 2));
+  printf("R 59 91 %d\n", o59_f50(8, 3));
+  printf("R 59 92 %d\n", o59_f50(8, 4));
+  printf("R 59 93 %d\n", o59_f50(8, 5));
+  printf("R 59 94 %d\n", o59_f50(8, 6));
+  printf("R 59 95 %d\n", o59_f50(8, 7));
+  printf("R 59 96 %d\n", o59_f50(8, 8));
+  printf("R 59 97 %d\n", o59_f50(8, 9));
+  printf("R 59 98 %d\n", o59_f50(8, 10));
+  printf("R 59 99 %d\n", o59_f50(9, 0));
+  printf("R 59 100 %d\n", o59_f50(9, 1));
+  printf("R 59 101 %d\n", o59_f50(9, 2));
+  printf("R 59 102 %d\n", o59_f50(9, 3));
+  printf("R 59 103 %d\n", o59_f50(9, 4));
+  printf("R 59 104 %d\n", o59_f50(9, 5));
+  printf("R 59 105 %d\n", o59_f50(9, 6));
+  printf("R 59 106 %d\n", o59_f50(9, 7));
+  printf("R 59 107 %d\n", o59_f50(9, 8));
+  printf("R 59 108 %d\n", o59_f50(9, 9));
+  printf("R 59 109 %d\n", o59_f50(9, 10));
+  printf("R 59 110 %d\n", o59_f50(10, 0));
+  printf("R 59 111 %d\n", o59_f50(10, 1));
+  printf("R 59 112 %d\n", o59_f50(10, 2));
+  printf("R 59 113 %d\n", o59_f50(10, 3));
+  printf("R 59 114 %d\n", o59_f50(10, 4));
+  printf("R 59 115 %d\n", o59_f50(10, 5));
+  printf("R 59 116 %d\n", o59_f50(10, 6));
+  printf("R 59 117 %d\n", o59_f50(10, 7));
+  printf("R 59 118 %d\n", o59_f50(10, 8));
+  printf("R 59 119 %d\n", o59_f50(10, 9));
+  printf("R 59 120 %d\n", o59_f50(10, 10));
+  printf("R 60 0 %d\n", o60_f50(1));
+  printf("R 60 1 %d\n", o60_f50(2));
+  printf("R 60 2 %d\n", o60_f50(3));
+  printf("R 60 3 %d\n", o60_f50(4));
+  printf("R 61 0 %d\n", o61_f50(1));
+  printf("R 61 1 %d\n", o61_f50(2));
+  printf("R 61 2 %d\n", o61_f50(3));
+  printf("R 62 0 %d\n", o62_f50(0));
+  printf("R 62 1 %d\n", o62_f50(1));
+  printf("R 62 2 %d\n", o62_f50(2));
+  printf("R 62 3 %d\n", o62_f50(3));
+  printf("R 62 4 %d\n", o62_f50(4));
+  printf("R 62 5 %d\n", o62_f50(5));
+  printf("R 62 6 %d\n", o62_f50(6));
+  printf("R 62 7 %d\n", o62_f50(7));
   printf("R 63 0 %d\n", o63_f50(0));
   printf("R 63 1 %d\n", o63_f50(1));
   printf("R 63 2 %d\n", o63_f50(2));
+  printf("R 63 3 %d\n", o63_f50(3));
+  printf("R 63 4 %d\n", o63_f50(4));
+  printf("R 63 5 %d\n", o63_f50(5));
+  printf("R 63 6 %d\n", o63_f50(6));
+  printf("R 63 7 %d\n", o63_f50(7));
+  printf("R 63 8 %d\n", o63_f50(8));
+  printf("R 63 9 %d\n", o63_f50(9));
+  printf("R 63 10 %d\n", o63_f50(10));
+  printf("R 63 11 %d\n", o63_f50(11));
+  printf("R 63 12 %d\n", o63_f50(12));
+  printf("R 63 13 %d\n", o63_f50(13));
+  printf("R 63 14 %d\n", o63_f50(14));
+  printf("R 63 15 %d\n", o63_f50(15));
+  printf("R 64 0 %d\n", o64_f50(0));
+  printf("R 64 1 %d\n", o64_f50(1));
+  printf("R 64 2 %d\n", o64_f50(2));
+  printf("R 64 3 %d\n", o64_f50(3));
+  printf("R 64 4 %d\n", o64_f50(4));
+  printf("R 64 5 %d\n", o64_f50(5));
+  printf("R 65 0 %d\n", o65_f50(0));
+  printf("R 65 1 %d\n", o65_f50(1));
+  printf("R 65 2 %d\n", o65_f50(2));
+  printf("R 65 3 %d\n", o65_f50(3));
+  printf("R 66 0 %d\n", o66_f50(3));
+  printf("R 66 1 %d\n", o66_f50(4));
+  printf("R 67 0 %d\n", o67_f50(0));
+  printf("R 67 1 %d\n", o67_f50(1));
+  printf("R 67 2 %d\n", o67_f50(2));
   return 0;
 }
 #endif

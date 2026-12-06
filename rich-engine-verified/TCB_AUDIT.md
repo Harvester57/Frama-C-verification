@@ -18,25 +18,25 @@ Axiom, shim, extraction and oracle audit for the formally verified `RichEngine_c
 | Rocq Source File | LoC | Theorems | Lemmas | Closed | `Stdlib.Reals` only | plus CompCert parameters |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
 | [`./rocq/RichMemTypes.v`](./rocq/RichMemTypes.v) | 506 | 6 | 37 | 4 | 2 | 0 |
-| [`./rocq/RichOffsetmap.v`](./rocq/RichOffsetmap.v) | 754 | 17 | 23 | 7 | 10 | 0 |
-| [`./rocq/RichModel.v`](./rocq/RichModel.v) | 789 | 20 | 22 | 8 | 12 | 0 |
-| [`./rocq/OctProduct.v`](./rocq/OctProduct.v) | 685 | 10 | 30 | 2 | 8 | 0 |
-| [`./rocq/RichEval.v`](./rocq/RichEval.v) | 731 | 4 | 19 | 0 | 4 | 0 |
-| [`./rocq/RichTransfer.v`](./rocq/RichTransfer.v) | 1,942 | 5 | 85 | 0 | 0 | 5 |
+| [`./rocq/RichOffsetmap.v`](./rocq/RichOffsetmap.v) | 936 | 19 | 28 | 8 | 11 | 0 |
+| [`./rocq/RichModel.v`](./rocq/RichModel.v) | 973 | 24 | 23 | 10 | 14 | 0 |
+| [`./rocq/OctProduct.v`](./rocq/OctProduct.v) | 827 | 16 | 32 | 3 | 13 | 0 |
+| [`./rocq/RichEval.v`](./rocq/RichEval.v) | 803 | 4 | 21 | 0 | 4 | 0 |
+| [`./rocq/RichTransfer.v`](./rocq/RichTransfer.v) | 2,046 | 7 | 87 | 1 | 1 | 5 |
 | [`./rocq/RichEngineApi.v`](./rocq/RichEngineApi.v) | 499 | 6 | 3 | 1 | 4 | 1 |
-| [`./rocq/RichClightBridge.v`](./rocq/RichClightBridge.v) | 215 | 10 | 1 | 1 | 3 | 6 |
+| [`./rocq/RichClightBridge.v`](./rocq/RichClightBridge.v) | 460 | 15 | 3 | 1 | 8 | 6 |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 90 | 7 | 0 | 6 | 1 | 0 |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 391 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **6,602** | **85** | **220** | **29** | **44** | **12** |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 410 | 0 | 0 | 0 | 0 | 0 |
+| **Total** | **7,550** | **104** | **234** | **34** | **58** | **12** |
 
-Only `Theorem` statements are under `Print Assumptions`; the `220` Lemmas are not audited one by one. A lemma that depended on a foreign axiom would show in the theorems that use it; a lemma that no theorem uses is not covered by the audit, and whether such lemmas exist was not checked. The sources declare no axiom (gate 1), so an uncovered lemma could only inherit the axioms of the libraries.
+Only `Theorem` statements are under `Print Assumptions`; the `234` Lemmas are not audited one by one. A lemma that depended on a foreign axiom would show in the theorems that use it; a lemma that no theorem uses is not covered by the audit, and whether such lemmas exist was not checked. The sources declare no axiom (gate 1), so an uncovered lemma could only inherit the axioms of the libraries.
 
 ### Axiom Partition
 
 `RichEngineVerified` declares no axiom and no parameter of its own. The audit has three classes:
 
-1. **`29` theorems print `Closed under the global context`**: well-formedness preservation of the offsetmap and the memory, byte-encoding facts, `op_push`, `rich_ret_obs_int_sound`, `rich_args_ok` and six design traps.
-2. **`44` theorems depend only on the 4 standard `Stdlib.Reals` axioms** (`ClassicalDedekindReals.sig_forall_dec`, `ClassicalDedekindReals.sig_not_dec`, `Classical_Prop.classic`, `FunctionalExtensionality.functional_extensionality_dep`). They are stated over `Mem.mem`, CompCert floats or `Clight.eval_expr`, whose definitions reach Flocq's real-number model.
+1. **`34` theorems print `Closed under the global context`**: well-formedness preservation of the offsetmap, memory, slice copy and narrowing, byte-encoding facts, `op_push`, `op_narrow_wf`, `rstate_narrow_wf`, `rich_ret_obs_int_sound`, `rich_args_ok` and six design traps.
+2. **`58` theorems depend only on the 4 standard `Stdlib.Reals` axioms** (`ClassicalDedekindReals.sig_forall_dec`, `ClassicalDedekindReals.sig_not_dec`, `Classical_Prop.classic`, `FunctionalExtensionality.functional_extensionality_dep`). They are stated over `Mem.mem`, CompCert floats, `Clight.eval_expr` / `Clight.eval_lvalue`, or the five no-alarm progress theorems, whose definitions reach Flocq's real-number model.
 3. **`12` theorems depend on those 4 axioms plus two parameters that CompCert `3.18` itself declares** in `compcert.common.Events`, `Events.external_functions_sem` and `Events.inline_assembly_sem`: `RichTransfer.rt_stmt_ok`, `rt_fun_body_wf`, `rt_fun_body_sound`, `rt_fun_wf`, `rt_fun_sound`; `RichEngineApi.rich_analyze_wf`; `RichClightBridge.rich_exec_stmt_sound`, `rich_exec_stmt_wf`, `rich_eval_funcall_sound`, `rich_analyze_sound`, `rich_main_sound`, `rich_main_obs_sound`.
 
 The third class is a property of the upstream semantics: the two parameters are the uninterpreted semantics of external functions and inline assembly, which the rules of `ClightBigstep` for calls and builtins mention. The engine answers external calls and builtins by the top fallback and uses no property of the parameters. The three well-formedness theorems of this class (`rt_fun_body_wf`, `rt_fun_wf`, `rich_analyze_wf`) do not mention `ClightBigstep` in their statement; they are in the class because their proofs go through the combined statement `rt_stmt_ok`. The host tests pin the `12` names and check that every theorem whose statement mentions `exec_stmt`, `eval_funcall` or `bigstep_program_terminates` is in the class.
@@ -53,7 +53,7 @@ The third class is a property of the upstream semantics: the two parameters are 
 
 ## 2. OCaml Extraction and Shim Audit
 
-- **Size:** [`./rocq/extracted/rich_engine_core_rocq.ml`](./rocq/extracted/rich_engine_core_rocq.ml) `13,804` LoC and [`./rocq/extracted/rich_engine_core_rocq.mli`](./rocq/extracted/rich_engine_core_rocq.mli) `3,285` LoC. The closure contains CompCert code (`Integers`, `Floats`, `Maps`, `Ctypes`, `Cop`, `Clight` data types) because the AST is translated to Clight inside the extracted module, and the code of the sibling theories it uses.
+- **Size:** [`./rocq/extracted/rich_engine_core_rocq.ml`](./rocq/extracted/rich_engine_core_rocq.ml) `14,164` LoC and [`./rocq/extracted/rich_engine_core_rocq.mli`](./rocq/extracted/rich_engine_core_rocq.mli) `3,346` LoC. The closure contains CompCert code (`Integers`, `Floats`, `Maps`, `Ctypes`, `Cop`, `Clight` data types) because the AST is translated to Clight inside the extracted module, and the code of the sibling theories it uses.
 - **Zero unsafe constructs:** `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` `ref` / `:=` / `mutable`; enforced by gate 4 and by the host tests on the comment-stripped code.
 - **Operation count:** `rich_exported_ops` is extracted as a binary literal that the host tests decode to `12` and compare with the `Extraction` command of [`./rocq/Extract.v`](./rocq/Extract.v), the `Definition` in [`./rocq/RichEngineApi.v`](./rocq/RichEngineApi.v) and the Rocq report. The `.mli` exposes the whole closure, not only these 12 values; the other values are reachable by a client but are not part of the documented interface.
 - **No runtime module outside the pure core:** no reference to `Obj`, `Unix`, `Sys`, `Marshal`, `Printf`, `Format`, `Hashtbl`, `Array` or `Bytes`. The only direct references to OCaml or Zarith library values outside the shims are `Stdlib.succ` (realization of `nat`) and `Stdlib.ldexp`, `Stdlib.Float.neg`, `Q.of_bigint`, `Q.to_float`, `Q.to_int` (the realization of `B754_finite`); the host tests pin this set.
@@ -67,8 +67,8 @@ The third class is a property of the upstream semantics: the two parameters are 
 
 [`./diff/run_diff.sh`](./diff/run_diff.sh) runs inside `framac-analysis:latest`, offline, and writes [`./diff/diff_report.json`](./diff/diff_report.json) (`status: "passed"`, `seed: 42`, `random_cases: 120`).
 
-- **One corpus, three readings.** The `63` oracle programs and the `120` seeded snippets are `RichEngine_core` ASTs in [`./diff/diff_probe.ml`](./diff/diff_probe.ml). The probe prints them as C99, analyzes the ASTs with the extracted code, and parses the logs of two Eva runs per program. [`./diff/c99_rich_engine_oracle.c`](./diff/c99_rich_engine_oracle.c) is the printed oracle; it is committed and `run_diff.sh` fails when the regenerated file is not byte-identical.
-- **Ground truth.** The oracle is compiled by `gcc` and `clang` at `-O2` and `-O0` with `-std=c99 -Wall -Wextra -Werror -ffp-contract=off`; the snippets with the same compilers and `-w`. The four outputs must be byte-identical. A `clang` build with `-fsanitize=undefined,address` must give the same output; a `-fsanitize=memory` build is compared as well when it links in the container, and the report records `ubsan+asan+msan` for this run. `1,311` concrete results are checked.
+- **One corpus, three readings.** The `67` oracle programs and the `120` seeded snippets are `RichEngine_core` ASTs in [`./diff/diff_probe.ml`](./diff/diff_probe.ml). The probe prints them as C99, analyzes the ASTs with the extracted code, and parses the logs of two Eva runs per program. [`./diff/c99_rich_engine_oracle.c`](./diff/c99_rich_engine_oracle.c) is the printed oracle; it is committed and `run_diff.sh` fails when the regenerated file is not byte-identical.
+- **Ground truth.** The oracle is compiled by `gcc` and `clang` at `-O2` and `-O0` with `-std=c99 -Wall -Wextra -Werror -ffp-contract=off`; the snippets with the same compilers and `-w`. The four outputs must be byte-identical. A `clang` build with `-fsanitize=undefined,address` must give the same output; a `-fsanitize=memory` build is compared as well when it links in the container, and the report records `ubsan+asan+msan` for this run. `1,445` concrete results are checked.
 - **Soundness check.** Every concrete result must lie in the returned interval of `RichEngine_core` and in the value Eva prints for the result (`Frama_C_show_each_res`), in both configurations: `0` outside either.
 - **Independence.** Soundness is decided from compiled executions, never by the extracted code. The probe's own concrete interpreter is used to select snippets free of undefined behaviour and is cross-checked against the compiled results (`903` checks).
 - **Limits of the probe.**

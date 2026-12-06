@@ -7,23 +7,23 @@ Isolated formal verification prototype that deepens the verified Eva stack beyon
 ## File Index
 
 - **Verification image:** [`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq) (`rich-engine-rocq:local`; layers before `LABEL` byte-identical to [`../engine-verified/docker/Dockerfile.rocq`](../engine-verified/docker/Dockerfile.rocq), so every layer is a Docker cache hit)
-- **Rocq formalization and proofs** (`6,602` LoC in ten files, `305` proved statements = `85` Theorems + `220` Lemmas; the figures are those of [`./rocq/rocq_report.json`](./rocq/rocq_report.json), written by [`./rocq/verify.sh`](./rocq/verify.sh) and compared with the sources by the host tests):
+- **Rocq formalization and proofs** (`7,550` LoC in ten files, `338` proved statements = `104` Theorems + `234` Lemmas; the figures are those of [`./rocq/rocq_report.json`](./rocq/rocq_report.json), written by [`./rocq/verify.sh`](./rocq/verify.sh) and compared with the sources by the host tests):
   - [`./rocq/dune`](./rocq/dune), [`./rocq/dune-project`](./rocq/dune-project): theory `RichEngineVerified` depending on `Stdlib Flocq compcert IvalVerified FvalVerified OffsetmapVerified CvalueVerified OctagonsVerified ModelVerified EngineVerified`
   - [`./rocq/RichMemTypes.v`](./rocq/RichMemTypes.v): typed cells, abstract values with a definedness flag, concretizations against `Mem.mem`, byte-level facts for pointer and float cells (`506` LoC, `6` Theorems, `37` Lemmas)
-  - [`./rocq/RichOffsetmap.v`](./rocq/RichOffsetmap.v): per-block map of typed slices: find, strong and weak update, join, widening, narrowing, inclusion, marking of escaping pointers (`754` LoC, `17` Theorems, `23` Lemmas)
-  - [`./rocq/RichModel.v`](./rocq/RichModel.v): the memory: load, store, kill, access check, frame allocation and release, lattice (`789` LoC, `20` Theorems, `22` Lemmas)
-  - [`./rocq/OctProduct.v`](./rocq/OctProduct.v): reduced product of the temporaries with an octagon: push, pull, assignment, guard, join, widening, inclusion (`685` LoC, `10` Theorems, `30` Lemmas)
-  - [`./rocq/RichEval.v`](./rocq/RichEval.v): abstract evaluation of `Clight.expr` and lvalues, including `Efield`, pointer subtraction and pointer comparisons (`731` LoC, `4` Theorems, `19` Lemmas)
-  - [`./rocq/RichTransfer.v`](./rocq/RichTransfer.v): statements, loop fixpoints, `Sswitch`, `Scall` with call-depth fuel, function bodies (`1,942` LoC, `5` Theorems, `85` Lemmas)
+  - [`./rocq/RichOffsetmap.v`](./rocq/RichOffsetmap.v): per-block map of typed slices: find, strong and weak update, slice copy (`rom_copy_slice`), join, widening, narrowing, inclusion, marking of escaping pointers (`936` LoC, `19` Theorems, `28` Lemmas)
+  - [`./rocq/RichModel.v`](./rocq/RichModel.v): the memory: load, store, kill, composite slice copy (`rm_copy_slice`), access check, frame allocation and release, lattice including narrowing (`973` LoC, `24` Theorems, `23` Lemmas)
+  - [`./rocq/OctProduct.v`](./rocq/OctProduct.v): reduced product of the temporaries with an octagon: push, pull, assignment (including `x = x + 0` identity), guard, `x + y` / `x - y` relational evaluation (`op_eval_add`, `op_eval_sub`), join, widening, narrowing, inclusion (`827` LoC, `16` Theorems, `32` Lemmas)
+  - [`./rocq/RichEval.v`](./rocq/RichEval.v): abstract evaluation of `Clight.expr` and lvalues, including `Efield`, pointer subtraction and pointer comparisons, and octagon-refined `x + y` / `x - y` (`803` LoC, `4` Theorems, `21` Lemmas)
+  - [`./rocq/RichTransfer.v`](./rocq/RichTransfer.v): statements, slice-preserving composite copy, loop fixpoints with widening and descending narrowing (`rstate_narrow`), `Sswitch`, `Scall` with call-depth fuel, function bodies (`2,046` LoC, `7` Theorems, `87` Lemmas)
   - [`./rocq/RichEngineApi.v`](./rocq/RichEngineApi.v): the non-dependent `RICH_ENGINE_CORE` API over an own AST translated to Clight, `rich_exported_ops := 12` (`499` LoC, `6` Theorems, `3` Lemmas)
-  - [`./rocq/RichClightBridge.v`](./rocq/RichClightBridge.v): end-to-end theorems against `Clight.eval_expr`, `Clight.eval_lvalue`, `ClightBigstep.exec_stmt`, `ClightBigstep.eval_funcall` and `bigstep_program_terminates` (`215` LoC, `10` Theorems, `1` Lemma)
+  - [`./rocq/RichClightBridge.v`](./rocq/RichClightBridge.v): end-to-end soundness and no-alarm progress theorems against `Clight.eval_expr`, `Clight.eval_lvalue`, `ClightBigstep.exec_stmt`, `ClightBigstep.eval_funcall` and `bigstep_program_terminates` (`460` LoC, `15` Theorems, `3` Lemmas)
   - [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v): seven `trap_*` theorems on CompCert semantics that justify design choices; no Frama-C defect witness, because the campaign found none (`90` LoC, `7` Theorems)
-  - [`./rocq/Extract.v`](./rocq/Extract.v): `Print Assumptions` on every theorem and the extraction directives (`391` LoC)
+  - [`./rocq/Extract.v`](./rocq/Extract.v): `Print Assumptions` on every theorem and the extraction directives (`410` LoC)
 - **Shims, extracted OCaml and verification driver:**
   - [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml), [`./rocq/float_shim.ml`](./rocq/float_shim.ml), [`./rocq/float_shim_stubs.c`](./rocq/float_shim_stubs.c): byte-identical to the files of [`../fval-verified/rocq/`](../fval-verified/README.md)
-  - [`./rocq/extracted/rich_engine_core_rocq.ml`](./rocq/extracted/rich_engine_core_rocq.ml) (`13,804` LoC), [`./rocq/extracted/rich_engine_core_rocq.mli`](./rocq/extracted/rich_engine_core_rocq.mli) (`3,285` LoC)
+  - [`./rocq/extracted/rich_engine_core_rocq.ml`](./rocq/extracted/rich_engine_core_rocq.ml) (`14,164` LoC), [`./rocq/extracted/rich_engine_core_rocq.mli`](./rocq/extracted/rich_engine_core_rocq.mli) (`3,346` LoC)
   - [`./rocq/verify.sh`](./rocq/verify.sh) (6 gates), [`./rocq/rocq_report.json`](./rocq/rocq_report.json)
-- **Differential harness and C99 oracle:** [`./diff/diff_probe.ml`](./diff/diff_probe.ml), [`./diff/c99_rich_engine_oracle.c`](./diff/c99_rich_engine_oracle.c) (`63` programs, generated by the probe and committed), [`./diff/run_diff.sh`](./diff/run_diff.sh), [`./diff/diff_report.json`](./diff/diff_report.json)
+- **Differential harness and C99 oracle:** [`./diff/diff_probe.ml`](./diff/diff_probe.ml), [`./diff/c99_rich_engine_oracle.c`](./diff/c99_rich_engine_oracle.c) (`67` programs, generated by the probe and committed), [`./diff/run_diff.sh`](./diff/run_diff.sh), [`./diff/diff_report.json`](./diff/diff_report.json)
 - **Trusted computing base audit:** [`./TCB_AUDIT.md`](./TCB_AUDIT.md)
 - **Host and Docker test suite:** [`./tests/test_rich_engine_verified.py`](./tests/test_rich_engine_verified.py)
 - **Plan:** [`../docs/PLAN_RICH_ENGINE_VERIFIED.md`](../docs/PLAN_RICH_ENGINE_VERIFIED.md)
@@ -48,9 +48,9 @@ The parameters `rich_params` are the widening hints, the number of loop iteratio
 1. **Pointer and float cells.** A cell holds an integer interval, a set of pointers (base and offset interval) or a float interval, with its chunk. `Engine_core` answers top for float loads and for most 64-bit loads.
 2. **Calls.** A direct call to a function of the program is analyzed by descending into its body with the abstract arguments; locals are allocated at entry and released at exit, and pointers to released locals are marked. The descent stops at depth `rq_depth`, where the call is answered by the top fallback (top memory, top result, all alarms). Recursion is therefore analyzed precisely up to the bound and soundly beyond it.
 3. **Switch.** The cases selected by the abstract scrutinee are joined, with fall-through from one case to the next.
-4. **Composites.** `Efield` on `struct` and `union` types, with the layout of CompCert's `composite_env` (`build_composite_env`).
+4. **Composites.** `Efield` on `struct` and `union` types, with the layout of CompCert's `composite_env` (`build_composite_env`), and slice-preserving composite copy (`rm_copy_slice` / `rom_copy_slice`) for struct-to-struct assignments.
 5. **Pointer arithmetic.** `p - q` for two pointers into one block; `==`, `!=`, `<`, `<=`, `>`, `>=` between pointers when the answer is determined.
-6. **Octagon.** The temporaries of a function are paired with an octagon. Guards that compare two temporaries constrain it, assignments `x = y + c` and `x = y - c` update it when the value is known not to wrap, and it is pulled back into the intervals after guards and at loop heads.
+6. **Octagon and narrowing.** The temporaries of a function are paired with an octagon. Guards that compare two temporaries constrain it, assignments `x = y + c` and `x = y - c` update it when the value is known not to wrap (with `x = x + 0` handled as an identity so loops stabilize without losing relations), `x + y` and `x - y` expressions are refined via `op_eval_add` / `op_eval_sub`, it is pulled back into the intervals after guards and at loop heads, and loops run a descending narrowing phase (`rstate_narrow`) after widening.
 
 ---
 
@@ -58,9 +58,9 @@ The parameters `rich_params` are the widening hints, the number of loop iteratio
 
 - **`rich_main_sound`** ([`./rocq/RichClightBridge.v`](./rocq/RichClightBridge.v)): for every Clight program `p` built from a `rich_prog` (`rich_program_of`; `rich_program_exists` shows that one exists whenever the composites are consistent and the names are distinct), if `bigstep_program_terminates function_entry2 p t r` then `r` belongs to the result of `rich_main`. `rich_main_obs_sound` restates it on the plain-data observable `rich_ret_obs`. `rich_analyze_sound` and `rich_eval_funcall_sound` are the same statement for one function and abstract arguments; `rich_exec_stmt_sound`, `rich_eval_expr_sound`, `rich_eval_lvalue_sound` are the statement- and expression-level forms.
 - **Terminating executions only.** `ClightBigstep` derivations exist only for executions that terminate without undefined behaviour. Nothing is claimed for diverging or stuck executions.
-- **Alarms are computed, not proved.** The alarm set returned by the analysis is data. The only proved alarm-related fact is the definedness flag (`rich_eval_expr_defined`: a value flagged defined is not `Vundef`). There is no theorem "no alarm implies no undefined behaviour" for this engine.
+- **No-alarm progress theorems.** [`./rocq/RichClightBridge.v`](./rocq/RichClightBridge.v) proves five expression- and assignment-level progress ("no alarm implies defined") theorems: `rich_eval_expr_no_alarm_progress_div` (32/64-bit division and modulo), `rich_eval_expr_no_alarm_progress_shift` (32/64-bit shifts), `rich_eval_expr_no_alarm_progress_load` (`By_value` memory loads under alignment and non-wrapping offset), and `rich_exec_assign_no_alarm_progress` / `rich_exec_assign_only_true_progress` (`By_value` memory stores under alignment and non-wrapping offset), alongside the definedness flag (`rich_eval_expr_defined`: a value flagged defined is not `Vundef`). Whole-statement / whole-program progress ("no alarm implies no undefined behaviour anywhere") is not proved.
 - **Convergence is not proved.** Loops and call descent are bounded by fuel; an exhausted fuel gives the top fallback.
-- **The octagon does not cross calls** and is not used to evaluate `x - y`.
+- **The octagon does not cross calls.** It is local to one function activation and paired with temporaries rather than memory cells.
 
 ---
 
@@ -68,34 +68,34 @@ The parameters `rich_params` are the widening hints, the number of loop iteratio
 
 | Verification Layer | Result | Key Metric |
 | :--- | :--- | :--- |
-| **Rocq 9.2.0 proof suite** | PASS | `85` Theorems and `220` Lemmas, `6,602` LoC; isolated dune build of the seven sibling theories and `RichEngineVerified`; **`0` `Admitted`**, **`0` own axioms** |
-| **`Print Assumptions` audit** | PASS | Every `Theorem` is audited: `29` `Closed under the global context`, `44` depending only on the 4 standard `Stdlib.Reals` axioms, `12` depending on those plus `Events.external_functions_sem` and `Events.inline_assembly_sem`, which CompCert `3.18` itself declares |
+| **Rocq 9.2.0 proof suite** | PASS | `104` Theorems and `234` Lemmas, `338` proved statements, `7,550` LoC; isolated dune build of the seven sibling theories and `RichEngineVerified`; **`0` `Admitted`**, **`0` own axioms** |
+| **`Print Assumptions` audit** | PASS | Every `Theorem` is audited: `34` `Closed under the global context`, `58` depending only on the 4 standard `Stdlib.Reals` axioms, `12` depending on those plus `Events.external_functions_sem` and `Events.inline_assembly_sem`, which CompCert `3.18` itself declares |
 | **Extraction and OCaml 5.5.2 build** | PASS | **`0` `Obj.magic`**, **`0` `assert false`**, **`0` `==`**, **`0` mutable refs**; the fresh extraction is byte-identical to the committed files; interface and smoke checks |
-| **Soundness against real executions** | PASS | `183` programs (`63` oracle programs and `120` seeded snippets), `1,311` concrete results from binaries that agree across `gcc -O2/-O0` and `clang -O2/-O0`: **`0` outside the result of `RichEngine_core`**, `0` outside the result of Frama-C |
+| **Soundness against real executions** | PASS | `187` programs (`67` oracle programs and `120` seeded snippets), `1,445` concrete results from binaries that agree across `gcc -O2/-O0` and `clang -O2/-O0`: **`0` outside the result of `RichEngine_core`**, `0` outside the result of Frama-C |
 | **Frama-C defects** | none found | `known_bugs` of [`./diff/diff_report.json`](./diff/diff_report.json) is empty |
 
 ---
 
 ## Precision
 
-Measured by [`./diff/run_diff.sh`](./diff/run_diff.sh) (`DIFF_SEED=42`, `120` snippets, `rq_iter = 60`, `rq_delay = 12`, `rq_depth = 8`) on the returned value of the entry function of each of the `183` programs.
+Measured by [`./diff/run_diff.sh`](./diff/run_diff.sh) (`DIFF_SEED=42`, `120` snippets, `rq_iter = 60`, `rq_delay = 12`, `rq_depth = 8`) on the returned value of the entry function of each of the `187` programs.
 
 | Compared with | Equal | `RichEngine_core` more precise | Other more precise | Incomparable |
 | :--- | ---: | ---: | ---: | ---: |
-| **Frama-C `-eva`** | 161 | 2 | 20 | 0 |
-| **Frama-C `-eva -eva-domains octagon -eva-octagon-through-calls`** | 158 | 1 | 24 | 0 |
-| **`Engine_core`** (the `99` programs it can express) | 85 | 14 | 0 | 0 |
+| **Frama-C `-eva`** | 161 | 7 | 19 | 0 |
+| **Frama-C `-eva -eva-domains octagon -eva-octagon-through-calls`** | 162 | 3 | 22 | 0 |
+| **`Engine_core`** (the `102` programs it can express) | 84 | 18 | 0 | 0 |
 
-- **Gains over `Engine_core`.** Of the `183` programs, `84` are not expressible in the `Engine_core` AST (`48` use a call, `32` a `switch`, `4` a composite type). On the `99` others `RichEngine_core` is more precise on `14`: float cells (`double_cell`: `[7..7]` against top), pointer cells (`ptr_in_cell`: `[11..11]` against top), pointer subtraction (`psub_range`: `[2..5]` against top), pointer comparisons (`pcmp_eq_distinct`: `[0..0]` against `[0..1]`), and the octagon (`oct_guard_lt`: `[0..4]` against `[0..9]`). The full list is `precision_gains_over_engine_core.gains` in the report. `Engine_core` is more precise on none (`engine_core_more_precise_programs` is empty).
-- **Against Eva.** `RichEngine_core` is more precise than the default Eva run on `recursion_fact` (`[1..120]`, the recursion is unrolled within the call depth; Eva ran with its default `-eva-unroll-recursive-calls 0`, generated an assigns clause for the recursive call and answered the whole range with an overflow alarm, so this gain says nothing about Eva with recursion unrolling) and on `oct_guard_lt`, where it equals the octagon run.
+- **Gains over `Engine_core`.** Of the `187` programs, `85` are not expressible in the `Engine_core` AST (`48` use a call, `32` a `switch`, `5` a composite type including `struct_copy`). On the `102` others `RichEngine_core` is more precise on `18`: float cells (`double_cell`: `[7..7]` against top), pointer cells (`ptr_in_cell`: `[11..11]` against top), pointer subtraction (`psub_range`: `[2..5]` against top), pointer comparisons (`pcmp_eq_distinct`: `[0..0]` against `[0..1]`), and the octagon (`oct_guard_lt`: `[0..4]` against `[0..9]`, `oct_diff`: `[0..10]` against `[-9..10]`, `oct_sub_const`: `[3..3]` against `[-7..13]`, `oct_loop_add_zero`: `[0..4]` against `[0..9]`). The full list is `precision_gains_over_engine_core.gains` in the report. `Engine_core` is more precise on none (`engine_core_more_precise_programs` is empty).
+- **Against Eva.** `RichEngine_core` is more precise than the default Eva run on `7` programs (including `recursion_fact`, `oct_guard_lt`, `oct_diff`, `oct_sub_const`, `oct_loop_add_zero`, and `loop_narrow_bound` where descending narrowing recovers `[50..50]`), and matches the octagon run on `oct_guard_lt`, `oct_diff`, `oct_sub_const` and `oct_loop_add_zero`. On `recursion_fact` (`[1..120]`), recursion is unrolled within the call depth whereas Eva ran with its default `-eva-unroll-recursive-calls 0`, generated an assigns clause for the recursive call and answered the whole range with an overflow alarm.
 - **Where `RichEngine_core` is LESS precise** (catalogued as `precision_gap_of_rich_engine_core` in `defect_catalog`):
   - loop accumulators that may overflow are the whole type range, because Clight wraps and Eva continues with the non-wrapped interval after its alarm (`for_sum`, `loop_long`, `nested_loops`, `call_in_loop`, `overflow_maybe`);
   - a cell that may still be uninitialized reads as top, because Clight returns `Vundef` where Eva raises its initialization alarm and continues with the initialized values; an array that is only filled by a loop therefore reads back as top (`array_loop_fill`, `array_ptr_walk`, `uninit_maybe`). When the array is initialized before the loop, the weak updates give `[0..6]` on the variant of `array_loop_fill`, as Eva does (checked on the extracted code, not part of the corpus);
   - after an access that may be out of bounds the result is top, where Eva continues with the reduced state (`index_maybe_oob`);
   - pointer guards do not reduce and `p != NULL` is `[0..1]` (`pcmp_null`, `pcmp_guard`);
-  - the octagon run of Eva is more precise on `oct_copy_shift` and `oct_diff` (relations through `x - y` and across a copy);
+  - the octagon run of Eva is more precise on `oct_copy_shift` (where `t1` is not pushed into the octagon before `t2 = t1 + 3`);
   - recursion deeper than the call depth is the top fallback (`recursion_deep`).
-- **Alarm classes.** On `168` programs both analyzers report the same classes or none; `RichEngine_core` reports more classes on `13` (for example a pointer-comparison or float-to-integer class that Eva discharges) and the all-alarms fallback on `1` (`recursion_deep`); Eva reports a class that `RichEngine_core` does not on `1` (`recursion_fact`, the overflow alarm of its imprecise recursion). The inputs of the concrete runs are free of undefined behaviour, so these differences are false alarms of one side, not missed errors.
+- **Alarm classes.** On `172` programs both analyzers report the same classes or none; `RichEngine_core` reports more classes on `13` (for example a pointer-comparison or float-to-integer class that Eva discharges) and the all-alarms fallback on `1` (`recursion_deep`); Eva reports a class that `RichEngine_core` does not on `1` (`recursion_fact`, the overflow alarm of its imprecise recursion). The inputs of the concrete runs are free of undefined behaviour, so these differences are false alarms of one side, not missed errors.
 
 ---
 
@@ -155,11 +155,11 @@ Remove-Item Env:FRAMAC_DOCKER_TESTS
 
 ## Limitations
 
-1. **Terminating, UB-free executions only**, and no proved link between alarms and undefined behaviour (see above).
+1. **Terminating, UB-free executions only**, and progress is proved at the expression and assignment level (`div`/`mod`, shifts, loads, stores), not for whole-program executions (see above).
 2. **Program shape.** The API AST has no global variables; `main` returns `int`; the arguments of `rich_analyze` are integer intervals; indirect calls, calls to functions outside the program, `Sbuiltin`, `Slabel` and `Sgoto` go to the top fallback; function entry is CompCert's `function_entry2` (parameters are temporaries).
 3. **Memory.** Cells are chunk-granular: a load whose chunk does not match the stored cells is top. Alignment is not tracked.
 4. **Octagon.** The product is between the octagon and the temporaries of a function, not between the octagon and the memory `RichModel`: no reduction reads or refines a memory cell, so a relation between two variables held in memory is not tracked. It is local to one function activation and fed only by `y + c` / `y - c` assignments and comparisons of temporaries.
-5. **Fuel.** Loop iteration and call descent are bounded; convergence is not proved. The octagon component does not always stabilize (observed with `x = x + 0` after a guard on `x`): when the invariant search fails, a second search restarts from its last candidate with the octagon forgotten (`loop_inv` in [`./rocq/RichTransfer.v`](./rocq/RichTransfer.v)), so such loops lose their relations instead of falling to top. Why the octagon does not stabilize there was not investigated.
+5. **Fuel.** Loop iteration and call descent are bounded; convergence is not proved. When the octagon invariant search fails to stabilize within fuel, `loop_inv` falls back to a second search with the octagon forgotten before falling to top.
 6. **Probe and printer are unverified.** [`./diff/diff_probe.ml`](./diff/diff_probe.ml) prints the ASTs as C; nothing proves that the printed C and the Clight translation agree. The 4-way compiled results and the probe's own interpreter (`903` cross-checks on the snippets) guard against a wrong printer, but only on the tested inputs.
 7. **Not integrated into Frama-C.** The extracted module is exercised in isolation.
 
