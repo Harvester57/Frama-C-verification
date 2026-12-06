@@ -15,11 +15,19 @@
 ## 2. Offline Docker Execution Under Docker VMM on OneDrive
 
 - Under Docker Desktop's Docker VMM hypervisor on Windows OneDrive paths, `-v` host bind mounts can hang indefinitely under heavy I/O (`dune build`, `why3`, `ocamlopt`).
-- Always execute offline (`--network=none`) verification and differential containers using `docker create --network=none` + `docker cp` + `docker start -a` + `docker cp` + `docker rm -f`.
+- For **final verification and differential runs**, always execute offline (`--network=none`) ephemeral containers using `docker create --network=none` + `docker cp` + `docker start -a` + `docker cp` + `docker rm -f`.
 - Copy inputs into a writable container path (for example, `cp -r /tmp/src /tmp/work`) when running inside non-root `opam` images so extraction and report writes do not hit root-ownership permission errors.
+- For **interactive Rocq proof iteration**, use `.\tools\rocq_dev.ps1` (`init` once to precompile sibling theories in a warm `--network=none` container, `check <domain> <File.v>` for incremental `.vo` builds, `stop` when done) instead of rebuilding sibling theories from scratch on every edit.
 
 ## 3. Unified Formal Verification Stack & Hygiene
 
 - Standardize all verified domains on Track B (`rocq-core.9.2.0`, `coq-core.9.2.0`, `rocq-stdlib.9.2.0`, `coq-flocq.4.2.2`, `coq-compcert.3.18`, `OCaml 5.5.2`, `zarith.1.14`) with identical Dockerfile `RUN` layers before `LABEL` for Docker layer-cache sharing.
 - Link C99 semantics bridges directly to upstream `coq-compcert.3.18` modules (`compcert.lib.*`, `compcert.common.*`) with zero manual CompCert mirrors.
 - Enforce across every verified domain: zero `Admitted`, zero custom axioms (`Print Assumptions` audited in `verify.sh`), zero `Obj.magic` / `assert false` / `==` / mutable references in extracted OCaml, zero `.lia.cache`/`.nia.cache`/`.nra.cache` files in the repo, LF line endings, explicit `./` or `../` Markdown relative links, and zero emojis.
+
+## 4. Context & Token Hygiene
+
+- During interactive proof iteration, compile only the edited `.v` file incrementally via `.\tools\rocq_dev.ps1 check <domain> <File.v>`; reserve full `verify.sh` runs for milestone and final clean checks.
+- Never dump full build logs, extracted `.ml`/`.mli` files, or `rocq_report.json` into stdout; redirect verbose command output to a temp file and inspect only errors or the last 40 lines.
+- For files over 300 lines, search first and read only the targeted line range needed for the current lemma or definition. Keep new `.v` modules modular (prefer splitting before a file exceeds ~1,500 lines).
+- Delegate read-heavy upstream Frama-C OCaml and CompCert `.v` exploration to read-only subagents so raw source dumps stay out of the main proof thread.
