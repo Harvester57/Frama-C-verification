@@ -1,0 +1,636 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates": [
+    "source_hygiene",
+    "clean_build",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 32.657,
+  "multidim_build_warning_count": 1,
+  "admitted_count": 0,
+  "zero_custom_axioms": true,
+  "zero_axioms_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "zero_float_primitives": true,
+  "zarith_shim_identical_to_fval": true,
+  "zarith_shim_sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
+  "extraction_identical_to_committed": true,
+  "extracted_sha256": {
+    "extracted/multidim_core_rocq.ml": "3def4621c0e6125d44c0dfceccfb656b3566e18444ce6a661f2c0376d54709dc",
+    "extracted/multidim_core_rocq.mli": "847a078191517980c9ba237e45c1d628fb2db69133a0f9d0048f762e68e2bf3a"
+  },
+  "exported_operations_count": 63,
+  "assumptions_checked": 124,
+  "closed_under_global_context_count": 95,
+  "stdlib_reals_only_count": 24,
+  "stdlib_reals_and_compcert_count": 5,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "upstream_compcert_parameters": [
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem"
+  ],
+  "unexpected_axioms": [],
+  "assumption_file_max_class": {
+    "MultidimTypes.v": "closed",
+    "AbstractOffset.v": "closed",
+    "Segmentation.v": "closed",
+    "AbstractStructure.v": "closed",
+    "TypedMemory.v": "closed",
+    "MultidimApi.v": "closed",
+    "NegativeWitnesses.v": "closed",
+    "MultidimCompCertBridge.v": "reals_compcert"
+  },
+  "assumption_class_counts_by_file": {
+    "AbstractOffset.v": {
+      "closed": 11,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "Segmentation.v": {
+      "closed": 16,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "AbstractStructure.v": {
+      "closed": 19,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "TypedMemory.v": {
+      "closed": 21,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "NegativeWitnesses.v": {
+      "closed": 28,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "MultidimCompCertBridge.v": {
+      "closed": 0,
+      "reals": 24,
+      "reals_compcert": 5
+    }
+  },
+  "closed_under_global_context_theorems": [
+    "AbstractOffset.ao_eqb_sound",
+    "AbstractOffset.ao_append_sound",
+    "AbstractOffset.ao_append_complete",
+    "AbstractOffset.mb_add_sound",
+    "AbstractOffset.ao_add_index_sound",
+    "AbstractOffset.ao_add_index_complete",
+    "AbstractOffset.ao_is_singleton_sound",
+    "AbstractOffset.ao_references_sound",
+    "AbstractOffset.ao_of_var_address_sound",
+    "AbstractOffset.ao_of_ival_sound",
+    "AbstractOffset.ao_of_ival_closed",
+    "Segmentation.b_cmp_sound",
+    "Segmentation.seg_single_sound",
+    "Segmentation.seg_raw_sound",
+    "Segmentation.seg_map_sound",
+    "Segmentation.seg_weak_erase_sound",
+    "Segmentation.seg_is_included_sound",
+    "Segmentation.seg_read_sound",
+    "Segmentation.seg_read_any_sound",
+    "Segmentation.seg_remove_empty_sound",
+    "Segmentation.seg_unify_sound_l",
+    "Segmentation.seg_unify_sound_r",
+    "Segmentation.seg_update_sound",
+    "Segmentation.seg_add_bounds_sound",
+    "Segmentation.seg_hull_sound",
+    "Segmentation.seg_incr_bound_sound",
+    "Segmentation.seg_update_not_bot",
+    "AbstractStructure.st_of_raw_sound",
+    "AbstractStructure.st_raw_sound",
+    "AbstractStructure.st_read_sound",
+    "AbstractStructure.st_map_sound",
+    "AbstractStructure.st_weak_erase_sound",
+    "AbstractStructure.st_update_sound",
+    "AbstractStructure.st_unify_sound_l",
+    "AbstractStructure.st_unify_sound_r",
+    "AbstractStructure.st_is_included_sound",
+    "AbstractStructure.dj_smash_sound",
+    "AbstractStructure.dj_of_struct_sound",
+    "AbstractStructure.dj_of_raw_sound",
+    "AbstractStructure.dj_raw_sound",
+    "AbstractStructure.dj_weak_erase_sound",
+    "AbstractStructure.dj_is_included_sound",
+    "AbstractStructure.dj_unify_sound_l",
+    "AbstractStructure.dj_unify_sound_r",
+    "AbstractStructure.dj_read_sound",
+    "AbstractStructure.dj_update_sound",
+    "TypedMemory.tm_top_sound",
+    "TypedMemory.tm_zero_sound",
+    "TypedMemory.tm_is_top_sound",
+    "TypedMemory.tm_weak_erase_sound",
+    "TypedMemory.tm_join_sound_l",
+    "TypedMemory.tm_join_sound_r",
+    "TypedMemory.tm_widen_sound_l",
+    "TypedMemory.tm_widen_sound_r",
+    "TypedMemory.tm_smash_sound_l",
+    "TypedMemory.tm_smash_sound_r",
+    "TypedMemory.tm_read_sound",
+    "TypedMemory.tm_get_sound",
+    "TypedMemory.tm_extract_sound",
+    "TypedMemory.tm_update_sound",
+    "TypedMemory.tm_set_sound",
+    "TypedMemory.tm_erase_sound",
+    "TypedMemory.tm_overwrite_sound",
+    "TypedMemory.tm_reinforce_sound",
+    "TypedMemory.tm_segmentation_hint_sound",
+    "TypedMemory.tm_is_included_sound",
+    "TypedMemory.tm_incr_bound_sound",
+    "NegativeWitnesses.refute_raw_union_padding",
+    "NegativeWitnesses.fixed_raw_union_padding_satisfies_spec",
+    "NegativeWitnesses.companion_raw_union_padding_values",
+    "NegativeWitnesses.refute_bound_unsigned_wrap",
+    "NegativeWitnesses.fixed_bound_unsigned_wrap_satisfies_spec",
+    "NegativeWitnesses.refute_incr_unsigned_wrap",
+    "NegativeWitnesses.fixed_incr_unsigned_wrap_satisfies_spec",
+    "NegativeWitnesses.refute_add_index_out_of_range",
+    "NegativeWitnesses.fixed_add_index_out_of_range_satisfies_spec",
+    "NegativeWitnesses.companion_add_index_out_of_range_alias",
+    "NegativeWitnesses.companion_add_index_out_of_range_checked",
+    "NegativeWitnesses.fixed_empty_segmentation_satisfies_spec",
+    "NegativeWitnesses.companion_empty_segmentation_hint",
+    "NegativeWitnesses.refute_empty_segmentation",
+    "NegativeWitnesses.fixed_empty_segmentation_check_satisfies_spec",
+    "NegativeWitnesses.refute_weak_erase_array_bounds",
+    "NegativeWitnesses.fixed_weak_erase_array_bounds_satisfies_spec",
+    "NegativeWitnesses.refute_memexec_stale_bounds",
+    "NegativeWitnesses.fixed_memexec_stale_bounds_satisfies_spec",
+    "NegativeWitnesses.refute_copy_loses_referers",
+    "NegativeWitnesses.fixed_copy_loses_referers_satisfies_spec",
+    "NegativeWitnesses.companion_copy_loses_referers_stale",
+    "NegativeWitnesses.refute_scope_drops_referers",
+    "NegativeWitnesses.fixed_scope_drops_referers_satisfies_spec",
+    "NegativeWitnesses.refute_linearity_addrof",
+    "NegativeWitnesses.fixed_linearity_addrof_satisfies_spec",
+    "NegativeWitnesses.refute_oracle_addrof_crash",
+    "NegativeWitnesses.fixed_oracle_addrof_crash_satisfies_spec"
+  ],
+  "stdlib_reals_only_theorems": [
+    "MultidimCompCertBridge.bridge_store_path",
+    "MultidimCompCertBridge.bridge_load_path",
+    "MultidimCompCertBridge.bridge_load_store_path",
+    "MultidimCompCertBridge.bridge_store_array_cell",
+    "MultidimCompCertBridge.bridge_store_struct_field",
+    "MultidimCompCertBridge.bridge_store_array_struct_field",
+    "MultidimCompCertBridge.bridge_store_array2_cell",
+    "MultidimCompCertBridge.bridge_store_union_member",
+    "MultidimCompCertBridge.bridge_load_array_cell",
+    "MultidimCompCertBridge.bridge_load_struct_field",
+    "MultidimCompCertBridge.bridge_load_array_struct_field",
+    "MultidimCompCertBridge.bridge_load_array2_cell",
+    "MultidimCompCertBridge.bridge_load_union_member",
+    "MultidimCompCertBridge.bridge_union_int_read",
+    "MultidimCompCertBridge.bridge_array_cell_in_gamma",
+    "MultidimCompCertBridge.bridge_array_cell_scalar",
+    "MultidimCompCertBridge.bridge_array_cell_raw",
+    "MultidimCompCertBridge.bridge_array_cell_itv",
+    "MultidimCompCertBridge.bridge_struct_field_in_gamma",
+    "MultidimCompCertBridge.bridge_struct_field_itv",
+    "MultidimCompCertBridge.bridge_array_struct_field_in_gamma",
+    "MultidimCompCertBridge.bridge_array2_cell_in_gamma",
+    "MultidimCompCertBridge.bridge_tagged_struct_update",
+    "MultidimCompCertBridge.bridge_init_inv_gamma"
+  ],
+  "stdlib_reals_and_compcert_theorems": [
+    "MultidimCompCertBridge.bridge_init_iteration",
+    "MultidimCompCertBridge.bridge_init_loop_sound",
+    "MultidimCompCertBridge.bridge_init_for_sound",
+    "MultidimCompCertBridge.bridge_init_for_exec",
+    "MultidimCompCertBridge.bridge_tagged_update_exec"
+  ],
+  "theorem_count": 124,
+  "lemma_count": 267,
+  "total_proved_statements": 391,
+  "theorems_by_file": {
+    "MultidimTypes.v": 0,
+    "AbstractOffset.v": 11,
+    "Segmentation.v": 16,
+    "AbstractStructure.v": 19,
+    "TypedMemory.v": 21,
+    "MultidimApi.v": 0,
+    "MultidimCompCertBridge.v": 29,
+    "NegativeWitnesses.v": 28,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "MultidimTypes.v": 46,
+    "AbstractOffset.v": 12,
+    "Segmentation.v": 82,
+    "AbstractStructure.v": 17,
+    "TypedMemory.v": 43,
+    "MultidimApi.v": 0,
+    "MultidimCompCertBridge.v": 63,
+    "NegativeWitnesses.v": 4,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 9698,
+  "rocq_loc_by_file": {
+    "MultidimTypes.v": 1123,
+    "AbstractOffset.v": 936,
+    "Segmentation.v": 2419,
+    "AbstractStructure.v": 713,
+    "TypedMemory.v": 1580,
+    "MultidimApi.v": 123,
+    "MultidimCompCertBridge.v": 1727,
+    "NegativeWitnesses.v": 690,
+    "Extract.v": 387
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "extracted/multidim_core_rocq.ml": 3319,
+    "extracted/multidim_core_rocq.mli": 939
+  },
+  "negative_witness_classes": {
+    "bug": "defect confirmed on live Frama-C by the differential probe",
+    "design": "design assumption or latent defect, proved on the model only, not shown reachable",
+    "precond": "documented precondition (assert of the source), total answer of the model",
+    "cand": "rejected candidate"
+  },
+  "negative_witness_count": 11,
+  "negative_witness_ids_by_class": {
+    "bug": [
+      "bug_add_index_out_of_range",
+      "bug_bound_unsigned_wrap",
+      "bug_copy_loses_referers",
+      "bug_empty_segmentation",
+      "bug_incr_unsigned_wrap",
+      "bug_linearity_addrof",
+      "bug_memexec_stale_bounds",
+      "bug_oracle_addrof_crash",
+      "bug_raw_union_padding",
+      "bug_scope_drops_referers"
+    ],
+    "design": [
+      "design_weak_erase_array_bounds"
+    ],
+    "precond": [],
+    "cand": []
+  },
+  "negative_witnesses": [
+    {
+      "id": "bug_raw_union_padding",
+      "stem": "raw_union_padding",
+      "classification": "bug",
+      "upstream_file": "src/plugins/eva/domains/multidim/typed_memory.ml",
+      "upstream_lines": "228",
+      "has_refutation": true,
+      "diff_report_id": "bug_multidim_union_padding",
+      "live_status": "confirmed_live",
+      "category": "soundness",
+      "refutations": [
+        "refute_raw_union_padding"
+      ],
+      "fixed_theorems": [
+        "fixed_raw_union_padding_satisfies_spec"
+      ],
+      "companions": [
+        "companion_raw_union_padding_values"
+      ]
+    },
+    {
+      "id": "bug_bound_unsigned_wrap",
+      "stem": "bound_unsigned_wrap",
+      "classification": "bug",
+      "upstream_file": "src/plugins/eva/domains/multidim/segmentation.ml",
+      "upstream_lines": "166-184",
+      "has_refutation": true,
+      "diff_report_id": "bug_multidim_unsigned_wrap_bound",
+      "live_status": "confirmed_live",
+      "category": "soundness",
+      "refutations": [
+        "refute_bound_unsigned_wrap"
+      ],
+      "fixed_theorems": [
+        "fixed_bound_unsigned_wrap_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_incr_unsigned_wrap",
+      "stem": "incr_unsigned_wrap",
+      "classification": "bug",
+      "upstream_file": "src/plugins/eva/domains/multidim/cell_memory.ml",
+      "upstream_lines": "234-249",
+      "has_refutation": true,
+      "diff_report_id": "bug_multidim_unsigned_wrap_incr",
+      "live_status": "confirmed_live",
+      "category": "soundness",
+      "refutations": [
+        "refute_incr_unsigned_wrap"
+      ],
+      "fixed_theorems": [
+        "fixed_incr_unsigned_wrap_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_add_index_out_of_range",
+      "stem": "add_index_out_of_range",
+      "classification": "bug",
+      "upstream_file": "src/plugins/eva/domains/multidim/abstract_offset.ml",
+      "upstream_lines": "96-115",
+      "has_refutation": true,
+      "diff_report_id": "bug_multidim_pointer_index_range",
+      "live_status": "confirmed_live",
+      "category": "soundness",
+      "refutations": [
+        "refute_add_index_out_of_range"
+      ],
+      "fixed_theorems": [
+        "fixed_add_index_out_of_range_satisfies_spec"
+      ],
+      "companions": [
+        "companion_add_index_out_of_range_alias",
+        "companion_add_index_out_of_range_checked"
+      ]
+    },
+    {
+      "id": "bug_empty_segmentation",
+      "stem": "empty_segmentation",
+      "classification": "bug",
+      "upstream_file": "src/plugins/eva/domains/multidim/segmentation.ml",
+      "upstream_lines": "515-518",
+      "has_refutation": true,
+      "diff_report_id": "bug_multidim_partition_empty_crash",
+      "live_status": "confirmed_live",
+      "category": "crash",
+      "refutations": [
+        "refute_empty_segmentation"
+      ],
+      "fixed_theorems": [
+        "fixed_empty_segmentation_satisfies_spec",
+        "fixed_empty_segmentation_check_satisfies_spec"
+      ],
+      "companions": [
+        "companion_empty_segmentation_hint"
+      ]
+    },
+    {
+      "id": "bug_copy_loses_referers",
+      "stem": "copy_loses_referers",
+      "classification": "bug",
+      "upstream_file": "src/plugins/eva/domains/multidim/cell_memory.ml",
+      "upstream_lines": "310-343,626-637",
+      "has_refutation": true,
+      "diff_report_id": "bug_multidim_copy_loses_referers",
+      "live_status": "confirmed_live",
+      "category": "soundness",
+      "refutations": [
+        "refute_copy_loses_referers"
+      ],
+      "fixed_theorems": [
+        "fixed_copy_loses_referers_satisfies_spec"
+      ],
+      "companions": [
+        "companion_copy_loses_referers_stale"
+      ]
+    },
+    {
+      "id": "bug_scope_drops_referers",
+      "stem": "scope_drops_referers",
+      "classification": "bug",
+      "upstream_file": "src/plugins/eva/domains/multidim/cell_memory.ml",
+      "upstream_lines": "212-217,741-747",
+      "has_refutation": true,
+      "diff_report_id": "bug_multidim_scope_drops_referers",
+      "live_status": "confirmed_live",
+      "category": "soundness",
+      "refutations": [
+        "refute_scope_drops_referers"
+      ],
+      "fixed_theorems": [
+        "fixed_scope_drops_referers_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_memexec_stale_bounds",
+      "stem": "memexec_stale_bounds",
+      "classification": "bug",
+      "upstream_file": "src/plugins/eva/domains/multidim/cell_memory.ml",
+      "upstream_lines": "774-780",
+      "has_refutation": true,
+      "diff_report_id": "bug_multidim_memexec_stale_bounds",
+      "live_status": "confirmed_live",
+      "category": "soundness",
+      "refutations": [
+        "refute_memexec_stale_bounds"
+      ],
+      "fixed_theorems": [
+        "fixed_memexec_stale_bounds_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_linearity_addrof",
+      "stem": "linearity_addrof",
+      "classification": "bug",
+      "upstream_file": "src/plugins/eva/domains/multidim/segmentation.ml",
+      "upstream_lines": "137-160",
+      "has_refutation": true,
+      "diff_report_id": "bug_multidim_linearity_addrof",
+      "live_status": "confirmed_live",
+      "category": "soundness",
+      "refutations": [
+        "refute_linearity_addrof"
+      ],
+      "fixed_theorems": [
+        "fixed_linearity_addrof_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_oracle_addrof_crash",
+      "stem": "oracle_addrof_crash",
+      "classification": "bug",
+      "upstream_file": "src/plugins/eva/domains/multidim/cell_oracle.ml",
+      "upstream_lines": "42-45",
+      "has_refutation": true,
+      "diff_report_id": "bug_multidim_oracle_addrof_crash",
+      "live_status": "confirmed_live",
+      "category": "crash",
+      "refutations": [
+        "refute_oracle_addrof_crash"
+      ],
+      "fixed_theorems": [
+        "fixed_oracle_addrof_crash_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "design_weak_erase_array_bounds",
+      "stem": "weak_erase_array_bounds",
+      "classification": "design",
+      "upstream_file": "src/plugins/eva/domains/multidim/typed_memory.ml",
+      "upstream_lines": "252-253",
+      "has_refutation": true,
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "category": null,
+      "refutations": [
+        "refute_weak_erase_array_bounds"
+      ],
+      "fixed_theorems": [
+        "fixed_weak_erase_array_bounds_satisfies_spec"
+      ],
+      "companions": []
+    }
+  ],
+  "negative_witnesses_without_refutation": [],
+  "live_defect_count": 0,
+  "live_defect_ids": [],
+  "live_defects": [],
+  "diff_report": {
+    "present": true,
+    "path": "../diff/diff_report.json",
+    "schema_version": 1,
+    "status": "passed",
+    "passed": true,
+    "frama_c_version": "34.0~beta",
+    "known_bug_ids": [
+      "bug_multidim_copy_loses_referers",
+      "bug_multidim_linearity_addrof",
+      "bug_multidim_memexec_stale_bounds",
+      "bug_multidim_oracle_addrof_crash",
+      "bug_multidim_partition_empty_crash",
+      "bug_multidim_pointer_index_range",
+      "bug_multidim_scope_drops_referers",
+      "bug_multidim_union_padding",
+      "bug_multidim_unsigned_wrap_bound",
+      "bug_multidim_unsigned_wrap_incr"
+    ],
+    "known_bugs_reproduced_live": [
+      "bug_multidim_copy_loses_referers",
+      "bug_multidim_linearity_addrof",
+      "bug_multidim_memexec_stale_bounds",
+      "bug_multidim_oracle_addrof_crash",
+      "bug_multidim_partition_empty_crash",
+      "bug_multidim_pointer_index_range",
+      "bug_multidim_scope_drops_referers",
+      "bug_multidim_union_padding",
+      "bug_multidim_unsigned_wrap_bound",
+      "bug_multidim_unsigned_wrap_incr"
+    ],
+    "rejected_candidate_ids": [
+      "cand_multidim_bound_variable_written_indirectly",
+      "cand_multidim_degenerate_partition_hints",
+      "cand_multidim_disjunctive_invariants",
+      "cand_multidim_initialized_claims",
+      "cand_multidim_narrow_unsigned_index_wrap",
+      "cand_multidim_segment_limit_below_three",
+      "cand_multidim_typ_compatible_reinterpretation"
+    ],
+    "documented_precondition_ids": [],
+    "multidim_core": {
+      "section": "part_e_multidim_core",
+      "available": true,
+      "status": "passed",
+      "checks": 110280,
+      "soundness_failures": 0,
+      "crashes": 0,
+      "failure_samples": 0
+    },
+    "framac": {
+      "catalogued_defects": 10,
+      "catalogued_defects_not_reproduced": 0,
+      "catalogued_defects_where_multidim_core_fails": 0,
+      "control_run_failures": 0,
+      "crashes": 0,
+      "failures_also_in_control_run": 0,
+      "failures_attributed_to_known_bugs": 779,
+      "failures_not_in_control_run": 779,
+      "failures_unexplained": 0,
+      "oracle_programs_with_failures": 3
+    },
+    "top_level_keys": [
+      "config",
+      "documented_preconditions",
+      "frama_c_version",
+      "framac",
+      "framac_attributed_samples",
+      "framac_control_failure_samples",
+      "framac_unexplained_samples",
+      "known_bugs",
+      "multidim_core_failure_samples",
+      "ocaml_version",
+      "part_a_oracle",
+      "part_b_live_multidim",
+      "part_d_direct_calls",
+      "part_e_multidim_core",
+      "passed",
+      "random_cases",
+      "rejected_candidates",
+      "schema_version",
+      "seed",
+      "status"
+    ]
+  },
+  "notes": [],
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_clight_bigstep",
+    "upstream_reference": "coq-compcert 3.18 (compcert.lib.Integers, compcert.common.Values, Memory, Memdata, Globalenvs, Events, compcert.cfrontend.Clight, ClightBigstep, Cop, Ctypes)",
+    "bridge_theorem_count": 29,
+    "bridge_lemma_count": 63,
+    "closed_count": 0,
+    "stdlib_reals_only_count": 24,
+    "stdlib_reals_and_compcert_count": 5,
+    "compcert_parameter_theorems": [
+      "MultidimCompCertBridge.bridge_init_iteration",
+      "MultidimCompCertBridge.bridge_init_loop_sound",
+      "MultidimCompCertBridge.bridge_init_for_sound",
+      "MultidimCompCertBridge.bridge_init_for_exec",
+      "MultidimCompCertBridge.bridge_tagged_update_exec"
+    ],
+    "theorems_naming_exec_stmt_in_statement": [
+      "MultidimCompCertBridge.bridge_init_iteration",
+      "MultidimCompCertBridge.bridge_init_loop_sound",
+      "MultidimCompCertBridge.bridge_init_for_sound",
+      "MultidimCompCertBridge.bridge_init_for_exec",
+      "MultidimCompCertBridge.bridge_tagged_update_exec"
+    ],
+    "theorems_naming_eval_expr_in_statement_count": 0,
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [
+      "IvalVerified",
+      "FvalVerified",
+      "OffsetmapVerified",
+      "CvalueVerified",
+      "ModelVerified"
+    ],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_files": [
+    "extracted/multidim_core_rocq.ml",
+    "extracted/multidim_core_rocq.mli",
+    "zarith_shim.ml"
+  ]
+}
