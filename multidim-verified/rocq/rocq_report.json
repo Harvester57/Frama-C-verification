@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 32.381,
+  "build_time_seconds": 32.657,
   "multidim_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -31,8 +31,8 @@
     "extracted/multidim_core_rocq.mli": "847a078191517980c9ba237e45c1d628fb2db69133a0f9d0048f762e68e2bf3a"
   },
   "exported_operations_count": 63,
-  "assumptions_checked": 113,
-  "closed_under_global_context_count": 84,
+  "assumptions_checked": 124,
+  "closed_under_global_context_count": 95,
   "stdlib_reals_only_count": 24,
   "stdlib_reals_and_compcert_count": 5,
   "allowed_stdlib_reals_axioms": [
@@ -78,7 +78,7 @@
       "reals_compcert": 0
     },
     "NegativeWitnesses.v": {
-      "closed": 17,
+      "closed": 28,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -161,8 +161,8 @@
     "NegativeWitnesses.companion_raw_union_padding_values",
     "NegativeWitnesses.refute_bound_unsigned_wrap",
     "NegativeWitnesses.fixed_bound_unsigned_wrap_satisfies_spec",
-    "NegativeWitnesses.refute_bound_unsigned_wrap_incr",
-    "NegativeWitnesses.fixed_bound_unsigned_wrap_incr_satisfies_spec",
+    "NegativeWitnesses.refute_incr_unsigned_wrap",
+    "NegativeWitnesses.fixed_incr_unsigned_wrap_satisfies_spec",
     "NegativeWitnesses.refute_add_index_out_of_range",
     "NegativeWitnesses.fixed_add_index_out_of_range_satisfies_spec",
     "NegativeWitnesses.companion_add_index_out_of_range_alias",
@@ -172,7 +172,18 @@
     "NegativeWitnesses.refute_empty_segmentation",
     "NegativeWitnesses.fixed_empty_segmentation_check_satisfies_spec",
     "NegativeWitnesses.refute_weak_erase_array_bounds",
-    "NegativeWitnesses.fixed_weak_erase_array_bounds_satisfies_spec"
+    "NegativeWitnesses.fixed_weak_erase_array_bounds_satisfies_spec",
+    "NegativeWitnesses.refute_memexec_stale_bounds",
+    "NegativeWitnesses.fixed_memexec_stale_bounds_satisfies_spec",
+    "NegativeWitnesses.refute_copy_loses_referers",
+    "NegativeWitnesses.fixed_copy_loses_referers_satisfies_spec",
+    "NegativeWitnesses.companion_copy_loses_referers_stale",
+    "NegativeWitnesses.refute_scope_drops_referers",
+    "NegativeWitnesses.fixed_scope_drops_referers_satisfies_spec",
+    "NegativeWitnesses.refute_linearity_addrof",
+    "NegativeWitnesses.fixed_linearity_addrof_satisfies_spec",
+    "NegativeWitnesses.refute_oracle_addrof_crash",
+    "NegativeWitnesses.fixed_oracle_addrof_crash_satisfies_spec"
   ],
   "stdlib_reals_only_theorems": [
     "MultidimCompCertBridge.bridge_store_path",
@@ -207,9 +218,9 @@
     "MultidimCompCertBridge.bridge_init_for_exec",
     "MultidimCompCertBridge.bridge_tagged_update_exec"
   ],
-  "theorem_count": 113,
-  "lemma_count": 265,
-  "total_proved_statements": 378,
+  "theorem_count": 124,
+  "lemma_count": 267,
+  "total_proved_statements": 391,
   "theorems_by_file": {
     "MultidimTypes.v": 0,
     "AbstractOffset.v": 11,
@@ -218,7 +229,7 @@
     "TypedMemory.v": 21,
     "MultidimApi.v": 0,
     "MultidimCompCertBridge.v": 29,
-    "NegativeWitnesses.v": 17,
+    "NegativeWitnesses.v": 28,
     "Extract.v": 0
   },
   "lemmas_by_file": {
@@ -229,10 +240,10 @@
     "TypedMemory.v": 43,
     "MultidimApi.v": 0,
     "MultidimCompCertBridge.v": 63,
-    "NegativeWitnesses.v": 2,
+    "NegativeWitnesses.v": 4,
     "Extract.v": 0
   },
-  "rocq_loc_total": 9388,
+  "rocq_loc_total": 9698,
   "rocq_loc_by_file": {
     "MultidimTypes.v": 1123,
     "AbstractOffset.v": 936,
@@ -241,8 +252,8 @@
     "TypedMemory.v": 1580,
     "MultidimApi.v": 123,
     "MultidimCompCertBridge.v": 1727,
-    "NegativeWitnesses.v": 391,
-    "Extract.v": 376
+    "NegativeWitnesses.v": 690,
+    "Extract.v": 387
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
@@ -255,13 +266,19 @@
     "precond": "documented precondition (assert of the source), total answer of the model",
     "cand": "rejected candidate"
   },
-  "negative_witness_count": 5,
+  "negative_witness_count": 11,
   "negative_witness_ids_by_class": {
     "bug": [
       "bug_add_index_out_of_range",
       "bug_bound_unsigned_wrap",
+      "bug_copy_loses_referers",
       "bug_empty_segmentation",
-      "bug_raw_union_padding"
+      "bug_incr_unsigned_wrap",
+      "bug_linearity_addrof",
+      "bug_memexec_stale_bounds",
+      "bug_oracle_addrof_crash",
+      "bug_raw_union_padding",
+      "bug_scope_drops_referers"
     ],
     "design": [
       "design_weak_erase_array_bounds"
@@ -295,18 +312,34 @@
       "stem": "bound_unsigned_wrap",
       "classification": "bug",
       "upstream_file": "src/plugins/eva/domains/multidim/segmentation.ml",
-      "upstream_lines": "166-184,224-240",
+      "upstream_lines": "166-184",
       "has_refutation": true,
       "diff_report_id": "bug_multidim_unsigned_wrap_bound",
       "live_status": "confirmed_live",
       "category": "soundness",
       "refutations": [
-        "refute_bound_unsigned_wrap",
-        "refute_bound_unsigned_wrap_incr"
+        "refute_bound_unsigned_wrap"
       ],
       "fixed_theorems": [
-        "fixed_bound_unsigned_wrap_satisfies_spec",
-        "fixed_bound_unsigned_wrap_incr_satisfies_spec"
+        "fixed_bound_unsigned_wrap_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_incr_unsigned_wrap",
+      "stem": "incr_unsigned_wrap",
+      "classification": "bug",
+      "upstream_file": "src/plugins/eva/domains/multidim/cell_memory.ml",
+      "upstream_lines": "234-249",
+      "has_refutation": true,
+      "diff_report_id": "bug_multidim_unsigned_wrap_incr",
+      "live_status": "confirmed_live",
+      "category": "soundness",
+      "refutations": [
+        "refute_incr_unsigned_wrap"
+      ],
+      "fixed_theorems": [
+        "fixed_incr_unsigned_wrap_satisfies_spec"
       ],
       "companions": []
     },
@@ -353,11 +386,103 @@
       ]
     },
     {
+      "id": "bug_copy_loses_referers",
+      "stem": "copy_loses_referers",
+      "classification": "bug",
+      "upstream_file": "src/plugins/eva/domains/multidim/cell_memory.ml",
+      "upstream_lines": "310-343,626-637",
+      "has_refutation": true,
+      "diff_report_id": "bug_multidim_copy_loses_referers",
+      "live_status": "confirmed_live",
+      "category": "soundness",
+      "refutations": [
+        "refute_copy_loses_referers"
+      ],
+      "fixed_theorems": [
+        "fixed_copy_loses_referers_satisfies_spec"
+      ],
+      "companions": [
+        "companion_copy_loses_referers_stale"
+      ]
+    },
+    {
+      "id": "bug_scope_drops_referers",
+      "stem": "scope_drops_referers",
+      "classification": "bug",
+      "upstream_file": "src/plugins/eva/domains/multidim/cell_memory.ml",
+      "upstream_lines": "212-217,741-747",
+      "has_refutation": true,
+      "diff_report_id": "bug_multidim_scope_drops_referers",
+      "live_status": "confirmed_live",
+      "category": "soundness",
+      "refutations": [
+        "refute_scope_drops_referers"
+      ],
+      "fixed_theorems": [
+        "fixed_scope_drops_referers_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_memexec_stale_bounds",
+      "stem": "memexec_stale_bounds",
+      "classification": "bug",
+      "upstream_file": "src/plugins/eva/domains/multidim/cell_memory.ml",
+      "upstream_lines": "774-780",
+      "has_refutation": true,
+      "diff_report_id": "bug_multidim_memexec_stale_bounds",
+      "live_status": "confirmed_live",
+      "category": "soundness",
+      "refutations": [
+        "refute_memexec_stale_bounds"
+      ],
+      "fixed_theorems": [
+        "fixed_memexec_stale_bounds_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_linearity_addrof",
+      "stem": "linearity_addrof",
+      "classification": "bug",
+      "upstream_file": "src/plugins/eva/domains/multidim/segmentation.ml",
+      "upstream_lines": "137-160",
+      "has_refutation": true,
+      "diff_report_id": "bug_multidim_linearity_addrof",
+      "live_status": "confirmed_live",
+      "category": "soundness",
+      "refutations": [
+        "refute_linearity_addrof"
+      ],
+      "fixed_theorems": [
+        "fixed_linearity_addrof_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_oracle_addrof_crash",
+      "stem": "oracle_addrof_crash",
+      "classification": "bug",
+      "upstream_file": "src/plugins/eva/domains/multidim/cell_oracle.ml",
+      "upstream_lines": "42-45",
+      "has_refutation": true,
+      "diff_report_id": "bug_multidim_oracle_addrof_crash",
+      "live_status": "confirmed_live",
+      "category": "crash",
+      "refutations": [
+        "refute_oracle_addrof_crash"
+      ],
+      "fixed_theorems": [
+        "fixed_oracle_addrof_crash_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
       "id": "design_weak_erase_array_bounds",
       "stem": "weak_erase_array_bounds",
       "classification": "design",
       "upstream_file": "src/plugins/eva/domains/multidim/typed_memory.ml",
-      "upstream_lines": "250-262",
+      "upstream_lines": "252-253",
       "has_refutation": true,
       "diff_report_id": null,
       "live_status": "no_diff_report_entry",
@@ -372,59 +497,9 @@
     }
   ],
   "negative_witnesses_without_refutation": [],
-  "live_defect_count": 6,
-  "live_defect_ids": [
-    "bug_multidim_copy_loses_referers",
-    "bug_multidim_unsigned_wrap_incr",
-    "bug_multidim_scope_drops_referers",
-    "bug_multidim_oracle_addrof_crash",
-    "bug_multidim_linearity_addrof",
-    "bug_multidim_memexec_stale_bounds"
-  ],
-  "live_defects": [
-    {
-      "id": "bug_multidim_copy_loses_referers",
-      "upstream_file": "src/plugins/eva/domains/multidim/cell_memory.ml",
-      "upstream_lines": "310-343,626-637",
-      "live_status": "confirmed_live",
-      "category": "soundness"
-    },
-    {
-      "id": "bug_multidim_unsigned_wrap_incr",
-      "upstream_file": "src/plugins/eva/domains/multidim/cell_memory.ml",
-      "upstream_lines": "234-249",
-      "live_status": "confirmed_live",
-      "category": "soundness"
-    },
-    {
-      "id": "bug_multidim_scope_drops_referers",
-      "upstream_file": "src/plugins/eva/domains/multidim/cell_memory.ml",
-      "upstream_lines": "212-217,741-747",
-      "live_status": "confirmed_live",
-      "category": "soundness"
-    },
-    {
-      "id": "bug_multidim_oracle_addrof_crash",
-      "upstream_file": "src/plugins/eva/domains/multidim/cell_oracle.ml",
-      "upstream_lines": "42-45",
-      "live_status": "confirmed_live",
-      "category": "crash"
-    },
-    {
-      "id": "bug_multidim_linearity_addrof",
-      "upstream_file": "src/plugins/eva/domains/multidim/segmentation.ml",
-      "upstream_lines": "137-160",
-      "live_status": "confirmed_live",
-      "category": "soundness"
-    },
-    {
-      "id": "bug_multidim_memexec_stale_bounds",
-      "upstream_file": "src/plugins/eva/domains/multidim/cell_memory.ml",
-      "upstream_lines": "774-780",
-      "live_status": "confirmed_live",
-      "category": "soundness"
-    }
-  ],
+  "live_defect_count": 0,
+  "live_defect_ids": [],
+  "live_defects": [],
   "diff_report": {
     "present": true,
     "path": "../diff/diff_report.json",

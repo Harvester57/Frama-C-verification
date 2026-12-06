@@ -19,7 +19,7 @@ Rocq `9.2.0` (the report records "The Rocq Prover, version 9.2"), Flocq `4.2.2`,
 3. `assumption_audit`: every theorem is under `Print Assumptions` in `Extract.v` and falls in one of the three allowed classes.
 4. `extraction_hygiene`: no `Obj.magic`, `assert false`, physical equality, mutable reference or float primitive in the extracted code; the extraction is identical to the committed files.
 5. `ocaml_compile_and_smoke`: the extraction compiles against the shim, its signature is checked and a smoke test runs.
-6. `negative_witnesses_and_report`: the `WITNESS` and `LIVE` lines of `NegativeWitnesses.v` are checked against the theorem names and against the diff report, and the report is written. An entry of class `bug` or a `LIVE` line that the diff report lists as rejected or as not reproduced live fails the gate; an identifier that the diff report does not have, or a known bug without a line, is recorded in `notes` (the shipped report has `notes: []`, and the test suite requires it).
+6. `negative_witnesses_and_report`: the `WITNESS` lines of `NegativeWitnesses.v` are checked against the theorem names and against the diff report, and the report is written. An entry of class `bug` that the diff report lists as rejected or as not reproduced live fails the gate; an identifier that the diff report does not have, or a known bug without a line, is recorded in `notes` (the shipped report has `notes: []`, and the test suite requires it).
 
 ### 1.3 Files
 
@@ -32,20 +32,20 @@ Rocq `9.2.0` (the report records "The Rocq Prover, version 9.2"), Flocq `4.2.2`,
 | [`./rocq/TypedMemory.v`](./rocq/TypedMemory.v) | 1,580 | 21 | 43 | Typed memories |
 | [`./rocq/MultidimApi.v`](./rocq/MultidimApi.v) | 123 | 0 | 0 | Exported API |
 | [`./rocq/MultidimCompCertBridge.v`](./rocq/MultidimCompCertBridge.v) | 1,727 | 29 | 63 | CompCert bridge |
-| [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 391 | 17 | 2 | Negative witnesses |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 376 | 0 | 0 | Assumption audit and extraction |
+| [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 690 | 28 | 4 | Negative witnesses, with the reduced models of the glue |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 387 | 0 | 0 | Assumption audit and extraction |
 
-Total: `9,388` lines, `113` Theorems, `265` Lemmas, `378` proved statements, `0` `Admitted`.
+Total: `9,698` lines, `124` Theorems, `267` Lemmas, `391` proved statements, `0` `Admitted`.
 
-The comment at the head of `Extract.v` gives the same counts per file and the total of `113` (the report and the test suite count the directives, not the comment).
+The comment at the head of `Extract.v` gives the same counts per file and the total of `124` (the report and the test suite count the directives, not the comment).
 
 ### 1.4 Axiom partition
 
-All `113` theorems are audited; `unexpected_axioms` is empty.
+All `124` theorems are audited; `unexpected_axioms` is empty.
 
 | Class | Count | Where |
 | :--- | ---: | :--- |
-| Closed under the global context | `84` | Every theorem of `AbstractOffset.v`, `Segmentation.v`, `AbstractStructure.v`, `TypedMemory.v` and `NegativeWitnesses.v` |
+| Closed under the global context | `95` | Every theorem of `AbstractOffset.v`, `Segmentation.v`, `AbstractStructure.v`, `TypedMemory.v` and `NegativeWitnesses.v` |
 | The 4 standard `Stdlib` axioms only | `24` | Bridge theorems over `Mem.load`, `Mem.store` and the layout of a tree (`bridge_load_*`, `bridge_store_*`, `bridge_load_store_path`, `bridge_union_int_read`, `bridge_*_in_gamma`, `bridge_array_cell_scalar`, `bridge_array_cell_raw`, `bridge_*_itv`, `bridge_tagged_struct_update`, `bridge_init_inv_gamma`) |
 | Those 4 axioms plus CompCert's two `Events` parameters | `5` | Bridge theorems stated over `ClightBigstep.exec_stmt` (`bridge_init_iteration`, `bridge_init_loop_sound`, `bridge_init_for_sound`, `bridge_init_for_exec`, `bridge_tagged_update_exec`) |
 
@@ -57,19 +57,20 @@ The 4 axioms are `ClassicalDedekindReals.sig_forall_dec`, `ClassicalDedekindReal
 
 ### 1.6 Negative witnesses and live defects
 
-5 `WITNESS` entries and `17` closed theorems; 6 `LIVE` lines. The class of an entry is one field of a `WITNESS` line, read by `verify.sh`:
+11 `WITNESS` entries and `28` closed theorems. There is no other kind of line: every one of the ten live defects has a `WITNESS` line of class `bug` and a closed refutation theorem. The class of an entry is one field of its `WITNESS` line, read by `verify.sh`:
 
 | Line | Entries |
 | :--- | :--- |
-| `WITNESS`, class `bug` (live, confirmed by the probe, with model-level theorems) | `raw_union_padding` (`bug_multidim_union_padding`), `bound_unsigned_wrap` (`bug_multidim_unsigned_wrap_bound`, and by its second pair of theorems `bug_multidim_unsigned_wrap_incr`), `add_index_out_of_range` (`bug_multidim_pointer_index_range`), `empty_segmentation` (`bug_multidim_partition_empty_crash`, category `crash`) |
-| `WITNESS`, class `design` (model level only) | `design_weak_erase_array_bounds` |
-| `LIVE` (live, confirmed by the probe, no `WITNESS` line of their own) | `bug_multidim_copy_loses_referers`, `bug_multidim_unsigned_wrap_incr`, `bug_multidim_scope_drops_referers`, `bug_multidim_oracle_addrof_crash` (category `crash`), `bug_multidim_linearity_addrof`, `bug_multidim_memexec_stale_bounds` |
+| `WITNESS`, class `bug`, stated on the types and operations of `Multidim_core` (5; `inside_modelled_core: true` in the diff report) | `raw_union_padding` (`bug_multidim_union_padding`), `bound_unsigned_wrap` (`bug_multidim_unsigned_wrap_bound`), `incr_unsigned_wrap` (`bug_multidim_unsigned_wrap_incr`), `add_index_out_of_range` (`bug_multidim_pointer_index_range`), `empty_segmentation` (`bug_multidim_partition_empty_crash`, category `crash`) |
+| `WITNESS`, class `bug`, stated on a reduced model of the unmodelled glue (5; `inside_modelled_core: false`) | `copy_loses_referers` (`bug_multidim_copy_loses_referers`), `scope_drops_referers` (`bug_multidim_scope_drops_referers`), `memexec_stale_bounds` (`bug_multidim_memexec_stale_bounds`), `linearity_addrof` (`bug_multidim_linearity_addrof`), `oracle_addrof_crash` (`bug_multidim_oracle_addrof_crash`, category `crash`) |
+| `WITNESS`, class `design` (model level only, on `Multidim_core`) | `design_weak_erase_array_bounds` |
 
-Three points have to be read with care:
+Four points have to be read with care:
 
-- **A refutation is a statement about a transcription.** `refute_*` theorems are about the transcription of the upstream code in the model (`raw_upstream`, `guard_upstream`, `add_index_upstream`, `check_upstream`, `we_keep_bounds`), each proved on one concrete instance. That the transcription is faithful is trusted, supported for the four `bug` entries by the live reproduction.
-- **Three fixed counterparts are not extracted.** `fixed_bound_unsigned_wrap_satisfies_spec` and `fixed_bound_unsigned_wrap_incr_satisfies_spec` are about `guard_no_wrap`, and `fixed_add_index_out_of_range_satisfies_spec` is about `add_index_checked`. Both are defined in `NegativeWitnesses.v` only. The exported `api_ao_add_index` is the unchecked operation, and a bound of the extracted model is the mathematical `x + c`. For these three defects the diff report records `multidim_core_sound: null`: the guard is a hypothesis that the caller of the extracted code establishes.
-- **Five live defects have no theorem.** `bug_multidim_copy_loses_referers`, `bug_multidim_scope_drops_referers`, `bug_multidim_oracle_addrof_crash`, `bug_multidim_linearity_addrof` and `bug_multidim_memexec_stale_bounds` are outside the modelled core (`inside_modelled_core: false`). Four are in the glue of the domain (`cell_memory.ml`, `cell_oracle.ml`); the fifth is in `segmentation.ml` but concerns a bound expression that the model cannot hold. `cell_location.ml` and `multidim.ml` are not modelled either.
+- **A refutation is a statement about a transcription.** For the six entries on `Multidim_core`, `refute_*` theorems are about the transcription of the upstream code in the model (`raw_upstream`, `guard_upstream`, `add_index_upstream`, `check_upstream`, `we_keep_bounds`), each proved on one concrete instance. That the transcription is faithful is trusted, supported for the five `bug` entries by the live reproduction.
+- **The reduced models of the glue are an assumption.** `Multidim_core` has no model of `cell_memory.ml` and `cell_oracle.ml`, and its bounds cannot hold a C expression. The theorems of the five other `bug` entries are about reduced models that `NegativeWitnesses.v` defines itself, written from the cited upstream lines: a table of referers (`rstate`, with the invariant `ref_inv` and the assignment `assign_refs`; operations `copy_upstream`, `scope_upstream`, `assign_replay`) for `copy_loses_referers`, `scope_drops_referers` and `memexec_stale_bounds`, and a small expression type (`bexp`, with `linearity_upstream`, `accept_upstream` and `oracle_upstream`) for `linearity_addrof` and `oracle_addrof_crash`. They state the mechanism of each defect on one concrete instance. That these reduced models are faithful to `cell_memory.ml` and `cell_oracle.ml` (and to `Bound.linearity` of `segmentation.ml`) is trusted and not checked by any gate. The reduced models reuse the bounds of the model (`mbound`, `mb_incr`, `mb_vars`, `eval_bound`, `env_incr`) and its oracle type, but nothing relates them to the upstream glue code or to the memories of `Multidim_core`, they are not extracted, and no test exercises them. The live evidence for these five defects is the replay of the probe on the reproducers, not the theorems. The diff report still says `inside_modelled_core: false` for them, which is correct: the modelled core is `Multidim_core`.
+- **No fixed counterpart outside `Multidim_core` is extracted.** `fixed_bound_unsigned_wrap_satisfies_spec` and `fixed_incr_unsigned_wrap_satisfies_spec` are about `guard_no_wrap`, and `fixed_add_index_out_of_range_satisfies_spec` is about `add_index_checked`. Both are defined in `NegativeWitnesses.v` only. The exported `api_ao_add_index` is the unchecked operation, and a bound of the extracted model is the mathematical `x + c`. For these three defects the diff report records `multidim_core_sound: null`: the guard is a hypothesis that the caller of the extracted code establishes. The fixed counterparts of the five reduced-model entries (`copy_fixed`, `scope_fixed`, `assign_refs`, `linearity_fixed`, `oracle_fixed`) are reduced models too: they are not extracted and are not a repair of any code.
+- **The glue itself stays unverified.** `cell_memory.ml`, `cell_location.ml`, `cell_oracle.ml` and `multidim.ml` are not modelled; the reduced models cover only the mechanism of five defects.
 
 ---
 
@@ -91,6 +92,8 @@ Three points have to be read with care:
 ### 2.4 Trusted
 
 The Rocq kernel and extractor, Flocq and CompCert definitions, `ocamlopt`, Zarith and GMP, and the shim.
+
+For what the theorems mean with respect to Frama-C, two more things are trusted and not proved: that the model is a faithful transcription of the four modelled upstream files, and that the reduced models of Section 1.6 (the table of referers and the expression type of `NegativeWitnesses.v`) are faithful to `cell_memory.ml`, `cell_oracle.ml` and `Bound.linearity`. An error in either cannot make a Rocq theorem false, but it would make the theorem say nothing about the upstream code.
 
 ### 2.5 Not in the proof TCB
 
@@ -120,6 +123,6 @@ The Python test suite, `verify.sh` as a script, the differential probe and the C
 - The run is seeded (`42`, `600` direct-call cases) and finite. There is no generated-snippet part.
 - The attribution of the `779` live failures to `bug_multidim_unsigned_wrap_bound` and `bug_multidim_unsigned_wrap_incr` is checked by the probe only in part (the program text has the trigger, and the program does not fail with `multidim-core`); beyond that it rests on manual counterfactual runs that `run_diff.sh` does not replay.
 - The rejection of the 7 candidates rests on manual container runs that are not replayed.
-- That the fuel computed by `tm_join`, `tm_widen`, `tm_is_included` and `tm_incr_bound` is always enough is not proved, and the diff report has no counter of exhausted fuels.
+- That the fuel computed by `tm_join`, `tm_widen`, `tm_is_included` and `tm_incr_bound` is always enough is not proved. Fuel exhaustion was not measured (the diff report has no counter of exhausted fuels); it only costs precision, since the fallback is sound.
 - The option tested for the segment limit is `-eva-multidim-segment-limit` (3, 4, 16 and the default); the option `-eva-multidim-slice-limit` named in the specification of this work does not exist in `34.0~beta`.
 - Per [`../AGENTS.md`](../AGENTS.md), no upstream report is created in this repository.

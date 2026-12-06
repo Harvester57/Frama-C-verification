@@ -9,8 +9,8 @@ From MultidimVerified Require Import
 
 (** ========================================================================= *)
 (** Axiom audit: 100% of the top-level theorems of the multidim files.       *)
-(** MultidimTypes (0), AbstractOffset (11), Segmentation (16), AbstractStructure (19), TypedMemory (21), MultidimApi (0), MultidimCompCertBridge (29), NegativeWitnesses (17) *)
-(** = 113 theorems.
+(** MultidimTypes (0), AbstractOffset (11), Segmentation (16), AbstractStructure (19), TypedMemory (21), MultidimApi (0), MultidimCompCertBridge (29), NegativeWitnesses (28) *)
+(** = 124 theorems.
     Classes: every theorem of the types, offset, segmentation, structure,
     typed-memory, API and negative-witness files must print
     "Closed under the global context"; bridge theorems over [Values],
@@ -137,8 +137,8 @@ Print Assumptions NegativeWitnesses.fixed_raw_union_padding_satisfies_spec.
 Print Assumptions NegativeWitnesses.companion_raw_union_padding_values.
 Print Assumptions NegativeWitnesses.refute_bound_unsigned_wrap.
 Print Assumptions NegativeWitnesses.fixed_bound_unsigned_wrap_satisfies_spec.
-Print Assumptions NegativeWitnesses.refute_bound_unsigned_wrap_incr.
-Print Assumptions NegativeWitnesses.fixed_bound_unsigned_wrap_incr_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_incr_unsigned_wrap.
+Print Assumptions NegativeWitnesses.fixed_incr_unsigned_wrap_satisfies_spec.
 Print Assumptions NegativeWitnesses.refute_add_index_out_of_range.
 Print Assumptions NegativeWitnesses.fixed_add_index_out_of_range_satisfies_spec.
 Print Assumptions NegativeWitnesses.companion_add_index_out_of_range_alias.
@@ -149,6 +149,17 @@ Print Assumptions NegativeWitnesses.refute_empty_segmentation.
 Print Assumptions NegativeWitnesses.fixed_empty_segmentation_check_satisfies_spec.
 Print Assumptions NegativeWitnesses.refute_weak_erase_array_bounds.
 Print Assumptions NegativeWitnesses.fixed_weak_erase_array_bounds_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_memexec_stale_bounds.
+Print Assumptions NegativeWitnesses.fixed_memexec_stale_bounds_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_copy_loses_referers.
+Print Assumptions NegativeWitnesses.fixed_copy_loses_referers_satisfies_spec.
+Print Assumptions NegativeWitnesses.companion_copy_loses_referers_stale.
+Print Assumptions NegativeWitnesses.refute_scope_drops_referers.
+Print Assumptions NegativeWitnesses.fixed_scope_drops_referers_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_linearity_addrof.
+Print Assumptions NegativeWitnesses.fixed_linearity_addrof_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_oracle_addrof_crash.
+Print Assumptions NegativeWitnesses.fixed_oracle_addrof_crash_satisfies_spec.
 
 (** ========================================================================= *)
 (** Native OCaml 5.5.2 + Zarith extraction directives (integer-only domain:  *)

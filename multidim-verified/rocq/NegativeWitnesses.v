@@ -29,30 +29,28 @@
     identifier of diff_report.json or [none].
 
     WITNESS stem=raw_union_padding class=bug file=typed_memory.ml lines=228 diff=bug_multidim_union_padding
-    WITNESS stem=bound_unsigned_wrap class=bug file=segmentation.ml lines=166-184,224-240 diff=bug_multidim_unsigned_wrap_bound
+    WITNESS stem=bound_unsigned_wrap class=bug file=segmentation.ml lines=166-184 diff=bug_multidim_unsigned_wrap_bound
+    WITNESS stem=incr_unsigned_wrap class=bug file=cell_memory.ml lines=234-249 diff=bug_multidim_unsigned_wrap_incr
     WITNESS stem=add_index_out_of_range class=bug file=abstract_offset.ml lines=96-115 diff=bug_multidim_pointer_index_range
     WITNESS stem=empty_segmentation class=bug file=segmentation.ml lines=515-518 diff=bug_multidim_partition_empty_crash
-    WITNESS stem=weak_erase_array_bounds class=design file=typed_memory.ml lines=250-262 diff=none
+    WITNESS stem=copy_loses_referers class=bug file=cell_memory.ml lines=310-343,626-637 diff=bug_multidim_copy_loses_referers
+    WITNESS stem=scope_drops_referers class=bug file=cell_memory.ml lines=212-217,741-747 diff=bug_multidim_scope_drops_referers
+    WITNESS stem=memexec_stale_bounds class=bug file=cell_memory.ml lines=774-780 diff=bug_multidim_memexec_stale_bounds
+    WITNESS stem=linearity_addrof class=bug file=segmentation.ml lines=137-160 diff=bug_multidim_linearity_addrof
+    WITNESS stem=oracle_addrof_crash class=bug file=cell_oracle.ml lines=42-45 diff=bug_multidim_oracle_addrof_crash
+    WITNESS stem=weak_erase_array_bounds class=design file=typed_memory.ml lines=252-253 diff=none
 
-    The entry [bound_unsigned_wrap] covers two live defects: the creation of
-    a bound from an unsigned expression (theorem
-    [refute_bound_unsigned_wrap], known bug
-    [bug_multidim_unsigned_wrap_bound]) and the rewriting of the bounds at
-    an unsigned assignment (theorem [refute_bound_unsigned_wrap_incr],
-    known bug [bug_multidim_unsigned_wrap_incr]).
-
-    The other live defects are in the glue around the verified core
-    ([cell_memory.ml], [cell_oracle.ml], and the expressions inside the
-    bounds, which Multidim_core restricts to a variable plus a constant).
-    They have no model here and therefore no theorem; they are replayed live
-    by the differential probe and listed in diff_report.json:
-
-    LIVE id=bug_multidim_copy_loses_referers file=cell_memory.ml lines=310-343,626-637
-    LIVE id=bug_multidim_unsigned_wrap_incr file=cell_memory.ml lines=234-249
-    LIVE id=bug_multidim_scope_drops_referers file=cell_memory.ml lines=212-217,741-747
-    LIVE id=bug_multidim_oracle_addrof_crash file=cell_oracle.ml lines=42-45
-    LIVE id=bug_multidim_linearity_addrof file=segmentation.ml lines=137-160
-    LIVE id=bug_multidim_memexec_stale_bounds file=cell_memory.ml lines=774-780 *)
+    The entries [raw_union_padding], [bound_unsigned_wrap],
+    [incr_unsigned_wrap], [add_index_out_of_range], [empty_segmentation] and
+    [weak_erase_array_bounds] are stated on the types and operations of
+    Multidim_core.  The five others are defects of the glue around the
+    verified core ([cell_memory.ml], [cell_oracle.ml], and the expressions
+    inside the bounds, which Multidim_core restricts to a variable plus a
+    constant).  Multidim_core has no model of that glue: their theorems are
+    about REDUCED models defined in this file from the cited lines (a table
+    of referers for the first three, a small expression type for the two
+    others).  They state the mechanism of each defect; the live evidence is
+    the replay of the differential probe. *)
 
 From Stdlib Require Import ZArith Lia Bool List.
 From IvalVerified Require IvalSpec.
@@ -148,6 +146,10 @@ Proof.
   unfold c_unsigned. simpl in *. symmetry. apply Z.mod_small. lia.
 Qed.
 
+(** ========================================================================= *)
+(** incr_unsigned_wrap                                                        *)
+(** ========================================================================= *)
+
 (** The assignment [x = x + d] in an unsigned type, as the C semantics has
     it, and as cell_memory.ml:234-249 and segmentation.ml:224-240 take it
     ([env_incr]: the new value is the old one plus [d], in unbounded
@@ -163,7 +165,7 @@ Definition incr_unsigned_spec (bits : Z) (guard : oracle -> var_id -> Z -> bool)
 Definition w_env_after_decr : env := fun y => if Z.eqb y 0 then 4294967295 else 0.
 
 (** [i--] at [i = 0]: the variable becomes 4294967295, not -1. *)
-Theorem refute_bound_unsigned_wrap_incr : ~ incr_unsigned_spec 32 guard_upstream.
+Theorem refute_incr_unsigned_wrap : ~ incr_unsigned_spec 32 guard_upstream.
 Proof.
   intros H.
   specialize (H o_top (fun _ => 0) w_env_after_decr 0 (-1) (o_top_sound _) eq_refl).
@@ -173,7 +175,7 @@ Proof.
   specialize (H Hc). destruct H as [_ H]. cbv in H. discriminate H.
 Qed.
 
-Theorem fixed_bound_unsigned_wrap_incr_satisfies_spec : forall bits,
+Theorem fixed_incr_unsigned_wrap_satisfies_spec : forall bits,
   incr_unsigned_spec bits (guard_no_wrap bits).
 Proof.
   intros bits o e e' x d Ho Hg [Hother Hx]. split; [exact Hother |].
@@ -388,4 +390,301 @@ Qed.
 
 Theorem fixed_weak_erase_array_bounds_satisfies_spec : weak_erase_spec tm_weak_erase.
 Proof. intros e b m t. apply tm_weak_erase_sound. Qed.
+
+(** ========================================================================= *)
+(** Reduced model of the referers of cell_memory.ml                           *)
+(** ========================================================================= *)
+
+(** cell_memory.ml keeps, for every variable, the set of the bases whose
+    memory has a bound that uses the variable (its referers).  An assignment
+    to the variable rewrites the bounds of its referers only.  The reduced
+    state has one optional bound per base ([None]: no symbolic bound) and
+    the table of referers. *)
+Record rstate : Type := mk_rstate {
+  rs_bound : Z -> option mbound;
+  rs_refs : var_id -> list Z
+}.
+
+(** Every base whose bound uses a variable is a referer of the variable. *)
+Definition ref_inv (st : rstate) : Prop :=
+  forall b bd x, rs_bound st b = Some bd -> In x (mb_vars bd) -> In b (rs_refs st x).
+
+Lemma zmem_in : forall b l, In b l -> zmem b l = true.
+Proof.
+  intros b l. induction l as [|x q IH]; simpl; [contradiction |].
+  intros [H|H].
+  - subst x. rewrite Z.eqb_refl. reflexivity.
+  - rewrite (IH H). apply orb_true_r.
+Qed.
+
+(** [update_var_references] (cell_memory.ml:234-249) for [x = x + d]: the
+    bounds of the referers of [x] are rewritten ([None] when the rewriting
+    fails: the bound is forgotten). *)
+Definition assign_refs (x : var_id) (d : Z) (st : rstate) : rstate :=
+  mk_rstate
+    (fun b =>
+       if zmem b (rs_refs st x) then
+         match rs_bound st b with
+         | Some bd => mb_incr x (Some d) bd
+         | None => None
+         end
+       else rs_bound st b)
+    (rs_refs st).
+
+(** After the assignment, every bound that is kept denotes the cell it
+    denoted before. *)
+Definition assign_spec (op : var_id -> Z -> rstate -> rstate) : Prop :=
+  forall st x d e e' b bd',
+    ref_inv st -> env_incr e e' x (Some d) ->
+    rs_bound (op x d st) b = Some bd' ->
+    exists bd, rs_bound st b = Some bd /\ eval_bound e' bd' = eval_bound e bd.
+
+(** An operation of the domain keeps the invariant of the referers. *)
+Definition ref_inv_spec (op : rstate -> rstate) : Prop :=
+  forall st, ref_inv st -> ref_inv (op st).
+
+(** One array [0] whose bound is the variable [0]. *)
+Definition w_rstate : rstate :=
+  mk_rstate (fun b => if Z.eqb b 0 then Some (BVar 0 0) else None)
+            (fun x => if Z.eqb x 0 then [0] else []).
+
+Lemma w_rstate_inv : ref_inv w_rstate.
+Proof.
+  intros b bd x Hb Hx. unfold w_rstate in *. simpl in *.
+  destruct (Z.eqb_spec b 0) as [Hb0|Hb0]; [| discriminate].
+  inversion Hb. subst bd b. simpl in Hx. destruct Hx as [Hx|Hx]; [| contradiction].
+  subst x. simpl. left. reflexivity.
+Qed.
+
+(** ========================================================================= *)
+(** memexec_stale_bounds                                                      *)
+(** ========================================================================= *)
+
+(** cell_memory.ml:774-780: the replay of a cached call restores the value
+    of the variables that the callee modified, and no assignment is seen:
+    the bounds are left as they were. *)
+Definition assign_replay (_ : var_id) (_ : Z) (st : rstate) : rstate := st.
+
+Theorem refute_memexec_stale_bounds : ~ assign_spec assign_replay.
+Proof.
+  intros H.
+  assert (He : env_incr (fun _ => 0) (fun y => if Z.eqb y 0 then 1 else 0) 0 (Some 1)).
+  { split; [| reflexivity]. intros y Hy.
+    destruct (Z.eqb_spec y 0) as [Heq|Hne]; [contradiction | reflexivity]. }
+  destruct (H w_rstate 0 1 _ _ 0 (BVar 0 0) w_rstate_inv He eq_refl) as [bd [Hb Hv]].
+  inversion Hb. subst bd. cbv in Hv. discriminate Hv.
+Qed.
+
+Theorem fixed_memexec_stale_bounds_satisfies_spec : assign_spec assign_refs.
+Proof.
+  intros st x d e e' b bd' Hinv He Hb. unfold assign_refs in Hb. simpl in Hb.
+  destruct (zmem b (rs_refs st x)) eqn:Ez.
+  - destruct (rs_bound st b) as [bd|] eqn:Eb; [| discriminate].
+    exists bd. split; [reflexivity |]. eapply mb_incr_sound; eassumption.
+  - exists bd'. split; [exact Hb |].
+    destruct bd' as [c|y c]; simpl; [reflexivity |].
+    destruct He as [Hother _]. rewrite Hother; [reflexivity |].
+    intros Hyx. subst y.
+    assert (Hin : In b (rs_refs st x)) by (apply (Hinv b (BVar x c) x Hb); simpl; left; reflexivity).
+    rewrite (zmem_in _ _ Hin) in Ez. discriminate Ez.
+Qed.
+
+(** ========================================================================= *)
+(** copy_loses_referers                                                       *)
+(** ========================================================================= *)
+
+(** cell_memory.ml:310-343: the copy of a memory to another base copies the
+    bounds and leaves the referers as they were. *)
+Definition copy_upstream (dst src : Z) (st : rstate) : rstate :=
+  mk_rstate (fun b => if Z.eqb b dst then rs_bound st src else rs_bound st b) (rs_refs st).
+
+(** The destination becomes a referer of the variables of the copied
+    bound. *)
+Definition copy_fixed (dst src : Z) (st : rstate) : rstate :=
+  mk_rstate
+    (fun b => if Z.eqb b dst then rs_bound st src else rs_bound st b)
+    (fun x =>
+       match rs_bound st src with
+       | Some bd => if zmem x (mb_vars bd) then dst :: rs_refs st x else rs_refs st x
+       | None => rs_refs st x
+       end).
+
+Theorem refute_copy_loses_referers : ~ ref_inv_spec (copy_upstream 1 0).
+Proof.
+  intros H. specialize (H w_rstate w_rstate_inv 1 (BVar 0 0) 0 eq_refl (or_introl eq_refl)).
+  simpl in H. destruct H as [H|H]; [discriminate H | contradiction].
+Qed.
+
+Theorem fixed_copy_loses_referers_satisfies_spec : forall dst src,
+  ref_inv_spec (copy_fixed dst src).
+Proof.
+  intros dst src st Hinv b bd x Hb Hx. unfold copy_fixed in *. simpl in *.
+  destruct (Z.eqb_spec b dst) as [Heq|Hne].
+  - subst b. rewrite Hb. rewrite (zmem_in _ _ Hx). left. reflexivity.
+  - pose proof (Hinv b bd x Hb Hx) as Hin.
+    destruct (rs_bound st src) as [bs|]; [| exact Hin].
+    destruct (zmem x (mb_vars bs)); [right |]; exact Hin.
+Qed.
+
+(** The consequence: after the copy, the assignment that is correct under
+    the invariant leaves the bound of the copy as it was. *)
+Theorem companion_copy_loses_referers_stale :
+  rs_bound (assign_refs 0 1 (copy_upstream 1 0 w_rstate)) 1 = Some (BVar 0 0) /\
+  rs_bound (assign_refs 0 1 (copy_fixed 1 0 w_rstate)) 1 = Some (BVar 0 (-1)).
+Proof. split; reflexivity. Qed.
+
+(** ========================================================================= *)
+(** scope_drops_referers                                                      *)
+(** ========================================================================= *)
+
+(** cell_memory.ml:212-217 and 741-747: [eva_domain_scope] removes the entry
+    of a variable that leaves the scope, with its set of referers; the
+    bounds that use the variable stay. *)
+Definition scope_upstream (x : var_id) (st : rstate) : rstate :=
+  mk_rstate (rs_bound st) (fun y => if Z.eqb y x then [] else rs_refs st y).
+
+(** The bounds that use the variable are forgotten with its referers. *)
+Definition scope_fixed (x : var_id) (st : rstate) : rstate :=
+  mk_rstate
+    (fun b =>
+       match rs_bound st b with
+       | Some bd => if zmem x (mb_vars bd) then None else Some bd
+       | None => None
+       end)
+    (fun y => if Z.eqb y x then [] else rs_refs st y).
+
+Theorem refute_scope_drops_referers : ~ ref_inv_spec (scope_upstream 0).
+Proof.
+  intros H. exact (H w_rstate w_rstate_inv 0 (BVar 0 0) 0 eq_refl (or_introl eq_refl)).
+Qed.
+
+Theorem fixed_scope_drops_referers_satisfies_spec : forall x, ref_inv_spec (scope_fixed x).
+Proof.
+  intros x st Hinv b bd y Hb Hy. unfold scope_fixed in *. simpl in *.
+  destruct (rs_bound st b) as [bd0|] eqn:Eb; [| discriminate].
+  destruct (zmem x (mb_vars bd0)) eqn:Ez; [discriminate |].
+  inversion Hb. subst bd0.
+  destruct (Z.eqb_spec y x) as [Heq|Hne].
+  - subst y. rewrite (zmem_in _ _ Hy) in Ez. discriminate Ez.
+  - exact (Hinv b bd y Eb Hy).
+Qed.
+
+(** ========================================================================= *)
+(** Reduced model of the expressions inside the bounds                        *)
+(** ========================================================================= *)
+
+(** Upstream bounds hold C expressions.  [EAddrDiff j] stands for
+    [&b[j] - &b[0]], whose value is the value of [j]. *)
+Inductive bexp : Type :=
+| EConst (c : Z)
+| EVar (x : var_id)
+| EAdd (a b : bexp)
+| EAddrDiff (j : var_id).
+
+Fixpoint bexp_eval (e : env) (ex : bexp) : Z :=
+  match ex with
+  | EConst c => c
+  | EVar x => e x
+  | EAdd a b => bexp_eval e a + bexp_eval e b
+  | EAddrDiff j => e j
+  end.
+
+(** ========================================================================= *)
+(** linearity_addrof                                                          *)
+(** ========================================================================= *)
+
+(** [Bound.linearity] (segmentation.ml:137-160): the coefficient of a
+    variable in an expression; the walk stops at [AddrOf] and answers 0. *)
+Fixpoint linearity_upstream (x : var_id) (ex : bexp) : Z :=
+  match ex with
+  | EConst _ => 0
+  | EVar y => if Z.eqb y x then 1 else 0
+  | EAdd a b => linearity_upstream x a + linearity_upstream x b
+  | EAddrDiff _ => 0
+  end.
+
+Fixpoint linearity_fixed (x : var_id) (ex : bexp) : Z :=
+  match ex with
+  | EConst _ => 0
+  | EVar y => if Z.eqb y x then 1 else 0
+  | EAdd a b => linearity_fixed x a + linearity_fixed x b
+  | EAddrDiff j => if Z.eqb j x then 1 else 0
+  end.
+
+(** [Bound.incr] relies on it: adding [d] to the variable adds the
+    coefficient times [d] to the expression. *)
+Definition linearity_spec (lin : var_id -> bexp -> Z) : Prop :=
+  forall x ex e e' d,
+    env_incr e e' x (Some d) -> bexp_eval e' ex = bexp_eval e ex + lin x ex * d.
+
+Theorem refute_linearity_addrof : ~ linearity_spec linearity_upstream.
+Proof.
+  intros H.
+  assert (He : env_incr (fun _ => 0) (fun y => if Z.eqb y 0 then 1 else 0) 0 (Some 1)).
+  { split; [| reflexivity]. intros y Hy.
+    destruct (Z.eqb_spec y 0) as [Heq|Hne]; [contradiction | reflexivity]. }
+  specialize (H 0 (EAddrDiff 0) _ _ 1 He). cbv in H. discriminate H.
+Qed.
+
+Theorem fixed_linearity_addrof_satisfies_spec : linearity_spec linearity_fixed.
+Proof.
+  intros x ex e e' d [Hother Hx].
+  induction ex as [c|y|a IHa b IHb|j]; simpl.
+  - lia.
+  - destruct (Z.eqb_spec y x) as [Heq|Hne]; [subst y; lia | rewrite (Hother y Hne); lia].
+  - rewrite IHa, IHb. ring.
+  - destruct (Z.eqb_spec j x) as [Heq|Hne]; [subst j; lia | rewrite (Hother j Hne); lia].
+Qed.
+
+(** ========================================================================= *)
+(** oracle_addrof_crash                                                       *)
+(** ========================================================================= *)
+
+(** segmentation.ml:139-140 accepts an expression with [AddrOf] as a bound;
+    the oracle of the domain (cell_oracle.ml:42-45) stops the analysis on
+    it ([None] is the fatal error "This type of array index expression is
+    not supported"). *)
+Definition accept_upstream (_ : bexp) : bool := true.
+
+Fixpoint oracle_upstream (o : oracle) (ex : bexp) : option IvalSpec.itv :=
+  match ex with
+  | EConst c => Some (IvalSpec.inject_singleton c)
+  | EVar x => Some (o x)
+  | EAdd a b =>
+    match oracle_upstream o a, oracle_upstream o b with
+    | Some _, Some _ => Some IvalSpec.top
+    | _, _ => None
+    end
+  | EAddrDiff _ => None
+  end.
+
+(** The same oracle, with the unknown interval for what it cannot
+    evaluate. *)
+Fixpoint oracle_fixed (o : oracle) (ex : bexp) : option IvalSpec.itv :=
+  match ex with
+  | EConst c => Some (IvalSpec.inject_singleton c)
+  | EVar x => Some (o x)
+  | EAdd a b =>
+    match oracle_fixed o a, oracle_fixed o b with
+    | Some _, Some _ => Some IvalSpec.top
+    | _, _ => None
+    end
+  | EAddrDiff _ => Some IvalSpec.top
+  end.
+
+(** The oracle answers on every expression that is accepted as a bound. *)
+Definition oracle_total_spec (accept : bexp -> bool)
+    (orc : oracle -> bexp -> option IvalSpec.itv) : Prop :=
+  forall o ex, accept ex = true -> orc o ex <> None.
+
+Theorem refute_oracle_addrof_crash : ~ oracle_total_spec accept_upstream oracle_upstream.
+Proof. intros H. apply (H o_top (EAddrDiff 0) eq_refl). reflexivity. Qed.
+
+Theorem fixed_oracle_addrof_crash_satisfies_spec :
+  oracle_total_spec accept_upstream oracle_fixed.
+Proof.
+  intros o ex _. induction ex as [c|y|a IHa b IHb|j]; simpl; try discriminate.
+  destruct (oracle_fixed o a); [| contradiction IHa; reflexivity].
+  destruct (oracle_fixed o b); [discriminate | contradiction IHb; reflexivity].
+Qed.
 

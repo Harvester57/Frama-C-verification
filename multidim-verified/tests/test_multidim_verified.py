@@ -145,9 +145,28 @@ REQUIRED_MULTIDIM_OPS: tuple[str, ...] = (
     "api_segmentation_hint",
 )
 
-# The guarded operations that repair two of the live defects are defined and proved in NegativeWitnesses.v
-# only. They are not part of the extracted interface: api_ao_add_index is the unchecked operation.
-WITNESS_ONLY_DEFINITIONS: tuple[str, ...] = ("guard_no_wrap", "add_index_checked", "ao_in_bounds")
+# The guarded operations that repair three of the live defects, and the reduced models of the glue (a table
+# of referers, a small expression type), are defined in NegativeWitnesses.v only. They are not part of the
+# extracted interface: api_ao_add_index is the unchecked operation, and the glue has no model in Multidim_core.
+WITNESS_ONLY_DEFINITIONS: tuple[str, ...] = (
+    "guard_no_wrap",
+    "add_index_checked",
+    "ao_in_bounds",
+    "rstate",
+    "ref_inv",
+    "assign_refs",
+    "assign_replay",
+    "copy_upstream",
+    "copy_fixed",
+    "scope_upstream",
+    "scope_fixed",
+    "bexp",
+    "linearity_upstream",
+    "linearity_fixed",
+    "accept_upstream",
+    "oracle_upstream",
+    "oracle_fixed",
+)
 
 # Identifiers of the live defects in diff/diff_report.json (known_bugs), in the order of the report.
 CONFIRMED_BUG_IDS: tuple[str, ...] = (
@@ -175,28 +194,31 @@ BUG_REPRODUCERS: dict[str, str] = {bug_id: f"{bug_id.removeprefix('bug_multidim_
 # The WITNESS lines of NegativeWitnesses.v: stem -> (class, upstream file, lines, diff_report id or None).
 WITNESS_CATALOGUE: dict[str, tuple[str, str, str, str | None]] = {
     "raw_union_padding": ("bug", "typed_memory.ml", "228", "bug_multidim_union_padding"),
-    "bound_unsigned_wrap": ("bug", "segmentation.ml", "166-184,224-240", "bug_multidim_unsigned_wrap_bound"),
+    "bound_unsigned_wrap": ("bug", "segmentation.ml", "166-184", "bug_multidim_unsigned_wrap_bound"),
+    "incr_unsigned_wrap": ("bug", "cell_memory.ml", "234-249", "bug_multidim_unsigned_wrap_incr"),
     "add_index_out_of_range": ("bug", "abstract_offset.ml", "96-115", "bug_multidim_pointer_index_range"),
     "empty_segmentation": ("bug", "segmentation.ml", "515-518", "bug_multidim_partition_empty_crash"),
-    "weak_erase_array_bounds": ("design", "typed_memory.ml", "250-262", None),
+    "copy_loses_referers": ("bug", "cell_memory.ml", "310-343,626-637", "bug_multidim_copy_loses_referers"),
+    "scope_drops_referers": ("bug", "cell_memory.ml", "212-217,741-747", "bug_multidim_scope_drops_referers"),
+    "memexec_stale_bounds": ("bug", "cell_memory.ml", "774-780", "bug_multidim_memexec_stale_bounds"),
+    "linearity_addrof": ("bug", "segmentation.ml", "137-160", "bug_multidim_linearity_addrof"),
+    "oracle_addrof_crash": ("bug", "cell_oracle.ml", "42-45", "bug_multidim_oracle_addrof_crash"),
+    "weak_erase_array_bounds": ("design", "typed_memory.ml", "252-253", None),
 }
 
-# The LIVE lines of NegativeWitnesses.v (live defects without a WITNESS line): id -> (upstream file, lines).
-LIVE_CATALOGUE: dict[str, tuple[str, str]] = {
-    "bug_multidim_copy_loses_referers": ("cell_memory.ml", "310-343,626-637"),
-    "bug_multidim_unsigned_wrap_incr": ("cell_memory.ml", "234-249"),
-    "bug_multidim_scope_drops_referers": ("cell_memory.ml", "212-217,741-747"),
-    "bug_multidim_oracle_addrof_crash": ("cell_oracle.ml", "42-45"),
-    "bug_multidim_linearity_addrof": ("segmentation.ml", "137-160"),
-    "bug_multidim_memexec_stale_bounds": ("cell_memory.ml", "774-780"),
+# The five bug entries whose theorems are NOT about Multidim_core: they are stated on reduced models of the
+# unmodelled glue that NegativeWitnesses.v defines itself. stem -> (specification predicate of the reduced
+# model, reduced operation that the refutation is about).
+REDUCED_MODEL_STEMS: dict[str, tuple[str, str]] = {
+    "copy_loses_referers": ("ref_inv_spec", "copy_upstream"),
+    "scope_drops_referers": ("ref_inv_spec", "scope_upstream"),
+    "memexec_stale_bounds": ("assign_spec", "assign_replay"),
+    "linearity_addrof": ("linearity_spec", "linearity_upstream"),
+    "oracle_addrof_crash": ("oracle_total_spec", "oracle_upstream"),
 }
 
-# The entry bound_unsigned_wrap names bug_multidim_unsigned_wrap_bound in its diff field and also covers
-# bug_multidim_unsigned_wrap_incr (theorem refute_bound_unsigned_wrap_incr), which keeps its own LIVE line.
-WITNESS_ALSO_COVERS: dict[str, tuple[str, ...]] = {"bound_unsigned_wrap": ("bug_multidim_unsigned_wrap_incr",)}
-
-# The live defects with a model-level theorem (inside_modelled_core in the diff report), and their Part D
-# model check.
+# The live defects whose theorems are stated on the types and operations of Multidim_core
+# (inside_modelled_core in the diff report), and their Part D model check.
 MODEL_LEVEL_BUG_CHECKS: dict[str, str] = {
     "bug_multidim_union_padding": "model_raw_of_union_keeps_padding",
     "bug_multidim_unsigned_wrap_bound": "model_bound_unsigned_wrap_needs_guard",
@@ -313,7 +335,7 @@ HEADLINE_THEOREMS: frozenset[str] = frozenset(
         "MultidimCompCertBridge.bridge_tagged_update_exec",
         "NegativeWitnesses.refute_raw_union_padding",
         "NegativeWitnesses.refute_bound_unsigned_wrap",
-        "NegativeWitnesses.refute_bound_unsigned_wrap_incr",
+        "NegativeWitnesses.refute_incr_unsigned_wrap",
         "NegativeWitnesses.refute_add_index_out_of_range",
         "NegativeWitnesses.refute_empty_segmentation",
     }
@@ -520,18 +542,19 @@ def _witness_lines() -> dict[str, tuple[str, str, str, str | None]]:
     return {stem: (cls, file, lines, None if diff == "none" else diff) for stem, cls, file, lines, diff in found}
 
 
-def _live_lines() -> dict[str, tuple[str, str]]:
-    """The machine-readable LIVE lines of the header of NegativeWitnesses.v."""
-    raw = (ROCQ_DIR / "NegativeWitnesses.v").read_text(encoding="utf-8")
-    found = re.findall(r"^\s*LIVE\s+id=(\S+)\s+file=(\S+)\s+lines=([0-9,-]+)\s*(?:\*\))?\s*$", raw, re.M)
-    assert len(found) == len(re.findall(r"^\s*LIVE\s+\w+=", raw, re.M)), "malformed LIVE line"
-    ids = [bug_id for bug_id, _, _ in found]
-    assert len(set(ids)) == len(ids), f"duplicate LIVE ids: {ids}"
-    return {bug_id: (file, lines) for bug_id, file, lines in found}
+def _witness_bug_stems() -> dict[str, str]:
+    """diff_report id -> stem, for the WITNESS lines of class bug; each id is named by exactly one line."""
+    by_id: dict[str, str] = {}
+    for stem, (cls, _file, _lines, diff_id) in _witness_lines().items():
+        if cls == "bug":
+            assert diff_id is not None, f"{stem}: a bug entry must name its diff_report entry"
+            assert diff_id not in by_id, f"{diff_id} is named by two WITNESS lines: {by_id[diff_id]}, {stem}"
+            by_id[diff_id] = stem
+    return by_id
 
 
 def _span_numbers(lines: str) -> list[int]:
-    """The line numbers that bound the spans of a lines= field ("166-184,224-240")."""
+    """The line numbers that bound the spans of a lines= field ("310-343,626-637")."""
     return [int(x) for span in lines.split(",") for x in span.split("-")]
 
 
@@ -775,19 +798,14 @@ def _assert_rocq_report_valid(rdata: dict[str, Any]) -> None:
         cls: sorted(ids) for cls, ids in ids_by_class.items()
     }
 
-    # The LIVE lines: live defects without a WITNESS line.
-    live_defects = rdata["live_defects"]
-    assert rdata["live_defect_count"] == len(live_defects) == len(LIVE_CATALOGUE)
-    assert rdata["live_defect_ids"] == [entry["id"] for entry in live_defects] == list(LIVE_CATALOGUE)
-    for entry in live_defects:
-        upstream_file, lines = LIVE_CATALOGUE[entry["id"]]
-        assert entry["upstream_file"].endswith(f"/multidim/{upstream_file}")
-        assert entry["upstream_lines"] == lines
-        assert entry["live_status"] == "confirmed_live"
-        assert entry["category"] == BUG_CATEGORIES[entry["id"]]
-    # WITNESS bug entries and LIVE lines together name the ten live defects, each once.
-    witness_bug_ids = [diff for cls, _f, _l, diff in WITNESS_CATALOGUE.values() if cls == "bug" and diff]
-    assert sorted([*witness_bug_ids, *LIVE_CATALOGUE]) == sorted(CONFIRMED_BUG_IDS)
+    # No live defect is left without a WITNESS line: the report lists none, and the WITNESS entries of class
+    # bug name the ten live defects, each exactly once.
+    assert rdata["live_defect_count"] == 0
+    assert rdata["live_defect_ids"] == []
+    assert rdata["live_defects"] == []
+    witness_bug_ids = [diff for cls, _f, _l, diff in WITNESS_CATALOGUE.values() if cls == "bug"]
+    assert sorted(str(diff) for diff in witness_bug_ids) == sorted(CONFIRMED_BUG_IDS)
+    assert [entry["diff_report_id"] for entry in witnesses if entry["classification"] == "bug"] == witness_bug_ids
 
     diff_summary = rdata["diff_report"]
     assert diff_summary["present"] is True
@@ -1312,7 +1330,7 @@ def test_every_theorem_is_under_print_assumptions() -> None:
     assert len(statements) == len(bridge_theorems)
     over_exec_stmt = {f"MultidimCompCertBridge.{thm}" for thm, text in statements.items() if "exec_stmt" in text}
     assert over_exec_stmt == COMPCERT_PARAM_THEOREMS
-    assert len(theorems) == len(directives) == 113
+    assert len(theorems) == len(directives) == 124
 
 
 @pytest.mark.unit
@@ -1384,12 +1402,13 @@ def test_api_surface_is_counted_consistently() -> None:
     witness_src = _rocq_source("NegativeWitnesses.v")
     extracted_ml = (ROCQ_DIR / "extracted" / "multidim_core_rocq.ml").read_text(encoding="utf-8")
     for definition in WITNESS_ONLY_DEFINITIONS:
-        assert re.search(rf"^(Definition|Fixpoint)\s+{definition}\b", witness_src, re.M), definition
-        assert definition not in api_src, f"{definition} reached MultidimApi.v"
-        assert definition not in extracted_ml, f"{definition} reached the extraction"
+        defines = rf"^(Definition|Fixpoint|Record|Inductive)\s+{definition}\b"
+        assert re.search(defines, witness_src, re.M), definition
+        assert not re.search(rf"\b{definition}\b", api_src), f"{definition} reached MultidimApi.v"
+        assert not re.search(rf"\b{definition}\b", extracted_ml), f"{definition} reached the extraction"
         for name in MULTIDIM_V_FILES:
-            if name != "NegativeWitnesses.v":
-                assert not re.search(rf"^(Definition|Fixpoint)\s+{definition}\b", _rocq_source(name), re.M)
+            if name not in ("NegativeWitnesses.v", "Extract.v"):
+                assert not re.search(rf"\b{definition}\b", _rocq_source(name)), f"{definition} is used in {name}"
 
     probe_src = (DIFF_DIR / "diff_probe.ml").read_text(encoding="utf-8")
     assert "Multidim_core_rocq" in probe_src
@@ -1414,12 +1433,12 @@ def test_rocq_report_green() -> None:
         assert loc == _line_count(ROCQ_DIR / rel), f"OCaml LoC drift in {rel}"
 
     # The figures of this domain, pinned.
-    assert rdata["theorem_count"] == 113
-    assert rdata["lemma_count"] == 265
-    assert rdata["closed_under_global_context_count"] == 84
+    assert rdata["theorem_count"] == 124
+    assert rdata["lemma_count"] == 267
+    assert rdata["closed_under_global_context_count"] == 95
     assert rdata["stdlib_reals_only_count"] == 24
     assert rdata["stdlib_reals_and_compcert_count"] == 5
-    assert rdata["theorems_by_file"]["NegativeWitnesses.v"] == 17
+    assert rdata["theorems_by_file"]["NegativeWitnesses.v"] == 28
 
     nw_theorems = set(_theorem_names("NegativeWitnesses.v"))
     named: set[str] = set()
@@ -1513,9 +1532,10 @@ def test_live_reproducers_match_the_report() -> None:
 @pytest.mark.unit
 def test_witness_and_live_catalogue_is_consistent_across_sources() -> None:
     witness_lines = _witness_lines()
-    live_lines = _live_lines()
     assert witness_lines == WITNESS_CATALOGUE
-    assert live_lines == LIVE_CATALOGUE
+    raw_witness = (ROCQ_DIR / "NegativeWitnesses.v").read_text(encoding="utf-8")
+    # Every live defect has a WITNESS line: the file has no other kind of machine-readable line.
+    assert not re.search(r"^\s*LIVE\s+\w+=", raw_witness, re.M), "a LIVE line is back in NegativeWitnesses.v"
 
     rdata = _load_rocq_report()
     ddata = _load_diff_report()
@@ -1529,59 +1549,85 @@ def test_witness_and_live_catalogue_is_consistent_across_sources() -> None:
     assert all(i.startswith("bug_multidim_") for i in known) and all(i.startswith("cand_multidim_") for i in rejected)
 
     # WITNESS lines: an entry of class bug names a known bug reproduced live, in the same upstream file.
-    bug_diff_ids: set[str] = set()
-    with_theorem: set[str] = set()
+    nw_theorems = set(_theorem_names("NegativeWitnesses.v"))
+    statements = _theorem_statements("NegativeWitnesses.v")
+    stem_of_bug: dict[str, str] = {}
     for stem, (cls, upstream_file, lines, diff_id) in witness_lines.items():
         assert cls in WITNESS_CLASSES
-        assert upstream_file not in UPSTREAM_GLUE_FILES, f"{stem}: a theorem about a file that is not modelled"
         entry = report_entries[stem]
         assert (entry["classification"], entry["upstream_lines"], entry["diff_report_id"]) == (cls, lines, diff_id)
         numbers = _span_numbers(lines)
         assert all(1 <= n <= UPSTREAM_FILE_LINES[upstream_file] for n in numbers), f"{stem}: lines {lines}"
+        # Every entry has at least one closed refutation theorem and one fixed counterpart, in the file itself.
+        refutations = sorted(t for t in nw_theorems if re.fullmatch(rf"refute_{stem}(_[a-z0-9_]+)?", t))
+        fixed = sorted(t for t in nw_theorems if re.fullmatch(rf"fixed_{stem}(_[a-z0-9_]+)?_satisfies_spec", t))
+        assert refutations and refutations == sorted(entry["refutations"]), f"{stem}: refutation theorems"
+        assert fixed and fixed == sorted(entry["fixed_theorems"]), f"{stem}: fixed theorems"
+        for thm in refutations:
+            assert re.match(r"\s*~", statements[thm].split(":", 1)[1]), f"{thm} is not a negation"
+            assert f"NegativeWitnesses.{thm}" in rdata["closed_under_global_context_theorems"], f"{thm} not closed"
         if cls == "bug":
             assert diff_id is not None and diff_id in known, f"{stem}: bug entry without a known_bugs entry"
-            covered = (diff_id, *WITNESS_ALSO_COVERS.get(stem, ()))
-            cited: set[int] = set()
-            for bug_id in covered:
-                assert known[bug_id]["reproduced_live"] is True
-                assert upstream_file in known[bug_id]["location"], f"{stem}: {upstream_file} not in the location"
-                cited |= _location_numbers(known[bug_id]["location"])
-            # Every bound of the cited spans is a line number of the locations of the defects it covers.
-            assert set(numbers) <= cited, f"{stem}: lines {lines} not in the diff locations"
-            bug_diff_ids.add(diff_id)
-            with_theorem.update(covered)
+            assert diff_id not in stem_of_bug, f"{diff_id} is named by two WITNESS lines"
+            assert known[diff_id]["reproduced_live"] is True
+            assert upstream_file in known[diff_id]["location"], f"{stem}: {upstream_file} not in the location"
+            # Every bound of the cited spans is a line number of the location of the defect.
+            assert set(numbers) <= _location_numbers(known[diff_id]["location"]), f"{stem}: lines {lines}"
+            stem_of_bug[diff_id] = stem
         else:
             # A model-level finding is never a live defect: no known_bugs entry may be named.
             assert diff_id is None or diff_id in rejected, f"{stem}: {cls} entry names a live defect"
+            assert stem not in REDUCED_MODEL_STEMS
 
-    # LIVE lines: live defects without a WITNESS line of their own.
-    for bug_id, (upstream_file, lines) in live_lines.items():
-        assert bug_id in known and known[bug_id]["reproduced_live"] is True, f"LIVE {bug_id}: not reproduced live"
-        assert upstream_file in known[bug_id]["location"]
-        numbers = _span_numbers(lines)
-        assert all(1 <= n <= UPSTREAM_FILE_LINES[upstream_file] for n in numbers), f"LIVE {bug_id}: lines {lines}"
-        assert set(numbers) <= _location_numbers(known[bug_id]["location"]), f"LIVE {bug_id}: lines {lines}"
-
-    # Each known bug is named by exactly one line: a WITNESS line of class bug or a LIVE line.
-    assert not (bug_diff_ids & set(live_lines))
-    assert bug_diff_ids | set(live_lines) == set(known) == set(CONFIRMED_BUG_IDS)
+    # Each known bug is the diff= of exactly one WITNESS line of class bug (with a refutation theorem, above).
+    assert stem_of_bug == _witness_bug_stems()
+    assert set(stem_of_bug) == set(known) == set(CONFIRMED_BUG_IDS)
     assert all(entry["reproduced_live"] is True for entry in known.values())
-    assert len(known) == 10
-    # The defects with a model-level theorem are those the diff report places inside the modelled core.
+    assert len(known) == len(stem_of_bug) == 10
+
+    # Five defects have their theorems on the types and operations of Multidim_core: those the diff report
+    # places inside the modelled core. The five others have theorems on reduced models of the glue only, and
+    # the diff report still (rightly) places them outside the modelled core.
     inside = {bug_id for bug_id, entry in known.items() if entry["inside_modelled_core"]}
-    assert with_theorem == inside == set(MODEL_LEVEL_BUG_CHECKS)
-    # A LIVE defect outside the modelled core is in the glue, or needs a bound the model cannot express.
-    for bug_id in set(live_lines) - inside:
-        upstream_file = live_lines[bug_id][0]
-        assert upstream_file in UPSTREAM_GLUE_FILES or bug_id == "bug_multidim_linearity_addrof"
+    on_core = {bug_id for bug_id, stem in stem_of_bug.items() if stem not in REDUCED_MODEL_STEMS}
+    on_reduced = {bug_id for bug_id, stem in stem_of_bug.items() if stem in REDUCED_MODEL_STEMS}
+    assert on_core == inside == set(MODEL_LEVEL_BUG_CHECKS)
+    assert on_reduced == set(known) - inside and len(on_reduced) == len(REDUCED_MODEL_STEMS) == 5
+    assert set(REDUCED_MODEL_STEMS) <= set(witness_lines)
+    reduced_names = (
+        "rstate",
+        "ref_inv",
+        "assign_refs",
+        "bexp",
+        *(n for pair in REDUCED_MODEL_STEMS.values() for n in pair),
+    )
+    for stem, (spec, upstream_op) in REDUCED_MODEL_STEMS.items():
+        upstream_file = witness_lines[stem][1]
+        # A reduced-model defect is in the glue, or needs a bound the model cannot express.
+        assert upstream_file in UPSTREAM_GLUE_FILES or stem == "linearity_addrof", stem
+        refutation = statements[f"refute_{stem}"]
+        assert re.search(rf"\b{spec}\b", refutation) and re.search(rf"\b{upstream_op}\b", refutation), refutation
+        assert re.search(rf"\b{spec}\b", statements[f"fixed_{stem}_satisfies_spec"]), stem
+    # The theorems of the entries on Multidim_core use no reduced model.
+    for stem in set(witness_lines) - set(REDUCED_MODEL_STEMS):
+        for thm, text in statements.items():
+            if re.match(rf"(refute|fixed|companion)_{stem}(_|$)", thm):
+                used = [name for name in reduced_names if re.search(rf"\b{name}\b", text)]
+                assert not used, f"{thm} is stated on a reduced model: {used}"
     assert set(rdata["diff_report"]["known_bug_ids"]) == set(known)
     assert set(rdata["diff_report"]["rejected_candidate_ids"]) == rejected
     assert rdata["diff_report"]["top_level_keys"] == sorted(ddata)
 
-    # The header of NegativeWitnesses.v says in words what the two catalogues say.
-    header = (ROCQ_DIR / "NegativeWitnesses.v").read_text(encoding="utf-8").split("From Stdlib", 1)[0]
-    assert "covers two live defects" in header
-    assert "They have no model here and therefore no theorem" in header
+    # The header of NegativeWitnesses.v says in words what the catalogue says.
+    header = " ".join(raw_witness.split("From Stdlib", 1)[0].split())
+    assert "are stated on the types and operations of Multidim_core" in header
+    assert "Multidim_core has no model of that glue" in header
+    assert "REDUCED models defined in this file from the cited lines" in header
+    assert "the live evidence is the replay of the differential probe" in header
+    core_part, reduced_part = header.split("are stated on the types and operations of Multidim_core", 1)
+    for stem in set(witness_lines) - set(REDUCED_MODEL_STEMS):
+        assert f"[{stem}]" in core_part.rsplit("diff=none", 1)[1], f"header: {stem} is not listed as on Multidim_core"
+    assert "The five others are defects of the glue" in reduced_part
 
 
 @pytest.mark.unit
@@ -1759,6 +1805,30 @@ def test_docs_figures_match_reports() -> None:
             assert needle in text, f"{doc_name} does not mention {needle}"
         for glue_file in UPSTREAM_GLUE_FILES:
             assert f"`{glue_file}`" in text, f"{doc_name} does not name the unmodelled file {glue_file}"
+        # Every live defect has a WITNESS line and a refutation theorem; five of them on reduced models of the
+        # glue, whose faithfulness is an assumption and whose live evidence is the replay of the probe.
+        assert "`LIVE`" not in text, f"{doc_name} still speaks of LIVE lines"
+        assert "no model, no theorem" not in text and "have no theorem" not in text, f"{doc_name}: stale wording"
+        for needle in (
+            "closed refutation theorem",
+            "types and operations of `Multidim_core`",
+            "reduced model",
+            "`rstate`",
+            "`ref_inv`",
+            "`assign_refs`",
+            "`bexp`",
+            "faithful",
+            "assumption",
+            "replay of the probe",
+            "`inside_modelled_core: false`",
+        ):
+            assert needle in text, f"{doc_name} does not mention {needle}"
+        # Fuel: sufficiency is not proved and exhaustion was not measured; no claim that it was enough.
+        assert "uel exhaustion was not measured" in text, f"{doc_name}: fuel wording"
+        assert not re.search(r"fuel[^.\n]*\b(is|was) enough (for|in) the runs", text), f"{doc_name}: fuel claim"
+        design_lines = WITNESS_CATALOGUE["weak_erase_array_bounds"]
+        assert f"`{design_lines[1]}:{design_lines[2]}`" in text or doc_name == "TCB_AUDIT.md", doc_name
+        assert "250-262" not in text, f"{doc_name}: stale lines of weak_erase_array_bounds"
     # The README lists each live defect with its upstream file and lines, its reproducer and its theorem status.
     for bug_id in CONFIRMED_BUG_IDS:
         reproducer = BUG_REPRODUCERS[bug_id]
@@ -1770,8 +1840,10 @@ def test_docs_figures_match_reports() -> None:
     for stem, (cls, _file, _lines, _diff) in WITNESS_CATALOGUE.items():
         for entry in rdata["negative_witnesses"]:
             if entry["stem"] == stem and cls == "bug":
-                for thm in entry["refutations"]:
+                for thm in (*entry["refutations"], *entry["fixed_theorems"]):
                     assert f"`{thm}`" in readme, f"README.md does not name {thm}"
+                assert f"`WITNESS {stem}`" in readme, f"README.md does not give the WITNESS entry {stem}"
+                assert f"`{stem}`" in tcb, f"TCB_AUDIT.md does not list the entry {stem}"
     for cand in REJECTED_CANDIDATE_IDS:
         assert f"`{cand}`" in readme, f"README.md does not list {cand}"
     assert f"`{UPSTREAM_DIR}`" in readme
@@ -1880,7 +1952,6 @@ def test_docker_diff_probe_live_framac(tmp_path: Path) -> None:
     checked_in = _load_diff_report()
     drift = sorted(k for k in set(data) | set(checked_in) if data.get(k) != checked_in.get(k))
     assert not drift, f"Regenerated diff_report.json differs from the checked-in report on: {drift}"
-    # The ten live defects reproduced in this very run, and the WITNESS / LIVE catalogue still matches it.
+    # The ten live defects reproduced in this very run, and the WITNESS catalogue still matches it.
     assert [e["bug_id"] for e in data["known_bugs"] if e["reproduced_live"]] == list(CONFIRMED_BUG_IDS)
-    bug_diffs = {diff for cls, _file, _lines, diff in _witness_lines().values() if cls == "bug"}
-    assert bug_diffs | set(_live_lines()) == {entry["bug_id"] for entry in data["known_bugs"]}
+    assert set(_witness_bug_stems()) == {entry["bug_id"] for entry in data["known_bugs"]}

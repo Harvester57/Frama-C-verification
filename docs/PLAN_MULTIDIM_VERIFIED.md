@@ -69,7 +69,7 @@ The glue of the domain (`cell_memory.ml`, `cell_location.ml`, `cell_oracle.ml`, 
 3. **`weak_erase` of an array** gives raw bits instead of keeping the bounds: the erased states do not have to order the bounds (`weak_erase_array_bounds` in `NegativeWitnesses.v`, model level only). The cases of a disjunction are erased one by one.
 4. **Guards on bounds that upstream does not have.** Turning raw bits into an array in the unification (`raw_to_array`) and adding hint bounds to raw bits (`add_bounds`) require the oracle to prove that the bounds are ordered. The update and hint theorems carry the premise that the offset denotes at least one path (`off_inh`); strong updates and `reinforce` require a single path (`off_single`).
 5. **`Top` fallback of an update** through an incompatible type is the join of the raw bits with the bits written (`fb`), where upstream calls the leaf function weakly on `void`.
-6. **Fuel.** `unify`, `is_included` and `incr_bound` on memories take a fuel and answer the join of the raw bits (or `false`) when it runs out. The fuel computed from the sizes is enough for the runs of the probe; this is not proved.
+6. **Fuel.** `unify`, `is_included` and `incr_bound` on memories take a fuel and answer the join of the raw bits (or `false`) when it runs out. That the fuel computed from the sizes is always enough is not proved, and fuel exhaustion was not measured in the runs of the probe; it only costs precision, since the fallback is sound.
 7. **Segment reads** return an option (no cell in range) instead of bottom, and an empty list of segments is allowed.
 8. **Offsets.** `of_ival` is proved for the offsets it returns (soundness and a closure property); it returns `None` where upstream returns `` `Top ``. `add_index` mirrors upstream, including the absence of a range check (live defect, Section 3.4); the checked version is in `NegativeWitnesses.v`.
 9. **Bridge scope.** Scalars of the bridge are `Tint I32 Signed`; arrays, structures and unions (active member only) of them; five theorems are about `ClightBigstep.exec_stmt`.
@@ -85,11 +85,11 @@ The glue of the domain (`cell_memory.ml`, `cell_location.ml`, `cell_oracle.ml`, 
 | `TypedMemory.v` | 1,580 | 21 | 43 |
 | `MultidimApi.v` | 123 | 0 | 0 |
 | `MultidimCompCertBridge.v` | 1,727 | 29 | 63 |
-| `NegativeWitnesses.v` | 391 | 17 | 2 |
-| `Extract.v` | 376 | 0 | 0 |
-| Total | `9,388` | `113` | `265` |
+| `NegativeWitnesses.v` | 690 | 28 | 4 |
+| `Extract.v` | 387 | 0 | 0 |
+| Total | `9,698` | `124` | `267` |
 
-`verify.sh` passes 6/6 gates. Of the `113` theorems, `84` are closed under the global context, `24` depend only on the 4 standard `Stdlib` axioms that CompCert pulls in and `5` additionally on CompCert's `Events.external_functions_sem` and `Events.inline_assembly_sem`; all `29` are the bridge theorems, so no bridge theorem is closed. There is no `Admitted` and no axiom of our own. The API exports 63 operations; the extraction has `3,319` lines (`939` for the `.mli`) and references 20 names of the Zarith shim. The build of the multidim theory emits one warning (`multidim_build_warning_count: 1`).
+`verify.sh` passes 6/6 gates. Of the `124` theorems, `95` are closed under the global context, `24` depend only on the 4 standard `Stdlib` axioms that CompCert pulls in and `5` additionally on CompCert's `Events.external_functions_sem` and `Events.inline_assembly_sem`; all `29` are the bridge theorems, so no bridge theorem is closed. There is no `Admitted` and no axiom of our own. The API exports 63 operations; the extraction has `3,319` lines (`939` for the `.mli`) and references 20 names of the Zarith shim. The build of the multidim theory emits one warning (`multidim_build_warning_count: 1`).
 
 One point differs from what Sections 0 and 1 suggest: the dune stanza lists the five sibling theories, but the `.v` files import only `IvalVerified` and `CvalueVerified`.
 
@@ -107,17 +107,19 @@ One point differs from what Sections 0 and 1 suggest: the dune stanza lists the 
 
 Live defects of Frama-C `34.0~beta` (10: 8 of category `soundness`, 2 of category `crash`), all reproduced live. Nothing has been reported upstream; they are listed for separate packaging in the `frama-c` repository.
 
-With a model-level theorem in `NegativeWitnesses.v` (5 defects, 4 `WITNESS` entries of class `bug`):
+Every one of the ten live defects has a `WITNESS` entry of class `bug` in `NegativeWitnesses.v` and a closed refutation theorem (11 entries with the design finding below, `28` theorems, all closed).
+
+Stated on the types and operations of `Multidim_core` (5 defects, `inside_modelled_core: true` in the diff report):
 
 - `bug_multidim_union_padding` (`typed_memory.ml:228`): `raw` of a union drops the padding of the union.
 - `bug_multidim_unsigned_wrap_bound` (`segmentation.ml:166-184`): a bound made from an unsigned expression ignores the wrap.
-- `bug_multidim_unsigned_wrap_incr` (`cell_memory.ml:234-249`, `segmentation.ml:224-240`): the rewriting of the bounds at `i = i + c` ignores the wrap. It has a `LIVE` line of its own and its theorems are under the entry `bound_unsigned_wrap`.
+- `bug_multidim_unsigned_wrap_incr` (`cell_memory.ml:234-249`): the rewriting of the bounds at `i = i + c` ignores the wrap. It has its own entry `incr_unsigned_wrap` (`refute_incr_unsigned_wrap`, `fixed_incr_unsigned_wrap_satisfies_spec`).
 - `bug_multidim_pointer_index_range` (`abstract_offset.ml:96-115`): `add_index` does not check that the new index is inside the inner array.
 - `bug_multidim_partition_empty_crash` (`segmentation.ml:515-518`, category `crash`): a hint with equal bounds makes an empty segmentation, and the invariant check fails at the next update.
 
 For the second, third and fourth of these, the repair is not in the extracted API: the range-checked `add_index_checked` and the no-wrap guard `guard_no_wrap` are defined and proved in `NegativeWitnesses.v` only, and the exported `api_ao_add_index` is the unchecked operation.
 
-Outside the verified core (5 defects, `LIVE` lines only, no theorem):
+Stated on reduced models of the unmodelled glue (5 defects, `inside_modelled_core: false`, which is unchanged and correct). The reduced models are defined in `NegativeWitnesses.v` itself and written from the cited upstream lines: a table of referers (`rstate`, `ref_inv`, `assign_refs`) for the three defects of `cell_memory.ml`, a small expression type (`bexp`) for the two others. That they are faithful to `cell_memory.ml` / `cell_oracle.ml` is an assumption (see the TCB audit); the live evidence for these defects is the replay of the probe:
 
 - `bug_multidim_copy_loses_referers` (`cell_memory.ml:310-343`, `626-637`): a structure copy does not register the destination as a referer of the bound variables.
 - `bug_multidim_scope_drops_referers` (`cell_memory.ml:212-217`, `741-747`): the annotation `eva_domain_scope` drops the referer sets of the bound variables.
@@ -125,7 +127,7 @@ Outside the verified core (5 defects, `LIVE` lines only, no theorem):
 - `bug_multidim_linearity_addrof` (`segmentation.ml:137-160`): `Bound.linearity` stops at `AddrOf`, so a bound that depends on a variable is not rewritten when the variable is assigned.
 - `bug_multidim_memexec_stale_bounds` (`cell_memory.ml:774-780`): the replay of a cached call restores a variable but not the bounds that use it.
 
-Model-level finding, proved on the transcription only and not shown reachable from a C program (1): `design_weak_erase_array_bounds`.
+Model-level finding, proved on the transcription only and not shown reachable from a C program (1): `design_weak_erase_array_bounds` (`typed_memory.ml:252-253`).
 
 The probe also records 7 rejected candidates; every rejection rests on manual container runs that `run_diff.sh` does not replay. The attribution of the `779` live failures on the oracle programs to `bug_multidim_unsigned_wrap_bound` and `bug_multidim_unsigned_wrap_incr` rests on manual counterfactual runs, as the diff report says. Details are in [`../multidim-verified/README.md`](../multidim-verified/README.md).
 
@@ -133,10 +135,10 @@ The probe also records 7 rejected candidates; every rejection rests on manual co
 
 The limits of the model, of the bridge and of the evidence are listed in [`../multidim-verified/README.md`](../multidim-verified/README.md) and [`../multidim-verified/TCB_AUDIT.md`](../multidim-verified/TCB_AUDIT.md). In short:
 
-- the glue of the domain (`cell_memory.ml`, `cell_location.ml`, `cell_oracle.ml`, `multidim.ml`) is not modelled;
+- the glue of the domain (`cell_memory.ml`, `cell_location.ml`, `cell_oracle.ml`, `multidim.ml`) is not modelled; the theorems of five live defects are about reduced models whose faithfulness is assumed;
 - bounds are a variable plus a constant in unbounded integers;
 - `add_index_checked` and `guard_no_wrap` are not part of the extracted API;
 - the glue of `diff_probe.ml` that runs the extracted code as an Eva domain is unverified, and it is where the hypotheses of the theorems are established;
-- the fuel sufficiency is not proved;
+- the fuel sufficiency is not proved, and fuel exhaustion was not measured;
 - the bridge covers `Tint I32 Signed` scalars, arrays, structures and unions with the active member only, and no bridge theorem is closed;
 - the model is a transcription compared with upstream by testing, and the domain is not wired into Eva.
