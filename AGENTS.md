@@ -1,9 +1,14 @@
 # Frama-C-Verification Workspace Rules
 
-## 1. Upstream Frama-C Bug Reporting
+## 1. Bug Tracking & Upstream Frama-C Bug Reporting
 
-- Whenever formal verification or differential testing in this repository uncovers an upstream Frama-C defect (soundness bug, crash, or precision defect), do **not** create ad-hoc upstream bug reports inside `Frama-C-Verification`.
-- Package, validate, and report all upstream Frama-C bugs in `c:/Users/Florian/OneDrive/Documents/Dev/frama-c/docs/upstream/frama-c/` following the `/upstream-bug-report` skill at `c:/Users/Florian/OneDrive/Documents/Dev/frama-c/skills/upstream-bug-report/SKILL.md`.
+- Whenever formal verification or differential testing in this repository uncovers a confirmed Frama-C defect (soundness bug, crash, or precision defect), **immediately open a GitHub issue** on `Harvester57/Frama-C-verification` (using `gh issue create`) without asking first, for ease of tracking.
+  - Check existing GitHub issues first to avoid duplicates.
+  - Apply appropriate labels (`bug`, `soundness` for soundness bugs, and one of `upstream-pending`, `upstream-drafted`, or `upstream-filed`).
+  - Include the domain, defect identifier, failure class, upstream file/line references, concrete witness/reproducer, observed Frama-C behavior vs. verified behavior, Rocq negative-witness theorem(s), and upstream tracking status/links.
+  - Once a bug is packaged or filed upstream on GitLab, update its GitHub issue labels and link the upstream package/MR/issue.
+- Do **not** create ad-hoc upstream bug report files inside `Frama-C-Verification`.
+- After tracking the bug in a GitHub issue, decide with the owner what to report upstream. Package, validate, and report all upstream Frama-C bugs in `c:/Users/Florian/OneDrive/Documents/Dev/frama-c/docs/upstream/frama-c/` following the `/upstream-bug-report` skill at `c:/Users/Florian/OneDrive/Documents/Dev/frama-c/skills/upstream-bug-report/SKILL.md`.
 - Run all mandatory validation gates (`python tools/upstream_audit/file_upstream.py check NN`, `python tools/check_generated_text.py`, and the upstream filing/docs pytest suites) in the `frama-c` repo before handoff.
 - Never file, comment, edit, or push upstream to GitLab without explicit owner go-ahead.
 
