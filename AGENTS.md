@@ -9,6 +9,7 @@
   - Once a bug is packaged or filed upstream on GitLab, update its GitHub issue labels and link the upstream package/MR/issue.
 - Do **not** create ad-hoc upstream bug report files inside `Frama-C-Verification`.
 - After tracking the bug in a GitHub issue, decide with the owner what to report upstream. Package, validate, and report all upstream Frama-C bugs in `c:/Users/Florian/OneDrive/Documents/Dev/frama-c/docs/upstream/frama-c/` following the `/upstream-bug-report` skill at `c:/Users/Florian/OneDrive/Documents/Dev/frama-c/skills/upstream-bug-report/SKILL.md`.
+- When packaging multiple defects for upstream Frama-C, combine defects that share the same root cause or upstream module into a single cohesive upstream package rather than filing separate per-symptom reports.
 - Run all mandatory validation gates (`python tools/upstream_audit/file_upstream.py check NN`, `python tools/check_generated_text.py`, and the upstream filing/docs pytest suites) in the `frama-c` repo before handoff.
 - Never file, comment, edit, or push upstream to GitLab without explicit owner go-ahead.
 
@@ -18,6 +19,8 @@
 - For **final verification and differential runs**, always execute offline (`--network=none`) ephemeral containers using `docker create --network=none` + `docker cp` + `docker start -a` + `docker cp` + `docker rm -f`.
 - Copy inputs into a writable container path (for example, `cp -r /tmp/src /tmp/work`) when running inside non-root `opam` images so extraction and report writes do not hit root-ownership permission errors.
 - For **interactive Rocq proof iteration**, use `.\tools\rocq_dev.ps1` (`init` once to precompile sibling theories in a warm `--network=none` container, `check <domain> <File.v>` for incremental `.vo` builds, `stop` when done) instead of rebuilding sibling theories from scratch on every edit.
+- Always bound incremental Rocq `dune build` / `coqc` commands with a `timeout` guard (e.g., 60-120s) so runaway tactic or reduction loops in `rocqworker` fail fast instead of hanging at 100% CPU.
+- Always clean up temporary and dev containers (`.\tools\rocq_dev.ps1 stop <domain>` / `docker rm -f`) before concluding a session so stopped containers do not accumulate.
 
 ## 3. Unified Formal Verification Stack & Hygiene
 
@@ -31,3 +34,9 @@
 - Never dump full build logs, extracted `.ml`/`.mli` files, or `rocq_report.json` into stdout; redirect verbose command output to a temp file and inspect only errors or the last 40 lines.
 - For files over 300 lines, search first and read only the targeted line range needed for the current lemma or definition. Keep new `.v` modules modular (prefer splitting before a file exceeds ~1,500 lines).
 - Delegate read-heavy upstream Frama-C OCaml and CompCert `.v` exploration to read-only subagents so raw source dumps stay out of the main proof thread.
+
+## 5. Parallel Worktrees & Multi-Agent Handoffs
+
+- Develop every new domain or isolated stage on a dedicated branch (`feat/<domain>-verified`) inside a sibling git worktree (`../Frama-C-Verification-<slug>`) branched from `main`.
+- Maintain strict zero file overlap on feature worktree branches: do **not** edit any sibling `*-verified/` directory, root `README.md`, or root `pyproject.toml` on a feature branch; perform root integration only on `main` when merging.
+- When drafting handoff prompts for **Claude/Opus**, do **not** use `/swarm` (unsupported by Opus); instruct it to create and work inside its own git worktree directly. Reserve `/swarm` for Antigravity sessions.

@@ -4,7 +4,7 @@
 #
 # Usage:
 #   .\tools\rocq_dev.ps1 init <domain> [-Image <image>] [-Container <name>]
-#   .\tools\rocq_dev.ps1 check <domain> [File1.v File2.v ...] [-MaxLines 40]
+#   .\tools\rocq_dev.ps1 check <domain> [File1.v File2.v ...] [-MaxLines 40] [-TimeoutSeconds 120]
 #   .\tools\rocq_dev.ps1 sync <domain>
 #   .\tools\rocq_dev.ps1 log <domain> [-MaxLines 80]
 #   .\tools\rocq_dev.ps1 stop <domain>
@@ -24,7 +24,8 @@ param(
 
     [string]$Image = "",
     [string]$Container = "",
-    [int]$MaxLines = 40
+    [int]$MaxLines = 40,
+    [int]$TimeoutSeconds = 120
 )
 
 Set-StrictMode -Version Latest
@@ -385,7 +386,7 @@ dune build $targetArgs > /tmp/rocq-dev/last_check.log 2>&1
         $checkCmd = @"
 set -euo pipefail
 cd /tmp/rocq-dev
-dune build $targetStr > /tmp/rocq-dev/last_check.log 2>&1
+timeout --kill-after=10 $TimeoutSeconds dune build $targetStr > /tmp/rocq-dev/last_check.log 2>&1
 "@
         $rc = Invoke-ContainerBash $ContainerName $checkCmd
         $sw.Stop()
@@ -394,6 +395,12 @@ dune build $targetStr > /tmp/rocq-dev/last_check.log 2>&1
         if ($rc -eq 0) {
             Write-Output "OK: $targetStr (${secs}s)"
             exit 0
+        }
+        elseif ($rc -eq 124 -or $rc -eq 137) {
+            Write-Output "TIMEOUT (${TimeoutSeconds}s): $targetStr (${secs}s) -- possible runaway tactic/reduction loop in rocqworker"
+            $logLines = @(docker exec $ContainerName cat /tmp/rocq-dev/last_check.log)
+            Print-CappedLog $logLines $MaxLines $ContainerName
+            exit $rc
         }
         else {
             Write-Output "FAIL: $targetStr (${secs}s)"
