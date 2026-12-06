@@ -1,0 +1,1157 @@
+#!/usr/bin/env bash
+# Offline verification of multidim-verified (Rocq 9.2, Track B): Frama-C 34.0~beta
+# Eva "multidim" abstract domain (typed memories: abstract offsets,
+# segmentations of arrays, structures and their disjunctions, unions, reads,
+# strong and weak updates, join, widening, inclusion, bound rewriting,
+# segmentation hints) proved against upstream CompCert 3.18 Clight, composed
+# on IvalVerified, FvalVerified, OffsetmapVerified, CvalueVerified and
+# ModelVerified.  Six gates; any failure exits non-zero and leaves a
+# rocq_report.json with "status": "failed".  The source tree is only written
+# in rocq_report.json (gate 6); extracted/ is compared, never rewritten.
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
+
+IVAL_ROCQ_DIR="${IVAL_ROCQ_DIR:-../../ival-verified/rocq}"
+FVAL_ROCQ_DIR="${FVAL_ROCQ_DIR:-../../fval-verified/rocq}"
+OFFSETMAP_ROCQ_DIR="${OFFSETMAP_ROCQ_DIR:-../../offsetmap-verified/rocq}"
+CVALUE_ROCQ_DIR="${CVALUE_ROCQ_DIR:-../../cvalue-verified/rocq}"
+MODEL_ROCQ_DIR="${MODEL_ROCQ_DIR:-../../model-verified/rocq}"
+DIFF_REPORT="${MULTIDIM_DIFF_REPORT:-../diff/diff_report.json}"
+
+ROCQ_FILES=(
+  MultidimTypes.v
+  AbstractOffset.v
+  Segmentation.v
+  AbstractStructure.v
+  TypedMemory.v
+  MultidimApi.v
+  MultidimCompCertBridge.v
+  NegativeWitnesses.v
+  Extract.v
+)
+
+GATE_NAMES=(
+  source_hygiene
+  clean_build
+  assumption_audit
+  extraction_hygiene
+  ocaml_compile_and_smoke
+  negative_witnesses_and_report
+)
+
+# A report of an earlier run must never survive a failing run.
+rm -f rocq_report.json
+
+WORK_DIR="$(mktemp -d)"
+BUILD_DIR="$(mktemp -d)"
+BUILD_LOG="$(mktemp)"
+TMP_COMPILE="$(mktemp -d)"
+HOLES_JSON="$(mktemp)"
+ASSUMP_JSON="$(mktemp)"
+EXTRACT_JSON="$(mktemp)"
+SIG_OUT="$(mktemp)"
+CURRENT_GATE=0
+finish() {
+  rc=$?
+  rm -rf "$WORK_DIR" "$BUILD_DIR" "$BUILD_LOG" "$TMP_COMPILE" "$HOLES_JSON" "$ASSUMP_JSON" \
+    "$EXTRACT_JSON" "$SIG_OUT"
+  if [ "$rc" -ne 0 ]; then
+    name="setup"
+    if [ "$CURRENT_GATE" -ge 1 ]; then
+      name="${GATE_NAMES[$((CURRENT_GATE - 1))]}"
+    fi
+    {
+      echo '{'
+      echo '  "track": "B",'
+      echo '  "tool": "rocq",'
+      echo '  "status": "failed",'
+      echo "  \"failed_gate\": ${CURRENT_GATE},"
+      echo "  \"failed_gate_name\": \"${name}\""
+      echo '}'
+    } > "$SCRIPT_DIR/rocq_report.json"
+    echo "VERIFY FAILED at gate ${CURRENT_GATE}/6 (${name})." >&2
+  fi
+  exit "$rc"
+}
+trap finish EXIT
+
+for dep_dir in "$IVAL_ROCQ_DIR" "$FVAL_ROCQ_DIR" "$OFFSETMAP_ROCQ_DIR" "$CVALUE_ROCQ_DIR" \
+  "$MODEL_ROCQ_DIR"; do
+  if [ ! -d "$dep_dir" ]; then
+    echo "ERROR: Required sibling theory directory not found: $dep_dir" >&2
+    exit 1
+  fi
+done
+
+CURRENT_GATE=1
+echo "[1/6] Source hygiene: forbidden proof holes and declarations (comment-stripped), encoding, solver caches, shim..."
+python3 - "$HOLES_JSON" "$FVAL_ROCQ_DIR/zarith_shim.ml" "${ROCQ_FILES[@]}" <<'PY'
+import hashlib, json, pathlib, re, sys
+
+def strip_coq_comments(text: str) -> str:
+    out = []
+    i = 0
+    n = len(text)
+    depth = 0
+    while i < n:
+        if i + 1 < n and text[i] == "(" and text[i + 1] == "*":
+            depth += 1
+            i += 2
+        elif i + 1 < n and text[i] == "*" and text[i + 1] == ")" and depth > 0:
+            depth -= 1
+            i += 2
+        else:
+            if depth == 0:
+                out.append(text[i])
+            elif text[i] == chr(10):
+                out.append(chr(10))
+            i += 1
+    return "".join(out)
+
+out_path = pathlib.Path(sys.argv[1])
+fval_shim = pathlib.Path(sys.argv[2])
+files = sys.argv[3:]
+
+# Every .v file of the directory must be listed (nothing escapes the audit).
+on_disk = sorted(p.name for p in pathlib.Path(".").glob("*.v"))
+if sorted(files) != on_disk:
+    sys.exit(f"ERROR: .v files on disk {on_disk} differ from the audited list {sorted(files)}")
+
+pat = re.compile(
+    r"\b(Admitted|Axiom|Axioms|Parameter|Parameters|Conjecture|Variable|Variables|"
+    r"Hypothesis|Hypotheses|Context|Abort)\b"
+)
+hits = []
+admitted = 0
+for fname in files:
+    raw = pathlib.Path(fname).read_bytes()
+    if bytes([13]) in raw:
+        hits.append(f"{fname}: CR line ending")
+    if bytes([9]) in raw:
+        hits.append(f"{fname}: TAB character")
+    if any(c > 127 for c in raw):
+        hits.append(f"{fname}: non-ASCII byte")
+    text = strip_coq_comments(raw.decode("utf-8", errors="replace"))
+    for lineno, line in enumerate(text.splitlines(), 1):
+        for m in pat.finditer(line):
+            if m.group(1) == "Admitted":
+                admitted += 1
+            hits.append(f"{fname}:{lineno}: {line.strip()}")
+caches = sorted(
+    str(p) for p in pathlib.Path(".").rglob("*")
+    if p.name.endswith((".lia.cache", ".nia.cache", ".nra.cache"))
+)
+for c in caches:
+    hits.append(f"{c}: solver cache file in the source tree")
+outputs = sorted(
+    str(p) for p in pathlib.Path(".").rglob("*")
+    if p.name.endswith((".vo", ".vos", ".vok", ".glob", ".aux", ".cmi", ".cmx", ".cmo", ".o"))
+    or p.name == "_build"
+)
+for o in outputs:
+    hits.append(f"{o}: build output in the source tree")
+
+# Integer-only domain: the only shim is the audited Zarith shim of fval-verified.
+shim = pathlib.Path("zarith_shim.ml")
+if not shim.is_file() or not fval_shim.is_file():
+    hits.append(f"zarith_shim.ml or {fval_shim} is missing")
+elif shim.read_bytes() != fval_shim.read_bytes():
+    hits.append(f"zarith_shim.ml is not byte-identical to {fval_shim}")
+for stray in ("float_shim.ml", "float_shim_stubs.c"):
+    if pathlib.Path(stray).exists():
+        hits.append(f"{stray}: float shim in an integer-only domain")
+for script in ("verify.sh",):
+    raw = pathlib.Path(script).read_bytes()
+    if bytes([13]) in raw or any(c > 127 for c in raw):
+        hits.append(f"{script}: CR line ending or non-ASCII byte")
+
+if hits:
+    print("ERROR: Found forbidden proof hole, declaration, encoding problem, cache or stray file:")
+    for h in hits:
+        print("  " + h)
+    sys.exit(1)
+out_path.write_text(
+    json.dumps({
+        "admitted_count": admitted,
+        "files": len(files),
+        "zarith_shim_sha256": hashlib.sha256(shim.read_bytes()).hexdigest(),
+    }) + chr(10),
+    encoding="utf-8", newline=chr(10))
+print(f"  Verified: 0 forbidden proof holes / declarations across {len(files)} .v files "
+      "(ASCII, LF, no tabs, no solver cache, no build output); zarith_shim.ml byte-identical "
+      "to fval-verified, no float shim.")
+PY
+
+CURRENT_GATE=2
+echo "[2/6] Running clean offline Rocq 9.2 + Flocq + CompCert 3.18 multi-theory build via dune..."
+cp -f dune-project "$WORK_DIR/dune-project"
+mkdir -p "$WORK_DIR/ival" "$WORK_DIR/fval" "$WORK_DIR/offsetmap" "$WORK_DIR/cvalue" \
+  "$WORK_DIR/model" "$WORK_DIR/multidim"
+
+copy_theory_no_extract() {
+  local src="$1"
+  local dst="$2"
+  cp -f "$src/dune" "$dst/dune"
+  for f in "$src"/*.v; do
+    local base
+    base="$(basename "$f")"
+    if [ "$base" != "Extract.v" ]; then
+      cp -f "$f" "$dst/$base"
+    fi
+  done
+}
+
+copy_theory_no_extract "$IVAL_ROCQ_DIR" "$WORK_DIR/ival"
+copy_theory_no_extract "$FVAL_ROCQ_DIR" "$WORK_DIR/fval"
+copy_theory_no_extract "$OFFSETMAP_ROCQ_DIR" "$WORK_DIR/offsetmap"
+copy_theory_no_extract "$CVALUE_ROCQ_DIR" "$WORK_DIR/cvalue"
+copy_theory_no_extract "$MODEL_ROCQ_DIR" "$WORK_DIR/model"
+cp -f dune "${ROCQ_FILES[@]}" "$WORK_DIR/multidim/"
+
+START_NS="$(date +%s%N)"
+(
+  cd "$WORK_DIR"
+  dune build --build-dir "$BUILD_DIR"
+) >"$BUILD_LOG" 2>&1 || {
+  cat "$BUILD_LOG"
+  exit 1
+}
+END_NS="$(date +%s%N)"
+BUILD_SECONDS="$(python3 -c "print(round(($END_NS - $START_NS) / 1e9, 3))")"
+CACHE_FILES="$(find . "$IVAL_ROCQ_DIR" "$FVAL_ROCQ_DIR" "$OFFSETMAP_ROCQ_DIR" "$CVALUE_ROCQ_DIR" \
+  "$MODEL_ROCQ_DIR" \( -name '*.lia.cache' -o -name '*.nia.cache' -o -name '*.nra.cache' \) -print)"
+if [ -n "$CACHE_FILES" ]; then
+  echo "ERROR: solver cache files found in the source trees:"
+  echo "$CACHE_FILES"
+  exit 1
+fi
+echo "  Dune build succeeded in ${BUILD_SECONDS}s (source tree untouched, zero .cache pollution)."
+
+CURRENT_GATE=3
+echo "[3/6] Verifying Print Assumptions outputs (strict three-class audit against every Theorem)..."
+python3 - "$BUILD_LOG" "$ASSUMP_JSON" "${ROCQ_FILES[@]}" <<'PY'
+import json, pathlib, re, sys
+
+def strip_coq_comments(text: str) -> str:
+    out = []
+    i = 0
+    n = len(text)
+    depth = 0
+    while i < n:
+        if i + 1 < n and text[i] == "(" and text[i + 1] == "*":
+            depth += 1
+            i += 2
+        elif i + 1 < n and text[i] == "*" and text[i + 1] == ")" and depth > 0:
+            depth -= 1
+            i += 2
+        else:
+            if depth == 0:
+                out.append(text[i])
+            elif text[i] == chr(10):
+                out.append(chr(10))
+            i += 1
+    return "".join(out)
+
+log_lines = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8", errors="replace").splitlines()
+out_path = pathlib.Path(sys.argv[2])
+rocq_files = sys.argv[3:]
+
+extract_text = strip_coq_comments(pathlib.Path("Extract.v").read_text(encoding="utf-8"))
+directives = re.findall(r"^Print Assumptions\s+([A-Za-z0-9_.']+)\.\s*$", extract_text, re.M)
+if not directives:
+    sys.exit("ERROR: No Print Assumptions directives found in Extract.v")
+if len(directives) != len(re.findall(r"\bPrint\s+Assumptions\b", extract_text)):
+    sys.exit("ERROR: a Print Assumptions command of Extract.v is not in the audited one-per-line form")
+dups = sorted({d for d in directives if directives.count(d) > 1})
+if dups:
+    sys.exit(f"ERROR: duplicate Print Assumptions directives: {dups}")
+
+theorems = []
+for fname in rocq_files:
+    if fname == "Extract.v":
+        continue
+    text = strip_coq_comments(pathlib.Path(fname).read_text(encoding="utf-8"))
+    mod = fname[:-2]
+    theorems += [f"{mod}.{t}" for t in re.findall(r"^\s*Theorem\s+([A-Za-z0-9_']+)", text, re.M)]
+if re.search(r"^\s*Theorem\s", extract_text, re.M):
+    sys.exit("ERROR: Extract.v must not state theorems")
+missing = sorted(set(theorems) - set(directives))
+extra = sorted(set(directives) - set(theorems))
+if missing or extra:
+    print("ERROR: Print Assumptions directives do not match the Theorem set:")
+    for t in missing:
+        print(f"  missing directive: {t}")
+    for t in extra:
+        print(f"  directive without Theorem: {t}")
+    sys.exit(1)
+
+ALLOWED_REALS_AXIOMS = {
+    "ClassicalDedekindReals.sig_not_dec",
+    "ClassicalDedekindReals.sig_forall_dec",
+    "FunctionalExtensionality.functional_extensionality_dep",
+    "Classical_Prop.classic",
+}
+# Parameters of upstream CompCert itself (compcert.common.Events): the
+# semantics of external functions and of inline assembly, on which
+# ClightBigstep.exec_stmt depends.
+UPSTREAM_COMPCERT_PARAMETERS = {
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem",
+}
+# Highest class allowed per file: "closed" < "reals" < "reals_compcert".
+#   closed          Closed under the global context
+#   reals           only the 4 standard Stdlib.Reals axioms (bridge theorems
+#                   over Values, Memory, Cop and Clight.eval_expr)
+#   reals_compcert  those plus only the 2 CompCert parameters (bridge
+#                   theorems over ClightBigstep.exec_stmt)
+# Every theorem outside MultidimCompCertBridge.v must be closed.
+FILE_MAX_CLASS = {
+    "MultidimTypes": "closed",
+    "AbstractOffset": "closed",
+    "Segmentation": "closed",
+    "AbstractStructure": "closed",
+    "TypedMemory": "closed",
+    "MultidimApi": "closed",
+    "NegativeWitnesses": "closed",
+    "MultidimCompCertBridge": "reals_compcert",
+}
+RANK = {"closed": 0, "reals": 1, "reals_compcert": 2}
+for fname in rocq_files:
+    if fname != "Extract.v" and fname[:-2] not in FILE_MAX_CLASS:
+        sys.exit(f"ERROR: no assumption class declared for {fname}")
+
+# Parse the Print Assumptions outputs, in order.  Inside an "Axioms:" block
+# every non-indented line must start with an axiom name (its type may
+# continue on indented lines); anything else ends the block only if it is a
+# known dune / Rocq message header, and is an error otherwise.
+name_pat = re.compile(r"^([A-Za-z_][A-Za-z0-9_.']*)(\s*:.*)?$")
+enders = ("File ", "Warning:", "Error:", "[", "(cd ", "Entering ", "Leaving ")
+blocks = []
+i = 0
+n = len(log_lines)
+while i < n:
+    line = log_lines[i]
+    if line == "Closed under the global context":
+        blocks.append([])
+        i += 1
+    elif line == "Axioms:":
+        axioms = []
+        i += 1
+        while i < n:
+            cur = log_lines[i]
+            if cur in ("Closed under the global context", "Axioms:"):
+                break
+            if cur == "" or cur[0].isspace():
+                i += 1
+                continue
+            if cur.startswith(enders):
+                break
+            m = name_pat.match(cur)
+            if not m:
+                sys.exit(f"ERROR: unparsable line inside a Print Assumptions block (log line {i + 1}): {cur!r}")
+            axioms.append(m.group(1))
+            i += 1
+        if not axioms:
+            sys.exit(f"ERROR: empty Axioms block before log line {i + 1}")
+        blocks.append(axioms)
+    else:
+        i += 1
+
+if len(blocks) != len(directives):
+    sys.exit(f"ERROR: Expected {len(directives)} Print Assumptions blocks, parsed {len(blocks)}")
+
+classes = {"closed": [], "reals": [], "reals_compcert": []}
+unexpected = []
+violations = []
+incomplete = []
+for thm, axioms in zip(directives, blocks):
+    axs = set(axioms)
+    bad = sorted(axs - ALLOWED_REALS_AXIOMS - UPSTREAM_COMPCERT_PARAMETERS)
+    if bad:
+        unexpected.append({"theorem": thm, "axioms": bad})
+        continue
+    if not axs:
+        cls = "closed"
+    elif axs & UPSTREAM_COMPCERT_PARAMETERS:
+        cls = "reals_compcert"
+    else:
+        cls = "reals"
+    classes[cls].append(thm)
+    mod = thm.split(".", 1)[0]
+    if RANK[cls] > RANK[FILE_MAX_CLASS[mod]]:
+        violations.append((thm, cls, FILE_MAX_CLASS[mod], sorted(axs)))
+    # A non-closed theorem carries exactly the 4 Stdlib.Reals axioms, and the
+    # CompCert class exactly those plus the 2 Events parameters.
+    want = set()
+    if cls != "closed":
+        want |= ALLOWED_REALS_AXIOMS
+    if cls == "reals_compcert":
+        want |= UPSTREAM_COMPCERT_PARAMETERS
+    if axs != want:
+        incomplete.append((thm, cls, sorted(axs)))
+
+if unexpected:
+    print("ERROR: Unexpected axioms detected (outside the Stdlib.Reals allowlist and the CompCert parameters):")
+    for item in unexpected:
+        print(f"  {item}")
+    sys.exit(1)
+if violations:
+    print("ERROR: Theorems depend on assumptions above the class allowed for their file:")
+    for thm, cls, allowed, axs in violations:
+        print(f"  {thm}: class {cls}, file allows at most {allowed}: {axs}")
+    sys.exit(1)
+if incomplete:
+    print("ERROR: Theorems whose axiom set is not exactly the set of their class:")
+    for thm, cls, axs in incomplete:
+        print(f"  {thm}: class {cls}: {axs}")
+    sys.exit(1)
+
+by_file = {}
+for cls, names in classes.items():
+    for thm in names:
+        mod = thm.split(".", 1)[0]
+        by_file.setdefault(mod + ".v", {"closed": 0, "reals": 0, "reals_compcert": 0})[cls] += 1
+
+core_not_closed = [t for cls in ("reals", "reals_compcert") for t in classes[cls]
+                   if not t.startswith("MultidimCompCertBridge.")]
+
+summary = {
+    "assumptions_checked": len(directives),
+    "closed_under_global_context_count": len(classes["closed"]),
+    "stdlib_reals_only_count": len(classes["reals"]),
+    "stdlib_reals_and_compcert_count": len(classes["reals_compcert"]),
+    "allowed_stdlib_reals_axioms": sorted(ALLOWED_REALS_AXIOMS),
+    "upstream_compcert_parameters": sorted(UPSTREAM_COMPCERT_PARAMETERS),
+    "file_max_class": {k + ".v": v for k, v in FILE_MAX_CLASS.items()},
+    "classes": classes,
+    "class_counts_by_file": by_file,
+    "zero_axioms_core": not core_not_closed,
+    "unexpected_axioms": [],
+}
+out_path.write_text(json.dumps(summary) + chr(10), encoding="utf-8", newline=chr(10))
+print(
+    f"  Verified {len(directives)}/{len(directives)} theorems (= every Theorem of every multidim file): "
+    f"{len(classes['closed'])} Closed under the global context, "
+    f"{len(classes['reals'])} Stdlib.Reals-only, "
+    f"{len(classes['reals_compcert'])} Stdlib.Reals + CompCert Events parameters; "
+    "every theorem outside MultidimCompCertBridge.v closed, 0 unexpected axioms."
+)
+PY
+
+CURRENT_GATE=4
+echo "[4/6] Checking the fresh extraction: zero Obj.magic / assert false / == / mutable refs, identical to extracted/..."
+EXTRACTED_ML="$(find "$BUILD_DIR/default" -name multidim_core_rocq.ml | head -n 1)"
+if [ -z "$EXTRACTED_ML" ] || [ ! -f "${EXTRACTED_ML%.ml}.mli" ]; then
+  echo "ERROR: extraction did not produce multidim_core_rocq.ml/.mli"
+  exit 1
+fi
+python3 - "$EXTRACT_JSON" "$EXTRACTED_ML" "${EXTRACTED_ML%.ml}.mli" <<'PY'
+import hashlib, json, pathlib, re, sys
+
+sha = {}
+for src_s, dst_s in [
+    (sys.argv[2], "extracted/multidim_core_rocq.ml"),
+    (sys.argv[3], "extracted/multidim_core_rocq.mli"),
+]:
+    fresh = pathlib.Path(src_s).read_bytes()
+    dst = pathlib.Path(dst_s)
+    if not dst.is_file():
+        sys.exit(f"ERROR: committed file {dst_s} is missing")
+    committed = dst.read_bytes()
+    if bytes([13]) in fresh or bytes([13]) in committed:
+        sys.exit(f"ERROR: CR byte in {dst_s} (fresh or committed)")
+    if fresh != committed:
+        sys.exit(f"ERROR: the fresh extraction differs from the committed {dst_s} "
+                 f"({len(fresh)} bytes against {len(committed)})")
+    if any(c > 127 for c in fresh):
+        sys.exit(f"ERROR: non-ASCII byte in {dst_s}")
+    text = fresh.decode("utf-8")
+    if "Obj.magic" in text:
+        sys.exit(f"ERROR: Found Obj.magic in {dst_s}")
+    if dst_s.endswith(".ml"):
+        if "assert false" in text:
+            sys.exit(f"ERROR: Found unreachable assert false in {dst_s}")
+        if "==" in text:
+            sys.exit(f"ERROR: Found physical equality (==) in {dst_s}")
+        if re.search(r"\bref\b|:=|\bmutable\b", text):
+            sys.exit(f"ERROR: Found mutable state in {dst_s}")
+        # Integer-only domain: no float primitive may be extracted.
+        if "Float_shim" in text:
+            sys.exit(f"ERROR: Found a reference to Float_shim in {dst_s}")
+    sha[dst_s] = hashlib.sha256(fresh).hexdigest()
+extras = sorted(p.name for p in pathlib.Path("extracted").iterdir()
+                if p.name not in ("multidim_core_rocq.ml", "multidim_core_rocq.mli"))
+if extras:
+    sys.exit(f"ERROR: unexpected files in extracted/: {extras}")
+pathlib.Path(sys.argv[1]).write_text(json.dumps(sha) + chr(10), encoding="utf-8", newline=chr(10))
+print("  Verified: 0 Obj.magic, 0 assert false, 0 ==, 0 mutable refs, 0 float primitives; fresh "
+      "extraction byte-identical to extracted/multidim_core_rocq.{ml,mli} (LF).")
+PY
+
+CURRENT_GATE=5
+echo "[5/6] Compiling Zarith shim + extracted OCaml + MULTIDIM_CORE interface & smoke tests..."
+cp -f zarith_shim.ml "$TMP_COMPILE/zarith_shim.ml"
+cp -f "$EXTRACTED_ML" "$TMP_COMPILE/multidim_core_rocq.ml"
+cp -f "${EXTRACTED_ML%.ml}.mli" "$TMP_COMPILE/multidim_core_rocq.mli"
+
+python3 - "$TMP_COMPILE/sig_check.ml" "$TMP_COMPILE/multidim_core_rocq.mli" MultidimApi.v <<'PY'
+import pathlib, re, sys
+
+# The MULTIDIM_CORE interface: every api_* definition of MultidimApi.v.
+MULTIDIM_CORE = """
+api_bit_join api_bit_is_included api_bit_eqb api_mv_top api_mv_of_int api_mv_of_itv
+api_mv_of_bit api_mv_to_bit api_mv_to_integer api_mv_is_initialized api_mv_join
+api_mv_widen api_mv_is_included api_mv_narrow api_typ_eqb api_typ_size
+api_are_typ_compatible api_ao_eqb api_ao_append api_ao_add_index api_ao_is_singleton
+api_ao_references api_ao_of_var_address api_ao_of_ival api_path_bit_offset api_b_cmp
+api_b_lt api_b_le api_b_eq api_b_to_integer api_b_lower_bound api_b_upper_bound
+api_mb_succ api_mb_pred api_mb_incr api_seg_single api_seg_raw api_seg_hull
+api_seg_remove_empty api_seg_aging api_st_read api_st_raw api_mk_cfg api_raw api_of_raw
+api_of_value api_to_value api_top api_zero api_is_top api_get api_extract api_weak_erase
+api_erase api_set api_overwrite api_reinforce api_is_included api_join api_widen
+api_smash api_incr_bound api_segmentation_hint
+""".split()
+
+SMOKE = r"""
+(* Multidim_core_rocq defines its own modules Z, Pos, ...: alias Zarith before
+   opening it. *)
+module BigZ = Z
+
+open Multidim_core_rocq
+
+let z = BigZ.of_int
+let o_top : oracle = fun _ -> top
+let bo : bioracle = fun _ -> o_top
+let i32 = TInt (z 32, true)
+let row = TArr (i32, Some (z 4))
+let matrix = TArr (row, Some (z 4))
+let cfg = api_mk_cfg false 8 (fun _ -> [])
+let int n = api_mv_of_int (z n)
+let cell i = AIndex (BConst (z i), BConst (z i), i32, ANoOffset i32)
+
+let check name b =
+  if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
+
+let get name = function
+  | Some x -> x
+  | None -> print_endline ("SMOKE FAILURE: unexpected None: " ^ name); exit 1
+
+let () =
+  (* 1. Values, bits and types. *)
+  check "top is top" (api_is_top api_top);
+  check "zero is not top" (not (api_is_top api_zero));
+  check "mv_of_int" (api_mv_to_integer (int 5) = Some (z 5));
+  check "mv below top" (api_mv_is_included (int 5) api_mv_top);
+  check "top not below mv" (not (api_mv_is_included api_mv_top (int 5)));
+  let j = api_mv_join (int 1) (int 3) in
+  check "mv_join"
+    (api_mv_is_included (int 1) j && api_mv_is_included (int 3) j
+     && not (api_mv_is_included (int 4) j));
+  check "typ_size" (api_typ_size matrix = Some (z 512));
+  check "typ compatible" (api_are_typ_compatible i32 (TFloat (z 32)));
+  check "typ incompatible" (not (api_are_typ_compatible i32 TPtr));
+  check "typ_eqb" (api_typ_eqb matrix matrix && not (api_typ_eqb matrix row));
+  check "bit_join" (api_bit_is_included BUninit (api_bit_join BUninit bit_zero));
+
+  (* 2. Bounds. *)
+  check "b_cmp" (api_b_cmp o_top (BConst (z 1)) (BConst (z 2)) = CLower);
+  check "b_lt same variable" (api_b_lt o_top (BVar (z 1, z 0)) (BVar (z 1, z 1)));
+  check "b_lt other variable" (not (api_b_lt o_top (BVar (z 1, z 0)) (BVar (z 2, z 0))));
+  check "mb_succ" (api_mb_succ (BConst (z 1)) = BConst (z 2));
+  check "mb_pred" (api_mb_pred (BVar (z 1, z 0)) = BVar (z 1, z (-1)));
+  check "mb_incr" (api_mb_incr (z 1) (Some (z 1)) (BVar (z 1, z 0)) = Some (BVar (z 1, z (-1))));
+  check "mb_incr unknown" (api_mb_incr (z 1) None (BVar (z 1, z 0)) = None);
+  check "seg_hull"
+    (api_seg_hull o_top (api_seg_single bit_zero (BConst (z 0)) (BConst (z 4)) api_zero)
+     = Some (z 0, z 4));
+
+  (* 3. a[2] = 7 on a zeroed array: strong update, reads, join, widening,
+        weak update, erasure. *)
+  let m1 = get "set" (api_set cfg o_top false api_zero (cell 2) (int 7)) in
+  check "get written cell" (api_mv_to_integer (api_get o_top m1 (cell 2)) = Some (z 7));
+  check "get other cell" (api_mv_to_integer (api_get o_top m1 (cell 0)) = Some (z 0));
+  check "written cell initialized" (api_mv_is_initialized (api_get o_top m1 (cell 2)));
+  check "set is strict" (not (api_is_included m1 api_zero));
+  check "below top" (api_is_included m1 api_top);
+  let jm = api_join cfg bo m1 api_zero in
+  check "join includes the left operand" (api_is_included m1 jm);
+  check "join keeps both values"
+    (let v = api_get o_top jm (cell 2) in
+     api_mv_is_included (int 7) v && api_mv_is_included (int 0) v);
+  check "widen includes the join" (api_is_included jm (api_widen cfg bo [] m1 jm));
+  let m2 = get "weak set" (api_set cfg o_top true m1 (cell 2) (int 9)) in
+  check "weak set keeps both values"
+    (let v = api_get o_top m2 (cell 2) in
+     api_mv_is_included (int 7) v && api_mv_is_included (int 9) v);
+  let m3 = get "erase" (api_erase cfg o_top false m1 (cell 2) BUninit) in
+  check "erased cell uninitialized" (not (api_mv_is_initialized (api_get o_top m3 (cell 2))));
+
+  (* 4. NegativeWitnesses, raw_union_padding: the raw view of a union whose
+        active member is zero and whose other bytes are uninitialized. *)
+  check "raw of a union"
+    (api_raw (MUnion (z 0, BUninit, MRaw bit_zero)) = BZero MaybeUninit);
+
+  (* 5. add_index_out_of_range: m[0][5] and m[1][1] are one C object. *)
+  check "path_bit_offset alias"
+    (api_path_bit_offset [] matrix [ PIdx (z 0); PIdx (z 5) ] = Some (z 160)
+     && api_path_bit_offset [] matrix [ PIdx (z 1); PIdx (z 1) ] = Some (z 160));
+  check "add_index"
+    (api_ao_add_index o_top (AIndex (BConst (z 0), BConst (z 0), row, cell 0)) (BConst (z 3))
+     = Some (AIndex (BConst (z 0), BConst (z 0), row, cell 3)));
+
+  (* 6. empty_segmentation: a segmentation without segment is a value, never
+        an exception; the hint with two equal bounds is answered. *)
+  let empty = MArray (i32, (BConst (z 0), z 0), [], bit_zero) in
+  check "raw of an empty segmentation" (api_raw empty = bit_zero);
+  check "get in an empty segmentation"
+    (api_mv_to_integer (api_get o_top empty (cell 1)) = Some (z 0));
+  let e1 = get "set in an empty segmentation" (api_set cfg o_top false empty (cell 1) (int 3)) in
+  check "get after set in an empty segmentation"
+    (api_mv_to_integer (api_get o_top e1 (cell 1)) = Some (z 3));
+  check "segmentation hint with equal bounds"
+    (api_segmentation_hint cfg o_top api_zero (cell 0) [ BConst (z 2); BConst (z 2) ] <> None);
+
+  (* 7. weak_erase_array_bounds: the bounds of the segmentation [0 .. i] are
+        not kept. *)
+  let warr =
+    MArray (i32, (BConst (z 0), z 0), [ (MRaw bit_zero, (BVar (z 0, z 0), z 0)) ], bit_zero)
+  in
+  check "weak_erase drops the bounds" (api_weak_erase bit_zero warr = MRaw bit_zero);
+
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline "OCaml MULTIDIM_CORE interface + smoke checks passed."
+"""
+
+sig_names = MULTIDIM_CORE
+mli = pathlib.Path(sys.argv[2]).read_text(encoding="utf-8")
+mli_names = re.findall(r"^val\s+(api_\w+)\s*:", mli, re.M)
+api_v = pathlib.Path(sys.argv[3]).read_text(encoding="utf-8")
+def_names = re.findall(r"^Definition\s+(api_[A-Za-z0-9_']+)", api_v, re.M)
+if len(set(sig_names)) != len(sig_names):
+    sys.exit("ERROR: duplicate api_* value in MULTIDIM_CORE")
+if len(set(mli_names)) != len(mli_names):
+    sys.exit("ERROR: duplicate api_* value in the extracted interface")
+if set(sig_names) != set(mli_names):
+    sys.exit(
+        "ERROR: MULTIDIM_CORE drifted from the extracted interface: "
+        f"missing {sorted(set(mli_names) - set(sig_names))}, "
+        f"extra {sorted(set(sig_names) - set(mli_names))}"
+    )
+if set(def_names) != set(sig_names) or len(def_names) != len(sig_names):
+    sys.exit(
+        "ERROR: the api_* definitions of MultidimApi.v differ from MULTIDIM_CORE: "
+        f"{sorted(set(def_names) ^ set(sig_names))}"
+    )
+# The exported operation count is the number of api_* values of the
+# extracted interface (= MultidimApi.v = MULTIDIM_CORE, checked above).
+code = SMOKE.replace("__API_VALS__", str(len(mli_names)))
+pathlib.Path(sys.argv[1]).write_text(code, encoding="utf-8", newline=chr(10))
+print(f"  MULTIDIM_CORE declares {len(sig_names)} api_* values (= MultidimApi.v = extracted interface).")
+PY
+
+(
+  cd "$TMP_COMPILE"
+  ocamlfind ocamlopt -package zarith -linkpkg \
+    zarith_shim.ml multidim_core_rocq.mli multidim_core_rocq.ml sig_check.ml -o sig_check
+  ./sig_check
+) | tee "$SIG_OUT"
+
+CURRENT_GATE=6
+echo "[6/6] Checking the negative-witness catalogue against diff_report.json and writing rocq_report.json..."
+python3 - "$BUILD_SECONDS" "$HOLES_JSON" "$ASSUMP_JSON" "$EXTRACT_JSON" "$SIG_OUT" "$DIFF_REPORT" \
+  "$BUILD_LOG" "${ROCQ_FILES[@]}" <<'PY'
+import json, pathlib, re, subprocess, sys
+
+def strip_coq_comments(text: str) -> str:
+    out = []
+    i = 0
+    n = len(text)
+    depth = 0
+    while i < n:
+        if i + 1 < n and text[i] == "(" and text[i + 1] == "*":
+            depth += 1
+            i += 2
+        elif i + 1 < n and text[i] == "*" and text[i + 1] == ")" and depth > 0:
+            depth -= 1
+            i += 2
+        else:
+            if depth == 0:
+                out.append(text[i])
+            elif text[i] == chr(10):
+                out.append(chr(10))
+            i += 1
+    return "".join(out)
+
+build_seconds = float(sys.argv[1])
+holes = json.loads(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"))
+assump = json.loads(pathlib.Path(sys.argv[3]).read_text(encoding="utf-8"))
+extract_sha = json.loads(pathlib.Path(sys.argv[4]).read_text(encoding="utf-8"))
+sig_out = pathlib.Path(sys.argv[5]).read_text(encoding="utf-8")
+diff_path = pathlib.Path(sys.argv[6])
+build_log = pathlib.Path(sys.argv[7]).read_text(encoding="utf-8", errors="replace")
+rocq_files = sys.argv[8:]
+
+m = re.search(r"^API_EXPORTED_OPS=(\d+)$", sig_out, re.M)
+if not m or "smoke checks passed" not in sig_out:
+    sys.exit("ERROR: sig_check did not report the exported operations and a passed smoke test")
+exported_ops = int(m.group(1))
+
+loc_by_file = {}
+theorems_by_file = {}
+lemmas_by_file = {}
+stripped = {}
+for fname in rocq_files:
+    raw = pathlib.Path(fname).read_text(encoding="utf-8")
+    loc_by_file[fname] = len(raw.splitlines())
+    text = strip_coq_comments(raw)
+    stripped[fname] = text
+    theorems_by_file[fname] = len(re.findall(r"^\s*Theorem\s+", text, re.M))
+    lemmas_by_file[fname] = len(re.findall(r"^\s*Lemma\s+", text, re.M))
+
+ocaml_files = [
+    "zarith_shim.ml",
+    "extracted/multidim_core_rocq.ml",
+    "extracted/multidim_core_rocq.mli",
+]
+ocaml_loc = {f: len(pathlib.Path(f).read_text(encoding="utf-8").splitlines()) for f in ocaml_files}
+
+rocq_ver = subprocess.check_output(["rocq", "-v"], text=True).splitlines()[0].strip()
+ocaml_ver = subprocess.check_output(["ocamlopt", "-version"], text=True).strip()
+
+total_theorems = sum(theorems_by_file.values())
+total_lemmas = sum(lemmas_by_file.values())
+if total_theorems != assump["assumptions_checked"]:
+    sys.exit("ERROR: theorem count differs from the number of audited theorems")
+
+# ---- The catalogue of NegativeWitnesses.v ---------------------------------
+# One line
+#   WITNESS stem=<stem> class=<class> file=<upstream .ml> lines=<lines> diff=<id|none>
+# per entry, inside the header comment.  The identifier of an entry is
+# <class>_<stem>; its theorems are named after the stem only, so that a
+# reclassification is the edit of one line.
+# One line "LIVE id=<id> file=<upstream .ml> lines=<lines>" per live defect
+# of the glue around the verified core: it has no model and no theorem, and
+# is replayed by the differential probe only.
+UPSTREAM_DIR = "src/plugins/eva/domains/multidim/"
+# Entries that are not "cand" and have no refute_* theorem.  The upstream
+# behaviour of empty_segmentation is a failed assertion (an exception), which
+# the model, total by construction, cannot state as "~ spec upstream": the
+# entry has the positive theorem and a companion only.  Any other entry
+# without refutation fails the gate.
+NO_REFUTATION_ALLOWED: set[str] = set()
+CLASSES = {
+    "bug": "defect confirmed on live Frama-C by the differential probe",
+    "design": "design assumption or latent defect, proved on the model only, not shown reachable",
+    "precond": "documented precondition (assert of the source), total answer of the model",
+    "cand": "rejected candidate",
+}
+nw_raw = pathlib.Path("NegativeWitnesses.v").read_text(encoding="utf-8")
+entries = re.findall(
+    r"^\s*WITNESS\s+stem=([a-z0-9_]+)\s+class=([a-z]+)\s+file=([a-z0-9_]+\.ml)\s+lines=([0-9,-]+)"
+    r"\s+diff=([A-Za-z0-9_]+)\s*$",
+    nw_raw, re.M)
+if len(entries) != len(re.findall(r"^\s*WITNESS\b", nw_raw, re.M)):
+    sys.exit("ERROR: malformed WITNESS line in NegativeWitnesses.v")
+stems = [e[0] for e in entries]
+if not stems or len(set(stems)) != len(stems):
+    sys.exit(f"ERROR: missing or duplicate WITNESS stems in NegativeWitnesses.v: {stems}")
+for stem, cls, _file, _lines, _diff in entries:
+    if cls not in CLASSES:
+        sys.exit(f"ERROR: WITNESS {stem}: unknown class {cls} (expected one of {sorted(CLASSES)})")
+witness_diff_ids = [e[4] for e in entries if e[4] != "none"]
+if len(set(witness_diff_ids)) != len(witness_diff_ids):
+    sys.exit(f"ERROR: a diff id is named by two WITNESS lines: {witness_diff_ids}")
+
+live_entries = re.findall(
+    r"^\s*LIVE\s+id=([A-Za-z0-9_]+)\s+file=([a-z0-9_]+\.ml)\s+lines=([0-9,-]+)\s*(?:\*\))?\s*$",
+    nw_raw, re.M)
+# "LIVE" at the start of a line followed by a field: prose never matches.
+if len(live_entries) != len(re.findall(r"^\s*LIVE\s+\w+=", nw_raw, re.M)):
+    sys.exit("ERROR: malformed LIVE line in NegativeWitnesses.v")
+live_ids = [e[0] for e in live_entries]
+if len(set(live_ids)) != len(live_ids):
+    sys.exit(f"ERROR: duplicate LIVE ids in NegativeWitnesses.v: {live_ids}")
+both = sorted(set(live_ids) & set(witness_diff_ids))
+if both:
+    sys.exit(f"ERROR: ids listed both as the diff of a WITNESS line and as a LIVE line: {both}")
+
+nw_text = stripped["NegativeWitnesses.v"]
+nw_thms = re.findall(r"^\s*Theorem\s+([A-Za-z0-9_']+)", nw_text, re.M)
+closed = set(assump["classes"]["closed"])
+not_closed = [t for t in nw_thms if "NegativeWitnesses." + t not in closed]
+if not_closed:
+    sys.exit(f"ERROR: NegativeWitnesses theorems not Closed under the global context: {not_closed}")
+
+def owner(name):
+    """(stem, kind) of a theorem; the longest matching stem wins."""
+    best = None
+    for stem in stems:
+        for kind, prefix, suffix in (("refutations", "refute_", ""),
+                                     ("fixed_theorems", "fixed_", "_satisfies_spec"),
+                                     ("companions", "companion_", "")):
+            full = prefix + stem
+            ok = name.endswith(suffix) and (
+                name == full + suffix or name.startswith(full + "_"))
+            if kind == "companions" and name == full:
+                ok = False
+            if ok and (best is None or len(stem) > len(best[0])):
+                best = (stem, kind)
+    return best
+
+details = {stem: {"refutations": [], "fixed_theorems": [], "companions": []} for stem in stems}
+for t in nw_thms:
+    o = owner(t)
+    if o is None:
+        sys.exit(f"ERROR: NegativeWitnesses theorem {t} belongs to no WITNESS entry "
+                 "(expected refute_<stem>[_x], fixed_<stem>[_x]_satisfies_spec or companion_<stem>_x)")
+    details[o[0]][o[1]].append(t)
+
+def statement(name):
+    st = re.search(r"^\s*Theorem\s+" + re.escape(name) + r"\s*:(.*?)^\s*Proof\.",
+                   nw_text, re.M | re.S)
+    return st.group(1).strip() if st else None
+
+without_refutation = []
+for stem, cls, _file, _lines, _diff in entries:
+    d = details[stem]
+    if cls == "cand":
+        if not (d["refutations"] or d["fixed_theorems"] or d["companions"]):
+            sys.exit(f"ERROR: {cls}_{stem} has no theorem")
+    elif not d["fixed_theorems"]:
+        sys.exit(f"ERROR: {cls}_{stem} needs at least one fixed_*_satisfies_spec Theorem")
+    elif not d["refutations"]:
+        if stem not in NO_REFUTATION_ALLOWED:
+            sys.exit(f"ERROR: {cls}_{stem} needs at least one refute_* and one fixed_*_satisfies_spec Theorem")
+        without_refutation.append(f"{cls}_{stem}")
+    elif stem in NO_REFUTATION_ALLOWED:
+        sys.exit(f"ERROR: {cls}_{stem} has a refute_* Theorem: remove it from NO_REFUTATION_ALLOWED")
+    # A refutation states the negation of a specification; the theorem on
+    # the verified operation does not (comment-stripped statements).
+    for t in d["refutations"]:
+        st = statement(t)
+        if st is None or not st.startswith("~"):
+            sys.exit(f"ERROR: {t} is not stated as the negation of a specification")
+    for t in d["fixed_theorems"]:
+        st = statement(t)
+        if st is None or st.startswith("~"):
+            sys.exit(f"ERROR: {t} is stated as a negation")
+
+# ---- diff_report.json (optional, read defensively) -------------------------
+def as_list(x):
+    return x if isinstance(x, list) else []
+
+def ids_of(items):
+    return {e.get("bug_id"): e for e in as_list(items) if isinstance(e, dict) and e.get("bug_id")}
+
+diff_summary = {"present": False, "path": str(diff_path)}
+known = {}
+rejected = {}
+preconds = {}
+notes = []
+if diff_path.is_file():
+    try:
+        diff = json.loads(diff_path.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        sys.exit(f"ERROR: {diff_path} is not valid JSON: {exc}")
+    if not isinstance(diff, dict):
+        sys.exit(f"ERROR: {diff_path} is not a JSON object")
+    known = ids_of(diff.get("known_bugs"))
+    rejected = ids_of(diff.get("rejected_candidates"))
+    preconds = ids_of(diff.get("documented_preconditions"))
+    # The section of the differential run of Multidim_core itself:
+    # "part_<letter>_multidim_core" (the letter is the choice of run_diff.sh).
+    core_keys = sorted(k for k in diff if re.fullmatch(r"part_[a-z]_multidim_core", k))
+    if len(core_keys) > 1:
+        sys.exit(f"ERROR: {diff_path} has several Multidim_core sections: {core_keys}")
+    core_key = core_keys[0] if core_keys else "part_e_multidim_core"
+    core = diff.get(core_key)
+    core = core if isinstance(core, dict) else {}
+    framac = diff.get("framac")
+    framac = framac if isinstance(framac, dict) else {}
+    core_samples = as_list(diff.get("multidim_core_failure_samples"))
+
+    def count(d, key):
+        v = d.get(key)
+        return v if isinstance(v, int) and not isinstance(v, bool) else 0
+
+    # The only failures of the report that fail this gate: a soundness or
+    # crash failure of Multidim_core itself.
+    core_failures = []
+    for key in ("soundness_failures", "crashes", "failures", "value_failures",
+                "reachability_failures"):
+        if count(core, key) > 0:
+            core_failures.append(f"{core_key}.{key} = {core.get(key)}")
+    if core_samples:
+        core_failures.append(f"multidim_core_failure_samples has {len(core_samples)} entries")
+    for bid, e in known.items():
+        if e.get("multidim_core_sound") is False:
+            core_failures.append(f"known_bugs {bid}: multidim_core_sound is false")
+    if core_failures:
+        print("ERROR: diff_report.json reports a soundness or crash failure of Multidim_core:")
+        for f in core_failures:
+            print("  " + f)
+        sys.exit(1)
+    diff_summary = {
+        "present": True,
+        "path": str(diff_path),
+        "schema_version": diff.get("schema_version"),
+        "status": diff.get("status"),
+        "passed": diff.get("passed"),
+        "frama_c_version": diff.get("frama_c_version"),
+        "known_bug_ids": sorted(known),
+        "known_bugs_reproduced_live": sorted(b for b, e in known.items()
+                                             if e.get("reproduced_live") is True),
+        "rejected_candidate_ids": sorted(rejected),
+        "documented_precondition_ids": sorted(preconds),
+        "multidim_core": {
+            "section": core_key if core_keys else None,
+            "available": core.get("available"),
+            "status": core.get("status"),
+            "checks": core.get("checks"),
+            "soundness_failures": core.get("soundness_failures"),
+            "crashes": core.get("crashes"),
+            "failure_samples": len(core_samples),
+        },
+        "framac": {k: framac.get(k) for k in sorted(framac)},
+        "top_level_keys": sorted(diff),
+    }
+    if diff.get("status") != "passed" or diff.get("passed") is not True:
+        notes.append("diff_report.json is not a passed report "
+                     f"(status {diff.get('status')!r}, passed {diff.get('passed')!r})")
+    if core.get("available") is not True:
+        notes.append("diff_report.json has no Multidim_core differential section yet "
+                     f"({core_key}.available = {core.get('available')!r})")
+else:
+    notes.append(f"differential report not found: {diff_path} (live classification not cross-checked)")
+
+witnesses = []
+unbacked = []
+contradictions = []
+for stem, cls, up_file, lines, diff_id in entries:
+    d = details[stem]
+    if not diff_path.is_file():
+        live = "not_checked_no_diff_report"
+    elif diff_id == "none":
+        live = "no_diff_report_entry"
+    elif diff_id in known:
+        rl = known[diff_id].get("reproduced_live")
+        live = ("confirmed_live" if rl is True
+                else "known_bug_not_reproduced_live" if rl is False
+                else "known_bug_live_reproduction_not_stated")
+    elif diff_id in rejected:
+        live = "rejected_candidate_not_reached_live"
+    elif diff_id in preconds:
+        live = "documented_precondition"
+    else:
+        live = "diff_id_not_found"
+    if diff_path.is_file():
+        # A defect is labelled "bug" on the authority of the live probe.  The
+        # gate fails on a positive contradiction only (the schema of the
+        # report may move: a missing key or identifier is a NOTE).
+        if cls == "bug":
+            if diff_id in rejected or diff_id in preconds:
+                contradictions.append(
+                    f"bug_{stem}: diff_report.json lists {diff_id} as rejected or as a precondition")
+            elif diff_id in known and known[diff_id].get("reproduced_live") is False:
+                contradictions.append(
+                    f"bug_{stem}: diff_report.json says {diff_id} is not reproduced live")
+            elif live != "confirmed_live":
+                unbacked.append(f"bug_{stem} (diff={diff_id}: {live})")
+        elif diff_id in known and known[diff_id].get("reproduced_live") is True:
+            contradictions.append(
+                f"{cls}_{stem}: diff_report.json lists {diff_id} in known_bugs, reproduced live")
+        if live == "diff_id_not_found":
+            notes.append(f"{cls}_{stem}: diff id {diff_id} not found in diff_report.json")
+    elif cls == "bug":
+        unbacked.append(f"bug_{stem} (diff={diff_id}: diff_report.json absent)")
+    witnesses.append({
+        "id": f"{cls}_{stem}",
+        "stem": stem,
+        "classification": cls,
+        "upstream_file": UPSTREAM_DIR + up_file,
+        "upstream_lines": lines,
+        "has_refutation": bool(d["refutations"]),
+        "diff_report_id": None if diff_id == "none" else diff_id,
+        "live_status": live,
+        "category": (known.get(diff_id) or rejected.get(diff_id) or preconds.get(diff_id)
+                     or {}).get("category"),
+        "refutations": d["refutations"],
+        "fixed_theorems": d["fixed_theorems"],
+        "companions": d["companions"],
+    })
+# The LIVE lines: live defects of the glue, without theorem.  Same policy as
+# the "bug" entries: a positive contradiction fails, a missing identifier is
+# a NOTE.
+live_defects = []
+for bid, up_file, lines in live_entries:
+    if not diff_path.is_file():
+        live = "not_checked_no_diff_report"
+        unbacked.append(f"LIVE {bid} (diff_report.json absent)")
+    elif bid in rejected or bid in preconds:
+        live = "rejected_candidate_or_precondition"
+        contradictions.append(
+            f"LIVE {bid}: diff_report.json lists it as rejected or as a precondition")
+    elif bid in known:
+        rl = known[bid].get("reproduced_live")
+        live = ("confirmed_live" if rl is True
+                else "known_bug_not_reproduced_live" if rl is False
+                else "known_bug_live_reproduction_not_stated")
+        if rl is False:
+            contradictions.append(f"LIVE {bid}: diff_report.json says it is not reproduced live")
+        elif rl is not True:
+            unbacked.append(f"LIVE {bid} ({live})")
+    else:
+        live = "diff_id_not_found"
+        notes.append(f"LIVE {bid}: not found in diff_report.json")
+        unbacked.append(f"LIVE {bid} ({live})")
+    live_defects.append({
+        "id": bid,
+        "upstream_file": UPSTREAM_DIR + up_file,
+        "upstream_lines": lines,
+        "live_status": live,
+        "category": (known.get(bid) or {}).get("category"),
+    })
+for u in unbacked:
+    notes.append(f"classified as a live defect, not confirmed by diff_report.json: {u}")
+if contradictions:
+    sys.exit(f"ERROR: classification contradicts diff_report.json: {contradictions}")
+used = {e[4] for e in entries} | set(live_ids)
+for bid in sorted(set(known) - used):
+    notes.append(f"known bug of diff_report.json without WITNESS or LIVE line: {bid}")
+for w_ in without_refutation:
+    notes.append(f"{w_}: no refute_* theorem (the upstream behaviour is a failed assertion, "
+                 "outside the total model); positive theorem and companion only")
+for n_ in notes:
+    print("  NOTE: " + n_)
+
+by_class = {c: sorted(w["id"] for w in witnesses if w["classification"] == c) for c in CLASSES}
+
+# ---- CompCert bridge facts -------------------------------------------------
+def statements(fname):
+    return re.findall(r"^\s*Theorem\s+([A-Za-z0-9_']+)\s*:(.*?)^\s*Proof\.", stripped[fname], re.M | re.S)
+
+exec_stmt_theorems = []
+eval_expr_theorems = []
+for name, st in statements("MultidimCompCertBridge.v"):
+    if re.search(r"\bexec_stmt\b", st):
+        exec_stmt_theorems.append("MultidimCompCertBridge." + name)
+    if re.search(r"\beval_expr\b|\beval_lvalue\b", st):
+        eval_expr_theorems.append("MultidimCompCertBridge." + name)
+bridge_counts = assump["class_counts_by_file"].get(
+    "MultidimCompCertBridge.v", {"closed": 0, "reals": 0, "reals_compcert": 0})
+# The CompCert Events parameters are allowed for the theorems stated over
+# ClightBigstep.exec_stmt, and for those only.
+compcert_param_theorems = [t for t in assump["classes"]["reals_compcert"]
+                           if t.startswith("MultidimCompCertBridge.")]
+if sorted(compcert_param_theorems) != sorted(exec_stmt_theorems):
+    sys.exit("ERROR: the theorems that depend on the CompCert Events parameters are not exactly "
+             "those stated over exec_stmt: "
+             f"{sorted(set(compcert_param_theorems) ^ set(exec_stmt_theorems))}")
+
+dune_text = pathlib.Path("dune").read_text(encoding="utf-8")
+tm = re.search(r"\(theories\s+([^)]*)\)", dune_text)
+theories = tm.group(1).split() if tm else []
+siblings = [t for t in theories if t.endswith("Verified")]
+externals = [t for t in theories if not t.endswith("Verified")]
+
+log_lines = build_log.splitlines()
+multidim_warnings = sum(
+    1 for i in range(len(log_lines) - 1)
+    if log_lines[i].startswith('File "./multidim/') and log_lines[i + 1].startswith("Warning:")
+)
+
+report = {
+    "track": "B",
+    "tool": "rocq",
+    "status": "passed",
+    "gates": ["source_hygiene", "clean_build", "assumption_audit", "extraction_hygiene",
+              "ocaml_compile_and_smoke", "negative_witnesses_and_report"],
+    "gates_passed": 6,
+    "rocq_version": rocq_ver,
+    "ocaml_version": ocaml_ver,
+    "build_time_seconds": build_seconds,
+    "multidim_build_warning_count": multidim_warnings,
+    "admitted_count": holes["admitted_count"],
+    "zero_custom_axioms": not assump["unexpected_axioms"],
+    "zero_axioms_core": assump["zero_axioms_core"],
+    "zero_obj_magic": True,
+    "zero_assert_false": True,
+    "zero_physical_equality": True,
+    "zero_mutable_refs": True,
+    "zero_float_primitives": True,
+    "zarith_shim_identical_to_fval": True,
+    "zarith_shim_sha256": holes["zarith_shim_sha256"],
+    "extraction_identical_to_committed": True,
+    "extracted_sha256": extract_sha,
+    "exported_operations_count": exported_ops,
+    "assumptions_checked": assump["assumptions_checked"],
+    "closed_under_global_context_count": assump["closed_under_global_context_count"],
+    "stdlib_reals_only_count": assump["stdlib_reals_only_count"],
+    "stdlib_reals_and_compcert_count": assump["stdlib_reals_and_compcert_count"],
+    "allowed_stdlib_reals_axioms": assump["allowed_stdlib_reals_axioms"],
+    "upstream_compcert_parameters": assump["upstream_compcert_parameters"],
+    "unexpected_axioms": assump["unexpected_axioms"],
+    "assumption_file_max_class": assump["file_max_class"],
+    "assumption_class_counts_by_file": assump["class_counts_by_file"],
+    "closed_under_global_context_theorems": assump["classes"]["closed"],
+    "stdlib_reals_only_theorems": assump["classes"]["reals"],
+    "stdlib_reals_and_compcert_theorems": assump["classes"]["reals_compcert"],
+    "theorem_count": total_theorems,
+    "lemma_count": total_lemmas,
+    "total_proved_statements": total_theorems + total_lemmas,
+    "theorems_by_file": theorems_by_file,
+    "lemmas_by_file": lemmas_by_file,
+    "rocq_loc_total": sum(loc_by_file.values()),
+    "rocq_loc_by_file": loc_by_file,
+    "ocaml_loc": ocaml_loc,
+    "negative_witness_classes": CLASSES,
+    "negative_witness_count": len(witnesses),
+    "negative_witness_ids_by_class": by_class,
+    "negative_witnesses": witnesses,
+    "negative_witnesses_without_refutation": without_refutation,
+    "live_defect_count": len(live_defects),
+    "live_defect_ids": [e["id"] for e in live_defects],
+    "live_defects": live_defects,
+    "diff_report": diff_summary,
+    "notes": notes,
+    "compcert_bridge": {
+        "mode": "upstream_coq_compcert_3_18_clight_bigstep",
+        "upstream_reference": "coq-compcert 3.18 (compcert.lib.Integers, compcert.common.Values, "
+                              "Memory, Memdata, Globalenvs, Events, "
+                              "compcert.cfrontend.Clight, ClightBigstep, Cop, Ctypes)",
+        "bridge_theorem_count": theorems_by_file["MultidimCompCertBridge.v"],
+        "bridge_lemma_count": lemmas_by_file["MultidimCompCertBridge.v"],
+        "closed_count": bridge_counts["closed"],
+        "stdlib_reals_only_count": bridge_counts["reals"],
+        "stdlib_reals_and_compcert_count": bridge_counts["reals_compcert"],
+        "compcert_parameter_theorems": [
+            t for t in assump["classes"]["reals_compcert"]
+            if t.startswith("MultidimCompCertBridge.")],
+        "theorems_naming_exec_stmt_in_statement": exec_stmt_theorems,
+        "theorems_naming_eval_expr_in_statement_count": len(eval_expr_theorems),
+        "zero_custom_axioms": not assump["unexpected_axioms"],
+    },
+    "composition": {
+        "sibling_theories": siblings,
+        "external_libraries": externals,
+    },
+    "ocaml_compile_ok": True,
+    "signature_check_ok": True,
+    "smoke_test_ok": True,
+    "extracted_files": [
+        "extracted/multidim_core_rocq.ml",
+        "extracted/multidim_core_rocq.mli",
+        "zarith_shim.ml",
+    ],
+}
+
+pathlib.Path("rocq_report.json").write_text(
+    json.dumps(report, indent=2) + chr(10),
+    encoding="utf-8",
+    newline=chr(10),
+)
+print(json.dumps(report, indent=2))
+PY
+echo "VERIFY PASSED: 6/6 gates."

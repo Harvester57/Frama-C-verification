@@ -324,6 +324,28 @@ Proof.
   - intros H. split; [exact I |]. intros i _. apply H.
 Qed.
 
+(** The invariant check of segmentation.ml:515-518 ([None] is the failed
+    assertion) and the property that [remove_empty_segments] relies on: the
+    check accepts its result. *)
+Definition check_upstream (s : sgm mem) : option (sgm mem) :=
+  match sg_segs s with
+  | [] => None
+  | _ => Some s
+  end.
+
+Definition check_total_spec (check : sgm mem -> option (sgm mem)) : Prop :=
+  forall o s, check (seg_remove_empty o s) <> None.
+
+(** One segment [0 .. 0]: what [array_partition a, 0, i] makes when [i] is
+    0. *)
+Definition w_empty_seg : sgm mem := mk_sgm (BConst 0, 0) [(MRaw bit_zero, (BConst 0, 0))] bit_zero.
+
+Theorem refute_empty_segmentation : ~ check_total_spec check_upstream.
+Proof. intros H. apply (H o_top w_empty_seg). vm_compute. reflexivity. Qed.
+
+Theorem fixed_empty_segmentation_check_satisfies_spec : check_total_spec (fun s => Some s).
+Proof. intros o s. discriminate. Qed.
+
 (** The hint with two equal bounds on raw bits is refused by the guard of
     [add_bounds] or gives a memory that contains the same states. *)
 Theorem companion_empty_segmentation_hint : forall e c o m off bounds t,
