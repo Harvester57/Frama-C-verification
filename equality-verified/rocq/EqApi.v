@@ -1,0 +1,444 @@
+(** * EqApi: Non-dependent OCaml-extraction API for Equality_core.
+
+    Re-exports all operations of [EqTypes], [EqPartition], and [EqDomain]
+    (plus the 4 faithful [_upstream] models of live Frama-C 34.0~beta bugs)
+    under clean non-dependent [api_*] entry points, together with their
+    top-level [api_*_sound] theorems (all [Closed under the global context]). *)
+
+From Stdlib Require Import ZArith List Bool.
+From ModelVerified Require Import ModelTypes MemoryZone.
+From EqualityVerified Require Import EqTypes EqPartition EqDomain.
+
+Import ListNotations.
+Open Scope Z_scope.
+
+(** ========================================================================= *)
+(** Section 1: Scalar types, expressions, and dependency maps                 *)
+(** ========================================================================= *)
+
+Definition api_ty_int (bits : Z) (signed : bool) : scalar_ty := TyInt bits signed.
+Definition api_ty_float (is_double : bool) : scalar_ty := TyFloat is_double.
+Definition api_ty_ptr : scalar_ty := TyPtr.
+
+Definition api_econst_int (v bits : Z) (signed : bool) : sym_expr :=
+  EConstInt v bits signed.
+Definition api_econst_float (bits64 : Z) (is_double : bool) : sym_expr :=
+  EConstFloat bits64 is_double.
+Definition api_elvar (vid : Z) (ty : scalar_ty) (vol : bool) : sym_expr :=
+  ELVar vid ty vol.
+Definition api_elmem (ptr : sym_expr) (ty : scalar_ty) (vol : bool) : sym_expr :=
+  ELMem ptr ty vol.
+Definition api_eaddrof (lv : sym_expr) : sym_expr := EAddrOf lv.
+Definition api_eunop (op : unop) (e : sym_expr) (ty : scalar_ty) : sym_expr :=
+  EUnOp op e ty.
+Definition api_ebinop (op : binop) (e1 e2 : sym_expr) (ty : scalar_ty) : sym_expr :=
+  EBinOp op e1 e2 ty.
+Definition api_ecast (ty : scalar_ty) (e : sym_expr) : sym_expr := ECast ty e.
+
+Definition api_is_lval (e : sym_expr) : bool := is_lval e.
+Definition api_expr_ty (e : sym_expr) : scalar_ty := expr_ty e.
+Definition api_expr_height (e : sym_expr) : nat := expr_height e.
+Definition api_expr_is_volatile (e : sym_expr) : bool := expr_is_volatile e.
+
+Definition api_scalar_ty_cmp (t1 t2 : scalar_ty) : comparison := scalar_ty_cmp t1 t2.
+Definition api_scalar_ty_eqb (t1 t2 : scalar_ty) : bool := scalar_ty_eqb t1 t2.
+Definition api_sym_expr_cmp (e1 e2 : sym_expr) : comparison := sym_expr_cmp e1 e2.
+Definition api_sym_expr_eqb (e1 e2 : sym_expr) : bool := sym_expr_eqb e1 e2.
+
+Definition api_ieee_neg_zero (is_double : bool) : Z := ieee_neg_zero is_double.
+Definition api_ieee_is_nan (bits64 : Z) (is_double : bool) : bool :=
+  ieee_is_nan bits64 is_double.
+Definition api_ieee_is_zero (bits64 : Z) (is_double : bool) : bool :=
+  ieee_is_zero bits64 is_double.
+Definition api_cval_c99_eq (v1 v2 : cval) : option bool := cval_c99_eq v1 v2.
+
+Definition api_dep_find (e : sym_expr) (dm : dep_map) : option zone := dep_find e dm.
+Definition api_dep_add (e : sym_expr) (z : zone) (dm : dep_map) : dep_map := dep_add e z dm.
+Definition api_dep_remove (e : sym_expr) (dm : dep_map) : dep_map := dep_remove e dm.
+Definition api_dep_join (dm1 dm2 : dep_map) : dep_map := dep_join dm1 dm2.
+Definition api_expr_deps (dm : dep_map) (e : sym_expr) : zone := expr_deps dm e.
+
+(** ========================================================================= *)
+(** Section 2: Equivalence classes ([Equality])                               *)
+(** ========================================================================= *)
+
+Definition api_eq_pair (e1 e2 : sym_expr) : trivial eq_class := eq_pair e1 e2.
+Definition api_eq_mem (e : sym_expr) (c : eq_class) : bool := eq_mem e c.
+Definition api_eq_add (e : sym_expr) (c : eq_class) : eq_class := eq_add e c.
+Definition api_eq_remove (e : sym_expr) (c : eq_class) : trivial eq_class := eq_remove e c.
+Definition api_eq_union (c1 c2 : eq_class) : eq_class := eq_union c1 c2.
+Definition api_eq_inter (c1 c2 : eq_class) : trivial eq_class := eq_inter c1 c2.
+Definition api_eq_intersects (c1 c2 : eq_class) : bool := eq_intersects c1 c2.
+Definition api_eq_subset (c1 c2 : eq_class) : bool := eq_subset c1 c2.
+Definition api_eq_equal (c1 c2 : eq_class) : bool := eq_equal c1 c2.
+Definition api_eq_filter (p : sym_expr -> bool) (c : eq_class) : trivial eq_class :=
+  eq_filter p c.
+Definition api_eq_choose (c : eq_class) : option sym_expr := eq_choose c.
+Definition api_eq_cardinal (c : eq_class) : nat := eq_cardinal c.
+
+(** ========================================================================= *)
+(** Section 3: Partitions ([Equality.Set])                                    *)
+(** ========================================================================= *)
+
+Definition api_eqs_empty : eq_set := eqs_empty.
+Definition api_eqs_is_empty (s : eq_set) : bool := eqs_is_empty s.
+Definition api_eqs_find (e : sym_expr) (s : eq_set) : option eq_class := eqs_find e s.
+Definition api_eqs_contains (e : sym_expr) (s : eq_set) : bool := eqs_contains e s.
+Definition api_eqs_mem (target : eq_class) (s : eq_set) : bool := eqs_mem target s.
+Definition api_eqs_unite (e1 e2 : sym_expr) (s : eq_set) : eq_set := eqs_unite e1 e2 s.
+Definition api_eqs_union (s1 s2 : eq_set) : eq_set := eqs_union s1 s2.
+Definition api_eqs_inter (s1 s2 : eq_set) : eq_set := eqs_inter s1 s2.
+Definition api_eqs_subset (s1 s2 : eq_set) : bool := eqs_subset s1 s2.
+Definition api_eqs_equal (s1 s2 : eq_set) : bool := eqs_equal s1 s2.
+Definition api_eqs_remove_expr (e : sym_expr) (s : eq_set) : eq_set := eqs_remove_expr e s.
+Definition api_eqs_filter_exprs (p : sym_expr -> bool) (s : eq_set) : eq_set :=
+  eqs_filter_exprs p s.
+Definition api_eqs_kill_zone (dm : dep_map) (z : zone) (s : eq_set) : eq_set :=
+  eqs_kill_zone dm z s.
+Definition api_eqs_cardinal (s : eq_set) : nat := eqs_cardinal s.
+Definition api_eqs_choose (s : eq_domain_state) : option eq_class := eqs_choose s.
+
+(** ========================================================================= *)
+(** Section 4: Equality abstract domain ([Equality_domain])                   *)
+(** ========================================================================= *)
+
+Definition api_state_make (eqs : eq_set) (deps : dep_map) (modified : zone)
+  : eq_domain_state :=
+  mk_eq_domain_state eqs deps modified.
+Definition api_state_eqs (s : eq_domain_state) : eq_set := eds_eqs s.
+Definition api_state_deps (s : eq_domain_state) : dep_map := eds_deps s.
+Definition api_state_modified (s : eq_domain_state) : zone := eds_modified s.
+
+Definition api_eqd_empty : eq_domain_state := eqd_empty.
+Definition api_eqd_top : eq_domain_state := eqd_top.
+Definition api_eqd_is_included (s1 s2 : eq_domain_state) : bool := eqd_is_included s1 s2.
+Definition api_eqd_join (s1 s2 : eq_domain_state) : eq_domain_state := eqd_join s1 s2.
+Definition api_eqd_widen (s1 s2 : eq_domain_state) : eq_domain_state := eqd_widen s1 s2.
+Definition api_eqd_narrow (s1 s2 : eq_domain_state) : eq_domain_state := eqd_narrow s1 s2.
+Definition api_eqd_concat (pre post : eq_domain_state) : eq_domain_state := eqd_concat pre post.
+
+Definition api_eqd_kill_zone (kt : kill_type) (z : zone) (s : eq_domain_state)
+  : eq_domain_state :=
+  eqd_kill_zone kt z s.
+Definition api_eqd_assign (lv e : sym_expr) (write_zone : zone) (s : eq_domain_state)
+  : eq_domain_state :=
+  eqd_assign lv e write_zone s.
+Definition api_eqd_assume_eq (e1 e2 : sym_expr) (no_signed_zero_conflict : bool)
+  (s : eq_domain_state) : eq_domain_state :=
+  eqd_assume_eq e1 e2 no_signed_zero_conflict s.
+Definition api_eqd_find_equivalents (e : sym_expr) (s : eq_domain_state)
+  : list sym_expr :=
+  eqd_find_equivalents e s.
+Definition api_eqd_substitute (e : sym_expr) (s : eq_domain_state) : sym_expr :=
+  eqd_substitute e s.
+
+Definition api_eqd_enter_scope (z : zone) (s : eq_domain_state) : eq_domain_state :=
+  eqd_enter_scope z s.
+Definition api_eqd_leave_scope (z : zone) (s : eq_domain_state) : eq_domain_state :=
+  eqd_leave_scope z s.
+Definition api_eqd_start_call (mode : call_init_mode)
+  (formals : list (sym_expr * sym_expr * zone)) (s : eq_domain_state)
+  : eq_domain_state :=
+  eqd_start_call mode formals s.
+Definition api_eqd_finalize_call (mode : call_init_mode)
+  (pre post : eq_domain_state) : eq_domain_state :=
+  eqd_finalize_call mode pre post.
+
+(** ========================================================================= *)
+(** Section 5: Upstream Frama-C 34.0~beta buggy models (Bugs 1-4)             *)
+(** ========================================================================= *)
+
+Definition api_eqd_kill_zone_upstream (kt : kill_type) (z : zone) (s : eq_domain_state)
+  : eq_domain_state :=
+  eqd_kill_zone_upstream kt z s.
+Definition api_eqd_leave_scope_upstream (z : zone) (s : eq_domain_state)
+  : eq_domain_state :=
+  eqd_leave_scope_upstream z s.
+Definition api_eqd_finalize_call_upstream (mode : call_init_mode)
+  (pre post : eq_domain_state) : eq_domain_state :=
+  eqd_finalize_call_upstream mode pre post.
+Definition api_eqs_union_upstream (s1 s2 : eq_set) : eq_set :=
+  eqs_union_upstream s1 s2.
+Definition api_eqs_choose_upstream (s : eq_domain_state) : option eq_class :=
+  eqs_choose_upstream s.
+
+(** ========================================================================= *)
+(** Section 6: Top-level soundness theorems                                   *)
+(** ========================================================================= *)
+
+Theorem api_eq_pair_sound : forall e1 e2 c st,
+  api_eq_pair e1 e2 = NonTrivial c ->
+  eval_sym_expr st e1 = eval_sym_expr st e2 ->
+  gamma_eq_class c st.
+Proof. exact eq_pair_sound. Qed.
+
+Theorem api_eq_add_sound : forall e c st,
+  strictly_sorted_exprs c ->
+  gamma_eq_class c st ->
+  (exists e0, In e0 c /\ eval_sym_expr st e = eval_sym_expr st e0) ->
+  gamma_eq_class (api_eq_add e c) st.
+Proof. exact eq_add_sound. Qed.
+
+Theorem api_eq_remove_sound : forall e c c' st,
+  strictly_sorted_exprs c ->
+  api_eq_remove e c = NonTrivial c' ->
+  gamma_eq_class c st ->
+  gamma_eq_class c' st.
+Proof. exact eq_remove_sound. Qed.
+
+Theorem api_eq_union_sound : forall c1 c2 st,
+  gamma_eq_class c1 st ->
+  gamma_eq_class c2 st ->
+  (exists e0, In e0 c1 /\ In e0 c2) ->
+  gamma_eq_class (api_eq_union c1 c2) st.
+Proof. exact eq_union_sound. Qed.
+
+Theorem api_eq_inter_sound_l : forall c1 c2 c st,
+  strictly_sorted_exprs c1 ->
+  strictly_sorted_exprs c2 ->
+  api_eq_inter c1 c2 = NonTrivial c ->
+  gamma_eq_class c1 st ->
+  gamma_eq_class c st.
+Proof. exact eq_inter_sound_l. Qed.
+
+Theorem api_eq_inter_sound_r : forall c1 c2 c st,
+  strictly_sorted_exprs c1 ->
+  strictly_sorted_exprs c2 ->
+  api_eq_inter c1 c2 = NonTrivial c ->
+  gamma_eq_class c2 st ->
+  gamma_eq_class c st.
+Proof. exact eq_inter_sound_r. Qed.
+
+Theorem api_eq_subset_sound : forall c1 c2 st,
+  strictly_sorted_exprs c1 ->
+  strictly_sorted_exprs c2 ->
+  api_eq_subset c1 c2 = true ->
+  gamma_eq_class c2 st ->
+  gamma_eq_class c1 st.
+Proof. exact eq_subset_sound. Qed.
+
+Theorem api_eq_filter_sound : forall p c c' st,
+  api_eq_filter p c = NonTrivial c' ->
+  gamma_eq_class c st ->
+  gamma_eq_class c' st.
+Proof. exact eq_filter_sound. Qed.
+
+Theorem api_eqs_empty_sound : forall st,
+  gamma_eq_set api_eqs_empty st.
+Proof. exact eqs_empty_sound. Qed.
+
+Theorem api_eqs_subset_sound : forall s1 s2 st,
+  wf_eq_set s1 ->
+  wf_eq_set s2 ->
+  api_eqs_subset s1 s2 = true ->
+  gamma_eq_set s2 st ->
+  gamma_eq_set s1 st.
+Proof. exact eqs_subset_sound. Qed.
+
+Theorem api_eqs_unite_sound : forall e1 e2 s st,
+  wf_eq_set s ->
+  eval_sym_expr st e1 = eval_sym_expr st e2 ->
+  gamma_eq_set s st ->
+  gamma_eq_set (api_eqs_unite e1 e2 s) st.
+Proof. exact eqs_unite_sound. Qed.
+
+Theorem api_eqs_union_sound : forall s1 s2 st,
+  wf_eq_set s1 ->
+  wf_eq_set s2 ->
+  gamma_eq_set s1 st ->
+  gamma_eq_set s2 st ->
+  gamma_eq_set (api_eqs_union s1 s2) st.
+Proof. exact eqs_union_sound. Qed.
+
+Theorem api_eqs_inter_sound_l : forall s1 s2 st,
+  wf_eq_set s1 ->
+  wf_eq_set s2 ->
+  gamma_eq_set s1 st ->
+  gamma_eq_set (api_eqs_inter s1 s2) st.
+Proof. exact eqs_inter_sound_l. Qed.
+
+Theorem api_eqs_inter_sound_r : forall s1 s2 st,
+  wf_eq_set s1 ->
+  wf_eq_set s2 ->
+  gamma_eq_set s2 st ->
+  gamma_eq_set (api_eqs_inter s1 s2) st.
+Proof. exact eqs_inter_sound_r. Qed.
+
+Theorem api_eqs_remove_expr_sound : forall e s st,
+  wf_eq_set s ->
+  gamma_eq_set s st ->
+  gamma_eq_set (api_eqs_remove_expr e s) st.
+Proof. exact eqs_remove_expr_sound. Qed.
+
+Theorem api_eqs_filter_exprs_sound : forall p s st,
+  gamma_eq_set s st ->
+  gamma_eq_set (api_eqs_filter_exprs p s) st.
+Proof. exact eqs_filter_exprs_sound. Qed.
+
+Theorem api_eqs_kill_zone_sound : forall dm zw st1 st2 s,
+  wf_dep_map dm ->
+  wf_zone zw ->
+  dep_map_sound dm st1 ->
+  cstate_agree_outside zw st1 st2 ->
+  gamma_eq_set s st1 ->
+  gamma_eq_set (api_eqs_kill_zone dm zw s) st2.
+Proof. exact eqs_kill_zone_sound. Qed.
+
+Theorem api_eqs_choose_sound : forall s c st,
+  gamma_eq_domain s st ->
+  api_eqs_choose s = Some c ->
+  gamma_eq_class c st.
+Proof. exact eqs_choose_sound. Qed.
+
+Theorem api_eqd_empty_sound : forall st,
+  dep_map_sound (eds_deps api_eqd_empty) st ->
+  gamma_eq_domain api_eqd_empty st.
+Proof. exact eqd_empty_sound. Qed.
+
+Theorem api_eqd_top_sound : forall st,
+  dep_map_sound (eds_deps api_eqd_top) st ->
+  gamma_eq_domain api_eqd_top st.
+Proof. exact eqd_top_sound. Qed.
+
+Theorem api_eqd_is_included_sound : forall s1 s2 st,
+  wf_eq_domain_state s1 ->
+  wf_eq_domain_state s2 ->
+  api_eqd_is_included s1 s2 = true ->
+  gamma_eq_domain s1 st ->
+  dep_map_sound (eds_deps s2) st ->
+  gamma_eq_domain s2 st.
+Proof. exact eqd_is_included_sound. Qed.
+
+Theorem api_eqd_join_sound_l : forall s1 s2 st,
+  wf_eq_domain_state s1 ->
+  wf_eq_domain_state s2 ->
+  gamma_eq_domain s1 st ->
+  gamma_eq_domain (api_eqd_join s1 s2) st.
+Proof. exact eqd_join_sound_l. Qed.
+
+Theorem api_eqd_join_sound_r : forall s1 s2 st,
+  wf_eq_domain_state s1 ->
+  wf_eq_domain_state s2 ->
+  gamma_eq_domain s2 st ->
+  gamma_eq_domain (api_eqd_join s1 s2) st.
+Proof. exact eqd_join_sound_r. Qed.
+
+Theorem api_eqd_widen_sound_l : forall s1 s2 st,
+  wf_eq_domain_state s1 ->
+  wf_eq_domain_state s2 ->
+  gamma_eq_domain s1 st ->
+  gamma_eq_domain (api_eqd_widen s1 s2) st.
+Proof. exact eqd_widen_sound_l. Qed.
+
+Theorem api_eqd_widen_sound_r : forall s1 s2 st,
+  wf_eq_domain_state s1 ->
+  wf_eq_domain_state s2 ->
+  gamma_eq_domain s2 st ->
+  gamma_eq_domain (api_eqd_widen s1 s2) st.
+Proof. exact eqd_widen_sound_r. Qed.
+
+Theorem api_eqd_narrow_sound : forall s1 s2 st,
+  wf_eq_domain_state s1 ->
+  wf_eq_domain_state s2 ->
+  gamma_eq_domain s1 st ->
+  gamma_eq_domain s2 st ->
+  gamma_eq_domain (api_eqd_narrow s1 s2) st.
+Proof. exact eqd_narrow_sound. Qed.
+
+Theorem api_eqd_concat_sound : forall pre post st_pre st_post,
+  wf_eq_domain_state pre ->
+  wf_eq_domain_state post ->
+  gamma_eq_domain pre st_pre ->
+  gamma_eq_domain post st_post ->
+  cstate_agree_outside (eds_modified post) st_pre st_post ->
+  gamma_eq_domain (api_eqd_concat pre post) st_post.
+Proof. exact eqd_concat_sound. Qed.
+
+Theorem api_eqd_kill_zone_sound : forall kt z s st1 st2,
+  wf_eq_domain_state s ->
+  wf_zone z ->
+  gamma_eq_domain s st1 ->
+  dep_map_sound (eds_deps s) st2 ->
+  cstate_agree_outside z st1 st2 ->
+  gamma_eq_domain (api_eqd_kill_zone kt z s) st2.
+Proof. exact eqd_kill_zone_sound. Qed.
+
+Theorem api_eqd_assign_sound : forall lv e wz s st1 st2,
+  wf_eq_domain_state s ->
+  wf_zone wz ->
+  gamma_eq_domain s st1 ->
+  dep_map_sound (eds_deps s) st2 ->
+  cstate_agree_outside wz st1 st2 ->
+  (is_lval lv = true ->
+   expr_is_volatile lv = false ->
+   expr_is_volatile e = false ->
+   scalar_ty_eqb (expr_ty lv) (expr_ty e) = true ->
+   zones_disjoint (lval_indirect_deps (eds_deps s) lv) wz ->
+   eval_sym_expr st2 lv = eval_sym_expr st1 e) ->
+  gamma_eq_domain (api_eqd_assign lv e wz s) st2.
+Proof. exact eqd_assign_sound. Qed.
+
+Theorem api_eqd_assume_eq_sound : forall e1 e2 nsz s st v1 v2,
+  wf_eq_domain_state s ->
+  gamma_eq_domain s st ->
+  eval_sym_expr st e1 = Some v1 ->
+  eval_sym_expr st e2 = Some v2 ->
+  cval_has_ty v1 (expr_ty e1) ->
+  cval_has_ty v2 (expr_ty e2) ->
+  cval_c99_eq v1 v2 = Some true ->
+  (nsz = true ->
+   match v1, v2 with
+   | CVFloat a d1, CVFloat b d2 =>
+       ~ (ieee_is_zero a d1 = true /\ ieee_is_zero b d2 = true /\ a <> b)
+   | _, _ => True
+   end) ->
+  gamma_eq_domain (api_eqd_assume_eq e1 e2 nsz s) st.
+Proof. exact eqd_assume_eq_sound. Qed.
+
+Theorem api_eqd_find_equivalents_sound : forall e s st e',
+  wf_eq_domain_state s ->
+  gamma_eq_domain s st ->
+  In e' (api_eqd_find_equivalents e s) ->
+  e' <> e /\ eval_sym_expr st e' = eval_sym_expr st e.
+Proof. exact eqd_find_equivalents_sound. Qed.
+
+Theorem api_eqd_substitute_sound : forall e s st,
+  wf_eq_domain_state s ->
+  gamma_eq_domain s st ->
+  eval_sym_expr st (api_eqd_substitute e s) = eval_sym_expr st e.
+Proof. exact eqd_substitute_sound. Qed.
+
+Theorem api_eqd_enter_scope_sound : forall z s st1 st2,
+  wf_eq_domain_state s ->
+  wf_zone z ->
+  gamma_eq_domain s st1 ->
+  dep_map_sound (eds_deps s) st2 ->
+  cstate_agree_outside z st1 st2 ->
+  gamma_eq_domain (api_eqd_enter_scope z s) st2.
+Proof. exact eqd_enter_scope_sound. Qed.
+
+Theorem api_eqd_leave_scope_sound : forall z s st1 st2,
+  wf_eq_domain_state s ->
+  wf_zone z ->
+  gamma_eq_domain s st1 ->
+  dep_map_sound (eds_deps s) st2 ->
+  cstate_agree_outside z st1 st2 ->
+  gamma_eq_domain (api_eqd_leave_scope z s) st2.
+Proof. exact eqd_leave_scope_sound. Qed.
+
+Theorem api_eqd_start_call_sound : forall mode formals s st1 st2,
+  wf_eq_domain_state s ->
+  gamma_eq_domain s st1 ->
+  exec_bind_formals (eds_deps s) formals st1 st2 ->
+  gamma_eq_domain (api_eqd_start_call mode formals s)
+    (match mode with CallISEmpty => st1 | _ => st2 end).
+Proof. exact eqd_start_call_sound. Qed.
+
+Theorem api_eqd_finalize_call_sound : forall mode pre post st_pre st_post,
+  wf_eq_domain_state pre ->
+  wf_eq_domain_state post ->
+  gamma_eq_domain pre st_pre ->
+  gamma_eq_domain post st_post ->
+  cstate_agree_outside (eds_modified post) st_pre st_post ->
+  gamma_eq_domain (api_eqd_finalize_call mode pre post) st_post.
+Proof. exact eqd_finalize_call_sound. Qed.
