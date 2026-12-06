@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 70.782,
+  "build_time_seconds": 58.41,
   "symbolic_locs_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -330,7 +330,7 @@
       "classification": "bug",
       "upstream_lines": "symbolic_locs.ml:407-414,583-605",
       "diff_report_id": "live_memexec_stale_reuse",
-      "live_status": "not_checked_no_diff_report",
+      "live_status": "confirmed_live",
       "refutations": [
         "refute_memexec_stale_reuse"
       ],
@@ -348,7 +348,7 @@
       "classification": "bug",
       "upstream_lines": "symbolic_locs.ml:59-63,425-432",
       "diff_report_id": "live_memexec_merge_crash",
-      "live_status": "not_checked_no_diff_report",
+      "live_status": "confirmed_live",
       "refutations": [
         "refute_memexec_merge_crash"
       ],
@@ -365,7 +365,7 @@
       "classification": "bug",
       "upstream_lines": "symbolic_locs.ml:215-220",
       "diff_report_id": "live_free_dangling",
-      "live_status": "not_checked_no_diff_report",
+      "live_status": "confirmed_live",
       "refutations": [
         "refute_free_dangling"
       ],
@@ -382,7 +382,7 @@
       "classification": "bug",
       "upstream_lines": "symbolic_locs.ml:547",
       "diff_report_id": "live_recursive_finalize_stale",
-      "live_status": "not_checked_no_diff_report",
+      "live_status": "confirmed_live",
       "refutations": [
         "refute_recursive_finalize_stale"
       ],
@@ -399,7 +399,7 @@
       "classification": "bug",
       "upstream_lines": "symbolic_locs.ml:343-349,538-545",
       "diff_report_id": "live_recursive_start_stale",
-      "live_status": "not_checked_no_diff_report",
+      "live_status": "confirmed_live",
       "refutations": [
         "refute_recursive_start_stale"
       ],
@@ -417,7 +417,7 @@
       "classification": "precond",
       "upstream_lines": "symbolic_locs.ml:343-349,455-457",
       "diff_report_id": null,
-      "live_status": "not_checked_no_diff_report",
+      "live_status": "no_diff_report_entry",
       "refutations": [
         "refute_leave_scope_syntactic"
       ],
@@ -434,7 +434,7 @@
       "classification": "precond",
       "upstream_lines": "symbolic_locs.ml:357-372",
       "diff_report_id": null,
-      "live_status": "not_checked_no_diff_report",
+      "live_status": "no_diff_report_entry",
       "refutations": [
         "refute_assign_self_reference"
       ],
@@ -451,7 +451,7 @@
       "classification": "cand",
       "upstream_lines": "symbolic_locs.ml:311-314",
       "diff_report_id": null,
-      "live_status": "not_checked_no_diff_report",
+      "live_status": "no_diff_report_entry",
       "refutations": [],
       "fixed_theorems": [],
       "companions": [
@@ -460,17 +460,19 @@
     }
   ],
   "diff_report": {
-    "present": false,
-    "path": "../diff/diff_report.json"
+    "present": true,
+    "path": "../diff/diff_report.json",
+    "status": "passed",
+    "oracle_programs": 300,
+    "confirmed_live_ids": [
+      "live_free_dangling",
+      "live_memexec_merge_crash",
+      "live_memexec_stale_reuse",
+      "live_recursive_finalize_stale",
+      "live_recursive_start_stale"
+    ]
   },
-  "notes": [
-    "differential report not found: ../diff/diff_report.json",
-    "classified as a live defect, not confirmed by diff_report.json: bug_memexec_stale_reuse (diff=live_memexec_stale_reuse: not_checked_no_diff_report)",
-    "classified as a live defect, not confirmed by diff_report.json: bug_memexec_merge_crash (diff=live_memexec_merge_crash: not_checked_no_diff_report)",
-    "classified as a live defect, not confirmed by diff_report.json: bug_free_dangling (diff=live_free_dangling: not_checked_no_diff_report)",
-    "classified as a live defect, not confirmed by diff_report.json: bug_recursive_finalize_stale (diff=live_recursive_finalize_stale: not_checked_no_diff_report)",
-    "classified as a live defect, not confirmed by diff_report.json: bug_recursive_start_stale (diff=live_recursive_start_stale: not_checked_no_diff_report)"
-  ],
+  "notes": [],
   "compcert_bridge": {
     "mode": "upstream_coq_compcert_3_18_clight_bigstep",
     "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memory}, compcert.cfrontend.{Clight,ClightBigstep,Cop,Ctypes})",
