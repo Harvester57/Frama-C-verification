@@ -2293,3 +2293,127 @@ Proof.
   - intros j Hj. apply Hp. left. exact Hj.
   - intros j Hj. apply Hp. right. exact Hj.
 Qed.
+
+(** ------------------------------------------------------------------------- *)
+(** 8. An update is bottom only when the function is                          *)
+(** ------------------------------------------------------------------------- *)
+
+Lemma upd_end_bot : forall (M : Type) (G : M -> ctree -> Prop) e o (f : M -> option M) same
+    lindex uindex l v u tail cells,
+  eval_bound e (fst l) <= eval_bound e (fst lindex) ->
+  eval_bound e (fst uindex) <= eval_bound e (fst u) ->
+  (forall i, eval_bound e (fst l) <= i < eval_bound e (fst u) -> G v (cells i)) ->
+  upd_end o f same lindex uindex l v u tail = TBBot ->
+  exists w, f w = None /\
+    forall i, eval_bound e (fst lindex) <= i < eval_bound e (fst uindex) -> G w (cells i).
+Proof.
+  intros M G e o f same lindex uindex l v u tail cells H1 H3 Hv. unfold upd_end.
+  destruct (f v) as [nv|] eqn:Ef; [discriminate |]. intros _. exists v. split; [exact Ef |].
+  intros i Hi. apply Hv. lia.
+Qed.
+
+Lemma upd_over_bot : forall (M : Type) (G : M -> ctree -> Prop) e o sm ofr (f : M -> option M)
+    same pad lindex uindex l cells,
+  oracle_sound o e ->
+  (forall a b c, G a c -> G (sm a b) c) -> (forall a b c, G b c -> G (sm a b) c) ->
+  (forall q c, leaves_sat (gamma_bit q) c -> G (ofr q) c) ->
+  eval_bound e (fst l) <= eval_bound e (fst lindex) ->
+  forall s v u,
+  (forall i, eval_bound e (fst l) <= i < eval_bound e (fst u) -> G v (cells i)) ->
+  segs_sat G (eval_bound e) (eval_bound e (fst u)) s cells ->
+  (forall i, segs_last (eval_bound e) (eval_bound e (fst u)) s <= i ->
+     leaves_sat (gamma_bit pad) (cells i)) ->
+  upd_over o sm ofr f same pad lindex uindex l v u s = TBBot ->
+  exists w, f w = None /\
+    forall i, eval_bound e (fst lindex) <= i < eval_bound e (fst uindex) -> G w (cells i).
+Proof.
+  intros M G e o sm ofr f same pad lindex uindex l cells Ho Hsl Hsr Hofr H1.
+  induction s as [|x t IH]; intros v u Hv Hs Hp; cbn [upd_over];
+    destruct (b_le o (fst uindex) (fst u)) eqn:EL.
+  - intros H. apply (b_le_sound o e _ _ Ho) in EL.
+    exact (upd_end_bot M G e o f same lindex uindex l v u [] cells H1 EL Hv H).
+  - destruct (ab_upper_bound (fun _ => o) u uindex) as [u'|] eqn:EU; [| discriminate].
+    intros H.
+    pose proof (ab_upper_bound_sound_l (fun _ => o) e _ _ _ Ho EU) as HU1.
+    pose proof (ab_upper_bound_sound_r (fun _ => o) e _ _ _ Ho EU) as HU2.
+    refine (upd_end_bot M G e o f same lindex uindex l _ u' [] cells H1 HU2 _ H).
+    intros i Hi. destruct (Z_lt_dec i (eval_bound e (fst u))) as [Hlt|Hge].
+    + apply Hsl. apply Hv. lia.
+    + apply Hsr. apply Hofr. apply Hp. simpl. lia.
+  - intros H. apply (b_le_sound o e _ _ Ho) in EL.
+    exact (upd_end_bot M G e o f same lindex uindex l v u (x :: t) cells H1 EL Hv H).
+  - intros H. destruct Hs as [B1 [B2 B3]]. simpl in Hp.
+    apply IH in H; [exact H | | exact B3 | exact Hp].
+    intros i Hi. destruct (Z_lt_dec i (eval_bound e (fst u))) as [Hlt|Hge].
+    + apply Hsl. apply Hv. lia.
+    + apply Hsr. apply B2. lia.
+Qed.
+
+Lemma upd_below_bot : forall (M : Type) (G : M -> ctree -> Prop) e o sm ofr (f : M -> option M)
+    same pad lindex uindex cells,
+  oracle_sound o e ->
+  (forall a b c, G a c -> G (sm a b) c) -> (forall a b c, G b c -> G (sm a b) c) ->
+  (forall q c, leaves_sat (gamma_bit q) c -> G (ofr q) c) ->
+  forall t l,
+  eval_bound e (fst l) <= eval_bound e (fst lindex) ->
+  segs_sat G (eval_bound e) (eval_bound e (fst l)) t cells ->
+  (forall i, segs_last (eval_bound e) (eval_bound e (fst l)) t <= i ->
+     leaves_sat (gamma_bit pad) (cells i)) ->
+  upd_below o sm ofr f same pad lindex uindex l t = TBBot ->
+  exists w, f w = None /\
+    forall i, eval_bound e (fst lindex) <= i < eval_bound e (fst uindex) -> G w (cells i).
+Proof.
+  intros M G e o sm ofr f same pad lindex uindex cells Ho Hsl Hsr Hofr.
+  induction t as [|x t IH]; intros l H1 Hs Hp; cbn [upd_below].
+  - intros H.
+    refine (upd_end_bot M G e o f same lindex uindex l _ uindex [] cells H1 _ _ H); [lia |].
+    intros i Hi. apply Hofr. apply Hp. simpl. lia.
+  - destruct Hs as [B1 [B2 B3]]. simpl in Hp.
+    destruct (b_ge o (fst lindex) (fst (snd x))) eqn:EG.
+    + destruct (upd_below o sm ofr f same pad lindex uindex (snd x) t) as [| |p] eqn:EB;
+        try discriminate.
+      intros _. apply (b_ge_sound o e _ _ Ho) in EG.
+      apply (IH (snd x)); [lia | exact B3 | exact Hp | exact EB].
+    + intros H.
+      exact (upd_over_bot M G e o sm ofr f same pad lindex uindex l cells Ho Hsl Hsr Hofr H1
+               t (fst x) (snd x) B2 B3 Hp H).
+Qed.
+
+Theorem seg_update_not_bot : forall (M : Type) (G : M -> ctree -> Prop) e o sm ofr limit
+    (f : M -> option M) same m lidx uidx cells,
+  oracle_sound o e ->
+  (forall a b c, G a c -> G (sm a b) c) -> (forall a b c, G b c -> G (sm a b) c) ->
+  (forall q c, leaves_sat (gamma_bit q) c -> G (ofr q) c) ->
+  sgm_sat G (eval_bound e) m cells ->
+  seg_update o sm ofr limit f same m lidx uidx = TBBot ->
+  exists w, f w = None /\
+    forall i, eval_bound e lidx <= i < eval_bound e uidx -> G w (cells i).
+Proof.
+  intros M G e o sm ofr limit f same m lidx uidx cells Ho Hsl Hsr Hofr Hm. unfold seg_update.
+  assert (Hm' : sgm_sat G (eval_bound e) (if same then m else seg_remove_empty o m) cells).
+  { destruct same; [exact Hm | apply seg_remove_empty_sound; assumption]. }
+  set (li := if same then ab_everlasting lidx else ab_birth lidx).
+  set (ui := if same then ab_everlasting uidx else ab_birth uidx).
+  assert (Hl : eval_bound e (fst li) = eval_bound e lidx) by (unfold li; destruct same; reflexivity).
+  assert (Hu : eval_bound e (fst ui) = eval_bound e uidx) by (unfold ui; destruct same; reflexivity).
+  clearbody li ui. revert Hm'. generalize (if same then m else seg_remove_empty o m).
+  intros mm [Hs Hp].
+  destruct (seg_update_core o sm ofr f same li ui mm) as [| |r0] eqn:EC; try discriminate.
+  intros _. rewrite <- Hl, <- Hu. unfold seg_update_core in EC.
+  destruct (b_ge o (fst li) (fst (sg_start mm))) eqn:EG.
+  - destruct (upd_below o sm ofr f same (sg_pad mm) li ui (sg_start mm) (sg_segs mm))
+      as [| |p] eqn:EB; try discriminate.
+    apply (b_ge_sound o e _ _ Ho) in EG.
+    apply (upd_below_bot M G e o sm ofr f same (sg_pad mm) li ui cells Ho Hsl Hsr Hofr
+             (sg_segs mm) (sg_start mm)); [lia | exact Hs | | exact EB].
+    intros i Hi. apply Hp. right. exact Hi.
+  - destruct (ab_lower_bound (fun _ => o) li (sg_start mm)) as [l0|] eqn:EL; [| discriminate].
+    destruct (upd_over o sm ofr f same (sg_pad mm) li ui l0 (ofr (sg_pad mm)) (sg_start mm)
+                (sg_segs mm)) as [| |p] eqn:EB; try discriminate.
+    pose proof (ab_lower_bound_sound_l (fun _ => o) e _ _ _ Ho EL) as HL1.
+    pose proof (ab_lower_bound_sound_r (fun _ => o) e _ _ _ Ho EL) as HL2.
+    apply (upd_over_bot M G e o sm ofr f same (sg_pad mm) li ui l0 cells Ho Hsl Hsr Hofr HL1
+             (sg_segs mm) (ofr (sg_pad mm)) (sg_start mm)); [| exact Hs | | exact EB].
+    + intros i Hi. apply Hofr. apply Hp. left. lia.
+    + intros i Hi. apply Hp. right. exact Hi.
+Qed.

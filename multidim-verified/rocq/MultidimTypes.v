@@ -921,27 +921,51 @@ Fixpoint cases_sat {M : Type} (G : M -> ctree -> Prop) (cases : list (valuation 
   | c :: q => G (snd c) t \/ cases_sat G q t
   end.
 
+(** The cells of a tree seen as an array and the fields of a tree seen as a
+    struct.  The memory tree carries no type, so a tree of another shape is
+    seen as an array (a struct) whose every cell (field) is the tree itself:
+    on the trees of the expected shape this is the usual meaning, and on the
+    other ones the abstract value claims nothing beyond its contents. *)
+Definition as_arr (t : ctree) : Z -> ctree :=
+  match t with
+  | CArr cells => cells
+  | _ => fun _ => t
+  end.
+
+Definition as_str (t : ctree) : field_id -> ctree :=
+  match t with
+  | CStruct f => f
+  | _ => fun _ => t
+  end.
+
+Lemma leaves_as_arr : forall (P : cval -> Prop) t i, leaves_sat P t -> leaves_sat P (as_arr t i).
+Proof. intros P t i H. destruct t; simpl in *; auto. Qed.
+
+Lemma leaves_of_as_arr : forall (P : cval -> Prop) t,
+  (forall i, leaves_sat P (as_arr t i)) -> leaves_sat P t.
+Proof. intros P t H. destruct t; simpl in *; try exact (H 0). exact H. Qed.
+
+Lemma leaves_as_str : forall (P : cval -> Prop) t fi, leaves_sat P t -> leaves_sat P (as_str t fi).
+Proof. intros P t fi H. destruct t; simpl in *; auto. Qed.
+
+Lemma leaves_of_as_str : forall (P : cval -> Prop) t,
+  (forall fi, leaves_sat P (as_str t fi)) -> leaves_sat P t.
+Proof. intros P t H. destruct t; simpl in *; try exact (H 0). exact H. Qed.
+
 Fixpoint gamma (e : env) (m : mem) (t : ctree) {struct m} : Prop :=
   match m with
   | MRaw b => leaves_sat (gamma_bit b) t
   | MScalar v _ => leaves_sat (gamma_mval v) t
   | MStruct _ pad flds =>
-    match t with
-    | CStruct f => forall fi, flds_sat (gamma e) (leaves_sat (gamma_bit pad)) flds fi (f fi)
-    | _ => False
-    end
+    forall fi, flds_sat (gamma e) (leaves_sat (gamma_bit pad)) flds fi (as_str t fi)
   | MDisj _ cases => cases_sat (gamma e) cases t
   | MUnion fi pad m' =>
     match t with
     | CUnion a t' r =>
       forall tg rg, uview a fi t' r tg rg -> gamma e m' tg /\ leaves_sat (gamma_bit pad) rg
-    | _ => False
+    | _ => gamma e m' t /\ leaves_sat (gamma_bit pad) t
     end
-  | MArray _ start segs pad =>
-    match t with
-    | CArr cells => seg_sat (gamma e) (eval_bound e) start segs pad cells
-    | _ => False
-    end
+  | MArray _ start segs pad => seg_sat (gamma e) (eval_bound e) start segs pad (as_arr t)
   end.
 
 Lemma flds_sat_find : forall (M : Type) (G : M -> ctree -> Prop) padP flds fi c,
@@ -1029,8 +1053,8 @@ Proof.
     using mem_ind'; intros t Hg; simpl in Hg.
   - exact Hg.
   - simpl. eapply leaves_sat_impl; [| exact Hg]. intros c. apply mv_to_bit_sound.
-  - destruct t as [| |f|]; try contradiction. simpl. intros fi.
-    specialize (Hg fi). revert Hg.
+  - apply leaves_of_as_str. intros fi.
+    specialize (Hg fi). revert Hg. generalize (as_str t fi). intros c.
     change (raw (MStruct ci pad flds))
       with (fold_right (fun fm acc => bit_join acc (raw (snd fm))) pad flds).
     induction flds as [|[k sub] q IHq]; simpl; intros Hg; [exact Hg |].
@@ -1048,12 +1072,14 @@ Proof.
     destruct (raw_cases_fold_sound _ (fun c => raw (snd c)) cases t
                 (ex_intro _ c (conj Hin Hraw))) as [b [Hb Hs]].
     rewrite Hb. exact Hs.
-  - destruct t as [| | |a t' r]; try contradiction.
+  - change (raw (MUnion fi pad m)) with (bit_join (raw m) pad).
+    destruct t as [v|cells0|f0|a t' r];
+      try (apply leaves_sat_join_r; exact (proj2 Hg)).
     destruct (Hg t' r (uview_self a fi t' r)) as [Hm Hr].
-    change (raw (MUnion fi pad m)) with (bit_join (raw m) pad). simpl. split.
+    simpl. split.
     + apply leaves_sat_join_l. apply IH. exact Hm.
     + apply leaves_sat_join_r. exact Hr.
-  - destruct t as [|cells| |]; try contradiction. simpl. intros i.
+  - apply leaves_of_as_arr. intros i. revert Hg. generalize (as_arr t). intros cells Hg.
     destruct Hg as [Hs Hp].
     change (raw (MArray cell start segs pad))
       with (fold_right (fun s acc => bit_join acc (raw (fst s))) pad segs).
