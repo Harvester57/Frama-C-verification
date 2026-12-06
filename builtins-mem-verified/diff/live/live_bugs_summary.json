@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "frama_c_version": "34.0~beta (Selenium)",
+  "total_defects": 8,
+  "reproduced_count": 8,
+  "all_reproduced": true,
+  "defects": [
+    {
+      "defect_id": "BMEM-01",
+      "bug_id": "bug_memset_imprecise_extra_oob_bottom",
+      "github_issue": 49,
+      "category": "soundness",
+      "upstream_location": "src/plugins/eva/domains/cvalue/builtins_memory.ml:290-296",
+      "exit_code": 0,
+      "reproduced": true,
+      "observed": "NON TERMINATING FUNCTION; 3/6 statements reached (50% coverage) when n=2 is valid C99"
+    },
+    {
+      "defect_id": "BMEM-02",
+      "bug_id": "bug_is_base_aligned_div_by_zero",
+      "github_issue": 50,
+      "category": "crash",
+      "upstream_location": "src/plugins/eva/domains/cvalue/builtins_memory.ml:584-585",
+      "exit_code": 125,
+      "reproduced": true,
+      "observed": "exit 125, Unexpected error (Division_by_zero) in is_aligned_by"
+    },
+    {
+      "defect_id": "BMEM-03",
+      "bug_id": "bug_string_read_exact_char_truncate",
+      "github_issue": 51,
+      "category": "soundness",
+      "upstream_location": "src/plugins/eva/domains/cvalue/builtins_string.ml:66-68",
+      "exit_code": 0,
+      "reproduced": true,
+      "observed": "res_strlen={0}, res_strnlen={0}, res_strchr={&a[2]}, res_memchr={&a[2]}; drops len=3 and &a[3]"
+    },
+    {
+      "defect_id": "BMEM-04",
+      "bug_id": "bug_string_return_pointer_null_overwrite",
+      "github_issue": 52,
+      "category": "soundness",
+      "upstream_location": "src/plugins/eva/domains/cvalue/builtins_string.ml:298",
+      "exit_code": 0,
+      "reproduced": true,
+      "observed": "res_strchr={0}, res_memchr={0}, __retres={0} with 0 alarms; erases 0x100 (256)"
+    },
+    {
+      "defect_id": "BMEM-05",
+      "bug_id": "bug_string_return_top_crash",
+      "github_issue": 53,
+      "category": "crash",
+      "upstream_location": "src/plugins/eva/domains/cvalue/builtins_string.ml:302-305,382-383",
+      "exit_code": 0,
+      "reproduced": true,
+      "observed": "strchr_v_top and wcschr_v_top raise uncaught Abstract_interp.Error_Top in return_top"
+    },
+    {
+      "defect_id": "BMEM-06",
+      "bug_id": "bug_vla_free_strong_on_weak_base",
+      "github_issue": 54,
+      "category": "soundness",
+      "upstream_location": "src/plugins/eva/domains/cvalue/builtins_malloc.ml:665",
+      "exit_code": 0,
+      "reproduced": true,
+      "observed": "v in ESCAPINGADDR, false invalid dangling_pointer alarm, dead code after helper(n)"
+    },
+    {
+      "defect_id": "BMEM-07",
+      "bug_id": "bug_realloc_imprecise_loses_data",
+      "github_issue": 55,
+      "category": "soundness",
+      "upstream_location": "src/plugins/eva/domains/cvalue/builtins_malloc.ml:806-810",
+      "exit_code": 0,
+      "reproduced": true,
+      "observed": "res={0}, __retres={0}, 13/15 statements reached (post-realloc success branch is dead code)"
+    },
+    {
+      "defect_id": "BMEM-08",
+      "bug_id": "bug_calloc_reallocarray_off_by_one_max_bytes",
+      "github_issue": 56,
+      "category": "crash_and_soundness",
+      "upstream_location": "src/plugins/eva/domains/cvalue/builtins_malloc.ml:502-503",
+      "exit_code": 125,
+      "exit_code_32": 0,
+      "reproduced": true,
+      "observed": "x86_64 exit 125 Cil.Not_representable; x86_32 -eva-no-alloc-returns-null yields is_null={0} with 0 warnings"
+    }
+  ]
+}

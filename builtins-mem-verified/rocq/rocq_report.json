@@ -1,0 +1,189 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 49.588,
+  "admitted_count": 0,
+  "zero_custom_axioms": true,
+  "zero_axioms_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "zarith_shim_identical_to_fval": true,
+  "exported_operations_count": 48,
+  "assumptions_checked": 148,
+  "closed_under_global_context_count": 148,
+  "stdlib_reals_only_count": 0,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "unexpected_axioms": [],
+  "theorem_count": 148,
+  "lemma_count": 273,
+  "total_proved_statements": 421,
+  "theorems_by_file": {
+    "BuiltinsMemTypes.v": 0,
+    "BuiltinsMemory.v": 20,
+    "BuiltinsString.v": 35,
+    "BuiltinsMalloc.v": 34,
+    "BuiltinsCompCertBridge.v": 43,
+    "BuiltinsMemApi.v": 0,
+    "NegativeWitnesses.v": 16,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "BuiltinsMemTypes.v": 63,
+    "BuiltinsMemory.v": 34,
+    "BuiltinsString.v": 55,
+    "BuiltinsMalloc.v": 82,
+    "BuiltinsCompCertBridge.v": 33,
+    "BuiltinsMemApi.v": 0,
+    "NegativeWitnesses.v": 6,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 14294,
+  "rocq_loc_by_file": {
+    "BuiltinsMemTypes.v": 1201,
+    "BuiltinsMemory.v": 2385,
+    "BuiltinsString.v": 2932,
+    "BuiltinsMalloc.v": 3879,
+    "BuiltinsCompCertBridge.v": 2640,
+    "BuiltinsMemApi.v": 213,
+    "NegativeWitnesses.v": 704,
+    "Extract.v": 340
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "extracted/builtins_mem_core_rocq.ml": 5157,
+    "extracted/builtins_mem_core_rocq.mli": 1253
+  },
+  "negative_witnesses": {
+    "bug_memset_imprecise_extra_oob_bottom": "refuted",
+    "bug_is_base_aligned_div_by_zero": "refuted",
+    "bug_string_read_exact_char_truncate": "refuted",
+    "bug_string_return_pointer_null_overwrite": "refuted",
+    "bug_string_return_top_crash": "refuted",
+    "bug_vla_free_strong_on_weak_base": "refuted",
+    "bug_realloc_imprecise_loses_data": "refuted",
+    "bug_calloc_reallocarray_off_by_one_max_bytes": "refuted"
+  },
+  "negative_witness_details": {
+    "bug_memset_imprecise_extra_oob_bottom": {
+      "github_issue": 49,
+      "refutations": [
+        "refute_buggy_memset_imprecise_extra_oob_bottom"
+      ],
+      "fixed_theorems": [
+        "fixed_memset_imprecise_extra_oob_bottom_satisfies_spec"
+      ]
+    },
+    "bug_is_base_aligned_div_by_zero": {
+      "github_issue": 50,
+      "refutations": [
+        "refute_buggy_is_base_aligned_div_by_zero"
+      ],
+      "fixed_theorems": [
+        "fixed_is_base_aligned_div_by_zero_satisfies_spec"
+      ]
+    },
+    "bug_string_read_exact_char_truncate": {
+      "github_issue": 51,
+      "refutations": [
+        "refute_buggy_string_read_exact_char_truncate"
+      ],
+      "fixed_theorems": [
+        "fixed_string_read_exact_char_truncate_satisfies_spec"
+      ]
+    },
+    "bug_string_return_pointer_null_overwrite": {
+      "github_issue": 52,
+      "refutations": [
+        "refute_buggy_string_return_pointer_null_overwrite"
+      ],
+      "fixed_theorems": [
+        "fixed_string_return_pointer_null_overwrite_satisfies_spec"
+      ]
+    },
+    "bug_string_return_top_crash": {
+      "github_issue": 53,
+      "refutations": [
+        "refute_buggy_string_return_top_crash"
+      ],
+      "fixed_theorems": [
+        "fixed_string_return_top_crash_satisfies_spec"
+      ]
+    },
+    "bug_vla_free_strong_on_weak_base": {
+      "github_issue": 54,
+      "refutations": [
+        "refute_buggy_vla_free_strong_on_weak_base"
+      ],
+      "fixed_theorems": [
+        "fixed_vla_free_strong_on_weak_base_satisfies_spec"
+      ]
+    },
+    "bug_realloc_imprecise_loses_data": {
+      "github_issue": 55,
+      "refutations": [
+        "refute_buggy_realloc_imprecise_loses_data"
+      ],
+      "fixed_theorems": [
+        "fixed_realloc_imprecise_loses_data_satisfies_spec"
+      ]
+    },
+    "bug_calloc_reallocarray_off_by_one_max_bytes": {
+      "github_issue": 56,
+      "refutations": [
+        "refute_buggy_calloc_reallocarray_off_by_one_max_bytes"
+      ],
+      "fixed_theorems": [
+        "fixed_calloc_reallocarray_off_by_one_max_bytes_satisfies_spec"
+      ]
+    }
+  },
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_memory_multiblock",
+    "upstream_reference": "coq-compcert 3.18 (compcert.common.Memory Mem.mem, compcert.common.Memdata, compcert.common.Values, compcert.lib.Integers)",
+    "operations_covered": [
+      "Mem.alloc",
+      "Mem.free",
+      "Mem.loadbytes",
+      "Mem.perm",
+      "Mem.storebytes",
+      "Mem.valid_access"
+    ],
+    "endiannesses_covered": [
+      "big_endian",
+      "little_endian"
+    ],
+    "bridge_theorem_count": 43,
+    "bridge_lemma_count": 33,
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [
+      "IvalVerified",
+      "FvalVerified",
+      "OffsetmapVerified",
+      "CvalueVerified",
+      "ModelVerified"
+    ],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "extracted_files": [
+    "extracted/builtins_mem_core_rocq.ml",
+    "extracted/builtins_mem_core_rocq.mli",
+    "zarith_shim.ml"
+  ]
+}
