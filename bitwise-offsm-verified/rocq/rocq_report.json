@@ -1,0 +1,239 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 46.58,
+  "admitted_count": 0,
+  "zero_custom_axioms": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "exported_operations_count": 63,
+  "assumptions_checked": 133,
+  "closed_under_global_context_count": 125,
+  "stdlib_reals_only_count": 7,
+  "stdlib_reals_and_compcert_count": 1,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "upstream_compcert_parameters": [
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem"
+  ],
+  "allowed_reals_theorems": [
+    "BitwiseCompCertBridge.bridge_float32_qnan_bits_sound",
+    "BitwiseCompCertBridge.bridge_sem_cast_i8_i32_unsigned",
+    "BitwiseOffsmApi.api_ov_strengthen_v_sound_int",
+    "NegativeWitnesses.fixed_shift_strengthen_satisfies_spec",
+    "OffsmValue.ov_float32_bits_to_offsm_sound",
+    "OffsmValue.ov_float64_bits_to_offsm_sound",
+    "OffsmValue.ov_strengthen_v_sound_int"
+  ],
+  "allowed_reals_compcert_theorems": [
+    "BitwiseCompCertBridge.bridge_clight_bitwise_and_assign_sound"
+  ],
+  "class_counts_by_file": {
+    "BitwiseTypes.v": {
+      "closed": 8,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "OffsmValue.v": {
+      "closed": 35,
+      "reals": 3,
+      "reals_compcert": 0
+    },
+    "OffsmDomain.v": {
+      "closed": 39,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "BitwiseOffsmApi.v": {
+      "closed": 14,
+      "reals": 1,
+      "reals_compcert": 0
+    },
+    "BitwiseCompCertBridge.v": {
+      "closed": 12,
+      "reals": 2,
+      "reals_compcert": 1
+    },
+    "NegativeWitnesses.v": {
+      "closed": 17,
+      "reals": 1,
+      "reals_compcert": 0
+    }
+  },
+  "unexpected_axioms": [],
+  "theorem_count": 133,
+  "lemma_count": 69,
+  "total_proved_statements": 202,
+  "theorems_by_file": {
+    "BitwiseTypes.v": 8,
+    "OffsmValue.v": 38,
+    "OffsmDomain.v": 39,
+    "BitwiseOffsmApi.v": 15,
+    "BitwiseCompCertBridge.v": 15,
+    "NegativeWitnesses.v": 18,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "BitwiseTypes.v": 12,
+    "OffsmValue.v": 31,
+    "OffsmDomain.v": 20,
+    "BitwiseOffsmApi.v": 0,
+    "BitwiseCompCertBridge.v": 5,
+    "NegativeWitnesses.v": 1,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 5621,
+  "rocq_loc_by_file": {
+    "BitwiseTypes.v": 301,
+    "OffsmValue.v": 2513,
+    "OffsmDomain.v": 1328,
+    "BitwiseOffsmApi.v": 290,
+    "BitwiseCompCertBridge.v": 535,
+    "NegativeWitnesses.v": 309,
+    "Extract.v": 345
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "extracted/bitwise_offsm_rocq.ml": 6752,
+    "extracted/bitwise_offsm_rocq.mli": 1386
+  },
+  "negative_witnesses": {
+    "bug_offsm_merge_list_negative_rem": "refuted",
+    "bug_offsm_read_bit_uninit_to_zero": "refuted",
+    "bug_offsm_cast_signed_uninit_botvalue": "refuted",
+    "bug_offsm_bnot_float_crash": "refuted",
+    "bug_offsm_merge_list_size_mismatch_crash": "refuted",
+    "bug_offsm_domain_store_top_size_crash": "refuted",
+    "bug_offsm_shift_cast_no_strengthen": "refuted",
+    "bug_offsm_domain_store_size0_garbled_dst": "refuted",
+    "bug_offsm_bool_cast_truncation": "refuted"
+  },
+  "negative_witness_details": {
+    "bug_offsm_merge_list_negative_rem": {
+      "diff_report_id": "offsm_merge_list_negative_rem",
+      "refutations": [
+        "refute_buggy_merge_list_negative_rem"
+      ],
+      "fixed_theorems": [
+        "fixed_merge_list_rem_satisfies_spec"
+      ]
+    },
+    "bug_offsm_read_bit_uninit_to_zero": {
+      "diff_report_id": "offsm_read_bit_uninit_to_zero",
+      "refutations": [
+        "refute_buggy_read_bit_uninit_to_zero"
+      ],
+      "fixed_theorems": [
+        "fixed_read_bit_satisfies_spec"
+      ]
+    },
+    "bug_offsm_cast_signed_uninit_botvalue": {
+      "diff_report_id": "offsm_cast_signed_uninit_botvalue",
+      "refutations": [
+        "refute_buggy_cast_signed_uninit_botvalue"
+      ],
+      "fixed_theorems": [
+        "fixed_cast_signed_uninit_satisfies_spec"
+      ]
+    },
+    "bug_offsm_bnot_float_crash": {
+      "diff_report_id": "offsm_bnot_float_crash",
+      "refutations": [
+        "refute_buggy_bnot_float_crash"
+      ],
+      "fixed_theorems": [
+        "fixed_bnot_float_satisfies_spec"
+      ]
+    },
+    "bug_offsm_merge_list_size_mismatch_crash": {
+      "diff_report_id": "offsm_merge_list_size_mismatch_crash",
+      "refutations": [
+        "refute_buggy_merge_list_size_mismatch_crash"
+      ],
+      "fixed_theorems": [
+        "fixed_merge_list_size_mismatch_satisfies_spec"
+      ]
+    },
+    "bug_offsm_domain_store_top_size_crash": {
+      "diff_report_id": "offsm_domain_store_top_size_crash",
+      "refutations": [
+        "refute_buggy_domain_store_top_size_crash"
+      ],
+      "fixed_theorems": [
+        "fixed_domain_store_top_size_satisfies_spec"
+      ]
+    },
+    "bug_offsm_shift_cast_no_strengthen": {
+      "diff_report_id": "offsm_shift_cast_no_strengthen",
+      "refutations": [
+        "refute_buggy_shift_cast_no_strengthen"
+      ],
+      "fixed_theorems": [
+        "fixed_shift_strengthen_satisfies_spec"
+      ]
+    },
+    "bug_offsm_domain_store_size0_garbled_dst": {
+      "diff_report_id": "offsm_domain_store_size0_garbled_dst",
+      "refutations": [
+        "refute_buggy_domain_store_size0_garbled_dst"
+      ],
+      "fixed_theorems": [
+        "fixed_domain_store_size0_garbled_satisfies_spec"
+      ]
+    },
+    "bug_offsm_bool_cast_truncation": {
+      "diff_report_id": "bug_offsm_bool_cast_truncation",
+      "refutations": [
+        "refute_buggy_bool_cast_truncation"
+      ],
+      "fixed_theorems": [
+        "fixed_bool_cast_satisfies_spec"
+      ]
+    }
+  },
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_bitwise_mem_clight",
+    "upstream_reference": "coq-compcert 3.18 (Integers, Floats, Values, Memdata, Memory, Ctypes, Cop, ClightBigstep)",
+    "operations_covered": [
+      "Mem.empty",
+      "Mem.store"
+    ],
+    "endiannesses_covered": [
+      "big_endian",
+      "little_endian"
+    ],
+    "bridge_theorem_count": 15,
+    "bridge_lemma_count": 5,
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [
+      "IvalVerified",
+      "FvalVerified",
+      "OffsetmapVerified",
+      "CvalueVerified",
+      "ModelVerified"
+    ],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "extracted_files": [
+    "extracted/bitwise_offsm_rocq.ml",
+    "extracted/bitwise_offsm_rocq.mli",
+    "zarith_shim.ml"
+  ]
+}
