@@ -8,7 +8,7 @@ From GaugesVerified Require Import
 
 (** ========================================================================= *)
 (** Axiom audit: 100% of the top-level theorems of the gauges files.         *)
-(** GaugesTypes (0), GaugesBounds (120), GaugesLattice (42), GaugesTransfer (37), GaugesApi (18), GaugesCompCertBridge (73) *)
+(** GaugesTypes (0), GaugesBounds (120), GaugesLattice (42), GaugesTransfer (37), GaugesApi (18), GaugesCompCertBridge (73), NegativeWitnesses (42) *)
 (** = 332 theorems.
     Classes: every theorem of the types, bounds, lattice, transfer and API
     files and the pure [Integers] theorems of the bridge must print

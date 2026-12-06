@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 62.179,
+  "build_time_seconds": 53.653,
   "gauges_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -721,9 +721,9 @@
     ],
     "documented_precondition_ids": [],
     "gauges_core": {
-      "available": false,
-      "status": "not available yet: rocq/extracted/gauges_core_rocq.ml does not exist",
-      "checks": 0,
+      "available": true,
+      "status": null,
+      "checks": 77581,
       "soundness_failures": 0,
       "crashes": 0,
       "failure_samples": 0
@@ -732,6 +732,7 @@
       "catalogued_defects": 2,
       "catalogued_defects_not_reproduced": 0,
       "crashes": 0,
+      "defined_reproducers_missed_by_gauges_core": 0,
       "failures_also_in_control_run": 0,
       "failures_not_in_control_run": 0
     },
@@ -742,6 +743,7 @@
       "framac_control_failure_samples",
       "framac_unexplained_samples",
       "gauges_core_failure_samples",
+      "gauges_core_upstream_variant_failure_samples",
       "known_bugs",
       "ocaml_version",
       "part_a_oracle",
@@ -757,9 +759,7 @@
       "status"
     ]
   },
-  "notes": [
-    "diff_report.json has no Gauges_core differential section yet (part_e_gauges_core.available = False)"
-  ],
+  "notes": [],
   "compcert_bridge": {
     "mode": "upstream_coq_compcert_3_18_clight_bigstep",
     "upstream_reference": "coq-compcert 3.18 (compcert.lib.Integers, compcert.common.Values, compcert.cfrontend.Clight, ClightBigstep, Cop, Ctypes)",

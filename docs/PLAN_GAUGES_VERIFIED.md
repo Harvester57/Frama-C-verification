@@ -1,8 +1,8 @@
 # Architecture & Verification Plan: Formally Verified `Gauges_core` (`gauges-verified/`)
 
-> **Status: IN PROGRESS (Phase 0 frozen)**
+> **Status: COMPLETED (Shipped in [`../gauges-verified/`](../gauges-verified/README.md))**
 >
-> This plan is rewritten as shipped and marked COMPLETED at the end of Phase 3.
+> Sections 0 to 2 are the plan as executed. Section 3 records the deviations from it and the shipped results, with figures from [`../gauges-verified/rocq/rocq_report.json`](../gauges-verified/rocq/rocq_report.json) and [`../gauges-verified/diff/diff_report.json`](../gauges-verified/diff/diff_report.json).
 
 ---
 
@@ -69,3 +69,59 @@
 - **Final gate:** `verify.sh`, all host gates across the eight domains, and the offline Docker integration suite.
 
 A live Frama-C defect is catalogued only when a live `frama-c -eva -eva-domains gauges` run or a direct call of the installed module contradicts the C oracle or crashes. Per Section 1 of [`../AGENTS.md`](../AGENTS.md) no upstream report is created in this repository.
+
+---
+
+## 3. Deviations and Results
+
+### 3.1 Deviations from the plan
+
+1. **Composition.** The dune stanza lists the four sibling theories as planned, but the `.v` files import only `IvalVerified` and `CvalueVerified`.
+2. **API size.** `GaugesApi.v` exports 92 operations. Six of them (`api_fits_in_type_upstream`, `api_gauge_from_state_upstream`, `api_translate_exp_upstream`, `api_assign_upstream`, `api_join_upstream`, `api_widen_upstream`) are faithful transcriptions of upstream code, added so that the probe can run them; they are not verified operations.
+3. **Three explicit pointer assumptions.** `GaugesTransfer.v` states A1 (offsets into a variable never overflow), A2 (absolute-address pointer arithmetic wraps at pointer width without alarm) and A3 (a pointer cast to a narrower integer is an unknown integer). The verified `g_fits_in_type` never skips the range check for a pointer type (A2) and refuses a pointer cast to a narrower integer (A3); the transcribed upstream function does neither, which is the subject of the two live defects.
+4. **Bridge scope.** The bridge covers integer temporaries and counted `Sloop` loops. Pointer arithmetic is not bridged, because CompCert's `Ptrofs.add` wraps and A1 says offsets do not. Memory-resident variables, calls, `switch`, `goto` and floats are not covered, there is no nested-loop instance, the theorems hold for terminating executions and claim nothing for `Out_return`, and the two example theorems are conditional on the temporary holding an integer at exit.
+5. **Negative-witness classes.** The class of an entry (`bug`, `design`, `precond`, `cand`) is a field of a `WITNESS` line, not part of a theorem name, so that an entry can be reclassified without touching a proof. Only entries confirmed live by the probe are of class `bug`.
+6. **Part E of the probe.** Sections 0 to 2 do not describe it: the probe registers the extracted code as two Eva domains through hand-written glue. The glue is trusted testing code: it canonicalises states and replaces a `None` join by a top state.
+7. **Oracle readings.** The oracle uses an `OBSERVE_BASE` extension for pointer offsets and a few readings of the contract of Section 1.4, listed in the header of the oracle file.
+8. **Build warning.** The build of the gauges theory emits one warning (`gauges_build_warning_count: 1`).
+
+### 3.2 Proof figures
+
+| File | Lines | Theorems | Lemmas |
+| :--- | ---: | ---: | ---: |
+| `GaugesTypes.v` | 661 | 0 | 7 |
+| `GaugesBounds.v` | 2,083 | 120 | 72 |
+| `GaugesLattice.v` | 1,544 | 42 | 51 |
+| `GaugesTransfer.v` | 2,090 | 37 | 65 |
+| `GaugesApi.v` | 440 | 18 | 0 |
+| `GaugesCompCertBridge.v` | 2,204 | 73 | 40 |
+| `NegativeWitnesses.v` | 833 | 42 | 5 |
+| `Extract.v` | 621 | 0 | 0 |
+| Total | `10,476` | `332` | `240` |
+
+`verify.sh` passes 6/6 gates. Of the `332` theorems, `305` are closed under the global context, `10` depend only on the 4 standard `Stdlib.Reals` axioms and `17` additionally on CompCert's `Events.external_functions_sem` and `Events.inline_assembly_sem`; all `27` are bridge theorems. There is no `Admitted` and no axiom of our own. The extraction has `2,235` lines and references 24 names of the Zarith shim.
+
+### 3.3 Differential figures
+
+- C99 oracle: `143` programs, `20,433` records, four-way agreement (the contract asked for at least `15,000`).
+- Live gauges domain on the oracle programs: `25,908` checks in 4 option sets, `0` failures.
+- Live gauges domain on `150` generated snippets: `149,512` checks in 14 option sets and as many in the control runs, `0` failures.
+- Extracted code as an Eva domain: `77,581` checks for the verified operations and as many for the upstream variants, `0` soundness failures, `0` crashes; per configuration `172` to `503` joins fell back to top in the glue.
+- Precision at the show points of the default run: against upstream's gauges domain the extracted domain is equal on `630` and `1,969` points, tighter on `1` and `4`, and less precise on `3` and `99` (oracle programs and snippets).
+
+### 3.4 Findings
+
+Live defects of Frama-C `34.0~beta` (2), listed for later packaging in the `frama-c` repository:
+
+- `bug_gauges_pointer_narrow_cast`, category `soundness`: a pointer cast to a narrower integer keeps the gauge of the pointer; a reachable branch is reported dead with `0` alarms.
+- `bug_gauges_absolute_pointer_wrap`, category `soundness_outside_iso_c`: with `-warn-unsigned-overflow` the range check is skipped for pointer arithmetic. The reproducer is undefined behaviour in ISO C (arithmetic on an absolute address, reported by the sanitizer); the result is unsound only with respect to Eva's own wrapping semantics for absolute addresses.
+
+Model-level findings, proved on the transcription only and never shown reachable from a C program (5): `design_join_iterations_swap`, `design_messy_join`, `design_gauge_from_state_truncation`, `design_bounds_delta_not_pointwise`, `design_mul_ct_zero_imprecise`.
+
+Documented preconditions (3): `precond_backward_loop_distinct_ids`, `precond_store_gauge_precise_coeff`, `precond_empty_loop_stack`.
+
+The probe also records 8 rejected candidates; some of the rejections rest on manual container runs that `run_diff.sh` does not replay. Details are in [`../gauges-verified/README.md`](../gauges-verified/README.md).
+
+### 3.5 Limitations
+
+The limits of the model, of the bridge and of the evidence are listed in [`../gauges-verified/README.md`](../gauges-verified/README.md) and [`../gauges-verified/TCB_AUDIT.md`](../gauges-verified/TCB_AUDIT.md). In short: the model is a transcription compared with upstream by testing; the pointer cases rest on A1 to A3; the bridge is a fragment; and the domain is not wired into Eva.
