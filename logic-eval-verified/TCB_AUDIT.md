@@ -56,7 +56,7 @@ The 4 axioms are `ClassicalDedekindReals.sig_forall_dec`, `ClassicalDedekindReal
 - `mem_view nb M` reads a CompCert memory as the model's concrete memory: only cells at offsets that are multiples of 4, loaded with chunk `Mint32`, in blocks older than `nb`. Other chunks, pointers stored in memory and unaligned accesses are not visible through it.
 - `match_validity env M` is a hypothesis, not a theorem: it says that a range the model's base validity declares valid has the corresponding CompCert permission. The bridge theorems about `\valid` hold under it. Nothing in this stage derives it from an allocation history.
 
-`bridge_contract_transfer` is stated for a statement that satisfies its contract (`stmt_satisfies`), and `bridge_example_store_satisfies` proves that hypothesis for the Clight statement `*p = 7`. The bridge does not prove that an arbitrary function satisfies its contract.
+`bridge_contract_transfer` is stated for a statement that satisfies its contract (`stmt_satisfies`), and `bridge_example_store_satisfies` proves that hypothesis for the Clight statement `*p = 7`. The bridge does not prove that an arbitrary function satisfies its contract. `bridge_annot_after_stmt` names `exec_stmt` in its statement but its proof does not use that premise: it restates the model-level soundness of annotations on the memory view of a final state. The results that depend on the execution are `bridge_contract_transfer` and the two theorems on `*p = 7`.
 
 ### 1.6 Negative witnesses
 
