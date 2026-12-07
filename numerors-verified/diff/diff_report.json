@@ -1,0 +1,515 @@
+{
+ "exit_codes": {
+  "live": 0,
+  "oracle": 0,
+  "probe": 0,
+  "snippets": 0
+ },
+ "frama_c_version": "34.0~beta (Selenium)",
+ "part_a_c99_mpfr_oracle": {
+  "builds": [
+   "gcc -O0",
+   "gcc -O2",
+   "clang -O0",
+   "clang -O2"
+  ],
+  "byte_identical": true,
+  "concrete_results": 8000,
+  "flags": "-std=c99 -Wall -Wextra -Werror -ffp-contract=off -lmpfr -lgmp -lm",
+  "lines": 8012,
+  "premises_hold": true,
+  "true_errors": {
+   "sqrt_absolute_scale_true_error": "-4.1133308564811346e-14"
+  },
+  "witness_premises": {
+   "bug_backward_compare_on_reals": 0,
+   "bug_cast_singleton_real_rounding": 0,
+   "bug_double_interval_real_bounds": 0,
+   "bug_elementary_log2_zero": 0,
+   "bug_int_to_float_cast_exact": 0,
+   "bug_pow2_scaling_underflow": 0,
+   "bug_represents_double_rounding": 0,
+   "bug_sqrt_absolute_scale": 0,
+   "bug_sterbenz_zero_endpoint": 0,
+   "eft_vs_mpfr_mismatches": 0
+  }
+ },
+ "part_b_live_reproducers": {
+  "all_reproduced": true,
+  "cases": [
+   {
+    "control_ok": true,
+    "exit_code": 125,
+    "expected_reproduced": true,
+    "id": "live_elementary_log2_zero",
+    "issue": 130,
+    "kind": "crash",
+    "passed": true,
+    "reproduced": true
+   },
+   {
+    "control_ok": true,
+    "control_parsed": {
+     "c": {
+      "Absolute": [
+       0.0,
+       0.0
+      ],
+      "Real": [
+       1.5,
+       1.5
+      ],
+      "Relative": [
+       0.0,
+       0.0
+      ],
+      "cvalue": [
+       1.5,
+       1.5
+      ]
+     }
+    },
+    "expected_reproduced": true,
+    "id": "live_pow2_scaling_underflow",
+    "issue": 131,
+    "kind": "float_outside",
+    "parsed": {
+     "w": {
+      "Absolute": [
+       0.0,
+       0.0
+      ],
+      "Real": [
+       1.90734863281e-06,
+       1.90734863281e-06
+      ],
+      "Relative": [
+       0.0,
+       0.0
+      ],
+      "cvalue": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "passed": true,
+    "reproduced": true
+   },
+   {
+    "control_ok": true,
+    "expected_reproduced": true,
+    "id": "live_backward_compare_on_reals",
+    "issue": 132,
+    "kind": "dead_branch",
+    "passed": true,
+    "reproduced": true
+   },
+   {
+    "control_ok": true,
+    "expected_reproduced": true,
+    "id": "live_backward_compare_on_reals_ne",
+    "issue": 132,
+    "kind": "dead_branch",
+    "passed": true,
+    "reproduced": true
+   },
+   {
+    "control_ok": true,
+    "control_parsed": {
+     "g": {
+      "Absolute": [
+       0.0,
+       0.0
+      ],
+      "Real": [
+       16777216.0,
+       16777216.0
+      ],
+      "Relative": [
+       0.0,
+       0.0
+      ],
+      "cvalue": [
+       16777216.0,
+       16777216.0
+      ]
+     }
+    },
+    "expected_reproduced": true,
+    "id": "live_int_to_float_cast_exact",
+    "issue": 133,
+    "kind": "float_outside",
+    "parsed": {
+     "f": {
+      "Absolute": [
+       0.0,
+       0.0
+      ],
+      "Real": [
+       16777217.0,
+       16777217.0
+      ],
+      "Relative": [
+       0.0,
+       0.0
+      ],
+      "cvalue": [
+       16777216.0,
+       16777216.0
+      ]
+     }
+    },
+    "passed": true,
+    "reproduced": true
+   },
+   {
+    "control_ok": true,
+    "exit_code": 124,
+    "expected_reproduced": true,
+    "id": "live_sqrt_infinite_bound_hang",
+    "issue": 134,
+    "kind": "hang",
+    "passed": true,
+    "reproduced": true
+   },
+   {
+    "control_ok": true,
+    "exit_code": 124,
+    "expected_reproduced": true,
+    "id": "live_sqrt_relative_top_hang",
+    "issue": 134,
+    "kind": "hang",
+    "passed": true,
+    "reproduced": true
+   },
+   {
+    "absolute_both": [
+     -4.11334273942e-14,
+     -4.11332105538e-14
+    ],
+    "absolute_none": [
+     -4.12417391912e-17,
+     -4.10248987567e-17
+    ],
+    "control_ok": true,
+    "expected_reproduced": true,
+    "id": "live_sqrt_absolute_scale",
+    "issue": 135,
+    "kind": "abs_excludes",
+    "passed": true,
+    "reproduced": true,
+    "true_error": -4.1133308564811346e-14
+   },
+   {
+    "control_ok": true,
+    "control_parsed": {
+     "y": {
+      "Absolute": [
+       0.0,
+       0.0
+      ],
+      "Real": [
+       0.0,
+       0.5
+      ],
+      "Relative": [
+       0.0,
+       0.0
+      ],
+      "cvalue": [
+       -0.0,
+       0.5
+      ]
+     }
+    },
+    "expected_reproduced": true,
+    "id": "live_double_interval_real_bounds",
+    "issue": 136,
+    "kind": "float_outside",
+    "parsed": {
+     "x": {
+      "Absolute": [
+       0.0,
+       0.0
+      ],
+      "Real": [
+       0.0,
+       0.1
+      ],
+      "Relative": [
+       0.0,
+       0.0
+      ],
+      "cvalue": [
+       -0.0,
+       0.10000000149
+      ]
+     }
+    },
+    "passed": true,
+    "reproduced": true
+   },
+   {
+    "control_ok": true,
+    "control_parsed": {
+     "c": {
+      "Absolute": [
+       0.0,
+       0.0
+      ],
+      "Real": [
+       1.5,
+       1.5
+      ],
+      "Relative": [
+       0.0,
+       0.0
+      ],
+      "cvalue": [
+       1.5,
+       1.5
+      ]
+     },
+     "h": {
+      "Absolute": [
+       -5.96046447754e-08,
+       -5.96046447754e-08
+      ],
+      "Real": [
+       1.0000000596,
+       1.0000000596
+      ],
+      "Relative": [
+       -5.96046412227e-08,
+       -5.96046412227e-08
+      ],
+      "cvalue": [
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "expected_reproduced": true,
+    "id": "live_represents_double_rounding",
+    "issue": 137,
+    "kind": "float_outside",
+    "parsed": {
+     "f": {
+      "Absolute": [
+       -5.96046447754e-08,
+       -5.96046447754e-08
+      ],
+      "Real": [
+       1.0000000596,
+       1.0000000596
+      ],
+      "Relative": [
+       -5.96046412227e-08,
+       -5.96046412227e-08
+      ],
+      "cvalue": [
+       1.00000011921,
+       1.00000011921
+      ]
+     }
+    },
+    "passed": true,
+    "reproduced": true
+   },
+   {
+    "control_ok": true,
+    "control_parsed": {
+     "c": {
+      "Absolute": [
+       0.0,
+       0.0
+      ],
+      "Real": [
+       0.5,
+       0.5
+      ],
+      "Relative": [
+       0.0,
+       0.0
+      ],
+      "cvalue": [
+       0.5,
+       0.5
+      ]
+     }
+    },
+    "expected_reproduced": true,
+    "id": "live_cast_singleton_real_rounding",
+    "issue": 138,
+    "kind": "float_outside",
+    "parsed": {
+     "h": {
+      "Absolute": [
+       9.31322574615e-11,
+       9.31322574615e-11
+      ],
+      "Real": [
+       0.00625,
+       0.00625
+      ],
+      "Relative": [
+       1.49011611938e-08,
+       1.49011611938e-08
+      ],
+      "cvalue": [
+       0.00625000149012,
+       0.00625000149012
+      ]
+     }
+    },
+    "passed": true,
+    "reproduced": true
+   },
+   {
+    "absolute": [
+     -4.4408920985e-16,
+     4.4408920985e-16
+    ],
+    "control_ok": true,
+    "expected_reproduced": false,
+    "id": "live_sterbenz_zero_endpoint",
+    "issue": 139,
+    "kind": "zero_error_claimed",
+    "passed": true,
+    "reproduced": false
+   }
+  ],
+  "frama_c_version": "34.0~beta (Selenium)",
+  "target": "beta"
+ },
+ "part_c_seeded_snippets": {
+  "failures": [],
+  "framac_crashes": 0,
+  "framac_soundness_failures": 0,
+  "known_violations": 6,
+  "programs": 40,
+  "seed": 42,
+  "top_values": 0,
+  "variables_checked": 251
+ },
+ "part_d_e_direct_and_extraction": {
+  "checks": [
+   {
+    "detail": "Rational.log2 0 raises Invalid_argument",
+    "name": "D1_rational_log2_zero_raises",
+    "ok": true
+   },
+   {
+    "detail": "IEEE754.Make.( * ): fl(1e-400) * 3.0 raises Invalid_argument",
+    "name": "D1_upstream_mul_crashes_on_zero_float_interval",
+    "ok": true
+   },
+   {
+    "detail": "extracted mul keeps the propagated error -3e-400, elementary error 0",
+    "name": "E1_extracted_mul_zero_error",
+    "ok": true
+   },
+   {
+    "detail": "lower^2 <= q <= upper^2",
+    "name": "D2_upstream_sqrt_sound",
+    "ok": true
+   },
+   {
+    "detail": "lower^2 <= q <= upper^2, width <= 1e-32",
+    "name": "E2_extracted_sqrt_sound_and_precise",
+    "ok": true
+   },
+   {
+    "detail": "sampled points",
+    "name": "D3_upstream_field_interval_sound",
+    "ok": true
+   },
+   {
+    "detail": "sampled points",
+    "name": "E3_extracted_field_interval_sound",
+    "ok": true
+   },
+   {
+    "detail": "bottom iff bottom",
+    "name": "D3_narrow_agrees",
+    "ok": true
+   },
+   {
+    "detail": "binary64 operands in [2^-20, 2^20], interaction both",
+    "name": "D4_upstream_ieee754_sound_on_singletons",
+    "ok": true
+   },
+   {
+    "detail": "same cases on the extraction",
+    "name": "E4_extracted_value_sound_on_singletons",
+    "ok": true
+   },
+   {
+    "detail": "upstream absolute excludes the rounding error 2^-1075",
+    "name": "D5_pow2_scaling_underflow_reproduced",
+    "ok": true
+   },
+   {
+    "detail": "extracted contains it",
+    "name": "E5_pow2_scaling_underflow_fixed",
+    "ok": true
+   },
+   {
+    "detail": "upstream backward_binop Gt false gives Bottom",
+    "name": "D5_backward_compare_on_reals_reproduced",
+    "ok": true
+   },
+   {
+    "detail": "extracted keeps the pair",
+    "name": "E5_backward_compare_on_reals_fixed",
+    "ok": true
+   },
+   {
+    "detail": "upstream (none) absolute excludes 3/4 - 1/4",
+    "name": "D5_sqrt_absolute_scale_reproduced",
+    "ok": true
+   },
+   {
+    "detail": "extracted contains 1/2",
+    "name": "E5_sqrt_absolute_scale_fixed",
+    "ok": true
+   },
+   {
+    "detail": "upstream absolute excludes g - 1/160",
+    "name": "D5_cast_singleton_real_rounding_reproduced",
+    "ok": true
+   },
+   {
+    "detail": "extracted contains it",
+    "name": "E5_cast_singleton_real_rounding_fixed",
+    "ok": true
+   },
+   {
+    "detail": "34.0~beta keeps a non-zero error (the master regression is checked live)",
+    "name": "D5_sterbenz_zero_endpoint_control_beta",
+    "ok": true
+   },
+   {
+    "detail": "not exact",
+    "name": "E5_sterbenz_zero_endpoint_fixed",
+    "ok": true
+   }
+  ],
+  "counters": {
+   "D2_cases": 300,
+   "D3_cases": 3000,
+   "D3_equal_add": 3000,
+   "D3_equal_div": 3000,
+   "D3_equal_join_l": 3000,
+   "D3_equal_mul": 3000,
+   "D3_equal_sub": 3000,
+   "D4_cases": 3000
+  },
+  "passed": true,
+  "random_cases": 3000,
+  "seed": 42
+ },
+ "passed": true,
+ "schema_version": 1
+}
