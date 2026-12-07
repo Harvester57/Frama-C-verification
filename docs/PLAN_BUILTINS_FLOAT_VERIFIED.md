@@ -40,11 +40,11 @@ Under [builtins-float-verified/diff/](../builtins-float-verified/diff/): C99 ora
 | `bug_ieee754_exactness_on_reals` | [#109](https://github.com/Harvester57/Frama-C-verification/issues/109) | Soundness (Numerors) |
 | `bug_watch_outside_fatal` | [#110](https://github.com/Harvester57/Frama-C-verification/issues/110) | Crash (user input reported as internal fatal) |
 
-Hunted without a defect: signed zeros in `sqrt`, `atan2`, `fmod`, `floor`/`ceil`/`trunc`/`round`; subnormals; `binary32` versus `binary64` (all oracle points of every `f` function); `fmod(x, 0)`, `fmod(inf, y)`; `sin`/`cos` of `1e20` and near `pi/2`; inverted and NaN bounds of the interval builtins (preconditions reject them); `make_unknown` out of bounds, on `const` and on imprecise pointers; `split` with `-eva-slevel` on integers, pointers, floats and partially initialized values; pointer, garbled and bottom arguments of the float builtins.
+Hunted without a defect: ulp-level monotonicity of the libm (3.2M adjacent pairs); signed zeros in `sqrt`, `atan2`, `fmod`, `floor`/`ceil`/`trunc`/`round`; subnormals; `binary32` versus `binary64` (all oracle points of every `f` function); `fmod(x, 0)`, `fmod(inf, y)`; `sin`/`cos` of `1e20` and near `pi/2`; inverted and NaN bounds of the interval builtins (preconditions reject them); `make_unknown` out of bounds, on `const` and on imprecise pointers; `split` with `-eva-slevel` on integers, pointers, floats and partially initialized values; pointer, garbled and bottom arguments of the float builtins.
 
 ## 5. Exit Gates
 
-- [x] `rocq/verify.sh`: 6 gates, `0` Admitted, `0` custom axioms, `Print Assumptions` on every `Theorem` (`66`), clean extraction byte-identical to the committed files.
+- [x] `rocq/verify.sh`: 6 gates, `0` Admitted, `0` custom axioms, `Print Assumptions` on every `Theorem` (`72`), clean extraction byte-identical to the committed files.
 - [x] `diff/run_diff.sh`: 5 parts, `passed: true` in [diff_report.json](../builtins-float-verified/diff/diff_report.json).
 - [x] [README.md](../builtins-float-verified/README.md), [TCB_AUDIT.md](../builtins-float-verified/TCB_AUDIT.md), [test_builtins_float_verified.py](../builtins-float-verified/tests/test_builtins_float_verified.py) passing `pytest`, `ruff check`, `ruff format --check`, `mypy`.
 - [x] No edits outside `builtins-float-verified/` and this plan.

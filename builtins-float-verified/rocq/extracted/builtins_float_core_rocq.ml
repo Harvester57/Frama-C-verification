@@ -925,6 +925,25 @@ type fcontract =
 | FC_Alarm
 | FC_Result of fval
 
+(** val flt_ieee_le : Zarith_shim.z -> Zarith_shim.z -> flt -> flt -> bool **)
+
+let flt_ieee_le prec emax x y =
+  (&&)
+    ((&&) (negb ((fun _ _ -> Float_shim.f_is_nan) prec emax x))
+      (negb ((fun _ _ -> Float_shim.f_is_nan) prec emax y)))
+    ((||) (flt_leb prec emax x y)
+      ((&&) (is_zero_flt prec emax x) (is_zero_flt prec emax y)))
+
+(** val widen_zero_lo : Zarith_shim.z -> Zarith_shim.z -> flt -> flt **)
+
+let widen_zero_lo prec emax x =
+  if is_zero_flt prec emax x then flt_neg_zero prec emax else x
+
+(** val widen_zero_hi : Zarith_shim.z -> Zarith_shim.z -> flt -> flt **)
+
+let widen_zero_hi prec emax x =
+  if is_zero_flt prec emax x then flt_pos_zero prec emax else x
+
 (** val float_interval_contract :
     Zarith_shim.z -> Zarith_shim.z -> flt -> flt -> fcontract **)
 
@@ -933,8 +952,9 @@ let float_interval_contract prec emax mn mx =
        ((fun _ _ -> Float_shim.f_is_nan) prec emax mx)
   then FC_Result (FItv ((flt_neg_inf prec emax), (flt_pos_inf prec emax),
          true))
-  else if flt_leb prec emax mn mx
-       then FC_Result (FItv (mn, mx, false))
+  else if flt_ieee_le prec emax mn mx
+       then FC_Result (FItv ((widen_zero_lo prec emax mn),
+              (widen_zero_hi prec emax mx), false))
        else FC_Alarm
 
 type fl = flt

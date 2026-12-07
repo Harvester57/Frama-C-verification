@@ -6,6 +6,7 @@
  },
  "part_a_c99_oracle": {
   "annex_f_premises": {
+   "adjacent_monotone": 0,
    "atan2_pi_up_range": 0,
    "cos_sin_range": 0,
    "cosf_sinf_range": 0,
@@ -30,7 +31,7 @@
   ],
   "byte_identical": true,
   "concrete_results": 8802,
-  "lines": 8815,
+  "lines": 8824,
   "premises_hold": true
  },
  "part_b_live_reproducers": {
@@ -230,6 +231,7 @@
  "part_d_e_direct_and_extraction": {
   "frama_c": "34.0~beta",
   "oracle_premises": {
+   "adjacent_monotone": 0,
    "atan2_pi_up_range": 0,
    "cos_sin_range": 0,
    "cosf_sinf_range": 0,
@@ -940,9 +942,41 @@
    "rocq_unsound": 0,
    "samples": 3533017
   },
+  "part_e_other_operations": {
+   "float_interval_contract": {
+    "checks": 3522,
+    "failure_samples": [],
+    "failures": 0,
+    "live_differences": 0
+   },
+   "next_prev_float": {
+    "checks": 8096,
+    "failure_samples": [],
+    "failures": 0,
+    "live_differences": 37
+   },
+   "remove_special": {
+    "checks": 75895,
+    "failure_samples": [],
+    "failures": 0,
+    "live_differences": 0
+   },
+   "split": {
+    "checks": 35567,
+    "failure_samples": [],
+    "failures": 0,
+    "live_differences": 0
+   },
+   "watch_min_max": {
+    "checks": 1804,
+    "failure_samples": [],
+    "failures": 0,
+    "live_differences": 0
+   }
+  },
   "passed": true,
   "random_cases": 4000,
-  "seconds": 0.473,
+  "seconds": 0.394,
   "seed": 42
  },
  "passed": true,

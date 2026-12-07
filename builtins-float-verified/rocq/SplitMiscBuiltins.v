@@ -216,7 +216,10 @@ Proof. intros mn mx H. unfold interval_contract. rewrite (proj2 (Z.leb_gt mn mx)
 (** [Frama_C_float_interval] / [Frama_C_double_interval]: behaviors [finite]
     and [infinite_not_nan] both require [min <= max] and ensure a non-NaN
     result in [min, max]; with a NaN bound no behavior applies and the result
-    is unconstrained. *)
+    is unconstrained.  The ACSL comparisons are IEEE comparisons, where
+    -0 = +0, while the abstract value uses the total order (-0 < +0): the
+    precondition is decided in the IEEE order and the zero bounds are widened
+    to both zeros. *)
 Inductive fcontract (prec emax : Z) : Type :=
 | FC_Alarm : fcontract prec emax
 | FC_Result : fval prec emax -> fcontract prec emax.
@@ -224,37 +227,86 @@ Inductive fcontract (prec emax : Z) : Type :=
 Arguments FC_Alarm {prec emax}.
 Arguments FC_Result {prec emax} _.
 
-Definition float_interval_contract (prec emax : Z) (mn mx : flt prec emax) : fcontract prec emax :=
-  if flt_is_nan prec emax mn || flt_is_nan prec emax mx then FC_Result (FvalSpec.top prec emax)
-  else if flt_leb prec emax mn mx then FC_Result (FItv mn mx false)
-  else FC_Alarm.
+(** IEEE [<=] on binary floats: false on NaN; otherwise the total order, or
+    two zeros (which compare equal in IEEE). *)
+Definition flt_ieee_le (prec emax : Z) (x y : flt prec emax) : bool :=
+  negb (flt_is_nan prec emax x) && negb (flt_is_nan prec emax y) &&
+  (flt_leb prec emax x y || (is_zero_flt prec emax x && is_zero_flt prec emax y)).
 
-(** The contract compares with the ACSL (IEEE) order, where -0 = +0; the
-    abstract result uses the total order, so the zero bounds are widened. *)
 Definition widen_zero_lo (prec emax : Z) (x : flt prec emax) : flt prec emax :=
   if is_zero_flt prec emax x then flt_neg_zero prec emax else x.
 
 Definition widen_zero_hi (prec emax : Z) (x : flt prec emax) : flt prec emax :=
   if is_zero_flt prec emax x then flt_pos_zero prec emax else x.
 
-Definition float_interval_contract_ieee (prec emax : Z) (mn mx : flt prec emax) : fcontract prec emax :=
-  match float_interval_contract prec emax mn mx with
-  | FC_Result (FItv lo hi n) =>
-      FC_Result (FItv (widen_zero_lo prec emax lo) (widen_zero_hi prec emax hi) n)
-  | r => r
-  end.
+Definition float_interval_contract (prec emax : Z) (mn mx : flt prec emax) : fcontract prec emax :=
+  if flt_is_nan prec emax mn || flt_is_nan prec emax mx then FC_Result (FvalSpec.top prec emax)
+  else if flt_ieee_le prec emax mn mx
+  then FC_Result (FItv (widen_zero_lo prec emax mn) (widen_zero_hi prec emax mx) false)
+  else FC_Alarm.
 
+(** The IEEE order on numbers, in ranks: equal zeros, or the total order. *)
+Lemma ieee_le_rank : forall prec emax (x y : flt prec emax),
+  1 < prec -> prec < emax ->
+  flt_is_nan prec emax x = false -> flt_is_nan prec emax y = false ->
+  flt_ieee_le prec emax x y = true <->
+  (((flt_rank prec emax x = 0 \/ flt_rank prec emax x = 1) /\
+    (flt_rank prec emax y = 0 \/ flt_rank prec emax y = 1)) \/
+   flt_rank prec emax x <= flt_rank prec emax y).
+Proof.
+  intros prec emax x y Hp Hm Hx Hy.
+  unfold flt_ieee_le. rewrite Hx, Hy, flt_leb_rank, !rank_is_zero by assumption. simpl.
+  destruct (Z.leb_spec (flt_rank prec emax x) (flt_rank prec emax y));
+  destruct (Z.eqb_spec (flt_rank prec emax x) 1); destruct (Z.eqb_spec (flt_rank prec emax x) 0);
+  destruct (Z.eqb_spec (flt_rank prec emax y) 1); destruct (Z.eqb_spec (flt_rank prec emax y) 0);
+  simpl; split; intro Hc; try discriminate; try reflexivity; try lia;
+  destruct Hc as [[[? | ?] [? | ?]] | ?]; lia.
+Qed.
+
+Lemma ieee_le_not_nan_l : forall prec emax (x y : flt prec emax),
+  flt_ieee_le prec emax x y = true -> flt_is_nan prec emax x = false.
+Proof.
+  intros prec emax x y H. unfold flt_ieee_le in H.
+  destruct (flt_is_nan prec emax x); [discriminate | reflexivity].
+Qed.
+
+Lemma ieee_le_not_nan_r : forall prec emax (x y : flt prec emax),
+  flt_ieee_le prec emax x y = true -> flt_is_nan prec emax y = false.
+Proof.
+  intros prec emax x y H. unfold flt_ieee_le in H.
+  destruct (flt_is_nan prec emax y); [rewrite andb_false_r in H; discriminate | reflexivity].
+Qed.
+
+(** On numbers, [flt_ieee_le] is the IEEE-754 comparison of Flocq
+    ([Bcompare], through FvalVerified [flt_rel_eval]) on the two orderings
+    it can disagree with the total order: the zeros. *)
+Theorem flt_ieee_le_zeros : forall prec emax,
+  flt_ieee_le prec emax (flt_pos_zero prec emax) (flt_neg_zero prec emax) = true /\
+  flt_rel_eval prec emax Le (flt_pos_zero prec emax) (flt_neg_zero prec emax) = true /\
+  flt_leb prec emax (flt_pos_zero prec emax) (flt_neg_zero prec emax) = false.
+Proof. intros. repeat split. Qed.
+
+(** Every result allowed by the contract ([min <= \result <= max] in IEEE
+    order, [\result] not NaN) is in the abstract result. *)
 Theorem float_interval_contract_sound : forall prec emax (mn mx r : flt prec emax),
   1 < prec -> prec < emax ->
   flt_is_nan prec emax r = false ->
-  flt_le mn r -> flt_le r mx ->
+  flt_ieee_le prec emax mn r = true -> flt_ieee_le prec emax r mx = true ->
   exists v, float_interval_contract prec emax mn mx = FC_Result v /\ gamma v r.
 Proof.
-  intros prec emax mn mx r Hp Hm Hr H1 H2. unfold float_interval_contract.
-  rewrite (flt_le_nan_l _ _ _ _ H1), (flt_le_nan_r _ _ _ _ H2). simpl.
-  rewrite (proj2 (flt_leb_le prec emax mn mx Hp Hm (flt_le_nan_l _ _ _ _ H1) (flt_le_nan_r _ _ _ _ H2))
-             (flt_le_trans prec emax mn r mx Hp Hm H1 H2)).
-  exists (FItv mn mx false). split; [reflexivity |]. unfold gamma. rewrite Hr. split; assumption.
+  intros prec emax mn mx r Hp Hm Hr H1 H2.
+  pose proof (ieee_le_not_nan_l _ _ _ _ H1) as Hn1. pose proof (ieee_le_not_nan_r _ _ _ _ H2) as Hn2.
+  apply (ieee_le_rank prec emax mn r Hp Hm Hn1 Hr) in H1.
+  apply (ieee_le_rank prec emax r mx Hp Hm Hr Hn2) in H2.
+  assert (H12 : flt_ieee_le prec emax mn mx = true)
+    by (apply (ieee_le_rank prec emax mn mx Hp Hm Hn1 Hn2); lia).
+  unfold float_interval_contract. rewrite Hn1, Hn2, H12. simpl.
+  eexists. split; [reflexivity |].
+  unfold gamma. rewrite Hr. unfold widen_zero_lo, widen_zero_hi. rewrite !rank_is_zero by assumption.
+  destruct (Z.eqb_spec (flt_rank prec emax mn) 1); destruct (Z.eqb_spec (flt_rank prec emax mn) 0);
+  destruct (Z.eqb_spec (flt_rank prec emax mx) 1); destruct (Z.eqb_spec (flt_rank prec emax mx) 0);
+  cbn [orb]; split; apply (flt_le_rank prec emax _ _ Hp Hm); refine (conj _ (conj _ _));
+  try reflexivity; try assumption; rewrite ?rank_neg_zero, ?rank_pos_zero; lia.
 Qed.
 
 Theorem float_interval_contract_nan_bound_top : forall prec emax (mn mx r : flt prec emax),
@@ -267,16 +319,21 @@ Proof.
   destruct H as [H | H]; rewrite H; [| rewrite orb_true_r]; (split; [reflexivity | apply top_gamma; assumption]).
 Qed.
 
+(** Inverted bounds (IEEE order) violate [requires order]. *)
 Theorem float_interval_contract_inverted : forall prec emax (mn mx : flt prec emax),
-  1 < prec -> prec < emax -> flt_lt mx mn ->
+  1 < prec -> prec < emax ->
+  flt_is_nan prec emax mn = false -> flt_is_nan prec emax mx = false ->
+  flt_ieee_le prec emax mn mx = false ->
   float_interval_contract prec emax mn mx = FC_Alarm.
 Proof.
-  intros prec emax mn mx Hp Hm H. unfold float_interval_contract.
-  pose proof H as H'. apply (flt_lt_rank prec emax _ _ Hp Hm) in H'. destruct H' as [Hx [Hn _]].
-  rewrite Hn, Hx. simpl. rewrite flt_leb_rank by assumption.
-  apply (flt_lt_rank prec emax _ _ Hp Hm) in H. destruct H as [_ [_ H]].
-  rewrite (proj2 (Z.leb_gt _ _) H). reflexivity.
+  intros prec emax mn mx Hp Hm H1 H2 H. unfold float_interval_contract. rewrite H1, H2, H. reflexivity.
 Qed.
+
+(** [Frama_C_double_interval(0.0, -0.0)] is not an alarm and contains both zeros. *)
+Theorem float_interval_contract_signed_zeros :
+  float_interval_contract 53 1024 (flt_pos_zero 53 1024) (flt_neg_zero 53 1024) =
+  FC_Result (FItv (flt_neg_zero 53 1024) (flt_pos_zero 53 1024) false).
+Proof. reflexivity. Qed.
 
 (** ------------------------------------------------------------------------- *)
 (** [Frama_C_make_unknown(p, l)]: [requires \valid(p + (0 .. l-1));           *)

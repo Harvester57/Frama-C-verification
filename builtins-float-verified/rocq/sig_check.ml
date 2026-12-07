@@ -112,6 +112,13 @@ let () =
   (* 6. Contracts: inverted bounds are an alarm. *)
   assert (Check.api_interval_contract (zi 10) (zi 5) = None);
   assert (Check.api_float_interval_contract M.Double 1.0 (-1.0) = M.FC_Alarm);
+  (* IEEE order: 0.0 <= -0.0 holds, and both zeros are possible results. *)
+  (match Check.api_float_interval_contract M.Double 0.0 (-0.0) with
+   | M.FC_Result v -> assert (mem_f (-0.0) v && mem_f 0.0 v)
+   | M.FC_Alarm -> assert (1 = 0));
+  (match Check.api_float_interval_contract M.Double 0.0 0.0 with
+   | M.FC_Result v -> assert (mem_f (-0.0) v && mem_f 0.0 v)
+   | M.FC_Alarm -> assert (1 = 0));
   print_endline "SMOKE contracts ok";
 
   let n = Z.to_int Check.api_exported_ops in

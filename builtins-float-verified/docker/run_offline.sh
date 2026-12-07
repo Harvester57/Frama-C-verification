@@ -13,6 +13,10 @@ set -eu
 
 MODE="${1:-verify}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+if [ -z "$ROOT" ] || [ ! -d "$ROOT/builtins-float-verified" ]; then
+  echo "ERROR: cannot resolve the repository root from $0" >&2
+  exit 2
+fi
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 

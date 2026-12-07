@@ -229,6 +229,12 @@ type fcontract =
 | FC_Alarm
 | FC_Result of fval
 
+val flt_ieee_le : Zarith_shim.z -> Zarith_shim.z -> flt -> flt -> bool
+
+val widen_zero_lo : Zarith_shim.z -> Zarith_shim.z -> flt -> flt
+
+val widen_zero_hi : Zarith_shim.z -> Zarith_shim.z -> flt -> flt
+
 val float_interval_contract :
   Zarith_shim.z -> Zarith_shim.z -> flt -> flt -> fcontract
 

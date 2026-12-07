@@ -80,6 +80,56 @@ typedef double (*bin_t)(double, double);
 typedef float (*unf_t)(float);
 typedef float (*binf_t)(float, float);
 
+/* Deterministic generator (PCG-style LCG), identical in every build. */
+static uint64_t lcg_state = UINT64_C(0x0123456789abcdef);
+static uint64_t lcg(void) {
+  lcg_state = lcg_state * UINT64_C(6364136223846793005) + UINT64_C(1442695040888963407);
+  return lcg_state;
+}
+static double unit01(void) { return (double)(lcg() >> 11) * 0x1.0p-53; }
+static int irange(int lo, int hi) { return lo + (int)(lcg() % (uint64_t)(hi - lo + 1)); }
+
+/* mono_on / anti_on at ulp level: f(x) <= f(next(x)) (or >= for acos) for
+   seeded x and its successor float, in binary64 and binary32. */
+enum gen_kind { G_UNIFORM, G_POS_LOG, G_SIGNED_LOG };
+struct mono_case {
+  const char *name;
+  un_t fd;
+  unf_t ff;
+  enum gen_kind gen;
+  double lo, hi;
+  int anti;
+};
+
+static double gen_x(const struct mono_case *c) {
+  switch (c->gen) {
+  case G_POS_LOG: return ldexp(1.0 + unit01(), irange(-1074, 1022));
+  case G_SIGNED_LOG: return (lcg() & 1 ? -1.0 : 1.0) * ldexp(1.0 + unit01(), irange(-80, 80));
+  default: return c->lo + (c->hi - c->lo) * unit01();
+  }
+}
+
+static long mono_adjacent(const struct mono_case *c, int n, long *fails_f) {
+  long fails = 0;
+  int i;
+  *fails_f = 0;
+  for (i = 0; i < n; i++) {
+    double x = gen_x(c);
+    double y = nextafter(x, INFINITY);
+    float xf = (float)x;
+    float yf = nextafterf(xf, INFINITY);
+    if (x >= c->lo && y <= c->hi && isfinite(x) && isfinite(y)) {
+      double a = c->fd(V(x)), b = c->fd(V(y));
+      if (c->anti ? !le64(b, a) : !le64(a, b)) fails++;
+    }
+    if ((double)xf >= c->lo && (double)yf <= c->hi && isfinite(xf) && isfinite(yf)) {
+      float af = c->ff(VF(xf)), bf = c->ff(VF(yf));
+      if (c->anti ? !le32(bf, af) : !le32(af, bf)) (*fails_f)++;
+    }
+  }
+  return fails;
+}
+
 int main(void) {
   static const char *un_names[] = { "exp", "log", "log10", "sqrt", "cos", "sin", "acos", "asin",
                                     "atan", "floor", "ceil", "trunc", "round", "fabs" };
@@ -197,6 +247,29 @@ int main(void) {
     printf("P cosf_sinf_range %ld\n", trf);
     printf("P atan2_pi_up_range %ld\n", at);
     printf("P monotone_samples %ld\n", mono);
+  }
+
+  /* Ulp-level monotonicity on adjacent floats. */
+  {
+    static const struct mono_case cases[] = {
+      { "exp", exp, expf, G_UNIFORM, -745.0, 709.0, 0 },
+      { "log", log, logf, G_POS_LOG, 0.0, 1e308, 0 },
+      { "log10", log10, log10f, G_POS_LOG, 0.0, 1e308, 0 },
+      { "atan", atan, atanf, G_SIGNED_LOG, -1e300, 1e300, 0 },
+      { "asin", asin, asinf, G_UNIFORM, -1.0, 1.0, 0 },
+      { "acos", acos, acosf, G_UNIFORM, -1.0, 1.0, 1 },
+      { "atan_unit", atan, atanf, G_UNIFORM, -4.0, 4.0, 0 },
+      { "exp_unit", exp, expf, G_UNIFORM, -2.0, 2.0, 0 },
+    };
+    long total = 0;
+    int c;
+    for (c = 0; c < (int)(sizeof cases / sizeof cases[0]); c++) {
+      long ff = 0;
+      long fd = mono_adjacent(&cases[c], 200000, &ff);
+      printf("M %s %ld %ld\n", cases[c].name, fd, ff);
+      total += fd + ff;
+    }
+    printf("P adjacent_monotone %ld\n", total);
   }
 
   /* Edge points named in the task: signed zeros, subnormals, special pow/fmod/atan2. */

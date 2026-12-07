@@ -1,7 +1,7 @@
 From Stdlib Require Import ZArith Lia Bool List.
 From Flocq Require Import IEEE754.BinarySingleNaN.
 From IvalVerified Require Import IvalSpec.
-From FvalVerified Require Import FvalFloat FvalSpec FvalLattice.
+From FvalVerified Require Import FvalFloat FvalSpec FvalLattice FvalArith.
 From CvalueVerified Require Import CvalTypes CvalSpec.
 From BuiltinsFloatVerified Require Import FloatBuiltinTypes.
 Import ListNotations.
@@ -293,3 +293,54 @@ Proof. reflexivity. Qed.
 Theorem builtin_arity1_bottom_empty : forall prec emax Hp Hm prj inj m (F : fval prec emax -> fval prec emax),
   arity1 Hp Hm prj inj m F cv_bottom = [].
 Proof. reflexivity. Qed.
+
+(** [Frama_C_floor], [Frama_C_ceil], [Frama_C_trunc], [Frama_C_round] on a
+    double argument: end-to-end soundness through the wrapper, with the exact
+    FvalVerified transformers and the Flocq integral rounding. *)
+
+Definition HpD : 1 < 53 := prec_of_gt_1 Double.
+Definition HmD : 53 < 1024 := prec_of_lt_emax Double.
+
+Theorem builtin_floor64_sound : forall m arg a sc,
+  wf_cval sc arg -> gamma_cval arg (CCFloat64 a) ->
+  mode_allows 53 1024 m (flt_floor 53 1024 HpD HmD a) = true ->
+  exists out, In out (arity1 HpD HmD prj64 inj64 m (FvalArith.floor 53 1024 HpD HmD) arg)
+              /\ gamma_cval out (CCFloat64 (flt_floor 53 1024 HpD HmD a)).
+Proof.
+  intros m arg a sc Hw Ha Hm1. apply (builtin_float64_arity1_sound _ _ m arg a sc); try assumption.
+  - intros v x Hv Hx. apply FvalArith.floor_sound; assumption.
+  - intros v Hv. apply FvalArith.floor_wf; assumption.
+Qed.
+
+Theorem builtin_ceil64_sound : forall m arg a sc,
+  wf_cval sc arg -> gamma_cval arg (CCFloat64 a) ->
+  mode_allows 53 1024 m (flt_ceil 53 1024 HpD HmD a) = true ->
+  exists out, In out (arity1 HpD HmD prj64 inj64 m (FvalArith.ceil 53 1024 HpD HmD) arg)
+              /\ gamma_cval out (CCFloat64 (flt_ceil 53 1024 HpD HmD a)).
+Proof.
+  intros m arg a sc Hw Ha Hm1. apply (builtin_float64_arity1_sound _ _ m arg a sc); try assumption.
+  - intros v x Hv Hx. apply FvalArith.ceil_sound; assumption.
+  - intros v Hv. apply FvalArith.ceil_wf; assumption.
+Qed.
+
+Theorem builtin_trunc64_sound : forall m arg a sc,
+  wf_cval sc arg -> gamma_cval arg (CCFloat64 a) ->
+  mode_allows 53 1024 m (flt_trunc 53 1024 HpD HmD a) = true ->
+  exists out, In out (arity1 HpD HmD prj64 inj64 m (FvalArith.trunc 53 1024 HpD HmD) arg)
+              /\ gamma_cval out (CCFloat64 (flt_trunc 53 1024 HpD HmD a)).
+Proof.
+  intros m arg a sc Hw Ha Hm1. apply (builtin_float64_arity1_sound _ _ m arg a sc); try assumption.
+  - intros v x Hv Hx. apply FvalArith.trunc_sound; assumption.
+  - intros v Hv. apply FvalArith.trunc_wf; assumption.
+Qed.
+
+Theorem builtin_round64_sound : forall m arg a sc,
+  wf_cval sc arg -> gamma_cval arg (CCFloat64 a) ->
+  mode_allows 53 1024 m (flt_round 53 1024 HpD HmD a) = true ->
+  exists out, In out (arity1 HpD HmD prj64 inj64 m (FvalArith.round 53 1024 HpD HmD) arg)
+              /\ gamma_cval out (CCFloat64 (flt_round 53 1024 HpD HmD a)).
+Proof.
+  intros m arg a sc Hw Ha Hm1. apply (builtin_float64_arity1_sound _ _ m arg a sc); try assumption.
+  - intros v x Hv Hx. apply FvalArith.round_sound; assumption.
+  - intros v Hv. apply FvalArith.round_wf; assumption.
+Qed.

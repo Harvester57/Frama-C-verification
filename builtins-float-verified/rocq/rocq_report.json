@@ -3,7 +3,7 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 32.501,
+  "build_time_seconds": 27.933,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_obj_magic": true,
@@ -21,8 +21,8 @@
     "fmod",
     "contracts"
   ],
-  "assumptions_checked": 66,
-  "closed_under_global_context_count": 46,
+  "assumptions_checked": 72,
+  "closed_under_global_context_count": 52,
   "stdlib_reals_only_count": 20,
   "stdlib_reals_only_theorems": [
     "BuiltinsFloatCompCertBridge.compcert_builtin_sqrt_sound",
@@ -53,15 +53,15 @@
     "FunctionalExtensionality.functional_extensionality_dep"
   ],
   "unexpected_axioms": [],
-  "theorem_count": 66,
-  "lemma_count": 79,
-  "total_proved_statements": 145,
+  "theorem_count": 72,
+  "lemma_count": 82,
+  "total_proved_statements": 154,
   "theorems_by_file": {
     "FloatBuiltinTypes.v": 0,
     "IEEE754Helpers.v": 3,
     "FloatBuiltins.v": 16,
-    "FloatBuiltinWrapper.v": 9,
-    "SplitMiscBuiltins.v": 14,
+    "FloatBuiltinWrapper.v": 13,
+    "SplitMiscBuiltins.v": 16,
     "BuiltinsFloatCompCertBridge.v": 12,
     "NegativeWitnesses.v": 12,
     "BuiltinsFloatApi.v": 0,
@@ -72,31 +72,31 @@
     "IEEE754Helpers.v": 7,
     "FloatBuiltins.v": 23,
     "FloatBuiltinWrapper.v": 4,
-    "SplitMiscBuiltins.v": 3,
+    "SplitMiscBuiltins.v": 6,
     "BuiltinsFloatCompCertBridge.v": 0,
     "NegativeWitnesses.v": 9,
     "BuiltinsFloatApi.v": 0,
     "Extract.v": 0
   },
-  "rocq_loc_total": 2999,
+  "rocq_loc_total": 3113,
   "rocq_loc_by_file": {
     "FloatBuiltinTypes.v": 353,
     "IEEE754Helpers.v": 210,
     "FloatBuiltins.v": 945,
-    "FloatBuiltinWrapper.v": 295,
-    "SplitMiscBuiltins.v": 309,
+    "FloatBuiltinWrapper.v": 346,
+    "SplitMiscBuiltins.v": 366,
     "BuiltinsFloatCompCertBridge.v": 162,
     "NegativeWitnesses.v": 244,
     "BuiltinsFloatApi.v": 130,
-    "Extract.v": 351
+    "Extract.v": 357
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "sig_check.ml": 120,
-    "extracted/builtins_float_core_rocq.ml": 1209,
-    "extracted/builtins_float_core_rocq.mli": 320
+    "sig_check.ml": 127,
+    "extracted/builtins_float_core_rocq.ml": 1229,
+    "extracted/builtins_float_core_rocq.mli": 326
   },
   "negative_witnesses": {
     "bug_pow_nan_special_values": "refuted",

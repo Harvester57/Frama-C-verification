@@ -341,6 +341,120 @@ let run_d2 () =
     [ ("", Fval.Double, R.Double); ("f", Fval.Single, R.Single) ]
 
 (* --------------------------------------------------------------------------- *)
+(* E2: the remaining extracted operations                                      *)
+(*   next_float / prev_float against a bit-level total-order successor (and   *)
+(*   the live Fval.F.next_float / prev_float, reported for information);      *)
+(*   the interval contract against the IEEE comparison of OCaml floats;       *)
+(*   split against its cover / inclusion specification;                       *)
+(*   watchpoints, abstract min / max, remove_special and the wrappers.        *)
+(* --------------------------------------------------------------------------- *)
+
+type extra = { mutable checks : int; mutable failures : int; mutable live_diff : int; mutable notes : string list }
+let extras : (string, extra) Hashtbl.t = Hashtbl.create 7
+let extra name =
+  match Hashtbl.find_opt extras name with
+  | Some e -> e
+  | None -> let e = { checks = 0; failures = 0; live_diff = 0; notes = [] } in Hashtbl.replace extras name e; e
+let check e ok msg =
+  e.checks <- e.checks + 1;
+  if not ok then begin
+    e.failures <- e.failures + 1;
+    if List.length e.notes < 4 then e.notes <- msg :: e.notes
+  end
+
+(* Total-order successor on binary64 / binary32 bits (-0 < +0, inf fixed). *)
+let succ64 x =
+  if Float.is_nan x then x
+  else if x = infinity then x
+  else if Int64.bits_of_float x = Int64.min_int then 0.0
+  else
+    let b = Int64.bits_of_float x in
+    Int64.float_of_bits (if Int64.compare b 0L >= 0 then Int64.succ b else Int64.pred b)
+
+let succ32 x =
+  if Float.is_nan x then x
+  else if x = infinity then x
+  else if Int32.bits_of_float x = Int32.min_int then 0.0
+  else
+    let b = Int32.bits_of_float x in
+    Int32.float_of_bits (if Int32.compare b 0l >= 0 then Int32.succ b else Int32.pred b)
+
+let pred_of succ x = -.(succ (-.x))
+
+let run_e2 () =
+  let pts = List.filter (fun x -> not (Float.is_nan x)) (specials @ List.init 2000 (fun _ -> rnd ())) in
+  let e = extra "next_prev_float" in
+  List.iter (fun x ->
+      let x32 = single x in
+      let same a b = Int64.equal (Int64.bits_of_float a) (Int64.bits_of_float b) in
+      check e (same (R.api_next_float R.Double x) (succ64 x)) (Printf.sprintf "next64 %h" x);
+      check e (same (R.api_prev_float R.Double x) (pred_of succ64 x)) (Printf.sprintf "prev64 %h" x);
+      check e (same (R.api_next_float R.Single x32) (succ32 x32)) (Printf.sprintf "next32 %h" x32);
+      check e (same (R.api_prev_float R.Single x32) (pred_of succ32 x32)) (Printf.sprintf "prev32 %h" x32);
+      let live = Fval.F.next_float Fval.Double x in
+      if not (same live (succ64 x)) then e.live_diff <- e.live_diff + 1)
+    pts;
+  (* Contract: IEEE <= (OCaml float comparison) decides the alarm. *)
+  let c = extra "float_interval_contract" in
+  let cpts = List.filter (fun x -> not (Float.is_nan x)) specials in
+  List.iter (fun mn ->
+      List.iter (fun mx ->
+          match R.api_float_interval_contract R.Double mn mx with
+          | R.FC_Alarm -> check c (not (mn <= mx)) (Printf.sprintf "alarm on %h <= %h" mn mx)
+          | R.FC_Result v ->
+            check c (mn <= mx) (Printf.sprintf "no alarm on %h > %h" mn mx);
+            List.iter (fun r -> if mn <= r && r <= mx then
+                          check c (mem r (repr_rocq v)) (Printf.sprintf "%h in [%h, %h] dropped" r mn mx))
+              (0.0 :: -0.0 :: cpts))
+        cpts)
+    cpts;
+  (* Split: cover and inclusion for every level, including 2^62 and 2^63 - 1. *)
+  let s = extra "split" in
+  let levels = [ Z.minus_one; Z.zero; Z.one; Z.of_int 3; Z.of_int 4; Z.of_int 10;
+                 Z.shift_left Z.one 62; Z.pred (Z.shift_left Z.one 63) ] in
+  for _ = 1 to 500 do
+    let n = Random.State.int rng 8 in
+    let set = List.sort_uniq Z.compare (List.init n (fun _ -> Z.of_int (Random.State.int rng 20 - 5))) in
+    let sv = { R.sv_set = set; sv_uninit = Random.State.bool rng } in
+    List.iter (fun lvl ->
+        match R.api_aux_split lvl sv with
+        | R.SplitCrash -> check s false "crash"
+        | R.SplitStates pieces ->
+          List.iter (fun z -> check s (List.exists (fun p -> List.exists (Z.equal z) p.R.sv_set) pieces) "cover") set;
+          List.iter (fun p -> List.iter (fun z -> check s (List.exists (Z.equal z) set) "inclusion") p.R.sv_set) pieces;
+          List.iter (fun p -> check s (p.R.sv_uninit = sv.R.sv_uninit) "flags") pieces;
+          if Z.leq (Z.of_int (List.length set)) lvl && set <> [] then
+            check s (List.length pieces = List.length set) "one piece per value")
+      levels
+  done;
+  (* Watchpoints, abstract min / max. *)
+  let w = extra "watch_min_max" in
+  let sv = { R.sv_set = [ Z.one ]; sv_uninit = false } in
+  List.iter (fun (a, b) -> check w (R.api_add_watch a b sv = R.WatchStates [ sv ]) "watch total")
+    [ (None, None); (Some Z.one, None); (None, Some Z.one); (Some Z.one, Some Z.one) ];
+  for _ = 1 to 500 do
+    let l = List.init (1 + Random.State.int rng 6) (fun _ -> Z.of_int (Random.State.int rng 100 - 50)) in
+    (match R.api_abstract_min l, R.api_abstract_max l with
+     | Some mn, Some mx -> List.iter (fun z -> check w (Z.leq mn z && Z.leq z mx) "min/max bound") l
+     | _ -> check w false "min/max none")
+  done;
+  (* remove_special in the three -warn-special-float modes. *)
+  let r = extra "remove_special" in
+  for _ = 1 to 2000 do
+    let i = gen_itv () in
+    let v = rocq_of i in
+    List.iter (fun x ->
+        List.iter (fun (m, allowed) ->
+            if allowed x then
+              match R.api_remove_special R.Double m v with
+              | Some w -> check r (mem x (repr_rocq w)) "kept value dropped"
+              | None -> check r false "allowed value removed")
+          [ (R.SF_None, (fun _ -> true)); (R.SF_NaN, (fun x -> not (Float.is_nan x)));
+            (R.SF_NonFinite, Float.is_finite) ])
+      (sample_points i)
+  done
+
+(* --------------------------------------------------------------------------- *)
 (* Report                                                                      *)
 (* --------------------------------------------------------------------------- *)
 
@@ -358,13 +472,24 @@ let run () =
   load_oracle ();
   run_d1 ();
   run_d2 ();
+  run_e2 ();
+  let extra_names = List.sort compare (Hashtbl.fold (fun k _ acc -> k :: acc) extras []) in
+  let extra_fail = List.fold_left (fun acc n -> acc + (Hashtbl.find extras n).failures) 0 extra_names in
+  let extra_json =
+    String.concat ","
+      (List.map (fun n ->
+           let e = Hashtbl.find extras n in
+           Printf.sprintf "\"%s\":{\"checks\":%d,\"failures\":%d,\"live_differences\":%d,\"failure_samples\":[%s]}"
+             n e.checks e.failures e.live_diff
+             (String.concat "," (List.map (fun m -> "\"" ^ m ^ "\"") (List.rev e.notes))))
+         extra_names) in
   let names = List.sort compare (Hashtbl.fold (fun k _ acc -> k :: acc) table []) in
   let tot f = List.fold_left (fun acc n -> acc + f (Hashtbl.find table n)) 0 names in
   let unexplained = tot (fun s -> Option.value ~default:0 (Hashtbl.find_opt s.attribution "unexplained")) in
   let known = tot (fun s -> Option.value ~default:0 (Hashtbl.find_opt s.attribution "bug_pow_nan_special_values")) in
   let rocq_bad = tot (fun s -> s.rocq_unsound + s.rocq_crash) in
   let premise_violations = List.fold_left (fun acc (_, n) -> acc + n) 0 !premises in
-  let passed = unexplained = 0 && rocq_bad = 0 && premise_violations = 0 in
+  let passed = unexplained = 0 && rocq_bad = 0 && premise_violations = 0 && extra_fail = 0 in
   let ops_json =
     String.concat ","
       (List.map (fun n ->
@@ -380,12 +505,12 @@ let run () =
   let prem_json = String.concat "," (List.map (fun (k, v) -> Printf.sprintf "\"%s\":%d" k v) (List.rev !premises)) in
   let json =
     Printf.sprintf
-      "{\"seed\":%d,\"random_cases\":%d,\"seconds\":%.3f,\"frama_c\":\"%s\",\"part_d_e\":{\"operations\":%d,\"cases\":%d,\"samples\":%d,\"live_unsound\":%d,\"live_unsound_known_bug_pow_nan_special_values\":%d,\"live_unsound_unexplained\":%d,\"live_crash\":%d,\"rocq_unsound\":%d,\"rocq_crash\":%d,\"equal\":%d,\"rocq_tighter\":%d,\"live_tighter\":%d,\"incomparable\":%d,\"by_operation\":{%s}},\"oracle_premises\":{%s},\"passed\":%b}"
+      "{\"seed\":%d,\"random_cases\":%d,\"seconds\":%.3f,\"frama_c\":\"%s\",\"part_d_e\":{\"operations\":%d,\"cases\":%d,\"samples\":%d,\"live_unsound\":%d,\"live_unsound_known_bug_pow_nan_special_values\":%d,\"live_unsound_unexplained\":%d,\"live_crash\":%d,\"rocq_unsound\":%d,\"rocq_crash\":%d,\"equal\":%d,\"rocq_tighter\":%d,\"live_tighter\":%d,\"incomparable\":%d,\"by_operation\":{%s}},\"part_e_other_operations\":{%s},\"oracle_premises\":{%s},\"passed\":%b}"
       seed random_cases (Unix.gettimeofday () -. t0) (json_escape K.System_config.Version.id) (List.length names)
       (tot (fun s -> s.cases)) (tot (fun s -> s.samples)) (tot (fun s -> s.live_unsound)) known unexplained
       (tot (fun s -> s.live_crash)) (tot (fun s -> s.rocq_unsound)) (tot (fun s -> s.rocq_crash))
       (tot (fun s -> s.equal)) (tot (fun s -> s.rocq_tighter)) (tot (fun s -> s.live_tighter))
-      (tot (fun s -> s.incomparable)) ops_json prem_json passed in
+      (tot (fun s -> s.incomparable)) ops_json extra_json prem_json passed in
   let out = Option.value ~default:"probe_report.json" (Sys.getenv_opt "DIFF_OUT") in
   let oc = open_out out in
   output_string oc json;

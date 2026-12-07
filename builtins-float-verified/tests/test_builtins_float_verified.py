@@ -112,6 +112,15 @@ ANNEX_F_PREMISES: tuple[str, ...] = (
     "cosf_sinf_range",
     "atan2_pi_up_range",
     "monotone_samples",
+    "adjacent_monotone",
+)
+
+PART_E_OTHER_OPERATIONS: tuple[str, ...] = (
+    "next_prev_float",
+    "float_interval_contract",
+    "split",
+    "watch_min_max",
+    "remove_special",
 )
 
 MARKDOWN_DOCS: tuple[Path, ...] = (
@@ -184,6 +193,7 @@ def test_required_files_exist() -> None:
         ROCQ_DIR / "dune-project",
         ROCQ_DIR / "verify.sh",
         ROCQ_DIR / "sig_check.ml",
+        ROCQ_DIR / "gen_extract.py",
         ROCQ_DIR / "reals_allowlist.txt",
         ROCQ_DIR / "rocq_report.json",
         ROCQ_DIR / "extracted" / "builtins_float_core_rocq.ml",
@@ -409,6 +419,19 @@ def test_diff_report_parts() -> None:
     for name in ("pow", "fmod", "atan2", "exp", "log", "sqrt", "cos", "sin"):
         assert f"D1.{name}" in ops
         assert f"D2.{name}f" in ops
+    other = probe["part_e_other_operations"]
+    assert set(other) == set(PART_E_OTHER_OPERATIONS)
+    for name in PART_E_OTHER_OPERATIONS:
+        assert other[name]["checks"] > 1000, name
+        assert other[name]["failures"] == 0, name
+
+
+@pytest.mark.unit
+def test_float_interval_contract_uses_ieee_order() -> None:
+    src = _strip_coq_comments((ROCQ_DIR / "SplitMiscBuiltins.v").read_text(encoding="utf-8"))
+    assert "Theorem float_interval_contract_signed_zeros" in src
+    assert "flt_ieee_le prec emax mn mx" in src
+    assert "widen_zero_lo" in src and "widen_zero_hi" in src
 
 
 @pytest.mark.unit
