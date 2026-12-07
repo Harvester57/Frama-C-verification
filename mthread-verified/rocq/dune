@@ -1,0 +1,3 @@
+(rocq.theory
+ (name MthreadVerified)
+ (theories Stdlib Flocq compcert IvalVerified FvalVerified OffsetmapVerified CvalueVerified ModelVerified))

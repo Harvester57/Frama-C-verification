@@ -1,0 +1,567 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates": [
+    "source_hygiene",
+    "clean_build",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 38.415,
+  "mthread_build_warning_count": 1,
+  "admitted_count": 0,
+  "zero_custom_axioms": true,
+  "zero_compcert_parameters_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "shims_identical_to_fval": true,
+  "shim_sha256": {
+    "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  },
+  "extraction_identical_to_committed": true,
+  "extracted_sha256": {
+    "extracted/mthread_core_rocq.ml": "c35cdb617179453a5f92dee3c1033291936e4067a54ff2d36733da20946988da",
+    "extracted/mthread_core_rocq.mli": "0bd85308e440ed10c06fea8b00abf751637946604d69cdfe0d7ffaad677ecb57"
+  },
+  "exported_operations_count": 111,
+  "assumptions_checked": 164,
+  "closed_under_global_context_count": 147,
+  "stdlib_reals_only_count": 11,
+  "stdlib_reals_and_compcert_count": 6,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "upstream_compcert_parameters": [
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem"
+  ],
+  "unexpected_axioms": [],
+  "assumption_file_max_class": {
+    "MthreadTypes.v": "closed",
+    "LocksetDomain.v": "closed",
+    "Interferences.v": "closed",
+    "MthreadFixpoint.v": "closed",
+    "MthreadApi.v": "closed",
+    "NegativeWitnesses.v": "closed",
+    "MthreadCompCertBridge.v": "reals_compcert"
+  },
+  "assumption_class_counts_by_file": {
+    "MthreadTypes.v": {
+      "closed": 54,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "LocksetDomain.v": {
+      "closed": 35,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "Interferences.v": {
+      "closed": 17,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "MthreadFixpoint.v": {
+      "closed": 8,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "MthreadApi.v": {
+      "closed": 9,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "MthreadCompCertBridge.v": {
+      "closed": 1,
+      "reals": 11,
+      "reals_compcert": 6
+    },
+    "NegativeWitnesses.v": {
+      "closed": 23,
+      "reals": 0,
+      "reals_compcert": 0
+    }
+  },
+  "closed_under_global_context_theorems": [
+    "MthreadTypes.zset_disjoint_spec",
+    "MthreadTypes.zset_disjoint_false_witness",
+    "MthreadTypes.zset_subset_spec",
+    "MthreadTypes.zset_disjoint_sym",
+    "MthreadTypes.tri_leb_spec",
+    "MthreadTypes.tri_join_comm",
+    "MthreadTypes.tri_join_assoc",
+    "MthreadTypes.tri_join_idem",
+    "MthreadTypes.tri_join_sound_l",
+    "MthreadTypes.tri_join_sound_r",
+    "MthreadTypes.tri_le_sound",
+    "MthreadTypes.tri_maybe_true_sound",
+    "MthreadTypes.mult_join_comm",
+    "MthreadTypes.mult_join_assoc",
+    "MthreadTypes.mult_join_idem",
+    "MthreadTypes.mult_leb_sound",
+    "MthreadTypes.ts_leb_refl",
+    "MthreadTypes.ts_leb_top",
+    "MthreadTypes.ts_join_comm",
+    "MthreadTypes.ts_join_sound_l",
+    "MthreadTypes.ts_join_sound_r",
+    "MthreadTypes.ts_leb_sound",
+    "MthreadTypes.ms_leb_refl",
+    "MthreadTypes.ms_join_comm",
+    "MthreadTypes.ms_join_assoc",
+    "MthreadTypes.ms_join_idem",
+    "MthreadTypes.ms_join_sound_l",
+    "MthreadTypes.ms_join_sound_r",
+    "MthreadTypes.ms_leb_sound",
+    "MthreadTypes.aval_join_wf",
+    "MthreadTypes.aval_widen_wf",
+    "MthreadTypes.aval_join_sound_l",
+    "MthreadTypes.aval_join_sound_r",
+    "MthreadTypes.aval_widen_sound_l",
+    "MthreadTypes.aval_widen_sound_r",
+    "MthreadTypes.aval_is_included_sound",
+    "MthreadTypes.aval_is_included_refl",
+    "MthreadTypes.am_join_wf",
+    "MthreadTypes.am_widen_wf",
+    "MthreadTypes.am_overwrite_bases_wf",
+    "MthreadTypes.am_join_get_sound_l",
+    "MthreadTypes.am_join_get_sound_r",
+    "MthreadTypes.am_join_sound_l",
+    "MthreadTypes.am_join_sound_r",
+    "MthreadTypes.am_widen_sound_l",
+    "MthreadTypes.am_widen_sound_r",
+    "MthreadTypes.am_is_included_sound",
+    "MthreadTypes.am_overwrite_bases_get",
+    "MthreadTypes.am_set_wf",
+    "MthreadTypes.am_set_sound",
+    "MthreadTypes.access_bottom_wf",
+    "MthreadTypes.access_join_wf",
+    "MthreadTypes.access_write_bases_wf",
+    "MthreadTypes.access_write_bases_in",
+    "LocksetDomain.tr_top_wf",
+    "LocksetDomain.tr_top_sound",
+    "LocksetDomain.tr_join_wf",
+    "LocksetDomain.tr_narrow_wf",
+    "LocksetDomain.tr_join_sound_l",
+    "LocksetDomain.tr_join_sound_r",
+    "LocksetDomain.tr_is_included_sound",
+    "LocksetDomain.tr_is_included_refl",
+    "LocksetDomain.tr_is_included_top",
+    "LocksetDomain.tr_update_wf",
+    "LocksetDomain.tr_start_sound",
+    "LocksetDomain.tr_suspend_sound",
+    "LocksetDomain.tr_cancel_sound",
+    "LocksetDomain.mr_top_wf",
+    "LocksetDomain.mr_top_sound",
+    "LocksetDomain.mr_join_wf",
+    "LocksetDomain.mr_locked_mutexes_wf",
+    "LocksetDomain.mr_locked_mutexes_in",
+    "LocksetDomain.mr_join_sound_l",
+    "LocksetDomain.mr_join_sound_r",
+    "LocksetDomain.mr_is_included_sound",
+    "LocksetDomain.mr_update_wf",
+    "LocksetDomain.mr_lock_sound",
+    "LocksetDomain.mr_unlock_sound",
+    "LocksetDomain.lockset_mutual_exclusion",
+    "LocksetDomain.protection_implies_no_simultaneous_race",
+    "LocksetDomain.mt_top_wf",
+    "LocksetDomain.mt_top_sound",
+    "LocksetDomain.mt_join_wf",
+    "LocksetDomain.mt_widen_wf",
+    "LocksetDomain.mt_join_sound_l",
+    "LocksetDomain.mt_join_sound_r",
+    "LocksetDomain.mt_widen_sound_l",
+    "LocksetDomain.mt_widen_sound_r",
+    "LocksetDomain.mt_is_included_sound",
+    "Interferences.interf_join_wf",
+    "Interferences.interf_widen_wf",
+    "Interferences.interf_is_included_sound",
+    "Interferences.interf_join_covers_l",
+    "Interferences.interf_join_covers_r",
+    "Interferences.interf_widen_covers_l",
+    "Interferences.interf_widen_covers_r",
+    "Interferences.by_pos_add_and_widen_wf",
+    "Interferences.by_pos_add_and_widen_covers_new",
+    "Interferences.can_thread_interfere_sound",
+    "Interferences.applicable_captures_concurrent_write",
+    "Interferences.inject_interferences_wf",
+    "Interferences.inject_preserves_current_mem",
+    "Interferences.inject_sound_for_concurrent_write",
+    "Interferences.inject_after_unlock_sound",
+    "Interferences.compute_shared_bases_wf",
+    "Interferences.compute_shared_bases_complete",
+    "MthreadFixpoint.conc_step_preserves_distinct",
+    "MthreadFixpoint.mthread_step_sound",
+    "MthreadFixpoint.mthread_fixpoint_sound",
+    "MthreadFixpoint.mt_write_summary_widen_wf",
+    "MthreadFixpoint.mt_write_summary_widen_sound_old",
+    "MthreadFixpoint.mt_write_summary_widen_sound_new",
+    "MthreadFixpoint.fixpoint_inject_iter_wf",
+    "MthreadFixpoint.fixpoint_inject_iter_preserves",
+    "MthreadApi.api_lockset_mutual_exclusion",
+    "MthreadApi.api_mr_lock_sound",
+    "MthreadApi.api_mr_unlock_sound",
+    "MthreadApi.api_tr_start_sound",
+    "MthreadApi.api_tr_suspend_sound",
+    "MthreadApi.api_inject_sound",
+    "MthreadApi.api_interf_is_included_sound",
+    "MthreadApi.api_compute_shared_bases_complete",
+    "MthreadApi.api_mthread_fixpoint_sound",
+    "MthreadCompCertBridge.bridge_clight_mutual_exclusion",
+    "NegativeWitnesses.refute_weak_update_strong_lock_suspend",
+    "NegativeWitnesses.fixed_weak_update_strong_lock_suspend_satisfies_spec",
+    "NegativeWitnesses.companion_weak_update_strong_lock_suspend_thread",
+    "NegativeWitnesses.refute_unlock_error_keeps_locked",
+    "NegativeWitnesses.fixed_unlock_error_keeps_locked_satisfies_spec",
+    "NegativeWitnesses.refute_self_replicated_thread_no_interference",
+    "NegativeWitnesses.fixed_self_replicated_thread_no_interference_satisfies_spec",
+    "NegativeWitnesses.refute_interference_is_included_ignores_access",
+    "NegativeWitnesses.fixed_interference_is_included_ignores_access_satisfies_spec",
+    "NegativeWitnesses.refute_write_only_shared_var_dropped",
+    "NegativeWitnesses.fixed_write_only_shared_var_dropped_satisfies_spec",
+    "NegativeWitnesses.refute_local_stack_ptr_shared_ignored",
+    "NegativeWitnesses.fixed_local_stack_ptr_shared_ignored_satisfies_spec",
+    "NegativeWitnesses.refute_unlock_missing_domain_interference_injection",
+    "NegativeWitnesses.fixed_unlock_missing_domain_interference_injection_satisfies_spec",
+    "NegativeWitnesses.refute_cfg_context_state_after_hides_call_arg_race",
+    "NegativeWitnesses.fixed_cfg_context_state_after_hides_call_arg_race_satisfies_spec",
+    "NegativeWitnesses.refute_imprecise_thread_create_start_ignored",
+    "NegativeWitnesses.fixed_imprecise_thread_create_start_ignored_satisfies_spec",
+    "NegativeWitnesses.refute_narrow_overapprox_not_glb",
+    "NegativeWitnesses.fixed_narrow_overapprox_not_glb_satisfies_spec",
+    "NegativeWitnesses.refute_widen_builtins_results_join",
+    "NegativeWitnesses.fixed_widen_builtins_results_join_satisfies_spec"
+  ],
+  "stdlib_reals_only_theorems": [
+    "MthreadCompCertBridge.bridge_clight_load_sound",
+    "MthreadCompCertBridge.bridge_clight_mem_join_l",
+    "MthreadCompCertBridge.bridge_clight_mem_join_r",
+    "MthreadCompCertBridge.bridge_clight_mem_is_included",
+    "MthreadCompCertBridge.bridge_clight_mem_store_sound",
+    "MthreadCompCertBridge.bridge_clight_assign_loc_sound",
+    "MthreadCompCertBridge.bridge_clight_store_interference_sound",
+    "MthreadCompCertBridge.bridge_clight_unlock_injection_sound",
+    "MthreadCompCertBridge.bridge_example1_mutex_protected_no_interf",
+    "MthreadCompCertBridge.bridge_example2_unprotected_race_captured",
+    "MthreadCompCertBridge.bridge_example3_replicated_workers_compcert"
+  ],
+  "stdlib_reals_and_compcert_theorems": [
+    "MthreadCompCertBridge.bridge_stmt_sskip",
+    "MthreadCompCertBridge.bridge_stmt_sset",
+    "MthreadCompCertBridge.bridge_stmt_sassign_writer",
+    "MthreadCompCertBridge.bridge_stmt_sassign_concurrent_reader",
+    "MthreadCompCertBridge.bridge_clight_mt_step_sound",
+    "MthreadCompCertBridge.bridge_clight_interleaving_sound"
+  ],
+  "theorem_count": 164,
+  "lemma_count": 47,
+  "total_proved_statements": 211,
+  "theorems_by_file": {
+    "MthreadTypes.v": 54,
+    "LocksetDomain.v": 35,
+    "Interferences.v": 17,
+    "MthreadFixpoint.v": 8,
+    "MthreadApi.v": 9,
+    "MthreadCompCertBridge.v": 18,
+    "NegativeWitnesses.v": 23,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "MthreadTypes.v": 13,
+    "LocksetDomain.v": 9,
+    "Interferences.v": 9,
+    "MthreadFixpoint.v": 9,
+    "MthreadApi.v": 0,
+    "MthreadCompCertBridge.v": 7,
+    "NegativeWitnesses.v": 0,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 5511,
+  "rocq_loc_by_file": {
+    "MthreadTypes.v": 1066,
+    "LocksetDomain.v": 997,
+    "Interferences.v": 698,
+    "MthreadFixpoint.v": 615,
+    "MthreadApi.v": 368,
+    "MthreadCompCertBridge.v": 855,
+    "NegativeWitnesses.v": 514,
+    "Extract.v": 398
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "extracted/mthread_core_rocq.ml": 1911,
+    "extracted/mthread_core_rocq.mli": 677
+  },
+  "negative_witness_classes": {
+    "bug": "defect confirmed on live Frama-C by the differential probe",
+    "design": "design assumption or latent defect, proved on the model only, not shown reachable",
+    "precond": "documented precondition (guard of the source), total answer of the model",
+    "cand": "rejected candidate"
+  },
+  "negative_witness_count": 11,
+  "negative_witness_ids_by_class": {
+    "bug": [
+      "bug_cfg_context_state_after_hides_call_arg_race",
+      "bug_imprecise_thread_create_start_ignored",
+      "bug_interference_is_included_ignores_access",
+      "bug_local_stack_ptr_shared_ignored",
+      "bug_self_replicated_thread_no_interference",
+      "bug_unlock_error_keeps_locked",
+      "bug_unlock_missing_domain_interference_injection",
+      "bug_weak_update_strong_lock_suspend",
+      "bug_write_only_shared_var_dropped"
+    ],
+    "design": [
+      "design_narrow_overapprox_not_glb",
+      "design_widen_builtins_results_join"
+    ],
+    "precond": [],
+    "cand": []
+  },
+  "negative_witnesses": [
+    {
+      "id": "bug_weak_update_strong_lock_suspend",
+      "stem": "weak_update_strong_lock_suspend",
+      "classification": "bug",
+      "upstream_lines": "mt_register.ml:83-98,194-202,256",
+      "diff_report_id": "live_weak_update_strong_lock_suspend",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_weak_update_strong_lock_suspend"
+      ],
+      "fixed_theorems": [
+        "fixed_weak_update_strong_lock_suspend_satisfies_spec"
+      ],
+      "companions": [
+        "companion_weak_update_strong_lock_suspend_thread"
+      ]
+    },
+    {
+      "id": "bug_unlock_error_keeps_locked",
+      "stem": "unlock_error_keeps_locked",
+      "classification": "bug",
+      "upstream_lines": "mt_domain.ml:269-270,mt_analysis_hooks.ml:676-696",
+      "diff_report_id": "live_unlock_error_keeps_locked",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_unlock_error_keeps_locked"
+      ],
+      "fixed_theorems": [
+        "fixed_unlock_error_keeps_locked_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_self_replicated_thread_no_interference",
+      "stem": "self_replicated_thread_no_interference",
+      "classification": "bug",
+      "upstream_lines": "interferences.ml:307-318,mt_shared_vars.ml:559-568",
+      "diff_report_id": "live_self_replicated_thread_no_interference",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_self_replicated_thread_no_interference"
+      ],
+      "fixed_theorems": [
+        "fixed_self_replicated_thread_no_interference_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_interference_is_included_ignores_access",
+      "stem": "interference_is_included_ignores_access",
+      "classification": "bug",
+      "upstream_lines": "interferences.ml:42-43,131-132,228-237",
+      "diff_report_id": "live_interference_is_included_ignores_access",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_interference_is_included_ignores_access"
+      ],
+      "fixed_theorems": [
+        "fixed_interference_is_included_ignores_access_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_write_only_shared_var_dropped",
+      "stem": "write_only_shared_var_dropped",
+      "classification": "bug",
+      "upstream_lines": "mt_shared_vars.ml:587-591,mt_analysis_fixpoint.ml:164-183",
+      "diff_report_id": "live_write_only_shared_var_dropped",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_write_only_shared_var_dropped"
+      ],
+      "fixed_theorems": [
+        "fixed_write_only_shared_var_dropped_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_local_stack_ptr_shared_ignored",
+      "stem": "local_stack_ptr_shared_ignored",
+      "classification": "bug",
+      "upstream_lines": "interferences.ml:358,mt_shared_vars.ml:46,77",
+      "diff_report_id": "live_local_stack_ptr_shared_ignored",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_local_stack_ptr_shared_ignored"
+      ],
+      "fixed_theorems": [
+        "fixed_local_stack_ptr_shared_ignored_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_unlock_missing_domain_interference_injection",
+      "stem": "unlock_missing_domain_interference_injection",
+      "classification": "bug",
+      "upstream_lines": "interferences.ml:356-381,mt_analysis_hooks.ml:692",
+      "diff_report_id": "live_unlock_missing_domain_interference_injection",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_unlock_missing_domain_interference_injection"
+      ],
+      "fixed_theorems": [
+        "fixed_unlock_missing_domain_interference_injection_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_cfg_context_state_after_hides_call_arg_race",
+      "stem": "cfg_context_state_after_hides_call_arg_race",
+      "classification": "bug",
+      "upstream_lines": "mt_cfg.ml:832-848",
+      "diff_report_id": "live_cfg_context_state_after_hides_call_arg_race",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_cfg_context_state_after_hides_call_arg_race"
+      ],
+      "fixed_theorems": [
+        "fixed_cfg_context_state_after_hides_call_arg_race_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_imprecise_thread_create_start_ignored",
+      "stem": "imprecise_thread_create_start_ignored",
+      "classification": "bug",
+      "upstream_lines": "mt_analysis_hooks.ml:383,445",
+      "diff_report_id": "live_imprecise_thread_create_start_ignored",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_imprecise_thread_create_start_ignored"
+      ],
+      "fixed_theorems": [
+        "fixed_imprecise_thread_create_start_ignored_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "design_narrow_overapprox_not_glb",
+      "stem": "narrow_overapprox_not_glb",
+      "classification": "design",
+      "upstream_lines": "mt_register.ml:114-120",
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "refutations": [
+        "refute_narrow_overapprox_not_glb"
+      ],
+      "fixed_theorems": [
+        "fixed_narrow_overapprox_not_glb_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "design_widen_builtins_results_join",
+      "stem": "widen_builtins_results_join",
+      "classification": "design",
+      "upstream_lines": "mt_domain.ml:183-189",
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "refutations": [
+        "refute_widen_builtins_results_join"
+      ],
+      "fixed_theorems": [
+        "fixed_widen_builtins_results_join_satisfies_spec"
+      ],
+      "companions": []
+    }
+  ],
+  "diff_report": {
+    "present": true,
+    "path": "../diff/diff_report.json",
+    "status": "passed",
+    "oracle_scenarios": 60,
+    "confirmed_live_ids": [
+      "live_cfg_context_state_after_hides_call_arg_race",
+      "live_imprecise_thread_create_start_ignored",
+      "live_interference_is_included_ignores_access",
+      "live_local_stack_ptr_shared_ignored",
+      "live_self_replicated_thread_no_interference",
+      "live_unlock_error_keeps_locked",
+      "live_unlock_missing_domain_interference_injection",
+      "live_weak_update_strong_lock_suspend",
+      "live_write_only_shared_var_dropped"
+    ]
+  },
+  "notes": [],
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_clight_interleaving",
+    "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Coqlib,Maps,Integers}, compcert.common.{AST,Values,Memdata,Memory,Events,Globalenvs}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})",
+    "bridge_theorem_count": 18,
+    "bridge_lemma_count": 7,
+    "closed_count": 1,
+    "stdlib_reals_only_count": 11,
+    "stdlib_reals_and_compcert_count": 6,
+    "compcert_parameter_theorems": [
+      "MthreadCompCertBridge.bridge_stmt_sskip",
+      "MthreadCompCertBridge.bridge_stmt_sset",
+      "MthreadCompCertBridge.bridge_stmt_sassign_writer",
+      "MthreadCompCertBridge.bridge_stmt_sassign_concurrent_reader",
+      "MthreadCompCertBridge.bridge_clight_mt_step_sound",
+      "MthreadCompCertBridge.bridge_clight_interleaving_sound"
+    ],
+    "theorems_naming_exec_stmt_in_statement": [
+      "MthreadCompCertBridge.bridge_stmt_sskip",
+      "MthreadCompCertBridge.bridge_stmt_sset",
+      "MthreadCompCertBridge.bridge_stmt_sassign_writer",
+      "MthreadCompCertBridge.bridge_stmt_sassign_concurrent_reader",
+      "MthreadCompCertBridge.bridge_clight_mt_step_sound",
+      "MthreadCompCertBridge.bridge_clight_interleaving_sound"
+    ],
+    "theorems_naming_eval_lvalue_in_statement_count": 2,
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [
+      "IvalVerified",
+      "FvalVerified",
+      "OffsetmapVerified",
+      "CvalueVerified",
+      "ModelVerified"
+    ],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_files": [
+    "extracted/mthread_core_rocq.ml",
+    "extracted/mthread_core_rocq.mli",
+    "zarith_shim.ml"
+  ]
+}
