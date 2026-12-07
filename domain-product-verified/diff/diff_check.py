@@ -15,6 +15,7 @@ import pathlib
 import random
 import re
 import sys
+from typing import Any
 
 ORACLE = "c99_domain_product_oracle.c"
 SNIPPETS = "snippets.c"
@@ -90,27 +91,29 @@ def gen_snippets(seed: int, count: int) -> tuple[str, list[bool]]:
         ua = rng.randint(0, 255)
         tpl = rng.randint(1, 8)
         if tpl == 1:
-            body = (f"int x = {a}; int y = x; int r = h_copy(x + ({b})); "
-                    f"rec({base}, r); rec({base + 1}, x - y); rec({base + 2}, G1 - r);")
+            body = (
+                f"int x = {a}; int y = x; int r = h_copy(x + ({b})); "
+                f"rec({base}, r); rec({base + 1}, x - y); rec({base + 2}, G1 - r);"
+            )
         elif tpl == 2:
-            body = (f"int x = {a}; h_mut(&x, {b}); rec({base}, x); "
-                    f"int zz = x; h_mut(&zz, -({b})); rec({base + 1}, zz - x);")
+            body = (
+                f"int x = {a}; h_mut(&x, {b}); rec({base}, x); int zz = x; h_mut(&zz, -({b})); rec({base + 1}, zz - x);"
+            )
         elif tpl == 3:
-            body = (f"int t[8] = {{{', '.join(str(rng.randint(-9, 9)) for _ in range(8))}}}; "
-                    f"int r = h_ptr(t, {i}, {a}); rec({base}, r); rec({base + 1}, t[{i}]);")
+            body = (
+                f"int t[8] = {{{', '.join(str(rng.randint(-9, 9)) for _ in range(8))}}}; "
+                f"int r = h_ptr(t, {i}, {a}); rec({base}, r); rec({base + 1}, t[{i}]);"
+            )
         elif tpl == 4:
-            body = (f"unsigned u = h_bits({ua}u); rec({base}, (int)(u & 0xFFu)); "
-                    f"rec({base + 1}, (int)(u >> 2));")
+            body = f"unsigned u = h_bits({ua}u); rec({base}, (int)(u & 0xFFu)); rec({base + 1}, (int)(u >> 2));"
         elif tpl == 5:
             body = f"int s = h_loop({n}); rec({base}, s); rec({base + 1}, garr[{(n + 3) & 7}]);"
         elif tpl == 6:
-            body = (f"h_pts({kk}, {a}); rec({base}, pts[{kk}].y - pts[{kk}].x); "
-                    f"rec({base + 1}, pts[{kk}].tag);")
+            body = f"h_pts({kk}, {a}); rec({base}, pts[{kk}].y - pts[{kk}].x); rec({base + 1}, pts[{kk}].tag);"
         elif tpl == 7:
             body = f"int acc = {a}; int r = h_rec({n}, &acc); rec({base}, r); rec({base + 1}, acc);"
         else:
-            body = (f"int x = {a}; if (x > {b}) h_mut(&x, 1); else x = h_copy({b}); "
-                    f"rec({base}, x); rec({base + 1}, G2);")
+            body = f"int x = {a}; if (x > {b}) h_mut(&x, 1); else x = h_copy({b}); rec({base}, x); rec({base + 1}, G2);"
         recursive.append(tpl == 7)
         bodies.append(f"void snip_{k}(void) {{ {body} }}")
     lines = ["#define NO_ORACLE_MAIN", f'#include "{ORACLE}"', ""]
@@ -151,34 +154,36 @@ def stage_gen() -> None:
     pathlib.Path("repro_taint_mode_havoc.c").write_text(REPRO_TAINT, encoding="ascii", newline="\n")
     pathlib.Path("repro_cvalue_mode_scope.c").write_text(REPRO_CVALUE, encoding="ascii", newline="\n")
     pathlib.Path("repro_files.txt").write_text(
-        "repro_taint_mode_havoc.c\nrepro_cvalue_mode_scope.c\n", encoding="ascii", newline="\n")
+        "repro_taint_mode_havoc.c\nrepro_cvalue_mode_scope.c\n", encoding="ascii", newline="\n"
+    )
     tmo_b = os.environ.get("DIFF_BATCH_TIMEOUT", "240")
     tmo_s = os.environ.get("DIFF_SINGLE_TIMEOUT", "60")
     runs: list[str] = []
-    for part, src, full, norec in (("oracle", ORACLE, "main_full", "main_norec"),
-                                   ("snip", SNIPPETS, "snip_main_full", "snip_main_norec")):
+    for part, src, full, norec in (
+        ("oracle", ORACLE, "main_full", "main_norec"),
+        ("snip", SNIPPETS, "snip_main_full", "snip_main_norec"),
+    ):
         for cname, doms in COMBOS:
             entry = norec if needs_norec(doms) else full
             for mname, mode in MODES:
                 for ename, extra in EXTRAS:
                     base = f"{part}__{cname}__{mname}__{ename}"
-                    cmd = (f"frama-c -no-unicode -kernel-verbose 0 -eva {src} "
-                           f"-main {entry} -eva-domains {doms} {mode_arg(doms, mode)} {UNROLL} {extra}")
+                    cmd = (
+                        f"frama-c -no-unicode -kernel-verbose 0 -eva {src} "
+                        f"-main {entry} -eva-domains {doms} {mode_arg(doms, mode)} {UNROLL} {extra}"
+                    )
                     runs.append(f"{base} {tmo_b} {cmd}")
     live = [
         ("live_taint_control", "repro_taint_mode_havoc.c", "-eva-domains taint"),
-        ("live_taint_defect_off", "repro_taint_mode_havoc.c",
-         "-eva-domains taint -eva-domains-function=taint:copy-"),
-        ("live_taint_defect_ro", "repro_taint_mode_havoc.c",
-         "-eva-domains-function=taint:main+,taint:copy+r"),
+        ("live_taint_defect_off", "repro_taint_mode_havoc.c", "-eva-domains taint -eva-domains-function=taint:copy-"),
+        ("live_taint_defect_ro", "repro_taint_mode_havoc.c", "-eva-domains-function=taint:main+,taint:copy+r"),
         ("live_cvalue_control", "repro_cvalue_mode_scope.c", ""),
         ("live_cvalue_defect_ro", "repro_cvalue_mode_scope.c", "-eva-domains-function=cvalue:f+r"),
         ("live_cvalue_defect_wo", "repro_cvalue_mode_scope.c", "-eva-domains-function=cvalue:f+w"),
     ]
     for base, src, opts in live:
         runs.append(f"{base} {tmo_s} frama-c -no-unicode -kernel-verbose 0 -eva {src} {opts}")
-    pathlib.Path("runs.txt").write_text("\n".join(r.rstrip() for r in runs) + "\n",
-                                        encoding="ascii", newline="\n")
+    pathlib.Path("runs.txt").write_text("\n".join(r.rstrip() for r in runs) + "\n", encoding="ascii", newline="\n")
     print(f"[diff] gen: {count} snippets, {len(runs)} frama-c runs (seed {seed})", file=sys.stderr)
 
 
@@ -187,7 +192,7 @@ def stage_gen() -> None:
 # --------------------------------------------------------------------------
 
 SHOW = re.compile(r"Frama_C_show_each_rec:\s*(.*)$")
-TOP = (-(2 ** 63), 2 ** 63)
+TOP = (-(2**63), 2**63)
 
 
 def parse_value(tok: str) -> list[tuple[int, int, int, int]]:
@@ -262,17 +267,25 @@ def read_run(base: str) -> tuple[int, str]:
     return rc, pathlib.Path(f"{base}.log").read_text(encoding="utf-8", errors="replace")
 
 
-def check_runs(part: str, truth_full: dict[int, set[int]], truth_norec: dict[int, set[int]],
-               dropped: set[int]) -> tuple[list[dict], list[str]]:
-    results, problems = [], []
+def check_runs(
+    part: str, truth_full: dict[int, set[int]], truth_norec: dict[int, set[int]], dropped: set[int]
+) -> tuple[list[dict[str, Any]], list[str]]:
+    results: list[dict[str, Any]] = []
+    problems: list[str] = []
     for cname, doms in COMBOS:
         truth = truth_norec if needs_norec(doms) else truth_full
         for mname, _mode in MODES:
             for ename, _extra in EXTRAS:
                 base = f"{part}__{cname}__{mname}__{ename}"
                 rc, log = read_run(base)
-                entry = {"run": base, "domains": doms, "rc": rc, "checks": 0, "misses": 0,
-                         "missed_ids": []}
+                entry: dict[str, Any] = {
+                    "run": base,
+                    "domains": doms,
+                    "rc": rc,
+                    "checks": 0,
+                    "misses": 0,
+                    "missed_ids": [],
+                }
                 if rc != 0 or "internal error" in log or "User Error" in log:
                     problems.append(f"{base}: rc={rc}")
                     entry["error"] = True
@@ -294,7 +307,7 @@ def check_runs(part: str, truth_full: dict[int, set[int]], truth_norec: dict[int
     return results, problems
 
 
-def check_live() -> tuple[list[dict], list[str], dict]:
+def check_live() -> tuple[list[dict[str, Any]], list[str], dict[str, Any]]:
     problems: list[str] = []
     _, t_ctrl = read_run("live_taint_control")
     _, t_off = read_run("live_taint_defect_off")
@@ -306,24 +319,30 @@ def check_live() -> tuple[list[dict], list[str], dict]:
     _, c_ro = read_run("live_cvalue_defect_ro")
     w_rc, c_wo = read_run("live_cvalue_defect_wo")
     ctrl_full = "8 statements reached (out of 8)" in c_ctrl and "Assertions        1 valid" in c_ctrl
-    ro_dead = ("got final status invalid" in c_ro and "NON TERMINATING FUNCTION" in c_ro)
+    ro_dead = "got final status invalid" in c_ro and "NON TERMINATING FUNCTION" in c_ro
     wo_crash = w_rc == 4 and "completely unknown address" in c_wo
     probe = json.loads(pathlib.Path("probe_out.json").read_text(encoding="utf-8"))
     pe = probe["part_e"]
     live = [
-        {"id": "live_taint_mode_havoc", "github_issue": 104,
-         "reproduced_live": off_valid and ro_valid,
-         "defect_runs": {"taint:copy-": off_valid, "taint:main+,taint:copy+r": ro_valid},
-         "control_sound": ctrl_unknown,
-         "domain_product_core_sound": pe["taint_mode_havoc_fixed"]
-         and pe["taint_mode_havoc_upstream_reproduced"]},
-        {"id": "live_cvalue_mode_scope", "github_issue": 105,
-         "reproduced_live": ro_dead and wo_crash,
-         "defect_runs": {"cvalue:f+r_false_invalid_dead_code": ro_dead,
-                         "cvalue:f+w_internal_failure_exit4": wo_crash},
-         "control_sound": ctrl_full and c_rc == 0,
-         "domain_product_core_sound": pe["cvalue_mode_scope_fixed"]
-         and pe["cvalue_mode_scope_upstream_reproduced"]},
+        {
+            "id": "live_taint_mode_havoc",
+            "github_issue": 104,
+            "reproduced_live": off_valid and ro_valid,
+            "defect_runs": {"taint:copy-": off_valid, "taint:main+,taint:copy+r": ro_valid},
+            "control_sound": ctrl_unknown,
+            "domain_product_core_sound": pe["taint_mode_havoc_fixed"] and pe["taint_mode_havoc_upstream_reproduced"],
+        },
+        {
+            "id": "live_cvalue_mode_scope",
+            "github_issue": 105,
+            "reproduced_live": ro_dead and wo_crash,
+            "defect_runs": {
+                "cvalue:f+r_false_invalid_dead_code": ro_dead,
+                "cvalue:f+w_internal_failure_exit4": wo_crash,
+            },
+            "control_sound": ctrl_full and c_rc == 0,
+            "domain_product_core_sound": pe["cvalue_mode_scope_fixed"] and pe["cvalue_mode_scope_upstream_reproduced"],
+        },
     ]
     for e in live:
         if not (e["reproduced_live"] and e["control_sound"] and e["domain_product_core_sound"]):
@@ -336,8 +355,7 @@ def stage_check() -> int:
     truth_norec = read_truth("c99_truth_norec.txt")
     snip_full = read_truth("snip_truth_full.txt")
     snip_norec = read_truth("snip_truth_norec.txt")
-    dropped = {int(line.split()[0]) for line in
-               pathlib.Path("snip_ub.txt").read_text().splitlines() if line.strip()}
+    dropped = {int(line.split()[0]) for line in pathlib.Path("snip_ub.txt").read_text().splitlines() if line.strip()}
     oracle_res, p1 = check_runs("oracle", truth_full, truth_norec, set())
     snip_res, p2 = check_runs("snip", snip_full, snip_norec, dropped)
     live, p3, probe = check_live()
@@ -356,8 +374,10 @@ def stage_check() -> int:
         "snippets_dropped_by_sanitizers": len(dropped),
         "domain_combinations": [d for _, d in COMBOS],
         "domain_modes": [m or "global" for _, m in MODES],
-        "part_a_c99_oracle": {"builds": ["gcc -O2", "gcc -O0", "clang -O2", "clang -O0",
-                                          "clang -O1 ASan+UBSan"], "agree": True},
+        "part_a_c99_oracle": {
+            "builds": ["gcc -O2", "gcc -O0", "clang -O2", "clang -O0", "clang -O1 ASan+UBSan"],
+            "agree": True,
+        },
         "part_b_oracle": oracle_res,
         "part_c_snippets": snip_res,
         "part_d_extracted_core": {k: v for k, v in probe.items() if k != "part_e"},
