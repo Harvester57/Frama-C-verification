@@ -66,7 +66,7 @@ GATE_NAMES: tuple[str, ...] = (
 )
 
 REQUIRED_EQUALITY_OPS: tuple[str, ...] = (
-    # 28 EqTypes operations (AST, order, bit-level cval, dep_map)
+    # 30 EqTypes operations (AST, order, bit-level cval, dep_map)
     "api_ty_int",
     "api_ty_float",
     "api_ty_ptr",
@@ -90,6 +90,8 @@ REQUIRED_EQUALITY_OPS: tuple[str, ...] = (
     "api_ieee_is_nan",
     "api_ieee_is_zero",
     "api_cval_c99_eq",
+    "api_dep_empty",
+    "api_dep_bindings",
     "api_dep_find",
     "api_dep_add",
     "api_dep_remove",
@@ -268,6 +270,7 @@ EXTRACTED_ZARITH_NAMES: frozenset[str] = frozenset(
         "z_2p",
         "z_2p1",
         "z_add",
+        "z_case",
         "z_compare",
         "z_eqb",
         "z_land",
@@ -275,7 +278,10 @@ EXTRACTED_ZARITH_NAMES: frozenset[str] = frozenset(
         "z_ltb",
         "z_max",
         "z_min",
+        "z_mul",
         "z_one",
+        "z_opp",
+        "z_pos_case",
         "z_shiftl",
         "z_shiftr",
         "z_sub",
@@ -854,7 +860,10 @@ def test_extracted_ocaml_hygiene() -> None:
     assert set(re.findall(r"\bZarith_shim\.([A-Za-z0-9_]+)", ml_code)) == EXTRACTED_ZARITH_NAMES
     assert set(re.findall(r"\bStdlib\.[A-Za-z_.]+", ml_code)) == {"Stdlib.succ"}
     used_modules = set(re.findall(r"\b([A-Z][A-Za-z0-9_]*)\.[a-z_]", ml_code)) - {"Stdlib", "Zarith_shim"}
-    defined_modules = set(re.findall(r"^module ([A-Z][A-Za-z0-9_]*) =", ml_code, re.M))
+    # Top-level and nested modules, and the parameters of the Stdlib FMapAVL
+    # functors (the dependency maps are FMapAVL.Make(SymExprOT)).
+    defined_modules = set(re.findall(r"^\s*module ([A-Z][A-Za-z0-9_]*) =", ml_code, re.M))
+    defined_modules |= set(re.findall(r"\bfunctor \(([A-Z][A-Za-z0-9_]*):", ml_code))
     assert used_modules <= defined_modules, f"modules used but not defined here: {used_modules - defined_modules}"
 
     extract_raw = (ROCQ_DIR / "Extract.v").read_text(encoding="utf-8")
@@ -871,7 +880,7 @@ def test_extracted_ocaml_hygiene() -> None:
 
 @pytest.mark.unit
 def test_api_surface_is_counted_consistently() -> None:
-    assert len(REQUIRED_EQUALITY_OPS) == 80
+    assert len(REQUIRED_EQUALITY_OPS) == 82
     assert len(set(REQUIRED_EQUALITY_OPS)) == len(REQUIRED_EQUALITY_OPS)
     assert set(UPSTREAM_VARIANT_OPS) <= set(REQUIRED_EQUALITY_OPS)
     assert sorted(op for op in REQUIRED_EQUALITY_OPS if op.endswith("_upstream")) == sorted(UPSTREAM_VARIANT_OPS)
@@ -912,8 +921,8 @@ def test_rocq_report_green() -> None:
         assert loc == _line_count(ROCQ_DIR / rel), f"OCaml LoC drift in {rel}"
 
     assert rdata["theorem_count"] == 205
-    assert rdata["lemma_count"] == 126
-    assert rdata["total_proved_statements"] == 331
+    assert rdata["lemma_count"] == 130
+    assert rdata["total_proved_statements"] == 335
     assert rdata["closed_under_global_context_count"] == 173
     assert rdata["stdlib_reals_only_count"] == 20
     assert rdata["stdlib_reals_and_compcert_count"] == 12

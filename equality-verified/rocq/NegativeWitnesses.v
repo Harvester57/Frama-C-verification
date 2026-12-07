@@ -75,7 +75,7 @@ Definition w1_p : sym_expr := ELVar 2 TyPtr false.
 Definition w1_addr : sym_expr := EAddrOf (ELMem w1_ptr (TyInt 32 true) false).
 Definition w1_z_ptr : zone := z_inject 1 IItvTop.
 Definition w1_z_p : zone := z_inject 2 IItvTop.
-Definition w1_dm : dep_map := dep_add w1_ptr w1_z_ptr (dep_add w1_p w1_z_p []).
+Definition w1_dm : dep_map := dep_add w1_ptr w1_z_ptr (dep_add w1_p w1_z_p dep_empty).
 Definition w1_state : eq_domain_state :=
   mk_eq_domain_state (eqs_unite w1_p w1_addr eqs_empty) w1_dm z_bottom.
 
@@ -96,7 +96,7 @@ Proof.
   assert (Hwz2 : wf_zone w1_z_p) by (apply z_inject_wf; [lia | exact I]).
   assert (Hwfs : wf_eq_domain_state w1_state).
   { split; [exact (eqs_unite_wf w1_p w1_addr eqs_empty eqs_empty_wf) |].
-    split; [apply dep_add_wf; [exact Hwz1 | apply dep_add_wf; [exact Hwz2 | constructor]]
+    split; [apply dep_add_wf; [exact Hwz1 | apply dep_add_wf; [exact Hwz2 | exact dep_empty_wf]]
            | exact z_bottom_wf]. }
   assert (Hgs1 : gamma_eq_set (eds_eqs w1_state) w1_st1).
   { apply eqs_unite_sound; [exact eqs_empty_wf | reflexivity | exact (eqs_empty_sound w1_st1)]. }
@@ -142,7 +142,7 @@ Qed.
 
 Definition w2_z_x : zone := z_inject 1 (IItvList [(0, 31)]).
 Definition w2_post_before_unscope : eq_domain_state :=
-  mk_eq_domain_state eqs_empty [] w2_z_x.
+  mk_eq_domain_state eqs_empty dep_empty w2_z_x.
 
 Theorem refute_recursive_unscope_diff :
   ~ leave_scope_modified_mono_spec eqd_leave_scope_upstream.
@@ -151,7 +151,7 @@ Proof.
   assert (Hwzx : wf_zone w2_z_x).
   { apply z_inject_wf; [lia |]. split; [discriminate | simpl; split; [lia | exact I]]. }
   assert (Hwfs : wf_eq_domain_state w2_post_before_unscope).
-  { split; [exact eqs_empty_wf | split; [constructor | exact Hwzx]]. }
+  { split; [exact eqs_empty_wf | split; [exact dep_empty_wf | exact Hwzx]]. }
   assert (Hmem : gamma_zone (eds_modified w2_post_before_unscope) 1 0).
   { change (gamma_zone w2_z_x 1 0). apply z_inject_iff. split; [reflexivity | simpl; left; lia]. }
   pose proof (Hspec w2_z_x w2_post_before_unscope 1 0 Hwfs Hwzx Hmem) as Hbad.
@@ -166,7 +166,7 @@ Qed.
     [eqd_leave_scope] + [eqd_finalize_call] kills it. *)
 Definition w2_x : sym_expr := ELVar 1 (TyInt 32 true) false.
 Definition w2_y : sym_expr := ELVar 2 (TyInt 32 true) false.
-Definition w2_dm : dep_map := dep_add w2_x w2_z_x (dep_add w2_y (z_inject 2 (IItvList [(0, 31)])) []).
+Definition w2_dm : dep_map := dep_add w2_x w2_z_x (dep_add w2_y (z_inject 2 (IItvList [(0, 31)])) dep_empty).
 Definition w2_pre : eq_domain_state :=
   mk_eq_domain_state (eqs_unite w2_x w2_y eqs_empty) w2_dm z_bottom.
 
@@ -231,7 +231,7 @@ Definition w4_ap1 : sym_expr := EBinOp BAdd w4_a (EConstInt 1 32 true) (TyInt 32
 Definition w4_state : eq_domain_state :=
   mk_eq_domain_state
     (eqs_unite w4_b w4_ap1 eqs_empty)
-    (dep_add w4_a (z_inject 1 IItvTop) [])
+    (dep_add w4_a (z_inject 1 IItvTop) dep_empty)
     z_bottom.
 
 Theorem refute_choose_empty_dep_only :
@@ -241,7 +241,7 @@ Proof.
   assert (Hwz : wf_zone (z_inject 1 IItvTop)) by (apply z_inject_wf; [lia | exact I]).
   assert (Hwfs : wf_eq_domain_state w4_state).
   { split; [exact (eqs_unite_wf w4_b w4_ap1 eqs_empty eqs_empty_wf) |].
-    split; [apply dep_add_wf; [exact Hwz | constructor] | exact z_bottom_wf]. }
+    split; [apply dep_add_wf; [exact Hwz | exact dep_empty_wf] | exact z_bottom_wf]. }
   pose proof (Hspec w4_state [] Hwfs eq_refl) as [_ Hlen].
   simpl in Hlen. lia.
 Qed.

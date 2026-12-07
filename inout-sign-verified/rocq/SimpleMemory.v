@@ -11,10 +11,16 @@
     ([Sign_domain] = [Make_Domain (Sign_value)]). *)
 
 From Stdlib Require Import ZArith Bool Lia List.
+From Stdlib Require Import FMapAVL FMapFacts OrderedTypeEx.
 From InoutSignVerified Require Import SignValue.
 
 Import ListNotations.
 Open Scope Z_scope.
+
+(** Balanced binary search trees keyed by bases (Stdlib [FMapAVL], verified
+    in the Stdlib), with their derived facts. *)
+Module ZM := FMapAVL.Make(Z_as_OT).
+Module ZMF := FMapFacts.Facts ZM.
 
 (** ========================================================================= *)
 (** Section 1: Association lists keyed by bases                               *)
@@ -191,19 +197,39 @@ Definition read_rel (e : env) (b o : Z) (size : option Z) (typ : Z) (x : Z) (cm 
 (** Section 4: The memory ([Make_Memory])                                     *)
 (** ========================================================================= *)
 
-Definition state (V : Type) : Type := list (Z * V).
+(** The memory is a balanced binary search tree (Stdlib [FMapAVL] over
+    [Z_as_OT]) from bases to values: find, add and remove are logarithmic,
+    and the two-map operations ([join], [narrow], [is_included]) are
+    O(n log n), where the association list of the first version made [join]
+    quadratic.  [ZM.t] carries its search-tree invariant, so no
+    well-formedness hypothesis appears below.  Its bindings are enumerated
+    in increasing base order ([sm_bindings]). *)
+Definition state (V : Type) : Type := ZM.t V.
 
 Definition gamma_sm {V : Type} (g : V -> Z -> Prop) (st : state V) (cm : cmem) : Prop :=
-  forall b v x, In (b, v) st -> cm b = Some x -> g v x.
+  forall b v x, ZM.find b st = Some v -> cm b = Some x -> g v x.
 
-Definition sm_top {V : Type} : state V := [].
+Definition sm_top {V : Type} : state V := ZM.empty V.
+
+(** The bindings, in increasing base order (canonical: two states with the
+    same bindings have the same [sm_bindings]). *)
+Definition sm_bindings {V : Type} (st : state V) : list (Z * V) := ZM.elements st.
+
+(** A state from an association list; the first binding of a base wins, as
+    for [sm_find]. *)
+Definition sm_of_list {V : Type} (l : list (Z * V)) : state V :=
+  fold_right (fun kv acc => ZM.add (fst kv) (snd kv) acc) sm_top l.
+
+(** Adds the bindings of [l], renaming their bases by [r]. *)
+Definition add_renamed {V : Type} (r : Z -> Z) (l : list (Z * V)) (acc : state V) : state V :=
+  fold_left (fun a kv => ZM.add (r (fst kv)) (snd kv) a) l acc.
 
 Definition find_or_top {V : Type} (o : vops V) (b : Z) (st : state V) : V :=
-  match sm_find b st with Some v => v | None => v_top o end.
+  match ZM.find b st with Some v => v | None => v_top o end.
 
 (** Stores [v] for [b] unless it is top (canonicity). *)
 Definition store_canon {V : Type} (o : vops V) (b : Z) (v : V) (st : state V) : state V :=
-  if v_eqb o v (v_top o) then sm_remove b st else sm_bind b v st.
+  if v_eqb o v (v_top o) then ZM.remove b st else ZM.add b v st.
 
 Definition add_base {V : Type} (o : vops V) (e : env) (size : option Z) (typ : Z) (exact : bool)
   (v : V) (st : state V) (bo : Z * offsets) : state V :=
@@ -211,10 +237,10 @@ Definition add_base {V : Type} (o : vops V) (e : env) (size : option Z) (typ : Z
   if covers_base e b os size typ then
     let v' := if exact then v else v_join o v (find_or_top o b st) in
     store_canon o b v' st
-  else sm_remove b st.
+  else ZM.remove b st.
 
 Definition remove_bases {V : Type} (bs : list Z) (st : state V) : state V :=
-  fold_left (fun acc b => sm_remove b acc) bs st.
+  fold_left (fun acc b => ZM.remove b acc) bs st.
 
 (** [Make_Memory.add]. *)
 Definition sm_add {V : Type} (o : vops V) (e : env) (l : sloc) (typ : Z) (v : V) (st : state V) : state V :=
@@ -262,43 +288,45 @@ Definition sm_remove_loc_fixed {V : Type} (l : sloc) (st : state V) : state V :=
 Definition sm_remove_variables {V : Type} (vars : list Z) (st : state V) : state V :=
   remove_bases vars st.
 
-(** [join]: [inter] keeping the non-top joins. *)
+(** [join]: [inter] keeping the non-top joins (a structural merge of the two
+    trees, [ZM.map2]). *)
+Definition join_opt {V : Type} (o : vops V) (a b : option V) : option V :=
+  match a, b with
+  | Some v1, Some v2 =>
+      let r := v_join o v1 v2 in
+      if v_eqb o r (v_top o) then None else Some r
+  | _, _ => None
+  end.
+
 Definition sm_join {V : Type} (o : vops V) (s1 s2 : state V) : state V :=
-  fold_right (fun kv acc =>
-    match sm_find (fst kv) s2 with
-    | Some v2 =>
-        let r := v_join o (snd kv) v2 in
-        if v_eqb o r (v_top o) then sm_remove (fst kv) acc else sm_bind (fst kv) r acc
-    | None => acc
-    end) [] s1.
+  ZM.map2 (join_opt o) s1 s2.
 
 (** [is_included]: universal predicate; a base bound in [s2] only fails. *)
 Definition sm_is_included {V : Type} (o : vops V) (s1 s2 : state V) : bool :=
   forallb (fun kv =>
-    match sm_find (fst kv) s1 with
+    match ZM.find (fst kv) s1 with
     | Some v1 => v_is_included o v1 (snd kv)
     | None => false
-    end) s2.
+    end) (ZM.elements s2).
 
 (** [narrow]: union of the bindings; [None] for [`Bottom]. *)
-Fixpoint sm_narrow {V : Type} (o : vops V) (s1 s2 : state V) : option (state V) :=
-  match s1 with
-  | [] => Some s2
-  | (k, v1) :: tl =>
-      match sm_narrow o tl (sm_remove k s2) with
-      | None => None
-      | Some rest =>
-          match sm_find k s2 with
-          | None => Some (sm_bind k v1 rest)
-          | Some v2 =>
-              match v_narrow o v1 v2 with
-              | None => None
-              | Some r => Some (sm_bind k r rest)
-              end
+Definition narrow_step {V : Type} (o : vops V) (s2 : state V) (acc : option (state V)) (kv : Z * V)
+  : option (state V) :=
+  match acc with
+  | None => None
+  | Some r =>
+      match ZM.find (fst kv) s2 with
+      | None => Some (ZM.add (fst kv) (snd kv) r)
+      | Some v2 =>
+          match v_narrow o (snd kv) v2 with
+          | None => None
+          | Some w => Some (ZM.add (fst kv) w r)
           end
       end
   end.
 
+Definition sm_narrow {V : Type} (o : vops V) (s1 s2 : state V) : option (state V) :=
+  fold_left (narrow_step o s2) (ZM.elements s1) (Some s2).
 
 (** [Make_Memory.widen] is [inter] with [Value.widen]; for signs, widening
     is the join. *)
@@ -308,54 +336,107 @@ Definition sm_widen {V : Type} (o : vops V) (s1 s2 : state V) : state V := sm_jo
 (** Section 5: Soundness of the memory operations                            *)
 (** ========================================================================= *)
 
-Lemma in_remove : forall V k (b : Z) (v : V) l, In (b, v) (sm_remove k l) <-> In (b, v) l /\ b <> k.
+(** Search-tree lemmas, stated on [Z.eqb] and lists. *)
+Lemma zfind_add : forall V k (v : V) m b,
+  ZM.find b (ZM.add k v m) = if b =? k then Some v else ZM.find b m.
 Proof.
-  intros V k b v l. unfold sm_remove. rewrite filter_In. simpl.
-  destruct (Z.eqb_spec b k); simpl; split; intros H; try tauto; destruct H; congruence.
+  intros V k v m b. rewrite ZMF.add_o.
+  destruct (ZM.E.eq_dec k b) as [E|E]; destruct (Z.eqb_spec b k) as [E'|E'];
+    try reflexivity; exfalso; [apply E'; symmetry; exact E | apply E; symmetry; exact E'].
 Qed.
 
-Lemma in_bind : forall V k (w : V) b v l, In (b, v) (sm_bind k w l) <-> (b = k /\ v = w) \/ (In (b, v) l /\ b <> k).
+Lemma zfind_remove : forall V k (m : ZM.t V) b,
+  ZM.find b (ZM.remove k m) = if b =? k then None else ZM.find b m.
 Proof.
-  intros V k w b v l. unfold sm_bind. simpl. rewrite in_remove.
-  split; intros [H|H]; [left; inversion H; auto | right; exact H | left; destruct H; subst; reflexivity | right; exact H].
+  intros V k m b. rewrite ZMF.remove_o.
+  destruct (ZM.E.eq_dec k b) as [E|E]; destruct (Z.eqb_spec b k) as [E'|E'];
+    try reflexivity; exfalso; [apply E'; symmetry; exact E | apply E; symmetry; exact E'].
 Qed.
 
-Lemma in_remove_bases : forall V bs b (v : V) st,
-  In (b, v) (remove_bases bs st) <-> In (b, v) st /\ ~ In b bs.
+Lemma zfind_empty : forall V b, ZM.find b (ZM.empty V) = None.
+Proof. intros. apply ZMF.empty_o. Qed.
+
+Lemma zfind_elements : forall V k (v : V) m, ZM.find k m = Some v <-> In (k, v) (ZM.elements m).
+Proof.
+  intros V k v m. rewrite <- ZMF.find_mapsto_iff, ZMF.elements_mapsto_iff, InA_alt.
+  split.
+  - intros [[k' v'] [[E1 E2] I]]. simpl in E1, E2. subst. exact I.
+  - intros I. exists (k, v). split; [split; reflexivity | exact I].
+Qed.
+
+Lemma zfind_map2 : forall V V' V'' (f : option V -> option V' -> option V'') m m' x,
+  f None None = None -> ZM.find x (ZM.map2 f m m') = f (ZM.find x m) (ZM.find x m').
+Proof. intros. apply ZMF.map2_1bis. assumption. Qed.
+
+Lemma find_sm_of_list : forall V (l : list (Z * V)) b, ZM.find b (sm_of_list l) = sm_find b l.
+Proof.
+  intros V l b. induction l as [| [k v] tl IH]; simpl.
+  - apply zfind_empty.
+  - rewrite zfind_add. destruct (Z.eqb_spec b k), (Z.eqb_spec k b); subst; try lia; auto.
+Qed.
+
+Lemma find_add_renamed : forall V (r : Z -> Z) (l : list (Z * V)) acc b w,
+  ZM.find b (add_renamed r l acc) = Some w ->
+  (exists k, r k = b /\ In (k, w) l) \/ ZM.find b acc = Some w.
+Proof.
+  intros V r l. unfold add_renamed. induction l as [| [k v] tl IH]; simpl; intros acc b w F.
+  - right. exact F.
+  - destruct (IH _ b w F) as [[k' [E I]]|F'].
+    + left. exists k'. split; [exact E | right; exact I].
+    + rewrite zfind_add in F'. destruct (Z.eqb_spec b (r k)) as [E|E].
+      * left. exists k. inversion F'; subst. split; [reflexivity | left; reflexivity].
+      * right. exact F'.
+Qed.
+
+Lemma find_add_renamed_none : forall V (r : Z -> Z) (l : list (Z * V)) acc b,
+  (forall k v, In (k, v) l -> r k <> b) ->
+  ZM.find b (add_renamed r l acc) = ZM.find b acc.
+Proof.
+  intros V r l. unfold add_renamed. induction l as [| [k v] tl IH]; simpl; intros acc b H; [reflexivity |].
+  rewrite IH by (intros k' v' I; apply (H k' v'); right; exact I).
+  rewrite zfind_add. destruct (Z.eqb_spec b (r k)) as [E|E]; [| reflexivity].
+  exfalso. apply (H k v); [left; reflexivity | symmetry; exact E].
+Qed.
+
+Lemma find_remove_bases : forall V bs b (v : V) st,
+  ZM.find b (remove_bases bs st) = Some v <-> ZM.find b st = Some v /\ ~ In b bs.
 Proof.
   intros V bs. unfold remove_bases. induction bs as [| a tl IH]; simpl; intros b v st.
   - tauto.
-  - rewrite IH, in_remove. split; [intros [[H1 H2] H3]; split; [exact H1 | intros [E|E]; [congruence | tauto]]
-                                   | intros [H1 H2]; split; [split; [exact H1 | intros E; apply H2; left; congruence] | tauto]].
+  - rewrite IH, zfind_remove. destruct (Z.eqb_spec b a) as [E|E].
+    + split; [intros [H _]; discriminate | intros [_ H]; exfalso; apply H; left; symmetry; exact E].
+    + split; [intros [H1 H2]; split; [exact H1 | intros [E2|E2]; [congruence | tauto]]
+             | intros [H1 H2]; split; [exact H1 | intros I; apply H2; right; exact I]].
 Qed.
 
 Theorem gamma_sm_top : forall V (g : V -> Z -> Prop) cm, gamma_sm g sm_top cm.
-Proof. intros V g cm b v x H. destruct H. Qed.
+Proof. intros V g cm b v x H. unfold sm_top in H. rewrite zfind_empty in H. discriminate. Qed.
 
 Theorem sm_find_sound : forall V (g : V -> Z -> Prop) st cm b v x,
-  gamma_sm g st cm -> sm_find b st = Some v -> cm b = Some x -> g v x.
-Proof. intros V g st cm b v x G F C. exact (G b v x (sm_find_in V b v st F) C). Qed.
+  gamma_sm g st cm -> ZM.find b st = Some v -> cm b = Some x -> g v x.
+Proof. intros V g st cm b v x G F C. exact (G b v x F C). Qed.
 
 Lemma find_or_top_sound : forall V o g (Hv : @vsound V o g) st cm b x,
   gamma_sm g st cm -> cm b = Some x -> g (find_or_top o b st) x.
 Proof.
   intros V o g Hv st cm b x G C. unfold find_or_top.
-  destruct (sm_find b st) eqn:F; [exact (sm_find_sound V g st cm b v x G F C) | apply (vs_top o g Hv)].
+  destruct (ZM.find b st) eqn:F; [exact (G b v x F C) | apply (vs_top o g Hv)].
 Qed.
 
 Lemma gamma_sm_remove : forall V (g : V -> Z -> Prop) b st cm cm',
-  gamma_sm g st cm -> (forall b', b' <> b -> cm' b' = cm b') -> gamma_sm g (sm_remove b st) cm'.
+  gamma_sm g st cm -> (forall b', b' <> b -> cm' b' = cm b') -> gamma_sm g (ZM.remove b st) cm'.
 Proof.
-  intros V g b st cm cm' G Hcm b' v x I C. apply in_remove in I as [I N].
-  rewrite Hcm in C by exact N. exact (G b' v x I C).
+  intros V g b st cm cm' G Hcm b' v x F C. rewrite zfind_remove in F.
+  destruct (Z.eqb_spec b' b) as [E|N]; [discriminate |].
+  rewrite Hcm in C by exact N. exact (G b' v x F C).
 Qed.
 
 Theorem gamma_sm_remove_bases : forall V (g : V -> Z -> Prop) bs st cm cm',
   gamma_sm g st cm -> (forall b', ~ In b' bs -> cm' b' = cm b') ->
   gamma_sm g (remove_bases bs st) cm'.
 Proof.
-  intros V g bs st cm cm' G H b v x I C. apply in_remove_bases in I as [I N].
-  rewrite H in C by exact N. exact (G b v x I C).
+  intros V g bs st cm cm' G H b v x F C. apply find_remove_bases in F as [F N].
+  rewrite H in C by exact N. exact (G b v x F C).
 Qed.
 
 Lemma gamma_sm_store_canon : forall V o g b v st cm cm',
@@ -366,9 +447,9 @@ Proof.
   intros V o g b v st cm cm' G Hcm Hb. unfold store_canon.
   destruct (v_eqb o v (v_top o)).
   - exact (gamma_sm_remove V g b st cm cm' G Hcm).
-  - intros b' w x I C. apply in_bind in I as [[E1 E2]|[I N]].
-    + subst. exact (Hb x C).
-    + rewrite Hcm in C by exact N. exact (G b' w x I C).
+  - intros b' w x F C. rewrite zfind_add in F. destruct (Z.eqb_spec b' b) as [E|N].
+    + subst. inversion F; subst. exact (Hb x C).
+    + rewrite Hcm in C by exact N. exact (G b' w x F C).
 Qed.
 
 (** A non-exact step of the [add] fold keeps any concretization. *)
@@ -522,32 +603,28 @@ Theorem sm_remove_variables_sound : forall V (g : V -> Z -> Prop) vars st cm cm'
 Proof. intros. apply (gamma_sm_remove_bases V g vars st cm cm'); assumption. Qed.
 
 (** Lattice. *)
-Lemma in_join : forall V o (s1 s2 : state V) b r, In (b, r) (sm_join o s1 s2) ->
-  exists v1 v2, In (b, v1) s1 /\ sm_find b s2 = Some v2 /\ r = v_join o v1 v2.
+Lemma find_join : forall V o (s1 s2 : state V) b r, ZM.find b (sm_join o s1 s2) = Some r ->
+  exists v1 v2, ZM.find b s1 = Some v1 /\ ZM.find b s2 = Some v2 /\ r = v_join o v1 v2.
 Proof.
-  intros V o s1 s2. unfold sm_join. induction s1 as [| [k v] tl IH]; simpl; intros b r I; [destruct I |].
-  destruct (sm_find k s2) as [v2|] eqn:F.
-  - destruct (v_eqb o (v_join o v v2) (v_top o)).
-    + apply in_remove in I as [I _]. destruct (IH b r I) as [w1 [w2 [A [B C]]]].
-      exists w1, w2. split; [right; exact A | split; assumption].
-    + apply in_bind in I as [[E1 E2]|[I _]].
-      * subst. exists v, v2. split; [left; reflexivity | split; [exact F | reflexivity]].
-      * destruct (IH b r I) as [w1 [w2 [A [B C]]]]. exists w1, w2. split; [right; exact A | split; assumption].
-  - destruct (IH b r I) as [w1 [w2 [A [B C]]]]. exists w1, w2. split; [right; exact A | split; assumption].
+  intros V o s1 s2 b r F. unfold sm_join in F. rewrite zfind_map2 in F by reflexivity.
+  unfold join_opt in F.
+  destruct (ZM.find b s1) as [v1|]; destruct (ZM.find b s2) as [v2|]; try discriminate.
+  destruct (v_eqb o (v_join o v1 v2) (v_top o)); [discriminate |].
+  inversion F; subst. exists v1, v2. auto.
 Qed.
 
 Theorem sm_join_sound_l : forall V o g (Hv : @vsound V o g) s1 s2 cm,
   gamma_sm g s1 cm -> gamma_sm g (sm_join o s1 s2) cm.
 Proof.
-  intros V o g Hv s1 s2 cm G b r x I C. destruct (in_join V o s1 s2 b r I) as [v1 [v2 [A [_ E]]]].
+  intros V o g Hv s1 s2 cm G b r x F C. destruct (find_join V o s1 s2 b r F) as [v1 [v2 [A [_ E]]]].
   subst. apply (vs_join_l o g Hv). exact (G b v1 x A C).
 Qed.
 
 Theorem sm_join_sound_r : forall V o g (Hv : @vsound V o g) s1 s2 cm,
   gamma_sm g s2 cm -> gamma_sm g (sm_join o s1 s2) cm.
 Proof.
-  intros V o g Hv s1 s2 cm G b r x I C. destruct (in_join V o s1 s2 b r I) as [v1 [v2 [_ [F E]]]].
-  subst. apply (vs_join_r o g Hv). exact (sm_find_sound V g s2 cm b v2 x G F C).
+  intros V o g Hv s1 s2 cm G b r x F C. destruct (find_join V o s1 s2 b r F) as [v1 [v2 [_ [B E]]]].
+  subst. apply (vs_join_r o g Hv). exact (G b v2 x B C).
 Qed.
 
 Theorem sm_widen_sound_l : forall V o g (Hv : @vsound V o g) s1 s2 cm,
@@ -561,45 +638,56 @@ Proof. intros. apply sm_join_sound_r; assumption. Qed.
 Theorem sm_is_included_sound : forall V o g (Hv : @vsound V o g) s1 s2 cm,
   sm_is_included o s1 s2 = true -> gamma_sm g s1 cm -> gamma_sm g s2 cm.
 Proof.
-  intros V o g Hv s1 s2 cm H G b v2 x I C. unfold sm_is_included in H.
-  rewrite forallb_forall in H. specialize (H (b, v2) I). simpl in H.
-  destruct (sm_find b s1) as [v1|] eqn:F; [| discriminate].
-  exact (vs_is_included o g Hv v1 v2 H x (sm_find_sound V g s1 cm b v1 x G F C)).
+  intros V o g Hv s1 s2 cm H G b v2 x F C. unfold sm_is_included in H.
+  rewrite forallb_forall in H. specialize (H (b, v2) (proj1 (zfind_elements V b v2 s2) F)). simpl in H.
+  destruct (ZM.find b s1) as [v1|] eqn:F1; [| discriminate].
+  exact (vs_is_included o g Hv v1 v2 H x (G b v1 x F1 C)).
 Qed.
 
 Theorem sm_is_included_top : forall V o (s : state V), sm_is_included o s sm_top = true.
 Proof. reflexivity. Qed.
 
-Lemma in_narrow : forall V o (s1 s2 : state V) r, sm_narrow o s1 s2 = Some r ->
-  forall b w, In (b, w) r ->
-    In (b, w) s2 \/ In (b, w) s1 \/
-    (exists v1 v2, In (b, v1) s1 /\ In (b, v2) s2 /\ v_narrow o v1 v2 = Some w).
+(** Every binding of a narrowed state comes from [s2], from [s1], or is the
+    narrowing of the two. *)
+Definition narrow_inv {V : Type} (o : vops V) (s1 s2 r : state V) : Prop :=
+  forall b w, ZM.find b r = Some w ->
+    ZM.find b s2 = Some w \/ ZM.find b s1 = Some w \/
+    (exists v1 v2, ZM.find b s1 = Some v1 /\ ZM.find b s2 = Some v2 /\ v_narrow o v1 v2 = Some w).
+
+Lemma fold_narrow_inv : forall V o (s1 s2 : state V) l acc r,
+  (forall k v, In (k, v) l -> ZM.find k s1 = Some v) ->
+  (forall a, acc = Some a -> narrow_inv o s1 s2 a) ->
+  fold_left (narrow_step o s2) l acc = Some r -> narrow_inv o s1 s2 r.
 Proof.
-  intros V o s1. induction s1 as [| [k v1] tl IH]; simpl; intros s2 r E b w I.
-  - inversion E; subst. left. exact I.
-  - destruct (sm_narrow o tl (sm_remove k s2)) as [rest|] eqn:Er; [| discriminate].
-    destruct (sm_find k s2) as [v2|] eqn:F.
-    + destruct (v_narrow o v1 v2) as [rr|] eqn:N; [| discriminate]. inversion E; subst.
-      apply in_bind in I as [[E1 E2]|[I _]].
-      * subst. right; right. exists v1, v2. split; [left; reflexivity | split; [apply sm_find_in; exact F | exact N]].
-      * destruct (IH _ _ Er b w I) as [A|[A|[u1 [u2 [A [B C]]]]]].
-        -- left. apply in_remove in A. tauto.
-        -- right; left. right. exact A.
-        -- right; right. exists u1, u2. split; [right; exact A | split; [apply in_remove in B; tauto | exact C]].
-    + inversion E; subst. apply in_bind in I as [[E1 E2]|[I _]].
-      * subst. right; left. left. reflexivity.
-      * destruct (IH _ _ Er b w I) as [A|[A|[u1 [u2 [A [B C]]]]]].
-        -- left. apply in_remove in A. tauto.
-        -- right; left. right. exact A.
-        -- right; right. exists u1, u2. split; [right; exact A | split; [apply in_remove in B; tauto | exact C]].
+  intros V o s1 s2 l. induction l as [| [k v1] tl IH]; simpl; intros acc r Hl Hacc E.
+  - exact (Hacc r E).
+  - apply (IH (narrow_step o s2 acc (k, v1)) r); [intros k' v' I; apply Hl; right; exact I | | exact E].
+    intros a Ea. unfold narrow_step in Ea. simpl in Ea.
+    destruct acc as [a0|]; [| discriminate].
+    pose proof (Hl k v1 (or_introl eq_refl)) as F1.
+    assert (Hadd : forall w', (w' = v1 \/ exists v2, ZM.find k s2 = Some v2 /\ v_narrow o v1 v2 = Some w') ->
+              narrow_inv o s1 s2 (ZM.add k w' a0)).
+    { intros w' Hw b w F. rewrite zfind_add in F. destruct (Z.eqb_spec b k) as [Eb|Eb].
+      - subst. inversion F; subst. destruct Hw as [Hw|[v2 [F2 N]]].
+        + subst. right; left. exact F1.
+        + right; right. exists v1, v2. auto.
+      - exact (Hacc a0 eq_refl b w F). }
+    destruct (ZM.find k s2) as [v2|] eqn:F2.
+    + destruct (v_narrow o v1 v2) as [w'|] eqn:N; [| discriminate].
+      inversion Ea; subst. apply Hadd. right. exists v2. auto.
+    + inversion Ea; subst. apply Hadd. left. reflexivity.
 Qed.
 
 Theorem sm_narrow_sound : forall V o g (Hv : @vsound V o g) s1 s2 r cm,
   (forall a b c x, v_narrow o a b = Some c -> g a x -> g b x -> g c x) ->
   sm_narrow o s1 s2 = Some r -> gamma_sm g s1 cm -> gamma_sm g s2 cm -> gamma_sm g r cm.
 Proof.
-  intros V o g Hv s1 s2 r cm Hn E G1 G2 b w x I C.
-  destruct (in_narrow V o s1 s2 r E b w I) as [A|[A|[v1 [v2 [A [B N]]]]]].
+  intros V o g Hv s1 s2 r cm Hn E G1 G2 b w x F C.
+  assert (Hi : narrow_inv o s1 s2 r).
+  { apply (fold_narrow_inv V o s1 s2 (ZM.elements s1) (Some s2) r); [| | exact E].
+    - intros k v I. apply zfind_elements. exact I.
+    - intros a Ea. inversion Ea; subst. intros b' w' F'. left. exact F'. }
+  destruct (Hi b w F) as [A|[A|[v1 [v2 [A [B N]]]]]].
   - exact (G2 b w x A C).
   - exact (G1 b w x A C).
   - exact (Hn v1 v2 w x N (G1 b v1 x A C) (G2 b v2 x B C)).
@@ -621,12 +709,13 @@ Definition in_dom (k : Z) (sub : subst) : bool := existsb (fun p => fst p =? k) 
 (** [Hptmap.replace_key ~decide:(assert false)]: [None] when a renamed key
     meets an existing binding that is not itself renamed. *)
 Definition replace_key {V : Type} (sub : subst) (st : state V) : option (state V) :=
+  let l := ZM.elements st in
   let collision := existsb (fun kv =>
       match sm_find (fst kv) sub with
-      | Some c => match sm_find c st with Some _ => negb (in_dom c sub) | None => false end
+      | Some c => match ZM.find c st with Some _ => negb (in_dom c sub) | None => false end
       | None => false
-      end) st in
-  if collision then None else Some (map (fun kv => (subst_key sub (fst kv), snd kv)) st).
+      end) l in
+  if collision then None else Some (add_renamed (subst_key sub) l sm_top).
 
 Definition revert_subst (sub : subst) : subst := map (fun p => (snd p, fst p)) sub.
 
@@ -638,12 +727,16 @@ Definition sm_start_recursive_call {V : Type} (withdrawal : list Z) (sub : subst
 (** [finalize_recursive_call]: [inter_with_shape base_withdrawal pre], then
     [disjoint_union] (assert false on a common key), then the reverted
     substitution. *)
+Definition inter_step {V : Type} (st : state V) (acc : state V) (b : Z) : state V :=
+  match ZM.find b st with Some v => ZM.add b v acc | None => acc end.
+
 Definition sm_inter_with_shape {V : Type} (bases : list Z) (st : state V) : state V :=
-  filter (fun kv => existsb (Z.eqb (fst kv)) bases) st.
+  fold_left (inter_step st) bases sm_top.
 
 Definition sm_disjoint_union {V : Type} (s1 s2 : state V) : option (state V) :=
-  if existsb (fun kv => match sm_find (fst kv) s1 with Some _ => true | None => false end) s2
-  then None else Some (s1 ++ s2).
+  let l := ZM.elements s2 in
+  if existsb (fun kv => match ZM.find (fst kv) s1 with Some _ => true | None => false end) l
+  then None else Some (add_renamed (fun k => k) l s1).
 
 Definition sm_finalize_recursive_call {V : Type} (withdrawal : list Z) (sub : subst)
   (pre post : state V) : option (state V) :=
@@ -661,27 +754,34 @@ Definition wf_subst (sub : subst) : Prop :=
 Lemma sm_find_subst_in : forall (sub : subst) k c, sm_find k sub = Some c -> In (k, c) sub.
 Proof. intros. apply sm_find_in. exact H. Qed.
 
-Lemma in_map_rename : forall V (r : Z -> Z) (st : state V) b w,
-  In (b, w) (map (fun kv => (r (fst kv), snd kv)) st) -> exists k, r k = b /\ In (k, w) st.
+Lemma find_rename : forall V (r : Z -> Z) (st : state V) b w,
+  ZM.find b (add_renamed r (ZM.elements st) sm_top) = Some w ->
+  exists k, r k = b /\ ZM.find k st = Some w.
 Proof.
-  intros V r st b w I. apply in_map_iff in I as [[k v] [E I]]. simpl in E. inversion E; subst.
-  exists k. split; [reflexivity | exact I].
+  intros V r st b w F. destruct (find_add_renamed V r (ZM.elements st) sm_top b w F) as [[k [E I]]|F'].
+  - exists k. split; [exact E | apply zfind_elements; exact I].
+  - unfold sm_top in F'. rewrite zfind_empty in F'. discriminate.
 Qed.
 
-Lemma replace_key_ok : forall V sub (st : state V),
-  (forall c v, In c (map snd sub) -> ~ In (c, v) st) -> replace_key sub st = Some (map (fun kv => (subst_key sub (fst kv), snd kv)) st).
+Lemma replace_key_ok : forall V (sub : subst) (st : state V),
+  (forall c, In c (map snd sub) -> ZM.find c st = None) ->
+  replace_key sub st = Some (add_renamed (subst_key sub) (ZM.elements st) sm_top).
 Proof.
-  intros V sub st H. unfold replace_key.
-  assert (existsb (fun kv =>
-      match sm_find (fst kv) sub with
-      | Some c => match sm_find c st with Some _ => negb (in_dom c sub) | None => false end
-      | None => false
-      end) st = false) as E.
-  { apply not_true_iff_false. intros T. apply existsb_exists in T as [[k v] [I T]]. simpl in T.
-    destruct (sm_find k sub) as [c|] eqn:F; [| discriminate].
-    destruct (sm_find c st) as [w|] eqn:F2; [| discriminate].
-    apply (H c w); [apply in_map_iff; exists (k, c); split; [reflexivity | apply sm_find_in; exact F] | apply sm_find_in; exact F2]. }
-  rewrite E. reflexivity.
+  intros V sub st H. unfold replace_key. cbv zeta.
+  match goal with |- context [existsb ?f (ZM.elements st)] => destruct (existsb f (ZM.elements st)) eqn:T end;
+    [| reflexivity].
+  exfalso. apply existsb_exists in T as [[k v] [I T]]. cbn [fst snd] in T.
+  destruct (sm_find k sub) as [c|] eqn:F; [| discriminate].
+  destruct (ZM.find c st) as [w|] eqn:F2; [| discriminate].
+  rewrite (H c) in F2; [discriminate |].
+  apply in_map_iff; exists (k, c); split; [reflexivity | apply sm_find_in; exact F].
+Qed.
+
+Lemma origin_has_copy : forall (sub : subst) k, In k (map fst sub) -> exists c, sm_find k sub = Some c.
+Proof.
+  intros sub k Ik. induction sub as [| [a b] tl IH]; simpl in *; [destruct Ik |].
+  destruct (Z.eqb_spec a k); [eexists; reflexivity |].
+  destruct Ik as [Ik|Ik]; [congruence | apply IH; exact Ik].
 Qed.
 
 (** Entering a recursive call: the callee memory [cm'] holds the values of
@@ -689,7 +789,7 @@ Qed.
     unconstrained, every other variable is unchanged. *)
 Theorem sm_start_recursive_call_sound : forall V (g : V -> Z -> Prop) withdrawal sub st cm cm',
   wf_subst sub -> gamma_sm g st cm ->
-  (forall c v, In c (map snd sub) -> ~ In (c, v) st) ->
+  (forall c, In c (map snd sub) -> ZM.find c st = None) ->
   (forall o c, In (o, c) sub -> cm' c = cm o) ->
   (forall b, ~ In b (map fst sub) -> ~ In b (map snd sub) -> ~ In b withdrawal -> cm' b = cm b) ->
   exists s, sm_start_recursive_call withdrawal sub st = Some s /\ gamma_sm g s cm'.
@@ -697,21 +797,16 @@ Proof.
   intros V g withdrawal sub st cm cm' [N1 [N2 Dj]] G Hc Hsub Hoth.
   unfold sm_start_recursive_call.
   rewrite replace_key_ok.
-  2:{ intros c v I I2. apply in_remove_bases in I2 as [I2 _]. exact (Hc c v I I2). }
+  2:{ intros c I. destruct (ZM.find c (remove_bases withdrawal st)) as [v|] eqn:F; [| reflexivity].
+      apply find_remove_bases in F as [F _]. rewrite (Hc c I) in F. discriminate. }
   eexists; split; [reflexivity |].
-  intros b w x I C. apply in_map_rename in I as [k [Ek I]]. apply in_remove_bases in I as [I Nw].
-  unfold subst_key in Ek. destruct (sm_find k sub) as [c|] eqn:F.
-  - subst b. rewrite (Hsub k c (sm_find_in Z k c sub F)) in C. exact (G k w x I C).
+  intros b w x F C. apply find_rename in F as [k [Ek F]]. apply find_remove_bases in F as [F Nw].
+  unfold subst_key in Ek. destruct (sm_find k sub) as [c|] eqn:Fs.
+  - subst b. rewrite (Hsub k c (sm_find_in Z k c sub Fs)) in C. exact (G k w x F C).
   - subst b. rewrite Hoth in C.
-    + exact (G k w x I C).
-    + intros Ik. apply in_map_iff in Ik as [[k' c'] [Ek' Ik]]. simpl in Ek'. subst k'.
-      (* k is an origin: sm_find k sub cannot be None *)
-      assert (exists c0, sm_find k sub = Some c0) as [c0 F0].
-      { clear -Ik. induction sub as [| [a b] tl IH]; simpl in *; [destruct Ik |].
-        destruct (Z.eqb_spec a k); [eexists; reflexivity |].
-        destruct Ik as [Ik|Ik]; [inversion Ik; congruence | apply IH; exact Ik]. }
-      congruence.
-    + intros Ik. exact (Hc k w Ik I).
+    + exact (G k w x F C).
+    + intros Ik. destruct (origin_has_copy sub k Ik) as [c0 F0]. congruence.
+    + intros Ik. rewrite (Hc k Ik) in F. discriminate.
     + exact Nw.
 Qed.
 
@@ -727,6 +822,52 @@ Proof. intros sub. unfold revert_subst. rewrite map_map. reflexivity. Qed.
 Lemma revert_subst_fst : forall sub, map fst (revert_subst sub) = map snd sub.
 Proof. intros sub. unfold revert_subst. rewrite map_map. reflexivity. Qed.
 
+
+Lemma inter_fold_sound : forall V (st : state V) bases acc b v,
+  ZM.find b (fold_left (inter_step st) bases acc) = Some v ->
+  (ZM.find b st = Some v /\ In b bases) \/ ZM.find b acc = Some v.
+Proof.
+  intros V st bases. induction bases as [| a tl IH]; simpl; intros acc b v F; [right; exact F |].
+  destruct (IH _ b v F) as [[F1 I]|F2]; [left; split; [exact F1 | right; exact I] |].
+  unfold inter_step in F2. destruct (ZM.find a st) as [va|] eqn:Fa; [| right; exact F2].
+  rewrite zfind_add in F2. destruct (Z.eqb_spec b a) as [E|E]; [| right; exact F2].
+  subst. inversion F2; subst. left. split; [exact Fa | left; reflexivity].
+Qed.
+
+Lemma inter_fold_keep : forall V (st : state V) bases acc b v,
+  ZM.find b st = Some v -> ZM.find b acc = Some v ->
+  ZM.find b (fold_left (inter_step st) bases acc) = Some v.
+Proof.
+  intros V st bases. induction bases as [| a tl IH]; simpl; intros acc b v Fs Fa; [exact Fa |].
+  apply IH; [exact Fs |]. unfold inter_step. destruct (ZM.find a st) as [va|] eqn:Fa'; [| exact Fa].
+  rewrite zfind_add. destruct (Z.eqb_spec b a) as [E|E]; [subst; congruence | exact Fa].
+Qed.
+
+Lemma inter_fold_complete : forall V (st : state V) bases acc b v,
+  In b bases -> ZM.find b st = Some v ->
+  ZM.find b (fold_left (inter_step st) bases acc) = Some v.
+Proof.
+  intros V st bases. induction bases as [| a tl IH]; simpl; intros acc b v I Fs; [destruct I |].
+  destruct I as [E|I]; [| apply IH; assumption].
+  subst a. apply inter_fold_keep; [exact Fs |]. unfold inter_step. rewrite Fs.
+  rewrite zfind_add, Z.eqb_refl. reflexivity.
+Qed.
+
+Lemma find_inter_with_shape : forall V bases (st : state V) b v,
+  ZM.find b (sm_inter_with_shape bases st) = Some v -> ZM.find b st = Some v /\ In b bases.
+Proof.
+  intros V bases st b v F. destruct (inter_fold_sound V st bases sm_top b v F) as [H|H]; [exact H |].
+  unfold sm_top in H. rewrite zfind_empty in H. discriminate.
+Qed.
+
+Lemma find_add_all : forall V (l : list (Z * V)) acc b w,
+  ZM.find b (add_renamed (fun k => k) l acc) = Some w -> In (b, w) l \/ ZM.find b acc = Some w.
+Proof.
+  intros V l acc b w F. destruct (find_add_renamed V (fun k => k) l acc b w F) as [[k [E I]]|F'].
+  - left. subst. exact I.
+  - right. exact F'.
+Qed.
+
 (** Leaving a recursive call: [post] has no binding for the origins and the
     withdrawn variables (they left scope), the final caller memory [cmF]
     takes the substituted variables back from their copies, the withdrawn
@@ -736,7 +877,7 @@ Theorem sm_finalize_recursive_call_sound : forall V (g : V -> Z -> Prop) withdra
   wf_subst sub ->
   (forall a b, In a withdrawal -> In b (map fst sub) \/ In b (map snd sub) -> a <> b) ->
   gamma_sm g pre cmp -> gamma_sm g post cmq ->
-  (forall b v, In b withdrawal \/ In b (map fst sub) -> ~ In (b, v) post) ->
+  (forall b, In b withdrawal \/ In b (map fst sub) -> ZM.find b post = None) ->
   (forall o c, In (o, c) sub -> cmF o = cmq c) ->
   (forall w, In w withdrawal -> cmF w = cmp w) ->
   (forall b, ~ In b (map fst sub) -> ~ In b (map snd sub) -> ~ In b withdrawal -> cmF b = cmq b) ->
@@ -744,62 +885,66 @@ Theorem sm_finalize_recursive_call_sound : forall V (g : V -> Z -> Prop) withdra
 Proof.
   intros V g withdrawal sub pre post cmp cmq cmF Wf DjW Gp Gq Hpost Hsub Hw Hoth.
   destruct Wf as [N1 [N2 Dj]].
-  unfold sm_finalize_recursive_call, sm_disjoint_union.
-  set (inter := sm_inter_with_shape withdrawal pre).
-  assert (Hinter : forall b v, In (b, v) inter -> In (b, v) pre /\ In b withdrawal).
-  { intros b v I. unfold inter, sm_inter_with_shape in I. apply filter_In in I as [I T]. simpl in T.
-    split; [exact I |]. apply existsb_exists in T as [a [Ia Ea]]. apply Z.eqb_eq in Ea. subst. exact Ia. }
-  assert (existsb (fun kv => match sm_find (fst kv) post with Some _ => true | None => false end) inter = false) as E.
-  { apply not_true_iff_false. intros T. apply existsb_exists in T as [[b v] [I T]]. simpl in T.
-    destruct (sm_find b post) as [w|] eqn:F; [| discriminate].
-    apply (Hpost b w (or_introl (proj2 (Hinter b v I)))). apply sm_find_in. exact F. }
-  rewrite E. rewrite replace_key_ok.
-  2:{ intros c v I I2. rewrite revert_subst_snd in I. apply in_app_or in I2 as [I2|I2].
-      - exact (Hpost c v (or_intror I) I2).
-      - apply Hinter in I2 as [_ Iw]. exact (DjW c c Iw (or_introl I) eq_refl). }
+  unfold sm_finalize_recursive_call, sm_disjoint_union. cbv zeta.
+  assert (Hinter : forall b v, ZM.find b (sm_inter_with_shape withdrawal pre) = Some v ->
+                     ZM.find b pre = Some v /\ In b withdrawal)
+    by (intros b v F; exact (find_inter_with_shape V withdrawal pre b v F)).
+  match goal with |- context [existsb ?f (ZM.elements (sm_inter_with_shape withdrawal pre))] =>
+    destruct (existsb f (ZM.elements (sm_inter_with_shape withdrawal pre))) eqn:E end.
+  { exfalso. apply existsb_exists in E as [[b v] [I T]]. cbn [fst snd] in T.
+    apply zfind_elements in I. apply Hinter in I as [_ Iw].
+    rewrite (Hpost b (or_introl Iw)) in T. discriminate. }
+  set (inter := sm_inter_with_shape withdrawal pre) in *.
+  set (s := add_renamed (fun k => k) (ZM.elements inter) post).
+  assert (Hs : forall b w, ZM.find b s = Some w -> ZM.find b inter = Some w \/ ZM.find b post = Some w).
+  { intros b w F. destruct (find_add_all V _ post b w F) as [I|F'].
+    - left. apply zfind_elements. exact I.
+    - right. exact F'. }
+  rewrite replace_key_ok.
+  2:{ intros c I. rewrite revert_subst_snd in I.
+      destruct (ZM.find c s) as [w|] eqn:F; [| reflexivity].
+      destruct (Hs c w F) as [Fi|Fp].
+      - apply Hinter in Fi as [_ Iw]. exfalso. exact (DjW c c Iw (or_introl I) eq_refl).
+      - rewrite (Hpost c (or_intror I)) in Fp. discriminate. }
   eexists; split; [reflexivity |].
-  intros b w x I C. apply in_map_rename in I as [k [Ek I]].
-  unfold subst_key in Ek. destruct (sm_find k (revert_subst sub)) as [o|] eqn:F.
-  - subst b. pose proof (revert_subst_find sub k o (conj N1 (conj N2 Dj)) F) as Ik.
-    rewrite (Hsub o k Ik) in C. apply in_app_or in I as [I|I].
-    + exact (Gq k w x I C).
-    + exfalso. apply Hinter in I as [_ Iw].
+  intros b w x F C. apply find_rename in F as [k [Ek F]].
+  unfold subst_key in Ek. destruct (sm_find k (revert_subst sub)) as [o|] eqn:Fr.
+  - subst b. pose proof (revert_subst_find sub k o (conj N1 (conj N2 Dj)) Fr) as Ik.
+    rewrite (Hsub o k Ik) in C. destruct (Hs k w F) as [Fi|Fp].
+    + exfalso. apply Hinter in Fi as [_ Iw].
       apply (DjW k k Iw); [right; apply in_map_iff; exists (o, k); split; [reflexivity | exact Ik] | reflexivity].
+    + exact (Gq k w x Fp C).
   - subst b. assert (~ In k (map snd sub)) as Nk.
-    { intros Ik. rewrite <- revert_subst_fst in Ik. apply in_map_iff in Ik as [[a c] [Ea Ia]]. simpl in Ea. subst a.
-      assert (exists c0, sm_find k (revert_subst sub) = Some c0) as [c0 F0].
-      { clear -Ia. induction (revert_subst sub) as [| [a b] tl IH]; simpl in *; [destruct Ia |].
-        destruct (Z.eqb_spec a k); [eexists; reflexivity |].
-        destruct Ia as [Ia|Ia]; [inversion Ia; congruence | apply IH; exact Ia]. }
-      congruence. }
-    apply in_app_or in I as [I|I].
-    + assert (~ In k (map fst sub)) as Nf by (intros If; exact (Hpost k w (or_intror If) I)).
-      assert (~ In k withdrawal) as Nw by (intros Iw; exact (Hpost k w (or_introl Iw) I)).
-      rewrite (Hoth k Nf Nk Nw) in C. exact (Gq k w x I C).
-    + apply Hinter in I as [I Iw]. rewrite (Hw k Iw) in C. exact (Gp k w x I C).
+    { intros Ik. rewrite <- revert_subst_fst in Ik.
+      destruct (origin_has_copy (revert_subst sub) k Ik) as [c0 F0]. congruence. }
+    destruct (Hs k w F) as [Fi|Fp].
+    + apply Hinter in Fi as [Fi Iw]. rewrite (Hw k Iw) in C. exact (Gp k w x Fi C).
+    + assert (~ In k (map fst sub)) as Nf.
+      { intros If. rewrite (Hpost k (or_intror If)) in Fp. discriminate. }
+      assert (~ In k withdrawal) as Nw.
+      { intros Iw. rewrite (Hpost k (or_introl Iw)) in Fp. discriminate. }
+      rewrite (Hoth k Nf Nk Nw) in C. exact (Gq k w x Fp C).
 Qed.
 
 (** The [disjoint_union] of [finalize_recursive_call] aborts (assert false)
     when [post] still binds a withdrawn variable; this cannot happen when the
     callee's formals and locals have left scope. *)
 Theorem sm_finalize_recursive_collision_aborts : forall V withdrawal sub (pre post : state V) w v v',
-  In w withdrawal -> In (w, v) pre -> sm_find w post = Some v' ->
+  In w withdrawal -> ZM.find w pre = Some v -> ZM.find w post = Some v' ->
   sm_finalize_recursive_call withdrawal sub pre post = None.
 Proof.
-  intros V withdrawal sub pre post w v v' Iw Ip F. unfold sm_finalize_recursive_call, sm_disjoint_union.
-  assert (existsb (fun kv => match sm_find (fst kv) post with Some _ => true | None => false end)
-            (sm_inter_with_shape withdrawal pre) = true) as T.
-  { apply existsb_exists. exists (w, v). split.
-    - unfold sm_inter_with_shape. apply filter_In. split; [exact Ip |]. simpl. apply existsb_exists.
-      exists w. split; [exact Iw | apply Z.eqb_refl].
-    - simpl. rewrite F. reflexivity. }
-  rewrite T. reflexivity.
+  intros V withdrawal sub pre post w v v' Iw Fp F. unfold sm_finalize_recursive_call, sm_disjoint_union. cbv zeta.
+  match goal with |- context [existsb ?f (ZM.elements (sm_inter_with_shape withdrawal pre))] =>
+    destruct (existsb f (ZM.elements (sm_inter_with_shape withdrawal pre))) eqn:T end; [reflexivity |].
+  exfalso. apply not_true_iff_false in T. apply T. apply existsb_exists. exists (w, v). split.
+  - apply zfind_elements. unfold sm_inter_with_shape. apply inter_fold_complete; assumption.
+  - cbn [fst snd]. rewrite F. reflexivity.
 Qed.
 
-(** [Make_Domain.overwrite] / [reuse] (Mem_exec). *)
+(** [Make_Domain.overwrite] / [reuse] (Mem_exec): the bindings of [by_],
+    then those of [on] outside [bases]. *)
 Definition sm_overwrite {V : Type} (bases : list Z) (on by_ : state V) : state V :=
-  by_ ++ filter (fun kv => negb (existsb (Z.eqb (fst kv)) bases) &&
-                            match sm_find (fst kv) by_ with Some _ => false | None => true end) on.
+  add_renamed (fun k => k) (ZM.elements by_) (remove_bases bases on).
 
 Definition sm_reuse {V : Type} (bases : list Z) (current_input previous_output : state V) : state V :=
   sm_overwrite bases current_input previous_output.
@@ -811,12 +956,10 @@ Theorem sm_reuse_sound : forall V (g : V -> Z -> Prop) bases cur prev cm_in cm_o
   (forall b, ~ In b bases -> cm_out b = cm_in b) ->
   gamma_sm g (sm_reuse bases cur prev) cm_out.
 Proof.
-  intros V g bases cur prev cm_in cm_out Gc Gp H b w x I C. unfold sm_reuse, sm_overwrite in I.
-  apply in_app_or in I as [I|I]; [exact (Gp b w x I C) |].
-  apply filter_In in I as [I T]. simpl in T. apply andb_prop in T as [T _].
-  rewrite H in C; [exact (Gc b w x I C) |].
-  intros Ib. assert (existsb (Z.eqb b) bases = true) as E by (apply existsb_exists; exists b; split; [exact Ib | apply Z.eqb_refl]).
-  rewrite E in T. discriminate.
+  intros V g bases cur prev cm_in cm_out Gc Gp H b w x F C. unfold sm_reuse, sm_overwrite in F.
+  destruct (find_add_all V _ _ b w F) as [I|F'].
+  - exact (Gp b w x (proj2 (zfind_elements V b w prev) I) C).
+  - apply find_remove_bases in F' as [F' N]. rewrite H in C by exact N. exact (Gc b w x F' C).
 Qed.
 
 (** ========================================================================= *)
@@ -932,8 +1075,8 @@ Definition sign_track_variable (is_integral : bool) : bool := is_integral.
     one assigned. *)
 Theorem sign_add_exact : forall e b typ size v st,
   covers_base e b (Some [0]) (Some size) typ = true -> sign_eqb v s_top = false ->
-  sm_find b (sign_add e (mk_sloc (AMap [(b, Some [0])]) (Some size)) typ v st) = Some v.
+  ZM.find b (sign_add e (mk_sloc (AMap [(b, Some [0])]) (Some size)) typ v st) = Some v.
 Proof.
   intros e b typ size v st Cov T. unfold sign_add, sm_add. simpl. rewrite Cov. simpl.
-  unfold store_canon. simpl. rewrite T. rewrite sm_find_bind, Z.eqb_refl. reflexivity.
+  unfold store_canon. simpl. rewrite T. rewrite zfind_add, Z.eqb_refl. reflexivity.
 Qed.

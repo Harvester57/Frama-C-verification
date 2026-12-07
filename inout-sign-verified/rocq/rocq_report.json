@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 48.928,
+  "build_time_seconds": 40.068,
   "inout_sign_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -28,10 +28,10 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/inout_sign_core_rocq.ml": "ab85bbe801508769d40c515336006d8765bfe2cd5d5527e26f311c3358eae033",
-    "extracted/inout_sign_core_rocq.mli": "d3fa01750c82136cf49e4d8b475489da81c905c3b61f89135ddf51af72c84fed"
+    "extracted/inout_sign_core_rocq.ml": "35bfdf0ad78629a58a4fdee607ef3a987948a26adaa6ba0c499e8cb71db6b83f",
+    "extracted/inout_sign_core_rocq.mli": "b638912c43a96280e63b135cd8d5a57220df5ad3b7615a4d9e071940d2b6734c"
   },
-  "exported_operations_count": 86,
+  "exported_operations_count": 88,
   "assumptions_checked": 179,
   "closed_under_global_context_count": 148,
   "stdlib_reals_only_count": 25,
@@ -279,8 +279,8 @@
     "InoutSignCompCertBridge.bridge_exec_stmt_outputs"
   ],
   "theorem_count": 179,
-  "lemma_count": 97,
-  "total_proved_statements": 276,
+  "lemma_count": 109,
+  "total_proved_statements": 288,
   "theorems_by_file": {
     "SignValue.v": 47,
     "SimpleMemory.v": 32,
@@ -293,7 +293,7 @@
   },
   "lemmas_by_file": {
     "SignValue.v": 17,
-    "SimpleMemory.v": 24,
+    "SimpleMemory.v": 36,
     "InoutDomain.v": 18,
     "HcexprsSpec.v": 6,
     "InoutSignApi.v": 1,
@@ -301,21 +301,21 @@
     "NegativeWitnesses.v": 2,
     "Extract.v": 0
   },
-  "rocq_loc_total": 4488,
+  "rocq_loc_total": 4638,
   "rocq_loc_by_file": {
     "SignValue.v": 866,
-    "SimpleMemory.v": 939,
+    "SimpleMemory.v": 1082,
     "InoutDomain.v": 650,
     "HcexprsSpec.v": 506,
-    "InoutSignApi.v": 207,
+    "InoutSignApi.v": 211,
     "InoutSignCompCertBridge.v": 681,
-    "NegativeWitnesses.v": 196,
-    "Extract.v": 443
+    "NegativeWitnesses.v": 197,
+    "Extract.v": 445
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/inout_sign_core_rocq.ml": 2422,
-    "extracted/inout_sign_core_rocq.mli": 742
+    "extracted/inout_sign_core_rocq.ml": 3345,
+    "extracted/inout_sign_core_rocq.mli": 2221
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

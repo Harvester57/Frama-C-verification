@@ -931,7 +931,7 @@ let run_part_e () =
     let deps =
       EC.api_dep_add p (mk_zone 12)
         (EC.api_dep_add a (mk_zone 10)
-           (EC.api_dep_add i (mk_zone 11) []))
+           (EC.api_dep_add i (mk_zone 11) EC.api_dep_empty))
     in
     let st0 = EC.api_state_make (EC.api_eqs_unite p addr_ai EC.api_eqs_empty) deps EC.z_bottom in
     let st_ver = EC.api_eqd_kill_zone EC.KModified (mk_zone 11) st0 in
@@ -948,7 +948,7 @@ let run_part_e () =
   let bug2_verified_ok, bug2_upstream_repro =
     let x = mk_var 20 and y = mk_var 21 in
     let zx = mk_zone 20 and zy = mk_zone 21 in
-    let deps = EC.api_dep_add x zx (EC.api_dep_add y zy []) in
+    let deps = EC.api_dep_add x zx (EC.api_dep_add y zy EC.api_dep_empty) in
     let pre = EC.api_state_make (EC.api_eqs_unite x y EC.api_eqs_empty) deps EC.z_bottom in
     let post_mid = EC.api_eqd_kill_zone EC.KModified zx EC.api_eqd_empty in
     let post_ver = EC.api_eqd_leave_scope zx post_mid in
@@ -997,7 +997,7 @@ let run_part_e () =
   (* Bug 4: eqs_choose on dependency-only state *)
   let bug4_verified_ok, bug4_upstream_repro =
     let a = mk_var 40 in
-    let st = EC.api_state_make EC.api_eqs_empty (EC.api_dep_add a (mk_zone 40) []) EC.z_bottom in
+    let st = EC.api_state_make EC.api_eqs_empty (EC.api_dep_add a (mk_zone 40) EC.api_dep_empty) EC.z_bottom in
     let ver_ok = EC.api_eqs_choose st = None in
     let up_repro = EC.api_eqs_choose_upstream st = Some [] in
     (ver_ok, up_repro)
@@ -1079,7 +1079,7 @@ let run_part_e () =
       eqs
   in
   let base_deps =
-    let d = ref [] in
+    let d = ref EC.api_dep_empty in
     for i = 0 to 5 do
       d := EC.api_dep_add (mk_var (200 + i)) (mk_zone (200 + i)) !d
     done;

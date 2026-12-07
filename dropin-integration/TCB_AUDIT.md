@@ -36,7 +36,7 @@ It converts identifiers only and makes no abstract decision.
   - `Eval_typ.integer_range` maps to `irange`, and `Eval_typ.scalar_typ` to `TSInt`/`TSOther`.
   - Per location, the variable environment is built from `Base.Var (vi, Known (_, max))` exactly as the native `covers_base` reads it: size, interned type, integral, volatile.
   - The recursion substitution is read from `Eval.recursion.substitution`, the varinfo form of `base_substitution`.
-- **Datatype.** States are association lists. `compare`, `equal` and `hash` work on the list sorted by base id, so they are consistent with each other.
+- **Datatype.** States are the core's balanced search trees (Stdlib `FMapAVL`). Their shape is not canonical, so `compare`, `equal`, `hash` and `pretty` work on `sm_bindings`, the bindings the core enumerates in increasing base id; they are consistent with each other. The adapter no longer sorts.
 - **Same as native (no reduction modelled):** `assume_bounded`, `assume_not_nan`, `assume_pointer`, `assume_aligned` and `assume_comparable` return `Unknown` with the value unchanged; `backward_unop` and `backward_cast` return no reduction; `relate` returns empty.
 - **Collision fallback.** A base-substitution collision makes the core return `None`, where native code uses `assert false`. The adapter warns once and drops the state to top.
 

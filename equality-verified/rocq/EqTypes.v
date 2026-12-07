@@ -20,6 +20,7 @@
       (partition, dependency map, modified zone). *)
 
 From Stdlib Require Import ZArith List Bool Lia PeanoNat.
+From Stdlib Require OrderedType FMapAVL FMapFacts.
 From ModelVerified Require Import ModelTypes MemoryZone.
 
 Import ListNotations.
@@ -647,40 +648,92 @@ Fixpoint eval_sym_expr (st : cstate) (e : sym_expr) : option cval :=
 (** Section 4: Memory-footprint dependency maps over [ModelTypes.zone]        *)
 (** ========================================================================= *)
 
-Definition dep_map : Type := list (sym_expr * zone).
+(** [sym_expr] under [sym_expr_cmp] as a Stdlib [OrderedType] (Leibniz
+    equality), the key order of the dependency maps. *)
+Lemma sym_expr_cmp_gt_lt_swap : forall x y, sym_expr_cmp x y = Gt -> sym_expr_cmp y x = Lt.
+Proof. intros x y H. rewrite sym_expr_cmp_antisym, H. reflexivity. Qed.
 
-Fixpoint dep_find (e : sym_expr) (dm : dep_map) : option zone :=
-  match dm with
-  | [] => None
-  | (k, z) :: rest =>
-      match sym_expr_cmp e k with
-      | Eq => Some z
-      | Lt => None
-      | Gt => dep_find e rest
-      end
-  end.
+Module SymExprOT <: OrderedType.OrderedType.
+  Definition t := sym_expr.
+  Definition eq := @Logic.eq sym_expr.
+  Definition lt := sym_expr_lt.
+  Lemma eq_refl : forall x : t, eq x x.
+  Proof. intros x. reflexivity. Qed.
+  Lemma eq_sym : forall x y : t, eq x y -> eq y x.
+  Proof. intros x y H. symmetry. exact H. Qed.
+  Lemma eq_trans : forall x y z : t, eq x y -> eq y z -> eq x z.
+  Proof. intros x y z H1 H2. exact (Logic.eq_trans H1 H2). Qed.
+  Lemma lt_trans : forall x y z : t, lt x y -> lt y z -> lt x z.
+  Proof. exact sym_expr_cmp_trans. Qed.
+  Lemma lt_not_eq : forall x y : t, lt x y -> ~ eq x y.
+  Proof.
+    intros x y H E. unfold eq in E. subst y. unfold lt, sym_expr_lt in H.
+    rewrite sym_expr_cmp_refl in H. discriminate.
+  Qed.
+  Definition compare (x y : t) : OrderedType.Compare lt eq x y :=
+    match sym_expr_cmp x y as c return sym_expr_cmp x y = c -> OrderedType.Compare lt eq x y with
+    | Lt => fun H => OrderedType.LT H
+    | Eq => fun H => OrderedType.EQ (proj1 (sym_expr_cmp_eq x y) H)
+    | Gt => fun H => OrderedType.GT (sym_expr_cmp_gt_lt_swap x y H)
+    end Logic.eq_refl.
+  (** Transparent (extraction never reaches an opaque proof body). *)
+  Definition eq_dec (x y : t) : {eq x y} + {~ eq x y} :=
+    match sym_expr_eqb x y as b return sym_expr_eqb x y = b -> {eq x y} + {~ eq x y} with
+    | true => fun H => left (proj1 (sym_expr_eqb_eq x y) H)
+    | false => fun H => right (fun E => Bool.diff_false_true
+                                 (Logic.eq_trans (Logic.eq_sym H) (proj2 (sym_expr_eqb_eq x y) E)))
+    end Logic.eq_refl.
+End SymExprOT.
 
-Fixpoint dep_add (e : sym_expr) (z : zone) (dm : dep_map) : dep_map :=
-  match dm with
-  | [] => [(e, z)]
-  | (k, zk) :: rest =>
-      match sym_expr_cmp e k with
-      | Eq => (k, z) :: rest
-      | Lt => (e, z) :: (k, zk) :: rest
-      | Gt => (k, zk) :: dep_add e z rest
-      end
-  end.
+(** Dependency maps are balanced binary search trees (Stdlib [FMapAVL])
+    from lvalue keys to their footprint zone: logarithmic lookup and update,
+    where the sorted association list of the first version cost O(n) per
+    lookup and drove the scaling wall of [eqs_kill_zone]. *)
+Module DM := FMapAVL.Make(SymExprOT).
+Module DMF := FMapFacts.Facts DM.
 
-Fixpoint dep_remove (e : sym_expr) (dm : dep_map) : dep_map :=
-  match dm with
-  | [] => []
-  | (k, zk) :: rest =>
-      match sym_expr_cmp e k with
-      | Eq => rest
-      | Lt => (k, zk) :: rest
-      | Gt => (k, zk) :: dep_remove e rest
-      end
-  end.
+Definition dep_map : Type := DM.t zone.
+
+Definition dep_empty : dep_map := DM.empty zone.
+
+Definition dep_find (e : sym_expr) (dm : dep_map) : option zone := DM.find e dm.
+
+Definition dep_add (e : sym_expr) (z : zone) (dm : dep_map) : dep_map := DM.add e z dm.
+
+Definition dep_remove (e : sym_expr) (dm : dep_map) : dep_map := DM.remove e dm.
+
+(** The bindings in increasing key order (canonical). *)
+Definition dep_bindings (dm : dep_map) : list (sym_expr * zone) := DM.elements dm.
+
+Lemma dep_find_empty : forall e, dep_find e dep_empty = None.
+Proof. intros e. apply DMF.empty_o. Qed.
+
+Lemma dep_find_add : forall e z dm k,
+  dep_find k (dep_add e z dm) = if sym_expr_eqb k e then Some z else dep_find k dm.
+Proof.
+  intros e z dm k. unfold dep_find, dep_add. rewrite DMF.add_o.
+  destruct (DM.E.eq_dec e k) as [E|E]; destruct (sym_expr_eqb k e) eqn:B; try reflexivity.
+  all: exfalso; first [ apply sym_expr_eqb_eq in B; apply E; symmetry; exact B
+                     | assert (k = e) as Hk by (symmetry; exact E); apply sym_expr_eqb_eq in Hk; congruence ].
+Qed.
+
+Lemma dep_find_remove : forall e dm k,
+  dep_find k (dep_remove e dm) = if sym_expr_eqb k e then None else dep_find k dm.
+Proof.
+  intros e dm k. unfold dep_find, dep_remove. rewrite DMF.remove_o.
+  destruct (DM.E.eq_dec e k) as [E|E]; destruct (sym_expr_eqb k e) eqn:B; try reflexivity.
+  all: exfalso; first [ apply sym_expr_eqb_eq in B; apply E; symmetry; exact B
+                     | assert (k = e) as Hk by (symmetry; exact E); apply sym_expr_eqb_eq in Hk; congruence ].
+Qed.
+
+Lemma dep_find_bindings : forall e z dm, dep_find e dm = Some z <-> In (e, z) (dep_bindings dm).
+Proof.
+  intros e z dm. unfold dep_find, dep_bindings.
+  rewrite <- DMF.find_mapsto_iff, DMF.elements_mapsto_iff, SetoidList.InA_alt.
+  split.
+  - intros [[k' z'] [[E1 E2] I]]. simpl in E1, E2. unfold DM.E.eq, SymExprOT.eq in E1. subst. exact I.
+  - intros I. exists (e, z). split; [split; reflexivity | exact I].
+Qed.
 
 (** Memory footprint of an expression given a dependency map for lvalues.
     Note: for [EAddrOf (ELVar _ _ _)] the address is constant (no memory read),
@@ -743,18 +796,20 @@ Proof.
 Qed.
 
 Definition wf_dep_map (dm : dep_map) : Prop :=
-  Forall (fun kz => wf_zone (snd kz)) dm.
+  forall e z, dep_find e dm = Some z -> wf_zone z.
 
 Lemma dep_find_wf : forall dm e z,
   wf_dep_map dm -> dep_find e dm = Some z -> wf_zone z.
+Proof. intros dm e z Hw Hf. exact (Hw e z Hf). Qed.
+
+Lemma dep_empty_wf : wf_dep_map dep_empty.
+Proof. intros e z H. rewrite dep_find_empty in H. discriminate. Qed.
+
+Lemma dep_add_wf : forall e z dm,
+  wf_zone z -> wf_dep_map dm -> wf_dep_map (dep_add e z dm).
 Proof.
-  induction dm as [| [k zk] rest IH]; intros e z Hw Hf; simpl in *.
-  - discriminate.
-  - inversion Hw as [| ? ? Hzk Hrest]; subst.
-    destruct (sym_expr_cmp e k).
-    + inversion Hf; subst. exact Hzk.
-    + discriminate.
-    + exact (IH e z Hrest Hf).
+  intros e z dm Hwz Hw k zk Hf. rewrite dep_find_add in Hf.
+  destruct (sym_expr_eqb k e); [inversion Hf; subst; exact Hwz | exact (Hw k zk Hf)].
 Qed.
 
 Lemma expr_deps_wf : forall dm e,

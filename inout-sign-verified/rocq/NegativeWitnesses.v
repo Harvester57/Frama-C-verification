@@ -152,9 +152,10 @@ Theorem refute_sm_finalize_collision :
   ~ (forall withdrawal sub (pre post : state sign),
        sm_finalize_recursive_call withdrawal sub pre post <> None).
 Proof.
-  intros H. apply (H [5] [] [(5, s_posv)] [(5, s_negv)]).
-  apply (sm_finalize_recursive_collision_aborts sign [5] [] [(5, s_posv)] [(5, s_negv)] 5 s_posv s_negv);
-    [left; reflexivity | left; reflexivity | reflexivity].
+  intros H. apply (H [5] [] (sm_of_list [(5, s_posv)]) (sm_of_list [(5, s_negv)])).
+  apply (sm_finalize_recursive_collision_aborts sign [5] [] (sm_of_list [(5, s_posv)])
+           (sm_of_list [(5, s_negv)]) 5 s_posv s_negv);
+    [left; reflexivity | reflexivity | reflexivity].
 Qed.
 
 Theorem fixed_sm_finalize_collision_satisfies_spec :
@@ -162,7 +163,7 @@ Theorem fixed_sm_finalize_collision_satisfies_spec :
   wf_subst sub ->
   (forall a b, In a withdrawal -> In b (map fst sub) \/ In b (map snd sub) -> a <> b) ->
   gamma_sm gamma pre cmp -> gamma_sm gamma post cmq ->
-  (forall b v, In b withdrawal \/ In b (map fst sub) -> ~ In (b, v) post) ->
+  (forall b, In b withdrawal \/ In b (map fst sub) -> ZM.find b post = None) ->
   (forall o c, In (o, c) sub -> cmF o = cmq c) ->
   (forall w, In w withdrawal -> cmF w = cmp w) ->
   (forall b, ~ In b (map fst sub) -> ~ In b (map snd sub) -> ~ In b withdrawal -> cmF b = cmq b) ->
@@ -175,7 +176,7 @@ Proof. intros. eapply sm_finalize_recursive_call_sound; eauto. Qed.
 (** ========================================================================= *)
 
 Theorem refute_sm_remove_top : ~ (forall l (st : state sign), sm_remove_loc l st <> None).
-Proof. intros H. apply (H (mk_sloc ATopAll None) []). reflexivity. Qed.
+Proof. intros H. apply (H (mk_sloc ATopAll None) sm_top). reflexivity. Qed.
 
 Theorem fixed_sm_remove_top_satisfies_spec : forall l (st : state sign) cm cm',
   gamma_sm gamma st cm -> (forall b, ~ In b (loc_bases l) -> cm' b = cm b) ->

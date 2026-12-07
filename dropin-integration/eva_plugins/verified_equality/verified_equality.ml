@@ -98,7 +98,9 @@ let cmp_state (s1 : C.eq_domain_state) (s2 : C.eq_domain_state) =
         (fun (e1, z1) (e2, z2) ->
            let c = cmp_sym e1 e2 in
            if c <> 0 then c else cmp_zone z1 z2)
-        s1.C.eds_deps s2.C.eds_deps
+        (* the dependency map is a search tree of non-canonical shape: its
+           bindings, enumerated by the core in key order, are canonical *)
+        (C.api_dep_bindings s1.C.eds_deps) (C.api_dep_bindings s2.C.eds_deps)
     in
     if c <> 0 then c else cmp_zone s1.C.eds_modified s2.C.eds_modified
 
@@ -135,7 +137,10 @@ let hash_zone = function
 
 let hash_state (s : C.eq_domain_state) =
   let h = List.fold_left (List.fold_left (fun acc e -> mix acc (hash_sym e))) 17 s.C.eds_eqs in
-  let h = List.fold_left (fun acc (e, z) -> mix (mix acc (hash_sym e)) (hash_zone z)) h s.C.eds_deps in
+  let h =
+    List.fold_left (fun acc (e, z) -> mix (mix acc (hash_sym e)) (hash_zone z)) h
+      (C.api_dep_bindings s.C.eds_deps)
+  in
   mix h (hash_zone s.C.eds_modified)
 
 (* Reverse table: for each expression key, the first Eva_ast expression that
