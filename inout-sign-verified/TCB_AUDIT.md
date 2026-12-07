@@ -1,0 +1,38 @@
+# Trusted Computing Base Audit: `InoutSign_core`
+
+This audit lists what must be trusted for the results of [`./README.md`](./README.md) to hold.
+
+## 1. Proof Checker and Libraries
+
+- Rocq `9.2.0` (`rocq-core`, `coq-core`) and `rocq-stdlib 9.2.0`.
+- `coq-flocq 4.2.2` and `coq-compcert 3.18`, used read-only (`compcert.lib.{Coqlib,Maps,Integers,Floats}`, `compcert.common.{AST,Values,Memdata,Memory,Globalenvs,Events}`, `compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep}`). No CompCert definition is copied.
+- The sibling theories `IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`, `ModelVerified` ([`../ival-verified/rocq/`](../ival-verified/rocq/IvalSpec.v), [`../model-verified/rocq/`](../model-verified/rocq/MemoryZone.v), ...), built from source by [`./rocq/verify.sh`](./rocq/verify.sh).
+- The image [`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq), whose layers before `LABEL` are byte-identical to [`../model-verified/docker/Dockerfile.rocq`](../model-verified/docker/Dockerfile.rocq).
+
+## 2. Axioms
+
+Gate 3 of [`./rocq/verify.sh`](./rocq/verify.sh) parses `Print Assumptions` for every `Theorem` (`179`/`179`). The only assumptions are:
+
+- `ClassicalDedekindReals.sig_not_dec`, `ClassicalDedekindReals.sig_forall_dec`, `FunctionalExtensionality.functional_extensionality_dep`, `Classical_Prop.classic` (standard library real numbers, brought by Flocq through CompCert's `Integers` and `Floats`): `31` theorems.
+- `Events.external_functions_sem`, `Events.inline_assembly_sem` (CompCert parameters, through `ClightBigstep`): `6` theorems, all in [`./rocq/InoutSignCompCertBridge.v`](./rocq/InoutSignCompCertBridge.v).
+
+Gate 1 rejects `Admitted`, `Axiom`, `Parameter`, `Conjecture`, `Variable`, `Hypothesis`, `Context` and `Abort` in every `.v` file.
+
+## 3. Modelling Assumptions
+
+- **Signs** are concretized on mathematical integers; machine wrapping is modelled by `wrap` on an integer range, and the link with CompCert 32-bit integers is `signed_repr_wrap`.
+- **Simple_memory** abstracts `Base` locations by base identifiers with a `var_info` (size, declared type, tracked, volatile) and offsets; a concrete memory gives the value of each whole variable read at its declared type. `Precise_locs`, `Hptmap` and `Locations.Addresses` are not modelled bit by bit.
+- **Inout** zones are `ModelVerified.MemoryZone` zones (bits); `Memory_zone.meet` is modelled by `z_narrow`, the intersection. The concrete semantics is a trace of bit reads and writes; the zones of `zone_of_exp` and `enumerate_valid_bits` are inputs of the transfer functions, as they are inputs of the upstream ones (computed by Eva from the valuation).
+- **Hcexprs** covers constants, variables, `Mem`, `Index`, unary and binary operators, casts, `AddrOf` and `StartOf`; floating-point constants are binary64 bit patterns, and OCaml's float `=` is modelled on bit patterns (zeros equal, NaN unequal).
+
+## 4. Extraction and OCaml
+
+- The extraction (Gate 4) is checked for `Obj.magic`, `assert false`, `==`, `ref`, `:=` and `mutable`, and compared byte for byte with [`./rocq/extracted/`](./rocq/extracted/inout_sign_core_rocq.ml).
+- The extracted code runs on [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (byte-identical to the `FvalVerified` shim) and Zarith `1.14`; integers are extracted to `Zarith_shim.z`, `nat` to `int`.
+- Gate 5 compiles the extraction with OCaml `5.5.2` and runs a smoke test; the differential suite links it with the installed Frama-C libraries.
+
+## 5. Differential Suite
+
+- Ground truth is a real C execution: gcc and clang at `-O2` and `-O0` must agree byte for byte, and an ASan/UBSan build must be clean ([`./diff/run_diff.sh`](./diff/run_diff.sh)).
+- The suite trusts Frama-C's own printing of the inout dump and of property statuses, parsed by [`./diff/diff_driver.py`](./diff/diff_driver.py).
+- The direct OCaml checks of [`./diff/diff_probe.ml`](./diff/diff_probe.ml) call the installed `Sign_val`, `Eva__Sign_value` and `Eva__Hcexprs` modules of `framac-analysis:latest`.

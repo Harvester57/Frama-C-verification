@@ -205,7 +205,7 @@ def gen_sign(k: int, rng: random.Random) -> str:
         lines.append(f"  if ({t} {cmp} {c}) {{ {'REACH(' + str(reach) + ');' if taken else ''} }}")
         lines.append(f"  else {{ {'REACH(' + str(reach) + ');' if not taken else ''} }}")
         reach += 1
-    out = " ".join(f"%d" for _ in names)
+    out = " ".join("%d" for _ in names)
     lines.append(f'  printf("{out}\\n", {", ".join(names)});')
     lines.append("  return 0;")
     lines.append("}")
@@ -257,7 +257,7 @@ def gen(build: Path) -> None:
     rng = random.Random(SEED)
     runs: list[str] = []
     cfiles: list[str] = []
-    for rid, r in REPROS.items():
+    for r in REPROS.values():
         (build / r["file"]).write_text(r["code"], encoding="utf-8")
         base = r["file"][:-2]
         cfiles.append(base)
@@ -373,7 +373,8 @@ def check_repros(build: Path) -> list[dict[str, object]]:
             # and lists the same copies: it is not an independent control.
             # The concrete execution is: main has no variable named \copy<...>.
             entry["inout_plugin_also_lists_copies"] = any(
-                n.startswith("\\copy<") for n in ctrl.get("Sure outputs", set()))
+                n.startswith("\\copy<") for n in ctrl.get("Sure outputs", set())
+            )
             entry["control_sound"] = conc == "g=-7"
         elif rid == "live_inout_entry_initializers":
             sec = inout_sections(dom)
@@ -393,8 +394,15 @@ def check_repros(build: Path) -> list[dict[str, object]]:
 
 
 def check_sign(build: Path) -> dict[str, object]:
-    stats = {"snippets": 0, "assertions": 0, "invalid_with_sign": 0, "invalid_control": 0,
-             "missing_reach_with_sign": 0, "missing_reach_control": 0, "crash_or_timeout": 0}
+    stats = {
+        "snippets": 0,
+        "assertions": 0,
+        "invalid_with_sign": 0,
+        "invalid_control": 0,
+        "missing_reach_with_sign": 0,
+        "missing_reach_control": 0,
+        "crash_or_timeout": 0,
+    }
     failures: list[str] = []
     for k in range(N_SIGN):
         name = f"sign_{k}"
@@ -402,8 +410,10 @@ def check_sign(build: Path) -> dict[str, object]:
         nreach = int(re.search(r"REACH_COUNT (\d+)", src).group(1))  # type: ignore[union-attr]
         stats["snippets"] += 1
         stats["assertions"] += len(re.findall(r"assert v\d+:", src))
-        for kind, log, rc in (("with_sign", read(build / f"{name}.dom.log"), rc_of(build / f"{name}.dom.rc")),
-                              ("control", read(build / f"{name}.ctl.log"), rc_of(build / f"{name}.ctl.rc"))):
+        for kind, log, rc in (
+            ("with_sign", read(build / f"{name}.dom.log"), rc_of(build / f"{name}.dom.rc")),
+            ("control", read(build / f"{name}.ctl.log"), rc_of(build / f"{name}.ctl.rc")),
+        ):
             if rc != 0:
                 stats["crash_or_timeout"] += 1
                 failures.append(f"{name} ({kind}): exit code {rc}")
@@ -437,8 +447,14 @@ def concrete_io(trace: str) -> dict[str, set[str]]:
 
 
 def check_io(build: Path) -> dict[str, object]:
-    stats = {"snippets": 0, "sound": 0, "violations": 0, "violations_attributed_to_call_args": 0,
-             "violations_unexplained": 0, "crash_or_timeout": 0}
+    stats = {
+        "snippets": 0,
+        "sound": 0,
+        "violations": 0,
+        "violations_attributed_to_call_args": 0,
+        "violations_unexplained": 0,
+        "crash_or_timeout": 0,
+    }
     details: list[str] = []
     for k in range(N_IO):
         name = f"io_{k}"
@@ -474,8 +490,9 @@ def check_io(build: Path) -> dict[str, object]:
             stats["violations_attributed_to_call_args"] += 1
         else:
             stats["violations_unexplained"] += 1
-        details.append(f"{name}: {sorted(problems)} (call arguments {sorted(call_vars)}, "
-                       f"other reads {sorted(other_reads)})")
+        details.append(
+            f"{name}: {sorted(problems)} (call arguments {sorted(call_vars)}, other reads {sorted(other_reads)})"
+        )
     return {"stats": stats, "details": details}
 
 
