@@ -1,0 +1,14 @@
+{
+  "plugins/eva/tests/float/fval_test.0": {
+    "category": "precision",
+    "reason": "Frama-C's own Fval self-test compares pow results for equality. For x containing -inf or a finite non-NaN range and y included in {-0., +0., NaN}, the verified BuiltinsFloat_core pow returns [-inf .. inf] U {NaN} where native returns {1.; NaN}: a strict superset (all 290 BUG lines are the NAN equality check on powDouble; no SINGLE/ITV inclusion check fails)."
+  },
+  "plugins/eva/tests/float/math_builtins.0": {
+    "category": "precision",
+    "reason": "pow/powf: the verified pow transformer bounds many results by the finite range (or top) where native computes tight monotonic bounds; preconditions finite_logic_res move from valid or invalid to unknown and four Frama_C_show_each_unreachable calls become reachable. No status moves from unknown to valid/invalid."
+  },
+  "plugins/eva/tests/float/precise_cos_sin.0": {
+    "category": "precision",
+    "reason": "sin/cos on small subintervals: the verified cos_sin transformer returns [-1. .. 1.] where native returns the tight monotonic image; strict superset on every line."
+  }
+}

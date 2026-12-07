@@ -1,0 +1,84 @@
+{
+  "programs": [
+    {
+      "id": "s0008_chain",
+      "file": "s0008_chain.c",
+      "categories": [
+        "scaling",
+        "generated"
+      ],
+      "eva_args": [],
+      "domains_of_interest": [
+        "sign",
+        "equality",
+        "symbolic-locations",
+        "taint"
+      ],
+      "oracle_globals": [
+        "g7",
+        "e0"
+      ],
+      "size": 8
+    },
+    {
+      "id": "s0032_chain",
+      "file": "s0032_chain.c",
+      "categories": [
+        "scaling",
+        "generated"
+      ],
+      "eva_args": [],
+      "domains_of_interest": [
+        "sign",
+        "equality",
+        "symbolic-locations",
+        "taint"
+      ],
+      "oracle_globals": [
+        "g31",
+        "e0"
+      ],
+      "size": 32
+    },
+    {
+      "id": "s0128_chain",
+      "file": "s0128_chain.c",
+      "categories": [
+        "scaling",
+        "generated"
+      ],
+      "eva_args": [],
+      "domains_of_interest": [
+        "sign",
+        "equality",
+        "symbolic-locations",
+        "taint"
+      ],
+      "oracle_globals": [
+        "g127",
+        "e0"
+      ],
+      "size": 128
+    },
+    {
+      "id": "s0512_chain",
+      "file": "s0512_chain.c",
+      "categories": [
+        "scaling",
+        "generated"
+      ],
+      "eva_args": [],
+      "domains_of_interest": [
+        "sign",
+        "equality",
+        "symbolic-locations",
+        "taint"
+      ],
+      "oracle_globals": [
+        "g511",
+        "e0"
+      ],
+      "size": 512
+    }
+  ]
+}

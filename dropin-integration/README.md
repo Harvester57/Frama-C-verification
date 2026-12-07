@@ -1,0 +1,196 @@
+# Drop-In Integration of the Verified Cores into Frama-C Eva
+
+This directory closes Limitation #1 of the repository ("Isolated prototypes, not yet integrated into Frama-C"). The extracted, Rocq-verified OCaml cores now run inside real `frama-c -eva` whole-program analyses, in two ways:
+
+- **Track 1, zero-fork Eva domains.** Four plugins, loaded with `-load-module`, register `verified-sign`, `verified-equality`, `verified-taint` and `verified-symbolic-locs` as first-class `-eva-domains` in the unmodified Frama-C `34.0~beta` of `framac-analysis:latest`.
+- **Track 2, source-level kernel replacement.** A patch of six Frama-C files ([`./kernel_patch/verified-kernel.patch`](./kernel_patch/verified-kernel.patch)) makes the kernel's `Int_interval`, `Ival.backward_mult_int_left` and the `Fval` instance of `Float_interval` call `Ival_core`, `Fval_core` and `BuiltinsFloat_core`. It is built from Frama-C `master` (`438c6df4c2`, `35.0~~dev`).
+
+Every number below is read from [`./reports/plugin_bench_report.json`](./reports/plugin_bench_report.json) and [`./reports/kernel_dropin_report.json`](./reports/kernel_dropin_report.json), produced offline by [`./eva_plugins/run_plugin_bench.sh`](./eva_plugins/run_plugin_bench.sh) and [`./kernel_patch/run_kernel_dropin.sh`](./kernel_patch/run_kernel_dropin.sh). The unverified adapter boundary is audited in [`./TCB_AUDIT.md`](./TCB_AUDIT.md). Architecture and deviations are in [`../docs/PLAN_DROPIN_INTEGRATION.md`](../docs/PLAN_DROPIN_INTEGRATION.md).
+
+## Executive Summary
+
+- **Live bugs fixed end to end.** 16 catalogued live defects are eliminated inside full Eva runs: native Eva is unsound or crashes, the drop-in is sound.
+  - Track 1 fixes 14: Equality #21, #22, #117; SymbolicLocs #57-#61, including the #58 crash; Taint #33, #43-#47.
+  - Track 2 fixes #4 and #106 at the Eva level, and all 5 kernel operations of #1-#4 and #106 at the operation level.
+  - Each equality, symbolic-locations and taint fix is paired with a control case. In 25 of the 29 control cases (and 14 of the 24 defect cases), the verified domain decides an assertion that the same analysis with cvalue alone leaves Unknown, so the drop-in is not trivially top. The 3 sign controls are proved by cvalue alone; the effect of sign shows in alarm counts (b08: 14 to 13 alarms, b17: 38 to 35, identically for native and verified sign).
+- **Still reproduced or not reproducible.**
+  - Taint #34 (Mem_exec output bases) and #48 (trace partitioning) still reproduce with `verified-taint`. Both are located in Eva's native engine code, which no domain replaces.
+  - Equality #23 and Ival #3 do not reproduce as whole-program analyses: #23 on this image, #3 at the Eva level. Both remain shown by library-level reproducers, and the Track 2 probe shows #3.
+- **Upstream regression suites on the verified kernel.** Of the 671 test cases of `plugins/eva/tests/{value,float,builtins}`:
+  - 668 are byte-identical to native and pass upstream's oracles;
+  - 3 float tests differ, all sound precision losses of the verified transcendentals (`pow`, `sin`, `cos`);
+  - unexpected regressions: 0.
+- **Cost on realistic programs.** On the 20-program C99 corpus:
+  - the four verified Eva domains cost a median wall-clock overhead between 1.00x and 1.03x per domain, with a 1.54x maximum (the sign + equality + symbolic-locations combination on the recursive program `b12_recursive_search`, 4.2 s natively);
+  - the verified kernel costs 0.99x.
+  - There are 0 soundness misses: all 538 concrete values checked (the ORACLE globals, in every native and verified configuration and in the cvalue baseline) are contained in Eva's final values, and none was left unchecked.
+- **Bottleneck found.** The cores' association-list maps cost O(n) per operation, against O(log n) for Frama-C's Hptmap. A generated scaling series makes this visible: with 512 tracked globals, `verified-sign` takes 5.04x and `verified-equality` 3.83x the native time (31.6x the minor allocation for equality). The audited `==` fast path does not recover it (4.94x and 3.80x).
+- **New defects found and tracked.**
+  - [#180](https://github.com/Harvester57/Frama-C-verification/issues/180): a kernel crash on `__attribute__((private))` on a formal parameter.
+  - [#181](https://github.com/Harvester57/Frama-C-verification/issues/181): an equality-domain soundness bug, where `finalize_call` ignores the recursion substitution. This bug is also outside the Equality core's model; it is fixed by an audited adapter step.
+
+## Bugs Fixed End to End in Live Eva
+
+### Track 1: verified Eva domains (Frama-C 34.0~beta)
+
+The native and verified runs use the same command, the same loaded modules and the same options; only `-eva-domains cvalue,<native>` or `cvalue,<verified>` differs. Statuses are Frama-C's own (`-report-csv`). The cases are in [`./reproducers/`](./reproducers/sign/cases.json).
+
+| Issue | Domain | Native Eva | Verified drop-in | Fixed by |
+| :--- | :--- | :--- | :--- | :--- |
+| [#21](https://github.com/Harvester57/Frama-C-verification/issues/21) (3 witnesses) | equality | stale `&a[i]` / `&p->f` / `m[i]` equality: true assertion Invalid or unreachable / Dead | Unknown / Valid | core kills, with address keys that contain their index |
+| [#22](https://github.com/Harvester57/Frama-C-verification/issues/22) | equality | recursive unscope: Dead | Valid | core `leave_scope` (modified zone kept) |
+| [#117](https://github.com/Harvester57/Frama-C-verification/issues/117) | equality (Hcexprs) | `a * -0.` conflated with `a * -(-0.)`: Invalid or unreachable | Unknown | bit-exact float keys (native `Hcexprs` not used) |
+| [#181](https://github.com/Harvester57/Frama-C-verification/issues/181) (new) | equality | recursion substitution ignored: Invalid or unreachable | Unknown | adapter step (not a core theorem) |
+| [#57](https://github.com/Harvester57/Frama-C-verification/issues/57) | symbolic-locations | Mem_exec replay: reachable code Dead | Valid | core `filter`/`reuse` |
+| [#58](https://github.com/Harvester57/Frama-C-verification/issues/58) | symbolic-locations | crash: exit 125, `Assertion failed` | no crash, Valid | core `reuse` |
+| [#59](https://github.com/Harvester57/Frama-C-verification/issues/59) | symbolic-locations | dangling-pointer alarm missing | alarm present | core `free` |
+| [#60](https://github.com/Harvester57/Frama-C-verification/issues/60) | symbolic-locations | recursive finalize: Dead | Valid | core `finalize_call` |
+| [#61](https://github.com/Harvester57/Frama-C-verification/issues/61) | symbolic-locations | recursive start: Invalid or unreachable | Unknown | core `start_call` |
+| [#43](https://github.com/Harvester57/Frama-C-verification/issues/43) | taint | loop control taint dropped: `!\tainted` Valid | Unknown | core `is_included` |
+| [#44](https://github.com/Harvester57/Frama-C-verification/issues/44) | taint | tainted function pointer ignored: Valid | Unknown | core `start_call` |
+| [#45](https://github.com/Harvester57/Frama-C-verification/issues/45) (2 witnesses) | taint | `logic_assign` control/LHS taint dropped: Valid | Unknown | core `logic_assign` |
+| [#46](https://github.com/Harvester57/Frama-C-verification/issues/46) | taint | indirect `\from` misfiled: Valid | Unknown | core `logic_assign` |
+| [#47](https://github.com/Harvester57/Frama-C-verification/issues/47) (2 witnesses, incl. new `scanf("%s")`) | taint | auto-taint covers 1 byte: Valid | Unknown | core whole-buffer auto-taint |
+| [#33](https://github.com/Harvester57/Frama-C-verification/issues/33) (4 witnesses) | taint | recursion: Valid | Unknown | adapter sequencing of core operations (not a core theorem) |
+| [#34](https://github.com/Harvester57/Frama-C-verification/issues/34) | taint | Mem_exec drops ACSL taint: Valid | **Valid (still unsound)** | not fixed: native `mem_exec.ml` output bases |
+| [#48](https://github.com/Harvester57/Frama-C-verification/issues/48) | taint | slevel one-sided branch: Valid | **Valid (still unsound)** | not fixed: engine partitioning; the core's fix is not exported |
+| [#23](https://github.com/Harvester57/Frama-C-verification/issues/23) | equality | not reproduced whole-program (Valid, concretely true) | Valid | library-level defect only |
+
+Replay totals: 54 cases (24 defect, 29 control, 1 not reproduced). All 108 native/verified expectations hold, with the four plugins loaded together. Each case is also run with cvalue alone, recorded as `base_only` in the report.
+
+### Track 2: verified kernel (Frama-C master 438c6df4c2)
+
+| Issue | Kernel operation | Native | Verified |
+| :--- | :--- | :--- | :--- |
+| [#1](https://github.com/Harvester57/Frama-C-verification/issues/1) | `Int_interval.complement_under ~min:0 ~max:255 {-2}` | `[-1..255]` (out of range) | `[0..255]` |
+| [#2](https://github.com/Harvester57/Frama-C-verification/issues/2) | `Int_interval.c_rem [1..10] [-10..0]` | `Bottom` (misses `1 % -3 = 1`) | `[0..9]` |
+| [#3](https://github.com/Harvester57/Frama-C-verification/issues/3) | `Ival.backward_mult_int_left [-10..10] [1..10]` | `Some [0..10]` (drops `x = -1`) | `Some [-10..10]` |
+| [#4](https://github.com/Harvester57/Frama-C-verification/issues/4) | `Fval.backward_cast Double->Single [-inf..inf]` | `[-DBL_MAX..DBL_MAX]` | `[-inf..inf]` |
+| [#106](https://github.com/Harvester57/Frama-C-verification/issues/106) | `Fval.pow NaN [0..1]` | `NaN` (drops 1) | `{1.; NaN}` |
+
+At the Eva level, three whole programs were run ([`./kernel_patch/reproducers/`](./kernel_patch/reproducers/expect.json)):
+
+- `k4_backward_cast_inf.c`: native proves the false `d != INFINITY` Valid; the verified kernel says Unknown.
+- `k106_pow_nan.c`: native marks the reachable `pow(NAN, 0.0) == 1.0` branch Dead; the verified kernel proves it Valid.
+- `k3_backward_mult.c`: Unknown with both kernels, so #3 is not reproduced at the Eva level.
+
+## Upstream `plugins/eva/tests` on the Verified Kernel
+
+The tests are compared file by file (`.res.log`/`.err.log` of each test case) between the native and the verified kernel. The native run passes every upstream oracle.
+
+| Suite | Test cases | Identical to native (pass) | Differing | (a) soundness fixes | (b) precision | (c) unexpected |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `plugins/eva/tests/value` | 554 | 554 | 0 | 0 | 0 | 0 |
+| `plugins/eva/tests/float` | 55 | 52 | 3 | 0 | 3 | 0 |
+| `plugins/eva/tests/builtins` | 62 | 62 | 0 | 0 | 0 | 0 |
+| **Total** | **671** | **668** | **3** | **0** | **3** | **0** |
+
+The three (b) differences are classified in [`./kernel_patch/ptests_classification.json`](./kernel_patch/ptests_classification.json). In each, the verified result is a strict superset of the native one, so the loss is precision, not soundness.
+
+- `fval_test.0`: upstream's own Fval self-test checks `pow` results for equality. For `y` in `{-0., +0., NaN}`, the verified `pow` returns `[-inf .. inf] ∪ {NaN}` where native returns `{1.; NaN}`. All 290 reported lines are this equality check; no inclusion (soundness) check fails.
+- `math_builtins.0`: `pow`/`powf` preconditions move from valid or invalid to unknown, and four `Frama_C_show_each_unreachable` calls become reachable. No status moves from unknown to decided.
+- `precise_cos_sin.0`: `sin`/`cos` of small subintervals return `[-1. .. 1.]`.
+
+No test exercises #1-#4 or #106, so category (a) is empty; the fixes are shown by the probe and the reproducers above. Upstream has no `plugins/eva/tests/slevel` directory; slevel tests are part of `value`.
+
+## Wall-Clock and GC Allocation Overhead
+
+- **Machine.** 32 x86-64 CPUs (Docker VMM, Linux `7.0.14-linuxkit`), OCaml 5.5.2, Zarith 1.14.
+- **Method.** Medians of 5 runs after one warm-up. Ratios are verified / native.
+- **GC data.** GC counters come from `Gc.quick_stat` at exit, through [`./eva_plugins/common/dropin_profile.ml`](./eva_plugins/common/dropin_profile.ml), which is loaded in both runs.
+
+### Track 1 on the C99 corpus (programs where the domain matters)
+
+| Domain | Programs | Time ratio, median | Time ratio, max | Minor words, median | Major words, median | Fast path, median time ratio |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| sign | 5 | 1.011 | 1.071 | 1.016 | 1.011 | 1.003 |
+| equality | 12 | 1.032 | 1.441 | 1.114 | 1.030 | 1.031 |
+| symbolic-locations | 11 | 1.010 | 1.043 | 1.044 | 1.005 | 1.005 |
+| taint | 3 | 1.001 | 1.008 | 1.000 | 1.007 | 1.015 |
+| sign + equality + symbolic-locations | 9 | 1.054 | 1.542 | 1.170 | 1.034 | (not measured) |
+
+Most corpus programs analyse in about 0.3 s, largely Frama-C start-up. The maxima come from `b12_recursive_search` (3.3 s natively with one domain, 4.2 s with the combination). The report keeps all six `Gc.quick_stat` counters (minor, promoted and major words, minor and major collections, compactions, plus heap sizes) for every native, verified and fast-path run.
+
+### Track 1 scaling series (generated, N tracked globals)
+
+| Domain | N = 8 | N = 32 | N = 128 | N = 512 | Minor words at N = 512 |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| verified-sign / sign | 1.01 | 1.00 | 1.60 | 5.04 | 3.87x |
+| verified-equality / equality | 1.01 | 1.04 | 1.54 | 3.83 | 31.6x |
+| verified-symbolic-locs / symbolic-locations | 0.99 | 1.02 | 1.00 | 1.00 | 1.00x |
+| verified-taint / taint | 0.98 | 1.00 | 1.01 | 1.01 | 1.01x |
+
+At N = 512 the native times are 4.2 s (sign) and 7.4 s (equality); the verified times are 21.1 s and 28.3 s. The programs are in [`./benchmarks/scaling/`](./benchmarks/scaling/manifest.json).
+
+### Track 2 kernel
+
+| Workload | Native | Verified kernel | Ratio |
+| :--- | ---: | ---: | ---: |
+| Upstream value + float + builtins suites, forced runs (median of 3) | 21.21 s | 20.97 s | 0.99 |
+| C99 corpus, `-eva-domains cvalue`, median per-program ratio | | | 0.994 (geomean 0.995) |
+| Minor words on the corpus | | | 0.997 to 1.004 |
+
+Rebuilding and installing Frama-C after the patch took 44 s.
+
+## Precision Comparison
+
+- **Track 1 corpus.** All 40 program/configuration pairs have identical assertion statuses and identical alarm counts between native and verified. There are 0 soundness misses over all configurations: every `ORACLE` value of the four-way gcc/clang ground truth is contained in Eva's final value.
+- **Track 1 reproducers.** Each fix has a control where the verified domain proves the property while cvalue alone cannot. One control is more precise with the verified domain: `!\tainted_directly(out)` in the #46 control (Unknown natively, Valid and concretely true with the verified domain).
+- **Documented losses.** Each is sound:
+  - recursive callers' own equalities are lost across a recursive call (the price of the #22 and #181 fixes);
+  - symbolic locations whose value is a number are not replayed after a Mem_exec hit (a limit of the core's `aval_within`);
+  - auto-taint covers whole buffers;
+  - the verified transcendentals are coarser.
+
+  See the `NOTES.md` file of each adapter, section (c).
+- **Track 2 corpus.** Assertion statuses and alarm counts are identical on all 20 programs.
+
+## Key Engineering Takeaways for Production Adoption
+
+1. **The loading path works.** Verified cores can replace Eva domains without forking Frama-C: `Eva.Domain.register` and `register_functor` accept them, and they compose with cvalue and with each other in one run.
+2. **The data structure is the bottleneck, not verification.** On realistic programs the cost is within noise (median 1.00x to 1.03x per domain). The association-list maps of the cores grow with the state: up to 5x on a 512-variable state.
+   - The fix belongs in the Rocq development: refine the maps to a verified Patricia tree or AVL map (for instance `FMapAVL` / `MSetAVL`), with the same lattice theorems.
+   - A physical-equality fast path does not help, because the cores rebuild lists on every operation.
+3. **The adapter boundary is real code.** It needs its own audit ([`./TCB_AUDIT.md`](./TCB_AUDIT.md)). Two fixes (#33, #181) are adapter logic, and two bugs are outside any core (#34, #48). The next proof targets are Eva's recursion substitution and Mem_exec's output bases, which every domain depends on.
+4. **Kernel replacement is cheap where the representation matches.** `Int_interval` and `Float_interval` share their representation with the cores, so the conversions are field copies and the kernel shows no measurable overhead.
+   - Transcendental precision is the one cost found. A production patch should keep the verified result for special values (where the native bugs are) and improve the verified monotone bounds before replacing native `pow`, `sin` and `cos`.
+5. **Integration surfaces new defects.** Running the verified domains against native ones in real analyses found two new bugs (#180, #181). Live differential integration is a verification tool in its own right.
+
+## Layout and How to Run (offline)
+
+- [`./eva_plugins/`](./eva_plugins/build.sh):
+  - `build.sh`;
+  - the shared glue and the GC profiling hook (`common/`);
+  - the four adapters (`verified_*/`, each with `NOTES.md`);
+  - `plugin_bench.py` (replay and benchmark), `plugin_report.py`, `run_plugin_bench.sh`.
+- [`./reproducers/`](./reproducers/taint/cases.json): `cases.json` and C programs per domain.
+- [`./benchmarks/`](./benchmarks/README.md): the C99 corpus, `verify_corpus.sh` (gcc/clang -O0/-O2 four-way agreement, ASan/UBSan, Eva coverage and oracle containment), `ground_truth.json`, and the scaling generator.
+- [`./kernel_patch/`](./kernel_patch/apply_kernel_patch.sh):
+  - the patch and the `verified_cores` dune file;
+  - `apply_kernel_patch.sh`, `run_kernel_dropin.sh`, `ptests_run.sh`, `kernel_report.py`;
+  - the kernel probe and reproducers.
+- [`./tests/test_dropin_integration.py`](./tests/test_dropin_integration.py): host tests, plus Docker tests with `FRAMAC_DOCKER_TESTS=1`.
+
+Never use `-v` bind mounts on this host. Copy the inputs in, run, copy the outputs out and remove the container. For Track 1:
+
+```powershell
+docker create --name dropin-track1 --network=none framac-analysis:latest 'mkdir -p /tmp/work && cp -r /tmp/in/. /tmp/work/ && bash /tmp/work/dropin-integration/eva_plugins/run_plugin_bench.sh /tmp/work /tmp/out'
+```
+
+```powershell
+docker cp <staging dir with dropin-integration/ and the */rocq dirs of inout-sign, equality, taint, symbolic-locs, fval> dropin-track1:/tmp/in
+```
+
+```powershell
+docker start -a dropin-track1
+```
+
+```powershell
+docker cp dropin-track1:/tmp/out/plugin_bench_report.json dropin-integration/reports/
+```
+
+```powershell
+docker rm -f dropin-track1
+```
+
+Track 2 is the same with `framac-dropin-src:local`, `bash -lc '... bash /tmp/work/dropin-integration/kernel_patch/run_kernel_dropin.sh /tmp/work /tmp/kout'`, and the `rocq` directories of `ival`, `fval` and `builtins-float`. The image `framac-dropin-src:local` is built once (network) from `frama-c/tools/upstream_audit/Dockerfile`, with a clone of upstream `master` at `438c6df4c2` as context.
