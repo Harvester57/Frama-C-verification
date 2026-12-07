@@ -1,0 +1,105 @@
+# `InoutSign_core`: Formally Verified Model of the Eva Inout and Sign Domains
+
+`InoutSign_core` is a Rocq `9.2.0` model and verified implementation of the last sequential built-in Eva domains of Frama-C `34.0~beta` and of the simple-domain infrastructure they share:
+
+- the sign lattice and its transfer functions (`kernel_base/services/abstract_interp/sign_val.ml`, `plugins/eva/src/values/sign_value.ml`, `-eva-domains sign` through `plugins/eva/src/domains/sign_domain.ml`);
+- the generic non-relational variable-to-value memory (`plugins/eva/src/domains/simple_memory.ml`) behind `Sign_domain` and the `Simpler_domains` interfaces (`plugins/eva/src/domains/simpler_domains.ml`);
+- the inout domain (`plugins/eva/src/domains/inout_domain.ml`, `-eva-domains inout`): over-approximated outputs and inputs, sure outputs and operational inputs;
+- the hash-consed expressions of `plugins/eva/src/domains/hcexprs.ml`, shared by the `Equality`, `Symbolic_locs` and `Octagons` domains.
+
+The model is composed read-only over five sibling verified theories (`IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`, `ModelVerified`; the inout zones are `ModelVerified.MemoryZone` zones) and bridged directly to upstream CompCert `3.18` with zero manual mirrors.
+
+The figures below come from [`./rocq/rocq_report.json`](./rocq/rocq_report.json) (written by [`./rocq/verify.sh`](./rocq/verify.sh)) and [`./diff/diff_report.json`](./diff/diff_report.json) (written by [`./diff/run_diff.sh`](./diff/run_diff.sh)); [`./tests/test_inout_sign_verified.py`](./tests/test_inout_sign_verified.py) checks them against both reports.
+
+---
+
+## File Index
+
+| File | Role |
+| :--- | :--- |
+| [`./rocq/SignValue.v`](./rocq/SignValue.v) | Three-bit sign lattice (`gamma` on `Z`), every forward operator of `Sign_val` / `Sign_value`, `rewrap_integer`, `forward_cast`, `assume_non_zero`, backward comparisons, and the reduced product with the Cvalue `Ival` (`sign_of_ival`, `reduce_product`) |
+| [`./rocq/SimpleMemory.v`](./rocq/SimpleMemory.v) | Generic `Make_Memory` / `Make_Domain` over a leaf lattice (`vops`, `vsound`): strong and weak `add`, `find`, `remove` (with the uncaught `Error_Top`), lattice, recursion (`replace_key`, withdrawal), Mem_exec `reuse`; instantiated with signs |
+| [`./rocq/InoutDomain.v`](./rocq/InoutDomain.v) | Inout states on `MemoryZone` zones, concrete access traces (`gamma_io`, `op_in`), lattice, `catenate`, assignments and conditions, scopes, calls (upstream and fixed), recursion renaming, entry state |
+| [`./rocq/HcexprsSpec.v`](./rocq/HcexprsSpec.v) | Fragment of `Eva_ast` expressions, upstream and fixed structural equality, hash-consing, concrete evaluation (CompCert `Floats.Float.mul` on doubles), dependency frame, `syntactic_lvalues`, `replace` |
+| [`./rocq/InoutSignApi.v`](./rocq/InoutSignApi.v) | `INOUT_SIGN_CORE` API (`86` `api_*` values) and `5` API-level theorems |
+| [`./rocq/InoutSignCompCertBridge.v`](./rocq/InoutSignCompCertBridge.v) | Bridge to CompCert `3.18` (`Integers`, `Values`, `Memory`, `Ctypes`, `Cop`, `Clight`, `ClightBigstep`) |
+| [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | `7` catalogued witnesses (`4` live bugs, `1` precondition, `1` latent design defect, `1` rejected candidate) |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for every theorem (`179`/`179`), OCaml extraction directives |
+| [`./rocq/extracted/inout_sign_core_rocq.ml`](./rocq/extracted/inout_sign_core_rocq.ml), [`./rocq/extracted/inout_sign_core_rocq.mli`](./rocq/extracted/inout_sign_core_rocq.mli) | Committed extraction (`2,422` and `742` lines) |
+| [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) | Zarith shim, byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) |
+| [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json) | Six-gate offline verification and its report |
+| [`./diff/c99_inout_sign_oracle.c`](./diff/c99_inout_sign_oracle.c) | C99 oracle (`2,777` lines) |
+| [`./diff/diff_driver.py`](./diff/diff_driver.py), [`./diff/diff_probe.ml`](./diff/diff_probe.ml), [`./diff/run_diff.sh`](./diff/run_diff.sh), [`./diff/diff_report.json`](./diff/diff_report.json) | Differential suite (Parts A to E) and its report |
+| [`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq) | Image `inout-sign-rocq:local` (layers before `LABEL` byte-identical to [`../model-verified/docker/Dockerfile.rocq`](../model-verified/docker/Dockerfile.rocq)) |
+| [`./TCB_AUDIT.md`](./TCB_AUDIT.md) | Trusted computing base audit |
+| [`../docs/PLAN_INOUT_SIGN_VERIFIED.md`](../docs/PLAN_INOUT_SIGN_VERIFIED.md) | Architecture and verification plan (completed) |
+
+There are `8` `.v` files: `7` proof files and `Extract.v`.
+
+---
+
+## What the Theorems Claim (and Do Not Claim)
+
+**Claimed.**
+
+- Signs: soundness on mathematical integers of every forward operator (`plus_sound`, `minus_sound`, `mul_sound`, `cdiv_sound`, `cmod_sound`, `bitwise_and_sound`, `bitwise_or_sound`, `bitwise_xor_sound`, `logical_and_sound`, `logical_or_sound`, `neg_unop_sound`, `bitwise_not_signed_sound`, `bitwise_not_unsigned_sound`, `logical_not_sound`), of `forward_binop` (`forward_binop_sound`), of wrapping and casts (`rewrap_integer_sound`, `forward_cast_sound`), of `assume_non_zero`, of the backward reductions (`backward_comp_right_sound`, `backward_binop_sound`), of the lattice, and of the reduced product with the Cvalue `Ival` (`sign_of_ival_sound`, `reduce_product_sound`).
+- Memory: `sm_add_sound` (strong update on an exact precise location, weak update otherwise, removal of imprecise bases, top on `Error_Top`), `sm_find_loc_sound`, `sm_remove_loc_sound`, the lattice (`sm_join_sound_l` / `r`, `sm_narrow_sound`, `sm_is_included_sound`), recursion (`sm_start_recursive_call_sound`, `sm_finalize_recursive_call_sound`), Mem_exec (`sm_reuse_sound`), scopes, for any leaf lattice satisfying `vsound` and for signs (`sign_vsound`).
+- Inout: `catenate_sound`, `io_assign_sound`, `io_assume_sound`, `io_join_sound_l` / `r`, `io_narrow_sound`, `io_is_included_sound`, `io_remove_variables_sound`, `io_rename_sound`, `io_finalize_call_fixed_sound`, `io_finalize_call_fixed_rec_sound`, `io_finalize_call_fixed_no_copies`, `io_entry_state_fixed_sound`, against concrete access traces.
+- Hcexprs: `exp_eqb_fixed_eq`, `hashcons_fixed_satisfies_spec`, `hcexprs_deps_frame` (an expression only depends on its dependency cells), `replace_fixed_sound`, `syntactic_lvalues_complete`.
+- CompCert `3.18`: the signed view of `Int.add/sub/mul/neg/and/or/xor/not/divs` (`signed_and`, `signed_or`, `signed_xor`, `signed_not`, `signed_add`, ...) and the `Cop` transfer theorems `bridge_sign_add`, `bridge_sign_sub`, `bridge_sign_mul`, `bridge_sign_and`, `bridge_sign_or`, `bridge_sign_xor`, `bridge_sign_notint`, `bridge_sign_neg`, `bridge_sign_notbool`, `bridge_sign_divs`, `bridge_sign_backward_cmp`, `bridge_sign_cast_uchar`; the memory theorems `bridge_store_write_rel`, `bridge_sign_store`, `bridge_sign_load`, `bridge_sign_free`, `bridge_sign_exec_assign_const` (`ClightBigstep.exec_stmt`); the inout theorems `bridge_inout_assign_frame`, `bridge_inout_assign_outputs`, `bridge_inout_assign_sure_output`, `bridge_eval_expr_reads`, `bridge_eval_exprlist_reads` (arguments of `exec_Scall`), `bridge_exec_stmt_frame` and `bridge_exec_stmt_outputs` over the assignment/sequence/conditional/loop fragment of `exec_stmt`.
+
+**Not claimed.**
+
+- Nothing is proved directly about Frama-C's OCaml implementation; agreement is tested differentially (Part D compares the installed `Sign_val` and `Eva__Sign_value` with the extracted model on every input).
+- The inout traces are traces of bit accesses: their link to Clight is the frame and read theorems above, on `int` variables, not a full trace semantics of `ClightBigstep` (no theorem over `eval_funcall`).
+- No completeness, optimality or termination of widening.
+- **Axioms.** `148` theorems are closed under the global context; `25` use the 4 standard `Stdlib.Reals` axioms that the Flocq-based CompCert floats and integers bring in, `6` bridge theorems also the CompCert `Events` parameters. There is no custom axiom.
+
+---
+
+## Summary of Verified Results
+
+| Item | Value |
+| :--- | :--- |
+| Theorems / lemmas | `179` / `97` |
+| `Print Assumptions` audited | `179` / `179` (`148` closed, `25` Reals-only, `6` Reals + CompCert `Events`) |
+| Rocq lines | `4,488` |
+| Exported API values | `86` |
+| `Admitted` / custom axioms | `0` / `0` |
+| Extracted OCaml | `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` mutable references; byte-identical to a fresh extraction |
+| Negative witnesses | `7` (`4` confirmed live) |
+
+---
+
+## Live Defects (Frama-C `34.0~beta`)
+
+| Defect | Issue | Witness |
+| :--- | :--- | :--- |
+| The inout domain drops the reads of call arguments and of the function pointer | [#114](https://github.com/Harvester57/Frama-C-verification/issues/114) | `refute_inout_call_args` |
+| The inout domain ignores the recursion substitution: `\copy<l>[n]` bases among `main`'s sure outputs | [#115](https://github.com/Harvester57/Frama-C-verification/issues/115) | `refute_inout_recursive_copies` |
+| Non-constant global initializers become sure outputs of the entry point | [#116](https://github.com/Harvester57/Frama-C-verification/issues/116) | `refute_inout_entry_initializers` |
+| `Hcexprs` hash-conses `a * -0.` and `a * -(-0.)` to one HCE; the Equality domain proves a true assertion invalid | [#117](https://github.com/Harvester57/Frama-C-verification/issues/117) | `refute_hcexprs_signed_zero` |
+
+Model-only entries of [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v): `precond_sm_finalize_collision` (`disjoint_union` of `finalize_recursive_call` aborts when the callee still binds a withdrawn variable, which leave_scope rules out), `design_sm_remove_top` (`Make_Memory.remove` does not catch `Error_Top`; no live location reached it), `cand_logical_or_precision` (`logical_or` keeps zero whenever its left operand may be zero: imprecise, sound).
+
+---
+
+## Differential Suite
+
+- **Part A.** The oracle is built with gcc and clang at `-O2` and `-O0` (byte-identical, `2,777` lines) and under ASan/UBSan.
+- **Part B.** `4` live reproducers, each with a control: all reproduce, every control is sound.
+- **Part C.** `40` sign snippets (`240` assertions true on the concrete run, every concretely taken branch reached: `0` invalid, `0` dead) and `40` inout snippets compared with their concrete read/write traces: `30` sound, the `10` others all explained by the call-argument defect (`0` unexplained).
+- **Part D.** The installed `Sign_val` operators and the `Eva__Sign_value` forward, backward, lattice, cast and rewrap functions agree with the extracted model on every sign value and every operator; `Eva__Hcexprs.HCE` identifies the two binary64 zeros.
+- **Part E.** The extracted model replays every oracle line (`2,678` binary, `39` unary, `39` cast, `13` unsigned wrap): all sound; the upstream equality conflates `8`/`8` zero products with distinct results, the fixed one `0`; the fixed inout model is sound on `40`/`40` snippet traces, the upstream one on `30`/`40`.
+
+---
+
+## Reproducing
+
+```sh
+docker build -f inout-sign-verified/docker/Dockerfile.rocq -t inout-sign-rocq:local inout-sign-verified/docker
+# then, in an offline container holding the sibling theories:
+bash inout-sign-verified/rocq/verify.sh
+# in an offline framac-analysis:latest container:
+bash inout-sign-verified/diff/run_diff.sh
+```

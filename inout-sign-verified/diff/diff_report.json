@@ -1,0 +1,170 @@
+{
+  "stage": "InoutSign_core",
+  "status": "passed",
+  "framac_version": "34.0~beta (Selenium)",
+  "seed": 42,
+  "oracle_programs": 1,
+  "oracle_lines": 2777,
+  "part_a_c99_oracle": {
+    "compilers": [
+      "gcc -O2",
+      "gcc -O0",
+      "clang -O2",
+      "clang -O0"
+    ],
+    "sanitizers": "clang -fsanitize=address,undefined",
+    "byte_identical": true,
+    "lines": 2777
+  },
+  "live_defects": [
+    {
+      "id": "live_inout_call_args",
+      "file": "repro_call_args.c",
+      "framac_options": "-eva-domains inout -eva-msg-key=d-inout",
+      "control_options": "-inout",
+      "concrete_output": "sink=0",
+      "domain_exit_code": 0,
+      "control_exit_code": 0,
+      "domain_over_inputs": [
+        "\\nothing"
+      ],
+      "control_operational_inputs": [
+        "\"sink=%d\\n\"[0..8]",
+        "S___fc_stdout[0]",
+        "g",
+        "h",
+        "stdout"
+      ],
+      "reproduced_live": true,
+      "control_sound": true
+    },
+    {
+      "id": "live_inout_recursive_copies",
+      "file": "repro_recursive_copies.c",
+      "framac_options": "-eva-domains inout -eva-msg-key=d-inout -eva-unroll-recursive-calls 4",
+      "control_options": "-inout -eva-unroll-recursive-calls 4",
+      "concrete_output": "g=-7",
+      "domain_exit_code": 0,
+      "control_exit_code": 0,
+      "domain_sure_outputs": [
+        "\\copy<l>[1]",
+        "\\copy<l>[2]",
+        "g",
+        "m"
+      ],
+      "control_sure_outputs": [
+        "\\copy<l>[1]",
+        "\\copy<l>[2]",
+        "__retres",
+        "g",
+        "m"
+      ],
+      "reproduced_live": true,
+      "inout_plugin_also_lists_copies": true,
+      "control_sound": true
+    },
+    {
+      "id": "live_inout_entry_initializers",
+      "file": "repro_entry_initializers.c",
+      "framac_options": "-eva-domains inout -eva-msg-key=d-inout",
+      "control_options": "-inout",
+      "concrete_output": "k=1 src=-1",
+      "domain_exit_code": 0,
+      "control_exit_code": 0,
+      "domain_sure_outputs": [
+        "k",
+        "src"
+      ],
+      "control_sure_outputs": [
+        "__retres",
+        "k"
+      ],
+      "reproduced_live": true,
+      "control_sound": true
+    },
+    {
+      "id": "live_hcexprs_signed_zero",
+      "file": "repro_signed_zero.c",
+      "framac_options": "-eva-domains equality -warn-special-float none",
+      "control_options": "-warn-special-float none",
+      "concrete_output": "r_positive=1",
+      "domain_exit_code": 0,
+      "control_exit_code": 0,
+      "domain_assertion_invalid": true,
+      "control_assertion_invalid": false,
+      "reproduced_live": true,
+      "control_sound": true
+    }
+  ],
+  "part_c_snippets": {
+    "sign": {
+      "stats": {
+        "snippets": 40,
+        "assertions": 240,
+        "invalid_with_sign": 0,
+        "invalid_control": 0,
+        "missing_reach_with_sign": 0,
+        "missing_reach_control": 0,
+        "crash_or_timeout": 0
+      },
+      "failures": []
+    },
+    "inout": {
+      "stats": {
+        "snippets": 40,
+        "sound": 30,
+        "violations": 10,
+        "violations_attributed_to_call_args": 10,
+        "violations_unexplained": 0,
+        "crash_or_timeout": 0
+      },
+      "details": [
+        "io_3: [('operational_inputs', 'g2'), ('over_inputs', 'g2')] (call arguments ['g1', 'g2', 'g4'], other reads ['g0', 'g1', 'g4'])",
+        "io_5: [('operational_inputs', 'g1'), ('operational_inputs', 'g2'), ('operational_inputs', 'g3'), ('over_inputs', 'g1'), ('over_inputs', 'g2'), ('over_inputs', 'g3')] (call arguments ['g0', 'g1', 'g2', 'g3'], other reads ['g0', 'g4'])",
+        "io_7: [('operational_inputs', 'g4')] (call arguments ['g4'], other reads ['g0', 'g1', 'g2', 'g3', 'g4'])",
+        "io_9: [('operational_inputs', 'g1'), ('operational_inputs', 'g2'), ('over_inputs', 'g1'), ('over_inputs', 'g2')] (call arguments ['g1', 'g2', 'g4'], other reads ['g0', 'g3', 'g4'])",
+        "io_11: [('operational_inputs', 'g1'), ('operational_inputs', 'g3'), ('over_inputs', 'g1'), ('over_inputs', 'g3')] (call arguments ['g1', 'g3'], other reads ['g0', 'g2', 'g3', 'g4'])",
+        "io_13: [('operational_inputs', 'g4'), ('over_inputs', 'g4')] (call arguments ['g1', 'g4'], other reads ['g0', 'g1', 'g2', 'g3'])",
+        "io_19: [('operational_inputs', 'g1'), ('operational_inputs', 'g3'), ('over_inputs', 'g1'), ('over_inputs', 'g3')] (call arguments ['g1', 'g2', 'g3', 'g4'], other reads ['g0', 'g2', 'g3', 'g4'])",
+        "io_23: [('operational_inputs', 'g4'), ('over_inputs', 'g4')] (call arguments ['g1', 'g2', 'g4'], other reads ['g1', 'g2', 'g3', 'g4'])",
+        "io_31: [('operational_inputs', 'g2'), ('over_inputs', 'g2')] (call arguments ['g0', 'g1', 'g2', 'g4'], other reads ['g0', 'g1', 'g3', 'g4'])",
+        "io_39: [('operational_inputs', 'g2'), ('over_inputs', 'g2')] (call arguments ['g2'], other reads ['g0', 'g1', 'g3', 'g4'])"
+      ]
+    }
+  },
+  "part_d_direct_ocaml": {
+    "sign_val_operators_match_model": true,
+    "sign_value_forward_transfer_match_model": true,
+    "sign_value_backward_binop_match_model": true,
+    "sign_value_lattice_match_model": true,
+    "sign_value_casts_and_rewrap_match_model": true,
+    "live_hcexprs_signed_zero": true
+  },
+  "part_e_extracted_ocaml": {
+    "oracle_lines_replayed": {
+      "bin": 2678,
+      "un": 39,
+      "cast": 39,
+      "wrapu": 13,
+      "fmul": 8
+    },
+    "binary64_zero_pairs_with_distinct_products": 8,
+    "upstream_equality_conflations": 8,
+    "fixed_equality_conflations": 0,
+    "inout_snippets": 40,
+    "inout_fixed_model_sound": 40,
+    "inout_upstream_model_sound": 30,
+    "first_failures": [],
+    "checks": {
+      "forward_binop_sound_on_oracle": true,
+      "unary_sound_on_oracle": true,
+      "casts_sound_on_oracle": true,
+      "unsigned_wrap_matches_oracle": true,
+      "upstream_equality_conflates_distinct_products": true,
+      "fixed_equality_separates_them": true,
+      "fixed_inout_model_sound_on_every_snippet": true,
+      "upstream_inout_model_misses_call_reads": true
+    }
+  },
+  "failures": []
+}
