@@ -64,7 +64,7 @@ The bridge (soundness of the model is stated against its own concrete semantics;
 
 ### 2.4 Trusted
 
-The Rocq kernel, the 4 `Stdlib.Reals` axioms (7 theorems), the extraction mechanism and its realizations, the OCaml toolchain and Zarith for the extracted code.
+The Rocq kernel, the 4 `Stdlib.Reals` axioms (10 theorems), the extraction mechanism and its realizations, the OCaml toolchain and Zarith for the extracted code.
 
 ### 2.5 Not in the proof TCB
 

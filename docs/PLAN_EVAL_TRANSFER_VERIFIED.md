@@ -41,7 +41,7 @@ Verify the core of Eva that evaluates expressions and transfers statements, as F
 ## 3. Shipped state
 
 - 4694 lines of Rocq, **40 theorems** and **148 lemmas** (30 closed under the global context, 10 on the 4 `Stdlib.Reals` axioms), `0` `Admitted`, no custom axiom; **28 operations** extracted; `verify.sh` 6/6 gates; `run_diff.sh` passed.
-- **3 live defects**, tracked on GitHub (label `upstream-drafted`):
+- **3 live defects**, tracked on GitHub (label `upstream-pending`):
   - `bug_eq_bitfield_trunc` ([#111](https://github.com/Harvester57/Frama-C-verification/issues/111)): the equality domain records `s.f == rhs` for a truncating bitfield store and `backward_eval` applies it.
   - `bug_asm_written_formal` ([#112](https://github.com/Harvester57/Frama-C-verification/issues/112)): `written_formals` ignores `asm` outputs; `reduce_arguments` reduces the caller's actual by an overwritten formal.
   - `bug_f2u128_overflow` ([#113](https://github.com/Harvester57/Frama-C-verification/issues/113)): `truncate_float_bound` crashes with `Z.Overflow` on a float to `unsigned __int128` cast.
