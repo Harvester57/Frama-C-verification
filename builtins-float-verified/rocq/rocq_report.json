@@ -1,0 +1,194 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 32.12,
+  "admitted_count": 0,
+  "zero_custom_axioms": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "shims_identical_to_fval": true,
+  "extraction_byte_identical_to_committed": false,
+  "exported_operations_count": 35,
+  "smoke_checks": [
+    "bug_pow_nan_special_values",
+    "bug_split_level_overflow",
+    "bug_watch_outside_fatal",
+    "builtin_wrapper",
+    "fmod",
+    "contracts"
+  ],
+  "assumptions_checked": 66,
+  "closed_under_global_context_count": 46,
+  "stdlib_reals_only_count": 20,
+  "stdlib_reals_only_theorems": [
+    "BuiltinsFloatCompCertBridge.compcert_builtin_sqrt_sound",
+    "BuiltinsFloatCompCertBridge.compcert_builtin_sqrtf_sound",
+    "BuiltinsFloatCompCertBridge.compcert_sqrt32_sound",
+    "BuiltinsFloatCompCertBridge.compcert_sqrt64_sound",
+    "FloatBuiltins.acos_asin_sound",
+    "FloatBuiltins.acos_asin_wf",
+    "FloatBuiltins.cos_sin_sound",
+    "FloatBuiltins.cos_sin_wf",
+    "FloatBuiltins.pow_sound",
+    "FloatBuiltins.pow_wf",
+    "IEEE754Helpers.addition_exact_sound",
+    "IEEE754Helpers.elementary_abs_fixed_sound",
+    "IEEE754Helpers.linear_exact_sound",
+    "NegativeWitnesses.fixed_ieee754_elementary_threshold_satisfies_spec",
+    "NegativeWitnesses.fixed_ieee754_exactness_on_reals_satisfies_spec",
+    "NegativeWitnesses.fixed_pow_nan_special_values_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ieee754_elementary_threshold",
+    "NegativeWitnesses.refute_buggy_ieee754_exactness_on_reals",
+    "NegativeWitnesses.refute_buggy_pow_nan_special_values",
+    "NegativeWitnesses.refute_buggy_pow_nan_special_values_one"
+  ],
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "unexpected_axioms": [],
+  "theorem_count": 66,
+  "lemma_count": 79,
+  "total_proved_statements": 145,
+  "theorems_by_file": {
+    "FloatBuiltinTypes.v": 0,
+    "IEEE754Helpers.v": 3,
+    "FloatBuiltins.v": 16,
+    "FloatBuiltinWrapper.v": 9,
+    "SplitMiscBuiltins.v": 14,
+    "BuiltinsFloatCompCertBridge.v": 12,
+    "NegativeWitnesses.v": 12,
+    "BuiltinsFloatApi.v": 0,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "FloatBuiltinTypes.v": 33,
+    "IEEE754Helpers.v": 7,
+    "FloatBuiltins.v": 23,
+    "FloatBuiltinWrapper.v": 4,
+    "SplitMiscBuiltins.v": 3,
+    "BuiltinsFloatCompCertBridge.v": 0,
+    "NegativeWitnesses.v": 9,
+    "BuiltinsFloatApi.v": 0,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 2999,
+  "rocq_loc_by_file": {
+    "FloatBuiltinTypes.v": 353,
+    "IEEE754Helpers.v": 210,
+    "FloatBuiltins.v": 945,
+    "FloatBuiltinWrapper.v": 295,
+    "SplitMiscBuiltins.v": 309,
+    "BuiltinsFloatCompCertBridge.v": 162,
+    "NegativeWitnesses.v": 244,
+    "BuiltinsFloatApi.v": 130,
+    "Extract.v": 351
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "float_shim.ml": 361,
+    "float_shim_stubs.c": 125,
+    "sig_check.ml": 120,
+    "extracted/builtins_float_core_rocq.ml": 1209,
+    "extracted/builtins_float_core_rocq.mli": 320
+  },
+  "negative_witnesses": {
+    "bug_pow_nan_special_values": "refuted",
+    "bug_split_level_overflow": "refuted",
+    "bug_ieee754_elementary_threshold": "refuted",
+    "bug_ieee754_exactness_on_reals": "refuted",
+    "bug_watch_outside_fatal": "refuted"
+  },
+  "negative_witness_details": {
+    "bug_pow_nan_special_values": {
+      "github_issue": 106,
+      "refutations": [
+        "refute_buggy_pow_nan_special_values",
+        "refute_buggy_pow_nan_special_values_one"
+      ],
+      "fixed_theorems": [
+        "fixed_pow_nan_special_values_satisfies_spec"
+      ]
+    },
+    "bug_split_level_overflow": {
+      "github_issue": 107,
+      "refutations": [
+        "refute_buggy_split_level_overflow",
+        "refute_buggy_split_level_overflow_max_int64"
+      ],
+      "fixed_theorems": [
+        "fixed_split_level_overflow_satisfies_spec"
+      ]
+    },
+    "bug_ieee754_elementary_threshold": {
+      "github_issue": 108,
+      "refutations": [
+        "refute_buggy_ieee754_elementary_threshold"
+      ],
+      "fixed_theorems": [
+        "fixed_ieee754_elementary_threshold_satisfies_spec"
+      ]
+    },
+    "bug_ieee754_exactness_on_reals": {
+      "github_issue": 109,
+      "refutations": [
+        "refute_buggy_ieee754_exactness_on_reals"
+      ],
+      "fixed_theorems": [
+        "fixed_ieee754_exactness_on_reals_satisfies_spec"
+      ]
+    },
+    "bug_watch_outside_fatal": {
+      "github_issue": 110,
+      "refutations": [
+        "refute_buggy_watch_outside_fatal"
+      ],
+      "fixed_theorems": [
+        "fixed_watch_outside_fatal_satisfies_spec"
+      ]
+    }
+  },
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_floats_integers_values",
+    "upstream_reference": "coq-compcert 3.18 (compcert.lib.Floats Float/Float32, compcert.lib.Integers Int64, compcert.common.Values val)",
+    "operations_covered": [
+      "Float32.abs",
+      "Float32.sqrt",
+      "Int64.signed",
+      "Vfloat",
+      "Vsingle"
+    ],
+    "bridge_theorem_count": 12,
+    "bridge_lemma_count": 0,
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [
+      "IvalVerified",
+      "FvalVerified",
+      "OffsetmapVerified",
+      "CvalueVerified",
+      "ModelVerified"
+    ],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "extracted_files": [
+    "extracted/builtins_float_core_rocq.ml",
+    "extracted/builtins_float_core_rocq.mli",
+    "zarith_shim.ml",
+    "float_shim.ml",
+    "float_shim_stubs.c"
+  ]
+}
