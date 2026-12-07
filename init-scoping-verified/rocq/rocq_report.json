@@ -1,0 +1,364 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates": [
+    "source_hygiene",
+    "clean_build",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 35.133,
+  "init_scoping_build_warning_count": 0,
+  "admitted_count": 0,
+  "zero_custom_axioms": true,
+  "zero_axioms_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "extraction_identical_to_committed": true,
+  "extracted_sha256": {
+    "extracted/init_scoping_core_rocq.ml": "ea520165c594075dae764012c4aa3a3ced0d2d4a225b63f4f0191b9fc724d45c",
+    "extracted/init_scoping_core_rocq.mli": "64708c04da1c949be0c26170b20f41e3766072a80f345fee8988a5b6aed695ee"
+  },
+  "exported_operations_count": 43,
+  "assumptions_checked": 109,
+  "closed_under_global_context_count": 103,
+  "stdlib_reals_only_count": 5,
+  "stdlib_reals_and_compcert_count": 1,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "upstream_compcert_parameters": [
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem"
+  ],
+  "unexpected_axioms": [],
+  "assumption_file_max_class": {
+    "InitScopingTypes.v": "closed",
+    "GlobalInit.v": "closed",
+    "LibEntryInit.v": "closed",
+    "LocalsScoping.v": "closed",
+    "InitScopingApi.v": "closed",
+    "NegativeWitnesses.v": "closed",
+    "InitScopingCompCertBridge.v": "reals_compcert"
+  },
+  "assumption_class_counts_by_file": {
+    "InitScopingTypes.v": {
+      "closed": 14,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "GlobalInit.v": {
+      "closed": 20,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "LibEntryInit.v": {
+      "closed": 16,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "LocalsScoping.v": {
+      "closed": 10,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "InitScopingApi.v": {
+      "closed": 4,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "NegativeWitnesses.v": {
+      "closed": 17,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "InitScopingCompCertBridge.v": {
+      "closed": 22,
+      "reals": 5,
+      "reals_compcert": 1
+    }
+  },
+  "closed_under_global_context_theorems": [
+    "InitScopingTypes.cval_mentions_base_gamma_ptr",
+    "InitScopingTypes.cell_mark_escaping_wf",
+    "InitScopingTypes.cell_mark_escaping_mentions_mono",
+    "InitScopingTypes.cell_mark_escaping_preserves_non_escaping",
+    "InitScopingTypes.cell_mark_escaping_sets_esc",
+    "InitScopingTypes.cell_mentions_base_join",
+    "InitScopingTypes.empty_init_state_wf",
+    "InitScopingTypes.gamma_cell_join_l",
+    "InitScopingTypes.gamma_cell_join_r",
+    "InitScopingTypes.gamma_cell_top_byte",
+    "InitScopingTypes.gamma_cell_byte",
+    "InitScopingTypes.gamma_cell_zero",
+    "InitScopingTypes.gamma_cell_uninit",
+    "InitScopingTypes.gamma_cell_ptr",
+    "GlobalInit.encode_int_bytes_len",
+    "GlobalInit.encode_int_bytes_range",
+    "GlobalInit.encode_int_bytes_nth",
+    "GlobalInit.encode_int_bytes_be_eq_rev_le",
+    "GlobalInit.block_fill_cells_read",
+    "GlobalInit.write_bitfield_wf",
+    "GlobalInit.write_bitfield_zero_width",
+    "GlobalInit.apply_volatile_overlay_wf",
+    "GlobalInit.apply_c_init_wf",
+    "GlobalInit.init_global_block_wf",
+    "GlobalInit.init_global_wf",
+    "GlobalInit.init_globals_wf",
+    "GlobalInit.init_program_wf",
+    "GlobalInit.volatile_global_read_sound",
+    "GlobalInit.zero_global_sound",
+    "GlobalInit.int_global_byte_sound",
+    "GlobalInit.padding_bytes_preserved",
+    "GlobalInit.union_trailing_padding_sound",
+    "GlobalInit.ptr_global_sound",
+    "GlobalInit.union_volatile_nonfirst_member_sound",
+    "LibEntryInit.lib_entry_fval32_wf",
+    "LibEntryInit.lib_entry_fval64_wf",
+    "LibEntryInit.lib_entry_float_cell_wf",
+    "LibEntryInit.lib_entry_fval64_all_sound",
+    "LibEntryInit.lib_entry_fval64_nonan_inf_sound",
+    "LibEntryInit.lib_entry_fval64_finite_sound",
+    "LibEntryInit.lib_entry_init_type_wf",
+    "LibEntryInit.lib_entry_init_global_wf",
+    "LibEntryInit.lib_entry_init_globals_wf",
+    "LibEntryInit.lib_entry_init_formal_wf",
+    "LibEntryInit.lib_entry_init_formals_wf",
+    "LibEntryInit.lib_entry_program_wf",
+    "LibEntryInit.lib_entry_union_const_member_sound",
+    "LibEntryInit.lib_entry_fc_mutable_strinit_sound",
+    "LibEntryInit.lib_entry_const_global_concrete",
+    "LibEntryInit.lib_entry_depth_zero_ptr_sound",
+    "LocalsScoping.write_byte_strong_wf",
+    "LocalsScoping.write_byte_weak_wf",
+    "LocalsScoping.memset_bytes_wf",
+    "LocalsScoping.copy_bytes_wf",
+    "LocalsScoping.top_addresses_of_locals_sound",
+    "LocalsScoping.top_addresses_of_locals_preserves_live_ptr",
+    "LocalsScoping.leave_block_scope_wf",
+    "LocalsScoping.leave_call_frame_wf",
+    "LocalsScoping.memset_garbled_local_marks_escaping",
+    "LocalsScoping.finalize_recursive_call_reverts_clob_and_ptr",
+    "InitScopingApi.api_init_program_wf",
+    "InitScopingApi.api_lib_entry_program_wf",
+    "InitScopingApi.api_float64_special_modes_sound",
+    "InitScopingApi.api_cell_is_top_byte_sound",
+    "NegativeWitnesses.refute_buggy_union_volatile_init",
+    "NegativeWitnesses.fixed_union_volatile_init",
+    "NegativeWitnesses.refute_buggy_lib_entry_union_const_overwrite",
+    "NegativeWitnesses.fixed_lib_entry_union_const_overwrite",
+    "NegativeWitnesses.refute_buggy_lib_entry_fc_mutable_strinit_crash",
+    "NegativeWitnesses.fixed_lib_entry_fc_mutable_strinit_crash",
+    "NegativeWitnesses.refute_buggy_cvalue_init_float_ignores_special_float",
+    "NegativeWitnesses.fixed_cvalue_init_float_ignores_special_float",
+    "NegativeWitnesses.refute_buggy_recursion_clob_base_rename",
+    "NegativeWitnesses.fixed_recursion_clob_base_rename",
+    "NegativeWitnesses.refute_buggy_memset_drops_clobbered_locals",
+    "NegativeWitnesses.fixed_memset_drops_clobbered_locals",
+    "NegativeWitnesses.trap_union_padding",
+    "NegativeWitnesses.trap_const_volatile_fold",
+    "NegativeWitnesses.trap_weak_write_clob_miss",
+    "NegativeWitnesses.trap_recursive_frame_aliasing",
+    "NegativeWitnesses.trap_be_le_byte_order",
+    "InitScopingCompCertBridge.compcert_encode_int_bytes_agree",
+    "InitScopingCompCertBridge.compcert_storebytes_int_endian_sound",
+    "InitScopingCompCertBridge.compcert_store_int_le_sound",
+    "InitScopingCompCertBridge.compcert_store_ptr_sound",
+    "InitScopingCompCertBridge.compcert_store_init_data_list_sound",
+    "InitScopingCompCertBridge.compcert_init_global_step_sound",
+    "InitScopingCompCertBridge.compcert_lib_entry_scalar_bytes_sound",
+    "InitScopingCompCertBridge.compcert_lib_entry_formal_store_sound",
+    "InitScopingCompCertBridge.compcert_lib_entry_ptr_depth_limit_sound",
+    "InitScopingCompCertBridge.clight_alloc_variables_alloc_seq",
+    "InitScopingCompCertBridge.compcert_alloc_locals_sound",
+    "InitScopingCompCertBridge.compcert_enter_block_scope_sound",
+    "InitScopingCompCertBridge.compcert_enter_call_frame_sound",
+    "InitScopingCompCertBridge.compcert_free_list_top_addresses_sound",
+    "InitScopingCompCertBridge.compcert_leave_block_scope_sound",
+    "InitScopingCompCertBridge.compcert_leave_call_frame_sound",
+    "InitScopingCompCertBridge.compcert_goto_unwind_sound",
+    "InitScopingCompCertBridge.compcert_clob_sound_cover",
+    "InitScopingCompCertBridge.compcert_store_local_ptr_sound",
+    "InitScopingCompCertBridge.compcert_storebyte_weak_sound",
+    "InitScopingCompCertBridge.compcert_free_dangling_ptr_escaping",
+    "InitScopingCompCertBridge.compcert_free_live_ptr_preserved"
+  ],
+  "stdlib_reals_only_theorems": [
+    "InitScopingCompCertBridge.compcert_init_mem_global_sound",
+    "InitScopingCompCertBridge.compcert_init_mem_global_live_sound",
+    "InitScopingCompCertBridge.compcert_init_mem_volatile_global_sound",
+    "InitScopingCompCertBridge.compcert_init_mem_program_sound",
+    "InitScopingCompCertBridge.compcert_lib_entry_const_global_sound"
+  ],
+  "stdlib_reals_and_compcert_theorems": [
+    "InitScopingCompCertBridge.compcert_eval_funcall_internal_alloc_free"
+  ],
+  "theorem_count": 109,
+  "lemma_count": 128,
+  "total_proved_statements": 237,
+  "theorems_by_file": {
+    "InitScopingTypes.v": 14,
+    "GlobalInit.v": 20,
+    "LibEntryInit.v": 16,
+    "LocalsScoping.v": 10,
+    "InitScopingApi.v": 4,
+    "InitScopingCompCertBridge.v": 28,
+    "NegativeWitnesses.v": 17,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "InitScopingTypes.v": 40,
+    "GlobalInit.v": 16,
+    "LibEntryInit.v": 11,
+    "LocalsScoping.v": 13,
+    "InitScopingApi.v": 0,
+    "InitScopingCompCertBridge.v": 48,
+    "NegativeWitnesses.v": 0,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 6582,
+  "rocq_loc_by_file": {
+    "InitScopingTypes.v": 1170,
+    "GlobalInit.v": 923,
+    "LibEntryInit.v": 863,
+    "LocalsScoping.v": 1194,
+    "InitScopingApi.v": 213,
+    "InitScopingCompCertBridge.v": 1472,
+    "NegativeWitnesses.v": 341,
+    "Extract.v": 406
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "float_shim.ml": 361,
+    "float_shim_stubs.c": 125,
+    "extracted/init_scoping_core_rocq.ml": 2722,
+    "extracted/init_scoping_core_rocq.mli": 706
+  },
+  "negative_witnesses": {
+    "bug_union_volatile_init": "refuted",
+    "bug_lib_entry_union_const_overwrite": "refuted",
+    "bug_lib_entry_fc_mutable_strinit_crash": "refuted",
+    "bug_cvalue_init_float_ignores_special_float": "refuted",
+    "bug_recursion_clob_base_rename": "refuted",
+    "bug_memset_drops_clobbered_locals": "refuted"
+  },
+  "design_trap_theorems": [
+    "trap_union_padding",
+    "trap_const_volatile_fold",
+    "trap_weak_write_clob_miss",
+    "trap_recursive_frame_aliasing",
+    "trap_be_le_byte_order"
+  ],
+  "negative_witness_details": {
+    "bug_union_volatile_init": {
+      "diff_report_id": "bug_union_volatile_init",
+      "refutations": [
+        "refute_buggy_union_volatile_init"
+      ],
+      "fixed_theorems": [
+        "fixed_union_volatile_init"
+      ]
+    },
+    "bug_lib_entry_union_const_overwrite": {
+      "diff_report_id": "bug_lib_entry_union_const_overwrite",
+      "refutations": [
+        "refute_buggy_lib_entry_union_const_overwrite"
+      ],
+      "fixed_theorems": [
+        "fixed_lib_entry_union_const_overwrite"
+      ]
+    },
+    "bug_lib_entry_fc_mutable_strinit_crash": {
+      "diff_report_id": "bug_lib_entry_fc_mutable_strinit_crash",
+      "refutations": [
+        "refute_buggy_lib_entry_fc_mutable_strinit_crash"
+      ],
+      "fixed_theorems": [
+        "fixed_lib_entry_fc_mutable_strinit_crash"
+      ]
+    },
+    "bug_cvalue_init_float_ignores_special_float": {
+      "diff_report_id": "bug_cvalue_init_float_ignores_special_float",
+      "refutations": [
+        "refute_buggy_cvalue_init_float_ignores_special_float"
+      ],
+      "fixed_theorems": [
+        "fixed_cvalue_init_float_ignores_special_float"
+      ]
+    },
+    "bug_recursion_clob_base_rename": {
+      "diff_report_id": "bug_recursion_clob_base_rename",
+      "refutations": [
+        "refute_buggy_recursion_clob_base_rename"
+      ],
+      "fixed_theorems": [
+        "fixed_recursion_clob_base_rename"
+      ]
+    },
+    "bug_memset_drops_clobbered_locals": {
+      "diff_report_id": "bug_memset_drops_clobbered_locals",
+      "refutations": [
+        "refute_buggy_memset_drops_clobbered_locals"
+      ],
+      "fixed_theorems": [
+        "fixed_memset_drops_clobbered_locals"
+      ]
+    }
+  },
+  "precondition_witnesses": {},
+  "diff_report": {
+    "status": "passed",
+    "frama_c_version": "34.0~beta (Selenium)",
+    "known_bug_ids": [
+      "bug_cvalue_init_float_ignores_special_float",
+      "bug_lib_entry_fc_mutable_strinit_crash",
+      "bug_lib_entry_union_const_overwrite",
+      "bug_memset_drops_clobbered_locals",
+      "bug_recursion_clob_base_rename",
+      "bug_union_volatile_init"
+    ],
+    "documented_precondition_ids": []
+  },
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_memory_and_genv",
+    "upstream_reference": "coq-compcert 3.18 (compcert.common.Memory, Memdata, Values, Globalenvs, AST, Events; compcert.cfrontend.Ctypes, Clight, ClightBigstep; compcert.lib.Integers, Floats)",
+    "bridge_theorem_count": 28,
+    "bridge_lemma_count": 48,
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [
+      "IvalVerified",
+      "FvalVerified",
+      "OffsetmapVerified",
+      "CvalueVerified",
+      "ModelVerified"
+    ],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_files": [
+    "extracted/init_scoping_core_rocq.ml",
+    "extracted/init_scoping_core_rocq.mli",
+    "zarith_shim.ml",
+    "float_shim.ml",
+    "float_shim_stubs.c"
+  ]
+}
