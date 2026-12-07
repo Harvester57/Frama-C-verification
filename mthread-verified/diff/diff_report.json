@@ -1,0 +1,171 @@
+{
+  "status": "passed",
+  "domain": "mthread",
+  "frama_c_version": "34.0~beta (Selenium)",
+  "seed": 42,
+  "oracle_lines": 69,
+  "oracle_scenarios": 60,
+  "part_a_c99_oracle": {
+    "builds": ["gcc -O2", "gcc -O0", "clang -O2", "clang -O0"],
+    "byte_identical": true,
+    "asan_ubsan_clean": true,
+    "pthreads_witnesses": 9,
+    "all_pthreads_witnesses_confirmed": true,
+    "interleaving_scenarios": 60
+  },
+  "live_defects": [
+    {
+      "id": "live_weak_update_strong_lock_suspend",
+      "github_issue": 95,
+      "file": "repro_weak_update_strong_lock_suspend.c",
+      "reproduced_live": true,
+      "concrete_pthreads_confirmed": true
+    },
+    {
+      "id": "live_unlock_error_keeps_locked",
+      "github_issue": 96,
+      "file": "repro_unlock_error_keeps_locked.c",
+      "reproduced_live": true,
+      "concrete_pthreads_confirmed": true
+    },
+    {
+      "id": "live_self_replicated_thread_no_interference",
+      "github_issue": 97,
+      "file": "repro_self_replicated_thread_no_interference.c",
+      "reproduced_live": true,
+      "concrete_pthreads_confirmed": true
+    },
+    {
+      "id": "live_interference_is_included_ignores_access",
+      "github_issue": 98,
+      "file": "repro_interference_is_included_ignores_access.c",
+      "reproduced_live": true,
+      "concrete_pthreads_confirmed": true
+    },
+    {
+      "id": "live_write_only_shared_var_dropped",
+      "github_issue": 99,
+      "file": "repro_write_only_shared_var_dropped.c",
+      "reproduced_live": true,
+      "concrete_pthreads_confirmed": true,
+      "control_sound": true
+    },
+    {
+      "id": "live_local_stack_ptr_shared_ignored",
+      "github_issue": 100,
+      "file": "repro_local_stack_ptr_shared_ignored.c",
+      "reproduced_live": true,
+      "concrete_pthreads_confirmed": true
+    },
+    {
+      "id": "live_unlock_missing_domain_interference_injection",
+      "github_issue": 101,
+      "file": "repro_unlock_missing_domain_interference_injection.c",
+      "reproduced_live": true,
+      "concrete_pthreads_confirmed": true,
+      "control_sound": true
+    },
+    {
+      "id": "live_cfg_context_state_after_hides_call_arg_race",
+      "github_issue": 102,
+      "file": "repro_cfg_context_state_after_hides_call_arg_race.c",
+      "reproduced_live": true,
+      "concrete_pthreads_confirmed": true
+    },
+    {
+      "id": "live_imprecise_thread_create_start_ignored",
+      "github_issue": 103,
+      "file": "repro_imprecise_thread_create_start_ignored.c",
+      "reproduced_live": true,
+      "concrete_pthreads_confirmed": true
+    }
+  ],
+  "part_c_snippets": [
+    {
+      "run": "default",
+      "snippets": 40,
+      "timeouts": 0,
+      "unsound": 0,
+      "unsound_snippets": [],
+      "protected_proved_exact": 0
+    },
+    {
+      "run": "slevel8",
+      "snippets": 40,
+      "timeouts": 0,
+      "unsound": 0,
+      "unsound_snippets": [],
+      "protected_proved_exact": 0
+    }
+  ],
+  "part_d_direct_ocaml": {
+    "status": "passed",
+    "mutex_locked_le_unlocked": true,
+    "mutex_unlocked_le_top": true,
+    "mutex_top_not_le_unlocked": true,
+    "mutex_join_ub_l": true,
+    "mutex_join_ub_r": true,
+    "mutex_narrow_not_glb_design": true,
+    "mutex_strong_lock_bug95_card2": true,
+    "thread_join_ub_l": true,
+    "thread_join_ub_r": true,
+    "thread_narrow_not_glb_design": true
+  },
+  "part_e_extracted_core": {
+    "status": "passed",
+    "exported_api_ops": 111,
+    "law_checks": 86,
+    "law_failures": 0,
+    "interleaving_checks": 240,
+    "interleaving_failures": 0,
+    "no_inject_mutant_caught": true,
+    "no_inject_mutant_failures": 240,
+    "witness_replays": [
+      {
+        "id": "live_weak_update_strong_lock_suspend",
+        "upstream_model_reproduces": true,
+        "verified_function_fixed": true
+      },
+      {
+        "id": "live_unlock_error_keeps_locked",
+        "upstream_model_reproduces": true,
+        "verified_function_fixed": true
+      },
+      {
+        "id": "live_self_replicated_thread_no_interference",
+        "upstream_model_reproduces": true,
+        "verified_function_fixed": true
+      },
+      {
+        "id": "live_interference_is_included_ignores_access",
+        "upstream_model_reproduces": true,
+        "verified_function_fixed": true
+      },
+      {
+        "id": "live_write_only_shared_var_dropped",
+        "upstream_model_reproduces": true,
+        "verified_function_fixed": true
+      },
+      {
+        "id": "live_local_stack_ptr_shared_ignored",
+        "upstream_model_reproduces": true,
+        "verified_function_fixed": true
+      },
+      {
+        "id": "live_unlock_missing_domain_interference_injection",
+        "upstream_model_reproduces": true,
+        "verified_function_fixed": true
+      },
+      {
+        "id": "live_cfg_context_state_after_hides_call_arg_race",
+        "upstream_model_reproduces": true,
+        "verified_function_fixed": true
+      },
+      {
+        "id": "live_imprecise_thread_create_start_ignored",
+        "upstream_model_reproduces": true,
+        "verified_function_fixed": true
+      }
+    ]
+  }
+}
