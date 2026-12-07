@@ -1,0 +1,312 @@
+diff --git a/src/kernel/dune b/src/kernel/dune
+index 3bf3a6c319..f24c2a131a 100644
+--- a/src/kernel/dune
++++ b/src/kernel/dune
+@@ -48,7 +48,7 @@
+   (public_name frama-c.kernel_base)
+   (modules (:standard \ frama_c_kernel))
+   (flags -open Fclib :standard -w -9)
+-  (libraries frama-c.fclib frama-c.init fpath str unix zarith ocamlgraph dynlink yaml.unix yojson menhirLib dune-site dune-site.plugins frama-c.fc_internal_z)
++  (libraries frama-c.verified_cores frama-c.fclib frama-c.init fpath str unix zarith ocamlgraph dynlink yaml.unix yojson menhirLib dune-site dune-site.plugins frama-c.fc_internal_z)
+   (instrumentation (backend landmarks))
+   (instrumentation (backend bisect_ppx))
+   (inline_tests)
+diff --git a/src/kernel/services/abstract_interp/float_interval.ml b/src/kernel/services/abstract_interp/float_interval.ml
+index 25b2cb5c66..6dec1f1539 100644
+--- a/src/kernel/services/abstract_interp/float_interval.ml
++++ b/src/kernel/services/abstract_interp/float_interval.ml
+@@ -1227,3 +1227,150 @@ module Make (F: Float_sig.S) = struct
+         i1, i2
+ 
+ end
++
++(* ------------------------------------------------------------------------ *)
++(* Verified drop-in (Frama-C-Verification, dropin-integration/kernel_patch). *)
++(* Instance of [Make] on OCaml floats (the one used by [Fval]) whose         *)
++(* operations are computed, for the binary32 and binary64 precisions, by     *)
++(* Fval_core (fval-verified/) and, for pow/fmod/atan2/exp/log/log10/cos/sin/ *)
++(* acos/asin/atan in binary64, by BuiltinsFloat_core (builtins-float-        *)
++(* verified/), both extracted from Rocq + Flocq. The representation is the   *)
++(* same (an interval with a NaN flag, or NaN alone); the conversions are     *)
++(* constructor copies. Long double and real precisions, and the operations   *)
++(* not listed here (widen, forward_cast, floor/ceil/trunc/round, subdivide,  *)
++(* bit-pattern enumerations, cast_int_to_float), keep the native code.       *)
++(* ------------------------------------------------------------------------ *)
++
++module Fc_native = Make (Fc_float)
++
++module Fc_verified = struct
++  include Fc_native
++
++  module C = Frama_c_verified_cores.Fval_core_rocq
++  module B = Frama_c_verified_cores.Builtins_float_core_rocq
++
++  let to_c : Fc_native.t -> C.fval = function
++    | Fc_native.FRange.Itv (b, e, n) -> C.FItv (b, e, n)
++    | Fc_native.FRange.NaN -> C.FNaN
++  let of_c : C.fval -> Fc_native.t = function
++    | C.FItv (b, e, n) -> Fc_native.FRange.Itv (b, e, n)
++    | C.FNaN -> Fc_native.FRange.NaN
++  let of_c_bottom = function
++    | C.Bottom -> `Bottom
++    | C.Value v -> `Value (of_c v)
++  let to_b : Fc_native.t -> B.fval = function
++    | Fc_native.FRange.Itv (b, e, n) -> B.FItv (b, e, n)
++    | Fc_native.FRange.NaN -> B.FNaN
++  let of_b : B.fval -> Fc_native.t = function
++    | B.FItv (b, e, n) -> Fc_native.FRange.Itv (b, e, n)
++    | B.FNaN -> Fc_native.FRange.NaN
++
++  let prec_c : Float_sig.prec -> C.fprec option = function
++    | Float_sig.Single -> Some C.Single
++    | Float_sig.Double -> Some C.Double
++    | Float_sig.Long_Double | Float_sig.Real -> None
++
++  let truth_of = function
++    | C.True -> Abstract_interp.True
++    | C.False -> Abstract_interp.False
++    | C.Unknown -> Abstract_interp.Unknown
++
++  let rel_of : Cil_types.relation -> C.relation = function
++    | Cil_types.Rlt -> C.Lt
++    | Cil_types.Rle -> C.Le
++    | Cil_types.Rgt -> C.Gt
++    | Cil_types.Rge -> C.Ge
++    | Cil_types.Req -> C.Eq
++    | Cil_types.Rneq -> C.Ne
++
++  (* Lattice and predicates: precision independent. *)
++  let is_included a b = C.is_included (to_c a) (to_c b)
++  let join a b = of_c (C.join (to_c a) (to_c b))
++  let narrow a b = of_c_bottom (C.narrow (to_c a) (to_c b))
++  let contains_a_zero a = C.contains_a_zero (to_c a)
++  let contains_pos_zero a = C.contains_pos_zero (to_c a)
++  let contains_neg_zero a = C.contains_neg_zero (to_c a)
++  let contains_non_zero a = C.contains_non_zero (to_c a)
++  let contains_pos_infinity a = C.contains_pos_infinity (to_c a)
++  let contains_neg_infinity a = C.contains_neg_infinity (to_c a)
++  let contains_nan a = C.contains_nan (to_c a)
++  let is_negative a = truth_of (C.is_negative (to_c a))
++  let is_finite a = truth_of (C.is_finite (to_c a))
++  let is_infinite a = truth_of (C.is_infinite (to_c a))
++  let is_not_nan a = truth_of (C.is_not_nan (to_c a))
++  let neg a = of_c (C.neg (to_c a))
++  let forward_comp op a b = truth_of (C.forward_comp (rel_of op) (to_c a) (to_c b))
++
++  (* Precision-dependent operations: verified for binary32/binary64. *)
++  let with_prec prec ~native f =
++    match prec_c prec with Some p -> f p | None -> native ()
++
++  let abs prec a =
++    with_prec prec ~native:(fun () -> Fc_native.abs prec a)
++      (fun p -> of_c (C.abs p (to_c a)))
++  let binop native core prec a b =
++    with_prec prec ~native:(fun () -> native prec a b)
++      (fun p -> of_c (core p (to_c a) (to_c b)))
++  let add = binop Fc_native.add C.add
++  let sub = binop Fc_native.sub C.sub
++  let mul = binop Fc_native.mul C.mul
++  let div = binop Fc_native.div C.div
++  let sqrt prec a =
++    with_prec prec ~native:(fun () -> Fc_native.sqrt prec a)
++      (fun p -> of_c (C.sqrt p (to_c a)))
++
++  let backward_comp_left_true op prec a b =
++    with_prec prec ~native:(fun () -> Fc_native.backward_comp_left_true op prec a b)
++      (fun p -> of_c_bottom (C.backward_comp_left_true (rel_of op) p (to_c a) (to_c b)))
++  let backward_comp_left_false op prec a b =
++    with_prec prec ~native:(fun () -> Fc_native.backward_comp_left_false op prec a b)
++      (fun p -> of_c_bottom (C.backward_comp_left_false (rel_of op) p (to_c a) (to_c b)))
++  let backward_is_finite ~positive prec a =
++    with_prec prec ~native:(fun () -> Fc_native.backward_is_finite ~positive prec a)
++      (fun p -> of_c_bottom (C.backward_is_finite p positive (to_c a)))
++  let backward_is_infinite ~positive prec a =
++    with_prec prec ~native:(fun () -> Fc_native.backward_is_infinite ~positive prec a)
++      (fun p -> of_c_bottom (C.backward_is_infinite p positive (to_c a)))
++  let backward_is_nan ~positive a = of_c_bottom (C.backward_is_nan positive (to_c a))
++
++  let backward_add prec ~left ~right ~result =
++    with_prec prec ~native:(fun () -> Fc_native.backward_add prec ~left ~right ~result)
++      (fun p ->
++         match C.backward_add p (to_c left) (to_c right) (to_c result) with
++         | C.Bottom -> `Bottom
++         | C.Value (l, r) -> `Value (of_c l, of_c r))
++  let backward_sub prec ~left ~right ~result =
++    with_prec prec ~native:(fun () -> Fc_native.backward_sub prec ~left ~right ~result)
++      (fun p ->
++         match C.backward_sub p (to_c left) (to_c right) (to_c result) with
++         | C.Bottom -> `Bottom
++         | C.Value (l, r) -> `Value (of_c l, of_c r))
++
++  let backward_cast ~src ~dst a =
++    match prec_c src, prec_c dst with
++    | Some s, Some d -> of_c_bottom (C.backward_cast s d (to_c a))
++    | _ -> Fc_native.backward_cast ~src ~dst a
++
++  (* BuiltinsFloat_core: binary64 only. The C library function is an
++     argument of the verified transformer; the host libm (OCaml's Float
++     functions are the C ones) is passed, as in builtins-float-verified. *)
++  let double1 native core lib prec a =
++    match prec with
++    | Float_sig.Double -> of_b (core B.Double lib (to_b a))
++    | _ -> native prec a
++  let double2 native core lib prec a b =
++    match prec with
++    | Float_sig.Double -> of_b (core B.Double lib (to_b a) (to_b b))
++    | _ -> native prec a b
++  let exp = double1 Fc_native.exp B.api_exp Float.exp
++  let log = double1 Fc_native.log B.api_log Float.log
++  let log10 = double1 Fc_native.log10 B.api_log10 Float.log10
++  let cos = double1 Fc_native.cos B.api_cos Float.cos
++  let sin = double1 Fc_native.sin B.api_sin Float.sin
++  let acos = double1 Fc_native.acos B.api_acos Float.acos
++  let asin = double1 Fc_native.asin B.api_asin Float.asin
++  let atan = double1 Fc_native.atan B.api_atan Float.atan
++  let pow = double2 Fc_native.pow B.api_pow Float.pow
++  let fmod = double2 Fc_native.fmod B.api_fmod Float.rem
++  let atan2 = double2 Fc_native.atan2 B.api_atan2 Float.atan2
++end
+diff --git a/src/kernel/services/abstract_interp/float_interval.mli b/src/kernel/services/abstract_interp/float_interval.mli
+index a44066e362..470572116b 100644
+--- a/src/kernel/services/abstract_interp/float_interval.mli
++++ b/src/kernel/services/abstract_interp/float_interval.mli
+@@ -12,3 +12,9 @@
+     Supports NaN and infinite values. *)
+ module Make (Float: Float_sig.S) :
+   Float_interval_sig.S with type float := Float.t
++
++(** Instance on OCaml floats whose operations are computed, for binary32
++    and binary64, by the extracted Rocq-verified Fval_core and
++    BuiltinsFloat_core (Frama-C-Verification drop-in). *)
++module Fc_verified :
++  Float_interval_sig.S with type float := Fc_float.t
+diff --git a/src/kernel/services/abstract_interp/fval.ml b/src/kernel/services/abstract_interp/fval.ml
+index 2acb031ec1..695deb7e6d 100644
+--- a/src/kernel/services/abstract_interp/fval.ml
++++ b/src/kernel/services/abstract_interp/fval.ml
+@@ -132,7 +132,7 @@ module F = struct
+       f
+ end
+ 
+-include Float_interval.Make (Fc_float)
++include Float_interval.Fc_verified
+ 
+ let top = top Real
+ 
+diff --git a/src/kernel/services/abstract_interp/int_interval.ml b/src/kernel/services/abstract_interp/int_interval.ml
+index d9d685d455..44209a67ae 100644
+--- a/src/kernel/services/abstract_interp/int_interval.ml
++++ b/src/kernel/services/abstract_interp/int_interval.ml
+@@ -6,6 +6,10 @@
+ (*                                                                        *)
+ (**************************************************************************)
+ 
++(* Native definitions shadowed by the verified drop-in at the end of this
++   file are kept for reference: silence the unused-value warning. *)
++[@@@warning "-32"]
++
+ open Abstract_interp
+ 
+ (* Represents the interval between [min] and [max], congruent to [rem] modulo
+@@ -826,3 +830,59 @@ let reduce_bit i t b =
+ (* No check in the exported [make] function: callers are expected to perform
+    the checks when needed. Thus the function [check] is also exported. *)
+ let make ~min ~max ~rem ~modu = { min; max; rem; modu }
++
++(* ------------------------------------------------------------------------ *)
++(* Verified drop-in (Frama-C-Verification, dropin-integration/kernel_patch). *)
++(* The exported operations below are computed by Ival_core, extracted from   *)
++(* the Rocq development ival-verified/ (no Admitted, no axioms beyond the    *)
++(* standard library). The record [t] and [Ival_core_rocq.itv] have the same  *)
++(* fields and the same invariant (modu > 0, 0 <= rem < modu, bounds          *)
++(* congruent to rem); the conversions are field copies. Operations that are  *)
++(* not listed here keep their native definition above, and native helpers    *)
++(* defined above keep calling the native versions.                           *)
++(* ------------------------------------------------------------------------ *)
++
++module Verified = Frama_c_verified_cores.Ival_core_rocq
++
++let to_v t = { Verified.min = t.min; max = t.max; rem = t.rem; modu = t.modu }
++let of_v (v : Verified.itv) =
++  { min = v.Verified.min; max = v.Verified.max; rem = v.Verified.rem;
++    modu = v.Verified.modu }
++let of_v_bottom = function
++  | Verified.Bottom -> `Bottom
++  | Verified.Value v -> `Value (of_v v)
++
++let inject_range min max = of_v (Verified.inject_range min max)
++let mem i t = Verified.mem i (to_v t)
++let is_included t1 t2 = Verified.is_included (to_v t1) (to_v t2)
++let join t1 t2 = of_v (Verified.join (to_v t1) (to_v t2))
++let narrow t1 t2 = of_v_bottom (Verified.narrow (to_v t1) (to_v t2))
++let meet = narrow
++
++(* The thresholds are computed exactly as the native [widen] does; the
++   widening itself is Ival_core's. *)
++let widen ?(size=Z.zero) ?(hint = Z.Set.empty) t1 t2 =
++  let thresholds =
++    if Z.gt size 128z then Z.Set.empty
++    else if Z.is_zero size then hint
++    else
++      let ssize = size in
++      Z.Set.(union hint
++               (of_list Z.[ neg (two_power (pred ssize));
++                            pred (two_power (pred ssize));
++                            pred (two_power ssize); ]))
++  in
++  of_v (Verified.widen (Z.Set.elements thresholds) (to_v t1) (to_v t2))
++
++let complement_under ~min ~max t =
++  of_v_bottom (Verified.complement_under min max (to_v t))
++let add_singleton_int i t = of_v (Verified.add_singleton_int i (to_v t))
++let add t1 t2 = of_v (Verified.add (to_v t1) (to_v t2))
++let neg t = of_v (Verified.neg (to_v t))
++let abs t = of_v (Verified.abs (to_v t))
++let scale f t = of_v (Verified.scale f (to_v t))
++let mul t1 t2 = of_v (Verified.mul (to_v t1) (to_v t2))
++let div t1 t2 = of_v_bottom (Verified.div (to_v t1) (to_v t2))
++let ediv t1 t2 = of_v_bottom (Verified.ediv (to_v t1) (to_v t2))
++let c_rem t1 t2 = of_v_bottom (Verified.c_rem (to_v t1) (to_v t2))
++let cast ~size ~signed t = of_v (Verified.cast size signed (to_v t))
+diff --git a/src/kernel/services/abstract_interp/ival.ml b/src/kernel/services/abstract_interp/ival.ml
+index d3ee5d1fef..665faa1620 100644
+--- a/src/kernel/services/abstract_interp/ival.ml
++++ b/src/kernel/services/abstract_interp/ival.ml
+@@ -6,6 +6,10 @@
+ (*                                                                        *)
+ (**************************************************************************)
+ 
++(* Native definitions shadowed by the verified drop-in at the end of this
++   file are kept for reference: silence the unused-value warning. *)
++[@@@warning "-32"]
++
+ open Abstract_interp
+ open Lattice_bounds
+ open Bottom.Operators
+@@ -644,6 +648,26 @@ let backward_mult_int_left ~right ~result =
+                       (backward_mult_pos_left Z.one max result)
+                       (backward_mult_neg_left min Z.one result)))
+ 
++(* Verified drop-in (Frama-C-Verification, dropin-integration/kernel_patch):
++   the reduction is computed by Ival_core.backward_mult_int_left (extracted
++   from ival-verified/). [right] and [result] are abstracted by their integer
++   bounds, as the native function does through [min_and_max]. *)
++let backward_mult_int_left ~right ~result =
++  let module V = Frama_c_verified_cores.Ival_core_rocq in
++  let itv_of v =
++    let min, max = min_and_max v in
++    { V.min; max; rem = Z.zero; modu = Z.one }
++  in
++  match min_and_max right with
++  | None, None -> `Value None
++  | _ ->
++    match V.backward_mult_int_left (itv_of right) (itv_of result) with
++    | V.Bottom -> `Bottom
++    | V.Value None -> `Value None
++    | V.Value (Some v) ->
++      `Value (Some (inject_interval ~min:v.V.min ~max:v.V.max
++                      ~rem:v.V.rem ~modu:v.V.modu))
++
+ let diff_if_one value rem =
+   match value, rem with
+   | Int i1, Int i2 -> inject_int_or_bottom (Int_val.diff_if_one i1 i2)
