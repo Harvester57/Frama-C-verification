@@ -1,0 +1,621 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates": [
+    "source_hygiene",
+    "clean_build",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 34.922,
+  "logic_eval_build_warning_count": 1,
+  "admitted_count": 0,
+  "zero_custom_axioms": true,
+  "zero_compcert_parameters_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "shim_identical_to_fval": true,
+  "floating_point_shims_extracted": false,
+  "shim_sha256": {
+    "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  },
+  "extraction_identical_to_committed": true,
+  "extracted_sha256": {
+    "extracted/logic_eval_core_rocq.ml": "3fe4fb70c5d3f04fd33eadab0b0f7a46371f9232b66a3c3e3ca65f985c1b7bd8",
+    "extracted/logic_eval_core_rocq.mli": "84469812ac0f13a18e1d454accbfebf16d1d13af99f0f3dc55f48684d35a09b1"
+  },
+  "exported_operations_count": 64,
+  "assumptions_checked": 151,
+  "closed_under_global_context_count": 143,
+  "stdlib_reals_only_count": 4,
+  "stdlib_reals_and_compcert_count": 4,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "upstream_compcert_parameters": [
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem"
+  ],
+  "unexpected_axioms": [],
+  "assumption_file_max_class": {
+    "LogicTypes.v": "closed",
+    "MemPredicates.v": "closed",
+    "EvalTerms.v": "closed",
+    "SpecTransfer.v": "closed",
+    "UpstreamModels.v": "closed",
+    "LogicEvalApi.v": "closed",
+    "NegativeWitnesses.v": "closed",
+    "LogicCompCertBridge.v": "reals_compcert"
+  },
+  "assumption_class_counts_by_file": {
+    "LogicTypes.v": {
+      "closed": 13,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "MemPredicates.v": {
+      "closed": 13,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EvalTerms.v": {
+      "closed": 8,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "SpecTransfer.v": {
+      "closed": 11,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "UpstreamModels.v": {
+      "closed": 13,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "LogicEvalApi.v": {
+      "closed": 30,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "LogicCompCertBridge.v": {
+      "closed": 11,
+      "reals": 4,
+      "reals_compcert": 4
+    },
+    "NegativeWitnesses.v": {
+      "closed": 44,
+      "reals": 0,
+      "reals_compcert": 0
+    }
+  },
+  "closed_under_global_context_theorems": [
+    "LogicTypes.range_valid_iff",
+    "LogicTypes.range_valid_sub",
+    "LogicTypes.rel_b_iff",
+    "LogicTypes.rel_b_neg",
+    "LogicTypes.peval_forall",
+    "LogicTypes.peval_exists",
+    "LogicTypes.forall_loop_true",
+    "LogicTypes.forall_loop_all",
+    "LogicTypes.exists_loop_false",
+    "LogicTypes.exists_loop_none",
+    "LogicTypes.valid_empty_range",
+    "LogicTypes.bnot_is_mathematical",
+    "LogicTypes.coerce_is_identity",
+    "MemPredicates.aval_join_wf",
+    "MemPredicates.aval_join_sound",
+    "MemPredicates.gamma_state_nil",
+    "MemPredicates.wf_state_nil",
+    "MemPredicates.aset_wf",
+    "MemPredicates.aset_sound",
+    "MemPredicates.akill_wf",
+    "MemPredicates.akill_sound",
+    "MemPredicates.a_load_wf",
+    "MemPredicates.a_load_sound",
+    "MemPredicates.a_valid_sound",
+    "MemPredicates.a_separated_sound",
+    "MemPredicates.a_initialized_sound",
+    "EvalTerms.a_unop_sound",
+    "EvalTerms.a_binop_sound",
+    "EvalTerms.irel_status_sound",
+    "EvalTerms.a_rel_sound",
+    "EvalTerms.aeval_sound",
+    "EvalTerms.apred_sound",
+    "EvalTerms.apred_true_holds",
+    "EvalTerms.apred_false_fails",
+    "SpecTransfer.reduce_sound",
+    "SpecTransfer.reduce_bottom_sound",
+    "SpecTransfer.annot_status_sound",
+    "SpecTransfer.annot_check_keeps_state",
+    "SpecTransfer.annot_transfer_sound",
+    "SpecTransfer.locs_zone_sound",
+    "SpecTransfer.havoc_sound",
+    "SpecTransfer.call_transfer_sound",
+    "SpecTransfer.call_requires_status_sound",
+    "SpecTransfer.complete_status_sound",
+    "SpecTransfer.disjoint_status_sound",
+    "UpstreamModels.reduce_nexists_sound",
+    "UpstreamModels.reduce_aligned_sound",
+    "UpstreamModels.subset_status_sound",
+    "UpstreamModels.comprehension_sound",
+    "UpstreamModels.set_separated_sound",
+    "UpstreamModels.reduce_not_initialized_sound",
+    "UpstreamModels.cast_bool_sound",
+    "UpstreamModels.block_length_etype_sound",
+    "UpstreamModels.cast_f2i_sound",
+    "UpstreamModels.narrow_by_real_sound",
+    "UpstreamModels.valid_const_sound",
+    "UpstreamModels.valid_at_sound",
+    "UpstreamModels.behavior_clause_status_sound",
+    "LogicEvalApi.api_itv_single_sound",
+    "LogicEvalApi.api_itv_range_sound",
+    "LogicEvalApi.api_itv_mem_sound",
+    "LogicEvalApi.api_state_empty_sound",
+    "LogicEvalApi.api_state_set_sound",
+    "LogicEvalApi.api_eval_term_sound",
+    "LogicEvalApi.api_eval_pred_sound",
+    "LogicEvalApi.api_valid_sound",
+    "LogicEvalApi.api_separated_sound",
+    "LogicEvalApi.api_initialized_sound",
+    "LogicEvalApi.api_reduce_sound",
+    "LogicEvalApi.api_annot_sound",
+    "LogicEvalApi.api_annot_check_identity",
+    "LogicEvalApi.api_locs_zone_sound",
+    "LogicEvalApi.api_call_sound",
+    "LogicEvalApi.api_complete_sound",
+    "LogicEvalApi.api_disjoint_sound",
+    "LogicEvalApi.api_reduce_nexists_sound",
+    "LogicEvalApi.api_reduce_aligned_sound",
+    "LogicEvalApi.api_subset_sound",
+    "LogicEvalApi.api_comprehension_sound",
+    "LogicEvalApi.api_set_separated_sound",
+    "LogicEvalApi.api_reduce_not_initialized_sound",
+    "LogicEvalApi.api_cast_bool_sound",
+    "LogicEvalApi.api_block_length_etype_sound",
+    "LogicEvalApi.api_cast_f2i_sound",
+    "LogicEvalApi.api_narrow_by_real_sound",
+    "LogicEvalApi.api_valid_const_sound",
+    "LogicEvalApi.api_valid_at_sound",
+    "LogicEvalApi.api_behavior_clause_sound",
+    "LogicCompCertBridge.bridge_valid_range_perm",
+    "LogicCompCertBridge.bridge_valid_status_range_perm",
+    "LogicCompCertBridge.bridge_valid_int_store",
+    "LogicCompCertBridge.bridge_offset_base_addr",
+    "LogicCompCertBridge.bridge_block_length_bound",
+    "LogicCompCertBridge.bridge_cast_unsigned",
+    "LogicCompCertBridge.bridge_cast_signed",
+    "LogicCompCertBridge.bridge_binop_wraps",
+    "LogicCompCertBridge.bridge_binop_exact",
+    "LogicCompCertBridge.bridge_bnot_signed",
+    "LogicCompCertBridge.bridge_bnot_unsigned_wraps",
+    "NegativeWitnesses.fixed_bnot_unsigned_etype_satisfies_spec",
+    "NegativeWitnesses.companion_bnot_unsigned_etype_stale_type",
+    "NegativeWitnesses.companion_bnot_unsigned_etype_concrete_true",
+    "NegativeWitnesses.companion_bnot_unsigned_etype_upstream_invalid",
+    "NegativeWitnesses.companion_bnot_unsigned_etype_fixed_valid",
+    "NegativeWitnesses.refute_bnot_unsigned_etype",
+    "NegativeWitnesses.companion_bnot_unsigned_etype_upstream_stops",
+    "NegativeWitnesses.companion_bnot_unsigned_etype_fixed_continues",
+    "NegativeWitnesses.fixed_nexists_positive_reduce_satisfies_spec",
+    "NegativeWitnesses.companion_nexists_positive_reduce_holds",
+    "NegativeWitnesses.refute_nexists_positive_reduce",
+    "NegativeWitnesses.fixed_not_aligned_reduce_satisfies_spec",
+    "NegativeWitnesses.refute_not_aligned_reduce",
+    "NegativeWitnesses.companion_not_aligned_reduce_fixed_keeps",
+    "NegativeWitnesses.fixed_subset_maybe_empty_satisfies_spec",
+    "NegativeWitnesses.refute_subset_maybe_empty",
+    "NegativeWitnesses.companion_subset_maybe_empty_left",
+    "NegativeWitnesses.companion_subset_maybe_empty_fixed_unknown",
+    "NegativeWitnesses.fixed_not_initialized_aggregate_satisfies_spec",
+    "NegativeWitnesses.refute_not_initialized_aggregate",
+    "NegativeWitnesses.companion_not_initialized_aggregate_fixed_keeps",
+    "NegativeWitnesses.fixed_bool_cast_noop_satisfies_spec",
+    "NegativeWitnesses.refute_bool_cast_noop",
+    "NegativeWitnesses.companion_bool_cast_noop_fixed_one",
+    "NegativeWitnesses.fixed_block_length_etype_crash_satisfies_spec",
+    "NegativeWitnesses.refute_block_length_etype_crash",
+    "NegativeWitnesses.fixed_float_to_int_cast_range_satisfies_spec",
+    "NegativeWitnesses.refute_float_to_int_cast_range",
+    "NegativeWitnesses.companion_float_to_int_cast_range_fixed_alarm",
+    "NegativeWitnesses.fixed_integer_var_real_narrow_crash_satisfies_spec",
+    "NegativeWitnesses.refute_integer_var_real_narrow_crash",
+    "NegativeWitnesses.fixed_valid_const_empty_satisfies_spec",
+    "NegativeWitnesses.refute_valid_const_empty",
+    "NegativeWitnesses.companion_valid_const_empty_fixed_valid",
+    "NegativeWitnesses.fixed_valid_label_ignored_satisfies_spec",
+    "NegativeWitnesses.refute_valid_label_ignored",
+    "NegativeWitnesses.companion_valid_label_ignored_fixed_invalid",
+    "NegativeWitnesses.fixed_inactive_behavior_invalid_satisfies_spec",
+    "NegativeWitnesses.refute_inactive_behavior_invalid",
+    "NegativeWitnesses.companion_inactive_behavior_invalid_fixed_unknown",
+    "NegativeWitnesses.fixed_comprehension_under_separated_satisfies_spec",
+    "NegativeWitnesses.refute_comprehension_under_separated",
+    "NegativeWitnesses.companion_comprehension_under_separated_invalid",
+    "NegativeWitnesses.companion_comprehension_under_separated_fixed_unknown"
+  ],
+  "stdlib_reals_only_theorems": [
+    "LogicCompCertBridge.bridge_view_load",
+    "LogicCompCertBridge.bridge_valid_read_int_load",
+    "LogicCompCertBridge.bridge_separated_store_load",
+    "LogicCompCertBridge.bridge_initialized_load"
+  ],
+  "stdlib_reals_and_compcert_theorems": [
+    "LogicCompCertBridge.bridge_annot_after_stmt",
+    "LogicCompCertBridge.bridge_contract_transfer",
+    "LogicCompCertBridge.bridge_example_store_satisfies",
+    "LogicCompCertBridge.bridge_example_store_transfer"
+  ],
+  "theorem_count": 151,
+  "lemma_count": 69,
+  "total_proved_statements": 220,
+  "theorems_by_file": {
+    "LogicTypes.v": 13,
+    "MemPredicates.v": 13,
+    "EvalTerms.v": 8,
+    "SpecTransfer.v": 11,
+    "UpstreamModels.v": 13,
+    "LogicEvalApi.v": 30,
+    "LogicCompCertBridge.v": 19,
+    "NegativeWitnesses.v": 44,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "LogicTypes.v": 0,
+    "MemPredicates.v": 17,
+    "EvalTerms.v": 18,
+    "SpecTransfer.v": 10,
+    "UpstreamModels.v": 2,
+    "LogicEvalApi.v": 0,
+    "LogicCompCertBridge.v": 7,
+    "NegativeWitnesses.v": 15,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 4803,
+  "rocq_loc_by_file": {
+    "LogicTypes.v": 519,
+    "MemPredicates.v": 706,
+    "EvalTerms.v": 767,
+    "SpecTransfer.v": 579,
+    "UpstreamModels.v": 501,
+    "LogicEvalApi.v": 319,
+    "LogicCompCertBridge.v": 499,
+    "NegativeWitnesses.v": 515,
+    "Extract.v": 398
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "extracted/logic_eval_core_rocq.ml": 3059,
+    "extracted/logic_eval_core_rocq.mli": 778
+  },
+  "negative_witness_classes": {
+    "bug": "defect confirmed on live Frama-C by the differential probe",
+    "design": "design assumption or latent defect, proved on the model only, not shown reachable",
+    "precond": "documented precondition (guard of the source), total answer of the model",
+    "cand": "rejected candidate"
+  },
+  "negative_witness_count": 13,
+  "negative_witness_ids_by_class": {
+    "bug": [
+      "bug_block_length_etype_crash",
+      "bug_bnot_unsigned_etype",
+      "bug_bool_cast_noop",
+      "bug_comprehension_under_separated",
+      "bug_float_to_int_cast_range",
+      "bug_inactive_behavior_invalid",
+      "bug_integer_var_real_narrow_crash",
+      "bug_nexists_positive_reduce",
+      "bug_not_aligned_reduce",
+      "bug_not_initialized_aggregate",
+      "bug_subset_maybe_empty",
+      "bug_valid_const_empty",
+      "bug_valid_label_ignored"
+    ],
+    "design": [],
+    "precond": [],
+    "cand": []
+  },
+  "negative_witnesses": [
+    {
+      "id": "bug_bnot_unsigned_etype",
+      "stem": "bnot_unsigned_etype",
+      "classification": "bug",
+      "upstream_lines": "eval_terms.ml:1115-1123,1191-1199,524-534",
+      "diff_report_id": "live_bnot_unsigned_etype",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_bnot_unsigned_etype"
+      ],
+      "fixed_theorems": [
+        "fixed_bnot_unsigned_etype_satisfies_spec"
+      ],
+      "companions": [
+        "companion_bnot_unsigned_etype_stale_type",
+        "companion_bnot_unsigned_etype_concrete_true",
+        "companion_bnot_unsigned_etype_upstream_invalid",
+        "companion_bnot_unsigned_etype_fixed_valid",
+        "companion_bnot_unsigned_etype_upstream_stops",
+        "companion_bnot_unsigned_etype_fixed_continues"
+      ]
+    },
+    {
+      "id": "bug_nexists_positive_reduce",
+      "stem": "nexists_positive_reduce",
+      "classification": "bug",
+      "upstream_lines": "eval_terms.ml:2388-2397",
+      "diff_report_id": "live_nexists_positive_reduce",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_nexists_positive_reduce"
+      ],
+      "fixed_theorems": [
+        "fixed_nexists_positive_reduce_satisfies_spec"
+      ],
+      "companions": [
+        "companion_nexists_positive_reduce_holds"
+      ]
+    },
+    {
+      "id": "bug_not_aligned_reduce",
+      "stem": "not_aligned_reduce",
+      "classification": "bug",
+      "upstream_lines": "eval_terms.ml:2331-2347",
+      "diff_report_id": "live_not_aligned_reduce",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_not_aligned_reduce"
+      ],
+      "fixed_theorems": [
+        "fixed_not_aligned_reduce_satisfies_spec"
+      ],
+      "companions": [
+        "companion_not_aligned_reduce_fixed_keeps"
+      ]
+    },
+    {
+      "id": "bug_subset_maybe_empty",
+      "stem": "subset_maybe_empty",
+      "classification": "bug",
+      "upstream_lines": "eval_terms.ml:2772-2788,1129-1176",
+      "diff_report_id": "live_subset_maybe_empty",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_subset_maybe_empty"
+      ],
+      "fixed_theorems": [
+        "fixed_subset_maybe_empty_satisfies_spec"
+      ],
+      "companions": [
+        "companion_subset_maybe_empty_left",
+        "companion_subset_maybe_empty_fixed_unknown"
+      ]
+    },
+    {
+      "id": "bug_not_initialized_aggregate",
+      "stem": "not_initialized_aggregate",
+      "classification": "bug",
+      "upstream_lines": "eval_terms.ml:2357-2377,eval_op.ml:70-117",
+      "diff_report_id": "live_not_initialized_aggregate",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_not_initialized_aggregate"
+      ],
+      "fixed_theorems": [
+        "fixed_not_initialized_aggregate_satisfies_spec"
+      ],
+      "companions": [
+        "companion_not_initialized_aggregate_fixed_keeps"
+      ]
+    },
+    {
+      "id": "bug_bool_cast_noop",
+      "stem": "bool_cast_noop",
+      "classification": "bug",
+      "upstream_lines": "eval_terms.ml:1178-1189,548-563,567-591",
+      "diff_report_id": "live_bool_cast_noop",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_bool_cast_noop"
+      ],
+      "fixed_theorems": [
+        "fixed_bool_cast_noop_satisfies_spec"
+      ],
+      "companions": [
+        "companion_bool_cast_noop_fixed_one"
+      ]
+    },
+    {
+      "id": "bug_block_length_etype_crash",
+      "stem": "block_length_etype_crash",
+      "classification": "bug",
+      "upstream_lines": "eval_terms.ml:1322,524-534,cvalue_forward.ml:483-492",
+      "diff_report_id": "live_block_length_etype_crash",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_block_length_etype_crash"
+      ],
+      "fixed_theorems": [
+        "fixed_block_length_etype_crash_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_float_to_int_cast_range",
+      "stem": "float_to_int_cast_range",
+      "classification": "bug",
+      "upstream_lines": "eval_terms.ml:777-799",
+      "diff_report_id": "live_float_to_int_cast_range",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_float_to_int_cast_range"
+      ],
+      "fixed_theorems": [
+        "fixed_float_to_int_cast_range_satisfies_spec"
+      ],
+      "companions": [
+        "companion_float_to_int_cast_range_fixed_alarm"
+      ]
+    },
+    {
+      "id": "bug_integer_var_real_narrow_crash",
+      "stem": "integer_var_real_narrow_crash",
+      "classification": "bug",
+      "upstream_lines": "eval_terms.ml:1881-1883,2124-2129",
+      "diff_report_id": "live_integer_var_real_narrow_crash",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_integer_var_real_narrow_crash"
+      ],
+      "fixed_theorems": [
+        "fixed_integer_var_real_narrow_crash_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_valid_const_empty",
+      "stem": "valid_const_empty",
+      "classification": "bug",
+      "upstream_lines": "eval_terms.ml:2509-2512",
+      "diff_report_id": "live_valid_const_empty",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_valid_const_empty"
+      ],
+      "fixed_theorems": [
+        "fixed_valid_const_empty_satisfies_spec"
+      ],
+      "companions": [
+        "companion_valid_const_empty_fixed_valid"
+      ]
+    },
+    {
+      "id": "bug_valid_label_ignored",
+      "stem": "valid_label_ignored",
+      "classification": "bug",
+      "upstream_lines": "eval_terms.ml:2498-2501,2319-2326",
+      "diff_report_id": "live_valid_label_ignored",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_valid_label_ignored"
+      ],
+      "fixed_theorems": [
+        "fixed_valid_label_ignored_satisfies_spec"
+      ],
+      "companions": [
+        "companion_valid_label_ignored_fixed_invalid"
+      ]
+    },
+    {
+      "id": "bug_inactive_behavior_invalid",
+      "stem": "inactive_behavior_invalid",
+      "classification": "bug",
+      "upstream_lines": "transfer_logic.ml:398-402,417-445,450-499",
+      "diff_report_id": "live_inactive_behavior_invalid",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_inactive_behavior_invalid"
+      ],
+      "fixed_theorems": [
+        "fixed_inactive_behavior_invalid_satisfies_spec"
+      ],
+      "companions": [
+        "companion_inactive_behavior_invalid_fixed_unknown"
+      ]
+    },
+    {
+      "id": "bug_comprehension_under_separated",
+      "stem": "comprehension_under_separated",
+      "classification": "bug",
+      "upstream_lines": "eval_terms.ml:1350-1357,2660-2695",
+      "diff_report_id": "live_comprehension_under_separated",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_comprehension_under_separated"
+      ],
+      "fixed_theorems": [
+        "fixed_comprehension_under_separated_satisfies_spec"
+      ],
+      "companions": [
+        "companion_comprehension_under_separated_invalid",
+        "companion_comprehension_under_separated_fixed_unknown"
+      ]
+    }
+  ],
+  "diff_report": {
+    "present": true,
+    "path": "../diff/diff_report.json",
+    "status": "passed",
+    "oracle_programs": 1,
+    "confirmed_live_ids": [
+      "live_block_length_etype_crash",
+      "live_bnot_unsigned_etype",
+      "live_bool_cast_noop",
+      "live_comprehension_under_separated",
+      "live_float_to_int_cast_range",
+      "live_inactive_behavior_invalid",
+      "live_integer_var_real_narrow_crash",
+      "live_nexists_positive_reduce",
+      "live_not_aligned_reduce",
+      "live_not_initialized_aggregate",
+      "live_subset_maybe_empty",
+      "live_valid_const_empty",
+      "live_valid_label_ignored"
+    ]
+  },
+  "notes": [],
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_clight_bigstep",
+    "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memory}, compcert.cfrontend.{Clight,ClightBigstep,Cop,Ctypes})",
+    "bridge_theorem_count": 19,
+    "bridge_lemma_count": 7,
+    "closed_count": 11,
+    "stdlib_reals_only_count": 4,
+    "stdlib_reals_and_compcert_count": 4,
+    "compcert_parameter_theorems": [
+      "LogicCompCertBridge.bridge_annot_after_stmt",
+      "LogicCompCertBridge.bridge_contract_transfer",
+      "LogicCompCertBridge.bridge_example_store_satisfies",
+      "LogicCompCertBridge.bridge_example_store_transfer"
+    ],
+    "theorems_naming_exec_stmt_in_statement": [
+      "LogicCompCertBridge.bridge_annot_after_stmt",
+      "LogicCompCertBridge.bridge_contract_transfer",
+      "LogicCompCertBridge.bridge_example_store_transfer"
+    ],
+    "theorems_naming_eval_expr_in_statement_count": 0,
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [
+      "IvalVerified",
+      "FvalVerified",
+      "OffsetmapVerified",
+      "CvalueVerified",
+      "ModelVerified"
+    ],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_files": [
+    "extracted/logic_eval_core_rocq.ml",
+    "extracted/logic_eval_core_rocq.mli",
+    "zarith_shim.ml"
+  ]
+}
