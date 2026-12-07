@@ -1,0 +1,790 @@
+{
+  "stage": "logic-eval-ext-verified",
+  "frama_c_version": "34.0~beta (Selenium)",
+  "seed": 42,
+  "status": "passed",
+  "oracle_programs": 75,
+  "part_a_c99_oracle": {
+    "oracle_lines": 75,
+    "facts": {
+      "signed_zeros_equal": true,
+      "signed_zeros_distinct_sign": true,
+      "extremum_witness_max_is_19_over_2": true,
+      "under_partial_ia1_is_65543": true,
+      "under_partial_no_7_in_1_to_9": true,
+      "under_stride_no_7_in_1_to_9": true,
+      "assumes_ne_never_holds": true,
+      "use_spec_postcondition_false": true,
+      "malloc_then_free_runs": true
+    },
+    "singleton_classification_comparisons": 155,
+    "singleton_classification_mismatches": [],
+    "status": "passed"
+  },
+  "part_b_live_defects_summary": {
+    "defects": 7,
+    "reproduced": 7,
+    "native_runs": {
+      "programs": 14,
+      "ok": 14
+    }
+  },
+  "live_defects": [
+    {
+      "id": "live_freeable_ignores_free",
+      "stem": "freeable_ignores_free",
+      "github_issue": 127,
+      "failure_class": "soundness",
+      "reproduced_on_live_frama_c": true,
+      "reproducer": {
+        "file": "repro_freeable_ignores_free.c",
+        "options": [],
+        "exit_code": 0,
+        "all_patterns_matched": true,
+        "matched": [
+          "postcondition 'not_freeable' got status invalid",
+          "[  Alarm  ] Post-condition 'not_freeable'"
+        ]
+      },
+      "control": {
+        "file": "ctrl_freeable_ignores_free.c",
+        "options": [],
+        "exit_code": 0,
+        "all_patterns_matched": true,
+        "matched": [
+          "[  Valid  ] Post-condition 'still_freeable'"
+        ]
+      },
+      "variants": [
+        {
+          "file": "var_freeable_ignores_free_at_pre.c",
+          "options": [],
+          "exit_code": 0,
+          "all_patterns_matched": true,
+          "matched": [
+            "[  Valid  ] Check 'fr'",
+            "[  Valid  ] Check 'fr_here'"
+          ]
+        }
+      ],
+      "native_runs": {
+        "repro_freeable_ignores_free.c": {
+          "expected_exit_code": 1,
+          "ok": true,
+          "runs": {
+            "gcc_O0": {
+              "build_ok": true,
+              "rc": 1,
+              "sanitizer": false
+            },
+            "clang_O2": {
+              "build_ok": true,
+              "rc": 1,
+              "sanitizer": false
+            },
+            "clang_san": {
+              "build_ok": true,
+              "rc": 1,
+              "sanitizer": false
+            }
+          }
+        },
+        "ctrl_freeable_ignores_free.c": {
+          "expected_exit_code": 1,
+          "ok": true,
+          "runs": {
+            "gcc_O0": {
+              "build_ok": true,
+              "rc": 1,
+              "sanitizer": false
+            },
+            "clang_O2": {
+              "build_ok": true,
+              "rc": 1,
+              "sanitizer": false
+            },
+            "clang_san": {
+              "build_ok": true,
+              "rc": 1,
+              "sanitizer": false
+            }
+          }
+        },
+        "var_freeable_ignores_free_at_pre.c": {
+          "expected_exit_code": 0,
+          "ok": true,
+          "runs": {
+            "gcc_O0": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            },
+            "clang_O2": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            },
+            "clang_san": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "live_extremum_real_empty_range_crash",
+      "stem": "extremum_real_empty_range_crash",
+      "github_issue": 128,
+      "failure_class": "crash",
+      "reproduced_on_live_frama_c": true,
+      "reproducer": {
+        "file": "repro_extremum_real_empty_range_crash.c",
+        "options": [],
+        "exit_code": 125,
+        "all_patterns_matched": true,
+        "matched": [
+          "Unexpected error (File \"src/kernel/services/abstract_interp/ival.ml\", line 140, characters 24-30: Assertion failed"
+        ]
+      },
+      "control": {
+        "file": "ctrl_extremum_real_empty_range_crash.c",
+        "options": [],
+        "exit_code": 0,
+        "all_patterns_matched": true,
+        "matched": [
+          "[  Valid  ] Check 'n3'",
+          "[  Valid  ] Check 'n9'"
+        ]
+      },
+      "variants": [
+        {
+          "file": "var_extremum_real_empty_range_crash_imprecise.c",
+          "options": [],
+          "exit_code": 0,
+          "all_patterns_matched": true,
+          "matched": [
+            "[  Valid  ] Check 's1'"
+          ]
+        }
+      ],
+      "native_runs": {
+        "repro_extremum_real_empty_range_crash.c": {
+          "expected_exit_code": 0,
+          "ok": true,
+          "runs": {
+            "gcc_O0": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            },
+            "clang_O2": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            },
+            "clang_san": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            }
+          }
+        },
+        "ctrl_extremum_real_empty_range_crash.c": {
+          "expected_exit_code": 0,
+          "ok": true,
+          "runs": {
+            "gcc_O0": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            },
+            "clang_O2": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            },
+            "clang_san": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "live_offsm_under_interval_misaligned",
+      "stem": "offsm_under_interval_misaligned",
+      "github_issue": 129,
+      "failure_class": "soundness",
+      "reproduced_on_live_frama_c": true,
+      "reproducer": {
+        "file": "repro_offsm_under_interval_misaligned.c",
+        "options": [],
+        "exit_code": 0,
+        "all_patterns_matched": true,
+        "matched": [
+          "[  Valid  ] Check 'p1'"
+        ]
+      },
+      "control": {
+        "file": "ctrl_offsm_under_interval_misaligned.c",
+        "options": [],
+        "exit_code": 0,
+        "all_patterns_matched": true,
+        "matched": [
+          "[  Alarm  ] Check 'q1'"
+        ]
+      },
+      "variants": [
+        {
+          "file": "var_offsm_under_interval_misaligned_stride.c",
+          "options": [],
+          "exit_code": 0,
+          "all_patterns_matched": true,
+          "matched": [
+            "[  Valid  ] Check 'k1'"
+          ]
+        }
+      ],
+      "native_runs": {
+        "repro_offsm_under_interval_misaligned.c": {
+          "expected_exit_code": 0,
+          "ok": true,
+          "runs": {
+            "gcc_O0": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            },
+            "clang_O2": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            },
+            "clang_san": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            }
+          }
+        },
+        "ctrl_offsm_under_interval_misaligned.c": {
+          "expected_exit_code": 0,
+          "ok": true,
+          "runs": {
+            "gcc_O0": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            },
+            "clang_O2": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            },
+            "clang_san": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "live_from_verify_under_assigns_zone",
+      "stem": "from_verify_under_assigns_zone",
+      "github_issue": 123,
+      "failure_class": "soundness",
+      "reproduced_on_live_frama_c": true,
+      "reproducer": {
+        "file": "repro_from_verify_under_assigns_zone.c",
+        "options": [
+          "-from-verify-assigns"
+        ],
+        "exit_code": 0,
+        "all_patterns_matched": true,
+        "matched": [
+          "[  Valid  ] Froms"
+        ]
+      },
+      "control": {
+        "file": "ctrl_from_verify_under_assigns_zone.c",
+        "options": [
+          "-from-verify-assigns"
+        ],
+        "exit_code": 0,
+        "all_patterns_matched": true,
+        "matched": [
+          "cannot validate direct and indirect dependencies"
+        ]
+      },
+      "variants": [
+        {
+          "file": "var_from_verify_under_assigns_zone_array.c",
+          "options": [
+            "-from-verify-assigns"
+          ],
+          "exit_code": 0,
+          "all_patterns_matched": true,
+          "matched": [
+            "[  Valid  ] Froms"
+          ]
+        }
+      ],
+      "native_runs": {
+        "repro_from_verify_under_assigns_zone.c": {
+          "expected_exit_code": 0,
+          "ok": true,
+          "runs": {
+            "gcc_O0": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            },
+            "clang_O2": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            },
+            "clang_san": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            }
+          }
+        },
+        "ctrl_from_verify_under_assigns_zone.c": {
+          "expected_exit_code": 0,
+          "ok": true,
+          "runs": {
+            "gcc_O0": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            },
+            "clang_O2": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            },
+            "clang_san": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "live_use_spec_post_valid_without_hyps",
+      "stem": "use_spec_post_valid_without_hyps",
+      "github_issue": 124,
+      "failure_class": "soundness",
+      "reproduced_on_live_frama_c": true,
+      "reproducer": {
+        "file": "repro_use_spec_post_valid_without_hyps.c",
+        "options": [
+          "-eva-use-spec",
+          "f"
+        ],
+        "exit_code": 0,
+        "all_patterns_matched": true,
+        "matched": [
+          "[  Valid  ] Post-condition"
+        ]
+      },
+      "control": {
+        "file": "repro_use_spec_post_valid_without_hyps.c",
+        "options": [],
+        "exit_code": 0,
+        "all_patterns_matched": true,
+        "matched": [
+          "postcondition got status invalid"
+        ]
+      },
+      "variants": [],
+      "native_runs": {
+        "repro_use_spec_post_valid_without_hyps.c": {
+          "expected_exit_code": 1,
+          "ok": true,
+          "runs": {
+            "gcc_O0": {
+              "build_ok": true,
+              "rc": 1,
+              "sanitizer": false
+            },
+            "clang_O2": {
+              "build_ok": true,
+              "rc": 1,
+              "sanitizer": false
+            },
+            "clang_san": {
+              "build_ok": true,
+              "rc": 1,
+              "sanitizer": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "live_per_behavior_unknown_assumes_active",
+      "stem": "per_behavior_unknown_assumes_active",
+      "github_issue": 125,
+      "failure_class": "soundness",
+      "reproduced_on_live_frama_c": true,
+      "reproducer": {
+        "file": "repro_per_behavior_unknown_assumes_active.c",
+        "options": [],
+        "exit_code": 0,
+        "all_patterns_matched": true,
+        "matched": [
+          "behavior never: precondition got status invalid"
+        ]
+      },
+      "control": {
+        "file": "ctrl_per_behavior_unknown_assumes_active.c",
+        "options": [],
+        "exit_code": 0,
+        "all_patterns_matched": true,
+        "matched": [
+          "[  Valid  ] Pre-condition for 'never'"
+        ]
+      },
+      "variants": [
+        {
+          "file": "var_per_behavior_unknown_assumes_active_ens.c",
+          "options": [
+            "-eva-use-spec",
+            "f"
+          ],
+          "exit_code": 0,
+          "all_patterns_matched": true,
+          "matched": [
+            "[  Alarm  ] Post-condition for 'never'"
+          ]
+        },
+        {
+          "file": "var_per_behavior_unknown_assumes_active_ens_ctrl.c",
+          "options": [
+            "-eva-use-spec",
+            "f"
+          ],
+          "exit_code": 0,
+          "all_patterns_matched": true,
+          "matched": [
+            "[  Valid  ] Post-condition for 'never'"
+          ]
+        }
+      ],
+      "native_runs": {
+        "var_per_behavior_unknown_assumes_active_ens.c": {
+          "expected_exit_code": 0,
+          "ok": true,
+          "runs": {
+            "gcc_O0": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            },
+            "clang_O2": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            },
+            "clang_san": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            }
+          }
+        },
+        "var_per_behavior_unknown_assumes_active_ens_ctrl.c": {
+          "expected_exit_code": 0,
+          "ok": true,
+          "runs": {
+            "gcc_O0": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            },
+            "clang_O2": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            },
+            "clang_san": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "live_for_behavior_annot_raw_status",
+      "stem": "for_behavior_annot_raw_status",
+      "github_issue": 126,
+      "failure_class": "soundness",
+      "reproduced_on_live_frama_c": true,
+      "reproducer": {
+        "file": "repro_for_behavior_annot_raw_status.c",
+        "options": [],
+        "exit_code": 0,
+        "all_patterns_matched": true,
+        "matched": [
+          "[  Alarm  ] Assertion for 'never'"
+        ]
+      },
+      "control": {
+        "file": "ctrl_for_behavior_annot_raw_status.c",
+        "options": [],
+        "exit_code": 0,
+        "all_patterns_matched": true,
+        "matched": [
+          "[    -    ] Assertion"
+        ]
+      },
+      "variants": [],
+      "native_runs": {
+        "repro_for_behavior_annot_raw_status.c": {
+          "expected_exit_code": 0,
+          "ok": true,
+          "runs": {
+            "gcc_O0": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            },
+            "clang_O2": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            },
+            "clang_san": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            }
+          }
+        },
+        "ctrl_for_behavior_annot_raw_status.c": {
+          "expected_exit_code": 0,
+          "ok": true,
+          "runs": {
+            "gcc_O0": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            },
+            "clang_O2": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            },
+            "clang_san": {
+              "build_ok": true,
+              "rc": 0,
+              "sanitizer": false
+            }
+          }
+        }
+      }
+    }
+  ],
+  "part_c_snippets": {
+    "snippets": 60,
+    "checks": 690,
+    "configurations": [
+      "default",
+      "precise"
+    ],
+    "concrete_runs_ok": 60,
+    "by_family": {
+      "float": {
+        "snippets": 15,
+        "checks": 300,
+        "valid": 300,
+        "unsound": 0,
+        "concrete_failures": 0
+      },
+      "memory": {
+        "snippets": 15,
+        "checks": 210,
+        "valid": 210,
+        "unsound": 0,
+        "concrete_failures": 0
+      },
+      "loop": {
+        "snippets": 15,
+        "checks": 120,
+        "valid": 75,
+        "unsound": 0,
+        "concrete_failures": 0
+      },
+      "spec": {
+        "snippets": 15,
+        "checks": 60,
+        "valid": 90,
+        "unsound": 0,
+        "concrete_failures": 0
+      }
+    },
+    "family_options": {
+      "float": [
+        "-warn-special-float",
+        "none"
+      ]
+    },
+    "unsound": [],
+    "attributed_to_known_issues": [
+      {
+        "snippet": "snip_spec_5.c",
+        "config": "default",
+        "issue": 93
+      },
+      {
+        "snippet": "snip_spec_5.c",
+        "config": "precise",
+        "issue": 93
+      },
+      {
+        "snippet": "snip_spec_8.c",
+        "config": "default",
+        "issue": 93
+      },
+      {
+        "snippet": "snip_spec_8.c",
+        "config": "precise",
+        "issue": 93
+      },
+      {
+        "snippet": "snip_spec_12.c",
+        "config": "default",
+        "issue": 93
+      },
+      {
+        "snippet": "snip_spec_12.c",
+        "config": "precise",
+        "issue": 93
+      }
+    ],
+    "status": "passed"
+  },
+  "part_d_direct_ocaml": {
+    "result": {
+      "comparisons": 3200,
+      "mismatches": 0,
+      "mismatch_examples": [],
+      "operations": [
+        "is_finite",
+        "is_infinite",
+        "is_nan",
+        "is_plus_infinity",
+        "is_minus_infinity",
+        "reduce_is_finite",
+        "reduce_is_nan",
+        "itv_mem"
+      ]
+    },
+    "status": "passed"
+  },
+  "part_e_extracted_core": {
+    "checks_total": 23930,
+    "checks_by_family": {
+      "active_behaviors_keeps_unknown": 1,
+      "allocable_sound": 400,
+      "at_eval_sound": 334,
+      "at_eval_top": 66,
+      "behavior_clause_sound": 5636,
+      "check_from_sound": 400,
+      "dangling_sound": 400,
+      "extremum_contains_body": 2033,
+      "extremum_contains_max": 400,
+      "extremum_upstream_crash_iff_arith_on_var": 400,
+      "for_behavior_sound": 5636,
+      "freeable_sound": 400,
+      "fresh_sound": 400,
+      "initialized_sound": 400,
+      "le_at_sound": 400,
+      "missing_loop_entry_top": 400,
+      "real_abs": 400,
+      "real_abs_is_qabs": 400,
+      "real_add": 400,
+      "real_cmp": 2400,
+      "real_divc": 393,
+      "real_max": 400,
+      "real_min": 400,
+      "real_neg": 400,
+      "real_scale": 400,
+      "real_sub": 400,
+      "reduce_dangling_keeps": 49,
+      "reduce_initialized_keeps": 152,
+      "under_sound": 24,
+      "use_spec_needs_hypothesis": 6
+    },
+    "failures": 0,
+    "failure_examples": [],
+    "upstream_model_unsound_instances": {
+      "extremum_crashes": 185,
+      "freeable": 19,
+      "under_approximation": 10,
+      "per_behavior_emission": 375,
+      "check_from": 38
+    },
+    "mutants": [
+      {
+        "name": "negation_without_swap",
+        "caught": true
+      },
+      {
+        "name": "raw_status_emission",
+        "caught": true
+      }
+    ],
+    "witness_replays": [
+      {
+        "id": "live_freeable_ignores_free",
+        "upstream_model_reproduces": true,
+        "verified_function_fixed": true
+      },
+      {
+        "id": "live_extremum_real_empty_range_crash",
+        "upstream_model_reproduces": true,
+        "verified_function_fixed": true
+      },
+      {
+        "id": "live_offsm_under_interval_misaligned",
+        "upstream_model_reproduces": true,
+        "verified_function_fixed": true
+      },
+      {
+        "id": "live_from_verify_under_assigns_zone",
+        "upstream_model_reproduces": true,
+        "verified_function_fixed": true
+      },
+      {
+        "id": "live_use_spec_post_valid_without_hyps",
+        "upstream_model_reproduces": true,
+        "verified_function_fixed": true
+      },
+      {
+        "id": "live_per_behavior_unknown_assumes_active",
+        "upstream_model_reproduces": true,
+        "verified_function_fixed": true
+      },
+      {
+        "id": "live_for_behavior_annot_raw_status",
+        "upstream_model_reproduces": true,
+        "verified_function_fixed": true
+      }
+    ],
+    "status": "passed"
+  }
+}
