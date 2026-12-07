@@ -1262,6 +1262,8 @@ type origin0 = origin
 
 type base_set0 = base_set
 
+val bs_memb : base_id0 -> base_set0 -> bool
+
 val am_find : Zarith_shim.z -> (Zarith_shim.z * 'a1) list -> 'a1 option
 
 val am_filter_map :
@@ -1309,6 +1311,10 @@ val itv_nonbot : int_intervals -> int_intervals option
 val z_bottom : zone
 
 val z_top : zone
+
+val z_inject : base_id0 -> int_intervals -> zone
+
+val z_find : base_id0 -> zone -> int_intervals
 
 val z_is_included : zone -> zone -> bool
 
@@ -1889,6 +1895,20 @@ val eqd_start_call :
 val eqd_finalize_call :
   call_init_mode -> eq_domain_state -> eq_domain_state -> eq_domain_state
 
+val z_add_all_bits : base_id0 list -> zone -> zone
+
+val z_revert_subst : (base_id0 * base_id0) list -> zone -> zone
+
+val eqd_start_recursive_call :
+  call_init_mode -> (base_id0 * base_id0) list -> base_id0 list ->
+  eq_domain_state -> eq_domain_state
+
+val eqd_finalize_recursive_call :
+  call_init_mode -> (base_id0 * base_id0) list -> base_id0 list ->
+  eq_domain_state -> eq_domain_state -> eq_domain_state
+
+val eqd_relate : eq_domain_state -> base_set0
+
 val is_addr_of : sym_expr -> bool
 
 val eqd_kill_zone_upstream :
@@ -1904,6 +1924,10 @@ val eqs_add_class_upstream : eq_class -> eq_set -> eq_set
 val eqs_union_upstream : eq_set -> eq_set -> eq_set
 
 val eqs_choose_upstream : eq_domain_state -> eq_class option
+
+val eqd_finalize_recursive_call_upstream :
+  call_init_mode -> (base_id0 * base_id0) list -> base_id0 list ->
+  eq_domain_state -> eq_domain_state -> eq_domain_state
 
 val api_ty_int : Zarith_shim.z -> bool -> scalar_ty
 
@@ -2065,6 +2089,16 @@ val api_eqd_start_call :
 val api_eqd_finalize_call :
   call_init_mode -> eq_domain_state -> eq_domain_state -> eq_domain_state
 
+val api_eqd_start_recursive_call :
+  call_init_mode -> (base_id0 * base_id0) list -> base_id0 list ->
+  eq_domain_state -> eq_domain_state
+
+val api_eqd_finalize_recursive_call :
+  call_init_mode -> (base_id0 * base_id0) list -> base_id0 list ->
+  eq_domain_state -> eq_domain_state -> eq_domain_state
+
+val api_eqd_relate : eq_domain_state -> base_set0
+
 val api_eqd_kill_zone_upstream :
   kill_type -> zone -> eq_domain_state -> eq_domain_state
 
@@ -2072,6 +2106,10 @@ val api_eqd_leave_scope_upstream : zone -> eq_domain_state -> eq_domain_state
 
 val api_eqd_finalize_call_upstream :
   call_init_mode -> eq_domain_state -> eq_domain_state -> eq_domain_state
+
+val api_eqd_finalize_recursive_call_upstream :
+  call_init_mode -> (base_id0 * base_id0) list -> base_id0 list ->
+  eq_domain_state -> eq_domain_state -> eq_domain_state
 
 val api_eqs_union_upstream : eq_set -> eq_set -> eq_set
 

@@ -8,7 +8,7 @@ From EqualityVerified Require Import
 
 (** ========================================================================= *)
 (** Axiom audit: 100% of the top-level theorems of the equality files.        *)
-(** EqTypes (8), EqPartition (66), EqDomain (40), EqApi (36), EqCompCertBridge (41), NegativeWitnesses (14) = 205 theorems.
+(** EqTypes (8), EqPartition (66), EqDomain (46), EqApi (39), EqCompCertBridge (41), NegativeWitnesses (17) = 217 theorems.
     Classes: every theorem outside EqCompCertBridge.v must print
     "Closed under the global context"; EqCompCertBridge.v theorems may
     only use the 4 standard Stdlib.Reals axioms and CompCert Events
@@ -93,7 +93,7 @@ Print Assumptions EqPartition.eqs_filter_exprs_sound.
 Print Assumptions EqPartition.eqs_kill_zone_wf.
 Print Assumptions EqPartition.eqs_kill_zone_sound.
 
-(* EqDomain (40 theorems) *)
+(* EqDomain (46 theorems) *)
 Print Assumptions EqDomain.dep_join_wf.
 Print Assumptions EqDomain.dep_join_sound_l.
 Print Assumptions EqDomain.dep_join_sound_r.
@@ -134,8 +134,14 @@ Print Assumptions EqDomain.eqd_start_call_wf.
 Print Assumptions EqDomain.eqd_start_call_sound.
 Print Assumptions EqDomain.eqd_finalize_call_wf.
 Print Assumptions EqDomain.eqd_finalize_call_sound.
+Print Assumptions EqDomain.eqd_start_recursive_call_wf.
+Print Assumptions EqDomain.eqd_start_recursive_call_sound.
+Print Assumptions EqDomain.eqd_finalize_recursive_call_wf.
+Print Assumptions EqDomain.eqd_finalize_recursive_call_sound.
+Print Assumptions EqDomain.eqd_relate_wf.
+Print Assumptions EqDomain.eqd_relate_sound.
 
-(* EqApi (36 theorems) *)
+(* EqApi (39 theorems) *)
 Print Assumptions EqApi.api_eq_pair_sound.
 Print Assumptions EqApi.api_eq_add_sound.
 Print Assumptions EqApi.api_eq_remove_sound.
@@ -172,6 +178,9 @@ Print Assumptions EqApi.api_eqd_enter_scope_sound.
 Print Assumptions EqApi.api_eqd_leave_scope_sound.
 Print Assumptions EqApi.api_eqd_start_call_sound.
 Print Assumptions EqApi.api_eqd_finalize_call_sound.
+Print Assumptions EqApi.api_eqd_start_recursive_call_sound.
+Print Assumptions EqApi.api_eqd_finalize_recursive_call_sound.
+Print Assumptions EqApi.api_eqd_relate_sound.
 
 (* EqCompCertBridge (41 theorems) *)
 Print Assumptions EqCompCertBridge.cval_to_val_of_val_to_cval_int32.
@@ -216,7 +225,7 @@ Print Assumptions EqCompCertBridge.bridge_stmt_sloop.
 Print Assumptions EqCompCertBridge.bridge_example1_transitive_eq.
 Print Assumptions EqCompCertBridge.bridge_example2_memory_sassign.
 
-(* NegativeWitnesses (14 theorems) *)
+(* NegativeWitnesses (17 theorems) *)
 Print Assumptions NegativeWitnesses.fixed_stale_addrof_kill_satisfies_spec.
 Print Assumptions NegativeWitnesses.refute_stale_addrof_kill.
 Print Assumptions NegativeWitnesses.fixed_recursive_unscope_diff_satisfies_spec.
@@ -231,6 +240,9 @@ Print Assumptions NegativeWitnesses.fixed_float_signed_zero_eq_satisfies_spec.
 Print Assumptions NegativeWitnesses.companion_float_signed_zero_eq_blocked_when_false.
 Print Assumptions NegativeWitnesses.fixed_volatile_non_equality_satisfies_spec.
 Print Assumptions NegativeWitnesses.refute_volatile_non_equality.
+Print Assumptions NegativeWitnesses.fixed_recursive_subst_finalize_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_recursive_subst_finalize.
+Print Assumptions NegativeWitnesses.companion_recursive_subst_finalize_both_addr_taken.
 
 (** ========================================================================= *)
 (** Native OCaml 5.5.2 + Zarith extraction directives (no float shim).        *)
@@ -392,7 +404,7 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> x)".
 Extract Inlined Constant Init.Nat.ltb => "(<)".
 Extract Inlined Constant Init.Nat.max => "Stdlib.max".
 
-(* EQUALITY_CORE: 82 operations. *)
+(* EQUALITY_CORE: 86 operations. *)
 Extraction "equality_core_rocq.ml"
   EqApi.api_ty_int
   EqApi.api_ty_float
@@ -471,8 +483,12 @@ Extraction "equality_core_rocq.ml"
   EqApi.api_eqd_leave_scope
   EqApi.api_eqd_start_call
   EqApi.api_eqd_finalize_call
+  EqApi.api_eqd_start_recursive_call
+  EqApi.api_eqd_finalize_recursive_call
+  EqApi.api_eqd_relate
   EqApi.api_eqd_kill_zone_upstream
   EqApi.api_eqd_leave_scope_upstream
   EqApi.api_eqd_finalize_call_upstream
+  EqApi.api_eqd_finalize_recursive_call_upstream
   EqApi.api_eqs_union_upstream
   EqApi.api_eqs_choose_upstream.

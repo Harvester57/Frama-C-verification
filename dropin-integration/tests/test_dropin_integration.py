@@ -193,28 +193,19 @@ def test_stub_restores_rounding_mode() -> None:
     assert "FE_TONEAREST" in stubs or "fegetround" in stubs
 
 
-# Verified stages a branch may change on purpose: the tree-backed maps of the
-# sign and equality cores (feat/tree-maps-scaling) remove the per-operation
-# O(n) cost that the Track 1 scaling series measures. Every other stage, the
-# root README.md and pyproject.toml stay untouched.
-STAGES_CHANGED_ON_PURPOSE = ("inout-sign-verified/", "equality-verified/")
-
-
 @pytest.mark.unit
-def test_verified_stages_untouched() -> None:
+def test_root_files_untouched_on_feature_branch() -> None:
     if shutil.which("git") is None:
         pytest.skip("git not available")
     base = subprocess.run(["git", "-C", str(REPO), "merge-base", "HEAD", "main"], capture_output=True, text=True)
     if base.returncode != 0:
         pytest.skip("main not available")
     proc = subprocess.run(
-        ["git", "-C", str(REPO), "diff", "--name-only", base.stdout.strip(), "--", "*-verified/*", "README.md"]
-        + ["pyproject.toml"],
+        ["git", "-C", str(REPO), "diff", "--name-only", base.stdout.strip(), "--", "README.md", "pyproject.toml"],
         capture_output=True,
         text=True,
     )
-    changed = [p for p in proc.stdout.split() if not p.startswith(STAGES_CHANGED_ON_PURPOSE)]
-    assert changed == []
+    assert proc.stdout.strip() == ""
 
 
 @pytest.mark.unit

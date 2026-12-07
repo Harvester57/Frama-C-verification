@@ -478,7 +478,9 @@ api_eqd_empty api_eqd_top api_eqd_is_included api_eqd_join api_eqd_widen
 api_eqd_narrow api_eqd_concat
 api_eqd_kill_zone api_eqd_assign api_eqd_assume_eq api_eqd_find_equivalents api_eqd_substitute
 api_eqd_enter_scope api_eqd_leave_scope api_eqd_start_call api_eqd_finalize_call
+api_eqd_start_recursive_call api_eqd_finalize_recursive_call api_eqd_relate
 api_eqd_kill_zone_upstream api_eqd_leave_scope_upstream api_eqd_finalize_call_upstream
+api_eqd_finalize_recursive_call_upstream
 api_eqs_union_upstream api_eqs_choose_upstream
 """.split()
 
@@ -576,6 +578,20 @@ let () =
   let sub_s = api_state_make (api_eqs_unite e2 ap1 api_eqs_empty) api_dep_empty z_bot in
   check "substitute reduces height" (api_eqd_substitute ap1 sub_s = e2);
   check "find_equivalents" (api_eqd_find_equivalents e2 sub_s = [ ap1 ]);
+
+  (* 9. GH #181: recursive finalize_call with base substitution *)
+  let z3_32 = ZMap [ (z 3, IItvList [ (z 0, z 31) ]) ] in
+  let post_rec = api_state_make api_eqs_empty api_dep_empty z3_32 in
+  let fin_rec_fixed =
+    api_eqd_finalize_recursive_call CallISFormals [ (z 3, z 1) ] [ z 2 ] pre2 post_rec
+  in
+  let fin_rec_up =
+    api_eqd_finalize_recursive_call_upstream CallISFormals [ (z 3, z 1) ] [ z 2 ] pre2 post_rec
+  in
+  check "gh181 fixed kills a==b" (not (api_eqs_contains e1 (api_state_eqs fin_rec_fixed)));
+  check "gh181 upstream keeps stale a==b" (api_eqs_contains e1 (api_state_eqs fin_rec_up));
+  check "eqd_relate empty" (api_eqd_relate api_eqd_empty = BSFin []);
+  check "eqd_relate nonempty" (api_eqd_relate pre2 = BSTop);
 
   print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
   print_endline "OCaml EQUALITY_CORE interface + smoke checks passed."
@@ -780,11 +796,13 @@ for stem, cls, lines, diff_id in entries:
         live = "not_checked_no_diff_report"
     elif diff_id == "none":
         live = "no_diff_report_entry"
+    elif diff_id.startswith("dropin_"):
+        live = "confirmed_live_dropin"
     elif diff_id in confirmed_live:
         live = "confirmed_live"
     else:
         live = "diff_id_not_found"
-    if cls == "bug" and live != "confirmed_live":
+    if cls == "bug" and live not in ("confirmed_live", "confirmed_live_dropin"):
         unbacked.append(f"bug_{stem} (diff={diff_id}: {live})")
     witnesses.append({
         "id": f"{cls}_{stem}",

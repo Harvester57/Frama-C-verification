@@ -16,6 +16,7 @@
       [eqs_choose_upstream]) for formal refutation in [NegativeWitnesses.v]. *)
 
 From Stdlib Require Import ZArith List Bool Lia PeanoNat.
+From OffsetmapVerified Require Import IntIntervals.
 From ModelVerified Require Import ModelTypes MemoryZone.
 From EqualityVerified Require Import EqTypes EqPartition.
 
@@ -964,7 +965,374 @@ Proof.
 Qed.
 
 (** ========================================================================= *)
-(** Section 5: Upstream Frama-C 34.0~beta buggy models (Bugs 1-4)             *)
+(** Section 4b: Recursive calls with base substitution and withdrawal (#181)  *)
+(** ========================================================================= *)
+
+(** Add all bit offsets ([IItvTop]) of every non-negative base in [bases]
+    into [z]. Covers both read bits (>= 0) and address scope sentinels (< 0). *)
+Definition z_add_all_bits (bases : list base_id) (z : zone) : zone :=
+  fold_left
+    (fun acc b => if 0 <=? b then z_join acc (z_inject b IItvTop) else acc)
+    bases z.
+
+(** Translate a callee's modified zone [z] back through a reverted recursion
+    substitution [subst] (pairs [(copy, orig)]): every modified bit of [copy]
+    is also recorded at [orig], while preserving every bit already in [z]. *)
+Definition z_revert_subst (subst : list (base_id * base_id)) (z : zone) : zone :=
+  fold_left
+    (fun acc p =>
+       let '(c, o) := p in
+       if 0 <=? o then z_join acc (z_inject o (z_find c z)) else acc)
+    subst z.
+
+Lemma z_add_all_bits_wf : forall bases z,
+  wf_zone z -> wf_zone (z_add_all_bits bases z).
+Proof.
+  induction bases as [| b r IH]; intros z Hwz; simpl; [exact Hwz |].
+  apply IH. destruct (Z.leb_spec 0 b) as [Hb | _]; [| exact Hwz].
+  apply z_join_wf; [exact Hwz | apply z_inject_wf; [exact Hb | exact I]].
+Qed.
+
+Lemma z_add_all_bits_mono : forall bases z b p,
+  wf_zone z ->
+  gamma_zone z b p ->
+  gamma_zone (z_add_all_bits bases z) b p.
+Proof.
+  induction bases as [| b0 r IH]; intros z b p Hwz Hg; simpl; [exact Hg |].
+  destruct (Z.leb_spec 0 b0) as [Hb0 | _].
+  - apply IH.
+    + apply z_join_wf; [exact Hwz | apply z_inject_wf; [exact Hb0 | exact I]].
+    + apply z_join_sound; [exact Hwz | apply z_inject_wf; [exact Hb0 | exact I] | left; exact Hg].
+  - exact (IH z b p Hwz Hg).
+Qed.
+
+Lemma z_add_all_bits_in : forall bases z b p,
+  wf_zone z ->
+  In b bases ->
+  0 <= b ->
+  gamma_zone (z_add_all_bits bases z) b p.
+Proof.
+  induction bases as [| b0 r IH]; intros z b p Hwz Hin Hb; simpl in *; [contradiction |].
+  destruct Hin as [Heq | Hin].
+  - subst b0.
+    assert (Hleb : (0 <=? b) = true) by (apply Z.leb_le; exact Hb).
+    rewrite Hleb.
+    assert (Hwz' : wf_zone (z_join z (z_inject b IItvTop)))
+      by (apply z_join_wf; [exact Hwz | apply z_inject_wf; [exact Hb | exact I]]).
+    apply z_add_all_bits_mono; [exact Hwz' |].
+    apply z_join_sound; [exact Hwz | apply z_inject_wf; [exact Hb | exact I] | right].
+    apply z_inject_iff. split; [reflexivity | exact I].
+  - destruct (Z.leb_spec 0 b0) as [Hb0 | _].
+    + apply IH; [apply z_join_wf; [exact Hwz | apply z_inject_wf; [exact Hb0 | exact I]]
+                | exact Hin | exact Hb].
+    + exact (IH z b p Hwz Hin Hb).
+Qed.
+
+Lemma z_revert_subst_aux_wf : forall subst orig_z acc,
+  wf_zone orig_z ->
+  wf_zone acc ->
+  wf_zone (fold_left
+    (fun a p =>
+       let '(c, o) := p in
+       if 0 <=? o then z_join a (z_inject o (z_find c orig_z)) else a)
+    subst acc).
+Proof.
+  induction subst as [| [c o] r IH]; intros orig_z acc Hwo Hwa; simpl; [exact Hwa |].
+  apply IH; [exact Hwo |].
+  destruct (Z.leb_spec 0 o) as [Ho | _]; [| exact Hwa].
+  apply z_join_wf; [exact Hwa | apply z_inject_wf; [exact Ho | exact (z_find_wf c orig_z Hwo)]].
+Qed.
+
+Lemma z_revert_subst_wf : forall subst z,
+  wf_zone z -> wf_zone (z_revert_subst subst z).
+Proof.
+  intros subst z Hwz. exact (z_revert_subst_aux_wf subst z z Hwz Hwz).
+Qed.
+
+Lemma z_revert_subst_aux_mono : forall subst orig_z acc b p,
+  wf_zone orig_z ->
+  wf_zone acc ->
+  gamma_zone acc b p ->
+  gamma_zone (fold_left
+    (fun a q =>
+       let '(c, o) := q in
+       if 0 <=? o then z_join a (z_inject o (z_find c orig_z)) else a)
+    subst acc) b p.
+Proof.
+  induction subst as [| [c o] r IH]; intros orig_z acc b p Hwo Hwa Hg; simpl; [exact Hg |].
+  destruct (Z.leb_spec 0 o) as [Ho | _].
+  - assert (Hwi : wf_zone (z_inject o (z_find c orig_z)))
+      by (apply z_inject_wf; [exact Ho | exact (z_find_wf c orig_z Hwo)]).
+    apply IH; [exact Hwo | apply z_join_wf; assumption |].
+    apply z_join_sound; [exact Hwa | exact Hwi | left; exact Hg].
+  - exact (IH orig_z acc b p Hwo Hwa Hg).
+Qed.
+
+Lemma z_revert_subst_mono : forall subst z b p,
+  wf_zone z ->
+  gamma_zone z b p ->
+  gamma_zone (z_revert_subst subst z) b p.
+Proof.
+  intros subst z b p Hwz Hg. exact (z_revert_subst_aux_mono subst z z b p Hwz Hwz Hg).
+Qed.
+
+Lemma z_revert_subst_aux_mapped : forall subst orig_z acc c o p,
+  wf_zone orig_z ->
+  wf_zone acc ->
+  In (c, o) subst ->
+  0 <= o ->
+  gamma_zone orig_z c p ->
+  gamma_zone (fold_left
+    (fun a q =>
+       let '(c0, o0) := q in
+       if 0 <=? o0 then z_join a (z_inject o0 (z_find c0 orig_z)) else a)
+    subst acc) o p.
+Proof.
+  induction subst as [| [c0 o0] r IH]; intros orig_z acc c o p Hwo Hwa Hin Ho Hg;
+    simpl in *; [contradiction |].
+  destruct Hin as [Heq | Hin].
+  - inversion Heq; subst c0 o0.
+    assert (Hleb : (0 <=? o) = true) by (apply Z.leb_le; exact Ho).
+    rewrite Hleb.
+    assert (Hwi : wf_zone (z_inject o (z_find c orig_z)))
+      by (apply z_inject_wf; [exact Ho | exact (z_find_wf c orig_z Hwo)]).
+    apply z_revert_subst_aux_mono; [exact Hwo | apply z_join_wf; assumption |].
+    apply z_join_sound; [exact Hwa | exact Hwi | right].
+    apply z_inject_iff. split; [reflexivity | exact (z_find_sound c orig_z p Hg)].
+  - destruct (Z.leb_spec 0 o0) as [Ho0 | _].
+    + apply IH with (c := c); try assumption.
+      apply z_join_wf; [exact Hwa | apply z_inject_wf; [exact Ho0 | exact (z_find_wf c0 orig_z Hwo)]].
+    + exact (IH orig_z acc c o p Hwo Hwa Hin Ho Hg).
+Qed.
+
+Lemma z_revert_subst_mapped : forall subst z c o p,
+  wf_zone z ->
+  In (c, o) subst ->
+  0 <= o ->
+  gamma_zone z c p ->
+  gamma_zone (z_revert_subst subst z) o p.
+Proof.
+  intros subst z c o p Hwz Hin Ho Hg.
+  exact (z_revert_subst_aux_mapped subst z z c o p Hwz Hwz Hin Ho Hg).
+Qed.
+
+(** Renaming-aware recursive [start_call]: kills every base involved in the
+    recursion substitution ([subst], [(orig, copy)] pairs) and [withdrawal]
+    in [CallISCaller] mode, and starts from [eqs_empty] in [CallISFormals]
+    and [CallISEmpty] modes (no formal equalities across recursion). *)
+Definition eqd_start_recursive_call (mode : call_init_mode)
+  (subst : list (base_id * base_id)) (withdrawal : list base_id)
+  (s : eq_domain_state) : eq_domain_state :=
+  let rec_zone := z_add_all_bits (map fst subst ++ map snd subst ++ withdrawal) z_bottom in
+  match mode with
+  | CallISCaller =>
+      let s_killed := eqd_leave_scope rec_zone s in
+      mk_eq_domain_state (eds_eqs s_killed) (eds_deps s_killed) z_bottom
+  | CallISFormals | CallISEmpty =>
+      mk_eq_domain_state eqs_empty (eds_deps s) z_bottom
+  end.
+
+Theorem eqd_start_recursive_call_wf : forall mode subst withdrawal s,
+  wf_eq_domain_state s ->
+  wf_eq_domain_state (eqd_start_recursive_call mode subst withdrawal s).
+Proof.
+  intros mode subst withdrawal s Hwfs.
+  unfold eqd_start_recursive_call.
+  set (rz := z_add_all_bits (map fst subst ++ map snd subst ++ withdrawal) z_bottom).
+  assert (Hwrz : wf_zone rz) by (apply z_add_all_bits_wf; exact z_bottom_wf).
+  destruct mode.
+  - destruct (eqd_leave_scope_wf rz s Hwfs Hwrz) as [He [Hd _]].
+    split; [exact He | split; [exact Hd | exact z_bottom_wf]].
+  - destruct Hwfs as [_ [Hd _]].
+    split; [exact eqs_empty_wf | split; [exact Hd | exact z_bottom_wf]].
+  - destruct Hwfs as [_ [Hd _]].
+    split; [exact eqs_empty_wf | split; [exact Hd | exact z_bottom_wf]].
+Qed.
+
+Theorem eqd_start_recursive_call_sound : forall mode subst withdrawal s st_pre st_callee,
+  wf_eq_domain_state s ->
+  gamma_eq_domain s st_pre ->
+  dep_map_sound (eds_deps s) st_callee ->
+  Forall (fun p => 0 <= fst p /\ 0 <= snd p) subst ->
+  Forall (fun w => 0 <= w) withdrawal ->
+  (forall b p,
+     ~ In b (map fst subst) ->
+     ~ In b (map snd subst) ->
+     ~ In b withdrawal ->
+     st_pre b p = st_callee b p) ->
+  gamma_eq_domain (eqd_start_recursive_call mode subst withdrawal s) st_callee.
+Proof.
+  intros mode subst withdrawal s st_pre st_callee Hwfs Hgs Hds Hsub Hw Hagree.
+  unfold eqd_start_recursive_call.
+  set (rz := z_add_all_bits (map fst subst ++ map snd subst ++ withdrawal) z_bottom).
+  assert (Hwrz : wf_zone rz) by (apply z_add_all_bits_wf; exact z_bottom_wf).
+  destruct mode.
+  - assert (Hco : cstate_agree_outside rz st_pre st_callee).
+    { intros b p Hnrz. apply Hagree; intro Hin.
+      - apply in_map_iff in Hin as [[o c] [Hb Hin]]. simpl in Hb. subst o.
+        rewrite Forall_forall in Hsub. destruct (Hsub (b, c) Hin) as [Hb0 _].
+        apply Hnrz. apply z_add_all_bits_in; [exact z_bottom_wf | | exact Hb0].
+        apply in_or_app. left. apply in_map_iff. exists (b, c). auto.
+      - apply in_map_iff in Hin as [[o c] [Hb Hin]]. simpl in Hb. subst c.
+        rewrite Forall_forall in Hsub. destruct (Hsub (o, b) Hin) as [_ Hb0].
+        apply Hnrz. apply z_add_all_bits_in; [exact z_bottom_wf | | exact Hb0].
+        apply in_or_app. right. apply in_or_app. left. apply in_map_iff. exists (o, b). auto.
+      - rewrite Forall_forall in Hw. pose proof (Hw b Hin) as Hb0.
+        apply Hnrz. apply z_add_all_bits_in; [exact z_bottom_wf | | exact Hb0].
+        apply in_or_app. right. apply in_or_app. right. exact Hin. }
+    pose proof (eqd_leave_scope_sound rz s st_pre st_callee Hwfs Hwrz Hgs Hds Hco) as [Hge Hdm].
+    split; [exact Hge | exact Hdm].
+  - split; [exact (eqs_empty_sound st_callee) | exact Hds].
+  - split; [exact (eqs_empty_sound st_callee) | exact Hds].
+Qed.
+
+(** Renaming-aware recursive [finalize_call] (fixes GH #181):
+    [subst] is Eva's reverted substitution (pairs [(copy, orig)]), and
+    [withdrawal] are the non-address-taken caller locals/formals.
+    1. Kills callee equalities referencing [copies], [origs], or [withdrawal]
+       in [post] (since those bases revert to the caller's frame on return).
+    2. Translates [eds_modified post] back from copy bases to original caller
+       bases via [z_revert_subst] (and covers copy bases), so caller equalities
+       on caller variables mutated through pointers during recursion are
+       properly invalidated by [eqd_finalize_call]. *)
+Definition eqd_finalize_recursive_call (mode : call_init_mode)
+  (subst : list (base_id * base_id)) (withdrawal : list base_id)
+  (pre post : eq_domain_state) : eq_domain_state :=
+  let post_rec_zone := z_add_all_bits (map fst subst ++ map snd subst ++ withdrawal) z_bottom in
+  let post_eqs := eqs_kill_zone (eds_deps post) post_rec_zone (eds_eqs post) in
+  let mod_reverted := z_add_all_bits (map fst subst) (z_revert_subst subst (eds_modified post)) in
+  let post_reverted := mk_eq_domain_state post_eqs (eds_deps post) mod_reverted in
+  eqd_finalize_call mode pre post_reverted.
+
+Theorem eqd_finalize_recursive_call_wf : forall mode subst withdrawal pre post,
+  wf_eq_domain_state pre ->
+  wf_eq_domain_state post ->
+  wf_eq_domain_state (eqd_finalize_recursive_call mode subst withdrawal pre post).
+Proof.
+  intros mode subst withdrawal pre post Hpre [Hqe [Hqd Hqm]].
+  unfold eqd_finalize_recursive_call.
+  apply eqd_finalize_call_wf; [exact Hpre |].
+  split; [exact (eqs_kill_zone_wf _ _ _ Hqe) |].
+  split; [exact Hqd |].
+  apply z_add_all_bits_wf. apply z_revert_subst_wf. exact Hqm.
+Qed.
+
+Theorem eqd_finalize_recursive_call_sound :
+  forall mode subst withdrawal pre post st_pre st_callee_in st_callee_out st_final,
+    wf_eq_domain_state pre ->
+    wf_eq_domain_state post ->
+    gamma_eq_domain pre st_pre ->
+    gamma_eq_domain post st_callee_out ->
+    dep_map_sound (eds_deps post) st_final ->
+    cstate_agree_outside (eds_modified post) st_callee_in st_callee_out ->
+    Forall (fun p => 0 <= fst p /\ 0 <= snd p) subst ->
+    Forall (fun w => 0 <= w) withdrawal ->
+    (forall c o p, In (c, o) subst -> st_callee_in c p = st_pre o p) ->
+    (forall b p,
+       ~ In b (map fst subst) ->
+       ~ In b (map snd subst) ->
+       ~ In b withdrawal ->
+       st_callee_in b p = st_pre b p) ->
+    (forall c o p, In (c, o) subst -> st_final o p = st_callee_out c p) ->
+    (forall w p, In w withdrawal -> ~ In w (map snd subst) -> st_final w p = st_pre w p) ->
+    (forall b p,
+       ~ In b (map fst subst) ->
+       ~ In b (map snd subst) ->
+       ~ In b withdrawal ->
+       st_final b p = st_callee_out b p) ->
+    gamma_eq_domain (eqd_finalize_recursive_call mode subst withdrawal pre post) st_final.
+Proof.
+  intros mode subst withdrawal pre post st_pre st_callee_in st_callee_out st_final
+    Hpre Hpost Hgpre Hgpost Hdm_final Hcallee Hsub Hw
+    Hin_sub Hin_oth Hout_sub Hout_w Hout_oth.
+  unfold eqd_finalize_recursive_call.
+  set (prz := z_add_all_bits (map fst subst ++ map snd subst ++ withdrawal) z_bottom).
+  set (mrev := z_add_all_bits (map fst subst) (z_revert_subst subst (eds_modified post))).
+  set (post_rev := mk_eq_domain_state (eqs_kill_zone (eds_deps post) prz (eds_eqs post))
+                     (eds_deps post) mrev).
+  destruct Hpost as [Hqe [Hqd Hqm]].
+  assert (Hwprz : wf_zone prz) by (apply z_add_all_bits_wf; exact z_bottom_wf).
+  assert (Hwmrev0 : wf_zone (z_revert_subst subst (eds_modified post)))
+    by (apply z_revert_subst_wf; exact Hqm).
+  assert (Hwmrev : wf_zone mrev) by (apply z_add_all_bits_wf; exact Hwmrev0).
+  assert (Hwf_pr : wf_eq_domain_state post_rev).
+  { split; [exact (eqs_kill_zone_wf _ _ _ Hqe) | split; [exact Hqd | exact Hwmrev]]. }
+  assert (Hpost_agree : cstate_agree_outside prz st_callee_out st_final).
+  { intros b p Hnprz. symmetry. apply Hout_oth; intro Hin.
+    - apply in_map_iff in Hin as [[c o] [Hb Hin]]. simpl in Hb. subst c.
+      rewrite Forall_forall in Hsub. destruct (Hsub (b, o) Hin) as [Hb0 _].
+      apply Hnprz. apply z_add_all_bits_in; [exact z_bottom_wf | | exact Hb0].
+      apply in_or_app. left. apply in_map_iff. exists (b, o). auto.
+    - apply in_map_iff in Hin as [[c o] [Hb Hin]]. simpl in Hb. subst o.
+      rewrite Forall_forall in Hsub. destruct (Hsub (c, b) Hin) as [_ Hb0].
+      apply Hnprz. apply z_add_all_bits_in; [exact z_bottom_wf | | exact Hb0].
+      apply in_or_app. right. apply in_or_app. left. apply in_map_iff. exists (c, b). auto.
+    - rewrite Forall_forall in Hw. pose proof (Hw b Hin) as Hb0.
+      apply Hnprz. apply z_add_all_bits_in; [exact z_bottom_wf | | exact Hb0].
+      apply in_or_app. right. apply in_or_app. right. exact Hin. }
+  assert (Hg_pr : gamma_eq_domain post_rev st_final).
+  { destruct Hgpost as [Hgpe Hdm_out].
+    split; [exact (eqs_kill_zone_sound (eds_deps post) prz st_callee_out st_final
+                     (eds_eqs post) Hqd Hwprz Hdm_out Hpost_agree Hgpe)
+           | exact Hdm_final]. }
+  assert (Hpre_agree : cstate_agree_outside mrev st_pre st_final).
+  { intros b p Hnmrev.
+    destruct (existsb (Z.eqb b) (map fst subst)) eqn:Efst.
+    - exfalso. apply existsb_eqb_iff in Efst.
+      apply in_map_iff in Efst as [[c o] [Hb Hin]]. simpl in Hb. subst c.
+      rewrite Forall_forall in Hsub. destruct (Hsub (b, o) Hin) as [Hb0 _].
+      apply Hnmrev. apply z_add_all_bits_in; [exact Hwmrev0 | | exact Hb0].
+      apply in_map_iff. exists (b, o). auto.
+    - destruct (existsb (Z.eqb b) (map snd subst)) eqn:Esnd.
+      + apply existsb_eqb_iff in Esnd.
+        apply in_map_iff in Esnd as [[c o] [Hb Hin]]. simpl in Hb. subst o.
+        rewrite Forall_forall in Hsub. destruct (Hsub (c, b) Hin) as [_ Hb0].
+        rewrite (Hout_sub c b p Hin), <- (Hin_sub c b p Hin).
+        apply Hcallee. intro Hmod.
+        apply Hnmrev. apply z_add_all_bits_mono; [exact Hwmrev0 |].
+        exact (z_revert_subst_mapped subst (eds_modified post) c b p Hqm Hin Hb0 Hmod).
+      + destruct (existsb (Z.eqb b) withdrawal) eqn:Ew.
+        * apply existsb_eqb_iff in Ew.
+          apply existsb_eqb_false in Esnd.
+          symmetry. exact (Hout_w b p Ew Esnd).
+        * apply existsb_eqb_false in Efst, Esnd, Ew.
+          rewrite (Hout_oth b p Efst Esnd Ew), <- (Hin_oth b p Efst Esnd Ew).
+          apply Hcallee. intro Hmod.
+          apply Hnmrev. apply z_add_all_bits_mono; [exact Hwmrev0 |].
+          exact (z_revert_subst_mono subst (eds_modified post) b p Hqm Hmod). }
+  exact (eqd_finalize_call_sound mode pre post_rev st_pre st_final
+           Hpre Hwf_pr Hgpre Hg_pr Hpre_agree).
+Qed.
+
+(** Mem_exec [relate]: returns empty when the state carries no equalities,
+    and [BSTop] otherwise (soundly covering every base referenced by any
+    equality class). *)
+Definition eqd_relate (s : eq_domain_state) : base_set :=
+  if eqs_is_empty (eds_eqs s) then CvalTypes.BSFin [] else CvalTypes.BSTop.
+
+Theorem eqd_relate_wf : forall s,
+  wf_bs (eqd_relate s).
+Proof.
+  intros s. unfold eqd_relate.
+  destruct (eqs_is_empty (eds_eqs s)); [split; [exact I | constructor] | exact I].
+Qed.
+
+Theorem eqd_relate_sound : forall s c e b p,
+  wf_eq_domain_state s ->
+  In c (eds_eqs s) ->
+  In e c ->
+  gamma_zone (expr_deps (eds_deps s) e) b p ->
+  bs_mem b (eqd_relate s).
+Proof.
+  intros s c e b p [_ [Hwdm _]] Hcs Hec Hg.
+  unfold eqd_relate.
+  destruct (eqs_is_empty (eds_eqs s)) eqn:E.
+  - apply eqs_is_empty_iff in E. rewrite E in Hcs. contradiction.
+  - exact (gamma_zone_nonneg _ b p (expr_deps_wf _ e Hwdm) Hg).
+Qed.
+
+(** ========================================================================= *)
+(** Section 5: Upstream Frama-C 34.0~beta buggy models (Bugs 1-4 + GH #181)   *)
 (** ========================================================================= *)
 
 (** Helper: syntactic check for [EAddrOf _]. *)
@@ -1049,3 +1417,14 @@ Definition eqs_choose_upstream (s : eq_domain_state) : option eq_class :=
       | [] => None
       end
   end.
+
+(** GH #181 upstream model: [Equality_domain.finalize_call]
+    ([equality_domain.ml:480-515]) ignores [Eval.recursion.substitution] and
+    [Eval.recursion.withdrawal], concatenating [pre] and [post] directly.
+    A callee write into a caller variable through a pointer lands in
+    [eds_modified post] under the renamed copy base and fails to invalidate
+    caller equalities on the original base. *)
+Definition eqd_finalize_recursive_call_upstream (mode : call_init_mode)
+  (_subst : list (base_id * base_id)) (_withdrawal : list base_id)
+  (pre post : eq_domain_state) : eq_domain_state :=
+  eqd_finalize_call mode pre post.

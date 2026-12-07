@@ -47,11 +47,10 @@ Their full boundary tables are in their `NOTES.md` files (section (a)). The poin
 - **verified-equality.**
   - Expressions are translated to the core's `sym_expr`. Float constants are keyed by their IEEE-754 bit pattern, which is the fix of #117. The native `Hcexprs` is not used.
   - **Unproved assumption:** two Eva expressions with the same key have the same concrete value. It holds by construction of the translation: constants are bit-exact, lvalue keys carry the read type, and addresses are bit-level arithmetic.
-  - **Unverified fallback:** the recursion-substitution step of `finalize_call`, which kills the caller frame's renamed and withdrawn variables in `pre`. It is the fix for issue [#181](https://github.com/Harvester57/Frama-C-verification/issues/181).
-  - `relate` returns top on states with equalities, which disables the Mem_exec cache for them (sound).
+  - Recursive `start_call`, recursive `finalize_call` (renaming-aware substitution and withdrawal, which fixes [#181](https://github.com/Harvester57/Frama-C-verification/issues/181) and is backed by `api_eqd_start_recursive_call_sound` / `api_eqd_finalize_recursive_call_sound` and `refute_recursive_subst_finalize`), and `relate` (`api_eqd_relate`) are computed by `Equality_core`.
 - **verified-taint.**
   - Zones are converted with the core's `insert_itv`/`api_z_add`. Unrepresentable zones over-approximate (top when added or tested, bottom when removed).
-  - **Unverified fallback:** the recursion handling that fixes #33. It is adapter sequencing of core operations: withdrawal restore with `filter` then `reuse`, whole-base renaming, and argument redirection. No core theorem covers it.
+  - Recursive `start_call` (simultaneous pre-rename argument/callee evaluation + bit-exact base renaming) and recursive `finalize_call` (copy-to-original renaming + non-address-taken `withdrawal` restore), which eliminate all four witnesses of #33, are computed by `Taint_core` (`api_mt_start_recursive_call`, `api_mt_finalize_recursive_call`) and backed by two-execution non-interference soundness theorems (`api_mt_start_recursive_call_sound`, `api_mt_finalize_recursive_call_sound`). Multi-state auto-taint for buffer-writing functions (#47) delegates directly to `api_mt_auto_taint_buf`.
   - `-eva-secure-flow` does not auto-enable the verified domain (native `taint` still does).
 - **verified-symbolic-locs.**
   - Bases are interned positively.

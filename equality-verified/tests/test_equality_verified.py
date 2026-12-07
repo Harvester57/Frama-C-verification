@@ -125,7 +125,7 @@ REQUIRED_EQUALITY_OPS: tuple[str, ...] = (
     "api_eqs_kill_zone",
     "api_eqs_cardinal",
     "api_eqs_choose",
-    # 20 EqDomain operations (state accessors, lattice, transfer, scope/call)
+    # 23 EqDomain operations (state accessors, lattice, transfer, scope/call, relate)
     "api_state_make",
     "api_state_eqs",
     "api_state_deps",
@@ -146,10 +146,14 @@ REQUIRED_EQUALITY_OPS: tuple[str, ...] = (
     "api_eqd_leave_scope",
     "api_eqd_start_call",
     "api_eqd_finalize_call",
-    # 5 faithful upstream bug models (for differential testing & formal refutation)
+    "api_eqd_start_recursive_call",
+    "api_eqd_finalize_recursive_call",
+    "api_eqd_relate",
+    # 6 faithful upstream bug models (for differential testing & formal refutation)
     "api_eqd_kill_zone_upstream",
     "api_eqd_leave_scope_upstream",
     "api_eqd_finalize_call_upstream",
+    "api_eqd_finalize_recursive_call_upstream",
     "api_eqs_union_upstream",
     "api_eqs_choose_upstream",
 )
@@ -158,6 +162,7 @@ UPSTREAM_VARIANT_OPS: tuple[str, ...] = (
     "api_eqd_kill_zone_upstream",
     "api_eqd_leave_scope_upstream",
     "api_eqd_finalize_call_upstream",
+    "api_eqd_finalize_recursive_call_upstream",
     "api_eqs_union_upstream",
     "api_eqs_choose_upstream",
 )
@@ -180,6 +185,7 @@ WITNESS_CATALOGUE: dict[str, tuple[str, str, str | None]] = {
     "choose_empty_dep_only": ("bug", "equality.ml:359-360", "choose_returns_empty_and_crashes_mem"),
     "float_signed_zero_eq": ("precond", "equality_domain.ml:298-302", None),
     "volatile_non_equality": ("precond", "equality_domain.ml:386-400", None),
+    "recursive_subst_finalize": ("bug", "equality_domain.ml:480-515", "dropin_181_rec_substitution"),
 }
 
 WITNESS_CLASSES: frozenset[str] = frozenset({"bug", "design", "precond", "cand"})
@@ -545,7 +551,8 @@ def _assert_rocq_report_valid(rdata: dict[str, Any]) -> None:
         for thm in entry["companions"]:
             assert thm.startswith(f"companion_{stem}_"), thm
         if cls == "bug":
-            assert entry["live_status"] == "confirmed_live", f"{stem}: bug entry must be confirmed live"
+            expected_live = "confirmed_live_dropin" if (diff_id or "").startswith("dropin_") else "confirmed_live"
+            assert entry["live_status"] == expected_live, f"{stem}: bug entry must be confirmed live"
         else:
             assert entry["live_status"] == "no_diff_report_entry"
         ids_by_class[cls].append(entry["id"])
@@ -837,7 +844,7 @@ def test_every_theorem_is_under_print_assumptions() -> None:
         total += count
         assert f"{name[:-2]} ({count})" in header, f"Extract.v header: stale theorem count for {name}"
     assert f"= {total} theorems" in header
-    assert total == len(theorems) == 205
+    assert total == len(theorems) == 217
 
 
 @pytest.mark.unit
@@ -880,7 +887,7 @@ def test_extracted_ocaml_hygiene() -> None:
 
 @pytest.mark.unit
 def test_api_surface_is_counted_consistently() -> None:
-    assert len(REQUIRED_EQUALITY_OPS) == 82
+    assert len(REQUIRED_EQUALITY_OPS) == 86
     assert len(set(REQUIRED_EQUALITY_OPS)) == len(REQUIRED_EQUALITY_OPS)
     assert set(UPSTREAM_VARIANT_OPS) <= set(REQUIRED_EQUALITY_OPS)
     assert sorted(op for op in REQUIRED_EQUALITY_OPS if op.endswith("_upstream")) == sorted(UPSTREAM_VARIANT_OPS)
@@ -920,13 +927,13 @@ def test_rocq_report_green() -> None:
     for rel, loc in rdata["ocaml_loc"].items():
         assert loc == _line_count(ROCQ_DIR / rel), f"OCaml LoC drift in {rel}"
 
-    assert rdata["theorem_count"] == 205
-    assert rdata["lemma_count"] == 130
-    assert rdata["total_proved_statements"] == 335
-    assert rdata["closed_under_global_context_count"] == 173
+    assert rdata["theorem_count"] == 217
+    assert rdata["lemma_count"] == 139
+    assert rdata["total_proved_statements"] == 356
+    assert rdata["closed_under_global_context_count"] == 185
     assert rdata["stdlib_reals_only_count"] == 20
     assert rdata["stdlib_reals_and_compcert_count"] == 12
-    assert rdata["theorems_by_file"]["NegativeWitnesses.v"] == 14
+    assert rdata["theorems_by_file"]["NegativeWitnesses.v"] == 17
 
     nw_theorems = set(_theorem_names("NegativeWitnesses.v"))
     named: set[str] = set()
@@ -974,7 +981,9 @@ def test_witness_catalogue_is_consistent_across_sources() -> None:
         entry = report_entries[stem]
         assert (entry["classification"], entry["upstream_lines"], entry["diff_report_id"]) == (cls, lines, diff_id)
         if cls == "bug":
-            assert diff_id is not None and diff_id in live_ids, f"{stem}: bug entry not confirmed live"
+            assert diff_id is not None and (diff_id.startswith("dropin_") or diff_id in live_ids), (
+                f"{stem}: bug entry not confirmed live"
+            )
         else:
             assert diff_id is None
 

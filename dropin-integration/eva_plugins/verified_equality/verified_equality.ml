@@ -705,16 +705,16 @@ struct
       end
     | _ -> `Value state
 
+  let subst_of (r : Eval.recursion) =
+    List.map (fun (a, b) -> (G.zid_of_varinfo a, G.zid_of_varinfo b)) r.Eval.substitution
+
   let start_call ~pos:_ (call : (_, _) Eval.call) recursion valuation state =
+    let mode = call_init_state call.Eval.kf in
     match recursion with
     | Some (r : Eval.recursion) ->
-      (* As the native domain: no equality from the formals of a recursive
-         call; the substituted and withdrawn variables leave the scope (core
-         [leave_scope], which keeps the modified zone). *)
-      let vars = List.map fst r.Eval.substitution @ r.Eval.withdrawal in
-      `Value (C.api_eqd_leave_scope (zone_of_vars vars) state)
+      let withdrawal = G.zids_of_hptset r.Eval.base_withdrawal in
+      `Value (C.api_eqd_start_recursive_call mode (subst_of r) withdrawal state)
     | None ->
-      let mode = call_init_state call.Eval.kf in
       let formals, state =
         match mode with
         | C.CallISEmpty -> [], state
@@ -722,23 +722,13 @@ struct
       in
       `Value (C.api_eqd_start_call mode formals state)
 
-  (* Recursive calls: Eva renames the caller frame's variables (first
-     components of [substitution]) for the duration of the call, so the
-     callee's writes into the caller frame through pointers are recorded in
-     the modified zone under the renamed bases and would not kill the
-     caller's equalities in [pre]. The core models no substitution: the
-     adapter kills, in [pre], every substituted or withdrawn variable of the
-     caller frame (core kill, sound fallback) before the core's
-     [finalize_call]. *)
   let finalize_call ~pos:_ (call : (_, _) Eval.call) recursion ~pre ~post =
-    let pre =
-      match recursion with
-      | None -> pre
-      | Some (r : Eval.recursion) ->
-        let vars = List.map fst r.Eval.substitution @ r.Eval.withdrawal in
-        C.api_eqd_kill_zone C.KModified (zone_of_vars vars) pre
-    in
-    `Value (C.api_eqd_finalize_call (call_init_state call.Eval.kf) pre post)
+    let mode = call_init_state call.Eval.kf in
+    match recursion with
+    | None -> `Value (C.api_eqd_finalize_call mode pre post)
+    | Some (r : Eval.recursion) ->
+      let withdrawal = G.zids_of_hptset r.Eval.base_withdrawal in
+      `Value (C.api_eqd_finalize_recursive_call mode (subst_of r) withdrawal pre post)
 
   let show_expr _valuation state fmt expr =
     match translate_exp expr with
@@ -759,13 +749,15 @@ struct
   let initialize_variable _ _ ~initialized:_ _ state = state
   let initialize_variable_using_type _ _ state = state
 
-  (* Mem_exec. The core has no [relate]: any non-empty state relates every
-     base (sound, disables the cache for such states). [filter] and [reuse]
-     are the identity and [previous_output] of Domain_builder.Complete, as in
-     the native domain; [overwrite] is a core kill. *)
+  (* Mem_exec. [relate] is computed by the core ([api_eqd_relate]: empty when
+     no equalities are tracked, top otherwise). [filter] and [reuse] are the
+     identity and [previous_output] of Domain_builder.Complete, as in the
+     native domain; [overwrite] is a core kill. *)
   let relate _bases state =
-    if C.api_eqs_is_empty state.C.eds_eqs then Base.SetLattice.empty
-    else Base.SetLattice.top
+    match C.api_eqd_relate state with
+    | C.BSTop -> Base.SetLattice.top
+    | C.BSFin [] -> Base.SetLattice.empty
+    | C.BSFin _ -> Base.SetLattice.top
 
   let overwrite bases ~on:state ~by:_ = kill C.KModified (Memory_zone.of_bases bases) state
 end

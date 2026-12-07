@@ -176,6 +176,17 @@ Definition api_ts_start_call (postdom : stmt_id -> stmt_id -> bool) (call_stmt :
   TaintDomain.ts_start_call postdom call_stmt callee_zone args st.
 Definition api_ts_finalize_call (pre post : single_taint_state) : single_taint_state :=
   TaintDomain.ts_finalize_call pre post.
+Definition api_ts_rename_bases (subst : list (base_id * base_id))
+  (st : single_taint_state) : single_taint_state :=
+  TaintDomain.ts_rename_bases subst st.
+Definition api_ts_start_recursive_call (postdom : stmt_id -> stmt_id -> bool)
+  (call_stmt : stmt_id) (callee_zone : zone)
+  (subst : list (base_id * base_id)) (args : list (zone * TaintDomain.deps))
+  (st : single_taint_state) : single_taint_state :=
+  TaintDomain.ts_start_recursive_call postdom call_stmt callee_zone subst args st.
+Definition api_ts_finalize_recursive_call (subst : list (base_id * base_id))
+  (withdrawal : list base_id) (pre post : single_taint_state) : single_taint_state :=
+  TaintDomain.ts_finalize_recursive_call subst withdrawal pre post.
 Definition api_mt_assign (postdom : stmt_id -> stmt_id -> bool) (cur_stmt : stmt_id)
   (lv : TaintDomain.lval_info) (exp_deps : TaintDomain.deps)
   (st : multi_taint_state) : multi_taint_state :=
@@ -189,6 +200,14 @@ Definition api_mt_start_call (postdom : stmt_id -> stmt_id -> bool) (call_stmt :
   TaintDomain.mt_start_call postdom call_stmt callee_zone args st.
 Definition api_mt_finalize_call (pre post : multi_taint_state) : multi_taint_state :=
   TaintDomain.mt_finalize_call pre post.
+Definition api_mt_start_recursive_call (postdom : stmt_id -> stmt_id -> bool)
+  (call_stmt : stmt_id) (callee_zone : zone)
+  (subst : list (base_id * base_id)) (args : list (zone * TaintDomain.deps))
+  (st : multi_taint_state) : multi_taint_state :=
+  TaintDomain.mt_start_recursive_call postdom call_stmt callee_zone subst args st.
+Definition api_mt_finalize_recursive_call (subst : list (base_id * base_id))
+  (withdrawal : list base_id) (pre post : multi_taint_state) : multi_taint_state :=
+  TaintDomain.mt_finalize_recursive_call subst withdrawal pre post.
 Definition api_mt_enter_scope (secure_flow : bool) (private_zones : list zone)
   (st : multi_taint_state) : multi_taint_state :=
   TaintDomain.mt_enter_scope secure_flow private_zones st.
@@ -218,6 +237,9 @@ Definition api_mt_logic_assign (from_zones : list zone) (lhs_indirect dst_zone :
 Definition api_ts_auto_taint_buf (env : model_env) (buf_base : base_id)
   (st : single_taint_state) : single_taint_state :=
   TaintDomain.ts_auto_taint_buf env buf_base st.
+Definition api_mt_auto_taint_buf (env : model_env) (ns : taint_ns)
+  (buf_bases : list base_id) (st : multi_taint_state) : multi_taint_state :=
+  TaintDomain.mt_auto_taint_buf env ns buf_bases st.
 
 (** ========================================================================= *)
 (** Faithful upstream models for Part E differential testing (6 operations)   *)
@@ -243,8 +265,8 @@ Definition api_ts_auto_taint_buf_upstream (buf_base : base_id)
   TaintDomain.ts_auto_taint_buf_upstream buf_base st.
 
 (** Single source of truth for the number of exported operations
-    (5 + 11 + 17 + 13 + 12 + 22 + 6 = 86). *)
-Definition api_exported_ops : Z := 86.
+    (5 + 11 + 17 + 13 + 12 + 28 + 6 = 92). *)
+Definition api_exported_ops : Z := 92.
 
 (** ========================================================================= *)
 (** API-level soundness re-exports                                            *)
@@ -324,3 +346,81 @@ Theorem api_ts_auto_taint_buf_covers : forall env buf_base st p sz,
   0 <= p < sz ->
   gamma_zone (ts_data (api_ts_auto_taint_buf env buf_base st)) buf_base p.
 Proof. exact TaintDomain.ts_auto_taint_buf_covers. Qed.
+
+Theorem api_mt_start_recursive_call_sound :
+  forall Val env ns postdom call_stmt callee_zone subst args st
+    (m1 m2 m1_ren m2_ren m1' m2' : base_id -> Z -> Val) cd cd',
+    wf_multi st ->
+    wf_zone callee_zone ->
+    Forall (fun p => 0 <= fst p /\ 0 <= snd p) subst ->
+    Forall (fun a => wf_zone (fst a) /\ TaintDomain.wf_deps (snd a)) args ->
+    gamma_multi_rel env ns st m1 m2 cd ->
+    (forall src dst p, In (src, dst) subst -> LmapBitwise.in_range env dst p ->
+       LmapBitwise.in_range env src p /\ m1_ren dst p = m1 src p /\ m2_ren dst p = m2 src p) ->
+    (forall b p, 0 <= b -> LmapBitwise.in_range env b p ->
+       In b (map fst subst) -> ~ In b (map snd subst) -> m1_ren b p = m2_ren b p) ->
+    (forall b p, 0 <= b -> LmapBitwise.in_range env b p ->
+       ~ In b (map fst subst) -> ~ In b (map snd subst) ->
+       m1_ren b p = m1 b p /\ m2_ren b p = m2 b p) ->
+    (match st with
+     | MTTop => True
+     | MTMap m =>
+         cd' = true ->
+         ts_tainted_call (mt_find_or_empty ns m) = true \/
+         (exists s, In s (ts_assumes (mt_find_or_empty ns m)) /\ postdom call_stmt s = false) \/
+         (exists b p, 0 <= b /\ LmapBitwise.in_range env b p /\ gamma_zone callee_zone b p /\ m1 b p <> m2 b p)
+     end) ->
+    (forall b p, 0 <= b -> LmapBitwise.in_range env b p ->
+       ((forall fz d, In (fz, d) args -> ~ gamma_zone fz b p) /\
+        m1' b p = m1_ren b p /\ m2' b p = m2_ren b p) \/
+       (exists fz d,
+          In (fz, d) args /\
+          gamma_zone fz b p /\
+          (forall fz' d', In (fz', d') args -> gamma_zone fz' b p -> d' = d) /\
+          (cd' = false ->
+           (forall b' p', 0 <= b' -> LmapBitwise.in_range env b' p' ->
+              (gamma_zone (TaintDomain.deps_data d) b' p' \/
+               gamma_zone (TaintDomain.deps_indirect d) b' p') ->
+              m1 b' p' = m2 b' p') ->
+           m1' b p = m2' b p))) ->
+    gamma_multi_rel env ns (api_mt_start_recursive_call postdom call_stmt callee_zone subst args st)
+      m1' m2' cd'.
+Proof. exact TaintDomain.mt_start_recursive_call_sound. Qed.
+
+Theorem api_mt_finalize_recursive_call_sound :
+  forall Val env ns subst withdrawal pre post
+    (m1_pre m2_pre m1_post m2_post m1_final m2_final : base_id -> Z -> Val) cd_pre cd_final,
+    wf_multi pre -> wf_multi post ->
+    Forall (fun p => 0 <= fst p /\ 0 <= snd p) subst ->
+    gamma_multi_rel env ns pre m1_pre m2_pre cd_pre ->
+    gamma_multi_rel env ns post m1_post m2_post false ->
+    (match pre with
+     | MTTop => True
+     | MTMap m_pre => cd_final = true -> ts_is_in_tainted_scope (mt_find_or_empty ns m_pre) = true
+     end) ->
+    (forall w p, 0 <= w -> LmapBitwise.in_range env w p -> In w withdrawal ->
+       m1_final w p = m1_pre w p /\ m2_final w p = m2_pre w p) ->
+    (forall c o p, In (c, o) subst -> ~ In o withdrawal -> LmapBitwise.in_range env o p ->
+       LmapBitwise.in_range env c p /\ m1_final o p = m1_post c p /\ m2_final o p = m2_post c p) ->
+    (forall b p, 0 <= b -> LmapBitwise.in_range env b p ->
+       In b (map fst subst) -> ~ In b (map snd subst) -> ~ In b withdrawal ->
+       m1_final b p = m2_final b p) ->
+    (forall b p, 0 <= b -> LmapBitwise.in_range env b p ->
+       ~ In b (map fst subst) -> ~ In b (map snd subst) -> ~ In b withdrawal ->
+       m1_final b p = m1_post b p /\ m2_final b p = m2_post b p) ->
+    gamma_multi_rel env ns (api_mt_finalize_recursive_call subst withdrawal pre post)
+      m1_final m2_final cd_final.
+Proof. exact TaintDomain.mt_finalize_recursive_call_sound. Qed.
+
+Theorem api_mt_auto_taint_buf_covers : forall env ns buf_bases m b p sz,
+  wf_multi (MTMap m) ->
+  0 <= ns ->
+  In b buf_bases ->
+  0 <= b ->
+  size_from_validity (bi_validity (env b)) = Value sz ->
+  0 <= p < sz ->
+  match api_mt_auto_taint_buf env ns buf_bases (MTMap m) with
+  | MTTop => True
+  | MTMap m' => gamma_zone (ts_data (mt_find_or_empty ns m')) b p
+  end.
+Proof. exact TaintDomain.mt_auto_taint_buf_covers. Qed.

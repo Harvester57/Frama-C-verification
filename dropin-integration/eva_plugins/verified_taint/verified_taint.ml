@@ -463,24 +463,27 @@ let is_auto_taint_arg kf =
 let is_auto_taint_res kf =
   List.mem (Kernel_function.get_vi kf).Cil_types.vorig_name auto_taint_res_functions
 
-(* Fix of #47 lives here: the zone tainted for a pointed buffer is computed by
-   the core's [ts_auto_taint_buf] (the whole valid extent of every pointed
-   base), instead of native [sizeof_pointed] bits. *)
-let auto_buffer_zone (arg : (Precise_locs.precise_location, Cvalue.V.t) Eval.argument) =
+(* Fix of #47 lives in the core's [api_mt_auto_taint_buf], which taints the
+   full valid extent of every pointed buffer base (and falls back to top on
+   negative base IDs). Garbled pointer values taint [api_z_top]. *)
+type auto_target =
+  | AutoNone
+  | AutoTop
+  | AutoBases of Z.t list
+
+let join_auto_target a b =
+  match a, b with
+  | AutoTop, _ | _, AutoTop -> AutoTop
+  | AutoNone, x | x, AutoNone -> x
+  | AutoBases l1, AutoBases l2 -> AutoBases (l1 @ l2)
+
+let auto_buffer_target (arg : (Precise_locs.precise_location, Cvalue.V.t) Eval.argument) =
   match Eval.value_assigned arg.Eval.avalue with
-  | `Bottom -> C.api_z_bottom
+  | `Bottom -> AutoNone
   | `Value value ->
     match Addresses.Bits.of_bytes value with
-    | Addresses.Bits.Top _ -> C.api_z_top
-    | bits ->
-      List.fold_left
-        (fun acc b ->
-           let id = G.zid b in
-           if Z.lt id Z.zero then C.api_z_top
-           else
-             let ts = C.api_ts_auto_taint_buf model_env id C.api_ts_empty in
-             C.api_z_join acc ts.C.ts_data)
-        C.api_z_bottom (G.bases_of_bits bits)
+    | Addresses.Bits.Top _ -> AutoTop
+    | bits -> AutoBases (List.map G.zid (G.bases_of_bits bits))
 
 let get_formats_number s = List.length (String.split_on_char '%' s) - 1
 
@@ -500,12 +503,8 @@ let rec find_tainted_argument = function
     | Cil_types.TPtr _ | Cil_types.TArray _ -> Some arg
     | _ -> find_tainted_argument rest
 
-let zone_of_return = function
-  | Some vi -> over (Locations.enumerate_valid_bits Locations.Write (Locations.of_varinfo vi))
-  | None -> C.api_z_bottom
-
-(* The zone to taint in namespace "auto" after [call], or bottom. *)
-let auto_taint_zone (call : (Precise_locs.precise_location, Cvalue.V.t) Eval.call) =
+(* Target bases (or top) to taint in namespace "auto" after [call]. *)
+let auto_taint_target (call : (Precise_locs.precise_location, Cvalue.V.t) Eval.call) =
   match is_auto_taint_variadic call.Eval.kf with
   | Some pos ->
     begin
@@ -519,20 +518,31 @@ let auto_taint_zone (call : (Precise_locs.precise_location, Cvalue.V.t) Eval.cal
         begin
           match Globals.Vars.get_string_literal vi with
           | Cil_types.Str s ->
-            let zones = List.map auto_buffer_zone rest in
-            List.fold_left C.api_z_join C.api_z_bottom
-              (get_n_first zones (get_formats_number s))
-          | Cil_types.Wstr _ -> C.api_z_bottom
+            let targets = List.map auto_buffer_target rest in
+            List.fold_left join_auto_target AutoNone
+              (get_n_first targets (get_formats_number s))
+          | Cil_types.Wstr _ -> AutoNone
         end
-      | _ -> C.api_z_bottom
+      | _ -> AutoNone
     end
   | None ->
     if is_auto_taint_arg call.Eval.kf then
       match find_tainted_argument call.Eval.arguments with
-      | Some arg -> auto_buffer_zone arg
-      | None -> C.api_z_bottom
-    else if is_auto_taint_res call.Eval.kf then zone_of_return call.Eval.return
-    else C.api_z_bottom
+      | Some arg -> auto_buffer_target arg
+      | None -> AutoNone
+    else if is_auto_taint_res call.Eval.kf then
+      match call.Eval.return with
+      | Some vi -> AutoBases [ G.zid_of_varinfo vi ]
+      | None -> AutoNone
+    else AutoNone
+
+let apply_auto_taint call s =
+  let ns = ns_of_string auto_taint_namespace in
+  match auto_taint_target call with
+  | AutoNone -> s
+  | AutoTop -> C.api_mt_acsl_taint [ ns ] C.ATDirect C.api_z_top s
+  | AutoBases [] -> s
+  | AutoBases bases -> C.api_mt_auto_taint_buf model_env ns bases s
 
 (* ------------------------------------------------------------------------ *)
 (* Callee function-pointer zone (#44)                                       *)
@@ -578,65 +588,8 @@ let is_recursive kf =
     in
     n > 1
 
-(* Base substitution of a recursive call ([Eval.recursion.substitution]:
-   each pair (src, dst) asks the domain to replace src by dst). The core has
-   no renaming operation, so the adapter composes one from core operations,
-   at whole-base granularity: the namespaces in which any bit of src is data-
-   (resp. control-) tainted, as answered by [mt_taint_names_by_kind], taint
-   the whole of dst directly (resp. indirectly) through [mt_acsl_taint],
-   after both bases have been removed with [mt_remove_bases]. This
-   over-approximates the renamed state (never less taint on dst than src
-   had). On [MTTop] the state stays top. *)
-let rename_bases (pairs : (Cil_types.varinfo * Cil_types.varinfo) list) (s : state) =
-  List.fold_left
-    (fun s (src, dst) ->
-       let src = G.zid_of_varinfo src and dst = G.zid_of_varinfo dst in
-       let src_zone = C.api_z_of_bases model_env [ src ] in
-       let dst_zone = C.api_z_of_bases model_env [ dst ] in
-       match C.api_mt_taint_names_by_kind s src_zone with
-       | C.OTTop -> C.api_mt_top
-       | C.OTValue k ->
-         let s = C.api_mt_remove_bases [ src; dst ] s in
-         let s = C.api_mt_acsl_taint k.C.direct_taint_names C.ATDirect dst_zone s in
-         C.api_mt_acsl_taint k.C.indirect_taint_names C.ATIndirect dst_zone s)
-    s pairs
-
-(* Argument and callee dependencies of a recursive call are computed on the
-   caller's expressions, but the core evaluates them on the renamed state:
-   a dependency on a renamed original also depends on its copy, which holds
-   the caller's taint after [rename_bases]. *)
-let redirect (pairs : (Cil_types.varinfo * Cil_types.varinfo) list) (z : C.zone) =
-  List.fold_left
-    (fun z (src, dst) ->
-       let src_zone = C.api_z_of_bases model_env [ G.zid_of_varinfo src ] in
-       if C.api_z_intersects z src_zone
-       then C.api_z_join z (C.api_z_of_bases model_env [ G.zid_of_varinfo dst ])
-       else z)
-    z pairs
-
-(* The core binds formals in order ([ts_start_call] folds [ts_assign_aux]).
-   In a recursive call the formals are the same bases as the caller's
-   variables, so an argument that reads a formal bound by an earlier argument
-   would see the new binding instead of the caller's value. Such an argument
-   gets top dependencies (sound: they include the caller's zone). *)
-let recursive_arguments pairs (args : (C.zone * C.deps) list) =
-  let _, rev =
-    List.fold_left
-      (fun (bound, acc) (formal, (d : C.deps)) ->
-         let d =
-           { C.deps_data = redirect pairs d.C.deps_data;
-             deps_indirect = redirect pairs d.C.deps_indirect }
-         in
-         let d =
-           if C.api_z_intersects bound d.C.deps_data
-           || C.api_z_intersects bound d.C.deps_indirect
-           then { C.deps_data = C.api_z_top; deps_indirect = C.api_z_top }
-           else d
-         in
-         C.api_z_join bound formal, (formal, d) :: acc)
-      (C.api_z_bottom, []) args
-  in
-  List.rev rev
+let subst_of (r : Eval.recursion) =
+  List.map (fun (a, b) -> (G.zid_of_varinfo a, G.zid_of_varinfo b)) r.Eval.substitution
 
 (* ------------------------------------------------------------------------ *)
 (* Side channel for logic_assign: the indirect zone of the assigned term,   *)
@@ -700,15 +653,6 @@ module Domain = struct
 
   let start_call ~pos (call : (location, value) Eval.call)
       (recursion : Eval.recursion option) valuation state =
-    (* Recursive call: the caller's address-taken (or copied) variables of the
-       function are renamed to their copies; [withdrawal] variables are kept
-       (their stale taint only over-approximates the callee's uninitialized
-       locals) and restored from [pre] at [finalize_call]. *)
-    let state =
-      match recursion with
-      | Some r -> rename_bases r.Eval.substitution state
-      | None -> state
-    in
     let stmt = Position.Local.stmt pos in
     let to_loc = loc_of_lval valuation in
     let args =
@@ -719,32 +663,20 @@ module Domain = struct
         call.Eval.arguments
     in
     let fz = callee_zone valuation stmt in
-    let args, fz =
-      match recursion with
-      | None -> args, fz
-      | Some r -> recursive_arguments r.Eval.substitution args, redirect r.Eval.substitution fz
-    in
-    `Value (C.api_mt_start_call postdom (sid stmt) fz args state)
+    match recursion with
+    | None -> `Value (C.api_mt_start_call postdom (sid stmt) fz args state)
+    | Some r ->
+      `Value (C.api_mt_start_recursive_call postdom (sid stmt) fz (subst_of r) args state)
 
   let finalize_call ~pos:_ call (recursion : Eval.recursion option) ~pre ~post =
-    let post =
+    let s =
       match recursion with
-      | None -> post
+      | None -> C.api_mt_finalize_call pre post
       | Some r ->
-        (* [r] is the reverted recursion (copy -> original). Copies are
-           renamed back first, then the caller's own locals and formals of
-           the recursive function ([withdrawal]), which are not address-taken
-           and so cannot be changed by the callee, get their taint back from
-           [pre] through the core's Mem_exec [filter] and [reuse]. *)
-        let post = rename_bases r.Eval.substitution post in
-        let bases = ids_of_hptset r.Eval.base_withdrawal in
-        C.api_mt_reuse bases post (C.api_mt_filter bases pre)
+        let withdrawal = ids_of_hptset r.Eval.base_withdrawal in
+        C.api_mt_finalize_recursive_call (subst_of r) withdrawal pre post
     in
-    let s = C.api_mt_finalize_call pre post in
-    if auto_taint () then
-      let z = auto_taint_zone call in
-      `Value (C.api_mt_acsl_taint [ ns_of_string auto_taint_namespace ] C.ATDirect z s)
-    else `Value s
+    `Value (if auto_taint () then apply_auto_taint call s else s)
 
   let show_expr valuation state fmt exp =
     let to_loc = loc_of_lval valuation in

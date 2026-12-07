@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 45.778,
+  "build_time_seconds": 46.425,
   "equality_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -27,12 +27,12 @@
   "zarith_shim_sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/equality_core_rocq.ml": "d14780c6d4cefc583b91e40dbb88be7c8178788afab77d7a3cc525dea7400726",
-    "extracted/equality_core_rocq.mli": "50bffe4f3a60a2f313376e1ce95528e974f751d128cafd4e2948d4f2b019c4cb"
+    "extracted/equality_core_rocq.ml": "0ebda32b26f5f51d7938cd6dd8a1b7376c844c8f977e250432306d8393f21607",
+    "extracted/equality_core_rocq.mli": "1b897ff5f4498664492883334cbe6b11c619fc32848bd0e81a75a43619e63b41"
   },
-  "exported_operations_count": 82,
-  "assumptions_checked": 205,
-  "closed_under_global_context_count": 173,
+  "exported_operations_count": 86,
+  "assumptions_checked": 217,
+  "closed_under_global_context_count": 185,
   "stdlib_reals_only_count": 20,
   "stdlib_reals_and_compcert_count": 12,
   "allowed_stdlib_reals_axioms": [
@@ -66,12 +66,12 @@
       "reals_compcert": 0
     },
     "EqDomain.v": {
-      "closed": 40,
+      "closed": 46,
       "reals": 0,
       "reals_compcert": 0
     },
     "EqApi.v": {
-      "closed": 36,
+      "closed": 39,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -81,7 +81,7 @@
       "reals_compcert": 12
     },
     "NegativeWitnesses.v": {
-      "closed": 14,
+      "closed": 17,
       "reals": 0,
       "reals_compcert": 0
     }
@@ -201,6 +201,12 @@
     "EqDomain.eqd_start_call_sound",
     "EqDomain.eqd_finalize_call_wf",
     "EqDomain.eqd_finalize_call_sound",
+    "EqDomain.eqd_start_recursive_call_wf",
+    "EqDomain.eqd_start_recursive_call_sound",
+    "EqDomain.eqd_finalize_recursive_call_wf",
+    "EqDomain.eqd_finalize_recursive_call_sound",
+    "EqDomain.eqd_relate_wf",
+    "EqDomain.eqd_relate_sound",
     "EqApi.api_eq_pair_sound",
     "EqApi.api_eq_add_sound",
     "EqApi.api_eq_remove_sound",
@@ -237,6 +243,9 @@
     "EqApi.api_eqd_leave_scope_sound",
     "EqApi.api_eqd_start_call_sound",
     "EqApi.api_eqd_finalize_call_sound",
+    "EqApi.api_eqd_start_recursive_call_sound",
+    "EqApi.api_eqd_finalize_recursive_call_sound",
+    "EqApi.api_eqd_relate_sound",
     "EqCompCertBridge.val_to_cval_of_cval_to_val_ptr",
     "EqCompCertBridge.float_pos_zero_bits",
     "EqCompCertBridge.float_neg_zero_bits",
@@ -259,7 +268,10 @@
     "NegativeWitnesses.fixed_float_signed_zero_eq_satisfies_spec",
     "NegativeWitnesses.companion_float_signed_zero_eq_blocked_when_false",
     "NegativeWitnesses.fixed_volatile_non_equality_satisfies_spec",
-    "NegativeWitnesses.refute_volatile_non_equality"
+    "NegativeWitnesses.refute_volatile_non_equality",
+    "NegativeWitnesses.fixed_recursive_subst_finalize_satisfies_spec",
+    "NegativeWitnesses.refute_recursive_subst_finalize",
+    "NegativeWitnesses.companion_recursive_subst_finalize_both_addr_taken"
   ],
   "stdlib_reals_only_theorems": [
     "EqCompCertBridge.cval_to_val_of_val_to_cval_int32",
@@ -297,41 +309,41 @@
     "EqCompCertBridge.bridge_example1_transitive_eq",
     "EqCompCertBridge.bridge_example2_memory_sassign"
   ],
-  "theorem_count": 205,
-  "lemma_count": 130,
-  "total_proved_statements": 335,
+  "theorem_count": 217,
+  "lemma_count": 139,
+  "total_proved_statements": 356,
   "theorems_by_file": {
     "EqTypes.v": 8,
     "EqPartition.v": 66,
-    "EqDomain.v": 40,
-    "EqApi.v": 36,
+    "EqDomain.v": 46,
+    "EqApi.v": 39,
     "EqCompCertBridge.v": 41,
-    "NegativeWitnesses.v": 14,
+    "NegativeWitnesses.v": 17,
     "Extract.v": 0
   },
   "lemmas_by_file": {
     "EqTypes.v": 32,
     "EqPartition.v": 48,
-    "EqDomain.v": 12,
+    "EqDomain.v": 21,
     "EqApi.v": 0,
     "EqCompCertBridge.v": 38,
     "NegativeWitnesses.v": 0,
     "Extract.v": 0
   },
-  "rocq_loc_total": 7067,
+  "rocq_loc_total": 7784,
   "rocq_loc_by_file": {
     "EqTypes.v": 948,
     "EqPartition.v": 2024,
-    "EqDomain.v": 1051,
-    "EqApi.v": 447,
+    "EqDomain.v": 1430,
+    "EqApi.v": 509,
     "EqCompCertBridge.v": 1741,
-    "NegativeWitnesses.v": 378,
-    "Extract.v": 478
+    "NegativeWitnesses.v": 638,
+    "Extract.v": 494
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/equality_core_rocq.ml": 2925,
-    "extracted/equality_core_rocq.mli": 2078
+    "extracted/equality_core_rocq.ml": 3034,
+    "extracted/equality_core_rocq.mli": 2116
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",
@@ -339,10 +351,11 @@
     "precond": "documented precondition (guard of the source), total answer of the model",
     "cand": "rejected candidate"
   },
-  "negative_witness_count": 6,
+  "negative_witness_count": 7,
   "negative_witness_ids_by_class": {
     "bug": [
       "bug_choose_empty_dep_only",
+      "bug_recursive_subst_finalize",
       "bug_recursive_unscope_diff",
       "bug_stale_addrof_kill",
       "bug_union_partition_corrupt"
@@ -448,6 +461,23 @@
         "fixed_volatile_non_equality_satisfies_spec"
       ],
       "companions": []
+    },
+    {
+      "id": "bug_recursive_subst_finalize",
+      "stem": "recursive_subst_finalize",
+      "classification": "bug",
+      "upstream_lines": "equality_domain.ml:480-515",
+      "diff_report_id": "dropin_181_rec_substitution",
+      "live_status": "confirmed_live_dropin",
+      "refutations": [
+        "refute_recursive_subst_finalize"
+      ],
+      "fixed_theorems": [
+        "fixed_recursive_subst_finalize_satisfies_spec"
+      ],
+      "companions": [
+        "companion_recursive_subst_finalize_both_addr_taken"
+      ]
     }
   ],
   "diff_report": {

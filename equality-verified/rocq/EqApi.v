@@ -146,9 +146,19 @@ Definition api_eqd_start_call (mode : call_init_mode)
 Definition api_eqd_finalize_call (mode : call_init_mode)
   (pre post : eq_domain_state) : eq_domain_state :=
   eqd_finalize_call mode pre post.
+Definition api_eqd_start_recursive_call (mode : call_init_mode)
+  (subst : list (base_id * base_id)) (withdrawal : list base_id)
+  (s : eq_domain_state) : eq_domain_state :=
+  eqd_start_recursive_call mode subst withdrawal s.
+Definition api_eqd_finalize_recursive_call (mode : call_init_mode)
+  (subst : list (base_id * base_id)) (withdrawal : list base_id)
+  (pre post : eq_domain_state) : eq_domain_state :=
+  eqd_finalize_recursive_call mode subst withdrawal pre post.
+Definition api_eqd_relate (s : eq_domain_state) : base_set :=
+  eqd_relate s.
 
 (** ========================================================================= *)
-(** Section 5: Upstream Frama-C 34.0~beta buggy models (Bugs 1-4)             *)
+(** Section 5: Upstream Frama-C 34.0~beta buggy models (Bugs 1-4 + GH #181)   *)
 (** ========================================================================= *)
 
 Definition api_eqd_kill_zone_upstream (kt : kill_type) (z : zone) (s : eq_domain_state)
@@ -160,6 +170,10 @@ Definition api_eqd_leave_scope_upstream (z : zone) (s : eq_domain_state)
 Definition api_eqd_finalize_call_upstream (mode : call_init_mode)
   (pre post : eq_domain_state) : eq_domain_state :=
   eqd_finalize_call_upstream mode pre post.
+Definition api_eqd_finalize_recursive_call_upstream (mode : call_init_mode)
+  (subst : list (base_id * base_id)) (withdrawal : list base_id)
+  (pre post : eq_domain_state) : eq_domain_state :=
+  eqd_finalize_recursive_call_upstream mode subst withdrawal pre post.
 Definition api_eqs_union_upstream (s1 s2 : eq_set) : eq_set :=
   eqs_union_upstream s1 s2.
 Definition api_eqs_choose_upstream (s : eq_domain_state) : option eq_class :=
@@ -445,3 +459,51 @@ Theorem api_eqd_finalize_call_sound : forall mode pre post st_pre st_post,
   cstate_agree_outside (eds_modified post) st_pre st_post ->
   gamma_eq_domain (api_eqd_finalize_call mode pre post) st_post.
 Proof. exact eqd_finalize_call_sound. Qed.
+
+Theorem api_eqd_start_recursive_call_sound : forall mode subst withdrawal s st_pre st_callee,
+  wf_eq_domain_state s ->
+  gamma_eq_domain s st_pre ->
+  dep_map_sound (eds_deps s) st_callee ->
+  Forall (fun p => 0 <= fst p /\ 0 <= snd p) subst ->
+  Forall (fun w => 0 <= w) withdrawal ->
+  (forall b p,
+     ~ In b (map fst subst) ->
+     ~ In b (map snd subst) ->
+     ~ In b withdrawal ->
+     st_pre b p = st_callee b p) ->
+  gamma_eq_domain (api_eqd_start_recursive_call mode subst withdrawal s) st_callee.
+Proof. exact eqd_start_recursive_call_sound. Qed.
+
+Theorem api_eqd_finalize_recursive_call_sound :
+  forall mode subst withdrawal pre post st_pre st_callee_in st_callee_out st_final,
+    wf_eq_domain_state pre ->
+    wf_eq_domain_state post ->
+    gamma_eq_domain pre st_pre ->
+    gamma_eq_domain post st_callee_out ->
+    dep_map_sound (eds_deps post) st_final ->
+    cstate_agree_outside (eds_modified post) st_callee_in st_callee_out ->
+    Forall (fun p => 0 <= fst p /\ 0 <= snd p) subst ->
+    Forall (fun w => 0 <= w) withdrawal ->
+    (forall c o p, In (c, o) subst -> st_callee_in c p = st_pre o p) ->
+    (forall b p,
+       ~ In b (map fst subst) ->
+       ~ In b (map snd subst) ->
+       ~ In b withdrawal ->
+       st_callee_in b p = st_pre b p) ->
+    (forall c o p, In (c, o) subst -> st_final o p = st_callee_out c p) ->
+    (forall w p, In w withdrawal -> ~ In w (map snd subst) -> st_final w p = st_pre w p) ->
+    (forall b p,
+       ~ In b (map fst subst) ->
+       ~ In b (map snd subst) ->
+       ~ In b withdrawal ->
+       st_final b p = st_callee_out b p) ->
+    gamma_eq_domain (api_eqd_finalize_recursive_call mode subst withdrawal pre post) st_final.
+Proof. exact eqd_finalize_recursive_call_sound. Qed.
+
+Theorem api_eqd_relate_sound : forall s c e b p,
+  wf_eq_domain_state s ->
+  In c (eds_eqs s) ->
+  In e c ->
+  gamma_zone (expr_deps (eds_deps s) e) b p ->
+  bs_mem b (api_eqd_relate s).
+Proof. exact eqd_relate_sound. Qed.

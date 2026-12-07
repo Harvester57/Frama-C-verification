@@ -21,13 +21,13 @@ Every number below is read from [`./reports/plugin_bench_report.json`](./reports
   - 3 float tests differ, all sound precision losses of the verified transcendentals (`pow`, `sin`, `cos`);
   - unexpected regressions: 0.
 - **Cost on realistic programs.** On the 20-program C99 corpus:
-  - the four verified Eva domains cost a median wall-clock overhead between 1.00x and 1.04x per domain, with a 1.58x maximum (the sign + equality + symbolic-locations combination on the recursive program `b12_recursive_search`, 4.5 s natively);
+  - the four verified Eva domains cost a median wall-clock overhead between 1.01x and 1.03x per domain, with a 1.57x maximum (the sign + equality + symbolic-locations combination on the recursive program `b12_recursive_search`, 4.2 s natively);
   - the verified kernel costs 0.99x.
   - There are 0 soundness misses: all 538 concrete values checked (the ORACLE globals, in every native and verified configuration and in the cvalue baseline) are contained in Eva's final values, and none was left unchecked.
-- **Bottleneck found and removed.** The cores' association-list maps cost O(n) per operation, against O(log n) for Frama-C's Hptmap. A generated scaling series made this visible: with 512 tracked globals, `verified-sign` took 5.04x and `verified-equality` 3.83x the native time (31.6x the minor allocation for equality). The sign state and the equality dependency map are now Stdlib `FMapAVL` balanced trees, with the same soundness theorems: at N = 512 the ratios are 1.16x and 0.97x (1.12x and 2.22x minor words). The equality partition is still a list scanned on each kill; see the scaling series below.
+- **Bottleneck found and removed.** The cores' association-list maps cost O(n) per operation, against O(log n) for Frama-C's Hptmap. A generated scaling series made this visible: with 512 tracked globals, `verified-sign` took 5.04x and `verified-equality` 3.83x the native time (31.6x the minor allocation for equality). The sign state and the equality dependency map are now Stdlib `FMapAVL` balanced trees, with the same soundness theorems: at N = 512 the ratios are 1.15x and 1.04x (1.12x and 2.21x minor words). The equality partition is still a list scanned on each kill; see the scaling series below.
 - **New defects found and tracked.**
   - [#180](https://github.com/Harvester57/Frama-C-verification/issues/180): a kernel crash on `__attribute__((private))` on a formal parameter.
-  - [#181](https://github.com/Harvester57/Frama-C-verification/issues/181): an equality-domain soundness bug, where `finalize_call` ignores the recursion substitution. This bug is also outside the Equality core's model; it is fixed by an audited adapter step.
+  - [#181](https://github.com/Harvester57/Frama-C-verification/issues/181): an equality-domain soundness bug, where `finalize_call` ignores the recursion substitution. Fixed inside `Equality_core` by `eqd_start_recursive_call` / `eqd_finalize_recursive_call` (`z_revert_subst`, proved sound and formally refuted upstream in [`../equality-verified/rocq/NegativeWitnesses.v`](../equality-verified/rocq/NegativeWitnesses.v)).
 
 ## Bugs Fixed End to End in Live Eva
 
@@ -40,7 +40,7 @@ The native and verified runs use the same command, the same loaded modules and t
 | [#21](https://github.com/Harvester57/Frama-C-verification/issues/21) (3 witnesses) | equality | stale `&a[i]` / `&p->f` / `m[i]` equality: true assertion Invalid or unreachable / Dead | Unknown / Valid | core kills, with address keys that contain their index |
 | [#22](https://github.com/Harvester57/Frama-C-verification/issues/22) | equality | recursive unscope: Dead | Valid | core `leave_scope` (modified zone kept) |
 | [#117](https://github.com/Harvester57/Frama-C-verification/issues/117) | equality (Hcexprs) | `a * -0.` conflated with `a * -(-0.)`: Invalid or unreachable | Unknown | bit-exact float keys (native `Hcexprs` not used) |
-| [#181](https://github.com/Harvester57/Frama-C-verification/issues/181) (new) | equality | recursion substitution ignored: Invalid or unreachable | Unknown | adapter step (not a core theorem) |
+| [#181](https://github.com/Harvester57/Frama-C-verification/issues/181) (new) | equality | recursion substitution ignored: Invalid or unreachable | Unknown | core `finalize_recursive_call` (`z_revert_subst`) |
 | [#57](https://github.com/Harvester57/Frama-C-verification/issues/57) | symbolic-locations | Mem_exec replay: reachable code Dead | Valid | core `filter`/`reuse` |
 | [#58](https://github.com/Harvester57/Frama-C-verification/issues/58) | symbolic-locations | crash: exit 125, `Assertion failed` | no crash, Valid | core `reuse` |
 | [#59](https://github.com/Harvester57/Frama-C-verification/issues/59) | symbolic-locations | dangling-pointer alarm missing | alarm present | core `free` |
@@ -50,8 +50,8 @@ The native and verified runs use the same command, the same loaded modules and t
 | [#44](https://github.com/Harvester57/Frama-C-verification/issues/44) | taint | tainted function pointer ignored: Valid | Unknown | core `start_call` |
 | [#45](https://github.com/Harvester57/Frama-C-verification/issues/45) (2 witnesses) | taint | `logic_assign` control/LHS taint dropped: Valid | Unknown | core `logic_assign` |
 | [#46](https://github.com/Harvester57/Frama-C-verification/issues/46) | taint | indirect `\from` misfiled: Valid | Unknown | core `logic_assign` |
-| [#47](https://github.com/Harvester57/Frama-C-verification/issues/47) (2 witnesses, incl. new `scanf("%s")`) | taint | auto-taint covers 1 byte: Valid | Unknown | core whole-buffer auto-taint |
-| [#33](https://github.com/Harvester57/Frama-C-verification/issues/33) (4 witnesses) | taint | recursion: Valid | Unknown | adapter sequencing of core operations (not a core theorem) |
+| [#47](https://github.com/Harvester57/Frama-C-verification/issues/47) (2 witnesses, incl. new `scanf("%s")`) | taint | auto-taint covers 1 byte: Valid | Unknown | core `mt_auto_taint_buf` |
+| [#33](https://github.com/Harvester57/Frama-C-verification/issues/33) (4 witnesses) | taint | recursion: Valid | Unknown | core `start_recursive_call` / `finalize_recursive_call` (`z_rename_bases` + withdrawal restore) |
 | [#34](https://github.com/Harvester57/Frama-C-verification/issues/34) | taint | Mem_exec drops ACSL taint: Valid | **Valid (still unsound)** | not fixed: native `mem_exec.ml` output bases |
 | [#48](https://github.com/Harvester57/Frama-C-verification/issues/48) | taint | slevel one-sided branch: Valid | **Valid (still unsound)** | not fixed: engine partitioning; the core's fix is not exported |
 | [#23](https://github.com/Harvester57/Frama-C-verification/issues/23) | equality | not reproduced whole-program (Valid, concretely true) | Valid | library-level defect only |
@@ -103,11 +103,11 @@ No test exercises #1-#4 or #106, so category (a) is empty; the fixes are shown b
 
 | Domain | Programs | Time ratio, median | Time ratio, max | Minor words, median | Major words, median | Fast path, median time ratio |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| sign | 5 | 1.039 | 1.125 | 1.016 | 1.013 | 1.012 |
-| equality | 12 | 1.035 | 1.424 | 1.070 | 1.023 | 1.035 |
-| symbolic-locations | 11 | 1.024 | 1.054 | 1.044 | 1.006 | 0.996 |
-| taint | 3 | 1.001 | 1.038 | 1.000 | 1.007 | 1.017 |
-| sign + equality + symbolic-locations | 9 | 1.032 | 1.584 | 1.105 | 1.032 | (not measured) |
+| sign | 5 | 1.014 | 1.097 | 1.017 | 1.014 | 1.010 |
+| equality | 12 | 1.027 | 1.413 | 1.070 | 1.023 | 1.033 |
+| symbolic-locations | 11 | 1.006 | 1.034 | 1.044 | 1.006 | 1.011 |
+| taint | 3 | 1.014 | 1.026 | 1.000 | 1.007 | 1.016 |
+| sign + equality + symbolic-locations | 9 | 1.041 | 1.571 | 1.105 | 1.032 | (not measured) |
 
 Most corpus programs analyse in about 0.3 s, largely Frama-C start-up. The maxima come from `b12_recursive_search` (3.5 to 3.6 s natively with one domain, 4.5 s with the combination). The report keeps all six `Gc.quick_stat` counters (minor, promoted and major words, minor and major collections, compactions, plus heap sizes) for every native, verified and fast-path run.
 
@@ -117,10 +117,10 @@ Wall-clock time ratio, verified over native (median of 5 runs), with the GC word
 
 | Domain | N = 8 | N = 32 | N = 128 | N = 512 | Minor words at N = 512 | Major words at N = 512 | Native / verified at N = 512 |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| verified-sign / sign | 0.99 | 1.01 | 1.10 | 1.16 | 1.12x | 3.54x | 4.3 s / 5.0 s |
-| verified-equality / equality | 0.97 | 1.03 | 1.11 | 0.97 | 2.22x | 5.72x | 8.5 s / 8.3 s |
-| verified-symbolic-locs / symbolic-locations | 0.99 | 0.99 | 1.03 | 0.99 | 1.00x | 1.00x | 4.3 s / 4.3 s |
-| verified-taint / taint | 1.04 | 0.96 | 1.00 | 1.01 | 1.00x | 1.01x | 4.3 s / 4.3 s |
+| verified-sign / sign | 1.00 | 1.00 | 1.11 | 1.15 | 1.12x | 3.54x | 4.2 s / 4.9 s |
+| verified-equality / equality | 0.98 | 1.03 | 1.11 | 1.04 | 2.21x | 5.66x | 7.7 s / 8.0 s |
+| verified-symbolic-locs / symbolic-locations | 0.99 | 0.95 | 1.00 | 1.00 | 1.00x | 1.00x | 4.2 s / 4.2 s |
+| verified-taint / taint | 1.00 | 1.00 | 1.00 | 1.03 | 1.00x | 1.01x | 4.2 s / 4.3 s |
 
 Before the tree-backed maps (association lists in both cores), the same series measured:
 
@@ -133,16 +133,16 @@ GC word ratios (verified over native) at every size, before and after:
 
 | Domain | N | Time ratio | Minor words | Major words |
 | :--- | ---: | ---: | ---: | ---: |
-| verified-sign / sign | 8 | 1.01 to 0.99 | 1.00x to 1.00x | 1.00x to 1.00x |
-| verified-sign / sign | 32 | 1.00 to 1.01 | 1.04x to 1.02x | 1.03x to 1.02x |
-| verified-sign / sign | 128 | 1.60 to 1.10 | 1.61x to 1.10x | 1.37x to 1.30x |
-| verified-sign / sign | 512 | 5.04 to 1.16 | 3.87x to 1.12x | 4.88x to 3.54x |
-| verified-equality / equality | 8 | 1.01 to 0.97 | 1.03x to 1.03x | 1.00x to 1.00x |
+| verified-sign / sign | 8 | 1.01 to 1.00 | 1.00x to 1.00x | 1.00x to 1.00x |
+| verified-sign / sign | 32 | 1.00 to 1.00 | 1.04x to 1.02x | 1.03x to 1.02x |
+| verified-sign / sign | 128 | 1.60 to 1.11 | 1.61x to 1.10x | 1.37x to 1.30x |
+| verified-sign / sign | 512 | 5.04 to 1.15 | 3.87x to 1.12x | 4.88x to 3.54x |
+| verified-equality / equality | 8 | 1.01 to 0.98 | 1.03x to 1.03x | 1.00x to 1.00x |
 | verified-equality / equality | 32 | 1.04 to 1.03 | 1.52x to 1.19x | 1.06x to 1.06x |
 | verified-equality / equality | 128 | 1.54 to 1.11 | 8.18x to 1.94x | 1.81x to 1.68x |
-| verified-equality / equality | 512 | 3.83 to 0.97 | 31.6x to 2.22x | 6.52x to 5.72x |
+| verified-equality / equality | 512 | 3.83 to 1.04 | 31.6x to 2.21x | 6.52x to 5.66x |
 
-The programs are in [`./benchmarks/scaling/`](./benchmarks/scaling/manifest.json). Run-to-run noise on these programs is several percent (native equality at N = 512 measured 7.0 s to 8.5 s across runs), so 0.97 means "about 1x". What remains at N = 512:
+The programs are in [`./benchmarks/scaling/`](./benchmarks/scaling/manifest.json). Run-to-run noise on these programs is several percent (native equality at N = 512 measured 7.0 s to 8.5 s across runs), so 1.04 means "about 1x". What remains at N = 512:
 
 - **Sign.** `Simple_memory`'s state is now a Stdlib `FMapAVL` tree (logarithmic `find`/`add`/`remove`, `join` as a structural merge). The 0.7 s left is spread over the run: `join` accounts for 0.25 s over 6,193 calls, the rest is no single operation. `join`, `narrow`, `is_included` and the recursion operations are O(n log n) (a split-based merge or fold-insertions), not the O(n) merges with subtree sharing of Frama-C's Hptmap, and the ratio still rises slowly with N. Major words stay 3.5x; a likely cause, not measured, is that each `ZM.map2` join builds a whole new tree where Hptmap returns shared subtrees.
 - **Equality.** The dependency map is now an `FMapAVL` tree keyed by `sym_expr`. The partition (`eq_set`) is still a sorted list of classes, and `eqs_kill_zone` still scans every expression of the partition on each assignment (about 1.1 s at N = 512, in a measured profile). The wall moved rather than vanished: the ratio is back near 1x at N = 512, but it grows linearly per assignment with the partition. Only a reverse index from bases to dependent expressions (as Frama-C's `Deps`) removes that scan.
@@ -173,11 +173,11 @@ Rebuilding and installing Frama-C after the patch took 44 s.
 ## Key Engineering Takeaways for Production Adoption
 
 1. **The loading path works.** Verified cores can replace Eva domains without forking Frama-C: `Eva.Domain.register` and `register_functor` accept them, and they compose with cvalue and with each other in one run.
-2. **The data structure is the bottleneck, not verification.** On realistic programs the cost is within noise (median 1.00x to 1.04x per domain). The association-list maps of the cores grew with the state: up to 5x on a 512-variable state.
-   - The fix belonged in the Rocq development, and was made there: the sign state and the equality dependency map are Stdlib `FMapAVL` trees, with the same lattice theorems and no new axiom. The ratios at N = 512 dropped to 1.16x and 0.97x.
+2. **The data structure is the bottleneck, not verification.** On realistic programs the cost is within noise (median 1.01x to 1.03x per domain). The association-list maps of the cores grew with the state: up to 5x on a 512-variable state.
+   - The fix belonged in the Rocq development, and was made there: the sign state and the equality dependency map are Stdlib `FMapAVL` trees, with the same lattice theorems and no new axiom. The ratios at N = 512 dropped to 1.15x and 1.04x.
    - A physical-equality fast path does not help: the cores rebuild their structures on every operation.
    - What is left is a reverse index for the equality kill (the partition scan) and subtree sharing between successive states (major words).
-3. **The adapter boundary is real code.** It needs its own audit ([`./TCB_AUDIT.md`](./TCB_AUDIT.md)). Two fixes (#33, #181) are adapter logic, and two bugs are outside any core (#34, #48). The next proof targets are Eva's recursion substitution and Mem_exec's output bases, which every domain depends on.
+3. **The adapter boundary is real code.** It needs its own audit ([`./TCB_AUDIT.md`](./TCB_AUDIT.md)). Both recursion fixes (#33, #181), `eqd_relate`, and multi-state `mt_auto_taint_buf` now live in Rocq-proved cores (`Taint_core`, `Equality_core`); the remaining uneliminated bugs (#34, #48) live in Eva's native engine code (`mem_exec.ml` output bases and trace partitioning).
 4. **Kernel replacement is cheap where the representation matches.** `Int_interval` and `Float_interval` share their representation with the cores, so the conversions are field copies and the kernel shows no measurable overhead.
    - Transcendental precision is the one cost found. A production patch should keep the verified result for special values (where the native bugs are) and improve the verified monotone bounds before replacing native `pow`, `sin` and `cos`.
 5. **Integration surfaces new defects.** Running the verified domains against native ones in real analyses found two new bugs (#180, #181). Live differential integration is a verification tool in its own right.
