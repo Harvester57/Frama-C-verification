@@ -8,7 +8,7 @@
   ],
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 37.655,
+  "build_time_seconds": 41.868,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_obj_magic": true,
@@ -16,7 +16,7 @@
   "zero_physical_equality": true,
   "zero_mutable_refs": true,
   "shims_identical_to_fval": true,
-  "extraction_byte_identical_to_committed": false,
+  "extraction_byte_identical_to_committed": true,
   "exported_operations_count": 50,
   "smoke_checks": [
     "bug_elementary_log2_zero",
