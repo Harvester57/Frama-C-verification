@@ -494,7 +494,7 @@ for bid, d in details.items():
 
 bridge = stripped["BuiltinsFloatCompCertBridge.v"]
 statements = re.findall(r"^\s*Theorem\s+[A-Za-z0-9_']+\s*:(.*?)^\s*Proof\.", bridge, re.M | re.S)
-ops = sorted({op for st in statements for op in re.findall(r"\b(Float32?\.[a-z_]+|Int64\.[a-z_]+|V[a-z]+)\b", st)})
+ops = sorted({op for st in statements for op in re.findall(r"\b(Float(?:32)?\.[a-z_]+|Int64\.[a-z_]+|V[a-z]+)\b", st)})
 
 dune_text = pathlib.Path("dune").read_text(encoding="utf-8")
 tm = re.search(r"\(theories\s+([^)]*)\)", dune_text)

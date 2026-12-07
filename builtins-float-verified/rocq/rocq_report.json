@@ -3,7 +3,7 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 32.12,
+  "build_time_seconds": 32.501,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_obj_magic": true,
@@ -11,7 +11,7 @@
   "zero_physical_equality": true,
   "zero_mutable_refs": true,
   "shims_identical_to_fval": true,
-  "extraction_byte_identical_to_committed": false,
+  "extraction_byte_identical_to_committed": true,
   "exported_operations_count": 35,
   "smoke_checks": [
     "bug_pow_nan_special_values",
@@ -158,6 +158,8 @@
     "mode": "upstream_coq_compcert_3_18_floats_integers_values",
     "upstream_reference": "coq-compcert 3.18 (compcert.lib.Floats Float/Float32, compcert.lib.Integers Int64, compcert.common.Values val)",
     "operations_covered": [
+      "Float.abs",
+      "Float.sqrt",
       "Float32.abs",
       "Float32.sqrt",
       "Int64.signed",
