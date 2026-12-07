@@ -114,11 +114,6 @@ Proof.
   rewrite (Z.land_comm (Z.ones 32) (Z.land b (Z.ones 32))). rewrite Z.land_assoc. reflexivity.
 Qed.
 
-Lemma bitwise_mod : forall f a b,
-  (forall n, Z.testbit (f a b) n = xorb (Z.testbit a n) (Z.testbit b n) \/ True) ->
-  True.
-Proof. intros. exact I. Qed.
-
 Theorem signed_and : forall i j, Int.signed (Int.and i j) = Z.land (Int.signed i) (Int.signed j).
 Proof.
   intros i j. unfold Int.and. rewrite signed_repr_wrap, wrap_mod. simpl ir_bits.
@@ -513,11 +508,6 @@ Proof.
   match goal with Ha : assign_loc _ _ _ _ _ _ _ _ |- _ => simpl typeof in Ha; apply assign_loc_tint in Ha; simpl in Ha end.
   apply (bridge_sign_store env blk m m' st bx n _ typ Inj G (inject_int_sound _)). assumption.
 Qed.
-
-(** ========================================================================= *)
-(** Section 4: Inout_domain against ClightBigstep                            *)
-(** ========================================================================= *)
-
 
 (** ========================================================================= *)
 (** Section 4: Inout_domain against ClightBigstep                            *)

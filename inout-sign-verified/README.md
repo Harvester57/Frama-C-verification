@@ -61,9 +61,9 @@ There are `8` `.v` files: `7` proof files and `Extract.v`.
 
 | Item | Value |
 | :--- | :--- |
-| Theorems / lemmas | `179` / `98` |
+| Theorems / lemmas | `179` / `97` |
 | `Print Assumptions` audited | `179` / `179` (`148` closed, `25` Reals-only, `6` Reals + CompCert `Events`) |
-| Rocq lines | `4,498` |
+| Rocq lines | `4,488` |
 | Exported API values | `86` |
 | `Admitted` / custom axioms | `0` / `0` |
 | Extracted OCaml | `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` mutable references; byte-identical to a fresh extraction |
