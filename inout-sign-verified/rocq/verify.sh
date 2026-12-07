@@ -475,6 +475,7 @@ api_forward_cast api_assume_non_zero api_backward_comp_right api_backward_binop
 api_cmp_value api_sign_of_ints api_reduce_with_ints api_sign_mem
 api_var_info api_loc_map api_loc_garbled api_loc_top
 api_sm_top api_sm_add api_sm_find api_sm_binding
+api_sm_bindings api_sm_of_list
 api_sm_remove_upstream api_sm_remove api_sm_remove_variables api_sm_join
 api_sm_is_included api_sm_narrow api_sm_reuse api_sm_start_recursive_call
 api_sm_finalize_recursive_call api_zone_bottom api_zone_top api_zone_var
@@ -536,7 +537,23 @@ let () =
   check "remove_top: upstream raises" (api_sm_remove_upstream (api_loc_top None) s1 = None);
   check "remove_top: fixed returns top" (api_sm_binding (z 1) (api_sm_remove (api_loc_top None) s1) = None);
   check "collision: upstream aborts"
-    (api_sm_finalize_recursive_call [ z 5 ] [] [ (z 5, pos) ] [ (z 5, neg) ] = None);
+    (api_sm_finalize_recursive_call [ z 5 ] [] (api_sm_of_list [ (z 5, pos) ])
+       (api_sm_of_list [ (z 5, neg) ]) = None);
+  check "bindings in increasing base order, first binding wins"
+    (api_sm_bindings (api_sm_of_list [ (z 9, pos); (z 2, neg); (z 9, neg); (z 5, zero) ])
+     = [ (z 2, neg); (z 5, zero); (z 9, pos) ]);
+  let many = List.fold_left (fun s i -> api_sm_add [ (z i, api_var_info (z 32) (z 7) true false) ]
+                                         (api_loc_map [ (z i, Some [ z 0 ]) ] (Some (z 32))) (z 7)
+                                         (if i mod 2 = 0 then pos else neg) s) api_sm_top
+               (List.init 300 (fun i -> 299 - i)) in
+  check "300 bindings, sorted" (List.map fst (api_sm_bindings many) = List.init 300 z);
+  check "join keeps agreeing bindings"
+    (List.length (api_sm_bindings (api_sm_join many many)) = 300);
+  let other = api_sm_add e l1 (z 7) neg (api_sm_of_list [ (z 4, neg) ]) in
+  check "join on common bases only"
+    (api_sm_bindings (api_sm_join many other)
+     = [ (z 1, neg); (z 4, api_sign true false true) ]);
+  check "is_included reflexive" (api_sm_is_included many many);
   check "reuse keeps unwritten" (api_sm_binding (z 1) (api_sm_reuse [ z 2 ] s1 api_sm_top) = Some neg);
   (* 3. Inout *)
   let za = api_zone_var (z 1) in

@@ -18,14 +18,14 @@ The figures below come from [`./rocq/rocq_report.json`](./rocq/rocq_report.json)
 | File | Role |
 | :--- | :--- |
 | [`./rocq/SignValue.v`](./rocq/SignValue.v) | Three-bit sign lattice (`gamma` on `Z`), every forward operator of `Sign_val` / `Sign_value`, `rewrap_integer`, `forward_cast`, `assume_non_zero`, backward comparisons, and the reduced product with the Cvalue `Ival` (`sign_of_ival`, `reduce_product`) |
-| [`./rocq/SimpleMemory.v`](./rocq/SimpleMemory.v) | Generic `Make_Memory` / `Make_Domain` over a leaf lattice (`vops`, `vsound`): strong and weak `add`, `find`, `remove` (with the uncaught `Error_Top`), lattice, recursion (`replace_key`, withdrawal), Mem_exec `reuse`; instantiated with signs |
+| [`./rocq/SimpleMemory.v`](./rocq/SimpleMemory.v) | Generic `Make_Memory` / `Make_Domain` over a leaf lattice (`vops`, `vsound`), the memory a Stdlib `FMapAVL` balanced search tree keyed by bases (logarithmic `find` / `add` / `remove`, `O(n log n)` `join` / `narrow` / `is_included`): strong and weak `add`, `find`, `remove` (with the uncaught `Error_Top`), lattice, recursion (`replace_key`, withdrawal), Mem_exec `reuse`; instantiated with signs |
 | [`./rocq/InoutDomain.v`](./rocq/InoutDomain.v) | Inout states on `MemoryZone` zones, concrete access traces (`gamma_io`, `op_in`), lattice, `catenate`, assignments and conditions, scopes, calls (upstream and fixed), recursion renaming, entry state |
 | [`./rocq/HcexprsSpec.v`](./rocq/HcexprsSpec.v) | Fragment of `Eva_ast` expressions, upstream and fixed structural equality, hash-consing, concrete evaluation (CompCert `Floats.Float.mul` on doubles), dependency frame, `syntactic_lvalues`, `replace` |
-| [`./rocq/InoutSignApi.v`](./rocq/InoutSignApi.v) | `INOUT_SIGN_CORE` API (`86` `api_*` values) and `5` API-level theorems |
+| [`./rocq/InoutSignApi.v`](./rocq/InoutSignApi.v) | `INOUT_SIGN_CORE` API (`88` `api_*` values) and `5` API-level theorems |
 | [`./rocq/InoutSignCompCertBridge.v`](./rocq/InoutSignCompCertBridge.v) | Bridge to CompCert `3.18` (`Integers`, `Values`, `Memory`, `Ctypes`, `Cop`, `Clight`, `ClightBigstep`) |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | `7` catalogued witnesses (`4` live bugs, `1` precondition, `1` latent design defect, `1` rejected candidate) |
 | [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for every theorem (`179`/`179`), OCaml extraction directives |
-| [`./rocq/extracted/inout_sign_core_rocq.ml`](./rocq/extracted/inout_sign_core_rocq.ml), [`./rocq/extracted/inout_sign_core_rocq.mli`](./rocq/extracted/inout_sign_core_rocq.mli) | Committed extraction (`2,422` and `742` lines) |
+| [`./rocq/extracted/inout_sign_core_rocq.ml`](./rocq/extracted/inout_sign_core_rocq.ml), [`./rocq/extracted/inout_sign_core_rocq.mli`](./rocq/extracted/inout_sign_core_rocq.mli) | Committed extraction (`3,345` and `2,221` lines) |
 | [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) | Zarith shim, byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) |
 | [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json) | Six-gate offline verification and its report |
 | [`./diff/c99_inout_sign_oracle.c`](./diff/c99_inout_sign_oracle.c) | C99 oracle (`2,777` lines) |
@@ -61,10 +61,10 @@ There are `8` `.v` files: `7` proof files and `Extract.v`.
 
 | Item | Value |
 | :--- | :--- |
-| Theorems / lemmas | `179` / `97` |
+| Theorems / lemmas | `179` / `109` |
 | `Print Assumptions` audited | `179` / `179` (`148` closed, `25` Reals-only, `6` Reals + CompCert `Events`) |
-| Rocq lines | `4,488` |
-| Exported API values | `86` |
+| Rocq lines | `4,638` |
+| Exported API values | `88` |
 | `Admitted` / custom axioms | `0` / `0` |
 | Extracted OCaml | `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` mutable references; byte-identical to a fresh extraction |
 | Negative witnesses | `7` (`4` confirmed live) |

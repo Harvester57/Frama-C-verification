@@ -353,7 +353,7 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.sqrtrem => "(fun a -> (a, a))"
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shiftl".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> x)".
 
-(* INOUT_SIGN_CORE: 86 operations. *)
+(* INOUT_SIGN_CORE: 88 operations. *)
 Extraction "inout_sign_core_rocq.ml"
   InoutSignApi.api_sign
   InoutSignApi.api_sign_flags
@@ -395,6 +395,8 @@ Extraction "inout_sign_core_rocq.ml"
   InoutSignApi.api_sm_add
   InoutSignApi.api_sm_find
   InoutSignApi.api_sm_binding
+  InoutSignApi.api_sm_bindings
+  InoutSignApi.api_sm_of_list
   InoutSignApi.api_sm_remove_upstream
   InoutSignApi.api_sm_remove
   InoutSignApi.api_sm_remove_variables

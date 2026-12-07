@@ -101,7 +101,11 @@ Definition api_sm_add (e : env) (l : sloc) (typ : Z) (v : sign) (st : state sign
   sm_add sign_vops e l typ v st.
 Definition api_sm_find (e : env) (l : sloc) (typ : Z) (st : state sign) : sign :=
   sm_find_loc sign_vops e l typ st.
-Definition api_sm_binding (b : Z) (st : state sign) : option sign := sm_find b st.
+Definition api_sm_binding (b : Z) (st : state sign) : option sign := ZM.find b st.
+(** The bindings in increasing base order, and a state from bindings (the
+    first binding of a base wins). *)
+Definition api_sm_bindings (st : state sign) : list (Z * sign) := sm_bindings st.
+Definition api_sm_of_list (l : list (Z * sign)) : state sign := sm_of_list l.
 Definition api_sm_remove_upstream (l : sloc) (st : state sign) : option (state sign) := sm_remove_loc l st.
 Definition api_sm_remove (l : sloc) (st : state sign) : state sign := sm_remove_loc_fixed l st.
 Definition api_sm_remove_variables (vars : list Z) (st : state sign) : state sign := sm_remove_variables vars st.

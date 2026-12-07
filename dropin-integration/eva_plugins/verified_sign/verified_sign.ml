@@ -152,7 +152,9 @@ let vops = C.sign_vops
 
 type state = C.sign C.state
 
-let canon (s : state) = List.sort (fun (a, _) (b, _) -> Z.compare a b) s
+(* The core's state is a balanced search tree whose shape is not canonical;
+   its bindings, enumerated by the core in increasing base order, are. *)
+let canon (s : state) = C.sm_bindings s
 
 let rec compare_bindings l1 l2 =
   match l1, l2 with
