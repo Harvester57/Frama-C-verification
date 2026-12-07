@@ -1,0 +1,154 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "status": "passed",
+  "gates_passed": 6,
+  "gates_total": 6,
+  "build_seconds": 21.104,
+  "admitted_count": 0,
+  "zarith_shim_sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
+  "theorems_total": 78,
+  "lemmas_total": 58,
+  "proved_statements_total": 136,
+  "lines_total": 5008,
+  "theorems_by_file": {
+    "ApronTypes.v": 5,
+    "ApronTranslate.v": 9,
+    "ApronDomain.v": 13,
+    "ApronBoxManager.v": 3,
+    "LocationsContextProduct.v": 13,
+    "ApronGlueApi.v": 0,
+    "ApronGlueCompCertBridge.v": 11,
+    "NegativeWitnesses.v": 24,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "ApronTypes.v": 14,
+    "ApronTranslate.v": 12,
+    "ApronDomain.v": 8,
+    "ApronBoxManager.v": 21,
+    "LocationsContextProduct.v": 1,
+    "ApronGlueApi.v": 0,
+    "ApronGlueCompCertBridge.v": 1,
+    "NegativeWitnesses.v": 1,
+    "Extract.v": 0
+  },
+  "lines_by_file": {
+    "ApronTypes.v": 605,
+    "ApronTranslate.v": 911,
+    "ApronDomain.v": 687,
+    "ApronBoxManager.v": 850,
+    "LocationsContextProduct.v": 585,
+    "ApronGlueApi.v": 157,
+    "ApronGlueCompCertBridge.v": 353,
+    "NegativeWitnesses.v": 548,
+    "Extract.v": 312
+  },
+  "axiom_audit": {
+    "closed_under_global_context": 72,
+    "stdlib_4_axioms_only": 3,
+    "stdlib_4_plus_compcert_events": 3,
+    "unexpected_axioms": []
+  },
+  "extraction": {
+    "apron_glue_core_rocq.ml": {
+      "lines": 1996,
+      "bytes": 61570,
+      "sha256": "1998c486b024546d0c86b157fff181b4354fd3053c6886fbf2fd48cf40adb116"
+    },
+    "apron_glue_core_rocq.mli": {
+      "lines": 595,
+      "bytes": 17062,
+      "sha256": "2a44a23943c8b1e7f3343c5567a404a6a174e0ad744663a7e4d87a12ffff7628"
+    }
+  },
+  "negative_witnesses": [
+    {
+      "stem": "cast_operand_uncoerced",
+      "class": "bug",
+      "file": "plugins/eva/src/domains/apron/apron_domain.ml",
+      "lines": "251-252",
+      "diff": "DEF-APRON-01"
+    },
+    {
+      "stem": "cast_neg_unsigned_uncoerced",
+      "class": "bug",
+      "file": "plugins/eva/src/domains/apron/apron_domain.ml",
+      "lines": "238-252",
+      "diff": "DEF-APRON-01"
+    },
+    {
+      "stem": "start_call_uncoerced_arg",
+      "class": "bug",
+      "file": "plugins/eva/src/domains/apron/apron_domain.ml",
+      "lines": "636-637",
+      "diff": "DEF-APRON-02"
+    },
+    {
+      "stem": "truncate_interval_inverted_guard",
+      "class": "bug",
+      "file": "plugins/eva/src/domains/apron/apron_domain.ml",
+      "lines": "289-307",
+      "diff": "DEF-APRON-03"
+    },
+    {
+      "stem": "reduce_apron_itv_bottom_crash",
+      "class": "bug",
+      "file": "plugins/eva/src/domains/apron/apron_domain.ml",
+      "lines": "730-745",
+      "diff": "DEF-APRON-04"
+    },
+    {
+      "stem": "env_mismatch_crash",
+      "class": "bug",
+      "file": "plugins/eva/src/domains/apron/apron_domain.ml",
+      "lines": "390-411",
+      "diff": "DEF-APRON-05"
+    },
+    {
+      "stem": "compare_not_antisymmetric",
+      "class": "bug",
+      "file": "plugins/eva/src/domains/apron/apron_domain.ml",
+      "lines": "375-380",
+      "diff": "DEF-APRON-05"
+    },
+    {
+      "stem": "enter_scope_duplicate_var",
+      "class": "bug",
+      "file": "plugins/eva/src/domains/apron/apron_domain.ml",
+      "lines": "529-536",
+      "diff": "DEF-APRON-05"
+    },
+    {
+      "stem": "reduce_swapped_min_max",
+      "class": "bug",
+      "file": "plugins/eva/src/domains/apron/apron_domain.ml",
+      "lines": "137-161",
+      "diff": "DEF-APRON-05"
+    },
+    {
+      "stem": "bool_cast_modulo",
+      "class": "trap",
+      "file": "plugins/eva/src/domains/apron/apron_domain.ml",
+      "lines": "167-180",
+      "diff": "TRAP-BOOL"
+    },
+    {
+      "stem": "div_floor_vs_c99_trunc",
+      "class": "trap",
+      "file": "plugins/eva/src/domains/apron/apron_domain.ml",
+      "lines": "188-194",
+      "diff": "TRAP-DIV"
+    },
+    {
+      "stem": "locations_product_size_mismatch",
+      "class": "trap",
+      "file": "plugins/eva/src/locations/locations_product.ml",
+      "lines": "37-47",
+      "diff": "TRAP-LOCSIZE"
+    }
+  ],
+  "notes": []
+}
