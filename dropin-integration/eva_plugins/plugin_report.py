@@ -2,7 +2,7 @@
 """Merges the replay and benchmark outputs of plugin_bench.py into
 plugin_bench_report.json, with per-domain summaries.
 
-    plugin_report.py <replay.json> <bench.json> <environment.json> <out.json>
+    plugin_report.py <replay.json> <bench.json> <scaling.json> <environment.json> <out.json>
 
 Precision is compared on user assertions: a status ranks Valid/Invalid (decided)
 above Unknown; a program is "more precise" with the verified domain when it
@@ -104,7 +104,8 @@ def summarize_family(results: list[dict[str, Any]], family: str, native_name: st
 def main() -> int:
     replay = json.loads(Path(sys.argv[1]).read_text())
     bench = json.loads(Path(sys.argv[2]).read_text())
-    env = json.loads(Path(sys.argv[3]).read_text())
+    scaling = json.loads(Path(sys.argv[3]).read_text())
+    env = json.loads(Path(sys.argv[4]).read_text())
     families = [
         ("sign", "sign", "verified-sign"),
         ("equality", "equality", "verified-equality"),
@@ -114,6 +115,7 @@ def main() -> int:
     ]
     results = bench["results"]
     domains = [summarize_family(results, f, n, v) for f, n, v in families]
+    scaling_domains = [summarize_family(scaling["results"], f, n, v) for f, n, v in families[:4]]
     baseline = [r for r in results if r["config"] == "cvalue"]
 
     cases = [(d["domain"], c) for d in replay["domains"] for c in d["cases"]]
@@ -138,18 +140,30 @@ def main() -> int:
             "baseline_cvalue": baseline,
             "domains": domains,
         },
+        "scaling": {
+            "description": "generated programs with N tracked globals (benchmarks/scaling)",
+            "baseline_cvalue": [r for r in scaling["results"] if r["config"] == "cvalue"],
+            "domains": scaling_domains,
+        },
         "summary": {
             "reproducers": replay_summary,
-            "soundness_misses_verified": sum(d["soundness_misses"]["verified"] for d in domains),
+            "soundness_misses_verified": sum(d["soundness_misses"]["verified"] for d in domains + scaling_domains),
             "soundness_misses_native": sum(d["soundness_misses"]["native"] for d in domains),
             "overhead_median_by_domain": {d["family"]: d["overhead_ratio"]["median"] for d in domains},
             "fast_path_overhead_median_by_domain": {
                 d["family"]: d["fast_path_overhead_ratio"]["median"] for d in domains
             },
-            "verified_failures": sum(d["verified_failures"] for d in domains),
+            "verified_failures": sum(d["verified_failures"] for d in domains + scaling_domains),
+            "scaling_overhead_by_domain": {
+                d["family"]: {r["program"]: r["overhead_ratio"] for r in d["programs"]} for d in scaling_domains
+            },
+            "scaling_fast_path_overhead_by_domain": {
+                d["family"]: {r["program"]: r["fast_path_overhead_ratio"] for r in d["programs"]}
+                for d in scaling_domains
+            },
         },
     }
-    Path(sys.argv[4]).write_text(json.dumps(report, indent=2) + "\n")
+    Path(sys.argv[5]).write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report["summary"], indent=2))
     return 0 if replay_summary["all_expectations_met"] and report["summary"]["soundness_misses_verified"] == 0 else 1
 

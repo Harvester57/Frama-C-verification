@@ -79,8 +79,7 @@ phase() {
 phase native
 
 echo "[kernel] applying the verified-kernel patch"
-tr -d '\r' < "${HERE}/apply_kernel_patch.sh" > /tmp/apply_kernel_patch.sh
-bash /tmp/apply_kernel_patch.sh "${ROOT}" "${SRC}" > "${OUT}/apply.log" 2>&1 || fail "patch does not apply"
+bash "${HERE}/apply_kernel_patch.sh" "${ROOT}" "${SRC}" > "${OUT}/apply.log" 2>&1 || fail "patch does not apply"
 git -C "${SRC}" diff --stat > "${OUT}/patch_stat.txt"
 s=$(date +%s.%N)
 (cd "${SRC}" && opam exec -- dune build @install) > "${OUT}/build.log" 2>&1 || fail "patched build failed"

@@ -1,0 +1,112 @@
+# Trusted Computing Base Audit: Drop-In Integration
+
+This audit lists what must be trusted, beyond the Rocq proofs of the `*-verified` stages, for the results of [`./README.md`](./README.md) to hold. The extracted cores themselves are audited in their stages (for instance [`../inout-sign-verified/TCB_AUDIT.md`](../inout-sign-verified/TCB_AUDIT.md), [`../ival-verified/TCB_AUDIT.md`](../ival-verified/TCB_AUDIT.md), [`../fval-verified/TCB_AUDIT.md`](../fval-verified/TCB_AUDIT.md)); this file covers only the unverified boundary that connects them to Frama-C. The per-adapter notes with line references are [`./eva_plugins/verified_taint/NOTES.md`](./eva_plugins/verified_taint/NOTES.md), [`./eva_plugins/verified_symbolic_locs/NOTES.md`](./eva_plugins/verified_symbolic_locs/NOTES.md) and [`./eva_plugins/verified_equality/NOTES.md`](./eva_plugins/verified_equality/NOTES.md).
+
+## 1. What is used read-only
+
+- Extracted cores, compiled at build time from their stage directories and never copied into `dropin-integration/` (host test `test_extracted_cores_not_vendored`):
+  - Track 1: `inout_sign_core_rocq`, `equality_core_rocq`, `taint_core_rocq`, `symbolic_locs_core_rocq`.
+  - Track 2: `ival_core_rocq`, `fval_core_rocq`, `builtins_float_core_rocq`.
+- Shims: one `zarith_shim.ml` serves all cores. The copies of the four domain stages, `fval-verified` and `builtins-float-verified` are byte-identical; the `ival-verified` copy differs only by its first comment line (host tests `test_domain_core_shims_identical`, `test_ival_shim_differs_only_by_header`). `float_shim.ml` and `float_shim_stubs.c` are byte-identical in `fval-verified`, `symbolic-locs-verified` and `builtins-float-verified` (`test_float_shims_identical`).
+- Build flags: extracted code is compiled with warnings disabled (`-w -a`), as in the stages. The C stubs are compiled with `-O2 -frounding-math -fPIC`.
+
+## 2. Shared glue ([`./eva_plugins/common/dropin_glue.ml`](./eva_plugins/common/dropin_glue.ml))
+
+It converts identifiers only and makes no abstract decision.
+
+- **Bases.** `zid b = Z.of_int (Base.id b)`. Base ids are unique within a Frama-C project. The reverse table (`base_table`) is used for printing only. The `verified-symbolic-locs` adapter does not use it: its core requires positive ids for non-NULL bases, which `Base.id` does not guarantee, so that adapter interns bases itself (NULL is 0).
+- **Types.** `typ_id` interns C types modulo `Cil_datatype.Typ.equal`, which is the test the native `Simple_memory.covers_base` performs.
+- **Locations.** `view_of_bits` flattens `Addresses.Bits.t`:
+  - `Top (Top, _)` becomes "all addresses";
+  - `Top (Set s, _)` becomes "every offset of the bases in `s`";
+  - `Map` becomes `(base id, offsets)` pairs, with offsets `Some l` exactly when `Ival.project_small_set` gives the finite set `l`, and `None` otherwise.
+  No location information is lost: every case of the type is mapped, and `None` offsets make the cores treat the location as imprecise.
+- **Mutable state.** The glue uses two hash tables and a counter (identifier interning). They are adapter state, not abstract state. The "no mutable references" rule of [`../AGENTS.md`](../AGENTS.md) applies to extracted code, which is untouched.
+
+## 3. Per-adapter boundary
+
+### verified-sign ([`./eva_plugins/verified_sign/verified_sign.ml`](./eva_plugins/verified_sign/verified_sign.ml))
+
+- **Computed by `Inout_sign_core`:**
+  - the value lattice: `s_is_included`, `s_join`, `s_narrow`;
+  - the forward and backward transfer functions: `inject_int`, `neg_unop`, `bitwise_not`, `logical_not`, `forward_binop`, `rewrap_integer`, `forward_cast`, `backward_binop`, `assume_non_zero`;
+  - the whole memory model, `sm_*`: find, add, remove, join, inclusion, meet, scope removal, recursive start and finalize, and Mem_exec `filter`/`overwrite`/`reuse`.
+- **Conversions.**
+  - Eva binary operators map one to one to the core's `binop`; other operators map to `BOther`, which the core answers with top.
+  - `Eval_typ.integer_range` maps to `irange`, and `Eval_typ.scalar_typ` to `TSInt`/`TSOther`.
+  - Per location, the variable environment is built from `Base.Var (vi, Known (_, max))` exactly as the native `covers_base` reads it: size, interned type, integral, volatile.
+  - The recursion substitution is read from `Eval.recursion.substitution`, the varinfo form of `base_substitution`.
+- **Datatype.** States are association lists. `compare`, `equal` and `hash` work on the list sorted by base id, so they are consistent with each other.
+- **Same as native (no reduction modelled):** `assume_bounded`, `assume_not_nan`, `assume_pointer`, `assume_aligned` and `assume_comparable` return `Unknown` with the value unchanged; `backward_unop` and `backward_cast` return no reduction; `relate` returns empty.
+- **Collision fallback.** A base-substitution collision makes the core return `None`, where native code uses `assert false`. The adapter warns once and drops the state to top.
+
+### verified-equality, verified-taint, verified-symbolic-locs
+
+Their full boundary tables are in their `NOTES.md` files (section (a)). The points that matter for trust:
+
+- **verified-equality.**
+  - Expressions are translated to the core's `sym_expr`. Float constants are keyed by their IEEE-754 bit pattern, which is the fix of #117. The native `Hcexprs` is not used.
+  - **Unproved assumption:** two Eva expressions with the same key have the same concrete value. It holds by construction of the translation: constants are bit-exact, lvalue keys carry the read type, and addresses are bit-level arithmetic.
+  - **Unverified fallback:** the recursion-substitution step of `finalize_call`, which kills the caller frame's renamed and withdrawn variables in `pre`. It is the fix for issue [#181](https://github.com/Harvester57/Frama-C-verification/issues/181).
+  - `relate` returns top on states with equalities, which disables the Mem_exec cache for them (sound).
+- **verified-taint.**
+  - Zones are converted with the core's `insert_itv`/`api_z_add`. Unrepresentable zones over-approximate (top when added or tested, bottom when removed).
+  - **Unverified fallback:** the recursion handling that fixes #33. It is adapter sequencing of core operations: withdrawal restore with `filter` then `reuse`, whole-base renaming, and argument redirection. No core theorem covers it.
+  - `-eva-secure-flow` does not auto-enable the verified domain (native `taint` still does).
+- **verified-symbolic-locs.**
+  - Bases are interned positively.
+  - Expressions are encoded only in the fragment where the core's evaluation agrees with C. Anything else is never recorded and answers top.
+  - Each `Cvalue.V` conversion is accepted only if it round-trips to a `V.equal` value.
+  - Zones are converted from bits to bytes. This is the only inexact conversion, and it over-approximates (bit-fields).
+
+## 4. Optional `==` fast path
+
+With `DROPIN_FAST_PATH=1`, and only then, each adapter short-circuits two operations:
+
+- `join a b` returns `a` when `a == b`;
+- `is_included a b` returns `true` when `a == b`.
+
+Both rest on lattice laws the cores prove for every state: `join x x = x` (idempotence) and `is_included x x = true` (reflexivity). Physical equality implies structural equality in OCaml, so the short-circuit returns the value the core would compute.
+
+No other `==` appears in adapter code (host test `test_physical_equality_only_in_fast_path`), and no `Obj.magic`, `Obj.repr`, `Obj.obj` or `assert false` (`test_adapters_have_no_unsafe_constructs`). The measured effect is reported in [`./README.md`](./README.md).
+
+## 5. Track 2 kernel patch ([`./kernel_patch/verified-kernel.patch`](./kernel_patch/verified-kernel.patch))
+
+- **Scope.** Six upstream files change (`test_kernel_patch_touches_only_expected_files`); everything else of Frama-C master `438c6df4c2` is unchanged.
+  - **Library.** `src/kernel/dune` adds the library `frama-c.verified_cores` ([`./kernel_patch/verified_cores.dune`](./kernel_patch/verified_cores.dune)). The library holds the copied extracted cores and the shims; `float_shim_stubs.c` is compiled with `-frounding-math`.
+  - **`Int_interval`.** The exported `inject_range`, `mem`, `is_included`, `join`, `narrow`/`meet`, `widen`, `complement_under`, `add_singleton_int`, `add`, `neg`, `abs`, `scale`, `mul`, `div`, `ediv`, `c_rem` and `cast` are `Ival_core`'s.
+    - The record fields of `Int_interval.t` and `Ival_core_rocq.itv` are the same and share the invariant (`modu > 0`, `0 <= rem < modu`, bounds congruent to `rem`), so the conversions are field copies.
+    - The widening thresholds are computed as natively (size limits plus hints) and passed to the core.
+    - Native helpers that call these operations inside `int_interval.ml` keep the native versions. The shadowed native definitions stay in the file for reference, under `[@@@warning "-32"]`.
+  - **`Ival.backward_mult_int_left`.** It is `Ival_core`'s. `right` and `result` are abstracted by their integer bounds, as the native function does.
+  - **`Fval`.** It now includes `Float_interval.Fc_verified`, the OCaml-float instance in which, for binary32 and binary64:
+    - the lattice, the predicates, `neg`/`abs`/`add`/`sub`/`mul`/`div`/`sqrt`, the comparisons, the backward operators and `backward_cast` are `Fval_core`'s;
+    - `exp`/`log`/`log10`/`cos`/`sin`/`acos`/`asin`/`atan`/`pow`/`fmod`/`atan2` are `BuiltinsFloat_core`'s, in binary64 only. The C library function is an explicit argument of the verified transformer, and the host libm (OCaml's `Float` functions) is passed, as in [`../builtins-float-verified/TCB_AUDIT.md`](../builtins-float-verified/TCB_AUDIT.md).
+    - The representations are the same (an interval with a NaN flag, or NaN alone), so the conversions are constructor copies.
+- **Not replaced (native code kept).**
+  - `long double` and real precisions.
+  - Float `widen`: the core's widening takes an explicit threshold list, while native uses `Fc_float`'s default thresholds.
+  - Float `forward_cast` (the native signature has no source precision), `floor`/`ceil`/`trunc`/`round`, `subdivide`, the bit-pattern enumerations and `cast_int_to_float`.
+  - In `Int_interval`: `cardinal`, `subdivide`, `reduce_sign`, `reduce_bit`, `fold_int`, `scale_div`, `scale_rem`, `add_under` and the `Int_set` / `Int_val` / `Ival` set layers (except `backward_mult_int_left`).
+- **FPU rounding-mode hygiene.** [`../fval-verified/rocq/float_shim_stubs.c`](../fval-verified/rocq/float_shim_stubs.c) wraps every directed-rounding operation in `enter_round` / `leave_round`.
+  - `enter_round` saves `fegetround()` and calls `fesetround` only if the requested mode differs.
+  - `leave_round` restores the saved mode before returning.
+  - The operands and the result go through `volatile` variables, so the compiler cannot move the operation across `fesetround`.
+  - The OCaml result is allocated (`caml_copy_double`) only after the mode is restored, so no OCaml code, and no GC, runs under a non-default mode.
+  - Native Frama-C code that changes the mode (`Fval.next_float`/`prev_float`, `Floating_point.set_rounding_mode`) restores `Nearest_even` itself, and the analysis is single-threaded, so the two never interleave.
+  - The stubs restore the mode they found rather than forcing `FE_TONEAREST`, which is the right behaviour even if a caller ran them under another mode.
+  - The upstream Eva float suite, which exercises directed rounding heavily, gives identical results on every test except the three transcendental precision differences of [`./README.md`](./README.md). That is the empirical check that no rounding mode leaks.
+
+## 6. Measurement harness
+
+- Native and verified runs load the same modules (`dropin_profile.cmxs`, `dropin_common.cmxs` and the adapters); only `-eva-domains` differs.
+- Property statuses come from Frama-C's `-report-csv`. Values come from Eva's `[eva:final-states]` output, parsed by [`./eva_plugins/plugin_bench.py`](./eva_plugins/plugin_bench.py). Concrete values come from the four-way gcc/clang ground truth of [`./benchmarks/verify_corpus.sh`](./benchmarks/verify_corpus.sh).
+- A crash is a non-zero exit with exit code 125 or a crash marker (case-insensitive) in the output.
+
+## 7. Scope and limitations
+
+- **Unverified glue.** The adapters are unverified OCaml (about 3,000 lines). Their conversions and fallbacks are trusted. The extracted cores are verified against their Rocq models of the native domains, not against Eva's engine.
+- **Engine and plumbing stay native.** Eva's engine, Mem_exec, trace partitioning, Cvalue and the evaluation of expressions remain native. Defects located there are not removed by any drop-in: #34 (Mem_exec output bases) and #48 (trace partitioning) still reproduce with `verified-taint`.
+- **Not reproduced in whole-program Eva.** #23 (equality union) and #3 (`backward_mult_int_left`) could not be reproduced as whole-program analyses: #23 on this image, #3 at the Eva level. They are shown by the stages' library-level reproducers and by the Track 2 kernel probe.
+- **Track 2 base.** Track 2 runs on Frama-C master (`35.0~~dev`), Track 1 on `34.0~beta`. Upstream has no `plugins/eva/tests/slevel` directory; slevel tests live in `value`.
+- **Precision costs.** Verified transcendentals (`pow`, `sin`, `cos`) are much less precise than native on some inputs (README), and verified domains lose some precision in documented cases (NOTES section (c)).

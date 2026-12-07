@@ -12,7 +12,9 @@
 #      native domain, its verified drop-in, the verified drop-in with
 #      DROPIN_FAST_PATH=1, and the sign+equality+symbolic-locations
 #      combination (median of BENCH_RUNS runs after one warm-up);
-#   5. plugin_report.py writes plugin_bench_report.json in <output dir>.
+#   5. the generated scaling series (benchmarks/scaling, N = 8..512 tracked
+#      globals), same configurations, to expose per-operation costs;
+#   6. plugin_report.py writes plugin_bench_report.json in <output dir>.
 #
 # Exit code: 0 when every reproducer expectation holds and the verified
 # domains miss no concrete value; 1 otherwise; 2 on harness failure.
@@ -29,8 +31,7 @@ BENCH_JOBS="${BENCH_JOBS:-4}"
 
 fail() { echo "[plugins] HARNESS FAILURE: $*" >&2; exit 2; }
 
-tr -d '\r' < "${DI}/eva_plugins/build.sh" > /tmp/dropin-build.sh
-bash /tmp/dropin-build.sh "${ROOT}" "${PLUG}" > "${OUT}/build.log" 2>&1 || fail "plugin build (see build.log)"
+bash "${DI}/eva_plugins/build.sh" "${ROOT}" "${PLUG}" > "${OUT}/build.log" 2>&1 || fail "plugin build (see build.log)"
 
 frama-c -load-module "${PLUG}/dropin_common.cmxs,${PLUG}/verified_sign.cmxs,${PLUG}/verified_equality.cmxs,${PLUG}/verified_taint.cmxs,${PLUG}/verified_symbolic_locs.cmxs" \
   -eva-domains help > "${OUT}/domains.txt" 2>&1 || fail "plugins do not load"
@@ -64,5 +65,10 @@ python3 "${DI}/eva_plugins/plugin_bench.py" bench --plugins "${PLUG}" \
   --runs "${BENCH_RUNS}" --jobs "${BENCH_JOBS}" > "${OUT}/bench.log" 2>&1 \
   || fail "benchmark driver failed (see bench.log)"
 
+python3 "${DI}/eva_plugins/plugin_bench.py" bench --plugins "${PLUG}" \
+  --corpus "${DI}/benchmarks/scaling" --out "${OUT}/scaling.json" \
+  --runs "${BENCH_RUNS}" --jobs "${BENCH_JOBS}" > "${OUT}/scaling.log" 2>&1 \
+  || fail "scaling benchmark failed (see scaling.log)"
+
 python3 "${DI}/eva_plugins/plugin_report.py" "${OUT}/replay.json" "${OUT}/bench.json" \
-  "${OUT}/environment.json" "${OUT}/plugin_bench_report.json"
+  "${OUT}/scaling.json" "${OUT}/environment.json" "${OUT}/plugin_bench_report.json"
