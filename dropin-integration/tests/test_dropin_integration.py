@@ -1,0 +1,362 @@
+"""Host unit tests and optional Docker integration tests for dropin-integration/.
+
+Host tests check the committed reports (schema, internal consistency, the
+claims the README makes from them), the adapter boundary (no forbidden OCaml
+constructs), text hygiene, and that the extracted cores are only read.
+
+Docker tests (FRAMAC_DOCKER_TESTS=1) rebuild the plugins offline in
+framac-analysis:latest with docker create/cp/start/cp/rm and check that every
+verified domain registers and that one reproducer pair behaves as reported.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import uuid
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+DI = Path(__file__).resolve().parents[1]
+REPO = DI.parent
+PLAN = REPO / "docs" / "PLAN_DROPIN_INTEGRATION.md"
+REPORTS = DI / "reports"
+PLUGIN_REPORT = REPORTS / "plugin_bench_report.json"
+KERNEL_REPORT = REPORTS / "kernel_dropin_report.json"
+ADAPTERS = ("verified_sign", "verified_equality", "verified_taint", "verified_symbolic_locs")
+DOMAIN_CORES = {
+    "inout-sign": "inout_sign_core_rocq",
+    "equality": "equality_core_rocq",
+    "taint": "taint_core_rocq",
+    "symbolic-locs": "symbolic_locs_core_rocq",
+}
+KERNEL_CORES = {
+    "ival": "ival_core_rocq",
+    "fval": "fval_core_rocq",
+    "builtins-float": "builtins_float_core_rocq",
+}
+TEXT_SUFFIXES = {".ml", ".mli", ".md", ".json", ".py", ".sh", ".c", ".h", ".patch", ".dune"}
+EMOJI_RE = re.compile("[" + chr(0x1F000) + "-" + chr(0x1FAFF) + chr(0x2600) + "-" + chr(0x27BF) + "]")
+MD_LINK_RE = re.compile(r"\]\(([^)\s]+)\)")
+
+
+def text_files() -> list[Path]:
+    files = [p for p in DI.rglob("*") if p.is_file() and (p.suffix in TEXT_SUFFIXES or p.name == "dune")]
+    files = [p for p in files if "__pycache__" not in p.parts and ".pytest_cache" not in p.parts]
+    if PLAN.exists():
+        files.append(PLAN)
+    return files
+
+
+def load(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+# ---------------------------------------------------------------------------
+# Text hygiene
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.unit
+def test_lf_line_endings() -> None:
+    bad = [str(p) for p in text_files() if b"\r" in p.read_bytes()]
+    assert bad == []
+
+
+@pytest.mark.unit
+def test_no_emojis() -> None:
+    bad = [str(p) for p in text_files() if EMOJI_RE.search(p.read_text(encoding="utf-8", errors="replace"))]
+    assert bad == []
+
+
+@pytest.mark.unit
+def test_markdown_links_are_explicit_and_resolve() -> None:
+    problems = []
+    for md in [p for p in text_files() if p.suffix == ".md"]:
+        for target in MD_LINK_RE.findall(md.read_text(encoding="utf-8")):
+            if re.match(r"^[a-z]+://", target) or target.startswith("#"):
+                continue
+            if not (target.startswith("./") or target.startswith("../")):
+                problems.append(f"{md.name}: {target} is not ./ or ../")
+                continue
+            if not (md.parent / target.split("#", 1)[0]).exists():
+                problems.append(f"{md.name}: {target} does not exist")
+    assert problems == []
+
+
+@pytest.mark.unit
+def test_no_solver_cache_files() -> None:
+    caches = [p for p in DI.rglob("*") if p.suffix in {".cache"} or p.name.endswith((".lia.cache", ".nia.cache"))]
+    assert caches == []
+
+
+# ---------------------------------------------------------------------------
+# Adapter boundary
+# ---------------------------------------------------------------------------
+
+
+def adapter_sources() -> list[Path]:
+    srcs = list((DI / "eva_plugins").glob("verified_*/*.ml")) + list((DI / "eva_plugins" / "common").glob("*.ml"))
+    return [p for p in srcs if p.is_file()]
+
+
+def strip_ocaml_comments(src: str) -> str:
+    out, depth, i = [], 0, 0
+    while i < len(src):
+        if src.startswith("(*", i):
+            depth += 1
+            i += 2
+        elif src.startswith("*)", i) and depth:
+            depth -= 1
+            i += 2
+        else:
+            if depth == 0:
+                out.append(src[i])
+            i += 1
+    return "".join(out)
+
+
+@pytest.mark.unit
+def test_all_four_adapters_exist() -> None:
+    for a in ADAPTERS:
+        assert (DI / "eva_plugins" / a / f"{a}.ml").is_file(), a
+
+
+@pytest.mark.unit
+def test_adapters_have_no_unsafe_constructs() -> None:
+    bad = []
+    for p in adapter_sources():
+        code = strip_ocaml_comments(p.read_text(encoding="utf-8"))
+        for token in ("Obj.magic", "assert false", "Obj.repr", "Obj.obj"):
+            if token in code:
+                bad.append(f"{p.name}: {token}")
+    assert bad == []
+
+
+@pytest.mark.unit
+def test_physical_equality_only_in_fast_path() -> None:
+    """'==' may only appear on lines guarded by the DROPIN_FAST_PATH toggle."""
+    bad = []
+    for p in adapter_sources():
+        for n, line in enumerate(strip_ocaml_comments(p.read_text(encoding="utf-8")).splitlines(), 1):
+            if re.search(r"(?<![=<>!])==(?!=)", line) and "fast_path" not in line:
+                bad.append(f"{p.name}:{n}: {line.strip()}")
+    assert bad == []
+
+
+@pytest.mark.unit
+def test_extracted_cores_not_vendored() -> None:
+    names = {f"{m}.ml" for m in [*DOMAIN_CORES.values(), *KERNEL_CORES.values()]} | {"zarith_shim.ml", "float_shim.ml"}
+    vendored = [str(p) for p in DI.rglob("*.ml") if p.name in names]
+    assert vendored == []
+
+
+@pytest.mark.unit
+def test_domain_core_shims_identical() -> None:
+    shims = {d: (REPO / f"{d}-verified" / "rocq" / "zarith_shim.ml").read_bytes() for d in DOMAIN_CORES}
+    shims["fval"] = (REPO / "fval-verified" / "rocq" / "zarith_shim.ml").read_bytes()
+    shims["builtins-float"] = (REPO / "builtins-float-verified" / "rocq" / "zarith_shim.ml").read_bytes()
+    assert len(set(shims.values())) == 1
+
+
+@pytest.mark.unit
+def test_ival_shim_differs_only_by_header() -> None:
+    a = (REPO / "ival-verified" / "rocq" / "zarith_shim.ml").read_text(encoding="utf-8").splitlines()
+    b = (REPO / "fval-verified" / "rocq" / "zarith_shim.ml").read_text(encoding="utf-8").splitlines()
+    assert a[1:] == b[1:]
+
+
+@pytest.mark.unit
+def test_float_shims_identical() -> None:
+    for f in ("float_shim.ml", "float_shim_stubs.c"):
+        a = (REPO / "fval-verified" / "rocq" / f).read_bytes()
+        assert a == (REPO / "symbolic-locs-verified" / "rocq" / f).read_bytes()
+        assert a == (REPO / "builtins-float-verified" / "rocq" / f).read_bytes()
+
+
+@pytest.mark.unit
+def test_stub_restores_rounding_mode() -> None:
+    stubs = (REPO / "fval-verified" / "rocq" / "float_shim_stubs.c").read_text(encoding="utf-8")
+    assert "fesetround" in stubs
+    assert "FE_TONEAREST" in stubs or "fegetround" in stubs
+
+
+@pytest.mark.unit
+def test_verified_stages_untouched() -> None:
+    if shutil.which("git") is None:
+        pytest.skip("git not available")
+    proc = subprocess.run(
+        ["git", "-C", str(REPO), "diff", "--name-only", "main", "--", "*-verified/*", "README.md", "pyproject.toml"],
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode != 0:
+        pytest.skip("main not available")
+    assert proc.stdout.strip() == ""
+
+
+@pytest.mark.unit
+def test_kernel_patch_touches_only_expected_files() -> None:
+    patch = (DI / "kernel_patch" / "verified-kernel.patch").read_text(encoding="utf-8")
+    files = sorted(set(re.findall(r"^diff --git a/(\S+) ", patch, re.M)))
+    assert files == [
+        "src/kernel/dune",
+        "src/kernel/services/abstract_interp/float_interval.ml",
+        "src/kernel/services/abstract_interp/float_interval.mli",
+        "src/kernel/services/abstract_interp/fval.ml",
+        "src/kernel/services/abstract_interp/int_interval.ml",
+        "src/kernel/services/abstract_interp/ival.ml",
+    ]
+
+
+# ---------------------------------------------------------------------------
+# Reproducer specifications
+# ---------------------------------------------------------------------------
+
+
+def case_files() -> list[Path]:
+    return sorted((DI / "reproducers").glob("*/cases.json"))
+
+
+@pytest.mark.unit
+def test_reproducer_specs_are_well_formed() -> None:
+    assert len(case_files()) == 4
+    for cf in case_files():
+        spec = load(cf)
+        assert {"domain", "native_domain", "verified_domain", "cases"} <= spec.keys()
+        assert spec["verified_domain"].startswith("verified-")
+        for case in spec["cases"]:
+            assert case["role"] in {"defect", "control", "not-reproduced"}
+            assert (cf.parent / case["file"]).is_file(), case["file"]
+            assert set(case["expect"]) <= {"native", "verified"}
+            for side in case["expect"].values():
+                for e in side:
+                    assert ("crash" in e) or ("line" in e and isinstance(e["status"], list))
+
+
+@pytest.mark.unit
+def test_every_defect_has_a_control() -> None:
+    for cf in case_files():
+        roles = [c["role"] for c in load(cf)["cases"]]
+        if "defect" in roles:
+            assert "control" in roles, cf
+
+
+# ---------------------------------------------------------------------------
+# Reports
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.unit
+def test_plugin_report_schema_and_consistency() -> None:
+    rep = load(PLUGIN_REPORT)
+    assert {"environment", "reproducers", "reproducers_summary", "benchmark", "summary"} <= rep.keys()
+    assert "34.0" in rep["environment"]["frama_c"]
+    summ = rep["reproducers_summary"]
+    cases = [c for d in rep["reproducers"]["domains"] for c in d["cases"]]
+    assert summ["cases"] == len(cases)
+    assert summ["defect_cases"] == sum(1 for c in cases if c["role"] == "defect")
+    assert summ["all_expectations_met"] is True
+    for c in cases:
+        assert c["native"]["expectations_met"] and c["verified"]["expectations_met"], c["id"]
+    fams = {d["family"]: d for d in rep["benchmark"]["domains"]}
+    assert {"sign", "equality", "symbolic-locations", "taint", "combo"} <= fams.keys()
+    for d in fams.values():
+        assert d["soundness_misses"]["verified"] == 0, d["family"]
+        for row in d["programs"]:
+            if row["overhead_ratio"] is not None:
+                assert row["overhead_ratio"] == pytest.approx(row["verified_seconds"] / row["native_seconds"])
+    assert rep["summary"]["soundness_misses_verified"] == 0
+
+
+@pytest.mark.unit
+def test_plugin_report_covers_corpus() -> None:
+    rep = load(PLUGIN_REPORT)
+    manifest = load(DI / "benchmarks" / "corpus" / "manifest.json")
+    progs = manifest["programs"] if isinstance(manifest, dict) else manifest
+    baseline = {r["program"] for r in rep["benchmark"]["baseline_cvalue"]}
+    assert baseline == {p["id"] for p in progs}
+    assert 15 <= len(baseline) <= 25
+
+
+@pytest.mark.unit
+def test_kernel_report_schema_and_consistency() -> None:
+    rep = load(KERNEL_REPORT)
+    assert {"frama_c", "patch", "probe", "eva_reproducers", "upstream_eva_tests", "corpus", "summary"} <= rep.keys()
+    probe = {p["id"]: p for p in rep["probe"]}
+    assert {p["issue"] for p in probe.values()} == {1, 2, 3, 4, 106}
+    for p in probe.values():
+        assert p["verified"]["sound"] is True, p["id"]
+    summ = rep["summary"]
+    assert summ["probe_verified_unsound"] == 0
+    assert summ["unexpected_regressions"] == 0
+    assert rep["upstream_eva_tests"]["unexpected_regressions"] == []
+    suites = rep["upstream_eva_tests"]["suites"]
+    assert set(suites) == {"plugins/eva/tests/value", "plugins/eva/tests/float", "plugins/eva/tests/builtins"}
+    assert summ["upstream_tests"] == sum(s["test_cases"] for s in suites.values())
+    cats = rep["upstream_eva_tests"]["categories"]
+    differing = sum(len(s["differing"]) for s in suites.values())
+    assert differing == len(cats["soundness_fix"]) + len(cats["precision"])
+    assert rep["corpus"]["soundness_misses_verified"] == 0
+    assert summ["eva_reproducers_regressed"] == 0
+
+
+@pytest.mark.unit
+def test_ptests_classification_matches_report() -> None:
+    rep = load(KERNEL_REPORT)
+    cls = load(DI / "kernel_patch" / "ptests_classification.json")
+    differing = {f"{s}/{c}" for s, v in rep["upstream_eva_tests"]["suites"].items() for c in v["differing"]}
+    assert differing == set(cls)
+
+
+# ---------------------------------------------------------------------------
+# Docker integration (opt-in)
+# ---------------------------------------------------------------------------
+
+DOCKER = os.environ.get("FRAMAC_DOCKER_TESTS") == "1"
+
+
+def docker(*args: str, check: bool = True, timeout: int = 1800) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(["docker", *args], capture_output=True, text=True, check=check, timeout=timeout)
+
+
+@pytest.mark.integration
+@pytest.mark.slow
+@pytest.mark.skipif(not DOCKER, reason="set FRAMAC_DOCKER_TESTS=1")
+def test_docker_plugins_register_and_replay(tmp_path: Path) -> None:
+    name = f"dropin-test-{uuid.uuid4().hex[:8]}"
+    script = (
+        "set -e; mkdir -p /tmp/work; cp -r /tmp/in/. /tmp/work/; cd /tmp/work; "
+        "find . -name '*.sh' -exec sed -i 's/\\r$//' {} +; "
+        "bash dropin-integration/eva_plugins/build.sh . /tmp/out > /tmp/build.log 2>&1; "
+        "frama-c -load-module /tmp/out/dropin_common.cmxs,/tmp/out/verified_sign.cmxs,"
+        "/tmp/out/verified_equality.cmxs,/tmp/out/verified_taint.cmxs,/tmp/out/verified_symbolic_locs.cmxs "
+        "-eva-domains help > /tmp/domains.txt; "
+        "python3 dropin-integration/eva_plugins/plugin_bench.py replay --plugins /tmp/out "
+        "--cases dropin-integration/reproducers --out /tmp/replay.json > /tmp/replay.log 2>&1 || true"
+    )
+    docker("create", "--name", name, "--network=none", "framac-analysis:latest", script)
+    try:
+        # docker cp needs existing parent directories: copy a staged tree.
+        stage = tmp_path / "in"
+        shutil.copytree(DI, stage / "dropin-integration", ignore=shutil.ignore_patterns("__pycache__", "reports"))
+        for k in [*DOMAIN_CORES, "fval"]:
+            shutil.copytree(REPO / f"{k}-verified" / "rocq", stage / f"{k}-verified" / "rocq")
+        docker("cp", str(stage), f"{name}:/tmp/in")
+        docker("start", "-a", name, timeout=3600)
+        docker("cp", f"{name}:/tmp/domains.txt", str(tmp_path / "domains.txt"))
+        docker("cp", f"{name}:/tmp/replay.json", str(tmp_path / "replay.json"))
+    finally:
+        docker("rm", "-f", name, check=False)
+    domains = (tmp_path / "domains.txt").read_text()
+    for d in ("verified-sign", "verified-equality", "verified-taint", "verified-symbolic-locs"):
+        assert d in domains
+    replay = load(tmp_path / "replay.json")
+    for dom in replay["domains"]:
+        for c in dom["cases"]:
+            assert c["native"]["expectations_met"] and c["verified"]["expectations_met"], c["id"]

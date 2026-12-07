@@ -37,12 +37,16 @@ DOMAINS = {
     "taint": ("taint", "verified-taint"),
 }
 
+# Matched case-insensitively. Frama-C 34.0~beta reports an OCaml assertion
+# failure as "[kernel] Unexpected error (File ..., Assertion failed)" and
+# exits with code 125.
 CRASH_MARKERS = (
-    "Assert_failure",
-    "Uncaught exception",
+    "assert_failure",
+    "assertion failed",
+    "uncaught exception",
     "unexpected error",
-    "Fatal error",
-    "Stack overflow",
+    "fatal error",
+    "stack overflow",
 )
 
 
@@ -95,7 +99,8 @@ def run_frama_c(
         out = exc.stdout if isinstance(exc.stdout, str) else ""
         code = -9
     seconds = time.perf_counter() - start
-    crash = code != 0 and any(m in out for m in CRASH_MARKERS)
+    lowered = out.lower()
+    crash = code != 0 and (code == 125 or any(m in lowered for m in CRASH_MARKERS))
     props: list[dict[str, str]] = []
     if csv_out.exists():
         with csv_out.open(newline="") as fh:
