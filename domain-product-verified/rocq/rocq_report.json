@@ -1,0 +1,355 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates": [
+    "source_hygiene",
+    "clean_build",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 23.928,
+  "domain_product_build_warning_count": 1,
+  "admitted_count": 0,
+  "zero_custom_axioms": true,
+  "zero_axioms_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "zero_float_primitives": true,
+  "zarith_shim_sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
+  "extraction_identical_to_committed": true,
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_sha256": {
+    "extracted/domain_product_core_rocq.ml": "869e76e5aaf29c1052255e2c72c2dfd79b82365f460244931141769778f53a2f",
+    "extracted/domain_product_core_rocq.mli": "c892a0d39387902ad6c8b895ef6171e75a61976ce34837ed54313e0123362563"
+  },
+  "extracted_files": [
+    "extracted/domain_product_core_rocq.ml",
+    "extracted/domain_product_core_rocq.mli",
+    "zarith_shim.ml"
+  ],
+  "exported_operations_count": 47,
+  "theorem_count": 96,
+  "lemma_count": 37,
+  "total_proved_statements": 133,
+  "theorems_by_file": {
+    "ProductTypes.v": 6,
+    "ValueProduct.v": 9,
+    "DomainProduct.v": 14,
+    "DomainInstances.v": 8,
+    "DomainModeLift.v": 27,
+    "DomainProductApi.v": 13,
+    "DomainProductCompCertBridge.v": 7,
+    "NegativeWitnesses.v": 12,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "ProductTypes.v": 9,
+    "ValueProduct.v": 9,
+    "DomainProduct.v": 0,
+    "DomainInstances.v": 15,
+    "DomainModeLift.v": 3,
+    "DomainProductApi.v": 1,
+    "DomainProductCompCertBridge.v": 0,
+    "NegativeWitnesses.v": 0,
+    "Extract.v": 0
+  },
+  "loc_by_file": {
+    "ProductTypes.v": 302,
+    "ValueProduct.v": 416,
+    "DomainProduct.v": 383,
+    "DomainInstances.v": 521,
+    "DomainModeLift.v": 649,
+    "DomainProductApi.v": 271,
+    "DomainProductCompCertBridge.v": 250,
+    "NegativeWitnesses.v": 157,
+    "Extract.v": 338
+  },
+  "assumptions_checked": 96,
+  "closed_under_global_context_count": 89,
+  "stdlib_reals_only_count": 3,
+  "stdlib_reals_and_compcert_count": 4,
+  "closed_under_global_context_theorems": [
+    "ProductTypes.status_inter_sound",
+    "ProductTypes.status_inter_comm",
+    "ProductTypes.status_inter_unknown_l",
+    "ProductTypes.bsl_join_covers_l",
+    "ProductTypes.bsl_join_covers_r",
+    "ProductTypes.bsl_join_top",
+    "ValueProduct.vprod_ok",
+    "ValueProduct.vprod_narrow_none_disjoint",
+    "ValueProduct.narrow_truth_sound",
+    "ValueProduct.narrow_truth_false_wins",
+    "ValueProduct.vd_ival_ok",
+    "ValueProduct.vd_sign_ok",
+    "ValueProduct.reduce_cs_sound",
+    "ValueProduct.vd_cs_ok",
+    "ValueProduct.reduce_all_sound",
+    "DomainProduct.dp_merge_sound",
+    "DomainProduct.dp_merge_unreduced_left",
+    "DomainProduct.dp_merge_unreduced_right",
+    "DomainProduct.dp_merge_keeps_proof",
+    "DomainProduct.dp_eval_pred_sound",
+    "DomainProduct.prod_dom_ok",
+    "DomainProduct.prod_relate_covers",
+    "DomainProduct.prod_absent_top",
+    "DomainProduct.prod_narrow_none_disjoint",
+    "DomainProduct.store_get_prod_sound",
+    "DomainProduct.store_callstacks_prod_left",
+    "DomainProduct.store_set_get",
+    "DomainProduct.store_set_get_other",
+    "DomainProduct.store_prod_roundtrip",
+    "DomainInstances.cvd_ok",
+    "DomainInstances.cvd_not_absent_top",
+    "DomainInstances.eqd_ok",
+    "DomainInstances.eqd_absent_top",
+    "DomainInstances.eq_copy_sound",
+    "DomainInstances.taint_dom_ok",
+    "DomainInstances.taint_dom_absent_top",
+    "DomainInstances.taint_havoc_fixed_sound",
+    "DomainModeLift.mode_join_comm",
+    "DomainModeLift.mode_join_assoc",
+    "DomainModeLift.mode_join_idem",
+    "DomainModeLift.mode_narrow_comm",
+    "DomainModeLift.mode_narrow_idem",
+    "DomainModeLift.mode_join_write",
+    "DomainModeLift.mode_chars_roundtrip",
+    "DomainModeLift.fmode_print_fixed_roundtrip",
+    "DomainModeLift.restrict_join_sound",
+    "DomainModeLift.restrict_narrow_sound",
+    "DomainModeLift.restrict_incl_sound",
+    "DomainModeLift.restrict_extract_sound",
+    "DomainModeLift.restrict_bound_absent_top",
+    "DomainModeLift.restrict_assign_sound",
+    "DomainModeLift.restrict_havoc_sound",
+    "DomainModeLift.restrict_assume_sound",
+    "DomainModeLift.restrict_scope_sound",
+    "DomainModeLift.restrict_start_call_sound",
+    "DomainModeLift.restrict_finalize_sound",
+    "DomainModeLift.restrict_filter_sound",
+    "DomainModeLift.restrict_reuse_sound",
+    "DomainModeLift.cfg_fixed_wraps_only_absent_top",
+    "DomainModeLift.cfg_fixed_agrees_upstream",
+    "DomainModeLift.cfg_main_mode_all",
+    "DomainModeLift.lift_dom_ok",
+    "DomainModeLift.conv_id_ok",
+    "DomainModeLift.conv_cs_ival_ok",
+    "DomainProductApi.ce_dom_ok",
+    "DomainProductApi.ct_dom_ok",
+    "DomainProductApi.cet_dom_ok",
+    "DomainProductApi.et_absent_top",
+    "DomainProductApi.api_ce_extract_is_product",
+    "DomainProductApi.api_ce_assign_is_product",
+    "DomainProductApi.api_ce_assign_sound",
+    "DomainProductApi.api_ce_extract_sound",
+    "DomainProductApi.api_ct_assign_sound",
+    "DomainProductApi.start_formals_f_eq",
+    "DomainProductApi.api_rt_assign_fixed_sound",
+    "DomainProductApi.api_re_extract_sound",
+    "DomainProductApi.api_re_start_call_sound",
+    "NegativeWitnesses.refute_taint_mode_havoc",
+    "NegativeWitnesses.companion_taint_mode_havoc_upstream_is_identity",
+    "NegativeWitnesses.companion_taint_mode_havoc_fixed_taints_pub",
+    "NegativeWitnesses.fixed_taint_mode_havoc_satisfies_spec",
+    "NegativeWitnesses.refute_cvalue_mode_scope",
+    "NegativeWitnesses.companion_cvalue_mode_scope_upstream_wraps_cvalue",
+    "NegativeWitnesses.companion_cvalue_mode_scope_cvd_not_absent_top",
+    "NegativeWitnesses.fixed_cvalue_mode_scope_satisfies_spec",
+    "NegativeWitnesses.refute_fmode_none_prints_all",
+    "NegativeWitnesses.fixed_fmode_none_prints_all_satisfies_spec",
+    "NegativeWitnesses.refute_restrict_nowrite_scope",
+    "NegativeWitnesses.fixed_restrict_nowrite_scope_satisfies_spec"
+  ],
+  "stdlib_reals_only_theorems": [
+    "DomainProductCompCertBridge.eval_expr_global_int_value",
+    "DomainProductCompCertBridge.clight_product_extract_sound",
+    "DomainProductCompCertBridge.clight_ce_extract_sound"
+  ],
+  "stdlib_reals_and_compcert_theorems": [
+    "DomainProductCompCertBridge.eval_funcall_copy_effect",
+    "DomainProductCompCertBridge.copy_cst_is_cassign",
+    "DomainProductCompCertBridge.clight_restrict_copy_sound",
+    "DomainProductCompCertBridge.clight_mode_switch_call_sound"
+  ],
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "upstream_compcert_parameters": [
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem"
+  ],
+  "assumption_file_max_class": {
+    "ProductTypes.v": "closed",
+    "ValueProduct.v": "closed",
+    "DomainProduct.v": "closed",
+    "DomainInstances.v": "closed",
+    "DomainModeLift.v": "closed",
+    "DomainProductApi.v": "closed",
+    "NegativeWitnesses.v": "closed",
+    "DomainProductCompCertBridge.v": "reals_compcert"
+  },
+  "assumption_class_counts_by_file": {
+    "ProductTypes.v": {
+      "closed": 6,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "ValueProduct.v": {
+      "closed": 9,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "DomainProduct.v": {
+      "closed": 14,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "DomainInstances.v": {
+      "closed": 8,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "DomainModeLift.v": {
+      "closed": 27,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "DomainProductApi.v": {
+      "closed": 13,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "NegativeWitnesses.v": {
+      "closed": 12,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "DomainProductCompCertBridge.v": {
+      "closed": 0,
+      "reals": 3,
+      "reals_compcert": 4
+    }
+  },
+  "unexpected_axioms": [],
+  "negative_witness_count": 4,
+  "negative_witness_classes": [
+    "bug",
+    "design"
+  ],
+  "negative_witness_ids_by_class": {
+    "bug": [
+      "bug_taint_mode_havoc",
+      "bug_cvalue_mode_scope"
+    ],
+    "design": [
+      "design_fmode_none_prints_all",
+      "design_restrict_nowrite_scope"
+    ]
+  },
+  "negative_witnesses": [
+    {
+      "id": "bug_taint_mode_havoc",
+      "stem": "taint_mode_havoc",
+      "classification": "bug",
+      "upstream_lines": "domain_builder.ml:469-478;taint_domain.ml:732-734;abstract_domain.ml:429-434",
+      "diff_report_id": "live_taint_mode_havoc",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_taint_mode_havoc"
+      ],
+      "fixed_theorems": [
+        "fixed_taint_mode_havoc_satisfies_spec"
+      ],
+      "companions": [
+        "companion_taint_mode_havoc_upstream_is_identity",
+        "companion_taint_mode_havoc_fixed_taints_pub"
+      ]
+    },
+    {
+      "id": "bug_cvalue_mode_scope",
+      "stem": "cvalue_mode_scope",
+      "classification": "bug",
+      "upstream_lines": "abstractions.ml:779-798;domain_builder.ml:421-440,499-526,571-582",
+      "diff_report_id": "live_cvalue_mode_scope",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_cvalue_mode_scope"
+      ],
+      "fixed_theorems": [
+        "fixed_cvalue_mode_scope_satisfies_spec"
+      ],
+      "companions": [
+        "companion_cvalue_mode_scope_upstream_wraps_cvalue",
+        "companion_cvalue_mode_scope_cvd_not_absent_top"
+      ]
+    },
+    {
+      "id": "design_fmode_none_prints_all",
+      "stem": "fmode_none_prints_all",
+      "classification": "design",
+      "upstream_lines": "domain_mode.ml:51-54,65-75",
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "refutations": [
+        "refute_fmode_none_prints_all"
+      ],
+      "fixed_theorems": [
+        "fixed_fmode_none_prints_all_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "design_restrict_nowrite_scope",
+      "stem": "restrict_nowrite_scope",
+      "classification": "design",
+      "upstream_lines": "domain_builder.ml:571-582",
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "refutations": [
+        "refute_restrict_nowrite_scope"
+      ],
+      "fixed_theorems": [
+        "fixed_restrict_nowrite_scope_satisfies_spec"
+      ],
+      "companions": []
+    }
+  ],
+  "diff_report": {
+    "present": true,
+    "status": "passed",
+    "oracle_programs": 24
+  },
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_clight_bigstep",
+    "upstream_reference": "coq-compcert.3.18 (ClightBigstep.eval_funcall, Clight.eval_expr, Memory.Mem.store/load)",
+    "bridge_theorem_count": 7,
+    "bridge_lemma_count": 0,
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [
+      "IvalVerified",
+      "FvalVerified",
+      "OffsetmapVerified",
+      "CvalueVerified",
+      "ModelVerified"
+    ],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  }
+}
