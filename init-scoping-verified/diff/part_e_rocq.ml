@@ -330,7 +330,7 @@ let part_e_lib_entry () =
       chk (p "lib-entry formal int* d=%d w=%d valid=%b: initialized, not pinned" d w valid)
         ((not (is_bottom st)) && cell_is_init c0 && cell_singleton_byte c0 = None || cell_is_top_byte c0);
       chk (p "lib-entry formal d=%d: block live" d) (block_is_live st (z 1)))
-    [ (0, 1, false); (2, 2, true); (2, 2, false); (1, 4, true); (3, 3, false) ];
+    [ (0, 1, false); (0, 1, true); (2, 2, true); (2, 2, false); (1, 4, true); (3, 3, false) ];
   let stv =
     lib_entry_program cfg_le [] [ { R.fd_base = z 1; fd_size = z 8; fd_type = R.CTVoidPtr };
                                   { R.fd_base = z 2; fd_size = z 8; fd_type = R.CTFunPtr } ]

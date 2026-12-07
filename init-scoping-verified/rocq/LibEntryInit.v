@@ -255,8 +255,9 @@ Qed.
 
 (** Mutual structural recursion over [c_type] and [c_field_list], parameterized
     by an optional recursive pointer-target initializer [rec_ptr].  When
-    [rec_ptr = None] (depth limit reached), [CTPtr] falls back to [cell_zero]
-    (if [ic_valid_pointers]) or [cell_garbled BSTop]. *)
+    [rec_ptr = None] (depth limit reached), [CTPtr] falls back to
+    [cell_garbled BSTop] regardless of [ic_valid_pointers], soundly
+    over-approximating any pointer value without allocating a fresh target. *)
 Fixpoint lib_entry_init_type_rec
   (rec_ptr : option (c_type -> Z -> block_mem -> init_state -> block_mem * init_state))
   (cfg : init_cfg) (t : c_type) (bo : Z) (bm0 : block_mem) (st0 : init_state)
@@ -280,10 +281,7 @@ Fixpoint lib_entry_init_type_rec
   | CTPtr target target_const =>
       match rec_ptr with
       | None =>
-          let pcell :=
-            if ic_valid_pointers cfg then cell_zero
-            else cell_garbled CvalTypes.BSTop in
-          (block_fill_cells bo ptr_sz pcell bm0, st0)
+          (block_fill_cells bo ptr_sz (cell_garbled CvalTypes.BSTop) bm0, st0)
       | Some step_tgt =>
           let elem_sz := Z.max 1 (c_type_size ptr_sz target) in
           let tgt_sz := width * elem_sz in
@@ -402,7 +400,7 @@ Proof.
         destruct (ic_valid_pointers cfg);
           [apply cell_ptr_wf | apply cell_join_wf; [exact cell_zero_wf | apply cell_ptr_wf]].
       + split; [| exact Hst]. apply block_fill_cells_wf; [exact Hbm |].
-        destruct (ic_valid_pointers cfg); [exact cell_zero_wf | apply cell_garbled_wf; exact I].
+        apply cell_garbled_wf; exact I.
     - intros bo bm st Hbm Hst; cbn [lib_entry_init_type_rec].
       assert (Htgt : wf_block_mem (mk_block_mem (Z.max 1 (ic_context_width cfg))
         (cell_garbled CvalTypes.BSTop) [] false false BKLibTarget true)).
@@ -821,12 +819,11 @@ Proof.
   destruct (Z.ltb 0 (gd_base gd)); [rewrite Hfc; reflexivity | reflexivity].
 Qed.
 
-(** 4. Depth-0 pointer initialization under [-lib-entry]: when [ic_context_depth = 0]
-    and [ic_valid_pointers = false], a pointer global receives [cell_garbled BSTop],
+(** 4. Depth-0 pointer initialization under [-lib-entry]: when [ic_context_depth = 0],
+    a pointer global receives [cell_garbled BSTop] regardless of [ic_valid_pointers],
     soundly over-approximating both [NULL] and any live pointer. *)
 Theorem lib_entry_depth_zero_ptr_sound : forall cfg b tgt tc q blk ofs live,
   ic_context_depth cfg = 0 ->
-  ic_valid_pointers cfg = false ->
   0 < ic_ptr_size cfg ->
   0 < b -> 0 < blk -> live blk = true -> 0 <= q < ic_ptr_size cfg ->
   let gd := mk_glob_decl b (ic_ptr_size cfg) (CTPtr tgt tc) false false false false None false in
@@ -834,14 +831,13 @@ Theorem lib_entry_depth_zero_ptr_sound : forall cfg b tgt tc q blk ofs live,
   state_read_byte st b q = cell_garbled CvalTypes.BSTop /\
   gamma_cell live (state_read_byte st b q) (CBPtrFrag blk ofs).
 Proof.
-  intros cfg b tgt tc q blk ofs live Hd Hvp Hpsz Hb Hblk Hlive Hq.
+  intros cfg b tgt tc q blk ofs live Hd Hpsz Hb Hblk Hlive Hq.
   cbv zeta. unfold lib_entry_init_global, is_fully_const, lib_entry_depth_fuel.
   rewrite Hd. change (Z.to_nat (Z.max 0 0)) with O.
   cbn [empty_init_state st_bottom gd_base gd_size gd_type gd_readonly gd_volatile gd_extern gd_fc_mutable
        c_type_is_const c_type_is_volatile c_type_has_volatile orb andb negb].
   rewrite (proj2 (Z.ltb_lt 0 b) Hb).
   cbn [lib_entry_init_type lib_entry_init_type_rec].
-  rewrite Hvp.
   assert (Hbm0 : wf_block_mem (mk_block_mem (Z.max 0 (ic_ptr_size cfg))
     (lib_entry_padding_cell (ic_padding_mode cfg)) [] false false BKGlobal true)).
   { unfold wf_block_mem; simpl. repeat split; try lia; try exact I; try constructor.

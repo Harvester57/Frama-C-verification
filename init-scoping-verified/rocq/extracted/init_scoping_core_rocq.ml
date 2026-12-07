@@ -1804,11 +1804,7 @@ let rec lib_entry_init_type_rec rec_ptr cfg t bo bm0 st0 =
           else cell_join cell_zero (cell_ptr b_tgt Zarith_shim.z_zero)
         in
         ((block_fill_cells bo ptr_sz pcell bm0), st2)
-      | None ->
-        let pcell =
-          if cfg.ic_valid_pointers then cell_zero else cell_garbled BSTop
-        in
-        ((block_fill_cells bo ptr_sz pcell bm0), st0))
+      | None -> ((block_fill_cells bo ptr_sz (cell_garbled BSTop) bm0), st0))
    | CTVoidPtr ->
      let tgt_bm = { bm_size = width; bm_default = (cell_garbled BSTop);
        bm_bytes = []; bm_readonly = false; bm_volatile = false; bm_kind =

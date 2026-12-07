@@ -45,13 +45,13 @@ Formally verify Frama-C `34.0~beta` Eva's program initialization, `-lib-entry` a
 - **Part B:** `18` live Frama-C `-lib-entry` tests covering `-eva-context-depth`, `-eva-context-width`, `-eva-context-valid-pointers`, `const`/`volatile`, `void*`/function pointers, and global padding flags.
 - **Part C:** `8` LE (`x86_64`) + BE (`-machdep ppc_32`) layout checks (`78` checks, `0` misses) and `60` deterministic seeded snippets (`seed=42`, `996` checks, `0` misses).
 - **Part D:** Live reproduction of all `6` confirmed Frama-C `34.0~beta` defects (`bug_union_volatile_init` `#62`, `bug_lib_entry_union_const_overwrite` `#63`, `bug_lib_entry_fc_mutable_strinit_crash` `#64`, `bug_cvalue_init_float_ignores_special_float` `#65`, `bug_recursion_clob_base_rename` `#66`, `bug_memset_drops_clobbered_locals` `#67`).
-- **Part E:** Direct execution of the extracted OCaml module (`init_scoping_core_rocq.{ml,mli}`) via [`../init-scoping-verified/diff/part_e_rocq.ml`](../init-scoping-verified/diff/part_e_rocq.ml) exercising `43`/`43` exported ops (`191` checks, `92` against the C99 oracle, `6`/`6` live defect witnesses sound, `0` failures).
+- **Part E:** Direct execution of the extracted OCaml module (`init_scoping_core_rocq.{ml,mli}`) via [`../init-scoping-verified/diff/part_e_rocq.ml`](../init-scoping-verified/diff/part_e_rocq.ml) exercising `43`/`43` exported ops (`193` checks, `92` against the C99 oracle, `6`/`6` live defect witnesses sound, `0` failures).
 
 ---
 
 ## 3. Exit Gates Achieved
 
-- `6`/`6` gates passing in [`../init-scoping-verified/rocq/verify.sh`](../init-scoping-verified/rocq/verify.sh) (`109` Theorems, `128` Lemmas, `237` proved statements, `6,582` LoC, `0` warnings, `0` `Admitted`, `0` custom axioms, `103` `Closed under the global context`, `5` `Stdlib.Reals`-only, `1` `Stdlib.Reals` + CompCert `Events` parameters).
+- `6`/`6` gates passing in [`../init-scoping-verified/rocq/verify.sh`](../init-scoping-verified/rocq/verify.sh) (`109` Theorems, `128` Lemmas, `237` proved statements, `6,577` LoC, `0` warnings, `0` `Admitted`, `0` custom axioms, `103` `Closed under the global context`, `5` `Stdlib.Reals`-only, `1` `Stdlib.Reals` + CompCert `Events` parameters).
 - `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` mutable refs, extraction byte-identical to committed `.ml`/`.mli`.
 - `pytest`, `ruff check`, `ruff format --check`, and `mypy` all green on [`../init-scoping-verified/tests/test_init_scoping_verified.py`](../init-scoping-verified/tests/test_init_scoping_verified.py).
 - Zero overlap with sibling `*-verified/` directories, root `README.md`, or root `pyproject.toml`.

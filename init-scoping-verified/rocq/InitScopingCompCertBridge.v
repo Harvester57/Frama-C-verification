@@ -708,8 +708,7 @@ Proof. intros [| fuel] cfg sz sg bo bm st; reflexivity. Qed.
 
 Lemma lib_entry_ptr_O_eq : forall cfg t tc bo bm st,
   lib_entry_init_type O cfg (CTPtr t tc) bo bm st =
-  (block_fill_cells bo (Z.max 0 (ic_ptr_size cfg))
-     (if ic_valid_pointers cfg then cell_zero else cell_garbled CvalTypes.BSTop) bm, st).
+  (block_fill_cells bo (Z.max 0 (ic_ptr_size cfg)) (cell_garbled CvalTypes.BSTop) bm, st).
 Proof. intros; reflexivity. Qed.
 
 Lemma gamma_cell_garbled_top_byte : forall live n,
@@ -797,11 +796,11 @@ Proof.
   change Byte.modulus with 256 in Rx. lia.
 Qed.
 
-(** [-lib-entry] pointers at the depth limit ([-eva-context-depth] reached,
-    [-eva-context-valid-pointers] off): every initialized byte and every
-    fragment of a pointer to a live block is covered by the garbled mix. *)
+(** [-lib-entry] pointers at the depth limit ([-eva-context-depth] reached):
+    every initialized byte and every fragment of a pointer to a live block is
+    covered by the garbled mix regardless of [-eva-context-valid-pointers]. *)
 Theorem compcert_lib_entry_ptr_depth_limit_sound : forall cfg t tc bm st live c,
-  ic_valid_pointers cfg = false -> wf_block_mem bm -> 0 <= ic_ptr_size cfg <= bm_size bm ->
+  wf_block_mem bm -> 0 <= ic_ptr_size cfg <= bm_size bm ->
   (forall q, 0 <= q < ic_ptr_size cfg ->
      (exists x, ZMap.get q c = Byte x) \/
      (exists blk o qt k, ZMap.get q c = Fragment (Vptr blk o) qt k /\ live (Z.pos blk) = true)) ->
@@ -810,8 +809,8 @@ Theorem compcert_lib_entry_ptr_depth_limit_sound : forall cfg t tc bm st live c,
   gamma_block live (fst (lib_entry_init_type O cfg (CTPtr t tc) 0 bm st))
     (fun q => conc_of_memval (ZMap.get q c)).
 Proof.
-  intros cfg t tc bm st live c Hvp Hwf Hsz Hcell Hrest.
-  rewrite lib_entry_ptr_O_eq, Hvp. cbn [fst]. rewrite Z.max_r by lia.
+  intros cfg t tc bm st live c Hwf Hsz Hcell Hrest.
+  rewrite lib_entry_ptr_O_eq. cbn [fst]. rewrite Z.max_r by lia.
   destruct (fill_elem_spec (cell_garbled CvalTypes.BSTop) (ic_ptr_size cfg) 0 bm Hwf
               (cell_garbled_wf CvalTypes.BSTop I) ltac:(lia)) as (_ & S & R).
   intros q Hq. cbv beta. rewrite S in Hq. rewrite R by exact Hq.

@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 35.133,
+  "build_time_seconds": 44.362,
   "init_scoping_build_warning_count": 0,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -24,7 +24,7 @@
   "zero_mutable_refs": true,
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/init_scoping_core_rocq.ml": "ea520165c594075dae764012c4aa3a3ced0d2d4a225b63f4f0191b9fc724d45c",
+    "extracted/init_scoping_core_rocq.ml": "beb34788df9d54cccfa7c3c9e6135865a13ff349b27ef93b045a71bce0415e8e",
     "extracted/init_scoping_core_rocq.mli": "64708c04da1c949be0c26170b20f41e3766072a80f345fee8988a5b6aed695ee"
   },
   "exported_operations_count": 43,
@@ -227,14 +227,14 @@
     "NegativeWitnesses.v": 0,
     "Extract.v": 0
   },
-  "rocq_loc_total": 6582,
+  "rocq_loc_total": 6577,
   "rocq_loc_by_file": {
     "InitScopingTypes.v": 1170,
     "GlobalInit.v": 923,
-    "LibEntryInit.v": 863,
+    "LibEntryInit.v": 859,
     "LocalsScoping.v": 1194,
     "InitScopingApi.v": 213,
-    "InitScopingCompCertBridge.v": 1472,
+    "InitScopingCompCertBridge.v": 1471,
     "NegativeWitnesses.v": 341,
     "Extract.v": 406
   },
@@ -242,7 +242,7 @@
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/init_scoping_core_rocq.ml": 2722,
+    "extracted/init_scoping_core_rocq.ml": 2718,
     "extracted/init_scoping_core_rocq.mli": 706
   },
   "negative_witnesses": {

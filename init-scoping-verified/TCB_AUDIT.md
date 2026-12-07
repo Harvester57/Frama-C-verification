@@ -24,13 +24,13 @@ Proof counts, LoC, extraction SHA-256 digests, and `Print Assumptions` totals ar
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
 | [`./rocq/InitScopingTypes.v`](./rocq/InitScopingTypes.v) | 1,170 | 14 | 40 | 14 | 0 | 0 |
 | [`./rocq/GlobalInit.v`](./rocq/GlobalInit.v) | 923 | 20 | 16 | 20 | 0 | 0 |
-| [`./rocq/LibEntryInit.v`](./rocq/LibEntryInit.v) | 863 | 16 | 11 | 16 | 0 | 0 |
+| [`./rocq/LibEntryInit.v`](./rocq/LibEntryInit.v) | 859 | 16 | 11 | 16 | 0 | 0 |
 | [`./rocq/LocalsScoping.v`](./rocq/LocalsScoping.v) | 1,194 | 10 | 13 | 10 | 0 | 0 |
 | [`./rocq/InitScopingApi.v`](./rocq/InitScopingApi.v) | 213 | 4 | 0 | 4 | 0 | 0 |
-| [`./rocq/InitScopingCompCertBridge.v`](./rocq/InitScopingCompCertBridge.v) | 1,472 | 28 | 48 | 22 | 5 | 1 |
+| [`./rocq/InitScopingCompCertBridge.v`](./rocq/InitScopingCompCertBridge.v) | 1,471 | 28 | 48 | 22 | 5 | 1 |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 341 | 17 | 0 | 17 | 0 | 0 |
 | [`./rocq/Extract.v`](./rocq/Extract.v) | 406 | 0 | 0 | 0 | 0 | 0 |
-| **Total** | **6,582** | **109** | **128** | **103** | **5** | **1** |
+| **Total** | **6,577** | **109** | **128** | **103** | **5** | **1** |
 
 ### Axiom Partition
 
@@ -44,11 +44,19 @@ Proof counts, LoC, extraction SHA-256 digests, and `Print Assumptions` totals ar
 
 [`./rocq/InitScopingCompCertBridge.v`](./rocq/InitScopingCompCertBridge.v) imports `compcert.common.{AST,Values,Memdata,Memory,Globalenvs}`, `compcert.cfrontend.{Ctypes,Clight,ClightBigstep}`, and `compcert.lib.{Coqlib,Maps,Integers}` directly with zero manual mirrors (enforced by `test_no_manual_compcert_mirrors` in [`./tests/test_init_scoping_verified.py`](./tests/test_init_scoping_verified.py)).
 
+### Scope and Modeling Caveats
+
+- **`ClightBigstep.eval_funcall` decomposition:** `compcert_eval_funcall_internal_alloc_free` is a CompCert structural decomposition lemma extracting entry `alloc_variables`/`alloc_seq` and exit `Mem.free_list` from `ClightBigstep.eval_funcall` (intermediate statement execution is out of scope for this stage).
+- **`finalize_recursive_call`:** Soundness is established via a concrete 2-variable witness theorem (`finalize_recursive_call_reverts_clob_and_ptr`) rather than a general arbitrary-substitution preservation theorem.
+- **Bitfield initialization:** `write_bitfield` proves well-formedness (`write_bitfield_wf`) and zero-width no-op (`write_bitfield_zero_width`), with bit-exact behavior checked differentially in Parts A, C, and E.
+- **Endianness:** `Genv.init_mem` bridge theorems require little-endian (`ic_le = true`, matching CompCert `x86_64`), while big-endian layout is bridged at `encode_int_bytes` and `Mem.storebytes`.
+- **Coarse `-lib-entry` cases:** `CTFunPtr` initializes to `NULL` (matching Frama-C's default); `CTUnion` fills with `cell_top_byte` / `cell_garbled BSTop`; `apply_volatile_overlay` marks an entire `CTArray` as `cell_top_byte` if any element field is volatile (sound over-approximation); `CTPtr` at depth `0` falls back to `cell_garbled BSTop` unconditionally regardless of `ic_valid_pointers`.
+
 ---
 
 ## 2. OCaml Extraction and Shim Audit
 
-- **Extracted artifacts:** [`./rocq/extracted/init_scoping_core_rocq.ml`](./rocq/extracted/init_scoping_core_rocq.ml) (`2,722` LoC, SHA-256 `ea520165c594075dae764012c4aa3a3ced0d2d4a225b63f4f0191b9fc724d45c`) and [`./rocq/extracted/init_scoping_core_rocq.mli`](./rocq/extracted/init_scoping_core_rocq.mli) (`706` LoC, SHA-256 `64708c04da1c949be0c26170b20f41e3766072a80f345fee8988a5b6aed695ee`).
+- **Extracted artifacts:** [`./rocq/extracted/init_scoping_core_rocq.ml`](./rocq/extracted/init_scoping_core_rocq.ml) (`2,718` LoC, SHA-256 `beb34788df9d54cccfa7c3c9e6135865a13ff349b27ef93b045a71bce0415e8e`) and [`./rocq/extracted/init_scoping_core_rocq.mli`](./rocq/extracted/init_scoping_core_rocq.mli) (`706` LoC, SHA-256 `64708c04da1c949be0c26170b20f41e3766072a80f345fee8988a5b6aed695ee`).
 - **Extraction hygiene:** `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` `ref` / `:=` / `mutable`, `0` occurrences of float pruning stubs, and `0` references to `Obj`, `Unix`, `Sys`, `Marshal`, `Printf`, `Format`, `Hashtbl`, `Array`, or `Bytes`.
 - **Byte-identical shims:** [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (`121` LoC), [`./rocq/float_shim.ml`](./rocq/float_shim.ml) (`361` LoC), and [`./rocq/float_shim_stubs.c`](./rocq/float_shim_stubs.c) (`125` LoC) are byte-identical copies of [`../fval-verified/rocq/`](../fval-verified/README.md) (audited in [`../fval-verified/TCB_AUDIT.md`](../fval-verified/TCB_AUDIT.md)).
 - **Trusted toolchain:** Rocq `9.2.0` kernel and OCaml extractor, `coq-compcert.3.18`, `coq-flocq.4.2.2`, OCaml `5.5.2`, `zarith.1.14` / GMP, GCC / glibc for `float_shim_stubs.c`, and the five read-only sibling theories (`IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`, `ModelVerified`).
@@ -62,5 +70,5 @@ Proof counts, LoC, extraction SHA-256 digests, and `Print Assumptions` totals ar
 - **Ground-truth oracle (Part A):** [`./diff/c99_init_scoping_oracle.c`](./diff/c99_init_scoping_oracle.c) (`38` C99 programs, `193` concrete records) is compiled four ways (`gcc -O2`, `gcc -O0`, `clang -O2`, `clang -O0` with `-std=c99 -Wall -Wextra -Werror`) plus a `clang -fsanitize=undefined,address` build; all five binaries must agree byte-for-byte. Live Frama-C `-eva` covers all `197` concrete oracle checks (`0` misses) and `5`/`5` escaping-local dangling checks.
 - **Live `-lib-entry` and Endianness / Snippets (Parts B & C):** `18`/`18` `-lib-entry` cases exercising `-eva-context-depth`, `-eva-context-width`, `-eva-context-valid-pointers`, `const`/`volatile`, `void*`/function pointers, and padding flags; `8` LE (`x86_64`) and BE (`-machdep ppc_32`) layout programs (`78` checks, `0` misses); `60` deterministic seeded snippets (`996` checks, `0` misses).
 - **Live Defect Reproducers (Part D):** All `6` confirmed Frama-C `34.0~beta` defects (`#62`-`#67`) are executed live against `frama-c -eva` to confirm live reproduction (`reproduced_live: true`) and cross-checked against `InitScoping_core` (`init_scoping_core_sound: true`).
-- **Extracted Core Validation (Part E):** [`./diff/part_e_rocq.ml`](./diff/part_e_rocq.ml) compiles directly against the committed extracted `init_scoping_core_rocq.{ml,mli}` + shims, exercises `43`/`43` exported `api_*` operations across `191` checks (`92` compared directly to C99 oracle values plus all `6` live defect witnesses), with `0` failures.
+- **Extracted Core Validation (Part E):** [`./diff/part_e_rocq.ml`](./diff/part_e_rocq.ml) compiles directly against the committed extracted `init_scoping_core_rocq.{ml,mli}` + shims, exercises `43`/`43` exported `api_*` operations across `193` checks (`92` compared directly to C99 oracle values plus all `6` live defect witnesses), with `0` failures.
 - **Unverified test harness components:** [`./diff/diff_probe.ml`](./diff/diff_probe.ml) and [`./diff/part_e_rocq.ml`](./diff/part_e_rocq.ml) are testing code (not part of the verified Rocq kernel or extracted library). Soundness of the theorems does not depend on the probe.
