@@ -1,0 +1,565 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates": [
+    "source_hygiene",
+    "clean_build",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 21.215,
+  "eva_infra_build_warning_count": 1,
+  "admitted_count": 0,
+  "zero_custom_axioms": true,
+  "zero_compcert_parameters_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "shim_identical_to_fval": true,
+  "shim_sha256": {
+    "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  },
+  "extraction_identical_to_committed": true,
+  "extracted_sha256": {
+    "extracted/eva_infra_core_rocq.ml": "8d5185cab9fa5abdd76e7db1f6a60461a9f2656a9d09b96dee5c20659e50aede",
+    "extracted/eva_infra_core_rocq.mli": "ae87d24ebc9486e2ab72122179969562e0bc74aee112fecd6af7541eb49e3a8b"
+  },
+  "exported_operations_count": 63,
+  "assumptions_checked": 107,
+  "closed_under_global_context_count": 100,
+  "stdlib_reals_only_count": 5,
+  "stdlib_reals_and_compcert_count": 2,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "upstream_compcert_parameters": [
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem"
+  ],
+  "unexpected_axioms": [],
+  "assumption_file_max_class": {
+    "EvaAstSpec.v": "closed",
+    "EvaAutomata.v": "closed",
+    "EvalTypWiden.v": "closed",
+    "ResultsQueries.v": "closed",
+    "BuiltinsDispatch.v": "closed",
+    "EvaInfraApi.v": "closed",
+    "NegativeWitnesses.v": "closed",
+    "EvaInfraCompCertBridge.v": "reals_compcert"
+  },
+  "assumption_class_counts_by_file": {
+    "EvaAstSpec.v": {
+      "closed": 12,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EvaAutomata.v": {
+      "closed": 10,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EvalTypWiden.v": {
+      "closed": 13,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "ResultsQueries.v": {
+      "closed": 11,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "BuiltinsDispatch.v": {
+      "closed": 10,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EvaInfraApi.v": {
+      "closed": 3,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EvaInfraCompCertBridge.v": {
+      "closed": 11,
+      "reals": 5,
+      "reals_compcert": 2
+    },
+    "NegativeWitnesses.v": {
+      "closed": 30,
+      "reals": 0,
+      "reals_compcert": 0
+    }
+  },
+  "closed_under_global_context_theorems": [
+    "EvaAstSpec.unroll_typ_idempotent",
+    "EvaAstSpec.remove_qualifiers_idempotent",
+    "EvaAstSpec.invert_relation_involutive",
+    "EvaAstSpec.build_field_handles_typedef",
+    "EvaAstSpec.build_lval_wf_typ",
+    "EvaAstSpec.exp_eqb_preserves_typ_wf",
+    "EvaAstSpec.normalize_condition_float_rel_sound",
+    "EvaAstSpec.eval_float_rel_eq_ne_invert",
+    "EvaAstSpec.const_fold_land_lor_preserves_int_typ",
+    "EvaAstSpec.const_fold_land_lor_sound_bool",
+    "EvaAstSpec.deps_of_exp_noninterference",
+    "EvaAstSpec.height_exp_nonneg",
+    "EvaAutomata.wto_priority_loop_head_strict",
+    "EvaAutomata.wto_priority_bounds",
+    "EvaAutomata.loop_stmt_on_loop_head",
+    "EvaAutomata.is_back_edge_iff_head_in_index",
+    "EvaAutomata.wto_index_diff_self_empty",
+    "EvaAutomata.wto_index_diff_enter_child",
+    "EvaAutomata.wto_index_diff_leave_parent",
+    "EvaAutomata.cfg_reach_trans",
+    "EvaAutomata.scope_enter_leave_roundtrip",
+    "EvaAutomata.run_scope_app",
+    "EvalTypWiden.ik_attrs_range_wf",
+    "EvalTypWiden.range_lower_le_upper",
+    "EvalTypWiden.range_inclusion_sound",
+    "EvalTypWiden.range_inclusion_refl",
+    "EvalTypWiden.range_inclusion_trans",
+    "EvalTypWiden.need_cast_refl",
+    "EvalTypWiden.need_cast_ptr_align_sound",
+    "EvalTypWiden.need_cast_int_to_ptr_required",
+    "EvalTypWiden.compatible_functions_non_fun_safe",
+    "EvalTypWiden.next_upper_threshold_ge",
+    "EvalTypWiden.dynamic_bases_total_on_top",
+    "EvalTypWiden.split_codec_roundtrip",
+    "EvalTypWiden.get_flow_annot_preserves_order",
+    "ResultsQueries.res_empty_reachable_duality",
+    "ResultsQueries.res_top_not_empty",
+    "ResultsQueries.res_cvalue_reachable_not_empty",
+    "ResultsQueries.res_by_callstack_cvalue_empty",
+    "ResultsQueries.res_is_bottom_consolidated_iff",
+    "ResultsQueries.callee_verified_filters_under_arity",
+    "ResultsQueries.eva_results_roundtrip_preserves_consolidated",
+    "ResultsQueries.eva_results_roundtrip_never_promotes_dead",
+    "ResultsQueries.red_is_red_finds_kglobal_at_entry",
+    "ResultsQueries.red_is_red_finds_added_stmt",
+    "ResultsQueries.backward_location_aggregate_preserves_padded",
+    "BuiltinsDispatch.inconsistent_builtin_typ_typedef_match",
+    "BuiltinsDispatch.inconsistent_builtin_typ_rejects_non_fun",
+    "BuiltinsDispatch.dispatch_args_ignores_extra_on_non_variadic",
+    "BuiltinsDispatch.process_result_preserves_clobbered",
+    "BuiltinsDispatch.process_result_no_bottom_states",
+    "BuiltinsDispatch.frama_c_assert_never_crashes",
+    "BuiltinsDispatch.frama_c_assert_bottom_not_true",
+    "BuiltinsDispatch.frama_c_assert_scalar_sound",
+    "BuiltinsDispatch.abstract_cardinal_pos_on_nonempty",
+    "BuiltinsDispatch.abstract_min_le_max",
+    "EvaInfraApi.api_invert_relation_involutive",
+    "EvaInfraApi.api_verified_vs_upstream_clobbered",
+    "EvaInfraApi.api_verified_assert_never_crashes",
+    "EvaInfraCompCertBridge.compcert_float_eq_ne_invert",
+    "EvaInfraCompCertBridge.compcert_nan_lt_not_ge",
+    "EvaInfraCompCertBridge.compcert_int32_signed_bounds",
+    "EvaInfraCompCertBridge.compcert_int32_unsigned_bounds",
+    "EvaInfraCompCertBridge.compcert_int64_signed_bounds",
+    "EvaInfraCompCertBridge.compcert_int64_unsigned_bounds",
+    "EvaInfraCompCertBridge.compcert_int_signed_in_range32",
+    "EvaInfraCompCertBridge.compcert_int64_unsigned_in_range64",
+    "EvaInfraCompCertBridge.compcert_bool_range_contains_cop_bool",
+    "EvaInfraCompCertBridge.compcert_need_cast_preserves_ptrofs_align",
+    "EvaInfraCompCertBridge.compcert_mem_free_revokes_local_perm",
+    "NegativeWitnesses.refute_normalize_condition_nan",
+    "NegativeWitnesses.fixed_normalize_condition_nan_satisfies_spec",
+    "NegativeWitnesses.refute_const_fold_land_and_double_round",
+    "NegativeWitnesses.companion_const_fold_land_and_double_round_wrong_value",
+    "NegativeWitnesses.fixed_const_fold_land_and_double_round_satisfies_spec",
+    "NegativeWitnesses.refute_build_field_typedef_crash",
+    "NegativeWitnesses.fixed_build_field_typedef_crash_satisfies_spec",
+    "NegativeWitnesses.refute_eval_typ_need_cast_pointer_alarms",
+    "NegativeWitnesses.fixed_eval_typ_need_cast_pointer_alarms_satisfies_spec",
+    "NegativeWitnesses.refute_eval_typ_bitfield_and_funptr_crash",
+    "NegativeWitnesses.fixed_eval_typ_bitfield_and_funptr_crash_satisfies_spec",
+    "NegativeWitnesses.refute_widen_dynamic_top_crash",
+    "NegativeWitnesses.fixed_widen_dynamic_top_crash_satisfies_spec",
+    "NegativeWitnesses.refute_eva_annotations_cases_collision",
+    "NegativeWitnesses.fixed_eva_annotations_cases_collision_satisfies_spec",
+    "NegativeWitnesses.refute_cvalue_queries_backward_aggregate_padding",
+    "NegativeWitnesses.fixed_cvalue_queries_backward_aggregate_padding_satisfies_spec",
+    "NegativeWitnesses.refute_eva_results_roundtrip_dead_to_valid",
+    "NegativeWitnesses.fixed_eva_results_roundtrip_dead_to_valid_satisfies_spec",
+    "NegativeWitnesses.refute_results_queries_bottom_empty_top_callee",
+    "NegativeWitnesses.fixed_results_queries_bottom_empty_top_callee_satisfies_spec",
+    "NegativeWitnesses.refute_red_statuses_kglobal_and_at_label",
+    "NegativeWitnesses.fixed_red_statuses_kglobal_and_at_label_satisfies_spec",
+    "NegativeWitnesses.refute_builtins_result_drops_clobbered",
+    "NegativeWitnesses.fixed_builtins_result_drops_clobbered_satisfies_spec",
+    "NegativeWitnesses.refute_builtins_typedef_fn_and_extra_args",
+    "NegativeWitnesses.fixed_builtins_typedef_fn_and_extra_args_satisfies_spec",
+    "NegativeWitnesses.refute_builtins_misc_assert_struct",
+    "NegativeWitnesses.companion_builtins_misc_assert_struct_uninit_true",
+    "NegativeWitnesses.fixed_builtins_misc_assert_struct_satisfies_spec"
+  ],
+  "stdlib_reals_only_theorems": [
+    "EvaInfraCompCertBridge.compcert_witness_single_vs_double_bits",
+    "EvaInfraCompCertBridge.compcert_int64_to_f32_double_rounding_differs",
+    "EvaInfraCompCertBridge.compcert_clight_const_int_eval",
+    "EvaInfraCompCertBridge.compcert_clight_const_add_eval",
+    "EvaInfraCompCertBridge.compcert_clight_lval_var_load"
+  ],
+  "stdlib_reals_and_compcert_theorems": [
+    "EvaInfraCompCertBridge.compcert_clight_sseq_cfg_reach",
+    "EvaInfraCompCertBridge.compcert_clight_sifthenelse_cfg_reach"
+  ],
+  "theorem_count": 107,
+  "lemma_count": 14,
+  "total_proved_statements": 121,
+  "theorems_by_file": {
+    "EvaAstSpec.v": 12,
+    "EvaAutomata.v": 10,
+    "EvalTypWiden.v": 13,
+    "ResultsQueries.v": 11,
+    "BuiltinsDispatch.v": 10,
+    "EvaInfraApi.v": 3,
+    "EvaInfraCompCertBridge.v": 18,
+    "NegativeWitnesses.v": 30,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "EvaAstSpec.v": 8,
+    "EvaAutomata.v": 2,
+    "EvalTypWiden.v": 3,
+    "ResultsQueries.v": 1,
+    "BuiltinsDispatch.v": 0,
+    "EvaInfraApi.v": 0,
+    "EvaInfraCompCertBridge.v": 0,
+    "NegativeWitnesses.v": 0,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 3521,
+  "rocq_loc_by_file": {
+    "EvaAstSpec.v": 778,
+    "EvaAutomata.v": 257,
+    "EvalTypWiden.v": 463,
+    "ResultsQueries.v": 417,
+    "BuiltinsDispatch.v": 301,
+    "EvaInfraApi.v": 353,
+    "EvaInfraCompCertBridge.v": 253,
+    "NegativeWitnesses.v": 348,
+    "Extract.v": 351
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "extracted/eva_infra_core_rocq.ml": 2071,
+    "extracted/eva_infra_core_rocq.mli": 614
+  },
+  "negative_witness_classes": {
+    "bug": "defect confirmed on live Frama-C by the differential probe",
+    "design": "design assumption or latent defect, proved on the model only, not shown reachable",
+    "precond": "documented precondition (guard of the source), total answer of the model",
+    "cand": "rejected candidate"
+  },
+  "negative_witness_count": 14,
+  "negative_witness_ids_by_class": {
+    "bug": [
+      "bug_build_field_typedef_crash",
+      "bug_builtins_misc_assert_struct",
+      "bug_builtins_result_drops_clobbered",
+      "bug_builtins_typedef_fn_and_extra_args",
+      "bug_const_fold_land_and_double_round",
+      "bug_cvalue_queries_backward_aggregate_padding",
+      "bug_eva_annotations_cases_collision",
+      "bug_eva_results_roundtrip_dead_to_valid",
+      "bug_eval_typ_bitfield_and_funptr_crash",
+      "bug_eval_typ_need_cast_pointer_alarms",
+      "bug_normalize_condition_nan",
+      "bug_red_statuses_kglobal_and_at_label",
+      "bug_results_queries_bottom_empty_top_callee",
+      "bug_widen_dynamic_top_crash"
+    ],
+    "design": [],
+    "precond": [],
+    "cand": []
+  },
+  "negative_witnesses": [
+    {
+      "id": "bug_normalize_condition_nan",
+      "stem": "normalize_condition_nan",
+      "classification": "bug",
+      "upstream_lines": "eva_ast_builder.ml:250-256",
+      "diff_report_id": "normalize_condition_nan",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_normalize_condition_nan"
+      ],
+      "fixed_theorems": [
+        "fixed_normalize_condition_nan_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_const_fold_land_and_double_round",
+      "stem": "const_fold_land_and_double_round",
+      "classification": "bug",
+      "upstream_lines": "eva_ast_utils.ml:287,343-346",
+      "diff_report_id": "const_fold_land_and_double_round",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_const_fold_land_and_double_round"
+      ],
+      "fixed_theorems": [
+        "fixed_const_fold_land_and_double_round_satisfies_spec"
+      ],
+      "companions": [
+        "companion_const_fold_land_and_double_round_wrong_value"
+      ]
+    },
+    {
+      "id": "bug_build_field_typedef_crash",
+      "stem": "build_field_typedef_crash",
+      "classification": "bug",
+      "upstream_lines": "eva_ast_builder.ml:210-217,229-230",
+      "diff_report_id": "build_field_typedef_crash",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_build_field_typedef_crash"
+      ],
+      "fixed_theorems": [
+        "fixed_build_field_typedef_crash_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_eval_typ_need_cast_pointer_alarms",
+      "stem": "eval_typ_need_cast_pointer_alarms",
+      "classification": "bug",
+      "upstream_lines": "eval_typ.ml:180-188",
+      "diff_report_id": "eval_typ_need_cast_pointer_alarms",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_eval_typ_need_cast_pointer_alarms"
+      ],
+      "fixed_theorems": [
+        "fixed_eval_typ_need_cast_pointer_alarms_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_eval_typ_bitfield_and_funptr_crash",
+      "stem": "eval_typ_bitfield_and_funptr_crash",
+      "classification": "bug",
+      "upstream_lines": "eval_typ.ml:92-98,132-153",
+      "diff_report_id": "eval_typ_bitfield_and_funptr_crash",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_eval_typ_bitfield_and_funptr_crash"
+      ],
+      "fixed_theorems": [
+        "fixed_eval_typ_bitfield_and_funptr_crash_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_widen_dynamic_top_crash",
+      "stem": "widen_dynamic_top_crash",
+      "classification": "bug",
+      "upstream_lines": "widen.ml:423-430",
+      "diff_report_id": "widen_dynamic_top_crash",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_widen_dynamic_top_crash"
+      ],
+      "fixed_theorems": [
+        "fixed_widen_dynamic_top_crash_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_eva_annotations_cases_collision",
+      "stem": "eva_annotations_cases_collision",
+      "classification": "bug",
+      "upstream_lines": "eva_annotations.ml:208-239",
+      "diff_report_id": "eva_annotations_cases_collision",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_eva_annotations_cases_collision"
+      ],
+      "fixed_theorems": [
+        "fixed_eva_annotations_cases_collision_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_cvalue_queries_backward_aggregate_padding",
+      "stem": "cvalue_queries_backward_aggregate_padding",
+      "classification": "bug",
+      "upstream_lines": "cvalue_queries.ml:115-150",
+      "diff_report_id": "cvalue_queries_backward_aggregate_padding",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_cvalue_queries_backward_aggregate_padding"
+      ],
+      "fixed_theorems": [
+        "fixed_cvalue_queries_backward_aggregate_padding_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_eva_results_roundtrip_dead_to_valid",
+      "stem": "eva_results_roundtrip_dead_to_valid",
+      "classification": "bug",
+      "upstream_lines": "eva_results.ml:137-138,144-183",
+      "diff_report_id": "eva_results_roundtrip_dead_to_valid",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_eva_results_roundtrip_dead_to_valid"
+      ],
+      "fixed_theorems": [
+        "fixed_eva_results_roundtrip_dead_to_valid_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_results_queries_bottom_empty_top_callee",
+      "stem": "results_queries_bottom_empty_top_callee",
+      "classification": "bug",
+      "upstream_lines": "results.ml:121-125,256-266,494-498,591-601,753-755",
+      "diff_report_id": "results_queries_bottom_empty_top_callee",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_results_queries_bottom_empty_top_callee"
+      ],
+      "fixed_theorems": [
+        "fixed_results_queries_bottom_empty_top_callee_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_red_statuses_kglobal_and_at_label",
+      "stem": "red_statuses_kglobal_and_at_label",
+      "classification": "bug",
+      "upstream_lines": "red_statuses.ml:86-102",
+      "diff_report_id": "red_statuses_kglobal_and_at_label",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_red_statuses_kglobal_and_at_label"
+      ],
+      "fixed_theorems": [
+        "fixed_red_statuses_kglobal_and_at_label_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_builtins_result_drops_clobbered",
+      "stem": "builtins_result_drops_clobbered",
+      "classification": "bug",
+      "upstream_lines": "builtins.ml:259,273",
+      "diff_report_id": "builtins_result_drops_clobbered",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_builtins_result_drops_clobbered"
+      ],
+      "fixed_theorems": [
+        "fixed_builtins_result_drops_clobbered_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_builtins_typedef_fn_and_extra_args",
+      "stem": "builtins_typedef_fn_and_extra_args",
+      "classification": "bug",
+      "upstream_lines": "builtins.ml:153-164,248-256,297-300",
+      "diff_report_id": "builtins_typedef_fn_and_extra_args",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_builtins_typedef_fn_and_extra_args"
+      ],
+      "fixed_theorems": [
+        "fixed_builtins_typedef_fn_and_extra_args_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_builtins_misc_assert_struct",
+      "stem": "builtins_misc_assert_struct",
+      "classification": "bug",
+      "upstream_lines": "builtins_misc.ml:17-42",
+      "diff_report_id": "builtins_misc_assert_struct",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_builtins_misc_assert_struct"
+      ],
+      "fixed_theorems": [
+        "fixed_builtins_misc_assert_struct_satisfies_spec"
+      ],
+      "companions": [
+        "companion_builtins_misc_assert_struct_uninit_true"
+      ]
+    }
+  ],
+  "diff_report": {
+    "present": true,
+    "path": "../diff/diff_report.json",
+    "status": "passed",
+    "oracle_lines": 39,
+    "confirmed_live_ids": [
+      "build_field_typedef_crash",
+      "builtins_misc_assert_struct",
+      "builtins_result_drops_clobbered",
+      "builtins_typedef_fn_and_extra_args",
+      "const_fold_land_and_double_round",
+      "cvalue_queries_backward_aggregate_padding",
+      "eva_annotations_cases_collision",
+      "eva_results_roundtrip_dead_to_valid",
+      "eval_typ_bitfield_and_funptr_crash",
+      "eval_typ_need_cast_pointer_alarms",
+      "normalize_condition_nan",
+      "red_statuses_kglobal_and_at_label",
+      "results_queries_bottom_empty_top_callee",
+      "widen_dynamic_top_crash"
+    ]
+  },
+  "notes": [],
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_clight_bigstep",
+    "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memory,Events}, compcert.cfrontend.{Clight,ClightBigstep,Cop,Ctypes})",
+    "bridge_theorem_count": 18,
+    "bridge_lemma_count": 0,
+    "closed_count": 11,
+    "stdlib_reals_only_count": 5,
+    "stdlib_reals_and_compcert_count": 2,
+    "compcert_parameter_theorems": [
+      "EvaInfraCompCertBridge.compcert_clight_sseq_cfg_reach",
+      "EvaInfraCompCertBridge.compcert_clight_sifthenelse_cfg_reach"
+    ],
+    "theorems_naming_exec_stmt_in_statement": [
+      "EvaInfraCompCertBridge.compcert_clight_sseq_cfg_reach",
+      "EvaInfraCompCertBridge.compcert_clight_sifthenelse_cfg_reach"
+    ],
+    "theorems_naming_eval_expr_in_statement_count": 4,
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [
+      "IvalVerified",
+      "FvalVerified",
+      "OffsetmapVerified",
+      "CvalueVerified",
+      "ModelVerified"
+    ],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_files": [
+    "extracted/eva_infra_core_rocq.ml",
+    "extracted/eva_infra_core_rocq.mli",
+    "zarith_shim.ml"
+  ]
+}

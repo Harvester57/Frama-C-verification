@@ -1,0 +1,3 @@
+(rocq.theory
+ (name EvaInfraVerified)
+ (theories Stdlib Flocq compcert IvalVerified FvalVerified OffsetmapVerified CvalueVerified ModelVerified))
