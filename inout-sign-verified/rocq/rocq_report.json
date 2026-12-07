@@ -1,0 +1,7 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "failed",
+  "failed_gate": 6,
+  "failed_gate_name": "negative_witnesses_and_report"
+}
