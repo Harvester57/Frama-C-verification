@@ -1,0 +1,940 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates": [
+    "source_hygiene",
+    "clean_build",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 57.893,
+  "wp_qed_build_warning_count": 1,
+  "admitted_count": 0,
+  "zero_custom_axioms": true,
+  "zero_compcert_parameters_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "zero_rdefinitions_extracted": true,
+  "zero_classical_extracted": true,
+  "shim_identical_to_fval": true,
+  "shim_sha256": {
+    "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
+    "float_shim.ml": "caee97fa1ed22cb2f037526c9631eea6ab8f7f01ad39753520649c5a1370a4bf",
+    "float_shim_stubs.c": "ca37392c481018275f38cab5c2f27445939a30a39a32a5835ec23159f23db9c6"
+  },
+  "extraction_identical_to_committed": true,
+  "extracted_sha256": {
+    "extracted/wp_qed_core_rocq.ml": "da23525ebc53cb28756f6c869f60e637f0d5cbbfed8cee794babb8501443ba17",
+    "extracted/wp_qed_core_rocq.mli": "4e13232f3636f7aa2c20004eb5e14cf2bceefbdff6865bc80fd6b024d1cabfb1"
+  },
+  "exported_operations_count": 148,
+  "verified_operations_count": 111,
+  "upstream_operations_count": 37,
+  "assumptions_checked": 353,
+  "closed_under_global_context_count": 274,
+  "stdlib_reals_only_count": 77,
+  "stdlib_reals_and_compcert_count": 2,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "upstream_compcert_parameters": [
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem"
+  ],
+  "unexpected_axioms": [],
+  "assumption_file_max_class": {
+    "QedCore.v": "closed",
+    "WpArith.v": "closed",
+    "WpBitwise.v": "closed",
+    "WpFloat.v": "reals",
+    "WpMemory.v": "closed",
+    "WpQedApi.v": "reals",
+    "NegativeWitnesses.v": "reals",
+    "WpQedCompCertBridge.v": "reals_compcert"
+  },
+  "assumption_class_counts_by_file": {
+    "QedCore.v": {
+      "closed": 22,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WpArith.v": {
+      "closed": 14,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WpBitwise.v": {
+      "closed": 38,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WpFloat.v": {
+      "closed": 32,
+      "reals": 43,
+      "reals_compcert": 0
+    },
+    "WpMemory.v": {
+      "closed": 90,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WpQedApi.v": {
+      "closed": 4,
+      "reals": 1,
+      "reals_compcert": 0
+    },
+    "WpQedCompCertBridge.v": {
+      "closed": 17,
+      "reals": 22,
+      "reals_compcert": 2
+    },
+    "NegativeWitnesses.v": {
+      "closed": 57,
+      "reals": 11,
+      "reals_compcert": 0
+    }
+  },
+  "closed_under_global_context_theorems": [
+    "QedCore.qed_not_sound",
+    "QedCore.qed_and_sound",
+    "QedCore.qed_or_sound",
+    "QedCore.qed_imply_sound",
+    "QedCore.qed_if_sound",
+    "QedCore.qed_consequence_sound",
+    "QedCore.qed_times_sound",
+    "QedCore.qed_add_sound",
+    "QedCore.qed_sub_sound",
+    "QedCore.qed_mul_sound",
+    "QedCore.qed_div_sound",
+    "QedCore.qed_mod_sound",
+    "QedCore.qed_gcd_cong_eq_sound",
+    "QedCore.qed_gcd_cong_lt_sound",
+    "QedCore.qed_ratio_max_le_sound",
+    "QedCore.qed_ratio_min_le_sound",
+    "QedCore.qed_aget_sound",
+    "QedCore.qed_aset_sound",
+    "QedCore.qed_eq_acst_aset_sound",
+    "QedCore.qed_subst_int_sound",
+    "QedCore.qed_subst_arr_sound",
+    "QedCore.qed_subst_bool_sound",
+    "WpArith.to_cint_in_range",
+    "WpArith.to_cint_is_cint",
+    "WpArith.to_cint_idempotent",
+    "WpArith.simplify_range_comp_sound",
+    "WpArith.simplify_f_to_bounds_sound",
+    "WpArith.simplify_leq_lo_sound",
+    "WpArith.simplify_leq_hi_sound",
+    "WpArith.simplify_is_cint_bounds_sound",
+    "WpArith.cint_downcast_bool_sound",
+    "WpArith.cint_cdiv_cmod_euclid",
+    "WpArith.cmath_iabs_nonneg",
+    "WpArith.cmath_abs_eq_neg_sound",
+    "WpArith.cmath_abs_leq_zero_sound",
+    "WpArith.cmath_pow_simp_sound",
+    "WpBitwise.smp_cmp_with_lsl_sound",
+    "WpBitwise.smp_bitk_lsr_sound",
+    "WpBitwise.smp_bitk_lsl_sound",
+    "WpBitwise.smp_bitk_power2_sound",
+    "WpBitwise.smp_bitk_lnot_sound",
+    "WpBitwise.smp_bitk_land_sound",
+    "WpBitwise.smp_bitk_lor_sound",
+    "WpBitwise.smp_bitk_lxor_sound",
+    "WpBitwise.smp_eq_with_lsl_cst_sound",
+    "WpBitwise.smp_shift_lsl_safe_sound",
+    "WpBitwise.smp_shift_lsr_safe_sound",
+    "WpBitwise.smp_eq_with_land_mask_sound",
+    "WpBitwise.smp_leq_with_land_sound",
+    "WpBitwise.smp_leq_with_lsr_lo_sound",
+    "WpBitwise.smp_leq_with_lsr_hi_sound",
+    "WpBitwise.smp_eq_with_lsr_sound",
+    "WpBitwise.to_uint_land_rewrite_sound",
+    "WpBitwise.is_uint_land_sound",
+    "WpBitwise.to_uint_land_absorb_l_sound",
+    "WpBitwise.to_uint_lor_rewrite_sound",
+    "WpBitwise.to_uint_lnot_rewrite_sound",
+    "WpBitwise.is_uint_lor_rewrite_sound",
+    "WpBitwise.tac_bitrange_land_leq_sound",
+    "WpBitwise.mask_top_wf",
+    "WpBitwise.mask_const_wf",
+    "WpBitwise.mask_lnot_wf",
+    "WpBitwise.mask_land_wf",
+    "WpBitwise.mask_lor_wf",
+    "WpBitwise.mask_lxor_wf",
+    "WpBitwise.mask_to_uint_wf",
+    "WpBitwise.mask_top_sound",
+    "WpBitwise.mask_const_sound",
+    "WpBitwise.mask_lnot_sound",
+    "WpBitwise.mask_land_sound",
+    "WpBitwise.mask_lor_sound",
+    "WpBitwise.mask_lxor_sound",
+    "WpBitwise.mask_to_uint_sound",
+    "WpBitwise.mask_bittest_sound",
+    "WpFloat.bits_of_f32_range",
+    "WpFloat.bits_of_f64_range",
+    "WpFloat.bits_of_f32_special_values",
+    "WpFloat.f32_classify_partition",
+    "WpFloat.f64_classify_partition",
+    "WpFloat.f32_is_zero_spec",
+    "WpFloat.f64_is_zero_spec",
+    "WpFloat.f32_is_neg_zero_spec",
+    "WpFloat.f32_is_pos_zero_spec",
+    "WpFloat.f64_is_neg_zero_spec",
+    "WpFloat.f32_feq_nan",
+    "WpFloat.f32_feq_zeros",
+    "WpFloat.cfloat_f32_neg_pos_zero",
+    "WpFloat.cfloat_f32_neg_neg_zero",
+    "WpFloat.cfloat_f32_neg_involutive",
+    "WpFloat.cfloat_round_of_real_f32_rejects_special",
+    "WpFloat.cfloat_round_of_real_f32_neg_zero",
+    "WpFloat.cfloat_round_of_real_f32_exact_id",
+    "WpFloat.cfloat_round_of_real_f32_upstream_unsound",
+    "WpFloat.f32_threshold_constants",
+    "WpFloat.cfloat_sign_f32_none_iff",
+    "WpFloat.cfloat_sign_f64_none_iff",
+    "WpFloat.cfloat_sign_f32_special_values",
+    "WpFloat.cfloat_sign_f32_neg_flips",
+    "WpFloat.cfloat_sign_f32_upstream_nan_contradiction",
+    "WpFloat.cfloat_f32_to_bool_spec",
+    "WpFloat.cfloat_f32_to_bool_false_iff",
+    "WpFloat.cfloat_f32_to_bool_special_values",
+    "WpFloat.cfloat_f32_to_bool_struct_upstream_wrong_neg_zero",
+    "WpFloat.membytes_int_of_f32_range",
+    "WpFloat.membytes_int_of_f64_range",
+    "WpFloat.membytes_upstream_axioms_inconsistent",
+    "WpMemory.addr_shift_0",
+    "WpMemory.addr_shift_add",
+    "WpMemory.addr_eqb_spec",
+    "WpMemory.addr_eqb_false_iff",
+    "WpMemory.addr_eqb_refl",
+    "WpMemory.r_eq_shift_sound_complete",
+    "WpMemory.r_eq_shift_same_base",
+    "WpMemory.valid_rd_spec",
+    "WpMemory.valid_rw_spec",
+    "WpMemory.valid_obj_spec",
+    "WpMemory.valid_rw_implies_rd",
+    "WpMemory.valid_rw_const_false",
+    "WpMemory.valid_obj_sound_cells",
+    "WpMemory.valid_rd_not_invalid",
+    "WpMemory.r_invalid_spec",
+    "WpMemory.r_separated_sym",
+    "WpMemory.r_separated_spec",
+    "WpMemory.r_included_spec",
+    "WpMemory.r_included_refl",
+    "WpMemory.r_included_trans",
+    "WpMemory.r_included_valid_rd",
+    "WpMemory.r_included_valid_rw",
+    "WpMemory.r_included_separated",
+    "WpMemory.valid_obj_upstream_unsound",
+    "WpMemory.memaddr_range_of_rseg_sound",
+    "WpMemory.memaddr_range_upstream_unsound_semi_inf",
+    "WpMemory.memaddr_range_upstream_unsound_closed",
+    "WpMemory.range_included_sound_complete",
+    "WpMemory.memvar_included_delta_upstream_unsound_none",
+    "WpMemory.memvar_included_delta_upstream_incomplete_empty",
+    "WpMemory.int_of_addr_trunc_bounds",
+    "WpMemory.int_of_addr_of_int_trunc",
+    "WpMemory.int_of_addr_trunc_in_range",
+    "WpMemory.int_of_addr_upstream_unsound",
+    "WpMemory.chunk_eqb_spec",
+    "WpMemory.chunk_eqb_refl",
+    "WpMemory.chunk_rank_injective",
+    "WpMemory.chunk_rank_bounds",
+    "WpMemory.chunk_rank_upstream_collision",
+    "WpMemory.tm_read_write_same",
+    "WpMemory.tm_read_write_other",
+    "WpMemory.r_get_memcpy_sep",
+    "WpMemory.r_get_memcpy_in",
+    "WpMemory.r_eqmem_0",
+    "WpMemory.r_eqmem_1",
+    "WpMemory.tm_eqmem_refl",
+    "WpMemory.tm_eqmem_sym",
+    "WpMemory.tm_eqmem_trans",
+    "WpMemory.tm_eqmem_included",
+    "WpMemory.tm_eqmem_write_sep",
+    "WpMemory.tm_havoc_sep",
+    "WpMemory.tm_havoc_eqmem_sep",
+    "WpMemory.tm_memcpy_eqmem_sep",
+    "WpMemory.memloader_2d_get_in_bounds",
+    "WpMemory.memloader_2d_get_oob",
+    "WpMemory.memloader_2d_get_framed",
+    "WpMemory.memloader_2d_get_rev_upstream_unsound",
+    "WpMemory.memloader_oob_get_upstream_violates_framed",
+    "WpMemory.field_layout_eqb_spec",
+    "WpMemory.layout_fits_sound",
+    "WpMemory.option_chunk_eqb_spec",
+    "WpMemory.layout_fits_typed_sound",
+    "WpMemory.layout_fits_upstream_unsound_padding_and_ptr",
+    "WpMemory.cstring_char_val_signed_bounds",
+    "WpMemory.cstring_char_val_unsigned_bounds",
+    "WpMemory.cstring_char_val_mod_256",
+    "WpMemory.cstring_char_val_upstream_violates_sint8",
+    "WpMemory.usage_cup_comm",
+    "WpMemory.usage_cup_assoc",
+    "WpMemory.usage_cup_idem",
+    "WpMemory.usage_cup_lub",
+    "WpMemory.refusage_param_sound",
+    "WpMemory.refusage_param_monotone",
+    "WpMemory.refusage_param_upstream_unsound",
+    "WpMemory.memvar_range_check_2d_sound",
+    "WpMemory.memvar_range_check_2d_upstream_unsound",
+    "WpMemory.memvar_loc_lt_sound",
+    "WpMemory.memvar_loc_lt_upstream_contradiction",
+    "WpMemory.memvar_loc_eq_nullable_sound",
+    "WpMemory.memvar_loc_eq_nullable_upstream_unsound",
+    "WpMemory.memvar_cref_initialized_sound",
+    "WpMemory.memvar_cref_initialized_upstream_unsound",
+    "WpMemory.memvar_valid_base_sound",
+    "WpMemory.memvar_valid_base_upstream_unsound_const_local",
+    "WpMemory.sth_read_write_same_chunk",
+    "WpMemory.sth_read_write_diff_chunk",
+    "WpMemory.typed_cast_sound_spec",
+    "WpMemory.typed_cast_read_after_write_sound",
+    "WpMemory.bh_write_u32_read_s32_small",
+    "WpMemory.typed_cast_unsafe_read_after_write_upstream_unsound",
+    "WpQedApi.api_op_counts_consistent",
+    "WpQedApi.api_cint_downcast_bool_vs_upstream",
+    "WpQedApi.api_typed_cast_u32_s32_diverges",
+    "WpQedApi.api_memvar_const_local_vs_upstream",
+    "WpQedCompCertBridge.bridge_to_cint_uint32",
+    "WpQedCompCertBridge.bridge_to_cint_sint32",
+    "WpQedCompCertBridge.bridge_to_cint_uint64",
+    "WpQedCompCertBridge.bridge_to_cint_sint64",
+    "WpQedCompCertBridge.bridge_to_cint_uint8",
+    "WpQedCompCertBridge.bridge_to_cint_sint8",
+    "WpQedCompCertBridge.bridge_bitwise_int32_unsigned",
+    "WpQedCompCertBridge.bridge_bitwise_int32_signed",
+    "WpQedCompCertBridge.bridge_to_uint32_lnot",
+    "WpQedCompCertBridge.bridge_shift_int32",
+    "WpQedCompCertBridge.bridge_shift_int64",
+    "WpQedCompCertBridge.bridge_cop_sem_shift",
+    "WpQedCompCertBridge.bridge_smp_cmp_with_lsl",
+    "WpQedCompCertBridge.bridge_smp_leq_with_lsr",
+    "WpQedCompCertBridge.bridge_f32_bool_val",
+    "WpQedCompCertBridge.bridge_f32_bool_val_special",
+    "WpQedCompCertBridge.bridge_r_separated_disjoint",
+    "NegativeWitnesses.refute_buggy_qed_acst_aset_eq",
+    "NegativeWitnesses.fixed_qed_acst_aset_eq_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_qed_consequence_or_imply",
+    "NegativeWitnesses.fixed_qed_consequence_or_imply_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_qed_acst_subst_alpha",
+    "NegativeWitnesses.fixed_qed_acst_subst_alpha_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_cmath_pow_nonpos",
+    "NegativeWitnesses.fixed_cmath_pow_nonpos_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_cint_bool_downcast",
+    "NegativeWitnesses.fixed_cint_bool_downcast_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_cint_lsl_cmp_nonzero",
+    "NegativeWitnesses.fixed_cint_lsl_cmp_nonzero_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_cint_bittest_neg_k",
+    "NegativeWitnesses.fixed_cint_bittest_neg_k_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_cint_lsl_cst_unconstrained_shift",
+    "NegativeWitnesses.fixed_cint_lsl_cst_unconstrained_shift_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_cint_shift_overflow_crash",
+    "NegativeWitnesses.fixed_cint_shift_overflow_crash_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_tac_bitrange_land_leq",
+    "NegativeWitnesses.fixed_tac_bitrange_land_leq_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_cfloat_round_of_real_uncond",
+    "NegativeWitnesses.refute_buggy_cfloat_mlw_sign_nan_false",
+    "NegativeWitnesses.fixed_cfloat_mlw_sign_nan_false_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_cfloat_bool_struct_neg_zero",
+    "NegativeWitnesses.fixed_cfloat_bool_struct_neg_zero_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_memloader_2d_index_reversal",
+    "NegativeWitnesses.fixed_memloader_2d_index_reversal_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_memloader_oob_vs_framed",
+    "NegativeWitnesses.fixed_memloader_oob_vs_framed_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_memtyped_chunk_rank_u128_f32",
+    "NegativeWitnesses.fixed_memtyped_chunk_rank_u128_f32_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_memaddr_range_drop_offset",
+    "NegativeWitnesses.fixed_memaddr_range_drop_offset_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_memvar_included_none_empty",
+    "NegativeWitnesses.fixed_memvar_included_none_empty_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_memvar_2d_range_check",
+    "NegativeWitnesses.fixed_memvar_2d_range_check_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_memvar_loc_compare_lt",
+    "NegativeWitnesses.fixed_memvar_loc_compare_lt_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_memvar_loc_compare_nullable",
+    "NegativeWitnesses.fixed_memvar_loc_compare_nullable_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_memvar_cref_always_initialized",
+    "NegativeWitnesses.fixed_memvar_cref_always_initialized_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_refusage_byaddr_escape",
+    "NegativeWitnesses.fixed_refusage_byaddr_escape_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_memtyped_obj_drops_len",
+    "NegativeWitnesses.fixed_memtyped_obj_drops_len_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_memvar_const_local_valid",
+    "NegativeWitnesses.fixed_memvar_const_local_valid_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_memtyped_layout_fits_padding_ptr",
+    "NegativeWitnesses.fixed_memtyped_layout_fits_padding_ptr_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_memtyped_cast_type_pun",
+    "NegativeWitnesses.fixed_memtyped_cast_type_pun_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_memaddr_int_of_addr_trunc",
+    "NegativeWitnesses.fixed_memaddr_int_of_addr_trunc_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_cstring_signed_char_false",
+    "NegativeWitnesses.fixed_cstring_signed_char_false_satisfies_spec"
+  ],
+  "stdlib_reals_only_theorems": [
+    "WpFloat.f32_of_bits_of_f32",
+    "WpFloat.f64_of_bits_of_f64",
+    "WpFloat.bits_of_f32_of_bits_non_nan",
+    "WpFloat.bits_of_f64_of_bits_non_nan",
+    "WpFloat.f32_is_zero_B2R",
+    "WpFloat.f32_feq_finite_B2R",
+    "WpFloat.cfloat_f32_neg_B2R",
+    "WpFloat.cfloat_f32_mul_neg_one_pos_zero",
+    "WpFloat.cfloat_f32_div_one_neg_zero",
+    "WpFloat.cfloat_f32_div_one_neg_zero_upstream",
+    "WpFloat.cfloat_f32_fold_upstream_disagrees_div",
+    "WpFloat.cfloat_f32_nan_propagates",
+    "WpFloat.cfloat_f32_add_correct",
+    "WpFloat.cfloat_f32_sub_correct",
+    "WpFloat.cfloat_f32_mul_correct",
+    "WpFloat.cfloat_f32_div_correct",
+    "WpFloat.cfloat_f64_add_correct",
+    "WpFloat.cfloat_f64_mul_correct",
+    "WpFloat.cfloat_f64_div_correct",
+    "WpFloat.cfloat_round_of_real_f32_sound",
+    "WpFloat.cfloat_round_of_real_f64_sound",
+    "WpFloat.cfloat_of_Z_mode_correct",
+    "WpFloat.cfloat_of_Z_rne_gap_finite",
+    "WpFloat.cfloat_of_Z_rne_just_below_threshold_finite",
+    "WpFloat.cfloat_of_Z_rne_threshold_inf",
+    "WpFloat.cfloat_of_Z_rne_overflow_iff",
+    "WpFloat.cfloat_of_Z_rtz_always_finite",
+    "WpFloat.cfloat_of_Z_rtz_2p128",
+    "WpFloat.cfloat_of_Z_rtn_2p128",
+    "WpFloat.cfloat_of_Z_rtp_neg_2p128",
+    "WpFloat.cfloat_mlw_overflow_upstream_wrong_on_gap",
+    "WpFloat.cfloat_mlw_rtz_upstream_wrong_on_2p128",
+    "WpFloat.cfloat_sign_f32_finite_B2R",
+    "WpFloat.cfloat_f32_to_bool_finite_nonzero",
+    "WpFloat.cfloat_f32_to_f64_exact",
+    "WpFloat.cfloat_f64_to_f32_correct",
+    "WpFloat.cfloat_f64_to_f32_f32_to_f64_id",
+    "WpFloat.cfloat_z_to_f32_double_rounding_disagrees",
+    "WpFloat.membytes_f32_roundtrip_float",
+    "WpFloat.membytes_f64_roundtrip_float",
+    "WpFloat.membytes_f32_of_int_oob",
+    "WpFloat.membytes_f32_roundtrip_int_non_nan",
+    "WpFloat.membytes_codec_upstream_oob_breaks_roundtrip",
+    "WpQedApi.api_f32_neg_zero_preserved",
+    "WpQedCompCertBridge.bridge_sem_cast_cbool",
+    "WpQedCompCertBridge.bridge_cint_downcast_cbool",
+    "WpQedCompCertBridge.bridge_cint_cdiv_cmod_signed",
+    "WpQedCompCertBridge.bridge_cint_cdiv_cmod_unsigned",
+    "WpQedCompCertBridge.bridge_simplify_range_comp_sem_cast",
+    "WpQedCompCertBridge.bridge_clight_eval_add",
+    "WpQedCompCertBridge.bridge_clight_eval_div_mod",
+    "WpQedCompCertBridge.bridge_clight_eval_cast_bool",
+    "WpQedCompCertBridge.bridge_clight_eval_bitwise",
+    "WpQedCompCertBridge.bridge_clight_eval_shifts",
+    "WpQedCompCertBridge.bridge_f32_ops",
+    "WpQedCompCertBridge.bridge_f32_f64_conv",
+    "WpQedCompCertBridge.bridge_membytes_f32_bits",
+    "WpQedCompCertBridge.bridge_membytes_f64_bits",
+    "WpQedCompCertBridge.bridge_clight_eval_f32_add_div",
+    "WpQedCompCertBridge.bridge_clight_eval_f32_div_one_neg_zero",
+    "WpQedCompCertBridge.bridge_valid_rw_compcert",
+    "WpQedCompCertBridge.bridge_r_separated_load_store_other",
+    "WpQedCompCertBridge.bridge_tm_write_compcert",
+    "WpQedCompCertBridge.bridge_memloader_2d_get_compcert",
+    "WpQedCompCertBridge.bridge_layout_fits_compcert",
+    "WpQedCompCertBridge.bridge_typed_cast_u32_s32_alias_compcert",
+    "NegativeWitnesses.refute_buggy_cfloat_neg_zero_fold",
+    "NegativeWitnesses.fixed_cfloat_neg_zero_fold_satisfies_spec",
+    "NegativeWitnesses.fixed_cfloat_round_of_real_uncond_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_cfloat_mlw_conv_overflow_inconsistent",
+    "NegativeWitnesses.fixed_cfloat_mlw_conv_overflow_inconsistent_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_cfloat_mlw_round_rtz_overflow",
+    "NegativeWitnesses.fixed_cfloat_mlw_round_rtz_overflow_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_cfloat_double_rounding",
+    "NegativeWitnesses.fixed_cfloat_double_rounding_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_membytes_float_codec_false",
+    "NegativeWitnesses.fixed_membytes_float_codec_false_satisfies_spec"
+  ],
+  "stdlib_reals_and_compcert_theorems": [
+    "WpQedCompCertBridge.bridge_typed_ref_sassign_preserves_lifted",
+    "WpQedCompCertBridge.bridge_clight_sequence_assign_ifthenelse_qed_guard"
+  ],
+  "theorem_count": 353,
+  "lemma_count": 95,
+  "total_proved_statements": 448,
+  "theorems_by_file": {
+    "QedCore.v": 22,
+    "WpArith.v": 14,
+    "WpBitwise.v": 38,
+    "WpFloat.v": 75,
+    "WpMemory.v": 90,
+    "WpQedApi.v": 5,
+    "WpQedCompCertBridge.v": 41,
+    "NegativeWitnesses.v": 68,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "QedCore.v": 28,
+    "WpArith.v": 11,
+    "WpBitwise.v": 23,
+    "WpFloat.v": 10,
+    "WpMemory.v": 2,
+    "WpQedApi.v": 0,
+    "WpQedCompCertBridge.v": 21,
+    "NegativeWitnesses.v": 0,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 7127,
+  "rocq_loc_by_file": {
+    "QedCore.v": 892,
+    "WpArith.v": 432,
+    "WpBitwise.v": 866,
+    "WpFloat.v": 934,
+    "WpMemory.v": 1032,
+    "WpQedApi.v": 544,
+    "WpQedCompCertBridge.v": 901,
+    "NegativeWitnesses.v": 841,
+    "Extract.v": 685
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "float_shim.ml": 361,
+    "float_shim_stubs.c": 125,
+    "extracted/wp_qed_core_rocq.ml": 4207,
+    "extracted/wp_qed_core_rocq.mli": 1177
+  },
+  "negative_witness_classes": {
+    "bug": "defect confirmed on live Frama-C by the differential probe",
+    "design": "design assumption or latent defect, proved on the model only, not shown reachable",
+    "precond": "documented precondition (guard of the source), total answer of the model",
+    "cand": "rejected candidate"
+  },
+  "negative_witness_count": 34,
+  "negative_witness_ids_by_class": {
+    "bug": [
+      "refute_buggy_cfloat_bool_struct_neg_zero",
+      "refute_buggy_cfloat_double_rounding",
+      "refute_buggy_cfloat_mlw_conv_overflow_inconsistent",
+      "refute_buggy_cfloat_mlw_round_rtz_overflow",
+      "refute_buggy_cfloat_mlw_sign_nan_false",
+      "refute_buggy_cfloat_neg_zero_fold",
+      "refute_buggy_cfloat_round_of_real_uncond",
+      "refute_buggy_cint_bittest_neg_k",
+      "refute_buggy_cint_bool_downcast",
+      "refute_buggy_cint_lsl_cmp_nonzero",
+      "refute_buggy_cint_lsl_cst_unconstrained_shift",
+      "refute_buggy_cint_shift_overflow_crash",
+      "refute_buggy_cmath_pow_nonpos",
+      "refute_buggy_cstring_signed_char_false",
+      "refute_buggy_memaddr_int_of_addr_trunc",
+      "refute_buggy_memaddr_range_drop_offset",
+      "refute_buggy_membytes_float_codec_false",
+      "refute_buggy_memloader_2d_index_reversal",
+      "refute_buggy_memloader_oob_vs_framed",
+      "refute_buggy_memtyped_cast_type_pun",
+      "refute_buggy_memtyped_chunk_rank_u128_f32",
+      "refute_buggy_memtyped_layout_fits_padding_ptr",
+      "refute_buggy_memtyped_obj_drops_len",
+      "refute_buggy_memvar_2d_range_check",
+      "refute_buggy_memvar_const_local_valid",
+      "refute_buggy_memvar_cref_always_initialized",
+      "refute_buggy_memvar_included_none_empty",
+      "refute_buggy_memvar_loc_compare_lt",
+      "refute_buggy_memvar_loc_compare_nullable",
+      "refute_buggy_qed_acst_aset_eq",
+      "refute_buggy_qed_acst_subst_alpha",
+      "refute_buggy_qed_consequence_or_imply",
+      "refute_buggy_refusage_byaddr_escape",
+      "refute_buggy_tac_bitrange_land_leq"
+    ],
+    "design": [],
+    "precond": [],
+    "cand": []
+  },
+  "negative_witnesses": [
+    {
+      "id": "refute_buggy_qed_acst_aset_eq",
+      "stem": "buggy_qed_acst_aset_eq",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_qed_acst_aset_eq"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_qed_consequence_or_imply",
+      "stem": "buggy_qed_consequence_or_imply",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_qed_consequence_or_imply"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_qed_acst_subst_alpha",
+      "stem": "buggy_qed_acst_subst_alpha",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_qed_acst_subst_alpha"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_cmath_pow_nonpos",
+      "stem": "buggy_cmath_pow_nonpos",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_cmath_pow_nonpos"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_cint_bool_downcast",
+      "stem": "buggy_cint_bool_downcast",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_cint_bool_downcast"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_cint_lsl_cmp_nonzero",
+      "stem": "buggy_cint_lsl_cmp_nonzero",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_cint_lsl_cmp_nonzero"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_cint_bittest_neg_k",
+      "stem": "buggy_cint_bittest_neg_k",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_cint_bittest_neg_k"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_cint_lsl_cst_unconstrained_shift",
+      "stem": "buggy_cint_lsl_cst_unconstrained_shift",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_cint_lsl_cst_unconstrained_shift"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_cint_shift_overflow_crash",
+      "stem": "buggy_cint_shift_overflow_crash",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_cint_shift_overflow_crash"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_tac_bitrange_land_leq",
+      "stem": "buggy_tac_bitrange_land_leq",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_tac_bitrange_land_leq"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_cfloat_neg_zero_fold",
+      "stem": "buggy_cfloat_neg_zero_fold",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_cfloat_neg_zero_fold"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_cfloat_round_of_real_uncond",
+      "stem": "buggy_cfloat_round_of_real_uncond",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_cfloat_round_of_real_uncond"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_cfloat_mlw_conv_overflow_inconsistent",
+      "stem": "buggy_cfloat_mlw_conv_overflow_inconsistent",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_cfloat_mlw_conv_overflow_inconsistent"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_cfloat_mlw_sign_nan_false",
+      "stem": "buggy_cfloat_mlw_sign_nan_false",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_cfloat_mlw_sign_nan_false"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_cfloat_mlw_round_rtz_overflow",
+      "stem": "buggy_cfloat_mlw_round_rtz_overflow",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_cfloat_mlw_round_rtz_overflow"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_cfloat_bool_struct_neg_zero",
+      "stem": "buggy_cfloat_bool_struct_neg_zero",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_cfloat_bool_struct_neg_zero"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_cfloat_double_rounding",
+      "stem": "buggy_cfloat_double_rounding",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_cfloat_double_rounding"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_membytes_float_codec_false",
+      "stem": "buggy_membytes_float_codec_false",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_membytes_float_codec_false"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_memloader_2d_index_reversal",
+      "stem": "buggy_memloader_2d_index_reversal",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_memloader_2d_index_reversal"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_memloader_oob_vs_framed",
+      "stem": "buggy_memloader_oob_vs_framed",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_memloader_oob_vs_framed"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_memtyped_chunk_rank_u128_f32",
+      "stem": "buggy_memtyped_chunk_rank_u128_f32",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_memtyped_chunk_rank_u128_f32"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_memaddr_range_drop_offset",
+      "stem": "buggy_memaddr_range_drop_offset",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_memaddr_range_drop_offset"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_memvar_included_none_empty",
+      "stem": "buggy_memvar_included_none_empty",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_memvar_included_none_empty"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_memvar_2d_range_check",
+      "stem": "buggy_memvar_2d_range_check",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_memvar_2d_range_check"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_memvar_loc_compare_lt",
+      "stem": "buggy_memvar_loc_compare_lt",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_memvar_loc_compare_lt"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_memvar_loc_compare_nullable",
+      "stem": "buggy_memvar_loc_compare_nullable",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_memvar_loc_compare_nullable"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_memvar_cref_always_initialized",
+      "stem": "buggy_memvar_cref_always_initialized",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_memvar_cref_always_initialized"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_refusage_byaddr_escape",
+      "stem": "buggy_refusage_byaddr_escape",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_refusage_byaddr_escape"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_memtyped_obj_drops_len",
+      "stem": "buggy_memtyped_obj_drops_len",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_memtyped_obj_drops_len"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_memvar_const_local_valid",
+      "stem": "buggy_memvar_const_local_valid",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_memvar_const_local_valid"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_memtyped_layout_fits_padding_ptr",
+      "stem": "buggy_memtyped_layout_fits_padding_ptr",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_memtyped_layout_fits_padding_ptr"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_memtyped_cast_type_pun",
+      "stem": "buggy_memtyped_cast_type_pun",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_memtyped_cast_type_pun"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_memaddr_int_of_addr_trunc",
+      "stem": "buggy_memaddr_int_of_addr_trunc",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_memaddr_int_of_addr_trunc"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    },
+    {
+      "id": "refute_buggy_cstring_signed_char_false",
+      "stem": "buggy_cstring_signed_char_false",
+      "classification": "bug",
+      "refutations": [
+        "refute_buggy_cstring_signed_char_false"
+      ],
+      "fixed_theorems": [],
+      "companions": []
+    }
+  ],
+  "diff_report": {
+    "present": true,
+    "path": "../diff/diff_report.json",
+    "status": "passed",
+    "confirmed_live_ids": []
+  },
+  "notes": [],
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_wp_qed",
+    "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memory,Events}, compcert.cfrontend.{Clight,Cop,Ctypes})",
+    "bridge_theorem_count": 41,
+    "bridge_lemma_count": 21,
+    "closed_count": 17,
+    "stdlib_reals_only_count": 22,
+    "stdlib_reals_and_compcert_count": 2,
+    "compcert_parameter_theorems": [
+      "WpQedCompCertBridge.bridge_typed_ref_sassign_preserves_lifted",
+      "WpQedCompCertBridge.bridge_clight_sequence_assign_ifthenelse_qed_guard"
+    ],
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_files": [
+    "extracted/wp_qed_core_rocq.ml",
+    "extracted/wp_qed_core_rocq.mli",
+    "zarith_shim.ml",
+    "float_shim.ml",
+    "float_shim_stubs.c"
+  ]
+}

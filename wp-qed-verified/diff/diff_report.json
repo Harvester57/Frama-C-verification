@@ -1,0 +1,909 @@
+{
+  "domain": "wp-qed-verified",
+  "frama_c_version": "34.0~beta (Selenium)",
+  "seed": 42,
+  "status": "passed",
+  "passed": true,
+  "summary": {
+    "part_a_oracle_lines": 519,
+    "part_a_facts": "18/18",
+    "part_a_parameterized_records": 501,
+    "part_b_cli_defects_reproduced": "24/24",
+    "part_b_controls_passed": "24/24",
+    "part_c_seeded_programs": "44/44 WP, 44/44 native, 0 crashes",
+    "part_d_ocaml_api_defects_reproduced": "10/10",
+    "part_d_direct_comparisons": 1290,
+    "part_e_ops_covered": "148/148 (111 verified + 37 upstream)",
+    "part_e_total_checks": 13425,
+    "part_e_mutants_caught": "8/8"
+  },
+  "part_a_c99_oracle": {
+    "part": "A_c99_oracle",
+    "compilers": [
+      "gcc -O0",
+      "gcc -O2",
+      "clang -O0",
+      "clang -O2",
+      "clang ASan/UBSan"
+    ],
+    "four_way_byte_identical": true,
+    "asan_ubsan_clean": true,
+    "oracle_lines": 519,
+    "record_counts": {
+      "FACT": 18,
+      "ARITH": 109,
+      "BITWISE": 168,
+      "F32": 210,
+      "F64": 14
+    },
+    "parameterized_records": 501,
+    "facts_count": 18,
+    "facts": {
+      "cbool_cast_2_is_1": true,
+      "cint_signed_unsigned_casts": true,
+      "cdiv_cmod_trunc_negatives": true,
+      "cint_abs_basic": true,
+      "bw_neg1_lsl_monotone_reverses": true,
+      "bw_land_neg1_5_gt_0": true,
+      "bw_64bit_ops": true,
+      "flt_neg_zero_signbit": true,
+      "flt_one_div_neg_zero_is_neg_inf": true,
+      "flt_neg_one_mul_zero_div_is_neg_inf": true,
+      "flt_rne_gap_is_finite_flt_max": true,
+      "flt_rtz_2p128_is_finite_flt_max": true,
+      "flt_bool_neg_zero_false_nan_true": true,
+      "flt_single_vs_double_rounding": true,
+      "mem_2d_row_major": true,
+      "mem_struct_tail_padding_disjoint": true,
+      "mem_unsigned_signed_alias_updates_x": true,
+      "mem_cstring_signed_char_ff_is_neg1": true
+    },
+    "passed": true
+  },
+  "part_b_live_defects": {
+    "part": "B_live_framac_wp",
+    "defects_tested": 24,
+    "defects_reproduced": 24,
+    "controls_tested": 24,
+    "controls_passed": 24,
+    "live_defects": [
+      {
+        "id": "bw_lsl_cst_neg_shift",
+        "subsystem": "WpBitwise",
+        "failure_class": "soundness",
+        "summary": "Qed proves \\forall k; (1 << k) != 0 without k >= 0 guard.",
+        "reproduced": true,
+        "reproducer": {
+          "file": "repro_bw_lsl_cst_neg_shift.c",
+          "options": [
+            "-wp-prover",
+            "qed"
+          ],
+          "exit_code": 0,
+          "proved": [
+            1,
+            1
+          ]
+        },
+        "control": {
+          "file": "ctrl_bw_lsl_cst_neg_shift.c",
+          "exit_code": 0,
+          "proved": [
+            1,
+            1
+          ],
+          "passed": true
+        }
+      },
+      {
+        "id": "bw_lsl_cmp_nonzero",
+        "subsystem": "WpBitwise",
+        "failure_class": "soundness",
+        "summary": "Qed proves ((1|x) << 1) <= ((1|x) << 2), false at x = -2 (-2 > -4).",
+        "reproduced": true,
+        "reproducer": {
+          "file": "repro_bw_lsl_cmp_nonzero.c",
+          "options": [
+            "-wp-prover",
+            "qed,alt-ergo"
+          ],
+          "exit_code": 0,
+          "proved": [
+            1,
+            1
+          ]
+        },
+        "control": {
+          "file": "ctrl_bw_lsl_cmp_nonzero.c",
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ],
+          "passed": true
+        }
+      },
+      {
+        "id": "bw_shift_overflow_crash",
+        "subsystem": "WpBitwise",
+        "failure_class": "crash",
+        "summary": "smp_shift raises uncaught Z.Overflow (exit code 125) on 1 << 2^62.",
+        "reproduced": true,
+        "reproducer": {
+          "file": "repro_bw_shift_overflow_crash.c",
+          "options": [
+            "-wp-prover",
+            "qed"
+          ],
+          "exit_code": 125,
+          "proved": null
+        },
+        "control": {
+          "file": "ctrl_bw_shift_overflow_crash.c",
+          "exit_code": 0,
+          "proved": [
+            1,
+            1
+          ],
+          "passed": true
+        }
+      },
+      {
+        "id": "arith_pow_neg_zero",
+        "subsystem": "WpArith",
+        "failure_class": "soundness",
+        "summary": "Qed proves \\pow(0.0,0.0)==1.0 && \\pow(-1.0,1.0)==-1.0 without a > 0.",
+        "reproduced": true,
+        "reproducer": {
+          "file": "repro_arith_pow_neg_zero.c",
+          "options": [
+            "-wp-prover",
+            "qed"
+          ],
+          "exit_code": 0,
+          "proved": [
+            1,
+            1
+          ]
+        },
+        "control": {
+          "file": "ctrl_arith_pow_neg_zero.c",
+          "exit_code": 0,
+          "proved": [
+            1,
+            1
+          ],
+          "passed": true
+        }
+      },
+      {
+        "id": "flt_neg_zero_div",
+        "subsystem": "WpFloat",
+        "failure_class": "soundness",
+        "summary": "WP proves 1.0f / (-0.0f) == +inf (IEEE-754 ground truth is -inf).",
+        "reproduced": true,
+        "reproducer": {
+          "file": "repro_flt_neg_zero_div.c",
+          "options": [
+            "-wp-prover",
+            "qed,alt-ergo,z3"
+          ],
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ]
+        },
+        "control": {
+          "file": "ctrl_flt_neg_zero_div.c",
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ],
+          "passed": true
+        }
+      },
+      {
+        "id": "flt_neg_zero_mul",
+        "subsystem": "WpFloat",
+        "failure_class": "soundness",
+        "summary": "WP proves 1.0f / ((-1.0f) * 0.0f) == +inf (IEEE-754 ground truth is -inf).",
+        "reproduced": true,
+        "reproducer": {
+          "file": "repro_flt_neg_zero_mul.c",
+          "options": [
+            "-wp-prover",
+            "qed,alt-ergo,z3"
+          ],
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ]
+        },
+        "control": {
+          "file": "ctrl_flt_neg_zero_mul.c",
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ],
+          "passed": true
+        }
+      },
+      {
+        "id": "flt_cfloat_mlw_sign_nan_false",
+        "subsystem": "WpFloat",
+        "failure_class": "soundness",
+        "summary": "cfloat.mlw 2-constructor sign axiom proves \\false on NaN.",
+        "reproduced": true,
+        "reproducer": {
+          "file": "repro_flt_cfloat_mlw_sign_nan_false.c",
+          "options": [
+            "-wp-prover",
+            "qed,alt-ergo,z3,cvc5"
+          ],
+          "exit_code": 0,
+          "proved": [
+            4,
+            4
+          ]
+        },
+        "control": {
+          "file": "ctrl_flt_cfloat_mlw_sign_nan_false.c",
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ],
+          "passed": true
+        }
+      },
+      {
+        "id": "flt_cfloat_mlw_overflow_false",
+        "subsystem": "WpFloat",
+        "failure_class": "soundness",
+        "summary": "cfloat.mlw to_f32_plus_infinity contradicts f64_to_f32 on 0x1.fffffe8p127, proving \\false.",
+        "reproduced": true,
+        "reproducer": {
+          "file": "repro_flt_cfloat_mlw_overflow_false.c",
+          "options": [
+            "-wp-prover",
+            "qed,z3,alt-ergo,cvc5"
+          ],
+          "exit_code": 0,
+          "proved": [
+            6,
+            6
+          ]
+        },
+        "control": {
+          "file": "ctrl_flt_cfloat_mlw_overflow_false.c",
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ],
+          "passed": true
+        }
+      },
+      {
+        "id": "flt_cfloat_mlw_neg0_false",
+        "subsystem": "WpFloat",
+        "failure_class": "soundness",
+        "summary": "cfloat.mlw f32_to_f64 equates -0.0f and +0.0f via real 0.0, proving \\false.",
+        "reproduced": true,
+        "reproducer": {
+          "file": "repro_flt_cfloat_mlw_neg0_false.c",
+          "options": [
+            "-wp-prover",
+            "qed,alt-ergo,z3,cvc5"
+          ],
+          "exit_code": 0,
+          "proved": [
+            5,
+            5
+          ]
+        },
+        "control": {
+          "file": "ctrl_flt_cfloat_mlw_neg0_false.c",
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ],
+          "passed": true
+        }
+      },
+      {
+        "id": "flt_cfloat_mlw_nan_false",
+        "subsystem": "WpFloat",
+        "failure_class": "soundness",
+        "summary": "cfloat.mlw total conversion axioms prove !\\is_NaN((double)x) when \\is_NaN(x).",
+        "reproduced": true,
+        "reproducer": {
+          "file": "repro_flt_cfloat_mlw_nan_false.c",
+          "options": [
+            "-wp-prover",
+            "qed,alt-ergo,z3,cvc5"
+          ],
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ]
+        },
+        "control": {
+          "file": "ctrl_flt_cfloat_mlw_nan_false.c",
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ],
+          "passed": true
+        }
+      },
+      {
+        "id": "flt_round_rtz_overflow",
+        "subsystem": "WpFloat",
+        "failure_class": "soundness",
+        "summary": "cfloat.mlw proves \\is_plus_infinity(\\round_float(\\ToZero, 2^128)) (should be FLT_MAX).",
+        "reproduced": true,
+        "reproducer": {
+          "file": "repro_flt_round_rtz_overflow.c",
+          "options": [
+            "-wp-prover",
+            "qed,alt-ergo,z3,cvc5"
+          ],
+          "exit_code": 0,
+          "proved": [
+            1,
+            1
+          ]
+        },
+        "control": {
+          "file": "ctrl_flt_round_rtz_overflow.c",
+          "exit_code": 0,
+          "proved": [
+            1,
+            1
+          ],
+          "passed": true
+        }
+      },
+      {
+        "id": "flt_bool_if_why3_error",
+        "subsystem": "WpFloat",
+        "failure_class": "why3_type_error",
+        "summary": "if(x) on float emits ill-typed Why3 (Type mismatch between ieee_float.Float32.t and int).",
+        "reproduced": true,
+        "reproducer": {
+          "file": "repro_flt_bool_if_why3_error.c",
+          "options": [
+            "-wp-prover",
+            "qed,alt-ergo,z3"
+          ],
+          "exit_code": 0,
+          "proved": [
+            2,
+            3
+          ]
+        },
+        "control": {
+          "file": "ctrl_flt_bool_if_why3_error.c",
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ],
+          "passed": true
+        }
+      },
+      {
+        "id": "mem_2d_array_reversal",
+        "subsystem": "WpMemory",
+        "failure_class": "soundness",
+        "summary": "getmatrix reverses 2D indices for MemLoader, proving s.a[0][1] == 2 instead of 1.",
+        "reproduced": true,
+        "reproducer": {
+          "file": "repro_mem_2d_array_reversal.c",
+          "options": [
+            "-wp-prover",
+            "qed,alt-ergo"
+          ],
+          "exit_code": 0,
+          "proved": [
+            4,
+            4
+          ]
+        },
+        "control": {
+          "file": "ctrl_mem_2d_array_reversal.c",
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ],
+          "passed": true
+        }
+      },
+      {
+        "id": "mem_array_oob_framed_false",
+        "subsystem": "WpMemory",
+        "failure_class": "soundness",
+        "summary": "Unconditional MemLoader Array_get contradicts Array_framed on OOB index, proving \\false.",
+        "reproduced": true,
+        "reproducer": {
+          "file": "repro_mem_array_oob_framed_false.c",
+          "options": [
+            "-wp-prover",
+            "qed,alt-ergo,z3,cvc5"
+          ],
+          "exit_code": 0,
+          "proved": [
+            6,
+            6
+          ]
+        },
+        "control": {
+          "file": "ctrl_mem_array_oob_framed_false.c",
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ],
+          "passed": true
+        }
+      },
+      {
+        "id": "mem_chunk_rank_u128_f32",
+        "subsystem": "WpMemory",
+        "failure_class": "why3_type_error",
+        "summary": "MemTyped Chunk.rank maps UInt128 and M_f32 to rank 9, causing Why3 Float32.t vs int error.",
+        "reproduced": true,
+        "reproducer": {
+          "file": "repro_mem_chunk_rank_u128_f32.c",
+          "options": [
+            "-wp-prover",
+            "qed,alt-ergo,z3",
+            "-machdep",
+            "gcc_x86_64"
+          ],
+          "exit_code": 0,
+          "proved": [
+            2,
+            3
+          ]
+        },
+        "control": {
+          "file": "ctrl_mem_chunk_rank_u128_f32.c",
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ],
+          "passed": true
+        }
+      },
+      {
+        "id": "mem_var_2d_range_check",
+        "subsystem": "WpMemory",
+        "failure_class": "soundness",
+        "summary": "MemVar range_check passes outer dim 3 into inner check, proving OOB \\valid(a[2]+(0..11)).",
+        "reproduced": true,
+        "reproducer": {
+          "file": "repro_mem_var_2d_range_check.c",
+          "options": [
+            "-wp-prover",
+            "qed"
+          ],
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ]
+        },
+        "control": {
+          "file": "ctrl_mem_var_2d_range_check.c",
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ],
+          "passed": true
+        }
+      },
+      {
+        "id": "mem_var_loc_compare_lt",
+        "subsystem": "WpMemory",
+        "failure_class": "soundness",
+        "summary": "MemVar loc_compare proves &x < &y && &y < &x for distinct globals.",
+        "reproduced": true,
+        "reproducer": {
+          "file": "repro_mem_var_loc_compare_lt.c",
+          "options": [
+            "-wp-prover",
+            "qed"
+          ],
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ]
+        },
+        "control": {
+          "file": "ctrl_mem_var_loc_compare_lt.c",
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ],
+          "passed": true
+        }
+      },
+      {
+        "id": "mem_ref_always_init_false",
+        "subsystem": "WpMemory",
+        "failure_class": "soundness",
+        "summary": "Typed+ref assumes CREF pointee always initialized, proving \\false from !\\initialized(p).",
+        "reproduced": true,
+        "reproducer": {
+          "file": "repro_mem_ref_always_init_false.c",
+          "options": [
+            "-wp-prover",
+            "qed",
+            "-wp-model",
+            "Typed+ref"
+          ],
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ]
+        },
+        "control": {
+          "file": "ctrl_mem_ref_always_init_false.c",
+          "exit_code": 0,
+          "proved": [
+            4,
+            4
+          ],
+          "passed": true
+        }
+      },
+      {
+        "id": "mem_layout_fits_tail_pad",
+        "subsystem": "WpMemory",
+        "failure_class": "soundness",
+        "summary": "Default Typed Layout.fits ignores struct tail padding, proving o1.c == 4 (actual 7).",
+        "reproduced": true,
+        "reproducer": {
+          "file": "repro_mem_layout_fits_tail_pad.c",
+          "options": [
+            "-wp-prover",
+            "qed,alt-ergo"
+          ],
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ]
+        },
+        "control": {
+          "file": "ctrl_mem_layout_fits_tail_pad.c",
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ],
+          "passed": true
+        }
+      },
+      {
+        "id": "mem_layout_fits_ptr_ptr",
+        "subsystem": "WpMemory",
+        "failure_class": "soundness",
+        "summary": "Default Typed Layout.fits conflates int** and char**, proving x == 1 after **qq = 0.",
+        "reproduced": true,
+        "reproducer": {
+          "file": "repro_mem_layout_fits_ptr_ptr.c",
+          "options": [
+            "-wp-prover",
+            "qed,alt-ergo"
+          ],
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ]
+        },
+        "control": {
+          "file": "ctrl_mem_layout_fits_ptr_ptr.c",
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ],
+          "passed": true
+        }
+      },
+      {
+        "id": "mem_typed_cast_type_pun",
+        "subsystem": "WpMemory",
+        "failure_class": "soundness",
+        "summary": "Typed+cast splits unsigned/signed int heaps, proving x == 1 after *(unsigned*)&x = 2.",
+        "reproduced": true,
+        "reproducer": {
+          "file": "repro_mem_typed_cast_type_pun.c",
+          "options": [
+            "-wp-prover",
+            "qed,alt-ergo",
+            "-wp-model",
+            "Typed+cast"
+          ],
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ]
+        },
+        "control": {
+          "file": "ctrl_mem_typed_cast_type_pun.c",
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ],
+          "passed": true
+        }
+      },
+      {
+        "id": "mem_addr_range_drop_offset",
+        "subsystem": "WpMemory",
+        "failure_class": "soundness",
+        "summary": "MemAddr.range drops +5 offset on semi-infinite range, proving !\\separated(a+2,(a+5)+(0..)).",
+        "reproduced": true,
+        "reproducer": {
+          "file": "repro_mem_addr_range_drop_offset.c",
+          "options": [
+            "-wp-prover",
+            "qed,alt-ergo,z3,cvc5"
+          ],
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ]
+        },
+        "control": {
+          "file": "ctrl_mem_addr_range_drop_offset.c",
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ],
+          "passed": true
+        }
+      },
+      {
+        "id": "mem_typed_obj_drops_len",
+        "subsystem": "WpMemory",
+        "failure_class": "soundness",
+        "summary": "MemTyped s_valid OBJ drops range length, proving \\object_pointer(p+(0..1000)) from \\valid(p).",
+        "reproduced": true,
+        "reproducer": {
+          "file": "repro_mem_typed_obj_drops_len.c",
+          "options": [
+            "-wp-prover",
+            "qed,alt-ergo,z3,cvc5"
+          ],
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ]
+        },
+        "control": {
+          "file": "ctrl_mem_typed_obj_drops_len.c",
+          "exit_code": 0,
+          "proved": [
+            3,
+            3
+          ],
+          "passed": true
+        }
+      },
+      {
+        "id": "mem_var_const_local_valid",
+        "subsystem": "WpMemory",
+        "failure_class": "soundness",
+        "summary": "MemVar valid_base omits const check on local var, proving both \\valid(&x) and !\\valid(p).",
+        "reproduced": true,
+        "reproducer": {
+          "file": "repro_mem_var_const_local_valid.c",
+          "options": [
+            "-wp-prover",
+            "qed,alt-ergo,z3,cvc5"
+          ],
+          "exit_code": 0,
+          "proved": [
+            4,
+            4
+          ]
+        },
+        "control": {
+          "file": "ctrl_mem_var_const_local_valid.c",
+          "exit_code": 0,
+          "proved": [
+            4,
+            4
+          ],
+          "passed": true
+        }
+      }
+    ],
+    "cli_not_reproduced_candidates": [
+      {
+        "id": "arith_cbool_downcast",
+        "status": "not_triggered_cli",
+        "note": "Under -warn-unsigned-downcast, Frama-C 34.0~beta did not prove (_Bool)2 == 2 at CLI; modeled in Rocq WpArith/NegativeWitnesses."
+      },
+      {
+        "id": "flt_round_of_nan",
+        "status": "reproduced_in_part_d_ocaml_api",
+        "note": "Cfloat.float_of_real(real_of_float(fx)) -> fx reproduced directly in Part D (bug_cfloat_round_of_real_uncond)."
+      },
+      {
+        "id": "flt_membytes_false",
+        "status": "not_triggered_cli",
+        "note": "-wp-model Bytes float codec inconsistency timed out on Z3/CVC5 at CLI; refuted formally in Rocq WpFloat/NegativeWitnesses."
+      },
+      {
+        "id": "mem_var_included_none",
+        "status": "not_triggered_cli",
+        "note": "\\subset(a+(0..), a+(5..5)) returned Unknown on Frama-C 34.0~beta CLI; refuted formally in Rocq WpMemory/NegativeWitnesses."
+      },
+      {
+        "id": "mem_var_nullable_false",
+        "status": "not_triggered_cli",
+        "note": "Typed+ref nullable formal args returned Timeout at CLI; refuted formally in Rocq WpMemory/NegativeWitnesses."
+      },
+      {
+        "id": "mem_int_of_addr_32bit",
+        "status": "reproduced_in_part_d_ocaml_api",
+        "note": "MemAddr.int_of_addr(addr_of_int(2^32)) -> 2^32 reproduced directly in Part D (bug_memaddr_int_of_addr_trunc)."
+      },
+      {
+        "id": "mem_cstring_signed_char_false",
+        "status": "not_triggered_cli",
+        "note": "-wp-literals on \"\\xff\" did not prove s[0]==255 on Frama-C 34.0~beta CLI; refuted formally in Rocq WpMemory/NegativeWitnesses."
+      }
+    ],
+    "passed": true
+  },
+  "part_c_seeded_snippets": {
+    "part": "C_seeded_snippets",
+    "seed": 42,
+    "total_programs": 44,
+    "by_category": {
+      "arith": 12,
+      "bitwise": 12,
+      "float": 10,
+      "memory_typed": 4,
+      "memory_typed_ref": 3,
+      "memory_typed_cast": 3
+    },
+    "native_passed": 44,
+    "wp_proved_all": 44,
+    "crashes": 0,
+    "failed_programs": [],
+    "passed": true
+  },
+  "part_d_upstream_ocaml_api": {
+    "part": "D_upstream_ocaml_api",
+    "seed": 42,
+    "api_defects_tested": 10,
+    "api_defects_reproduced": 10,
+    "api_defects": [
+      {
+        "id": "bug_qed_acst_aset_eq",
+        "subsystem": "QedCore",
+        "failure_class": "soundness",
+        "reproduced": true,
+        "detail": "rewritten=[0..]=m_0; direct(m_val)=true; subst(rewritten,m_val)=false"
+      },
+      {
+        "id": "bug_qed_consequence_or_imply",
+        "subsystem": "QedCore",
+        "failure_class": "soundness",
+        "reproduced": true,
+        "detail": "conseq(a&&b, a||b)=false; conseq(a, !a||b)=true; conseq(a, (!a&&b)=>c)=false"
+      },
+      {
+        "id": "bug_qed_acst_subst_alpha",
+        "subsystem": "QedCore",
+        "failure_class": "soundness",
+        "reproduced": true,
+        "detail": "sub_42=[x_0..] (ok=false); forall_free_x=false; lc_closed=true; unbind_left_x=false"
+      },
+      {
+        "id": "bug_cint_bittest_neg_k",
+        "subsystem": "WpBitwise",
+        "failure_class": "soundness",
+        "reproduced": true,
+        "detail": "lsr(5,1)=2; bit_test(lsr(x,1),-1)=(bit_test x_0 0); at_5=true; bit_test(2,-1)=false"
+      },
+      {
+        "id": "bug_cint_lsl_cmp_nonzero",
+        "subsystem": "WpBitwise",
+        "failure_class": "soundness",
+        "reproduced": true,
+        "detail": "symbolic=true; concrete(x=-2,a=-1)=false"
+      },
+      {
+        "id": "bug_cint_lsl_cst_unconstrained_shift",
+        "subsystem": "WpBitwise",
+        "failure_class": "soundness",
+        "reproduced": true,
+        "detail": "eq(lsl(1,k),0)=false"
+      },
+      {
+        "id": "bug_cint_shift_overflow_crash",
+        "subsystem": "WpBitwise",
+        "failure_class": "crash",
+        "reproduced": true,
+        "detail": "raised Z.Overflow"
+      },
+      {
+        "id": "bug_cfloat_neg_zero_fold",
+        "subsystem": "WpFloat",
+        "failure_class": "soundness",
+        "reproduced": true,
+        "detail": "lit(-0.0)==+0.0:true; fopp(+0.0)==+0.0:false; fmul(-1,+0.0)==+0.0:false"
+      },
+      {
+        "id": "bug_cfloat_round_of_real_uncond",
+        "subsystem": "WpFloat",
+        "failure_class": "soundness",
+        "reproduced": true,
+        "detail": "to_f32(of_f32(fx))=fx_0 (equal_to_fx=true)"
+      },
+      {
+        "id": "bug_memaddr_int_of_addr_trunc",
+        "subsystem": "WpMemory",
+        "failure_class": "soundness",
+        "reproduced": true,
+        "detail": "int_of_addr(addr_of_int(2^32))=4294967296 (untruncated=true)"
+      }
+    ],
+    "direct_comparisons": 1290,
+    "direct_mismatches": [],
+    "passed": true
+  },
+  "part_e_extracted_replay": {
+    "part": "E_extracted_replay",
+    "seed": 42,
+    "verified_ops_covered": 111,
+    "upstream_ops_covered": 37,
+    "total_ops_covered": 148,
+    "total_checks": 13425,
+    "oracle_records_checked": 519,
+    "oracle_field_checks": 1845,
+    "oracle_failures": 0,
+    "mutants_total": 8,
+    "mutants_caught": 8,
+    "mutants": [
+      "mutant_flip_neg_zero",
+      "mutant_reverse_2d_index",
+      "mutant_skip_cbool_cast",
+      "mutant_lsl_cmp_nonzero",
+      "mutant_bittest_neg_k",
+      "mutant_nan_sign_total",
+      "mutant_layout_ignore_tail_pad",
+      "mutant_int_of_addr_untruncated"
+    ],
+    "failures": [],
+    "passed": true
+  }
+}
