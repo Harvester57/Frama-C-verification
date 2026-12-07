@@ -1,0 +1,687 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates": [
+    "source_hygiene",
+    "clean_build",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 29.599,
+  "traces_build_warning_count": 1,
+  "admitted_count": 0,
+  "zero_custom_axioms": true,
+  "zero_compcert_parameters_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "shims_identical_to_fval": true,
+  "shim_sha256": {
+    "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  },
+  "extraction_identical_to_committed": true,
+  "extracted_sha256": {
+    "extracted/traces_core_rocq.ml": "c998d18993583c4065d8d3b679a228e44376655b5ee7cccf3dfc3a4bef80ceae",
+    "extracted/traces_core_rocq.mli": "a65688430fd5c6979408fccb9fd3ed2496294821bc0350b123de94a29d66a9ac"
+  },
+  "exported_operations_count": 111,
+  "assumptions_checked": 172,
+  "closed_under_global_context_count": 142,
+  "stdlib_reals_only_count": 0,
+  "stdlib_reals_and_compcert_count": 30,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "upstream_compcert_parameters": [
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem"
+  ],
+  "unexpected_axioms": [],
+  "assumption_file_max_class": {
+    "TracesTypes.v": "closed",
+    "TracesGraph.v": "closed",
+    "TracesDomain.v": "closed",
+    "TracesApi.v": "closed",
+    "NegativeWitnesses.v": "closed",
+    "TracesCompCertBridge.v": "reals_compcert"
+  },
+  "assumption_class_counts_by_file": {
+    "TracesTypes.v": {
+      "closed": 9,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "TracesGraph.v": {
+      "closed": 33,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "TracesDomain.v": {
+      "closed": 51,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "TracesApi.v": {
+      "closed": 12,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "NegativeWitnesses.v": {
+      "closed": 37,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "TracesCompCertBridge.v": {
+      "closed": 0,
+      "reals": 0,
+      "reals_compcert": 30
+    }
+  },
+  "closed_under_global_context_theorems": [
+    "TracesTypes.trace_event_eqb_spec",
+    "TracesTypes.trace_event_eqb_refl",
+    "TracesTypes.transition_eqb_spec",
+    "TracesTypes.transition_eqb_refl",
+    "TracesTypes.edge_eqb_spec",
+    "TracesTypes.edge_eqb_refl",
+    "TracesTypes.edge_mem_In",
+    "TracesTypes.loops_eqb_spec",
+    "TracesTypes.trace_state_eqb_spec",
+    "TracesGraph.graph_add_edge_In",
+    "TracesGraph.graph_join_In",
+    "TracesGraph.graph_diff_In",
+    "TracesGraph.graph_is_included_spec",
+    "TracesGraph.graph_is_included_refl",
+    "TracesGraph.graph_is_included_trans",
+    "TracesGraph.graph_is_included_join_l",
+    "TracesGraph.graph_is_included_join_r",
+    "TracesGraph.graph_shift_In",
+    "TracesGraph.graph_prune_included",
+    "TracesGraph.graph_path_app",
+    "TracesGraph.graph_path_mono",
+    "TracesGraph.graph_path_empty_inv",
+    "TracesGraph.graph_path_add_edge",
+    "TracesGraph.graph_path_join_l",
+    "TracesGraph.graph_path_join_r",
+    "TracesGraph.graph_is_included_sound",
+    "TracesGraph.graph_path_shift",
+    "TracesGraph.graph_epsilon_path_refl",
+    "TracesGraph.graph_epsilon_path_sound",
+    "TracesGraph.graph_epsilon_path_edge",
+    "TracesGraph.join_path_sound_l",
+    "TracesGraph.join_path_sound_r",
+    "TracesGraph.loops_is_included_refl",
+    "TracesGraph.loops_is_included_sound",
+    "TracesGraph.loops_join_sound_l",
+    "TracesGraph.loops_join_sound_r",
+    "TracesGraph.loops_add_event_sound",
+    "TracesGraph.loops_add_loop_trans_sound",
+    "TracesGraph.loops_append_subgraph_sound",
+    "TracesGraph.trace_accept_graph_sound",
+    "TracesGraph.trace_accept_loops_sound",
+    "TracesGraph.trace_accept_state_sound",
+    "TracesDomain.traces_bottom_empty",
+    "TracesDomain.traces_top_universal",
+    "TracesDomain.traces_empty_nil",
+    "TracesDomain.traces_is_included_refl",
+    "TracesDomain.traces_is_included_bottom",
+    "TracesDomain.traces_is_included_top",
+    "TracesDomain.traces_is_included_sound",
+    "TracesDomain.traces_join_sound_l",
+    "TracesDomain.traces_join_sound_r",
+    "TracesDomain.traces_widen_sound_l",
+    "TracesDomain.traces_widen_sound_r",
+    "TracesDomain.traces_narrow_sound",
+    "TracesDomain.traces_narrow_le_l",
+    "TracesDomain.traces_add_event_sound",
+    "TracesDomain.traces_add_event_preserves_declared",
+    "TracesDomain.traces_assign_sound",
+    "TracesDomain.traces_assume_sound",
+    "TracesDomain.traces_leave_scope_sound",
+    "TracesDomain.traces_enter_scope_local_sound",
+    "TracesDomain.traces_enter_scope_meta_sound",
+    "TracesDomain.traces_logic_assign_sound",
+    "TracesDomain.traces_init_var_sound",
+    "TracesDomain.traces_builtin_sound",
+    "TracesDomain.traces_spec_sound",
+    "TracesDomain.traces_start_call_def_sound",
+    "TracesDomain.traces_start_call_decl_sound",
+    "TracesDomain.traces_finalize_call_def_sound",
+    "TracesDomain.traces_finalize_call_decl_sound",
+    "TracesDomain.traces_enter_loop_sound",
+    "TracesDomain.traces_incr_loop_counter_sound",
+    "TracesDomain.traces_leave_loop_sound",
+    "TracesDomain.traces_relate_empty",
+    "TracesDomain.traces_filter_sound",
+    "TracesDomain.traces_reuse_sound",
+    "TracesDomain.traces_join_preserves_declared",
+    "TracesDomain.traces_widen_preserves_declared",
+    "TracesDomain.traces_enter_scope_preserves_declared",
+    "TracesDomain.traces_start_call_def_preserves_declared",
+    "TracesDomain.traces_finalize_call_preserves_declared",
+    "TracesDomain.traces_enter_loop_preserves_declared",
+    "TracesDomain.traces_incr_loop_counter_preserves_declared",
+    "TracesDomain.traces_leave_loop_preserves_declared",
+    "TracesDomain.traces_widen_bounded_sound_l",
+    "TracesDomain.traces_widen_bounded_sound_r",
+    "TracesDomain.traces_widen_bounded_depth",
+    "TracesDomain.traces_start_call_safe_def_sound",
+    "TracesDomain.traces_start_call_safe_spec_fallback_sound",
+    "TracesDomain.traces_post_analysis_no_crash",
+    "TracesDomain.traces_assume_opt_sound",
+    "TracesDomain.traces_overwrite_join_sound_l",
+    "TracesDomain.traces_overwrite_join_sound_r",
+    "TracesApi.api_accepts_trace_sound",
+    "TracesApi.api_is_included_sound",
+    "TracesApi.api_join_sound_l",
+    "TracesApi.api_join_sound_r",
+    "TracesApi.api_widen_sound_l",
+    "TracesApi.api_widen_sound_r",
+    "TracesApi.api_narrow_sound",
+    "TracesApi.api_assign_sound",
+    "TracesApi.api_assume_sound",
+    "TracesApi.api_enter_loop_sound",
+    "TracesApi.api_incr_loop_counter_sound",
+    "TracesApi.api_leave_loop_sound",
+    "NegativeWitnesses.refute_traces_base_is_included_drops_branch",
+    "NegativeWitnesses.fixed_traces_base_is_included_drops_branch_satisfies_spec",
+    "NegativeWitnesses.refute_traces_is_included_top_false",
+    "NegativeWitnesses.fixed_traces_is_included_top_false_satisfies_spec",
+    "NegativeWitnesses.refute_traces_unroll_open_join_corrupts_trace",
+    "NegativeWitnesses.fixed_traces_unroll_open_join_corrupts_trace_satisfies_spec",
+    "NegativeWitnesses.refute_traces_join_not_same_origin_crash",
+    "NegativeWitnesses.fixed_traces_join_not_same_origin_crash_satisfies_spec",
+    "NegativeWitnesses.refute_traces_unify_loop_rec_divergence",
+    "NegativeWitnesses.fixed_traces_unify_loop_rec_divergence_satisfies_spec",
+    "NegativeWitnesses.refute_traces_rec_call_scope_shadowing",
+    "NegativeWitnesses.fixed_traces_rec_call_scope_shadowing_satisfies_spec",
+    "NegativeWitnesses.fixed_traces_rec_call_scope_shadowing_def_order_satisfies_spec",
+    "NegativeWitnesses.refute_traces_copy_edges_empty_exit_not_found",
+    "NegativeWitnesses.fixed_traces_copy_edges_empty_exit_not_found_satisfies_spec",
+    "NegativeWitnesses.refute_traces_top_loop_ops_crash",
+    "NegativeWitnesses.refute_traces_top_loop_ops_crash_enter_loop",
+    "NegativeWitnesses.fixed_traces_top_loop_ops_crash_satisfies_spec",
+    "NegativeWitnesses.fixed_traces_top_loop_ops_crash_enter_loop_satisfies_spec",
+    "NegativeWitnesses.refute_traces_post_analysis_bottom_top_crash",
+    "NegativeWitnesses.fixed_traces_post_analysis_bottom_top_crash_satisfies_spec",
+    "NegativeWitnesses.refute_traces_backward_epsilon_path",
+    "NegativeWitnesses.fixed_traces_backward_epsilon_path_satisfies_spec",
+    "NegativeWitnesses.refute_traces_join_openloop_diff_start",
+    "NegativeWitnesses.fixed_traces_join_openloop_diff_start_satisfies_spec",
+    "NegativeWitnesses.refute_traces_assume_none_pos",
+    "NegativeWitnesses.fixed_traces_assume_none_pos_satisfies_spec",
+    "NegativeWitnesses.refute_traces_overwrite_ignores_by",
+    "NegativeWitnesses.fixed_traces_overwrite_ignores_by_satisfies_spec",
+    "NegativeWitnesses.refute_traces_join_call_declared_fatal",
+    "NegativeWitnesses.fixed_traces_join_call_declared_fatal_satisfies_spec",
+    "NegativeWitnesses.refute_traces_incr_loop_counter_missing_backedge",
+    "NegativeWitnesses.fixed_traces_incr_loop_counter_missing_backedge_satisfies_spec",
+    "NegativeWitnesses.refute_traces_narrow_grows_above_first_arg",
+    "NegativeWitnesses.fixed_traces_narrow_grows_above_first_arg_satisfies_spec",
+    "NegativeWitnesses.refute_traces_epsilon_path_msg_conflation",
+    "NegativeWitnesses.fixed_traces_epsilon_path_msg_conflation_satisfies_spec"
+  ],
+  "stdlib_reals_only_theorems": [],
+  "stdlib_reals_and_compcert_theorems": [
+    "TracesCompCertBridge.exec_stmt_tr_implies_exec_stmt",
+    "TracesCompCertBridge.exec_sloop_tr_implies_exec_stmt",
+    "TracesCompCertBridge.eval_funcall_tr_implies_eval_funcall",
+    "TracesCompCertBridge.exec_stmt_implies_exists_tr",
+    "TracesCompCertBridge.eval_funcall_implies_exists_tr",
+    "TracesCompCertBridge.bridge_stmt_weaken",
+    "TracesCompCertBridge.bridge_stmt_sskip",
+    "TracesCompCertBridge.bridge_stmt_sbreak",
+    "TracesCompCertBridge.bridge_stmt_scontinue",
+    "TracesCompCertBridge.bridge_stmt_sreturn_none",
+    "TracesCompCertBridge.bridge_stmt_sreturn_some",
+    "TracesCompCertBridge.bridge_stmt_sset",
+    "TracesCompCertBridge.bridge_stmt_sassign",
+    "TracesCompCertBridge.bridge_stmt_sbuiltin",
+    "TracesCompCertBridge.bridge_stmt_ssequence",
+    "TracesCompCertBridge.bridge_stmt_sifthenelse_true",
+    "TracesCompCertBridge.bridge_stmt_sifthenelse_false",
+    "TracesCompCertBridge.bridge_stmt_sifthenelse_join",
+    "TracesCompCertBridge.bridge_stmt_sloop_sound",
+    "TracesCompCertBridge.bridge_sloop_unroll_then_widen_sound",
+    "TracesCompCertBridge.bridge_sloop_open_loop_cycle_sound",
+    "TracesCompCertBridge.bridge_eval_funcall_internal_sound",
+    "TracesCompCertBridge.bridge_scall_internal_sound",
+    "TracesCompCertBridge.bridge_scall_external_sound",
+    "TracesCompCertBridge.bridge_eval_funcall_recursive_sound",
+    "TracesCompCertBridge.bridge_memexec_call_replay_sound",
+    "TracesCompCertBridge.bridge_memexec_scall_replay_sound",
+    "TracesCompCertBridge.bridge_example_branch_join_sound",
+    "TracesCompCertBridge.bridge_example_sloop_arbitrary_iters_sound",
+    "TracesCompCertBridge.bridge_example_scall_and_memexec_sound"
+  ],
+  "theorem_count": 172,
+  "lemma_count": 25,
+  "total_proved_statements": 197,
+  "theorems_by_file": {
+    "TracesTypes.v": 9,
+    "TracesGraph.v": 33,
+    "TracesDomain.v": 51,
+    "TracesApi.v": 12,
+    "TracesCompCertBridge.v": 30,
+    "NegativeWitnesses.v": 37,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "TracesTypes.v": 3,
+    "TracesGraph.v": 7,
+    "TracesDomain.v": 2,
+    "TracesApi.v": 0,
+    "TracesCompCertBridge.v": 8,
+    "NegativeWitnesses.v": 5,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 5605,
+  "rocq_loc_by_file": {
+    "TracesTypes.v": 380,
+    "TracesGraph.v": 1078,
+    "TracesDomain.v": 1320,
+    "TracesApi.v": 319,
+    "TracesCompCertBridge.v": 1446,
+    "NegativeWitnesses.v": 657,
+    "Extract.v": 405
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "extracted/traces_core_rocq.ml": 2187,
+    "extracted/traces_core_rocq.mli": 602
+  },
+  "negative_witness_classes": {
+    "bug": "defect confirmed on live Frama-C by the differential probe",
+    "design": "design assumption or latent defect, proved on the model only, not shown reachable",
+    "precond": "documented precondition (guard of the source), total answer of the model",
+    "cand": "rejected candidate"
+  },
+  "negative_witness_count": 17,
+  "negative_witness_ids_by_class": {
+    "bug": [
+      "bug_traces_backward_epsilon_path",
+      "bug_traces_base_is_included_drops_branch",
+      "bug_traces_copy_edges_empty_exit_not_found",
+      "bug_traces_is_included_top_false",
+      "bug_traces_join_not_same_origin_crash",
+      "bug_traces_post_analysis_bottom_top_crash",
+      "bug_traces_rec_call_scope_shadowing",
+      "bug_traces_top_loop_ops_crash",
+      "bug_traces_unify_loop_rec_divergence",
+      "bug_traces_unroll_open_join_corrupts_trace"
+    ],
+    "design": [
+      "design_traces_assume_none_pos",
+      "design_traces_epsilon_path_msg_conflation",
+      "design_traces_incr_loop_counter_missing_backedge",
+      "design_traces_join_call_declared_fatal",
+      "design_traces_join_openloop_diff_start",
+      "design_traces_narrow_grows_above_first_arg",
+      "design_traces_overwrite_ignores_by"
+    ],
+    "precond": [],
+    "cand": []
+  },
+  "negative_witnesses": [
+    {
+      "id": "bug_traces_base_is_included_drops_branch",
+      "stem": "traces_base_is_included_drops_branch",
+      "classification": "bug",
+      "upstream_lines": "traces_domain.ml:357-358,700-701",
+      "diff_report_id": "traces_base_is_included_drops_branch",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_traces_base_is_included_drops_branch"
+      ],
+      "fixed_theorems": [
+        "fixed_traces_base_is_included_drops_branch_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_traces_is_included_top_false",
+      "stem": "traces_is_included_top_false",
+      "classification": "bug",
+      "upstream_lines": "traces_domain.ml:542,674-681,352-358",
+      "diff_report_id": "traces_is_included_top_false",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_traces_is_included_top_false"
+      ],
+      "fixed_theorems": [
+        "fixed_traces_is_included_top_false_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_traces_unroll_open_join_corrupts_trace",
+      "stem": "traces_unroll_open_join_corrupts_trace",
+      "classification": "bug",
+      "upstream_lines": "traces_domain.ml:376-377,504-509",
+      "diff_report_id": "traces_unroll_open_join_corrupts_trace",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_traces_unroll_open_join_corrupts_trace"
+      ],
+      "fixed_theorems": [
+        "fixed_traces_unroll_open_join_corrupts_trace_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_traces_join_not_same_origin_crash",
+      "stem": "traces_join_not_same_origin_crash",
+      "classification": "bug",
+      "upstream_lines": "traces_domain.ml:541,643,683-687,703,1257-1266",
+      "diff_report_id": "traces_join_not_same_origin_crash",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_traces_join_not_same_origin_crash"
+      ],
+      "fixed_theorems": [
+        "fixed_traces_join_not_same_origin_crash_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_traces_unify_loop_rec_divergence",
+      "stem": "traces_unify_loop_rec_divergence",
+      "classification": "bug",
+      "upstream_lines": "traces_domain.ml:757-768,1223-1229,1243-1249",
+      "diff_report_id": "traces_unify_loop_rec_divergence",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_traces_unify_loop_rec_divergence"
+      ],
+      "fixed_theorems": [
+        "fixed_traces_unify_loop_rec_divergence_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_traces_rec_call_scope_shadowing",
+      "stem": "traces_rec_call_scope_shadowing",
+      "classification": "bug",
+      "upstream_lines": "traces_domain.ml:1140-1154,951-965",
+      "diff_report_id": "traces_rec_call_scope_shadowing",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_traces_rec_call_scope_shadowing"
+      ],
+      "fixed_theorems": [
+        "fixed_traces_rec_call_scope_shadowing_satisfies_spec",
+        "fixed_traces_rec_call_scope_shadowing_def_order_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_traces_copy_edges_empty_exit_not_found",
+      "stem": "traces_copy_edges_empty_exit_not_found",
+      "classification": "bug",
+      "upstream_lines": "traces_domain.ml:646-672,1253",
+      "diff_report_id": "traces_copy_edges_empty_exit_not_found",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_traces_copy_edges_empty_exit_not_found"
+      ],
+      "fixed_theorems": [
+        "fixed_traces_copy_edges_empty_exit_not_found_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_traces_top_loop_ops_crash",
+      "stem": "traces_top_loop_ops_crash",
+      "classification": "bug",
+      "upstream_lines": "traces_domain.ml:757-768,1210-1255",
+      "diff_report_id": "traces_top_loop_ops_crash",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_traces_top_loop_ops_crash",
+        "refute_traces_top_loop_ops_crash_enter_loop"
+      ],
+      "fixed_theorems": [
+        "fixed_traces_top_loop_ops_crash_satisfies_spec",
+        "fixed_traces_top_loop_ops_crash_enter_loop_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_traces_post_analysis_bottom_top_crash",
+      "stem": "traces_post_analysis_bottom_top_crash",
+      "classification": "bug",
+      "upstream_lines": "traces_domain.ml:1288-1299",
+      "diff_report_id": "traces_post_analysis_bottom_top_crash",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_traces_post_analysis_bottom_top_crash"
+      ],
+      "fixed_theorems": [
+        "fixed_traces_post_analysis_bottom_top_crash_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_traces_backward_epsilon_path",
+      "stem": "traces_backward_epsilon_path",
+      "classification": "bug",
+      "upstream_lines": "traces_domain.ml:278-290,646-672",
+      "diff_report_id": "traces_backward_epsilon_path",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_traces_backward_epsilon_path"
+      ],
+      "fixed_theorems": [
+        "fixed_traces_backward_epsilon_path_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "design_traces_join_openloop_diff_start",
+      "stem": "traces_join_openloop_diff_start",
+      "classification": "design",
+      "upstream_lines": "traces_domain.ml:484-489",
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "refutations": [
+        "refute_traces_join_openloop_diff_start"
+      ],
+      "fixed_theorems": [
+        "fixed_traces_join_openloop_diff_start_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "design_traces_assume_none_pos",
+      "stem": "traces_assume_none_pos",
+      "classification": "design",
+      "upstream_lines": "traces_domain.ml:1137",
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "refutations": [
+        "refute_traces_assume_none_pos"
+      ],
+      "fixed_theorems": [
+        "fixed_traces_assume_none_pos_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "design_traces_overwrite_ignores_by",
+      "stem": "traces_overwrite_ignores_by",
+      "classification": "design",
+      "upstream_lines": "traces_domain.ml:1271",
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "refutations": [
+        "refute_traces_overwrite_ignores_by"
+      ],
+      "fixed_theorems": [
+        "fixed_traces_overwrite_ignores_by_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "design_traces_join_call_declared_fatal",
+      "stem": "traces_join_call_declared_fatal",
+      "classification": "design",
+      "upstream_lines": "traces_domain.ml:692-695",
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "refutations": [
+        "refute_traces_join_call_declared_fatal"
+      ],
+      "fixed_theorems": [
+        "fixed_traces_join_call_declared_fatal_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "design_traces_incr_loop_counter_missing_backedge",
+      "stem": "traces_incr_loop_counter_missing_backedge",
+      "classification": "design",
+      "upstream_lines": "traces_domain.ml:1217-1234",
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "refutations": [
+        "refute_traces_incr_loop_counter_missing_backedge"
+      ],
+      "fixed_theorems": [
+        "fixed_traces_incr_loop_counter_missing_backedge_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "design_traces_narrow_grows_above_first_arg",
+      "stem": "traces_narrow_grows_above_first_arg",
+      "classification": "design",
+      "upstream_lines": "traces_domain.ml:770",
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "refutations": [
+        "refute_traces_narrow_grows_above_first_arg"
+      ],
+      "fixed_theorems": [
+        "fixed_traces_narrow_grows_above_first_arg_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "design_traces_epsilon_path_msg_conflation",
+      "stem": "traces_epsilon_path_msg_conflation",
+      "classification": "design",
+      "upstream_lines": "traces_domain.ml:286",
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "refutations": [
+        "refute_traces_epsilon_path_msg_conflation"
+      ],
+      "fixed_theorems": [
+        "fixed_traces_epsilon_path_msg_conflation_satisfies_spec"
+      ],
+      "companions": []
+    }
+  ],
+  "diff_report": {
+    "present": true,
+    "path": "../diff/diff_report.json",
+    "status": "passed",
+    "oracle_programs": 40,
+    "confirmed_live_ids": [
+      "traces_backward_epsilon_path",
+      "traces_base_is_included_drops_branch",
+      "traces_copy_edges_empty_exit_not_found",
+      "traces_is_included_top_false",
+      "traces_join_not_same_origin_crash",
+      "traces_post_analysis_bottom_top_crash",
+      "traces_rec_call_scope_shadowing",
+      "traces_top_loop_ops_crash",
+      "traces_unify_loop_rec_divergence",
+      "traces_unroll_open_join_corrupts_trace"
+    ]
+  },
+  "notes": [],
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_clight_bigstep",
+    "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Events,Values,Memory}, compcert.cfrontend.{Clight,ClightBigstep,Cop,Ctypes})",
+    "bridge_theorem_count": 30,
+    "bridge_lemma_count": 8,
+    "closed_count": 0,
+    "stdlib_reals_only_count": 0,
+    "stdlib_reals_and_compcert_count": 30,
+    "compcert_parameter_theorems": [
+      "TracesCompCertBridge.exec_stmt_tr_implies_exec_stmt",
+      "TracesCompCertBridge.exec_sloop_tr_implies_exec_stmt",
+      "TracesCompCertBridge.eval_funcall_tr_implies_eval_funcall",
+      "TracesCompCertBridge.exec_stmt_implies_exists_tr",
+      "TracesCompCertBridge.eval_funcall_implies_exists_tr",
+      "TracesCompCertBridge.bridge_stmt_weaken",
+      "TracesCompCertBridge.bridge_stmt_sskip",
+      "TracesCompCertBridge.bridge_stmt_sbreak",
+      "TracesCompCertBridge.bridge_stmt_scontinue",
+      "TracesCompCertBridge.bridge_stmt_sreturn_none",
+      "TracesCompCertBridge.bridge_stmt_sreturn_some",
+      "TracesCompCertBridge.bridge_stmt_sset",
+      "TracesCompCertBridge.bridge_stmt_sassign",
+      "TracesCompCertBridge.bridge_stmt_sbuiltin",
+      "TracesCompCertBridge.bridge_stmt_ssequence",
+      "TracesCompCertBridge.bridge_stmt_sifthenelse_true",
+      "TracesCompCertBridge.bridge_stmt_sifthenelse_false",
+      "TracesCompCertBridge.bridge_stmt_sifthenelse_join",
+      "TracesCompCertBridge.bridge_stmt_sloop_sound",
+      "TracesCompCertBridge.bridge_sloop_unroll_then_widen_sound",
+      "TracesCompCertBridge.bridge_sloop_open_loop_cycle_sound",
+      "TracesCompCertBridge.bridge_eval_funcall_internal_sound",
+      "TracesCompCertBridge.bridge_scall_internal_sound",
+      "TracesCompCertBridge.bridge_scall_external_sound",
+      "TracesCompCertBridge.bridge_eval_funcall_recursive_sound",
+      "TracesCompCertBridge.bridge_memexec_call_replay_sound",
+      "TracesCompCertBridge.bridge_memexec_scall_replay_sound",
+      "TracesCompCertBridge.bridge_example_branch_join_sound",
+      "TracesCompCertBridge.bridge_example_sloop_arbitrary_iters_sound",
+      "TracesCompCertBridge.bridge_example_scall_and_memexec_sound"
+    ],
+    "theorems_naming_exec_stmt_in_statement": [
+      "TracesCompCertBridge.exec_stmt_tr_implies_exec_stmt",
+      "TracesCompCertBridge.exec_sloop_tr_implies_exec_stmt",
+      "TracesCompCertBridge.exec_stmt_implies_exists_tr"
+    ],
+    "theorems_naming_eval_funcall_in_statement": [
+      "TracesCompCertBridge.eval_funcall_tr_implies_eval_funcall",
+      "TracesCompCertBridge.eval_funcall_implies_exists_tr"
+    ],
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [
+      "IvalVerified",
+      "FvalVerified",
+      "OffsetmapVerified",
+      "CvalueVerified",
+      "ModelVerified"
+    ],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_files": [
+    "extracted/traces_core_rocq.ml",
+    "extracted/traces_core_rocq.mli",
+    "zarith_shim.ml"
+  ]
+}
