@@ -43,6 +43,12 @@ From [`./rocq/rocq_report.json`](./rocq/rocq_report.json) (`29.599` s offline cl
 
 [`./rocq/TracesCompCertBridge.v`](./rocq/TracesCompCertBridge.v) imports upstream `coq-compcert.3.18` modules directly (`compcert.lib.{Integers,Floats}`, `compcert.common.{Events,Values,Memory}`, `compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep}`) with zero manual CompCert mirrors. Its instrumented trace semantics (`exec_stmt_tr`, `exec_sloop_tr`, `eval_funcall_tr`) is proved equivalent (projection and completeness) to `ClightBigstep.exec_stmt` / `eval_funcall` and covers terminating executions across `Sskip`, `Sbreak`, `Scontinue`, `Sreturn`, `Sset`, `Sassign`, `Sbuiltin`, `Ssequence`, `Sifthenelse`, `Sloop`, `Scall` / `eval_funcall` (internal, external/declared, finite-depth recursion), and `Mem_exec` replay. Non-terminating / coinductive infinite traces are outside the stated big-step claim.
 
+### 1.5 Scope and Modeling Caveats
+
+- **Primary vs safe companion exports:** `api_overwrite`, `api_start_call`, and `api_widen` retain upstream-compatible behavior while the verified defect fixes are exported as `api_overwrite_join`, `api_start_call_safe`, and `api_widen_bounded`.
+- **`Mem_exec` replay scope:** `traces_filter` is the identity (`fun _ s => s`), so `bridge_memexec_call_replay_sound` and `bridge_memexec_scall_replay_sound` establish replay soundness for identical input trace states (`cur_in = prev_in`) rather than base-filtered projections.
+- **Differential harness scope:** In Parts A and C, live Frama-C checks run full `Eva__Analysis.compute ()` NFA acceptance on the C99 programs, while extracted `Traces_core_rocq` checks verify trace-join and acceptance round-trips on the concrete oracle traces. In Part B, explicit sound controls are executed for `#72` and `#76`; the remaining 8 defects are checked directly via CLI or `Eva__Traces_domain.D`.
+
 ---
 
 ## 2. OCaml Extraction and Shim Audit

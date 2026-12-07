@@ -48,7 +48,7 @@ GATE_NAMES: tuple[str, ...] = (
 )
 
 REQUIRED_TRACES_OPS: tuple[str, ...] = (
-    # Constants and constructors (31)
+    # Constants and constructors (32)
     "api_node_start",
     "api_node_dumb",
     "api_msg_join",
@@ -210,7 +210,9 @@ MD_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 
 DOCKER_TESTS_ENABLED = os.environ.get("FRAMAC_DOCKER_TESTS") == "1"
 FRAMAC_IMAGE = os.environ.get("FRAMAC_IMAGE", "framac-analysis:latest")
+ROCQ_IMAGE = os.environ.get("TRACES_ROCQ_IMAGE", "traces-rocq:local")
 DIFF_RUN_TIMEOUT = 300
+ROCQ_VERIFY_TIMEOUT = 300
 
 
 def _strip_ocaml_comments(src: str) -> str:
@@ -551,5 +553,43 @@ def test_offline_docker_diff_suite(tmp_path: Path) -> None:
         )
         rep = json.loads(out_json.read_text(encoding="utf-8"))
         assert rep["passed"] is True
+    finally:
+        subprocess.run(["docker", "rm", "-f", cid], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+@pytest.mark.integration
+@pytest.mark.skipif(not DOCKER_TESTS_ENABLED, reason="Set FRAMAC_DOCKER_TESTS=1 to run offline Docker Rocq verify")
+def test_offline_docker_rocq_verify(tmp_path: Path) -> None:
+    siblings = (
+        "ival-verified",
+        "fval-verified",
+        "offsetmap-verified",
+        "cvalue-verified",
+        "model-verified",
+    )
+    script = (
+        "set -euo pipefail; rm -rf /tmp/work; mkdir -p /tmp/work; "
+        "cp -r /tmp/*-verified /tmp/work/; "
+        "chmod +x /tmp/work/traces-verified/rocq/verify.sh; "
+        "cd /tmp/work/traces-verified/rocq; bash verify.sh"
+    )
+    cid = subprocess.check_output(
+        ["docker", "create", "--network=none", ROCQ_IMAGE, "bash", "-lc", script],
+        text=True,
+    ).strip()
+    try:
+        subprocess.run(["docker", "cp", str(PROTO_ROOT), f"{cid}:/tmp/traces-verified"], check=True)
+        for sib in siblings:
+            subprocess.run(["docker", "cp", str(REPO_ROOT / sib), f"{cid}:/tmp/{sib}"], check=True)
+        res = subprocess.run(["docker", "start", "-a", cid], timeout=ROCQ_VERIFY_TIMEOUT, check=False)
+        assert res.returncode == 0
+        out_json = tmp_path / "rocq_report.json"
+        subprocess.run(
+            ["docker", "cp", f"{cid}:/tmp/work/traces-verified/rocq/rocq_report.json", str(out_json)],
+            check=True,
+        )
+        rep = json.loads(out_json.read_text(encoding="utf-8"))
+        assert rep["status"] == "passed"
+        assert rep["gates_passed"] == 6
     finally:
         subprocess.run(["docker", "rm", "-f", cid], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
