@@ -1,0 +1,441 @@
+{
+  "programs": [
+    {
+      "id": "b01_sorting",
+      "file": "b01_sorting.c",
+      "categories": [
+        "sorting",
+        "nested-loops",
+        "pointer-aliasing",
+        "arrays",
+        "slevel"
+      ],
+      "eva_args": [
+        "-eva-slevel",
+        "50"
+      ],
+      "domains_of_interest": [
+        "equality",
+        "symbolic-locations"
+      ],
+      "oracle_globals": [
+        "swaps_bubble",
+        "shifts_insertion",
+        "checksum",
+        "sorted_ok"
+      ]
+    },
+    {
+      "id": "b02_binary_search",
+      "file": "b02_binary_search.c",
+      "categories": [
+        "searching",
+        "structs",
+        "memexec"
+      ],
+      "eva_args": [],
+      "domains_of_interest": [
+        "equality",
+        "symbolic-locations"
+      ],
+      "oracle_globals": [
+        "hits",
+        "misses",
+        "value_sum",
+        "probe_count"
+      ]
+    },
+    {
+      "id": "b03_matrix_ops",
+      "file": "b03_matrix_ops.c",
+      "categories": [
+        "matrix",
+        "nested-loops",
+        "structs",
+        "relational-division"
+      ],
+      "eva_args": [],
+      "domains_of_interest": [
+        "equality",
+        "symbolic-locations"
+      ],
+      "oracle_globals": [
+        "det_a",
+        "det_at",
+        "trace_ab",
+        "trace_ba",
+        "frob"
+      ]
+    },
+    {
+      "id": "b04_ring_buffer",
+      "file": "b04_ring_buffer.c",
+      "categories": [
+        "ring-buffer",
+        "structs",
+        "pointers-through-structs",
+        "modulo"
+      ],
+      "eva_args": [],
+      "domains_of_interest": [
+        "equality",
+        "symbolic-locations"
+      ],
+      "oracle_globals": [
+        "produced",
+        "consumed",
+        "dropped",
+        "consumed_sum",
+        "max_fill"
+      ]
+    },
+    {
+      "id": "b05_string_tokens",
+      "file": "b05_string_tokens.c",
+      "categories": [
+        "string-processing",
+        "fixed-buffers",
+        "pointer-arithmetic"
+      ],
+      "eva_args": [],
+      "domains_of_interest": [
+        "symbolic-locations"
+      ],
+      "oracle_globals": [
+        "word_count",
+        "longest_word",
+        "rle_length",
+        "hash_value",
+        "upper_count"
+      ]
+    },
+    {
+      "id": "b06_bit_tricks",
+      "file": "b06_bit_tricks.c",
+      "categories": [
+        "bit-manipulation",
+        "unsigned-arithmetic",
+        "sieve"
+      ],
+      "eva_args": [],
+      "domains_of_interest": [
+        "equality"
+      ],
+      "oracle_globals": [
+        "pop_total",
+        "rev_xor",
+        "gray_errors",
+        "prime_count",
+        "clz_total"
+      ]
+    },
+    {
+      "id": "b07_lexer_fsm",
+      "file": "b07_lexer_fsm.c",
+      "categories": [
+        "state-machine",
+        "string-processing"
+      ],
+      "eva_args": [],
+      "domains_of_interest": [
+        "equality"
+      ],
+      "oracle_globals": [
+        "ident_count",
+        "number_count",
+        "op_count",
+        "comment_count",
+        "number_sum"
+      ]
+    },
+    {
+      "id": "b08_fixed_point",
+      "file": "b08_fixed_point.c",
+      "categories": [
+        "fixed-point",
+        "sign-sensitive",
+        "relational-division"
+      ],
+      "eva_args": [],
+      "domains_of_interest": [
+        "sign"
+      ],
+      "oracle_globals": [
+        "sqrt_sum",
+        "spring_pos",
+        "spring_vel",
+        "scaled_total",
+        "sign_flips"
+      ]
+    },
+    {
+      "id": "b09_checksums",
+      "file": "b09_checksums.c",
+      "categories": [
+        "checksums",
+        "crc",
+        "adler",
+        "memexec",
+        "bit-manipulation"
+      ],
+      "eva_args": [],
+      "domains_of_interest": [
+        "equality"
+      ],
+      "oracle_globals": [
+        "crc32_value",
+        "crc16_value",
+        "adler_value",
+        "inet_value",
+        "retries_ok"
+      ]
+    },
+    {
+      "id": "b10_stack_vm",
+      "file": "b10_stack_vm.c",
+      "categories": [
+        "interpreter",
+        "structs",
+        "pointers-through-structs",
+        "relational-division"
+      ],
+      "eva_args": [],
+      "domains_of_interest": [
+        "equality",
+        "symbolic-locations"
+      ],
+      "oracle_globals": [
+        "result_acc",
+        "vm_steps",
+        "div_count",
+        "skipped_divs"
+      ]
+    },
+    {
+      "id": "b11_recursive_math",
+      "file": "b11_recursive_math.c",
+      "categories": [
+        "recursion",
+        "memexec",
+        "arithmetic",
+        "slevel"
+      ],
+      "eva_args": [
+        "-eva-slevel",
+        "20",
+        "-eva-unroll-recursive-calls",
+        "20"
+      ],
+      "domains_of_interest": [
+        "sign"
+      ],
+      "oracle_globals": [
+        "fib_total",
+        "gcd_total",
+        "pow_total",
+        "digit_total",
+        "binom_total"
+      ]
+    },
+    {
+      "id": "b12_recursive_search",
+      "file": "b12_recursive_search.c",
+      "categories": [
+        "recursion",
+        "backtracking",
+        "divide-and-conquer"
+      ],
+      "eva_args": [
+        "-eva-unroll-recursive-calls",
+        "20"
+      ],
+      "domains_of_interest": [
+        "sign",
+        "equality"
+      ],
+      "oracle_globals": [
+        "hanoi_moves",
+        "perm_count",
+        "queen_solutions",
+        "max_subarray",
+        "perm_signature"
+      ]
+    },
+    {
+      "id": "b13_quicksort",
+      "file": "b13_quicksort.c",
+      "categories": [
+        "recursion",
+        "sorting",
+        "searching",
+        "structs",
+        "slevel"
+      ],
+      "eva_args": [
+        "-eva-slevel",
+        "50",
+        "-eva-unroll-recursive-calls",
+        "20"
+      ],
+      "domains_of_interest": [
+        "symbolic-locations"
+      ],
+      "oracle_globals": [
+        "qs_compares",
+        "ms_compares",
+        "found_index",
+        "payload_mix"
+      ]
+    },
+    {
+      "id": "b14_taint_packet",
+      "file": "b14_taint_packet.c",
+      "categories": [
+        "taint",
+        "parsing",
+        "checksums",
+        "structs"
+      ],
+      "eva_args": [],
+      "domains_of_interest": [
+        "symbolic-locations",
+        "taint"
+      ],
+      "oracle_globals": [
+        "payload_sum",
+        "frame_checksum",
+        "frames_parsed",
+        "header_kind"
+      ]
+    },
+    {
+      "id": "b15_taint_config",
+      "file": "b15_taint_config.c",
+      "categories": [
+        "taint",
+        "parsing",
+        "structs"
+      ],
+      "eva_args": [],
+      "domains_of_interest": [
+        "taint"
+      ],
+      "oracle_globals": [
+        "cfg_port",
+        "cfg_workers",
+        "cfg_timeout",
+        "cfg_log_level",
+        "lines_seen"
+      ]
+    },
+    {
+      "id": "b16_taint_ledger",
+      "file": "b16_taint_ledger.c",
+      "categories": [
+        "taint",
+        "structs",
+        "pointers-through-structs"
+      ],
+      "eva_args": [],
+      "domains_of_interest": [
+        "symbolic-locations",
+        "taint"
+      ],
+      "oracle_globals": [
+        "total_balance",
+        "fees_collected",
+        "rejected",
+        "audit_count",
+        "max_id"
+      ]
+    },
+    {
+      "id": "b17_signal_slopes",
+      "file": "b17_signal_slopes.c",
+      "categories": [
+        "sign-sensitive",
+        "relational-division",
+        "arrays"
+      ],
+      "eva_args": [],
+      "domains_of_interest": [
+        "sign"
+      ],
+      "oracle_globals": [
+        "zero_crossings",
+        "slope_sum",
+        "ratio_sum",
+        "pos_deltas",
+        "neg_deltas",
+        "span_ratio"
+      ]
+    },
+    {
+      "id": "b18_bucket_averages",
+      "file": "b18_bucket_averages.c",
+      "categories": [
+        "statistics",
+        "structs",
+        "relational-division"
+      ],
+      "eva_args": [],
+      "domains_of_interest": [
+        "equality",
+        "symbolic-locations"
+      ],
+      "oracle_globals": [
+        "avg_sum",
+        "empty_buckets",
+        "width_sum",
+        "rescaled",
+        "last_count"
+      ]
+    },
+    {
+      "id": "b19_inventory_lookup",
+      "file": "b19_inventory_lookup.c",
+      "categories": [
+        "searching",
+        "structs",
+        "pointers-into-arrays",
+        "relational-division"
+      ],
+      "eva_args": [],
+      "domains_of_interest": [
+        "equality",
+        "symbolic-locations"
+      ],
+      "oracle_globals": [
+        "unit_total",
+        "restock_ratio",
+        "lookups_failed",
+        "priced_items",
+        "best_sku"
+      ]
+    },
+    {
+      "id": "b20_histogram_stats",
+      "file": "b20_histogram_stats.c",
+      "categories": [
+        "statistics",
+        "structs",
+        "slevel"
+      ],
+      "eva_args": [
+        "-eva-slevel",
+        "30"
+      ],
+      "domains_of_interest": [
+        "sign",
+        "equality"
+      ],
+      "oracle_globals": [
+        "mean_value",
+        "variance_value",
+        "median_bin",
+        "mode_bin",
+        "share_checksum"
+      ]
+    }
+  ]
+}

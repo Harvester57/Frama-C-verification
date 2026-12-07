@@ -1,0 +1,1182 @@
+{
+  "eva_domains": "cvalue",
+  "programs_verified": 20,
+  "all_passed": true,
+  "programs": {
+    "b01_sorting": {
+      "file": "b01_sorting.c",
+      "passed": true,
+      "four_way_agreement": true,
+      "sanitizer_clean": true,
+      "oracle_lines": [
+        "ORACLE swaps_bubble 67",
+        "ORACLE shifts_insertion 67",
+        "ORACLE checksum 983862",
+        "ORACLE sorted_ok 4"
+      ],
+      "native_failures": [],
+      "eva_cvalue": {
+        "eva_args": [
+          "-eva-slevel",
+          "50"
+        ],
+        "eva_exit_status": 0,
+        "eva_seconds": 0.37,
+        "main_coverage": {
+          "reached": 32,
+          "total": 32
+        },
+        "summary_functions": "7 functions analyzed (out of 7)",
+        "summary_statements": "108 statements reached (out of 108)",
+        "assertions_cvalue": {
+          "valid": 1,
+          "unknown": 6,
+          "invalid": 0,
+          "total": 7
+        },
+        "oracle_containment": {
+          "swaps_bubble": {
+            "concrete": 67,
+            "eva": "[38..120]",
+            "contained": true
+          },
+          "shifts_insertion": {
+            "concrete": 67,
+            "eva": "[38..2147483647]",
+            "contained": true
+          },
+          "checksum": {
+            "concrete": 983862,
+            "eva": "[2656..1002658]",
+            "contained": true
+          },
+          "sorted_ok": {
+            "concrete": 4,
+            "eva": "{4}",
+            "contained": true
+          }
+        },
+        "eva_failures": []
+      }
+    },
+    "b02_binary_search": {
+      "file": "b02_binary_search.c",
+      "passed": true,
+      "four_way_agreement": true,
+      "sanitizer_clean": true,
+      "oracle_lines": [
+        "ORACLE hits 15",
+        "ORACLE misses 16",
+        "ORACLE value_sum 572",
+        "ORACLE probe_count 140"
+      ],
+      "native_failures": [],
+      "eva_cvalue": {
+        "eva_args": [],
+        "eva_exit_status": 0,
+        "eva_seconds": 0.29,
+        "main_coverage": {
+          "reached": 35,
+          "total": 35
+        },
+        "summary_functions": "6 functions analyzed (out of 6)",
+        "summary_statements": "94 statements reached (out of 94)",
+        "assertions_cvalue": {
+          "valid": 1,
+          "unknown": 5,
+          "invalid": 0,
+          "total": 6
+        },
+        "oracle_containment": {
+          "hits": {
+            "concrete": 15,
+            "eva": "[0..2147483647]",
+            "contained": true
+          },
+          "misses": {
+            "concrete": 16,
+            "eva": "[1..2147483647]",
+            "contained": true
+          },
+          "value_sum": {
+            "concrete": 572,
+            "eva": "[17..9223372036854775807]",
+            "contained": true
+          },
+          "probe_count": {
+            "concrete": 140,
+            "eva": "[0..2147483647]",
+            "contained": true
+          }
+        },
+        "eva_failures": []
+      }
+    },
+    "b03_matrix_ops": {
+      "file": "b03_matrix_ops.c",
+      "passed": true,
+      "four_way_agreement": true,
+      "sanitizer_clean": true,
+      "oracle_lines": [
+        "ORACLE det_a -29",
+        "ORACLE det_at -29",
+        "ORACLE trace_ab 23",
+        "ORACLE trace_ba 23",
+        "ORACLE frob 539"
+      ],
+      "native_failures": [],
+      "eva_cvalue": {
+        "eva_args": [],
+        "eva_exit_status": 0,
+        "eva_seconds": 0.32,
+        "main_coverage": {
+          "reached": 32,
+          "total": 32
+        },
+        "summary_functions": "6 functions analyzed (out of 6)",
+        "summary_statements": "110 statements reached (out of 110)",
+        "assertions_cvalue": {
+          "valid": 1,
+          "unknown": 4,
+          "invalid": 0,
+          "total": 5
+        },
+        "oracle_containment": {
+          "det_a": {
+            "concrete": -29,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "det_at": {
+            "concrete": -29,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "trace_ab": {
+            "concrete": 23,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "trace_ba": {
+            "concrete": 23,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "frob": {
+            "concrete": 539,
+            "eva": "[0..9223372036854775807]",
+            "contained": true
+          }
+        },
+        "eva_failures": []
+      }
+    },
+    "b04_ring_buffer": {
+      "file": "b04_ring_buffer.c",
+      "passed": true,
+      "four_way_agreement": true,
+      "sanitizer_clean": true,
+      "oracle_lines": [
+        "ORACLE produced 58",
+        "ORACLE consumed 58",
+        "ORACLE dropped 22",
+        "ORACLE consumed_sum 11083",
+        "ORACLE max_fill 8"
+      ],
+      "native_failures": [],
+      "eva_cvalue": {
+        "eva_args": [],
+        "eva_exit_status": 0,
+        "eva_seconds": 0.27,
+        "main_coverage": {
+          "reached": 59,
+          "total": 59
+        },
+        "summary_functions": "5 functions analyzed (out of 5)",
+        "summary_statements": "85 statements reached (out of 85)",
+        "assertions_cvalue": {
+          "valid": 1,
+          "unknown": 4,
+          "invalid": 0,
+          "total": 5
+        },
+        "oracle_containment": {
+          "produced": {
+            "concrete": 58,
+            "eva": "[0..2147483647]",
+            "contained": true
+          },
+          "consumed": {
+            "concrete": 58,
+            "eva": "[0..2147483647]",
+            "contained": true
+          },
+          "dropped": {
+            "concrete": 22,
+            "eva": "[0..2147483647]",
+            "contained": true
+          },
+          "consumed_sum": {
+            "concrete": 11083,
+            "eva": "[0..9223372036854775807]",
+            "contained": true
+          },
+          "max_fill": {
+            "concrete": 8,
+            "eva": "[0..2147483647]",
+            "contained": true
+          }
+        },
+        "eva_failures": []
+      }
+    },
+    "b05_string_tokens": {
+      "file": "b05_string_tokens.c",
+      "passed": true,
+      "four_way_agreement": true,
+      "sanitizer_clean": true,
+      "oracle_lines": [
+        "ORACLE word_count 12",
+        "ORACLE longest_word 10",
+        "ORACLE rle_length 110",
+        "ORACLE hash_value 2024701331",
+        "ORACLE upper_count 51"
+      ],
+      "native_failures": [],
+      "eva_cvalue": {
+        "eva_args": [],
+        "eva_exit_status": 0,
+        "eva_seconds": 0.32,
+        "main_coverage": {
+          "reached": 33,
+          "total": 33
+        },
+        "summary_functions": "6 functions analyzed (out of 6)",
+        "summary_statements": "119 statements reached (out of 119)",
+        "assertions_cvalue": {
+          "valid": 2,
+          "unknown": 4,
+          "invalid": 0,
+          "total": 6
+        },
+        "oracle_containment": {
+          "word_count": {
+            "concrete": 12,
+            "eva": "[0..16]",
+            "contained": true
+          },
+          "longest_word": {
+            "concrete": 10,
+            "eva": "[-90..65]",
+            "contained": true
+          },
+          "rle_length": {
+            "concrete": 110,
+            "eva": "[0..190],0%2",
+            "contained": true
+          },
+          "hash_value": {
+            "concrete": 2024701331,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "upper_count": {
+            "concrete": 51,
+            "eva": "[0..65]",
+            "contained": true
+          }
+        },
+        "eva_failures": []
+      }
+    },
+    "b06_bit_tricks": {
+      "file": "b06_bit_tricks.c",
+      "passed": true,
+      "four_way_agreement": true,
+      "sanitizer_clean": true,
+      "oracle_lines": [
+        "ORACLE pop_total 64",
+        "ORACLE rev_xor 4186106303",
+        "ORACLE gray_errors 0",
+        "ORACLE prime_count 31",
+        "ORACLE clz_total 66"
+      ],
+      "native_failures": [],
+      "eva_cvalue": {
+        "eva_args": [],
+        "eva_exit_status": 0,
+        "eva_seconds": 0.29,
+        "main_coverage": {
+          "reached": 41,
+          "total": 41
+        },
+        "summary_functions": "9 functions analyzed (out of 9)",
+        "summary_statements": "113 statements reached (out of 113)",
+        "assertions_cvalue": {
+          "valid": 1,
+          "unknown": 5,
+          "invalid": 0,
+          "total": 6
+        },
+        "oracle_containment": {
+          "pop_total": {
+            "concrete": 64,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "rev_xor": {
+            "concrete": 4186106303,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "gray_errors": {
+            "concrete": 0,
+            "eva": "{0}",
+            "contained": true
+          },
+          "prime_count": {
+            "concrete": 31,
+            "eva": "{31}",
+            "contained": true
+          },
+          "clz_total": {
+            "concrete": 66,
+            "eva": "[0..192]",
+            "contained": true
+          }
+        },
+        "eva_failures": []
+      }
+    },
+    "b07_lexer_fsm": {
+      "file": "b07_lexer_fsm.c",
+      "passed": true,
+      "four_way_agreement": true,
+      "sanitizer_clean": true,
+      "oracle_lines": [
+        "ORACLE ident_count 6",
+        "ORACLE number_count 6",
+        "ORACLE op_count 11",
+        "ORACLE comment_count 2",
+        "ORACLE number_sum 163"
+      ],
+      "native_failures": [],
+      "eva_cvalue": {
+        "eva_args": [],
+        "eva_exit_status": 0,
+        "eva_seconds": 0.29,
+        "main_coverage": {
+          "reached": 13,
+          "total": 13
+        },
+        "summary_functions": "5 functions analyzed (out of 5)",
+        "summary_statements": "101 statements reached (out of 101)",
+        "assertions_cvalue": {
+          "valid": 1,
+          "unknown": 4,
+          "invalid": 0,
+          "total": 5
+        },
+        "oracle_containment": {
+          "ident_count": {
+            "concrete": 6,
+            "eva": "{6}",
+            "contained": true
+          },
+          "number_count": {
+            "concrete": 6,
+            "eva": "{6}",
+            "contained": true
+          },
+          "op_count": {
+            "concrete": 11,
+            "eva": "[0..2147483647]",
+            "contained": true
+          },
+          "comment_count": {
+            "concrete": 2,
+            "eva": "[1..2147483647]",
+            "contained": true
+          },
+          "number_sum": {
+            "concrete": 163,
+            "eva": "[1..9223372036854775807]",
+            "contained": true
+          }
+        },
+        "eva_failures": []
+      }
+    },
+    "b08_fixed_point": {
+      "file": "b08_fixed_point.c",
+      "passed": true,
+      "four_way_agreement": true,
+      "sanitizer_clean": true,
+      "oracle_lines": [
+        "ORACLE sqrt_sum 36",
+        "ORACLE spring_pos -345204",
+        "ORACLE spring_vel 193894",
+        "ORACLE scaled_total 5286",
+        "ORACLE sign_flips 1"
+      ],
+      "native_failures": [],
+      "eva_cvalue": {
+        "eva_args": [],
+        "eva_exit_status": 0,
+        "eva_seconds": 0.3,
+        "main_coverage": {
+          "reached": 57,
+          "total": 57
+        },
+        "summary_functions": "5 functions analyzed (out of 5)",
+        "summary_statements": "83 statements reached (out of 83)",
+        "assertions_cvalue": {
+          "valid": 1,
+          "unknown": 3,
+          "invalid": 0,
+          "total": 4
+        },
+        "oracle_containment": {
+          "sqrt_sum": {
+            "concrete": 36,
+            "eva": "{36}",
+            "contained": true
+          },
+          "spring_pos": {
+            "concrete": -345204,
+            "eva": "[-655359..655359]",
+            "contained": true
+          },
+          "spring_vel": {
+            "concrete": 193894,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "scaled_total": {
+            "concrete": 5286,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "sign_flips": {
+            "concrete": 1,
+            "eva": "[0..2147483647]",
+            "contained": true
+          }
+        },
+        "eva_failures": []
+      }
+    },
+    "b09_checksums": {
+      "file": "b09_checksums.c",
+      "passed": true,
+      "four_way_agreement": true,
+      "sanitizer_clean": true,
+      "oracle_lines": [
+        "ORACLE crc32_value 1368401385",
+        "ORACLE crc16_value 30923",
+        "ORACLE adler_value 1810108424",
+        "ORACLE inet_value 58604",
+        "ORACLE retries_ok 6"
+      ],
+      "native_failures": [],
+      "eva_cvalue": {
+        "eva_args": [],
+        "eva_exit_status": 0,
+        "eva_seconds": 0.3,
+        "main_coverage": {
+          "reached": 38,
+          "total": 38
+        },
+        "summary_functions": "6 functions analyzed (out of 6)",
+        "summary_statements": "108 statements reached (out of 108)",
+        "assertions_cvalue": {
+          "valid": 2,
+          "unknown": 3,
+          "invalid": 0,
+          "total": 5
+        },
+        "oracle_containment": {
+          "crc32_value": {
+            "concrete": 1368401385,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "crc16_value": {
+            "concrete": 30923,
+            "eva": "[0..65535]",
+            "contained": true
+          },
+          "adler_value": {
+            "concrete": 1810108424,
+            "eva": "[0..4293984240]",
+            "contained": true
+          },
+          "inet_value": {
+            "concrete": 58604,
+            "eva": "[0..131070]",
+            "contained": true
+          },
+          "retries_ok": {
+            "concrete": 6,
+            "eva": "{6}",
+            "contained": true
+          }
+        },
+        "eva_failures": []
+      }
+    },
+    "b10_stack_vm": {
+      "file": "b10_stack_vm.c",
+      "passed": true,
+      "four_way_agreement": true,
+      "sanitizer_clean": true,
+      "oracle_lines": [
+        "ORACLE result_acc 208",
+        "ORACLE vm_steps 161",
+        "ORACLE div_count 15",
+        "ORACLE skipped_divs 3"
+      ],
+      "native_failures": [],
+      "eva_cvalue": {
+        "eva_args": [],
+        "eva_exit_status": 0,
+        "eva_seconds": 0.31,
+        "main_coverage": {
+          "reached": 15,
+          "total": 15
+        },
+        "summary_functions": "6 functions analyzed (out of 6)",
+        "summary_statements": "76 statements reached (out of 76)",
+        "assertions_cvalue": {
+          "valid": 1,
+          "unknown": 6,
+          "invalid": 0,
+          "total": 7
+        },
+        "oracle_containment": {
+          "result_acc": {
+            "concrete": 208,
+            "eva": "{208}",
+            "contained": true
+          },
+          "vm_steps": {
+            "concrete": 161,
+            "eva": "[1..2147483647]",
+            "contained": true
+          },
+          "div_count": {
+            "concrete": 15,
+            "eva": "[0..2147483647]",
+            "contained": true
+          },
+          "skipped_divs": {
+            "concrete": 3,
+            "eva": "[0..2147483647]",
+            "contained": true
+          }
+        },
+        "eva_failures": []
+      }
+    },
+    "b11_recursive_math": {
+      "file": "b11_recursive_math.c",
+      "passed": true,
+      "four_way_agreement": true,
+      "sanitizer_clean": true,
+      "oracle_lines": [
+        "ORACLE fib_total 143",
+        "ORACLE gcd_total 40",
+        "ORACLE pow_total 3179",
+        "ORACLE digit_total 53",
+        "ORACLE binom_total 64"
+      ],
+      "native_failures": [],
+      "eva_cvalue": {
+        "eva_args": [
+          "-eva-slevel",
+          "20",
+          "-eva-unroll-recursive-calls",
+          "20"
+        ],
+        "eva_exit_status": 0,
+        "eva_seconds": 0.29,
+        "main_coverage": {
+          "reached": 46,
+          "total": 46
+        },
+        "summary_functions": "6 functions analyzed (out of 6)",
+        "summary_statements": "95 statements reached (out of 95)",
+        "assertions_cvalue": {
+          "valid": 5,
+          "unknown": 0,
+          "invalid": 0,
+          "total": 5
+        },
+        "oracle_containment": {
+          "fib_total": {
+            "concrete": 143,
+            "eva": "{143}",
+            "contained": true
+          },
+          "gcd_total": {
+            "concrete": 40,
+            "eva": "{40}",
+            "contained": true
+          },
+          "pow_total": {
+            "concrete": 3179,
+            "eva": "{3179}",
+            "contained": true
+          },
+          "digit_total": {
+            "concrete": 53,
+            "eva": "{53}",
+            "contained": true
+          },
+          "binom_total": {
+            "concrete": 64,
+            "eva": "{64}",
+            "contained": true
+          }
+        },
+        "eva_failures": []
+      }
+    },
+    "b12_recursive_search": {
+      "file": "b12_recursive_search.c",
+      "passed": true,
+      "four_way_agreement": true,
+      "sanitizer_clean": true,
+      "oracle_lines": [
+        "ORACLE hanoi_moves 31",
+        "ORACLE perm_count 24",
+        "ORACLE queen_solutions 10",
+        "ORACLE max_subarray 8",
+        "ORACLE perm_signature 614548502"
+      ],
+      "native_failures": [],
+      "eva_cvalue": {
+        "eva_args": [
+          "-eva-unroll-recursive-calls",
+          "20"
+        ],
+        "eva_exit_status": 0,
+        "eva_seconds": 2.27,
+        "main_coverage": {
+          "reached": 19,
+          "total": 19
+        },
+        "summary_functions": "8 functions analyzed (out of 8)",
+        "summary_statements": "132 statements reached (out of 132)",
+        "assertions_cvalue": {
+          "valid": 3,
+          "unknown": 3,
+          "invalid": 0,
+          "total": 6
+        },
+        "oracle_containment": {
+          "hanoi_moves": {
+            "concrete": 31,
+            "eva": "{31}",
+            "contained": true
+          },
+          "perm_count": {
+            "concrete": 24,
+            "eva": "{24}",
+            "contained": true
+          },
+          "queen_solutions": {
+            "concrete": 10,
+            "eva": "{10}",
+            "contained": true
+          },
+          "max_subarray": {
+            "concrete": 8,
+            "eva": "[8..2147483647]",
+            "contained": true
+          },
+          "perm_signature": {
+            "concrete": 614548502,
+            "eva": "[--..--]",
+            "contained": true
+          }
+        },
+        "eva_failures": []
+      }
+    },
+    "b13_quicksort": {
+      "file": "b13_quicksort.c",
+      "passed": true,
+      "four_way_agreement": true,
+      "sanitizer_clean": true,
+      "oracle_lines": [
+        "ORACLE qs_compares 34",
+        "ORACLE ms_compares 31",
+        "ORACLE found_index 4",
+        "ORACLE payload_mix 1993386"
+      ],
+      "native_failures": [],
+      "eva_cvalue": {
+        "eva_args": [
+          "-eva-slevel",
+          "50",
+          "-eva-unroll-recursive-calls",
+          "20"
+        ],
+        "eva_exit_status": 0,
+        "eva_seconds": 0.36,
+        "main_coverage": {
+          "reached": 31,
+          "total": 31
+        },
+        "summary_functions": "6 functions analyzed (out of 6)",
+        "summary_statements": "122 statements reached (out of 122)",
+        "assertions_cvalue": {
+          "valid": 5,
+          "unknown": 0,
+          "invalid": 0,
+          "total": 5
+        },
+        "oracle_containment": {
+          "qs_compares": {
+            "concrete": 34,
+            "eva": "{34}",
+            "contained": true
+          },
+          "ms_compares": {
+            "concrete": 31,
+            "eva": "{31}",
+            "contained": true
+          },
+          "found_index": {
+            "concrete": 4,
+            "eva": "{4}",
+            "contained": true
+          },
+          "payload_mix": {
+            "concrete": 1993386,
+            "eva": "{1993386}",
+            "contained": true
+          }
+        },
+        "eva_failures": []
+      }
+    },
+    "b14_taint_packet": {
+      "file": "b14_taint_packet.c",
+      "passed": true,
+      "four_way_agreement": true,
+      "sanitizer_clean": true,
+      "oracle_lines": [
+        "ORACLE payload_sum 3657",
+        "ORACLE frame_checksum 52520",
+        "ORACLE frames_parsed 4",
+        "ORACLE header_kind 3"
+      ],
+      "native_failures": [],
+      "eva_cvalue": {
+        "eva_args": [],
+        "eva_exit_status": 0,
+        "eva_seconds": 0.27,
+        "main_coverage": {
+          "reached": 29,
+          "total": 29
+        },
+        "summary_functions": "5 functions analyzed (out of 5)",
+        "summary_statements": "65 statements reached (out of 65)",
+        "assertions_cvalue": {
+          "valid": 3,
+          "unknown": 5,
+          "invalid": 0,
+          "total": 8
+        },
+        "oracle_containment": {
+          "payload_sum": {
+            "concrete": 3657,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "frame_checksum": {
+            "concrete": 52520,
+            "eva": "[0..65278]",
+            "contained": true
+          },
+          "frames_parsed": {
+            "concrete": 4,
+            "eva": "{4}",
+            "contained": true
+          },
+          "header_kind": {
+            "concrete": 3,
+            "eva": "{3}",
+            "contained": true
+          }
+        },
+        "eva_failures": []
+      }
+    },
+    "b15_taint_config": {
+      "file": "b15_taint_config.c",
+      "passed": true,
+      "four_way_agreement": true,
+      "sanitizer_clean": true,
+      "oracle_lines": [
+        "ORACLE cfg_port 1024",
+        "ORACLE cfg_workers 16",
+        "ORACLE cfg_timeout 5",
+        "ORACLE cfg_log_level 2",
+        "ORACLE lines_seen 4"
+      ],
+      "native_failures": [],
+      "eva_cvalue": {
+        "eva_args": [],
+        "eva_exit_status": 0,
+        "eva_seconds": 0.28,
+        "main_coverage": {
+          "reached": 28,
+          "total": 28
+        },
+        "summary_functions": "5 functions analyzed (out of 5)",
+        "summary_statements": "71 statements reached (out of 71)",
+        "assertions_cvalue": {
+          "valid": 3,
+          "unknown": 6,
+          "invalid": 0,
+          "total": 9
+        },
+        "oracle_containment": {
+          "cfg_port": {
+            "concrete": 1024,
+            "eva": "[1024..65535]",
+            "contained": true
+          },
+          "cfg_workers": {
+            "concrete": 16,
+            "eva": "[1..16]",
+            "contained": true
+          },
+          "cfg_timeout": {
+            "concrete": 5,
+            "eva": "[5..300]",
+            "contained": true
+          },
+          "cfg_log_level": {
+            "concrete": 2,
+            "eva": "{2}",
+            "contained": true
+          },
+          "lines_seen": {
+            "concrete": 4,
+            "eva": "[0..2147483647]",
+            "contained": true
+          }
+        },
+        "eva_failures": []
+      }
+    },
+    "b16_taint_ledger": {
+      "file": "b16_taint_ledger.c",
+      "passed": true,
+      "four_way_agreement": true,
+      "sanitizer_clean": true,
+      "oracle_lines": [
+        "ORACLE total_balance 9637",
+        "ORACLE fees_collected 113",
+        "ORACLE rejected 2",
+        "ORACLE audit_count 8",
+        "ORACLE max_id 105"
+      ],
+      "native_failures": [],
+      "eva_cvalue": {
+        "eva_args": [],
+        "eva_exit_status": 0,
+        "eva_seconds": 0.29,
+        "main_coverage": {
+          "reached": 52,
+          "total": 52
+        },
+        "summary_functions": "4 functions analyzed (out of 4)",
+        "summary_statements": "82 statements reached (out of 82)",
+        "assertions_cvalue": {
+          "valid": 1,
+          "unknown": 9,
+          "invalid": 0,
+          "total": 10
+        },
+        "oracle_containment": {
+          "total_balance": {
+            "concrete": 9637,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "fees_collected": {
+            "concrete": 113,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "rejected": {
+            "concrete": 2,
+            "eva": "[0..8]",
+            "contained": true
+          },
+          "audit_count": {
+            "concrete": 8,
+            "eva": "{8}",
+            "contained": true
+          },
+          "max_id": {
+            "concrete": 105,
+            "eva": "{105}",
+            "contained": true
+          }
+        },
+        "eva_failures": []
+      }
+    },
+    "b17_signal_slopes": {
+      "file": "b17_signal_slopes.c",
+      "passed": true,
+      "four_way_agreement": true,
+      "sanitizer_clean": true,
+      "oracle_lines": [
+        "ORACLE zero_crossings 4",
+        "ORACLE slope_sum 2",
+        "ORACLE ratio_sum 282",
+        "ORACLE pos_deltas 12",
+        "ORACLE neg_deltas 20",
+        "ORACLE span_ratio 50"
+      ],
+      "native_failures": [],
+      "eva_cvalue": {
+        "eva_args": [],
+        "eva_exit_status": 0,
+        "eva_seconds": 0.29,
+        "main_coverage": {
+          "reached": 58,
+          "total": 58
+        },
+        "summary_functions": "5 functions analyzed (out of 5)",
+        "summary_statements": "96 statements reached (out of 96)",
+        "assertions_cvalue": {
+          "valid": 1,
+          "unknown": 5,
+          "invalid": 0,
+          "total": 6
+        },
+        "oracle_containment": {
+          "zero_crossings": {
+            "concrete": 4,
+            "eva": "[1..2147483647]",
+            "contained": true
+          },
+          "slope_sum": {
+            "concrete": 2,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "ratio_sum": {
+            "concrete": 282,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "pos_deltas": {
+            "concrete": 12,
+            "eva": "[0..2147483647]",
+            "contained": true
+          },
+          "neg_deltas": {
+            "concrete": 20,
+            "eva": "[0..2147483647]",
+            "contained": true
+          },
+          "span_ratio": {
+            "concrete": 50,
+            "eva": "[0..100]",
+            "contained": true
+          }
+        },
+        "eva_failures": []
+      }
+    },
+    "b18_bucket_averages": {
+      "file": "b18_bucket_averages.c",
+      "passed": true,
+      "four_way_agreement": true,
+      "sanitizer_clean": true,
+      "oracle_lines": [
+        "ORACLE avg_sum 78",
+        "ORACLE empty_buckets 1",
+        "ORACLE width_sum 185",
+        "ORACLE rescaled 270",
+        "ORACLE last_count 14"
+      ],
+      "native_failures": [],
+      "eva_cvalue": {
+        "eva_args": [],
+        "eva_exit_status": 0,
+        "eva_seconds": 0.28,
+        "main_coverage": {
+          "reached": 34,
+          "total": 34
+        },
+        "summary_functions": "5 functions analyzed (out of 5)",
+        "summary_statements": "80 statements reached (out of 80)",
+        "assertions_cvalue": {
+          "valid": 1,
+          "unknown": 5,
+          "invalid": 0,
+          "total": 6
+        },
+        "oracle_containment": {
+          "avg_sum": {
+            "concrete": 78,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "empty_buckets": {
+            "concrete": 1,
+            "eva": "{0; 1; 2; 3; 4; 5}",
+            "contained": true
+          },
+          "width_sum": {
+            "concrete": 185,
+            "eva": "[0..9223372036854775807]",
+            "contained": true
+          },
+          "rescaled": {
+            "concrete": 270,
+            "eva": "[0..2147483647]",
+            "contained": true
+          },
+          "last_count": {
+            "concrete": 14,
+            "eva": "[0..2147483647]",
+            "contained": true
+          }
+        },
+        "eva_failures": []
+      }
+    },
+    "b19_inventory_lookup": {
+      "file": "b19_inventory_lookup.c",
+      "passed": true,
+      "four_way_agreement": true,
+      "sanitizer_clean": true,
+      "oracle_lines": [
+        "ORACLE unit_total 626",
+        "ORACLE restock_ratio 587",
+        "ORACLE lookups_failed 2",
+        "ORACLE priced_items 2",
+        "ORACLE best_sku 4153"
+      ],
+      "native_failures": [],
+      "eva_cvalue": {
+        "eva_args": [],
+        "eva_exit_status": 0,
+        "eva_seconds": 0.27,
+        "main_coverage": {
+          "reached": 50,
+          "total": 50
+        },
+        "summary_functions": "6 functions analyzed (out of 6)",
+        "summary_statements": "94 statements reached (out of 94)",
+        "assertions_cvalue": {
+          "valid": 1,
+          "unknown": 6,
+          "invalid": 0,
+          "total": 7
+        },
+        "oracle_containment": {
+          "unit_total": {
+            "concrete": 626,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "restock_ratio": {
+            "concrete": 587,
+            "eva": "[1..1610]",
+            "contained": true
+          },
+          "lookups_failed": {
+            "concrete": 2,
+            "eva": "{0; 1; 2; 3; 4; 5; 6; 7}",
+            "contained": true
+          },
+          "priced_items": {
+            "concrete": 2,
+            "eva": "{0; 1; 2; 3; 4; 5; 6}",
+            "contained": true
+          },
+          "best_sku": {
+            "concrete": 4153,
+            "eva": "[0..4153]",
+            "contained": true
+          }
+        },
+        "eva_failures": []
+      }
+    },
+    "b20_histogram_stats": {
+      "file": "b20_histogram_stats.c",
+      "passed": true,
+      "four_way_agreement": true,
+      "sanitizer_clean": true,
+      "oracle_lines": [
+        "ORACLE mean_value 56",
+        "ORACLE variance_value 907",
+        "ORACLE median_bin 5",
+        "ORACLE mode_bin 7",
+        "ORACLE share_checksum 56068"
+      ],
+      "native_failures": [],
+      "eva_cvalue": {
+        "eva_args": [
+          "-eva-slevel",
+          "30"
+        ],
+        "eva_exit_status": 0,
+        "eva_seconds": 0.34,
+        "main_coverage": {
+          "reached": 46,
+          "total": 46
+        },
+        "summary_functions": "7 functions analyzed (out of 7)",
+        "summary_statements": "93 statements reached (out of 93)",
+        "assertions_cvalue": {
+          "valid": 3,
+          "unknown": 2,
+          "invalid": 0,
+          "total": 5
+        },
+        "oracle_containment": {
+          "mean_value": {
+            "concrete": 56,
+            "eva": "[16..118]",
+            "contained": true
+          },
+          "variance_value": {
+            "concrete": 907,
+            "eva": "[0..318047311615679338]",
+            "contained": true
+          },
+          "median_bin": {
+            "concrete": 5,
+            "eva": "[0..9]",
+            "contained": true
+          },
+          "mode_bin": {
+            "concrete": 7,
+            "eva": "[0..9]",
+            "contained": true
+          },
+          "share_checksum": {
+            "concrete": 56068,
+            "eva": "[0..100002]",
+            "contained": true
+          }
+        },
+        "eva_failures": []
+      }
+    }
+  }
+}

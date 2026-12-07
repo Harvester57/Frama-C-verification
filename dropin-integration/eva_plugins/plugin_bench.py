@@ -342,6 +342,9 @@ def read_oracle(corpus: Path, prog: dict[str, Any]) -> dict[str, int]:
             entry = next((p for p in progs if p.get("id") == prog["id"]), None)
         if entry and isinstance(entry.get("oracle"), dict):
             return {k: int(v) for k, v in entry["oracle"].items()}
+        if entry and isinstance(entry.get("oracle_lines"), list):
+            lines = [str(x).split() for x in entry["oracle_lines"]]
+            return {p[1]: int(p[2]) for p in lines if len(p) == 3 and p[0] == "ORACLE"}
     # Fallback: compile and run the program to read its ORACLE lines.
     with tempfile.TemporaryDirectory() as tmp:
         exe = Path(tmp) / "a.out"
