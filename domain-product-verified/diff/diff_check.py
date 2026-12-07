@@ -29,12 +29,18 @@ COMBOS: list[tuple[str, str]] = [
     ("sign_bit", "cvalue,sign,bitwise"),
     ("all", "cvalue,octagon,equality,symbolic-locations,bitwise,multidim,taint,sign"),
 ]
-MODES: list[tuple[str, str]] = [
-    ("global", ""),
-    ("copy_only", "h_copy"),
-    ("mut_ro", "h_mut+r"),
-    ("ptr_off", "h_ptr-"),
-    ("rec_wo", "h_rec+w"),
+# (name, -eva-domains-function item suffix, partial).  A partial mode leaves the
+# restricted domains out of -eva-domains, so they are enabled only on the named
+# function: on a caller only (h_twice, whose callee h_copy writes G1 with the
+# domains off) or on a callee only (h_loop+).  Restrict then starts from its
+# None state and get_starting_state / start_analysis.
+MODES: list[tuple[str, str, bool]] = [
+    ("global", "", False),
+    ("caller_only", "h_twice", True),
+    ("callee_only", "h_loop+", True),
+    ("mut_ro", "h_mut+r", False),
+    ("ptr_off", "h_ptr-", False),
+    ("rec_wo", "h_rec+w", False),
 ]
 EXTRAS: list[tuple[str, str]] = [("plain", ""), ("slevel", "-eva-slevel 10")]
 
@@ -71,6 +77,17 @@ int main(void) {
 
 def needs_norec(domains: str) -> bool:
     return "gauges" in domains or "multidim" in domains
+
+
+def configs() -> list[tuple[str, str, str, str, bool]]:
+    """(combo name, domains, mode name, mode item, partial); cvalue alone only runs globally."""
+    out: list[tuple[str, str, str, str, bool]] = []
+    for cname, doms in COMBOS:
+        for mname, mode, partial in MODES:
+            if doms == "cvalue" and mode:
+                continue
+            out.append((cname, doms, mname, mode, partial))
+    return out
 
 
 def mode_arg(domains: str, mode: str) -> str:
@@ -163,16 +180,16 @@ def stage_gen() -> None:
         ("oracle", ORACLE, "main_full", "main_norec"),
         ("snip", SNIPPETS, "snip_main_full", "snip_main_norec"),
     ):
-        for cname, doms in COMBOS:
+        for cname, doms, mname, mode, partial in configs():
             entry = norec if needs_norec(doms) else full
-            for mname, mode in MODES:
-                for ename, extra in EXTRAS:
-                    base = f"{part}__{cname}__{mname}__{ename}"
-                    cmd = (
-                        f"frama-c -no-unicode -kernel-verbose 0 -eva {src} "
-                        f"-main {entry} -eva-domains {doms} {mode_arg(doms, mode)} {UNROLL} {extra}"
-                    )
-                    runs.append(f"{base} {tmo_b} {cmd}")
+            enabled = "cvalue" if partial else doms
+            for ename, extra in EXTRAS:
+                base = f"{part}__{cname}__{mname}__{ename}"
+                cmd = (
+                    f"frama-c -no-unicode -kernel-verbose 0 -eva {src} "
+                    f"-main {entry} -eva-domains {enabled} {mode_arg(doms, mode)} {UNROLL} {extra}"
+                )
+                runs.append(f"{base} {tmo_b} {cmd}")
     live = [
         ("live_taint_control", "repro_taint_mode_havoc.c", "-eva-domains taint"),
         ("live_taint_defect_off", "repro_taint_mode_havoc.c", "-eva-domains taint -eva-domains-function=taint:copy-"),
@@ -272,38 +289,39 @@ def check_runs(
 ) -> tuple[list[dict[str, Any]], list[str]]:
     results: list[dict[str, Any]] = []
     problems: list[str] = []
-    for cname, doms in COMBOS:
+    for cname, doms, mname, mode, partial in configs():
         truth = truth_norec if needs_norec(doms) else truth_full
-        for mname, _mode in MODES:
-            for ename, _extra in EXTRAS:
-                base = f"{part}__{cname}__{mname}__{ename}"
-                rc, log = read_run(base)
-                entry: dict[str, Any] = {
-                    "run": base,
-                    "domains": doms,
-                    "rc": rc,
-                    "checks": 0,
-                    "misses": 0,
-                    "missed_ids": [],
-                }
-                if rc != 0 or "internal error" in log or "User Error" in log:
-                    problems.append(f"{base}: rc={rc}")
-                    entry["error"] = True
-                    results.append(entry)
-                    continue
-                shown = parse_log(log)
-                for rid, values in sorted(truth.items()):
-                    if part == "snip" and (rid - 1000) // 10 in dropped:
-                        continue
-                    for v in values:
-                        entry["checks"] += 1
-                        if rid not in shown or not contains(shown[rid], v):
-                            entry["misses"] += 1
-                            if rid not in entry["missed_ids"]:
-                                entry["missed_ids"].append(rid)
-                if entry["misses"]:
-                    problems.append(f"{base}: {entry['misses']} misses {entry['missed_ids'][:8]}")
+        for ename, _extra in EXTRAS:
+            base = f"{part}__{cname}__{mname}__{ename}"
+            rc, log = read_run(base)
+            entry: dict[str, Any] = {
+                "run": base,
+                "domains": doms,
+                "mode": mode or "global",
+                "partial": partial,
+                "rc": rc,
+                "checks": 0,
+                "misses": 0,
+                "missed_ids": [],
+            }
+            if rc != 0 or "internal error" in log or "User Error" in log:
+                problems.append(f"{base}: rc={rc}")
+                entry["error"] = True
                 results.append(entry)
+                continue
+            shown = parse_log(log)
+            for rid, values in sorted(truth.items()):
+                if part == "snip" and (rid - 1000) // 10 in dropped:
+                    continue
+                for v in values:
+                    entry["checks"] += 1
+                    if rid not in shown or not contains(shown[rid], v):
+                        entry["misses"] += 1
+                        if rid not in entry["missed_ids"]:
+                            entry["missed_ids"].append(rid)
+            if entry["misses"]:
+                problems.append(f"{base}: {entry['misses']} misses {entry['missed_ids'][:8]}")
+            results.append(entry)
     return results, problems
 
 
@@ -373,7 +391,8 @@ def stage_check() -> int:
         "snippet_count": int(pathlib.Path("snippet_count.txt").read_text().strip()),
         "snippets_dropped_by_sanitizers": len(dropped),
         "domain_combinations": [d for _, d in COMBOS],
-        "domain_modes": [m or "global" for _, m in MODES],
+        "domain_modes": [m or "global" for _, m, _ in MODES],
+        "configurations_per_part": len(configs()) * len(EXTRAS),
         "part_a_c99_oracle": {
             "builds": ["gcc -O2", "gcc -O0", "clang -O2", "clang -O0", "clang -O1 ASan+UBSan"],
             "agree": True,

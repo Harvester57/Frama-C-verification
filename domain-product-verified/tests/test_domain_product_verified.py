@@ -302,9 +302,11 @@ def test_diff_report_is_green() -> None:
     assert report["problems"] == []
     assert report["oracle_programs"] == 24
     assert len(report["domain_combinations"]) == 7
+    partial = [r for r in report["part_b_oracle"] if r["partial"]]
+    assert {r["mode"] for r in partial} == {"h_twice", "h_loop+"}
     for part in ("part_b_oracle", "part_c_snippets"):
         runs = report[part]
-        assert len(runs) == 7 * 5 * 2, part
+        assert len(runs) == report["configurations_per_part"] == (1 + 6 * 6) * 2, part
         assert all(r["misses"] == 0 and r["checks"] > 0 and not r.get("error") for r in runs), part
     probe = report["part_d_extracted_core"]
     assert probe["status"] == "passed"

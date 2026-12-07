@@ -8,7 +8,7 @@ This audit states what has to be trusted for the claims of [`./README.md`](./REA
 
 ### 1.1 Toolchain
 
-Rocq `9.2.0`, Flocq `4.2.2`, upstream `coq-compcert.3.18`, OCaml `5.5.2`, Zarith `1.14`, pinned in [`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq). Its layers before `LABEL` are byte-identical to those of `model-verified/docker/Dockerfile.rocq` (checked by the test suite). The build runs offline (`docker create --network=none`).
+Rocq `9.2.0`, Flocq `4.2.2`, upstream `coq-compcert.3.18`, OCaml `5.5.2`, Zarith `1.14`, pinned in [`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq). Its layers before `LABEL` are byte-identical to those of `model-verified/docker/Dockerfile.rocq` (checked by the test suite). The build runs offline (`docker create --network=none`). The local image `domain-product-rocq:local` used for the recorded runs was tagged from `model-rocq:local` (same layers before `LABEL`); [`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq) itself was not rebuilt, to avoid downloading the toolchain again.
 
 ### 1.2 Gates of `verify.sh`
 
@@ -29,7 +29,7 @@ Rocq `9.2.0`, Flocq `4.2.2`, upstream `coq-compcert.3.18`, OCaml `5.5.2`, Zarith
 | [`./rocq/ValueProduct.v`](./rocq/ValueProduct.v) | 416 | 9 | Value product, `narrow_any_truth`, reducer |
 | [`./rocq/DomainProduct.v`](./rocq/DomainProduct.v) | 383 | 14 | Product functor, `merge`, store |
 | [`./rocq/DomainInstances.v`](./rocq/DomainInstances.v) | 521 | 8 | cvalue, equality, taint leaves |
-| [`./rocq/DomainModeLift.v`](./rocq/DomainModeLift.v) | 649 | 27 | Modes, `Restrict`, configuration, lift |
+| [`./rocq/DomainModeLift.v`](./rocq/DomainModeLift.v) | 651 | 27 | Modes, `Restrict`, configuration, lift |
 | [`./rocq/DomainProductApi.v`](./rocq/DomainProductApi.v) | 271 | 13 | Extracted API |
 | [`./rocq/DomainProductCompCertBridge.v`](./rocq/DomainProductCompCertBridge.v) | 250 | 7 | CompCert `3.18` bridge |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 157 | 12 | Witnesses |
@@ -54,6 +54,8 @@ What has to be trusted is the correspondence between the Rocq models and the ups
 - the product operators of [`./rocq/DomainProduct.v`](./rocq/DomainProduct.v) and [`./rocq/ValueProduct.v`](./rocq/ValueProduct.v) transcribe `domain_product.ml` and `value_product.ml` operation by operation (line references in each file header);
 - `Restrict` ([`./rocq/DomainModeLift.v`](./rocq/DomainModeLift.v)) transcribes `domain_builder.ml:306-648`; its no-write `assign` is the domain's `logic_assign None`, which is the upstream behaviour that issue `#104` is about;
 - the leaf domains of [`./rocq/DomainInstances.v`](./rocq/DomainInstances.v) are models (sets of facts with their concretizations), not transcriptions of the upstream leaf domains; the contract `DomOk` is stronger than what some upstream domains satisfy (for instance it requires `enter_scope` to forget facts on the entering variables, which the upstream equality domain leaves to `leave_scope`);
+- not modelled: the `Offsm_value` component of the value product (the reduction proved is cvalue x sign), the location and context products, and a semantic obligation for `relate`; `ok_reuse` assumes the cached output covers the concrete output, the cache-hit argument being the one of `memexec-verified/`;
+- only `IvalVerified` (`itv` and its lattice theorems) and `ModelVerified.ModelTypes` (`base_id`) are imported; `FvalVerified`, `OffsetmapVerified` and `CvalueVerified` are build dependencies of the `dune` theory only;
 - the concrete semantics is a store of `(value, taint)` cells; the CompCert bridge connects it to `Memory.mem` through `Mem.load Mint32` of global blocks and covers terminating `eval_funcall` of scalar `Sassign` bodies.
 
 ### 1.6 Negative Witnesses
@@ -67,4 +69,4 @@ What has to be trusted is the correspondence between the Rocq models and the ups
 
 ## 2. Differential Boundary
 
-[`./diff/run_diff.sh`](./diff/run_diff.sh) trusts `gcc` and `clang` (four builds and ASan/UBSan must agree byte for byte), the Frama-C `34.0~beta` binary of `framac-analysis:latest`, and the Python checker [`./diff/diff_check.py`](./diff/diff_check.py) that parses `Frama_C_show_each_rec` lines. Soundness of a run means every concrete value recorded by the C99 oracle is inside the abstract value Eva shows for that record. Domain combinations containing `gauges` or `multidim` use the non-recursive entry points, because both domains abort on recursive calls.
+[`./diff/run_diff.sh`](./diff/run_diff.sh) trusts `gcc` and `clang` (four builds and ASan/UBSan must agree byte for byte), the Frama-C `34.0~beta` binary of `framac-analysis:latest`, and the Python checker [`./diff/diff_check.py`](./diff/diff_check.py) that parses `Frama_C_show_each_rec` lines. Soundness of a run means every concrete value recorded by the C99 oracle is inside the abstract value Eva shows for that record. Domain combinations containing `gauges` or `multidim` use the non-recursive entry points, because both domains abort on recursive calls. `148` runs cover `cvalue` alone and `6` combinations x `6` modes (global, caller-only, callee-only, read-only callee, disabled callee, write-only recursive callee), with and without `-eva-slevel 10`.

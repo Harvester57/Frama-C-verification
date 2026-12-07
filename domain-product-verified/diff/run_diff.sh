@@ -7,8 +7,9 @@
 #   B. live frama-c -eva on the 24 oracle programs across 7 domain
 #      combinations (cvalue; cvalue,octagon,equality;
 #      cvalue,bitwise,symbolic-locations; cvalue,gauges,multidim;
-#      cvalue,taint,equality; cvalue,sign,bitwise; all), 5 domain modes
-#      (-eva-domains-function on shared helpers) and -eva-slevel, plus the
+#      cvalue,taint,equality; cvalue,sign,bitwise; all), 6 domain modes
+#      (-eva-domains-function on shared helpers, including caller-only and
+#      callee-only enabling) and -eva-slevel, plus the
 #      live reproducers of the confirmed defects (#104, #105) and controls;
 #   C. seeded generated cross-domain C99 snippets (4-way + ASan/UBSan)
 #      under the same configurations;

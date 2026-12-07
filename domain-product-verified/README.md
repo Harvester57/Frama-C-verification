@@ -7,7 +7,7 @@
 - `domains/domain_lift.ml`, `domains/domain_store.ml`: value / location / context conversions and per-statement state storage;
 - `engine/abstractions.ml` with `values/value_product.ml`: the value product (`narrow_any_truth`), the cross-value `Reducer` (cvalue x sign), domain registration and `Config.configure`.
 
-The development is Track B (Rocq `9.2.0`, Flocq `4.2.2`, upstream `coq-compcert.3.18`, OCaml `5.5.2`, Zarith `1.14`) and composes read-only over `IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified` and `ModelVerified`.
+The development is Track B (Rocq `9.2.0`, Flocq `4.2.2`, upstream `coq-compcert.3.18`, OCaml `5.5.2`, Zarith `1.14`). Its `dune` theory depends read-only on `IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified` and `ModelVerified`; the Rocq files import `IvalVerified` (the interval lattice `itv` with its `join` / `narrow` soundness theorems, used as the cvalue integer value) and `ModelVerified.ModelTypes` (`base_id`), the other three are build dependencies only.
 
 ## Results
 
@@ -51,4 +51,8 @@ cd /tmp/work/domain-product-verified/diff && bash run_diff.sh
 
 `verify.sh` needs the sibling directories `ival-verified/`, `fval-verified/`, `offsetmap-verified/`, `cvalue-verified/` and `model-verified/` next to `domain-product-verified/`.
 
-The differential suite checks `52` C99 oracle records and `127` snippet records (seed `42`, `60` snippets) against `140` live Eva runs (`7` domain combinations x `5` domain modes x `2` slevel settings, oracle and snippets), the live reproducers of `#104` and `#105` with their controls, and the extracted core (Parts D and E).
+The differential suite checks `52` C99 oracle records and `127` snippet records (seed `42`, `60` snippets) against `148` live Eva runs (`74` per part: `cvalue` alone, and `6` domain combinations x `6` domain modes, each with and without `-eva-slevel 10`), the live reproducers of `#104` and `#105` with their controls, and the extracted core (Parts D and E). The modes include a domain enabled on a caller only (`d:h_twice`, whose callee writes a global with the domain off) and on a callee only (`d:h_loop+`), the two configurations that make `Restrict` start from its `None` state.
+
+## Scope
+
+Not modelled: the `Offsm_value` component of the value product (the cross-value reduction proved is cvalue x sign), the location product (`Locations_product`) and context product, and a semantic obligation for `relate` (only the structural `prod_relate_covers`). `ok_reuse` assumes the cached output already covers the concrete output; the cache-hit argument itself is proved in `memexec-verified/`. The local image `domain-product-rocq:local` used for the runs was tagged from `model-rocq:local`, whose layers before `LABEL` are the ones of [`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq); that Dockerfile itself was not rebuilt.

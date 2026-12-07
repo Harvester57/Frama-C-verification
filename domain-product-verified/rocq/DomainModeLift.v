@@ -15,8 +15,10 @@
 
     Main results: [restrict_assign_sound] (needs the domain's havoc to be
     sound: the taint domain's upstream [logic_assign None] is not, #104),
-    [restrict_extract_sound] and [restrict_start_call_sound] (need
-    [AbsentTop]: [cvalue] is not, #105), [cfg_fixed_wraps_only_absent_top],
+    [restrict_extract_sound] with [restrict_bound_absent_top] (every base is
+    readable only for [AbsentTop] domains: [cvalue] is not, #105),
+    [restrict_start_call_sound] (the state kept without write permission
+    must hold no fact on the formals), [cfg_fixed_wraps_only_absent_top],
     [lift_dom_ok]. *)
 
 From Stdlib Require Import ZArith List Bool Lia.
