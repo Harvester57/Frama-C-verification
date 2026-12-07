@@ -129,16 +129,100 @@ let oracle_line toks =
 (* Snippets                                                                 *)
 (* ------------------------------------------------------------------------ *)
 
-(* bases: 1 = x, 2 = y, 4 = struct with a 3-bit unsigned field at cell 0 *)
+(* bases: 1 = x, 2 = y, 4 = a struct whose cell 0 holds a 3-bit unsigned field *)
 let env2 = et_env [ ((z 1, z 1), false); ((z 2, z 1), false); ((z 4, z 1), false) ]
 let x = EVar (z 1, z 0, s32)
 let c n = EConst (z n, s32)
+let bin op a b = EBinop (op, a, b, s32)
+let lv_var b k bf = { lv_host = HVar (z b); lv_off = z 0; lv_kind = k; lv_bf = bf }
 
-(* the abstract state of the snippet at its probe point, and the base whose
-   value is probed (1 = x, 2 = y) *)
-let snippet kind lo hi p1 p2 p3 : (eval_transfer_core_rocq_state option * int) =
-  ignore p3;
-  assert_never ()
-[@@ocaml.warning "-32"]
-and eval_transfer_core_rocq_state = ()
-and assert_never () = ()
+(* The abstract state at the probe point of a snippet and the probed base
+   (1 = x, 2 = y).  [None]: bottom. *)
+let snippet kind lo hi p1 p2 p3 =
+  let st = et_state [ ((z 1, z 0), et_cell_range (z lo) (z hi)) ] in
+  match kind with
+  | "cmp" -> (state (et_assume env2 st (bin (BCmp (rel_of_index p1)) x (c p2)) true), 1)
+  | "addcmp" ->
+    (state (et_assume env2 st (bin (BCmp (rel_of_index p1)) (bin BAdd x (c p3)) (c p2)) true), 1)
+  | "castcmp" ->
+    (state (et_assume env2 st (EBinop (BCmp Eq, ECast (u8, x), EConst (z p2, u8), s32)) true), 1)
+  | "lnot" -> (state (et_assume env2 st (EUnop (ULNot, bin BSub x (c p2), s32)) true), 1)
+  | "div" -> (state (et_assign env2 st (lv_var 2 s32 None) (bin BDiv (c p2) x) false), 2)
+  | "bitfield" ->
+    (match state (et_assign env2 st (lv_var 4 u32 (Some (z 3))) x false) with
+     | Some s ->
+       (state (et_assume env2 s (EBinop (BCmp Eq, EVar (z 4, z 0, u32), EConst (z p2, u32), s32)) true), 1)
+     | None -> (None, 1))
+  | "switch" ->
+    (match et_switch_cases env2 st (ECast (u32, x)) [ z p2 ] with
+     | [ o ] -> (state o, 1)
+     | _ -> (None, 1))
+  | _ -> (None, 0)
+
+let snippet_line toks =
+  match toks with
+  | "snip" :: id :: kind :: lo :: hi :: p1 :: p2 :: p3 :: ":" :: vals ->
+    let i = int_of_string in
+    let st, base = snippet kind (i lo) (i hi) (i p1) (i p2) (i p3) in
+    let concrete = List.map zs vals in
+    (match st with
+     | None ->
+       if concrete = [] then emit "snip %s OK bottom" id
+       else emit "snip %s FAIL bottom_with_runs" id
+     | Some s ->
+       let missing = List.filter (fun v -> not (member_cell s base v)) concrete in
+       if missing = [] then emit "snip %s OK %d" id (List.length concrete)
+       else emit "snip %s FAIL missing %s" id (BigZ.to_string (List.hd missing)))
+  | _ -> emit "snip FAIL unparsed %s" (String.concat " " toks)
+
+(* ------------------------------------------------------------------------ *)
+(* Model side of the live defects                                           *)
+(* ------------------------------------------------------------------------ *)
+
+let b2i b = if b then 1 else 0
+
+let witnesses () =
+  (* bug_eq_bitfield_trunc: after s.u3 = x with x in [0, 15], the guard
+     s.u3 == 1 keeps x = 9 (Eva with the equality domain drops it). *)
+  let st, _ = snippet "bitfield" 0 15 0 1 0 in
+  let sound = match st with Some s -> member_cell s 1 (z 9) | None -> false in
+  emit "witness bug_eq_bitfield_trunc %d 0" (b2i sound);
+  (* bug_asm_written_formal: the caller's y in [0, 9] is kept when the
+     written set contains the formal, and reduced to {5} (the upstream
+     behaviour) when it does not. *)
+  let env3 = et_env [ ((z 1, z 1), false); ((z 5, z 1), false); ((z 6, z 1), false) ] in
+  let st = et_state [ ((z 1, z 0), et_cell_range (z 0) (z 9)) ] in
+  let set5 s =
+    Value (fun b o -> if BigZ.equal b (z 5) && BigZ.equal o (z 0) then et_cell_const (z 5) else s b o) in
+  let complete = { cl_formals = [ z 5 ]; cl_ret = z 6; cl_written = [ z 5 ]; cl_body = set5 } in
+  let missing = { cl_formals = [ z 5 ]; cl_ret = z 6; cl_written = []; cl_body = set5 } in
+  let y = EVar (z 1, z 0, s32) in
+  let sound =
+    match state (et_call env3 st complete [ y ] None) with
+    | Some s -> List.for_all (fun v -> member_cell s 1 (z v)) [ 0; 1; 2; 3; 4; 5; 6; 7; 8; 9 ]
+    | None -> false in
+  let upstream_like =
+    match state (et_call env3 st missing [ y ] None) with
+    | Some s -> (not (member_cell s 1 (z 0))) && member_cell s 1 (z 5)
+    | None -> false in
+  emit "witness bug_asm_written_formal %d %d" (b2i sound) (b2i upstream_like)
+
+let read_lines f =
+  let ic = open_in f in
+  let rec go acc = match input_line ic with l -> go (l :: acc) | exception End_of_file -> List.rev acc in
+  let l = go [] in
+  close_in ic;
+  l
+
+let tokens l = String.split_on_char ' ' l |> List.filter (fun s -> s <> "")
+
+let () =
+  match Sys.argv with
+  | [| _; oracle; snippets; outf |] ->
+    List.iter (fun l -> if tokens l <> [] then oracle_line (tokens l)) (read_lines oracle);
+    List.iter (fun l -> if tokens l <> [] then snippet_line (tokens l)) (read_lines snippets);
+    witnesses ();
+    let oc = open_out outf in
+    List.iter (fun s -> output_string oc (s ^ "\n")) (List.rev !out);
+    close_out oc
+  | _ -> prerr_endline "usage: diff_probe ORACLE SNIPPETS OUT"; exit 2

@@ -1,0 +1,239 @@
+{
+  "domain": "EvalTransfer_core",
+  "status": "passed",
+  "passed": true,
+  "frama_c_version": "34.0~beta (Selenium)",
+  "seed": 20261207,
+  "parts": {
+    "A_c99_oracle": {
+      "compilers": [
+        "gcc -O2",
+        "gcc -O0",
+        "clang -O2",
+        "clang -O0",
+        "clang ASan/UBSan"
+      ],
+      "lines": 213,
+      "byte_identical": true
+    },
+    "B_live_reproducers": {
+      "programs": [
+        "repro/bug_eq_bitfield_trunc.c",
+        "repro/bug_asm_written_formal.c",
+        "repro/control_asm_assign.c",
+        "repro/bug_f2u128_overflow.c"
+      ],
+      "reproduced": [
+        "bug_eq_bitfield_trunc",
+        "bug_asm_written_formal",
+        "bug_f2u128_overflow"
+      ]
+    },
+    "C_seeded_snippets": {
+      "snippets": 56,
+      "concrete_runs": 757,
+      "eva_sound_on_all_runs": 56,
+      "kinds": [
+        "addcmp",
+        "bitfield",
+        "castcmp",
+        "cmp",
+        "div",
+        "lnot",
+        "switch"
+      ]
+    },
+    "D_direct_checks": {
+      "checks": 13,
+      "passed": 13,
+      "details": [
+        {
+          "file": "eval.mli",
+          "lines": "98-102",
+          "check": "reductness constructors",
+          "passed": true
+        },
+        {
+          "file": "engine/evaluation.ml",
+          "lines": "268-279",
+          "check": "reduce_expr_recording skips volatile records",
+          "passed": true
+        },
+        {
+          "file": "engine/evaluation.ml",
+          "lines": "1296-1306",
+          "check": "backward_reduction",
+          "passed": true
+        },
+        {
+          "file": "engine/evaluation.ml",
+          "lines": "1320-1338",
+          "check": "backward_eval: reduce_further reductions",
+          "passed": true
+        },
+        {
+          "file": "engine/evaluation.ml",
+          "lines": "727-745",
+          "check": "truncate_float_bound (bug_f2u128_overflow)",
+          "passed": true
+        },
+        {
+          "file": "engine/transfer_stmt.ml",
+          "lines": "189-199",
+          "check": "check_overlap",
+          "passed": true
+        },
+        {
+          "file": "engine/transfer_stmt.ml",
+          "lines": "36-39",
+          "check": "do_copy_at",
+          "passed": true
+        },
+        {
+          "file": "engine/transfer_stmt.ml",
+          "lines": "317-324",
+          "check": "filter_safe_arguments",
+          "passed": true
+        },
+        {
+          "file": "engine/transfer_stmt.ml",
+          "lines": "367-374",
+          "check": "reduce_arguments",
+          "passed": true
+        },
+        {
+          "file": "utils/backward_formals.ml",
+          "lines": "40-43",
+          "check": "written_formals: only Set and Call (bug_asm_written_formal)",
+          "passed": true
+        },
+        {
+          "file": "domains/cvalue/cvalue_transfer.ml",
+          "lines": "74-98",
+          "check": "Cvalue_transfer.update writes back Reduced scalar lvalues",
+          "passed": true
+        },
+        {
+          "file": "domains/equality/equality_domain.ml",
+          "lines": "386-400",
+          "check": "assign_eq has no bitfield guard (bug_eq_bitfield_trunc)",
+          "passed": true
+        },
+        {
+          "file": "domains/equality/equality_domain.ml",
+          "lines": "202-212",
+          "check": "reduce_further",
+          "passed": true
+        }
+      ]
+    },
+    "E_extracted_ocaml": {
+      "oracle_lines_replayed": 213,
+      "oracle_lines_ok": 213,
+      "snippets_checked": 56,
+      "snippets_ok": 56,
+      "witnesses": {
+        "bug_eq_bitfield_trunc": {
+          "sound": true,
+          "upstream_like": false
+        },
+        "bug_asm_written_formal": {
+          "sound": true,
+          "upstream_like": true
+        }
+      }
+    }
+  },
+  "known_bugs": [
+    {
+      "bug_id": "bug_eq_bitfield_trunc",
+      "github_issue": 111,
+      "failure_class": "soundness",
+      "upstream_refs": [
+        "core/domains/equality/equality_domain.ml:386-400 (assign_eq)",
+        "core/domains/equality/equality_domain.ml:202-212 (reduce_further)",
+        "core/engine/evaluation.ml:1320-1337 (backward_eval)"
+      ],
+      "command": "frama-c -eva -eva-domains equality repro/bug_eq_bitfield_trunc.c",
+      "concrete_values": [
+        1,
+        9
+      ],
+      "eva_dropped_values": [
+        9
+      ],
+      "control_cvalue_dropped_values": [],
+      "reproduced_live": true,
+      "eval_transfer_core_sound": true,
+      "rocq_witnesses": [
+        "NegativeWitnesses.refute_buggy_eq_bitfield_trunc",
+        "NegativeWitnesses.fixed_eq_bitfield_trunc",
+        "EvalTransferCompCertBridge.bridge_bitfield_store_u3"
+      ]
+    },
+    {
+      "bug_id": "bug_asm_written_formal",
+      "github_issue": 112,
+      "failure_class": "soundness",
+      "upstream_refs": [
+        "core/utils/backward_formals.ml:27-48 (written_formals)",
+        "core/engine/transfer_stmt.ml:337-374 (gather_reduced_arguments, reduce_arguments)"
+      ],
+      "command": "frama-c -eva repro/bug_asm_written_formal.c",
+      "concrete_values": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "eva_dropped_values": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8,
+        9
+      ],
+      "control_dropped_values": [],
+      "reproduced_live": true,
+      "eval_transfer_core_sound": true,
+      "model_reproduces_upstream_with_incomplete_written_set": true,
+      "rocq_witnesses": [
+        "NegativeWitnesses.refute_buggy_asm_written_formal",
+        "NegativeWitnesses.fixed_asm_written_formal",
+        "TransferStmt.call_sound"
+      ]
+    },
+    {
+      "bug_id": "bug_f2u128_overflow",
+      "github_issue": 113,
+      "failure_class": "crash",
+      "upstream_refs": [
+        "core/engine/evaluation.ml:727-745 (truncate_float_bound)"
+      ],
+      "command": "frama-c -machdep gcc_x86_64 -eva repro/bug_f2u128_overflow.c",
+      "concrete_output": [
+        "1"
+      ],
+      "frama_c_exit_code": 125,
+      "reproduced_live": true,
+      "eval_transfer_core_sound": true,
+      "model_evidence": "proved in Rocq (Flocq binary32): the fixed bound is finite",
+      "rocq_witnesses": [
+        "NegativeWitnesses.refute_buggy_f2u128_overflow",
+        "NegativeWitnesses.fixed_f2u128_overflow"
+      ]
+    }
+  ],
+  "documented_preconditions": [],
+  "failures": []
+}
