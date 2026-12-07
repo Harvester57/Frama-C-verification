@@ -1,0 +1,1200 @@
+{
+  "frama_c": {
+    "native_version": "35.0~~dev (Bromine)",
+    "verified_version": "35.0~~dev (Bromine)",
+    "commit": "438c6df4c2ad8f2de022cf866ed56a30e685117a"
+  },
+  "patch": {
+    "stat": [
+      "src/kernel/dune                                    |   2 +-",
+      " .../services/abstract_interp/float_interval.ml     | 147 +++++++++++++++++++++",
+      " .../services/abstract_interp/float_interval.mli    |   6 +",
+      " src/kernel/services/abstract_interp/fval.ml        |   2 +-",
+      " .../services/abstract_interp/int_interval.ml       |  60 +++++++++",
+      " src/kernel/services/abstract_interp/ival.ml        |  24 ++++",
+      " 6 files changed, 239 insertions(+), 2 deletions(-)"
+    ],
+    "rebuild_and_install_seconds": 43.715
+  },
+  "probe": [
+    {
+      "id": "k1_complement_under",
+      "issue": 1,
+      "core": "Ival_core",
+      "operation": "Int_interval.complement_under",
+      "native": {
+        "observed": "[-1..255]",
+        "sound": false
+      },
+      "verified": {
+        "observed": "[0..255]",
+        "sound": true
+      }
+    },
+    {
+      "id": "k2_c_rem",
+      "issue": 2,
+      "core": "Ival_core",
+      "operation": "Int_interval.c_rem",
+      "native": {
+        "observed": "Bottom",
+        "sound": false
+      },
+      "verified": {
+        "observed": "[0..9]",
+        "sound": true
+      }
+    },
+    {
+      "id": "k3_backward_mult_int_left",
+      "issue": 3,
+      "core": "Ival_core",
+      "operation": "Ival.backward_mult_int_left",
+      "native": {
+        "observed": "Some [0..10]",
+        "sound": false
+      },
+      "verified": {
+        "observed": "Some [-10..10]",
+        "sound": true
+      }
+    },
+    {
+      "id": "k4_backward_cast_d2s",
+      "issue": 4,
+      "core": "Fval_core",
+      "operation": "Float_interval.backward_cast",
+      "native": {
+        "observed": "[-1.79769313486e+308 .. 1.79769313486e+308]",
+        "sound": false
+      },
+      "verified": {
+        "observed": "[-inf .. inf]",
+        "sound": true
+      }
+    },
+    {
+      "id": "k106_pow_nan_y",
+      "issue": 106,
+      "core": "BuiltinsFloat_core",
+      "operation": "Float_interval.pow",
+      "native": {
+        "observed": "NaN",
+        "sound": false
+      },
+      "verified": {
+        "observed": "{1.;NaN}",
+        "sound": true
+      }
+    }
+  ],
+  "eva_reproducers": [
+    {
+      "file": "k3_backward_mult.c",
+      "issue": 3,
+      "line": 17,
+      "truth": "false in the execution x = -1, y = -1",
+      "unsound_statuses": [
+        "Valid"
+      ],
+      "native": {
+        "statuses": {
+          "17": "Unknown",
+          "20": "Valid"
+        },
+        "unsound": false
+      },
+      "verified": {
+        "statuses": {
+          "17": "Unknown",
+          "20": "Valid"
+        },
+        "unsound": false
+      },
+      "verdict": "not reproduced at Eva level"
+    },
+    {
+      "file": "k4_backward_cast_inf.c",
+      "issue": 4,
+      "line": 20,
+      "truth": "false when v holds +INFINITY",
+      "unsound_statuses": [
+        "Valid"
+      ],
+      "native": {
+        "statuses": {
+          "20": "Valid",
+          "23": "Valid"
+        },
+        "unsound": true
+      },
+      "verified": {
+        "statuses": {
+          "20": "Unknown",
+          "23": "Valid"
+        },
+        "unsound": false
+      },
+      "verdict": "fixed"
+    },
+    {
+      "file": "k106_pow_nan.c",
+      "issue": 106,
+      "line": 19,
+      "truth": "reachable (y = 0.0) and true",
+      "unsound_statuses": [
+        "Dead",
+        "Invalid",
+        "Invalid or unreachable"
+      ],
+      "native": {
+        "statuses": {
+          "19": "Dead",
+          "22": "Valid"
+        },
+        "unsound": true
+      },
+      "verified": {
+        "statuses": {
+          "19": "Valid",
+          "22": "Valid"
+        },
+        "unsound": false
+      },
+      "verdict": "fixed"
+    }
+  ],
+  "upstream_eva_tests": {
+    "suites": {
+      "plugins/eva/tests/builtins": {
+        "test_cases": 62,
+        "identical_to_native": 62,
+        "differing": []
+      },
+      "plugins/eva/tests/float": {
+        "test_cases": 55,
+        "identical_to_native": 52,
+        "differing": [
+          "fval_test.0",
+          "math_builtins.0",
+          "precise_cos_sin.0"
+        ]
+      },
+      "plugins/eva/tests/value": {
+        "test_cases": 554,
+        "identical_to_native": 554,
+        "differing": []
+      }
+    },
+    "native_oracle_run_exit": 0,
+    "verified_oracle_run_exit": 1,
+    "categories": {
+      "soundness_fix": [],
+      "precision": [
+        {
+          "test": "plugins/eva/tests/float/fval_test.0",
+          "reason": "Frama-C's own Fval self-test compares pow results for equality. For x containing -inf or a finite non-NaN range and y included in {-0., +0., NaN}, the verified BuiltinsFloat_core pow returns [-inf .. inf] U {NaN} where native returns {1.; NaN}: a strict superset (all 290 BUG lines are the NAN equality check on powDouble; no SINGLE/ITV inclusion check fails)."
+        },
+        {
+          "test": "plugins/eva/tests/float/math_builtins.0",
+          "reason": "pow/powf: the verified pow transformer bounds many results by the finite range (or top) where native computes tight monotonic bounds; preconditions finite_logic_res move from valid or invalid to unknown and four Frama_C_show_each_unreachable calls become reachable. No status moves from unknown to valid/invalid."
+        },
+        {
+          "test": "plugins/eva/tests/float/precise_cos_sin.0",
+          "reason": "sin/cos on small subintervals: the verified cos_sin transformer returns [-1. .. 1.] where native returns the tight monotonic image; strict superset on every line."
+        }
+      ]
+    },
+    "unexpected_regressions": []
+  },
+  "upstream_eva_tests_timing": {
+    "native_seconds": [
+      21.207,
+      21.703,
+      21.116
+    ],
+    "verified_seconds": [
+      20.989,
+      20.968,
+      20.953
+    ],
+    "native_median": 21.207,
+    "verified_median": 20.968,
+    "overhead_ratio": 0.988730136275758
+  },
+  "corpus": {
+    "programs": [
+      {
+        "program": "b01_sorting",
+        "native": {
+          "median_seconds": 0.4449,
+          "gc": {
+            "minor_words": 70353035,
+            "promoted_words": 4856020,
+            "major_words": 7182328,
+            "minor_collections": 273,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 6062357,
+            "top_heap_words": 6066441
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 6
+          },
+          "alarms": 2,
+          "statements_reached": 108,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "verified": {
+          "median_seconds": 0.4395,
+          "gc": {
+            "minor_words": 70498596,
+            "promoted_words": 4912802,
+            "major_words": 7238404,
+            "minor_collections": 274,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 6110413,
+            "top_heap_words": 6110413
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 6
+          },
+          "alarms": 2,
+          "statements_reached": 108,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 0.9879,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b02_binary_search",
+        "native": {
+          "median_seconds": 0.3371,
+          "gc": {
+            "minor_words": 47546678,
+            "promoted_words": 4257408,
+            "major_words": 6367768,
+            "minor_collections": 186,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5425002,
+            "top_heap_words": 5425002
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 5
+          },
+          "alarms": 11,
+          "statements_reached": 94,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "verified": {
+          "median_seconds": 0.3377,
+          "gc": {
+            "minor_words": 47692526,
+            "promoted_words": 4307570,
+            "major_words": 6419525,
+            "minor_collections": 187,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5461093,
+            "top_heap_words": 5461093
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 5
+          },
+          "alarms": 11,
+          "statements_reached": 94,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0018,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b03_matrix_ops",
+        "native": {
+          "median_seconds": 0.3796,
+          "gc": {
+            "minor_words": 59604921,
+            "promoted_words": 4536110,
+            "major_words": 6723408,
+            "minor_collections": 232,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5637439,
+            "top_heap_words": 5637439
+          },
+          "assertions": {
+            "Unknown": 4,
+            "Valid": 1
+          },
+          "alarms": 29,
+          "statements_reached": 110,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "verified": {
+          "median_seconds": 0.3748,
+          "gc": {
+            "minor_words": 59751461,
+            "promoted_words": 4544406,
+            "major_words": 6753777,
+            "minor_collections": 233,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5664634,
+            "top_heap_words": 5664634
+          },
+          "assertions": {
+            "Unknown": 4,
+            "Valid": 1
+          },
+          "alarms": 29,
+          "statements_reached": 110,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 0.9874,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b04_ring_buffer",
+        "native": {
+          "median_seconds": 0.3209,
+          "gc": {
+            "minor_words": 45449254,
+            "promoted_words": 4196343,
+            "major_words": 6283773,
+            "minor_collections": 178,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5359927,
+            "top_heap_words": 5359927
+          },
+          "assertions": {
+            "Unknown": 4,
+            "Valid": 1
+          },
+          "alarms": 14,
+          "statements_reached": 85,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "verified": {
+          "median_seconds": 0.3242,
+          "gc": {
+            "minor_words": 45333442,
+            "promoted_words": 4241081,
+            "major_words": 6372366,
+            "minor_collections": 178,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5399641,
+            "top_heap_words": 5399641
+          },
+          "assertions": {
+            "Unknown": 4,
+            "Valid": 1
+          },
+          "alarms": 14,
+          "statements_reached": 85,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0103,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b05_string_tokens",
+        "native": {
+          "median_seconds": 0.3687,
+          "gc": {
+            "minor_words": 59080595,
+            "promoted_words": 4526691,
+            "major_words": 6709385,
+            "minor_collections": 230,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5631286,
+            "top_heap_words": 5631286
+          },
+          "assertions": {
+            "Valid": 2,
+            "Unknown": 4
+          },
+          "alarms": 29,
+          "statements_reached": 119,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "verified": {
+          "median_seconds": 0.3678,
+          "gc": {
+            "minor_words": 58964568,
+            "promoted_words": 4454190,
+            "major_words": 6647362,
+            "minor_collections": 230,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5594625,
+            "top_heap_words": 5594625
+          },
+          "assertions": {
+            "Valid": 2,
+            "Unknown": 4
+          },
+          "alarms": 29,
+          "statements_reached": 119,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 0.9976,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b06_bit_tricks",
+        "native": {
+          "median_seconds": 0.3435,
+          "gc": {
+            "minor_words": 48070575,
+            "promoted_words": 4323977,
+            "major_words": 6457685,
+            "minor_collections": 188,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5509188,
+            "top_heap_words": 5509188
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 5
+          },
+          "alarms": 11,
+          "statements_reached": 113,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "verified": {
+          "median_seconds": 0.3307,
+          "gc": {
+            "minor_words": 48216952,
+            "promoted_words": 4293860,
+            "major_words": 6421788,
+            "minor_collections": 189,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5469951,
+            "top_heap_words": 5469951
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 5
+          },
+          "alarms": 11,
+          "statements_reached": 113,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 0.9627,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b07_lexer_fsm",
+        "native": {
+          "median_seconds": 0.32,
+          "gc": {
+            "minor_words": 45711644,
+            "promoted_words": 4294029,
+            "major_words": 6444916,
+            "minor_collections": 179,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5467959,
+            "top_heap_words": 5467959
+          },
+          "assertions": {
+            "Unknown": 4,
+            "Valid": 1
+          },
+          "alarms": 12,
+          "statements_reached": 101,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "verified": {
+          "median_seconds": 0.3168,
+          "gc": {
+            "minor_words": 45857553,
+            "promoted_words": 4208867,
+            "major_words": 6318287,
+            "minor_collections": 180,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5385622,
+            "top_heap_words": 5385622
+          },
+          "assertions": {
+            "Unknown": 4,
+            "Valid": 1
+          },
+          "alarms": 12,
+          "statements_reached": 101,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 0.99,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b08_fixed_point",
+        "native": {
+          "median_seconds": 0.3382,
+          "gc": {
+            "minor_words": 47284179,
+            "promoted_words": 4291910,
+            "major_words": 6473513,
+            "minor_collections": 185,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5484459,
+            "top_heap_words": 5484459
+          },
+          "assertions": {
+            "Unknown": 3,
+            "Valid": 1
+          },
+          "alarms": 14,
+          "statements_reached": 83,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "verified": {
+          "median_seconds": 0.3351,
+          "gc": {
+            "minor_words": 47430230,
+            "promoted_words": 4321493,
+            "major_words": 6457380,
+            "minor_collections": 186,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5513441,
+            "top_heap_words": 5513441
+          },
+          "assertions": {
+            "Unknown": 3,
+            "Valid": 1
+          },
+          "alarms": 14,
+          "statements_reached": 83,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 0.9908,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b09_checksums",
+        "native": {
+          "median_seconds": 0.3343,
+          "gc": {
+            "minor_words": 52265180,
+            "promoted_words": 4439268,
+            "major_words": 6611308,
+            "minor_collections": 204,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5555248,
+            "top_heap_words": 5555248
+          },
+          "assertions": {
+            "Unknown": 3,
+            "Valid": 2
+          },
+          "alarms": 1,
+          "statements_reached": 108,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "verified": {
+          "median_seconds": 0.3335,
+          "gc": {
+            "minor_words": 52411329,
+            "promoted_words": 4417324,
+            "major_words": 6557331,
+            "minor_collections": 205,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5535397,
+            "top_heap_words": 5535397
+          },
+          "assertions": {
+            "Unknown": 3,
+            "Valid": 2
+          },
+          "alarms": 1,
+          "statements_reached": 108,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 0.9976,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b10_stack_vm",
+        "native": {
+          "median_seconds": 0.3432,
+          "gc": {
+            "minor_words": 50430062,
+            "promoted_words": 4251737,
+            "major_words": 6409057,
+            "minor_collections": 197,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5413215,
+            "top_heap_words": 5413215
+          },
+          "assertions": {
+            "Unknown": 6,
+            "Valid": 1
+          },
+          "alarms": 35,
+          "statements_reached": 76,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "verified": {
+          "median_seconds": 0.351,
+          "gc": {
+            "minor_words": 50576062,
+            "promoted_words": 4306935,
+            "major_words": 6465163,
+            "minor_collections": 198,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5465484,
+            "top_heap_words": 5465484
+          },
+          "assertions": {
+            "Unknown": 6,
+            "Valid": 1
+          },
+          "alarms": 35,
+          "statements_reached": 76,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0227,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b11_recursive_math",
+        "native": {
+          "median_seconds": 0.3262,
+          "gc": {
+            "minor_words": 45973977,
+            "promoted_words": 4353290,
+            "major_words": 6534121,
+            "minor_collections": 180,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5518207,
+            "top_heap_words": 5518207
+          },
+          "assertions": {
+            "Valid": 5
+          },
+          "alarms": 0,
+          "statements_reached": 95,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "verified": {
+          "median_seconds": 0.3217,
+          "gc": {
+            "minor_words": 46120039,
+            "promoted_words": 4301680,
+            "major_words": 6436746,
+            "minor_collections": 181,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5478078,
+            "top_heap_words": 5478078
+          },
+          "assertions": {
+            "Valid": 5
+          },
+          "alarms": 0,
+          "statements_reached": 95,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 0.9862,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b12_recursive_search",
+        "native": {
+          "median_seconds": 2.8125,
+          "gc": {
+            "minor_words": 491871533,
+            "promoted_words": 14920219,
+            "major_words": 18212775,
+            "minor_collections": 1883,
+            "major_collections": 13,
+            "compactions": 0,
+            "heap_words": 9299963,
+            "top_heap_words": 9680611
+          },
+          "assertions": {
+            "Valid": 3,
+            "Unknown": 3
+          },
+          "alarms": 7,
+          "statements_reached": 132,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "verified": {
+          "median_seconds": 2.7227,
+          "gc": {
+            "minor_words": 492542406,
+            "promoted_words": 14931780,
+            "major_words": 18224499,
+            "minor_collections": 1886,
+            "major_collections": 13,
+            "compactions": 0,
+            "heap_words": 9311961,
+            "top_heap_words": 9696493
+          },
+          "assertions": {
+            "Valid": 3,
+            "Unknown": 3
+          },
+          "alarms": 7,
+          "statements_reached": 132,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 0.9681,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b13_quicksort",
+        "native": {
+          "median_seconds": 0.4185,
+          "gc": {
+            "minor_words": 67207202,
+            "promoted_words": 4992221,
+            "major_words": 7321792,
+            "minor_collections": 261,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 6199482,
+            "top_heap_words": 6201361
+          },
+          "assertions": {
+            "Valid": 5
+          },
+          "alarms": 0,
+          "statements_reached": 122,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "verified": {
+          "median_seconds": 0.41,
+          "gc": {
+            "minor_words": 67091358,
+            "promoted_words": 4990297,
+            "major_words": 7362997,
+            "minor_collections": 261,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 6191801,
+            "top_heap_words": 6195292
+          },
+          "assertions": {
+            "Valid": 5
+          },
+          "alarms": 0,
+          "statements_reached": 122,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 0.9797,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b14_taint_packet",
+        "native": {
+          "median_seconds": 0.2872,
+          "gc": {
+            "minor_words": 40730806,
+            "promoted_words": 4057908,
+            "major_words": 6169744,
+            "minor_collections": 160,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5263545,
+            "top_heap_words": 5263545
+          },
+          "assertions": {
+            "Valid": 3,
+            "Unknown": 5
+          },
+          "alarms": 1,
+          "statements_reached": 65,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "verified": {
+          "median_seconds": 0.2948,
+          "gc": {
+            "minor_words": 40876907,
+            "promoted_words": 4154703,
+            "major_words": 6266567,
+            "minor_collections": 161,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5327985,
+            "top_heap_words": 5327985
+          },
+          "assertions": {
+            "Valid": 3,
+            "Unknown": 5
+          },
+          "alarms": 1,
+          "statements_reached": 65,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0265,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b15_taint_config",
+        "native": {
+          "median_seconds": 0.3156,
+          "gc": {
+            "minor_words": 49643818,
+            "promoted_words": 4349939,
+            "major_words": 6446940,
+            "minor_collections": 194,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5476824,
+            "top_heap_words": 5476824
+          },
+          "assertions": {
+            "Unknown": 6,
+            "Valid": 3
+          },
+          "alarms": 6,
+          "statements_reached": 71,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "verified": {
+          "median_seconds": 0.3204,
+          "gc": {
+            "minor_words": 49789914,
+            "promoted_words": 4314143,
+            "major_words": 6445871,
+            "minor_collections": 195,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5441922,
+            "top_heap_words": 5441922
+          },
+          "assertions": {
+            "Unknown": 6,
+            "Valid": 3
+          },
+          "alarms": 6,
+          "statements_reached": 71,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0152,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b16_taint_ledger",
+        "native": {
+          "median_seconds": 0.3283,
+          "gc": {
+            "minor_words": 47808649,
+            "promoted_words": 4264075,
+            "major_words": 6391187,
+            "minor_collections": 187,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5405794,
+            "top_heap_words": 5405794
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 9
+          },
+          "alarms": 25,
+          "statements_reached": 82,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "verified": {
+          "median_seconds": 0.3287,
+          "gc": {
+            "minor_words": 47954857,
+            "promoted_words": 4216926,
+            "major_words": 6301084,
+            "minor_collections": 188,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5354108,
+            "top_heap_words": 5354108
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 9
+          },
+          "alarms": 25,
+          "statements_reached": 82,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0012,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b17_signal_slopes",
+        "native": {
+          "median_seconds": 0.3243,
+          "gc": {
+            "minor_words": 47284529,
+            "promoted_words": 4263328,
+            "major_words": 6397958,
+            "minor_collections": 185,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5412677,
+            "top_heap_words": 5412677
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 5
+          },
+          "alarms": 38,
+          "statements_reached": 96,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "verified": {
+          "median_seconds": 0.3211,
+          "gc": {
+            "minor_words": 47430260,
+            "promoted_words": 4274487,
+            "major_words": 6409966,
+            "minor_collections": 186,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5415046,
+            "top_heap_words": 5415046
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 5
+          },
+          "alarms": 38,
+          "statements_reached": 96,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 0.9901,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b18_bucket_averages",
+        "native": {
+          "median_seconds": 0.3194,
+          "gc": {
+            "minor_words": 46235856,
+            "promoted_words": 4243404,
+            "major_words": 6327475,
+            "minor_collections": 181,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5384721,
+            "top_heap_words": 5384721
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 5
+          },
+          "alarms": 29,
+          "statements_reached": 80,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "verified": {
+          "median_seconds": 0.3212,
+          "gc": {
+            "minor_words": 46119746,
+            "promoted_words": 4192110,
+            "major_words": 6316483,
+            "minor_collections": 181,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5349509,
+            "top_heap_words": 5349509
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 5
+          },
+          "alarms": 29,
+          "statements_reached": 80,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0056,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b19_inventory_lookup",
+        "native": {
+          "median_seconds": 0.3029,
+          "gc": {
+            "minor_words": 44925116,
+            "promoted_words": 4201350,
+            "major_words": 6341224,
+            "minor_collections": 176,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5373986,
+            "top_heap_words": 5373986
+          },
+          "assertions": {
+            "Unknown": 6,
+            "Valid": 1
+          },
+          "alarms": 10,
+          "statements_reached": 94,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "verified": {
+          "median_seconds": 0.2988,
+          "gc": {
+            "minor_words": 45071139,
+            "promoted_words": 4258959,
+            "major_words": 6356046,
+            "minor_collections": 177,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5410115,
+            "top_heap_words": 5410115
+          },
+          "assertions": {
+            "Unknown": 6,
+            "Valid": 1
+          },
+          "alarms": 10,
+          "statements_reached": 94,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 0.9865,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b20_histogram_stats",
+        "native": {
+          "median_seconds": 0.3728,
+          "gc": {
+            "minor_words": 61178050,
+            "promoted_words": 4645058,
+            "major_words": 6926702,
+            "minor_collections": 238,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5840595,
+            "top_heap_words": 5840595
+          },
+          "assertions": {
+            "Valid": 3,
+            "Unknown": 2
+          },
+          "alarms": 9,
+          "statements_reached": 93,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "verified": {
+          "median_seconds": 0.3726,
+          "gc": {
+            "minor_words": 61324211,
+            "promoted_words": 4694211,
+            "major_words": 6975710,
+            "minor_collections": 239,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5857444,
+            "top_heap_words": 5862260
+          },
+          "assertions": {
+            "Valid": 3,
+            "Unknown": 2
+          },
+          "alarms": 9,
+          "statements_reached": 93,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 0.9995,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      }
+    ],
+    "median_overhead_ratio": 0.9942,
+    "geomean_overhead_ratio": 0.9952455322226194,
+    "soundness_misses_verified": 0,
+    "soundness_misses_native": 0
+  },
+  "summary": {
+    "probe_native_unsound": 5,
+    "probe_verified_unsound": 0,
+    "eva_reproducers_fixed": 2,
+    "eva_reproducers_regressed": 0,
+    "upstream_tests": 671,
+    "upstream_tests_identical": 668,
+    "upstream_tests_soundness_fix": 0,
+    "upstream_tests_precision": 3,
+    "unexpected_regressions": 0
+  }
+}

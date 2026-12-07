@@ -87,7 +87,7 @@ On every control case native and verified agree, except one: `46-logic-assign-in
 - **ACSL reduction.** `assert !\tainted(a)` untaints `a`: a following `check !\tainted(a)` is `Valid` and `check !\tainted(b)` stays `Unknown`. A false `assert \tainted(c)` is `Invalid or unreachable` and makes the rest `Dead`. Both domains agree on this.
 - **A mixed program** gave identical statuses for native and verified on 11 checks (struct field, array cells, tainted index, loop sum, pointer chosen by `secret`, calls returning a constant or their argument).
 
-## (d) Candidate new Frama-C defects (not filed)
+## (d) New Frama-C defects (item 1 tracked as issue #180)
 
 1. **Kernel crash on a `private`/`public` type attribute on a formal parameter.** The crash is at `kernel_base/internals/typing/translate_lightweight.ml:94`, an `assert (List.length p.l_profile = List.length args + 1)` failure. Eva's taint domain registers logic constants `private` and `public` (0-ary) and the AST attributes of the same names. `annotateFunFromDeclspec` then treats a formal's attribute named like a logic function as a lightweight annotation and asserts an arity it does not have.
    - This makes `-eva-secure-flow` unusable on its main use case: private formals, also through a `typedef int __attribute__((private)) priv_int;`. Locals and globals with the attribute do not crash.

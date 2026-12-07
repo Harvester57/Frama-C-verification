@@ -106,9 +106,16 @@ def adapter_sources() -> list[Path]:
 
 
 def strip_ocaml_comments(src: str) -> str:
+    """Removes comments and the contents of string literals."""
     out, depth, i = [], 0, 0
     while i < len(src):
-        if src.startswith("(*", i):
+        if depth == 0 and src[i] == '"':
+            j = i + 1
+            while j < len(src) and src[j] != '"':
+                j += 2 if src[j] == "\\" else 1
+            out.append('""')
+            i = j + 1
+        elif src.startswith("(*", i):
             depth += 1
             i += 2
         elif src.startswith("*)", i) and depth:
@@ -190,13 +197,15 @@ def test_stub_restores_rounding_mode() -> None:
 def test_verified_stages_untouched() -> None:
     if shutil.which("git") is None:
         pytest.skip("git not available")
+    base = subprocess.run(["git", "-C", str(REPO), "merge-base", "HEAD", "main"], capture_output=True, text=True)
+    if base.returncode != 0:
+        pytest.skip("main not available")
     proc = subprocess.run(
-        ["git", "-C", str(REPO), "diff", "--name-only", "main", "--", "*-verified/*", "README.md", "pyproject.toml"],
+        ["git", "-C", str(REPO), "diff", "--name-only", base.stdout.strip(), "--", "*-verified/*", "README.md"]
+        + ["pyproject.toml"],
         capture_output=True,
         text=True,
     )
-    if proc.returncode != 0:
-        pytest.skip("main not available")
     assert proc.stdout.strip() == ""
 
 

@@ -73,7 +73,7 @@ All runs: `frama-c -no-unicode -load-module dropin_common.cmxs,verified_equality
 | #21 control | `21_control_addr.c` (lines 20, 23) | classes `{t, a[i]}` and `{p, q, &a[i]}` with `i` unchanged | Valid, Valid | Valid, Valid | Unknown, Unknown |
 | #22 | `22_rec_unscope.c` (line 25), `-eva-unroll-recursive-calls 2` | `equality_domain.ml:261-265,282-288,501-515` (`Memory_zone.diff` of the modified zone at scope exit). Replaced: scope exit is the core's `eqd_leave_scope` (modified zone kept), call exit the core's `eqd_finalize_call` | Dead (bottom) | Valid | Valid |
 | #22 control | `22_control_rec.c` (line 33), same option | class `{g1, g2}` restored by `finalize_call` after recursive calls | Valid | Valid | Unknown |
-| new (see (d)) | `new_rec_substitution.c` (line 28), same option; `issue` is `0` in `cases.json` (not catalogued) | `equality_domain.ml:501-515`: `finalize_call` ignores `Eval.recursion.substitution`. Not modelled by the core; covered by the adapter fallback | Invalid or unreachable | Unknown | Unknown |
+| new (see (d)) | `new_rec_substitution.c` (line 28), same option; issue [#181](https://github.com/Harvester57/Frama-C-verification/issues/181) | `equality_domain.ml:501-515`: `finalize_call` ignores `Eval.recursion.substitution`. Not modelled by the core; covered by the adapter fallback | Invalid or unreachable | Unknown | Unknown |
 | #23 | `23_union_concat.c` (line 36), role `not-reproduced` | `equality.ml:320-330` (`Equality.Set.union`, reached by `concat` in `finalize_call` and by `narrow`). Replaced in the adapter by the core's `eqs_union` (inside `eqd_concat` / `eqd_narrow`) | Valid | Valid | Unknown |
 | #117 | `117_signed_zero.c` (line 24), `-warn-special-float none` | `hcexprs.ml:24-56,74-90` with the derived float `=` of `eva_ast_types.ml`. Replaced: the adapter does not hash-cons Eva expressions; keys are core `sym_expr` with bit-pattern float constants | Invalid or unreachable | Unknown | Unknown |
 | #117 control | `117_control_same_zero.c` (line 24), same option | same `-0.` constant: one key, class `{w, t, a * -0.}` | Valid | Valid | Unknown |
@@ -95,7 +95,7 @@ Other differences, not visible on these programs:
 - Mem_exec: `relate` returns top on states with equalities, so the cache is not used for calls made in such states (performance only).
 - Expressions with `&&`, `||`, pointer differences, `long double`, bitfields, character constants or `CTopInt` are not tracked (native tracks them).
 
-## (d) Candidate new Frama-C defect (not filed)
+## (d) New Frama-C defect, tracked as issue #181
 
 **Recursion substitution ignored by the equality domain's `finalize_call`** (`equality_domain.ml:480-515`), reproducer [`../../reproducers/equality/new_rec_substitution.c`](../../reproducers/equality/new_rec_substitution.c):
 
@@ -110,4 +110,4 @@ frama-c -no-unicode new_rec_substitution.c -eva -eva-unroll-recursive-calls 2   
 - With `formals` (default) and `none`, the native domain keeps the caller's class `{a = b}` across the recursive call `f(0, a, b, &a)` although the callee stores 99 into the caller's `a`: `Frama_C_show_each` after the call gives `a in {1; 2}`, `d in {-1; 0; 1}` (cvalue alone: `a in {1; 2; 99}`, `d in {-1; 0; 1; 97; 98}`), and the true assertion gets status invalid.
 - Cause: at a recursive call Eva renames the caller frame's variables (`Eval.recursion.substitution`) in the domain states. The equality domain ignores the substitution: the callee's write through `p` (which points to the renamed base of `a`) enters the modified zone under the renamed base, and `finalize_call` kills `pre` with that zone, which never intersects the caller's `a`. It is distinct from #22: `a` is a formal, never written in the caller frame, so the `Memory_zone.diff` of `leave_scope` plays no part, and fixing #22 alone (as the core does) does not remove it.
 - The extracted core reproduced it too (verified domain, `none` mode, before the adapter fallback), because its `eqd_finalize_call_sound` assumes that `pre` and `post` agree outside `eds_modified post` and the substitution is outside the model. The adapter fallback (kill the caller frame's substituted and withdrawn variables in `pre`) removes it in the verified domain for all three modes.
-- Per the brief, no GitHub issue was opened; this is for the coordinator to track.
+- Tracked as [#181](https://github.com/Harvester57/Frama-C-verification/issues/181) (labels bug, soundness, upstream-pending); the case in `cases.json` is `181-rec-substitution`.

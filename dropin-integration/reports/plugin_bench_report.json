@@ -1,0 +1,4941 @@
+{
+  "environment": {
+    "frama_c": "34.0~beta (Selenium)",
+    "ocaml": "5.5.2",
+    "zarith": "1.14",
+    "gcc": "14.2.0",
+    "clang": "19.1.7",
+    "cpus": 32,
+    "machine": "x86_64",
+    "kernel": "7.0.14-linuxkit",
+    "bench_runs": 5,
+    "bench_jobs": 4
+  },
+  "reproducers": {
+    "domains": [
+      {
+        "domain": "equality",
+        "native_domain": "equality",
+        "verified_domain": "verified-equality",
+        "cases": [
+          {
+            "id": "21-addr-index",
+            "issue": 21,
+            "role": "defect",
+            "file": "21_addr_index.c",
+            "truth": "After i = i + 1, q = &a[i] is the element after p, so eq == 0 in every execution.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.223,
+              "user_assertions": [
+                {
+                  "line": "21",
+                  "status": "Invalid or unreachable",
+                  "property": "eq == 0"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.223,
+              "user_assertions": [
+                {
+                  "line": "21",
+                  "status": "Unknown",
+                  "property": "eq == 0"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "21-addr-field",
+            "issue": 21,
+            "role": "defect",
+            "file": "21_addr_field.c",
+            "truth": "After ptr = &s3, q = &s3.y differs from p (&s1.y or &s2.y), so eq == 0 in every execution.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.224,
+              "user_assertions": [
+                {
+                  "line": "21",
+                  "status": "Dead",
+                  "property": "eq == 0"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.23,
+              "user_assertions": [
+                {
+                  "line": "21",
+                  "status": "Valid",
+                  "property": "eq == 0"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "21-startof",
+            "issue": 21,
+            "role": "defect",
+            "file": "21_startof.c",
+            "truth": "After i = i + 1, q = m[i] is the row after p, so eq == 0 in every execution.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.221,
+              "user_assertions": [
+                {
+                  "line": "20",
+                  "status": "Invalid or unreachable",
+                  "property": "eq == 0"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.222,
+              "user_assertions": [
+                {
+                  "line": "20",
+                  "status": "Unknown",
+                  "property": "eq == 0"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "21-control-addr",
+            "issue": 21,
+            "role": "control",
+            "file": "21_control_addr.c",
+            "truth": "i is never written after p = &a[i] and t = a[i], so when t == 30 a[i] is 30 and &a[i] == p.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.22,
+              "user_assertions": [
+                {
+                  "line": "20",
+                  "status": "Valid",
+                  "property": "u == 30"
+                },
+                {
+                  "line": "23",
+                  "status": "Valid",
+                  "property": "r == 1"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.222,
+              "user_assertions": [
+                {
+                  "line": "20",
+                  "status": "Valid",
+                  "property": "u == 30"
+                },
+                {
+                  "line": "23",
+                  "status": "Valid",
+                  "property": "r == 1"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "22-rec-unscope",
+            "issue": 22,
+            "role": "defect",
+            "file": "22_rec_unscope.c",
+            "truth": "The recursive call stores 99 into the caller's x while y stays 1 or 2, so out_diff is 97 or 98, never 0.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.234,
+              "user_assertions": [
+                {
+                  "line": "25",
+                  "status": "Dead",
+                  "property": "out_diff != 0"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.226,
+              "user_assertions": [
+                {
+                  "line": "25",
+                  "status": "Valid",
+                  "property": "out_diff != 0"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "22-control-rec",
+            "issue": 22,
+            "role": "control",
+            "file": "22_control_rec.c",
+            "truth": "The recursive frames write only their locals and g3, so g1 == g2 still holds in main and w == 1 when g1 == 1.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.228,
+              "user_assertions": [
+                {
+                  "line": "33",
+                  "status": "Valid",
+                  "property": "w == 1"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.22,
+              "user_assertions": [
+                {
+                  "line": "33",
+                  "status": "Valid",
+                  "property": "w == 1"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "181-rec-substitution",
+            "issue": 181,
+            "role": "defect",
+            "file": "new_rec_substitution.c",
+            "truth": "The recursive call stores 99 into the caller's formal a while b stays 1 or 2, so d = a - b is 97 or 98.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.226,
+              "user_assertions": [
+                {
+                  "line": "28",
+                  "status": "Invalid or unreachable",
+                  "property": "d >= 97"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.229,
+              "user_assertions": [
+                {
+                  "line": "28",
+                  "status": "Unknown",
+                  "property": "d >= 97"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "23-union-concat",
+            "issue": 23,
+            "role": "not-reproduced",
+            "file": "23_union_concat.c",
+            "truth": "Every test is false (all g are equal), so after the call g3 == g4 and w == 0 whenever g3 == 0.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.194,
+              "user_assertions": [
+                {
+                  "line": "36",
+                  "status": "Valid",
+                  "property": "w == 0"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.193,
+              "user_assertions": [
+                {
+                  "line": "36",
+                  "status": "Valid",
+                  "property": "w == 0"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "117-signed-zero",
+            "issue": 117,
+            "role": "defect",
+            "file": "117_signed_zero.c",
+            "truth": "In the branch a > 0, t = 1.0 * -(-0.0) = +0.0, so r = 1.0 / t = +inf and r > 0.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.232,
+              "user_assertions": [
+                {
+                  "line": "24",
+                  "status": "Invalid or unreachable",
+                  "property": "r > 0"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.227,
+              "user_assertions": [
+                {
+                  "line": "24",
+                  "status": "Unknown",
+                  "property": "r > 0"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "117-control-same-zero",
+            "issue": 117,
+            "role": "control",
+            "file": "117_control_same_zero.c",
+            "truth": "In the branch a > 0, t = 1.0 * -0.0 = -0.0, so r = 1.0 / t = -inf and r < 0.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.225,
+              "user_assertions": [
+                {
+                  "line": "24",
+                  "status": "Valid",
+                  "property": "r < 0"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.22,
+              "user_assertions": [
+                {
+                  "line": "24",
+                  "status": "Valid",
+                  "property": "r < 0"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            }
+          }
+        ]
+      },
+      {
+        "domain": "sign",
+        "native_domain": "sign",
+        "verified_domain": "verified-sign",
+        "cases": [
+          {
+            "id": "ctl-sign-calls",
+            "issue": null,
+            "role": "control",
+            "file": "ctl_sign_calls.c",
+            "truth": "p is -12 then 12 and s is 285 in the only execution.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.195,
+              "user_assertions": [
+                {
+                  "line": "14",
+                  "status": "Valid",
+                  "property": "p < 0"
+                },
+                {
+                  "line": "15",
+                  "status": "Valid",
+                  "property": "s >= 0"
+                },
+                {
+                  "line": "17",
+                  "status": "Valid",
+                  "property": "p != 0"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.204,
+              "user_assertions": [
+                {
+                  "line": "14",
+                  "status": "Valid",
+                  "property": "p < 0"
+                },
+                {
+                  "line": "15",
+                  "status": "Valid",
+                  "property": "s >= 0"
+                },
+                {
+                  "line": "17",
+                  "status": "Valid",
+                  "property": "p != 0"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "ctl-sign-recursion",
+            "issue": null,
+            "role": "control",
+            "file": "ctl_sign_recursion.c",
+            "truth": "fact(5) = 120 and every frame's k is positive.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.193,
+              "user_assertions": [
+                {
+                  "line": "10",
+                  "status": "Valid",
+                  "property": "k > 0"
+                },
+                {
+                  "line": "17",
+                  "status": "Valid",
+                  "property": "r > 0"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.193,
+              "user_assertions": [
+                {
+                  "line": "10",
+                  "status": "Valid",
+                  "property": "k > 0"
+                },
+                {
+                  "line": "17",
+                  "status": "Valid",
+                  "property": "r > 0"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            }
+          }
+        ]
+      },
+      {
+        "domain": "symbolic_locs",
+        "native_domain": "symbolic-locations",
+        "verified_domain": "verified-symbolic-locs",
+        "cases": [
+          {
+            "id": "57-memexec-stale",
+            "issue": 57,
+            "role": "defect",
+            "file": "57_memexec_stale.c",
+            "truth": "f never touches t, so after t[0] = t[1] = &y the read t[i] yields &y and the end of main is reached in every execution.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.229,
+              "user_assertions": [
+                {
+                  "line": "25",
+                  "status": "Dead",
+                  "property": "r == &y"
+                },
+                {
+                  "line": "28",
+                  "status": "Dead",
+                  "property": "\\true"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.222,
+              "user_assertions": [
+                {
+                  "line": "25",
+                  "status": "Valid",
+                  "property": "r == &y"
+                },
+                {
+                  "line": "28",
+                  "status": "Valid",
+                  "property": "\\true"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "58-memexec-merge-crash",
+            "issue": 58,
+            "role": "defect",
+            "file": "58_memexec_merge_crash.c",
+            "truth": "the program is defined for both values of nd; after t[i] = &y the read t[i] yields &y and main returns 1.",
+            "native": {
+              "exit": 125,
+              "crash": true,
+              "seconds": 0.219,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.224,
+              "user_assertions": [
+                {
+                  "line": "24",
+                  "status": "Valid",
+                  "property": "r == &y"
+                },
+                {
+                  "line": "27",
+                  "status": "Valid",
+                  "property": "\\true"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "59-free-dangling",
+            "issue": 59,
+            "role": "defect",
+            "file": "59_free_dangling.c",
+            "truth": "in the executions with nd != 0, p is freed before t[i] is read at line 25, so a sound analysis must emit the alarm !\\dangling(&t[i]) at line 25 (the nd == 0 execution is defined).",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.248,
+              "user_assertions": [
+                {
+                  "line": "28",
+                  "status": "Valid",
+                  "property": "\\true"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.258,
+              "user_assertions": [
+                {
+                  "line": "28",
+                  "status": "Valid",
+                  "property": "\\true"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "60-recursive-finalize-stale",
+            "issue": 60,
+            "role": "defect",
+            "file": "60_recursive_finalize_stale.c",
+            "truth": "the caller writes 9 to both x and y after rec(0) returns, so res == 9 and the end of main is reached in every execution.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.222,
+              "user_assertions": [
+                {
+                  "line": "30",
+                  "status": "Dead",
+                  "property": "res == 9"
+                },
+                {
+                  "line": "32",
+                  "status": "Dead",
+                  "property": "\\true"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.22,
+              "user_assertions": [
+                {
+                  "line": "30",
+                  "status": "Valid",
+                  "property": "res == 9"
+                },
+                {
+                  "line": "32",
+                  "status": "Valid",
+                  "property": "\\true"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "61-recursive-start-stale",
+            "issue": 61,
+            "role": "defect",
+            "file": "61_recursive_start_stale.c",
+            "truth": "rec(0) writes 7 through q == p and then reads *p, so res == 7 in every execution.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.23,
+              "user_assertions": [
+                {
+                  "line": "30",
+                  "status": "Invalid or unreachable",
+                  "property": "res == 7"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.221,
+              "user_assertions": [
+                {
+                  "line": "30",
+                  "status": "Unknown",
+                  "property": "res == 7"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "ctl-memexec-int",
+            "issue": 57,
+            "role": "control",
+            "file": "ctl_memexec_int.c",
+            "truth": "f never touches t or i, so after the weak update t[i] = 5 and two calls to f (the second one replayed by Mem_exec), t[i] is 5; cvalue alone only knows {0; 5}.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.193,
+              "user_assertions": [
+                {
+                  "line": "22",
+                  "status": "Valid",
+                  "property": "r == 5"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.199,
+              "user_assertions": [
+                {
+                  "line": "22",
+                  "status": "Valid",
+                  "property": "r == 5"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "ctl-memexec-int-58",
+            "issue": 58,
+            "role": "control",
+            "file": "ctl_memexec_int.c",
+            "truth": "same program as ctl-memexec-int: Mem_exec replays the second call to f without any key bound in both states, and t[i] == 5 needs the symbolic location.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.193,
+              "user_assertions": [
+                {
+                  "line": "22",
+                  "status": "Valid",
+                  "property": "r == 5"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.188,
+              "user_assertions": [
+                {
+                  "line": "22",
+                  "status": "Valid",
+                  "property": "r == 5"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "ctl-free-kept",
+            "issue": 59,
+            "role": "control",
+            "file": "ctl_free_kept.c",
+            "truth": "t[i] = p is read back before p is freed, so r == p; cvalue alone only knows t[i] in {NULL; p}.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.238,
+              "user_assertions": [
+                {
+                  "line": "19",
+                  "status": "Valid",
+                  "property": "r == p"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.229,
+              "user_assertions": [
+                {
+                  "line": "19",
+                  "status": "Valid",
+                  "property": "r == p"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "ctl-recursion-global",
+            "issue": 60,
+            "role": "control",
+            "file": "ctl_recursion_global.c",
+            "truth": "rec never writes t or i, so t[i] stays 5 inside rec(0) and after the recursive calls; cvalue alone only knows {0; 5}.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.193,
+              "user_assertions": [
+                {
+                  "line": "17",
+                  "status": "Valid",
+                  "property": "res == 5"
+                },
+                {
+                  "line": "28",
+                  "status": "Valid",
+                  "property": "r == 5"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.197,
+              "user_assertions": [
+                {
+                  "line": "17",
+                  "status": "Valid",
+                  "property": "res == 5"
+                },
+                {
+                  "line": "28",
+                  "status": "Valid",
+                  "property": "r == 5"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "ctl-recursion-global-61",
+            "issue": 61,
+            "role": "control",
+            "file": "ctl_recursion_global.c",
+            "truth": "same program as ctl-recursion-global: the key t[i] does not depend on the bases substituted at the recursive call, so it survives start_call and still proves res == 5 inside rec(0).",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.197,
+              "user_assertions": [
+                {
+                  "line": "17",
+                  "status": "Valid",
+                  "property": "res == 5"
+                },
+                {
+                  "line": "28",
+                  "status": "Valid",
+                  "property": "r == 5"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.194,
+              "user_assertions": [
+                {
+                  "line": "17",
+                  "status": "Valid",
+                  "property": "res == 5"
+                },
+                {
+                  "line": "28",
+                  "status": "Valid",
+                  "property": "r == 5"
+                }
+              ],
+              "expectations_met": true,
+              "failures": []
+            }
+          }
+        ]
+      },
+      {
+        "domain": "taint",
+        "native_domain": "taint",
+        "verified_domain": "verified-taint",
+        "cases": [
+          {
+            "id": "33-rec-unscope",
+            "issue": 33,
+            "role": "defect",
+            "file": "33_rec_unscope.c",
+            "truth": "rec(1) copies its own local loc, which holds secret, into out after the recursive call, so out == secret and out is tainted.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.196,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.194,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "33-rec-unscope-control",
+            "issue": 33,
+            "role": "control",
+            "file": "33_rec_unscope.c",
+            "truth": "depth_seen only receives values of n (1 and 0), which do not depend on secret, so depth_seen is untainted.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.199,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.194,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "33-rec-addr-taken",
+            "issue": 33,
+            "role": "defect",
+            "file": "33_rec_addr_taken.c",
+            "truth": "The deepest frame of rec_leak stores secret2 into its caller's local through a pointer and every frame copies it back, so out2 == secret2 and out2 is tainted.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.196,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.193,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "33-rec-addr-taken-control",
+            "issue": 33,
+            "role": "control",
+            "file": "33_rec_addr_taken.c",
+            "truth": "rec_addr only stores values of n into its locals and into out, so out does not depend on secret2 and is untainted.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.202,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.194,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "33-rec-args-swap",
+            "issue": 33,
+            "role": "defect",
+            "file": "33_rec_args.c",
+            "truth": "swap(1, secret, 0) calls swap(0, 0, secret), whose b is secret, so out2 == secret and out2 is tainted.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.199,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.202,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "33-rec-args-swap-expr",
+            "issue": 33,
+            "role": "defect",
+            "file": "33_rec_args.c",
+            "truth": "swap_expr(1, secret, 0) calls swap_expr(0, 0 + 0, secret + 0), whose b is secret, so out3 == secret and out3 is tainted.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.197,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.197,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "33-rec-args-pass",
+            "issue": 33,
+            "role": "control",
+            "file": "33_rec_args.c",
+            "truth": "pass(1, secret) passes s unchanged to pass(0, s), which stores it into out1, so out1 == secret and out1 is tainted.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.202,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.203,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "33-rec-args-control",
+            "issue": 33,
+            "role": "control",
+            "file": "33_rec_args.c",
+            "truth": "depth only receives values of n, which do not depend on secret, so depth is untainted.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.196,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.205,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "34-memexec-acsl",
+            "issue": 34,
+            "role": "defect",
+            "file": "34_memexec_acsl.c",
+            "truth": "Each call to f executes the ACSL annotation taint g, so g is tainted after the second call.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.189,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.194,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "34-memexec-acsl-first-call",
+            "issue": 34,
+            "role": "control",
+            "file": "34_memexec_acsl.c",
+            "truth": "The first call to f (a cache miss) executes taint g, so g is tainted after it.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.201,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.189,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "34-memexec-acsl-no-memexec",
+            "issue": 34,
+            "role": "control",
+            "file": "34_memexec_acsl.c",
+            "truth": "Without the Mem_exec cache the second call is analysed again and g is tainted after it.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.192,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.195,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "34-memexec-acsl-control",
+            "issue": 34,
+            "role": "control",
+            "file": "34_memexec_acsl.c",
+            "truth": "f only stores the constant 1 into x outside any tainted test, so x is untainted.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.195,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.192,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "43-is-included",
+            "issue": 43,
+            "role": "defect",
+            "file": "43_is_included.c",
+            "truth": "Whether the loop runs another iteration and executes out = 1 depends on secret, so out depends on secret and is tainted.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.195,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.191,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "43-is-included-control",
+            "issue": 43,
+            "role": "control",
+            "file": "43_is_included.c",
+            "truth": "after is assigned a constant after the loop, at a statement that postdominates the tainted test, so after is untainted.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.199,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.2,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "44-fnptr-call",
+            "issue": 44,
+            "role": "defect",
+            "file": "44_fnptr_call.c",
+            "truth": "fp is f1 or f2 depending on secret, so fp() stores 1 or 2 into out depending on secret and out is tainted.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.207,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.194,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "44-fnptr-call-control",
+            "issue": 44,
+            "role": "control",
+            "file": "44_fnptr_call.c",
+            "truth": "gp always points to f3, which stores the constant 3 into out2, so out2 is untainted.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.207,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.196,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "45-logic-assign-ctrl",
+            "issue": 45,
+            "role": "defect",
+            "file": "45_logic_assign_ctrl.c",
+            "truth": "out is modified by spec_fn only when secret != 0, so out depends on secret and is tainted.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.213,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.21,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "45-logic-assign-ctrl-control",
+            "issue": 45,
+            "role": "control",
+            "file": "45_logic_assign_ctrl.c",
+            "truth": "spec_clean is called unconditionally and out2 depends only on clean, which is the constant 1, so out2 is untainted.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.218,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.207,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "45-logic-assign-lhs",
+            "issue": 45,
+            "role": "defect",
+            "file": "45_logic_assign_lhs.c",
+            "truth": "spec_arr(idx) may change a[idx] and idx is 1 or 2 depending on secret, so whether a[1] changes depends on secret and a[1] is tainted.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.212,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.216,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "45-logic-assign-lhs-control",
+            "issue": 45,
+            "role": "control",
+            "file": "45_logic_assign_lhs.c",
+            "truth": "spec_b(2) changes b[2] with a constant index and no dependency, so b[2] is untainted.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.216,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.215,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "46-logic-assign-indirect",
+            "issue": 46,
+            "role": "defect",
+            "file": "46_logic_assign_indirect.c",
+            "truth": "mid depends on secret through control flow only and spec_copy may copy mid into out, so out is indirectly tainted.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.215,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.214,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "46-logic-assign-indirect-control",
+            "issue": 46,
+            "role": "control",
+            "file": "46_logic_assign_indirect.c",
+            "truth": "No data flows from secret to mid or out, so out is not directly tainted (native over-approximates this as Unknown; the verified domain proves it).",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.202,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.212,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "47-auto-taint-fgets",
+            "issue": 47,
+            "role": "defect",
+            "file": "47_auto_taint_fgets.c",
+            "truth": "fgets may write user input into buf[0..15], so c1 = buf[1] depends on the input and is auto-tainted.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.24,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.238,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "47-auto-taint-fgets-c0",
+            "issue": 47,
+            "role": "control",
+            "file": "47_auto_taint_fgets.c",
+            "truth": "c0 = buf[0] depends on the input read by fgets, so c0 is auto-tainted.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.228,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.232,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "47-auto-taint-fgets-other",
+            "issue": 47,
+            "role": "control",
+            "file": "47_auto_taint_fgets.c",
+            "truth": "other is never written by fgets, so o0 = other[0] is not auto-tainted.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.226,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.227,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "47-auto-taint-scanf",
+            "issue": 47,
+            "role": "defect",
+            "file": "47_auto_taint_scanf.c",
+            "truth": "scanf may write user input into s[0..7] through %7s, so s3 = s[3] depends on the input and is auto-tainted.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.223,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.224,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "47-auto-taint-scanf-x",
+            "issue": 47,
+            "role": "control",
+            "file": "47_auto_taint_scanf.c",
+            "truth": "scanf may write user input into x through %d, so x is auto-tainted.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.232,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.22,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "47-auto-taint-scanf-z",
+            "issue": 47,
+            "role": "control",
+            "file": "47_auto_taint_scanf.c",
+            "truth": "z is never written by scanf, so z is not auto-tainted.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.226,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.225,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "48-slevel-one-sided",
+            "issue": 48,
+            "role": "defect",
+            "file": "48_slevel_one_sided.c",
+            "truth": "x is 42 when secret == 0 and 0 otherwise, so x depends on secret and is tainted.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.196,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.195,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "48-slevel-one-sided-y",
+            "issue": 48,
+            "role": "control",
+            "file": "48_slevel_one_sided.c",
+            "truth": "y is 42 when secret != 0 and 0 otherwise, so y is tainted.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.196,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.189,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          },
+          {
+            "id": "48-slevel-one-sided-no-slevel",
+            "issue": 48,
+            "role": "control",
+            "file": "48_slevel_one_sided.c",
+            "truth": "Without trace partitioning the two branches are joined before *p = 42, and x is reported tainted.",
+            "native": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.197,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            },
+            "verified": {
+              "exit": 0,
+              "crash": false,
+              "seconds": 0.207,
+              "user_assertions": [],
+              "expectations_met": true,
+              "failures": []
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "reproducers_summary": {
+    "cases": 53,
+    "defect_cases": 24,
+    "control_cases": 28,
+    "not_reproduced_cases": 1,
+    "all_expectations_met": true,
+    "issues_with_defect_cases": [
+      21,
+      22,
+      33,
+      34,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      57,
+      58,
+      59,
+      60,
+      61,
+      117,
+      181
+    ]
+  },
+  "benchmark": {
+    "runs_per_measurement": 5,
+    "parallel_jobs": 4,
+    "baseline_cvalue": [
+      {
+        "program": "b01_sorting",
+        "config": "cvalue",
+        "exit": 0,
+        "crash": false,
+        "median_seconds": 0.4105,
+        "all_seconds": [
+          0.4066,
+          0.418,
+          0.4129,
+          0.4085,
+          0.4105
+        ],
+        "gc": {
+          "minor_words": 69448293,
+          "promoted_words": 5024665,
+          "major_words": 7501627,
+          "minor_collections": 270,
+          "major_collections": 9,
+          "compactions": 0,
+          "heap_words": 6355086,
+          "top_heap_words": 6355086
+        },
+        "assertions": {
+          "Valid": 1,
+          "Unknown": 6
+        },
+        "alarms": 2,
+        "statements_reached": 108,
+        "statements_total": 108,
+        "oracle": {
+          "swaps_bubble": {
+            "concrete": 67,
+            "eva": "[38..120]",
+            "contained": true
+          },
+          "shifts_insertion": {
+            "concrete": 67,
+            "eva": "[38..2147483647]",
+            "contained": true
+          },
+          "checksum": {
+            "concrete": 983862,
+            "eva": "[2656..1002658]",
+            "contained": true
+          },
+          "sorted_ok": {
+            "concrete": 4,
+            "eva": "{4}",
+            "contained": true
+          }
+        },
+        "soundness_misses": 0
+      },
+      {
+        "program": "b02_binary_search",
+        "config": "cvalue",
+        "exit": 0,
+        "crash": false,
+        "median_seconds": 0.3226,
+        "all_seconds": [
+          0.3225,
+          0.342,
+          0.3228,
+          0.3206,
+          0.3226
+        ],
+        "gc": {
+          "minor_words": 46904531,
+          "promoted_words": 4335216,
+          "major_words": 6537559,
+          "minor_collections": 184,
+          "major_collections": 9,
+          "compactions": 0,
+          "heap_words": 5590943,
+          "top_heap_words": 5590943
+        },
+        "assertions": {
+          "Valid": 1,
+          "Unknown": 5
+        },
+        "alarms": 11,
+        "statements_reached": 94,
+        "statements_total": 94,
+        "oracle": {
+          "hits": {
+            "concrete": 15,
+            "eva": "[0..2147483647]",
+            "contained": true
+          },
+          "misses": {
+            "concrete": 16,
+            "eva": "[1..2147483647]",
+            "contained": true
+          },
+          "value_sum": {
+            "concrete": 572,
+            "eva": "[17..9223372036854775807]",
+            "contained": true
+          },
+          "probe_count": {
+            "concrete": 140,
+            "eva": "[0..2147483647]",
+            "contained": true
+          }
+        },
+        "soundness_misses": 0
+      },
+      {
+        "program": "b03_matrix_ops",
+        "config": "cvalue",
+        "exit": 0,
+        "crash": false,
+        "median_seconds": 0.3574,
+        "all_seconds": [
+          0.3646,
+          0.3546,
+          0.3574,
+          0.3743,
+          0.3514
+        ],
+        "gc": {
+          "minor_words": 58438484,
+          "promoted_words": 4630538,
+          "major_words": 6890271,
+          "minor_collections": 228,
+          "major_collections": 9,
+          "compactions": 0,
+          "heap_words": 5852886,
+          "top_heap_words": 5852886
+        },
+        "assertions": {
+          "Unknown": 4,
+          "Valid": 1
+        },
+        "alarms": 29,
+        "statements_reached": 110,
+        "statements_total": 110,
+        "oracle": {
+          "det_a": {
+            "concrete": -29,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "det_at": {
+            "concrete": -29,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "trace_ab": {
+            "concrete": 23,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "trace_ba": {
+            "concrete": 23,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "frob": {
+            "concrete": 539,
+            "eva": "[0..9223372036854775807]",
+            "contained": true
+          }
+        },
+        "soundness_misses": 0
+      },
+      {
+        "program": "b04_ring_buffer",
+        "config": "cvalue",
+        "exit": 0,
+        "crash": false,
+        "median_seconds": 0.317,
+        "all_seconds": [
+          0.3091,
+          0.317,
+          0.3173,
+          0.3105,
+          0.321
+        ],
+        "gc": {
+          "minor_words": 44807137,
+          "promoted_words": 4259806,
+          "major_words": 6403180,
+          "minor_collections": 176,
+          "major_collections": 9,
+          "compactions": 0,
+          "heap_words": 5510349,
+          "top_heap_words": 5510349
+        },
+        "assertions": {
+          "Unknown": 4,
+          "Valid": 1
+        },
+        "alarms": 14,
+        "statements_reached": 85,
+        "statements_total": 85,
+        "oracle": {
+          "produced": {
+            "concrete": 58,
+            "eva": "[0..2147483647]",
+            "contained": true
+          },
+          "consumed": {
+            "concrete": 58,
+            "eva": "[0..2147483647]",
+            "contained": true
+          },
+          "dropped": {
+            "concrete": 22,
+            "eva": "[0..2147483647]",
+            "contained": true
+          },
+          "consumed_sum": {
+            "concrete": 11083,
+            "eva": "[0..9223372036854775807]",
+            "contained": true
+          },
+          "max_fill": {
+            "concrete": 8,
+            "eva": "[0..2147483647]",
+            "contained": true
+          }
+        },
+        "soundness_misses": 0
+      },
+      {
+        "program": "b05_string_tokens",
+        "config": "cvalue",
+        "exit": 0,
+        "crash": false,
+        "median_seconds": 0.3581,
+        "all_seconds": [
+          0.3724,
+          0.3604,
+          0.3581,
+          0.3508,
+          0.3463
+        ],
+        "gc": {
+          "minor_words": 57914056,
+          "promoted_words": 4591370,
+          "major_words": 6835913,
+          "minor_collections": 226,
+          "major_collections": 9,
+          "compactions": 0,
+          "heap_words": 5802633,
+          "top_heap_words": 5802633
+        },
+        "assertions": {
+          "Valid": 2,
+          "Unknown": 4
+        },
+        "alarms": 29,
+        "statements_reached": 119,
+        "statements_total": 119,
+        "oracle": {
+          "word_count": {
+            "concrete": 12,
+            "eva": "[0..16]",
+            "contained": true
+          },
+          "longest_word": {
+            "concrete": 10,
+            "eva": "[-90..65]",
+            "contained": true
+          },
+          "rle_length": {
+            "concrete": 110,
+            "eva": "[0..190],0%2",
+            "contained": true
+          },
+          "hash_value": {
+            "concrete": 2024701331,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "upper_count": {
+            "concrete": 51,
+            "eva": "[0..65]",
+            "contained": true
+          }
+        },
+        "soundness_misses": 0
+      },
+      {
+        "program": "b06_bit_tricks",
+        "config": "cvalue",
+        "exit": 0,
+        "crash": false,
+        "median_seconds": 0.3266,
+        "all_seconds": [
+          0.3194,
+          0.3281,
+          0.3266,
+          0.3236,
+          0.3269
+        ],
+        "gc": {
+          "minor_words": 47166270,
+          "promoted_words": 4407342,
+          "major_words": 6630362,
+          "minor_collections": 185,
+          "major_collections": 9,
+          "compactions": 0,
+          "heap_words": 5663891,
+          "top_heap_words": 5663891
+        },
+        "assertions": {
+          "Valid": 1,
+          "Unknown": 5
+        },
+        "alarms": 8,
+        "statements_reached": 113,
+        "statements_total": 113,
+        "oracle": {
+          "pop_total": {
+            "concrete": 64,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "rev_xor": {
+            "concrete": 4186106303,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "gray_errors": {
+            "concrete": 0,
+            "eva": "{0}",
+            "contained": true
+          },
+          "prime_count": {
+            "concrete": 31,
+            "eva": "{31}",
+            "contained": true
+          },
+          "clz_total": {
+            "concrete": 66,
+            "eva": "[0..192]",
+            "contained": true
+          }
+        },
+        "soundness_misses": 0
+      },
+      {
+        "program": "b07_lexer_fsm",
+        "config": "cvalue",
+        "exit": 0,
+        "crash": false,
+        "median_seconds": 0.3124,
+        "all_seconds": [
+          0.32,
+          0.3124,
+          0.3139,
+          0.3082,
+          0.3103
+        ],
+        "gc": {
+          "minor_words": 45069134,
+          "promoted_words": 4345951,
+          "major_words": 6540688,
+          "minor_collections": 177,
+          "major_collections": 9,
+          "compactions": 0,
+          "heap_words": 5596844,
+          "top_heap_words": 5596844
+        },
+        "assertions": {
+          "Unknown": 4,
+          "Valid": 1
+        },
+        "alarms": 12,
+        "statements_reached": 101,
+        "statements_total": 101,
+        "oracle": {
+          "ident_count": {
+            "concrete": 6,
+            "eva": "{6}",
+            "contained": true
+          },
+          "number_count": {
+            "concrete": 6,
+            "eva": "{6}",
+            "contained": true
+          },
+          "op_count": {
+            "concrete": 11,
+            "eva": "[0..2147483647]",
+            "contained": true
+          },
+          "comment_count": {
+            "concrete": 2,
+            "eva": "[1..2147483647]",
+            "contained": true
+          },
+          "number_sum": {
+            "concrete": 163,
+            "eva": "[1..9223372036854775807]",
+            "contained": true
+          }
+        },
+        "soundness_misses": 0
+      },
+      {
+        "program": "b08_fixed_point",
+        "config": "cvalue",
+        "exit": 0,
+        "crash": false,
+        "median_seconds": 0.3262,
+        "all_seconds": [
+          0.3335,
+          0.3246,
+          0.3192,
+          0.3262,
+          0.331
+        ],
+        "gc": {
+          "minor_words": 46635656,
+          "promoted_words": 4370503,
+          "major_words": 6597406,
+          "minor_collections": 183,
+          "major_collections": 9,
+          "compactions": 0,
+          "heap_words": 5640643,
+          "top_heap_words": 5640643
+        },
+        "assertions": {
+          "Unknown": 3,
+          "Valid": 1
+        },
+        "alarms": 14,
+        "statements_reached": 83,
+        "statements_total": 83,
+        "oracle": {
+          "sqrt_sum": {
+            "concrete": 36,
+            "eva": "{36}",
+            "contained": true
+          },
+          "spring_pos": {
+            "concrete": -345204,
+            "eva": "[-655359..655359]",
+            "contained": true
+          },
+          "spring_vel": {
+            "concrete": 193894,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "scaled_total": {
+            "concrete": 5286,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "sign_flips": {
+            "concrete": 1,
+            "eva": "[0..2147483647]",
+            "contained": true
+          }
+        },
+        "soundness_misses": 0
+      },
+      {
+        "program": "b09_checksums",
+        "config": "cvalue",
+        "exit": 0,
+        "crash": false,
+        "median_seconds": 0.3269,
+        "all_seconds": [
+          0.3334,
+          0.3244,
+          0.3268,
+          0.3269,
+          0.3391
+        ],
+        "gc": {
+          "minor_words": 51572422,
+          "promoted_words": 4526003,
+          "major_words": 6737818,
+          "minor_collections": 202,
+          "major_collections": 9,
+          "compactions": 0,
+          "heap_words": 5746234,
+          "top_heap_words": 5746234
+        },
+        "assertions": {
+          "Unknown": 3,
+          "Valid": 2
+        },
+        "alarms": 1,
+        "statements_reached": 108,
+        "statements_total": 108,
+        "oracle": {
+          "crc32_value": {
+            "concrete": 1368401385,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "crc16_value": {
+            "concrete": 30923,
+            "eva": "[0..65535]",
+            "contained": true
+          },
+          "adler_value": {
+            "concrete": 1810108424,
+            "eva": "[0..4293984240]",
+            "contained": true
+          },
+          "inet_value": {
+            "concrete": 58604,
+            "eva": "[0..131070]",
+            "contained": true
+          },
+          "retries_ok": {
+            "concrete": 6,
+            "eva": "{6}",
+            "contained": true
+          }
+        },
+        "soundness_misses": 0
+      },
+      {
+        "program": "b10_stack_vm",
+        "config": "cvalue",
+        "exit": 0,
+        "crash": false,
+        "median_seconds": 0.3368,
+        "all_seconds": [
+          0.3536,
+          0.3368,
+          0.3272,
+          0.3426,
+          0.3351
+        ],
+        "gc": {
+          "minor_words": 49787850,
+          "promoted_words": 4327568,
+          "major_words": 6518113,
+          "minor_collections": 195,
+          "major_collections": 9,
+          "compactions": 0,
+          "heap_words": 5577502,
+          "top_heap_words": 5577502
+        },
+        "assertions": {
+          "Unknown": 6,
+          "Valid": 1
+        },
+        "alarms": 35,
+        "statements_reached": 76,
+        "statements_total": 76,
+        "oracle": {
+          "result_acc": {
+            "concrete": 208,
+            "eva": "{208}",
+            "contained": true
+          },
+          "vm_steps": {
+            "concrete": 161,
+            "eva": "[1..2147483647]",
+            "contained": true
+          },
+          "div_count": {
+            "concrete": 15,
+            "eva": "[0..2147483647]",
+            "contained": true
+          },
+          "skipped_divs": {
+            "concrete": 3,
+            "eva": "[0..2147483647]",
+            "contained": true
+          }
+        },
+        "soundness_misses": 0
+      },
+      {
+        "program": "b11_recursive_math",
+        "config": "cvalue",
+        "exit": 0,
+        "crash": false,
+        "median_seconds": 0.3191,
+        "all_seconds": [
+          0.3227,
+          0.3283,
+          0.3151,
+          0.3191,
+          0.3142
+        ],
+        "gc": {
+          "minor_words": 45331685,
+          "promoted_words": 4487035,
+          "major_words": 6713410,
+          "minor_collections": 178,
+          "major_collections": 9,
+          "compactions": 0,
+          "heap_words": 5719539,
+          "top_heap_words": 5719539
+        },
+        "assertions": {
+          "Valid": 5
+        },
+        "alarms": 0,
+        "statements_reached": 95,
+        "statements_total": 95,
+        "oracle": {
+          "fib_total": {
+            "concrete": 143,
+            "eva": "{143}",
+            "contained": true
+          },
+          "gcd_total": {
+            "concrete": 40,
+            "eva": "{40}",
+            "contained": true
+          },
+          "pow_total": {
+            "concrete": 3179,
+            "eva": "{3179}",
+            "contained": true
+          },
+          "digit_total": {
+            "concrete": 53,
+            "eva": "{53}",
+            "contained": true
+          },
+          "binom_total": {
+            "concrete": 64,
+            "eva": "{64}",
+            "contained": true
+          }
+        },
+        "soundness_misses": 0
+      },
+      {
+        "program": "b12_recursive_search",
+        "config": "cvalue",
+        "exit": 0,
+        "crash": false,
+        "median_seconds": 2.4699,
+        "all_seconds": [
+          2.4823,
+          2.4333,
+          2.4699,
+          2.4285,
+          2.4762
+        ],
+        "gc": {
+          "minor_words": 486248608,
+          "promoted_words": 14998449,
+          "major_words": 18397880,
+          "minor_collections": 1862,
+          "major_collections": 13,
+          "compactions": 0,
+          "heap_words": 9620703,
+          "top_heap_words": 9910828
+        },
+        "assertions": {
+          "Valid": 3,
+          "Unknown": 3
+        },
+        "alarms": 7,
+        "statements_reached": 132,
+        "statements_total": 132,
+        "oracle": {
+          "hanoi_moves": {
+            "concrete": 31,
+            "eva": "{31}",
+            "contained": true
+          },
+          "perm_count": {
+            "concrete": 24,
+            "eva": "{24}",
+            "contained": true
+          },
+          "queen_solutions": {
+            "concrete": 10,
+            "eva": "{10}",
+            "contained": true
+          },
+          "max_subarray": {
+            "concrete": 8,
+            "eva": "[8..2147483647]",
+            "contained": true
+          },
+          "perm_signature": {
+            "concrete": 614548502,
+            "eva": "[--..--]",
+            "contained": true
+          }
+        },
+        "soundness_misses": 0
+      },
+      {
+        "program": "b13_quicksort",
+        "config": "cvalue",
+        "exit": 0,
+        "crash": false,
+        "median_seconds": 0.3903,
+        "all_seconds": [
+          0.3886,
+          0.3808,
+          0.3976,
+          0.3903,
+          0.476
+        ],
+        "gc": {
+          "minor_words": 66089119,
+          "promoted_words": 5049328,
+          "major_words": 7424438,
+          "minor_collections": 257,
+          "major_collections": 9,
+          "compactions": 0,
+          "heap_words": 6287782,
+          "top_heap_words": 6287782
+        },
+        "assertions": {
+          "Valid": 5
+        },
+        "alarms": 0,
+        "statements_reached": 122,
+        "statements_total": 122,
+        "oracle": {
+          "qs_compares": {
+            "concrete": 34,
+            "eva": "{34}",
+            "contained": true
+          },
+          "ms_compares": {
+            "concrete": 31,
+            "eva": "{31}",
+            "contained": true
+          },
+          "found_index": {
+            "concrete": 4,
+            "eva": "{4}",
+            "contained": true
+          },
+          "payload_mix": {
+            "concrete": 1993386,
+            "eva": "{1993386}",
+            "contained": true
+          }
+        },
+        "soundness_misses": 0
+      },
+      {
+        "program": "b14_taint_packet",
+        "config": "cvalue",
+        "exit": 0,
+        "crash": false,
+        "median_seconds": 0.287,
+        "all_seconds": [
+          0.2809,
+          0.2811,
+          0.287,
+          0.2906,
+          0.2907
+        ],
+        "gc": {
+          "minor_words": 40475308,
+          "promoted_words": 4192266,
+          "major_words": 6300627,
+          "minor_collections": 159,
+          "major_collections": 8,
+          "compactions": 0,
+          "heap_words": 5438203,
+          "top_heap_words": 5438203
+        },
+        "assertions": {
+          "Valid": 3,
+          "Unknown": 5
+        },
+        "alarms": 1,
+        "statements_reached": 65,
+        "statements_total": 65,
+        "oracle": {
+          "payload_sum": {
+            "concrete": 3657,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "frame_checksum": {
+            "concrete": 52520,
+            "eva": "[0..65278]",
+            "contained": true
+          },
+          "frames_parsed": {
+            "concrete": 4,
+            "eva": "{4}",
+            "contained": true
+          },
+          "header_kind": {
+            "concrete": 3,
+            "eva": "{3}",
+            "contained": true
+          }
+        },
+        "soundness_misses": 0
+      },
+      {
+        "program": "b15_taint_config",
+        "config": "cvalue",
+        "exit": 0,
+        "crash": false,
+        "median_seconds": 0.32,
+        "all_seconds": [
+          0.3177,
+          0.3262,
+          0.3108,
+          0.3207,
+          0.32
+        ],
+        "gc": {
+          "minor_words": 48739100,
+          "promoted_words": 4422862,
+          "major_words": 6608901,
+          "minor_collections": 191,
+          "major_collections": 9,
+          "compactions": 0,
+          "heap_words": 5647811,
+          "top_heap_words": 5647811
+        },
+        "assertions": {
+          "Unknown": 6,
+          "Valid": 3
+        },
+        "alarms": 6,
+        "statements_reached": 71,
+        "statements_total": 71,
+        "oracle": {
+          "cfg_port": {
+            "concrete": 1024,
+            "eva": "[1024..65535]",
+            "contained": true
+          },
+          "cfg_workers": {
+            "concrete": 16,
+            "eva": "[1..16]",
+            "contained": true
+          },
+          "cfg_timeout": {
+            "concrete": 5,
+            "eva": "[5..300]",
+            "contained": true
+          },
+          "cfg_log_level": {
+            "concrete": 2,
+            "eva": "{2}",
+            "contained": true
+          },
+          "lines_seen": {
+            "concrete": 4,
+            "eva": "[0..2147483647]",
+            "contained": true
+          }
+        },
+        "soundness_misses": 0
+      },
+      {
+        "program": "b16_taint_ledger",
+        "config": "cvalue",
+        "exit": 0,
+        "crash": false,
+        "median_seconds": 0.3255,
+        "all_seconds": [
+          0.3255,
+          0.3281,
+          0.3284,
+          0.3211,
+          0.321
+        ],
+        "gc": {
+          "minor_words": 47166667,
+          "promoted_words": 4345612,
+          "major_words": 6473195,
+          "minor_collections": 185,
+          "major_collections": 9,
+          "compactions": 0,
+          "heap_words": 5572790,
+          "top_heap_words": 5572790
+        },
+        "assertions": {
+          "Valid": 1,
+          "Unknown": 9
+        },
+        "alarms": 25,
+        "statements_reached": 82,
+        "statements_total": 82,
+        "oracle": {
+          "total_balance": {
+            "concrete": 9637,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "fees_collected": {
+            "concrete": 113,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "rejected": {
+            "concrete": 2,
+            "eva": "[0..8]",
+            "contained": true
+          },
+          "audit_count": {
+            "concrete": 8,
+            "eva": "{8}",
+            "contained": true
+          },
+          "max_id": {
+            "concrete": 105,
+            "eva": "{105}",
+            "contained": true
+          }
+        },
+        "soundness_misses": 0
+      },
+      {
+        "program": "b17_signal_slopes",
+        "config": "cvalue",
+        "exit": 0,
+        "crash": false,
+        "median_seconds": 0.3162,
+        "all_seconds": [
+          0.3244,
+          0.3162,
+          0.3198,
+          0.3143,
+          0.3121
+        ],
+        "gc": {
+          "minor_words": 46642235,
+          "promoted_words": 4274795,
+          "major_words": 6456304,
+          "minor_collections": 183,
+          "major_collections": 9,
+          "compactions": 0,
+          "heap_words": 5521964,
+          "top_heap_words": 5521964
+        },
+        "assertions": {
+          "Valid": 1,
+          "Unknown": 5
+        },
+        "alarms": 38,
+        "statements_reached": 96,
+        "statements_total": 96,
+        "oracle": {
+          "zero_crossings": {
+            "concrete": 4,
+            "eva": "[1..2147483647]",
+            "contained": true
+          },
+          "slope_sum": {
+            "concrete": 2,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "ratio_sum": {
+            "concrete": 282,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "pos_deltas": {
+            "concrete": 12,
+            "eva": "[0..2147483647]",
+            "contained": true
+          },
+          "neg_deltas": {
+            "concrete": 20,
+            "eva": "[0..2147483647]",
+            "contained": true
+          },
+          "span_ratio": {
+            "concrete": 50,
+            "eva": "[0..100]",
+            "contained": true
+          }
+        },
+        "soundness_misses": 0
+      },
+      {
+        "program": "b18_bucket_averages",
+        "config": "cvalue",
+        "exit": 0,
+        "crash": false,
+        "median_seconds": 0.3189,
+        "all_seconds": [
+          0.3189,
+          0.3125,
+          0.3243,
+          0.3153,
+          0.3226
+        ],
+        "gc": {
+          "minor_words": 45593626,
+          "promoted_words": 4316594,
+          "major_words": 6480230,
+          "minor_collections": 179,
+          "major_collections": 9,
+          "compactions": 0,
+          "heap_words": 5559819,
+          "top_heap_words": 5559819
+        },
+        "assertions": {
+          "Valid": 1,
+          "Unknown": 5
+        },
+        "alarms": 29,
+        "statements_reached": 80,
+        "statements_total": 80,
+        "oracle": {
+          "avg_sum": {
+            "concrete": 78,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "empty_buckets": {
+            "concrete": 1,
+            "eva": "{0; 1; 2; 3; 4; 5}",
+            "contained": true
+          },
+          "width_sum": {
+            "concrete": 185,
+            "eva": "[0..9223372036854775807]",
+            "contained": true
+          },
+          "rescaled": {
+            "concrete": 270,
+            "eva": "[0..2147483647]",
+            "contained": true
+          },
+          "last_count": {
+            "concrete": 14,
+            "eva": "[0..2147483647]",
+            "contained": true
+          }
+        },
+        "soundness_misses": 0
+      },
+      {
+        "program": "b19_inventory_lookup",
+        "config": "cvalue",
+        "exit": 0,
+        "crash": false,
+        "median_seconds": 0.3161,
+        "all_seconds": [
+          0.3125,
+          0.3158,
+          0.3161,
+          0.3414,
+          0.3174
+        ],
+        "gc": {
+          "minor_words": 44283146,
+          "promoted_words": 4277723,
+          "major_words": 6462383,
+          "minor_collections": 174,
+          "major_collections": 9,
+          "compactions": 0,
+          "heap_words": 5540188,
+          "top_heap_words": 5540188
+        },
+        "assertions": {
+          "Unknown": 6,
+          "Valid": 1
+        },
+        "alarms": 10,
+        "statements_reached": 94,
+        "statements_total": 94,
+        "oracle": {
+          "unit_total": {
+            "concrete": 626,
+            "eva": "[--..--]",
+            "contained": true
+          },
+          "restock_ratio": {
+            "concrete": 587,
+            "eva": "[1..1610]",
+            "contained": true
+          },
+          "lookups_failed": {
+            "concrete": 2,
+            "eva": "{0; 1; 2; 3; 4; 5; 6; 7}",
+            "contained": true
+          },
+          "priced_items": {
+            "concrete": 2,
+            "eva": "{0; 1; 2; 3; 4; 5; 6}",
+            "contained": true
+          },
+          "best_sku": {
+            "concrete": 4153,
+            "eva": "[0..4153]",
+            "contained": true
+          }
+        },
+        "soundness_misses": 0
+      },
+      {
+        "program": "b20_histogram_stats",
+        "config": "cvalue",
+        "exit": 0,
+        "crash": false,
+        "median_seconds": 0.3671,
+        "all_seconds": [
+          0.3739,
+          0.3671,
+          0.3634,
+          0.3689,
+          0.3634
+        ],
+        "gc": {
+          "minor_words": 60149548,
+          "promoted_words": 4731845,
+          "major_words": 7012066,
+          "minor_collections": 235,
+          "major_collections": 9,
+          "compactions": 0,
+          "heap_words": 5980891,
+          "top_heap_words": 5980891
+        },
+        "assertions": {
+          "Valid": 3,
+          "Unknown": 2
+        },
+        "alarms": 8,
+        "statements_reached": 93,
+        "statements_total": 93,
+        "oracle": {
+          "mean_value": {
+            "concrete": 56,
+            "eva": "[16..118]",
+            "contained": true
+          },
+          "variance_value": {
+            "concrete": 907,
+            "eva": "[0..318047311615679338]",
+            "contained": true
+          },
+          "median_bin": {
+            "concrete": 5,
+            "eva": "[0..9]",
+            "contained": true
+          },
+          "mode_bin": {
+            "concrete": 7,
+            "eva": "[0..9]",
+            "contained": true
+          },
+          "share_checksum": {
+            "concrete": 56068,
+            "eva": "[0..100002]",
+            "contained": true
+          }
+        },
+        "soundness_misses": 0
+      }
+    ],
+    "domains": [
+      {
+        "family": "sign",
+        "native": "sign",
+        "verified": "verified-sign",
+        "programs": [
+          {
+            "program": "b08_fixed_point",
+            "native_seconds": 0.332,
+            "verified_seconds": 0.3372,
+            "fast_path_seconds": 0.3411,
+            "overhead_ratio": 1.0156626506024096,
+            "fast_path_overhead_ratio": 1.0274096385542169,
+            "minor_words_ratio": 1.0163165616577396,
+            "major_words_ratio": 1.0065084408033755,
+            "native_alarms": 13,
+            "verified_alarms": 13,
+            "native_assertions": {
+              "Unknown": 3,
+              "Valid": 1
+            },
+            "verified_assertions": {
+              "Unknown": 3,
+              "Valid": 1
+            },
+            "native_decided": 1,
+            "verified_decided": 1,
+            "native_reached": 83,
+            "verified_reached": 83,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b11_recursive_math",
+            "native_seconds": 0.3464,
+            "verified_seconds": 0.3501,
+            "fast_path_seconds": 0.3446,
+            "overhead_ratio": 1.0106812933025404,
+            "fast_path_overhead_ratio": 0.9948036951501156,
+            "minor_words_ratio": 1.015715253944158,
+            "major_words_ratio": 1.010811594695921,
+            "native_alarms": 0,
+            "verified_alarms": 0,
+            "native_assertions": {
+              "Valid": 5
+            },
+            "verified_assertions": {
+              "Valid": 5
+            },
+            "native_decided": 5,
+            "verified_decided": 5,
+            "native_reached": 95,
+            "verified_reached": 95,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b12_recursive_search",
+            "native_seconds": 3.2699,
+            "verified_seconds": 3.5163,
+            "fast_path_seconds": 3.517,
+            "overhead_ratio": 1.0753539863604393,
+            "fast_path_overhead_ratio": 1.0755680601853268,
+            "minor_words_ratio": 1.056052616738025,
+            "major_words_ratio": 1.3741509411896413,
+            "native_alarms": 7,
+            "verified_alarms": 7,
+            "native_assertions": {
+              "Valid": 3,
+              "Unknown": 3
+            },
+            "verified_assertions": {
+              "Valid": 3,
+              "Unknown": 3
+            },
+            "native_decided": 3,
+            "verified_decided": 3,
+            "native_reached": 132,
+            "verified_reached": 132,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b17_signal_slopes",
+            "native_seconds": 0.3216,
+            "verified_seconds": 0.3225,
+            "fast_path_seconds": 0.3263,
+            "overhead_ratio": 1.0027985074626866,
+            "fast_path_overhead_ratio": 1.0146144278606966,
+            "minor_words_ratio": 1.0054711677728996,
+            "major_words_ratio": 1.0004624511510973,
+            "native_alarms": 35,
+            "verified_alarms": 35,
+            "native_assertions": {
+              "Valid": 1,
+              "Unknown": 5
+            },
+            "verified_assertions": {
+              "Valid": 1,
+              "Unknown": 5
+            },
+            "native_decided": 1,
+            "verified_decided": 1,
+            "native_reached": 96,
+            "verified_reached": 96,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b20_histogram_stats",
+            "native_seconds": 0.382,
+            "verified_seconds": 0.392,
+            "fast_path_seconds": 0.393,
+            "overhead_ratio": 1.0261780104712042,
+            "fast_path_overhead_ratio": 1.0287958115183247,
+            "minor_words_ratio": 1.0164925529615247,
+            "major_words_ratio": 1.0116625832201502,
+            "native_alarms": 8,
+            "verified_alarms": 8,
+            "native_assertions": {
+              "Valid": 3,
+              "Unknown": 2
+            },
+            "verified_assertions": {
+              "Valid": 3,
+              "Unknown": 2
+            },
+            "native_decided": 3,
+            "verified_decided": 3,
+            "native_reached": 93,
+            "verified_reached": 93,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          }
+        ],
+        "overhead_ratio": {
+          "median": 1.0156626506024096,
+          "geomean": 1.0258179836106107,
+          "max": 1.0753539863604393
+        },
+        "fast_path_overhead_ratio": {
+          "median": 1.0274096385542169,
+          "geomean": 1.0278975448385292,
+          "max": 1.0755680601853268
+        },
+        "minor_words_ratio": {
+          "median": 1.0163165616577396,
+          "geomean": 1.0218615814913303,
+          "max": 1.056052616738025
+        },
+        "major_words_ratio": {
+          "median": 1.010811594695921,
+          "geomean": 1.0718936828532606,
+          "max": 1.3741509411896413
+        },
+        "precision": {
+          "same": 5,
+          "verified_more_precise": 0,
+          "verified_less_precise": 0
+        },
+        "soundness_misses": {
+          "native": 0,
+          "verified": 0
+        },
+        "verified_failures": 0
+      },
+      {
+        "family": "equality",
+        "native": "equality",
+        "verified": "verified-equality",
+        "programs": [
+          {
+            "program": "b01_sorting",
+            "native_seconds": 0.4334,
+            "verified_seconds": 0.4426,
+            "fast_path_seconds": 0.4464,
+            "overhead_ratio": 1.0212275034610059,
+            "fast_path_overhead_ratio": 1.0299953853253345,
+            "minor_words_ratio": 1.106791857154093,
+            "major_words_ratio": 1.0241544685766868,
+            "native_alarms": 2,
+            "verified_alarms": 2,
+            "native_assertions": {
+              "Valid": 1,
+              "Unknown": 6
+            },
+            "verified_assertions": {
+              "Valid": 1,
+              "Unknown": 6
+            },
+            "native_decided": 1,
+            "verified_decided": 1,
+            "native_reached": 108,
+            "verified_reached": 108,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b02_binary_search",
+            "native_seconds": 0.3385,
+            "verified_seconds": 0.3677,
+            "fast_path_seconds": 0.3703,
+            "overhead_ratio": 1.0862629246676514,
+            "fast_path_overhead_ratio": 1.093943870014771,
+            "minor_words_ratio": 1.223487888251245,
+            "major_words_ratio": 1.0550271842128405,
+            "native_alarms": 11,
+            "verified_alarms": 11,
+            "native_assertions": {
+              "Valid": 1,
+              "Unknown": 5
+            },
+            "verified_assertions": {
+              "Valid": 1,
+              "Unknown": 5
+            },
+            "native_decided": 1,
+            "verified_decided": 1,
+            "native_reached": 94,
+            "verified_reached": 94,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b03_matrix_ops",
+            "native_seconds": 0.3761,
+            "verified_seconds": 0.3802,
+            "fast_path_seconds": 0.3819,
+            "overhead_ratio": 1.0109013560223346,
+            "fast_path_overhead_ratio": 1.0154214304706195,
+            "minor_words_ratio": 1.0786268341572756,
+            "major_words_ratio": 1.0245533712126267,
+            "native_alarms": 29,
+            "verified_alarms": 29,
+            "native_assertions": {
+              "Unknown": 4,
+              "Valid": 1
+            },
+            "verified_assertions": {
+              "Unknown": 4,
+              "Valid": 1
+            },
+            "native_decided": 1,
+            "verified_decided": 1,
+            "native_reached": 110,
+            "verified_reached": 110,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b04_ring_buffer",
+            "native_seconds": 0.3253,
+            "verified_seconds": 0.3243,
+            "fast_path_seconds": 0.3192,
+            "overhead_ratio": 0.9969259145404242,
+            "fast_path_overhead_ratio": 0.9812480786965878,
+            "minor_words_ratio": 1.0287450978448305,
+            "major_words_ratio": 1.0209085761046348,
+            "native_alarms": 14,
+            "verified_alarms": 14,
+            "native_assertions": {
+              "Unknown": 4,
+              "Valid": 1
+            },
+            "verified_assertions": {
+              "Unknown": 4,
+              "Valid": 1
+            },
+            "native_decided": 1,
+            "verified_decided": 1,
+            "native_reached": 85,
+            "verified_reached": 85,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b06_bit_tricks",
+            "native_seconds": 0.3379,
+            "verified_seconds": 0.364,
+            "fast_path_seconds": 0.3604,
+            "overhead_ratio": 1.077241787511098,
+            "fast_path_overhead_ratio": 1.0665877478543948,
+            "minor_words_ratio": 1.172111594329125,
+            "major_words_ratio": 1.053169245670121,
+            "native_alarms": 8,
+            "verified_alarms": 8,
+            "native_assertions": {
+              "Valid": 1,
+              "Unknown": 5
+            },
+            "verified_assertions": {
+              "Valid": 1,
+              "Unknown": 5
+            },
+            "native_decided": 1,
+            "verified_decided": 1,
+            "native_reached": 113,
+            "verified_reached": 113,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b07_lexer_fsm",
+            "native_seconds": 0.3214,
+            "verified_seconds": 0.3474,
+            "fast_path_seconds": 0.3415,
+            "overhead_ratio": 1.0808960796515246,
+            "fast_path_overhead_ratio": 1.0625388923459864,
+            "minor_words_ratio": 1.1421060298467902,
+            "major_words_ratio": 1.0501806249573604,
+            "native_alarms": 12,
+            "verified_alarms": 12,
+            "native_assertions": {
+              "Unknown": 4,
+              "Valid": 1
+            },
+            "verified_assertions": {
+              "Unknown": 4,
+              "Valid": 1
+            },
+            "native_decided": 1,
+            "verified_decided": 1,
+            "native_reached": 101,
+            "verified_reached": 101,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b09_checksums",
+            "native_seconds": 0.3408,
+            "verified_seconds": 0.3442,
+            "fast_path_seconds": 0.3414,
+            "overhead_ratio": 1.0099765258215962,
+            "fast_path_overhead_ratio": 1.0017605633802817,
+            "minor_words_ratio": 1.0500652762857279,
+            "major_words_ratio": 1.0143108231320586,
+            "native_alarms": 1,
+            "verified_alarms": 1,
+            "native_assertions": {
+              "Unknown": 3,
+              "Valid": 2
+            },
+            "verified_assertions": {
+              "Unknown": 3,
+              "Valid": 2
+            },
+            "native_decided": 2,
+            "verified_decided": 2,
+            "native_reached": 108,
+            "verified_reached": 108,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b10_stack_vm",
+            "native_seconds": 0.3523,
+            "verified_seconds": 0.3653,
+            "fast_path_seconds": 0.361,
+            "overhead_ratio": 1.03690036900369,
+            "fast_path_overhead_ratio": 1.0246948623332386,
+            "minor_words_ratio": 1.1218680353932464,
+            "major_words_ratio": 1.036200636285557,
+            "native_alarms": 29,
+            "verified_alarms": 29,
+            "native_assertions": {
+              "Unknown": 6,
+              "Valid": 1
+            },
+            "verified_assertions": {
+              "Unknown": 6,
+              "Valid": 1
+            },
+            "native_decided": 1,
+            "verified_decided": 1,
+            "native_reached": 76,
+            "verified_reached": 76,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b12_recursive_search",
+            "native_seconds": 3.3119,
+            "verified_seconds": 4.8229,
+            "fast_path_seconds": 4.8162,
+            "overhead_ratio": 1.4562335819318215,
+            "fast_path_overhead_ratio": 1.4542105739907607,
+            "minor_words_ratio": 2.220315498672418,
+            "major_words_ratio": 2.4660685443003416,
+            "native_alarms": 7,
+            "verified_alarms": 7,
+            "native_assertions": {
+              "Valid": 3,
+              "Unknown": 3
+            },
+            "verified_assertions": {
+              "Valid": 3,
+              "Unknown": 3
+            },
+            "native_decided": 3,
+            "verified_decided": 3,
+            "native_reached": 132,
+            "verified_reached": 132,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b18_bucket_averages",
+            "native_seconds": 0.3233,
+            "verified_seconds": 0.3391,
+            "fast_path_seconds": 0.3331,
+            "overhead_ratio": 1.0488710176306837,
+            "fast_path_overhead_ratio": 1.0303124033405506,
+            "minor_words_ratio": 1.0899201749002896,
+            "major_words_ratio": 1.0290725859944312,
+            "native_alarms": 22,
+            "verified_alarms": 22,
+            "native_assertions": {
+              "Valid": 3,
+              "Unknown": 3
+            },
+            "verified_assertions": {
+              "Valid": 3,
+              "Unknown": 3
+            },
+            "native_decided": 3,
+            "verified_decided": 3,
+            "native_reached": 80,
+            "verified_reached": 80,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b19_inventory_lookup",
+            "native_seconds": 0.3148,
+            "verified_seconds": 0.3259,
+            "fast_path_seconds": 0.3247,
+            "overhead_ratio": 1.0352604828462515,
+            "fast_path_overhead_ratio": 1.0314485387547647,
+            "minor_words_ratio": 1.0819047253036869,
+            "major_words_ratio": 1.0140663375386758,
+            "native_alarms": 6,
+            "verified_alarms": 6,
+            "native_assertions": {
+              "Unknown": 6,
+              "Valid": 1
+            },
+            "verified_assertions": {
+              "Unknown": 6,
+              "Valid": 1
+            },
+            "native_decided": 1,
+            "verified_decided": 1,
+            "native_reached": 94,
+            "verified_reached": 94,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b20_histogram_stats",
+            "native_seconds": 0.385,
+            "verified_seconds": 0.3955,
+            "fast_path_seconds": 0.3868,
+            "overhead_ratio": 1.0272727272727273,
+            "fast_path_overhead_ratio": 1.0046753246753246,
+            "minor_words_ratio": 1.254743857691908,
+            "major_words_ratio": 1.029691674578082,
+            "native_alarms": 8,
+            "verified_alarms": 8,
+            "native_assertions": {
+              "Valid": 3,
+              "Unknown": 2
+            },
+            "verified_assertions": {
+              "Valid": 3,
+              "Unknown": 2
+            },
+            "native_decided": 3,
+            "verified_decided": 3,
+            "native_reached": 93,
+            "verified_reached": 93,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          }
+        ],
+        "overhead_ratio": {
+          "median": 1.0360804259249707,
+          "geomean": 1.068493597204965,
+          "max": 1.4562335819318215
+        },
+        "fast_path_overhead_ratio": {
+          "median": 1.0301538943329427,
+          "geomean": 1.0606825126504213,
+          "max": 1.4542105739907607
+        },
+        "minor_words_ratio": {
+          "median": 1.1143299462736698,
+          "geomean": 1.186504247017852,
+          "max": 2.220315498672418
+        },
+        "major_words_ratio": {
+          "median": 1.0293821302862565,
+          "geomean": 1.1095478336083637,
+          "max": 2.4660685443003416
+        },
+        "precision": {
+          "same": 12,
+          "verified_more_precise": 0,
+          "verified_less_precise": 0
+        },
+        "soundness_misses": {
+          "native": 0,
+          "verified": 0
+        },
+        "verified_failures": 0
+      },
+      {
+        "family": "symbolic-locations",
+        "native": "symbolic-locations",
+        "verified": "verified-symbolic-locs",
+        "programs": [
+          {
+            "program": "b01_sorting",
+            "native_seconds": 0.431,
+            "verified_seconds": 0.4348,
+            "fast_path_seconds": 0.4347,
+            "overhead_ratio": 1.008816705336427,
+            "fast_path_overhead_ratio": 1.008584686774942,
+            "minor_words_ratio": 1.0543602593554624,
+            "major_words_ratio": 1.0060289477296367,
+            "native_alarms": 2,
+            "verified_alarms": 2,
+            "native_assertions": {
+              "Valid": 1,
+              "Unknown": 6
+            },
+            "verified_assertions": {
+              "Valid": 1,
+              "Unknown": 6
+            },
+            "native_decided": 1,
+            "verified_decided": 1,
+            "native_reached": 108,
+            "verified_reached": 108,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b02_binary_search",
+            "native_seconds": 0.3334,
+            "verified_seconds": 0.3357,
+            "fast_path_seconds": 0.3438,
+            "overhead_ratio": 1.006898620275945,
+            "fast_path_overhead_ratio": 1.0311937612477504,
+            "minor_words_ratio": 1.0656003152416988,
+            "major_words_ratio": 1.0122809948537697,
+            "native_alarms": 10,
+            "verified_alarms": 10,
+            "native_assertions": {
+              "Valid": 1,
+              "Unknown": 5
+            },
+            "verified_assertions": {
+              "Valid": 1,
+              "Unknown": 5
+            },
+            "native_decided": 1,
+            "verified_decided": 1,
+            "native_reached": 94,
+            "verified_reached": 94,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b03_matrix_ops",
+            "native_seconds": 0.3766,
+            "verified_seconds": 0.3772,
+            "fast_path_seconds": 0.3781,
+            "overhead_ratio": 1.0015932023366967,
+            "fast_path_overhead_ratio": 1.0039830058417418,
+            "minor_words_ratio": 1.090939972873099,
+            "major_words_ratio": 1.005444789700087,
+            "native_alarms": 29,
+            "verified_alarms": 29,
+            "native_assertions": {
+              "Unknown": 4,
+              "Valid": 1
+            },
+            "verified_assertions": {
+              "Unknown": 4,
+              "Valid": 1
+            },
+            "native_decided": 1,
+            "verified_decided": 1,
+            "native_reached": 110,
+            "verified_reached": 110,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b04_ring_buffer",
+            "native_seconds": 0.318,
+            "verified_seconds": 0.3205,
+            "fast_path_seconds": 0.3201,
+            "overhead_ratio": 1.0078616352201257,
+            "fast_path_overhead_ratio": 1.0066037735849056,
+            "minor_words_ratio": 1.005788237583142,
+            "major_words_ratio": 1.0070114537836974,
+            "native_alarms": 14,
+            "verified_alarms": 14,
+            "native_assertions": {
+              "Unknown": 4,
+              "Valid": 1
+            },
+            "verified_assertions": {
+              "Unknown": 4,
+              "Valid": 1
+            },
+            "native_decided": 1,
+            "verified_decided": 1,
+            "native_reached": 85,
+            "verified_reached": 85,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b05_string_tokens",
+            "native_seconds": 0.3663,
+            "verified_seconds": 0.3728,
+            "fast_path_seconds": 0.3702,
+            "overhead_ratio": 1.0177450177450178,
+            "fast_path_overhead_ratio": 1.0106470106470105,
+            "minor_words_ratio": 1.092949848473945,
+            "major_words_ratio": 1.0086676375935308,
+            "native_alarms": 29,
+            "verified_alarms": 29,
+            "native_assertions": {
+              "Valid": 2,
+              "Unknown": 4
+            },
+            "verified_assertions": {
+              "Valid": 2,
+              "Unknown": 4
+            },
+            "native_decided": 2,
+            "verified_decided": 2,
+            "native_reached": 119,
+            "verified_reached": 119,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b10_stack_vm",
+            "native_seconds": 0.3389,
+            "verified_seconds": 0.3536,
+            "fast_path_seconds": 0.3562,
+            "overhead_ratio": 1.043375627028622,
+            "fast_path_overhead_ratio": 1.0510475066391267,
+            "minor_words_ratio": 1.1309429249157736,
+            "major_words_ratio": 1.0227949019669402,
+            "native_alarms": 28,
+            "verified_alarms": 28,
+            "native_assertions": {
+              "Valid": 2,
+              "Unknown": 5
+            },
+            "verified_assertions": {
+              "Valid": 2,
+              "Unknown": 5
+            },
+            "native_decided": 2,
+            "verified_decided": 2,
+            "native_reached": 76,
+            "verified_reached": 76,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b13_quicksort",
+            "native_seconds": 0.4002,
+            "verified_seconds": 0.4055,
+            "fast_path_seconds": 0.4109,
+            "overhead_ratio": 1.0132433783108445,
+            "fast_path_overhead_ratio": 1.026736631684158,
+            "minor_words_ratio": 1.0193740601846017,
+            "major_words_ratio": 0.9895452888348284,
+            "native_alarms": 0,
+            "verified_alarms": 0,
+            "native_assertions": {
+              "Valid": 5
+            },
+            "verified_assertions": {
+              "Valid": 5
+            },
+            "native_decided": 5,
+            "verified_decided": 5,
+            "native_reached": 122,
+            "verified_reached": 122,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b14_taint_packet",
+            "native_seconds": 0.3006,
+            "verified_seconds": 0.2951,
+            "fast_path_seconds": 0.2921,
+            "overhead_ratio": 0.9817032601463739,
+            "fast_path_overhead_ratio": 0.9717232202262144,
+            "minor_words_ratio": 1.006456819439733,
+            "major_words_ratio": 0.9959886422667684,
+            "native_alarms": 1,
+            "verified_alarms": 1,
+            "native_assertions": {
+              "Valid": 3,
+              "Unknown": 5
+            },
+            "verified_assertions": {
+              "Valid": 3,
+              "Unknown": 5
+            },
+            "native_decided": 3,
+            "verified_decided": 3,
+            "native_reached": 65,
+            "verified_reached": 65,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b16_taint_ledger",
+            "native_seconds": 0.3285,
+            "verified_seconds": 0.3267,
+            "fast_path_seconds": 0.3277,
+            "overhead_ratio": 0.9945205479452054,
+            "fast_path_overhead_ratio": 0.9975646879756468,
+            "minor_words_ratio": 1.0439739214583625,
+            "major_words_ratio": 1.017720877461871,
+            "native_alarms": 17,
+            "verified_alarms": 17,
+            "native_assertions": {
+              "Valid": 1,
+              "Unknown": 9
+            },
+            "verified_assertions": {
+              "Valid": 1,
+              "Unknown": 9
+            },
+            "native_decided": 1,
+            "verified_decided": 1,
+            "native_reached": 82,
+            "verified_reached": 82,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b18_bucket_averages",
+            "native_seconds": 0.3239,
+            "verified_seconds": 0.3225,
+            "fast_path_seconds": 0.3204,
+            "overhead_ratio": 0.9956776782957703,
+            "fast_path_overhead_ratio": 0.9891941957394257,
+            "minor_words_ratio": 1.0170538884574345,
+            "major_words_ratio": 1.0003097353549943,
+            "native_alarms": 26,
+            "verified_alarms": 26,
+            "native_assertions": {
+              "Valid": 1,
+              "Unknown": 5
+            },
+            "verified_assertions": {
+              "Valid": 1,
+              "Unknown": 5
+            },
+            "native_decided": 1,
+            "verified_decided": 1,
+            "native_reached": 80,
+            "verified_reached": 80,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b19_inventory_lookup",
+            "native_seconds": 0.3094,
+            "verified_seconds": 0.3194,
+            "fast_path_seconds": 0.3138,
+            "overhead_ratio": 1.0323206205559148,
+            "fast_path_overhead_ratio": 1.0142210730446024,
+            "minor_words_ratio": 1.0176478945863512,
+            "major_words_ratio": 1.0017771851933561,
+            "native_alarms": 4,
+            "verified_alarms": 4,
+            "native_assertions": {
+              "Valid": 3,
+              "Unknown": 4
+            },
+            "verified_assertions": {
+              "Valid": 3,
+              "Unknown": 4
+            },
+            "native_decided": 3,
+            "verified_decided": 3,
+            "native_reached": 94,
+            "verified_reached": 94,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          }
+        ],
+        "overhead_ratio": {
+          "median": 1.0078616352201257,
+          "geomean": 1.0092974861704327,
+          "max": 1.043375627028622
+        },
+        "fast_path_overhead_ratio": {
+          "median": 1.008584686774942,
+          "geomean": 1.0099325991990602,
+          "max": 1.0510475066391267
+        },
+        "minor_words_ratio": {
+          "median": 1.0439739214583625,
+          "geomean": 1.0488158313295997,
+          "max": 1.1309429249157736
+        },
+        "major_words_ratio": {
+          "median": 1.0060289477296367,
+          "geomean": 1.0061026491478084,
+          "max": 1.0227949019669402
+        },
+        "precision": {
+          "same": 11,
+          "verified_more_precise": 0,
+          "verified_less_precise": 0
+        },
+        "soundness_misses": {
+          "native": 0,
+          "verified": 0
+        },
+        "verified_failures": 0
+      },
+      {
+        "family": "taint",
+        "native": "taint",
+        "verified": "verified-taint",
+        "programs": [
+          {
+            "program": "b14_taint_packet",
+            "native_seconds": 0.2939,
+            "verified_seconds": 0.2957,
+            "fast_path_seconds": 0.3006,
+            "overhead_ratio": 1.006124532153794,
+            "fast_path_overhead_ratio": 1.0227968696835659,
+            "minor_words_ratio": 1.0000038417649897,
+            "major_words_ratio": 1.0066145776707989,
+            "native_alarms": 1,
+            "verified_alarms": 1,
+            "native_assertions": {
+              "Valid": 5,
+              "Unknown": 3
+            },
+            "verified_assertions": {
+              "Valid": 5,
+              "Unknown": 3
+            },
+            "native_decided": 5,
+            "verified_decided": 5,
+            "native_reached": 65,
+            "verified_reached": 65,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b15_taint_config",
+            "native_seconds": 0.3232,
+            "verified_seconds": 0.3239,
+            "fast_path_seconds": 0.3196,
+            "overhead_ratio": 1.0021658415841586,
+            "fast_path_overhead_ratio": 0.9888613861386139,
+            "minor_words_ratio": 1.000003126053838,
+            "major_words_ratio": 1.0047868458625997,
+            "native_alarms": 6,
+            "verified_alarms": 6,
+            "native_assertions": {
+              "Unknown": 4,
+              "Valid": 5
+            },
+            "verified_assertions": {
+              "Unknown": 4,
+              "Valid": 5
+            },
+            "native_decided": 5,
+            "verified_decided": 5,
+            "native_reached": 71,
+            "verified_reached": 71,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b16_taint_ledger",
+            "native_seconds": 0.3233,
+            "verified_seconds": 0.3264,
+            "fast_path_seconds": 0.3264,
+            "overhead_ratio": 1.0095886173832356,
+            "fast_path_overhead_ratio": 1.0095886173832356,
+            "minor_words_ratio": 1.0109980626992152,
+            "major_words_ratio": 1.0125015168594635,
+            "native_alarms": 25,
+            "verified_alarms": 25,
+            "native_assertions": {
+              "Valid": 4,
+              "Unknown": 6
+            },
+            "verified_assertions": {
+              "Valid": 4,
+              "Unknown": 6
+            },
+            "native_decided": 4,
+            "verified_decided": 4,
+            "native_reached": 82,
+            "verified_reached": 82,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          }
+        ],
+        "overhead_ratio": {
+          "median": 1.006124532153794,
+          "geomean": 1.0059550919182385,
+          "max": 1.0095886173832356
+        },
+        "fast_path_overhead_ratio": {
+          "median": 1.0095886173832356,
+          "geomean": 1.0069851932776885,
+          "max": 1.0227968696835659
+        },
+        "minor_words_ratio": {
+          "median": 1.0000038417649897,
+          "geomean": 1.0036549937988983,
+          "max": 1.0109980626992152
+        },
+        "major_words_ratio": {
+          "median": 1.0066145776707989,
+          "geomean": 1.0079622786154592,
+          "max": 1.0125015168594635
+        },
+        "precision": {
+          "same": 3,
+          "verified_more_precise": 0,
+          "verified_less_precise": 0
+        },
+        "soundness_misses": {
+          "native": 0,
+          "verified": 0
+        },
+        "verified_failures": 0
+      },
+      {
+        "family": "combo",
+        "native": "combo",
+        "verified": "combo",
+        "programs": [
+          {
+            "program": "b01_sorting",
+            "native_seconds": 0.4476,
+            "verified_seconds": 0.4791,
+            "fast_path_seconds": null,
+            "overhead_ratio": 1.0703753351206435,
+            "fast_path_overhead_ratio": null,
+            "minor_words_ratio": 1.1428951811907613,
+            "major_words_ratio": 1.0316805805547513,
+            "native_alarms": 2,
+            "verified_alarms": 2,
+            "native_assertions": {
+              "Valid": 1,
+              "Unknown": 6
+            },
+            "verified_assertions": {
+              "Valid": 1,
+              "Unknown": 6
+            },
+            "native_decided": 1,
+            "verified_decided": 1,
+            "native_reached": 108,
+            "verified_reached": 108,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b02_binary_search",
+            "native_seconds": 0.3497,
+            "verified_seconds": 0.3892,
+            "fast_path_seconds": null,
+            "overhead_ratio": 1.1129539605376035,
+            "fast_path_overhead_ratio": null,
+            "minor_words_ratio": 1.3369144740425942,
+            "major_words_ratio": 1.0709367668081793,
+            "native_alarms": 10,
+            "verified_alarms": 10,
+            "native_assertions": {
+              "Valid": 1,
+              "Unknown": 5
+            },
+            "verified_assertions": {
+              "Valid": 1,
+              "Unknown": 5
+            },
+            "native_decided": 1,
+            "verified_decided": 1,
+            "native_reached": 94,
+            "verified_reached": 94,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b03_matrix_ops",
+            "native_seconds": 0.3888,
+            "verified_seconds": 0.3947,
+            "fast_path_seconds": null,
+            "overhead_ratio": 1.0151748971193415,
+            "fast_path_overhead_ratio": null,
+            "minor_words_ratio": 1.1695466329857964,
+            "major_words_ratio": 1.0337760414400692,
+            "native_alarms": 29,
+            "verified_alarms": 29,
+            "native_assertions": {
+              "Unknown": 4,
+              "Valid": 1
+            },
+            "verified_assertions": {
+              "Unknown": 4,
+              "Valid": 1
+            },
+            "native_decided": 1,
+            "verified_decided": 1,
+            "native_reached": 110,
+            "verified_reached": 110,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b04_ring_buffer",
+            "native_seconds": 0.3266,
+            "verified_seconds": 0.337,
+            "fast_path_seconds": null,
+            "overhead_ratio": 1.031843233312921,
+            "fast_path_overhead_ratio": null,
+            "minor_words_ratio": 1.039789631151971,
+            "major_words_ratio": 1.0217554728104472,
+            "native_alarms": 14,
+            "verified_alarms": 14,
+            "native_assertions": {
+              "Unknown": 4,
+              "Valid": 1
+            },
+            "verified_assertions": {
+              "Unknown": 4,
+              "Valid": 1
+            },
+            "native_decided": 1,
+            "verified_decided": 1,
+            "native_reached": 85,
+            "verified_reached": 85,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b10_stack_vm",
+            "native_seconds": 0.3546,
+            "verified_seconds": 0.3797,
+            "fast_path_seconds": null,
+            "overhead_ratio": 1.0707839819514946,
+            "fast_path_overhead_ratio": null,
+            "minor_words_ratio": 1.26509460666047,
+            "major_words_ratio": 1.0620299439053063,
+            "native_alarms": 28,
+            "verified_alarms": 28,
+            "native_assertions": {
+              "Valid": 2,
+              "Unknown": 5
+            },
+            "verified_assertions": {
+              "Valid": 2,
+              "Unknown": 5
+            },
+            "native_decided": 2,
+            "verified_decided": 2,
+            "native_reached": 76,
+            "verified_reached": 76,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b12_recursive_search",
+            "native_seconds": 4.2275,
+            "verified_seconds": 6.6591,
+            "fast_path_seconds": null,
+            "overhead_ratio": 1.5751862803075103,
+            "fast_path_overhead_ratio": null,
+            "minor_words_ratio": 2.0996557955017074,
+            "major_words_ratio": 2.89663295803162,
+            "native_alarms": 7,
+            "verified_alarms": 7,
+            "native_assertions": {
+              "Valid": 3,
+              "Unknown": 3
+            },
+            "verified_assertions": {
+              "Valid": 3,
+              "Unknown": 3
+            },
+            "native_decided": 3,
+            "verified_decided": 3,
+            "native_reached": 132,
+            "verified_reached": 132,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b18_bucket_averages",
+            "native_seconds": 0.3311,
+            "verified_seconds": 0.3379,
+            "fast_path_seconds": null,
+            "overhead_ratio": 1.0205376019329506,
+            "fast_path_overhead_ratio": null,
+            "minor_words_ratio": 1.1160680976256232,
+            "major_words_ratio": 1.0342098996292768,
+            "native_alarms": 22,
+            "verified_alarms": 22,
+            "native_assertions": {
+              "Valid": 3,
+              "Unknown": 3
+            },
+            "verified_assertions": {
+              "Valid": 3,
+              "Unknown": 3
+            },
+            "native_decided": 3,
+            "verified_decided": 3,
+            "native_reached": 80,
+            "verified_reached": 80,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b19_inventory_lookup",
+            "native_seconds": 0.3205,
+            "verified_seconds": 0.3369,
+            "fast_path_seconds": null,
+            "overhead_ratio": 1.0511700468018719,
+            "fast_path_overhead_ratio": null,
+            "minor_words_ratio": 1.1156502082274562,
+            "major_words_ratio": 1.0200148575848,
+            "native_alarms": 4,
+            "verified_alarms": 4,
+            "native_assertions": {
+              "Valid": 3,
+              "Unknown": 4
+            },
+            "verified_assertions": {
+              "Valid": 3,
+              "Unknown": 4
+            },
+            "native_decided": 3,
+            "verified_decided": 3,
+            "native_reached": 94,
+            "verified_reached": 94,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "b20_histogram_stats",
+            "native_seconds": 0.395,
+            "verified_seconds": 0.4098,
+            "fast_path_seconds": null,
+            "overhead_ratio": 1.0374683544303798,
+            "fast_path_overhead_ratio": null,
+            "minor_words_ratio": 1.260398526362289,
+            "major_words_ratio": 1.0388216334453082,
+            "native_alarms": 8,
+            "verified_alarms": 8,
+            "native_assertions": {
+              "Valid": 3,
+              "Unknown": 2
+            },
+            "verified_assertions": {
+              "Valid": 3,
+              "Unknown": 2
+            },
+            "native_decided": 3,
+            "verified_decided": 3,
+            "native_reached": 93,
+            "verified_reached": 93,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          }
+        ],
+        "overhead_ratio": {
+          "median": 1.0511700468018719,
+          "geomean": 1.0991966361397472,
+          "max": 1.5751862803075103
+        },
+        "fast_path_overhead_ratio": {
+          "median": null,
+          "geomean": null,
+          "max": null
+        },
+        "minor_words_ratio": {
+          "median": 1.1695466329857964,
+          "geomean": 1.2554101733419558,
+          "max": 2.0996557955017074
+        },
+        "major_words_ratio": {
+          "median": 1.0342098996292768,
+          "geomean": 1.1643848524204288,
+          "max": 2.89663295803162
+        },
+        "precision": {
+          "same": 9,
+          "verified_more_precise": 0,
+          "verified_less_precise": 0
+        },
+        "soundness_misses": {
+          "native": 0,
+          "verified": 0
+        },
+        "verified_failures": 0
+      }
+    ]
+  },
+  "scaling": {
+    "description": "generated programs with N tracked globals (benchmarks/scaling)",
+    "baseline_cvalue": [
+      {
+        "program": "s0008_chain",
+        "config": "cvalue",
+        "exit": 0,
+        "crash": false,
+        "median_seconds": 0.2572,
+        "all_seconds": [
+          0.2609,
+          0.2519,
+          0.2572,
+          0.2509,
+          0.2616
+        ],
+        "gc": {
+          "minor_words": 29733997,
+          "promoted_words": 3883803,
+          "major_words": 5865293,
+          "minor_collections": 118,
+          "major_collections": 8,
+          "compactions": 0,
+          "heap_words": 5013218,
+          "top_heap_words": 5013218
+        },
+        "assertions": {
+          "Unknown": 2
+        },
+        "alarms": 0,
+        "statements_reached": 34,
+        "statements_total": 34,
+        "oracle": {
+          "g7": {
+            "concrete": 23,
+            "eva": "[1..23]",
+            "contained": true
+          },
+          "e0": {
+            "concrete": 16,
+            "eva": "[0..16]",
+            "contained": true
+          }
+        },
+        "soundness_misses": 0
+      },
+      {
+        "program": "s0032_chain",
+        "config": "cvalue",
+        "exit": 0,
+        "crash": false,
+        "median_seconds": 0.2648,
+        "all_seconds": [
+          0.2615,
+          0.2585,
+          0.27,
+          0.2688,
+          0.2648
+        ],
+        "gc": {
+          "minor_words": 33928585,
+          "promoted_words": 4017400,
+          "major_words": 6056802,
+          "minor_collections": 134,
+          "major_collections": 8,
+          "compactions": 0,
+          "heap_words": 5170106,
+          "top_heap_words": 5170106
+        },
+        "assertions": {
+          "Unknown": 2
+        },
+        "alarms": 0,
+        "statements_reached": 82,
+        "statements_total": 82,
+        "oracle": {
+          "g31": {
+            "concrete": 47,
+            "eva": "[1..47]",
+            "contained": true
+          },
+          "e0": {
+            "concrete": 16,
+            "eva": "[0..16]",
+            "contained": true
+          }
+        },
+        "soundness_misses": 0
+      },
+      {
+        "program": "s0128_chain",
+        "config": "cvalue",
+        "exit": 0,
+        "crash": false,
+        "median_seconds": 0.4603,
+        "all_seconds": [
+          0.4603,
+          0.4668,
+          0.4734,
+          0.4538,
+          0.4489
+        ],
+        "gc": {
+          "minor_words": 92254014,
+          "promoted_words": 4726596,
+          "major_words": 6929411,
+          "minor_collections": 357,
+          "major_collections": 9,
+          "compactions": 0,
+          "heap_words": 5812975,
+          "top_heap_words": 5812975
+        },
+        "assertions": {
+          "Unknown": 2
+        },
+        "alarms": 0,
+        "statements_reached": 274,
+        "statements_total": 274,
+        "oracle": {
+          "g127": {
+            "concrete": 143,
+            "eva": "[1..143]",
+            "contained": true
+          },
+          "e0": {
+            "concrete": 16,
+            "eva": "[0..16]",
+            "contained": true
+          }
+        },
+        "soundness_misses": 0
+      },
+      {
+        "program": "s0512_chain",
+        "config": "cvalue",
+        "exit": 0,
+        "crash": false,
+        "median_seconds": 4.1537,
+        "all_seconds": [
+          4.1981,
+          4.1491,
+          4.1204,
+          4.1537,
+          4.2736
+        ],
+        "gc": {
+          "minor_words": 1163221703,
+          "promoted_words": 9410836,
+          "major_words": 12672505,
+          "minor_collections": 4444,
+          "major_collections": 11,
+          "compactions": 0,
+          "heap_words": 8814286,
+          "top_heap_words": 9813672
+        },
+        "assertions": {
+          "Unknown": 2
+        },
+        "alarms": 0,
+        "statements_reached": 1042,
+        "statements_total": 1042,
+        "oracle": {
+          "g511": {
+            "concrete": 527,
+            "eva": "[1..527]",
+            "contained": true
+          },
+          "e0": {
+            "concrete": 16,
+            "eva": "[0..16]",
+            "contained": true
+          }
+        },
+        "soundness_misses": 0
+      }
+    ],
+    "domains": [
+      {
+        "family": "sign",
+        "native": "sign",
+        "verified": "verified-sign",
+        "programs": [
+          {
+            "program": "s0008_chain",
+            "native_seconds": 0.2545,
+            "verified_seconds": 0.2606,
+            "fast_path_seconds": 0.2527,
+            "overhead_ratio": 1.0239685658153241,
+            "fast_path_overhead_ratio": 0.9929273084479371,
+            "minor_words_ratio": 1.000002933708848,
+            "major_words_ratio": 1.0019292342412331,
+            "native_alarms": 0,
+            "verified_alarms": 0,
+            "native_assertions": {
+              "Unknown": 2
+            },
+            "verified_assertions": {
+              "Unknown": 2
+            },
+            "native_decided": 0,
+            "verified_decided": 0,
+            "native_reached": 34,
+            "verified_reached": 34,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "s0032_chain",
+            "native_seconds": 0.2778,
+            "verified_seconds": 0.2772,
+            "fast_path_seconds": 0.2797,
+            "overhead_ratio": 0.9978401727861771,
+            "fast_path_overhead_ratio": 1.0068394528437725,
+            "minor_words_ratio": 1.0380467945790284,
+            "major_words_ratio": 1.028326024139738,
+            "native_alarms": 0,
+            "verified_alarms": 0,
+            "native_assertions": {
+              "Unknown": 2
+            },
+            "verified_assertions": {
+              "Unknown": 2
+            },
+            "native_decided": 0,
+            "verified_decided": 0,
+            "native_reached": 82,
+            "verified_reached": 82,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "s0128_chain",
+            "native_seconds": 0.4639,
+            "verified_seconds": 0.7507,
+            "fast_path_seconds": 0.747,
+            "overhead_ratio": 1.6182366889415825,
+            "fast_path_overhead_ratio": 1.6102608320758784,
+            "minor_words_ratio": 1.6149815969473684,
+            "major_words_ratio": 1.3719827000750617,
+            "native_alarms": 0,
+            "verified_alarms": 0,
+            "native_assertions": {
+              "Unknown": 2
+            },
+            "verified_assertions": {
+              "Unknown": 2
+            },
+            "native_decided": 0,
+            "verified_decided": 0,
+            "native_reached": 274,
+            "verified_reached": 274,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "s0512_chain",
+            "native_seconds": 4.1273,
+            "verified_seconds": 20.5313,
+            "fast_path_seconds": 20.6721,
+            "overhead_ratio": 4.974511181644175,
+            "fast_path_overhead_ratio": 5.008625493664139,
+            "minor_words_ratio": 3.8716830995250233,
+            "major_words_ratio": 4.880839359249948,
+            "native_alarms": 0,
+            "verified_alarms": 0,
+            "native_assertions": {
+              "Unknown": 2
+            },
+            "verified_assertions": {
+              "Unknown": 2
+            },
+            "native_decided": 0,
+            "verified_decided": 0,
+            "native_reached": 1042,
+            "verified_reached": 1042,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          }
+        ],
+        "overhead_ratio": {
+          "median": 1.3211026273784534,
+          "geomean": 1.693499278675633,
+          "max": 4.974511181644175
+        },
+        "fast_path_overhead_ratio": {
+          "median": 1.3085501424598256,
+          "geomean": 1.6850900620097056,
+          "max": 5.008625493664139
+        },
+        "minor_words_ratio": {
+          "median": 1.3265141957631985,
+          "geomean": 1.5961415260958967,
+          "max": 3.8716830995250233
+        },
+        "major_words_ratio": {
+          "median": 1.2001543621074,
+          "geomean": 1.620700462977293,
+          "max": 4.880839359249948
+        },
+        "precision": {
+          "same": 4,
+          "verified_more_precise": 0,
+          "verified_less_precise": 0
+        },
+        "soundness_misses": {
+          "native": 0,
+          "verified": 0
+        },
+        "verified_failures": 0
+      },
+      {
+        "family": "equality",
+        "native": "equality",
+        "verified": "verified-equality",
+        "programs": [
+          {
+            "program": "s0008_chain",
+            "native_seconds": 0.2566,
+            "verified_seconds": 0.2547,
+            "fast_path_seconds": 0.2583,
+            "overhead_ratio": 0.9925954793452845,
+            "fast_path_overhead_ratio": 1.0066250974279032,
+            "minor_words_ratio": 1.0262176744632614,
+            "major_words_ratio": 1.0044016362681458,
+            "native_alarms": 0,
+            "verified_alarms": 0,
+            "native_assertions": {
+              "Unknown": 2
+            },
+            "verified_assertions": {
+              "Unknown": 2
+            },
+            "native_decided": 0,
+            "verified_decided": 0,
+            "native_reached": 34,
+            "verified_reached": 34,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "s0032_chain",
+            "native_seconds": 0.2854,
+            "verified_seconds": 0.2957,
+            "fast_path_seconds": 0.2955,
+            "overhead_ratio": 1.0360896986685355,
+            "fast_path_overhead_ratio": 1.0353889278206028,
+            "minor_words_ratio": 1.5237376441646175,
+            "major_words_ratio": 1.0623933482382164,
+            "native_alarms": 0,
+            "verified_alarms": 0,
+            "native_assertions": {
+              "Unknown": 2
+            },
+            "verified_assertions": {
+              "Unknown": 2
+            },
+            "native_decided": 0,
+            "verified_decided": 0,
+            "native_reached": 82,
+            "verified_reached": 82,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "s0128_chain",
+            "native_seconds": 0.621,
+            "verified_seconds": 0.9569,
+            "fast_path_seconds": 0.9615,
+            "overhead_ratio": 1.5409017713365538,
+            "fast_path_overhead_ratio": 1.5483091787439613,
+            "minor_words_ratio": 8.180349483126983,
+            "major_words_ratio": 1.8065486617684583,
+            "native_alarms": 0,
+            "verified_alarms": 0,
+            "native_assertions": {
+              "Unknown": 2
+            },
+            "verified_assertions": {
+              "Unknown": 2
+            },
+            "native_decided": 0,
+            "verified_decided": 0,
+            "native_reached": 274,
+            "verified_reached": 274,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "s0512_chain",
+            "native_seconds": 7.3604,
+            "verified_seconds": 27.9173,
+            "fast_path_seconds": 27.7845,
+            "overhead_ratio": 3.792905276887126,
+            "fast_path_overhead_ratio": 3.774862779196783,
+            "minor_words_ratio": 31.587273240192143,
+            "major_words_ratio": 6.525352725945108,
+            "native_alarms": 0,
+            "verified_alarms": 0,
+            "native_assertions": {
+              "Unknown": 2
+            },
+            "verified_assertions": {
+              "Unknown": 2
+            },
+            "native_decided": 0,
+            "verified_decided": 0,
+            "native_reached": 1042,
+            "verified_reached": 1042,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          }
+        ],
+        "overhead_ratio": {
+          "median": 1.2884957350025448,
+          "geomean": 1.5657742622806388,
+          "max": 3.792905276887126
+        },
+        "fast_path_overhead_ratio": {
+          "median": 1.2918490532822822,
+          "geomean": 1.5710229595016179,
+          "max": 3.774862779196783
+        },
+        "minor_words_ratio": {
+          "median": 4.8520435636458,
+          "geomean": 4.483409633284303,
+          "max": 31.587273240192143
+        },
+        "major_words_ratio": {
+          "median": 1.4344710050033374,
+          "geomean": 1.8832657265236048,
+          "max": 6.525352725945108
+        },
+        "precision": {
+          "same": 4,
+          "verified_more_precise": 0,
+          "verified_less_precise": 0
+        },
+        "soundness_misses": {
+          "native": 0,
+          "verified": 0
+        },
+        "verified_failures": 0
+      },
+      {
+        "family": "symbolic-locations",
+        "native": "symbolic-locations",
+        "verified": "verified-symbolic-locs",
+        "programs": [
+          {
+            "program": "s0008_chain",
+            "native_seconds": 0.2559,
+            "verified_seconds": 0.2554,
+            "fast_path_seconds": 0.2551,
+            "overhead_ratio": 0.9980461117624072,
+            "fast_path_overhead_ratio": 0.9968737788198514,
+            "minor_words_ratio": 1.0000033631441307,
+            "major_words_ratio": 0.9987834969350475,
+            "native_alarms": 0,
+            "verified_alarms": 0,
+            "native_assertions": {
+              "Unknown": 2
+            },
+            "verified_assertions": {
+              "Unknown": 2
+            },
+            "native_decided": 0,
+            "verified_decided": 0,
+            "native_reached": 34,
+            "verified_reached": 34,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "s0032_chain",
+            "native_seconds": 0.2729,
+            "verified_seconds": 0.272,
+            "fast_path_seconds": 0.2757,
+            "overhead_ratio": 0.9967020886771712,
+            "fast_path_overhead_ratio": 1.0102601685599122,
+            "minor_words_ratio": 1.007666623477168,
+            "major_words_ratio": 0.9964762493372281,
+            "native_alarms": 0,
+            "verified_alarms": 0,
+            "native_assertions": {
+              "Unknown": 2
+            },
+            "verified_assertions": {
+              "Unknown": 2
+            },
+            "native_decided": 0,
+            "verified_decided": 0,
+            "native_reached": 82,
+            "verified_reached": 82,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "s0128_chain",
+            "native_seconds": 0.4571,
+            "verified_seconds": 0.4723,
+            "fast_path_seconds": 0.4626,
+            "overhead_ratio": 1.0332531174797637,
+            "fast_path_overhead_ratio": 1.0120323780354408,
+            "minor_words_ratio": 1.0084522829101257,
+            "major_words_ratio": 1.0024023602518524,
+            "native_alarms": 0,
+            "verified_alarms": 0,
+            "native_assertions": {
+              "Unknown": 2
+            },
+            "verified_assertions": {
+              "Unknown": 2
+            },
+            "native_decided": 0,
+            "verified_decided": 0,
+            "native_reached": 274,
+            "verified_reached": 274,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "s0512_chain",
+            "native_seconds": 4.218,
+            "verified_seconds": 4.2346,
+            "fast_path_seconds": 4.208,
+            "overhead_ratio": 1.0039355144618303,
+            "fast_path_overhead_ratio": 0.997629208155524,
+            "minor_words_ratio": 1.0042741347663555,
+            "major_words_ratio": 0.9984645631505997,
+            "native_alarms": 0,
+            "verified_alarms": 0,
+            "native_assertions": {
+              "Unknown": 2
+            },
+            "verified_assertions": {
+              "Unknown": 2
+            },
+            "native_decided": 0,
+            "verified_decided": 0,
+            "native_reached": 1042,
+            "verified_reached": 1042,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          }
+        ],
+        "overhead_ratio": {
+          "median": 1.0009908131121188,
+          "geomean": 1.0078760595467111,
+          "max": 1.0332531174797637
+        },
+        "fast_path_overhead_ratio": {
+          "median": 1.003944688357718,
+          "geomean": 1.0041746220934415,
+          "max": 1.0120323780354408
+        },
+        "minor_words_ratio": {
+          "median": 1.0059703791217618,
+          "geomean": 1.0050935624024446,
+          "max": 1.0084522829101257
+        },
+        "major_words_ratio": {
+          "median": 0.9986240300428236,
+          "geomean": 0.9990293826181657,
+          "max": 1.0024023602518524
+        },
+        "precision": {
+          "same": 4,
+          "verified_more_precise": 0,
+          "verified_less_precise": 0
+        },
+        "soundness_misses": {
+          "native": 0,
+          "verified": 0
+        },
+        "verified_failures": 0
+      },
+      {
+        "family": "taint",
+        "native": "taint",
+        "verified": "verified-taint",
+        "programs": [
+          {
+            "program": "s0008_chain",
+            "native_seconds": 0.2548,
+            "verified_seconds": 0.2521,
+            "fast_path_seconds": 0.2581,
+            "overhead_ratio": 0.9894034536891678,
+            "fast_path_overhead_ratio": 1.0129513343799057,
+            "minor_words_ratio": 1.000002051517023,
+            "major_words_ratio": 1.0001649643264645,
+            "native_alarms": 0,
+            "verified_alarms": 0,
+            "native_assertions": {
+              "Unknown": 2
+            },
+            "verified_assertions": {
+              "Unknown": 2
+            },
+            "native_decided": 0,
+            "verified_decided": 0,
+            "native_reached": 34,
+            "verified_reached": 34,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "s0032_chain",
+            "native_seconds": 0.2764,
+            "verified_seconds": 0.277,
+            "fast_path_seconds": 0.268,
+            "overhead_ratio": 1.0021707670043416,
+            "fast_path_overhead_ratio": 0.9696092619392187,
+            "minor_words_ratio": 1.0000015793919073,
+            "major_words_ratio": 0.9981325184402156,
+            "native_alarms": 0,
+            "verified_alarms": 0,
+            "native_assertions": {
+              "Unknown": 2
+            },
+            "verified_assertions": {
+              "Unknown": 2
+            },
+            "native_decided": 0,
+            "verified_decided": 0,
+            "native_reached": 82,
+            "verified_reached": 82,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "s0128_chain",
+            "native_seconds": 0.4719,
+            "verified_seconds": 0.4705,
+            "fast_path_seconds": 0.4611,
+            "overhead_ratio": 0.9970332697605424,
+            "fast_path_overhead_ratio": 0.9771137952956135,
+            "minor_words_ratio": 0.9944106426604025,
+            "major_words_ratio": 1.0031085843899532,
+            "native_alarms": 0,
+            "verified_alarms": 0,
+            "native_assertions": {
+              "Unknown": 2
+            },
+            "verified_assertions": {
+              "Unknown": 2
+            },
+            "native_decided": 0,
+            "verified_decided": 0,
+            "native_reached": 274,
+            "verified_reached": 274,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          },
+          {
+            "program": "s0512_chain",
+            "native_seconds": 4.1963,
+            "verified_seconds": 4.2508,
+            "fast_path_seconds": 4.256,
+            "overhead_ratio": 1.0129876319614899,
+            "fast_path_overhead_ratio": 1.0142268188642376,
+            "minor_words_ratio": 1.0051871483533525,
+            "major_words_ratio": 1.0105521142653289,
+            "native_alarms": 0,
+            "verified_alarms": 0,
+            "native_assertions": {
+              "Unknown": 2
+            },
+            "verified_assertions": {
+              "Unknown": 2
+            },
+            "native_decided": 0,
+            "verified_decided": 0,
+            "native_reached": 1042,
+            "verified_reached": 1042,
+            "native_soundness_misses": 0,
+            "verified_soundness_misses": 0,
+            "verified_exit": 0,
+            "verified_crash": false
+          }
+        ],
+        "overhead_ratio": {
+          "median": 0.999602018382442,
+          "geomean": 1.0003621157874507,
+          "max": 1.0129876319614899
+        },
+        "fast_path_overhead_ratio": {
+          "median": 0.9950325648377596,
+          "geomean": 0.9932678828007245,
+          "max": 1.0142268188642376
+        },
+        "minor_words_ratio": {
+          "median": 1.000001815454465,
+          "geomean": 0.9998930897401537,
+          "max": 1.0051871483533525
+        },
+        "major_words_ratio": {
+          "median": 1.0016367743582089,
+          "geomean": 1.002978505774596,
+          "max": 1.0105521142653289
+        },
+        "precision": {
+          "same": 4,
+          "verified_more_precise": 0,
+          "verified_less_precise": 0
+        },
+        "soundness_misses": {
+          "native": 0,
+          "verified": 0
+        },
+        "verified_failures": 0
+      }
+    ]
+  },
+  "summary": {
+    "reproducers": {
+      "cases": 53,
+      "defect_cases": 24,
+      "control_cases": 28,
+      "not_reproduced_cases": 1,
+      "all_expectations_met": true,
+      "issues_with_defect_cases": [
+        21,
+        22,
+        33,
+        34,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        57,
+        58,
+        59,
+        60,
+        61,
+        117,
+        181
+      ]
+    },
+    "soundness_misses_verified": 0,
+    "soundness_misses_native": 0,
+    "overhead_median_by_domain": {
+      "sign": 1.0156626506024096,
+      "equality": 1.0360804259249707,
+      "symbolic-locations": 1.0078616352201257,
+      "taint": 1.006124532153794,
+      "combo": 1.0511700468018719
+    },
+    "fast_path_overhead_median_by_domain": {
+      "sign": 1.0274096385542169,
+      "equality": 1.0301538943329427,
+      "symbolic-locations": 1.008584686774942,
+      "taint": 1.0095886173832356,
+      "combo": null
+    },
+    "verified_failures": 0,
+    "scaling_overhead_by_domain": {
+      "sign": {
+        "s0008_chain": 1.0239685658153241,
+        "s0032_chain": 0.9978401727861771,
+        "s0128_chain": 1.6182366889415825,
+        "s0512_chain": 4.974511181644175
+      },
+      "equality": {
+        "s0008_chain": 0.9925954793452845,
+        "s0032_chain": 1.0360896986685355,
+        "s0128_chain": 1.5409017713365538,
+        "s0512_chain": 3.792905276887126
+      },
+      "symbolic-locations": {
+        "s0008_chain": 0.9980461117624072,
+        "s0032_chain": 0.9967020886771712,
+        "s0128_chain": 1.0332531174797637,
+        "s0512_chain": 1.0039355144618303
+      },
+      "taint": {
+        "s0008_chain": 0.9894034536891678,
+        "s0032_chain": 1.0021707670043416,
+        "s0128_chain": 0.9970332697605424,
+        "s0512_chain": 1.0129876319614899
+      }
+    },
+    "scaling_fast_path_overhead_by_domain": {
+      "sign": {
+        "s0008_chain": 0.9929273084479371,
+        "s0032_chain": 1.0068394528437725,
+        "s0128_chain": 1.6102608320758784,
+        "s0512_chain": 5.008625493664139
+      },
+      "equality": {
+        "s0008_chain": 1.0066250974279032,
+        "s0032_chain": 1.0353889278206028,
+        "s0128_chain": 1.5483091787439613,
+        "s0512_chain": 3.774862779196783
+      },
+      "symbolic-locations": {
+        "s0008_chain": 0.9968737788198514,
+        "s0032_chain": 1.0102601685599122,
+        "s0128_chain": 1.0120323780354408,
+        "s0512_chain": 0.997629208155524
+      },
+      "taint": {
+        "s0008_chain": 1.0129513343799057,
+        "s0032_chain": 0.9696092619392187,
+        "s0128_chain": 0.9771137952956135,
+        "s0512_chain": 1.0142268188642376
+      }
+    }
+  }
+}
