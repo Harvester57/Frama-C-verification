@@ -323,10 +323,15 @@ module Domain = struct
     match recursion with
     | None -> `Value post
     | Some (r : Eval.recursion) ->
+      (* Eva hands finalize_call the reverted record (Recursion.revert in
+         transfer_stmt.ml: copy -> original), while the core's
+         sm_finalize_recursive_call reverts the start-call substitution
+         itself: give it back the original -> copy direction. *)
+      let start_subst = List.map (fun (a, b) -> (b, a)) (subst_of r) in
       (match
          C.sm_finalize_recursive_call
            (G.zids_of_hptset r.Eval.base_withdrawal)
-           (subst_of r)
+           start_subst
            pre post
        with
        | Some s -> `Value s

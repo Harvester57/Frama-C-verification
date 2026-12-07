@@ -61,6 +61,11 @@ def summarize_family(results: list[dict[str, Any]], family: str, native_name: st
             "verified_reached": v["statements_reached"],
             "native_soundness_misses": n["soundness_misses"],
             "verified_soundness_misses": v["soundness_misses"],
+            "native_gc": n["gc"],
+            "verified_gc": v["gc"],
+            "fast_path_gc": f["gc"] if f else None,
+            "oracle_contained": n["oracle_contained"] + v["oracle_contained"],
+            "oracle_unchecked": n["oracle_unchecked"] + v["oracle_unchecked"],
             "verified_exit": v["exit"],
             "verified_crash": v["crash"],
         }
@@ -98,6 +103,10 @@ def summarize_family(results: list[dict[str, Any]], family: str, native_name: st
             "verified": sum(r["verified_soundness_misses"] for r in rows),
         },
         "verified_failures": sum(1 for r in rows if r["verified_exit"] != 0 or r["verified_crash"]),
+        "oracle_checks": {
+            "contained": sum(r["oracle_contained"] for r in rows),
+            "unchecked": sum(r["oracle_unchecked"] for r in rows),
+        },
     }
 
 
@@ -129,6 +138,12 @@ def main() -> int:
             c["native"]["expectations_met"] and c["verified"]["expectations_met"] for _, c in cases
         ),
         "issues_with_defect_cases": sorted({c["issue"] for _, c in defects if c.get("issue")}),
+        "controls_where_verified_decides_beyond_base": sum(
+            1 for _, c in cases if c["role"] == "control" and c.get("verified_decides_beyond_base")
+        ),
+        "defect_cases_where_verified_decides_beyond_base": sum(
+            1 for _, c in cases if c["role"] == "defect" and c.get("verified_decides_beyond_base")
+        ),
     }
     report = {
         "environment": env,
@@ -154,6 +169,10 @@ def main() -> int:
                 d["family"]: d["fast_path_overhead_ratio"]["median"] for d in domains
             },
             "verified_failures": sum(d["verified_failures"] for d in domains + scaling_domains),
+            "oracle_values_contained": sum(d["oracle_checks"]["contained"] for d in domains + scaling_domains)
+            + sum(r["oracle_contained"] for r in baseline),
+            "oracle_values_unchecked": sum(d["oracle_checks"]["unchecked"] for d in domains + scaling_domains)
+            + sum(r["oracle_unchecked"] for r in baseline),
             "scaling_overhead_by_domain": {
                 d["family"]: {r["program"]: r["overhead_ratio"] for r in d["programs"]} for d in scaling_domains
             },

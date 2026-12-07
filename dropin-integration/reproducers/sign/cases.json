@@ -26,6 +26,18 @@
         "native": [{"line": 10, "status": ["Valid"]}, {"line": 17, "status": ["Valid"]}],
         "verified": [{"line": 10, "status": ["Valid"]}, {"line": 17, "status": ["Valid"]}, {"crash": false}]
       }
+    },
+    {
+      "id": "ctl-sign-rec-addr",
+      "issue": null,
+      "role": "control",
+      "file": "ctl_sign_rec_addr.c",
+      "args": ["-eva-unroll-recursive-calls", "8"],
+      "truth": "depth(4) returns 5, depth(3) returns 4, every x is positive.",
+      "expect": {
+        "native": [{"line": 13, "status": ["Valid"]}, {"line": 21, "status": ["Valid"]}],
+        "verified": [{"line": 13, "status": ["Valid"]}, {"line": 21, "status": ["Valid"]}, {"crash": false}]
+      }
     }
   ]
 }

@@ -50,6 +50,12 @@ CRASH_MARKERS = (
 )
 
 
+def is_claim(kind: str) -> bool:
+    """User assertions and ACSL checks (Frama-C prints their kind as text)."""
+    k = kind.lower()
+    return "assert" in k or "check" in k
+
+
 def load_modules(plugins: Path) -> str:
     names = ["dropin_profile", "dropin_common", *ADAPTERS]
     mods = [plugins / f"{n}.cmxs" for n in names if (plugins / f"{n}.cmxs").exists()]
@@ -193,13 +199,30 @@ def cmd_replay(ns: argparse.Namespace) -> int:
                     "user_assertions": [
                         {"line": p["line"], "status": p["status"], "property": p["property"]}
                         for p in res["properties"]
-                        if p["kind"] == "user assertion"
+                        if is_claim(p["kind"])
                         and (p["file"] == case["file"] or p["file"].endswith(case["file"]))
                     ],
                     "expectations_met": not fails,
                     "failures": fails,
                 }
                 all_ok = all_ok and not fails
+            # Same analysis with the base domains only (no native or verified
+            # domain): tells whether a verified status needs the domain.
+            with tempfile.TemporaryDirectory() as tmp:
+                res = run_frama_c(plugins, cfile, base, list(case.get("args", [])), Path(tmp))
+            base_status = {
+                p["line"]: p["status"]
+                for p in res["properties"]
+                if is_claim(p["kind"]) and p["file"].endswith(case["file"])
+            }
+            row["base_only"] = {"domains": base, "crash": res["crash"], "statuses": base_status}
+            row["verified_decides_beyond_base"] = sorted(
+                {
+                    a["line"]
+                    for a in row["verified"]["user_assertions"]
+                    if a["status"] in ("Valid", "Invalid") and base_status.get(a["line"]) == "Unknown"
+                }
+            )
             dom_report["cases"].append(row)
             print(
                 f"[replay] {spec['domain']}/{case['id']}: "
@@ -272,7 +295,7 @@ def summarize(res: dict[str, Any], cfile: str) -> dict[str, Any]:
     statuses: dict[str, int] = {}
     alarms = 0
     for p in res["properties"]:
-        if p["kind"] == "user assertion" and p["file"].endswith(cfile):
+        if is_claim(p["kind"]) and p["file"].endswith(cfile):
             statuses[p["status"]] = statuses.get(p["status"], 0) + 1
     m = ALARMS_RE.search(res["output"])
     if m:
@@ -329,6 +352,8 @@ def bench_one(
         **summ,
         "oracle": containment,
         "soundness_misses": misses,
+        "oracle_contained": sum(1 for x in containment.values() if x["contained"] is True),
+        "oracle_unchecked": sum(1 for x in containment.values() if x["contained"] is None),
     }
 
 
