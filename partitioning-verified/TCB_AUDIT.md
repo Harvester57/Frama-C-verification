@@ -39,6 +39,13 @@ Independent axiom, shim, extraction, and oracle audit for the formally verified 
 
 [`./rocq/PartitionCompCertBridge.v`](./rocq/PartitionCompCertBridge.v) (`35` Theorems, `22` Lemmas) imports `compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep}`, `compcert.common.{AST,Values,Memory,Globalenvs}`, and `compcert.lib.{Coqlib,Maps,Integers}` directly with zero manual CompCert mirrors (enforced by host test `test_no_manual_compcert_mirrors`). It proves Clight concretization preservation for every partitioned store/flow operation, bounded loop-unrolling soundness (`exec_loop_unroll_clight_sound`, `exec_loop_auto_unroll_clight_sound`), partitioned statement soundness (`exec_stmt_partitioned_sound`), WTO head soundness (`wto_loop_head_clight_sound`), zero-alarm safety and expression/assignment progress, and a concrete non-vacuity witness (`partitioned_clight_loop_nonvacuity_witness`) built over `Mem.alloc Mem.empty`.
 
+### Scope and Modeling Caveats
+
+- **Inherited statement scope:** Inherited from `EngineVerified`, `ptransfer_stmt_g` soundly over-approximates `Scall`, `Sbuiltin`, `Sswitch`, and `Sgoto` with `pout_top`.
+- **Directive-annotated statements:** `pflow_split_on_expr` and `api_p_analyze_part` (`//@ split expr;` annotations) prove well-formedness (`*_wf`), whereas the CompCert `ClightBigstep` soundness theorems target `panalyze_stmt` / `api_p_analyze`.
+- **Nested WTO components:** Single-loop WTO fixpoint soundness is proved in full (`wto_fixpoint_iter_sound`, `wto_loop_head_clight_sound`); `WtoIterator.wto_nested_component_sound` proves inflationary preservation (existing states are never dropped across nested component updates).
+- **Loop unrolling spec:** In `exec_loop_auto_unroll_clight_sound`, `spec` is an explicit argument; soundness holds for any unroll bound because residual iterations fall back to `wto_fixpoint_flow`.
+
 ### Negative Witnesses
 
 [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) (`12` Theorems, all `Closed under the global context`) carries four `WITNESS` lines matching the four `known_bugs` in [`./diff/diff_report.json`](./diff/diff_report.json) 1-to-1:
