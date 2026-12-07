@@ -129,6 +129,90 @@ Proof.
   simpl. exists (IItvList [(0, 31)]). split; [reflexivity | simpl; left; lia].
 Qed.
 
+(** Companion witnesses for the remaining #33 recursion mechanisms:
+    - address-taken caller local (copy base 3 written in callee, reverted to
+      base 1 at finalize_call);
+    - simultaneous swapped arguments [swap(n - 1, b, a)] where [a] (base 1)
+      is tainted and [b] (base 2) is untainted;
+    - withdrawn non-address-taken caller local (base 1 strongly untainted in
+      callee, restored from [pre] at finalize_call). *)
+Definition w33_swap_st : single_taint_state :=
+  mk_single_taint (z_var 1) z_bottom ss_empty false.
+Definition w33_swap_args : list (zone * deps) :=
+  [(z_var 1, mk_deps (z_var 2) z_bottom);
+   (z_var 2, mk_deps (z_var 1) z_bottom)].
+
+Theorem refute_buggy_taint_recursive_args_swap_clobbers :
+  ~ gamma_single_rel tenv
+      (ts_start_call (fun _ _ => false) 1 z_bottom w33_swap_args w33_swap_st)
+      m_zero (m_diff_at 2 0) false.
+Proof.
+  intros [Hmem _].
+  assert (Heq : m_zero 2 0 = m_diff_at 2 0 2 0).
+  { apply Hmem.
+    - lia.
+    - apply in_range_tenv_var; [right; left; reflexivity | lia].
+    - simpl. intros (s & Hs & _). discriminate.
+    - simpl. intros (s & Hs & _). discriminate. }
+  unfold m_zero, m_diff_at in Heq. simpl in Heq. discriminate.
+Qed.
+
+Theorem fixed_taint_recursive_args_swap_sound :
+  gamma_single_rel tenv
+    (ts_start_recursive_call (fun _ _ => false) 1 z_bottom [(1, 3)] w33_swap_args w33_swap_st)
+    m_zero (m_diff_at 2 0) false.
+Proof.
+  split; [| discriminate].
+  intros b p Hb Hr Hnd _. unfold m_zero, m_diff_at.
+  destruct (Z.eqb_spec b 2) as [Eb | Eb]; [destruct (Z.eqb_spec p 0) as [Ep | Ep] |];
+    simpl; try reflexivity.
+  subst b p. exfalso. apply Hnd.
+  simpl. exists (IItvList [(0, 31)]). split; [reflexivity | simpl; left; lia].
+Qed.
+
+Theorem refute_buggy_taint_recursive_addr_taken_drops_copy :
+  ~ gamma_single_rel tenv
+      (ts_finalize_call ts_empty (mk_single_taint (z_var 3) z_bottom ss_empty false))
+      m_zero (m_diff_at 1 0) false.
+Proof.
+  intros [Hmem _].
+  assert (Heq : m_zero 1 0 = m_diff_at 1 0 1 0).
+  { apply Hmem.
+    - lia.
+    - apply in_range_tenv_var; [left; reflexivity | lia].
+    - simpl. intros (s & Hs & _). discriminate.
+    - simpl. intros (s & Hs & _). discriminate. }
+  unfold m_zero, m_diff_at in Heq. simpl in Heq. discriminate.
+Qed.
+
+Theorem fixed_taint_recursive_addr_taken_restores_copy :
+  gamma_single_rel tenv
+    (ts_finalize_recursive_call [(3, 1)] [2] ts_empty
+       (mk_single_taint (z_var 3) z_bottom ss_empty false))
+    m_zero (m_diff_at 1 0) false.
+Proof.
+  split; [| discriminate].
+  intros b p Hb Hr Hnd _. unfold m_zero, m_diff_at.
+  destruct (Z.eqb_spec b 1) as [Eb | Eb]; [destruct (Z.eqb_spec p 0) as [Ep | Ep] |];
+    simpl; try reflexivity.
+  subst b p. exfalso. apply Hnd.
+  simpl. exists (IItvList [(0, 31)]). split; [reflexivity | simpl; left; lia].
+Qed.
+
+Theorem fixed_taint_recursive_withdrawal_restores_pre :
+  gamma_single_rel tenv
+    (ts_finalize_recursive_call [] [1]
+       (mk_single_taint (z_var 1) z_bottom ss_empty false) ts_empty)
+    m_zero (m_diff_at 1 0) false.
+Proof.
+  split; [| discriminate].
+  intros b p Hb Hr Hnd _. unfold m_zero, m_diff_at.
+  destruct (Z.eqb_spec b 1) as [Eb | Eb]; [destruct (Z.eqb_spec p 0) as [Ep | Ep] |];
+    simpl; try reflexivity.
+  subst b p. exfalso. apply Hnd.
+  simpl. exists (IItvList [(0, 31)]). split; [reflexivity | simpl; left; lia].
+Qed.
+
 (** ========================================================================= *)
 (** Defect 2 (#34): MemExec filter drops ACSL taint & assume_stmts            *)
 (** ========================================================================= *)

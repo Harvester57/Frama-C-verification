@@ -20,6 +20,7 @@
     WITNESS stem=choose_empty_dep_only class=bug lines=equality.ml:359-360 diff=choose_returns_empty_and_crashes_mem
     WITNESS stem=float_signed_zero_eq class=precond lines=equality_domain.ml:298-302 diff=none
     WITNESS stem=volatile_non_equality class=precond lines=equality_domain.ml:386-400 diff=none
+    WITNESS stem=recursive_subst_finalize class=bug lines=equality_domain.ml:480-515 diff=dropin_181_rec_substitution
 *)
 
 From Stdlib Require Import ZArith List Bool Lia PeanoNat.
@@ -375,4 +376,263 @@ Proof.
   inversion Hbad as [| ? ? Hc _]; subst.
   pose proof (Hc w6_five w6_vol (or_introl eq_refl) (or_intror (or_introl eq_refl))) as Heq.
   simpl in Heq. discriminate.
+Qed.
+
+(** ========================================================================= *)
+(** Entry 7: [recursive_subst_finalize] (GH #181 -- equality_domain.ml:480)   *)
+(** ========================================================================= *)
+
+(** Soundness specification for recursive [finalize_call] with reverted
+    substitution [subst] ([(copy, orig)] pairs) and [withdrawal]. *)
+Definition finalize_recursive_call_sound_spec
+    (fin : call_init_mode -> list (base_id * base_id) -> list base_id ->
+           eq_domain_state -> eq_domain_state -> eq_domain_state) : Prop :=
+  forall mode subst withdrawal pre post st_pre st_callee_in st_callee_out st_final,
+    wf_eq_domain_state pre ->
+    wf_eq_domain_state post ->
+    gamma_eq_set (eds_eqs pre) st_pre ->
+    gamma_eq_set (eds_eqs post) st_callee_out ->
+    (forall e zw,
+       (exists c, In c (eds_eqs pre) /\ In e c) ->
+       zones_disjoint (expr_deps (eds_deps pre) e) zw ->
+       cstate_agree_outside zw st_pre st_final ->
+       eval_sym_expr st_pre e = eval_sym_expr st_final e) ->
+    (forall e zw,
+       (exists c, In c (eds_eqs post) /\ In e c) ->
+       zones_disjoint (expr_deps (eds_deps post) e) zw ->
+       cstate_agree_outside zw st_callee_out st_final ->
+       eval_sym_expr st_callee_out e = eval_sym_expr st_final e) ->
+    cstate_agree_outside (eds_modified post) st_callee_in st_callee_out ->
+    Forall (fun p => 0 <= fst p /\ 0 <= snd p) subst ->
+    Forall (fun w => 0 <= w) withdrawal ->
+    (forall c o p, In (c, o) subst -> st_callee_in c p = st_pre o p) ->
+    (forall b p,
+       ~ In b (map fst subst) ->
+       ~ In b (map snd subst) ->
+       ~ In b withdrawal ->
+       st_callee_in b p = st_pre b p) ->
+    (forall c o p, In (c, o) subst -> st_final o p = st_callee_out c p) ->
+    (forall w p, In w withdrawal -> ~ In w (map snd subst) -> st_final w p = st_pre w p) ->
+    (forall b p,
+       ~ In b (map fst subst) ->
+       ~ In b (map snd subst) ->
+       ~ In b withdrawal ->
+       st_final b p = st_callee_out b p) ->
+    gamma_eq_set (eds_eqs (fin mode subst withdrawal pre post)) st_final.
+
+Theorem fixed_recursive_subst_finalize_satisfies_spec :
+  finalize_recursive_call_sound_spec eqd_finalize_recursive_call.
+Proof.
+  intros mode subst withdrawal pre post st_pre st_callee_in st_callee_out st_final
+    [Hpe [Hpd _]] [Hqe [Hqd Hqm]] Hgpre Hgpost Hframe_pre Hframe_post Hcallee Hsub Hw
+    Hin_sub Hin_oth Hout_sub Hout_w Hout_oth.
+  unfold eqd_finalize_recursive_call.
+  set (prz := z_add_all_bits (map fst subst ++ map snd subst ++ withdrawal) z_bottom).
+  set (mrev := z_add_all_bits (map fst subst) (z_revert_subst subst (eds_modified post))).
+  assert (Hwprz : wf_zone prz) by (apply z_add_all_bits_wf; exact z_bottom_wf).
+  assert (Hwmrev0 : wf_zone (z_revert_subst subst (eds_modified post)))
+    by (apply z_revert_subst_wf; exact Hqm).
+  assert (Hwmrev : wf_zone mrev) by (apply z_add_all_bits_wf; exact Hwmrev0).
+  assert (Hpost_agree : cstate_agree_outside prz st_callee_out st_final).
+  { intros b p Hnprz. symmetry. apply Hout_oth; intro Hin.
+    - apply in_map_iff in Hin as [[c o] [Hb Hin]]. simpl in Hb. subst c.
+      rewrite Forall_forall in Hsub. destruct (Hsub (b, o) Hin) as [Hb0 _].
+      apply Hnprz. apply z_add_all_bits_in; [exact z_bottom_wf | | exact Hb0].
+      apply in_or_app. left. apply in_map_iff. exists (b, o). auto.
+    - apply in_map_iff in Hin as [[c o] [Hb Hin]]. simpl in Hb. subst o.
+      rewrite Forall_forall in Hsub. destruct (Hsub (c, b) Hin) as [_ Hb0].
+      apply Hnprz. apply z_add_all_bits_in; [exact z_bottom_wf | | exact Hb0].
+      apply in_or_app. right. apply in_or_app. left. apply in_map_iff. exists (c, b). auto.
+    - rewrite Forall_forall in Hw. pose proof (Hw b Hin) as Hb0.
+      apply Hnprz. apply z_add_all_bits_in; [exact z_bottom_wf | | exact Hb0].
+      apply in_or_app. right. apply in_or_app. right. exact Hin. }
+  assert (Hpre_agree : cstate_agree_outside mrev st_pre st_final).
+  { intros b p Hnmrev.
+    destruct (existsb (Z.eqb b) (map fst subst)) eqn:Efst.
+    - exfalso. apply existsb_eqb_iff in Efst.
+      apply in_map_iff in Efst as [[c o] [Hb Hin]]. simpl in Hb. subst c.
+      rewrite Forall_forall in Hsub. destruct (Hsub (b, o) Hin) as [Hb0 _].
+      apply Hnmrev. apply z_add_all_bits_in; [exact Hwmrev0 | | exact Hb0].
+      apply in_map_iff. exists (b, o). auto.
+    - destruct (existsb (Z.eqb b) (map snd subst)) eqn:Esnd.
+      + apply existsb_eqb_iff in Esnd.
+        apply in_map_iff in Esnd as [[c o] [Hb Hin]]. simpl in Hb. subst o.
+        rewrite Forall_forall in Hsub. destruct (Hsub (c, b) Hin) as [_ Hb0].
+        rewrite (Hout_sub c b p Hin), <- (Hin_sub c b p Hin).
+        apply Hcallee. intro Hmod.
+        apply Hnmrev. apply z_add_all_bits_mono; [exact Hwmrev0 |].
+        exact (z_revert_subst_mapped subst (eds_modified post) c b p Hqm Hin Hb0 Hmod).
+      + destruct (existsb (Z.eqb b) withdrawal) eqn:Ew.
+        * apply existsb_eqb_iff in Ew. apply existsb_eqb_false in Esnd.
+          symmetry. exact (Hout_w b p Ew Esnd).
+        * apply existsb_eqb_false in Efst, Esnd, Ew.
+          rewrite (Hout_oth b p Efst Esnd Ew), <- (Hin_oth b p Efst Esnd Ew).
+          apply Hcallee. intro Hmod.
+          apply Hnmrev. apply z_add_all_bits_mono; [exact Hwmrev0 |].
+          exact (z_revert_subst_mono subst (eds_modified post) b p Hqm Hmod). }
+  assert (Hkill_post : gamma_eq_set (eqs_kill_zone (eds_deps post) prz (eds_eqs post)) st_final).
+  { unfold eqs_kill_zone. apply Forall_forall. intros c' Hc'.
+    apply eqs_filter_exprs_in in Hc' as [c [Hcs Ef]].
+    unfold gamma_eq_set in Hgpost. rewrite Forall_forall in Hgpost.
+    intros e1 e2 He1 He2.
+    apply (eq_filter_in _ c c' e1 Ef) in He1 as [He1c Hni1].
+    apply (eq_filter_in _ c c' e2 Ef) in He2 as [He2c Hni2].
+    apply negb_true_iff in Hni1, Hni2.
+    assert (Hd1 : zones_disjoint (expr_deps (eds_deps post) e1) prz)
+      by exact (z_intersects_false_disj _ _ (expr_deps_wf _ e1 Hqd) Hwprz Hni1).
+    assert (Hd2 : zones_disjoint (expr_deps (eds_deps post) e2) prz)
+      by exact (z_intersects_false_disj _ _ (expr_deps_wf _ e2 Hqd) Hwprz Hni2).
+    rewrite <- (Hframe_post e1 prz (ex_intro _ c (conj Hcs He1c)) Hd1 Hpost_agree).
+    rewrite <- (Hframe_post e2 prz (ex_intro _ c (conj Hcs He2c)) Hd2 Hpost_agree).
+    exact (Hgpost c Hcs e1 e2 He1c He2c). }
+  assert (Hkill_pre : gamma_eq_set (eqs_kill_zone (eds_deps pre) mrev (eds_eqs pre)) st_final).
+  { unfold eqs_kill_zone. apply Forall_forall. intros c' Hc'.
+    apply eqs_filter_exprs_in in Hc' as [c [Hcs Ef]].
+    unfold gamma_eq_set in Hgpre. rewrite Forall_forall in Hgpre.
+    intros e1 e2 He1 He2.
+    apply (eq_filter_in _ c c' e1 Ef) in He1 as [He1c Hni1].
+    apply (eq_filter_in _ c c' e2 Ef) in He2 as [He2c Hni2].
+    apply negb_true_iff in Hni1, Hni2.
+    assert (Hd1 : zones_disjoint (expr_deps (eds_deps pre) e1) mrev)
+      by exact (z_intersects_false_disj _ _ (expr_deps_wf _ e1 Hpd) Hwmrev Hni1).
+    assert (Hd2 : zones_disjoint (expr_deps (eds_deps pre) e2) mrev)
+      by exact (z_intersects_false_disj _ _ (expr_deps_wf _ e2 Hpd) Hwmrev Hni2).
+    rewrite <- (Hframe_pre e1 mrev (ex_intro _ c (conj Hcs He1c)) Hd1 Hpre_agree).
+    rewrite <- (Hframe_pre e2 mrev (ex_intro _ c (conj Hcs He2c)) Hd2 Hpre_agree).
+    exact (Hgpre c Hcs e1 e2 He1c He2c). }
+  destruct mode; simpl; [exact Hkill_post | |];
+    apply eqs_union_sound; try exact (eqs_kill_zone_wf _ _ _ Hpe);
+      try exact (eqs_kill_zone_wf _ _ _ Hqe); assumption.
+Qed.
+
+(** Concrete witness for GH #181 ([new_rec_substitution.c]):
+    - base 1 = formal [a] (address-taken, renamed to copy base 3)
+    - base 2 = formal [b] (withdrawn, not modified)
+    - caller [pre] has [{a = b}] with [a = 1, b = 1];
+    - callee writes [*p = 99] into copy base 3, so [eds_modified post] has
+      base 3 only;
+    - on return [st_final] has [a = 99, b = 1];
+    - upstream ignores [subst = [(3, 1)]] and preserves [{a = b}], unsoundly
+      asserting [99 = 1]. *)
+Definition w7_a : sym_expr := ELVar 1 (TyInt 32 true) false.
+Definition w7_b : sym_expr := ELVar 2 (TyInt 32 true) false.
+Definition w7_z_a : zone := z_inject 1 (IItvList [(0, 31)]).
+Definition w7_z_b : zone := z_inject 2 (IItvList [(0, 31)]).
+Definition w7_z_copy : zone := z_inject 3 (IItvList [(0, 31)]).
+Definition w7_dm : dep_map := dep_add w7_a w7_z_a (dep_add w7_b w7_z_b []).
+Definition w7_pre : eq_domain_state :=
+  mk_eq_domain_state (eqs_unite w7_a w7_b eqs_empty) w7_dm z_bottom.
+Definition w7_post : eq_domain_state :=
+  mk_eq_domain_state eqs_empty [] w7_z_copy.
+
+Definition w7_st_pre : cstate :=
+  fun b ofs =>
+    if (b =? 1) && (ofs =? 0) then Some (CVInt 1 32 true)
+    else if (b =? 2) && (ofs =? 0) then Some (CVInt 1 32 true)
+    else None.
+
+Definition w7_st_callee_in : cstate :=
+  fun b ofs =>
+    if (b =? 3) && (ofs =? 0) then Some (CVInt 1 32 true)
+    else None.
+
+Definition w7_st_callee_out : cstate :=
+  fun b ofs =>
+    if (b =? 3) && (ofs =? 0) then Some (CVInt 99 32 true)
+    else None.
+
+Definition w7_st_final : cstate :=
+  fun b ofs =>
+    if (b =? 1) && (ofs =? 0) then Some (CVInt 99 32 true)
+    else if (b =? 2) && (ofs =? 0) then Some (CVInt 1 32 true)
+    else None.
+
+Theorem refute_recursive_subst_finalize :
+  ~ finalize_recursive_call_sound_spec eqd_finalize_recursive_call_upstream.
+Proof.
+  intro Hspec.
+  assert (Hwza : wf_zone w7_z_a).
+  { apply z_inject_wf; [lia |]. split; [discriminate | simpl; split; [lia | exact I]]. }
+  assert (Hwzb : wf_zone w7_z_b).
+  { apply z_inject_wf; [lia |]. split; [discriminate | simpl; split; [lia | exact I]]. }
+  assert (Hwzc : wf_zone w7_z_copy).
+  { apply z_inject_wf; [lia |]. split; [discriminate | simpl; split; [lia | exact I]]. }
+  assert (Hwf_pre : wf_eq_domain_state w7_pre).
+  { split; [exact (eqs_unite_wf w7_a w7_b eqs_empty eqs_empty_wf) |].
+    split; [apply dep_add_wf; [exact Hwza | apply dep_add_wf; [exact Hwzb | constructor]]
+           | exact z_bottom_wf]. }
+  assert (Hwf_post : wf_eq_domain_state w7_post).
+  { split; [exact eqs_empty_wf | split; [constructor | exact Hwzc]]. }
+  assert (Hgs_pre : gamma_eq_set (eds_eqs w7_pre) w7_st_pre).
+  { apply eqs_unite_sound; [exact eqs_empty_wf | reflexivity | exact (eqs_empty_sound w7_st_pre)]. }
+  assert (Hframe_pre : forall e zw,
+    (exists c, In c (eds_eqs w7_pre) /\ In e c) ->
+    zones_disjoint (expr_deps (eds_deps w7_pre) e) zw ->
+    cstate_agree_outside zw w7_st_pre w7_st_final ->
+    eval_sym_expr w7_st_pre e = eval_sym_expr w7_st_final e).
+  { intros e zw [c [Hcs Hec]] Hdisj Hag.
+    simpl in Hcs. destruct Hcs as [Hc | []]; subst c.
+    simpl in Hec. destruct Hec as [He | [He | []]]; subst e.
+    - simpl. apply Hag. intro Hz. apply (Hdisj 1 0); [| exact Hz].
+      simpl. exists (IItvList [(0, 31)]). split; [reflexivity | simpl; left; lia].
+    - reflexivity. }
+  assert (Hframe_post : forall e zw,
+    (exists c, In c (eds_eqs w7_post) /\ In e c) ->
+    zones_disjoint (expr_deps (eds_deps w7_post) e) zw ->
+    cstate_agree_outside zw w7_st_callee_out w7_st_final ->
+    eval_sym_expr w7_st_callee_out e = eval_sym_expr w7_st_final e).
+  { intros e zw [c [Hcs _]]. simpl in Hcs. contradiction. }
+  assert (Hcallee : cstate_agree_outside (eds_modified w7_post) w7_st_callee_in w7_st_callee_out).
+  { intros b p Hn. unfold w7_st_callee_in, w7_st_callee_out.
+    destruct (Z.eqb_spec b 3) as [Eb | Eb]; [destruct (Z.eqb_spec p 0) as [Ep | Ep] |];
+      simpl; try reflexivity.
+    subst b p. exfalso. apply Hn. simpl.
+    exists (IItvList [(0, 31)]). split; [reflexivity | simpl; left; lia]. }
+  assert (Hsub : Forall (fun p => 0 <= fst p /\ 0 <= snd p) [(3, 1)]).
+  { constructor; [simpl; lia | constructor]. }
+  assert (Hw : Forall (fun w => 0 <= w) [2]).
+  { constructor; [lia | constructor]. }
+  pose proof (Hspec CallISFormals [(3, 1)] [2] w7_pre w7_post
+                w7_st_pre w7_st_callee_in w7_st_callee_out w7_st_final
+                Hwf_pre Hwf_post Hgs_pre (eqs_empty_sound w7_st_callee_out)
+                Hframe_pre Hframe_post Hcallee Hsub Hw) as Hbad.
+  assert (Hrun : gamma_eq_set (eds_eqs (eqd_finalize_recursive_call_upstream CallISFormals [(3, 1)] [2] w7_pre w7_post)) w7_st_final).
+  { apply Hbad.
+    - intros c o p Hin. simpl in Hin. destruct Hin as [Heq | []]. inversion Heq; subst.
+      unfold w7_st_callee_in, w7_st_pre. destruct (Z.eqb_spec p 0); reflexivity.
+    - intros b p Hnf Hns Hnw. simpl in Hnf, Hns, Hnw.
+      unfold w7_st_callee_in, w7_st_pre.
+      destruct (Z.eqb_spec b 3); [exfalso; apply Hnf; left; congruence |].
+      destruct (Z.eqb_spec b 1); [exfalso; apply Hns; left; congruence |].
+      destruct (Z.eqb_spec b 2); [exfalso; apply Hnw; left; congruence |].
+      reflexivity.
+    - intros c o p Hin. simpl in Hin. destruct Hin as [Heq | []]. inversion Heq; subst.
+      unfold w7_st_final, w7_st_callee_out. destruct (Z.eqb_spec p 0); reflexivity.
+    - intros w p Hin _. simpl in Hin. destruct Hin as [Heq | []]; subst w.
+      unfold w7_st_final, w7_st_pre. destruct (Z.eqb_spec p 0); reflexivity.
+    - intros b p Hnf Hns Hnw. simpl in Hnf, Hns, Hnw.
+      unfold w7_st_final, w7_st_callee_out.
+      destruct (Z.eqb_spec b 3); [exfalso; apply Hnf; left; congruence |].
+      destruct (Z.eqb_spec b 1); [exfalso; apply Hns; left; congruence |].
+      destruct (Z.eqb_spec b 2); [exfalso; apply Hnw; left; congruence |].
+      reflexivity. }
+  simpl in Hrun.
+  inversion Hrun as [| ? ? Hc _]; subst.
+  pose proof (Hc w7_a w7_b (or_introl eq_refl) (or_intror (or_introl eq_refl))) as Heq.
+  simpl in Heq. discriminate.
+Qed.
+
+(** Companion witness: even when BOTH [a] and [b] are address-taken
+    ([withdrawal = []], [subst = [(3, 1); (4, 2)]]), verified
+    [eqd_finalize_recursive_call] kills [{a = b}] across all modes, whereas
+    [eqd_finalize_recursive_call_upstream] preserves the stale class. *)
+Theorem companion_recursive_subst_finalize_both_addr_taken :
+  eqs_contains w7_a
+    (eds_eqs (eqd_finalize_recursive_call_upstream CallISFormals [(3, 1); (4, 2)] [] w7_pre w7_post)) = true /\
+  eqs_contains w7_a
+    (eds_eqs (eqd_finalize_recursive_call CallISFormals [(3, 1); (4, 2)] [] w7_pre w7_post)) = false /\
+  eqs_contains w7_a
+    (eds_eqs (eqd_finalize_recursive_call CallISEmpty [(3, 1); (4, 2)] [] w7_pre w7_post)) = false.
+Proof.
+  repeat split; reflexivity.
 Qed.

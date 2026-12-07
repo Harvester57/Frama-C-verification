@@ -27,21 +27,21 @@ Rocq `9.2.0` (the report records "The Rocq Prover, version 9.2"), Flocq `4.2.2`,
 | :--- | ---: | ---: | ---: | :--- |
 | [`./rocq/EqTypes.v`](./rocq/EqTypes.v) | 893 | 8 | 20 | Symbolic expressions, total order, bit-level `cval`, dependency footprints, frame theorem, partition invariants |
 | [`./rocq/EqPartition.v`](./rocq/EqPartition.v) | 2,024 | 66 | 48 | Equivalence classes (`eq_class`) and canonical partitions (`eq_set`), lattice laws, zone invalidation |
-| [`./rocq/EqDomain.v`](./rocq/EqDomain.v) | 1,204 | 40 | 20 | Equality domain operations, transfer functions, call/scope lifecycle, and 4 `_upstream` bug models |
-| [`./rocq/EqApi.v`](./rocq/EqApi.v) | 444 | 36 | 0 | Exported non-dependent `EQUALITY_CORE` API (80 `api_*` values) and soundness theorems |
+| [`./rocq/EqDomain.v`](./rocq/EqDomain.v) | 1,583 | 46 | 29 | Equality domain operations, transfer functions, call/scope/recursion lifecycle, `relate`, and 5 `_upstream` bug models |
+| [`./rocq/EqApi.v`](./rocq/EqApi.v) | 506 | 39 | 0 | Exported non-dependent `EQUALITY_CORE` API (84 `api_*` values) and soundness theorems |
 | [`./rocq/EqCompCertBridge.v`](./rocq/EqCompCertBridge.v) | 1,741 | 41 | 38 | Direct CompCert `3.18` `Clight` / `ClightBigstep` bridge |
-| [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 378 | 14 | 0 | 6 catalogued negative witnesses (4 live bugs, 2 preconditions) |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 476 | 0 | 0 | Assumption audit and OCaml extraction directives |
+| [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 638 | 17 | 0 | 7 catalogued negative witnesses (5 live bugs, 2 preconditions) |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 492 | 0 | 0 | Assumption audit and OCaml extraction directives |
 
-Total: `7,160` lines, `205` Theorems, `126` Lemmas, `331` proved statements, `0` `Admitted`.
+Total: `7,877` lines, `217` Theorems, `135` Lemmas, `352` proved statements, `0` `Admitted`.
 
 ### 1.4 Axiom partition
 
-All `205` theorems are audited; `unexpected_axioms` is empty.
+All `217` theorems are audited; `unexpected_axioms` is empty.
 
 | Class | Count | Where |
 | :--- | ---: | :--- |
-| Closed under the global context | `173` | Every theorem of `EqTypes.v` (`8`), `EqPartition.v` (`66`), `EqDomain.v` (`40`), `EqApi.v` (`36`), `NegativeWitnesses.v` (`14`), and `9` bridge theorems |
+| Closed under the global context | `185` | Every theorem of `EqTypes.v` (`8`), `EqPartition.v` (`66`), `EqDomain.v` (`46`), `EqApi.v` (`39`), `NegativeWitnesses.v` (`17`), and `9` bridge theorems |
 | The 4 standard `Stdlib.Reals` axioms only | `20` | Bridge theorems over `Floats`, `Cop.sem_cmp`, `Mem.store` / `Mem.load`, and `Clight.eval_expr` |
 | Those 4 axioms plus CompCert's two `Events` parameters | `12` | Bridge theorems over `ClightBigstep.exec_stmt` (`bridge_sassign_sound`, `bridge_stmt_*`, `bridge_example1_transitive_eq`, `bridge_example2_memory_sassign`) |
 
@@ -53,14 +53,14 @@ The 4 axioms are `ClassicalDedekindReals.sig_forall_dec`, `ClassicalDedekindReal
 
 ### 1.6 Negative witnesses
 
-6 entries and `14` closed theorems. The class of an entry is one field of a `WITNESS` line, read by `verify.sh`:
+7 entries and `17` closed theorems. The class of an entry is one field of a `WITNESS` line, read by `verify.sh`:
 
 | Class | Entries |
 | :--- | :--- |
-| `bug` (confirmed live by the differential probe) | `bug_stale_addrof_kill` (`live_addr_index_stale`), `bug_recursive_unscope_diff` (`live_rec_unscope_modified_zone`), `bug_union_partition_corrupt` (`union_breaks_partition_invariant`), `bug_choose_empty_dep_only` (`choose_returns_empty_and_crashes_mem`) |
+| `bug` (confirmed live) | `bug_stale_addrof_kill` (`live_addr_index_stale`), `bug_recursive_unscope_diff` (`live_rec_unscope_modified_zone`), `bug_union_partition_corrupt` (`union_breaks_partition_invariant`), `bug_choose_empty_dep_only` (`choose_returns_empty_and_crashes_mem`), `bug_recursive_subst_finalize` (`dropin_181_rec_substitution`, GH #181) |
 | `precond` (model-level soundness preconditions) | `precond_float_signed_zero_eq` (IEEE-754 `+0.0 == -0.0` bit-level separation), `precond_volatile_non_equality` (volatile lvalue/expression guard) |
 
-A refutation is a statement about the transcription of the upstream code in the model (`eqd_kill_zone_upstream`, `eqd_leave_scope_upstream`, `eqd_finalize_call_upstream`, `eqs_union_upstream`, `eqs_choose_upstream`). That the transcription is faithful is trusted, supported for all four `bug` entries by live reproduction on Frama-C `34.0~beta` and by Part E of the differential probe.
+A refutation is a statement about the transcription of the upstream code in the model (`eqd_kill_zone_upstream`, `eqd_leave_scope_upstream`, `eqd_finalize_call_upstream`, `eqd_finalize_recursive_call_upstream`, `eqs_union_upstream`, `eqs_choose_upstream`). That the transcription is faithful is trusted, supported for all five `bug` entries by live reproduction on Frama-C `34.0~beta`.
 
 ---
 
@@ -68,7 +68,7 @@ A refutation is a statement about the transcription of the upstream code in the 
 
 ### 2.1 Extraction
 
-[`./rocq/Extract.v`](./rocq/Extract.v) extracts exactly the `80` `EqApi.api_*` values to [`./rocq/extracted/equality_core_rocq.ml`](./rocq/extracted/equality_core_rocq.ml) (`2,013` lines) and its `.mli` (`598` lines). Gate 4 and the test suite check the hygiene properties and that a fresh extraction is byte-identical to the committed files.
+[`./rocq/Extract.v`](./rocq/Extract.v) extracts exactly the `84` `EqApi.api_*` values to [`./rocq/extracted/equality_core_rocq.ml`](./rocq/extracted/equality_core_rocq.ml) (`2,129` lines) and its `.mli` (`638` lines). Gate 4 and the test suite check the hygiene properties and that a fresh extraction is byte-identical to the committed files.
 
 ### 2.2 Shim
 

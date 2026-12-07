@@ -3,7 +3,7 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 40.183,
+  "build_time_seconds": 47.929,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_axioms_core": true,
@@ -11,9 +11,9 @@
   "zero_assert_false": true,
   "zero_physical_equality": true,
   "zero_mutable_refs": true,
-  "exported_operations_count": 87,
-  "assumptions_checked": 150,
-  "closed_under_global_context_count": 132,
+  "exported_operations_count": 93,
+  "assumptions_checked": 170,
+  "closed_under_global_context_count": 152,
   "stdlib_reals_only_count": 18,
   "allowed_stdlib_reals_axioms": [
     "ClassicalDedekindReals.sig_forall_dec",
@@ -22,41 +22,41 @@
     "FunctionalExtensionality.functional_extensionality_dep"
   ],
   "unexpected_axioms": [],
-  "theorem_count": 150,
-  "lemma_count": 65,
-  "total_proved_statements": 215,
+  "theorem_count": 170,
+  "lemma_count": 82,
+  "total_proved_statements": 252,
   "theorems_by_file": {
     "TaintTypes.v": 31,
     "TaintState.v": 45,
-    "TaintDomain.v": 25,
-    "TaintApi.v": 8,
+    "TaintDomain.v": 37,
+    "TaintApi.v": 11,
     "TaintCompCertBridge.v": 25,
-    "NegativeWitnesses.v": 16,
+    "NegativeWitnesses.v": 21,
     "Extract.v": 0
   },
   "lemmas_by_file": {
     "TaintTypes.v": 16,
     "TaintState.v": 12,
-    "TaintDomain.v": 1,
+    "TaintDomain.v": 18,
     "TaintApi.v": 0,
     "TaintCompCertBridge.v": 33,
     "NegativeWitnesses.v": 3,
     "Extract.v": 0
   },
-  "rocq_loc_total": 5287,
+  "rocq_loc_total": 6373,
   "rocq_loc_by_file": {
     "TaintTypes.v": 595,
     "TaintState.v": 1145,
-    "TaintDomain.v": 880,
-    "TaintApi.v": 326,
+    "TaintDomain.v": 1756,
+    "TaintApi.v": 426,
     "TaintCompCertBridge.v": 1645,
-    "NegativeWitnesses.v": 337,
-    "Extract.v": 359
+    "NegativeWitnesses.v": 421,
+    "Extract.v": 385
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/taint_core_rocq.ml": 2587,
-    "extracted/taint_core_rocq.mli": 910
+    "extracted/taint_core_rocq.ml": 2738,
+    "extracted/taint_core_rocq.mli": 963
   },
   "negative_witnesses": {
     "bug_taint_recursive_unscope_drops_caller_taint": "refuted",

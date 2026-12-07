@@ -27,7 +27,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.23,
+              "seconds": 0.229,
               "user_assertions": [
                 {
                   "line": "21",
@@ -41,7 +41,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.218,
+              "seconds": 0.233,
               "user_assertions": [
                 {
                   "line": "21",
@@ -70,7 +70,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.226,
+              "seconds": 0.237,
               "user_assertions": [
                 {
                   "line": "21",
@@ -84,7 +84,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.226,
+              "seconds": 0.229,
               "user_assertions": [
                 {
                   "line": "21",
@@ -113,7 +113,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.234,
+              "seconds": 0.225,
               "user_assertions": [
                 {
                   "line": "20",
@@ -127,7 +127,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.222,
+              "seconds": 0.226,
               "user_assertions": [
                 {
                   "line": "20",
@@ -156,7 +156,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.221,
+              "seconds": 0.224,
               "user_assertions": [
                 {
                   "line": "20",
@@ -175,7 +175,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.224,
+              "seconds": 0.231,
               "user_assertions": [
                 {
                   "line": "20",
@@ -213,7 +213,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.22,
+              "seconds": 0.226,
               "user_assertions": [
                 {
                   "line": "25",
@@ -227,7 +227,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.217,
+              "seconds": 0.223,
               "user_assertions": [
                 {
                   "line": "25",
@@ -256,7 +256,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.222,
+              "seconds": 0.225,
               "user_assertions": [
                 {
                   "line": "33",
@@ -270,7 +270,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.217,
+              "seconds": 0.232,
               "user_assertions": [
                 {
                   "line": "33",
@@ -301,7 +301,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.237,
+              "seconds": 0.226,
               "user_assertions": [
                 {
                   "line": "28",
@@ -315,7 +315,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.23,
+              "seconds": 0.228,
               "user_assertions": [
                 {
                   "line": "28",
@@ -344,7 +344,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.192,
+              "seconds": 0.202,
               "user_assertions": [
                 {
                   "line": "36",
@@ -358,7 +358,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.196,
+              "seconds": 0.198,
               "user_assertions": [
                 {
                   "line": "36",
@@ -389,7 +389,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.222,
+              "seconds": 0.239,
               "user_assertions": [
                 {
                   "line": "24",
@@ -403,7 +403,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.219,
+              "seconds": 0.225,
               "user_assertions": [
                 {
                   "line": "24",
@@ -432,7 +432,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.225,
+              "seconds": 0.231,
               "user_assertions": [
                 {
                   "line": "24",
@@ -446,7 +446,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.23,
+              "seconds": 0.229,
               "user_assertions": [
                 {
                   "line": "24",
@@ -484,7 +484,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.193,
+              "seconds": 0.198,
               "user_assertions": [
                 {
                   "line": "14",
@@ -508,7 +508,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.203,
+              "seconds": 0.199,
               "user_assertions": [
                 {
                   "line": "14",
@@ -549,7 +549,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.196,
+              "seconds": 0.221,
               "user_assertions": [
                 {
                   "line": "10",
@@ -568,7 +568,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.19,
+              "seconds": 0.21,
               "user_assertions": [
                 {
                   "line": "10",
@@ -603,7 +603,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.198,
+              "seconds": 0.248,
               "user_assertions": [
                 {
                   "line": "13",
@@ -622,7 +622,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.203,
+              "seconds": 0.233,
               "user_assertions": [
                 {
                   "line": "13",
@@ -664,7 +664,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.228,
+              "seconds": 0.235,
               "user_assertions": [
                 {
                   "line": "25",
@@ -683,7 +683,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.225,
+              "seconds": 0.239,
               "user_assertions": [
                 {
                   "line": "25",
@@ -718,7 +718,7 @@
             "native": {
               "exit": 125,
               "crash": true,
-              "seconds": 0.218,
+              "seconds": 0.247,
               "user_assertions": [],
               "expectations_met": true,
               "failures": []
@@ -726,7 +726,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.221,
+              "seconds": 0.236,
               "user_assertions": [
                 {
                   "line": "24",
@@ -763,7 +763,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.251,
+              "seconds": 0.293,
               "user_assertions": [
                 {
                   "line": "28",
@@ -777,7 +777,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.243,
+              "seconds": 0.316,
               "user_assertions": [
                 {
                   "line": "28",
@@ -806,7 +806,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.228,
+              "seconds": 0.284,
               "user_assertions": [
                 {
                   "line": "30",
@@ -825,7 +825,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.222,
+              "seconds": 0.32,
               "user_assertions": [
                 {
                   "line": "30",
@@ -860,7 +860,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.221,
+              "seconds": 0.278,
               "user_assertions": [
                 {
                   "line": "30",
@@ -874,7 +874,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.222,
+              "seconds": 0.3,
               "user_assertions": [
                 {
                   "line": "30",
@@ -903,7 +903,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.192,
+              "seconds": 0.239,
               "user_assertions": [
                 {
                   "line": "22",
@@ -917,7 +917,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.188,
+              "seconds": 0.231,
               "user_assertions": [
                 {
                   "line": "22",
@@ -948,7 +948,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.19,
+              "seconds": 0.354,
               "user_assertions": [
                 {
                   "line": "22",
@@ -962,7 +962,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.188,
+              "seconds": 0.257,
               "user_assertions": [
                 {
                   "line": "22",
@@ -993,7 +993,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.23,
+              "seconds": 0.296,
               "user_assertions": [
                 {
                   "line": "19",
@@ -1007,7 +1007,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.227,
+              "seconds": 0.25,
               "user_assertions": [
                 {
                   "line": "19",
@@ -1038,7 +1038,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.192,
+              "seconds": 0.204,
               "user_assertions": [
                 {
                   "line": "17",
@@ -1057,7 +1057,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.19,
+              "seconds": 0.2,
               "user_assertions": [
                 {
                   "line": "17",
@@ -1095,7 +1095,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.196,
+              "seconds": 0.205,
               "user_assertions": [
                 {
                   "line": "17",
@@ -1114,7 +1114,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.197,
+              "seconds": 0.196,
               "user_assertions": [
                 {
                   "line": "17",
@@ -1159,7 +1159,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.192,
+              "seconds": 0.221,
               "user_assertions": [
                 {
                   "line": "35",
@@ -1178,7 +1178,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.193,
+              "seconds": 0.212,
               "user_assertions": [
                 {
                   "line": "35",
@@ -1215,7 +1215,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.191,
+              "seconds": 0.203,
               "user_assertions": [
                 {
                   "line": "35",
@@ -1234,7 +1234,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.19,
+              "seconds": 0.205,
               "user_assertions": [
                 {
                   "line": "35",
@@ -1271,7 +1271,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.196,
+              "seconds": 0.206,
               "user_assertions": [
                 {
                   "line": "43",
@@ -1290,7 +1290,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.193,
+              "seconds": 0.199,
               "user_assertions": [
                 {
                   "line": "43",
@@ -1327,7 +1327,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.191,
+              "seconds": 0.21,
               "user_assertions": [
                 {
                   "line": "43",
@@ -1346,7 +1346,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.191,
+              "seconds": 0.202,
               "user_assertions": [
                 {
                   "line": "43",
@@ -1383,7 +1383,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.196,
+              "seconds": 0.205,
               "user_assertions": [
                 {
                   "line": "44",
@@ -1412,7 +1412,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.192,
+              "seconds": 0.201,
               "user_assertions": [
                 {
                   "line": "44",
@@ -1461,7 +1461,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.196,
+              "seconds": 0.206,
               "user_assertions": [
                 {
                   "line": "44",
@@ -1490,7 +1490,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.193,
+              "seconds": 0.197,
               "user_assertions": [
                 {
                   "line": "44",
@@ -1539,7 +1539,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.197,
+              "seconds": 0.205,
               "user_assertions": [
                 {
                   "line": "44",
@@ -1568,7 +1568,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.192,
+              "seconds": 0.202,
               "user_assertions": [
                 {
                   "line": "44",
@@ -1617,7 +1617,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.194,
+              "seconds": 0.211,
               "user_assertions": [
                 {
                   "line": "44",
@@ -1646,7 +1646,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.192,
+              "seconds": 0.207,
               "user_assertions": [
                 {
                   "line": "44",
@@ -1695,7 +1695,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.194,
+              "seconds": 0.22,
               "user_assertions": [
                 {
                   "line": "28",
@@ -1719,7 +1719,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.19,
+              "seconds": 0.199,
               "user_assertions": [
                 {
                   "line": "28",
@@ -1763,7 +1763,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.189,
+              "seconds": 0.198,
               "user_assertions": [
                 {
                   "line": "28",
@@ -1787,7 +1787,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.191,
+              "seconds": 0.193,
               "user_assertions": [
                 {
                   "line": "28",
@@ -1831,7 +1831,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.201,
+              "seconds": 0.202,
               "user_assertions": [
                 {
                   "line": "28",
@@ -1855,7 +1855,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.194,
+              "seconds": 0.195,
               "user_assertions": [
                 {
                   "line": "28",
@@ -1898,7 +1898,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.193,
+              "seconds": 0.203,
               "user_assertions": [
                 {
                   "line": "28",
@@ -1922,7 +1922,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.207,
+              "seconds": 0.203,
               "user_assertions": [
                 {
                   "line": "28",
@@ -1966,7 +1966,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.194,
+              "seconds": 0.21,
               "user_assertions": [
                 {
                   "line": "34",
@@ -1985,7 +1985,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.191,
+              "seconds": 0.194,
               "user_assertions": [
                 {
                   "line": "34",
@@ -2022,7 +2022,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.192,
+              "seconds": 0.203,
               "user_assertions": [
                 {
                   "line": "34",
@@ -2041,7 +2041,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.192,
+              "seconds": 0.196,
               "user_assertions": [
                 {
                   "line": "34",
@@ -2078,7 +2078,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.199,
+              "seconds": 0.205,
               "user_assertions": [
                 {
                   "line": "30",
@@ -2097,7 +2097,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.191,
+              "seconds": 0.194,
               "user_assertions": [
                 {
                   "line": "30",
@@ -2134,7 +2134,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.196,
+              "seconds": 0.204,
               "user_assertions": [
                 {
                   "line": "30",
@@ -2190,7 +2190,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.193,
+              "seconds": 0.202,
               "user_assertions": [
                 {
                   "line": "32",
@@ -2209,7 +2209,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.195,
+              "seconds": 0.202,
               "user_assertions": [
                 {
                   "line": "32",
@@ -2246,7 +2246,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.193,
+              "seconds": 0.228,
               "user_assertions": [
                 {
                   "line": "32",
@@ -2265,7 +2265,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.19,
+              "seconds": 0.202,
               "user_assertions": [
                 {
                   "line": "32",
@@ -2302,7 +2302,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.195,
+              "seconds": 0.212,
               "user_assertions": [
                 {
                   "line": "30",
@@ -2321,7 +2321,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.19,
+              "seconds": 0.221,
               "user_assertions": [
                 {
                   "line": "30",
@@ -2358,7 +2358,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.192,
+              "seconds": 0.254,
               "user_assertions": [
                 {
                   "line": "30",
@@ -2377,7 +2377,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.191,
+              "seconds": 0.269,
               "user_assertions": [
                 {
                   "line": "30",
@@ -2414,7 +2414,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.192,
+              "seconds": 0.24,
               "user_assertions": [
                 {
                   "line": "24",
@@ -2433,7 +2433,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.191,
+              "seconds": 0.242,
               "user_assertions": [
                 {
                   "line": "24",
@@ -2470,7 +2470,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.189,
+              "seconds": 0.24,
               "user_assertions": [
                 {
                   "line": "24",
@@ -2489,7 +2489,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.193,
+              "seconds": 0.251,
               "user_assertions": [
                 {
                   "line": "24",
@@ -2526,7 +2526,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.218,
+              "seconds": 0.284,
               "user_assertions": [
                 {
                   "line": "21",
@@ -2550,7 +2550,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.226,
+              "seconds": 0.254,
               "user_assertions": [
                 {
                   "line": "21",
@@ -2593,7 +2593,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.22,
+              "seconds": 0.307,
               "user_assertions": [
                 {
                   "line": "21",
@@ -2617,7 +2617,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.226,
+              "seconds": 0.283,
               "user_assertions": [
                 {
                   "line": "21",
@@ -2660,7 +2660,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.216,
+              "seconds": 0.228,
               "user_assertions": [
                 {
                   "line": "21",
@@ -2684,7 +2684,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.223,
+              "seconds": 0.227,
               "user_assertions": [
                 {
                   "line": "21",
@@ -2727,7 +2727,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.223,
+              "seconds": 0.23,
               "user_assertions": [
                 {
                   "line": "20",
@@ -2751,7 +2751,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.221,
+              "seconds": 0.231,
               "user_assertions": [
                 {
                   "line": "20",
@@ -2794,7 +2794,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.229,
+              "seconds": 0.228,
               "user_assertions": [
                 {
                   "line": "20",
@@ -2818,7 +2818,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.223,
+              "seconds": 0.225,
               "user_assertions": [
                 {
                   "line": "20",
@@ -2861,7 +2861,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.225,
+              "seconds": 0.246,
               "user_assertions": [
                 {
                   "line": "20",
@@ -2885,7 +2885,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.216,
+              "seconds": 0.234,
               "user_assertions": [
                 {
                   "line": "20",
@@ -2928,7 +2928,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.19,
+              "seconds": 0.219,
               "user_assertions": [
                 {
                   "line": "27",
@@ -2947,7 +2947,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.19,
+              "seconds": 0.245,
               "user_assertions": [
                 {
                   "line": "27",
@@ -2984,7 +2984,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.198,
+              "seconds": 0.238,
               "user_assertions": [
                 {
                   "line": "27",
@@ -3003,7 +3003,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.188,
+              "seconds": 0.239,
               "user_assertions": [
                 {
                   "line": "27",
@@ -3040,7 +3040,7 @@
             "native": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.19,
+              "seconds": 0.267,
               "user_assertions": [
                 {
                   "line": "27",
@@ -3059,7 +3059,7 @@
             "verified": {
               "exit": 0,
               "crash": false,
-              "seconds": 0.192,
+              "seconds": 0.24,
               "user_assertions": [
                 {
                   "line": "27",
@@ -3126,18 +3126,18 @@
         "config": "cvalue",
         "exit": 0,
         "crash": false,
-        "median_seconds": 0.4123,
+        "median_seconds": 0.4601,
         "all_seconds": [
-          0.4193,
-          0.4292,
-          0.4069,
-          0.4055,
-          0.4123
+          0.4601,
+          0.6616,
+          0.4274,
+          0.5117,
+          0.4162
         ],
         "gc": {
-          "minor_words": 69448293,
-          "promoted_words": 5024668,
-          "major_words": 7501630,
+          "minor_words": 69448295,
+          "promoted_words": 5024660,
+          "major_words": 7501622,
           "minor_collections": 270,
           "major_collections": 9,
           "compactions": 0,
@@ -3182,18 +3182,18 @@
         "config": "cvalue",
         "exit": 0,
         "crash": false,
-        "median_seconds": 0.3221,
+        "median_seconds": 0.3392,
         "all_seconds": [
-          0.3211,
-          0.3187,
-          0.3236,
-          0.3221,
-          0.3262
+          0.3354,
+          0.3547,
+          0.3823,
+          0.3392,
+          0.3343
         ],
         "gc": {
           "minor_words": 46904531,
-          "promoted_words": 4335229,
-          "major_words": 6537572,
+          "promoted_words": 4335193,
+          "major_words": 6537536,
           "minor_collections": 184,
           "major_collections": 9,
           "compactions": 0,
@@ -3238,18 +3238,18 @@
         "config": "cvalue",
         "exit": 0,
         "crash": false,
-        "median_seconds": 0.3661,
+        "median_seconds": 0.3691,
         "all_seconds": [
-          0.3692,
-          0.3621,
-          0.3662,
-          0.3661,
-          0.3641
+          0.3717,
+          0.3685,
+          0.4523,
+          0.3691,
+          0.363
         ],
         "gc": {
-          "minor_words": 58438503,
-          "promoted_words": 4630642,
-          "major_words": 6890391,
+          "minor_words": 58438484,
+          "promoted_words": 4630517,
+          "major_words": 6890250,
           "minor_collections": 228,
           "major_collections": 9,
           "compactions": 0,
@@ -3299,16 +3299,16 @@
         "config": "cvalue",
         "exit": 0,
         "crash": false,
-        "median_seconds": 0.3117,
+        "median_seconds": 0.9541,
         "all_seconds": [
-          0.3049,
-          0.3144,
-          0.3158,
-          0.3087,
-          0.3117
+          0.3577,
+          0.3272,
+          0.9545,
+          1.1257,
+          0.9541
         ],
         "gc": {
-          "minor_words": 44807139,
+          "minor_words": 44807137,
           "promoted_words": 4259830,
           "major_words": 6403204,
           "minor_collections": 176,
@@ -3360,18 +3360,18 @@
         "config": "cvalue",
         "exit": 0,
         "crash": false,
-        "median_seconds": 0.3541,
+        "median_seconds": 0.3678,
         "all_seconds": [
-          0.3541,
-          0.3534,
-          0.3491,
-          0.3739,
-          0.3551
+          0.3756,
+          0.3678,
+          0.3622,
+          0.3784,
+          0.3497
         ],
         "gc": {
-          "minor_words": 57914058,
-          "promoted_words": 4591354,
-          "major_words": 6835897,
+          "minor_words": 57914056,
+          "promoted_words": 4591362,
+          "major_words": 6835905,
           "minor_collections": 226,
           "major_collections": 9,
           "compactions": 0,
@@ -3421,18 +3421,18 @@
         "config": "cvalue",
         "exit": 0,
         "crash": false,
-        "median_seconds": 0.3256,
+        "median_seconds": 0.331,
         "all_seconds": [
-          0.3269,
-          0.3217,
-          0.3289,
-          0.3256,
-          0.322
+          0.3344,
+          0.3194,
+          0.331,
+          0.3225,
+          0.3373
         ],
         "gc": {
           "minor_words": 47166270,
-          "promoted_words": 4407377,
-          "major_words": 6630397,
+          "promoted_words": 4407361,
+          "major_words": 6630381,
           "minor_collections": 185,
           "major_collections": 9,
           "compactions": 0,
@@ -3482,18 +3482,18 @@
         "config": "cvalue",
         "exit": 0,
         "crash": false,
-        "median_seconds": 0.3141,
+        "median_seconds": 0.3216,
         "all_seconds": [
-          0.3114,
-          0.3242,
-          0.3105,
-          0.3141,
-          0.321
+          0.3217,
+          0.3149,
+          0.3298,
+          0.3195,
+          0.3216
         ],
         "gc": {
           "minor_words": 45069132,
-          "promoted_words": 4345950,
-          "major_words": 6540687,
+          "promoted_words": 4345907,
+          "major_words": 6540644,
           "minor_collections": 177,
           "major_collections": 9,
           "compactions": 0,
@@ -3543,18 +3543,18 @@
         "config": "cvalue",
         "exit": 0,
         "crash": false,
-        "median_seconds": 0.3229,
+        "median_seconds": 0.3401,
         "all_seconds": [
-          0.319,
-          0.3255,
-          0.3229,
-          0.3214,
-          0.326
+          0.3423,
+          0.3287,
+          0.3461,
+          0.3401,
+          0.3356
         ],
         "gc": {
           "minor_words": 46635654,
-          "promoted_words": 4370500,
-          "major_words": 6597403,
+          "promoted_words": 4370464,
+          "major_words": 6597367,
           "minor_collections": 183,
           "major_collections": 9,
           "compactions": 0,
@@ -3604,18 +3604,18 @@
         "config": "cvalue",
         "exit": 0,
         "crash": false,
-        "median_seconds": 0.3302,
+        "median_seconds": 0.3378,
         "all_seconds": [
-          0.3444,
-          0.3295,
-          0.3309,
-          0.3302,
-          0.3255
+          0.3411,
+          0.3315,
+          0.3378,
+          0.3388,
+          0.3293
         ],
         "gc": {
-          "minor_words": 51572422,
-          "promoted_words": 4525987,
-          "major_words": 6737802,
+          "minor_words": 51572441,
+          "promoted_words": 4526041,
+          "major_words": 6737872,
           "minor_collections": 202,
           "major_collections": 9,
           "compactions": 0,
@@ -3665,18 +3665,18 @@
         "config": "cvalue",
         "exit": 0,
         "crash": false,
-        "median_seconds": 0.3355,
+        "median_seconds": 0.3474,
         "all_seconds": [
-          0.3313,
-          0.3355,
-          0.3388,
-          0.3301,
-          0.3407
+          0.3474,
+          0.3357,
+          0.3618,
+          0.3577,
+          0.3428
         ],
         "gc": {
           "minor_words": 49787846,
-          "promoted_words": 4327273,
-          "major_words": 6517818,
+          "promoted_words": 4327260,
+          "major_words": 6517805,
           "minor_collections": 195,
           "major_collections": 9,
           "compactions": 0,
@@ -3721,18 +3721,18 @@
         "config": "cvalue",
         "exit": 0,
         "crash": false,
-        "median_seconds": 0.3154,
+        "median_seconds": 0.3319,
         "all_seconds": [
-          0.3232,
-          0.3149,
-          0.309,
-          0.3154,
-          0.325
+          0.3327,
+          0.3281,
+          0.3323,
+          0.3319,
+          0.3232
         ],
         "gc": {
-          "minor_words": 45331687,
-          "promoted_words": 4487023,
-          "major_words": 6713398,
+          "minor_words": 45331685,
+          "promoted_words": 4487046,
+          "major_words": 6713421,
           "minor_collections": 178,
           "major_collections": 9,
           "compactions": 0,
@@ -3781,23 +3781,23 @@
         "config": "cvalue",
         "exit": 0,
         "crash": false,
-        "median_seconds": 2.4451,
+        "median_seconds": 2.487,
         "all_seconds": [
-          2.4281,
-          2.462,
-          2.4451,
-          2.4396,
-          2.573
+          2.487,
+          2.5181,
+          2.4401,
+          2.5037,
+          2.4675
         ],
         "gc": {
-          "minor_words": 486249020,
-          "promoted_words": 14991722,
-          "major_words": 18390603,
+          "minor_words": 486248608,
+          "promoted_words": 14998496,
+          "major_words": 18397927,
           "minor_collections": 1862,
           "major_collections": 13,
           "compactions": 0,
-          "heap_words": 9616013,
-          "top_heap_words": 9906732
+          "heap_words": 9620703,
+          "top_heap_words": 9910828
         },
         "assertions": {
           "Valid": 3,
@@ -3842,23 +3842,23 @@
         "config": "cvalue",
         "exit": 0,
         "crash": false,
-        "median_seconds": 0.3936,
+        "median_seconds": 0.3992,
         "all_seconds": [
-          0.3915,
-          0.3845,
-          0.3936,
-          0.3974,
-          0.3944
+          0.4071,
+          0.3902,
+          0.3964,
+          0.4035,
+          0.3992
         ],
         "gc": {
-          "minor_words": 66089266,
-          "promoted_words": 5049681,
-          "major_words": 7424809,
+          "minor_words": 66089324,
+          "promoted_words": 5048785,
+          "major_words": 7423167,
           "minor_collections": 257,
           "major_collections": 9,
           "compactions": 0,
-          "heap_words": 6286823,
-          "top_heap_words": 6286823
+          "heap_words": 6287113,
+          "top_heap_words": 6287113
         },
         "assertions": {
           "Valid": 5
@@ -3897,18 +3897,18 @@
         "config": "cvalue",
         "exit": 0,
         "crash": false,
-        "median_seconds": 0.2905,
+        "median_seconds": 0.299,
         "all_seconds": [
-          0.2933,
-          0.2905,
-          0.2901,
-          0.2865,
-          0.2965
+          0.2953,
+          0.3155,
+          0.2928,
+          0.299,
+          0.3018
         ],
         "gc": {
           "minor_words": 40475306,
-          "promoted_words": 4192254,
-          "major_words": 6300615,
+          "promoted_words": 4192258,
+          "major_words": 6300619,
           "minor_collections": 159,
           "major_collections": 8,
           "compactions": 0,
@@ -3953,18 +3953,18 @@
         "config": "cvalue",
         "exit": 0,
         "crash": false,
-        "median_seconds": 0.3184,
+        "median_seconds": 0.3258,
         "all_seconds": [
-          0.325,
-          0.3184,
-          0.3162,
-          0.3329,
-          0.3173
+          0.332,
+          0.3229,
+          0.3283,
+          0.3258,
+          0.3247
         ],
         "gc": {
           "minor_words": 48739088,
-          "promoted_words": 4422811,
-          "major_words": 6608850,
+          "promoted_words": 4422815,
+          "major_words": 6608854,
           "minor_collections": 191,
           "major_collections": 9,
           "compactions": 0,
@@ -4014,18 +4014,18 @@
         "config": "cvalue",
         "exit": 0,
         "crash": false,
-        "median_seconds": 0.3251,
+        "median_seconds": 0.3279,
         "all_seconds": [
-          0.3194,
-          0.3281,
-          0.3203,
-          0.3251,
-          0.3322
+          0.3279,
+          0.3248,
+          0.3393,
+          0.3282,
+          0.3276
         ],
         "gc": {
           "minor_words": 47166667,
-          "promoted_words": 4345640,
-          "major_words": 6473223,
+          "promoted_words": 4345600,
+          "major_words": 6473183,
           "minor_collections": 185,
           "major_collections": 9,
           "compactions": 0,
@@ -4075,18 +4075,18 @@
         "config": "cvalue",
         "exit": 0,
         "crash": false,
-        "median_seconds": 0.3168,
+        "median_seconds": 0.3291,
         "all_seconds": [
-          0.3231,
-          0.3145,
-          0.318,
-          0.313,
-          0.3168
+          0.3335,
+          0.3368,
+          0.3185,
+          0.3229,
+          0.3291
         ],
         "gc": {
-          "minor_words": 46642237,
-          "promoted_words": 4274805,
-          "major_words": 6456314,
+          "minor_words": 46642235,
+          "promoted_words": 4274818,
+          "major_words": 6456327,
           "minor_collections": 183,
           "major_collections": 9,
           "compactions": 0,
@@ -4141,18 +4141,18 @@
         "config": "cvalue",
         "exit": 0,
         "crash": false,
-        "median_seconds": 0.3147,
+        "median_seconds": 0.3193,
         "all_seconds": [
-          0.3117,
-          0.3147,
-          0.3271,
-          0.3134,
-          0.3191
+          0.3279,
+          0.3193,
+          0.3177,
+          0.316,
+          0.3252
         ],
         "gc": {
           "minor_words": 45593626,
-          "promoted_words": 4316598,
-          "major_words": 6480234,
+          "promoted_words": 4316582,
+          "major_words": 6480218,
           "minor_collections": 179,
           "major_collections": 9,
           "compactions": 0,
@@ -4202,18 +4202,18 @@
         "config": "cvalue",
         "exit": 0,
         "crash": false,
-        "median_seconds": 0.3165,
+        "median_seconds": 0.3227,
         "all_seconds": [
-          0.3107,
-          0.3051,
-          0.3165,
-          0.3261,
-          0.3178
+          0.3212,
+          0.3239,
+          0.3227,
+          0.3166,
+          0.3253
         ],
         "gc": {
           "minor_words": 44283146,
-          "promoted_words": 4277716,
-          "major_words": 6462376,
+          "promoted_words": 4277751,
+          "major_words": 6462411,
           "minor_collections": 174,
           "major_collections": 9,
           "compactions": 0,
@@ -4263,18 +4263,18 @@
         "config": "cvalue",
         "exit": 0,
         "crash": false,
-        "median_seconds": 0.3676,
+        "median_seconds": 0.3717,
         "all_seconds": [
-          0.3676,
-          0.3744,
-          0.3657,
-          0.3675,
-          0.3731
+          0.3698,
+          0.3717,
+          0.3851,
+          0.3993,
+          0.3702
         ],
         "gc": {
-          "minor_words": 60149548,
-          "promoted_words": 4731856,
-          "major_words": 7012077,
+          "minor_words": 60149550,
+          "promoted_words": 4731840,
+          "major_words": 7012061,
           "minor_collections": 235,
           "major_collections": 9,
           "compactions": 0,
@@ -4328,13 +4328,13 @@
         "programs": [
           {
             "program": "b08_fixed_point",
-            "native_seconds": 0.3414,
-            "verified_seconds": 0.345,
-            "fast_path_seconds": 0.3423,
-            "overhead_ratio": 1.0105448154657293,
-            "fast_path_overhead_ratio": 1.0026362038664323,
-            "minor_words_ratio": 1.01631660314425,
-            "major_words_ratio": 1.0065078391726856,
+            "native_seconds": 0.3474,
+            "verified_seconds": 0.3519,
+            "fast_path_seconds": 0.3469,
+            "overhead_ratio": 1.0129533678756477,
+            "fast_path_overhead_ratio": 0.9985607369027059,
+            "minor_words_ratio": 1.0163165616577396,
+            "major_words_ratio": 1.0065089223751407,
             "native_alarms": 13,
             "verified_alarms": 13,
             "native_assertions": {
@@ -4353,8 +4353,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 48208441,
-              "promoted_words": 4415531,
-              "major_words": 6648597,
+              "promoted_words": 4415500,
+              "major_words": 6648566,
               "minor_collections": 189,
               "major_collections": 9,
               "compactions": 0,
@@ -4362,9 +4362,9 @@
               "top_heap_words": 5682946
             },
             "verified_gc": {
-              "minor_words": 48995039,
-              "promoted_words": 4510882,
-              "major_words": 6691865,
+              "minor_words": 48995037,
+              "promoted_words": 4510858,
+              "major_words": 6691841,
               "minor_collections": 192,
               "major_collections": 9,
               "compactions": 0,
@@ -4372,7 +4372,7 @@
               "top_heap_words": 5718569
             },
             "fast_path_gc": {
-              "minor_words": 48995049,
+              "minor_words": 48995045,
               "promoted_words": 4511092,
               "major_words": 6692156,
               "minor_collections": 192,
@@ -4388,13 +4388,13 @@
           },
           {
             "program": "b11_recursive_math",
-            "native_seconds": 0.3508,
-            "verified_seconds": 0.3524,
-            "fast_path_seconds": 0.3417,
-            "overhead_ratio": 1.0045610034207526,
-            "fast_path_overhead_ratio": 0.9740592930444698,
+            "native_seconds": 0.3556,
+            "verified_seconds": 0.3546,
+            "fast_path_seconds": 0.3564,
+            "overhead_ratio": 0.9971878515185602,
+            "fast_path_overhead_ratio": 1.0022497187851518,
             "minor_words_ratio": 1.0157152139841963,
-            "major_words_ratio": 1.0108104596861132,
+            "major_words_ratio": 1.010805161913934,
             "native_alarms": 0,
             "verified_alarms": 0,
             "native_assertions": {
@@ -4411,8 +4411,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 50050098,
-              "promoted_words": 4626846,
-              "major_words": 6819784,
+              "promoted_words": 4626858,
+              "major_words": 6819796,
               "minor_collections": 196,
               "major_collections": 9,
               "compactions": 0,
@@ -4421,8 +4421,8 @@
             },
             "verified_gc": {
               "minor_words": 50836646,
-              "promoted_words": 4707359,
-              "major_words": 6893509,
+              "promoted_words": 4707335,
+              "major_words": 6893485,
               "minor_collections": 199,
               "major_collections": 9,
               "compactions": 0,
@@ -4431,8 +4431,8 @@
             },
             "fast_path_gc": {
               "minor_words": 50836662,
-              "promoted_words": 4707383,
-              "major_words": 6893533,
+              "promoted_words": 4707371,
+              "major_words": 6893521,
               "minor_collections": 199,
               "major_collections": 9,
               "compactions": 0,
@@ -4446,13 +4446,13 @@
           },
           {
             "program": "b12_recursive_search",
-            "native_seconds": 3.2964,
-            "verified_seconds": 3.5301,
-            "fast_path_seconds": 3.5959,
-            "overhead_ratio": 1.0708955223880596,
-            "fast_path_overhead_ratio": 1.090856692149011,
-            "minor_words_ratio": 1.056052185878965,
-            "major_words_ratio": 1.3740393820081998,
+            "native_seconds": 3.3415,
+            "verified_seconds": 3.5757,
+            "fast_path_seconds": 3.6151,
+            "overhead_ratio": 1.070088283704923,
+            "fast_path_overhead_ratio": 1.0818793954810715,
+            "minor_words_ratio": 1.0560521923533879,
+            "major_words_ratio": 1.374032225947939,
             "native_alarms": 7,
             "verified_alarms": 7,
             "native_assertions": {
@@ -4470,34 +4470,34 @@
             "native_soundness_misses": 0,
             "verified_soundness_misses": 0,
             "native_gc": {
-              "minor_words": 652445617,
-              "promoted_words": 16050012,
-              "major_words": 19410031,
+              "minor_words": 652445613,
+              "promoted_words": 16050116,
+              "major_words": 19410135,
               "minor_collections": 2496,
               "major_collections": 13,
               "compactions": 0,
-              "heap_words": 9639218,
-              "top_heap_words": 9968327
+              "heap_words": 9610546,
+              "top_heap_words": 9939655
             },
             "verified_gc": {
               "minor_words": 689016620,
-              "promoted_words": 23536535,
-              "major_words": 26670147,
+              "promoted_words": 23536539,
+              "major_words": 26670151,
               "minor_collections": 2637,
               "major_collections": 16,
               "compactions": 0,
-              "heap_words": 9621314,
-              "top_heap_words": 9914295
+              "heap_words": 9617218,
+              "top_heap_words": 9910199
             },
             "fast_path_gc": {
               "minor_words": 689014811,
-              "promoted_words": 23560428,
-              "major_words": 26637443,
+              "promoted_words": 23560471,
+              "major_words": 26637486,
               "minor_collections": 2637,
               "major_collections": 16,
               "compactions": 0,
-              "heap_words": 9695313,
-              "top_heap_words": 9988023
+              "heap_words": 9683025,
+              "top_heap_words": 9975735
             },
             "oracle_contained": 10,
             "oracle_unchecked": 0,
@@ -4506,13 +4506,13 @@
           },
           {
             "program": "b17_signal_slopes",
-            "native_seconds": 0.3209,
-            "verified_seconds": 0.3219,
-            "fast_path_seconds": 0.3189,
-            "overhead_ratio": 1.0031162355874104,
-            "fast_path_overhead_ratio": 0.9937675288251792,
-            "minor_words_ratio": 1.0054710424217663,
-            "major_words_ratio": 1.0004699910340171,
+            "native_seconds": 0.3299,
+            "verified_seconds": 0.3306,
+            "fast_path_seconds": 0.3308,
+            "overhead_ratio": 1.0021218551076083,
+            "fast_path_overhead_ratio": 1.0027280994240677,
+            "minor_words_ratio": 1.0054710843576002,
+            "major_words_ratio": 1.000463374207287,
             "native_alarms": 35,
             "verified_alarms": 35,
             "native_assertions": {
@@ -4530,9 +4530,9 @@
             "native_soundness_misses": 0,
             "verified_soundness_misses": 0,
             "native_gc": {
-              "minor_words": 47952836,
-              "promoted_words": 4313351,
-              "major_words": 6500124,
+              "minor_words": 47952834,
+              "promoted_words": 4313373,
+              "major_words": 6500146,
               "minor_collections": 188,
               "major_collections": 9,
               "compactions": 0,
@@ -4541,8 +4541,8 @@
             },
             "verified_gc": {
               "minor_words": 48215188,
-              "promoted_words": 4332644,
-              "major_words": 6503179,
+              "promoted_words": 4332623,
+              "major_words": 6503158,
               "minor_collections": 189,
               "major_collections": 9,
               "compactions": 0,
@@ -4550,9 +4550,9 @@
               "top_heap_words": 5563766
             },
             "fast_path_gc": {
-              "minor_words": 48215290,
-              "promoted_words": 4333190,
-              "major_words": 6503145,
+              "minor_words": 48215288,
+              "promoted_words": 4333234,
+              "major_words": 6503189,
               "minor_collections": 189,
               "major_collections": 9,
               "compactions": 0,
@@ -4566,13 +4566,13 @@
           },
           {
             "program": "b20_histogram_stats",
-            "native_seconds": 0.3843,
-            "verified_seconds": 0.3948,
-            "fast_path_seconds": 0.3921,
-            "overhead_ratio": 1.0273224043715847,
-            "fast_path_overhead_ratio": 1.020296643247463,
-            "minor_words_ratio": 1.0164923125431597,
-            "major_words_ratio": 1.0115764180497517,
+            "native_seconds": 0.3944,
+            "verified_seconds": 0.3976,
+            "fast_path_seconds": 0.4007,
+            "overhead_ratio": 1.0081135902636917,
+            "fast_path_overhead_ratio": 1.0159736308316432,
+            "minor_words_ratio": 1.0164918172704167,
+            "major_words_ratio": 1.0116645513579208,
             "native_alarms": 8,
             "verified_alarms": 8,
             "native_assertions": {
@@ -4590,9 +4590,9 @@
             "native_soundness_misses": 0,
             "verified_soundness_misses": 0,
             "native_gc": {
-              "minor_words": 63557430,
-              "promoted_words": 4794243,
-              "major_words": 7077837,
+              "minor_words": 63557459,
+              "promoted_words": 4794365,
+              "major_words": 7077769,
               "minor_collections": 248,
               "major_collections": 9,
               "compactions": 0,
@@ -4600,19 +4600,19 @@
               "top_heap_words": 6021229
             },
             "verified_gc": {
-              "minor_words": 64605639,
-              "promoted_words": 4847460,
-              "major_words": 7159773,
+              "minor_words": 64605637,
+              "promoted_words": 4848015,
+              "major_words": 7160328,
               "minor_collections": 252,
               "major_collections": 9,
               "compactions": 0,
-              "heap_words": 6026420,
-              "top_heap_words": 6026420
+              "heap_words": 6026565,
+              "top_heap_words": 6026565
             },
             "fast_path_gc": {
               "minor_words": 64605670,
-              "promoted_words": 4842881,
-              "major_words": 7155794,
+              "promoted_words": 4842925,
+              "major_words": 7155838,
               "minor_collections": 252,
               "major_collections": 9,
               "compactions": 0,
@@ -4626,24 +4626,24 @@
           }
         ],
         "overhead_ratio": {
-          "median": 1.0105448154657293,
-          "geomean": 1.0229806124542216,
-          "max": 1.0708955223880596
+          "median": 1.0081135902636917,
+          "geomean": 1.0177549159332895,
+          "max": 1.070088283704923
         },
         "fast_path_overhead_ratio": {
-          "median": 1.0026362038664323,
-          "geomean": 1.0155505538383105,
-          "max": 1.090856692149011
+          "median": 1.0027280994240677,
+          "geomean": 1.0198093278546745,
+          "max": 1.0818793954810715
         },
         "minor_words_ratio": {
-          "median": 1.01631660314425,
-          "geomean": 1.0218614245950963,
-          "max": 1.056052185878965
+          "median": 1.0163165616577396,
+          "geomean": 1.0218613264516,
+          "max": 1.0560521923533879
         },
         "major_words_ratio": {
-          "median": 1.0108104596861132,
-          "geomean": 1.0718592655230152,
-          "max": 1.3740393820081998
+          "median": 1.010805161913934,
+          "geomean": 1.0718745148000979,
+          "max": 1.374032225947939
         },
         "precision": {
           "same": 5,
@@ -4667,13 +4667,13 @@
         "programs": [
           {
             "program": "b01_sorting",
-            "native_seconds": 0.4348,
-            "verified_seconds": 0.4475,
-            "fast_path_seconds": 0.4457,
-            "overhead_ratio": 1.029208831646734,
-            "fast_path_overhead_ratio": 1.0250689972401104,
-            "minor_words_ratio": 1.1067918299959199,
-            "major_words_ratio": 1.0241619540654796,
+            "native_seconds": 0.493,
+            "verified_seconds": 0.5128,
+            "fast_path_seconds": 0.5238,
+            "overhead_ratio": 1.0401622718052739,
+            "fast_path_overhead_ratio": 1.062474645030426,
+            "minor_words_ratio": 1.1067920825924753,
+            "major_words_ratio": 1.0234947562125103,
             "native_alarms": 2,
             "verified_alarms": 2,
             "native_assertions": {
@@ -4691,19 +4691,19 @@
             "native_soundness_misses": 0,
             "verified_soundness_misses": 0,
             "native_gc": {
-              "minor_words": 73642656,
-              "promoted_words": 5094804,
-              "major_words": 7598599,
+              "minor_words": 73642641,
+              "promoted_words": 5098807,
+              "major_words": 7603569,
               "minor_collections": 286,
               "major_collections": 9,
               "compactions": 0,
-              "heap_words": 6362849,
-              "top_heap_words": 6405360
+              "heap_words": 6366051,
+              "top_heap_words": 6417648
             },
             "verified_gc": {
-              "minor_words": 81507090,
-              "promoted_words": 5314730,
-              "major_words": 7782196,
+              "minor_words": 81507092,
+              "promoted_words": 5314747,
+              "major_words": 7782213,
               "minor_collections": 316,
               "major_collections": 9,
               "compactions": 0,
@@ -4711,9 +4711,9 @@
               "top_heap_words": 6545007
             },
             "fast_path_gc": {
-              "minor_words": 81507106,
-              "promoted_words": 5314640,
-              "major_words": 7782106,
+              "minor_words": 81507108,
+              "promoted_words": 5314637,
+              "major_words": 7782103,
               "minor_collections": 316,
               "major_collections": 9,
               "compactions": 0,
@@ -4727,13 +4727,13 @@
           },
           {
             "program": "b02_binary_search",
-            "native_seconds": 0.3369,
-            "verified_seconds": 0.3689,
-            "fast_path_seconds": 0.3694,
-            "overhead_ratio": 1.0949836746809143,
-            "fast_path_overhead_ratio": 1.0964677945978036,
-            "minor_words_ratio": 1.2234878476533633,
-            "major_words_ratio": 1.0550377859531317,
+            "native_seconds": 0.3511,
+            "verified_seconds": 0.3683,
+            "fast_path_seconds": 0.3762,
+            "overhead_ratio": 1.048988892053546,
+            "fast_path_overhead_ratio": 1.0714896041013955,
+            "minor_words_ratio": 1.223487888251245,
+            "major_words_ratio": 1.055033400346284,
             "native_alarms": 11,
             "verified_alarms": 11,
             "native_assertions": {
@@ -4752,8 +4752,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 49263654,
-              "promoted_words": 4392190,
-              "major_words": 6595705,
+              "promoted_words": 4392225,
+              "major_words": 6595740,
               "minor_collections": 193,
               "major_collections": 9,
               "compactions": 0,
@@ -4761,9 +4761,9 @@
               "top_heap_words": 5664816
             },
             "verified_gc": {
-              "minor_words": 60273482,
-              "promoted_words": 4731196,
-              "major_words": 6958718,
+              "minor_words": 60273484,
+              "promoted_words": 4731204,
+              "major_words": 6958726,
               "minor_collections": 235,
               "major_collections": 9,
               "compactions": 0,
@@ -4771,9 +4771,9 @@
               "top_heap_words": 5810437
             },
             "fast_path_gc": {
-              "minor_words": 60273557,
-              "promoted_words": 4732867,
-              "major_words": 6915115,
+              "minor_words": 60273559,
+              "promoted_words": 4732833,
+              "major_words": 6915081,
               "minor_collections": 235,
               "major_collections": 9,
               "compactions": 0,
@@ -4787,13 +4787,13 @@
           },
           {
             "program": "b03_matrix_ops",
-            "native_seconds": 0.3789,
-            "verified_seconds": 0.3784,
-            "fast_path_seconds": 0.3784,
-            "overhead_ratio": 0.9986803906043811,
-            "fast_path_overhead_ratio": 0.9986803906043811,
-            "minor_words_ratio": 1.0786269060519753,
-            "major_words_ratio": 1.0245535957749106,
+            "native_seconds": 0.3803,
+            "verified_seconds": 0.3867,
+            "fast_path_seconds": 0.3921,
+            "overhead_ratio": 1.016828819353142,
+            "fast_path_overhead_ratio": 1.031028135682356,
+            "minor_words_ratio": 1.0786269779466848,
+            "major_words_ratio": 1.0245577032977538,
             "native_alarms": 29,
             "verified_alarms": 29,
             "native_assertions": {
@@ -4811,9 +4811,9 @@
             "native_soundness_misses": 0,
             "verified_soundness_misses": 0,
             "native_gc": {
-              "minor_words": 60011480,
-              "promoted_words": 4689043,
-              "major_words": 6967900,
+              "minor_words": 60011476,
+              "promoted_words": 4688977,
+              "major_words": 6967834,
               "minor_collections": 234,
               "major_collections": 9,
               "compactions": 0,
@@ -4822,8 +4822,8 @@
             },
             "verified_gc": {
               "minor_words": 64729997,
-              "promoted_words": 4894774,
-              "major_words": 7138987,
+              "promoted_words": 4894735,
+              "major_words": 7138948,
               "minor_collections": 252,
               "major_collections": 9,
               "compactions": 0,
@@ -4831,9 +4831,9 @@
               "top_heap_words": 5964314
             },
             "fast_path_gc": {
-              "minor_words": 64730011,
-              "promoted_words": 4894816,
-              "major_words": 7139029,
+              "minor_words": 64730013,
+              "promoted_words": 4894788,
+              "major_words": 7139001,
               "minor_collections": 252,
               "major_collections": 9,
               "compactions": 0,
@@ -4847,13 +4847,13 @@
           },
           {
             "program": "b04_ring_buffer",
-            "native_seconds": 0.3171,
-            "verified_seconds": 0.3251,
-            "fast_path_seconds": 0.326,
-            "overhead_ratio": 1.0252286345001578,
-            "fast_path_overhead_ratio": 1.0280668558814254,
-            "minor_words_ratio": 1.0287450978448305,
-            "major_words_ratio": 1.0209065118267797,
+            "native_seconds": 1.1705,
+            "verified_seconds": 1.1112,
+            "fast_path_seconds": 0.8081,
+            "overhead_ratio": 0.9493378897906877,
+            "fast_path_overhead_ratio": 0.6903887227680479,
+            "minor_words_ratio": 1.028745141710519,
+            "major_words_ratio": 1.0209032220511438,
             "native_alarms": 14,
             "verified_alarms": 14,
             "native_assertions": {
@@ -4872,8 +4872,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 45593722,
-              "promoted_words": 4300697,
-              "major_words": 6459662,
+              "promoted_words": 4300709,
+              "major_words": 6459674,
               "minor_collections": 179,
               "major_collections": 9,
               "compactions": 0,
@@ -4881,9 +4881,9 @@
               "top_heap_words": 5567972
             },
             "verified_gc": {
-              "minor_words": 46904318,
-              "promoted_words": 4418639,
-              "major_words": 6594711,
+              "minor_words": 46904320,
+              "promoted_words": 4418630,
+              "major_words": 6594702,
               "minor_collections": 184,
               "major_collections": 9,
               "compactions": 0,
@@ -4891,9 +4891,9 @@
               "top_heap_words": 5616307
             },
             "fast_path_gc": {
-              "minor_words": 46904373,
-              "promoted_words": 4420309,
-              "major_words": 6596531,
+              "minor_words": 46904375,
+              "promoted_words": 4420336,
+              "major_words": 6596558,
               "minor_collections": 184,
               "major_collections": 9,
               "compactions": 0,
@@ -4907,13 +4907,13 @@
           },
           {
             "program": "b06_bit_tricks",
-            "native_seconds": 0.3387,
-            "verified_seconds": 0.3675,
-            "fast_path_seconds": 0.3747,
-            "overhead_ratio": 1.0850310008857396,
-            "fast_path_overhead_ratio": 1.1062887511071744,
-            "minor_words_ratio": 1.1721115051971394,
-            "major_words_ratio": 1.0531663312227038,
+            "native_seconds": 0.3471,
+            "verified_seconds": 0.3773,
+            "fast_path_seconds": 0.3714,
+            "overhead_ratio": 1.0870066263324691,
+            "fast_path_overhead_ratio": 1.0700086430423508,
+            "minor_words_ratio": 1.172111642426397,
+            "major_words_ratio": 1.0531814608116956,
             "native_alarms": 8,
             "verified_alarms": 8,
             "native_assertions": {
@@ -4931,9 +4931,9 @@
             "native_soundness_misses": 0,
             "verified_soundness_misses": 0,
             "native_gc": {
-              "minor_words": 48739217,
-              "promoted_words": 4460165,
-              "major_words": 6723428,
+              "minor_words": 48739213,
+              "promoted_words": 4460095,
+              "major_words": 6723358,
               "minor_collections": 191,
               "major_collections": 9,
               "compactions": 0,
@@ -4941,9 +4941,9 @@
               "top_heap_words": 5721192
             },
             "verified_gc": {
-              "minor_words": 57127797,
-              "promoted_words": 4859614,
-              "major_words": 7080888,
+              "minor_words": 57127799,
+              "promoted_words": 4859642,
+              "major_words": 7080916,
               "minor_collections": 223,
               "major_collections": 9,
               "compactions": 0,
@@ -4951,9 +4951,9 @@
               "top_heap_words": 5920275
             },
             "fast_path_gc": {
-              "minor_words": 56865691,
-              "promoted_words": 4854469,
-              "major_words": 7102532,
+              "minor_words": 56865693,
+              "promoted_words": 4854446,
+              "major_words": 7102509,
               "minor_collections": 222,
               "major_collections": 9,
               "compactions": 0,
@@ -4967,13 +4967,13 @@
           },
           {
             "program": "b07_lexer_fsm",
-            "native_seconds": 0.3169,
-            "verified_seconds": 0.3413,
-            "fast_path_seconds": 0.3472,
-            "overhead_ratio": 1.0769958977595455,
-            "fast_path_overhead_ratio": 1.09561375828337,
-            "minor_words_ratio": 1.1421059864794516,
-            "major_words_ratio": 1.0501679849819459,
+            "native_seconds": 0.3303,
+            "verified_seconds": 0.3547,
+            "fast_path_seconds": 0.3589,
+            "overhead_ratio": 1.0738722373599758,
+            "fast_path_overhead_ratio": 1.0865879503481684,
+            "minor_words_ratio": 1.1421060298467902,
+            "major_words_ratio": 1.0501865548875262,
             "native_alarms": 12,
             "verified_alarms": 12,
             "native_assertions": {
@@ -4992,8 +4992,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 46117656,
-              "promoted_words": 4392170,
-              "major_words": 6610710,
+              "promoted_words": 4392115,
+              "major_words": 6610655,
               "minor_collections": 181,
               "major_collections": 9,
               "compactions": 0,
@@ -5001,9 +5001,9 @@
               "top_heap_words": 5651738
             },
             "verified_gc": {
-              "minor_words": 52671251,
-              "promoted_words": 4719643,
-              "major_words": 6942356,
+              "minor_words": 52671253,
+              "promoted_words": 4719708,
+              "major_words": 6942421,
               "minor_collections": 206,
               "major_collections": 9,
               "compactions": 0,
@@ -5011,9 +5011,9 @@
               "top_heap_words": 5792340
             },
             "fast_path_gc": {
-              "minor_words": 52671207,
-              "promoted_words": 4722751,
-              "major_words": 6945812,
+              "minor_words": 52671209,
+              "promoted_words": 4722775,
+              "major_words": 6945836,
               "minor_collections": 206,
               "major_collections": 9,
               "compactions": 0,
@@ -5027,13 +5027,13 @@
           },
           {
             "program": "b09_checksums",
-            "native_seconds": 0.34,
-            "verified_seconds": 0.349,
-            "fast_path_seconds": 0.3347,
-            "overhead_ratio": 1.026470588235294,
-            "fast_path_overhead_ratio": 0.9844117647058823,
-            "minor_words_ratio": 1.0500651215819954,
-            "major_words_ratio": 1.014306029964112,
+            "native_seconds": 0.3485,
+            "verified_seconds": 0.341,
+            "fast_path_seconds": 0.3513,
+            "overhead_ratio": 0.9784791965566716,
+            "fast_path_overhead_ratio": 1.0080344332855093,
+            "minor_words_ratio": 1.0500652400002735,
+            "major_words_ratio": 1.0143078105518153,
             "native_alarms": 1,
             "verified_alarms": 1,
             "native_assertions": {
@@ -5051,9 +5051,9 @@
             "native_soundness_misses": 0,
             "verified_soundness_misses": 0,
             "native_gc": {
-              "minor_words": 52358986,
-              "promoted_words": 4563382,
-              "major_words": 6795596,
+              "minor_words": 52358982,
+              "promoted_words": 4563375,
+              "major_words": 6795589,
               "minor_collections": 205,
               "major_collections": 9,
               "compactions": 0,
@@ -5061,9 +5061,9 @@
               "top_heap_words": 5784165
             },
             "verified_gc": {
-              "minor_words": 54980345,
-              "promoted_words": 4673601,
-              "major_words": 6892814,
+              "minor_words": 54980347,
+              "promoted_words": 4673606,
+              "major_words": 6892819,
               "minor_collections": 215,
               "major_collections": 9,
               "compactions": 0,
@@ -5071,9 +5071,9 @@
               "top_heap_words": 5779881
             },
             "fast_path_gc": {
-              "minor_words": 54980217,
-              "promoted_words": 4674422,
-              "major_words": 6848864,
+              "minor_words": 54980219,
+              "promoted_words": 4674395,
+              "major_words": 6848837,
               "minor_collections": 215,
               "major_collections": 9,
               "compactions": 0,
@@ -5087,13 +5087,13 @@
           },
           {
             "program": "b10_stack_vm",
-            "native_seconds": 0.3514,
-            "verified_seconds": 0.3587,
-            "fast_path_seconds": 0.3636,
-            "overhead_ratio": 1.0207740466704611,
-            "fast_path_overhead_ratio": 1.0347182697780306,
+            "native_seconds": 0.36,
+            "verified_seconds": 0.37,
+            "fast_path_seconds": 0.366,
+            "overhead_ratio": 1.027777777777778,
+            "fast_path_overhead_ratio": 1.0166666666666666,
             "minor_words_ratio": 1.1218680788570736,
-            "major_words_ratio": 1.0361979337778755,
+            "major_words_ratio": 1.0362001393893274,
             "native_alarms": 29,
             "verified_alarms": 29,
             "native_assertions": {
@@ -5112,8 +5112,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 51623067,
-              "promoted_words": 4374188,
-              "major_words": 6620295,
+              "promoted_words": 4374199,
+              "major_words": 6620306,
               "minor_collections": 202,
               "major_collections": 9,
               "compactions": 0,
@@ -5122,8 +5122,8 @@
             },
             "verified_gc": {
               "minor_words": 57914271,
-              "promoted_words": 4668553,
-              "major_words": 6859936,
+              "promoted_words": 4668579,
+              "major_words": 6859962,
               "minor_collections": 226,
               "major_collections": 9,
               "compactions": 0,
@@ -5131,9 +5131,9 @@
               "top_heap_words": 5726131
             },
             "fast_path_gc": {
-              "minor_words": 57652168,
-              "promoted_words": 4658383,
-              "major_words": 6861688,
+              "minor_words": 57652170,
+              "promoted_words": 4658361,
+              "major_words": 6861666,
               "minor_collections": 225,
               "major_collections": 9,
               "compactions": 0,
@@ -5147,13 +5147,13 @@
           },
           {
             "program": "b12_recursive_search",
-            "native_seconds": 3.3079,
-            "verified_seconds": 4.7657,
-            "fast_path_seconds": 4.8175,
-            "overhead_ratio": 1.4407025605368964,
-            "fast_path_overhead_ratio": 1.4563620423833852,
-            "minor_words_ratio": 2.220314923111398,
-            "major_words_ratio": 2.466649736175083,
+            "native_seconds": 3.3451,
+            "verified_seconds": 4.8702,
+            "fast_path_seconds": 4.87,
+            "overhead_ratio": 1.455920600281008,
+            "fast_path_overhead_ratio": 1.455860811335984,
+            "minor_words_ratio": 2.2104286601745433,
+            "major_words_ratio": 2.4026358805754824,
             "native_alarms": 7,
             "verified_alarms": 7,
             "native_assertions": {
@@ -5171,34 +5171,34 @@
             "native_soundness_misses": 0,
             "verified_soundness_misses": 0,
             "native_gc": {
-              "minor_words": 630688993,
-              "promoted_words": 16084783,
-              "major_words": 19432395,
-              "minor_collections": 2413,
+              "minor_words": 630427005,
+              "promoted_words": 16057992,
+              "major_words": 19413702,
+              "minor_collections": 2412,
               "major_collections": 13,
               "compactions": 0,
-              "heap_words": 9596165,
-              "top_heap_words": 9933307
+              "heap_words": 9579926,
+              "top_heap_words": 9908731
             },
             "verified_gc": {
-              "minor_words": 1400328183,
-              "promoted_words": 44909305,
-              "major_words": 47932912,
-              "minor_collections": 5354,
+              "minor_words": 1393513920,
+              "promoted_words": 43630554,
+              "major_words": 46644057,
+              "minor_collections": 5328,
               "major_collections": 23,
               "compactions": 0,
-              "heap_words": 9626068,
-              "top_heap_words": 10070672
+              "heap_words": 9515476,
+              "top_heap_words": 9906963
             },
             "fast_path_gc": {
-              "minor_words": 1400067293,
-              "promoted_words": 44940947,
-              "major_words": 47926651,
-              "minor_collections": 5353,
+              "minor_words": 1393251415,
+              "promoted_words": 43646194,
+              "major_words": 46655680,
+              "minor_collections": 5327,
               "major_collections": 23,
               "compactions": 0,
-              "heap_words": 9621682,
-              "top_heap_words": 10082960
+              "heap_words": 9486949,
+              "top_heap_words": 9898771
             },
             "oracle_contained": 10,
             "oracle_unchecked": 0,
@@ -5207,13 +5207,13 @@
           },
           {
             "program": "b18_bucket_averages",
-            "native_seconds": 0.3267,
-            "verified_seconds": 0.3252,
-            "fast_path_seconds": 0.3355,
-            "overhead_ratio": 0.9954086317722681,
-            "fast_path_overhead_ratio": 1.026936026936027,
-            "minor_words_ratio": 1.0899215068556882,
-            "major_words_ratio": 1.029565705463363,
+            "native_seconds": 0.3316,
+            "verified_seconds": 0.3414,
+            "fast_path_seconds": 0.3428,
+            "overhead_ratio": 1.0295536791314837,
+            "fast_path_overhead_ratio": 1.0337756332931243,
+            "minor_words_ratio": 1.089921545879435,
+            "major_words_ratio": 1.029568196796019,
             "native_alarms": 22,
             "verified_alarms": 22,
             "native_assertions": {
@@ -5231,9 +5231,9 @@
             "native_soundness_misses": 0,
             "verified_soundness_misses": 0,
             "native_gc": {
-              "minor_words": 46642290,
-              "promoted_words": 4359808,
-              "major_words": 6517213,
+              "minor_words": 46642292,
+              "promoted_words": 4359800,
+              "major_words": 6517205,
               "minor_collections": 183,
               "major_collections": 9,
               "compactions": 0,
@@ -5241,9 +5241,9 @@
               "top_heap_words": 5610772
             },
             "verified_gc": {
-              "minor_words": 50836435,
-              "promoted_words": 4530690,
-              "major_words": 6709899,
+              "minor_words": 50836439,
+              "promoted_words": 4530698,
+              "major_words": 6709907,
               "minor_collections": 199,
               "major_collections": 9,
               "compactions": 0,
@@ -5252,8 +5252,8 @@
             },
             "fast_path_gc": {
               "minor_words": 50836382,
-              "promoted_words": 4540505,
-              "major_words": 6675248,
+              "promoted_words": 4540467,
+              "major_words": 6675210,
               "minor_collections": 199,
               "major_collections": 9,
               "compactions": 0,
@@ -5267,13 +5267,13 @@
           },
           {
             "program": "b19_inventory_lookup",
-            "native_seconds": 0.3187,
-            "verified_seconds": 0.3327,
-            "fast_path_seconds": 0.3313,
-            "overhead_ratio": 1.043928459366175,
-            "fast_path_overhead_ratio": 1.0395356134295575,
-            "minor_words_ratio": 1.0819047735950014,
-            "major_words_ratio": 1.0140684825093877,
+            "native_seconds": 0.3206,
+            "verified_seconds": 0.3277,
+            "fast_path_seconds": 0.334,
+            "overhead_ratio": 1.0221459762944478,
+            "fast_path_overhead_ratio": 1.041796631316282,
+            "minor_words_ratio": 1.0819048182304607,
+            "major_words_ratio": 1.014056916664978,
             "native_alarms": 6,
             "verified_alarms": 6,
             "native_assertions": {
@@ -5292,8 +5292,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 44807425,
-              "promoted_words": 4296414,
-              "major_words": 6513780,
+              "promoted_words": 4296438,
+              "major_words": 6513804,
               "minor_collections": 176,
               "major_collections": 9,
               "compactions": 0,
@@ -5301,9 +5301,9 @@
               "top_heap_words": 5579881
             },
             "verified_gc": {
-              "minor_words": 48477367,
-              "promoted_words": 4464940,
-              "major_words": 6605419,
+              "minor_words": 48477369,
+              "promoted_words": 4464889,
+              "major_words": 6605368,
               "minor_collections": 190,
               "major_collections": 9,
               "compactions": 0,
@@ -5312,8 +5312,8 @@
             },
             "fast_path_gc": {
               "minor_words": 48477410,
-              "promoted_words": 4464600,
-              "major_words": 6605489,
+              "promoted_words": 4464598,
+              "major_words": 6605487,
               "minor_collections": 190,
               "major_collections": 9,
               "compactions": 0,
@@ -5327,13 +5327,13 @@
           },
           {
             "program": "b20_histogram_stats",
-            "native_seconds": 0.3844,
-            "verified_seconds": 0.3975,
-            "fast_path_seconds": 0.3932,
-            "overhead_ratio": 1.0340790842872007,
-            "fast_path_overhead_ratio": 1.0228928199791882,
-            "minor_words_ratio": 1.254743857691908,
-            "major_words_ratio": 1.0296923744968633,
+            "native_seconds": 0.3929,
+            "verified_seconds": 0.4015,
+            "fast_path_seconds": 0.4013,
+            "overhead_ratio": 1.021888521252227,
+            "fast_path_overhead_ratio": 1.0213794858742682,
+            "minor_words_ratio": 1.2547438414586654,
+            "major_words_ratio": 1.0296946045772777,
             "native_alarms": 8,
             "verified_alarms": 8,
             "native_assertions": {
@@ -5351,9 +5351,9 @@
             "native_soundness_misses": 0,
             "verified_soundness_misses": 0,
             "native_gc": {
-              "minor_words": 62770907,
-              "promoted_words": 4793775,
-              "major_words": 7143686,
+              "minor_words": 62770911,
+              "promoted_words": 4793811,
+              "major_words": 7143722,
               "minor_collections": 245,
               "major_collections": 9,
               "compactions": 0,
@@ -5361,9 +5361,9 @@
               "top_heap_words": 6054985
             },
             "verified_gc": {
-              "minor_words": 78761410,
-              "promoted_words": 5031845,
-              "major_words": 7355799,
+              "minor_words": 78761414,
+              "promoted_words": 5031898,
+              "major_words": 7355852,
               "minor_collections": 306,
               "major_collections": 9,
               "compactions": 0,
@@ -5371,9 +5371,9 @@
               "top_heap_words": 6161232
             },
             "fast_path_gc": {
-              "minor_words": 78761426,
-              "promoted_words": 5031808,
-              "major_words": 7355762,
+              "minor_words": 78761428,
+              "promoted_words": 5031809,
+              "major_words": 7355763,
               "minor_collections": 306,
               "major_collections": 9,
               "compactions": 0,
@@ -5387,24 +5387,24 @@
           }
         ],
         "overhead_ratio": {
-          "median": 1.0316439579669674,
-          "geomean": 1.0673927421959477,
-          "max": 1.4407025605368964
+          "median": 1.0286657284546308,
+          "geomean": 1.0565902943610948,
+          "max": 1.455920600281008
         },
         "fast_path_overhead_ratio": {
-          "median": 1.031392562829728,
-          "geomean": 1.0705336733655515,
-          "max": 1.4563620423833852
+          "median": 1.0377861323047033,
+          "geomean": 1.036989655961427,
+          "max": 1.455860811335984
         },
         "minor_words_ratio": {
-          "median": 1.1143299544264966,
-          "geomean": 1.1865043255061103,
-          "max": 2.220314923111398
+          "median": 1.1143300807247745,
+          "geomean": 1.1860632375376445,
+          "max": 2.2104286601745433
         },
         "major_words_ratio": {
-          "median": 1.0296290399801131,
-          "geomean": 1.1096135701533736,
-          "max": 2.466649736175083
+          "median": 1.0296314006866485,
+          "geomean": 1.107127094120172,
+          "max": 2.4026358805754824
         },
         "precision": {
           "same": 12,
@@ -5428,13 +5428,13 @@
         "programs": [
           {
             "program": "b01_sorting",
-            "native_seconds": 0.4319,
-            "verified_seconds": 0.4423,
-            "fast_path_seconds": 0.4355,
-            "overhead_ratio": 1.024079648066682,
-            "fast_path_overhead_ratio": 1.008335262792313,
-            "minor_words_ratio": 1.0543613050818714,
-            "major_words_ratio": 1.004363545428904,
+            "native_seconds": 0.4415,
+            "verified_seconds": 0.4393,
+            "fast_path_seconds": 0.4387,
+            "overhead_ratio": 0.9950169875424689,
+            "fast_path_overhead_ratio": 0.9936579841449603,
+            "minor_words_ratio": 1.054360784709069,
+            "major_words_ratio": 1.0049880067002206,
             "native_alarms": 2,
             "verified_alarms": 2,
             "native_assertions": {
@@ -5452,29 +5452,29 @@
             "native_soundness_misses": 0,
             "verified_soundness_misses": 0,
             "native_gc": {
-              "minor_words": 72332351,
-              "promoted_words": 5068332,
-              "major_words": 7565866,
+              "minor_words": 72332234,
+              "promoted_words": 5064799,
+              "major_words": 7562139,
               "minor_collections": 281,
               "major_collections": 9,
               "compactions": 0,
-              "heap_words": 6354128,
-              "top_heap_words": 6402237
+              "heap_words": 6354380,
+              "top_heap_words": 6401713
             },
             "verified_gc": {
-              "minor_words": 76264432,
-              "promoted_words": 5133210,
-              "major_words": 7598880,
+              "minor_words": 76264271,
+              "promoted_words": 5133533,
+              "major_words": 7599859,
               "minor_collections": 296,
               "major_collections": 9,
               "compactions": 0,
-              "heap_words": 6324736,
-              "top_heap_words": 6381509
+              "heap_words": 6328832,
+              "top_heap_words": 6385605
             },
             "fast_path_gc": {
-              "minor_words": 76002287,
-              "promoted_words": 5138045,
-              "major_words": 7616912,
+              "minor_words": 76002285,
+              "promoted_words": 5137985,
+              "major_words": 7616852,
               "minor_collections": 295,
               "major_collections": 9,
               "compactions": 0,
@@ -5488,13 +5488,13 @@
           },
           {
             "program": "b02_binary_search",
-            "native_seconds": 0.3285,
-            "verified_seconds": 0.331,
-            "fast_path_seconds": 0.3369,
-            "overhead_ratio": 1.0076103500761036,
-            "fast_path_overhead_ratio": 1.0255707762557076,
+            "native_seconds": 0.3361,
+            "verified_seconds": 0.3448,
+            "fast_path_seconds": 0.3429,
+            "overhead_ratio": 1.0258851532282058,
+            "fast_path_overhead_ratio": 1.0202320737875632,
             "minor_words_ratio": 1.0656003179777218,
-            "major_words_ratio": 1.0122778211617975,
+            "major_words_ratio": 1.01227612844459,
             "native_alarms": 10,
             "verified_alarms": 10,
             "native_assertions": {
@@ -5513,8 +5513,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 47953045,
-              "promoted_words": 4364819,
-              "major_words": 6578203,
+              "promoted_words": 4364830,
+              "major_words": 6578214,
               "minor_collections": 188,
               "major_collections": 9,
               "compactions": 0,
@@ -5533,8 +5533,8 @@
             },
             "fast_path_gc": {
               "minor_words": 51098709,
-              "promoted_words": 4445499,
-              "major_words": 6648019,
+              "promoted_words": 4445542,
+              "major_words": 6648062,
               "minor_collections": 200,
               "major_collections": 9,
               "compactions": 0,
@@ -5548,13 +5548,13 @@
           },
           {
             "program": "b03_matrix_ops",
-            "native_seconds": 0.3709,
-            "verified_seconds": 0.3828,
-            "fast_path_seconds": 0.3775,
-            "overhead_ratio": 1.0320841197088162,
-            "fast_path_overhead_ratio": 1.017794553788083,
-            "minor_words_ratio": 1.090939972873099,
-            "major_words_ratio": 1.005449837455814,
+            "native_seconds": 0.3824,
+            "verified_seconds": 0.3961,
+            "fast_path_seconds": 0.4346,
+            "overhead_ratio": 1.035826359832636,
+            "fast_path_overhead_ratio": 1.1365062761506275,
+            "minor_words_ratio": 1.0909400059115744,
+            "major_words_ratio": 1.0054578867456132,
             "native_alarms": 29,
             "verified_alarms": 29,
             "native_assertions": {
@@ -5573,8 +5573,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 60535481,
-              "promoted_words": 4688936,
-              "major_words": 6951033,
+              "promoted_words": 4688945,
+              "major_words": 6951042,
               "minor_collections": 236,
               "major_collections": 9,
               "compactions": 0,
@@ -5582,9 +5582,9 @@
               "top_heap_words": 5896660
             },
             "verified_gc": {
-              "minor_words": 66040576,
-              "promoted_words": 4729148,
-              "major_words": 6988915,
+              "minor_words": 66040578,
+              "promoted_words": 4729213,
+              "major_words": 6988980,
               "minor_collections": 257,
               "major_collections": 9,
               "compactions": 0,
@@ -5592,9 +5592,9 @@
               "top_heap_words": 5889822
             },
             "fast_path_gc": {
-              "minor_words": 66040727,
-              "promoted_words": 4730090,
-              "major_words": 6989925,
+              "minor_words": 66040729,
+              "promoted_words": 4730146,
+              "major_words": 6989981,
               "minor_collections": 257,
               "major_collections": 9,
               "compactions": 0,
@@ -5608,13 +5608,13 @@
           },
           {
             "program": "b04_ring_buffer",
-            "native_seconds": 0.317,
-            "verified_seconds": 0.3172,
-            "fast_path_seconds": 0.3173,
-            "overhead_ratio": 1.0006309148264985,
-            "fast_path_overhead_ratio": 1.0009463722397478,
+            "native_seconds": 0.5058,
+            "verified_seconds": 0.3647,
+            "fast_path_seconds": 0.3396,
+            "overhead_ratio": 0.7210359826018189,
+            "fast_path_overhead_ratio": 0.6714116251482799,
             "minor_words_ratio": 1.005788237583142,
-            "major_words_ratio": 1.007007737262595,
+            "major_words_ratio": 1.0070053828199703,
             "native_alarms": 14,
             "verified_alarms": 14,
             "native_assertions": {
@@ -5633,8 +5633,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 45331415,
-              "promoted_words": 4290279,
-              "major_words": 6427467,
+              "promoted_words": 4290298,
+              "major_words": 6427486,
               "minor_collections": 178,
               "major_collections": 9,
               "compactions": 0,
@@ -5643,8 +5643,8 @@
             },
             "verified_gc": {
               "minor_words": 45593804,
-              "promoted_words": 4296276,
-              "major_words": 6472509,
+              "promoted_words": 4296280,
+              "major_words": 6472513,
               "minor_collections": 179,
               "major_collections": 9,
               "compactions": 0,
@@ -5652,9 +5652,9 @@
               "top_heap_words": 5537453
             },
             "fast_path_gc": {
-              "minor_words": 45593727,
-              "promoted_words": 4294190,
-              "major_words": 6470361,
+              "minor_words": 45593725,
+              "promoted_words": 4294193,
+              "major_words": 6470364,
               "minor_collections": 179,
               "major_collections": 9,
               "compactions": 0,
@@ -5668,13 +5668,13 @@
           },
           {
             "program": "b05_string_tokens",
-            "native_seconds": 0.364,
-            "verified_seconds": 0.3744,
-            "fast_path_seconds": 0.3726,
-            "overhead_ratio": 1.0285714285714287,
-            "fast_path_overhead_ratio": 1.0236263736263735,
+            "native_seconds": 0.3685,
+            "verified_seconds": 0.3742,
+            "fast_path_seconds": 0.3839,
+            "overhead_ratio": 1.0154681139755766,
+            "fast_path_overhead_ratio": 1.0417910447761194,
             "minor_words_ratio": 1.0929499776537834,
-            "major_words_ratio": 1.009582966502542,
+            "major_words_ratio": 1.0095731615621648,
             "native_alarms": 29,
             "verified_alarms": 29,
             "native_assertions": {
@@ -5693,8 +5693,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 59224791,
-              "promoted_words": 4624946,
-              "major_words": 6895777,
+              "promoted_words": 4625010,
+              "major_words": 6895841,
               "minor_collections": 231,
               "major_collections": 9,
               "compactions": 0,
@@ -5703,8 +5703,8 @@
             },
             "verified_gc": {
               "minor_words": 64729734,
-              "promoted_words": 4706423,
-              "major_words": 6961859,
+              "promoted_words": 4706420,
+              "major_words": 6961856,
               "minor_collections": 252,
               "major_collections": 9,
               "compactions": 0,
@@ -5713,8 +5713,8 @@
             },
             "fast_path_gc": {
               "minor_words": 64729757,
-              "promoted_words": 4702993,
-              "major_words": 6955098,
+              "promoted_words": 4703049,
+              "major_words": 6955154,
               "minor_collections": 252,
               "major_collections": 9,
               "compactions": 0,
@@ -5728,13 +5728,13 @@
           },
           {
             "program": "b10_stack_vm",
-            "native_seconds": 0.3424,
-            "verified_seconds": 0.3571,
-            "fast_path_seconds": 0.3499,
-            "overhead_ratio": 1.0429322429906542,
-            "fast_path_overhead_ratio": 1.0219042056074767,
-            "minor_words_ratio": 1.130942964875883,
-            "major_words_ratio": 1.0227962462708462,
+            "native_seconds": 0.3505,
+            "verified_seconds": 0.366,
+            "fast_path_seconds": 0.3632,
+            "overhead_ratio": 1.044222539229672,
+            "fast_path_overhead_ratio": 1.0362339514978602,
+            "minor_words_ratio": 1.1309429249157736,
+            "major_words_ratio": 1.0227942645597765,
             "native_alarms": 28,
             "verified_alarms": 28,
             "native_assertions": {
@@ -5753,8 +5753,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 50049913,
-              "promoted_words": 4342871,
-              "major_words": 6561475,
+              "promoted_words": 4342915,
+              "major_words": 6561519,
               "minor_collections": 196,
               "major_collections": 9,
               "compactions": 0,
@@ -5762,9 +5762,9 @@
               "top_heap_words": 5607195
             },
             "verified_gc": {
-              "minor_words": 56603597,
-              "promoted_words": 4553133,
-              "major_words": 6711052,
+              "minor_words": 56603595,
+              "promoted_words": 4553165,
+              "major_words": 6711084,
               "minor_collections": 221,
               "major_collections": 9,
               "compactions": 0,
@@ -5773,8 +5773,8 @@
             },
             "fast_path_gc": {
               "minor_words": 56603430,
-              "promoted_words": 4541952,
-              "major_words": 6707912,
+              "promoted_words": 4541924,
+              "major_words": 6707884,
               "minor_collections": 221,
               "major_collections": 9,
               "compactions": 0,
@@ -5788,13 +5788,13 @@
           },
           {
             "program": "b13_quicksort",
-            "native_seconds": 0.412,
-            "verified_seconds": 0.4077,
-            "fast_path_seconds": 0.408,
-            "overhead_ratio": 0.9895631067961166,
-            "fast_path_overhead_ratio": 0.9902912621359223,
-            "minor_words_ratio": 1.0193761331692157,
-            "major_words_ratio": 0.9894581952018114,
+            "native_seconds": 0.4138,
+            "verified_seconds": 0.4271,
+            "fast_path_seconds": 0.4161,
+            "overhead_ratio": 1.0321411309811503,
+            "fast_path_overhead_ratio": 1.0055582406959884,
+            "minor_words_ratio": 1.0193777297376483,
+            "major_words_ratio": 0.9896271966799383,
             "native_alarms": 0,
             "verified_alarms": 0,
             "native_assertions": {
@@ -5810,29 +5810,29 @@
             "native_soundness_misses": 0,
             "verified_soundness_misses": 0,
             "native_gc": {
-              "minor_words": 67662004,
-              "promoted_words": 5114272,
-              "major_words": 7532676,
+              "minor_words": 67661951,
+              "promoted_words": 5113697,
+              "major_words": 7532390,
               "minor_collections": 263,
               "major_collections": 9,
               "compactions": 0,
-              "heap_words": 6299360,
-              "top_heap_words": 6339658
+              "heap_words": 6295264,
+              "top_heap_words": 6335562
             },
             "verified_gc": {
-              "minor_words": 68973032,
-              "promoted_words": 5080193,
-              "major_words": 7453268,
+              "minor_words": 68973086,
+              "promoted_words": 5081398,
+              "major_words": 7454258,
               "minor_collections": 268,
               "major_collections": 9,
               "compactions": 0,
-              "heap_words": 6292725,
-              "top_heap_words": 6308854
+              "heap_words": 6284402,
+              "top_heap_words": 6300531
             },
             "fast_path_gc": {
-              "minor_words": 68973197,
-              "promoted_words": 5088474,
-              "major_words": 7463179,
+              "minor_words": 68973249,
+              "promoted_words": 5091120,
+              "major_words": 7466317,
               "minor_collections": 268,
               "major_collections": 9,
               "compactions": 0,
@@ -5846,13 +5846,13 @@
           },
           {
             "program": "b14_taint_packet",
-            "native_seconds": 0.2946,
-            "verified_seconds": 0.2975,
-            "fast_path_seconds": 0.296,
-            "overhead_ratio": 1.0098438560760354,
-            "fast_path_overhead_ratio": 1.0047522063815344,
-            "minor_words_ratio": 1.0064567701865648,
-            "major_words_ratio": 0.9959850322050903,
+            "native_seconds": 0.2984,
+            "verified_seconds": 0.3018,
+            "fast_path_seconds": 0.3038,
+            "overhead_ratio": 1.0113941018766757,
+            "fast_path_overhead_ratio": 1.0180965147453083,
+            "minor_words_ratio": 1.006456819439733,
+            "major_words_ratio": 0.9959909829337781,
             "native_alarms": 1,
             "verified_alarms": 1,
             "native_assertions": {
@@ -5871,8 +5871,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 40606525,
-              "promoted_words": 4201198,
-              "major_words": 6362193,
+              "promoted_words": 4201163,
+              "major_words": 6362158,
               "minor_collections": 160,
               "major_collections": 9,
               "compactions": 0,
@@ -5880,9 +5880,9 @@
               "top_heap_words": 5464817
             },
             "verified_gc": {
-              "minor_words": 40868712,
-              "promoted_words": 4207770,
-              "major_words": 6336649,
+              "minor_words": 40868714,
+              "promoted_words": 4207773,
+              "major_words": 6336652,
               "minor_collections": 161,
               "major_collections": 9,
               "compactions": 0,
@@ -5890,9 +5890,9 @@
               "top_heap_words": 5462962
             },
             "fast_path_gc": {
-              "minor_words": 40868710,
-              "promoted_words": 4207558,
-              "major_words": 6337729,
+              "minor_words": 40868712,
+              "promoted_words": 4207564,
+              "major_words": 6337735,
               "minor_collections": 161,
               "major_collections": 9,
               "compactions": 0,
@@ -5906,13 +5906,13 @@
           },
           {
             "program": "b16_taint_ledger",
-            "native_seconds": 0.3309,
-            "verified_seconds": 0.335,
-            "fast_path_seconds": 0.3284,
-            "overhead_ratio": 1.0123904502870957,
-            "fast_path_overhead_ratio": 0.9924448473859172,
-            "minor_words_ratio": 1.0439739214583625,
-            "major_words_ratio": 1.0177298394752476,
+            "native_seconds": 0.3401,
+            "verified_seconds": 0.3366,
+            "fast_path_seconds": 0.3364,
+            "overhead_ratio": 0.9897089091443693,
+            "fast_path_overhead_ratio": 0.9891208468097618,
+            "minor_words_ratio": 1.0439739652392477,
+            "major_words_ratio": 1.0177223706057335,
             "native_alarms": 17,
             "verified_alarms": 17,
             "native_assertions": {
@@ -5930,9 +5930,9 @@
             "native_soundness_misses": 0,
             "verified_soundness_misses": 0,
             "native_gc": {
-              "minor_words": 47690857,
-              "promoted_words": 4373845,
-              "major_words": 6531080,
+              "minor_words": 47690855,
+              "promoted_words": 4373889,
+              "major_words": 6531124,
               "minor_collections": 187,
               "major_collections": 9,
               "compactions": 0,
@@ -5941,8 +5941,8 @@
             },
             "verified_gc": {
               "minor_words": 49788011,
-              "promoted_words": 4474759,
-              "major_words": 6646875,
+              "promoted_words": 4474755,
+              "major_words": 6646871,
               "minor_collections": 195,
               "major_collections": 9,
               "compactions": 0,
@@ -5950,9 +5950,9 @@
               "top_heap_words": 5626141
             },
             "fast_path_gc": {
-              "minor_words": 49788005,
-              "promoted_words": 4470137,
-              "major_words": 6642059,
+              "minor_words": 49788003,
+              "promoted_words": 4470070,
+              "major_words": 6641992,
               "minor_collections": 195,
               "major_collections": 9,
               "compactions": 0,
@@ -5966,13 +5966,13 @@
           },
           {
             "program": "b18_bucket_averages",
-            "native_seconds": 0.3242,
-            "verified_seconds": 0.32,
-            "fast_path_seconds": 0.321,
-            "overhead_ratio": 0.9870450339296731,
-            "fast_path_overhead_ratio": 0.9901295496607033,
-            "minor_words_ratio": 1.0170538877178572,
-            "major_words_ratio": 1.000301602990748,
+            "native_seconds": 0.3315,
+            "verified_seconds": 0.329,
+            "fast_path_seconds": 0.3298,
+            "overhead_ratio": 0.9924585218702866,
+            "fast_path_overhead_ratio": 0.9948717948717948,
+            "minor_words_ratio": 1.0170538443507764,
+            "major_words_ratio": 1.0003005286635158,
             "native_alarms": 26,
             "verified_alarms": 26,
             "native_assertions": {
@@ -5991,8 +5991,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 46117930,
-              "promoted_words": 4332629,
-              "major_words": 6518503,
+              "promoted_words": 4332639,
+              "major_words": 6518513,
               "minor_collections": 181,
               "major_collections": 9,
               "compactions": 0,
@@ -6000,9 +6000,9 @@
               "top_heap_words": 5577889
             },
             "verified_gc": {
-              "minor_words": 46904420,
-              "promoted_words": 4350380,
-              "major_words": 6520469,
+              "minor_words": 46904418,
+              "promoted_words": 4350383,
+              "major_words": 6520472,
               "minor_collections": 184,
               "major_collections": 9,
               "compactions": 0,
@@ -6011,8 +6011,8 @@
             },
             "fast_path_gc": {
               "minor_words": 46904181,
-              "promoted_words": 4349042,
-              "major_words": 6519163,
+              "promoted_words": 4349022,
+              "major_words": 6519143,
               "minor_collections": 184,
               "major_collections": 9,
               "compactions": 0,
@@ -6026,13 +6026,13 @@
           },
           {
             "program": "b19_inventory_lookup",
-            "native_seconds": 0.316,
-            "verified_seconds": 0.3152,
-            "fast_path_seconds": 0.3169,
-            "overhead_ratio": 0.9974683544303796,
-            "fast_path_overhead_ratio": 1.0028481012658228,
-            "minor_words_ratio": 1.017647939484338,
-            "major_words_ratio": 1.0017733150021582,
+            "native_seconds": 0.327,
+            "verified_seconds": 0.3256,
+            "fast_path_seconds": 0.3215,
+            "overhead_ratio": 0.9957186544342507,
+            "fast_path_overhead_ratio": 0.9831804281345565,
+            "minor_words_ratio": 1.0176478488960112,
+            "major_words_ratio": 1.001773460314352,
             "native_alarms": 4,
             "verified_alarms": 4,
             "native_assertions": {
@@ -6050,9 +6050,9 @@
             "native_soundness_misses": 0,
             "verified_soundness_misses": 0,
             "native_gc": {
-              "minor_words": 44545427,
-              "promoted_words": 4305072,
-              "major_words": 6454578,
+              "minor_words": 44545429,
+              "promoted_words": 4305107,
+              "major_words": 6454613,
               "minor_collections": 175,
               "major_collections": 9,
               "compactions": 0,
@@ -6060,9 +6060,9 @@
               "top_heap_words": 5565878
             },
             "verified_gc": {
-              "minor_words": 45331562,
-              "promoted_words": 4327402,
-              "major_words": 6466024,
+              "minor_words": 45331560,
+              "promoted_words": 4327438,
+              "major_words": 6466060,
               "minor_collections": 178,
               "major_collections": 9,
               "compactions": 0,
@@ -6071,8 +6071,8 @@
             },
             "fast_path_gc": {
               "minor_words": 45331759,
-              "promoted_words": 4327303,
-              "major_words": 6467022,
+              "promoted_words": 4327350,
+              "major_words": 6467069,
               "minor_collections": 178,
               "major_collections": 9,
               "compactions": 0,
@@ -6086,24 +6086,24 @@
           }
         ],
         "overhead_ratio": {
-          "median": 1.0098438560760354,
-          "geomean": 1.011873357994805,
-          "max": 1.0429322429906542
+          "median": 1.0113941018766757,
+          "geomean": 0.982703695456417,
+          "max": 1.044222539229672
         },
         "fast_path_overhead_ratio": {
-          "median": 1.0047522063815344,
-          "geomean": 1.0070683993369514,
-          "max": 1.0255707762557076
+          "median": 1.0055582406959884,
+          "geomean": 0.9828955197485046,
+          "max": 1.1365062761506275
         },
         "minor_words_ratio": {
-          "median": 1.0439739214583625,
-          "geomean": 1.048816134146068,
-          "max": 1.130942964875883
+          "median": 1.0439739652392477,
+          "geomean": 1.048816232052513,
+          "max": 1.1309429249157736
         },
         "major_words_ratio": {
-          "median": 1.005449837455814,
-          "geomean": 1.0060253594351272,
-          "max": 1.0227962462708462
+          "median": 1.0054578867456132,
+          "geomean": 1.006096917397444,
+          "max": 1.0227942645597765
         },
         "precision": {
           "same": 11,
@@ -6127,13 +6127,13 @@
         "programs": [
           {
             "program": "b14_taint_packet",
-            "native_seconds": 0.2981,
-            "verified_seconds": 0.2983,
-            "fast_path_seconds": 0.3027,
-            "overhead_ratio": 1.0006709158000673,
-            "fast_path_overhead_ratio": 1.0154310634015433,
-            "minor_words_ratio": 1.0000038910183868,
-            "major_words_ratio": 1.0066140743329985,
+            "native_seconds": 0.3023,
+            "verified_seconds": 0.3025,
+            "fast_path_seconds": 0.3053,
+            "overhead_ratio": 1.0006615944426067,
+            "fast_path_overhead_ratio": 1.0099239166391003,
+            "minor_words_ratio": 1.0000038417648003,
+            "major_words_ratio": 1.0066064610167917,
             "native_alarms": 1,
             "verified_alarms": 1,
             "native_assertions": {
@@ -6151,9 +6151,9 @@
             "native_soundness_misses": 0,
             "verified_soundness_misses": 0,
             "native_gc": {
-              "minor_words": 40606336,
-              "promoted_words": 4202332,
-              "major_words": 6328172,
+              "minor_words": 40606338,
+              "promoted_words": 4202359,
+              "major_words": 6328199,
               "minor_collections": 160,
               "major_collections": 9,
               "compactions": 0,
@@ -6162,18 +6162,18 @@
             },
             "verified_gc": {
               "minor_words": 40606494,
-              "promoted_words": 4212203,
-              "major_words": 6370027,
+              "promoted_words": 4212182,
+              "major_words": 6370006,
               "minor_collections": 160,
               "major_collections": 9,
               "compactions": 0,
-              "heap_words": 5466847,
-              "top_heap_words": 5466847
+              "heap_words": 5462751,
+              "top_heap_words": 5462751
             },
             "fast_path_gc": {
-              "minor_words": 40606508,
-              "promoted_words": 4212364,
-              "major_words": 6370188,
+              "minor_words": 40606510,
+              "promoted_words": 4212387,
+              "major_words": 6370211,
               "minor_collections": 160,
               "major_collections": 9,
               "compactions": 0,
@@ -6187,13 +6187,13 @@
           },
           {
             "program": "b15_taint_config",
-            "native_seconds": 0.3269,
-            "verified_seconds": 0.3215,
-            "fast_path_seconds": 0.3257,
-            "overhead_ratio": 0.983481186907311,
-            "fast_path_overhead_ratio": 0.996329152646069,
-            "minor_words_ratio": 1.0000029636614307,
-            "major_words_ratio": 1.0047812771954336,
+            "native_seconds": 0.3274,
+            "verified_seconds": 0.3293,
+            "fast_path_seconds": 0.3294,
+            "overhead_ratio": 1.0058032987171655,
+            "fast_path_overhead_ratio": 1.0061087354917533,
+            "minor_words_ratio": 1.0000028012685687,
+            "major_words_ratio": 1.0047815833608487,
             "native_alarms": 6,
             "verified_alarms": 6,
             "native_assertions": {
@@ -6211,9 +6211,9 @@
             "native_soundness_misses": 0,
             "verified_soundness_misses": 0,
             "native_gc": {
-              "minor_words": 49263387,
-              "promoted_words": 4455073,
-              "major_words": 6641740,
+              "minor_words": 49263395,
+              "promoted_words": 4455056,
+              "major_words": 6641733,
               "minor_collections": 193,
               "major_collections": 9,
               "compactions": 0,
@@ -6222,8 +6222,8 @@
             },
             "verified_gc": {
               "minor_words": 49263533,
-              "promoted_words": 4487287,
-              "major_words": 6673496,
+              "promoted_words": 4487282,
+              "major_words": 6673491,
               "minor_collections": 193,
               "major_collections": 9,
               "compactions": 0,
@@ -6231,8 +6231,8 @@
               "top_heap_words": 5668163
             },
             "fast_path_gc": {
-              "minor_words": 49263557,
-              "promoted_words": 4486854,
+              "minor_words": 49263549,
+              "promoted_words": 4486864,
               "major_words": 6673073,
               "minor_collections": 193,
               "major_collections": 9,
@@ -6247,13 +6247,13 @@
           },
           {
             "program": "b16_taint_ledger",
-            "native_seconds": 0.3285,
-            "verified_seconds": 0.331,
-            "fast_path_seconds": 0.3336,
-            "overhead_ratio": 1.0076103500761036,
-            "fast_path_overhead_ratio": 1.015525114155251,
-            "minor_words_ratio": 1.0109980626992152,
-            "major_words_ratio": 1.0125048844820006,
+            "native_seconds": 0.3313,
+            "verified_seconds": 0.3398,
+            "fast_path_seconds": 0.3282,
+            "overhead_ratio": 1.025656504678539,
+            "fast_path_overhead_ratio": 0.9906429218231211,
+            "minor_words_ratio": 1.010998020762213,
+            "major_words_ratio": 1.0125138426618818,
             "native_alarms": 25,
             "verified_alarms": 25,
             "native_assertions": {
@@ -6272,8 +6272,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 47690581,
-              "promoted_words": 4377877,
-              "major_words": 6551360,
+              "promoted_words": 4377822,
+              "major_words": 6551305,
               "minor_collections": 187,
               "major_collections": 9,
               "compactions": 0,
@@ -6281,19 +6281,19 @@
               "top_heap_words": 5597628
             },
             "verified_gc": {
-              "minor_words": 48215085,
-              "promoted_words": 4460539,
-              "major_words": 6633284,
+              "minor_words": 48215083,
+              "promoted_words": 4460542,
+              "major_words": 6633287,
               "minor_collections": 189,
               "major_collections": 9,
               "compactions": 0,
-              "heap_words": 5626300,
-              "top_heap_words": 5626300
+              "heap_words": 5622204,
+              "top_heap_words": 5622204
             },
             "fast_path_gc": {
-              "minor_words": 48215101,
-              "promoted_words": 4460611,
-              "major_words": 6633356,
+              "minor_words": 48215099,
+              "promoted_words": 4460614,
+              "major_words": 6633359,
               "minor_collections": 189,
               "major_collections": 9,
               "compactions": 0,
@@ -6307,24 +6307,24 @@
           }
         ],
         "overhead_ratio": {
-          "median": 1.0006709158000673,
-          "geomean": 0.9972024066569473,
-          "max": 1.0076103500761036
+          "median": 1.0058032987171655,
+          "geomean": 1.0106499108708276,
+          "max": 1.025656504678539
         },
         "fast_path_overhead_ratio": {
-          "median": 1.0154310634015433,
-          "geomean": 1.00905456225594,
-          "max": 1.015525114155251
+          "median": 1.0061087354917533,
+          "geomean": 1.0021904021374466,
+          "max": 1.0099239166391003
         },
         "minor_words_ratio": {
-          "median": 1.0000038910183868,
-          "geomean": 1.0036549559481567,
-          "max": 1.0109980626992152
+          "median": 1.0000038417648003,
+          "geomean": 1.003654871264243,
+          "max": 1.010998020762213
         },
         "major_words_ratio": {
-          "median": 1.0066140743329985,
-          "geomean": 1.0079613660245774,
-          "max": 1.0125048844820006
+          "median": 1.0066064610167917,
+          "geomean": 1.007961899871662,
+          "max": 1.0125138426618818
         },
         "precision": {
           "same": 3,
@@ -6348,13 +6348,13 @@
         "programs": [
           {
             "program": "b01_sorting",
-            "native_seconds": 0.454,
-            "verified_seconds": 0.4783,
+            "native_seconds": 0.4564,
+            "verified_seconds": 0.4877,
             "fast_path_seconds": null,
-            "overhead_ratio": 1.0535242290748899,
+            "overhead_ratio": 1.0685801928133218,
             "fast_path_overhead_ratio": null,
-            "minor_words_ratio": 1.1428964420094545,
-            "major_words_ratio": 1.0309970624803704,
+            "minor_words_ratio": 1.1428964679666225,
+            "major_words_ratio": 1.0309976312700653,
             "native_alarms": 2,
             "verified_alarms": 2,
             "native_assertions": {
@@ -6373,8 +6373,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 77050008,
-              "promoted_words": 5156167,
-              "major_words": 7631949,
+              "promoted_words": 5156156,
+              "major_words": 7631938,
               "minor_collections": 299,
               "major_collections": 9,
               "compactions": 0,
@@ -6382,9 +6382,9 @@
               "top_heap_words": 6462970
             },
             "verified_gc": {
-              "minor_words": 88060180,
-              "promoted_words": 5389568,
-              "major_words": 7868517,
+              "minor_words": 88060182,
+              "promoted_words": 5389561,
+              "major_words": 7868510,
               "minor_collections": 341,
               "major_collections": 9,
               "compactions": 0,
@@ -6399,13 +6399,13 @@
           },
           {
             "program": "b02_binary_search",
-            "native_seconds": 0.339,
-            "verified_seconds": 0.3852,
+            "native_seconds": 0.3609,
+            "verified_seconds": 0.3926,
             "fast_path_seconds": null,
-            "overhead_ratio": 1.1362831858407079,
+            "overhead_ratio": 1.087835965641452,
             "fast_path_overhead_ratio": null,
-            "minor_words_ratio": 1.3369144344968131,
-            "major_words_ratio": 1.0709372158476187,
+            "minor_words_ratio": 1.3369144740425942,
+            "major_words_ratio": 1.0709377213256004,
             "native_alarms": 10,
             "verified_alarms": 10,
             "native_assertions": {
@@ -6424,8 +6424,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 50574295,
-              "promoted_words": 4393477,
-              "major_words": 6650261,
+              "promoted_words": 4393486,
+              "major_words": 6650270,
               "minor_collections": 198,
               "major_collections": 9,
               "compactions": 0,
@@ -6433,9 +6433,9 @@
               "top_heap_words": 5676485
             },
             "verified_gc": {
-              "minor_words": 67613505,
-              "promoted_words": 4939248,
-              "major_words": 7122012,
+              "minor_words": 67613507,
+              "promoted_words": 4939261,
+              "major_words": 7122025,
               "minor_collections": 263,
               "major_collections": 9,
               "compactions": 0,
@@ -6450,13 +6450,13 @@
           },
           {
             "program": "b03_matrix_ops",
-            "native_seconds": 0.3854,
-            "verified_seconds": 0.3898,
+            "native_seconds": 0.7765,
+            "verified_seconds": 1.2084,
             "fast_path_seconds": null,
-            "overhead_ratio": 1.01141670991178,
+            "overhead_ratio": 1.556213779781069,
             "fast_path_overhead_ratio": null,
-            "minor_words_ratio": 1.169546665323985,
-            "major_words_ratio": 1.033779923676002,
+            "minor_words_ratio": 1.1695465896819486,
+            "major_words_ratio": 1.0337807487233635,
             "native_alarms": 29,
             "verified_alarms": 29,
             "native_assertions": {
@@ -6474,9 +6474,9 @@
             "native_soundness_misses": 0,
             "verified_soundness_misses": 0,
             "native_gc": {
-              "minor_words": 61846383,
-              "promoted_words": 4717340,
-              "major_words": 7010377,
+              "minor_words": 61846387,
+              "promoted_words": 4717376,
+              "major_words": 7010413,
               "minor_collections": 241,
               "major_collections": 9,
               "compactions": 0,
@@ -6485,8 +6485,8 @@
             },
             "verified_gc": {
               "minor_words": 72332231,
-              "promoted_words": 5002803,
-              "major_words": 7247187,
+              "promoted_words": 5002846,
+              "major_words": 7247230,
               "minor_collections": 281,
               "major_collections": 9,
               "compactions": 0,
@@ -6501,13 +6501,13 @@
           },
           {
             "program": "b04_ring_buffer",
-            "native_seconds": 0.3224,
-            "verified_seconds": 0.3316,
+            "native_seconds": 0.3564,
+            "verified_seconds": 0.335,
             "fast_path_seconds": null,
-            "overhead_ratio": 1.0285359801488834,
+            "overhead_ratio": 0.9399551066217734,
             "fast_path_overhead_ratio": null,
-            "minor_words_ratio": 1.0397895860594444,
-            "major_words_ratio": 1.0217530887347157,
+            "minor_words_ratio": 1.0397900630961237,
+            "major_words_ratio": 1.021719443734366,
             "native_alarms": 14,
             "verified_alarms": 14,
             "native_assertions": {
@@ -6526,8 +6526,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 46118047,
-              "promoted_words": 4310321,
-              "major_words": 6474253,
+              "promoted_words": 4310313,
+              "major_words": 6474245,
               "minor_collections": 181,
               "major_collections": 9,
               "compactions": 0,
@@ -6535,9 +6535,9 @@
               "top_heap_words": 5582884
             },
             "verified_gc": {
-              "minor_words": 47953065,
-              "promoted_words": 4439353,
-              "major_words": 6615088,
+              "minor_words": 47953087,
+              "promoted_words": 4439157,
+              "major_words": 6614862,
               "minor_collections": 188,
               "major_collections": 9,
               "compactions": 0,
@@ -6552,13 +6552,13 @@
           },
           {
             "program": "b10_stack_vm",
-            "native_seconds": 0.3535,
-            "verified_seconds": 0.3895,
+            "native_seconds": 0.3625,
+            "verified_seconds": 0.3924,
             "fast_path_seconds": null,
-            "overhead_ratio": 1.101838755304102,
+            "overhead_ratio": 1.0824827586206898,
             "fast_path_overhead_ratio": null,
-            "minor_words_ratio": 1.2650946549378972,
-            "major_words_ratio": 1.0620222022292347,
+            "minor_words_ratio": 1.2650946930990175,
+            "major_words_ratio": 1.0620331133457168,
             "native_alarms": 28,
             "verified_alarms": 28,
             "native_assertions": {
@@ -6577,8 +6577,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 52409363,
-              "promoted_words": 4393595,
-              "major_words": 6657890,
+              "promoted_words": 4393504,
+              "major_words": 6657799,
               "minor_collections": 205,
               "major_collections": 9,
               "compactions": 0,
@@ -6586,9 +6586,9 @@
               "top_heap_words": 5685277
             },
             "verified_gc": {
-              "minor_words": 66302805,
-              "promoted_words": 4913261,
-              "major_words": 7070827,
+              "minor_words": 66302807,
+              "promoted_words": 4913237,
+              "major_words": 7070803,
               "minor_collections": 258,
               "major_collections": 9,
               "compactions": 0,
@@ -6603,13 +6603,13 @@
           },
           {
             "program": "b12_recursive_search",
-            "native_seconds": 4.2256,
-            "verified_seconds": 6.5141,
+            "native_seconds": 4.2681,
+            "verified_seconds": 6.6259,
             "fast_path_seconds": null,
-            "overhead_ratio": 1.541579893979553,
+            "overhead_ratio": 1.5524237951313231,
             "fast_path_overhead_ratio": null,
-            "minor_words_ratio": 2.099655768708112,
-            "major_words_ratio": 2.899617071482709,
+            "minor_words_ratio": 2.091551359728797,
+            "major_words_ratio": 2.833840562542294,
             "native_alarms": 7,
             "verified_alarms": 7,
             "native_assertions": {
@@ -6627,24 +6627,24 @@
             "native_soundness_misses": 0,
             "verified_soundness_misses": 0,
             "native_gc": {
-              "minor_words": 824805027,
-              "promoted_words": 17451718,
-              "major_words": 20838354,
+              "minor_words": 824804735,
+              "promoted_words": 17468536,
+              "major_words": 20855463,
               "minor_collections": 3154,
               "major_collections": 14,
               "compactions": 0,
-              "heap_words": 9751104,
-              "top_heap_words": 10013579
+              "heap_words": 9779762,
+              "top_heap_words": 10042251
             },
             "verified_gc": {
-              "minor_words": 1731806633,
-              "promoted_words": 57431736,
-              "major_words": 60423247,
-              "minor_collections": 6621,
-              "major_collections": 28,
+              "minor_words": 1725121465,
+              "promoted_words": 56191434,
+              "major_words": 59101057,
+              "minor_collections": 6595,
+              "major_collections": 27,
               "compactions": 0,
-              "heap_words": 9922064,
-              "top_heap_words": 10218299
+              "heap_words": 9753389,
+              "top_heap_words": 10071393
             },
             "fast_path_gc": null,
             "oracle_contained": 10,
@@ -6654,13 +6654,13 @@
           },
           {
             "program": "b18_bucket_averages",
-            "native_seconds": 0.3275,
-            "verified_seconds": 0.3443,
+            "native_seconds": 0.3312,
+            "verified_seconds": 0.3432,
             "fast_path_seconds": null,
-            "overhead_ratio": 1.051297709923664,
+            "overhead_ratio": 1.036231884057971,
             "fast_path_overhead_ratio": null,
-            "minor_words_ratio": 1.1160680976256232,
-            "major_words_ratio": 1.0342079608508603,
+            "minor_words_ratio": 1.1160681819628968,
+            "major_words_ratio": 1.0342141939381082,
             "native_alarms": 22,
             "verified_alarms": 22,
             "native_assertions": {
@@ -6679,8 +6679,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 47428614,
-              "promoted_words": 4376452,
-              "major_words": 6542366,
+              "promoted_words": 4376400,
+              "major_words": 6542314,
               "minor_collections": 186,
               "major_collections": 9,
               "compactions": 0,
@@ -6688,9 +6688,9 @@
               "top_heap_words": 5620519
             },
             "verified_gc": {
-              "minor_words": 52933563,
-              "promoted_words": 4595393,
-              "major_words": 6766167,
+              "minor_words": 52933567,
+              "promoted_words": 4595380,
+              "major_words": 6766154,
               "minor_collections": 207,
               "major_collections": 9,
               "compactions": 0,
@@ -6705,13 +6705,13 @@
           },
           {
             "program": "b19_inventory_lookup",
-            "native_seconds": 0.3132,
-            "verified_seconds": 0.3353,
+            "native_seconds": 0.3329,
+            "verified_seconds": 0.3417,
             "fast_path_seconds": null,
-            "overhead_ratio": 1.0705619412515965,
+            "overhead_ratio": 1.0264343646740763,
             "fast_path_overhead_ratio": null,
             "minor_words_ratio": 1.1156502523467144,
-            "major_words_ratio": 1.0200100901983153,
+            "major_words_ratio": 1.0200137282687884,
             "native_alarms": 4,
             "verified_alarms": 4,
             "native_assertions": {
@@ -6730,8 +6730,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 45331678,
-              "promoted_words": 4327350,
-              "major_words": 6552894,
+              "promoted_words": 4327358,
+              "major_words": 6552902,
               "minor_collections": 178,
               "major_collections": 9,
               "compactions": 0,
@@ -6740,8 +6740,8 @@
             },
             "verified_gc": {
               "minor_words": 50574298,
-              "promoted_words": 4543962,
-              "major_words": 6684018,
+              "promoted_words": 4543994,
+              "major_words": 6684050,
               "minor_collections": 198,
               "major_collections": 9,
               "compactions": 0,
@@ -6756,13 +6756,13 @@
           },
           {
             "program": "b20_histogram_stats",
-            "native_seconds": 0.3916,
-            "verified_seconds": 0.3984,
+            "native_seconds": 0.3855,
+            "verified_seconds": 0.4061,
             "fast_path_seconds": null,
-            "overhead_ratio": 1.017364657814096,
+            "overhead_ratio": 1.053437094682231,
             "fast_path_overhead_ratio": null,
-            "minor_words_ratio": 1.2603985564641726,
-            "major_words_ratio": 1.0388090202893696,
+            "minor_words_ratio": 1.2603984805834358,
+            "major_words_ratio": 1.0388119895983203,
             "native_alarms": 8,
             "verified_alarms": 8,
             "native_assertions": {
@@ -6780,9 +6780,9 @@
             "native_soundness_misses": 0,
             "verified_soundness_misses": 0,
             "native_gc": {
-              "minor_words": 66441025,
-              "promoted_words": 4844598,
-              "major_words": 7163850,
+              "minor_words": 66441029,
+              "promoted_words": 4844591,
+              "major_words": 7163843,
               "minor_collections": 259,
               "major_collections": 9,
               "compactions": 0,
@@ -6791,8 +6791,8 @@
             },
             "verified_gc": {
               "minor_words": 83742172,
-              "promoted_words": 5118038,
-              "major_words": 7441872,
+              "promoted_words": 5118052,
+              "major_words": 7441886,
               "minor_collections": 325,
               "major_collections": 9,
               "compactions": 0,
@@ -6807,9 +6807,9 @@
           }
         ],
         "overhead_ratio": {
-          "median": 1.0535242290748899,
-          "geomean": 1.1032820488705495,
-          "max": 1.541579893979553
+          "median": 1.0685801928133218,
+          "geomean": 1.13802753232414,
+          "max": 1.556213779781069
         },
         "fast_path_overhead_ratio": {
           "median": null,
@@ -6817,14 +6817,14 @@
           "max": null
         },
         "minor_words_ratio": {
-          "median": 1.169546665323985,
-          "geomean": 1.2554103332967255,
-          "max": 2.099655768708112
+          "median": 1.1695465896819486,
+          "geomean": 1.2548710618674197,
+          "max": 2.091551359728797
         },
         "major_words_ratio": {
-          "median": 1.0342079608508603,
-          "geomean": 1.164429201265646,
-          "max": 2.899617071482709
+          "median": 1.0342141939381082,
+          "geomean": 1.161463149391885,
+          "max": 2.833840562542294
         },
         "precision": {
           "same": 9,
@@ -6851,18 +6851,18 @@
         "config": "cvalue",
         "exit": 0,
         "crash": false,
-        "median_seconds": 0.2544,
+        "median_seconds": 0.2622,
         "all_seconds": [
-          0.2552,
-          0.2529,
-          0.2553,
-          0.2544,
-          0.253
+          0.2733,
+          0.2595,
+          0.2622,
+          0.2594,
+          0.2742
         ],
         "gc": {
           "minor_words": 29733997,
-          "promoted_words": 3883754,
-          "major_words": 5865244,
+          "promoted_words": 3883762,
+          "major_words": 5865252,
           "minor_collections": 118,
           "major_collections": 8,
           "compactions": 0,
@@ -6896,18 +6896,18 @@
         "config": "cvalue",
         "exit": 0,
         "crash": false,
-        "median_seconds": 0.2638,
+        "median_seconds": 0.3436,
         "all_seconds": [
-          0.2607,
-          0.2638,
-          0.264,
-          0.261,
-          0.2678
+          0.3436,
+          0.3176,
+          0.513,
+          0.2907,
+          0.3917
         ],
         "gc": {
           "minor_words": 33928585,
-          "promoted_words": 4017395,
-          "major_words": 6056797,
+          "promoted_words": 4017375,
+          "major_words": 6056777,
           "minor_collections": 134,
           "major_collections": 8,
           "compactions": 0,
@@ -6941,18 +6941,18 @@
         "config": "cvalue",
         "exit": 0,
         "crash": false,
-        "median_seconds": 0.4568,
+        "median_seconds": 0.4647,
         "all_seconds": [
-          0.4597,
-          0.4568,
-          0.4601,
-          0.4535,
-          0.4559
+          0.4778,
+          0.4677,
+          0.4647,
+          0.4635,
+          0.4601
         ],
         "gc": {
-          "minor_words": 92254014,
-          "promoted_words": 4726524,
-          "major_words": 6929339,
+          "minor_words": 92254016,
+          "promoted_words": 4726608,
+          "major_words": 6929423,
           "minor_collections": 357,
           "major_collections": 9,
           "compactions": 0,
@@ -6986,18 +6986,18 @@
         "config": "cvalue",
         "exit": 0,
         "crash": false,
-        "median_seconds": 4.1421,
+        "median_seconds": 4.1521,
         "all_seconds": [
-          4.1918,
-          4.1299,
-          4.1662,
-          4.0678,
-          4.1421
+          4.1521,
+          4.1889,
+          4.1365,
+          4.1241,
+          4.1551
         ],
         "gc": {
-          "minor_words": 1163221962,
-          "promoted_words": 9411269,
-          "major_words": 12672806,
+          "minor_words": 1163221821,
+          "promoted_words": 9411181,
+          "major_words": 12672746,
           "minor_collections": 4444,
           "major_collections": 11,
           "compactions": 0,
@@ -7035,13 +7035,13 @@
         "programs": [
           {
             "program": "s0008_chain",
-            "native_seconds": 0.2544,
-            "verified_seconds": 0.2574,
-            "fast_path_seconds": 0.2555,
-            "overhead_ratio": 1.0117924528301887,
-            "fast_path_overhead_ratio": 1.0043238993710693,
+            "native_seconds": 0.2676,
+            "verified_seconds": 0.2667,
+            "fast_path_seconds": 0.2753,
+            "overhead_ratio": 0.9966367713004484,
+            "fast_path_overhead_ratio": 1.0287742899850523,
             "minor_words_ratio": 1.000002933708848,
-            "major_words_ratio": 1.0019280432653317,
+            "major_words_ratio": 1.001931444749201,
             "native_alarms": 0,
             "verified_alarms": 0,
             "native_assertions": {
@@ -7058,8 +7058,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 29996160,
-              "promoted_words": 3903522,
-              "major_words": 5888872,
+              "promoted_words": 3903506,
+              "major_words": 5888856,
               "minor_collections": 119,
               "major_collections": 8,
               "compactions": 0,
@@ -7068,8 +7068,8 @@
             },
             "verified_gc": {
               "minor_words": 29996248,
-              "promoted_words": 3902163,
-              "major_words": 5900226,
+              "promoted_words": 3902167,
+              "major_words": 5900230,
               "minor_collections": 119,
               "major_collections": 8,
               "compactions": 0,
@@ -7078,8 +7078,8 @@
             },
             "fast_path_gc": {
               "minor_words": 29996292,
-              "promoted_words": 3902361,
-              "major_words": 5900316,
+              "promoted_words": 3902357,
+              "major_words": 5900312,
               "minor_collections": 119,
               "major_collections": 8,
               "compactions": 0,
@@ -7093,13 +7093,13 @@
           },
           {
             "program": "s0032_chain",
-            "native_seconds": 0.2776,
-            "verified_seconds": 0.2781,
-            "fast_path_seconds": 0.2799,
-            "overhead_ratio": 1.0018011527377522,
-            "fast_path_overhead_ratio": 1.0082853025936598,
+            "native_seconds": 0.2822,
+            "verified_seconds": 0.2968,
+            "fast_path_seconds": 0.2974,
+            "overhead_ratio": 1.05173635719348,
+            "fast_path_overhead_ratio": 1.0538625088589653,
             "minor_words_ratio": 1.0380467945790284,
-            "major_words_ratio": 1.0283174016333758,
+            "major_words_ratio": 1.028315525254164,
             "native_alarms": 0,
             "verified_alarms": 0,
             "native_assertions": {
@@ -7116,8 +7116,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 34452495,
-              "promoted_words": 4046932,
-              "major_words": 6108576,
+              "promoted_words": 4046913,
+              "major_words": 6108557,
               "minor_collections": 136,
               "major_collections": 8,
               "compactions": 0,
@@ -7126,8 +7126,8 @@
             },
             "verified_gc": {
               "minor_words": 35763302,
-              "promoted_words": 4224109,
-              "major_words": 6281555,
+              "promoted_words": 4224078,
+              "major_words": 6281524,
               "minor_collections": 141,
               "major_collections": 8,
               "compactions": 0,
@@ -7136,8 +7136,8 @@
             },
             "fast_path_gc": {
               "minor_words": 35763301,
-              "promoted_words": 4224016,
-              "major_words": 6281454,
+              "promoted_words": 4224040,
+              "major_words": 6281478,
               "minor_collections": 141,
               "major_collections": 8,
               "compactions": 0,
@@ -7151,13 +7151,13 @@
           },
           {
             "program": "s0128_chain",
-            "native_seconds": 0.4665,
-            "verified_seconds": 0.7485,
-            "fast_path_seconds": 0.7507,
-            "overhead_ratio": 1.6045016077170418,
-            "fast_path_overhead_ratio": 1.6092175777063236,
-            "minor_words_ratio": 1.6149814720085578,
-            "major_words_ratio": 1.371938684256691,
+            "native_seconds": 0.4705,
+            "verified_seconds": 0.7693,
+            "fast_path_seconds": 0.7584,
+            "overhead_ratio": 1.6350690754516473,
+            "fast_path_overhead_ratio": 1.611902231668438,
+            "minor_words_ratio": 1.614981575571834,
+            "major_words_ratio": 1.3719670460924067,
             "native_alarms": 0,
             "verified_alarms": 0,
             "native_assertions": {
@@ -7173,9 +7173,9 @@
             "native_soundness_misses": 0,
             "verified_soundness_misses": 0,
             "native_gc": {
-              "minor_words": 93564918,
-              "promoted_words": 4775342,
-              "major_words": 6994419,
+              "minor_words": 93564912,
+              "promoted_words": 4775177,
+              "major_words": 6994254,
               "minor_collections": 362,
               "major_collections": 9,
               "compactions": 0,
@@ -7184,8 +7184,8 @@
             },
             "verified_gc": {
               "minor_words": 151105609,
-              "promoted_words": 7332117,
-              "major_words": 9595914,
+              "promoted_words": 7332089,
+              "major_words": 9595886,
               "minor_collections": 582,
               "major_collections": 10,
               "compactions": 0,
@@ -7193,9 +7193,9 @@
               "top_heap_words": 8096580
             },
             "fast_path_gc": {
-              "minor_words": 151105405,
-              "promoted_words": 7314566,
-              "major_words": 9573683,
+              "minor_words": 151105407,
+              "promoted_words": 7314637,
+              "major_words": 9573754,
               "minor_collections": 582,
               "major_collections": 10,
               "compactions": 0,
@@ -7209,13 +7209,13 @@
           },
           {
             "program": "s0512_chain",
-            "native_seconds": 4.1758,
-            "verified_seconds": 21.0595,
-            "fast_path_seconds": 20.6467,
-            "overhead_ratio": 5.043225250251449,
-            "fast_path_overhead_ratio": 4.944369941089133,
+            "native_seconds": 4.1711,
+            "verified_seconds": 23.0595,
+            "fast_path_seconds": 22.54,
+            "overhead_ratio": 5.5283977847570185,
+            "fast_path_overhead_ratio": 5.403850303277313,
             "minor_words_ratio": 3.8716831145665136,
-            "major_words_ratio": 4.880680681877724,
+            "major_words_ratio": 4.880919527244225,
             "native_alarms": 0,
             "verified_alarms": 0,
             "native_assertions": {
@@ -7232,8 +7232,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 1162566458,
-              "promoted_words": 9439691,
-              "major_words": 12710666,
+              "promoted_words": 9439774,
+              "major_words": 12710749,
               "minor_collections": 4441,
               "major_collections": 11,
               "compactions": 0,
@@ -7242,23 +7242,23 @@
             },
             "verified_gc": {
               "minor_words": 4501088925,
-              "promoted_words": 58927467,
-              "major_words": 62036702,
+              "promoted_words": 58930908,
+              "major_words": 62040143,
               "minor_collections": 17179,
               "major_collections": 16,
               "compactions": 0,
-              "heap_words": 32411004,
-              "top_heap_words": 33911683
+              "heap_words": 32357756,
+              "top_heap_words": 33891203
             },
             "fast_path_gc": {
               "minor_words": 4501351071,
-              "promoted_words": 58881747,
-              "major_words": 62029434,
+              "promoted_words": 58881734,
+              "major_words": 62029421,
               "minor_collections": 17180,
               "major_collections": 16,
               "compactions": 0,
               "heap_words": 32399131,
-              "top_heap_words": 33895299
+              "top_heap_words": 33878915
             },
             "oracle_contained": 4,
             "oracle_unchecked": 0,
@@ -7267,24 +7267,24 @@
           }
         ],
         "overhead_ratio": {
-          "median": 1.3081470302736151,
-          "geomean": 1.692311755674046,
-          "max": 5.043225250251449
+          "median": 1.3434027163225637,
+          "geomean": 1.754465350778058,
+          "max": 5.5283977847570185
         },
         "fast_path_overhead_ratio": {
-          "median": 1.3087514401499916,
-          "geomean": 1.6847898593860835,
-          "max": 4.944369941089133
+          "median": 1.3328823702637016,
+          "geomean": 1.7530185666818905,
+          "max": 5.403850303277313
         },
         "minor_words_ratio": {
-          "median": 1.326514133293793,
-          "geomean": 1.5961414967758238,
+          "median": 1.3265141850754312,
+          "geomean": 1.5961415223646063,
           "max": 3.8716831145665136
         },
         "major_words_ratio": {
-          "median": 1.2001280429450334,
-          "geomean": 1.6206704126644875,
-          "max": 4.880680681877724
+          "median": 1.2001412856732854,
+          "geomean": 1.6206992521530963,
+          "max": 4.880919527244225
         },
         "precision": {
           "same": 4,
@@ -7308,13 +7308,13 @@
         "programs": [
           {
             "program": "s0008_chain",
-            "native_seconds": 0.2601,
-            "verified_seconds": 0.2635,
-            "fast_path_seconds": 0.2602,
-            "overhead_ratio": 1.0130718954248366,
-            "fast_path_overhead_ratio": 1.000384467512495,
-            "minor_words_ratio": 1.0262176744632614,
-            "major_words_ratio": 1.004390155786801,
+            "native_seconds": 0.2877,
+            "verified_seconds": 0.2796,
+            "fast_path_seconds": 0.2826,
+            "overhead_ratio": 0.9718456725755996,
+            "fast_path_overhead_ratio": 0.9822732012513035,
+            "minor_words_ratio": 1.0262177411383402,
+            "major_words_ratio": 1.004400320624935,
             "native_alarms": 0,
             "verified_alarms": 0,
             "native_assertions": {
@@ -7331,8 +7331,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 29996215,
-              "promoted_words": 3870731,
-              "major_words": 5923480,
+              "promoted_words": 3870683,
+              "major_words": 5923432,
               "minor_collections": 119,
               "major_collections": 8,
               "compactions": 0,
@@ -7340,9 +7340,9 @@
               "top_heap_words": 5025136
             },
             "verified_gc": {
-              "minor_words": 30782646,
-              "promoted_words": 3919047,
-              "major_words": 5949485,
+              "minor_words": 30782648,
+              "promoted_words": 3919059,
+              "major_words": 5949497,
               "minor_collections": 122,
               "major_collections": 8,
               "compactions": 0,
@@ -7350,9 +7350,9 @@
               "top_heap_words": 5051385
             },
             "fast_path_gc": {
-              "minor_words": 30782662,
-              "promoted_words": 3919080,
-              "major_words": 5949518,
+              "minor_words": 30782664,
+              "promoted_words": 3919129,
+              "major_words": 5949567,
               "minor_collections": 122,
               "major_collections": 8,
               "compactions": 0,
@@ -7366,13 +7366,13 @@
           },
           {
             "program": "s0032_chain",
-            "native_seconds": 0.285,
-            "verified_seconds": 0.2962,
-            "fast_path_seconds": 0.297,
-            "overhead_ratio": 1.0392982456140352,
-            "fast_path_overhead_ratio": 1.0421052631578949,
-            "minor_words_ratio": 1.5237375890492348,
-            "major_words_ratio": 1.0623979650009716,
+            "native_seconds": 0.3016,
+            "verified_seconds": 0.308,
+            "fast_path_seconds": 0.3127,
+            "overhead_ratio": 1.0212201591511938,
+            "fast_path_overhead_ratio": 1.0368037135278514,
+            "minor_words_ratio": 1.5237376441646175,
+            "major_words_ratio": 1.0623901767994945,
             "native_alarms": 0,
             "verified_alarms": 0,
             "native_assertions": {
@@ -7389,8 +7389,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 36287510,
-              "promoted_words": 4097371,
-              "major_words": 6227030,
+              "promoted_words": 4097395,
+              "major_words": 6227054,
               "minor_collections": 143,
               "major_collections": 8,
               "compactions": 0,
@@ -7398,9 +7398,9 @@
               "top_heap_words": 5323089
             },
             "verified_gc": {
-              "minor_words": 55292643,
-              "promoted_words": 4599056,
-              "major_words": 6615584,
+              "minor_words": 55292645,
+              "promoted_words": 4599033,
+              "major_words": 6615561,
               "minor_collections": 216,
               "major_collections": 9,
               "compactions": 0,
@@ -7408,9 +7408,9 @@
               "top_heap_words": 5658884
             },
             "fast_path_gc": {
-              "minor_words": 55292659,
-              "promoted_words": 4599075,
-              "major_words": 6615603,
+              "minor_words": 55292661,
+              "promoted_words": 4599091,
+              "major_words": 6615619,
               "minor_collections": 216,
               "major_collections": 9,
               "compactions": 0,
@@ -7424,13 +7424,13 @@
           },
           {
             "program": "s0128_chain",
-            "native_seconds": 0.6237,
-            "verified_seconds": 0.962,
-            "fast_path_seconds": 0.9712,
-            "overhead_ratio": 1.5424082090748756,
-            "fast_path_overhead_ratio": 1.5571588904922238,
-            "minor_words_ratio": 8.180349601466235,
-            "major_words_ratio": 1.8065312551261565,
+            "native_seconds": 0.6239,
+            "verified_seconds": 0.9651,
+            "fast_path_seconds": 0.9771,
+            "overhead_ratio": 1.5468825132232729,
+            "fast_path_overhead_ratio": 1.5661163648020515,
+            "minor_words_ratio": 8.18034963442821,
+            "major_words_ratio": 1.8065461789084867,
             "native_alarms": 0,
             "verified_alarms": 0,
             "native_assertions": {
@@ -7447,8 +7447,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 121351951,
-              "promoted_words": 5169961,
-              "major_words": 7900656,
+              "promoted_words": 5169914,
+              "major_words": 7900609,
               "minor_collections": 468,
               "major_collections": 9,
               "compactions": 0,
@@ -7456,9 +7456,9 @@
               "top_heap_words": 6652748
             },
             "verified_gc": {
-              "minor_words": 992701384,
-              "promoted_words": 12064257,
-              "major_words": 14272782,
+              "minor_words": 992701388,
+              "promoted_words": 12064290,
+              "major_words": 14272815,
               "minor_collections": 3793,
               "major_collections": 11,
               "compactions": 0,
@@ -7466,14 +7466,14 @@
               "top_heap_words": 11068156
             },
             "fast_path_gc": {
-              "minor_words": 992701400,
-              "promoted_words": 12064260,
-              "major_words": 14272785,
+              "minor_words": 992701404,
+              "promoted_words": 12064256,
+              "major_words": 14272781,
               "minor_collections": 3793,
               "major_collections": 11,
               "compactions": 0,
-              "heap_words": 9793811,
-              "top_heap_words": 11068156
+              "heap_words": 9806099,
+              "top_heap_words": 11072252
             },
             "oracle_contained": 4,
             "oracle_unchecked": 0,
@@ -7482,13 +7482,13 @@
           },
           {
             "program": "s0512_chain",
-            "native_seconds": 7.3782,
-            "verified_seconds": 28.2508,
-            "fast_path_seconds": 28.0247,
-            "overhead_ratio": 3.8289555718196855,
-            "fast_path_overhead_ratio": 3.798311241224147,
-            "minor_words_ratio": 31.587274653199024,
-            "major_words_ratio": 6.524741517752123,
+            "native_seconds": 8.1221,
+            "verified_seconds": 29.5355,
+            "fast_path_seconds": 29.8655,
+            "overhead_ratio": 3.636436389603674,
+            "fast_path_overhead_ratio": 3.677066275963113,
+            "minor_words_ratio": 31.586645859627776,
+            "major_words_ratio": 6.519736430543007,
             "native_alarms": 0,
             "verified_alarms": 0,
             "native_assertions": {
@@ -7504,34 +7504,34 @@
             "native_soundness_misses": 0,
             "verified_soundness_misses": 0,
             "native_gc": {
-              "minor_words": 1664567617,
-              "promoted_words": 13495050,
-              "major_words": 20051377,
+              "minor_words": 1664567466,
+              "promoted_words": 13491422,
+              "major_words": 20045570,
               "minor_collections": 6357,
               "major_collections": 13,
               "compactions": 0,
-              "heap_words": 11768183,
-              "top_heap_words": 12104703
+              "heap_words": 11772279,
+              "top_heap_words": 12100607
             },
             "verified_gc": {
-              "minor_words": 52579154497,
-              "promoted_words": 127641666,
-              "major_words": 130830052,
-              "minor_collections": 200588,
+              "minor_words": 52578103058,
+              "promoted_words": 127502819,
+              "major_words": 130691833,
+              "minor_collections": 200584,
               "major_collections": 20,
               "compactions": 0,
-              "heap_words": 48934538,
-              "top_heap_words": 55795625
+              "heap_words": 48794982,
+              "top_heap_words": 55988137
             },
             "fast_path_gc": {
-              "minor_words": 52579154530,
-              "promoted_words": 127642069,
-              "major_words": 130830471,
+              "minor_words": 52579154513,
+              "promoted_words": 127642092,
+              "major_words": 130830478,
               "minor_collections": 200588,
               "major_collections": 20,
               "compactions": 0,
-              "heap_words": 48934538,
-              "top_heap_words": 55791529
+              "heap_words": 48942730,
+              "top_heap_words": 55795625
             },
             "oracle_contained": 4,
             "oracle_unchecked": 0,
@@ -7540,24 +7540,24 @@
           }
         ],
         "overhead_ratio": {
-          "median": 1.2908532273444555,
-          "geomean": 1.5791196187082364,
-          "max": 3.8289555718196855
+          "median": 1.2840513361872334,
+          "geomean": 1.5371367377821803,
+          "max": 3.636436389603674
         },
         "fast_path_overhead_ratio": {
-          "median": 1.2996320768250593,
-          "geomean": 1.575797844055691,
-          "max": 3.798311241224147
+          "median": 1.3014600391649513,
+          "geomean": 1.556193443617488,
+          "max": 3.677066275963113
         },
         "minor_words_ratio": {
-          "median": 4.852043595257735,
-          "geomean": 4.483409659095885,
-          "max": 31.587274653199024
+          "median": 4.852043639296413,
+          "geomean": 4.483387464509907,
+          "max": 31.586645859627776
         },
         "major_words_ratio": {
-          "median": 1.434464610063564,
-          "geomean": 1.8832137533224567,
-          "max": 6.524741517752123
+          "median": 1.4344681778539905,
+          "geomean": 1.8828577007402039,
+          "max": 6.519736430543007
         },
         "precision": {
           "same": 4,
@@ -7581,13 +7581,13 @@
         "programs": [
           {
             "program": "s0008_chain",
-            "native_seconds": 0.2554,
-            "verified_seconds": 0.2529,
-            "fast_path_seconds": 0.2522,
-            "overhead_ratio": 0.9902114330462021,
-            "fast_path_overhead_ratio": 0.9874706342991385,
-            "minor_words_ratio": 1.0000034304072443,
-            "major_words_ratio": 0.9987841747038019,
+            "native_seconds": 0.2784,
+            "verified_seconds": 0.3462,
+            "fast_path_seconds": 0.3537,
+            "overhead_ratio": 1.2435344827586208,
+            "fast_path_overhead_ratio": 1.2704741379310347,
+            "minor_words_ratio": 1.0000033631441307,
+            "major_words_ratio": 0.9987855393233025,
             "native_alarms": 0,
             "verified_alarms": 0,
             "native_assertions": {
@@ -7603,9 +7603,9 @@
             "native_soundness_misses": 0,
             "verified_soundness_misses": 0,
             "native_gc": {
-              "minor_words": 29734079,
-              "promoted_words": 3859352,
-              "major_words": 5887359,
+              "minor_words": 29734081,
+              "promoted_words": 3859380,
+              "major_words": 5887387,
               "minor_collections": 118,
               "major_collections": 8,
               "compactions": 0,
@@ -7614,8 +7614,8 @@
             },
             "verified_gc": {
               "minor_words": 29734181,
-              "promoted_words": 3855461,
-              "major_words": 5880201,
+              "promoted_words": 3855497,
+              "major_words": 5880237,
               "minor_collections": 118,
               "major_collections": 8,
               "compactions": 0,
@@ -7623,9 +7623,9 @@
               "top_heap_words": 4985268
             },
             "fast_path_gc": {
-              "minor_words": 29734204,
-              "promoted_words": 3855627,
-              "major_words": 5880367,
+              "minor_words": 29734206,
+              "promoted_words": 3855635,
+              "major_words": 5880375,
               "minor_collections": 118,
               "major_collections": 8,
               "compactions": 0,
@@ -7639,13 +7639,13 @@
           },
           {
             "program": "s0032_chain",
-            "native_seconds": 0.2728,
-            "verified_seconds": 0.2777,
-            "fast_path_seconds": 0.2768,
-            "overhead_ratio": 1.0179618768328447,
-            "fast_path_overhead_ratio": 1.0146627565982405,
-            "minor_words_ratio": 1.007666564981233,
-            "major_words_ratio": 0.9964706778707079,
+            "native_seconds": 0.281,
+            "verified_seconds": 0.2773,
+            "fast_path_seconds": 0.2782,
+            "overhead_ratio": 0.986832740213523,
+            "fast_path_overhead_ratio": 0.9900355871886121,
+            "minor_words_ratio": 1.007666447092451,
+            "major_words_ratio": 0.9964749477812521,
             "native_alarms": 0,
             "verified_alarms": 0,
             "native_assertions": {
@@ -7661,9 +7661,9 @@
             "native_soundness_misses": 0,
             "verified_soundness_misses": 0,
             "native_gc": {
-              "minor_words": 34190410,
-              "promoted_words": 4045630,
-              "major_words": 6103155,
+              "minor_words": 34190414,
+              "promoted_words": 4045647,
+              "major_words": 6103172,
               "minor_collections": 135,
               "major_collections": 8,
               "compactions": 0,
@@ -7672,8 +7672,8 @@
             },
             "verified_gc": {
               "minor_words": 34452533,
-              "promoted_words": 4060587,
-              "major_words": 6081615,
+              "promoted_words": 4060630,
+              "major_words": 6081658,
               "minor_collections": 136,
               "major_collections": 8,
               "compactions": 0,
@@ -7682,8 +7682,8 @@
             },
             "fast_path_gc": {
               "minor_words": 34452579,
-              "promoted_words": 4062161,
-              "major_words": 6081848,
+              "promoted_words": 4062208,
+              "major_words": 6081895,
               "minor_collections": 136,
               "major_collections": 8,
               "compactions": 0,
@@ -7697,13 +7697,13 @@
           },
           {
             "program": "s0128_chain",
-            "native_seconds": 0.4646,
-            "verified_seconds": 0.4666,
-            "fast_path_seconds": 0.4596,
-            "overhead_ratio": 1.0043047783039174,
-            "fast_path_overhead_ratio": 0.9892380542402066,
-            "minor_words_ratio": 1.0084523044061307,
-            "major_words_ratio": 1.0024046513750644,
+            "native_seconds": 0.4671,
+            "verified_seconds": 0.4718,
+            "fast_path_seconds": 0.4715,
+            "overhead_ratio": 1.0100620852065938,
+            "fast_path_overhead_ratio": 1.009419824448726,
+            "minor_words_ratio": 1.0084522829101257,
+            "major_words_ratio": 1.0024006301026127,
             "native_alarms": 0,
             "verified_alarms": 0,
             "native_assertions": {
@@ -7720,8 +7720,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 93040544,
-              "promoted_words": 4706793,
-              "major_words": 6967746,
+              "promoted_words": 4706801,
+              "major_words": 6967754,
               "minor_collections": 360,
               "major_collections": 9,
               "compactions": 0,
@@ -7729,9 +7729,9 @@
               "top_heap_words": 5824934
             },
             "verified_gc": {
-              "minor_words": 93826951,
-              "promoted_words": 4781518,
-              "major_words": 6984501,
+              "minor_words": 93826949,
+              "promoted_words": 4781498,
+              "major_words": 6984481,
               "minor_collections": 363,
               "major_collections": 9,
               "compactions": 0,
@@ -7739,9 +7739,9 @@
               "top_heap_words": 5856545
             },
             "fast_path_gc": {
-              "minor_words": 93827087,
-              "promoted_words": 4782442,
-              "major_words": 6986701,
+              "minor_words": 93827089,
+              "promoted_words": 4782430,
+              "major_words": 6986689,
               "minor_collections": 363,
               "major_collections": 9,
               "compactions": 0,
@@ -7755,13 +7755,13 @@
           },
           {
             "program": "s0512_chain",
-            "native_seconds": 4.2745,
-            "verified_seconds": 4.2615,
-            "fast_path_seconds": 4.2484,
-            "overhead_ratio": 0.9969587086208913,
-            "fast_path_overhead_ratio": 0.9938940226927127,
+            "native_seconds": 4.4392,
+            "verified_seconds": 4.4641,
+            "fast_path_seconds": 4.4337,
+            "overhead_ratio": 1.005609118760137,
+            "fast_path_overhead_ratio": 0.9987610380248695,
             "minor_words_ratio": 1.0042741347663555,
-            "major_words_ratio": 0.9984560393699199,
+            "major_words_ratio": 0.9984588321496509,
             "native_alarms": 0,
             "verified_alarms": 0,
             "native_assertions": {
@@ -7778,18 +7778,18 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 1165449681,
-              "promoted_words": 9378905,
-              "major_words": 12545009,
+              "promoted_words": 9378928,
+              "major_words": 12545032,
               "minor_collections": 4452,
               "major_collections": 11,
               "compactions": 0,
-              "heap_words": 8909518,
+              "heap_words": 8901326,
               "top_heap_words": 9820859
             },
             "verified_gc": {
               "minor_words": 1170430970,
-              "promoted_words": 9356511,
-              "major_words": 12525640,
+              "promoted_words": 9356569,
+              "major_words": 12525698,
               "minor_collections": 4471,
               "major_collections": 11,
               "compactions": 0,
@@ -7798,8 +7798,8 @@
             },
             "fast_path_gc": {
               "minor_words": 1167023261,
-              "promoted_words": 9430407,
-              "major_words": 12541005,
+              "promoted_words": 9430442,
+              "major_words": 12541040,
               "minor_collections": 4458,
               "major_collections": 11,
               "compactions": 0,
@@ -7813,24 +7813,24 @@
           }
         ],
         "overhead_ratio": {
-          "median": 1.0006317434624044,
-          "geomean": 1.002306478881444,
-          "max": 1.0179618768328447
+          "median": 1.0078356019833654,
+          "geomean": 1.0566220356954892,
+          "max": 1.2435344827586208
         },
         "fast_path_overhead_ratio": {
-          "median": 0.9915660384664596,
-          "geomean": 0.9962577219230353,
-          "max": 1.0146627565982405
+          "median": 1.0040904312367978,
+          "geomean": 1.0611762318331377,
+          "max": 1.2704741379310347
         },
         "minor_words_ratio": {
-          "median": 1.0059703498737944,
-          "geomean": 1.0050935700732786,
-          "max": 1.0084523044061307
+          "median": 1.0059702909294033,
+          "geomean": 1.0050935184188614,
+          "max": 1.0084522829101257
         },
         "major_words_ratio": {
-          "median": 0.9986201070368609,
-          "geomean": 0.9990265943597011,
-          "max": 1.0024046513750644
+          "median": 0.9986221857364768,
+          "geomean": 0.9990277024718343,
+          "max": 1.0024006301026127
         },
         "precision": {
           "same": 4,
@@ -7854,13 +7854,13 @@
         "programs": [
           {
             "program": "s0008_chain",
-            "native_seconds": 0.255,
-            "verified_seconds": 0.2503,
-            "fast_path_seconds": 0.2599,
-            "overhead_ratio": 0.9815686274509805,
-            "fast_path_overhead_ratio": 1.0192156862745099,
-            "minor_words_ratio": 1.0000019169911876,
-            "major_words_ratio": 1.0001602122676774,
+            "native_seconds": 0.3546,
+            "verified_seconds": 0.3599,
+            "fast_path_seconds": 0.3455,
+            "overhead_ratio": 1.014946418499718,
+            "fast_path_overhead_ratio": 0.9743372814438803,
+            "minor_words_ratio": 1.000002051517023,
+            "major_words_ratio": 1.00018753698764,
             "native_alarms": 0,
             "verified_alarms": 0,
             "native_assertions": {
@@ -7876,9 +7876,9 @@
             "native_soundness_misses": 0,
             "verified_soundness_misses": 0,
             "native_gc": {
-              "minor_words": 29734096,
-              "promoted_words": 3864394,
-              "major_words": 5892183,
+              "minor_words": 29734094,
+              "promoted_words": 3864382,
+              "major_words": 5892171,
               "minor_collections": 118,
               "major_collections": 8,
               "compactions": 0,
@@ -7886,9 +7886,9 @@
               "top_heap_words": 4997701
             },
             "verified_gc": {
-              "minor_words": 29734153,
-              "promoted_words": 3865367,
-              "major_words": 5893127,
+              "minor_words": 29734155,
+              "promoted_words": 3865516,
+              "major_words": 5893276,
               "minor_collections": 118,
               "major_collections": 8,
               "compactions": 0,
@@ -7897,8 +7897,8 @@
             },
             "fast_path_gc": {
               "minor_words": 29734169,
-              "promoted_words": 3865193,
-              "major_words": 5892953,
+              "promoted_words": 3865209,
+              "major_words": 5892969,
               "minor_collections": 118,
               "major_collections": 8,
               "compactions": 0,
@@ -7912,13 +7912,13 @@
           },
           {
             "program": "s0032_chain",
-            "native_seconds": 0.2764,
-            "verified_seconds": 0.2753,
-            "fast_path_seconds": 0.2771,
-            "overhead_ratio": 0.9960202604920405,
-            "fast_path_overhead_ratio": 1.0025325615050653,
+            "native_seconds": 0.2734,
+            "verified_seconds": 0.2771,
+            "fast_path_seconds": 0.2788,
+            "overhead_ratio": 1.0135332845647405,
+            "fast_path_overhead_ratio": 1.019751280175567,
             "minor_words_ratio": 1.0000016378879037,
-            "major_words_ratio": 0.9981395397502536,
+            "major_words_ratio": 0.9981589980869013,
             "native_alarms": 0,
             "verified_alarms": 0,
             "native_assertions": {
@@ -7935,8 +7935,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 34190374,
-              "promoted_words": 4059617,
-              "major_words": 6116766,
+              "promoted_words": 4059629,
+              "major_words": 6116778,
               "minor_collections": 135,
               "major_collections": 8,
               "compactions": 0,
@@ -7945,8 +7945,8 @@
             },
             "verified_gc": {
               "minor_words": 34190430,
-              "promoted_words": 4049077,
-              "major_words": 6105386,
+              "promoted_words": 4049208,
+              "major_words": 6105517,
               "minor_collections": 135,
               "major_collections": 8,
               "compactions": 0,
@@ -7970,13 +7970,13 @@
           },
           {
             "program": "s0128_chain",
-            "native_seconds": 0.463,
-            "verified_seconds": 0.4668,
-            "fast_path_seconds": 0.4708,
-            "overhead_ratio": 1.008207343412527,
-            "fast_path_overhead_ratio": 1.0168466522678186,
+            "native_seconds": 0.4732,
+            "verified_seconds": 0.4744,
+            "fast_path_seconds": 0.4738,
+            "overhead_ratio": 1.0025359256128485,
+            "fast_path_overhead_ratio": 1.0012679628064243,
             "minor_words_ratio": 0.9944106426604025,
-            "major_words_ratio": 1.0031081662345855,
+            "major_words_ratio": 1.00310958382931,
             "native_alarms": 0,
             "verified_alarms": 0,
             "native_assertions": {
@@ -7993,8 +7993,8 @@
             "verified_soundness_misses": 0,
             "native_gc": {
               "minor_words": 93827066,
-              "promoted_words": 4825905,
-              "major_words": 7025686,
+              "promoted_words": 4825918,
+              "major_words": 7025699,
               "minor_collections": 363,
               "major_collections": 9,
               "compactions": 0,
@@ -8003,8 +8003,8 @@
             },
             "verified_gc": {
               "minor_words": 93302633,
-              "promoted_words": 4786255,
-              "major_words": 7047523,
+              "promoted_words": 4786278,
+              "major_words": 7047546,
               "minor_collections": 361,
               "major_collections": 9,
               "compactions": 0,
@@ -8012,9 +8012,9 @@
               "top_heap_words": 5861508
             },
             "fast_path_gc": {
-              "minor_words": 93302649,
-              "promoted_words": 4786161,
-              "major_words": 7047429,
+              "minor_words": 93302651,
+              "promoted_words": 4786126,
+              "major_words": 7047394,
               "minor_collections": 361,
               "major_collections": 9,
               "compactions": 0,
@@ -8028,13 +8028,13 @@
           },
           {
             "program": "s0512_chain",
-            "native_seconds": 4.2026,
-            "verified_seconds": 4.2267,
-            "fast_path_seconds": 4.2912,
-            "overhead_ratio": 1.0057345452814923,
-            "fast_path_overhead_ratio": 1.0210821872174367,
-            "minor_words_ratio": 1.0051871500740714,
-            "major_words_ratio": 1.01055484647021,
+            "native_seconds": 4.3847,
+            "verified_seconds": 4.515,
+            "fast_path_seconds": 4.5508,
+            "overhead_ratio": 1.029716970374256,
+            "fast_path_overhead_ratio": 1.0378817250895158,
+            "minor_words_ratio": 1.0051871518037159,
+            "major_words_ratio": 1.0105493880666574,
             "native_alarms": 0,
             "verified_alarms": 0,
             "native_assertions": {
@@ -8050,9 +8050,9 @@
             "native_soundness_misses": 0,
             "verified_soundness_misses": 0,
             "native_gc": {
-              "minor_words": 1162304910,
-              "promoted_words": 9616525,
-              "major_words": 12726097,
+              "minor_words": 1162304908,
+              "promoted_words": 9616569,
+              "major_words": 12726141,
               "minor_collections": 4440,
               "major_collections": 11,
               "compactions": 0,
@@ -8061,8 +8061,8 @@
             },
             "verified_gc": {
               "minor_words": 1168333960,
-              "promoted_words": 9750498,
-              "major_words": 12860419,
+              "promoted_words": 9750473,
+              "major_words": 12860394,
               "minor_collections": 4463,
               "major_collections": 11,
               "compactions": 0,
@@ -8071,8 +8071,8 @@
             },
             "fast_path_gc": {
               "minor_words": 1168333976,
-              "promoted_words": 9750396,
-              "major_words": 12860317,
+              "promoted_words": 9750422,
+              "major_words": 12860343,
               "minor_collections": 4463,
               "major_collections": 11,
               "compactions": 0,
@@ -8086,24 +8086,24 @@
           }
         ],
         "overhead_ratio": {
-          "median": 1.0008774028867664,
-          "geomean": 0.9978276093705466,
-          "max": 1.008207343412527
+          "median": 1.014239851532229,
+          "geomean": 1.0151371847601185,
+          "max": 1.029716970374256
         },
         "fast_path_overhead_ratio": {
-          "median": 1.0180311692711643,
-          "geomean": 1.0148928370137114,
-          "max": 1.0210821872174367
+          "median": 1.0105096214909957,
+          "geomean": 1.0080346048405817,
+          "max": 1.0378817250895158
         },
         "minor_words_ratio": {
-          "median": 1.0000017774395458,
-          "geomean": 0.9998930711626836,
-          "max": 1.0051871500740714
+          "median": 1.0000018447024632,
+          "geomean": 0.9998931052206138,
+          "max": 1.0051871518037159
         },
         "major_words_ratio": {
-          "median": 1.0016341892511313,
-          "geomean": 1.0029796516651135,
-          "max": 1.01055484647021
+          "median": 1.001648560408475,
+          "geomean": 1.0029903901691917,
+          "max": 1.0105493880666574
         },
         "precision": {
           "same": 4,
@@ -8154,17 +8154,17 @@
     "soundness_misses_verified": 0,
     "soundness_misses_native": 0,
     "overhead_median_by_domain": {
-      "sign": 1.0105448154657293,
-      "equality": 1.0316439579669674,
-      "symbolic-locations": 1.0098438560760354,
-      "taint": 1.0006709158000673,
-      "combo": 1.0535242290748899
+      "sign": 1.0081135902636917,
+      "equality": 1.0286657284546308,
+      "symbolic-locations": 1.0113941018766757,
+      "taint": 1.0058032987171655,
+      "combo": 1.0685801928133218
     },
     "fast_path_overhead_median_by_domain": {
-      "sign": 1.0026362038664323,
-      "equality": 1.031392562829728,
-      "symbolic-locations": 1.0047522063815344,
-      "taint": 1.0154310634015433,
+      "sign": 1.0027280994240677,
+      "equality": 1.0377861323047033,
+      "symbolic-locations": 1.0055582406959884,
+      "taint": 1.0061087354917533,
       "combo": null
     },
     "verified_failures": 0,
@@ -8172,54 +8172,54 @@
     "oracle_values_unchecked": 0,
     "scaling_overhead_by_domain": {
       "sign": {
-        "s0008_chain": 1.0117924528301887,
-        "s0032_chain": 1.0018011527377522,
-        "s0128_chain": 1.6045016077170418,
-        "s0512_chain": 5.043225250251449
+        "s0008_chain": 0.9966367713004484,
+        "s0032_chain": 1.05173635719348,
+        "s0128_chain": 1.6350690754516473,
+        "s0512_chain": 5.5283977847570185
       },
       "equality": {
-        "s0008_chain": 1.0130718954248366,
-        "s0032_chain": 1.0392982456140352,
-        "s0128_chain": 1.5424082090748756,
-        "s0512_chain": 3.8289555718196855
+        "s0008_chain": 0.9718456725755996,
+        "s0032_chain": 1.0212201591511938,
+        "s0128_chain": 1.5468825132232729,
+        "s0512_chain": 3.636436389603674
       },
       "symbolic-locations": {
-        "s0008_chain": 0.9902114330462021,
-        "s0032_chain": 1.0179618768328447,
-        "s0128_chain": 1.0043047783039174,
-        "s0512_chain": 0.9969587086208913
+        "s0008_chain": 1.2435344827586208,
+        "s0032_chain": 0.986832740213523,
+        "s0128_chain": 1.0100620852065938,
+        "s0512_chain": 1.005609118760137
       },
       "taint": {
-        "s0008_chain": 0.9815686274509805,
-        "s0032_chain": 0.9960202604920405,
-        "s0128_chain": 1.008207343412527,
-        "s0512_chain": 1.0057345452814923
+        "s0008_chain": 1.014946418499718,
+        "s0032_chain": 1.0135332845647405,
+        "s0128_chain": 1.0025359256128485,
+        "s0512_chain": 1.029716970374256
       }
     },
     "scaling_fast_path_overhead_by_domain": {
       "sign": {
-        "s0008_chain": 1.0043238993710693,
-        "s0032_chain": 1.0082853025936598,
-        "s0128_chain": 1.6092175777063236,
-        "s0512_chain": 4.944369941089133
+        "s0008_chain": 1.0287742899850523,
+        "s0032_chain": 1.0538625088589653,
+        "s0128_chain": 1.611902231668438,
+        "s0512_chain": 5.403850303277313
       },
       "equality": {
-        "s0008_chain": 1.000384467512495,
-        "s0032_chain": 1.0421052631578949,
-        "s0128_chain": 1.5571588904922238,
-        "s0512_chain": 3.798311241224147
+        "s0008_chain": 0.9822732012513035,
+        "s0032_chain": 1.0368037135278514,
+        "s0128_chain": 1.5661163648020515,
+        "s0512_chain": 3.677066275963113
       },
       "symbolic-locations": {
-        "s0008_chain": 0.9874706342991385,
-        "s0032_chain": 1.0146627565982405,
-        "s0128_chain": 0.9892380542402066,
-        "s0512_chain": 0.9938940226927127
+        "s0008_chain": 1.2704741379310347,
+        "s0032_chain": 0.9900355871886121,
+        "s0128_chain": 1.009419824448726,
+        "s0512_chain": 0.9987610380248695
       },
       "taint": {
-        "s0008_chain": 1.0192156862745099,
-        "s0032_chain": 1.0025325615050653,
-        "s0128_chain": 1.0168466522678186,
-        "s0512_chain": 1.0210821872174367
+        "s0008_chain": 0.9743372814438803,
+        "s0032_chain": 1.019751280175567,
+        "s0128_chain": 1.0012679628064243,
+        "s0512_chain": 1.0378817250895158
       }
     }
   }

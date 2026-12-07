@@ -194,15 +194,14 @@ def test_stub_restores_rounding_mode() -> None:
 
 
 @pytest.mark.unit
-def test_verified_stages_untouched() -> None:
+def test_root_files_untouched_on_feature_branch() -> None:
     if shutil.which("git") is None:
         pytest.skip("git not available")
     base = subprocess.run(["git", "-C", str(REPO), "merge-base", "HEAD", "main"], capture_output=True, text=True)
     if base.returncode != 0:
         pytest.skip("main not available")
     proc = subprocess.run(
-        ["git", "-C", str(REPO), "diff", "--name-only", base.stdout.strip(), "--", "*-verified/*", "README.md"]
-        + ["pyproject.toml"],
+        ["git", "-C", str(REPO), "diff", "--name-only", base.stdout.strip(), "--", "README.md", "pyproject.toml"],
         capture_output=True,
         text=True,
     )

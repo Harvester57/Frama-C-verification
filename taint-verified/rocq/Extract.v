@@ -85,7 +85,7 @@ Print Assumptions TaintState.mt_reuse_wf.
 Print Assumptions TaintState.mt_reuse_sound.
 Print Assumptions TaintState.mt_is_tainted_sound.
 Print Assumptions TaintState.mt_taint_names_by_kind_sound.
-(* TaintDomain.v (25 theorems) *)
+(* TaintDomain.v (37 theorems) *)
 Print Assumptions TaintDomain.ts_eval_deps_sound.
 Print Assumptions TaintDomain.ts_eval_deps_indirect_taint.
 Print Assumptions TaintDomain.ts_filter_assumes_wf.
@@ -101,17 +101,29 @@ Print Assumptions TaintDomain.ts_start_call_wf.
 Print Assumptions TaintDomain.ts_start_call_callee_taint_sound.
 Print Assumptions TaintDomain.ts_finalize_call_wf.
 Print Assumptions TaintDomain.ts_finalize_call_sound.
+Print Assumptions TaintDomain.ts_rename_bases_wf.
+Print Assumptions TaintDomain.ts_rename_bases_sound.
+Print Assumptions TaintDomain.ts_start_recursive_call_wf.
+Print Assumptions TaintDomain.ts_start_recursive_call_sound.
+Print Assumptions TaintDomain.ts_finalize_recursive_call_wf.
+Print Assumptions TaintDomain.ts_finalize_recursive_call_sound.
+Print Assumptions TaintDomain.mt_start_recursive_call_wf.
+Print Assumptions TaintDomain.mt_start_recursive_call_sound.
+Print Assumptions TaintDomain.mt_finalize_recursive_call_wf.
+Print Assumptions TaintDomain.mt_finalize_recursive_call_sound.
 Print Assumptions TaintDomain.mt_leave_scope_wf.
 Print Assumptions TaintDomain.mt_leave_scope_recursive_sound.
 Print Assumptions TaintDomain.mt_leave_scope_nonrec_sound.
 Print Assumptions TaintDomain.ts_auto_taint_buf_wf.
 Print Assumptions TaintDomain.ts_auto_taint_buf_covers.
+Print Assumptions TaintDomain.mt_auto_taint_buf_wf.
+Print Assumptions TaintDomain.mt_auto_taint_buf_covers.
 Print Assumptions TaintDomain.ts_acsl_taint_wf.
 Print Assumptions TaintDomain.ts_acsl_untaint_wf.
 Print Assumptions TaintDomain.ts_acsl_taint_sound.
 Print Assumptions TaintDomain.ts_logic_assign_wf.
 Print Assumptions TaintDomain.ts_logic_assign_sound.
-(* TaintApi.v (8 theorems) *)
+(* TaintApi.v (11 theorems) *)
 Print Assumptions TaintApi.api_ts_join_sound.
 Print Assumptions TaintApi.api_ts_is_included_sound.
 Print Assumptions TaintApi.api_mt_is_tainted_sound.
@@ -120,6 +132,9 @@ Print Assumptions TaintApi.api_ts_start_call_callee_taint_sound.
 Print Assumptions TaintApi.api_ts_logic_assign_sound.
 Print Assumptions TaintApi.api_mt_leave_scope_recursive_sound.
 Print Assumptions TaintApi.api_ts_auto_taint_buf_covers.
+Print Assumptions TaintApi.api_mt_start_recursive_call_sound.
+Print Assumptions TaintApi.api_mt_finalize_recursive_call_sound.
+Print Assumptions TaintApi.api_mt_auto_taint_buf_covers.
 (* TaintCompCertBridge.v (25 theorems) *)
 Print Assumptions TaintCompCertBridge.clight_taint_rel_untainted_byte_agree.
 Print Assumptions TaintCompCertBridge.clight_taint_rel_untainted_temp_agree.
@@ -146,9 +161,14 @@ Print Assumptions TaintCompCertBridge.bridge_ni_scall_untainted_callee.
 Print Assumptions TaintCompCertBridge.bridge_ni_scall_tainted_callee.
 Print Assumptions TaintCompCertBridge.bridge_example1_direct_flow_ni.
 Print Assumptions TaintCompCertBridge.bridge_example2_tainted_branch_ni.
-(* NegativeWitnesses.v (16 theorems) *)
+(* NegativeWitnesses.v (21 theorems) *)
 Print Assumptions NegativeWitnesses.refute_buggy_taint_recursive_unscope_drops_caller_taint.
 Print Assumptions NegativeWitnesses.fixed_taint_recursive_unscope_drops_caller_taint_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_taint_recursive_args_swap_clobbers.
+Print Assumptions NegativeWitnesses.fixed_taint_recursive_args_swap_sound.
+Print Assumptions NegativeWitnesses.refute_buggy_taint_recursive_addr_taken_drops_copy.
+Print Assumptions NegativeWitnesses.fixed_taint_recursive_addr_taken_restores_copy.
+Print Assumptions NegativeWitnesses.fixed_taint_recursive_withdrawal_restores_pre.
 Print Assumptions NegativeWitnesses.refute_buggy_taint_memexec_acsl_taint_dropped.
 Print Assumptions NegativeWitnesses.fixed_taint_memexec_acsl_taint_dropped_satisfies_spec.
 Print Assumptions NegativeWitnesses.refute_buggy_taint_is_included_ignores_assume_stmts.
@@ -337,10 +357,15 @@ Extraction "taint_core_rocq.ml"
   TaintApi.api_ts_assign_loc
   TaintApi.api_ts_start_call
   TaintApi.api_ts_finalize_call
+  TaintApi.api_ts_rename_bases
+  TaintApi.api_ts_start_recursive_call
+  TaintApi.api_ts_finalize_recursive_call
   TaintApi.api_mt_assign
   TaintApi.api_mt_assume
   TaintApi.api_mt_start_call
   TaintApi.api_mt_finalize_call
+  TaintApi.api_mt_start_recursive_call
+  TaintApi.api_mt_finalize_recursive_call
   TaintApi.api_mt_enter_scope
   TaintApi.api_mt_leave_scope
   TaintApi.api_ts_acsl_taint
@@ -350,6 +375,7 @@ Extraction "taint_core_rocq.ml"
   TaintApi.api_ts_logic_assign
   TaintApi.api_mt_logic_assign
   TaintApi.api_ts_auto_taint_buf
+  TaintApi.api_mt_auto_taint_buf
   TaintApi.api_mt_leave_scope_upstream
   TaintApi.api_ts_filter_upstream
   TaintApi.api_ts_is_included_upstream

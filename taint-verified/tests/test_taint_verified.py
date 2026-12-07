@@ -92,7 +92,7 @@ REQUIRED_TAINT_OPS: tuple[str, ...] = (
     "api_mt_relate",
     "api_mt_filter",
     "api_mt_reuse",
-    # Transfers (22)
+    # Transfers (28)
     "api_ts_eval_deps",
     "api_et_kind",
     "api_ts_filter_assumes",
@@ -102,10 +102,15 @@ REQUIRED_TAINT_OPS: tuple[str, ...] = (
     "api_ts_assign_loc",
     "api_ts_start_call",
     "api_ts_finalize_call",
+    "api_ts_rename_bases",
+    "api_ts_start_recursive_call",
+    "api_ts_finalize_recursive_call",
     "api_mt_assign",
     "api_mt_assume",
     "api_mt_start_call",
     "api_mt_finalize_call",
+    "api_mt_start_recursive_call",
+    "api_mt_finalize_recursive_call",
     "api_mt_enter_scope",
     "api_mt_leave_scope",
     "api_ts_acsl_taint",
@@ -115,6 +120,7 @@ REQUIRED_TAINT_OPS: tuple[str, ...] = (
     "api_ts_logic_assign",
     "api_mt_logic_assign",
     "api_ts_auto_taint_buf",
+    "api_mt_auto_taint_buf",
     # Faithful upstream models (6)
     "api_mt_leave_scope_upstream",
     "api_ts_filter_upstream",

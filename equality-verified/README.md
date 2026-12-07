@@ -12,12 +12,12 @@ The proof and differential figures below come from [`./rocq/rocq_report.json`](.
 | :--- | :--- |
 | [`./rocq/EqTypes.v`](./rocq/EqTypes.v) | Symbolic expressions (`sym_expr`), total order (`sym_expr_cmp`), bit-level `cval`, C99 `==`, dependency footprints (`ModelVerified`), frame theorem (`eval_sym_expr_frame`), partition invariants and concretization |
 | [`./rocq/EqPartition.v`](./rocq/EqPartition.v) | Equivalence classes (`eq_class`) and canonical pairwise-disjoint partitions (`eq_set`), lattice laws (`eqs_union`, `eqs_inter`, `eqs_subset`), and zone invalidation (`eqs_kill_zone`) |
-| [`./rocq/EqDomain.v`](./rocq/EqDomain.v) | Equality domain state (`eq_domain_state`), lattice (`eqd_join`, `eqd_narrow`, `eqd_widen`), transfer (`eqd_kill_zone`, `eqd_assign`, `eqd_assume_eq`, `eqd_find_equivalents`, `eqd_substitute`), scope/call lifecycle (`eqd_enter_scope`, `eqd_leave_scope`, `eqd_start_call`, `eqd_finalize_call`), plus 4 `_upstream` bug models |
-| [`./rocq/EqApi.v`](./rocq/EqApi.v) | Non-dependent `EQUALITY_CORE` API (`80` exported `api_*` values) and `36` soundness theorems |
+| [`./rocq/EqDomain.v`](./rocq/EqDomain.v) | Equality domain state (`eq_domain_state`), lattice (`eqd_join`, `eqd_narrow`, `eqd_widen`), transfer (`eqd_kill_zone`, `eqd_assign`, `eqd_assume_eq`, `eqd_find_equivalents`, `eqd_substitute`), scope/call lifecycle (`eqd_enter_scope`, `eqd_leave_scope`, `eqd_start_call`, `eqd_finalize_call`, `eqd_start_recursive_call`, `eqd_finalize_recursive_call`, `eqd_relate`), plus 5 `_upstream` bug models |
+| [`./rocq/EqApi.v`](./rocq/EqApi.v) | Non-dependent `EQUALITY_CORE` API (`84` exported `api_*` values) and `39` soundness theorems |
 | [`./rocq/EqCompCertBridge.v`](./rocq/EqCompCertBridge.v) | Direct bridge to upstream CompCert `3.18` (`Integers`, `Floats`, `Values`, `Memory`, `Ctypes`, `Cop`, `Clight`, `ClightBigstep`) |
-| [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | `6` catalogued negative witnesses (`14` closed theorems: `4` confirmed live bugs, `2` soundness preconditions) |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for every theorem (`205`/`205`), OCaml extraction directives |
-| [`./rocq/extracted/equality_core_rocq.ml`](./rocq/extracted/equality_core_rocq.ml), [`./rocq/extracted/equality_core_rocq.mli`](./rocq/extracted/equality_core_rocq.mli) | Committed extraction (`2,013` and `598` lines) |
+| [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | `7` catalogued negative witnesses (`17` closed theorems: `5` confirmed live bugs, `2` soundness preconditions) |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for every theorem (`217`/`217`), OCaml extraction directives |
+| [`./rocq/extracted/equality_core_rocq.ml`](./rocq/extracted/equality_core_rocq.ml), [`./rocq/extracted/equality_core_rocq.mli`](./rocq/extracted/equality_core_rocq.mli) | Committed extraction (`2,129` and `638` lines) |
 | [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) | Zarith shim, byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) |
 | [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json) | Six-gate offline verification and its report |
 | [`./diff/c99_equality_oracle.c`](./diff/c99_equality_oracle.c) | C99 oracle: `84` UB-free programs (`5,355` lines, `8,009` value checks) |
@@ -30,18 +30,18 @@ There are `7` `.v` files: `6` proof files and `Extract.v`.
 
 ---
 
-## Scope: 80 Exported Operations
+## Scope: 84 Exported Operations
 
-[`./rocq/EqApi.v`](./rocq/EqApi.v) exports `80` `api_*` values, all listed in [`./rocq/Extract.v`](./rocq/Extract.v) and present in [`./rocq/extracted/equality_core_rocq.mli`](./rocq/extracted/equality_core_rocq.mli):
+[`./rocq/EqApi.v`](./rocq/EqApi.v) exports `84` `api_*` values, all listed in [`./rocq/Extract.v`](./rocq/Extract.v) and present in [`./rocq/extracted/equality_core_rocq.mli`](./rocq/extracted/equality_core_rocq.mli):
 
 | Group | Count | Content |
 | :--- | ---: | :--- |
 | `EqTypes` (AST, order, `cval`, `dep_map`) | 28 | `api_ty_{int,float,ptr}`, `api_{econst_int,econst_float,elvar,elmem,eaddrof,eunop,ebinop,ecast}`, `api_{is_lval,expr_ty,expr_height,expr_is_volatile}`, `api_{scalar_ty_cmp,scalar_ty_eqb,sym_expr_cmp,sym_expr_eqb}`, `api_{ieee_neg_zero,ieee_is_nan,ieee_is_zero,cval_c99_eq}`, `api_{dep_find,dep_add,dep_remove,dep_join,expr_deps}` |
 | `EqPartition` (`eq_class` + `eq_set`) | 27 | `api_eq_{pair,mem,add,remove,union,inter,intersects,subset,equal,filter,choose,cardinal}`, `api_eqs_{empty,is_empty,find,contains,mem,unite,union,inter,subset,equal,remove_expr,filter_exprs,kill_zone,cardinal,choose}` |
-| `EqDomain` (state, lattice, transfer, calls) | 20 | `api_state_{make,eqs,deps,modified}`, `api_eqd_{empty,top,is_included,join,widen,narrow,concat,kill_zone,assign,assume_eq,find_equivalents,substitute,enter_scope,leave_scope,start_call,finalize_call}` |
-| Upstream bug models (differential only) | 5 | `api_eqd_kill_zone_upstream`, `api_eqd_leave_scope_upstream`, `api_eqd_finalize_call_upstream`, `api_eqs_union_upstream`, `api_eqs_choose_upstream` |
+| `EqDomain` (state, lattice, transfer, calls, relate) | 23 | `api_state_{make,eqs,deps,modified}`, `api_eqd_{empty,top,is_included,join,widen,narrow,concat,kill_zone,assign,assume_eq,find_equivalents,substitute,enter_scope,leave_scope,start_call,finalize_call,start_recursive_call,finalize_recursive_call,relate}` |
+| Upstream bug models (differential / refutation only) | 6 | `api_eqd_kill_zone_upstream`, `api_eqd_leave_scope_upstream`, `api_eqd_finalize_call_upstream`, `api_eqd_finalize_recursive_call_upstream`, `api_eqs_union_upstream`, `api_eqs_choose_upstream` |
 
-The `5` `_upstream` values are faithful transcriptions of the four confirmed Frama-C `34.0~beta` bugs, exported so Part E of [`./diff/diff_probe.ml`](./diff/diff_probe.ml) can compare them side by side against the verified operations. They carry no soundness theorem and are formally refuted in [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v).
+The `6` `_upstream` values are faithful transcriptions of the five confirmed Frama-C `34.0~beta` bugs, exported for differential comparison and formal refutation in [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v). They carry no soundness theorem.
 
 ---
 
@@ -76,12 +76,12 @@ The `5` `_upstream` values are faithful transcriptions of the four confirmed Fra
 | Item | Value |
 | :--- | :--- |
 | `verify.sh` | 6/6 gates: `source_hygiene`, `clean_build`, `assumption_audit`, `extraction_hygiene`, `ocaml_compile_and_smoke`, `negative_witnesses_and_report` |
-| Proved statements | `331`: `205` Theorems + `126` Lemmas, `0` `Admitted`, `0` custom axioms |
-| `Print Assumptions` | `205` theorems audited: `173` closed under the global context, `20` with the 4 standard `Stdlib.Reals` axioms only, `12` with those and CompCert's `Events.external_functions_sem` / `Events.inline_assembly_sem`; `unexpected_axioms: []` |
-| Rocq size | `7,160` lines in `7` `.v` files |
+| Proved statements | `352`: `217` Theorems + `135` Lemmas, `0` `Admitted`, `0` custom axioms |
+| `Print Assumptions` | `217` theorems audited: `185` closed under the global context, `20` with the 4 standard `Stdlib.Reals` axioms only, `12` with those and CompCert's `Events.external_functions_sem` / `Events.inline_assembly_sem`; `unexpected_axioms: []` |
+| Rocq size | `7,877` lines in `7` `.v` files |
 | CompCert bridge | `41` theorems + `38` lemmas (`9` closed, `20` Reals-only, `12` with the two `Events` parameters) |
-| Negative witnesses | `6` entries, `14` theorems, all closed: `4` `bug` (confirmed live), `2` `precond` |
-| Extraction | `80` `api_*` values; `2,013`-line `.ml`, `598`-line `.mli`; no `Obj.magic`, `assert false`, physical equality, mutable reference or float primitive; byte-identical to committed files |
+| Negative witnesses | `7` entries, `17` theorems, all closed: `5` `bug` (confirmed live), `2` `precond` |
+| Extraction | `84` `api_*` values; `2,129`-line `.ml`, `638`-line `.mli`; no `Obj.magic`, `assert false`, physical equality, mutable reference or float primitive; byte-identical to committed files |
 | C99 oracle (Part A) | `84` programs, `5,355` lines (`8,009` value checks), 4-way byte-identical (`gcc`/`clang`, `-O2`/`-O0`) and ASan/UBSan clean |
 | Live Frama-C oracle (Part B) | `oracle_cvalue` control: `8,009`/`8,009` sound (`0` misses); `oracle_eq_formals` and `oracle_eq_none`: `7` buggy programs (Bugs 1 and 2); `oracle_eq_all`: `5` buggy programs (Bug 1) |
 | Seeded C99 snippets (Part C) | `100` snippets, `10,000` records, `0` dropped by ASan/UBSan, `0` misses across cvalue and equality `{formals,all,none}` |
@@ -114,6 +114,10 @@ All four are reproduced deterministically by [`./diff/run_diff.sh`](./diff/run_d
    - Diff report ID: `choose_returns_empty_and_crashes_mem`.
    - Impact: On a non-empty map containing a dependency-only lvalue (`b = a + 1`), `choose` returns `Equality.empty` (cardinal `0`), and `EqSet.mem (EqSet.choose s) s` raises `Not_found`.
    - Witnesses: `refute_choose_empty_dep_only`, `fixed_choose_empty_dep_only_satisfies_spec`.
+5. **Recursive `finalize_call` ignores `Eval.recursion.substitution` (`bug_recursive_subst_finalize`; `equality_domain.ml:480-515`, GH #181).**
+   - Live reproducer: `dropin_181_rec_substitution` (`../dropin-integration/reproducers/equality/new_rec_substitution.c`).
+   - Impact: Under `-eva-unroll-recursive-calls 2` (`formals` and `none`), a callee write into a caller variable through a pointer lands in `modified_zone` under the renamed copy base, so `finalize_call` fails to invalidate the caller's equality on the original base. Fixed by `eqd_finalize_recursive_call` (`z_revert_subst`).
+   - Witnesses: `refute_recursive_subst_finalize`, `fixed_recursive_subst_finalize_satisfies_spec`, `companion_recursive_subst_finalize_both_addr_taken`.
 
 ### Documented preconditions (2, not live defects)
 

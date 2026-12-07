@@ -660,6 +660,14 @@ let z_add b s z0 =
            | BSFin l -> ZTop ((BSFin (ls_add b l)), o))
         | ZMap m -> ZMap (am_add b s m))
 
+(** val z_find : base_id0 -> zone -> int_intervals **)
+
+let z_find b = function
+| ZTop (bs, _) -> if bs_memb b bs then IItvTop else IItvBot
+| ZMap m -> (match am_find b m with
+             | Some s -> s
+             | None -> IItvBot)
+
 (** val base_bits : model_env -> base_id0 -> int_intervals option **)
 
 let base_bits env b =
@@ -1847,6 +1855,96 @@ let ts_finalize_call pre post =
   { ts_data = post.ts_data; ts_control = post.ts_control; ts_assumes =
     pre.ts_assumes; ts_tainted_call = pre.ts_tainted_call }
 
+(** val z_rename_bases : (base_id0 * base_id0) list -> zone -> zone **)
+
+let z_rename_bases subst z0 =
+  let srcs = map fst subst in
+  let dsts = map snd subst in
+  let base_kept =
+    z_filter_base (fun b ->
+      (&&) (negb (base_in_list srcs b)) (negb (base_in_list dsts b))) z0
+  in
+  fold_left (fun acc p ->
+    let (src, dst) = p in
+    if Zarith_shim.z_leb Zarith_shim.z_zero dst
+    then z_join acc (z_inject dst (z_find src z0))
+    else acc) subst base_kept
+
+(** val ts_rename_bases :
+    (base_id0 * base_id0) list -> single_taint_state -> single_taint_state **)
+
+let ts_rename_bases subst st =
+  { ts_data = (z_rename_bases subst st.ts_data); ts_control =
+    (z_rename_bases subst st.ts_control); ts_assumes = st.ts_assumes;
+    ts_tainted_call = st.ts_tainted_call }
+
+(** val ts_bind_evaled_args :
+    bool -> (zone * eval_taint) list -> single_taint_state ->
+    single_taint_state **)
+
+let ts_bind_evaled_args tc evaled st =
+  fold_left (fun s item ->
+    let (fz, et) = item in ts_write et.et_data ((||) tc et.et_ctrl) true fz s)
+    evaled st
+
+(** val ts_start_recursive_call :
+    (stmt_id -> stmt_id -> bool) -> stmt_id -> zone -> (base_id0 * base_id0)
+    list -> (zone * deps) list -> single_taint_state -> single_taint_state **)
+
+let ts_start_recursive_call postdom call_stmt callee_zone subst args st =
+  let st1 = ts_filter_assumes postdom call_stmt st in
+  let tc = (||) (ts_is_in_tainted_scope st1) (ts_intersects st1 callee_zone)
+  in
+  let evaled = map (fun arg -> ((fst arg), (ts_eval_deps st1 (snd arg)))) args
+  in
+  let st2 = { ts_data = (z_rename_bases subst st1.ts_data); ts_control =
+    (z_rename_bases subst st1.ts_control); ts_assumes = ss_empty;
+    ts_tainted_call = tc }
+  in
+  ts_bind_evaled_args tc evaled st2
+
+(** val ts_finalize_recursive_call :
+    (base_id0 * base_id0) list -> base_id0 list -> single_taint_state ->
+    single_taint_state -> single_taint_state **)
+
+let ts_finalize_recursive_call subst withdrawal pre post =
+  let post1 = ts_rename_bases subst post in
+  let post2 =
+    ts_reuse_memexec withdrawal post1 (ts_filter_memexec withdrawal pre)
+  in
+  ts_finalize_call pre post2
+
+(** val mt_start_recursive_call :
+    (stmt_id -> stmt_id -> bool) -> stmt_id -> zone -> (base_id0 * base_id0)
+    list -> (zone * deps) list -> multi_taint_state -> multi_taint_state **)
+
+let mt_start_recursive_call postdom call_stmt callee_zone subst args = function
+| MTTop -> MTTop
+| MTMap m ->
+  MTMap
+    (am_map (fun _ ts ->
+      ts_start_recursive_call postdom call_stmt callee_zone subst args ts) m)
+
+(** val mt_finalize_recursive_call :
+    (base_id0 * base_id0) list -> base_id0 list -> multi_taint_state ->
+    multi_taint_state -> multi_taint_state **)
+
+let mt_finalize_recursive_call subst withdrawal pre post =
+  match pre with
+  | MTTop -> MTTop
+  | MTMap m_pre ->
+    (match post with
+     | MTTop -> MTTop
+     | MTMap m_post ->
+       MTMap
+         (am_merge (fun _ s1 s2 ->
+           let s = ts_finalize_recursive_call subst withdrawal s1 s2 in
+           if ts_is_empty s then None else Some s) (fun _ s1 ->
+           let s = ts_finalize_recursive_call subst withdrawal s1 ts_empty in
+           if ts_is_empty s then None else Some s) (fun _ s2 ->
+           let s = ts_finalize_recursive_call subst withdrawal ts_empty s2 in
+           if ts_is_empty s then None else Some s) m_pre m_post))
+
 (** val mt_assign :
     (stmt_id -> stmt_id -> bool) -> stmt_id -> lval_info -> deps ->
     multi_taint_state -> multi_taint_state **)
@@ -2035,6 +2133,18 @@ let ts_auto_taint_buf env buf_base st =
   let buf_zone = z_of_bases env (buf_base :: []) in
   { ts_data = (z_join st.ts_data buf_zone); ts_control = st.ts_control;
   ts_assumes = st.ts_assumes; ts_tainted_call = st.ts_tainted_call }
+
+(** val mt_auto_taint_buf :
+    model_env -> taint_ns -> base_id0 list -> multi_taint_state ->
+    multi_taint_state **)
+
+let mt_auto_taint_buf env ns buf_bases st =
+  let z0 =
+    if existsb (fun b -> Zarith_shim.z_ltb b Zarith_shim.z_zero) buf_bases
+    then z_top
+    else z_of_bases env buf_bases
+  in
+  mt_acsl_taint (ns :: []) ATDirect z0 st
 
 (** val mt_leave_scope_upstream :
     base_id0 list -> multi_taint_state -> multi_taint_state **)
@@ -2457,6 +2567,26 @@ let api_ts_start_call =
 let api_ts_finalize_call =
   ts_finalize_call
 
+(** val api_ts_rename_bases :
+    (base_id0 * base_id0) list -> single_taint_state -> single_taint_state **)
+
+let api_ts_rename_bases =
+  ts_rename_bases
+
+(** val api_ts_start_recursive_call :
+    (stmt_id -> stmt_id -> bool) -> stmt_id -> zone -> (base_id0 * base_id0)
+    list -> (zone * deps) list -> single_taint_state -> single_taint_state **)
+
+let api_ts_start_recursive_call =
+  ts_start_recursive_call
+
+(** val api_ts_finalize_recursive_call :
+    (base_id0 * base_id0) list -> base_id0 list -> single_taint_state ->
+    single_taint_state -> single_taint_state **)
+
+let api_ts_finalize_recursive_call =
+  ts_finalize_recursive_call
+
 (** val api_mt_assign :
     (stmt_id -> stmt_id -> bool) -> stmt_id -> lval_info -> deps ->
     multi_taint_state -> multi_taint_state **)
@@ -2483,6 +2613,20 @@ let api_mt_start_call =
 
 let api_mt_finalize_call =
   mt_finalize_call
+
+(** val api_mt_start_recursive_call :
+    (stmt_id -> stmt_id -> bool) -> stmt_id -> zone -> (base_id0 * base_id0)
+    list -> (zone * deps) list -> multi_taint_state -> multi_taint_state **)
+
+let api_mt_start_recursive_call =
+  mt_start_recursive_call
+
+(** val api_mt_finalize_recursive_call :
+    (base_id0 * base_id0) list -> base_id0 list -> multi_taint_state ->
+    multi_taint_state -> multi_taint_state **)
+
+let api_mt_finalize_recursive_call =
+  mt_finalize_recursive_call
 
 (** val api_mt_enter_scope :
     bool -> zone list -> multi_taint_state -> multi_taint_state **)
@@ -2542,6 +2686,13 @@ let api_mt_logic_assign =
 let api_ts_auto_taint_buf =
   ts_auto_taint_buf
 
+(** val api_mt_auto_taint_buf :
+    model_env -> taint_ns -> base_id0 list -> multi_taint_state ->
+    multi_taint_state **)
+
+let api_mt_auto_taint_buf =
+  mt_auto_taint_buf
+
 (** val api_mt_leave_scope_upstream :
     base_id0 list -> multi_taint_state -> multi_taint_state **)
 
@@ -2583,5 +2734,5 @@ let api_ts_auto_taint_buf_upstream =
 (** val api_exported_ops : Zarith_shim.z **)
 
 let api_exported_ops =
-  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
     (Zarith_shim.z_2p1 (Zarith_shim.z_2p Zarith_shim.z_one))))))

@@ -238,6 +238,8 @@ val z_inject : base_id0 -> int_intervals -> zone
 
 val z_add : base_id0 -> int_intervals -> zone -> zone
 
+val z_find : base_id0 -> zone -> int_intervals
+
 val base_bits : model_env -> base_id0 -> int_intervals option
 
 val zob : model_env -> base_id0 list -> (base_id0 * int_intervals) list
@@ -609,6 +611,30 @@ val ts_start_call :
 val ts_finalize_call :
   single_taint_state -> single_taint_state -> single_taint_state
 
+val z_rename_bases : (base_id0 * base_id0) list -> zone -> zone
+
+val ts_rename_bases :
+  (base_id0 * base_id0) list -> single_taint_state -> single_taint_state
+
+val ts_bind_evaled_args :
+  bool -> (zone * eval_taint) list -> single_taint_state -> single_taint_state
+
+val ts_start_recursive_call :
+  (stmt_id -> stmt_id -> bool) -> stmt_id -> zone -> (base_id0 * base_id0)
+  list -> (zone * deps) list -> single_taint_state -> single_taint_state
+
+val ts_finalize_recursive_call :
+  (base_id0 * base_id0) list -> base_id0 list -> single_taint_state ->
+  single_taint_state -> single_taint_state
+
+val mt_start_recursive_call :
+  (stmt_id -> stmt_id -> bool) -> stmt_id -> zone -> (base_id0 * base_id0)
+  list -> (zone * deps) list -> multi_taint_state -> multi_taint_state
+
+val mt_finalize_recursive_call :
+  (base_id0 * base_id0) list -> base_id0 list -> multi_taint_state ->
+  multi_taint_state -> multi_taint_state
+
 val mt_assign :
   (stmt_id -> stmt_id -> bool) -> stmt_id -> lval_info -> deps ->
   multi_taint_state -> multi_taint_state
@@ -659,6 +685,10 @@ val mt_logic_assign :
 
 val ts_auto_taint_buf :
   model_env -> base_id0 -> single_taint_state -> single_taint_state
+
+val mt_auto_taint_buf :
+  model_env -> taint_ns -> base_id0 list -> multi_taint_state ->
+  multi_taint_state
 
 val mt_leave_scope_upstream :
   base_id0 list -> multi_taint_state -> multi_taint_state
@@ -841,6 +871,17 @@ val api_ts_start_call :
 val api_ts_finalize_call :
   single_taint_state -> single_taint_state -> single_taint_state
 
+val api_ts_rename_bases :
+  (base_id0 * base_id0) list -> single_taint_state -> single_taint_state
+
+val api_ts_start_recursive_call :
+  (stmt_id -> stmt_id -> bool) -> stmt_id -> zone -> (base_id0 * base_id0)
+  list -> (zone * deps) list -> single_taint_state -> single_taint_state
+
+val api_ts_finalize_recursive_call :
+  (base_id0 * base_id0) list -> base_id0 list -> single_taint_state ->
+  single_taint_state -> single_taint_state
+
 val api_mt_assign :
   (stmt_id -> stmt_id -> bool) -> stmt_id -> lval_info -> deps ->
   multi_taint_state -> multi_taint_state
@@ -855,6 +896,14 @@ val api_mt_start_call :
 
 val api_mt_finalize_call :
   multi_taint_state -> multi_taint_state -> multi_taint_state
+
+val api_mt_start_recursive_call :
+  (stmt_id -> stmt_id -> bool) -> stmt_id -> zone -> (base_id0 * base_id0)
+  list -> (zone * deps) list -> multi_taint_state -> multi_taint_state
+
+val api_mt_finalize_recursive_call :
+  (base_id0 * base_id0) list -> base_id0 list -> multi_taint_state ->
+  multi_taint_state -> multi_taint_state
 
 val api_mt_enter_scope :
   bool -> zone list -> multi_taint_state -> multi_taint_state
@@ -886,6 +935,10 @@ val api_mt_logic_assign :
 
 val api_ts_auto_taint_buf :
   model_env -> base_id0 -> single_taint_state -> single_taint_state
+
+val api_mt_auto_taint_buf :
+  model_env -> taint_ns -> base_id0 list -> multi_taint_state ->
+  multi_taint_state
 
 val api_mt_leave_scope_upstream :
   base_id0 list -> multi_taint_state -> multi_taint_state

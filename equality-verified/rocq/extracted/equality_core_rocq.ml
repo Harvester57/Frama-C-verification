@@ -21,6 +21,13 @@ let rec length = function
 | [] -> 0
 | _ :: l' -> Stdlib.succ (length l')
 
+(** val app : 'a1 list -> 'a1 list -> 'a1 list **)
+
+let rec app l m =
+  match l with
+  | [] -> m
+  | a :: l1 -> a :: (app l1 m)
+
 
 
 (** val eqb : bool -> bool -> bool **)
@@ -311,6 +318,12 @@ type origin0 = origin
 
 type base_set0 = base_set
 
+(** val bs_memb : base_id0 -> base_set0 -> bool **)
+
+let bs_memb b = function
+| BSTop -> Zarith_shim.z_leb Zarith_shim.z_zero b
+| BSFin l -> existsb (Zarith_shim.z_eqb b) l
+
 (** val am_find :
     Zarith_shim.z -> (Zarith_shim.z * 'a1) list -> 'a1 option **)
 
@@ -463,6 +476,19 @@ let z_bottom =
 
 let z_top =
   ZTop (BSTop, Zarith_shim.z_zero)
+
+(** val z_inject : base_id0 -> int_intervals -> zone **)
+
+let z_inject b s =
+  if itv_is_bottom s then ZMap [] else ZMap ((b, s) :: [])
+
+(** val z_find : base_id0 -> zone -> int_intervals **)
+
+let z_find b = function
+| ZTop (bs, _) -> if bs_memb b bs then IItvTop else IItvBot
+| ZMap m -> (match am_find b m with
+             | Some s -> s
+             | None -> IItvBot)
 
 (** val z_is_included : zone -> zone -> bool **)
 
@@ -1521,6 +1547,63 @@ let eqd_finalize_call mode pre post =
       (z_join pre.eds_modified post.eds_modified) }
   | _ -> eqd_concat pre post
 
+(** val z_add_all_bits : base_id0 list -> zone -> zone **)
+
+let z_add_all_bits bases z0 =
+  fold_left (fun acc b ->
+    if Zarith_shim.z_leb Zarith_shim.z_zero b
+    then z_join acc (z_inject b IItvTop)
+    else acc) bases z0
+
+(** val z_revert_subst : (base_id0 * base_id0) list -> zone -> zone **)
+
+let z_revert_subst subst z0 =
+  fold_left (fun acc p ->
+    let (c, o) = p in
+    if Zarith_shim.z_leb Zarith_shim.z_zero o
+    then z_join acc (z_inject o (z_find c z0))
+    else acc) subst z0
+
+(** val eqd_start_recursive_call :
+    call_init_mode -> (base_id0 * base_id0) list -> base_id0 list ->
+    eq_domain_state -> eq_domain_state **)
+
+let eqd_start_recursive_call mode subst withdrawal s =
+  let rec_zone =
+    z_add_all_bits (app (map fst subst) (app (map snd subst) withdrawal))
+      z_bottom
+  in
+  (match mode with
+   | CallISCaller ->
+     let s_killed = eqd_leave_scope rec_zone s in
+     { eds_eqs = s_killed.eds_eqs; eds_deps = s_killed.eds_deps;
+     eds_modified = z_bottom }
+   | _ ->
+     { eds_eqs = eqs_empty; eds_deps = s.eds_deps; eds_modified = z_bottom })
+
+(** val eqd_finalize_recursive_call :
+    call_init_mode -> (base_id0 * base_id0) list -> base_id0 list ->
+    eq_domain_state -> eq_domain_state -> eq_domain_state **)
+
+let eqd_finalize_recursive_call mode subst withdrawal pre post =
+  let post_rec_zone =
+    z_add_all_bits (app (map fst subst) (app (map snd subst) withdrawal))
+      z_bottom
+  in
+  let post_eqs = eqs_kill_zone post.eds_deps post_rec_zone post.eds_eqs in
+  let mod_reverted =
+    z_add_all_bits (map fst subst) (z_revert_subst subst post.eds_modified)
+  in
+  let post_reverted = { eds_eqs = post_eqs; eds_deps = post.eds_deps;
+    eds_modified = mod_reverted }
+  in
+  eqd_finalize_call mode pre post_reverted
+
+(** val eqd_relate : eq_domain_state -> base_set0 **)
+
+let eqd_relate s =
+  if eqs_is_empty s.eds_eqs then BSFin [] else BSTop
+
 (** val is_addr_of : sym_expr -> bool **)
 
 let is_addr_of = function
@@ -1595,6 +1678,13 @@ let eqs_choose_upstream s =
     (match eqs_find e s.eds_eqs with
      | Some c -> Some c
      | None -> Some [])
+
+(** val eqd_finalize_recursive_call_upstream :
+    call_init_mode -> (base_id0 * base_id0) list -> base_id0 list ->
+    eq_domain_state -> eq_domain_state -> eq_domain_state **)
+
+let eqd_finalize_recursive_call_upstream mode _ _ pre post =
+  eqd_finalize_call mode pre post
 
 (** val api_ty_int : Zarith_shim.z -> bool -> scalar_ty **)
 
@@ -1984,6 +2074,25 @@ let api_eqd_start_call =
 let api_eqd_finalize_call =
   eqd_finalize_call
 
+(** val api_eqd_start_recursive_call :
+    call_init_mode -> (base_id0 * base_id0) list -> base_id0 list ->
+    eq_domain_state -> eq_domain_state **)
+
+let api_eqd_start_recursive_call =
+  eqd_start_recursive_call
+
+(** val api_eqd_finalize_recursive_call :
+    call_init_mode -> (base_id0 * base_id0) list -> base_id0 list ->
+    eq_domain_state -> eq_domain_state -> eq_domain_state **)
+
+let api_eqd_finalize_recursive_call =
+  eqd_finalize_recursive_call
+
+(** val api_eqd_relate : eq_domain_state -> base_set0 **)
+
+let api_eqd_relate =
+  eqd_relate
+
 (** val api_eqd_kill_zone_upstream :
     kill_type -> zone -> eq_domain_state -> eq_domain_state **)
 
@@ -2001,6 +2110,13 @@ let api_eqd_leave_scope_upstream =
 
 let api_eqd_finalize_call_upstream =
   eqd_finalize_call_upstream
+
+(** val api_eqd_finalize_recursive_call_upstream :
+    call_init_mode -> (base_id0 * base_id0) list -> base_id0 list ->
+    eq_domain_state -> eq_domain_state -> eq_domain_state **)
+
+let api_eqd_finalize_recursive_call_upstream =
+  eqd_finalize_recursive_call_upstream
 
 (** val api_eqs_union_upstream : eq_set -> eq_set -> eq_set **)
 
