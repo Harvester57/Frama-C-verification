@@ -717,7 +717,22 @@ struct
       in
       `Value (C.api_eqd_start_call mode formals state)
 
-  let finalize_call ~pos:_ (call : (_, _) Eval.call) _recursion ~pre ~post =
+  (* Recursive calls: Eva renames the caller frame's variables (first
+     components of [substitution]) for the duration of the call, so the
+     callee's writes into the caller frame through pointers are recorded in
+     the modified zone under the renamed bases and would not kill the
+     caller's equalities in [pre]. The core models no substitution: the
+     adapter kills, in [pre], every substituted or withdrawn variable of the
+     caller frame (core kill, sound fallback) before the core's
+     [finalize_call]. *)
+  let finalize_call ~pos:_ (call : (_, _) Eval.call) recursion ~pre ~post =
+    let pre =
+      match recursion with
+      | None -> pre
+      | Some (r : Eval.recursion) ->
+        let vars = List.map fst r.Eval.substitution @ r.Eval.withdrawal in
+        C.api_eqd_kill_zone C.KModified (zone_of_vars vars) pre
+    in
     `Value (C.api_eqd_finalize_call (call_init_state call.Eval.kf) pre post)
 
   let show_expr _valuation state fmt expr =
