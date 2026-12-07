@@ -1,0 +1,3 @@
+(rocq.theory
+ (name WpQedVerified)
+ (theories Stdlib Flocq compcert))
