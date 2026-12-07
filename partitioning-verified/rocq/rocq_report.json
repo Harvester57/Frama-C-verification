@@ -1,0 +1,405 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates": [
+    "source_hygiene",
+    "clean_build",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 72.037,
+  "partitioning_build_warning_count": 13,
+  "admitted_count": 0,
+  "zero_custom_axioms": true,
+  "zero_axioms_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "extraction_identical_to_committed": true,
+  "extracted_sha256": {
+    "extracted/partitioning_core_rocq.ml": "4d09ad43e586f7ab858f5f1c969669bdc9c90226993ab4e2e6b180d081430f90",
+    "extracted/partitioning_core_rocq.mli": "a252ca96d0f4f479bc9c176efe3824f82d556c56b341593fa3f7b70e78adf78e"
+  },
+  "exported_operations_count": 60,
+  "assumptions_checked": 162,
+  "closed_under_global_context_count": 137,
+  "stdlib_reals_only_count": 11,
+  "stdlib_reals_and_compcert_count": 14,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "upstream_compcert_parameters": [
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem"
+  ],
+  "unexpected_axioms": [],
+  "assumption_file_max_class": {
+    "PartitionTypes.v": "closed",
+    "PartitionStore.v": "closed",
+    "WtoIterator.v": "closed",
+    "LoopUnroll.v": "closed",
+    "NegativeWitnesses.v": "closed",
+    "PartitionApi.v": "reals",
+    "PartitionCompCertBridge.v": "reals_compcert"
+  },
+  "assumption_class_counts_by_file": {
+    "PartitionTypes.v": {
+      "closed": 10,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "PartitionStore.v": {
+      "closed": 62,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WtoIterator.v": {
+      "closed": 15,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "LoopUnroll.v": {
+      "closed": 13,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "PartitionApi.v": {
+      "closed": 8,
+      "reals": 7,
+      "reals_compcert": 0
+    },
+    "PartitionCompCertBridge.v": {
+      "closed": 17,
+      "reals": 4,
+      "reals_compcert": 14
+    },
+    "NegativeWitnesses.v": {
+      "closed": 12,
+      "reals": 0,
+      "reals_compcert": 0
+    }
+  },
+  "closed_under_global_context_theorems": [
+    "PartitionTypes.part_key_compare_eq",
+    "PartitionTypes.part_key_compare_refl",
+    "PartitionTypes.part_key_compare_antisym",
+    "PartitionTypes.part_key_compare_trans",
+    "PartitionTypes.part_key_eqb_spec",
+    "PartitionTypes.part_key_ltb_irrefl",
+    "PartitionTypes.part_key_ltb_trans",
+    "PartitionTypes.gamma_pstore_as_gen",
+    "PartitionTypes.gamma_pflow_as_gen",
+    "PartitionTypes.wto_elem_size_pos",
+    "PartitionStore.pstore_empty_wf",
+    "PartitionStore.pstore_singleton_wf",
+    "PartitionStore.pstore_top_wf",
+    "PartitionStore.pstore_top_sound",
+    "PartitionStore.pstore_add_wf",
+    "PartitionStore.pstore_add_sound",
+    "PartitionStore.pstore_join_wf",
+    "PartitionStore.pstore_join_sound",
+    "PartitionStore.pstore_widen_wf",
+    "PartitionStore.pstore_widen_sound",
+    "PartitionStore.pstore_narrow_wf",
+    "PartitionStore.pstore_is_included_sound",
+    "PartitionStore.pstore_collapse_wf",
+    "PartitionStore.pstore_collapse_sound",
+    "PartitionStore.pstore_enforce_slevel_wf",
+    "PartitionStore.pstore_enforce_slevel_sound",
+    "PartitionStore.pstore_enforce_slevel_card",
+    "PartitionStore.pflow_empty_wf",
+    "PartitionStore.pflow_singleton_wf",
+    "PartitionStore.pflow_singleton_sound",
+    "PartitionStore.pflow_top_wf",
+    "PartitionStore.pflow_top_sound",
+    "PartitionStore.pflow_add_wf",
+    "PartitionStore.pflow_add_sound",
+    "PartitionStore.pflow_union_wf",
+    "PartitionStore.pflow_union_sound",
+    "PartitionStore.pflow_widen_wf",
+    "PartitionStore.pflow_widen_sound",
+    "PartitionStore.pflow_narrow_wf",
+    "PartitionStore.pflow_is_included_sound",
+    "PartitionStore.pflow_collapse_wf",
+    "PartitionStore.pflow_collapse_sound",
+    "PartitionStore.pflow_enforce_slevel_wf",
+    "PartitionStore.pflow_enforce_slevel_sound",
+    "PartitionStore.pflow_enforce_slevel_card",
+    "PartitionStore.pflow_remap_wf",
+    "PartitionStore.pflow_remap_sound",
+    "PartitionStore.pflow_split_branch_sound",
+    "PartitionStore.pflow_merge_split_sound",
+    "PartitionStore.pflow_merge_all_sound",
+    "PartitionStore.pflow_merge_after_loop_sound",
+    "PartitionStore.pflow_ration_wf",
+    "PartitionStore.pflow_ration_sound",
+    "PartitionStore.pflow_split_values_wf",
+    "PartitionStore.pflow_split_values_sound",
+    "PartitionStore.pflow_tag_return_wf",
+    "PartitionStore.pflow_tag_return_sound",
+    "PartitionStore.flow_to_store_wf",
+    "PartitionStore.flow_to_store_sound",
+    "PartitionStore.store_to_flow_wf",
+    "PartitionStore.store_to_flow_sound",
+    "PartitionStore.pout_bottom_wf",
+    "PartitionStore.pout_top_wf",
+    "PartitionStore.pout_top_sound",
+    "PartitionStore.pout_join_wf",
+    "PartitionStore.pout_join_sound",
+    "PartitionStore.pflow_transfer_wf",
+    "PartitionStore.pflow_transfer_sound",
+    "PartitionStore.pstore_sanitize_wf",
+    "PartitionStore.pstore_sanitize_sound",
+    "PartitionStore.pflow_sanitize_wf",
+    "PartitionStore.pflow_sanitize_sound",
+    "WtoIterator.should_widen_before_delay",
+    "WtoIterator.should_widen_at_delay",
+    "WtoIterator.should_widen_periodic",
+    "WtoIterator.wto_fixpoint_post",
+    "WtoIterator.wto_fixpoint_wf",
+    "WtoIterator.wto_fixpoint_init",
+    "WtoIterator.wto_fixpoint_step",
+    "WtoIterator.wto_fixpoint_iter_sound",
+    "WtoIterator.wto_delay_period_sound",
+    "WtoIterator.wto_fixpoint_store_wf",
+    "WtoIterator.wto_fixpoint_store_init",
+    "WtoIterator.wto_fixpoint_store_step",
+    "WtoIterator.wto_eval_elem_wf",
+    "WtoIterator.wto_eval_list_wf",
+    "WtoIterator.wto_nested_component_sound",
+    "LoopUnroll.no_wraparound_b_sound",
+    "LoopUnroll.trip_count_exact_lt",
+    "LoopUnroll.trip_count_exact_le",
+    "LoopUnroll.trip_count_exact_gt",
+    "LoopUnroll.trip_count_exact_ge",
+    "LoopUnroll.trip_count_exact_ne",
+    "LoopUnroll.trip_count_exact",
+    "LoopUnroll.auto_loop_unroll_safe",
+    "LoopUnroll.auto_loop_unroll_rejects_volatile",
+    "LoopUnroll.auto_loop_unroll_rejects_alias",
+    "LoopUnroll.auto_loop_unroll_rejects_wraparound",
+    "LoopUnroll.unroll_loop_abstract_wf",
+    "LoopUnroll.unroll_loop_abstract_sound",
+    "PartitionApi.pflow_branch_split_wf",
+    "PartitionApi.pflow_split_on_expr_wf",
+    "PartitionApi.api_p_actx_wf",
+    "PartitionApi.api_p_init_flow_wf",
+    "PartitionApi.api_p_init_store_wf",
+    "PartitionApi.api_p_flow_enforce_slevel_sound",
+    "PartitionApi.api_p_wto_fixpoint_flow_wf",
+    "PartitionApi.api_p_wto_fixpoint_flow_init",
+    "PartitionCompCertBridge.gamma_pstore_clight_intro",
+    "PartitionCompCertBridge.gamma_pflow_clight_intro",
+    "PartitionCompCertBridge.gamma_pstore_clight_collapse",
+    "PartitionCompCertBridge.gamma_pflow_clight_collapse",
+    "PartitionCompCertBridge.pstore_slevel_clight_sound",
+    "PartitionCompCertBridge.pflow_slevel_clight_sound",
+    "PartitionCompCertBridge.pflow_split_branch_clight_sound",
+    "PartitionCompCertBridge.pflow_merge_split_clight_sound",
+    "PartitionCompCertBridge.pflow_merge_all_clight_sound",
+    "PartitionCompCertBridge.pflow_merge_after_loop_clight_sound",
+    "PartitionCompCertBridge.pstore_join_clight_sound",
+    "PartitionCompCertBridge.pflow_union_clight_sound",
+    "PartitionCompCertBridge.pstore_widen_clight_sound",
+    "PartitionCompCertBridge.pflow_widen_clight_sound",
+    "PartitionCompCertBridge.pflow_ration_clight_sound",
+    "PartitionCompCertBridge.pflow_tag_return_clight_sound",
+    "PartitionCompCertBridge.flow_to_store_clight_sound",
+    "NegativeWitnesses.buggy_hierarchical_convergence_stale_index_witness",
+    "NegativeWitnesses.refute_buggy_hierarchical_convergence_stale_index",
+    "NegativeWitnesses.fixed_hierarchical_convergence_stale_index_satisfies_spec",
+    "NegativeWitnesses.buggy_skip_annot_loop_head_witness",
+    "NegativeWitnesses.refute_buggy_skip_annot_loop_head_never_widens",
+    "NegativeWitnesses.fixed_skip_annot_loop_head_never_widens_satisfies_spec",
+    "NegativeWitnesses.buggy_find_next_branches_cycle_diverges_all_fuel",
+    "NegativeWitnesses.refute_buggy_find_next_branches_cycle_diverge",
+    "NegativeWitnesses.fixed_find_next_branches_cycle_diverge_satisfies_spec",
+    "NegativeWitnesses.buggy_widen_hint_non_c_lval_crash_witness",
+    "NegativeWitnesses.refute_buggy_widen_hint_non_c_lval_crash",
+    "NegativeWitnesses.fixed_widen_hint_non_c_lval_crash_satisfies_spec"
+  ],
+  "stdlib_reals_only_theorems": [
+    "PartitionApi.pflow_branch_split_sound",
+    "PartitionApi.ptransfer_stmt_g_wf",
+    "PartitionApi.ptransfer_stmt_wf",
+    "PartitionApi.panalyze_stmt_wf",
+    "PartitionApi.ptransfer_part_stmt_wf",
+    "PartitionApi.api_p_analyze_wf",
+    "PartitionApi.api_p_analyze_part_wf",
+    "PartitionCompCertBridge.pflow_branch_split_clight_sound",
+    "PartitionCompCertBridge.ptransfer_stmt_only_true_alarm_free",
+    "PartitionCompCertBridge.partitioned_Sset_no_alarm_defined",
+    "PartitionCompCertBridge.partitioned_Sassign_no_alarm_progress"
+  ],
+  "stdlib_reals_and_compcert_theorems": [
+    "PartitionCompCertBridge.exec_loop_unroll_clight_sound",
+    "PartitionCompCertBridge.exec_loop_auto_unroll_clight_sound",
+    "PartitionCompCertBridge.exec_stmt_partitioned_transfer_sound",
+    "PartitionCompCertBridge.exec_stmt_partitioned_sound",
+    "PartitionCompCertBridge.exec_stmt_partitioned_normal_sound",
+    "PartitionCompCertBridge.exec_stmt_partitioned_break_sound",
+    "PartitionCompCertBridge.exec_stmt_partitioned_continue_sound",
+    "PartitionCompCertBridge.exec_stmt_partitioned_return_sound",
+    "PartitionCompCertBridge.exec_stmt_partitioned_bottom_unreachable",
+    "PartitionCompCertBridge.api_p_analyze_clight_sound",
+    "PartitionCompCertBridge.wto_loop_head_clight_sound",
+    "PartitionCompCertBridge.partitioned_zero_alarm_safety",
+    "PartitionCompCertBridge.partitioned_zero_alarm_safety_none",
+    "PartitionCompCertBridge.partitioned_clight_loop_nonvacuity_witness"
+  ],
+  "theorem_count": 162,
+  "lemma_count": 111,
+  "total_proved_statements": 273,
+  "theorems_by_file": {
+    "PartitionTypes.v": 10,
+    "PartitionStore.v": 62,
+    "WtoIterator.v": 15,
+    "LoopUnroll.v": 13,
+    "PartitionApi.v": 15,
+    "PartitionCompCertBridge.v": 35,
+    "NegativeWitnesses.v": 12,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "PartitionTypes.v": 18,
+    "PartitionStore.v": 50,
+    "WtoIterator.v": 15,
+    "LoopUnroll.v": 5,
+    "PartitionApi.v": 1,
+    "PartitionCompCertBridge.v": 22,
+    "NegativeWitnesses.v": 0,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 6993,
+  "rocq_loc_by_file": {
+    "PartitionTypes.v": 744,
+    "PartitionStore.v": 1629,
+    "WtoIterator.v": 695,
+    "LoopUnroll.v": 691,
+    "PartitionApi.v": 881,
+    "PartitionCompCertBridge.v": 1556,
+    "NegativeWitnesses.v": 315,
+    "Extract.v": 482
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "float_shim.ml": 361,
+    "float_shim_stubs.c": 125,
+    "extracted/partitioning_core_rocq.ml": 14345,
+    "extracted/partitioning_core_rocq.mli": 3364
+  },
+  "negative_witnesses": {
+    "bug_hierarchical_convergence_stale_index": "refuted",
+    "bug_skip_annot_loop_head_never_widens": "refuted",
+    "bug_find_next_branches_cycle_diverge": "refuted",
+    "bug_widen_hint_non_c_lval_crash": "refuted"
+  },
+  "negative_witness_details": {
+    "bug_hierarchical_convergence_stale_index": {
+      "diff_report_id": "bug_hierarchical_convergence_stale_index",
+      "refutations": [
+        "refute_buggy_hierarchical_convergence_stale_index"
+      ],
+      "fixed_theorems": [
+        "fixed_hierarchical_convergence_stale_index_satisfies_spec"
+      ]
+    },
+    "bug_skip_annot_loop_head_never_widens": {
+      "diff_report_id": "bug_skip_annot_loop_head_never_widens",
+      "refutations": [
+        "refute_buggy_skip_annot_loop_head_never_widens"
+      ],
+      "fixed_theorems": [
+        "fixed_skip_annot_loop_head_never_widens_satisfies_spec"
+      ]
+    },
+    "bug_find_next_branches_cycle_diverge": {
+      "diff_report_id": "bug_find_next_branches_cycle_diverge",
+      "refutations": [
+        "refute_buggy_find_next_branches_cycle_diverge"
+      ],
+      "fixed_theorems": [
+        "fixed_find_next_branches_cycle_diverge_satisfies_spec"
+      ]
+    },
+    "bug_widen_hint_non_c_lval_crash": {
+      "diff_report_id": "bug_widen_hint_non_c_lval_crash",
+      "refutations": [
+        "refute_buggy_widen_hint_non_c_lval_crash"
+      ],
+      "fixed_theorems": [
+        "fixed_widen_hint_non_c_lval_crash_satisfies_spec"
+      ]
+    }
+  },
+  "diff_report": {
+    "status": "passed",
+    "frama_c_version": "34.0~beta",
+    "known_bug_ids": [
+      "bug_find_next_branches_cycle_diverge",
+      "bug_hierarchical_convergence_stale_index",
+      "bug_skip_annot_loop_head_never_widens",
+      "bug_widen_hint_non_c_lval_crash"
+    ],
+    "documented_precondition_ids": [
+      "precond_widen_period_positive"
+    ]
+  },
+  "clight_bridge": {
+    "mode": "upstream_coq_compcert_3_18_clight_bigstep",
+    "upstream_reference": "coq-compcert 3.18 (compcert.cfrontend.Clight, ClightBigstep, Cop, Ctypes; compcert.common.Memory, Values, Events, Globalenvs; compcert.lib.Integers, Floats)",
+    "bridge_theorem_count": 35,
+    "bridge_lemma_count": 22,
+    "exec_stmt_theorems": [
+      "PartitionCompCertBridge.exec_loop_unroll_clight_sound",
+      "PartitionCompCertBridge.exec_loop_auto_unroll_clight_sound",
+      "PartitionCompCertBridge.exec_stmt_partitioned_transfer_sound",
+      "PartitionCompCertBridge.exec_stmt_partitioned_sound",
+      "PartitionCompCertBridge.exec_stmt_partitioned_normal_sound",
+      "PartitionCompCertBridge.exec_stmt_partitioned_break_sound",
+      "PartitionCompCertBridge.exec_stmt_partitioned_continue_sound",
+      "PartitionCompCertBridge.exec_stmt_partitioned_return_sound",
+      "PartitionCompCertBridge.exec_stmt_partitioned_bottom_unreachable",
+      "PartitionCompCertBridge.api_p_analyze_clight_sound",
+      "PartitionCompCertBridge.partitioned_zero_alarm_safety",
+      "PartitionCompCertBridge.partitioned_zero_alarm_safety_none",
+      "PartitionCompCertBridge.partitioned_clight_loop_nonvacuity_witness"
+    ],
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [
+      "IvalVerified",
+      "FvalVerified",
+      "OffsetmapVerified",
+      "CvalueVerified",
+      "ModelVerified",
+      "EngineVerified"
+    ],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_files": [
+    "extracted/partitioning_core_rocq.ml",
+    "extracted/partitioning_core_rocq.mli",
+    "zarith_shim.ml",
+    "float_shim.ml",
+    "float_shim_stubs.c"
+  ]
+}
