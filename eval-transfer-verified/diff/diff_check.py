@@ -142,27 +142,71 @@ def ints(path: pathlib.Path) -> list[int]:
 
 DIRECT = [
     ("eval.mli", 98, 102, ["Unreduced", "Reduced", "Created", "Dull"], "reductness constructors"),
-    ("engine/evaluation.ml", 268, 279, ["if record.volatile_expr then ()", "Unreduced && kind <> Neither"],
-     "reduce_expr_recording skips volatile records"),
-    ("engine/evaluation.ml", 1296, 1306, ["Value.narrow old_value new_value", "Some (value, Backward)"],
-     "backward_reduction"),
-    ("engine/evaluation.ml", 1320, 1338, ["if not record.volatile_expr then", "Domain.reduce_further state expr value"],
-     "backward_eval: reduce_further reductions"),
-    ("engine/evaluation.ml", 727, 745, ["Z.to_float ibound", "round_if_single_precision", "Z.of_float fbound"],
-     "truncate_float_bound (bug_f2u128_overflow)"),
+    (
+        "engine/evaluation.ml",
+        268,
+        279,
+        ["if record.volatile_expr then ()", "Unreduced && kind <> Neither"],
+        "reduce_expr_recording skips volatile records",
+    ),
+    (
+        "engine/evaluation.ml",
+        1296,
+        1306,
+        ["Value.narrow old_value new_value", "Some (value, Backward)"],
+        "backward_reduction",
+    ),
+    (
+        "engine/evaluation.ml",
+        1320,
+        1338,
+        ["if not record.volatile_expr then", "Domain.reduce_further state expr value"],
+        "backward_eval: reduce_further reductions",
+    ),
+    (
+        "engine/evaluation.ml",
+        727,
+        745,
+        ["Z.to_float ibound", "round_if_single_precision", "Z.of_float fbound"],
+        "truncate_float_bound (bug_f2u128_overflow)",
+    ),
     ("engine/transfer_stmt.ml", 189, 199, ["is_struct_or_union typ", "Alarms.Overlap"], "check_overlap"),
     ("engine/transfer_stmt.ml", 36, 39, ["not (warn_indeterminate kf)"], "do_copy_at"),
-    ("engine/transfer_stmt.ml", 317, 324, ["Backward_formals.written_formals call.kf", "is_safe_argument"],
-     "filter_safe_arguments"),
-    ("engine/transfer_stmt.ml", 367, 374, ["Eval.assume ~valuation state argument.concrete post_value"],
-     "reduce_arguments"),
-    ("utils/backward_formals.ml", 40, 43, ["Call (Some (Var vi, _), _, _, _)", "Set ((Var vi, _), _, _)"],
-     "written_formals: only Set and Call (bug_asm_written_formal)"),
-    ("domains/cvalue/cvalue_transfer.ml", 74, 98, ["record.reductness = Reduced && Ast_types.C.is_scalar lv.typ"],
-     "Cvalue_transfer.update writes back Reduced scalar lvalues"),
-    ("domains/equality/equality_domain.ml", 386, 400,
-     ["if not (Ast_types.C.is_scalar left_lval.typ) || indeterminate_copy value"],
-     "assign_eq has no bitfield guard (bug_eq_bitfield_trunc)"),
+    (
+        "engine/transfer_stmt.ml",
+        317,
+        324,
+        ["Backward_formals.written_formals call.kf", "is_safe_argument"],
+        "filter_safe_arguments",
+    ),
+    (
+        "engine/transfer_stmt.ml",
+        367,
+        374,
+        ["Eval.assume ~valuation state argument.concrete post_value"],
+        "reduce_arguments",
+    ),
+    (
+        "utils/backward_formals.ml",
+        40,
+        43,
+        ["Call (Some (Var vi, _), _, _, _)", "Set ((Var vi, _), _, _)"],
+        "written_formals: only Set and Call (bug_asm_written_formal)",
+    ),
+    (
+        "domains/cvalue/cvalue_transfer.ml",
+        74,
+        98,
+        ["record.reductness = Reduced && Ast_types.C.is_scalar lv.typ"],
+        "Cvalue_transfer.update writes back Reduced scalar lvalues",
+    ),
+    (
+        "domains/equality/equality_domain.ml",
+        386,
+        400,
+        ["if not (Ast_types.C.is_scalar left_lval.typ) || indeterminate_copy value"],
+        "assign_eq has no bitfield guard (bug_eq_bitfield_trunc)",
+    ),
     ("domains/equality/equality_domain.ml", 202, 212, ["(e, value) :: acc"], "reduce_further"),
 ]
 
@@ -243,23 +287,29 @@ def check(work: pathlib.Path, report_path: pathlib.Path) -> int:
     cv_sets = eva_shows(cv_log).get("x", [])
     eq_missing = [v for v in conc if not eva_contains(eq_sets, v)]
     cv_missing = [v for v in conc if not eva_contains(cv_sets, v)]
-    known.append({
-        "bug_id": "bug_eq_bitfield_trunc",
-        "github_issue": 111,
-        "failure_class": "soundness",
-        "upstream_refs": ["core/domains/equality/equality_domain.ml:386-400 (assign_eq)",
-                          "core/domains/equality/equality_domain.ml:202-212 (reduce_further)",
-                          "core/engine/evaluation.ml:1320-1337 (backward_eval)"],
-        "command": "frama-c -eva -eva-domains equality repro/bug_eq_bitfield_trunc.c",
-        "concrete_values": conc,
-        "eva_dropped_values": eq_missing,
-        "control_cvalue_dropped_values": cv_missing,
-        "reproduced_live": eq_rc == 0 and bool(conc) and bool(eq_missing) and not cv_missing and cv_rc == 0,
-        "eval_transfer_core_sound": wit.get("bug_eq_bitfield_trunc", (False, False))[0],
-        "rocq_witnesses": ["NegativeWitnesses.refute_buggy_eq_bitfield_trunc",
-                           "NegativeWitnesses.fixed_eq_bitfield_trunc",
-                           "EvalTransferCompCertBridge.bridge_bitfield_store_u3"],
-    })
+    known.append(
+        {
+            "bug_id": "bug_eq_bitfield_trunc",
+            "github_issue": 111,
+            "failure_class": "soundness",
+            "upstream_refs": [
+                "core/domains/equality/equality_domain.ml:386-400 (assign_eq)",
+                "core/domains/equality/equality_domain.ml:202-212 (reduce_further)",
+                "core/engine/evaluation.ml:1320-1337 (backward_eval)",
+            ],
+            "command": "frama-c -eva -eva-domains equality repro/bug_eq_bitfield_trunc.c",
+            "concrete_values": conc,
+            "eva_dropped_values": eq_missing,
+            "control_cvalue_dropped_values": cv_missing,
+            "reproduced_live": eq_rc == 0 and bool(conc) and bool(eq_missing) and not cv_missing and cv_rc == 0,
+            "eval_transfer_core_sound": wit.get("bug_eq_bitfield_trunc", (False, False))[0],
+            "rocq_witnesses": [
+                "NegativeWitnesses.refute_buggy_eq_bitfield_trunc",
+                "NegativeWitnesses.fixed_eq_bitfield_trunc",
+                "EvalTransferCompCertBridge.bridge_bitfield_store_u3",
+            ],
+        }
+    )
     # bug_asm_written_formal
     conc = lines_with(work / "bug_asm_written_formal.gcc.txt", "y_after_call")
     asm_log, asm_rc = log_of("bug_asm_written_formal.default")
@@ -270,47 +320,59 @@ def check(work: pathlib.Path, report_path: pathlib.Path) -> int:
     ctl_conc = lines_with(work / "control_asm_assign.gcc.txt", "y_after_call")
     ctl_missing = [v for v in ctl_conc if not eva_contains(ctl_sets, v)]
     sound, upstream_like = wit.get("bug_asm_written_formal", (False, False))
-    known.append({
-        "bug_id": "bug_asm_written_formal",
-        "github_issue": 112,
-        "failure_class": "soundness",
-        "upstream_refs": ["core/utils/backward_formals.ml:27-48 (written_formals)",
-                          "core/engine/transfer_stmt.ml:337-374 (gather_reduced_arguments, reduce_arguments)"],
-        "command": "frama-c -eva repro/bug_asm_written_formal.c",
-        "concrete_values": conc,
-        "eva_dropped_values": asm_missing,
-        "control_dropped_values": ctl_missing,
-        "reproduced_live": asm_rc == 0 and bool(conc) and bool(asm_missing) and not ctl_missing and ctl_rc == 0,
-        "eval_transfer_core_sound": sound,
-        "model_reproduces_upstream_with_incomplete_written_set": upstream_like,
-        "rocq_witnesses": ["NegativeWitnesses.refute_buggy_asm_written_formal",
-                           "NegativeWitnesses.fixed_asm_written_formal",
-                           "TransferStmt.call_sound"],
-    })
+    known.append(
+        {
+            "bug_id": "bug_asm_written_formal",
+            "github_issue": 112,
+            "failure_class": "soundness",
+            "upstream_refs": [
+                "core/utils/backward_formals.ml:27-48 (written_formals)",
+                "core/engine/transfer_stmt.ml:337-374 (gather_reduced_arguments, reduce_arguments)",
+            ],
+            "command": "frama-c -eva repro/bug_asm_written_formal.c",
+            "concrete_values": conc,
+            "eva_dropped_values": asm_missing,
+            "control_dropped_values": ctl_missing,
+            "reproduced_live": asm_rc == 0 and bool(conc) and bool(asm_missing) and not ctl_missing and ctl_rc == 0,
+            "eval_transfer_core_sound": sound,
+            "model_reproduces_upstream_with_incomplete_written_set": upstream_like,
+            "rocq_witnesses": [
+                "NegativeWitnesses.refute_buggy_asm_written_formal",
+                "NegativeWitnesses.fixed_asm_written_formal",
+                "TransferStmt.call_sound",
+            ],
+        }
+    )
     # bug_f2u128_overflow
     crash_log, crash_rc = log_of("bug_f2u128_overflow.default")
     conc_out = (work / "bug_f2u128_overflow.gcc.txt").read_text(encoding="utf-8").split()
-    known.append({
-        "bug_id": "bug_f2u128_overflow",
-        "github_issue": 113,
-        "failure_class": "crash",
-        "upstream_refs": ["core/engine/evaluation.ml:727-745 (truncate_float_bound)"],
-        "command": "frama-c -machdep gcc_x86_64 -eva repro/bug_f2u128_overflow.c",
-        "concrete_output": conc_out,
-        "frama_c_exit_code": crash_rc,
-        "reproduced_live": crash_rc == 125 and "Z.Overflow" in crash_log and conc_out == ["1"],
-        "eval_transfer_core_sound": True,
-        "model_evidence": "proved in Rocq (Flocq binary32): the fixed bound is finite",
-        "rocq_witnesses": ["NegativeWitnesses.refute_buggy_f2u128_overflow",
-                           "NegativeWitnesses.fixed_f2u128_overflow"],
-    })
+    known.append(
+        {
+            "bug_id": "bug_f2u128_overflow",
+            "github_issue": 113,
+            "failure_class": "crash",
+            "upstream_refs": ["core/engine/evaluation.ml:727-745 (truncate_float_bound)"],
+            "command": "frama-c -machdep gcc_x86_64 -eva repro/bug_f2u128_overflow.c",
+            "concrete_output": conc_out,
+            "frama_c_exit_code": crash_rc,
+            "reproduced_live": crash_rc == 125 and "Z.Overflow" in crash_log and conc_out == ["1"],
+            "eval_transfer_core_sound": True,
+            "model_evidence": "proved in Rocq (Flocq binary32): the fixed bound is finite",
+            "rocq_witnesses": [
+                "NegativeWitnesses.refute_buggy_f2u128_overflow",
+                "NegativeWitnesses.fixed_f2u128_overflow",
+            ],
+        }
+    )
     for k in known:
         if not k["reproduced_live"]:
             failures.append(f"Part B: {k['bug_id']} not reproduced live")
         if not k["eval_transfer_core_sound"]:
             failures.append(f"Part B/E: EvalTransfer_core not sound on {k['bug_id']}")
     if not upstream_like:
-        failures.append("Part E: the model does not reproduce the upstream call reduction with an incomplete written set")
+        failures.append(
+            "Part E: the model does not reproduce the upstream call reduction with an incomplete written set"
+        )
 
     # Part D
     direct = direct_checks()
@@ -332,8 +394,12 @@ def check(work: pathlib.Path, report_path: pathlib.Path) -> int:
                 "byte_identical": True,
             },
             "B_live_reproducers": {
-                "programs": ["repro/bug_eq_bitfield_trunc.c", "repro/bug_asm_written_formal.c",
-                             "repro/control_asm_assign.c", "repro/bug_f2u128_overflow.c"],
+                "programs": [
+                    "repro/bug_eq_bitfield_trunc.c",
+                    "repro/bug_asm_written_formal.c",
+                    "repro/control_asm_assign.c",
+                    "repro/bug_f2u128_overflow.c",
+                ],
                 "reproduced": [k["bug_id"] for k in known if k["reproduced_live"]],
             },
             "C_seeded_snippets": {
@@ -342,8 +408,11 @@ def check(work: pathlib.Path, report_path: pathlib.Path) -> int:
                 "eva_sound_on_all_runs": eva_ok,
                 "kinds": sorted({f[1] for f in spec}),
             },
-            "D_direct_checks": {"checks": len(direct), "passed": sum(1 for d in direct if d["passed"]),
-                                "details": direct},
+            "D_direct_checks": {
+                "checks": len(direct),
+                "passed": sum(1 for d in direct if d["passed"]),
+                "details": direct,
+            },
             "E_extracted_ocaml": {
                 "oracle_lines_replayed": len(oracle_res),
                 "oracle_lines_ok": sum(1 for p in oracle_res if p[1] == "OK"),
