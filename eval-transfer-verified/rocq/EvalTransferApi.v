@@ -390,4 +390,4 @@ Qed.
 
 (** The number of values of the [EVAL_TRANSFER_CORE] interface (checked by
     the OCaml signature test of [verify.sh]). *)
-Definition et_exported_ops : Z := 30.
+Definition et_exported_ops : Z := 28.
