@@ -21,12 +21,31 @@ let rec length = function
 | [] -> 0
 | _ :: l' -> Stdlib.succ (length l')
 
+(** val app : 'a1 list -> 'a1 list -> 'a1 list **)
+
+let rec app l m =
+  match l with
+  | [] -> m
+  | a :: l1 -> a :: (app l1 m)
+
 
 
 (** val eqb : bool -> bool -> bool **)
 
 let eqb b1 b2 =
   if b1 then b2 else if b2 then false else true
+
+module type EqLtLe =
+ sig
+  type t
+ end
+
+module MakeOrderTac =
+ functor (O:EqLtLe) ->
+ functor (P:sig
+ end) ->
+ struct
+ end
 
 module Nat =
  struct
@@ -64,12 +83,62 @@ module Pos =
  struct
  end
 
+module Coq_Pos =
+ struct
+  (** val eq_dec : Zarith_shim.z -> Zarith_shim.z -> bool **)
+
+  let rec eq_dec p x0 =
+    Zarith_shim.z_pos_case
+      (fun p0 ->
+      Zarith_shim.z_pos_case
+        (fun p1 -> eq_dec p0 p1)
+        (fun _ -> false)
+        (fun _ -> false)
+        x0)
+      (fun p0 ->
+      Zarith_shim.z_pos_case
+        (fun _ -> false)
+        (fun p1 -> eq_dec p0 p1)
+        (fun _ -> false)
+        x0)
+      (fun _ ->
+      Zarith_shim.z_pos_case
+        (fun _ -> false)
+        (fun _ -> false)
+        (fun _ -> true)
+        x0)
+      p
+ end
+
 module N =
  struct
  end
 
 module Z =
  struct
+  (** val eq_dec : Zarith_shim.z -> Zarith_shim.z -> bool **)
+
+  let eq_dec x y =
+    Zarith_shim.z_case
+      (fun _ ->
+      Zarith_shim.z_case
+        (fun _ -> true)
+        (fun _ -> false)
+        (fun _ -> false)
+        y)
+      (fun p ->
+      Zarith_shim.z_case
+        (fun _ -> false)
+        (fun p0 -> Coq_Pos.eq_dec p p0)
+        (fun _ -> false)
+        y)
+      (fun p ->
+      Zarith_shim.z_case
+        (fun _ -> false)
+        (fun _ -> false)
+        (fun p0 -> Coq_Pos.eq_dec p p0)
+        y)
+      x
  end
 
 (** val map : ('a1 -> 'a2) -> 'a1 list -> 'a2 list **)
@@ -84,6 +153,12 @@ let rec fold_left f l a0 =
   match l with
   | [] -> a0
   | b :: l0 -> fold_left f l0 (f a0 b)
+
+(** val fold_right : ('a2 -> 'a1 -> 'a1) -> 'a1 -> 'a2 list -> 'a1 **)
+
+let rec fold_right f a0 = function
+| [] -> a0
+| b :: l0 -> f b (fold_right f a0 l0)
 
 (** val existsb : ('a1 -> bool) -> 'a1 list -> bool **)
 
@@ -102,6 +177,829 @@ let rec forallb f = function
 let rec filter f = function
 | [] -> []
 | x :: l0 -> if f x then x :: (filter f l0) else filter f l0
+
+type 'x compare =
+| LT
+| EQ
+| GT
+
+module type OrderedType =
+ sig
+  type t
+
+  val compare : t -> t -> t compare
+
+  val eq_dec : t -> t -> bool
+ end
+
+module OrderedTypeFacts =
+ functor (O:OrderedType) ->
+ struct
+  module TO =
+   struct
+    type t = O.t
+   end
+
+  module IsTO =
+   struct
+   end
+
+  module OrderTac = MakeOrderTac(TO)(IsTO)
+
+  (** val eq_dec : O.t -> O.t -> bool **)
+
+  let eq_dec =
+    O.eq_dec
+
+  (** val lt_dec : O.t -> O.t -> bool **)
+
+  let lt_dec x y =
+    match O.compare x y with
+    | LT -> true
+    | _ -> false
+
+  (** val eqb : O.t -> O.t -> bool **)
+
+  let eqb x y =
+    if eq_dec x y then true else false
+ end
+
+module KeyOrderedType =
+ functor (O:OrderedType) ->
+ struct
+  module MO = OrderedTypeFacts(O)
+ end
+
+module Raw =
+ functor (X:OrderedType) ->
+ struct
+  module MX = OrderedTypeFacts(X)
+
+  module PX = KeyOrderedType(X)
+
+  type key = X.t
+
+  type 'elt t = (X.t * 'elt) list
+
+  (** val empty : 'a1 t **)
+
+  let empty =
+    []
+
+  (** val is_empty : 'a1 t -> bool **)
+
+  let is_empty = function
+  | [] -> true
+  | _ :: _ -> false
+
+  (** val mem : key -> 'a1 t -> bool **)
+
+  let rec mem k = function
+  | [] -> false
+  | p :: l ->
+    let (k', _) = p in
+    (match X.compare k k' with
+     | LT -> false
+     | EQ -> true
+     | GT -> mem k l)
+
+  (** val find : key -> 'a1 t -> 'a1 option **)
+
+  let rec find k = function
+  | [] -> None
+  | p :: s' ->
+    let (k', x) = p in
+    (match X.compare k k' with
+     | LT -> None
+     | EQ -> Some x
+     | GT -> find k s')
+
+  (** val add : key -> 'a1 -> 'a1 t -> 'a1 t **)
+
+  let rec add k x s = match s with
+  | [] -> (k, x) :: []
+  | p :: l ->
+    let (k', y) = p in
+    (match X.compare k k' with
+     | LT -> (k, x) :: s
+     | EQ -> (k, x) :: l
+     | GT -> (k', y) :: (add k x l))
+
+  (** val remove : key -> 'a1 t -> 'a1 t **)
+
+  let rec remove k s = match s with
+  | [] -> []
+  | p :: l ->
+    let (k', x) = p in
+    (match X.compare k k' with
+     | LT -> s
+     | EQ -> l
+     | GT -> (k', x) :: (remove k l))
+
+  (** val elements : 'a1 t -> 'a1 t **)
+
+  let elements m =
+    m
+
+  (** val fold : (key -> 'a1 -> 'a2 -> 'a2) -> 'a1 t -> 'a2 -> 'a2 **)
+
+  let rec fold f m acc =
+    match m with
+    | [] -> acc
+    | p :: m' -> let (k, e) = p in fold f m' (f k e acc)
+
+  (** val equal : ('a1 -> 'a1 -> bool) -> 'a1 t -> 'a1 t -> bool **)
+
+  let rec equal cmp m m' =
+    match m with
+    | [] -> (match m' with
+             | [] -> true
+             | _ :: _ -> false)
+    | p :: l ->
+      let (x, e) = p in
+      (match m' with
+       | [] -> false
+       | p0 :: l' ->
+         let (x', e') = p0 in
+         (match X.compare x x' with
+          | EQ -> (&&) (cmp e e') (equal cmp l l')
+          | _ -> false))
+
+  (** val map : ('a1 -> 'a2) -> 'a1 t -> 'a2 t **)
+
+  let rec map f = function
+  | [] -> []
+  | p :: m' -> let (k, e) = p in (k, (f e)) :: (map f m')
+
+  (** val mapi : (key -> 'a1 -> 'a2) -> 'a1 t -> 'a2 t **)
+
+  let rec mapi f = function
+  | [] -> []
+  | p :: m' -> let (k, e) = p in (k, (f k e)) :: (mapi f m')
+
+  (** val option_cons :
+      key -> 'a1 option -> (key * 'a1) list -> (key * 'a1) list **)
+
+  let option_cons k o l =
+    match o with
+    | Some e -> (k, e) :: l
+    | None -> l
+
+  (** val map2_l :
+      ('a1 option -> 'a2 option -> 'a3 option) -> 'a1 t -> 'a3 t **)
+
+  let rec map2_l f = function
+  | [] -> []
+  | p :: l -> let (k, e) = p in option_cons k (f (Some e) None) (map2_l f l)
+
+  (** val map2_r :
+      ('a1 option -> 'a2 option -> 'a3 option) -> 'a2 t -> 'a3 t **)
+
+  let rec map2_r f = function
+  | [] -> []
+  | p :: l' ->
+    let (k, e') = p in option_cons k (f None (Some e')) (map2_r f l')
+
+  (** val map2 :
+      ('a1 option -> 'a2 option -> 'a3 option) -> 'a1 t -> 'a2 t -> 'a3 t **)
+
+  let rec map2 f m = match m with
+  | [] -> map2_r f
+  | p :: l ->
+    let (k, e) = p in
+    let rec map2_aux m' = match m' with
+    | [] -> map2_l f m
+    | p0 :: l' ->
+      let (k', e') = p0 in
+      (match X.compare k k' with
+       | LT -> option_cons k (f (Some e) None) (map2 f l m')
+       | EQ -> option_cons k (f (Some e) (Some e')) (map2 f l l')
+       | GT -> option_cons k' (f None (Some e')) (map2_aux l'))
+    in map2_aux
+
+  (** val combine : 'a1 t -> 'a2 t -> ('a1 option * 'a2 option) t **)
+
+  let rec combine m = match m with
+  | [] -> map (fun e' -> (None, (Some e')))
+  | p :: l ->
+    let (k, e) = p in
+    let rec combine_aux m' = match m' with
+    | [] -> map (fun e0 -> ((Some e0), None)) m
+    | p0 :: l' ->
+      let (k', e') = p0 in
+      (match X.compare k k' with
+       | LT -> (k, ((Some e), None)) :: (combine l m')
+       | EQ -> (k, ((Some e), (Some e'))) :: (combine l l')
+       | GT -> (k', (None, (Some e'))) :: (combine_aux l'))
+    in combine_aux
+
+  (** val fold_right_pair :
+      ('a1 -> 'a2 -> 'a3 -> 'a3) -> ('a1 * 'a2) list -> 'a3 -> 'a3 **)
+
+  let fold_right_pair f l i =
+    fold_right (fun p -> f (fst p) (snd p)) i l
+
+  (** val map2_alt :
+      ('a1 option -> 'a2 option -> 'a3 option) -> 'a1 t -> 'a2 t ->
+      (key * 'a3) list **)
+
+  let map2_alt f m m' =
+    let m0 = combine m m' in
+    let m1 = map (fun p -> f (fst p) (snd p)) m0 in
+    fold_right_pair option_cons m1 []
+
+  (** val at_least_one :
+      'a1 option -> 'a2 option -> ('a1 option * 'a2 option) option **)
+
+  let at_least_one o o' =
+    match o with
+    | Some _ -> Some (o, o')
+    | None -> (match o' with
+               | Some _ -> Some (o, o')
+               | None -> None)
+
+  (** val at_least_one_then_f :
+      ('a1 option -> 'a2 option -> 'a3 option) -> 'a1 option -> 'a2 option ->
+      'a3 option **)
+
+  let at_least_one_then_f f o o' =
+    match o with
+    | Some _ -> f o o'
+    | None -> (match o' with
+               | Some _ -> f o o'
+               | None -> None)
+ end
+
+module type Int =
+ sig
+  type t
+
+  val i2z : t -> Zarith_shim.z
+
+  val _0 : t
+
+  val _1 : t
+
+  val _2 : t
+
+  val _3 : t
+
+  val add : t -> t -> t
+
+  val opp : t -> t
+
+  val sub : t -> t -> t
+
+  val mul : t -> t -> t
+
+  val max : t -> t -> t
+
+  val eqb : t -> t -> bool
+
+  val ltb : t -> t -> bool
+
+  val leb : t -> t -> bool
+
+  val gt_le_dec : t -> t -> bool
+
+  val ge_lt_dec : t -> t -> bool
+
+  val eq_dec : t -> t -> bool
+ end
+
+module Z_as_Int =
+ struct
+  type t = Zarith_shim.z
+
+  (** val _0 : Zarith_shim.z **)
+
+  let _0 =
+    Zarith_shim.z_zero
+
+  (** val _1 : Zarith_shim.z **)
+
+  let _1 =
+    Zarith_shim.z_one
+
+  (** val _2 : Zarith_shim.z **)
+
+  let _2 =
+    (Zarith_shim.z_2p Zarith_shim.z_one)
+
+  (** val _3 : Zarith_shim.z **)
+
+  let _3 =
+    (Zarith_shim.z_2p1 Zarith_shim.z_one)
+
+  (** val add : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z **)
+
+  let add =
+    Zarith_shim.z_add
+
+  (** val opp : Zarith_shim.z -> Zarith_shim.z **)
+
+  let opp =
+    Zarith_shim.z_opp
+
+  (** val sub : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z **)
+
+  let sub =
+    Zarith_shim.z_sub
+
+  (** val mul : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z **)
+
+  let mul =
+    Zarith_shim.z_mul
+
+  (** val max : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z **)
+
+  let max =
+    Zarith_shim.z_max
+
+  (** val eqb : Zarith_shim.z -> Zarith_shim.z -> bool **)
+
+  let eqb =
+    Zarith_shim.z_eqb
+
+  (** val ltb : Zarith_shim.z -> Zarith_shim.z -> bool **)
+
+  let ltb =
+    Zarith_shim.z_ltb
+
+  (** val leb : Zarith_shim.z -> Zarith_shim.z -> bool **)
+
+  let leb =
+    Zarith_shim.z_leb
+
+  (** val eq_dec : Zarith_shim.z -> Zarith_shim.z -> bool **)
+
+  let eq_dec =
+    Z.eq_dec
+
+  (** val gt_le_dec : Zarith_shim.z -> Zarith_shim.z -> bool **)
+
+  let gt_le_dec i j =
+    let b = Zarith_shim.z_ltb j i in if b then true else false
+
+  (** val ge_lt_dec : Zarith_shim.z -> Zarith_shim.z -> bool **)
+
+  let ge_lt_dec i j =
+    let b = Zarith_shim.z_ltb i j in if b then false else true
+
+  (** val i2z : t -> Zarith_shim.z **)
+
+  let i2z n0 =
+    n0
+ end
+
+module Coq_Raw =
+ functor (I:Int) ->
+ functor (X:OrderedType) ->
+ struct
+  type key = X.t
+
+  type 'elt tree =
+  | Leaf
+  | Node of 'elt tree * key * 'elt * 'elt tree * I.t
+
+  (** val tree_rect :
+      'a2 -> ('a1 tree -> 'a2 -> key -> 'a1 -> 'a1 tree -> 'a2 -> I.t -> 'a2)
+      -> 'a1 tree -> 'a2 **)
+
+  let rec tree_rect leaf node = function
+  | Leaf -> leaf
+  | Node (t1, k, e, t2, t3) ->
+    node t1 (tree_rect leaf node t1) k e t2 (tree_rect leaf node t2) t3
+
+  (** val tree_rec :
+      'a2 -> ('a1 tree -> 'a2 -> key -> 'a1 -> 'a1 tree -> 'a2 -> I.t -> 'a2)
+      -> 'a1 tree -> 'a2 **)
+
+  let rec tree_rec leaf node = function
+  | Leaf -> leaf
+  | Node (t1, k, e, t2, t3) ->
+    node t1 (tree_rec leaf node t1) k e t2 (tree_rec leaf node t2) t3
+
+  (** val height : 'a1 tree -> I.t **)
+
+  let height = function
+  | Leaf -> I._0
+  | Node (_, _, _, _, h) -> h
+
+  (** val cardinal : 'a1 tree -> int **)
+
+  let rec cardinal = function
+  | Leaf -> 0
+  | Node (l, _, _, r, _) -> Stdlib.succ ((+) (cardinal l) (cardinal r))
+
+  (** val empty : 'a1 tree **)
+
+  let empty =
+    Leaf
+
+  (** val is_empty : 'a1 tree -> bool **)
+
+  let is_empty = function
+  | Leaf -> true
+  | Node (_, _, _, _, _) -> false
+
+  (** val mem : X.t -> 'a1 tree -> bool **)
+
+  let rec mem x = function
+  | Leaf -> false
+  | Node (l, y, _, r, _) ->
+    (match X.compare x y with
+     | LT -> mem x l
+     | EQ -> true
+     | GT -> mem x r)
+
+  (** val find : X.t -> 'a1 tree -> 'a1 option **)
+
+  let rec find x = function
+  | Leaf -> None
+  | Node (l, y, d, r, _) ->
+    (match X.compare x y with
+     | LT -> find x l
+     | EQ -> Some d
+     | GT -> find x r)
+
+  (** val create : 'a1 tree -> key -> 'a1 -> 'a1 tree -> 'a1 tree **)
+
+  let create l x e r =
+    Node (l, x, e, r, (I.add (I.max (height l) (height r)) I._1))
+
+  (** val assert_false : 'a1 tree -> key -> 'a1 -> 'a1 tree -> 'a1 tree **)
+
+  let assert_false =
+    create
+
+  (** val bal : 'a1 tree -> key -> 'a1 -> 'a1 tree -> 'a1 tree **)
+
+  let bal l x d r =
+    let hl = height l in
+    let hr = height r in
+    if I.gt_le_dec hl (I.add hr I._2)
+    then (match l with
+          | Leaf -> assert_false l x d r
+          | Node (ll, lx, ld, lr, _) ->
+            if I.ge_lt_dec (height ll) (height lr)
+            then create ll lx ld (create lr x d r)
+            else (match lr with
+                  | Leaf -> assert_false l x d r
+                  | Node (lrl, lrx, lrd, lrr, _) ->
+                    create (create ll lx ld lrl) lrx lrd (create lrr x d r)))
+    else if I.gt_le_dec hr (I.add hl I._2)
+         then (match r with
+               | Leaf -> assert_false l x d r
+               | Node (rl, rx, rd, rr, _) ->
+                 if I.ge_lt_dec (height rr) (height rl)
+                 then create (create l x d rl) rx rd rr
+                 else (match rl with
+                       | Leaf -> assert_false l x d r
+                       | Node (rll, rlx, rld, rlr, _) ->
+                         create (create l x d rll) rlx rld
+                           (create rlr rx rd rr)))
+         else create l x d r
+
+  (** val add : key -> 'a1 -> 'a1 tree -> 'a1 tree **)
+
+  let rec add x d = function
+  | Leaf -> Node (Leaf, x, d, Leaf, I._1)
+  | Node (l, y, d', r, h) ->
+    (match X.compare x y with
+     | LT -> bal (add x d l) y d' r
+     | EQ -> Node (l, y, d, r, h)
+     | GT -> bal l y d' (add x d r))
+
+  (** val remove_min :
+      'a1 tree -> key -> 'a1 -> 'a1 tree -> 'a1 tree * (key * 'a1) **)
+
+  let rec remove_min l x d r =
+    match l with
+    | Leaf -> (r, (x, d))
+    | Node (ll, lx, ld, lr, _) ->
+      let (l', m) = remove_min ll lx ld lr in ((bal l' x d r), m)
+
+  (** val merge : 'a1 tree -> 'a1 tree -> 'a1 tree **)
+
+  let merge s1 s2 =
+    match s1 with
+    | Leaf -> s2
+    | Node (_, _, _, _, _) ->
+      (match s2 with
+       | Leaf -> s1
+       | Node (l2, x2, d2, r2, _) ->
+         let (s2', p) = remove_min l2 x2 d2 r2 in
+         let (x, d) = p in bal s1 x d s2')
+
+  (** val remove : X.t -> 'a1 tree -> 'a1 tree **)
+
+  let rec remove x = function
+  | Leaf -> Leaf
+  | Node (l, y, d, r, _) ->
+    (match X.compare x y with
+     | LT -> bal (remove x l) y d r
+     | EQ -> merge l r
+     | GT -> bal l y d (remove x r))
+
+  (** val join : 'a1 tree -> key -> 'a1 -> 'a1 tree -> 'a1 tree **)
+
+  let rec join l = match l with
+  | Leaf -> add
+  | Node (ll, lx, ld, lr, lh) ->
+    (fun x d ->
+      let rec join_aux r = match r with
+      | Leaf -> add x d l
+      | Node (rl, rx, rd, rr, rh) ->
+        if I.gt_le_dec lh (I.add rh I._2)
+        then bal ll lx ld (join lr x d r)
+        else if I.gt_le_dec rh (I.add lh I._2)
+             then bal (join_aux rl) rx rd rr
+             else create l x d r
+      in join_aux)
+
+  type 'elt triple = { t_left : 'elt tree; t_opt : 'elt option;
+                       t_right : 'elt tree }
+
+  (** val t_left : 'a1 triple -> 'a1 tree **)
+
+  let t_left t0 =
+    t0.t_left
+
+  (** val t_opt : 'a1 triple -> 'a1 option **)
+
+  let t_opt t0 =
+    t0.t_opt
+
+  (** val t_right : 'a1 triple -> 'a1 tree **)
+
+  let t_right t0 =
+    t0.t_right
+
+  (** val split : X.t -> 'a1 tree -> 'a1 triple **)
+
+  let rec split x = function
+  | Leaf -> { t_left = Leaf; t_opt = None; t_right = Leaf }
+  | Node (l, y, d, r, _) ->
+    (match X.compare x y with
+     | LT ->
+       let { t_left = ll; t_opt = o; t_right = rl } = split x l in
+       { t_left = ll; t_opt = o; t_right = (join rl y d r) }
+     | EQ -> { t_left = l; t_opt = (Some d); t_right = r }
+     | GT ->
+       let { t_left = rl; t_opt = o; t_right = rr } = split x r in
+       { t_left = (join l y d rl); t_opt = o; t_right = rr })
+
+  (** val concat : 'a1 tree -> 'a1 tree -> 'a1 tree **)
+
+  let concat m1 m2 =
+    match m1 with
+    | Leaf -> m2
+    | Node (_, _, _, _, _) ->
+      (match m2 with
+       | Leaf -> m1
+       | Node (l2, x2, d2, r2, _) ->
+         let (m2', xd) = remove_min l2 x2 d2 r2 in
+         join m1 (fst xd) (snd xd) m2')
+
+  (** val elements_aux : (key * 'a1) list -> 'a1 tree -> (key * 'a1) list **)
+
+  let rec elements_aux acc = function
+  | Leaf -> acc
+  | Node (l, x, d, r, _) -> elements_aux ((x, d) :: (elements_aux acc r)) l
+
+  (** val elements : 'a1 tree -> (key * 'a1) list **)
+
+  let elements m =
+    elements_aux [] m
+
+  (** val fold : (key -> 'a1 -> 'a2 -> 'a2) -> 'a1 tree -> 'a2 -> 'a2 **)
+
+  let rec fold f m a =
+    match m with
+    | Leaf -> a
+    | Node (l, x, d, r, _) -> fold f r (f x d (fold f l a))
+
+  type 'elt enumeration =
+  | End
+  | More of key * 'elt * 'elt tree * 'elt enumeration
+
+  (** val enumeration_rect :
+      'a2 -> (key -> 'a1 -> 'a1 tree -> 'a1 enumeration -> 'a2 -> 'a2) -> 'a1
+      enumeration -> 'a2 **)
+
+  let rec enumeration_rect end0 more = function
+  | End -> end0
+  | More (k, e0, t0, e1) -> more k e0 t0 e1 (enumeration_rect end0 more e1)
+
+  (** val enumeration_rec :
+      'a2 -> (key -> 'a1 -> 'a1 tree -> 'a1 enumeration -> 'a2 -> 'a2) -> 'a1
+      enumeration -> 'a2 **)
+
+  let rec enumeration_rec end0 more = function
+  | End -> end0
+  | More (k, e0, t0, e1) -> more k e0 t0 e1 (enumeration_rec end0 more e1)
+
+  (** val cons : 'a1 tree -> 'a1 enumeration -> 'a1 enumeration **)
+
+  let rec cons m e =
+    match m with
+    | Leaf -> e
+    | Node (l, x, d, r, _) -> cons l (More (x, d, r, e))
+
+  (** val equal_more :
+      ('a1 -> 'a1 -> bool) -> X.t -> 'a1 -> ('a1 enumeration -> bool) -> 'a1
+      enumeration -> bool **)
+
+  let equal_more cmp x1 d1 cont = function
+  | End -> false
+  | More (x2, d2, r2, e3) ->
+    (match X.compare x1 x2 with
+     | EQ -> if cmp d1 d2 then cont (cons r2 e3) else false
+     | _ -> false)
+
+  (** val equal_cont :
+      ('a1 -> 'a1 -> bool) -> 'a1 tree -> ('a1 enumeration -> bool) -> 'a1
+      enumeration -> bool **)
+
+  let rec equal_cont cmp m1 cont e2 =
+    match m1 with
+    | Leaf -> cont e2
+    | Node (l1, x1, d1, r1, _) ->
+      equal_cont cmp l1 (equal_more cmp x1 d1 (equal_cont cmp r1 cont)) e2
+
+  (** val equal_end : 'a1 enumeration -> bool **)
+
+  let equal_end = function
+  | End -> true
+  | More (_, _, _, _) -> false
+
+  (** val equal : ('a1 -> 'a1 -> bool) -> 'a1 tree -> 'a1 tree -> bool **)
+
+  let equal cmp m1 m2 =
+    equal_cont cmp m1 equal_end (cons m2 End)
+
+  (** val map : ('a1 -> 'a2) -> 'a1 tree -> 'a2 tree **)
+
+  let rec map f = function
+  | Leaf -> Leaf
+  | Node (l, x, d, r, h) -> Node ((map f l), x, (f d), (map f r), h)
+
+  (** val mapi : (key -> 'a1 -> 'a2) -> 'a1 tree -> 'a2 tree **)
+
+  let rec mapi f = function
+  | Leaf -> Leaf
+  | Node (l, x, d, r, h) -> Node ((mapi f l), x, (f x d), (mapi f r), h)
+
+  (** val map_option : (key -> 'a1 -> 'a2 option) -> 'a1 tree -> 'a2 tree **)
+
+  let rec map_option f = function
+  | Leaf -> Leaf
+  | Node (l, x, d, r, _) ->
+    (match f x d with
+     | Some d' -> join (map_option f l) x d' (map_option f r)
+     | None -> concat (map_option f l) (map_option f r))
+
+  (** val map2_opt :
+      (key -> 'a1 -> 'a2 option -> 'a3 option) -> ('a1 tree -> 'a3 tree) ->
+      ('a2 tree -> 'a3 tree) -> 'a1 tree -> 'a2 tree -> 'a3 tree **)
+
+  let rec map2_opt f mapl mapr m1 m2 =
+    match m1 with
+    | Leaf -> mapr m2
+    | Node (l1, x1, d1, r1, _) ->
+      (match m2 with
+       | Leaf -> mapl m1
+       | Node (_, _, _, _, _) ->
+         let { t_left = l2'; t_opt = o2; t_right = r2' } = split x1 m2 in
+         (match f x1 d1 o2 with
+          | Some e ->
+            join (map2_opt f mapl mapr l1 l2') x1 e
+              (map2_opt f mapl mapr r1 r2')
+          | None ->
+            concat (map2_opt f mapl mapr l1 l2') (map2_opt f mapl mapr r1 r2')))
+
+  (** val map2 :
+      ('a1 option -> 'a2 option -> 'a3 option) -> 'a1 tree -> 'a2 tree -> 'a3
+      tree **)
+
+  let map2 f =
+    map2_opt (fun _ d o -> f (Some d) o)
+      (map_option (fun _ d -> f (Some d) None))
+      (map_option (fun _ d' -> f None (Some d')))
+
+  module Proofs =
+   struct
+    module MX = OrderedTypeFacts(X)
+
+    module PX = KeyOrderedType(X)
+
+    module L = Raw(X)
+
+    (** val fold' : (key -> 'a1 -> 'a2 -> 'a2) -> 'a1 tree -> 'a2 -> 'a2 **)
+
+    let fold' f s =
+      L.fold f (elements s)
+
+    (** val flatten_e : 'a1 enumeration -> (key * 'a1) list **)
+
+    let rec flatten_e = function
+    | End -> []
+    | More (x, e0, t0, r) -> (x, e0) :: (app (elements t0) (flatten_e r))
+   end
+ end
+
+module IntMake =
+ functor (I:Int) ->
+ functor (X:OrderedType) ->
+ struct
+  module E = X
+
+  module Raw = Coq_Raw(I)(X)
+
+  type 'elt bst =
+    'elt Raw.tree
+    (* singleton inductive, whose constructor was Bst *)
+
+  (** val this : 'a1 bst -> 'a1 Raw.tree **)
+
+  let this b =
+    b
+
+  type 'elt t = 'elt bst
+
+  type key = E.t
+
+  (** val empty : 'a1 t **)
+
+  let empty =
+    Raw.empty
+
+  (** val is_empty : 'a1 t -> bool **)
+
+  let is_empty =
+    Raw.is_empty
+
+  (** val add : key -> 'a1 -> 'a1 t -> 'a1 t **)
+
+  let add =
+    Raw.add
+
+  (** val remove : key -> 'a1 t -> 'a1 t **)
+
+  let remove =
+    Raw.remove
+
+  (** val mem : key -> 'a1 t -> bool **)
+
+  let mem =
+    Raw.mem
+
+  (** val find : key -> 'a1 t -> 'a1 option **)
+
+  let find =
+    Raw.find
+
+  (** val map : ('a1 -> 'a2) -> 'a1 t -> 'a2 t **)
+
+  let map =
+    Raw.map
+
+  (** val mapi : (key -> 'a1 -> 'a2) -> 'a1 t -> 'a2 t **)
+
+  let mapi =
+    Raw.mapi
+
+  (** val map2 :
+      ('a1 option -> 'a2 option -> 'a3 option) -> 'a1 t -> 'a2 t -> 'a3 t **)
+
+  let map2 =
+    Raw.map2
+
+  (** val elements : 'a1 t -> (key * 'a1) list **)
+
+  let elements =
+    Raw.elements
+
+  (** val cardinal : 'a1 t -> int **)
+
+  let cardinal =
+    Raw.cardinal
+
+  (** val fold : (key -> 'a1 -> 'a2 -> 'a2) -> 'a1 t -> 'a2 -> 'a2 **)
+
+  let fold =
+    Raw.fold
+
+  (** val equal : ('a1 -> 'a1 -> bool) -> 'a1 t -> 'a1 t -> bool **)
+
+  let equal =
+    Raw.equal
+ end
+
+module Make =
+ functor (X:OrderedType) ->
+ IntMake(Z_as_Int)(X)
 
 type int_intervals =
 | IItvBot
@@ -961,43 +1859,53 @@ let cval_c99_eq v1 v2 =
        else None
      | _ -> None)
 
-type dep_map = (sym_expr * zone) list
+module SymExprOT =
+ struct
+  type t = sym_expr
+
+  (** val compare : t -> t -> sym_expr compare **)
+
+  let compare x y =
+    (fun fEq fLt fGt c -> if c = 0 then fEq () else if c < 0 then fLt () else fGt ())
+      (fun _ -> EQ)
+      (fun _ -> LT)
+      (fun _ -> GT)
+      (sym_expr_cmp x y)
+
+  (** val eq_dec : t -> t -> bool **)
+
+  let eq_dec x y =
+    if sym_expr_eqb x y then true else false
+ end
+
+module DM = Make(SymExprOT)
+
+type dep_map = zone DM.t
+
+(** val dep_empty : dep_map **)
+
+let dep_empty =
+  DM.empty
 
 (** val dep_find : sym_expr -> dep_map -> zone option **)
 
-let rec dep_find e = function
-| [] -> None
-| p :: rest ->
-  let (k, z0) = p in
-  ((fun fEq fLt fGt c -> if c = 0 then fEq () else if c < 0 then fLt () else fGt ())
-     (fun _ -> Some z0)
-     (fun _ -> None)
-     (fun _ -> dep_find e rest)
-     (sym_expr_cmp e k))
+let dep_find =
+  DM.find
 
 (** val dep_add : sym_expr -> zone -> dep_map -> dep_map **)
 
-let rec dep_add e z0 = function
-| [] -> (e, z0) :: []
-| p :: rest ->
-  let (k, zk) = p in
-  ((fun fEq fLt fGt c -> if c = 0 then fEq () else if c < 0 then fLt () else fGt ())
-     (fun _ -> (k, z0) :: rest)
-     (fun _ -> (e, z0) :: ((k, zk) :: rest))
-     (fun _ -> (k, zk) :: (dep_add e z0 rest))
-     (sym_expr_cmp e k))
+let dep_add =
+  DM.add
 
 (** val dep_remove : sym_expr -> dep_map -> dep_map **)
 
-let rec dep_remove e = function
-| [] -> []
-| p :: rest ->
-  let (k, zk) = p in
-  ((fun fEq fLt fGt c -> if c = 0 then fEq () else if c < 0 then fLt () else fGt ())
-     (fun _ -> rest)
-     (fun _ -> (k, zk) :: rest)
-     (fun _ -> (k, zk) :: (dep_remove e rest))
-     (sym_expr_cmp e k))
+let dep_remove =
+  DM.remove
+
+(** val dep_bindings : dep_map -> (sym_expr * zone) list **)
+
+let dep_bindings =
+  DM.elements
 
 (** val expr_deps : dep_map -> sym_expr -> zone **)
 
@@ -1318,35 +2226,29 @@ let eqs_kill_zone dm z0 s =
 let eqs_cardinal =
   length
 
-(** val dep_join_aux : dep_map -> dep_map -> dep_map -> dep_map -> dep_map **)
+(** val dep_join_opt : zone option -> zone option -> zone option **)
 
-let rec dep_join_aux iter dm2 acc full1 =
-  match iter with
-  | [] -> acc
-  | p :: rest ->
-    let (e, _) = p in
-    (match dep_find e full1 with
-     | Some z1 ->
-       (match dep_find e dm2 with
-        | Some z2 ->
-          dep_join_aux rest dm2 (dep_add e (z_join z1 z2) acc) full1
-        | None -> dep_join_aux rest dm2 acc full1)
-     | None -> dep_join_aux rest dm2 acc full1)
+let dep_join_opt o1 o2 =
+  match o1 with
+  | Some z1 -> (match o2 with
+                | Some z2 -> Some (z_join z1 z2)
+                | None -> None)
+  | None -> None
 
 (** val dep_join : dep_map -> dep_map -> dep_map **)
 
 let dep_join dm1 dm2 =
-  dep_join_aux dm1 dm2 [] dm1
+  DM.map2 dep_join_opt dm1 dm2
 
 (** val eqd_empty : eq_domain_state **)
 
 let eqd_empty =
-  { eds_eqs = eqs_empty; eds_deps = []; eds_modified = z_bottom }
+  { eds_eqs = eqs_empty; eds_deps = dep_empty; eds_modified = z_bottom }
 
 (** val eqd_top : eq_domain_state **)
 
 let eqd_top =
-  { eds_eqs = eqs_empty; eds_deps = []; eds_modified = z_top }
+  { eds_eqs = eqs_empty; eds_deps = dep_empty; eds_modified = z_top }
 
 (** val eqd_is_included : eq_domain_state -> eq_domain_state -> bool **)
 
@@ -1586,7 +2488,7 @@ let rec eqs_union_upstream s1 s2 =
 (** val eqs_choose_upstream : eq_domain_state -> eq_class option **)
 
 let eqs_choose_upstream s =
-  match s.eds_deps with
+  match dep_bindings s.eds_deps with
   | [] -> (match s.eds_eqs with
            | [] -> None
            | c :: _ -> Some c)
@@ -1712,6 +2614,16 @@ let api_ieee_is_zero =
 
 let api_cval_c99_eq =
   cval_c99_eq
+
+(** val api_dep_empty : dep_map **)
+
+let api_dep_empty =
+  dep_empty
+
+(** val api_dep_bindings : dep_map -> (sym_expr * zone) list **)
+
+let api_dep_bindings =
+  dep_bindings
 
 (** val api_dep_find : sym_expr -> dep_map -> zone option **)
 

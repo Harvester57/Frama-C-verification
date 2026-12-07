@@ -25,15 +25,15 @@ Rocq `9.2.0` (the report records "The Rocq Prover, version 9.2"), Flocq `4.2.2`,
 
 | File | Lines | Theorems | Lemmas | Role |
 | :--- | ---: | ---: | ---: | :--- |
-| [`./rocq/EqTypes.v`](./rocq/EqTypes.v) | 893 | 8 | 20 | Symbolic expressions, total order, bit-level `cval`, dependency footprints, frame theorem, partition invariants |
+| [`./rocq/EqTypes.v`](./rocq/EqTypes.v) | 948 | 8 | 32 | Symbolic expressions, total order, bit-level `cval`, dependency footprints, frame theorem, partition invariants |
 | [`./rocq/EqPartition.v`](./rocq/EqPartition.v) | 2,024 | 66 | 48 | Equivalence classes (`eq_class`) and canonical partitions (`eq_set`), lattice laws, zone invalidation |
-| [`./rocq/EqDomain.v`](./rocq/EqDomain.v) | 1,204 | 40 | 20 | Equality domain operations, transfer functions, call/scope lifecycle, and 4 `_upstream` bug models |
-| [`./rocq/EqApi.v`](./rocq/EqApi.v) | 444 | 36 | 0 | Exported non-dependent `EQUALITY_CORE` API (80 `api_*` values) and soundness theorems |
+| [`./rocq/EqDomain.v`](./rocq/EqDomain.v) | 1,051 | 40 | 12 | Equality domain operations, transfer functions, call/scope lifecycle, and 4 `_upstream` bug models |
+| [`./rocq/EqApi.v`](./rocq/EqApi.v) | 447 | 36 | 0 | Exported non-dependent `EQUALITY_CORE` API (82 `api_*` values) and soundness theorems |
 | [`./rocq/EqCompCertBridge.v`](./rocq/EqCompCertBridge.v) | 1,741 | 41 | 38 | Direct CompCert `3.18` `Clight` / `ClightBigstep` bridge |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 378 | 14 | 0 | 6 catalogued negative witnesses (4 live bugs, 2 preconditions) |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 476 | 0 | 0 | Assumption audit and OCaml extraction directives |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 478 | 0 | 0 | Assumption audit and OCaml extraction directives |
 
-Total: `7,160` lines, `205` Theorems, `126` Lemmas, `331` proved statements, `0` `Admitted`.
+Total: `7,067` lines, `205` Theorems, `130` Lemmas, `335` proved statements, `0` `Admitted`.
 
 ### 1.4 Axiom partition
 
@@ -68,11 +68,11 @@ A refutation is a statement about the transcription of the upstream code in the 
 
 ### 2.1 Extraction
 
-[`./rocq/Extract.v`](./rocq/Extract.v) extracts exactly the `80` `EqApi.api_*` values to [`./rocq/extracted/equality_core_rocq.ml`](./rocq/extracted/equality_core_rocq.ml) (`2,013` lines) and its `.mli` (`598` lines). Gate 4 and the test suite check the hygiene properties and that a fresh extraction is byte-identical to the committed files.
+[`./rocq/Extract.v`](./rocq/Extract.v) extracts exactly the `82` `EqApi.api_*` values to [`./rocq/extracted/equality_core_rocq.ml`](./rocq/extracted/equality_core_rocq.ml) (`2,925` lines) and its `.mli` (`2,078` lines). Gate 4 and the test suite check the hygiene properties and that a fresh extraction is byte-identical to the committed files.
 
 ### 2.2 Shim
 
-[`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (`121` lines) is byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) (checked by `verify.sh` and by the test suite). The extracted code references 16 names of it: `z`, `z_2p`, `z_2p1`, `z_add`, `z_compare`, `z_eqb`, `z_land`, `z_leb`, `z_ltb`, `z_max`, `z_min`, `z_one`, `z_shiftl`, `z_shiftr`, `z_sub`, `z_zero`. There is no float shim and no C stub; floats are represented as exact IEEE-754 bit patterns (`Z`). The only direct standard-library reference of the extracted code is `Stdlib.succ`.
+[`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (`121` lines) is byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) (checked by `verify.sh` and by the test suite). The extracted code references 20 names of it: `z`, `z_2p`, `z_2p1`, `z_add`, `z_case`, `z_compare`, `z_eqb`, `z_land`, `z_leb`, `z_ltb`, `z_max`, `z_min`, `z_mul`, `z_one`, `z_opp`, `z_pos_case`, `z_shiftl`, `z_shiftr`, `z_sub`, `z_zero`. The dependency maps are the Stdlib `FMapAVL` functor applied to `SymExprOT`, extracted with the core (AVL heights are `Z`). There is no float shim and no C stub; floats are represented as exact IEEE-754 bit patterns (`Z`). The only direct standard-library reference of the extracted code is `Stdlib.succ`.
 
 ### 2.3 Extraction realizations
 

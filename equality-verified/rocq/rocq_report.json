@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 45.955,
+  "build_time_seconds": 45.778,
   "equality_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -27,10 +27,10 @@
   "zarith_shim_sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/equality_core_rocq.ml": "131b8418f8462f9311498613ffbaf60a50d766129b22ee93641572e8343690e4",
-    "extracted/equality_core_rocq.mli": "3b2146c7106889e78d0a5bd4e8db9e37a8ec74ae6219b4a7a1be384b1c6e5f74"
+    "extracted/equality_core_rocq.ml": "d14780c6d4cefc583b91e40dbb88be7c8178788afab77d7a3cc525dea7400726",
+    "extracted/equality_core_rocq.mli": "50bffe4f3a60a2f313376e1ce95528e974f751d128cafd4e2948d4f2b019c4cb"
   },
-  "exported_operations_count": 80,
+  "exported_operations_count": 82,
   "assumptions_checked": 205,
   "closed_under_global_context_count": 173,
   "stdlib_reals_only_count": 20,
@@ -298,8 +298,8 @@
     "EqCompCertBridge.bridge_example2_memory_sassign"
   ],
   "theorem_count": 205,
-  "lemma_count": 126,
-  "total_proved_statements": 331,
+  "lemma_count": 130,
+  "total_proved_statements": 335,
   "theorems_by_file": {
     "EqTypes.v": 8,
     "EqPartition.v": 66,
@@ -310,28 +310,28 @@
     "Extract.v": 0
   },
   "lemmas_by_file": {
-    "EqTypes.v": 20,
+    "EqTypes.v": 32,
     "EqPartition.v": 48,
-    "EqDomain.v": 20,
+    "EqDomain.v": 12,
     "EqApi.v": 0,
     "EqCompCertBridge.v": 38,
     "NegativeWitnesses.v": 0,
     "Extract.v": 0
   },
-  "rocq_loc_total": 7160,
+  "rocq_loc_total": 7067,
   "rocq_loc_by_file": {
-    "EqTypes.v": 893,
+    "EqTypes.v": 948,
     "EqPartition.v": 2024,
-    "EqDomain.v": 1204,
-    "EqApi.v": 444,
+    "EqDomain.v": 1051,
+    "EqApi.v": 447,
     "EqCompCertBridge.v": 1741,
     "NegativeWitnesses.v": 378,
-    "Extract.v": 476
+    "Extract.v": 478
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/equality_core_rocq.ml": 2013,
-    "extracted/equality_core_rocq.mli": 598
+    "extracted/equality_core_rocq.ml": 2925,
+    "extracted/equality_core_rocq.mli": 2078
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

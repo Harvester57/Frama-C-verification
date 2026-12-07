@@ -52,6 +52,9 @@ Definition api_ieee_is_zero (bits64 : Z) (is_double : bool) : bool :=
   ieee_is_zero bits64 is_double.
 Definition api_cval_c99_eq (v1 v2 : cval) : option bool := cval_c99_eq v1 v2.
 
+Definition api_dep_empty : dep_map := dep_empty.
+(** The bindings in increasing key order. *)
+Definition api_dep_bindings (dm : dep_map) : list (sym_expr * zone) := dep_bindings dm.
 Definition api_dep_find (e : sym_expr) (dm : dep_map) : option zone := dep_find e dm.
 Definition api_dep_add (e : sym_expr) (z : zone) (dm : dep_map) : dep_map := dep_add e z dm.
 Definition api_dep_remove (e : sym_expr) (dm : dep_map) : dep_map := dep_remove e dm.

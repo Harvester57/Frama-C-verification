@@ -467,7 +467,7 @@ api_econst_int api_econst_float api_elvar api_elmem api_eaddrof api_eunop api_eb
 api_is_lval api_expr_ty api_expr_height api_expr_is_volatile
 api_scalar_ty_cmp api_scalar_ty_eqb api_sym_expr_cmp api_sym_expr_eqb
 api_ieee_neg_zero api_ieee_is_nan api_ieee_is_zero api_cval_c99_eq
-api_dep_find api_dep_add api_dep_remove api_dep_join api_expr_deps
+api_dep_empty api_dep_bindings api_dep_find api_dep_add api_dep_remove api_dep_join api_expr_deps
 api_eq_pair api_eq_mem api_eq_add api_eq_remove api_eq_union api_eq_inter
 api_eq_intersects api_eq_subset api_eq_equal api_eq_filter api_eq_choose api_eq_cardinal
 api_eqs_empty api_eqs_is_empty api_eqs_find api_eqs_contains api_eqs_mem
@@ -510,12 +510,21 @@ let () =
   check "transitive unite" (api_eqs_contains e0 p2 && api_eqs_contains e2 p2);
   check "eqs_inter join" (api_eqs_equal (api_eqs_inter p1 p2) p1);
   check "eqs_subset" (api_eqs_subset p1 p2);
+  (* dependency maps: search trees, bindings in increasing key order *)
+  let many = List.fold_left (fun dm i -> api_dep_add (api_elvar (z i) i32 false) z1 dm)
+               api_dep_empty (List.init 300 (fun i -> 299 - i)) in
+  check "300 dep bindings, sorted"
+    (List.map fst (api_dep_bindings many) = List.init 300 (fun i -> api_elvar (z i) i32 false));
+  check "dep_find after overwrite"
+    (api_dep_find e2 (api_dep_add e2 z2 many) = Some z2 && api_dep_find e1 many = Some z1);
+  check "dep_join on common keys"
+    (List.length (api_dep_bindings (api_dep_join many (api_dep_add e1 z2 api_dep_empty))) = 1);
 
   (* 2. Bug 1: stale EAddrOf (ELMem ptr) on KModified *)
   let ptr_var = api_elvar (z 1) ptr_ty false in
   let p_var = api_elvar (z 2) ptr_ty false in
   let addr_e = api_eaddrof (api_elmem ptr_var i32 false) in
-  let dm1 = api_dep_add ptr_var z1 (api_dep_add p_var z2 []) in
+  let dm1 = api_dep_add ptr_var z1 (api_dep_add p_var z2 api_dep_empty) in
   let s1 = api_state_make (api_eqs_unite p_var addr_e api_eqs_empty) dm1 z_bot in
   let s1_fixed = api_eqd_kill_zone KModified z1 s1 in
   let s1_up = api_eqd_kill_zone_upstream KModified z1 s1 in
@@ -523,9 +532,9 @@ let () =
   check "bug1 upstream keeps stale EAddrOf" (api_eqs_contains addr_e (api_state_eqs s1_up));
 
   (* 3. Bug 2: recursive unscope z_diff in leave_scope + finalize_call *)
-  let dm2 = api_dep_add e1 z1_32 (api_dep_add e2 z2_32 []) in
+  let dm2 = api_dep_add e1 z1_32 (api_dep_add e2 z2_32 api_dep_empty) in
   let pre2 = api_state_make (api_eqs_unite e1 e2 api_eqs_empty) dm2 z_bot in
-  let post_raw = api_state_make api_eqs_empty [] z1_32 in
+  let post_raw = api_state_make api_eqs_empty api_dep_empty z1_32 in
   let fin_fixed = api_eqd_finalize_call CallISFormals pre2 (api_eqd_leave_scope z1_32 post_raw) in
   let fin_up = api_eqd_finalize_call_upstream CallISFormals pre2 (api_eqd_leave_scope_upstream z1_32 post_raw) in
   check "bug2 fixed kills x==y" (not (api_eqs_contains e1 (api_state_eqs fin_fixed)));
@@ -539,7 +548,7 @@ let () =
 
   (* 5. Bug 4: eqs_choose_upstream returns empty class on dep-only entry *)
   let ap1 = api_ebinop BAdd e1 (api_econst_int (z 1) (z 32) true) i32 in
-  let s4 = api_state_make (api_eqs_unite e2 ap1 api_eqs_empty) (api_dep_add e1 z1 []) z_bot in
+  let s4 = api_state_make (api_eqs_unite e2 ap1 api_eqs_empty) (api_dep_add e1 z1 api_dep_empty) z_bot in
   check "bug4 fixed returns nontrivial class"
     (match api_eqs_choose s4 with Some c -> api_eq_cardinal c >= 2 | None -> false);
   check "bug4 upstream returns empty class"
@@ -564,7 +573,7 @@ let () =
     (api_eqs_is_empty (api_state_eqs (api_eqd_assume_eq v1 c5 true api_eqd_empty)));
 
   (* 8. Substitute picks smaller height *)
-  let sub_s = api_state_make (api_eqs_unite e2 ap1 api_eqs_empty) [] z_bot in
+  let sub_s = api_state_make (api_eqs_unite e2 ap1 api_eqs_empty) api_dep_empty z_bot in
   check "substitute reduces height" (api_eqd_substitute ap1 sub_s = e2);
   check "find_equivalents" (api_eqd_find_equivalents e2 sub_s = [ ap1 ]);
 

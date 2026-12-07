@@ -115,188 +115,35 @@ Proof.
       destruct Hg as [H | H]; [left; exact (Hg1 b p H) | right; exact (Hg2 b p H)].
 Qed.
 
-Fixpoint sorted_dep_map (dm : dep_map) : Prop :=
-  match dm with
-  | [] => True
-  | (k1, _) :: rest =>
-      match rest with
-      | [] => True
-      | (k2, _) :: _ => sym_expr_lt k1 k2 /\ sorted_dep_map rest
-      end
-  end.
-
-Lemma sorted_dep_map_tail : forall k z dm,
-  sorted_dep_map ((k, z) :: dm) -> sorted_dep_map dm.
-Proof.
-  intros k z [| [k2 z2] r] H; simpl in *; [exact I | exact (proj2 H)].
-Qed.
-
-Lemma sorted_dep_map_hd_lt : forall k z dm k' z',
-  sorted_dep_map ((k, z) :: dm) -> In (k', z') dm -> sym_expr_lt k k'.
-Proof.
-  intros k z dm. revert k z.
-  induction dm as [| [k2 z2] r IH]; intros k z k' z' Hs Hin; [contradiction |].
-  destruct Hs as [Hlt Hr]. simpl in Hin. destruct Hin as [Heq | Hin].
-  - inversion Heq; subst. exact Hlt.
-  - exact (sym_expr_cmp_trans k k2 k' Hlt (IH k2 z2 k' z' Hr Hin)).
-Qed.
-
-Lemma sorted_dep_map_cons_iff : forall k z dm,
-  sorted_dep_map ((k, z) :: dm) <->
-  sorted_dep_map dm /\ (forall k' z', In (k', z') dm -> sym_expr_lt k k').
-Proof.
-  intros k z [| [k2 z2] r]; simpl; split.
-  - intros _. split; [exact I | intros k' z' []].
-  - intros _. exact I.
-  - intros [Hlt Hr]. split; [exact Hr |].
-    intros k' z' [Heq | Hin].
-    + inversion Heq; subst. exact Hlt.
-    + exact (sym_expr_cmp_trans k k2 k' Hlt (sorted_dep_map_hd_lt k2 z2 r k' z' Hr Hin)).
-  - intros [Hr Hall]. split; [exact (Hall k2 z2 (or_introl eq_refl)) | exact Hr].
-Qed.
-
-Lemma dep_add_in : forall e z dm k zk,
-  In (k, zk) (dep_add e z dm) -> (k = e /\ zk = z) \/ In (k, zk) dm.
-Proof.
-  intros e z dm. induction dm as [| [k0 z0] r IH]; intros k zk Hin; simpl in *.
-  - destruct Hin as [Heq | []]. inversion Heq; subst. left; split; reflexivity.
-  - destruct (sym_expr_cmp e k0) eqn:E; simpl in Hin.
-    + apply sym_expr_cmp_eq in E. subst k0.
-      destruct Hin as [Heq | Hin].
-      * inversion Heq; subst. left; split; reflexivity.
-      * right; right; exact Hin.
-    + destruct Hin as [Heq | Hin].
-      * inversion Heq; subst. left; split; reflexivity.
-      * right; exact Hin.
-    + destruct Hin as [Heq | Hin].
-      * right; left; exact Heq.
-      * destruct (IH k zk Hin) as [Hl | Hr]; [left; exact Hl | right; right; exact Hr].
-Qed.
-
-Lemma dep_add_sorted : forall e z dm,
-  sorted_dep_map dm -> sorted_dep_map (dep_add e z dm).
-Proof.
-  intros e z dm. induction dm as [| [k0 z0] r IH]; intro Hs; simpl; [exact I |].
-  destruct (sym_expr_cmp e k0) eqn:E.
-  - apply sym_expr_cmp_eq in E. subst k0.
-    apply sorted_dep_map_cons_iff in Hs as [Hr Hall].
-    apply sorted_dep_map_cons_iff. split; assumption.
-  - apply sorted_dep_map_cons_iff. split; [exact Hs |].
-    intros k' z' [Heq | Hin].
-    + inversion Heq; subst. exact E.
-    + exact (sym_expr_cmp_trans e k0 k' E (sorted_dep_map_hd_lt k0 z0 r k' z' Hs Hin)).
-  - apply sorted_dep_map_cons_iff in Hs as [Hr Hall].
-    apply sorted_dep_map_cons_iff. split; [exact (IH Hr) |].
-    intros k' z' Hin. apply dep_add_in in Hin as [[Hk _] | Hin].
-    + subst k'. apply sym_expr_cmp_gt_lt. exact E.
-    + exact (Hall k' z' Hin).
-Qed.
-
-Lemma dep_add_wf : forall e z dm,
-  wf_zone z -> wf_dep_map dm -> wf_dep_map (dep_add e z dm).
-Proof.
-  intros e z dm Hwz Hwdm. apply Forall_forall.
-  intros [k zk] Hin. simpl.
-  apply dep_add_in in Hin as [[_ Hz] | Hin].
-  - subst zk. exact Hwz.
-  - unfold wf_dep_map in Hwdm. rewrite Forall_forall in Hwdm.
-    exact (Hwdm (k, zk) Hin).
-Qed.
-
-Lemma dep_find_dep_add : forall e z dm k,
-  sorted_dep_map dm ->
-  dep_find k (dep_add e z dm) =
-  if sym_expr_eqb k e then Some z else dep_find k dm.
-Proof.
-  intros e z dm. induction dm as [| [k0 z0] r IH]; intros k Hs; simpl.
-  - unfold sym_expr_eqb. destruct (sym_expr_cmp k e); reflexivity.
-  - destruct (sym_expr_cmp e k0) eqn:E; simpl.
-    + apply sym_expr_cmp_eq in E. subst k0.
-      unfold sym_expr_eqb. destruct (sym_expr_cmp k e); reflexivity.
-    + unfold sym_expr_eqb. destruct (sym_expr_cmp k e) eqn:Eke.
-      * apply sym_expr_cmp_eq in Eke. subst k. reflexivity.
-      * rewrite (sym_expr_cmp_trans k e k0 Eke E). reflexivity.
-      * reflexivity.
-    + destruct (sym_expr_cmp k k0) eqn:Ekk0.
-      * apply sym_expr_cmp_eq in Ekk0. subst k.
-        unfold sym_expr_eqb. rewrite sym_expr_cmp_antisym, E. reflexivity.
-      * unfold sym_expr_eqb.
-        assert (Hke : sym_expr_cmp k e = Lt).
-        { apply sym_expr_cmp_gt_lt in E. exact (sym_expr_cmp_trans k k0 e Ekk0 E). }
-        rewrite Hke. reflexivity.
-      * exact (IH k (sorted_dep_map_tail k0 z0 r Hs)).
-Qed.
-
 (** Join of two dependency maps: a key is bound iff it is bound in both maps,
-    with its zone joined. Absent keys default to [z_top]. *)
-Fixpoint dep_join_aux (iter dm2 acc full1 : dep_map) : dep_map :=
-  match iter with
-  | [] => acc
-  | (e, _) :: rest =>
-      match dep_find e full1, dep_find e dm2 with
-      | Some z1, Some z2 =>
-          dep_join_aux rest dm2 (dep_add e (z_join z1 z2) acc) full1
-      | _, _ => dep_join_aux rest dm2 acc full1
-      end
+    with its zone joined (absent keys default to [z_top]).  A structural
+    merge of the two search trees ([DM.map2]). *)
+Definition dep_join_opt (o1 o2 : option zone) : option zone :=
+  match o1, o2 with
+  | Some z1, Some z2 => Some (z_join z1 z2)
+  | _, _ => None
   end.
 
-Definition dep_join (dm1 dm2 : dep_map) : dep_map :=
-  dep_join_aux dm1 dm2 [] dm1.
+Definition dep_join (dm1 dm2 : dep_map) : dep_map := DM.map2 dep_join_opt dm1 dm2.
 
-Lemma dep_join_aux_wf_sorted : forall iter dm2 acc full1,
-  wf_dep_map full1 ->
-  wf_dep_map dm2 ->
-  wf_dep_map acc ->
-  sorted_dep_map acc ->
-  wf_dep_map (dep_join_aux iter dm2 acc full1) /\
-  sorted_dep_map (dep_join_aux iter dm2 acc full1).
-Proof.
-  induction iter as [| [e z0] rest IH]; intros dm2 acc full1 Hwf1 Hwf2 Hwfa Hsa; simpl.
-  - split; assumption.
-  - destruct (dep_find e full1) as [z1 |] eqn:Ef1;
-    destruct (dep_find e dm2) as [z2 |] eqn:Ef2;
-      try exact (IH dm2 acc full1 Hwf1 Hwf2 Hwfa Hsa).
-    apply IH; try assumption.
-    + apply dep_add_wf; [| exact Hwfa].
-      apply z_join_wf; [exact (dep_find_wf _ _ _ Hwf1 Ef1) | exact (dep_find_wf _ _ _ Hwf2 Ef2)].
-    + exact (dep_add_sorted e (z_join z1 z2) acc Hsa).
-Qed.
-
-Theorem dep_join_wf : forall dm1 dm2,
-  wf_dep_map dm1 -> wf_dep_map dm2 -> wf_dep_map (dep_join dm1 dm2).
-Proof.
-  intros dm1 dm2 H1 H2. unfold dep_join.
-  exact (proj1 (dep_join_aux_wf_sorted dm1 dm2 [] dm1 H1 H2 (Forall_nil _) I)).
-Qed.
-
-Lemma dep_join_aux_find : forall iter dm2 acc full1 k z,
-  sorted_dep_map acc ->
-  (forall k' z', dep_find k' acc = Some z' ->
-     exists z1 z2, dep_find k' full1 = Some z1 /\ dep_find k' dm2 = Some z2 /\ z' = z_join z1 z2) ->
-  dep_find k (dep_join_aux iter dm2 acc full1) = Some z ->
-  exists z1 z2, dep_find k full1 = Some z1 /\ dep_find k dm2 = Some z2 /\ z = z_join z1 z2.
-Proof.
-  induction iter as [| [e z0] rest IH]; intros dm2 acc full1 k z Hsa Hinv Hf; simpl in *.
-  - exact (Hinv k z Hf).
-  - destruct (dep_find e full1) as [z1 |] eqn:Ef1;
-    destruct (dep_find e dm2) as [z2 |] eqn:Ef2;
-      try exact (IH dm2 acc full1 k z Hsa Hinv Hf).
-    apply (IH dm2 (dep_add e (z_join z1 z2) acc) full1 k z (dep_add_sorted _ _ _ Hsa));
-      [| exact Hf].
-    intros k' z' Hf'. rewrite dep_find_dep_add in Hf' by exact Hsa.
-    destruct (sym_expr_eqb k' e) eqn:Eke.
-    + apply sym_expr_eqb_eq in Eke. subst k'.
-      inversion Hf'; subst z'. exists z1, z2. auto.
-    + exact (Hinv k' z' Hf').
-Qed.
+Lemma dep_join_find_eq : forall dm1 dm2 k,
+  dep_find k (dep_join dm1 dm2) = dep_join_opt (dep_find k dm1) (dep_find k dm2).
+Proof. intros dm1 dm2 k. unfold dep_find, dep_join. apply DMF.map2_1bis. reflexivity. Qed.
 
 Lemma dep_join_find : forall dm1 dm2 k z,
   dep_find k (dep_join dm1 dm2) = Some z ->
   exists z1 z2, dep_find k dm1 = Some z1 /\ dep_find k dm2 = Some z2 /\ z = z_join z1 z2.
 Proof.
-  intros dm1 dm2 k z Hf. unfold dep_join in Hf.
-  apply (dep_join_aux_find dm1 dm2 [] dm1 k z I); [| exact Hf].
-  intros k' z' H. discriminate.
+  intros dm1 dm2 k z Hf. rewrite dep_join_find_eq in Hf. unfold dep_join_opt in Hf.
+  destruct (dep_find k dm1) as [z1|]; destruct (dep_find k dm2) as [z2|]; try discriminate.
+  inversion Hf; subst. exists z1, z2. auto.
+Qed.
+
+Theorem dep_join_wf : forall dm1 dm2,
+  wf_dep_map dm1 -> wf_dep_map dm2 -> wf_dep_map (dep_join dm1 dm2).
+Proof.
+  intros dm1 dm2 H1 H2 k z Hf. apply dep_join_find in Hf as [z1 [z2 [E1 [E2 Ez]]]]. subst z.
+  apply z_join_wf; [exact (H1 k z1 E1) | exact (H2 k z2 E2)].
 Qed.
 
 Lemma expr_deps_mono : forall dm dm',
@@ -410,10 +257,10 @@ Qed.
 (** ========================================================================= *)
 
 Definition eqd_empty : eq_domain_state :=
-  mk_eq_domain_state eqs_empty [] z_bottom.
+  mk_eq_domain_state eqs_empty dep_empty z_bottom.
 
 Definition eqd_top : eq_domain_state :=
-  mk_eq_domain_state eqs_empty [] z_top.
+  mk_eq_domain_state eqs_empty dep_empty z_top.
 
 (** Lattice inclusion: [s1 <= s2] iff every equality in [s2] is implied by [s1]
     (more equalities = smaller concretization) and [eds_modified s1 <= eds_modified s2]. *)
@@ -449,7 +296,7 @@ Definition eqd_concat (pre post : eq_domain_state) : eq_domain_state :=
 
 Theorem eqd_empty_wf : wf_eq_domain_state eqd_empty.
 Proof.
-  split; [exact eqs_empty_wf | split; [constructor | exact z_bottom_wf]].
+  split; [exact eqs_empty_wf | split; [exact dep_empty_wf | exact z_bottom_wf]].
 Qed.
 
 Theorem eqd_empty_sound : forall st,
@@ -461,7 +308,7 @@ Qed.
 
 Theorem eqd_top_wf : wf_eq_domain_state eqd_top.
 Proof.
-  split; [exact eqs_empty_wf | split; [constructor | exact z_top_wf]].
+  split; [exact eqs_empty_wf | split; [exact dep_empty_wf | exact z_top_wf]].
 Qed.
 
 Theorem eqd_top_sound : forall st,
@@ -1190,7 +1037,7 @@ Fixpoint eqs_union_upstream (s1 s2 : eq_set) : eq_set :=
     dependency-only entry absent from [eds_eqs s]) and returns the empty
     class [[]] of cardinal 0. *)
 Definition eqs_choose_upstream (s : eq_domain_state) : option eq_class :=
-  match eds_deps s with
+  match dep_bindings (eds_deps s) with
   | (e, _) :: _ =>
       match eqs_find e (eds_eqs s) with
       | Some c => Some c

@@ -392,7 +392,7 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> x)".
 Extract Inlined Constant Init.Nat.ltb => "(<)".
 Extract Inlined Constant Init.Nat.max => "Stdlib.max".
 
-(* EQUALITY_CORE: 80 operations. *)
+(* EQUALITY_CORE: 82 operations. *)
 Extraction "equality_core_rocq.ml"
   EqApi.api_ty_int
   EqApi.api_ty_float
@@ -417,6 +417,8 @@ Extraction "equality_core_rocq.ml"
   EqApi.api_ieee_is_nan
   EqApi.api_ieee_is_zero
   EqApi.api_cval_c99_eq
+  EqApi.api_dep_empty
+  EqApi.api_dep_bindings
   EqApi.api_dep_find
   EqApi.api_dep_add
   EqApi.api_dep_remove
