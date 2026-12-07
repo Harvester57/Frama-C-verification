@@ -161,7 +161,11 @@ def test_source_hygiene_lf_ascii_no_emoji_no_caches() -> None:
             text,
         )
         assert not forbidden, f"forbidden declarations in {v}: {forbidden}"
-    caches = list(PROTO_ROOT.rglob("*.lia.cache")) + list(PROTO_ROOT.rglob("*.nia.cache")) + list(PROTO_ROOT.rglob("*.nra.cache"))
+    caches = (
+        list(PROTO_ROOT.rglob("*.lia.cache"))
+        + list(PROTO_ROOT.rglob("*.nia.cache"))
+        + list(PROTO_ROOT.rglob("*.nra.cache"))
+    )
     assert not caches, f"solver caches found: {caches}"
     for md in (PROTO_ROOT / "README.md", PROTO_ROOT / "TCB_AUDIT.md", PLAN_DOC):
         raw = md.read_bytes()
@@ -286,15 +290,29 @@ def test_docker_offline_verify_and_diff(tmp_path: Path) -> None:
     assert shutil.which("docker") is not None
     # 1. Offline Rocq verify.sh
     stage_rocq = tmp_path / "rocq_stage"
-    for d in ("ival-verified", "fval-verified", "offsetmap-verified", "cvalue-verified", "model-verified", "eva-infra-verified"):
+    for d in (
+        "ival-verified",
+        "fval-verified",
+        "offsetmap-verified",
+        "cvalue-verified",
+        "model-verified",
+        "eva-infra-verified",
+    ):
         shutil.copytree(REPO_ROOT / d / "rocq", stage_rocq / d / "rocq")
     shutil.copytree(DIFF_DIR, stage_rocq / "eva-infra-verified" / "diff")
     cid = f"evainfra-test-rocq-{uuid.uuid4().hex[:8]}"
     try:
         subprocess.run(
             [
-                "docker", "create", "--network=none", "--name", cid, ROCQ_IMAGE,
-                "bash", "-c", "cp -r /tmp/src /tmp/work && cd /tmp/work/eva-infra-verified/rocq && bash ./verify.sh",
+                "docker",
+                "create",
+                "--network=none",
+                "--name",
+                cid,
+                ROCQ_IMAGE,
+                "bash",
+                "-c",
+                "cp -r /tmp/src /tmp/work && cd /tmp/work/eva-infra-verified/rocq && bash ./verify.sh",
             ],
             check=True,
         )
@@ -312,7 +330,12 @@ def test_docker_offline_verify_and_diff(tmp_path: Path) -> None:
     try:
         subprocess.run(
             [
-                "docker", "create", "--network=none", "--name", cid2, FRAMAC_IMAGE,
+                "docker",
+                "create",
+                "--network=none",
+                "--name",
+                cid2,
+                FRAMAC_IMAGE,
                 "cp -r /tmp/src /tmp/work && cd /tmp/work/eva-infra-verified/diff && bash ./run_diff.sh",
             ],
             check=True,
