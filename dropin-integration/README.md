@@ -129,9 +129,22 @@ Before the tree-backed maps (association lists in both cores), the same series m
 | verified-sign / sign | 1.01 | 1.00 | 1.60 | 5.04 | 3.87x | 4.88x | 4.2 s / 21.1 s |
 | verified-equality / equality | 1.01 | 1.04 | 1.54 | 3.83 | 31.6x | 6.52x | 7.4 s / 28.3 s |
 
-The programs are in [`./benchmarks/scaling/`](./benchmarks/scaling/manifest.json). What remains at N = 512:
+GC word ratios (verified over native) at every size, before and after:
 
-- **Sign.** `Simple_memory`'s state is now a Stdlib `FMapAVL` tree (logarithmic `find`/`add`/`remove`, `join` as a structural merge). The 0.7 s left is spread over the run: `join` accounts for 0.25 s over 6,193 calls, the rest is no single operation. Major words stay 3.5x: an update copies a tree path, where Frama-C's Hptmap shares unchanged subtrees with the previous state, and Eva keeps many states alive.
+| Domain | N | Time ratio | Minor words | Major words |
+| :--- | ---: | ---: | ---: | ---: |
+| verified-sign / sign | 8 | 1.01 to 0.99 | 1.00x to 1.00x | 1.00x to 1.00x |
+| verified-sign / sign | 32 | 1.00 to 1.01 | 1.04x to 1.02x | 1.03x to 1.02x |
+| verified-sign / sign | 128 | 1.60 to 1.10 | 1.61x to 1.10x | 1.37x to 1.30x |
+| verified-sign / sign | 512 | 5.04 to 1.16 | 3.87x to 1.12x | 4.88x to 3.54x |
+| verified-equality / equality | 8 | 1.01 to 0.97 | 1.03x to 1.03x | 1.00x to 1.00x |
+| verified-equality / equality | 32 | 1.04 to 1.03 | 1.52x to 1.19x | 1.06x to 1.06x |
+| verified-equality / equality | 128 | 1.54 to 1.11 | 8.18x to 1.94x | 1.81x to 1.68x |
+| verified-equality / equality | 512 | 3.83 to 0.97 | 31.6x to 2.22x | 6.52x to 5.72x |
+
+The programs are in [`./benchmarks/scaling/`](./benchmarks/scaling/manifest.json). Run-to-run noise on these programs is several percent (native equality at N = 512 measured 7.0 s to 8.5 s across runs), so 0.97 means "about 1x". What remains at N = 512:
+
+- **Sign.** `Simple_memory`'s state is now a Stdlib `FMapAVL` tree (logarithmic `find`/`add`/`remove`, `join` as a structural merge). The 0.7 s left is spread over the run: `join` accounts for 0.25 s over 6,193 calls, the rest is no single operation. `join`, `narrow`, `is_included` and the recursion operations are O(n log n) (a split-based merge or fold-insertions), not the O(n) merges with subtree sharing of Frama-C's Hptmap, and the ratio still rises slowly with N. Major words stay 3.5x; a likely cause, not measured, is that each `ZM.map2` join builds a whole new tree where Hptmap returns shared subtrees.
 - **Equality.** The dependency map is now an `FMapAVL` tree keyed by `sym_expr`. The partition (`eq_set`) is still a sorted list of classes, and `eqs_kill_zone` still scans every expression of the partition on each assignment (about 1.1 s at N = 512, in a measured profile). The wall moved rather than vanished: the ratio is back near 1x at N = 512, but it grows linearly per assignment with the partition. Only a reverse index from bases to dependent expressions (as Frama-C's `Deps`) removes that scan.
 
 ### Track 2 kernel
