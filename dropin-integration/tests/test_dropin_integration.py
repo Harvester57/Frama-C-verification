@@ -316,6 +316,32 @@ def test_kernel_report_schema_and_consistency() -> None:
 
 
 @pytest.mark.unit
+def test_readme_numbers_match_reports() -> None:
+    """The headline numbers of README.md are read from the two reports."""
+    readme = (DI / "README.md").read_text(encoding="utf-8")
+    prep = load(PLUGIN_REPORT)
+    krep = load(KERNEL_REPORT)
+    rs = prep["reproducers_summary"]
+    assert f"Replay totals: {rs['cases']} cases ({rs['defect_cases']} defect, {rs['control_cases']} control" in readme
+    assert f"In {rs['controls_where_verified_decides_beyond_base']} of the {rs['control_cases']} control" in readme
+    assert prep["summary"]["oracle_values_unchecked"] == 0
+    assert f"all {prep['summary']['oracle_values_contained']} concrete values checked" in readme
+    ks = krep["summary"]
+    assert f"Of the {ks['upstream_tests']} test cases" in readme
+    assert f"{ks['upstream_tests_identical']} are byte-identical" in readme
+    labels = {
+        "sign": "sign",
+        "equality": "equality",
+        "symbolic-locations": "symbolic-locations",
+        "taint": "taint",
+        "combo": "sign + equality + symbolic-locations",
+    }
+    for d in prep["benchmark"]["domains"]:
+        row = f"| {labels[d['family']]} | {len(d['programs'])} | {d['overhead_ratio']['median']:.3f} |"
+        assert row in readme, row
+
+
+@pytest.mark.unit
 def test_ptests_classification_matches_report() -> None:
     rep = load(KERNEL_REPORT)
     cls = load(DI / "kernel_patch" / "ptests_classification.json")

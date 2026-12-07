@@ -64,14 +64,18 @@ Close Limitation #1 ("isolated prototypes, not yet integrated into Frama-C"). Th
 - **Fast path.** It is implemented and audited, but gives no measurable speedup. The cores rebuild their lists, so physically equal arguments are rare.
 - **Sign assertions.** No corpus assertion needs the sign domain: in 34.0~beta, sign and symbolic locations remove alarms but rarely change the status of an assertion on the same lvalue. The effect of sign shows in alarm counts.
 - **Scaling series.** Added to expose per-operation costs that the 0.3 s corpus programs hide.
+- **No dune files for Track 1.** The plugins are built by `build.sh` with `ocamlfind ocamlopt -shared`, as the stages' differential probes are. A dune project would need the installed Frama-C dune site and gives nothing extra for four single-file plugins. Track 2 does use dune, as part of Frama-C's own build.
+- **Track 2 timing granularity.** The upstream suites are timed as a whole (forced runs through `dev/test.sh`, median of 3), without per-test times or GC counters. Per-program times and GC counters for the verified kernel come from the corpus.
+- **`verified-sign` recursion fix during review.** The first benchmark run used a `verified-sign` that handed the core the already-reverted recursion substitution. The core reverted it again, so states were dropped to top after recursive calls with address-taken locals: sound, but lossy. Fixed before the final run. The control `ctl_sign_rec_addr.c` shows the collision warning gone.
+- **Source-image Dockerfile.** It is copied in as [`../dropin-integration/kernel_patch/Dockerfile.src`](../dropin-integration/kernel_patch/Dockerfile.src), so that `kernel_patch/` is self-contained.
 
 ## Shipped Results (from the reports)
 
 - **Track 1.**
-  - 53 reproducer cases (24 defect, 28 control, 1 not reproduced); all expectations hold.
+  - 54 reproducer cases (24 defect, 29 control, 1 not reproduced); all expectations hold.
   - 14 catalogued live defects eliminated in live Eva, plus the new #181.
-  - 0 soundness misses.
-  - Median overhead 1.01x to 1.04x per domain on the corpus; up to 4.97x (sign) and 3.79x (equality) at N = 512.
+  - 0 soundness misses over 538 checked concrete values.
+  - Median overhead 1.00x to 1.03x per domain on the corpus; up to 5.04x (sign) and 3.83x (equality) at N = 512.
 - **Track 2.**
   - All 5 probed kernel operations are sound with the verified kernel and unsound natively; #4 and #106 are fixed in live Eva.
   - 671 upstream test cases: 668 identical, 3 float precision differences, 0 unexpected regressions.

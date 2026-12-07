@@ -12,7 +12,7 @@ Every number below is read from [`./reports/plugin_bench_report.json`](./reports
 - **Live bugs fixed end to end.** 16 catalogued live defects are eliminated inside full Eva runs: native Eva is unsound or crashes, the drop-in is sound.
   - Track 1 fixes 14: Equality #21, #22, #117; SymbolicLocs #57-#61, including the #58 crash; Taint #33, #43-#47.
   - Track 2 fixes #4 and #106 at the Eva level, and all 5 kernel operations of #1-#4 and #106 at the operation level.
-  - Each fix is paired with a control case where the verified domain still proves what only that domain can prove.
+  - Each equality, symbolic-locations and taint fix is paired with a control case. In 25 of the 29 control cases (and 14 of the 24 defect cases), the verified domain decides an assertion that the same analysis with cvalue alone leaves Unknown, so the drop-in is not trivially top. The 3 sign controls are proved by cvalue alone; the effect of sign shows in alarm counts (b08: 14 to 13 alarms, b17: 38 to 35, identically for native and verified sign).
 - **Still reproduced or not reproducible.**
   - Taint #34 (Mem_exec output bases) and #48 (trace partitioning) still reproduce with `verified-taint`. Both are located in Eva's native engine code, which no domain replaces.
   - Equality #23 and Ival #3 do not reproduce as whole-program analyses: #23 on this image, #3 at the Eva level. Both remain shown by library-level reproducers, and the Track 2 probe shows #3.
@@ -21,10 +21,10 @@ Every number below is read from [`./reports/plugin_bench_report.json`](./reports
   - 3 float tests differ, all sound precision losses of the verified transcendentals (`pow`, `sin`, `cos`);
   - unexpected regressions: 0.
 - **Cost on realistic programs.** On the 20-program C99 corpus:
-  - the four verified Eva domains cost a median wall-clock overhead between 1.01x and 1.04x, with a 1.58x maximum (the sign + equality + symbolic-locations combination on the 2.8 s recursive program);
+  - the four verified Eva domains cost a median wall-clock overhead between 1.00x and 1.03x per domain, with a 1.54x maximum (the sign + equality + symbolic-locations combination on the recursive program `b12_recursive_search`, 4.2 s natively);
   - the verified kernel costs 0.99x.
-  - There are 0 soundness misses: every concrete value is contained in Eva's result in every configuration.
-- **Bottleneck found.** The cores' association-list maps cost O(n) per operation, against O(log n) for Frama-C's Hptmap. A generated scaling series makes this visible: with 512 tracked globals, `verified-sign` takes 4.97x and `verified-equality` 3.79x the native time (31.6x the minor allocation for equality). The audited `==` fast path does not recover it (5.01x and 3.77x).
+  - There are 0 soundness misses: all 538 concrete values checked (the ORACLE globals, in every native and verified configuration and in the cvalue baseline) are contained in Eva's final values, and none was left unchecked.
+- **Bottleneck found.** The cores' association-list maps cost O(n) per operation, against O(log n) for Frama-C's Hptmap. A generated scaling series makes this visible: with 512 tracked globals, `verified-sign` takes 5.04x and `verified-equality` 3.83x the native time (31.6x the minor allocation for equality). The audited `==` fast path does not recover it (4.94x and 3.80x).
 - **New defects found and tracked.**
   - [#180](https://github.com/Harvester57/Frama-C-verification/issues/180): a kernel crash on `__attribute__((private))` on a formal parameter.
   - [#181](https://github.com/Harvester57/Frama-C-verification/issues/181): an equality-domain soundness bug, where `finalize_call` ignores the recursion substitution. This bug is also outside the Equality core's model; it is fixed by an audited adapter step.
@@ -56,7 +56,7 @@ The native and verified runs use the same command, the same loaded modules and t
 | [#48](https://github.com/Harvester57/Frama-C-verification/issues/48) | taint | slevel one-sided branch: Valid | **Valid (still unsound)** | not fixed: engine partitioning; the core's fix is not exported |
 | [#23](https://github.com/Harvester57/Frama-C-verification/issues/23) | equality | not reproduced whole-program (Valid, concretely true) | Valid | library-level defect only |
 
-Replay totals: 53 cases (24 defect, 28 control, 1 not reproduced). All 106 native/verified expectations hold, with the four plugins loaded together.
+Replay totals: 54 cases (24 defect, 29 control, 1 not reproduced). All 108 native/verified expectations hold, with the four plugins loaded together. Each case is also run with cvalue alone, recorded as `base_only` in the report.
 
 ### Track 2: verified kernel (Frama-C master 438c6df4c2)
 
@@ -103,24 +103,24 @@ No test exercises #1-#4 or #106, so category (a) is empty; the fixes are shown b
 
 | Domain | Programs | Time ratio, median | Time ratio, max | Minor words, median | Major words, median | Fast path, median time ratio |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| sign | 5 | 1.016 | 1.075 | 1.016 | 1.011 | 1.027 |
-| equality | 12 | 1.036 | 1.456 | 1.114 | 1.029 | 1.030 |
-| symbolic-locations | 11 | 1.008 | 1.043 | 1.044 | 1.006 | 1.009 |
-| taint | 3 | 1.006 | 1.010 | 1.000 | 1.007 | 1.010 |
-| sign + equality + symbolic-locations | 9 | 1.051 | 1.575 | 1.170 | 1.034 | (not measured) |
+| sign | 5 | 1.011 | 1.071 | 1.016 | 1.011 | 1.003 |
+| equality | 12 | 1.032 | 1.441 | 1.114 | 1.030 | 1.031 |
+| symbolic-locations | 11 | 1.010 | 1.043 | 1.044 | 1.005 | 1.005 |
+| taint | 3 | 1.001 | 1.008 | 1.000 | 1.007 | 1.015 |
+| sign + equality + symbolic-locations | 9 | 1.054 | 1.542 | 1.170 | 1.034 | (not measured) |
 
-Most corpus programs analyse in about 0.3 s, largely Frama-C start-up. The maxima come from `b12_recursive_search` (2.8 s natively).
+Most corpus programs analyse in about 0.3 s, largely Frama-C start-up. The maxima come from `b12_recursive_search` (3.3 s natively with one domain, 4.2 s with the combination). The report keeps all six `Gc.quick_stat` counters (minor, promoted and major words, minor and major collections, compactions, plus heap sizes) for every native, verified and fast-path run.
 
 ### Track 1 scaling series (generated, N tracked globals)
 
 | Domain | N = 8 | N = 32 | N = 128 | N = 512 | Minor words at N = 512 |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| verified-sign / sign | 1.02 | 1.00 | 1.62 | 4.97 | 3.87x |
-| verified-equality / equality | 0.99 | 1.04 | 1.54 | 3.79 | 31.6x |
-| verified-symbolic-locs / symbolic-locations | 1.00 | 1.00 | 1.03 | 1.00 | 1.00x |
-| verified-taint / taint | 0.99 | 1.00 | 1.00 | 1.01 | 1.01x |
+| verified-sign / sign | 1.01 | 1.00 | 1.60 | 5.04 | 3.87x |
+| verified-equality / equality | 1.01 | 1.04 | 1.54 | 3.83 | 31.6x |
+| verified-symbolic-locs / symbolic-locations | 0.99 | 1.02 | 1.00 | 1.00 | 1.00x |
+| verified-taint / taint | 0.98 | 1.00 | 1.01 | 1.01 | 1.01x |
 
-At N = 512 the native times are 4.1 s (sign) and 7.4 s (equality); the verified times are 20.5 s and 27.9 s. The programs are in [`./benchmarks/scaling/`](./benchmarks/scaling/manifest.json).
+At N = 512 the native times are 4.2 s (sign) and 7.4 s (equality); the verified times are 21.1 s and 28.3 s. The programs are in [`./benchmarks/scaling/`](./benchmarks/scaling/manifest.json).
 
 ### Track 2 kernel
 
@@ -134,7 +134,7 @@ Rebuilding and installing Frama-C after the patch took 44 s.
 
 ## Precision Comparison
 
-- **Track 1 corpus.** All 40 program/domain pairs have identical assertion statuses and identical alarm counts between native and verified. There are 0 soundness misses over all configurations: every `ORACLE` value of the four-way gcc/clang ground truth is contained in Eva's final value.
+- **Track 1 corpus.** All 40 program/configuration pairs have identical assertion statuses and identical alarm counts between native and verified. There are 0 soundness misses over all configurations: every `ORACLE` value of the four-way gcc/clang ground truth is contained in Eva's final value.
 - **Track 1 reproducers.** Each fix has a control where the verified domain proves the property while cvalue alone cannot. One control is more precise with the verified domain: `!\tainted_directly(out)` in the #46 control (Unknown natively, Valid and concretely true with the verified domain).
 - **Documented losses.** Each is sound:
   - recursive callers' own equalities are lost across a recursive call (the price of the #22 and #181 fixes);
@@ -148,7 +148,7 @@ Rebuilding and installing Frama-C after the patch took 44 s.
 ## Key Engineering Takeaways for Production Adoption
 
 1. **The loading path works.** Verified cores can replace Eva domains without forking Frama-C: `Eva.Domain.register` and `register_functor` accept them, and they compose with cvalue and with each other in one run.
-2. **The data structure is the bottleneck, not verification.** On realistic programs the cost is within noise (median 1.01x to 1.04x). The association-list maps of the cores grow with the state: up to 5x on a 512-variable state.
+2. **The data structure is the bottleneck, not verification.** On realistic programs the cost is within noise (median 1.00x to 1.03x per domain). The association-list maps of the cores grow with the state: up to 5x on a 512-variable state.
    - The fix belongs in the Rocq development: refine the maps to a verified Patricia tree or AVL map (for instance `FMapAVL` / `MSetAVL`), with the same lattice theorems.
    - A physical-equality fast path does not help, because the cores rebuild lists on every operation.
 3. **The adapter boundary is real code.** It needs its own audit ([`./TCB_AUDIT.md`](./TCB_AUDIT.md)). Two fixes (#33, #181) are adapter logic, and two bugs are outside any core (#34, #48). The next proof targets are Eva's recursion substitution and Mem_exec's output bases, which every domain depends on.
