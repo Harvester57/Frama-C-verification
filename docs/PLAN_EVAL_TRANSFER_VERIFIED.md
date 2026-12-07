@@ -36,21 +36,22 @@ Verify the core of Eva that evaluates expressions and transfers statements, as F
 
 ## 2. Differential validation
 
-[`../eval-transfer-verified/diff/run_diff.sh`](../eval-transfer-verified/diff/run_diff.sh), offline in `framac-analysis:latest`: Part A, a C99 oracle of 213 oracle lines across four compilers and ASan/UBSan; Part B, live reproducers with controls; Part C, 56 snippets on 757 concrete runs against live Eva; Part D, 13 direct checks of the cited upstream lines; Part E, the extracted core on the oracle, the snippets and the model side of the defects.
+[`../eval-transfer-verified/diff/run_diff.sh`](../eval-transfer-verified/diff/run_diff.sh), offline in `framac-analysis:latest`: Part A, a C99 oracle of 213 oracle lines across four compilers and ASan/UBSan; Part B, live reproducers with controls; Part C, 56 snippets on 747 concrete runs against live Eva; Part D, 14 direct checks of the cited upstream lines; Part E, the extracted core on the oracle, the snippets and the model side of the defects.
 
 ## 3. Shipped state
 
-- 4616 lines of Rocq, **36 theorems** and **147 lemmas** (29 closed under the global context, 7 on the 4 `Stdlib.Reals` axioms), `0` `Admitted`, no custom axiom; **28 operations** extracted; `verify.sh` 6/6 gates; `run_diff.sh` passed.
+- 4694 lines of Rocq, **40 theorems** and **148 lemmas** (30 closed under the global context, 10 on the 4 `Stdlib.Reals` axioms), `0` `Admitted`, no custom axiom; **28 operations** extracted; `verify.sh` 6/6 gates; `run_diff.sh` passed.
 - **3 live defects**, tracked on GitHub (label `upstream-drafted`):
   - `bug_eq_bitfield_trunc` ([#111](https://github.com/Harvester57/Frama-C-verification/issues/111)): the equality domain records `s.f == rhs` for a truncating bitfield store and `backward_eval` applies it.
   - `bug_asm_written_formal` ([#112](https://github.com/Harvester57/Frama-C-verification/issues/112)): `written_formals` ignores `asm` outputs; `reduce_arguments` reduces the caller's actual by an overwritten formal.
   - `bug_f2u128_overflow` ([#113](https://github.com/Harvester57/Frama-C-verification/issues/113)): `truncate_float_bound` crashes with `Z.Overflow` on a float to `unsigned __int128` cast.
-- Hypotheses tested and found sound on live Eva (Part C and the hunt): conditions through narrowing casts, unsigned wrap, signed division and remainder, float comparisons with signed zeros and NaN, struct self-copy, aliasing copies, union and bitfield punning, `switch` on every integer kind with converted labels, volatile reads in conditions, arguments reduced after calls written through globals.
+- Hypotheses found sound on live Eva. Part C (committed, checked against gcc/clang on every input): comparisons, guarded additions, narrowing casts, logical negation, division, bitfield guards, `switch` with converted labels. The exploratory hunt (not committed; Eva compared with concrete gcc runs): conditions through narrowing casts, unsigned wrap, signed division and remainder, float comparisons with signed zeros and NaN, float to integer bounds, struct self-copy, aliasing copies, union and bitfield punning, `switch` on every integer kind. Checked by reasoning only, without a concrete run: volatile reads in conditions (a C program cannot change a volatile concretely) and arguments reduced after callees that write the actual through a global.
 
 ## 4. Deviations from the plan
 
-1. **Model scope.** The model covers integer values in a Cvalue-like abstraction. Floats, offsets inside a base, arrays, other abstract domains and the domain oracle are not modelled; the equality-domain defect is refuted on its transcribed rule.
-2. **Precision devices omitted.** `second_forward_eval` and `reduce_by_enumeration` are not modelled (they only refine results).
-3. **Calls** are modelled with a callee summary and a written set rather than interprocedural fixpoints; actual arguments are evaluated by `Assign`.
-4. **Image.** On the development machine the network rebuild of `eval-transfer-rocq:local` could not reuse the layer cache on a nearly full disk; the tag was created from the identical-layer `rich-engine-rocq:local` image.
-5. **Upstream filing.** The three defects are tracked on GitHub only; packaging under `frama-c/docs/upstream/frama-c/` waits for the owner's decision.
+1. **CompCert bridge scope.** The forward, backward, `assume`, `assign`, `switch` and call soundness theorems are stated against the stage's own concrete semantics (`ceval`, `cassign`, `cexec`), not against `ClightBigstep.exec_stmt` (the report lists no `exec_stmt` theorem). The bridge to CompCert `3.18` is at the level of values, operators and single Clight steps: `Clight.eval_expr` for additions, comparisons and casts, `Cop.sem_cmp`, `Cop.sem_switch_arg`, `Clight.select_switch_case`, `Cop.store_bitfield`, `Clight.assign_loc` and `Clight.deref_loc`.
+2. **Model scope.** The model covers integer values in a Cvalue-like abstraction. Floats, offsets inside a base, arrays, other abstract domains and the domain oracle are not modelled; the equality-domain defect is refuted on its transcribed rule.
+3. **Precision devices omitted.** `second_forward_eval` and `reduce_by_enumeration` are not modelled (they only refine results).
+4. **Calls** are modelled with a callee summary and a written set rather than interprocedural fixpoints; actual arguments are evaluated by `Assign`.
+5. **Image.** On the development machine the network rebuild of `eval-transfer-rocq:local` could not reuse the layer cache on a nearly full disk; the tag was created from the identical-layer `rich-engine-rocq:local` image.
+6. **Upstream filing.** The three defects are tracked on GitHub only; packaging under `frama-c/docs/upstream/frama-c/` waits for the owner's decision.

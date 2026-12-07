@@ -175,6 +175,8 @@ def _assert_diff_report_valid(rep: dict[str, Any]) -> None:
     assert parts["A_c99_oracle"]["byte_identical"] is True
     assert parts["C_seeded_snippets"]["snippets"] == EXPECTED_SNIPPETS
     assert parts["C_seeded_snippets"]["eva_sound_on_all_runs"] == EXPECTED_SNIPPETS
+    # most guards must hold on some concrete input (the others are vacuous)
+    assert parts["C_seeded_snippets"]["nonempty_snippets"] >= EXPECTED_SNIPPETS - 8
     assert parts["D_direct_checks"]["checks"] == parts["D_direct_checks"]["passed"]
     part_e = parts["E_extracted_ocaml"]
     assert part_e["oracle_lines_ok"] == part_e["oracle_lines_replayed"] == EXPECTED_ORACLE_LINES

@@ -7,9 +7,11 @@
       [Int.unsigned (Int.repr _)] (through [IvalVerified]'s
       [IvalCompCertBridge]);
     - a defined signed addition and a defined signed division are
-      [Int.add] / [Int.divs], comparisons are [Cop.sem_cmp];
+      [Int.add] / [Int.divs], comparisons are [Cop.sem_cmp]; additions,
+      comparisons and casts to [unsigned char] are the values of the
+      corresponding [Clight.eval_expr] judgments;
     - the case conversion of [switch] agrees with [Cop.sem_switch_arg] and
-      the unsigned case labels of [Clight.select_switch];
+      with [Clight.select_switch_case] on the unsigned case labels;
     - the truncation of a bitfield store ([bf_trunc]) is the value
       [Cop.store_bitfield] returns ([bitfield_normalize]): storing [9] into
       a 3-bit unsigned field yields [1], the fact the equality domain
@@ -121,8 +123,61 @@ Proof.
 Qed.
 
 (** ========================================================================= *)
+(** Clight expressions                                                        *)
+(** ========================================================================= *)
+
+Definition tint32 : type := Tint I32 Signed noattr.
+
+Lemma sem_cast_int32 : forall i m, sem_cast (Vint i) tint32 tint32 m = Some (Vint i).
+Proof. intros i m. reflexivity. Qed.
+
+(** A defined signed addition of [EvalTransfer_core] is the value of the
+    Clight expression [z1 + z2] on [int] constants. *)
+Theorem bridge_clight_add : forall (ge : genv) e le m z1 z2 r,
+  ValuationTypes.sem_binop ValuationTypes.BAdd s32 z1 z2 = ValuationTypes.RVal r ->
+  Clight.eval_expr ge e le m
+    (Ebinop Oadd (Econst_int (Int.repr z1) tint32) (Econst_int (Int.repr z2) tint32) tint32)
+    (Vint (Int.repr r)).
+Proof.
+  intros ge e le m z1 z2 r H. simpl in H.
+  destruct (bridge_signed_add z1 z2 r H) as [Hadd _]. rewrite <- Hadd.
+  econstructor; [constructor | constructor |].
+  simpl. unfold sem_add, sem_binarith. simpl. rewrite !sem_cast_int32. reflexivity.
+Qed.
+
+(** A comparison of [EvalTransfer_core] is the value of the Clight
+    expression [z1 < z2] on [int] constants. *)
+Theorem bridge_clight_lt : forall (ge : genv) e le m z1 z2,
+  ValuationTypes.in_range s32 z1 -> ValuationTypes.in_range s32 z2 ->
+  Clight.eval_expr ge e le m
+    (Ebinop Olt (Econst_int (Int.repr z1) tint32) (Econst_int (Int.repr z2) tint32) tint32)
+    (Val.of_bool (ValuationTypes.eval_relb IvalSpec.Lt z1 z2)).
+Proof.
+  intros ge e le m z1 z2 H1 H2.
+  econstructor; [constructor | constructor |].
+  exact (bridge_cmp_lt z1 z2 m H1 H2).
+Qed.
+
+(** A cast to [unsigned char] of [EvalTransfer_core] ([wrap]) is the value
+    of the Clight cast expression. *)
+Theorem bridge_clight_cast_uchar : forall (ge : genv) e le m z,
+  exists i, Clight.eval_expr ge e le m (Ecast (Econst_int (Int.repr z) tint32) (Tint I8 Unsigned noattr))
+              (Vint i) /\
+            Int.unsigned i = ValuationTypes.wrap (ValuationTypes.mk_ik 8 false) z.
+Proof.
+  intros ge e le m z. exists (Int.zero_ext 8 (Int.repr z)). split.
+  - econstructor; [constructor | reflexivity].
+  - destruct (IvalCompCertBridge.compcert_int_zero_ext_eq_z_cast 8 (Int.repr z) ltac:(lia)) as [H _].
+    rewrite H, IvalCompCertBridge.compcert_int_unsigned_repr_eq_z_cast.
+    unfold ValuationTypes.wrap, IvalSpec.z_cast. simpl.
+    change (Z.pow_pos 2 32) with (2 ^ 32). change (Z.pow_pos 2 8) with (2 ^ 8).
+    apply Z.mod_mod_divide. exists (2 ^ 24). reflexivity.
+Qed.
+
+(** ========================================================================= *)
 (** switch                                                                    *)
 (** ========================================================================= *)
+
 
 Lemma repr_unsigned_inj : forall x y, Int.unsigned (Int.repr x) = Int.unsigned (Int.repr y) ->
   Int.repr x = Int.repr y.
@@ -158,6 +213,23 @@ Proof.
   intros z c Hz. split.
   - change (Some (Int.unsigned (Int.repr z)) = Some z). rewrite Int.unsigned_repr by exact Hz. reflexivity.
   - unfold TransferStmt.case_conv. rewrite bridge_wrap_int_unsigned. tauto.
+Qed.
+
+(** [Clight.select_switch_case] selects the case whose (unsigned) label is
+    the switch argument exactly when [TransferStmt.case_conv] matches. *)
+Theorem bridge_select_switch_case : forall z c s,
+  ValuationTypes.in_range s32 z ->
+  (z = TransferStmt.case_conv s32 c <->
+   select_switch_case (Int.unsigned (Int.repr z)) (LScons (Some (Int.unsigned (Int.repr c))) s LSnil)
+   = Some (LScons (Some (Int.unsigned (Int.repr c))) s LSnil)).
+Proof.
+  intros z c s Hz. simpl.
+  destruct (bridge_switch_signed z c Hz) as [_ Hiff].
+  destruct (zeq (Int.unsigned (Int.repr c)) (Int.unsigned (Int.repr z))) as [Heq | Hne].
+  - split; [reflexivity |]. intros _. apply Hiff. symmetry; exact Heq.
+  - split.
+    + intros Hc. exfalso. apply Hne. symmetry. apply Hiff. exact Hc.
+    + intros Hs. discriminate.
 Qed.
 
 (** ========================================================================= *)

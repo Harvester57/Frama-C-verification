@@ -69,9 +69,15 @@ def gen(work: pathlib.Path) -> None:
         for _ in range(N_PER_KIND):
             lo = rng.randint(-300, 200)
             hi = lo + rng.randint(0, 120)
-            p1, p2, p3 = rng.randint(0, 5), rng.randint(-300, 300), rng.randint(-1000, 1000)
-            if kind == "castcmp":
-                p2 = rng.randint(0, 255)
+            p1, p2, p3 = rng.randint(0, 5), rng.randint(lo - 10, hi + 10), rng.randint(-1000, 1000)
+            # Constants are drawn near the input range, so that most guards
+            # hold on some concrete input (see nonempty_snippets).
+            if kind == "addcmp":
+                p2 += p3
+            elif kind == "castcmp":
+                p2 = rng.randint(lo, hi) % 256
+            elif kind == "lnot":
+                p2 = rng.randint(lo, hi)
             elif kind == "bitfield":
                 p2 = rng.randint(0, 7)
             elif kind == "div":
@@ -113,11 +119,20 @@ def parse_value_set(text: str) -> tuple[str, list[tuple[int, int, int, int]] | s
 
 
 def eva_shows(log: str) -> dict[str, list[tuple[str, object]]]:
+    """The values printed by Frama_C_show_each_*; a long value continues on
+    the following (indented) lines."""
     shows: dict[str, list[tuple[str, object]]] = {}
-    for line in log.splitlines():
+    lines = log.splitlines()
+    for i, line in enumerate(lines):
         m = SET_RE.search(line)
-        if m:
-            shows.setdefault(m.group(1), []).append(parse_value_set(m.group(2)))
+        if not m:
+            continue
+        text = m.group(2).strip()
+        j = i + 1
+        while j < len(lines) and (not text or (text.startswith("{") and "}" not in text)):
+            text = (text + " " + lines[j].strip()).strip()
+            j += 1
+        shows.setdefault(m.group(1), []).append(parse_value_set(text))
     return shows
 
 
@@ -208,6 +223,13 @@ DIRECT = [
         "assign_eq has no bitfield guard (bug_eq_bitfield_trunc)",
     ),
     ("domains/equality/equality_domain.ml", 202, 212, ["(e, value) :: acc"], "reduce_further"),
+    (
+        "domains/cvalue/cvalue_queries.ml",
+        26,
+        27,
+        ["let extract_expr", "Cvalue.V.top"],
+        "Cvalue answers top for non-lvalue expressions (records are Created)",
+    ),
 ]
 
 
@@ -237,10 +259,12 @@ def check(work: pathlib.Path, report_path: pathlib.Path) -> int:
     spec = [ln.split() for ln in (work / "snippets.spec").read_text(encoding="utf-8").splitlines() if ln]
     eva_ok = 0
     snippets_runs = 0
+    nonempty = 0
     for fields in spec:
         idx = fields[0]
         conc = ints(work / f"snip_{idx}.gcc_O2.txt")
         snippets_runs += len(conc)
+        nonempty += 1 if conc else 0
         log = (work / f"snip_{idx}.eva.log").read_text(encoding="utf-8", errors="replace")
         rc = int((work / f"snip_{idx}.eva.rc").read_text(encoding="utf-8").strip())
         if rc != 0:
@@ -405,6 +429,7 @@ def check(work: pathlib.Path, report_path: pathlib.Path) -> int:
             "C_seeded_snippets": {
                 "snippets": len(spec),
                 "concrete_runs": snippets_runs,
+                "nonempty_snippets": nonempty,
                 "eva_sound_on_all_runs": eva_ok,
                 "kinds": sorted({f[1] for f in spec}),
             },

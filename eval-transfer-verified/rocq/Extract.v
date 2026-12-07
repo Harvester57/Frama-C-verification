@@ -38,15 +38,19 @@ Print Assumptions EvalTransferApi.exec_sound.
 Print Assumptions EvalTransferApi.et_eval_sound.
 Print Assumptions EvalTransferApi.et_eval_alarms.
 
-(* EvalTransferCompCertBridge.v (12 theorems) *)
+(* EvalTransferCompCertBridge.v (16 theorems) *)
 Print Assumptions EvalTransferCompCertBridge.bridge_wrap_int_signed.
 Print Assumptions EvalTransferCompCertBridge.bridge_wrap_int_unsigned.
 Print Assumptions EvalTransferCompCertBridge.bridge_signed_add.
 Print Assumptions EvalTransferCompCertBridge.bridge_signed_div.
 Print Assumptions EvalTransferCompCertBridge.bridge_cmp_lt.
 Print Assumptions EvalTransferCompCertBridge.bridge_cmp_eq.
+Print Assumptions EvalTransferCompCertBridge.bridge_clight_add.
+Print Assumptions EvalTransferCompCertBridge.bridge_clight_lt.
+Print Assumptions EvalTransferCompCertBridge.bridge_clight_cast_uchar.
 Print Assumptions EvalTransferCompCertBridge.bridge_switch_signed.
 Print Assumptions EvalTransferCompCertBridge.bridge_switch_unsigned.
+Print Assumptions EvalTransferCompCertBridge.bridge_select_switch_case.
 Print Assumptions EvalTransferCompCertBridge.bridge_bitfield_normalize_unsigned.
 Print Assumptions EvalTransferCompCertBridge.bridge_bitfield_store_u3.
 Print Assumptions EvalTransferCompCertBridge.bridge_assign_loc_partial_overlap.

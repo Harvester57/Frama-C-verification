@@ -31,7 +31,8 @@
     },
     "C_seeded_snippets": {
       "snippets": 56,
-      "concrete_runs": 757,
+      "concrete_runs": 747,
+      "nonempty_snippets": 52,
       "eva_sound_on_all_runs": 56,
       "kinds": [
         "addcmp",
@@ -44,8 +45,8 @@
       ]
     },
     "D_direct_checks": {
-      "checks": 13,
-      "passed": 13,
+      "checks": 14,
+      "passed": 14,
       "details": [
         {
           "file": "eval.mli",
@@ -123,6 +124,12 @@
           "file": "domains/equality/equality_domain.ml",
           "lines": "202-212",
           "check": "reduce_further",
+          "passed": true
+        },
+        {
+          "file": "domains/cvalue/cvalue_queries.ml",
+          "lines": "26-27",
+          "check": "Cvalue answers top for non-lvalue expressions (records are Created)",
           "passed": true
         }
       ]

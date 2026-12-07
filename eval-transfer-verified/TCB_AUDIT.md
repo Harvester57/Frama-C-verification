@@ -16,7 +16,7 @@ Rocq `9.2`, `rocq-stdlib 9.2.0`, Flocq `4.2.2`, upstream `coq-compcert.3.18`, OC
 
 1. `source_hygiene`: no `Admitted`, `Axiom`, `Parameter`, `Conjecture`, `Variable`, `Hypothesis`, `Context` or `Abort` in the comment-stripped `.v` files; ASCII, LF, no tab; no solver cache; every `.v` file of the directory is audited.
 2. `clean_build`: `dune build` of the six sibling theories (`IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`, `ModelVerified`, `EngineVerified`) and of `EvalTransferVerified`.
-3. `assumption_audit`: every `Theorem` has exactly one `Print Assumptions` directive in `Extract.v`; the six model files must be closed under the global context, the bridge and `NegativeWitnesses.v` may use the 4 `Stdlib.Reals` axioms.
+3. `assumption_audit`: every `Theorem` has exactly one `Print Assumptions` directive in `Extract.v`; the five model files (`ValuationTypes.v`, `ForwardEval.v`, `BackwardEval.v`, `TransferStmt.v`, `EvalTransferApi.v`) must be closed under the global context, the bridge and `NegativeWitnesses.v` may use the 4 `Stdlib.Reals` axioms.
 4. `extraction_hygiene`: no `Obj.magic`, `assert false`, physical equality or mutable reference in the fresh extraction, which is byte-identical to the committed [`./rocq/extracted/eval_transfer_core_rocq.ml`](./rocq/extracted/eval_transfer_core_rocq.ml) and `.mli`.
 5. `ocaml_compile_and_smoke`: the extraction compiles with `zarith_shim.ml`, `float_shim.ml` and `float_shim_stubs.c`; the 29 values of `EVAL_TRANSFER_CORE` (28 operations and their count) are present; a smoke test exercises forward evaluation, the division reduction, the volatile guard, `assume`, bitfield truncation, struct copies and the overlap alarm, `switch`, calls with complete and incomplete written sets, and the statement interpreter.
 6. `negative_witnesses_and_report`: the `WITNESS` lines of `NegativeWitnesses.v` match the `known_bugs` of [`./diff/diff_report.json`](./diff/diff_report.json), each reproduced live with `eval_transfer_core_sound`; every witness has a `refute_buggy_*` theorem; every `trap_*` theorem is documented.
@@ -26,21 +26,21 @@ Rocq `9.2`, `rocq-stdlib 9.2.0`, Flocq `4.2.2`, upstream `coq-compcert.3.18`, OC
 | File | Lines | Theorems | Lemmas | Role |
 | :--- | ---: | ---: | ---: | :--- |
 | [`./rocq/ValuationTypes.v`](./rocq/ValuationTypes.v) | 650 | 1 | 26 | Syntax, concrete semantics, abstract memory, `Valuation`, invariant |
-| [`./rocq/ForwardEval.v`](./rocq/ForwardEval.v) | 1317 | 1 | 66 | Forward evaluation and `fwd_sound` |
+| [`./rocq/ForwardEval.v`](./rocq/ForwardEval.v) | 1319 | 1 | 66 | Forward evaluation and `fwd_sound` |
 | [`./rocq/BackwardEval.v`](./rocq/BackwardEval.v) | 609 | 4 | 17 | Backward reduction, write-back, `reduce` |
 | [`./rocq/TransferStmt.v`](./rocq/TransferStmt.v) | 859 | 6 | 22 | Assignments, struct copy, `switch`, calls |
 | [`./rocq/EvalTransferApi.v`](./rocq/EvalTransferApi.v) | 393 | 3 | 6 | Interface, statement interpreter |
-| [`./rocq/EvalTransferCompCertBridge.v`](./rocq/EvalTransferCompCertBridge.v) | 219 | 12 | 4 | CompCert `3.18` bridge |
+| [`./rocq/EvalTransferCompCertBridge.v`](./rocq/EvalTransferCompCertBridge.v) | 291 | 16 | 5 | CompCert `3.18` bridge |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 325 | 9 | 6 | Defect refutations, fixed specifications, traps |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 244 | 0 | 0 | Audit directives and extraction |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 248 | 0 | 0 | Audit directives and extraction |
 
 ### 1.4 Axiom partition
 
-29 of the 36 theorems are closed under the global context. The other 7 depend only on `ClassicalDedekindReals.sig_forall_dec`, `ClassicalDedekindReals.sig_not_dec`, `Classical_Prop.classic` and `FunctionalExtensionality.functional_extensionality_dep`, through CompCert's `Values`/`Memory` (5 bridge theorems) and Flocq's binary32 rounding (2 witnesses of `bug_f2u128_overflow`). No theorem uses `Events.external_functions_sem` or `Events.inline_assembly_sem`; no axiom is declared in this stage.
+30 of the 40 theorems are closed under the global context. The other 10 depend only on `ClassicalDedekindReals.sig_forall_dec`, `ClassicalDedekindReals.sig_not_dec`, `Classical_Prop.classic` and `FunctionalExtensionality.functional_extensionality_dep`, through CompCert's `Values`/`Memory`/`Clight` (8 bridge theorems) and Flocq's binary32 rounding (2 witnesses of `bug_f2u128_overflow`). No theorem uses `Events.external_functions_sem` or `Events.inline_assembly_sem`; no axiom is declared in this stage.
 
 ### 1.5 CompCert bridge
 
-The bridge reuses `IvalVerified.IvalCompCertBridge` (`compcert_int_signed_repr_eq_z_cast`, `compcert_int_unsigned_repr_eq_z_cast`, `compcert_int_zero_ext_eq_z_cast`) and proves, against upstream definitions only: `wrap` is `Int.signed (Int.repr _)` / `Int.unsigned (Int.repr _)`; a defined signed addition and division are `Int.add` / `Int.divs`; `Cop.sem_cmp` on `int` agrees with `eval_relb`; the case conversion agrees with `Cop.sem_switch_arg` for signed and unsigned controlling expressions; `bf_trunc` is `Cop.bitfield_normalize` and `Cop.store_bitfield` returns `1` for `s.u3 = 9`; `Clight.assign_loc` has no transition for a partially overlapping struct copy; `Clight.deref_loc` is deterministic.
+The bridge (soundness of the model is stated against its own concrete semantics; there is no `ClightBigstep.exec_stmt` theorem) reuses `IvalVerified.IvalCompCertBridge` (`compcert_int_signed_repr_eq_z_cast`, `compcert_int_unsigned_repr_eq_z_cast`, `compcert_int_zero_ext_eq_z_cast`) and proves, against upstream definitions only: `wrap` is `Int.signed (Int.repr _)` / `Int.unsigned (Int.repr _)`; a defined signed addition and division are `Int.add` / `Int.divs`; `Cop.sem_cmp` on `int` agrees with `eval_relb`; additions, comparisons and casts to `unsigned char` are the values of the corresponding `Clight.eval_expr` judgments; the case conversion agrees with `Cop.sem_switch_arg` for signed and unsigned controlling expressions and with `Clight.select_switch_case`; `bf_trunc` is `Cop.bitfield_normalize` and `Cop.store_bitfield` returns `1` for `s.u3 = 9`; `Clight.assign_loc` has no transition for a partially overlapping struct copy; `Clight.deref_loc` is deterministic.
 
 ### 1.6 Negative witnesses
 
@@ -84,11 +84,11 @@ The differential suite (Python, OCaml probe, compilers, Frama-C) is evidence, no
 
 ### 3.3 Seeded snippets (Part C)
 
-56 programs (seed `20261207`, 7 families: comparisons, guarded additions, narrowing casts, logical negation, division, bitfield guards, `switch` with converted labels) run on 757 concrete inputs with four compilers and ASan/UBSan; Eva's value at the probe point contains every concrete value.
+56 programs (seed `20261207`, 7 families: comparisons, guarded additions, narrowing casts, logical negation, division, bitfield guards, `switch` with converted labels) run on 747 concrete inputs with four compilers and ASan/UBSan (52 of the 56 snippets have at least one input reaching the probe; the other 4 check that Eva and the model keep an unreachable probe sound); Eva's value at the probe point contains every concrete value.
 
 ### 3.4 Direct checks (Part D)
 
-13 checks read the installed upstream sources and require the transcribed fragments at the cited lines (`reductness`, `reduce_expr_recording`, `backward_reduction`, `backward_eval`, `truncate_float_bound`, `check_overlap`, `do_copy_at`, `filter_safe_arguments`, `reduce_arguments`, `written_formals`, `Cvalue_transfer.update`, `assign_eq`, `reduce_further`).
+14 checks read the installed upstream sources and require the transcribed fragments at the cited lines (`reductness`, `reduce_expr_recording`, `backward_reduction`, `backward_eval`, `truncate_float_bound`, `check_overlap`, `do_copy_at`, `filter_safe_arguments`, `reduce_arguments`, `written_formals`, `Cvalue_transfer.update`, `assign_eq`, `reduce_further`, `Cvalue_queries.extract_expr`).
 
 ### 3.5 Extracted core (Part E)
 
@@ -96,4 +96,4 @@ The differential suite (Python, OCaml probe, compilers, Frama-C) is evidence, no
 
 ### 3.6 What the suite does not establish
 
-It samples finitely many programs and inputs; it does not establish the correspondence between the model and the whole upstream evaluator, nor the absence of other defects.
+It samples finitely many programs and inputs (4 snippets have no concrete input reaching the probe, so they only check that the result is well formed); it does not establish the correspondence between the model and the whole upstream evaluator, nor the absence of other defects.

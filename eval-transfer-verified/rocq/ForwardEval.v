@@ -7,7 +7,9 @@
       (lines 832-838);
     - constants are [Dull] (line 913); lvalues are [Reduced] exactly when the
       read emits an alarm (lines 1162-1163); other nodes are [Created],
-      because the Cvalue domain answers [top] for them (lines 896-898);
+      because the Cvalue domain answers [top] for them (lines 896-898, and
+      [Cvalue_queries.extract_expr], [domains/cvalue/cvalue_queries.ml]
+      lines 26-27);
     - the volatile flag is the disjunction of the flags of the operands and
       of the location (lines 941-986, 1149);
     - signed overflows emit an alarm and truncate the result to the range of
