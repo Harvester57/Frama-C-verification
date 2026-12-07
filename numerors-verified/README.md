@@ -46,7 +46,7 @@ Metrics from [rocq_report.json](./rocq/rocq_report.json) and [diff_report.json](
 
 | Layer | Result | Metric |
 | :--- | :--- | :--- |
-| Rocq proof suite | PASS | `203` proved statements (`89` Theorems + `114` Lemmas), `3,318` LoC, `0` Admitted, `0` custom axioms, clean multi-theory build in `37.7s` |
+| Rocq proof suite | PASS | `203` proved statements (`89` Theorems + `114` Lemmas), `3,318` LoC, `0` Admitted, `0` custom axioms, clean multi-theory build in `41.9s` |
 | `Print Assumptions` audit | PASS | `89/89` theorems: `2` closed, `87` `Stdlib.Reals`-only (listed), `0` unexpected axioms |
 | Extraction | PASS | `50` operations + `api_exported_ops`; `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` mutable refs; byte-identical to the committed files |
 | Signature and smoke checks | PASS | `NUMERORS_CORE` signature; the ten witnesses replayed on the extraction |

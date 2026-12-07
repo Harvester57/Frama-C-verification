@@ -49,6 +49,26 @@
    },
    {
     "control_ok": true,
+    "control_parsed": {
+     "c": {
+      "Absolute": [
+       0.0,
+       0.0
+      ],
+      "Real": [
+       1.5,
+       1.5
+      ],
+      "Relative": [
+       0.0,
+       0.0
+      ],
+      "cvalue": [
+       1.5,
+       1.5
+      ]
+     }
+    },
     "expected_reproduced": true,
     "id": "live_pow2_scaling_underflow",
     "issue": 131,
@@ -96,6 +116,26 @@
    },
    {
     "control_ok": true,
+    "control_parsed": {
+     "g": {
+      "Absolute": [
+       0.0,
+       0.0
+      ],
+      "Real": [
+       16777216.0,
+       16777216.0
+      ],
+      "Relative": [
+       0.0,
+       0.0
+      ],
+      "cvalue": [
+       16777216.0,
+       16777216.0
+      ]
+     }
+    },
     "expected_reproduced": true,
     "id": "live_int_to_float_cast_exact",
     "issue": 133,
@@ -163,6 +203,26 @@
    },
    {
     "control_ok": true,
+    "control_parsed": {
+     "y": {
+      "Absolute": [
+       0.0,
+       0.0
+      ],
+      "Real": [
+       0.0,
+       0.5
+      ],
+      "Relative": [
+       0.0,
+       0.0
+      ],
+      "cvalue": [
+       -0.0,
+       0.5
+      ]
+     }
+    },
     "expected_reproduced": true,
     "id": "live_double_interval_real_bounds",
     "issue": 136,
@@ -192,6 +252,44 @@
    },
    {
     "control_ok": true,
+    "control_parsed": {
+     "c": {
+      "Absolute": [
+       0.0,
+       0.0
+      ],
+      "Real": [
+       1.5,
+       1.5
+      ],
+      "Relative": [
+       0.0,
+       0.0
+      ],
+      "cvalue": [
+       1.5,
+       1.5
+      ]
+     },
+     "h": {
+      "Absolute": [
+       -5.96046447754e-08,
+       -5.96046447754e-08
+      ],
+      "Real": [
+       1.0000000596,
+       1.0000000596
+      ],
+      "Relative": [
+       -5.96046412227e-08,
+       -5.96046412227e-08
+      ],
+      "cvalue": [
+       1.0,
+       1.0
+      ]
+     }
+    },
     "expected_reproduced": true,
     "id": "live_represents_double_rounding",
     "issue": 137,
@@ -221,6 +319,26 @@
    },
    {
     "control_ok": true,
+    "control_parsed": {
+     "c": {
+      "Absolute": [
+       0.0,
+       0.0
+      ],
+      "Real": [
+       0.5,
+       0.5
+      ],
+      "Relative": [
+       0.0,
+       0.0
+      ],
+      "cvalue": [
+       0.5,
+       0.5
+      ]
+     }
+    },
     "expected_reproduced": true,
     "id": "live_cast_singleton_real_rounding",
     "issue": 138,

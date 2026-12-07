@@ -20,7 +20,8 @@ int main(void) {
   double w = y * m;
   w = w * m;
   w = w * big;
-  Frama_C_domain_show_each(y, w);
+  double c = 3.0 * 0.5;   /* control: normal range, exact */
+  Frama_C_domain_show_each(y, w, c);
   Frama_C_show_each(y, w);
   return 0;
 }

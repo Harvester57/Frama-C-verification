@@ -104,8 +104,6 @@ def parse_vars(text: str) -> dict[str, dict[str, tuple[float, float]]]:
                 mm = re.search(key + r"\s*: \[(" + NUM + r") \.\. (" + NUM + r")\]", lines[j])
                 if mm:
                     entry[key] = (float(mm.group(1)), float(mm.group(2)))
-        if "Real" not in entry and "⊤" in "".join(lines[i : i + 2]):
-            entry["top"] = (0.0, 0.0)
         out[m.group(1)] = entry
     return out
 

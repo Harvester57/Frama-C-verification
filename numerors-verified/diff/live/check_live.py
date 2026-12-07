@@ -112,7 +112,13 @@ def check(case: dict, live: Path, work: Path) -> dict:
         bad = [n for n in case["vars"] if n in vs and float_outside_numerors(vs[n])]
         res["parsed"] = {n: vs.get(n) for n in case["vars"]}
         res["reproduced"] = rc == 0 and bad == case["vars"]
-        res["control_ok"] = rc == 0 and all("cvalue" in (vs.get(n) or {}) for n in case["vars"])
+        ctrl = case["control_vars"]
+        res["control_parsed"] = {n: vs.get(n) for n in ctrl}
+        res["control_ok"] = (
+            rc == 0
+            and all("cvalue" in (vs.get(n) or {}) for n in case["vars"])
+            and all("Real" in (vs.get(n) or {}) and not float_outside_numerors(vs[n]) for n in ctrl)
+        )
     elif kind == "abs_excludes":
         x = 1.000001 - 1.0
         true_err = float(Fraction(math.sqrt(x)) - Fraction(1, 1000))
@@ -146,6 +152,7 @@ CASES = [
         "file": "pow2_scaling_underflow.c",
         "kind": "float_outside",
         "vars": ["w"],
+        "control_vars": ["c"],
     },
     {
         "id": "live_backward_compare_on_reals",
@@ -165,6 +172,7 @@ CASES = [
         "file": "int_to_float_cast_exact.c",
         "kind": "float_outside",
         "vars": ["f"],
+        "control_vars": ["g"],
     },
     {
         "id": "live_sqrt_infinite_bound_hang",
@@ -187,6 +195,7 @@ CASES = [
         "file": "double_interval_real_bounds.c",
         "kind": "float_outside",
         "vars": ["x"],
+        "control_vars": ["y"],
     },
     {
         "id": "live_represents_double_rounding",
@@ -194,6 +203,7 @@ CASES = [
         "file": "represents_double_rounding.c",
         "kind": "float_outside",
         "vars": ["f"],
+        "control_vars": ["h", "c"],
     },
     {
         "id": "live_cast_singleton_real_rounding",
@@ -201,6 +211,7 @@ CASES = [
         "file": "cast_singleton_real_rounding.c",
         "kind": "float_outside",
         "vars": ["h"],
+        "control_vars": ["c"],
     },
     {
         "id": "live_sterbenz_zero_endpoint",
