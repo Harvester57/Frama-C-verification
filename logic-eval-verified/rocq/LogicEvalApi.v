@@ -3,16 +3,17 @@
     Every [api_*] definition below is extracted to
     [extracted/logic_eval_core_rocq.{ml,mli}].  The theorems restate, on
     the API names, the soundness results proved in [LogicTypes],
-    [MemPredicates], [EvalTerms] and [SpecTransfer].  The two [_upstream]
-    operations are the transcription of the Frama-C 34.0~beta code path
-    refuted in [NegativeWitnesses]; no soundness theorem is stated on
-    them. *)
+    [MemPredicates], [EvalTerms], [SpecTransfer] and [UpstreamModels].  The
+    [_upstream] operations are the transcriptions of the Frama-C
+    34.0~beta code paths refuted in [NegativeWitnesses]; no soundness
+    theorem is stated on them. *)
 
 From Stdlib Require Import ZArith List Bool Lia.
 From IvalVerified Require IvalSpec IvalLattice IvalArith IvalBackward IvalBitwise.
 From OffsetmapVerified Require Import BitVal TrOffset.
 From ModelVerified Require Import ModelTypes.
-From LogicEvalVerified Require Import LogicTypes MemPredicates EvalTerms SpecTransfer.
+From LogicEvalVerified Require Import LogicTypes MemPredicates EvalTerms SpecTransfer
+  UpstreamModels.
 Import ListNotations.
 Open Scope Z_scope.
 
@@ -200,3 +201,119 @@ Theorem api_disjoint_sound : forall b1 r A E b2,
   In b2 r -> api_concrete_pred E (bh_assumes b1) = Some true ->
   api_concrete_pred E (bh_assumes b2) = Some false.
 Proof. exact disjoint_status_sound. Qed.
+
+(** ========================================================================= *)
+(** Local decisions of the upstream evaluator and their verified counterparts *)
+(** ========================================================================= *)
+
+Definition api_reduce_nexists (A : aenv) (lo hi : Z) (q : pred) : option aenv :=
+  reduce_nexists A lo hi q.
+Definition api_reduce_nexists_upstream (A : aenv) (lo hi : Z) (q : pred) : option aenv :=
+  reduce_nexists_upstream A lo hi q.
+
+Definition api_bottom_to_option (r : IvalSpec.or_bottom itv) : option itv :=
+  match r with
+  | IvalSpec.Value t => Some t
+  | IvalSpec.Bottom => None
+  end.
+
+Definition api_reduce_aligned (pos : bool) (i : itv) (n : Z) : option itv :=
+  api_bottom_to_option (reduce_aligned pos i n).
+Definition api_reduce_aligned_upstream (pos : bool) (i : itv) (n : Z) : option itv :=
+  api_bottom_to_option (reduce_aligned_upstream pos i n).
+
+Definition api_set_make (over under : option itv) (empty : bool) : set_res :=
+  mk_set_res over under empty.
+Definition api_subset (l r : set_res) : status := subset_status l r.
+Definition api_subset_upstream (l r : set_res) : status := subset_upstream l r.
+Definition api_comprehension (body : set_res) : set_res := comprehension body.
+Definition api_comprehension_upstream (body : set_res) : set_res :=
+  comprehension_upstream body.
+Definition api_set_separated (l r : set_res) : status := set_separated l r.
+
+Definition api_reduce_not_initialized (l : list iflag) : option (list iflag) :=
+  reduce_not_initialized l.
+Definition api_reduce_not_initialized_upstream (l : list iflag) : option (list iflag) :=
+  reduce_not_initialized_upstream l.
+
+Definition api_cast_bool (src_bits : Z) (src_signed : bool) (i : itv) : itv :=
+  cast_bool src_bits src_signed i.
+Definition api_cast_bool_upstream (src_bits : Z) (src_signed : bool) (i : itv) : itv :=
+  cast_bool_upstream src_bits src_signed i.
+
+Definition api_int_only_res_type (ty : lty) : option lty := int_only_res_type ty.
+Definition api_block_length_etype : lty := block_length_etype.
+Definition api_block_length_etype_upstream : lty := block_length_etype_upstream.
+
+Definition api_cast_f2i (bits : Z) (i : itv) : option itv := cast_f2i bits i.
+Definition api_cast_f2i_upstream (bits : Z) (i : itv) : option itv :=
+  cast_f2i_upstream bits i.
+
+Definition api_narrow_by_real (v : num) : num := narrow_by_real v.
+Definition api_narrow_by_real_upstream (v : num) : num := narrow_by_real_upstream v.
+Definition api_num_add_int (v : num) (k : Z) : option num := num_add_int v k.
+
+Definition api_valid_const (is_const : bool) (env : model_env) (w : bool) (es : Z)
+    (l : list (base_id * itv)) (il ih : itv) : status :=
+  valid_const is_const env w es l il ih.
+Definition api_valid_const_upstream (is_const : bool) (env : model_env) (w : bool) (es : Z)
+    (l : list (base_id * itv)) (il ih : itv) : status :=
+  valid_const_upstream is_const env w es l il ih.
+
+Definition api_valid_at (env_here env_at : model_env) (w : bool) (es : Z)
+    (l : list (base_id * itv)) (il ih : itv) : status :=
+  valid_at env_here env_at w es l il ih.
+Definition api_valid_at_upstream (env_here env_at : model_env) (w : bool) (es : Z)
+    (l : list (base_id * itv)) (il ih : itv) : status :=
+  valid_at_upstream env_here env_at w es l il ih.
+
+Definition api_behavior_clause (sa se : status) : status := behavior_clause_status sa se.
+Definition api_behavior_clause_upstream (sa se : status) : status :=
+  behavior_clause_status_upstream sa se.
+
+Theorem api_reduce_nexists_sound : nexists_reduce_spec api_reduce_nexists.
+Proof. exact reduce_nexists_sound. Qed.
+
+Theorem api_reduce_aligned_sound : forall pos i n x,
+  0 < n -> iwf i -> igamma i x -> (x mod n =? 0) = pos ->
+  exists t, api_reduce_aligned pos i n = Some t /\ igamma t x.
+Proof.
+  intros pos i n x Hn Wi Gx Hp.
+  destruct (reduce_aligned_sound pos i n x Hn Wi Gx Hp) as [t [Et Gt]].
+  exists t. unfold api_reduce_aligned. rewrite Et. split; [reflexivity | exact Gt].
+Qed.
+
+Theorem api_subset_sound : subset_sound_spec api_subset.
+Proof. exact subset_status_sound. Qed.
+
+Theorem api_comprehension_sound : comprehension_spec api_comprehension.
+Proof. exact comprehension_sound. Qed.
+
+Theorem api_set_separated_sound : forall l r L R,
+  wf_set l -> wf_set r -> gamma_set l L -> gamma_set r R ->
+  status_sound (api_set_separated l r) (Some (disjoint_b L R)).
+Proof. exact set_separated_sound. Qed.
+
+Theorem api_reduce_not_initialized_sound : not_initialized_spec api_reduce_not_initialized.
+Proof. exact reduce_not_initialized_sound. Qed.
+
+Theorem api_cast_bool_sound : cast_bool_spec api_cast_bool.
+Proof. exact cast_bool_sound. Qed.
+
+Theorem api_block_length_etype_sound : block_length_total_spec api_block_length_etype.
+Proof. exact block_length_etype_sound. Qed.
+
+Theorem api_cast_f2i_sound : cast_f2i_spec api_cast_f2i.
+Proof. exact cast_f2i_sound. Qed.
+
+Theorem api_narrow_by_real_sound : narrow_by_real_spec api_narrow_by_real.
+Proof. exact narrow_by_real_sound. Qed.
+
+Theorem api_valid_const_sound : valid_const_spec api_valid_const.
+Proof. exact valid_const_sound. Qed.
+
+Theorem api_valid_at_sound : valid_at_spec api_valid_at.
+Proof. exact valid_at_sound. Qed.
+
+Theorem api_behavior_clause_sound : behavior_clause_spec api_behavior_clause.
+Proof. exact behavior_clause_status_sound. Qed.
