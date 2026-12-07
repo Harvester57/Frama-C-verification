@@ -1,0 +1,172 @@
+{
+  "status": "passed",
+  "framac_version": "34.0~beta (Selenium)",
+  "seed": 42,
+  "part_a_oracle": {
+    "passed": true,
+    "four_way_byte_identical": true,
+    "asan_ubsan_clean": true,
+    "lines": 39
+  },
+  "part_b_live_defects": {
+    "passed": true,
+    "total": 14,
+    "reproduced_count": 14
+  },
+  "live_defects": [
+    {
+      "id": "normalize_condition_nan",
+      "issue": 140,
+      "module": "eva_ast_builder.ml",
+      "kind": "cli",
+      "reproduced_live": true
+    },
+    {
+      "id": "const_fold_land_and_double_round",
+      "issue": 141,
+      "module": "eva_ast_utils.ml",
+      "kind": "api",
+      "reproduced_live": true
+    },
+    {
+      "id": "build_field_typedef_crash",
+      "issue": 142,
+      "module": "eva_ast_builder.ml",
+      "kind": "api",
+      "reproduced_live": true
+    },
+    {
+      "id": "eval_typ_need_cast_pointer_alarms",
+      "issue": 143,
+      "module": "eval_typ.ml",
+      "kind": "cli",
+      "reproduced_live": true
+    },
+    {
+      "id": "eval_typ_bitfield_and_funptr_crash",
+      "issue": 144,
+      "module": "eval_typ.ml",
+      "kind": "cli_api",
+      "reproduced_live": true
+    },
+    {
+      "id": "widen_dynamic_top_crash",
+      "issue": 145,
+      "module": "widen.ml",
+      "kind": "api",
+      "reproduced_live": true
+    },
+    {
+      "id": "eva_annotations_cases_collision",
+      "issue": 146,
+      "module": "eva_annotations.ml",
+      "kind": "cli",
+      "reproduced_live": true
+    },
+    {
+      "id": "cvalue_queries_backward_aggregate_padding",
+      "issue": 147,
+      "module": "cvalue_queries.ml",
+      "kind": "cli",
+      "reproduced_live": true
+    },
+    {
+      "id": "eva_results_roundtrip_dead_to_valid",
+      "issue": 148,
+      "module": "eva_results.ml",
+      "kind": "api",
+      "reproduced_live": true
+    },
+    {
+      "id": "results_queries_bottom_empty_top_callee",
+      "issue": 149,
+      "module": "results.ml",
+      "kind": "api",
+      "reproduced_live": true
+    },
+    {
+      "id": "red_statuses_kglobal_and_at_label",
+      "issue": 150,
+      "module": "red_statuses.ml",
+      "kind": "cli_api",
+      "reproduced_live": true
+    },
+    {
+      "id": "builtins_result_drops_clobbered",
+      "issue": 151,
+      "module": "builtins.ml",
+      "kind": "cli",
+      "reproduced_live": true
+    },
+    {
+      "id": "builtins_typedef_fn_and_extra_args",
+      "issue": 152,
+      "module": "builtins.ml",
+      "kind": "cli",
+      "reproduced_live": true
+    },
+    {
+      "id": "builtins_misc_assert_struct",
+      "issue": 153,
+      "module": "builtins_misc.ml",
+      "kind": "cli",
+      "reproduced_live": true
+    }
+  ],
+  "part_c_seeded_snippets": {
+    "passed": true,
+    "total": 30,
+    "failed": []
+  },
+  "part_d_direct_ocaml": {
+    "passed": true,
+    "ast_evaltyp": {
+      "const_fold_land_bug": true,
+      "const_fold_double_round_bug": true,
+      "const_fold_land_and_double_round": true,
+      "build_field_typedef_crash_exn": true,
+      "build_lval_qual_bug": true,
+      "build_field_typedef_crash": true,
+      "eval_typ_bf0_crash": true,
+      "eval_typ_nonfun_crash": true,
+      "eval_typ_bitfield_and_funptr_crash": true,
+      "eval_typ_range_checks": 10,
+      "eval_typ_range_ok": true,
+      "eval_typ_inclusion_checks": 100,
+      "eval_typ_inclusion_ok": true,
+      "eva_ast_invert_relation_ok": true
+    },
+    "results": {
+      "div0_is_bottom_bug": true,
+      "in_cvalue_state_is_empty_bug": true,
+      "by_callstack_cvalue_crash": true,
+      "ret_reachable_ok": true
+    },
+    "no_results": {
+      "nores_top_is_empty_bug": true,
+      "nores_consolidated_mismatch": true
+    },
+    "callee": {
+      "results_callee_drops_args_bug": true
+    },
+    "roundtrip": {
+      "before_status": "Valid_but_dead",
+      "after_status": "Valid",
+      "eva_results_roundtrip_dead_to_valid": true
+    },
+    "widen_top": {
+      "widen_dynamic_top_crash": true
+    },
+    "red_at": {
+      "red_statuses_at_label_bug": true
+    },
+    "red_kglobal": {
+      "red_statuses_kglobal_bug": true
+    }
+  },
+  "part_e_extracted_replay": {
+    "passed": true,
+    "checks_total": 38,
+    "failures_count": 0
+  }
+}
