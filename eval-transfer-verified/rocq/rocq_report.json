@@ -1,0 +1,263 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates": [
+    "source_hygiene",
+    "clean_build",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 35.579,
+  "eval_transfer_build_warning_count": 1,
+  "admitted_count": 0,
+  "zero_custom_axioms": true,
+  "zero_axioms_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "extraction_identical_to_committed": true,
+  "extracted_sha256": {
+    "extracted/eval_transfer_core_rocq.ml": "31f81850d0f2e3b819d59b1382bfc89e9c9cf7a0f77614f0567c55467b509b2e",
+    "extracted/eval_transfer_core_rocq.mli": "e65e62fa74f1c6b0d9b9a15885054128305df06bfc3280fe4f6e25af2bc68da7"
+  },
+  "exported_operations_count": 28,
+  "assumptions_checked": 40,
+  "closed_under_global_context_count": 30,
+  "stdlib_reals_only_count": 10,
+  "stdlib_reals_and_compcert_count": 0,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "upstream_compcert_parameters": [
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem"
+  ],
+  "unexpected_axioms": [],
+  "assumption_file_max_class": {
+    "ValuationTypes.v": "closed",
+    "ForwardEval.v": "closed",
+    "BackwardEval.v": "closed",
+    "TransferStmt.v": "closed",
+    "EvalTransferApi.v": "closed",
+    "EvalTransferCompCertBridge.v": "reals",
+    "NegativeWitnesses.v": "reals"
+  },
+  "assumption_class_counts_by_file": {
+    "ValuationTypes.v": {
+      "closed": 1,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "ForwardEval.v": {
+      "closed": 1,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "BackwardEval.v": {
+      "closed": 4,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "TransferStmt.v": {
+      "closed": 6,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EvalTransferApi.v": {
+      "closed": 3,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EvalTransferCompCertBridge.v": {
+      "closed": 8,
+      "reals": 8,
+      "reals_compcert": 0
+    },
+    "NegativeWitnesses.v": {
+      "closed": 7,
+      "reals": 2,
+      "reals_compcert": 0
+    }
+  },
+  "closed_under_global_context_theorems": [
+    "ValuationTypes.join_amem_sound",
+    "ForwardEval.fwd_sound",
+    "BackwardEval.bwd_sound",
+    "BackwardEval.update_sound",
+    "BackwardEval.reduce_sound",
+    "BackwardEval.reduce_alarms",
+    "TransferStmt.assign_sound",
+    "TransferStmt.assign_alarms",
+    "TransferStmt.copy_struct_sound",
+    "TransferStmt.switch_case_sound",
+    "TransferStmt.switch_default_sound",
+    "TransferStmt.call_sound",
+    "EvalTransferApi.exec_sound",
+    "EvalTransferApi.et_eval_sound",
+    "EvalTransferApi.et_eval_alarms",
+    "EvalTransferCompCertBridge.bridge_wrap_int_signed",
+    "EvalTransferCompCertBridge.bridge_wrap_int_unsigned",
+    "EvalTransferCompCertBridge.bridge_signed_add",
+    "EvalTransferCompCertBridge.bridge_signed_div",
+    "EvalTransferCompCertBridge.bridge_switch_signed",
+    "EvalTransferCompCertBridge.bridge_switch_unsigned",
+    "EvalTransferCompCertBridge.bridge_select_switch_case",
+    "EvalTransferCompCertBridge.bridge_bitfield_normalize_unsigned",
+    "NegativeWitnesses.refute_buggy_eq_bitfield_trunc",
+    "NegativeWitnesses.fixed_eq_bitfield_trunc",
+    "NegativeWitnesses.refute_buggy_asm_written_formal",
+    "NegativeWitnesses.fixed_asm_written_formal",
+    "NegativeWitnesses.trap_volatile_record_reduction",
+    "NegativeWitnesses.trap_narrow_cast_backward",
+    "NegativeWitnesses.trap_unconverted_case"
+  ],
+  "stdlib_reals_only_theorems": [
+    "EvalTransferCompCertBridge.bridge_cmp_lt",
+    "EvalTransferCompCertBridge.bridge_cmp_eq",
+    "EvalTransferCompCertBridge.bridge_clight_add",
+    "EvalTransferCompCertBridge.bridge_clight_lt",
+    "EvalTransferCompCertBridge.bridge_clight_cast_uchar",
+    "EvalTransferCompCertBridge.bridge_bitfield_store_u3",
+    "EvalTransferCompCertBridge.bridge_assign_loc_partial_overlap",
+    "EvalTransferCompCertBridge.bridge_deref_loc_det",
+    "NegativeWitnesses.refute_buggy_f2u128_overflow",
+    "NegativeWitnesses.fixed_f2u128_overflow"
+  ],
+  "stdlib_reals_and_compcert_theorems": [],
+  "theorem_count": 40,
+  "lemma_count": 148,
+  "total_proved_statements": 188,
+  "theorems_by_file": {
+    "ValuationTypes.v": 1,
+    "ForwardEval.v": 1,
+    "BackwardEval.v": 4,
+    "TransferStmt.v": 6,
+    "EvalTransferApi.v": 3,
+    "EvalTransferCompCertBridge.v": 16,
+    "NegativeWitnesses.v": 9,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "ValuationTypes.v": 26,
+    "ForwardEval.v": 66,
+    "BackwardEval.v": 17,
+    "TransferStmt.v": 22,
+    "EvalTransferApi.v": 6,
+    "EvalTransferCompCertBridge.v": 5,
+    "NegativeWitnesses.v": 6,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 4694,
+  "rocq_loc_by_file": {
+    "ValuationTypes.v": 650,
+    "ForwardEval.v": 1319,
+    "BackwardEval.v": 609,
+    "TransferStmt.v": 859,
+    "EvalTransferApi.v": 393,
+    "EvalTransferCompCertBridge.v": 291,
+    "NegativeWitnesses.v": 325,
+    "Extract.v": 248
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "float_shim.ml": 361,
+    "float_shim_stubs.c": 125,
+    "extracted/eval_transfer_core_rocq.ml": 2293,
+    "extracted/eval_transfer_core_rocq.mli": 548
+  },
+  "negative_witnesses": {
+    "bug_eq_bitfield_trunc": "refuted",
+    "bug_asm_written_formal": "refuted",
+    "bug_f2u128_overflow": "refuted"
+  },
+  "design_trap_theorems": [
+    "trap_volatile_record_reduction",
+    "trap_narrow_cast_backward",
+    "trap_unconverted_case"
+  ],
+  "negative_witness_details": {
+    "bug_eq_bitfield_trunc": {
+      "diff_report_id": "bug_eq_bitfield_trunc",
+      "refutations": [
+        "refute_buggy_eq_bitfield_trunc"
+      ],
+      "fixed_theorems": [
+        "fixed_eq_bitfield_trunc"
+      ]
+    },
+    "bug_asm_written_formal": {
+      "diff_report_id": "bug_asm_written_formal",
+      "refutations": [
+        "refute_buggy_asm_written_formal"
+      ],
+      "fixed_theorems": [
+        "fixed_asm_written_formal"
+      ]
+    },
+    "bug_f2u128_overflow": {
+      "diff_report_id": "bug_f2u128_overflow",
+      "refutations": [
+        "refute_buggy_f2u128_overflow"
+      ],
+      "fixed_theorems": [
+        "fixed_f2u128_overflow"
+      ]
+    }
+  },
+  "precondition_witnesses": {},
+  "diff_report": {
+    "status": "passed",
+    "frama_c_version": "34.0~beta (Selenium)",
+    "known_bug_ids": [
+      "bug_asm_written_formal",
+      "bug_eq_bitfield_trunc",
+      "bug_f2u128_overflow"
+    ],
+    "documented_precondition_ids": []
+  },
+  "clight_bridge": {
+    "mode": "upstream_coq_compcert_3_18_clight_cop",
+    "upstream_reference": "coq-compcert 3.18 (compcert.cfrontend.Clight, Cop, Ctypes; compcert.common.Memory, Values, AST; compcert.lib.Integers, Zbits)",
+    "bridge_theorem_count": 16,
+    "bridge_lemma_count": 5,
+    "exec_stmt_theorems": [],
+    "eval_funcall_theorems": [],
+    "eval_expr_theorem_count": 3,
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [
+      "IvalVerified",
+      "FvalVerified",
+      "OffsetmapVerified",
+      "CvalueVerified",
+      "ModelVerified",
+      "EngineVerified"
+    ],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_files": [
+    "extracted/eval_transfer_core_rocq.ml",
+    "extracted/eval_transfer_core_rocq.mli",
+    "zarith_shim.ml",
+    "float_shim.ml",
+    "float_shim_stubs.c"
+  ]
+}
