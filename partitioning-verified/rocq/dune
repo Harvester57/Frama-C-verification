@@ -1,0 +1,3 @@
+(rocq.theory
+ (name PartitioningVerified)
+ (theories Stdlib Flocq compcert IvalVerified FvalVerified OffsetmapVerified CvalueVerified ModelVerified EngineVerified))
