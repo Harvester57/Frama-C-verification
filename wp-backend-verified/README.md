@@ -1,0 +1,137 @@
+# wp-backend-verified: `WpBackend_core` (Stage 42)
+
+Rocq 9.2 + CompCert 3.18 (Track B) verification of the back end of the WP
+plugin of Frama-C 35.0~~dev (Bromine, commit `438c6df4c2`,
+`plugins/wp/src/`):
+
+- the remaining tacticals and how proof scripts select the step they
+  work on;
+- the Why3 back end (overload names, built-in theories, triggers,
+  floating constants under `-wp-model real`);
+- the proof pipeline (multi-behavior status, session scripts, prover
+  cache, `assigns` frame, status trust, which is how WP consumes Eva
+  outside `-wp-model eva`);
+- the CFG facts WP relies on (`asm goto` reachability, termination of
+  `goto` cycles, global initializers and constructors).
+
+The plan is [../docs/PLAN_WP_BACKEND_VERIFIED.md](../docs/PLAN_WP_BACKEND_VERIFIED.md);
+the trusted base is [TCB_AUDIT.md](./TCB_AUDIT.md).
+
+## Results
+
+- Tacticals: local soundness (`local_sound`: a counter-model of the goal
+  is a counter-model of a sub-goal) of every modeled tactical on nested
+  sequents, completeness of the fixed `forall`/`if` split, and agreement
+  of the fixed top-level step lookup with upstream on top-level steps.
+  The upstream any-depth lookup is refuted for rewrite, absurd and
+  contrapose (#299).
+- Why3: fixed overload names are injective and every call resolves to
+  its own definition (#301); qualified imports never clash (#302); fixed
+  triggers are total on scoped triggers and use only bound variables and
+  `map.Map.{get,set}` (#303, #304); the C99 hexadecimal parser returns
+  the exact value of every hexadecimal constant (#305).
+- Pipeline: a property is Valid only when every selected behavior has a
+  valid goal (#306); a malformed script falls back instead of crashing
+  (#307); a cached Valid result is reused only within the current limits;
+  writes outside `assigns` keep the pre-state.
+- CFG: dead code under the fixed CFG is unreachable on every path,
+  `asm goto` targets included (#308); the fixed termination check
+  rejects every reachable cycle (#309); the fixed initializer hypothesis
+  drops globals written by constructors (#310).
+- CompCert 3.18 bridge: model integer operations and `TacShift` /
+  `TacBittest` agree with `Int.and` / `shru` / `modu` / `testbit` and
+  `Cop.sem_and`; array updates agree with `Mem.store` / `Mem.load`; the
+  `goto` cycle of #309 diverges in Clight small-step (`forever`) and a
+  loop in ClightBigstep (`execinf_stmt`).
+- 121 theorems, 117 lemmas (238 proved statements), 0 `Admitted`, 0
+  custom axioms, 0 build warnings; 47 extracted operations (32 verified,
+  15 `_upstream`).
+- Differential suite: 5/5 parts, 12/12 live defects reproduced, 0
+  soundness disagreements and 0 upstream-model / live mismatches on the
+  seeded programs, 0 disagreements of the in-process probe, every
+  mutant caught, 47/47 operations exercised.
+
+## Rocq development
+
+| File | Content |
+|---|---|
+| [rocq/WbSequent.v](./rocq/WbSequent.v) | nested sequents, semantics, `refutes`, `local_sound`, step ids |
+| [rocq/WbTactics.v](./rocq/WbTactics.v) | rewrite / absurd / contrapose (any depth vs top level), choice, cut, clear, split branch, `forall`/`if` split |
+| [rocq/WbTacticsInt.v](./rocq/WbTacticsInt.v) | `TacBitwised`, `TacShift`, `TacModMask`, `TacBittest`, `TacArray` |
+| [rocq/WbWhy3Export.v](./rocq/WbWhy3Export.v) | overload names, theory import, triggers, `Cfloat` literal parser |
+| [rocq/WbProofStatus.v](./rocq/WbProofStatus.v) | multi-behavior status, JSON parser, session scripts |
+| [rocq/WbCfg.v](./rocq/WbCfg.v) | CFG with `asm goto`, reachability, termination, constructors |
+| [rocq/WbPipeline.v](./rocq/WbPipeline.v) | prover cache, `assigns` frame and havoc, status trust |
+| [rocq/NegativeWitnesses.v](./rocq/NegativeWitnesses.v) | refutation / fixed pairs for the 12 live defects and one candidate |
+| [rocq/WpBackendApi.v](./rocq/WpBackendApi.v) | 47 extracted operations and their specifications |
+| [rocq/WpBackendCompCertBridge.v](./rocq/WpBackendCompCertBridge.v) | CompCert 3.18 bridge (`Integers`, `Cop`, `Memory`, `Clight`, `ClightBigstep`) |
+| [rocq/Extract.v](./rocq/Extract.v) | 121-theorem assumption audit and OCaml extraction |
+
+## Confirmed defects
+
+| Issue | Defect id | Class | Summary |
+|---|---|---|---|
+| #299 | `tac_nested_step_global` | soundness | a script applies `Wp.rewrite` / `Wp.absurd` / `Wp.contrapose` to a hypothesis nested in a branch as if it were global; a false `ensures` is proved |
+| #300 | `tac_split_forall_if` | precision | `Wp.split` on `forall x. (c ? p : q)` re-binds `x` with `exists`; provable goals become unprovable |
+| #301 | `logic_overload_collision` | soundness | overloads `f(integer)`, `f(real)` exported as `f_1_`, `f_2_` collide with a user `f_1_` |
+| #302 | `why3_builtin_theory_clash` | crash | `\max` on integers and reals in one goal: `Symbol Antisymm is already defined` |
+| #303 | `why3_trigger_set_typo` | crash | a trigger on an array update exports `mapMap.set` |
+| #304 | `why3_trigger_unbound_var` | crash | a trigger on a variable removed by simplification: `Unbound variable` |
+| #305 | `cfloat_hex_literal` | soundness | `-wp-model real` reads `0x1.8p1f` as 0; `ensures \result == 0.0` proved for `return 0x1.8p1f` |
+| #306 | `multi_behavior_shared_proof` | soundness | `for A, B:` assertion or invariant Valid while the goal of `B` is not proved |
+| #307 | `session_script_json_crash` | crash | a malformed session script aborts Frama-C (`Fclib.Json.Error`) |
+| #308 | `cfg_asm_goto_edges` | soundness | code reached only through `asm goto` is dead for WP; `assert \false` Valid (kernel root cause) |
+| #309 | `cfg_goto_cycle_terminates` | soundness | a backward `goto` cycle: `terminates \true` Valid while the function never returns |
+| #310 | `cfg_init_constructor` | soundness | `main` assumes the initializer of a global a constructor overwrites |
+
+Reproducers, controls and execution witnesses are in [diff/live/](./diff/live/);
+their commands and expected outcomes are in
+[diff/live/manifest.json](./diff/live/manifest.json). The candidate
+`bitwised_mask_wrap` (63-bit mask wrap in `TacBitwised`) loses precision
+only and is not filed.
+
+## Running
+
+Rocq gates (offline, no bind mounts):
+
+```powershell
+docker build -t wp-backend-rocq:local -f wp-backend-verified/docker/Dockerfile.rocq wp-backend-verified/docker
+```
+
+then copy the repository into a `--network=none` container
+(`docker create` + `docker cp` + `docker start -a`) and run
+`bash wp-backend-verified/rocq/verify.sh`; it writes
+[rocq/rocq_report.json](./rocq/rocq_report.json). For proof iteration use
+`.\tools\rocq_dev.ps1 check wp-backend <File.v>`.
+
+Differential suite: run `bash wp-backend-verified/diff/run_diff.sh` the
+same way inside `framac-dropin-src:local`.
+
+Host QA:
+
+```powershell
+python -m pytest wp-backend-verified/tests -n 0 -q
+```
+
+Set `FRAMAC_DOCKER_TESTS=1` to also replay both runs offline in Docker.
+
+## Differential suite
+
+[diff/run_diff.sh](./diff/run_diff.sh) runs offline in
+`framac-dropin-src:local` and writes [diff/diff_report.json](./diff/diff_report.json)
+(seed 42, 5/5 parts passed):
+
+| Part | Content | Result |
+|---|---|---|
+| A | C99 oracle: exact values of 40 hexadecimal and decimal constants, `uint32` shift / quotient / remainder / mask / bit identities; gcc/clang x -O0/-O2 plus ASan+UBSan | 460 lines, byte-identical, sanitizers clean |
+| B | live reproducers and controls with gcc ASan+UBSan and clang `-O2` witnesses | 12/12 defects reproduced, every control correct |
+| C | 34 seeded variations of the reproducers (hex literals, behaviors, `asm goto`, `goto` cycles, constructors, overloads): live `frama-c -wp` vs execution vs model | 38 verdicts, 0 soundness disagreements, 0 upstream-model / live mismatches, 18 programs where live WP is unsound |
+| D | OCaml probe loaded into live WP: step ids of `Conditions.index`, `Cfloat.code_lit`, `LogicUsage.get_name` | 21 programs, 97 steps, 650 literals, 28 names, 0 disagreements with the `_upstream` model |
+| E | native harness over the extracted module: oracle replay, defect witnesses, seeded sweeps, mutants | 12/12 witnesses, 18/18 mutants caught, 47/47 operations exercised |
+
+## Limits
+
+See [TCB_AUDIT.md](./TCB_AUDIT.md), section 3: the sequent model is a
+finite-domain fragment; Why3 and the SMT provers are trusted; the
+pipeline models are soundness-only; the termination check is
+conservative; the CFG model is per function.

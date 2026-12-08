@@ -1,0 +1,570 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates": [
+    "clean_build",
+    "source_hygiene",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 10.729,
+  "wp_backend_build_warning_count": 0,
+  "admitted_count": 0,
+  "section_scoped_declarations": 0,
+  "zero_custom_axioms": true,
+  "zero_compcert_parameters_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "zero_rdefinitions_extracted": true,
+  "zero_classical_extracted": true,
+  "shim_identical_to_fval": true,
+  "shim_sha256": {
+    "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  },
+  "extraction_identical_to_committed": true,
+  "extracted_sha256": {
+    "extracted/wp_backend_core_rocq.ml": "9511d4e211fbb18f86b02b3b4908c2f27ad23df12051cf4fa6e6b7902e5f920c",
+    "extracted/wp_backend_core_rocq.mli": "4b3688477b857aab3c08f12c8bcaca62e6d088b6303bdeb5f600454c8fa2b41e"
+  },
+  "exported_operations_count": 47,
+  "verified_operations_count": 32,
+  "upstream_operations_count": 15,
+  "assumptions_checked": 121,
+  "closed_under_global_context_count": 117,
+  "stdlib_reals_only_count": 1,
+  "stdlib_reals_and_compcert_count": 3,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "upstream_compcert_parameters": [
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem"
+  ],
+  "unexpected_axioms": [],
+  "assumption_file_max_class": {
+    "WbSequent.v": "closed",
+    "WbTactics.v": "closed",
+    "WbTacticsInt.v": "closed",
+    "WbWhy3Export.v": "closed",
+    "WbProofStatus.v": "closed",
+    "WbCfg.v": "closed",
+    "WbPipeline.v": "closed",
+    "NegativeWitnesses.v": "closed",
+    "WpBackendApi.v": "closed",
+    "WpBackendCompCertBridge.v": "reals_compcert"
+  },
+  "assumption_class_counts_by_file": {
+    "WbSequent.v": {
+      "closed": 1,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WbTactics.v": {
+      "closed": 15,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WbTacticsInt.v": {
+      "closed": 7,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WbWhy3Export.v": {
+      "closed": 10,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WbProofStatus.v": {
+      "closed": 6,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WbCfg.v": {
+      "closed": 5,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WbPipeline.v": {
+      "closed": 8,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "NegativeWitnesses.v": {
+      "closed": 27,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WpBackendApi.v": {
+      "closed": 28,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WpBackendCompCertBridge.v": {
+      "closed": 10,
+      "reals": 1,
+      "reals_compcert": 3
+    }
+  },
+  "closed_under_global_context_theorems": [
+    "WbSequent.local_sound_tactical_sound",
+    "WbTactics.tac_rewrite_local_sound",
+    "WbTactics.tac_absurd_local_sound",
+    "WbTactics.tac_contrapose_local_sound",
+    "WbTactics.tac_absurd_goal_local_sound",
+    "WbTactics.tac_choice_local_sound",
+    "WbTactics.tac_rewrite_agrees_top",
+    "WbTactics.tac_absurd_agrees_top",
+    "WbTactics.tac_contrapose_agrees_top",
+    "WbTactics.tac_split_branch_local_sound",
+    "WbTactics.tac_cut_local_sound",
+    "WbTactics.tac_cut_cases_local_sound",
+    "WbTactics.tac_clear_local_sound",
+    "WbTactics.tac_split_forall_if_local_sound",
+    "WbTactics.tac_split_forall_if_upstream_local_sound_ne",
+    "WbTactics.tac_split_forall_if_complete",
+    "WbTacticsInt.tac_bittest_local_sound",
+    "WbTacticsInt.tac_bitwised_local_sound",
+    "WbTacticsInt.tac_bitwised_upstream_local_sound",
+    "WbTacticsInt.bitwised_mask_wraps",
+    "WbTacticsInt.tac_shift_local_sound",
+    "WbTacticsInt.tac_modmask_local_sound",
+    "WbTacticsInt.tac_array_local_sound",
+    "WbWhy3Export.print_fixed_inj",
+    "WbWhy3Export.import_fixed_total",
+    "WbWhy3Export.export_triggers_fixed_total",
+    "WbWhy3Export.export_triggers_fixed_scoped",
+    "WbWhy3Export.print_fixed_names_distinct",
+    "WbWhy3Export.export_call_fixed_spec",
+    "WbWhy3Export.parse_hex_spec",
+    "WbWhy3Export.parse_fixed_hex_spec",
+    "WbWhy3Export.parse_upstream_hex_lit",
+    "WbWhy3Export.parse_fixed_hex_lit",
+    "WbProofStatus.status_fixed_sound",
+    "WbProofStatus.status_fixed_complete",
+    "WbProofStatus.status_fixed_single",
+    "WbProofStatus.load_fixed_total",
+    "WbProofStatus.load_fixed_agrees",
+    "WbProofStatus.load_fixed_agrees_total",
+    "WbCfg.succ_upstream_agrees",
+    "WbCfg.reachable_sound",
+    "WbCfg.dead_fixed_sound",
+    "WbCfg.terminates_fixed_sound",
+    "WbCfg.init_hyp_fixed_sound",
+    "WbPipeline.get_result_valid_sound",
+    "WbPipeline.promote_timeout_retry",
+    "WbPipeline.promote_invalid_rerun",
+    "WbPipeline.assigns_frame",
+    "WbPipeline.call_havoc_sound",
+    "WbPipeline.havoc_any_sound",
+    "WbPipeline.final_valid_sound",
+    "WbPipeline.dead_by_assert_false_sound",
+    "NegativeWitnesses.refute_buggy_tac_nested_step_global_rewrite",
+    "NegativeWitnesses.refute_buggy_tac_nested_step_global_absurd",
+    "NegativeWitnesses.refute_buggy_tac_nested_step_global_contrapose",
+    "NegativeWitnesses.fixed_tac_nested_step_global_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_tac_split_forall_if",
+    "NegativeWitnesses.fixed_tac_split_forall_if_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_logic_overload_collision",
+    "NegativeWitnesses.fixed_logic_overload_collision_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_why3_builtin_theory_clash",
+    "NegativeWitnesses.fixed_why3_builtin_theory_clash_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_why3_trigger_set_typo",
+    "NegativeWitnesses.fixed_why3_trigger_set_typo_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_why3_trigger_unbound_var",
+    "NegativeWitnesses.fixed_why3_trigger_unbound_var_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_cfloat_hex_literal",
+    "NegativeWitnesses.fixed_cfloat_hex_literal_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_multi_behavior_shared_proof",
+    "NegativeWitnesses.fixed_multi_behavior_shared_proof_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_session_script_json_crash",
+    "NegativeWitnesses.fixed_session_script_json_crash_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_cfg_asm_goto_edges",
+    "NegativeWitnesses.fixed_cfg_asm_goto_edges_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_cfg_goto_cycle_terminates",
+    "NegativeWitnesses.fixed_cfg_goto_cycle_terminates_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_cfg_init_constructor",
+    "NegativeWitnesses.fixed_cfg_init_constructor_satisfies_spec",
+    "NegativeWitnesses.companion_bitwised_mask_wrap_sound",
+    "WpBackendApi.api_refutes_spec",
+    "WpBackendApi.api_tac_rewrite_spec",
+    "WpBackendApi.api_tac_absurd_spec",
+    "WpBackendApi.api_tac_contrapose_spec",
+    "WpBackendApi.api_tac_split_forall_if_spec",
+    "WpBackendApi.api_tac_bitwised_spec",
+    "WpBackendApi.api_tac_shift_spec",
+    "WpBackendApi.api_tac_modmask_spec",
+    "WpBackendApi.api_tac_bittest_spec",
+    "WpBackendApi.api_tac_array_spec",
+    "WpBackendApi.api_tac_cut_spec",
+    "WpBackendApi.api_tac_clear_spec",
+    "WpBackendApi.api_tac_choice_spec",
+    "WpBackendApi.api_tac_split_branch_spec",
+    "WpBackendApi.api_tac_absurd_goal_spec",
+    "WpBackendApi.api_why3_name_spec",
+    "WpBackendApi.api_export_call_spec",
+    "WpBackendApi.api_import_spec",
+    "WpBackendApi.api_export_triggers_spec",
+    "WpBackendApi.api_parse_literal_spec",
+    "WpBackendApi.api_status_spec",
+    "WpBackendApi.api_load_script_spec",
+    "WpBackendApi.api_parse_json_spec",
+    "WpBackendApi.api_dead_spec",
+    "WpBackendApi.api_terminates_spec",
+    "WpBackendApi.api_init_hyp_spec",
+    "WpBackendApi.api_cache_get_spec",
+    "WpBackendApi.api_assigns_ok_spec",
+    "WpBackendCompCertBridge.bridge_and",
+    "WpBackendCompCertBridge.bridge_teval_land",
+    "WpBackendCompCertBridge.bridge_shru",
+    "WpBackendCompCertBridge.bridge_tac_shift_lsr",
+    "WpBackendCompCertBridge.bridge_modu_pow2",
+    "WpBackendCompCertBridge.bridge_testbit",
+    "WpBackendCompCertBridge.bridge_feval_bit",
+    "WpBackendCompCertBridge.bridge_sem_and",
+    "WpBackendCompCertBridge.bridge_val_and",
+    "WpBackendCompCertBridge.bridge_goto_spin_cfg"
+  ],
+  "stdlib_reals_only_theorems": [
+    "WpBackendCompCertBridge.bridge_array_store"
+  ],
+  "stdlib_reals_and_compcert_theorems": [
+    "WpBackendCompCertBridge.bridge_goto_step",
+    "WpBackendCompCertBridge.bridge_goto_spin_forever",
+    "WpBackendCompCertBridge.bridge_loop_execinf"
+  ],
+  "theorem_count": 121,
+  "lemma_count": 117,
+  "total_proved_statements": 238,
+  "theorems_by_file": {
+    "WbSequent.v": 1,
+    "WbTactics.v": 15,
+    "WbTacticsInt.v": 7,
+    "WbWhy3Export.v": 10,
+    "WbProofStatus.v": 6,
+    "WbCfg.v": 5,
+    "WbPipeline.v": 8,
+    "NegativeWitnesses.v": 27,
+    "WpBackendApi.v": 28,
+    "WpBackendCompCertBridge.v": 14,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "WbSequent.v": 25,
+    "WbTactics.v": 11,
+    "WbTacticsInt.v": 14,
+    "WbWhy3Export.v": 21,
+    "WbProofStatus.v": 8,
+    "WbCfg.v": 19,
+    "WbPipeline.v": 3,
+    "NegativeWitnesses.v": 11,
+    "WpBackendApi.v": 3,
+    "WpBackendCompCertBridge.v": 2,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 4354,
+  "rocq_loc_by_file": {
+    "WbSequent.v": 721,
+    "WbTactics.v": 423,
+    "WbTacticsInt.v": 379,
+    "WbWhy3Export.v": 753,
+    "WbProofStatus.v": 280,
+    "WbCfg.v": 314,
+    "WbPipeline.v": 207,
+    "NegativeWitnesses.v": 358,
+    "WpBackendApi.v": 382,
+    "WpBackendCompCertBridge.v": 203,
+    "Extract.v": 334
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "extracted/wp_backend_core_rocq.ml": 4774,
+    "extracted/wp_backend_core_rocq.mli": 743
+  },
+  "negative_witness_classes": {
+    "bug": "defect confirmed on live Frama-C by the differential probe",
+    "design": "design assumption or latent defect, proved on the model only, not shown reachable",
+    "precond": "documented precondition (guard of the source), total answer of the model",
+    "cand": "rejected candidate"
+  },
+  "negative_witness_count": 13,
+  "negative_witness_ids_by_class": {
+    "bug": [
+      "bug_cfg_asm_goto_edges",
+      "bug_cfg_goto_cycle_terminates",
+      "bug_cfg_init_constructor",
+      "bug_cfloat_hex_literal",
+      "bug_logic_overload_collision",
+      "bug_multi_behavior_shared_proof",
+      "bug_session_script_json_crash",
+      "bug_tac_nested_step_global",
+      "bug_tac_split_forall_if",
+      "bug_why3_builtin_theory_clash",
+      "bug_why3_trigger_set_typo",
+      "bug_why3_trigger_unbound_var"
+    ],
+    "design": [],
+    "precond": [],
+    "cand": [
+      "cand_bitwised_mask_wrap"
+    ]
+  },
+  "negative_witnesses": [
+    {
+      "id": "bug_tac_nested_step_global",
+      "stem": "tac_nested_step_global",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/TacRewrite.ml:21-55,plugins/wp/src/TacChoice.ml:55-93,plugins/wp/src/Conditions.ml:1778-1805,plugins/wp/src/ProofScript.ml:49-55,plugins/wp/src/Tactical.ml:425-437",
+      "diff_report_id": "bug_tac_nested_step_global",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_tac_nested_step_global_rewrite",
+        "refute_buggy_tac_nested_step_global_absurd",
+        "refute_buggy_tac_nested_step_global_contrapose"
+      ],
+      "fixed_theorems": [
+        "fixed_tac_nested_step_global_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_tac_split_forall_if",
+      "stem": "tac_split_forall_if",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/TacSplit.ml:311-332",
+      "diff_report_id": "bug_tac_split_forall_if",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_tac_split_forall_if"
+      ],
+      "fixed_theorems": [
+        "fixed_tac_split_forall_if_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_logic_overload_collision",
+      "stem": "logic_overload_collision",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/LogicUsage.ml:137-155",
+      "diff_report_id": "bug_logic_overload_collision",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_logic_overload_collision"
+      ],
+      "fixed_theorems": [
+        "fixed_logic_overload_collision_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_why3_builtin_theory_clash",
+      "stem": "why3_builtin_theory_clash",
+      "classification": "bug",
+      "upstream_lines": "src/libraries/qed/symbol.ml,plugins/wp/src/ExportWhy3.ml,plugins/wp/src/LogicBuiltins.ml",
+      "diff_report_id": "bug_why3_builtin_theory_clash",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_why3_builtin_theory_clash"
+      ],
+      "fixed_theorems": [
+        "fixed_why3_builtin_theory_clash_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_why3_trigger_set_typo",
+      "stem": "why3_trigger_set_typo",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/ExportWhy3.ml:198",
+      "diff_report_id": "bug_why3_trigger_set_typo",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_why3_trigger_set_typo"
+      ],
+      "fixed_theorems": [
+        "fixed_why3_trigger_set_typo_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_why3_trigger_unbound_var",
+      "stem": "why3_trigger_unbound_var",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/ExportWhy3.ml:186-193,plugins/wp/src/LogicCompiler.ml:432-437",
+      "diff_report_id": "bug_why3_trigger_unbound_var",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_why3_trigger_unbound_var"
+      ],
+      "fixed_theorems": [
+        "fixed_why3_trigger_unbound_var_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_cfloat_hex_literal",
+      "stem": "cfloat_hex_literal",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/Cfloat.ml:133-176",
+      "diff_report_id": "bug_cfloat_hex_literal",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_cfloat_hex_literal"
+      ],
+      "fixed_theorems": [
+        "fixed_cfloat_hex_literal_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_multi_behavior_shared_proof",
+      "stem": "multi_behavior_shared_proof",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/wpPropId.ml:1127-1151,plugins/wp/src/wpo.ml:636-697,plugins/wp/src/cfgCalculus.ml:52-62,plugins/wp/src/cfgWP.ml:1589-1625",
+      "diff_report_id": "bug_multi_behavior_shared_proof",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_multi_behavior_shared_proof"
+      ],
+      "fixed_theorems": [
+        "fixed_multi_behavior_shared_proof_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_session_script_json_crash",
+      "stem": "session_script_json_crash",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/ProofSession.ml:62-66,plugins/wp/src/ProverScript.ml:541,plugins/wp/src/ProverScript.ml:647",
+      "diff_report_id": "bug_session_script_json_crash",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_session_script_json_crash"
+      ],
+      "fixed_theorems": [
+        "fixed_session_script_json_crash_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_cfg_asm_goto_edges",
+      "stem": "cfg_asm_goto_edges",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/analysis/interpreted_automata.ml:796-805,plugins/wp/src/cfgInfos.ml:47-51,plugins/wp/src/cfgInfos.ml:465-477",
+      "diff_report_id": "bug_cfg_asm_goto_edges",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_cfg_asm_goto_edges"
+      ],
+      "fixed_theorems": [
+        "fixed_cfg_asm_goto_edges_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_cfg_goto_cycle_terminates",
+      "stem": "cfg_goto_cycle_terminates",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/cfgInfos.ml:540-544,plugins/wp/src/cfgInfos.ml:297",
+      "diff_report_id": "bug_cfg_goto_cycle_terminates",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_cfg_goto_cycle_terminates"
+      ],
+      "fixed_theorems": [
+        "fixed_cfg_goto_cycle_terminates_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_cfg_init_constructor",
+      "stem": "cfg_init_constructor",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/cfgInit.ml:30-42",
+      "diff_report_id": "bug_cfg_init_constructor",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_cfg_init_constructor"
+      ],
+      "fixed_theorems": [
+        "fixed_cfg_init_constructor_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "cand_bitwised_mask_wrap",
+      "stem": "bitwised_mask_wrap",
+      "classification": "cand",
+      "upstream_lines": "plugins/wp/src/TacBitwised.ml",
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "refutations": [],
+      "fixed_theorems": [],
+      "companions": [
+        "companion_bitwised_mask_wrap_sound"
+      ]
+    }
+  ],
+  "diff_report": {
+    "present": true,
+    "path": "../diff/diff_report.json",
+    "status": "passed",
+    "confirmed_live_ids": [
+      "bug_cfg_asm_goto_edges",
+      "bug_cfg_goto_cycle_terminates",
+      "bug_cfg_init_constructor",
+      "bug_cfloat_hex_literal",
+      "bug_logic_overload_collision",
+      "bug_multi_behavior_shared_proof",
+      "bug_session_script_json_crash",
+      "bug_tac_nested_step_global",
+      "bug_tac_split_forall_if",
+      "bug_why3_builtin_theory_clash",
+      "bug_why3_trigger_set_typo",
+      "bug_why3_trigger_unbound_var"
+    ]
+  },
+  "notes": [],
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_wp_backend",
+    "upstream_reference": "coq-compcert 3.18 (compcert.lib.Integers, compcert.common.{Values,Memory,Events,Smallstep}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})",
+    "bridge_theorem_count": 14,
+    "bridge_lemma_count": 2,
+    "closed_count": 10,
+    "stdlib_reals_only_count": 1,
+    "stdlib_reals_and_compcert_count": 3,
+    "compcert_parameter_theorems": [
+      "WpBackendCompCertBridge.bridge_goto_step",
+      "WpBackendCompCertBridge.bridge_goto_spin_forever",
+      "WpBackendCompCertBridge.bridge_loop_execinf"
+    ],
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_files": [
+    "extracted/wp_backend_core_rocq.ml",
+    "extracted/wp_backend_core_rocq.mli",
+    "zarith_shim.ml"
+  ]
+}
