@@ -1,0 +1,295 @@
+diff --git a/plugins/eva/src/domains/taint_domain.ml b/plugins/eva/src/domains/taint_domain.ml
+index 96a3b3a6f6..b77f51a8f4 100644
+--- a/plugins/eva/src/domains/taint_domain.ml
++++ b/plugins/eva/src/domains/taint_domain.ml
+@@ -807,6 +807,16 @@ end
+ 
+ include Domain
+ 
++(* Engine drop-in (#48): the sids of the tainted assume statements of each
++   namespace, queried by the trace partitioning. *)
++let () =
++  let sids set = List.map (fun s -> s.sid) (Stmt.Set.elements set) in
++  Engine_taint_hooks.register_assume_probe key (function
++      | `Top -> []
++      | `Value map ->
++        LatticeMultiTaint.TaintNamespace.fold
++          (fun _ taint acc -> sids taint.assume_stmts :: acc) map [])
++
+ (* Registers the domain. *)
+ let registered =
+   let name = "taint"
+@@ -1104,6 +1114,8 @@ module TaintLogic = struct
+           Printer.pp_term term;
+         state_map
+       | Some (under, over) ->
++        (* Engine drop-in (#34): Mem_exec must know the bases written here. *)
++        Engine_taint_hooks.record_logic_written (Memory_zone.get_bases over);
+         if not (Memory_zone.equal under over)
+         then
+           Self.warning ~wkey ~current:true ~once:true
+diff --git a/plugins/eva/src/dune b/plugins/eva/src/dune
+index afb801476c..94c54821be 100644
+--- a/plugins/eva/src/dune
++++ b/plugins/eva/src/dune
+@@ -40,7 +40,7 @@
+  (optional)
+  (public_name frama-c-eva.core)
+  (flags -open Frama_c_kernel :standard)
+- (libraries frama-c.kernel)
++ (libraries frama-c.kernel frama-c.verified_engine_cores)
+  (instrumentation (backend landmarks))
+  (instrumentation (backend bisect_ppx))
+  (preprocess (pps ppx_deriving.eq ppx_deriving.ord frama-c.ppx_z_literals)))
+diff --git a/plugins/eva/src/engine/mem_exec.ml b/plugins/eva/src/engine/mem_exec.ml
+index 704b45b6d4..5aa3883643 100644
+--- a/plugins/eva/src/engine/mem_exec.ml
++++ b/plugins/eva/src/engine/mem_exec.ml
+@@ -156,6 +156,16 @@ module Make
+           else
+             Base.Hptset.union input_bases output_bases
+         in
++        (* Engine drop-in (#34): the bases whose taint ACSL annotations
++           wrote during the call are both cache-key and output bases. *)
++        let logic_written =
++          match Engine_taint_hooks.logic_written kf with
++          | Base.SetLattice.Top -> raise TooImprecise
++          | Base.SetLattice.Set s -> s
++        in
++        let input_bases =
++          Engine_taint_hooks.extend_bases input_bases logic_written
++        in
+         let input_bases =
+           expand_inputs_with_relations 2 kf input_bases input_state
+         in
+@@ -171,6 +181,9 @@ module Make
+           then Base.Hptset.union input_bases output_bases
+           else input_bases
+         in
++        let all_output_bases =
++          Engine_taint_hooks.extend_bases all_output_bases logic_written
++        in
+         (* Adds the fake varinfo used for the result of [kf] to the
+            output_bases. *)
+         let return_varinfo = Library_functions.get_retres_vi kf in
+@@ -253,6 +266,8 @@ module Make
+       None
+     | Result_found (outputs, i) ->
+       Statistics.(incr memexec_hits) kf;
++      (* Engine drop-in (#34): the reused call writes the same bases. *)
++      Engine_taint_hooks.record_logic_written (Engine_taint_hooks.logic_written kf);
+       let call_result = outputs in
+       Some (call_result, i)
+ 
+diff --git a/plugins/eva/src/partitioning/partition.ml b/plugins/eva/src/partitioning/partition.ml
+index cef5814ac7..f4fd8b87a4 100644
+--- a/plugins/eva/src/partitioning/partition.ml
++++ b/plugins/eva/src/partitioning/partition.ml
+@@ -813,6 +813,15 @@ struct
+     | [] | [_] -> p
+     | e :: tl -> aux [] e tl
+ 
++  (* Engine drop-in (#48): joins all states into one, under the empty key
++     with the loop unrolling counters of the first state. *)
++  let join_all (p : t) : t =
++    match p with
++    | [] -> p
++    | (key, state) :: tl ->
++      let join acc (_, s) = Abstract.Dom.join acc s in
++      [ { Key.empty with loops = key.loops }, List.fold_left join state tl ]
++
+   let filter_map (f: key -> state -> state option) : t -> t =
+     List.filter_map (fun (key, s) -> Option.map (fun s' -> key, s') (f key s))
+ end
+diff --git a/plugins/eva/src/partitioning/partition.mli b/plugins/eva/src/partitioning/partition.mli
+index ffc6939495..cc77d9c9f7 100644
+--- a/plugins/eva/src/partitioning/partition.mli
++++ b/plugins/eva/src/partitioning/partition.mli
+@@ -237,4 +237,7 @@ sig
+   val filter_map: (key -> state -> state option) -> t -> t
+ 
+   val join_duplicate_keys: t -> t
++
++  (** Engine drop-in (#48): joins all the states of a flow into one. *)
++  val join_all: t -> t
+ end
+diff --git a/plugins/eva/src/partitioning/trace_partitioning.ml b/plugins/eva/src/partitioning/trace_partitioning.ml
+index 8f0ea89d21..729e6685b8 100644
+--- a/plugins/eva/src/partitioning/trace_partitioning.ml
++++ b/plugins/eva/src/partitioning/trace_partitioning.ml
+@@ -219,6 +219,29 @@ struct
+       "reached statement %d with %d incoming states, %d to propagate"
+       stmt.sid dest.incoming_states (flow_size flow)
+ 
++  (* Engine drop-in (#48): before the transfer of a statement that closes a
++     tainted control scope in some incoming state, the incoming states of
++     the statement are joined into one. *)
++  let taint_assumes =
++    lazy
++      (List.filter_map
++         (fun (Engine_taint_hooks.Probe (key, assumes)) ->
++            Option.map (fun get state -> assumes (get state)) (Domain.get key))
++         (Engine_taint_hooks.assume_probes ()))
++
++  let merge_at_closed_taint_scope dest flow_states =
++    match dest.store_stmt, Lazy.force taint_assumes with
++    | Some stmt, (_ :: _ as probes) when not (Flow.is_empty flow_states) ->
++      let sets =
++        List.concat_map
++          (fun (_, s) -> List.concat_map (fun assumes -> assumes s) probes)
++          (Flow.to_list flow_states)
++      in
++      if Engine_taint_hooks.must_merge stmt sets then
++        Flow.join_all flow_states
++      else flow_states
++    | _ -> flow_states
++
+   let join sources v dest =
+     (* Execute edge actions *)
+     let several_sources = List.compare_length_with sources 1 > 0 in
+@@ -233,6 +256,7 @@ struct
+     let flow_states =
+       List.fold_left Flow.transfer_keys flow_states dest.flow_actions_v
+     in
++    let flow_states = merge_at_closed_taint_scope dest flow_states in
+     (* Add the propagated state to the store *)
+     let add_state key s =
+       dest.store_partition <- Partition.replace key s dest.store_partition;
+diff --git a/plugins/eva/src/utils/engine_taint_hooks.ml b/plugins/eva/src/utils/engine_taint_hooks.ml
+new file mode 100755
+index 0000000000..d0b49b4ab9
+--- /dev/null
++++ b/plugins/eva/src/utils/engine_taint_hooks.ml
+@@ -0,0 +1,79 @@
++(**************************************************************************)
++(*                                                                        *)
++(*  SPDX-License-Identifier LGPL-2.1                                      *)
++(*  Copyright (C)                                                         *)
++(*  CEA (Commissariat à l'énergie atomique et aux énergies alternatives)  *)
++(*                                                                        *)
++(**************************************************************************)
++
++module Core = Frama_c_verified_engine_cores.Taint_core_rocq
++
++(* Bases whose taint was written by ACSL annotations, per function. *)
++module Written =
++  Kernel_function.Make_Table
++    (Base.SetLattice)
++    (struct
++      let name = "Eva.Engine_taint_hooks.Written"
++      let size = 17
++      let dependencies = [ Self.state ]
++    end)
++
++let logic_written kf =
++  try Written.find kf with Not_found -> Base.SetLattice.empty
++
++let record_logic_written bases =
++  let is_empty =
++    match bases with
++    | Base.SetLattice.Top -> false
++    | Base.SetLattice.Set s -> Base.Hptset.is_empty s
++  in
++  if not is_empty then
++    match Current_callstack.get () with
++    | None -> ()
++    | Some callstack ->
++      let add kf =
++        Written.replace kf (Base.SetLattice.join (logic_written kf) bases)
++      in
++      List.iter add (Callstack.to_kf_list callstack)
++
++let z_of_base b = Z.of_int (Base.id b)
++
++let ids bases =
++  Base.Hptset.fold (fun b acc -> z_of_base b :: acc) bases []
++
++let extend_bases c_bases written =
++  let kept = Core.api_memexec_extend_bases (ids c_bases) (ids written) in
++  let kept =
++    List.fold_left
++      (fun acc z -> Datatype.Int.Set.add (Z.to_int z) acc)
++      Datatype.Int.Set.empty kept
++  in
++  Base.Hptset.filter
++    (fun b -> Datatype.Int.Set.mem (Base.id b) kept)
++    (Base.Hptset.union c_bases written)
++
++(* [postdom cur assume]: [cur] is [stmt] and post-dominates the statement of
++   sid [assume]. An unknown statement keeps the assume (false), which is the
++   side that does not merge. *)
++let must_merge stmt assumes =
++  let cur_sid = Z.of_int stmt.Cil_types.sid in
++  let postdom cur assume =
++    Z.equal cur cur_sid
++    &&
++    match Kernel_function.find_from_sid (Z.to_int assume) with
++    | assume_stmt, _ -> Dominators.postdominates stmt assume_stmt
++    | exception Not_found -> false
++  in
++  Core.api_partitions_must_merge postdom cur_sid
++    (List.map (List.map Z.of_int) assumes)
++
++type assume_probe =
++  | Probe : 'a Structure.Key_Domain.key * ('a -> int list list) -> assume_probe
++
++(* Registry filled at load time by the taint domains (native and plugins),
++   read when an analysis instantiates the trace partitioning. *)
++let probes : assume_probe list ref = ref []
++
++let register_assume_probe key assumes = probes := Probe (key, assumes) :: !probes
++
++let assume_probes () = !probes
+diff --git a/plugins/eva/src/utils/engine_taint_hooks.mli b/plugins/eva/src/utils/engine_taint_hooks.mli
+new file mode 100755
+index 0000000000..f476c6d82f
+--- /dev/null
++++ b/plugins/eva/src/utils/engine_taint_hooks.mli
+@@ -0,0 +1,47 @@
++(**************************************************************************)
++(*                                                                        *)
++(*  SPDX-License-Identifier LGPL-2.1                                      *)
++(*  Copyright (C)                                                         *)
++(*  CEA (Commissariat à l'énergie atomique et aux énergies alternatives)  *)
++(*                                                                        *)
++(**************************************************************************)
++
++(** Engine hooks of the taint analysis, whose decisions are delegated to the
++    Rocq-verified [Taint_core] (Frama-C-Verification, taint-verified/). *)
++
++(** {2 Mem_exec and logic-written bases} *)
++
++(** [record_logic_written bases] records that an ACSL taint annotation wrote
++    the taint of [bases] during the analysis of every function of the current
++    Eva callstack (no-op outside the analysis of a function). *)
++val record_logic_written : Base.SetLattice.t -> unit
++
++(** Bases whose taint was written by ACSL annotations during an analysis of
++    the function, including its callees; [Top] when unknown. *)
++val logic_written : Kernel_function.t -> Base.SetLattice.t
++
++(** [extend_bases c_bases logic_written] is the union of the Mem_exec bases
++    computed from C Inout and of the logic-written bases, as decided by
++    [Taint_core.api_memexec_extend_bases]. *)
++val extend_bases : Base.Hptset.t -> Base.Hptset.t -> Base.Hptset.t
++
++(** {2 Trace partitioning} *)
++
++(** [must_merge stmt assumes] holds when [stmt] post-dominates one of the
++    tainted assume statements (given by sid) of one of the sets [assumes],
++    i.e. when the transfer of [stmt] closes a tainted control scope of a
++    partition: [Taint_core.api_partitions_must_merge]. *)
++val must_merge : Cil_types.stmt -> int list list -> bool
++
++(** A taint domain's accessor to the sids of its active tainted assume
++    statements, one list per taint namespace. *)
++type assume_probe =
++  | Probe : 'a Structure.Key_Domain.key * ('a -> int list list) -> assume_probe
++
++(** Registers the probe of a taint domain (native [taint] at load time, and
++    any domain plugin such as [verified-taint]). The trace partitioning
++    queries every registered domain that is part of the analysis. *)
++val register_assume_probe :
++  'a Structure.Key_Domain.key -> ('a -> int list list) -> unit
++
++val assume_probes : unit -> assume_probe list

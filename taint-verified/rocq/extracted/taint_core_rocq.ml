@@ -66,6 +66,12 @@ let rec fold_left f l a0 =
   | [] -> a0
   | b :: l0 -> fold_left f l0 (f a0 b)
 
+(** val fold_right : ('a2 -> 'a1 -> 'a1) -> 'a1 -> 'a2 list -> 'a1 **)
+
+let rec fold_right f a0 = function
+| [] -> a0
+| b :: l0 -> f b (fold_right f a0 l0)
+
 (** val existsb : ('a1 -> bool) -> 'a1 list -> bool **)
 
 let rec existsb f = function
@@ -77,6 +83,12 @@ let rec existsb f = function
 let rec forallb f = function
 | [] -> true
 | a :: l0 -> (&&) (f a) (forallb f l0)
+
+(** val filter : ('a1 -> bool) -> 'a1 list -> 'a1 list **)
+
+let rec filter f = function
+| [] -> []
+| x :: l0 -> if f x then x :: (filter f l0) else filter f l0
 
 type 'a or_bottom =
 | Bottom
@@ -2197,6 +2209,62 @@ let ts_auto_taint_buf_upstream buf_base st =
   { ts_data = (z_join st.ts_data byte0); ts_control = st.ts_control;
   ts_assumes = st.ts_assumes; ts_tainted_call = st.ts_tainted_call }
 
+(** val ts_slevel_postdom_fixed :
+    (stmt_id -> stmt_id -> bool) -> stmt_id -> lval_info -> lval_info -> deps
+    -> single_taint_state -> single_taint_state -> single_taint_state **)
+
+let ts_slevel_postdom_fixed postdom post_stmt lv_f lv_t exp_deps st_f st_t =
+  let st_merged = ts_join st_f st_t in
+  let lv_merged = { lv_data = (z_join lv_f.lv_data lv_t.lv_data);
+    lv_indirect = (z_join lv_f.lv_indirect lv_t.lv_indirect);
+    lv_is_singleton = false }
+  in
+  ts_assign postdom post_stmt lv_merged exp_deps st_merged
+
+(** val memexec_extend_bases :
+    base_id0 list -> base_id0 list -> base_id0 list **)
+
+let memexec_extend_bases c_bases logic_written =
+  app c_bases (filter (fun b -> negb (base_in_list c_bases b)) logic_written)
+
+(** val ss_scope_closes_at :
+    (stmt_id -> stmt_id -> bool) -> stmt_id -> stmt_set -> bool **)
+
+let ss_scope_closes_at postdom cur assumes =
+  existsb (fun s -> postdom cur s) assumes
+
+(** val ts_scope_closes_at :
+    (stmt_id -> stmt_id -> bool) -> stmt_id -> single_taint_state -> bool **)
+
+let ts_scope_closes_at postdom cur st =
+  ss_scope_closes_at postdom cur st.ts_assumes
+
+(** val mt_scope_closes_at :
+    (stmt_id -> stmt_id -> bool) -> stmt_id -> multi_taint_state -> bool **)
+
+let mt_scope_closes_at postdom cur = function
+| MTTop -> false
+| MTMap m -> existsb (fun kv -> ts_scope_closes_at postdom cur (snd kv)) m
+
+(** val partitions_must_merge :
+    (stmt_id -> stmt_id -> bool) -> stmt_id -> stmt_set list -> bool **)
+
+let partitions_must_merge postdom cur partitions =
+  existsb (ss_scope_closes_at postdom cur) partitions
+
+(** val ts_merge_partitions :
+    single_taint_state list -> single_taint_state **)
+
+let ts_merge_partitions partitions =
+  fold_right ts_join ts_empty partitions
+
+(** val ts_partition_merge_assign :
+    (stmt_id -> stmt_id -> bool) -> stmt_id -> lval_info -> deps ->
+    single_taint_state list -> single_taint_state **)
+
+let ts_partition_merge_assign postdom cur lv exp_deps partitions =
+  ts_assign postdom cur lv exp_deps (ts_merge_partitions partitions)
+
 (** val api_taint_leb : taint_kind -> taint_kind -> bool **)
 
 let api_taint_leb =
@@ -2731,8 +2799,58 @@ let api_ts_logic_assign_upstream =
 let api_ts_auto_taint_buf_upstream =
   ts_auto_taint_buf_upstream
 
+(** val api_memexec_extend_bases :
+    base_id0 list -> base_id0 list -> base_id0 list **)
+
+let api_memexec_extend_bases =
+  memexec_extend_bases
+
+(** val api_ss_scope_closes_at :
+    (stmt_id -> stmt_id -> bool) -> stmt_id -> stmt_set -> bool **)
+
+let api_ss_scope_closes_at =
+  ss_scope_closes_at
+
+(** val api_ts_scope_closes_at :
+    (stmt_id -> stmt_id -> bool) -> stmt_id -> single_taint_state -> bool **)
+
+let api_ts_scope_closes_at =
+  ts_scope_closes_at
+
+(** val api_mt_scope_closes_at :
+    (stmt_id -> stmt_id -> bool) -> stmt_id -> multi_taint_state -> bool **)
+
+let api_mt_scope_closes_at =
+  mt_scope_closes_at
+
+(** val api_partitions_must_merge :
+    (stmt_id -> stmt_id -> bool) -> stmt_id -> stmt_set list -> bool **)
+
+let api_partitions_must_merge =
+  partitions_must_merge
+
+(** val api_ts_merge_partitions :
+    single_taint_state list -> single_taint_state **)
+
+let api_ts_merge_partitions =
+  ts_merge_partitions
+
+(** val api_ts_partition_merge_assign :
+    (stmt_id -> stmt_id -> bool) -> stmt_id -> lval_info -> deps ->
+    single_taint_state list -> single_taint_state **)
+
+let api_ts_partition_merge_assign =
+  ts_partition_merge_assign
+
+(** val api_ts_slevel_postdom_fixed :
+    (stmt_id -> stmt_id -> bool) -> stmt_id -> lval_info -> lval_info -> deps
+    -> single_taint_state -> single_taint_state -> single_taint_state **)
+
+let api_ts_slevel_postdom_fixed =
+  ts_slevel_postdom_fixed
+
 (** val api_exported_ops : Zarith_shim.z **)
 
 let api_exported_ops =
-  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
-    (Zarith_shim.z_2p1 (Zarith_shim.z_2p Zarith_shim.z_one))))))
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+    (Zarith_shim.z_2p (Zarith_shim.z_2p1 Zarith_shim.z_one))))))

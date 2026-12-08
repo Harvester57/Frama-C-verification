@@ -22,6 +22,7 @@ CORE_V_FILES: tuple[str, ...] = (
     "TaintTypes.v",
     "TaintState.v",
     "TaintDomain.v",
+    "TaintEngineHooks.v",
     "TaintApi.v",
     "TaintCompCertBridge.v",
     "NegativeWitnesses.v",
@@ -128,6 +129,15 @@ REQUIRED_TAINT_OPS: tuple[str, ...] = (
     "api_ts_start_call_upstream",
     "api_ts_logic_assign_upstream",
     "api_ts_auto_taint_buf_upstream",
+    # Eva engine drop-in hooks (#34, #48), TaintEngineHooks.v
+    "api_memexec_extend_bases",
+    "api_ss_scope_closes_at",
+    "api_ts_scope_closes_at",
+    "api_mt_scope_closes_at",
+    "api_partitions_must_merge",
+    "api_ts_merge_partitions",
+    "api_ts_partition_merge_assign",
+    "api_ts_slevel_postdom_fixed",
 )
 
 CONFIRMED_DEFECT_ISSUES: tuple[int, ...] = (33, 34, 43, 44, 45, 46, 47, 48)
@@ -393,6 +403,33 @@ def test_rocq_report_passes_six_gates() -> None:
     assert all(status == "refuted" for status in rep["negative_witnesses"].values())
     assert rep["compcert_bridge"]["zero_custom_axioms"] is True
     assert rep["compcert_bridge"]["bridge_theorem_count"] >= 25
+    assert rep["exported_operations_count"] == len(REQUIRED_TAINT_OPS) + 1
+    assert rep["theorems_by_file"]["TaintEngineHooks.v"] == ENGINE_HOOK_THEOREMS
+
+
+ENGINE_HOOK_THEOREMS = 13
+
+
+@pytest.mark.unit
+def test_engine_hooks_exported_with_soundness_theorems() -> None:
+    """#34 and #48 engine decisions: exported, extracted, and audited."""
+    hooks = (ROCQ_DIR / "TaintEngineHooks.v").read_text(encoding="utf-8")
+    api = (ROCQ_DIR / "TaintApi.v").read_text(encoding="utf-8")
+    extract = (ROCQ_DIR / "Extract.v").read_text(encoding="utf-8")
+    theorems = re.findall(r"^Theorem\s+([A-Za-z0-9_']+)", hooks, flags=re.MULTILINE)
+    assert len(theorems) == ENGINE_HOOK_THEOREMS
+    for thm in theorems:
+        assert f"Print Assumptions TaintEngineHooks.{thm}." in extract
+    for thm in (
+        "api_mt_reuse_extended_sound",
+        "api_memexec_extend_bases_spec",
+        "api_partitions_must_merge_if_scope_closed",
+        "api_ts_partition_merge_assign_sound",
+    ):
+        assert re.search(rf"^Theorem {thm} ", api, flags=re.MULTILINE)
+        assert f"Print Assumptions TaintApi.{thm}." in extract
+    assert "Definition api_exported_ops : Z := 100." in api
+    assert "Admitted" not in hooks
 
 
 @pytest.mark.integration

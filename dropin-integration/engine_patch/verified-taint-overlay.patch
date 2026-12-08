@@ -1,0 +1,25 @@
+--- a/verified_taint.ml
++++ b/verified_taint.ml
+@@ -768,6 +768,13 @@
+             Rocq-verified Taint_core."
+     ~priority:6 (module Domain)
+ 
++(* Engine drop-in overlay (#48): the sids of the active tainted assume
++   statements of each namespace, queried by the patched trace partitioning. *)
++let () =
++  Eva__Engine_taint_hooks.register_assume_probe Domain.key (function
++    | C.MTTop -> []
++    | C.MTMap m -> List.map (fun (_, t) -> List.map Z.to_int t.C.ts_assumes) m)
++
+ (* ------------------------------------------------------------------------ *)
+ (* ACSL: \tainted, \tainted_directly, \tainted_indirectly, security_status, *)
+ (* and the "taint" / "taints" extensions. The builtins and extensions are   *)
+@@ -927,6 +934,8 @@
+         Self.warning ~wkey ~current:true ~once:true
+           "Cannot precisely evaluate term %a in taint annotation; over-approximating."
+           Printer.pp_term term;
++      (* Engine drop-in overlay (#34): Mem_exec must know the bases written. *)
++      Eva__Engine_taint_hooks.record_logic_written (Memory_zone.get_bases over_mz);
+       let ns = List.map ns_of_string (term_taint_namespaces term) in
+       C.api_mt_acsl_taint ns C.ATDirect (over over_mz) state
+   in

@@ -25,9 +25,13 @@ val map : ('a1 -> 'a2) -> 'a1 list -> 'a2 list
 
 val fold_left : ('a1 -> 'a2 -> 'a1) -> 'a2 list -> 'a1 -> 'a1
 
+val fold_right : ('a2 -> 'a1 -> 'a1) -> 'a1 -> 'a2 list -> 'a1
+
 val existsb : ('a1 -> bool) -> 'a1 list -> bool
 
 val forallb : ('a1 -> bool) -> 'a1 list -> bool
+
+val filter : ('a1 -> bool) -> 'a1 list -> 'a1 list
 
 type 'a or_bottom =
 | Bottom
@@ -709,6 +713,30 @@ val ts_logic_assign_upstream :
 val ts_auto_taint_buf_upstream :
   base_id0 -> single_taint_state -> single_taint_state
 
+val ts_slevel_postdom_fixed :
+  (stmt_id -> stmt_id -> bool) -> stmt_id -> lval_info -> lval_info -> deps ->
+  single_taint_state -> single_taint_state -> single_taint_state
+
+val memexec_extend_bases : base_id0 list -> base_id0 list -> base_id0 list
+
+val ss_scope_closes_at :
+  (stmt_id -> stmt_id -> bool) -> stmt_id -> stmt_set -> bool
+
+val ts_scope_closes_at :
+  (stmt_id -> stmt_id -> bool) -> stmt_id -> single_taint_state -> bool
+
+val mt_scope_closes_at :
+  (stmt_id -> stmt_id -> bool) -> stmt_id -> multi_taint_state -> bool
+
+val partitions_must_merge :
+  (stmt_id -> stmt_id -> bool) -> stmt_id -> stmt_set list -> bool
+
+val ts_merge_partitions : single_taint_state list -> single_taint_state
+
+val ts_partition_merge_assign :
+  (stmt_id -> stmt_id -> bool) -> stmt_id -> lval_info -> deps ->
+  single_taint_state list -> single_taint_state
+
 val api_taint_leb : taint_kind -> taint_kind -> bool
 
 val api_taint_eqb : taint_kind -> taint_kind -> bool
@@ -959,5 +987,29 @@ val api_ts_logic_assign_upstream :
 
 val api_ts_auto_taint_buf_upstream :
   base_id0 -> single_taint_state -> single_taint_state
+
+val api_memexec_extend_bases : base_id0 list -> base_id0 list -> base_id0 list
+
+val api_ss_scope_closes_at :
+  (stmt_id -> stmt_id -> bool) -> stmt_id -> stmt_set -> bool
+
+val api_ts_scope_closes_at :
+  (stmt_id -> stmt_id -> bool) -> stmt_id -> single_taint_state -> bool
+
+val api_mt_scope_closes_at :
+  (stmt_id -> stmt_id -> bool) -> stmt_id -> multi_taint_state -> bool
+
+val api_partitions_must_merge :
+  (stmt_id -> stmt_id -> bool) -> stmt_id -> stmt_set list -> bool
+
+val api_ts_merge_partitions : single_taint_state list -> single_taint_state
+
+val api_ts_partition_merge_assign :
+  (stmt_id -> stmt_id -> bool) -> stmt_id -> lval_info -> deps ->
+  single_taint_state list -> single_taint_state
+
+val api_ts_slevel_postdom_fixed :
+  (stmt_id -> stmt_id -> bool) -> stmt_id -> lval_info -> lval_info -> deps ->
+  single_taint_state -> single_taint_state -> single_taint_state
 
 val api_exported_ops : Zarith_shim.z

@@ -12,7 +12,7 @@ From CvalueVerified Require CvalTypes.
 From ModelVerified Require Import ModelTypes.
 From ModelVerified Require MemoryZone LmapBitwise.
 From TaintVerified Require Import TaintTypes.
-From TaintVerified Require TaintState TaintDomain.
+From TaintVerified Require TaintState TaintDomain TaintEngineHooks.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -264,9 +264,38 @@ Definition api_ts_auto_taint_buf_upstream (buf_base : base_id)
   (st : single_taint_state) : single_taint_state :=
   TaintDomain.ts_auto_taint_buf_upstream buf_base st.
 
+(** ========================================================================= *)
+(** Eva engine drop-in hooks for #34 and #48 (8 operations)                   *)
+(** ========================================================================= *)
+
+Definition api_memexec_extend_bases (c_bases logic_written : list base_id) : list base_id :=
+  TaintEngineHooks.memexec_extend_bases c_bases logic_written.
+Definition api_ss_scope_closes_at (postdom : stmt_id -> stmt_id -> bool) (cur : stmt_id)
+  (assumes : stmt_set) : bool :=
+  TaintEngineHooks.ss_scope_closes_at postdom cur assumes.
+Definition api_ts_scope_closes_at (postdom : stmt_id -> stmt_id -> bool) (cur : stmt_id)
+  (st : single_taint_state) : bool :=
+  TaintEngineHooks.ts_scope_closes_at postdom cur st.
+Definition api_mt_scope_closes_at (postdom : stmt_id -> stmt_id -> bool) (cur : stmt_id)
+  (st : multi_taint_state) : bool :=
+  TaintEngineHooks.mt_scope_closes_at postdom cur st.
+Definition api_partitions_must_merge (postdom : stmt_id -> stmt_id -> bool) (cur : stmt_id)
+  (partitions : list stmt_set) : bool :=
+  TaintEngineHooks.partitions_must_merge postdom cur partitions.
+Definition api_ts_merge_partitions (partitions : list single_taint_state) : single_taint_state :=
+  TaintEngineHooks.ts_merge_partitions partitions.
+Definition api_ts_partition_merge_assign (postdom : stmt_id -> stmt_id -> bool) (cur : stmt_id)
+  (lv : TaintDomain.lval_info) (exp_deps : TaintDomain.deps)
+  (partitions : list single_taint_state) : single_taint_state :=
+  TaintEngineHooks.ts_partition_merge_assign postdom cur lv exp_deps partitions.
+Definition api_ts_slevel_postdom_fixed (postdom : stmt_id -> stmt_id -> bool) (post_stmt : stmt_id)
+  (lv_f lv_t : TaintDomain.lval_info) (exp_deps : TaintDomain.deps)
+  (st_f st_t : single_taint_state) : single_taint_state :=
+  TaintDomain.ts_slevel_postdom_fixed postdom post_stmt lv_f lv_t exp_deps st_f st_t.
+
 (** Single source of truth for the number of exported operations
-    (5 + 11 + 17 + 13 + 12 + 28 + 6 = 92). *)
-Definition api_exported_ops : Z := 92.
+    (5 + 11 + 17 + 13 + 12 + 28 + 6 + 8 = 100). *)
+Definition api_exported_ops : Z := 100.
 
 (** ========================================================================= *)
 (** API-level soundness re-exports                                            *)
@@ -424,3 +453,50 @@ Theorem api_mt_auto_taint_buf_covers : forall env ns buf_bases m b p sz,
   | MTMap m' => gamma_zone (ts_data (mt_find_or_empty ns m')) b p
   end.
 Proof. exact TaintDomain.mt_auto_taint_buf_covers. Qed.
+
+(** Engine hooks (#34, #48). *)
+Theorem api_mt_reuse_extended_sound : forall Val env ns c_out logic_written cur_in prev_out
+  (m1_in m2_in m1_out m2_out : base_id -> Z -> Val) cd,
+  wf_multi cur_in -> wf_multi prev_out ->
+  gamma_multi_rel env ns cur_in m1_in m2_in cd ->
+  gamma_multi_rel env ns prev_out m1_out m2_out false ->
+  (forall b p, 0 <= b -> LmapBitwise.in_range env b p ->
+     ~ In b c_out -> ~ In b logic_written ->
+     m1_out b p = m1_in b p /\ m2_out b p = m2_in b p) ->
+  gamma_multi_rel env ns
+    (api_mt_reuse (api_memexec_extend_bases c_out logic_written) cur_in prev_out)
+    m1_out m2_out cd.
+Proof. exact TaintEngineHooks.mt_reuse_extended_sound. Qed.
+
+Theorem api_memexec_extend_bases_spec : forall c_bases logic_written b,
+  In b (api_memexec_extend_bases c_bases logic_written) <->
+  In b c_bases \/ In b logic_written.
+Proof. exact TaintEngineHooks.memexec_extend_bases_spec. Qed.
+
+Theorem api_partitions_must_merge_if_scope_closed : forall postdom cur sts st,
+  In st sts -> wf_single st ->
+  ts_is_in_tainted_scope st = true ->
+  ts_is_in_tainted_scope (api_ts_filter_assumes postdom cur st) = false ->
+  api_partitions_must_merge postdom cur (map ts_assumes sts) = true.
+Proof. exact TaintEngineHooks.partitions_must_merge_if_scope_closed. Qed.
+
+Theorem api_ts_partition_merge_assign_sound : forall Val env postdom cur lv exp_deps sts
+  (m1 m2 m1' m2' : base_id -> Z -> Val) cd,
+  Forall wf_single sts -> TaintDomain.wf_lval_info lv -> TaintDomain.wf_deps exp_deps ->
+  TaintDomain.lv_is_singleton lv = false ->
+  gamma_single_rel env (api_ts_merge_partitions sts) m1 m2 cd ->
+  (cd = true ->
+   ts_tainted_call (api_ts_merge_partitions sts) = true \/
+   exists s, In s (ts_assumes (api_ts_merge_partitions sts)) /\ postdom cur s = false) ->
+  (forall b p, 0 <= b -> LmapBitwise.in_range env b p ->
+     (m1' b p = m1 b p /\ m2' b p = m2 b p) \/
+     (gamma_zone (TaintDomain.lv_data lv) b p /\
+      (cd = false ->
+       (forall b' p', 0 <= b' -> LmapBitwise.in_range env b' p' ->
+          (gamma_zone (TaintDomain.lv_indirect lv) b' p' \/
+           gamma_zone (TaintDomain.deps_data exp_deps) b' p' \/
+           gamma_zone (TaintDomain.deps_indirect exp_deps) b' p') ->
+          m1 b' p' = m2 b' p') ->
+       m1' b p = m2' b p))) ->
+  gamma_single_rel env (api_ts_partition_merge_assign postdom cur lv exp_deps sts) m1' m2' cd.
+Proof. exact TaintEngineHooks.ts_partition_merge_assign_sound. Qed.
