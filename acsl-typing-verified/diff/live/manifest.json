@@ -1,0 +1,784 @@
+{
+  "comment": "Part B: live Frama-C reproducers and controls for every confirmed AcslTyping_core defect. Each run is executed in a scratch copy of diff/live; 'checks' are evaluated on the combined stdout/stderr of that run. Check kinds: all_proved, not_all_proved, contains, absent, exit_nonzero.",
+  "wp_common": [
+    "-wp-cache",
+    "none"
+  ],
+  "defects": [
+    {
+      "id": "bug_numeric_coerce_inexact_literal",
+      "github_issue": 236,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-wp",
+            "-wp-rte",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "bug_numeric_coerce_inexact_literal_div.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "all_proved"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'rte,division_by_zero' (\"bug_numeric_coerce_inexact_literal_div.c\", line 9)"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-wp",
+            "-wp-rte",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "bug_numeric_coerce_inexact_literal_ovf.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "all_proved"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'rte,signed_overflow' (\"bug_numeric_coerce_inexact_literal_ovf.c\", line 8)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-wp",
+            "-wp-rte",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "ctl_numeric_coerce_inexact_literal_div.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "not_all_proved"
+            },
+            {
+              "kind": "contains",
+              "text": "[    -    ] Assertion 'rte,division_by_zero' (\"ctl_numeric_coerce_inexact_literal_div.c\", line 7)"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-wp",
+            "-wp-rte",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "ctl_numeric_coerce_inexact_literal_ovf.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "not_all_proved"
+            },
+            {
+              "kind": "contains",
+              "text": "[    -    ] Assertion 'rte,signed_overflow' (\"ctl_numeric_coerce_inexact_literal_ovf.c\", line 8)"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_numeric_coerce_inexact_literal.c",
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "cond=0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_pxor_true",
+      "github_issue": 237,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_pxor_true.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "assert A: \\true;"
+            },
+            {
+              "kind": "contains",
+              "text": "assert B: \\true;"
+            },
+            {
+              "kind": "absent",
+              "text": "^^"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "bug_pxor_true.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "all_proved"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'A' (\"bug_pxor_true.c\", line 6)"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'B' (\"bug_pxor_true.c\", line 7)"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-eva",
+            "bug_pxor_true_eva.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "assertion 'C' got status invalid (stopping propagation)."
+            },
+            {
+              "kind": "contains",
+              "text": "[  Alarm  ] Assertion 'C' (\"bug_pxor_true_eva.c\", line 7)"
+            },
+            {
+              "kind": "contains",
+              "text": "2 statements reached (out of 5)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "ctl_pxor_true.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "assert D: x == x ^^ x == x;"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "ctl_pxor_true.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "not_all_proved"
+            },
+            {
+              "kind": "contains",
+              "text": "[    -    ] Assertion 'D' (\"ctl_pxor_true.c\", line 5)"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-eva",
+            "ctl_pxor_true_eva.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'E' (\"ctl_pxor_true_eva.c\", line 7)"
+            },
+            {
+              "kind": "contains",
+              "text": "5 statements reached (out of 5)"
+            },
+            {
+              "kind": "absent",
+              "text": "got status invalid"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_pxor_true.c",
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "xor=0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_constfold_div_mod_euclid",
+      "github_issue": 238,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-eva",
+            "-eva-auto-loop-unroll",
+            "0",
+            "bug_constfold_div_mod_euclid_unroll.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "check 'S' got status unknown."
+            },
+            {
+              "kind": "contains",
+              "text": "[    -    ] Check 'S' (\"bug_constfold_div_mod_euclid_unroll.c\", line 9)"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-eva",
+            "-eva-auto-loop-unroll",
+            "0",
+            "bug_constfold_div_mod_euclid_mod.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "check 'S' got status unknown."
+            },
+            {
+              "kind": "contains",
+              "text": "[    -    ] Check 'S' (\"bug_constfold_div_mod_euclid_mod.c\", line 9)"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-eva",
+            "-eva-auto-loop-unroll",
+            "0",
+            "bug_constfold_div_mod_euclid_zero.c"
+          ],
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "Unexpected error (Division_by_zero)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-eva",
+            "-eva-auto-loop-unroll",
+            "0",
+            "ctl_constfold_div_mod_euclid_unroll.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check 'S' (\"ctl_constfold_div_mod_euclid_unroll.c\", line 7)"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-eva",
+            "-eva-auto-loop-unroll",
+            "0",
+            "ctl_constfold_div_mod_euclid_pos.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Check 'S' (\"ctl_constfold_div_mod_euclid_pos.c\", line 8)"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-eva",
+            "-eva-auto-loop-unroll",
+            "0",
+            "ctl_constfold_div_mod_euclid_zero.c"
+          ],
+          "checks": [
+            {
+              "kind": "absent",
+              "text": "Unexpected error"
+            },
+            {
+              "kind": "contains",
+              "text": "ANALYSIS SUMMARY"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_constfold_div_mod_euclid.c",
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "-7/2=-3 -7%2=-1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_same_behavior_allocation",
+      "github_issue": 239,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_same_behavior_allocation.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "assigns \\nothing; */"
+            },
+            {
+              "kind": "absent",
+              "text": "frees p"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "ctl_same_behavior_allocation.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "frees p; */"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_numeric_coerce_bool_cast",
+      "github_issue": 240,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_numeric_coerce_bool_cast.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "assert A: 2 == 2;"
+            },
+            {
+              "kind": "absent",
+              "text": "_Bool"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "bug_numeric_coerce_bool_cast.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "all_proved"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'A' (\"bug_numeric_coerce_bool_cast.c\", line 6)"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_numeric_coerce_bool_cast_255.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "assert A: 255 == 255;"
+            },
+            {
+              "kind": "absent",
+              "text": "_Bool"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "bug_numeric_coerce_bool_cast_255.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "all_proved"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'A' (\"bug_numeric_coerce_bool_cast_255.c\", line 4)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "ctl_numeric_coerce_bool_cast.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "not_all_proved"
+            },
+            {
+              "kind": "contains",
+              "text": "[    -    ] Assertion 'B' (\"ctl_numeric_coerce_bool_cast.c\", line 5)"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "ctl_numeric_coerce_bool_cast_256.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "assert C: (_Bool)256 == 1;"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_numeric_coerce_bool_cast.c",
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "b=1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_inductive_positivity_ite_xor",
+      "github_issue": 241,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_inductive_positivity_ite_xor_ite.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "case c: \\forall integer y; (P(y) ? \\false : \\true) ==> P(y);"
+            },
+            {
+              "kind": "absent",
+              "text": "ill-formed"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_inductive_positivity_ite_xor_xor.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "case c: \\forall integer y; P(y) ^^ Q(y) ==> P(y);"
+            },
+            {
+              "kind": "absent",
+              "text": "ill-formed"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_inductive_positivity_ite_xor_concl.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "case c: \\forall integer x; P(0) ? P(1) : P(0);"
+            },
+            {
+              "kind": "absent",
+              "text": "ill-formed"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo,z3",
+            "bug_inductive_positivity_ite_xor_wp.c"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[wp] User Error: Ill-formed inductive declaration (non-positive premises)"
+            },
+            {
+              "kind": "not_all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "ctl_inductive_positivity_ite_xor_neg.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "ill-formed inductive definition: P should not be used as negative occurrence"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "ctl_inductive_positivity_ite_xor_iff.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "ill-formed inductive definition: P should not be used here"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_ptr_minus_incompatible",
+      "github_issue": 242,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_ptr_minus_incompatible.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "assert p - (int *)q == 1;"
+            },
+            {
+              "kind": "absent",
+              "text": "annot-error"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "ctl_ptr_minus_incompatible.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "[kernel:annot-error] ctl_ptr_minus_incompatible.c:5"
+            },
+            {
+              "kind": "contains",
+              "text": "incompatible types char * and int *"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    }
+  ]
+}
