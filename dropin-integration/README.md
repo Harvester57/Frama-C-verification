@@ -2,19 +2,20 @@
 
 This directory closes Limitation #1 of the repository ("Isolated prototypes, not yet integrated into Frama-C"). The extracted, Rocq-verified OCaml cores now run inside real `frama-c -eva` whole-program analyses, in three ways:
 
-- **Track 1, zero-fork Eva domains.** Four plugins, loaded with `-load-module`, register `verified-sign`, `verified-equality`, `verified-taint` and `verified-symbolic-locs` as first-class `-eva-domains` in the unmodified Frama-C `34.0~beta` of `framac-analysis:latest`.
-- **Track 2, source-level kernel replacement.** A patch of six Frama-C files ([`./kernel_patch/verified-kernel.patch`](./kernel_patch/verified-kernel.patch)) makes the kernel's `Int_interval`, `Ival.backward_mult_int_left` and the `Fval` instance of `Float_interval` call `Ival_core`, `Fval_core` and `BuiltinsFloat_core`. It is built from Frama-C `master` (`438c6df4c2`, `35.0~~dev`).
+- **Track 1, zero-fork Eva domains.** Six plugins, loaded with `-load-module`, register `verified-sign`, `verified-equality` (including the verified `#198` `Alarmset.all` fix), `verified-taint`, `verified-symbolic-locs`, `verified-octagon`, and `verified-gauges` as first-class `-eva-domains` (the original four benchmarked on unmodified Frama-C `34.0~beta` in `framac-analysis:latest`, and all six validated end-to-end on Frama-C `35.0~~dev` in [`./unified_patch/README.md`](./unified_patch/README.md)).
+- **Track 2, source-level kernel replacement.** A patch of seven Frama-C files ([`./kernel_patch/verified-kernel.patch`](./kernel_patch/verified-kernel.patch)) makes the kernel's `Int_interval`, `Int_val`, `Ival`, and the `Fval` instance of `Float_interval` call `Ival_core`, `Fval_core`, `BuiltinsFloat_core`, and `Cvalue_core`. It is built from Frama-C `master` (`438c6df4c2`, `35.0~~dev`).
 - **Engine drop-in hooks (`./engine_patch/`).** An 8-file Eva engine patch ([`./engine_patch/README.md`](./engine_patch/README.md)) delegates Mem_exec logic-written base extension (#34) and tainted trace-partition merging (#48) to `Taint_core`, eliminating both remaining engine-level taint defects in native `taint` and (via a 9-line build-time overlay) in Track 1 `verified-taint`.
+- **Unified v2 full-stack build (`./unified_patch/`).** Composes all three layers read-only (`10` Rocq-verified cores, `15` disjoint patched Frama-C files, `6` overlaid Eva plugins) into a single Frama-C `35.0~~dev` binary: **25/25** live Eva issues fixed (plus `10` additional kernel-probe checks), `89/89` cross-layer simultaneous cases sound (`0` crashes, `0` interactions), `742/747` upstream Eva tests byte-identical (`0` unexpected regressions, `0` kernel/float/builtins diffs), `5/5` upstream octagon/gauges tests matching native alarms, and `0/576` C99 corpus soundness misses ([`./unified_patch/README.md`](./unified_patch/README.md)).
 
-Every number below is read from [`./reports/plugin_bench_report.json`](./reports/plugin_bench_report.json), [`./reports/kernel_dropin_report.json`](./reports/kernel_dropin_report.json), and [`./reports/engine_dropin_report.json`](./reports/engine_dropin_report.json), produced offline by [`./eva_plugins/run_plugin_bench.sh`](./eva_plugins/run_plugin_bench.sh), [`./kernel_patch/run_kernel_dropin.sh`](./kernel_patch/run_kernel_dropin.sh), and [`./engine_patch/run_engine_dropin.sh`](./engine_patch/run_engine_dropin.sh). The unverified adapter boundary is audited in [`./TCB_AUDIT.md`](./TCB_AUDIT.md) and [`./engine_patch/TCB_AUDIT.md`](./engine_patch/TCB_AUDIT.md). Architecture and deviations are in [`../docs/PLAN_DROPIN_INTEGRATION.md`](../docs/PLAN_DROPIN_INTEGRATION.md).
+Every number below is read from [`./reports/plugin_bench_report.json`](./reports/plugin_bench_report.json), [`./reports/kernel_dropin_report.json`](./reports/kernel_dropin_report.json), [`./reports/engine_dropin_report.json`](./reports/engine_dropin_report.json), and [`./reports/unified_dropin_report.json`](./reports/unified_dropin_report.json), produced offline by [`./eva_plugins/run_plugin_bench.sh`](./eva_plugins/run_plugin_bench.sh), [`./kernel_patch/run_kernel_dropin.sh`](./kernel_patch/run_kernel_dropin.sh), [`./engine_patch/run_engine_dropin.sh`](./engine_patch/run_engine_dropin.sh), and [`./unified_patch/run_unified_dropin.sh`](./unified_patch/run_unified_dropin.sh). The unverified adapter boundary is audited in [`./TCB_AUDIT.md`](./TCB_AUDIT.md), [`./engine_patch/TCB_AUDIT.md`](./engine_patch/TCB_AUDIT.md), and [`./unified_patch/TCB_AUDIT.md`](./unified_patch/TCB_AUDIT.md). Architecture and deviations are in [`../docs/PLAN_DROPIN_INTEGRATION.md`](../docs/PLAN_DROPIN_INTEGRATION.md).
 
 ## Executive Summary
 
-- **Live bugs fixed end to end.** 18 catalogued live defects are eliminated inside full Eva runs: native Eva is unsound or crashes, the drop-in is sound.
-  - Track 1 fixes 14: Equality #21, #22, #117, #181; SymbolicLocs #57-#61, including the #58 crash; Taint #33, #43-#47.
-  - Track 2 fixes #4 and #106 at the Eva level, and all 5 kernel operations of #1-#4 and #106 at the operation level.
+- **Live bugs fixed end to end.** **25** distinct live Eva issues are eliminated inside the unified v2 build ([`./unified_patch/README.md`](./unified_patch/README.md)), plus **10** additional kernel-probe checks (`12/12` kernel probes sound):
+  - Track 1 fixes 21 live Eva issues: Equality #21, #22, #117, #181, #198; SymbolicLocs #57-#61, including the #58 crash; Octagons #9, #10, #32 (plus `!=` precision); Gauges #18, #19; Taint #33, #43-#47.
+  - Track 2 fixes #4 and #106 at the Eva level, and all 12 kernel operations of #1-#4, #8, #38, #106, plus 5 `Cvalue_core` probes (`Int_val.forward_comp`, `Ival.cast_int_to_float_inverse`, `Cvalue.V.merge_distinct_bits`, `Cvalue.V.cast_int_to_int`, `Ival.widen`) at the operation level.
   - Engine drop-in hooks ([`./engine_patch/README.md`](./engine_patch/README.md)) fix the remaining 2 taint defects (#34 Mem_exec output bases and #48 trace partitioning) inside both native `taint` and overlaid `verified-taint` (all 8 catalogued taint defects #33, #34, #43-#48 sound; 47/47 cases pass, 12 defect cases flipped from unsound `Valid` to `Unknown`).
-  - Each equality, symbolic-locations and taint fix is paired with a control case. In 25 of the 29 control cases (and 14 of the 24 defect cases), the verified domain decides an assertion that the same analysis with cvalue alone leaves Unknown, so the drop-in is not trivially top. The 3 sign controls are proved by cvalue alone; the effect of sign shows in alarm counts (b08: 14 to 13 alarms, b17: 38 to 35, identically for native and verified sign).
+  - Each equality, symbolic-locations, octagon, gauges, and taint fix is paired with a control case. In the 34.0~beta 4-domain replay, in 25 of the 29 control cases (and 14 of the 24 defect cases), the verified domain decides an assertion that cvalue alone leaves Unknown; in the v2 6-domain unified replay, 33 of 38 controls decide beyond cvalue alone (including `5/5` equality, `4/4` octagon, and `3/3` gauges). The 3 sign controls are proved by cvalue alone; the effect of sign shows in alarm counts (b08: 14 to 13 alarms, b17: 38 to 35, identically for native and verified sign).
 - **Still reproduced without engine patch, or not reproducible.**
   - Taint #34 (Mem_exec output bases) and #48 (trace partitioning) still reproduce with unpatched Track 1 `verified-taint` alone because both live in Eva's native engine code; applying [`./engine_patch/`](./engine_patch/README.md) eliminates both.
   - Equality #23 and Ival #3 do not reproduce as whole-program analyses: #23 on this image, #3 at the Eva level. Both remain shown by library-level reproducers, and the Track 2 probe shows #3.
@@ -68,7 +69,14 @@ Replay totals: 54 cases (24 defect, 29 control, 1 not reproduced). All 108 nativ
 | [#2](https://github.com/Harvester57/Frama-C-verification/issues/2) | `Int_interval.c_rem [1..10] [-10..0]` | `Bottom` (misses `1 % -3 = 1`) | `[0..9]` |
 | [#3](https://github.com/Harvester57/Frama-C-verification/issues/3) | `Ival.backward_mult_int_left [-10..10] [1..10]` | `Some [0..10]` (drops `x = -1`) | `Some [-10..10]` |
 | [#4](https://github.com/Harvester57/Frama-C-verification/issues/4) | `Fval.backward_cast Double->Single [-inf..inf]` | `[-DBL_MAX..DBL_MAX]` | `[-inf..inf]` |
+| [#8](https://github.com/Harvester57/Frama-C-verification/issues/8) | `Ival.narrow {0} {-0.0}` (`Cvalue_core`) | `{-0.}` (lattice violation) | `Bottom` |
+| [#38](https://github.com/Harvester57/Frama-C-verification/issues/38) | `Ival.bitwise_signed_not Float {1.0}` (`Cvalue_core`) | `Assert_failure` (`ival.ml:979`) | `[--..--]` |
 | [#106](https://github.com/Harvester57/Frama-C-verification/issues/106) | `Fval.pow NaN [0..1]` | `NaN` (drops 1) | `{1.; NaN}` |
+| `Cvalue_core` | `Int_val.forward_comp Req [0..20],0%2 [1..21],1%2` | `Unknown` (`intersects i2 i2`) | `False` |
+| `Cvalue_core` | `Ival.cast_int_to_float_inverse {5}` | `Assert_failure` (`ival.ml:260`) | `Bottom` |
+| `Cvalue_core` | `Cvalue.V.merge_distinct_bits Float {1.0} {1}` | `Assert_failure` (`ival.ml:424`) | `[--..--]` |
+| `Cvalue_core` | `Cvalue.V.cast_int_to_int ~size:8 Float {1.0}` | `Assert_failure` (`ival.ml:512`) | `[0..255]` |
+| `Cvalue_core` | `Ival.widen [--..--] Float {1.0}` | `Assert_failure` (`ival.ml:140`) | `[--..--]` |
 
 At the Eva level, three whole programs were run ([`./kernel_patch/reproducers/`](./kernel_patch/reproducers/expect.json)):
 
@@ -149,11 +157,11 @@ The programs are in [`./benchmarks/scaling/`](./benchmarks/scaling/manifest.json
 
 | Workload | Native | Verified kernel | Ratio |
 | :--- | ---: | ---: | ---: |
-| Upstream value + float + builtins suites, forced runs (median of 3) | 22.36 s | 22.13 s | 0.99 |
-| C99 corpus, `-eva-domains cvalue`, median per-program ratio | | | 0.995 (geomean 1.001) |
-| Minor words on the corpus | | | 0.997 to 1.004 |
+| Upstream value + float + builtins suites, forced runs (median of 3) | 22.929 s | 22.959 s | 1.001 |
+| C99 corpus, `-eva-domains cvalue`, median per-program ratio | | | 1.023 (geomean 1.018) |
+| Minor words on the corpus | | | 1.003 to 1.037 |
 
-Rebuilding and installing Frama-C after the patch took 45.8 s.
+Rebuilding and installing Frama-C after the patch took 47.4 s.
 
 ## Precision Comparison
 

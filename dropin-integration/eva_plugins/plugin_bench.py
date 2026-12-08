@@ -27,7 +27,14 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
-ADAPTERS = ["verified_sign", "verified_equality", "verified_taint", "verified_symbolic_locs"]
+ADAPTERS = [
+    "verified_sign",
+    "verified_equality",
+    "verified_taint",
+    "verified_symbolic_locs",
+    "verified_octagon",
+    "verified_gauges",
+]
 
 # (native -eva-domains name, verified name) per domain of interest.
 DOMAINS = {
@@ -35,6 +42,8 @@ DOMAINS = {
     "equality": ("equality", "verified-equality"),
     "symbolic-locations": ("symbolic-locations", "verified-symbolic-locs"),
     "taint": ("taint", "verified-taint"),
+    "octagon": ("octagon", "verified-octagon"),
+    "gauges": ("gauges", "verified-gauges"),
 }
 
 # Matched case-insensitively. Frama-C 34.0~beta reports an OCaml assertion

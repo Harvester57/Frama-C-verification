@@ -11,10 +11,11 @@
       " .../services/abstract_interp/float_interval.mli    |   6 +",
       " src/kernel/services/abstract_interp/fval.ml        |   2 +-",
       " .../services/abstract_interp/int_interval.ml       |  60 +++++++++",
-      " src/kernel/services/abstract_interp/ival.ml        |  24 ++++",
-      " 6 files changed, 239 insertions(+), 2 deletions(-)"
+      " src/kernel/services/abstract_interp/int_val.ml     |  95 +++++++++++++",
+      " src/kernel/services/abstract_interp/ival.ml        | 125 +++++++++++++++---",
+      " 7 files changed, 417 insertions(+), 20 deletions(-)"
     ],
-    "rebuild_and_install_seconds": 45.774
+    "rebuild_and_install_seconds": 47.35
   },
   "probe": [
     {
@@ -74,6 +75,34 @@
       }
     },
     {
+      "id": "k8_ival_narrow_signed_zero",
+      "issue": 8,
+      "core": "Cvalue_core",
+      "operation": "Ival.narrow",
+      "native": {
+        "observed": "{-0.}",
+        "sound": false
+      },
+      "verified": {
+        "observed": "BottomMod",
+        "sound": true
+      }
+    },
+    {
+      "id": "k38_ival_bnot_float",
+      "issue": 38,
+      "core": "Cvalue_core",
+      "operation": "Ival.bitwise_signed_not",
+      "native": {
+        "observed": "File \"src/kernel/services/abstract_interp/ival.ml\", line 979, characters 15-21: Assertion failed",
+        "sound": false
+      },
+      "verified": {
+        "observed": "[--..--]",
+        "sound": true
+      }
+    },
+    {
       "id": "k106_pow_nan_y",
       "issue": 106,
       "core": "BuiltinsFloat_core",
@@ -84,6 +113,76 @@
       },
       "verified": {
         "observed": "{1.;NaN}",
+        "sound": true
+      }
+    },
+    {
+      "id": "kc_int_val_forward_comp",
+      "issue": null,
+      "core": "Cvalue_core",
+      "operation": "Int_val.forward_comp",
+      "native": {
+        "observed": "Unknown",
+        "sound": false
+      },
+      "verified": {
+        "observed": "False",
+        "sound": true
+      }
+    },
+    {
+      "id": "kc_ival_cast_i2f_inv_int",
+      "issue": null,
+      "core": "Cvalue_core",
+      "operation": "Ival.cast_int_to_float_inverse",
+      "native": {
+        "observed": "File \"src/kernel/services/abstract_interp/ival.ml\", line 260, characters 9-15: Assertion failed",
+        "sound": false
+      },
+      "verified": {
+        "observed": "BottomMod",
+        "sound": true
+      }
+    },
+    {
+      "id": "kc_cvalue_merge_distinct_float",
+      "issue": null,
+      "core": "Cvalue_core",
+      "operation": "Cvalue.V.merge_distinct_bits",
+      "native": {
+        "observed": "File \"src/kernel/services/abstract_interp/ival.ml\", line 424, characters 31-37: Assertion failed",
+        "sound": false
+      },
+      "verified": {
+        "observed": "[--..--]",
+        "sound": true
+      }
+    },
+    {
+      "id": "kc_cvalue_cast_i2i_float",
+      "issue": null,
+      "core": "Cvalue_core",
+      "operation": "Cvalue.V.cast_int_to_int",
+      "native": {
+        "observed": "File \"src/kernel/services/abstract_interp/ival.ml\", line 512, characters 15-21: Assertion failed",
+        "sound": false
+      },
+      "verified": {
+        "observed": "[0..255]",
+        "sound": true
+      }
+    },
+    {
+      "id": "kc_ival_widen_int_float",
+      "issue": null,
+      "core": "Cvalue_core",
+      "operation": "Ival.widen",
+      "native": {
+        "observed": "File \"src/kernel/services/abstract_interp/ival.ml\", line 140, characters 24-30: Assertion failed",
+        "sound": false
+      },
+      "verified": {
+        "observed": "[--..--]",
         "sound": true
       }
     }
@@ -192,34 +291,34 @@
   },
   "upstream_eva_tests_timing": {
     "native_seconds": [
-      22.36,
-      21.957,
-      22.846
+      23.331,
+      22.252,
+      22.929
     ],
     "verified_seconds": [
-      22.134,
-      22.357,
-      21.588
+      22.959,
+      22.288,
+      24.249
     ],
-    "native_median": 22.36,
-    "verified_median": 22.134,
-    "overhead_ratio": 0.9898926654740609
+    "native_median": 22.929,
+    "verified_median": 22.959,
+    "overhead_ratio": 1.0013083867591261
   },
   "corpus": {
     "programs": [
       {
         "program": "b01_sorting",
         "native": {
-          "median_seconds": 0.4468,
+          "median_seconds": 0.5604,
           "gc": {
-            "minor_words": 70352958,
-            "promoted_words": 4862006,
-            "major_words": 7187616,
+            "minor_words": 70353033,
+            "promoted_words": 4855999,
+            "major_words": 7182307,
             "minor_collections": 273,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 6078451,
-            "top_heap_words": 6080640
+            "heap_words": 6066453,
+            "top_heap_words": 6070537
           },
           "assertions": {
             "Valid": 1,
@@ -231,16 +330,16 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.4536,
+          "median_seconds": 0.5554,
           "gc": {
-            "minor_words": 70498598,
-            "promoted_words": 4912771,
-            "major_words": 7238373,
-            "minor_collections": 274,
+            "minor_words": 71287027,
+            "promoted_words": 4927621,
+            "major_words": 7252896,
+            "minor_collections": 277,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 6110413,
-            "top_heap_words": 6110413
+            "heap_words": 6122243,
+            "top_heap_words": 6122243
           },
           "assertions": {
             "Valid": 1,
@@ -251,18 +350,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0152,
+        "overhead_ratio": 0.9911,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b02_binary_search",
         "native": {
-          "median_seconds": 0.3334,
+          "median_seconds": 0.4207,
           "gc": {
             "minor_words": 47546678,
-            "promoted_words": 4257316,
-            "major_words": 6367676,
+            "promoted_words": 4257425,
+            "major_words": 6367785,
             "minor_collections": 186,
             "major_collections": 9,
             "compactions": 0,
@@ -279,16 +378,16 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3448,
+          "median_seconds": 0.4439,
           "gc": {
-            "minor_words": 47692528,
-            "promoted_words": 4307566,
-            "major_words": 6419521,
-            "minor_collections": 187,
+            "minor_words": 47956637,
+            "promoted_words": 4306397,
+            "major_words": 6418381,
+            "minor_collections": 188,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5461093,
-            "top_heap_words": 5461093
+            "heap_words": 5460918,
+            "top_heap_words": 5460918
           },
           "assertions": {
             "Valid": 1,
@@ -299,23 +398,23 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0342,
+        "overhead_ratio": 1.0551,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b03_matrix_ops",
         "native": {
-          "median_seconds": 0.3781,
+          "median_seconds": 0.4868,
           "gc": {
             "minor_words": 59604921,
-            "promoted_words": 4536130,
-            "major_words": 6723428,
+            "promoted_words": 4536099,
+            "major_words": 6723397,
             "minor_collections": 232,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5641535,
-            "top_heap_words": 5641535
+            "heap_words": 5637439,
+            "top_heap_words": 5637439
           },
           "assertions": {
             "Unknown": 4,
@@ -327,16 +426,16 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3838,
+          "median_seconds": 0.4615,
           "gc": {
-            "minor_words": 59751459,
-            "promoted_words": 4544450,
-            "major_words": 6753821,
-            "minor_collections": 233,
+            "minor_words": 60277330,
+            "promoted_words": 4552522,
+            "major_words": 6733313,
+            "minor_collections": 235,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5664634,
-            "top_heap_words": 5664634
+            "heap_words": 5642812,
+            "top_heap_words": 5642812
           },
           "assertions": {
             "Unknown": 4,
@@ -347,18 +446,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0151,
+        "overhead_ratio": 0.948,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b04_ring_buffer",
         "native": {
-          "median_seconds": 0.3252,
+          "median_seconds": 0.392,
           "gc": {
             "minor_words": 45449254,
-            "promoted_words": 4196340,
-            "major_words": 6283770,
+            "promoted_words": 4196372,
+            "major_words": 6283802,
             "minor_collections": 178,
             "major_collections": 9,
             "compactions": 0,
@@ -375,16 +474,16 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3213,
+          "median_seconds": 0.4163,
           "gc": {
-            "minor_words": 45333440,
-            "promoted_words": 4241006,
-            "major_words": 6372291,
-            "minor_collections": 178,
+            "minor_words": 45597106,
+            "promoted_words": 4227662,
+            "major_words": 6315786,
+            "minor_collections": 179,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5399641,
-            "top_heap_words": 5399641
+            "heap_words": 5387253,
+            "top_heap_words": 5387253
           },
           "assertions": {
             "Unknown": 4,
@@ -395,18 +494,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.988,
+        "overhead_ratio": 1.062,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b05_string_tokens",
         "native": {
-          "median_seconds": 0.3749,
+          "median_seconds": 0.4566,
           "gc": {
             "minor_words": 59080597,
-            "promoted_words": 4526648,
-            "major_words": 6709342,
+            "promoted_words": 4526673,
+            "major_words": 6709367,
             "minor_collections": 230,
             "major_collections": 9,
             "compactions": 0,
@@ -423,16 +522,16 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3696,
+          "median_seconds": 0.4776,
           "gc": {
-            "minor_words": 58964570,
-            "promoted_words": 4454218,
-            "major_words": 6647390,
-            "minor_collections": 230,
+            "minor_words": 59228309,
+            "promoted_words": 4479997,
+            "major_words": 6628500,
+            "minor_collections": 231,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5594625,
-            "top_heap_words": 5594625
+            "heap_words": 5611959,
+            "top_heap_words": 5611959
           },
           "assertions": {
             "Valid": 2,
@@ -443,18 +542,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9859,
+        "overhead_ratio": 1.046,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b06_bit_tricks",
         "native": {
-          "median_seconds": 0.343,
+          "median_seconds": 0.4037,
           "gc": {
             "minor_words": 48070575,
-            "promoted_words": 4323925,
-            "major_words": 6457633,
+            "promoted_words": 4323906,
+            "major_words": 6457614,
             "minor_collections": 188,
             "major_collections": 9,
             "compactions": 0,
@@ -471,16 +570,16 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3452,
+          "median_seconds": 0.4357,
           "gc": {
-            "minor_words": 48216952,
-            "promoted_words": 4293832,
-            "major_words": 6421760,
+            "minor_words": 48218488,
+            "promoted_words": 4258675,
+            "major_words": 6435287,
             "minor_collections": 189,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5469951,
-            "top_heap_words": 5469951
+            "heap_words": 5448216,
+            "top_heap_words": 5448216
           },
           "assertions": {
             "Valid": 1,
@@ -491,18 +590,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0064,
+        "overhead_ratio": 1.0793,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b07_lexer_fsm",
         "native": {
-          "median_seconds": 0.3283,
+          "median_seconds": 0.3908,
           "gc": {
             "minor_words": 45711644,
-            "promoted_words": 4294034,
-            "major_words": 6444921,
+            "promoted_words": 4293969,
+            "major_words": 6444856,
             "minor_collections": 179,
             "major_collections": 9,
             "compactions": 0,
@@ -519,16 +618,16 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3261,
+          "median_seconds": 0.4116,
           "gc": {
-            "minor_words": 45857553,
-            "promoted_words": 4208896,
-            "major_words": 6318316,
+            "minor_words": 45859263,
+            "promoted_words": 4203278,
+            "major_words": 6354968,
             "minor_collections": 180,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5385622,
-            "top_heap_words": 5385622
+            "heap_words": 5381369,
+            "top_heap_words": 5381369
           },
           "assertions": {
             "Unknown": 4,
@@ -539,18 +638,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9933,
+        "overhead_ratio": 1.0532,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b08_fixed_point",
         "native": {
-          "median_seconds": 0.3408,
+          "median_seconds": 0.4349,
           "gc": {
-            "minor_words": 47284179,
-            "promoted_words": 4291963,
-            "major_words": 6473566,
+            "minor_words": 47284181,
+            "promoted_words": 4291904,
+            "major_words": 6473507,
             "minor_collections": 185,
             "major_collections": 9,
             "compactions": 0,
@@ -567,16 +666,16 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3358,
+          "median_seconds": 0.438,
           "gc": {
-            "minor_words": 47430230,
-            "promoted_words": 4321521,
-            "major_words": 6457408,
+            "minor_words": 47432026,
+            "promoted_words": 4299412,
+            "major_words": 6480480,
             "minor_collections": 186,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5513441,
-            "top_heap_words": 5513441
+            "heap_words": 5496619,
+            "top_heap_words": 5496619
           },
           "assertions": {
             "Unknown": 3,
@@ -587,18 +686,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9853,
+        "overhead_ratio": 1.0071,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b09_checksums",
         "native": {
-          "median_seconds": 0.332,
+          "median_seconds": 0.407,
           "gc": {
-            "minor_words": 52265163,
-            "promoted_words": 4439200,
-            "major_words": 6611228,
+            "minor_words": 52265155,
+            "promoted_words": 4439244,
+            "major_words": 6611262,
             "minor_collections": 204,
             "major_collections": 9,
             "compactions": 0,
@@ -615,16 +714,16 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3303,
+          "median_seconds": 0.3965,
           "gc": {
-            "minor_words": 52411331,
-            "promoted_words": 4417367,
-            "major_words": 6557374,
+            "minor_words": 52412557,
+            "promoted_words": 4411102,
+            "major_words": 6584101,
             "minor_collections": 205,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5535397,
-            "top_heap_words": 5535397
+            "heap_words": 5527071,
+            "top_heap_words": 5527071
           },
           "assertions": {
             "Unknown": 3,
@@ -635,18 +734,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9949,
+        "overhead_ratio": 0.9742,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b10_stack_vm",
         "native": {
-          "median_seconds": 0.3512,
+          "median_seconds": 0.4348,
           "gc": {
-            "minor_words": 50430062,
-            "promoted_words": 4251801,
-            "major_words": 6409121,
+            "minor_words": 50430060,
+            "promoted_words": 4251769,
+            "major_words": 6409089,
             "minor_collections": 197,
             "major_collections": 9,
             "compactions": 0,
@@ -663,16 +762,16 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3452,
+          "median_seconds": 0.3894,
           "gc": {
-            "minor_words": 50576064,
-            "promoted_words": 4306935,
-            "major_words": 6465163,
-            "minor_collections": 198,
+            "minor_words": 50839454,
+            "promoted_words": 4308669,
+            "major_words": 6466688,
+            "minor_collections": 199,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5465484,
-            "top_heap_words": 5465484
+            "heap_words": 5466008,
+            "top_heap_words": 5466008
           },
           "assertions": {
             "Unknown": 6,
@@ -683,18 +782,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9829,
+        "overhead_ratio": 0.8956,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b11_recursive_math",
         "native": {
-          "median_seconds": 0.3277,
+          "median_seconds": 0.4336,
           "gc": {
             "minor_words": 45973977,
-            "promoted_words": 4353322,
-            "major_words": 6534153,
+            "promoted_words": 4353298,
+            "major_words": 6534129,
             "minor_collections": 180,
             "major_collections": 9,
             "compactions": 0,
@@ -710,16 +809,16 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3197,
+          "median_seconds": 0.3857,
           "gc": {
-            "minor_words": 46120039,
-            "promoted_words": 4301708,
-            "major_words": 6436774,
+            "minor_words": 46244107,
+            "promoted_words": 4403592,
+            "major_words": 6539117,
             "minor_collections": 181,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5478078,
-            "top_heap_words": 5478078
+            "heap_words": 5554218,
+            "top_heap_words": 5554218
           },
           "assertions": {
             "Valid": 5
@@ -729,22 +828,22 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9756,
+        "overhead_ratio": 0.8895,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b12_recursive_search",
         "native": {
-          "median_seconds": 2.8544,
+          "median_seconds": 3.1535,
           "gc": {
             "minor_words": 491871533,
-            "promoted_words": 14920234,
-            "major_words": 18212790,
+            "promoted_words": 14920278,
+            "major_words": 18212834,
             "minor_collections": 1883,
             "major_collections": 13,
             "compactions": 0,
-            "heap_words": 9295867,
+            "heap_words": 9299963,
             "top_heap_words": 9680611
           },
           "assertions": {
@@ -757,16 +856,16 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 2.7926,
+          "median_seconds": 3.8616,
           "gc": {
-            "minor_words": 492542404,
-            "promoted_words": 14931739,
-            "major_words": 18224458,
-            "minor_collections": 1886,
+            "minor_words": 509845913,
+            "promoted_words": 14961647,
+            "major_words": 18297720,
+            "minor_collections": 1952,
             "major_collections": 13,
             "compactions": 0,
-            "heap_words": 9307865,
-            "top_heap_words": 9692397
+            "heap_words": 9327895,
+            "top_heap_words": 9700720
           },
           "assertions": {
             "Valid": 3,
@@ -777,22 +876,22 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9783,
+        "overhead_ratio": 1.2245,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b13_quicksort",
         "native": {
-          "median_seconds": 0.4304,
+          "median_seconds": 0.5122,
           "gc": {
-            "minor_words": 67207312,
-            "promoted_words": 4989528,
-            "major_words": 7319032,
+            "minor_words": 67207155,
+            "promoted_words": 4989267,
+            "major_words": 7320325,
             "minor_collections": 261,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 6191290,
+            "heap_words": 6191549,
             "top_heap_words": 6193169
           },
           "assertions": {
@@ -804,16 +903,16 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.4341,
+          "median_seconds": 0.4921,
           "gc": {
-            "minor_words": 67091272,
-            "promoted_words": 4990591,
-            "major_words": 7363849,
-            "minor_collections": 261,
+            "minor_words": 67739036,
+            "promoted_words": 4981155,
+            "major_words": 7313002,
+            "minor_collections": 263,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 6195897,
-            "top_heap_words": 6199388
+            "heap_words": 6187886,
+            "top_heap_words": 6190597
           },
           "assertions": {
             "Valid": 5
@@ -823,18 +922,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0086,
+        "overhead_ratio": 0.9608,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b14_taint_packet",
         "native": {
-          "median_seconds": 0.2942,
+          "median_seconds": 0.3482,
           "gc": {
             "minor_words": 40730806,
-            "promoted_words": 4057915,
-            "major_words": 6169751,
+            "promoted_words": 4057895,
+            "major_words": 6169731,
             "minor_collections": 160,
             "major_collections": 9,
             "compactions": 0,
@@ -851,16 +950,16 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3112,
+          "median_seconds": 0.3295,
           "gc": {
-            "minor_words": 40876907,
-            "promoted_words": 4154694,
-            "major_words": 6266558,
+            "minor_words": 40878529,
+            "promoted_words": 4132243,
+            "major_words": 6244138,
             "minor_collections": 161,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5327985,
-            "top_heap_words": 5327985
+            "heap_words": 5318920,
+            "top_heap_words": 5318920
           },
           "assertions": {
             "Valid": 3,
@@ -871,18 +970,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0578,
+        "overhead_ratio": 0.9463,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b15_taint_config",
         "native": {
-          "median_seconds": 0.323,
+          "median_seconds": 0.3876,
           "gc": {
-            "minor_words": 49643816,
-            "promoted_words": 4349938,
-            "major_words": 6446939,
+            "minor_words": 49643818,
+            "promoted_words": 4349915,
+            "major_words": 6446916,
             "minor_collections": 194,
             "major_collections": 9,
             "compactions": 0,
@@ -899,16 +998,16 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3382,
+          "median_seconds": 0.375,
           "gc": {
-            "minor_words": 49789914,
-            "promoted_words": 4314190,
-            "major_words": 6445918,
+            "minor_words": 49791470,
+            "promoted_words": 4313649,
+            "major_words": 6411100,
             "minor_collections": 195,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5441922,
-            "top_heap_words": 5441922
+            "heap_words": 5450105,
+            "top_heap_words": 5450105
           },
           "assertions": {
             "Unknown": 6,
@@ -919,18 +1018,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0471,
+        "overhead_ratio": 0.9675,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b16_taint_ledger",
         "native": {
-          "median_seconds": 0.3425,
+          "median_seconds": 0.416,
           "gc": {
-            "minor_words": 47808653,
-            "promoted_words": 4264050,
-            "major_words": 6391162,
+            "minor_words": 47808649,
+            "promoted_words": 4264104,
+            "major_words": 6391216,
             "minor_collections": 187,
             "major_collections": 9,
             "compactions": 0,
@@ -947,16 +1046,16 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3357,
+          "median_seconds": 0.4475,
           "gc": {
-            "minor_words": 47954857,
-            "promoted_words": 4216895,
-            "major_words": 6301053,
-            "minor_collections": 188,
+            "minor_words": 48480632,
+            "promoted_words": 4212862,
+            "major_words": 6339698,
+            "minor_collections": 190,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5358204,
-            "top_heap_words": 5358204
+            "heap_words": 5358972,
+            "top_heap_words": 5358972
           },
           "assertions": {
             "Valid": 1,
@@ -967,18 +1066,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9801,
+        "overhead_ratio": 1.0757,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b17_signal_slopes",
         "native": {
-          "median_seconds": 0.3305,
+          "median_seconds": 0.4022,
           "gc": {
-            "minor_words": 47284529,
-            "promoted_words": 4263292,
-            "major_words": 6397922,
+            "minor_words": 47284531,
+            "promoted_words": 4263294,
+            "major_words": 6397924,
             "minor_collections": 185,
             "major_collections": 9,
             "compactions": 0,
@@ -995,16 +1094,16 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3289,
+          "median_seconds": 0.4509,
           "gc": {
-            "minor_words": 47430258,
-            "promoted_words": 4274509,
-            "major_words": 6409988,
-            "minor_collections": 186,
+            "minor_words": 47693925,
+            "promoted_words": 4275069,
+            "major_words": 6385118,
+            "minor_collections": 187,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5415046,
-            "top_heap_words": 5415046
+            "heap_words": 5423832,
+            "top_heap_words": 5423832
           },
           "assertions": {
             "Valid": 1,
@@ -1015,18 +1114,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9952,
+        "overhead_ratio": 1.1211,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b18_bucket_averages",
         "native": {
-          "median_seconds": 0.3366,
+          "median_seconds": 0.3947,
           "gc": {
-            "minor_words": 46235854,
-            "promoted_words": 4243448,
-            "major_words": 6327519,
+            "minor_words": 46235852,
+            "promoted_words": 4243444,
+            "major_words": 6327515,
             "minor_collections": 181,
             "major_collections": 9,
             "compactions": 0,
@@ -1043,16 +1142,16 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.317,
+          "median_seconds": 0.4416,
           "gc": {
-            "minor_words": 46119744,
-            "promoted_words": 4192147,
-            "major_words": 6316520,
-            "minor_collections": 181,
+            "minor_words": 46383547,
+            "promoted_words": 4192962,
+            "major_words": 6317260,
+            "minor_collections": 182,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5349509,
-            "top_heap_words": 5349509
+            "heap_words": 5353691,
+            "top_heap_words": 5353691
           },
           "assertions": {
             "Valid": 1,
@@ -1063,18 +1162,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9418,
+        "overhead_ratio": 1.1188,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b19_inventory_lookup",
         "native": {
-          "median_seconds": 0.2944,
+          "median_seconds": 0.4008,
           "gc": {
             "minor_words": 44925116,
-            "promoted_words": 4201338,
-            "major_words": 6341212,
+            "promoted_words": 4201303,
+            "major_words": 6341177,
             "minor_collections": 176,
             "major_collections": 9,
             "compactions": 0,
@@ -1091,16 +1190,16 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3034,
+          "median_seconds": 0.3905,
           "gc": {
-            "minor_words": 45071135,
-            "promoted_words": 4258984,
-            "major_words": 6356071,
+            "minor_words": 45073027,
+            "promoted_words": 4227256,
+            "major_words": 6366758,
             "minor_collections": 177,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5410115,
-            "top_heap_words": 5410115
+            "heap_words": 5389040,
+            "top_heap_words": 5389040
           },
           "assertions": {
             "Unknown": 6,
@@ -1111,18 +1210,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0306,
+        "overhead_ratio": 0.9743,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b20_histogram_stats",
         "native": {
-          "median_seconds": 0.367,
+          "median_seconds": 0.4466,
           "gc": {
-            "minor_words": 61178048,
-            "promoted_words": 4645094,
-            "major_words": 6926738,
+            "minor_words": 61178050,
+            "promoted_words": 4645144,
+            "major_words": 6926788,
             "minor_collections": 238,
             "major_collections": 9,
             "compactions": 0,
@@ -1139,16 +1238,16 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3737,
+          "median_seconds": 0.4636,
           "gc": {
-            "minor_words": 61324211,
-            "promoted_words": 4694291,
-            "major_words": 6975790,
-            "minor_collections": 239,
+            "minor_words": 61850018,
+            "promoted_words": 4694304,
+            "major_words": 6932479,
+            "minor_collections": 241,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5857444,
-            "top_heap_words": 5862260
+            "heap_words": 5858134,
+            "top_heap_words": 5865004
           },
           "assertions": {
             "Valid": 3,
@@ -1159,18 +1258,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0183,
+        "overhead_ratio": 1.0381,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       }
     ],
-    "median_overhead_ratio": 0.99505,
-    "geomean_overhead_ratio": 1.001373622857678,
+    "median_overhead_ratio": 1.0226000000000002,
+    "geomean_overhead_ratio": 1.018333532261367,
     "soundness_misses_verified": 0,
     "soundness_misses_native": 0
   },
   "summary": {
-    "probe_native_unsound": 5,
+    "probe_native_unsound": 12,
     "probe_verified_unsound": 0,
     "eva_reproducers_fixed": 2,
     "eva_reproducers_regressed": 0,

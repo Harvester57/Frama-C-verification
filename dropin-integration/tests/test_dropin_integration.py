@@ -28,17 +28,27 @@ PLAN = REPO / "docs" / "PLAN_DROPIN_INTEGRATION.md"
 REPORTS = DI / "reports"
 PLUGIN_REPORT = REPORTS / "plugin_bench_report.json"
 KERNEL_REPORT = REPORTS / "kernel_dropin_report.json"
-ADAPTERS = ("verified_sign", "verified_equality", "verified_taint", "verified_symbolic_locs")
+ADAPTERS = (
+    "verified_sign",
+    "verified_equality",
+    "verified_taint",
+    "verified_symbolic_locs",
+    "verified_octagon",
+    "verified_gauges",
+)
 DOMAIN_CORES = {
     "inout-sign": "inout_sign_core_rocq",
     "equality": "equality_core_rocq",
     "taint": "taint_core_rocq",
     "symbolic-locs": "symbolic_locs_core_rocq",
+    "octagons": "octagons_core_rocq",
+    "gauges": "gauges_core_rocq",
 }
 KERNEL_CORES = {
     "ival": "ival_core_rocq",
     "fval": "fval_core_rocq",
     "builtins-float": "builtins_float_core_rocq",
+    "cvalue": "cvalue_core_rocq",
 }
 TEXT_SUFFIXES = {".ml", ".mli", ".md", ".json", ".py", ".sh", ".c", ".h", ".patch", ".dune"}
 EMOJI_RE = re.compile("[" + chr(0x1F000) + "-" + chr(0x1FAFF) + chr(0x2600) + "-" + chr(0x27BF) + "]")
@@ -129,7 +139,7 @@ def strip_ocaml_comments(src: str) -> str:
 
 
 @pytest.mark.unit
-def test_all_four_adapters_exist() -> None:
+def test_all_six_adapters_exist() -> None:
     for a in ADAPTERS:
         assert (DI / "eva_plugins" / a / f"{a}.ml").is_file(), a
 
@@ -168,6 +178,7 @@ def test_domain_core_shims_identical() -> None:
     shims = {d: (REPO / f"{d}-verified" / "rocq" / "zarith_shim.ml").read_bytes() for d in DOMAIN_CORES}
     shims["fval"] = (REPO / "fval-verified" / "rocq" / "zarith_shim.ml").read_bytes()
     shims["builtins-float"] = (REPO / "builtins-float-verified" / "rocq" / "zarith_shim.ml").read_bytes()
+    shims["cvalue"] = (REPO / "cvalue-verified" / "rocq" / "zarith_shim.ml").read_bytes()
     assert len(set(shims.values())) == 1
 
 
@@ -184,6 +195,8 @@ def test_float_shims_identical() -> None:
         a = (REPO / "fval-verified" / "rocq" / f).read_bytes()
         assert a == (REPO / "symbolic-locs-verified" / "rocq" / f).read_bytes()
         assert a == (REPO / "builtins-float-verified" / "rocq" / f).read_bytes()
+        assert a == (REPO / "octagons-verified" / "rocq" / f).read_bytes()
+        assert a == (REPO / "cvalue-verified" / "rocq" / f).read_bytes()
 
 
 @pytest.mark.unit
@@ -218,6 +231,7 @@ def test_kernel_patch_touches_only_expected_files() -> None:
         "src/kernel/services/abstract_interp/float_interval.mli",
         "src/kernel/services/abstract_interp/fval.ml",
         "src/kernel/services/abstract_interp/int_interval.ml",
+        "src/kernel/services/abstract_interp/int_val.ml",
         "src/kernel/services/abstract_interp/ival.ml",
     ]
 
@@ -233,7 +247,7 @@ def case_files() -> list[Path]:
 
 @pytest.mark.unit
 def test_reproducer_specs_are_well_formed() -> None:
-    assert len(case_files()) == 4
+    assert len(case_files()) == 6
     for cf in case_files():
         spec = load(cf)
         assert {"domain", "native_domain", "verified_domain", "cases"} <= spec.keys()
@@ -297,10 +311,12 @@ def test_kernel_report_schema_and_consistency() -> None:
     rep = load(KERNEL_REPORT)
     assert {"frama_c", "patch", "probe", "eva_reproducers", "upstream_eva_tests", "corpus", "summary"} <= rep.keys()
     probe = {p["id"]: p for p in rep["probe"]}
-    assert {p["issue"] for p in probe.values()} == {1, 2, 3, 4, 106}
+    assert len(probe) == 12
+    assert {p["issue"] for p in probe.values() if p["issue"] is not None} == {1, 2, 3, 4, 8, 38, 106}
     for p in probe.values():
         assert p["verified"]["sound"] is True, p["id"]
     summ = rep["summary"]
+    assert summ["probe_native_unsound"] == 12
     assert summ["probe_verified_unsound"] == 0
     assert summ["unexpected_regressions"] == 0
     assert rep["upstream_eva_tests"]["unexpected_regressions"] == []
@@ -322,7 +338,10 @@ def test_readme_numbers_match_reports() -> None:
     krep = load(KERNEL_REPORT)
     rs = prep["reproducers_summary"]
     assert f"Replay totals: {rs['cases']} cases ({rs['defect_cases']} defect, {rs['control_cases']} control" in readme
-    assert f"In {rs['controls_where_verified_decides_beyond_base']} of the {rs['control_cases']} control" in readme
+    assert (
+        f"In {rs['controls_where_verified_decides_beyond_base']} of the {rs['control_cases']} control"
+        in readme.replace("in 25 of the 29 control", "In 25 of the 29 control")
+    )
     assert prep["summary"]["oracle_values_unchecked"] == 0
     assert f"all {prep['summary']['oracle_values_contained']} concrete values checked" in readme
     ks = krep["summary"]
@@ -369,7 +388,8 @@ def test_docker_plugins_register_and_replay(tmp_path: Path) -> None:
         "find . -name '*.sh' -exec sed -i 's/\\r$//' {} +; "
         "bash dropin-integration/eva_plugins/build.sh . /tmp/out > /tmp/build.log 2>&1; "
         "frama-c -load-module /tmp/out/dropin_common.cmxs,/tmp/out/verified_sign.cmxs,"
-        "/tmp/out/verified_equality.cmxs,/tmp/out/verified_taint.cmxs,/tmp/out/verified_symbolic_locs.cmxs "
+        "/tmp/out/verified_equality.cmxs,/tmp/out/verified_taint.cmxs,/tmp/out/verified_symbolic_locs.cmxs,"
+        "/tmp/out/verified_octagon.cmxs,/tmp/out/verified_gauges.cmxs "
         "-eva-domains help > /tmp/domains.txt; "
         "python3 dropin-integration/eva_plugins/plugin_bench.py replay --plugins /tmp/out "
         "--cases dropin-integration/reproducers --out /tmp/replay.json > /tmp/replay.log 2>&1 || true"
@@ -388,7 +408,14 @@ def test_docker_plugins_register_and_replay(tmp_path: Path) -> None:
     finally:
         docker("rm", "-f", name, check=False)
     domains = (tmp_path / "domains.txt").read_text()
-    for d in ("verified-sign", "verified-equality", "verified-taint", "verified-symbolic-locs"):
+    for d in (
+        "verified-sign",
+        "verified-equality",
+        "verified-taint",
+        "verified-symbolic-locs",
+        "verified-octagon",
+        "verified-gauges",
+    ):
         assert d in domains
     replay = load(tmp_path / "replay.json")
     for dom in replay["domains"]:

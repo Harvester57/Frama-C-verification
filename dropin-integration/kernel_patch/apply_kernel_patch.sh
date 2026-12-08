@@ -5,12 +5,12 @@
 #
 # 1. Creates src/verified_cores/ in the Frama-C tree with the extracted cores
 #    copied read-only from the stages (ival-verified, fval-verified,
-#    builtins-float-verified), one Zarith shim, the float shim and its C
-#    stubs, and the dune file verified_cores.dune (library
+#    builtins-float-verified, cvalue-verified), one Zarith shim, the float
+#    shim and its C stubs, and the dune file verified_cores.dune (library
 #    frama-c.verified_cores, C stubs built with -frounding-math).
 # 2. Applies verified-kernel.patch (git apply --check first): the kernel
-#    library depends on frama-c.verified_cores; Int_interval, Ival and the
-#    Fval instance of Float_interval call the verified cores.
+#    library depends on frama-c.verified_cores; Int_interval, Int_val, Ival,
+#    and the Fval instance of Float_interval call the verified cores.
 set -euo pipefail
 
 ROOT="$(cd "${1:?Frama-C-Verification root}" && pwd)"
@@ -25,6 +25,8 @@ cp "${ROOT}/ival-verified/rocq/extracted/ival_core_rocq.ml" \
    "${ROOT}/fval-verified/rocq/extracted/fval_core_rocq.mli" \
    "${ROOT}/builtins-float-verified/rocq/extracted/builtins_float_core_rocq.ml" \
    "${ROOT}/builtins-float-verified/rocq/extracted/builtins_float_core_rocq.mli" \
+   "${ROOT}/cvalue-verified/rocq/extracted/cvalue_core_rocq.ml" \
+   "${ROOT}/cvalue-verified/rocq/extracted/cvalue_core_rocq.mli" \
    "${ROOT}/fval-verified/rocq/zarith_shim.ml" \
    "${ROOT}/fval-verified/rocq/float_shim.ml" \
    "${ROOT}/fval-verified/rocq/float_shim_stubs.c" \

@@ -30,33 +30,25 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
-FULL_NATIVE_DOMAINS = "cvalue,sign,equality,symbolic-locations,taint"
-FULL_VERIFIED_DOMAINS = "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint"
+FULL_NATIVE_DOMAINS = "cvalue,sign,equality,symbolic-locations,taint,octagon,gauges"
+FULL_VERIFIED_DOMAINS = (
+    "cvalue,verified-sign,verified-equality,verified-symbolic-locs,"
+    "verified-taint,verified-octagon,verified-gauges"
+)
 EXPECTED_VERIFIED_DOMAINS = (
     "verified-equality",
+    "verified-gauges",
+    "verified-octagon",
     "verified-sign",
     "verified-symbolic-locs",
     "verified-taint",
 )
 UNSOUND_TAINT = {"Valid"}
 
-# Known cross-layer interaction discovered during full-stack simultaneous replay
-# and tracked in Harvester57/Frama-C-verification#198 (upstream equality_domain.ml
-# coop_eval returns Alarmset.none, echoed by the read-only Track 1 adapter
-# verified_equality.ml:540-553, which intersects away cvalue's !\dangling alarms).
-TRACKED_CROSS_LAYER_INTERACTIONS: dict[str, dict[str, Any]] = {
-    "59-free-dangling": {
-        "github_issue": 198,
-        "upstream_file": "plugins/eva/src/domains/equality/equality_domain.ml:229-246",
-        "adapter_file": "dropin-integration/eva_plugins/verified_equality/verified_equality.ml:540-553",
-        "summary": (
-            "Activating equality or verified-equality alongside verified-symbolic-locs "
-            "suppresses the !\\dangling(&t[i]) and !\\dangling(&p) alarms because coop_eval "
-            "returns Alarmset.none, which Domain_product intersects with cvalue's alarms. "
-            "Reproduces in native -eva-domains cvalue,equality (0 alarms vs 2 in cvalue)."
-        ),
-    }
-}
+# Known cross-layer interactions tracked as open GitHub issues.
+# Issue #198 (equality coop_eval Alarmset.none on 59-free-dangling) is now
+# fixed in verified_equality.ml (Alarmset.all), leaving 0 open interactions.
+TRACKED_CROSS_LAYER_INTERACTIONS: dict[str, dict[str, Any]] = {}
 
 
 def _plugin_bench(root: Path) -> Any:
@@ -442,6 +434,8 @@ def cmd_bench_native(root: Path, prof: Path, runs: int, jobs: int, out: Path) ->
     configs = [
         (prof, {"name": "cvalue", "domains": "cvalue"}),
         (prof, {"name": "cvalue_taint", "domains": "cvalue,taint"}),
+        (prof, {"name": "cvalue_octagon", "domains": "cvalue,octagon"}),
+        (prof, {"name": "cvalue_gauges", "domains": "cvalue,gauges"}),
         (prof, {"name": "full_stack", "domains": FULL_NATIVE_DOMAINS}),
     ]
     return _run_bench_configs(root, configs, runs, jobs, out)
@@ -452,9 +446,83 @@ def cmd_bench_unified(root: Path, prof: Path, oplug: Path, runs: int, jobs: int,
         (prof, {"name": "cvalue", "domains": "cvalue"}),
         (prof, {"name": "cvalue_taint_native", "domains": "cvalue,taint"}),
         (oplug, {"name": "cvalue_taint_verified", "domains": "cvalue,verified-taint"}),
+        (oplug, {"name": "cvalue_octagon_verified", "domains": "cvalue,verified-octagon"}),
+        (oplug, {"name": "cvalue_gauges_verified", "domains": "cvalue,verified-gauges"}),
         (oplug, {"name": "full_stack", "domains": FULL_VERIFIED_DOMAINS}),
     ]
     return _run_bench_configs(root, configs, runs, jobs, out)
+
+
+def cmd_upstream_domains(src: Path, oplug: Path, out: Path) -> int:
+    """Compare native vs verified-octagon and verified-gauges on upstream Eva tests."""
+    root = Path(__file__).resolve().parents[2]
+    pb = _plugin_bench(root)
+    vdir = src / "plugins" / "eva" / "tests" / "value"
+    specs = [
+        {
+            "test": "octagons.c",
+            "domain": "octagon",
+            "native_domains": "cvalue,octagon",
+            "verified_domains": "cvalue,verified-octagon",
+            "args": ["-machdep", "x86_32", "-eva-octagon-through-calls", "-eva-oracle-depth", "10"],
+        },
+        {
+            "test": "octagons-pointers-simple.c",
+            "domain": "octagon",
+            "native_domains": "cvalue,equality,octagon",
+            "verified_domains": "cvalue,equality,verified-octagon",
+            "args": ["-machdep", "x86_32", "-eva-octagon-through-calls", "-eva-oracle-depth", "10"],
+        },
+        {
+            "test": "octagons-pointers-intermediate.c",
+            "domain": "octagon",
+            "native_domains": "cvalue,equality,octagon",
+            "verified_domains": "cvalue,equality,verified-octagon",
+            "args": ["-machdep", "x86_32", "-eva-octagon-through-calls", "-eva-oracle-depth", "10"],
+        },
+        {
+            "test": "octagons-pointers.c",
+            "domain": "octagon",
+            "native_domains": "cvalue,equality,octagon",
+            "verified_domains": "cvalue,equality,verified-octagon",
+            "args": ["-machdep", "x86_32", "-eva-octagon-through-calls", "-eva-oracle-depth", "10"],
+        },
+        {
+            "test": "gauges.c",
+            "domain": "gauges",
+            "native_domains": "cvalue,gauges",
+            "verified_domains": "cvalue,verified-gauges",
+            "args": ["-machdep", "x86_32", "-eva-slevel-function", "main8_aux:2,main5_bis:4"],
+        },
+    ]
+    rows: list[dict[str, Any]] = []
+    with tempfile.TemporaryDirectory() as tmp_s:
+        tmp = Path(tmp_s)
+        for idx, sp in enumerate(specs):
+            cfile = vdir / sp["test"]
+            wn = tmp / f"n{idx}"
+            wv = tmp / f"v{idx}"
+            wn.mkdir()
+            wv.mkdir()
+            rn = pb.run_frama_c(oplug, cfile, sp["native_domains"], sp["args"], wn)
+            rv = pb.run_frama_c(oplug, cfile, sp["verified_domains"], sp["args"], wv)
+            sn = pb.summarize(rn, sp["test"])
+            sv = pb.summarize(rv, sp["test"])
+            rows.append(
+                {
+                    "test": sp["test"],
+                    "domain": sp["domain"],
+                    "native": {"exit": rn["exit"], "crash": rn["crash"], **sn},
+                    "verified": {"exit": rv["exit"], "crash": rv["crash"], **sv},
+                    "same_alarms": sn["alarms"] == sv["alarms"],
+                    "same_assertions": sn["assertions"] == sv["assertions"],
+                    "same_statements_reached": sn["statements_reached"] == sv["statements_reached"],
+                }
+            )
+    payload = {"tests": rows, "all_exit_zero": all(r["native"]["exit"] == 0 and r["verified"]["exit"] == 0 for r in rows)}
+    out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
+    print(f"[upstream-domains] {len(rows)} upstream octagon/gauges tests compared")
+    return 0 if payload["all_exit_zero"] else 1
 
 
 # ---------------------------------------------------------------------------
@@ -861,8 +929,17 @@ def cmd_report(root: Path, run: Path, out: Path) -> int:
         "cvalue_taint_verified": _compare_corpus_pair(
             nat_by_cfg.get("cvalue_taint", {}), uni_by_cfg.get("cvalue_taint_verified", {})
         ),
+        "cvalue_octagon_verified": _compare_corpus_pair(
+            nat_by_cfg.get("cvalue_octagon", {}), uni_by_cfg.get("cvalue_octagon_verified", {})
+        ),
+        "cvalue_gauges_verified": _compare_corpus_pair(
+            nat_by_cfg.get("cvalue_gauges", {}), uni_by_cfg.get("cvalue_gauges_verified", {})
+        ),
         "full_stack": _compare_corpus_pair(nat_by_cfg.get("full_stack", {}), uni_by_cfg.get("full_stack", {})),
     }
+
+    udom_path = uni / "upstream_domain_tests.json"
+    upstream_domain_tests = json.loads(udom_path.read_text(encoding="utf-8")) if udom_path.exists() else {"tests": [], "all_exit_zero": True}
 
     report: dict[str, Any] = {
         "frama_c": {
@@ -901,17 +978,27 @@ def cmd_report(root: Path, run: Path, out: Path) -> int:
         },
         "live_defects_matrix": live_defects,
         "upstream_eva_tests": upstream,
+        "upstream_domain_tests": upstream_domain_tests,
         "corpus": {
             "runs": json.loads((uni / "corpus_bench.json").read_text(encoding="utf-8"))["runs"],
             "comparisons": comparisons,
         },
     }
 
+    probe_only_issues = sorted(
+        {
+            int(p["issue"])
+            for p in probe
+            if p.get("issue") is not None and int(p["issue"]) not in {d["issue"] for d in live_defects}
+        }
+    )
+
     report["summary"] = {
         "patches_disjoint": comp["patches_disjoint"],
         "library_collision": comp["library_collision"],
         "rebuild_and_install_seconds": report["composition"]["rebuild_and_install_seconds"],
         "registered_verified_domains": registered,
+        "probe_total": len(probe),
         "probe_native_unsound": sum(1 for p in probe if p["native"] and not p["native"]["sound"]),
         "probe_unified_unsound": sum(1 for p in probe if p["unified"] and not p["unified"]["sound"]),
         "track2_eva_fixed": sum(1 for e in track2_eva if e["verdict"] == "fixed"),
@@ -926,7 +1013,7 @@ def cmd_report(root: Path, run: Path, out: Path) -> int:
         "live_defects_fixed_count": sum(1 for d in live_defects if d["fixed"]),
         "live_defects_total_count": len(live_defects),
         "live_defects_fixed_issues": [d["issue"] for d in live_defects if d["fixed"]],
-        "kernel_probe_only_issues": [1, 2, 3],
+        "kernel_probe_only_issues": probe_only_issues,
         "cross_layer_cases_checked": len(cl_rows),
         "cross_layer_crashes": len(cl_crashes),
         "cross_layer_soundness_regressions": len(cl_soundness_regs),
@@ -938,6 +1025,8 @@ def cmd_report(root: Path, run: Path, out: Path) -> int:
         "upstream_tests_soundness_fix": len(categories["soundness_fix"]),
         "upstream_tests_precision": len(categories["precision"]),
         "upstream_kernel_float_builtins_diff": len(kfb_diff),
+        "upstream_domain_tests_count": len(upstream_domain_tests.get("tests", [])),
+        "upstream_domain_tests_all_exit_zero": bool(upstream_domain_tests.get("all_exit_zero", True)),
         "unexpected_regressions": len(unexpected),
         "corpus_soundness_misses_native": sum(c["soundness_misses_native"] for c in comparisons.values()),
         "corpus_soundness_misses_unified": sum(c["soundness_misses_unified"] for c in comparisons.values()),
@@ -979,6 +1068,8 @@ def main(argv: list[str]) -> int:
         return cmd_bench_native(Path(argv[2]), Path(argv[3]), int(argv[4]), int(argv[5]), Path(argv[6]))
     if cmd == "bench-unified" and len(argv) == 8:
         return cmd_bench_unified(Path(argv[2]), Path(argv[3]), Path(argv[4]), int(argv[5]), int(argv[6]), Path(argv[7]))
+    if cmd == "upstream-domains" and len(argv) == 5:
+        return cmd_upstream_domains(Path(argv[2]), Path(argv[3]), Path(argv[4]))
     if cmd == "report" and len(argv) == 5:
         return cmd_report(Path(argv[2]), Path(argv[3]), Path(argv[4]))
     print(__doc__, file=sys.stderr)

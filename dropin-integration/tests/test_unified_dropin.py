@@ -1,14 +1,17 @@
-"""Host QA tests for the unified drop-in integration (Track 2 kernel + Engine
-hooks + Track 1 overlaid Eva domain plugins).
+"""Host QA tests for the unified drop-in integration v2 (Track 2 kernel with
+Cvalue_core + Engine hooks + 6 Track 1 overlaid Eva domain plugins).
 
 Checks:
-  1. Strict patch disjointness (kernel_patch vs engine_patch) and zero library
-     name collision.
-  2. Unified report completeness: all 19 live Eva defects (#4, #106, #21, #22,
-     #117, #181, #57-#61, #33, #34, #43-#48) fixed plus #1-#3 kernel probe
-     checks, 0 control regressions, exact 5 classified ptests diffs across all
-     4 suites (747 cases) with 0 unexpected regressions and 0 kernel/float/
-     builtins diffs, 0 corpus soundness misses, and 0 unchecked oracle values.
+  1. Strict patch disjointness (kernel_patch 7 files vs engine_patch 8 files)
+     and zero library name collision.
+  2. Unified report completeness: all 25 live Eva defects (#4, #9, #10, #18,
+     #19, #21, #22, #32, #33, #34, #43-#48, #57-#61, #106, #117, #181, #198)
+     fixed plus 12/12 kernel probe checks (#1-#4, #8, #38, #106 + 5 Cvalue_core
+     probes), 0 control regressions, 89/89 simultaneous 6-domain cross-layer
+     cases sound with 0 tracked interactions, exact 5 classified ptests diffs
+     across all 4 suites (747 cases) with 0 unexpected regressions and 0
+     kernel/float/builtins diffs, 5/5 upstream octagon/gauges domain tests
+     matching native alarms, 0 corpus soundness misses, and 0 unchecked oracles.
   3. README headline numbers match unified_dropin_report.json.
   4. Hygiene: LF line endings, explicit ./ or ../ Markdown links that resolve,
      and zero emojis / non-text symbols.
@@ -38,8 +41,34 @@ UNIFIED_FILES = (
     "unified_report.py",
 )
 
-EXPECTED_LIVE_ISSUES = [4, 21, 22, 33, 34, 43, 44, 45, 46, 47, 48, 57, 58, 59, 60, 61, 106, 117, 181]
-EXPECTED_PROBE_ISSUES = {1, 2, 3, 4, 106}
+EXPECTED_LIVE_ISSUES = [
+    4,
+    9,
+    10,
+    18,
+    19,
+    21,
+    22,
+    32,
+    33,
+    34,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    57,
+    58,
+    59,
+    60,
+    61,
+    106,
+    117,
+    181,
+    198,
+]
+EXPECTED_PROBE_ISSUES = {1, 2, 3, 4, 8, 38, 106}
 EXPECTED_SUITES = {
     "plugins/eva/tests/value",
     "plugins/eva/tests/float",
@@ -52,6 +81,14 @@ EXPECTED_PTESTS_DIFFS = {
     "plugins/eva/tests/secure_flow/loop4.0",
     "plugins/eva/tests/secure_flow/loop5.0",
     "plugins/eva/tests/value/taint.0",
+}
+EXPECTED_CORPUS_COMPARISONS = {
+    "cvalue",
+    "cvalue_taint_native",
+    "cvalue_taint_verified",
+    "cvalue_octagon_verified",
+    "cvalue_gauges_verified",
+    "full_stack",
 }
 EMOJI_RE = re.compile("[" + chr(0x1F000) + "-" + chr(0x1FAFF) + chr(0x2600) + "-" + chr(0x27BF) + "]")
 
@@ -77,7 +114,7 @@ def _public_name(dune_path: Path) -> str:
 def test_patches_strictly_disjoint_and_no_library_collision() -> None:
     k_files = _patch_files(KERNEL / "verified-kernel.patch")
     e_files = _patch_files(ENGINE / "verified-engine.patch")
-    assert len(k_files) == 6
+    assert len(k_files) == 7
     assert len(e_files) == 8
     assert k_files.isdisjoint(e_files), f"overlapping files: {sorted(k_files & e_files)}"
     assert all(f.startswith("src/kernel/") for f in k_files)
@@ -100,6 +137,8 @@ def test_patches_strictly_disjoint_and_no_library_collision() -> None:
     assert set(comp["engine_patch_files"]) == e_files
     assert comp["registered_verified_domains"] == [
         "verified-equality",
+        "verified-gauges",
+        "verified-octagon",
         "verified-sign",
         "verified-symbolic-locs",
         "verified-taint",
@@ -111,10 +150,11 @@ def test_unified_report_all_live_defects_fixed_and_zero_control_regressions() ->
     rep = _report()
     summ = rep["summary"]
 
-    # Kernel probe (#1-#4, #106)
+    # Kernel probe (#1-#4, #8, #38, #106 + 5 Cvalue_core op probes)
     probe = rep["kernel_probe"]
-    assert {p["issue"] for p in probe} == EXPECTED_PROBE_ISSUES
-    assert summ["probe_native_unsound"] == 5
+    assert len(probe) == 12
+    assert {p["issue"] for p in probe if p["issue"] is not None} == EXPECTED_PROBE_ISSUES
+    assert summ["probe_native_unsound"] == 12
     assert summ["probe_unified_unsound"] == 0
     assert all(p["unified"]["sound"] is True for p in probe)
 
@@ -125,9 +165,9 @@ def test_unified_report_all_live_defects_fixed_and_zero_control_regressions() ->
     assert summ["track2_eva_fixed"] == 2
     assert summ["track2_eva_regressed"] == 0
 
-    # Track 1 (54 cases) + Engine (16 cases)
-    assert summ["track1_cases"] == 54
-    assert summ["track1_cases_meeting_expectation"] == 54
+    # Track 1 (70 cases across 6 domains) + Engine (16 cases)
+    assert summ["track1_cases"] == 70
+    assert summ["track1_cases_meeting_expectation"] == 70
     assert summ["track1_control_regressions"] == 0
     assert rep["track1_reproducers"]["failures"] == []
     assert rep["track1_reproducers"]["control_regressions"] == []
@@ -140,7 +180,7 @@ def test_unified_report_all_live_defects_fixed_and_zero_control_regressions() ->
     assert rep["engine_reproducers"]["failures_overlay"] == []
     assert rep["engine_reproducers"]["control_regressions"] == []
 
-    # Consolidated live defect matrix (all 19 live Eva defects)
+    # Consolidated live defect matrix (all 25 live Eva defects, including #198, #9, #10, #32, #18, #19)
     assert summ["live_defects_total_count"] == len(EXPECTED_LIVE_ISSUES)
     assert summ["live_defects_fixed_count"] == len(EXPECTED_LIVE_ISSUES)
     assert summ["live_defects_fixed_issues"] == EXPECTED_LIVE_ISSUES
@@ -149,14 +189,16 @@ def test_unified_report_all_live_defects_fixed_and_zero_control_regressions() ->
     for iss in EXPECTED_LIVE_ISSUES:
         assert matrix[iss]["fixed"] is True, f"issue #{iss} not fixed"
         assert matrix[iss]["unified_sound"] is True, f"issue #{iss} not unified_sound"
+        assert matrix[iss]["full_stack_sound"] is True, f"issue #{iss} not full_stack_sound"
 
-    # Cross-layer simultaneous 4-domain check
+    # Cross-layer simultaneous 6-domain check (89/89 sound, #198 resolved)
     cl = rep["cross_layer_interaction"]
-    assert cl["cases_checked"] == 73
+    assert cl["cases_checked"] == 89
     assert cl["crashes"] == []
-    assert cl["control_differences"] == []
+    assert cl["soundness_regressions"] == []
+    assert cl["tracked_interactions"] == []
     assert cl["unexpected_soundness_regressions"] == []
-    assert [t["github_issue"] for t in cl["tracked_interactions"]] == [198]
+    assert cl["control_differences"] == []
 
 
 @pytest.mark.unit
@@ -185,12 +227,22 @@ def test_unified_report_upstream_ptests_four_suites_exact_five_diffs() -> None:
     assert len(up["timing"]["native_seconds"]) == 3
     assert len(up["timing"]["unified_seconds"]) == 3
 
+    # Upstream octagon and gauges domain tests (5/5 exact match)
+    udom = rep["upstream_domain_tests"]
+    assert udom["all_exit_zero"] is True
+    assert len(udom["tests"]) == 5
+    for t in udom["tests"]:
+        assert t["native"]["exit"] == 0 and t["verified"]["exit"] == 0, t["test"]
+        assert t["same_alarms"] is True, t["test"]
+        assert t["same_assertions"] is True, t["test"]
+        assert t["same_statements_reached"] is True, t["test"]
+
 
 @pytest.mark.unit
 def test_unified_report_corpus_zero_misses_and_zero_unchecked() -> None:
     rep = _report()
     comps = rep["corpus"]["comparisons"]
-    assert set(comps) == {"cvalue", "cvalue_taint_native", "cvalue_taint_verified", "full_stack"}
+    assert set(comps) == EXPECTED_CORPUS_COMPARISONS
     for name, cfg in comps.items():
         assert cfg["programs_count"] == 20, name
         assert cfg["same_assertion_statuses"] == 20, name
@@ -220,7 +272,7 @@ def test_unified_readme_headline_numbers_match_report() -> None:
 
     assert f"`{summ['rebuild_and_install_seconds']} s`" in readme
     assert (
-        f"`{summ['probe_native_unsound']}/5` native unsound, `{summ['probe_unified_unsound']}/5` unified unsound"
+        f"`{summ['probe_native_unsound']}/12` native unsound, `{summ['probe_unified_unsound']}/12` unified unsound"
         in readme
     )
     assert f"`{summ['track1_cases_meeting_expectation']}/{summ['track1_cases']}` meet expectation" in readme
@@ -243,7 +295,14 @@ def test_unified_readme_headline_numbers_match_report() -> None:
     assert f"ratio `{timing['overhead_ratio']:.4f}x`" in readme
 
     comps = rep["corpus"]["comparisons"]
-    for key in ("cvalue", "cvalue_taint_native", "cvalue_taint_verified", "full_stack"):
+    for key in (
+        "cvalue",
+        "cvalue_taint_native",
+        "cvalue_taint_verified",
+        "cvalue_octagon_verified",
+        "cvalue_gauges_verified",
+        "full_stack",
+    ):
         c = comps[key]
         assert (
             f"| {c['median_overhead_ratio']:.4f} | {c['geomean_overhead_ratio']:.4f} | {c['max_overhead_ratio']:.4f} |"
