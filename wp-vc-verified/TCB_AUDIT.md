@@ -61,9 +61,11 @@ This audit covers `wp-vc-verified/` (Stage 36), validated against Frama-C
     `dead_exit_upstream`, `case_values_upstream`, `sig_upstream_final`)
     against an explicit specification.
 
-  For #219, the fixed frame is the one that `wp` uses (assigns clauses that
-  are active at entry). The theorem does not, however, instantiate the
-  upstream frame inside the `wp` fixpoint.
+  For #219, the model's `wp` rule for `SWhile` takes a single, unguarded
+  `loop assigns` list (`A : list aloc`) and is proved sound for it. Behavior
+  guards (`for B:`) exist only in the standalone `bclause` abstraction of
+  `NegativeWitnesses.v`. No theorem links `frame_fixed` or `frame_upstream`
+  to the `wp` fixpoint.
 - **Upstream fidelity.** The `_upstream` operations are hand-written models
   of the cited upstream lines. Their fidelity is checked by testing, not by
   proof: live reproducers (Part B), the in-process probe (Part D) and the
