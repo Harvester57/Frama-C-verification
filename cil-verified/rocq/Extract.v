@@ -7,8 +7,8 @@ From CilVerified Require
   CilCompCertBridge NegativeWitnesses.
 
 (** ========================================================================= *)
-(** Axiom audit: every top-level Theorem of Cil_core (113 theorems).
-    CilTypes (20), CilConstFold (6), CilFloatFold (9), CilLayout (11), CilInit (10), CilApi (3), CilCompCertBridge (18), NegativeWitnesses (36). *)
+(** Axiom audit: every top-level Theorem of Cil_core (121 theorems).
+    CilTypes (20), CilConstFold (6), CilFloatFold (9), CilLayout (11), CilInit (11), CilApi (3), CilCompCertBridge (24), NegativeWitnesses (37). *)
 (** ========================================================================= *)
 
 (* CilTypes (20 theorems) *)
@@ -65,13 +65,14 @@ Print Assumptions CilLayout.gcc_layout_facts.
 Print Assumptions CilLayout.x86_32_layout_facts.
 Print Assumptions CilLayout.upstream_layout_unpacked_agree.
 
-(* CilInit (10 theorems) *)
+(* CilInit (11 theorems) *)
 Print Assumptions CilInit.get_set_same.
 Print Assumptions CilInit.elab_brace_independent.
 Print Assumptions CilInit.desig_reinit_example.
 Print Assumptions CilInit.union_last_wins_example.
 Print Assumptions CilInit.union_set_total.
 Print Assumptions CilInit.init_agree_no_override.
+Print Assumptions CilInit.init_agree_no_override_example.
 Print Assumptions CilInit.subst_sound.
 Print Assumptions CilInit.subst_examples.
 Print Assumptions CilInit.sizeof_vla_evaluates_once.
@@ -82,14 +83,20 @@ Print Assumptions CilApi.ik_code_of.
 Print Assumptions CilApi.api_const_fold_sound.
 Print Assumptions CilApi.api_subst_sound.
 
-(* CilCompCertBridge (18 theorems) *)
+(* CilCompCertBridge (24 theorems) *)
+Print Assumptions CilCompCertBridge.bridge_fold_arith.
 Print Assumptions CilCompCertBridge.bridge_fold_add.
 Print Assumptions CilCompCertBridge.bridge_fold_div.
+Print Assumptions CilCompCertBridge.bridge_fold_mod.
+Print Assumptions CilCompCertBridge.bridge_fold_shl.
 Print Assumptions CilCompCertBridge.bridge_shl_count_undefined.
+Print Assumptions CilCompCertBridge.bridge_fold_shr.
+Print Assumptions CilCompCertBridge.bridge_fold_bitwise.
+Print Assumptions CilCompCertBridge.bridge_fold_cmp.
+Print Assumptions CilCompCertBridge.bridge_fold_binop.
 Print Assumptions CilCompCertBridge.bridge_overflow_gap.
 Print Assumptions CilCompCertBridge.bridge_const_fold_cop.
-Print Assumptions CilCompCertBridge.bridge_need_cast_short_int.
-Print Assumptions CilCompCertBridge.bridge_need_cast_short_int_false.
+Print Assumptions CilCompCertBridge.bridge_need_cast.
 Print Assumptions CilCompCertBridge.bridge_need_cast_int_short.
 Print Assumptions CilCompCertBridge.bridge_long_to_single.
 Print Assumptions CilCompCertBridge.bridge_long_to_single_upstream_differs.
@@ -102,7 +109,7 @@ Print Assumptions CilCompCertBridge.bridge_exec_folded_div.
 Print Assumptions CilCompCertBridge.bridge_exec_int_min_div.
 Print Assumptions CilCompCertBridge.bridge_exec_absorb_div0.
 
-(* NegativeWitnesses (36 theorems) *)
+(* NegativeWitnesses (37 theorems) *)
 Print Assumptions NegativeWitnesses.refute_buggy_constfold_overflow_wrap.
 Print Assumptions NegativeWitnesses.fixed_constfold_overflow_wrap_satisfies_spec.
 Print Assumptions NegativeWitnesses.companion_constfold_overflow_wrap_shapes.
@@ -135,6 +142,7 @@ Print Assumptions NegativeWitnesses.fixed_constexpr_lnot_logic_rejected_satisfie
 Print Assumptions NegativeWitnesses.companion_constexpr_lnot_logic_rejected_shapes.
 Print Assumptions NegativeWitnesses.refute_buggy_packed_zero_width_bitfield_layout.
 Print Assumptions NegativeWitnesses.fixed_packed_zero_width_bitfield_layout_satisfies_spec.
+Print Assumptions NegativeWitnesses.companion_packed_zero_width_bitfield_layout_examples.
 Print Assumptions NegativeWitnesses.companion_packed_zero_width_bitfield_layout_unpacked_agree.
 Print Assumptions NegativeWitnesses.refute_buggy_constfold_logical_unnormalized.
 Print Assumptions NegativeWitnesses.fixed_constfold_logical_unnormalized_satisfies_spec.
@@ -287,7 +295,7 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shift
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
 Extract Inlined Constant Init.Nat.add => "(+)".
 
-(* EACSL_CORE: 65 operations (52 verified + 13 _upstream). *)
+(* CIL_CORE: 47 operations (36 verified + 11 _upstream). *)
 (** Flocq's [BSN2B'] has an absurd [NaN] case (excluded by its proof
     argument [is_nan x = false]) that would extract to [assert false];
     the total version below agrees with it on every reachable input. *)

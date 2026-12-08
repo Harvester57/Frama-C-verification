@@ -172,6 +172,21 @@ Proof.
   simpl. f_equal. specialize (IHr (o + w)). rewrite E in IHr. exact IHr.
 Qed.
 
+Lemma layout_from_app : forall p pre post c,
+  fst (layout_from p c (pre ++ post)) =
+    fst (layout_from p c pre) ++ fst (layout_from p (snd (layout_from p c pre)) post) /\
+  snd (layout_from p c (pre ++ post)) =
+    snd (layout_from p (snd (layout_from p c pre)) post).
+Proof.
+  intros p pre post. induction pre as [|f r IH]; intro c; simpl; [split; reflexivity|].
+  destruct (place p c f) as [o w].
+  destruct (layout_from p (o + w) (r ++ post)) as [l1 e1] eqn:E1.
+  destruct (layout_from p (o + w) r) as [l2 e2] eqn:E2.
+  destruct (layout_from p e2 post) as [l3 e3] eqn:E3.
+  specialize (IH (o + w)). rewrite E1, E2 in IH. simpl in IH. rewrite E3 in IH. simpl in *.
+  destruct IH as [-> ->]. rewrite E3. split; reflexivity.
+Qed.
+
 (** Two distinct members never overlap. *)
 Theorem layout_no_overlap : forall p fs i j, Forall fd_wf fs -> (i < j)%nat ->
   (j < length fs)%nat ->

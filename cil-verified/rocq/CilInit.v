@@ -166,42 +166,64 @@ Proof.
   intros A l; induction l as [|a r IH]; intros [|i] x y H; simpl in *; try discriminate; eauto.
 Qed.
 
+Lemma nth_error_replace_other : forall {A} (l : list A) i j x,
+  i <> j -> nth_error (replace_nth l j x) i = nth_error l i.
+Proof.
+  intros A l; induction l as [|a r IH]; intros [|i] [|j] x H; simpl in *; try reflexivity; try lia.
+  apply IH. lia.
+Qed.
+
+Fixpoint path_type (t : otype) (p : list nat) : option otype :=
+  match p with
+  | [] => Some t
+  | i :: r => match child_type t i with Some ti => path_type ti r | None => None end
+  end.
+
+Lemma get_set_same_typed : forall p strict t v f v',
+  set_at strict t v p f = Some v' ->
+  exists t' old new, path_type t p = Some t' /\ f t' old = Some new /\ get_at t v' p = Some new.
+Proof.
+  induction p as [|i r IH]; intros strict t v f v' H; simpl in H.
+  - exists t, v, v'. repeat split; assumption.
+  - destruct t as [|n te|ts|ts]; destruct v as [z|vs|act u]; try discriminate.
+    + cbn [set_at child_type] in H. destruct (Nat.ltb i n) eqn:L; [|discriminate].
+      destruct (nth_error vs i) as [vi|] eqn:Ni; [|discriminate].
+      destruct (set_at strict te vi r f) as [vi'|] eqn:S; [|discriminate].
+      inversion H; subst. destruct (IH strict te vi f vi' S) as [t' [o [nw [Hp [Hf Hg]]]]].
+      exists t', o, nw. repeat split; [simpl; rewrite L; exact Hp | exact Hf|].
+      cbn [get_at child_type]. rewrite L, (nth_error_replace_same vs i vi' vi Ni). exact Hg.
+    + cbn [set_at child_type] in H. destruct (nth_error ts i) as [ti|] eqn:Ti; [|discriminate].
+      destruct (nth_error vs i) as [vi|] eqn:Ni; [|discriminate].
+      destruct (set_at strict ti vi r f) as [vi'|] eqn:S; [|discriminate].
+      inversion H; subst. destruct (IH strict ti vi f vi' S) as [t' [o [nw [Hp [Hf Hg]]]]].
+      exists t', o, nw. repeat split; [simpl; rewrite Ti; exact Hp | exact Hf|].
+      cbn [get_at child_type]. rewrite Ti, (nth_error_replace_same vs i vi' vi Ni). exact Hg.
+    + destruct (nth_error ts i) as [ti|] eqn:Ti; [|discriminate].
+      destruct act as [j|].
+      * destruct (Nat.eqb i j).
+        -- destruct (set_at strict ti u r f) as [u'|] eqn:S; [|discriminate].
+           inversion H; subst. destruct (IH strict ti u f u' S) as [t' [o [nw [Hp [Hf Hg]]]]].
+           exists t', o, nw. repeat split; [simpl; rewrite Ti; exact Hp | exact Hf|].
+           cbn [get_at]. rewrite Nat.eqb_refl, Ti. exact Hg.
+        -- destruct strict; [discriminate|].
+           destruct (set_at false ti (zero ti) r f) as [u'|] eqn:S; [|discriminate].
+           inversion H; subst. destruct (IH false ti (zero ti) f u' S) as [t' [o [nw [Hp [Hf Hg]]]]].
+           exists t', o, nw. repeat split; [simpl; rewrite Ti; exact Hp | exact Hf|].
+           simpl. rewrite Nat.eqb_refl, Ti. exact Hg.
+      * destruct (set_at strict ti (zero ti) r f) as [u'|] eqn:S; [|discriminate].
+        inversion H; subst. destruct (IH strict ti (zero ti) f u' S) as [t' [o [nw [Hp [Hf Hg]]]]].
+        exists t', o, nw. repeat split; [simpl; rewrite Ti; exact Hp | exact Hf|].
+        simpl. rewrite Nat.eqb_refl, Ti. exact Hg.
+Qed.
+
 (** Reading back what was just written. *)
 Theorem get_set_same : forall p strict t v f v',
   set_at strict t v p f = Some v' ->
   exists t' old new, f t' old = Some new /\ get_at t v' p = Some new.
 Proof.
-  induction p as [|i r IH]; intros strict t v f v' H; simpl in H.
-  - exists t, v, v'. split; [exact H | reflexivity].
-  - destruct t as [|n te|ts|ts]; destruct v as [z|vs|act u]; try discriminate.
-    + (* array *)
-      cbn [set_at child_type] in H. destruct (Nat.ltb i n) eqn:L; [|discriminate].
-      destruct (nth_error vs i) as [vi|] eqn:Ni; [|discriminate].
-      destruct (set_at strict te vi r f) as [vi'|] eqn:S; [|discriminate].
-      inversion H; subst. destruct (IH strict te vi f vi' S) as [t' [o [nw [Hf Hg]]]].
-      exists t', o, nw. split; [exact Hf|]. cbn [get_at child_type]. rewrite L.
-      rewrite (nth_error_replace_same vs i vi' vi Ni). exact Hg.
-    + (* struct *)
-      cbn [set_at child_type] in H. destruct (nth_error ts i) as [ti|] eqn:Ti; [|discriminate].
-      destruct (nth_error vs i) as [vi|] eqn:Ni; [|discriminate].
-      destruct (set_at strict ti vi r f) as [vi'|] eqn:S; [|discriminate].
-      inversion H; subst. destruct (IH strict ti vi f vi' S) as [t' [o [nw [Hf Hg]]]].
-      exists t', o, nw. split; [exact Hf|]. cbn [get_at child_type]. rewrite Ti.
-      rewrite (nth_error_replace_same vs i vi' vi Ni). exact Hg.
-    + (* union *)
-      destruct (nth_error ts i) as [ti|] eqn:Ti; [|discriminate].
-      destruct act as [j|].
-      * destruct (Nat.eqb i j).
-        -- destruct (set_at strict ti u r f) as [u'|] eqn:S; [|discriminate].
-           inversion H; subst. destruct (IH strict ti u f u' S) as [t' [o [nw [Hf Hg]]]].
-           exists t', o, nw. split; [exact Hf|]. cbn [get_at]. rewrite Nat.eqb_refl, Ti. exact Hg.
-        -- destruct strict; [discriminate|].
-           destruct (set_at false ti (zero ti) r f) as [u'|] eqn:S; [|discriminate].
-           inversion H; subst. destruct (IH false ti (zero ti) f u' S) as [t' [o [nw [Hf Hg]]]].
-           exists t', o, nw. split; [exact Hf|]. simpl. rewrite Nat.eqb_refl, Ti. exact Hg.
-      * destruct (set_at strict ti (zero ti) r f) as [u'|] eqn:S; [|discriminate].
-        inversion H; subst. destruct (IH strict ti (zero ti) f u' S) as [t' [o [nw [Hf Hg]]]].
-        exists t', o, nw. split; [exact Hf|]. simpl. rewrite Nat.eqb_refl, Ti. exact Hg.
+  intros p strict t v f v' H.
+  destruct (get_set_same_typed p strict t v f v' H) as [t' [o [nw [_ [Hf Hg]]]]].
+  exists t', o, nw. split; assumption.
 Qed.
 
 (** The item loop of [elab], as a standalone function. *)
@@ -296,9 +318,125 @@ Proof.
   destruct act as [j|]; [destruct (Nat.eqb i j)|]; rewrite Hf; reflexivity.
 Qed.
 
-(** Upstream and verified rules agree when every subobject is designated at
-    most once (no override): e.g. the in-order [{ .a = 1, .b = { 2, 3 } }]. *)
-Theorem init_agree_no_override :
+(** An initializer without overrides: at every array or struct level each
+    direct member/element is designated at most once (pairwise-distinct
+    indices), and at every union level at most one member is designated. *)
+Inductive no_override_init : otype -> init -> Prop :=
+  | NOI_Expr : forall t z, no_override_init t (IExpr z)
+  | NOI_Scalar : no_override_init OScalar (IBrace [])
+  | NOI_Arr : forall n te items,
+      Forall (fun pit => exists i, fst pit = [i] /\ (i < n)%nat /\ no_override_init te (snd pit)) items ->
+      NoDup (map fst items) ->
+      no_override_init (OArr n te) (IBrace items)
+  | NOI_Struct : forall ts items,
+      Forall (fun pit => exists i ti, fst pit = [i] /\ nth_error ts i = Some ti /\ no_override_init ti (snd pit)) items ->
+      NoDup (map fst items) ->
+      no_override_init (OStruct ts) (IBrace items)
+  | NOI_Union_nil : forall ts, no_override_init (OUnion ts) (IBrace [])
+  | NOI_Union_one : forall ts i ti it',
+      nth_error ts i = Some ti -> no_override_init ti it' ->
+      no_override_init (OUnion ts) (IBrace [([i], it')]).
+
+Lemma nth_error_repeat_lt : forall {A} (x : A) n i,
+  (i < n)%nat -> nth_error (repeat x n) i = Some x.
+Proof.
+  intros A x n; induction n as [|n IH]; intros [|i] Hi; simpl in *; try lia; [reflexivity | apply IH; lia].
+Qed.
+
+Lemma nth_error_map_some : forall {A B} (f : A -> B) l i a,
+  nth_error l i = Some a -> nth_error (map f l) i = Some (f a).
+Proof.
+  intros A B f l; induction l as [|x r IH]; intros [|i] a H; simpl in *; try discriminate.
+  - inversion H; subst; reflexivity.
+  - apply IH; exact H.
+Qed.
+
+Lemma elab_no_override_agree : forall t it,
+  no_override_init t it ->
+  elab true false t (zero t) it = elab false true t (zero t) it.
+Proof.
+  fix IH 3. intros t it Hno.
+  destruct Hno as [t z | | n te items Hall Hnd | ts items Hall Hnd | ts | ts i ti it' Hti Hsub].
+  - reflexivity.
+  - reflexivity.
+  - rewrite !elab_brace_go. simpl.
+    assert (Gen : forall l,
+      Forall (fun pit => exists i, fst pit = [i] /\ (i < n)%nat /\ no_override_init te (snd pit)) l ->
+      forall vs,
+      (forall p it', In (p, it') l -> forall i, p = [i] -> nth_error vs i = Some (zero te)) ->
+      NoDup (map fst l) ->
+      go_items true false (OArr n te) (VAgg vs) l =
+      go_items false true (OArr n te) (VAgg vs) l).
+    { clear -IH. intros l Hl; induction Hl as [|[p it'] r Hhd Htl IHr]; intros vs Hvs Hnd; [reflexivity|].
+      simpl in Hhd. destruct Hhd as [i [Hp [Hlt Hno]]]. subst p.
+      inversion Hnd as [|? ? Hni Hndr]; subst.
+      change (go_items true false (OArr n te) (VAgg vs) (([i], it') :: r))
+        with (match set_at false (OArr n te) (VAgg vs) [i] (fun ts0 vs0 => elab true false ts0 vs0 it') with
+              | Some acc' => go_items true false (OArr n te) acc' r | None => None end).
+      change (go_items false true (OArr n te) (VAgg vs) (([i], it') :: r))
+        with (match set_at true (OArr n te) (VAgg vs) [i] (fun ts0 vs0 => elab false true ts0 vs0 it') with
+              | Some acc' => go_items false true (OArr n te) acc' r | None => None end).
+      cbn [set_at child_type]. rewrite (proj2 (Nat.ltb_lt i n) Hlt).
+      rewrite (Hvs [i] it' (or_introl eq_refl) i eq_refl).
+      rewrite (IH te it' Hno).
+      destruct (elab false true te (zero te) it') as [vi'|]; [|reflexivity].
+      apply IHr; [|exact Hndr].
+      intros p' it'' Hr j ->.
+      rewrite nth_error_replace_other.
+      - apply (Hvs [j] it'' (or_intror Hr) j eq_refl).
+      - intro E; subst j. apply Hni. apply (in_map fst _ ([i], it'') Hr). }
+    apply (Gen items Hall); [|exact Hnd].
+    intros p it' Hin i ->.
+    rewrite Forall_forall in Hall. destruct (Hall (([i], it')) Hin) as [j [Hj [Hlt _]]].
+    simpl in Hj. inversion Hj; subst j. apply nth_error_repeat_lt; exact Hlt.
+  - rewrite !elab_brace_go. simpl.
+    assert (Gen : forall l,
+      Forall (fun pit => exists i ti, fst pit = [i] /\ nth_error ts i = Some ti /\ no_override_init ti (snd pit)) l ->
+      forall vs,
+      (forall p it', In (p, it') l -> forall i ti, p = [i] -> nth_error ts i = Some ti ->
+         nth_error vs i = Some (zero ti)) ->
+      NoDup (map fst l) ->
+      go_items true false (OStruct ts) (VAgg vs) l =
+      go_items false true (OStruct ts) (VAgg vs) l).
+    { clear -IH. intros l Hl; induction Hl as [|[p it'] r Hhd Htl IHr]; intros vs Hvs Hnd; [reflexivity|].
+      simpl in Hhd. destruct Hhd as [i [ti [Hp [Hti Hno]]]]. subst p.
+      inversion Hnd as [|? ? Hni Hndr]; subst.
+      change (go_items true false (OStruct ts) (VAgg vs) (([i], it') :: r))
+        with (match set_at false (OStruct ts) (VAgg vs) [i] (fun ts0 vs0 => elab true false ts0 vs0 it') with
+              | Some acc' => go_items true false (OStruct ts) acc' r | None => None end).
+      change (go_items false true (OStruct ts) (VAgg vs) (([i], it') :: r))
+        with (match set_at true (OStruct ts) (VAgg vs) [i] (fun ts0 vs0 => elab false true ts0 vs0 it') with
+              | Some acc' => go_items false true (OStruct ts) acc' r | None => None end).
+      cbn [set_at child_type]. rewrite Hti.
+      rewrite (Hvs [i] it' (or_introl eq_refl) i ti eq_refl Hti).
+      rewrite (IH ti it' Hno).
+      destruct (elab false true ti (zero ti) it') as [vi'|]; [|reflexivity].
+      apply IHr; [|exact Hndr].
+      intros p' it'' Hr j tj -> Htj.
+      rewrite nth_error_replace_other.
+      - apply (Hvs [j] it'' (or_intror Hr) j tj eq_refl Htj).
+      - intro E; subst j. apply Hni. apply (in_map fst _ ([i], it'') Hr). }
+    apply (Gen items Hall); [|exact Hnd].
+    intros p it' _ i ti _ Hti. apply nth_error_map_some; exact Hti.
+  - reflexivity.
+  - rewrite !elab_brace_go.
+    change (if true then zero (OUnion ts) else zero (OUnion ts)) with (zero (OUnion ts)).
+    change (if false then zero (OUnion ts) else zero (OUnion ts)) with (zero (OUnion ts)).
+    rewrite !go_items_single. simpl. rewrite Hti, (IH ti it' Hsub). reflexivity.
+Qed.
+
+(** Upstream and verified rules agree on every initializer tree without
+    subobject overrides or multi-member union designators. *)
+Theorem init_agree_no_override : forall t items,
+  no_override_init t (IBrace items) ->
+  initialize t items = initialize_upstream t items.
+Proof.
+  intros t items Hno. unfold initialize, initialize_upstream.
+  apply elab_no_override_agree. exact Hno.
+Qed.
+
+(** Worked instance: [{ .a = 1, .b = { 2, 3 } }] on [struct I]. *)
+Theorem init_agree_no_override_example :
   initialize t_I [([0]%nat, IExpr 1); ([1]%nat, IBrace [([0]%nat, IExpr 2); ([1]%nat, IExpr 3)])] =
   initialize_upstream t_I [([0]%nat, IExpr 1); ([1]%nat, IBrace [([0]%nat, IExpr 2); ([1]%nat, IExpr 3)])].
 Proof. reflexivity. Qed.
@@ -432,5 +570,6 @@ Theorem sizeof_vla_evaluates_once : forall elem n,
   sizeof_array elem true n = Some (elem * n, 1%nat) /\ sizeof_array elem false n = Some (elem * n, 0%nat).
 Proof. split; reflexivity. Qed.
 
-Theorem sizeof_vla_call_upstream_rejects : sizeof_array_upstream 4 true true 3 = None.
-Proof. reflexivity. Qed.
+Theorem sizeof_vla_call_upstream_rejects : forall elem n,
+  sizeof_array_upstream elem true true n = None.
+Proof. intros; reflexivity. Qed.
