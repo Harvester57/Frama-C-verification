@@ -204,7 +204,7 @@ def classify(p: dict[str, Any], m: dict[str, Any], r: dict[str, Any]) -> dict[st
             bad = re.search(r"BAD (\d+)", ex.get("stdout", ""))
             truth = [bad is not None and bad.group(1) == "0"]
         elif fam == "spin":
-            truth = [ex.get("exit_code") != 124]
+            truth = [ex.get("exit_code") == 0]
         else:
             truth = [ex.get("exit_code") == p["init"]]
         up, fx = [m["up"]], [m["fx"]]
@@ -218,6 +218,8 @@ def classify(p: dict[str, Any], m: dict[str, Any], r: dict[str, Any]) -> dict[st
     harness = observed and ex.get("built", True) and ex.get("clean", True)
     if fam == "bhv":
         harness = harness and truth[0] == p["truth_holds"]
+    if fam == "spin":
+        harness = harness and ex.get("exit_code") in (0, 124)
     if fam == "ctor":
         harness = harness and ex.get("exit_code") == int(m["run_g"])
     if fam == "asm":
@@ -361,6 +363,7 @@ def run(a: argparse.Namespace) -> None:
         and pe["oracle_disagreements"] == 0
         and pe["mutants_caught"] == pe["mutants_total"]
         and pe["api_ops_exercised"] == pe["api_ops_total"]
+        and set(pe["witnesses"]) == {d["id"] for d in pb["defects"]}
         and all(pe["witnesses"].values())
     )
     parts = {

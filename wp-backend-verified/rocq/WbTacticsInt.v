@@ -1,7 +1,7 @@
 (* WbTacticsInt: the integer and bit-vector tacticals of Frama-C 35.0~~dev
    not covered by Stages 32 / 38, on the nested sequent model:
    TacBittest (Wp.bittestrange), TacBitwised (Wp.bitwised, including the
-   native OCaml masks `1 lsl k` of TacBitwised.ml:20, which wrap for
+   native OCaml masks `1 lsl k` of TacBitwised.ml:16, which wrap for
    k >= 62), TacShift (Wp.shift), TacModMask (Wp.modmask) and TacArray
    (Wp.array). *)
 

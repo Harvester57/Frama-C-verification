@@ -148,6 +148,107 @@ Definition dead_fixed (g : cfg) (entry n : nat) : bool :=
 Definition dead_upstream (g : cfg) (entry n : nat) : bool :=
   negb (reachable (succ_upstream g) (List.length g) entry n).
 
+Lemma add_new_in_inv : forall l R x,
+  In x (add_new R l) -> In x R \/ In x l.
+Proof.
+  induction l as [|y l IH]; intros R x H; simpl in *; [left; assumption|].
+  destruct (IH _ _ H) as [Hr|Hl]; [|right; right; assumption].
+  destruct (mem y R); [left; assumption|].
+  apply in_app_or in Hr. destruct Hr as [Hr|[<-|[]]]; [left; assumption|right; left; reflexivity].
+Qed.
+
+Lemma NoDup_snoc : forall (A : Type) (l : list A) (x : A),
+  NoDup l -> ~ In x l -> NoDup (l ++ [x]).
+Proof.
+  intros A l x Hnd Hni. induction Hnd as [|a l Ha Hnd IH]; simpl.
+  - constructor; [intros []|constructor].
+  - constructor.
+    + intros Hin. apply in_app_or in Hin. destruct Hin as [Hin|[->|[]]]; [contradiction|].
+      apply Hni. left. reflexivity.
+    + apply IH. intros Hin. apply Hni. right. exact Hin.
+Qed.
+
+Lemma add_new_nodup : forall l R, NoDup R -> NoDup (add_new R l).
+Proof.
+  induction l as [|y l IH]; intros R Hnd; simpl; [assumption|].
+  apply IH. destruct (mem y R) eqn:Em; [assumption|].
+  apply NoDup_snoc; [exact Hnd|].
+  intros Hy. rewrite (proj2 (mem_In y R) Hy) in Em. discriminate.
+Qed.
+
+Lemma add_new_incl_lt : forall n l R,
+  (forall x, In x R -> x < n) -> (forall x, In x l -> x < n) ->
+  forall x, In x (add_new R l) -> x < n.
+Proof.
+  intros n l R HR Hl x Hx. destruct (add_new_in_inv l R x Hx); auto.
+Qed.
+
+Lemma closure_in_path : forall succ fuel R R',
+  closure succ fuel R = Some R' ->
+  (forall x, In x R -> exists e, In e R /\ path succ e x) ->
+  forall x, In x R' -> exists e, In e R /\ path succ e x.
+Proof.
+  intros succ fuel. induction fuel as [|fuel IH]; intros R R' H HR x Hx; simpl in H; [discriminate|].
+  destruct (Nat.eqb (List.length (cfg_step succ R)) (List.length R)) eqn:El.
+  - injection H; intros; subst R'. exact (HR x Hx).
+  - assert (Hstep : forall y, In y (cfg_step succ R) -> exists e, In e R /\ path succ e y).
+    { intros y Hy. unfold cfg_step in Hy.
+      destruct (add_new_in_inv _ _ _ Hy) as [Hin|Hin]; [exact (HR y Hin)|].
+      apply in_flat_map in Hin. destruct Hin as [z [Hz Hzy]].
+      destruct (HR z Hz) as [e [He Hp]]. exists e. split; [exact He|econstructor; eassumption]. }
+    assert (Hstep' : forall y, In y (cfg_step succ R) -> exists e, In e (cfg_step succ R) /\ path succ e y).
+    { intros y Hy. exists y. split; [exact Hy|constructor]. }
+    destruct (IH _ _ H Hstep' x Hx) as [y [Hy Hpy]].
+    destruct (Hstep y Hy) as [e [He Hpe]]. exists e. split; [exact He|].
+    clear - Hpe Hpy. induction Hpy as [|b c Hpy IHpy Hbc]; [exact Hpe|econstructor; [apply IHpy|exact Hbc]].
+Qed.
+
+Lemma closure_terminates_bounded : forall succ bound fuel R,
+  (forall x, In x R -> x < bound) ->
+  (forall x y, x < bound -> In y (succ x) -> y < bound) ->
+  NoDup R ->
+  bound - List.length R < fuel ->
+  exists R', closure succ fuel R = Some R'.
+Proof.
+  intros succ bound fuel. induction fuel as [|fuel IH]; intros R HR Hs Hnd Hlen; [lia|].
+  simpl. destruct (Nat.eqb (List.length (cfg_step succ R)) (List.length R)) eqn:El; [eauto|].
+  apply Nat.eqb_neq in El.
+  destruct (add_new_app (flat_map succ R) R) as [e He].
+  assert (Hgt : List.length R < List.length (cfg_step succ R)).
+  { unfold cfg_step in *. rewrite He in *. rewrite length_app in *.
+    destruct e; [simpl in El; lia|simpl; lia]. }
+  assert (HR' : forall x, In x (cfg_step succ R) -> x < bound).
+  { unfold cfg_step. apply add_new_incl_lt; [exact HR|].
+    intros y Hy. apply in_flat_map in Hy. destruct Hy as [x [Hx Hxy]].
+    exact (Hs x y (HR x Hx) Hxy). }
+  assert (Hnd' : NoDup (cfg_step succ R)).
+  { unfold cfg_step. apply add_new_nodup. exact Hnd. }
+  assert (Hle : List.length (cfg_step succ R) <= bound).
+  { rewrite <- (length_seq bound 0). apply NoDup_incl_length; [exact Hnd'|].
+    intros x Hx. apply in_seq. specialize (HR' x Hx). lia. }
+  apply IH; [exact HR'|exact Hs|exact Hnd'|lia].
+Qed.
+
+Definition cfg_in_bounds (g : cfg) : Prop :=
+  forall x y, x < List.length g -> In y (succ_fixed g x) -> y < List.length g.
+
+Theorem dead_fixed_complete : forall g entry n,
+  cfg_in_bounds g -> entry < List.length g ->
+  ~ path (succ_fixed g) entry n -> dead_fixed g entry n = true.
+Proof.
+  intros g entry n Hb Hentry Hnp. unfold dead_fixed, reachable.
+  assert (Hnd : NoDup [entry]) by (constructor; [intros []|constructor]).
+  assert (HR0 : forall x, In x [entry] -> x < List.length g)
+    by (intros x [<-|[]]; exact Hentry).
+  destruct (closure_terminates_bounded (succ_fixed g) (List.length g) (S (List.length g)) [entry]
+              HR0 Hb Hnd ltac:(simpl; lia)) as [R ER].
+  rewrite ER. destruct (mem n R) eqn:Em; [|reflexivity].
+  exfalso. apply mem_In in Em.
+  destruct (closure_in_path _ _ _ _ ER (fun x Hx => ex_intro _ x (conj Hx (path_refl _ x))) n Em)
+    as [e [[<-|[]] Hp]].
+  exact (Hnp Hp).
+Qed.
+
 Theorem dead_fixed_sound : forall g entry n,
   dead_fixed g entry n = true -> ~ path (succ_fixed g) entry n.
 Proof.
@@ -188,10 +289,11 @@ Fixpoint frontier (succ : nat -> list nat) (k : nat) (F : list nat) : list nat :
   | S k' => frontier succ k' (add_new [] (flat_map succ F))
   end.
 
-(* Fix: no path of |g| steps from the entry, i.e. the reachable CFG is
-   acyclic (a conservative check). *)
+(* Fix: no path of S |g| steps from the entry, i.e. every execution
+   reaches a halt in at most |g| steps (empty CFGs and |g|-edge terminal
+   paths are accepted; any reachable cycle is rejected). *)
 Definition terminates_fixed (g : cfg) (entry : nat) : bool :=
-  match frontier (succ_fixed g) (List.length g) [entry] with
+  match frontier (succ_fixed g) (S (List.length g)) [entry] with
   | [] => true
   | _ :: _ => false
   end.
@@ -201,6 +303,17 @@ Lemma frontier_in : forall succ k a c, pathn succ k a c ->
 Proof.
   intros succ k a c P. induction P as [a|k a b c Hb P IH]; intros F Ha; simpl; [assumption|].
   apply IH. apply add_new_mem. apply in_flat_map. exists a. auto.
+Qed.
+
+Lemma frontier_out : forall succ k F c,
+  In c (frontier succ k F) -> exists a, In a F /\ pathn succ k a c.
+Proof.
+  intros succ k. induction k as [|k IH]; intros F c H; simpl in *.
+  - exists c. split; [exact H|constructor].
+  - destruct (IH _ _ H) as [b [Hb Hp]].
+    destruct (add_new_in_inv _ _ _ Hb) as [[]|Hin].
+    apply in_flat_map in Hin. destruct Hin as [a [Ha Hab]].
+    exists a. split; [exact Ha|econstructor; eassumption].
 Qed.
 
 Lemma pathn_prefix : forall succ k a c, pathn succ k a c ->
@@ -213,18 +326,34 @@ Proof.
     + destruct (IH j ltac:(lia)) as [d Hd]. exists d. econstructor; eassumption.
 Qed.
 
-(* Every execution of a function accepted by the fix is shorter than its
-   CFG: there is no infinite execution. *)
+(* Every execution of a function accepted by the fix takes at most |g|
+   steps: there is no infinite execution. *)
 Theorem terminates_fixed_sound : forall g entry,
   terminates_fixed g entry = true ->
-  forall k n, pathn (succ_fixed g) k entry n -> k < List.length g.
+  forall k n, pathn (succ_fixed g) k entry n -> k <= List.length g.
 Proof.
   intros g entry H k n P.
-  destruct (Nat.lt_ge_cases k (List.length g)) as [Hl|Hge]; [assumption|]. exfalso.
-  destruct (pathn_prefix _ _ _ _ P (List.length g) Hge) as [b Hb].
+  destruct (Nat.le_gt_cases k (List.length g)) as [Hl|Hgt]; [assumption|]. exfalso.
+  destruct (pathn_prefix _ _ _ _ P (S (List.length g)) Hgt) as [b Hb].
   pose proof (frontier_in _ _ _ _ Hb [entry] (or_introl eq_refl)) as Hin.
   unfold terminates_fixed in H.
-  destruct (frontier (succ_fixed g) (List.length g) [entry]); [contradiction|discriminate].
+  destruct (frontier (succ_fixed g) (S (List.length g)) [entry]); [contradiction|discriminate].
+Qed.
+
+(* Conversely, any CFG whose executions from entry all stop within |g|
+   steps is accepted by terminates_fixed (including empty CFGs). *)
+Theorem terminates_fixed_complete : forall g entry,
+  (forall k n, pathn (succ_fixed g) k entry n -> k <= List.length g) ->
+  terminates_fixed g entry = true.
+Proof.
+  intros g entry H. unfold terminates_fixed.
+  destruct (frontier (succ_fixed g) (S (List.length g)) [entry]) as [|c rest] eqn:Ef;
+    [reflexivity|].
+  exfalso.
+  assert (Hc : In c (frontier (succ_fixed g) (S (List.length g)) [entry]))
+    by (rewrite Ef; left; reflexivity).
+  destruct (frontier_out _ _ _ _ Hc) as [a [[<-|[]] Hp]].
+  specialize (H _ _ Hp). lia.
 Qed.
 
 (* The #309 reproducer: `L: goto L;`. *)
@@ -297,6 +426,14 @@ Theorem init_hyp_fixed_sound : forall init globals cs x,
 Proof.
   intros init globals cs x H. unfold init_hyp_fixed in H. apply filter_In in H.
   destruct H as [_ H]. apply negb_true_iff in H. apply run_ctors_other. assumption.
+Qed.
+
+(* Retention: every global not written by any constructor is kept in the
+   initializer hypothesis. *)
+Theorem init_hyp_fixed_iff : forall globals cs x,
+  In x (init_hyp_fixed globals cs) <-> In x globals /\ written cs x = false.
+Proof.
+  intros globals cs x. unfold init_hyp_fixed. rewrite filter_In, negb_true_iff. tauto.
 Qed.
 
 (* The #310 reproducer: `int x = 0;` and a constructor setting x to 1. *)

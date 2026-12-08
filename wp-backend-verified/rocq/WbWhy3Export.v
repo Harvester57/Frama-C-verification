@@ -1,8 +1,9 @@
 (* WbWhy3Export: the Why3 export path of Frama-C 35.0~~dev WP.
    - LogicUsage.compute_logicname (LogicUsage.ml:137-155) and the
      string-keyed symbol index of ExportWhy3 (overloaded logic functions);
-   - Qed.Symbol.use / Why3.Theory.use_export of builtin theories
-     (LogicBuiltins: int.MinMax / real.MinMax, int.Abs / real.Abs);
+   - Qed.Symbol.use (src/lib/qed/symbol.ml:133-139) opening scope
+     "use'" ^ thy.th_name.id_string (dropping library prefix, so
+     int.MinMax and real.MinMax collide in "use'MinMax");
    - ExportWhy3.full_triggers / cc_trigger (ExportWhy3.ml:181-201);
    - Cfloat.parse_literal (Cfloat.ml:133-176) under the real model. *)
 
@@ -32,23 +33,28 @@ Proof.
   rewrite !DecimalNat.Unsigned.of_to in H'. exact H'.
 Qed.
 
-(* Position (from 1) of a symbol in its overload group. *)
-Fixpoint index_of (l : lsym) (g : list lsym) : nat :=
+(* Position (from 1) of a symbol in its overload group; None if absent. *)
+Fixpoint index_of (l : lsym) (g : list lsym) : option nat :=
   match g with
-  | [] => 0
-  | x :: r => if lsym_eqb x l then 1 else S (index_of l r)
+  | [] => None
+  | x :: r => if lsym_eqb x l then Some 1%nat else option_map S (index_of l r)
   end.
 
 Definition group (db : list lsym) (l : lsym) : list lsym :=
   filter (fun x => String.eqb (lname x) (lname l)) db.
 
-(* Why3 identifier: plain, or the k-th overload of a name. *)
+(* Why3 identifier: plain, or the k-th overload of a name (k >= 1 for
+   registered overloads; k = 0 reserved for unregistered queries). *)
 Inductive wid : Type := WId (s : string) | WOver (s : string) (k : nat).
 
 Definition logic_wid (db : list lsym) (l : lsym) : wid :=
   match group db l with
   | [] | [_] => WId (lname l)
-  | g => WOver (lname l) (index_of l g)
+  | g =>
+      match index_of l g with
+      | Some k => WOver (lname l) k
+      | None => WOver (lname l) 0%nat
+      end
   end.
 
 (* LogicUsage.ml:147: Printf.sprintf "%s_%d_" base k. *)
@@ -71,6 +77,9 @@ Fixpoint no_quote (s : string) : bool :=
   | EmptyString => true
   | String c r => negb (Ascii.eqb c "'"%char) && no_quote r
   end.
+
+Definition valid_acsl_ident (s : string) : bool :=
+  negb (String.eqb s ""%string) && no_quote s.
 
 Lemma no_quote_app_inv : forall a b s t,
   no_quote a = true -> no_quote b = true ->
@@ -110,6 +119,20 @@ Proof.
     apply nat2str_inj in Hk. subst. reflexivity.
 Qed.
 
+(* Non-empty ACSL identifiers never print with a leading quote (Why3 type var). *)
+Theorem print_fixed_not_typevar : forall w,
+  (match w with WId s | WOver s _ => valid_acsl_ident s = true end) ->
+  match print_fixed w with
+  | String c _ => c <> "'"%char
+  | EmptyString => False
+  end.
+Proof.
+  intros [[|c s]|[|c s] k] H; simpl in *; try discriminate;
+    apply andb_prop in H; destruct H as [_ Hq]; simpl in Hq;
+    apply andb_prop in Hq; destruct Hq as [Hc _]; apply negb_true_iff in Hc;
+    intro E; subst c; rewrite Ascii.eqb_refl in Hc; discriminate.
+Qed.
+
 (* ExportWhy3 symbol index: string-keyed, the last definition wins. *)
 Definition export_index (print : wid -> string) (db : list lsym)
   (defs : lsym -> Z -> Z) : list (string * (Z -> Z)) :=
@@ -121,13 +144,16 @@ Fixpoint assoc_str {A} (k : string) (m : list (string * A)) : option A :=
   | (k', v) :: r => if String.eqb k k' then Some v else assoc_str k r
   end.
 
-(* cc_lfun: the definition used for a call of symbol l. *)
+(* cc_lfun: the definition used for a call of symbol l; unregistered
+   symbols are rejected with None instead of aliasing another overload. *)
 Definition export_call (print : wid -> string) (db : list lsym)
   (defs : lsym -> Z -> Z) (l : lsym) (x : Z) : option Z :=
-  match assoc_str (print (logic_wid db l)) (export_index print db defs) with
-  | Some f => Some (f x)
-  | None => None
-  end.
+  if existsb (lsym_eqb l) db then
+    match assoc_str (print (logic_wid db l)) (export_index print db defs) with
+    | Some f => Some (f x)
+    | None => None
+    end
+  else None.
 
 (* The upstream collision, on the reproducer of #301: f(integer),
    f(real) and a user symbol f_1_. *)
@@ -143,28 +169,50 @@ Definition overload_defs (l : lsym) : Z -> Z :=
   end.
 
 (* ------------------------------------------------------------------ *)
-(* Builtin theory imports                                               *)
+(* Builtin theory imports (#302: src/lib/qed/symbol.ml:133-139)         *)
 (* ------------------------------------------------------------------ *)
 
 Record theory : Type := mkTheory { th_name : string; th_props : list string }.
 
-(* Why3.Theory.use_export: every exported name enters the current scope;
-   a duplicate is the Why3 error "Symbol ... is already defined". *)
-Definition use_export (scope : list string) (th : theory) : option (list string) :=
-  if existsb (fun p => existsb (String.eqb p) scope) (th_props th) then None
-  else Some (scope ++ th_props th).
+(* Unqualified basename after the last '.' (Why3's thy.th_name.id_string). *)
+Fixpoint suffix_after_dot_aux (l acc : list ascii) : list ascii :=
+  match l with
+  | [] => rev acc
+  | c :: r =>
+      if Ascii.eqb c "."%char then suffix_after_dot_aux r []
+      else suffix_after_dot_aux r (c :: acc)
+  end.
 
-Fixpoint import_upstream (scope : list string) (ths : list theory) : option (list string) :=
+Definition th_basename (name : string) : string :=
+  string_of_list_ascii (suffix_after_dot_aux (list_ascii_of_string name) []).
+
+(* Qed.Symbol.use (src/lib/qed/symbol.ml:133-139): opens scope
+   "use'" ^ thy.th_name.id_string (dropping library prefix like "int."
+   vs "real."), then calls Why3.Theory.use_export into that scope.
+   Two theories with the same basename (int.MinMax and real.MinMax)
+   share scope "use'MinMax" and clash on overlapping symbol names,
+   whereas distinct basenames (int.MinMax and int.Abs) do not clash. *)
+Definition use_unqualified_scope (scope : list (string * string)) (th : theory)
+  : option (list (string * string)) :=
+  let sname := ("use'" ++ th_basename (th_name th))%string in
+  let names := map (fun p => (sname, p)) (th_props th) in
+  if existsb (fun q => existsb (fun r => String.eqb (fst q) (fst r) && String.eqb (snd q) (snd r)) scope)
+       names then None
+  else Some (scope ++ names).
+
+Fixpoint import_upstream (scope : list (string * string)) (ths : list theory)
+  : option (list (string * string)) :=
   match ths with
   | [] => Some scope
   | th :: r =>
-      match use_export scope th with
+      match use_unqualified_scope scope th with
       | Some s => import_upstream s r
       | None => None
       end
   end.
 
-(* Fix: `use` keeps the names qualified by their theory. *)
+(* Fix: qualify scope by the full theory path (library + basename), so
+   distinct theories never share a scope. *)
 Definition use_qualified (scope : list (string * string)) (th : theory)
   : option (list (string * string)) :=
   let names := map (fun p => (th_name th, p)) (th_props th) in
@@ -201,7 +249,7 @@ Proof.
   subst. exfalso. apply (H (a, b) Hin). reflexivity.
 Qed.
 
-(* Theories with pairwise distinct names never clash once qualified. *)
+(* Theories with pairwise distinct full names never clash once qualified. *)
 Theorem import_fixed_total : forall ths scope,
   NoDup (map th_name ths) ->
   (forall q th, In q scope -> In th ths -> fst q <> th_name th) ->
@@ -219,6 +267,12 @@ Qed.
 
 Definition th_int_minmax : theory := mkTheory "int.MinMax" ["max"; "min"; "Max_is_ge"; "Antisymm"]%string.
 Definition th_real_minmax : theory := mkTheory "real.MinMax" ["max"; "min"; "Max_is_ge"; "Antisymm"]%string.
+Definition th_int_abs : theory := mkTheory "int.Abs" ["abs"; "Abs_le"]%string.
+
+(* Distinct basenames do not clash even in upstream Qed.Symbol.use. *)
+Lemma import_upstream_distinct_basenames_ok :
+  exists s, import_upstream [] [th_int_minmax; th_int_abs] = Some s.
+Proof. eexists. vm_compute. reflexivity. Qed.
 
 (* ------------------------------------------------------------------ *)
 (* Triggers                                                             *)
@@ -237,6 +291,26 @@ Inductive wterm : Type :=
 | WApp1 (f : string) (a : wterm)
 | WApp2 (f : string) (a b : wterm)
 | WApp3 (f : string) (a b c : wterm).
+
+Fixpoint wterm_vars (w : wterm) : list nat :=
+  match w with
+  | WVar x => [x]
+  | WApp1 _ a => wterm_vars a
+  | WApp2 _ a b => wterm_vars a ++ wterm_vars b
+  | WApp3 _ a b c => wterm_vars a ++ wterm_vars b ++ wterm_vars c
+  end.
+
+Fixpoint wterm_funs (w : wterm) : list string :=
+  match w with
+  | WVar _ => []
+  | WApp1 f a => f :: wterm_funs a
+  | WApp2 f a b => f :: wterm_funs a ++ wterm_funs b
+  | WApp3 f a b c => f :: wterm_funs a ++ wterm_funs b ++ wterm_funs c
+  end.
+
+Definition wterm_ok (lib : list string) (bound : list nat) (w : wterm) : Prop :=
+  (forall x, In x (wterm_vars w) -> In x bound) /\
+  (forall f, In f (wterm_funs w) -> In f lib).
 
 Definition set_symbol_upstream : string := "mapMap.set".
 Definition set_symbol_fixed : string := "map.Map.set".
@@ -329,6 +403,49 @@ Definition export_triggers_fixed (lib : list string) (bound : list nat)
 Definition std_lib (user : list string) : list string :=
   get_symbol :: set_symbol_fixed :: user.
 
+Lemma in_lib_In : forall lib f, in_lib lib f = true <-> In f lib.
+Proof.
+  intros lib f. unfold in_lib. rewrite existsb_exists. split.
+  - intros [y [Hy E]]. apply String.eqb_eq in E. subst. assumption.
+  - intros H. exists f. split; [assumption|apply String.eqb_refl].
+Qed.
+
+Lemma cc_trigger_wterm_ok : forall setsym lib bound t w,
+  cc_trigger setsym lib bound t = Some w -> wterm_ok lib bound w.
+Proof.
+  intros setsym lib bound t. induction t; intros w H; simpl in H.
+  - discriminate.
+  - destruct (existsb (Nat.eqb x) bound) eqn:Ex; [|discriminate].
+    injection H as <-. split; [|intros f []].
+    intros y [<-|[]]. apply existsb_exists in Ex. destruct Ex as [z [Hz E]].
+    apply Nat.eqb_eq in E. subst. exact Hz.
+  - destruct (in_lib lib get_symbol) eqn:Eg; [|discriminate].
+    destruct (cc_trigger setsym lib bound t1) as [a|] eqn:Ea; [|discriminate].
+    destruct (cc_trigger setsym lib bound t2) as [b|] eqn:Eb; [|discriminate].
+    injection H as <-. destruct (IHt1 a eq_refl) as [Va Fa]. destruct (IHt2 b eq_refl) as [Vb Fb].
+    split.
+    + intros y Hy. simpl in Hy. apply in_app_or in Hy. destruct Hy; auto.
+    + intros f [<-|Hf]; [apply in_lib_In; exact Eg|].
+      apply in_app_or in Hf. destruct Hf; auto.
+  - destruct (in_lib lib setsym) eqn:Es; [|discriminate].
+    destruct (cc_trigger setsym lib bound t1) as [a|] eqn:Ea; [|discriminate].
+    destruct (cc_trigger setsym lib bound t2) as [b|] eqn:Eb; [|discriminate].
+    destruct (cc_trigger setsym lib bound t3) as [c|] eqn:Ec; [|discriminate].
+    injection H as <-.
+    destruct (IHt1 a eq_refl) as [Va Fa]. destruct (IHt2 b eq_refl) as [Vb Fb].
+    destruct (IHt3 c eq_refl) as [Vc Fc]. split.
+    + intros y Hy. simpl in Hy. apply in_app_or in Hy. destruct Hy as [Hy|Hy]; [auto|].
+      apply in_app_or in Hy. destruct Hy; auto.
+    + intros f [<-|Hf]; [apply in_lib_In; exact Es|].
+      apply in_app_or in Hf. destruct Hf as [Hf|Hf]; [auto|].
+      apply in_app_or in Hf. destruct Hf; auto.
+  - destruct (in_lib lib f) eqn:Ef; [|discriminate].
+    destruct (cc_trigger setsym lib bound t) as [a|] eqn:Ea; [|discriminate].
+    injection H as <-. destruct (IHt a eq_refl) as [Va Fa]. split.
+    + exact Va.
+    + intros g [<-|Hg]; [apply in_lib_In; exact Ef|auto].
+Qed.
+
 Lemma cc_trigger_fixed_total : forall user bound t,
   scoped bound t = true -> (forall f, In f (tg_funs t) -> In f user) ->
   exists w, cc_trigger set_symbol_fixed (std_lib user) bound t = Some w.
@@ -374,17 +491,26 @@ Proof.
   rewrite Ew. eauto.
 Qed.
 
-(* The fixed export keeps exactly the scoped triggers. *)
+(* The fixed export keeps exactly the scoped triggers, translates each
+   element-wise, and every emitted wterm uses only bound variables and
+   symbols in lib. *)
 Theorem export_triggers_fixed_scoped : forall lib bound ts ws,
   export_triggers_fixed lib bound ts = Some ws ->
-  List.length ws = List.length (filter (scoped bound) ts).
+  List.length ws = List.length (filter (scoped bound) ts) /\
+  Forall2 (fun t w => cc_trigger set_symbol_fixed lib bound t = Some w)
+          (filter (scoped bound) ts) ws /\
+  (forall w, In w ws -> wterm_ok lib bound w).
 Proof.
   intros lib bound ts. unfold export_triggers_fixed.
   induction (filter (scoped bound) ts) as [|t r IH]; intros ws H; simpl in *.
-  - injection H; intros; subst. reflexivity.
+  - injection H as <-. split; [reflexivity|split; [constructor|intros w []]].
   - destruct (fold_right _ (Some []) r) as [ws'|] eqn:E; [|discriminate].
-    destruct (cc_trigger set_symbol_fixed lib bound t); [|discriminate].
-    injection H; intros; subst. simpl. f_equal. apply IH. reflexivity.
+    destruct (cc_trigger set_symbol_fixed lib bound t) as [w|] eqn:Ew; [|discriminate].
+    injection H as <-.
+    destruct (IH ws' eq_refl) as [Hlen [Hf2 Hok]].
+    split; [simpl; f_equal; exact Hlen|split].
+    + constructor; [exact Ew|exact Hf2].
+    + intros w' [<-|Hin]; [exact (cc_trigger_wterm_ok _ _ _ _ _ Ew)|exact (Hok w' Hin)].
 Qed.
 
 (* ------------------------------------------------------------------ *)
@@ -402,32 +528,52 @@ Qed.
 Lemma lsym_eqb_refl : forall a, lsym_eqb a a = true.
 Proof. intros a. apply lsym_eqb_eq. reflexivity. Qed.
 
-Lemma index_of_pos : forall l g, In l g -> (1 <= index_of l g)%nat.
+Lemma index_of_some_in : forall l g k, index_of l g = Some k -> In l g /\ (1 <= k)%nat.
 Proof.
-  intros l g H. induction g as [|x g IH]; simpl in *; [contradiction|].
-  destruct (lsym_eqb x l) eqn:E; [lia|].
-  destruct H as [H|H]; [subst; rewrite lsym_eqb_refl in E; discriminate|].
-  specialize (IH H). lia.
+  intros l g. induction g as [|x g IH]; intros k H; simpl in *; [discriminate|].
+  destruct (lsym_eqb x l) eqn:E.
+  - injection H as <-. apply lsym_eqb_eq in E. subst. split; [left; reflexivity|lia].
+  - destruct (index_of l g) as [k'|] eqn:Eg; simpl in H; [|discriminate].
+    injection H as <-. destruct (IH k' eq_refl) as [Hin Hge]. split; [right; exact Hin|lia].
 Qed.
 
-Lemma index_of_inj : forall a b g,
-  In a g -> In b g -> index_of a g = index_of b g -> a = b.
+Lemma index_of_in_some : forall l g, In l g -> exists k, index_of l g = Some k /\ (1 <= k)%nat.
 Proof.
-  intros a b g. induction g as [|x g IH]; intros Ha Hb H; simpl in *; [contradiction|].
+  intros l g H. induction g as [|x g IH]; simpl in *; [contradiction|].
+  destruct (lsym_eqb x l) eqn:E; [exists 1%nat; split; [reflexivity|lia]|].
+  destruct H as [<-|H]; [rewrite lsym_eqb_refl in E; discriminate|].
+  destruct (IH H) as [k [Hk Hge]]. exists (S k). rewrite Hk. simpl. split; [reflexivity|lia].
+Qed.
+
+Lemma index_of_not_in : forall l g, ~ In l g -> index_of l g = None.
+Proof.
+  intros l g H. destruct (index_of l g) as [k|] eqn:E; [|reflexivity].
+  destruct (index_of_some_in l g k E) as [Hin _]. contradiction.
+Qed.
+
+Lemma index_of_inj : forall a b g k,
+  index_of a g = Some k -> index_of b g = Some k -> a = b.
+Proof.
+  intros a b g. induction g as [|x g IH]; intros k Ha Hb; simpl in *; [discriminate|].
   destruct (lsym_eqb x a) eqn:Ea; destruct (lsym_eqb x b) eqn:Eb.
   - apply lsym_eqb_eq in Ea. apply lsym_eqb_eq in Eb. congruence.
-  - destruct Hb as [Hb|Hb]; [subst; rewrite lsym_eqb_refl in Eb; discriminate|].
-    pose proof (index_of_pos b g Hb). lia.
-  - destruct Ha as [Ha|Ha]; [subst; rewrite lsym_eqb_refl in Ea; discriminate|].
-    pose proof (index_of_pos a g Ha). lia.
-  - destruct Ha as [Ha|Ha]; [subst; rewrite lsym_eqb_refl in Ea; discriminate|].
-    destruct Hb as [Hb|Hb]; [subst; rewrite lsym_eqb_refl in Eb; discriminate|].
-    apply IH; [assumption|assumption|lia].
+  - injection Ha as <-. destruct (index_of b g) as [k'|] eqn:E; simpl in Hb; [|discriminate].
+    destruct (index_of_some_in b g k' E) as [_ Hge]. injection Hb. lia.
+  - injection Hb as <-. destruct (index_of a g) as [k'|] eqn:E; simpl in Ha; [|discriminate].
+    destruct (index_of_some_in a g k' E) as [_ Hge]. injection Ha. lia.
+  - destruct (index_of a g) as [ka|] eqn:E1; simpl in Ha; [|discriminate].
+    destruct (index_of b g) as [kb|] eqn:E2; simpl in Hb; [|discriminate].
+    injection Ha as <-. injection Hb as Hk. subst kb. exact (IH ka eq_refl eq_refl).
 Qed.
 
 Lemma group_in : forall db l, In l db -> In l (group db l).
 Proof.
   intros db l H. unfold group. apply filter_In. split; [assumption|apply String.eqb_refl].
+Qed.
+
+Lemma group_not_in : forall db l, ~ In l db -> ~ In l (group db l).
+Proof.
+  intros db l H Hin. unfold group in Hin. apply filter_In in Hin. exact (H (proj1 Hin)).
 Qed.
 
 Lemma group_same : forall db a b, lname a = lname b -> group db a = group db b.
@@ -441,12 +587,31 @@ Proof.
   assert (En : lname a = lname b).
   { unfold logic_wid in H.
     destruct (group db a) as [|? [|? ?]]; destruct (group db b) as [|? [|? ?]];
-      congruence. }
+      try destruct (index_of a _); try destruct (index_of b _); congruence. }
   unfold logic_wid in H. rewrite (group_same db a b En) in H, Ga.
   revert Ga Gb H. destruct (group db b) as [|x [|y r]]; intros Ga Gb H.
   - contradiction.
   - destruct Ga as [Ga|[]]. destruct Gb as [Gb|[]]. congruence.
-  - injection H; intros Hk _. exact (index_of_inj a b _ Ga Gb Hk).
+  - destruct (index_of_in_some a (x :: y :: r) Ga) as [ka [Eka _]].
+    destruct (index_of_in_some b (x :: y :: r) Gb) as [kb [Ekb _]].
+    rewrite Eka, Ekb in H. injection H; intros Hk _. subst kb.
+    exact (index_of_inj a b _ ka Eka Ekb).
+Qed.
+
+(* Unregistered symbols never collide with any registered overload of the same name. *)
+Theorem logic_wid_unregistered_distinct : forall db a b,
+  In a db -> ~ In b db -> lname a = lname b ->
+  (2 <= List.length (group db a))%nat ->
+  logic_wid db a <> logic_wid db b.
+Proof.
+  intros db a b Ha Hnb En Hlen H.
+  pose proof (group_in db a Ha) as Ga.
+  pose proof (group_not_in db b Hnb) as Gnb.
+  unfold logic_wid in H. rewrite (group_same db a b En) in H, Ga, Hlen.
+  destruct (group db b) as [|x [|y r]]; [simpl in Hlen; lia|simpl in Hlen; lia|].
+  destruct (index_of_in_some a (x :: y :: r) Ga) as [ka [Eka Hge]].
+  rewrite Eka, (index_of_not_in b (x :: y :: r) Gnb) in H.
+  injection H. lia.
 Qed.
 
 (* Distinct ACSL symbols get distinct printed Why3 names. *)
@@ -457,8 +622,8 @@ Theorem print_fixed_names_distinct : forall db a b,
 Proof.
   intros db a b Hq Ha Hb H. apply (logic_wid_inj db a b Ha Hb).
   apply print_fixed_inj; [| |exact H].
-  - unfold logic_wid. destruct (group db a) as [|? [|? ?]]; apply Hq; assumption.
-  - unfold logic_wid. destruct (group db b) as [|? [|? ?]]; apply Hq; assumption.
+  - unfold logic_wid. destruct (group db a) as [|? [|? ?]]; try destruct (index_of a _); apply Hq; assumption.
+  - unfold logic_wid. destruct (group db b) as [|? [|? ?]]; try destruct (index_of b _); apply Hq; assumption.
 Qed.
 
 Lemma assoc_str_unique : forall {A} k (m : list (string * A)) v,
@@ -473,12 +638,15 @@ Proof.
     apply IH; [|assumption]. intros e0 H0 H1. apply H; [right|]; assumption.
 Qed.
 
-(* Every call is exported with the definition of its own symbol. *)
+(* Every registered call is exported with the definition of its own symbol. *)
 Theorem export_call_fixed_spec : forall db defs l x,
   (forall l', In l' db -> no_quote (lname l') = true) -> In l db ->
   export_call print_fixed db defs l x = Some (defs l x).
 Proof.
   intros db defs l x Hq Hl. unfold export_call.
+  assert (Hmem : existsb (lsym_eqb l) db = true).
+  { apply existsb_exists. exists l. split; [exact Hl|apply lsym_eqb_refl]. }
+  rewrite Hmem.
   rewrite (assoc_str_unique _ _ (defs l)); [reflexivity| |].
   - intros [k f] He Hk. unfold export_index in He. rewrite <- in_rev in He.
     apply in_map_iff in He. destruct He as [l' [E Hl']].
@@ -486,6 +654,16 @@ Proof.
     f_equal. exact (print_fixed_names_distinct db l' l Hq Hl' Hl Hk).
   - exists (print_fixed (logic_wid db l), defs l). split; [|reflexivity].
     unfold export_index. rewrite <- in_rev. apply in_map_iff. exists l. auto.
+Qed.
+
+(* Unregistered calls always return None (never silently dispatch to another overload). *)
+Theorem export_call_unregistered_none : forall print db defs l x,
+  ~ In l db -> export_call print db defs l x = None.
+Proof.
+  intros print db defs l x Hni. unfold export_call.
+  destruct (existsb (lsym_eqb l) db) eqn:Em; [|reflexivity].
+  apply existsb_exists in Em. destruct Em as [y [Hy E]].
+  apply lsym_eqb_eq in E. subst. contradiction.
 Qed.
 
 (* ------------------------------------------------------------------ *)
@@ -527,6 +705,11 @@ Fixpoint digits_val (base : Z) (val : ascii -> option Z) (acc : Z) (l : list asc
       end
   end.
 
+(* Exponent magnitude bounds for crash-free exact Q materialization
+   (exceeding IEEE 754 binary128: binary exp 16383, decimal exp 4932). *)
+Definition max_hex_exp : Z := 20000%Z.
+Definition max_dec_exp : Z := 5000%Z.
+
 Definition qpow2 (e : Z) : Q :=
   if (0 <=? e)%Z then inject_Z (2 ^ e) else Qmake 1 (Z.to_pos (2 ^ (- e))).
 Definition qpow10 (e : Z) : Q :=
@@ -535,11 +718,21 @@ Definition qpow10 (e : Z) : Q :=
 Definition is_suffix (c : ascii) : bool :=
   existsb (Ascii.eqb c) ["f"; "l"; "d"; "F"; "L"; "D"].
 
-(* The re_float match only requires the remainder to end in [fldFLD]. *)
+(* Upstream Cfloat.ml re_float bug (#305): only requires the remainder to
+   end in [fldFLD], accepting arbitrary garbage before the last char. *)
 Definition suffix_ok (rest : list ascii) : bool :=
   match rest with
   | [] => true
   | _ => is_suffix (last rest " ")
+  end.
+
+(* Strict single-character floating-constant suffix (C99 f/F/l/L plus
+   WP's d/D spelling), rejecting all trailing garbage. *)
+Definition float_suffix_ok (rest : list ascii) : bool :=
+  match rest with
+  | [] => true
+  | [c] => is_suffix c
+  | _ => false
   end.
 
 Definition sign_of (l : list ascii) : Z * list ascii :=
@@ -583,32 +776,35 @@ Definition parse_upstream (s : list ascii) : option Q :=
         match mant ++ dec with
         | [] => None
         | ds =>
-            match digits_val 10 dec_val 0 ds with
-            | Some d =>
-                Some (inject_Z (sg * d) * qpow10 (e - Z.of_nat (List.length dec)))%Q
-            | None => None
-            end
+            let eff := (e - Z.of_nat (List.length dec))%Z in
+            if (Z.abs eff <=? max_dec_exp)%Z then
+              match digits_val 10 dec_val 0 ds with
+              | Some d => Some (inject_Z (sg * d) * qpow10 eff)%Q
+              | None => None
+              end
+            else None
         end
       else None
   end.
 
-(* Fix: C99 hexadecimal floating constants (6.4.4.2), then the upstream
-   decimal path. *)
-Definition split_frac (r1 : list ascii) : list ascii * list ascii :=
+(* Fix: strict C99 hexadecimal and decimal floating-constant parsers
+   (6.4.4.2), never delegating to the buggy upstream suffix check and
+   guarding exponent bounds against Z.Overflow / GMP OOM. *)
+Definition split_frac_hex (r1 : list ascii) : list ascii * list ascii :=
   match r1 with
   | "." :: r => span is_hex r
   | _ => ([], r1)
   end.
 
-Definition hex_suffix_ok (rest : list ascii) : bool :=
-  match rest with
-  | [] | ["f"] | ["F"] | ["l"] | ["L"] => true
-  | _ => false
+Definition split_frac_dec (r1 : list ascii) : list ascii * list ascii :=
+  match r1 with
+  | "." :: r => span is_dec r
+  | _ => ([], r1)
   end.
 
 Definition parse_hex (sg : Z) (r : list ascii) : option Q :=
   let (mant, r1) := span is_hex r in
-  let (frac, r2) := split_frac r1 in
+  let (frac, r2) := split_frac_hex r1 in
   match r2 with
   | ("p" | "P") :: r3 =>
       let (es, r4) := sign_of r3 in
@@ -621,9 +817,9 @@ Definition parse_hex (sg : Z) (r : list ascii) : option Q :=
           | ds =>
               match digits_val 10 dec_val 0 ed, digits_val 16 hex_val 0 ds with
               | Some e, Some d =>
-                  if hex_suffix_ok rest
-                  then Some (inject_Z (sg * d)
-                             * qpow2 (es * e - 4 * Z.of_nat (List.length frac)))%Q
+                  let eff := (es * e - 4 * Z.of_nat (List.length frac))%Z in
+                  if float_suffix_ok rest && (Z.abs eff <=? max_hex_exp)%Z
+                  then Some (inject_Z (sg * d) * qpow2 eff)%Q
                   else None
               | _, _ => None
               end
@@ -632,11 +828,50 @@ Definition parse_hex (sg : Z) (r : list ascii) : option Q :=
   | _ => None
   end.
 
+Definition parse_dec_fixed (sg : Z) (r0 : list ascii) : option Q :=
+  let (mant, r1) := span is_dec r0 in
+  let (dec, r2) := split_frac_dec r1 in
+  let expo :=
+    match r2 with
+    | ("e" | "E") :: r =>
+        let (es, r') := sign_of r in
+        let (ed, r'') := span is_dec r' in
+        match ed with
+        | [] => None
+        | _ =>
+            match digits_val 10 dec_val 0 ed with
+            | Some e => Some ((es * e)%Z, r'')
+            | None => None
+            end
+        end
+    | _ => Some (0%Z, r2)
+    end in
+  match expo with
+  | None => None
+  | Some (e, rest) =>
+      if float_suffix_ok rest then
+        match mant ++ dec with
+        | [] => None
+        | ds =>
+            let eff := (e - Z.of_nat (List.length dec))%Z in
+            if (Z.abs eff <=? max_dec_exp)%Z then
+              match digits_val 10 dec_val 0 ds with
+              | Some d => Some (inject_Z (sg * d) * qpow10 eff)%Q
+              | None => None
+              end
+            else None
+        end
+      else None
+  end.
+
 Definition parse_fixed (s : list ascii) : option Q :=
   let (sg, r0) := sign_of s in
   match r0 with
-  | "0" :: ("x" | "X") :: r => parse_hex sg r
-  | _ => parse_upstream s
+  | c0 :: c1 :: r =>
+      if Ascii.eqb c0 "0" && (Ascii.eqb c1 "x" || Ascii.eqb c1 "X")
+      then parse_hex sg r
+      else parse_dec_fixed sg r0
+  | _ => parse_dec_fixed sg r0
   end.
 
 Definition sgn (b : bool) : Z := if b then (-1)%Z else 1%Z.
@@ -646,8 +881,22 @@ Definition hex_value (sg : Z) (hm hf : list ascii) (eneg : bool) (ed : list asci
   : option Q :=
   match digits_val 10 dec_val 0 ed, digits_val 16 hex_val 0 (hm ++ hf) with
   | Some e, Some d =>
-      Some (inject_Z (sg * d)
-            * qpow2 ((sgn eneg) * e - 4 * Z.of_nat (List.length hf)))%Q
+      let eff := ((sgn eneg) * e - 4 * Z.of_nat (List.length hf))%Z in
+      if (Z.abs eff <=? max_hex_exp)%Z
+      then Some (inject_Z (sg * d) * qpow2 eff)%Q
+      else None
+  | _, _ => None
+  end.
+
+(* C99 value of a decimal constant from its digit lists. *)
+Definition dec_value (sg : Z) (dm df : list ascii) (eneg : bool) (ed : list ascii)
+  : option Q :=
+  match digits_val 10 dec_val 0 ed, digits_val 10 dec_val 0 (dm ++ df) with
+  | Some e, Some d =>
+      let eff := ((sgn eneg) * e - Z.of_nat (List.length df))%Z in
+      if (Z.abs eff <=? max_dec_exp)%Z
+      then Some (inject_Z (sg * d) * qpow10 eff)%Q
+      else None
   | _, _ => None
   end.
 
@@ -657,6 +906,11 @@ Definition frac_part (hf : list ascii) : list ascii :=
 Definition render_hex (neg : bool) (hm hf : list ascii) (eneg : bool) (ed sfx : list ascii)
   : list ascii :=
   (if neg then ["-"] else []) ++ "0" :: "x" :: hm ++ frac_part hf ++ "p" ::
+  (if eneg then ["-"] else []) ++ ed ++ sfx.
+
+Definition render_dec (neg : bool) (dm df : list ascii) (eneg : bool) (ed sfx : list ascii)
+  : list ascii :=
+  (if neg then ["-"] else []) ++ dm ++ frac_part df ++ "e" ::
   (if eneg then ["-"] else []) ++ ed ++ sfx.
 
 Lemma span_app : forall p l r,
@@ -669,11 +923,19 @@ Proof.
     rewrite Hc, IH by assumption. reflexivity.
 Qed.
 
-Lemma split_frac_render : forall hf Y, forallb is_hex hf = true ->
-  split_frac (frac_part hf ++ "p" :: Y) = (hf, "p" :: Y).
+Lemma split_frac_hex_render : forall hf Y, forallb is_hex hf = true ->
+  split_frac_hex (frac_part hf ++ "p" :: Y) = (hf, "p" :: Y).
 Proof.
   intros [|c hf] Y H; [reflexivity|].
   transitivity (span is_hex ((c :: hf) ++ "p" :: Y)); [reflexivity|].
+  apply span_app; [assumption|reflexivity].
+Qed.
+
+Lemma split_frac_dec_render : forall df Y, forallb is_dec df = true ->
+  split_frac_dec (frac_part df ++ "e" :: Y) = (df, "e" :: Y).
+Proof.
+  intros [|c df] Y H; [reflexivity|].
+  transitivity (span is_dec ((c :: df) ++ "e" :: Y)); [reflexivity|].
   apply span_app; [assumption|reflexivity].
 Qed.
 
@@ -692,31 +954,43 @@ Proof.
   exact (sign_of_digit c (ed ++ rest) (proj1 Hd)).
 Qed.
 
-Definition hex_sfx : list (list ascii) := [[]; ["f"]; ["F"]; ["l"]; ["L"]].
+Definition hex_sfx : list (list ascii) := [[]; ["f"]; ["F"]; ["l"]; ["L"]; ["d"]; ["D"]].
 
+Lemma hex_sfx_ok : forall sfx, In sfx hex_sfx -> float_suffix_ok sfx = true.
+Proof.
+  intros sfx H.
+  destruct H as [<-|[<-|[<-|[<-|[<-|[<-|[<-|[]]]]]]]]; reflexivity.
+Qed.
+
+Lemma hex_sfx_not_dec : forall sfx,
+  In sfx hex_sfx -> match sfx with [] => True | c :: _ => is_dec c = false end.
+Proof.
+  intros sfx H.
+  destruct H as [<-|[<-|[<-|[<-|[<-|[<-|[<-|[]]]]]]]]; simpl; try exact I; reflexivity.
+Qed.
+
+(* Covers both non-empty integer part (0x1.8p1) and empty integer part (0x.8p1). *)
 Theorem parse_hex_spec : forall (sg : Z) (hm hf : list ascii) (eneg : bool) (ed sfx : list ascii),
-  hm <> [] -> forallb is_hex hm = true -> forallb is_hex hf = true ->
+  hm ++ hf <> [] -> forallb is_hex hm = true -> forallb is_hex hf = true ->
   ed <> [] -> forallb is_dec ed = true -> In sfx hex_sfx ->
   parse_hex sg (hm ++ frac_part hf ++ "p" :: (if eneg then ["-"] else []) ++ ed ++ sfx)
   = hex_value sg hm hf eneg ed.
 Proof.
-  intros sg hm hf eneg ed sfx Hm Hmh Hfh He Hed Hs. unfold parse_hex.
+  intros sg hm hf eneg ed sfx Hne Hmh Hfh He Hed Hs. unfold parse_hex.
   rewrite span_app; [|exact Hmh|destruct hf; reflexivity].
   cbv beta iota.
-  rewrite split_frac_render by exact Hfh.
+  rewrite split_frac_hex_render by exact Hfh.
   cbv beta iota.
   rewrite sign_of_exp by assumption.
   cbv beta iota.
-  rewrite span_app; [|exact Hed|].
-  2: { destruct Hs as [<-|[<-|[<-|[<-|[<-|[]]]]]]; simpl; try exact I; reflexivity. }
+  rewrite span_app; [|exact Hed|apply hex_sfx_not_dec; exact Hs].
   cbv beta iota. unfold hex_value.
   destruct ed as [|e0 ed']; [now elim He|].
-  destruct (hm ++ hf) as [|h0 hr] eqn:E.
-  { apply app_eq_nil in E. destruct E as [E _]. now elim Hm. }
+  destruct (hm ++ hf) as [|h0 hr] eqn:E; [now elim Hne|].
   cbv beta iota.
   destruct (digits_val 10 dec_val 0 (e0 :: ed')) as [e|]; [|reflexivity].
   destruct (digits_val 16 hex_val 0 (h0 :: hr)) as [d|]; [|reflexivity].
-  destruct Hs as [<-|[<-|[<-|[<-|[<-|[]]]]]]; reflexivity.
+  rewrite (hex_sfx_ok sfx Hs). reflexivity.
 Qed.
 
 Lemma parse_fixed_prefix : forall (neg : bool) (r : list ascii),
@@ -724,16 +998,74 @@ Lemma parse_fixed_prefix : forall (neg : bool) (r : list ascii),
   = parse_hex (sgn neg) r.
 Proof. intros [|] r; reflexivity. Qed.
 
-(* The fixed parser reads every well-formed hexadecimal constant with its
-   C99 value. *)
+(* The fixed parser reads every well-formed hexadecimal constant (including
+   empty integer part like 0x.8p1) with its exact C99 rational value. *)
 Theorem parse_fixed_hex_spec : forall (neg : bool) (hm hf : list ascii) (eneg : bool) (ed sfx : list ascii),
-  hm <> [] -> forallb is_hex hm = true -> forallb is_hex hf = true ->
+  hm ++ hf <> [] -> forallb is_hex hm = true -> forallb is_hex hf = true ->
   ed <> [] -> forallb is_dec ed = true -> In sfx hex_sfx ->
   parse_fixed (render_hex neg hm hf eneg ed sfx)
   = hex_value (sgn neg) hm hf eneg ed.
 Proof.
   intros. unfold render_hex. rewrite parse_fixed_prefix. apply parse_hex_spec; assumption.
 Qed.
+
+(* The fixed parser also reads every well-formed decimal floating constant
+   with its exact rational value. *)
+Theorem parse_fixed_dec_spec : forall (neg : bool) (dm df : list ascii) (eneg : bool) (ed sfx : list ascii),
+  dm ++ df <> [] -> forallb is_dec dm = true -> forallb is_dec df = true ->
+  ed <> [] -> forallb is_dec ed = true -> In sfx hex_sfx ->
+  parse_fixed (render_dec neg dm df eneg ed sfx)
+  = dec_value (sgn neg) dm df eneg ed.
+Proof.
+  intros neg dm df eneg ed sfx Hne Hdm Hdf He Hed Hs.
+  unfold parse_fixed, render_dec.
+  assert (Hsign : sign_of ((if neg then ["-"] else []) ++ dm ++ frac_part df ++ "e" :: (if eneg then ["-"] else []) ++ ed ++ sfx)
+                  = (sgn neg, dm ++ frac_part df ++ "e" :: (if eneg then ["-"] else []) ++ ed ++ sfx)).
+  { destruct neg; [reflexivity|]. simpl.
+    destruct dm as [|c dm'].
+    - destruct df as [|d df']; [now elim Hne|reflexivity].
+    - simpl in Hdm. apply andb_prop in Hdm. exact (sign_of_digit c _ (proj1 Hdm)). }
+  rewrite Hsign. cbv beta iota.
+  transitivity (parse_dec_fixed (sgn neg) (dm ++ frac_part df ++ "e" :: (if eneg then ["-"] else []) ++ ed ++ sfx)).
+  { destruct dm as [|c [|c2 dm']].
+    - destruct df; [now elim Hne|reflexivity].
+    - destruct df; simpl; destruct (Ascii.eqb c "0"); reflexivity.
+    - simpl in Hdm. apply andb_prop in Hdm. destruct Hdm as [_ Hdm].
+      apply andb_prop in Hdm. destruct Hdm as [Hc2 _].
+      simpl. destruct (Ascii.eqb c "0"); [|reflexivity].
+      destruct (Ascii.eqb_spec c2 "x") as [->|?]; [discriminate|].
+      destruct (Ascii.eqb_spec c2 "X") as [->|?]; [discriminate|].
+      reflexivity. }
+  unfold parse_dec_fixed.
+  rewrite span_app; [|exact Hdm|destruct df; reflexivity].
+  cbv beta iota.
+  rewrite split_frac_dec_render by exact Hdf.
+  cbv beta iota.
+  rewrite sign_of_exp by assumption.
+  cbv beta iota.
+  rewrite span_app; [|exact Hed|apply hex_sfx_not_dec; exact Hs].
+  cbv beta iota. unfold dec_value.
+  destruct ed as [|e0 ed']; [now elim He|].
+  destruct (digits_val 10 dec_val 0 (e0 :: ed')) as [e|]; [|reflexivity].
+  rewrite (hex_sfx_ok sfx Hs).
+  destruct (dm ++ df) as [|d0 dr]; [now elim Hne|].
+  destruct (Z.abs (sgn eneg * e - Z.of_nat (List.length df)) <=? max_dec_exp)%Z;
+    destruct (digits_val 10 dec_val 0 (d0 :: dr)); reflexivity.
+Qed.
+
+(* Malformed literals (including trailing garbage accepted by upstream's
+   re_float regex and overflow-inducing exponents) are rejected. *)
+Theorem parse_fixed_rejects_malformed :
+  parse_fixed (list_ascii_of_string "1.5garbagef"%string) = None /\
+  parse_fixed (list_ascii_of_string "0z1.8p1f"%string) = None /\
+  parse_fixed (list_ascii_of_string "1.5ff"%string) = None /\
+  parse_fixed (list_ascii_of_string "1e+2xyzl"%string) = None /\
+  parse_fixed (list_ascii_of_string "0xp1"%string) = None /\
+  parse_fixed (list_ascii_of_string "0x.p1"%string) = None /\
+  parse_fixed (list_ascii_of_string "0x1.8"%string) = None /\
+  parse_fixed (list_ascii_of_string "0x1.8p1z"%string) = None /\
+  parse_fixed (list_ascii_of_string "0x1p99999999999999999999"%string) = None.
+Proof. repeat split; vm_compute; reflexivity. Qed.
 
 (* The #305 reproducer literal 0x1.8p1f. *)
 Definition hex_lit : list ascii := render_hex false ["1"] ["8"] false ["1"] ["f"].

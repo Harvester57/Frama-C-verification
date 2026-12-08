@@ -25,33 +25,46 @@ the trusted base is [TCB_AUDIT.md](./TCB_AUDIT.md).
   of the fixed top-level step lookup with upstream on top-level steps.
   The upstream any-depth lookup is refuted for rewrite, absurd and
   contrapose (#299).
-- Why3: fixed overload names are injective and every call resolves to
-  its own definition (#301); qualified imports of distinct theories never
-  clash (#302); fixed
-  triggers are total on scoped triggers and use only bound variables and
-  `map.Map.{get,set}` (#303, #304); the C99 parser returns the exact
-  value of every hexadecimal constant with a non-empty integer part
-  (#305; decimal constants and other spellings are tested, not proved).
-- Pipeline: a property is Valid only when every selected behavior has a
-  valid goal (#306); a malformed script falls back instead of crashing
+- Why3: fixed overload names are injective, every registered call resolves to
+  its own definition, and unregistered calls return `None` (#301); qualified
+  imports of distinct theories never clash, while upstream `Qed.Symbol.use`
+  (`src/lib/qed/symbol.ml:133-139`) collides when two theories share a
+  basename such as `int.MinMax` / `real.MinMax` (#302); fixed triggers are
+  total on scoped triggers, preserve them element-wise, and use only bound
+  variables and `map.Map.{get,set}` (#303, #304); the strict C99 parser
+  returns the exact rational value of both hexadecimal (including empty
+  integer part `0x.8p1`) and decimal floating constants, guards huge
+  exponents against overflow, and rejects trailing garbage (#305).
+- Pipeline: a property is Valid only when its behavior list is non-empty and
+  every selected behavior has a valid goal (#306); a malformed script falls
+  back instead of crashing and the RFC 8259 JSON parser (supporting floats,
+  negative numbers, and escapes) satisfies a structural round-trip theorem
   (#307); a cached Valid result is reused only within the current limits;
-  writes outside `assigns` keep the pre-state.
-- CFG: dead code under the fixed CFG is unreachable on every path,
-  `asm goto` targets included (#308); the fixed termination check
-  rejects every reachable cycle (#309); the fixed initializer hypothesis
-  drops globals written by constructors (#310).
-- CompCert 3.18 bridge: model integer operations and `TacShift` /
-  `TacBittest` agree with `Int.and` / `shru` / `modu` / `testbit` and
-  `Cop.sem_and`; array updates agree with `Mem.store` / `Mem.load`; the
-  `goto` cycle of #309 diverges in Clight small-step (`forever`) and a
-  loop in ClightBigstep (`execinf_stmt`).
-- 121 theorems, 117 lemmas (238 proved statements), 0 `Admitted`, 0
-  custom axioms, 0 build warnings; 47 extracted operations (32 verified,
+  writes outside `assigns` keep the pre-state and `AAny` models `WritesAny`;
+  consolidated Valid status requires every dependency Valid.
+- CFG: dead code under the fixed CFG is sound and complete for in-bounds CFGs,
+  `asm goto` targets included (#308); the fixed termination check characterizes
+  graphs with all executions bounded by `|g|` steps and rejects every reachable
+  cycle (#309; note that on `spin.c`, `cfgInfos.ml:542` prematurely records
+  `Termination-condition` Valid before WP raises `NonNaturalLoop` and writes
+  `spin.sav.error`); the fixed initializer hypothesis retains exactly the
+  globals not written by any constructor (#310).
+- CompCert 3.18 bridge: model integer operations and `TacShift` (`TLsr` and
+  `TLsl`) / `TacModMask` (`0 <= k < 32`) / `TacBittest` agree with `Int.and` /
+  `shru` / `shl` / `modu` / `testbit` and `Cop.sem_and`; bounded array updates
+  agree with `Mem.store` / `Mem.load` (with `array_at` inhabited via
+  `Mem.alloc` + `Mem.store`); the `goto` cycle of #309 diverges silently in
+  Clight small-step (`forever_silent`) and a loop in ClightBigstep
+  (`execinf_stmt`).
+- 138 theorems, 143 lemmas (281 proved statements, all 281 audited by
+  `Print Assumptions`), 0 `Admitted`, 0 custom axioms, 0 build warnings; 47
+  extracted operations (32 verified, each with an `api_*_spec` theorem, plus
   15 `_upstream`).
 - Differential suite: 5/5 parts, 12/12 live defects reproduced, 0
   soundness disagreements and 0 upstream-model / live mismatches on the
-  seeded programs, 0 disagreements of the in-process probe, every
-  mutant caught, 47/47 operations exercised.
+  seeded programs, 0 disagreements of the in-process probe, 21/21 mutants
+  caught (14 upstream-defect + 7 standalone synthetic), 47/47 operations
+  exercised.
 
 ## Rocq development
 
@@ -67,7 +80,7 @@ the trusted base is [TCB_AUDIT.md](./TCB_AUDIT.md).
 | [rocq/NegativeWitnesses.v](./rocq/NegativeWitnesses.v) | refutation / fixed pairs for the 12 live defects and one candidate |
 | [rocq/WpBackendApi.v](./rocq/WpBackendApi.v) | 47 extracted operations and their specifications |
 | [rocq/WpBackendCompCertBridge.v](./rocq/WpBackendCompCertBridge.v) | CompCert 3.18 bridge (`Integers`, `Cop`, `Memory`, `Clight`, `ClightBigstep`) |
-| [rocq/Extract.v](./rocq/Extract.v) | 121-theorem assumption audit and OCaml extraction |
+| [rocq/Extract.v](./rocq/Extract.v) | 281-statement assumption audit and OCaml extraction |
 
 ## Confirmed defects
 
@@ -76,14 +89,14 @@ the trusted base is [TCB_AUDIT.md](./TCB_AUDIT.md).
 | #299 | `tac_nested_step_global` | soundness | a script applies `Wp.rewrite` / `Wp.absurd` / `Wp.contrapose` to a hypothesis nested in a branch as if it were global; a false `ensures` is proved |
 | #300 | `tac_split_forall_if` | precision | `Wp.split` on `forall x. (c ? p : q)` re-binds `x` with `exists`; provable goals become unprovable |
 | #301 | `logic_overload_collision` | soundness | overloads `f(integer)`, `f(real)` exported as `f_1_`, `f_2_` collide with a user `f_1_` |
-| #302 | `why3_builtin_theory_clash` | crash | `\max` on integers and reals in one goal: `Symbol Antisymm is already defined` |
+| #302 | `why3_builtin_theory_clash` | crash | `\max` on integers and reals in one goal: `Qed.Symbol.use` (`src/lib/qed/symbol.ml:133-139`) shares scope `"use'MinMax"`, `Symbol Antisymm is already defined` |
 | #303 | `why3_trigger_set_typo` | crash | a trigger on an array update exports `mapMap.set` |
 | #304 | `why3_trigger_unbound_var` | crash | a trigger on a variable removed by simplification: `Unbound variable` |
 | #305 | `cfloat_hex_literal` | soundness | `-wp-model real` reads `0x1.8p1f` as 0; `ensures \result == 0.0` proved for `return 0x1.8p1f` |
 | #306 | `multi_behavior_shared_proof` | soundness | `for A, B:` assertion or invariant Valid while the goal of `B` is not proved |
 | #307 | `session_script_json_crash` | crash | a malformed session script aborts Frama-C (`Fclib.Json.Error`) |
 | #308 | `cfg_asm_goto_edges` | soundness | code reached only through `asm goto` is dead for WP; `assert \false` Valid (kernel root cause) |
-| #309 | `cfg_goto_cycle_terminates` | soundness | a backward `goto` cycle: `terminates \true` Valid while the function never returns |
+| #309 | `cfg_goto_cycle_terminates` | soundness | a backward `goto` cycle: `cfgInfos.ml:542` records `terminates \true` Valid before WP raises `NonNaturalLoop` (preserved in `.sav.error`) while the function never returns |
 | #310 | `cfg_init_constructor` | soundness | `main` assumes the initializer of a global a constructor overwrites |
 
 Reproducers, controls and execution witnesses are in [diff/live/](./diff/live/);
@@ -127,9 +140,9 @@ Set `FRAMAC_DOCKER_TESTS=1` to also replay both runs offline in Docker.
 |---|---|---|
 | A | C99 oracle: exact values of 40 hexadecimal and decimal constants, `uint32` shift / quotient / remainder / mask / bit identities; gcc/clang x -O0/-O2 plus ASan+UBSan | 460 lines, byte-identical, sanitizers clean |
 | B | live reproducers and controls with gcc ASan+UBSan and clang `-O2` witnesses | 12/12 defects reproduced, every control correct |
-| C | 36 seeded variations of the reproducers (hex literals, behaviors, `asm goto`, `goto` cycles, constructors, overloads; two fixed corner cases): live `frama-c -wp` vs execution vs model | 40 verdicts, 0 soundness disagreements, 0 upstream-model / live mismatches, 19 programs where live WP is unsound |
+| C | 36 seeded variations of the reproducers (hex literals, behaviors, `asm goto`, `goto` cycles, constructors, overloads; two fixed corner cases): live `frama-c -wp` vs execution (31 executed; 5 `over` falsified by construction) vs model | 40 verdicts, 0 soundness disagreements, 0 upstream-model / live mismatches, 19 programs where live WP is unsound |
 | D | OCaml probe loaded into live WP: step ids of `Conditions.index`, `Cfloat.code_lit`, `LogicUsage.get_name` | 23 programs, 105 steps, 650 literals, 31 names, 0 disagreements with the `_upstream` model |
-| E | native harness over the extracted module: oracle replay, defect witnesses, seeded sweeps, mutants | 12/12 witnesses, 18/18 mutants caught, 47/47 operations exercised |
+| E | native harness over the extracted module: oracle replay (non-vacuous completeness + soundness tacticals), defect witnesses, seeded sweeps, mutants | 12/12 witnesses, 21/21 mutants caught (14 upstream-defect + 7 standalone synthetic), 47/47 operations exercised |
 
 ## Limits
 

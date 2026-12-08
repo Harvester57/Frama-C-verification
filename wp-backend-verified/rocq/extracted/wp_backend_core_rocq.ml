@@ -93,39 +93,19 @@ module Little =
   | D9 d0 -> D0 (succ d0)
  end
 
-(** val mul : int -> int -> int **)
-
-let rec mul n0 m =
-  (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
-    (fun _ -> 0)
-    (fun p -> (+) m (mul p m))
-    n0
-
-(** val sub : int -> int -> int **)
-
-let rec sub n0 m =
-  (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
-    (fun _ -> n0)
-    (fun k ->
-    (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
-      (fun _ -> n0)
-      (fun l -> sub k l)
-      m)
-    n0
-
 module Nat =
  struct
   (** val eqb : int -> int -> bool **)
 
   let rec eqb n0 m =
-    (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+    (fun fO fS n -> if n <= 0 then fO () else fS (n - 1))
       (fun _ ->
-      (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+      (fun fO fS n -> if n <= 0 then fO () else fS (n - 1))
         (fun _ -> true)
         (fun _ -> false)
         m)
       (fun n' ->
-      (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+      (fun fO fS n -> if n <= 0 then fO () else fS (n - 1))
         (fun _ -> false)
         (fun m' -> eqb n' m')
         m)
@@ -134,10 +114,10 @@ module Nat =
   (** val leb : int -> int -> bool **)
 
   let rec leb n0 m =
-    (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+    (fun fO fS n -> if n <= 0 then fO () else fS (n - 1))
       (fun _ -> true)
       (fun n' ->
-      (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+      (fun fO fS n -> if n <= 0 then fO () else fS (n - 1))
         (fun _ -> false)
         (fun m' -> leb n' m')
         m)
@@ -151,7 +131,7 @@ module Nat =
   (** val to_little_uint : int -> uint -> uint **)
 
   let rec to_little_uint n0 acc =
-    (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+    (fun fO fS n -> if n <= 0 then fO () else fS (n - 1))
       (fun _ -> acc)
       (fun n1 -> to_little_uint n1 (Little.succ acc))
       n0
@@ -280,15 +260,7 @@ module Pos =
   (** val to_nat : Zarith_shim.z -> int **)
 
   let to_nat x =
-    iter_op (+) x (Stdlib.succ 0)
-
-  (** val of_succ_nat : int -> Zarith_shim.z **)
-
-  let rec of_succ_nat n0 =
-    (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
-      (fun _ -> Zarith_shim.z_one)
-      (fun x -> Zarith_shim.z_succ (of_succ_nat x))
-      n0
+    iter_op (fun a b -> Stdlib.max 0 a + Stdlib.max 0 b) x (Stdlib.succ 0)
  end
 
 module Coq_Pos =
@@ -372,9 +344,11 @@ module Coq_N =
   (** val of_nat : int -> Zarith_shim.z **)
 
   let of_nat n0 =
-    (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+    (fun fO fS n -> if n <= 0 then fO () else fS (n - 1))
       (fun _ -> Zarith_shim.z_zero)
-      (fun n' -> (Pos.of_succ_nat n'))
+      (fun n' ->
+      ((fun n -> let rec go k = if k <= 1 then Zarith_shim.z_one else if k land 1 = 0 then Zarith_shim.z_double (go (k lsr 1)) else Zarith_shim.z_succ_double (go (k lsr 1)) in go (Stdlib.max 0 n + 1))
+        n'))
       n0
  end
 
@@ -394,7 +368,7 @@ let shift = fun b c -> Char.chr (((Char.code c) lsl 1) land 255 + if b then 1 el
 
 let ascii_of_pos =
   let rec loop n0 p =
-    (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+    (fun fO fS n -> if n <= 0 then fO () else fS (n - 1))
       (fun _ -> zero)
       (fun n' ->
       Zarith_shim.z_pos_case
@@ -454,7 +428,7 @@ let rec map f = function
 (** val nth_error : 'a1 list -> int -> 'a1 option **)
 
 let rec nth_error l n0 =
-  (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+  (fun fO fS n -> if n <= 0 then fO () else fS (n - 1))
     (fun _ -> match l with
               | [] -> None
               | x :: _ -> Some x)
@@ -531,14 +505,6 @@ module Z =
       (fun p -> Pos.to_nat p)
       (fun _ -> 0)
       z0
-
-  (** val of_nat : int -> Zarith_shim.z **)
-
-  let of_nat n0 =
-    (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
-      (fun _ -> Zarith_shim.z_zero)
-      (fun n1 -> (Pos.of_succ_nat n1))
-      n0
  end
 
 type term =
@@ -844,31 +810,39 @@ let sequent_subst s t sq =
 
 let rec ssize = function
 | SHave _ -> Stdlib.succ 0
-| SBranch (_, a, b) -> Stdlib.succ ((+) (qsize a) (qsize b))
+| SBranch (_, a, b) ->
+  Stdlib.succ
+    ((fun a b -> Stdlib.max 0 a + Stdlib.max 0 b) (qsize a) (qsize b))
 | SEither cs -> Stdlib.succ (csize cs)
 
 (** val qsize : seq -> int **)
 
 and qsize = function
 | SNil -> 0
-| SCons (x, r) -> (+) (ssize x) (qsize r)
+| SCons (x, r) ->
+  (fun a b -> Stdlib.max 0 a + Stdlib.max 0 b) (ssize x) (qsize r)
 
 (** val csize : cases -> int **)
 
 and csize = function
 | CNil -> 0
-| CCons (q0, r) -> (+) (qsize q0) (csize r)
+| CCons (q0, r) ->
+  (fun a b -> Stdlib.max 0 a + Stdlib.max 0 b) (qsize q0) (csize r)
 
 (** val s_at : step -> int -> step option **)
 
 let rec s_at x k =
-  (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+  (fun fO fS n -> if n <= 0 then fO () else fS (n - 1))
     (fun _ -> Some x)
     (fun k' ->
     match x with
     | SHave _ -> None
     | SBranch (_, a, b) ->
-      if Nat.ltb k' (qsize a) then q_at a k' else q_at b (sub k' (qsize a))
+      if Nat.ltb k' (qsize a)
+      then q_at a k'
+      else q_at b
+             ((fun a b -> Stdlib.max 0 (Stdlib.max 0 a - Stdlib.max 0 b)) k'
+               (qsize a))
     | SEither cs -> c_at cs k')
     k
 
@@ -878,7 +852,11 @@ and q_at q0 k =
   match q0 with
   | SNil -> None
   | SCons (x, r) ->
-    if Nat.ltb k (ssize x) then s_at x k else q_at r (sub k (ssize x))
+    if Nat.ltb k (ssize x)
+    then s_at x k
+    else q_at r
+           ((fun a b -> Stdlib.max 0 (Stdlib.max 0 a - Stdlib.max 0 b)) k
+             (ssize x))
 
 (** val c_at : cases -> int -> step option **)
 
@@ -886,7 +864,11 @@ and c_at cs k =
   match cs with
   | CNil -> None
   | CCons (q0, r) ->
-    if Nat.ltb k (qsize q0) then q_at q0 k else c_at r (sub k (qsize q0))
+    if Nat.ltb k (qsize q0)
+    then q_at q0 k
+    else c_at r
+           ((fun a b -> Stdlib.max 0 (Stdlib.max 0 a - Stdlib.max 0 b)) k
+             (qsize q0))
 
 (** val q_top : seq -> int -> step option **)
 
@@ -896,12 +878,16 @@ let rec q_top q0 k =
   | SCons (x, r) ->
     if Nat.eqb k 0
     then Some x
-    else if Nat.ltb k (ssize x) then None else q_top r (sub k (ssize x))
+    else if Nat.ltb k (ssize x)
+         then None
+         else q_top r
+                ((fun a b -> Stdlib.max 0 (Stdlib.max 0 a - Stdlib.max 0 b)) k
+                  (ssize x))
 
 (** val s_rep : step -> int -> step -> step **)
 
 let rec s_rep x k n0 =
-  (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+  (fun fO fS n -> if n <= 0 then fO () else fS (n - 1))
     (fun _ -> n0)
     (fun k' ->
     match x with
@@ -909,7 +895,11 @@ let rec s_rep x k n0 =
     | SBranch (c, a, b) ->
       if Nat.ltb k' (qsize a)
       then SBranch (c, (q_rep a k' n0), b)
-      else SBranch (c, a, (q_rep b (sub k' (qsize a)) n0))
+      else SBranch (c, a,
+             (q_rep b
+               ((fun a b -> Stdlib.max 0 (Stdlib.max 0 a - Stdlib.max 0 b)) k'
+                 (qsize a))
+               n0))
     | SEither cs -> SEither (c_rep cs k' n0))
     k
 
@@ -921,7 +911,11 @@ and q_rep q0 k n0 =
   | SCons (x, r) ->
     if Nat.ltb k (ssize x)
     then SCons ((s_rep x k n0), r)
-    else SCons (x, (q_rep r (sub k (ssize x)) n0))
+    else SCons (x,
+           (q_rep r
+             ((fun a b -> Stdlib.max 0 (Stdlib.max 0 a - Stdlib.max 0 b)) k
+               (ssize x))
+             n0))
 
 (** val c_rep : cases -> int -> step -> cases **)
 
@@ -931,12 +925,16 @@ and c_rep cs k n0 =
   | CCons (q0, r) ->
     if Nat.ltb k (qsize q0)
     then CCons ((q_rep q0 k n0), r)
-    else CCons (q0, (c_rep r (sub k (qsize q0)) n0))
+    else CCons (q0,
+           (c_rep r
+             ((fun a b -> Stdlib.max 0 (Stdlib.max 0 a - Stdlib.max 0 b)) k
+               (qsize q0))
+             n0))
 
 (** val s_ins : step -> int -> step -> step **)
 
 let rec s_ins x k n0 =
-  (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+  (fun fO fS n -> if n <= 0 then fO () else fS (n - 1))
     (fun _ -> x)
     (fun k' ->
     match x with
@@ -944,7 +942,11 @@ let rec s_ins x k n0 =
     | SBranch (c, a, b) ->
       if Nat.ltb k' (qsize a)
       then SBranch (c, (q_ins a k' n0), b)
-      else SBranch (c, a, (q_ins b (sub k' (qsize a)) n0))
+      else SBranch (c, a,
+             (q_ins b
+               ((fun a b -> Stdlib.max 0 (Stdlib.max 0 a - Stdlib.max 0 b)) k'
+                 (qsize a))
+               n0))
     | SEither cs -> SEither (c_ins cs k' n0))
     k
 
@@ -958,7 +960,11 @@ and q_ins q0 k n0 =
     then SCons (n0, q0)
     else if Nat.ltb k (ssize x)
          then SCons ((s_ins x k n0), r)
-         else SCons (x, (q_ins r (sub k (ssize x)) n0))
+         else SCons (x,
+                (q_ins r
+                  ((fun a b -> Stdlib.max 0 (Stdlib.max 0 a - Stdlib.max 0 b))
+                    k (ssize x))
+                  n0))
 
 (** val c_ins : cases -> int -> step -> cases **)
 
@@ -968,7 +974,11 @@ and c_ins cs k n0 =
   | CCons (q0, r) ->
     if Nat.ltb k (qsize q0)
     then CCons ((q_ins q0 k n0), r)
-    else CCons (q0, (c_ins r (sub k (qsize q0)) n0))
+    else CCons (q0,
+           (c_ins r
+             ((fun a b -> Stdlib.max 0 (Stdlib.max 0 a - Stdlib.max 0 b)) k
+               (qsize q0))
+             n0))
 
 type lookup = seq -> int -> step option
 
@@ -1159,17 +1169,22 @@ let wrap63 z0 =
 (** val mask_upstream : int -> Zarith_shim.z **)
 
 let mask_upstream k =
-  wrap63 (Zarith_shim.z_pow (Zarith_shim.z_2p Zarith_shim.z_one) (Z.of_nat k))
+  wrap63
+    (Zarith_shim.z_pow (Zarith_shim.z_2p Zarith_shim.z_one)
+      ((fun n -> let rec go k = if k <= 0 then Zarith_shim.z_zero else if k = 1 then Zarith_shim.z_one else if k land 1 = 0 then Zarith_shim.z_double (go (k lsr 1)) else Zarith_shim.z_succ_double (go (k lsr 1)) in go n)
+        k))
 
 (** val mask_exact : int -> Zarith_shim.z **)
 
 let mask_exact k =
-  Zarith_shim.z_pow (Zarith_shim.z_2p Zarith_shim.z_one) (Z.of_nat k)
+  Zarith_shim.z_pow (Zarith_shim.z_2p Zarith_shim.z_one)
+    ((fun n -> let rec go k = if k <= 0 then Zarith_shim.z_zero else if k = 1 then Zarith_shim.z_one else if k land 1 = 0 then Zarith_shim.z_double (go (k lsr 1)) else Zarith_shim.z_succ_double (go (k lsr 1)) in go n)
+      k)
 
 (** val bits_conj : (int -> Zarith_shim.z) -> term -> term -> int -> form **)
 
 let rec bits_conj mask0 a b k =
-  (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+  (fun fO fS n -> if n <= 0 then fO () else fS (n - 1))
     (fun _ -> FTrue)
     (fun k' -> FAnd ((FEq ((TLand (a, (TCst (mask0 k')))), (TLand (b, (TCst
     (mask0 k')))))), (bits_conj mask0 a b k')))
@@ -1179,7 +1194,9 @@ let rec bits_conj mask0 a b k =
 
 let range_form a n0 =
   FAnd ((FLe ((TCst Zarith_shim.z_zero), a)), (FLt (a, (TCst
-    (Zarith_shim.z_pow (Zarith_shim.z_2p Zarith_shim.z_one) (Z.of_nat n0))))))
+    (Zarith_shim.z_pow (Zarith_shim.z_2p Zarith_shim.z_one)
+      ((fun n -> let rec go k = if k <= 0 then Zarith_shim.z_zero else if k = 1 then Zarith_shim.z_one else if k land 1 = 0 then Zarith_shim.z_double (go (k lsr 1)) else Zarith_shim.z_succ_double (go (k lsr 1)) in go n)
+        n0))))))
 
 (** val bitwised_core : (int -> Zarith_shim.z) -> Zarith_shim.z -> tactic **)
 
@@ -1385,11 +1402,14 @@ let lsym_eqb a b =
 let nat2str k =
   NilEmpty.string_of_uint (Nat.to_uint k)
 
-(** val index_of : lsym -> lsym list -> int **)
+(** val index_of : lsym -> lsym list -> int option **)
 
 let rec index_of l = function
-| [] -> 0
-| x :: r -> if lsym_eqb x l then Stdlib.succ 0 else Stdlib.succ (index_of l r)
+| [] -> None
+| x :: r ->
+  if lsym_eqb x l
+  then Some (Stdlib.succ 0)
+  else option_map (fun x0 -> Stdlib.succ x0) (index_of l r)
 
 (** val group : lsym list -> lsym -> lsym list **)
 
@@ -1408,7 +1428,10 @@ let logic_wid db l =
   | l0 :: l1 ->
     (match l1 with
      | [] -> WId l.lname
-     | l2 :: l3 -> WOver (l.lname, (index_of l (l0 :: (l2 :: l3)))))
+     | l2 :: l3 ->
+       (match index_of l (l0 :: (l2 :: l3)) with
+        | Some k -> WOver (l.lname, k)
+        | None -> WOver (l.lname, 0)))
 
 (** val print_upstream : wid -> string **)
 
@@ -1440,25 +1463,53 @@ let rec assoc_str k = function
     -> lsym -> Zarith_shim.z -> Zarith_shim.z option **)
 
 let export_call print db defs l x =
-  match assoc_str (print (logic_wid db l)) (export_index print db defs) with
-  | Some f -> Some (f x)
-  | None -> None
+  if existsb (lsym_eqb l) db
+  then (match assoc_str (print (logic_wid db l)) (export_index print db defs) with
+        | Some f -> Some (f x)
+        | None -> None)
+  else None
 
 type theory = { th_name : string; th_props : string list }
 
-(** val use_export : string list -> theory -> string list option **)
+(** val suffix_after_dot_aux : char list -> char list -> char list **)
 
-let use_export scope th =
-  if existsb (fun p -> existsb ((=) p) scope) th.th_props
+let rec suffix_after_dot_aux l acc =
+  match l with
+  | [] -> rev0 acc
+  | c :: r ->
+    if (=) c '.'
+    then suffix_after_dot_aux r []
+    else suffix_after_dot_aux r (c :: acc)
+
+(** val th_basename : string -> string **)
+
+let th_basename name =
+  (fun l ->
+      let a = Array.of_list l in
+      String.init (Array.length a) (fun i -> a.(i)))
+    (suffix_after_dot_aux
+      ((fun s -> List.init (String.length s) (fun i -> s.[i])) name) [])
+
+(** val use_unqualified_scope :
+    (string * string) list -> theory -> (string * string) list option **)
+
+let use_unqualified_scope scope th =
+  let sname = (^) "use'" (th_basename th.th_name) in
+  let names = map (fun p -> (sname, p)) th.th_props in
+  if existsb (fun q0 ->
+       existsb (fun r -> (&&) ((=) (fst q0) (fst r)) ((=) (snd q0) (snd r)))
+         scope)
+       names
   then None
-  else Some (app scope th.th_props)
+  else Some (app scope names)
 
-(** val import_upstream : string list -> theory list -> string list option **)
+(** val import_upstream :
+    (string * string) list -> theory list -> (string * string) list option **)
 
 let rec import_upstream scope = function
 | [] -> Some scope
 | th :: r ->
-  (match use_export scope th with
+  (match use_unqualified_scope scope th with
    | Some s -> import_upstream s r
    | None -> None)
 
@@ -1664,9 +1715,11 @@ let hex_val c =
          (Stdlib.succ (Stdlib.succ (Stdlib.succ
          0))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
   then Some
-         (Zarith_shim.z_sub (Z.of_nat n0) (Zarith_shim.z_2p (Zarith_shim.z_2p
-           (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
-           Zarith_shim.z_one))))))
+         (Zarith_shim.z_sub
+           ((fun n -> let rec go k = if k <= 0 then Zarith_shim.z_zero else if k = 1 then Zarith_shim.z_one else if k land 1 = 0 then Zarith_shim.z_double (go (k lsr 1)) else Zarith_shim.z_succ_double (go (k lsr 1)) in go n)
+             n0)
+           (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+           (Zarith_shim.z_2p (Zarith_shim.z_2p1 Zarith_shim.z_one))))))
   else if (&&)
             (Nat.leb (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
               (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
@@ -1713,9 +1766,12 @@ let hex_val c =
               (Stdlib.succ (Stdlib.succ (Stdlib.succ
               0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
        then Some
-              (Zarith_shim.z_sub (Z.of_nat n0) (Zarith_shim.z_2p1
-                (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
-                (Zarith_shim.z_2p1 (Zarith_shim.z_2p Zarith_shim.z_one)))))))
+              (Zarith_shim.z_sub
+                ((fun n -> let rec go k = if k <= 0 then Zarith_shim.z_zero else if k = 1 then Zarith_shim.z_one else if k land 1 = 0 then Zarith_shim.z_double (go (k lsr 1)) else Zarith_shim.z_succ_double (go (k lsr 1)) in go n)
+                  n0)
+                (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+                Zarith_shim.z_one)))))))
        else if (&&)
                  (Nat.leb (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
                    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
@@ -1756,9 +1812,12 @@ let hex_val c =
                    (Stdlib.succ (Stdlib.succ (Stdlib.succ
                    0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
             then Some
-                   (Zarith_shim.z_sub (Z.of_nat n0) (Zarith_shim.z_2p1
-                     (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
-                     (Zarith_shim.z_2p1 Zarith_shim.z_one))))))
+                   (Zarith_shim.z_sub
+                     ((fun n -> let rec go k = if k <= 0 then Zarith_shim.z_zero else if k = 1 then Zarith_shim.z_one else if k land 1 = 0 then Zarith_shim.z_double (go (k lsr 1)) else Zarith_shim.z_succ_double (go (k lsr 1)) in go n)
+                       n0)
+                     (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+                     (Zarith_shim.z_2p (Zarith_shim.z_2p1
+                     Zarith_shim.z_one))))))
             else None
 
 (** val is_hex : char -> bool **)
@@ -1773,9 +1832,11 @@ let is_hex c =
 let dec_val c =
   if is_dec c
   then Some
-         (Zarith_shim.z_sub (Z.of_nat (nat_of_ascii c)) (Zarith_shim.z_2p
+         (Zarith_shim.z_sub
+           ((fun n -> let rec go k = if k <= 0 then Zarith_shim.z_zero else if k = 1 then Zarith_shim.z_one else if k land 1 = 0 then Zarith_shim.z_double (go (k lsr 1)) else Zarith_shim.z_succ_double (go (k lsr 1)) in go n)
+             (nat_of_ascii c))
            (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
-           (Zarith_shim.z_2p1 Zarith_shim.z_one))))))
+           (Zarith_shim.z_2p (Zarith_shim.z_2p1 Zarith_shim.z_one))))))
   else None
 
 (** val span : (char -> bool) -> char list -> char list * char list **)
@@ -1795,6 +1856,22 @@ let rec digits_val base val0 acc = function
    | Some d ->
      digits_val base val0 (Zarith_shim.z_add (Zarith_shim.z_mul base acc) d) r
    | None -> None)
+
+(** val max_hex_exp : Zarith_shim.z **)
+
+let max_hex_exp =
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+    (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+    (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p (Zarith_shim.z_2p Zarith_shim.z_one))))))))))))))
+
+(** val max_dec_exp : Zarith_shim.z **)
+
+let max_dec_exp =
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
+    Zarith_shim.z_one))))))))))))
 
 (** val qpow2 : Zarith_shim.z -> q **)
 
@@ -1828,6 +1905,14 @@ let is_suffix c =
 let suffix_ok rest = match rest with
 | [] -> true
 | _ :: _ -> is_suffix (last rest ' ')
+
+(** val float_suffix_ok : char list -> bool **)
+
+let float_suffix_ok = function
+| [] -> true
+| c :: l -> (match l with
+             | [] -> is_suffix c
+             | _ :: _ -> false)
 
 (** val sign_of : char list -> Zarith_shim.z * char list **)
 
@@ -1956,20 +2041,27 @@ let parse_upstream s =
      then (match app mant dec with
            | [] -> None
            | a :: l ->
-             (match digits_val (Zarith_shim.z_2p (Zarith_shim.z_2p1
-                      (Zarith_shim.z_2p Zarith_shim.z_one))) dec_val
-                      Zarith_shim.z_zero (a :: l) with
-              | Some d ->
-                Some
-                  (qmult (inject_Z (Zarith_shim.z_mul sg d))
-                    (qpow10 (Zarith_shim.z_sub e (Z.of_nat (length dec)))))
-              | None -> None))
+             let eff =
+               Zarith_shim.z_sub e
+                 ((fun n -> let rec go k = if k <= 0 then Zarith_shim.z_zero else if k = 1 then Zarith_shim.z_one else if k land 1 = 0 then Zarith_shim.z_double (go (k lsr 1)) else Zarith_shim.z_succ_double (go (k lsr 1)) in go n)
+                   (length dec))
+             in
+             if Zarith_shim.z_leb (Zarith_shim.z_abs eff) max_dec_exp
+             then (match digits_val (Zarith_shim.z_2p (Zarith_shim.z_2p1
+                           (Zarith_shim.z_2p Zarith_shim.z_one))) dec_val
+                           Zarith_shim.z_zero (a :: l) with
+                   | Some d ->
+                     Some
+                       (qmult (inject_Z (Zarith_shim.z_mul sg d))
+                         (qpow10 eff))
+                   | None -> None)
+             else None)
      else None
    | None -> None)
 
-(** val split_frac : char list -> char list * char list **)
+(** val split_frac_hex : char list -> char list * char list **)
 
-let split_frac r1 = match r1 with
+let split_frac_hex r1 = match r1 with
 | [] -> ([], r1)
 | a :: r ->
   (* If this appears, you're using Ascii internals. Please don't *)
@@ -1995,53 +2087,39 @@ let split_frac r1 = match r1 with
          else ([], r1))
     a
 
-(** val hex_suffix_ok : char list -> bool **)
+(** val split_frac_dec : char list -> char list * char list **)
 
-let hex_suffix_ok = function
-| [] -> true
-| a :: l ->
+let split_frac_dec r1 = match r1 with
+| [] -> ([], r1)
+| a :: r ->
   (* If this appears, you're using Ascii internals. Please don't *)
  (fun f c ->
   let n = Char.code c in
   let h i = (n land (1 lsl i)) <> 0 in
   f (h 0) (h 1) (h 2) (h 3) (h 4) (h 5) (h 6) (h 7))
-    (fun b b0 b1 b2 b3 _ b5 b6 ->
+    (fun b b0 b1 b2 b3 b4 b5 b6 ->
     if b
-    then false
+    then ([], r1)
     else if b0
          then if b1
               then if b2
-                   then false
-                   else if b3
-                        then false
-                        else if b5
-                             then if b6
-                                  then false
-                                  else (match l with
-                                        | [] -> true
-                                        | _ :: _ -> false)
-                             else false
-              else false
-         else if b1
-              then if b2
                    then if b3
-                        then false
-                        else if b5
-                             then if b6
-                                  then false
-                                  else (match l with
-                                        | [] -> true
-                                        | _ :: _ -> false)
-                             else false
-                   else false
-              else false)
+                        then ([], r1)
+                        else if b4
+                             then if b5
+                                  then ([], r1)
+                                  else if b6 then ([], r1) else span is_dec r
+                             else ([], r1)
+                   else ([], r1)
+              else ([], r1)
+         else ([], r1))
     a
 
 (** val parse_hex : Zarith_shim.z -> char list -> q option **)
 
 let parse_hex sg r =
   let (mant, r1) = span is_hex r in
-  let (frac, r2) = split_frac r1 in
+  let (frac, r2) = split_frac_hex r1 in
   (match r2 with
    | [] -> None
    | a :: r3 ->
@@ -2089,23 +2167,30 @@ let parse_hex sg r =
                                                             Zarith_shim.z_zero
                                                             (a0 :: l) with
                                                     | Some d ->
-                                                      if hex_suffix_ok rest
+                                                      let eff =
+                                                        Zarith_shim.z_sub
+                                                          (Zarith_shim.z_mul
+                                                            es e)
+                                                          (Zarith_shim.z_mul
+                                                            (Zarith_shim.z_2p
+                                                            (Zarith_shim.z_2p
+                                                            Zarith_shim.z_one))
+                                                            ((fun n -> let rec go k = if k <= 0 then Zarith_shim.z_zero else if k = 1 then Zarith_shim.z_one else if k land 1 = 0 then Zarith_shim.z_double (go (k lsr 1)) else Zarith_shim.z_succ_double (go (k lsr 1)) in go n)
+                                                              (length frac)))
+                                                      in
+                                                      if (&&)
+                                                           (float_suffix_ok
+                                                             rest)
+                                                           (Zarith_shim.z_leb
+                                                             (Zarith_shim.z_abs
+                                                               eff)
+                                                             max_hex_exp)
                                                       then Some
                                                              (qmult
                                                                (inject_Z
                                                                  (Zarith_shim.z_mul
                                                                    sg d))
-                                                               (qpow2
-                                                                 (Zarith_shim.z_sub
-                                                                   (Zarith_shim.z_mul
-                                                                    es e)
-                                                                   (Zarith_shim.z_mul
-                                                                    (Zarith_shim.z_2p
-                                                                    (Zarith_shim.z_2p
-                                                                    Zarith_shim.z_one))
-                                                                    (Z.of_nat
-                                                                    (length
-                                                                    frac))))))
+                                                               (qpow2 eff))
                                                       else None
                                                     | None -> None)
                                                  | None -> None)))
@@ -2113,75 +2198,92 @@ let parse_hex sg r =
                            else None)
        a)
 
+(** val parse_dec_fixed : Zarith_shim.z -> char list -> q option **)
+
+let parse_dec_fixed sg r0 =
+  let (mant, r1) = span is_dec r0 in
+  let (dec, r2) = split_frac_dec r1 in
+  let expo =
+    match r2 with
+    | [] -> Some (Zarith_shim.z_zero, r2)
+    | a :: r ->
+      (* If this appears, you're using Ascii internals. Please don't *)
+ (fun f c ->
+  let n = Char.code c in
+  let h i = (n land (1 lsl i)) <> 0 in
+  f (h 0) (h 1) (h 2) (h 3) (h 4) (h 5) (h 6) (h 7))
+        (fun b b0 b1 b2 b3 _ b5 b6 ->
+        if b
+        then if b0
+             then Some (Zarith_shim.z_zero, r2)
+             else if b1
+                  then if b2
+                       then Some (Zarith_shim.z_zero, r2)
+                       else if b3
+                            then Some (Zarith_shim.z_zero, r2)
+                            else if b5
+                                 then if b6
+                                      then Some (Zarith_shim.z_zero, r2)
+                                      else let (es, r') = sign_of r in
+                                           let (ed, r'') = span is_dec r' in
+                                           (match ed with
+                                            | [] -> None
+                                            | _ :: _ ->
+                                              (match digits_val
+                                                       (Zarith_shim.z_2p
+                                                       (Zarith_shim.z_2p1
+                                                       (Zarith_shim.z_2p
+                                                       Zarith_shim.z_one)))
+                                                       dec_val
+                                                       Zarith_shim.z_zero ed with
+                                               | Some e ->
+                                                 Some
+                                                   ((Zarith_shim.z_mul es e),
+                                                   r'')
+                                               | None -> None))
+                                 else Some (Zarith_shim.z_zero, r2)
+                  else Some (Zarith_shim.z_zero, r2)
+        else Some (Zarith_shim.z_zero, r2))
+        a
+  in
+  (match expo with
+   | Some p ->
+     let (e, rest) = p in
+     if float_suffix_ok rest
+     then (match app mant dec with
+           | [] -> None
+           | a :: l ->
+             let eff =
+               Zarith_shim.z_sub e
+                 ((fun n -> let rec go k = if k <= 0 then Zarith_shim.z_zero else if k = 1 then Zarith_shim.z_one else if k land 1 = 0 then Zarith_shim.z_double (go (k lsr 1)) else Zarith_shim.z_succ_double (go (k lsr 1)) in go n)
+                   (length dec))
+             in
+             if Zarith_shim.z_leb (Zarith_shim.z_abs eff) max_dec_exp
+             then (match digits_val (Zarith_shim.z_2p (Zarith_shim.z_2p1
+                           (Zarith_shim.z_2p Zarith_shim.z_one))) dec_val
+                           Zarith_shim.z_zero (a :: l) with
+                   | Some d ->
+                     Some
+                       (qmult (inject_Z (Zarith_shim.z_mul sg d))
+                         (qpow10 eff))
+                   | None -> None)
+             else None)
+     else None
+   | None -> None)
+
 (** val parse_fixed : char list -> q option **)
 
 let parse_fixed s =
   let (sg, r0) = sign_of s in
   (match r0 with
-   | [] -> parse_upstream s
-   | a :: l ->
-     (* If this appears, you're using Ascii internals. Please don't *)
- (fun f c ->
-  let n = Char.code c in
-  let h i = (n land (1 lsl i)) <> 0 in
-  f (h 0) (h 1) (h 2) (h 3) (h 4) (h 5) (h 6) (h 7))
-       (fun b b0 b1 b2 b3 b4 b5 b6 ->
-       if b
-       then parse_upstream s
-       else if b0
-            then parse_upstream s
-            else if b1
-                 then parse_upstream s
-                 else if b2
-                      then parse_upstream s
-                      else if b3
-                           then if b4
-                                then if b5
-                                     then parse_upstream s
-                                     else if b6
-                                          then parse_upstream s
-                                          else (match l with
-                                                | [] -> parse_upstream s
-                                                | a0 :: r ->
-                                                  (* If this appears, you're using Ascii internals. Please don't *)
- (fun f c ->
-  let n = Char.code c in
-  let h i = (n land (1 lsl i)) <> 0 in
-  f (h 0) (h 1) (h 2) (h 3) (h 4) (h 5) (h 6) (h 7))
-                                                    (fun b7 b8 b9 b10 b11 _ b13 b14 ->
-                                                    if b7
-                                                    then parse_upstream s
-                                                    else if b8
-                                                         then parse_upstream s
-                                                         else if b9
-                                                              then parse_upstream
-                                                                    s
-                                                              else if b10
-                                                                   then 
-                                                                    if b11
-                                                                    then 
-                                                                    if b13
-                                                                    then 
-                                                                    if b14
-                                                                    then 
-                                                                    parse_upstream
-                                                                    s
-                                                                    else 
-                                                                    parse_hex
-                                                                    sg r
-                                                                    else 
-                                                                    parse_upstream
-                                                                    s
-                                                                    else 
-                                                                    parse_upstream
-                                                                    s
-                                                                   else 
-                                                                    parse_upstream
-                                                                    s)
-                                                    a0)
-                                else parse_upstream s
-                           else parse_upstream s)
-       a)
+   | [] -> parse_dec_fixed sg r0
+   | c0 :: l ->
+     (match l with
+      | [] -> parse_dec_fixed sg r0
+      | c1 :: r ->
+        if (&&) ((=) c0 '0') ((||) ((=) c1 'x') ((=) c1 'X'))
+        then parse_hex sg r
+        else parse_dec_fixed sg r0))
 
 type goal = { g_pid : int; g_bhv : int; g_valid : bool }
 
@@ -2199,7 +2301,9 @@ let covered pid b gs =
 (** val status_fixed : int -> int list -> goal list -> bool **)
 
 let status_fixed pid bhvs gs =
-  forallb (fun b -> covered pid b gs) bhvs
+  match bhvs with
+  | [] -> false
+  | _ :: _ -> forallb (fun b -> covered pid b gs) bhvs
 
 type json =
 | JNull
@@ -2258,6 +2362,36 @@ let is_digit c =
       (Stdlib.succ (Stdlib.succ (Stdlib.succ
       0))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
 
+(** val is_nonzero_digit : char -> bool **)
+
+let is_nonzero_digit c =
+  let n0 = nat_of_ascii c in
+  (&&)
+    (Nat.leb (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      0))))))))))))))))))))))))))))))))))))))))))))))))) n0)
+    (Nat.leb n0 (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      0))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+
 (** val skip_ws : char list -> char list **)
 
 let rec skip_ws l = match l with
@@ -2271,17 +2405,274 @@ let rec span_digits l = match l with
 | c :: r ->
   if is_digit c then let (a, b) = span_digits r in ((c :: a), b) else ([], l)
 
+(** val unescape_char : char -> char option **)
+
+let unescape_char c =
+  (* If this appears, you're using Ascii internals. Please don't *)
+ (fun f c ->
+  let n = Char.code c in
+  let h i = (n land (1 lsl i)) <> 0 in
+  f (h 0) (h 1) (h 2) (h 3) (h 4) (h 5) (h 6) (h 7))
+    (fun b b0 b1 b2 b3 b4 b5 b6 ->
+    if b
+    then if b0
+         then if b1
+              then if b2
+                   then if b3
+                        then None
+                        else if b4
+                             then if b5
+                                  then None
+                                  else if b6 then None else Some '/'
+                             else None
+                   else None
+              else None
+         else None
+    else if b0
+         then if b1
+              then if b2
+                   then if b3
+                        then None
+                        else if b4
+                             then if b5
+                                  then if b6
+                                       then None
+                                       else Some
+                                              (ascii_of_nat (Stdlib.succ
+                                                (Stdlib.succ (Stdlib.succ
+                                                (Stdlib.succ (Stdlib.succ
+                                                (Stdlib.succ (Stdlib.succ
+                                                (Stdlib.succ (Stdlib.succ
+                                                (Stdlib.succ 0)))))))))))
+                                  else None
+                             else None
+                   else if b3
+                        then None
+                        else if b4
+                             then if b5
+                                  then if b6
+                                       then None
+                                       else Some
+                                              (ascii_of_nat (Stdlib.succ
+                                                (Stdlib.succ (Stdlib.succ
+                                                (Stdlib.succ (Stdlib.succ
+                                                (Stdlib.succ (Stdlib.succ
+                                                (Stdlib.succ (Stdlib.succ
+                                                (Stdlib.succ (Stdlib.succ
+                                                (Stdlib.succ 0)))))))))))))
+                                  else None
+                             else None
+              else if b2
+                   then None
+                   else if b3
+                        then if b4
+                             then if b5
+                                  then if b6
+                                       then None
+                                       else Some
+                                              (ascii_of_nat (Stdlib.succ
+                                                (Stdlib.succ (Stdlib.succ
+                                                (Stdlib.succ (Stdlib.succ
+                                                (Stdlib.succ (Stdlib.succ
+                                                (Stdlib.succ (Stdlib.succ
+                                                (Stdlib.succ (Stdlib.succ
+                                                (Stdlib.succ (Stdlib.succ
+                                                0))))))))))))))
+                                  else None
+                             else None
+                        else if b4
+                             then if b5
+                                  then if b6
+                                       then None
+                                       else Some
+                                              (ascii_of_nat (Stdlib.succ
+                                                (Stdlib.succ (Stdlib.succ
+                                                (Stdlib.succ (Stdlib.succ
+                                                (Stdlib.succ (Stdlib.succ
+                                                (Stdlib.succ 0)))))))))
+                                  else if b6 then None else Some '"'
+                             else None
+         else if b1
+              then if b2
+                   then if b3
+                        then if b4
+                             then None
+                             else if b5
+                                  then if b6 then None else Some '\\'
+                                  else None
+                        else None
+                   else if b3
+                        then if b4
+                             then if b5
+                                  then if b6
+                                       then None
+                                       else Some
+                                              (ascii_of_nat (Stdlib.succ
+                                                (Stdlib.succ (Stdlib.succ
+                                                (Stdlib.succ (Stdlib.succ
+                                                (Stdlib.succ (Stdlib.succ
+                                                (Stdlib.succ (Stdlib.succ
+                                                0))))))))))
+                                  else None
+                             else None
+                        else None
+              else None)
+    c
+
 (** val pstr : char list -> char list -> (char list * char list) option **)
 
 let rec pstr l acc =
   match l with
   | [] -> None
-  | c :: r -> if (=) c '"' then Some ((rev0 acc), r) else pstr r (c :: acc)
+  | c :: r ->
+    if (=) c '"'
+    then Some ((rev0 acc), r)
+    else if (=) c '\\'
+         then (match r with
+               | [] -> None
+               | e :: r' ->
+                 (match unescape_char e with
+                  | Some u -> pstr r' (u :: acc)
+                  | None -> None))
+         else if Nat.ltb (nat_of_ascii c) (Stdlib.succ (Stdlib.succ
+                   (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+                   (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+                   (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+                   (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+                   (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+                   (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+                   (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+                   (Stdlib.succ (Stdlib.succ 0))))))))))))))))))))))))))))))))
+              then None
+              else pstr r (c :: acc)
+
+(** val pnum_exp : char list -> (char list * char list) option **)
+
+let pnum_exp l = match l with
+| [] -> Some ([], [])
+| ec :: r ->
+  if (||) ((=) ec 'e') ((=) ec 'E')
+  then (match r with
+        | [] ->
+          let sg = [] in
+          let r1 = [] in
+          let (ed, r2) = span_digits r1 in
+          (match ed with
+           | [] -> None
+           | _ :: _ -> Some ((ec :: (app sg ed)), r2))
+        | sc :: r' ->
+          if (||) ((=) sc '+') ((=) sc '-')
+          then let sg = sc :: [] in
+               let (ed, r2) = span_digits r' in
+               (match ed with
+                | [] -> None
+                | _ :: _ -> Some ((ec :: (app sg ed)), r2))
+          else let sg = [] in
+               let (ed, r2) = span_digits r in
+               (match ed with
+                | [] -> None
+                | _ :: _ -> Some ((ec :: (app sg ed)), r2)))
+  else Some ([], l)
+
+(** val pnum_frac : char list -> (char list * char list) option **)
+
+let pnum_frac l = match l with
+| [] -> Some ([], l)
+| a :: r ->
+  (* If this appears, you're using Ascii internals. Please don't *)
+ (fun f c ->
+  let n = Char.code c in
+  let h i = (n land (1 lsl i)) <> 0 in
+  f (h 0) (h 1) (h 2) (h 3) (h 4) (h 5) (h 6) (h 7))
+    (fun b b0 b1 b2 b3 b4 b5 b6 ->
+    if b
+    then Some ([], l)
+    else if b0
+         then if b1
+              then if b2
+                   then if b3
+                        then Some ([], l)
+                        else if b4
+                             then if b5
+                                  then Some ([], l)
+                                  else if b6
+                                       then Some ([], l)
+                                       else let (fd, r1) = span_digits r in
+                                            (match fd with
+                                             | [] -> None
+                                             | _ :: _ ->
+                                               Some (('.' :: fd), r1))
+                             else Some ([], l)
+                   else Some ([], l)
+              else Some ([], l)
+         else Some ([], l))
+    a
+
+(** val pnum_int : char list -> (char list * char list) option **)
+
+let pnum_int = function
+| [] -> None
+| c :: r1 ->
+  if (=) c '0'
+  then Some (('0' :: []), r1)
+  else if is_nonzero_digit c
+       then let (ds, r2) = span_digits r1 in Some ((c :: ds), r2)
+       else None
+
+(** val pnum : char list -> (char list * char list) option **)
+
+let pnum l = match l with
+| [] ->
+  let sg = [] in
+  let r0 = [] in
+  (match pnum_int r0 with
+   | Some p ->
+     let (idigs, r1) = p in
+     (match pnum_frac r1 with
+      | Some p0 ->
+        let (fdigs, r2) = p0 in
+        (match pnum_exp r2 with
+         | Some p1 ->
+           let (edigs, r3) = p1 in
+           Some ((app sg (app idigs (app fdigs edigs))), r3)
+         | None -> None)
+      | None -> None)
+   | None -> None)
+| c :: r ->
+  if (=) c '-'
+  then let sg = '-' :: [] in
+       (match pnum_int r with
+        | Some p ->
+          let (idigs, r1) = p in
+          (match pnum_frac r1 with
+           | Some p0 ->
+             let (fdigs, r2) = p0 in
+             (match pnum_exp r2 with
+              | Some p1 ->
+                let (edigs, r3) = p1 in
+                Some ((app sg (app idigs (app fdigs edigs))), r3)
+              | None -> None)
+           | None -> None)
+        | None -> None)
+  else let sg = [] in
+       (match pnum_int l with
+        | Some p ->
+          let (idigs, r1) = p in
+          (match pnum_frac r1 with
+           | Some p0 ->
+             let (fdigs, r2) = p0 in
+             (match pnum_exp r2 with
+              | Some p1 ->
+                let (edigs, r3) = p1 in
+                Some ((app sg (app idigs (app fdigs edigs))), r3)
+              | None -> None)
+           | None -> None)
+        | None -> None)
 
 (** val pv : int -> char list -> (json * char list) option **)
 
 let rec pv n0 l =
-  (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+  (fun fO fS n -> if n <= 0 then fO () else fS (n - 1))
     (fun _ -> None)
     (fun m ->
     match skip_ws l with
@@ -2297,8 +2688,10 @@ let rec pv n0 l =
         then if b0
              then if b1
                   then if is_digit c
-                       then let (ds, r') = span_digits (c :: r) in
-                            Some ((JNum ds), r')
+                       then (match pnum (c :: r) with
+                             | Some p ->
+                               let (ds, r') = p in Some ((JNum ds), r')
+                             | None -> None)
                        else None
                   else if b2
                        then if b3
@@ -2306,10 +2699,11 @@ let rec pv n0 l =
                                  then if b5
                                       then if b6
                                            then if is_digit c
-                                                then let (ds, r') =
-                                                       span_digits (c :: r)
-                                                     in
-                                                     Some ((JNum ds), r')
+                                                then (match pnum (c :: r) with
+                                                      | Some p ->
+                                                        let (ds, r') = p in
+                                                        Some ((JNum ds), r')
+                                                      | None -> None)
                                                 else None
                                            else (match skip_ws r with
                                                  | [] -> pmembers m r []
@@ -2357,18 +2751,20 @@ let rec pv n0 l =
                                                      else pmembers m r [])
                                                      a)
                                       else if is_digit c
-                                           then let (ds, r') =
-                                                  span_digits (c :: r)
-                                                in
-                                                Some ((JNum ds), r')
+                                           then (match pnum (c :: r) with
+                                                 | Some p ->
+                                                   let (ds, r') = p in
+                                                   Some ((JNum ds), r')
+                                                 | None -> None)
                                            else None
                                  else if b5
                                       then if b6
                                            then if is_digit c
-                                                then let (ds, r') =
-                                                       span_digits (c :: r)
-                                                     in
-                                                     Some ((JNum ds), r')
+                                                then (match pnum (c :: r) with
+                                                      | Some p ->
+                                                        let (ds, r') = p in
+                                                        Some ((JNum ds), r')
+                                                      | None -> None)
                                                 else None
                                            else (match skip_ws r with
                                                  | [] -> pelems m r []
@@ -2416,47 +2812,106 @@ let rec pv n0 l =
                                                      else pelems m r [])
                                                      a)
                                       else if is_digit c
-                                           then let (ds, r') =
-                                                  span_digits (c :: r)
-                                                in
-                                                Some ((JNum ds), r')
+                                           then (match pnum (c :: r) with
+                                                 | Some p ->
+                                                   let (ds, r') = p in
+                                                   Some ((JNum ds), r')
+                                                 | None -> None)
                                            else None
                             else if is_digit c
-                                 then let (ds, r') = span_digits (c :: r) in
-                                      Some ((JNum ds), r')
+                                 then (match pnum (c :: r) with
+                                       | Some p ->
+                                         let (ds, r') = p in
+                                         Some ((JNum ds), r')
+                                       | None -> None)
                                  else None
                        else if is_digit c
-                            then let (ds, r') = span_digits (c :: r) in
-                                 Some ((JNum ds), r')
+                            then (match pnum (c :: r) with
+                                  | Some p ->
+                                    let (ds, r') = p in Some ((JNum ds), r')
+                                  | None -> None)
                             else None
-             else if is_digit c
-                  then let (ds, r') = span_digits (c :: r) in
-                       Some ((JNum ds), r')
-                  else None
+             else if b1
+                  then if b2
+                       then if b3
+                            then if is_digit c
+                                 then (match pnum (c :: r) with
+                                       | Some p ->
+                                         let (ds, r') = p in
+                                         Some ((JNum ds), r')
+                                       | None -> None)
+                                 else None
+                            else if b4
+                                 then if b5
+                                      then if is_digit c
+                                           then (match pnum (c :: r) with
+                                                 | Some p ->
+                                                   let (ds, r') = p in
+                                                   Some ((JNum ds), r')
+                                                 | None -> None)
+                                           else None
+                                      else if b6
+                                           then if is_digit c
+                                                then (match pnum (c :: r) with
+                                                      | Some p ->
+                                                        let (ds, r') = p in
+                                                        Some ((JNum ds), r')
+                                                      | None -> None)
+                                                else None
+                                           else (match pnum ('-' :: r) with
+                                                 | Some p ->
+                                                   let (ds, r') = p in
+                                                   Some ((JNum ds), r')
+                                                 | None -> None)
+                                 else if is_digit c
+                                      then (match pnum (c :: r) with
+                                            | Some p ->
+                                              let (ds, r') = p in
+                                              Some ((JNum ds), r')
+                                            | None -> None)
+                                      else None
+                       else if is_digit c
+                            then (match pnum (c :: r) with
+                                  | Some p ->
+                                    let (ds, r') = p in Some ((JNum ds), r')
+                                  | None -> None)
+                            else None
+                  else if is_digit c
+                       then (match pnum (c :: r) with
+                             | Some p ->
+                               let (ds, r') = p in Some ((JNum ds), r')
+                             | None -> None)
+                       else None
         else if b0
              then if b1
                   then if b2
                        then if b3
                             then if is_digit c
-                                 then let (ds, r') = span_digits (c :: r) in
-                                      Some ((JNum ds), r')
+                                 then (match pnum (c :: r) with
+                                       | Some p ->
+                                         let (ds, r') = p in
+                                         Some ((JNum ds), r')
+                                       | None -> None)
                                  else None
                             else if b4
                                  then if b5
                                       then if b6
                                            then if is_digit c
-                                                then let (ds, r') =
-                                                       span_digits (c :: r)
-                                                     in
-                                                     Some ((JNum ds), r')
+                                                then (match pnum (c :: r) with
+                                                      | Some p ->
+                                                        let (ds, r') = p in
+                                                        Some ((JNum ds), r')
+                                                      | None -> None)
                                                 else None
                                            else (match r with
                                                  | [] ->
                                                    if is_digit c
-                                                   then let (ds, r') =
-                                                          span_digits (c :: r)
-                                                        in
-                                                        Some ((JNum ds), r')
+                                                   then (match pnum (c :: r) with
+                                                         | Some p ->
+                                                           let (ds, r') = p in
+                                                           Some ((JNum ds),
+                                                           r')
+                                                         | None -> None)
                                                    else None
                                                  | a :: l0 ->
                                                    (* If this appears, you're using Ascii internals. Please don't *)
@@ -2468,14 +2923,19 @@ let rec pv n0 l =
                                                      if b7
                                                      then if b8
                                                           then if is_digit c
-                                                               then let (
+                                                               then (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
+                                                                    let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                else None
                                                           else if b9
                                                                then if b10
@@ -2483,14 +2943,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if b11
@@ -2504,14 +2969,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     (match l0 with
@@ -2519,14 +2989,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     | a0 :: l1 ->
                                                                     (* If this appears, you're using Ascii internals. Please don't *)
@@ -2540,14 +3015,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if b16
@@ -2555,14 +3035,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if b17
@@ -2574,14 +3059,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if b20
@@ -2593,14 +3083,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     (match l1 with
@@ -2608,14 +3103,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     | a1 :: r0 ->
                                                                     (* If this appears, you're using Ascii internals. Please don't *)
@@ -2629,14 +3129,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if b24
@@ -2644,14 +3149,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if b25
@@ -2663,14 +3173,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if b28
@@ -2682,14 +3197,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     Some
@@ -2699,200 +3219,273 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None)
                                                                     a1)
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None)
                                                                     a0)
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                else if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                      else if is_digit c
-                                                          then let (ds, r') =
-                                                                 span_digits
-                                                                   (c :: r)
-                                                               in
-                                                               Some ((JNum
-                                                               ds), r')
+                                                          then (match 
+                                                                pnum (c :: r) with
+                                                                | Some p ->
+                                                                  let (
+                                                                    ds, r') =
+                                                                    p
+                                                                  in
+                                                                  Some ((JNum
+                                                                  ds), r')
+                                                                | None -> None)
                                                           else None)
                                                      a)
                                       else if is_digit c
-                                           then let (ds, r') =
-                                                  span_digits (c :: r)
-                                                in
-                                                Some ((JNum ds), r')
+                                           then (match pnum (c :: r) with
+                                                 | Some p ->
+                                                   let (ds, r') = p in
+                                                   Some ((JNum ds), r')
+                                                 | None -> None)
                                            else None
                                  else if is_digit c
-                                      then let (ds, r') = span_digits (c :: r)
-                                           in
-                                           Some ((JNum ds), r')
+                                      then (match pnum (c :: r) with
+                                            | Some p ->
+                                              let (ds, r') = p in
+                                              Some ((JNum ds), r')
+                                            | None -> None)
                                       else None
                        else if b3
                             then if is_digit c
-                                 then let (ds, r') = span_digits (c :: r) in
-                                      Some ((JNum ds), r')
+                                 then (match pnum (c :: r) with
+                                       | Some p ->
+                                         let (ds, r') = p in
+                                         Some ((JNum ds), r')
+                                       | None -> None)
                                  else None
                             else if b4
                                  then if b5
                                       then if b6
                                            then if is_digit c
-                                                then let (ds, r') =
-                                                       span_digits (c :: r)
-                                                     in
-                                                     Some ((JNum ds), r')
+                                                then (match pnum (c :: r) with
+                                                      | Some p ->
+                                                        let (ds, r') = p in
+                                                        Some ((JNum ds), r')
+                                                      | None -> None)
                                                 else None
                                            else (match r with
                                                  | [] ->
                                                    if is_digit c
-                                                   then let (ds, r') =
-                                                          span_digits (c :: r)
-                                                        in
-                                                        Some ((JNum ds), r')
+                                                   then (match pnum (c :: r) with
+                                                         | Some p ->
+                                                           let (ds, r') = p in
+                                                           Some ((JNum ds),
+                                                           r')
+                                                         | None -> None)
                                                    else None
                                                  | a :: l0 ->
                                                    (* If this appears, you're using Ascii internals. Please don't *)
@@ -2904,41 +3497,56 @@ let rec pv n0 l =
                                                      if b7
                                                      then if b8
                                                           then if is_digit c
-                                                               then let (
+                                                               then (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
+                                                                    let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                else None
                                                           else if b9
                                                                then if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                else if b10
                                                                     then 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if b11
@@ -2946,14 +3554,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if b12
@@ -2965,14 +3578,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     (match l0 with
@@ -2980,14 +3598,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     | a0 :: l1 ->
                                                                     (* If this appears, you're using Ascii internals. Please don't *)
@@ -3001,14 +3624,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if b16
@@ -3016,14 +3644,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if b17
@@ -3035,14 +3668,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if b20
@@ -3054,14 +3692,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     (match l1 with
@@ -3069,14 +3712,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     | a1 :: l2 ->
                                                                     (* If this appears, you're using Ascii internals. Please don't *)
@@ -3094,14 +3742,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if b26
@@ -3109,14 +3762,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if b27
@@ -3130,14 +3788,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     (match l2 with
@@ -3145,14 +3808,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     | a2 :: r0 ->
                                                                     (* If this appears, you're using Ascii internals. Please don't *)
@@ -3168,14 +3836,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if b33
@@ -3185,14 +3858,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if b35
@@ -3200,14 +3878,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if b36
@@ -3219,14 +3902,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     Some
@@ -3237,244 +3925,333 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None)
                                                                     a2)
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None)
                                                                     a1)
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None)
                                                                     a0)
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                      else if is_digit c
-                                                          then let (ds, r') =
-                                                                 span_digits
-                                                                   (c :: r)
-                                                               in
-                                                               Some ((JNum
-                                                               ds), r')
+                                                          then (match 
+                                                                pnum (c :: r) with
+                                                                | Some p ->
+                                                                  let (
+                                                                    ds, r') =
+                                                                    p
+                                                                  in
+                                                                  Some ((JNum
+                                                                  ds), r')
+                                                                | None -> None)
                                                           else None)
                                                      a)
                                       else if is_digit c
-                                           then let (ds, r') =
-                                                  span_digits (c :: r)
-                                                in
-                                                Some ((JNum ds), r')
+                                           then (match pnum (c :: r) with
+                                                 | Some p ->
+                                                   let (ds, r') = p in
+                                                   Some ((JNum ds), r')
+                                                 | None -> None)
                                            else None
                                  else if is_digit c
-                                      then let (ds, r') = span_digits (c :: r)
-                                           in
-                                           Some ((JNum ds), r')
+                                      then (match pnum (c :: r) with
+                                            | Some p ->
+                                              let (ds, r') = p in
+                                              Some ((JNum ds), r')
+                                            | None -> None)
                                       else None
                   else if b2
                        then if is_digit c
-                            then let (ds, r') = span_digits (c :: r) in
-                                 Some ((JNum ds), r')
+                            then (match pnum (c :: r) with
+                                  | Some p ->
+                                    let (ds, r') = p in Some ((JNum ds), r')
+                                  | None -> None)
                             else None
                        else if b3
                             then if is_digit c
-                                 then let (ds, r') = span_digits (c :: r) in
-                                      Some ((JNum ds), r')
+                                 then (match pnum (c :: r) with
+                                       | Some p ->
+                                         let (ds, r') = p in
+                                         Some ((JNum ds), r')
+                                       | None -> None)
                                  else None
                             else if b4
                                  then if b5
                                       then if is_digit c
-                                           then let (ds, r') =
-                                                  span_digits (c :: r)
-                                                in
-                                                Some ((JNum ds), r')
+                                           then (match pnum (c :: r) with
+                                                 | Some p ->
+                                                   let (ds, r') = p in
+                                                   Some ((JNum ds), r')
+                                                 | None -> None)
                                            else None
                                       else if b6
                                            then if is_digit c
-                                                then let (ds, r') =
-                                                       span_digits (c :: r)
-                                                     in
-                                                     Some ((JNum ds), r')
+                                                then (match pnum (c :: r) with
+                                                      | Some p ->
+                                                        let (ds, r') = p in
+                                                        Some ((JNum ds), r')
+                                                      | None -> None)
                                                 else None
                                            else (match pstr r [] with
                                                  | Some p ->
@@ -3482,33 +4259,40 @@ let rec pv n0 l =
                                                    Some ((JStr s), r')
                                                  | None -> None)
                                  else if is_digit c
-                                      then let (ds, r') = span_digits (c :: r)
-                                           in
-                                           Some ((JNum ds), r')
+                                      then (match pnum (c :: r) with
+                                            | Some p ->
+                                              let (ds, r') = p in
+                                              Some ((JNum ds), r')
+                                            | None -> None)
                                       else None
              else if b1
                   then if b2
                        then if is_digit c
-                            then let (ds, r') = span_digits (c :: r) in
-                                 Some ((JNum ds), r')
+                            then (match pnum (c :: r) with
+                                  | Some p ->
+                                    let (ds, r') = p in Some ((JNum ds), r')
+                                  | None -> None)
                             else None
                        else if b3
                             then if b4
                                  then if b5
                                       then if b6
                                            then if is_digit c
-                                                then let (ds, r') =
-                                                       span_digits (c :: r)
-                                                     in
-                                                     Some ((JNum ds), r')
+                                                then (match pnum (c :: r) with
+                                                      | Some p ->
+                                                        let (ds, r') = p in
+                                                        Some ((JNum ds), r')
+                                                      | None -> None)
                                                 else None
                                            else (match r with
                                                  | [] ->
                                                    if is_digit c
-                                                   then let (ds, r') =
-                                                          span_digits (c :: r)
-                                                        in
-                                                        Some ((JNum ds), r')
+                                                   then (match pnum (c :: r) with
+                                                         | Some p ->
+                                                           let (ds, r') = p in
+                                                           Some ((JNum ds),
+                                                           r')
+                                                         | None -> None)
                                                    else None
                                                  | a :: l0 ->
                                                    (* If this appears, you're using Ascii internals. Please don't *)
@@ -3519,40 +4303,54 @@ let rec pv n0 l =
                                                      (fun b7 b8 b9 b10 b11 b12 b13 b14 ->
                                                      if b7
                                                      then if is_digit c
-                                                          then let (ds, r') =
-                                                                 span_digits
-                                                                   (c :: r)
-                                                               in
-                                                               Some ((JNum
-                                                               ds), r')
+                                                          then (match 
+                                                                pnum (c :: r) with
+                                                                | Some p ->
+                                                                  let (
+                                                                    ds, r') =
+                                                                    p
+                                                                  in
+                                                                  Some ((JNum
+                                                                  ds), r')
+                                                                | None -> None)
                                                           else None
                                                      else if b8
                                                           then if b9
                                                                then if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                else if b10
                                                                     then 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if b11
@@ -3566,14 +4364,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     (match l0 with
@@ -3581,14 +4384,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     | a0 :: l1 ->
                                                                     (* If this appears, you're using Ascii internals. Please don't *)
@@ -3604,14 +4412,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if b17
@@ -3621,14 +4434,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if b19
@@ -3642,14 +4460,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     (match l1 with
@@ -3657,14 +4480,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     | a1 :: r0 ->
                                                                     (* If this appears, you're using Ascii internals. Please don't *)
@@ -3680,14 +4508,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if b25
@@ -3697,14 +4530,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if b27
@@ -3712,14 +4550,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if b28
@@ -3731,14 +4574,19 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     Some
@@ -3748,189 +4596,262 @@ let rec pv n0 l =
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None)
                                                                     a1)
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None)
                                                                     a0)
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                                     else 
                                                                     if 
                                                                     is_digit c
                                                                     then 
+                                                                    (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
                                                                     let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                     else None
                                                           else if is_digit c
-                                                               then let (
+                                                               then (match 
+                                                                    pnum
+                                                                    (c :: r) with
+                                                                    | Some p ->
+                                                                    let (
                                                                     ds, r') =
-                                                                    span_digits
-                                                                    (c :: r)
+                                                                    p
                                                                     in
                                                                     Some
                                                                     ((JNum
                                                                     ds), r')
+                                                                    | None ->
+                                                                    None)
                                                                else None)
                                                      a)
                                       else if is_digit c
-                                           then let (ds, r') =
-                                                  span_digits (c :: r)
-                                                in
-                                                Some ((JNum ds), r')
+                                           then (match pnum (c :: r) with
+                                                 | Some p ->
+                                                   let (ds, r') = p in
+                                                   Some ((JNum ds), r')
+                                                 | None -> None)
                                            else None
                                  else if is_digit c
-                                      then let (ds, r') = span_digits (c :: r)
-                                           in
-                                           Some ((JNum ds), r')
+                                      then (match pnum (c :: r) with
+                                            | Some p ->
+                                              let (ds, r') = p in
+                                              Some ((JNum ds), r')
+                                            | None -> None)
                                       else None
                             else if is_digit c
-                                 then let (ds, r') = span_digits (c :: r) in
-                                      Some ((JNum ds), r')
+                                 then (match pnum (c :: r) with
+                                       | Some p ->
+                                         let (ds, r') = p in
+                                         Some ((JNum ds), r')
+                                       | None -> None)
                                  else None
                   else if is_digit c
-                       then let (ds, r') = span_digits (c :: r) in
-                            Some ((JNum ds), r')
+                       then (match pnum (c :: r) with
+                             | Some p ->
+                               let (ds, r') = p in Some ((JNum ds), r')
+                             | None -> None)
                        else None)
         c)
     n0
@@ -3939,7 +4860,7 @@ let rec pv n0 l =
     int -> char list -> (char list * json) list -> (json * char list) option **)
 
 and pmembers n0 l acc =
-  (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+  (fun fO fS n -> if n <= 0 then fO () else fS (n - 1))
     (fun _ -> None)
     (fun m ->
     match skip_ws l with
@@ -4034,9 +4955,8 @@ and pmembers n0 l acc =
                                                                     else 
                                                                     Some
                                                                     ((JObj
-                                                                    (app acc
-                                                                    ((k,
-                                                                    v) :: []))),
+                                                                    (rev0 ((k,
+                                                                    v) :: acc))),
                                                                     r4)
                                                                     else None
                                                                     else None
@@ -4063,10 +4983,8 @@ and pmembers n0 l acc =
                                                                     then None
                                                                     else 
                                                                     pmembers m
-                                                                    r4
-                                                                    (app acc
-                                                                    ((k,
-                                                                    v) :: []))
+                                                                    r4 ((k,
+                                                                    v) :: acc)
                                                                     else None
                                                                     else None
                                                                     else None)
@@ -4088,7 +5006,7 @@ and pmembers n0 l acc =
     int -> char list -> json list -> (json * char list) option **)
 
 and pelems n0 l acc =
-  (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+  (fun fO fS n -> if n <= 0 then fO () else fS (n - 1))
     (fun _ -> None)
     (fun m ->
     match pv m l with
@@ -4115,7 +5033,7 @@ and pelems n0 l acc =
                                          then if b6
                                               then None
                                               else Some ((JArr
-                                                     (app acc (v :: []))), r2)
+                                                     (rev0 (v :: acc))), r2)
                                          else None
                                else None
                           else None
@@ -4131,8 +5049,7 @@ and pelems n0 l acc =
                                          then None
                                          else if b6
                                               then None
-                                              else pelems m r2
-                                                     (app acc (v :: []))
+                                              else pelems m r2 (v :: acc)
                                     else None
                           else None
                      else None)
@@ -4144,8 +5061,10 @@ and pelems n0 l acc =
 
 let parse_json txt =
   match pv
-          ((+) (mul (Stdlib.succ (Stdlib.succ 0)) (length txt)) (Stdlib.succ
-            (Stdlib.succ 0)))
+          ((fun a b -> Stdlib.max 0 a + Stdlib.max 0 b)
+            ((fun a b -> Stdlib.max 0 a * Stdlib.max 0 b) (Stdlib.succ
+              (Stdlib.succ 0)) (length txt))
+            (Stdlib.succ (Stdlib.succ 0)))
           txt with
   | Some p ->
     let (j, r) = p in (match skip_ws r with
@@ -4234,7 +5153,7 @@ let cfg_step succ0 r =
 (** val closure : (int -> int list) -> int -> int list -> int list option **)
 
 let rec closure succ0 fuel r =
-  (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+  (fun fO fS n -> if n <= 0 then fO () else fS (n - 1))
     (fun _ -> None)
     (fun f ->
     let r' = cfg_step succ0 r in
@@ -4268,7 +5187,7 @@ let terminates_upstream g =
 (** val frontier : (int -> int list) -> int -> int list -> int list **)
 
 let rec frontier succ0 k f =
-  (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+  (fun fO fS n -> if n <= 0 then fO () else fS (n - 1))
     (fun _ -> f)
     (fun k' -> frontier succ0 k' (add_new [] (flat_map succ0 f)))
     k
@@ -4276,7 +5195,7 @@ let rec frontier succ0 k f =
 (** val terminates_fixed : cfg -> int -> bool **)
 
 let terminates_fixed g entry =
-  match frontier (succ_fixed g) (length g) (entry :: []) with
+  match frontier (succ_fixed g) (Stdlib.succ (length g)) (entry :: []) with
   | [] -> true
   | _ :: _ -> false
 
@@ -4556,10 +5475,12 @@ let db_of db =
 
 let api_defs l x =
   Zarith_shim.z_add
-    (Zarith_shim.z_mul (Z.of_nat l.luid) (Zarith_shim.z_2p (Zarith_shim.z_2p
-      (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p
-      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
-      (Zarith_shim.z_2p1 Zarith_shim.z_one))))))))))
+    (Zarith_shim.z_mul
+      ((fun n -> let rec go k = if k <= 0 then Zarith_shim.z_zero else if k = 1 then Zarith_shim.z_one else if k land 1 = 0 then Zarith_shim.z_double (go (k lsr 1)) else Zarith_shim.z_succ_double (go (k lsr 1)) in go n)
+        l.luid)
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 Zarith_shim.z_one))))))))))
     x
 
 (** val api_why3_name : (string * int) list -> string -> int -> string **)
@@ -4733,19 +5654,19 @@ let api_run_ctors init cs x =
 (** val cmode_of : int -> cmode **)
 
 let cmode_of n0 =
-  (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+  (fun fO fS n -> if n <= 0 then fO () else fS (n - 1))
     (fun _ -> MNoCache)
     (fun n1 ->
-    (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+    (fun fO fS n -> if n <= 0 then fO () else fS (n - 1))
       (fun _ -> MUpdate)
       (fun n2 ->
-      (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+      (fun fO fS n -> if n <= 0 then fO () else fS (n - 1))
         (fun _ -> MReplay)
         (fun n3 ->
-        (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+        (fun fO fS n -> if n <= 0 then fO () else fS (n - 1))
           (fun _ -> MRebuild)
           (fun n4 ->
-          (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+          (fun fO fS n -> if n <= 0 then fO () else fS (n - 1))
             (fun _ -> MOffline)
             (fun _ -> MCleanup)
             n4)

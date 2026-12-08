@@ -103,7 +103,7 @@
         "bug_cfg_goto_cycle_terminates": true,
         "bug_cfg_init_constructor": true
       },
-      "sweep_checks": 525693,
+      "sweep_checks": 526928,
       "sweeps": {
         "tac_rewrite": {
           "fixed": 0,
@@ -148,7 +148,7 @@
         },
         "export_triggers": {
           "fixed": 0,
-          "upstream": 11
+          "upstream": 148
         },
         "status": {
           "fixed": 0,
@@ -175,6 +175,9 @@
         "init_hyp": {
           "fixed": 0,
           "upstream": 240
+        },
+        "init_hyp_exact": {
+          "fixed": 0
         },
         "run_ctors": {
           "fixed": 0
@@ -204,10 +207,13 @@
         "cache_ignore_limits": true,
         "assigns_always_ok": true,
         "exec_writes_frame_only": true,
-        "parse_hex_ignore_exponent_sign": true
+        "parse_hex_ignore_exponent_sign": true,
+        "export_triggers_drop_all": true,
+        "init_hyp_drop_all": true,
+        "parse_dec_accept_garbage": true
       },
-      "mutants_caught": 18,
-      "mutants_total": 18,
+      "mutants_caught": 21,
+      "mutants_total": 21,
       "api_ops_exercised": 47,
       "api_ops_total": 47,
       "api_ops_missing": [],
@@ -315,8 +321,8 @@
       "github_issue": 300,
       "summary": "Wp.split on forall x. (c ? p : q) re-binds x with exists: goals the provers prove become unprovable",
       "reproducers": [
-        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover script -wp-session s_n n.c",
-        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover script -wp-session s_n2 n2.c"
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover script,alt-ergo,z3,cvc5 -wp-session s_n n.c",
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover script,alt-ergo,z3,cvc5 -wp-session s_n2 n2.c"
       ],
       "controls": [
         "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 n.c",
@@ -423,7 +429,7 @@
     {
       "id": "bug_why3_builtin_theory_clash",
       "github_issue": 302,
-      "summary": "\\max on integers and on reals in one goal: int.MinMax and real.MinMax use_export into one theory, Why3 error",
+      "summary": "\\max on integers and on reals in one goal: Qed.Symbol.use (src/lib/qed/symbol.ml:133-139) opens scope \"use'MinMax\" for both int.MinMax and real.MinMax, causing a Why3 clash",
       "reproducers": [
         "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3 minmax.c"
       ],
@@ -674,13 +680,21 @@
       "github_issue": 308,
       "summary": "code reached only through asm goto is unreachable for WP: assert \\false proved Valid",
       "reproducers": [
-        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 asmgoto.c -then -report"
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 asmgoto.c -then -report",
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 asmgoto2.c -then -report"
       ],
       "controls": [
         "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 ctl_asmgoto.c -then -report"
       ],
       "observed": {
         "reproducers": [
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              3,
+              3
+            ]
+          },
           {
             "exit_code": 0,
             "proved_goals": [
@@ -712,6 +726,19 @@
               "stdout": ""
             }
           }
+        },
+        {
+          "file": "cfg/asmgoto2.c",
+          "runs": {
+            "gcc_asan_ubsan": {
+              "exit_code": 0,
+              "stdout": ""
+            },
+            "clang_O2": {
+              "exit_code": 0,
+              "stdout": ""
+            }
+          }
         }
       ],
       "reproduced_live": true,
@@ -722,7 +749,7 @@
     {
       "id": "bug_cfg_goto_cycle_terminates",
       "github_issue": 309,
-      "summary": "a backward goto cycle without loop statement: terminates \\true reported Valid while the function never returns",
+      "summary": "a backward goto cycle without loop statement: cfgInfos.ml:542 prematurely records terminates \\true Valid before WP raises NonNaturalLoop User Error (status preserved in .sav.error), while the function never returns",
       "reproducers": [
         "bash -c frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 -wp-fct spin spin.c -save spin.sav; frama-c -load $(ls spin.sav.error 2>/dev/null || echo spin.sav) -report"
       ],
@@ -845,8 +872,8 @@
     "seeded_live_unsound_programs": 19,
     "live_probe_programs": 23,
     "live_probe_steps": 105,
-    "extracted_checks": 525693,
-    "mutants_caught": 18,
+    "extracted_checks": 526928,
+    "mutants_caught": 21,
     "api_ops_exercised": 47
   }
 }

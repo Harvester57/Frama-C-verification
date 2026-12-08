@@ -89,14 +89,24 @@ let replay_line line =
       let ok1 = expect ("oracle " ^ line) (not (refutes sq)) in
       let ok2 = expect ("oracle negated " ^ line) (refutes wrong) in
       if not (ok1 && ok2) then incr oracle_dis;
-      let r =
+      let run_tac s =
         match op with
-        | "SHR" -> api_tac_shift (TLsr (tx, TCst (z k))) sq
-        | "MOD" -> api_tac_modmask (TRem (tx, TCst p)) sq
-        | "BIT" -> api_tac_bittest tx (z k) 0 sq
+        | "SHR" -> Some (api_tac_shift (TLsr (tx, TCst (z k))) s)
+        | "MOD" -> Some (api_tac_modmask (TRem (tx, TCst p)) s)
+        | "BIT" -> Some (api_tac_bittest tx (z k) 0 s)
         | _ -> None
       in
-      ignore (expect ("oracle tactical " ^ line) (api_local_check [] am0 sq r)))
+      (match (run_tac sq, run_tac wrong) with
+       | Some r_true, Some r_wrong ->
+         let ok_comp =
+           match r_true with
+           | Some (_ :: _ as subs) -> List.for_all (fun s -> not (refutes s)) subs
+           | _ -> false
+         in
+         let ok_snd = r_wrong <> None && api_local_check [] am0 wrong r_wrong in
+         ignore (expect ("oracle tactical complete " ^ line) ok_comp);
+         ignore (expect ("oracle tactical sound " ^ line) ok_snd)
+       | _ -> ()))
   | _ -> fail "oracle: bad line %s" line
 
 let replay_oracle file =
@@ -300,6 +310,13 @@ let sound_tactic_violations () =
         chk int_models sq (api_tac_bitwised_upstream (z (k + 2)) sq))
       [ SNil; guard ]
   done;
+  (* Exercise the 63-bit mask-wrap regime (n = 62, 63, 64) on TacBitwised. *)
+  List.iter
+    (fun n ->
+      let sq = (guard, FEq (TLand (TVar 0, TCst (z 7)), TVar 2)) in
+      chk int_models sq (api_tac_bitwised (z n) sq);
+      chk int_models sq (api_tac_bitwised_upstream (z n) sq))
+    [ 62; 63; 64 ];
   let ae = TGet (ASet (AVar 0, TVar 1, TVar 2), TVar 0) in
   List.iter
     (fun g ->
@@ -446,13 +463,25 @@ let rec w_ok bound = function
   | WApp2 (f, a, b) -> sym_ok f && w_ok bound a && w_ok bound b
   | WApp3 (f, a, b, c) -> sym_ok f && w_ok bound a && w_ok bound b && w_ok bound c
 
+let rec tg_scoped bound = function
+  | TgAny -> false
+  | TgVar x -> List.mem x bound
+  | TgGet (a, b) -> tg_scoped bound a && tg_scoped bound b
+  | TgSet (a, b, c) -> tg_scoped bound a && tg_scoped bound b && tg_scoped bound c
+  | TgFun (_, a) -> tg_scoped bound a
+
 let trigger_violations (f : string list -> int list -> trigger list -> wterm list option) =
   count
     (fun (bound, ts) ->
       incr checks;
+      let scoped_ts = List.filter (tg_scoped bound) ts in
+      let all_ok = List.for_all (tg_ok bound) scoped_ts in
       match f [ "P" ] bound ts with
-      | None -> List.for_all (tg_ok bound) ts
-      | Some ws -> not (List.for_all (w_ok bound) ws))
+      | None -> all_ok
+      | Some ws ->
+        (not all_ok)
+        || List.length ws <> List.length scoped_ts
+        || not (List.for_all (w_ok bound) ws))
     trig_cases
 
 (* Consolidated status of a multi-behavior property. *)
@@ -560,6 +589,9 @@ let globals = [ 0; 1; 2; 3 ]
 let run_indep cs x =
   List.fold_left (fun acc c -> List.fold_left (fun acc (y, v) -> if y = x then v else acc) acc c) (z x) cs
 
+let is_written cs x =
+  List.exists (List.exists (fun (y, _) -> y = x)) cs
+
 let init_violations (f : int list -> (int * Z.t) list list -> int list) =
   List.fold_left
     (fun acc cs ->
@@ -570,6 +602,14 @@ let init_violations (f : int list -> (int * Z.t) list list -> int list) =
             not (Z.equal (run_indep cs x) (z x)))
           (f globals cs))
     0 init_cases
+
+let init_exact_violations (f : int list -> (int * Z.t) list list -> int list) =
+  count
+    (fun cs ->
+      incr checks;
+      let expected = List.filter (fun x -> not (is_written cs x)) globals in
+      f globals cs <> expected)
+    init_cases
 
 let run_ctors_violations () =
   List.fold_left
@@ -645,8 +685,7 @@ let () =
   (match Sys.getenv_opt "DIFF_E_LITS" with
    | Some f ->
      let oc = open_out f in
-     List.iter (fun (t, _) -> output_string oc (t ^ "
-")) lit_cases;
+     List.iter (fun (t, _) -> output_string oc (t ^ "\n")) lit_cases;
      close_out oc
    | None -> ());
   (match Sys.getenv_opt "DIFF_ORACLE_FILE" with
@@ -697,7 +736,35 @@ let () =
   let sc_up = script_crashes api_load_script_upstream in
   pair "load_script_crash" (script_crashes api_load_script) (Some sc_up);
   ignore (expect "json array script" (api_load_script (Some "[ {\"prover\": \"alt-ergo\"} ]") = 1));
-  ignore (expect "json parser" (api_parse_json "{\"a\": [1, true, null]}" && not (api_parse_json "{ garbage")));
+  ignore
+    (expect "json parser"
+       (api_parse_json "{\"a\": [1, true, null]}"
+        && api_parse_json "{\"time\": 0.01, \"delta\": -1e-3, \"msg\": \"a\\\"b\\\\c\\n\"}"
+        && (not (api_parse_json "{ garbage"))
+        && (not (api_parse_json "01"))
+        && not (api_parse_json "[1,]")));
+  (* Adversarial edge-case regressions: unregistered overload, malformed decimals,
+     huge exponents, negative/large nat inputs, empty behaviors/CFG. *)
+  let reg_db = [ ("f", 0); ("f", 1) ] in
+  ignore
+    (expect "regression unregistered overload"
+       (api_export_call reg_db "f" 99 (z 7) = None
+        && api_why3_name reg_db "f" 99 <> api_why3_name reg_db "f" 1));
+  ignore
+    (expect "regression malformed decimal rejected"
+       (api_parse_literal "1.5garbagef" = None
+        && api_parse_literal "0z1.8p1f" = None
+        && api_parse_literal "1.5ff" = None
+        && api_parse_literal "1e+2xyzl" = None
+        && api_parse_literal "0x1p99999999999999999999" = None
+        && api_parse_literal "1e99999999999999999999" = None));
+  ignore
+    (expect "regression nat bounds and empty edge cases"
+       (api_tac_rewrite true (-1) (SNil, FFalse) = None
+        && api_export_call reg_db "f" 300000 (z 1) = None
+        && (not (api_status 0 [] []))
+        && api_terminates [] 0
+        && api_terminates [ (KPlain, [ 1 ]) ] 0));
   let dd_up = dead_violations api_dead_upstream in
   pair "cfg_dead" (dead_violations api_dead) (Some dd_up);
   pair "cfg_dead_exact" (dead_imprecise ()) None;
@@ -706,10 +773,12 @@ let () =
   pair "cfg_terminates_exact" (term_imprecise ()) None;
   let ih_up = init_violations api_init_hyp_upstream in
   pair "init_hyp" (init_violations api_init_hyp) (Some ih_up);
+  pair "init_hyp_exact" (init_exact_violations api_init_hyp) None;
   pair "run_ctors" (run_ctors_violations ()) None;
   pair "cache_get" (cache_violations api_cache_get) None;
   pair "assigns" (assigns_violations api_assigns_ok api_exec_writes) None;
-  (* mutants: each must be caught by some sweep *)
+  (* mutants: 14 upstream-defect behaviors + 7 standalone synthetic faults;
+     each must be caught by some sweep *)
   let lookup_v db k = List.assoc_opt k db in
   let mutants =
     [ ("rewrite_any_depth", rw_up > 0); ("absurd_any_depth", ab_up > 0); ("contrapose_any_depth", ct_up > 0);
@@ -727,7 +796,11 @@ let () =
       ( "parse_hex_ignore_exponent_sign",
         lit_mismatches (fun t ->
             api_parse_literal (String.map (fun c -> if c = '-' then '+' else c) t))
-        > 0 ) ]
+        > 0 );
+      ("export_triggers_drop_all", trigger_violations (fun _ _ _ -> Some []) > 0);
+      ("init_hyp_drop_all", init_exact_violations (fun _ _ -> []) > 0);
+      ( "parse_dec_accept_garbage",
+        api_parse_literal "1.5garbagef" = None && api_parse_literal_upstream "1.5garbagef" <> None ) ]
   in
   List.iter (fun (n, c) -> ignore (expect ("mutant " ^ n ^ " caught") c)) mutants;
   let caught = count snd mutants in

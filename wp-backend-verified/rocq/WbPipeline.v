@@ -14,6 +14,7 @@
      `assert \false` from any emitter marks its statement dead. *)
 
 From Stdlib Require Import ZArith List Bool Lia Arith.
+From WpBackendVerified Require WbCfg.
 Import ListNotations.
 Open Scope Z_scope.
 
@@ -170,38 +171,78 @@ Proof.
   destruct (Nat.eqb_spec x l); [subst; contradiction|reflexivity].
 Qed.
 
+(* Assigns domain: either WritesAny (every location) or a finite list. *)
+Inductive assigns_dom : Type :=
+| AAny
+| ALocs (d : list nat).
+
+Definition in_assigns (l : nat) (d : assigns_dom) : Prop :=
+  match d with
+  | AAny => True
+  | ALocs xs => In l xs
+  end.
+
 (* cc_havoc: after a call, memory may be anything inside the domain. *)
-Definition havoc (d : list nat) (h h' : heap) : Prop := forall l, ~ In l d -> h' l = h l.
+Definition havoc (d : assigns_dom) (h h' : heap) : Prop :=
+  forall l, ~ in_assigns l d -> h' l = h l.
 
 (* A callee meeting its assigns clause is one instance of the havoc. *)
 Theorem call_havoc_sound : forall d ws h,
-  assigns_ok d ws = true -> havoc d h (exec_writes h ws).
+  assigns_ok d ws = true -> havoc (ALocs d) h (exec_writes h ws).
 Proof. intros d ws h H l Hl. apply assigns_frame with (a := d); assumption. Qed.
 
 (* WritesAny: havoc_any, a havoc whose domain is every location, admits
-   every memory after the call. *)
-Theorem havoc_any_sound : forall (d : list nat) h h', (forall l, In l d) -> havoc d h h'.
-Proof. intros d h h' H l Hl. exfalso. exact (Hl (H l)). Qed.
+   every memory after the call (non-vacuously inhabited by AAny). *)
+Theorem havoc_any_sound : forall h h', havoc AAny h h'.
+Proof. intros h h' l Hl. exfalso. exact (Hl I). Qed.
 
 (* ------------------------------------------------------------------ *)
 (* Status trust                                                          *)
 (* ------------------------------------------------------------------ *)
 
-(* WpPropId.filter_status: by default only properties not already Valid
-   are proved by WP; the final status is Valid when some emitter proved it. *)
-Definition final_valid (wp_proved emitter_valid : bool) : bool := wp_proved || emitter_valid.
+(* Kernel property consolidation (Property_status / WpPropId.filter_status):
+   a property is consolidated Valid when either WP or another trusted
+   emitter (such as Eva) proved it AND every dependency it relied on is
+   itself Valid. *)
+Record emitter_dep : Type := mkDep { dep_id : nat; dep_valid : bool }.
 
-Theorem final_valid_sound : forall (P : Prop) wp_proved emitter_valid,
-  (wp_proved = true -> P) -> (emitter_valid = true -> P) ->
-  final_valid wp_proved emitter_valid = true -> P.
+Definition final_valid (wp_proved emitter_valid : bool) (deps : list emitter_dep) : bool :=
+  (wp_proved || emitter_valid) && forallb dep_valid deps.
+
+Theorem final_valid_sound : forall (P : nat -> Prop) (Q : Prop) wp_proved emitter_valid deps,
+  (wp_proved = true -> (forall d, In d deps -> P (dep_id d)) -> Q) ->
+  (emitter_valid = true -> (forall d, In d deps -> P (dep_id d)) -> Q) ->
+  (forall d, In d deps -> dep_valid d = true -> P (dep_id d)) ->
+  final_valid wp_proved emitter_valid deps = true -> Q.
 Proof.
-  intros P a b Ha Hb H. unfold final_valid in H.
-  apply orb_prop in H. destruct H; auto.
+  intros P Q a b deps Ha Hb Hd H. unfold final_valid in H.
+  apply andb_prop in H. destruct H as [Hab Hdeps].
+  assert (Hall : forall d, In d deps -> P (dep_id d)).
+  { intros d Hin. rewrite forallb_forall in Hdeps. exact (Hd d Hin (Hdeps d Hin)). }
+  apply orb_prop in Hab. destruct Hab; auto.
 Qed.
 
-(* WpReached.is_dead_code: a statement carrying an `assert \false` (any
-   emitter) is dead. Sound once that assertion holds on every execution:
-   then no execution reaches the statement, so its properties hold. *)
-Theorem dead_by_assert_false_sound : forall (reach : Prop) (P : Prop),
-  (reach -> False) -> reach -> P.
-Proof. intros reach P H R. destruct (H R). Qed.
+(* WpReached.is_dead_code: a CFG node carrying a sound `assert \false`
+   (from WP or Eva) is unreachable on every path from entry, and any node
+   marked dead by WbCfg.dead_fixed vacuously satisfies any assertion on
+   all reachable executions. *)
+Definition asserts_hold_on (g : WbCfg.cfg) (entry : nat) (assert_at : nat -> Prop) : Prop :=
+  forall n, WbCfg.path (WbCfg.succ_fixed g) entry n -> assert_at n.
+
+Theorem dead_by_assert_false_sound : forall g entry u (P : Prop),
+  asserts_hold_on g entry (fun n => n = u -> False) ->
+  ~ WbCfg.path (WbCfg.succ_fixed g) entry u /\
+  asserts_hold_on g entry (fun n => n = u -> P).
+Proof.
+  intros g entry u P H. split.
+  - intros Hp. exact (H u Hp eq_refl).
+  - intros n Hn ->. exfalso. exact (H u Hn eq_refl).
+Qed.
+
+Theorem dead_fixed_asserts_hold : forall g entry u (P : Prop),
+  WbCfg.dead_fixed g entry u = true ->
+  asserts_hold_on g entry (fun n => n = u -> P).
+Proof.
+  intros g entry u P Hd n Hn ->. exfalso.
+  exact (WbCfg.dead_fixed_sound g entry u Hd Hn).
+Qed.

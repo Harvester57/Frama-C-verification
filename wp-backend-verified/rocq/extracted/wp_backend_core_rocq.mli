@@ -37,10 +37,6 @@ module Little :
   val succ : uint -> uint
  end
 
-val mul : int -> int -> int
-
-val sub : int -> int -> int
-
 module Nat :
  sig
   val eqb : int -> int -> bool
@@ -78,8 +74,6 @@ module Pos :
   val iter_op : ('a1 -> 'a1 -> 'a1) -> Zarith_shim.z -> 'a1 -> 'a1
 
   val to_nat : Zarith_shim.z -> int
-
-  val of_succ_nat : int -> Zarith_shim.z
  end
 
 module Coq_Pos :
@@ -149,8 +143,6 @@ val find : ('a1 -> bool) -> 'a1 list -> 'a1 option
 module Z :
  sig
   val to_nat : Zarith_shim.z -> int
-
-  val of_nat : int -> Zarith_shim.z
  end
 
 type term =
@@ -359,7 +351,7 @@ val lsym_eqb : lsym -> lsym -> bool
 
 val nat2str : int -> string
 
-val index_of : lsym -> lsym list -> int
+val index_of : lsym -> lsym list -> int option
 
 val group : lsym list -> lsym -> lsym list
 
@@ -385,9 +377,15 @@ val export_call :
 
 type theory = { th_name : string; th_props : string list }
 
-val use_export : string list -> theory -> string list option
+val suffix_after_dot_aux : char list -> char list -> char list
 
-val import_upstream : string list -> theory list -> string list option
+val th_basename : string -> string
+
+val use_unqualified_scope :
+  (string * string) list -> theory -> (string * string) list option
+
+val import_upstream :
+  (string * string) list -> theory list -> (string * string) list option
 
 val use_qualified :
   (string * string) list -> theory -> (string * string) list option
@@ -446,6 +444,10 @@ val digits_val :
   Zarith_shim.z -> (char -> Zarith_shim.z option) -> Zarith_shim.z -> char
   list -> Zarith_shim.z option
 
+val max_hex_exp : Zarith_shim.z
+
+val max_dec_exp : Zarith_shim.z
+
 val qpow2 : Zarith_shim.z -> q
 
 val qpow10 : Zarith_shim.z -> q
@@ -454,15 +456,19 @@ val is_suffix : char -> bool
 
 val suffix_ok : char list -> bool
 
+val float_suffix_ok : char list -> bool
+
 val sign_of : char list -> Zarith_shim.z * char list
 
 val parse_upstream : char list -> q option
 
-val split_frac : char list -> char list * char list
+val split_frac_hex : char list -> char list * char list
 
-val hex_suffix_ok : char list -> bool
+val split_frac_dec : char list -> char list * char list
 
 val parse_hex : Zarith_shim.z -> char list -> q option
+
+val parse_dec_fixed : Zarith_shim.z -> char list -> q option
 
 val parse_fixed : char list -> q option
 
@@ -486,11 +492,23 @@ val is_ws : char -> bool
 
 val is_digit : char -> bool
 
+val is_nonzero_digit : char -> bool
+
 val skip_ws : char list -> char list
 
 val span_digits : char list -> char list * char list
 
+val unescape_char : char -> char option
+
 val pstr : char list -> char list -> (char list * char list) option
+
+val pnum_exp : char list -> (char list * char list) option
+
+val pnum_frac : char list -> (char list * char list) option
+
+val pnum_int : char list -> (char list * char list) option
+
+val pnum : char list -> (char list * char list) option
 
 val pv : int -> char list -> (json * char list) option
 

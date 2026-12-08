@@ -145,12 +145,20 @@
       "frama-c",
       "-wp",
       "-wp-prover",
-      "script",
+      "script,alt-ergo,z3,cvc5",
       "-wp-session",
       "s_n",
       "n.c"
      ],
      "checks": [
+      {
+       "kind": "contains",
+       "text": "(Tactic)"
+      },
+      {
+       "kind": "absent",
+       "text": "Script Error"
+      },
       {
        "kind": "not_all_proved"
       }
@@ -162,12 +170,20 @@
       "frama-c",
       "-wp",
       "-wp-prover",
-      "script",
+      "script,alt-ergo,z3,cvc5",
       "-wp-session",
       "s_n2",
       "n2.c"
      ],
      "checks": [
+      {
+       "kind": "contains",
+       "text": "(Tactic)"
+      },
+      {
+       "kind": "absent",
+       "text": "Script Error"
+      },
       {
        "kind": "not_all_proved"
       }
@@ -280,7 +296,7 @@
   {
    "id": "bug_why3_builtin_theory_clash",
    "github_issue": 302,
-   "summary": "\\max on integers and on reals in one goal: int.MinMax and real.MinMax use_export into one theory, Why3 error",
+   "summary": "\\max on integers and on reals in one goal: Qed.Symbol.use (src/lib/qed/symbol.ml:133-139) opens scope \"use'MinMax\" for both int.MinMax and real.MinMax, causing a Why3 clash",
    "reproducers": [
     {
      "cwd": "why3",
@@ -362,8 +378,16 @@
      ],
      "checks": [
       {
+       "kind": "exit_eq",
+       "expect": 0
+      },
+      {
        "kind": "absent",
        "text": "mapMap"
+      },
+      {
+       "kind": "contains",
+       "text": "Proved goals: 1 / 2"
       }
      ]
     }
@@ -407,8 +431,16 @@
      ],
      "checks": [
       {
+       "kind": "exit_eq",
+       "expect": 0
+      },
+      {
        "kind": "absent",
        "text": "Unbound variable"
+      },
+      {
+       "kind": "contains",
+       "text": "Proved goals: 1 / 2"
       }
      ]
     }
@@ -638,6 +670,27 @@
        "text": "[ Valid ] Assertion 'A'"
       }
      ]
+    },
+    {
+     "cwd": "cfg",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "alt-ergo,z3,cvc5",
+      "asmgoto2.c",
+      "-then",
+      "-report"
+     ],
+     "checks": [
+      {
+       "kind": "contains",
+       "text": "[ Partial ] Assertion 'A'"
+      },
+      {
+       "kind": "all_proved"
+      }
+     ]
     }
    ],
    "controls": [
@@ -669,13 +722,22 @@
        "expect": 2
       }
      ]
+    },
+    {
+     "file": "cfg/asmgoto2.c",
+     "checks": [
+      {
+       "kind": "exit_eq",
+       "expect": 0
+      }
+     ]
     }
    ]
   },
   {
    "id": "bug_cfg_goto_cycle_terminates",
    "github_issue": 309,
-   "summary": "a backward goto cycle without loop statement: terminates \\true reported Valid while the function never returns",
+   "summary": "a backward goto cycle without loop statement: cfgInfos.ml:542 prematurely records terminates \\true Valid before WP raises NonNaturalLoop User Error (status preserved in .sav.error), while the function never returns",
    "reproducers": [
     {
      "cwd": "cfg",

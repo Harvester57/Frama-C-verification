@@ -11,7 +11,7 @@ against CompCert 3.18 (Track B):
   did not cover (`TacChoice`: absurd, contrapose, choice; `TacBitwised`,
   `TacBittest`, `TacArray`), plus the `forall`/`if` case of `TacSplit`;
 - the Why3 back end: names of overloaded logic symbols (`LogicUsage.ml`),
-  import of built-in theories (`qed/symbol.ml`), triggers
+  import of built-in theories (`src/lib/qed/symbol.ml:133-139`), triggers
   (`ExportWhy3.ml`), and floating constants under `-wp-model real`
   (`Cfloat.ml`);
 - the proof pipeline: consolidated status of multi-behavior properties
@@ -54,8 +54,8 @@ defect (#232, `:277-278`).
 | [`WbPipeline.v`](../wp-backend-verified/rocq/WbPipeline.v) | prover cache modes and result promotion, `assigns` frame and havoc, status trust, dead code proved by `assert \false` |
 | [`NegativeWitnesses.v`](../wp-backend-verified/rocq/NegativeWitnesses.v) | `refute_buggy_*` / `fixed_*_satisfies_spec` for the 12 live defects, and the `bitwised_mask_wrap` candidate |
 | [`WpBackendApi.v`](../wp-backend-verified/rocq/WpBackendApi.v) | 47 extracted operations (32 verified, 15 `_upstream`) and their specifications |
-| [`WpBackendCompCertBridge.v`](../wp-backend-verified/rocq/WpBackendCompCertBridge.v) | `Int.and` / `shru` / `modu` / `testbit`, `Cop.sem_and`, `Mem.store` / `Mem.load`, Clight small-step `goto` cycle (`forever`), ClightBigstep `execinf_stmt` of a loop |
-| [`Extract.v`](../wp-backend-verified/rocq/Extract.v) | `Print Assumptions` audit of every theorem and OCaml extraction |
+| [`WpBackendCompCertBridge.v`](../wp-backend-verified/rocq/WpBackendCompCertBridge.v) | `Int.and` / `shru` / `shl` / `modu` / `testbit`, `Cop.sem_and`, bounded `Mem.store` / `Mem.load` (`Mem.alloc` inhabited), Clight small-step `goto` cycle (`forever_silent`), ClightBigstep `execinf_stmt` of a loop |
+| [`Extract.v`](../wp-backend-verified/rocq/Extract.v) | `Print Assumptions` audit of every proved statement (281) and OCaml extraction |
 
 ## 3. Live Defects Refuted and Reproduced
 
@@ -64,14 +64,14 @@ defect (#232, `:277-278`).
 | #299 | `tac_nested_step_global` | soundness | `ProofScript.ml` `clause-step` + `Conditions.step_at`: `Wp.rewrite` / `Wp.absurd` / `Wp.contrapose` use a hypothesis nested in a branch as a global fact |
 | #300 | `tac_split_forall_if` | precision | `TacSplit.ml:311-332`: `forall x. (c ? p : q)` re-bound with `exists` |
 | #301 | `logic_overload_collision` | soundness | `LogicUsage.ml:137-155`: overloads renamed `f_1_`, `f_2_` without a clash check |
-| #302 | `why3_builtin_theory_clash` | crash | `qed/symbol.ml`: `int.MinMax` and `real.MinMax` `use_export`ed into one theory |
+| #302 | `why3_builtin_theory_clash` | crash | `src/lib/qed/symbol.ml:133-139`: `Qed.Symbol.use` opens `"use'" ^ thy.th_name.id_string`, so `int.MinMax` and `real.MinMax` share scope `"use'MinMax"` |
 | #303 | `why3_trigger_set_typo` | crash | `ExportWhy3.ml:198`: `mapMap.set` |
 | #304 | `why3_trigger_unbound_var` | crash | `LogicCompiler.ml:432-437`, `ExportWhy3.ml:186-193`: trigger on a removed variable |
 | #305 | `cfloat_hex_literal` | soundness | `Cfloat.ml:133-176`: `0x1.8p1f` read as 0 under `-wp-model real` |
 | #306 | `multi_behavior_shared_proof` | soundness | `cfgWP.ml:1589-1625`, `wpo.ml:636-697`: `for A, B:` property Valid when one behavior's goal is proved |
 | #307 | `session_script_json_crash` | crash | `ProofSession.ml:62-66`, `ProverScript.ml:541`: uncaught `Fclib.Json.Error` |
 | #308 | `cfg_asm_goto_edges` | soundness | `interpreted_automata.ml:796-805` (kernel), `cfgInfos.ml:47-51`: `asm goto` targets missing, `assert \false` Valid |
-| #309 | `cfg_goto_cycle_terminates` | soundness | `cfgInfos.ml:297`, `:540-544`: a `goto` cycle is not a loop, `terminates \true` Valid |
+| #309 | `cfg_goto_cycle_terminates` | soundness | `cfgInfos.ml:297`, `:540-544`: a `goto` cycle is not a loop, `terminates \true` prematurely emitted Valid before `NonNaturalLoop` User Error (saved in `.sav.error`) |
 | #310 | `cfg_init_constructor` | soundness | `cfgInit.ml:30-42`: initializers assumed at `main` although a constructor overwrites them |
 
 The root cause of #308 is in the kernel (`interpreted_automata.ml`), not
@@ -93,9 +93,10 @@ export.
 2. Source hygiene: no `Admitted` / `admit` / `Axiom` / `Parameter` /
    top-level `Variable`, ASCII, LF, at most 1,500 lines per file, no
    solver cache.
-3. `Print Assumptions` for every `Theorem` and `Corollary`, three-class
-   audit (closed / Stdlib.Reals / Stdlib.Reals plus CompCert
-   parameters); only the CompCert bridge may leave the closed class.
+3. `Print Assumptions` for every proved statement (`Theorem`, `Corollary`,
+   `Lemma`, etc.), three-class audit (closed / Stdlib.Reals /
+   Stdlib.Reals plus CompCert parameters); only the CompCert bridge may
+   leave the closed class.
 4. Fresh extraction byte-identical to `rocq/extracted/`, no `Obj.magic`,
    `assert false`, `==`, mutable state; shim byte-identical to
    `fval-verified`.

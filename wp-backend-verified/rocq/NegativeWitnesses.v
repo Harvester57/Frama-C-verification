@@ -9,10 +9,10 @@
 
    Catalogue (one line per defect; parsed by verify.sh gate 6):
 
-   WITNESS stem=tac_nested_step_global class=bug lines=plugins/wp/src/TacRewrite.ml:21-55,plugins/wp/src/TacChoice.ml:55-93,plugins/wp/src/Conditions.ml:1778-1805,plugins/wp/src/ProofScript.ml:49-55,plugins/wp/src/Tactical.ml:425-437 diff=bug_tac_nested_step_global
+   WITNESS stem=tac_nested_step_global class=bug lines=plugins/wp/src/TacRewrite.ml:21-55,plugins/wp/src/TacChoice.ml:58-69,plugins/wp/src/TacChoice.ml:72-97,plugins/wp/src/Conditions.ml:1778-1805,plugins/wp/src/ProofScript.ml:49-55,plugins/wp/src/Tactical.ml:425-437 diff=bug_tac_nested_step_global
    WITNESS stem=tac_split_forall_if class=bug lines=plugins/wp/src/TacSplit.ml:311-332 diff=bug_tac_split_forall_if
    WITNESS stem=logic_overload_collision class=bug lines=plugins/wp/src/LogicUsage.ml:137-155 diff=bug_logic_overload_collision
-   WITNESS stem=why3_builtin_theory_clash class=bug lines=src/libraries/qed/symbol.ml,plugins/wp/src/ExportWhy3.ml,plugins/wp/src/LogicBuiltins.ml diff=bug_why3_builtin_theory_clash
+   WITNESS stem=why3_builtin_theory_clash class=bug lines=src/lib/qed/symbol.ml:133-139,plugins/wp/src/ExportWhy3.ml,plugins/wp/src/LogicBuiltins.ml diff=bug_why3_builtin_theory_clash
    WITNESS stem=why3_trigger_set_typo class=bug lines=plugins/wp/src/ExportWhy3.ml:198 diff=bug_why3_trigger_set_typo
    WITNESS stem=why3_trigger_unbound_var class=bug lines=plugins/wp/src/ExportWhy3.ml:186-193,plugins/wp/src/LogicCompiler.ml:432-437 diff=bug_why3_trigger_unbound_var
    WITNESS stem=cfloat_hex_literal class=bug lines=plugins/wp/src/Cfloat.ml:133-176 diff=bug_cfloat_hex_literal
@@ -170,10 +170,15 @@ Proof.
   intros H. specialize (H sym_f_int 5 (or_introl eq_refl)). vm_compute in H. discriminate.
 Qed.
 
-Theorem fixed_logic_overload_collision_satisfies_spec : forall l x,
-  In l overload_db ->
-  export_call print_fixed overload_db overload_defs l x = Some (overload_defs l x).
+Theorem fixed_logic_overload_collision_satisfies_spec :
+  (forall l x, In l overload_db ->
+     export_call print_fixed overload_db overload_defs l x = Some (overload_defs l x)) /\
+  (forall db defs l x,
+     (forall l', In l' db -> no_quote (lname l') = true) -> In l db ->
+     export_call print_fixed db defs l x = Some (defs l x)) /\
+  (forall db defs l x, ~ In l db -> export_call print_fixed db defs l x = None).
 Proof.
+  split; [|split; [exact export_call_fixed_spec|apply export_call_unregistered_none]].
   intros l x Hl. apply export_call_fixed_spec; [|assumption].
   intros l' [<-|[<-|[<-|[]]]]; reflexivity.
 Qed.
@@ -227,7 +232,10 @@ Proof. intros [ws H]. vm_compute in H. discriminate. Qed.
 Theorem fixed_why3_trigger_unbound_var_satisfies_spec :
   export_triggers_fixed (std_lib ["P"%string]) [0%nat] [tg_unbound] = Some [] /\
   (forall lib bound ts ws, export_triggers_fixed lib bound ts = Some ws ->
-     List.length ws = List.length (filter (scoped bound) ts)).
+     List.length ws = List.length (filter (scoped bound) ts) /\
+     Forall2 (fun t w => cc_trigger set_symbol_fixed lib bound t = Some w)
+             (filter (scoped bound) ts) ws /\
+     (forall w, In w ws -> wterm_ok lib bound w)).
 Proof. split; [reflexivity|exact export_triggers_fixed_scoped]. Qed.
 
 (* ------------------------------------------------------------------ *)
@@ -238,7 +246,7 @@ Proof. split; [reflexivity|exact export_triggers_fixed_scoped]. Qed.
    (hex_lit_value); the upstream parser reads 0. *)
 Theorem refute_buggy_cfloat_hex_literal :
   ~ (forall neg hm hf eneg ed sfx,
-       hm <> [] -> forallb is_hex hm = true -> forallb is_hex hf = true ->
+       hm ++ hf <> [] -> forallb is_hex hm = true -> forallb is_hex hf = true ->
        ed <> [] -> forallb is_dec ed = true -> In sfx hex_sfx ->
        parse_upstream (render_hex neg hm hf eneg ed sfx) = hex_value (sgn neg) hm hf eneg ed).
 Proof.
@@ -252,10 +260,16 @@ Qed.
 Theorem fixed_cfloat_hex_literal_satisfies_spec :
   (exists q, parse_fixed hex_lit = Some q /\ (q == 3)%Q) /\
   (forall neg hm hf eneg ed sfx,
-     hm <> [] -> forallb is_hex hm = true -> forallb is_hex hf = true ->
+     hm ++ hf <> [] -> forallb is_hex hm = true -> forallb is_hex hf = true ->
      ed <> [] -> forallb is_dec ed = true -> In sfx hex_sfx ->
-     parse_fixed (render_hex neg hm hf eneg ed sfx) = hex_value (sgn neg) hm hf eneg ed).
-Proof. split; [exact parse_fixed_hex_lit|exact parse_fixed_hex_spec]. Qed.
+     parse_fixed (render_hex neg hm hf eneg ed sfx) = hex_value (sgn neg) hm hf eneg ed) /\
+  (forall neg dm df eneg ed sfx,
+     dm ++ df <> [] -> forallb is_dec dm = true -> forallb is_dec df = true ->
+     ed <> [] -> forallb is_dec ed = true -> In sfx hex_sfx ->
+     parse_fixed (render_dec neg dm df eneg ed sfx) = dec_value (sgn neg) dm df eneg ed).
+Proof.
+  split; [exact parse_fixed_hex_lit|split; [exact parse_fixed_hex_spec|exact parse_fixed_dec_spec]].
+Qed.
 
 Open Scope nat_scope.
 
@@ -323,7 +337,7 @@ Qed.
 Theorem fixed_cfg_goto_cycle_terminates_satisfies_spec :
   terminates_fixed g_spin 0 = false /\ terminates_fixed g_line 0 = true /\
   (forall g entry, terminates_fixed g entry = true ->
-     forall k n, pathn (succ_fixed g) k entry n -> (k < List.length g)%nat).
+     forall k n, pathn (succ_fixed g) k entry n -> (k <= List.length g)%nat).
 Proof.
   split; [exact g_spin_fixed_rejects|split; [exact g_line_fixed_terminates|exact terminates_fixed_sound]].
 Qed.

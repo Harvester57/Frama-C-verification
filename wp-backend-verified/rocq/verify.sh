@@ -119,7 +119,20 @@ def strip_coq_comments(text: str) -> str:
     n = len(text)
     depth = 0
     while i < n:
-        if i + 1 < n and text[i] == "(" and text[i + 1] == "*":
+        if depth == 0 and text[i] == '"':
+            out.append(text[i])
+            i += 1
+            while i < n:
+                out.append(text[i])
+                if text[i] == '"':
+                    if i + 1 < n and text[i + 1] == '"':
+                        out.append(text[i + 1])
+                        i += 2
+                        continue
+                    i += 1
+                    break
+                i += 1
+        elif i + 1 < n and text[i] == "(" and text[i + 1] == "*":
             depth += 1
             i += 2
         elif i + 1 < n and text[i] == "*" and text[i + 1] == ")" and depth > 0:
@@ -140,7 +153,11 @@ on_disk = sorted(p.name for p in pathlib.Path(".").glob("*.v"))
 if sorted(files) != on_disk:
     sys.exit(f"ERROR: .v files on disk {on_disk} differ from the audited list {sorted(files)}")
 
-pat = re.compile(r"\b(Admitted|Axiom|Axioms|Parameter|Parameters|Conjecture|Abort|admit)\b")
+pat = re.compile(
+    r"\b(Admitted|Axiom|Axioms|Parameter|Parameters|Conjecture|Abort|admit|Bypass)\b"
+    r"|Unset\s+(?:Guard|Positivity|Universe)\s+Checking"
+    r"|Type\s+in\s+Type"
+)
 # Section variables and hypotheses are discharged at End (they become
 # ordinary binders of every lemma of the section) and are allowed only
 # inside a Section; at the top level they would be axioms.
@@ -224,7 +241,7 @@ print(f"  Verified: 0 Admitted, 0 forbidden proof holes / declarations across {l
 PY
 
 CURRENT_GATE=3
-echo "[3/6] Verifying Print Assumptions outputs (strict three-class audit against every Theorem and Corollary)..."
+echo "[3/6] Verifying Print Assumptions outputs (strict three-class audit against every Theorem, Corollary, and Lemma)..."
 python3 - "$BUILD_LOG" "$ASSUMP_JSON" "${ROCQ_FILES[@]}" <<'PY'
 import json, pathlib, re, sys
 
@@ -234,7 +251,20 @@ def strip_coq_comments(text: str) -> str:
     n = len(text)
     depth = 0
     while i < n:
-        if i + 1 < n and text[i] == "(" and text[i + 1] == "*":
+        if depth == 0 and text[i] == '"':
+            out.append(text[i])
+            i += 1
+            while i < n:
+                out.append(text[i])
+                if text[i] == '"':
+                    if i + 1 < n and text[i + 1] == '"':
+                        out.append(text[i + 1])
+                        i += 2
+                        continue
+                    i += 1
+                    break
+                i += 1
+        elif i + 1 < n and text[i] == "(" and text[i + 1] == "*":
             depth += 1
             i += 2
         elif i + 1 < n and text[i] == "*" and text[i + 1] == ")" and depth > 0:
@@ -268,17 +298,17 @@ for fname in rocq_files:
         continue
     text = strip_coq_comments(pathlib.Path(fname).read_text(encoding="utf-8"))
     mod = fname[:-2]
-    theorems += [f"{mod}.{t}" for t in re.findall(r"^\s*(?:Theorem|Corollary)\s+([A-Za-z0-9_']+)", text, re.M)]
-if re.search(r"^\s*(?:Theorem|Corollary)\s", extract_text, re.M):
-    sys.exit("ERROR: Extract.v must not state theorems")
+    theorems += [f"{mod}.{t}" for t in re.findall(r"^\s*(?:Theorem|Corollary|Lemma|Proposition|Fact|Remark|Example)\s+([A-Za-z0-9_']+)", text, re.M)]
+if re.search(r"^\s*(?:Theorem|Corollary|Lemma|Proposition|Fact|Remark|Example)\s", extract_text, re.M):
+    sys.exit("ERROR: Extract.v must not state theorems or lemmas")
 missing = sorted(set(theorems) - set(directives))
 extra = sorted(set(directives) - set(theorems))
 if missing or extra:
-    print("ERROR: Print Assumptions directives do not match the Theorem/Corollary set:")
+    print("ERROR: Print Assumptions directives do not match the proved-statement set:")
     for t in missing:
         print(f"  missing directive: {t}")
     for t in extra:
-        print(f"  directive without Theorem: {t}")
+        print(f"  directive without statement: {t}")
     sys.exit(1)
 
 ALLOWED_REALS_AXIOMS = {
@@ -399,7 +429,7 @@ summary = {
 }
 out_path.write_text(json.dumps(summary) + chr(10), encoding="utf-8", newline=chr(10))
 print(
-    f"  Verified {len(directives)}/{len(directives)} theorems (= every Theorem of every WpBackend_core file): "
+    f"  Verified {len(directives)}/{len(directives)} proved statements (= every Theorem, Corollary, and Lemma of every WpBackend_core file): "
     f"{len(classes['closed'])} Closed under the global context, "
     f"{len(classes['reals'])} Stdlib.Reals-only, "
     f"{len(classes['reals_compcert'])} Stdlib.Reals + CompCert Events parameters; "
@@ -530,8 +560,12 @@ PY
 
 (
   cd "$TMP_COMPILE"
+  ocamlfind ocamlopt -package zarith -w +a-4-40-42-44-45-48-70 -warn-error +a -c zarith_shim.ml
+  ocamlfind ocamlopt -package zarith -w +a-4-27-32-33-34-39-40-42-44-45-48-67-70 -warn-error +a -c wp_backend_core_rocq.mli
+  ocamlfind ocamlopt -package zarith -w +a-4-27-32-33-34-39-40-42-44-45-48-67-70 -warn-error +a -c wp_backend_core_rocq.ml
+  ocamlfind ocamlopt -package zarith -w +a-4-40-42-44-45-48-70 -warn-error +a -c sig_check.ml
   ocamlfind ocamlopt -package zarith -linkpkg \
-    zarith_shim.ml wp_backend_core_rocq.mli wp_backend_core_rocq.ml sig_check.ml -o sig_check
+    zarith_shim.cmx wp_backend_core_rocq.cmx sig_check.cmx -o sig_check
   ./sig_check
 ) | tee "$SIG_OUT"
 
@@ -547,7 +581,20 @@ def strip_coq_comments(text: str) -> str:
     n = len(text)
     depth = 0
     while i < n:
-        if i + 1 < n and text[i] == "(" and text[i + 1] == "*":
+        if depth == 0 and text[i] == '"':
+            out.append(text[i])
+            i += 1
+            while i < n:
+                out.append(text[i])
+                if text[i] == '"':
+                    if i + 1 < n and text[i + 1] == '"':
+                        out.append(text[i + 1])
+                        i += 2
+                        continue
+                    i += 1
+                    break
+                i += 1
+        elif i + 1 < n and text[i] == "(" and text[i + 1] == "*":
             depth += 1
             i += 2
         elif i + 1 < n and text[i] == "*" and text[i + 1] == ")" and depth > 0:
@@ -603,8 +650,8 @@ ocaml_ver = subprocess.check_output(["ocamlopt", "-version"], text=True).strip()
 
 total_theorems = sum(theorems_by_file.values())
 total_lemmas = sum(lemmas_by_file.values())
-if total_theorems != assump["assumptions_checked"]:
-    sys.exit("ERROR: theorem count differs from the number of audited theorems")
+if total_theorems + total_lemmas != assump["assumptions_checked"]:
+    sys.exit("ERROR: proved statement count differs from the number of audited statements")
 
 CLASSES = {
     "bug": "defect confirmed on live Frama-C by the differential probe",

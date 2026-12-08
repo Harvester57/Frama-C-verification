@@ -53,8 +53,22 @@ Definition api_local_check (dom : list Z) (am : amodel) (sq : sequent)
   end.
 
 Theorem api_refutes_spec : forall dom am sq,
-  api_refutes dom am sq = refutes dom (model_of am) sq.
-Proof. reflexivity. Qed.
+  (api_refutes dom am sq = true <->
+   seq_eval dom (model_of am) (fst sq) = true /\ feval dom (model_of am) (snd sq) = false).
+Proof.
+  intros dom am [hs g]. unfold api_refutes, refutes. simpl.
+  rewrite andb_true_iff, negb_true_iff. tauto.
+Qed.
+
+Theorem api_local_check_spec : forall dom am sq subs,
+  api_local_check dom am sq (Some subs) = true <->
+  (api_refutes dom am sq = true -> exists s', In s' subs /\ api_refutes dom am s' = true).
+Proof.
+  intros dom am sq subs. unfold api_local_check.
+  destruct (api_refutes dom am sq) eqn:Hr; simpl.
+  - rewrite existsb_exists. split; [intros H _; exact H|intros H; exact (H eq_refl)].
+  - split; [intros _ E; discriminate|intros _; reflexivity].
+Qed.
 
 Lemma local_check_of : forall t, local_sound t ->
   forall dom am sq, api_local_check dom am sq (t sq) = true.
@@ -198,12 +212,25 @@ Proof.
   injection E. intros -> ->. reflexivity.
 Qed.
 
-Theorem api_export_call_spec : forall db name uid x,
-  (forall e, In e db -> no_quote (fst e) = true) -> In (name, uid) db ->
-  api_export_call db name uid x = Some (api_defs (mkLsym name uid) x).
+Theorem api_defs_spec : forall l x,
+  api_defs l x = Z.of_nat (luid l) * 1000 + x /\
+  (forall l', luid l <> luid l' -> api_defs l 0 <> api_defs l' 0).
 Proof.
-  intros db name uid x Hq H. apply export_call_fixed_spec;
-    [apply db_of_no_quote; assumption|apply db_of_in; assumption].
+  intros l x. split; [reflexivity|].
+  intros l' Hne E. unfold api_defs in E. lia.
+Qed.
+
+Theorem api_export_call_spec : forall db name uid x,
+  ((forall e, In e db -> no_quote (fst e) = true) -> In (name, uid) db ->
+   api_export_call db name uid x = Some (api_defs (mkLsym name uid) x)) /\
+  (~ In (name, uid) db -> api_export_call db name uid x = None).
+Proof.
+  intros db name uid x. split.
+  - intros Hq H. apply export_call_fixed_spec;
+      [apply db_of_no_quote; assumption|apply db_of_in; assumption].
+  - intros Hni. apply export_call_unregistered_none. intros Hin.
+    unfold db_of in Hin. apply in_map_iff in Hin.
+    destruct Hin as [[a u] [E Hdb]]. injection E as -> ->. exact (Hni Hdb).
 Qed.
 
 Definition ths_of (ths : list (string * list string)) : list theory :=
@@ -234,7 +261,10 @@ Theorem api_export_triggers_spec : forall user bound ts,
   (forall t f, In t ts -> In f (tg_funs t) -> In f user) ->
   (exists ws, api_export_triggers user bound ts = Some ws) /\
   (forall ws, api_export_triggers user bound ts = Some ws ->
-     List.length ws = List.length (filter (scoped bound) ts)).
+     List.length ws = List.length (filter (scoped bound) ts) /\
+     Forall2 (fun t w => cc_trigger set_symbol_fixed (std_lib user) bound t = Some w)
+             (filter (scoped bound) ts) ws /\
+     (forall w, In w ws -> wterm_ok (std_lib user) bound w)).
 Proof.
   intros user bound ts H. split.
   - apply export_triggers_fixed_total. assumption.
@@ -248,14 +278,21 @@ Definition api_parse_literal (s : string) : option (Z * Z) :=
 Definition api_parse_literal_upstream (s : string) : option (Z * Z) :=
   option_map qpair (parse_upstream (list_ascii_of_string s)).
 
-Theorem api_parse_literal_spec : forall neg hm hf eneg ed sfx,
-  hm <> [] -> forallb is_hex hm = true -> forallb is_hex hf = true ->
-  ed <> [] -> forallb is_dec ed = true -> In sfx hex_sfx ->
-  api_parse_literal (string_of_list_ascii (render_hex neg hm hf eneg ed sfx))
-  = option_map qpair (hex_value (sgn neg) hm hf eneg ed).
+Theorem api_parse_literal_spec :
+  (forall neg hm hf eneg ed sfx,
+     hm ++ hf <> [] -> forallb is_hex hm = true -> forallb is_hex hf = true ->
+     ed <> [] -> forallb is_dec ed = true -> In sfx hex_sfx ->
+     api_parse_literal (string_of_list_ascii (render_hex neg hm hf eneg ed sfx))
+     = option_map qpair (hex_value (sgn neg) hm hf eneg ed)) /\
+  (forall neg dm df eneg ed sfx,
+     dm ++ df <> [] -> forallb is_dec dm = true -> forallb is_dec df = true ->
+     ed <> [] -> forallb is_dec ed = true -> In sfx hex_sfx ->
+     api_parse_literal (string_of_list_ascii (render_dec neg dm df eneg ed sfx))
+     = option_map qpair (dec_value (sgn neg) dm df eneg ed)).
 Proof.
-  intros. unfold api_parse_literal. rewrite list_ascii_of_string_of_list_ascii.
-  rewrite parse_fixed_hex_spec by assumption. reflexivity.
+  split; intros; unfold api_parse_literal; rewrite list_ascii_of_string_of_list_ascii.
+  - rewrite parse_fixed_hex_spec by assumption. reflexivity.
+  - rewrite parse_fixed_dec_spec by assumption. reflexivity.
 Qed.
 
 (* ------------------------------------------------------------------ *)
@@ -299,11 +336,15 @@ Proof.
     intros E. rewrite E in H. contradiction.
 Qed.
 
-Theorem api_parse_json_spec : forall s,
-  api_parse_json s = true -> api_load_script (Some s) = api_load_script_upstream (Some s).
+Theorem api_parse_json_spec :
+  (forall s, api_parse_json s = true -> api_load_script (Some s) = api_load_script_upstream (Some s)) /\
+  (forall j, wf_json j = true -> api_parse_json (string_of_list_ascii (render_json j)) = true).
 Proof.
-  intros s H. unfold api_parse_json in H. unfold api_load_script, api_load_script_upstream.
-  simpl. destruct (parse_json (list_ascii_of_string s)); [reflexivity|discriminate].
+  split.
+  - intros s H. unfold api_parse_json in H. unfold api_load_script, api_load_script_upstream.
+    simpl. destruct (parse_json (list_ascii_of_string s)); [reflexivity|discriminate].
+  - intros j Hw. unfold api_parse_json. rewrite list_ascii_of_string_of_list_ascii.
+    rewrite parse_json_roundtrip by exact Hw. reflexivity.
 Qed.
 
 (* ------------------------------------------------------------------ *)
@@ -318,8 +359,13 @@ Definition api_dead_upstream (g : list (nkind * list nat)) (entry n : nat) : boo
   dead_upstream (cfg_of g) entry n.
 
 Theorem api_dead_spec : forall g entry n,
-  api_dead g entry n = true -> ~ path (succ_fixed (cfg_of g)) entry n.
-Proof. intros g entry n. apply dead_fixed_sound. Qed.
+  (api_dead g entry n = true -> ~ path (succ_fixed (cfg_of g)) entry n) /\
+  (cfg_in_bounds (cfg_of g) -> (entry < List.length g)%nat ->
+   ~ path (succ_fixed (cfg_of g)) entry n -> api_dead g entry n = true).
+Proof.
+  intros g entry n. split; [apply dead_fixed_sound|].
+  intros Hb He Hnp. apply dead_fixed_complete; [exact Hb|unfold cfg_of; rewrite length_map; exact He|exact Hnp].
+Qed.
 
 Definition api_terminates (g : list (nkind * list nat)) (entry : nat) : bool :=
   terminates_fixed (cfg_of g) entry.
@@ -327,11 +373,14 @@ Definition api_terminates_upstream (g : list (nkind * list nat)) (entry : nat) :
   terminates_upstream (cfg_of g).
 
 Theorem api_terminates_spec : forall g entry,
-  api_terminates g entry = true ->
-  forall k n, pathn (succ_fixed (cfg_of g)) k entry n -> (k < List.length g)%nat.
+  api_terminates g entry = true <->
+  (forall k n, pathn (succ_fixed (cfg_of g)) k entry n -> (k <= List.length g)%nat).
 Proof.
-  intros g entry H k n P. pose proof (terminates_fixed_sound _ _ H k n P) as Hk.
-  unfold cfg_of in Hk. rewrite length_map in Hk. exact Hk.
+  intros g entry. split.
+  - intros H k n P. pose proof (terminates_fixed_sound _ _ H k n P) as Hk.
+    unfold cfg_of in Hk. rewrite length_map in Hk. exact Hk.
+  - intros H. apply terminates_fixed_complete. intros k n P.
+    unfold cfg_of. rewrite length_map. exact (H k n P).
 Qed.
 
 Definition api_init_hyp (globals : list nat) (cs : list (list (nat * Z))) : list nat :=
@@ -342,9 +391,18 @@ Definition api_init_hyp_upstream (globals : list nat) (cs : list (list (nat * Z)
 Definition api_run_ctors (init : list (nat * Z)) (cs : list (list (nat * Z))) (x : nat) : Z :=
   run_ctors (lookup_z init) cs x.
 
+Theorem api_run_ctors_spec : forall init cs x,
+  written cs x = false -> api_run_ctors init cs x = lookup_z init x.
+Proof. intros init cs x Hw. apply run_ctors_other. exact Hw. Qed.
+
 Theorem api_init_hyp_spec : forall init globals cs x,
-  In x (api_init_hyp globals cs) -> api_run_ctors init cs x = lookup_z init x.
-Proof. intros. apply init_hyp_fixed_sound with (globals := globals). assumption. Qed.
+  (In x (api_init_hyp globals cs) -> api_run_ctors init cs x = lookup_z init x) /\
+  (In x (api_init_hyp globals cs) <-> In x globals /\ written cs x = false).
+Proof.
+  intros init globals cs x. split.
+  - intros Hin. apply init_hyp_fixed_sound with (globals := globals). exact Hin.
+  - apply init_hyp_fixed_iff.
+Qed.
 
 (* ------------------------------------------------------------------ *)
 (* Pipeline (no defect): prover cache, assigns frame                     *)
@@ -376,6 +434,11 @@ Definition api_assigns_ok (a : list nat) (ws : list (nat * Z)) : bool := WbPipel
 
 Definition api_exec_writes (h0 : list (nat * Z)) (ws : list (nat * Z)) (l : nat) : Z :=
   WbPipeline.exec_writes (lookup_z h0) ws l.
+
+Theorem api_exec_writes_spec : forall h0 ws l,
+  forallb (fun w => negb (Nat.eqb (fst w) l)) ws = true ->
+  api_exec_writes h0 ws l = lookup_z h0 l.
+Proof. intros h0 ws l H. apply WbPipeline.exec_writes_other. exact H. Qed.
 
 Theorem api_assigns_ok_spec : forall a ws h0 l,
   api_assigns_ok a ws = true -> ~ In l a -> api_exec_writes h0 ws l = lookup_z h0 l.

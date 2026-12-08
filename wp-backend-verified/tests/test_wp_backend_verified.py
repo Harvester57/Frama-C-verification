@@ -102,20 +102,47 @@ CITED_THEOREMS = {
     "WbWhy3Export.v": [
         "print_fixed_names_distinct",
         "export_call_fixed_spec",
+        "export_call_unregistered_none",
         "import_fixed_total",
         "export_triggers_fixed_scoped",
         "parse_fixed_hex_spec",
+        "parse_fixed_dec_spec",
+        "parse_fixed_rejects_malformed",
     ],
-    "WbProofStatus.v": ["status_fixed_sound", "status_fixed_complete", "load_fixed_total"],
-    "WbCfg.v": ["reachable_sound", "dead_fixed_sound", "terminates_fixed_sound", "init_hyp_fixed_sound"],
-    "WbPipeline.v": ["get_result_valid_sound", "assigns_frame", "final_valid_sound", "dead_by_assert_false_sound"],
+    "WbProofStatus.v": [
+        "status_fixed_sound",
+        "status_fixed_complete",
+        "status_fixed_single_iff",
+        "parse_json_roundtrip",
+        "parse_json_rejects_malformed",
+        "load_fixed_total",
+    ],
+    "WbCfg.v": [
+        "reachable_sound",
+        "dead_fixed_sound",
+        "dead_fixed_complete",
+        "terminates_fixed_sound",
+        "terminates_fixed_complete",
+        "init_hyp_fixed_sound",
+        "init_hyp_fixed_iff",
+    ],
+    "WbPipeline.v": [
+        "get_result_valid_sound",
+        "assigns_frame",
+        "havoc_any_sound",
+        "final_valid_sound",
+        "dead_by_assert_false_sound",
+        "dead_fixed_asserts_hold",
+    ],
     "WpBackendCompCertBridge.v": [
         "bridge_teval_land",
         "bridge_tac_shift_lsr",
+        "bridge_tac_shift_lsl",
         "bridge_feval_bit",
+        "bridge_sem_and_teval",
+        "bridge_array_at_inhabited",
         "bridge_array_store",
         "bridge_goto_spin_forever",
-        "bridge_goto_spin_cfg",
         "bridge_loop_execinf",
     ],
 }
@@ -218,8 +245,8 @@ def test_diff_and_tests_text_hygiene() -> None:
         assert all(b < 128 for b in raw), f"non-ASCII byte in {f}"
         assert not raw or raw.endswith(b"\n"), f"missing trailing LF in {f}"
     verify_sh = (ROCQ_DIR / "verify.sh").read_text(encoding="utf-8")
-    assert "|admit)" in verify_sh, "verify.sh Gate 1 must reject admit"
-    assert "(?:Theorem|Corollary)" in verify_sh, "verify.sh must audit Corollary alongside Theorem"
+    assert "|admit|" in verify_sh or "|admit)" in verify_sh, "verify.sh Gate 2 must reject admit"
+    assert "(?:Theorem|Corollary|Lemma|" in verify_sh, "verify.sh must audit Corollary and Lemma alongside Theorem"
     assert "if unbacked and diff_path.is_file():" in verify_sh, "verify.sh Gate 6 must fail on unconfirmed bugs"
     for text_file in [*PROTO_ROOT.rglob("*.sh"), *PROTO_ROOT.rglob("*.ml"), *PROTO_ROOT.rglob("*.mli")]:
         assert b"\r" not in text_file.read_bytes(), f"CR line ending in {text_file}"
@@ -279,6 +306,10 @@ def test_extracted_ocaml_hygiene_and_exports() -> None:
     api_defs = re.findall(
         r"^Definition\s+(api_[A-Za-z0-9_']+)", (ROCQ_DIR / "WpBackendApi.v").read_text(encoding="utf-8"), re.M
     )
+    api_specs = set(_theorems("WpBackendApi.v"))
+    for op in api_defs:
+        if not op.endswith("_upstream"):
+            assert f"{op}_spec" in api_specs, f"verified op {op} lacks {op}_spec in WpBackendApi.v"
     mli_vals = _mli_api()
     assert set(api_defs) == set(mli_vals)
     assert len(mli_vals) == 47
@@ -292,6 +323,8 @@ def test_extracted_ocaml_hygiene_and_exports() -> None:
     smoke = (ROCQ_DIR / "smoke.ml").read_text(encoding="utf-8")
     for defect in LIVE_DEFECT_ISSUES.values():
         assert f"#{defect}" in smoke, f"smoke.ml does not exercise #{defect}"
+    for op in mli_vals:
+        assert re.search(rf"\b{op}\b", smoke), f"{op} not exercised by smoke.ml"
 
 
 def test_rocq_report_gates_counts_and_hashes() -> None:
@@ -321,15 +354,15 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
 
     total_thms = sum(len(_theorems(v)) for v in V_FILES if v != "Extract.v")
     total_lems = sum(len(_lemmas(v)) for v in V_FILES if v != "Extract.v")
-    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"]
+    assert total_thms == rep["theorem_count"]
     assert total_lems == rep["lemma_count"]
-    assert rep["total_proved_statements"] == total_thms + total_lems
+    assert rep["total_proved_statements"] == total_thms + total_lems == rep["assumptions_checked"]
     assert rep["unexpected_axioms"] == []
     assert (
         rep["closed_under_global_context_count"]
         + rep["stdlib_reals_only_count"]
         + rep["stdlib_reals_and_compcert_count"]
-        == total_thms
+        == rep["total_proved_statements"]
     )
     not_closed = rep["stdlib_reals_only_theorems"] + rep["stdlib_reals_and_compcert_theorems"]
     # Only the CompCert bridge may rely on Stdlib axioms or CompCert parameters.
@@ -353,7 +386,12 @@ def test_extract_print_assumptions_cover_every_theorem() -> None:
     extract = _rocq_source("Extract.v")
     printed = re.findall(r"^\s*Print Assumptions\s+([A-Za-z0-9_.']+)\s*\.", extract, re.M)
     assert len(printed) == len(set(printed))
-    expected = {f"{v[:-2]}.{t}" for v in V_FILES if v != "Extract.v" for t in _theorems(v)}
+    expected = {
+        f"{v[:-2]}.{t}"
+        for v in V_FILES
+        if v != "Extract.v"
+        for t in (_theorems(v) + _lemmas(v))
+    }
     assert len(printed) == len(expected) == _rocq_report()["assumptions_checked"]
     assert set(printed) == expected
 
@@ -450,6 +488,7 @@ def test_live_manifest_files_exist() -> None:
     man = _load_json(LIVE_DIR / "manifest.json")
     ids = {d["id"] for d in man["defects"]}
     assert ids == set(LIVE_DEFECT_ISSUES)
+    referenced_c: set[Path] = set()
     for d in man["defects"]:
         assert d["github_issue"] == LIVE_DEFECT_ISSUES[d["id"]]
         assert d["reproducers"] and d["controls"], d["id"]
@@ -458,17 +497,25 @@ def test_live_manifest_files_exist() -> None:
             assert cmd[0] in ("frama-c", "bash")
             sources = re.findall(r"[A-Za-z0-9_]+\.c\b", " ".join(cmd))
             assert sources and all((LIVE_DIR / run["cwd"] / s).is_file() for s in sources), cmd
+            for s in sources:
+                referenced_c.add((LIVE_DIR / run["cwd"] / s).resolve())
             assert run["checks"]
         # a control is the same program without the trigger (no script, or a
         # well-formed script) or a ctl_ variant of it
         for run in d["controls"]:
             assert run["cmd"] not in [r["cmd"] for r in d["reproducers"]], run["cmd"]
         for ex in d["exec"]:
-            assert (LIVE_DIR / ex["file"]).is_file()
+            p = (LIVE_DIR / ex["file"]).resolve()
+            assert p.is_file()
+            referenced_c.add(p)
     rejected = {r["file"] for r in man["rejected_candidates"]}
     assert rejected == REJECTED_FILES
     for r in rejected:
-        assert (LIVE_DIR / r).is_file()
+        p = (LIVE_DIR / r).resolve()
+        assert p.is_file()
+        referenced_c.add(p)
+    all_c = {p.resolve() for p in LIVE_DIR.rglob("*.c")}
+    assert all_c == referenced_c, f"unreferenced .c files in diff/live/: {sorted(all_c - referenced_c)}"
     stray = [p for p in LIVE_DIR.rglob("*") if p.suffix in (".cache", ".log", ".sav") or p.name == "_exec"]
     assert not stray, stray
 
@@ -519,6 +566,14 @@ def test_markdown_hygiene_and_link_resolution() -> None:
     for v in V_FILES:
         assert v in readme, f"README.md does not list {v}"
     assert "-wp-model eva" in plan and "-wp-model eva" in tcb
+    # Cross-check key metrics cited in README.md and TCB_AUDIT.md against frozen reports.
+    rrep = _rocq_report()
+    drep = _diff_report()
+    assert f"{rrep['theorem_count']} theorems, {rrep['lemma_count']} lemmas" in readme
+    assert f"{rrep['total_proved_statements']} proved statements" in readme
+    assert f"{rrep['total_proved_statements']} proved statements" in tcb
+    assert f"{drep['parts']['D']['literal_errors']} raise an error" in tcb
+    assert f"{drep['parts']['E']['mutants_caught']}/{drep['parts']['E']['mutants_total']} mutants" in readme
 
 
 @pytest.mark.integration
