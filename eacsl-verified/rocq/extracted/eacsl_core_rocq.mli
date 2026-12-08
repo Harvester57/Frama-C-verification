@@ -345,14 +345,19 @@ type memkind =
 | MInit
 | MInitUpstream
 
+type arith_mode =
+| AMMachine of Zarith_shim.z * bool
+| AMGmpz
+
 type cexp =
 | EConst of Zarith_shim.z
 | EVar of int
 | EBound of int
 | EPtr of int
 | ELoad of cexp * Zarith_shim.z
-| ENeg of cexp
-| EBin of binop * cexp * cexp
+| EMCast of Zarith_shim.z * bool * cexp
+| ENeg of arith_mode * cexp
+| EBin of arith_mode * binop * cexp * cexp
 | ECmp of rel * cexp * cexp
 | ENot of cexp
 | EAndThen of cexp * cexp
@@ -375,11 +380,13 @@ val b2z : bool -> Zarith_shim.z
 
 val truthy : Zarith_shim.z -> Zarith_shim.z
 
+val eval_machine_val : Zarith_shim.z -> bool -> Zarith_shim.z -> res
+
 val mem_query : memkind -> mem -> Zarith_shim.z -> Zarith_shim.z -> bool
 
 val eval_cexp : state -> Zarith_shim.z list -> cexp -> res
 
-val binop_guard : binop -> cexp -> cexp -> cexp
+val binop_guard : arith_mode -> binop -> cexp -> cexp -> cexp
 
 val deref_guard : int -> Zarith_shim.z -> cexp
 
@@ -405,6 +412,16 @@ val regs_pred : pred -> cexp list
 val rac : pred -> cexp list * cexp
 
 val rac_exec : state -> pred -> outcome
+
+val arith_mode_of : cty -> arith_mode
+
+val tr_term_mode : tenv -> itv list -> arith_mode -> term -> cexp
+
+val tr_pred_typed : tenv -> itv list -> pred -> cexp
+
+val rac_typed : tenv -> pred -> cexp list * cexp
+
+val rac_exec_typed : tenv -> state -> pred -> outcome
 
 val regs_term_upstream : bool -> term -> cexp list
 
@@ -445,9 +462,37 @@ val gmp_init_upstream : lval_kind -> cty -> gmp_init_code option
 
 val gmp_init_verified : lval_kind -> cty -> gmp_init_code option
 
+val term_no_bound : term -> bool
+
+val pred_no_bound : pred -> bool
+
+val conjoin_opt : pred option -> pred option -> pred option
+
+val as_lo_bound : pred -> term option
+
+val as_hi_bound : pred -> term option
+
+val extract_exists_leaf :
+  bool -> term option -> term option -> pred option -> pred -> (term
+  option * term option) * pred option
+
+val extract_exists_go :
+  bool -> term option -> term option -> pred option -> pred -> (term
+  option * term option) * pred option
+
+val extract_exists_ast : pred -> ((term * term) * pred) option
+
+val extract_exists_ast_upstream : pred -> ((term * term) * pred) option
+
+val tr_exists_ast : pred -> cexp option
+
+val tr_exists_ast_upstream : pred -> cexp option
+
 val conj_left : pred -> pred list -> pred
 
 val exists_body : pred list -> pred
+
+val exists_ast_of : term -> term -> pred list -> pred
 
 val exists_goal : pred list -> pred
 
@@ -836,6 +881,13 @@ val api_rac_exec :
   list -> (((Zarith_shim.z * Zarith_shim.z) * Zarith_shim.z) * Zarith_shim.z
   list) list -> pred -> Zarith_shim.z
 
+val api_rac_exec_typed :
+  (Zarith_shim.z * Zarith_shim.z) list -> (Zarith_shim.z * Zarith_shim.z) list
+  -> Zarith_shim.z list -> Zarith_shim.z list ->
+  (Zarith_shim.z * Zarith_shim.z) list ->
+  (((Zarith_shim.z * Zarith_shim.z) * Zarith_shim.z) * Zarith_shim.z list)
+  list -> pred -> Zarith_shim.z
+
 val api_rac_exec_regs_upstream :
   Zarith_shim.z list -> Zarith_shim.z list -> (Zarith_shim.z * Zarith_shim.z)
   list -> (((Zarith_shim.z * Zarith_shim.z) * Zarith_shim.z) * Zarith_shim.z
@@ -877,6 +929,12 @@ val api_rac_exists_conj :
 val api_rac_exists_conj_upstream :
   Zarith_shim.z list -> term -> term -> pred list ->
   Zarith_shim.z * Zarith_shim.z
+
+val api_rac_exists_ast :
+  Zarith_shim.z list -> pred -> (Zarith_shim.z * Zarith_shim.z) option
+
+val api_rac_exists_ast_upstream :
+  Zarith_shim.z list -> pred -> (Zarith_shim.z * Zarith_shim.z) option
 
 val api_sem_valid :
   (((Zarith_shim.z * Zarith_shim.z) * Zarith_shim.z) * Zarith_shim.z list)

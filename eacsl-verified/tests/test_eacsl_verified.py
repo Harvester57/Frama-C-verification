@@ -186,8 +186,8 @@ def test_extracted_ocaml_hygiene_and_exports() -> None:
     )
     mli_vals = re.findall(r"^val\s+(api_[A-Za-z0-9_']+)\s*:", mli_bytes.decode("utf-8"), re.M)
     assert set(api_defs) == set(mli_vals)
-    assert len(mli_vals) == 65
-    assert len([op for op in mli_vals if op.endswith("_upstream")]) == 13
+    assert len(mli_vals) == 68
+    assert len([op for op in mli_vals if op.endswith("_upstream")]) == 14
     harness = (DIFF_DIR / "diff_probe_extracted.ml").read_text(encoding="utf-8")
     for op in mli_vals:
         assert f'"{op}"' in harness, f"{op} not listed in the Part E harness"
@@ -219,18 +219,18 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
 
     total_thms = sum(len(_theorems(v)) for v in V_FILES if v != "Extract.v")
     total_lems = sum(len(_lemmas(v)) for v in V_FILES if v != "Extract.v")
-    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 144
-    assert total_lems == rep["lemma_count"] == 57
-    assert rep["total_proved_statements"] == 201
+    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 168
+    assert total_lems == rep["lemma_count"] == 88
+    assert rep["total_proved_statements"] == 256
     assert rep["unexpected_axioms"] == []
-    assert rep["closed_under_global_context_count"] == 120
-    assert rep["stdlib_reals_only_count"] == 19
-    assert rep["stdlib_reals_and_compcert_count"] == 5
+    assert rep["closed_under_global_context_count"] == 137
+    assert rep["stdlib_reals_only_count"] == 25
+    assert rep["stdlib_reals_and_compcert_count"] == 6
     assert all(t.startswith("EacslCompCertBridge.") for t in rep["stdlib_reals_and_compcert_theorems"])
 
-    assert rep["exported_operations_count"] == 65
-    assert rep["verified_operations_count"] == 52
-    assert rep["upstream_operations_count"] == 13
+    assert rep["exported_operations_count"] == 68
+    assert rep["verified_operations_count"] == 54
+    assert rep["upstream_operations_count"] == 14
 
     assert rep["extracted_sha256"]["extracted/eacsl_core_rocq.ml"] == _sha256(EXTRACTED_ML)
     assert rep["extracted_sha256"]["extracted/eacsl_core_rocq.mli"] == _sha256(EXTRACTED_MLI)
@@ -239,7 +239,7 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
     for v in V_FILES:
         assert rep["rocq_loc_by_file"][v] == len((ROCQ_DIR / v).read_text(encoding="utf-8").splitlines())
 
-    assert rep["compcert_bridge"]["bridge_theorem_count"] == len(_theorems(BRIDGE_FILE)) == 31
+    assert rep["compcert_bridge"]["bridge_theorem_count"] == len(_theorems(BRIDGE_FILE)) == 43
     assert rep["compcert_bridge"]["zero_custom_axioms"] is True
 
 
@@ -294,8 +294,8 @@ def test_diff_report_five_parts_passed() -> None:
 
     e = parts["E"]
     assert e["passed"] and e["failures"] == []
-    assert e["ops_exercised"] == e["ops_declared"] == 65
-    assert e["checks"] == 36623
+    assert e["ops_exercised"] == e["ops_declared"] == 68
+    assert e["checks"] == 38124
     assert e["seeded_model_agree"] == e["seeded_cases"] == 1000
     assert len(e["mutants"]) == 4 and all(m["caught"] for m in e["mutants"])
     assert e["live_model_agreement"] and all(x["agrees"] for x in e["live_model_agreement"])
@@ -323,8 +323,44 @@ def test_live_reproducer_headers() -> None:
         assert re.search(r"^// OBSERVED: (pass|fail|ub|ubsan|crash|miscompile)$", txt, re.M), f
 
 
+def test_typed_translation_ast_exists_and_memory_refinement_regressions() -> None:
+    tr_src = _rocq_source("EacslTranslate.v")
+    tr_thms = set(_theorems("EacslTranslate.v"))
+    for sym in ("AMMachine", "AMGmpz", "tr_term_mode", "tr_pred_typed", "rac_exec_typed", "extract_exists_ast"):
+        assert re.search(rf"\b{sym}\b", tr_src), f"missing {sym} in EacslTranslate.v"
+    for thm in (
+        "tr_typed_correct",
+        "tr_term_typed_no_overflow",
+        "rac_typed_sound",
+        "rac_typed_no_ub",
+        "machine_overflow_ub_vs_typed",
+        "extract_exists_ast_equiv",
+        "tr_exists_ast_sound",
+    ):
+        assert thm in tr_thms, f"missing theorem {thm} in EacslTranslate.v"
+
+    br_src = _rocq_source(BRIDGE_FILE)
+    br_thms = set(_theorems(BRIDGE_FILE))
+    for sym in ("blk_refines", "mem_refines", "cop_arith_op", "s_forall_range_loop"):
+        assert re.search(rf"\b{sym}\b", br_src), f"missing {sym} in {BRIDGE_FILE}"
+    for thm in (
+        "bridge_mem_refines_empty",
+        "bridge_mem_refines_queries",
+        "bridge_mem_refines_load_valid",
+        "bridge_mem_refines_alloc",
+        "bridge_mem_refines_free",
+        "bridge_mem_refines_store_load",
+        "bridge_machine_eval_cop_int32",
+        "bridge_machine_eval_cop_int64",
+        "bridge_type_of_term_cop",
+        "bridge_exec_nonempty_quantifier_loop",
+    ):
+        assert thm in br_thms, f"missing theorem {thm} in {BRIDGE_FILE}"
+
+
 def test_markdown_hygiene_and_link_resolution() -> None:
-    for md in (PROTO_ROOT / "README.md", PROTO_ROOT / "TCB_AUDIT.md", PLAN_DOC):
+    md_files = sorted(PROTO_ROOT.rglob("*.md")) + [PLAN_DOC]
+    for md in md_files:
         raw = md.read_bytes()
         assert b"\r" not in raw, f"CR line ending in {md}"
         assert all(b < 128 for b in raw), f"non-ASCII byte in {md}"

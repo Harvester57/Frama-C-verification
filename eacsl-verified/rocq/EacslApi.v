@@ -145,6 +145,10 @@ Definition api_rac_exec (vars ptrs : list Z) (vals : list (Z * Z)) (m : list (Z 
     (p : pred) : Z :=
   outcome_code (rac_exec (state_of vars ptrs vals m) p).
 
+Definition api_rac_exec_typed (vitv ditv : list (Z * Z)) (vars ptrs : list Z)
+    (vals : list (Z * Z)) (m : list (Z * Z * Z * list Z)) (p : pred) : Z :=
+  outcome_code (rac_exec_typed (tenv_of vitv ditv) (state_of vars ptrs vals m) p).
+
 Definition api_rac_exec_regs_upstream (vars ptrs : list Z) (vals : list (Z * Z))
     (m : list (Z * Z * Z * list Z)) (p : pred) : Z :=
   outcome_code (rac_exec_regs_upstream (state_of vars ptrs vals m) p).
@@ -178,6 +182,11 @@ Definition api_rac_exists_conj (vars : list Z) (lo hi : term) (cs : list pred) :
   res_code (eval_cexp (state_of vars [] [] []) [] (tr_exists_conj lo hi cs)).
 Definition api_rac_exists_conj_upstream (vars : list Z) (lo hi : term) (cs : list pred) : Z * Z :=
   res_code (eval_cexp (state_of vars [] [] []) [] (tr_exists_conj_upstream lo hi cs)).
+
+Definition api_rac_exists_ast (vars : list Z) (p : pred) : option (Z * Z) :=
+  option_map (fun e => res_code (eval_cexp (state_of vars [] [] []) [] e)) (tr_exists_ast p).
+Definition api_rac_exists_ast_upstream (vars : list Z) (p : pred) : option (Z * Z) :=
+  option_map (fun e => res_code (eval_cexp (state_of vars [] [] []) [] e)) (tr_exists_ast_upstream p).
 
 (** ------------------------------------------------------------------------- *)
 (** Observation memory                                                        *)
@@ -254,6 +263,25 @@ Proof.
   intros vars ptrs vals m p H; unfold api_rac_exec, api_eval_pred, outcome_code, tri_code in *.
   destruct (rac_exec (state_of vars ptrs vals m) p) eqn:E; try discriminate.
   rewrite (rac_sound _ _ E). reflexivity.
+Qed.
+
+Theorem api_rac_exec_typed_never_ub : forall vitv ditv vars ptrs vals m p,
+  state_typed (tenv_of vitv ditv) (state_of vars ptrs vals m) ->
+  api_rac_exec_typed vitv ditv vars ptrs vals m p <> 2.
+Proof.
+  intros vitv ditv vars ptrs vals m p Hs; unfold api_rac_exec_typed, outcome_code.
+  pose proof (rac_typed_no_ub (tenv_of vitv ditv) (state_of vars ptrs vals m) p Hs) as H.
+  destruct (rac_exec_typed (tenv_of vitv ditv) (state_of vars ptrs vals m) p); [discriminate | discriminate | contradiction].
+Qed.
+
+Theorem api_rac_exec_typed_sound : forall vitv ditv vars ptrs vals m p,
+  state_typed (tenv_of vitv ditv) (state_of vars ptrs vals m) ->
+  api_rac_exec_typed vitv ditv vars ptrs vals m p = 0 ->
+  api_eval_pred vars ptrs vals m p = 1.
+Proof.
+  intros vitv ditv vars ptrs vals m p Hs H; unfold api_rac_exec_typed, api_eval_pred, outcome_code, tri_code in *.
+  destruct (rac_exec_typed (tenv_of vitv ditv) (state_of vars ptrs vals m) p) eqn:E; try discriminate.
+  rewrite (rac_typed_sound _ _ _ Hs E); reflexivity.
 Qed.
 
 Theorem api_rac_initialized_matches_sem : forall m a n,

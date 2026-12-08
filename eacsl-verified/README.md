@@ -16,10 +16,10 @@ Modeled subsystems (upstream paths under `plugins/e-acsl/src/` and `share/e-acsl
 | Item | Result |
 | --- | --- |
 | Rocq gates ([`./rocq/verify.sh`](./rocq/verify.sh)) | 6/6 passed, offline, [`./rocq/rocq_report.json`](./rocq/rocq_report.json) |
-| Proved statements | 201 (144 Theorems + 57 Lemmas), 0 `Admitted` |
-| Assumption audit (every Theorem) | 120 closed, 19 Stdlib.Reals only, 5 Stdlib.Reals + CompCert `Events` parameters (all in the bridge), 0 unexpected axioms |
-| Rocq sources | 9 files, 3,981 lines (largest: [`./rocq/EacslTyping.v`](./rocq/EacslTyping.v), 687) |
-| Extracted OCaml | [`./rocq/extracted/eacsl_core_rocq.ml`](./rocq/extracted/eacsl_core_rocq.ml) (3,624 lines) and `.mli` (965 lines); 65 `api_*` operations (52 verified + 13 `_upstream`) |
+| Proved statements | 256 (168 Theorems + 88 Lemmas), 0 `Admitted` |
+| Assumption audit (every Theorem) | 137 closed, 25 Stdlib.Reals only, 6 Stdlib.Reals + CompCert `Events` parameters (all in the bridge), 0 unexpected axioms |
+| Rocq sources | 9 files, 5,261 lines (largest: [`./rocq/EacslTranslate.v`](./rocq/EacslTranslate.v), 1,195) |
+| Extracted OCaml | [`./rocq/extracted/eacsl_core_rocq.ml`](./rocq/extracted/eacsl_core_rocq.ml) (3,965 lines) and `.mli` (1,023 lines); 68 `api_*` operations (54 verified + 14 `_upstream`) |
 | Differential campaign ([`./diff/run_diff.sh`](./diff/run_diff.sh)) | 5/5 parts passed, offline, [`./diff/diff_report.json`](./diff/diff_report.json) |
 | Live defects | 10 confirmed, issues #182 to #191 |
 
@@ -29,7 +29,7 @@ Differential parts:
 - Part B: 18 live defect reproducers and 10 controls in [`./diff/live/`](./diff/live/), each built with `e-acsl-gcc` and run; 18/18 reproduce the defect, 10/10 controls match the ACSL ground truth.
 - Part C: 40 seeded programs with 1,000 non-blocking `check` annotations (520 true, 480 false); 1,000/1,000 live outcomes agree with the exact Python truth and with the extracted `api_eval_pred` (three-way). This part found defect #191.
 - Part D: a module loaded into live Frama-C compares the kernel's `Floating_point.pretty` with `api_print_g12` (2,009/2,009 agree; 1,939 of the printed constants do not read back to the same double) and `Ival.c_rem` with `api_rem_type_upstream` (1,502/1,502 agree, 109 cases where upstream types `MIN % -1` in `int`); 13/13 structural signatures of the defects in the generated C and runtime sources.
-- Part E: [`./diff/diff_probe_extracted.ml`](./diff/diff_probe_extracted.ml) runs 36,623 checks over all 65 operations (oracle records, every `_upstream` model on its live reproducer and control, randomized interval / typing / RAC / memory / float sweeps, the 1,000 Part C cases); 4/4 intentional mutants caught.
+- Part E: [`./diff/diff_probe_extracted.ml`](./diff/diff_probe_extracted.ml) runs 38,124 checks over all 68 operations (oracle records, every `_upstream` model on its live reproducer and control, randomized interval / typing / typed RAC / memory / float sweeps, the 1,000 Part C cases); 4/4 intentional mutants caught.
 
 ## File Index
 
@@ -38,12 +38,12 @@ Differential parts:
 | [`./rocq/EacslTypes.v`](./rocq/EacslTypes.v) | ACSL fragment (terms, predicates, memory predicates), number kinds, observation memory, 3-valued semantics |
 | [`./rocq/EacslTyping.v`](./rocq/EacslTyping.v) | Interval inference (`interval_of_term_sound`), type selection (`type_of_term_no_overflow`, C99 6.5.5p6 division overflow), operand typing of quantifier guards / range sizes / `(real)` / `%` |
 | [`./rocq/EacslMemory.v`](./rocq/EacslMemory.v) | Runtime queries versus ACSL semantics, block operations, base / offset / length, freeable, separated, relevance slicing, temporal timestamps, shadow accesses |
-| [`./rocq/EacslTranslate.v`](./rocq/EacslTranslate.v) | Instrumented IR, verified translation (`rac_sound`, `rac_complete`, `rac_no_false_alarm`, `rac_no_ub`, `rac_regs_no_ub`), upstream translation models |
+| [`./rocq/EacslTranslate.v`](./rocq/EacslTranslate.v) | Typed machine-width vs. GMP instrumented IR (`tr_typed_correct`, `tr_term_typed_no_overflow`, `rac_typed_sound`, `rac_sound`, `rac_complete`, `rac_no_false_alarm`, `rac_no_ub`, `rac_regs_no_ub`), AST `\exists` guard extraction (`extract_exists_ast`, `tr_exists_ast_sound`), upstream translation models |
 | [`./rocq/EacslFloat.v`](./rocq/EacslFloat.v) | `bf_to_Q_exact`, real comparisons, signed zero, NaN, truncation, `%.12g` literal model |
-| [`./rocq/EacslApi.v`](./rocq/EacslApi.v) | 65 flat extractable operations |
-| [`./rocq/EacslCompCertBridge.v`](./rocq/EacslCompCertBridge.v) | Bridges to CompCert `Integers`, `Floats`, `Memory`, `Cop`, `Clight`, `ClightBigstep` |
+| [`./rocq/EacslApi.v`](./rocq/EacslApi.v) | 68 flat extractable operations |
+| [`./rocq/EacslCompCertBridge.v`](./rocq/EacslCompCertBridge.v) | Bridges to CompCert `Integers` (32-bit and 64-bit), `Floats`, `Memory` (`mem_refines` across `alloc`/`free`/`store`/`load`), `Cop` (`machine_eval` / `type_of_term`), `Clight`, `ClightBigstep` (empty and non-empty quantifier loops) |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | `WITNESS` catalogue, `refute_buggy_*` / `fixed_*_satisfies_spec` pairs and companions |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for all 144 Theorems, extraction |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for all 168 Theorems, extraction |
 | [`./diff/diff_driver.py`](./diff/diff_driver.py), [`./diff/seeded_snippets.py`](./diff/seeded_snippets.py), [`./diff/diff_probe_upstream.ml`](./diff/diff_probe_upstream.ml) | Differential driver, Part C generator, Part D probe |
 | [`./tests/test_eacsl_verified.py`](./tests/test_eacsl_verified.py) | Host QA suite |
 | [`./TCB_AUDIT.md`](./TCB_AUDIT.md) | Trusted computing base and modeling caveats |

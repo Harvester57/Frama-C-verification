@@ -1303,14 +1303,19 @@ type memkind =
 | MInit
 | MInitUpstream
 
+type arith_mode =
+| AMMachine of Zarith_shim.z * bool
+| AMGmpz
+
 type cexp =
 | EConst of Zarith_shim.z
 | EVar of int
 | EBound of int
 | EPtr of int
 | ELoad of cexp * Zarith_shim.z
-| ENeg of cexp
-| EBin of binop * cexp * cexp
+| EMCast of Zarith_shim.z * bool * cexp
+| ENeg of arith_mode * cexp
+| EBin of arith_mode * binop * cexp * cexp
 | ECmp of rel * cexp * cexp
 | ENot of cexp
 | EAndThen of cexp * cexp
@@ -1342,6 +1347,13 @@ let truthy v =
   then Zarith_shim.z_zero
   else Zarith_shim.z_one
 
+(** val eval_machine_val : Zarith_shim.z -> bool -> Zarith_shim.z -> res **)
+
+let eval_machine_val bits signed v =
+  if (&&) signed (negb (in_cint bits true v))
+  then RUB
+  else RVal (wrap bits signed v)
+
 (** val mem_query :
     memkind -> mem -> Zarith_shim.z -> Zarith_shim.z -> bool **)
 
@@ -1369,18 +1381,33 @@ let rec eval_cexp s env = function
      then RVal (s.st_load ad esz)
      else RUB
    | x -> x)
-| ENeg e1 ->
+| EMCast (bits, signed, e1) ->
   (match eval_cexp s env e1 with
-   | RVal v -> RVal (Zarith_shim.z_opp v)
+   | RVal v -> eval_machine_val bits signed v
    | x -> x)
-| EBin (op, e1, e2) ->
+| ENeg (am, e1) ->
+  (match eval_cexp s env e1 with
+   | RVal v ->
+     (match am with
+      | AMMachine (bits, sg) -> eval_machine_val bits sg (Zarith_shim.z_opp v)
+      | AMGmpz -> RVal (Zarith_shim.z_opp v))
+   | x -> x)
+| EBin (am, op, e1, e2) ->
   (match eval_cexp s env e1 with
    | RVal a ->
      (match eval_cexp s env e2 with
       | RVal b ->
-        (match eval_binop op a b with
-         | Some v -> RVal v
-         | None -> RUB)
+        (match am with
+         | AMMachine (bits, sg) ->
+           if c_div_overflow bits sg op a b
+           then RUB
+           else (match eval_binop op a b with
+                 | Some v -> eval_machine_val bits sg v
+                 | None -> RUB)
+         | AMGmpz ->
+           (match eval_binop op a b with
+            | Some v -> RVal v
+            | None -> RUB))
       | x -> x)
    | x -> x)
 | ECmp (r, e1, e2) ->
@@ -1487,23 +1514,23 @@ let rec eval_cexp s env = function
               | RVal _ -> RUB
               | x -> x)
 
-(** val binop_guard : binop -> cexp -> cexp -> cexp **)
+(** val binop_guard : arith_mode -> binop -> cexp -> cexp -> cexp **)
 
-let binop_guard op e1 e2 =
+let binop_guard am op e1 e2 =
   match op with
   | ODiv ->
-    EGuard ((ECmp (RNe, e2, (EConst Zarith_shim.z_zero))), (EBin (op, e1,
+    EGuard ((ECmp (RNe, e2, (EConst Zarith_shim.z_zero))), (EBin (am, op, e1,
       e2)))
   | OMod ->
-    EGuard ((ECmp (RNe, e2, (EConst Zarith_shim.z_zero))), (EBin (op, e1,
+    EGuard ((ECmp (RNe, e2, (EConst Zarith_shim.z_zero))), (EBin (am, op, e1,
       e2)))
   | OShl ->
-    EGuard ((ECmp (RGe, e2, (EConst Zarith_shim.z_zero))), (EBin (op, e1,
+    EGuard ((ECmp (RGe, e2, (EConst Zarith_shim.z_zero))), (EBin (am, op, e1,
       e2)))
   | OShr ->
-    EGuard ((ECmp (RGe, e2, (EConst Zarith_shim.z_zero))), (EBin (op, e1,
+    EGuard ((ECmp (RGe, e2, (EConst Zarith_shim.z_zero))), (EBin (am, op, e1,
       e2)))
-  | _ -> EBin (op, e1, e2)
+  | _ -> EBin (am, op, e1, e2)
 
 (** val deref_guard : int -> Zarith_shim.z -> cexp **)
 
@@ -1518,8 +1545,8 @@ let rec tr_term = function
 | TInt z0 -> EConst z0
 | TVar x -> EVar x
 | TBound i -> EBound i
-| TNeg t1 -> ENeg (tr_term t1)
-| TBin (op, t1, t2) -> binop_guard op (tr_term t1) (tr_term t2)
+| TNeg t1 -> ENeg (AMGmpz, (tr_term t1))
+| TBin (op, t1, t2) -> binop_guard AMGmpz op (tr_term t1) (tr_term t2)
 | TDeref (x, esz) -> EGuard ((deref_guard x esz), (ELoad ((EPtr x), esz)))
 | TIf (c, t1, t2) -> ECond ((tr_pred c), (tr_term t1), (tr_term t2))
 | TLet (t1, t2) -> ELet ((tr_term t1), (tr_term t2))
@@ -1607,6 +1634,115 @@ let rac p =
 
 let rac_exec s p =
   let (regs, e) = rac p in run_check s regs e
+
+(** val arith_mode_of : cty -> arith_mode **)
+
+let arith_mode_of = function
+| CInt (bits, signed) -> AMMachine (bits, signed)
+| _ -> AMGmpz
+
+(** val tr_term_mode : tenv -> itv list -> arith_mode -> term -> cexp **)
+
+let rec tr_term_mode te benv am t =
+  let sub_mode = fun t' ->
+    match am with
+    | AMMachine (bits, signed) -> AMMachine (bits, signed)
+    | AMGmpz -> arith_mode_of (type_of_term te benv t')
+  in
+  (match t with
+   | TInt z0 ->
+     (match am with
+      | AMMachine (b, s) -> EMCast (b, s, (EConst z0))
+      | AMGmpz -> EConst z0)
+   | TVar x ->
+     (match am with
+      | AMMachine (b, s) -> EMCast (b, s, (EVar x))
+      | AMGmpz -> EVar x)
+   | TBound i ->
+     (match am with
+      | AMMachine (b, s) -> EMCast (b, s, (EBound i))
+      | AMGmpz -> EBound i)
+   | TNeg t1 -> ENeg (am, (tr_term_mode te benv (sub_mode t1) t1))
+   | TBin (op, t1, t2) ->
+     binop_guard am op (tr_term_mode te benv (sub_mode t1) t1)
+       (tr_term_mode te benv (sub_mode t2) t2)
+   | TDeref (x, esz) ->
+     let ld = ELoad ((EPtr x), esz) in
+     EGuard ((deref_guard x esz),
+     (match am with
+      | AMMachine (b, s) -> EMCast (b, s, ld)
+      | AMGmpz -> ld))
+   | TIf (c, t1, t2) ->
+     ECond ((tr_pred_typed te benv c),
+       (tr_term_mode te benv (sub_mode t1) t1),
+       (tr_term_mode te benv (sub_mode t2) t2))
+   | TLet (t1, t2) ->
+     let e1 = tr_term_mode te benv (sub_mode t1) t1 in
+     (match interval_of_term te benv t1 with
+      | Some i1 ->
+        let m2 =
+          match am with
+          | AMMachine (b, s) -> AMMachine (b, s)
+          | AMGmpz -> arith_mode_of (type_of_term te (i1 :: benv) t2)
+        in
+        ELet (e1, (tr_term_mode te (i1 :: benv) m2 t2))
+      | None -> ELet (e1, (tr_term t2))))
+
+(** val tr_pred_typed : tenv -> itv list -> pred -> cexp **)
+
+and tr_pred_typed te benv p =
+  let tr_t = fun t ->
+    tr_term_mode te benv (arith_mode_of (type_of_term te benv t)) t
+  in
+  (match p with
+   | PTrue -> EConst Zarith_shim.z_one
+   | PFalse -> EConst Zarith_shim.z_zero
+   | PRel (r, t1, t2) -> ECmp (r, (tr_t t1), (tr_t t2))
+   | PNot p1 -> ENot (tr_pred_typed te benv p1)
+   | PAnd (p1, p2) ->
+     EAndThen ((tr_pred_typed te benv p1), (tr_pred_typed te benv p2))
+   | POr (p1, p2) ->
+     EOrElse ((tr_pred_typed te benv p1), (tr_pred_typed te benv p2))
+   | PImpl (p1, p2) ->
+     EOrElse ((ENot (tr_pred_typed te benv p1)), (tr_pred_typed te benv p2))
+   | PForall (lo, hi, body) ->
+     let ebody =
+       match interval_of_term te benv lo with
+       | Some il ->
+         (match interval_of_term te benv hi with
+          | Some ih ->
+            tr_pred_typed te ({ ilo = il.ilo; ihi = ih.ihi } :: benv) body
+          | None -> tr_pred body)
+       | None -> tr_pred body
+     in
+     EForall ((tr_t lo), (tr_t hi), ebody)
+   | PExists (lo, hi, body) ->
+     let ebody =
+       match interval_of_term te benv lo with
+       | Some il ->
+         (match interval_of_term te benv hi with
+          | Some ih ->
+            tr_pred_typed te ({ ilo = il.ilo; ihi = ih.ihi } :: benv) body
+          | None -> tr_pred body)
+       | None -> tr_pred body
+     in
+     EExists ((tr_t lo), (tr_t hi), ebody)
+   | PValid (x, esz, lo, hi) -> EMem (MValid, x, esz, (tr_t lo), (tr_t hi))
+   | PValidRead (x, esz, lo, hi) ->
+     EMem (MValidRead, x, esz, (tr_t lo), (tr_t hi))
+   | PInitialized (x, esz, lo, hi) ->
+     EMem (MInit, x, esz, (tr_t lo), (tr_t hi))
+   | PSeparated (x, esz1, y, esz2) -> ESep (x, esz1, y, esz2))
+
+(** val rac_typed : tenv -> pred -> cexp list * cexp **)
+
+let rac_typed te p =
+  ((regs_pred p), (tr_pred_typed te [] p))
+
+(** val rac_exec_typed : tenv -> state -> pred -> outcome **)
+
+let rac_exec_typed te s p =
+  let (regs, e) = rac_typed te p in run_check s regs e
 
 (** val regs_term_upstream : bool -> term -> cexp list **)
 
@@ -1772,6 +1908,175 @@ let gmp_init_verified lk ty =
      | _ -> Some c)
   | x -> Some x
 
+(** val term_no_bound : term -> bool **)
+
+let rec term_no_bound = function
+| TBound _ -> false
+| TNeg t1 -> term_no_bound t1
+| TBin (_, t1, t2) -> (&&) (term_no_bound t1) (term_no_bound t2)
+| TIf (c, t1, t2) ->
+  (&&) ((&&) (pred_no_bound c) (term_no_bound t1)) (term_no_bound t2)
+| TLet (_, _) -> false
+| _ -> true
+
+(** val pred_no_bound : pred -> bool **)
+
+and pred_no_bound = function
+| PRel (_, t1, t2) -> (&&) (term_no_bound t1) (term_no_bound t2)
+| PNot p1 -> pred_no_bound p1
+| PAnd (p1, p2) -> (&&) (pred_no_bound p1) (pred_no_bound p2)
+| POr (p1, p2) -> (&&) (pred_no_bound p1) (pred_no_bound p2)
+| PImpl (p1, p2) -> (&&) (pred_no_bound p1) (pred_no_bound p2)
+| PForall (_, _, _) -> false
+| PExists (_, _, _) -> false
+| PValid (_, _, lo, hi) -> (&&) (term_no_bound lo) (term_no_bound hi)
+| PValidRead (_, _, lo, hi) -> (&&) (term_no_bound lo) (term_no_bound hi)
+| PInitialized (_, _, lo, hi) -> (&&) (term_no_bound lo) (term_no_bound hi)
+| _ -> true
+
+(** val conjoin_opt : pred option -> pred option -> pred option **)
+
+let conjoin_opt g1 g2 =
+  match g1 with
+  | Some p1 -> (match g2 with
+                | Some p2 -> Some (PAnd (p1, p2))
+                | None -> g1)
+  | None -> g2
+
+(** val as_lo_bound : pred -> term option **)
+
+let as_lo_bound = function
+| PRel (r, t, t0) ->
+  (match r with
+   | RLe ->
+     (match t0 with
+      | TBound i ->
+        ((fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+           (fun _ -> if term_no_bound t then Some t else None)
+           (fun _ -> None)
+           i)
+      | _ -> None)
+   | RGe ->
+     (match t with
+      | TBound i ->
+        ((fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+           (fun _ -> if term_no_bound t0 then Some t0 else None)
+           (fun _ -> None)
+           i)
+      | _ -> None)
+   | _ -> None)
+| _ -> None
+
+(** val as_hi_bound : pred -> term option **)
+
+let as_hi_bound = function
+| PRel (r, t, t0) ->
+  (match r with
+   | RLe ->
+     (match t with
+      | TBound i ->
+        ((fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+           (fun _ -> if term_no_bound t0 then Some t0 else None)
+           (fun _ -> None)
+           i)
+      | _ -> None)
+   | RGe ->
+     (match t0 with
+      | TBound i ->
+        ((fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+           (fun _ -> if term_no_bound t then Some t else None)
+           (fun _ -> None)
+           i)
+      | _ -> None)
+   | _ -> None)
+| _ -> None
+
+(** val extract_exists_leaf :
+    bool -> term option -> term option -> pred option -> pred -> (term
+    option * term option) * pred option **)
+
+let extract_exists_leaf keep_prev lo hi og p =
+  match lo with
+  | Some _ ->
+    (match hi with
+     | Some _ ->
+       ((lo, hi), (if keep_prev then conjoin_opt og (Some p) else Some p))
+     | None ->
+       (match as_hi_bound p with
+        | Some t -> ((lo, (Some t)), og)
+        | None ->
+          ((lo, hi), (if keep_prev then conjoin_opt og (Some p) else Some p))))
+  | None ->
+    (match as_lo_bound p with
+     | Some t -> (((Some t), hi), og)
+     | None ->
+       (match hi with
+        | Some _ ->
+          ((lo, hi), (if keep_prev then conjoin_opt og (Some p) else Some p))
+        | None ->
+          (match as_hi_bound p with
+           | Some t -> ((lo, (Some t)), og)
+           | None ->
+             ((lo, hi),
+               (if keep_prev then conjoin_opt og (Some p) else Some p)))))
+
+(** val extract_exists_go :
+    bool -> term option -> term option -> pred option -> pred -> (term
+    option * term option) * pred option **)
+
+let rec extract_exists_go keep_prev lo hi og p = match p with
+| PAnd (p1, p2) ->
+  let (p0, g1) = extract_exists_go keep_prev lo hi og p1 in
+  let (lo1, hi1) = p0 in extract_exists_go keep_prev lo1 hi1 g1 p2
+| _ -> extract_exists_leaf keep_prev lo hi og p
+
+(** val extract_exists_ast : pred -> ((term * term) * pred) option **)
+
+let extract_exists_ast p =
+  let (p0, og) = extract_exists_go true None None None p in
+  let (o, o0) = p0 in
+  (match o with
+   | Some lo ->
+     (match o0 with
+      | Some hi ->
+        Some ((lo, hi), (match og with
+                         | Some g -> g
+                         | None -> PTrue))
+      | None -> None)
+   | None -> None)
+
+(** val extract_exists_ast_upstream :
+    pred -> ((term * term) * pred) option **)
+
+let extract_exists_ast_upstream p =
+  let (p0, og) = extract_exists_go false None None None p in
+  let (o, o0) = p0 in
+  (match o with
+   | Some lo ->
+     (match o0 with
+      | Some hi ->
+        Some ((lo, hi), (match og with
+                         | Some g -> g
+                         | None -> PTrue))
+      | None -> None)
+   | None -> None)
+
+(** val tr_exists_ast : pred -> cexp option **)
+
+let tr_exists_ast p =
+  option_map (fun pat ->
+    let (y, g) = pat in
+    let (lo, hi) = y in EExists ((tr_term lo), (tr_term hi), (tr_pred g)))
+    (extract_exists_ast p)
+
+(** val tr_exists_ast_upstream : pred -> cexp option **)
+
+let tr_exists_ast_upstream p =
+  option_map (fun pat ->
+    let (y, g) = pat in
+    let (lo, hi) = y in EExists ((tr_term lo), (tr_term hi), (tr_pred g)))
+    (extract_exists_ast_upstream p)
+
 (** val conj_left : pred -> pred list -> pred **)
 
 let rec conj_left acc = function
@@ -1783,6 +2088,12 @@ let rec conj_left acc = function
 let exists_body = function
 | [] -> PTrue
 | c :: cs' -> conj_left c cs'
+
+(** val exists_ast_of : term -> term -> pred list -> pred **)
+
+let exists_ast_of lo hi cs =
+  PAnd ((PAnd ((PRel (RLe, lo, (TBound 0))), (PRel (RLe, (TBound 0), hi)))),
+    (exists_body cs))
 
 (** val exists_goal : pred list -> pred **)
 
@@ -1797,12 +2108,17 @@ let exists_goal_upstream cs =
 (** val tr_exists_conj : term -> term -> pred list -> cexp **)
 
 let tr_exists_conj lo hi cs =
-  EExists ((tr_term lo), (tr_term hi), (tr_pred (exists_goal cs)))
+  match tr_exists_ast (exists_ast_of lo hi cs) with
+  | Some e -> e
+  | None -> EExists ((tr_term lo), (tr_term hi), (tr_pred (exists_goal cs)))
 
 (** val tr_exists_conj_upstream : term -> term -> pred list -> cexp **)
 
 let tr_exists_conj_upstream lo hi cs =
-  EExists ((tr_term lo), (tr_term hi), (tr_pred (exists_goal_upstream cs)))
+  match tr_exists_ast_upstream (exists_ast_of lo hi cs) with
+  | Some e -> e
+  | None ->
+    EExists ((tr_term lo), (tr_term hi), (tr_pred (exists_goal_upstream cs)))
 
 type q = { qnum : Zarith_shim.z; qden : Zarith_shim.z }
 
@@ -3310,6 +3626,17 @@ let api_eval_pred vars ptrs vals m p =
 let api_rac_exec vars ptrs vals m p =
   outcome_code (rac_exec (state_of vars ptrs vals m) p)
 
+(** val api_rac_exec_typed :
+    (Zarith_shim.z * Zarith_shim.z) list -> (Zarith_shim.z * Zarith_shim.z)
+    list -> Zarith_shim.z list -> Zarith_shim.z list ->
+    (Zarith_shim.z * Zarith_shim.z) list ->
+    (((Zarith_shim.z * Zarith_shim.z) * Zarith_shim.z) * Zarith_shim.z list)
+    list -> pred -> Zarith_shim.z **)
+
+let api_rac_exec_typed vitv ditv vars ptrs vals m p =
+  outcome_code
+    (rac_exec_typed (tenv_of vitv ditv) (state_of vars ptrs vals m) p)
+
 (** val api_rac_exec_regs_upstream :
     Zarith_shim.z list -> Zarith_shim.z list ->
     (Zarith_shim.z * Zarith_shim.z) list ->
@@ -3395,6 +3722,20 @@ let api_rac_exists_conj vars lo hi cs =
 let api_rac_exists_conj_upstream vars lo hi cs =
   res_code
     (eval_cexp (state_of vars [] [] []) [] (tr_exists_conj_upstream lo hi cs))
+
+(** val api_rac_exists_ast :
+    Zarith_shim.z list -> pred -> (Zarith_shim.z * Zarith_shim.z) option **)
+
+let api_rac_exists_ast vars p =
+  option_map (fun e -> res_code (eval_cexp (state_of vars [] [] []) [] e))
+    (tr_exists_ast p)
+
+(** val api_rac_exists_ast_upstream :
+    Zarith_shim.z list -> pred -> (Zarith_shim.z * Zarith_shim.z) option **)
+
+let api_rac_exists_ast_upstream vars p =
+  option_map (fun e -> res_code (eval_cexp (state_of vars [] [] []) [] e))
+    (tr_exists_ast_upstream p)
 
 (** val api_sem_valid :
     (((Zarith_shim.z * Zarith_shim.z) * Zarith_shim.z) * Zarith_shim.z list)
