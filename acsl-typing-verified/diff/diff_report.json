@@ -1,0 +1,567 @@
+{
+  "tool": "frama-c kernel ACSL typer (Logic_typing, Logic_utils, Logic_const) with -wp, -eva, -print",
+  "framac_version": "35.0~~dev (Bromine)",
+  "framac_source_commit": "438c6df4c2, VERSION 35~dev",
+  "image": "framac-dropin-src:local",
+  "network": "none",
+  "seed": 42,
+  "extracted_sha256": {
+    "acsl_typing_core_rocq.ml": "1335c0b3aaa14ec6827bb6a2bcc40e9fc4e58f42f1c2cf65b8c318ba50da4008",
+    "acsl_typing_core_rocq.mli": "c7a770ee0e291e9fe2412d7da1fdf808565041f8c0e4051182a1418a59116c75"
+  },
+  "status": "passed",
+  "parts_passed": 5,
+  "parts": {
+    "A": {
+      "passed": true,
+      "description": "C99 oracle (c99_acsl_oracle.c) gcc/clang x -O0/-O2 byte-identical, gcc ASan+UBSan clean",
+      "oracle_lines": 4157,
+      "oracle_kinds": {
+        "CAST_BOOL": 601,
+        "DBITS": 16,
+        "DIV": 1458,
+        "DNE": 16,
+        "FBITS": 16,
+        "FDEQ": 16,
+        "WRAP": 1985,
+        "XOR": 49
+      }
+    },
+    "B": {
+      "passed": true,
+      "description": "live Frama-C reproducers and controls (diff/live/manifest.json), C99 exec witnesses",
+      "defects": 7
+    },
+    "C": {
+      "passed": true,
+      "description": "seeded ACSL assertions: gcc ASan+UBSan ground truth vs extracted model vs live frama-c -wp/-print",
+      "programs": 40,
+      "true_assertions": 16,
+      "false_assertions": 24,
+      "model_matches_c": 40,
+      "sanitizers_clean": 40,
+      "live_ran": 40,
+      "live_proved": 26,
+      "live_agrees_with_c": 30,
+      "soundness_disagreements": 10,
+      "explained_disagreements": {
+        "bug_pxor_true": 6,
+        "bug_numeric_coerce_bool_cast": 4
+      },
+      "unexplained_soundness_disagreements": 0,
+      "live_incomplete": 0,
+      "live_verdict_equals_upstream_model": 40,
+      "disagreements": [
+        {
+          "name": "prog_00",
+          "assertion": "(((7 / (-7)) == (-1)) ^^ \\true)",
+          "printed": "\\true",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "bug_pxor_true"
+          ]
+        },
+        {
+          "name": "prog_01",
+          "assertion": "(((_Bool)200 == 200) && (((unsigned char)2 + 1) == 3))",
+          "printed": "200 == 200 && 2 + 1 == 3",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "bug_numeric_coerce_bool_cast"
+          ]
+        },
+        {
+          "name": "prog_10",
+          "assertion": "(\\true ^^ (((_Bool)((unsigned char)200) <= (_Bool)(-4)) ^^ ((((-8) - (-2)) % (-2)) == ((-17) / 3))))",
+          "printed": "\\true",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "bug_pxor_true"
+          ]
+        },
+        {
+          "name": "prog_15",
+          "assertion": "(\\true ^^ (((((-9) % 4) - 1) != ((-5) % 2)) || ((-18) != (unsigned char)3)))",
+          "printed": "\\true",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "bug_pxor_true"
+          ]
+        },
+        {
+          "name": "prog_16",
+          "assertion": "(((_Bool)100 == 100) && ((-3) == (-3)))",
+          "printed": "100 == 100 && -3 == -3",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "bug_numeric_coerce_bool_cast"
+          ]
+        },
+        {
+          "name": "prog_20",
+          "assertion": "(\\true ^^ ((((8 * (-16)) % 2) < 1) && ((-11) >= (-11))))",
+          "printed": "\\true",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "bug_pxor_true"
+          ]
+        },
+        {
+          "name": "prog_21",
+          "assertion": "((_Bool)100 == 100)",
+          "printed": "100 == 100",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "bug_numeric_coerce_bool_cast"
+          ]
+        },
+        {
+          "name": "prog_25",
+          "assertion": "(\\true ^^ (((17 + 20) / (-2)) >= (-18)))",
+          "printed": "\\true",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "bug_pxor_true"
+          ]
+        },
+        {
+          "name": "prog_30",
+          "assertion": "(((((10 % (-5)) - (16 + 20)) != (short)(-15)) ^^ (((8 / 5) % 2) == (16 * 19))) ^^ \\true)",
+          "printed": "\\true",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "bug_pxor_true"
+          ]
+        },
+        {
+          "name": "prog_31",
+          "assertion": "((_Bool)3 == 3)",
+          "printed": "3 == 3",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "bug_numeric_coerce_bool_cast"
+          ]
+        }
+      ]
+    },
+    "D": {
+      "description": "in-process probe of the live kernel (Logic_const connectives, constFoldTermToInt, numeric_coerce, is_same_behavior) vs the model's _upstream and verified operations",
+      "passed": true,
+      "connectives": {
+        "cases": 155,
+        "live_equals_upstream_model": 155,
+        "defect_cases": 6,
+        "verified_differs_exactly_on_defects": true,
+        "defect_examples": [
+          "xor/T/np",
+          "xor/T/p",
+          "xor/T/q",
+          "xor/np/T",
+          "xor/p/T",
+          "xor/q/T"
+        ]
+      },
+      "fold": {
+        "cases": 850,
+        "live_equals_upstream_model": 850,
+        "defect_cases": 182,
+        "verified_differs_exactly_on_defects": true,
+        "defect_examples": [
+          "FOLD B div K -12 K -5",
+          "FOLD B mod K -12 K -5",
+          "FOLD B div K -12 K 0",
+          "FOLD B div K -12 K 5",
+          "FOLD B mod K -12 K 5",
+          "FOLD B div K -11 K -5"
+        ],
+        "crash_cases": 39,
+        "wrong_value_cases": 143
+      },
+      "coerce": {
+        "cases": 100,
+        "live_equals_upstream_model": 100,
+        "defect_cases": 13,
+        "verified_differs_exactly_on_defects": true,
+        "defect_examples": [
+          "COERCE CI bool 2",
+          "COERCE CI bool 127",
+          "COERCE CI bool 128",
+          "COERCE CI bool 255",
+          "COERCE CF double 1 -1",
+          "COERCE CF double 3 -1"
+        ],
+        "bool_cast_defects": 4,
+        "inexact_literal_defects": 9
+      },
+      "same_behavior": {
+        "cases": 11,
+        "live_equals_upstream_model": 11,
+        "defect_cases": 6,
+        "verified_differs_exactly_on_defects": true,
+        "defect_examples": [
+          "SAME B 0 1 W- A- B 0 1 W- F7",
+          "SAME B 0 1 W- F7 B 0 1 W- A-",
+          "SAME B 0 1 W- A- B 0 1 W- L7",
+          "SAME B 0 1 W- F7 B 0 1 W- F8",
+          "SAME B 0 1 W- F7 B 0 1 W- L7",
+          "SAME B 0 2 WA F7 B 0 2 WA A-"
+        ]
+      },
+      "defects_reproduced_in_process": {
+        "bug_pxor_true": 6,
+        "bug_constfold_div_mod_euclid": 182,
+        "bug_numeric_coerce_bool_cast": 4,
+        "bug_numeric_coerce_inexact_literal": 9,
+        "bug_same_behavior_allocation": 6
+      },
+      "failures": []
+    },
+    "E": {
+      "passed": true,
+      "description": "extracted Acsl_typing_core_rocq harness: oracle replay, witnesses, sweeps, mutants, coverage",
+      "oracle_lines": 4157,
+      "oracle_disagreements": 0,
+      "witnesses": {
+        "bug_numeric_coerce_inexact_literal": true,
+        "bug_pxor_true": true,
+        "bug_constfold_div_mod_euclid": true,
+        "bug_same_behavior_allocation": true,
+        "bug_numeric_coerce_bool_cast": true,
+        "bug_inductive_positivity_ite_xor": true,
+        "bug_ptr_minus_incompatible": true,
+        "design_implicit_int_sign": true
+      },
+      "sweep_checks": 104862,
+      "sweeps": {
+        "wrap": {
+          "checks": 4000,
+          "refuted": 0
+        },
+        "pand": {
+          "checks": 4000,
+          "refuted": 0
+        },
+        "por": {
+          "checks": 4000,
+          "refuted": 0
+        },
+        "pxor": {
+          "checks": 4000,
+          "refuted": 0
+        },
+        "pxor_upstream": {
+          "checks": 4000,
+          "refuted": 174
+        },
+        "pimplies": {
+          "checks": 4000,
+          "refuted": 0
+        },
+        "piff": {
+          "checks": 4000,
+          "refuted": 0
+        },
+        "pif": {
+          "checks": 4000,
+          "refuted": 0
+        },
+        "pnot": {
+          "checks": 4000,
+          "refuted": 0
+        },
+        "pforall_pexists": {
+          "checks": 4000,
+          "refuted": 0
+        },
+        "teval_peval": {
+          "checks": 4000,
+          "refuted": 0
+        },
+        "fold": {
+          "checks": 2555,
+          "refuted": 0
+        },
+        "fold_upstream": {
+          "checks": 2651,
+          "refuted": 129
+        },
+        "numeric_coerce": {
+          "checks": 4000,
+          "refuted": 0
+        },
+        "numeric_coerce_upstream": {
+          "checks": 4000,
+          "refuted": 160
+        },
+        "is_same_behavior": {
+          "checks": 4000,
+          "refuted": 0
+        },
+        "is_same_behavior_upstream": {
+          "checks": 4000,
+          "refuted": 664
+        },
+        "merge_behavior": {
+          "checks": 3445,
+          "refuted": 0
+        },
+        "merge_behavior_upstream": {
+          "checks": 3723,
+          "refuted": 413
+        },
+        "merge_allocation": {
+          "checks": 2583,
+          "refuted": 0
+        },
+        "check_def": {
+          "checks": 653,
+          "refuted": 0
+        },
+        "check_def_upstream": {
+          "checks": 626,
+          "refuted": 52
+        },
+        "check_def_reimpl": {
+          "checks": 4000,
+          "refuted": 0
+        },
+        "implicit_int": {
+          "checks": 1121,
+          "refuted": 0
+        },
+        "implicit_int_upstream": {
+          "checks": 1439,
+          "refuted": 371
+        },
+        "type_ptr_sub": {
+          "checks": 706,
+          "refuted": 0
+        },
+        "type_ptr_sub_upstream": {
+          "checks": 1332,
+          "refuted": 626
+        },
+        "unify": {
+          "checks": 4000,
+          "refuted": 0
+        },
+        "arith_binop_type": {
+          "checks": 4000,
+          "refuted": 0
+        },
+        "elab_run_cast": {
+          "checks": 4000,
+          "refuted": 0
+        },
+        "lookup": {
+          "checks": 4000,
+          "refuted": 0
+        },
+        "psubst": {
+          "checks": 4000,
+          "refuted": 0
+        },
+        "labels": {
+          "checks": 28,
+          "refuted": 0
+        }
+      },
+      "mutants": {
+        "fold_euclidean_division": true,
+        "pxor_upstream_as_verified": true,
+        "fits_in_int_bool_255": true,
+        "exact_float_without_value_check": true,
+        "check_def_if_condition_not_both": true,
+        "is_same_behavior_without_allocation": true,
+        "ptr_sub_without_compatibility": true,
+        "wrap_off_by_one": true,
+        "implicit_int_size_rule": true,
+        "unify_drop_binding": true
+      },
+      "mutants_caught": 10,
+      "mutants_total": 10,
+      "exported_ops_covered": 47,
+      "exported_ops_total": 47,
+      "uncovered_ops": [],
+      "failures": []
+    }
+  },
+  "live_defects": [
+    {
+      "id": "bug_numeric_coerce_inexact_literal",
+      "github_issue": 236,
+      "reproducers": [
+        ".: frama-c -wp -wp-rte -wp-prover alt-ergo -wp-cache none bug_numeric_coerce_inexact_literal_div.c -then -report",
+        ".: frama-c -wp -wp-rte -wp-prover alt-ergo -wp-cache none bug_numeric_coerce_inexact_literal_ovf.c -then -report"
+      ],
+      "controls": [
+        ".: frama-c -wp -wp-rte -wp-prover alt-ergo -wp-cache none ctl_numeric_coerce_inexact_literal_div.c -then -report",
+        ".: frama-c -wp -wp-rte -wp-prover alt-ergo -wp-cache none ctl_numeric_coerce_inexact_literal_ovf.c -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_numeric_coerce_inexact_literal.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": 9,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "bug_pxor_true",
+      "github_issue": 237,
+      "reproducers": [
+        ".: frama-c -eva bug_pxor_true_eva.c -then -report",
+        ".: frama-c -no-unicode bug_pxor_true.c -print",
+        ".: frama-c -wp -wp-prover alt-ergo -wp-cache none bug_pxor_true.c -then -report"
+      ],
+      "controls": [
+        ".: frama-c -eva ctl_pxor_true_eva.c -then -report",
+        ".: frama-c -no-unicode ctl_pxor_true.c -print",
+        ".: frama-c -wp -wp-prover alt-ergo -wp-cache none ctl_pxor_true.c -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_pxor_true.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": 6,
+      "seeded_disagreements": 6
+    },
+    {
+      "id": "bug_constfold_div_mod_euclid",
+      "github_issue": 238,
+      "reproducers": [
+        ".: frama-c -eva -eva-auto-loop-unroll 0 bug_constfold_div_mod_euclid_mod.c -then -report",
+        ".: frama-c -eva -eva-auto-loop-unroll 0 bug_constfold_div_mod_euclid_unroll.c -then -report",
+        ".: frama-c -eva -eva-auto-loop-unroll 0 bug_constfold_div_mod_euclid_zero.c"
+      ],
+      "controls": [
+        ".: frama-c -eva -eva-auto-loop-unroll 0 ctl_constfold_div_mod_euclid_pos.c -then -report",
+        ".: frama-c -eva -eva-auto-loop-unroll 0 ctl_constfold_div_mod_euclid_unroll.c -then -report",
+        ".: frama-c -eva -eva-auto-loop-unroll 0 ctl_constfold_div_mod_euclid_zero.c"
+      ],
+      "exec_witnesses": [
+        "exec_constfold_div_mod_euclid.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": 182,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "bug_same_behavior_allocation",
+      "github_issue": 239,
+      "reproducers": [
+        ".: frama-c -no-unicode bug_same_behavior_allocation.c -print"
+      ],
+      "controls": [
+        ".: frama-c -no-unicode ctl_same_behavior_allocation.c -print"
+      ],
+      "exec_witnesses": [],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": 6,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "bug_numeric_coerce_bool_cast",
+      "github_issue": 240,
+      "reproducers": [
+        ".: frama-c -no-unicode bug_numeric_coerce_bool_cast.c -print",
+        ".: frama-c -no-unicode bug_numeric_coerce_bool_cast_255.c -print",
+        ".: frama-c -wp -wp-prover alt-ergo -wp-cache none bug_numeric_coerce_bool_cast.c -then -report",
+        ".: frama-c -wp -wp-prover alt-ergo -wp-cache none bug_numeric_coerce_bool_cast_255.c -then -report"
+      ],
+      "controls": [
+        ".: frama-c -no-unicode ctl_numeric_coerce_bool_cast_256.c -print",
+        ".: frama-c -wp -wp-prover alt-ergo -wp-cache none ctl_numeric_coerce_bool_cast.c -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_numeric_coerce_bool_cast.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": 4,
+      "seeded_disagreements": 4
+    },
+    {
+      "id": "bug_inductive_positivity_ite_xor",
+      "github_issue": 241,
+      "reproducers": [
+        ".: frama-c -no-unicode bug_inductive_positivity_ite_xor_concl.c -print",
+        ".: frama-c -no-unicode bug_inductive_positivity_ite_xor_ite.c -print",
+        ".: frama-c -no-unicode bug_inductive_positivity_ite_xor_xor.c -print",
+        ".: frama-c -wp -wp-prover alt-ergo,z3 bug_inductive_positivity_ite_xor_wp.c"
+      ],
+      "controls": [
+        ".: frama-c -no-unicode ctl_inductive_positivity_ite_xor_iff.c -print",
+        ".: frama-c -no-unicode ctl_inductive_positivity_ite_xor_neg.c -print"
+      ],
+      "exec_witnesses": [],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": null,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "bug_ptr_minus_incompatible",
+      "github_issue": 242,
+      "reproducers": [
+        ".: frama-c -no-unicode bug_ptr_minus_incompatible.c -print"
+      ],
+      "controls": [
+        ".: frama-c -no-unicode ctl_ptr_minus_incompatible.c -print"
+      ],
+      "exec_witnesses": [],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": null,
+      "seeded_disagreements": null
+    }
+  ],
+  "exported_ops_covered": 47,
+  "exported_ops_total": 47,
+  "summary": {
+    "live_defects": 7,
+    "live_defects_reproduced": 7,
+    "github_issues": [
+      236,
+      237,
+      238,
+      239,
+      240,
+      241,
+      242
+    ],
+    "oracle_lines": 4157,
+    "seeded_programs": 40,
+    "seeded_unexplained_soundness_disagreements": 0,
+    "extracted_checks": 104862,
+    "mutants_caught": 10,
+    "mutants_total": 10
+  }
+}

@@ -1,0 +1,499 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates": [
+    "source_hygiene",
+    "clean_build",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 14.834,
+  "acsl_typing_build_warning_count": 37,
+  "admitted_count": 0,
+  "section_scoped_declarations": 9,
+  "zero_custom_axioms": true,
+  "zero_compcert_parameters_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "zero_rdefinitions_extracted": true,
+  "zero_classical_extracted": true,
+  "shim_identical_to_fval": true,
+  "shim_sha256": {
+    "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  },
+  "extraction_identical_to_committed": true,
+  "extracted_sha256": {
+    "extracted/acsl_typing_core_rocq.ml": "1335c0b3aaa14ec6827bb6a2bcc40e9fc4e58f42f1c2cf65b8c318ba50da4008",
+    "extracted/acsl_typing_core_rocq.mli": "c7a770ee0e291e9fe2412d7da1fdf808565041f8c0e4051182a1418a59116c75"
+  },
+  "exported_operations_count": 47,
+  "verified_operations_count": 39,
+  "upstream_operations_count": 8,
+  "assumptions_checked": 109,
+  "closed_under_global_context_count": 103,
+  "stdlib_reals_only_count": 6,
+  "stdlib_reals_and_compcert_count": 0,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "upstream_compcert_parameters": [
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem"
+  ],
+  "unexpected_axioms": [],
+  "assumption_file_max_class": {
+    "AcslTypes.v": "closed",
+    "AcslUnify.v": "closed",
+    "AcslLogicConst.v": "closed",
+    "AcslFold.v": "closed",
+    "AcslCoerce.v": "reals",
+    "AcslSpec.v": "closed",
+    "AcslInductive.v": "closed",
+    "AcslTyping.v": "closed",
+    "AcslScope.v": "closed",
+    "AcslSame.v": "reals",
+    "NegativeWitnesses.v": "reals",
+    "AcslTypingApi.v": "closed",
+    "AcslCompCertBridge.v": "reals_compcert"
+  },
+  "assumption_class_counts_by_file": {
+    "AcslUnify.v": {
+      "closed": 5,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "AcslLogicConst.v": {
+      "closed": 14,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "AcslFold.v": {
+      "closed": 3,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "AcslCoerce.v": {
+      "closed": 4,
+      "reals": 1,
+      "reals_compcert": 0
+    },
+    "AcslSpec.v": {
+      "closed": 2,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "AcslInductive.v": {
+      "closed": 5,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "AcslTyping.v": {
+      "closed": 11,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "AcslScope.v": {
+      "closed": 10,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "AcslSame.v": {
+      "closed": 6,
+      "reals": 1,
+      "reals_compcert": 0
+    },
+    "NegativeWitnesses.v": {
+      "closed": 21,
+      "reals": 2,
+      "reals_compcert": 0
+    },
+    "AcslTypingApi.v": {
+      "closed": 10,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "AcslCompCertBridge.v": {
+      "closed": 12,
+      "reals": 2,
+      "reals_compcert": 0
+    }
+  },
+  "closed_under_global_context_theorems": [
+    "AcslUnify.occurs_no_unifier",
+    "AcslUnify.unify_sound",
+    "AcslUnify.unify_refl",
+    "AcslUnify.is_instance_sound",
+    "AcslUnify.set_of_self_not_instance",
+    "AcslLogicConst.pand_sound",
+    "AcslLogicConst.por_sound",
+    "AcslLogicConst.pnot_sound_neg",
+    "AcslLogicConst.pnot_sound_pos",
+    "AcslLogicConst.pimplies_sound",
+    "AcslLogicConst.pif_sound",
+    "AcslLogicConst.piff_sound",
+    "AcslLogicConst.plet_sound",
+    "AcslLogicConst.pforall_sound",
+    "AcslLogicConst.pexists_sound",
+    "AcslLogicConst.pands_sound",
+    "AcslLogicConst.pors_sound",
+    "AcslLogicConst.peval_sound",
+    "AcslLogicConst.pxor_sound",
+    "AcslFold.fold_sound",
+    "AcslFold.fold_div_mod_zero_none",
+    "AcslFold.upstream_agrees_nonneg",
+    "AcslCoerce.numeric_coerce_preserves",
+    "AcslCoerce.numeric_coerce_refines_upstream",
+    "AcslCoerce.numeric_coerce_upstream_ok_int",
+    "AcslCoerce.numeric_coerce_upstream_ok_real",
+    "AcslSpec.merge_complete",
+    "AcslSpec.merge_name",
+    "AcslInductive.check_def_monotone",
+    "AcslInductive.lfp_fixpoint",
+    "AcslInductive.lfp_least",
+    "AcslInductive.check_def_has_lfp",
+    "AcslInductive.check_hyp_agrees",
+    "AcslTyping.implicit_ok_preserves",
+    "AcslTyping.implicit_ok_cast_id",
+    "AcslTyping.implicit_upstream_agrees_same_sign",
+    "AcslTyping.arith_binop_integral",
+    "AcslTyping.arith_binop_float",
+    "AcslTyping.promoted_add_exact",
+    "AcslTyping.cast_bool_is_ne_zero",
+    "AcslTyping.implicit_real_to_integer_rejected",
+    "AcslTyping.implicit_bool_to_integer_rejected",
+    "AcslTyping.type_ptr_sub_compatible",
+    "AcslTyping.type_ptr_sub_complete",
+    "AcslScope.lookup_innermost",
+    "AcslScope.lookup_other",
+    "AcslScope.lookup_logic_shadows_c",
+    "AcslScope.tsubst_sound",
+    "AcslScope.let_elim",
+    "AcslScope.formal_post_reads_pre",
+    "AcslScope.old_not_in_requires",
+    "AcslScope.default_label_ok",
+    "AcslScope.lemma_rejects_here",
+    "AcslScope.norm_label_preserves_ok",
+    "AcslSame.is_same_term_sound",
+    "AcslSame.is_same_pred_sound",
+    "AcslSame.is_same_not_alpha",
+    "AcslSame.is_same_cterm_sound",
+    "AcslSame.expr_to_term_correct",
+    "AcslSame.expr_to_term_cast_needed",
+    "NegativeWitnesses.fixed_numeric_coerce_inexact_literal_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_numeric_coerce_bool_cast",
+    "NegativeWitnesses.fixed_numeric_coerce_bool_cast_satisfies_spec",
+    "NegativeWitnesses.companion_numeric_coerce_bool_cast_value",
+    "NegativeWitnesses.refute_buggy_pxor_true",
+    "NegativeWitnesses.fixed_pxor_true_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_constfold_div_mod_euclid_div",
+    "NegativeWitnesses.refute_buggy_constfold_div_mod_euclid_mod",
+    "NegativeWitnesses.refute_buggy_constfold_div_mod_euclid_crash",
+    "NegativeWitnesses.fixed_constfold_div_mod_euclid_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_same_behavior_allocation",
+    "NegativeWitnesses.fixed_same_behavior_allocation_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_inductive_positivity_ite_xor_concl",
+    "NegativeWitnesses.refute_buggy_inductive_positivity_ite_xor_premise_if",
+    "NegativeWitnesses.refute_buggy_inductive_positivity_ite_xor_premise_xor",
+    "NegativeWitnesses.fixed_inductive_positivity_ite_xor_satisfies_spec",
+    "NegativeWitnesses.fixed_inductive_positivity_ite_xor_rejects_witnesses_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ptr_minus_incompatible",
+    "NegativeWitnesses.fixed_ptr_minus_incompatible_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_implicit_int_sign",
+    "NegativeWitnesses.fixed_implicit_int_sign_satisfies_spec",
+    "AcslTypingApi.api_fold_spec",
+    "AcslTypingApi.api_peval_spec",
+    "AcslTypingApi.api_pxor_spec",
+    "AcslTypingApi.api_numeric_coerce_spec",
+    "AcslTypingApi.api_merge_spec",
+    "AcslTypingApi.api_check_def_spec",
+    "AcslTypingApi.api_unify_spec",
+    "AcslTypingApi.api_type_ptr_sub_spec",
+    "AcslTypingApi.api_implicit_int_spec",
+    "AcslTypingApi.api_wrap_spec",
+    "AcslCompCertBridge.bridge_wrap_int",
+    "AcslCompCertBridge.bridge_wrap_uint",
+    "AcslCompCertBridge.bridge_wrap_long",
+    "AcslCompCertBridge.bridge_wrap_ulong",
+    "AcslCompCertBridge.bridge_cast_bool",
+    "AcslCompCertBridge.bridge_cast_bool_two",
+    "AcslCompCertBridge.bridge_divs_def",
+    "AcslCompCertBridge.bridge_mods_rem",
+    "AcslCompCertBridge.bridge_divs_example",
+    "AcslCompCertBridge.bridge_fold_div_compcert",
+    "AcslCompCertBridge.bridge_fold_mod_compcert",
+    "AcslCompCertBridge.bridge_add_wraps"
+  ],
+  "stdlib_reals_only_theorems": [
+    "AcslCoerce.suffixed_literal_exact",
+    "AcslSame.is_same_literal_suffix",
+    "NegativeWitnesses.refute_buggy_numeric_coerce_inexact_literal",
+    "NegativeWitnesses.companion_numeric_coerce_inexact_literal_c_compare",
+    "AcslCompCertBridge.bridge_q_of_binary_exact",
+    "AcslCompCertBridge.bridge_literal_01_inexact"
+  ],
+  "stdlib_reals_and_compcert_theorems": [],
+  "theorem_count": 109,
+  "lemma_count": 53,
+  "total_proved_statements": 162,
+  "theorems_by_file": {
+    "AcslTypes.v": 0,
+    "AcslUnify.v": 5,
+    "AcslLogicConst.v": 14,
+    "AcslFold.v": 3,
+    "AcslCoerce.v": 5,
+    "AcslSpec.v": 2,
+    "AcslInductive.v": 5,
+    "AcslTyping.v": 11,
+    "AcslScope.v": 10,
+    "AcslSame.v": 7,
+    "NegativeWitnesses.v": 23,
+    "AcslTypingApi.v": 10,
+    "AcslCompCertBridge.v": 14,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "AcslTypes.v": 15,
+    "AcslUnify.v": 10,
+    "AcslLogicConst.v": 11,
+    "AcslFold.v": 2,
+    "AcslCoerce.v": 0,
+    "AcslSpec.v": 6,
+    "AcslInductive.v": 3,
+    "AcslTyping.v": 1,
+    "AcslScope.v": 0,
+    "AcslSame.v": 3,
+    "NegativeWitnesses.v": 1,
+    "AcslTypingApi.v": 0,
+    "AcslCompCertBridge.v": 1,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 3798,
+  "rocq_loc_by_file": {
+    "AcslTypes.v": 327,
+    "AcslUnify.v": 428,
+    "AcslLogicConst.v": 418,
+    "AcslFold.v": 198,
+    "AcslCoerce.v": 229,
+    "AcslSpec.v": 270,
+    "AcslInductive.v": 290,
+    "AcslTyping.v": 269,
+    "AcslScope.v": 188,
+    "AcslSame.v": 230,
+    "NegativeWitnesses.v": 262,
+    "AcslTypingApi.v": 135,
+    "AcslCompCertBridge.v": 203,
+    "Extract.v": 351
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "extracted/acsl_typing_core_rocq.ml": 2631,
+    "extracted/acsl_typing_core_rocq.mli": 732
+  },
+  "negative_witness_classes": {
+    "bug": "defect confirmed on live Frama-C by the differential probe",
+    "design": "design assumption or latent defect, proved on the model only, not shown reachable",
+    "precond": "documented precondition (guard of the source), total answer of the model",
+    "cand": "rejected candidate"
+  },
+  "negative_witness_count": 8,
+  "negative_witness_ids_by_class": {
+    "bug": [
+      "bug_constfold_div_mod_euclid",
+      "bug_inductive_positivity_ite_xor",
+      "bug_numeric_coerce_bool_cast",
+      "bug_numeric_coerce_inexact_literal",
+      "bug_ptr_minus_incompatible",
+      "bug_pxor_true",
+      "bug_same_behavior_allocation"
+    ],
+    "design": [
+      "design_implicit_int_sign"
+    ],
+    "precond": [],
+    "cand": []
+  },
+  "negative_witnesses": [
+    {
+      "id": "bug_numeric_coerce_inexact_literal",
+      "stem": "numeric_coerce_inexact_literal",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/ast_queries/logic_utils.ml:259-262,src/kernel/services/ast_queries/logic_utils.ml:327-329",
+      "diff_report_id": "bug_numeric_coerce_inexact_literal",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_numeric_coerce_inexact_literal"
+      ],
+      "fixed_theorems": [
+        "fixed_numeric_coerce_inexact_literal_satisfies_spec"
+      ],
+      "companions": [
+        "companion_numeric_coerce_inexact_literal_c_compare"
+      ]
+    },
+    {
+      "id": "bug_pxor_true",
+      "stem": "pxor_true",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/ast_queries/logic_const.ml:271-281",
+      "diff_report_id": "bug_pxor_true",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_pxor_true"
+      ],
+      "fixed_theorems": [
+        "fixed_pxor_true_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_constfold_div_mod_euclid",
+      "stem": "constfold_div_mod_euclid",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/ast_queries/logic_utils.ml:2529-2533",
+      "diff_report_id": "bug_constfold_div_mod_euclid",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_constfold_div_mod_euclid_div",
+        "refute_buggy_constfold_div_mod_euclid_mod",
+        "refute_buggy_constfold_div_mod_euclid_crash"
+      ],
+      "fixed_theorems": [
+        "fixed_constfold_div_mod_euclid_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_same_behavior_allocation",
+      "stem": "same_behavior_allocation",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/ast_queries/logic_utils.ml:1219-1224,src/kernel/services/ast_queries/logic_utils.ml:2194-2226",
+      "diff_report_id": "bug_same_behavior_allocation",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_same_behavior_allocation"
+      ],
+      "fixed_theorems": [
+        "fixed_same_behavior_allocation_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_numeric_coerce_bool_cast",
+      "stem": "numeric_coerce_bool_cast",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/ast_queries/logic_utils.ml:329-332,src/kernel/services/ast_queries/logic_typing.ml:586-587",
+      "diff_report_id": "bug_numeric_coerce_bool_cast",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_numeric_coerce_bool_cast"
+      ],
+      "fixed_theorems": [
+        "fixed_numeric_coerce_bool_cast_satisfies_spec"
+      ],
+      "companions": [
+        "companion_numeric_coerce_bool_cast_value"
+      ]
+    },
+    {
+      "id": "bug_inductive_positivity_ite_xor",
+      "stem": "inductive_positivity_ite_xor",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/ast_queries/logic_typing.ml:4494-4514,src/kernel/services/ast_queries/logic_typing.ml:4566-4569",
+      "diff_report_id": "bug_inductive_positivity_ite_xor",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_inductive_positivity_ite_xor_concl",
+        "refute_buggy_inductive_positivity_ite_xor_premise_if",
+        "refute_buggy_inductive_positivity_ite_xor_premise_xor"
+      ],
+      "fixed_theorems": [
+        "fixed_inductive_positivity_ite_xor_satisfies_spec",
+        "fixed_inductive_positivity_ite_xor_rejects_witnesses_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ptr_minus_incompatible",
+      "stem": "ptr_minus_incompatible",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/ast_queries/logic_typing.ml:2925-2928",
+      "diff_report_id": "bug_ptr_minus_incompatible",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ptr_minus_incompatible"
+      ],
+      "fixed_theorems": [
+        "fixed_ptr_minus_incompatible_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "design_implicit_int_sign",
+      "stem": "implicit_int_sign",
+      "classification": "design",
+      "upstream_lines": "src/kernel/services/ast_queries/logic_typing.ml:1497-1502",
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "refutations": [
+        "refute_buggy_implicit_int_sign"
+      ],
+      "fixed_theorems": [
+        "fixed_implicit_int_sign_satisfies_spec"
+      ],
+      "companions": []
+    }
+  ],
+  "diff_report": {
+    "present": true,
+    "path": "../diff/diff_report.json",
+    "status": "passed",
+    "confirmed_live_ids": [
+      "bug_constfold_div_mod_euclid",
+      "bug_inductive_positivity_ite_xor",
+      "bug_numeric_coerce_bool_cast",
+      "bug_numeric_coerce_inexact_literal",
+      "bug_ptr_minus_incompatible",
+      "bug_pxor_true",
+      "bug_same_behavior_allocation"
+    ]
+  },
+  "notes": [],
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_acsl_typing",
+    "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Coqlib,Integers,Floats}, compcert.cfrontend.{Ctypes,Cop}) and Flocq 4.2.2 (Core, IEEE754.Binary)",
+    "bridge_theorem_count": 14,
+    "bridge_lemma_count": 1,
+    "closed_count": 12,
+    "stdlib_reals_only_count": 2,
+    "stdlib_reals_and_compcert_count": 0,
+    "compcert_parameter_theorems": [],
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_files": [
+    "extracted/acsl_typing_core_rocq.ml",
+    "extracted/acsl_typing_core_rocq.mli",
+    "zarith_shim.ml"
+  ]
+}
