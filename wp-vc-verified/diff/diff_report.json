@@ -67,128 +67,208 @@
         "bug_switch_case_int64_crash": true,
         "bug_rec_logic_label_permutation": true
       },
-      "sweep_checks": 92816,
+      "sweep_checks": 82592,
       "sweeps": {
         "clean_var": {
-          "checks": 3200,
+          "applied": 94,
+          "skipped": 306,
+          "checks": 752,
           "refuted": 0
         },
         "filter_var": {
-          "checks": 3200,
+          "applied": 217,
+          "skipped": 183,
+          "checks": 1736,
           "refuted": 0
         },
         "filter_var_upstream": {
-          "checks": 3200,
-          "refuted": 9
+          "applied": 218,
+          "skipped": 182,
+          "checks": 1744,
+          "refuted": 8
         },
         "letify": {
-          "checks": 16,
+          "applied": 400,
+          "skipped": 0,
+          "checks": 3200,
           "refuted": 0
         },
         "simp": {
-          "checks": 3200,
+          "applied": 27,
+          "skipped": 373,
+          "checks": 216,
           "refuted": 0
         },
         "split_branch": {
-          "checks": 3200,
+          "applied": 74,
+          "skipped": 326,
+          "checks": 592,
           "refuted": 0
         },
         "split_goal": {
-          "checks": 3200,
+          "applied": 36,
+          "skipped": 364,
+          "checks": 288,
           "refuted": 0
         },
         "tac_clear": {
+          "applied": 400,
+          "skipped": 0,
           "checks": 3200,
           "refuted": 0
         },
         "tac_compute_ite": {
+          "applied": 400,
+          "skipped": 0,
           "checks": 3200,
           "refuted": 0
         },
         "tac_compute_ite_upstream": {
+          "applied": 400,
+          "skipped": 0,
           "checks": 3200,
-          "refuted": 243
+          "refuted": 211
         },
         "tac_congruence": {
+          "applied": 400,
+          "skipped": 0,
           "checks": 3200,
           "refuted": 0
         },
         "tac_congruence_upstream": {
+          "applied": 400,
+          "skipped": 0,
           "checks": 3200,
-          "refuted": 138
+          "refuted": 108
         },
         "tac_cut": {
+          "applied": 400,
+          "skipped": 0,
           "checks": 3200,
           "refuted": 0
         },
         "tac_filter_var": {
+          "applied": 400,
+          "skipped": 0,
           "checks": 3200,
           "refuted": 0
         },
         "tac_filter_var_upstream": {
+          "applied": 400,
+          "skipped": 0,
           "checks": 3200,
-          "refuted": 17
+          "refuted": 12
         },
-        "tac_lemma": {
+        "tac_induction": {
+          "applied": 400,
+          "skipped": 0,
           "checks": 3200,
           "refuted": 0
         },
+        "tac_lemma": {
+          "applied": 344,
+          "skipped": 56,
+          "checks": 2752,
+          "refuted": 0
+        },
+        "tac_lemma_upstream": {
+          "applied": 400,
+          "skipped": 0,
+          "checks": 3200,
+          "refuted": 711
+        },
         "tac_modmask": {
+          "applied": 400,
+          "skipped": 0,
           "checks": 3200,
           "refuted": 0
         },
         "tac_nf_xor": {
+          "applied": 400,
+          "skipped": 0,
           "checks": 3200,
           "refuted": 0
         },
         "tac_nf_xor_upstream": {
+          "applied": 400,
+          "skipped": 0,
           "checks": 3200,
-          "refuted": 679
+          "refuted": 607
         },
         "tac_overflow": {
+          "applied": 400,
+          "skipped": 0,
           "checks": 3200,
           "refuted": 0
         },
         "tac_overflow_upstream": {
+          "applied": 400,
+          "skipped": 0,
           "checks": 3200,
-          "refuted": 94
+          "refuted": 45
         },
         "tac_range": {
+          "applied": 400,
+          "skipped": 0,
           "checks": 3200,
           "refuted": 0
         },
         "tac_rewrite": {
+          "applied": 400,
+          "skipped": 0,
           "checks": 3200,
           "refuted": 0
         },
         "tac_separated": {
-          "checks": 3200,
+          "applied": 190,
+          "skipped": 210,
+          "checks": 1520,
           "refuted": 0
         },
         "tac_separated_upstream": {
-          "checks": 3200,
-          "refuted": 39
+          "applied": 203,
+          "skipped": 197,
+          "checks": 1624,
+          "refuted": 46
         },
         "tac_shift_left": {
+          "applied": 400,
+          "skipped": 0,
           "checks": 3200,
           "refuted": 0
         },
         "tac_shift_right": {
+          "applied": 400,
+          "skipped": 0,
           "checks": 3200,
           "refuted": 0
         },
         "tac_split": {
-          "checks": 3200,
+          "applied": 121,
+          "skipped": 279,
+          "checks": 968,
           "refuted": 0
         },
         "tac_split_upstream": {
+          "applied": 400,
+          "skipped": 0,
           "checks": 3200,
-          "refuted": 340
+          "refuted": 376
         },
         "tac_split_xor": {
+          "applied": 400,
+          "skipped": 0,
           "checks": 3200,
           "refuted": 0
         }
+      },
+      "api_checks": {
+        "api_tflat": true,
+        "api_tformals": true,
+        "api_swrites": true,
+        "api_call_alocs": true,
+        "api_prelabel_norm": true,
+        "api_wf_fd": true
       },
       "mutants": {
         "split_drop_subgoal": true,
@@ -427,7 +507,7 @@
     "seeded_runs": 36360,
     "seeded_soundness_disagreements": 0,
     "live_probe_cases": 250,
-    "extracted_checks": 92816,
+    "extracted_checks": 82592,
     "mutants_caught": 7
   }
 }

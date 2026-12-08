@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 14.296,
+  "build_time_seconds": 21.883,
   "kernel_spec_build_warning_count": 1,
   "admitted_count": 0,
   "section_scoped_declarations": 16,
@@ -27,20 +27,18 @@
   "zero_classical_extracted": true,
   "shim_identical_to_fval": true,
   "shim_sha256": {
-    "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
-    "float_shim.ml": "caee97fa1ed22cb2f037526c9631eea6ab8f7f01ad39753520649c5a1370a4bf",
-    "float_shim_stubs.c": "ca37392c481018275f38cab5c2f27445939a30a39a32a5835ec23159f23db9c6"
+    "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/kernel_spec_core_rocq.ml": "65c53844d7d23d30ca6d8fb3438966b3c9ba40f35124a2ec180fb850c6458a13",
+    "extracted/kernel_spec_core_rocq.ml": "d7346bd1efe252bc4d7788bb4e2ca2901456be5101e83c3841c38e45216781e6",
     "extracted/kernel_spec_core_rocq.mli": "d350d4c04b083cca402f55ce4b061985dc56fe0429e757a5d599509ab911d0c5"
   },
   "exported_operations_count": 34,
   "verified_operations_count": 24,
   "upstream_operations_count": 10,
-  "assumptions_checked": 70,
-  "closed_under_global_context_count": 44,
+  "assumptions_checked": 73,
+  "closed_under_global_context_count": 47,
   "stdlib_reals_only_count": 24,
   "stdlib_reals_and_compcert_count": 2,
   "allowed_stdlib_reals_axioms": [
@@ -66,7 +64,7 @@
   },
   "assumption_class_counts_by_file": {
     "PropertyConsolidation.v": {
-      "closed": 7,
+      "closed": 10,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -102,7 +100,10 @@
     "PropertyConsolidation.false_reachable_reported",
     "PropertyConsolidation.classify_sound",
     "PropertyConsolidation.dump_valid_exact",
+    "PropertyConsolidation.merge_dead_requires_invalid_hyp",
+    "PropertyConsolidation.conflict_valid_not_dead",
     "PropertyConsolidation.callsite_proxy_sound",
+    "PropertyConsolidation.proxy_empty_conservative",
     "PropertyConsolidation.proxy_direct_agree",
     "GhostNonInterference.ghost_check_sound",
     "GhostNonInterference.ghost_terminates",
@@ -172,12 +173,12 @@
     "KernelSpecCompCertBridge.bridge_ghost_erasure_sound",
     "KernelSpecCompCertBridge.bridge_consolidation_clight"
   ],
-  "theorem_count": 70,
-  "lemma_count": 61,
-  "total_proved_statements": 131,
+  "theorem_count": 73,
+  "lemma_count": 62,
+  "total_proved_statements": 135,
   "theorems_by_file": {
     "KernelSpecTypes.v": 0,
-    "PropertyConsolidation.v": 7,
+    "PropertyConsolidation.v": 10,
     "GhostNonInterference.v": 4,
     "SpecPopulate.v": 5,
     "ReducValue2Acsl.v": 8,
@@ -188,7 +189,7 @@
   },
   "lemmas_by_file": {
     "KernelSpecTypes.v": 0,
-    "PropertyConsolidation.v": 20,
+    "PropertyConsolidation.v": 21,
     "GhostNonInterference.v": 20,
     "SpecPopulate.v": 5,
     "ReducValue2Acsl.v": 2,
@@ -197,23 +198,21 @@
     "KernelSpecCompCertBridge.v": 7,
     "Extract.v": 0
   },
-  "rocq_loc_total": 3012,
+  "rocq_loc_total": 3117,
   "rocq_loc_by_file": {
     "KernelSpecTypes.v": 276,
-    "PropertyConsolidation.v": 697,
+    "PropertyConsolidation.v": 772,
     "GhostNonInterference.v": 524,
     "SpecPopulate.v": 250,
-    "ReducValue2Acsl.v": 280,
+    "ReducValue2Acsl.v": 307,
     "KernelSpecApi.v": 63,
     "NegativeWitnesses.v": 360,
     "KernelSpecCompCertBridge.v": 291,
-    "Extract.v": 271
+    "Extract.v": 274
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "float_shim.ml": 361,
-    "float_shim_stubs.c": 125,
-    "extracted/kernel_spec_core_rocq.ml": 1999,
+    "extracted/kernel_spec_core_rocq.ml": 2004,
     "extracted/kernel_spec_core_rocq.mli": 581
   },
   "negative_witness_classes": {
@@ -492,8 +491,6 @@
   "extracted_files": [
     "extracted/kernel_spec_core_rocq.ml",
     "extracted/kernel_spec_core_rocq.mli",
-    "zarith_shim.ml",
-    "float_shim.ml",
-    "float_shim_stubs.c"
+    "zarith_shim.ml"
   ]
 }

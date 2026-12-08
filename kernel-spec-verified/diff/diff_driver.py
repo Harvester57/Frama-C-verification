@@ -1038,6 +1038,8 @@ def part_c(c: list[dict[str, Any]], mo: dict[str, Any], corpus: Path) -> dict[st
             "reduc_programs",
             "reduc_predicates",
             "reduc_live_eq_upstream_model",
+            "reduc_unmatched_model",
+            "reduc_skipped_int_range",
             "reduc_runtime_checks",
             "reduc_upstream_violations",
             "reduc_verified_violations",
@@ -1054,6 +1056,7 @@ def part_c(c: list[dict[str, Any]], mo: dict[str, Any], corpus: Path) -> dict[st
         )
     }
     eva_cases: list[dict[str, Any]] = []
+    unmatched_reasons: dict[str, int] = {}
     crashes = 0
     cc_disagree = 0
     for r in c:
@@ -1158,6 +1161,7 @@ def part_c(c: list[dict[str, Any]], mo: dict[str, Any], corpus: Path) -> dict[st
                     cp = canon_live(pr)
                     if cp is None:
                         if re.match(r"^\w+ >= -2147483648 && \w+ <= 2147483647$", pr):
+                            s["reduc_skipped_int_range"] += 1
                             continue
                         mism.append({"prog": name, "mark": mk, "unparsed": pr})
                         continue
@@ -1172,6 +1176,10 @@ def part_c(c: list[dict[str, Any]], mo: dict[str, Any], corpus: Path) -> dict[st
                             s["reduc_live_eq_upstream_model"] += 1
                         else:
                             mism.append({"prog": name, "mark": mk, "live": pr, "upstream_model": model["up"]})
+                    else:
+                        s["reduc_unmatched_model"] += 1
+                        reason = f"{p['nan_kind']}:{var}:{cp[0]}"
+                        unmatched_reasons[reason] = unmatched_reasons.get(reason, 0) + 1
                     if var not in col:
                         continue
                     for row in vals:
@@ -1220,6 +1228,7 @@ def part_c(c: list[dict[str, Any]], mo: dict[str, Any], corpus: Path) -> dict[st
                             s["asm_upstream_missed"] += 1
     s["live_crashes"] = crashes
     s["gcc_clang_disagree"] = cc_disagree
+    s["reduc_unmatched_by_reason"] = dict(sorted(unmatched_reasons.items()))
     s["eva_reduction_cases"] = eva_cases[:20]
     s["mismatches"] = mism[:60]
     s["mismatch_count"] = len(mism)
@@ -1229,7 +1238,9 @@ def part_c(c: list[dict[str, Any]], mo: dict[str, Any], corpus: Path) -> dict[st
         and cc_disagree == 0
         and s["cons_queries"] == s["cons_live_eq_upstream"] > 0
         and s["ghost_programs"] == s["ghost_live_eq_upstream"] == s["ghost_exec_eq_model"]
+        and s["ghost_accepted_verified"] > 0
         and s["spec_cases"] == s["spec_live_eq_upstream"] > 0
+        and s["reduc_predicates"] == s["reduc_live_eq_upstream_model"] + s["reduc_unmatched_model"]
         and s["reduc_predicates"] > 0
         and s["reduc_verified_violations"] == 0
         and s["spec_verified_missed"] == 0

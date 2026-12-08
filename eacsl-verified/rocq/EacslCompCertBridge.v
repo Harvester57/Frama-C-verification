@@ -3,17 +3,18 @@
     Direct imports of [coq-compcert.3.18] ([Integers], [Floats], [Values],
     [Memdata], [Memory], [Cop], [Clight], [ClightBigstep]); no mirror.
     - Section 1: number typing -> [Int.signed] / [Int64.signed], exact
-      [Int.add] / [Int.sub] / [Int.mul] / [Int.divs] / [Int.mods] when the
-      selected C type holds every value, and [Cop.sem_div] / [Cop.sem_mod]
-      undefined exactly on [c_div_overflow] (C99 6.5.5p6).
+      32-bit and 64-bit arithmetic, [Cop.sem_div] / [Cop.sem_mod] undefined
+      exactly on [c_div_overflow] (C99 6.5.5p6), and [machine_eval] /
+      [type_of_term] bridged to [Cop.sem_binary_operation] for [int] and [long].
     - Section 2: [EacslFloat] -> [Floats.Float]: real comparison, bit-level
       literals, and the CompCert value of the upstream literal check.
-    - Section 3: observation memory -> [Mem.alloc] / [Mem.free] /
-      [Mem.store] / [Mem.load] / [Mem.valid_access] / [Mem.range_perm].
+    - Section 3: explicit memory refinement [mem_refines] linking CompCert
+      [Mem.mem] permissions and byte contents to [EacslMemory.mem], with
+      query soundness and preservation across [alloc], [free], and [store]/[load].
     - Section 4: [ClightBigstep.exec_stmt] worked examples: guarded division
       and dereference execute normally where the unguarded forms (the upstream
-      registration of #184) have no execution, and an empty bounded
-      quantifier loop exits without running its body. *)
+      registration of #184) have no execution, plus empty and non-empty
+      bounded quantifier loops. *)
 
 From Stdlib Require Import ZArith Reals Lia Bool List.
 From Flocq Require Import Core IEEE754.Binary IEEE754.BinarySingleNaN IEEE754.Bits.
@@ -26,6 +27,7 @@ Import ListNotations.
 Open Scope Z_scope.
 
 Local Definition tint : type := Tint I32 Signed noattr.
+Local Definition tlong : type := Tlong Signed noattr.
 Local Definition tptr : type := Tpointer tint noattr.
 
 (* ========================================================================= *)
@@ -197,6 +199,241 @@ Proof.
   destruct (zlt n 32); [lia | reflexivity].
 Qed.
 
+(** 64-bit signed/unsigned integer bridges to CompCert [Int64] and [Cop]. *)
+Theorem bridge_wrap_uint64 : forall v, wrap 64 false v = Int64.unsigned (Int64.repr v).
+Proof. intros v. rewrite Int64.unsigned_repr_eq. reflexivity. Qed.
+
+Theorem bridge_wrap_sint64 : forall v, wrap 64 true v = Int64.signed (Int64.repr v).
+Proof.
+  intros v. rewrite Int64.signed_repr_eq. unfold wrap.
+  change Int64.modulus with 18446744073709551616.
+  change Int64.half_modulus with 9223372036854775808.
+  change (2 ^ (64 - 1)) with 9223372036854775808.
+  change (2 ^ 64) with 18446744073709551616.
+  rewrite Zplus_mod. change (9223372036854775808 mod 18446744073709551616) with 9223372036854775808.
+  pose proof (Z.mod_pos_bound v 18446744073709551616 ltac:(lia)) as Hr.
+  destruct (zlt (v mod 18446744073709551616) 9223372036854775808) as [Hlt|Hge].
+  - rewrite Z.mod_small by lia. lia.
+  - assert (E : (v mod 18446744073709551616 + 9223372036854775808) mod 18446744073709551616
+                 = v mod 18446744073709551616 + 9223372036854775808 - 18446744073709551616)
+      by (symmetry; apply Z.mod_unique with 1; lia).
+    rewrite E. lia.
+Qed.
+
+Lemma repr_eq_int64 : forall a b,
+  in_cint 64 true a = true -> in_cint 64 true b = true ->
+  Int64.eq (Int64.repr a) (Int64.repr b) = Z.eqb a b.
+Proof.
+  intros a b Ha Hb. destruct (Z.eqb_spec a b) as [->|Hne]; [apply Int64.eq_true|].
+  apply Int64.eq_false. intro E. apply Hne.
+  rewrite <- (bridge_in_cint_int64 a Ha), <- (bridge_in_cint_int64 b Hb), E. reflexivity.
+Qed.
+
+Lemma sem_cast_int64 : forall i m,
+  sem_cast (Vlong i) (Tlong Signed noattr) (Tlong Signed noattr) m = Some (Vlong i).
+Proof. intros; reflexivity. Qed.
+
+Theorem bridge_int64_arith_exact : forall a b,
+  in_cint 64 true a = true -> in_cint 64 true b = true ->
+  (in_cint 64 true (a + b) = true -> Int64.signed (Int64.add (Int64.repr a) (Int64.repr b)) = a + b) /\
+  (in_cint 64 true (a - b) = true -> Int64.signed (Int64.sub (Int64.repr a) (Int64.repr b)) = a - b) /\
+  (in_cint 64 true (a * b) = true -> Int64.signed (Int64.mul (Int64.repr a) (Int64.repr b)) = a * b) /\
+  (in_cint 64 true (Z.quot a b) = true -> Int64.signed (Int64.divs (Int64.repr a) (Int64.repr b)) = Z.quot a b) /\
+  (in_cint 64 true (Z.rem a b) = true -> Int64.signed (Int64.mods (Int64.repr a) (Int64.repr b)) = Z.rem a b).
+Proof.
+  intros a b Ha Hb; repeat split; intros H.
+  - rewrite Int64.add_signed, (bridge_in_cint_int64 a Ha), (bridge_in_cint_int64 b Hb); apply bridge_in_cint_int64, H.
+  - rewrite Int64.sub_signed, (bridge_in_cint_int64 a Ha), (bridge_in_cint_int64 b Hb); apply bridge_in_cint_int64, H.
+  - rewrite Int64.mul_signed, (bridge_in_cint_int64 a Ha), (bridge_in_cint_int64 b Hb); apply bridge_in_cint_int64, H.
+  - unfold Int64.divs; rewrite (bridge_in_cint_int64 a Ha), (bridge_in_cint_int64 b Hb); apply bridge_in_cint_int64, H.
+  - unfold Int64.mods; rewrite (bridge_in_cint_int64 a Ha), (bridge_in_cint_int64 b Hb); apply bridge_in_cint_int64, H.
+Qed.
+
+Theorem bridge_sem_div_mod64_overflow_undefined : forall a b m,
+  in_cint 64 true a = true -> in_cint 64 true b = true ->
+  c_div_overflow 64 true ODiv a b = true ->
+  Cop.sem_div (Vlong (Int64.repr a)) tlong (Vlong (Int64.repr b)) tlong m = None /\
+  Cop.sem_mod (Vlong (Int64.repr a)) tlong (Vlong (Int64.repr b)) tlong m = None.
+Proof.
+  intros a b m Ha Hb H. unfold c_div_overflow in H; simpl in H.
+  apply andb_prop in H as [H1 H2]; apply Z.eqb_eq in H1; apply Z.eqb_eq in H2; subst.
+  split; reflexivity.
+Qed.
+
+Theorem bridge_sem_div_mod64_defined : forall a b m,
+  in_cint 64 true a = true -> in_cint 64 true b = true -> b <> 0 ->
+  c_div_overflow 64 true ODiv a b = false ->
+  Cop.sem_div (Vlong (Int64.repr a)) tlong (Vlong (Int64.repr b)) tlong m =
+    Some (Vlong (Int64.divs (Int64.repr a) (Int64.repr b))) /\
+  Cop.sem_mod (Vlong (Int64.repr a)) tlong (Vlong (Int64.repr b)) tlong m =
+    Some (Vlong (Int64.mods (Int64.repr a) (Int64.repr b))).
+Proof.
+  intros a b m Ha Hb Hb0 Hov.
+  assert (Hz : in_cint 64 true 0 = true) by reflexivity.
+  assert (Hmin : in_cint 64 true (-9223372036854775808) = true) by reflexivity.
+  assert (Hm1 : in_cint 64 true (-1) = true) by reflexivity.
+  assert (E0 : Int64.eq (Int64.repr b) Int64.zero = false).
+  { change Int64.zero with (Int64.repr 0); rewrite repr_eq_int64 by assumption; apply Z.eqb_neq, Hb0. }
+  assert (E1 : Int64.eq (Int64.repr a) (Int64.repr Int64.min_signed) && Int64.eq (Int64.repr b) Int64.mone = false).
+  { change Int64.min_signed with (-9223372036854775808); change Int64.mone with (Int64.repr (-1));
+    rewrite !repr_eq_int64 by assumption; unfold c_div_overflow in Hov; simpl in Hov; exact Hov. }
+  unfold Cop.sem_div, Cop.sem_mod, sem_binarith, tlong; simpl.
+  rewrite !sem_cast_int64; cbv beta iota; rewrite E0, E1; split; reflexivity.
+Qed.
+
+(** Mapping arithmetic binary operators to CompCert [Cop.binary_operation]. *)
+Definition cop_arith_op (op : binop) : option Cop.binary_operation :=
+  match op with
+  | OAdd => Some Cop.Oadd
+  | OSub => Some Cop.Osub
+  | OMul => Some Cop.Omul
+  | ODiv => Some Cop.Odiv
+  | OMod => Some Cop.Omod
+  | _ => None
+  end.
+
+Lemma wrap_in_cint : forall bits signed v, 1 <= bits -> in_cint bits signed (wrap bits signed v) = true.
+Proof.
+  intros bits signed v Hb.
+  assert (Hp : 0 < 2 ^ (bits - 1)) by (apply Z.pow_pos_nonneg; lia).
+  assert (Hpow : 2 ^ bits = 2 * 2 ^ (bits - 1))
+    by (replace bits with (Z.succ (bits - 1)) at 1 by lia; rewrite Z.pow_succ_r by lia; lia).
+  unfold wrap, in_cint, cint_min, cint_max; destruct signed;
+    [pose proof (Z.mod_pos_bound (v + 2 ^ (bits - 1)) (2 ^ bits) ltac:(lia))
+    |pose proof (Z.mod_pos_bound v (2 ^ bits) ltac:(lia))];
+    apply andb_true_intro; split; apply Z.leb_le; lia.
+Qed.
+
+Lemma machine_eval_in_cint : forall bits signed s env t v,
+  1 <= bits -> machine_eval bits signed s env t = Some v -> in_cint bits signed v = true.
+Proof.
+  intros bits signed s env t; revert env; induction t; intros env v Hb H; simpl in H.
+  - inversion H; subst; apply wrap_in_cint; exact Hb.
+  - inversion H; subst; apply wrap_in_cint; exact Hb.
+  - destruct (nth_error env i); [inversion H; subst; apply wrap_in_cint; exact Hb | discriminate].
+  - destruct (machine_eval bits signed s env t); [inversion H; subst; apply wrap_in_cint; exact Hb | discriminate].
+  - destruct (machine_eval bits signed s env t1); [|discriminate]; simpl in H.
+    destruct (machine_eval bits signed s env t2); [|discriminate]; simpl in H.
+    destruct (c_div_overflow bits signed op z z0); [discriminate|].
+    destruct (eval_binop op z z0); [inversion H; subst; apply wrap_in_cint; exact Hb | discriminate].
+  - destruct (sem_valid_read (st_mem s) (st_ptr s x) esz && (0 <? esz));
+      [inversion H; subst; apply wrap_in_cint; exact Hb | discriminate].
+  - destruct (eval_pred s env c) as [[|]|]; [eapply IHt1 | eapply IHt2 | discriminate]; eauto.
+  - destruct (machine_eval bits signed s env t1); [simpl in H; eapply IHt2; eauto | discriminate].
+Qed.
+
+Lemma repr_wrap_int32 : forall v, Int.repr (wrap 32 true v) = Int.repr v.
+Proof. intros v; rewrite bridge_wrap_sint32, Int.repr_signed; reflexivity. Qed.
+
+Lemma repr_wrap_int64 : forall v, Int64.repr (wrap 64 true v) = Int64.repr v.
+Proof. intros v; rewrite bridge_wrap_sint64, Int64.repr_signed; reflexivity. Qed.
+
+Lemma machine_eval_bin : forall bits sg s env op t1 t2 a b,
+  machine_eval bits sg s env t1 = Some a -> machine_eval bits sg s env t2 = Some b ->
+  machine_eval bits sg s env (TBin op t1 t2) =
+  if c_div_overflow bits sg op a b then None else Datatypes.option_map (wrap bits sg) (eval_binop op a b).
+Proof. intros bits sg s env op t1 t2 a b Ha Hb; simpl; rewrite Ha, Hb; reflexivity. Qed.
+
+(** Direct bridge from [EacslTyping.machine_eval] to [Cop.sem_binary_operation]
+    for 32-bit [int] arithmetic (+, -, *, /, %). *)
+Theorem bridge_machine_eval_cop_int32 : forall cenv op cop_op s env t1 t2 a b r m,
+  cop_arith_op op = Some cop_op ->
+  machine_eval 32 true s env t1 = Some a ->
+  machine_eval 32 true s env t2 = Some b ->
+  machine_eval 32 true s env (TBin op t1 t2) = Some r ->
+  Cop.sem_binary_operation cenv cop_op (Vint (Int.repr a)) tint (Vint (Int.repr b)) tint m =
+    Some (Vint (Int.repr r)).
+Proof.
+  intros cenv op cop_op s env t1 t2 a b r m Hcop Ha Hb Hr.
+  pose proof (machine_eval_in_cint 32 true s env t1 a ltac:(lia) Ha) as Hia.
+  pose proof (machine_eval_in_cint 32 true s env t2 b ltac:(lia) Hb) as Hib.
+  rewrite (machine_eval_bin 32 true s env op t1 t2 a b Ha Hb) in Hr.
+  destruct (c_div_overflow 32 true op a b) eqn:Hov; [discriminate|].
+  destruct (eval_binop op a b) as [v|] eqn:Hev; [|discriminate].
+  assert (Er : r = wrap 32 true v) by (change (Some (wrap 32 true v) = Some r) in Hr; congruence).
+  rewrite Er, repr_wrap_int32.
+  destruct op; simpl in Hcop, Hev; try discriminate; inversion Hcop; subst.
+  - injection Hev as <-; unfold Cop.sem_binary_operation, Cop.sem_add, sem_binarith, tint; simpl.
+    rewrite !sem_cast_int32; cbv beta iota; rewrite Int.add_signed, (bridge_in_cint_int32 a Hia), (bridge_in_cint_int32 b Hib); reflexivity.
+  - injection Hev as <-; unfold Cop.sem_binary_operation, Cop.sem_sub, sem_binarith, tint; simpl.
+    rewrite !sem_cast_int32; cbv beta iota; rewrite Int.sub_signed, (bridge_in_cint_int32 a Hia), (bridge_in_cint_int32 b Hib); reflexivity.
+  - injection Hev as <-; unfold Cop.sem_binary_operation, Cop.sem_mul, sem_binarith, tint; simpl.
+    rewrite !sem_cast_int32; cbv beta iota; rewrite Int.mul_signed, (bridge_in_cint_int32 a Hia), (bridge_in_cint_int32 b Hib); reflexivity.
+  - destruct (Z.eqb_spec b 0); [discriminate|]; injection Hev as <-.
+    cbn [Cop.sem_binary_operation]; rewrite (proj1 (bridge_sem_div_mod_defined a b m Hia Hib n Hov)).
+    unfold Int.divs; rewrite (bridge_in_cint_int32 a Hia), (bridge_in_cint_int32 b Hib); reflexivity.
+  - destruct (Z.eqb_spec b 0); [discriminate|]; injection Hev as <-.
+    cbn [Cop.sem_binary_operation]; rewrite (proj2 (bridge_sem_div_mod_defined a b m Hia Hib n Hov)).
+    unfold Int.mods; rewrite (bridge_in_cint_int32 a Hia), (bridge_in_cint_int32 b Hib); reflexivity.
+Qed.
+
+(** Direct bridge from [EacslTyping.machine_eval] to [Cop.sem_binary_operation]
+    for 64-bit [long] arithmetic (+, -, *, /, %). *)
+Theorem bridge_machine_eval_cop_int64 : forall cenv op cop_op s env t1 t2 a b r m,
+  cop_arith_op op = Some cop_op ->
+  machine_eval 64 true s env t1 = Some a ->
+  machine_eval 64 true s env t2 = Some b ->
+  machine_eval 64 true s env (TBin op t1 t2) = Some r ->
+  Cop.sem_binary_operation cenv cop_op (Vlong (Int64.repr a)) tlong (Vlong (Int64.repr b)) tlong m =
+    Some (Vlong (Int64.repr r)).
+Proof.
+  intros cenv op cop_op s env t1 t2 a b r m Hcop Ha Hb Hr.
+  pose proof (machine_eval_in_cint 64 true s env t1 a ltac:(lia) Ha) as Hia.
+  pose proof (machine_eval_in_cint 64 true s env t2 b ltac:(lia) Hb) as Hib.
+  rewrite (machine_eval_bin 64 true s env op t1 t2 a b Ha Hb) in Hr.
+  destruct (c_div_overflow 64 true op a b) eqn:Hov; [discriminate|].
+  destruct (eval_binop op a b) as [v|] eqn:Hev; [|discriminate].
+  assert (Er : r = wrap 64 true v) by (change (Some (wrap 64 true v) = Some r) in Hr; congruence).
+  rewrite Er, repr_wrap_int64.
+  destruct op; simpl in Hcop, Hev; try discriminate; inversion Hcop; subst.
+  - injection Hev as <-; unfold Cop.sem_binary_operation, Cop.sem_add, sem_binarith, tlong; simpl.
+    rewrite !sem_cast_int64; cbv beta iota; rewrite Int64.add_signed, (bridge_in_cint_int64 a Hia), (bridge_in_cint_int64 b Hib); reflexivity.
+  - injection Hev as <-; unfold Cop.sem_binary_operation, Cop.sem_sub, sem_binarith, tlong; simpl.
+    rewrite !sem_cast_int64; cbv beta iota; rewrite Int64.sub_signed, (bridge_in_cint_int64 a Hia), (bridge_in_cint_int64 b Hib); reflexivity.
+  - injection Hev as <-; unfold Cop.sem_binary_operation, Cop.sem_mul, sem_binarith, tlong; simpl.
+    rewrite !sem_cast_int64; cbv beta iota; rewrite Int64.mul_signed, (bridge_in_cint_int64 a Hia), (bridge_in_cint_int64 b Hib); reflexivity.
+  - destruct (Z.eqb_spec b 0); [discriminate|]; injection Hev as <-.
+    cbn [Cop.sem_binary_operation]; rewrite (proj1 (bridge_sem_div_mod64_defined a b m Hia Hib n Hov)).
+    unfold Int64.divs; rewrite (bridge_in_cint_int64 a Hia), (bridge_in_cint_int64 b Hib); reflexivity.
+  - destruct (Z.eqb_spec b 0); [discriminate|]; injection Hev as <-.
+    cbn [Cop.sem_binary_operation]; rewrite (proj2 (bridge_sem_div_mod64_defined a b m Hia Hib n Hov)).
+    unfold Int64.mods; rewrite (bridge_in_cint_int64 a Hia), (bridge_in_cint_int64 b Hib); reflexivity.
+Qed.
+
+(** End-to-end typing-to-CompCert theorem: when [type_of_term] selects [c_int]
+    or [c_long], [Cop.sem_binary_operation] computes the exact ACSL value
+    without overflow or division UB. *)
+Theorem bridge_type_of_term_cop : forall cenv te s benv env op cop_op t1 t2 a b v m,
+  state_typed te s -> env_typed benv env ->
+  cop_arith_op op = Some cop_op ->
+  eval_term s env t1 = Some a -> eval_term s env t2 = Some b ->
+  eval_term s env (TBin op t1 t2) = Some v ->
+  (type_of_term te benv (TBin op t1 t2) = c_int ->
+     Cop.sem_binary_operation cenv cop_op (Vint (Int.repr a)) tint (Vint (Int.repr b)) tint m =
+       Some (Vint (Int.repr v)) /\ Int.signed (Int.repr v) = v) /\
+  (type_of_term te benv (TBin op t1 t2) = c_long ->
+     Cop.sem_binary_operation cenv cop_op (Vlong (Int64.repr a)) tlong (Vlong (Int64.repr b)) tlong m =
+       Some (Vlong (Int64.repr v)) /\ Int64.signed (Int64.repr v) = v).
+Proof.
+  intros cenv te s benv env op cop_op t1 t2 a b v m Hs He Hcop Ha Hb Hv; split; intros Hty.
+  - destruct (type_of_term_no_overflow te s (TBin op t1 t2) benv env 32 true v Hs He Hty Hv) as [Hiv Hmv].
+    unfold type_of_term in Hty; destruct (fits_all te benv 32 true (TBin op t1 t2)) eqn:Hf;
+      [|destruct (fits_all te benv 64 true (TBin op t1 t2)); discriminate].
+    destruct (fits_all_interval _ _ _ _ _ Hf) as [i [Hi _]]; cbn [fits_all] in Hf; rewrite Hi in Hf;
+      apply andb_prop in Hf as [_ Hf12]; apply andb_prop in Hf12 as [Hf1 Hf2].
+    pose proof (machine_eval_exact te s 32 true t1 benv env a ltac:(lia) Hs He Hf1 Ha) as Hma.
+    pose proof (machine_eval_exact te s 32 true t2 benv env b ltac:(lia) Hs He Hf2 Hb) as Hmb.
+    split; [eapply bridge_machine_eval_cop_int32; eauto | apply bridge_in_cint_int32, Hiv].
+  - destruct (type_of_term_no_overflow te s (TBin op t1 t2) benv env 64 true v Hs He Hty Hv) as [Hiv Hmv].
+    unfold type_of_term in Hty; destruct (fits_all te benv 32 true (TBin op t1 t2)) eqn:Hf32; [discriminate|].
+    destruct (fits_all te benv 64 true (TBin op t1 t2)) eqn:Hf; [|discriminate].
+    destruct (fits_all_interval _ _ _ _ _ Hf) as [i [Hi _]]; cbn [fits_all] in Hf; rewrite Hi in Hf;
+      apply andb_prop in Hf as [_ Hf12]; apply andb_prop in Hf12 as [Hf1 Hf2].
+    pose proof (machine_eval_exact te s 64 true t1 benv env a ltac:(lia) Hs He Hf1 Ha) as Hma.
+    pose proof (machine_eval_exact te s 64 true t2 benv env b ltac:(lia) Hs He Hf2 Hb) as Hmb.
+    split; [eapply bridge_machine_eval_cop_int64; eauto | apply bridge_in_cint_int64, Hiv].
+Qed.
+
 (* ========================================================================= *)
 (* Section 2: Floats -> CompCert Floats                                       *)
 (* ========================================================================= *)
@@ -230,31 +467,362 @@ Theorem bridge_float_literal_upstream_cmp :
 Proof. split; vm_compute; reflexivity. Qed.
 
 (* ========================================================================= *)
-(* Section 3: Observation memory -> CompCert Memory                           *)
+(* Section 3: Explicit memory refinement (CompCert Mem.mem <-> EacslMemory)   *)
 (* ========================================================================= *)
 
-Theorem bridge_alloc_valid : forall m sz m' b mm base heap,
-  Mem.alloc m 0 sz = (m', b) -> 0 < sz ->
-  (forall ofs, 0 <= ofs < sz -> Mem.valid_access m' Mint8unsigned b ofs Freeable) /\
-  sem_valid (rt_alloc mm base sz heap false) base sz = true.
+(** Per-block refinement connecting a CompCert block [cb] in [m] with an
+    E-ACSL observation block [eb]:
+    - live blocks are valid in CompCert, have [Readable] (and [Writable] if
+      not read-only) permissions on [[0, b_size eb)), and every byte marked
+      initialized in [b_init eb] holds a non-[Undef] CompCert [memval];
+    - freed blocks ([b_alive eb = false]) have no [Cur] permissions on
+      [[0, b_size eb)) in CompCert. *)
+Definition blk_refines (m : Mem.mem) (cb : Values.block) (eb : EacslTypes.block) : Prop :=
+  (b_alive eb = true ->
+     Mem.valid_block m cb /\
+     (forall ofs, 0 <= ofs < b_size eb ->
+        Mem.perm m cb ofs Cur Readable /\
+        (b_readonly eb = false -> Mem.perm m cb ofs Cur Writable) /\
+        (b_init eb ofs = true -> ZMap.get ofs (Mem.mem_contents m) !! cb <> Undef))) /\
+  (b_alive eb = false ->
+     forall ofs p, 0 <= ofs < b_size eb -> ~ Mem.perm m cb ofs Cur p).
+
+(** Memory refinement parameterized by an injective block-to-base-address map
+    [amap : Values.block -> option Z]. *)
+Definition mem_refines (amap : Values.block -> option Z) (m : Mem.mem) (mm : EacslTypes.mem) : Prop :=
+  wf_mem mm /\
+  (forall eb, In eb mm -> exists cb, amap cb = Some (b_base eb) /\ blk_refines m cb eb) /\
+  (forall cb1 cb2 base, amap cb1 = Some base -> amap cb2 = Some base -> cb1 = cb2) /\
+  (forall cb base, amap cb = Some base -> Mem.valid_block m cb).
+
+Theorem bridge_mem_refines_empty : mem_refines (fun _ => None) Mem.empty [].
+Proof. repeat split; [constructor | intros ? [] | intros ? ? ? H; discriminate | intros ? ? H; discriminate]. Qed.
+
+Lemma wf_mem_pos_size : forall mm eb, wf_mem mm -> In eb mm -> 0 < b_size eb.
+Proof. intros mm eb Hwf; induction Hwf; intros Hin; [destruct Hin | destruct Hin as [<-|Hin]; auto]. Qed.
+
+Lemma wf_mem_unique_base : forall mm eb1 eb2,
+  wf_mem mm -> In eb1 mm -> In eb2 mm -> b_base eb1 = b_base eb2 -> eb1 = eb2.
 Proof.
-  intros m sz m' b mm base heap Halloc Hsz. split.
-  - intros ofs Hofs. eapply Mem.valid_access_alloc_same; [exact Halloc | lia | simpl; lia |].
-    simpl. apply Z.divide_1_l.
-  - apply alloc_valid; exact Hsz.
+  intros mm eb1 eb2 Hwf; induction Hwf as [|b m Hsz Hdis Hwf IH]; intros H1 H2 Hbase.
+  - destruct H1.
+  - destruct H1 as [<-|H1]; destruct H2 as [<-|H2]; [reflexivity| | | apply IH; assumption].
+    + rewrite Forall_forall in Hdis; specialize (Hdis eb2 H2); pose proof (wf_mem_pos_size m eb2 Hwf H2).
+      unfold disjoint, end_of in Hdis; lia.
+    + rewrite Forall_forall in Hdis; specialize (Hdis eb1 H1); pose proof (wf_mem_pos_size m eb1 Hwf H1).
+      unfold disjoint, end_of in Hdis; lia.
 Qed.
 
-Theorem bridge_free_invalid : forall m b sz m',
-  Mem.free m b 0 sz = Some m' -> 0 < sz ->
-  forall ofs p, 0 <= ofs < sz -> ~ Mem.valid_access m' Mint8unsigned b ofs p.
+Lemma find_block_unique_wf : forall mm eb a,
+  wf_mem mm -> In eb mm -> b_alive eb = true -> in_block eb a = true ->
+  find_block mm a = Some eb.
 Proof.
-  intros m b sz m' Hfree Hsz ofs p Hofs.
-  eapply Mem.valid_access_free_2; [exact Hfree | lia | simpl; lia | lia].
+  intros mm eb a Hwf; induction Hwf as [|b m Hsz Hdis Hwf IH]; intros Hin Hal Hina; [destruct Hin|].
+  simpl. destruct Hin as [<-|Hin].
+  - rewrite Hal, Hina; reflexivity.
+  - destruct (b_alive b && in_block b a) eqn:E; [|apply IH; assumption].
+    exfalso; apply andb_prop in E as [_ Hb].
+    rewrite Forall_forall in Hdis; specialize (Hdis eb Hin).
+    unfold in_block in Hb, Hina; apply andb_prop in Hb as [Hb1 Hb2]; apply andb_prop in Hina as [He1 He2];
+      apply Z.leb_le in Hb1; apply Z.ltb_lt in Hb2; apply Z.leb_le in He1; apply Z.ltb_lt in He2.
+    unfold disjoint, end_of in Hdis; lia.
 Qed.
 
-Theorem bridge_store_load : forall m b ofs v m',
-  Mem.store Mint32 m b ofs v = Some m' -> Mem.load Mint32 m' b ofs = Some (Val.load_result Mint32 v).
-Proof. intros m b ofs v m' H. eapply Mem.load_store_same; exact H. Qed.
+Lemma range_in_block_props : forall mm a n eb,
+  range_in_block mm a n = Some eb ->
+  In eb mm /\ b_alive eb = true /\ b_base eb <= a /\ a + n <= b_base eb + b_size eb.
+Proof.
+  intros mm a n eb H; unfold range_in_block in H.
+  destruct (find_block mm a) as [b|] eqn:Hf; [|discriminate].
+  destruct (a + n <=? b_base b + b_size b) eqn:Hle; [|discriminate]; inversion H; subst.
+  destruct (find_block_in mm a eb Hf) as [Hin [Hal Hina]].
+  unfold in_block in Hina; apply andb_prop in Hina as [H1 _]; apply Z.leb_le in H1; apply Z.leb_le in Hle.
+  repeat split; assumption.
+Qed.
+
+Lemma find_block_same_base : forall mm eb1 eb2 a,
+  wf_mem mm -> In eb1 mm -> b_alive eb1 = true -> in_block eb1 a = true ->
+  find_block mm a = Some eb2 -> eb1 = eb2.
+Proof.
+  intros mm eb1 eb2 a Hwf Hin Hal Hina Hf.
+  rewrite (find_block_unique_wf mm eb1 a Hwf Hin Hal Hina) in Hf; congruence.
+Qed.
+
+(** Query soundness: under [mem_refines], E-ACSL [\valid_read], [\valid], and
+    [\initialized] entail CompCert [Mem.range_perm] (Readable / Writable) and
+    defined (non-[Undef]) byte contents. *)
+Theorem bridge_mem_refines_queries : forall amap m mm cb eb base ofs n,
+  mem_refines amap m mm -> amap cb = Some base ->
+  In eb mm -> b_base eb = base -> b_alive eb = true ->
+  0 <= ofs -> 0 < n -> ofs + n <= b_size eb ->
+  (sem_valid_read mm (base + ofs) n = true -> Mem.range_perm m cb ofs (ofs + n) Cur Readable) /\
+  (sem_valid mm (base + ofs) n = true -> Mem.range_perm m cb ofs (ofs + n) Cur Writable) /\
+  (sem_initialized mm (base + ofs) n = true ->
+     forall o, ofs <= o < ofs + n -> ZMap.get o (Mem.mem_contents m) !! cb <> Undef).
+Proof.
+  intros amap m mm cb eb base ofs n [Hwf [Hblk [Hinj _]]] Hcb Hin Hbase Hal Hofs Hn Hbound.
+  destruct (Hblk eb Hin) as [cb0 [Hcb0 [Hlive _]]]; rewrite Hbase in Hcb0.
+  assert (cb0 = cb) by (eapply Hinj; eauto); subst cb0.
+  destruct (Hlive Hal) as [_ Hperm].
+  assert (Hinb : in_block eb (base + ofs) = true).
+  { unfold in_block; rewrite Hbase; apply andb_true_intro; split; [apply Z.leb_le | apply Z.ltb_lt]; lia. }
+  assert (Hfb : find_block mm (base + ofs) = Some eb) by (eapply find_block_unique_wf; eauto).
+  repeat split.
+  - intros _ o Ho; destruct (Hperm o ltac:(lia)) as [Hr _]; exact Hr.
+  - intros Hv o Ho; unfold sem_valid, range_in_block in Hv; rewrite Hfb in Hv.
+    destruct (Z.leb_spec n 0); [lia|]; simpl in Hv.
+    destruct (Z.leb_spec (base + ofs + n) (b_base eb + b_size eb)); [|discriminate].
+    destruct (b_readonly eb) eqn:Hro; [discriminate|].
+    destruct (Hperm o ltac:(lia)) as [_ [Hw _]]; exact (Hw eq_refl).
+  - intros Hinit o Ho; unfold sem_initialized, range_in_block in Hinit; rewrite Hfb in Hinit.
+    destruct (Z.leb_spec n 0); [lia|]; simpl in Hinit.
+    destruct (Z.leb_spec (base + ofs + n) (b_base eb + b_size eb)); [|discriminate].
+    pose proof (all_init_from_spec _ _ _ Hinit o) as Hbi.
+    assert (Ho' : base + ofs - b_base eb <= o < base + ofs - b_base eb + Z.of_nat (Z.to_nat n))
+      by (rewrite Z2Nat.id by lia; lia).
+    specialize (Hbi Ho'); destruct (Hperm o ltac:(lia)) as [_ [_ Hdef]]; exact (Hdef Hbi).
+Qed.
+
+(** Alignment + [\valid_read] under [mem_refines] entails CompCert
+    [Mem.valid_access] and a successful [Mem.load]. *)
+Theorem bridge_mem_refines_load_valid : forall amap m mm cb eb base chunk ofs,
+  mem_refines amap m mm -> amap cb = Some base ->
+  In eb mm -> b_base eb = base -> b_alive eb = true ->
+  0 <= ofs -> ofs + size_chunk chunk <= b_size eb -> (align_chunk chunk | ofs) ->
+  sem_valid_read mm (base + ofs) (size_chunk chunk) = true ->
+  Mem.valid_access m chunk cb ofs Readable /\ exists v, Mem.load chunk m cb ofs = Some v.
+Proof.
+  intros amap m mm cb eb base chunk ofs Href Hcb Hin Hbase Hal Hofs Hbd Halign Hvr.
+  pose proof (size_chunk_pos chunk) as Hpos.
+  destruct (bridge_mem_refines_queries amap m mm cb eb base ofs (size_chunk chunk)
+              Href Hcb Hin Hbase Hal Hofs ltac:(lia) Hbd) as [Hrp _].
+  assert (Hva : Mem.valid_access m chunk cb ofs Readable) by (split; [exact (Hrp Hvr) | exact Halign]).
+  split; [exact Hva | apply Mem.valid_access_load; exact Hva].
+Qed.
+
+(** Preservation across [Mem.alloc] + [rt_alloc]. *)
+Theorem bridge_mem_refines_alloc : forall amap m mm sz m' cb_new base heap,
+  mem_refines amap m mm ->
+  Mem.alloc m 0 sz = (m', cb_new) -> 0 < sz ->
+  Forall (disjoint (new_block base sz heap false)) mm ->
+  (forall cb, amap cb <> Some base) ->
+  let amap' := fun cb => if peq cb cb_new then Some base else amap cb in
+  let mm' := rt_alloc mm base sz heap false in
+  mem_refines amap' m' mm' /\ sem_valid mm' base sz = true.
+Proof.
+  intros amap m mm sz m' cb_new base heap [Hwf [Hblk [Hinj Hval]]] Halloc Hsz Hdis Hfresh amap' mm'.
+  split; [|apply alloc_valid; exact Hsz].
+  pose proof (Mem.fresh_block_alloc m 0 sz m' cb_new Halloc) as Hnb.
+  pose proof (Mem.alloc_unchanged_on (fun _ _ => True) m 0 sz m' cb_new Halloc) as Hunc.
+  repeat split.
+  - constructor; assumption.
+  - intros eb [<-|Hin].
+    + exists cb_new; split; [unfold amap'; rewrite peq_true; reflexivity|].
+      split; [intros _|intros H; discriminate].
+      split; [eapply Mem.valid_new_block; eauto|].
+      intros ofs Hofs; pose proof (Mem.perm_alloc_2 m 0 sz m' cb_new Halloc ofs Cur Hofs) as Hpf.
+      repeat split; [eapply Mem.perm_implies; [exact Hpf | constructor]
+                    |intros _; eapply Mem.perm_implies; [exact Hpf | constructor]
+                    |simpl; discriminate].
+    + destruct (Hblk eb Hin) as [cb [Hcb [Hlive Hdead]]].
+      assert (Hne : cb <> cb_new) by (intro E; subst cb; exact (Hnb (Hval cb_new _ Hcb))).
+      exists cb; split; [unfold amap'; rewrite peq_false by exact Hne; exact Hcb|].
+      split.
+      * intros Hal; destruct (Hlive Hal) as [Hv Hperm]; split; [eapply Mem.valid_block_alloc; eauto|].
+        intros ofs Hofs; destruct (Hperm ofs Hofs) as [Hr [Hw Hdef]]; repeat split.
+        -- eapply Mem.perm_alloc_1; eauto.
+        -- intros Hro; eapply Mem.perm_alloc_1; [exact Halloc | exact (Hw Hro)].
+        -- intros Hbi; rewrite (Mem.unchanged_on_contents _ _ _ Hunc cb ofs I Hr); exact (Hdef Hbi).
+      * intros Hda ofs p Hofs Hp; eapply Hdead; [exact Hda | exact Hofs | eapply Mem.perm_alloc_4; eauto].
+  - intros cb1 cb2 b0 H1 H2; unfold amap' in H1, H2.
+    destruct (peq cb1 cb_new) as [->|Hne1]; destruct (peq cb2 cb_new) as [->|Hne2]; try reflexivity.
+    + inversion H1; subst; exfalso; exact (Hfresh cb2 H2).
+    + inversion H2; subst; exfalso; exact (Hfresh cb1 H1).
+    + eapply Hinj; eauto.
+  - intros cb b0 Hcb; unfold amap' in Hcb; destruct (peq cb cb_new) as [->|Hne];
+      [eapply Mem.valid_new_block | eapply Mem.valid_block_alloc; [exact Halloc | eapply Hval]]; eauto.
+Qed.
+
+Lemma wf_mem_rt_free : forall mm base, wf_mem mm -> wf_mem (rt_free mm base).
+Proof.
+  intros mm base Hwf; induction Hwf as [|b m Hsz Hdis Hwf IH]; simpl; [constructor|].
+  assert (Hdis_free : forall b0 m0, Forall (disjoint b0) m0 -> Forall (disjoint b0) (rt_free m0 base)).
+  { intros b0 m0 Hf; induction Hf as [|b1 m1 Hd1 Hrest IHf]; simpl; [constructor|].
+    destruct (Z.eqb (b_base b1) base); constructor; try assumption; unfold disjoint, end_of, kill in *; simpl; exact Hd1. }
+  destruct (Z.eqb (b_base b) base); constructor; simpl; try assumption; apply Hdis_free; exact Hdis.
+Qed.
+
+Lemma in_rt_free_wf : forall mm base eb',
+  wf_mem mm -> In eb' (rt_free mm base) ->
+  (exists eb, In eb mm /\ b_base eb = base /\ eb' = kill eb) \/ (In eb' mm /\ b_base eb' <> base).
+Proof.
+  intros mm base eb' Hwf; induction Hwf as [|b m Hsz Hdis Hwf IH]; intros Hin; simpl in Hin; [contradiction|].
+  destruct (Z.eqb_spec (b_base b) base) as [Heq|Hne]; simpl in Hin.
+  - destruct Hin as [<-|Hin].
+    + left; exists b; repeat split; [left; reflexivity | exact Heq].
+    + right; split; [right; exact Hin|].
+      intro E; pose proof (wf_mem_unique_base (b :: m) b eb' (wf_cons b m Hsz Hdis Hwf)
+                             (or_introl eq_refl) (or_intror Hin) (eq_trans Heq (eq_sym E))) as Hu; subst eb'.
+      rewrite Forall_forall in Hdis; specialize (Hdis b Hin); unfold disjoint, end_of in Hdis; lia.
+  - destruct Hin as [<-|Hin]; [right; split; [left; reflexivity | exact Hne]|].
+    destruct (IH Hin) as [[eb [Hin0 [Hb0 Heq0]]]|[Hin0 Hne0]];
+      [left; exists eb; split; [right; exact Hin0 | auto] | right; split; [right; exact Hin0 | exact Hne0]].
+Qed.
+
+(** Preservation across [Mem.free] + [rt_free]. *)
+Theorem bridge_mem_refines_free : forall amap m mm cb eb base m',
+  mem_refines amap m mm -> amap cb = Some base ->
+  In eb mm -> b_base eb = base -> b_alive eb = true ->
+  Mem.free m cb 0 (b_size eb) = Some m' ->
+  let mm' := rt_free mm base in
+  mem_refines amap m' mm' /\
+  sem_valid mm' base (b_size eb) = false /\
+  (forall ofs p, 0 <= ofs < b_size eb -> ~ Mem.perm m' cb ofs Cur p).
+Proof.
+  intros amap m mm cb eb base m' [Hwf [Hblk [Hinj Hval]]] Hcb Hin Hbase Hal Hfree mm'.
+  assert (Hsz : 0 < b_size eb) by (eapply wf_mem_pos_size; eauto).
+  assert (Hfb : find_block mm base = Some eb).
+  { apply find_block_unique_wf; try assumption. unfold in_block; rewrite Hbase; apply andb_true_intro; split; [apply Z.leb_le | apply Z.ltb_lt]; lia. }
+  pose proof (Mem.free_unchanged_on (fun b' _ => b' <> cb) m cb 0 (b_size eb) m' Hfree (fun _ _ H => H eq_refl)) as Hunc.
+  repeat split.
+  - apply wf_mem_rt_free; exact Hwf.
+  - intros eb' Hin'; destruct (in_rt_free_wf mm base eb' Hwf Hin') as [[eb0 [Hin0 [Hb0 ->]]]|[Hin0 Hne0]].
+    + assert (eb0 = eb) by (eapply wf_mem_unique_base; eauto; congruence); subst eb0.
+      exists cb; split; [simpl; rewrite Hbase; exact Hcb|].
+      split; [simpl; discriminate | intros _ ofs p Hofs; eapply Mem.perm_free_2; eauto].
+    + destruct (Hblk eb' Hin0) as [cb' [Hcb' [Hlive Hdead]]].
+      assert (Hnecb : cb' <> cb) by (intro E; subst; congruence).
+      exists cb'; split; [exact Hcb'|].
+      split.
+      * intros Hal'; destruct (Hlive Hal') as [Hv Hperm]; split; [eapply Mem.valid_block_free_1; eauto|].
+        intros ofs Hofs; destruct (Hperm ofs Hofs) as [Hr [Hw Hdef]]; repeat split.
+        -- eapply Mem.perm_free_1; [exact Hfree | left; exact Hnecb | exact Hr].
+        -- intros Hro; eapply Mem.perm_free_1; [exact Hfree | left; exact Hnecb | exact (Hw Hro)].
+        -- intros Hbi; rewrite (Mem.unchanged_on_contents _ _ _ Hunc cb' ofs Hnecb Hr); exact (Hdef Hbi).
+      * intros Hda ofs p Hofs Hp; eapply Hdead; [exact Hda | exact Hofs | eapply Mem.perm_free_3; eauto].
+  - exact Hinj.
+  - intros cb' b0 Hcb'; eapply Mem.valid_block_free_1; [exact Hfree | eapply Hval; eauto].
+  - exact (proj1 (free_invalidates mm base base (b_size eb) eb Hwf Hfb Hbase Hsz)).
+  - intros ofs p Hofs; eapply Mem.perm_free_2; eauto.
+Qed.
+
+Lemma wf_mem_rt_initialize : forall mm a n, wf_mem mm -> wf_mem (rt_initialize mm a n).
+Proof.
+  intros mm a n Hwf; induction Hwf as [|b m Hsz Hdis Hwf IH]; simpl; [constructor|].
+  assert (Hdis_i : forall b0 m0, Forall (disjoint b0) m0 -> Forall (disjoint b0) (rt_initialize m0 a n)).
+  { intros b0 m0 Hf; induction Hf as [|b1 m1 Hd1 Hrest IHf]; simpl; [constructor|].
+    destruct (b_alive b1 && in_block b1 a); constructor; try assumption; unfold disjoint, end_of, set_init in *; simpl; exact Hd1. }
+  destruct (b_alive b && in_block b a); constructor; simpl; try assumption; apply Hdis_i; exact Hdis.
+Qed.
+
+Lemma in_rt_initialize_wf : forall mm a n eb',
+  wf_mem mm -> In eb' (rt_initialize mm a n) ->
+  (exists eb, In eb mm /\ b_alive eb = true /\ in_block eb a = true /\ eb' = set_init eb (a - b_base eb) n) \/
+  (In eb' mm /\ (b_alive eb' = false \/ in_block eb' a = false)).
+Proof.
+  intros mm a n eb' Hwf; induction Hwf as [|b m Hsz Hdis Hwf IH]; intros Hin; simpl in Hin; [contradiction|].
+  destruct (b_alive b && in_block b a) eqn:E; simpl in Hin.
+  - apply andb_prop in E as [Ha Hi]. destruct Hin as [<-|Hin].
+    + left; exists b; repeat split; [left; reflexivity | exact Ha | exact Hi].
+    + right; split; [right; exact Hin|]. right.
+      rewrite Forall_forall in Hdis; specialize (Hdis eb' Hin).
+      unfold in_block in Hi; apply andb_prop in Hi as [H1 H2]; apply Z.leb_le in H1; apply Z.ltb_lt in H2.
+      unfold in_block, disjoint, end_of in *; destruct (Z.leb_spec (b_base eb') a); destruct (Z.ltb_spec a (b_base eb' + b_size eb')); simpl; try reflexivity; lia.
+  - destruct Hin as [<-|Hin].
+    + right; split; [left; reflexivity|]; destruct (b_alive b); [right; exact E | left; reflexivity].
+    + destruct (IH Hin) as [[eb [Hin0 [Ha0 [Hi0 ->]]]]|[Hin0 Hno]];
+        [left; exists eb; split; [right; exact Hin0 | auto] | right; split; [right; exact Hin0 | exact Hno]].
+Qed.
+
+(** Preservation across [Mem.store] + [rt_initialize] and [Mem.load] consistency. *)
+Theorem bridge_mem_refines_store_load : forall amap m mm cb eb base chunk ofs v m',
+  mem_refines amap m mm -> amap cb = Some base ->
+  In eb mm -> b_base eb = base -> b_alive eb = true ->
+  0 <= ofs -> ofs + size_chunk chunk <= b_size eb ->
+  Mem.store chunk m cb ofs v = Some m' ->
+  Forall (fun mv => mv <> Undef) (encode_val chunk v) ->
+  let mm' := rt_initialize mm (base + ofs) (size_chunk chunk) in
+  mem_refines amap m' mm' /\
+  sem_initialized mm' (base + ofs) (size_chunk chunk) = true /\
+  Mem.load chunk m' cb ofs = Some (Val.load_result chunk v).
+Proof.
+  intros amap m mm cb eb base chunk ofs v m' [Hwf [Hblk [Hinj Hval]]] Hcb Hin Hbase Hal Hofs Hbd Hstore Hdefv mm'.
+  pose proof (size_chunk_pos chunk) as Hpos.
+  pose proof (Mem.store_mem_contents chunk m cb ofs v m' Hstore) as Hcont.
+  assert (Hina : in_block eb (base + ofs) = true)
+    by (unfold in_block; rewrite Hbase; apply andb_true_intro; split; [apply Z.leb_le | apply Z.ltb_lt]; lia).
+  assert (Hmem' : mem_refines amap m' mm').
+  { repeat split.
+    - apply wf_mem_rt_initialize; exact Hwf.
+    - intros eb' Hin'; destruct (in_rt_initialize_wf mm (base + ofs) (size_chunk chunk) eb' Hwf Hin')
+        as [[eb0 [Hin0 [Ha0 [Hi0 ->]]]]|[Hin0 Hno]].
+      + assert (eb0 = eb) by (eapply find_block_same_base; eauto; eapply find_block_unique_wf; eauto); subst eb0.
+        destruct (Hblk eb Hin) as [cb0 [Hcb0 [Hlive _]]]; rewrite Hbase in Hcb0.
+        assert (cb0 = cb) by (eapply Hinj; eauto); subst cb0.
+        destruct (Hlive Hal) as [Hv Hperm].
+        exists cb; split; [simpl; rewrite Hbase; exact Hcb|].
+        split; [intros _|simpl; rewrite Hal; discriminate].
+        split; [eapply Mem.store_valid_block_1; eauto|].
+        intros o Ho; destruct (Hperm o Ho) as [Hr [Hw Hdef]]; repeat split.
+        * eapply Mem.perm_store_1; eauto.
+        * intros Hro; eapply Mem.perm_store_1; [exact Hstore | exact (Hw Hro)].
+        * simpl; rewrite Hbase; replace (base + ofs - base) with ofs by lia.
+          rewrite Hcont, PMap.gss.
+          destruct ((ofs <=? o) && (o <? ofs + size_chunk chunk)) eqn:Hrng.
+          -- intros _; apply andb_prop in Hrng as [Hr1 Hr2]; apply Z.leb_le in Hr1; apply Z.ltb_lt in Hr2.
+             assert (Hinmv : In (ZMap.get o (Mem.setN (encode_val chunk v) ofs (Mem.mem_contents m) !! cb))
+                                (encode_val chunk v)).
+             { apply Mem.setN_in; rewrite encode_val_length, <- size_chunk_conv; lia. }
+             rewrite Forall_forall in Hdefv; exact (Hdefv _ Hinmv).
+          -- intros Hbi; rewrite Mem.setN_outside; [exact (Hdef Hbi)|].
+             rewrite encode_val_length, <- size_chunk_conv.
+             destruct (Z.leb_spec ofs o); destruct (Z.ltb_spec o (ofs + size_chunk chunk)); simpl in Hrng; try discriminate; lia.
+      + destruct (Hblk eb' Hin0) as [cb' [Hcb' [Hlive Hdead]]].
+        assert (Hne : cb' <> cb).
+        { intro E; subst cb'; assert (b_base eb' = base) by congruence.
+          assert (eb' = eb) by (eapply wf_mem_unique_base; eauto; congruence); subst eb'.
+          destruct Hno; congruence. }
+        exists cb'; split; [exact Hcb'|].
+        split.
+        * intros Hal'; destruct (Hlive Hal') as [Hv Hperm]; split; [eapply Mem.store_valid_block_1; eauto|].
+          intros o Ho; destruct (Hperm o Ho) as [Hr [Hw Hdef]]; repeat split.
+          -- eapply Mem.perm_store_1; eauto.
+          -- intros Hro; eapply Mem.perm_store_1; [exact Hstore | exact (Hw Hro)].
+          -- intros Hbi; rewrite Hcont, PMap.gso by exact Hne; exact (Hdef Hbi).
+        * intros Hda o p Ho Hp; eapply Hdead; [exact Hda | exact Ho | eapply Mem.perm_store_2; eauto].
+    - exact Hinj.
+    - intros cb' b0 Hcb'; eapply Mem.store_valid_block_1; [exact Hstore | eapply Hval; eauto]. }
+  split; [exact Hmem' | split; [|eapply Mem.load_store_same; exact Hstore]].
+  (* sem_initialized on mm' *)
+  assert (Hinit_in : In (set_init eb (base + ofs - b_base eb) (size_chunk chunk)) mm').
+  { unfold mm'; clear Hmem' Hcont Hstore Hdefv Hblk Hinj Hval Hcb.
+    induction Hwf as [|b m0 Hsz0 Hdis0 Hwf0 IH]; [destruct Hin|]; simpl.
+    destruct Hin as [<-|Hin].
+    - rewrite Hal, Hina; left; reflexivity.
+    - destruct (b_alive b && in_block b (base + ofs)) eqn:E.
+      + exfalso; apply andb_prop in E as [_ Hb].
+        rewrite Forall_forall in Hdis0; specialize (Hdis0 eb Hin).
+        unfold in_block in Hb, Hina; apply andb_prop in Hb as [Hb1 Hb2]; apply andb_prop in Hina as [He1 He2];
+          apply Z.leb_le in Hb1; apply Z.ltb_lt in Hb2; apply Z.leb_le in He1; apply Z.ltb_lt in He2;
+          unfold disjoint, end_of in Hdis0; lia.
+      + right; exact (IH Hin). }
+  set (eb1 := set_init eb (base + ofs - b_base eb) (size_chunk chunk)) in *.
+  assert (Hfb1 : find_block mm' (base + ofs) = Some eb1).
+  { apply find_block_unique_wf; [exact (proj1 Hmem') | exact Hinit_in | exact Hal | exact Hina]. }
+  unfold sem_initialized, range_in_block; rewrite Hfb1.
+  destruct (Z.leb_spec (size_chunk chunk) 0); [lia|]; simpl.
+  destruct (Z.leb_spec (base + ofs + size_chunk chunk) (b_base eb + b_size eb)); [|lia].
+  apply all_init_from_true; intros o Ho; unfold eb1, set_init in *; simpl in *; rewrite Z2Nat.id in Ho by lia.
+  destruct (Z.leb_spec (base + ofs - b_base eb) o); [|lia]; destruct (Z.ltb_spec o (base + ofs - b_base eb + size_chunk chunk)); [reflexivity | lia].
+Qed.
+
+(** Defined integer values have no [Undef] bytes when encoded by CompCert. *)
+Theorem bridge_encode_val_int32_defined : forall i,
+  Forall (fun mv => mv <> Undef) (encode_val Mint32 (Vint i)).
+Proof.
+  intros i; unfold encode_val; destruct Archi.ptr64;
+    repeat constructor; discriminate.
+Qed.
 
 (** CompCert's permission predicate holds vacuously on an empty range, like
     [sem_initialized] and the verified runtime; the upstream runtime does not. *)
@@ -282,27 +850,6 @@ Theorem bridge_aligned_word_access_alloc : forall m sz m' b,
 Proof.
   intros m sz m' b H Hsz. eapply Mem.valid_access_alloc_same; [exact H | lia | simpl; lia |].
   simpl. apply Z.divide_0_r.
-Qed.
-
-Theorem bridge_initialize_marks_fresh_block : forall mm base sz heap,
-  0 < sz ->
-  sem_initialized (rt_initialize (rt_alloc mm base sz heap false) base sz) base sz = true.
-Proof.
-  intros mm base sz heap Hsz.
-  set (b0 := new_block base sz heap false).
-  assert (Hin : b_alive b0 && in_block b0 base = true).
-  { unfold b0, in_block, new_block; simpl. rewrite Z.leb_refl. simpl. apply Z.ltb_lt; lia. }
-  unfold rt_alloc. cbn [rt_initialize]. fold b0. rewrite Hin.
-  set (b1 := set_init b0 (base - b_base b0) sz).
-  assert (Hin1 : b_alive b1 && in_block b1 base = true) by (unfold b1, set_init; simpl; exact Hin).
-  unfold sem_initialized, range_in_block. cbn [find_block]. rewrite Hin1.
-  assert (Hle : (sz <=? 0) = false) by (apply Z.leb_gt; lia). rewrite Hle. simpl orb.
-  rewrite Z.leb_refl.
-  apply all_init_from_true. intros o Ho.
-  unfold b1, b0, set_init, new_block in *; simpl in *.
-  rewrite Z2Nat.id in Ho by lia.
-  destruct (Z.leb_spec (base - base) o); [|lia].
-  destruct (Z.ltb_spec o (base - base + sz)); [|lia]. reflexivity.
 Qed.
 
 (* ========================================================================= *)
@@ -418,5 +965,119 @@ Proof.
     destruct (zlt hh l); [reflexivity | lia].
   - reflexivity.
   - simpl. constructor.
+Qed.
+
+(** Bounded quantifier loop with counter increment and result flag [res] on a
+    non-empty range [[l .. hh]]: iterates from [l] through [hh] and exits
+    normally with [i = hh + 1] and [res] unchanged when [check_expr] holds
+    on every index. *)
+Definition s_forall_range_loop (i h res : ident) (check_expr : expr) : statement :=
+  Sloop
+    (Ssequence
+       (Sifthenelse (Ebinop Ole (Etempvar i tint) (Etempvar h tint) tint) Sskip Sbreak)
+       (Sifthenelse check_expr Sskip (Ssequence (Sset res (Econst_int Int.zero tint)) Sbreak)))
+    (Sset i (Ebinop Oadd (Etempvar i tint) (Econst_int Int.one tint) tint)).
+
+Lemma eval_le_int32 : forall ge e le m i h l hh,
+  le ! i = Some (Vint (Int.repr l)) -> le ! h = Some (Vint (Int.repr hh)) ->
+  in_cint 32 true l = true -> in_cint 32 true hh = true ->
+  eval_expr ge e le m (Ebinop Ole (Etempvar i tint) (Etempvar h tint) tint)
+    (Val.of_bool (l <=? hh)).
+Proof.
+  intros ge e le m i h l hh Hi Hh Hl Hhh.
+  eapply eval_Ebinop; [constructor; exact Hi | constructor; exact Hh|].
+  unfold sem_binary_operation, Cop.sem_cmp, sem_binarith, tint; simpl.
+  try rewrite !sem_cast_int32; cbv beta iota; simpl.
+  unfold Int.cmp, Int.lt; rewrite (bridge_in_cint_int32 l Hl), (bridge_in_cint_int32 hh Hhh).
+  destruct (zlt hh l); destruct (Z.leb_spec l hh); try lia; reflexivity.
+Qed.
+
+Lemma exec_forall_range_loop_aux : forall (fe : fentry) (ge : genv) e m i h res check_expr hh k,
+  i <> h -> i <> res -> h <> res -> typeof check_expr = tint ->
+  forall l le,
+  k = Z.to_nat (hh - l + 1) ->
+  l <= hh + 1 ->
+  in_cint 32 true l = true -> in_cint 32 true hh = true -> in_cint 32 true (hh + 1) = true ->
+  le ! i = Some (Vint (Int.repr l)) -> le ! h = Some (Vint (Int.repr hh)) ->
+  (forall j, l <= j <= hh ->
+     eval_expr ge e (PTree.set i (Vint (Int.repr j)) le) m check_expr (Vint Int.one)) ->
+  exec_stmt fe ge e le m (s_forall_range_loop i h res check_expr) E0
+    (if Z.eqb l (hh + 1) then le else PTree.set i (Vint (Int.repr (hh + 1))) le) m Out_normal.
+Proof.
+  intros fe ge e m i h res check_expr hh k Hih Hir Hhr Htyc.
+  induction k as [|k IH]; intros l le Hk Hle Hl Hhh Hhh1 Hi Hh Hchk.
+  - assert (E : l = hh + 1) by lia; subst l; rewrite Z.eqb_refl.
+    unfold s_forall_range_loop; eapply exec_Sloop_stop1; [|constructor].
+    eapply exec_Sseq_2; [|discriminate].
+    eapply exec_Sifthenelse with (v1 := Vint Int.zero) (b := false); [|reflexivity | simpl; constructor].
+    pose proof (eval_le_int32 ge e le m i h (hh + 1) hh Hi Hh Hl Hhh) as Hev.
+    assert (Hgt : (hh + 1 <=? hh) = false) by (apply Z.leb_gt; lia); rewrite Hgt in Hev; exact Hev.
+  - assert (Hlt : l <= hh) by lia.
+    assert (Hne : (l =? hh + 1) = false) by (apply Z.eqb_neq; lia); rewrite Hne.
+    assert (Hl1_in : in_cint 32 true (l + 1) = true).
+    { unfold in_cint, cint_min, cint_max in *; simpl in *;
+      apply andb_prop in Hl as [Hl1 Hl2]; apply andb_prop in Hhh1 as [Hh1 Hh2];
+      apply Z.leb_le in Hl1; apply Z.leb_le in Hl2; apply Z.leb_le in Hh1; apply Z.leb_le in Hh2;
+      apply andb_true_intro; split; apply Z.leb_le; lia. }
+    set (le1 := PTree.set i (Vint (Int.repr (l + 1))) le).
+    assert (Hset_eq : PTree.set i (Vint (Int.repr l)) le = le).
+    { apply PTree.extensionality; intros id; destruct (peq id i) as [->|Hneq];
+        [rewrite PTree.gss, Hi; reflexivity | rewrite PTree.gso by exact Hneq; reflexivity]. }
+    assert (Hle1_step : exec_stmt fe ge e le m
+              (Sset i (Ebinop Oadd (Etempvar i tint) (Econst_int Int.one tint) tint)) E0 le1 m Out_normal).
+    { unfold le1; constructor; eapply eval_Ebinop; [constructor; exact Hi | constructor|].
+      unfold sem_binary_operation, Cop.sem_add, sem_binarith, tint; simpl.
+      rewrite !sem_cast_int32; cbv beta iota; rewrite Int.add_signed, (bridge_in_cint_int32 l Hl); reflexivity. }
+    assert (Hbody : exec_stmt fe ge e le m
+              (Ssequence
+                 (Sifthenelse (Ebinop Ole (Etempvar i tint) (Etempvar h tint) tint) Sskip Sbreak)
+                 (Sifthenelse check_expr Sskip (Ssequence (Sset res (Econst_int Int.zero tint)) Sbreak)))
+              E0 le m Out_normal).
+    { replace E0 with (E0 ** E0) by reflexivity; eapply exec_Sseq_1.
+      - eapply exec_Sifthenelse with (v1 := Vint Int.one) (b := true);
+          [|reflexivity | simpl; constructor].
+        pose proof (eval_le_int32 ge e le m i h l hh Hi Hh Hl Hhh) as Hev.
+        assert (Hle_b : (l <=? hh) = true) by (apply Z.leb_le; lia); rewrite Hle_b in Hev; exact Hev.
+      - eapply exec_Sifthenelse with (v1 := Vint Int.one) (b := true);
+          [|rewrite Htyc; reflexivity | simpl; constructor].
+        specialize (Hchk l ltac:(lia)); rewrite Hset_eq in Hchk; exact Hchk. }
+    assert (Htail : exec_stmt fe ge e le1 m (s_forall_range_loop i h res check_expr) E0
+                      (PTree.set i (Vint (Int.repr (hh + 1))) le) m Out_normal).
+    { assert (Hrec := IH (l + 1) le1 ltac:(lia) ltac:(lia) Hl1_in Hhh Hhh1).
+      assert (Hi1 : le1 ! i = Some (Vint (Int.repr (l + 1)))) by (unfold le1; rewrite PTree.gss; reflexivity).
+      assert (Hh1 : le1 ! h = Some (Vint (Int.repr hh))) by (unfold le1; rewrite PTree.gso by auto; exact Hh).
+      assert (Hchk1 : forall j, l + 1 <= j <= hh ->
+                eval_expr ge e (PTree.set i (Vint (Int.repr j)) le1) m check_expr (Vint Int.one)).
+      { intros j Hj; replace (PTree.set i (Vint (Int.repr j)) le1) with (PTree.set i (Vint (Int.repr j)) le)
+          by (unfold le1; apply PTree.extensionality; intros id; destruct (peq id i) as [->|Hneq];
+              [rewrite !PTree.gss; reflexivity | rewrite !PTree.gso by exact Hneq; reflexivity]).
+        apply Hchk; lia. }
+      specialize (Hrec Hi1 Hh1 Hchk1).
+      destruct (Z.eqb_spec (l + 1) (hh + 1)) as [Ee|Ene].
+      - unfold le1 in *; rewrite Ee in *; exact Hrec.
+      - replace (PTree.set i (Vint (Int.repr (hh + 1))) le1)
+          with (PTree.set i (Vint (Int.repr (hh + 1))) le) in Hrec
+          by (unfold le1; apply PTree.extensionality; intros id; destruct (peq id i) as [->|Hneq];
+              [rewrite !PTree.gss; reflexivity | rewrite !PTree.gso by exact Hneq; reflexivity]).
+        exact Hrec. }
+    unfold s_forall_range_loop; replace E0 with (E0 ** (E0 ** E0)) by reflexivity.
+    eapply exec_Sloop_loop; [exact Hbody | constructor | exact Hle1_step | exact Htail].
+Qed.
+
+Theorem bridge_exec_nonempty_quantifier_loop : forall (fe : fentry) (ge : genv)
+    e le m i h res check_expr l hh,
+  i <> h -> i <> res -> h <> res -> typeof check_expr = tint ->
+  l <= hh ->
+  in_cint 32 true l = true -> in_cint 32 true hh = true -> in_cint 32 true (hh + 1) = true ->
+  le ! i = Some (Vint (Int.repr l)) -> le ! h = Some (Vint (Int.repr hh)) ->
+  (forall j, l <= j <= hh ->
+     eval_expr ge e (PTree.set i (Vint (Int.repr j)) le) m check_expr (Vint Int.one)) ->
+  exec_stmt fe ge e le m (s_forall_range_loop i h res check_expr) E0
+    (PTree.set i (Vint (Int.repr (hh + 1))) le) m Out_normal.
+Proof.
+  intros fe ge e le m i h res check_expr l hh Hih Hir Hhr Htyc Hle Hl Hhh Hhh1 Hi Hh Hchk.
+  pose proof (exec_forall_range_loop_aux fe ge e m i h res check_expr hh (Z.to_nat (hh - l + 1))
+                Hih Hir Hhr Htyc l le eq_refl ltac:(lia) Hl Hhh Hhh1 Hi Hh Hchk) as Hx.
+  assert (Hne : (l =? hh + 1) = false) by (apply Z.eqb_neq; lia); rewrite Hne in Hx; exact Hx.
 Qed.
 

@@ -5,15 +5,16 @@
     mathematical integers ([lform]) with de Bruijn bound variables.
 
     - Sequents: a sequence of steps ([Have], [When], [Core], [Init],
-      [Type], [Branch], [Either]) and a goal; [valid] = for every
+      [Typ], [Branch], [Either]) and a goal; [valid] = for every
       valuation of the free variables, the steps imply the goal.
-    - [simp] (constant folding, contradiction, constant [Branch]
-      pruning), [letify] (definition [x = t] extraction with occurs-check
-      and substitution everywhere), [clean] (hypothesis dropping),
-      [filter_seq] (polarity-aware weakening, [Branch] conditions kept)
-      and the splitters: each is proved sound in the direction
-      "simplified sequents valid => original sequent valid"
-      ([sequent_simplify_sound] and friends).
+    - [simp] ([FTrue]/[FFalse] elimination, contradiction detection,
+      constant [Branch] pruning), [letify] (definition [x = t] extraction
+      with occurs-check and substitution everywhere), [clean] (hypothesis
+      dropping), [filter_seq] (polarity-aware weakening, [Branch]
+      conditions kept) and the splitters: each is proved sound in the
+      direction "simplified sequents valid => original sequent valid"
+      ([simp_sound], [letify_sound], [clean_sound], [filter_sound],
+      [split_goal_sound], [split_branch_sound]).
     - [filter_seq_upstream] reproduces Conditions.map_condition
       (Conditions.ml:702): it also filters the [Branch] condition, which
       is unsound (issue #227, refuted in [NegativeWitnesses]). *)

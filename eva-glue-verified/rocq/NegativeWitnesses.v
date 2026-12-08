@@ -61,9 +61,16 @@ Theorem fixed_eq_coop_eval_satisfies_spec : read_spec eq_coop_fixed free_states 
 Proof. apply eq_coop_fixed_read_spec. Qed.
 
 (** General form: for every collecting set, equality state and variable,
-    the alarms of a read are sound with the fixed [coop_eval]. *)
-Theorem fixed_eq_coop_eval_preserves_alarms : forall S E x, read_spec eq_coop_fixed S E x.
-Proof. apply eq_coop_fixed_read_spec. Qed.
+    the fixed [coop_eval] satisfies [read_spec] and preserves every alarm
+    status (and reachability flag) of cvalue alone. *)
+Theorem fixed_eq_coop_eval_preserves_alarms : forall S E x,
+  read_spec eq_coop_fixed S E x /\
+  fst (read_alarms eq_coop_fixed S E x) = fst (read_alarms_cvalue S x) /\
+  forall a, find a (snd (read_alarms eq_coop_fixed S E x)) = find a (snd (read_alarms_cvalue S x)).
+Proof.
+  intros S E x. split; [apply eq_coop_fixed_read_spec|].
+  rewrite read_alarms_fixed_eq_cvalue. split; [reflexivity|intros a; reflexivity].
+Qed.
 
 (** Witness 2 ([eq_scope.c]): a pointed local leaves its scope. *)
 Theorem refute_buggy_eq_coop_scope : ~ read_spec eq_coop_upstream scope_states scope_eq 2.

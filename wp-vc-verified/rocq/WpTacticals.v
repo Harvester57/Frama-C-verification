@@ -11,7 +11,7 @@
     division), Compute (if-then-else), Separated, Filter and Lemma.
 
     Upstream variants reproduce the rules of Frama-C 35.0~~dev found
-    unsound by the Stage 36 audit (issues #227, #229-#235); they are
+    unsound by the Stage 38 audit (issues #227, #229-#235); they are
     refuted in [NegativeWitnesses]. *)
 
 From Stdlib Require Import ZArith Bool List Lia.

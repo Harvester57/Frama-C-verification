@@ -284,22 +284,59 @@ Theorem fixed_runtime_shadow_misaligned_satisfies_spec : shadow_spec shadow_word
 Proof. intros off a; apply shadow_bytewise_always_defined. Qed.
 
 (* ========================================================================= *)
-(* 10. [\exists] conjuncts dropped by the guard extraction (soundness)        *)
+(* 10. [\exists] conjuncts dropped by AST guard extraction (soundness)        *)
 (* ========================================================================= *)
 
-Definition exists_spec (tr : term -> term -> list pred -> cexp) : Prop :=
-  forall s lo hi cs, eval_cexp s [] (tr lo hi cs) = lift_p (eval_pred s [] (PExists lo hi (exists_body cs))).
+Definition exists_spec (tr : pred -> option cexp) : Prop :=
+  forall s p e, tr p = Some e ->
+    eval_cexp s [] e <> RUB /\
+    (eval_cexp s [] e = RVal 1 -> exists i, eval_pred s [i] p = Some true) /\
+    (eval_cexp s [] e = RVal 0 -> forall i, eval_pred s [i] p <> Some true).
 
 (** [/*@ assert \exists integer i; 0 <= i <= 1 && i == 100 && i >= 0; */] *)
-Definition w_cs : list pred := [PRel REq (TBound 0%nat) (TInt 100); PRel RGe (TBound 0%nat) (TInt 0)].
+Definition w_exists_ast : pred :=
+  PAnd (PAnd (PAnd (PRel RLe (TInt 0) (TBound 0%nat))
+                   (PRel RLe (TBound 0%nat) (TInt 1)))
+             (PRel REq (TBound 0%nat) (TInt 100)))
+       (PRel RGe (TBound 0%nat) (TInt 0)).
 
-Theorem refute_buggy_exists_conjunct_dropped : ~ exists_spec tr_exists_conj_upstream.
-Proof. intros H. specialize (H w_state_null (TInt 0) (TInt 1) w_cs). vm_compute in H. discriminate. Qed.
+(** [int x5 = 5; /*@ assert \exists integer i; 2 <= i <= 3 && (i == 100 && x5 >= i); */] *)
+Definition w_exists_ast_paren : pred :=
+  PAnd (PAnd (PRel RLe (TInt 2) (TBound 0%nat))
+             (PRel RLe (TBound 0%nat) (TInt 3)))
+       (PAnd (PRel REq (TBound 0%nat) (TInt 100))
+             (PRel RGe (TVar 0%nat) (TBound 0%nat))).
 
-Theorem fixed_exists_conjunct_dropped_satisfies_spec : exists_spec tr_exists_conj.
-Proof. intros s lo hi cs. apply exists_goal_correct. Qed.
+Definition w_state_x5 : state := mk_state (fun _ => 5) (fun _ => 0) (fun _ _ => 0) [].
+
+Theorem refute_buggy_exists_conjunct_dropped : ~ exists_spec tr_exists_ast_upstream.
+Proof.
+  intros H.
+  destruct (tr_exists_ast_upstream w_exists_ast) as [e|] eqn:Htr; [|vm_compute in Htr; discriminate].
+  destruct (H w_state_null w_exists_ast e Htr) as [_ [Hsnd _]].
+  assert (Hv : eval_cexp w_state_null [] e = RVal 1).
+  { vm_compute in Htr; inversion Htr; subst; vm_compute; reflexivity. }
+  destruct (Hsnd Hv) as [i Hi].
+  simpl in Hi.
+  destruct (0 <=? i) eqn:H1; [|discriminate].
+  destruct (i <=? 1) eqn:H2; [|discriminate].
+  destruct (Z.eqb i 100) eqn:H3; [|discriminate].
+  apply Z.leb_le in H1; apply Z.leb_le in H2; apply Z.eqb_eq in H3; lia.
+Qed.
+
+Theorem fixed_exists_conjunct_dropped_satisfies_spec : exists_spec tr_exists_ast.
+Proof. intros s p e H. apply (tr_exists_ast_sound s [] p e H). Qed.
 
 Theorem companion_exists_conjunct_dropped_false_pass :
-  eval_pred w_state_null [] (PExists (TInt 0) (TInt 1) (exists_body w_cs)) = Some false /\
-  eval_cexp w_state_null [] (tr_exists_conj_upstream (TInt 0) (TInt 1) w_cs) = RVal 1.
-Proof. split; vm_compute; reflexivity. Qed.
+  (forall i, eval_pred w_state_null [i] w_exists_ast <> Some true) /\
+  option_map (eval_cexp w_state_null []) (tr_exists_ast w_exists_ast) = Some (RVal 0) /\
+  option_map (eval_cexp w_state_null []) (tr_exists_ast_upstream w_exists_ast) = Some (RVal 1) /\
+  option_map (eval_cexp w_state_x5 []) (tr_exists_ast w_exists_ast_paren) = Some (RVal 0) /\
+  option_map (eval_cexp w_state_x5 []) (tr_exists_ast_upstream w_exists_ast_paren) = Some (RVal 1).
+Proof.
+  repeat split; try (vm_compute; reflexivity).
+  intros i Hi; simpl in Hi.
+  destruct (0 <=? i) eqn:H1; [|discriminate]; destruct (i <=? 1) eqn:H2; [|discriminate];
+    destruct (Z.eqb i 100) eqn:H3; [|discriminate].
+  apply Z.leb_le in H1; apply Z.leb_le in H2; apply Z.eqb_eq in H3; lia.
+Qed.

@@ -980,6 +980,7 @@ type alarm =
 type term =
 | TmC of exp
 | TmMath of exp
+| TmRaw of exp
 | TmZ of Zarith_shim.z
 | TmUintptr of exp
 
@@ -1182,6 +1183,12 @@ val val_term : mem -> val0 -> tval option
 
 val eval_tc : flags -> env -> mem -> exp -> tval option
 
+val raw_fits : typ -> val0 -> bool
+
+val eval_raw : flags -> env -> mem -> exp -> val0 option
+
+val eval_traw : flags -> env -> mem -> exp -> tval option
+
 val shift_cap : Zarith_shim.z
 
 val math_bin : binop -> tval -> tval -> tval option
@@ -1309,6 +1316,8 @@ val store : mem -> Zarith_shim.z -> Zarith_shim.z -> val0 -> mem
 val eval_args : flags -> env -> mem -> exp list -> val0 list res
 
 val write : flags -> env -> mem -> lval -> val0 -> mem res
+
+val default_val : typ -> val0
 
 val exec_instr : flags -> env -> mem -> instr -> mem res
 

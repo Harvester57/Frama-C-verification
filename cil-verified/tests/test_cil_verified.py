@@ -246,12 +246,12 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
 
     total_thms = sum(len(_theorems(v)) for v in V_FILES if v != "Extract.v")
     total_lems = sum(len(_lemmas(v)) for v in V_FILES if v != "Extract.v")
-    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 113
-    assert total_lems == rep["lemma_count"] == 52
-    assert rep["total_proved_statements"] == 165
+    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 121
+    assert total_lems == rep["lemma_count"] == 109
+    assert rep["total_proved_statements"] == 230
     assert rep["unexpected_axioms"] == []
     assert rep["closed_under_global_context_count"] == 86
-    assert rep["stdlib_reals_only_count"] == 24
+    assert rep["stdlib_reals_only_count"] == 32
     assert rep["stdlib_reals_and_compcert_count"] == 3
     assert all(t.startswith("CilCompCertBridge.") for t in rep["stdlib_reals_and_compcert_theorems"])
 
@@ -266,8 +266,24 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
     for v in V_FILES:
         assert rep["rocq_loc_by_file"][v] == len((ROCQ_DIR / v).read_text(encoding="utf-8").splitlines())
 
-    assert rep["compcert_bridge"]["bridge_theorem_count"] == len(_theorems(BRIDGE_FILE)) == 18
+    bridge_thms = _theorems(BRIDGE_FILE)
+    assert rep["compcert_bridge"]["bridge_theorem_count"] == len(bridge_thms) == 24
     assert rep["compcert_bridge"]["zero_custom_axioms"] is True
+    for expected in (
+        "bridge_fold_arith",
+        "bridge_fold_div",
+        "bridge_fold_mod",
+        "bridge_fold_shl",
+        "bridge_fold_shr",
+        "bridge_fold_bitwise",
+        "bridge_fold_cmp",
+        "bridge_fold_binop",
+        "bridge_const_fold_cop",
+        "bridge_need_cast",
+    ):
+        assert expected in bridge_thms, expected
+    assert "bridge_need_cast_short_int" not in bridge_thms
+    assert "EACSL_CORE" not in (ROCQ_DIR / "Extract.v").read_text(encoding="utf-8")
 
 
 def test_negative_witness_catalogue_matches_issues() -> None:

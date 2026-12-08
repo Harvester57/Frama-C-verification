@@ -210,39 +210,35 @@ Proof. split; reflexivity. Qed.
 (* 7. Brace re-initialization keeps stale sub-initializers (soundness)        *)
 (* ========================================================================= *)
 
-(** C11 6.7.9p19 as implemented by gcc and clang: after a brace initializer
-    for the member [b] of [struct I { int a; int b[3]; }], [b] holds
-    exactly what that brace list gives, whatever came before. *)
+(** C11 6.7.9p19 as implemented by gcc and clang: for any object type [t]
+    and subobject path [p], after a brace initializer for [p], the subobject
+    at [p] holds exactly what that brace list gives, whatever came before. *)
 Definition reinit_spec (E : otype -> list (list nat * init) -> option oval) : Prop :=
-  forall pre inner v v',
-    E t_I (pre ++ [([1]%nat, IBrace inner)]) = Some v ->
-    E t_I [([1]%nat, IBrace inner)] = Some v' ->
-    get_at t_I v [1]%nat = get_at t_I v' [1]%nat.
+  forall t p pre inner v v',
+    E t (pre ++ [(p, IBrace inner)]) = Some v ->
+    E t [(p, IBrace inner)] = Some v' ->
+    get_at t v p = get_at t v' p.
 
 Theorem refute_buggy_desig_brace_reinit_stale : ~ reinit_spec initialize_upstream.
 Proof.
   intro H.
-  specialize (H [([1; 1]%nat, IExpr 5)] [([0]%nat, IExpr 7)] (v_I 0 7 5 0) (v_I 0 7 0 0)
+  specialize (H t_I [1]%nat [([1; 1]%nat, IExpr 5)] [([0]%nat, IExpr 7)] (v_I 0 7 5 0) (v_I 0 7 0 0)
                 eq_refl eq_refl).
   vm_compute in H. discriminate.
 Qed.
 
 Theorem fixed_desig_brace_reinit_stale_satisfies_spec : reinit_spec initialize.
 Proof.
-  intros pre inner v v' H H'. unfold initialize in H, H'. rewrite elab_brace_go in H, H'.
+  intros t p pre inner v v' H H'. unfold initialize in H, H'. rewrite elab_brace_go in H, H'.
   rewrite go_items_app in H.
-  destruct (go_items true false t_I (if true then zero t_I else zero t_I) pre) as [acc|] eqn:G;
+  destruct (go_items true false t (if true then zero t else zero t) pre) as [acc|] eqn:G;
     [|discriminate].
   rewrite go_items_single in H, H'.
-  unfold t_I in *.
-  destruct acc as [z|vs|act u]; [discriminate| |discriminate].
-  change (zero (OStruct [OScalar; OArr 3 OScalar]))
-    with (VAgg [VScalar 0; VAgg [VScalar 0; VScalar 0; VScalar 0]]) in H'.
-  apply set_struct_step in H as [ti [old [nw [Ti [F1 G1]]]]].
-  apply set_struct_step in H' as [ti' [old' [nw' [Ti' [F2 G2]]]]].
-  simpl in Ti, Ti'. inversion Ti; inversion Ti'; subst.
-  rewrite (elab_brace_independent false _ old old' inner) in F1.
-  rewrite F1 in F2. inversion F2; subst. rewrite G1, G2. reflexivity.
+  apply get_set_same_typed in H as [t1 [old1 [nw1 [Pt1 [F1 G1]]]]].
+  apply get_set_same_typed in H' as [t2 [old2 [nw2 [Pt2 [F2 G2]]]]].
+  rewrite Pt1 in Pt2. inversion Pt2; subst t2.
+  rewrite (elab_brace_independent false t1 old1 old2 inner) in F1.
+  rewrite F1 in F2. inversion F2; subst nw2. rewrite G1, G2. reflexivity.
 Qed.
 
 Theorem companion_desig_brace_reinit_stale_values :
@@ -253,19 +249,24 @@ Proof. exact desig_reinit_example. Qed.
 (* 8. Second designated union member rejected (front-end defect)              *)
 (* ========================================================================= *)
 
+(** C99 6.7.8p17-19: in any union, initializing a second designated scalar
+    member succeeds and the last designator wins. *)
 Definition union_spec (E : otype -> list (list nat * init) -> option oval) : Prop :=
-  forall i j z1 z2, (i < 2)%nat -> (j < 2)%nat ->
-    E t_U [([i], IExpr z1); ([j], IExpr z2)] = Some (VUnion (Some j) (VScalar z2)).
+  forall ts i j z1 z2,
+    nth_error ts i = Some OScalar -> nth_error ts j = Some OScalar ->
+    E (OUnion ts) [([i], IExpr z1); ([j], IExpr z2)] = Some (VUnion (Some j) (VScalar z2)).
 
 Theorem refute_buggy_union_multi_designator_rejected : ~ union_spec initialize_upstream.
 Proof.
-  intro H. specialize (H 1%nat 0%nat 1 9 ltac:(lia) ltac:(lia)). vm_compute in H. discriminate.
+  intro H. specialize (H [OScalar; OScalar] 1%nat 0%nat 1 9 eq_refl eq_refl).
+  vm_compute in H. discriminate.
 Qed.
 
 Theorem fixed_union_multi_designator_rejected_satisfies_spec : union_spec initialize.
 Proof.
-  intros i j z1 z2 Hi Hj.
-  destruct i as [|[|i]]; [| |lia]; destruct j as [|[|j]]; try lia; reflexivity.
+  intros ts i j z1 z2 Hi Hj.
+  unfold initialize, elab. simpl. rewrite Hi. simpl. rewrite Hj.
+  destruct (Nat.eqb j i); reflexivity.
 Qed.
 
 Theorem companion_union_multi_designator_rejected_values :
@@ -338,19 +339,67 @@ Definition zw_P2 : list fdesc := [bit_fd md IChar 3; bit_fd md ILongLong 0; c8].
 Definition zw_P3 : list fdesc := [bit_fd md IUChar 7; bit_fd md IUInt 31; bit_fd md IUChar 2].
 Definition zw_P4 : list fdesc := [bit_fd md IBool 1; bit_fd md IUShort 14; bit_fd md IUShort 16].
 
-Definition packed_zw_spec (SZ : bool -> Z -> list fdesc -> Z)
-    (OF : bool -> list fdesc -> list (Z * Z)) : Prop :=
-  SZ true 0 zw_P1 = 5 /\ SZ true 0 zw_P2 = 9 /\
-  nth 2 (OF true zw_P1) (0, 0) = (32, 8) /\ nth 2 (OF true zw_P2) (0, 0) = (64, 8) /\
-  SZ true 0 zw_P3 = 5 /\ nth 2 (OF true zw_P3) (0, 0) = (38, 2) /\
-  nth 2 (OF true zw_P4) (0, 0) = (15, 16).
+(** General System V gcc packed bit-field rules (verified against gcc 14.2.0
+    and clang 19.1.7 in Parts A and C):
+    (1) a zero-width bit-field aligns its placement offset to [8 * fd_align f]
+        even inside a packed struct;
+    (2) a positive-width bit-field in a packed struct is placed contiguously
+        at the end of the preceding member (no byte-boundary jump). *)
+Definition packed_bitfield_spec (OF : bool -> list fdesc -> list (Z * Z)) : Prop :=
+  (forall pre f post,
+     Forall fd_wf pre -> fd_wf f -> fd_bits f = Some 0 ->
+     fst (nth (length pre) (OF true (pre ++ f :: post)) (0, 0)) mod (8 * fd_align f) = 0) /\
+  (forall pre f1 f2 post w2,
+     Forall fd_wf pre -> fd_wf f1 -> fd_wf f2 ->
+     fd_bits f2 = Some w2 -> 0 < w2 ->
+     let l := OF true (pre ++ f1 :: f2 :: post) in
+     fst (nth (S (length pre)) l (0, 0)) =
+     fst (nth (length pre) l (0, 0)) + snd (nth (length pre) l (0, 0))).
 
 Theorem refute_buggy_packed_zero_width_bitfield_layout :
-  ~ packed_zw_spec struct_size_upstream field_offsets_upstream.
-Proof. intros [H _]. vm_compute in H. discriminate. Qed.
+  ~ packed_bitfield_spec field_offsets_upstream.
+Proof.
+  intros [Hzw _].
+  specialize (Hzw [c8] (bit_fd md IInt 0) [c8]
+                  ltac:(repeat constructor; simpl; lia)
+                  ltac:(unfold fd_wf; simpl; lia)
+                  eq_refl).
+  vm_compute in Hzw. discriminate.
+Qed.
 
 Theorem fixed_packed_zero_width_bitfield_layout_satisfies_spec :
-  packed_zw_spec struct_size field_offsets.
+  packed_bitfield_spec field_offsets.
+Proof.
+  split.
+  - intros pre f post _ Hf Hb.
+    unfold field_offsets. rewrite (proj1 (layout_from_app true pre (f :: post) 0)).
+    rewrite app_nth2 by (rewrite layout_length; lia).
+    rewrite layout_length, Nat.sub_diag.
+    set (cur := snd (layout_from true 0 pre)).
+    cbn [layout_from]. unfold place. rewrite Hb. cbn [Z.eqb].
+    destruct (layout_from true (align_up cur (8 * fd_align f) + 0) post) as [l e].
+    cbn [fst nth]. apply align_up_mod. destruct Hf as [_ [Hal _]]. lia.
+  - intros pre f1 f2 post w2 _ _ _ Hb2 Hw2 l.
+    unfold l, field_offsets. rewrite (proj1 (layout_from_app true pre (f1 :: f2 :: post) 0)).
+    rewrite !app_nth2 by (rewrite layout_length; lia).
+    rewrite layout_length, Nat.sub_diag.
+    replace (S (length pre) - length pre)%nat with 1%nat by lia.
+    set (cur := snd (layout_from true 0 pre)). simpl.
+    destruct (place true cur f1) as [o1 w1]. simpl.
+    unfold place. rewrite Hb2.
+    rewrite (proj2 (Z.eqb_neq w2 0) ltac:(lia)).
+    destruct (layout_from true (o1 + w1 + w2) post). reflexivity.
+Qed.
+
+(** The four live packed-struct witnesses ([P1]..[P4]): gcc 14.2.0 and
+    clang 19.1.7 agree with the verified layout and disagree with upstream. *)
+Theorem companion_packed_zero_width_bitfield_layout_examples :
+  struct_size true 0 zw_P1 = 5 /\ struct_size_upstream true 0 zw_P1 = 2 /\
+  struct_size true 0 zw_P2 = 9 /\ struct_size_upstream true 0 zw_P2 = 2 /\
+  nth 2 (field_offsets true zw_P1) (0, 0) = (32, 8) /\
+  nth 2 (field_offsets true zw_P2) (0, 0) = (64, 8) /\
+  struct_size true 0 zw_P3 = 5 /\ nth 2 (field_offsets true zw_P3) (0, 0) = (38, 2) /\
+  nth 2 (field_offsets true zw_P4) (0, 0) = (15, 16).
 Proof. repeat split; vm_compute; reflexivity. Qed.
 
 (** Without [packed], upstream already computes the verified layout. *)

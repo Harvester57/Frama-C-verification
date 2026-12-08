@@ -6,16 +6,17 @@
       truncated [/] and [%]) are CompCert's [Int.divs] / [Int.mods] and
       [Cop.sem_div] / [Cop.sem_mod] wherever C defines them.
     - Section 2: the [wrap] of the sequent logic ([TacOverflow]'s modular
-      reduction) is CompCert's [Int.repr] / [Int.signed]; the concrete
-      witnesses of issues #229 (Lower range) and #230 (truncated division)
-      evaluated by CompCert.
+      reduction) is CompCert's [Int.repr] / [Int.signed] (32-bit) and
+      [Int.sign_ext 8] / [Int.zero_ext 8] (8-bit); the concrete witnesses
+      of issues #229 (Lower range) and #230 (truncated division) evaluated
+      by CompCert.
     - Section 3: [ClightBigstep.exec_stmt] worked examples: a loop body that
       writes a location outside a behavior-guarded [loop assigns] clause
       (issue #219), and a [switch] whose case value is reduced by
       [Int64.repr] before selection (issue #221). *)
 
 From Stdlib Require Import ZArith Lia Bool List.
-From compcert.lib Require Import Integers Coqlib Maps.
+From compcert.lib Require Import Integers Coqlib Maps Zbits.
 From compcert.common Require Import Values Memory AST Events Globalenvs.
 From compcert.cfrontend Require Import Ctypes Cop Clight ClightBigstep.
 From WpVcVerified Require Import WpVcTypes WpConditions.
@@ -91,6 +92,22 @@ Proof.
   rewrite E0, E1. cbn [orb]. f_equal. f_equal. apply bridge_divs; assumption.
 Qed.
 
+(** C's [%] on [int], where defined, is the model's [OMod]. *)
+Theorem bridge_sem_mod : forall a b cm, in_int a -> in_int b -> b <> 0 ->
+  ~ (a = Int.min_signed /\ b = -1) ->
+  Cop.sem_mod (Vint (Int.repr a)) tint (Vint (Int.repr b)) tint cm =
+  Some (Vint (Int.repr (binop_sem OMod a b))).
+Proof.
+  intros a b cm Ha Hb Hb0 Hn. destruct int_consts as (Hmin & Hm1 & Hz).
+  assert (E0 : Int.eq (Int.repr b) Int.zero = false)
+    by (change Int.zero with (Int.repr 0); rewrite repr_eq_int32 by assumption; apply Z.eqb_neq; exact Hb0).
+  assert (E1 : Int.eq (Int.repr a) (Int.repr Int.min_signed) && Int.eq (Int.repr b) Int.mone = false).
+  { change Int.mone with (Int.repr (-1)). rewrite !repr_eq_int32 by assumption.
+    destruct (Z.eqb_spec a Int.min_signed); destruct (Z.eqb_spec b (-1)); tauto. }
+  unfold Cop.sem_mod, sem_binarith, tint; simpl. rewrite !sem_cast_int32. cbv beta iota.
+  rewrite E0, E1. cbn [orb]. f_equal. f_equal. apply bridge_mods; assumption.
+Qed.
+
 (** Division by zero: no value in CompCert; the model's [ODiv] is total
     and the WP side condition ([RTE] guard) is what excludes it. *)
 Theorem bridge_sem_div_zero : forall a cm,
@@ -115,6 +132,41 @@ Proof.
   pose proof (Z.div_mod (z - -2147483648) 4294967296 ltac:(lia)) as D1.
   pose proof (Z.div_mod z 4294967296 ltac:(lia)) as D2.
   destruct (zlt (z mod 4294967296) 2147483648); lia.
+Qed.
+
+(** The sequent logic's [wrap] on the [signed char] and [unsigned char]
+    ranges is CompCert's 8-bit sign/zero extension for every integer [z]. *)
+Theorem bridge_wrap_int8 : forall z,
+  WpConditions.wrap (-128) 127 z = Int.signed (Int.sign_ext 8 (Int.repr z)) /\
+  WpConditions.wrap 0 255 z = Int.unsigned (Int.zero_ext 8 (Int.repr z)).
+Proof.
+  intros z. split.
+  - unfold WpConditions.wrap, Int.sign_ext.
+    replace (127 - -128 + 1) with 256 by reflexivity.
+    set (u := Int.unsigned (Int.repr z)).
+    pose proof (Zsign_ext_range 8 u ltac:(lia)) as Hr.
+    change (two_p (8 - 1)) with 128 in Hr.
+    rewrite Int.signed_repr by (change Int.min_signed with (-2147483648); change Int.max_signed with 2147483647; lia).
+    pose proof (eqmod_Zsign_ext 8 u ltac:(lia)) as [k Hk].
+    change (two_p 8) with 256 in Hk.
+    assert (Hu : u = z mod 4294967296) by (unfold u; rewrite Int.unsigned_repr_eq; reflexivity).
+    pose proof (Z.div_mod z 4294967296 ltac:(lia)) as Dz.
+    pose proof (Z.mod_pos_bound (z - -128) 256 ltac:(lia)) as Bm.
+    pose proof (Z.div_mod (z - -128) 256 ltac:(lia)) as Dm.
+    lia.
+  - unfold WpConditions.wrap, Int.zero_ext.
+    replace (255 - 0 + 1) with 256 by reflexivity.
+    set (u := Int.unsigned (Int.repr z)).
+    rewrite Zzero_ext_mod by lia.
+    change (two_p 8) with 256.
+    assert (Hu : u = z mod 4294967296) by (unfold u; rewrite Int.unsigned_repr_eq; reflexivity).
+    pose proof (Z.mod_pos_bound u 256 ltac:(lia)) as B1.
+    rewrite Int.unsigned_repr by (change Int.max_unsigned with 4294967295; lia).
+    pose proof (Z.div_mod z 4294967296 ltac:(lia)) as Dz.
+    pose proof (Z.div_mod u 256 ltac:(lia)) as D1.
+    pose proof (Z.mod_pos_bound (z - 0) 256 ltac:(lia)) as B2.
+    pose proof (Z.div_mod (z - 0) 256 ltac:(lia)) as D2.
+    lia.
 Qed.
 
 (** Issue #229: for a [signed char] [x = -129], the true wrapped value

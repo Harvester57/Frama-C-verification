@@ -5,8 +5,8 @@ Machine-checked formal verification of core abstract domains, builtins, interpre
 | Metric | Value | Reference |
 | :--- | :--- | :--- |
 | **Verified stages** | `39` (`32` Eva + `2` WP + `2` E-ACSL + `1` CIL + `1` RTE + `1` Kernel) | [Verified Domains](#verified-domains-39-stages) |
-| **Exported operations** | `2,497` (`2,239` verified + `258` `_upstream` models) | Per-stage `rocq/rocq_report.json` |
-| **Machine-checked statements** | `11,086` (`5,874` Theorems + `5,212` Lemmas; `+ 15` Corollaries) | `0` `Admitted`, `0` custom axioms ([TCB](./docs/TCB_AND_BRIDGES.md)) |
+| **Exported operations** | `2,500` (`2,241` verified + `259` `_upstream` models) | Per-stage `rocq/rocq_report.json` |
+| **Machine-checked statements** | `11,232` (`5,926` Theorems + `5,306` Lemmas; `+ 13` Corollaries) | `0` `Admitted`, `0` custom axioms ([TCB](./docs/TCB_AND_BRIDGES.md)) |
 | **Confirmed live defects** | `283` (`207` soundness, `53` crash/UB, `4` hangs, `16` precision/functional, `3` valid C99 rejected) | [Defect Catalog](./docs/DEFECT_CATALOG.md) |
 | **Live Eva drop-in fixes** | `19` catalogued bugs eliminated end-to-end on one unified build (`0` regressions) | [Unified report](./dropin-integration/unified_patch/README.md) |
 | **Upstream Eva kernel suite** | `671 / 671` tests byte-identical to native (`0.99x` time) | [Track 2 report](./dropin-integration/reports/kernel_dropin_report.json) |
@@ -95,18 +95,18 @@ Beyond standalone verified cores, [`./dropin-integration/`](./dropin-integration
 | 26 | **`EvalTransfer_core`** | `Valuation`-cached forward/backward evaluator & stmt transfer | 28 | 188 | 3 | [README](./eval-transfer-verified/README.md) · [TCB](./eval-transfer-verified/TCB_AUDIT.md) |
 | 29 | **`LogicEvalExt_core`** | Extended ACSL floats, lifetimes, labels, per-behavior specs | 59 | 134 | 7 | [README](./logic-eval-ext-verified/README.md) · [TCB](./logic-eval-ext-verified/TCB_AUDIT.md) |
 | 31 | **`EvaInfra_core`** | AST/CFG automata, `Eval_typ`, `Widen`, queries, results, dispatch | 63 | 121 | 14 | [README](./eva-infra-verified/README.md) · [TCB](./eva-infra-verified/TCB_AUDIT.md) |
-| 36 | **`EvaGlue_core`** | Eva top-level glue: `Alarmset`, `Eval` monads and alarm emission, domain product, `Equality_domain.coop_eval`, `-eva-precision`; drop-in adapter invariants and the verified `#198` fix | 54 | 141 | 4 | [README](./eva-glue-verified/README.md) · [TCB](./eva-glue-verified/TCB_AUDIT.md) |
+| 36 | **`EvaGlue_core`** | Eva top-level glue: `Alarmset`, `Eval` monads and alarm emission, domain product, `Equality_domain.coop_eval`, `-eva-precision`; drop-in adapter invariants and the verified `#198` fix | 54 | 155 | 4 | [README](./eva-glue-verified/README.md) · [TCB](./eva-glue-verified/TCB_AUDIT.md) |
 
 ### WP, E-ACSL, CIL Front End, RTE, and Kernel Services
 
 | # | Core | Scope | Ops | Statements | Defects | Links |
 | :-: | :--- | :--- | ---: | ---: | ---: | :--- |
 | 32 | **`WpQed_core`** | Qed core, WP arith/bitwise/float (`cfloat.mlw`), `Typed`/`Typed+ref`/`Typed+cast` | 148 | 448 | 26 | [README](./wp-qed-verified/README.md) · [TCB](./wp-qed-verified/TCB_AUDIT.md) |
-| 33 | **`Eacsl_core`** | E-ACSL typing, RAC translation, segment memory, float literals | 65 | 201 | 10 | [README](./eacsl-verified/README.md) · [TCB](./eacsl-verified/TCB_AUDIT.md) |
-| 34 | **`Cil_core`** | CIL front end: C99 typing, layout and bit-fields, constant folding, initializers, `const` substitution | 47 | 165 | 13 | [README](./cil-verified/README.md) · [TCB](./cil-verified/TCB_AUDIT.md) |
-| 35 | **`Rte_core`** | RTE plug-in alarm generation and `Alarms` predicates: soundness, exactness, flag monotonicity, trivial-alarm elision | 45 | 266 | 6 | [README](./rte-verified/README.md) · [TCB](./rte-verified/TCB_AUDIT.md) |
-| 37 | **`KernelSpec_core`** | Property-status consolidation and `-report`, ghost-code non-interference, generated contracts (`populate_spec`, `infer_assigns`, asm), Reduc `value2acsl` | 34 | 131 | 9 | [README](./kernel-spec-verified/README.md) · [TCB](./kernel-spec-verified/TCB_AUDIT.md) |
-| 38 | **`WpVc_core`** | WP CFG calculus, `\at` label normalization and `assigns` frames, sequent simplifiers, WP tacticals | 65 | 189 | 12 | [README](./wp-vc-verified/README.md) · [TCB](./wp-vc-verified/TCB_AUDIT.md) |
+| 33 | **`Eacsl_core`** | E-ACSL typing, RAC translation, segment memory, float literals | 68 | 256 | 10 | [README](./eacsl-verified/README.md) · [TCB](./eacsl-verified/TCB_AUDIT.md) |
+| 34 | **`Cil_core`** | CIL front end: C99 typing, layout and bit-fields, constant folding, initializers, `const` substitution | 47 | 230 | 13 | [README](./cil-verified/README.md) · [TCB](./cil-verified/TCB_AUDIT.md) |
+| 35 | **`Rte_core`** | RTE plug-in alarm generation and `Alarms` predicates: soundness, exactness, flag monotonicity, trivial-alarm elision | 45 | 272 | 6 | [README](./rte-verified/README.md) · [TCB](./rte-verified/TCB_AUDIT.md) |
+| 37 | **`KernelSpec_core`** | Property-status consolidation and `-report`, ghost-code non-interference, generated contracts (`populate_spec`, `infer_assigns`, asm), Reduc `value2acsl` | 34 | 135 | 9 | [README](./kernel-spec-verified/README.md) · [TCB](./kernel-spec-verified/TCB_AUDIT.md) |
+| 38 | **`WpVc_core`** | WP CFG calculus, `\at` label normalization and `assigns` frames, sequent simplifiers, WP tacticals | 65 | 191 | 12 | [README](./wp-vc-verified/README.md) · [TCB](./wp-vc-verified/TCB_AUDIT.md) |
 | 44 | **`EacslExt_core`** | Extended E-ACSL: contracts, `\at` labels, exit points/injector, logic functions/arrays, inductive predicates, `interlang`, memory tracking, temporal validity, Patricia-trie/`bittree` & libc runtimes | 72 | 146 | 28 | [README](./eacsl-ext-verified/README.md) · [TCB](./eacsl-ext-verified/TCB_AUDIT.md) |
 
 *Note: `MultidimGlue_core` upgrades 8 of `Multidim_core`'s 10 defects to full exported-op theorems without double-counting; `Equality_core` includes `#181` surfaced during drop-in integration (plus kernel crash `#180` counted separately in the 283-defect total); `EvaGlue_core` includes `#198`, surfaced by the unified drop-in full-stack check; Stage 44 (`EacslExt_core`) retains its campaign stage number ahead of in-progress parallel stages.*

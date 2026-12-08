@@ -109,8 +109,7 @@ Proof.
 Qed.
 
 (** A user annotation depends on the context only through the memory,
-    the logic variables, its free labels and (if [res]) [
-esult]. *)
+    the logic variables, its free labels and (if [res]) [\result]. *)
 Theorem psat_ctx_ext : forall ok res p c1 c2,
   pok ok res p = true ->
   c_mem c1 = c_mem c2 -> c_log c1 = c_log c2 ->

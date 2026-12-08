@@ -2779,6 +2779,7 @@ type alarm =
 type term =
 | TmC of exp
 | TmMath of exp
+| TmRaw of exp
 | TmZ of Zarith_shim.z
 | TmUintptr of exp
 
@@ -4007,6 +4008,290 @@ let eval_tc fl en m e =
   | Ok v -> val_term m v
   | _ -> None
 
+(** val raw_fits : typ -> val0 -> bool **)
+
+let raw_fits t v =
+  match unroll t with
+  | TInt _ -> (match v with
+               | VInt _ -> true
+               | _ -> false)
+  | TBitfield (_, _) -> (match v with
+                         | VInt _ -> true
+                         | _ -> false)
+  | TEnum _ -> (match v with
+                | VInt _ -> true
+                | _ -> false)
+  | TFloat f ->
+    (match f with
+     | FFloat -> (match v with
+                  | VF32 _ -> true
+                  | _ -> false)
+     | FDouble -> (match v with
+                   | VF64 _ -> true
+                   | _ -> false))
+  | TPtr _ -> (match v with
+               | VPtr (_, _) -> true
+               | VFun _ -> true
+               | _ -> false)
+  | _ -> false
+
+(** val eval_raw : flags -> env -> mem -> exp -> val0 option **)
+
+let eval_raw fl en m e = match e with
+| EFConst32 f -> Some (VF32 f)
+| EFConst64 f -> Some (VF64 f)
+| ELval lv ->
+  (match eval_lval fl en m lv with
+   | Ok a ->
+     let (b, o) = a in
+     (match eval_align fl en m lv with
+      | Ok _ ->
+        if (&&) (is_scalar (typeof_lval lv))
+             (valid_access m b o (typeof_lval lv))
+        then (match m.m_cont b o with
+              | Some v -> if raw_fits (typeof_lval lv) v then Some v else None
+              | None -> None)
+        else None
+      | _ -> None)
+   | _ -> None)
+| EUnOp (op, e1, _) ->
+  (match op with
+   | Neg ->
+     (match eval fl en m e1 with
+      | Ok a ->
+        (match a with
+         | VF32 x -> Some (VF32 (Float32.neg x))
+         | VF64 x -> Some (VF64 (Float.neg x))
+         | _ -> (match eval fl en m e with
+                 | Ok v -> Some v
+                 | _ -> None))
+      | _ -> (match eval fl en m e with
+              | Ok v -> Some v
+              | _ -> None))
+   | _ -> (match eval fl en m e with
+           | Ok v -> Some v
+           | _ -> None))
+| EBinOp (op, e1, e2, t) ->
+  (match op with
+   | PlusA ->
+     (match eval fl en m e1 with
+      | Ok a ->
+        (match a with
+         | VF32 x ->
+           (match eval fl en m e2 with
+            | Ok a0 ->
+              (match a0 with
+               | VF32 y -> option_map (fun x0 -> VF32 x0) (fop32 op x y)
+               | _ -> (match eval fl en m e with
+                       | Ok v -> Some v
+                       | _ -> None))
+            | _ -> (match eval fl en m e with
+                    | Ok v -> Some v
+                    | _ -> None))
+         | VF64 x ->
+           (match eval fl en m e2 with
+            | Ok a0 ->
+              (match a0 with
+               | VF64 y -> option_map (fun x0 -> VF64 x0) (fop64 op x y)
+               | _ -> (match eval fl en m e with
+                       | Ok v -> Some v
+                       | _ -> None))
+            | _ -> (match eval fl en m e with
+                    | Ok v -> Some v
+                    | _ -> None))
+         | _ -> (match eval fl en m e with
+                 | Ok v -> Some v
+                 | _ -> None))
+      | _ -> (match eval fl en m e with
+              | Ok v -> Some v
+              | _ -> None))
+   | MinusA ->
+     (match eval fl en m e1 with
+      | Ok a ->
+        (match a with
+         | VF32 x ->
+           (match eval fl en m e2 with
+            | Ok a0 ->
+              (match a0 with
+               | VF32 y -> option_map (fun x0 -> VF32 x0) (fop32 op x y)
+               | _ -> (match eval fl en m e with
+                       | Ok v -> Some v
+                       | _ -> None))
+            | _ -> (match eval fl en m e with
+                    | Ok v -> Some v
+                    | _ -> None))
+         | VF64 x ->
+           (match eval fl en m e2 with
+            | Ok a0 ->
+              (match a0 with
+               | VF64 y -> option_map (fun x0 -> VF64 x0) (fop64 op x y)
+               | _ -> (match eval fl en m e with
+                       | Ok v -> Some v
+                       | _ -> None))
+            | _ -> (match eval fl en m e with
+                    | Ok v -> Some v
+                    | _ -> None))
+         | _ -> (match eval fl en m e with
+                 | Ok v -> Some v
+                 | _ -> None))
+      | _ -> (match eval fl en m e with
+              | Ok v -> Some v
+              | _ -> None))
+   | Mult ->
+     (match eval fl en m e1 with
+      | Ok a ->
+        (match a with
+         | VF32 x ->
+           (match eval fl en m e2 with
+            | Ok a0 ->
+              (match a0 with
+               | VF32 y -> option_map (fun x0 -> VF32 x0) (fop32 op x y)
+               | _ -> (match eval fl en m e with
+                       | Ok v -> Some v
+                       | _ -> None))
+            | _ -> (match eval fl en m e with
+                    | Ok v -> Some v
+                    | _ -> None))
+         | VF64 x ->
+           (match eval fl en m e2 with
+            | Ok a0 ->
+              (match a0 with
+               | VF64 y -> option_map (fun x0 -> VF64 x0) (fop64 op x y)
+               | _ -> (match eval fl en m e with
+                       | Ok v -> Some v
+                       | _ -> None))
+            | _ -> (match eval fl en m e with
+                    | Ok v -> Some v
+                    | _ -> None))
+         | _ -> (match eval fl en m e with
+                 | Ok v -> Some v
+                 | _ -> None))
+      | _ -> (match eval fl en m e with
+              | Ok v -> Some v
+              | _ -> None))
+   | Div ->
+     (match eval fl en m e1 with
+      | Ok a ->
+        (match a with
+         | VF32 x ->
+           (match eval fl en m e2 with
+            | Ok a0 ->
+              (match a0 with
+               | VF32 y -> option_map (fun x0 -> VF32 x0) (fop32 op x y)
+               | _ -> (match eval fl en m e with
+                       | Ok v -> Some v
+                       | _ -> None))
+            | _ -> (match eval fl en m e with
+                    | Ok v -> Some v
+                    | _ -> None))
+         | VF64 x ->
+           (match eval fl en m e2 with
+            | Ok a0 ->
+              (match a0 with
+               | VF64 y -> option_map (fun x0 -> VF64 x0) (fop64 op x y)
+               | _ -> (match eval fl en m e with
+                       | Ok v -> Some v
+                       | _ -> None))
+            | _ -> (match eval fl en m e with
+                    | Ok v -> Some v
+                    | _ -> None))
+         | _ -> (match eval fl en m e with
+                 | Ok v -> Some v
+                 | _ -> None))
+      | _ -> (match eval fl en m e with
+              | Ok v -> Some v
+              | _ -> None))
+   | PlusPI ->
+     (match eval fl en m e1 with
+      | Ok a ->
+        (match a with
+         | VPtr (b, o) ->
+           (match eval fl en m e2 with
+            | Ok a0 ->
+              (match a0 with
+               | VInt i ->
+                 Some (VPtr (b,
+                   (Zarith_shim.z_add o
+                     (Zarith_shim.z_mul i (sizeof (pointee t))))))
+               | _ -> (match eval fl en m e with
+                       | Ok v -> Some v
+                       | _ -> None))
+            | _ -> (match eval fl en m e with
+                    | Ok v -> Some v
+                    | _ -> None))
+         | _ -> (match eval fl en m e with
+                 | Ok v -> Some v
+                 | _ -> None))
+      | _ -> (match eval fl en m e with
+              | Ok v -> Some v
+              | _ -> None))
+   | MinusPI ->
+     (match eval fl en m e1 with
+      | Ok a ->
+        (match a with
+         | VPtr (b, o) ->
+           (match eval fl en m e2 with
+            | Ok a0 ->
+              (match a0 with
+               | VInt i ->
+                 Some (VPtr (b,
+                   (Zarith_shim.z_sub o
+                     (Zarith_shim.z_mul i (sizeof (pointee t))))))
+               | _ -> (match eval fl en m e with
+                       | Ok v -> Some v
+                       | _ -> None))
+            | _ -> (match eval fl en m e with
+                    | Ok v -> Some v
+                    | _ -> None))
+         | _ -> (match eval fl en m e with
+                 | Ok v -> Some v
+                 | _ -> None))
+      | _ -> (match eval fl en m e with
+              | Ok v -> Some v
+              | _ -> None))
+   | _ -> (match eval fl en m e with
+           | Ok v -> Some v
+           | _ -> None))
+| ECast (t, e1) ->
+  (match unroll t with
+   | TFloat f ->
+     (match f with
+      | FFloat ->
+        (match eval fl en m e1 with
+         | Ok a ->
+           (match a with
+            | VF64 x -> Some (VF32 (Float.to_single x))
+            | _ -> (match eval fl en m e with
+                    | Ok v -> Some v
+                    | _ -> None))
+         | _ -> (match eval fl en m e with
+                 | Ok v -> Some v
+                 | _ -> None))
+      | FDouble -> (match eval fl en m e with
+                    | Ok v -> Some v
+                    | _ -> None))
+   | _ -> (match eval fl en m e with
+           | Ok v -> Some v
+           | _ -> None))
+| EAddrOf lv ->
+  (match eval_lval fl en m lv with
+   | Ok a -> let (b, o) = a in Some (VPtr (b, o))
+   | _ -> None)
+| EStartOf lv ->
+  (match eval_lval fl en m lv with
+   | Ok a -> let (b, o) = a in Some (VPtr (b, o))
+   | _ -> None)
+| _ -> (match eval fl en m e with
+        | Ok v -> Some v
+        | _ -> None)
+
+(** val eval_traw : flags -> env -> mem -> exp -> tval option **)
+
+let eval_traw fl en m e =
+  match eval_raw fl en m e with
+  | Some v -> val_term m v
+  | None -> None
+
 (** val shift_cap : Zarith_shim.z **)
 
 let shift_cap =
@@ -4108,6 +4393,7 @@ let eval_term fl en m = function
             obind (eval_tc fl en m e2) (fun b -> math_bin op a b))
      else eval_tc fl en m e
    | _ -> eval_tc fl en m e)
+| TmRaw e -> eval_traw fl en m e
 | TmZ z0 -> Some (TVZ z0)
 | TmUintptr e ->
   (match eval fl en m e with
@@ -4188,9 +4474,9 @@ let rec eval_pred fl en m = function
         | None -> false))
    | _ -> None)
 | PIsFinite (e, _) ->
-  (match eval fl en m e with
-   | Ok a ->
-     (match a with
+  (match eval_raw fl en m e with
+   | Some v ->
+     (match v with
       | VF32 x ->
         Some
           (is_finite (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
@@ -4207,11 +4493,11 @@ let rec eval_pred fl en m = function
             (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
             (Zarith_shim.z_2p Zarith_shim.z_one)))))))))) x)
       | _ -> None)
-   | _ -> None)
+   | None -> None)
 | PIsNaN (e, _) ->
-  (match eval fl en m e with
-   | Ok a ->
-     (match a with
+  (match eval_raw fl en m e with
+   | Some v ->
+     (match v with
       | VF32 x ->
         Some
           (is_nan (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
@@ -4228,7 +4514,7 @@ let rec eval_pred fl en m = function
             (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
             (Zarith_shim.z_2p Zarith_shim.z_one)))))))))) x)
       | _ -> None)
-   | _ -> None)
+   | None -> None)
 | PValidFunction (e, n0) ->
   (match eval fl en m e with
    | Ok a ->
@@ -4240,12 +4526,12 @@ let rec eval_pred fl en m = function
       | _ -> Some false)
    | _ -> None)
 | PObjectPointerOrNull e ->
-  (match eval fl en m e with
-   | Ok a ->
-     (match a with
+  (match eval_raw fl en m e with
+   | Some v ->
+     (match v with
       | VPtr (b, o) -> Some ((||) (is_null b o) (object_pointer m b o))
       | _ -> None)
-   | _ -> None)
+   | None -> None)
 | PAligned (e, a) ->
   (match eval fl en m e with
    | Ok a0 ->
@@ -4300,8 +4586,8 @@ let create_pred q0 = function
 | AIsNan (e, fk) -> PNot (PIsNaN (e, fk))
 | AFunctionPointer (e, n0) -> PValidFunction (e, n0)
 | AInvalidBool lv ->
-  POr ((PRel (REq, (TmC (ELval lv)), (TmZ Zarith_shim.z_zero))), (PRel (REq,
-    (TmC (ELval lv)), (TmZ Zarith_shim.z_one))))
+  POr ((PRel (REq, (TmRaw (ELval lv)), (TmZ Zarith_shim.z_zero))), (PRel (REq,
+    (TmRaw (ELval lv)), (TmZ Zarith_shim.z_one))))
 | AInvalidPointer e -> PObjectPointerOrNull e
 | AUnalignedPointer (e, t) -> PAligned (e, (alignof t))
 
@@ -5567,6 +5853,17 @@ let write fl en m lv v =
            then Ub UB_mem
            else Ok (store m (fst a) (snd a) v)))
 
+(** val default_val : typ -> val0 **)
+
+let default_val t =
+  match unroll t with
+  | TFloat f ->
+    (match f with
+     | FFloat -> VF32 Float32.zero
+     | FDouble -> VF64 Float.zero)
+  | TPtr _ -> VPtr (Zarith_shim.z_zero, Zarith_shim.z_zero)
+  | _ -> VInt Zarith_shim.z_zero
+
 (** val exec_instr : flags -> env -> mem -> instr -> mem res **)
 
 let exec_instr fl en m = function
@@ -5580,7 +5877,7 @@ let exec_instr fl en m = function
          | Some n0 ->
            if Nat.eqb n0 (length args)
            then (match ret with
-                 | Some _ -> Stuck
+                 | Some lv -> write fl en m lv (default_val (typeof_lval lv))
                  | None -> Ok m)
            else Ub UB_fptr
          | None -> Ub UB_fptr)
@@ -5588,7 +5885,7 @@ let exec_instr fl en m = function
 | IDirectCall (ret, args) ->
   bind (eval_args fl en m args) (fun _ ->
     match ret with
-    | Some _ -> Stuck
+    | Some lv -> write fl en m lv (default_val (typeof_lval lv))
     | None -> Ok m)
 
 type stmt =

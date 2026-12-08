@@ -18,8 +18,8 @@ The proofs show the following for issue [#198](https://github.com/Harvester57/Fr
 
 | Gate / campaign | Result |
 |---|---|
-| `rocq/verify.sh` | 6/6 gates passed: 10 `.v` files, 2,584 LoC, 86 theorems + 55 lemmas, 0 `Admitted`, 0 custom axioms |
-| `Print Assumptions` (86/86) | 79 closed, 5 Stdlib Reals only, 2 Reals + CompCert `Events` parameters (bridge only) |
+| `rocq/verify.sh` | 6/6 gates passed: 10 `.v` files, 2,944 LoC, 95 theorems (93 `Theorem` + 2 `Corollary`) + 60 lemmas (155 proved statements), 0 `Admitted`, 0 custom axioms |
+| `Print Assumptions` (95/95) | 82 closed, 11 Stdlib Reals only, 2 Reals + CompCert `Events` parameters (bridge only) |
 | Extraction | `extracted/eva_glue_core_rocq.{ml,mli}`, byte-identical to a fresh extraction; 0 `Obj.magic` / `assert false` / `==` / mutable state; 54 `api_*` operations (48 verified + 6 `_upstream`) |
 | Shim | `zarith_shim.ml` byte-identical to `fval-verified` (floats are not extracted) |
 | `diff/run_diff.sh` | 5/5 parts passed (below) |
@@ -54,16 +54,16 @@ Differential suite ([diff_report.json](./diff/diff_report.json)), run offline on
 
 - [docker/Dockerfile.rocq](./docker/Dockerfile.rocq): Track B image `eva-glue-rocq:local`.
 - [rocq/EvaGlueTypes.v](./rocq/EvaGlueTypes.v): statuses, alarm kinds, alarm maps.
-- [rocq/EvaAlarmset.v](./rocq/EvaAlarmset.v): `Alarmset` (`Just` / `AllBut`, `set`, `find`, `merge`, `union`, `inter`, `combine`) and its soundness (`union_sound`, `inter_sound`, `combine_sound`, `inter_none_absorbs`, `inter_none_false_inconsistent`).
+- [rocq/EvaAlarmset.v](./rocq/EvaAlarmset.v): `Alarmset` (`Just` / `AllBut`, `set`, `find`, `merge`, `union`, `inter`, `combine`) and its soundness (`union_sound`, `inter_sound`, `combine_sound`, `inter_consistent`, `combine_consistent`, `inter_none_absorbs`, `inter_none_false_inconsistent`).
 - [rocq/EvaEvalMonad.v](./rocq/EvaEvalMonad.v): `Eval` monads, flagged values, `close_dereference_alarms`, `indeterminate_copy`, and the domain product. Soundness of the emission formulas: `product_sound`, `emitted_expr_sound`, `emitted_lval_sound`, `indeterminate_copy_sound`.
 - [rocq/EvaEqualityCoop.v](./rocq/EvaEqualityCoop.v): collecting semantics with block liveness, the equality domain, and upstream vs fixed `coop_eval`. Theorems: `eq_coop_fixed_sound`, `eq_coop_upstream_suppresses`, `eq_coop_upstream_unsound`. Also contains the #198 witness programs.
-- [rocq/EvaParameters.v](./rocq/EvaParameters.v): kernel warning options, the `-eva-precision` table and the `set` heuristic (`prec_set_user_kept_iff`, `precision_enables_equality_domain`), and diagnostics.
+- [rocq/EvaParameters.v](./rocq/EvaParameters.v): kernel warning options, the `-eva-precision` table and option disjointness (`precision_disjoint_from_correctness`), the `set` heuristic (`prec_set_user_kept_iff`, `precision_enables_equality_domain`), and diagnostics.
 - [rocq/DropinAdapters.v](./rocq/DropinAdapters.v): adapter boundary invariants:
   - `view_of_bits_sound`, `intern_injective`, `float_key_injective`, `bit_to_byte_sound`;
   - `over_sound` / `under_sound`, `covers_base_requirements`;
   - `fast_incl_sound` / `fast_join_sound`, `int_itv_bijection`, `fval_bijection`;
   - `hull_sound`, `stub_restores_mode`.
-- [rocq/EvaGlueCompCertBridge.v](./rocq/EvaGlueCompCertBridge.v): upstream CompCert 3.18 `Memory` / `Cop` / `ClightBigstep`. Freed blocks are invalid, comparing the dangling pointer is undefined, and `exec_stmt` is stuck.
+- [rocq/EvaGlueCompCertBridge.v](./rocq/EvaGlueCompCertBridge.v): upstream CompCert 3.18 `Memory` / `Cop` / `ClightBigstep` bridged explicitly to `EvaEqualityCoop` and `EvaAlarmset` via `state_matches_mem` (`bridge_alloc_step_matches`, `bridge_free_step_matches`, `bridge_freed_block_dangling`, `bridge_eq_coop_fixed_preserves_freed_alarm`, `bridge_eq_coop_upstream_suppresses_freed_alarm`, `bridge_free_list_preserves_freed_alarm`, `bridge_witness_free_states`). Freed blocks are invalid, comparing the dangling pointer is undefined, `exec_stmt` is stuck, and `eq_coop_fixed` preserves dangling-pointer alarms on freed CompCert blocks.
 - [rocq/NegativeWitnesses.v](./rocq/NegativeWitnesses.v): `refute_buggy_*` / `fixed_*` pairs, with the `WITNESS` catalogue.
 - [rocq/EvaGlueApi.v](./rocq/EvaGlueApi.v), [rocq/Extract.v](./rocq/Extract.v), [rocq/verify.sh](./rocq/verify.sh), [rocq/rocq_report.json](./rocq/rocq_report.json): extracted API, extraction, gates, and the gate report.
 - [diff/](./diff/): `run_diff.sh` (in container), `run_diff.ps1` (host driver), `diff_driver.py`, `c99_eva_glue_oracle.c`, `seeded_programs.py`, `partc_model.ml`, `diff_probe_upstream.ml`, `diff_probe_extracted.ml`, [diff/live/](./diff/live/).
@@ -122,5 +122,5 @@ All runs use `docker create --network=none` + `docker cp` + `docker start -a` + 
   2. Copy `eva-glue-verified/` and `fval-verified/rocq/` into a container.
   3. Run `cd eva-glue-verified/rocq && bash verify.sh`. It prints `VERIFY PASSED: 6/6 gates.`
 - **Differential suite:** run `pwsh eva-glue-verified/diff/run_diff.ps1` on the host. It drives one container on `framac-dropin-src:local` and rewrites [diff_report.json](./diff/diff_report.json).
-- **Patch validation:** run `pwsh eva-glue-verified/patches/run_validation.ps1 -UnifiedWorktree <unified-dropin worktree>`. It writes [patch_validation_report.json](./patches/patch_validation_report.json).
+- **Patch validation:** run `pwsh eva-glue-verified/patches/run_validation.ps1 -UnifiedWorktree .` (using the unified drop-in harness in [../dropin-integration/unified_patch/](../dropin-integration/unified_patch/)). It writes [patch_validation_report.json](./patches/patch_validation_report.json).
 - **Interactive proof work:** use `.\tools\rocq_dev.ps1 init eva-glue -Image eva-glue-rocq:local`, then `check eva-glue <File.v>`, then `stop eva-glue`.

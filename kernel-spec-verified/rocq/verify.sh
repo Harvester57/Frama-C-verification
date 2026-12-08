@@ -164,7 +164,10 @@ outputs = sorted(
 for o in outputs:
     hits.append(f"{o}: build output in the source tree")
 
-SHIMS = ("zarith_shim.ml", "float_shim.ml", "float_shim_stubs.c")
+SHIMS = ("zarith_shim.ml",)
+for dead_shim in ("float_shim.ml", "float_shim_stubs.c"):
+    if pathlib.Path(dead_shim).exists():
+        hits.append(f"{dead_shim}: dead float shim must not exist")
 shim_sha = {}
 shim_ref_checked = fval_dir.is_dir()
 for name in SHIMS:
@@ -477,10 +480,8 @@ print("  Verified: 0 Obj.magic, 0 assert false, 0 ==, 0 mutable refs, 0 Rdefinit
 PY
 
 CURRENT_GATE=5
-echo "[5/6] Compiling Zarith + Float shims + extracted OCaml + 34-op KERNEL_SPEC_CORE interface & smoke tests..."
+echo "[5/6] Compiling Zarith shim + extracted OCaml + 34-op KERNEL_SPEC_CORE interface & smoke tests..."
 cp -f zarith_shim.ml "$TMP_COMPILE/zarith_shim.ml"
-cp -f float_shim.ml "$TMP_COMPILE/float_shim.ml"
-cp -f float_shim_stubs.c "$TMP_COMPILE/float_shim_stubs.c"
 cp -f "$EXTRACTED_ML" "$TMP_COMPILE/kernel_spec_core_rocq.ml"
 cp -f "${EXTRACTED_ML%.ml}.mli" "$TMP_COMPILE/kernel_spec_core_rocq.mli"
 
@@ -524,6 +525,9 @@ let () =
   let db3 = [ pe 1 KNormal [ em 1 ETrue [ 2 ]; em 2 EFalseAndReach [] ]; pe 2 KNormal [] ] in
   check "conflict upstream" (api_consolidate_upstream db3 [] (z 1) = CInvalidButDead);
   check "conflict verified" (api_consolidate db3 (z 1) = CInvalid);
+  let db3s = [ pe 1 KNormal [ em 1 ETrue []; em 2 EFalseAndReach [ 2 ] ]; pe 2 KNormal [] ] in
+  check "conflict sym upstream" (api_consolidate_upstream db3s [] (z 1) = CValidButDead);
+  check "conflict sym verified" (api_consolidate db3s (z 1) = CValid);
   check "dump" (api_dump CInvalidButDead = TDead && api_dump CValid = TValid);
   (* 3. classify_invalid_under_hyp (#213) *)
   check "classify upstream" (api_classify_upstream CInvalidUnderHyp [ RSkip ] = RSkip);
@@ -533,6 +537,7 @@ let () =
   let sites = [ { cs_direct = true; cs_status = CValid }; { cs_direct = false; cs_status = CUnknown } ] in
   check "proxy upstream" (api_proxy_upstream sites = CValid);
   check "proxy verified" (api_proxy sites = CUnknown);
+  check "proxy empty" (api_proxy [] = CUnknown && api_proxy_upstream [] = CValid);
   check "local status"
     (match api_local_status [ em 1 ETrue []; em 2 EFalseIfReach [] ] with LInconsistent _ -> true | _ -> false);
   check "reduce" (api_reduce CValidButDead = HDead);
@@ -624,10 +629,6 @@ PY
 
 (
   cd "$TMP_COMPILE"
-  OCAML_INC="$(ocamlc -where)"
-  gcc -std=c99 -O2 -fPIC -frounding-math -Wall -Wextra -Werror \
-    -I "$OCAML_INC" -c float_shim_stubs.c -o float_shim_stubs.o
-  ocamlfind ocamlopt -package zarith -c float_shim.ml
   ocamlfind ocamlopt -package zarith -linkpkg \
     zarith_shim.ml kernel_spec_core_rocq.mli kernel_spec_core_rocq.ml sig_check.ml -o sig_check
   ./sig_check
@@ -691,8 +692,6 @@ for fname in rocq_files:
 
 ocaml_files = [
     "zarith_shim.ml",
-    "float_shim.ml",
-    "float_shim_stubs.c",
     "extracted/kernel_spec_core_rocq.ml",
     "extracted/kernel_spec_core_rocq.mli",
 ]
@@ -935,8 +934,6 @@ report = {
         "extracted/kernel_spec_core_rocq.ml",
         "extracted/kernel_spec_core_rocq.mli",
         "zarith_shim.ml",
-        "float_shim.ml",
-        "float_shim_stubs.c",
     ],
 }
 

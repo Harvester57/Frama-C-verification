@@ -454,7 +454,7 @@ print("  Verified: 0 Obj.magic, 0 assert false, 0 ==, 0 mutable refs, 0 Rdefinit
 PY
 
 CURRENT_GATE=5
-echo "[5/6] Compiling Zarith + Float shims + extracted OCaml + 65-op EACSL_CORE interface & smoke tests..."
+echo "[5/6] Compiling Zarith + Float shims + extracted OCaml + 68-op EACSL_CORE interface & smoke tests..."
 cp -f zarith_shim.ml "$TMP_COMPILE/zarith_shim.ml"
 cp -f float_shim.ml "$TMP_COMPILE/float_shim.ml"
 cp -f float_shim_stubs.c "$TMP_COMPILE/float_shim_stubs.c"
@@ -472,9 +472,9 @@ api_type_of_itv api_interval_of_term api_type_of_term api_machine_eval
 api_rem_type api_rem_type_upstream api_quantif_guard_ok api_quantif_guard_ok_upstream
 api_range_size_ok api_range_size_ok_upstream api_arith_translates api_arith_translates_upstream
 api_gmp_init_ok api_gmp_init_ok_upstream api_eval_term api_eval_pred
-api_rac_exec api_rac_exec_regs_upstream api_rac_exec_init_upstream api_rac_forall
+api_rac_exec api_rac_exec_typed api_rac_exec_regs_upstream api_rac_exec_init_upstream api_rac_forall
 api_rac_forall_upstream api_rac_valid_range api_rac_valid_range_upstream api_rac_exists_conj
-api_rac_exists_conj_upstream api_sem_valid api_sem_valid_read api_sem_initialized
+api_rac_exists_conj_upstream api_rac_exists_ast api_rac_exists_ast_upstream api_sem_valid api_sem_valid_read api_sem_initialized
 api_rac_valid api_rac_valid_read api_rac_initialized api_rac_initialized_upstream
 api_base_addr api_offset api_block_length api_freeable
 api_separated api_clamp_size api_slice_valid api_temporal_reuse
@@ -573,6 +573,19 @@ let () =
   check "exists verified" (api_rac_exists_conj [] (TInt (z 0)) (TInt (z 1)) [ c100; cge ] = (z 0, z 0));
   check "exists upstream false pass" (api_rac_exists_conj_upstream [] (TInt (z 0)) (TInt (z 1)) [ c100; cge ] = (z 0, z 1));
   check "exists upstream control" (api_rac_exists_conj_upstream [] (TInt (z 0)) (TInt (z 1)) [ c100 ] = (z 0, z 0));
+  let ast_ex = PAnd (PAnd (PAnd (PRel (RLe, TInt (z 0), TBound 0), PRel (RLe, TBound 0, TInt (z 1))), c100), cge) in
+  check "exists ast verified" (api_rac_exists_ast [] ast_ex = Some (z 0, z 0));
+  check "exists ast upstream false pass" (api_rac_exists_ast_upstream [] ast_ex = Some (z 0, z 1));
+  let ast_paren = PAnd (PAnd (PRel (RLe, TInt (z 2), TBound 0), PRel (RLe, TBound 0, TInt (z 3))),
+                        PAnd (c100, PRel (RGe, TVar 0, TBound 0))) in
+  check "exists ast paren verified" (api_rac_exists_ast [ z 5 ] ast_paren = Some (z 0, z 0));
+  check "exists ast paren upstream" (api_rac_exists_ast_upstream [ z 5 ] ast_paren = Some (z 0, z 1));
+  (* typed RAC execution driven by EacslTyping.type_of_term *)
+  let int_itv = [ (imin, zs "2147483647"); (imin, zs "2147483647") ] in
+  let prem = PRel (REq, TBin (OMod, TVar 0, TVar 1), TInt (z 0)) in
+  check "rac_exec_typed rem" (zeq (api_rac_exec_typed int_itv [] [ imin; z (-1) ] [] [] [] prem) (z 0));
+  let padd = PRel (REq, TBin (OAdd, TVar 0, TInt (z 1)), TInt (zs "2147483648")) in
+  check "rac_exec_typed add promote" (zeq (api_rac_exec_typed int_itv [] [ zs "2147483647" ] [] [] [] padd) (z 0));
   (* 7. live defect: initialized_empty_range *)
   let pni = PNot (PInitialized (0, z 4, TInt (z 1), TInt (z 0))) in
   check "init eval false" (zeq (api_eval_pred [] [ z 1000 ] [] mx pni) (z 0));

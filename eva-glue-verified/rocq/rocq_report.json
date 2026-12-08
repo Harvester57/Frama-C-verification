@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 7.596,
+  "build_time_seconds": 10.567,
   "eva_glue_build_warning_count": 1,
   "admitted_count": 0,
   "section_scoped_declarations": 13,
@@ -38,9 +38,9 @@
   "exported_operations_count": 54,
   "verified_operations_count": 48,
   "upstream_operations_count": 6,
-  "assumptions_checked": 86,
-  "closed_under_global_context_count": 79,
-  "stdlib_reals_only_count": 5,
+  "assumptions_checked": 95,
+  "closed_under_global_context_count": 82,
+  "stdlib_reals_only_count": 11,
   "stdlib_reals_and_compcert_count": 2,
   "allowed_stdlib_reals_axioms": [
     "ClassicalDedekindReals.sig_forall_dec",
@@ -66,7 +66,7 @@
   },
   "assumption_class_counts_by_file": {
     "EvaAlarmset.v": {
-      "closed": 13,
+      "closed": 14,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -76,7 +76,7 @@
       "reals_compcert": 0
     },
     "EvaEqualityCoop.v": {
-      "closed": 4,
+      "closed": 5,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -86,13 +86,13 @@
       "reals_compcert": 0
     },
     "DropinAdapters.v": {
-      "closed": 19,
+      "closed": 20,
       "reals": 1,
       "reals_compcert": 0
     },
     "EvaGlueCompCertBridge.v": {
       "closed": 2,
-      "reals": 4,
+      "reals": 10,
       "reals_compcert": 2
     },
     "NegativeWitnesses.v": {
@@ -110,6 +110,7 @@
     "EvaAlarmset.inter_sound",
     "EvaAlarmset.combine_sound",
     "EvaAlarmset.inter_consistent",
+    "EvaAlarmset.combine_consistent",
     "EvaAlarmset.inter_none_absorbs",
     "EvaAlarmset.inter_none_false_inconsistent",
     "EvaAlarmset.inter_all_neutral",
@@ -128,8 +129,9 @@
     "EvaEqualityCoop.eq_coop_fixed_sound",
     "EvaEqualityCoop.eq_coop_fixed_read_spec",
     "EvaEqualityCoop.eq_coop_upstream_suppresses",
+    "EvaEqualityCoop.eq_coop_upstream_unsound",
     "EvaParameters.defaults_enable_signed_overflow_not_unsigned",
-    "EvaParameters.precision_only_tuning",
+    "EvaParameters.precision_disjoint_from_correctness",
     "EvaParameters.vprec_set_keeps_user",
     "EvaParameters.prec_set_user_kept_iff",
     "EvaParameters.precision_enables_equality_domain",
@@ -142,6 +144,7 @@
     "DropinAdapters.intern_positive",
     "DropinAdapters.float_key_signed_zero",
     "DropinAdapters.bit_to_byte_sound",
+    "DropinAdapters.bitfield_bytes_covered",
     "DropinAdapters.over_sound",
     "DropinAdapters.under_sound",
     "DropinAdapters.sign_read_uncovered_top",
@@ -156,7 +159,7 @@
     "DropinAdapters.stub_restores_mode",
     "DropinAdapters.stub_runs_in_requested_mode",
     "EvaGlueCompCertBridge.bridge_alloc_valid",
-    "EvaGlueCompCertBridge.bridge_witness_free_states",
+    "EvaGlueCompCertBridge.bridge_alloc_step_matches",
     "NegativeWitnesses.refute_buggy_eq_coop_eval_alarmset_none",
     "NegativeWitnesses.refute_buggy_eq_coop_eval_read_p",
     "NegativeWitnesses.fixed_eq_coop_eval_satisfies_spec",
@@ -187,24 +190,30 @@
     "EvaGlueCompCertBridge.bridge_free_invalidates",
     "EvaGlueCompCertBridge.bridge_cmp_live_defined",
     "EvaGlueCompCertBridge.bridge_cmp_dangling_undefined",
-    "EvaGlueCompCertBridge.bridge_free_list_invalidates"
+    "EvaGlueCompCertBridge.bridge_free_list_invalidates",
+    "EvaGlueCompCertBridge.bridge_free_step_matches",
+    "EvaGlueCompCertBridge.bridge_freed_block_dangling",
+    "EvaGlueCompCertBridge.bridge_eq_coop_fixed_preserves_freed_alarm",
+    "EvaGlueCompCertBridge.bridge_eq_coop_upstream_suppresses_freed_alarm",
+    "EvaGlueCompCertBridge.bridge_free_list_preserves_freed_alarm",
+    "EvaGlueCompCertBridge.bridge_witness_free_states"
   ],
   "stdlib_reals_and_compcert_theorems": [
     "EvaGlueCompCertBridge.bridge_exec_cmp_live",
     "EvaGlueCompCertBridge.bridge_exec_cmp_dangling_stuck"
   ],
-  "theorem_count": 86,
-  "lemma_count": 55,
-  "total_proved_statements": 141,
+  "theorem_count": 95,
+  "lemma_count": 60,
+  "total_proved_statements": 155,
   "theorems_by_file": {
     "EvaGlueTypes.v": 0,
-    "EvaAlarmset.v": 13,
+    "EvaAlarmset.v": 14,
     "EvaEvalMonad.v": 9,
-    "EvaEqualityCoop.v": 4,
+    "EvaEqualityCoop.v": 5,
     "EvaParameters.v": 8,
-    "DropinAdapters.v": 20,
+    "DropinAdapters.v": 21,
     "EvaGlueApi.v": 0,
-    "EvaGlueCompCertBridge.v": 8,
+    "EvaGlueCompCertBridge.v": 14,
     "NegativeWitnesses.v": 24,
     "Extract.v": 0
   },
@@ -212,26 +221,26 @@
     "EvaGlueTypes.v": 11,
     "EvaAlarmset.v": 19,
     "EvaEvalMonad.v": 6,
-    "EvaEqualityCoop.v": 8,
+    "EvaEqualityCoop.v": 10,
     "EvaParameters.v": 3,
     "DropinAdapters.v": 7,
     "EvaGlueApi.v": 0,
-    "EvaGlueCompCertBridge.v": 1,
+    "EvaGlueCompCertBridge.v": 4,
     "NegativeWitnesses.v": 0,
     "Extract.v": 0
   },
-  "rocq_loc_total": 2584,
+  "rocq_loc_total": 2944,
   "rocq_loc_by_file": {
     "EvaGlueTypes.v": 148,
-    "EvaAlarmset.v": 404,
+    "EvaAlarmset.v": 420,
     "EvaEvalMonad.v": 293,
-    "EvaEqualityCoop.v": 302,
-    "EvaParameters.v": 287,
+    "EvaEqualityCoop.v": 327,
+    "EvaParameters.v": 301,
     "DropinAdapters.v": 419,
     "EvaGlueApi.v": 82,
-    "EvaGlueCompCertBridge.v": 174,
-    "NegativeWitnesses.v": 207,
-    "Extract.v": 268
+    "EvaGlueCompCertBridge.v": 471,
+    "NegativeWitnesses.v": 214,
+    "Extract.v": 269
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
@@ -439,10 +448,10 @@
   "compcert_bridge": {
     "mode": "upstream_coq_compcert_3_18_eva_glue",
     "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memory,Events,Globalenvs}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})",
-    "bridge_theorem_count": 8,
-    "bridge_lemma_count": 1,
+    "bridge_theorem_count": 14,
+    "bridge_lemma_count": 4,
     "closed_count": 2,
-    "stdlib_reals_only_count": 4,
+    "stdlib_reals_only_count": 10,
     "stdlib_reals_and_compcert_count": 2,
     "compcert_parameter_theorems": [
       "EvaGlueCompCertBridge.bridge_exec_cmp_live",

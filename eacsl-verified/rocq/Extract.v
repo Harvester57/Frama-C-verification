@@ -7,8 +7,8 @@ From EacslVerified Require
   EacslCompCertBridge NegativeWitnesses.
 
 (** ========================================================================= *)
-(** Axiom audit: every top-level Theorem of Eacsl_core (144 theorems).
-    EacslTypes (13), EacslTyping (11), EacslMemory (23), EacslTranslate (16), EacslFloat (14), EacslApi (5), EacslCompCertBridge (31), NegativeWitnesses (31). *)
+(** Axiom audit: every top-level Theorem of Eacsl_core (168 theorems).
+    EacslTypes (13), EacslTyping (11), EacslMemory (23), EacslTranslate (26), EacslFloat (14), EacslApi (7), EacslCompCertBridge (43), NegativeWitnesses (31). *)
 (** ========================================================================= *)
 
 (* EacslTypes (13 theorems) *)
@@ -64,7 +64,7 @@ Print Assumptions EacslMemory.temporal_detects_reuse.
 Print Assumptions EacslMemory.t_free_dangles.
 Print Assumptions EacslMemory.shadow_bytewise_always_defined.
 
-(* EacslTranslate (16 theorems) *)
+(* EacslTranslate (26 theorems) *)
 Print Assumptions EacslTranslate.tr_correct.
 Print Assumptions EacslTranslate.tr_term_correct.
 Print Assumptions EacslTranslate.tr_pred_correct.
@@ -75,10 +75,20 @@ Print Assumptions EacslTranslate.rac_undefined_aborts.
 Print Assumptions EacslTranslate.rac_no_ub.
 Print Assumptions EacslTranslate.rac_regs_no_ub.
 Print Assumptions EacslTranslate.tr_term_never_ub.
+Print Assumptions EacslTranslate.tr_typed_correct.
+Print Assumptions EacslTranslate.tr_term_typed_no_overflow.
+Print Assumptions EacslTranslate.rac_typed_sound.
+Print Assumptions EacslTranslate.rac_typed_complete.
+Print Assumptions EacslTranslate.rac_typed_no_false_alarm.
+Print Assumptions EacslTranslate.rac_typed_undefined_aborts.
+Print Assumptions EacslTranslate.rac_typed_no_ub.
+Print Assumptions EacslTranslate.machine_overflow_ub_vs_typed.
 Print Assumptions EacslTranslate.tr_forall_typed_correct.
 Print Assumptions EacslTranslate.tr_mem_typed_correct.
 Print Assumptions EacslTranslate.gmp_init_verified_total.
 Print Assumptions EacslTranslate.gmp_init_verified_agrees.
+Print Assumptions EacslTranslate.extract_exists_ast_equiv.
+Print Assumptions EacslTranslate.tr_exists_ast_sound.
 Print Assumptions EacslTranslate.exists_goal_correct.
 Print Assumptions EacslTranslate.exists_goal_single_conjunct.
 
@@ -98,14 +108,16 @@ Print Assumptions EacslFloat.emit_literal_cmp_sound.
 Print Assumptions EacslFloat.f64_0_1f_value.
 Print Assumptions EacslFloat.print_g12_0_1f.
 
-(* EacslApi (5 theorems) *)
+(* EacslApi (7 theorems) *)
 Print Assumptions EacslApi.api_rac_exec_never_ub.
 Print Assumptions EacslApi.api_rac_exec_sound.
+Print Assumptions EacslApi.api_rac_exec_typed_never_ub.
+Print Assumptions EacslApi.api_rac_exec_typed_sound.
 Print Assumptions EacslApi.api_rac_initialized_matches_sem.
 Print Assumptions EacslApi.api_rac_valid_matches_sem.
 Print Assumptions EacslApi.api_emit_literal_identity.
 
-(* EacslCompCertBridge (31 theorems) *)
+(* EacslCompCertBridge (43 theorems) *)
 Print Assumptions EacslCompCertBridge.bridge_in_cint_int32.
 Print Assumptions EacslCompCertBridge.bridge_in_cint_int64.
 Print Assumptions EacslCompCertBridge.bridge_wrap_uint32.
@@ -120,23 +132,35 @@ Print Assumptions EacslCompCertBridge.bridge_sem_div_mod_defined.
 Print Assumptions EacslCompCertBridge.bridge_rem_type_sem_mod_defined.
 Print Assumptions EacslCompCertBridge.bridge_sem_shl_in_range.
 Print Assumptions EacslCompCertBridge.bridge_sem_shl_out_of_range.
+Print Assumptions EacslCompCertBridge.bridge_wrap_uint64.
+Print Assumptions EacslCompCertBridge.bridge_wrap_sint64.
+Print Assumptions EacslCompCertBridge.bridge_int64_arith_exact.
+Print Assumptions EacslCompCertBridge.bridge_sem_div_mod64_overflow_undefined.
+Print Assumptions EacslCompCertBridge.bridge_sem_div_mod64_defined.
+Print Assumptions EacslCompCertBridge.bridge_machine_eval_cop_int32.
+Print Assumptions EacslCompCertBridge.bridge_machine_eval_cop_int64.
+Print Assumptions EacslCompCertBridge.bridge_type_of_term_cop.
 Print Assumptions EacslCompCertBridge.bridge_c_feq_float_cmp.
 Print Assumptions EacslCompCertBridge.bridge_b2r_f64.
 Print Assumptions EacslCompCertBridge.bridge_float_literal_upstream_bits.
 Print Assumptions EacslCompCertBridge.bridge_float_literal_upstream_cmp.
-Print Assumptions EacslCompCertBridge.bridge_alloc_valid.
-Print Assumptions EacslCompCertBridge.bridge_free_invalid.
-Print Assumptions EacslCompCertBridge.bridge_store_load.
+Print Assumptions EacslCompCertBridge.bridge_mem_refines_empty.
+Print Assumptions EacslCompCertBridge.bridge_mem_refines_queries.
+Print Assumptions EacslCompCertBridge.bridge_mem_refines_load_valid.
+Print Assumptions EacslCompCertBridge.bridge_mem_refines_alloc.
+Print Assumptions EacslCompCertBridge.bridge_mem_refines_free.
+Print Assumptions EacslCompCertBridge.bridge_mem_refines_store_load.
+Print Assumptions EacslCompCertBridge.bridge_encode_val_int32_defined.
 Print Assumptions EacslCompCertBridge.bridge_empty_range_vacuous.
 Print Assumptions EacslCompCertBridge.bridge_empty_range_upstream_disagrees.
 Print Assumptions EacslCompCertBridge.bridge_misaligned_word_access.
 Print Assumptions EacslCompCertBridge.bridge_aligned_word_access_alloc.
-Print Assumptions EacslCompCertBridge.bridge_initialize_marks_fresh_block.
 Print Assumptions EacslCompCertBridge.bridge_exec_guarded_div_zero.
 Print Assumptions EacslCompCertBridge.bridge_unguarded_div_zero_stuck.
 Print Assumptions EacslCompCertBridge.bridge_exec_guarded_deref_null.
 Print Assumptions EacslCompCertBridge.bridge_registered_deref_null_stuck.
 Print Assumptions EacslCompCertBridge.bridge_exec_empty_quantifier_loop.
+Print Assumptions EacslCompCertBridge.bridge_exec_nonempty_quantifier_loop.
 
 (* NegativeWitnesses (31 theorems) *)
 Print Assumptions NegativeWitnesses.refute_buggy_float_literal_trunc.
@@ -318,7 +342,7 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shift
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
 Extract Inlined Constant Init.Nat.add => "(+)".
 
-(* EACSL_CORE: 65 operations (52 verified + 13 _upstream). *)
+(* EACSL_CORE: 68 operations (54 verified + 14 _upstream). *)
 Extraction "eacsl_core_rocq.ml"
   EacslApi.api_cint_min
   EacslApi.api_cint_max
@@ -349,6 +373,7 @@ Extraction "eacsl_core_rocq.ml"
   EacslApi.api_eval_term
   EacslApi.api_eval_pred
   EacslApi.api_rac_exec
+  EacslApi.api_rac_exec_typed
   EacslApi.api_rac_exec_regs_upstream
   EacslApi.api_rac_exec_init_upstream
   EacslApi.api_rac_forall
@@ -357,6 +382,8 @@ Extraction "eacsl_core_rocq.ml"
   EacslApi.api_rac_valid_range_upstream
   EacslApi.api_rac_exists_conj
   EacslApi.api_rac_exists_conj_upstream
+  EacslApi.api_rac_exists_ast
+  EacslApi.api_rac_exists_ast_upstream
   EacslApi.api_sem_valid
   EacslApi.api_sem_valid_read
   EacslApi.api_sem_initialized

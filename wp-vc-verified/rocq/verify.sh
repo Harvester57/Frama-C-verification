@@ -104,7 +104,7 @@ on_disk = sorted(p.name for p in pathlib.Path(".").glob("*.v"))
 if sorted(files) != on_disk:
     sys.exit(f"ERROR: .v files on disk {on_disk} differ from the audited list {sorted(files)}")
 
-pat = re.compile(r"\b(Admitted|Axiom|Axioms|Parameter|Parameters|Conjecture|Abort)\b")
+pat = re.compile(r"\b(Admitted|Axiom|Axioms|Parameter|Parameters|Conjecture|Abort|admit)\b")
 # Section variables and hypotheses are discharged at End (they become
 # ordinary binders of every lemma of the section) and are allowed only
 # inside a Section; at the top level they would be axioms.
@@ -830,8 +830,10 @@ if entries:
             "fixed_theorems": d["fixed_theorems"],
             "companions": d["companions"],
         })
-    for u in unbacked:
-        notes.append(f"classified as a live defect, not confirmed by diff_report.json: {u}")
+    if unbacked:
+        for u in unbacked:
+            print(f"ERROR: classified as a live defect (class=bug), not confirmed by diff_report.json: {u}")
+        sys.exit(1)
 else:
     if not nw_thms:
         sys.exit("ERROR: NegativeWitnesses.v has no Theorem declarations")
@@ -925,7 +927,7 @@ report = {
     "notes": notes,
     "compcert_bridge": {
         "mode": "upstream_coq_compcert_3_18_wp_vc",
-        "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Coqlib,Maps}, compcert.common.{Values,Memory,AST,Events,Globalenvs}, "
+        "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Coqlib,Maps,Zbits}, compcert.common.{Values,Memory,AST,Events,Globalenvs}, "
                               "compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})",
         "bridge_theorem_count": theorems_by_file["WpVcCompCertBridge.v"],
         "bridge_lemma_count": lemmas_by_file["WpVcCompCertBridge.v"],

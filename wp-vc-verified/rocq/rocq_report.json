@@ -13,8 +13,8 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 10.856,
-  "wp_vc_build_warning_count": 1,
+  "build_time_seconds": 15.936,
+  "wp_vc_build_warning_count": 0,
   "admitted_count": 0,
   "section_scoped_declarations": 3,
   "zero_custom_axioms": true,
@@ -37,9 +37,9 @@
   "exported_operations_count": 65,
   "verified_operations_count": 52,
   "upstream_operations_count": 13,
-  "assumptions_checked": 79,
-  "closed_under_global_context_count": 75,
-  "stdlib_reals_only_count": 3,
+  "assumptions_checked": 81,
+  "closed_under_global_context_count": 76,
+  "stdlib_reals_only_count": 4,
   "stdlib_reals_and_compcert_count": 1,
   "allowed_stdlib_reals_axioms": [
     "ClassicalDedekindReals.sig_forall_dec",
@@ -105,8 +105,8 @@
       "reals_compcert": 0
     },
     "WpVcCompCertBridge.v": {
-      "closed": 5,
-      "reals": 3,
+      "closed": 6,
+      "reals": 4,
       "reals_compcert": 1
     }
   },
@@ -184,20 +184,22 @@
     "WpVcCompCertBridge.bridge_divs",
     "WpVcCompCertBridge.bridge_mods",
     "WpVcCompCertBridge.bridge_wrap_int32",
+    "WpVcCompCertBridge.bridge_wrap_int8",
     "WpVcCompCertBridge.bridge_overflow_lower_witness",
     "WpVcCompCertBridge.bridge_switch_case_int64"
   ],
   "stdlib_reals_only_theorems": [
     "WpVcCompCertBridge.bridge_sem_div",
+    "WpVcCompCertBridge.bridge_sem_mod",
     "WpVcCompCertBridge.bridge_sem_div_zero",
     "WpVcCompCertBridge.bridge_congruence_witness"
   ],
   "stdlib_reals_and_compcert_theorems": [
     "WpVcCompCertBridge.bridge_body_writes_unframed"
   ],
-  "theorem_count": 79,
+  "theorem_count": 81,
   "lemma_count": 110,
-  "total_proved_statements": 189,
+  "total_proved_statements": 191,
   "theorems_by_file": {
     "WpVcTypes.v": 1,
     "WpSem.v": 2,
@@ -207,7 +209,7 @@
     "WpTacticals.v": 16,
     "NegativeWitnesses.v": 27,
     "WpVcApi.v": 5,
-    "WpVcCompCertBridge.v": 9,
+    "WpVcCompCertBridge.v": 11,
     "Extract.v": 0
   },
   "lemmas_by_file": {
@@ -222,18 +224,18 @@
     "WpVcCompCertBridge.v": 4,
     "Extract.v": 0
   },
-  "rocq_loc_total": 4588,
+  "rocq_loc_total": 4643,
   "rocq_loc_by_file": {
     "WpVcTypes.v": 546,
     "WpSem.v": 216,
-    "WpLabelsLogic.v": 553,
+    "WpLabelsLogic.v": 552,
     "WpCfgCalculus.v": 749,
-    "WpConditions.v": 615,
+    "WpConditions.v": 616,
     "WpTacticals.v": 667,
     "NegativeWitnesses.v": 434,
     "WpVcApi.v": 327,
-    "WpVcCompCertBridge.v": 177,
-    "Extract.v": 304
+    "WpVcCompCertBridge.v": 229,
+    "Extract.v": 307
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
@@ -489,11 +491,11 @@
   "notes": [],
   "compcert_bridge": {
     "mode": "upstream_coq_compcert_3_18_wp_vc",
-    "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Coqlib,Maps}, compcert.common.{Values,Memory,AST,Events,Globalenvs}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})",
-    "bridge_theorem_count": 9,
+    "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Coqlib,Maps,Zbits}, compcert.common.{Values,Memory,AST,Events,Globalenvs}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})",
+    "bridge_theorem_count": 11,
     "bridge_lemma_count": 4,
-    "closed_count": 5,
-    "stdlib_reals_only_count": 3,
+    "closed_count": 6,
+    "stdlib_reals_only_count": 4,
     "stdlib_reals_and_compcert_count": 1,
     "compcert_parameter_theorems": [
       "WpVcCompCertBridge.bridge_body_writes_unframed"

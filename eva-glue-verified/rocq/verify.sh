@@ -243,7 +243,7 @@ fi
 echo "  Dune build succeeded in ${BUILD_SECONDS}s (source tree untouched, zero .cache pollution)."
 
 CURRENT_GATE=3
-echo "[3/6] Verifying Print Assumptions outputs (strict three-class audit against every Theorem)..."
+echo "[3/6] Verifying Print Assumptions outputs (strict three-class audit against every Theorem and Corollary)..."
 python3 - "$BUILD_LOG" "$ASSUMP_JSON" "${ROCQ_FILES[@]}" <<'PY'
 import json, pathlib, re, sys
 
@@ -287,17 +287,17 @@ for fname in rocq_files:
         continue
     text = strip_coq_comments(pathlib.Path(fname).read_text(encoding="utf-8"))
     mod = fname[:-2]
-    theorems += [f"{mod}.{t}" for t in re.findall(r"^\s*Theorem\s+([A-Za-z0-9_']+)", text, re.M)]
-if re.search(r"^\s*Theorem\s", extract_text, re.M):
+    theorems += [f"{mod}.{t}" for t in re.findall(r"^\s*(?:Theorem|Corollary)\s+([A-Za-z0-9_']+)", text, re.M)]
+if re.search(r"^\s*(?:Theorem|Corollary)\s", extract_text, re.M):
     sys.exit("ERROR: Extract.v must not state theorems")
 missing = sorted(set(theorems) - set(directives))
 extra = sorted(set(directives) - set(theorems))
 if missing or extra:
-    print("ERROR: Print Assumptions directives do not match the Theorem set:")
+    print("ERROR: Print Assumptions directives do not match the Theorem/Corollary set:")
     for t in missing:
         print(f"  missing directive: {t}")
     for t in extra:
-        print(f"  directive without Theorem: {t}")
+        print(f"  directive without Theorem/Corollary: {t}")
     sys.exit(1)
 
 ALLOWED_REALS_AXIOMS = {
@@ -417,7 +417,7 @@ summary = {
 }
 out_path.write_text(json.dumps(summary) + chr(10), encoding="utf-8", newline=chr(10))
 print(
-    f"  Verified {len(directives)}/{len(directives)} theorems (= every Theorem of every EvaGlue_core file): "
+    f"  Verified {len(directives)}/{len(directives)} theorems (= every Theorem/Corollary of every EvaGlue_core file): "
     f"{len(classes['closed'])} Closed under the global context, "
     f"{len(classes['reals'])} Stdlib.Reals-only, "
     f"{len(classes['reals_compcert'])} Stdlib.Reals + CompCert Events parameters; "
@@ -643,7 +643,7 @@ for fname in rocq_files:
     loc_by_file[fname] = len(raw.splitlines())
     text = strip_coq_comments(raw)
     stripped[fname] = text
-    theorems_by_file[fname] = len(re.findall(r"^\s*Theorem\s+", text, re.M))
+    theorems_by_file[fname] = len(re.findall(r"^\s*(?:Theorem|Corollary)\s+", text, re.M))
     lemmas_by_file[fname] = len(re.findall(r"^\s*Lemma\s+", text, re.M))
 
 ocaml_files = [
@@ -669,7 +669,7 @@ CLASSES = {
 }
 nw_raw = pathlib.Path("NegativeWitnesses.v").read_text(encoding="utf-8")
 nw_text = stripped["NegativeWitnesses.v"]
-nw_thms = re.findall(r"^\s*Theorem\s+([A-Za-z0-9_']+)", nw_text, re.M)
+nw_thms = re.findall(r"^\s*(?:Theorem|Corollary)\s+([A-Za-z0-9_']+)", nw_text, re.M)
 allowed_nw = set(assump["classes"]["closed"]) | set(assump["classes"]["reals"])
 not_allowed_nw = [t for t in nw_thms if "NegativeWitnesses." + t not in allowed_nw]
 if not_allowed_nw:
@@ -731,7 +731,7 @@ if entries:
         details[o[0]][o[1]].append(t)
 
     def statement(name):
-        st = re.search(r"^\s*Theorem\s+" + re.escape(name) + r"\s*:(.*?)^\s*Proof\.",
+        st = re.search(r"^\s*(?:Theorem|Corollary)\s+" + re.escape(name) + r"\s*:(.*?)^\s*Proof\.",
                        nw_text, re.M | re.S)
         return st.group(1).strip() if st else None
 

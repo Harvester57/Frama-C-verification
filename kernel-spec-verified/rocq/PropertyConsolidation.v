@@ -18,13 +18,15 @@
     hence [Valid] as a hypothesis), and every result, including those
     computed under that cycle assumption, is stored in the persistent memo
     that later queries reuse (ml:1130). It also keeps the local-conflict
-    filter of ml:1002-1024 ([Invalid_but_dead] when only false emitters have
-    valid hypotheses).
+    filter of ml:1002-1024 ([Invalid_but_dead] / [Valid_but_dead] when only
+    one side of a conflict has valid hypotheses).
 
     [cons_v] is the verified consolidation: no memo, a property met again
     on the current path is [Unknown] (a cycle never justifies validity),
     dead hypotheses do not justify validity, and a local conflict whose only
-    valid-hypothesis side is false is [Invalid]. Its soundness theorem
+    valid-hypothesis side is false is [Invalid] while one whose only
+    valid-hypothesis side is true is [Valid] (never fabricating [*_but_dead]
+    without an invalid hypothesis). Its soundness theorem
     [consolidation_sound] says that [Valid] / [Considered_valid] entail the
     property and [Invalid] its negation, for every truth assignment that
     makes the emitters and the admitted properties sound.
@@ -132,7 +134,7 @@ Definition merge (fixd4 : bool) (res : list (emission * hstat)) (l : lstatus) : 
     let vm := existsb (fun eh => is_true_em (fst eh) && hvalidb (snd eh)) res in
     let im := existsb (fun eh => is_false_em (fst eh) && hvalidb (snd eh)) res in
     if negb vm then (if fixd4 then CInvalid else CInvalidButDead)
-    else if negb im then CValidButDead else CInconsistent
+    else if negb im then (if fixd4 then CValid else CValidButDead) else CInconsistent
   | HSInvalid, LBest ETrue _ => CValidButDead
   | HSInvalid, LBest EDontKnow _ => CUnknownButDead
   | HSInvalid, LBest _ _ => CInvalidButDead
@@ -284,13 +286,21 @@ Definition classify_v (s : cstatus) (pend : list rcat) : rcat :=
   end.
 
 (** [statuses_by_call.ml:106-124]: the callee precondition is the
-    conjunction of its instances; upstream only at direct call sites. *)
+    conjunction of its instances; upstream only at direct call sites, and
+    vacuously [CValid] when no direct call sites are present. The verified
+    proxy conjoins all call sites (direct and indirect) and conservatively
+    returns [CUnknown] on an empty site list so an address-taken function
+    with no known call sites is never marked [CValid] without justification. *)
 Definition proxy (all_sites : bool) (sites : list callsite) : cstatus :=
   let used := if all_sites then sites else filter cs_direct sites in
-  match fold_left hconj_up (map (fun c => reduce (cs_status c)) used) HValid with
-  | HValid => CValid
-  | HInvalid => CInvalid
-  | _ => CUnknown
+  match used with
+  | [] => if all_sites then CUnknown else CValid
+  | _ :: _ =>
+    match fold_left hconj_up (map (fun c => reduce (cs_status c)) used) HValid with
+    | HValid => CValid
+    | HInvalid => CInvalid
+    | _ => CUnknown
+    end
   end.
 
 Definition proxy_up := proxy false.
@@ -378,6 +388,24 @@ Proof.
   intros res l H; destruct (G res HSUnknown l H) as [[l0 E]|X]; [discriminate|exact X].
 Qed.
 
+(** If the best-emitter fold ends in [HSInvalid], some emitter had invalid
+    hypotheses. *)
+Lemma hyps_of_invalid : forall res, hyps_of res = HSInvalid ->
+  exists eh, In eh res /\ snd eh = HInvalid.
+Proof.
+  unfold hyps_of.
+  assert (G : forall res acc,
+    fold_left (fun acc eh => choose acc (em_emitter (fst eh)) (snd eh)) res acc = HSInvalid ->
+    acc = HSInvalid \/ exists eh, In eh res /\ snd eh = HInvalid).
+  { induction res as [|eh res IH]; simpl; intros acc H.
+    - left; exact H.
+    - destruct (IH _ H) as [E|(x & Hx & Ix)].
+      + destruct acc, (snd eh) eqn:S; simpl in E; try discriminate;
+          first [ left; reflexivity | right; exists eh; auto ].
+      + right; exists x; auto. }
+  intros res H; destruct (G res HSUnknown H) as [E|X]; [discriminate|exact X].
+Qed.
+
 (** The per-emission results computed by [cons_v]. *)
 Lemma in_res_map : forall (f : emission -> hstat) es eh,
   In eh (map (fun e => (e, f e)) es) -> In (fst eh) es /\ snd eh = f (fst eh).
@@ -398,7 +426,12 @@ Proof.
   pose proof (em_list_kind es (fst eh) (Hin _ I)) as K.
   destruct (local_status es) as [|[] ? | ? ?]; try discriminate.
   - exists eh; auto.
-  - destruct (negb _); [discriminate|]; destruct (negb _); discriminate.
+  - destruct (existsb (fun eh => is_true_em (fst eh) && hvalidb (snd eh)) res) eqn:VM;
+      simpl in H; [|discriminate].
+    apply existsb_exists in VM; destruct VM as (eh' & I' & B).
+    apply andb_true_iff in B; destruct B as [T V'].
+    destruct (snd eh') eqn:S; simpl in V'; try discriminate.
+    exists eh'; auto.
 Qed.
 
 Lemma merge_invalid : forall res es,
@@ -664,6 +697,39 @@ Proof. intros [] pend H; simpl in H; try discriminate; simpl; lia. Qed.
 Theorem dump_valid_exact : forall s, dump s = TValid <-> s = CValid.
 Proof. intros []; simpl; split; congruence. Qed.
 
+(** Verified [merge true] never fabricates a dead status ([TDead]) unless
+    some emitter actually has an invalid hypothesis ([HInvalid]). *)
+Theorem merge_dead_requires_invalid_hyp : forall res l,
+  dump (merge true res l) = TDead -> exists eh, In eh res /\ snd eh = HInvalid.
+Proof.
+  intros res l H; unfold merge in H.
+  destruct (hyps_of res) eqn:HS.
+  - destruct l as [|[] ?|? ?]; simpl in H; try discriminate.
+    repeat match type of H with context [if ?c then _ else _] => destruct c end; discriminate.
+  - destruct l as [|[] ?|? ?]; simpl in H; discriminate.
+  - exact (hyps_of_invalid res HS).
+  - destruct l; simpl in H; discriminate.
+Qed.
+
+(** Regression for the symmetrical #215 conflict case ([vm = true, im = false]):
+    when a [True] emitter has valid hypotheses and a [False*] emitter only has
+    [HUnknown] hypotheses (not [HInvalid]), upstream [merge false] fabricates
+    [CValidButDead] ([TDead]), whereas verified [merge true] returns [CValid]
+    ([TValid]). *)
+Theorem conflict_valid_not_dead : forall e1 e2,
+  is_true_em e1 = true -> is_false_em e2 = true ->
+  let res := [(e1, HValid); (e2, HUnknown)] in
+  let l := LInconsistent [e1] [e2] in
+  merge false res l = CValidButDead /\ dump (merge false res l) = TDead /\
+  merge true res l = CValid /\ dump (merge true res l) = TValid.
+Proof.
+  intros e1 e2 T1 F2; simpl.
+  unfold merge, hyps_of; simpl.
+  assert (F1 : is_false_em e1 = false) by (unfold is_true_em, is_false_em in *; destruct (em_status e1); congruence).
+  assert (T2 : is_true_em e2 = false) by (unfold is_true_em, is_false_em in *; destruct (em_status e2); congruence).
+  rewrite T1, F1, T2, F2; repeat split.
+Qed.
+
 Lemma fold_hconj_up_valid : forall l a, fold_left hconj_up l a = HValid ->
   (a = HValid \/ a = HDead) /\ forall x, In x l -> x = HValid \/ x = HDead.
 Proof.
@@ -674,24 +740,33 @@ Proof.
       (split; [auto|intros y [<-|Hy]; auto]).
 Qed.
 
-(** A callee precondition consolidated valid by the verified proxy holds
-    (or is dead) at every call site, direct or through a pointer. *)
+(** A callee precondition consolidated valid by the verified proxy has at
+    least one call site and holds (or is dead) at every call site, direct or
+    through a pointer. *)
 Theorem callsite_proxy_sound : forall sites, proxy_v sites = CValid ->
-  forall c, In c sites -> reduce (cs_status c) = HValid \/ reduce (cs_status c) = HDead.
+  sites <> [] /\ forall c, In c sites -> reduce (cs_status c) = HValid \/ reduce (cs_status c) = HDead.
 Proof.
-  intros sites H c I; unfold proxy_v, proxy in H.
-  destruct (fold_left hconj_up (map (fun c => reduce (cs_status c)) sites) HValid) eqn:E;
+  intros [|s sites] H; unfold proxy_v, proxy in H; [discriminate|].
+  split; [discriminate|intros c I].
+  destruct (fold_left hconj_up (map (fun c => reduce (cs_status c)) (s :: sites)) HValid) eqn:E;
     try discriminate.
   apply fold_hconj_up_valid in E; destruct E as [_ E]; apply E, in_map_iff; eauto.
 Qed.
 
-(** The verified proxy agrees with the upstream one when every call site
-    is direct. *)
-Theorem proxy_direct_agree : forall sites, forallb cs_direct sites = true -> proxy_v sites = proxy_up sites.
+(** When no call sites are known (e.g. an address-taken function with no
+    direct calls), upstream marks the precondition [CValid] vacuously whereas
+    the verified proxy conservatively returns [CUnknown]. *)
+Theorem proxy_empty_conservative : proxy_up [] = CValid /\ proxy_v [] = CUnknown.
+Proof. split; reflexivity. Qed.
+
+(** The verified proxy agrees with the upstream one when at least one call
+    site is present and every call site is direct. *)
+Theorem proxy_direct_agree : forall sites, sites <> [] -> forallb cs_direct sites = true ->
+  proxy_v sites = proxy_up sites.
 Proof.
-  intros sites H; unfold proxy_v, proxy_up, proxy.
-  assert (E : filter cs_direct sites = sites).
-  { induction sites as [|c r IH]; simpl in *; auto.
+  intros [|s sites] Ne H; [congruence|]; unfold proxy_v, proxy_up, proxy.
+  assert (E : filter cs_direct (s :: sites) = s :: sites).
+  { clear Ne; induction (s :: sites) as [|c r IH]; simpl in *; auto.
     apply andb_true_iff in H; destruct H as [H1 H2]; rewrite H1, IH; auto. }
   rewrite E; reflexivity.
 Qed.

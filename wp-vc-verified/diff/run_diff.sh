@@ -138,7 +138,7 @@ cp "${ROCQ_DIR}/zarith_shim.ml" \
 partc_one() {
   local c="$1" n
   n="$(basename "${c}" .c)"
-  (cd "$(dirname "${c}")" && frama-c -wp -wp-prover qed,alt-ergo -wp-timeout 5 -wp-par 1 -wp-cache none \
+  (cd "$(dirname "${c}")" && frama-c -wp -wp-msg-key shell -wp-prover qed,alt-ergo -wp-timeout 5 -wp-par 1 -wp-cache none \
      -wp-session "${PC}/sess_${n}" "$(basename "${c}")") > "${PC}/live/${n}.txt" 2>&1 || true
   if gcc -std=c99 -O0 -g -DRUN -fsanitize=address,undefined -fno-sanitize-recover=all "${c}" -o "${PC}/bin_${n}" 2> /dev/null; then
     ASAN_OPTIONS=detect_leaks=0 "${PC}/bin_${n}" > "${PC}/san/${n}.txt" 2>&1 || true

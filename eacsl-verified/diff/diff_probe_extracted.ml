@@ -1,7 +1,7 @@
 (* Part E: native OCaml harness over the extracted Eacsl_core_rocq.
 
    - cross-checks the C99 oracle records (ARITH, F64, F32, G12, FACT);
-   - exercises every exported api_* value (63) at least once;
+   - exercises every exported api_* value (68) at least once;
    - checks every _upstream model against the live Part B outcome on the
      defect reproducer AND on its control (model agreement);
    - runs seeded randomized property sweeps (interval soundness, no-overflow
@@ -42,7 +42,7 @@ let all_ops = [
   "api_type_of_itv"; "api_interval_of_term"; "api_type_of_term"; "api_machine_eval";
   "api_rem_type"; "api_rem_type_upstream"; "api_quantif_guard_ok"; "api_quantif_guard_ok_upstream";
   "api_range_size_ok"; "api_range_size_ok_upstream"; "api_arith_translates"; "api_arith_translates_upstream";
-  "api_gmp_init_ok"; "api_gmp_init_ok_upstream"; "api_eval_term"; "api_eval_pred"; "api_rac_exec";
+  "api_gmp_init_ok"; "api_gmp_init_ok_upstream"; "api_eval_term"; "api_eval_pred"; "api_rac_exec"; "api_rac_exec_typed";
   "api_rac_exec_regs_upstream"; "api_rac_exec_init_upstream"; "api_rac_forall"; "api_rac_forall_upstream";
   "api_rac_valid_range"; "api_rac_valid_range_upstream"; "api_sem_valid"; "api_sem_valid_read";
   "api_sem_initialized"; "api_rac_valid"; "api_rac_valid_read"; "api_rac_initialized";
@@ -50,7 +50,8 @@ let all_ops = [
   "api_separated"; "api_clamp_size"; "api_slice_valid"; "api_temporal_reuse"; "api_shadow_access_ok";
   "api_shadow_access_ok_upstream"; "api_f64_to_q"; "api_f32_to_q"; "api_f64_eq_real"; "api_f64_lt_real";
   "api_f64_is_finite"; "api_f64_is_nan"; "api_q_trunc"; "api_print_g12"; "api_emit_literal";
-  "api_emit_literal_upstream"; "api_c_feq"; "api_rac_exists_conj"; "api_rac_exists_conj_upstream" ]
+  "api_emit_literal_upstream"; "api_c_feq"; "api_rac_exists_conj"; "api_rac_exists_conj_upstream";
+  "api_rac_exists_ast"; "api_rac_exists_ast_upstream" ]
 
 let eval_binop op a b = use "api_eval_binop"; api_eval_binop op a b
 let eval_pred v p m x = use "api_eval_pred"; api_eval_pred v p [] m x
@@ -217,15 +218,27 @@ let () =
   agree "bug_rem_int_min_overflow" "fixed" (zeq (api_rem_type imin imax imin imax) (z 1));
   agree "bug_rem_int_min_overflow" "bug_machine"
     (api_machine_eval (z 32) true [ imin; z (-1) ] [] [] [] (TBin (OMod, TVar 0, TVar 1)) = None);
-  (* exists_conjunct_dropped: \exists i; 0 <= i <= 1 && i == 100 && i >= 0 *)
+  (* exists_conjunct_dropped: \exists i; 0 <= i <= 1 && i == 100 && i >= 0
+     and parenthesized \exists i; 2 <= i <= 3 && (i == 100 && x5 >= i) *)
   use "api_rac_exists_conj_upstream"; use "api_rac_exists_conj";
+  use "api_rac_exists_ast_upstream"; use "api_rac_exists_ast";
   let c100 = PRel (REq, TBound 0, TInt (z 100)) and cge = PRel (RGe, TBound 0, TInt (z 0)) in
+  let ast_bug = PAnd (PAnd (PAnd (PRel (RLe, TInt (z 0), TBound 0), PRel (RLe, TBound 0, TInt (z 1))), c100), cge) in
+  let ast_paren = PAnd (PAnd (PRel (RLe, TInt (z 2), TBound 0), PRel (RLe, TBound 0, TInt (z 3))),
+                        PAnd (c100, PRel (RGe, TVar 0, TBound 0))) in
+  let ast_ctrl = PAnd (PAnd (PRel (RLe, TInt (z 0), TBound 0), PRel (RLe, TBound 0, TInt (z 1))), c100) in
   agree "bug_exists_conjunct_dropped" "bug"
-    (api_rac_exists_conj_upstream [] (TInt (z 0)) (TInt (z 1)) [ c100; cge ] = (z 0, z 1));
+    (api_rac_exists_conj_upstream [] (TInt (z 0)) (TInt (z 1)) [ c100; cge ] = (z 0, z 1) &&
+     api_rac_exists_ast_upstream [] ast_bug = Some (z 0, z 1));
+  agree "bug_exists_conjunct_dropped" "bug_paren"
+    (api_rac_exists_ast_upstream [ z 5 ] ast_paren = Some (z 0, z 1) &&
+     api_rac_exists_ast [ z 5 ] ast_paren = Some (z 0, z 0));
   agree "bug_exists_conjunct_dropped" "control"
-    (api_rac_exists_conj_upstream [] (TInt (z 0)) (TInt (z 1)) [ c100 ] = (z 0, z 0));
+    (api_rac_exists_conj_upstream [] (TInt (z 0)) (TInt (z 1)) [ c100 ] = (z 0, z 0) &&
+     api_rac_exists_ast_upstream [] ast_ctrl = Some (z 0, z 0));
   agree "bug_exists_conjunct_dropped" "fixed"
-    (api_rac_exists_conj [] (TInt (z 0)) (TInt (z 1)) [ c100; cge ] = (z 0, z 0));
+    (api_rac_exists_conj [] (TInt (z 0)) (TInt (z 1)) [ c100; cge ] = (z 0, z 0) &&
+     api_rac_exists_ast [] ast_bug = Some (z 0, z 0));
   (* runtime_shadow_misaligned *)
   use "api_shadow_access_ok_upstream"; use "api_shadow_access_ok";
   agree "bug_runtime_shadow_misaligned" "bug" (not (api_shadow_access_ok_upstream (z 0) (zs "2477")));
@@ -341,15 +354,18 @@ let () =
     let n = z (Random.int 40) in
     check "itv_shl sound" (in_range (Z.shift_left x (Z.to_int n)) (api_itv_shl (fst a) (snd a) n n));
     check "itv_shr sound" (in_range (Z.shift_right x (Z.to_int n)) (api_itv_shr (fst a) (snd a)));
-    (* RAC soundness / completeness / no UB *)
+    (* RAC soundness / completeness / no UB (untyped + typed driven by type_of_term) *)
     let p = rnd_pred 3 in
     let m = rnd_mem () in
     let ev = eval_pred vars [ z 1000 ] m p and ex = rac_exec vars [ z 1000 ] m p in
+    use "api_rac_exec_typed";
+    let ex_ty = api_rac_exec_typed vitv [ (z 0, z 0) ] vars [ z 1000 ] [] m p in
     incr n_rac;
     check "rac no ub" (not (zeq ex (z 2)));
     check "rac sound" (not (zeq ex (z 0)) || zeq ev (z 1));
     check "rac complete" (not (zeq ev (z 0)) || zeq ex (z 1));
     check "rac rte abort" (not (zeq ev (z (-1))) || zeq ex (z 1));
+    check "rac_typed agrees with rac" (zeq ex_ty ex);
     (* mutant M4: upstream registration (raw loads in conditional branches) *)
     let ptr = if Random.bool () then z 0 else z 1000 in
     let pt = PRel (REq, TIf (PRel (RNe, TVar 0, TInt Z.zero), TDeref (0, z 4), TInt Z.zero), TInt Z.zero) in

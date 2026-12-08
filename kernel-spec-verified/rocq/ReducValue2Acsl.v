@@ -259,15 +259,42 @@ Qed.
 (* Injection into the property graph                                         *)
 (* ========================================================================= *)
 
-(** A verified Reduc hypothesis, emitted [True] without hypotheses, is a
-    sound emission: in every concrete state of [gamma(a)] the injected
-    predicate holds, so the emitter-soundness premise of
-    [PropertyConsolidation.consolidation_sound] is met for it. *)
-Theorem reduc_inject_sound : forall (a : ival) (v : cval) (tv : Z -> Prop) (p : Z) (e : emission),
-  (tv p <-> eval_pred (value2acsl_v a) v = true) -> in_gamma a v = true ->
-  em_status e = ETrue -> em_hyps e = [] ->
-  (forall h, In h (em_hyps e) -> tv h) -> tv p.
-Proof. intros a v tv p e Hp G _ _ _; apply Hp, value2acsl_sound, G. Qed.
+(** Database extended with a hypothesis-free Reduc [True] emission for
+    property [p] by emitter [r]. *)
+Definition reduc_inject_db (db : pdb) (p r : Z) : pdb :=
+  mkPE p KNormal [mkEm r ETrue []] :: db.
+
+(** Injecting a verified Reduc hypothesis [value2acsl_v a] for a concrete
+    value [v] in [gamma(a)] as a hypothesis-free [True] emission preserves
+    every emitter/property-soundness premise of
+    [PropertyConsolidation.consolidation_sound], so verified consolidation
+    over the extended database remains sound for every property [q]. *)
+Theorem reduc_inject_sound : forall (db : pdb) (tv : Z -> Prop) (a : ival) (v : cval) (p r : Z),
+  (forall q e, In e (db_ems db q) -> em_status e = ETrue -> (forall h, In h (em_hyps e) -> tv h) -> tv q) ->
+  (forall q e, In e (db_ems db q) -> is_false_em e = true -> (forall h, In h (em_hyps e) -> tv h) -> ~ tv q) ->
+  (forall q, db_kind db q = KAdmitted -> tv q) ->
+  (forall q, db_kind db q = KUnverifiable -> db_ems db q = [] -> tv q) ->
+  (tv p <-> eval_pred (value2acsl_v a) v = true) ->
+  in_gamma a v = true ->
+  forall fuel path q,
+    (valid_like (cons_v (reduc_inject_db db p r) fuel path q) = true -> tv q) /\
+    (cons_v (reduc_inject_db db p r) fuel path q = CInvalid -> ~ tv q).
+Proof.
+  intros db tv a v p r HT HF HA HU Hp G.
+  apply consolidation_sound.
+  - intros q e I S Hh; unfold reduc_inject_db, db_ems in I; simpl in I.
+    destruct (Z.eqb p q) eqn:Eq.
+    + apply Z.eqb_eq in Eq; subst; apply Hp, value2acsl_sound, G.
+    + exact (HT q e I S Hh).
+  - intros q e I F Hh; unfold reduc_inject_db, db_ems in I; simpl in I.
+    destruct (Z.eqb p q) eqn:Eq.
+    + destruct I as [<-|[]]; discriminate F.
+    + exact (HF q e I F Hh).
+  - intros q K; unfold reduc_inject_db, db_kind in K; simpl in K.
+    destruct (Z.eqb p q); [discriminate K|exact (HA q K)].
+  - intros q K E; unfold reduc_inject_db, db_kind, db_ems in *; simpl in K, E.
+    destruct (Z.eqb p q); [discriminate K|exact (HU q K E)].
+Qed.
 
 (** It is a leaf of the dependency graph: it is consolidated [Valid] from
     its own emission, whatever the path, so it never closes a cycle. *)

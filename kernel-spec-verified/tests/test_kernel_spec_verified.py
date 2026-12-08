@@ -34,7 +34,8 @@ V_FILES = [
     "NegativeWitnesses.v",
     "Extract.v",
 ]
-SHIM_FILES = ("zarith_shim.ml", "float_shim.ml", "float_shim_stubs.c")
+SHIM_FILES = ("zarith_shim.ml",)
+DEAD_SHIM_FILES = ("float_shim.ml", "float_shim_stubs.c")
 BRIDGE_FILE = "KernelSpecCompCertBridge.v"
 REQUIRED_FILES = [
     "README.md",
@@ -76,7 +77,10 @@ CITED_THEOREMS = {
         "false_reachable_reported",
         "classify_sound",
         "dump_valid_exact",
+        "merge_dead_requires_invalid_hyp",
+        "conflict_valid_not_dead",
         "callsite_proxy_sound",
+        "proxy_empty_conservative",
         "proxy_direct_agree",
     ],
     "GhostNonInterference.v": [
@@ -198,6 +202,23 @@ def test_shim_and_dockerfile_parity() -> None:
     assert "KernelSpec_core" in df_mine
 
 
+def test_no_dead_float_shims() -> None:
+    for dead in DEAD_SHIM_FILES:
+        assert not (ROCQ_DIR / dead).exists(), f"dead float shim still present: {dead}"
+    for path in (
+        ROCQ_DIR / "Extract.v",
+        PROTO_ROOT / "TCB_AUDIT.md",
+        EXTRACTED_ML,
+        EXTRACTED_MLI,
+    ):
+        txt = path.read_text(encoding="utf-8")
+        assert "float_shim" not in txt and "Float_shim" not in txt, f"stale float shim ref in {path}"
+    rep = _rocq_report()
+    for dead in DEAD_SHIM_FILES:
+        assert dead not in rep["extracted_files"], f"dead shim listed in rocq_report extracted_files: {dead}"
+        assert dead not in rep["shim_sha256"], f"dead shim listed in rocq_report shim_sha256: {dead}"
+
+
 def test_dune_links_upstream_flocq_and_compcert() -> None:
     dune_text = (ROCQ_DIR / "dune").read_text(encoding="utf-8")
     assert "(name KernelSpecVerified)" in dune_text
@@ -271,11 +292,11 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
 
     total_thms = sum(len(_theorems(v)) for v in V_FILES if v != "Extract.v")
     total_lems = sum(len(_lemmas(v)) for v in V_FILES if v != "Extract.v")
-    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 70
-    assert total_lems == rep["lemma_count"] == 61
-    assert rep["total_proved_statements"] == 131
+    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 73
+    assert total_lems == rep["lemma_count"] == 62
+    assert rep["total_proved_statements"] == 135
     assert rep["unexpected_axioms"] == []
-    assert rep["closed_under_global_context_count"] == 44
+    assert rep["closed_under_global_context_count"] == 47
     assert rep["stdlib_reals_only_count"] == 24
     assert rep["stdlib_reals_and_compcert_count"] == 2
     assert all(t.startswith("KernelSpecCompCertBridge.") for t in rep["stdlib_reals_and_compcert_theorems"])
@@ -349,10 +370,13 @@ def test_diff_report_five_parts_passed() -> None:
     assert c["cons_verified_valid_observed_false"] == 0
     assert c["ghost_live_eq_upstream"] == c["ghost_programs"]
     assert c["ghost_exec_eq_model"] == c["ghost_programs"]
+    assert c["ghost_accepted_verified"] > 0
     assert c["ghost_verified_accepted_ng_disagree"] == 0
     assert c["spec_live_eq_upstream"] == c["spec_cases"]
     assert c["spec_verified_missed"] == 0 and c["asm_verified_missed"] == 0
     assert c["spec_upstream_missed"] > 0
+    assert c["reduc_predicates"] == c["reduc_live_eq_upstream_model"] == 225
+    assert c["reduc_unmatched_model"] == 0
     assert c["reduc_verified_violations"] == 0 and c["reduc_upstream_violations"] > 0
 
     d = parts["D"]
@@ -367,7 +391,10 @@ def test_diff_report_five_parts_passed() -> None:
     e = parts["E"]
     assert e["failures"] == [] and e["checks"] > 0
     assert e["ops_exercised"] == e["ops_declared"] == 34
-    assert e["mutants"] and all(m["caught"] for m in e["mutants"])
+    assert e["op_calls"]["api_ghost_eval"] >= 500
+    assert e["op_calls"]["api_dump"] >= 100
+    assert e["op_calls"]["api_classify"] >= 100
+    assert len(e["mutants"]) >= 10 and all(m["caught"] for m in e["mutants"])
 
     live = {x["id"]: x for x in diff["live_defects"]}
     assert set(live) == set(LIVE_DEFECT_ISSUES) | (DESIGN_WITNESSES - {"design_allocates_nothing"})

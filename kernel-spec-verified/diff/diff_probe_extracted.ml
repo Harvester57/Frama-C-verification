@@ -216,6 +216,7 @@ let pe id k ems = { pe_id = z id; pe_kind = k; pe_ems = ems }
 
 let db_cycle = [ pe 1 KNormal [ em 10 ETrue [ 4; 3 ] ]; pe 4 KNormal [ em 10 ETrue [ 1 ] ]; pe 3 KNormal [] ]
 let db_conflict = [ pe 1 KNormal [ em 1 ETrue [ 2 ]; em 2 EFalseAndReach [] ]; pe 2 KNormal [] ]
+let db_conflict_sym = [ pe 1 KNormal [ em 1 ETrue []; em 2 EFalseAndReach [ 2 ] ]; pe 2 KNormal [] ]
 let bits_one = zs "4607182418800017408"
 let bits_quarter = zs "4598175219545276416"
 let bits_third = zs "4599676419421066581"
@@ -237,8 +238,14 @@ let () =
   let sites = [ { cs_direct = true; cs_status = CValid }; { cs_direct = false; cs_status = CUnknown } ] in
   check "w proxy up" (api_proxy_upstream sites = CValid);
   check "w proxy v" (api_proxy sites = CUnknown);
+  check "w proxy empty up" (api_proxy_upstream [] = CValid);
+  check "w proxy empty v" (api_proxy [] = CUnknown);
   check "w conflict up" (api_consolidate_upstream db_conflict [] (z 1) = CInvalidButDead);
   check "w conflict v" (api_consolidate db_conflict (z 1) = CInvalid);
+  check "w conflict sym up" (api_consolidate_upstream db_conflict_sym [] (z 1) = CValidButDead);
+  check "w conflict sym up dump" (api_dump (api_consolidate_upstream db_conflict_sym [] (z 1)) = TDead);
+  check "w conflict sym v" (api_consolidate db_conflict_sym (z 1) = CValid);
+  check "w conflict sym v dump" (api_dump (api_consolidate db_conflict_sym (z 1)) = TValid);
   check "w conflict dump" (api_dump CInvalidButDead = TDead);
   let prog_builtin = SGhost (SInstr (IBuiltin (LVar (z 1), GConst (z 1)))) in
   check "w builtin up accepts" (api_ghost_check_upstream gi_x [] prog_builtin);
@@ -509,6 +516,7 @@ let random_sites () =
 
 let proxy_unsound f =
   let bad = ref 0 in
+  if f [] = CValid then incr bad;
   Random.init (seed + 11);
   for _ = 1 to 2000 do
     let s = random_sites () in
@@ -520,13 +528,22 @@ let proxy_v_unsound = proxy_unsound api_proxy
 let proxy_up_unsound = proxy_unsound api_proxy_upstream
 
 let invalid_like = function CInvalid | CInvalidUnderHyp | CInconsistent -> true | _ -> false
+let all_rcat = [ RProved; RSkip; RPending; RReview; RInvalid ]
+let pend_cases =
+  []
+  :: List.map (fun c -> [ c ]) all_rcat
+  @ List.concat (List.map (fun a -> List.map (fun b -> [ a; b ]) all_rcat) all_rcat)
+  @ [ [ RProved; RSkip; RPending ]; [ RSkip; RReview; RInvalid ]; [ RProved; RPending; RSkip ] ]
+
 let classify_unsound f =
   let bad = ref 0 in
   List.iter
     (fun s ->
        List.iter
-         (fun pend -> if invalid_like s && Z.lt (api_rsev (f s pend)) (z 3) then incr bad)
-         [ []; [ RSkip ]; [ RProved ]; [ RPending; RSkip ]; [ RReview ]; [ RInvalid ] ])
+         (fun pend ->
+            let r = f s pend in
+            if invalid_like s && Z.lt (api_rsev r) (z 3) then incr bad)
+         pend_cases)
     all_cstatus;
   !bad
 
@@ -542,8 +559,45 @@ let () =
           | CValid, TValid | CInvalid, TBug | CValidUnderHyp, TPartial | CInvalidUnderHyp, TAlarm
           | CInconsistent, TUnsound | CConsideredValid, TExtern | (CNeverTried | CUnknown), TDash
           | (CInvalidButDead | CValidButDead | CUnknownButDead), TDead -> true
-          | _ -> false))
-    all_cstatus
+          | _ -> false);
+       check ("dump_valid_exact " ^ cstatus_name s) ((t = TValid) = (s = CValid));
+       List.iter
+         (fun pend ->
+            let cv = api_classify s pend and cu = api_classify_upstream s pend in
+            if s = CInvalidUnderHyp then check "classify invalid_under_hyp is RInvalid" (cv = RInvalid)
+            else check "classify agrees with upstream outside InvalidUnderHyp" (cv = cu))
+         pend_cases)
+    all_cstatus;
+  (* Exercise api_dump and api_classify across every consolidated status of the 400 random graphs,
+     and verify that verified api_merge never fabricates TDead without an HInvalid hypothesis. *)
+  let merge_dead_no_inv_v = ref 0 and merge_dead_no_inv_up = ref 0 in
+  List.iter
+    (fun (_, db) ->
+       List.iter
+         (fun x ->
+            let sv = api_consolidate db x.pe_id in
+            let su = api_consolidate_upstream db [] x.pe_id in
+            check "graph dump_valid_exact v" ((api_dump sv = TValid) = (sv = CValid));
+            check "graph dump_valid_exact up" ((api_dump su = TValid) = (su = CValid));
+            let rv = api_classify sv [ RSkip ] in
+            if invalid_like sv then check "graph classify_sound" (Z.geq (api_rsev rv) (z 3));
+            let l = api_local_status x.pe_ems in
+            let res =
+              List.map
+                (fun e ->
+                   let h =
+                     if e.em_hyps = [] then HValid
+                     else pick [ HValid; HUnknown; HDead ]
+                   in
+                   (e, h))
+                (K.em_list l)
+            in
+            if api_dump (api_merge res l) = TDead then incr merge_dead_no_inv_v;
+            if api_dump (api_merge_upstream res l) = TDead then incr merge_dead_no_inv_up)
+         db)
+    cons_dbs;
+  check "verified merge never fabricates TDead without HInvalid" (!merge_dead_no_inv_v = 0);
+  check "upstream merge fabricates TDead without HInvalid somewhere" (!merge_dead_no_inv_up > 0)
 
 (* -- 3c. ghost erasure ------------------------------------------------------ *)
 
@@ -636,7 +690,31 @@ let () =
   check "ghost verified accepts some programs" (ghost_v_accepted > 50);
   List.iter (fun (fe, s) ->
       if api_ghost_check gi8 fe s then check "verified accepted => upstream accepted" (api_ghost_check_upstream gi8 fe s))
-    ghost_progs_rand
+    ghost_progs_rand;
+  (* Thorough sweep of api_ghost_eval: exact semantics + non-interference on agreeing memories *)
+  let rec ref_eval m = function
+    | GConst k -> k
+    | GVar x -> m x
+    | GDeref p -> m (m p)
+    | GAdd (a, b) -> Z.add (ref_eval m a) (ref_eval m b)
+  in
+  let eval_ok = ref true in
+  let eval_ni_ok = ref true in
+  Random.init (seed + 15);
+  for _ = 1 to 500 do
+    let t1 = rand_wt_mem () in
+    let t2 = agreeing t1 in
+    let m1 = mem_of t1 and m2 = mem_of t2 in
+    let e_ng = rand_expr false in
+    let e_any = GAdd (rand_expr true, rand_expr false) in
+    let v1 = api_ghost_eval m1 e_ng and v2 = api_ghost_eval m2 e_ng in
+    if not (Z.equal v1 (ref_eval m1 e_ng)) then eval_ok := false;
+    if not (Z.equal v1 v2) then eval_ni_ok := false;
+    let va = api_ghost_eval m1 e_any in
+    if not (Z.equal va (ref_eval m1 e_any)) then eval_ok := false
+  done;
+  check "ghost_eval matches reference semantics (1000 evals)" !eval_ok;
+  check "ghost_eval non-interference on non-ghost expressions (500 pairs)" !eval_ni_ok
 
 (* -- 3d. generated assigns and asm frames --------------------------------- *)
 
@@ -830,6 +908,10 @@ let mutants = [
          if nan then POr (PIsNaN, r) else r
        | a -> api_value2acsl a)) > 0);
   ("proxy_direct_sites_only", proxy_unsound (K.proxy false) > 0);
+  ("proxy_empty_valid", proxy_unsound (fun s -> if s = [] then CValid else api_proxy s) > 0);
+  ("sym_conflict_valid_but_dead",
+   let e1 = em 1 ETrue [] and e2 = em 2 EFalseAndReach [ 2 ] in
+   api_dump (api_merge_upstream [ (e1, HValid); (e2, HUnknown) ] (LInconsistent ([ e1 ], [ e2 ]))) = TDead);
   ("classify_invalid_under_hyp_pending", classify_unsound K.classify_up > 0);
   ("asm_ignore_memory_clobber", asm_misses (fun a -> api_asm_assigns { a with asm_memory = false }) > 0);
 ]

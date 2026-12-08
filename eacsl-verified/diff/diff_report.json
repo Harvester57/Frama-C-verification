@@ -432,9 +432,9 @@
     "E": {
       "part": "E_extracted_differential",
       "passed": true,
-      "ops_declared": 65,
-      "ops_exercised": 65,
-      "checks": 36623,
+      "ops_declared": 68,
+      "ops_exercised": 68,
+      "checks": 38124,
       "failures": [],
       "oracle_records_checked": 1125,
       "seeded_cases": 1000,
@@ -613,6 +613,11 @@
         {
           "defect": "bug_exists_conjunct_dropped",
           "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_exists_conjunct_dropped",
+          "case": "bug_paren",
           "agrees": true
         },
         {
@@ -808,7 +813,7 @@
     ],
     "oracle_lines": 1125,
     "seeded_checks": 1000,
-    "extracted_checks": 36623,
+    "extracted_checks": 38124,
     "mutants_caught": 4
   }
 }

@@ -12,13 +12,14 @@
       with its [is_unchanged] heuristic, which treats an option whose
       current value equals the last value precision wrote as "not set by
       the user";
-    - Section 3: consequences: precision never touches a correctness option
-      ([precision_only_tuning]); precision >= 2 enables the equality domain
-      ([precision_enables_equality_domain], the #198 exposure); a later
-      [-eva-precision] run overrides an explicit user value equal to the
-      previous precision value (live: [-eva-precision 1 -then -eva-slevel 10
-      -eva-precision 3] gives slevel 35, and [-eva-precision 0 -then
-      -eva-domains cvalue -eva-precision 3] enables equality);
+    - Section 3: consequences: precision binds no correctness option
+      ([precision_disjoint_from_correctness]); precision >= 2 enables
+      the equality domain ([precision_enables_equality_domain], the #198
+      exposure); a later [-eva-precision] run overrides an explicit user
+      value equal to the previous precision value (live: [-eva-precision 1
+      -then -eva-slevel 10 -eva-precision 3] gives slevel 35, and
+      [-eva-precision 0 -then -eva-domains cvalue -eva-precision 3] enables
+      equality);
     - Section 4: diagnostics: the alarm message of [Invalid_shift (_, None)]
       (alarmset.ml:296-297) and the help of
       [-eva-equality-through-calls-function] (parameters.ml:210-211). *)
@@ -107,29 +108,42 @@ Definition slevel_table : list Z := [0; 10; 20; 35; 60; 100; 160; 250; 500; 1000
 Definition table_get (t : list Z) (n : Z) : Z :=
   if Z.ltb n 0 then 0 else nth (Z.to_nat n) t 0.
 
-(** Options bound by [-eva-precision] (parameters.ml:1420-1434). *)
-Inductive bound_opt : Type :=
-  | BMinLoopUnroll | BAutoLoopUnroll | BWideningDelay | BPathPartitioning | BSLevel
-  | BILevel | BPLevel | BSubdivideNonLinear | BRmAssert | BDomains | BSplitReturn
-  | BEqualityCall | BOctagonCall.
-
-Definition bound_opts : list bound_opt :=
-  [BMinLoopUnroll; BAutoLoopUnroll; BWideningDelay; BPathPartitioning; BSLevel; BILevel;
-   BPLevel; BSubdivideNonLinear; BRmAssert; BDomains; BSplitReturn; BEqualityCall; BOctagonCall].
-
-(** Correctness options (parameters.ml [parameters_correctness]) relevant
-    to alarm emission. *)
-Inductive correctness_opt : Type :=
+(** Unified Eva option space: both the 13 tuning options bound by
+    [-eva-precision] (parameters.ml:1420-1434) and the 7 correctness options
+    (parameters.ml [parameters_correctness]) relevant to alarm emission. *)
+Inductive eva_opt : Type :=
+  | OMinLoopUnroll | OAutoLoopUnroll | OWideningDelay | OPathPartitioning | OSLevel
+  | OILevel | OPLevel | OSubdivideNonLinear | ORmAssert | ODomains | OSplitReturn
+  | OEqualityCallOpt | OOctagonCall
   | CWarnCopyIndeterminate | CAllocReturnsNull | CBuiltinsAuto | CUseSpec
   | CInitializedLocals | CUndefinedPointerComparisonPropagateAll | CWarnPointerArithmeticOutOfBounds.
 
-(** A bound option is a tuning option: none of them is a correctness
-    option (they live in disjoint enumerations; [-eva-remove-redundant-alarms]
-    ([BRmAssert]) only removes alarms implied by others). *)
-Definition is_tuning (b : bound_opt) : bool := true.
+(** Options bound by [-eva-precision] (parameters.ml:1420-1434). *)
+Definition precision_bound_opts : list eva_opt :=
+  [OMinLoopUnroll; OAutoLoopUnroll; OWideningDelay; OPathPartitioning; OSLevel; OILevel;
+   OPLevel; OSubdivideNonLinear; ORmAssert; ODomains; OSplitReturn; OEqualityCallOpt; OOctagonCall].
 
-Theorem precision_only_tuning : forallb is_tuning bound_opts = true.
-Proof. reflexivity. Qed.
+(** Classification of options in [parameters.ml]: [true] for correctness
+    options affecting alarm emission, [false] for precision/tuning options
+    ([-eva-remove-redundant-alarms] ([ORmAssert]) only removes alarms
+    implied by others). *)
+Definition opt_is_correctness (o : eva_opt) : bool :=
+  match o with
+  | CWarnCopyIndeterminate | CAllocReturnsNull | CBuiltinsAuto | CUseSpec
+  | CInitializedLocals | CUndefinedPointerComparisonPropagateAll
+  | CWarnPointerArithmeticOutOfBounds => true
+  | _ => false
+  end.
+
+Theorem precision_disjoint_from_correctness :
+  (forall o, In o precision_bound_opts -> opt_is_correctness o = false) /\
+  (forall o, opt_is_correctness o = true -> ~ In o precision_bound_opts).
+Proof.
+  assert (H : forall o, In o precision_bound_opts -> opt_is_correctness o = false).
+  { intros o Hin. repeat (destruct Hin as [<-|Hin]; [reflexivity|]). contradiction. }
+  split; [exact H|].
+  intros o Hc Hin. rewrite (H o Hin) in Hc. discriminate.
+Qed.
 
 (** One option: current value, whether it is set (not default), and the
     [previous] reference of [set] (last value precision wrote). *)

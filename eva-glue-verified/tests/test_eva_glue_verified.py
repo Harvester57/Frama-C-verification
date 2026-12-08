@@ -93,20 +93,32 @@ CITED_THEOREMS = {
         "union_sound",
         "inter_sound",
         "combine_sound",
+        "inter_consistent",
+        "combine_consistent",
         "inter_none_absorbs",
         "inter_none_false_inconsistent",
         "find_union",
         "find_inter",
     ],
     "EvaEvalMonad.v": ["product_sound", "emitted_expr_sound", "emitted_lval_sound", "indeterminate_copy_sound"],
-    "EvaEqualityCoop.v": ["eq_coop_fixed_sound", "eq_coop_upstream_suppresses", "cv_lval_sound"],
-    "EvaParameters.v": ["prec_set_user_kept_iff", "precision_enables_equality_domain", "precision_only_tuning"],
+    "EvaEqualityCoop.v": [
+        "eq_coop_fixed_sound",
+        "eq_coop_upstream_suppresses",
+        "eq_coop_upstream_unsound",
+        "cv_lval_sound",
+    ],
+    "EvaParameters.v": [
+        "prec_set_user_kept_iff",
+        "precision_enables_equality_domain",
+        "precision_disjoint_from_correctness",
+    ],
     "DropinAdapters.v": [
         "view_of_bits_sound",
         "intern_injective",
         "float_key_injective",
         "float_key_signed_zero",
         "bit_to_byte_sound",
+        "bitfield_bytes_covered",
         "over_sound",
         "under_sound",
         "covers_base_requirements",
@@ -123,6 +135,13 @@ CITED_THEOREMS = {
         "bridge_exec_cmp_live",
         "bridge_exec_cmp_dangling_stuck",
         "bridge_free_list_invalidates",
+        "bridge_alloc_step_matches",
+        "bridge_free_step_matches",
+        "bridge_freed_block_dangling",
+        "bridge_eq_coop_fixed_preserves_freed_alarm",
+        "bridge_eq_coop_upstream_suppresses_freed_alarm",
+        "bridge_free_list_preserves_freed_alarm",
+        "bridge_witness_free_states",
     ],
     "NegativeWitnesses.v": [
         "refute_buggy_eq_coop_eval_alarmset_none",
@@ -134,6 +153,7 @@ CITED_THEOREMS = {
 EMOJI_RE = re.compile("[\U0001f300-\U0001faff\U00002600-\U000027bf\U0001f1e0-\U0001f1ff\U0000fe0f]")
 DOCKER_TESTS_ENABLED = os.environ.get("FRAMAC_DOCKER_TESTS") == "1"
 ROCQ_IMAGE = os.environ.get("EVA_GLUE_ROCQ_IMAGE", "eva-glue-rocq:local")
+DIFF_IMAGE = os.environ.get("EVA_GLUE_DIFF_IMAGE", "framac-dropin-src:local")
 
 
 def _strip_rocq_comments(text: str) -> str:
@@ -158,7 +178,7 @@ def _rocq_source(name: str) -> str:
 
 
 def _theorems(name: str) -> list[str]:
-    return re.findall(r"^\s*Theorem\s+([A-Za-z0-9_']+)", _rocq_source(name), re.M)
+    return re.findall(r"^\s*(?:Theorem|Corollary)\s+([A-Za-z0-9_']+)", _rocq_source(name), re.M)
 
 
 def _lemmas(name: str) -> list[str]:
@@ -302,12 +322,12 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
 
     total_thms = sum(len(_theorems(v)) for v in V_FILES if v != "Extract.v")
     total_lems = sum(len(_lemmas(v)) for v in V_FILES if v != "Extract.v")
-    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 86
-    assert total_lems == rep["lemma_count"] == 55
-    assert rep["total_proved_statements"] == 141
+    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 95
+    assert total_lems == rep["lemma_count"] == 60
+    assert rep["total_proved_statements"] == 155
     assert rep["unexpected_axioms"] == []
-    assert rep["closed_under_global_context_count"] == 79
-    assert rep["stdlib_reals_only_count"] == 5
+    assert rep["closed_under_global_context_count"] == 82
+    assert rep["stdlib_reals_only_count"] == 11
     assert rep["stdlib_reals_and_compcert_count"] == 2
     assert all(t.startswith("EvaGlueCompCertBridge.") for t in rep["stdlib_reals_and_compcert_theorems"])
 
@@ -321,7 +341,7 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
         assert rep["shim_sha256"][shim] == _sha256(ROCQ_DIR / shim)
     for v in V_FILES:
         assert rep["rocq_loc_by_file"][v] == len((ROCQ_DIR / v).read_text(encoding="utf-8").splitlines())
-    assert rep["compcert_bridge"]["bridge_theorem_count"] == len(_theorems(BRIDGE_FILE)) == 8
+    assert rep["compcert_bridge"]["bridge_theorem_count"] == len(_theorems(BRIDGE_FILE)) == 14
     assert rep["compcert_bridge"]["zero_custom_axioms"] is True
 
 
@@ -457,6 +477,8 @@ def test_markdown_hygiene_and_link_resolution() -> None:
             assert resolved.exists(), f"broken markdown link {target!r} in {md}"
         assert "35.0~~dev (Bromine)" in txt, f"Frama-C version not stated in {md}"
     readme = (PROTO_ROOT / "README.md").read_text(encoding="utf-8")
+    tcb = (PROTO_ROOT / "TCB_AUDIT.md").read_text(encoding="utf-8")
+    assert "feat/unified-dropin" not in readme and "feat/unified-dropin" not in tcb
     plan = PLAN_DOC.read_text(encoding="utf-8")
     for defect, issue in LIVE_DEFECT_ISSUES.items():
         assert f"issues/{issue}" in readme, f"missing issue #{issue} in README.md"
@@ -492,5 +514,49 @@ def test_docker_offline_verify(tmp_path: Path) -> None:
         res = subprocess.run(["docker", "start", "-a", cid], check=False, capture_output=True, text=True)
         assert res.returncode == 0, (res.stdout + res.stderr)[-2000:]
         assert "VERIFY PASSED: 6/6 gates." in res.stdout + res.stderr
+    finally:
+        subprocess.run(["docker", "rm", "-f", cid], check=False, capture_output=True)
+
+
+@pytest.mark.integration
+@pytest.mark.skipif(not DOCKER_TESTS_ENABLED, reason="set FRAMAC_DOCKER_TESTS=1 to run Docker integration tests")
+def test_docker_offline_diff(tmp_path: Path) -> None:
+    assert shutil.which("docker") is not None
+    stage = tmp_path / "diff_stage"
+    eg = stage / "eva-glue-verified"
+    shutil.copytree(DIFF_DIR, eg / "diff")
+    shutil.copytree(ROCQ_DIR, eg / "rocq")
+    (eg / "patches").mkdir(parents=True, exist_ok=True)
+    shutil.copy2(PATCH_FILE, eg / "patches" / PATCH_FILE.name)
+    diff_out_stale = eg / "diff" / "diff_report.json"
+    if diff_out_stale.exists():
+        diff_out_stale.unlink()
+    shutil.copytree(REPO_ROOT / "dropin-integration" / "eva_plugins", stage / "dropin-integration" / "eva_plugins")
+    for sibling in ("inout-sign", "equality", "taint", "symbolic-locs", "fval"):
+        shutil.copytree(REPO_ROOT / f"{sibling}-verified" / "rocq", stage / f"{sibling}-verified" / "rocq")
+    cid = f"eva-glue-diff-test-{uuid.uuid4().hex[:8]}"
+    out_report = tmp_path / "diff_report.json"
+    try:
+        subprocess.run(
+            [
+                "docker",
+                "create",
+                "--network=none",
+                "--name",
+                cid,
+                DIFF_IMAGE,
+                "bash",
+                "-lc",
+                "cp -r /tmp/src /tmp/work && DIFF_BUILD_DIR=/tmp/build DIFF_OUT=/tmp/out_diff_report.json "
+                "bash /tmp/work/eva-glue-verified/diff/run_diff.sh",
+            ],
+            check=True,
+        )
+        subprocess.run(["docker", "cp", f"{stage}/.", f"{cid}:/tmp/src"], check=True)
+        res = subprocess.run(["docker", "start", "-a", cid], check=False, capture_output=True, text=True)
+        assert res.returncode == 0, (res.stdout + res.stderr)[-2000:]
+        subprocess.run(["docker", "cp", f"{cid}:/tmp/out_diff_report.json", str(out_report)], check=True)
+        rep = _load_json(out_report)
+        assert rep["status"] == "passed" and rep["parts_passed"] == 5
     finally:
         subprocess.run(["docker", "rm", "-f", cid], check=False, capture_output=True)

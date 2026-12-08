@@ -499,13 +499,153 @@ Fixpoint const_fold_upstream (md : machdep) (e : expr) : expr :=
       end
   end.
 
-(** On UB-free expressions without absorbing shapes the upstream folder and
-    the verified one compute the same values; for instance the in-range
-    arithmetic below. *)
-Theorem upstream_agrees_in_range : forall rho,
-  eval x86_64 rho (const_fold_upstream x86_64 (EBin OAdd (EConst 40 IInt) (EConst 2 IInt) IInt IInt)) = Some 42 /\
-  eval x86_64 rho (const_fold x86_64 (EBin OAdd (EConst 40 IInt) (EConst 2 IInt) IInt IInt)) = Some 42.
-Proof. intros rho; split; reflexivity. Qed.
+Lemma rem_in_ik_signed : forall md k a b,
+  md_wf md -> k <> IBool -> ik_signed md k = true ->
+  in_ik md k a = true -> in_ik md k b = true -> b <> 0 ->
+  in_ik md k (Z.rem a b) = true.
+Proof.
+  intros md k a b Hwf Hk Hs Ha Hb Hb0.
+  destruct (conv_ik_nonbool md k 0 Hk) as [_ [Mi Ma]].
+  unfold in_ik in *. rewrite Mi, Ma in *.
+  unfold bits_min, bits_max in *. rewrite Hs in *.
+  apply andb_prop in Ha as [Ha1 Ha2]; apply Z.leb_le in Ha1; apply Z.leb_le in Ha2.
+  apply andb_prop in Hb as [Hb1 Hb2]; apply Z.leb_le in Hb1; apply Z.leb_le in Hb2.
+  pose proof (Z.rem_bound_abs a b Hb0) as Hr.
+  apply andb_true_intro; split; apply Z.leb_le;
+  destruct (Z.abs_spec (Z.rem a b)), (Z.abs_spec b); lia.
+Qed.
+
+Lemma shiftr_in_ik : forall md k a b,
+  md_wf md -> k <> IBool -> in_ik md k a = true -> 0 <= b ->
+  in_ik md k (Z.shiftr a b) = true.
+Proof.
+  intros md k a b Hwf Hk Ha Hb.
+  destruct (conv_ik_nonbool md k 0 Hk) as [_ [Mi Ma]].
+  unfold in_ik in *. rewrite Mi, Ma in *.
+  apply andb_prop in Ha as [Ha1 Ha2]; apply Z.leb_le in Ha1; apply Z.leb_le in Ha2.
+  rewrite Z.shiftr_div_pow2 by exact Hb.
+  assert (Hp : 1 <= 2 ^ b) by (assert (2 ^ 0 <= 2 ^ b) by (apply Z.pow_le_mono_r; lia); simpl in *; lia).
+  unfold bits_min, bits_max in *.
+  pose proof (ik_bits_ge8 md k Hwf).
+  assert (Hpw : 0 < 2 ^ (ik_bits md k - 1)) by (apply pow2_pos; lia).
+  assert (Hpw2 : 0 < 2 ^ ik_bits md k) by (apply pow2_pos; lia).
+  assert (Hlo : a <= 0 -> a <= a / 2 ^ b).
+  { intro Hle. apply Z.div_le_lower_bound; [lia | nia]. }
+  assert (Hhi : 0 <= a -> a / 2 ^ b <= a).
+  { intro Hge. apply Z.div_le_upper_bound; [lia | nia]. }
+  assert (Hneg : a <= 0 -> a / 2 ^ b <= 0).
+  { intro Hle. apply Z.div_le_upper_bound; [lia | nia]. }
+  assert (Hpos : 0 <= a -> 0 <= a / 2 ^ b).
+  { intro Hge. apply Z.div_pos; lia. }
+  destruct (ik_signed md k); apply andb_true_intro; split; apply Z.leb_le;
+  destruct (Z.leb_spec 0 a); lia.
+Qed.
+
+Lemma kint_up_eq_conv : forall md k v, k <> IBool ->
+  kint_up md k v = EConst (conv_ik md k v) k.
+Proof.
+  intros md k v Hk. unfold kint_up. destruct (conv_ik_nonbool md k v Hk) as [C _].
+  rewrite C. reflexivity.
+Qed.
+
+Lemma arith_result_wrap : forall md k v r,
+  md_wf md -> k <> IBool -> arith_result md k v = Some r ->
+  wrap_bits (ik_bits md k) (ik_signed md k) v = r.
+Proof.
+  intros md k v r Hwf Hk H. unfold arith_result in H.
+  destruct (conv_ik_nonbool md k v Hk) as [C _]. rewrite <- C.
+  destruct (ik_signed md k).
+  - destruct (in_ik md k v) eqn:Hv; [|discriminate]. inversion H; subst.
+    apply conv_ik_id; assumption.
+  - inversion H; subst. reflexivity.
+Qed.
+
+(** On any well-formed machdep and any non-[_Bool] integer kind, whenever a
+    constant arithmetic, division, remainder, shift, or bitwise operation
+    is defined in strict C99 (in-range operands and defined result), the
+    upstream folder and the verified folder produce the exact same value. *)
+Theorem upstream_agrees_in_range : forall md rho op k a b r,
+  md_wf md -> k <> IBool ->
+  (match op with
+   | OAdd | OSub | OMul | ODiv | OMod | OShl | OShr | OBAnd | OBOr | OBXor => True
+   | _ => False
+   end) ->
+  in_ik md k a = true -> in_ik md k b = true ->
+  eval_binop md op k k a b = Some r ->
+  eval md rho (const_fold_upstream md (EBin op (EConst a k) (EConst b k) k k)) = Some r /\
+  eval md rho (const_fold md (EBin op (EConst a k) (EConst b k) k k)) = Some r.
+Proof.
+  intros md rho op k a b r Hwf Hk Hop Ha Hb Hev.
+  assert (Hver : eval md rho (const_fold md (EBin op (EConst a k) (EConst b k) k k)) = Some r).
+  { rewrite const_fold_sound by exact Hwf.
+    destruct op; try contradiction; exact Hev. }
+  split; [|exact Hver].
+  destruct op; try contradiction; cbn [const_fold_upstream fold_bin_upstream];
+  unfold same_kind_consts, div_consts, shift_consts, is_zero_e, is_one_e;
+  try (rewrite (proj2 (ikind_eqb_eq k k) eq_refl)); simpl orb.
+  - (* OAdd *)
+    unfold eval_binop in Hev.
+    destruct (Z.eqb_spec a 0) as [->|Ha0].
+    + simpl. rewrite Z.add_0_l in Hev.
+      pose proof (arith_result_wrap md k b r Hwf Hk Hev) as W.
+      destruct (conv_ik_nonbool md k b Hk) as [C _]. rewrite <- C in W.
+      rewrite (conv_ik_id md k b Hwf Hb) in W. subst; reflexivity.
+    + destruct (Z.eqb_spec b 0) as [->|Hb0].
+      * simpl. rewrite Z.add_0_r in Hev.
+        pose proof (arith_result_wrap md k a r Hwf Hk Hev) as W.
+        destruct (conv_ik_nonbool md k a Hk) as [C _]. rewrite <- C in W.
+        rewrite (conv_ik_id md k a Hwf Ha) in W. subst; reflexivity.
+      * simpl. unfold kint_up. simpl. f_equal. apply arith_result_wrap; assumption.
+  - (* OSub *)
+    unfold eval_binop in Hev.
+    destruct (Z.eqb_spec b 0) as [->|Hb0].
+    + simpl. rewrite Z.sub_0_r in Hev.
+      pose proof (arith_result_wrap md k a r Hwf Hk Hev) as W.
+      destruct (conv_ik_nonbool md k a Hk) as [C _]. rewrite <- C in W.
+      rewrite (conv_ik_id md k a Hwf Ha) in W. subst; reflexivity.
+    + simpl. unfold kint_up. simpl. f_equal. apply arith_result_wrap; assumption.
+  - (* OMul *)
+    unfold eval_binop in Hev.
+    unfold kint_up. simpl. f_equal. apply arith_result_wrap; assumption.
+  - (* ODiv *)
+    unfold eval_binop in Hev. destruct (Z.eqb_spec b 0) as [->|Hb0]; [discriminate|].
+    rewrite (proj2 (Z.eqb_neq b 0) Hb0).
+    rewrite kint_up_eq_conv by exact Hk. simpl. f_equal.
+    destruct (ik_signed md k).
+    + destruct (in_ik md k (Z.quot a b)) eqn:Hq; [|discriminate]. inversion Hev; subst.
+      apply conv_ik_id; assumption.
+    + inversion Hev; subst. reflexivity.
+  - (* OMod *)
+    unfold eval_binop in Hev. destruct (Z.eqb_spec b 0) as [->|Hb0]; [discriminate|].
+    rewrite kint_up_eq_conv by exact Hk. simpl. f_equal.
+    destruct (ik_signed md k) eqn:Hs.
+    + destruct (in_ik md k (Z.quot a b)) eqn:Hq; [|discriminate]. inversion Hev; subst.
+      apply conv_ik_id; [exact Hwf | apply rem_in_ik_signed; assumption].
+    + inversion Hev; subst. reflexivity.
+  - (* OShl *)
+    unfold eval_binop in Hev.
+    destruct (shift_ok md k b) eqn:Hsh; [|discriminate].
+    change (shift_in_bounds md k b) with (shift_ok md k b). rewrite Hsh.
+    rewrite kint_up_eq_conv by exact Hk. simpl. f_equal.
+    destruct (ik_signed md k).
+    + destruct ((0 <=? a) && in_ik md k (a * 2 ^ b)) eqn:Hok; [|discriminate].
+      apply andb_prop in Hok as [_ Hr]. inversion Hev; subst.
+      apply conv_ik_id; assumption.
+    + inversion Hev; subst. reflexivity.
+  - (* OShr *)
+    unfold eval_binop in Hev.
+    destruct (shift_ok md k b) eqn:Hsh; [|discriminate].
+    change (shift_in_bounds md k b) with (shift_ok md k b). rewrite Hsh.
+    inversion Hev; subst. rewrite kint_up_eq_conv by exact Hk. simpl. f_equal.
+    unfold shift_ok in Hsh. apply andb_prop in Hsh as [Hb0 _]. apply Z.leb_le in Hb0.
+    apply conv_ik_id; [exact Hwf | apply shiftr_in_ik; assumption].
+  - (* OBAnd *)
+    inversion Hev; subst. rewrite kint_up_eq_conv by exact Hk. reflexivity.
+  - (* OBOr *)
+    inversion Hev; subst. rewrite kint_up_eq_conv by exact Hk. reflexivity.
+  - (* OBXor *)
+    inversion Hev; subst. rewrite kint_up_eq_conv by exact Hk. reflexivity.
+Qed.
 
 (* ========================================================================= *)
 (* Condition expressions in constant contexts (Cabs2cil.doCondExp)            *)

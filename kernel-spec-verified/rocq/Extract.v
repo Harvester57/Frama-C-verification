@@ -16,7 +16,10 @@ Print Assumptions PropertyConsolidation.justified_consolidated_valid.
 Print Assumptions PropertyConsolidation.false_reachable_reported.
 Print Assumptions PropertyConsolidation.classify_sound.
 Print Assumptions PropertyConsolidation.dump_valid_exact.
+Print Assumptions PropertyConsolidation.merge_dead_requires_invalid_hyp.
+Print Assumptions PropertyConsolidation.conflict_valid_not_dead.
 Print Assumptions PropertyConsolidation.callsite_proxy_sound.
+Print Assumptions PropertyConsolidation.proxy_empty_conservative.
 Print Assumptions PropertyConsolidation.proxy_direct_agree.
 Print Assumptions GhostNonInterference.ghost_check_sound.
 Print Assumptions GhostNonInterference.ghost_terminates.
@@ -84,7 +87,7 @@ Print Assumptions KernelSpecCompCertBridge.bridge_consolidation_clight.
 (* AUDIT_END *)
 
 Extraction Language OCaml.
-Extraction Blacklist Z Zarith_shim Float_shim Int32 Int64.
+Extraction Blacklist Z Zarith_shim Int32 Int64.
 
 Extract Inductive positive => "Zarith_shim.z"
   [ "Zarith_shim.z_2p1"

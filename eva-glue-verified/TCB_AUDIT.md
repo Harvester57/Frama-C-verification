@@ -9,10 +9,10 @@ Stage 36 models the top-level Eva glue of Frama-C `35.0~~dev (Bromine)` (git `43
 
 ## 2. Axiom Audit
 
-`verify.sh` gate 3 checks one `Print Assumptions` per `Theorem` (86 in total) and classifies each as follows:
+`verify.sh` gate 3 checks one `Print Assumptions` per `Theorem` and `Corollary` (95 in total: 93 `Theorem` + 2 `Corollary`) and classifies each as follows:
 
-- **Closed under the global context (79):** every theorem about the Alarmset lattice, the emission formulas, the #198 model, the parameters and the negative witnesses.
-- **Stdlib Reals only (5):** `DropinAdapters.float_key_injective`, which goes through CompCert `Floats` and Flocq, and four bridge theorems on `Mem` / `Cop`.
+- **Closed under the global context (82):** every theorem and corollary about the Alarmset lattice, the emission formulas, the #198 model, the parameters, the negative witnesses, the non-float adapter invariants, and the pure allocation bridge steps (`bridge_alloc_valid`, `bridge_alloc_step_matches`).
+- **Stdlib Reals only (11):** `DropinAdapters.float_key_injective`, which goes through CompCert `Floats` and Flocq, and ten bridge theorems on `Mem` / `Cop` and their correspondence to `EvaEqualityCoop` / `EvaAlarmset`.
 - **Reals plus the CompCert `Events` parameters (2):** `bridge_exec_cmp_live` and `bridge_exec_cmp_dangling_stuck`. They come from `ClightBigstep.exec_stmt`, which is mutually inductive with `eval_funcall` and `external_call`. They are confined to the bridge, and gate 6 rejects them in `NegativeWitnesses.v`.
 
 There are zero `Admitted` and zero custom axioms. `Variable` and `Hypothesis` appear only inside `Section`s.
@@ -26,7 +26,7 @@ There are zero `Admitted` and zero custom axioms. `Variable` and `Hypothesis` ap
 - **Alarmset model.**
   - Maps are association lists, and only `find` semantics is proved.
   - The merge reproduces the normal-form rules of `alarmset.ml:112-132`, including the verbatim one-sided entries of `combine`.
-  - `combine` on inconsistent inputs returns `all` in the model, where upstream calls `Self.fatal`. It is never reached on sound inputs (`inter_consistent`).
+  - `combine` on inconsistent inputs returns `all` in the model, where upstream calls `Self.fatal`. It is never reached on sound inputs (`combine_consistent`).
 - **Emission formulas.**
   - They are modelled as written at `evaluation.ml:886` (compound expressions) and `evaluation.ml:1139-1153` (lvalues), and at `domain_product.ml:59-60`.
   - The rest of the forward evaluator (valuations, reductions, origins) is not modelled.
@@ -40,7 +40,7 @@ There are zero `Admitted` and zero custom axioms. `Variable` and `Hypothesis` ap
   - **`-eva-precision`:** `refute_buggy_precision_enables_equality` is stated on the witness-1 program with the domain set of `-eva-precision 2`. The model has no state partitioning (`slevel`) or other tuning options.
 - **CompCert bridge.**
   - CompCert does not model indeterminate pointer values, so copying a dangling pointer is defined there.
-  - The bridge shows instead that every *use* of the freed block is undefined: loads fail, `Cop.sem_cmp` returns `None`, and `exec_stmt` has no execution. It also shows that `Mem.free_list` at function exit invalidates locals in the same way.
+  - The bridge shows instead that every *use* of the freed block is undefined: loads fail, `Cop.sem_cmp` returns `None`, and `exec_stmt` has no execution. It defines an explicit correspondence `state_matches_mem` between CompCert `(temp_env, Mem.mem)` and `EvaEqualityCoop.cstate`, proves lockstep simulation for `Mem.alloc` / `Mem.free`, and proves end-to-end that `eq_coop_fixed` preserves dangling-pointer alarms on freed CompCert blocks (including `Mem.free_list` at function exit) while `eq_coop_upstream` suppresses them.
   - Block-scope lifetime (witness 2) has no Clight counterpart, since Clight frees locals at function exit. The callee-local live variant `bug_ret_local` is the matching case.
 - **Parameters.**
   - Only the options that bear on alarm emission and the `-eva-precision` table are modelled.
@@ -63,4 +63,4 @@ There are zero `Admitted` and zero custom axioms. `Variable` and `Hypothesis` ap
 - **Live probe scope.** Diff Part D executes only `Eva__Alarmset`, the kernel warning defaults and the `-eva-precision` table against the extracted model. The emission formulas, the domain product and `coop_eval` are trusted to match the source through structural signatures, and are exercised end to end in Parts B and C.
 - **Live runs.** They use `framac-dropin-src:local` (Frama-C `35.0~~dev (Bromine)`, git `438c6df4c2`) in `--network=none` containers. Alarm counts are the number of `[eva:alarm]` log lines, cross-checked against Eva's own summary line.
 - **Ground truth.** C99 ground truth for copying or comparing a dangling pointer is the standard text (C99 6.2.4p2, 7.20.3.2), because sanitizers do not flag those uses. The use-after-free and use-after-scope dereference variants are checked with ASan / UBSan.
-- **Patch validation.** The fix patch ([fix_198_and_adapters.patch](./patches/fix_198_and_adapters.patch)) is validated against the Track 1, engine and Track 2 cases of `../dropin-integration/`, run through the unified harness of the `feat/unified-dropin` branch. The patch only changes `verified_equality.ml` and its `NOTES.md`. It does not touch `verified_taint.ml`, so the engine overlay patch still applies.
+- **Patch validation.** The fix patch ([fix_198_and_adapters.patch](./patches/fix_198_and_adapters.patch)) is validated against the Track 1, engine and Track 2 cases of [../dropin-integration/](../dropin-integration/), run through the unified drop-in harness in [../dropin-integration/unified_patch/](../dropin-integration/unified_patch/). The patch only changes `verified_equality.ml` and its `NOTES.md`. It does not touch `verified_taint.ml`, so the engine overlay patch still applies.
