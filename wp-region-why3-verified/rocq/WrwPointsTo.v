@@ -221,7 +221,7 @@ Record ufs : Type := mkufs { uf_rep : node -> node; uf_pt : node -> option node;
 
 Definition uf_merge (u : ufs) (a b : node) : ufs :=
   let ra := uf_rep u a in let rb := uf_rep u b in
-  mkufs (fun x => if Nat.eqb (uf_rep u x) ra then rb else uf_rep u x)
+  mkufs (fun x => let r := uf_rep u x in if Nat.eqb r ra then rb else r)
         (fun x => if Nat.eqb x rb then
                     match uf_pt u rb with Some p => Some p | None => uf_pt u ra end
                   else uf_pt u x)

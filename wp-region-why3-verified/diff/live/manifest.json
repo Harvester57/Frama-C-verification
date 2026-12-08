@@ -1,0 +1,296 @@
+{
+  "description": "Live Frama-C 35.0~~dev (Bromine) reproducers and controls for WpRegionWhy3_core (Stage 39). Run by ../diff_driver.py partb on a scratch copy of this directory. '@WP20' / '@WP60' expand to: -wp -wp-prover qed,alt-ergo,z3,cvc5 -wp-timeout 20|60 -wp-cache none -wp-par 2. A defect is reproduced_live only if every reproducer AND every control meets its expectation.",
+  "macros": {
+    "@WP20": ["-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "20", "-wp-cache", "none", "-wp-par", "2"],
+    "@WP60": ["-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "60", "-wp-cache", "none", "-wp-par", "2"]
+  },
+  "defects": [
+    {
+      "id": "bug_membytes_memcpy_length",
+      "github_issue": 282,
+      "summary": "membytes memcpy passes the end offset as the length: the havoc of assigns t[2..3] is empty, A is proved",
+      "reproducers": [
+        {"cmd": ["frama-c", "bug_bytes_memcpy_havoc_addr.c", "@WP60", "-wp-model", "bytes", "-wp-fct", "f", "-then", "-report"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "status", "prop": "Assertion 'A'", "expect": "Valid"}]},
+        {"cmd": ["frama-c", "bug_bytes_memcpy_havoc_global.c", "@WP60", "-wp-model", "bytes+raw", "-wp-fct", "f", "-then", "-report"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "status", "prop": "Assertion 'A'", "expect": "Valid"}]}
+      ],
+      "controls": [
+        {"cmd": ["frama-c", "ctl_bytes_memcpy_havoc_addr.c", "@WP60", "-wp-model", "bytes", "-wp-fct", "f", "-then", "-report"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "status_not", "prop": "Assertion 'A'", "expect": "Valid"}]},
+        {"cmd": ["frama-c", "ctl_bytes_memcpy_havoc_global.c", "@WP60", "-wp-model", "bytes+raw", "-wp-fct", "f", "-then", "-report"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "status_not", "prop": "Assertion 'A'", "expect": "Valid"}]}
+      ],
+      "exec": [{"file": "bug_bytes_memcpy_havoc_global.c", "checks": [{"kind": "stdout_eq", "text": "t[2]=7\n"}]}]
+    },
+    {
+      "id": "bug_region_field_included",
+      "github_issue": 283,
+      "summary": "Region inclusion search prunes in the wrong direction: &s.a and s are separated, A is proved",
+      "reproducers": [
+        {"cmd": ["frama-c", "bug_region_field_addr.c", "@WP20", "-wp-model", "region", "-then", "-report"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "status", "prop": "Assertion 'A'", "expect": "Valid"}]}
+      ],
+      "controls": [
+        {"cmd": ["frama-c", "ctl_region_field_addr.c", "@WP20", "-wp-model", "region", "-then", "-report"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "status_not", "prop": "Assertion 'A'", "expect": "Valid"}]}
+      ],
+      "exec": [{"file": "bug_region_field_addr.c", "checks": [{"kind": "stdout_eq", "text": "*q=2\n"}]}]
+    },
+    {
+      "id": "bug_region_formals_separated",
+      "github_issue": 284,
+      "summary": "Region gives every formal its own region: f(&x,&x) proves *p==1 and \\separated(p,q)",
+      "reproducers": [
+        {"cmd": ["frama-c", "bug_region_formals.c", "@WP20", "-wp-model", "region", "-then", "-report"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "status", "prop": "Assertion 'A'", "expect": "Valid"},
+                    {"kind": "status", "prop": "Assertion 'B'", "expect": "Valid"}]}
+      ],
+      "controls": [
+        {"cmd": ["frama-c", "ctl_region_formals.c", "@WP20", "-wp-model", "region", "-then", "-report"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "status_not", "prop": "Assertion 'A'", "expect": "Valid"}]}
+      ],
+      "exec": [{"file": "bug_region_formals.c", "checks": [{"kind": "stdout_eq", "text": "*p=2\n"}]}]
+    },
+    {
+      "id": "bug_region_global_init",
+      "github_issue": 285,
+      "summary": "Region ignores global initializers: int *g = &x; x=0; *g=1; proves x==0",
+      "reproducers": [
+        {"cmd": ["frama-c", "bug_region_global_init.c", "@WP20", "-wp-model", "region", "-then", "-report"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "status", "prop": "Assertion 'A'", "expect": "Valid"}]}
+      ],
+      "controls": [
+        {"cmd": ["frama-c", "ctl_region_global_init.c", "@WP20", "-wp-model", "region", "-then", "-report"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "status_not", "prop": "Assertion 'A'", "expect": "Valid"}]}
+      ],
+      "exec": [{"file": "bug_region_global_init.c", "checks": [{"kind": "stdout_eq", "text": "x=1\n"}]}]
+    },
+    {
+      "id": "bug_region_uintptr_roundtrip",
+      "github_issue": 286,
+      "summary": "Region drops the pointer flow through a uintptr_t variable: *q=2 does not alias x",
+      "reproducers": [
+        {"cmd": ["frama-c", "bug_region_uintptr.c", "@WP20", "-wp-model", "region", "-then", "-report"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "status", "prop": "Assertion 'A'", "expect": "Valid"}]}
+      ],
+      "controls": [
+        {"cmd": ["frama-c", "ctl_region_uintptr.c", "@WP20", "-wp-model", "region", "-then", "-report"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "status_not", "prop": "Assertion 'A'", "expect": "Valid"}]}
+      ],
+      "exec": [{"file": "bug_region_uintptr.c", "checks": [{"kind": "stdout_eq", "text": "x=2\n"}]}]
+    },
+    {
+      "id": "bug_region_bytecopy_pointer",
+      "github_issue": 287,
+      "summary": "Region drops pointers copied byte-wise (explicit loop or assigns ... \\from contract)",
+      "reproducers": [
+        {"cmd": ["frama-c", "bug_region_ptr_bytecopy.c", "@WP20", "-wp-model", "region", "-then", "-report"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "status", "prop": "Assertion 'A'", "expect": "Valid"}]},
+        {"cmd": ["frama-c", "bug_region_ptr_contractcopy.c", "@WP20", "-wp-model", "region", "-wp-fct", "main", "-then", "-report"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "status", "prop": "Assertion 'A'", "expect": "Valid"}]}
+      ],
+      "controls": [
+        {"cmd": ["frama-c", "ctl_region_ptr_bytecopy.c", "@WP20", "-wp-model", "region", "-then", "-report"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "status_not", "prop": "Assertion 'A'", "expect": "Valid"}]}
+      ],
+      "exec": [{"file": "bug_region_ptr_bytecopy.c", "checks": [{"kind": "stdout_eq", "text": "x=2\n"}]},
+               {"file": "bug_region_ptr_contractcopy.c", "checks": [{"kind": "stdout_eq", "text": "x=2\n"}]}]
+    },
+    {
+      "id": "bug_wp_from_nothing",
+      "github_issue": 288,
+      "summary": "assigns gp \\from \\nothing is read as 'gp points nowhere': set() writing *gp is separated from x",
+      "reproducers": [
+        {"cmd": ["frama-c", "bug_region_from_nothing.c", "@WP20", "-wp-model", "region", "-then", "-report"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "status", "prop": "Assertion 'A'", "expect": "Valid"}]}
+      ],
+      "controls": [
+        {"cmd": ["frama-c", "ctl_region_from_nothing.c", "@WP20", "-wp-model", "region", "-then", "-report"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "status_not", "prop": "Assertion 'A'", "expect": "Valid"}]}
+      ],
+      "exec": [{"file": "bug_region_from_nothing.c", "checks": [{"kind": "stdout_eq", "text": "x=2\n"}]}]
+    },
+    {
+      "id": "bug_memval_may_must",
+      "github_issue": 289,
+      "summary": "-wp-model eva (MemVal) answers may-facts as must-facts: !\\separated, \\initialized, \\valid_read proved",
+      "reproducers": [
+        {"cmd": ["frama-c", "bug_eva_separated.c", "-eva", "-then", "@WP20", "-wp-model", "eva", "-then", "-report"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "status", "prop": "Assertion 'A'", "expect": "Valid"}]},
+        {"cmd": ["frama-c", "bug_eva_initialized.c", "-eva", "-then", "@WP20", "-wp-model", "eva", "-then", "-report"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "status", "prop": "Assertion 'A'", "expect": "Valid"}]},
+        {"cmd": ["frama-c", "bug_eva_valid_read.c", "-eva", "-then", "@WP20", "-wp-model", "eva", "-then", "-report"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "status", "prop": "Assertion 'A'", "expect": "Valid"}]}
+      ],
+      "controls": [
+        {"note": "false assertion (p may be &y): not proved",
+         "cmd": ["frama-c", "ctl_eva_separated.c", "-eva", "-then", "@WP20", "-wp-model", "eva", "-then", "-report"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "status_not", "prop": "Assertion 'A'", "expect": "Valid"}]},
+        {"note": "true assertion (x initialized on both branches): proved",
+         "cmd": ["frama-c", "ctl_eva_initialized.c", "-eva", "-then", "@WP20", "-wp-model", "eva", "-then", "-report"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "status", "prop": "Assertion 'A'", "expect": "Valid"}]},
+        {"note": "false assertion (p is NULL when v == 1): not proved",
+         "cmd": ["frama-c", "ctl_eva_valid_read.c", "-eva", "-then", "@WP20", "-wp-model", "eva", "-then", "-report"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "status_not", "prop": "Assertion 'A'", "expect": "Valid"}]}
+      ],
+      "exec": [{"file": "bug_eva_separated.c", "checks": [{"kind": "stdout_eq", "text": "p==&y: 0\n"}]}]
+    },
+    {
+      "id": "bug_region_crashes",
+      "github_issue": 290,
+      "summary": "Region crashes on an absolute address, a flexible array member and an incomplete array",
+      "reproducers": [
+        {"cmd": ["frama-c", "bug_region_absaddr_crash.c", "-region", "-then", "-report"],
+         "checks": [{"kind": "exit_nonzero"}, {"kind": "contains", "text": "Invalid_argument(\"option is None\")"}]},
+        {"cmd": ["frama-c", "bug_region_fam_crash.c", "@WP20", "-wp-model", "region", "-then", "-report"],
+         "checks": [{"kind": "exit_nonzero"}, {"kind": "contains", "text": "Invalid_argument(\"Region.Ranges.singleton\")"}]},
+        {"cmd": ["frama-c", "bug_region_incomplete_array_crash.c", "@WP20", "-wp-model", "region", "-then", "-report"],
+         "checks": [{"kind": "exit_nonzero"}, {"kind": "contains", "text": "SizeOfError(\"Size of array without number of elements.\""}]}
+      ],
+      "controls": [
+        {"cmd": ["frama-c", "ctl_region_absaddr_crash.c", "-region", "-then", "-report"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "absent", "text": "Unexpected error"}]},
+        {"cmd": ["frama-c", "ctl_region_fam_crash.c", "@WP20", "-wp-model", "region", "-then", "-report"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "absent", "text": "Unexpected error"}]},
+        {"cmd": ["frama-c", "ctl_region_incomplete_array_crash.c", "@WP20", "-wp-model", "region", "-then", "-report"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "absent", "text": "Unexpected error"}]}
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_zeroalias_array_crash",
+      "github_issue": 291,
+      "summary": "-wp-model zeroalias crashes on p[0] with int *p",
+      "reproducers": [
+        {"cmd": ["frama-c", "bug_zeroalias_array_crash.c", "@WP20", "-wp-model", "zeroalias", "-then", "-report"],
+         "checks": [{"kind": "exit_nonzero"}, {"kind": "contains", "text": "object_of_array_elem called on non-array"}]}
+      ],
+      "controls": [
+        {"cmd": ["frama-c", "ctl_zeroalias_array_crash.c", "@WP20", "-wp-model", "zeroalias", "-then", "-report"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "absent", "text": "object_of_array_elem"}]}
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_alias_crashes",
+      "github_issue": 292,
+      "summary": "Alias assertion failures / internal errors on mixed-arity function pointers, variadics, array-to-struct casts and absolute addresses",
+      "reproducers": [
+        {"cmd": ["frama-c", "bug_alias_a1.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"],
+         "checks": [{"kind": "exit_nonzero"}, {"kind": "contains", "text": "abstract_state.ml\", line 821"}]},
+        {"cmd": ["frama-c", "bug_alias_a1b.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"],
+         "checks": [{"kind": "exit_nonzero"}, {"kind": "contains", "text": "abstract_state.ml\", line 821"}]},
+        {"cmd": ["frama-c", "bug_alias_a2.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"],
+         "checks": [{"kind": "exit_nonzero"}, {"kind": "contains", "text": "abstract_state.ml\", line 46"}]},
+        {"cmd": ["frama-c", "bug_alias_a4.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"],
+         "checks": [{"kind": "exit_nonzero"}, {"kind": "contains", "text": "Lval.from (0x2000) = None"}]}
+      ],
+      "controls": [
+        {"cmd": ["frama-c", "ctl_alias_a1.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "absent", "text": "Unexpected error"}, {"kind": "absent", "text": "aborted"}]},
+        {"cmd": ["frama-c", "ctl_alias_a2.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "absent", "text": "Unexpected error"}, {"kind": "absent", "text": "aborted"}]},
+        {"cmd": ["frama-c", "ctl_alias_a4.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "absent", "text": "Unexpected error"}, {"kind": "absent", "text": "aborted"}]}
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_alias_struct_copy",
+      "github_issue": 293,
+      "summary": "Alias drops the pointer fields of an aggregate struct copy (s2 = s1 and struct S s2 = s1)",
+      "reproducers": [
+        {"cmd": ["frama-c", "bug_alias_a5.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "alias_together", "a": "s1.f", "b": "r", "expect": false},
+                    {"kind": "alias_together", "a": "s2.f", "b": "r", "expect": true}]},
+        {"cmd": ["frama-c", "bug_alias_a5b.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "alias_together", "a": "s1.f", "b": "r", "expect": false},
+                    {"kind": "alias_together", "a": "s2.f", "b": "r", "expect": true}]}
+      ],
+      "controls": [
+        {"cmd": ["frama-c", "ctl_alias_a5.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "alias_together", "a": "s1.f", "b": "r", "expect": true}]}
+      ],
+      "exec": [{"file": "bug_alias_a5.c", "checks": [{"kind": "stdout_eq", "text": "1\n"}]},
+               {"file": "bug_alias_a5b.c", "checks": [{"kind": "stdout_eq", "text": "1\n"}]}]
+    },
+    {
+      "id": "bug_alias_union_fields",
+      "github_issue": 294,
+      "summary": "Alias keeps one vertex per union member: u.p and u.q (same bytes) are not aliased",
+      "reproducers": [
+        {"cmd": ["frama-c", "bug_alias_a6.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "alias_together", "a": "u.p", "b": "r", "expect": false}]}
+      ],
+      "controls": [
+        {"cmd": ["frama-c", "ctl_alias_a6.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "alias_together", "a": "u.p", "b": "r", "expect": true}]}
+      ],
+      "exec": [{"file": "bug_alias_a6.c", "checks": [{"kind": "stdout_eq", "text": "1\n"}]}]
+    },
+    {
+      "id": "bug_alias_global_summary",
+      "github_issue": 295,
+      "summary": "Alias instantiates the summary vertex of a global to a fresh vertex: p = get() and q = &g are not aliased",
+      "reproducers": [
+        {"cmd": ["frama-c", "bug_alias_a7.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "alias_together", "a": "p", "b": "q", "expect": false}]}
+      ],
+      "controls": [
+        {"cmd": ["frama-c", "ctl_alias_a7.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "alias_together", "a": "p", "b": "q", "expect": true}]}
+      ],
+      "exec": [{"file": "bug_alias_a7.c", "checks": [{"kind": "stdout_eq", "text": "1\n"}]}]
+    },
+    {
+      "id": "bug_alias_loop_fixpoint",
+      "github_issue": 296,
+      "summary": "Alias loop fixpoint compares first-level edges only: **p3 = **q3 inside a loop loses pa/pb",
+      "reproducers": [
+        {"cmd": ["frama-c", "bug_alias_a8.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "alias_together", "a": "pa", "b": "pb", "expect": false}]}
+      ],
+      "controls": [
+        {"cmd": ["frama-c", "ctl_alias_a8.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "alias_together", "a": "pa", "b": "pb", "expect": true}]}
+      ],
+      "exec": [{"file": "bug_alias_a8.c", "checks": [{"kind": "stdout_eq", "text": "1\n"}]}]
+    },
+    {
+      "id": "bug_alias_first_member_cast",
+      "github_issue": 297,
+      "summary": "Alias distinguishes ((struct I *)&o)->g from o.in.g although both are the first member",
+      "reproducers": [
+        {"cmd": ["frama-c", "bug_alias_a10.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "alias_together", "a": "pi->g", "b": "r", "expect": false},
+                    {"kind": "alias_together", "a": "o.in.g", "b": "r", "expect": true}]}
+      ],
+      "controls": [
+        {"cmd": ["frama-c", "ctl_alias_a10.c", "-alias", "-alias-verbose", "3", "-no-variadic-translation"],
+         "checks": [{"kind": "exit", "expect": 0}, {"kind": "alias_together", "a": "pi->g", "b": "r", "expect": true}]}
+      ],
+      "exec": [{"file": "bug_alias_a10.c", "checks": [{"kind": "stdout_eq", "text": "1\n"}]}]
+    }
+  ],
+  "rejected_candidates": [
+    {"file": "bug_bytes_memcpy_havoc.c", "control": "ctl_bytes_memcpy_havoc.c",
+     "reason": "pointer-parameter variant of #282: assertion A not proved under bytes, bytes+raw or region (the base of t is a formal); the defect is reproduced by the _addr and _global variants"},
+    {"file": "bug_bytes_memcpy_struct.c", "control": "ctl_bytes_memcpy_struct.c",
+     "reason": "not reproduced: the struct copy is compiled precisely (Qed reduces the goal to false), A Unknown"},
+    {"file": "bug_bytes_float_lemmas.c", "control": "ctl_bytes_float_lemmas.c",
+     "reason": "not reproduced: the encode/decode float lemmas are absent from the dumped goals (design note: NegativeWitnesses float_codec_lemmas, class design)"},
+    {"file": "bug_literals_signed_char.c", "control": "ctl_literals_signed_char.c",
+     "reason": "not reproduced: Unknown under Typed and bytes; WP keeps the literal and the signed read apart (class cand)"},
+    {"file": "bug_region_sep_field_struct.c", "control": "ctl_region_sep_field_struct.c",
+     "reason": "not reproduced: \\separated(&s.a,&s) stays Unknown (with a 'load int without region' warning)"},
+    {"file": "bug_region_memcpy_usererror.c", "control": null,
+     "reason": "not a soundness defect: WP aborts with a User Error (Attempt to load int without region) on the libc memcpy specification"},
+    {"file": "bug_eva_false_struct.c", "control": null,
+     "reason": "not reproduced: Eva marks the assertion invalid; WP Unknown"},
+    {"file": "bug_region_strlit.c", "control": null,
+     "reason": "not reproduced: no crash (also with -wp-rte, -region and literal-read variants)"},
+    {"file": "bug_alias_a3.c", "control": "ctl_alias_a3.c",
+     "reason": "not reproduced: recursion analysed without crash (pointer-argument and mutual recursion variants too)"}
+  ]
+}

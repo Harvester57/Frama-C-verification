@@ -621,7 +621,7 @@ type ufs = { uf_rep : (node -> node); uf_pt : (node -> node option);
 let uf_merge u a b =
   let ra = u.uf_rep a in
   let rb = u.uf_rep b in
-  { uf_rep = (fun x -> if Nat.eqb (u.uf_rep x) ra then rb else u.uf_rep x);
+  { uf_rep = (fun x -> let r = u.uf_rep x in if Nat.eqb r ra then rb else r);
   uf_pt = (fun x ->
   if Nat.eqb x rb
   then (match u.uf_pt rb with
