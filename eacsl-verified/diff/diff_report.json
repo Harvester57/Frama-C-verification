@@ -1,0 +1,814 @@
+{
+  "tool": "frama-c -e-acsl (e-acsl-gcc)",
+  "framac_version": "35.0~~dev (Bromine)",
+  "framac_source_commit": "438c6df2c (2026-12-04), VERSION 35~dev",
+  "image": "framac-dropin-src:local",
+  "network": "none",
+  "seed": 42,
+  "status": "passed",
+  "parts_passed": 5,
+  "parts": {
+    "A": {
+      "part": "A_c99_oracle",
+      "compilers": [
+        "gcc -O0",
+        "gcc -O2",
+        "clang -O0",
+        "clang -O2",
+        "gcc ASan+UBSan"
+      ],
+      "byte_identical_4way": true,
+      "sanitizer_clean": true,
+      "lines": 1125,
+      "record_counts": {
+        "FACT": 19,
+        "ARITH": 1034,
+        "F64": 30,
+        "F32": 12,
+        "G12": 30
+      },
+      "facts_total": 19,
+      "facts_true": 19,
+      "passed": true
+    },
+    "B": {
+      "part": "B_live_reproducers",
+      "reproducers": 18,
+      "reproducers_confirmed": 18,
+      "controls": 10,
+      "controls_ok": 10,
+      "cases": [
+        {
+          "file": "live/bug_exists_conjunct_dropped.c",
+          "defect": "bug_exists_conjunct_dropped",
+          "role": "bug",
+          "acsl": "fail",
+          "expected_observed": "pass",
+          "observed": "pass",
+          "matches": true,
+          "defect_shown": true
+        },
+        {
+          "file": "live/bug_exists_conjunct_dropped_paren.c",
+          "defect": "bug_exists_conjunct_dropped",
+          "role": "bug",
+          "acsl": "fail",
+          "expected_observed": "pass",
+          "observed": "pass",
+          "matches": true,
+          "defect_shown": true
+        },
+        {
+          "file": "live/bug_float_literal_trunc.c",
+          "defect": "bug_float_literal_trunc",
+          "role": "bug",
+          "acsl": "fail",
+          "expected_observed": "pass",
+          "observed": "pass",
+          "matches": true,
+          "defect_shown": true
+        },
+        {
+          "file": "live/bug_float_literal_trunc_alarm.c",
+          "defect": "bug_float_literal_trunc",
+          "role": "bug",
+          "acsl": "pass",
+          "expected_observed": "fail",
+          "observed": "fail",
+          "matches": true,
+          "defect_shown": true
+        },
+        {
+          "file": "live/bug_float_literal_trunc_pi.c",
+          "defect": "bug_float_literal_trunc",
+          "role": "bug",
+          "acsl": "fail",
+          "expected_observed": "pass",
+          "observed": "pass",
+          "matches": true,
+          "defect_shown": true
+        },
+        {
+          "file": "live/bug_initialized_empty_range.c",
+          "defect": "bug_initialized_empty_range",
+          "role": "bug",
+          "acsl": "fail",
+          "expected_observed": "pass",
+          "observed": "pass",
+          "matches": true,
+          "defect_shown": true
+        },
+        {
+          "file": "live/bug_initialized_empty_range_null.c",
+          "defect": "bug_initialized_empty_range",
+          "role": "bug",
+          "acsl": "pass",
+          "expected_observed": "fail",
+          "observed": "fail",
+          "matches": true,
+          "defect_shown": true
+        },
+        {
+          "file": "live/bug_quantif_guard_stale_bound.c",
+          "defect": "bug_quantif_guard_stale_bound",
+          "role": "bug",
+          "acsl": "pass",
+          "expected_observed": "ub",
+          "observed": "ub",
+          "matches": true,
+          "defect_shown": true
+        },
+        {
+          "file": "live/bug_quantif_guard_stale_bound_crash.c",
+          "defect": "bug_quantif_guard_stale_bound",
+          "role": "bug",
+          "acsl": "pass",
+          "expected_observed": "crash",
+          "observed": "crash",
+          "matches": true,
+          "defect_shown": true
+        },
+        {
+          "file": "live/bug_range_size_stale_n2.c",
+          "defect": "bug_range_size_stale_n2",
+          "role": "bug",
+          "acsl": "fail",
+          "expected_observed": "ub",
+          "observed": "ub",
+          "matches": true,
+          "defect_shown": true
+        },
+        {
+          "file": "live/bug_real_cast_arith_crash.c",
+          "defect": "bug_real_cast_arith_crash",
+          "role": "bug",
+          "acsl": "pass",
+          "expected_observed": "crash",
+          "observed": "crash",
+          "matches": true,
+          "defect_shown": true
+        },
+        {
+          "file": "live/bug_rem_int_min_overflow.c",
+          "defect": "bug_rem_int_min_overflow",
+          "role": "bug",
+          "acsl": "pass",
+          "expected_observed": "ub",
+          "observed": "ub",
+          "matches": true,
+          "defect_shown": true
+        },
+        {
+          "file": "live/bug_runtime_shadow_misaligned.c",
+          "defect": "bug_runtime_shadow_misaligned",
+          "role": "bug",
+          "acsl": "pass",
+          "expected_observed": "ubsan",
+          "observed": "ubsan",
+          "matches": true,
+          "defect_shown": true
+        },
+        {
+          "file": "live/bug_runtime_shadow_misaligned_aligned_object.c",
+          "defect": "bug_runtime_shadow_misaligned",
+          "role": "bug",
+          "acsl": "pass",
+          "expected_observed": "ubsan",
+          "observed": "ubsan",
+          "matches": true,
+          "defect_shown": true
+        },
+        {
+          "file": "live/bug_tif_register_unguarded.c",
+          "defect": "bug_tif_register_unguarded",
+          "role": "bug",
+          "acsl": "pass",
+          "expected_observed": "ub",
+          "observed": "ub",
+          "matches": true,
+          "defect_shown": true
+        },
+        {
+          "file": "live/bug_tif_register_unguarded_let.c",
+          "defect": "bug_tif_register_unguarded",
+          "role": "bug",
+          "acsl": "pass",
+          "expected_observed": "miscompile",
+          "observed": "miscompile",
+          "matches": true,
+          "defect_shown": true
+        },
+        {
+          "file": "live/bug_tif_register_unguarded_oob.c",
+          "defect": "bug_tif_register_unguarded",
+          "role": "bug",
+          "acsl": "pass",
+          "expected_observed": "ub",
+          "observed": "ub",
+          "matches": true,
+          "defect_shown": true
+        },
+        {
+          "file": "live/bug_ull_bitfield_gmp_crash.c",
+          "defect": "bug_ull_bitfield_gmp_crash",
+          "role": "bug",
+          "acsl": "pass",
+          "expected_observed": "crash",
+          "observed": "crash",
+          "matches": true,
+          "defect_shown": true
+        },
+        {
+          "file": "live/ctrl_exists_conjunct_dropped.c",
+          "defect": "bug_exists_conjunct_dropped",
+          "role": "control",
+          "acsl": "fail",
+          "expected_observed": "fail",
+          "observed": "fail",
+          "matches": true,
+          "agrees_with_acsl": true
+        },
+        {
+          "file": "live/ctrl_float_literal_trunc.c",
+          "defect": "bug_float_literal_trunc",
+          "role": "control",
+          "acsl": "fail",
+          "expected_observed": "fail",
+          "observed": "fail",
+          "matches": true,
+          "agrees_with_acsl": true
+        },
+        {
+          "file": "live/ctrl_initialized_empty_range.c",
+          "defect": "bug_initialized_empty_range",
+          "role": "control",
+          "acsl": "fail",
+          "expected_observed": "fail",
+          "observed": "fail",
+          "matches": true,
+          "agrees_with_acsl": true
+        },
+        {
+          "file": "live/ctrl_quantif_guard_stale_bound.c",
+          "defect": "bug_quantif_guard_stale_bound",
+          "role": "control",
+          "acsl": "pass",
+          "expected_observed": "pass",
+          "observed": "pass",
+          "matches": true,
+          "agrees_with_acsl": true
+        },
+        {
+          "file": "live/ctrl_range_size_stale_n2.c",
+          "defect": "bug_range_size_stale_n2",
+          "role": "control",
+          "acsl": "pass",
+          "expected_observed": "pass",
+          "observed": "pass",
+          "matches": true,
+          "agrees_with_acsl": true
+        },
+        {
+          "file": "live/ctrl_real_cast_arith_crash.c",
+          "defect": "bug_real_cast_arith_crash",
+          "role": "control",
+          "acsl": "pass",
+          "expected_observed": "pass",
+          "observed": "pass",
+          "matches": true,
+          "agrees_with_acsl": true
+        },
+        {
+          "file": "live/ctrl_rem_int_min_overflow.c",
+          "defect": "bug_rem_int_min_overflow",
+          "role": "control",
+          "acsl": "pass",
+          "expected_observed": "pass",
+          "observed": "pass",
+          "matches": true,
+          "agrees_with_acsl": true
+        },
+        {
+          "file": "live/ctrl_runtime_shadow_misaligned.c",
+          "defect": "bug_runtime_shadow_misaligned",
+          "role": "control",
+          "acsl": "pass",
+          "expected_observed": "pass",
+          "observed": "pass",
+          "matches": true,
+          "agrees_with_acsl": true
+        },
+        {
+          "file": "live/ctrl_tif_register_unguarded.c",
+          "defect": "bug_tif_register_unguarded",
+          "role": "control",
+          "acsl": "pass",
+          "expected_observed": "pass",
+          "observed": "pass",
+          "matches": true,
+          "agrees_with_acsl": true
+        },
+        {
+          "file": "live/ctrl_ull_bitfield_gmp_crash.c",
+          "defect": "bug_ull_bitfield_gmp_crash",
+          "role": "control",
+          "acsl": "pass",
+          "expected_observed": "pass",
+          "observed": "pass",
+          "matches": true,
+          "agrees_with_acsl": true
+        }
+      ],
+      "passed": true
+    },
+    "C": {
+      "part": "C_seeded_programs",
+      "seed": 42,
+      "programs": 40,
+      "checks": 1000,
+      "true_checks": 520,
+      "false_checks": 480,
+      "live_agree_with_truth": 1000,
+      "ignored_with_warning": 0,
+      "mismatches": [],
+      "crashes": [],
+      "passed": true
+    },
+    "D": {
+      "part": "D_direct_ocaml_and_structural",
+      "direct_probe": {
+        "g12_total": 2009,
+        "g12_model_agree": 2009,
+        "g12_inexact_roundtrip": 1939,
+        "g12_failures": [],
+        "rem_total": 1502,
+        "rem_model_agree": 1502,
+        "rem_upstream_int_with_min_rem_minus_one": 109,
+        "rem_failures": []
+      },
+      "structural_signatures": [
+        {
+          "defect": "bug_float_literal_trunc",
+          "signature": "12-digit constant emitted for 0.1f",
+          "present_in_reproducer": true,
+          "control_condition": true
+        },
+        {
+          "defect": "bug_float_literal_trunc",
+          "signature": "12-digit constant emitted for pi",
+          "present_in_reproducer": true,
+          "control_condition": true
+        },
+        {
+          "defect": "bug_initialized_empty_range",
+          "signature": "runtime eacsl_initialized lacks size == 0 while eacsl_valid has it",
+          "present_in_reproducer": true,
+          "control_condition": true
+        },
+        {
+          "defect": "bug_tif_register_unguarded",
+          "signature": "register of *p emitted outside the conditional",
+          "present_in_reproducer": true,
+          "control_condition": true
+        },
+        {
+          "defect": "bug_range_size_stale_n2",
+          "signature": "C integer passed as mpz_t in the range start or size",
+          "present_in_reproducer": true,
+          "control_condition": true
+        },
+        {
+          "defect": "bug_tif_register_unguarded",
+          "signature": "branch-local \\let variable registered outside its block",
+          "present_in_reproducer": true,
+          "control_condition": true
+        },
+        {
+          "defect": "bug_quantif_guard_stale_bound",
+          "signature": "C bound passed as mpz_t in the quantifier guard",
+          "present_in_reproducer": true,
+          "control_condition": true
+        },
+        {
+          "defect": "bug_quantif_guard_stale_bound",
+          "signature": "Cil.mkBinOp typing failure on the mpz counter",
+          "present_in_reproducer": true,
+          "control_condition": true
+        },
+        {
+          "defect": "bug_real_cast_arith_crash",
+          "signature": "assertion at translate_terms.ml line 557",
+          "present_in_reproducer": true,
+          "control_condition": true
+        },
+        {
+          "defect": "bug_ull_bitfield_gmp_crash",
+          "signature": "address of a bit-field taken by Gmp.init_set",
+          "present_in_reproducer": true,
+          "control_condition": true
+        },
+        {
+          "defect": "bug_rem_int_min_overflow",
+          "signature": "x % y computed in int",
+          "present_in_reproducer": true,
+          "control_condition": true
+        },
+        {
+          "defect": "bug_exists_conjunct_dropped",
+          "signature": "conjunct i == 100 absent from the generated loop",
+          "present_in_reproducer": true,
+          "control_condition": true
+        },
+        {
+          "defect": "bug_runtime_shadow_misaligned",
+          "signature": "uint64_t * access to the primary shadow",
+          "present_in_reproducer": true,
+          "control_condition": true
+        }
+      ],
+      "structural_ok": 13,
+      "passed": true
+    },
+    "E": {
+      "part": "E_extracted_differential",
+      "passed": true,
+      "ops_declared": 65,
+      "ops_exercised": 65,
+      "checks": 36623,
+      "failures": [],
+      "oracle_records_checked": 1125,
+      "seeded_cases": 1000,
+      "seeded_model_agree": 1000,
+      "random_interval_checks": 1016,
+      "random_typing_checks": 924,
+      "random_rac_checks": 1500,
+      "random_memory_checks": 1500,
+      "random_float_checks": 1500,
+      "live_model_agreement": [
+        {
+          "defect": "bug_float_literal_trunc",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_float_literal_trunc",
+          "case": "bug_pi",
+          "agrees": true
+        },
+        {
+          "defect": "bug_float_literal_trunc",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_float_literal_trunc",
+          "case": "fixed",
+          "agrees": true
+        },
+        {
+          "defect": "bug_initialized_empty_range",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_initialized_empty_range",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_initialized_empty_range",
+          "case": "fixed",
+          "agrees": true
+        },
+        {
+          "defect": "bug_tif_register_unguarded",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_tif_register_unguarded",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_tif_register_unguarded",
+          "case": "fixed",
+          "agrees": true
+        },
+        {
+          "defect": "bug_range_size_stale_n2",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_range_size_stale_n2",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_range_size_stale_n2",
+          "case": "fixed",
+          "agrees": true
+        },
+        {
+          "defect": "bug_range_size_stale_n2",
+          "case": "bug_exec",
+          "agrees": true
+        },
+        {
+          "defect": "bug_range_size_stale_n2",
+          "case": "fixed_exec",
+          "agrees": true
+        },
+        {
+          "defect": "bug_quantif_guard_stale_bound",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_quantif_guard_stale_bound",
+          "case": "bug_crash_variant",
+          "agrees": true
+        },
+        {
+          "defect": "bug_quantif_guard_stale_bound",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_quantif_guard_stale_bound",
+          "case": "control_int",
+          "agrees": true
+        },
+        {
+          "defect": "bug_quantif_guard_stale_bound",
+          "case": "control_ull",
+          "agrees": true
+        },
+        {
+          "defect": "bug_quantif_guard_stale_bound",
+          "case": "bug_exec",
+          "agrees": true
+        },
+        {
+          "defect": "bug_quantif_guard_stale_bound",
+          "case": "fixed_exec",
+          "agrees": true
+        },
+        {
+          "defect": "bug_real_cast_arith_crash",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_real_cast_arith_crash",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_real_cast_arith_crash",
+          "case": "control_integer",
+          "agrees": true
+        },
+        {
+          "defect": "bug_real_cast_arith_crash",
+          "case": "fixed",
+          "agrees": true
+        },
+        {
+          "defect": "bug_ull_bitfield_gmp_crash",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_ull_bitfield_gmp_crash",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_ull_bitfield_gmp_crash",
+          "case": "fixed",
+          "agrees": true
+        },
+        {
+          "defect": "bug_rem_int_min_overflow",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_rem_int_min_overflow",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_rem_int_min_overflow",
+          "case": "fixed",
+          "agrees": true
+        },
+        {
+          "defect": "bug_rem_int_min_overflow",
+          "case": "bug_machine",
+          "agrees": true
+        },
+        {
+          "defect": "bug_exists_conjunct_dropped",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_exists_conjunct_dropped",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_exists_conjunct_dropped",
+          "case": "fixed",
+          "agrees": true
+        },
+        {
+          "defect": "bug_runtime_shadow_misaligned",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_runtime_shadow_misaligned",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_runtime_shadow_misaligned",
+          "case": "fixed",
+          "agrees": true
+        }
+      ],
+      "mutants": [
+        {
+          "name": "M1_itv_mul_diagonal_corners",
+          "caught": true
+        },
+        {
+          "name": "M2_rac_initialized_without_size0",
+          "caught": true
+        },
+        {
+          "name": "M3_literal_g12_roundtrip",
+          "caught": true
+        },
+        {
+          "name": "M4_unguarded_branch_registration",
+          "caught": true
+        }
+      ]
+    }
+  },
+  "live_defects": [
+    {
+      "id": "bug_exists_conjunct_dropped",
+      "github_issue": 191,
+      "reproducers": [
+        "live/bug_exists_conjunct_dropped.c",
+        "live/bug_exists_conjunct_dropped_paren.c"
+      ],
+      "controls": [
+        "live/ctrl_exists_conjunct_dropped.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_float_literal_trunc",
+      "github_issue": 182,
+      "reproducers": [
+        "live/bug_float_literal_trunc.c",
+        "live/bug_float_literal_trunc_alarm.c",
+        "live/bug_float_literal_trunc_pi.c"
+      ],
+      "controls": [
+        "live/ctrl_float_literal_trunc.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_initialized_empty_range",
+      "github_issue": 183,
+      "reproducers": [
+        "live/bug_initialized_empty_range.c",
+        "live/bug_initialized_empty_range_null.c"
+      ],
+      "controls": [
+        "live/ctrl_initialized_empty_range.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_quantif_guard_stale_bound",
+      "github_issue": 186,
+      "reproducers": [
+        "live/bug_quantif_guard_stale_bound.c",
+        "live/bug_quantif_guard_stale_bound_crash.c"
+      ],
+      "controls": [
+        "live/ctrl_quantif_guard_stale_bound.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_range_size_stale_n2",
+      "github_issue": 185,
+      "reproducers": [
+        "live/bug_range_size_stale_n2.c"
+      ],
+      "controls": [
+        "live/ctrl_range_size_stale_n2.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_real_cast_arith_crash",
+      "github_issue": 187,
+      "reproducers": [
+        "live/bug_real_cast_arith_crash.c"
+      ],
+      "controls": [
+        "live/ctrl_real_cast_arith_crash.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_rem_int_min_overflow",
+      "github_issue": 189,
+      "reproducers": [
+        "live/bug_rem_int_min_overflow.c"
+      ],
+      "controls": [
+        "live/ctrl_rem_int_min_overflow.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_runtime_shadow_misaligned",
+      "github_issue": 190,
+      "reproducers": [
+        "live/bug_runtime_shadow_misaligned.c",
+        "live/bug_runtime_shadow_misaligned_aligned_object.c"
+      ],
+      "controls": [
+        "live/ctrl_runtime_shadow_misaligned.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_tif_register_unguarded",
+      "github_issue": 184,
+      "reproducers": [
+        "live/bug_tif_register_unguarded.c",
+        "live/bug_tif_register_unguarded_let.c",
+        "live/bug_tif_register_unguarded_oob.c"
+      ],
+      "controls": [
+        "live/ctrl_tif_register_unguarded.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_ull_bitfield_gmp_crash",
+      "github_issue": 188,
+      "reproducers": [
+        "live/bug_ull_bitfield_gmp_crash.c"
+      ],
+      "controls": [
+        "live/ctrl_ull_bitfield_gmp_crash.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true
+    }
+  ],
+  "summary": {
+    "live_defects": 10,
+    "live_defects_reproduced": 10,
+    "github_issues": [
+      182,
+      183,
+      184,
+      185,
+      186,
+      187,
+      188,
+      189,
+      190,
+      191
+    ],
+    "oracle_lines": 1125,
+    "seeded_checks": 1000,
+    "extracted_checks": 36623,
+    "mutants_caught": 4
+  }
+}
