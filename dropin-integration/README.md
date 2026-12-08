@@ -1,24 +1,26 @@
 # Drop-In Integration of the Verified Cores into Frama-C Eva
 
-This directory closes Limitation #1 of the repository ("Isolated prototypes, not yet integrated into Frama-C"). The extracted, Rocq-verified OCaml cores now run inside real `frama-c -eva` whole-program analyses, in two ways:
+This directory closes Limitation #1 of the repository ("Isolated prototypes, not yet integrated into Frama-C"). The extracted, Rocq-verified OCaml cores now run inside real `frama-c -eva` whole-program analyses, in three ways:
 
 - **Track 1, zero-fork Eva domains.** Four plugins, loaded with `-load-module`, register `verified-sign`, `verified-equality`, `verified-taint` and `verified-symbolic-locs` as first-class `-eva-domains` in the unmodified Frama-C `34.0~beta` of `framac-analysis:latest`.
 - **Track 2, source-level kernel replacement.** A patch of six Frama-C files ([`./kernel_patch/verified-kernel.patch`](./kernel_patch/verified-kernel.patch)) makes the kernel's `Int_interval`, `Ival.backward_mult_int_left` and the `Fval` instance of `Float_interval` call `Ival_core`, `Fval_core` and `BuiltinsFloat_core`. It is built from Frama-C `master` (`438c6df4c2`, `35.0~~dev`).
+- **Engine drop-in hooks (`./engine_patch/`).** An 8-file Eva engine patch ([`./engine_patch/README.md`](./engine_patch/README.md)) delegates Mem_exec logic-written base extension (#34) and tainted trace-partition merging (#48) to `Taint_core`, eliminating both remaining engine-level taint defects in native `taint` and (via a 9-line build-time overlay) in Track 1 `verified-taint`.
 
-Every number below is read from [`./reports/plugin_bench_report.json`](./reports/plugin_bench_report.json) and [`./reports/kernel_dropin_report.json`](./reports/kernel_dropin_report.json), produced offline by [`./eva_plugins/run_plugin_bench.sh`](./eva_plugins/run_plugin_bench.sh) and [`./kernel_patch/run_kernel_dropin.sh`](./kernel_patch/run_kernel_dropin.sh). The unverified adapter boundary is audited in [`./TCB_AUDIT.md`](./TCB_AUDIT.md). Architecture and deviations are in [`../docs/PLAN_DROPIN_INTEGRATION.md`](../docs/PLAN_DROPIN_INTEGRATION.md).
+Every number below is read from [`./reports/plugin_bench_report.json`](./reports/plugin_bench_report.json), [`./reports/kernel_dropin_report.json`](./reports/kernel_dropin_report.json), and [`./reports/engine_dropin_report.json`](./reports/engine_dropin_report.json), produced offline by [`./eva_plugins/run_plugin_bench.sh`](./eva_plugins/run_plugin_bench.sh), [`./kernel_patch/run_kernel_dropin.sh`](./kernel_patch/run_kernel_dropin.sh), and [`./engine_patch/run_engine_dropin.sh`](./engine_patch/run_engine_dropin.sh). The unverified adapter boundary is audited in [`./TCB_AUDIT.md`](./TCB_AUDIT.md) and [`./engine_patch/TCB_AUDIT.md`](./engine_patch/TCB_AUDIT.md). Architecture and deviations are in [`../docs/PLAN_DROPIN_INTEGRATION.md`](../docs/PLAN_DROPIN_INTEGRATION.md).
 
 ## Executive Summary
 
-- **Live bugs fixed end to end.** 16 catalogued live defects are eliminated inside full Eva runs: native Eva is unsound or crashes, the drop-in is sound.
-  - Track 1 fixes 14: Equality #21, #22, #117; SymbolicLocs #57-#61, including the #58 crash; Taint #33, #43-#47.
+- **Live bugs fixed end to end.** 18 catalogued live defects are eliminated inside full Eva runs: native Eva is unsound or crashes, the drop-in is sound.
+  - Track 1 fixes 14: Equality #21, #22, #117, #181; SymbolicLocs #57-#61, including the #58 crash; Taint #33, #43-#47.
   - Track 2 fixes #4 and #106 at the Eva level, and all 5 kernel operations of #1-#4 and #106 at the operation level.
+  - Engine drop-in hooks ([`./engine_patch/README.md`](./engine_patch/README.md)) fix the remaining 2 taint defects (#34 Mem_exec output bases and #48 trace partitioning) inside both native `taint` and overlaid `verified-taint` (all 8 catalogued taint defects #33, #34, #43-#48 sound; 47/47 cases pass, 12 defect cases flipped from unsound `Valid` to `Unknown`).
   - Each equality, symbolic-locations and taint fix is paired with a control case. In 25 of the 29 control cases (and 14 of the 24 defect cases), the verified domain decides an assertion that the same analysis with cvalue alone leaves Unknown, so the drop-in is not trivially top. The 3 sign controls are proved by cvalue alone; the effect of sign shows in alarm counts (b08: 14 to 13 alarms, b17: 38 to 35, identically for native and verified sign).
-- **Still reproduced or not reproducible.**
-  - Taint #34 (Mem_exec output bases) and #48 (trace partitioning) still reproduce with `verified-taint`. Both are located in Eva's native engine code, which no domain replaces.
+- **Still reproduced without engine patch, or not reproducible.**
+  - Taint #34 (Mem_exec output bases) and #48 (trace partitioning) still reproduce with unpatched Track 1 `verified-taint` alone because both live in Eva's native engine code; applying [`./engine_patch/`](./engine_patch/README.md) eliminates both.
   - Equality #23 and Ival #3 do not reproduce as whole-program analyses: #23 on this image, #3 at the Eva level. Both remain shown by library-level reproducers, and the Track 2 probe shows #3.
 - **Upstream regression suites on the verified kernel.** Of the 671 test cases of `plugins/eva/tests/{value,float,builtins}`:
-  - 668 are byte-identical to native and pass upstream's oracles;
-  - 3 float tests differ, all sound precision losses of the verified transcendentals (`pow`, `sin`, `cos`);
+  - 671 are byte-identical to native and pass upstream's oracles (after upgrading `BuiltinsFloat_core`'s `cos`, `sin`, `atan2`, `pow`, and `fmod` to mirror upstream precision under explicit libm premises);
+  - 0 precision differences;
   - unexpected regressions: 0.
 - **Cost on realistic programs.** On the 20-program C99 corpus:
   - the four verified Eva domains cost a median wall-clock overhead between 1.01x and 1.03x per domain, with a 1.57x maximum (the sign + equality + symbolic-locations combination on the recursive program `b12_recursive_search`, 4.2 s natively);
@@ -81,15 +83,11 @@ The tests are compared file by file (`.res.log`/`.err.log` of each test case) be
 | Suite | Test cases | Identical to native (pass) | Differing | (a) soundness fixes | (b) precision | (c) unexpected |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `plugins/eva/tests/value` | 554 | 554 | 0 | 0 | 0 | 0 |
-| `plugins/eva/tests/float` | 55 | 52 | 3 | 0 | 3 | 0 |
+| `plugins/eva/tests/float` | 55 | 55 | 0 | 0 | 0 | 0 |
 | `plugins/eva/tests/builtins` | 62 | 62 | 0 | 0 | 0 | 0 |
-| **Total** | **671** | **668** | **3** | **0** | **3** | **0** |
+| **Total** | **671** | **671** | **0** | **0** | **0** | **0** |
 
-The three (b) differences are classified in [`./kernel_patch/ptests_classification.json`](./kernel_patch/ptests_classification.json). In each, the verified result is a strict superset of the native one, so the loss is precision, not soundness.
-
-- `fval_test.0`: upstream's own Fval self-test checks `pow` results for equality. For `y` in `{-0., +0., NaN}`, the verified `pow` returns `[-inf .. inf] ∪ {NaN}` where native returns `{1.; NaN}`. All 290 reported lines are this equality check; no inclusion (soundness) check fails.
-- `math_builtins.0`: `pow`/`powf` preconditions move from valid or invalid to unknown, and four `Frama_C_show_each_unreachable` calls become reachable. No status moves from unknown to decided.
-- `precise_cos_sin.0`: `sin`/`cos` of small subintervals return `[-1. .. 1.]`.
+All 671 test cases are byte-identical to native ([`./kernel_patch/ptests_classification.json`](./kernel_patch/ptests_classification.json) is empty). After upgrading `BuiltinsFloat_core`'s `cos`, `sin`, `atan2`, `pow`, and `fmod` transformers to match upstream's corner evaluations under explicit libm premises (checked across `29,586,253` glibc checks in [`../builtins-float-verified/diff/premises_report.json`](../builtins-float-verified/diff/premises_report.json)), the three earlier float precision differences (`fval_test.0`, `math_builtins.0`, `precise_cos_sin.0`) vanished with zero regressions.
 
 No test exercises #1-#4 or #106, so category (a) is empty; the fixes are shown by the probe and the reproducers above. Upstream has no `plugins/eva/tests/slevel` directory; slevel tests are part of `value`.
 
@@ -151,11 +149,11 @@ The programs are in [`./benchmarks/scaling/`](./benchmarks/scaling/manifest.json
 
 | Workload | Native | Verified kernel | Ratio |
 | :--- | ---: | ---: | ---: |
-| Upstream value + float + builtins suites, forced runs (median of 3) | 21.21 s | 20.97 s | 0.99 |
-| C99 corpus, `-eva-domains cvalue`, median per-program ratio | | | 0.994 (geomean 0.995) |
+| Upstream value + float + builtins suites, forced runs (median of 3) | 22.36 s | 22.13 s | 0.99 |
+| C99 corpus, `-eva-domains cvalue`, median per-program ratio | | | 0.995 (geomean 1.001) |
 | Minor words on the corpus | | | 0.997 to 1.004 |
 
-Rebuilding and installing Frama-C after the patch took 44 s.
+Rebuilding and installing Frama-C after the patch took 45.8 s.
 
 ## Precision Comparison
 
@@ -164,11 +162,10 @@ Rebuilding and installing Frama-C after the patch took 44 s.
 - **Documented losses.** Each is sound:
   - recursive callers' own equalities are lost across a recursive call (the price of the #22 and #181 fixes);
   - symbolic locations whose value is a number are not replayed after a Mem_exec hit (a limit of the core's `aval_within`);
-  - auto-taint covers whole buffers;
-  - the verified transcendentals are coarser.
+  - auto-taint covers whole buffers.
 
   See the `NOTES.md` file of each adapter, section (c).
-- **Track 2 corpus.** Assertion statuses and alarm counts are identical on all 20 programs.
+- **Track 2 corpus.** Assertion statuses and alarm counts are identical on all 20 programs, and all 671 upstream Eva tests match native byte-for-byte.
 
 ## Key Engineering Takeaways for Production Adoption
 
@@ -177,9 +174,8 @@ Rebuilding and installing Frama-C after the patch took 44 s.
    - The fix belonged in the Rocq development, and was made there: the sign state and the equality dependency map are Stdlib `FMapAVL` trees, with the same lattice theorems and no new axiom. The ratios at N = 512 dropped to 1.15x and 1.04x.
    - A physical-equality fast path does not help: the cores rebuild their structures on every operation.
    - What is left is a reverse index for the equality kill (the partition scan) and subtree sharing between successive states (major words).
-3. **The adapter boundary is real code.** It needs its own audit ([`./TCB_AUDIT.md`](./TCB_AUDIT.md)). Both recursion fixes (#33, #181), `eqd_relate`, and multi-state `mt_auto_taint_buf` now live in Rocq-proved cores (`Taint_core`, `Equality_core`); the remaining uneliminated bugs (#34, #48) live in Eva's native engine code (`mem_exec.ml` output bases and trace partitioning).
-4. **Kernel replacement is cheap where the representation matches.** `Int_interval` and `Float_interval` share their representation with the cores, so the conversions are field copies and the kernel shows no measurable overhead.
-   - Transcendental precision is the one cost found. A production patch should keep the verified result for special values (where the native bugs are) and improve the verified monotone bounds before replacing native `pow`, `sin` and `cos`.
+3. **The adapter boundary is real code.** It needs its own audit ([`./TCB_AUDIT.md`](./TCB_AUDIT.md), [`./engine_patch/TCB_AUDIT.md`](./engine_patch/TCB_AUDIT.md)). Both recursion fixes (#33, #181), `eqd_relate`, multi-state `mt_auto_taint_buf`, and the Mem_exec/partitioning engine hooks (#34, #48) now live in Rocq-proved cores (`Taint_core`, `Equality_core`).
+4. **Kernel replacement is cheap and precision-neutral where the representation matches.** `Int_interval` and `Float_interval` share their representation with the cores, so the conversions are field copies and the kernel shows no measurable overhead (`0.99x` on 671 upstream Eva tests, `671/671` byte-identical).
 5. **Integration surfaces new defects.** Running the verified domains against native ones in real analyses found two new bugs (#180, #181). Live differential integration is a verification tool in its own right.
 
 ## Layout and How to Run (offline)
@@ -195,7 +191,11 @@ Rebuilding and installing Frama-C after the patch took 44 s.
   - the patch and the `verified_cores` dune file;
   - `apply_kernel_patch.sh`, `run_kernel_dropin.sh`, `ptests_run.sh`, `kernel_report.py`;
   - the kernel probe and reproducers.
-- [`./tests/test_dropin_integration.py`](./tests/test_dropin_integration.py): host tests, plus Docker tests with `FRAMAC_DOCKER_TESTS=1`.
+- [`./engine_patch/`](./engine_patch/README.md):
+  - `verified-engine.patch`, `verified-taint-overlay.patch`, `verified_engine_cores.dune`;
+  - `apply_engine_patch.sh`, `build_overlay_plugin.sh`, `run_engine_dropin.sh`, `engine_report.py`;
+  - 13 engine reproducers (`reproducers/expect.json`) and [`./engine_patch/TCB_AUDIT.md`](./engine_patch/TCB_AUDIT.md).
+- [`./tests/test_dropin_integration.py`](./tests/test_dropin_integration.py) and [`./tests/test_engine_dropin.py`](./tests/test_engine_dropin.py): host tests, plus Docker tests with `FRAMAC_DOCKER_TESTS=1`.
 
 Never use `-v` bind mounts on this host. Copy the inputs in, run, copy the outputs out and remove the container. For Track 1:
 
