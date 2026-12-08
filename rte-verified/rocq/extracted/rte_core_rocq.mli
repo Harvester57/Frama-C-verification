@@ -1154,6 +1154,8 @@ val is_scalar : typ -> bool
 
 val load : mem -> typ -> (Zarith_shim.z * Zarith_shim.z) -> val0 res
 
+val fits : typ -> val0 -> bool
+
 val tc : typ -> val0 res -> val0 res
 
 val eval : flags -> env -> mem -> exp -> val0 res
@@ -1183,6 +1185,8 @@ val eval_tc : flags -> env -> mem -> exp -> tval option
 val shift_cap : Zarith_shim.z
 
 val math_bin : binop -> tval -> tval -> tval option
+
+val math_op : binop -> bool
 
 val obind : 'a1 option -> ('a1 -> 'a2 option) -> 'a2 option
 

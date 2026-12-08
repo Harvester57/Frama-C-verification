@@ -3859,16 +3859,40 @@ let load m t = function
                else Ok v
              | None -> Ub UB_uninit)
 
+(** val fits : typ -> val0 -> bool **)
+
+let fits t v =
+  match unroll t with
+  | TInt k ->
+    (match v with
+     | VInt z0 -> in_range (ik_min k) (ik_max k) z0
+     | _ -> false)
+  | TBitfield (k, _) ->
+    (match v with
+     | VInt z0 -> in_range (ik_min k) (ik_max k) z0
+     | _ -> false)
+  | TEnum k ->
+    (match v with
+     | VInt z0 -> in_range (ik_min k) (ik_max k) z0
+     | _ -> false)
+  | TFloat f ->
+    (match f with
+     | FFloat -> (match v with
+                  | VF32 _ -> true
+                  | _ -> false)
+     | FDouble -> (match v with
+                   | VF64 _ -> true
+                   | _ -> false))
+  | TPtr _ -> (match v with
+               | VPtr (_, _) -> true
+               | VFun _ -> true
+               | _ -> false)
+  | _ -> false
+
 (** val tc : typ -> val0 res -> val0 res **)
 
 let tc t r = match r with
-| Ok a ->
-  (match a with
-   | VInt z0 ->
-     (match ty_int_kind t with
-      | Some k -> if in_range (ik_min k) (ik_max k) z0 then r else Stuck
-      | None -> r)
-   | _ -> r)
+| Ok v -> if fits t v then r else Stuck
 | _ -> r
 
 (** val eval : flags -> env -> mem -> exp -> val0 res **)
@@ -4045,6 +4069,18 @@ let math_bin op a b =
        else Some (TVQ (qdiv (tv_Q a) (tv_Q b)))
      | _ -> None)
 
+(** val math_op : binop -> bool **)
+
+let math_op = function
+| PlusA -> true
+| MinusA -> true
+| Mult -> true
+| Div -> true
+| Mod -> true
+| Shiftlt -> true
+| Shiftrt -> true
+| _ -> false
+
 (** val obind : 'a1 option -> ('a1 -> 'a2 option) -> 'a2 option **)
 
 let obind o f =
@@ -4067,8 +4103,10 @@ let eval_term fl en m = function
           | TVQ q0 -> Some (TVQ (qopp q0)))
       | _ -> eval_tc fl en m e)
    | EBinOp (op, e1, e2, _) ->
-     obind (eval_tc fl en m e1) (fun a ->
-       obind (eval_tc fl en m e2) (fun b -> math_bin op a b))
+     if math_op op
+     then obind (eval_tc fl en m e1) (fun a ->
+            obind (eval_tc fl en m e2) (fun b -> math_bin op a b))
+     else eval_tc fl en m e
    | _ -> eval_tc fl en m e)
 | TmZ z0 -> Some (TVZ z0)
 | TmUintptr e ->
@@ -4579,7 +4617,8 @@ let rec cfold = function
          | Some o ->
            (match o with
             | Some i ->
-              if (&&) (Zarith_shim.z_leb lo i) (Zarith_shim.z_leb i hi)
+              if (&&) ((&&) (negb (is_bool_ty t)) (Zarith_shim.z_leb lo i))
+                   (Zarith_shim.z_leb i hi)
               then Some i
               else None
             | None -> None)

@@ -3,13 +3,87 @@ From Stdlib Require Import ExtrOcamlBasic.
 From Stdlib Require Import ZArith.
 From Corelib Require BinNums.PosDef BinNums.NatDef BinNums.IntDef.
 From RteVerified Require
-  RteTypes RteFloat RteSem RteAlarms RteGen RteStmt RteApi.
+  RteTypes RteFloat RteSem RteAlarms RteGen RteStmt RteApi
+  RteSoundBase RteSound RteSoundStmt RteMono RteCompCertBridge NegativeWitnesses.
 
 (** ========================================================================= *)
 (** Axiom audit (filled by the assumption section below).                      *)
 (** ========================================================================= *)
 
 (* AUDIT_BEGIN *)
+Print Assumptions RteFloat.zofb_qtrunc.
+Print Assumptions RteFloat.f2i_bounds_exact.
+Print Assumptions RteFloat.f2i_float_exact.
+Print Assumptions RteFloat.zofb_range_exact.
+Print Assumptions RteFloat.w32_exact_sum_below.
+Print Assumptions RteFloat.w32_rounded_sum_overflows.
+Print Assumptions RteFloat.w64_exact_sum_below.
+Print Assumptions RteFloat.w64_rounded_sum_overflows.
+Print Assumptions RteFloat.bf_to_Q_B2R.
+Print Assumptions RteFloat.f2i_real_exact.
+Print Assumptions RteSem.eval_fits.
+Print Assumptions RteSem.eval_int_range.
+Print Assumptions RteAlarms.div_pred_exact.
+Print Assumptions RteAlarms.index_pred_exact.
+Print Assumptions RteAlarms.shift_pred_exact.
+Print Assumptions RteAlarms.overflow_pred_exact.
+Print Assumptions RteAlarms.f2i_pred_exact.
+Print Assumptions RteAlarms.f2i_pred_exact32.
+Print Assumptions RteGen.rte_verified_no_crash.
+Print Assumptions RteSoundBase.cfold_sound.
+Print Assumptions RteSoundBase.pointer_alignment_sound.
+Print Assumptions RteSoundBase.lval_assertion_sound.
+Print Assumptions RteSound.unop_node_sound.
+Print Assumptions RteSound.binop_node_sound.
+Print Assumptions RteSound.cast_node_sound.
+Print Assumptions RteSound.lval_read_sound.
+Print Assumptions RteSound.rte_sound_mut.
+Print Assumptions RteSound.rte_exp_sound.
+Print Assumptions RteSound.rte_lval_sound.
+Print Assumptions RteSound.rte_exp_sound_all.
+Print Assumptions RteSound.rte_expr_sound.
+Print Assumptions RteSoundStmt.rte_instr_sound.
+Print Assumptions RteSoundStmt.annotate_sound.
+Print Assumptions RteSoundStmt.annotate_land_ok.
+Print Assumptions RteSoundStmt.land_eager_fails.
+Print Assumptions RteMono.rte_exp_mono.
+Print Assumptions RteMono.rte_instr_mono.
+Print Assumptions RteMono.rte_exp_trivial_subset.
+Print Assumptions RteMono.rte_instr_trivial_subset.
+Print Assumptions RteMono.shift_invalid_alarm_false.
+Print Assumptions RteCompCertBridge.bridge_int_bounds.
+Print Assumptions RteCompCertBridge.bridge_wrap_signed32.
+Print Assumptions RteCompCertBridge.bridge_wrap_unsigned32.
+Print Assumptions RteCompCertBridge.bridge_wrap_signed64.
+Print Assumptions RteCompCertBridge.bridge_add_int.
+Print Assumptions RteCompCertBridge.bridge_add_int_overflow.
+Print Assumptions RteCompCertBridge.bridge_div_defined.
+Print Assumptions RteCompCertBridge.bridge_div_zero.
+Print Assumptions RteCompCertBridge.bridge_div_min_m1.
+Print Assumptions RteCompCertBridge.bridge_shift_count.
+Print Assumptions RteCompCertBridge.bridge_sem_shl.
+Print Assumptions RteCompCertBridge.bridge_f2i_double.
+Print Assumptions RteCompCertBridge.bridge_f2i_single.
+Print Assumptions RteCompCertBridge.bridge_f2i_rounded_sum_undefined.
+Print Assumptions RteCompCertBridge.bridge_f2i_big_undefined.
+Print Assumptions RteCompCertBridge.bridge_valid_access_alloc.
+Print Assumptions RteCompCertBridge.bridge_zero_length_no_access.
+Print Assumptions RteCompCertBridge.bridge_exec_guarded_div_zero.
+Print Assumptions RteCompCertBridge.bridge_unguarded_div_zero_stuck.
+Print Assumptions RteCompCertBridge.bridge_unguarded_f2i_stuck.
+Print Assumptions RteCompCertBridge.bridge_guarded_f2i_runs.
+Print Assumptions NegativeWitnesses.refute_buggy_f2i_typedef_dst.
+Print Assumptions NegativeWitnesses.fixed_f2i_typedef_dst_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_f2i_enum_dst.
+Print Assumptions NegativeWitnesses.fixed_f2i_enum_dst_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_f2i_real_arith_pred.
+Print Assumptions NegativeWitnesses.fixed_f2i_real_arith_pred_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_zero_length_var_unguarded.
+Print Assumptions NegativeWitnesses.fixed_zero_length_var_unguarded_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_shift_trivial_false_invalid.
+Print Assumptions NegativeWitnesses.fixed_shift_trivial_false_invalid_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_shift_trivial_zoverflow_crash.
+Print Assumptions NegativeWitnesses.fixed_shift_trivial_zoverflow_crash_satisfies_spec.
 (* AUDIT_END *)
 
 Extraction Language OCaml.

@@ -1,0 +1,422 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates": [
+    "source_hygiene",
+    "clean_build",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 35.243,
+  "rte_build_warning_count": 1,
+  "admitted_count": 0,
+  "section_scoped_declarations": 7,
+  "zero_custom_axioms": true,
+  "zero_compcert_parameters_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "zero_rdefinitions_extracted": true,
+  "zero_classical_extracted": true,
+  "shim_identical_to_fval": true,
+  "shim_sha256": {
+    "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
+    "float_shim.ml": "caee97fa1ed22cb2f037526c9631eea6ab8f7f01ad39753520649c5a1370a4bf",
+    "float_shim_stubs.c": "ca37392c481018275f38cab5c2f27445939a30a39a32a5835ec23159f23db9c6"
+  },
+  "extraction_identical_to_committed": true,
+  "extracted_sha256": {
+    "extracted/rte_core_rocq.ml": "d3a4555b1e874e74f617c588b5df6f75ed6ee4de555f5df6d30cb58923359c20",
+    "extracted/rte_core_rocq.mli": "8e5c76a44debd9b296d2f83884606557987c4a9e6b5de544fa302ccd3f7f20fd"
+  },
+  "exported_operations_count": 45,
+  "verified_operations_count": 35,
+  "upstream_operations_count": 10,
+  "assumptions_checked": 73,
+  "closed_under_global_context_count": 19,
+  "stdlib_reals_only_count": 50,
+  "stdlib_reals_and_compcert_count": 4,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "upstream_compcert_parameters": [
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem"
+  ],
+  "unexpected_axioms": [],
+  "assumption_file_max_class": {
+    "RteTypes.v": "closed",
+    "RteFloat.v": "reals",
+    "RteSem.v": "reals",
+    "RteAlarms.v": "reals",
+    "RteGen.v": "closed",
+    "RteStmt.v": "closed",
+    "RteApi.v": "closed",
+    "RteSoundBase.v": "reals",
+    "RteSound.v": "reals",
+    "RteSoundStmt.v": "reals",
+    "RteMono.v": "reals",
+    "NegativeWitnesses.v": "reals",
+    "RteCompCertBridge.v": "reals_compcert"
+  },
+  "assumption_class_counts_by_file": {
+    "RteFloat.v": {
+      "closed": 4,
+      "reals": 6,
+      "reals_compcert": 0
+    },
+    "RteGen.v": {
+      "closed": 1,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "RteMono.v": {
+      "closed": 4,
+      "reals": 1,
+      "reals_compcert": 0
+    },
+    "RteCompCertBridge.v": {
+      "closed": 8,
+      "reals": 9,
+      "reals_compcert": 4
+    },
+    "NegativeWitnesses.v": {
+      "closed": 2,
+      "reals": 10,
+      "reals_compcert": 0
+    },
+    "RteSem.v": {
+      "closed": 0,
+      "reals": 2,
+      "reals_compcert": 0
+    },
+    "RteAlarms.v": {
+      "closed": 0,
+      "reals": 6,
+      "reals_compcert": 0
+    },
+    "RteSoundBase.v": {
+      "closed": 0,
+      "reals": 3,
+      "reals_compcert": 0
+    },
+    "RteSound.v": {
+      "closed": 0,
+      "reals": 9,
+      "reals_compcert": 0
+    },
+    "RteSoundStmt.v": {
+      "closed": 0,
+      "reals": 4,
+      "reals_compcert": 0
+    }
+  },
+  "closed_under_global_context_theorems": [
+    "RteFloat.zofb_qtrunc",
+    "RteFloat.f2i_bounds_exact",
+    "RteFloat.f2i_float_exact",
+    "RteFloat.zofb_range_exact",
+    "RteGen.rte_verified_no_crash",
+    "RteMono.rte_exp_mono",
+    "RteMono.rte_instr_mono",
+    "RteMono.rte_exp_trivial_subset",
+    "RteMono.rte_instr_trivial_subset",
+    "RteCompCertBridge.bridge_int_bounds",
+    "RteCompCertBridge.bridge_wrap_signed32",
+    "RteCompCertBridge.bridge_wrap_unsigned32",
+    "RteCompCertBridge.bridge_wrap_signed64",
+    "RteCompCertBridge.bridge_shift_count",
+    "RteCompCertBridge.bridge_sem_shl",
+    "RteCompCertBridge.bridge_valid_access_alloc",
+    "RteCompCertBridge.bridge_zero_length_no_access",
+    "NegativeWitnesses.refute_buggy_shift_trivial_zoverflow_crash",
+    "NegativeWitnesses.fixed_shift_trivial_zoverflow_crash_satisfies_spec"
+  ],
+  "stdlib_reals_only_theorems": [
+    "RteFloat.w32_exact_sum_below",
+    "RteFloat.w32_rounded_sum_overflows",
+    "RteFloat.w64_exact_sum_below",
+    "RteFloat.w64_rounded_sum_overflows",
+    "RteFloat.bf_to_Q_B2R",
+    "RteFloat.f2i_real_exact",
+    "RteSem.eval_fits",
+    "RteSem.eval_int_range",
+    "RteAlarms.div_pred_exact",
+    "RteAlarms.index_pred_exact",
+    "RteAlarms.shift_pred_exact",
+    "RteAlarms.overflow_pred_exact",
+    "RteAlarms.f2i_pred_exact",
+    "RteAlarms.f2i_pred_exact32",
+    "RteSoundBase.cfold_sound",
+    "RteSoundBase.pointer_alignment_sound",
+    "RteSoundBase.lval_assertion_sound",
+    "RteSound.unop_node_sound",
+    "RteSound.binop_node_sound",
+    "RteSound.cast_node_sound",
+    "RteSound.lval_read_sound",
+    "RteSound.rte_sound_mut",
+    "RteSound.rte_exp_sound",
+    "RteSound.rte_lval_sound",
+    "RteSound.rte_exp_sound_all",
+    "RteSound.rte_expr_sound",
+    "RteSoundStmt.rte_instr_sound",
+    "RteSoundStmt.annotate_sound",
+    "RteSoundStmt.annotate_land_ok",
+    "RteSoundStmt.land_eager_fails",
+    "RteMono.shift_invalid_alarm_false",
+    "RteCompCertBridge.bridge_add_int",
+    "RteCompCertBridge.bridge_add_int_overflow",
+    "RteCompCertBridge.bridge_div_defined",
+    "RteCompCertBridge.bridge_div_zero",
+    "RteCompCertBridge.bridge_div_min_m1",
+    "RteCompCertBridge.bridge_f2i_double",
+    "RteCompCertBridge.bridge_f2i_single",
+    "RteCompCertBridge.bridge_f2i_rounded_sum_undefined",
+    "RteCompCertBridge.bridge_f2i_big_undefined",
+    "NegativeWitnesses.refute_buggy_f2i_typedef_dst",
+    "NegativeWitnesses.fixed_f2i_typedef_dst_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_f2i_enum_dst",
+    "NegativeWitnesses.fixed_f2i_enum_dst_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_f2i_real_arith_pred",
+    "NegativeWitnesses.fixed_f2i_real_arith_pred_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_zero_length_var_unguarded",
+    "NegativeWitnesses.fixed_zero_length_var_unguarded_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_shift_trivial_false_invalid",
+    "NegativeWitnesses.fixed_shift_trivial_false_invalid_satisfies_spec"
+  ],
+  "stdlib_reals_and_compcert_theorems": [
+    "RteCompCertBridge.bridge_exec_guarded_div_zero",
+    "RteCompCertBridge.bridge_unguarded_div_zero_stuck",
+    "RteCompCertBridge.bridge_unguarded_f2i_stuck",
+    "RteCompCertBridge.bridge_guarded_f2i_runs"
+  ],
+  "theorem_count": 73,
+  "lemma_count": 192,
+  "total_proved_statements": 265,
+  "theorems_by_file": {
+    "RteTypes.v": 0,
+    "RteFloat.v": 10,
+    "RteSem.v": 2,
+    "RteAlarms.v": 6,
+    "RteGen.v": 1,
+    "RteStmt.v": 0,
+    "RteApi.v": 0,
+    "RteSoundBase.v": 3,
+    "RteSound.v": 9,
+    "RteSoundStmt.v": 4,
+    "RteMono.v": 5,
+    "RteCompCertBridge.v": 21,
+    "NegativeWitnesses.v": 12,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "RteTypes.v": 8,
+    "RteFloat.v": 9,
+    "RteSem.v": 10,
+    "RteAlarms.v": 6,
+    "RteGen.v": 0,
+    "RteStmt.v": 0,
+    "RteApi.v": 0,
+    "RteSoundBase.v": 47,
+    "RteSound.v": 57,
+    "RteSoundStmt.v": 8,
+    "RteMono.v": 39,
+    "RteCompCertBridge.v": 3,
+    "NegativeWitnesses.v": 5,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 6023,
+  "rocq_loc_by_file": {
+    "RteTypes.v": 522,
+    "RteFloat.v": 243,
+    "RteSem.v": 609,
+    "RteAlarms.v": 356,
+    "RteGen.v": 638,
+    "RteStmt.v": 182,
+    "RteApi.v": 90,
+    "RteSoundBase.v": 678,
+    "RteSound.v": 1210,
+    "RteSoundStmt.v": 319,
+    "RteMono.v": 396,
+    "RteCompCertBridge.v": 318,
+    "NegativeWitnesses.v": 177,
+    "Extract.v": 285
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "float_shim.ml": 361,
+    "float_shim_stubs.c": 125,
+    "extracted/rte_core_rocq.ml": 5934,
+    "extracted/rte_core_rocq.mli": 1429
+  },
+  "negative_witness_classes": {
+    "bug": "defect confirmed on live Frama-C by the differential probe",
+    "design": "design assumption or latent defect, proved on the model only, not shown reachable",
+    "precond": "documented precondition (guard of the source), total answer of the model",
+    "cand": "rejected candidate"
+  },
+  "negative_witness_count": 6,
+  "negative_witness_ids_by_class": {
+    "bug": [
+      "bug_f2i_enum_dst",
+      "bug_f2i_real_arith_pred",
+      "bug_f2i_typedef_dst",
+      "bug_shift_trivial_false_invalid",
+      "bug_shift_trivial_zoverflow_crash",
+      "bug_zero_length_var_unguarded"
+    ],
+    "design": [],
+    "precond": [],
+    "cand": []
+  },
+  "negative_witnesses": [
+    {
+      "id": "bug_f2i_typedef_dst",
+      "stem": "f2i_typedef_dst",
+      "classification": "bug",
+      "upstream_lines": "src/plugins/rte/rte.ml:357-359,src/plugins/rte/visit.ml:341-343",
+      "diff_report_id": "bug_f2i_typedef_dst",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_f2i_typedef_dst"
+      ],
+      "fixed_theorems": [
+        "fixed_f2i_typedef_dst_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_f2i_enum_dst",
+      "stem": "f2i_enum_dst",
+      "classification": "bug",
+      "upstream_lines": "src/plugins/rte/visit.ml:318-343,src/plugins/rte/rte.ml:359",
+      "diff_report_id": "bug_f2i_enum_dst",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_f2i_enum_dst"
+      ],
+      "fixed_theorems": [
+        "fixed_f2i_enum_dst_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_f2i_real_arith_pred",
+      "stem": "f2i_real_arith_pred",
+      "classification": "bug",
+      "upstream_lines": "src/kernel_services/ast_data/alarms.ml:591-606",
+      "diff_report_id": "bug_f2i_real_arith_pred",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_f2i_real_arith_pred"
+      ],
+      "fixed_theorems": [
+        "fixed_f2i_real_arith_pred_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_zero_length_var_unguarded",
+      "stem": "zero_length_var_unguarded",
+      "classification": "bug",
+      "upstream_lines": "src/plugins/rte/rte.ml:24-53",
+      "diff_report_id": "bug_zero_length_var_unguarded",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_zero_length_var_unguarded"
+      ],
+      "fixed_theorems": [
+        "fixed_zero_length_var_unguarded_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_shift_trivial_false_invalid",
+      "stem": "shift_trivial_false_invalid",
+      "classification": "bug",
+      "upstream_lines": "src/plugins/rte/rte.ml:309-314",
+      "diff_report_id": "bug_shift_trivial_false_invalid",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_shift_trivial_false_invalid"
+      ],
+      "fixed_theorems": [
+        "fixed_shift_trivial_false_invalid_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_shift_trivial_zoverflow_crash",
+      "stem": "shift_trivial_zoverflow_crash",
+      "classification": "bug",
+      "upstream_lines": "src/plugins/rte/rte.ml:309-314,src/libraries/stdlib/z.ml:43",
+      "diff_report_id": "bug_shift_trivial_zoverflow_crash",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_shift_trivial_zoverflow_crash"
+      ],
+      "fixed_theorems": [
+        "fixed_shift_trivial_zoverflow_crash_satisfies_spec"
+      ],
+      "companions": []
+    }
+  ],
+  "diff_report": {
+    "present": true,
+    "path": "../diff/diff_report.json",
+    "status": "passed",
+    "confirmed_live_ids": [
+      "bug_f2i_enum_dst",
+      "bug_f2i_real_arith_pred",
+      "bug_f2i_typedef_dst",
+      "bug_shift_trivial_false_invalid",
+      "bug_shift_trivial_zoverflow_crash",
+      "bug_zero_length_var_unguarded"
+    ]
+  },
+  "notes": [],
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_rte",
+    "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memdata,Memory,Events}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})",
+    "bridge_theorem_count": 21,
+    "bridge_lemma_count": 3,
+    "closed_count": 8,
+    "stdlib_reals_only_count": 9,
+    "stdlib_reals_and_compcert_count": 4,
+    "compcert_parameter_theorems": [
+      "RteCompCertBridge.bridge_exec_guarded_div_zero",
+      "RteCompCertBridge.bridge_unguarded_div_zero_stuck",
+      "RteCompCertBridge.bridge_unguarded_f2i_stuck",
+      "RteCompCertBridge.bridge_guarded_f2i_runs"
+    ],
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_files": [
+    "extracted/rte_core_rocq.ml",
+    "extracted/rte_core_rocq.mli",
+    "zarith_shim.ml",
+    "float_shim.ml",
+    "float_shim_stubs.c"
+  ]
+}

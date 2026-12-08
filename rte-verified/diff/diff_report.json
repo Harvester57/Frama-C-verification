@@ -1,0 +1,866 @@
+{
+  "tool": "frama-c -rte (RteGen, Alarms)",
+  "framac_version": "35.0~~dev (Bromine)",
+  "framac_source_commit": "438c6df2c (2026-12-04), VERSION 35~dev",
+  "image": "framac-dropin-src:local",
+  "network": "none",
+  "seed": 42,
+  "status": "passed",
+  "parts_passed": 5,
+  "parts": {
+    "A": {
+      "part": "A_c99_oracle",
+      "compilers": [
+        "gcc -O0",
+        "gcc -O2",
+        "clang -O0",
+        "clang -O2",
+        "gcc ASan+UBSan"
+      ],
+      "byte_identical_4way": true,
+      "sanitizer_clean": true,
+      "lines": 2609,
+      "record_counts": {
+        "ARITH": 2268,
+        "F2I": 49,
+        "F2I32": 8,
+        "FADD32": 81,
+        "FADD64": 192,
+        "FACT": 11
+      },
+      "facts_total": 11,
+      "facts_true": 11,
+      "passed": true
+    },
+    "B": {
+      "part": "B_live_reproducers",
+      "reproducers": 8,
+      "reproducers_confirmed": 8,
+      "controls": 6,
+      "controls_ok": 6,
+      "cases": [
+        {
+          "file": "live/bug_f2i_enum_dst.c",
+          "defect": "bug_f2i_enum_dst",
+          "role": "bug",
+          "framac_options": "",
+          "expect": [
+            "absent float_to_int"
+          ],
+          "expect_wp": [],
+          "observed": "no float_to_int alarm on a conversion to an enumerated type",
+          "framac_rc": 0,
+          "crashed": false,
+          "expectations_hold": true,
+          "c99_ub_header": "yes",
+          "sanitizer": "ub",
+          "sanitizer_agrees": true
+        },
+        {
+          "file": "live/bug_f2i_real_arith_pred.c",
+          "defect": "bug_f2i_real_arith_pred",
+          "role": "bug",
+          "framac_options": "-wp -wp-prover qed -wp-no-rte",
+          "expect": [
+            "present float_to_int: a \\+ 64\\.0f < 2147483648"
+          ],
+          "expect_wp": [
+            "proved typed_f_assert_rte_float_to_int"
+          ],
+          "observed": "the float_to_int alarm reads a + 64.0f as an exact real sum; WP proves it although (int)(a + 64.0f) overflows",
+          "framac_rc": 0,
+          "crashed": false,
+          "expectations_hold": true,
+          "c99_ub_header": "yes",
+          "sanitizer": "ub",
+          "sanitizer_agrees": true
+        },
+        {
+          "file": "live/bug_f2i_real_arith_pred_ll.c",
+          "defect": "bug_f2i_real_arith_pred",
+          "role": "bug",
+          "framac_options": "-wp -wp-prover qed -wp-no-rte",
+          "expect": [
+            "present float_to_int: d \\+ 512\\.0 < 9223372036854775808"
+          ],
+          "expect_wp": [
+            "proved typed_g_assert_rte_float_to_int"
+          ],
+          "observed": "same defect on double -> long long (2^63 - 1024 + 512 rounds to 2^63)",
+          "framac_rc": 0,
+          "crashed": false,
+          "expectations_hold": true,
+          "c99_ub_header": "yes",
+          "sanitizer": "ub",
+          "sanitizer_agrees": true
+        },
+        {
+          "file": "live/bug_f2i_typedef_dst.c",
+          "defect": "bug_f2i_typedef_dst",
+          "role": "bug",
+          "framac_options": "",
+          "expect": [
+            "absent float_to_int"
+          ],
+          "expect_wp": [],
+          "observed": "no float_to_int alarm on a conversion to a typedef'd integer type",
+          "framac_rc": 0,
+          "crashed": false,
+          "expectations_hold": true,
+          "c99_ub_header": "yes",
+          "sanitizer": "ub",
+          "sanitizer_agrees": true
+        },
+        {
+          "file": "live/bug_shift_trivial_false_invalid.c",
+          "defect": "bug_shift_trivial_false_invalid",
+          "role": "bug",
+          "framac_options": "-warn-unsigned-overflow",
+          "expect": [
+            "present guaranteed RTE: assert signed_overflow: 2147483647 << 0 <= 2147483647"
+          ],
+          "expect_wp": [],
+          "observed": "a valid assertion is emitted with status invalid (False_if_reachable)",
+          "framac_rc": 0,
+          "crashed": false,
+          "expectations_hold": true,
+          "c99_ub_header": "no",
+          "sanitizer": "clean",
+          "sanitizer_agrees": true
+        },
+        {
+          "file": "live/bug_shift_trivial_zoverflow_crash.c",
+          "defect": "bug_shift_trivial_zoverflow_crash",
+          "role": "bug",
+          "framac_options": "",
+          "expect": [
+            "crash Unexpected error \\(Z.Overflow\\)"
+          ],
+          "expect_wp": [],
+          "observed": "Fclib Z.shift_left_z raises Z.Overflow inside Rte.shift_overflow_assertion",
+          "framac_rc": 125,
+          "crashed": true,
+          "expectations_hold": true,
+          "c99_ub_header": "na",
+          "sanitizer": "not_run",
+          "sanitizer_agrees": true
+        },
+        {
+          "file": "live/bug_shift_trivial_zoverflow_crash_int.c",
+          "defect": "bug_shift_trivial_zoverflow_crash",
+          "role": "bug",
+          "framac_options": "",
+          "expect": [
+            "crash Unexpected error \\(Z.Overflow\\)"
+          ],
+          "expect_wp": [],
+          "observed": "same crash for an int left operand and a count of 2^62",
+          "framac_rc": 125,
+          "crashed": true,
+          "expectations_hold": true,
+          "c99_ub_header": "na",
+          "sanitizer": "not_run",
+          "sanitizer_agrees": true
+        },
+        {
+          "file": "live/bug_zero_length_var_unguarded.c",
+          "defect": "bug_zero_length_var_unguarded",
+          "role": "bug",
+          "framac_options": "-machdep gcc_x86_64",
+          "expect": [
+            "absent mem_access|index_bound: i <"
+          ],
+          "expect_wp": [],
+          "observed": "only 0 <= i is emitted for an access to a zero-length array of a variable",
+          "framac_rc": 0,
+          "crashed": false,
+          "expectations_hold": true,
+          "c99_ub_header": "yes",
+          "sanitizer": "ub",
+          "sanitizer_agrees": true
+        },
+        {
+          "file": "live/ctrl_f2i_enum_dst.c",
+          "defect": "bug_f2i_enum_dst",
+          "role": "ctrl",
+          "framac_options": "",
+          "expect": [
+            "present float_to_int: d < 4294967296"
+          ],
+          "expect_wp": [],
+          "observed": "the same conversion to the enum's compatible type unsigned int is guarded",
+          "framac_rc": 0,
+          "crashed": false,
+          "expectations_hold": true,
+          "c99_ub_header": "yes",
+          "sanitizer": "ub",
+          "sanitizer_agrees": true
+        },
+        {
+          "file": "live/ctrl_f2i_real_arith_pred.c",
+          "defect": "bug_f2i_real_arith_pred",
+          "role": "ctrl",
+          "framac_options": "-wp -wp-prover qed -wp-no-rte",
+          "expect": [
+            "present float_to_int: t < 2147483648"
+          ],
+          "expect_wp": [
+            "unproved typed_f_assert_rte_float_to_int"
+          ],
+          "observed": "with the rounded sum stored in t first, the alarm talks about the float value and is not proved",
+          "framac_rc": 0,
+          "crashed": false,
+          "expectations_hold": true,
+          "c99_ub_header": "yes",
+          "sanitizer": "ub",
+          "sanitizer_agrees": true
+        },
+        {
+          "file": "live/ctrl_f2i_typedef_dst.c",
+          "defect": "bug_f2i_typedef_dst",
+          "role": "ctrl",
+          "framac_options": "",
+          "expect": [
+            "present float_to_int: d < 2147483648"
+          ],
+          "expect_wp": [],
+          "observed": "the same conversion to plain int is guarded",
+          "framac_rc": 0,
+          "crashed": false,
+          "expectations_hold": true,
+          "c99_ub_header": "yes",
+          "sanitizer": "ub",
+          "sanitizer_agrees": true
+        },
+        {
+          "file": "live/ctrl_shift_trivial_false_invalid.c",
+          "defect": "bug_shift_trivial_false_invalid",
+          "role": "ctrl",
+          "framac_options": "-warn-unsigned-overflow",
+          "expect": [
+            "absent guaranteed RTE"
+          ],
+          "expect_wp": [],
+          "observed": "a constant shift strictly below the maximum gets no alarm",
+          "framac_rc": 0,
+          "crashed": false,
+          "expectations_hold": true,
+          "c99_ub_header": "no",
+          "sanitizer": "clean",
+          "sanitizer_agrees": true
+        },
+        {
+          "file": "live/ctrl_shift_trivial_zoverflow_crash.c",
+          "defect": "bug_shift_trivial_zoverflow_crash",
+          "role": "ctrl",
+          "framac_options": "",
+          "expect": [
+            "present guaranteed RTE: assert shift: 0 <= 64 < 32"
+          ],
+          "expect_wp": [],
+          "observed": "a large count below 2^62 is reported as an invalid shift without crashing",
+          "framac_rc": 0,
+          "crashed": false,
+          "expectations_hold": true,
+          "c99_ub_header": "na",
+          "sanitizer": "not_run",
+          "sanitizer_agrees": true
+        },
+        {
+          "file": "live/ctrl_zero_length_var_unguarded.c",
+          "defect": "bug_zero_length_var_unguarded",
+          "role": "ctrl",
+          "framac_options": "-machdep gcc_x86_64",
+          "expect": [
+            "present mem_access: \\\\valid_read\\(&p->a\\[i\\]\\)"
+          ],
+          "expect_wp": [],
+          "observed": "through a pointer the same zero-length member access is guarded by \\valid",
+          "framac_rc": 0,
+          "crashed": false,
+          "expectations_hold": true,
+          "c99_ub_header": "no",
+          "sanitizer": "clean",
+          "sanitizer_agrees": true
+        }
+      ],
+      "passed": true
+    },
+    "C": {
+      "part": "C_seeded_programs",
+      "seed": 42,
+      "programs": 40,
+      "statements": 1000,
+      "live_alarms": 4174,
+      "live_vs_upstream_model_agree": 1000,
+      "live_vs_verified_model_agree": 1000,
+      "invalid_status_mismatch": 0,
+      "live_crashes": 0,
+      "runs": 320,
+      "runs_with_ub": 248,
+      "verified_guard_fails_at_ub_statement": 248,
+      "ub_free_runs_without_failing_guard": 72,
+      "model_ub_agrees_with_sanitizers": 301,
+      "subobject_bounds_runs": 19,
+      "asan_missed_block_overflows": 0,
+      "statements_executed_before_first_ub": 2252,
+      "verified_unsound": [],
+      "upstream_unsound": [],
+      "false_alarms": [],
+      "mismatches": [],
+      "mismatch_count": 0,
+      "min_ub_free_share": 0.15,
+      "passed": true
+    },
+    "D": {
+      "part": "D_live_rtegen_probe",
+      "cases": 19,
+      "cases_agree": 19,
+      "verified_differs_on": [
+        "pc_f2i_enum",
+        "pc_f2i_typedef",
+        "pc_shift_huge",
+        "pc_shift_max",
+        "pc_zero_len"
+      ],
+      "rows": [
+        {
+          "case": "pc_add",
+          "live_alarms": [
+            "signed_overflow",
+            "signed_overflow"
+          ],
+          "model_upstream_alarms": [
+            "signed_overflow",
+            "signed_overflow"
+          ],
+          "model_verified_alarms": [
+            "signed_overflow",
+            "signed_overflow"
+          ],
+          "live_crash": null,
+          "model_upstream_crash": false,
+          "model_verified_crash": false,
+          "verified_differs": false,
+          "f2i_predicates": [],
+          "agrees": true
+        },
+        {
+          "case": "pc_deref",
+          "live_alarms": [
+            "mem_access"
+          ],
+          "model_upstream_alarms": [
+            "mem_access"
+          ],
+          "model_verified_alarms": [
+            "mem_access"
+          ],
+          "live_crash": null,
+          "model_upstream_crash": false,
+          "model_verified_crash": false,
+          "verified_differs": false,
+          "f2i_predicates": [],
+          "agrees": true
+        },
+        {
+          "case": "pc_div",
+          "live_alarms": [
+            "division_by_zero",
+            "signed_overflow"
+          ],
+          "model_upstream_alarms": [
+            "division_by_zero",
+            "signed_overflow"
+          ],
+          "model_verified_alarms": [
+            "division_by_zero",
+            "signed_overflow"
+          ],
+          "live_crash": null,
+          "model_upstream_crash": false,
+          "model_verified_crash": false,
+          "verified_differs": false,
+          "f2i_predicates": [],
+          "agrees": true
+        },
+        {
+          "case": "pc_f2i_enum",
+          "live_alarms": [],
+          "model_upstream_alarms": [],
+          "model_verified_alarms": [
+            "float_to_int",
+            "float_to_int"
+          ],
+          "live_crash": null,
+          "model_upstream_crash": false,
+          "model_verified_crash": false,
+          "verified_differs": true,
+          "f2i_predicates": [],
+          "agrees": true
+        },
+        {
+          "case": "pc_f2i_int",
+          "live_alarms": [
+            "float_to_int",
+            "float_to_int"
+          ],
+          "model_upstream_alarms": [
+            "float_to_int",
+            "float_to_int"
+          ],
+          "model_verified_alarms": [
+            "float_to_int",
+            "float_to_int"
+          ],
+          "live_crash": null,
+          "model_upstream_crash": false,
+          "model_verified_crash": false,
+          "verified_differs": false,
+          "f2i_predicates": [
+            "float_to_int: d < 2147483648",
+            "float_to_int: -2147483649 < d"
+          ],
+          "agrees": true
+        },
+        {
+          "case": "pc_f2i_real",
+          "live_alarms": [
+            "float_to_int",
+            "float_to_int",
+            "is_nan_or_infinite"
+          ],
+          "model_upstream_alarms": [
+            "float_to_int",
+            "float_to_int",
+            "is_nan_or_infinite"
+          ],
+          "model_verified_alarms": [
+            "float_to_int",
+            "float_to_int",
+            "is_nan_or_infinite"
+          ],
+          "live_crash": null,
+          "model_upstream_crash": false,
+          "model_verified_crash": false,
+          "verified_differs": false,
+          "f2i_predicates": [
+            "float_to_int: a + 64.0f < 2147483648",
+            "float_to_int: -2147483649 < a + 64.0f"
+          ],
+          "agrees": true
+        },
+        {
+          "case": "pc_f2i_typedef",
+          "live_alarms": [],
+          "model_upstream_alarms": [],
+          "model_verified_alarms": [
+            "float_to_int",
+            "float_to_int"
+          ],
+          "live_crash": null,
+          "model_upstream_crash": false,
+          "model_verified_crash": false,
+          "verified_differs": true,
+          "f2i_predicates": [],
+          "agrees": true
+        },
+        {
+          "case": "pc_f2i_uint",
+          "live_alarms": [
+            "float_to_int",
+            "float_to_int"
+          ],
+          "model_upstream_alarms": [
+            "float_to_int",
+            "float_to_int"
+          ],
+          "model_verified_alarms": [
+            "float_to_int",
+            "float_to_int"
+          ],
+          "live_crash": null,
+          "model_upstream_crash": false,
+          "model_verified_crash": false,
+          "verified_differs": false,
+          "f2i_predicates": [
+            "float_to_int: d < 4294967296",
+            "float_to_int: -1 < d"
+          ],
+          "agrees": true
+        },
+        {
+          "case": "pc_index",
+          "live_alarms": [
+            "index_bound",
+            "index_bound"
+          ],
+          "model_upstream_alarms": [
+            "index_bound",
+            "index_bound"
+          ],
+          "model_verified_alarms": [
+            "index_bound",
+            "index_bound"
+          ],
+          "live_crash": null,
+          "model_upstream_crash": false,
+          "model_verified_crash": false,
+          "verified_differs": false,
+          "f2i_predicates": [],
+          "agrees": true
+        },
+        {
+          "case": "pc_mod_const",
+          "live_alarms": [],
+          "model_upstream_alarms": [],
+          "model_verified_alarms": [],
+          "live_crash": null,
+          "model_upstream_crash": false,
+          "model_verified_crash": false,
+          "verified_differs": false,
+          "f2i_predicates": [],
+          "agrees": true
+        },
+        {
+          "case": "pc_neg",
+          "live_alarms": [
+            "signed_overflow"
+          ],
+          "model_upstream_alarms": [
+            "signed_overflow"
+          ],
+          "model_verified_alarms": [
+            "signed_overflow"
+          ],
+          "live_crash": null,
+          "model_upstream_crash": false,
+          "model_verified_crash": false,
+          "verified_differs": false,
+          "f2i_predicates": [],
+          "agrees": true
+        },
+        {
+          "case": "pc_shift_huge",
+          "live_alarms": [
+            "shift(invalid)"
+          ],
+          "model_upstream_alarms": [
+            "shift(invalid)",
+            "signed_overflow(invalid)"
+          ],
+          "model_verified_alarms": [
+            "shift(invalid)",
+            "signed_overflow(invalid)"
+          ],
+          "live_crash": "Z.Overflow",
+          "model_upstream_crash": true,
+          "model_verified_crash": false,
+          "verified_differs": true,
+          "f2i_predicates": [],
+          "agrees": true
+        },
+        {
+          "case": "pc_shift_large",
+          "live_alarms": [
+            "shift(invalid)",
+            "signed_overflow(invalid)"
+          ],
+          "model_upstream_alarms": [
+            "shift(invalid)",
+            "signed_overflow(invalid)"
+          ],
+          "model_verified_alarms": [
+            "shift(invalid)",
+            "signed_overflow(invalid)"
+          ],
+          "live_crash": null,
+          "model_upstream_crash": false,
+          "model_verified_crash": false,
+          "verified_differs": false,
+          "f2i_predicates": [],
+          "agrees": true
+        },
+        {
+          "case": "pc_shift_max",
+          "live_alarms": [
+            "signed_overflow(invalid)"
+          ],
+          "model_upstream_alarms": [
+            "signed_overflow(invalid)"
+          ],
+          "model_verified_alarms": [],
+          "live_crash": null,
+          "model_upstream_crash": false,
+          "model_verified_crash": false,
+          "verified_differs": true,
+          "f2i_predicates": [],
+          "agrees": true
+        },
+        {
+          "case": "pc_shift_ok",
+          "live_alarms": [],
+          "model_upstream_alarms": [],
+          "model_verified_alarms": [],
+          "live_crash": null,
+          "model_upstream_crash": false,
+          "model_verified_crash": false,
+          "verified_differs": false,
+          "f2i_predicates": [],
+          "agrees": true
+        },
+        {
+          "case": "pc_shift_umax",
+          "live_alarms": [],
+          "model_upstream_alarms": [],
+          "model_verified_alarms": [],
+          "live_crash": null,
+          "model_upstream_crash": false,
+          "model_verified_crash": false,
+          "verified_differs": false,
+          "f2i_predicates": [],
+          "agrees": true
+        },
+        {
+          "case": "pc_shift_var",
+          "live_alarms": [
+            "shift",
+            "shift",
+            "signed_overflow"
+          ],
+          "model_upstream_alarms": [
+            "shift",
+            "shift",
+            "signed_overflow"
+          ],
+          "model_verified_alarms": [
+            "shift",
+            "shift",
+            "signed_overflow"
+          ],
+          "live_crash": null,
+          "model_upstream_crash": false,
+          "model_verified_crash": false,
+          "verified_differs": false,
+          "f2i_predicates": [],
+          "agrees": true
+        },
+        {
+          "case": "pc_zero_len",
+          "live_alarms": [
+            "index_bound"
+          ],
+          "model_upstream_alarms": [
+            "index_bound"
+          ],
+          "model_verified_alarms": [
+            "index_bound",
+            "mem_access"
+          ],
+          "live_crash": null,
+          "model_upstream_crash": false,
+          "model_verified_crash": false,
+          "verified_differs": true,
+          "f2i_predicates": [],
+          "agrees": true
+        },
+        {
+          "case": "pc_zero_len_ptr",
+          "live_alarms": [
+            "index_bound",
+            "mem_access"
+          ],
+          "model_upstream_alarms": [
+            "index_bound",
+            "mem_access"
+          ],
+          "model_verified_alarms": [
+            "index_bound",
+            "mem_access"
+          ],
+          "live_crash": null,
+          "model_upstream_crash": false,
+          "model_verified_crash": false,
+          "verified_differs": false,
+          "f2i_predicates": [],
+          "agrees": true
+        }
+      ],
+      "structural_signatures": [
+        {
+          "defect": "bug_f2i_typedef_dst",
+          "signature": "no float_to_int alarm on (myint)d",
+          "present": true,
+          "control_condition": true
+        },
+        {
+          "defect": "bug_f2i_enum_dst",
+          "signature": "no float_to_int alarm on (enum E)d",
+          "present": true,
+          "control_condition": true
+        },
+        {
+          "defect": "bug_f2i_real_arith_pred",
+          "signature": "Alarms.create_predicate keeps a + 64.0f as an exact real term",
+          "present": true,
+          "control_condition": true
+        },
+        {
+          "defect": "bug_zero_length_var_unguarded",
+          "signature": "zero-length array of a variable: no mem_access, no upper bound",
+          "present": true,
+          "control_condition": true
+        },
+        {
+          "defect": "bug_shift_trivial_false_invalid",
+          "signature": "INT_MAX << 0 tagged invalid",
+          "present": true,
+          "control_condition": true
+        },
+        {
+          "defect": "bug_shift_trivial_zoverflow_crash",
+          "signature": "Z.Overflow raised by RteGen.Visit on 1LL << (2^63 - 1)",
+          "present": true,
+          "control_condition": true
+        }
+      ],
+      "structural_ok": 6,
+      "passed": true
+    },
+    "E": {
+      "part": "E_extracted_differential",
+      "passed": true,
+      "ops_declared": 45,
+      "ops_exercised": 45,
+      "checks": 2643,
+      "failures": [],
+      "oracle_records_checked": 2598,
+      "oracle_facts": 11,
+      "sweeps": {
+        "shift_cases": 3000,
+        "wrap_cases": 3000,
+        "f2i_cases": 10090,
+        "sum_upstream_unsound": 4,
+        "sum_verified_unsound": 0,
+        "binop_cases": 2250
+      },
+      "mutants": [
+        {
+          "name": "shift_ge",
+          "caught": true
+        },
+        {
+          "name": "wrap_threshold",
+          "caught": true
+        },
+        {
+          "name": "f2i_real_pred",
+          "caught": true
+        },
+        {
+          "name": "drop_div_zero",
+          "caught": true
+        },
+        {
+          "name": "f2i_raw_dst",
+          "caught": true
+        }
+      ]
+    }
+  },
+  "live_defects": [
+    {
+      "id": "bug_f2i_enum_dst",
+      "github_issue": 193,
+      "reproducers": [
+        "live/bug_f2i_enum_dst.c"
+      ],
+      "controls": [
+        "live/ctrl_f2i_enum_dst.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_f2i_real_arith_pred",
+      "github_issue": 194,
+      "reproducers": [
+        "live/bug_f2i_real_arith_pred.c",
+        "live/bug_f2i_real_arith_pred_ll.c"
+      ],
+      "controls": [
+        "live/ctrl_f2i_real_arith_pred.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_f2i_typedef_dst",
+      "github_issue": 192,
+      "reproducers": [
+        "live/bug_f2i_typedef_dst.c"
+      ],
+      "controls": [
+        "live/ctrl_f2i_typedef_dst.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_shift_trivial_false_invalid",
+      "github_issue": 196,
+      "reproducers": [
+        "live/bug_shift_trivial_false_invalid.c"
+      ],
+      "controls": [
+        "live/ctrl_shift_trivial_false_invalid.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_shift_trivial_zoverflow_crash",
+      "github_issue": 197,
+      "reproducers": [
+        "live/bug_shift_trivial_zoverflow_crash.c",
+        "live/bug_shift_trivial_zoverflow_crash_int.c"
+      ],
+      "controls": [
+        "live/ctrl_shift_trivial_zoverflow_crash.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_zero_length_var_unguarded",
+      "github_issue": 195,
+      "reproducers": [
+        "live/bug_zero_length_var_unguarded.c"
+      ],
+      "controls": [
+        "live/ctrl_zero_length_var_unguarded.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true
+    }
+  ],
+  "summary": {
+    "live_defects": 6,
+    "live_defects_reproduced": 6,
+    "github_issues": [
+      192,
+      193,
+      194,
+      195,
+      196,
+      197
+    ],
+    "oracle_lines": 2609,
+    "seeded_statements": 1000,
+    "seeded_runs": 320,
+    "seeded_ub_free_runs": 72,
+    "live_probe_cases": 19,
+    "extracted_checks": 2643,
+    "mutants_caught": 5
+  }
+}

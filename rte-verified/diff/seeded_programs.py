@@ -202,30 +202,41 @@ INT_CONSTS = [0, 1, 2, 3, 5, 7, 8, 15, 16, 31, 32, 63, 100, 255, 256, 1000, 6553
 FLOAT_CONSTS = [0.5, 1.0, 2.0, 3.25, 64.0, 1e10, 2147483520.0, 4294967296.0, 1e20]
 
 
+# Safe mode: constants, indices and operators that stay defined on the
+# SAFE_INPUTS profile, so that whole runs are UB-free and the
+# no-false-alarm comparison covers every statement of the run.
+SAFE_INT_CONSTS = [0, 1, 2, 3, 5, 7, 8]
+SAFE_FLOAT_CONSTS = [0.5, 1.0, 2.0, 3.25]
+SAFE_GA_INDICES = [0, 3, 4]
+
+
 class Gen:
-    def __init__(self, rnd: random.Random) -> None:
+    def __init__(self, rnd: random.Random, safe: bool = False) -> None:
         self.r = rnd
+        self.safe = safe
 
     # -- leaves -------------------------------------------------------------
     def const(self, t: str, nonzero: bool = False) -> E:
         r = self.r
         if t in ("int", "uint", "ll", "ull"):
             lo, hi = int_range(t)
-            vals = [v for v in INT_CONSTS if lo <= v <= hi and (v != 0 or not nonzero)]
-            if t in ("ll", "ull"):
+            pool = SAFE_INT_CONSTS if self.safe else INT_CONSTS
+            vals = [v for v in pool if lo <= v <= hi and (v != 0 or not nonzero)]
+            if t in ("ll", "ull") and not self.safe:
                 vals += [4294967296, 9223372036854775807]
-            if t in ("uint", "ull"):
+            if t in ("uint", "ull") and not self.safe:
                 vals += [hi]
             v = r.choice(vals)
             suffix = {"int": "", "uint": "U", "ll": "LL", "ull": "ULL"}[t]
             return E(f"{v}{suffix}", f"(EConst ({zml(v)}, {IK[t]}))", t, True)
+        fpool = SAFE_FLOAT_CONSTS if self.safe else FLOAT_CONSTS
         if t == "double":
-            x = r.choice(FLOAT_CONSTS)
+            x = r.choice(fpool)
             return E(
                 f"{float.hex(x)}", f"(EFConst64 (api_f64_of_bits {zml(f64_bits(x))}))", t, True
             )
         if t == "float":
-            x = f32_round(r.choice(FLOAT_CONSTS))
+            x = f32_round(r.choice(fpool))
             return E(
                 f"{float.hex(x)}f",
                 f"(EFConst32 (api_f32_of_bits {zml(f32_bits(x))}))",
@@ -237,6 +248,9 @@ class Gen:
     def index(self, depth: int, n: int) -> E:
         r = self.r
         k = r.random()
+        if self.safe:
+            v = r.randrange(0, n)
+            return E(str(v), f"(EConst ({zml(v)}, IInt))", "int", True)
         if k < 0.35:
             v = r.randrange(0, n + 1)
             return E(str(v), f"(EConst ({zml(v)}, IInt))", "int", True)
@@ -257,7 +271,16 @@ class Gen:
     def lval_read(self, depth: int, want: str | None) -> E:
         r = self.r
         choices = ["param", "param", "param", "ga", "gm", "gs_a", "gs_n", "gs_d", "deref", "pidx"]
+        if self.safe:
+            choices = ["param", "param", "param", "ga", "gm", "gs_a", "gs_n", "gs_d"]
         kind = r.choice(choices)
+        if kind == "ga" and self.safe:
+            v = r.choice(SAFE_GA_INDICES)
+            return E(
+                f"ga[{v}]",
+                f"(ELval (LV (LVar {global_var('ga')}, OIndex ((EConst ({zml(v)}, IInt)), ONo))))",
+                "int",
+            )
         if kind == "param":
             cands = [(n, t) for n, t in PARAMS if want is None or t == want]
             if not cands:
@@ -334,12 +357,14 @@ class Gen:
         op = r.choice(
             ["arith", "arith", "arith", "div", "shift", "bit", "cmp", "neg", "cast", "cast", "f2i"]
         )
+        if self.safe and op == "neg":
+            op = "cmp"
         if op == "arith":
             a = self.expr(depth - 1, want)
             b = self.expr(depth - 1, r.choice([a.t, want or a.t]), allow_const=not a.const)
             t = usual(a.t, b.t)
             a, b = self.cast(a, t), self.cast(b, t)
-            o = r.choice(["+", "-", "*"])
+            o = r.choice(["+", "*"] if self.safe else ["+", "-", "*"])
             mlo = {"+": "PlusA", "-": "MinusA", "*": "Mult"}[o]
             return E(f"({a.c} {o} {b.c})", f"(EBinOp ({mlo}, {a.ml}, {b.ml}, {ml_typ(t)}))", t)
         if op == "div":
@@ -347,7 +372,7 @@ class Gen:
             b = self.expr(depth - 1, a.t, allow_const=not a.const)
             t = usual(a.t, b.t)
             a, b = self.cast(a, t), self.cast(b, t)
-            if b.const:
+            if b.const or self.safe:
                 b = self.const(t, nonzero=True)
             o = "%" if (not is_float(t) and r.random() < 0.5) else "/"
             mlo = "Mod" if o == "%" else "Div"
@@ -357,6 +382,9 @@ class Gen:
             if is_float(a.t):
                 a = self.cast(a, "int")
             b = self.expr(depth - 1, r.choice(["int", "uint", "uchar"]), allow_const=not a.const)
+            if self.safe:
+                c = r.randrange(0, 4)
+                b = E(str(c), f"(EConst ({zml(c)}, IInt))", "int", True)
             if is_float(b.t):
                 b = self.cast(b, "int")
             ta, tb = promote(a.t), promote(b.t)
@@ -490,12 +518,16 @@ def gen_inputs(r: random.Random, extreme: float) -> dict[str, object]:
 def make_program(r: random.Random, idx: int, nstmts: int) -> Program:
     flags = ["default", "warn", "trivial"][idx % 3]
     p = Program(f"prog{idx:02d}", flags)
-    g = Gen(r)
-    # every fourth program is short, so that whole runs can be UB-free
-    for _ in range(nstmts if idx % 4 != 3 else max(1, nstmts // 5)):
-        e = g.expr(r.choice([1, 2, 2, 3]), r.choice([None, None, "int", "double", "ll"]), False)
+    # every fourth program is generated in safe mode: its runs on the
+    # safe input profile are UB-free end to end
+    safe = idx % 4 == 3
+    g = Gen(r, safe)
+    for _ in range(nstmts):
+        depth = 1 if safe else r.choice([1, 2, 2, 3])
+        e = g.expr(depth, r.choice([None, None, "int", "double", "ll"]), False)
         p.stmts.append((e.t, e.c, e.ml))
-    p.runs = [gen_inputs(r, x) for x in (-1.0, -1.0, 0.0, 0.0, 0.02, 0.05, 0.1, 0.3)]
+    profile = (-1.0, -1.0, -1.0, -1.0, 0.0, 0.05, 0.1, 0.3) if safe else (-1.0, -1.0, 0.0, 0.0, 0.02, 0.05, 0.1, 0.3)
+    p.runs = [gen_inputs(r, x) for x in profile]
     return p
 
 

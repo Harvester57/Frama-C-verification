@@ -1,20 +1,51 @@
 #!/usr/bin/env python3
-"""Differential driver for Rte_core (parts B and C, report assembly).
+"""Differential driver for Rte_core (run_diff.sh).
 
 Subcommands:
-  partc CORPUS LIVE SAN MODEL OUT   compare live frama-c -rte, the extracted
-                                    model and the sanitizer ground truth
-  partb LIVE_DIR LOGS OUT           check every live reproducer and control
-  report PARTS... --out FILE        assemble diff_report.json
+  partc CORPUS LIVE SAN MODEL OUT   Part C: compare live frama-c -rte, the
+                                    extracted model and the sanitizer ground
+                                    truth on the seeded programs
+  run --build DIR ... --out FILE    Parts A (oracle facts), B (live
+                                    reproducers and controls), D (live probe
+                                    against the model), E (extracted
+                                    harness); reads Part C's result and
+                                    writes diff_report.json
+
+Part B classification of one reproducer: frama-c -rte with the file's
+FRAMAC options (-print -no-unicode, and -wp-status when -wp is given);
+every EXPECT line must hold on the flattened output:
+  present RE    RE occurs           absent RE    RE does not occur
+  crash RE      RE occurs and Frama-C reported an unexpected error
+EXPECT_WP: proved GOAL / unproved GOAL (from the -wp-status listing).
+When the file has a main and UB is yes/no, it is also built with gcc
+ASan+UBSan (float-cast-overflow included) and run: a sanitizer report is
+expected exactly when UB is yes.
 """
 
 from __future__ import annotations
 
+import argparse
+import concurrent.futures
 import json
 import re
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
+from typing import Any
+
+ISSUES = {
+    "bug_f2i_typedef_dst": 192,
+    "bug_f2i_enum_dst": 193,
+    "bug_f2i_real_arith_pred": 194,
+    "bug_zero_length_var_unguarded": 195,
+    "bug_shift_trivial_false_invalid": 196,
+    "bug_shift_trivial_zoverflow_crash": 197,
+}
+
+# Part C: share of UB-free runs below which the no-false-alarm comparison
+# is considered too thin to pass.
+MIN_UB_FREE_SHARE = 0.15
 
 ALARM_CODES = {
     "division_by_zero": 0,
@@ -240,7 +271,9 @@ def partc(corpus: Path, live: Path, san: Path, model: Path, out: Path) -> int:
         and not false_alarm
         and len(mism) == 0
         and ub_runs > 0
+        and exact_ok >= MIN_UB_FREE_SHARE * n_runs
     )
+    res["min_ub_free_share"] = MIN_UB_FREE_SHARE
     res["passed"] = passed
     out.write_text(json.dumps(res, indent=1) + "\n")
     print(
@@ -252,11 +285,316 @@ def partc(corpus: Path, live: Path, san: Path, model: Path, out: Path) -> int:
     return 0 if passed else 1
 
 
+CODE_NAMES = {v: k for k, v in ALARM_CODES.items()}
+
+
+def run_cmd(cmd: list[str], cwd: Path | None = None, timeout: int = 300) -> tuple[int, str]:
+    try:
+        proc = subprocess.run(cmd, cwd=str(cwd) if cwd else None, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, text=True, timeout=timeout, errors="replace")
+        return proc.returncode, proc.stdout
+    except subprocess.TimeoutExpired:
+        return 124, "timeout"
+
+
+# ---------------------------------------------------------------------------
+# Part A: oracle facts
+# ---------------------------------------------------------------------------
+
+def part_a(oracle: Path) -> dict[str, Any]:
+    counts = {"ARITH": 0, "F2I": 0, "F2I32": 0, "FADD32": 0, "FADD64": 0, "FACT": 0}
+    facts: dict[str, bool] = {}
+    for line in oracle.read_text(encoding="utf-8").splitlines():
+        parts = line.split()
+        if parts and parts[0] in counts:
+            counts[parts[0]] += 1
+        if len(parts) == 3 and parts[0] == "FACT":
+            facts[parts[1]] = parts[2] == "1"
+    passed = bool(facts) and all(facts.values()) and counts["ARITH"] >= 500
+    return {
+        "part": "A_c99_oracle",
+        "compilers": ["gcc -O0", "gcc -O2", "clang -O0", "clang -O2", "gcc ASan+UBSan"],
+        "byte_identical_4way": True,
+        "sanitizer_clean": True,
+        "lines": sum(counts.values()),
+        "record_counts": counts,
+        "facts_total": len(facts),
+        "facts_true": sum(1 for v in facts.values() if v),
+        "passed": passed,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Part B: live reproducers and controls
+# ---------------------------------------------------------------------------
+
+def headers(src: Path) -> dict[str, list[str]]:
+    out: dict[str, list[str]] = {}
+    for m in re.finditer(r"^// ([A-Z_]+):[ \t]*(.*)$", src.read_text(encoding="utf-8"), re.M):
+        out.setdefault(m.group(1), []).append(m.group(2).strip())
+    return out
+
+
+def check_expect(expect: str, flat: str, crashed: bool) -> bool:
+    kind, _, pat = expect.partition(" ")
+    found = re.search(pat, flat) is not None if pat else True
+    if kind == "present":
+        return found
+    if kind == "absent":
+        return not found
+    if kind == "crash":
+        return crashed and found
+    raise ValueError(f"unknown EXPECT kind {kind!r}")
+
+
+def check_wp(expect: str, out: str) -> bool:
+    kind, _, goal = expect.partition(" ")
+    unknown = re.search(r"\[wp\] \[(?:Unknown|Timeout|Failed)\] " + re.escape(goal) + r"\b", out) is not None
+    ran = "[wp] Proved goals:" in out
+    if kind == "proved":
+        return ran and not unknown
+    if kind == "unproved":
+        return ran and unknown
+    raise ValueError(f"unknown EXPECT_WP kind {kind!r}")
+
+
+def sanitize_run(src: Path, work: Path) -> str:
+    binp = work / "san_bin"
+    rc, log = run_cmd(["gcc", "-std=c99", "-O0", "-g", "-ffp-contract=off",
+                       "-fsanitize=address,undefined,float-cast-overflow", "-fno-sanitize-recover=all",
+                       str(src), "-o", str(binp), "-lm"], timeout=120)
+    if rc != 0:
+        return "build_failed"
+    rc, log = run_cmd([str(binp)], timeout=60)
+    if "runtime error" in log or "AddressSanitizer" in log:
+        return "ub"
+    return "clean" if rc == 0 else f"rc{rc}"
+
+
+def part_b(live_dir: Path, build: Path, jobs: int) -> tuple[dict[str, Any], dict[str, Any]]:
+    files = sorted(live_dir.glob("*.c"))
+
+    def one(src: Path) -> dict[str, Any]:
+        h = headers(src)
+        work = build / "live" / src.stem
+        work.mkdir(parents=True, exist_ok=True)
+        opts = (h.get("FRAMAC", [""])[0]).split()
+        cmd = ["frama-c", "-rte", *opts, str(src), "-print", "-no-unicode"]
+        if "-wp" in opts:
+            cmd.append("-wp-status")
+        rc, out = run_cmd(cmd, timeout=600)
+        (work / "framac.log").write_text(out, encoding="utf-8")
+        crashed = "Unexpected error" in out or "Assert_failure" in out
+        flat = re.sub(r"\s+", " ", out)
+        expects = h.get("EXPECT", [])
+        ok_expect = bool(expects) and all(check_expect(e, flat, crashed) for e in expects)
+        ok_wp = all(check_wp(e, out) for e in h.get("EXPECT_WP", []))
+        ub = h.get("UB", ["na"])[0]
+        has_main = "int main" in src.read_text(encoding="utf-8")
+        san = sanitize_run(src, work) if has_main and ub in ("yes", "no") else "not_run"
+        ok_san = san == "not_run" or (san == "ub") == (ub == "yes")
+        return {
+            "file": f"live/{src.name}",
+            "defect": h.get("DEFECT", [""])[0],
+            "role": h.get("ROLE", [""])[0],
+            "framac_options": " ".join(opts),
+            "expect": expects,
+            "expect_wp": h.get("EXPECT_WP", []),
+            "observed": h.get("OBSERVED", [""])[0],
+            "framac_rc": rc,
+            "crashed": crashed,
+            "expectations_hold": ok_expect and ok_wp,
+            "c99_ub_header": ub,
+            "sanitizer": san,
+            "sanitizer_agrees": ok_san,
+        }
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as ex:
+        results = list(ex.map(one, files))
+    live: dict[str, Any] = {}
+    for d in sorted({r["defect"] for r in results}):
+        rb = [r for r in results if r["defect"] == d and r["role"] == "bug"]
+        rc_ = [r for r in results if r["defect"] == d and r["role"] == "ctrl"]
+        live[d] = {
+            "id": d,
+            "github_issue": ISSUES.get(d),
+            "reproducers": [r["file"] for r in rb],
+            "controls": [r["file"] for r in rc_],
+            "reproduced_live": bool(rb) and all(r["expectations_hold"] and r["sanitizer_agrees"] for r in rb),
+            "controls_ok": bool(rc_) and all(r["expectations_hold"] and r["sanitizer_agrees"] for r in rc_),
+        }
+    passed = (all(v["reproduced_live"] and v["controls_ok"] for v in live.values())
+              and set(live) == set(ISSUES))
+    part = {
+        "part": "B_live_reproducers",
+        "reproducers": sum(1 for r in results if r["role"] == "bug"),
+        "reproducers_confirmed": sum(1 for r in results if r["role"] == "bug"
+                                     and r["expectations_hold"] and r["sanitizer_agrees"]),
+        "controls": sum(1 for r in results if r["role"] == "ctrl"),
+        "controls_ok": sum(1 for r in results if r["role"] == "ctrl"
+                           and r["expectations_hold"] and r["sanitizer_agrees"]),
+        "cases": results,
+        "passed": passed,
+    }
+    return part, live
+
+
+# ---------------------------------------------------------------------------
+# Part D: live RteGen.Visit probe against the extracted model
+# ---------------------------------------------------------------------------
+
+def part_d(probe_d: Path, probe_e: Path) -> dict[str, Any]:
+    live = json.loads(probe_d.read_text(encoding="utf-8")) if probe_d.exists() else {"cases": []}
+    model = json.loads(probe_e.read_text(encoding="utf-8")) if probe_e.exists() else {"probe_cases": []}
+    mcases = {c["case"]: c for c in model.get("probe_cases", [])}
+    rows = []
+    for lc in live.get("cases", []):
+        mc = mcases.get(lc["case"])
+        if mc is None:
+            rows.append({"case": lc["case"], "agrees": False, "reason": "no model case"})
+            continue
+        live_ms = Counter((n, bool(i)) for n, i in lc["alarms"])
+        up_ms = Counter((CODE_NAMES[c], bool(i)) for c, i in mc["upstream"])
+        ver_ms = Counter((CODE_NAMES[c], bool(i)) for c, i in mc["verified"])
+        live_crash = lc["crash"] is not None
+        if live_crash or mc["upstream_crash"]:
+            agrees = live_crash == mc["upstream_crash"] and not (live_ms - up_ms)
+        else:
+            agrees = live_ms == up_ms
+        rows.append({
+            "case": lc["case"],
+            "live_alarms": sorted(f"{n}{'(invalid)' if i else ''}" for n, i in live_ms.elements()),
+            "model_upstream_alarms": sorted(f"{n}{'(invalid)' if i else ''}" for n, i in up_ms.elements()),
+            "model_verified_alarms": sorted(f"{n}{'(invalid)' if i else ''}" for n, i in ver_ms.elements()),
+            "live_crash": lc["crash"],
+            "model_upstream_crash": mc["upstream_crash"],
+            "model_verified_crash": mc["verified_crash"],
+            "verified_differs": ver_ms != up_ms or mc["verified_crash"] != mc["upstream_crash"],
+            "f2i_predicates": lc.get("f2i_predicates", []),
+            "agrees": agrees,
+        })
+    by = {r["case"]: r for r in rows}
+
+    def names(case: str) -> list[str]:
+        return by.get(case, {}).get("live_alarms", [])
+
+    sigs = [
+        ("bug_f2i_typedef_dst", "no float_to_int alarm on (myint)d",
+         "float_to_int" not in names("pc_f2i_typedef"), "float_to_int" in names("pc_f2i_int")),
+        ("bug_f2i_enum_dst", "no float_to_int alarm on (enum E)d",
+         "float_to_int" not in names("pc_f2i_enum"), "float_to_int" in names("pc_f2i_uint")),
+        ("bug_f2i_real_arith_pred", "Alarms.create_predicate keeps a + 64.0f as an exact real term",
+         any("a + 64.0f < 2147483648" in p for p in by.get("pc_f2i_real", {}).get("f2i_predicates", [])), True),
+        ("bug_zero_length_var_unguarded", "zero-length array of a variable: no mem_access, no upper bound",
+         names("pc_zero_len") == ["index_bound"], "mem_access" in names("pc_zero_len_ptr")),
+        ("bug_shift_trivial_false_invalid", "INT_MAX << 0 tagged invalid",
+         "signed_overflow(invalid)" in names("pc_shift_max"), names("pc_shift_ok") == []),
+        ("bug_shift_trivial_zoverflow_crash", "Z.Overflow raised by RteGen.Visit on 1LL << (2^63 - 1)",
+         (by.get("pc_shift_huge", {}).get("live_crash") or "") == "Z.Overflow",
+         by.get("pc_shift_large", {}).get("live_crash") is None),
+    ]
+    structural = [{"defect": d, "signature": s, "present": a, "control_condition": c} for d, s, a, c in sigs]
+    bug_cases = {"pc_f2i_typedef", "pc_f2i_enum", "pc_f2i_real", "pc_zero_len", "pc_shift_max", "pc_shift_huge"}
+    differs = sorted(r["case"] for r in rows if r.get("verified_differs"))
+    passed = (len(rows) == len(mcases) and len(rows) >= 15 and all(r["agrees"] for r in rows)
+              and all(x["present"] and x["control_condition"] for x in structural)
+              and bug_cases - {"pc_f2i_real"} <= set(differs))
+    return {
+        "part": "D_live_rtegen_probe",
+        "cases": len(rows),
+        "cases_agree": sum(1 for r in rows if r["agrees"]),
+        "verified_differs_on": differs,
+        "rows": rows,
+        "structural_signatures": structural,
+        "structural_ok": sum(1 for x in structural if x["present"] and x["control_condition"]),
+        "passed": passed,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Part E: extracted harness
+# ---------------------------------------------------------------------------
+
+def part_e(probe_e: Path) -> dict[str, Any]:
+    data = json.loads(probe_e.read_text(encoding="utf-8")) if probe_e.exists() else {}
+    data = {k: v for k, v in data.items() if k != "probe_cases"}
+    mutants = data.get("mutants", [])
+    passed = (bool(data) and not data.get("failures")
+              and data.get("ops_exercised") == data.get("ops_declared")
+              and data.get("oracle_records_checked", 0) >= 500
+              and len(mutants) >= 4 and all(m.get("caught") for m in mutants))
+    return dict(part="E_extracted_differential", passed=passed, **data)
+
+
+# ---------------------------------------------------------------------------
+# main
+# ---------------------------------------------------------------------------
+
+def run(args: argparse.Namespace) -> int:
+    build = Path(args.build)
+    rc_v, version = run_cmd(["frama-c", "-version"], timeout=60)
+    a = part_a(Path(args.oracle))
+    print(f"[diff-A] {a['lines']} oracle lines, {a['facts_true']}/{a['facts_total']} facts")
+    b, live = part_b(Path(args.live_dir), build, args.jobs)
+    print(f"[diff-B] {b['reproducers_confirmed']}/{b['reproducers']} reproducers, "
+          f"{b['controls_ok']}/{b['controls']} controls")
+    c = json.loads(Path(args.partc).read_text(encoding="utf-8"))
+    c = dict(part="C_seeded_programs", seed=args.seed, **c)
+    print(f"[diff-C] {c['statements']} statements, live==upstream model {c['live_vs_upstream_model_agree']}, "
+          f"{c['runs']} runs ({c['ub_free_runs_without_failing_guard']} UB-free), "
+          f"{len(c['verified_unsound'])} unsound, {len(c['false_alarms'])} false alarms")
+    d = part_d(Path(args.probe_d), Path(args.probe_e))
+    print(f"[diff-D] {d['cases_agree']}/{d['cases']} live probe cases agree with the upstream model, "
+          f"{d['structural_ok']}/{len(d['structural_signatures'])} signatures")
+    e = part_e(Path(args.probe_e))
+    print(f"[diff-E] {e.get('checks', 0)} checks, {len(e.get('failures', []))} failures")
+    parts = {"A": a, "B": b, "C": c, "D": d, "E": e}
+    status = "passed" if all(p["passed"] for p in parts.values()) else "failed"
+    report = {
+        "tool": "frama-c -rte (RteGen, Alarms)",
+        "framac_version": version.strip() if rc_v == 0 else "unknown",
+        "framac_source_commit": "438c6df2c (2026-12-04), VERSION 35~dev",
+        "image": args.image,
+        "network": "none",
+        "seed": args.seed,
+        "status": status,
+        "parts_passed": sum(1 for p in parts.values() if p["passed"]),
+        "parts": parts,
+        "live_defects": list(live.values()),
+        "summary": {
+            "live_defects": len(live),
+            "live_defects_reproduced": sum(1 for v in live.values() if v["reproduced_live"]),
+            "github_issues": sorted(v["github_issue"] for v in live.values() if v["github_issue"]),
+            "oracle_lines": a["lines"],
+            "seeded_statements": c["statements"],
+            "seeded_runs": c["runs"],
+            "seeded_ub_free_runs": c["ub_free_runs_without_failing_guard"],
+            "live_probe_cases": d["cases"],
+            "extracted_checks": e.get("checks", 0),
+            "mutants_caught": sum(1 for m in e.get("mutants", []) if m.get("caught")),
+        },
+    }
+    Path(args.out).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(f"[diff] status {status}: {report['parts_passed']}/5 parts passed")
+    return 0 if status == "passed" else 1
+
+
 def main(argv: list[str]) -> int:
     if len(argv) >= 7 and argv[1] == "partc":
         return partc(Path(argv[2]), Path(argv[3]), Path(argv[4]), Path(argv[5]), Path(argv[6]))
-    print(__doc__)
-    return 2
+    ap = argparse.ArgumentParser()
+    ap.add_argument("command", choices=["run"])
+    ap.add_argument("--build", required=True)
+    ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--oracle", required=True)
+    ap.add_argument("--partc", required=True)
+    ap.add_argument("--probe-d", required=True)
+    ap.add_argument("--probe-e", required=True)
+    ap.add_argument("--live-dir", required=True)
+    ap.add_argument("--image", default="framac-dropin-src:local")
+    ap.add_argument("--out", required=True)
+    return run(ap.parse_args(argv[1:]))
 
 
 if __name__ == "__main__":

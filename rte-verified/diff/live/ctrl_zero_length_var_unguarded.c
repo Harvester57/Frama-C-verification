@@ -2,7 +2,7 @@
 // ROLE: ctrl
 // FRAMAC: -machdep gcc_x86_64
 // UB: no
-// EXPECT: present mem_access: \valid_read\(&p->a\[i\]\)
+// EXPECT: present mem_access: \\valid_read\(&p->a\[i\]\)
 // OBSERVED: through a pointer the same zero-length member access is guarded by \valid
 #include <stdio.h>
 #include <stdlib.h>
