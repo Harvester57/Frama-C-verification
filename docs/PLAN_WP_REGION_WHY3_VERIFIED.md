@@ -37,7 +37,7 @@ Out of scope: `cfloat.mlw` and the Qed simplifiers (Stage 32, issues
 
 ## 3. Live Defects Refuted and Reproduced
 
-Subagents S1-S3 audited the sources read-only; S4 reproduced every
+Subagents S1-S3 audited the sources read-only; S4 tested every
 candidate offline with a control and a gcc / clang runtime witness.
 
 | Issue | Defect id | Class | Component |

@@ -26,8 +26,14 @@ theorems). The only axioms that may appear are the four Stdlib.Reals
 axioms (`ClassicalDedekindReals.sig_not_dec`,
 `ClassicalDedekindReals.sig_forall_dec`,
 `FunctionalExtensionality.functional_extensionality_dep`,
-`Classical_Prop.classic`); they are reached only by the `cmath` model
-(`WrwWhy3Coll.cmath_explog_model`, which uses `Rexp` / `ln` / `Rpower`).
+`Classical_Prop.classic`). Gate 3 sorts the theorems into three classes:
+`closed` (no axiom; 99 theorems), `reals` (the four axioms only;
+`WrwWhy3Coll.cmath_explog_model`, which uses `Rexp` / `ln` / `Rpower`,
+and `WrwCompCertBridge.bridge_separated_store`, which reaches them
+through CompCert's `Memory` lemmas) and `reals_compcert` (the four
+axioms plus the CompCert parameters `Events.external_functions_sem` /
+`Events.inline_assembly_sem`; no theorem falls in it). The other eight
+bridge theorems are closed.
 No custom axiom, no `Admitted`, no top-level `Variable` / `Hypothesis`
 (three `Section` variables are discharged at `End`).
 

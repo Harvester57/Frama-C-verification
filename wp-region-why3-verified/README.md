@@ -24,7 +24,7 @@ the trusted base is [TCB_AUDIT.md](./TCB_AUDIT.md).
 - Region / WP memory models: soundness of unification-based region
   separation (`WrwPointsTo.exec_sound`, `separation_sound`,
   `WrwRegion.region_fixed_sound`) and of `included` / `separated`
-  (`WrwRegion.included_fixed_spec`); 8 live defects.
+  (`WrwRegion.included_fixed_spec`); 9 live defects.
 - Alias: soundness of the may-alias relation
   (`WrwAlias.alias_fixed_sound`); 6 live defects.
 - 101 theorems, 0 `Admitted`, 0 custom axioms; 36 extracted operations.
