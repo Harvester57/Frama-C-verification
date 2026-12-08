@@ -1,0 +1,969 @@
+{
+  "assumptions_checked": 212,
+  "closed_count": 203,
+  "reals_count": 4,
+  "reals_compcert_count": 5,
+  "unexpected_axioms": [],
+  "class_counts_by_file": {
+    "SpBase.v": {
+      "closed": 11,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "SpAorai.v": {
+      "closed": 24,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "SpAoraiProof.v": {
+      "closed": 5,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "SpInstantiate.v": {
+      "closed": 14,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "SpAcslImporter.v": {
+      "closed": 9,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "SpInoutCallgraph.v": {
+      "closed": 21,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "SpLoopAnalysis.v": {
+      "closed": 11,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "SpNontermMisc.v": {
+      "closed": 19,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "NegativeWitnesses.v": {
+      "closed": 72,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "SpecializedPluginsApi.v": {
+      "closed": 14,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "SpecializedPluginsCompCertBridge.v": {
+      "closed": 3,
+      "reals": 4,
+      "reals_compcert": 5
+    }
+  },
+  "per_theorem": {
+    "SpBase.bmem_copy_in_range": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpBase.bmem_copy_outside": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpBase.bmem_set_in_range": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpBase.bmem_set_outside": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpBase.eval_rel_sym": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpBase.eval_rel_neg": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpBase.b3_not_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpBase.b3_and_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpBase.b3_or_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpBase.eval_expr_noninterference": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpBase.dg_reach_contains_roots": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAorai.b3_of_bool_refines": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAorai.b3_and_comm": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAorai.b3_and_assoc": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAorai.b3_or_comm": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAorai.b3_or_assoc": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAorai.b3_not_involutive": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAorai.b3_demorgan_and": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAorai.b3_demorgan_or": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAorai.aorai_swap_rel_equiv": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAorai.aorai_contradict_rel_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAorai.aorai_init_eval_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAorai.aorai_init_eval_crossable_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAorai.aorai_included_range_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAorai.aorai_merge_range_sound_l": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAorai.aorai_merge_range_sound_r": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAorai.aorai_merge_range_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAorai.aorai_compose_range_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAorai.aorai_join_range_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAorai.aorai_exit_loops_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAorai.aorai_exit_loops_complete": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAorai.aorai_post_guard_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAorai.aorai_loop_inv_label_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAorai.aorai_default_trans_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAorai.aorai_parse_sub_left_eval": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAoraiProof.aorai_positive_call_ret_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAoraiProof.aorai_simplify_clauses_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAoraiProof.aorai_simplify_cond_equiv": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAoraiProof.aorai_instrumentation_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAoraiProof.aorai_spec_off_trace_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInstantiate.instantiate_memmove_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInstantiate.instantiate_memcpy_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInstantiate.sp10_memmove_upstream_unsound_witness": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInstantiate.sp10_upstream_post_derives_false_elem": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInstantiate.instantiate_memset_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInstantiate.sp11_memset_upstream_unsound_witnesses": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInstantiate.instantiate_memcmp_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInstantiate.sp12_memcmp_upstream_unsound_witnesses": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInstantiate.instantiate_calloc_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInstantiate.instantiate_alloc_never_allocable_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInstantiate.sp13_calloc_and_allocable_upstream_unsound_witnesses": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInstantiate.instantiate_no_user_hijack_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInstantiate.instantiate_type_guard_total": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInstantiate.sp14_upstream_hijack_and_crash_witnesses": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAcslImporter.acsl_importer_unroll_for_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAcslImporter.sp15_unroll_for_upstream_diverges_witness": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAcslImporter.acsl_importer_scope_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAcslImporter.sp16_scope_upstream_unsound_witnesses": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAcslImporter.acsl_importer_funspec_label_wf": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAcslImporter.acsl_importer_merge_total": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAcslImporter.acsl_importer_include_terminates": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAcslImporter.acsl_importer_no_silent_drop": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpAcslImporter.sp17_funspec_include_markup_upstream_witnesses": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInoutCallgraph.inout_nonterm_subcall_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInoutCallgraph.inout_nonterm_subcall_upstream_unsound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInoutCallgraph.inout_volatile_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInoutCallgraph.inout_add_out_upstream_unsound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInoutCallgraph.inout_compound_init_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInoutCallgraph.inout_compound_init_upstream_unsound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInoutCallgraph.inout_derefs_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInoutCallgraph.inout_derefs_upstream_unsound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInoutCallgraph.inout_asm_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInoutCallgraph.inout_over_inputs_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInoutCallgraph.inout_under_outputs_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInoutCallgraph.dg_reach_iff": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInoutCallgraph.cg_subgraph_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInoutCallgraph.cg_subgraph_upstream_unsound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInoutCallgraph.cg_service_roots_total": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInoutCallgraph.cg_service_roots_upstream_unsound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInoutCallgraph.cg_uncalled_leaf_exact": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInoutCallgraph.cg_prune_uncalled_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInoutCallgraph.cg_prune_uncalled_upstream_unsound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInoutCallgraph.cg_nb_calls_exact": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpInoutCallgraph.cg_nb_calls_upstream_unsound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpLoopAnalysis.wrap_int_in_range": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpLoopAnalysis.wrap_int_id": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpLoopAnalysis.loop_not_cond_exact": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpLoopAnalysis.loop_not_cond_upstream_unsound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpLoopAnalysis.loop_store_and_wrap_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpLoopAnalysis.loop_store_and_wrap_upstream_unsound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpLoopAnalysis.verified_loop_bound_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpLoopAnalysis.verified_loop_bound_diverges_none": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpLoopAnalysis.loop_bound_upstream_unsound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpLoopAnalysis.verified_region_terminates": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpLoopAnalysis.region_compile_preds_upstream_diverges": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpNontermMisc.dg_reach_closed": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpNontermMisc.dg_reach_complete": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpNontermMisc.dg_reach_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpNontermMisc.nonterm_dead_code_monotonic": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpNontermMisc.nonterm_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpNontermMisc.sp28_witness_goto_and_dead_code": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpNontermMisc.sp29_witness_spec_rec_ub_exit": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpNontermMisc.volatile_hook_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpNontermMisc.sp30_witness_lpath_conflation": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpNontermMisc.sp31_witness_init_const_bitfield_stub": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpNontermMisc.security_slicing_noninterference": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpNontermMisc.security_slicing_secret_disjoint_noninterference": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpNontermMisc.security_slicing_top_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpNontermMisc.sp32_witness_addr_and_inctrl": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpNontermMisc.sp33_witness_pdg_top": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpNontermMisc.constant_propagation_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpNontermMisc.sp34_witness_volatile_fold": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpNontermMisc.sp35_witness_float_prec_and_inf": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpNontermMisc.sp36_witness_ub_heap_zst": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_aorai_swap_rel": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_aorai_swap_rel_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_aorai_simplify_clauses": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_aorai_simplify_clauses_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_aorai_positive_call_ret": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_aorai_positive_call_ret_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_aorai_init_eval": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_aorai_init_eval_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_aorai_included_range": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_aorai_included_range_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_aorai_nested_loop_exit": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_aorai_nested_loop_exit_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_aorai_post_and_loop_label": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_aorai_post_and_loop_label_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_aorai_other_and_sub_assoc": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_aorai_other_and_sub_assoc_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_aorai_spec_off_and_assigns": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_aorai_spec_off_and_assigns_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_inst_memmove_old": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_inst_memmove_old_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_inst_memset_align_and_bits": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_inst_memset_align_and_bits_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_inst_memcmp_pad_float": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_inst_memcmp_pad_float_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_inst_calloc_and_allocable": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_inst_calloc_and_allocable_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_inst_user_hijack_and_types": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_inst_user_hijack_and_types_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_acsl_unroll_for_continue": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_acsl_unroll_for_continue_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_acsl_label_and_tu_scope": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_acsl_label_and_tu_scope_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_acsl_funspec_and_include": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_acsl_funspec_and_include_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_inout_nonterm_subcall": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_inout_nonterm_subcall_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_inout_compound_init": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_inout_compound_init_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_inout_volatile_sure_out": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_inout_volatile_sure_out_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_inout_derefs_and_asm": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_inout_derefs_and_asm_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_cg_subgraph_and_roots": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_cg_subgraph_and_roots_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_cg_pruning_and_nb_calls": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_cg_pruning_and_nb_calls_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_loop_not_cond": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_loop_not_cond_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_loop_store_and_wraparound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_loop_store_and_wraparound_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_loop_bound_offset_and_dowhile": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_loop_bound_offset_and_dowhile_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_loop_region_unreach_hang": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_loop_region_unreach_hang_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_nonterm_goto_and_dead_code": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_nonterm_goto_and_dead_code_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_nonterm_spec_rec_and_ub": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_nonterm_spec_rec_and_ub_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_volatile_lpath_conflation": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_volatile_lpath_conflation_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_volatile_init_const_and_stubs": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_volatile_init_const_and_stubs_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_sec_addr_and_inctrl": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_sec_addr_and_inctrl_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_sec_pdg_top_and_cli": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_sec_pdg_top_and_cli_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_cp_volatile_fold": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_cp_volatile_fold_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_cp_float_prec_and_inf": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_cp_float_prec_and_inf_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_cp_ub_heap_and_zst": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_cp_ub_heap_and_zst_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpecializedPluginsApi.api_aorai_b3_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpecializedPluginsApi.api_aorai_guard_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpecializedPluginsApi.api_aorai_init_range_loop_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpecializedPluginsApi.api_aorai_instrumentation_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpecializedPluginsApi.api_instantiate_mem_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpecializedPluginsApi.api_instantiate_alloc_guard_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpecializedPluginsApi.api_acsl_importer_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpecializedPluginsApi.api_inout_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpecializedPluginsApi.api_callgraph_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpecializedPluginsApi.api_loop_analysis_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpecializedPluginsApi.api_nonterm_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpecializedPluginsApi.api_volatile_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpecializedPluginsApi.api_security_slicing_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpecializedPluginsApi.api_constant_propagation_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpecializedPluginsCompCertBridge.compcert_aorai_cond_simplify_preserves_eval": {
+      "class": "reals",
+      "axioms": [
+        "ClassicalDedekindReals.sig_forall_dec",
+        "ClassicalDedekindReals.sig_not_dec",
+        "Classical_Prop.classic",
+        "FunctionalExtensionality.functional_extensionality_dep"
+      ]
+    },
+    "SpecializedPluginsCompCertBridge.compcert_aorai_trace_preservation": {
+      "class": "reals_compcert",
+      "axioms": [
+        "ClassicalDedekindReals.sig_forall_dec",
+        "ClassicalDedekindReals.sig_not_dec",
+        "Classical_Prop.classic",
+        "Events.external_functions_sem",
+        "Events.inline_assembly_sem",
+        "FunctionalExtensionality.functional_extensionality_dep"
+      ]
+    },
+    "SpecializedPluginsCompCertBridge.compcert_mem_store_disjoint_load": {
+      "class": "reals",
+      "axioms": [
+        "ClassicalDedekindReals.sig_forall_dec",
+        "ClassicalDedekindReals.sig_not_dec",
+        "Classical_Prop.classic",
+        "FunctionalExtensionality.functional_extensionality_dep"
+      ]
+    },
+    "SpecializedPluginsCompCertBridge.compcert_instantiate_memmove_refinement": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpecializedPluginsCompCertBridge.compcert_instantiate_memset_refinement": {
+      "class": "closed",
+      "axioms": []
+    },
+    "SpecializedPluginsCompCertBridge.compcert_instantiate_memcmp_float_witness": {
+      "class": "reals",
+      "axioms": [
+        "ClassicalDedekindReals.sig_forall_dec",
+        "ClassicalDedekindReals.sig_not_dec",
+        "Classical_Prop.classic",
+        "FunctionalExtensionality.functional_extensionality_dep"
+      ]
+    },
+    "SpecializedPluginsCompCertBridge.compcert_inout_noninterference": {
+      "class": "reals_compcert",
+      "axioms": [
+        "ClassicalDedekindReals.sig_forall_dec",
+        "ClassicalDedekindReals.sig_not_dec",
+        "Classical_Prop.classic",
+        "Events.external_functions_sem",
+        "Events.inline_assembly_sem",
+        "FunctionalExtensionality.functional_extensionality_dep"
+      ]
+    },
+    "SpecializedPluginsCompCertBridge.compcert_cp_preserves_exec": {
+      "class": "reals_compcert",
+      "axioms": [
+        "ClassicalDedekindReals.sig_forall_dec",
+        "ClassicalDedekindReals.sig_not_dec",
+        "Classical_Prop.classic",
+        "Events.external_functions_sem",
+        "Events.inline_assembly_sem",
+        "FunctionalExtensionality.functional_extensionality_dep"
+      ]
+    },
+    "SpecializedPluginsCompCertBridge.compcert_cp_verified_set_preserves_exec": {
+      "class": "reals_compcert",
+      "axioms": [
+        "ClassicalDedekindReals.sig_forall_dec",
+        "ClassicalDedekindReals.sig_not_dec",
+        "Classical_Prop.classic",
+        "Events.external_functions_sem",
+        "Events.inline_assembly_sem",
+        "FunctionalExtensionality.functional_extensionality_dep"
+      ]
+    },
+    "SpecializedPluginsCompCertBridge.compcert_nonterm_terminating_no_fp": {
+      "class": "reals_compcert",
+      "axioms": [
+        "ClassicalDedekindReals.sig_forall_dec",
+        "ClassicalDedekindReals.sig_not_dec",
+        "Classical_Prop.classic",
+        "Events.external_functions_sem",
+        "Events.inline_assembly_sem",
+        "FunctionalExtensionality.functional_extensionality_dep"
+      ]
+    },
+    "SpecializedPluginsCompCertBridge.compcert_loop_int_wraparound": {
+      "class": "reals",
+      "axioms": [
+        "ClassicalDedekindReals.sig_forall_dec",
+        "ClassicalDedekindReals.sig_not_dec",
+        "Classical_Prop.classic",
+        "FunctionalExtensionality.functional_extensionality_dep"
+      ]
+    },
+    "SpecializedPluginsCompCertBridge.compcert_int64_and_byte_wraparound": {
+      "class": "closed",
+      "axioms": []
+    }
+  }
+}
