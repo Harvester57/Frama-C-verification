@@ -359,43 +359,118 @@ Definition shift_in_bounds (md : machdep) (ko : ikind) (b : Z) : bool :=
 Definition is_zero_const (e : expr) : bool :=
   match e with EConst 0 _ => true | _ => false end.
 
+(** Upstream [kinteger64 ~kind:k]: truncation to the bit width of [k]
+    ([truncateInteger64], cil.ml:2443); unlike [conv_ik] it does not
+    normalize [_Bool] (8 bits, unsigned). *)
+Definition kint_up (md : machdep) (k : ikind) (i : Z) : expr :=
+  EConst (wrap_bits (ik_bits md k) (ik_signed md k) i) k.
+
+Definition is_zero_e (e : expr) : bool := match e with EConst v _ => v =? 0 | _ => false end.
+Definition is_one_e (e : expr) : bool := match e with EConst v _ => v =? 1 | _ => false end.
+Definition is_const_e (e : expr) : bool := match e with EConst _ _ => true | _ => false end.
+
+(** Both operands constant with the same kind ([when ik1 = ik2]). *)
+Definition same_kind_consts (e1 e2 : expr) : option (Z * Z) :=
+  match e1, e2 with
+  | EConst a ka, EConst b kb => if ikind_eqb ka kb then Some (a, b) else None
+  | _, _ => None
+  end.
+
+Definition both_consts (e1 e2 : expr) : option (Z * Z) :=
+  match e1, e2 with EConst a _, EConst b _ => Some (a, b) | _, _ => None end.
+
+(** Comparisons convert both constants to their usual arithmetic
+    conversion first ([convertInts], cil.ml:3909-3926). *)
+Definition cmp_consts (md : machdep) (e1 e2 : expr) : option (Z * Z) :=
+  match e1, e2 with
+  | EConst a ka, EConst b kb =>
+      let kc := arith_conv_upstream md ka kb in
+      Some (wrap_bits (ik_bits md kc) (ik_signed md kc) a, wrap_bits (ik_bits md kc) (ik_signed md kc) b)
+  | _, _ => None
+  end.
+
+(** Shifts check the count against the width of the (folded) left operand
+    ([bitsSizeOf (typeOf e1')]). *)
+Definition shift_consts (e1 e2 : expr) : option (Z * ikind * Z) :=
+  match e1, e2 with EConst a ka, EConst b _ => Some (a, ka, b) | _, _ => None end.
+
+(** [Div] also folds constants of different kinds with the same size. *)
+Definition div_consts (md : machdep) (e1 e2 : expr) : option (Z * Z) :=
+  match e1, e2 with
+  | EConst a ka, EConst b kb =>
+      if ikind_eqb ka kb || (ik_size md ka =? ik_size md kb) then Some (a, b) else None
+  | _, _ => None
+  end.
+
+(** Faithful model of [Cil.constFoldBinOp] (cil.ml:3836-3949) on integer
+    operands, rule by rule in the upstream match order: folded results go
+    through [kinteger64] (truncation); absorbing and identity rules return an
+    operand unchanged; [LAnd] / [LOr] return an operand unchanged when the
+    other one is a nonzero constant (cil.ml:3940-3949). *)
 Definition fold_bin_upstream (md : machdep) (op : binop) (e1 e2 : expr) (ko k : ikind) : expr :=
-  match op, e1, e2 with
-  (* cil.ml:3847-3853: [PlusA] / [MinusA] / [Mult] on two constants *)
-  | OAdd, EConst a _, EConst b _ => kint md k (a + b)
-  | OSub, EConst a _, EConst b _ => kint md k (a - b)
-  | OMul, EConst a _, EConst b _ => kint md k (a * b)
-  (* cil.ml:3854-3861: absorbing [Mult] rules *)
-  | OMul, EConst 0 _, _ => e1
-  | OMul, _, EConst 0 _ => e2
-  (* cil.ml:3862-3880: [Div] / [Mod], only [Division_by_zero] refused *)
-  | ODiv, EConst a _, EConst b _ => if b =? 0 then EBin op e1 e2 ko k else kint md k (Z.quot a b)
-  | OMod, EConst a _, EConst b _ => if b =? 0 then EBin op e1 e2 ko k else kint md k (Z.rem a b)
-  (* cil.ml:3881-3884: absorbing [BAnd] *)
-  | OBAnd, EConst a _, EConst b _ => kint md k (Z.land a b)
-  | OBAnd, EConst 0 _, _ => e1
-  | OBAnd, _, EConst 0 _ => e2
-  | OBOr, EConst a _, EConst b _ => kint md k (Z.lor a b)
-  | OBXor, EConst a _, EConst b _ => kint md k (Z.lxor a b)
-  (* cil.ml:3891-3897: [Shiftlt] folded when the count is in bounds, the
-     result truncated; [0 << e] is [0] *)
-  | OShl, EConst a _, EConst b _ =>
-      if shift_in_bounds md ko b then kint md k (a * 2 ^ b) else EBin op e1 e2 ko k
-  | OShl, EConst 0 _, _ => e1
-  | OShr, EConst a _, EConst b _ =>
-      if shift_in_bounds md ko b then kint md k (Z.shiftr a b) else EBin op e1 e2 ko k
-  | OShr, EConst 0 _, _ => e1
-  | OEq, EConst a _, EConst b _ => EConst (bool_z (a =? b)) k
-  | ONe, EConst a _, EConst b _ => EConst (bool_z (negb (a =? b))) k
-  | OLt, EConst a _, EConst b _ => EConst (bool_z (a <? b)) k
-  | OGt, EConst a _, EConst b _ => EConst (bool_z (b <? a)) k
-  | OLe, EConst a _, EConst b _ => EConst (bool_z (a <=? b)) k
-  | OGe, EConst a _, EConst b _ => EConst (bool_z (b <=? a)) k
-  | OLAnd, EConst a _, EConst b _ => EConst (bool_z (negb (a =? 0) && negb (b =? 0))) k
-  | OLAnd, EConst 0 _, _ => EConst 0 k
-  | OLOr, EConst a _, EConst b _ => EConst (bool_z (negb (a =? 0) || negb (b =? 0))) k
-  | OLOr, EConst a _, _ => if a =? 0 then e2 else EConst 1 k
-  | _, _, _ => EBin op e1 e2 ko k
+  let keep := EBin op e1 e2 ko k in
+  match op with
+  | OAdd =>
+      if is_zero_e e1 then e2 else if is_zero_e e2 then e1 else
+      match same_kind_consts e1 e2 with Some (a, b) => kint_up md k (a + b) | None => keep end
+  | OSub =>
+      if is_zero_e e2 then e1 else
+      match same_kind_consts e1 e2 with Some (a, b) => kint_up md k (a - b) | None => keep end
+  | OMul =>
+      match same_kind_consts e1 e2 with
+      | Some (a, b) => kint_up md k (a * b)
+      | None =>
+          if is_zero_e e1 then e1 else if is_one_e e1 then e2
+          else if is_zero_e e2 then e2 else if is_one_e e2 then e1 else keep
+      end
+  | ODiv =>
+      match div_consts md e1 e2 with
+      | Some (a, b) => if b =? 0 then keep else kint_up md k (Z.quot a b)
+      | None => if is_one_e e2 then e1 else keep
+      end
+  | OMod =>
+      match same_kind_consts e1 e2 with
+      | Some (a, b) => if b =? 0 then keep else kint_up md k (Z.rem a b)
+      | None => keep
+      end
+  | OBAnd =>
+      match same_kind_consts e1 e2 with
+      | Some (a, b) => kint_up md k (Z.land a b)
+      | None => if is_zero_e e1 then e1 else if is_zero_e e2 then e2 else keep
+      end
+  | OBOr =>
+      match same_kind_consts e1 e2 with
+      | Some (a, b) => kint_up md k (Z.lor a b)
+      | None => if is_zero_e e1 then e2 else if is_zero_e e2 then e1 else keep
+      end
+  | OBXor =>
+      match same_kind_consts e1 e2 with Some (a, b) => kint_up md k (Z.lxor a b) | None => keep end
+  | OShl =>
+      match shift_consts e1 e2 with
+      | Some (a, ka, b) =>
+          if shift_in_bounds md ka b then kint_up md k (a * 2 ^ b)
+          else if is_zero_e e1 then e1 else if is_zero_e e2 then e1 else keep
+      | None => if is_zero_e e1 then e1 else if is_zero_e e2 then e1 else keep
+      end
+  | OShr =>
+      match shift_consts e1 e2 with
+      | Some (a, ka, b) =>
+          if shift_in_bounds md ka b then kint_up md k (Z.shiftr a b)
+          else if is_zero_e e1 then e1 else if is_zero_e e2 then e1 else keep
+      | None => if is_zero_e e1 then e1 else if is_zero_e e2 then e1 else keep
+      end
+  | OEq => match cmp_consts md e1 e2 with Some (a, b) => EConst (bool_z (a =? b)) IInt | None => keep end
+  | ONe => match cmp_consts md e1 e2 with Some (a, b) => EConst (bool_z (negb (a =? b))) IInt | None => keep end
+  | OLt => match cmp_consts md e1 e2 with Some (a, b) => EConst (bool_z (a <? b)) IInt | None => keep end
+  | OGt => match cmp_consts md e1 e2 with Some (a, b) => EConst (bool_z (b <? a)) IInt | None => keep end
+  | OLe => match cmp_consts md e1 e2 with Some (a, b) => EConst (bool_z (a <=? b)) IInt | None => keep end
+  | OGe => match cmp_consts md e1 e2 with Some (a, b) => EConst (bool_z (b <=? a)) IInt | None => keep end
+  | OLAnd =>
+      if is_zero_e e1 || is_zero_e e2 then EConst 0 IInt
+      else if is_const_e e1 then e2 else if is_const_e e2 then e1 else keep
+  | OLOr =>
+      if is_zero_e e1 then e2 else if is_zero_e e2 then e1
+      else if is_const_e e1 || is_const_e e2 then EConst 1 IInt else keep
   end.
 
 Fixpoint const_fold_upstream (md : machdep) (e : expr) : expr :=
@@ -405,16 +480,16 @@ Fixpoint const_fold_upstream (md : machdep) (e : expr) : expr :=
       let e1' := const_fold_upstream md e1 in
       match op, e1' with
       (* cil.ml:3690-3693: [Neg] through [kinteger64] *)
-      | ONeg, EConst v _ => kint md k (- v)
-      | OBNot, EConst v _ => kint md k (Z.lnot v)
-      | OLNot, EConst v _ => EConst (bool_z (v =? 0)) k
+      | ONeg, EConst v _ => kint_up md k (- v)
+      | OBNot, EConst v _ => kint_up md k (Z.lnot v)
+      | OLNot, EConst v _ => EConst (bool_z (v =? 0)) IInt
       | _, _ => EUn op e1' k
       end
   | EBin op e1 e2 ko k =>
       fold_bin_upstream md op (const_fold_upstream md e1) (const_fold_upstream md e2) ko k
   | ECast k e1 =>
       match const_fold_upstream md e1 with
-      | EConst v _ => kint md k v
+      | EConst v _ => kint_up md k v
       | e1' => ECast k e1'
       end
   | ECond c a b k =>
@@ -431,3 +506,54 @@ Theorem upstream_agrees_in_range : forall rho,
   eval x86_64 rho (const_fold_upstream x86_64 (EBin OAdd (EConst 40 IInt) (EConst 2 IInt) IInt IInt)) = Some 42 /\
   eval x86_64 rho (const_fold x86_64 (EBin OAdd (EConst 40 IInt) (EConst 2 IInt) IInt IInt)) = Some 42.
 Proof. intros rho; split; reflexivity. Qed.
+
+(* ========================================================================= *)
+(* Condition expressions in constant contexts (Cabs2cil.doCondExp)            *)
+(* ========================================================================= *)
+
+(** [!], [&&], [||] over integer constants (C99 6.5.3.3p5, 6.5.13, 6.5.14). *)
+Inductive cexp : Type :=
+  | CLit (v : Z)
+  | CNot (c : cexp)
+  | CAnd (a b : cexp)
+  | COr (a b : cexp).
+
+Fixpoint cval (c : cexp) : Z :=
+  match c with
+  | CLit v => v
+  | CNot a => bool_z (cval a =? 0)
+  | CAnd a b => if cval a =? 0 then 0 else bool_z (negb (cval b =? 0))
+  | COr a b => if negb (cval a =? 0) then 1 else bool_z (negb (cval b =? 0))
+  end.
+
+(** Verified elaboration: every such expression is an integer constant
+    expression (C99 6.6p6) with value [cval]. *)
+Definition cond_const (c : cexp) : option Z := Some (cval c).
+
+(** Shape of the upstream [condExpRes]: a folded [Const], a pure expression
+    not folded yet ([CEExp (empty, e)]), or a result compiled with a
+    temporary ([CEAnd] / [CEOr] / [CENot] of those). *)
+Inductive cshape : Type := SConst (v : Z) | SPure | STemp.
+
+(** Upstream: [!e] builds [UnOp (LNot, e)] without folding it (SPure);
+    [simplify_binop] only short-circuits a [Const] left operand, otherwise
+    it keeps [CEAnd] / [CEOr] ([use_logical_operators] is off). *)
+Fixpoint cshape_upstream (c : cexp) : cshape :=
+  match c with
+  | CLit v => SConst v
+  | CNot a => match cshape_upstream a with STemp => STemp | _ => SPure end
+  | CAnd a b =>
+      match cshape_upstream a with
+      | SConst v => if v =? 0 then SConst v else cshape_upstream b
+      | _ => STemp
+      end
+  | COr a b =>
+      match cshape_upstream a with
+      | SConst v => if v =? 0 then cshape_upstream b else SConst v
+      | _ => STemp
+      end
+  end.
+
+(** A constant context rejects a result that needs a temporary. *)
+Definition cond_const_upstream (c : cexp) : option Z :=
+  match cshape_upstream c with STemp => None | _ => Some (cval c) end.

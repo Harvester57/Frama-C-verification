@@ -300,14 +300,50 @@ val fold_bin : machdep -> binop -> expr -> expr -> ikind -> ikind -> expr
 
 val const_fold : machdep -> expr -> expr
 
-val kint : machdep -> ikind -> Zarith_shim.z -> expr
-
 val shift_in_bounds : machdep -> ikind -> Zarith_shim.z -> bool
+
+val kint_up : machdep -> ikind -> Zarith_shim.z -> expr
+
+val is_zero_e : expr -> bool
+
+val is_one_e : expr -> bool
+
+val is_const_e : expr -> bool
+
+val same_kind_consts : expr -> expr -> (Zarith_shim.z * Zarith_shim.z) option
+
+val cmp_consts :
+  machdep -> expr -> expr -> (Zarith_shim.z * Zarith_shim.z) option
+
+val shift_consts :
+  expr -> expr -> ((Zarith_shim.z * ikind) * Zarith_shim.z) option
+
+val div_consts :
+  machdep -> expr -> expr -> (Zarith_shim.z * Zarith_shim.z) option
 
 val fold_bin_upstream :
   machdep -> binop -> expr -> expr -> ikind -> ikind -> expr
 
 val const_fold_upstream : machdep -> expr -> expr
+
+type cexp =
+| CLit of Zarith_shim.z
+| CNot of cexp
+| CAnd of cexp * cexp
+| COr of cexp * cexp
+
+val cval : cexp -> Zarith_shim.z
+
+val cond_const : cexp -> Zarith_shim.z option
+
+type cshape =
+| SConst of Zarith_shim.z
+| SPure
+| STemp
+
+val cshape_upstream : cexp -> cshape
+
+val cond_const_upstream : cexp -> Zarith_shim.z option
 
 type spec_float =
 | S754_zero of bool
@@ -945,6 +981,19 @@ val member_bytes : fdesc -> Zarith_shim.z
 
 val union_size : bool -> Zarith_shim.z -> fdesc list -> Zarith_shim.z
 
+val place_upstream :
+  bool -> Zarith_shim.z -> fdesc -> Zarith_shim.z * Zarith_shim.z
+
+val layout_from_upstream :
+  bool -> Zarith_shim.z -> fdesc list -> (Zarith_shim.z * Zarith_shim.z)
+  list * Zarith_shim.z
+
+val struct_size_upstream :
+  bool -> Zarith_shim.z -> fdesc list -> Zarith_shim.z
+
+val field_offsets_upstream :
+  bool -> fdesc list -> (Zarith_shim.z * Zarith_shim.z) list
+
 type otype =
 | OScalar
 | OArr of int * otype
@@ -1154,3 +1203,16 @@ val api_sizeof_array :
 val api_sizeof_array_upstream :
   Zarith_shim.z -> bool -> bool -> Zarith_shim.z -> (Zarith_shim.z * int)
   option
+
+val api_cond_const : cexp -> Zarith_shim.z option
+
+val api_cond_const_upstream : cexp -> Zarith_shim.z option
+
+val api_struct_size_upstream :
+  bool -> Zarith_shim.z ->
+  (((Zarith_shim.z * Zarith_shim.z) * Zarith_shim.z) * Zarith_shim.z) list ->
+  Zarith_shim.z
+
+val api_field_offsets_upstream :
+  bool -> (((Zarith_shim.z * Zarith_shim.z) * Zarith_shim.z) * Zarith_shim.z)
+  list -> (Zarith_shim.z * Zarith_shim.z) list

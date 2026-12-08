@@ -288,7 +288,7 @@ Proof.
     simpl in Hok. pose proof (bitalign_cases sz) as Hs.
     set (s := bitalignof_intsize sz) in *.
     assert (Es : 8 * (s / 8) = s) by (destruct Hs as [E|[E|E]]; rewrite E; reflexivity).
-    rewrite Es.
+    rewrite Es, ?Z.ltb_irrefl, ?andb_false_l.
     destruct (Z.eqb_spec w 0) as [->|Hw].
     + simpl. destruct (zle 0 0); [|lia]. rewrite Z.add_0_r. symmetry. apply align_up_align. lia.
     + destruct (zle w 0); [lia|].

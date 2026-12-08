@@ -1,6 +1,6 @@
 (** * CilLayout: composite, bit-field and array layout
 
-    Model of [Cil.bitsSizeOf], [Cil.bitsOffset], [Cil.alignOf_int] and the
+    Model of [Cil.bitsSizeOf], [Cil.bitsOffset], [Cil.bytesAlignOf] and the
     struct / union layout of [cil.ml] (System V gcc rules, as configured by
     the [gcc_x86_64] and [gcc_x86_32] machdeps), at the level of field
     descriptors: each field carries the size and alignment of its type (a
@@ -66,7 +66,13 @@ Definition fd_wf (f : fdesc) : Prop :=
 Definition eff_align (packed : bool) (f : fdesc) : Z :=
   Z.max (if packed then 1 else fd_align f) (fd_alignas f).
 
-(** Bit offset and width of a member placed at bit [cur]. *)
+(** Bit offset and width of a member placed at bit [cur].  An unpacked
+    bit-field stays at [cur] when it fits in one aligned storage unit of its
+    type or, when the type is less aligned than it is wide (x86_32
+    [long long]: 4-aligned, 8 wide), when it spans no more alignment units
+    than the type has (gcc, measured with [gcc -m32]); a packed one is placed
+    at the next bit; a zero-width one pads to the alignment of its type even
+    in a packed structure. *)
 Definition place (packed : bool) (cur : Z) (f : fdesc) : Z * Z :=
   match fd_bits f with
   | None => (align_up cur (8 * eff_align packed f), 8 * fd_size f)
@@ -74,8 +80,10 @@ Definition place (packed : bool) (cur : Z) (f : fdesc) : Z * Z :=
       if w =? 0 then (align_up cur (8 * fd_align f), 0)
       else if packed then (cur, w)
       else let u := 8 * fd_size f in
+           let a := 8 * fd_align f in
            if (cur mod u) + w <=? u then (cur, w)
-           else (align_up cur (8 * fd_align f), w)
+           else if (fd_align f <? fd_size f) && ((cur + w + a - 1) / a - cur / a <=? u / a) then (cur, w)
+           else (align_up cur a, w)
   end.
 
 Definition contrib_align (packed : bool) (f : fdesc) : Z :=
@@ -128,7 +136,7 @@ Proof.
   destruct (fd_bits f) as [w|]; intro Hb.
   - destruct (Z.eqb_spec w 0); [cbn [fst snd]; split; [apply align_up_ge | lia]|].
     destruct p; [cbn [fst snd]; lia|].
-    destruct (_ <=? _); cbn [fst snd]; split; try lia; apply align_up_ge.
+    destruct (_ <=? _); [|destruct (_ && _)]; cbn [fst snd]; split; try lia; apply align_up_ge.
   - cbn [fst snd]. split; [apply align_up_ge | lia].
 Qed.
 
@@ -309,5 +317,75 @@ Proof. repeat split; reflexivity. Qed.
 (** [x86_32]: [long long] members are 4-aligned. *)
 Theorem x86_32_layout_facts :
   struct_size false 0 [int_fd x86_32 IChar; int_fd x86_32 ILongLong] = 12 /\
-  struct_size false 0 [int_fd x86_32 IChar; int_fd x86_32 ILong] = 8.
-Proof. split; reflexivity. Qed.
+  struct_size false 0 [int_fd x86_32 IChar; int_fd x86_32 ILong] = 8 /\
+  (* gcc -m32: { long long a : 18; unsigned b : 31; long long c : 10; } puts
+     c at bit 63 (it spans two 4-byte units, as many as long long has) *)
+  nth 2 (field_offsets false [bit_fd x86_32 ILongLong 18; bit_fd x86_32 IUInt 31;
+                              bit_fd x86_32 ILongLong 10]) (0, 0) = (63, 10) /\
+  (* gcc -m32: { int a : 25; char b; unsigned long long c : 29; } has size 12,
+     c at bit 40 *)
+  struct_size false 0 [bit_fd x86_32 IInt 25; int_fd x86_32 IChar; bit_fd x86_32 IULongLong 29] = 12 /\
+  nth 2 (field_offsets false [bit_fd x86_32 IInt 25; int_fd x86_32 IChar;
+                              bit_fd x86_32 IULongLong 29]) (0, 0) = (40, 29).
+Proof. repeat split; reflexivity. Qed.
+
+(* ========================================================================= *)
+(* Upstream placement (Cil.offsetOfFieldAcc_GCC)                              *)
+(* ========================================================================= *)
+
+(** Upstream aligns bit-fields with [ftypeAlign = 8 * bytesAlignOfField],
+    which is 8 bits for every member of a packed structure: a zero-width
+    bit-field pads to a byte instead of the alignment of its type, and a
+    nonzero one that would span more bytes than its type is moved to the
+    next byte instead of being placed at the next bit.  Unpacked (an unnamed
+    bit-field carries no [_Alignas]) and for ordinary members it coincides
+    with [place]. *)
+Definition place_upstream (packed : bool) (cur : Z) (f : fdesc) : Z * Z :=
+  match fd_bits f with
+  | Some w =>
+      if w =? 0 then (align_up cur (8 * (if packed then 1 else fd_align f)), 0)
+      else if packed then
+        (if (cur + w + 7) / 8 - cur / 8 <=? fd_size f then (cur, w) else (align_up cur 8, w))
+      else place packed cur f
+  | None => place packed cur f
+  end.
+
+Fixpoint layout_from_upstream (packed : bool) (cur : Z) (fs : list fdesc) : list (Z * Z) * Z :=
+  match fs with
+  | [] => ([], cur)
+  | f :: r =>
+      let '(off, w) := place_upstream packed cur f in
+      let '(l, e) := layout_from_upstream packed (off + w) r in
+      ((off, w) :: l, e)
+  end.
+
+Definition struct_size_upstream (packed : bool) (alignas : Z) (fs : list fdesc) : Z :=
+  align_up ((snd (layout_from_upstream packed 0 fs) + 7) / 8) (struct_align packed alignas fs).
+
+Definition field_offsets_upstream (packed : bool) (fs : list fdesc) : list (Z * Z) :=
+  fst (layout_from_upstream packed 0 fs).
+
+Lemma place_upstream_unpacked : forall cur f, place_upstream false cur f = place false cur f.
+Proof.
+  intros cur f. unfold place_upstream, place.
+  destruct (fd_bits f) as [w|]; [|reflexivity].
+  destruct (w =? 0); reflexivity.
+Qed.
+
+Lemma layout_from_upstream_unpacked : forall fs cur,
+  layout_from_upstream false cur fs = layout_from false cur fs.
+Proof.
+  induction fs as [|f r IH]; intros cur; [reflexivity|].
+  simpl. rewrite place_upstream_unpacked.
+  destruct (place false cur f) as [off w]. rewrite IH. reflexivity.
+Qed.
+
+(** Without [packed], upstream computes the verified layout. *)
+Theorem upstream_layout_unpacked_agree : forall alignas fs,
+  struct_size_upstream false alignas fs = struct_size false alignas fs /\
+  field_offsets_upstream false fs = field_offsets false fs.
+Proof.
+  intros alignas fs. unfold struct_size_upstream, struct_size, struct_end_bits,
+    field_offsets_upstream, field_offsets.
+  rewrite layout_from_upstream_unpacked. split; reflexivity.
+Qed.

@@ -478,6 +478,8 @@ api_struct_size api_struct_align api_field_offsets api_union_size api_scalar_fd
 api_initialize api_initialize_upstream api_get_at
 api_eval_r api_subst api_subst_upstream
 api_sizeof_array api_sizeof_array_upstream
+api_cond_const api_cond_const_upstream
+api_struct_size_upstream api_field_offsets_upstream
 """.split()
 
 SMOKE = r"""
@@ -569,6 +571,19 @@ let () =
   (* 7. live defect sizeof_vla_call_rejected *)
   check "sizeof verified" (api_sizeof_array (z 4) true (z 3) = Some (z 12, 1));
   check "sizeof upstream" (api_sizeof_array_upstream (z 4) true true (z 3) = None);
+  (* 8. live defect constexpr_lnot_logic_rejected *)
+  let lnot_or = COr (CNot (CLit (z 1)), CLit (z 0)) in
+  check "cond verified" (match api_cond_const lnot_or with Some v -> zeq v (z 0) | None -> false);
+  check "cond upstream" (api_cond_const_upstream lnot_or = None);
+  check "cond upstream right" (match api_cond_const_upstream (COr (CLit (z 0), CNot (CLit (z 1)))) with
+                               | Some v -> zeq v (z 0) | None -> false);
+  (* 9. live defect packed_zero_width_bitfield_layout *)
+  let p1 = [ (((z 1, z 1), z (-1)), z 0); (((z 4, z 4), z 0), z 0); (((z 1, z 1), z (-1)), z 0) ] in
+  check "packed zw verified" (zeq (api_struct_size true (z 0) p1) (z 5));
+  check "packed zw upstream" (zeq (api_struct_size_upstream true (z 0) p1) (z 2));
+  check "packed zw offsets" (match api_field_offsets_upstream true p1, api_field_offsets true p1 with
+                             | [ _; _; (o, _) ], [ _; _; (o', _) ] -> zeq o (z 8) && zeq o' (z 32)
+                             | _ -> false);
   print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
   print_endline ("API_VERIFIED_OPS=" ^ string_of_int __VER_VALS__);
   print_endline ("API_UPSTREAM_OPS=" ^ string_of_int __UP_VALS__);

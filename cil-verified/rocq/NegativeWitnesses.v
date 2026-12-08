@@ -9,22 +9,25 @@
 
     Catalogue (one line per defect; parsed by verify.sh gate 6):
 
-    WITNESS stem=constfold_overflow_wrap class=bug lines=services/ast_queries/cil.ml:3690-3693,services/ast_queries/cil.ml:3847-3853,services/ast_queries/cil.ml:3862-3880,services/ast_queries/cil.ml:3891-3893,services/ast_queries/cil.ml:2499 diff=bug_constfold_overflow_wrap
-    WITNESS stem=constfold_absorb_ub class=bug lines=services/ast_queries/cil.ml:3854-3861,services/ast_queries/cil.ml:3881-3884,services/ast_queries/cil.ml:3894-3897,services/ast_queries/cil.ml:3904-3907 diff=bug_constfold_absorb_ub
-    WITNESS stem=constfold_int_to_float_double_round class=bug lines=services/ast_queries/cil.ml:3766-3773 diff=bug_constfold_int_to_float_double_round
-    WITNESS stem=hexfloat_single_double_round class=bug lines=lib/floating_point/typed_float.ml:424-437,internals/typing/cabs2cil.ml:5756-5760 diff=bug_hexfloat_single_double_round
-    WITNESS stem=const_subst_zero_fallback class=bug lines=internals/typing/substitute_const_globals.ml:66-95,internals/typing/substitute_const_globals.ml:15-22 diff=bug_const_subst_zero_fallback
-    WITNESS stem=const_subst_volatile class=bug lines=internals/typing/substitute_const_globals.ml:45-58 diff=bug_const_subst_volatile
-    WITNESS stem=desig_brace_reinit_stale class=bug lines=internals/typing/cabs2cil.ml:8200-8222,internals/typing/cabs2cil.ml:8262-8278,internals/typing/cabs2cil.ml:2810-2928 diff=bug_desig_brace_reinit_stale
-    WITNESS stem=union_multi_designator_rejected class=bug lines=internals/typing/cabs2cil.ml:3084-3105 diff=bug_union_multi_designator_rejected
-    WITNESS stem=sizeof_vla_call_rejected class=bug lines=internals/typing/cabs2cil.ml:7062-7071 diff=bug_sizeof_vla_call_rejected
+    WITNESS stem=constfold_overflow_wrap class=bug lines=src/kernel/services/ast_queries/cil.ml:3690-3693,src/kernel/services/ast_queries/cil.ml:3847-3853,src/kernel/services/ast_queries/cil.ml:3862-3880,src/kernel/services/ast_queries/cil.ml:3891-3893,src/kernel/services/ast_queries/cil.ml:2499 diff=bug_constfold_overflow_wrap
+    WITNESS stem=constfold_absorb_ub class=bug lines=src/kernel/services/ast_queries/cil.ml:3854-3861,src/kernel/services/ast_queries/cil.ml:3881-3884,src/kernel/services/ast_queries/cil.ml:3894-3897,src/kernel/services/ast_queries/cil.ml:3904-3907 diff=bug_constfold_absorb_ub
+    WITNESS stem=constfold_int_to_float_double_round class=bug lines=src/kernel/services/ast_queries/cil.ml:3766-3773 diff=bug_constfold_int_to_float_double_round
+    WITNESS stem=hexfloat_single_double_round class=bug lines=src/lib/floating_point/typed_float.ml:424-437,src/kernel/internals/typing/cabs2cil.ml:5756-5760 diff=bug_hexfloat_single_double_round
+    WITNESS stem=const_subst_zero_fallback class=bug lines=src/kernel/internals/typing/substitute_const_globals.ml:66-95,src/kernel/internals/typing/substitute_const_globals.ml:15-22 diff=bug_const_subst_zero_fallback
+    WITNESS stem=const_subst_volatile class=bug lines=src/kernel/internals/typing/substitute_const_globals.ml:45-58 diff=bug_const_subst_volatile
+    WITNESS stem=desig_brace_reinit_stale class=bug lines=src/kernel/internals/typing/cabs2cil.ml:8200-8222,src/kernel/internals/typing/cabs2cil.ml:8262-8278,src/kernel/internals/typing/cabs2cil.ml:2810-2928 diff=bug_desig_brace_reinit_stale
+    WITNESS stem=union_multi_designator_rejected class=bug lines=src/kernel/internals/typing/cabs2cil.ml:3084-3105 diff=bug_union_multi_designator_rejected
+    WITNESS stem=sizeof_vla_call_rejected class=bug lines=src/kernel/internals/typing/cabs2cil.ml:7062-7071 diff=bug_sizeof_vla_call_rejected
+    WITNESS stem=constexpr_lnot_logic_rejected class=bug lines=src/kernel/internals/typing/cabs2cil.ml:7701-7709,src/kernel/internals/typing/cabs2cil.ml:7676-7691,src/kernel/internals/typing/cabs2cil.ml:5383-5388 diff=bug_constexpr_lnot_logic_rejected
+    WITNESS stem=packed_zero_width_bitfield_layout class=bug lines=src/kernel/services/ast_queries/cil.ml:3352-3366,src/kernel/services/ast_queries/cil.ml:3367-3376,src/kernel/services/ast_queries/cil.ml:3244-3248 diff=bug_packed_zero_width_bitfield_layout
+    WITNESS stem=constfold_logical_unnormalized class=bug lines=src/kernel/services/ast_queries/cil.ml:3940-3949,src/kernel/services/ast_queries/cil.ml:3741-3749,src/kernel/services/ast_queries/cil.ml:2443-2466 diff=bug_constfold_logical_unnormalized
 
-    Paths are relative to [src/kernel/] except [lib/floating_point/],
-    relative to [src/].  Zero custom axioms, zero admitted proofs. *)
+    Paths are relative to the root of the Frama-C source tree
+    (git 438c6df4c2).  Zero custom axioms, zero admitted proofs. *)
 
 From Stdlib Require Import ZArith Bool List Lia.
 From compcert.lib Require Import Integers Floats.
-From CilVerified Require Import CilTypes CilConstFold CilFloatFold CilInit.
+From CilVerified Require Import CilTypes CilConstFold CilFloatFold CilLayout CilInit.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -116,6 +119,14 @@ Theorem fixed_constfold_int_to_float_double_round_satisfies_spec :
   long_to_single_spec fold_long_to_single.
 Proof. intros n. reflexivity. Qed.
 
+(** [(float)(2^54 + 2^30 + 1)]: binary32 bits [0x5A800001] (one rounding,
+    gcc and clang) versus [0x5A800000] (upstream, through [binary64]). *)
+Theorem companion_constfold_int_to_float_double_round_bits :
+  dr_witness = 2 ^ 54 + 2 ^ 30 + 1 /\
+  single_bits (fold_long_to_single dr_witness) = 1518338049 /\
+  single_bits (fold_long_to_single_upstream dr_witness) = 1518338048.
+Proof. exact long_to_single_witness. Qed.
+
 (* ========================================================================= *)
 (* 4. Hexadecimal [float] literal rounded through [binary64] (soundness)      *)
 (* ========================================================================= *)
@@ -134,6 +145,14 @@ Qed.
 
 Theorem fixed_hexfloat_single_double_round_satisfies_spec : hex_single_spec parse_hex_single.
 Proof. intros m e. reflexivity. Qed.
+
+(** [0x1.0000010000000000000001p0f]: binary32 bits [0x3F800001] (gcc and
+    clang) versus [0x3F800000] ([1.0f], upstream). *)
+Theorem companion_hexfloat_single_double_round_bits :
+  Zpos hex_witness_m = 2 ^ 88 + 2 ^ 64 + 1 /\
+  single_bits (parse_hex_single hex_witness_m hex_witness_e) = 1065353217 /\
+  single_bits (parse_hex_single_upstream hex_witness_m hex_witness_e) = 1065353216.
+Proof. exact hex_single_witness. Qed.
 
 (* ========================================================================= *)
 (* 5. [const] substitution falls back to [0] (soundness, [-constfold])        *)
@@ -179,6 +198,13 @@ Qed.
 
 Theorem fixed_const_subst_volatile_satisfies_spec : subst_spec subst.
 Proof. intros gs vol rho e. apply subst_sound. Qed.
+
+(** [const volatile int hw = 5;] read while the hardware holds [7]: upstream
+    substitutes the initializer, the verified substitution keeps the read. *)
+Theorem companion_const_subst_volatile_values :
+  subst_upstream gs_hw (RRead 0 (RConst 0)) = RConst 5 /\
+  subst gs_hw (RRead 0 (RConst 0)) = RRead 0 (RConst 0).
+Proof. split; reflexivity. Qed.
 
 (* ========================================================================= *)
 (* 7. Brace re-initialization keeps stale sub-initializers (soundness)        *)
@@ -242,6 +268,11 @@ Proof.
   destruct i as [|[|i]]; [| |lia]; destruct j as [|[|j]]; try lia; reflexivity.
 Qed.
 
+Theorem companion_union_multi_designator_rejected_values :
+  initialize t_U items_U = Some (VUnion (Some 0%nat) (VScalar 9)) /\
+  initialize_upstream t_U items_U = None.
+Proof. exact union_last_wins_example. Qed.
+
 (* ========================================================================= *)
 (* 9. [sizeof] of a VLA type with a call in its size rejected (front-end)     *)
 (* ========================================================================= *)
@@ -257,3 +288,111 @@ Proof. intro H. specialize (H 4 true 3). vm_compute in H. discriminate. Qed.
 
 Theorem fixed_sizeof_vla_call_rejected_satisfies_spec : sizeof_spec sizeof_array_calls.
 Proof. intros elem hc n. reflexivity. Qed.
+
+(** [sizeof(int[f()])] with [f() == 3]: 12 bytes and one call (gcc and
+    clang); upstream rejects the expression. *)
+Theorem companion_sizeof_vla_call_rejected_values :
+  sizeof_array_calls 4 true true 3 = Some (12, 1%nat) /\ sizeof_array_upstream 4 true true 3 = None.
+Proof. split; reflexivity. Qed.
+
+(* ========================================================================= *)
+(* 10. Logical negation left of && / || rejected in constant expressions     *)
+(*     (front-end defect found by the Part C seeded campaign)                *)
+(* ========================================================================= *)
+
+Definition cond_spec (E : cexp -> option Z) : Prop := forall c, E c = Some (cval c).
+
+Theorem refute_buggy_constexpr_lnot_logic_rejected : ~ cond_spec cond_const_upstream.
+Proof. intro H. specialize (H (COr (CNot (CLit 1)) (CLit 0))). vm_compute in H. discriminate. Qed.
+
+Theorem fixed_constexpr_lnot_logic_rejected_satisfies_spec : cond_spec cond_const.
+Proof. intro c. reflexivity. Qed.
+
+(** The live shapes: rejected with the negation on the left, folded with it
+    on the right or alone. *)
+Theorem companion_constexpr_lnot_logic_rejected_shapes :
+  cond_const_upstream (COr (CNot (CLit 1)) (CLit 0)) = None /\
+  cond_const_upstream (CAnd (CNot (CLit 0)) (CLit 1)) = None /\
+  cond_const_upstream (COr (CLit 0) (CNot (CLit 1))) = Some 0 /\
+  cond_const_upstream (CAnd (CLit 1) (CNot (CLit 0))) = Some 1 /\
+  cond_const_upstream (CNot (CLit 1)) = Some 0 /\
+  cond_const (COr (CNot (CLit 1)) (CLit 0)) = Some 0.
+Proof. repeat split; reflexivity. Qed.
+
+(* ========================================================================= *)
+(* 11. Zero-width bit-field in a packed structure (layout defect found by    *)
+(*     the Part C seeded campaign)                                           *)
+(* ========================================================================= *)
+
+(** [struct __attribute__((packed)) P1 { char a; int : 0; char b; }] and
+    [struct __attribute__((packed)) P2 { char a : 3; long long : 0; char b; }]:
+    gcc 14.2.0 and clang 19.1.7 give sizeof 5 / 9 and b at byte 4 / 8. *)
+Definition zw_P1 : list fdesc := [c8; bit_fd md IInt 0; c8].
+Definition zw_P2 : list fdesc := [bit_fd md IChar 3; bit_fd md ILongLong 0; c8].
+
+(** Same root cause (packed member alignment 1 used for bit-fields), nonzero
+    widths: [struct __attribute__((packed)) P3 { unsigned char a : 7;
+    unsigned b : 31; unsigned char c : 2; }] and [P4 { _Bool a : 1;
+    unsigned short b : 14; unsigned short c : 16; }]: gcc packs every
+    bit-field at the next bit (size 5, c at bit 38; c at bit 15). *)
+Definition zw_P3 : list fdesc := [bit_fd md IUChar 7; bit_fd md IUInt 31; bit_fd md IUChar 2].
+Definition zw_P4 : list fdesc := [bit_fd md IBool 1; bit_fd md IUShort 14; bit_fd md IUShort 16].
+
+Definition packed_zw_spec (SZ : bool -> Z -> list fdesc -> Z)
+    (OF : bool -> list fdesc -> list (Z * Z)) : Prop :=
+  SZ true 0 zw_P1 = 5 /\ SZ true 0 zw_P2 = 9 /\
+  nth 2 (OF true zw_P1) (0, 0) = (32, 8) /\ nth 2 (OF true zw_P2) (0, 0) = (64, 8) /\
+  SZ true 0 zw_P3 = 5 /\ nth 2 (OF true zw_P3) (0, 0) = (38, 2) /\
+  nth 2 (OF true zw_P4) (0, 0) = (15, 16).
+
+Theorem refute_buggy_packed_zero_width_bitfield_layout :
+  ~ packed_zw_spec struct_size_upstream field_offsets_upstream.
+Proof. intros [H _]. vm_compute in H. discriminate. Qed.
+
+Theorem fixed_packed_zero_width_bitfield_layout_satisfies_spec :
+  packed_zw_spec struct_size field_offsets.
+Proof. repeat split; vm_compute; reflexivity. Qed.
+
+(** Without [packed], upstream already computes the verified layout. *)
+Theorem companion_packed_zero_width_bitfield_layout_unpacked_agree : forall alignas fs,
+  struct_size_upstream false alignas fs = struct_size false alignas fs /\
+  field_offsets_upstream false fs = field_offsets false fs.
+Proof. exact upstream_layout_unpacked_agree. Qed.
+
+(* ========================================================================= *)
+(* 12. [&&] / [||] with a constant operand folded to the other operand       *)
+(*     (cil.ml:3940-3949; found by the Part D probe, live under              *)
+(*     -keep-logical-operators -constfold)                                   *)
+(* ========================================================================= *)
+
+(** Folding must preserve the value of every expression without undefined
+    behavior. *)
+Definition defined_value_spec (F : expr -> expr) : Prop :=
+  forall rho e, eval x86_64 rho e <> None -> eval x86_64 rho (F e) = eval x86_64 rho e.
+
+Definition land_5_7 : expr := EBin OLAnd (EConst 5 IInt) (EConst 7 IInt) IInt IInt.
+
+Theorem refute_buggy_constfold_logical_unnormalized :
+  ~ defined_value_spec (const_fold_upstream x86_64).
+Proof.
+  intro H. specialize (H (fun _ => 0) land_5_7).
+  vm_compute in H. specialize (H ltac:(discriminate)). discriminate H.
+Qed.
+
+Theorem fixed_constfold_logical_unnormalized_satisfies_spec :
+  defined_value_spec (const_fold x86_64).
+Proof. intros rho e _. apply const_fold_sound. apply x86_64_wf. Qed.
+
+(** The live shapes: [(y * 0 + 5) && 7] folds to [7], [y * 0 || 80] to
+    [80] (with its [unsigned long long] kind when the constant has one), and
+    the upstream truncation of a cast to [_Bool] (API level: the C front end
+    normalizes such casts before folding). *)
+Theorem companion_constfold_logical_unnormalized_shapes :
+  const_fold_upstream x86_64
+    (EBin OLAnd (EBin OAdd (EBin OMul (EVar 0 IInt) (EConst 0 IInt) IInt IInt) (EConst 5 IInt) IInt IInt)
+       (EConst 7 IInt) IInt IInt) = EConst 7 IInt /\
+  const_fold_upstream x86_64 (EBin OLOr (EConst 0 IInt) (EConst 80 IULongLong) IInt IInt) = EConst 80 IULongLong /\
+  eval x86_64 (fun _ => 0) (EBin OLOr (EConst 0 IInt) (EConst 80 IULongLong) IInt IInt) = Some 1 /\
+  const_fold_upstream x86_64 (ECast IBool (EConst 256 IInt)) = EConst 0 IBool /\
+  eval x86_64 (fun _ => 0) (ECast IBool (EConst 256 IInt)) = Some 1.
+Proof. repeat split; reflexivity. Qed.

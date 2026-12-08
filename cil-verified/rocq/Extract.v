@@ -7,8 +7,8 @@ From CilVerified Require
   CilCompCertBridge NegativeWitnesses.
 
 (** ========================================================================= *)
-(** Axiom audit: every top-level Theorem of Cil_core (98 theorems).
-    CilTypes (20), CilConstFold (6), CilFloatFold (9), CilLayout (10), CilInit (10), CilApi (3), CilCompCertBridge (18), NegativeWitnesses (22). *)
+(** Axiom audit: every top-level Theorem of Cil_core (113 theorems).
+    CilTypes (20), CilConstFold (6), CilFloatFold (9), CilLayout (11), CilInit (10), CilApi (3), CilCompCertBridge (18), NegativeWitnesses (36). *)
 (** ========================================================================= *)
 
 (* CilTypes (20 theorems) *)
@@ -52,7 +52,7 @@ Print Assumptions CilFloatFold.bool_conv_examples.
 Print Assumptions CilFloatFold.fold_double_to_int_refuses.
 Print Assumptions CilFloatFold.single_div_examples.
 
-(* CilLayout (10 theorems) *)
+(* CilLayout (11 theorems) *)
 Print Assumptions CilLayout.layout_ordered.
 Print Assumptions CilLayout.layout_no_overlap.
 Print Assumptions CilLayout.layout_aligned.
@@ -63,6 +63,7 @@ Print Assumptions CilLayout.union_size_aligned.
 Print Assumptions CilLayout.array_size.
 Print Assumptions CilLayout.gcc_layout_facts.
 Print Assumptions CilLayout.x86_32_layout_facts.
+Print Assumptions CilLayout.upstream_layout_unpacked_agree.
 
 (* CilInit (10 theorems) *)
 Print Assumptions CilInit.get_set_same.
@@ -101,7 +102,7 @@ Print Assumptions CilCompCertBridge.bridge_exec_folded_div.
 Print Assumptions CilCompCertBridge.bridge_exec_int_min_div.
 Print Assumptions CilCompCertBridge.bridge_exec_absorb_div0.
 
-(* NegativeWitnesses (22 theorems) *)
+(* NegativeWitnesses (36 theorems) *)
 Print Assumptions NegativeWitnesses.refute_buggy_constfold_overflow_wrap.
 Print Assumptions NegativeWitnesses.fixed_constfold_overflow_wrap_satisfies_spec.
 Print Assumptions NegativeWitnesses.companion_constfold_overflow_wrap_shapes.
@@ -110,20 +111,34 @@ Print Assumptions NegativeWitnesses.fixed_constfold_absorb_ub_satisfies_spec.
 Print Assumptions NegativeWitnesses.companion_constfold_absorb_ub_shapes.
 Print Assumptions NegativeWitnesses.refute_buggy_constfold_int_to_float_double_round.
 Print Assumptions NegativeWitnesses.fixed_constfold_int_to_float_double_round_satisfies_spec.
+Print Assumptions NegativeWitnesses.companion_constfold_int_to_float_double_round_bits.
 Print Assumptions NegativeWitnesses.refute_buggy_hexfloat_single_double_round.
 Print Assumptions NegativeWitnesses.fixed_hexfloat_single_double_round_satisfies_spec.
+Print Assumptions NegativeWitnesses.companion_hexfloat_single_double_round_bits.
 Print Assumptions NegativeWitnesses.refute_buggy_const_subst_zero_fallback.
 Print Assumptions NegativeWitnesses.fixed_const_subst_zero_fallback_satisfies_spec.
 Print Assumptions NegativeWitnesses.companion_const_subst_zero_fallback_oob.
 Print Assumptions NegativeWitnesses.refute_buggy_const_subst_volatile.
 Print Assumptions NegativeWitnesses.fixed_const_subst_volatile_satisfies_spec.
+Print Assumptions NegativeWitnesses.companion_const_subst_volatile_values.
 Print Assumptions NegativeWitnesses.refute_buggy_desig_brace_reinit_stale.
 Print Assumptions NegativeWitnesses.fixed_desig_brace_reinit_stale_satisfies_spec.
 Print Assumptions NegativeWitnesses.companion_desig_brace_reinit_stale_values.
 Print Assumptions NegativeWitnesses.refute_buggy_union_multi_designator_rejected.
 Print Assumptions NegativeWitnesses.fixed_union_multi_designator_rejected_satisfies_spec.
+Print Assumptions NegativeWitnesses.companion_union_multi_designator_rejected_values.
 Print Assumptions NegativeWitnesses.refute_buggy_sizeof_vla_call_rejected.
 Print Assumptions NegativeWitnesses.fixed_sizeof_vla_call_rejected_satisfies_spec.
+Print Assumptions NegativeWitnesses.companion_sizeof_vla_call_rejected_values.
+Print Assumptions NegativeWitnesses.refute_buggy_constexpr_lnot_logic_rejected.
+Print Assumptions NegativeWitnesses.fixed_constexpr_lnot_logic_rejected_satisfies_spec.
+Print Assumptions NegativeWitnesses.companion_constexpr_lnot_logic_rejected_shapes.
+Print Assumptions NegativeWitnesses.refute_buggy_packed_zero_width_bitfield_layout.
+Print Assumptions NegativeWitnesses.fixed_packed_zero_width_bitfield_layout_satisfies_spec.
+Print Assumptions NegativeWitnesses.companion_packed_zero_width_bitfield_layout_unpacked_agree.
+Print Assumptions NegativeWitnesses.refute_buggy_constfold_logical_unnormalized.
+Print Assumptions NegativeWitnesses.fixed_constfold_logical_unnormalized_satisfies_spec.
+Print Assumptions NegativeWitnesses.companion_constfold_logical_unnormalized_shapes.
 
 (** ========================================================================= *)
 (** Native OCaml + Zarith_shim extraction directives (semantically faithful)  *)
@@ -322,4 +337,8 @@ Extraction "cil_core_rocq.ml"
   CilApi.api_subst
   CilApi.api_subst_upstream
   CilApi.api_sizeof_array
-  CilApi.api_sizeof_array_upstream.
+  CilApi.api_sizeof_array_upstream
+  CilApi.api_cond_const
+  CilApi.api_cond_const_upstream
+  CilApi.api_struct_size_upstream
+  CilApi.api_field_offsets_upstream.

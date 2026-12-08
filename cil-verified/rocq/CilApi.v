@@ -154,6 +154,17 @@ Definition api_sizeof_array (elem : Z) (vla : bool) (n : Z) : option (Z * nat) :
 Definition api_sizeof_array_upstream (elem : Z) (vla has_call : bool) (n : Z) : option (Z * nat) :=
   sizeof_array_upstream elem vla has_call n.
 
+(** ------------------------------------------------------------------------- *)
+(** Defects found by the seeded campaign                                       *)
+(** ------------------------------------------------------------------------- *)
+
+Definition api_cond_const (c : cexp) : option Z := cond_const c.
+Definition api_cond_const_upstream (c : cexp) : option Z := cond_const_upstream c.
+Definition api_struct_size_upstream (packed : bool) (alignas : Z) (fs : list (Z * Z * Z * Z)) : Z :=
+  struct_size_upstream packed alignas (map fd_of fs).
+Definition api_field_offsets_upstream (packed : bool) (fs : list (Z * Z * Z * Z)) : list (Z * Z) :=
+  field_offsets_upstream packed (map fd_of fs).
+
 (** Sanity of the encodings. *)
 Theorem api_const_fold_sound : forall md rho e,
   api_eval md rho (api_const_fold md e) = api_eval md rho e.
