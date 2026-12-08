@@ -568,19 +568,19 @@
   <script>
     /* === BEGIN SYNCED DATA (keep aligned with README.md on every merge) === */
     const SUMMARY = {
-      upstreamRef: "Frama-C 35.0~~dev (438c6df4c2) · Track B Rocq 9.2 + CompCert 3.18 · 44 Stages Merged",
-      subtitle: "Measured against upstream Frama-C source LoC after merging Stages 39-44 (incl. Stage 42 WpBackend_core) and Drop-In v3. Click any module to inspect verified stages, defects, and remaining work.",
-      stages: 44,
-      stageSplit: "32 Eva · 4 WP · 2 E-ACSL · 2 CIL · 1 RTE · 2 Kernel · 1 Dep/Slicing",
-      statements: 12277,
-      ops: 2766,
-      defects: 350,
-      soundnessDefects: 258,
-      defectSplit: "62 crash/UB · 5 hangs · 22 precision · 3 valid C99 rejected",
+      upstreamRef: "Frama-C 35.0~~dev (438c6df4c2) · Track B Rocq 9.2 + CompCert 3.18 · 45 Stages Merged",
+      subtitle: "Measured against upstream Frama-C source LoC after merging Stages 39-45 (incl. Stage 45 Parser_core closing the kernel front end to 100%) and Drop-In v3. Click any module to inspect verified stages, defects, and remaining work.",
+      stages: 45,
+      stageSplit: "32 Eva · 4 WP · 2 E-ACSL · 2 CIL · 1 RTE · 3 Kernel · 1 Dep/Slicing",
+      statements: 12541,
+      ops: 2859,
+      defects: 361,
+      soundnessDefects: 268,
+      defectSplit: "62 crash/UB · 5 hangs · 22 precision · 4 valid C99 rejected",
       liveCores: 21,
       liveFixesSummary: "77 live issues fixed (34 Eva + 14 kernel + 29 Non-Eva; 1,040/1,071 tests identical)",
-      liveNote: "Unified v3 merged on main (44 disjoint files, 8 Eva plugins) · 23 standalone prototypes",
-      roadmapBadge: "4 of 6 core pillars at 100%"
+      liveNote: "Unified v3 merged on main (44 disjoint files, 8 Eva plugins) · 24 standalone prototypes",
+      roadmapBadge: "5 of 6 core pillars at 100%"
     };
 
     const MODULES = [
@@ -673,24 +673,24 @@
         totalLoc: 59470,
         coreLoc: 44300,
         liveLoc: 20400,
-        modelLoc: 17018,
-        remCoreLoc: 6882,
+        modelLoc: 23900,
+        remCoreLoc: 0,
         infraLoc: 15170,
-        stagesCount: 3,
-        statements: 609,
-        ops: 136,
-        defects: 32,
-        dropinSummary: "84.5% of soundness-critical front-end verified across 3 stages (Cil_core, AcslTyping_core, CilTransform_core); all 3 cores wired live in Unified v3 non_eva_patch fixing #199-#202, #210, #211, #236-#240, #243-#245, #298. Only C/ACSL Lexer & Parser (6.9k LoC) remains.",
+        stagesCount: 4,
+        statements: 873,
+        ops: 229,
+        defects: 43,
+        dropinSummary: "100% of soundness-critical front-end verified across 4 stages (Cil_core, AcslTyping_core, CilTransform_core, Parser_core); 3 cores wired live in Unified v3 non_eva_patch fixing #199-#202, #210, #211, #236-#240, #243-#245, #298; Stage 45 Parser_core uncovered 11 additional live defects (#331-#341).",
         submodules: [
           { name: "C99 Typing, Machdep, Layout/Bitfields, constFold, Inits, const-subst (Stage 34 Cil_core)", loc: 13000, status: "model", note: "ast_types, machdep, cil.ml core, cabs2cil initializers, substitute_const_globals — 13 live defects (#199-#211)" },
           { name: "ACSL Typechecker & Logic Elaboration (Stage 40 AcslTyping_core)", loc: 8950, status: "model", note: "logic_typing, logic_utils, logic_const, logic_env, logic_builtin — 8 live defects (#236-#242 + occurs-check hang #298)" },
           { name: "CIL Lowering, mergecil, Loop Unfolding & AST Transforms (Stage 41 CilTransform_core)", loc: 15468, status: "model", note: "cabs2cil lowering (#243), -simplify-cfg (#245), -ulevel (#246, #250-#252), -inline-calls (#247, #253), contract_special_float (#248-#249), mergecil/rmtmps/clone/filter — 11 defects" },
-          { name: "C & ACSL Lexer / Parser (src/kernel/internals/parsing)", loc: 6882, status: "remaining", note: "clexer.mll, cparser.mly, logic_lexer.mll, logic_parser.mly, logic_preprocess.mll, lexerhack, parse_env" },
+          { name: "C & ACSL Lexer / Parser (Stage 45 Parser_core)", loc: 6882, status: "model", note: "clexer.mll, cparser.mly, logic_preprocess.mll (-pp-annot), logic_lexer.mll, logic_parser.mly, errorloc.ml, lexerhack.ml, parse_env.ml — 11 live defects (#331-#341, incl. /*@*/ code deletion, //@ */ code injection, int (T) misparse, loop assigns drop, sizeof(+c) erasure)" },
           { name: "AST Datatypes, Diff & Builders", loc: 15170, status: "infra", note: "cil_datatype (2,839), file/filecheck (3,673), ast_diff (1,579), ast_building (1,613), etc." }
         ],
         nextActions: [
-          "Stage 45 (Parser_core): audit C/ACSL lexing, parsing, and logic_preprocess (6.9k LoC) to bring the kernel front end to 100%",
-          "Drop-in patch Cil.constFold / substitute_const_globals / ACSL numeric_coerce & pxor"
+          "Core complete! Extend live drop-in patches to Stage 45 C/ACSL parser & -pp-annot defects (#331-#341)",
+          "Package confirmed front-end defects cleanly into cohesive upstream Frama-C reports"
         ]
       },
       {
@@ -777,27 +777,18 @@
         stage: "SpecializedPlugins_core",
         module: "Aorai, Instantiate, Nonterm & Misc",
         loc: 16856,
-        impact: "Remaining Analysis Plugins",
+        impact: "Closes Remaining Soundness-Critical Surface to 100%",
         files: "plugins/{aorai,acsl-importer,instantiate,inout,volatile,loop_analysis,callgraph,security_slicing,constant_propagation,nonterm}/src/*.ml",
-        why: "Covers LTL/automata-to-ACSL instrumentation (aorai, 9.1k), stdlib memcpy/memset contract instantiation (instantiate, 1.9k), definite non-termination claims (nonterm), acsl-importer, volatile, loop_analysis, security_slicing, constant_propagation, and standalone inout."
-      },
-      {
-        rank: "Priority 2",
-        stage: "Stage 45 · Parser_core",
-        module: "C & ACSL Lexer / Parser",
-        loc: 6882,
-        impact: "Closes Front End to 100%",
-        files: "src/kernel/internals/parsing/{clexer.mll,cparser.mly,logic_lexer.mll,logic_parser.mly,logic_preprocess.mll,errorloc.ml,lexerhack.ml,parse_env.ml}",
-        why: "Final 6.9k LoC of the kernel front end (C99/ACSL grammar, typedef/lexerhack disambiguation, logic preprocessing). Completing SpecializedPlugins_core and Parser_core brings soundness-critical coverage to 100%."
+        why: "Final 16.9k LoC of soundness-critical Frama-C: LTL/automata-to-ACSL instrumentation (aorai, 9.1k), stdlib memcpy/memset contract instantiation (instantiate, 1.9k), definite non-termination claims (nonterm), acsl-importer, volatile, loop_analysis, security_slicing, constant_propagation, and standalone inout."
       },
       {
         rank: "Parallel Track",
         stage: "Live Drop-In Adoption (Unified v3 merged; v4 candidates)",
-        module: "From/PDG/Slicing, E-ACSL, KernelSpec, WP Memory/Region, Eva Engine",
+        module: "Parser, From/PDG/Slicing, E-ACSL, KernelSpec, WP Memory/Region, Eva Engine",
         loc: 0,
         impact: "Production Impact",
-        files: "dropin-integration/ (21 of 44 cores live in Unified v3; 77 live issues fixed, 0 regressions across 1,071 upstream tests)",
-        why: "Unified v3 wired 21 cores across Eva, Kernel memory, RTE, ACSL, CIL, and WP/Why3. Future drop-in work can extend live coverage to From/PDG/Slicing/Scope, E-ACSL, KernelSpec, remaining WP memory/region models, and package confirmed defects upstream."
+        files: "dropin-integration/ (21 of 45 cores live in Unified v3; 77 live issues fixed, 0 regressions across 1,071 upstream tests)",
+        why: "Unified v3 wired 21 cores across Eva, Kernel memory, RTE, ACSL, CIL, and WP/Why3. Future drop-in work can extend live coverage to Parser_core, From/PDG/Slicing/Scope, E-ACSL, KernelSpec, remaining WP memory/region models, and package confirmed defects upstream."
       }
     ];
     /* === END SYNCED DATA === */
