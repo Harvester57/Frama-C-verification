@@ -1,4 +1,4 @@
-# wp-vc-verified: `WpVc_core` (Stage 36)
+# wp-vc-verified: `WpVc_core` (Stage 38)
 
 Formal model, soundness proofs and differential validation of four layers of
 the Frama-C WP plug-in, against Frama-C 35.0~~dev (Bromine), git 438c6df4c2,

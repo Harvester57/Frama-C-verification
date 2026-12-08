@@ -1,6 +1,6 @@
 # Trusted Computing Base Audit: `WpVc_core`
 
-This audit covers `wp-vc-verified/` (Stage 36), validated against Frama-C
+This audit covers `wp-vc-verified/` (Stage 38), validated against Frama-C
 35.0~~dev (Bromine), git 438c6df4c2, in `framac-dropin-src:local`.
 
 ## 1. Proof Checker and Libraries

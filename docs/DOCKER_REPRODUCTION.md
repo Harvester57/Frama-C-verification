@@ -43,6 +43,9 @@ docker build -f wp-qed-verified/docker/Dockerfile.rocq -t wp-qed-rocq:local wp-q
 docker build -f eacsl-verified/docker/Dockerfile.rocq -t eacsl-rocq:local eacsl-verified
 docker build -f cil-verified/docker/Dockerfile.rocq -t cil-rocq:local cil-verified
 docker build -f rte-verified/docker/Dockerfile.rocq -t rte-rocq:local rte-verified
+docker build -f eva-glue-verified/docker/Dockerfile.rocq -t eva-glue-rocq:local eva-glue-verified
+docker build -f kernel-spec-verified/docker/Dockerfile.rocq -t kernel-spec-rocq:local kernel-spec-verified
+docker build -f wp-vc-verified/docker/Dockerfile.rocq -t wp-vc-rocq:local wp-vc-verified
 ```
 
 ## 2. Re-Run Offline Proofs Directly (No Frama-C Image Required)

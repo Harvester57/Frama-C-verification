@@ -1,4 +1,4 @@
-"""Host QA suite for wp-vc-verified (WpVc_core, Stage 36)."""
+"""Host QA suite for wp-vc-verified (WpVc_core, Stage 38)."""
 
 from __future__ import annotations
 
