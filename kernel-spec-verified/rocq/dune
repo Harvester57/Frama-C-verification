@@ -1,0 +1,3 @@
+(rocq.theory
+ (name KernelSpecVerified)
+ (theories Stdlib Flocq compcert))
