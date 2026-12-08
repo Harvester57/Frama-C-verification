@@ -67,7 +67,7 @@
         "bug_switch_case_int64_crash": true,
         "bug_rec_logic_label_permutation": true
       },
-      "sweep_checks": 89616,
+      "sweep_checks": 92816,
       "sweeps": {
         "clean_var": {
           "checks": 3200,
@@ -76,6 +76,10 @@
         "filter_var": {
           "checks": 3200,
           "refuted": 0
+        },
+        "filter_var_upstream": {
+          "checks": 3200,
+          "refuted": 9
         },
         "letify": {
           "checks": 16,
@@ -423,7 +427,7 @@
     "seeded_runs": 36360,
     "seeded_soundness_disagreements": 0,
     "live_probe_cases": 250,
-    "extracted_checks": 89616,
+    "extracted_checks": 92816,
     "mutants_caught": 7
   }
 }

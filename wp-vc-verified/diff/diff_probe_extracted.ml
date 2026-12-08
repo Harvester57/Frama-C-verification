@@ -204,7 +204,7 @@ let sweep name (verified : bool) gen points tbl =
   if verified && st.refuted > 0 then fail (Printf.sprintf "verified %s refuted %d times" name st.refuted);
   Hashtbl.replace tbl name st
 
-let simp_sweep name f tbl =
+let simp_sweep ?(upstream = false) name f tbl =
   (* f s = Some s' with valid s' -> valid s: a point where s' holds and s
      fails refutes the simplifier. *)
   let st = { checks = 0; refuted = 0 } in
@@ -219,7 +219,7 @@ let simp_sweep name f tbl =
         done
     | _ -> ()
   done;
-  if st.refuted > 0 then fail (Printf.sprintf "verified %s refuted %d times" name st.refuted);
+  if st.refuted > 0 && not upstream then fail (Printf.sprintf "verified %s refuted %d times" name st.refuted);
   Hashtbl.replace tbl name st
 
 (* ------------------------------------------------------------------ *)
@@ -301,6 +301,7 @@ let () =
   simp_sweep "simp" api_simp tbl;
   simp_sweep "clean_var" (fun s -> Some (api_clean_var (ri 0 2) s)) tbl;
   simp_sweep "filter_var" (fun s -> Some (api_filter_var (ri 0 2) s)) tbl;
+  simp_sweep ~upstream:true "filter_var_upstream" (fun s -> Some (api_filter_var_upstream (ri 0 2) s)) tbl;
   (* 4 *)
   let mutants =
     [ ("split_drop_subgoal", mutant_caught_by_sweep (fun () -> let s = fam_xor () in (s, drop_first (api_tac_split s))));
