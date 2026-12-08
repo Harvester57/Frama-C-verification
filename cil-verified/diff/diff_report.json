@@ -1,0 +1,2575 @@
+{
+  "tool": "frama-c (CIL front end: cabs2cil, Cil.constFold, substitute_const_globals) + Eva",
+  "framac_version": "35.0~~dev (Bromine)",
+  "framac_source_commit": "438c6df4c2",
+  "image": "framac-dropin-src:local",
+  "network": "none",
+  "machdep": "x86_64",
+  "seed": 42,
+  "status": "passed",
+  "parts_passed": 5,
+  "parts": {
+    "A": {
+      "part": "A_c99_oracle",
+      "lines": 666,
+      "families": {
+        "sz": 12,
+        "al": 12,
+        "pr": 24,
+        "uac": 288,
+        "conv": 204,
+        "lit": 40,
+        "bf": 22,
+        "lay": 48,
+        "bt": 16
+      },
+      "builds": [
+        "gcc -O0",
+        "gcc -O2",
+        "clang -O0",
+        "clang -O2",
+        "gcc -O1 -fsanitize=address,undefined"
+      ],
+      "byte_identical": true,
+      "passed": true
+    },
+    "B": {
+      "part": "B_live_reproducers",
+      "reproducers": 12,
+      "reproducers_confirmed": 12,
+      "controls": 12,
+      "controls_ok": 12,
+      "evidence_runs": 5,
+      "evidence_ok": 5,
+      "passed": true
+    },
+    "C": {
+      "part": "C_seeded_three_way",
+      "programs": 48,
+      "observations": 1713,
+      "constant_expressions": 281,
+      "enumerator_expressions": 224,
+      "variable_expressions": 178,
+      "three_way_agree": 45,
+      "ground_truth_and_model_agree": 48,
+      "live_mismatch_explained_by_confirmed_defect": [
+        {
+          "program": "p000",
+          "defect": "bug_packed_zero_width_bitfield_layout"
+        },
+        {
+          "program": "p017",
+          "defect": "bug_constexpr_lnot_logic_rejected"
+        },
+        {
+          "program": "p043",
+          "defect": "bug_packed_zero_width_bitfield_layout"
+        }
+      ],
+      "unexplained": [],
+      "excluded_shapes": [
+        "undefined behavior in any subexpression (constfold_overflow_wrap, constfold_absorb_ub)",
+        "floating-point values (constfold_int_to_float_double_round, hexfloat_single_double_round)",
+        "const or volatile globals (const_subst_zero_fallback, const_subst_volatile)",
+        "brace list after an element designator of the same subobject (desig_brace_reinit_stale)",
+        "union initializers and VLAs (union_multi_designator_rejected, sizeof_vla_call_rejected)"
+      ],
+      "cases": [
+        {
+          "program": "p000",
+          "observations": 38,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": false,
+          "framac_constfold_agrees": false,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [
+            "sz: compiled 15, frama-c {14}",
+            "off_m5: compiled 14, frama-c {13}",
+            "constfold sz: compiled 15, frama-c {14}",
+            "constfold off_m5: compiled 14, frama-c {13}"
+          ],
+          "n_const": 5,
+          "n_enum": 5,
+          "n_var": 4
+        },
+        {
+          "program": "p001",
+          "observations": 32,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 5,
+          "n_enum": 4,
+          "n_var": 5
+        },
+        {
+          "program": "p002",
+          "observations": 35,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 6,
+          "n_enum": 5,
+          "n_var": 3
+        },
+        {
+          "program": "p003",
+          "observations": 32,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 6,
+          "n_enum": 4,
+          "n_var": 3
+        },
+        {
+          "program": "p004",
+          "observations": 42,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 7,
+          "n_enum": 6,
+          "n_var": 3
+        },
+        {
+          "program": "p005",
+          "observations": 33,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 5,
+          "n_enum": 4,
+          "n_var": 4
+        },
+        {
+          "program": "p006",
+          "observations": 37,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 6,
+          "n_enum": 4,
+          "n_var": 3
+        },
+        {
+          "program": "p007",
+          "observations": 32,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 5,
+          "n_enum": 5,
+          "n_var": 3
+        },
+        {
+          "program": "p008",
+          "observations": 35,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 5,
+          "n_enum": 5,
+          "n_var": 3
+        },
+        {
+          "program": "p009",
+          "observations": 33,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 5,
+          "n_enum": 5,
+          "n_var": 4
+        },
+        {
+          "program": "p010",
+          "observations": 31,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 6,
+          "n_enum": 4,
+          "n_var": 3
+        },
+        {
+          "program": "p011",
+          "observations": 38,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 6,
+          "n_enum": 5,
+          "n_var": 3
+        },
+        {
+          "program": "p012",
+          "observations": 43,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 7,
+          "n_enum": 7,
+          "n_var": 5
+        },
+        {
+          "program": "p013",
+          "observations": 33,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 5,
+          "n_enum": 5,
+          "n_var": 4
+        },
+        {
+          "program": "p014",
+          "observations": 40,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 6,
+          "n_enum": 6,
+          "n_var": 5
+        },
+        {
+          "program": "p015",
+          "observations": 38,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 6,
+          "n_enum": 6,
+          "n_var": 5
+        },
+        {
+          "program": "p016",
+          "observations": 37,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 6,
+          "n_enum": 6,
+          "n_var": 3
+        },
+        {
+          "program": "p017",
+          "observations": 38,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": false,
+          "framac_constfold_agrees": false,
+          "model_agrees": true,
+          "alarms": [
+            null,
+            null
+          ],
+          "mismatches": [
+            "error: User Error: Constant expression (short)tmp has effects | User Error: Constant initializer (short)tmp not an integer",
+            "constfold error: User Error: Constant expression (short)tmp has effects | User Error: Constant initializer (short)tmp not an integer"
+          ],
+          "n_const": 7,
+          "n_enum": 6,
+          "n_var": 5
+        },
+        {
+          "program": "p018",
+          "observations": 34,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 5,
+          "n_enum": 4,
+          "n_var": 4
+        },
+        {
+          "program": "p019",
+          "observations": 30,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 5,
+          "n_enum": 2,
+          "n_var": 3
+        },
+        {
+          "program": "p020",
+          "observations": 40,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 7,
+          "n_enum": 6,
+          "n_var": 4
+        },
+        {
+          "program": "p021",
+          "observations": 33,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 7,
+          "n_enum": 2,
+          "n_var": 3
+        },
+        {
+          "program": "p022",
+          "observations": 35,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 7,
+          "n_enum": 4,
+          "n_var": 4
+        },
+        {
+          "program": "p023",
+          "observations": 31,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 5,
+          "n_enum": 5,
+          "n_var": 3
+        },
+        {
+          "program": "p024",
+          "observations": 34,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 6,
+          "n_enum": 2,
+          "n_var": 4
+        },
+        {
+          "program": "p025",
+          "observations": 37,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 6,
+          "n_enum": 5,
+          "n_var": 3
+        },
+        {
+          "program": "p026",
+          "observations": 39,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 6,
+          "n_enum": 5,
+          "n_var": 5
+        },
+        {
+          "program": "p027",
+          "observations": 39,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 7,
+          "n_enum": 5,
+          "n_var": 4
+        },
+        {
+          "program": "p028",
+          "observations": 37,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 6,
+          "n_enum": 6,
+          "n_var": 3
+        },
+        {
+          "program": "p029",
+          "observations": 34,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 7,
+          "n_enum": 5,
+          "n_var": 3
+        },
+        {
+          "program": "p030",
+          "observations": 35,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 6,
+          "n_enum": 5,
+          "n_var": 4
+        },
+        {
+          "program": "p031",
+          "observations": 38,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 5,
+          "n_enum": 4,
+          "n_var": 5
+        },
+        {
+          "program": "p032",
+          "observations": 34,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 5,
+          "n_enum": 4,
+          "n_var": 3
+        },
+        {
+          "program": "p033",
+          "observations": 35,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 6,
+          "n_enum": 5,
+          "n_var": 4
+        },
+        {
+          "program": "p034",
+          "observations": 37,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 7,
+          "n_enum": 5,
+          "n_var": 4
+        },
+        {
+          "program": "p035",
+          "observations": 33,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 5,
+          "n_enum": 5,
+          "n_var": 4
+        },
+        {
+          "program": "p036",
+          "observations": 42,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 7,
+          "n_enum": 6,
+          "n_var": 3
+        },
+        {
+          "program": "p037",
+          "observations": 32,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 5,
+          "n_enum": 4,
+          "n_var": 4
+        },
+        {
+          "program": "p038",
+          "observations": 35,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 5,
+          "n_enum": 4,
+          "n_var": 4
+        },
+        {
+          "program": "p039",
+          "observations": 40,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 7,
+          "n_enum": 7,
+          "n_var": 4
+        },
+        {
+          "program": "p040",
+          "observations": 39,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 6,
+          "n_enum": 5,
+          "n_var": 4
+        },
+        {
+          "program": "p041",
+          "observations": 35,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 6,
+          "n_enum": 5,
+          "n_var": 4
+        },
+        {
+          "program": "p042",
+          "observations": 36,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 7,
+          "n_enum": 7,
+          "n_var": 3
+        },
+        {
+          "program": "p043",
+          "observations": 35,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": false,
+          "framac_constfold_agrees": false,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [
+            "sz: compiled 8, frama-c {7}",
+            "off_m3: compiled 4, frama-c {3}",
+            "constfold sz: compiled 8, frama-c {7}",
+            "constfold off_m3: compiled 4, frama-c {3}"
+          ],
+          "n_const": 6,
+          "n_enum": 4,
+          "n_var": 3
+        },
+        {
+          "program": "p044",
+          "observations": 34,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 5,
+          "n_enum": 3,
+          "n_var": 4
+        },
+        {
+          "program": "p045",
+          "observations": 35,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 5,
+          "n_enum": 3,
+          "n_var": 3
+        },
+        {
+          "program": "p046",
+          "observations": 32,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 5,
+          "n_enum": 3,
+          "n_var": 3
+        },
+        {
+          "program": "p047",
+          "observations": 36,
+          "compilers_agree": true,
+          "ubsan_clean": true,
+          "python_truth_agrees": true,
+          "framac_default_agrees": true,
+          "framac_constfold_agrees": true,
+          "model_agrees": true,
+          "alarms": [
+            0,
+            0
+          ],
+          "mismatches": [],
+          "n_const": 5,
+          "n_enum": 2,
+          "n_var": 4
+        }
+      ],
+      "passed": true
+    },
+    "D": {
+      "part": "D_live_cil_probe",
+      "machdeps": [
+        "x86_64",
+        "x86_32"
+      ],
+      "families": {
+        "x86_64:integralPromotion": {
+          "cases": 12,
+          "agree": 12,
+          "verified_agree": 12,
+          "verified_disagree_explained": 0,
+          "unexplained": 0,
+          "samples": []
+        },
+        "x86_64:arithmeticConversion": {
+          "cases": 144,
+          "agree": 144,
+          "verified_agree": 144,
+          "verified_disagree_explained": 0,
+          "unexplained": 0,
+          "samples": []
+        },
+        "x86_64:need_cast": {
+          "cases": 144,
+          "agree": 144,
+          "verified_agree": 96,
+          "verified_disagree_explained": 48,
+          "unexplained": 0,
+          "samples": []
+        },
+        "x86_64:bitsSizeOf_bytesAlignOf": {
+          "cases": 12,
+          "agree": 12,
+          "verified_agree": 12,
+          "verified_disagree_explained": 0,
+          "unexplained": 0,
+          "samples": []
+        },
+        "x86_64:constFold": {
+          "cases": 4000,
+          "agree": 4000,
+          "verified_agree": 3530,
+          "verified_disagree_explained": 470,
+          "unexplained": 0,
+          "samples": []
+        },
+        "x86_64:constFold_int64_to_float": {
+          "cases": 2000,
+          "agree": 2000,
+          "verified_agree": 1999,
+          "verified_disagree_explained": 1,
+          "unexplained": 0,
+          "samples": []
+        },
+        "x86_64:bitsSizeOf_bitsOffset": {
+          "cases": 65,
+          "agree": 65,
+          "verified_agree": 58,
+          "verified_disagree_explained": 7,
+          "unexplained": 0,
+          "samples": []
+        },
+        "x86_32:integralPromotion": {
+          "cases": 12,
+          "agree": 12,
+          "verified_agree": 12,
+          "verified_disagree_explained": 0,
+          "unexplained": 0,
+          "samples": []
+        },
+        "x86_32:arithmeticConversion": {
+          "cases": 144,
+          "agree": 144,
+          "verified_agree": 144,
+          "verified_disagree_explained": 0,
+          "unexplained": 0,
+          "samples": []
+        },
+        "x86_32:need_cast": {
+          "cases": 144,
+          "agree": 144,
+          "verified_agree": 96,
+          "verified_disagree_explained": 48,
+          "unexplained": 0,
+          "samples": []
+        },
+        "x86_32:bitsSizeOf_bytesAlignOf": {
+          "cases": 12,
+          "agree": 12,
+          "verified_agree": 12,
+          "verified_disagree_explained": 0,
+          "unexplained": 0,
+          "samples": []
+        },
+        "x86_32:constFold": {
+          "cases": 4000,
+          "agree": 4000,
+          "verified_agree": 3517,
+          "verified_disagree_explained": 483,
+          "unexplained": 0,
+          "samples": []
+        },
+        "x86_32:constFold_int64_to_float": {
+          "cases": 2000,
+          "agree": 2000,
+          "verified_agree": 1999,
+          "verified_disagree_explained": 1,
+          "unexplained": 0,
+          "samples": []
+        },
+        "x86_32:bitsSizeOf_bitsOffset": {
+          "cases": 65,
+          "agree": 65,
+          "verified_agree": 58,
+          "verified_disagree_explained": 7,
+          "unexplained": 0,
+          "samples": []
+        }
+      },
+      "cases": 12754,
+      "upstream_model_agree": 12754,
+      "verified_model_agree": 11689,
+      "verified_disagree_explained": 1065,
+      "unexplained": 0,
+      "live_signatures": [
+        {
+          "defect": "bug_constfold_overflow_wrap",
+          "ok": true,
+          "detail": "constFold(INT_MAX + 1) = -2147483648",
+          "machdep": "x86_64"
+        },
+        {
+          "defect": "bug_constfold_absorb_ub",
+          "ok": true,
+          "detail": "constFold(0 * (probe_y / 0)) = 0",
+          "machdep": "x86_64"
+        },
+        {
+          "defect": "bug_constfold_int_to_float_double_round",
+          "ok": true,
+          "detail": "constFold((float)18014399583223809LL) bits 1518338048 (single rounding: 1518338049)",
+          "machdep": "x86_64"
+        },
+        {
+          "defect": "bug_packed_zero_width_bitfield_layout",
+          "ok": true,
+          "detail": "verified-model layout disagreements only on packed structures with a zero-width bit-field: L13 P1 P2 S_p000 S_p036 S_p043 S_p045 (P1 present: true)",
+          "machdep": "x86_64"
+        },
+        {
+          "defect": "bug_constfold_overflow_wrap",
+          "ok": true,
+          "detail": "constFold(INT_MAX + 1) = -2147483648",
+          "machdep": "x86_32"
+        },
+        {
+          "defect": "bug_constfold_absorb_ub",
+          "ok": true,
+          "detail": "constFold(0 * (probe_y / 0)) = 0",
+          "machdep": "x86_32"
+        },
+        {
+          "defect": "bug_constfold_int_to_float_double_round",
+          "ok": true,
+          "detail": "constFold((float)18014399583223809LL) bits 1518338048 (single rounding: 1518338049)",
+          "machdep": "x86_32"
+        },
+        {
+          "defect": "bug_packed_zero_width_bitfield_layout",
+          "ok": true,
+          "detail": "verified-model layout disagreements only on packed structures with a zero-width bit-field: L13 P1 P2 S_p000 S_p036 S_p043 S_p045 (P1 present: true)",
+          "machdep": "x86_32"
+        }
+      ],
+      "structural_signatures": [
+        {
+          "defect": "bug_constfold_overflow_wrap",
+          "file": "src/kernel/services/ast_queries/cil.ml:3690-3693",
+          "pattern": "kinteger64 ~loc \\?repr ~kind:tk \\(Z\\.neg i\\)",
+          "found": true
+        },
+        {
+          "defect": "bug_constfold_overflow_wrap",
+          "file": "src/kernel/services/ast_queries/cil.ml:3847-3853",
+          "pattern": "kinteger64 ~loc ~kind:tk \\(Z\\.add i1 i2\\)",
+          "found": true
+        },
+        {
+          "defect": "bug_constfold_overflow_wrap",
+          "file": "src/kernel/services/ast_queries/cil.ml:3862-3880",
+          "pattern": "kinteger64 ~loc ~kind:tk \\(Z\\.div i1 i2\\)",
+          "found": true
+        },
+        {
+          "defect": "bug_constfold_overflow_wrap",
+          "file": "src/kernel/services/ast_queries/cil.ml:3891-3893",
+          "pattern": "kinteger64 ~loc ~kind:tk \\(Z\\.shift_left_z i1 i2\\)",
+          "found": true
+        },
+        {
+          "defect": "bug_constfold_overflow_wrap",
+          "file": "src/kernel/services/ast_queries/cil.ml:2499-2499",
+          "pattern": "let kinteger64 ~loc \\?repr \\?kind i",
+          "found": true
+        },
+        {
+          "defect": "bug_constfold_absorb_ub",
+          "file": "src/kernel/services/ast_queries/cil.ml:3854-3861",
+          "pattern": "\\| Mult, _,\\s+Const\\(CInt64\\(z,_,_\\)\\)",
+          "found": true
+        },
+        {
+          "defect": "bug_constfold_absorb_ub",
+          "file": "src/kernel/services/ast_queries/cil.ml:3881-3884",
+          "pattern": "\\| BAnd, _, Const\\(CInt64\\(z,_,_\\)\\)",
+          "found": true
+        },
+        {
+          "defect": "bug_constfold_absorb_ub",
+          "file": "src/kernel/services/ast_queries/cil.ml:3894-3897",
+          "pattern": "\\| Shiftlt, Const\\(CInt64\\(z,_,_\\)\\), _",
+          "found": true
+        },
+        {
+          "defect": "bug_constfold_absorb_ub",
+          "file": "src/kernel/services/ast_queries/cil.ml:3904-3907",
+          "pattern": "\\| Shiftrt, Const\\(CInt64\\(z,_,_\\)\\), _",
+          "found": true
+        },
+        {
+          "defect": "bug_constfold_int_to_float_double_round",
+          "file": "src/kernel/services/ast_queries/cil.ml:3766-3773",
+          "pattern": "let f = Z\\.to_float i in",
+          "found": true
+        },
+        {
+          "defect": "bug_constfold_int_to_float_double_round",
+          "file": "src/kernel/services/ast_queries/cil.ml:3766-3773",
+          "pattern": "Floating_point\\.round_to_single_precision f",
+          "found": true
+        },
+        {
+          "defect": "bug_hexfloat_single_double_round",
+          "file": "src/lib/floating_point/typed_float.ml:424-437",
+          "pattern": "let\\* nearest = float_of_string_opt s in",
+          "found": true
+        },
+        {
+          "defect": "bug_hexfloat_single_double_round",
+          "file": "src/lib/floating_point/typed_float.ml:424-437",
+          "pattern": "represents ~float:nearest ~in_format:format",
+          "found": true
+        },
+        {
+          "defect": "bug_hexfloat_single_double_round",
+          "file": "src/kernel/internals/typing/cabs2cil.ml:5756-5760",
+          "pattern": "Typed_float\\.parse str",
+          "found": true
+        },
+        {
+          "defect": "bug_const_subst_zero_fallback",
+          "file": "src/kernel/internals/typing/substitute_const_globals.ml:66-95",
+          "pattern": "find_replace NoOffset i \\(replace_by_zero e\\)",
+          "found": true
+        },
+        {
+          "defect": "bug_const_subst_zero_fallback",
+          "file": "src/kernel/internals/typing/substitute_const_globals.ml:15-22",
+          "pattern": "Cil\\.ChangeTo \\(Cil\\.kinteger ~loc:exp\\.eloc ikind 0\\)",
+          "found": true
+        },
+        {
+          "defect": "bug_const_subst_volatile",
+          "file": "src/kernel/internals/typing/substitute_const_globals.ml:45-58",
+          "pattern": "is_arithmetic_type typ && Ast_types\\.C\\.is_const typ",
+          "found": true
+        },
+        {
+          "defect": "bug_desig_brace_reinit_stale",
+          "file": "src/kernel/internals/typing/cabs2cil.ml:8200-8222",
+          "pattern": "Cabs\\.NEXT_INIT, Cabs\\.COMPOUND_INIT initl",
+          "found": true
+        },
+        {
+          "defect": "bug_desig_brace_reinit_stale",
+          "file": "src/kernel/internals/typing/cabs2cil.ml:8262-8278",
+          "pattern": "Cabs\\.NEXT_INIT, Cabs\\.COMPOUND_INIT initl",
+          "found": true
+        },
+        {
+          "defect": "bug_desig_brace_reinit_stale",
+          "file": "src/kernel/internals/typing/cabs2cil.ml:2810-2928",
+          "pattern": "let rec setOneInit this o preinit",
+          "found": true
+        },
+        {
+          "defect": "bug_union_multi_designator_rejected",
+          "file": "src/kernel/internals/typing/cabs2cil.ml:3084-3105",
+          "pattern": "Can initialize only one field for union",
+          "found": true
+        },
+        {
+          "defect": "bug_sizeof_vla_call_rejected",
+          "file": "src/kernel/internals/typing/cabs2cil.ml:7062-7071",
+          "pattern": "Call to %a in constant\\.",
+          "found": true
+        },
+        {
+          "defect": "bug_constexpr_lnot_logic_rejected",
+          "file": "src/kernel/internals/typing/cabs2cil.ml:7701-7709",
+          "pattern": "CEExp \\(empty, Cil\\.new_exp ~loc \\(UnOp\\(LNot, e, intType\\)\\)\\)",
+          "found": true
+        },
+        {
+          "defect": "bug_constexpr_lnot_logic_rejected",
+          "file": "src/kernel/internals/typing/cabs2cil.ml:7676-7691",
+          "pattern": "\\| _ -> keep_all",
+          "found": true
+        },
+        {
+          "defect": "bug_constexpr_lnot_logic_rejected",
+          "file": "src/kernel/internals/typing/cabs2cil.ml:5383-5388",
+          "pattern": "Constant expression %a has effects",
+          "found": true
+        },
+        {
+          "defect": "bug_packed_zero_width_bitfield_layout",
+          "file": "src/kernel/services/ast_queries/cil.ml:3352-3366",
+          "pattern": "let ftypeAlign = 8 \\* bytesAlignOfField ~standard_or_gcc:`Standard fi in",
+          "found": true
+        },
+        {
+          "defect": "bug_packed_zero_width_bitfield_layout",
+          "file": "src/kernel/services/ast_queries/cil.ml:3352-3366",
+          "pattern": "\\| _, Some 0 ->",
+          "found": true
+        },
+        {
+          "defect": "bug_packed_zero_width_bitfield_layout",
+          "file": "src/kernel/services/ast_queries/cil.ml:3367-3376",
+          "pattern": "> ftypeBits / ftypeAlign",
+          "found": true
+        },
+        {
+          "defect": "bug_packed_zero_width_bitfield_layout",
+          "file": "src/kernel/services/ast_queries/cil.ml:3244-3248",
+          "pattern": "if fieldIsPacked && not @@ Ast_attributes\\.contains \\\"aligned\\\" fi\\.fattr then 1",
+          "found": true
+        },
+        {
+          "defect": "bug_constfold_logical_unnormalized",
+          "file": "src/kernel/services/ast_queries/cil.ml:3940-3949",
+          "pattern": "\\| LAnd, _, _ when isInteger e1' <> None -> e2'",
+          "found": true
+        },
+        {
+          "defect": "bug_constfold_logical_unnormalized",
+          "file": "src/kernel/services/ast_queries/cil.ml:3940-3949",
+          "pattern": "\\| LOr, _, _ when isZero e1' -> e2'",
+          "found": true
+        },
+        {
+          "defect": "bug_constfold_logical_unnormalized",
+          "file": "src/kernel/services/ast_queries/cil.ml:3741-3749",
+          "pattern": "kinteger64 ~loc ~kind:nk i",
+          "found": true
+        },
+        {
+          "defect": "bug_constfold_logical_unnormalized",
+          "file": "src/kernel/services/ast_queries/cil.ml:2443-2466",
+          "pattern": "let nrBits = 8 \\* \\(bytesSizeOfInt k\\) in",
+          "found": true
+        }
+      ],
+      "structural_ok": 33,
+      "passed": true
+    },
+    "E": {
+      "part": "E_extracted_differential",
+      "passed": true,
+      "checks": 31791,
+      "failures": [],
+      "ops_declared": 47,
+      "ops_exercised": 47,
+      "oracle_records": 666,
+      "oracle_agree": 666,
+      "seeded_cases": 48,
+      "seeded_predictions": 1713,
+      "upstream_fold_agree_on_seeded_constants": "473/508",
+      "upstream_fold_disagreements": [
+        "p001.c1",
+        "p001.en1",
+        "p003.c1",
+        "p003.en1",
+        "p005.c2",
+        "p005.en2",
+        "p005.c4",
+        "p005.en4",
+        "p010.c0",
+        "p010.en0",
+        "p010.c5",
+        "p010.en5",
+        "p011.c3",
+        "p011.en3",
+        "p012.c2",
+        "p012.en2",
+        "p014.c5",
+        "p014.en5",
+        "p015.c2",
+        "p015.en2",
+        "p017.c6",
+        "p017.en6",
+        "p018.c0",
+        "p018.en0",
+        "p031.c1",
+        "p031.en1",
+        "p033.c2",
+        "p033.en2",
+        "p034.c3",
+        "p034.en3",
+        "p040.c1",
+        "p045.c0",
+        "p045.en0",
+        "p046.c4",
+        "p046.en4"
+      ],
+      "sweeps": {
+        "const_fold": 4000,
+        "subst": 3000,
+        "cond_const": 2000,
+        "layout": 2000,
+        "float": 3000
+      },
+      "upstream_unsound_in_sweeps": {
+        "const_fold": 177,
+        "subst": 1000,
+        "cond_const_rejections": 509
+      },
+      "mutants": [
+        {
+          "name": "M1_bitfield_whole_unit",
+          "caught": true
+        },
+        {
+          "name": "M2_ushort_promotes_unsigned",
+          "caught": true
+        },
+        {
+          "name": "M3_long_uint_to_ulong",
+          "caught": true
+        },
+        {
+          "name": "M4_first_designator_wins",
+          "caught": true
+        },
+        {
+          "name": "M5_fold_without_ub_guard",
+          "caught": true
+        },
+        {
+          "name": "M6_single_through_double",
+          "caught": true
+        },
+        {
+          "name": "M7_packed_zero_width_unaligned",
+          "caught": true
+        }
+      ]
+    }
+  },
+  "live_defects": [
+    {
+      "id": "bug_constfold_overflow_wrap",
+      "github_issue": 199,
+      "kind": "alarms",
+      "reproducers": [
+        "live/bug_constfold_overflow_wrap.c"
+      ],
+      "controls": [
+        "live/ctrl_constfold_overflow_wrap.c"
+      ],
+      "control": {
+        "compilers_agree": true,
+        "compiled": {
+          "add": 2147483647,
+          "div": -2147483648,
+          "mod": -2,
+          "shl": 1073741824,
+          "neg": -2147483647,
+          "ushl": 2147483648
+        },
+        "default_agrees": true,
+        "constfold_agrees": true,
+        "diffs": []
+      },
+      "framac_options": [],
+      "observed": {
+        "compiled": {},
+        "compilers_agree": true,
+        "default": {
+          "shows": {},
+          "alarms": 6,
+          "error": null
+        },
+        "constfold": {
+          "shows": {},
+          "alarms": 0,
+          "error": null
+        }
+      },
+      "defect_shown": true,
+      "evidence": [
+        {
+          "kind": "ubsan_each",
+          "file": "live/ev_constfold_overflow_wrap.c",
+          "reports": [
+            "signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'",
+            "division of -2147483648 by -1 cannot be represented in type 'int'",
+            "division of -2147483648 by -1 cannot be represented in type 'int'",
+            "left shift of 1 by 31 places cannot be represented in type 'int'",
+            "negation of -2147483648 cannot be represented in type 'int'; cast to an unsigned type to negate this value to itself",
+            "left shift of negative value -1"
+          ],
+          "ok": true
+        }
+      ],
+      "model_agreement": {
+        "agrees": true,
+        "checks": [
+          {
+            "check": "upstream folds every UB shape",
+            "ok": true
+          },
+          {
+            "check": "verified folds none",
+            "ok": true
+          },
+          {
+            "check": "every shape is UB",
+            "ok": true
+          }
+        ],
+        "model": {
+          "kind": "fold",
+          "shapes": 6,
+          "upstream_folds_all": true,
+          "verified_folds_none": true,
+          "all_ub": true,
+          "agrees": true
+        }
+      },
+      "controls_ok": true,
+      "reproduced_live": true,
+      "status": "confirmed_live"
+    },
+    {
+      "id": "bug_constfold_absorb_ub",
+      "github_issue": 200,
+      "kind": "alarms",
+      "reproducers": [
+        "live/bug_constfold_absorb_ub.c"
+      ],
+      "controls": [
+        "live/ctrl_constfold_absorb_ub.c"
+      ],
+      "control": {
+        "compilers_agree": true,
+        "compiled": {
+          "mul": 0,
+          "shl": 0,
+          "and": 0
+        },
+        "default_agrees": true,
+        "constfold_agrees": true,
+        "diffs": []
+      },
+      "framac_options": [],
+      "observed": {
+        "compiled": {},
+        "compilers_agree": true,
+        "default": {
+          "shows": {},
+          "alarms": 3,
+          "error": null
+        },
+        "constfold": {
+          "shows": {},
+          "alarms": 0,
+          "error": null
+        }
+      },
+      "defect_shown": true,
+      "evidence": [
+        {
+          "kind": "ubsan_each",
+          "file": "live/ev_constfold_absorb_ub.c",
+          "reports": [
+            "division by zero",
+            "shift exponent -1 is negative",
+            "division by zero"
+          ],
+          "ok": true
+        },
+        {
+          "kind": "cc_reject_fc_accept",
+          "file": "live/ev_constfold_absorb_ub_enum.c",
+          "compilers_reject": {
+            "gcc": true,
+            "clang": true
+          },
+          "framac_error": [
+            null,
+            null
+          ],
+          "framac_alarms": {
+            "default": 1,
+            "constfold": 0
+          },
+          "ok": true
+        }
+      ],
+      "model_agreement": {
+        "agrees": true,
+        "checks": [
+          {
+            "check": "upstream folds every UB shape",
+            "ok": true
+          },
+          {
+            "check": "verified folds none",
+            "ok": true
+          },
+          {
+            "check": "every shape is UB",
+            "ok": true
+          }
+        ],
+        "model": {
+          "kind": "fold",
+          "shapes": 3,
+          "upstream_folds_all": true,
+          "verified_folds_none": true,
+          "all_ub": true,
+          "agrees": true
+        }
+      },
+      "controls_ok": true,
+      "reproduced_live": true,
+      "status": "confirmed_live"
+    },
+    {
+      "id": "bug_constfold_int_to_float_double_round",
+      "github_issue": 201,
+      "kind": "values",
+      "reproducers": [
+        "live/bug_constfold_int_to_float_double_round.c"
+      ],
+      "controls": [
+        "live/ctrl_constfold_int_to_float_double_round.c"
+      ],
+      "control": {
+        "compilers_agree": true,
+        "compiled": {
+          "q1": 1,
+          "g": 9007199254740992.0
+        },
+        "default_agrees": true,
+        "constfold_agrees": true,
+        "diffs": []
+      },
+      "framac_options": [],
+      "observed": {
+        "compiled": {
+          "q1": 1,
+          "g": 1.801440065696563e+16
+        },
+        "compilers_agree": true,
+        "default": {
+          "shows": {
+            "q1": "{0}",
+            "g": "{0x1.0000000000000p54}"
+          },
+          "alarms": 0,
+          "error": null
+        },
+        "constfold": {
+          "shows": {
+            "q1": "{0}",
+            "g": "{0x1.0000000000000p54}"
+          },
+          "alarms": 0,
+          "error": null
+        },
+        "mismatches": [
+          "q1: compiled 1, frama-c {0}",
+          "g: compiled 1.801440065696563e+16, frama-c {0x1.0000000000000p54}"
+        ]
+      },
+      "defect_shown": true,
+      "evidence": [],
+      "model_agreement": {
+        "agrees": true,
+        "checks": [
+          {
+            "check": "verified q1 = compiled",
+            "ok": true
+          },
+          {
+            "check": "verified g = compiled",
+            "ok": true
+          },
+          {
+            "check": "upstream q1 = frama-c",
+            "ok": true
+          },
+          {
+            "check": "upstream g = frama-c",
+            "ok": true
+          }
+        ],
+        "model": {
+          "kind": "values",
+          "mode": "default",
+          "verified": {
+            "q1": 1,
+            "g": 18014400656965632
+          },
+          "upstream": {
+            "q1": 0,
+            "g": 18014398509481984
+          },
+          "agrees": true
+        }
+      },
+      "controls_ok": true,
+      "reproduced_live": true,
+      "status": "confirmed_live"
+    },
+    {
+      "id": "bug_hexfloat_single_double_round",
+      "github_issue": 202,
+      "kind": "values",
+      "reproducers": [
+        "live/bug_hexfloat_single_double_round.c"
+      ],
+      "controls": [
+        "live/ctrl_hexfloat_single_double_round.c"
+      ],
+      "control": {
+        "compilers_agree": true,
+        "compiled": {
+          "a": 1.0000001192092896,
+          "b": 1.0000001192092896
+        },
+        "default_agrees": true,
+        "constfold_agrees": true,
+        "diffs": []
+      },
+      "framac_options": [],
+      "observed": {
+        "compiled": {
+          "a": 1.0000001192092896
+        },
+        "compilers_agree": true,
+        "default": {
+          "shows": {
+            "a": "{0x1.0000000000000p0}"
+          },
+          "alarms": 0,
+          "error": null
+        },
+        "constfold": {
+          "shows": {
+            "a": "{0x1.0000000000000p0}"
+          },
+          "alarms": 0,
+          "error": null
+        },
+        "mismatches": [
+          "a: compiled 1.0000001192092896, frama-c {0x1.0000000000000p0}"
+        ]
+      },
+      "defect_shown": true,
+      "evidence": [],
+      "model_agreement": {
+        "agrees": true,
+        "checks": [
+          {
+            "check": "verified a = compiled",
+            "ok": true
+          },
+          {
+            "check": "upstream a = frama-c",
+            "ok": true
+          }
+        ],
+        "model": {
+          "kind": "values",
+          "mode": "default",
+          "verified": {
+            "a": 1.0000001192092896
+          },
+          "upstream": {
+            "a": 1
+          },
+          "agrees": true
+        }
+      },
+      "controls_ok": true,
+      "reproduced_live": true,
+      "status": "confirmed_live"
+    },
+    {
+      "id": "bug_const_subst_zero_fallback",
+      "github_issue": 203,
+      "kind": "values",
+      "reproducers": [
+        "live/bug_const_subst_zero_fallback.c"
+      ],
+      "controls": [
+        "live/ctrl_const_subst_zero_fallback.c"
+      ],
+      "control": {
+        "compilers_agree": true,
+        "compiled": {
+          "a": 20,
+          "c": 4
+        },
+        "default_agrees": true,
+        "constfold_agrees": true,
+        "diffs": []
+      },
+      "framac_options": [],
+      "observed": {
+        "compiled": {
+          "a": 20,
+          "c": 4
+        },
+        "compilers_agree": true,
+        "default": {
+          "shows": {
+            "a": "{20}",
+            "c": "{4}"
+          },
+          "alarms": 1,
+          "error": null
+        },
+        "constfold": {
+          "shows": {
+            "a": "{0}",
+            "c": "{0}"
+          },
+          "alarms": 0,
+          "error": null
+        },
+        "mismatches": [
+          "a: compiled 20, frama-c {0}",
+          "c: compiled 4, frama-c {0}"
+        ]
+      },
+      "defect_shown": true,
+      "evidence": [
+        {
+          "kind": "asan",
+          "file": "live/ev_const_subst_zero_fallback.c",
+          "report": "global-buffer-overflow",
+          "ok": true
+        }
+      ],
+      "model_agreement": {
+        "agrees": true,
+        "checks": [
+          {
+            "check": "verified a = compiled",
+            "ok": true
+          },
+          {
+            "check": "verified c = compiled",
+            "ok": true
+          },
+          {
+            "check": "upstream a = frama-c",
+            "ok": true
+          },
+          {
+            "check": "upstream c = frama-c",
+            "ok": true
+          }
+        ],
+        "model": {
+          "kind": "values",
+          "mode": "constfold",
+          "verified": {
+            "a": 20,
+            "c": 4
+          },
+          "upstream": {
+            "a": 0,
+            "c": 0
+          },
+          "agrees": true
+        }
+      },
+      "controls_ok": true,
+      "reproduced_live": true,
+      "status": "confirmed_live"
+    },
+    {
+      "id": "bug_const_subst_volatile",
+      "github_issue": 204,
+      "kind": "volatile",
+      "reproducers": [
+        "live/bug_const_subst_volatile.c"
+      ],
+      "controls": [
+        "live/ctrl_const_subst_volatile.c"
+      ],
+      "control": {
+        "compilers_agree": true,
+        "compiled": {
+          "h": 5
+        },
+        "default_agrees": true,
+        "constfold_agrees": true,
+        "diffs": []
+      },
+      "framac_options": [],
+      "observed": {
+        "compiled": {
+          "h": 5
+        },
+        "compilers_agree": true,
+        "default": {
+          "shows": {
+            "h": "[-2147483648..2147483647]"
+          },
+          "alarms": 0,
+          "error": null
+        },
+        "constfold": {
+          "shows": {
+            "h": "{5}"
+          },
+          "alarms": 0,
+          "error": null
+        }
+      },
+      "defect_shown": true,
+      "evidence": [
+        {
+          "kind": "asm_load",
+          "file": "live/bug_const_subst_volatile.c",
+          "loads_of_hw_at_O2": {
+            "gcc": 2,
+            "clang": 2
+          },
+          "ok": true
+        }
+      ],
+      "model_agreement": {
+        "agrees": true,
+        "checks": [
+          {
+            "check": "verified keeps the volatile read",
+            "ok": true
+          },
+          {
+            "check": "upstream value = frama-c -constfold",
+            "ok": true
+          }
+        ],
+        "model": {
+          "kind": "volatile",
+          "verified_keeps_read": true,
+          "upstream_value": 5,
+          "agrees": true
+        }
+      },
+      "controls_ok": true,
+      "reproduced_live": true,
+      "status": "confirmed_live"
+    },
+    {
+      "id": "bug_desig_brace_reinit_stale",
+      "github_issue": 205,
+      "kind": "values",
+      "reproducers": [
+        "live/bug_desig_brace_reinit_stale.c"
+      ],
+      "controls": [
+        "live/ctrl_desig_brace_reinit_stale.c"
+      ],
+      "control": {
+        "compilers_agree": true,
+        "compiled": {
+          "g1b1": 5,
+          "g2py": 4,
+          "l1b1": 5,
+          "g1b0": 7
+        },
+        "default_agrees": true,
+        "constfold_agrees": true,
+        "diffs": []
+      },
+      "framac_options": [],
+      "observed": {
+        "compiled": {
+          "g1b1": 0,
+          "g2py": 0,
+          "g3": 0,
+          "l1b1": 0,
+          "g1b0": 7
+        },
+        "compilers_agree": true,
+        "default": {
+          "shows": {
+            "g1b1": "{5}",
+            "g2py": "{4}",
+            "g3": "{6}",
+            "l1b1": "{5}",
+            "g1b0": "{7}"
+          },
+          "alarms": 0,
+          "error": null
+        },
+        "constfold": {
+          "shows": {
+            "g1b1": "{5}",
+            "g2py": "{4}",
+            "g3": "{6}",
+            "l1b1": "{5}",
+            "g1b0": "{7}"
+          },
+          "alarms": 0,
+          "error": null
+        },
+        "mismatches": [
+          "g1b1: compiled 0, frama-c {5}",
+          "g2py: compiled 0, frama-c {4}",
+          "g3: compiled 0, frama-c {6}",
+          "l1b1: compiled 0, frama-c {5}"
+        ]
+      },
+      "defect_shown": true,
+      "evidence": [],
+      "model_agreement": {
+        "agrees": true,
+        "checks": [
+          {
+            "check": "verified g1b1 = compiled",
+            "ok": true
+          },
+          {
+            "check": "verified g2py = compiled",
+            "ok": true
+          },
+          {
+            "check": "verified g3 = compiled",
+            "ok": true
+          },
+          {
+            "check": "verified l1b1 = compiled",
+            "ok": true
+          },
+          {
+            "check": "verified g1b0 = compiled",
+            "ok": true
+          },
+          {
+            "check": "upstream g1b1 = frama-c",
+            "ok": true
+          },
+          {
+            "check": "upstream g2py = frama-c",
+            "ok": true
+          },
+          {
+            "check": "upstream g3 = frama-c",
+            "ok": true
+          },
+          {
+            "check": "upstream l1b1 = frama-c",
+            "ok": true
+          },
+          {
+            "check": "upstream g1b0 = frama-c",
+            "ok": true
+          }
+        ],
+        "model": {
+          "kind": "values",
+          "mode": "default",
+          "verified": {
+            "g1b1": 0,
+            "g2py": 0,
+            "g3": 0,
+            "l1b1": 0,
+            "g1b0": 7
+          },
+          "upstream": {
+            "g1b1": 5,
+            "g2py": 4,
+            "g3": 6,
+            "l1b1": 5,
+            "g1b0": 7
+          },
+          "agrees": true
+        }
+      },
+      "controls_ok": true,
+      "reproduced_live": true,
+      "status": "confirmed_live"
+    },
+    {
+      "id": "bug_union_multi_designator_rejected",
+      "github_issue": 206,
+      "kind": "reject",
+      "reproducers": [
+        "live/bug_union_multi_designator_rejected.c"
+      ],
+      "controls": [
+        "live/ctrl_union_multi_designator_rejected.c"
+      ],
+      "control": {
+        "compilers_agree": true,
+        "compiled": {
+          "u": 16909060,
+          "gc": 9
+        },
+        "default_agrees": true,
+        "constfold_agrees": true,
+        "diffs": []
+      },
+      "framac_options": [],
+      "observed": {
+        "compiled": {
+          "u": 16909060,
+          "gc": 9
+        },
+        "compilers_agree": true,
+        "default": {
+          "shows": {},
+          "alarms": null,
+          "error": "User Error: Can initialize only one field for union"
+        },
+        "constfold": {
+          "shows": {},
+          "alarms": null,
+          "error": "User Error: Can initialize only one field for union"
+        }
+      },
+      "defect_shown": true,
+      "evidence": [],
+      "model_agreement": {
+        "agrees": true,
+        "checks": [
+          {
+            "check": "verified u = compiled",
+            "ok": true
+          },
+          {
+            "check": "verified gc = compiled",
+            "ok": true
+          },
+          {
+            "check": "verified accepts",
+            "ok": true
+          },
+          {
+            "check": "upstream rejects like frama-c",
+            "ok": true
+          }
+        ],
+        "model": {
+          "kind": "reject",
+          "verified_accepts": true,
+          "upstream_rejects": true,
+          "verified": {
+            "u": 16909060,
+            "gc": 9
+          },
+          "agrees": true
+        }
+      },
+      "controls_ok": true,
+      "reproduced_live": true,
+      "status": "confirmed_live"
+    },
+    {
+      "id": "bug_sizeof_vla_call_rejected",
+      "github_issue": 207,
+      "kind": "reject",
+      "reproducers": [
+        "live/bug_sizeof_vla_call_rejected.c"
+      ],
+      "controls": [
+        "live/ctrl_sizeof_vla_call_rejected.c"
+      ],
+      "control": {
+        "compilers_agree": true,
+        "compiled": {
+          "s": 12,
+          "t": 40,
+          "calls": 1
+        },
+        "default_agrees": true,
+        "constfold_agrees": true,
+        "diffs": []
+      },
+      "framac_options": [],
+      "observed": {
+        "compiled": {
+          "s": 12,
+          "calls": 1
+        },
+        "compilers_agree": true,
+        "default": {
+          "shows": {},
+          "alarms": null,
+          "error": "User Error: Call to f in constant."
+        },
+        "constfold": {
+          "shows": {},
+          "alarms": null,
+          "error": "User Error: Call to f in constant."
+        }
+      },
+      "defect_shown": true,
+      "evidence": [],
+      "model_agreement": {
+        "agrees": true,
+        "checks": [
+          {
+            "check": "verified s = compiled",
+            "ok": true
+          },
+          {
+            "check": "verified calls = compiled",
+            "ok": true
+          },
+          {
+            "check": "verified accepts",
+            "ok": true
+          },
+          {
+            "check": "upstream rejects like frama-c",
+            "ok": true
+          }
+        ],
+        "model": {
+          "kind": "reject",
+          "verified_accepts": true,
+          "upstream_rejects": true,
+          "verified": {
+            "s": 12,
+            "calls": 1
+          },
+          "agrees": true
+        }
+      },
+      "controls_ok": true,
+      "reproduced_live": true,
+      "status": "confirmed_live"
+    },
+    {
+      "id": "bug_constexpr_lnot_logic_rejected",
+      "github_issue": 208,
+      "kind": "reject",
+      "reproducers": [
+        "live/bug_constexpr_lnot_logic_rejected.c"
+      ],
+      "controls": [
+        "live/ctrl_constexpr_lnot_logic_rejected.c"
+      ],
+      "control": {
+        "compilers_agree": true,
+        "compiled": {
+          "e": 0,
+          "g": 1,
+          "n": 1,
+          "c": 1
+        },
+        "default_agrees": true,
+        "constfold_agrees": true,
+        "diffs": []
+      },
+      "framac_options": [],
+      "observed": {
+        "compiled": {
+          "e": 0,
+          "g": 1,
+          "n": 1,
+          "c": 1
+        },
+        "compilers_agree": true,
+        "default": {
+          "shows": {},
+          "alarms": null,
+          "error": "User Error: Constant expression tmp has effects | User Error: Constant initializer tmp not an integer"
+        },
+        "constfold": {
+          "shows": {},
+          "alarms": null,
+          "error": "User Error: Constant expression tmp has effects | User Error: Constant initializer tmp not an integer"
+        }
+      },
+      "defect_shown": true,
+      "evidence": [],
+      "model_agreement": {
+        "agrees": true,
+        "checks": [
+          {
+            "check": "verified e = compiled",
+            "ok": true
+          },
+          {
+            "check": "verified g = compiled",
+            "ok": true
+          },
+          {
+            "check": "verified accepts",
+            "ok": true
+          },
+          {
+            "check": "upstream rejects like frama-c",
+            "ok": true
+          }
+        ],
+        "model": {
+          "kind": "reject",
+          "verified_accepts": true,
+          "upstream_rejects": true,
+          "verified": {
+            "e": 0,
+            "g": 1
+          },
+          "agrees": true
+        }
+      },
+      "controls_ok": true,
+      "reproduced_live": true,
+      "status": "confirmed_live"
+    },
+    {
+      "id": "bug_packed_zero_width_bitfield_layout",
+      "github_issue": 209,
+      "kind": "values",
+      "reproducers": [
+        "live/bug_packed_zero_width_bitfield_layout.c"
+      ],
+      "controls": [
+        "live/ctrl_packed_zero_width_bitfield_layout.c"
+      ],
+      "control": {
+        "compilers_agree": true,
+        "compiled": {
+          "sz1": 5,
+          "ob1": 4,
+          "sz2": 9,
+          "ob2": 8,
+          "sz3": 6,
+          "ob3": 1,
+          "sz4": 2,
+          "c4": 3
+        },
+        "default_agrees": true,
+        "constfold_agrees": true,
+        "diffs": []
+      },
+      "framac_options": [],
+      "observed": {
+        "compiled": {
+          "sz1": 5,
+          "ob1": 4,
+          "sz2": 9,
+          "ob2": 8,
+          "sz3": 5,
+          "byte1": 0,
+          "c3": 3
+        },
+        "compilers_agree": true,
+        "default": {
+          "shows": {
+            "sz1": "{2}",
+            "ob1": "{1}",
+            "sz2": "{2}",
+            "ob2": "{1}",
+            "sz3": "{6}",
+            "byte1": "{7}",
+            "c3": "{0}"
+          },
+          "alarms": 0,
+          "error": null
+        },
+        "constfold": {
+          "shows": {
+            "sz1": "{2}",
+            "ob1": "{1}",
+            "sz2": "{2}",
+            "ob2": "{1}",
+            "sz3": "{6}",
+            "byte1": "{7}",
+            "c3": "{0}"
+          },
+          "alarms": 0,
+          "error": null
+        },
+        "mismatches": [
+          "sz1: compiled 5, frama-c {2}",
+          "ob1: compiled 4, frama-c {1}",
+          "sz2: compiled 9, frama-c {2}",
+          "ob2: compiled 8, frama-c {1}",
+          "sz3: compiled 5, frama-c {6}",
+          "byte1: compiled 0, frama-c {7}",
+          "c3: compiled 3, frama-c {0}"
+        ]
+      },
+      "defect_shown": true,
+      "evidence": [],
+      "model_agreement": {
+        "agrees": true,
+        "checks": [
+          {
+            "check": "verified sz1 = compiled",
+            "ok": true
+          },
+          {
+            "check": "verified ob1 = compiled",
+            "ok": true
+          },
+          {
+            "check": "verified sz2 = compiled",
+            "ok": true
+          },
+          {
+            "check": "verified ob2 = compiled",
+            "ok": true
+          },
+          {
+            "check": "verified sz3 = compiled",
+            "ok": true
+          },
+          {
+            "check": "upstream sz1 = frama-c",
+            "ok": true
+          },
+          {
+            "check": "upstream ob1 = frama-c",
+            "ok": true
+          },
+          {
+            "check": "upstream sz2 = frama-c",
+            "ok": true
+          },
+          {
+            "check": "upstream ob2 = frama-c",
+            "ok": true
+          },
+          {
+            "check": "upstream sz3 = frama-c",
+            "ok": true
+          }
+        ],
+        "model": {
+          "kind": "values",
+          "mode": "default",
+          "verified": {
+            "sz1": 5,
+            "ob1": 4,
+            "sz2": 9,
+            "ob2": 8,
+            "sz3": 5
+          },
+          "upstream": {
+            "sz1": 2,
+            "ob1": 1,
+            "sz2": 2,
+            "ob2": 1,
+            "sz3": 6
+          },
+          "agrees": true
+        }
+      },
+      "controls_ok": true,
+      "reproduced_live": true,
+      "status": "confirmed_live"
+    },
+    {
+      "id": "bug_constfold_logical_unnormalized",
+      "github_issue": 210,
+      "kind": "values",
+      "reproducers": [
+        "live/bug_constfold_logical_unnormalized.c"
+      ],
+      "controls": [
+        "live/ctrl_constfold_logical_unnormalized.c"
+      ],
+      "control": {
+        "compilers_agree": true,
+        "compiled": {
+          "a": 1,
+          "b": 1,
+          "c": 1
+        },
+        "default_agrees": true,
+        "constfold_agrees": true,
+        "diffs": []
+      },
+      "framac_options": [
+        "-keep-logical-operators"
+      ],
+      "observed": {
+        "compiled": {
+          "a": 1,
+          "b": 1,
+          "c": 1
+        },
+        "compilers_agree": true,
+        "default": {
+          "shows": {
+            "a": "{1}",
+            "b": "{1}",
+            "c": "{1}"
+          },
+          "alarms": 0,
+          "error": null
+        },
+        "constfold": {
+          "shows": {
+            "a": "{3}",
+            "b": "{80}",
+            "c": "{0}"
+          },
+          "alarms": 0,
+          "error": null
+        },
+        "mismatches": [
+          "a: compiled 1, frama-c {3}",
+          "b: compiled 1, frama-c {80}",
+          "c: compiled 1, frama-c {0}"
+        ]
+      },
+      "defect_shown": true,
+      "evidence": [],
+      "model_agreement": {
+        "agrees": true,
+        "checks": [
+          {
+            "check": "verified a = compiled",
+            "ok": true
+          },
+          {
+            "check": "verified b = compiled",
+            "ok": true
+          },
+          {
+            "check": "verified c = compiled",
+            "ok": true
+          },
+          {
+            "check": "upstream a = frama-c",
+            "ok": true
+          },
+          {
+            "check": "upstream b = frama-c",
+            "ok": true
+          },
+          {
+            "check": "upstream c = frama-c",
+            "ok": true
+          }
+        ],
+        "model": {
+          "kind": "values",
+          "mode": "constfold",
+          "verified": {
+            "a": 1,
+            "b": 1,
+            "c": 1
+          },
+          "upstream": {
+            "a": 3,
+            "b": 80,
+            "c": 0
+          },
+          "agrees": true
+        }
+      },
+      "controls_ok": true,
+      "reproduced_live": true,
+      "status": "confirmed_live"
+    }
+  ],
+  "summary": {
+    "live_defects": 12,
+    "live_defects_reproduced": 12,
+    "github_issues": [
+      199,
+      200,
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210
+    ],
+    "oracle_lines": 666,
+    "seeded_programs": 48,
+    "seeded_observations": 1713,
+    "extracted_checks": 31791,
+    "mutants_caught": 7
+  }
+}
