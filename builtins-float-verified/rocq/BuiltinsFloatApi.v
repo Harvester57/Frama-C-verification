@@ -2,7 +2,7 @@ From Stdlib Require Import ZArith List.
 From Flocq Require Import IEEE754.BinarySingleNaN.
 From FvalVerified Require Import FvalFloat FvalSpec FvalArith.
 From CvalueVerified Require Import CvalTypes.
-From BuiltinsFloatVerified Require Import FloatBuiltinTypes FloatBuiltins FloatBuiltinWrapper SplitMiscBuiltins.
+From BuiltinsFloatVerified Require Import FloatBuiltinTypes FloatBuiltins FloatPow FloatFmod FloatBuiltinWrapper SplitMiscBuiltins.
 
 Open Scope Z_scope.
 
@@ -18,11 +18,26 @@ Definition fl (p : fprec) : Type := flt (prec_of p) (emax_of p).
 Definition fv (p : fprec) : Type := fval (prec_of p) (emax_of p).
 
 (** Upper bound of pi used by upstream ([m_pi = 3.1415929794311523], the
-    single-precision value above pi): 13176795 * 2^-22, exact in both formats. *)
+    single-precision value above pi, float_interval.ml:228):
+    13176796 * 2^-22, exact in both formats. *)
 Definition pi_up (p : fprec) : fl p :=
   flt_div (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) mode_NE
-    (flt_of_Z (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) mode_NE 13176795)
+    (flt_of_Z (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) mode_NE 13176796)
     (flt_of_Z (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) mode_NE 4194304).
+
+(** Bound of the window of the cos / sin evaluation ([cos_sin_security],
+    float_interval.ml:1002): [m_pi /. 4.] rounded to single precision,
+    13176796 * 2^-24, exact in both formats. *)
+Definition cos_sin_sec (p : fprec) : fl p :=
+  flt_div (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) mode_NE
+    (flt_of_Z (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) mode_NE 13176796)
+    (flt_of_Z (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) mode_NE 16777216).
+
+(** atan2 corner evaluation in binary64 only: upstream widens binary32
+    results by one ulp because atan2f is not monotone, and the verified
+    transformer keeps the [-pi_up, pi_up] bound there instead. *)
+Definition atan2_precise (p : fprec) : bool :=
+  match p with Double => true | Single => false end.
 
 Definition api_exp (p : fprec) (f : fl p -> fl p) (v : fv p) : fv p :=
   approx_un (prec_of p) (emax_of p) f v.
@@ -43,10 +58,10 @@ Definition api_acos (p : fprec) (f : fl p -> fl p) (v : fv p) : fv p :=
   acos_asin (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) true f v.
 
 Definition api_cos (p : fprec) (f : fl p -> fl p) (v : fv p) : fv p :=
-  cos_sin (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) f v.
+  cos_sin (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) (cos_sin_sec p) f v.
 
 Definition api_sin (p : fprec) (f : fl p -> fl p) (v : fv p) : fv p :=
-  cos_sin (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) f v.
+  cos_sin (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) (cos_sin_sec p) f v.
 
 Definition api_pow (p : fprec) (f : fl p -> fl p -> fl p) (x y : fv p) : fv p :=
   pow (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) f x y.
@@ -58,7 +73,7 @@ Definition api_fmod (p : fprec) (f : fl p -> fl p -> fl p) (x y : fv p) : fv p :
   fmod (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) f x y.
 
 Definition api_atan2 (p : fprec) (f : fl p -> fl p -> fl p) (x y : fv p) : fv p :=
-  atan2 (prec_of p) (emax_of p) (pi_up p) f x y.
+  atan2 (prec_of p) (emax_of p) (pi_up p) (atan2_precise p) f x y.
 
 Definition api_sqrt (p : fprec) (v : fv p) : fv p :=
   FvalArith.sqrt (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) v.
@@ -124,6 +139,18 @@ Definition api_abstract_max (l : list Z) : option Z := abstract_max l.
 Definition api_interval_contract (mn mx : Z) : option (Z * Z) := interval_contract mn mx.
 Definition api_float_interval_contract (p : fprec) (mn mx : fl p) : fcontract (prec_of p) (emax_of p) :=
   float_interval_contract (prec_of p) (emax_of p) mn mx.
+
+(** The two constants are the upstream values (checked by computation). *)
+Lemma pi_up_double_bits : flt_eqb (prec_of Double) (emax_of Double) (pi_up Double)
+  (@B754_finite (prec_of Double) (emax_of Double) false 7074238485757952%positive (-51) eq_refl) = true.
+Proof. vm_compute. reflexivity. Qed.
+
+Lemma cos_sin_sec_double_bits : flt_eqb (prec_of Double) (emax_of Double) (cos_sin_sec Double)
+  (@B754_finite (prec_of Double) (emax_of Double) false 7074238485757952%positive (-53) eq_refl) = true.
+Proof. vm_compute. reflexivity. Qed.
+
+Lemma cos_sin_sec_not_nan : forall p, flt_is_nan (prec_of p) (emax_of p) (cos_sin_sec p) = false.
+Proof. intros []; vm_compute; reflexivity. Qed.
 
 (** Number of exported operations (single source of truth, checked by
     verify.sh against the extracted interface). *)

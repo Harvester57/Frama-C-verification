@@ -14,7 +14,7 @@
       " src/kernel/services/abstract_interp/ival.ml        |  24 ++++",
       " 6 files changed, 239 insertions(+), 2 deletions(-)"
     ],
-    "rebuild_and_install_seconds": 43.715
+    "rebuild_and_install_seconds": 45.774
   },
   "probe": [
     {
@@ -173,12 +173,8 @@
       },
       "plugins/eva/tests/float": {
         "test_cases": 55,
-        "identical_to_native": 52,
-        "differing": [
-          "fval_test.0",
-          "math_builtins.0",
-          "precise_cos_sin.0"
-        ]
+        "identical_to_native": 55,
+        "differing": []
       },
       "plugins/eva/tests/value": {
         "test_cases": 554,
@@ -187,56 +183,43 @@
       }
     },
     "native_oracle_run_exit": 0,
-    "verified_oracle_run_exit": 1,
+    "verified_oracle_run_exit": 0,
     "categories": {
       "soundness_fix": [],
-      "precision": [
-        {
-          "test": "plugins/eva/tests/float/fval_test.0",
-          "reason": "Frama-C's own Fval self-test compares pow results for equality. For x containing -inf or a finite non-NaN range and y included in {-0., +0., NaN}, the verified BuiltinsFloat_core pow returns [-inf .. inf] U {NaN} where native returns {1.; NaN}: a strict superset (all 290 BUG lines are the NAN equality check on powDouble; no SINGLE/ITV inclusion check fails)."
-        },
-        {
-          "test": "plugins/eva/tests/float/math_builtins.0",
-          "reason": "pow/powf: the verified pow transformer bounds many results by the finite range (or top) where native computes tight monotonic bounds; preconditions finite_logic_res move from valid or invalid to unknown and four Frama_C_show_each_unreachable calls become reachable. No status moves from unknown to valid/invalid."
-        },
-        {
-          "test": "plugins/eva/tests/float/precise_cos_sin.0",
-          "reason": "sin/cos on small subintervals: the verified cos_sin transformer returns [-1. .. 1.] where native returns the tight monotonic image; strict superset on every line."
-        }
-      ]
+      "precision": []
     },
     "unexpected_regressions": []
   },
   "upstream_eva_tests_timing": {
     "native_seconds": [
-      21.207,
-      21.703,
-      21.116
+      22.36,
+      21.957,
+      22.846
     ],
     "verified_seconds": [
-      20.989,
-      20.968,
-      20.953
+      22.134,
+      22.357,
+      21.588
     ],
-    "native_median": 21.207,
-    "verified_median": 20.968,
-    "overhead_ratio": 0.988730136275758
+    "native_median": 22.36,
+    "verified_median": 22.134,
+    "overhead_ratio": 0.9898926654740609
   },
   "corpus": {
     "programs": [
       {
         "program": "b01_sorting",
         "native": {
-          "median_seconds": 0.4449,
+          "median_seconds": 0.4468,
           "gc": {
-            "minor_words": 70353035,
-            "promoted_words": 4856020,
-            "major_words": 7182328,
+            "minor_words": 70352958,
+            "promoted_words": 4862006,
+            "major_words": 7187616,
             "minor_collections": 273,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 6062357,
-            "top_heap_words": 6066441
+            "heap_words": 6078451,
+            "top_heap_words": 6080640
           },
           "assertions": {
             "Valid": 1,
@@ -248,11 +231,11 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.4395,
+          "median_seconds": 0.4536,
           "gc": {
-            "minor_words": 70498596,
-            "promoted_words": 4912802,
-            "major_words": 7238404,
+            "minor_words": 70498598,
+            "promoted_words": 4912771,
+            "major_words": 7238373,
             "minor_collections": 274,
             "major_collections": 9,
             "compactions": 0,
@@ -268,18 +251,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9879,
+        "overhead_ratio": 1.0152,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b02_binary_search",
         "native": {
-          "median_seconds": 0.3371,
+          "median_seconds": 0.3334,
           "gc": {
             "minor_words": 47546678,
-            "promoted_words": 4257408,
-            "major_words": 6367768,
+            "promoted_words": 4257316,
+            "major_words": 6367676,
             "minor_collections": 186,
             "major_collections": 9,
             "compactions": 0,
@@ -296,11 +279,11 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3377,
+          "median_seconds": 0.3448,
           "gc": {
-            "minor_words": 47692526,
-            "promoted_words": 4307570,
-            "major_words": 6419525,
+            "minor_words": 47692528,
+            "promoted_words": 4307566,
+            "major_words": 6419521,
             "minor_collections": 187,
             "major_collections": 9,
             "compactions": 0,
@@ -316,23 +299,23 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0018,
+        "overhead_ratio": 1.0342,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b03_matrix_ops",
         "native": {
-          "median_seconds": 0.3796,
+          "median_seconds": 0.3781,
           "gc": {
             "minor_words": 59604921,
-            "promoted_words": 4536110,
-            "major_words": 6723408,
+            "promoted_words": 4536130,
+            "major_words": 6723428,
             "minor_collections": 232,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5637439,
-            "top_heap_words": 5637439
+            "heap_words": 5641535,
+            "top_heap_words": 5641535
           },
           "assertions": {
             "Unknown": 4,
@@ -344,11 +327,11 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3748,
+          "median_seconds": 0.3838,
           "gc": {
-            "minor_words": 59751461,
-            "promoted_words": 4544406,
-            "major_words": 6753777,
+            "minor_words": 59751459,
+            "promoted_words": 4544450,
+            "major_words": 6753821,
             "minor_collections": 233,
             "major_collections": 9,
             "compactions": 0,
@@ -364,18 +347,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9874,
+        "overhead_ratio": 1.0151,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b04_ring_buffer",
         "native": {
-          "median_seconds": 0.3209,
+          "median_seconds": 0.3252,
           "gc": {
             "minor_words": 45449254,
-            "promoted_words": 4196343,
-            "major_words": 6283773,
+            "promoted_words": 4196340,
+            "major_words": 6283770,
             "minor_collections": 178,
             "major_collections": 9,
             "compactions": 0,
@@ -392,11 +375,11 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3242,
+          "median_seconds": 0.3213,
           "gc": {
-            "minor_words": 45333442,
-            "promoted_words": 4241081,
-            "major_words": 6372366,
+            "minor_words": 45333440,
+            "promoted_words": 4241006,
+            "major_words": 6372291,
             "minor_collections": 178,
             "major_collections": 9,
             "compactions": 0,
@@ -412,18 +395,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0103,
+        "overhead_ratio": 0.988,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b05_string_tokens",
         "native": {
-          "median_seconds": 0.3687,
+          "median_seconds": 0.3749,
           "gc": {
-            "minor_words": 59080595,
-            "promoted_words": 4526691,
-            "major_words": 6709385,
+            "minor_words": 59080597,
+            "promoted_words": 4526648,
+            "major_words": 6709342,
             "minor_collections": 230,
             "major_collections": 9,
             "compactions": 0,
@@ -440,11 +423,11 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3678,
+          "median_seconds": 0.3696,
           "gc": {
-            "minor_words": 58964568,
-            "promoted_words": 4454190,
-            "major_words": 6647362,
+            "minor_words": 58964570,
+            "promoted_words": 4454218,
+            "major_words": 6647390,
             "minor_collections": 230,
             "major_collections": 9,
             "compactions": 0,
@@ -460,18 +443,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9976,
+        "overhead_ratio": 0.9859,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b06_bit_tricks",
         "native": {
-          "median_seconds": 0.3435,
+          "median_seconds": 0.343,
           "gc": {
             "minor_words": 48070575,
-            "promoted_words": 4323977,
-            "major_words": 6457685,
+            "promoted_words": 4323925,
+            "major_words": 6457633,
             "minor_collections": 188,
             "major_collections": 9,
             "compactions": 0,
@@ -488,11 +471,11 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3307,
+          "median_seconds": 0.3452,
           "gc": {
             "minor_words": 48216952,
-            "promoted_words": 4293860,
-            "major_words": 6421788,
+            "promoted_words": 4293832,
+            "major_words": 6421760,
             "minor_collections": 189,
             "major_collections": 9,
             "compactions": 0,
@@ -508,18 +491,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9627,
+        "overhead_ratio": 1.0064,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b07_lexer_fsm",
         "native": {
-          "median_seconds": 0.32,
+          "median_seconds": 0.3283,
           "gc": {
             "minor_words": 45711644,
-            "promoted_words": 4294029,
-            "major_words": 6444916,
+            "promoted_words": 4294034,
+            "major_words": 6444921,
             "minor_collections": 179,
             "major_collections": 9,
             "compactions": 0,
@@ -536,11 +519,11 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3168,
+          "median_seconds": 0.3261,
           "gc": {
             "minor_words": 45857553,
-            "promoted_words": 4208867,
-            "major_words": 6318287,
+            "promoted_words": 4208896,
+            "major_words": 6318316,
             "minor_collections": 180,
             "major_collections": 9,
             "compactions": 0,
@@ -556,18 +539,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.99,
+        "overhead_ratio": 0.9933,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b08_fixed_point",
         "native": {
-          "median_seconds": 0.3382,
+          "median_seconds": 0.3408,
           "gc": {
             "minor_words": 47284179,
-            "promoted_words": 4291910,
-            "major_words": 6473513,
+            "promoted_words": 4291963,
+            "major_words": 6473566,
             "minor_collections": 185,
             "major_collections": 9,
             "compactions": 0,
@@ -584,11 +567,11 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3351,
+          "median_seconds": 0.3358,
           "gc": {
             "minor_words": 47430230,
-            "promoted_words": 4321493,
-            "major_words": 6457380,
+            "promoted_words": 4321521,
+            "major_words": 6457408,
             "minor_collections": 186,
             "major_collections": 9,
             "compactions": 0,
@@ -604,18 +587,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9908,
+        "overhead_ratio": 0.9853,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b09_checksums",
         "native": {
-          "median_seconds": 0.3343,
+          "median_seconds": 0.332,
           "gc": {
-            "minor_words": 52265180,
-            "promoted_words": 4439268,
-            "major_words": 6611308,
+            "minor_words": 52265163,
+            "promoted_words": 4439200,
+            "major_words": 6611228,
             "minor_collections": 204,
             "major_collections": 9,
             "compactions": 0,
@@ -632,11 +615,11 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3335,
+          "median_seconds": 0.3303,
           "gc": {
-            "minor_words": 52411329,
-            "promoted_words": 4417324,
-            "major_words": 6557331,
+            "minor_words": 52411331,
+            "promoted_words": 4417367,
+            "major_words": 6557374,
             "minor_collections": 205,
             "major_collections": 9,
             "compactions": 0,
@@ -652,18 +635,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9976,
+        "overhead_ratio": 0.9949,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b10_stack_vm",
         "native": {
-          "median_seconds": 0.3432,
+          "median_seconds": 0.3512,
           "gc": {
             "minor_words": 50430062,
-            "promoted_words": 4251737,
-            "major_words": 6409057,
+            "promoted_words": 4251801,
+            "major_words": 6409121,
             "minor_collections": 197,
             "major_collections": 9,
             "compactions": 0,
@@ -680,9 +663,9 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.351,
+          "median_seconds": 0.3452,
           "gc": {
-            "minor_words": 50576062,
+            "minor_words": 50576064,
             "promoted_words": 4306935,
             "major_words": 6465163,
             "minor_collections": 198,
@@ -700,18 +683,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0227,
+        "overhead_ratio": 0.9829,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b11_recursive_math",
         "native": {
-          "median_seconds": 0.3262,
+          "median_seconds": 0.3277,
           "gc": {
             "minor_words": 45973977,
-            "promoted_words": 4353290,
-            "major_words": 6534121,
+            "promoted_words": 4353322,
+            "major_words": 6534153,
             "minor_collections": 180,
             "major_collections": 9,
             "compactions": 0,
@@ -727,11 +710,11 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3217,
+          "median_seconds": 0.3197,
           "gc": {
             "minor_words": 46120039,
-            "promoted_words": 4301680,
-            "major_words": 6436746,
+            "promoted_words": 4301708,
+            "major_words": 6436774,
             "minor_collections": 181,
             "major_collections": 9,
             "compactions": 0,
@@ -746,22 +729,22 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9862,
+        "overhead_ratio": 0.9756,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b12_recursive_search",
         "native": {
-          "median_seconds": 2.8125,
+          "median_seconds": 2.8544,
           "gc": {
             "minor_words": 491871533,
-            "promoted_words": 14920219,
-            "major_words": 18212775,
+            "promoted_words": 14920234,
+            "major_words": 18212790,
             "minor_collections": 1883,
             "major_collections": 13,
             "compactions": 0,
-            "heap_words": 9299963,
+            "heap_words": 9295867,
             "top_heap_words": 9680611
           },
           "assertions": {
@@ -774,16 +757,16 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 2.7227,
+          "median_seconds": 2.7926,
           "gc": {
-            "minor_words": 492542406,
-            "promoted_words": 14931780,
-            "major_words": 18224499,
+            "minor_words": 492542404,
+            "promoted_words": 14931739,
+            "major_words": 18224458,
             "minor_collections": 1886,
             "major_collections": 13,
             "compactions": 0,
-            "heap_words": 9311961,
-            "top_heap_words": 9696493
+            "heap_words": 9307865,
+            "top_heap_words": 9692397
           },
           "assertions": {
             "Valid": 3,
@@ -794,23 +777,23 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9681,
+        "overhead_ratio": 0.9783,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b13_quicksort",
         "native": {
-          "median_seconds": 0.4185,
+          "median_seconds": 0.4304,
           "gc": {
-            "minor_words": 67207202,
-            "promoted_words": 4992221,
-            "major_words": 7321792,
+            "minor_words": 67207312,
+            "promoted_words": 4989528,
+            "major_words": 7319032,
             "minor_collections": 261,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 6199482,
-            "top_heap_words": 6201361
+            "heap_words": 6191290,
+            "top_heap_words": 6193169
           },
           "assertions": {
             "Valid": 5
@@ -821,16 +804,16 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.41,
+          "median_seconds": 0.4341,
           "gc": {
-            "minor_words": 67091358,
-            "promoted_words": 4990297,
-            "major_words": 7362997,
+            "minor_words": 67091272,
+            "promoted_words": 4990591,
+            "major_words": 7363849,
             "minor_collections": 261,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 6191801,
-            "top_heap_words": 6195292
+            "heap_words": 6195897,
+            "top_heap_words": 6199388
           },
           "assertions": {
             "Valid": 5
@@ -840,18 +823,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9797,
+        "overhead_ratio": 1.0086,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b14_taint_packet",
         "native": {
-          "median_seconds": 0.2872,
+          "median_seconds": 0.2942,
           "gc": {
             "minor_words": 40730806,
-            "promoted_words": 4057908,
-            "major_words": 6169744,
+            "promoted_words": 4057915,
+            "major_words": 6169751,
             "minor_collections": 160,
             "major_collections": 9,
             "compactions": 0,
@@ -868,11 +851,11 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.2948,
+          "median_seconds": 0.3112,
           "gc": {
             "minor_words": 40876907,
-            "promoted_words": 4154703,
-            "major_words": 6266567,
+            "promoted_words": 4154694,
+            "major_words": 6266558,
             "minor_collections": 161,
             "major_collections": 9,
             "compactions": 0,
@@ -888,18 +871,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0265,
+        "overhead_ratio": 1.0578,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b15_taint_config",
         "native": {
-          "median_seconds": 0.3156,
+          "median_seconds": 0.323,
           "gc": {
-            "minor_words": 49643818,
-            "promoted_words": 4349939,
-            "major_words": 6446940,
+            "minor_words": 49643816,
+            "promoted_words": 4349938,
+            "major_words": 6446939,
             "minor_collections": 194,
             "major_collections": 9,
             "compactions": 0,
@@ -916,11 +899,11 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3204,
+          "median_seconds": 0.3382,
           "gc": {
             "minor_words": 49789914,
-            "promoted_words": 4314143,
-            "major_words": 6445871,
+            "promoted_words": 4314190,
+            "major_words": 6445918,
             "minor_collections": 195,
             "major_collections": 9,
             "compactions": 0,
@@ -936,18 +919,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0152,
+        "overhead_ratio": 1.0471,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b16_taint_ledger",
         "native": {
-          "median_seconds": 0.3283,
+          "median_seconds": 0.3425,
           "gc": {
-            "minor_words": 47808649,
-            "promoted_words": 4264075,
-            "major_words": 6391187,
+            "minor_words": 47808653,
+            "promoted_words": 4264050,
+            "major_words": 6391162,
             "minor_collections": 187,
             "major_collections": 9,
             "compactions": 0,
@@ -964,16 +947,16 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3287,
+          "median_seconds": 0.3357,
           "gc": {
             "minor_words": 47954857,
-            "promoted_words": 4216926,
-            "major_words": 6301084,
+            "promoted_words": 4216895,
+            "major_words": 6301053,
             "minor_collections": 188,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5354108,
-            "top_heap_words": 5354108
+            "heap_words": 5358204,
+            "top_heap_words": 5358204
           },
           "assertions": {
             "Valid": 1,
@@ -984,18 +967,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0012,
+        "overhead_ratio": 0.9801,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b17_signal_slopes",
         "native": {
-          "median_seconds": 0.3243,
+          "median_seconds": 0.3305,
           "gc": {
             "minor_words": 47284529,
-            "promoted_words": 4263328,
-            "major_words": 6397958,
+            "promoted_words": 4263292,
+            "major_words": 6397922,
             "minor_collections": 185,
             "major_collections": 9,
             "compactions": 0,
@@ -1012,11 +995,11 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3211,
+          "median_seconds": 0.3289,
           "gc": {
-            "minor_words": 47430260,
-            "promoted_words": 4274487,
-            "major_words": 6409966,
+            "minor_words": 47430258,
+            "promoted_words": 4274509,
+            "major_words": 6409988,
             "minor_collections": 186,
             "major_collections": 9,
             "compactions": 0,
@@ -1032,18 +1015,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9901,
+        "overhead_ratio": 0.9952,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b18_bucket_averages",
         "native": {
-          "median_seconds": 0.3194,
+          "median_seconds": 0.3366,
           "gc": {
-            "minor_words": 46235856,
-            "promoted_words": 4243404,
-            "major_words": 6327475,
+            "minor_words": 46235854,
+            "promoted_words": 4243448,
+            "major_words": 6327519,
             "minor_collections": 181,
             "major_collections": 9,
             "compactions": 0,
@@ -1060,11 +1043,11 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3212,
+          "median_seconds": 0.317,
           "gc": {
-            "minor_words": 46119746,
-            "promoted_words": 4192110,
-            "major_words": 6316483,
+            "minor_words": 46119744,
+            "promoted_words": 4192147,
+            "major_words": 6316520,
             "minor_collections": 181,
             "major_collections": 9,
             "compactions": 0,
@@ -1080,18 +1063,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0056,
+        "overhead_ratio": 0.9418,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b19_inventory_lookup",
         "native": {
-          "median_seconds": 0.3029,
+          "median_seconds": 0.2944,
           "gc": {
             "minor_words": 44925116,
-            "promoted_words": 4201350,
-            "major_words": 6341224,
+            "promoted_words": 4201338,
+            "major_words": 6341212,
             "minor_collections": 176,
             "major_collections": 9,
             "compactions": 0,
@@ -1108,11 +1091,11 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.2988,
+          "median_seconds": 0.3034,
           "gc": {
-            "minor_words": 45071139,
-            "promoted_words": 4258959,
-            "major_words": 6356046,
+            "minor_words": 45071135,
+            "promoted_words": 4258984,
+            "major_words": 6356071,
             "minor_collections": 177,
             "major_collections": 9,
             "compactions": 0,
@@ -1128,18 +1111,18 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9865,
+        "overhead_ratio": 1.0306,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
       {
         "program": "b20_histogram_stats",
         "native": {
-          "median_seconds": 0.3728,
+          "median_seconds": 0.367,
           "gc": {
-            "minor_words": 61178050,
-            "promoted_words": 4645058,
-            "major_words": 6926702,
+            "minor_words": 61178048,
+            "promoted_words": 4645094,
+            "major_words": 6926738,
             "minor_collections": 238,
             "major_collections": 9,
             "compactions": 0,
@@ -1156,11 +1139,11 @@
           "exit": 0
         },
         "verified": {
-          "median_seconds": 0.3726,
+          "median_seconds": 0.3737,
           "gc": {
             "minor_words": 61324211,
-            "promoted_words": 4694211,
-            "major_words": 6975710,
+            "promoted_words": 4694291,
+            "major_words": 6975790,
             "minor_collections": 239,
             "major_collections": 9,
             "compactions": 0,
@@ -1176,13 +1159,13 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9995,
+        "overhead_ratio": 1.0183,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       }
     ],
-    "median_overhead_ratio": 0.9942,
-    "geomean_overhead_ratio": 0.9952455322226194,
+    "median_overhead_ratio": 0.99505,
+    "geomean_overhead_ratio": 1.001373622857678,
     "soundness_misses_verified": 0,
     "soundness_misses_native": 0
   },
@@ -1192,9 +1175,9 @@
     "eva_reproducers_fixed": 2,
     "eva_reproducers_regressed": 0,
     "upstream_tests": 671,
-    "upstream_tests_identical": 668,
+    "upstream_tests_identical": 671,
     "upstream_tests_soundness_fix": 0,
-    "upstream_tests_precision": 3,
+    "upstream_tests_precision": 0,
     "unexpected_regressions": 0
   }
 }

@@ -20,7 +20,10 @@ FVAL_EXTRACT = ROCQ.parent.parent / "fval-verified" / "rocq" / "Extract.v"
 MODULES = [
     "FloatBuiltinTypes",
     "IEEE754Helpers",
+    "PowParity",
     "FloatBuiltins",
+    "FloatPow",
+    "FloatFmod",
     "FloatBuiltinWrapper",
     "SplitMiscBuiltins",
     "BuiltinsFloatCompCertBridge",

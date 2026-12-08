@@ -1,7 +1,7 @@
 From Stdlib Require Import ZArith Reals Lra Lia Bool List.
 From Flocq Require Import Core.Core IEEE754.BinarySingleNaN.
 From FvalVerified Require Import FvalFloat FvalSpec.
-From BuiltinsFloatVerified Require Import FloatBuiltinTypes FloatBuiltins SplitMiscBuiltins IEEE754Helpers.
+From BuiltinsFloatVerified Require Import FloatBuiltinTypes FloatBuiltins FloatPow SplitMiscBuiltins IEEE754Helpers.
 Import ListNotations.
 Open Scope Z_scope.
 
@@ -68,10 +68,11 @@ Ltac solve_flt_le := unfold flt_le; vm_compute; repeat split; try reflexivity; d
 
 Theorem fixed_pow_nan_special_values_satisfies_spec : forall pw : bin_fn D53 D1024,
   pow_zero_spec one_d pw -> pow_one_spec one_d pw -> pow_nan_spec one_d pw ->
+  pow_mono_spec HpD HmD pw ->
   gamma (pow D53 D1024 HpD HmD pw FNaN y_zero_one) (pw nan_d pzero_d) /\
   gamma (pow D53 D1024 HpD HmD pw x_zero_one FNaN) (pw one_d nan_d).
 Proof.
-  intros pw PZ P1 PN. split; apply pow_sound; try assumption; try exact I.
+  intros pw PZ P1 PN PM. split; apply pow_sound; try assumption; try exact I.
   - unfold y_zero_one, wf. solve_flt_le.
   - reflexivity.
   - unfold gamma, y_zero_one. vm_compute. split; repeat split; try reflexivity; discriminate.
