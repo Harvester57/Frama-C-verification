@@ -91,14 +91,16 @@ def gen_cons(rng: random.Random, name: str) -> dict[str, Any]:
     body.append(f'    OBSERVE("k_c", x == {k});')
     body.append(f"    //@ assert k_c: x == {k};")
     if extra_check:
-        body.append(f'    OBSERVE("k_e", y >= 0);')
+        body.append('    OBSERVE("k_e", y >= 0);')
         body.append("    //@ check k_e: y >= 0;")
     if use_admit:
-        body.append(f'    OBSERVE("k_h", i >= 0);')
+        body.append('    OBSERVE("k_h", i >= 0);')
         body.append("    //@ admit k_h: i >= 0;")
     src = OBSERVE_HDR + "int input(void);\n\n"
     src += f"void f(int n) {{\n  int x = {k};\n  int y = 0;\n"
-    src += f"  /*@ loop invariant k_a: x == {k};\n      loop invariant k_b: 0 <= i;\n      loop assigns i, x, y;\n  */\n"
+    src += (
+        f"  /*@ loop invariant k_a: x == {k};\n      loop invariant k_b: 0 <= i;\n      loop assigns i, x, y;\n  */\n"
+    )
     src += "  for (int i = 0; i < n; i++) {\n" + "\n".join(body) + "\n  }\n"
     src += f'  OBSERVE("k_a", x == {k});\n  OBSERVE("k_f", x == {k});\n  //@ assert k_f: x == {k};\n}}\n\n'
     src += "#ifndef __FRAMAC__\nstatic const int inputs[5] = {" + ", ".join(map(str, inputs)) + "};\n"
@@ -277,8 +279,17 @@ class GhostGen:
 
 def gen_ghost(rng: random.Random, name: str, allow_spin: bool, depth: int = 3) -> dict[str, Any]:
     gg = GhostGen(rng, allow_spin)
-    init = {1: rng.randint(0, 5), 2: rng.randint(0, 5), 3: rng.randint(0, 5), 4: rng.choice([1, 2]),
-            5: rng.choice([1, 2]), 6: 3, 7: 0, 8: 0, 9: 0}
+    init = {
+        1: rng.randint(0, 5),
+        2: rng.randint(0, 5),
+        3: rng.randint(0, 5),
+        4: rng.choice([1, 2]),
+        5: rng.choice([1, 2]),
+        6: 3,
+        7: 0,
+        8: 0,
+        9: 0,
+    }
     funs = []
     for g in (1, 2):
         spin = allow_spin and g == 2 and rng.random() < 0.3
@@ -292,26 +303,44 @@ def gen_ghost(rng: random.Random, name: str, allow_spin: bool, depth: int = 3) -
     model = parts[0][0]
     for p in parts[1:]:
         model = ["seq", model, p[0]]
-    decls_ng = (f"int x1 = {init[1]}, x2 = {init[2]}, c7 = 0;\nint *p4 = &{GNAMES[init[4]]};\n")
-    decls_g_ann = (f"//@ ghost int g3 = {init[3]};\n//@ ghost int gc8 = 0;\n//@ ghost int gc9 = 0;\n"
-                   f"//@ ghost int *q5 = &{GNAMES[init[5]]};\n//@ ghost int \\ghost *r6 = &g3;\n")
-    decls_g_c = (f"int g3 = {init[3]};\nint gc8 = 0;\nint gc9 = 0;\n"
-                 f"int *q5 = &{GNAMES[init[5]]};\nint *r6 = &g3;\n")
+    decls_ng = f"int x1 = {init[1]}, x2 = {init[2]}, c7 = 0;\nint *p4 = &{GNAMES[init[4]]};\n"
+    decls_g_ann = (
+        f"//@ ghost int g3 = {init[3]};\n//@ ghost int gc8 = 0;\n//@ ghost int gc9 = 0;\n"
+        f"//@ ghost int *q5 = &{GNAMES[init[5]]};\n//@ ghost int \\ghost *r6 = &g3;\n"
+    )
+    decls_g_c = f"int g3 = {init[3]};\nint gc8 = 0;\nint gc9 = 0;\nint *q5 = &{GNAMES[init[5]]};\nint *r6 = &g3;\n"
     funs_ann = "".join(f"/*@ ghost void gf{g}(void) {{ {t} }} */\n" for g, _, t in funs)
     funs_c = "".join(f"void gf{g}(void) {{ {t} }}\n" for g, _, t in funs)
     body_ann = "\n  ".join(p[1] for p in parts)
     body_full = "\n  ".join(p[2] for p in parts)
     body_er = "\n  ".join(p[3] for p in parts)
-    printer = (
-        "static int pid(int *p) { return p == &x1 ? 1 : p == &x2 ? 2 : p == &g3 ? 3 : 0; }\n"
-    )
-    show = ('  printf("V %d %d %d %d %d %d %d %d %d\\n", x1, x2, g3, pid(p4), pid(q5), pid(r6), '
-            "c7, gc8, gc9);\n")
+    printer = "static int pid(int *p) { return p == &x1 ? 1 : p == &x2 ? 2 : p == &g3 ? 3 : 0; }\n"
+    show = '  printf("V %d %d %d %d %d %d %d %d %d\\n", x1, x2, g3, pid(p4), pid(q5), pid(r6), c7, gc8, gc9);\n'
     ann = decls_ng + decls_g_ann + funs_ann + "int main(void) {\n  " + body_ann + "\n  return 0;\n}\n"
-    full = ("#include <stdio.h>\n#include <string.h>\n" + decls_ng + decls_g_c + funs_c + printer
-            + "int main(void) {\n  " + body_full + "\n" + show + "  return 0;\n}\n")
-    erased = ("#include <stdio.h>\n#include <string.h>\n" + decls_ng + decls_g_c + funs_c + printer
-              + "int main(void) {\n  " + body_er + "\n" + show + "  return 0;\n}\n")
+    full = (
+        "#include <stdio.h>\n#include <string.h>\n"
+        + decls_ng
+        + decls_g_c
+        + funs_c
+        + printer
+        + "int main(void) {\n  "
+        + body_full
+        + "\n"
+        + show
+        + "  return 0;\n}\n"
+    )
+    erased = (
+        "#include <stdio.h>\n#include <string.h>\n"
+        + decls_ng
+        + decls_g_c
+        + funs_c
+        + printer
+        + "int main(void) {\n  "
+        + body_er
+        + "\n"
+        + show
+        + "  return 0;\n}\n"
+    )
     return {
         "name": name,
         "kind": "ghost",
@@ -333,8 +362,26 @@ def gen_ghost(rng: random.Random, name: str, allow_spin: bool, depth: int = 3) -
 # Part C: reduc programs
 # ---------------------------------------------------------------------------
 
-FLOAT_POOL = [1.0 / 3.0, 0.25, 0.1, 2.0 / 3.0, 1e308, 1e-5, 123456.789, 0.5, 1.5, 3.0, -0.1, -1.0 / 3.0,
-              7.0 / 9.0, 1e-300, 9.5367431640625e-07, 1234567890125.0, 0.3, 2.0]
+FLOAT_POOL = [
+    1.0 / 3.0,
+    0.25,
+    0.1,
+    2.0 / 3.0,
+    1e308,
+    1e-5,
+    123456.789,
+    0.5,
+    1.5,
+    3.0,
+    -0.1,
+    -1.0 / 3.0,
+    7.0 / 9.0,
+    1e-300,
+    9.5367431640625e-07,
+    1234567890125.0,
+    0.3,
+    2.0,
+]
 F32_POOL = [0.1, 1.0 / 3.0, 0.25, 0.3, 2.5, 1e-3, 16777217.0, 0.7]
 
 
@@ -351,8 +398,10 @@ def gen_reduc(rng: random.Random, name: str) -> dict[str, Any]:
     src = "volatile int v = 1;\nvolatile int mark;\n"
     if nan_kind == "union":
         src += "volatile unsigned long long nb = 0x3ff0000000000000ULL;\nunion U { unsigned long long u; double d; };\n"
-    src += ("#ifdef __FRAMAC__\n#define MARK(k) mark = k\n#else\n#include <stdio.h>\n"
-            "#define MARK(k) printf(\"M %d %a %a %d %d %d %a\\n\", k, d0, (double)f0, i0, x, y, z)\n#endif\n")
+    src += (
+        "#ifdef __FRAMAC__\n#define MARK(k) mark = k\n#else\n#include <stdio.h>\n"
+        '#define MARK(k) printf("M %d %a %a %d %d %d %a\\n", k, d0, (double)f0, i0, x, y, z)\n#endif\n'
+    )
     src += "int main(void) {\n  double d0, z;\n  float f0;\n  int i0, x, y;\n"
     src += f"  d0 = v ? {c_double(a)} : {c_double(b)};\n"
     src += f"  f0 = v ? {c_double(fa)}f : {c_double(fb)}f;\n"
@@ -378,8 +427,15 @@ def gen_reduc(rng: random.Random, name: str) -> dict[str, Any]:
     }
     if nan_kind == "none":
         designated["z"] = designated["d0"]
-    return {"name": name, "kind": "reduc", "src": src, "framac_flags": flags, "designated": designated,
-            "nan_kind": nan_kind, "loop": [lo, hi, m]}
+    return {
+        "name": name,
+        "kind": "reduc",
+        "src": src,
+        "framac_flags": flags,
+        "designated": designated,
+        "nan_kind": nan_kind,
+        "loop": [lo, hi, m],
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -436,8 +492,16 @@ FIXED_PROTOS: list[tuple[list[Any], bool]] = [
     ([["ptr", False, ["struct", False]]], False),
     (["int"], True),
     ([], False),
-    (["int", ["ptr", False, "int"], ["ptr", False, "char"], ["ptr", False, ["ptr", False, "int"]],
-      ["ptr", True, "char"]], False),
+    (
+        [
+            "int",
+            ["ptr", False, "int"],
+            ["ptr", False, "char"],
+            ["ptr", False, ["ptr", False, "int"]],
+            ["ptr", True, "char"],
+        ],
+        False,
+    ),
     ([["ptr", True, ["ptr", False, "int"]]], False),
     ([["ptr", False, ["ptr", True, "int"]]], False),
     ([["struct", True]], False),
@@ -529,7 +593,9 @@ def write_body(params: list[Any], variadic: bool) -> str:
     lines.append("  spec_g = 99; obs_g();")
     if variadic:
         last = f"a{len(params) - 1}"
-        lines.append(f"  {{ va_list ap; va_start(ap, {last}); int *vp = va_arg(ap, int *); *vp = 99; va_end(ap); obs_v(); }}")
+        lines.append(
+            f"  {{ va_list ap; va_start(ap, {last}); int *vp = va_arg(ap, int *); *vp = 99; va_end(ap); obs_v(); }}"
+        )
     return "\n".join(lines)
 
 
@@ -546,7 +612,9 @@ def gen_spec(rng: random.Random, name: str) -> dict[str, Any]:
 STRUCTS = "struct SP { int a; int *q; };\nstruct SN { int a; };\n"
 
 
-def build_spec_file(name: str, protos: list[dict[str, Any]], asms: list[dict[str, Any]], concrete: bool) -> dict[str, Any]:
+def build_spec_file(
+    name: str, protos: list[dict[str, Any]], asms: list[dict[str, Any]], concrete: bool
+) -> dict[str, Any]:
     src = "#include <stdarg.h>\n#ifndef __FRAMAC__\n#include <stdio.h>\n#endif\n" + STRUCTS + "int spec_g;\n"
     src += "#ifndef __FRAMAC__\n"
     src += "static int cur_f = -1;\n"
@@ -569,8 +637,10 @@ def build_spec_file(name: str, protos: list[dict[str, Any]], asms: list[dict[str
         asm_lines.append(line)
         src += f"  {line}\n"
         src += "#ifndef __FRAMAC__\n"
-        src += (f'  printf("A {k} %d %d %d %d %d %d %d %d\\n", s0, s1, s2, s3, t0, t1, t2, t3);\n'
-                "  s0 = 0; s1 = 1; s2 = 2; s3 = 3; t0 = t1 = t2 = t3 = 0;\n")
+        src += (
+            f'  printf("A {k} %d %d %d %d %d %d %d %d\\n", s0, s1, s2, s3, t0, t1, t2, t3);\n'
+            "  s0 = 0; s1 = 1; s2 = 2; s3 = 3; t0 = t1 = t2 = t3 = 0;\n"
+        )
         src += "#endif\n"
     src += "}\n"
     # worst-case implementations and the driver main (gcc only)
@@ -642,7 +712,7 @@ def gen_graphs(rng: random.Random, count: int) -> str:
         # nodes on a cycle (through True / Dont_know hypotheses) get no False
         edges = {k: {int(h) for _, _, hs in ems[k] for h in hs if not h.startswith("R")} for k in nodes}
 
-        def reach(a: int) -> set[int]:
+        def reach(a: int, edges: dict[int, set[int]] = edges) -> set[int]:
             seen: set[int] = set()
             todo = list(edges[a])
             while todo:
@@ -669,12 +739,32 @@ def gen_graphs(rng: random.Random, count: int) -> str:
 
 
 def gen_literals(rng: random.Random) -> list[int]:
-    vals: list[float] = [1.0 / 3.0, 0.25, 1e308, 0.1, -0.1, 2.0 / 3.0, 3.814697265625e-06, 1234567890125.0,
-                         1234567890135.0, 5e-324, 2.2250738585072014e-308, 1.7976931348623157e308, 0.5, 1.0,
-                         999999999999.5, 0.30000000000000004, 123456.789, 1e22, 1e23, -0.0, 0.0]
-    vals += [10.0 ** k for k in range(-30, 31)]
+    vals: list[float] = [
+        1.0 / 3.0,
+        0.25,
+        1e308,
+        0.1,
+        -0.1,
+        2.0 / 3.0,
+        3.814697265625e-06,
+        1234567890125.0,
+        1234567890135.0,
+        5e-324,
+        2.2250738585072014e-308,
+        1.7976931348623157e308,
+        0.5,
+        1.0,
+        999999999999.5,
+        0.30000000000000004,
+        123456.789,
+        1e22,
+        1e23,
+        -0.0,
+        0.0,
+    ]
+    vals += [10.0**k for k in range(-30, 31)]
     vals += [f32(x) for x in (0.1, 1.0 / 3.0, 0.3, 3.4028234663852886e38, 1.1754943508222875e-38, 1e-45, 16777217.0)]
-    vals += [2.0 ** k for k in range(-1074, 1024, 41)]
+    vals += [2.0**k for k in range(-1074, 1024, 41)]
     bits = [bits_of(x) for x in vals]
     for _ in range(300):
         while True:
@@ -691,14 +781,18 @@ def gen_literals(rng: random.Random) -> list[int]:
 def gen_infer(rng: random.Random) -> dict[str, Any]:
     protos = []
     for k, (params, variadic) in enumerate(FIXED_PROTOS):
-        protos.append({"name": f"f_fix{k}", "params": fix_variadic(params, variadic), "variadic": variadic,
-                       "has_body": False})
+        protos.append(
+            {"name": f"f_fix{k}", "params": fix_variadic(params, variadic), "variadic": variadic, "has_body": False}
+        )
     for k in range(30):
         variadic = rng.random() < 0.15
         params = fix_variadic([rand_cty(rng, 3) for _ in range(rng.randint(0, 3))], variadic)
         protos.append({"name": f"f_r{k}", "params": params, "variadic": variadic, "has_body": k % 5 == 0})
-    asms = [{"outs": [], "ins": [["addr", 0]], "memory": True}, {"outs": [], "ins": [["ptr", 0]], "memory": False},
-            {"outs": [(2, False)], "ins": [["scalar"]], "memory": False}]
+    asms = [
+        {"outs": [], "ins": [["addr", 0]], "memory": True},
+        {"outs": [], "ins": [["ptr", 0]], "memory": False},
+        {"outs": [(2, False)], "ins": [["scalar"]], "memory": False},
+    ]
     asms += [rand_asm(rng) for _ in range(20)]
     return build_spec_file("infer", protos, asms, concrete=False)
 
@@ -764,7 +858,9 @@ def main() -> int:
         p.pop("erased")
         gmeta.append(p)
     (d / "ghost_meta.json").write_text(json.dumps(gmeta, indent=1) + "\n", encoding="utf-8")
-    print(f"[seeded] {a.programs} Part C programs, {a.graphs} graphs, {a.ghost_sweep} ghost sweep programs (seed {a.seed})")
+    print(
+        f"[seeded] {a.programs} Part C programs, {a.graphs} graphs, {a.ghost_sweep} ghost sweep programs (seed {a.seed})"
+    )
     return 0
 
 

@@ -61,32 +61,97 @@ FRAMAC_SRC = os.environ.get("DIFF_FRAMAC_SRC", "/home/opam/frama-c")
 # structural signatures: upstream source ranges the models were audited
 # against (NegativeWitnesses.v catalogue), pinned to the image's sources
 SIGNATURES = [
-    ("bug_cycle_memo_order", "src/kernel/services/ast_data/property_status.ml", [(1052, 1059), (1125, 1135)],
-     "Best(True, _) -> Considered_valid", "22a86e1489f1aa2bbb191e46d256a2a87cd63b869156192e8889e44c1ffb7fd0"),
-    ("bug_false_reachable_dead", "src/kernel/services/ast_data/property_status.ml", [(1002, 1024)],
-     "Invalid_but_dead invalid_map", "407efea226f2d9bbdcae976e915ac76168303270a32fa73e5a60dffe6974a9fd"),
-    ("bug_classify_invalid_under_hyp", "plugins/report/src/classify.ml", [(381, 390), (446, 446)],
-     "| Invalid_under_hyp pending", "efee3aef385413f4eac99c209a8c2694305895f29407b6a750a320e426a3faf0"),
-    ("bug_callsite_fptr_proxy", "src/kernel/services/ast_data/statuses_by_call.ml", [(106, 124)],
-     "find_syntactic_callsites", "2a8ee55332d98f3689885c3745e2f380a662d67a2d3b6176f09a5a76844bbcac"),
-    ("bug_ghost_builtin_write", "src/kernel/internals/typing/ghost_accesses.ml", [(64, 81), (155, 211)],
-     "get_lvalue", "f0c781edc5d9405a4622357b8cbc643cccfa0c53439f5bde245fb82e370d7c11"),
-    ("bug_ghost_nonterm_call", "src/kernel/internals/typing/ghost_cfg.ml", [(157, 157)],
-     "fd.svar.vghost", "b551805db624e49dfeaf89a2a37e366f1b884a6e68248009eb36bc4f812547b2"),
-    ("bug_reduc_nan_false", "plugins/reduc/src/value2acsl.ml", [(53, 62)],
-     "Logic_const.pfalse", "8a5942c0041d89306668ce22f9bb2f8ebffabaa5e17e9bf84f77a19fefa0af41"),
-    ("bug_reduc_float_bound_inward", "src/kernel/services/ast_queries/logic_const.ml", [(181, 184)],
-     "Floating_point.pretty", "652f943c28e5473b98b18af961bb4d67a210f41cc14f026c5c88abb2c53359c2"),
-    ("bug_reduc_float_bound_inward", "src/lib/floating_point/floating_point.ml", [(123, 132)],
-     '"%.*g" 12', "49e397ab88d9a35f684b410d7722823d5b88f45119fd275356d5ff22d92c55a4"),
-    ("bug_reduc_congruence_negative", "plugins/reduc/src/value2acsl.ml", [(43, 51)],
-     "TBinOp(Mod, te, tmodulo)", "17a921540873ee3727d98f95a1c928859fe959063138d4d082c1f3c6b7e5a12f"),
-    ("design_infer_assigns_ptr_to_ptr", "src/kernel/internals/typing/infer_assigns.ml", [(25, 28), (97, 105)],
-     "is_ptr (direct_pointed", "9e7c75358b33054f6b3cdb225a6a1248b48627688903cc87391dabe131e9c02e"),
-    ("design_asm_memory_clobber", "src/kernel/internals/typing/asm_contracts.ml", [(128, 136), (194, 194)],
-     "mem_clobbered", "d8a4db5b1ac72f63365cabe735a5b0ddbe058cf118644e075f89388b26b2b5d7"),
-    ("allocates_nothing", "src/kernel/internals/typing/populate_spec.ml", [(582, 591)],
-     "FreeAlloc([],[])", "4cab987322fbb511d7e01d842de32ea0385b8d18d3a4de9ca1eaba94d29f3051"),
+    (
+        "bug_cycle_memo_order",
+        "src/kernel/services/ast_data/property_status.ml",
+        [(1052, 1059), (1125, 1135)],
+        "Best(True, _) -> Considered_valid",
+        "22a86e1489f1aa2bbb191e46d256a2a87cd63b869156192e8889e44c1ffb7fd0",
+    ),
+    (
+        "bug_false_reachable_dead",
+        "src/kernel/services/ast_data/property_status.ml",
+        [(1002, 1024)],
+        "Invalid_but_dead invalid_map",
+        "407efea226f2d9bbdcae976e915ac76168303270a32fa73e5a60dffe6974a9fd",
+    ),
+    (
+        "bug_classify_invalid_under_hyp",
+        "plugins/report/src/classify.ml",
+        [(381, 390), (446, 446)],
+        "| Invalid_under_hyp pending",
+        "efee3aef385413f4eac99c209a8c2694305895f29407b6a750a320e426a3faf0",
+    ),
+    (
+        "bug_callsite_fptr_proxy",
+        "src/kernel/services/ast_data/statuses_by_call.ml",
+        [(106, 124)],
+        "find_syntactic_callsites",
+        "2a8ee55332d98f3689885c3745e2f380a662d67a2d3b6176f09a5a76844bbcac",
+    ),
+    (
+        "bug_ghost_builtin_write",
+        "src/kernel/internals/typing/ghost_accesses.ml",
+        [(64, 81), (155, 211)],
+        "get_lvalue",
+        "f0c781edc5d9405a4622357b8cbc643cccfa0c53439f5bde245fb82e370d7c11",
+    ),
+    (
+        "bug_ghost_nonterm_call",
+        "src/kernel/internals/typing/ghost_cfg.ml",
+        [(157, 157)],
+        "fd.svar.vghost",
+        "b551805db624e49dfeaf89a2a37e366f1b884a6e68248009eb36bc4f812547b2",
+    ),
+    (
+        "bug_reduc_nan_false",
+        "plugins/reduc/src/value2acsl.ml",
+        [(53, 62)],
+        "Logic_const.pfalse",
+        "8a5942c0041d89306668ce22f9bb2f8ebffabaa5e17e9bf84f77a19fefa0af41",
+    ),
+    (
+        "bug_reduc_float_bound_inward",
+        "src/kernel/services/ast_queries/logic_const.ml",
+        [(181, 184)],
+        "Floating_point.pretty",
+        "652f943c28e5473b98b18af961bb4d67a210f41cc14f026c5c88abb2c53359c2",
+    ),
+    (
+        "bug_reduc_float_bound_inward",
+        "src/lib/floating_point/floating_point.ml",
+        [(123, 132)],
+        '"%.*g" 12',
+        "49e397ab88d9a35f684b410d7722823d5b88f45119fd275356d5ff22d92c55a4",
+    ),
+    (
+        "bug_reduc_congruence_negative",
+        "plugins/reduc/src/value2acsl.ml",
+        [(43, 51)],
+        "TBinOp(Mod, te, tmodulo)",
+        "17a921540873ee3727d98f95a1c928859fe959063138d4d082c1f3c6b7e5a12f",
+    ),
+    (
+        "design_infer_assigns_ptr_to_ptr",
+        "src/kernel/internals/typing/infer_assigns.ml",
+        [(25, 28), (97, 105)],
+        "is_ptr (direct_pointed",
+        "9e7c75358b33054f6b3cdb225a6a1248b48627688903cc87391dabe131e9c02e",
+    ),
+    (
+        "design_asm_memory_clobber",
+        "src/kernel/internals/typing/asm_contracts.ml",
+        [(128, 136), (194, 194)],
+        "mem_clobbered",
+        "d8a4db5b1ac72f63365cabe735a5b0ddbe058cf118644e075f89388b26b2b5d7",
+    ),
+    (
+        "allocates_nothing",
+        "src/kernel/internals/typing/populate_spec.ml",
+        [(582, 591)],
+        "FreeAlloc([],[])",
+        "4cab987322fbb511d7e01d842de32ea0385b8d18d3a4de9ca1eaba94d29f3051",
+    ),
 ]
 
 VALID_LIKE = {"CValid", "CConsideredValid"}
@@ -94,14 +159,23 @@ GHOST_NG_LOCS = [0, 1, 3, 6]  # indices of x1, x2, p4, c7 in the printed state
 MODES = ["frama-c", "acsl", "safe"]
 
 
-def run_cmd(cmd: list[str], cwd: Path | None = None, env: dict[str, str] | None = None,
-            timeout: int = 600) -> tuple[int, str]:
+def run_cmd(
+    cmd: list[str], cwd: Path | None = None, env: dict[str, str] | None = None, timeout: int = 600
+) -> tuple[int, str]:
     e = dict(os.environ)
     if env:
         e.update(env)
     try:
-        proc = subprocess.run(cmd, cwd=str(cwd) if cwd else None, env=e, stdout=subprocess.PIPE,
-                              stderr=subprocess.STDOUT, text=True, timeout=timeout, errors="replace")
+        proc = subprocess.run(
+            cmd,
+            cwd=str(cwd) if cwd else None,
+            env=e,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            timeout=timeout,
+            errors="replace",
+        )
         return proc.returncode, proc.stdout
     except subprocess.TimeoutExpired:
         return 124, "TIMEOUT"
@@ -116,14 +190,22 @@ def cc_run(src: Path, work: Path, tag: str, extra: list[str] | None = None, time
     res = {}
     for cc in ("gcc", "clang"):
         binp = work / f"{tag}_{cc}"
-        rc, log = run_cmd([cc, "-std=c99", "-O0", "-w", "-ffp-contract=off", str(src), "-o", str(binp), "-lm"]
-                          + (extra or []), timeout=120)
+        rc, log = run_cmd(
+            [cc, "-std=c99", "-O0", "-w", "-ffp-contract=off", str(src), "-o", str(binp), "-lm"] + (extra or []),
+            timeout=120,
+        )
         if rc != 0:
             res[cc] = "BUILD FAILED " + log[-300:]
             continue
         try:
-            p = subprocess.run([str(binp)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                               timeout=timeout, errors="replace")
+            p = subprocess.run(
+                [str(binp)],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                timeout=timeout,
+                errors="replace",
+            )
             out = p.stdout + (f"\nEXIT {p.returncode}" if p.returncode >= 0 else f"\nSIGNAL {-p.returncode}")
         except subprocess.TimeoutExpired:
             out = "TIMEOUT"
@@ -133,8 +215,22 @@ def cc_run(src: Path, work: Path, tag: str, extra: list[str] | None = None, time
 
 def sanitize_run(src: Path, work: Path) -> str:
     binp = work / "san_bin"
-    rc, _ = run_cmd(["gcc", "-std=c99", "-O0", "-g", "-w", "-fsanitize=address,undefined,float-cast-overflow",
-                     "-fno-sanitize-recover=all", str(src), "-o", str(binp), "-lm"], timeout=120)
+    rc, _ = run_cmd(
+        [
+            "gcc",
+            "-std=c99",
+            "-O0",
+            "-g",
+            "-w",
+            "-fsanitize=address,undefined,float-cast-overflow",
+            "-fno-sanitize-recover=all",
+            str(src),
+            "-o",
+            str(binp),
+            "-lm",
+        ],
+        timeout=120,
+    )
     if rc != 0:
         return "build_failed"
     rc, log = run_cmd([str(binp)], timeout=60, env={"ASAN_OPTIONS": "detect_leaks=0"})
@@ -190,7 +286,9 @@ def live_b(live_dir: Path, build: Path, probe: Path, jobs: int) -> list[dict[str
                 outs.append("FRAMAC TIMEOUT")
         for cap in h.get("CAPTURE", []):
             cf = work / cap
-            outs.append(f"== CAPTURE {cap}\n" + (cf.read_text(encoding="utf-8", errors="replace") if cf.exists() else "MISSING"))
+            outs.append(
+                f"== CAPTURE {cap}\n" + (cf.read_text(encoding="utf-8", errors="replace") if cf.exists() else "MISSING")
+            )
         text = flat("\n".join(outs))
         (work / "framac.log").write_text("\n".join(outs), encoding="utf-8")
         exp = []
@@ -256,7 +354,7 @@ def parse_reduc(printed: str) -> dict[int, list[str]]:
     pos = 0
     toks = []
     for m in ANNOT_RE.finditer(printed):
-        between = printed[pos:m.start()]
+        between = printed[pos : m.start()]
         toks.append(("code", between))
         toks.append(("annot", m.group(1)))
         pos = m.end()
@@ -289,8 +387,12 @@ def live_c(corpus: Path, build: Path, probe: Path, jobs: int) -> list[dict[str, 
         r: dict[str, Any] = {"name": name, "kind": p["kind"]}
         if p["kind"] == "cons":
             env = {"DIFF_PROBE_MODE": "prefix", "DIFF_QUERY_PREFIX": "k_", "DIFF_PROBE_OUT": str(work / "dump.json")}
-            rc, out = run_cmd(["frama-c", str(src), *p["framac_flags"].split(), "-then", "-load-module", str(probe)],
-                              cwd=work, env=env, timeout=900)
+            rc, out = run_cmd(
+                ["frama-c", str(src), *p["framac_flags"].split(), "-then", "-load-module", str(probe)],
+                cwd=work,
+                env=env,
+                timeout=900,
+            )
             (work / "framac.log").write_text(out, encoding="utf-8")
             r["framac_rc"] = rc
             r["dump"] = json.loads((work / "dump.json").read_text()) if (work / "dump.json").exists() else None
@@ -310,8 +412,11 @@ def live_c(corpus: Path, build: Path, probe: Path, jobs: int) -> list[dict[str, 
                 m = re.search(r"^V ((?:-?\d+ ?){9})$", cc["gcc"], re.M)
                 r[variant] = [int(x) for x in m.group(1).split()] if m else cc["gcc"][-200:]
         elif p["kind"] == "reduc":
-            rc, out = run_cmd(["frama-c", str(src), *p["framac_flags"].split(), "-then", "-print", "-no-unicode"],
-                              cwd=work, timeout=600)
+            rc, out = run_cmd(
+                ["frama-c", str(src), *p["framac_flags"].split(), "-then", "-print", "-no-unicode"],
+                cwd=work,
+                timeout=600,
+            )
             (work / "framac.log").write_text(out, encoding="utf-8")
             r["framac_rc"] = rc
             r["preds"] = {str(k): v for k, v in parse_reduc(out).items()}
@@ -322,9 +427,21 @@ def live_c(corpus: Path, build: Path, probe: Path, jobs: int) -> list[dict[str, 
             r["modes"] = {}
             for mode in MODES:
                 pout = work / f"infer_{mode}.json"
-                rc, out = run_cmd(["frama-c", str(src), "-keep-unused-functions", "all", "-generated-spec-mode", mode,
-                                   "-load-module", str(probe)],
-                                  cwd=work, env={"DIFF_PROBE_MODE": "infer", "DIFF_PROBE_OUT": str(pout)}, timeout=300)
+                rc, out = run_cmd(
+                    [
+                        "frama-c",
+                        str(src),
+                        "-keep-unused-functions",
+                        "all",
+                        "-generated-spec-mode",
+                        mode,
+                        "-load-module",
+                        str(probe),
+                    ],
+                    cwd=work,
+                    env={"DIFF_PROBE_MODE": "infer", "DIFF_PROBE_OUT": str(pout)},
+                    timeout=300,
+                )
                 (work / f"framac_{mode}.log").write_text(out, encoding="utf-8")
                 r["modes"][mode] = json.loads(pout.read_text()) if pout.exists() else {"error": out[-400:]}
             cc = cc_run(src, work, "cc")
@@ -348,16 +465,42 @@ def live_d(corpus: Path, build: Path, probe: Path, cases_c: Path, jobs: int) -> 
     d = corpus / "d"
     res: dict[str, Any] = {}
     jobs_l = [
-        ("graphs", ["frama-c", str(cases_c), "-load-module", str(probe)],
-         {"DIFF_PROBE_MODE": "graphs", "DIFF_GRAPHS": str(d / "graphs.txt"), "DIFF_PROBE_OUT": str(work / "graphs.json")}),
-        ("literals", ["frama-c", str(cases_c), "-load-module", str(probe)],
-         {"DIFF_PROBE_MODE": "literals", "DIFF_LITERALS": str(d / "literals.txt"),
-          "DIFF_PROBE_OUT": str(work / "literals.json")}),
+        (
+            "graphs",
+            ["frama-c", str(cases_c), "-load-module", str(probe)],
+            {
+                "DIFF_PROBE_MODE": "graphs",
+                "DIFF_GRAPHS": str(d / "graphs.txt"),
+                "DIFF_PROBE_OUT": str(work / "graphs.json"),
+            },
+        ),
+        (
+            "literals",
+            ["frama-c", str(cases_c), "-load-module", str(probe)],
+            {
+                "DIFF_PROBE_MODE": "literals",
+                "DIFF_LITERALS": str(d / "literals.txt"),
+                "DIFF_PROBE_OUT": str(work / "literals.json"),
+            },
+        ),
     ]
     for mode in MODES:
-        jobs_l.append((f"infer_{mode}", ["frama-c", str(d / "infer.c"), "-keep-unused-functions", "all",
-                                         "-generated-spec-mode", mode, "-load-module", str(probe)],
-                       {"DIFF_PROBE_MODE": "infer", "DIFF_PROBE_OUT": str(work / f"infer_{mode}.json")}))
+        jobs_l.append(
+            (
+                f"infer_{mode}",
+                [
+                    "frama-c",
+                    str(d / "infer.c"),
+                    "-keep-unused-functions",
+                    "all",
+                    "-generated-spec-mode",
+                    mode,
+                    "-load-module",
+                    str(probe),
+                ],
+                {"DIFF_PROBE_MODE": "infer", "DIFF_PROBE_OUT": str(work / f"infer_{mode}.json")},
+            )
+        )
 
     def one(j: tuple[str, list[str], dict[str, str]]) -> tuple[str, Any]:
         key, cmd, env = j
@@ -369,8 +512,9 @@ def live_d(corpus: Path, build: Path, probe: Path, cases_c: Path, jobs: int) -> 
     gmeta = json.loads((d / "ghost_meta.json").read_text(encoding="utf-8"))
 
     def gone(p: dict[str, Any]) -> tuple[str, str]:
-        rc, out = run_cmd(["frama-c", "-machdep", "gcc_x86_64", str(d / "ghost" / f"{p['name']}.c")], cwd=work,
-                          timeout=300)
+        rc, out = run_cmd(
+            ["frama-c", "-machdep", "gcc_x86_64", str(d / "ghost" / f"{p['name']}.c")], cwd=work, timeout=300
+        )
         return p["name"], ghost_verdict(rc, out)
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as ex:
@@ -386,11 +530,19 @@ def live_d(corpus: Path, build: Path, probe: Path, cases_c: Path, jobs: int) -> 
             continue
         raw = path.read_bytes()
         lines = raw.decode("utf-8", "replace").split("\n")
-        txt = "\n".join("\n".join(lines[a - 1:b]) for a, b in ranges)
+        txt = "\n".join("\n".join(lines[a - 1 : b]) for a, b in ranges)
         rh = hashlib.sha256(txt.encode()).hexdigest()
-        sigs.append({"defect": defect, "file": f, "lines": ",".join(f"{a}-{b}" if a != b else str(a) for a, b in ranges),
-                     "file_sha256": hashlib.sha256(raw).hexdigest(), "ranges_sha256": rh, "needle": needle,
-                     "present": needle in txt and rh == pinned})
+        sigs.append(
+            {
+                "defect": defect,
+                "file": f,
+                "lines": ",".join(f"{a}-{b}" if a != b else str(a) for a, b in ranges),
+                "file_sha256": hashlib.sha256(raw).hexdigest(),
+                "ranges_sha256": rh,
+                "needle": needle,
+                "present": needle in txt and rh == pinned,
+            }
+        )
     res["signatures"] = sigs
     rc, out = run_cmd(["git", "-C", FRAMAC_SRC, "log", "-1", "--format=%h %cs"], timeout=30)
     res["framac_source_commit"] = out.strip() if rc == 0 else "unknown"
@@ -411,11 +563,15 @@ def build_model_in(b: list[dict[str, Any]], c: list[dict[str, Any]], d: dict[str
     for r in b:
         if r["dump"]:
             for o in r["dump"]["orders"]:
-                cons.append({"case": f"B:{r['stem']}:o{o['order']}", "nodes": r["dump"]["nodes"], "queries": o["queries"]})
+                cons.append(
+                    {"case": f"B:{r['stem']}:o{o['order']}", "nodes": r["dump"]["nodes"], "queries": o["queries"]}
+                )
     for r in c:
         if r["kind"] == "cons" and r.get("dump"):
             for o in r["dump"]["orders"]:
-                cons.append({"case": f"C:{r['name']}:o{o['order']}", "nodes": r["dump"]["nodes"], "queries": o["queries"]})
+                cons.append(
+                    {"case": f"C:{r['name']}:o{o['order']}", "nodes": r["dump"]["nodes"], "queries": o["queries"]}
+                )
     for g in d.get("graphs", {}).get("cases", []):
         cons.append({"case": f"D:{g['case']}", "nodes": g["nodes"], "queries": g["queries"]})
     meta = {p["name"]: p for p in json.loads((corpus / "c" / "partc_meta.json").read_text(encoding="utf-8"))}
@@ -443,8 +599,15 @@ def build_model_in(b: list[dict[str, Any]], c: list[dict[str, Any]], d: dict[str
     for tag, p in specs:
         for f in p["protos"]:
             for mode in MODES:
-                infer.append({"case": f"{tag}:{f['name']}:{mode}", "params": f["params"], "variadic": f["variadic"],
-                              "mode": mode, "has_body": f["has_body"]})
+                infer.append(
+                    {
+                        "case": f"{tag}:{f['name']}:{mode}",
+                        "params": f["params"],
+                        "variadic": f["variadic"],
+                        "mode": mode,
+                        "has_body": f["has_body"],
+                    }
+                )
         for k, a in enumerate(p["asm_model"]):
             asm.append({"case": f"{tag}:asm{k}", **a})
     ghost = []
@@ -632,7 +795,7 @@ def cmd_live(a: argparse.Namespace) -> int:
     (build / "live.json").write_text(json.dumps({"B": b, "C": c, "D": d}) + "\n", encoding="utf-8")
     mi = build_model_in(b, c, d, corpus)
     (build / "model_in.json").write_text(json.dumps(mi) + "\n", encoding="utf-8")
-    print(f"[diff] model inputs: " + ", ".join(f"{k}={len(v)}" for k, v in mi.items()))
+    print("[diff] model inputs: " + ", ".join(f"{k}={len(v)}" for k, v in mi.items()))
     return 0
 
 
@@ -655,10 +818,9 @@ def part_a(oracle: Path) -> dict[str, Any]:
             ghost.setdefault(parts[1], {})[parts[2]] = [int(x) for x in parts[3:]]
     # the legal ghost programs agree on the non-ghost state, the builtin and
     # asm writes do not
-    ghost_ok = (
-        all(ghost.get(n, {}).get("full") == ghost.get(n, {}).get("erased") for n in ("legal", "legal_ptr"))
-        and all(ghost.get(n, {}).get("full") != ghost.get(n, {}).get("erased") for n in ("builtin", "asm"))
-    )
+    ghost_ok = all(
+        ghost.get(n, {}).get("full") == ghost.get(n, {}).get("erased") for n in ("legal", "legal_ptr")
+    ) and all(ghost.get(n, {}).get("full") != ghost.get(n, {}).get("erased") for n in ("builtin", "asm"))
     passed = bool(facts) and all(facts.values()) and counts["FLT"] >= 400 and counts["MOD"] >= 300 and ghost_ok
     return {
         "part": "A_c99_oracle",
@@ -697,10 +859,11 @@ def part_b(b: list[dict[str, Any]], mo: dict[str, Any]) -> tuple[dict[str, Any],
                 if steps is None:
                     r["model_agrees"] = False
                     continue
-                for nm, lv, st in zip(o["names"], o["live"], steps):
+                for nm, lv, st in zip(o["names"], o["live"], steps, strict=False):
                     names[(o["order"], nm)] = (lv, st["up"], st["v"])
-                    r["model_rows"].append({"order": o["order"], "property": nm, "live": lv, "upstream": st["up"],
-                                            "verified": st["v"]})
+                    r["model_rows"].append(
+                        {"order": o["order"], "property": nm, "live": lv, "upstream": st["up"], "verified": st["v"]}
+                    )
                     if lv != st["up"]:
                         r["model_agrees"] = False
             for ed in r["expected_divergence"]:
@@ -708,8 +871,15 @@ def part_b(b: list[dict[str, Any]], mo: dict[str, Any]) -> tuple[dict[str, Any],
                 if m:
                     hits = [(lv, v) for (o, nm), (lv, _, v) in names.items() if nm == m.group(1)]
                     ok = bool(hits) and all(lv == m.group(2) and v == m.group(3) for lv, v in hits)
-                    divergences.append({"file": r["file"], "property": m.group(1), "live": m.group(2),
-                                        "verified": m.group(3), "observed": ok})
+                    divergences.append(
+                        {
+                            "file": r["file"],
+                            "property": m.group(1),
+                            "live": m.group(2),
+                            "verified": m.group(3),
+                            "observed": ok,
+                        }
+                    )
                     if not ok:
                         r["model_agrees"] = False
         r["confirmed"] = r["expectations_hold"] and r["cc_holds"] and r["sanitizer_agrees"] and r["model_agrees"]
@@ -719,21 +889,29 @@ def part_b(b: list[dict[str, Any]], mo: dict[str, Any]) -> tuple[dict[str, Any],
         rb = [r for r in b if r["defect"] == d and r["role"] == "bug"]
         rc = [r for r in b if r["defect"] == d and r["role"] == "ctrl"]
         key = [x["matched"] for r in rb for x in r["expect"] if x["expect"].startswith("present") and x["matched"]]
-        live.append({
-            "id": d,
-            "class": "design" if d.startswith("design_") else "bug",
-            "github_issue": ISSUES[d],
-            "reproducers": [r["file"] for r in rb],
-            "controls": [r["file"] for r in rc],
-            "commands": {r["file"]: r["commands"] for r in rb + rc},
-            "key_observed": key,
-            "concrete_evidence": {r["file"]: {"expect": [x["expect"] for x in r["cc_expect"]],
-                                              "gcc": r["cc_output"].get("gcc"), "clang": r["cc_output"].get("clang"),
-                                              "sanitizer": r["sanitizer"]} for r in rb + rc},
-            "model_rows": [row | {"file": r["file"]} for r in rb + rc for row in r["model_rows"]],
-            "reproduced_live": bool(rb) and all(r["confirmed"] for r in rb),
-            "controls_ok": bool(rc) and all(r["confirmed"] for r in rc),
-        })
+        live.append(
+            {
+                "id": d,
+                "class": "design" if d.startswith("design_") else "bug",
+                "github_issue": ISSUES[d],
+                "reproducers": [r["file"] for r in rb],
+                "controls": [r["file"] for r in rc],
+                "commands": {r["file"]: r["commands"] for r in rb + rc},
+                "key_observed": key,
+                "concrete_evidence": {
+                    r["file"]: {
+                        "expect": [x["expect"] for x in r["cc_expect"]],
+                        "gcc": r["cc_output"].get("gcc"),
+                        "clang": r["cc_output"].get("clang"),
+                        "sanitizer": r["sanitizer"],
+                    }
+                    for r in rb + rc
+                },
+                "model_rows": [row | {"file": r["file"]} for r in rb + rc for row in r["model_rows"]],
+                "reproduced_live": bool(rb) and all(r["confirmed"] for r in rb),
+                "controls_ok": bool(rc) and all(r["confirmed"] for r in rc),
+            }
+        )
     passed = all(x["reproduced_live"] and x["controls_ok"] for x in live) and all(x["observed"] for x in divergences)
     part = {
         "part": "B_live_reproducers",
@@ -779,8 +957,15 @@ def norm_clause(x: Any, conv: Any) -> Any:
     return sorted(conv(t) for t in x)
 
 
-def compare_spec(tag: str, protos: list[dict[str, Any]], asm_model: list[dict[str, Any]], modes: dict[str, Any],
-                 mo_inf: dict[str, Any], mo_asm: dict[str, Any], mism: list[dict[str, Any]]) -> tuple[int, int]:
+def compare_spec(
+    tag: str,
+    protos: list[dict[str, Any]],
+    asm_model: list[dict[str, Any]],
+    modes: dict[str, Any],
+    mo_inf: dict[str, Any],
+    mo_asm: dict[str, Any],
+    mism: list[dict[str, Any]],
+) -> tuple[int, int]:
     n = agree = 0
     for mode in MODES:
         live = modes.get(mode, {})
@@ -799,14 +984,25 @@ def compare_spec(tag: str, protos: list[dict[str, Any]], asm_model: list[dict[st
             if la == ma and lal == mal:
                 agree += 1
             else:
-                mism.append({"case": f"{tag}:{p['name']}:{mode}", "live_assigns": la, "model_assigns": ma,
-                             "live_allocates": lal, "model_allocates": mal})
+                mism.append(
+                    {
+                        "case": f"{tag}:{p['name']}:{mode}",
+                        "live_assigns": la,
+                        "model_assigns": ma,
+                        "live_allocates": lal,
+                        "model_allocates": mal,
+                    }
+                )
         if mode == "frama-c":
             asms = live.get("asm", [])
             for k in range(len(asm_model)):
                 n += 1
                 m = mo_asm.get(f"{tag}:asm{k}")
-                la = norm_clause(asms[k]["assigns"], asmloc_of_term) if k < len(asms) and asms[k]["assigns"] != "NONE" else []
+                la = (
+                    norm_clause(asms[k]["assigns"], asmloc_of_term)
+                    if k < len(asms) and asms[k]["assigns"] != "NONE"
+                    else []
+                )
                 if m is not None and la == sorted(m["up"]):
                     agree += 1
                 else:
@@ -822,16 +1018,41 @@ def part_c(c: list[dict[str, Any]], mo: dict[str, Any], corpus: Path) -> dict[st
     mi = {v["case"]: v for v in mo.get("infer", [])}
     ma = {v["case"]: v for v in mo.get("asm", [])}
     mism: list[dict[str, Any]] = []
-    s: dict[str, Any] = {k: 0 for k in (
-        "cons_programs", "cons_queries", "cons_live_eq_upstream", "cons_verified_valid", "cons_verified_valid_observed_false",
-        "cons_upstream_valid_observed_false", "cons_verified_differs",
-        "ghost_programs", "ghost_live_eq_upstream", "ghost_accepted_live", "ghost_accepted_verified",
-        "ghost_exec_eq_model", "ghost_verified_accepted_ng_disagree", "ghost_upstream_accepted_ng_disagree",
-        "reduc_programs", "reduc_predicates", "reduc_live_eq_upstream_model", "reduc_runtime_checks",
-        "reduc_upstream_violations", "reduc_verified_violations",
-        "spec_programs", "spec_cases", "spec_live_eq_upstream", "spec_concrete_writes", "spec_verified_missed",
-        "spec_upstream_missed", "asm_concrete_writes", "asm_verified_missed", "asm_upstream_missed",
-        "cons_eva_reduction_assumption")}
+    s: dict[str, Any] = {
+        k: 0
+        for k in (
+            "cons_programs",
+            "cons_queries",
+            "cons_live_eq_upstream",
+            "cons_verified_valid",
+            "cons_verified_valid_observed_false",
+            "cons_upstream_valid_observed_false",
+            "cons_verified_differs",
+            "ghost_programs",
+            "ghost_live_eq_upstream",
+            "ghost_accepted_live",
+            "ghost_accepted_verified",
+            "ghost_exec_eq_model",
+            "ghost_verified_accepted_ng_disagree",
+            "ghost_upstream_accepted_ng_disagree",
+            "reduc_programs",
+            "reduc_predicates",
+            "reduc_live_eq_upstream_model",
+            "reduc_runtime_checks",
+            "reduc_upstream_violations",
+            "reduc_verified_violations",
+            "spec_programs",
+            "spec_cases",
+            "spec_live_eq_upstream",
+            "spec_concrete_writes",
+            "spec_verified_missed",
+            "spec_upstream_missed",
+            "asm_concrete_writes",
+            "asm_verified_missed",
+            "asm_upstream_missed",
+            "cons_eva_reduction_assumption",
+        )
+    }
     eva_cases: list[dict[str, Any]] = []
     crashes = 0
     cc_disagree = 0
@@ -848,13 +1069,16 @@ def part_c(c: list[dict[str, Any]], mo: dict[str, Any], corpus: Path) -> dict[st
             # the probe runs at the end of every -then segment and the last dump
             # wins: it must come from the segment after the last analysis (WP may
             # emit nothing when Eva already validated every property)
-            if r["dump"]["tried_annotations"] == 0 or r["dump"].get("segment", 0) < p["framac_flags"].split().count("-then") + 1:
+            if (
+                r["dump"]["tried_annotations"] == 0
+                or r["dump"].get("segment", 0) < p["framac_flags"].split().count("-then") + 1
+            ):
                 mism.append({"prog": name, "reason": "probe ran before the analyses"})
             node_by_name = {n["name"]: n for n in r["dump"]["nodes"]}
             cc_disagree += 0 if r["cc_agree"] else 1
             for o in r["dump"]["orders"]:
                 steps = mc.get(f"C:{name}:o{o['order']}", [])
-                for nm, lv, st in zip(o["names"], o["live"], steps):
+                for nm, lv, st in zip(o["names"], o["live"], steps, strict=False):
                     s["cons_queries"] += 1
                     if lv == st["up"]:
                         s["cons_live_eq_upstream"] += 1
@@ -874,10 +1098,18 @@ def part_c(c: list[dict[str, Any]], mo: dict[str, Any], corpus: Path) -> dict[st
                             ems = node_by_name.get(nm, {}).get("ems", [])
                             if any(e["s"] == "T" and "Eva" in enames.get(str(e["e"]), "") for e in ems):
                                 s["cons_eva_reduction_assumption"] += 1
-                                eva_cases.append({"prog": name, "property": nm, "writer": p["writer"],
-                                                  "statuses": [(enames.get(str(e["e"])), e["s"], len(e["h"])) for e in ems]})
+                                eva_cases.append(
+                                    {
+                                        "prog": name,
+                                        "property": nm,
+                                        "writer": p["writer"],
+                                        "statuses": [(enames.get(str(e["e"])), e["s"], len(e["h"])) for e in ems],
+                                    }
+                                )
                             else:
-                                mism.append({"prog": name, "property": nm, "reason": "verified valid, false at run time"})
+                                mism.append(
+                                    {"prog": name, "property": nm, "reason": "verified valid, false at run time"}
+                                )
                     if lv in VALID_LIKE and false_seen:
                         s["cons_upstream_valid_observed_false"] += 1
         elif r["kind"] == "ghost":
@@ -896,8 +1128,15 @@ def part_c(c: list[dict[str, Any]], mo: dict[str, Any], corpus: Path) -> dict[st
             if r["full"] == m["full"] and r["erased"] == m["erased"]:
                 s["ghost_exec_eq_model"] += 1
             else:
-                mism.append({"prog": name, "gcc_full": r["full"], "model_full": m["full"], "gcc_erased": r["erased"],
-                             "model_erased": m["erased"]})
+                mism.append(
+                    {
+                        "prog": name,
+                        "gcc_full": r["full"],
+                        "model_full": m["full"],
+                        "gcc_erased": r["erased"],
+                        "model_erased": m["erased"],
+                    }
+                )
             if isinstance(r["full"], list) and isinstance(r["erased"], list):
                 disagree = any(r["full"][i] != r["erased"][i] for i in GHOST_NG_LOCS)
                 if m["v"] and disagree:
@@ -943,7 +1182,9 @@ def part_c(c: list[dict[str, Any]], mo: dict[str, Any], corpus: Path) -> dict[st
                             s["reduc_upstream_violations"] += 1
                         if model is not None and not eval_apred(model["v"], v):
                             s["reduc_verified_violations"] += 1
-                            mism.append({"prog": name, "mark": mk, "var": var, "value": raw, "reason": "verified violated"})
+                            mism.append(
+                                {"prog": name, "mark": mk, "var": var, "value": raw, "reason": "verified violated"}
+                            )
         elif r["kind"] == "spec":
             s["spec_programs"] += 1
             cc_disagree += 0 if r["cc_agree"] else 1
@@ -1016,7 +1257,7 @@ def part_d(d: dict[str, Any], mo: dict[str, Any], corpus: Path) -> dict[str, Any
             mism.append({"case": cse["case"], "reason": "step count"})
             continue
         gid = cse["case"].split("_")[0]
-        for q, lv, st in zip(cse["queries"], cse["live"], steps):
+        for q, lv, st in zip(cse["queries"], cse["live"], steps, strict=False):
             g_steps += 1
             by_graph.setdefault(f"{gid}:{q}", set()).add(lv)
             if lv == st["up"]:
@@ -1119,7 +1360,9 @@ def part_e(probe_e: Path) -> dict[str, Any]:
         and data.get("oracle_records_checked", 0) >= 500
         and len(mutants) >= 8
         and all(m.get("caught") for m in mutants)
-        and all(sw.get(k, 1) == 0 for k in sw if "verified" in k and ("unsound" in k or "missed" in k or "violations" in k))
+        and all(
+            sw.get(k, 1) == 0 for k in sw if "verified" in k and ("unsound" in k or "missed" in k or "violations" in k)
+        )
     )
     return dict(part="E_extracted_differential", passed=passed, **data)
 
@@ -1133,24 +1376,30 @@ def cmd_report(a: argparse.Namespace) -> int:
     pa = part_a(Path(a.oracle))
     print(f"[diff-A] {pa['lines']} oracle lines, {pa['facts_true']}/{pa['facts_total']} facts")
     pb, live_defects = part_b(live["B"], mo)
-    print(f"[diff-B] {pb['reproducers_confirmed']}/{pb['reproducers']} reproducers, "
-          f"{pb['controls_ok']}/{pb['controls']} controls")
+    print(
+        f"[diff-B] {pb['reproducers_confirmed']}/{pb['reproducers']} reproducers, "
+        f"{pb['controls_ok']}/{pb['controls']} controls"
+    )
     pc = part_c(live["C"], mo, corpus)
-    print(f"[diff-C] {pc['programs']} programs: consolidation {pc['cons_live_eq_upstream']}/{pc['cons_queries']}, "
-          f"ghost {pc['ghost_live_eq_upstream']}/{pc['ghost_programs']}, reduc {pc['reduc_live_eq_upstream_model']} "
-          f"predicates = model, spec {pc['spec_live_eq_upstream']}/{pc['spec_cases']}, {pc['mismatch_count']} mismatches")
+    print(
+        f"[diff-C] {pc['programs']} programs: consolidation {pc['cons_live_eq_upstream']}/{pc['cons_queries']}, "
+        f"ghost {pc['ghost_live_eq_upstream']}/{pc['ghost_programs']}, reduc {pc['reduc_live_eq_upstream_model']} "
+        f"predicates = model, spec {pc['spec_live_eq_upstream']}/{pc['spec_cases']}, {pc['mismatch_count']} mismatches"
+    )
     pd = part_d(live["D"], mo, corpus)
-    print(f"[diff-D] graphs {pd['consolidation_live_eq_upstream']}/{pd['consolidation_queries']}, literals "
-          f"{pd['literals_live_eq_q12']}/{pd['literals']}, spec {pd['spec_live_eq_upstream']}/{pd['spec_cases']}, ghost "
-          f"{pd['ghost_sweep_live_eq_upstream']}/{pd['ghost_sweep_programs']}, signatures "
-          f"{pd['structural_ok']}/{len(pd['structural_signatures'])}")
+    print(
+        f"[diff-D] graphs {pd['consolidation_live_eq_upstream']}/{pd['consolidation_queries']}, literals "
+        f"{pd['literals_live_eq_q12']}/{pd['literals']}, spec {pd['spec_live_eq_upstream']}/{pd['spec_cases']}, ghost "
+        f"{pd['ghost_sweep_live_eq_upstream']}/{pd['ghost_sweep_programs']}, signatures "
+        f"{pd['structural_ok']}/{len(pd['structural_signatures'])}"
+    )
     pe = part_e(Path(a.probe_e))
     print(f"[diff-E] {pe.get('checks', 0)} checks, {len(pe.get('failures', []))} failures")
     parts = {"A": pa, "B": pb, "C": pc, "D": pd, "E": pe}
     status = "passed" if all(p["passed"] for p in parts.values()) else "failed"
     report = {
         "tool": "Frama-C kernel specification services (Property_status, Report, Statuses_by_call, ghost checks, "
-                "Populate_spec / Infer_assigns / Asm_contracts, Reduc)",
+        "Populate_spec / Infer_assigns / Asm_contracts, Reduc)",
         "framac_version": version.strip() if rc_v == 0 else "unknown",
         "framac_source_commit": live["D"].get("framac_source_commit", "unknown"),
         "image": a.image,
