@@ -22,10 +22,11 @@ REPORT = DROPIN / "reports" / "engine_dropin_report.json"
 EXPECT = ENGINE / "reproducers" / "expect.json"
 TRACK1_CASES = DROPIN / "reproducers" / "taint" / "cases.json"
 TAINT_ROCQ = ROOT / "taint-verified" / "rocq"
+PLUGIN_ML = DROPIN / "eva_plugins" / "verified_taint" / "verified_taint.ml"
+ALL_TAINT_ISSUES = [33, 34, 43, 44, 45, 46, 47, 48]
 
 PATCHED_FILES = (
     "plugins/eva/src/domains/taint_domain.ml",
-    "plugins/eva/src/domains/taint_domain.mli",
     "plugins/eva/src/dune",
     "plugins/eva/src/engine/mem_exec.ml",
     "plugins/eva/src/partitioning/partition.ml",
@@ -40,9 +41,11 @@ ENGINE_FILES = (
     "README.md",
     "TCB_AUDIT.md",
     "apply_engine_patch.sh",
+    "build_overlay_plugin.sh",
     "engine_report.py",
     "run_engine_dropin.sh",
     "verified-engine.patch",
+    "verified-taint-overlay.patch",
     "verified_engine_cores.dune",
     "reproducers/expect.json",
 )
@@ -201,3 +204,50 @@ def test_report_patch_stat_matches_patch() -> None:
     for f in PATCHED_FILES:
         assert f.split("/")[-1] in stat, f
     assert rep["frama_c"]["native_version"].startswith("35.0")
+
+
+@pytest.mark.unit
+def test_engine_exports_probe_registry_for_plugins() -> None:
+    patch = _patch()
+    assert "val register_assume_probe" in patch
+    assert "val record_logic_written" in patch
+    assert "Engine_taint_hooks.register_assume_probe key" in patch
+    assert "Engine_taint_hooks.assume_probes ()" in patch
+    assert "Taint_domain." not in patch.split("partitioning/trace_partitioning.ml", 1)[1]
+
+
+@pytest.mark.unit
+def test_overlay_only_adds_hook_calls_to_read_only_plugin() -> None:
+    overlay = (ENGINE / "verified-taint-overlay.patch").read_text(encoding="utf-8")
+    assert re.findall(r"^\+\+\+ (\S+)", overlay, flags=re.MULTILINE) == ["b/verified_taint.ml"]
+    body = [line for line in overlay.splitlines() if not line.startswith(("---", "+++", "@@"))]
+    assert not [line for line in body if line.startswith("-")], "the overlay must only add lines"
+    added = "\n".join(line[1:] for line in body if line.startswith("+"))
+    assert "Eva__Engine_taint_hooks.record_logic_written" in added
+    assert "Eva__Engine_taint_hooks.register_assume_probe Domain.key" in added
+    plugin = PLUGIN_ML.read_text(encoding="utf-8")
+    for line in body:
+        if line.startswith(" ") and line.strip():
+            assert line[1:] in plugin, f"overlay context not in verified_taint.ml: {line!r}"
+    script = (ENGINE / "build_overlay_plugin.sh").read_text(encoding="utf-8")
+    assert "git apply --check" in script and "cp -r" in script
+
+
+@pytest.mark.unit
+def test_report_verified_taint_overlay_sound_on_all_issues() -> None:
+    rep = _report()
+    plugin = rep["verified_taint_plugin"]
+    assert plugin["failures"] == []
+    assert plugin["defect_cases_unsound_with_overlay"] == []
+    assert plugin["issues_sound_with_overlay"] == ALL_TAINT_ISSUES
+    rows = {r["id"]: r for r in plugin["cases"]}
+    for cid in ("34-memexec-acsl", "48-slevel-one-sided"):
+        assert rows[cid]["native_engine"] == "Valid", cid
+        assert rows[cid]["patched_engine_plain"] == "Valid", cid
+        assert rows[cid]["patched_engine_overlay"] == "Unknown", cid
+    track1 = json.loads(TRACK1_CASES.read_text(encoding="utf-8"))
+    for c in track1["cases"]:
+        if c["role"] == "control":
+            assert rows[c["id"]]["patched_engine_overlay"] == c["expect"]["verified"][0]["status"][0], c["id"]
+    assert rep["summary"]["verified_taint_overlay_issues_sound"] == ALL_TAINT_ISSUES
+    assert rep["summary"]["verified_taint_overlay_cases_meeting_expectation"] == len(rows)

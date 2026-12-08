@@ -12,7 +12,9 @@
 #      and the C99 corpus with -eva-domains cvalue and cvalue,taint (median of
 #      BENCH_RUNS runs, GC counters, oracle containment);
 #   2. apply_engine_patch.sh, dune build @install, dune install --release;
-#   3. verified phase: the same steps on the patched engine;
+#   3. verified phase: the same steps on the patched engine, plus the
+#      verified-taint plugin built with the engine-hook overlay
+#      (build_overlay_plugin.sh) replaying every case;
 #   4. engine_report.py writes engine_dropin_report.json in <output dir>.
 #
 # Never touches the network. Exit code: 0 when every case meets its
@@ -72,6 +74,16 @@ phase() {
     > "${dir}/replay_taint.log" 2>&1 || fail "taint replay (${label})"
   python3 "${REPORT}" replay "${ROOT}" "${dir}/plug" verified-taint "${dir}/replay_verified_taint.json" \
     > "${dir}/replay_verified_taint.log" 2>&1 || fail "verified-taint replay (${label})"
+
+  # Patched engine only: verified-taint with the engine-hook overlay
+  # (oplug/), which calls the patched engine's Eva__Engine_taint_hooks.
+  if [ "${label}" = "verified" ]; then
+    mkdir -p "${dir}/oplug"
+    bash "${HERE}/build_overlay_plugin.sh" "${ROOT}" "${dir}/oplug" \
+      > "${dir}/overlay-build.log" 2>&1 || fail "verified-taint overlay build"
+    python3 "${REPORT}" replay "${ROOT}" "${dir}/oplug" verified-taint "${dir}/replay_verified_taint_overlay.json" \
+      > "${dir}/replay_verified_taint_overlay.log" 2>&1 || fail "verified-taint overlay replay"
+  fi
 
   ptests "${label}"
   cp "/tmp/${label}-ptests.log" "/tmp/${label}-ptests.json" "/tmp/${label}-results.tgz" "${dir}/"

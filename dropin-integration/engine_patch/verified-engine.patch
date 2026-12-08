@@ -1,23 +1,25 @@
 diff --git a/plugins/eva/src/domains/taint_domain.ml b/plugins/eva/src/domains/taint_domain.ml
-index 96a3b3a6f6..157190eba3 100644
+index 96a3b3a6f6..b77f51a8f4 100644
 --- a/plugins/eva/src/domains/taint_domain.ml
 +++ b/plugins/eva/src/domains/taint_domain.ml
-@@ -807,6 +807,14 @@ end
+@@ -807,6 +807,16 @@ end
  
  include Domain
  
-+(* Engine drop-in (#48): the tainted assume statements of each namespace. *)
-+let assume_stmt_sets (state : state) =
-+  match state with
-+  | `Top -> []
-+  | `Value map ->
-+    LatticeMultiTaint.TaintNamespace.fold
-+      (fun _ taint acc -> taint.assume_stmts :: acc) map []
++(* Engine drop-in (#48): the sids of the tainted assume statements of each
++   namespace, queried by the trace partitioning. *)
++let () =
++  let sids set = List.map (fun s -> s.sid) (Stmt.Set.elements set) in
++  Engine_taint_hooks.register_assume_probe key (function
++      | `Top -> []
++      | `Value map ->
++        LatticeMultiTaint.TaintNamespace.fold
++          (fun _ taint acc -> sids taint.assume_stmts :: acc) map [])
 +
  (* Registers the domain. *)
  let registered =
    let name = "taint"
-@@ -1104,6 +1112,8 @@ module TaintLogic = struct
+@@ -1104,6 +1114,8 @@ module TaintLogic = struct
            Printer.pp_term term;
          state_map
        | Some (under, over) ->
@@ -26,21 +28,6 @@ index 96a3b3a6f6..157190eba3 100644
          if not (Memory_zone.equal under over)
          then
            Self.warning ~wkey ~current:true ~once:true
-diff --git a/plugins/eva/src/domains/taint_domain.mli b/plugins/eva/src/domains/taint_domain.mli
-index 3e8a16b0f2..a4a6c0aeeb 100644
---- a/plugins/eva/src/domains/taint_domain.mli
-+++ b/plugins/eva/src/domains/taint_domain.mli
-@@ -14,6 +14,10 @@ include Abstract_domain.Leaf
- 
- val registered: Abstractions.Domain.registered
- 
-+(** Engine drop-in (#48): the sets of active tainted assume statements of
-+    [state], one per taint namespace (none for [Top]). *)
-+val assume_stmt_sets: state -> Cil_datatype.Stmt.Set.t list
-+
- type taint = | Direct | Indirect | Untainted
- 
- (** Is a memory zone tainted according to a given state?
 diff --git a/plugins/eva/src/dune b/plugins/eva/src/dune
 index afb801476c..94c54821be 100644
 --- a/plugins/eva/src/dune
@@ -127,10 +114,10 @@ index ffc6939495..cc77d9c9f7 100644
 +  val join_all: t -> t
  end
 diff --git a/plugins/eva/src/partitioning/trace_partitioning.ml b/plugins/eva/src/partitioning/trace_partitioning.ml
-index 8f0ea89d21..19b1f49b9d 100644
+index 8f0ea89d21..729e6685b8 100644
 --- a/plugins/eva/src/partitioning/trace_partitioning.ml
 +++ b/plugins/eva/src/partitioning/trace_partitioning.ml
-@@ -219,6 +219,22 @@ struct
+@@ -219,6 +219,29 @@ struct
        "reached statement %d with %d incoming states, %d to propagate"
        stmt.sid dest.incoming_states (flow_size flow)
  
@@ -138,13 +125,20 @@ index 8f0ea89d21..19b1f49b9d 100644
 +     tainted control scope in some incoming state, the incoming states of
 +     the statement are joined into one. *)
 +  let taint_assumes =
-+    Option.map (fun get state -> Taint_domain.assume_stmt_sets (get state))
-+      (Domain.get Taint_domain.key)
++    lazy
++      (List.filter_map
++         (fun (Engine_taint_hooks.Probe (key, assumes)) ->
++            Option.map (fun get state -> assumes (get state)) (Domain.get key))
++         (Engine_taint_hooks.assume_probes ()))
 +
 +  let merge_at_closed_taint_scope dest flow_states =
-+    match dest.store_stmt, taint_assumes with
-+    | Some stmt, Some assumes when not (Flow.is_empty flow_states) ->
-+      let sets = List.concat_map (fun (_, s) -> assumes s) (Flow.to_list flow_states) in
++    match dest.store_stmt, Lazy.force taint_assumes with
++    | Some stmt, (_ :: _ as probes) when not (Flow.is_empty flow_states) ->
++      let sets =
++        List.concat_map
++          (fun (_, s) -> List.concat_map (fun assumes -> assumes s) probes)
++          (Flow.to_list flow_states)
++      in
 +      if Engine_taint_hooks.must_merge stmt sets then
 +        Flow.join_all flow_states
 +      else flow_states
@@ -153,7 +147,7 @@ index 8f0ea89d21..19b1f49b9d 100644
    let join sources v dest =
      (* Execute edge actions *)
      let several_sources = List.compare_length_with sources 1 > 0 in
-@@ -233,6 +249,7 @@ struct
+@@ -233,6 +256,7 @@ struct
      let flow_states =
        List.fold_left Flow.transfer_keys flow_states dest.flow_actions_v
      in
@@ -163,10 +157,10 @@ index 8f0ea89d21..19b1f49b9d 100644
        dest.store_partition <- Partition.replace key s dest.store_partition;
 diff --git a/plugins/eva/src/utils/engine_taint_hooks.ml b/plugins/eva/src/utils/engine_taint_hooks.ml
 new file mode 100755
-index 0000000000..0923dc7e2a
+index 0000000000..d0b49b4ab9
 --- /dev/null
 +++ b/plugins/eva/src/utils/engine_taint_hooks.ml
-@@ -0,0 +1,71 @@
+@@ -0,0 +1,79 @@
 +(**************************************************************************)
 +(*                                                                        *)
 +(*  SPDX-License-Identifier LGPL-2.1                                      *)
@@ -221,29 +215,37 @@ index 0000000000..0923dc7e2a
 +    (fun b -> Datatype.Int.Set.mem (Base.id b) kept)
 +    (Base.Hptset.union c_bases written)
 +
++(* [postdom cur assume]: [cur] is [stmt] and post-dominates the statement of
++   sid [assume]. An unknown statement keeps the assume (false), which is the
++   side that does not merge. *)
 +let must_merge stmt assumes =
-+  let module Stmt = Cil_datatype.Stmt in
-+  let sids set = List.map (fun s -> Z.of_int s.Cil_types.sid) (Stmt.Set.elements set) in
-+  let by_sid =
-+    List.fold_left
-+      (fun acc set ->
-+         Stmt.Set.fold (fun s acc -> Datatype.Int.Map.add s.Cil_types.sid s acc) set acc)
-+      Datatype.Int.Map.empty assumes
-+  in
++  let cur_sid = Z.of_int stmt.Cil_types.sid in
 +  let postdom cur assume =
-+    Z.equal cur (Z.of_int stmt.Cil_types.sid)
-+    && (match Datatype.Int.Map.find_opt (Z.to_int assume) by_sid with
-+        | Some assume_stmt -> Dominators.postdominates stmt assume_stmt
-+        | None -> false)
++    Z.equal cur cur_sid
++    &&
++    match Kernel_function.find_from_sid (Z.to_int assume) with
++    | assume_stmt, _ -> Dominators.postdominates stmt assume_stmt
++    | exception Not_found -> false
 +  in
-+  Core.api_partitions_must_merge postdom (Z.of_int stmt.Cil_types.sid)
-+    (List.map sids assumes)
++  Core.api_partitions_must_merge postdom cur_sid
++    (List.map (List.map Z.of_int) assumes)
++
++type assume_probe =
++  | Probe : 'a Structure.Key_Domain.key * ('a -> int list list) -> assume_probe
++
++(* Registry filled at load time by the taint domains (native and plugins),
++   read when an analysis instantiates the trace partitioning. *)
++let probes : assume_probe list ref = ref []
++
++let register_assume_probe key assumes = probes := Probe (key, assumes) :: !probes
++
++let assume_probes () = !probes
 diff --git a/plugins/eva/src/utils/engine_taint_hooks.mli b/plugins/eva/src/utils/engine_taint_hooks.mli
 new file mode 100755
-index 0000000000..a89b5c08b9
+index 0000000000..f476c6d82f
 --- /dev/null
 +++ b/plugins/eva/src/utils/engine_taint_hooks.mli
-@@ -0,0 +1,34 @@
+@@ -0,0 +1,47 @@
 +(**************************************************************************)
 +(*                                                                        *)
 +(*  SPDX-License-Identifier LGPL-2.1                                      *)
@@ -274,7 +276,20 @@ index 0000000000..a89b5c08b9
 +(** {2 Trace partitioning} *)
 +
 +(** [must_merge stmt assumes] holds when [stmt] post-dominates one of the
-+    tainted assume statements of one of the sets [assumes], i.e. when the
-+    transfer of [stmt] closes a tainted control scope of a partition:
-+    [Taint_core.api_partitions_must_merge]. *)
-+val must_merge : Cil_types.stmt -> Cil_datatype.Stmt.Set.t list -> bool
++    tainted assume statements (given by sid) of one of the sets [assumes],
++    i.e. when the transfer of [stmt] closes a tainted control scope of a
++    partition: [Taint_core.api_partitions_must_merge]. *)
++val must_merge : Cil_types.stmt -> int list list -> bool
++
++(** A taint domain's accessor to the sids of its active tainted assume
++    statements, one list per taint namespace. *)
++type assume_probe =
++  | Probe : 'a Structure.Key_Domain.key * ('a -> int list list) -> assume_probe
++
++(** Registers the probe of a taint domain (native [taint] at load time, and
++    any domain plugin such as [verified-taint]). The trace partitioning
++    queries every registered domain that is part of the analysis. *)
++val register_assume_probe :
++  'a Structure.Key_Domain.key -> ('a -> int list list) -> unit
++
++val assume_probes : unit -> assume_probe list

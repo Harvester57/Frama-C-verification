@@ -24,23 +24,24 @@ Under those hypotheses, `mt_reuse` on the extended bases relates the executions 
 
 ## Unverified OCaml glue (the engine patch)
 
-The patch has 164 added lines and 1 removed line in 9 files of `plugins/eva/src`. None of this glue is proved.
+The patch has 190 added lines and 1 removed line in 8 files of `plugins/eva/src`. None of this glue is proved.
 
-- **`utils/engine_taint_hooks.ml` (new, 71 lines).**
+- **`utils/engine_taint_hooks.ml` (new, 79 lines; `.mli` 47 lines).**
   - Conversions: `Base.t` to the core's `base_id` (`Base.id`, an injective integer) and `stmt` to `stmt_id` (`sid`).
-  - Mapping back: a `Datatype.Int.Set` filter that turns the core's base list into a `Base.Hptset.t`, and a sid-to-stmt map for the post-domination closure. The closure calls Frama-C's `Dominators.postdominates`, which is trusted.
-  - The per-function table of logic-written bases: `Kernel_function.Make_Table`, a project state cleared with `Self.state`. This is the only mutable state the patch adds.
+  - Mapping back: a `Datatype.Int.Set` filter that turns the core's base list into a `Base.Hptset.t`, and `Kernel_function.find_from_sid` for the post-domination closure (an unknown sid keeps the assume, the side that does not merge). The closure calls Frama-C's `Dominators.postdominates`, which is trusted.
+  - The per-function table of logic-written bases: `Kernel_function.Make_Table`, a project state cleared with `Self.state`.
+  - The assume-probe registry: a list of `(domain key, accessor to the sids of the active tainted assumes)` pairs, filled at load time by native `taint` and by domain plugins (`register_assume_probe`).
   - Marking: every function of the current Eva callstack (`Current_callstack.get`, `Callstack.to_kf_list`) is marked.
 - **`domains/taint_domain.ml`.**
   - The `taint` / `taints` annotation interpreter reports the bases of the over-approximated zone it taints (`Memory_zone.get_bases over`).
-  - New: `assume_stmt_sets`, which exposes each namespace's tainted assume statements.
+  - At load time it registers its assume probe (the sids of each namespace's `assume_stmts`); `taint_domain.mli` is unchanged.
 - **`engine/mem_exec.ml`.**
   - `store_computed_call` extends both the cache-key bases (before `expand_inputs_with_relations`) and the output bases with the logic-written bases. When those are `Top`, the call is not cached (`TooImprecise`).
   - A cache hit re-marks the callstack with the callee's logic-written bases. A callee whose annotation is not re-executed still marks its callers (reproducer `e34_nested_hit.c`).
 - **`partitioning/partition.ml(i)`.** New: `Flow.join_all` joins every state of a flow under the empty key, keeping the loop-unrolling counters of the first state.
 - **`partitioning/trace_partitioning.ml`.**
   - `join` joins all the states of the incoming flow of a vertex into one when the core decides `must_merge` for the vertex statement. It does this before the transfer of the statement and before the slevel and inclusion bookkeeping, which then joins the merged state with the state stored under the same key on earlier visits, as for any state.
-  - The taint state is read through `Domain.get Taint_domain.key`. When the taint domain is off, the hook is inert.
+  - The taint states are read through `Domain.get` on the key of every registered probe, so native `taint` and `verified-taint` are both seen. When no registered domain is part of the analysis, the hook is inert.
 - **`dune`.** Eva links `frama-c.verified_engine_cores`, built from `src/verified_engine_cores/` (the extracted `taint_core_rocq.ml(i)` and `zarith_shim.ml`, copied byte for byte by `apply_engine_patch.sh`).
 
 ## Assumptions and limits stated plainly
@@ -53,14 +54,20 @@ The patch has 164 added lines and 1 removed line in 9 files of `plugins/eva/src`
    - Arrival order: only the states that reach the statement on the same visit are joined. States stored on earlier visits under another key are not merged, for example earlier iterations of an unrolled loop, or visits where no scope closed. The argument is that the two sides of one tainted test reach their post-dominator on the same visit, because Eva iterates the weak topological order and finishes the branch components before the post-dominator. This argument is not proved.
    - The engine reproducers exercise it with an outer loop, a tainted loop condition, a tainted `break`, a tainted `continue`, a `//@ split`, a call or the return as post-dominator, and `-eva-partition-history 2` without slevel. Before choosing this design, 36 probe runs covered every #48 shape under no option, slevel, partition history, auto loop unrolling, and combinations. All 36 are `Unknown` with the patch, while native Frama-C reports `Valid` in 23 of them.
    - A first variant also joined all the states already stored at the vertex. It was equally sound on the reproducers and probes, but it merged unrolled loop iterations, which cost cvalue precision in 8 upstream tests instead of 5.
-3. **Native taint only.** The engine reads `Taint_domain.key`, and the annotation interpreter that records the written bases is native `taint_domain.ml`. The read-only Track 1 `verified-taint` plugin has its own key and its own ACSL hook, so the hooks do not see it. With `verified-taint` on the patched engine, #34 and #48 keep their Track 1 statuses; the report lists them in `verified_taint_plugin`. A plugin can opt in by calling `Engine_taint_hooks.record_logic_written`, but #48 needs a probe registry that the patch does not add.
+3. **Domain plugins opt in.**
+   - Native `taint` registers itself.
+   - The read-only Track 1 `verified-taint` plugin opts in through [`./verified-taint-overlay.patch`](./verified-taint-overlay.patch). This overlay adds 9 lines and is applied by [`./build_overlay_plugin.sh`](./build_overlay_plugin.sh) to a temporary copy of `eva_plugins/verified_taint/verified_taint.ml`, which itself is never edited.
+   - The overlay adds two calls: its `taint` extension calls `Eva__Engine_taint_hooks.record_logic_written`, and its domain calls `register_assume_probe Domain.key` with the sids of the core state's `ts_assumes`.
+   - These calls are unverified glue. The probe reads the core state directly; it does not convert it.
+   - Without the overlay, the plugin keeps #34 and #48 on the patched engine. The report keeps this control as `patched_engine_plain`.
+   - The overlay builds only against the patched engine, because it references `Eva__Engine_taint_hooks`.
 4. **Precision.**
    - Merging at a closing statement drops the partitioning of the merged states, the same loss as without slevel.
    - A loop head that post-dominates a tainted test of the loop body closes that scope on each iteration, so the states reaching the head on one visit are merged there.
    - Functions whose callees run taint annotations have more cache-key bases, so Mem_exec hits less often there.
-   - Analyses without the taint domain are unaffected: the logic-written set is empty and `Domain.get Taint_domain.key` is `None`.
+   - Analyses without a taint domain are unaffected: the logic-written set is empty and no registered probe's key is in the analysis.
 5. **Mutable state.** The written-bases table is a Frama-C project state (`Kernel_function.Make_Table`), the same mechanism Mem_exec uses for its cache. The extracted core stays free of `Obj.magic`, `assert false`, `==` and mutable references (checked by `verify.sh` and the host tests).
 
 ## Scope
 
-Only the 9 files of `plugins/eva/src` listed above change, plus the new directory `src/verified_engine_cores/`; `dropin-integration/tests/test_engine_dropin.py` checks the exact list. Every other file of Frama-C master `438c6df4c2` is unchanged. The patch shares no file, directory or library name with the Track 2 kernel patch ([`../kernel_patch/verified-kernel.patch`](../kernel_patch/verified-kernel.patch), which changes `src/kernel/` and adds `src/verified_cores/`); applying both to one tree is not exercised here.
+Only the 8 files of `plugins/eva/src` listed above change, plus the new directory `src/verified_engine_cores/`; `dropin-integration/tests/test_engine_dropin.py` checks the exact list. Every other file of Frama-C master `438c6df4c2` is unchanged. The patch shares no file, directory or library name with the Track 2 kernel patch ([`../kernel_patch/verified-kernel.patch`](../kernel_patch/verified-kernel.patch), which changes `src/kernel/` and adds `src/verified_cores/`); applying both to one tree is not exercised here.

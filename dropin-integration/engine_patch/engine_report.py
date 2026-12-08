@@ -200,23 +200,58 @@ def _replay_section(nat: dict[str, Any], pat: dict[str, Any], expect: dict[str, 
     return {"cases": rows, "failures": failures}
 
 
-def _plugin_section(nat: dict[str, Any], pat: dict[str, Any]) -> dict[str, Any]:
-    pat_by_id = {c["id"]: c for c in pat["cases"]}
-    rows = [
-        {
-            "id": n["id"],
-            "issue": n["issue"],
-            "role": n["role"],
-            "set": n["set"],
-            "native_engine": n["status"],
-            "patched_engine": pat_by_id[n["id"]]["status"],
-        }
-        for n in nat["cases"]
-    ]
+def _plugin_expectations(expect: dict[str, Any]) -> dict[str, str]:
+    """Expected verified-taint status with the overlay on the patched engine:
+    the Track 1 verified expectation, Unknown for the two engine defects, and
+    the patched expectation of every engine case."""
+    track1 = json.loads((EXPECT.parent / expect["track1_cases"]).resolve().read_text())
+    out = {c["id"]: c["expect"]["verified"][0]["status"][0] for c in track1["cases"]}
+    for cid, exp in expect["track1_flipped"].items():
+        out[cid] = exp["patched"]
+    for c in expect["engine_cases"]:
+        out[c["id"]] = c["expect"]["patched"]
+    return out
+
+
+def _plugin_section(
+    nat: dict[str, Any], plain: dict[str, Any], overlay: dict[str, Any], expect: dict[str, Any]
+) -> dict[str, Any]:
+    plain_by_id = {c["id"]: c for c in plain["cases"]}
+    overlay_by_id = {c["id"]: c for c in overlay["cases"]}
+    expected = _plugin_expectations(expect)
+    rows, failures = [], []
+    for n in nat["cases"]:
+        o = overlay_by_id[n["id"]]
+        ok = o["status"] == expected[n["id"]] and not o["crash"]
+        rows.append(
+            {
+                "id": n["id"],
+                "issue": n["issue"],
+                "role": n["role"],
+                "set": n["set"],
+                "native_engine": n["status"],
+                "patched_engine_plain": plain_by_id[n["id"]]["status"],
+                "patched_engine_overlay": o["status"],
+                "expected_overlay": expected[n["id"]],
+                "meets_expectation": ok,
+            }
+        )
+        if not ok:
+            failures.append(n["id"])
+    defects = [r for r in rows if r["role"] == "defect"]
     return {
         "domain": nat["domain"],
         "cases": rows,
-        "changed_by_engine_patch": [r["id"] for r in rows if r["native_engine"] != r["patched_engine"]],
+        "failures": failures,
+        "changed_by_overlay": [r["id"] for r in rows if r["native_engine"] != r["patched_engine_overlay"]],
+        "plain_plugin_changed_by_engine_patch": [
+            r["id"] for r in rows if r["native_engine"] != r["patched_engine_plain"]
+        ],
+        "defect_cases": len(defects),
+        "defect_cases_unsound_with_overlay": sorted(r["id"] for r in defects if r["patched_engine_overlay"] in UNSOUND),
+        "issues_sound_with_overlay": sorted(
+            {r["issue"] for r in defects} - {r["issue"] for r in defects if r["patched_engine_overlay"] in UNSOUND}
+        ),
     }
 
 
@@ -309,12 +344,12 @@ def cmd_report(run: Path, out: Path) -> int:
     rn = json.loads((nat / "replay_taint.json").read_text())
     rv = json.loads((ver / "replay_taint.json").read_text())
     replay = _replay_section(rn, rv, expect)
-    plugin = None
-    if (nat / "replay_verified_taint.json").exists() and (ver / "replay_verified_taint.json").exists():
-        plugin = _plugin_section(
-            json.loads((nat / "replay_verified_taint.json").read_text()),
-            json.loads((ver / "replay_verified_taint.json").read_text()),
-        )
+    plugin = _plugin_section(
+        json.loads((nat / "replay_verified_taint.json").read_text()),
+        json.loads((ver / "replay_verified_taint.json").read_text()),
+        json.loads((ver / "replay_verified_taint_overlay.json").read_text()),
+        expect,
+    )
     ptests = _ptests(run, expect["ptests_classification"])
     bench = _bench(run)
     report: dict[str, Any] = {
@@ -347,12 +382,15 @@ def cmd_report(run: Path, out: Path) -> int:
         "upstream_tests_soundness_fix": len(ptests["categories"]["soundness_fix"]),
         "unexpected_regressions": len(ptests["unexpected_regressions"]),
         "corpus_soundness_misses_patched": sum(c["soundness_misses_patched"] for c in bench["by_config"].values()),
+        "verified_taint_overlay_cases_meeting_expectation": sum(1 for r in plugin["cases"] if r["meets_expectation"]),
+        "verified_taint_overlay_unsound_defect_cases": plugin["defect_cases_unsound_with_overlay"],
+        "verified_taint_overlay_issues_sound": plugin["issues_sound_with_overlay"],
     }
     out.write_text(json.dumps(report, indent=2) + "\n", newline="\n")
     buf = io.StringIO()
     json.dump(report["summary"], buf, indent=2)
     print(buf.getvalue())
-    return 1 if replay["failures"] or ptests["unexpected_regressions"] else 0
+    return 1 if replay["failures"] or plugin["failures"] or ptests["unexpected_regressions"] else 0
 
 
 def main(argv: list[str]) -> int:

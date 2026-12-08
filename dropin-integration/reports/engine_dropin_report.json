@@ -6,18 +6,17 @@
   },
   "patch": {
     "stat": [
-      "plugins/eva/src/domains/taint_domain.ml            | 10 +++",
-      " plugins/eva/src/domains/taint_domain.mli           |  4 ++",
+      "plugins/eva/src/domains/taint_domain.ml            | 12 ++++",
       " plugins/eva/src/dune                               |  2 +-",
-      " plugins/eva/src/engine/mem_exec.ml                 | 15 +++++",
+      " plugins/eva/src/engine/mem_exec.ml                 | 15 ++++",
       " plugins/eva/src/partitioning/partition.ml          |  9 +++",
       " plugins/eva/src/partitioning/partition.mli         |  3 +",
-      " plugins/eva/src/partitioning/trace_partitioning.ml | 17 ++++++",
-      " plugins/eva/src/utils/engine_taint_hooks.ml        | 71 ++++++++++++++++++++++",
-      " plugins/eva/src/utils/engine_taint_hooks.mli       | 34 +++++++++++",
-      " 9 files changed, 164 insertions(+), 1 deletion(-)"
+      " plugins/eva/src/partitioning/trace_partitioning.ml | 24 +++++++",
+      " plugins/eva/src/utils/engine_taint_hooks.ml        | 79 ++++++++++++++++++++++",
+      " plugins/eva/src/utils/engine_taint_hooks.mli       | 47 +++++++++++++",
+      " 8 files changed, 190 insertions(+), 1 deletion(-)"
     ],
-    "rebuild_and_install_seconds": 32.212
+    "rebuild_and_install_seconds": 29.991
   },
   "taint_replay": {
     "cases": [
@@ -738,7 +737,10 @@
         "role": "defect",
         "set": "track1",
         "native_engine": "Unknown",
-        "patched_engine": "Unknown"
+        "patched_engine_plain": "Unknown",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "33-rec-unscope-control",
@@ -746,7 +748,10 @@
         "role": "control",
         "set": "track1",
         "native_engine": "Valid",
-        "patched_engine": "Valid"
+        "patched_engine_plain": "Valid",
+        "patched_engine_overlay": "Valid",
+        "expected_overlay": "Valid",
+        "meets_expectation": true
       },
       {
         "id": "33-rec-addr-taken",
@@ -754,7 +759,10 @@
         "role": "defect",
         "set": "track1",
         "native_engine": "Unknown",
-        "patched_engine": "Unknown"
+        "patched_engine_plain": "Unknown",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "33-rec-addr-taken-control",
@@ -762,7 +770,10 @@
         "role": "control",
         "set": "track1",
         "native_engine": "Valid",
-        "patched_engine": "Valid"
+        "patched_engine_plain": "Valid",
+        "patched_engine_overlay": "Valid",
+        "expected_overlay": "Valid",
+        "meets_expectation": true
       },
       {
         "id": "33-rec-args-swap",
@@ -770,7 +781,10 @@
         "role": "defect",
         "set": "track1",
         "native_engine": "Unknown",
-        "patched_engine": "Unknown"
+        "patched_engine_plain": "Unknown",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "33-rec-args-swap-expr",
@@ -778,7 +792,10 @@
         "role": "defect",
         "set": "track1",
         "native_engine": "Unknown",
-        "patched_engine": "Unknown"
+        "patched_engine_plain": "Unknown",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "33-rec-args-pass",
@@ -786,7 +803,10 @@
         "role": "control",
         "set": "track1",
         "native_engine": "Unknown",
-        "patched_engine": "Unknown"
+        "patched_engine_plain": "Unknown",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "33-rec-args-control",
@@ -794,7 +814,10 @@
         "role": "control",
         "set": "track1",
         "native_engine": "Valid",
-        "patched_engine": "Valid"
+        "patched_engine_plain": "Valid",
+        "patched_engine_overlay": "Valid",
+        "expected_overlay": "Valid",
+        "meets_expectation": true
       },
       {
         "id": "34-memexec-acsl",
@@ -802,7 +825,10 @@
         "role": "defect",
         "set": "track1",
         "native_engine": "Valid",
-        "patched_engine": "Valid"
+        "patched_engine_plain": "Valid",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "34-memexec-acsl-first-call",
@@ -810,7 +836,10 @@
         "role": "control",
         "set": "track1",
         "native_engine": "Unknown",
-        "patched_engine": "Unknown"
+        "patched_engine_plain": "Unknown",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "34-memexec-acsl-no-memexec",
@@ -818,7 +847,10 @@
         "role": "control",
         "set": "track1",
         "native_engine": "Unknown",
-        "patched_engine": "Unknown"
+        "patched_engine_plain": "Unknown",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "34-memexec-acsl-control",
@@ -826,7 +858,10 @@
         "role": "control",
         "set": "track1",
         "native_engine": "Valid",
-        "patched_engine": "Valid"
+        "patched_engine_plain": "Valid",
+        "patched_engine_overlay": "Valid",
+        "expected_overlay": "Valid",
+        "meets_expectation": true
       },
       {
         "id": "43-is-included",
@@ -834,7 +869,10 @@
         "role": "defect",
         "set": "track1",
         "native_engine": "Unknown",
-        "patched_engine": "Unknown"
+        "patched_engine_plain": "Unknown",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "43-is-included-control",
@@ -842,7 +880,10 @@
         "role": "control",
         "set": "track1",
         "native_engine": "Valid",
-        "patched_engine": "Valid"
+        "patched_engine_plain": "Valid",
+        "patched_engine_overlay": "Valid",
+        "expected_overlay": "Valid",
+        "meets_expectation": true
       },
       {
         "id": "44-fnptr-call",
@@ -850,7 +891,10 @@
         "role": "defect",
         "set": "track1",
         "native_engine": "Unknown",
-        "patched_engine": "Unknown"
+        "patched_engine_plain": "Unknown",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "44-fnptr-call-control",
@@ -858,7 +902,10 @@
         "role": "control",
         "set": "track1",
         "native_engine": "Valid",
-        "patched_engine": "Valid"
+        "patched_engine_plain": "Valid",
+        "patched_engine_overlay": "Valid",
+        "expected_overlay": "Valid",
+        "meets_expectation": true
       },
       {
         "id": "45-logic-assign-ctrl",
@@ -866,7 +913,10 @@
         "role": "defect",
         "set": "track1",
         "native_engine": "Unknown",
-        "patched_engine": "Unknown"
+        "patched_engine_plain": "Unknown",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "45-logic-assign-ctrl-control",
@@ -874,7 +924,10 @@
         "role": "control",
         "set": "track1",
         "native_engine": "Valid",
-        "patched_engine": "Valid"
+        "patched_engine_plain": "Valid",
+        "patched_engine_overlay": "Valid",
+        "expected_overlay": "Valid",
+        "meets_expectation": true
       },
       {
         "id": "45-logic-assign-lhs",
@@ -882,7 +935,10 @@
         "role": "defect",
         "set": "track1",
         "native_engine": "Unknown",
-        "patched_engine": "Unknown"
+        "patched_engine_plain": "Unknown",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "45-logic-assign-lhs-control",
@@ -890,7 +946,10 @@
         "role": "control",
         "set": "track1",
         "native_engine": "Valid",
-        "patched_engine": "Valid"
+        "patched_engine_plain": "Valid",
+        "patched_engine_overlay": "Valid",
+        "expected_overlay": "Valid",
+        "meets_expectation": true
       },
       {
         "id": "46-logic-assign-indirect",
@@ -898,7 +957,10 @@
         "role": "defect",
         "set": "track1",
         "native_engine": "Unknown",
-        "patched_engine": "Unknown"
+        "patched_engine_plain": "Unknown",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "46-logic-assign-indirect-control",
@@ -906,7 +968,10 @@
         "role": "control",
         "set": "track1",
         "native_engine": "Valid",
-        "patched_engine": "Valid"
+        "patched_engine_plain": "Valid",
+        "patched_engine_overlay": "Valid",
+        "expected_overlay": "Valid",
+        "meets_expectation": true
       },
       {
         "id": "47-auto-taint-fgets",
@@ -914,7 +979,10 @@
         "role": "defect",
         "set": "track1",
         "native_engine": "Unknown",
-        "patched_engine": "Unknown"
+        "patched_engine_plain": "Unknown",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "47-auto-taint-fgets-c0",
@@ -922,7 +990,10 @@
         "role": "control",
         "set": "track1",
         "native_engine": "Unknown",
-        "patched_engine": "Unknown"
+        "patched_engine_plain": "Unknown",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "47-auto-taint-fgets-other",
@@ -930,7 +1001,10 @@
         "role": "control",
         "set": "track1",
         "native_engine": "Valid",
-        "patched_engine": "Valid"
+        "patched_engine_plain": "Valid",
+        "patched_engine_overlay": "Valid",
+        "expected_overlay": "Valid",
+        "meets_expectation": true
       },
       {
         "id": "47-auto-taint-scanf",
@@ -938,7 +1012,10 @@
         "role": "defect",
         "set": "track1",
         "native_engine": "Unknown",
-        "patched_engine": "Unknown"
+        "patched_engine_plain": "Unknown",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "47-auto-taint-scanf-x",
@@ -946,7 +1023,10 @@
         "role": "control",
         "set": "track1",
         "native_engine": "Unknown",
-        "patched_engine": "Unknown"
+        "patched_engine_plain": "Unknown",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "47-auto-taint-scanf-z",
@@ -954,7 +1034,10 @@
         "role": "control",
         "set": "track1",
         "native_engine": "Valid",
-        "patched_engine": "Valid"
+        "patched_engine_plain": "Valid",
+        "patched_engine_overlay": "Valid",
+        "expected_overlay": "Valid",
+        "meets_expectation": true
       },
       {
         "id": "48-slevel-one-sided",
@@ -962,7 +1045,10 @@
         "role": "defect",
         "set": "track1",
         "native_engine": "Valid",
-        "patched_engine": "Valid"
+        "patched_engine_plain": "Valid",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "48-slevel-one-sided-y",
@@ -970,7 +1056,10 @@
         "role": "control",
         "set": "track1",
         "native_engine": "Unknown",
-        "patched_engine": "Unknown"
+        "patched_engine_plain": "Unknown",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "48-slevel-one-sided-no-slevel",
@@ -978,7 +1067,10 @@
         "role": "control",
         "set": "track1",
         "native_engine": "Unknown",
-        "patched_engine": "Unknown"
+        "patched_engine_plain": "Unknown",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "e34-nested-hit",
@@ -986,7 +1078,10 @@
         "role": "defect",
         "set": "engine",
         "native_engine": "Valid",
-        "patched_engine": "Valid"
+        "patched_engine_plain": "Valid",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "e34-nested-hit-control",
@@ -994,7 +1089,10 @@
         "role": "control",
         "set": "engine",
         "native_engine": "Valid",
-        "patched_engine": "Valid"
+        "patched_engine_plain": "Valid",
+        "patched_engine_overlay": "Valid",
+        "expected_overlay": "Valid",
+        "meets_expectation": true
       },
       {
         "id": "e34-partial-array",
@@ -1002,7 +1100,10 @@
         "role": "control",
         "set": "engine",
         "native_engine": "Unknown",
-        "patched_engine": "Unknown"
+        "patched_engine_plain": "Unknown",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "e34-partial-array-control",
@@ -1010,7 +1111,10 @@
         "role": "control",
         "set": "engine",
         "native_engine": "Valid",
-        "patched_engine": "Valid"
+        "patched_engine_plain": "Valid",
+        "patched_engine_overlay": "Valid",
+        "expected_overlay": "Valid",
+        "meets_expectation": true
       },
       {
         "id": "e48-later-write",
@@ -1018,7 +1122,10 @@
         "role": "defect",
         "set": "engine",
         "native_engine": "Valid",
-        "patched_engine": "Valid"
+        "patched_engine_plain": "Valid",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "e48-later-write-control",
@@ -1026,7 +1133,10 @@
         "role": "control",
         "set": "engine",
         "native_engine": "Valid",
-        "patched_engine": "Valid"
+        "patched_engine_plain": "Valid",
+        "patched_engine_overlay": "Valid",
+        "expected_overlay": "Valid",
+        "meets_expectation": true
       },
       {
         "id": "e48-nested-else",
@@ -1034,7 +1144,10 @@
         "role": "defect",
         "set": "engine",
         "native_engine": "Valid",
-        "patched_engine": "Valid"
+        "patched_engine_plain": "Valid",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "e48-outer-loop",
@@ -1042,7 +1155,10 @@
         "role": "defect",
         "set": "engine",
         "native_engine": "Valid",
-        "patched_engine": "Valid"
+        "patched_engine_plain": "Valid",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "e48-postdom-call",
@@ -1050,7 +1166,10 @@
         "role": "defect",
         "set": "engine",
         "native_engine": "Valid",
-        "patched_engine": "Valid"
+        "patched_engine_plain": "Valid",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "e48-postdom-return",
@@ -1058,7 +1177,10 @@
         "role": "control",
         "set": "engine",
         "native_engine": "Unknown",
-        "patched_engine": "Unknown"
+        "patched_engine_plain": "Unknown",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "e48-tainted-loop",
@@ -1066,7 +1188,10 @@
         "role": "defect",
         "set": "engine",
         "native_engine": "Valid",
-        "patched_engine": "Valid"
+        "patched_engine_plain": "Valid",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "e48-untainted-split",
@@ -1074,7 +1199,10 @@
         "role": "control",
         "set": "engine",
         "native_engine": "Valid",
-        "patched_engine": "Valid"
+        "patched_engine_plain": "Valid",
+        "patched_engine_overlay": "Valid",
+        "expected_overlay": "Valid",
+        "meets_expectation": true
       },
       {
         "id": "e48-split-annot",
@@ -1082,7 +1210,10 @@
         "role": "defect",
         "set": "engine",
         "native_engine": "Valid",
-        "patched_engine": "Valid"
+        "patched_engine_plain": "Valid",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "e48-tainted-break",
@@ -1090,7 +1221,10 @@
         "role": "defect",
         "set": "engine",
         "native_engine": "Valid",
-        "patched_engine": "Valid"
+        "patched_engine_plain": "Valid",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "e48-tainted-continue",
@@ -1098,7 +1232,10 @@
         "role": "defect",
         "set": "engine",
         "native_engine": "Valid",
-        "patched_engine": "Valid"
+        "patched_engine_plain": "Valid",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       },
       {
         "id": "e48-partition-history",
@@ -1106,10 +1243,40 @@
         "role": "defect",
         "set": "engine",
         "native_engine": "Valid",
-        "patched_engine": "Valid"
+        "patched_engine_plain": "Valid",
+        "patched_engine_overlay": "Unknown",
+        "expected_overlay": "Unknown",
+        "meets_expectation": true
       }
     ],
-    "changed_by_engine_patch": []
+    "failures": [],
+    "changed_by_overlay": [
+      "34-memexec-acsl",
+      "48-slevel-one-sided",
+      "e34-nested-hit",
+      "e48-later-write",
+      "e48-nested-else",
+      "e48-outer-loop",
+      "e48-postdom-call",
+      "e48-tainted-loop",
+      "e48-split-annot",
+      "e48-tainted-break",
+      "e48-tainted-continue",
+      "e48-partition-history"
+    ],
+    "plain_plugin_changed_by_engine_patch": [],
+    "defect_cases": 23,
+    "defect_cases_unsound_with_overlay": [],
+    "issues_sound_with_overlay": [
+      33,
+      34,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48
+    ]
   },
   "upstream_eva_tests": {
     "suites": {
@@ -1163,18 +1330,18 @@
     "timing": {
       "suite": "plugins/eva/tests/secure_flow",
       "native_seconds": [
-        8.715,
-        7.938,
-        7.816
+        7.737,
+        7.922,
+        7.612
       ],
       "patched_seconds": [
-        8.046,
-        8.042,
-        7.775
+        8.599,
+        8.482,
+        7.642
       ],
-      "native_median": 7.938,
-      "patched_median": 8.042,
-      "overhead_ratio": 1.0131015369110608
+      "native_median": 7.737,
+      "patched_median": 8.482,
+      "overhead_ratio": 1.0962905518934987
     }
   },
   "corpus": {
@@ -1183,11 +1350,11 @@
         "program": "b01_sorting",
         "config": "cvalue",
         "native": {
-          "median_seconds": 0.4756,
+          "median_seconds": 0.458,
           "gc": {
             "minor_words": 70353133,
-            "promoted_words": 4858632,
-            "major_words": 7183752,
+            "promoted_words": 4858659,
+            "major_words": 7183779,
             "minor_collections": 273,
             "major_collections": 9,
             "compactions": 0,
@@ -1204,16 +1371,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.4778,
+          "median_seconds": 0.4627,
           "gc": {
-            "minor_words": 70264829,
-            "promoted_words": 4901746,
-            "major_words": 7272496,
+            "minor_words": 70264754,
+            "promoted_words": 4892400,
+            "major_words": 7261412,
             "minor_collections": 273,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 6094302,
-            "top_heap_words": 6094302
+            "heap_words": 6093272,
+            "top_heap_words": 6093272
           },
           "assertions": {
             "Valid": 1,
@@ -1224,7 +1391,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0046,
+        "overhead_ratio": 1.0103,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -1232,11 +1399,11 @@
         "program": "b01_sorting",
         "config": "taint",
         "native": {
-          "median_seconds": 0.483,
+          "median_seconds": 0.4571,
           "gc": {
             "minor_words": 71663584,
-            "promoted_words": 4881262,
-            "major_words": 7213729,
+            "promoted_words": 4881278,
+            "major_words": 7213745,
             "minor_collections": 278,
             "major_collections": 9,
             "compactions": 0,
@@ -1253,16 +1420,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.4896,
+          "median_seconds": 0.4745,
           "gc": {
-            "minor_words": 71575716,
-            "promoted_words": 4952998,
-            "major_words": 7322635,
+            "minor_words": 71575646,
+            "promoted_words": 4959965,
+            "major_words": 7331006,
             "minor_collections": 278,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 6159576,
-            "top_heap_words": 6159576
+            "heap_words": 6168189,
+            "top_heap_words": 6168189
           },
           "assertions": {
             "Valid": 1,
@@ -1273,7 +1440,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0137,
+        "overhead_ratio": 1.0381,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -1281,11 +1448,11 @@
         "program": "b02_binary_search",
         "config": "cvalue",
         "native": {
-          "median_seconds": 0.354,
+          "median_seconds": 0.3364,
           "gc": {
             "minor_words": 47546662,
-            "promoted_words": 4257267,
-            "major_words": 6367627,
+            "promoted_words": 4257251,
+            "major_words": 6367611,
             "minor_collections": 186,
             "major_collections": 9,
             "compactions": 0,
@@ -1302,16 +1469,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3505,
+          "median_seconds": 0.3368,
           "gc": {
-            "minor_words": 47720523,
-            "promoted_words": 4315365,
-            "major_words": 6425856,
+            "minor_words": 47720837,
+            "promoted_words": 4315524,
+            "major_words": 6425968,
             "minor_collections": 187,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5465325,
-            "top_heap_words": 5465325
+            "heap_words": 5461229,
+            "top_heap_words": 5461229
           },
           "assertions": {
             "Valid": 1,
@@ -1322,7 +1489,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9901,
+        "overhead_ratio": 1.0012,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -1330,11 +1497,11 @@
         "program": "b02_binary_search",
         "config": "taint",
         "native": {
-          "median_seconds": 0.3607,
+          "median_seconds": 0.3377,
           "gc": {
-            "minor_words": 48071005,
-            "promoted_words": 4285814,
-            "major_words": 6397992,
+            "minor_words": 48071003,
+            "promoted_words": 4285768,
+            "major_words": 6397946,
             "minor_collections": 188,
             "major_collections": 9,
             "compactions": 0,
@@ -1351,16 +1518,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3588,
+          "median_seconds": 0.3405,
           "gc": {
-            "minor_words": 47983082,
-            "promoted_words": 4304971,
-            "major_words": 6462248,
+            "minor_words": 47983122,
+            "promoted_words": 4300265,
+            "major_words": 6457323,
             "minor_collections": 188,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5447502,
-            "top_heap_words": 5447502
+            "heap_words": 5441352,
+            "top_heap_words": 5441352
           },
           "assertions": {
             "Valid": 1,
@@ -1371,7 +1538,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9947,
+        "overhead_ratio": 1.0083,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -1379,11 +1546,11 @@
         "program": "b03_matrix_ops",
         "config": "cvalue",
         "native": {
-          "median_seconds": 0.4003,
+          "median_seconds": 0.4104,
           "gc": {
             "minor_words": 59605192,
-            "promoted_words": 4536527,
-            "major_words": 6723782,
+            "promoted_words": 4536474,
+            "major_words": 6723729,
             "minor_collections": 232,
             "major_collections": 9,
             "compactions": 0,
@@ -1400,16 +1567,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.4244,
+          "median_seconds": 0.3892,
           "gc": {
-            "minor_words": 59516685,
-            "promoted_words": 4534331,
-            "major_words": 6729943,
+            "minor_words": 59516844,
+            "promoted_words": 4534228,
+            "major_words": 6729910,
             "minor_collections": 232,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5634386,
-            "top_heap_words": 5634386
+            "heap_words": 5634241,
+            "top_heap_words": 5634241
           },
           "assertions": {
             "Unknown": 4,
@@ -1420,7 +1587,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0602,
+        "overhead_ratio": 0.9483,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -1428,11 +1595,11 @@
         "program": "b03_matrix_ops",
         "config": "taint",
         "native": {
-          "median_seconds": 0.4103,
+          "median_seconds": 0.4083,
           "gc": {
             "minor_words": 60129150,
-            "promoted_words": 4566459,
-            "major_words": 6756766,
+            "promoted_words": 4566486,
+            "major_words": 6756793,
             "minor_collections": 234,
             "major_collections": 9,
             "compactions": 0,
@@ -1449,16 +1616,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.4304,
+          "median_seconds": 0.389,
           "gc": {
-            "minor_words": 60303303,
-            "promoted_words": 4597697,
-            "major_words": 6799999,
-            "minor_collections": 235,
+            "minor_words": 60041171,
+            "promoted_words": 4571390,
+            "major_words": 6767162,
+            "minor_collections": 234,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5698554,
-            "top_heap_words": 5698554
+            "heap_words": 5654504,
+            "top_heap_words": 5654504
           },
           "assertions": {
             "Unknown": 4,
@@ -1469,7 +1636,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.049,
+        "overhead_ratio": 0.9527,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -1477,11 +1644,11 @@
         "program": "b04_ring_buffer",
         "config": "cvalue",
         "native": {
-          "median_seconds": 0.3437,
+          "median_seconds": 0.34,
           "gc": {
             "minor_words": 45449238,
-            "promoted_words": 4196373,
-            "major_words": 6283803,
+            "promoted_words": 4196377,
+            "major_words": 6283807,
             "minor_collections": 178,
             "major_collections": 9,
             "compactions": 0,
@@ -1498,11 +1665,11 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3524,
+          "median_seconds": 0.3288,
           "gc": {
-            "minor_words": 45361400,
-            "promoted_words": 4241407,
-            "major_words": 6375551,
+            "minor_words": 45361359,
+            "promoted_words": 4242133,
+            "major_words": 6376066,
             "minor_collections": 178,
             "major_collections": 9,
             "compactions": 0,
@@ -1518,7 +1685,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0253,
+        "overhead_ratio": 0.9671,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -1526,11 +1693,11 @@
         "program": "b04_ring_buffer",
         "config": "taint",
         "native": {
-          "median_seconds": 0.3488,
+          "median_seconds": 0.3423,
           "gc": {
             "minor_words": 45711504,
-            "promoted_words": 4210799,
-            "major_words": 6297411,
+            "promoted_words": 4210751,
+            "major_words": 6297363,
             "minor_collections": 179,
             "major_collections": 9,
             "compactions": 0,
@@ -1547,16 +1714,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3509,
+          "median_seconds": 0.3441,
           "gc": {
-            "minor_words": 45623225,
-            "promoted_words": 4242487,
-            "major_words": 6375801,
-            "minor_collections": 179,
+            "minor_words": 45885687,
+            "promoted_words": 4291129,
+            "major_words": 6377560,
+            "minor_collections": 180,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5388201,
-            "top_heap_words": 5388201
+            "heap_words": 5419812,
+            "top_heap_words": 5419812
           },
           "assertions": {
             "Unknown": 4,
@@ -1567,7 +1734,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.006,
+        "overhead_ratio": 1.0053,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -1575,11 +1742,11 @@
         "program": "b05_string_tokens",
         "config": "cvalue",
         "native": {
-          "median_seconds": 0.3924,
+          "median_seconds": 0.3775,
           "gc": {
             "minor_words": 59080579,
-            "promoted_words": 4526486,
-            "major_words": 6709180,
+            "promoted_words": 4526531,
+            "major_words": 6709225,
             "minor_collections": 230,
             "major_collections": 9,
             "compactions": 0,
@@ -1596,16 +1763,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3771,
+          "median_seconds": 0.3833,
           "gc": {
-            "minor_words": 58992712,
-            "promoted_words": 4466654,
-            "major_words": 6661749,
+            "minor_words": 58992567,
+            "promoted_words": 4464849,
+            "major_words": 6660065,
             "minor_collections": 230,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5579556,
-            "top_heap_words": 5579556
+            "heap_words": 5579413,
+            "top_heap_words": 5579413
           },
           "assertions": {
             "Valid": 2,
@@ -1616,7 +1783,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.961,
+        "overhead_ratio": 1.0154,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -1624,11 +1791,11 @@
         "program": "b05_string_tokens",
         "config": "taint",
         "native": {
-          "median_seconds": 0.3985,
+          "median_seconds": 0.3898,
           "gc": {
-            "minor_words": 59342919,
-            "promoted_words": 4551665,
-            "major_words": 6745547,
+            "minor_words": 59342917,
+            "promoted_words": 4551639,
+            "major_words": 6745521,
             "minor_collections": 231,
             "major_collections": 9,
             "compactions": 0,
@@ -1645,11 +1812,11 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3794,
+          "median_seconds": 0.3899,
           "gc": {
-            "minor_words": 59517077,
-            "promoted_words": 4493853,
-            "major_words": 6652153,
+            "minor_words": 59516980,
+            "promoted_words": 4494070,
+            "major_words": 6646327,
             "minor_collections": 232,
             "major_collections": 9,
             "compactions": 0,
@@ -1665,7 +1832,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9521,
+        "overhead_ratio": 1.0003,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -1673,11 +1840,11 @@
         "program": "b06_bit_tricks",
         "config": "cvalue",
         "native": {
-          "median_seconds": 0.3678,
+          "median_seconds": 0.3414,
           "gc": {
             "minor_words": 48070858,
-            "promoted_words": 4324699,
-            "major_words": 6458319,
+            "promoted_words": 4324668,
+            "major_words": 6458288,
             "minor_collections": 188,
             "major_collections": 9,
             "compactions": 0,
@@ -1694,11 +1861,11 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3672,
+          "median_seconds": 0.3545,
           "gc": {
-            "minor_words": 47982968,
-            "promoted_words": 4258219,
-            "major_words": 6437309,
+            "minor_words": 47982865,
+            "promoted_words": 4257281,
+            "major_words": 6436390,
             "minor_collections": 188,
             "major_collections": 9,
             "compactions": 0,
@@ -1714,7 +1881,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9984,
+        "overhead_ratio": 1.0384,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -1722,11 +1889,11 @@
         "program": "b06_bit_tricks",
         "config": "taint",
         "native": {
-          "median_seconds": 0.3694,
+          "median_seconds": 0.3424,
           "gc": {
-            "minor_words": 48594870,
-            "promoted_words": 4368945,
-            "major_words": 6502878,
+            "minor_words": 48594868,
+            "promoted_words": 4368993,
+            "major_words": 6502926,
             "minor_collections": 190,
             "major_collections": 9,
             "compactions": 0,
@@ -1743,11 +1910,11 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3543,
+          "median_seconds": 0.3436,
           "gc": {
-            "minor_words": 48507254,
-            "promoted_words": 4303718,
-            "major_words": 6483094,
+            "minor_words": 48507028,
+            "promoted_words": 4302303,
+            "major_words": 6481383,
             "minor_collections": 190,
             "major_collections": 9,
             "compactions": 0,
@@ -1763,7 +1930,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9591,
+        "overhead_ratio": 1.0035,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -1771,16 +1938,16 @@
         "program": "b07_lexer_fsm",
         "config": "cvalue",
         "native": {
-          "median_seconds": 0.3441,
+          "median_seconds": 0.3279,
           "gc": {
             "minor_words": 45711628,
-            "promoted_words": 4294024,
-            "major_words": 6444911,
+            "promoted_words": 4292916,
+            "major_words": 6443803,
             "minor_collections": 179,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5467959,
-            "top_heap_words": 5467959
+            "heap_words": 5467814,
+            "top_heap_words": 5467814
           },
           "assertions": {
             "Unknown": 4,
@@ -1792,16 +1959,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3272,
+          "median_seconds": 0.319,
           "gc": {
-            "minor_words": 45885627,
-            "promoted_words": 4210367,
-            "major_words": 6320682,
+            "minor_words": 45885628,
+            "promoted_words": 4210906,
+            "major_words": 6321178,
             "minor_collections": 180,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5385897,
-            "top_heap_words": 5385897
+            "heap_words": 5386042,
+            "top_heap_words": 5386042
           },
           "assertions": {
             "Unknown": 4,
@@ -1812,7 +1979,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9509,
+        "overhead_ratio": 0.9729,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -1820,11 +1987,11 @@
         "program": "b07_lexer_fsm",
         "config": "taint",
         "native": {
-          "median_seconds": 0.3409,
+          "median_seconds": 0.3327,
           "gc": {
-            "minor_words": 46235743,
-            "promoted_words": 4312297,
-            "major_words": 6420146,
+            "minor_words": 46235741,
+            "promoted_words": 4312333,
+            "major_words": 6420182,
             "minor_collections": 181,
             "major_collections": 9,
             "compactions": 0,
@@ -1841,16 +2008,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3322,
+          "median_seconds": 0.3279,
           "gc": {
-            "minor_words": 46147506,
-            "promoted_words": 4250531,
-            "major_words": 6404639,
+            "minor_words": 46147582,
+            "promoted_words": 4246970,
+            "major_words": 6401885,
             "minor_collections": 181,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5414338,
-            "top_heap_words": 5414338
+            "heap_words": 5414079,
+            "top_heap_words": 5414079
           },
           "assertions": {
             "Unknown": 4,
@@ -1861,7 +2028,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9745,
+        "overhead_ratio": 0.9856,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -1869,11 +2036,11 @@
         "program": "b08_fixed_point",
         "config": "cvalue",
         "native": {
-          "median_seconds": 0.3569,
+          "median_seconds": 0.3448,
           "gc": {
-            "minor_words": 47284169,
-            "promoted_words": 4291951,
-            "major_words": 6473554,
+            "minor_words": 47284165,
+            "promoted_words": 4291963,
+            "major_words": 6473566,
             "minor_collections": 185,
             "major_collections": 9,
             "compactions": 0,
@@ -1890,16 +2057,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3486,
+          "median_seconds": 0.3348,
           "gc": {
-            "minor_words": 47458690,
-            "promoted_words": 4316845,
-            "major_words": 6454529,
+            "minor_words": 47458735,
+            "promoted_words": 4313534,
+            "major_words": 6451640,
             "minor_collections": 186,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5505392,
-            "top_heap_words": 5505392
+            "heap_words": 5504974,
+            "top_heap_words": 5504974
           },
           "assertions": {
             "Unknown": 3,
@@ -1910,7 +2077,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9767,
+        "overhead_ratio": 0.971,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -1918,11 +2085,11 @@
         "program": "b08_fixed_point",
         "config": "taint",
         "native": {
-          "median_seconds": 0.3618,
+          "median_seconds": 0.3501,
           "gc": {
             "minor_words": 47808625,
-            "promoted_words": 4315365,
-            "major_words": 6496963,
+            "promoted_words": 4315392,
+            "major_words": 6496990,
             "minor_collections": 187,
             "major_collections": 9,
             "compactions": 0,
@@ -1939,16 +2106,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3464,
+          "median_seconds": 0.3495,
           "gc": {
-            "minor_words": 47983090,
-            "promoted_words": 4340449,
-            "major_words": 6479183,
+            "minor_words": 47983083,
+            "promoted_words": 4341553,
+            "major_words": 6480932,
             "minor_collections": 188,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5513977,
-            "top_heap_words": 5513977
+            "heap_words": 5513573,
+            "top_heap_words": 5513573
           },
           "assertions": {
             "Unknown": 3,
@@ -1959,7 +2126,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9574,
+        "overhead_ratio": 0.9983,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -1967,11 +2134,11 @@
         "program": "b09_checksums",
         "config": "cvalue",
         "native": {
-          "median_seconds": 0.3588,
+          "median_seconds": 0.3301,
           "gc": {
             "minor_words": 52265139,
-            "promoted_words": 4439254,
-            "major_words": 6611272,
+            "promoted_words": 4439187,
+            "major_words": 6611205,
             "minor_collections": 204,
             "major_collections": 9,
             "compactions": 0,
@@ -1988,11 +2155,11 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3611,
+          "median_seconds": 0.3381,
           "gc": {
-            "minor_words": 52439285,
-            "promoted_words": 4413134,
-            "major_words": 6575663,
+            "minor_words": 52439385,
+            "promoted_words": 4413421,
+            "major_words": 6575953,
             "minor_collections": 205,
             "major_collections": 9,
             "compactions": 0,
@@ -2008,7 +2175,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0064,
+        "overhead_ratio": 1.0242,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -2016,11 +2183,11 @@
         "program": "b09_checksums",
         "config": "taint",
         "native": {
-          "median_seconds": 0.366,
+          "median_seconds": 0.3479,
           "gc": {
-            "minor_words": 52527293,
-            "promoted_words": 4470448,
-            "major_words": 6642849,
+            "minor_words": 52527307,
+            "promoted_words": 4470440,
+            "major_words": 6642857,
             "minor_collections": 205,
             "major_collections": 9,
             "compactions": 0,
@@ -2037,16 +2204,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3645,
+          "median_seconds": 0.3569,
           "gc": {
-            "minor_words": 52701426,
-            "promoted_words": 4446855,
-            "major_words": 6577850,
+            "minor_words": 52701412,
+            "promoted_words": 4445428,
+            "major_words": 6576939,
             "minor_collections": 206,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5548219,
-            "top_heap_words": 5548219
+            "heap_words": 5539737,
+            "top_heap_words": 5539737
           },
           "assertions": {
             "Unknown": 3,
@@ -2057,7 +2224,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9959,
+        "overhead_ratio": 1.0259,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -2065,11 +2232,11 @@
         "program": "b10_stack_vm",
         "config": "cvalue",
         "native": {
-          "median_seconds": 0.3768,
+          "median_seconds": 0.3515,
           "gc": {
-            "minor_words": 50430044,
-            "promoted_words": 4251773,
-            "major_words": 6409093,
+            "minor_words": 50430048,
+            "promoted_words": 4251821,
+            "major_words": 6409141,
             "minor_collections": 197,
             "major_collections": 9,
             "compactions": 0,
@@ -2086,11 +2253,11 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3802,
+          "median_seconds": 0.3763,
           "gc": {
-            "minor_words": 50604246,
-            "promoted_words": 4320468,
-            "major_words": 6436652,
+            "minor_words": 50604091,
+            "promoted_words": 4318931,
+            "major_words": 6435320,
             "minor_collections": 198,
             "major_collections": 9,
             "compactions": 0,
@@ -2106,7 +2273,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.009,
+        "overhead_ratio": 1.0706,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -2114,11 +2281,11 @@
         "program": "b10_stack_vm",
         "config": "taint",
         "native": {
-          "median_seconds": 0.3907,
+          "median_seconds": 0.3604,
           "gc": {
-            "minor_words": 50954495,
-            "promoted_words": 4291194,
-            "major_words": 6449280,
+            "minor_words": 50954493,
+            "promoted_words": 4291157,
+            "major_words": 6449243,
             "minor_collections": 199,
             "major_collections": 9,
             "compactions": 0,
@@ -2135,16 +2302,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3844,
+          "median_seconds": 0.3643,
           "gc": {
-            "minor_words": 51128297,
-            "promoted_words": 4347784,
-            "major_words": 6464087,
+            "minor_words": 51128514,
+            "promoted_words": 4345355,
+            "major_words": 6461463,
             "minor_collections": 200,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5482333,
-            "top_heap_words": 5482333
+            "heap_words": 5478234,
+            "top_heap_words": 5478234
           },
           "assertions": {
             "Unknown": 6,
@@ -2155,7 +2322,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9839,
+        "overhead_ratio": 1.0108,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -2163,11 +2330,11 @@
         "program": "b11_recursive_math",
         "config": "cvalue",
         "native": {
-          "median_seconds": 0.352,
+          "median_seconds": 0.3245,
           "gc": {
-            "minor_words": 45973963,
-            "promoted_words": 4353352,
-            "major_words": 6534183,
+            "minor_words": 45973961,
+            "promoted_words": 4353334,
+            "major_words": 6534165,
             "minor_collections": 180,
             "major_collections": 9,
             "compactions": 0,
@@ -2183,16 +2350,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3569,
+          "median_seconds": 0.3296,
           "gc": {
-            "minor_words": 46148165,
-            "promoted_words": 4302998,
-            "major_words": 6440964,
+            "minor_words": 46148054,
+            "promoted_words": 4302995,
+            "major_words": 6441324,
             "minor_collections": 181,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5477574,
-            "top_heap_words": 5477574
+            "heap_words": 5477429,
+            "top_heap_words": 5477429
           },
           "assertions": {
             "Valid": 5
@@ -2202,7 +2369,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0139,
+        "overhead_ratio": 1.0157,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -2210,16 +2377,16 @@
         "program": "b11_recursive_math",
         "config": "taint",
         "native": {
-          "median_seconds": 0.3523,
+          "median_seconds": 0.3247,
           "gc": {
             "minor_words": 46498208,
-            "promoted_words": 4367854,
-            "major_words": 6549257,
+            "promoted_words": 4367831,
+            "major_words": 6549234,
             "minor_collections": 182,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5518469,
-            "top_heap_words": 5518469
+            "heap_words": 5514373,
+            "top_heap_words": 5514373
           },
           "assertions": {
             "Valid": 5
@@ -2230,16 +2397,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.357,
+          "median_seconds": 0.3238,
           "gc": {
-            "minor_words": 46672372,
-            "promoted_words": 4375938,
-            "major_words": 6514417,
+            "minor_words": 46672503,
+            "promoted_words": 4371734,
+            "major_words": 6555747,
             "minor_collections": 183,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5506508,
-            "top_heap_words": 5506508
+            "heap_words": 5506625,
+            "top_heap_words": 5506625
           },
           "assertions": {
             "Valid": 5
@@ -2249,7 +2416,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0133,
+        "overhead_ratio": 0.9972,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -2257,16 +2424,16 @@
         "program": "b12_recursive_search",
         "config": "cvalue",
         "native": {
-          "median_seconds": 3.2297,
+          "median_seconds": 3.0899,
           "gc": {
-            "minor_words": 491871519,
-            "promoted_words": 14920062,
-            "major_words": 18212618,
+            "minor_words": 491871748,
+            "promoted_words": 14907959,
+            "major_words": 18245530,
             "minor_collections": 1883,
             "major_collections": 13,
             "compactions": 0,
-            "heap_words": 9304059,
-            "top_heap_words": 9684707
+            "heap_words": 9308010,
+            "top_heap_words": 9692899
           },
           "assertions": {
             "Valid": 3,
@@ -2278,16 +2445,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 3.2985,
+          "median_seconds": 3.24,
           "gc": {
-            "minor_words": 492571443,
-            "promoted_words": 14922590,
-            "major_words": 18254705,
-            "minor_collections": 1886,
+            "minor_words": 492832896,
+            "promoted_words": 14947541,
+            "major_words": 18231623,
+            "minor_collections": 1887,
             "major_collections": 13,
             "compactions": 0,
-            "heap_words": 9303320,
-            "top_heap_words": 9692138
+            "heap_words": 9307707,
+            "top_heap_words": 9696234
           },
           "assertions": {
             "Valid": 3,
@@ -2298,7 +2465,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0213,
+        "overhead_ratio": 1.0486,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -2306,16 +2473,16 @@
         "program": "b12_recursive_search",
         "config": "taint",
         "native": {
-          "median_seconds": 3.5146,
+          "median_seconds": 3.2199,
           "gc": {
-            "minor_words": 519922045,
-            "promoted_words": 15751432,
-            "major_words": 19055432,
+            "minor_words": 519920904,
+            "promoted_words": 15742263,
+            "major_words": 19048317,
             "minor_collections": 1990,
             "major_collections": 13,
             "compactions": 0,
-            "heap_words": 9377697,
-            "top_heap_words": 9684969
+            "heap_words": 9370795,
+            "top_heap_words": 9676777
           },
           "assertions": {
             "Valid": 3,
@@ -2327,16 +2494,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 3.5929,
+          "median_seconds": 3.5066,
           "gc": {
-            "minor_words": 521784917,
-            "promoted_words": 15848854,
-            "major_words": 19120873,
-            "minor_collections": 1997,
+            "minor_words": 522454939,
+            "promoted_words": 15815145,
+            "major_words": 19082760,
+            "minor_collections": 2000,
             "major_collections": 13,
             "compactions": 0,
-            "heap_words": 9391302,
-            "top_heap_words": 9700763
+            "heap_words": 9390987,
+            "top_heap_words": 9700618
           },
           "assertions": {
             "Valid": 3,
@@ -2347,7 +2514,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0223,
+        "overhead_ratio": 1.089,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -2355,11 +2522,11 @@
         "program": "b13_quicksort",
         "config": "cvalue",
         "native": {
-          "median_seconds": 0.4408,
+          "median_seconds": 0.4139,
           "gc": {
-            "minor_words": 67207212,
-            "promoted_words": 4992341,
-            "major_words": 7321882,
+            "minor_words": 67207201,
+            "promoted_words": 4994132,
+            "major_words": 7323956,
             "minor_collections": 261,
             "major_collections": 9,
             "compactions": 0,
@@ -2375,16 +2542,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.4627,
+          "median_seconds": 0.4165,
           "gc": {
-            "minor_words": 67119236,
-            "promoted_words": 4972611,
-            "major_words": 7348519,
+            "minor_words": 67119177,
+            "promoted_words": 4979225,
+            "major_words": 7354270,
             "minor_collections": 261,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 6178180,
-            "top_heap_words": 6182266
+            "heap_words": 6179139,
+            "top_heap_words": 6182935
           },
           "assertions": {
             "Valid": 5
@@ -2394,7 +2561,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0497,
+        "overhead_ratio": 1.0063,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -2402,16 +2569,16 @@
         "program": "b13_quicksort",
         "config": "taint",
         "native": {
-          "median_seconds": 0.4512,
+          "median_seconds": 0.4225,
           "gc": {
-            "minor_words": 68255679,
-            "promoted_words": 5037695,
-            "major_words": 7367457,
+            "minor_words": 68255722,
+            "promoted_words": 5041030,
+            "major_words": 7369850,
             "minor_collections": 265,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 6245586,
-            "top_heap_words": 6248003
+            "heap_words": 6249941,
+            "top_heap_words": 6252099
           },
           "assertions": {
             "Valid": 5
@@ -2422,16 +2589,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.4665,
+          "median_seconds": 0.4342,
           "gc": {
-            "minor_words": 68430207,
-            "promoted_words": 5058434,
-            "major_words": 7392022,
+            "minor_words": 68429945,
+            "promoted_words": 5056661,
+            "major_words": 7389948,
             "minor_collections": 266,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 6273811,
-            "top_heap_words": 6276881
+            "heap_words": 6270384,
+            "top_heap_words": 6272785
           },
           "assertions": {
             "Valid": 5
@@ -2441,7 +2608,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0339,
+        "overhead_ratio": 1.0277,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -2449,11 +2616,11 @@
         "program": "b14_taint_packet",
         "config": "cvalue",
         "native": {
-          "median_seconds": 0.304,
+          "median_seconds": 0.2827,
           "gc": {
             "minor_words": 40730792,
-            "promoted_words": 4057800,
-            "major_words": 6169636,
+            "promoted_words": 4057832,
+            "major_words": 6169668,
             "minor_collections": 160,
             "major_collections": 9,
             "compactions": 0,
@@ -2470,16 +2637,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3149,
+          "median_seconds": 0.3064,
           "gc": {
-            "minor_words": 40905035,
-            "promoted_words": 4154250,
-            "major_words": 6222659,
+            "minor_words": 40905004,
+            "promoted_words": 4154445,
+            "major_words": 6222843,
             "minor_collections": 161,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5328400,
-            "top_heap_words": 5328400
+            "heap_words": 5324304,
+            "top_heap_words": 5324304
           },
           "assertions": {
             "Valid": 3,
@@ -2490,7 +2657,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0359,
+        "overhead_ratio": 1.0838,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -2498,11 +2665,11 @@
         "program": "b14_taint_packet",
         "config": "taint",
         "native": {
-          "median_seconds": 0.3085,
+          "median_seconds": 0.2819,
           "gc": {
             "minor_words": 40992948,
-            "promoted_words": 4089843,
-            "major_words": 6201934,
+            "promoted_words": 4089815,
+            "major_words": 6201906,
             "minor_collections": 161,
             "major_collections": 9,
             "compactions": 0,
@@ -2519,16 +2686,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.316,
+          "median_seconds": 0.3107,
           "gc": {
-            "minor_words": 41167192,
-            "promoted_words": 4180698,
-            "major_words": 6250526,
+            "minor_words": 41167253,
+            "promoted_words": 4180775,
+            "major_words": 6250419,
             "minor_collections": 162,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5349804,
-            "top_heap_words": 5349804
+            "heap_words": 5349514,
+            "top_heap_words": 5349514
           },
           "assertions": {
             "Valid": 5,
@@ -2539,7 +2706,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0243,
+        "overhead_ratio": 1.1022,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -2547,11 +2714,11 @@
         "program": "b15_taint_config",
         "config": "cvalue",
         "native": {
-          "median_seconds": 0.3386,
+          "median_seconds": 0.3193,
           "gc": {
-            "minor_words": 49643800,
-            "promoted_words": 4349768,
-            "major_words": 6446769,
+            "minor_words": 49643802,
+            "promoted_words": 4349787,
+            "major_words": 6446788,
             "minor_collections": 194,
             "major_collections": 9,
             "compactions": 0,
@@ -2568,11 +2735,11 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3463,
+          "median_seconds": 0.3532,
           "gc": {
-            "minor_words": 49555553,
-            "promoted_words": 4300211,
-            "major_words": 6443932,
+            "minor_words": 49555655,
+            "promoted_words": 4300260,
+            "major_words": 6443948,
             "minor_collections": 194,
             "major_collections": 9,
             "compactions": 0,
@@ -2588,7 +2755,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0227,
+        "overhead_ratio": 1.1062,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -2596,11 +2763,11 @@
         "program": "b15_taint_config",
         "config": "taint",
         "native": {
-          "median_seconds": 0.34,
+          "median_seconds": 0.3251,
           "gc": {
             "minor_words": 49905299,
-            "promoted_words": 4378578,
-            "major_words": 6524226,
+            "promoted_words": 4378649,
+            "major_words": 6524297,
             "minor_collections": 195,
             "major_collections": 9,
             "compactions": 0,
@@ -2617,16 +2784,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3492,
+          "median_seconds": 0.3493,
           "gc": {
-            "minor_words": 50079965,
-            "promoted_words": 4333031,
-            "major_words": 6437701,
+            "minor_words": 50080039,
+            "promoted_words": 4329781,
+            "major_words": 6434980,
             "minor_collections": 196,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5458848,
-            "top_heap_words": 5458848
+            "heap_words": 5454607,
+            "top_heap_words": 5454607
           },
           "assertions": {
             "Unknown": 4,
@@ -2637,7 +2804,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0271,
+        "overhead_ratio": 1.0744,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -2645,11 +2812,11 @@
         "program": "b16_taint_ledger",
         "config": "cvalue",
         "native": {
-          "median_seconds": 0.3491,
+          "median_seconds": 0.3263,
           "gc": {
-            "minor_words": 47808635,
-            "promoted_words": 4263907,
-            "major_words": 6391019,
+            "minor_words": 47808633,
+            "promoted_words": 4263996,
+            "major_words": 6391108,
             "minor_collections": 187,
             "major_collections": 9,
             "compactions": 0,
@@ -2666,16 +2833,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3471,
+          "median_seconds": 0.3553,
           "gc": {
-            "minor_words": 47982922,
-            "promoted_words": 4218782,
-            "major_words": 6309394,
+            "minor_words": 47982854,
+            "promoted_words": 4219678,
+            "major_words": 6311393,
             "minor_collections": 188,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5354385,
-            "top_heap_words": 5354385
+            "heap_words": 5358481,
+            "top_heap_words": 5358481
           },
           "assertions": {
             "Valid": 1,
@@ -2686,7 +2853,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9943,
+        "overhead_ratio": 1.0889,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -2694,11 +2861,11 @@
         "program": "b16_taint_ledger",
         "config": "taint",
         "native": {
-          "median_seconds": 0.3611,
+          "median_seconds": 0.3412,
           "gc": {
-            "minor_words": 48332946,
-            "promoted_words": 4302405,
-            "major_words": 6430252,
+            "minor_words": 48332948,
+            "promoted_words": 4302393,
+            "major_words": 6430240,
             "minor_collections": 189,
             "major_collections": 9,
             "compactions": 0,
@@ -2715,11 +2882,11 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3602,
+          "median_seconds": 0.3581,
           "gc": {
-            "minor_words": 48507215,
-            "promoted_words": 4254488,
-            "major_words": 6340651,
+            "minor_words": 48507268,
+            "promoted_words": 4253675,
+            "major_words": 6340664,
             "minor_collections": 190,
             "major_collections": 9,
             "compactions": 0,
@@ -2735,7 +2902,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 0.9975,
+        "overhead_ratio": 1.0495,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -2743,11 +2910,11 @@
         "program": "b17_signal_slopes",
         "config": "cvalue",
         "native": {
-          "median_seconds": 0.3301,
+          "median_seconds": 0.3192,
           "gc": {
             "minor_words": 47284513,
-            "promoted_words": 4263171,
-            "major_words": 6397801,
+            "promoted_words": 4263135,
+            "major_words": 6397765,
             "minor_collections": 185,
             "major_collections": 9,
             "compactions": 0,
@@ -2764,11 +2931,11 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3464,
+          "median_seconds": 0.3438,
           "gc": {
-            "minor_words": 47458652,
-            "promoted_words": 4274872,
-            "major_words": 6368555,
+            "minor_words": 47458620,
+            "promoted_words": 4274931,
+            "major_words": 6368303,
             "minor_collections": 186,
             "major_collections": 9,
             "compactions": 0,
@@ -2784,7 +2951,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0494,
+        "overhead_ratio": 1.0771,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -2792,11 +2959,11 @@
         "program": "b17_signal_slopes",
         "config": "taint",
         "native": {
-          "median_seconds": 0.3439,
+          "median_seconds": 0.32,
           "gc": {
-            "minor_words": 47808920,
-            "promoted_words": 4306312,
-            "major_words": 6441619,
+            "minor_words": 47808922,
+            "promoted_words": 4306351,
+            "major_words": 6441658,
             "minor_collections": 187,
             "major_collections": 9,
             "compactions": 0,
@@ -2813,16 +2980,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3594,
+          "median_seconds": 0.3349,
           "gc": {
-            "minor_words": 47982947,
-            "promoted_words": 4302063,
-            "major_words": 6429216,
+            "minor_words": 47982794,
+            "promoted_words": 4297448,
+            "major_words": 6425538,
             "minor_collections": 188,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5424736,
-            "top_heap_words": 5424736
+            "heap_words": 5424067,
+            "top_heap_words": 5424067
           },
           "assertions": {
             "Valid": 1,
@@ -2833,7 +3000,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0451,
+        "overhead_ratio": 1.0466,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -2841,11 +3008,11 @@
         "program": "b18_bucket_averages",
         "config": "cvalue",
         "native": {
-          "median_seconds": 0.3319,
+          "median_seconds": 0.3162,
           "gc": {
             "minor_words": 46235836,
-            "promoted_words": 4243354,
-            "major_words": 6327425,
+            "promoted_words": 4243351,
+            "major_words": 6327422,
             "minor_collections": 181,
             "major_collections": 9,
             "compactions": 0,
@@ -2862,11 +3029,11 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3691,
+          "median_seconds": 0.3157,
           "gc": {
-            "minor_words": 46147808,
-            "promoted_words": 4181810,
-            "major_words": 6308290,
+            "minor_words": 46147960,
+            "promoted_words": 4182268,
+            "major_words": 6308659,
             "minor_collections": 181,
             "major_collections": 9,
             "compactions": 0,
@@ -2882,7 +3049,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.1121,
+        "overhead_ratio": 0.9984,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -2890,11 +3057,11 @@
         "program": "b18_bucket_averages",
         "config": "taint",
         "native": {
-          "median_seconds": 0.3506,
+          "median_seconds": 0.3198,
           "gc": {
             "minor_words": 46497844,
-            "promoted_words": 4249007,
-            "major_words": 6373278,
+            "promoted_words": 4249030,
+            "major_words": 6373301,
             "minor_collections": 182,
             "major_collections": 9,
             "compactions": 0,
@@ -2911,16 +3078,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3815,
+          "median_seconds": 0.3267,
           "gc": {
-            "minor_words": 46671941,
-            "promoted_words": 4228815,
-            "major_words": 6337935,
+            "minor_words": 46672362,
+            "promoted_words": 4228218,
+            "major_words": 6335438,
             "minor_collections": 183,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5357202,
-            "top_heap_words": 5357202
+            "heap_words": 5357197,
+            "top_heap_words": 5357197
           },
           "assertions": {
             "Valid": 1,
@@ -2931,7 +3098,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0881,
+        "overhead_ratio": 1.0216,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -2939,11 +3106,11 @@
         "program": "b19_inventory_lookup",
         "config": "cvalue",
         "native": {
-          "median_seconds": 0.3213,
+          "median_seconds": 0.3045,
           "gc": {
-            "minor_words": 44925102,
-            "promoted_words": 4201209,
-            "major_words": 6341083,
+            "minor_words": 44925100,
+            "promoted_words": 4201249,
+            "major_words": 6341123,
             "minor_collections": 176,
             "major_collections": 9,
             "compactions": 0,
@@ -2960,11 +3127,11 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3714,
+          "median_seconds": 0.3096,
           "gc": {
-            "minor_words": 45099373,
-            "promoted_words": 4263790,
-            "major_words": 6362585,
+            "minor_words": 45099357,
+            "promoted_words": 4264213,
+            "major_words": 6363008,
             "minor_collections": 177,
             "major_collections": 9,
             "compactions": 0,
@@ -2980,7 +3147,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.1559,
+        "overhead_ratio": 1.0167,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -2988,11 +3155,11 @@
         "program": "b19_inventory_lookup",
         "config": "taint",
         "native": {
-          "median_seconds": 0.3282,
+          "median_seconds": 0.3073,
           "gc": {
-            "minor_words": 45187308,
-            "promoted_words": 4193030,
-            "major_words": 6332695,
+            "minor_words": 45187310,
+            "promoted_words": 4193021,
+            "major_words": 6332686,
             "minor_collections": 177,
             "major_collections": 9,
             "compactions": 0,
@@ -3009,16 +3176,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3569,
+          "median_seconds": 0.3109,
           "gc": {
-            "minor_words": 45361295,
-            "promoted_words": 4290992,
-            "major_words": 6387156,
+            "minor_words": 45361508,
+            "promoted_words": 4293510,
+            "major_words": 6435573,
             "minor_collections": 178,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5434979,
-            "top_heap_words": 5434979
+            "heap_words": 5439220,
+            "top_heap_words": 5439220
           },
           "assertions": {
             "Unknown": 6,
@@ -3029,7 +3196,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0874,
+        "overhead_ratio": 1.0117,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -3037,11 +3204,11 @@
         "program": "b20_histogram_stats",
         "config": "cvalue",
         "native": {
-          "median_seconds": 0.3911,
+          "median_seconds": 0.3808,
           "gc": {
-            "minor_words": 61178034,
-            "promoted_words": 4645009,
-            "major_words": 6926653,
+            "minor_words": 61178032,
+            "promoted_words": 4644946,
+            "major_words": 6926590,
             "minor_collections": 238,
             "major_collections": 9,
             "compactions": 0,
@@ -3058,11 +3225,11 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.3956,
+          "median_seconds": 0.3811,
           "gc": {
-            "minor_words": 61352164,
-            "promoted_words": 4695601,
-            "major_words": 6935212,
+            "minor_words": 61352177,
+            "promoted_words": 4695943,
+            "major_words": 6935739,
             "minor_collections": 239,
             "major_collections": 9,
             "compactions": 0,
@@ -3078,7 +3245,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0115,
+        "overhead_ratio": 1.0008,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       },
@@ -3086,11 +3253,11 @@
         "program": "b20_histogram_stats",
         "config": "taint",
         "native": {
-          "median_seconds": 0.4098,
+          "median_seconds": 0.3857,
           "gc": {
             "minor_words": 61964357,
-            "promoted_words": 4683467,
-            "major_words": 6964894,
+            "promoted_words": 4683462,
+            "major_words": 6964889,
             "minor_collections": 241,
             "major_collections": 9,
             "compactions": 0,
@@ -3107,16 +3274,16 @@
           "exit": 0
         },
         "patched": {
-          "median_seconds": 0.416,
+          "median_seconds": 0.3885,
           "gc": {
-            "minor_words": 62138594,
-            "promoted_words": 4731850,
-            "major_words": 6970392,
+            "minor_words": 62138552,
+            "promoted_words": 4731811,
+            "major_words": 7015893,
             "minor_collections": 242,
             "major_collections": 9,
             "compactions": 0,
-            "heap_words": 5871477,
-            "top_heap_words": 5871477
+            "heap_words": 5867531,
+            "top_heap_words": 5867531
           },
           "assertions": {
             "Valid": 3,
@@ -3127,7 +3294,7 @@
           "soundness_misses": 0,
           "exit": 0
         },
-        "overhead_ratio": 1.0151,
+        "overhead_ratio": 1.0073,
         "same_assertion_statuses": true,
         "same_alarm_count": true
       }
@@ -3135,8 +3302,8 @@
     "by_config": {
       "cvalue": {
         "programs": 20,
-        "median_overhead_ratio": 1.0127000000000002,
-        "geomean_overhead_ratio": 1.021440916454937,
+        "median_overhead_ratio": 1.0155500000000002,
+        "geomean_overhead_ratio": 1.0221936889626806,
         "soundness_misses_native": 0,
         "soundness_misses_patched": 0,
         "same_assertion_statuses": 20,
@@ -3144,8 +3311,8 @@
       },
       "taint": {
         "programs": 20,
-        "median_overhead_ratio": 1.0135,
-        "geomean_overhead_ratio": 1.0113507489863298,
+        "median_overhead_ratio": 1.01125,
+        "geomean_overhead_ratio": 1.0222118276862624,
         "soundness_misses_native": 0,
         "soundness_misses_patched": 0,
         "same_assertion_statuses": 20,
@@ -3177,6 +3344,18 @@
     "upstream_tests_precision": 4,
     "upstream_tests_soundness_fix": 1,
     "unexpected_regressions": 0,
-    "corpus_soundness_misses_patched": 0
+    "corpus_soundness_misses_patched": 0,
+    "verified_taint_overlay_cases_meeting_expectation": 47,
+    "verified_taint_overlay_unsound_defect_cases": [],
+    "verified_taint_overlay_issues_sound": [
+      33,
+      34,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48
+    ]
   }
 }
