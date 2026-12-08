@@ -33,13 +33,13 @@ whose `RUN` layers are identical to the other Track B domains. The Zarith shim
 
 | Item | Value |
 | --- | --- |
-| Rocq files | 10 (4,588 LoC; none over 1,500 lines) |
-| Theorems / Lemmas | 79 / 110 (189 proved statements) |
-| `Print Assumptions` | 79 / 79 theorems audited: 75 closed, 3 Stdlib.Reals-only and 1 with CompCert `Events` parameters (all 4 in the CompCert bridge) |
+| Rocq files | 10 (4,643 LoC; none over 1,500 lines; 0 build warnings) |
+| Theorems / Lemmas | 81 / 110 (191 proved statements) |
+| `Print Assumptions` | 81 / 81 theorems audited: 76 closed, 4 Stdlib.Reals-only and 1 with CompCert `Events` parameters (all 5 in the CompCert bridge) |
 | `Admitted` / custom axioms | 0 / 0 |
 | Extracted API | 65 `api_*` values (52 verified + 13 `_upstream`) in `wp_vc_core_rocq.ml` (2,459 lines) |
 | Live defects | 12, all reproduced live, each with a GitHub issue and a refute/fixed theorem pair |
-| Differential suite | 5 / 5 parts passed; 36,360 seeded runs; 92,816 extracted sweep checks; 7 / 7 mutants caught |
+| Differential suite | 5 / 5 parts passed; 36,360 seeded runs; 82,592 non-vacuous extracted sweep checks + 6 / 6 API checks; 7 / 7 mutants caught |
 
 These numbers come from [rocq/rocq_report.json](./rocq/rocq_report.json)
 (`verify.sh`, 6 gates) and [diff/diff_report.json](./diff/diff_report.json)
@@ -57,7 +57,7 @@ These numbers come from [rocq/rocq_report.json](./rocq/rocq_report.json)
 | [WpTacticals.v](./rocq/WpTacticals.v) | 16 tacticals with `tactical_sound` theorems, plus the `_upstream` versions of the defective ones |
 | [NegativeWitnesses.v](./rocq/NegativeWitnesses.v) | `WITNESS` catalog with `refute_buggy_*` / `fixed_*_satisfies_spec` pairs for the 12 defects, and one rejected candidate |
 | [WpVcApi.v](./rocq/WpVcApi.v) | The extracted API, the sequent checker `seq_holds` (`seq_holds_spec`), the VC decision procedure `pdec` / `vc_at` (`pdec_spec`, `vc_at_spec`) |
-| [WpVcCompCertBridge.v](./rocq/WpVcCompCertBridge.v) | Bridge to upstream CompCert 3.18: `Int.divs` / `Int.mods` / `Cop.sem_div`, `Int.repr` wrap, `ClightBigstep.exec_stmt` examples for #219 and #221 |
+| [WpVcCompCertBridge.v](./rocq/WpVcCompCertBridge.v) | Bridge to upstream CompCert 3.18: `Int.divs` / `Int.mods` / `Cop.sem_div` / `Cop.sem_mod`, universal 32-bit `Int.repr` and 8-bit `Int.sign_ext 8` / `Int.zero_ext 8` wrap, `ClightBigstep.exec_stmt` worked examples for #219 and #221 |
 | [Extract.v](./rocq/Extract.v) | One `Print Assumptions` per Theorem, Zarith extraction directives, extraction of the 65 operations |
 
 The main soundness result is `wp_sound_function`. Take an environment whose
@@ -133,7 +133,7 @@ python -m mypy wp-vc-verified/tests
 | B | The 12 live reproducers and their controls, run with `-wp-cache none` on a scratch copy, plus C99 execution witnesses under gcc ASan+UBSan and clang `-O2`. |
 | C | 40 seeded C functions with ACSL contracts. For each of the 909 inputs, gcc ASan+UBSan execution is compared with the extracted model's `vc_at`, and with live WP on the `ensures` clause: 40 / 40 programs agree between model and C, with 0 soundness disagreements. |
 | D | An OCaml probe loaded into live Frama-C WP. It checks Qed constant folding of `/` and `%` against the model (250 / 250 cases agree), and runs `WpTac.e_cnf` truth tables, which reproduce #233 in-process. |
-| E | A native harness over the extracted model: oracle replay; model witnesses for the 12 defects; 92,816 seeded soundness checks over 22 verified tacticals and simplifiers (0 refutations) and 8 upstream variants (refuted); 7 / 7 mutants caught. |
+| E | A native harness over the extracted model: oracle replay; model witnesses for the 12 defects; 82,592 non-vacuous seeded soundness checks (recording `applied`/`skipped` counts) over 23 verified tacticals and simplifiers including `tac_induction` (0 refutations) and 9 upstream variants (refuted); 6 / 6 exported API checks (`api_tflat`, `api_tformals`, `api_swrites`, `api_call_alocs`, `api_prelabel_norm`, `api_wf_fd`); 7 / 7 mutants caught. |
 
 ## Limits
 

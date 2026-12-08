@@ -122,8 +122,8 @@ def partc(corpus: Path, live: Path, san: Path, model: Path, out: Path) -> None:
         m_viol = sorted(tuple(v) for v in mj["viol"]) if mj["viol"] is not None else None
         log = (live / f"{n}.txt").read_text(encoding="utf-8", errors="replace")
         proved_line = PROVED.search(log)
-        ens_failed = re.search(r"\[wp\] \[(?!Valid)[A-Za-z]+\][^\n]*typed_f_ensures", log) is not None
-        live_proved = proved_line is not None and not ens_failed
+        ens_valid = re.search(r"\[wp\] \[Valid\][^\n]*typed_f_ensures", log) is not None
+        live_proved = proved_line is not None and ens_valid
         truth = len(c_viol) == 0
         rows.append(
             {
@@ -189,7 +189,13 @@ def run(a: argparse.Namespace) -> None:
     }
 
     b_ok = all(d["reproduced_live"] and d["controls_ok"] and d["exec_ok"] for d in part_b)
-    e_ok = not pe["failures"] and pe["mutants_caught"] == pe["mutants_total"] and pe["oracle_disagreements"] == 0
+    e_ok = (
+        not pe["failures"]
+        and pe["mutants_caught"] == pe["mutants_total"]
+        and pe["oracle_disagreements"] == 0
+        and all(st["applied"] > 0 and st["checks"] > 0 for st in pe["sweeps"].values())
+        and all(pe.get("api_checks", {}).values())
+    )
     parts = {
         "A": {
             "passed": True,
@@ -215,6 +221,7 @@ def run(a: argparse.Namespace) -> None:
             "witnesses": pe["witnesses"],
             "sweep_checks": pe["sweep_checks"],
             "sweeps": pe["sweeps"],
+            "api_checks": pe["api_checks"],
             "mutants": pe["mutants"],
             "mutants_caught": pe["mutants_caught"],
             "mutants_total": pe["mutants_total"],

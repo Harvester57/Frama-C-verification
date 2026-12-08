@@ -84,8 +84,10 @@ Print Assumptions WpVcApi.vc_at_spec.
 Print Assumptions WpVcCompCertBridge.bridge_divs.
 Print Assumptions WpVcCompCertBridge.bridge_mods.
 Print Assumptions WpVcCompCertBridge.bridge_sem_div.
+Print Assumptions WpVcCompCertBridge.bridge_sem_mod.
 Print Assumptions WpVcCompCertBridge.bridge_sem_div_zero.
 Print Assumptions WpVcCompCertBridge.bridge_wrap_int32.
+Print Assumptions WpVcCompCertBridge.bridge_wrap_int8.
 Print Assumptions WpVcCompCertBridge.bridge_overflow_lower_witness.
 Print Assumptions WpVcCompCertBridge.bridge_congruence_witness.
 Print Assumptions WpVcCompCertBridge.bridge_body_writes_unframed.
@@ -236,6 +238,7 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_sh
 Extract Inlined Constant Init.Nat.add => "(+)".
 
 (* WP_VC_CORE: 65 operations. *)
+Set Extraction Output Directory ".".
 Extraction "wp_vc_core_rocq.ml"
   WpVcApi.api_genv_of_list
   WpVcApi.api_mem_of_list

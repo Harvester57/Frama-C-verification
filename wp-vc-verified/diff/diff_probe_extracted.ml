@@ -138,19 +138,31 @@ let rnd = Random.State.make [| (try int_of_string (Sys.getenv "DIFF_SEED") with 
 let ri lo hi = lo + Random.State.int rnd (hi - lo + 1)
 let pick l = List.nth l (Random.State.int rnd (List.length l))
 
+let pow2_const () = c (1 lsl ri 0 3)
+
 let rec gterm d =
-  if d = 0 || ri 0 3 = 0 then (if ri 0 2 = 0 then c (ri (-5) 5) else LVar (ri 0 2))
+  if d = 0 || ri 0 3 = 0 then
+    match ri 0 3 with
+    | 0 -> c (ri (-5) 5)
+    | 1 -> pow2_const ()
+    | _ -> LVar (ri 0 2)
   else
-    match ri 0 6 with
+    match ri 0 8 with
     | 0 | 1 -> LOp (pick [ OAdd; OSub; OMul ], gterm (d - 1), gterm (d - 1))
-    | 2 -> LOp (pick [ ODiv; OMod ], gterm (d - 1), gterm (d - 1))
-    | 3 -> LNeg (gterm (d - 1))
-    | 4 -> LWrap (z (ri (-4) 0), z (ri 0 4), gterm (d - 1))
-    | 5 -> LIte (gterm (d - 1), gterm (d - 1), gterm (d - 1))
+    | 2 -> LOp (pick [ ODiv; OMod ], gterm (d - 1), if ri 0 1 = 0 then pow2_const () else gterm (d - 1))
+    | 3 -> LOp (pick [ OShl; OShr ], gterm (d - 1), c (ri 0 3))
+    | 4 -> LOp (OBand, gterm (d - 1), c ((1 lsl ri 0 3) - 1))
+    | 5 -> LNeg (gterm (d - 1))
+    | 6 -> LWrap (z (ri (-4) 0), z (ri 0 4), gterm (d - 1))
+    | 7 -> LIte (gterm (d - 1), gterm (d - 1), gterm (d - 1))
     | _ -> gterm 0
 
 let rec gform d =
-  if d = 0 || ri 0 3 = 0 then FCmp (pick [ RLt; RLe; REq; RNe ], gterm 2, gterm 2)
+  if d = 0 || ri 0 3 = 0 then
+    match ri 0 9 with
+    | 0 -> FTrue
+    | 1 -> FFalse
+    | _ -> FCmp (pick [ RLt; RLe; REq; RNe ], gterm 2, gterm 2)
   else
     match ri 0 6 with
     | 0 -> FNot (gform (d - 1))
@@ -169,6 +181,29 @@ let rec ghyps n =
 let gseq () = { hyps = ghyps (ri 0 3); goal = gform 2 }
 let gpoint () = [ ri (-6) 6; ri (-6) 6; ri (-6) 6 ]
 
+let gterm_vars vars d =
+  let rec go d =
+    if d = 0 || ri 0 2 = 0 then (if ri 0 1 = 0 then c (ri (-5) 5) else LVar (pick vars))
+    else LOp (pick [ OAdd; OSub; OMul ], go (d - 1), go (d - 1))
+  in
+  go d
+
+let gform_vars vars d =
+  let rec go d =
+    if d = 0 || ri 0 2 = 0 then FCmp (pick [ RLt; RLe; REq; RNe ], gterm_vars vars 1, gterm_vars vars 1)
+    else
+      match ri 0 3 with
+      | 0 -> FNot (go (d - 1))
+      | 1 -> FAnd (go (d - 1), go (d - 1))
+      | 2 -> FOr (go (d - 1), go (d - 1))
+      | _ -> FImp (go (d - 1), go (d - 1))
+  in
+  go d
+
+let rec ghyps_vars vars n =
+  if n = 0 then SNil
+  else SCons (Have (gform_vars vars 1), ghyps_vars vars (n - 1))
+
 (* Families tailored so the tacticals apply. *)
 let fam_overflow () =
   let lo = ri (-8) 0 and hi = ri 0 8 in
@@ -184,43 +219,222 @@ let fam_ite () =
   ({ hyps = ghyps (ri 0 2); goal = FCmp (pick [ REq; RLe; RLt ], LIte (cc, x, y), gterm 1) }, cc, x, y)
 
 let fam_xor () = { hyps = ghyps (ri 0 2); goal = FXor (gform 1, gform 1) }
-let fam_sep () = { hyps = ghyps (ri 0 2); goal = (if ri 0 1 = 0 then FSep (gterm 1, gterm 1, gterm 1, gterm 1)
-                                                  else FNot (FSep (gterm 1, gterm 1, gterm 1, gterm 1))) }
 
-type stats = { mutable checks : int; mutable refuted : int }
+let fam_sep () =
+  { hyps = ghyps (ri 0 2);
+    goal =
+      (if ri 0 1 = 0 then FSep (gterm 1, gterm 1, gterm 1, gterm 1)
+       else FNot (FSep (gterm 1, gterm 1, gterm 1, gterm 1))) }
+
+let fam_rewrite () =
+  let u = gterm 1 and v = gterm 1 in
+  let h = SCons (Have (FCmp (REq, u, v)), ghyps (ri 0 2)) in
+  let gl = FCmp (pick [ RLt; RLe; REq; RNe ], LOp (pick [ OAdd; OSub ], u, gterm 0), gterm 1) in
+  { hyps = h; goal = gl }
+
+let fam_shift_left () =
+  let a = gterm 1 and k = ri 0 3 in
+  let s = { hyps = ghyps (ri 0 2); goal = FCmp (pick [ RLt; RLe; REq; RNe ], LOp (OShl, a, c k), gterm 1) } in
+  (s, a, z k)
+
+let fam_shift_right () =
+  let a = gterm 1 and k = ri 0 3 in
+  let s = { hyps = ghyps (ri 0 2); goal = FCmp (pick [ RLt; RLe; REq; RNe ], LOp (OShr, a, c k), gterm 1) } in
+  (s, a, z k)
+
+let fam_modmask () =
+  let a = gterm 1 and k = ri 0 3 in
+  let s = { hyps = ghyps (ri 0 2); goal = FCmp (pick [ RLt; RLe; REq; RNe ], LOp (OMod, a, c (1 lsl k)), gterm 1) } in
+  (s, a, z k)
+
+let fam_letify () =
+  let x = ri 0 2 in
+  let others = List.filter (fun v -> v <> x) [ 0; 1; 2 ] in
+  let def = Have (FCmp (REq, LVar x, gterm_vars others 1)) in
+  let h =
+    if ri 0 1 = 0 then SCons (def, ghyps (ri 0 2))
+    else SCons (Have (gform 1), SCons (def, ghyps (ri 0 1)))
+  in
+  { hyps = h; goal = gform 2 }
+
+let fam_induction () =
+  let n0 = ri (-3) 3 in
+  let s = { hyps = ghyps_vars [ 1; 2 ] (ri 0 2); goal = gform 2 } in
+  (s, n0)
+
+let valid_lemma_db =
+  [ FOr (FCmp (RLe, x0, x1), FCmp (RLt, x1, x0));
+    FCmp (RLe, c 0, LOp (OMul, x0, x0));
+    FCmp (REq, LOp (OAdd, x0, x1), LOp (OAdd, x1, x0));
+    FCmp (REq, LOp (OSub, x0, x0), c 0);
+    FImp (FCmp (RLt, x0, x1), FCmp (RLe, x0, x1));
+    FAnd
+      ( FCmp (RLe, c (-128), LWrap (z (-128), z 127, x0)),
+        FCmp (RLe, LWrap (z (-128), z 127, x0), c 127) ) ]
+
+type stats = { mutable applied : int; mutable skipped : int; mutable checks : int; mutable refuted : int }
 
 let sweep name (verified : bool) gen points tbl =
-  let st = { checks = 0; refuted = 0 } in
+  let st = { applied = 0; skipped = 0; checks = 0; refuted = 0 } in
   for _ = 1 to 400 do
     let s, r = gen () in
-    let all_qf = qf s && (match r with Some l -> List.for_all qf l | None -> true) in
-    if all_qf then
-      for _ = 1 to points do
-        let gl = g (gpoint ()) in
-        st.checks <- st.checks + 1;
-        if api_refuted_at r gl s then st.refuted <- st.refuted + 1
-      done
+    match r with
+    | Some l when qf s && List.for_all qf l ->
+        st.applied <- st.applied + 1;
+        for _ = 1 to points do
+          let gl = g (gpoint ()) in
+          st.checks <- st.checks + 1;
+          if api_refuted_at r gl s then st.refuted <- st.refuted + 1
+        done
+    | _ -> st.skipped <- st.skipped + 1
   done;
+  if st.applied = 0 then fail (Printf.sprintf "sweep %s never applied (0/400)" name);
   if verified && st.refuted > 0 then fail (Printf.sprintf "verified %s refuted %d times" name st.refuted);
   Hashtbl.replace tbl name st
 
-let simp_sweep ?(upstream = false) name f tbl =
-  (* f s = Some s' with valid s' -> valid s: a point where s' holds and s
-     fails refutes the simplifier. *)
-  let st = { checks = 0; refuted = 0 } in
+let sweep_induction name points tbl =
+  (* tac_induction is a global induction rule over x from n0 with fresh y = 3:
+     if the base sub-goal holds at g and every step along the finite chain
+     n0 -> g(x) holds with y stepping through the intermediate integers,
+     then s must hold at g. *)
+  let st = { applied = 0; skipped = 0; checks = 0; refuted = 0 } in
   for _ = 1 to 400 do
-    let s = gseq () in
+    let s, n0 = fam_induction () in
+    match api_tac_induction 0 3 (z n0) s with
+    | Some [ sub_base; sub_up; sub_dn ]
+      when qf s && qf sub_base && qf sub_up && qf sub_dn ->
+        st.applied <- st.applied + 1;
+        for _ = 1 to points do
+          let v0 = ri (-6) 6 and v1 = ri (-6) 6 and v2 = ri (-6) 6 in
+          let g_at yv = g [ v0; v1; v2; yv ] in
+          let gl = g_at 0 in
+          st.checks <- st.checks + 1;
+          let chain_ok =
+            if not (holds gl sub_base) then false
+            else if v0 >= n0 then begin
+              let ok = ref true in
+              for k = n0 to v0 - 1 do
+                if !ok && not (holds (g_at k) sub_up) then ok := false
+              done;
+              !ok
+            end else begin
+              let ok = ref true in
+              for k = n0 downto v0 + 1 do
+                if !ok && not (holds (g_at k) sub_dn) then ok := false
+              done;
+              !ok
+            end
+          in
+          if chain_ok && not (holds gl s) then st.refuted <- st.refuted + 1
+        done
+    | _ -> st.skipped <- st.skipped + 1
+  done;
+  if st.applied = 0 then fail (Printf.sprintf "sweep %s never applied (0/400)" name);
+  if st.refuted > 0 then fail (Printf.sprintf "verified %s refuted %d times" name st.refuted);
+  Hashtbl.replace tbl name st
+
+let simp_sweep ?(upstream = false) ?(none_means_proved = false) ?(gen = gseq) name f tbl =
+  (* f s = Some s' with valid s' -> valid s (nontrivial when s' <> s); when
+     none_means_proved is true (api_simp), None means valid s directly. *)
+  let st = { applied = 0; skipped = 0; checks = 0; refuted = 0 } in
+  for _ = 1 to 400 do
+    let s = gen () in
     match f s with
-    | Some s' when qf s && qf s' ->
+    | None when none_means_proved && qf s ->
+        st.applied <- st.applied + 1;
+        for _ = 1 to 8 do
+          let gl = g (gpoint ()) in
+          st.checks <- st.checks + 1;
+          if not (holds gl s) then st.refuted <- st.refuted + 1
+        done
+    | Some s' when qf s && qf s' && s' <> s ->
+        st.applied <- st.applied + 1;
         for _ = 1 to 8 do
           let gl = g (gpoint ()) in
           st.checks <- st.checks + 1;
           if holds gl s' && not (holds gl s) then st.refuted <- st.refuted + 1
         done
-    | _ -> ()
+    | _ -> st.skipped <- st.skipped + 1
   done;
+  if st.applied = 0 then fail (Printf.sprintf "simp_sweep %s never applied (0/400)" name);
   if st.refuted > 0 && not upstream then fail (Printf.sprintf "verified %s refuted %d times" name st.refuted);
   Hashtbl.replace tbl name st
+
+(* ------------------------------------------------------------------ *)
+(* 5. Exported API checks for operations outside the tactical sweeps   *)
+(* ------------------------------------------------------------------ *)
+
+let api_extra_checks () =
+  (* api_tflat: nested \at flattening *)
+  let tflat_ok =
+    api_tflat (TAt (TAt (TVar 0, LHere), LPre)) = TAt (TVar 0, LPre)
+    && api_tflat (TAt (TAt (TVar 0, LPost), LPre)) = TAt (TVar 0, LPost)
+    && api_tflat (TBin (OAdd, TAt (TAt (TVar 1, LHere), LOld), TConst (z 1)))
+       = TBin (OAdd, TAt (TVar 1, LOld), TConst (z 1))
+  in
+  (* api_tformals: formals rewritten to \at(x, Pre), non-formals untouched *)
+  let tformals_ok =
+    api_tformals [ 0; 2 ] (TBin (OAdd, TVar 0, TBin (OSub, TVar 1, TVar 2)))
+    = TBin (OAdd, TAt (TVar 0, LPre), TBin (OSub, TVar 1, TAt (TVar 2, LPre)))
+    && api_tformals [] (TVar 0) = TVar 0
+  in
+  (* api_call_alocs: declared assigns ++ formal scalar cells *)
+  let callee_fd =
+    { f_formals = [ 0; 1 ];
+      f_req = PRel (RLe, TConst BigZ.zero, TVar 0);
+      f_ens = PRel (REq, TResult, TBin (OAdd, TAt (TVar 0, LPre), TVar 1));
+      f_asg = [ ALoc (3, BigZ.zero); ARange (4, BigZ.zero, z 2) ];
+      f_body = SSeq (SAssign (3, EVar 0), SReturn (EBin (OAdd, EVar 0, EVar 1))) }
+  in
+  let call_alocs_ok =
+    api_call_alocs callee_fd
+    = [ ALoc (3, BigZ.zero); ARange (4, BigZ.zero, z 2); ALoc (0, BigZ.zero); ALoc (1, BigZ.zero) ]
+  in
+  (* api_swrites: syntactic write set across assign, const/dynamic store, call *)
+  let fe = api_fenv_of_list [ (7, callee_fd) ] in
+  let stmt_w =
+    SSeq
+      ( SAssign (5, EConst (z 1)),
+        SSeq
+          ( SStore (6, EConst (z 2), EConst (z 9)),
+            SSeq (SStore (8, EVar 0, EConst (z 3)), SCall (9, 7, [ EConst (z 1); EConst (z 2) ])) ) )
+  in
+  let swrites_ok =
+    api_swrites fe stmt_w
+    = [ ALoc (5, BigZ.zero);
+        ALoc (6, z 2);
+        AAll 8;
+        ALoc (9, BigZ.zero);
+        ALoc (3, BigZ.zero);
+        ARange (4, BigZ.zero, z 2);
+        ALoc (0, BigZ.zero);
+        ALoc (1, BigZ.zero) ]
+  in
+  (* api_prelabel_norm: Old -> Pre, LoopEntry -> LLoop k, LoopCurrent -> LIter k *)
+  let prelabel_in =
+    PAnd
+      ( PAt (PRel (REq, TAt (TVar 0, LOld), TAt (TVar 1, LLoopEntry)), LLoopCurrent),
+        PAt (PRel (RLe, TConst BigZ.zero, TVar 0), LPost) )
+  in
+  let prelabel_expected =
+    PAnd
+      ( PAt (PRel (REq, TAt (TVar 0, LPre), TAt (TVar 1, LLoop 2)), LIter 2),
+        PAt (PRel (RLe, TConst BigZ.zero, TVar 0), LPost) )
+  in
+  let prelabel_ok = api_prelabel_norm (Some 2) prelabel_in = prelabel_expected in
+  (* api_wf_fd: accepts well-formed contracts and rejects invalid req/loop labels *)
+  let bad_req_fd = { callee_fd with f_req = PRel (REq, TResult, TConst BigZ.zero) } in
+  let bad_loop_fd =
+    { callee_fd with
+      f_body = SWhile (0, PTrue, [], None, EConst BigZ.zero, SLabel (1, SSkip)) }
+  in
+  let wf_fd_ok = api_wf_fd callee_fd && not (api_wf_fd bad_req_fd) && not (api_wf_fd bad_loop_fd) in
+  [ ("api_tflat", tflat_ok);
+    ("api_tformals", tformals_ok);
+    ("api_swrites", swrites_ok);
+    ("api_call_alocs", call_alocs_ok);
+    ("api_prelabel_norm", prelabel_ok);
+    ("api_wf_fd", wf_fd_ok) ]
 
 (* ------------------------------------------------------------------ *)
 (* 4. Mutants                                                          *)
@@ -289,19 +503,31 @@ let () =
   sweep "tac_cut" true (fun () -> let s = gseq () in (s, api_tac_cut (gform 1) s)) 8 tbl;
   sweep "tac_clear" true (fun () -> let s = gseq () in (s, api_tac_clear (ri 0 3) s)) 8 tbl;
   sweep "tac_range" true (fun () -> let s = gseq () in (s, api_tac_range (gterm 1) (z (ri (-3) 0)) (z (ri 0 3)) s)) 8 tbl;
-  sweep "tac_rewrite" true (pair api_tac_rewrite) 8 tbl;
-  sweep "tac_shift_left" true (fun () -> let s = gseq () in (s, api_tac_shift_left (gterm 1) (z (ri 0 3)) s)) 8 tbl;
-  sweep "tac_shift_right" true (fun () -> let s = gseq () in (s, api_tac_shift_right (gterm 1) (z (ri 0 3)) s)) 8 tbl;
-  sweep "tac_modmask" true (fun () -> let s = gseq () in (s, api_tac_modmask (gterm 1) (z (ri 0 3)) s)) 8 tbl;
+  sweep "tac_rewrite" true (fun () -> let s = fam_rewrite () in (s, api_tac_rewrite s)) 8 tbl;
+  sweep "tac_shift_left" true (fun () -> let s, a, k = fam_shift_left () in (s, api_tac_shift_left a k s)) 8 tbl;
+  sweep "tac_shift_right" true (fun () -> let s, a, k = fam_shift_right () in (s, api_tac_shift_right a k s)) 8 tbl;
+  sweep "tac_modmask" true (fun () -> let s, a, k = fam_modmask () in (s, api_tac_modmask a k s)) 8 tbl;
+  let n_valid = List.length valid_lemma_db in
   sweep "tac_lemma" true
-    (fun () -> let db = [ gform 1; gform 1 ] in let s = gseq () in (s, api_tac_lemma db 0 (ri 0 1) s)) 8 tbl;
+    (fun () ->
+      let db = valid_lemma_db @ [ gform 1 ] in
+      let s = gseq () in
+      (s, api_tac_lemma db n_valid (ri 0 n_valid) s))
+    8 tbl;
+  sweep "tac_lemma_upstream" false
+    (fun () -> let s = gseq () in (s, api_tac_lemma_upstream [ s.goal ] 0 0 s))
+    8 tbl;
+  sweep_induction "tac_induction" 8 tbl;
   sweep "split_goal" true (pair api_split_goal) 8 tbl;
   sweep "split_branch" true (pair api_split_branch) 8 tbl;
-  simp_sweep "letify" api_letify tbl;
-  simp_sweep "simp" api_simp tbl;
+  simp_sweep ~gen:fam_letify "letify" api_letify tbl;
+  simp_sweep ~none_means_proved:true "simp" api_simp tbl;
   simp_sweep "clean_var" (fun s -> Some (api_clean_var (ri 0 2) s)) tbl;
   simp_sweep "filter_var" (fun s -> Some (api_filter_var (ri 0 2) s)) tbl;
   simp_sweep ~upstream:true "filter_var_upstream" (fun s -> Some (api_filter_var_upstream (ri 0 2) s)) tbl;
+  (* 5 *)
+  let api_chks = api_extra_checks () in
+  List.iter (fun (op, ok) -> if not ok then fail (op ^ ": exported API check failed")) api_chks;
   (* 4 *)
   let mutants =
     [ ("split_drop_subgoal", mutant_caught_by_sweep (fun () -> let s = fam_xor () in (s, drop_first (api_tac_split s))));
@@ -332,19 +558,25 @@ let () =
     done
   done;
   let sweeps =
-    Hashtbl.fold (fun k st acc -> Printf.sprintf "\"%s\":{\"checks\":%d,\"refuted\":%d}" k st.checks st.refuted :: acc) tbl []
+    Hashtbl.fold
+      (fun k st acc ->
+        Printf.sprintf "\"%s\":{\"applied\":%d,\"skipped\":%d,\"checks\":%d,\"refuted\":%d}"
+          k st.applied st.skipped st.checks st.refuted :: acc)
+      tbl []
   in
   let total_checks = Hashtbl.fold (fun _ st acc -> acc + st.checks) tbl 0 in
   let oc = open_out out in
   Printf.fprintf oc
-    "{\"oracle_lines\":%d,\"oracle_disagreements\":%d,\"witnesses\":{%s},\"sweeps\":{%s},\"sweep_checks\":%d,\"mutants\":{%s},\"mutants_caught\":%d,\"mutants_total\":%d,\"model_div_grid\":[%s],\"failures\":[%s]}\n"
+    "{\"oracle_lines\":%d,\"oracle_disagreements\":%d,\"witnesses\":{%s},\"sweeps\":{%s},\"sweep_checks\":%d,\"api_checks\":{%s},\"mutants\":{%s},\"mutants_caught\":%d,\"mutants_total\":%d,\"model_div_grid\":[%s],\"failures\":[%s]}\n"
     n_or bad_or
     (String.concat "," (List.map (fun (id, ok) -> Printf.sprintf "\"%s\":%b" id ok) wit))
     (String.concat "," (List.sort compare sweeps)) total_checks
+    (String.concat "," (List.map (fun (op, ok) -> Printf.sprintf "\"%s\":%b" op ok) api_chks))
     (String.concat "," (List.map (fun (m, ok) -> Printf.sprintf "\"%s\":%b" m ok) mutants))
     (List.length (List.filter snd mutants)) (List.length mutants) (Buffer.contents grid)
     (String.concat "," (List.map (fun f -> Printf.sprintf "%S" f) (List.rev !fails)));
   close_out oc;
-  Printf.printf "[diff-E] %d sweep checks, %d/%d mutants caught, %d failures\n" total_checks
+  Printf.printf "[diff-E] %d sweep checks, %d/%d api checks, %d/%d mutants caught, %d failures\n" total_checks
+    (List.length (List.filter snd api_chks)) (List.length api_chks)
     (List.length (List.filter snd mutants)) (List.length mutants) (List.length !fails);
   if !fails <> [] then (List.iter (fun f -> Printf.printf "[diff-E] FAIL %s\n" f) (List.rev !fails); exit 1)

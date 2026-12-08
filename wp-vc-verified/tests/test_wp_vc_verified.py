@@ -108,7 +108,9 @@ CITED_THEOREMS = {
     "WpVcApi.v": ["seq_holds_spec", "tactic_refuted_at_sound", "pdec_spec", "vc_at_spec"],
     "WpVcCompCertBridge.v": [
         "bridge_sem_div",
+        "bridge_sem_mod",
         "bridge_wrap_int32",
+        "bridge_wrap_int8",
         "bridge_body_writes_unframed",
         "bridge_switch_case_int64",
     ],
@@ -259,6 +261,16 @@ def test_extracted_ocaml_hygiene_and_exports() -> None:
     harness = (DIFF_DIR / "diff_probe_extracted.ml").read_text(encoding="utf-8")
     for op in upstream:
         assert op in harness, f"{op} not exercised by the Part E harness"
+    for op in (
+        "api_tac_induction",
+        "api_tflat",
+        "api_tformals",
+        "api_swrites",
+        "api_call_alocs",
+        "api_prelabel_norm",
+        "api_wf_fd",
+    ):
+        assert op in harness, f"{op} not exercised by the Part E harness"
     extract = _rocq_source("Extract.v")
     assert 'Extraction "wp_vc_core_rocq.ml"' in extract
 
@@ -268,6 +280,7 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
     assert rep["track"] == "B" and rep["tool"] == "rocq" and rep["status"] == "passed"
     assert rep["gates_passed"] == 6 and len(rep["gates"]) == 6
     assert rep["admitted_count"] == 0
+    assert rep["wp_vc_build_warning_count"] == 0
     for key in (
         "zero_custom_axioms",
         "zero_compcert_parameters_core",
@@ -289,12 +302,12 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
 
     total_thms = sum(len(_theorems(v)) for v in V_FILES if v != "Extract.v")
     total_lems = sum(len(_lemmas(v)) for v in V_FILES if v != "Extract.v")
-    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 79
+    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 81
     assert total_lems == rep["lemma_count"] == 110
-    assert rep["total_proved_statements"] == 189
+    assert rep["total_proved_statements"] == 191
     assert rep["unexpected_axioms"] == []
-    assert rep["closed_under_global_context_count"] == 75
-    assert rep["stdlib_reals_only_count"] == 3
+    assert rep["closed_under_global_context_count"] == 76
+    assert rep["stdlib_reals_only_count"] == 4
     assert rep["stdlib_reals_and_compcert_count"] == 1
     not_closed = rep["stdlib_reals_only_theorems"] + rep["stdlib_reals_and_compcert_theorems"]
     assert all(t.startswith("WpVcCompCertBridge.") for t in not_closed)
@@ -310,7 +323,7 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
     for v in V_FILES:
         assert rep["rocq_loc_by_file"][v] == len((ROCQ_DIR / v).read_text(encoding="utf-8").splitlines())
 
-    assert rep["compcert_bridge"]["bridge_theorem_count"] == len(_theorems(BRIDGE_FILE)) == 9
+    assert rep["compcert_bridge"]["bridge_theorem_count"] == len(_theorems(BRIDGE_FILE)) == 11
     assert rep["compcert_bridge"]["zero_custom_axioms"] is True
 
 
@@ -351,7 +364,7 @@ def test_diff_report_five_parts_passed() -> None:
     assert c["model_matches_c"] == c["sanitizers_clean"] == c["live_ran"] == 40
     assert c["soundness_disagreements"] == 0
     assert c["true_contracts"] > 0 and c["false_contracts"] > 0
-    assert c["live_proved"] <= c["true_contracts"]
+    assert 0 < c["live_proved"] <= c["true_contracts"]
 
     d = parts["D"]
     assert d["passed"] and d["qed_div_cases"] == d["qed_div_folded"] == 250
@@ -362,11 +375,65 @@ def test_diff_report_five_parts_passed() -> None:
     assert e["passed"] and e["failures"] == []
     assert e["oracle_lines"] == 2666 and e["oracle_disagreements"] == 0
     assert e["mutants_caught"] == e["mutants_total"] == 7
+    expected_sweeps = {
+        "clean_var",
+        "filter_var",
+        "filter_var_upstream",
+        "letify",
+        "simp",
+        "split_branch",
+        "split_goal",
+        "tac_clear",
+        "tac_compute_ite",
+        "tac_compute_ite_upstream",
+        "tac_congruence",
+        "tac_congruence_upstream",
+        "tac_cut",
+        "tac_filter_var",
+        "tac_filter_var_upstream",
+        "tac_induction",
+        "tac_lemma",
+        "tac_lemma_upstream",
+        "tac_modmask",
+        "tac_nf_xor",
+        "tac_nf_xor_upstream",
+        "tac_overflow",
+        "tac_overflow_upstream",
+        "tac_range",
+        "tac_rewrite",
+        "tac_separated",
+        "tac_separated_upstream",
+        "tac_shift_left",
+        "tac_shift_right",
+        "tac_split",
+        "tac_split_upstream",
+        "tac_split_xor",
+    }
+    assert expected_sweeps <= set(e["sweeps"])
     for name, st in e["sweeps"].items():
+        assert st["applied"] > 0, f"{name} had 0 applied checks"
+        assert st["checks"] > 0, f"{name} had 0 total checks"
+        assert st["applied"] + st["skipped"] == 400, f"{name} applied+skipped != 400"
         if not name.endswith("_upstream"):
             assert st["refuted"] == 0, name
-    for name in ("tac_split_upstream", "tac_nf_xor_upstream", "tac_overflow_upstream", "tac_congruence_upstream"):
+    for name in (
+        "tac_split_upstream",
+        "tac_nf_xor_upstream",
+        "tac_overflow_upstream",
+        "tac_congruence_upstream",
+        "tac_lemma_upstream",
+    ):
         assert e["sweeps"][name]["refuted"] > 0, name
+    expected_api_checks = {
+        "api_tflat",
+        "api_tformals",
+        "api_swrites",
+        "api_call_alocs",
+        "api_prelabel_norm",
+        "api_wf_fd",
+    }
+    assert set(e["api_checks"]) == expected_api_checks
+    assert all(e["api_checks"].values()), e["api_checks"]
     assert all(e["witnesses"][d] for d in LIVE_DEFECT_ISSUES)
 
     live = {x["id"]: x for x in diff["live_defects"]}
