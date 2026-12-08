@@ -169,6 +169,7 @@ Fixpoint eval_pred (fl : flags) (en : env) (m : mem) (p : pred) : option bool :=
   | PAligned e a =>
       match eval fl en m e with
       | Ok (VPtr b o) => Some (ptr_int m b o mod a =? 0)
+      | Ok (VInt z) => Some (z mod a =? 0)
       | _ => None
       end
   end.

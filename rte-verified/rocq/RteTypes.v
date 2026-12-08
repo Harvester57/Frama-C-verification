@@ -247,6 +247,11 @@ with offset :=
   | OField (fty : typ) (foff : Z) (o : offset)
   | OIndex (i : exp) (o : offset).
 
+Scheme exp_mut := Induction for exp Sort Prop
+  with lval_mut := Induction for lval Sort Prop
+  with lhost_mut := Induction for lhost Sort Prop
+  with offset_mut := Induction for offset Sort Prop.
+
 (** Type of an lvalue's host and of an offset applied to a type. *)
 Fixpoint offset_type (t : typ) (o : offset) : typ :=
   match o with
@@ -397,7 +402,7 @@ Record flags := mkflags {
 (** Frama-C defaults ([-rte] alone). *)
 Definition flags_default : flags :=
   mkflags true false true true true true false true false false false true true
-          true true false false true true false.
+          true true true false true true false.
 
 (** Every check on ([Flags.all] with [-safe-arrays]). *)
 Definition flags_all : flags :=
