@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Offline verification of wp-region-why3-verified (Rocq 9.2, Track B): Frama-C
-# 35.0~~dev (Bromine) WP VC generator core (CFG WP calculus, \at label
-# normalization, logic/assigns compilation, sequent simplifiers, Tac*
-# tacticals) proved against upstream CompCert 3.18 (Integers, Values, Cop,
-# Clight, ClightBigstep) in the Flocq 4.2.2 / CompCert 3.18 stack.
+# 35.0~~dev (Bromine) WP Why3 standard theories (cint, cdiv, cbits, cmath,
+# memaddr, memory, membytes_le/be, vlist, vset), Region analysis
+# (-wp-model region, -region) and Alias analysis (-alias), proved against
+# upstream CompCert 3.18 (Integers, Memdata, Memory) in the Flocq 4.2.2 /
+# CompCert 3.18 stack.
 # Six gates; any failure exits non-zero and leaves rocq_report.json with
 # "status": "failed".
 set -euo pipefail
@@ -15,12 +16,12 @@ FVAL_ROCQ_DIR="${FVAL_ROCQ_DIR:-../../fval-verified/rocq}"
 DIFF_REPORT="${WRW_DIFF_REPORT:-../diff/diff_report.json}"
 
 ROCQ_FILES=(
-  WpVcTypes.v
-  WpSem.v
-  WpLabelsLogic.v
-  WpCfgCalculus.v
-  WpConditions.v
-  WpTacticals.v
+  WrwWhy3Int.v
+  WrwWhy3Mem.v
+  WrwWhy3Coll.v
+  WrwPointsTo.v
+  WrwRegion.v
+  WrwAlias.v
   NegativeWitnesses.v
   WrwApi.v
   WrwCompCertBridge.v
@@ -310,12 +311,12 @@ UPSTREAM_COMPCERT_PARAMETERS = {
     "Events.inline_assembly_sem",
 }
 FILE_MAX_CLASS = {
-    "WpVcTypes": "closed",
-    "WpSem": "closed",
-    "WpLabelsLogic": "closed",
-    "WpCfgCalculus": "closed",
-    "WpConditions": "closed",
-    "WpTacticals": "closed",
+    "WrwWhy3Int": "closed",
+    "WrwWhy3Mem": "closed",
+    "WrwWhy3Coll": "reals",
+    "WrwPointsTo": "closed",
+    "WrwRegion": "closed",
+    "WrwAlias": "closed",
     "NegativeWitnesses": "closed",
     "WrwApi": "closed",
     "WrwCompCertBridge": "reals_compcert",
@@ -487,124 +488,77 @@ python3 - "$TMP_COMPILE/sig_check.ml" "$TMP_COMPILE/wp_region_why3_core_rocq.mli
 import pathlib, re, sys
 
 WP_REGION_WHY3_CORE = """
-api_genv_of_list api_mem_of_list api_mem_read api_fenv_of_list api_eval
-api_binop api_norm_label api_norm_label_here api_prelabel_norm
-api_compile_asg api_tflat api_tformals api_wp api_fvc api_wf api_pqf
-api_pdec api_vc_at api_wf_fd api_swrites api_call_alocs api_select
-api_frame api_frame_upstream api_dead_exit api_dead_exit_upstream
-api_case_values api_case_values_upstream api_sig api_sig_upstream api_fdec
-api_seq_holds api_seq_qf api_letify api_simp api_clean_var api_filter_var
-api_filter_var_upstream api_split_goal api_split_branch api_tac_cut
-api_tac_clear api_tac_split api_tac_split_upstream api_tac_nf_xor
-api_tac_nf_xor_upstream api_tac_range api_tac_induction api_tac_rewrite
-api_tac_shift_left api_tac_shift_right api_tac_modmask api_tac_overflow
-api_tac_overflow_upstream api_tac_congruence api_tac_congruence_upstream
-api_tac_compute_ite api_tac_compute_ite_upstream api_tac_separated
-api_tac_separated_upstream api_tac_filter_var api_tac_filter_var_upstream
-api_tac_lemma api_tac_lemma_upstream api_refuted_at
+api_to_uint api_to_sint api_cdiv api_cmod api_land api_lor api_lxor
+api_lnot api_lsl api_lsr api_bit_test api_separated api_included
+api_sep_memval_upstream api_valid_rw api_decode api_encode
+api_decode_be api_memcpy_read api_memcpy_read_upstream api_vrepeat
+api_vnth api_region_included api_region_included_upstream
+api_region_separated api_region_separated_upstream api_exec_target
+api_may_alias api_may_alias_upstream api_check api_region_node
+api_region_node_upstream api_obj_path api_obj_path_upstream
+api_bind_targets api_bind_targets_upstream
 """.split()
 
 SMOKE = r"""
 module BigZ = Z
-open Wp_vc_core_rocq
+open Wp_region_why3_core_rocq
 
 let z = BigZ.of_int
-let zs = BigZ.of_string
+let zl l = List.map BigZ.to_int l
 let check name b =
   if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
-let g l = api_genv_of_list (List.map z l)
-let refuted r gl s = api_refuted_at r (g gl) s
-let c k = LCst (z k)
-let have p rest = SCons (Have p, rest)
 
 let () =
-  let x0 = LVar 0 and x1 = LVar 1 and x2 = LVar 2 in
-  (* 1. WpVcTypes: C99 truncated division, memory, expressions *)
-  check "quot" (BigZ.equal (api_binop ODiv (z (-7)) (z 2)) (z (-3)));
-  check "rem" (BigZ.equal (api_binop OMod (z (-7)) (z 2)) (z (-1)));
-  let m = api_mem_of_list [ ((0, z 0), z 5); ((1, z 2), z 9) ] in
-  check "mem_read" (BigZ.equal (api_mem_read m 1 (z 2)) (z 9));
-  check "eval" (BigZ.equal (api_eval m (EBin (OAdd, EVar 0, EIdx (1, EConst (z 2))))) (z 14));
-  (* 2. WpLabelsLogic: label normalization and assigns compilation *)
-  check "norm Old" (api_norm_label None LOld = LPre);
-  check "norm LoopEntry" (api_norm_label (Some 3) LLoopEntry = LLoop 3);
-  check "norm LoopCurrent" (api_norm_label (Some 3) LLoopCurrent = LIter 3);
-  check "compile_asg" (api_compile_asg (AsUnion (AsLoc (0, TConst (z 1)), AsAll 2))
-                       = Some [ ALoc (0, z 1); AAll 2 ]);
-  (* 3. WpCfgCalculus: wp of skip / if *)
-  let q = { q_n = PTrue; q_b = PFalse; q_c = PFalse; q_r = PFalse } in
-  let fe = api_fenv_of_list [] in
-  check "wp skip" (api_wp fe [] SSkip q = PTrue);
-  check "wf skip" (api_wf [] SSkip);
-  (match api_wp fe [] (SIf (EVar 0, SSkip, SSkip)) q with
-   | PAnd (PImp (_, PTrue), PImp (_, PTrue)) -> ()
-   | _ -> check "wp if" false);
-  (* 3b. WrwApi: the VC of a function at a concrete entry memory *)
-  let quot = TBin (ODiv, TVar 0, TVar 1) in
-  let mk ens = { f_formals = [ 0; 1 ]; f_req = PRel (RNe, TVar 1, TConst BigZ.zero); f_ens = ens;
-                 f_asg = []; f_body = SReturn (EBin (ODiv, EVar 0, EVar 1)) } in
-  let m72 = api_mem_of_list [ ((0, BigZ.zero), z 7); ((1, BigZ.zero), z (-2)) ] in
-  check "vc_at true" (api_vc_at fe (mk (PRel (REq, TResult, quot))) m72 = Some true);
-  check "vc_at false" (api_vc_at fe (mk (PRel (REq, TResult, TBin (OAdd, quot, TConst BigZ.one)))) m72 = Some false);
-  check "pqf" (api_pqf (api_fvc fe (mk PTrue)) && api_pdec m72 (PRel (REq, TVar 0, TConst (z 7))));
-  (* 4. WpConditions: decision procedure and simplifiers *)
-  let s_ok = { hyps = have (FCmp (RLe, c 1, x0)) SNil; goal = FCmp (RLt, c 0, x0) } in
-  check "seq_qf" (api_seq_qf s_ok);
-  check "seq_holds" (api_seq_holds (g [ 5 ]) s_ok && api_seq_holds (g [ 0 ]) s_ok);
-  check "fdec" (api_fdec (g [ 3 ]) (FXor (FCmp (RLt, c 0, x0), FCmp (RLt, x0, c 0))));
-  (* 5. #219 guarded assigns frame *)
-  let cls = [ { b_guard = Some (2, z 1); b_locs = [ ALoc (0, BigZ.zero) ] } ] in
-  check "frame upstream" (api_frame_upstream cls = Some [ ALoc (0, BigZ.zero) ]);
-  check "frame verified" (api_frame (api_mem_of_list []) cls = None);
-  (* 6. #220 dead exit after an indirect call *)
-  check "dead exit upstream" (api_dead_exit_upstream [ Indirect None ]);
-  check "dead exit verified" (not (api_dead_exit [ Indirect None ]));
-  (* 7. #221 switch case value outside int64 *)
-  check "case values upstream" (api_case_values_upstream [ zs "9223372036854775808" ] = None);
-  check "case values verified" (api_case_values [ zs "9223372036854775808" ] <> None);
-  (* 8. #228 recursive logic label permutation *)
-  check "sig verified" (api_sig 2 = [ 0; 1 ]);
-  check "sig upstream" (List.length (api_sig_upstream [ 0 ]) = 2);
-  (* 9. #227 filter drops the Branch condition *)
-  let fb = { hyps = SCons (Branch (FCmp (RLt, c 0, x0),
-                                   have (FCmp (REq, x1, LOp (OMul, x2, x2))) SNil,
-                                   have (FCmp (REq, x1, c (-1))) SNil), SNil);
-             goal = FCmp (RLe, c 0, x1) } in
-  check "filter upstream refuted" (refuted (api_tac_filter_var_upstream 0 fb) [ 0; -1; 0 ] fb);
-  check "filter verified" (not (refuted (api_tac_filter_var 0 fb) [ 0; -1; 0 ] fb));
-  (* 10. #229 TacOverflow Lower *)
-  let ov = { hyps = have (FCmp (RLe, c (-200), x0)) (have (FCmp (RLt, x0, c (-128))) SNil);
-             goal = FCmp (RLt, LWrap (z (-128), z 127, x0), c (-128)) } in
-  check "overflow upstream refuted"
-    (refuted (api_tac_overflow_upstream (z (-128)) (z 127) x0 ov) [ -129 ] ov);
-  check "overflow verified" (not (refuted (api_tac_overflow (z (-128)) (z 127) x0 ov) [ -129 ] ov));
-  (* 11. #230 TacCongruence *)
-  let cg = { hyps = have (FCmp (RLe, x0, LOp (OAdd, LOp (OMul, c 2, x1), c 2))) SNil;
-             goal = FCmp (RLe, LOp (ODiv, x0, c 2), x1) } in
-  check "congruence upstream refuted" (refuted (api_tac_congruence_upstream cg) [ 2; 0 ] cg);
-  check "congruence verified" (not (refuted (api_tac_congruence cg) [ 2; 0 ] cg));
-  (* 12. #231 TacCompute if-then-else *)
-  let ci = { hyps = SNil; goal = FCmp (REq, LIte (x0, x0, x1), x0) } in
-  check "compute upstream refuted" (refuted (api_tac_compute_ite_upstream x0 x0 x1 ci) [ 0; 1 ] ci);
-  check "compute verified" (not (refuted (api_tac_compute_ite x0 x0 x1 ci) [ 0; 1 ] ci));
-  (* 13. #232 / #233 xor splitting *)
-  let sx = { hyps = SNil; goal = FXor (FCmp (RLt, c 1, x0), FCmp (RLt, x0, c 0)) } in
-  check "split xor upstream refuted" (refuted (api_tac_split_upstream sx) [ 0 ] sx);
-  check "split xor verified" (not (refuted (api_tac_split sx) [ 0 ] sx));
-  let nx = { hyps = SNil; goal = FXor (FCmp (RLe, c 0, x0), FCmp (RLe, x0, c 0)) } in
-  check "cnf xor upstream refuted" (refuted (api_tac_nf_xor_upstream nx) [ 0 ] nx);
-  check "cnf xor verified" (not (refuted (api_tac_nf_xor nx) [ 0 ] nx));
-  (* 14. #234 TacHavoc separated *)
-  let sp = { hyps = have (FCmp (RLe, c (-7), x2)) (have (FCmp (RLt, x2, c 0))
-                    (have (FCmp (REq, x0, LOp (OAdd, x1, c 7))) SNil));
-             goal = FNot (FSep (x0, LOp (OAdd, x2, c 1), x1, c 10)) } in
-  check "separated upstream refuted" (refuted (api_tac_separated_upstream sp) [ 7; 0; -1 ] sp);
-  check "separated verified" (not (refuted (api_tac_separated sp) [ 7; 0; -1 ] sp));
-  (* 15. #235 TacLemma circular *)
-  let db = [ FCmp (RLt, c 0, x0) ] in
-  let lm = { hyps = SNil; goal = FCmp (RLt, c 0, x0) } in
-  check "lemma upstream refuted" (refuted (api_tac_lemma_upstream db 0 0 lm) [ 0 ] lm);
-  check "lemma verified rejects" (api_tac_lemma db 0 0 lm = None);
+  (* 1. cint / cdiv / cbits *)
+  check "cdiv" (BigZ.equal (api_cdiv (z (-7)) (z 2)) (z (-3)));
+  check "cmod" (BigZ.equal (api_cmod (z (-7)) (z 2)) (z (-1)));
+  check "to_sint8" (BigZ.equal (api_to_sint (z 8) (z 255)) (z (-1)));
+  check "to_uint8" (BigZ.equal (api_to_uint (z 8) (z (-1))) (z 255));
+  check "lsl" (BigZ.equal (api_lsl (z 1) (z 7)) (z 128));
+  check "lsr" (BigZ.equal (api_lsr (z (-8)) (z 1)) (z (-4)));
+  check "lnot" (BigZ.equal (api_lnot (z 5)) (z (-6)));
+  check "lxor" (BigZ.equal (api_lxor (z 12) (z 10)) (z 6));
+  check "bit_test" (api_bit_test (z 5) (z 2) && not (api_bit_test (z 5) (z 1)));
+  (* 2. memaddr / membytes *)
+  check "separated" (api_separated (z 1) (z 0) (z 4) (z 2) (z 0) (z 4));
+  check "not separated" (not (api_separated (z 1) (z 0) (z 4) (z 1) (z 2) (z 4)));
+  check "included" (api_included (z 1) (z 4) (z 4) (z 1) (z 0) (z 8));
+  check "valid_rw" (api_valid_rw [ (z 1, z 8) ] (z 1) (z 4) (z 4));
+  check "codec" (BigZ.equal (api_decode (api_encode 2 (z 258))) (z 258));
+  check "encode" (zl (api_encode 2 (z 258)) = [ 2; 1 ]);
+  check "decode_be" (BigZ.equal (api_decode_be [ z 1; z 2 ]) (z 258));
+  (* 3. #282 membytes memcpy *)
+  let ms = [ ((z 1, z 2), z 7) ] in
+  check "memcpy fixed" (BigZ.equal (api_memcpy_read [] ms (z 1) (z 2) (z 1) (z 2) (z 2) (z 1) (z 2)) (z 7));
+  check "memcpy upstream" (BigZ.equal (api_memcpy_read_upstream [] ms (z 1) (z 2) (z 1) (z 2) (z 2) (z 1) (z 2)) (z 0));
+  (* 4. #289 MemVal separated *)
+  check "memval upstream" (not (api_sep_memval_upstream (z 1) (z 0) (z 4) (z 2) (z 0) (z 4)));
+  (* 5. vlist *)
+  check "vrepeat" (zl (api_vrepeat [ z 1; z 2 ] (z 2)) = [ 1; 2; 1; 2 ]);
+  check "vnth" (BigZ.equal (api_vnth [ z 4; z 5 ] (z 1)) (z 5));
+  (* 6. #283 region included *)
+  let g = [ (0, ([], 0)); (1, ([ 0 ], 1)) ] in
+  check "included fixed" (api_region_included g 1 0);
+  check "included upstream" (not (api_region_included_upstream g 1 0));
+  check "separated upstream" (api_region_separated_upstream g 1 0);
+  check "separated fixed" (not (api_region_separated g 1 0));
+  (* 7. points-to core, #293 aggregate copy, #286 round trip *)
+  let p = [ SAssign (0, EAddr 2); SCopy ([ 1 ], [ 0 ]); SAssign (3, ERead 1) ] in
+  check "exec" (api_exec_target p 3 = Some 2);
+  check "check" (api_check 4 p);
+  check "may_alias fixed" (api_may_alias 4 p 0 3 = Some true);
+  check "may_alias upstream" (api_may_alias_upstream 4 p 0 3 = Some false);
+  let q = [ SAssign (1, ERoundTrip (EAddr 0)); SAssign (2, ERoundTrip (ERead 1)); SAssign (3, EAddr 0) ] in
+  check "roundtrip fixed" (api_may_alias 4 q 2 3 = Some true);
+  check "roundtrip upstream" (api_may_alias_upstream 4 q 2 3 = Some false);
+  (* 8. crash models #290 #291 #292 *)
+  check "region node upstream" (api_region_node_upstream RIntToPtr = None);
+  check "region node fixed" (api_region_node RIntToPtr <> None);
+  check "fam upstream" (api_region_node_upstream (RField (z 4, z 0)) = None);
+  check "obj path upstream" (api_obj_path_upstream (OPtr OInt) [ RS; RI ] = None);
+  check "obj path fixed" (api_obj_path (OPtr OInt) [ RS; RI ] = Some OInt);
+  check "bind upstream" (api_bind_targets_upstream 1 [ 1; 2 ] = None);
+  check "bind fixed" (api_bind_targets 1 [ 1; 2 ] = Some [ 1 ]);
   print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
   print_endline ("API_VERIFIED_OPS=" ^ string_of_int __VER_VALS__);
   print_endline ("API_UPSTREAM_OPS=" ^ string_of_int __UP_VALS__);
@@ -925,8 +879,7 @@ report = {
     "notes": notes,
     "compcert_bridge": {
         "mode": "upstream_coq_compcert_3_18_wp_region_why3",
-        "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Coqlib,Maps}, compcert.common.{Values,Memory,AST,Events,Globalenvs}, "
-                              "compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})",
+        "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Coqlib}, compcert.common.{AST,Values,Memdata,Memory})",
         "bridge_theorem_count": theorems_by_file["WrwCompCertBridge.v"],
         "bridge_lemma_count": lemmas_by_file["WrwCompCertBridge.v"],
         "closed_count": bridge_counts["closed"],
