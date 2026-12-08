@@ -66,7 +66,9 @@ The patch has 190 added lines and 1 removed line in 8 files of `plugins/eva/src`
    - A loop head that post-dominates a tainted test of the loop body closes that scope on each iteration, so the states reaching the head on one visit are merged there.
    - Functions whose callees run taint annotations have more cache-key bases, so Mem_exec hits less often there.
    - Analyses without a taint domain are unaffected: the logic-written set is empty and no registered probe's key is in the analysis.
-5. **Mutable state.** The written-bases table is a Frama-C project state (`Kernel_function.Make_Table`), the same mechanism Mem_exec uses for its cache. The extracted core stays free of `Obj.magic`, `assert false`, `==` and mutable references (checked by `verify.sh` and the host tests).
+5. **Mutable state.** The written-bases table is a Frama-C project state (`Kernel_function.Make_Table`), the same mechanism Mem_exec uses for its cache. The extracted core stays free of `Obj.magic`, `assert false`, `==` and mutable references (checked by `verify.sh` and the host tests). The assume-probe registry is a plain OCaml list reference, not a project state: it is filled once, when Eva and the domain plugins load, and never changes during an analysis.
+
+6. **Every sid of a tainted assume resolves in the current AST.** `must_merge` looks each assume sid up with `Kernel_function.find_from_sid`. On `Not_found` it treats the statement as not post-dominating that assume, which is the side that does not merge, so a failed lookup would bring back the #48 behaviour for that assume. The taint states only hold sids of statements Eva has just interpreted in the same project, so the lookup does not fail in the runs above. A hardened variant would return `true` (merge) on `Not_found`, which is always sound.
 
 ## Scope
 

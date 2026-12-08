@@ -5,7 +5,7 @@ Two taint defects remain with the Track 1 `verified-taint` plugin, because they 
 - GitHub #34 (`bug_taint_memexec_acsl_taint_dropped`): `mem_exec.ml` computes the bases of a cached call from C `Inout` only. A cache hit therefore drops the taint that an ACSL `/*@ taint g; */` of the callee puts on `g`.
 - GitHub #48 (`bug_taint_slevel_one_sided_branch_drops_taint`): trace partitioning keeps the two traces of a one-sided tainted test apart past its post-dominator. Each trace closes the tainted scope on its own, and `!\tainted(x)` is proved `Valid`.
 
-This directory patches Eva itself, on Frama-C `master` `438c6df4c2` (`35.0~~dev`, image `framac-dropin-src:local`). Both engine decisions are delegated to the Rocq-verified `Taint_core` extracted from [`../../taint-verified/`](../../taint-verified/README.md). With the patch, both defects become sound (`Unknown`) inside a real `frama-c -eva` analysis, both with native `taint` and with the Track 1 `verified-taint` plugin built with a 9-line hook overlay. That makes the patched engine plus the overlay plugin sound on all 8 catalogued taint defects (#33, #34, #43-#48). What is proved and what is unverified glue is in [`./TCB_AUDIT.md`](./TCB_AUDIT.md).
+This directory patches Eva itself, on Frama-C `master` `438c6df4c2` (`35.0~~dev`, image `framac-dropin-src:local`). Both engine decisions are delegated to the Rocq-verified `Taint_core` extracted from [`../../taint-verified/`](../../taint-verified/README.md). With the patch, both defects become sound (`Unknown`) inside a real `frama-c -eva` analysis, both with native `taint` and with the Track 1 `verified-taint` plugin built with a 9-line hook overlay. With the patched engine, the overlay plugin is sound on every reproducer of the 8 catalogued taint defects (#33, #34, #43-#48). The proofs cover the two engine decisions; the overlay and the glue are unverified. What is proved and what is unverified glue is in [`./TCB_AUDIT.md`](./TCB_AUDIT.md).
 
 ## Files
 
@@ -64,7 +64,7 @@ All 47 cases meet their expectation. That is the 31 Track 1 taint cases of [`../
 
 Every case is also replayed with the `verified-taint` plugin, three ways: built unmodified against the native engine, built unmodified against the patched engine (`patched_engine_plain`), and built with the overlay against the patched engine (`patched_engine_overlay`).
 
-- **All 47 cases meet their expectation with the overlay**, and no defect case stays unsound. The plugin already fixes #33 and #43-#47 in its domain; with the overlay it is sound on #34 and #48 too, so it is sound on all 8 catalogued taint defects.
+- **All 47 cases meet their expectation with the overlay**, and no defect case stays unsound. The plugin already fixes #33 and #43-#47 in its domain; with the overlay it is sound on #34 and #48 too, so it is sound on every reproducer of the 8 catalogued taint defects.
 - **The overlay changes exactly the 12 engine defect cases** listed above (unsound `Valid` to `Unknown`), and no control.
 - **Without the overlay, the engine patch changes no plugin case**, which shows the hooks act only through the registered probes and the recorded bases.
 
@@ -80,7 +80,7 @@ There is no `plugins/eva/tests/taint` directory on master. The taint tests are `
   - In `taint.0` the call to `taints` is recomputed instead of reused, because its taint annotations now belong to the Mem_exec cache key.
   - The consolidated status of every property is unchanged.
 
-Timing of `secure_flow`, median of 3 forced runs: 7.74 s native, 8.48 s patched (x1.096). These runs are wall-clock times of a whole ptests suite on a shared host and vary between runs.
+Timing of `secure_flow`, median of 3 forced runs: 7.74 s native, 8.48 s patched (x1.096). The three runs range from 7.61 s to 7.92 s native and from 7.64 s to 8.60 s patched, so the ranges overlap; these are wall-clock times of a whole ptests suite on a shared host.
 
 ### C99 corpus (20 programs, `-eva-domains cvalue` and `cvalue,taint`)
 
