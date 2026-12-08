@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 14.996,
+  "build_time_seconds": 19.256,
   "acsl_typing_build_warning_count": 37,
   "admitted_count": 0,
   "section_scoped_declarations": 9,
@@ -311,7 +311,7 @@
       "classification": "bug",
       "upstream_lines": "src/kernel/services/ast_queries/logic_utils.ml:259-262,src/kernel/services/ast_queries/logic_utils.ml:327-329",
       "diff_report_id": "bug_numeric_coerce_inexact_literal",
-      "live_status": "not_checked_no_diff_report",
+      "live_status": "confirmed_live",
       "refutations": [
         "refute_buggy_numeric_coerce_inexact_literal"
       ],
@@ -328,7 +328,7 @@
       "classification": "bug",
       "upstream_lines": "src/kernel/services/ast_queries/logic_const.ml:271-281",
       "diff_report_id": "bug_pxor_true",
-      "live_status": "not_checked_no_diff_report",
+      "live_status": "confirmed_live",
       "refutations": [
         "refute_buggy_pxor_true"
       ],
@@ -343,7 +343,7 @@
       "classification": "bug",
       "upstream_lines": "src/kernel/services/ast_queries/logic_utils.ml:2529-2533",
       "diff_report_id": "bug_constfold_div_mod_euclid",
-      "live_status": "not_checked_no_diff_report",
+      "live_status": "confirmed_live",
       "refutations": [
         "refute_buggy_constfold_div_mod_euclid_div",
         "refute_buggy_constfold_div_mod_euclid_mod",
@@ -360,7 +360,7 @@
       "classification": "bug",
       "upstream_lines": "src/kernel/services/ast_queries/logic_utils.ml:1219-1224,src/kernel/services/ast_queries/logic_utils.ml:2194-2226",
       "diff_report_id": "bug_same_behavior_allocation",
-      "live_status": "not_checked_no_diff_report",
+      "live_status": "confirmed_live",
       "refutations": [
         "refute_buggy_same_behavior_allocation"
       ],
@@ -375,7 +375,7 @@
       "classification": "bug",
       "upstream_lines": "src/kernel/services/ast_queries/logic_utils.ml:329-332,src/kernel/services/ast_queries/logic_typing.ml:586-587",
       "diff_report_id": "bug_numeric_coerce_bool_cast",
-      "live_status": "not_checked_no_diff_report",
+      "live_status": "confirmed_live",
       "refutations": [
         "refute_buggy_numeric_coerce_bool_cast"
       ],
@@ -392,7 +392,7 @@
       "classification": "bug",
       "upstream_lines": "src/kernel/services/ast_queries/logic_typing.ml:4494-4514,src/kernel/services/ast_queries/logic_typing.ml:4566-4569",
       "diff_report_id": "bug_inductive_positivity_ite_xor",
-      "live_status": "not_checked_no_diff_report",
+      "live_status": "confirmed_live",
       "refutations": [
         "refute_buggy_inductive_positivity_ite_xor_concl",
         "refute_buggy_inductive_positivity_ite_xor_premise_if",
@@ -410,7 +410,7 @@
       "classification": "bug",
       "upstream_lines": "src/kernel/services/ast_queries/logic_typing.ml:2925-2928",
       "diff_report_id": "bug_ptr_minus_incompatible",
-      "live_status": "not_checked_no_diff_report",
+      "live_status": "confirmed_live",
       "refutations": [
         "refute_buggy_ptr_minus_incompatible"
       ],
@@ -425,7 +425,7 @@
       "classification": "design",
       "upstream_lines": "src/kernel/services/ast_queries/logic_typing.ml:1497-1502",
       "diff_report_id": null,
-      "live_status": "not_checked_no_diff_report",
+      "live_status": "no_diff_report_entry",
       "refutations": [
         "refute_buggy_implicit_int_sign"
       ],
@@ -436,19 +436,20 @@
     }
   ],
   "diff_report": {
-    "present": false,
-    "path": "../diff/diff_report.json"
+    "present": true,
+    "path": "../diff/diff_report.json",
+    "status": "passed",
+    "confirmed_live_ids": [
+      "bug_constfold_div_mod_euclid",
+      "bug_inductive_positivity_ite_xor",
+      "bug_numeric_coerce_bool_cast",
+      "bug_numeric_coerce_inexact_literal",
+      "bug_ptr_minus_incompatible",
+      "bug_pxor_true",
+      "bug_same_behavior_allocation"
+    ]
   },
-  "notes": [
-    "differential report not found: ../diff/diff_report.json",
-    "classified as a live defect, not confirmed by diff_report.json: bug_numeric_coerce_inexact_literal (diff=bug_numeric_coerce_inexact_literal: not_checked_no_diff_report)",
-    "classified as a live defect, not confirmed by diff_report.json: bug_pxor_true (diff=bug_pxor_true: not_checked_no_diff_report)",
-    "classified as a live defect, not confirmed by diff_report.json: bug_constfold_div_mod_euclid (diff=bug_constfold_div_mod_euclid: not_checked_no_diff_report)",
-    "classified as a live defect, not confirmed by diff_report.json: bug_same_behavior_allocation (diff=bug_same_behavior_allocation: not_checked_no_diff_report)",
-    "classified as a live defect, not confirmed by diff_report.json: bug_numeric_coerce_bool_cast (diff=bug_numeric_coerce_bool_cast: not_checked_no_diff_report)",
-    "classified as a live defect, not confirmed by diff_report.json: bug_inductive_positivity_ite_xor (diff=bug_inductive_positivity_ite_xor: not_checked_no_diff_report)",
-    "classified as a live defect, not confirmed by diff_report.json: bug_ptr_minus_incompatible (diff=bug_ptr_minus_incompatible: not_checked_no_diff_report)"
-  ],
+  "notes": [],
   "compcert_bridge": {
     "mode": "upstream_coq_compcert_3_18_acsl_typing",
     "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Coqlib,Integers,Floats}, compcert.common.Values, compcert.cfrontend.{Ctypes,Cop}) and Flocq 4.2.2 (Core, IEEE754.Binary)",
