@@ -1,13 +1,13 @@
 # Frama-C Formal Verification of Abstract Domains
 
-Machine-checked formal verification of core abstract domains, builtins, interpreter/engine layers, WP/Qed simplifier rules, and the E-ACSL runtime assertion checker from [Frama-C](https://frama-c.com/) (`34.0~beta` / `35.0~~dev`) across **33 staged theories**. Every stage is proved sound in Rocq `9.2` with zero `Admitted` and zero custom axioms, bridged directly to upstream CompCert `3.18` C99/`Clight` semantics, extracted to native OCaml `5.5`, and cross-checked against live Frama-C and four-way `gcc`/`clang` C99 ground-truth oracles.
+Machine-checked formal verification of core abstract domains, builtins, interpreter/engine layers, WP/Qed simplifier rules, the E-ACSL runtime assertion checker, and the CIL front-end core from [Frama-C](https://frama-c.com/) (`34.0~beta` / `35.0~~dev`) across **34 staged theories**. Every stage is proved sound in Rocq `9.2` with zero `Admitted` and zero custom axioms, bridged directly to upstream CompCert `3.18` C99/`Clight` semantics, extracted to native OCaml `5.5`, and cross-checked against live Frama-C and four-way `gcc`/`clang` C99 ground-truth oracles.
 
 | Metric | Value | Reference |
 | :--- | :--- | :--- |
-| **Verified stages** | `33` (`31` Eva + `1` WP/Qed + `1` E-ACSL) | [Verified Domains](#verified-domains-33-stages) |
-| **Exported operations** | `2,180` (`2,001` verified + `179` `_upstream` models) | Per-stage `rocq/rocq_report.json` |
-| **Machine-checked statements** | `10,048` (`5,321` Theorems + `4,727` Lemmas; `+ 12` Corollaries) | `0` `Admitted`, `0` custom axioms ([TCB](./docs/TCB_AND_BRIDGES.md)) |
-| **Confirmed live defects** | `211` (`151` soundness, `47` crash/UB, `4` hangs, `9` precision) | [Defect Catalog](./docs/DEFECT_CATALOG.md) |
+| **Verified stages** | `34` (`31` Eva + `1` WP/Qed + `1` E-ACSL + `1` CIL) | [Verified Domains](#verified-domains-34-stages) |
+| **Exported operations** | `2,227` (`2,037` verified + `190` `_upstream` models) | Per-stage `rocq/rocq_report.json` |
+| **Machine-checked statements** | `10,213` (`5,434` Theorems + `4,779` Lemmas; `+ 12` Corollaries) | `0` `Admitted`, `0` custom axioms ([TCB](./docs/TCB_AND_BRIDGES.md)) |
+| **Confirmed live defects** | `224` (`161` soundness, `47` crash/UB, `4` hangs, `9` precision, `3` valid C99 rejected) | [Defect Catalog](./docs/DEFECT_CATALOG.md) |
 | **Live Eva drop-in fixes** | `18` catalogued bugs eliminated end-to-end (`0` regressions) | [`./dropin-integration/`](./dropin-integration/README.md) |
 | **Upstream Eva kernel suite** | `671 / 671` tests byte-identical to native (`0.99x` time) | [Track 2 report](./dropin-integration/reports/kernel_dropin_report.json) |
 
@@ -48,7 +48,7 @@ Beyond standalone verified cores, [`./dropin-integration/`](./dropin-integration
 
 ---
 
-## Verified Domains (33 Stages)
+## Verified Domains (34 Stages)
 
 ### Eva Value, Memory, Initialization, and Builtins
 
@@ -96,38 +96,40 @@ Beyond standalone verified cores, [`./dropin-integration/`](./dropin-integration
 | 29 | **`LogicEvalExt_core`** | Extended ACSL floats, lifetimes, labels, per-behavior specs | 59 | 134 | 7 | [README](./logic-eval-ext-verified/README.md) · [TCB](./logic-eval-ext-verified/TCB_AUDIT.md) |
 | 31 | **`EvaInfra_core`** | AST/CFG automata, `Eval_typ`, `Widen`, queries, results, dispatch | 63 | 121 | 14 | [README](./eva-infra-verified/README.md) · [TCB](./eva-infra-verified/TCB_AUDIT.md) |
 
-### WP / Qed and E-ACSL Plugins
+### WP / Qed, E-ACSL, and CIL Front End
 
 | # | Core | Scope | Ops | Statements | Defects | Links |
 | :-: | :--- | :--- | ---: | ---: | ---: | :--- |
 | 32 | **`WpQed_core`** | Qed core, WP arith/bitwise/float (`cfloat.mlw`), `Typed`/`Typed+ref`/`Typed+cast` | 148 | 448 | 26 | [README](./wp-qed-verified/README.md) · [TCB](./wp-qed-verified/TCB_AUDIT.md) |
 | 33 | **`Eacsl_core`** | E-ACSL typing, RAC translation, segment memory, float literals | 65 | 201 | 10 | [README](./eacsl-verified/README.md) · [TCB](./eacsl-verified/TCB_AUDIT.md) |
+| 34 | **`Cil_core`** | CIL front end: C99 typing, layout and bit-fields, constant folding, initializers, `const` substitution | 47 | 165 | 13 | [README](./cil-verified/README.md) · [TCB](./cil-verified/TCB_AUDIT.md) |
 
-*Note: `MultidimGlue_core` upgrades 8 of `Multidim_core`'s 10 defects to full exported-op theorems without double-counting; `Equality_core` includes `#181` surfaced during drop-in integration (plus kernel crash `#180` counted separately in the 211-defect total).*
+*Note: `MultidimGlue_core` upgrades 8 of `Multidim_core`'s 10 defects to full exported-op theorems without double-counting; `Equality_core` includes `#181` surfaced during drop-in integration (plus kernel crash `#180` counted separately in the 224-defect total).*
 
 ---
 
-## Concrete Payoff: 211 Confirmed Live Defects
+## Concrete Payoff: 224 Confirmed Live Defects
 
-Across all 33 stages and live drop-in integration, formal specification and differential testing uncovered and reproduced **211 unique live defects** in Frama-C (`34.0~beta` / `35.0~~dev`), each tracked on GitHub (`Harvester57/Frama-C-verification`) and refuted by a Rocq negative-witness theorem:
+Across all 34 stages and live drop-in integration, formal specification and differential testing uncovered and reproduced **224 unique live defects** in Frama-C (`34.0~beta` / `35.0~~dev`), each tracked on GitHub (`Harvester57/Frama-C-verification`) and refuted by a Rocq negative-witness theorem:
 
 | Failure Class | Count | Representative Examples |
 | :--- | ---: | :--- |
-| **Soundness** | `151` | `Ival.c_rem` returns `Bottom` (`#2`); `Fval.backward_cast` drops `+/-inf` (`#4`); `Fval.pow` drops `pow(NaN, 0) = 1` (`#106`); `Taint` `Mem_exec`/`slevel` drops taint (`#34`, `#48`); `Wp.Cfloat` collapses `-0.0` to `+0.0` (`#162`) and `cfloat.mlw` derives `False` on `NaN` (`#165`); `E-ACSL` truncates float literals to `%.12g` (`#182`) and drops `\exists` conjuncts (`#191`). |
+| **Soundness** | `161` | `Ival.c_rem` returns `Bottom` (`#2`); `Fval.backward_cast` drops `+/-inf` (`#4`); `Fval.pow` drops `pow(NaN, 0) = 1` (`#106`); `Taint` `Mem_exec`/`slevel` drops taint (`#34`, `#48`); `Wp.Cfloat` collapses `-0.0` to `+0.0` (`#162`) and `cfloat.mlw` derives `False` on `NaN` (`#165`); `E-ACSL` truncates float literals to `%.12g` (`#182`) and drops `\exists` conjuncts (`#191`); `Cil.constFold` folds `INT_MAX + 1` to a wrapped constant under `-constfold` (`#199`) and `packed` bit-field layout differs from gcc/clang (`#209`). |
 | **Fatal crashes / Why3 / E-ACSL UB** | `47` | `Fval.backward_add` `NaN` abort (`#5`); `Symbolic_locs` Mem_exec crash (`#58`); `WP` Why3 ill-typed float `if(x)` (`#167`); Kernel crash on `__attribute__((private))` formal (`#180`); `E-ACSL` unguarded `?:` NULL deref (`#184`) and `INT_MIN % -1` SIGFPE (`#189`). |
 | **Non-termination hangs** | `4` | Partitioning/Traces/Numerors fixpoint hangs (`#69`, `#70`, `#76`, `#134`). |
 | **Precision / functional** | `9` | `Int_val.forward_comp` `intersects i2 i2` typo (`#11`); `Alarmset.combine` non-canonical empty (`#18`); annotation codec collision (`#146`). |
+| **Valid C99 rejected** | `3` | Union initializer with two designators (`#206`); `sizeof` of a VLA type containing a call (`#207`); `!1 || 0` in an enumerator (`#208`). |
 
-See the complete 211-defect tables in [`./docs/DEFECT_CATALOG.md`](./docs/DEFECT_CATALOG.md).
+See the complete 224-defect tables in [`./docs/DEFECT_CATALOG.md`](./docs/DEFECT_CATALOG.md).
 
 ---
 
 ## Toolchain, TCB, and Scope Boundaries
 
 - **Unified Track B stack:** Rocq `9.2.0`, `rocq-stdlib 9.2.0`, Flocq `4.2.2`, upstream CompCert `3.18`, OCaml `5.5.2`, Zarith `1.14`, GCC `14.2.0`, Clang `19.1.7`, and Python `>=3.14` (`pytest`, `ruff`, `mypy`).
-- **Axiom discipline:** `0` `Admitted` and `0` custom axioms across all 33 stages. Every top-level theorem is audited by `Print Assumptions` into at most three classes: closed under the global context, the 4 standard `Stdlib.Reals` axioms (Flocq/CompCert floats), and CompCert's 2 `Events` parameters (`ClightBigstep` bridge theorems only).
+- **Axiom discipline:** `0` `Admitted` and `0` custom axioms across all 34 stages. Every top-level theorem is audited by `Print Assumptions` into at most three classes: closed under the global context, the 4 standard `Stdlib.Reals` axioms (Flocq/CompCert floats), and CompCert's 2 `Events` parameters (`ClightBigstep` bridge theorems only).
 - **Audited shims:** Stages use either the byte-identical `121`-LoC `zarith_shim.ml` or the `607`-LoC Zarith + IEEE-754 `<fenv.h>` shim from [`./fval-verified/rocq/`](./fval-verified/README.md).
-- **Remaining gaps to full production adoption:** 26 stages are standalone prototypes not yet wired into live Frama-C; the drop-in adapters remain unverified conversion glue; `Equality_core` still lacks a base-to-expression reverse index for `eqs_kill_zone` and `FMapAVL` lacks subtree sharing; and Frama-C's CIL front-end, RTE generator, and WP VC generator remain outside current verified scope.
+- **Remaining gaps to full production adoption:** 27 stages are standalone prototypes not yet wired into live Frama-C; the drop-in adapters remain unverified conversion glue; `Equality_core` still lacks a base-to-expression reverse index for `eqs_kill_zone` and `FMapAVL` lacks subtree sharing; and the rest of Frama-C's CIL front end (beyond `Cil_core`'s typing, layout, folding, initializers and `const` substitution), the RTE generator, and the WP VC generator remain outside current verified scope.
 
 Full per-stage axiom counts, CompCert bridge details, shim audits, and domain caveats live in [`./docs/TCB_AND_BRIDGES.md`](./docs/TCB_AND_BRIDGES.md). Workspace rules and upstream bug-filing conventions live in [`./AGENTS.md`](./AGENTS.md). Individual stage design plans are under [`./docs/`](./docs/PLAN_DROPIN_INTEGRATION.md).
 
@@ -137,7 +139,7 @@ Full per-stage axiom counts, CompCert bridge details, shim audits, and domain ca
 
 ### 1. Host Unit Tests & Linters
 
-Validates all checked-in proof/diff reports, Rocq/OCaml source hygiene, LF line endings, and Markdown relative links across all 33 stages plus `dropin-integration`:
+Validates all checked-in proof/diff reports, Rocq/OCaml source hygiene, LF line endings, and Markdown relative links across all 34 stages plus `dropin-integration`:
 
 ```powershell
 $env:PYTHONIOENCODING = "utf-8"
@@ -150,4 +152,4 @@ python -m mypy $tests
 
 ### 2. Offline Proof Replay & Live Frama-C Differential Suites
 
-All proof and differential runs execute offline (`--network=none`) via `docker create` + `docker cp` + `docker start -a` + `docker rm -f` (no `-v` bind mounts on OneDrive). See [`./docs/DOCKER_REPRODUCTION.md`](./docs/DOCKER_REPRODUCTION.md) for all 33 image build commands, multi-theory staging recipes, and `$env:FRAMAC_DOCKER_TESTS="1"` integration replay.
+All proof and differential runs execute offline (`--network=none`) via `docker create` + `docker cp` + `docker start -a` + `docker rm -f` (no `-v` bind mounts on OneDrive). See [`./docs/DOCKER_REPRODUCTION.md`](./docs/DOCKER_REPRODUCTION.md) for all 34 image build commands, multi-theory staging recipes, and `$env:FRAMAC_DOCKER_TESTS="1"` integration replay.
