@@ -1,0 +1,650 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates": [
+    "source_hygiene",
+    "clean_build",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 12.57,
+  "from_pdg_slicing_build_warning_count": 0,
+  "admitted_count": 0,
+  "section_scoped_declarations": 0,
+  "zero_custom_axioms": true,
+  "zero_compcert_parameters_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "zero_rdefinitions_extracted": true,
+  "zero_classical_extracted": true,
+  "shim_identical_to_fval": true,
+  "shim_sha256": {
+    "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  },
+  "extraction_identical_to_committed": true,
+  "extracted_sha256": {
+    "extracted/from_pdg_slicing_core_rocq.ml": "ac0c582d8fa304a9c443bb83bbd14a32f674d622dde49138dd725208c84faea2",
+    "extracted/from_pdg_slicing_core_rocq.mli": "7b238c098dc633d3f19e9b6cb3a3351e059ebfa992a009e82effa1dd866e7a36"
+  },
+  "exported_operations_count": 75,
+  "verified_operations_count": 47,
+  "upstream_operations_count": 28,
+  "assumptions_checked": 87,
+  "closed_under_global_context_count": 83,
+  "stdlib_reals_only_count": 1,
+  "stdlib_reals_and_compcert_count": 3,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep",
+    "ProofIrrelevance.proof_irrelevance"
+  ],
+  "upstream_compcert_parameters": [
+    "Clight.extcall_sem",
+    "Events.builtin_enabled",
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem",
+    "Mem.mem_inj"
+  ],
+  "unexpected_axioms": [],
+  "assumption_file_max_class": {
+    "FpsBase.v": "closed",
+    "FpsFrom.v": "closed",
+    "FpsFromProof.v": "closed",
+    "FpsPdg.v": "closed",
+    "FpsSlicing.v": "closed",
+    "FpsImpactScope.v": "closed",
+    "NegativeWitnesses.v": "closed",
+    "FromPdgSlicingApi.v": "closed",
+    "FromPdgSlicingCompCertBridge.v": "reals_compcert"
+  },
+  "assumption_class_counts_by_file": {
+    "FpsBase.v": {
+      "closed": 1,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "FpsFrom.v": {
+      "closed": 5,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "FpsFromProof.v": {
+      "closed": 2,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "FpsPdg.v": {
+      "closed": 11,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "FpsSlicing.v": {
+      "closed": 6,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "FpsImpactScope.v": {
+      "closed": 10,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "NegativeWitnesses.v": {
+      "closed": 40,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "FromPdgSlicingApi.v": {
+      "closed": 8,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "FromPdgSlicingCompCertBridge.v": {
+      "closed": 0,
+      "reals": 1,
+      "reals_compcert": 3
+    }
+  },
+  "closed_under_global_context_theorems": [
+    "FpsBase.eval_expr_noninterference",
+    "FpsFrom.fm_compose_bottom_l",
+    "FpsFrom.fm_compose_bottom_r",
+    "FpsFrom.fm_substitute_bot",
+    "FpsFrom.callwise_indirect_no_formal_leak",
+    "FpsFrom.callwise_nonterm_is_bottom",
+    "FpsFromProof.from_sound_gen",
+    "FpsFromProof.from_sound",
+    "FpsPdg.cfg_succs_preds_sym",
+    "FpsPdg.postdom_sound",
+    "FpsPdg.pdg_ctrl_sound",
+    "FpsPdg.pdg_state_bottom_le",
+    "FpsPdg.pdg_partial_array_init_covers_all",
+    "FpsPdg.pdg_slice_closed",
+    "FpsPdg.pdg_impact_sound",
+    "FpsPdg.pdg_data_addr_sound",
+    "FpsPdg.pdg_spec_ret_uses_pre_state",
+    "FpsPdg.pdg_block_after_sees_body_write",
+    "FpsPdg.pdg_sig_merge_preserves_implicit",
+    "FpsSlicing.mark_make_predicates",
+    "FpsSlicing.mark_lattice_laws",
+    "FpsSlicing.missing_output_sound",
+    "FpsSlicing.slice_sound",
+    "FpsSlicing.call_param_prune_sound",
+    "FpsSlicing.sparecode_sound",
+    "FpsImpactScope.impact_enters_callee_ctrl",
+    "FpsImpactScope.impact_add_todo_preserves_zones",
+    "FpsImpactScope.impact_downward_inimpl_sound",
+    "FpsImpactScope.impact_call_out_nonterm_safe",
+    "FpsImpactScope.impact_sound",
+    "FpsImpactScope.bw_scope_no_modif_swallow",
+    "FpsImpactScope.datascope_rm_asserts_sound",
+    "FpsImpactScope.zones_sound",
+    "FpsImpactScope.zones_compound_init_preserves_elem0",
+    "FpsImpactScope.defs_sound",
+    "NegativeWitnesses.refute_buggy_from_array_compound_init",
+    "NegativeWitnesses.fixed_from_array_compound_init_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_from_proto_overlap",
+    "NegativeWitnesses.fixed_from_proto_overlap_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_from_recursion_empty",
+    "NegativeWitnesses.fixed_from_recursion_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_volatile_strong_update",
+    "NegativeWitnesses.fixed_volatile_update_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_callwise_indirect_nonterm",
+    "NegativeWitnesses.fixed_callwise_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_pdg_nested_loop_postdom",
+    "NegativeWitnesses.fixed_pdg_nested_loop_postdom_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_pdg_partial_array_init",
+    "NegativeWitnesses.fixed_pdg_partial_array_init_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_pdg_indirect_call_ctrl",
+    "NegativeWitnesses.fixed_pdg_indirect_call_ctrl_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_pdg_spec_ret_poststate",
+    "NegativeWitnesses.fixed_pdg_spec_ret_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_pdg_block_after_state",
+    "NegativeWitnesses.fixed_pdg_block_after_state_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_pdg_signature_merge",
+    "NegativeWitnesses.fixed_pdg_signature_merge_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_sparecode_sig_mutation",
+    "NegativeWitnesses.fixed_sparecode_sig_preservation_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_sparecode_annot_spec_nonterm",
+    "NegativeWitnesses.fixed_sparecode_preservation_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_slicing_acsl_inimpl",
+    "NegativeWitnesses.fixed_slicing_inimpl_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_slicing_rd_postcond_api",
+    "NegativeWitnesses.fixed_slicing_rd_postcond_api_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_impact_callee_ctrl",
+    "NegativeWitnesses.fixed_impact_callee_ctrl_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_impact_implicit_down",
+    "NegativeWitnesses.fixed_impact_implicit_down_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_impact_zone_overwrite",
+    "NegativeWitnesses.fixed_impact_zone_join_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_datascope_rm_asserts",
+    "NegativeWitnesses.fixed_datascope_rm_asserts_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_scope_bw_zones_defs",
+    "NegativeWitnesses.fixed_scope_bw_zones_defs_satisfies_spec",
+    "FromPdgSlicingApi.api_from_stmt_spec",
+    "FromPdgSlicingApi.api_from_algebra_spec",
+    "FromPdgSlicingApi.api_pdg_spec",
+    "FromPdgSlicingApi.api_slice_stmt_spec",
+    "FromPdgSlicingApi.api_mark_spec",
+    "FromPdgSlicingApi.api_impact_outputs_spec",
+    "FromPdgSlicingApi.api_datascope_rm_asserts_spec",
+    "FromPdgSlicingApi.api_defs_ascend_spec"
+  ],
+  "stdlib_reals_only_theorems": [
+    "FromPdgSlicingCompCertBridge.compcert_mem_store_disjoint_load"
+  ],
+  "stdlib_reals_and_compcert_theorems": [
+    "FromPdgSlicingCompCertBridge.compcert_from_noninterference",
+    "FromPdgSlicingCompCertBridge.compcert_slice_preserves_exec",
+    "FromPdgSlicingCompCertBridge.compcert_impact_sound"
+  ],
+  "theorem_count": 87,
+  "lemma_count": 108,
+  "total_proved_statements": 195,
+  "theorems_by_file": {
+    "FpsBase.v": 1,
+    "FpsFrom.v": 5,
+    "FpsFromProof.v": 2,
+    "FpsPdg.v": 11,
+    "FpsSlicing.v": 6,
+    "FpsImpactScope.v": 10,
+    "NegativeWitnesses.v": 40,
+    "FromPdgSlicingApi.v": 8,
+    "FromPdgSlicingCompCertBridge.v": 4,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "FpsBase.v": 26,
+    "FpsFrom.v": 23,
+    "FpsFromProof.v": 23,
+    "FpsPdg.v": 7,
+    "FpsSlicing.v": 5,
+    "FpsImpactScope.v": 1,
+    "NegativeWitnesses.v": 2,
+    "FromPdgSlicingApi.v": 0,
+    "FromPdgSlicingCompCertBridge.v": 21,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 6606,
+  "rocq_loc_by_file": {
+    "FpsBase.v": 478,
+    "FpsFrom.v": 792,
+    "FpsFromProof.v": 945,
+    "FpsPdg.v": 561,
+    "FpsSlicing.v": 828,
+    "FpsImpactScope.v": 409,
+    "NegativeWitnesses.v": 821,
+    "FromPdgSlicingApi.v": 200,
+    "FromPdgSlicingCompCertBridge.v": 1248,
+    "Extract.v": 324
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "extracted/from_pdg_slicing_core_rocq.ml": 2157,
+    "extracted/from_pdg_slicing_core_rocq.mli": 678
+  },
+  "negative_witness_classes": {
+    "bug": "defect confirmed on live Frama-C by the differential probe",
+    "design": "design assumption or latent defect, proved on the model only, not shown reachable",
+    "precond": "documented precondition (guard of the source), total answer of the model",
+    "cand": "rejected candidate"
+  },
+  "negative_witness_count": 20,
+  "negative_witness_ids_by_class": {
+    "bug": [
+      "bug_callwise",
+      "bug_datascope_rm_asserts",
+      "bug_from_array_compound_init",
+      "bug_from_proto_overlap",
+      "bug_from_recursion",
+      "bug_impact_callee_ctrl",
+      "bug_impact_implicit_down",
+      "bug_impact_zone",
+      "bug_pdg_block_after_state",
+      "bug_pdg_indirect_call_ctrl",
+      "bug_pdg_nested_loop_postdom",
+      "bug_pdg_partial_array_init",
+      "bug_pdg_signature_merge",
+      "bug_pdg_spec_ret",
+      "bug_scope_bw_zones_defs",
+      "bug_slicing",
+      "bug_slicing_rd_postcond_api",
+      "bug_sparecode",
+      "bug_sparecode_sig",
+      "bug_volatile"
+    ],
+    "design": [],
+    "precond": [],
+    "cand": []
+  },
+  "negative_witnesses": [
+    {
+      "id": "bug_from_array_compound_init",
+      "stem": "from_array_compound_init",
+      "classification": "bug",
+      "upstream_lines": "plugins/from/src/from_compute.ml:420-436",
+      "diff_report_id": "FPS-01",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_from_array_compound_init"
+      ],
+      "fixed_theorems": [
+        "fixed_from_array_compound_init_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_from_proto_overlap",
+      "stem": "from_proto_overlap",
+      "classification": "bug",
+      "upstream_lines": "plugins/from/src/from_compute.ml:63-78,103-123",
+      "diff_report_id": "FPS-02",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_from_proto_overlap"
+      ],
+      "fixed_theorems": [
+        "fixed_from_proto_overlap_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_from_recursion",
+      "stem": "from_recursion",
+      "classification": "bug",
+      "upstream_lines": "plugins/from/src/from_compute.ml:551-553,602-606",
+      "diff_report_id": "FPS-03",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_from_recursion_empty"
+      ],
+      "fixed_theorems": [
+        "fixed_from_recursion_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_volatile",
+      "stem": "volatile",
+      "classification": "bug",
+      "upstream_lines": "plugins/from/src/from_compute.ml:293-305",
+      "diff_report_id": "FPS-04",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_volatile_strong_update"
+      ],
+      "fixed_theorems": [
+        "fixed_volatile_update_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_callwise",
+      "stem": "callwise",
+      "classification": "bug",
+      "upstream_lines": "plugins/from/src/callwise.ml:74-113",
+      "diff_report_id": "FPS-05",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_callwise_indirect_nonterm"
+      ],
+      "fixed_theorems": [
+        "fixed_callwise_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_pdg_nested_loop_postdom",
+      "stem": "pdg_nested_loop_postdom",
+      "classification": "bug",
+      "upstream_lines": "plugins/pdg/src/ctrlDpds.ml:207-227",
+      "diff_report_id": "FPS-06",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_pdg_nested_loop_postdom"
+      ],
+      "fixed_theorems": [
+        "fixed_pdg_nested_loop_postdom_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_pdg_partial_array_init",
+      "stem": "pdg_partial_array_init",
+      "classification": "bug",
+      "upstream_lines": "plugins/pdg/src/build.ml:836-843",
+      "diff_report_id": "FPS-07",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_pdg_partial_array_init"
+      ],
+      "fixed_theorems": [
+        "fixed_pdg_partial_array_init_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_pdg_indirect_call_ctrl",
+      "stem": "pdg_indirect_call_ctrl",
+      "classification": "bug",
+      "upstream_lines": "plugins/pdg/src/build.ml:680-688",
+      "diff_report_id": "FPS-08",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_pdg_indirect_call_ctrl"
+      ],
+      "fixed_theorems": [
+        "fixed_pdg_indirect_call_ctrl_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_pdg_spec_ret",
+      "stem": "pdg_spec_ret",
+      "classification": "bug",
+      "upstream_lines": "plugins/pdg/src/build.ml:545-579",
+      "diff_report_id": "FPS-09",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_pdg_spec_ret_poststate"
+      ],
+      "fixed_theorems": [
+        "fixed_pdg_spec_ret_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_pdg_block_after_state",
+      "stem": "pdg_block_after_state",
+      "classification": "bug",
+      "upstream_lines": "plugins/pdg/src/sets.ml:128-137",
+      "diff_report_id": "FPS-10",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_pdg_block_after_state"
+      ],
+      "fixed_theorems": [
+        "fixed_pdg_block_after_state_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_pdg_signature_merge",
+      "stem": "pdg_signature_merge",
+      "classification": "bug",
+      "upstream_lines": "plugins/pdg/src/pdg_types/pdgIndex.ml:246-256",
+      "diff_report_id": "FPS-11",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_pdg_signature_merge"
+      ],
+      "fixed_theorems": [
+        "fixed_pdg_signature_merge_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_sparecode_sig",
+      "stem": "sparecode_sig",
+      "classification": "bug",
+      "upstream_lines": "plugins/sparecode/src/transform.ml:34-36,119-148",
+      "diff_report_id": "FPS-12",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_sparecode_sig_mutation"
+      ],
+      "fixed_theorems": [
+        "fixed_sparecode_sig_preservation_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_sparecode",
+      "stem": "sparecode",
+      "classification": "bug",
+      "upstream_lines": "plugins/sparecode/src/transform.ml:69-76,136-148",
+      "diff_report_id": "FPS-13",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_sparecode_annot_spec_nonterm"
+      ],
+      "fixed_theorems": [
+        "fixed_sparecode_preservation_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_slicing",
+      "stem": "slicing",
+      "classification": "bug",
+      "upstream_lines": "plugins/slicing/src/fct_slice.ml:410-419,1293-1305",
+      "diff_report_id": "FPS-14",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_slicing_acsl_inimpl"
+      ],
+      "fixed_theorems": [
+        "fixed_slicing_inimpl_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_slicing_rd_postcond_api",
+      "stem": "slicing_rd_postcond_api",
+      "classification": "bug",
+      "upstream_lines": "plugins/slicing/src/slicingCmds.ml:91-115,slicingTransform.ml:262-318,api.ml:93-94",
+      "diff_report_id": "FPS-15",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_slicing_rd_postcond_api"
+      ],
+      "fixed_theorems": [
+        "fixed_slicing_rd_postcond_api_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_impact_callee_ctrl",
+      "stem": "impact_callee_ctrl",
+      "classification": "bug",
+      "upstream_lines": "plugins/impact/src/compute_impact.ml:168-172,310-339",
+      "diff_report_id": "FPS-16",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_impact_callee_ctrl"
+      ],
+      "fixed_theorems": [
+        "fixed_impact_callee_ctrl_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_impact_implicit_down",
+      "stem": "impact_implicit_down",
+      "classification": "bug",
+      "upstream_lines": "plugins/impact/src/compute_impact.ml:294-366,pdg_aux.ml:153-168",
+      "diff_report_id": "FPS-17",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_impact_implicit_down"
+      ],
+      "fixed_theorems": [
+        "fixed_impact_implicit_down_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_impact_zone",
+      "stem": "impact_zone",
+      "classification": "bug",
+      "upstream_lines": "plugins/impact/src/compute_impact.ml:202-215,pdg_aux.ml:180-198",
+      "diff_report_id": "FPS-18",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_impact_zone_overwrite"
+      ],
+      "fixed_theorems": [
+        "fixed_impact_zone_join_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_datascope_rm_asserts",
+      "stem": "datascope_rm_asserts",
+      "classification": "bug",
+      "upstream_lines": "plugins/scope/src/datascope.ml:112,467-485",
+      "diff_report_id": "FPS-19",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_datascope_rm_asserts"
+      ],
+      "fixed_theorems": [
+        "fixed_datascope_rm_asserts_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_scope_bw_zones_defs",
+      "stem": "scope_bw_zones_defs",
+      "classification": "bug",
+      "upstream_lines": "plugins/scope/src/datascope.ml:193-222,zones.ml:135-222,defs.ml:48-124",
+      "diff_report_id": "FPS-20",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_scope_bw_zones_defs"
+      ],
+      "fixed_theorems": [
+        "fixed_scope_bw_zones_defs_satisfies_spec"
+      ],
+      "companions": []
+    }
+  ],
+  "diff_report": {
+    "present": true,
+    "path": "../diff/diff_report.json",
+    "status": "passed",
+    "confirmed_live_ids": [
+      "FPS-01",
+      "FPS-02",
+      "FPS-03",
+      "FPS-04",
+      "FPS-05",
+      "FPS-06",
+      "FPS-07",
+      "FPS-08",
+      "FPS-09",
+      "FPS-10",
+      "FPS-11",
+      "FPS-12",
+      "FPS-13",
+      "FPS-14",
+      "FPS-15",
+      "FPS-16",
+      "FPS-17",
+      "FPS-18",
+      "FPS-19",
+      "FPS-20"
+    ]
+  },
+  "notes": [],
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_from_pdg_slicing",
+    "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Maps}, compcert.common.{AST,Values,Events,Memory}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})",
+    "bridge_theorem_count": 4,
+    "bridge_lemma_count": 21,
+    "closed_count": 0,
+    "stdlib_reals_only_count": 1,
+    "stdlib_reals_and_compcert_count": 3,
+    "compcert_parameter_theorems": [
+      "FromPdgSlicingCompCertBridge.compcert_from_noninterference",
+      "FromPdgSlicingCompCertBridge.compcert_slice_preserves_exec",
+      "FromPdgSlicingCompCertBridge.compcert_impact_sound"
+    ],
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_files": [
+    "extracted/from_pdg_slicing_core_rocq.ml",
+    "extracted/from_pdg_slicing_core_rocq.mli",
+    "zarith_shim.ml"
+  ]
+}

@@ -1,0 +1,1149 @@
+{
+  "description": "Live Frama-C 35.0~~dev (commit 438c6df4c2) reproducers and paired controls for FromPdgSlicing_core (Stage 43, FPS-01 .. FPS-20). Run offline by ../diff_driver.py partb.",
+  "defects": [
+    {
+      "id": "FPS-01",
+      "github_issue": 311,
+      "summary": "From local array CompoundInit overwrites explicit initializers with Deps.bottom (\\result FROM \\nothing)",
+      "reproducers": [
+        {
+          "cmd": [
+            "frama-c",
+            "bug_fps01.c",
+            "-main",
+            "f",
+            "-deps"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "\\result FROM \\nothing"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": [
+            "frama-c",
+            "ctl_fps01.c",
+            "-main",
+            "f",
+            "-deps"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "\\result FROM x"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_fps01.c",
+          "checks": [
+            {
+              "kind": "stdout_eq",
+              "text": "f(5)=5 f(9)=9\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FPS-02",
+      "github_issue": 312,
+      "summary": "From prototype assigns clobbers overlapping clauses via sequential strong updates (drops a)",
+      "reproducers": [
+        {
+          "cmd": [
+            "frama-c",
+            "bug_fps02.c",
+            "-deps"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "\\result FROM b"
+            },
+            {
+              "kind": "stdout_not_contains",
+              "text": "\\result FROM a"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": [
+            "frama-c",
+            "ctl_fps02.c",
+            "-deps"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "\\result FROM a; b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FPS-03",
+      "github_issue": 313,
+      "summary": "From -deps drops recursive dependency y on 0-alarm unrolled recursion",
+      "reproducers": [
+        {
+          "cmd": [
+            "frama-c",
+            "bug_fps03.c",
+            "-eva-unroll-recursive-calls",
+            "2",
+            "-deps"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "g FROM c; x"
+            },
+            {
+              "kind": "stdout_not_contains",
+              "text": "g FROM c; x; y"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": [
+            "frama-c",
+            "ctl_fps03.c",
+            "-deps"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "g FROM c; x; y"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FPS-04",
+      "github_issue": 314,
+      "summary": "From ignores volatile on strong update (\\result FROM \\nothing)",
+      "reproducers": [
+        {
+          "cmd": [
+            "frama-c",
+            "bug_fps04.c",
+            "-deps"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "\\result FROM \\nothing"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": [
+            "frama-c",
+            "ctl_fps04.c",
+            "-deps"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "\\result FROM reg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FPS-05",
+      "github_issue": 315,
+      "summary": "From -calldeps merges indirect calls per callsite, leaking dead callee formals p1 and q2",
+      "reproducers": [
+        {
+          "cmd": [
+            "frama-c",
+            "bug_fps05.c",
+            "-calldeps"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "p1"
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "q2"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": [
+            "frama-c",
+            "ctl_fps05.c",
+            "-calldeps"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "\\result FROM a"
+            },
+            {
+              "kind": "stdout_not_contains",
+              "text": "FROM a; p1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FPS-06",
+      "github_issue": 316,
+      "summary": "PDG PdgPostdom.preds drops outer-loop entry on nested loops; -slice-return deletes if(cond) and returns 1 instead of 0",
+      "reproducers": [
+        {
+          "cmd": [
+            "frama-c",
+            "bug_fps06.c",
+            "-main",
+            "f",
+            "-slice-return",
+            "f",
+            "-then-on",
+            "Slicing export",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "y = 1;"
+            },
+            {
+              "kind": "stdout_not_contains",
+              "text": "if (cond)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": [
+            "frama-c",
+            "ctl_fps06.c",
+            "-main",
+            "f",
+            "-slice-return",
+            "f",
+            "-then-on",
+            "Slicing export",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "if (! cond)"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_fps06.c",
+          "checks": [
+            {
+              "kind": "stdout_eq",
+              "text": "f(1,1,1)=0\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FPS-07",
+      "github_issue": 317,
+      "summary": "PDG process_init ignores implicit zero-init in partial array CompoundInit; -slice-return drops initializer (UB)",
+      "reproducers": [
+        {
+          "cmd": [
+            "frama-c",
+            "bug_fps07.c",
+            "-slice-return",
+            "main",
+            "-then-on",
+            "Slicing export",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "int a[2];"
+            },
+            {
+              "kind": "stdout_not_contains",
+              "text": "= {1}"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": [
+            "frama-c",
+            "ctl_fps07.c",
+            "-slice-return",
+            "main",
+            "-then-on",
+            "Slicing export",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "a[1] = 0;"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_fps07.c",
+          "checks": [
+            {
+              "kind": "stdout_eq",
+              "text": "a[1]=0\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FPS-08",
+      "github_issue": 318,
+      "summary": "PDG indirect-call CallCtrl drops func_dpds and VarDecl; -slice-assert emits (*p)() with undeclared p",
+      "reproducers": [
+        {
+          "cmd": [
+            "frama-c",
+            "bug_fps08.c",
+            "-main",
+            "caller",
+            "-slice-assert",
+            "f",
+            "-then-on",
+            "Slicing export",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "(*p)();"
+            },
+            {
+              "kind": "stdout_not_contains",
+              "text": "void (*p)(void)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": [
+            "frama-c",
+            "ctl_fps08.c",
+            "-main",
+            "caller",
+            "-slice-assert",
+            "f",
+            "-then-on",
+            "Slicing export",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "f_slice_1();"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FPS-09",
+      "github_issue": 319,
+      "summary": "PDG finalize_pdg for spec-only functions resolves \\result in post-assigns state, dropping In(g)",
+      "reproducers": [
+        {
+          "cmd": [
+            "frama-c",
+            "bug_fps09.c",
+            "-pdg",
+            "-fct-pdg",
+            "ext"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "Out(g)"
+            },
+            {
+              "kind": "stdout_not_contains",
+              "text": "In(g)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": [
+            "frama-c",
+            "ctl_fps09.c",
+            "-pdg",
+            "-fct-pdg",
+            "ext"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "In(g)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FPS-10",
+      "github_issue": 320,
+      "summary": "PDG Sets.find_location_nodes_at_stmt ~before:false reads entry stmt.succs on Block, missing writes inside block",
+      "reproducers": [
+        {
+          "cmd": [
+            "frama-c",
+            "bug_fps10.c",
+            "-load-module",
+            "@PROBE_CMXS"
+          ],
+          "env": {
+            "FPS_PROBE_MODE": "FPS10_block_after"
+          },
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "FPS10_SAW_INNER_WRITE=false"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": [
+            "frama-c",
+            "ctl_fps10.c",
+            "-load-module",
+            "@PROBE_CMXS"
+          ],
+          "env": {
+            "FPS_PROBE_MODE": "FPS10_block_after_ctl"
+          },
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "FPS10_SAW_INNER_WRITE=true"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FPS-11",
+      "github_issue": 321,
+      "summary": "PdgIndex.Signature.merge crashes (Assert_failure) when implicit_inputs <> [] in merge_slices",
+      "reproducers": [
+        {
+          "cmd": [
+            "frama-c",
+            "bug_fps11.c",
+            "-load-module",
+            "@PROBE_CMXS"
+          ],
+          "env": {
+            "FPS_PROBE_MODE": "FPS11_merge_slices"
+          },
+          "checks": [
+            {
+              "kind": "stdout_contains",
+              "text": "FPS11_CRASH=Assert_failure"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": [
+            "frama-c",
+            "ctl_fps11.c",
+            "-load-module",
+            "@PROBE_CMXS"
+          ],
+          "env": {
+            "FPS_PROBE_MODE": "FPS11_merge_slices"
+          },
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "FPS11_MERGE_OK=true"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FPS-12",
+      "github_issue": 322,
+      "summary": "Sparecode mutates signature of address-taken function f(int a, int b) to f(int a)",
+      "reproducers": [
+        {
+          "cmd": [
+            "frama-c",
+            "bug_fps12.c",
+            "-sparecode-analysis",
+            "-then-last",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "int f(int a)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": [
+            "frama-c",
+            "ctl_fps12.c",
+            "-sparecode-analysis",
+            "-then-last",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "int f(int a, int b)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FPS-13",
+      "github_issue": 323,
+      "summary": "Sparecode ignores -sparecode-no-annot: deletes x = 5 while keeping assert x == 5",
+      "reproducers": [
+        {
+          "cmd": [
+            "frama-c",
+            "bug_fps13.c",
+            "-no-unicode",
+            "-sparecode-analysis",
+            "-sparecode-no-annot",
+            "-then-last",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "assert x == 5;"
+            },
+            {
+              "kind": "stdout_not_contains",
+              "text": "x = 5;"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": [
+            "frama-c",
+            "ctl_fps13.c",
+            "-no-unicode",
+            "-sparecode-analysis",
+            "-then-last",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "x = 5;"
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "assert x == 5;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FPS-14",
+      "github_issue": 324,
+      "summary": "Slicing apply_change_call filters InImpl via C-only Inout, deleting g = 42 while keeping assert g == 42",
+      "reproducers": [
+        {
+          "cmd": [
+            "frama-c",
+            "bug_fps14.c",
+            "-no-unicode",
+            "-no-slice-callers",
+            "-slice-return",
+            "main",
+            "-slice-assert",
+            "f",
+            "-then-on",
+            "Slicing export",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "assert g == 42;"
+            },
+            {
+              "kind": "stdout_not_contains",
+              "text": "g = 42;"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": [
+            "frama-c",
+            "ctl_fps14.c",
+            "-no-unicode",
+            "-no-slice-callers",
+            "-slice-return",
+            "main",
+            "-slice-assert",
+            "f",
+            "-then-on",
+            "Slicing export",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "g = 42;"
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "assert g == 42;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FPS-15",
+      "github_issue": 325,
+      "summary": "Slicing -slice-rd misses return x and Slicing.Api.Mark.is_data/is_addr are swapped",
+      "reproducers": [
+        {
+          "cmd": [
+            "frama-c",
+            "bug_fps15.c",
+            "-slice-rd",
+            "x",
+            "-then-on",
+            "Slicing export",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_not_contains",
+              "text": "x = 42;"
+            }
+          ]
+        },
+        {
+          "cmd": [
+            "frama-c",
+            "bug_fps15.c",
+            "-load-module",
+            "@PROBE_CMXS"
+          ],
+          "env": {
+            "FPS_PROBE_MODE": "FPS15_api_swap"
+          },
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "FPS15_SWAPPED=true"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": [
+            "frama-c",
+            "ctl_fps15.c",
+            "-slice-rd",
+            "x",
+            "-then-on",
+            "Slicing export",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "x = 42;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FPS-16",
+      "github_issue": 326,
+      "summary": "Impact filter unconditionally drops callee InCtrl entry node, missing G = 1 inside if(x) callee()",
+      "reproducers": [
+        {
+          "cmd": [
+            "frama-c",
+            "bug_fps16.c",
+            "-impact-annot",
+            "main",
+            "-impact-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_not_contains",
+              "text": "G = 1;"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": [
+            "frama-c",
+            "ctl_fps16.c",
+            "-impact-annot",
+            "main",
+            "-impact-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "G = 1;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FPS-17",
+      "github_issue": 327,
+      "summary": "Impact misses downward InImpl propagation when no SigCallKey is impacted",
+      "reproducers": [
+        {
+          "cmd": [
+            "frama-c",
+            "bug_fps17.c",
+            "-impact-annot",
+            "main",
+            "-impact-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_not_contains",
+              "text": "x = G;"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": [
+            "frama-c",
+            "ctl_fps17.c",
+            "-impact-annot",
+            "main",
+            "-impact-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "x = v;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FPS-18",
+      "github_issue": 328,
+      "summary": "Impact add_to_do_aux overwrites cur.zone on indirect callsite, dropping ua = s.a",
+      "reproducers": [
+        {
+          "cmd": [
+            "frama-c",
+            "bug_fps18.c",
+            "-impact-annot",
+            "leaf",
+            "-impact-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "ub = s.b;"
+            },
+            {
+              "kind": "stdout_not_contains",
+              "text": "ua = s.a;"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": [
+            "frama-c",
+            "ctl_fps18.c",
+            "-impact-annot",
+            "leaf",
+            "-impact-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "ua = s.a;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FPS-19",
+      "github_issue": 329,
+      "summary": "Scope Datascope (-eva-remove-redundant-alarms) ignores AAssert behavior guards and inline asm outputs, marking FALSE assertions Valid",
+      "reproducers": [
+        {
+          "cmd": [
+            "frama-c",
+            "bug_fps19.c",
+            "-eva",
+            "-eva-partition-path",
+            "2",
+            "-eva-remove-redundant-alarms",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "Assertion 'A_false'"
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "3 Completely validated"
+            }
+          ]
+        },
+        {
+          "cmd": [
+            "frama-c",
+            "bug_fps19_asm.c",
+            "-eva",
+            "-eva-remove-redundant-alarms",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "Assertion 'A_post'"
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "1 Locally validated"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": [
+            "frama-c",
+            "ctl_fps19.c",
+            "-eva",
+            "-eva-remove-redundant-alarms",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_not_contains",
+              "text": "Locally validated"
+            },
+            {
+              "kind": "stdout_not_contains",
+              "text": "2 Completely validated"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_fps19.c",
+          "checks": [
+            {
+              "kind": "stdout_eq",
+              "text": "flag=0 x=-5 x_gt_0=0\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FPS-20",
+      "github_issue": 330,
+      "summary": "Scope Zones drops CompoundInit defs and BackwardScope swallows Modif on non-Instr",
+      "reproducers": [
+        {
+          "cmd": [
+            "frama-c",
+            "bug_fps20.c",
+            "-load-module",
+            "@PROBE_CMXS"
+          ],
+          "env": {
+            "FPS_PROBE_MODE": "FPS20_zones_compound"
+          },
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "FPS20_ZONES_HAS_X=false"
+            }
+          ]
+        },
+        {
+          "cmd": [
+            "frama-c",
+            "bug_fps20_bw.c",
+            "-load-module",
+            "@PROBE_CMXS"
+          ],
+          "env": {
+            "FPS_PROBE_MODE": "FPS20_bw_scope"
+          },
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "FPS20_BW_SWALLOWED=true"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": [
+            "frama-c",
+            "ctl_fps20.c",
+            "-load-module",
+            "@PROBE_CMXS"
+          ],
+          "env": {
+            "FPS_PROBE_MODE": "FPS20_zones_compound_ctl"
+          },
+          "checks": [
+            {
+              "kind": "exit",
+              "expect": 0
+            },
+            {
+              "kind": "stdout_contains",
+              "text": "FPS20_ZONES_HAS_X=true"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

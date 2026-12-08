@@ -1,0 +1,430 @@
+{
+  "assumptions_checked": 87,
+  "closed_count": 83,
+  "reals_count": 1,
+  "reals_compcert_count": 3,
+  "unexpected_axioms": [],
+  "class_counts_by_file": {
+    "FpsBase.v": {
+      "closed": 1,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "FpsFrom.v": {
+      "closed": 5,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "FpsFromProof.v": {
+      "closed": 2,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "FpsPdg.v": {
+      "closed": 11,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "FpsSlicing.v": {
+      "closed": 6,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "FpsImpactScope.v": {
+      "closed": 10,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "NegativeWitnesses.v": {
+      "closed": 40,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "FromPdgSlicingApi.v": {
+      "closed": 8,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "FromPdgSlicingCompCertBridge.v": {
+      "closed": 0,
+      "reals": 1,
+      "reals_compcert": 3
+    }
+  },
+  "per_theorem": {
+    "FpsBase.eval_expr_noninterference": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsFrom.fm_compose_bottom_l": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsFrom.fm_compose_bottom_r": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsFrom.fm_substitute_bot": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsFrom.callwise_indirect_no_formal_leak": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsFrom.callwise_nonterm_is_bottom": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsFromProof.from_sound_gen": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsFromProof.from_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsPdg.cfg_succs_preds_sym": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsPdg.postdom_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsPdg.pdg_ctrl_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsPdg.pdg_state_bottom_le": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsPdg.pdg_partial_array_init_covers_all": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsPdg.pdg_slice_closed": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsPdg.pdg_impact_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsPdg.pdg_data_addr_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsPdg.pdg_spec_ret_uses_pre_state": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsPdg.pdg_block_after_sees_body_write": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsPdg.pdg_sig_merge_preserves_implicit": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsSlicing.mark_make_predicates": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsSlicing.mark_lattice_laws": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsSlicing.missing_output_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsSlicing.slice_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsSlicing.call_param_prune_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsSlicing.sparecode_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsImpactScope.impact_enters_callee_ctrl": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsImpactScope.impact_add_todo_preserves_zones": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsImpactScope.impact_downward_inimpl_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsImpactScope.impact_call_out_nonterm_safe": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsImpactScope.impact_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsImpactScope.bw_scope_no_modif_swallow": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsImpactScope.datascope_rm_asserts_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsImpactScope.zones_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsImpactScope.zones_compound_init_preserves_elem0": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FpsImpactScope.defs_sound": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_from_array_compound_init": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_from_array_compound_init_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_from_proto_overlap": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_from_proto_overlap_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_from_recursion_empty": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_from_recursion_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_volatile_strong_update": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_volatile_update_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_callwise_indirect_nonterm": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_callwise_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_pdg_nested_loop_postdom": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_pdg_nested_loop_postdom_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_pdg_partial_array_init": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_pdg_partial_array_init_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_pdg_indirect_call_ctrl": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_pdg_indirect_call_ctrl_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_pdg_spec_ret_poststate": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_pdg_spec_ret_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_pdg_block_after_state": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_pdg_block_after_state_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_pdg_signature_merge": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_pdg_signature_merge_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_sparecode_sig_mutation": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_sparecode_sig_preservation_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_sparecode_annot_spec_nonterm": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_sparecode_preservation_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_slicing_acsl_inimpl": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_slicing_inimpl_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_slicing_rd_postcond_api": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_slicing_rd_postcond_api_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_impact_callee_ctrl": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_impact_callee_ctrl_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_impact_implicit_down": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_impact_implicit_down_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_impact_zone_overwrite": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_impact_zone_join_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_datascope_rm_asserts": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_datascope_rm_asserts_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.refute_buggy_scope_bw_zones_defs": {
+      "class": "closed",
+      "axioms": []
+    },
+    "NegativeWitnesses.fixed_scope_bw_zones_defs_satisfies_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FromPdgSlicingApi.api_from_stmt_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FromPdgSlicingApi.api_from_algebra_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FromPdgSlicingApi.api_pdg_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FromPdgSlicingApi.api_slice_stmt_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FromPdgSlicingApi.api_mark_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FromPdgSlicingApi.api_impact_outputs_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FromPdgSlicingApi.api_datascope_rm_asserts_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FromPdgSlicingApi.api_defs_ascend_spec": {
+      "class": "closed",
+      "axioms": []
+    },
+    "FromPdgSlicingCompCertBridge.compcert_from_noninterference": {
+      "class": "reals_compcert",
+      "axioms": [
+        "ClassicalDedekindReals.sig_forall_dec",
+        "ClassicalDedekindReals.sig_not_dec",
+        "Classical_Prop.classic",
+        "Events.external_functions_sem",
+        "Events.inline_assembly_sem",
+        "FunctionalExtensionality.functional_extensionality_dep"
+      ]
+    },
+    "FromPdgSlicingCompCertBridge.compcert_slice_preserves_exec": {
+      "class": "reals_compcert",
+      "axioms": [
+        "ClassicalDedekindReals.sig_forall_dec",
+        "ClassicalDedekindReals.sig_not_dec",
+        "Classical_Prop.classic",
+        "Events.external_functions_sem",
+        "Events.inline_assembly_sem",
+        "FunctionalExtensionality.functional_extensionality_dep"
+      ]
+    },
+    "FromPdgSlicingCompCertBridge.compcert_impact_sound": {
+      "class": "reals_compcert",
+      "axioms": [
+        "ClassicalDedekindReals.sig_forall_dec",
+        "ClassicalDedekindReals.sig_not_dec",
+        "Classical_Prop.classic",
+        "Events.external_functions_sem",
+        "Events.inline_assembly_sem",
+        "FunctionalExtensionality.functional_extensionality_dep"
+      ]
+    },
+    "FromPdgSlicingCompCertBridge.compcert_mem_store_disjoint_load": {
+      "class": "reals",
+      "axioms": [
+        "ClassicalDedekindReals.sig_forall_dec",
+        "ClassicalDedekindReals.sig_not_dec",
+        "Classical_Prop.classic",
+        "FunctionalExtensionality.functional_extensionality_dep"
+      ]
+    }
+  }
+}
