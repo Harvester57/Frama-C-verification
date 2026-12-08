@@ -80,8 +80,9 @@ Candidates examined and not filed:
   lemmas, `LoopEntry` in function contracts, and `\result` in void
   functions. `Pre`, `Here` and `Init` are accepted in requires, `\old` and
   `Post` in ensures and assigns, `LoopEntry` in loop invariants and asserts
-  inside a loop, and `Init` in lemmas. `AcslScope.label_ok` encodes this
-  table.
+  inside a loop, and `Init` in lemmas. `AcslScope.label_ok` agrees with
+  these 15 cells; its other cells follow `Lenv` by reading, and loop
+  context is not modeled.
 - **Integer semantics, char literals and `\let` / quantifier shadowing.** All
   correct live.
 - **`Cil.truncateInteger64 IBool`.** `(_Bool)2` is folded to 2 by
@@ -128,8 +129,8 @@ offline `framac-dropin-src:local` container.
 - **Deviations.**
   - No float shim is used. CompCert's `Float.from_parsed` is extracted over
     Zarith.
-  - `AcslCoerce.v` and `NegativeWitnesses.v` therefore carry the `reals`
-    class, through the proof terms of `Float.from_parsed`.
+  - `AcslCoerce.v`, `AcslSame.v` and `NegativeWitnesses.v` therefore carry
+    the `reals` class, through the proof terms of `Float.from_parsed`.
   - Inductive definitions are modeled for one unary predicate.
   - The `logic_builtin.ml` signature table is not modeled beyond the types of
     arithmetic operators.

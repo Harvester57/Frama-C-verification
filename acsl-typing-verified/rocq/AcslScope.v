@@ -4,7 +4,7 @@
 
    - name resolution in Logic_typing (PLvar, lines 2726-2760): local
      logic variables (\let, \forall, \exists, \lambda, \sum binders,
-     innermost first) shadow C variables and globals; [lookup_sound]
+     innermost first) shadow C variables and globals; [lookup_innermost]
      shows that the innermost binding wins and [let_elim] that the
      typed [\let x = t; p] is the substitution of [t] for [x] in [p]
      (capture-free on the quantifier-free fragment);
@@ -131,13 +131,13 @@ Inductive clause_kind : Type :=
   | KRequires | KAssumes | KEnsures | KAssigns | KExits
   | KAssert | KLoopInvariant | KLemma.
 
-(* Labels usable in each clause. Every entry below was probed live with
-   frama-c -print (Frama-C 35.0~~dev): \old and Post are rejected in
-   requires; Pre, Here and Init are accepted there; \old and Post are
-   rejected in an assert, LoopEntry is accepted in an assert inside a loop;
-   \old is rejected in a loop invariant, LoopEntry accepted; \old and
-   Post are accepted in ensures and assigns; a global lemma rejects Here
-   and accepts Init. LoopEntry is rejected in function contracts. *)
+(* Labels usable in each clause. 15 cells were probed live (frama-c -print,
+   35.0~~dev): requires rejects \old, Post and accepts Pre, Here, Init;
+   assert rejects \old, Post and accepts Pre, Init, LoopEntry (in a loop);
+   loop invariant rejects \old, accepts LoopEntry; ensures and assigns
+   accept \old, Post; a lemma rejects Here, accepts Init; contracts reject
+   LoopEntry. Other cells follow Lenv (lines 388-465) by reading; whether
+   a statement is inside a loop is not modeled. *)
 Definition label_ok (k : clause_kind) (l : label) : bool :=
   match k, l with
   | (KRequires | KAssumes), (LHere | LPre | LInit) => true
