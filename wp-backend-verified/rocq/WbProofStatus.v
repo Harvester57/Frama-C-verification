@@ -92,6 +92,9 @@ Proof. reflexivity. Qed.
 
 Open Scope char_scope.
 
+(* A nested inductive: no induction scheme is needed, none is generated. *)
+Local Unset Elimination Schemes.
+
 Inductive json : Type :=
 | JNull
 | JBool (b : bool)
@@ -99,6 +102,8 @@ Inductive json : Type :=
 | JStr (s : list ascii)
 | JArr (l : list json)
 | JObj (l : list (list ascii * json)).
+
+Local Set Elimination Schemes.
 
 Definition is_ws (c : ascii) : bool :=
   Ascii.eqb c " " || Ascii.eqb c (ascii_of_nat 10) || Ascii.eqb c (ascii_of_nat 13)

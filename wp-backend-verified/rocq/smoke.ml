@@ -1,0 +1,102 @@
+(* Smoke test of the extracted WP_BACKEND_CORE interface (verify.sh gate 5):
+   every defect #299-#310 on its reproducer, upstream against fixed. *)
+module BigZ = Z
+open Wp_backend_core_rocq
+
+let z = BigZ.of_int
+let check name b =
+  if not b then (print_endline ("SMOKE FAILURE: " ^ name); exit 1)
+
+let am_of vars preds = { am_vars = vars; am_funs = []; am_preds = preds; am_arrays = [] }
+
+let () =
+  (* 1. #299 nested step: rewrite / absurd / contrapose *)
+  let c = FLt (TCst (z 0), TVar 0) in
+  let sq_rw =
+    (SCons (SBranch (c, SCons (SHave (FEq (TVar 1, TVar 2)), SNil), SNil), SNil),
+     FEq (TVar 1, TVar 2)) in
+  let am = am_of [ (1, z 6); (2, z 7) ] [] in
+  check "refutes" (api_refutes [] am sq_rw);
+  check "rewrite fixed refuses nested" (api_tac_rewrite true 1 sq_rw = None);
+  check "rewrite upstream unsound"
+    (not (api_local_check [] am sq_rw (api_tac_rewrite_upstream true 1 sq_rw)));
+  let sq_top = (SCons (SHave (FEq (TVar 1, TVar 2)), SNil), FEq (TVar 1, TVar 2)) in
+  check "rewrite fixed top" (api_tac_rewrite true 0 sq_top <> None);
+  check "rewrite agrees top" (api_tac_rewrite true 0 sq_top = api_tac_rewrite_upstream true 0 sq_top);
+  let hs_ab n =
+    SCons (SHave (FLt (TCst (z 5), TVar 1)), SCons (SBranch (c, SCons (n, SNil), SNil), SNil)) in
+  let sq_ab = (hs_ab (SHave (FLe (TVar 1, TCst (z 5)))), FFalse) in
+  check "absurd fixed refuses" (api_tac_absurd 2 sq_ab = None);
+  check "absurd upstream unsound" (not (api_local_check [] am sq_ab (api_tac_absurd_upstream 2 sq_ab)));
+  check "contrapose fixed refuses" (api_tac_contrapose 2 sq_ab = None);
+  check "contrapose upstream unsound"
+    (not (api_local_check [] am sq_ab (api_tac_contrapose_upstream 2 sq_ab)));
+  (* 2. #300 split on forall x. (c ? p : q) *)
+  let sp_c = FLt (TVar 0, TCst (z 0)) in
+  let sq_split =
+    (SCons (SHave (FAll (0, FIf (sp_c, FTrue, FPred (0, TVar 0)))), SNil), FPred (0, TCst (z 1))) in
+  let dom = [ z (-1); z 1 ] in
+  let am0 = am_of [] [] in
+  check "split upstream loses"
+    (match api_tac_split_forall_if_upstream 0 sq_split with
+     | Some [ s ] -> api_refutes dom am0 s && not (api_refutes dom am0 sq_split)
+     | _ -> false);
+  check "split fixed keeps"
+    (match api_tac_split_forall_if 0 sq_split with
+     | Some [ s ] -> not (api_refutes dom am0 s)
+     | _ -> false);
+  (* 3. #301 overloads *)
+  let db = [ ("f", 0); ("f", 1); ("f_1_", 2) ] in
+  check "overload upstream collides" (api_why3_name_upstream db "f" 0 = api_why3_name_upstream db "f_1_" 2);
+  check "overload fixed distinct" (api_why3_name db "f" 0 <> api_why3_name db "f_1_" 2);
+  check "export_call fixed" (api_export_call db "f" 0 (z 5) = Some (z 5));
+  check "export_call upstream" (api_export_call_upstream db "f" 0 (z 5) = Some (z 2005));
+  (* 4. #302 builtin theories *)
+  let mm = [ ("int.MinMax", [ "max"; "min"; "Max_is_ge"; "Antisymm" ]);
+             ("real.MinMax", [ "max"; "min"; "Max_is_ge"; "Antisymm" ]) ] in
+  check "import upstream clash" (not (api_import_upstream mm));
+  check "import fixed" (api_import mm);
+  (* 5. #303 / #304 triggers *)
+  let tset = TgSet (TgVar 0, TgVar 1, TgVar 2) in
+  check "trigger set upstream" (api_export_triggers_upstream [] [ 0; 1; 2 ] [ tset ] = None);
+  check "trigger set fixed"
+    (api_export_triggers [] [ 0; 1; 2 ] [ tset ] = Some [ WApp3 ("map.Map.set", WVar 0, WVar 1, WVar 2) ]);
+  let tun = TgFun ("P", TgVar 1) in
+  check "trigger unbound upstream" (api_export_triggers_upstream [ "P" ] [ 0 ] [ tun ] = None);
+  check "trigger unbound fixed" (api_export_triggers [ "P" ] [ 0 ] [ tun ] = Some []);
+  (* 6. #305 hexadecimal float literal *)
+  check "hex upstream" (api_parse_literal_upstream "0x1.8p1f" = Some (z 0, z 1));
+  check "hex fixed" (api_parse_literal "0x1.8p1f" = Some (z 24, z 8));
+  check "decimal fixed" (api_parse_literal "1.5e1" = Some (z 15, z 1));
+  check "decimal agrees" (api_parse_literal "1.5e1" = api_parse_literal_upstream "1.5e1");
+  (* 7. #306 multi-behavior status *)
+  check "status upstream" (api_status_upstream 0 [ 0; 1 ] [ ((0, 0), true) ]);
+  check "status fixed" (not (api_status 0 [ 0; 1 ] [ ((0, 0), true) ]));
+  check "status fixed both" (api_status 0 [ 0; 1 ] [ ((0, 0), true); ((0, 1), true) ]);
+  (* 8. #307 session scripts *)
+  check "script upstream crash" (api_load_script_upstream (Some "{ garbage") = 0);
+  check "script fixed fallback" (api_load_script (Some "{ garbage") = 2);
+  check "script control" (api_load_script_upstream (Some "{}") = 2);
+  check "script array" (api_load_script (Some "[ {\"prover\": \"alt-ergo\"} ]") = 1);
+  check "json" (api_parse_json "{\"a\": [1, true, null]}" && not (api_parse_json "{ garbage"));
+  (* 9. #308 asm goto, #309 goto cycle, #310 constructors *)
+  let g_asm = [ (KAsmGoto [ 2 ], [ 1 ]); (KReturn, []); (KPlain, [ 1 ]) ] in
+  check "asm upstream dead" (api_dead_upstream g_asm 0 2);
+  check "asm fixed live" (not (api_dead g_asm 0 2));
+  let g_spin = [ (KPlain, [ 0 ]) ] in
+  check "spin upstream" (api_terminates_upstream g_spin 0);
+  check "spin fixed" (not (api_terminates g_spin 0));
+  check "line fixed" (api_terminates [ (KPlain, [ 1 ]); (KPlain, [ 2 ]); (KReturn, []) ] 0);
+  check "loop upstream" (not (api_terminates_upstream [ (KLoop, [ 0 ]) ] 0));
+  check "ctor upstream" (api_init_hyp_upstream [ 0; 1 ] [ [ (0, z 1) ] ] = [ 0; 1 ]);
+  check "ctor fixed" (api_init_hyp [ 0; 1 ] [ [ (0, z 1) ] ] = [ 1 ]);
+  check "ctor run" (BigZ.equal (api_run_ctors [ (0, z 0) ] [ [ (0, z 1) ] ] 0) (z 1));
+  (* 10. sound tacticals on the reproducer model *)
+  check "absurd_goal" (api_local_check [] am sq_rw (api_tac_absurd_goal sq_rw));
+  check "cut" (api_local_check [] am sq_rw (api_tac_cut (FLe (TVar 1, TVar 2)) 0 sq_rw));
+  check "split_branch" (api_local_check [] am sq_rw (api_tac_split_branch 0 sq_rw));
+  check "clear" (api_local_check [] am sq_ab (api_tac_clear 0 sq_ab));
+  print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
+  print_endline ("API_VERIFIED_OPS=" ^ string_of_int __VER_VALS__);
+  print_endline ("API_UPSTREAM_OPS=" ^ string_of_int __UP_VALS__);
+  print_endline "OCaml WP_BACKEND_CORE interface + smoke checks passed."

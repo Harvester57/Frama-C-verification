@@ -1,10 +1,37 @@
-(* NegativeWitnesses: for every confirmed defect, a refutation of the
-   upstream model (refute_buggy_<stem>) and the specification met by the
-   fixed model (fixed_<stem>_satisfies_spec). The stems match
-   diff/live/manifest.json and the GitHub issues #299-#310. *)
+(* NegativeWitnesses: refutations of the live WP backend defects.
+
+   For every defect confirmed live on Frama-C 35.0~~dev (commit 438c6df4c2)
+   by ../diff/run_diff.sh, this file proves a pair:
+   - refute_buggy_<stem>*: the faithful model of the upstream code
+     violates its specification (stated as a negation);
+   - fixed_<stem>_satisfies_spec: the verified model satisfies it.
+   The stems match diff/live/manifest.json and GitHub issues #299-#310.
+
+   Catalogue (one line per defect; parsed by verify.sh gate 6):
+
+   WITNESS stem=tac_nested_step_global class=bug lines=plugins/wp/src/TacRewrite.ml:21-55,plugins/wp/src/TacChoice.ml:55-93,plugins/wp/src/Conditions.ml:1778-1805,plugins/wp/src/ProofScript.ml:49-55,plugins/wp/src/Tactical.ml:425-437 diff=bug_tac_nested_step_global
+   WITNESS stem=tac_split_forall_if class=bug lines=plugins/wp/src/TacSplit.ml:311-332 diff=bug_tac_split_forall_if
+   WITNESS stem=logic_overload_collision class=bug lines=plugins/wp/src/LogicUsage.ml:137-155 diff=bug_logic_overload_collision
+   WITNESS stem=why3_builtin_theory_clash class=bug lines=src/libraries/qed/symbol.ml,plugins/wp/src/ExportWhy3.ml,plugins/wp/src/LogicBuiltins.ml diff=bug_why3_builtin_theory_clash
+   WITNESS stem=why3_trigger_set_typo class=bug lines=plugins/wp/src/ExportWhy3.ml:198 diff=bug_why3_trigger_set_typo
+   WITNESS stem=why3_trigger_unbound_var class=bug lines=plugins/wp/src/ExportWhy3.ml:186-193,plugins/wp/src/LogicCompiler.ml:432-437 diff=bug_why3_trigger_unbound_var
+   WITNESS stem=cfloat_hex_literal class=bug lines=plugins/wp/src/Cfloat.ml:133-176 diff=bug_cfloat_hex_literal
+   WITNESS stem=multi_behavior_shared_proof class=bug lines=plugins/wp/src/wpPropId.ml:1127-1151,plugins/wp/src/wpo.ml:636-697,plugins/wp/src/cfgCalculus.ml:52-62,plugins/wp/src/cfgWP.ml:1589-1625 diff=bug_multi_behavior_shared_proof
+   WITNESS stem=session_script_json_crash class=bug lines=plugins/wp/src/ProofSession.ml:62-66,plugins/wp/src/ProverScript.ml:541,plugins/wp/src/ProverScript.ml:647 diff=bug_session_script_json_crash
+   WITNESS stem=cfg_asm_goto_edges class=bug lines=src/kernel/services/analysis/interpreted_automata.ml:796-805,plugins/wp/src/cfgInfos.ml:47-51,plugins/wp/src/cfgInfos.ml:465-477 diff=bug_cfg_asm_goto_edges
+   WITNESS stem=cfg_goto_cycle_terminates class=bug lines=plugins/wp/src/cfgInfos.ml:540-544,plugins/wp/src/cfgInfos.ml:297 diff=bug_cfg_goto_cycle_terminates
+   WITNESS stem=cfg_init_constructor class=bug lines=plugins/wp/src/cfgInit.ml:30-42 diff=bug_cfg_init_constructor
+   WITNESS stem=bitwised_mask_wrap class=cand lines=plugins/wp/src/TacBitwised.ml diff=none
+
+   The cand entry is a rejected candidate: the 63-bit mask of TacBitwised
+   wraps for n >= 62, but the tactic stays sound (bitwised_mask_wraps,
+   tac_bitwised_upstream_local_sound).
+
+   Zero custom axioms, zero admitted proofs. *)
 
 From Stdlib Require Import ZArith List Bool Lia String Ascii QArith.
 From WpBackendVerified Require Import WbSequent WbTactics WbWhy3Export WbProofStatus WbCfg.
+From WpBackendVerified Require WbTacticsInt.
 Import ListNotations.
 Open Scope Z_scope.
 
@@ -72,16 +99,17 @@ Proof.
   pose proof (H [] sq [sub] Ht Hall m) as Hm. rewrite Hr in Hm. discriminate.
 Qed.
 
-Theorem refute_buggy_tac_nested_step_global :
-  ~ tactical_sound (tac_rewrite_upstream true 1) /\
-  ~ tactical_sound (tac_absurd_upstream 2) /\
+Theorem refute_buggy_tac_nested_step_global_rewrite :
+  ~ tactical_sound (tac_rewrite_upstream true 1).
+Proof. exact (unsound_of _ _ _ _ sq_rw_step sq_rw_sub_holds sq_rw_refuted). Qed.
+
+Theorem refute_buggy_tac_nested_step_global_absurd :
+  ~ tactical_sound (tac_absurd_upstream 2).
+Proof. exact (unsound_of _ _ _ _ sq_ab_step (hs_ab_sub_holds _) sq_ab_refuted). Qed.
+
+Theorem refute_buggy_tac_nested_step_global_contrapose :
   ~ tactical_sound (tac_contrapose_upstream 2).
-Proof.
-  split; [|split].
-  - exact (unsound_of _ _ _ _ sq_rw_step sq_rw_sub_holds sq_rw_refuted).
-  - exact (unsound_of _ _ _ _ sq_ab_step (hs_ab_sub_holds _) sq_ab_refuted).
-  - exact (unsound_of _ _ _ _ sq_cp_step (hs_ab_sub_holds _) sq_ab_refuted).
-Qed.
+Proof. exact (unsound_of _ _ _ _ sq_cp_step (hs_ab_sub_holds _) sq_ab_refuted). Qed.
 
 Theorem fixed_tac_nested_step_global_satisfies_spec : forall dir k,
   local_sound (tac_rewrite dir k) /\ local_sound (tac_absurd k) /\
@@ -136,9 +164,11 @@ Qed.
 (* ------------------------------------------------------------------ *)
 
 Theorem refute_buggy_logic_overload_collision :
-  export_call print_upstream overload_db overload_defs sym_f_int 5
-  <> Some (overload_defs sym_f_int 5).
-Proof. vm_compute. discriminate. Qed.
+  ~ (forall l x, In l overload_db ->
+     export_call print_upstream overload_db overload_defs l x = Some (overload_defs l x)).
+Proof.
+  intros H. specialize (H sym_f_int 5 (or_introl eq_refl)). vm_compute in H. discriminate.
+Qed.
 
 Theorem fixed_logic_overload_collision_satisfies_spec : forall l x,
   In l overload_db ->
@@ -153,8 +183,8 @@ Qed.
 (* ------------------------------------------------------------------ *)
 
 Theorem refute_buggy_why3_builtin_theory_clash :
-  import_upstream [] [th_int_minmax; th_real_minmax] = None.
-Proof. reflexivity. Qed.
+  ~ (exists s, import_upstream [] [th_int_minmax; th_real_minmax] = Some s).
+Proof. intros [s H]. vm_compute in H. discriminate. Qed.
 
 Theorem fixed_why3_builtin_theory_clash_satisfies_spec :
   (exists s, import_fixed [] [th_int_minmax; th_real_minmax] = Some s) /\
@@ -172,8 +202,8 @@ Qed.
 Definition tg_set : trigger := TgSet (TgVar 0) (TgVar 1) (TgVar 2).
 
 Theorem refute_buggy_why3_trigger_set_typo :
-  export_triggers_upstream (std_lib []) [0%nat; 1%nat; 2%nat] [tg_set] = None.
-Proof. reflexivity. Qed.
+  ~ (exists ws, export_triggers_upstream (std_lib []) [0%nat; 1%nat; 2%nat] [tg_set] = Some ws).
+Proof. intros [ws H]. vm_compute in H. discriminate. Qed.
 
 Theorem fixed_why3_trigger_set_typo_satisfies_spec :
   export_triggers_fixed (std_lib []) [0%nat; 1%nat; 2%nat] [tg_set]
@@ -191,8 +221,8 @@ Proof. split; [reflexivity|exact export_triggers_fixed_total]. Qed.
 Definition tg_unbound : trigger := TgFun "P"%string (TgVar 1).
 
 Theorem refute_buggy_why3_trigger_unbound_var :
-  export_triggers_upstream (std_lib ["P"%string]) [0%nat] [tg_unbound] = None.
-Proof. reflexivity. Qed.
+  ~ (exists ws, export_triggers_upstream (std_lib ["P"%string]) [0%nat] [tg_unbound] = Some ws).
+Proof. intros [ws H]. vm_compute in H. discriminate. Qed.
 
 Theorem fixed_why3_trigger_unbound_var_satisfies_spec :
   export_triggers_fixed (std_lib ["P"%string]) [0%nat] [tg_unbound] = Some [] /\
@@ -204,12 +234,19 @@ Proof. split; [reflexivity|exact export_triggers_fixed_scoped]. Qed.
 (* #305 cfloat_hex_literal (soundness)                                   *)
 (* ------------------------------------------------------------------ *)
 
+(* hex_lit is the text 0x1.8p1f (hex_lit_text), of C99 value 3
+   (hex_lit_value); the upstream parser reads 0. *)
 Theorem refute_buggy_cfloat_hex_literal :
-  hex_lit = list_ascii_of_string "0x1.8p1f"%string /\
-  parse_upstream hex_lit = Some (0 # 1)%Q /\
-  exists q, hex_value 1 ["1"%char] ["8"%char] false ["1"%char] = Some q /\ (q == 3)%Q.
+  ~ (forall neg hm hf eneg ed sfx,
+       hm <> [] -> forallb is_hex hm = true -> forallb is_hex hf = true ->
+       ed <> [] -> forallb is_dec ed = true -> In sfx hex_sfx ->
+       parse_upstream (render_hex neg hm hf eneg ed sfx) = hex_value (sgn neg) hm hf eneg ed).
 Proof.
-  split; [exact hex_lit_text|split; [exact parse_upstream_hex_lit|exact hex_lit_value]].
+  intros H.
+  specialize (H false ["1"%char] ["8"%char] false ["1"%char] ["f"%char]).
+  assert (E : parse_upstream hex_lit = hex_value 1 ["1"%char] ["8"%char] false ["1"%char]).
+  { apply H; try discriminate; try reflexivity. right. left. reflexivity. }
+  rewrite parse_upstream_hex_lit in E. vm_compute in E. discriminate.
 Qed.
 
 Theorem fixed_cfloat_hex_literal_satisfies_spec :
@@ -227,10 +264,12 @@ Open Scope nat_scope.
 (* ------------------------------------------------------------------ *)
 
 Theorem refute_buggy_multi_behavior_shared_proof :
-  goals_sound bhv_holds bhv_goals /\ status_upstream 0 bhv_goals = true /\
-  In 1%nat bhv_selected /\ bhv_holds 0 1 = false.
+  ~ (forall holds gs pid bhvs, goals_sound holds gs -> status_upstream pid gs = true ->
+       forall b, In b bhvs -> holds pid b = true).
 Proof.
-  split; [exact bhv_goals_sound|split; [exact bhv_upstream_valid|exact bhv_fails_in_B]].
+  intros H. destruct bhv_fails_in_B as [Hin Hf].
+  rewrite (H bhv_holds bhv_goals 0 bhv_selected bhv_goals_sound bhv_upstream_valid 1 Hin) in Hf.
+  discriminate.
 Qed.
 
 Theorem fixed_multi_behavior_shared_proof_satisfies_spec :
@@ -243,9 +282,10 @@ Proof. split; [exact bhv_fixed_unknown|exact status_fixed_sound]. Qed.
 (* #307 session_script_json_crash (crash)                                *)
 (* ------------------------------------------------------------------ *)
 
+(* The control script {} is a Script Error (script_ctl_falls_back). *)
 Theorem refute_buggy_session_script_json_crash :
-  load_upstream (Some script_bad) = OCrash /\ load_upstream (Some script_ctl) = OFallback.
-Proof. split; [exact script_bad_crashes|exact script_ctl_falls_back]. Qed.
+  ~ (forall file, load_upstream file <> OCrash).
+Proof. intros H. exact (H (Some script_bad) script_bad_crashes). Qed.
 
 Theorem fixed_session_script_json_crash_satisfies_spec :
   (forall file, load_fixed file <> OCrash) /\
@@ -257,8 +297,8 @@ Proof. split; [exact load_fixed_total|exact load_fixed_agrees_total]. Qed.
 (* ------------------------------------------------------------------ *)
 
 Theorem refute_buggy_cfg_asm_goto_edges :
-  path (succ_fixed g_asm) 0 2 /\ dead_upstream g_asm 0 2 = true.
-Proof. split; [exact g_asm_reaches_L|exact g_asm_upstream_dead]. Qed.
+  ~ (forall g entry n, dead_upstream g entry n = true -> ~ path (succ_fixed g) entry n).
+Proof. intros H. exact (H g_asm 0 2 g_asm_upstream_dead g_asm_reaches_L). Qed.
 
 Theorem fixed_cfg_asm_goto_edges_satisfies_spec :
   dead_fixed g_asm 0 2 = false /\
@@ -273,8 +313,12 @@ Qed.
 (* ------------------------------------------------------------------ *)
 
 Theorem refute_buggy_cfg_goto_cycle_terminates :
-  terminates_upstream g_spin = true /\ forall k, pathn (succ_fixed g_spin) k 0 0.
-Proof. split; [exact g_spin_upstream_terminates|exact g_spin_diverges]. Qed.
+  ~ (forall g entry, terminates_upstream g = true ->
+       exists bound, forall k n, pathn (succ_fixed g) k entry n -> k < bound).
+Proof.
+  intros H. destruct (H g_spin 0 g_spin_upstream_terminates) as [bound Hb].
+  pose proof (Hb bound 0 (g_spin_diverges bound)). lia.
+Qed.
 
 Theorem fixed_cfg_goto_cycle_terminates_satisfies_spec :
   terminates_fixed g_spin 0 = false /\ terminates_fixed g_line 0 = true /\
@@ -289,11 +333,26 @@ Qed.
 (* ------------------------------------------------------------------ *)
 
 Theorem refute_buggy_cfg_init_constructor :
-  In 0%nat (init_hyp_upstream ctor_globals ctor_ctors) /\
-  run_ctors ctor_init ctor_ctors 0 <> ctor_init 0.
-Proof. split; [exact ctor_upstream_assumes_x|rewrite ctor_x_at_main; discriminate]. Qed.
+  ~ (forall init globals cs x,
+       In x (init_hyp_upstream globals cs) -> run_ctors init cs x = init x).
+Proof.
+  intros H. pose proof (H ctor_init ctor_globals ctor_ctors 0 ctor_upstream_assumes_x) as E.
+  rewrite ctor_x_at_main in E. discriminate.
+Qed.
 
 Theorem fixed_cfg_init_constructor_satisfies_spec :
   init_hyp_fixed ctor_globals ctor_ctors = [] /\
   (forall init globals cs x, In x (init_hyp_fixed globals cs) -> run_ctors init cs x = init x).
 Proof. split; [exact ctor_fixed_drops_x|exact init_hyp_fixed_sound]. Qed.
+
+(* ------------------------------------------------------------------ *)
+(* Rejected candidate: TacBitwised mask wrap-around                      *)
+(* ------------------------------------------------------------------ *)
+
+Theorem companion_bitwised_mask_wrap_sound :
+  WbTacticsInt.mask_upstream 62 <> WbTacticsInt.mask_exact 62 /\
+  forall n, local_sound (WbTacticsInt.tac_bitwised_upstream n).
+Proof.
+  split; [exact (proj1 WbTacticsInt.bitwised_mask_wraps)|].
+  exact WbTacticsInt.tac_bitwised_upstream_local_sound.
+Qed.
