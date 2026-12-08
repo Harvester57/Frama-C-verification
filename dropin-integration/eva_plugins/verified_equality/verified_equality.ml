@@ -536,7 +536,14 @@ struct
 
   (* The equivalents of [key] are given by the core; each is evaluated by the
      oracle through an Eva expression with the same key, and the results are
-     narrowed, as in the native [coop_eval]. *)
+     narrowed, as in the native [coop_eval].
+     Alarms: [Alarmset.all], not the native [Alarmset.none] (issue #198). The
+     domain product intersects the alarms of every domain, so [none] would
+     erase the [!\dangling] and [\initialized] statuses that cvalue computes
+     for [key]: equalities survive [free] and the end of the scope of a
+     pointed local, which make pointer values indeterminate without writing
+     them. [all] is neutral for the intersection (EvaGlue_core theorem
+     [fixed_eq_coop_eval_preserves_alarms]); the narrowed value is kept. *)
   let coop_eval oracle state key =
     match C.api_eqd_find_equivalents key state with
     | [] -> `Value (Value.top, None), Alarmset.all
@@ -550,7 +557,7 @@ struct
         in
         let v = List.fold_left aux (`Value Value.top) exps in
         let v = Lattice_bounds.Bottom.map (fun v -> imprecise_origin v, None) v in
-        v, Alarmset.none
+        v, Alarmset.all
 
   let extract_expr ~oracle _context state expr =
     let expr = Eva_ast.const_fold expr in

@@ -4,7 +4,14 @@
     "k2_c_rem": {"issue": 2, "core": "Ival_core", "operation": "Int_interval.c_rem"},
     "k3_backward_mult_int_left": {"issue": 3, "core": "Ival_core", "operation": "Ival.backward_mult_int_left"},
     "k4_backward_cast_d2s": {"issue": 4, "core": "Fval_core", "operation": "Float_interval.backward_cast"},
-    "k106_pow_nan_y": {"issue": 106, "core": "BuiltinsFloat_core", "operation": "Float_interval.pow"}
+    "k8_ival_narrow_signed_zero": {"issue": 8, "core": "Cvalue_core", "operation": "Ival.narrow"},
+    "k38_ival_bnot_float": {"issue": 38, "core": "Cvalue_core", "operation": "Ival.bitwise_signed_not"},
+    "k106_pow_nan_y": {"issue": 106, "core": "BuiltinsFloat_core", "operation": "Float_interval.pow"},
+    "kc_int_val_forward_comp": {"issue": null, "core": "Cvalue_core", "operation": "Int_val.forward_comp"},
+    "kc_ival_cast_i2f_inv_int": {"issue": null, "core": "Cvalue_core", "operation": "Ival.cast_int_to_float_inverse"},
+    "kc_cvalue_merge_distinct_float": {"issue": null, "core": "Cvalue_core", "operation": "Cvalue.V.merge_distinct_bits"},
+    "kc_cvalue_cast_i2i_float": {"issue": null, "core": "Cvalue_core", "operation": "Cvalue.V.cast_int_to_int"},
+    "kc_ival_widen_int_float": {"issue": null, "core": "Cvalue_core", "operation": "Ival.widen"}
   },
   "eva": [
     {

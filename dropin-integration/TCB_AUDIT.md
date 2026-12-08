@@ -1,13 +1,13 @@
 # Trusted Computing Base Audit: Drop-In Integration
 
-This audit lists what must be trusted, beyond the Rocq proofs of the `*-verified` stages, for the results of [`./README.md`](./README.md) to hold. The extracted cores themselves are audited in their stages (for instance [`../inout-sign-verified/TCB_AUDIT.md`](../inout-sign-verified/TCB_AUDIT.md), [`../ival-verified/README.md`](../ival-verified/README.md), [`../fval-verified/TCB_AUDIT.md`](../fval-verified/TCB_AUDIT.md)); this file covers only the unverified boundary that connects them to Frama-C. The per-adapter notes with line references are [`./eva_plugins/verified_taint/NOTES.md`](./eva_plugins/verified_taint/NOTES.md), [`./eva_plugins/verified_symbolic_locs/NOTES.md`](./eva_plugins/verified_symbolic_locs/NOTES.md) and [`./eva_plugins/verified_equality/NOTES.md`](./eva_plugins/verified_equality/NOTES.md).
+This audit lists what must be trusted, beyond the Rocq proofs of the `*-verified` stages, for the results of [`./README.md`](./README.md) to hold. The extracted cores themselves are audited in their stages (for instance [`../inout-sign-verified/TCB_AUDIT.md`](../inout-sign-verified/TCB_AUDIT.md), [`../ival-verified/README.md`](../ival-verified/README.md), [`../fval-verified/TCB_AUDIT.md`](../fval-verified/TCB_AUDIT.md), [`../cvalue-verified/TCB_AUDIT.md`](../cvalue-verified/TCB_AUDIT.md), [`../octagons-verified/TCB_AUDIT.md`](../octagons-verified/TCB_AUDIT.md), [`../gauges-verified/TCB_AUDIT.md`](../gauges-verified/TCB_AUDIT.md)); this file covers only the unverified boundary that connects them to Frama-C. The per-adapter notes with line references are [`./eva_plugins/verified_taint/NOTES.md`](./eva_plugins/verified_taint/NOTES.md), [`./eva_plugins/verified_symbolic_locs/NOTES.md`](./eva_plugins/verified_symbolic_locs/NOTES.md), [`./eva_plugins/verified_equality/NOTES.md`](./eva_plugins/verified_equality/NOTES.md), [`./eva_plugins/verified_octagon/NOTES.md`](./eva_plugins/verified_octagon/NOTES.md), and [`./eva_plugins/verified_gauges/NOTES.md`](./eva_plugins/verified_gauges/NOTES.md).
 
 ## 1. What is used read-only
 
 - Extracted cores, compiled at build time from their stage directories and never copied into `dropin-integration/` (host test `test_extracted_cores_not_vendored`):
-  - Track 1: `inout_sign_core_rocq`, `equality_core_rocq`, `taint_core_rocq`, `symbolic_locs_core_rocq`.
-  - Track 2: `ival_core_rocq`, `fval_core_rocq`, `builtins_float_core_rocq`.
-- Shims: one `zarith_shim.ml` serves all cores. The copies of the four domain stages, `fval-verified` and `builtins-float-verified` are byte-identical; the `ival-verified` copy differs only by its first comment line (host tests `test_domain_core_shims_identical`, `test_ival_shim_differs_only_by_header`). `float_shim.ml` and `float_shim_stubs.c` are byte-identical in `fval-verified`, `symbolic-locs-verified` and `builtins-float-verified` (`test_float_shims_identical`).
+  - Track 1: `inout_sign_core_rocq`, `equality_core_rocq`, `taint_core_rocq`, `symbolic_locs_core_rocq`, `octagons_core_rocq`, `gauges_core_rocq`.
+  - Track 2: `ival_core_rocq`, `fval_core_rocq`, `builtins_float_core_rocq`, `cvalue_core_rocq`.
+- Shims: one `zarith_shim.ml` serves all cores. The copies of all six domain stages, `fval-verified`, `builtins-float-verified`, and `cvalue-verified` are byte-identical; the `ival-verified` copy differs only by its first comment line (host tests `test_domain_core_shims_identical`, `test_ival_shim_differs_only_by_header`). `float_shim.ml` and `float_shim_stubs.c` are byte-identical in `fval-verified`, `symbolic-locs-verified`, `builtins-float-verified`, `octagons-verified`, and `cvalue-verified` (`test_float_shims_identical`).
 - Build flags: extracted code is compiled with warnings disabled (`-w -a`), as in the stages. The C stubs are compiled with `-O2 -frounding-math -fPIC`.
 
 ## 2. Shared glue ([`./eva_plugins/common/dropin_glue.ml`](./eva_plugins/common/dropin_glue.ml))
@@ -40,7 +40,7 @@ It converts identifiers only and makes no abstract decision.
 - **Same as native (no reduction modelled):** `assume_bounded`, `assume_not_nan`, `assume_pointer`, `assume_aligned` and `assume_comparable` return `Unknown` with the value unchanged; `backward_unop` and `backward_cast` return no reduction; `relate` returns empty.
 - **Collision fallback.** A base-substitution collision makes the core return `None`, where native code uses `assert false`. The adapter warns once and drops the state to top.
 
-### verified-equality, verified-taint, verified-symbolic-locs
+### verified-equality, verified-taint, verified-symbolic-locs, verified-octagon, verified-gauges
 
 Their full boundary tables are in their `NOTES.md` files (section (a)). The points that matter for trust:
 
@@ -48,6 +48,7 @@ Their full boundary tables are in their `NOTES.md` files (section (a)). The poin
   - Expressions are translated to the core's `sym_expr`. Float constants are keyed by their IEEE-754 bit pattern, which is the fix of #117. The native `Hcexprs` is not used.
   - **Unproved assumption:** two Eva expressions with the same key have the same concrete value. It holds by construction of the translation: constants are bit-exact, lvalue keys carry the read type, and addresses are bit-level arithmetic.
   - Recursive `start_call`, recursive `finalize_call` (renaming-aware substitution and withdrawal, which fixes [#181](https://github.com/Harvester57/Frama-C-verification/issues/181) and is backed by `api_eqd_start_recursive_call_sound` / `api_eqd_finalize_recursive_call_sound` and `refute_recursive_subst_finalize`), and `relate` (`api_eqd_relate`) are computed by `Equality_core`.
+  - `coop_eval` returns `Alarmset.all` (neutral for `Domain_product`'s `Alarmset.inter`), preserving `cvalue`'s `!\dangling` and `\initialized` alarms after `free()` or block-scope exit (fixing [#198](https://github.com/Harvester57/Frama-C-verification/issues/198), proved by `EvaGlue_core` theorem `fixed_eq_coop_eval_preserves_alarms`).
 - **verified-taint.**
   - Zones are converted with the core's `insert_itv`/`api_z_add`. Unrepresentable zones over-approximate (top when added or tested, bottom when removed).
   - Recursive `start_call` (simultaneous pre-rename argument/callee evaluation + bit-exact base renaming) and recursive `finalize_call` (copy-to-original renaming + non-address-taken `withdrawal` restore), which eliminate all four witnesses of #33, are computed by `Taint_core` (`api_mt_start_recursive_call`, `api_mt_finalize_recursive_call`) and backed by two-execution non-interference soundness theorems (`api_mt_start_recursive_call_sound`, `api_mt_finalize_recursive_call_sound`). Multi-state auto-taint for buffer-writing functions (#47) delegates directly to `api_mt_auto_taint_buf`.
@@ -57,6 +58,12 @@ Their full boundary tables are in their `NOTES.md` files (section (a)). The poin
   - Expressions are encoded only in the fragment where the core's evaluation agrees with C. Anything else is never recorded and answers top.
   - Each `Cvalue.V` conversion is accepted only if it round-trips to a `V.equal` value.
   - Zones are converted from bits to bytes. This is the only inexact conversion, and it over-approximates (bit-fields).
+- **verified-octagon.**
+  - Relational diamond/octagon state, transitive saturation, lattice (`is_included`, `join`, `widen`, `narrow`), invalidation, comparison evaluation (including `!=`), and assignment transfers are computed by `Octagons_core`.
+  - The adapter interns variables bijectively into `C.var_id`, rewrites C expressions into `+/- (X +/- Y - c)` with overflow/downcast guards, tracks bit-level `vdeps` and `modified` zones, checks `data`/`indirect` intersection before `api_oct_assign_self_shift` (#9), scales `MinusPP` by `sizeof` and guards `PlusPI`/`MinusPI` right-linearization (#10), and reverts recursive copy bases in `finalize_call` (#32).
+- **verified-gauges.**
+  - Lattice (`is_included`, `join`, `widen`, `narrow`), loop lifecycle (`enter_loop`, `inc`, `leave_loop`), expression translation with overflow/cast guards (`fits_in_type`), assignment transfer, backward loop-counter reduction (`api_assume`), variable evaluation, and call argument binding are computed by `Gauges_core` (never calling any `*_upstream` variant).
+  - Bases are interned bijectively (`Base.null -> 0`, all others `>= 1`), rejecting `Base.Variable _` bases; `GTop` absorbs `None` fallbacks on mismatched loop stacks or non-natural duplicate loop re-entry; fixes #18 and #19.
 
 ## 4. Optional `==` fast path
 
@@ -71,13 +78,14 @@ No other `==` appears in adapter code (host test `test_physical_equality_only_in
 
 ## 5. Track 2 kernel patch ([`./kernel_patch/verified-kernel.patch`](./kernel_patch/verified-kernel.patch))
 
-- **Scope.** Six upstream files change (`test_kernel_patch_touches_only_expected_files`); everything else of Frama-C master `438c6df4c2` is unchanged.
-  - **Library.** `src/kernel/dune` adds the library `frama-c.verified_cores` ([`./kernel_patch/verified_cores.dune`](./kernel_patch/verified_cores.dune)). The library holds the copied extracted cores and the shims; `float_shim_stubs.c` is compiled with `-frounding-math`.
+- **Scope.** Seven upstream files change (`test_kernel_patch_touches_only_expected_files`); everything else of Frama-C master `438c6df4c2` is unchanged.
+  - **Library.** `src/kernel/dune` adds the library `frama-c.verified_cores` ([`./kernel_patch/verified_cores.dune`](./kernel_patch/verified_cores.dune)). The library holds the copied extracted cores (`Ival_core`, `Fval_core`, `BuiltinsFloat_core`, `Cvalue_core`) and the shims; `float_shim_stubs.c` is compiled with `-frounding-math`.
   - **`Int_interval`.** The exported `inject_range`, `mem`, `is_included`, `join`, `narrow`/`meet`, `widen`, `complement_under`, `add_singleton_int`, `add`, `neg`, `abs`, `scale`, `mul`, `div`, `ediv`, `c_rem` and `cast` are `Ival_core`'s.
     - The record fields of `Int_interval.t` and `Ival_core_rocq.itv` are the same and share the invariant (`modu > 0`, `0 <= rem < modu`, bounds congruent to `rem`), so the conversions are field copies.
     - The widening thresholds are computed as natively (size limits plus hints) and passed to the core.
     - Native helpers that call these operations inside `int_interval.ml` keep the native versions. The shadowed native definitions stay in the file for reference, under `[@@@warning "-32"]`.
-  - **`Ival.backward_mult_int_left`.** It is `Ival_core`'s. `right` and `result` are abstracted by their integer bounds, as the native function does.
+  - **`Int_val` (`Cvalue_core`).** Exported `is_included`, `join` (`Itv/Itv` and non-overflowing `Set/Set`), `narrow`/`meet`, `intersects`, `forward_comp` (fixing `int_val.ml:549` `intersects i2 i2`), `backward_comp_left` (`Rle | Rlt | Rge | Rgt | Req`), `cast_int_to_int` (preserving physical sharing for `Cvalue.V.to_int`), `bitwise_signed_not`, and `bitwise_unsigned_not` delegate to `Cvalue_core_rocq.iv_*` with dynamic `sc = max 1 (small_cardinal_Int ())` (`-eva-ilevel`).
+  - **`Ival` (`Ival_core` + `Cvalue_core`).** `backward_mult_int_left` delegates to `Ival_core`; `narrow` on `{0}` vs `Float` delegates to `Cvalue_core_rocq.iv_narrow` (fixing [#8](https://github.com/Harvester57/Frama-C-verification/issues/8)); `cast_int_to_float` (`Single`/`Double` on `Int`) and `cast_int_to_float_inverse` (fixing `ival.ml:260` crash on non-zero `Int`) delegate to `Cvalue_core`; `widen` (non-zero `Int` vs `Float`, `ival.ml:140`) and type-punned `Float` inputs to `add_int`/`neg_int`/`div`/`cast_int_to_int`/`bitwise_signed_not`/`bitwise_unsigned_not` (including [#38](https://github.com/Harvester57/Frama-C-verification/issues/38)) topify cleanly instead of raising `Assert_failure`.
   - **`Fval`.** It now includes `Float_interval.Fc_verified`, the OCaml-float instance in which, for binary32 and binary64:
     - the lattice, the predicates, `neg`/`abs`/`add`/`sub`/`mul`/`div`/`sqrt`, the comparisons, the backward operators and `backward_cast` are `Fval_core`'s;
     - `exp`/`log`/`log10`/`cos`/`sin`/`acos`/`asin`/`atan`/`pow`/`fmod`/`atan2` are `BuiltinsFloat_core`'s, in binary64 only. The C library function is an explicit argument of the verified transformer, and the host libm (OCaml's `Float` functions) is passed, as in [`../builtins-float-verified/TCB_AUDIT.md`](../builtins-float-verified/TCB_AUDIT.md).
@@ -85,8 +93,8 @@ No other `==` appears in adapter code (host test `test_physical_equality_only_in
 - **Not replaced (native code kept).**
   - `long double` and real precisions.
   - Float `widen`: the core's widening takes an explicit threshold list, while native uses `Fc_float`'s default thresholds.
-  - Float `forward_cast` (the native signature has no source precision), `floor`/`ceil`/`trunc`/`round`, `subdivide`, the bit-pattern enumerations and `cast_int_to_float`.
-  - In `Int_interval`: `cardinal`, `subdivide`, `reduce_sign`, `reduce_bit`, `fold_int`, `scale_div`, `scale_rem`, `add_under` and the `Int_set` / `Int_val` / `Ival` set layers (except `backward_mult_int_left`).
+  - Float `forward_cast` (the native signature has no source precision), `floor`/`ceil`/`trunc`/`round`, `subdivide`, the bit-pattern enumerations and `cast_int_to_float` for `Long_Double`/`Real`.
+  - In `Int_interval`/`Int_val`/`Ival`: `cardinal`, `subdivide`, `reduce_sign`, `reduce_bit`, `fold_int`, `scale_div`, `scale_rem`, `add_under`, `Set -> Itv` congruence-preserving promotion in `Int_val.join`, `Rneq` small-set demotion in `Int_val.backward_comp_left`, `Int_val` bitwise binary ops, `Ival.narrow` on non-zero type-punned `Int` vs `Float`, and `Cvalue.V` (`Base.Hptmap` / `Origin.t`).
 - **FPU rounding-mode hygiene.** [`../fval-verified/rocq/float_shim_stubs.c`](../fval-verified/rocq/float_shim_stubs.c) wraps every directed-rounding operation in `enter_round` / `leave_round`.
   - `enter_round` saves `fegetround()` and calls `fesetround` only if the requested mode differs.
   - `leave_round` restores the saved mode before returning.

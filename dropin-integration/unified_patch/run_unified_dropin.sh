@@ -163,26 +163,29 @@ git -C "${SRC}" log -1 --format=%H > "${UNI}/commit.txt"
 
 run_kernel_probe_and_eva unified "${UNI}"
 
-# Build the three non-overlaid adapters, then verified-taint with the overlay
+# Build the five non-overlaid adapters, then verified-taint with the overlay
 # via engine_patch/build_overlay_plugin.sh into the same plugin directory.
-DROPIN_ADAPTERS="verified_sign verified_equality verified_symbolic_locs" \
+DROPIN_ADAPTERS="verified_sign verified_equality verified_symbolic_locs verified_octagon verified_gauges" \
   bash "${EVA_DIR}/build.sh" "${ROOT}" "${UNI}/oplug" \
   > "${UNI}/plugin-build.log" 2>&1 || fail "unified non-overlay plugins build failed"
 bash "${ENGINE_DIR}/build_overlay_plugin.sh" "${ROOT}" "${UNI}/oplug" \
   > "${UNI}/overlay-build.log" 2>&1 || fail "unified overlay plugin build failed"
 cp "${UNI}/oplug/dropin_profile.cmxs" "${UNI}/prof/"
 
-# Verify all 4 plugins dynlink cleanly together and register their domains.
+# Verify all 6 plugins dynlink cleanly together and register their domains.
 frama-c -no-unicode -load-module \
-  "${UNI}/oplug/dropin_profile.cmxs,${UNI}/oplug/dropin_common.cmxs,${UNI}/oplug/verified_sign.cmxs,${UNI}/oplug/verified_equality.cmxs,${UNI}/oplug/verified_taint.cmxs,${UNI}/oplug/verified_symbolic_locs.cmxs" \
-  -eva-domains help > "${UNI}/domains_help.txt" 2>&1 || fail "unified 4-plugin dynlink check failed"
-for d in verified-sign verified-equality verified-taint verified-symbolic-locs; do
+  "${UNI}/oplug/dropin_profile.cmxs,${UNI}/oplug/dropin_common.cmxs,${UNI}/oplug/verified_sign.cmxs,${UNI}/oplug/verified_equality.cmxs,${UNI}/oplug/verified_taint.cmxs,${UNI}/oplug/verified_symbolic_locs.cmxs,${UNI}/oplug/verified_octagon.cmxs,${UNI}/oplug/verified_gauges.cmxs" \
+  -eva-domains help > "${UNI}/domains_help.txt" 2>&1 || fail "unified 6-plugin dynlink check failed"
+for d in verified-sign verified-equality verified-taint verified-symbolic-locs verified-octagon verified-gauges; do
   grep -q "${d}" "${UNI}/domains_help.txt" || fail "domain ${d} not registered"
 done
-echo "[unified] all 4 verified plugins dynlinked and registered together"
+echo "[unified] all 6 verified plugins dynlinked and registered together"
 
 python3 "${REPORT}" replay-unified "${ROOT}" "${UNI}/oplug" "${UNI}/replay_unified.json" \
   > "${UNI}/replay_unified.log" 2>&1 || fail "unified replay failed"
+
+python3 "${REPORT}" upstream-domains "${SRC}" "${UNI}/oplug" "${UNI}/upstream_domain_tests.json" \
+  > "${UNI}/upstream_domain_tests.log" 2>&1 || fail "upstream octagon/gauges domain tests failed"
 
 run_ptests unified "${UNI}"
 

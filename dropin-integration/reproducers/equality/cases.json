@@ -128,6 +128,76 @@
         "native": [{"line": 24, "kind": "user assertion", "status": ["Valid"]}],
         "verified": [{"line": 24, "kind": "user assertion", "status": ["Valid"]}]
       }
+    },
+    {
+      "id": "198-eq-free",
+      "issue": 198,
+      "role": "defect",
+      "file": "198_eq_free.c",
+      "args": [],
+      "truth": "When nd != 0, p is freed while q == p, so reading q at line 21 is undefined behavior and a sound analysis must emit !\\dangling(&q).",
+      "expect": {
+        "native": [
+          {"line": 21, "kind": "dangling_pointer", "status": ["absent"]}
+        ],
+        "verified": [
+          {"line": 21, "kind": "dangling_pointer", "status": ["Unknown"]},
+          {"crash": false}
+        ]
+      }
+    },
+    {
+      "id": "198-eq-scope",
+      "issue": 198,
+      "role": "defect",
+      "file": "198_eq_scope.c",
+      "args": [],
+      "truth": "When nd != 0, y goes out of scope while q == p == &y, so reading q at line 21 is undefined behavior and a sound analysis must emit !\\dangling(&q).",
+      "expect": {
+        "native": [
+          {"line": 21, "kind": "dangling_pointer", "status": ["absent"]}
+        ],
+        "verified": [
+          {"line": 21, "kind": "dangling_pointer", "status": ["Unknown"]},
+          {"crash": false}
+        ]
+      }
+    },
+    {
+      "id": "198-control-eq-free",
+      "issue": 198,
+      "role": "control",
+      "file": "198_control_eq_free.c",
+      "args": [],
+      "truth": "All reads of q and p occur before free(p), so when r == &x, p == &x (ok == 1) holds with zero dangling-pointer alarms; cvalue alone leaves ok == 1 Unknown.",
+      "expect": {
+        "native": [
+          {"line": 17, "kind": "dangling_pointer", "status": ["absent"]},
+          {"line": 21, "kind": "user assertion", "status": ["Valid"]}
+        ],
+        "verified": [
+          {"line": 17, "kind": "dangling_pointer", "status": ["absent"]},
+          {"line": 21, "kind": "user assertion", "status": ["Valid"]}
+        ]
+      }
+    },
+    {
+      "id": "198-control-eq-scope",
+      "issue": 198,
+      "role": "control",
+      "file": "198_control_eq_scope.c",
+      "args": [],
+      "truth": "All reads of q and p occur inside y's block while y is live, so when r == &y, p == &y (ok == 1) holds with zero dangling-pointer alarms; cvalue alone leaves ok == 1 Unknown.",
+      "expect": {
+        "native": [
+          {"line": 18, "kind": "dangling_pointer", "status": ["absent"]},
+          {"line": 21, "kind": "user assertion", "status": ["Valid"]}
+        ],
+        "verified": [
+          {"line": 18, "kind": "dangling_pointer", "status": ["absent"]},
+          {"line": 21, "kind": "user assertion", "status": ["Valid"]}
+        ]
+      }
     }
   ]
 }
