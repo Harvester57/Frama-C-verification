@@ -46,6 +46,7 @@ The patch has 164 added lines and 1 removed line in 9 files of `plugins/eva/src`
 ## Assumptions and limits stated plainly
 
 1. **Cache-key side of #34 is not proved.** `mt_reuse_extended_sound` covers the output and frame side. The engine also adds the logic-written bases to the cache-key bases, which keeps a partial annotation such as `taint a[1]` sound when the caller's taint on the rest of `a` changes (`e34_partial_array.c`). Rocq does not model the match on the filtered input state.
+   - The `taints` contract clause (with a body and without one, with and without `-eva-use-spec`) was probed natively and patched: `!\tainted(g)` after the second call is `Unknown` in all 8 runs and Mem_exec never reuses such a call, so #34 has no cache path through contract clauses to fix.
 2. **Cross-trace soundness of #48 is an engine argument.**
    - What Rocq proves: merge only where a scope closes, merge there every time, and the merged transfer is sound for every pair the join relates.
    - What is argued, not proved: at the merge point the join relates a pair of executions that took different sides of the tainted test. This is the same invariant the non-partitioned analysis relies on, and the trace semantics of Eva are not modelled.
