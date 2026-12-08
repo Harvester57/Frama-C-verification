@@ -5,6 +5,10 @@
   "image": "framac-dropin-src:local",
   "network": "none",
   "seed": 42,
+  "extracted_sha256": {
+    "acsl_typing_core_rocq.ml": "1335c0b3aaa14ec6827bb6a2bcc40e9fc4e58f42f1c2cf65b8c318ba50da4008",
+    "acsl_typing_core_rocq.mli": "c7a770ee0e291e9fe2412d7da1fdf808565041f8c0e4051182a1418a59116c75"
+  },
   "status": "passed",
   "parts_passed": 5,
   "parts": {
@@ -237,7 +241,7 @@
         "bug_ptr_minus_incompatible": true,
         "design_implicit_int_sign": true
       },
-      "sweep_checks": 108834,
+      "sweep_checks": 104862,
       "sweeps": {
         "wrap": {
           "checks": 4000,
@@ -368,7 +372,7 @@
           "refuted": 0
         },
         "labels": {
-          "checks": 4000,
+          "checks": 28,
           "refuted": 0
         }
       },
@@ -556,7 +560,7 @@
     "oracle_lines": 4157,
     "seeded_programs": 40,
     "seeded_unexplained_soundness_disagreements": 0,
-    "extracted_checks": 108834,
+    "extracted_checks": 104862,
     "mutants_caught": 10,
     "mutants_total": 10
   }

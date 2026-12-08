@@ -404,7 +404,10 @@ let wrap k z0 =
   | _ ->
     let m = Zarith_shim.z_pow (Zarith_shim.z_2p Zarith_shim.z_one) (ik_bits k)
     in
-    let r = Zarith_shim.z_fmod z0 m in
+    let r =
+      (fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then Zarith_shim.z_zero else Zarith_shim.z_fmod a b)
+        z0 m
+    in
     if ik_signed k
     then if Zarith_shim.z_leb r (ik_max k) then r else Zarith_shim.z_sub r m
     else r
@@ -1067,7 +1070,8 @@ let zediv a b =
 (** val zerem : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z **)
 
 let zerem a b =
-  Zarith_shim.z_fmod a (Zarith_shim.z_abs b)
+  (fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then Zarith_shim.z_zero else Zarith_shim.z_fmod a b)
+    a (Zarith_shim.z_abs b)
 
 type fres =
 | FCrash
@@ -1365,7 +1369,10 @@ let sFdiv_core_binary prec emax m1 e1 m2 e2 =
       (fun _ -> Zarith_shim.z_zero)
       s
   in
-  let (q0, r) = Zarith_shim.z_fdiv_rem m' m2 in
+  let (q0, r) =
+    (fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)
+      m' m2
+  in
   ((q0, e'), (new_location m2 r))
 
 (** val cond_incr : bool -> Zarith_shim.z -> Zarith_shim.z **)

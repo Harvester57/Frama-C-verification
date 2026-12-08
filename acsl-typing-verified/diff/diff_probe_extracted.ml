@@ -175,7 +175,7 @@ let oracle_replay c file =
              let v = zs v and r = zs r in
              BigZ.equal (c.c_wrap IBool v) r
              && api_qeq (api_denote (c.c_coerce ToInteger (CTCastI (IBool, v)))) (qz r)
-             && api_run_cast (api_elab_cast true LInteger (LC (CInt IBool))) (VInt v) = Some (VInt (ref_wrap IBool v))
+             && api_run_cast (api_elab_cast true LInteger (LC (CInt IBool))) (VInt v) = Some (VInt r)
              && api_run_cast (api_elab_cast true LInteger LBoolean) (VInt v) = Some (VBool (BigZ.equal r BigZ.one))
          | [ "WRAP"; k; v; w ] ->
              count "WRAP";
@@ -699,17 +699,26 @@ let run_sweeps () =
       let e = api_env_of_list l in
       let l' = set_nth l v (api_teval e u) in
       Some (api_peval e (api_psubst v u p) = api_peval (api_env_of_list l') p)));
-  record "labels" (run_count 25 (fun () ->
-      let k = pick all_kinds in
-      Some ((k = KLemma || api_label_ok k (api_default_label k))
-            && (not (api_label_ok KLemma LHere)) && api_label_ok KLemma LInit
-            && api_label_ok KAssert LLoopEntry && (not (api_label_ok KAssert LOld))
-            && (not (api_label_ok KLoopInvariant LOld))
-            && (not (api_label_ok KRequires LOld)) && (not (api_label_ok KRequires LPost))
-            && api_label_ok KEnsures LOld && api_label_ok KEnsures LPost
-            && (not (api_label_ok KLemma LPre)) && api_label_ok KLoopInvariant LLoopEntry
-            && (not (api_label_ok KEnsures LLoopEntry))
-            && List.exists (fun l -> api_label_ok k l) all_labels)))
+  record "labels" (
+      let checks = ref 0 and refuted = ref 0 in
+      let check ok = incr checks; if not ok then incr refuted in
+      List.iter (fun k ->
+          check (k = KLemma || api_label_ok k (api_default_label k));
+          check (List.exists (fun l -> api_label_ok k l) all_labels))
+        all_kinds;
+      check (not (api_label_ok KLemma LHere));
+      check (api_label_ok KLemma LInit);
+      check (api_label_ok KAssert LLoopEntry);
+      check (not (api_label_ok KAssert LOld));
+      check (not (api_label_ok KLoopInvariant LOld));
+      check (not (api_label_ok KRequires LOld));
+      check (not (api_label_ok KRequires LPost));
+      check (api_label_ok KEnsures LOld);
+      check (api_label_ok KEnsures LPost);
+      check (not (api_label_ok KLemma LPre));
+      check (api_label_ok KLoopInvariant LLoopEntry);
+      check (not (api_label_ok KEnsures LLoopEntry));
+      (!checks, !refuted))
 
 (* ------------------------------------------------------------------ *)
 (* 4. Mutants                                                          *)

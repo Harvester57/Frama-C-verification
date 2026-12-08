@@ -115,6 +115,33 @@ Theorem bridge_divs_example :
   fold_upstream (FBin FMod (FK (-7)) (FK 2)) = FVal (Some 1).
 Proof. vm_compute. repeat split; reflexivity. Qed.
 
+Theorem bridge_fold_div_compcert : forall a b,
+  Int.min_signed <= a <= Int.max_signed -> Int.min_signed <= b <= Int.max_signed ->
+  b <> 0 -> ~(a = Int.min_signed /\ b = -1) ->
+  fold (FBin FDiv (FK a) (FK b)) = Some (Int.signed (Int.divs (Int.repr a) (Int.repr b))).
+Proof.
+  intros a b Ha Hb Hb0 Hnoovf. unfold Int.divs.
+  rewrite (Int.signed_repr a Ha), (Int.signed_repr b Hb).
+  simpl. destruct (Z.eqb_spec b 0); [contradiction|].
+  f_equal. symmetry. apply Int.signed_repr.
+  change Int.min_signed with (-2147483648) in *.
+  change Int.max_signed with 2147483647 in *.
+  destruct (Z.eq_dec b 1) as [-> | Hb1].
+  - rewrite Z.quot_1_r. lia.
+  - destruct (Z.eq_dec b (-1)) as [-> | Hbm1].
+    + change (-1) with (- (1)). rewrite Z.quot_opp_r, Z.quot_1_r by lia. lia.
+    + assert (Habsq : Z.abs (Z.quot a b) = Z.quot (Z.abs a) (Z.abs b)).
+      { rewrite <- Z.quot_abs by lia. reflexivity. }
+      pose proof (Z.abs_nonneg a). pose proof (Z.abs_nonneg b).
+      assert (Hb2 : 2 <= Z.abs b) by (destruct (Z.abs_spec b) as [[_ E] | [_ E]]; lia).
+      assert (Ha2 : Z.abs a <= 2147483648) by (destruct (Z.abs_spec a) as [[_ E] | [_ E]]; lia).
+      rewrite (Z.quot_div_nonneg (Z.abs a) (Z.abs b)) in Habsq by lia.
+      assert (H1 : Z.abs a / Z.abs b <= Z.abs a / 2) by (apply Z.div_le_compat_l; lia).
+      assert (H2 : Z.abs a / 2 <= 2147483648 / 2) by (apply Z.div_le_mono; lia).
+      change (2147483648 / 2) with 1073741824 in H2.
+      destruct (Z.abs_spec (Z.quot a b)) as [[_ Eq] | [_ Eq]]; lia.
+Qed.
+
 (* The corrected folder agrees with CompCert's signed remainder on
    every in-range operand pair. *)
 Theorem bridge_fold_mod_compcert : forall a b,

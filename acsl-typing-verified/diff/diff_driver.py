@@ -10,7 +10,9 @@ Exit codes of ``partc`` and ``run``: 0 passed, 1 a check failed.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
 import re
 import struct
 import subprocess
@@ -34,9 +36,9 @@ PARTC_EXPLANATIONS = (
 )
 
 
-def sh(cmd: list[str], cwd: Path, timeout: int = 600) -> tuple[int, str]:
+def sh(cmd: list[str], cwd: Path, timeout: int = 600, env: dict[str, str] | None = None) -> tuple[int, str]:
     try:
-        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, env=env)
     except subprocess.TimeoutExpired:
         return 124, "TIMEOUT"
     return p.returncode, p.stdout + p.stderr
@@ -72,7 +74,7 @@ def check(kind: str, text: str | None, rc: int, out: str) -> bool:
 
 def run_case(run: dict[str, Any], live: Path, common: list[str]) -> dict[str, Any]:
     cmd = list(run["cmd"])
-    if cmd[0] == "frama-c" and "-wp" in cmd:
+    if cmd[0] == "frama-c" and "-wp" in cmd and "-wp-cache" not in cmd:
         cmd += common
     rc, out = sh(cmd, live / run["cwd"])
     results = [check(c["kind"], c.get("text"), rc, out) for c in run["checks"]]
@@ -92,6 +94,8 @@ def run_exec(ex: dict[str, Any], live: Path, tmp: Path) -> dict[str, Any]:
         "gcc_asan_ubsan": ["gcc", "-std=c99", "-O0", "-g", "-fsanitize=address,undefined", "-fno-sanitize-recover=all"],
         "clang_O2": ["clang", "-std=c99", "-O2"],
     }
+    san_env = dict(os.environ, ASAN_OPTIONS="detect_leaks=0")
+    san_err = ("ERROR: AddressSanitizer", "runtime error:", "UndefinedBehaviorSanitizer", "SUMMARY:")
     per: dict[str, bool] = {}
     for name, cc in configs.items():
         exe = tmp / (src.stem + "_" + name)
@@ -99,8 +103,9 @@ def run_exec(ex: dict[str, Any], live: Path, tmp: Path) -> dict[str, Any]:
         if rc != 0:
             per[name] = False
             continue
-        rc, out = sh([str(exe)], live, timeout=60)
-        per[name] = all(check(c["kind"], c.get("text"), rc, out) for c in ex["checks"])
+        rc, out = sh([str(exe)], live, timeout=60, env=san_env)
+        san_clean = not any(m in out for m in san_err)
+        per[name] = san_clean and all(check(c["kind"], c.get("text"), rc, out) for c in ex["checks"])
     return {"file": ex["file"], "configs": per, "checks_ok": all(per.values())}
 
 
@@ -564,6 +569,10 @@ def run(a: argparse.Namespace) -> None:
             }
         )
     passed = sum(1 for p in parts.values() if p["passed"])
+    extracted_sha256 = {
+        "acsl_typing_core_rocq.ml": hashlib.sha256(Path(a.ml).read_bytes()).hexdigest(),
+        "acsl_typing_core_rocq.mli": hashlib.sha256(Path(a.mli).read_bytes()).hexdigest(),
+    }
     report = {
         "tool": "frama-c kernel ACSL typer (Logic_typing, Logic_utils, Logic_const) with -wp, -eva, -print",
         "framac_version": "35.0~~dev (Bromine)",
@@ -571,6 +580,7 @@ def run(a: argparse.Namespace) -> None:
         "image": a.image,
         "network": "none",
         "seed": a.seed,
+        "extracted_sha256": extracted_sha256,
         "status": "passed" if passed == 5 else "failed",
         "parts_passed": passed,
         "parts": parts,
@@ -608,7 +618,7 @@ def main() -> None:
     for n in ("corpus", "wp", "prt", "san", "model", "out"):
         c.add_argument(n)
     r = sub.add_parser("run")
-    for n in ("--oracle", "--partb", "--partc", "--probe-d", "--probe-e", "--mli", "--image", "--out"):
+    for n in ("--oracle", "--partb", "--partc", "--probe-d", "--probe-e", "--ml", "--mli", "--image", "--out"):
         r.add_argument(n, required=True)
     r.add_argument("--seed", type=int, default=42)
     a = ap.parse_args()

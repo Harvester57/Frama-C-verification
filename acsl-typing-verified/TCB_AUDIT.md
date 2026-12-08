@@ -30,10 +30,10 @@ Frama-C 35.0~~dev (Bromine), git 438c6df4c2, in `framac-dropin-src:local`.
 
 ## 2. Axiom Audit
 
-`Extract.v` runs `Print Assumptions` on every one of the 107 Theorems, and gate
+`Extract.v` runs `Print Assumptions` on every one of the 109 Theorems, and gate
 3 parses each output block.
 
-- 101 theorems are closed under the global context.
+- 103 theorems are closed under the global context.
 - 6 depend only on the Stdlib.Reals axioms `ClassicalDedekindReals.sig_not_dec`,
   `ClassicalDedekindReals.sig_forall_dec` and
   `FunctionalExtensionality.functional_extensionality_dep`:

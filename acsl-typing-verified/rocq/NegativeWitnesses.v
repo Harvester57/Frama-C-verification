@@ -29,7 +29,6 @@
 
 From Stdlib Require Import ZArith QArith Bool List Lia.
 From compcert.lib Require Import Integers Floats.
-From compcert.common Require Import Values.
 From AcslTypingVerified Require Import
   AcslTypes AcslLogicConst AcslFold AcslCoerce AcslSpec AcslInductive AcslTyping.
 Import ListNotations.

@@ -121,11 +121,11 @@ offline `framac-dropin-src:local` container.
 
 ## 5. Shipped Results and Plan Deviations
 
-- **Proofs.** 107 Theorems and 48 Lemmas (3,656 lines of Rocq). 101 theorems
+- **Proofs.** 109 Theorems and 53 Lemmas (3,798 lines of Rocq). 103 theorems
   are closed and 6 are Stdlib.Reals-only. There are 0 `Admitted` and 0 custom
   axioms.
 - **Extraction.** 47 operations: 39 verified and 8 `_upstream`.
-- **Differential suite.** 5 / 5 parts passed: 7 / 7 defects reproduced live with controls; 40 seeded programs with the model equal to C on 40 / 40 and 0 unexplained live disagreements; 1,116 live kernel calls in Part D matching the `_upstream` models; 108,834 extracted sweep checks with 0 refutations of verified operations; 47 / 47 exported operations covered and 10 / 10 mutants caught.
+- **Differential suite.** 5 / 5 parts passed: 7 / 7 defects reproduced live with controls; 40 seeded programs with the model equal to C on 40 / 40 and 0 unexplained live disagreements; 1,116 live kernel calls in Part D matching the `_upstream` models; 104,862 extracted sweep checks with 0 refutations of verified operations; 47 / 47 exported operations covered and 10 / 10 mutants caught.
 - **Deviations.**
   - No float shim is used. CompCert's `Float.from_parsed` is extracted over
     Zarith.

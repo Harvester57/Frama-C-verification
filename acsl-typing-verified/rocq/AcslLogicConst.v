@@ -220,11 +220,6 @@ Definition pexists (vs : list nat) (p : pred) : pred :=
 (* Soundness of the smart constructors.                                *)
 (* ------------------------------------------------------------------ *)
 
-Ltac smart_sound :=
-  repeat match goal with
-  | |- context [ match ?p with _ => _ end ] => destruct p
-  end; simpl; tauto.
-
 Theorem pand_sound : forall e p q, holds e (pand p q) <-> holds e p /\ holds e q.
 Proof. intros e p q. destruct p, q; simpl; tauto. Qed.
 

@@ -34,8 +34,8 @@ five-part differential suite.
 
 ## Results
 
-- **Proofs:** 107 Theorems and 48 Lemmas, with 0 `Admitted` and 0 custom
-  axioms. 101 theorems are closed; 6 use only the Stdlib.Reals axioms that
+- **Proofs:** 109 Theorems and 53 Lemmas, with 0 `Admitted` and 0 custom
+  axioms. 103 theorems are closed; 6 use only the Stdlib.Reals axioms that
   CompCert's float parsing and Flocq's `B2R` bring in (see
   [TCB_AUDIT.md](./TCB_AUDIT.md)).
 - **Extraction:** 47 operations, 39 verified and 8 `_upstream` faithful models
@@ -43,7 +43,7 @@ five-part differential suite.
 - **Defects:** 7 confirmed live defects, all filed on GitHub
   (#236-#242), including 3 soundness defects in which WP proves a false
   property.
-- **Differential suite:** 5 / 5 parts passed: 7 / 7 defects reproduced live with controls; 40 seeded programs with the model equal to C on 40 / 40 and 0 unexplained live disagreements; 1,116 live kernel calls in Part D matching the `_upstream` models; 108,834 extracted sweep checks with 0 refutations of verified operations; 47 / 47 exported operations covered and 10 / 10 mutants caught.
+- **Differential suite:** 5 / 5 parts passed: 7 / 7 defects reproduced live with controls; 40 seeded programs with the model equal to C on 40 / 40 and 0 unexplained live disagreements; 1,116 live kernel calls in Part D matching the `_upstream` models; 104,862 extracted sweep checks with 0 refutations of verified operations; 47 / 47 exported operations covered and 10 / 10 mutants caught.
 
 ## Rocq development
 
@@ -148,7 +148,7 @@ and writes [diff_report.json](./diff/diff_report.json).
   [diff_probe_extracted.ml](./diff/diff_probe_extracted.ml) replays the
   oracle with 0 disagreements. It also runs:
   - the 8 model witnesses;
-  - 33 seeded sweeps (108,834 checks), with 0 refutations of verified
+  - 33 seeded sweeps (104,862 checks), with 0 refutations of verified
     operations;
   - coverage of all 47 exported operations;
   - 10 / 10 mutants caught.

@@ -165,8 +165,9 @@ Proof.
       inversion H; reflexivity.
 Qed.
 
-Theorem fold_total : forall t, fold t <> None \/ fold t = None.
-Proof. intros t. destruct (fold t); [left; discriminate | right; reflexivity]. Qed.
+Theorem fold_div_mod_zero_none : forall a,
+  fold (FBin FDiv a (FK 0)) = None /\ fold (FBin FMod a (FK 0)) = None.
+Proof. intros a. split; simpl; destruct (fold a); reflexivity. Qed.
 
 Lemma zediv_zerem : forall a b, b <> 0 -> a = b * zediv a b + zerem a b.
 Proof.

@@ -8,7 +8,7 @@ int main(void)
   int v = (!!1) != (!!q);
   printf("xor=%d\n", v);
   if (v == 0) {
-    printf("assert A: \true ^^ (x == x) is false at runtime\n");
+    printf("assert A: \\true ^^ (x == x) is false at runtime\n");
     return 1;
   }
   return 0;

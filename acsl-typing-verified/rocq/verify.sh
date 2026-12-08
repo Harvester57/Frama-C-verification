@@ -85,11 +85,16 @@ def strip_coq_comments(text: str) -> str:
     i = 0
     n = len(text)
     depth = 0
+    in_str = False
     while i < n:
-        if i + 1 < n and text[i] == "(" and text[i + 1] == "*":
+        if depth == 0 and text[i] == '"':
+            in_str = not in_str
+            out.append(text[i])
+            i += 1
+        elif not in_str and i + 1 < n and text[i] == "(" and text[i + 1] == "*":
             depth += 1
             i += 2
-        elif i + 1 < n and text[i] == "*" and text[i + 1] == ")" and depth > 0:
+        elif not in_str and i + 1 < n and text[i] == "*" and text[i + 1] == ")" and depth > 0:
             depth -= 1
             i += 2
         else:
@@ -108,7 +113,7 @@ on_disk = sorted(p.name for p in pathlib.Path(".").glob("*.v"))
 if sorted(files) != on_disk:
     sys.exit(f"ERROR: .v files on disk {on_disk} differ from the audited list {sorted(files)}")
 
-pat = re.compile(r"\b(Admitted|Axiom|Axioms|Parameter|Parameters|Conjecture|Abort)\b")
+pat = re.compile(r"\b(Admitted|admit|Axiom|Axioms|Parameter|Parameters|Conjecture|Abort|Unsafe|bypass_check)\b")
 # Section variables and hypotheses are discharged at End (they become
 # ordinary binders of every lemma of the section) and are allowed only
 # inside a Section; at the top level they would be axioms.
@@ -255,11 +260,16 @@ def strip_coq_comments(text: str) -> str:
     i = 0
     n = len(text)
     depth = 0
+    in_str = False
     while i < n:
-        if i + 1 < n and text[i] == "(" and text[i + 1] == "*":
+        if depth == 0 and text[i] == '"':
+            in_str = not in_str
+            out.append(text[i])
+            i += 1
+        elif not in_str and i + 1 < n and text[i] == "(" and text[i + 1] == "*":
             depth += 1
             i += 2
-        elif i + 1 < n and text[i] == "*" and text[i + 1] == ")" and depth > 0:
+        elif not in_str and i + 1 < n and text[i] == "*" and text[i + 1] == ")" and depth > 0:
             depth -= 1
             i += 2
         else:
@@ -630,11 +640,16 @@ def strip_coq_comments(text: str) -> str:
     i = 0
     n = len(text)
     depth = 0
+    in_str = False
     while i < n:
-        if i + 1 < n and text[i] == "(" and text[i + 1] == "*":
+        if depth == 0 and text[i] == '"':
+            in_str = not in_str
+            out.append(text[i])
+            i += 1
+        elif not in_str and i + 1 < n and text[i] == "(" and text[i + 1] == "*":
             depth += 1
             i += 2
-        elif i + 1 < n and text[i] == "*" and text[i + 1] == ")" and depth > 0:
+        elif not in_str and i + 1 < n and text[i] == "*" and text[i + 1] == ")" and depth > 0:
             depth -= 1
             i += 2
         else:
@@ -896,7 +911,7 @@ report = {
     "notes": notes,
     "compcert_bridge": {
         "mode": "upstream_coq_compcert_3_18_acsl_typing",
-        "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Coqlib,Integers,Floats}, compcert.common.Values, "
+        "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Coqlib,Integers,Floats}, "
                               "compcert.cfrontend.{Ctypes,Cop}) and Flocq 4.2.2 (Core, IEEE754.Binary)",
         "bridge_theorem_count": theorems_by_file["AcslCompCertBridge.v"],
         "bridge_lemma_count": lemmas_by_file["AcslCompCertBridge.v"],

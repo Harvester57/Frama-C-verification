@@ -304,6 +304,106 @@ Proof.
   intros H. inversion H; subst. apply ltype_eqb_sound. exact E.
 Qed.
 
+Lemma ctype_eqb_refl : forall c, ctype_eqb c c = true.
+Proof.
+  fix IH 1. intros c. destruct c; simpl; try reflexivity.
+  - destruct ikind_eq_dec; [reflexivity | contradiction].
+  - destruct ikind_eq_dec; [apply Z.eqb_refl | contradiction].
+  - destruct ikind_eq_dec; [reflexivity | contradiction].
+  - destruct fkind_eq_dec; [reflexivity | contradiction].
+  - apply IH.
+  - rewrite IH. destruct len; [apply Z.eqb_refl | reflexivity].
+  - rewrite IH. simpl. induction args as [|x xs IHl]; simpl; [reflexivity|].
+    rewrite IH, IHl. reflexivity.
+Qed.
+
+Lemma ltype_eqb_refl : forall t, ltype_eqb t t = true.
+Proof.
+  induction t using ltype_ind'; simpl; try reflexivity.
+  - apply ctype_eqb_refl.
+  - apply Nat.eqb_refl.
+  - rewrite Nat.eqb_refl. simpl.
+    induction H as [|x xs Hx Hxs IHl]; simpl; [reflexivity|].
+    rewrite Hx, IHl. reflexivity.
+  - exact IHt.
+  - rewrite IHt. simpl.
+    induction H as [|x xs Hx Hxs IHl]; simpl; [reflexivity|].
+    rewrite Hx, IHl. reflexivity.
+Qed.
+
+Lemma apply_nil : forall t, apply [] t = t.
+Proof.
+  induction t using ltype_ind'; simpl; try reflexivity.
+  - f_equal. induction H as [|x xs Hx Hxs IHl]; simpl; [reflexivity|].
+    f_equal; [exact Hx | exact IHl].
+  - f_equal. exact IHt.
+  - f_equal; [|exact IHt].
+    induction H as [|x xs Hx Hxs IHl]; simpl; [reflexivity|].
+    f_equal; [exact Hx | exact IHl].
+Qed.
+
+Lemma map_apply_nil : forall l, map (apply []) l = l.
+Proof. induction l as [|x xs IH]; simpl; [reflexivity | rewrite apply_nil, IH; reflexivity]. Qed.
+
+Lemma unify_fuel_refl : forall t fuel, lsize t <= fuel -> unify_fuel fuel [] t t = Some [].
+Proof.
+  induction t using ltype_ind'; intros fuel Hf;
+    destruct fuel as [|f']; simpl in Hf; try lia; simpl;
+    rewrite ?apply_nil, ?map_apply_nil.
+  - reflexivity.
+  - reflexivity.
+  - reflexivity.
+  - rewrite ctype_eqb_refl. reflexivity.
+  - rewrite Nat.eqb_refl. reflexivity.
+  - rewrite Nat.eqb_refl.
+    assert (Hgo : forall l,
+      Forall (fun u => forall k, lsize u <= k -> unify_fuel k [] u u = Some []) l ->
+      fold_right (fun u acc => lsize u + acc) 0 l <= f' ->
+      (fix go (s0 : subst) (l1 l2 : list ltype) : option subst :=
+         match l1, l2 with
+         | [], [] => Some s0
+         | x :: xs, y :: ys =>
+             match unify_fuel f' s0 x y with
+             | Some s1 => go s1 xs ys
+             | None => None
+             end
+         | _, _ => None
+         end) [] l l = Some []).
+    { intros l Hl. induction Hl as [|x xs Hx Hxs IHl]; simpl; intros Hsz; [reflexivity|].
+      rewrite (Hx f' ltac:(lia)). apply IHl. lia. }
+    apply Hgo; [exact H | lia].
+  - apply IHt. lia.
+  - assert (Hrt : lsize t <= f').
+    { clear -Hf.
+      assert (Hbase : forall l b, b <= fold_right (fun u acc => lsize u + acc) b l).
+      { intros l b. induction l; simpl; lia. }
+      pose proof (Hbase args (lsize t)). lia. }
+    rewrite (IHt f' Hrt).
+    assert (Hgo : forall l,
+      Forall (fun u => forall k, lsize u <= k -> unify_fuel k [] u u = Some []) l ->
+      fold_right (fun u acc => lsize u + acc) (lsize t) l <= f' ->
+      (fix go (s0 : subst) (l1 l2 : list ltype) : option subst :=
+         match l1, l2 with
+         | [], [] => Some s0
+         | x :: xs, y :: ys =>
+             match unify_fuel f' s0 x y with
+             | Some s1 => go s1 xs ys
+             | None => None
+             end
+         | _, _ => None
+         end) [] l l = Some []).
+    { intros l Hl. induction Hl as [|x xs Hx Hxs IHl]; simpl; intros Hsz; [reflexivity|].
+      rewrite (Hx f' ltac:(lia)). apply IHl. lia. }
+    apply Hgo; [exact H | lia].
+Qed.
+
+Theorem unify_refl : forall t, unify t t = Some [].
+Proof.
+  intros t. unfold unify.
+  rewrite (unify_fuel_refl t (lsize t + lsize t) ltac:(lia)).
+  rewrite apply_nil, ltype_eqb_refl. reflexivity.
+Qed.
+
 (* Instance check used for overload resolution: an argument of type [b]
    is accepted for a parameter of type [a] iff [a] unifies with [b]. *)
 Definition is_instance (a b : ltype) : bool :=

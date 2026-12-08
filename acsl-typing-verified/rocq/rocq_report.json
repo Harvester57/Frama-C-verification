@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 14.425,
+  "build_time_seconds": 14.834,
   "acsl_typing_build_warning_count": 37,
   "admitted_count": 0,
   "section_scoped_declarations": 9,
@@ -31,14 +31,14 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/acsl_typing_core_rocq.ml": "52d696cd2d5eb302cfbb1ef7e6c4cacb4264b9a4443bd91f71497addd4b298ae",
+    "extracted/acsl_typing_core_rocq.ml": "1335c0b3aaa14ec6827bb6a2bcc40e9fc4e58f42f1c2cf65b8c318ba50da4008",
     "extracted/acsl_typing_core_rocq.mli": "c7a770ee0e291e9fe2412d7da1fdf808565041f8c0e4051182a1418a59116c75"
   },
   "exported_operations_count": 47,
   "verified_operations_count": 39,
   "upstream_operations_count": 8,
-  "assumptions_checked": 107,
-  "closed_under_global_context_count": 101,
+  "assumptions_checked": 109,
+  "closed_under_global_context_count": 103,
   "stdlib_reals_only_count": 6,
   "stdlib_reals_and_compcert_count": 0,
   "allowed_stdlib_reals_axioms": [
@@ -69,7 +69,7 @@
   },
   "assumption_class_counts_by_file": {
     "AcslUnify.v": {
-      "closed": 4,
+      "closed": 5,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -124,7 +124,7 @@
       "reals_compcert": 0
     },
     "AcslCompCertBridge.v": {
-      "closed": 11,
+      "closed": 12,
       "reals": 2,
       "reals_compcert": 0
     }
@@ -132,6 +132,7 @@
   "closed_under_global_context_theorems": [
     "AcslUnify.occurs_no_unifier",
     "AcslUnify.unify_sound",
+    "AcslUnify.unify_refl",
     "AcslUnify.is_instance_sound",
     "AcslUnify.set_of_self_not_instance",
     "AcslLogicConst.pand_sound",
@@ -149,7 +150,7 @@
     "AcslLogicConst.peval_sound",
     "AcslLogicConst.pxor_sound",
     "AcslFold.fold_sound",
-    "AcslFold.fold_total",
+    "AcslFold.fold_div_mod_zero_none",
     "AcslFold.upstream_agrees_nonneg",
     "AcslCoerce.numeric_coerce_preserves",
     "AcslCoerce.numeric_coerce_refines_upstream",
@@ -229,6 +230,7 @@
     "AcslCompCertBridge.bridge_divs_def",
     "AcslCompCertBridge.bridge_mods_rem",
     "AcslCompCertBridge.bridge_divs_example",
+    "AcslCompCertBridge.bridge_fold_div_compcert",
     "AcslCompCertBridge.bridge_fold_mod_compcert",
     "AcslCompCertBridge.bridge_add_wraps"
   ],
@@ -241,12 +243,12 @@
     "AcslCompCertBridge.bridge_literal_01_inexact"
   ],
   "stdlib_reals_and_compcert_theorems": [],
-  "theorem_count": 107,
-  "lemma_count": 48,
-  "total_proved_statements": 155,
+  "theorem_count": 109,
+  "lemma_count": 53,
+  "total_proved_statements": 162,
   "theorems_by_file": {
     "AcslTypes.v": 0,
-    "AcslUnify.v": 4,
+    "AcslUnify.v": 5,
     "AcslLogicConst.v": 14,
     "AcslFold.v": 3,
     "AcslCoerce.v": 5,
@@ -257,12 +259,12 @@
     "AcslSame.v": 7,
     "NegativeWitnesses.v": 23,
     "AcslTypingApi.v": 10,
-    "AcslCompCertBridge.v": 13,
+    "AcslCompCertBridge.v": 14,
     "Extract.v": 0
   },
   "lemmas_by_file": {
     "AcslTypes.v": 15,
-    "AcslUnify.v": 5,
+    "AcslUnify.v": 10,
     "AcslLogicConst.v": 11,
     "AcslFold.v": 2,
     "AcslCoerce.v": 0,
@@ -276,26 +278,26 @@
     "AcslCompCertBridge.v": 1,
     "Extract.v": 0
   },
-  "rocq_loc_total": 3656,
+  "rocq_loc_total": 3798,
   "rocq_loc_by_file": {
     "AcslTypes.v": 327,
-    "AcslUnify.v": 328,
-    "AcslLogicConst.v": 423,
-    "AcslFold.v": 197,
+    "AcslUnify.v": 428,
+    "AcslLogicConst.v": 418,
+    "AcslFold.v": 198,
     "AcslCoerce.v": 229,
-    "AcslSpec.v": 258,
+    "AcslSpec.v": 270,
     "AcslInductive.v": 290,
     "AcslTyping.v": 269,
     "AcslScope.v": 188,
     "AcslSame.v": 230,
-    "NegativeWitnesses.v": 263,
+    "NegativeWitnesses.v": 262,
     "AcslTypingApi.v": 135,
-    "AcslCompCertBridge.v": 176,
-    "Extract.v": 343
+    "AcslCompCertBridge.v": 203,
+    "Extract.v": 351
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/acsl_typing_core_rocq.ml": 2624,
+    "extracted/acsl_typing_core_rocq.ml": 2631,
     "extracted/acsl_typing_core_rocq.mli": 732
   },
   "negative_witness_classes": {
@@ -469,10 +471,10 @@
   "notes": [],
   "compcert_bridge": {
     "mode": "upstream_coq_compcert_3_18_acsl_typing",
-    "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Coqlib,Integers,Floats}, compcert.common.Values, compcert.cfrontend.{Ctypes,Cop}) and Flocq 4.2.2 (Core, IEEE754.Binary)",
-    "bridge_theorem_count": 13,
+    "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Coqlib,Integers,Floats}, compcert.cfrontend.{Ctypes,Cop}) and Flocq 4.2.2 (Core, IEEE754.Binary)",
+    "bridge_theorem_count": 14,
     "bridge_lemma_count": 1,
-    "closed_count": 11,
+    "closed_count": 12,
     "stdlib_reals_only_count": 2,
     "stdlib_reals_and_compcert_count": 0,
     "compcert_parameter_theorems": [],

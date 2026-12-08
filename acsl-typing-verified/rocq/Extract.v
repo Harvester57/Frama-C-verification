@@ -6,15 +6,16 @@ From AcslTypingVerified Require
   AcslTypes AcslUnify AcslLogicConst AcslFold AcslCoerce AcslSpec AcslInductive AcslTyping AcslScope AcslSame NegativeWitnesses AcslTypingApi AcslCompCertBridge.
 
 (** ========================================================================= *)
-(** Axiom audit: every top-level Theorem of AcslTyping_core (107 theorems).
-    AcslTypes (0), AcslUnify (4), AcslLogicConst (14), AcslFold (3), AcslCoerce (5), AcslSpec (2), AcslInductive (5), AcslTyping (11), AcslScope (10), AcslSame (7), NegativeWitnesses (23), AcslTypingApi (10), AcslCompCertBridge (13). *)
+(** Axiom audit: every top-level Theorem of AcslTyping_core (109 theorems).
+    AcslTypes (0), AcslUnify (5), AcslLogicConst (14), AcslFold (3), AcslCoerce (5), AcslSpec (2), AcslInductive (5), AcslTyping (11), AcslScope (10), AcslSame (7), NegativeWitnesses (23), AcslTypingApi (10), AcslCompCertBridge (14). *)
 (** ========================================================================= *)
 
 (* AcslTypes (0 theorems) *)
 
-(* AcslUnify (4 theorems) *)
+(* AcslUnify (5 theorems) *)
 Print Assumptions AcslUnify.occurs_no_unifier.
 Print Assumptions AcslUnify.unify_sound.
+Print Assumptions AcslUnify.unify_refl.
 Print Assumptions AcslUnify.is_instance_sound.
 Print Assumptions AcslUnify.set_of_self_not_instance.
 
@@ -36,7 +37,7 @@ Print Assumptions AcslLogicConst.pxor_sound.
 
 (* AcslFold (3 theorems) *)
 Print Assumptions AcslFold.fold_sound.
-Print Assumptions AcslFold.fold_total.
+Print Assumptions AcslFold.fold_div_mod_zero_none.
 Print Assumptions AcslFold.upstream_agrees_nonneg.
 
 (* AcslCoerce (5 theorems) *)
@@ -128,7 +129,7 @@ Print Assumptions AcslTypingApi.api_type_ptr_sub_spec.
 Print Assumptions AcslTypingApi.api_implicit_int_spec.
 Print Assumptions AcslTypingApi.api_wrap_spec.
 
-(* AcslCompCertBridge (13 theorems) *)
+(* AcslCompCertBridge (14 theorems) *)
 Print Assumptions AcslCompCertBridge.bridge_wrap_int.
 Print Assumptions AcslCompCertBridge.bridge_wrap_uint.
 Print Assumptions AcslCompCertBridge.bridge_wrap_long.
@@ -138,6 +139,7 @@ Print Assumptions AcslCompCertBridge.bridge_cast_bool_two.
 Print Assumptions AcslCompCertBridge.bridge_divs_def.
 Print Assumptions AcslCompCertBridge.bridge_mods_rem.
 Print Assumptions AcslCompCertBridge.bridge_divs_example.
+Print Assumptions AcslCompCertBridge.bridge_fold_div_compcert.
 Print Assumptions AcslCompCertBridge.bridge_fold_mod_compcert.
 Print Assumptions AcslCompCertBridge.bridge_add_wraps.
 Print Assumptions AcslCompCertBridge.bridge_q_of_binary_exact.
@@ -184,9 +186,12 @@ Extract Inlined Constant Z.geb => "Zarith_shim.z_geb".
 Extract Inlined Constant Z.gtb => "Zarith_shim.z_gtb".
 Extract Inlined Constant Z.compare => "Zarith_shim.z_compare".
 Extract Inlined Constant Z.div => "Zarith_shim.z_fdiv".
-Extract Inlined Constant Z.modulo => "Zarith_shim.z_fmod".
-Extract Inlined Constant Z.div_eucl => "Zarith_shim.z_fdiv_rem".
-Extract Inlined Constant Z.pos_div_eucl => "Zarith_shim.z_fdiv_rem".
+Extract Inlined Constant Z.modulo =>
+  "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then Zarith_shim.z_zero else Zarith_shim.z_fmod a b)".
+Extract Inlined Constant Z.div_eucl =>
+  "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)".
+Extract Inlined Constant Z.pos_div_eucl =>
+  "(fun a b -> if Zarith_shim.z_leb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)".
 Extract Inlined Constant Z.quot => "Zarith_shim.z_quot".
 Extract Inlined Constant Z.rem => "Zarith_shim.z_rem".
 Extract Inlined Constant Z.quotrem => "Zarith_shim.z_quot_rem".
@@ -242,7 +247,8 @@ Extract Inlined Constant Corelib.BinNums.PosDef.Pos.mul => "Zarith_shim.z_mul".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.eqb => "Zarith_shim.z_eqb".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.leb => "Zarith_shim.z_leb".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.compare => "Zarith_shim.z_compare".
-Extract Inlined Constant Corelib.BinNums.PosDef.Pos.div2 => "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)".
+Extract Inlined Constant Corelib.BinNums.PosDef.Pos.div2 =>
+  "(fun a -> Zarith_shim.z_max Zarith_shim.z_one (Zarith_shim.z_shiftr a Zarith_shim.z_one))".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.div2_up => "(fun a -> Zarith_shim.z_shiftr (Zarith_shim.z_succ a) Zarith_shim.z_one)".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.Nsucc_double => "Zarith_shim.z_succ_double".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.Ndouble => "Zarith_shim.z_double".
@@ -277,8 +283,10 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.ltb => "Zarith_shim.z_ltb".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.eqb => "Zarith_shim.z_eqb".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.max => "Zarith_shim.z_max".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.min => "Zarith_shim.z_min".
-Extract Inlined Constant Corelib.BinNums.IntDef.Z.pos_div_eucl => "Zarith_shim.z_fdiv_rem".
-Extract Inlined Constant Corelib.BinNums.IntDef.Z.div_eucl => "Zarith_shim.z_fdiv_rem".
+Extract Inlined Constant Corelib.BinNums.IntDef.Z.pos_div_eucl =>
+  "(fun a b -> if Zarith_shim.z_leb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)".
+Extract Inlined Constant Corelib.BinNums.IntDef.Z.div_eucl =>
+  "(fun a b -> if Zarith_shim.z_eqb b Zarith_shim.z_zero then (Zarith_shim.z_zero, Zarith_shim.z_zero) else Zarith_shim.z_fdiv_rem a b)".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.even =>
   "(fun a -> Zarith_shim.z_eqb (Zarith_shim.z_land a Zarith_shim.z_one) Zarith_shim.z_zero)".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.div2 => "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)".

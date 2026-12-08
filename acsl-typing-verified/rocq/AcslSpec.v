@@ -131,9 +131,12 @@ Inductive clause : Type :=
   | KAssumes (p : nat)
   | KRequires (p : nat)
   | KPost (k p : nat)
+  | KAssigns (t : nat)
   | KFrees (t : nat)
   | KAllocates (t : nat).
 
+Definition assigns_locs (a : assigns) : list nat :=
+  match a with WritesAny => [] | Writes l => l end.
 Definition alloc_frees (a : allocation) : list nat :=
   match a with AllocAny => [] | Alloc f _ => f end.
 Definition alloc_allocs (a : allocation) : list nat :=
@@ -144,6 +147,7 @@ Definition has_clause (b : behavior) (c : clause) : Prop :=
   | KAssumes p => In p (b_assumes b)
   | KRequires p => In p (b_requires b)
   | KPost k p => In (k, p) (b_post b)
+  | KAssigns t => In t (assigns_locs (b_assigns b))
   | KFrees t => In t (alloc_frees (b_alloc b))
   | KAllocates t => In t (alloc_allocs (b_alloc b))
   end.
@@ -201,6 +205,12 @@ Proof.
   | H : list_eqb Nat.eqb _ _ = true |- _ => apply list_eqb_nat in H
   | H : list_eqb pair_eqb _ _ = true |- _ => apply list_eqb_pair in H
   end. subst.
+  assert (ag1 = ag2).
+  { destruct ag1, ag2;
+      match goal with H : is_same_assigns _ _ = true |- _ => simpl in H end;
+      try discriminate; auto.
+    match goal with H : list_eqb Nat.eqb _ _ = true |- _ => apply list_eqb_nat in H end.
+    subst. reflexivity. }
   assert (al1 = al2).
   { destruct al1, al2;
       match goal with H : is_same_allocation _ _ = true |- _ => simpl in H end;
@@ -244,6 +254,8 @@ Proof.
     + apply merge_ip_list_in. exact Hc.
     + apply merge_ip_list_in. exact Hc.
     + apply merge_post_cond_in. exact Hc.
+    + destruct (b_assigns old), (b_assigns fresh); simpl in *;
+        try tauto; apply merge_ip_list_in; exact Hc.
     + apply Hf. exact Hc.
     + apply Ha. exact Hc.
 Qed.

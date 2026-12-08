@@ -168,7 +168,7 @@ rc=0
 python3 -I "${SCRIPT_DIR}/diff_driver.py" run \
   --oracle "${BUILD_DIR}/c99_gcc_O2.txt" --partb "${BUILD_DIR}/partb.json" --partc "${BUILD_DIR}/partc.json" \
   --probe-d "${BUILD_DIR}/probe_d.json" --probe-e "${BUILD_DIR}/probe_e.json" \
-  --mli "${BUILD_DIR}/acsl_typing_core_rocq.mli" \
+  --ml "${BUILD_DIR}/acsl_typing_core_rocq.ml" --mli "${BUILD_DIR}/acsl_typing_core_rocq.mli" \
   --image "${IMAGE}" --seed "${SEED}" --out "${OUT_FILE}" || rc=$?
 [[ -s "${OUT_FILE}" ]] || harness_failure "diff_driver.py wrote no report (rc=${rc})"
 echo "[diff] Report written to ${OUT_FILE} (exit code ${rc})"
