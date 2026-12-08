@@ -19,7 +19,7 @@ lists what the results rely on and what they do not cover.
   is no CompCert mirror.
 - `zarith_shim.ml` is byte-identical to
   [../fval-verified/rocq/zarith_shim.ml](../fval-verified/rocq/zarith_shim.ml)
-  (checked by gate 2 of [rocq/verify.sh](./rocq/verify.sh)).
+  (checked by gate 4 of [rocq/verify.sh](./rocq/verify.sh)).
 
 ## 2. Axiom Audit
 
@@ -61,8 +61,10 @@ Sequents and tacticals:
 - The `forall`/`if` split (#300) is a precision defect: the upstream
   split is proved sound (`tac_split_forall_if_upstream_local_sound_ne`),
   the fixed one sound and complete.
-- `TacRewrite`, `TacShift` and `TacModMask` are also covered by Stage 38
-  on flat sequents; they are re-proved here only on nested sequents.
+- Overlap with Stage 38: `TacRewrite`, `TacShift`, `TacModMask`,
+  `TacSplit`, cut and clear are in Stage 38's scope on flat sequents.
+  They are re-modeled here on nested sequents (local soundness only); no
+  Stage 38 defect is re-refuted or re-filed.
 
 Why3 back end and provers:
 
@@ -72,12 +74,19 @@ Why3 back end and provers:
 - The literal parser covers the C99 grammar of decimal and hexadecimal
   floating constants with `f F l L` suffixes; the value is the exact
   rational of the constant, which is what `-wp-model real` uses (no
-  rounding). Part D replays 650 constants on the live `Cfloat.code_lit`:
-  the `_upstream` model agrees on all of them, and upstream mis-values
-  only hexadecimal constants (#305), never decimal ones.
+  rounding). Only hexadecimal constants with a non-empty integer part,
+  in the form rendered by `api_parse_literal_spec`, are covered by a
+  theorem; decimal constants, an empty integer part (`0x.8p1`) and other
+  spellings are tested (Parts A, D and E), not proved.
+- Part D replays 650 constants on the live `Cfloat.code_lit`: the
+  `_upstream` model agrees on all of them. 93 raise an error and the
+  suffixed hexadecimal ones are read as their decimal prefix, both from
+  the decimal-only mantissa regular expression of #305; none of the 200
+  seeded decimal constants is mis-valued.
 - Overload naming is modeled by `LogicUsage.compute_logicname` with the
-  symbols of a file in declaration order (`lv_id`), checked live on 28
-  symbols.
+  symbols of a file in declaration order (`lv_id`), checked live on 31
+  symbols. Qualified theory imports are proved clash-free for distinct
+  theory names (`api_import_spec` assumes `NoDup`).
 
 Pipeline and status:
 

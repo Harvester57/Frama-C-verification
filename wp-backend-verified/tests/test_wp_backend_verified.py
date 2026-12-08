@@ -8,6 +8,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import uuid
 from pathlib import Path
 from typing import Any
@@ -474,7 +475,7 @@ def test_live_manifest_files_exist() -> None:
 
 def test_seeded_corpus_generation(tmp_path: Path) -> None:
     res = subprocess.run(
-        ["python", str(DIFF_DIR / "seeded_programs.py"), str(tmp_path), "--count", "32", "--seed", "42"],
+        [sys.executable, str(DIFF_DIR / "seeded_programs.py"), str(tmp_path), "--count", "32", "--seed", "42"],
         check=True,
         capture_output=True,
         text=True,
@@ -488,7 +489,7 @@ def test_seeded_corpus_generation(tmp_path: Path) -> None:
         assert f'("{p["name"]}",' in corpus
     again = tmp_path / "again"
     subprocess.run(
-        ["python", str(DIFF_DIR / "seeded_programs.py"), str(again), "--count", "32", "--seed", "42"],
+        [sys.executable, str(DIFF_DIR / "seeded_programs.py"), str(again), "--count", "32", "--seed", "42"],
         check=True,
         capture_output=True,
     )

@@ -24,12 +24,12 @@
     "C": {
       "passed": true,
       "description": "seeded variations of the reproducers: live frama-c -wp vs gcc ASan+UBSan execution vs the extracted model (upstream verdict = live verdict, fixed verdict => execution)",
-      "programs": 34,
-      "verdicts": 38,
+      "programs": 36,
+      "verdicts": 40,
       "soundness_disagreements": 0,
       "upstream_live_mismatches": 0,
       "harness_failures": 0,
-      "live_unsound_programs": 18,
+      "live_unsound_programs": 19,
       "families": {
         "hex": {
           "programs": 10,
@@ -37,9 +37,9 @@
           "fixed_differs_upstream": 6
         },
         "bhv": {
-          "programs": 6,
-          "live_unsound": 2,
-          "fixed_differs_upstream": 2
+          "programs": 7,
+          "live_unsound": 3,
+          "fixed_differs_upstream": 3
         },
         "asm": {
           "programs": 5,
@@ -57,7 +57,7 @@
           "fixed_differs_upstream": 1
         },
         "over": {
-          "programs": 4,
+          "programs": 5,
           "live_unsound": 1,
           "fixed_differs_upstream": 1
         }
@@ -65,18 +65,18 @@
     },
     "D": {
       "description": "in-process probe of live WP (Conditions.index step ids, Cfloat.code_lit, LogicUsage.get_name) replayed against the extracted _upstream model",
-      "goals": 75,
-      "steps_checked": 97,
+      "goals": 83,
+      "steps_checked": 105,
       "nested_atomic_steps": 8,
       "branch_steps": 2,
       "literals": 650,
       "literal_errors": 86,
       "literals_parsed_zero": 356,
-      "name_rows": 28,
-      "files_with_live_name_collision": 3,
+      "name_rows": 31,
+      "files_with_live_name_collision": 4,
       "failures": [],
-      "programs": 21,
-      "programs_ran": 21,
+      "programs": 23,
+      "programs_ran": 23,
       "passed": true
     },
     "E": {
@@ -838,13 +838,13 @@
       310
     ],
     "oracle_lines": 460,
-    "seeded_programs": 34,
-    "seeded_verdicts": 38,
+    "seeded_programs": 36,
+    "seeded_verdicts": 40,
     "seeded_soundness_disagreements": 0,
     "seeded_upstream_live_mismatches": 0,
-    "seeded_live_unsound_programs": 18,
-    "live_probe_programs": 21,
-    "live_probe_steps": 97,
+    "seeded_live_unsound_programs": 19,
+    "live_probe_programs": 23,
+    "live_probe_steps": 105,
     "extracted_checks": 525693,
     "mutants_caught": 18,
     "api_ops_exercised": 47

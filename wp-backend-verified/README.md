@@ -26,10 +26,12 @@ the trusted base is [TCB_AUDIT.md](./TCB_AUDIT.md).
   The upstream any-depth lookup is refuted for rewrite, absurd and
   contrapose (#299).
 - Why3: fixed overload names are injective and every call resolves to
-  its own definition (#301); qualified imports never clash (#302); fixed
+  its own definition (#301); qualified imports of distinct theories never
+  clash (#302); fixed
   triggers are total on scoped triggers and use only bound variables and
-  `map.Map.{get,set}` (#303, #304); the C99 hexadecimal parser returns
-  the exact value of every hexadecimal constant (#305).
+  `map.Map.{get,set}` (#303, #304); the C99 parser returns the exact
+  value of every hexadecimal constant with a non-empty integer part
+  (#305; decimal constants and other spellings are tested, not proved).
 - Pipeline: a property is Valid only when every selected behavior has a
   valid goal (#306); a malformed script falls back instead of crashing
   (#307); a cached Valid result is reused only within the current limits;
@@ -125,8 +127,8 @@ Set `FRAMAC_DOCKER_TESTS=1` to also replay both runs offline in Docker.
 |---|---|---|
 | A | C99 oracle: exact values of 40 hexadecimal and decimal constants, `uint32` shift / quotient / remainder / mask / bit identities; gcc/clang x -O0/-O2 plus ASan+UBSan | 460 lines, byte-identical, sanitizers clean |
 | B | live reproducers and controls with gcc ASan+UBSan and clang `-O2` witnesses | 12/12 defects reproduced, every control correct |
-| C | 34 seeded variations of the reproducers (hex literals, behaviors, `asm goto`, `goto` cycles, constructors, overloads): live `frama-c -wp` vs execution vs model | 38 verdicts, 0 soundness disagreements, 0 upstream-model / live mismatches, 18 programs where live WP is unsound |
-| D | OCaml probe loaded into live WP: step ids of `Conditions.index`, `Cfloat.code_lit`, `LogicUsage.get_name` | 21 programs, 97 steps, 650 literals, 28 names, 0 disagreements with the `_upstream` model |
+| C | 36 seeded variations of the reproducers (hex literals, behaviors, `asm goto`, `goto` cycles, constructors, overloads; two fixed corner cases): live `frama-c -wp` vs execution vs model | 40 verdicts, 0 soundness disagreements, 0 upstream-model / live mismatches, 19 programs where live WP is unsound |
+| D | OCaml probe loaded into live WP: step ids of `Conditions.index`, `Cfloat.code_lit`, `LogicUsage.get_name` | 23 programs, 105 steps, 650 literals, 31 names, 0 disagreements with the `_upstream` model |
 | E | native harness over the extracted module: oracle replay, defect witnesses, seeded sweeps, mutants | 12/12 witnesses, 18/18 mutants caught, 47/47 operations exercised |
 
 ## Limits

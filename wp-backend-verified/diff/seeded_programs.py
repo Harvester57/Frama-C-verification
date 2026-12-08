@@ -63,8 +63,8 @@ def gen_hex(rng: random.Random, i: int) -> dict[str, Any]:
     }
 
 
-def gen_bhv(rng: random.Random, i: int) -> dict[str, Any]:
-    a, b, t = rng.randint(-4, 4), rng.randint(-6, 4), rng.randint(-4, 4)
+def gen_bhv(rng: random.Random, i: int, fixed: tuple[int, int, int] | None = None) -> dict[str, Any]:
+    a, b, t = fixed if fixed else (rng.randint(-4, 4), rng.randint(-6, 4), rng.randint(-4, 4))
     holds_a = a >= t
     holds_b = b >= a or b >= t
     name = f"prog_bhv_{i:02d}"
@@ -194,9 +194,8 @@ def gen_ctor(rng: random.Random, i: int) -> dict[str, Any]:
     }
 
 
-def gen_over(rng: random.Random, i: int) -> dict[str, Any]:
-    n = rng.choice([1, 2])
-    user = rng.choice(["f_1_", "f_2_", "h", "f_1_"])
+def gen_over(rng: random.Random, i: int, fixed: tuple[int, str] | None = None) -> dict[str, Any]:
+    n, user = fixed if fixed else (rng.choice([1, 2]), rng.choice(["f_1_", "f_2_", "h", "f_1_"]))
     name = f"prog_over_{i:02d}"
     over = "logic integer f(integer x) = x;" + (" logic integer f(real x) = 0;" if n == 2 else "")
     c = (
@@ -251,6 +250,11 @@ def main() -> None:
     progs += [gen_spin(rng, i) for i in range(k + 1)]
     progs += [gen_ctor(rng, i) for i in range(k)]
     progs += [gen_over(rng, i) for i in range(k)]
+    # fixed corner cases (no random draw): A fails while B holds (B empty),
+    # the only way 'any valid goal' is reached from B; a user symbol that
+    # clashes with the unused overload f(real)
+    progs.append(gen_bhv(rng, k + 2, fixed=(0, 3, 2)))
+    progs.append(gen_over(rng, k, fixed=(2, "f_2_")))
     for p in progs:
         (out / f"{p['name']}.c").write_text(p["c"], encoding="utf-8", newline="\n")
     meta = [{key: v for key, v in p.items() if key not in ("c", "ml")} for p in progs]

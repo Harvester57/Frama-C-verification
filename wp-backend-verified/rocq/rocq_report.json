@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 10.729,
+  "build_time_seconds": 10.393,
   "wp_backend_build_warning_count": 0,
   "admitted_count": 0,
   "section_scoped_declarations": 0,

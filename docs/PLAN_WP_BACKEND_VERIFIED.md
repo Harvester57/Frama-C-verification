@@ -6,10 +6,10 @@ Stage 42 verifies the back end of the WP plugin of Frama-C 35.0~~dev
 (Bromine, commit `438c6df4c2`, sources `plugins/wp/src/`) in Rocq 9.2
 against CompCert 3.18 (Track B):
 
-- the tacticals that Stage 38 did not cover and the way a proof script
-  selects the step a tactical works on (`ProofScript.ml`,
-  `Conditions.step_at`, `TacChoice`, `TacCut`, `TacClear`, `TacBitwised`,
-  `TacBittest`, `TacArray`, the `forall`/`if` case of `TacSplit`);
+- the way a proof script selects the step a tactical works on
+  (`ProofScript.ml`, `Conditions.step_at`) and the tacticals Stage 38
+  did not cover (`TacChoice`: absurd, contrapose, choice; `TacBitwised`,
+  `TacBittest`, `TacArray`), plus the `forall`/`if` case of `TacSplit`;
 - the Why3 back end: names of overloaded logic symbols (`LogicUsage.ml`),
   import of built-in theories (`qed/symbol.ml`), triggers
   (`ExportWhy3.ml`), and floating constants under `-wp-model real`
@@ -29,14 +29,17 @@ against CompCert 3.18 (Track B):
   `WbPipeline.final_valid_sound`); it adds no new `-wp-model eva`
   result.
 
-No overlap with Stages 32, 38 and 39: the Qed simplifiers and
-`cfloat.mlw` (Stage 32), the VC calculus, sequent simplifiers and the
-tacticals `TacSplit` (xor), `TacNormalForm`, `TacRange`, `TacInduction`,
-`TacOverflow`, `TacCongruence`, `TacCompute`, `TacHavoc`, `TacFilter`,
-`TacLemma` (Stage 38, #219-#235), and the Why3 standard theories,
-Region, Alias and `MemVal` (Stage 39, #282-#297) are not re-verified.
-`TacRewrite`, `TacShift` and `TacModMask` are re-proved here only on the
-nested sequent model that the step-selection defect needs.
+Relation to Stages 32, 38 and 39. The Qed simplifiers and `cfloat.mlw`
+(Stage 32), the VC calculus and sequent simplifiers (Stage 38), and the
+Why3 standard theories, Region, Alias and `MemVal` (Stage 39,
+#282-#297) are not re-verified, and no defect of these stages is
+re-refuted or re-filed. The one overlap is with the Stage 38 tacticals
+(#219-#235): `TacRewrite`, `TacShift`, `TacModMask`, `TacSplit`, cut
+and clear are in its scope on flat sequents, and are re-modeled here on
+the nested sequents that the step-selection defect (#299) needs, with
+only local soundness re-proved. #300 is a different code path of
+`TacSplit.ml` (`:311-332`, the `forall`/`if` case) from Stage 38's xor
+defect (#232, `:277-278`).
 
 ## 2. Module Decomposition
 
@@ -89,12 +92,13 @@ export.
 1. Clean dune build (`-j 4`), 0 build warnings.
 2. Source hygiene: no `Admitted` / `admit` / `Axiom` / `Parameter` /
    top-level `Variable`, ASCII, LF, at most 1,500 lines per file, no
-   solver cache, shim byte-identical to `fval-verified`.
+   solver cache.
 3. `Print Assumptions` for every `Theorem` and `Corollary`, three-class
    audit (closed / Stdlib.Reals / Stdlib.Reals plus CompCert
    parameters); only the CompCert bridge may leave the closed class.
 4. Fresh extraction byte-identical to `rocq/extracted/`, no `Obj.magic`,
-   `assert false`, `==`, mutable state.
+   `assert false`, `==`, mutable state; shim byte-identical to
+   `fval-verified`.
 5. OCaml compile, interface check (47 operations), smoke tests of every
    defect pair ([`rocq/smoke.ml`](../wp-backend-verified/rocq/smoke.ml)).
 6. Negative-witness catalogue checked against `diff/diff_report.json`
