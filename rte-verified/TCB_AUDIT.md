@@ -1,6 +1,6 @@
 # Trusted Computing Base Audit: `Rte_core`
 
-Scope: [`./rocq/`](./rocq/) (Rocq development, extraction) and [`./diff/`](./diff/) (differential campaign) of Stage 34, checked against Frama-C `35.0~~dev (Bromine)` (git `438c6df2c`). Numbers below are those of [`./rocq/rocq_report.json`](./rocq/rocq_report.json) and [`./diff/diff_report.json`](./diff/diff_report.json).
+Scope: [`./rocq/`](./rocq/) (Rocq development, extraction) and [`./diff/`](./diff/) (differential campaign) of Stage 35, checked against Frama-C `35.0~~dev (Bromine)` (git `438c6df2c`). Numbers below are those of [`./rocq/rocq_report.json`](./rocq/rocq_report.json) and [`./diff/diff_report.json`](./diff/diff_report.json).
 
 ## 1. Proof Checker and Libraries
 

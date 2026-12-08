@@ -1,6 +1,6 @@
 # `Rte_core`: Formally Verified Model of the Frama-C RTE Plug-in and `Alarms`
 
-Stage 34 of the verification campaign. `Rte_core` formalizes the Frama-C RTE plug-in (generation of runtime-error alarms) and the kernel's `Alarms` predicates in Rocq 9.2 against upstream CompCert 3.18 and Flocq 4.2.2, proves that the generated alarms rule out the C99 undefined behaviors they guard, extracts the generator to OCaml 5.5.2, and checks it differentially against the live plug-in.
+Stage 35 of the verification campaign. `Rte_core` formalizes the Frama-C RTE plug-in (generation of runtime-error alarms) and the kernel's `Alarms` predicates in Rocq 9.2 against upstream CompCert 3.18 and Flocq 4.2.2, proves that the generated alarms rule out the C99 undefined behaviors they guard, extracts the generator to OCaml 5.5.2, and checks it differentially against the live plug-in.
 
 Upstream under test: Frama-C `35.0~~dev (Bromine)`, source tree `VERSION 35~dev`, git `438c6df2c` (2026-12-04), from the local image `framac-dropin-src:local`. The image `framac-analysis:latest` named in the stage brief is not present on this host; every defect below was observed on `35.0~~dev (Bromine)` only (see [`../docs/PLAN_RTE_VERIFIED.md`](../docs/PLAN_RTE_VERIFIED.md)).
 

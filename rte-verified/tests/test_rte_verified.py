@@ -1,4 +1,4 @@
-"""Host QA suite for rte-verified (Rte_core, Stage 34)."""
+"""Host QA suite for rte-verified (Rte_core, Stage 35)."""
 
 from __future__ import annotations
 

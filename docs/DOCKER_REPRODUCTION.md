@@ -42,6 +42,7 @@ docker build -f eva-infra-verified/docker/Dockerfile.rocq -t eva-infra-rocq:loca
 docker build -f wp-qed-verified/docker/Dockerfile.rocq -t wp-qed-rocq:local wp-qed-verified
 docker build -f eacsl-verified/docker/Dockerfile.rocq -t eacsl-rocq:local eacsl-verified
 docker build -f cil-verified/docker/Dockerfile.rocq -t cil-rocq:local cil-verified
+docker build -f rte-verified/docker/Dockerfile.rocq -t rte-rocq:local rte-verified
 ```
 
 ## 2. Re-Run Offline Proofs Directly (No Frama-C Image Required)
