@@ -688,7 +688,9 @@ let merge fixd4 res l =
        in
        if negb vm
        then if fixd4 then CInvalid else CInvalidButDead
-       else if negb im then CValidButDead else CInconsistent)
+       else if negb im
+            then if fixd4 then CValid else CValidButDead
+            else CInconsistent)
   | HSUnknown ->
     (match l with
      | LNeverTried -> CNeverTried
@@ -997,10 +999,13 @@ let classify_v s pend =
 let proxy all_sites sites =
   let used = if all_sites then sites else filter (fun c -> c.cs_direct) sites
   in
-  (match fold_left hconj_up (map (fun c -> reduce c.cs_status) used) HValid with
-   | HValid -> CValid
-   | HInvalid -> CInvalid
-   | _ -> CUnknown)
+  (match used with
+   | [] -> if all_sites then CUnknown else CValid
+   | _ :: _ ->
+     (match fold_left hconj_up (map (fun c -> reduce c.cs_status) used) HValid with
+      | HValid -> CValid
+      | HInvalid -> CInvalid
+      | _ -> CUnknown))
 
 (** val proxy_up : callsite list -> cstatus **)
 

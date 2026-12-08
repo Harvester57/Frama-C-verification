@@ -139,7 +139,7 @@ Proof.
 Qed.
 
 Theorem fixed_callsite_fptr_proxy_satisfies_spec : proxy_spec proxy_v.
-Proof. intros sites H c I; exact (callsite_proxy_sound sites H c I). Qed.
+Proof. intros sites H c I; exact (proj2 (callsite_proxy_sound sites H) c I). Qed.
 
 Theorem companion_callsite_fptr_proxy_values :
   proxy_up sites_fptr = CValid /\ proxy_v sites_fptr = CUnknown.

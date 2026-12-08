@@ -134,9 +134,10 @@ def _reads_var(e: Any) -> bool:
 
 
 class GhostGen:
-    def __init__(self, rng: random.Random, allow_spin: bool) -> None:
+    def __init__(self, rng: random.Random, allow_spin: bool, verified_legal: bool = False) -> None:
         self.rng = rng
         self.allow_spin = allow_spin
+        self.verified_legal = verified_legal
 
     def expr(self, ghost_ctx: bool) -> tuple[Any, str]:
         r = self.rng
@@ -147,7 +148,7 @@ class GhostGen:
             (["d", 4], "(*p4)"),
         ]
         ghost_leaves = [(["v", 3], "g3"), (["d", 5], "(*q5)"), (["d", 6], "(*r6)")]
-        if ghost_ctx or r.random() < 0.04:
+        if ghost_ctx or (not self.verified_legal and r.random() < 0.04):
             leaves += ghost_leaves
 
         def leaf() -> tuple[Any, str]:
@@ -168,9 +169,9 @@ class GhostGen:
         gh = [(["var", 3], "g3"), (["deref", 6], "*r6")]
         bad = [(["deref", 5], "*q5")]
         if ghost_ctx:
-            pool = gh if r.random() < 0.92 else ng + bad
+            pool = gh if (self.verified_legal or r.random() < 0.92) else ng + bad
         else:
-            pool = ng if r.random() < 0.95 else gh + bad
+            pool = ng if (self.verified_legal or r.random() < 0.95) else gh + bad
         return r.choice(pool)
 
     def instr(self, ghost_ctx: bool, calls: bool) -> tuple[Any, str]:
@@ -181,17 +182,30 @@ class GhostGen:
             e, et = self.expr(ghost_ctx)
             return ["set", lv, e], f"{lt} = {et};"
         if k < 0.55:
-            p = r.choice([4, 5, 6]) if ghost_ctx else (4 if r.random() < 0.95 else r.choice([5, 6]))
-            if p == 6:
-                x = 3 if r.random() < 0.95 else r.choice([1, 2])
+            if self.verified_legal:
+                if ghost_ctx:
+                    p = r.choice([5, 6])
+                    x = 3 if p == 6 else r.choice([1, 2])
+                else:
+                    p = 4
+                    x = r.choice([1, 2])
             else:
-                x = r.choice([1, 2]) if r.random() < 0.95 else 3
+                p = r.choice([4, 5, 6]) if ghost_ctx else (4 if r.random() < 0.95 else r.choice([5, 6]))
+                if p == 6:
+                    x = 3 if r.random() < 0.95 else r.choice([1, 2])
+                else:
+                    x = r.choice([1, 2]) if r.random() < 0.95 else 3
             return ["addr", p, x], f"{GNAMES[p]} = &{GNAMES[x]};"
-        if k < 0.68:
+        if k < 0.68 and not (self.verified_legal and ghost_ctx):
             # builtin targets are non-ghost memory only: passing a pointer to
             # ghost memory (a ghost-qualified pointer) to the void * parameter is rejected
             # by Frama-C's cast check, a shape outside the modelled fragment
-            lv, lt = r.choice([(["var", 1], "x1"), (["var", 2], "x2"), (["deref", 4], "*p4"), (["deref", 5], "*q5")])
+            bpool = (
+                [(["var", 1], "x1"), (["var", 2], "x2"), (["deref", 4], "*p4")]
+                if self.verified_legal
+                else [(["var", 1], "x1"), (["var", 2], "x2"), (["deref", 4], "*p4"), (["deref", 5], "*q5")]
+            )
+            lv, lt = r.choice(bpool)
             if lv[0] == "var":
                 arg = "&" + lt
             else:
@@ -222,7 +236,7 @@ class GhostGen:
             a = self.stmt(depth - 1, ghost_ctx, loops, calls)
             b = self.stmt(depth - 1, ghost_ctx, loops, calls)
             return ["seq", a[0], b[0]], a[1] + "\n  " + b[1], a[2] + "\n  " + b[2], a[3] + "\n  " + b[3]
-        if k < 0.88 or not loops:
+        if k < 0.88 or not loops or (self.verified_legal and ghost_ctx):
             # a constant condition is folded by the CIL front end, which drops
             # the dead branch before the ghost checks run: a shape outside the
             # modelled fragment, so if conditions always read a variable
@@ -257,11 +271,11 @@ class GhostGen:
         return j, t
 
     def fun_body(self, spin: bool) -> tuple[Any, str]:
-        if spin:
+        if spin and not self.verified_legal:
             return ["while", ["c", 1], ["skip"]], "while (1) ;"
         r = self.rng
         j, t, _, _ = self.stmt(1, True, False, False)
-        if r.random() < 0.4:
+        if not self.verified_legal and r.random() < 0.4:
             n = r.randint(0, 2)
             inner, it, _, _ = self.stmt(1, True, False, False)
             j = [
@@ -277,8 +291,10 @@ class GhostGen:
         return j, t
 
 
-def gen_ghost(rng: random.Random, name: str, allow_spin: bool, depth: int = 3) -> dict[str, Any]:
-    gg = GhostGen(rng, allow_spin)
+def gen_ghost(
+    rng: random.Random, name: str, allow_spin: bool, depth: int = 3, verified_legal: bool = False
+) -> dict[str, Any]:
+    gg = GhostGen(rng, allow_spin, verified_legal=verified_legal)
     init = {
         1: rng.randint(0, 5),
         2: rng.randint(0, 5),
@@ -427,6 +443,13 @@ def gen_reduc(rng: random.Random, name: str) -> dict[str, Any]:
     }
     if nan_kind == "none":
         designated["z"] = designated["d0"]
+    elif nan_kind == "div":
+        designated["zz"] = ["float", str(bits_of(0.0)), str(bits_of(0.0)), False]
+    elif nan_kind == "union":
+        # Without -warn-special-float none, Eva emits an is_finite alarm on the
+        # volatile union read z = un.d and reduces z to [-DBL_MAX, +DBL_MAX].
+        dbl_max = 1.7976931348623157e308
+        designated["z"] = ["float", str(bits_of(-dbl_max)), str(bits_of(dbl_max)), False]
     return {
         "name": name,
         "kind": "reduc",
@@ -823,6 +846,7 @@ def main() -> int:
     (out / "d" / "ghost").mkdir(parents=True, exist_ok=True)
     meta = []
     kinds = ["cons", "ghost", "reduc", "spec"]
+    ghost_idx = 0
     for i in range(a.programs):
         kind = kinds[i % 4]
         name = f"prog{i:03d}_{kind}"
@@ -830,6 +854,15 @@ def main() -> int:
             p = gen_cons(rng, name)
         elif kind == "ghost":
             p = gen_ghost(rng, name, allow_spin=False, depth=2)
+            if ghost_idx % 3 == 0:
+                p = gen_ghost(
+                    random.Random(a.seed + 1000 + ghost_idx),
+                    name,
+                    allow_spin=False,
+                    depth=2,
+                    verified_legal=True,
+                )
+            ghost_idx += 1
         elif kind == "reduc":
             p = gen_reduc(rng, name)
         else:
