@@ -1,0 +1,550 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates": [
+    "source_hygiene",
+    "clean_build",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 19.736,
+  "eacsl_build_warning_count": 1,
+  "admitted_count": 0,
+  "zero_custom_axioms": true,
+  "zero_compcert_parameters_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "zero_rdefinitions_extracted": true,
+  "zero_classical_extracted": true,
+  "shim_identical_to_fval": true,
+  "shim_sha256": {
+    "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
+    "float_shim.ml": "caee97fa1ed22cb2f037526c9631eea6ab8f7f01ad39753520649c5a1370a4bf",
+    "float_shim_stubs.c": "ca37392c481018275f38cab5c2f27445939a30a39a32a5835ec23159f23db9c6"
+  },
+  "extraction_identical_to_committed": true,
+  "extracted_sha256": {
+    "extracted/eacsl_core_rocq.ml": "957fea6104ae49ffbddb8ccc469abe776a8779faca659876f080f3465295c8dc",
+    "extracted/eacsl_core_rocq.mli": "e7e21c1818cc5b77397596fa782a7c58d698141c900f0b39cb0edae387947e63"
+  },
+  "exported_operations_count": 65,
+  "verified_operations_count": 52,
+  "upstream_operations_count": 13,
+  "assumptions_checked": 144,
+  "closed_under_global_context_count": 120,
+  "stdlib_reals_only_count": 19,
+  "stdlib_reals_and_compcert_count": 5,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "upstream_compcert_parameters": [
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem"
+  ],
+  "unexpected_axioms": [],
+  "assumption_file_max_class": {
+    "EacslTypes.v": "closed",
+    "EacslTyping.v": "closed",
+    "EacslMemory.v": "closed",
+    "EacslTranslate.v": "closed",
+    "EacslFloat.v": "reals",
+    "EacslApi.v": "reals",
+    "NegativeWitnesses.v": "reals",
+    "EacslCompCertBridge.v": "reals_compcert"
+  },
+  "assumption_class_counts_by_file": {
+    "EacslTypes.v": {
+      "closed": 13,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EacslTyping.v": {
+      "closed": 11,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EacslMemory.v": {
+      "closed": 23,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EacslTranslate.v": {
+      "closed": 16,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EacslFloat.v": {
+      "closed": 7,
+      "reals": 7,
+      "reals_compcert": 0
+    },
+    "EacslApi.v": {
+      "closed": 4,
+      "reals": 1,
+      "reals_compcert": 0
+    },
+    "EacslCompCertBridge.v": {
+      "closed": 19,
+      "reals": 7,
+      "reals_compcert": 5
+    },
+    "NegativeWitnesses.v": {
+      "closed": 27,
+      "reals": 4,
+      "reals_compcert": 0
+    }
+  },
+  "closed_under_global_context_theorems": [
+    "EacslTypes.forall_iter_true_spec",
+    "EacslTypes.forall_iter_false_spec",
+    "EacslTypes.exists_iter_true_spec",
+    "EacslTypes.exists_iter_false_spec",
+    "EacslTypes.q_count_empty",
+    "EacslTypes.forall_empty_range_true",
+    "EacslTypes.exists_empty_range_false",
+    "EacslTypes.sem_empty_range_holds",
+    "EacslTypes.sem_initialized_empty_any_address",
+    "EacslTypes.implication_guard_defined",
+    "EacslTypes.conditional_term_guard_defined",
+    "EacslTypes.eval_binop_div_trunc",
+    "EacslTypes.valid_implies_valid_read",
+    "EacslTyping.interval_of_term_sound",
+    "EacslTyping.machine_eval_exact",
+    "EacslTyping.type_of_term_no_overflow",
+    "EacslTyping.type_of_term_cases",
+    "EacslTyping.type_of_itv_sound",
+    "EacslTyping.quantif_guard_types_ok",
+    "EacslTyping.counter_holds_exit_value",
+    "EacslTyping.range_size_types_ok",
+    "EacslTyping.range_size_itv_sound",
+    "EacslTyping.real_binop_translation_total",
+    "EacslTyping.rem_type_no_div_overflow",
+    "EacslMemory.rac_valid_correct",
+    "EacslMemory.rac_valid_read_correct",
+    "EacslMemory.rac_initialized_correct",
+    "EacslMemory.rac_initialized_upstream_nonempty",
+    "EacslMemory.base_offset_length_consistent",
+    "EacslMemory.base_addr_same_block",
+    "EacslMemory.alloc_valid",
+    "EacslMemory.calloc_initialized",
+    "EacslMemory.malloc_uninitialized",
+    "EacslMemory.free_invalidates",
+    "EacslMemory.freeable_is_heap_base",
+    "EacslMemory.malloc_freeable",
+    "EacslMemory.stack_not_freeable",
+    "EacslMemory.interior_not_freeable",
+    "EacslMemory.separated_sym",
+    "EacslMemory.separated_empty",
+    "EacslMemory.separated_sound",
+    "EacslMemory.slice_preserves_tracked_queries",
+    "EacslMemory.t_alloc_clock_monotone",
+    "EacslMemory.t_alloc_valid",
+    "EacslMemory.temporal_detects_reuse",
+    "EacslMemory.t_free_dangles",
+    "EacslMemory.shadow_bytewise_always_defined",
+    "EacslTranslate.tr_correct",
+    "EacslTranslate.tr_term_correct",
+    "EacslTranslate.tr_pred_correct",
+    "EacslTranslate.rac_sound",
+    "EacslTranslate.rac_complete",
+    "EacslTranslate.rac_no_false_alarm",
+    "EacslTranslate.rac_undefined_aborts",
+    "EacslTranslate.rac_no_ub",
+    "EacslTranslate.rac_regs_no_ub",
+    "EacslTranslate.tr_term_never_ub",
+    "EacslTranslate.tr_forall_typed_correct",
+    "EacslTranslate.tr_mem_typed_correct",
+    "EacslTranslate.gmp_init_verified_total",
+    "EacslTranslate.gmp_init_verified_agrees",
+    "EacslTranslate.exists_goal_correct",
+    "EacslTranslate.exists_goal_single_conjunct",
+    "EacslFloat.is_finite_q_spec",
+    "EacslFloat.is_nan_not_finite",
+    "EacslFloat.signed_zero_real_equal",
+    "EacslFloat.signed_zero_bits_differ",
+    "EacslFloat.nan_has_no_real_value",
+    "EacslFloat.emit_literal_exact",
+    "EacslFloat.print_g12_0_1f",
+    "EacslApi.api_rac_exec_never_ub",
+    "EacslApi.api_rac_exec_sound",
+    "EacslApi.api_rac_initialized_matches_sem",
+    "EacslApi.api_rac_valid_matches_sem",
+    "EacslCompCertBridge.bridge_in_cint_int32",
+    "EacslCompCertBridge.bridge_in_cint_int64",
+    "EacslCompCertBridge.bridge_wrap_uint32",
+    "EacslCompCertBridge.bridge_wrap_sint32",
+    "EacslCompCertBridge.bridge_add_exact",
+    "EacslCompCertBridge.bridge_sub_exact",
+    "EacslCompCertBridge.bridge_mul_exact",
+    "EacslCompCertBridge.bridge_divs_mods_exact",
+    "EacslCompCertBridge.bridge_machine_add_int32",
+    "EacslCompCertBridge.bridge_sem_shl_in_range",
+    "EacslCompCertBridge.bridge_sem_shl_out_of_range",
+    "EacslCompCertBridge.bridge_c_feq_float_cmp",
+    "EacslCompCertBridge.bridge_alloc_valid",
+    "EacslCompCertBridge.bridge_free_invalid",
+    "EacslCompCertBridge.bridge_empty_range_vacuous",
+    "EacslCompCertBridge.bridge_empty_range_upstream_disagrees",
+    "EacslCompCertBridge.bridge_misaligned_word_access",
+    "EacslCompCertBridge.bridge_aligned_word_access_alloc",
+    "EacslCompCertBridge.bridge_initialize_marks_fresh_block",
+    "NegativeWitnesses.refute_buggy_initialized_empty_range",
+    "NegativeWitnesses.fixed_initialized_empty_range_satisfies_spec",
+    "NegativeWitnesses.companion_initialized_empty_range_false_pass",
+    "NegativeWitnesses.refute_buggy_tif_register_unguarded",
+    "NegativeWitnesses.fixed_tif_register_unguarded_satisfies_spec",
+    "NegativeWitnesses.companion_tif_register_unguarded_true_assertion_ub",
+    "NegativeWitnesses.refute_buggy_range_size_stale_n2",
+    "NegativeWitnesses.fixed_range_size_stale_n2_satisfies_spec",
+    "NegativeWitnesses.companion_range_size_stale_n2_types",
+    "NegativeWitnesses.companion_range_size_stale_n2_int_variable",
+    "NegativeWitnesses.refute_buggy_quantif_guard_stale_bound",
+    "NegativeWitnesses.fixed_quantif_guard_stale_bound_satisfies_spec",
+    "NegativeWitnesses.companion_quantif_guard_stale_bound_true_assertion",
+    "NegativeWitnesses.companion_quantif_guard_stale_bound_controls",
+    "NegativeWitnesses.refute_buggy_real_cast_arith_crash",
+    "NegativeWitnesses.fixed_real_cast_arith_crash_satisfies_spec",
+    "NegativeWitnesses.companion_real_cast_arith_crash_real_operand",
+    "NegativeWitnesses.refute_buggy_ull_bitfield_gmp_crash",
+    "NegativeWitnesses.fixed_ull_bitfield_gmp_crash_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_rem_int_min_overflow",
+    "NegativeWitnesses.fixed_rem_int_min_overflow_satisfies_spec",
+    "NegativeWitnesses.companion_rem_int_min_overflow_machine",
+    "NegativeWitnesses.refute_buggy_runtime_shadow_misaligned",
+    "NegativeWitnesses.fixed_runtime_shadow_misaligned_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_exists_conjunct_dropped",
+    "NegativeWitnesses.fixed_exists_conjunct_dropped_satisfies_spec",
+    "NegativeWitnesses.companion_exists_conjunct_dropped_false_pass"
+  ],
+  "stdlib_reals_only_theorems": [
+    "EacslFloat.bf_to_Q_exact",
+    "EacslFloat.q_eq_sound",
+    "EacslFloat.q_lt_sound",
+    "EacslFloat.q_trunc_exact",
+    "EacslFloat.float_trunc_exact",
+    "EacslFloat.emit_literal_cmp_sound",
+    "EacslFloat.f64_0_1f_value",
+    "EacslApi.api_emit_literal_identity",
+    "EacslCompCertBridge.bridge_sem_div_mod_overflow_undefined",
+    "EacslCompCertBridge.bridge_sem_div_mod_defined",
+    "EacslCompCertBridge.bridge_rem_type_sem_mod_defined",
+    "EacslCompCertBridge.bridge_b2r_f64",
+    "EacslCompCertBridge.bridge_float_literal_upstream_bits",
+    "EacslCompCertBridge.bridge_float_literal_upstream_cmp",
+    "EacslCompCertBridge.bridge_store_load",
+    "NegativeWitnesses.refute_buggy_float_literal_trunc",
+    "NegativeWitnesses.fixed_float_literal_trunc_satisfies_spec",
+    "NegativeWitnesses.companion_float_literal_trunc_false_pass",
+    "NegativeWitnesses.companion_float_literal_trunc_pi"
+  ],
+  "stdlib_reals_and_compcert_theorems": [
+    "EacslCompCertBridge.bridge_exec_guarded_div_zero",
+    "EacslCompCertBridge.bridge_unguarded_div_zero_stuck",
+    "EacslCompCertBridge.bridge_exec_guarded_deref_null",
+    "EacslCompCertBridge.bridge_registered_deref_null_stuck",
+    "EacslCompCertBridge.bridge_exec_empty_quantifier_loop"
+  ],
+  "theorem_count": 144,
+  "lemma_count": 57,
+  "total_proved_statements": 201,
+  "theorems_by_file": {
+    "EacslTypes.v": 13,
+    "EacslTyping.v": 11,
+    "EacslMemory.v": 23,
+    "EacslTranslate.v": 16,
+    "EacslFloat.v": 14,
+    "EacslApi.v": 5,
+    "EacslCompCertBridge.v": 31,
+    "NegativeWitnesses.v": 31,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "EacslTypes.v": 5,
+    "EacslTyping.v": 23,
+    "EacslMemory.v": 7,
+    "EacslTranslate.v": 11,
+    "EacslFloat.v": 5,
+    "EacslApi.v": 0,
+    "EacslCompCertBridge.v": 6,
+    "NegativeWitnesses.v": 0,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 3981,
+  "rocq_loc_by_file": {
+    "EacslTypes.v": 496,
+    "EacslTyping.v": 687,
+    "EacslMemory.v": 482,
+    "EacslTranslate.v": 668,
+    "EacslFloat.v": 267,
+    "EacslApi.v": 267,
+    "EacslCompCertBridge.v": 422,
+    "NegativeWitnesses.v": 305,
+    "Extract.v": 387
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "float_shim.ml": 361,
+    "float_shim_stubs.c": 125,
+    "extracted/eacsl_core_rocq.ml": 3624,
+    "extracted/eacsl_core_rocq.mli": 965
+  },
+  "negative_witness_classes": {
+    "bug": "defect confirmed on live Frama-C by the differential probe",
+    "design": "design assumption or latent defect, proved on the model only, not shown reachable",
+    "precond": "documented precondition (guard of the source), total answer of the model",
+    "cand": "rejected candidate"
+  },
+  "negative_witness_count": 10,
+  "negative_witness_ids_by_class": {
+    "bug": [
+      "bug_exists_conjunct_dropped",
+      "bug_float_literal_trunc",
+      "bug_initialized_empty_range",
+      "bug_quantif_guard_stale_bound",
+      "bug_range_size_stale_n2",
+      "bug_real_cast_arith_crash",
+      "bug_rem_int_min_overflow",
+      "bug_runtime_shadow_misaligned",
+      "bug_tif_register_unguarded",
+      "bug_ull_bitfield_gmp_crash"
+    ],
+    "design": [],
+    "precond": [],
+    "cand": []
+  },
+  "negative_witnesses": [
+    {
+      "id": "bug_float_literal_trunc",
+      "stem": "float_literal_trunc",
+      "classification": "bug",
+      "upstream_lines": "code_generator/translate_terms.ml:125-128,floating_point.ml:123-130,cil_printer.ml:640-648",
+      "diff_report_id": "bug_float_literal_trunc",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_float_literal_trunc"
+      ],
+      "fixed_theorems": [
+        "fixed_float_literal_trunc_satisfies_spec"
+      ],
+      "companions": [
+        "companion_float_literal_trunc_false_pass",
+        "companion_float_literal_trunc_pi"
+      ]
+    },
+    {
+      "id": "bug_initialized_empty_range",
+      "stem": "initialized_empty_range",
+      "classification": "bug",
+      "upstream_lines": "e_acsl_segment_observation_model.c:222-235,e_acsl_bittree_observation_model.c:176",
+      "diff_report_id": "bug_initialized_empty_range",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_initialized_empty_range"
+      ],
+      "fixed_theorems": [
+        "fixed_initialized_empty_range_satisfies_spec"
+      ],
+      "companions": [
+        "companion_initialized_empty_range_false_pass"
+      ]
+    },
+    {
+      "id": "bug_tif_register_unguarded",
+      "stem": "tif_register_unguarded",
+      "classification": "bug",
+      "upstream_lines": "code_generator/translate_terms.ml:829-850,code_generator/translate_terms.ml:464-468",
+      "diff_report_id": "bug_tif_register_unguarded",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_tif_register_unguarded"
+      ],
+      "fixed_theorems": [
+        "fixed_tif_register_unguarded_satisfies_spec"
+      ],
+      "companions": [
+        "companion_tif_register_unguarded_true_assertion_ub"
+      ]
+    },
+    {
+      "id": "bug_range_size_stale_n2",
+      "stem": "range_size_stale_n2",
+      "classification": "bug",
+      "upstream_lines": "code_generator/memory_translate.ml:219-227,code_generator/memory_translate.ml:262-280",
+      "diff_report_id": "bug_range_size_stale_n2",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_range_size_stale_n2"
+      ],
+      "fixed_theorems": [
+        "fixed_range_size_stale_n2_satisfies_spec"
+      ],
+      "companions": [
+        "companion_range_size_stale_n2_types",
+        "companion_range_size_stale_n2_int_variable"
+      ]
+    },
+    {
+      "id": "bug_quantif_guard_stale_bound",
+      "stem": "quantif_guard_stale_bound",
+      "classification": "bug",
+      "upstream_lines": "code_generator/loops.ml:326-346,code_generator/translate_utils.ml:197",
+      "diff_report_id": "bug_quantif_guard_stale_bound",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_quantif_guard_stale_bound"
+      ],
+      "fixed_theorems": [
+        "fixed_quantif_guard_stale_bound_satisfies_spec"
+      ],
+      "companions": [
+        "companion_quantif_guard_stale_bound_true_assertion",
+        "companion_quantif_guard_stale_bound_controls"
+      ]
+    },
+    {
+      "id": "bug_real_cast_arith_crash",
+      "stem": "real_cast_arith_crash",
+      "classification": "bug",
+      "upstream_lines": "code_generator/translate_terms.ml:541-559,analyses/typing.ml",
+      "diff_report_id": "bug_real_cast_arith_crash",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_real_cast_arith_crash"
+      ],
+      "fixed_theorems": [
+        "fixed_real_cast_arith_crash_satisfies_spec"
+      ],
+      "companions": [
+        "companion_real_cast_arith_crash_real_operand"
+      ]
+    },
+    {
+      "id": "bug_ull_bitfield_gmp_crash",
+      "stem": "ull_bitfield_gmp_crash",
+      "classification": "bug",
+      "upstream_lines": "code_generator/gmp.ml:100-112,code_generator/translate_terms.ml:963-971",
+      "diff_report_id": "bug_ull_bitfield_gmp_crash",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ull_bitfield_gmp_crash"
+      ],
+      "fixed_theorems": [
+        "fixed_ull_bitfield_gmp_crash_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_rem_int_min_overflow",
+      "stem": "rem_int_min_overflow",
+      "classification": "bug",
+      "upstream_lines": "analyses/interval.ml:340",
+      "diff_report_id": "bug_rem_int_min_overflow",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_rem_int_min_overflow"
+      ],
+      "fixed_theorems": [
+        "fixed_rem_int_min_overflow_satisfies_spec"
+      ],
+      "companions": [
+        "companion_rem_int_min_overflow_machine"
+      ]
+    },
+    {
+      "id": "bug_exists_conjunct_dropped",
+      "stem": "exists_conjunct_dropped",
+      "classification": "bug",
+      "upstream_lines": "analyses/bound_variables.ml:578-604,analyses/bound_variables.ml:613-640",
+      "diff_report_id": "bug_exists_conjunct_dropped",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_exists_conjunct_dropped"
+      ],
+      "fixed_theorems": [
+        "fixed_exists_conjunct_dropped_satisfies_spec"
+      ],
+      "companions": [
+        "companion_exists_conjunct_dropped_false_pass"
+      ]
+    },
+    {
+      "id": "bug_runtime_shadow_misaligned",
+      "stem": "runtime_shadow_misaligned",
+      "classification": "bug",
+      "upstream_lines": "e_acsl_segment_tracking.c:288-291,e_acsl_segment_tracking.c:485,e_acsl_segment_tracking.c:507",
+      "diff_report_id": "bug_runtime_shadow_misaligned",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_runtime_shadow_misaligned"
+      ],
+      "fixed_theorems": [
+        "fixed_runtime_shadow_misaligned_satisfies_spec"
+      ],
+      "companions": []
+    }
+  ],
+  "diff_report": {
+    "present": true,
+    "path": "../diff/diff_report.json",
+    "status": "passed",
+    "confirmed_live_ids": [
+      "bug_exists_conjunct_dropped",
+      "bug_float_literal_trunc",
+      "bug_initialized_empty_range",
+      "bug_quantif_guard_stale_bound",
+      "bug_range_size_stale_n2",
+      "bug_real_cast_arith_crash",
+      "bug_rem_int_min_overflow",
+      "bug_runtime_shadow_misaligned",
+      "bug_tif_register_unguarded",
+      "bug_ull_bitfield_gmp_crash"
+    ]
+  },
+  "notes": [],
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_eacsl",
+    "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memdata,Memory,Events}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})",
+    "bridge_theorem_count": 31,
+    "bridge_lemma_count": 6,
+    "closed_count": 19,
+    "stdlib_reals_only_count": 7,
+    "stdlib_reals_and_compcert_count": 5,
+    "compcert_parameter_theorems": [
+      "EacslCompCertBridge.bridge_exec_guarded_div_zero",
+      "EacslCompCertBridge.bridge_unguarded_div_zero_stuck",
+      "EacslCompCertBridge.bridge_exec_guarded_deref_null",
+      "EacslCompCertBridge.bridge_registered_deref_null_stuck",
+      "EacslCompCertBridge.bridge_exec_empty_quantifier_loop"
+    ],
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_files": [
+    "extracted/eacsl_core_rocq.ml",
+    "extracted/eacsl_core_rocq.mli",
+    "zarith_shim.ml",
+    "float_shim.ml",
+    "float_shim_stubs.c"
+  ]
+}
