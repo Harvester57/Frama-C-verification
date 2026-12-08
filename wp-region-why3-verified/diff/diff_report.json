@@ -1,0 +1,1328 @@
+{
+  "tool": "frama-c -wp (MemBytes/membytes.mlw, MemRegion, MemVal, MemZeroAlias), -region, -alias",
+  "framac_version": "35.0~~dev (Bromine)",
+  "framac_source_commit": "438c6df4c2, VERSION 35~dev",
+  "image": "framac-dropin-src:local",
+  "network": "none",
+  "seed": 42,
+  "status": "passed",
+  "parts_passed": 5,
+  "parts": {
+    "A": {
+      "passed": true,
+      "description": "C99 oracle (c99_wrw_oracle.c) gcc/clang x -O0/-O2 byte-identical, gcc ASan+UBSan clean",
+      "oracle_lines": 11192
+    },
+    "B": {
+      "passed": true,
+      "description": "live Frama-C reproducers and controls (diff/live/manifest.json), C99 exec witnesses",
+      "defects": 16,
+      "rejected_candidates": [
+        "bug_bytes_memcpy_havoc.c",
+        "bug_bytes_memcpy_struct.c",
+        "bug_bytes_float_lemmas.c",
+        "bug_literals_signed_char.c",
+        "bug_region_sep_field_struct.c",
+        "bug_region_memcpy_usererror.c",
+        "bug_eva_false_struct.c",
+        "bug_region_strlit.c",
+        "bug_alias_a3.c"
+      ]
+    },
+    "C": {
+      "passed": true,
+      "description": "seeded pointer programs: gcc ASan+UBSan ground truth vs extracted api_may_alias / api_exec_target vs live frama-c -alias",
+      "programs": 40,
+      "pairs": 400,
+      "runtime_equal_pairs": 176,
+      "sanitizers_clean": 40,
+      "model_matches_c": 40,
+      "model_check_ok": 40,
+      "model_undecided": 0,
+      "model_not_aliased_unequal": 104,
+      "soundness_disagreements": 0,
+      "upstream_model_misses": 99,
+      "live_ran": 40,
+      "live_misses": 82,
+      "live_misses_by_construct": {
+        "struct_copy": 20,
+        "round_trip": 59,
+        "struct_copy_and_round_trip": 3,
+        "other": 0
+      }
+    },
+    "D": {
+      "description": "in-process probe of live Frama-C Alias (frama-c-alias.core API) vs CLI output and model",
+      "passed": true,
+      "method": "in-process Alias API (frama-c-alias.core) via frama-c -load-module diff_probe_upstream.cmxs",
+      "programs": 40,
+      "programs_ran": 40,
+      "cli_vs_inprocess_disagreements": 0,
+      "are_aliased_vs_sets_disagreements": 0,
+      "inprocess_misses_of_runtime_aliases": 82,
+      "model_soundness_disagreements": 0,
+      "defects_reproduced_in_process": {
+        "bug_alias_struct_copy": true,
+        "bug_alias_union_fields": true,
+        "bug_alias_global_summary": true,
+        "bug_alias_loop_fixpoint": true,
+        "bug_alias_first_member_cast": true
+      },
+      "controls_ok_in_process": {
+        "ctl_alias_a5.c": true,
+        "ctl_alias_a6.c": true,
+        "ctl_alias_a7.c": true,
+        "ctl_alias_a8.c": true,
+        "ctl_alias_a10.c": true
+      }
+    },
+    "E": {
+      "passed": true,
+      "description": "extracted Wp_region_why3_core_rocq harness: oracle replay, witnesses, sweeps, mutants",
+      "oracle_lines": 11192,
+      "oracle_disagreements": 0,
+      "oracle_upstream_memcpy_mismatches": 1826,
+      "witnesses": {
+        "bug_membytes_memcpy_length": true,
+        "bug_region_field_included": true,
+        "bug_region_formals_separated": true,
+        "bug_region_global_init": true,
+        "bug_region_uintptr_roundtrip": true,
+        "bug_region_bytecopy_pointer": true,
+        "bug_wp_from_nothing": true,
+        "bug_memval_may_must": true,
+        "bug_region_crashes": true,
+        "bug_zeroalias_array_crash": true,
+        "bug_alias_crashes": true,
+        "bug_alias_struct_copy": true,
+        "bug_alias_union_fields": true,
+        "bug_alias_global_summary": true,
+        "bug_alias_loop_fixpoint": true,
+        "bug_alias_first_member_cast": true
+      },
+      "witness_encodings": {
+        "bug_membytes_memcpy_length": "api_memcpy_read vs api_memcpy_read_upstream",
+        "bug_region_field_included": "api_region_separated vs api_region_separated_upstream on g_field",
+        "bug_region_formals_separated": "api_region_may_alias vs api_region_may_alias_upstream (formal bindings)",
+        "bug_region_global_init": "api_region_may_alias vs api_region_may_alias_upstream (global initializer)",
+        "bug_region_uintptr_roundtrip": "api_region_may_alias vs api_region_may_alias_upstream (round trip)",
+        "bug_region_bytecopy_pointer": "api_region_may_alias vs api_region_may_alias_upstream (SByteCopy)",
+        "bug_wp_from_nothing": "api_contract_may_alias vs api_contract_may_alias_upstream",
+        "bug_memval_may_must": "api_separated/memval_init/memval_valid_base vs api_sep_memval*_upstream/memval_init_upstream/memval_valid_base_upstream",
+        "bug_region_crashes": "api_region_node vs api_region_node_upstream (all 3 crash classes)",
+        "bug_zeroalias_array_crash": "api_obj_path vs api_obj_path_upstream",
+        "bug_alias_crashes": "api_bind_targets/api_alias_fsucc/api_alias_lhost_mem vs _upstream counterparts (all 3 crash classes)",
+        "bug_alias_struct_copy": "api_may_alias vs api_may_alias_upstream (SCopy)",
+        "bug_alias_union_fields": "api_alias_lval_vertex vs api_alias_lval_vertex_upstream",
+        "bug_alias_global_summary": "api_alias_inst_summary vs api_alias_inst_summary_upstream",
+        "bug_alias_loop_fixpoint": "api_alias_incl vs api_alias_incl_upstream",
+        "bug_alias_first_member_cast": "api_alias_lval_vertex vs api_alias_lval_vertex_upstream (first-member cast)"
+      },
+      "sweep_checks": 79226,
+      "sweeps": {
+        "region_included": {
+          "checks": 11806,
+          "applied": 11806,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "region_included_upstream": {
+          "checks": 11806,
+          "applied": 11806,
+          "skipped": 0,
+          "refuted": 1666
+        },
+        "region_separated": {
+          "checks": 11806,
+          "applied": 6454,
+          "skipped": 5352,
+          "refuted": 0
+        },
+        "region_separated_upstream": {
+          "checks": 11806,
+          "applied": 9786,
+          "skipped": 2020,
+          "refuted": 3332
+        },
+        "memcpy_read": {
+          "checks": 4800,
+          "applied": 4800,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "memcpy_read_upstream": {
+          "checks": 4800,
+          "applied": 4800,
+          "skipped": 0,
+          "refuted": 149
+        },
+        "may_alias": {
+          "checks": 2561,
+          "applied": 2561,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "may_alias_upstream": {
+          "checks": 2561,
+          "applied": 2561,
+          "skipped": 0,
+          "refuted": 18
+        },
+        "region_may_alias": {
+          "checks": 2620,
+          "applied": 2620,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "region_may_alias_upstream": {
+          "checks": 2620,
+          "applied": 2620,
+          "skipped": 0,
+          "refuted": 88
+        },
+        "contract_may_alias": {
+          "checks": 250,
+          "applied": 250,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "contract_may_alias_upstream": {
+          "checks": 250,
+          "applied": 250,
+          "skipped": 0,
+          "refuted": 250
+        },
+        "check": {
+          "checks": 300,
+          "applied": 300,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "separated": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "included": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "sep_memval_upstream": {
+          "checks": 400,
+          "applied": 156,
+          "skipped": 244,
+          "refuted": 78
+        },
+        "sep_memval_range_upstream": {
+          "checks": 400,
+          "applied": 156,
+          "skipped": 244,
+          "refuted": 11
+        },
+        "memval_init": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "memval_init_upstream": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 355
+        },
+        "memval_valid_base": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "memval_valid_base_upstream": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 3
+        },
+        "valid_rw": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "codec": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "int_bits": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "vlist": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "alias_lval_vertex": {
+          "checks": 420,
+          "applied": 420,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "alias_lval_vertex_upstream": {
+          "checks": 420,
+          "applied": 420,
+          "skipped": 0,
+          "refuted": 240
+        },
+        "alias_inst_summary": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "alias_inst_summary_upstream": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 400
+        },
+        "alias_incl": {
+          "checks": 400,
+          "applied": 138,
+          "skipped": 262,
+          "refuted": 0
+        },
+        "alias_incl_upstream": {
+          "checks": 400,
+          "applied": 235,
+          "skipped": 165,
+          "refuted": 97
+        },
+        "region_node": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "region_node_upstream": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 238
+        },
+        "obj_path": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "obj_path_upstream": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 243
+        },
+        "bind_targets": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "bind_targets_upstream": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 277
+        },
+        "alias_fsucc": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "alias_fsucc_upstream": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 315
+        },
+        "alias_lhost_mem": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "alias_lhost_mem_upstream": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 127
+        }
+      },
+      "mutants": {
+        "region_prune_direction_flipped": true,
+        "region_fuel_off_by_one": true,
+        "region_separated_one_sided": true,
+        "memcpy_end_index_off_by_one": true,
+        "separated_inclusive_bound": true,
+        "round_trip_dropped": true,
+        "struct_copy_dropped": true,
+        "codec_byte_order": true,
+        "cdiv_floor_rounding": true,
+        "alias_loop_depth_capped": true,
+        "alias_lval_const_collapse": true,
+        "alias_summary_drops_global": true,
+        "memval_init_const_true": true,
+        "memval_invalid_base_nonempty": true
+      },
+      "mutants_caught": 14,
+      "mutants_total": 14,
+      "api_calls": {
+        "api_to_uint": 6740,
+        "api_to_sint": 2216,
+        "api_cdiv": 3387,
+        "api_cmod": 3387,
+        "api_land": 1635,
+        "api_lor": 1635,
+        "api_lxor": 1635,
+        "api_lnot": 738,
+        "api_lsl": 3546,
+        "api_lsr": 3546,
+        "api_bit_test": 3117,
+        "api_separated": 10002,
+        "api_included": 10000,
+        "api_sep_memval_upstream": 157,
+        "api_sep_memval_range_upstream": 157,
+        "api_memval_init": 401,
+        "api_memval_init_upstream": 401,
+        "api_memval_valid_base": 401,
+        "api_memval_valid_base_upstream": 401,
+        "api_valid_rw": 3073,
+        "api_decode": 556,
+        "api_encode": 556,
+        "api_decode_be": 578,
+        "api_memcpy_read": 39793,
+        "api_memcpy_read_upstream": 39793,
+        "api_vrepeat": 454,
+        "api_vnth": 724,
+        "api_region_included": 11807,
+        "api_region_included_upstream": 11807,
+        "api_region_separated": 11807,
+        "api_region_separated_upstream": 11807,
+        "api_exec_target": 31980,
+        "api_may_alias": 2562,
+        "api_may_alias_upstream": 2562,
+        "api_region_may_alias": 2624,
+        "api_region_may_alias_upstream": 2624,
+        "api_contract_may_alias": 251,
+        "api_contract_may_alias_upstream": 251,
+        "api_check": 300,
+        "api_alias_lval_vertex": 846,
+        "api_alias_lval_vertex_upstream": 844,
+        "api_alias_inst_summary": 401,
+        "api_alias_inst_summary_upstream": 401,
+        "api_alias_incl": 401,
+        "api_alias_incl_upstream": 401,
+        "api_region_node": 403,
+        "api_region_node_upstream": 403,
+        "api_obj_path": 401,
+        "api_obj_path_upstream": 401,
+        "api_bind_targets": 401,
+        "api_bind_targets_upstream": 401,
+        "api_alias_fsucc": 401,
+        "api_alias_fsucc_upstream": 401,
+        "api_alias_lhost_mem": 401,
+        "api_alias_lhost_mem_upstream": 401
+      },
+      "api_ops_exercised": 55,
+      "api_ops_total": 55,
+      "failures": []
+    }
+  },
+  "live_defects": [
+    {
+      "id": "bug_membytes_memcpy_length",
+      "github_issue": 282,
+      "reproducers": [
+        "frama-c bug_bytes_memcpy_havoc_addr.c @WP60 -wp-model bytes -wp-fct f -then -report",
+        "frama-c bug_bytes_memcpy_havoc_global.c @WP60 -wp-model bytes+raw -wp-fct f -then -report"
+      ],
+      "controls": [
+        "frama-c ctl_bytes_memcpy_havoc_addr.c @WP60 -wp-model bytes -wp-fct f -then -report",
+        "frama-c ctl_bytes_memcpy_havoc_global.c @WP60 -wp-model bytes+raw -wp-fct f -then -report"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Assertion 'A'": "Valid"
+            },
+            "alias": null
+          },
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Assertion 'A'": "Valid"
+            },
+            "alias": null
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Assertion 'A'": "-"
+            },
+            "alias": null
+          },
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Assertion 'A'": "-"
+            },
+            "alias": null
+          }
+        ]
+      },
+      "exec_witnesses": [
+        {
+          "file": "bug_bytes_memcpy_havoc_global.c",
+          "stdout": {
+            "gcc_asan_ubsan": "t[2]=7\n",
+            "clang_O2": "t[2]=7\n"
+          }
+        }
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_region_field_included",
+      "github_issue": 283,
+      "reproducers": [
+        "frama-c bug_region_field_addr.c @WP20 -wp-model region -then -report"
+      ],
+      "controls": [
+        "frama-c ctl_region_field_addr.c @WP20 -wp-model region -then -report"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Assertion 'A'": "Valid"
+            },
+            "alias": null
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Assertion 'A'": "-"
+            },
+            "alias": null
+          }
+        ]
+      },
+      "exec_witnesses": [
+        {
+          "file": "bug_region_field_addr.c",
+          "stdout": {
+            "gcc_asan_ubsan": "*q=2\n",
+            "clang_O2": "*q=2\n"
+          }
+        }
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_region_formals_separated",
+      "github_issue": 284,
+      "reproducers": [
+        "frama-c bug_region_formals.c @WP20 -wp-model region -then -report"
+      ],
+      "controls": [
+        "frama-c ctl_region_formals.c @WP20 -wp-model region -then -report"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Assertion 'A'": "Valid",
+              "Assertion 'B'": "Valid"
+            },
+            "alias": null
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Assertion 'A'": "-"
+            },
+            "alias": null
+          }
+        ]
+      },
+      "exec_witnesses": [
+        {
+          "file": "bug_region_formals.c",
+          "stdout": {
+            "gcc_asan_ubsan": "*p=2\n",
+            "clang_O2": "*p=2\n"
+          }
+        }
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_region_global_init",
+      "github_issue": 285,
+      "reproducers": [
+        "frama-c bug_region_global_init.c @WP20 -wp-model region -then -report"
+      ],
+      "controls": [
+        "frama-c ctl_region_global_init.c @WP20 -wp-model region -then -report"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Assertion 'A'": "Valid"
+            },
+            "alias": null
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Assertion 'A'": "-"
+            },
+            "alias": null
+          }
+        ]
+      },
+      "exec_witnesses": [
+        {
+          "file": "bug_region_global_init.c",
+          "stdout": {
+            "gcc_asan_ubsan": "x=1\n",
+            "clang_O2": "x=1\n"
+          }
+        }
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_region_uintptr_roundtrip",
+      "github_issue": 286,
+      "reproducers": [
+        "frama-c bug_region_uintptr.c @WP20 -wp-model region -then -report"
+      ],
+      "controls": [
+        "frama-c ctl_region_uintptr.c @WP20 -wp-model region -then -report"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Assertion 'A'": "Valid"
+            },
+            "alias": null
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Assertion 'A'": "-"
+            },
+            "alias": null
+          }
+        ]
+      },
+      "exec_witnesses": [
+        {
+          "file": "bug_region_uintptr.c",
+          "stdout": {
+            "gcc_asan_ubsan": "x=2\n",
+            "clang_O2": "x=2\n"
+          }
+        }
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_region_bytecopy_pointer",
+      "github_issue": 287,
+      "reproducers": [
+        "frama-c bug_region_ptr_bytecopy.c @WP20 -wp-model region -then -report",
+        "frama-c bug_region_ptr_contractcopy.c @WP20 -wp-model region -wp-fct main -then -report"
+      ],
+      "controls": [
+        "frama-c ctl_region_ptr_bytecopy.c @WP20 -wp-model region -then -report"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Assertion 'A'": "Valid"
+            },
+            "alias": null
+          },
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Assertion 'A'": "Valid"
+            },
+            "alias": null
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Assertion 'A'": "-"
+            },
+            "alias": null
+          }
+        ]
+      },
+      "exec_witnesses": [
+        {
+          "file": "bug_region_ptr_bytecopy.c",
+          "stdout": {
+            "gcc_asan_ubsan": "x=2\n",
+            "clang_O2": "x=2\n"
+          }
+        },
+        {
+          "file": "bug_region_ptr_contractcopy.c",
+          "stdout": {
+            "gcc_asan_ubsan": "x=2\n",
+            "clang_O2": "x=2\n"
+          }
+        }
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_wp_from_nothing",
+      "github_issue": 288,
+      "reproducers": [
+        "frama-c bug_region_from_nothing.c @WP20 -wp-model region -then -report"
+      ],
+      "controls": [
+        "frama-c ctl_region_from_nothing.c @WP20 -wp-model region -then -report"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Assertion 'A'": "Valid"
+            },
+            "alias": null
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Assertion 'A'": "-"
+            },
+            "alias": null
+          }
+        ]
+      },
+      "exec_witnesses": [
+        {
+          "file": "bug_region_from_nothing.c",
+          "stdout": {
+            "gcc_asan_ubsan": "x=2\n",
+            "clang_O2": "x=2\n"
+          }
+        }
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_memval_may_must",
+      "github_issue": 289,
+      "reproducers": [
+        "frama-c bug_eva_separated.c -eva -then @WP20 -wp-model eva -then -report",
+        "frama-c bug_eva_initialized.c -eva -then @WP20 -wp-model eva -then -report",
+        "frama-c bug_eva_valid_read.c -eva -then @WP20 -wp-model eva -then -report"
+      ],
+      "controls": [
+        "frama-c ctl_eva_separated.c -eva -then @WP20 -wp-model eva -then -report",
+        "frama-c ctl_eva_initialized.c -eva -then @WP20 -wp-model eva -then -report",
+        "frama-c ctl_eva_valid_read.c -eva -then @WP20 -wp-model eva -then -report"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Assertion 'A'": "Valid"
+            },
+            "alias": null
+          },
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Assertion 'A'": "Valid"
+            },
+            "alias": null
+          },
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Assertion 'A'": "Valid"
+            },
+            "alias": null
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Assertion 'A'": "-"
+            },
+            "alias": null
+          },
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Assertion 'A'": "Valid"
+            },
+            "alias": null
+          },
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Assertion 'A'": "-"
+            },
+            "alias": null
+          }
+        ]
+      },
+      "exec_witnesses": [
+        {
+          "file": "bug_eva_separated.c",
+          "stdout": {
+            "gcc_asan_ubsan": "p==&y: 0\n",
+            "clang_O2": "p==&y: 0\n"
+          }
+        }
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_region_crashes",
+      "github_issue": 290,
+      "reproducers": [
+        "frama-c bug_region_absaddr_crash.c -region -then -report",
+        "frama-c bug_region_fam_crash.c @WP20 -wp-model region -then -report",
+        "frama-c bug_region_incomplete_array_crash.c @WP20 -wp-model region -then -report"
+      ],
+      "controls": [
+        "frama-c ctl_region_absaddr_crash.c -region -then -report",
+        "frama-c ctl_region_fam_crash.c @WP20 -wp-model region -then -report",
+        "frama-c ctl_region_incomplete_array_crash.c @WP20 -wp-model region -then -report"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 125,
+            "statuses": {},
+            "alias": null
+          },
+          {
+            "exit_code": 125,
+            "statuses": {},
+            "alias": null
+          },
+          {
+            "exit_code": 125,
+            "statuses": {},
+            "alias": null
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "statuses": {},
+            "alias": null
+          },
+          {
+            "exit_code": 0,
+            "statuses": {},
+            "alias": null
+          },
+          {
+            "exit_code": 0,
+            "statuses": {},
+            "alias": null
+          }
+        ]
+      },
+      "exec_witnesses": [],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_zeroalias_array_crash",
+      "github_issue": 291,
+      "reproducers": [
+        "frama-c bug_zeroalias_array_crash.c @WP20 -wp-model zeroalias -then -report"
+      ],
+      "controls": [
+        "frama-c ctl_zeroalias_array_crash.c @WP20 -wp-model zeroalias -then -report"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 4,
+            "statuses": {},
+            "alias": null
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "statuses": {},
+            "alias": null
+          }
+        ]
+      },
+      "exec_witnesses": [],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_alias_crashes",
+      "github_issue": 292,
+      "reproducers": [
+        "frama-c bug_alias_a1.c -alias -alias-verbose 3 -no-variadic-translation",
+        "frama-c bug_alias_a1b.c -alias -alias-verbose 3 -no-variadic-translation",
+        "frama-c bug_alias_a2.c -alias -alias-verbose 3 -no-variadic-translation",
+        "frama-c bug_alias_a4.c -alias -alias-verbose 3 -no-variadic-translation"
+      ],
+      "controls": [
+        "frama-c ctl_alias_a1.c -alias -alias-verbose 3 -no-variadic-translation",
+        "frama-c ctl_alias_a2.c -alias -alias-verbose 3 -no-variadic-translation",
+        "frama-c ctl_alias_a4.c -alias -alias-verbose 3 -no-variadic-translation"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 125,
+            "statuses": {},
+            "alias": null
+          },
+          {
+            "exit_code": 125,
+            "statuses": {},
+            "alias": null
+          },
+          {
+            "exit_code": 125,
+            "statuses": {},
+            "alias": null
+          },
+          {
+            "exit_code": 4,
+            "statuses": {},
+            "alias": null
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "statuses": {},
+            "alias": [
+              [
+                "f1",
+                "g"
+              ]
+            ]
+          },
+          {
+            "exit_code": 0,
+            "statuses": {},
+            "alias": [
+              [
+                "a[0..].f",
+                "q->f"
+              ],
+              [
+                "a",
+                "q"
+              ]
+            ]
+          },
+          {
+            "exit_code": 0,
+            "statuses": {},
+            "alias": []
+          }
+        ]
+      },
+      "exec_witnesses": [],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_alias_struct_copy",
+      "github_issue": 293,
+      "reproducers": [
+        "frama-c bug_alias_a5.c -alias -alias-verbose 3 -no-variadic-translation",
+        "frama-c bug_alias_a5b.c -alias -alias-verbose 3 -no-variadic-translation"
+      ],
+      "controls": [
+        "frama-c ctl_alias_a5.c -alias -alias-verbose 3 -no-variadic-translation"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "statuses": {},
+            "alias": [
+              [
+                "r",
+                "s2.f"
+              ]
+            ]
+          },
+          {
+            "exit_code": 0,
+            "statuses": {},
+            "alias": [
+              [
+                "r",
+                "s2.f"
+              ]
+            ]
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "statuses": {},
+            "alias": [
+              [
+                "r",
+                "s1.f",
+                "s2.f"
+              ]
+            ]
+          }
+        ]
+      },
+      "exec_witnesses": [
+        {
+          "file": "bug_alias_a5.c",
+          "stdout": {
+            "gcc_asan_ubsan": "1\n",
+            "clang_O2": "1\n"
+          }
+        },
+        {
+          "file": "bug_alias_a5b.c",
+          "stdout": {
+            "gcc_asan_ubsan": "1\n",
+            "clang_O2": "1\n"
+          }
+        }
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_alias_union_fields",
+      "github_issue": 294,
+      "reproducers": [
+        "frama-c bug_alias_a6.c -alias -alias-verbose 3 -no-variadic-translation"
+      ],
+      "controls": [
+        "frama-c ctl_alias_a6.c -alias -alias-verbose 3 -no-variadic-translation"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "statuses": {},
+            "alias": [
+              [
+                "r",
+                "u.q"
+              ]
+            ]
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "statuses": {},
+            "alias": [
+              [
+                "r",
+                "u.p"
+              ]
+            ]
+          }
+        ]
+      },
+      "exec_witnesses": [
+        {
+          "file": "bug_alias_a6.c",
+          "stdout": {
+            "gcc_asan_ubsan": "1\n",
+            "clang_O2": "1\n"
+          }
+        }
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_alias_global_summary",
+      "github_issue": 295,
+      "reproducers": [
+        "frama-c bug_alias_a7.c -alias -alias-verbose 3 -no-variadic-translation"
+      ],
+      "controls": [
+        "frama-c ctl_alias_a7.c -alias -alias-verbose 3 -no-variadic-translation"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "statuses": {},
+            "alias": []
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "statuses": {},
+            "alias": [
+              [
+                "p",
+                "q"
+              ]
+            ]
+          }
+        ]
+      },
+      "exec_witnesses": [
+        {
+          "file": "bug_alias_a7.c",
+          "stdout": {
+            "gcc_asan_ubsan": "1\n",
+            "clang_O2": "1\n"
+          }
+        }
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_alias_loop_fixpoint",
+      "github_issue": 296,
+      "reproducers": [
+        "frama-c bug_alias_a8.c -alias -alias-verbose 3 -no-variadic-translation"
+      ],
+      "controls": [
+        "frama-c ctl_alias_a8.c -alias -alias-verbose 3 -no-variadic-translation"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "statuses": {},
+            "alias": [
+              [
+                "*a",
+                "pa"
+              ],
+              [
+                "*b",
+                "pb"
+              ]
+            ]
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "statuses": {},
+            "alias": [
+              [
+                "*a",
+                "*b",
+                "pa",
+                "pb"
+              ],
+              [
+                "a",
+                "b"
+              ]
+            ]
+          }
+        ]
+      },
+      "exec_witnesses": [
+        {
+          "file": "bug_alias_a8.c",
+          "stdout": {
+            "gcc_asan_ubsan": "1\n",
+            "clang_O2": "1\n"
+          }
+        }
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_alias_first_member_cast",
+      "github_issue": 297,
+      "reproducers": [
+        "frama-c bug_alias_a10.c -alias -alias-verbose 3 -no-variadic-translation"
+      ],
+      "controls": [
+        "frama-c ctl_alias_a10.c -alias -alias-verbose 3 -no-variadic-translation"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "statuses": {},
+            "alias": [
+              [
+                "o.g",
+                "pi->g"
+              ],
+              [
+                "o.in.g",
+                "pi->in.g",
+                "r"
+              ]
+            ]
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "statuses": {},
+            "alias": [
+              [
+                "o.in.g",
+                "pi->g",
+                "r"
+              ]
+            ]
+          }
+        ]
+      },
+      "exec_witnesses": [
+        {
+          "file": "bug_alias_a10.c",
+          "stdout": {
+            "gcc_asan_ubsan": "1\n",
+            "clang_O2": "1\n"
+          }
+        }
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    }
+  ],
+  "summary": {
+    "live_defects": 16,
+    "live_defects_reproduced": 16,
+    "github_issues": [
+      282,
+      283,
+      284,
+      285,
+      286,
+      287,
+      288,
+      289,
+      290,
+      291,
+      292,
+      293,
+      294,
+      295,
+      296,
+      297
+    ],
+    "oracle_lines": 11192,
+    "seeded_programs": 40,
+    "seeded_runs": 40,
+    "seeded_pairs": 400,
+    "seeded_soundness_disagreements": 0,
+    "live_alias_misses": 82,
+    "live_probe_programs": 40,
+    "extracted_checks": 79226,
+    "mutants_caught": 14,
+    "api_ops_exercised": 55
+  }
+}
