@@ -2361,18 +2361,16 @@ let label_ok k l =
      | LPre -> true
      | LInit -> true
      | _ -> false)
-  | KAssert ->
-    (match l with
-     | LHere -> true
-     | LPre -> true
-     | LInit -> true
-     | _ -> false)
+  | KAssert -> (match l with
+                | LOld -> false
+                | LPost -> false
+                | _ -> true)
   | KLoopInvariant -> (match l with
                        | LOld -> false
                        | LPost -> false
                        | _ -> true)
   | KLemma -> (match l with
-               | LHere -> true
+               | LInit -> true
                | _ -> false)
   | _ -> (match l with
           | LLoopEntry -> false

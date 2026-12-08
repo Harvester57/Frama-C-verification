@@ -131,16 +131,20 @@ Inductive clause_kind : Type :=
   | KRequires | KAssumes | KEnsures | KAssigns | KExits
   | KAssert | KLoopInvariant | KLemma.
 
-(* Labels usable in each clause (Lenv / logic_typing checks, confirmed
-   live: \old and Post rejected in requires, LoopEntry rejected in
-   function contracts, Pre rejected in a global lemma). *)
+(* Labels usable in each clause. Every entry below was probed live with
+   frama-c -print (Frama-C 35.0~~dev): \old and Post are rejected in
+   requires; Pre, Here and Init are accepted there; \old and Post are
+   rejected in an assert, LoopEntry is accepted in an assert inside a loop;
+   \old is rejected in a loop invariant, LoopEntry accepted; \old and
+   Post are accepted in ensures and assigns; a global lemma rejects Here
+   and accepts Init. LoopEntry is rejected in function contracts. *)
 Definition label_ok (k : clause_kind) (l : label) : bool :=
   match k, l with
   | (KRequires | KAssumes), (LHere | LPre | LInit) => true
   | (KEnsures | KAssigns | KExits), (LHere | LOld | LPre | LPost | LInit) => true
-  | KAssert, (LHere | LPre | LInit) => true
+  | KAssert, (LHere | LPre | LLoopEntry | LLoopCurrent | LInit) => true
   | KLoopInvariant, (LHere | LPre | LLoopEntry | LLoopCurrent | LInit) => true
-  | KLemma, LHere => true
+  | KLemma, LInit => true
   | _, _ => false
   end.
 
@@ -171,8 +175,13 @@ Proof. reflexivity. Qed.
 Theorem old_not_in_requires : label_ok KRequires LOld = false /\ label_ok KRequires LPost = false.
 Proof. split; reflexivity. Qed.
 
-Theorem default_label_ok : forall k, label_ok k (default_label k) = true.
-Proof. destruct k; reflexivity. Qed.
+(* A global lemma has no current program point: Here is rejected there
+   (probed live), so the default label is only meaningful elsewhere. *)
+Theorem default_label_ok : forall k, k <> KLemma -> label_ok k (default_label k) = true.
+Proof. intros k H. destruct k; try reflexivity. congruence. Qed.
+
+Theorem lemma_rejects_here : label_ok KLemma LHere = false /\ label_ok KLemma LInit = true.
+Proof. split; reflexivity. Qed.
 
 Theorem norm_label_preserves_ok : forall k l,
   label_ok k l = true -> label_ok k (norm_label l) = true.

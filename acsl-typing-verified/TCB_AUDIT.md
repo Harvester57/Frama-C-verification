@@ -30,24 +30,25 @@ Frama-C 35.0~~dev (Bromine), git 438c6df4c2, in `framac-dropin-src:local`.
 
 ## 2. Axiom Audit
 
-`Extract.v` runs `Print Assumptions` on every one of the 99 Theorems, and gate
+`Extract.v` runs `Print Assumptions` on every one of the 107 Theorems, and gate
 3 parses each output block.
 
-- 94 theorems are closed under the global context.
-- 5 depend only on the Stdlib.Reals axioms `ClassicalDedekindReals.sig_not_dec`,
+- 101 theorems are closed under the global context.
+- 6 depend only on the Stdlib.Reals axioms `ClassicalDedekindReals.sig_not_dec`,
   `ClassicalDedekindReals.sig_forall_dec` and
   `FunctionalExtensionality.functional_extensionality_dep`:
   - `AcslCoerce.suffixed_literal_exact`
+  - `AcslSame.is_same_literal_suffix`
   - `NegativeWitnesses.refute_buggy_numeric_coerce_inexact_literal`
   - `NegativeWitnesses.companion_numeric_coerce_inexact_literal_c_compare`
   - `AcslCompCertBridge.bridge_q_of_binary_exact`
   - `AcslCompCertBridge.bridge_literal_01_inexact`
-- The first three compute through CompCert's `Float.from_parsed`. Its
+- The first four compute through CompCert's `Float.from_parsed`. Its
   definition carries Flocq proof terms built in `R`, so the axioms enter
   through those proof terms, not through any statement about reals.
 - No theorem depends on a CompCert `Events` parameter.
 - Gate 3 enforces a class ceiling per file:
-  - `AcslCoerce.v` and `NegativeWitnesses.v` may use `reals`;
+  - `AcslCoerce.v`, `AcslSame.v` and `NegativeWitnesses.v` may use `reals`;
   - the bridge may use `reals_compcert` but needs only `reals`;
   - every other file must be closed.
 - Gate 1 rejects `Admitted`, `Axiom`, `Parameter`, `Conjecture`, `Abort` and
@@ -60,6 +61,8 @@ Frama-C 35.0~~dev (Bromine), git 438c6df4c2, in `framac-dropin-src:local`.
   - the smart constructors of `logic_const.ml`;
   - `constFoldTermToInt`, `numeric_coerce`, `is_same_behavior` and
     `merge_behaviors` in `logic_utils.ml`;
+  - `is_same_term` / `is_same_predicate` and `expr_to_term` in
+    `logic_utils.ml`, as soundness theorems on the model;
   - in `logic_typing.ml`: the polarity check of inductive definitions, the
     integral case of `implicit_conversion`, arithmetic promotion, cast
     elaboration, pointer subtraction, unification, name lookup and labels.
@@ -87,6 +90,9 @@ Frama-C 35.0~~dev (Bromine), git 438c6df4c2, in `framac-dropin-src:local`.
     operators;
   - `logic_env.ml` registration, beyond the lookup order;
   - the full `mk_cast_conf` table for sets, arrows and logic sum types;
+  - the upstream unifier `partial_unif` itself: `AcslUnify.v` is a
+    reference unifier with occurs check, and the absence of an occurs check
+    upstream is an unprobed candidate;
   - `\lambda`, `\sum` and other binders beyond the quantifier-free `\let`
     substitution theorem. Quantifiers are given semantics but no
     substitution theorem.

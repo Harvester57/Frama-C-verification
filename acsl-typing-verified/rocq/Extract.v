@@ -3,11 +3,11 @@ From Stdlib Require Import ExtrOcamlBasic.
 From Stdlib Require Import ZArith.
 From Corelib Require BinNums.PosDef BinNums.NatDef BinNums.IntDef.
 From AcslTypingVerified Require
-  AcslTypes AcslUnify AcslLogicConst AcslFold AcslCoerce AcslSpec AcslInductive AcslTyping AcslScope NegativeWitnesses AcslTypingApi AcslCompCertBridge.
+  AcslTypes AcslUnify AcslLogicConst AcslFold AcslCoerce AcslSpec AcslInductive AcslTyping AcslScope AcslSame NegativeWitnesses AcslTypingApi AcslCompCertBridge.
 
 (** ========================================================================= *)
-(** Axiom audit: every top-level Theorem of AcslTyping_core (99 theorems).
-    AcslTypes (0), AcslUnify (4), AcslLogicConst (14), AcslFold (3), AcslCoerce (5), AcslSpec (2), AcslInductive (5), AcslTyping (11), AcslScope (9), NegativeWitnesses (23), AcslTypingApi (10), AcslCompCertBridge (13). *)
+(** Axiom audit: every top-level Theorem of AcslTyping_core (107 theorems).
+    AcslTypes (0), AcslUnify (4), AcslLogicConst (14), AcslFold (3), AcslCoerce (5), AcslSpec (2), AcslInductive (5), AcslTyping (11), AcslScope (10), AcslSame (7), NegativeWitnesses (23), AcslTypingApi (10), AcslCompCertBridge (13). *)
 (** ========================================================================= *)
 
 (* AcslTypes (0 theorems) *)
@@ -70,7 +70,7 @@ Print Assumptions AcslTyping.implicit_bool_to_integer_rejected.
 Print Assumptions AcslTyping.type_ptr_sub_compatible.
 Print Assumptions AcslTyping.type_ptr_sub_complete.
 
-(* AcslScope (9 theorems) *)
+(* AcslScope (10 theorems) *)
 Print Assumptions AcslScope.lookup_innermost.
 Print Assumptions AcslScope.lookup_other.
 Print Assumptions AcslScope.lookup_logic_shadows_c.
@@ -79,7 +79,17 @@ Print Assumptions AcslScope.let_elim.
 Print Assumptions AcslScope.formal_post_reads_pre.
 Print Assumptions AcslScope.old_not_in_requires.
 Print Assumptions AcslScope.default_label_ok.
+Print Assumptions AcslScope.lemma_rejects_here.
 Print Assumptions AcslScope.norm_label_preserves_ok.
+
+(* AcslSame (7 theorems) *)
+Print Assumptions AcslSame.is_same_term_sound.
+Print Assumptions AcslSame.is_same_pred_sound.
+Print Assumptions AcslSame.is_same_not_alpha.
+Print Assumptions AcslSame.is_same_cterm_sound.
+Print Assumptions AcslSame.is_same_literal_suffix.
+Print Assumptions AcslSame.expr_to_term_correct.
+Print Assumptions AcslSame.expr_to_term_cast_needed.
 
 (* NegativeWitnesses (23 theorems) *)
 Print Assumptions NegativeWitnesses.refute_buggy_numeric_coerce_inexact_literal.

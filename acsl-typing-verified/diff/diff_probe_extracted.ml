@@ -701,7 +701,10 @@ let run_sweeps () =
       Some (api_peval e (api_psubst v u p) = api_peval (api_env_of_list l') p)));
   record "labels" (run_count 25 (fun () ->
       let k = pick all_kinds in
-      Some (api_label_ok k (api_default_label k)
+      Some ((k = KLemma || api_label_ok k (api_default_label k))
+            && (not (api_label_ok KLemma LHere)) && api_label_ok KLemma LInit
+            && api_label_ok KAssert LLoopEntry && (not (api_label_ok KAssert LOld))
+            && (not (api_label_ok KLoopInvariant LOld))
             && (not (api_label_ok KRequires LOld)) && (not (api_label_ok KRequires LPost))
             && api_label_ok KEnsures LOld && api_label_ok KEnsures LPost
             && (not (api_label_ok KLemma LPre)) && api_label_ok KLoopInvariant LLoopEntry

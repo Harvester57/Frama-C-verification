@@ -33,6 +33,7 @@ V_FILES = [
     "AcslInductive.v",
     "AcslTyping.v",
     "AcslScope.v",
+    "AcslSame.v",
     "NegativeWitnesses.v",
     "AcslTypingApi.v",
     "AcslCompCertBridge.v",
@@ -94,7 +95,8 @@ CITED_THEOREMS = {
     "AcslInductive.v": ["check_def_monotone", "check_def_has_lfp", "lfp_fixpoint", "lfp_least"],
     "AcslTyping.v": ["implicit_ok_preserves", "type_ptr_sub_compatible", "cast_bool_is_ne_zero"],
     "AcslUnify.v": ["unify_sound", "is_instance_sound", "occurs_no_unifier"],
-    "AcslScope.v": ["let_elim", "tsubst_sound", "default_label_ok"],
+    "AcslScope.v": ["let_elim", "tsubst_sound", "default_label_ok", "lemma_rejects_here"],
+    "AcslSame.v": ["is_same_pred_sound", "is_same_cterm_sound", "expr_to_term_correct"],
     "AcslTypingApi.v": [
         "api_fold_spec",
         "api_peval_spec",
@@ -299,15 +301,15 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
 
     total_thms = sum(len(_theorems(v)) for v in V_FILES if v != "Extract.v")
     total_lems = sum(len(_lemmas(v)) for v in V_FILES if v != "Extract.v")
-    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 99
-    assert total_lems == rep["lemma_count"] == 45
-    assert rep["total_proved_statements"] == 144
+    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 107
+    assert total_lems == rep["lemma_count"] == 48
+    assert rep["total_proved_statements"] == 155
     assert rep["unexpected_axioms"] == []
-    assert rep["closed_under_global_context_count"] == 94
-    assert rep["stdlib_reals_only_count"] == 5
+    assert rep["closed_under_global_context_count"] == 101
+    assert rep["stdlib_reals_only_count"] == 6
     assert rep["stdlib_reals_and_compcert_count"] == 0
     for t in rep["stdlib_reals_only_theorems"]:
-        assert t.split(".")[0] in ("AcslCoerce", "NegativeWitnesses", "AcslCompCertBridge"), t
+        assert t.split(".")[0] in ("AcslCoerce", "AcslSame", "NegativeWitnesses", "AcslCompCertBridge"), t
 
     assert rep["exported_operations_count"] == 47
     assert rep["verified_operations_count"] == 39

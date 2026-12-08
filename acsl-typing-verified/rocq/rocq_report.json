@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 19.256,
+  "build_time_seconds": 14.314,
   "acsl_typing_build_warning_count": 37,
   "admitted_count": 0,
   "section_scoped_declarations": 9,
@@ -31,15 +31,15 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/acsl_typing_core_rocq.ml": "4e444e9e4ed00ff906abd4da3c3ed716f7c2df24d0135f1397eb5e3e9c8e690f",
+    "extracted/acsl_typing_core_rocq.ml": "52d696cd2d5eb302cfbb1ef7e6c4cacb4264b9a4443bd91f71497addd4b298ae",
     "extracted/acsl_typing_core_rocq.mli": "c7a770ee0e291e9fe2412d7da1fdf808565041f8c0e4051182a1418a59116c75"
   },
   "exported_operations_count": 47,
   "verified_operations_count": 39,
   "upstream_operations_count": 8,
-  "assumptions_checked": 99,
-  "closed_under_global_context_count": 94,
-  "stdlib_reals_only_count": 5,
+  "assumptions_checked": 107,
+  "closed_under_global_context_count": 101,
+  "stdlib_reals_only_count": 6,
   "stdlib_reals_and_compcert_count": 0,
   "allowed_stdlib_reals_axioms": [
     "ClassicalDedekindReals.sig_forall_dec",
@@ -62,6 +62,7 @@
     "AcslInductive.v": "closed",
     "AcslTyping.v": "closed",
     "AcslScope.v": "closed",
+    "AcslSame.v": "reals",
     "NegativeWitnesses.v": "reals",
     "AcslTypingApi.v": "closed",
     "AcslCompCertBridge.v": "reals_compcert"
@@ -103,8 +104,13 @@
       "reals_compcert": 0
     },
     "AcslScope.v": {
-      "closed": 9,
+      "closed": 10,
       "reals": 0,
+      "reals_compcert": 0
+    },
+    "AcslSame.v": {
+      "closed": 6,
+      "reals": 1,
       "reals_compcert": 0
     },
     "NegativeWitnesses.v": {
@@ -175,7 +181,14 @@
     "AcslScope.formal_post_reads_pre",
     "AcslScope.old_not_in_requires",
     "AcslScope.default_label_ok",
+    "AcslScope.lemma_rejects_here",
     "AcslScope.norm_label_preserves_ok",
+    "AcslSame.is_same_term_sound",
+    "AcslSame.is_same_pred_sound",
+    "AcslSame.is_same_not_alpha",
+    "AcslSame.is_same_cterm_sound",
+    "AcslSame.expr_to_term_correct",
+    "AcslSame.expr_to_term_cast_needed",
     "NegativeWitnesses.fixed_numeric_coerce_inexact_literal_satisfies_spec",
     "NegativeWitnesses.refute_buggy_numeric_coerce_bool_cast",
     "NegativeWitnesses.fixed_numeric_coerce_bool_cast_satisfies_spec",
@@ -221,15 +234,16 @@
   ],
   "stdlib_reals_only_theorems": [
     "AcslCoerce.suffixed_literal_exact",
+    "AcslSame.is_same_literal_suffix",
     "NegativeWitnesses.refute_buggy_numeric_coerce_inexact_literal",
     "NegativeWitnesses.companion_numeric_coerce_inexact_literal_c_compare",
     "AcslCompCertBridge.bridge_q_of_binary_exact",
     "AcslCompCertBridge.bridge_literal_01_inexact"
   ],
   "stdlib_reals_and_compcert_theorems": [],
-  "theorem_count": 99,
-  "lemma_count": 45,
-  "total_proved_statements": 144,
+  "theorem_count": 107,
+  "lemma_count": 48,
+  "total_proved_statements": 155,
   "theorems_by_file": {
     "AcslTypes.v": 0,
     "AcslUnify.v": 4,
@@ -239,7 +253,8 @@
     "AcslSpec.v": 2,
     "AcslInductive.v": 5,
     "AcslTyping.v": 11,
-    "AcslScope.v": 9,
+    "AcslScope.v": 10,
+    "AcslSame.v": 7,
     "NegativeWitnesses.v": 23,
     "AcslTypingApi.v": 10,
     "AcslCompCertBridge.v": 13,
@@ -255,30 +270,32 @@
     "AcslInductive.v": 3,
     "AcslTyping.v": 1,
     "AcslScope.v": 0,
+    "AcslSame.v": 3,
     "NegativeWitnesses.v": 1,
     "AcslTypingApi.v": 0,
     "AcslCompCertBridge.v": 1,
     "Extract.v": 0
   },
-  "rocq_loc_total": 3401,
+  "rocq_loc_total": 3656,
   "rocq_loc_by_file": {
     "AcslTypes.v": 327,
-    "AcslUnify.v": 325,
+    "AcslUnify.v": 328,
     "AcslLogicConst.v": 423,
     "AcslFold.v": 197,
     "AcslCoerce.v": 229,
     "AcslSpec.v": 258,
     "AcslInductive.v": 290,
     "AcslTyping.v": 269,
-    "AcslScope.v": 179,
-    "NegativeWitnesses.v": 260,
+    "AcslScope.v": 188,
+    "AcslSame.v": 230,
+    "NegativeWitnesses.v": 263,
     "AcslTypingApi.v": 135,
     "AcslCompCertBridge.v": 176,
-    "Extract.v": 333
+    "Extract.v": 343
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/acsl_typing_core_rocq.ml": 2626,
+    "extracted/acsl_typing_core_rocq.ml": 2624,
     "extracted/acsl_typing_core_rocq.mli": 732
   },
   "negative_witness_classes": {

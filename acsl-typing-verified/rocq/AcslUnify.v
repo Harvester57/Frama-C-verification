@@ -1,16 +1,19 @@
 (* AcslUnify.v -- Stage 40 (AcslTyping_core).
 
-   Polymorphic logic types: type-variable substitution and first-order
-   unification with occurs check, the core of the instantiation of
-   polymorphic logic functions and predicates (<A>) in
-   Logic_typing.{instantiate, unify, is_instance_of} and the
-   builtins table of Logic_builtin / Logic_env.
+   Polymorphic logic types: type-variable substitution and a reference
+   first-order unifier with occurs check, against which the instantiation
+   of polymorphic logic functions and predicates (<A>) is specified.
+   Upstream, Logic_typing.partial_unif / instantiate_app (lines
+   1663-1754) unify with fresh generated variables and perform no occurs
+   check; that difference is recorded as an unprobed candidate in
+   docs/PLAN_ACSL_TYPING_VERIFIED.md, not as a defect.
 
    Main results:
-   - [unify_sound]: a returned substitution unifies the two types;
+   - [unify_sound]: a returned substitution unifies the two types (the
+     reference unifier validates its result before returning it);
    - [occurs_no_unifier]: no substitution unifies a type variable with a
      proper type containing it (so [A] and [set<A>] are not unifiable);
-   - [subst_compose]: substitution application is compositional. *)
+   - [set_of_self_not_instance]. *)
 
 From Stdlib Require Import ZArith Lia List Bool Arith.
 From AcslTypingVerified Require Import AcslTypes.

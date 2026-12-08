@@ -24,6 +24,7 @@ ROCQ_FILES=(
   AcslInductive.v
   AcslTyping.v
   AcslScope.v
+  AcslSame.v
   NegativeWitnesses.v
   AcslTypingApi.v
   AcslCompCertBridge.v
@@ -322,6 +323,7 @@ FILE_MAX_CLASS = {
     "AcslInductive": "closed",
     "AcslTyping": "closed",
     "AcslScope": "closed",
+    "AcslSame": "reals",
     "NegativeWitnesses": "reals",
     "AcslTypingApi": "closed",
     "AcslCompCertBridge": "reals_compcert",

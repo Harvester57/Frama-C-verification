@@ -166,7 +166,10 @@ Definition positivity_spec (check : list concl -> bool) : Prop :=
 Definition ind_concl_if : list concl := [CIf (HP (AK 0)) (CP (AK 1)) (CP (AK 0))].
 (** [case c: \forall integer y; (P(y) ? \false : \true) ==> P(y);] *)
 Definition ind_prem_if : list concl := [CImp (HIf (HP (AX 0)) HFalse HTrue) (CP (AX 0))].
-(** [case c: \forall integer y; (P(y) ^^ \true) ==> P(y);] *)
+(** Stands for the live case [case c: \forall integer y; (P(y) ^^ Q(y)) ==> P(y);]
+    with an abstract [Q] true everywhere; it is written [P(y) ^^ \true] in
+    the model (in Frama-C that literal form is itself rewritten by pxor,
+    #237). *)
 Definition ind_prem_xor : list concl := [CImp (HXor (HP (AX 0)) HTrue) (CP (AX 0))].
 
 Lemma no_fixpoint_neg : forall cases y,

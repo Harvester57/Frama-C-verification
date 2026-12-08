@@ -38,13 +38,14 @@ Nothing is filed upstream on GitLab without the owner's go-ahead.
 | Module | Upstream counterpart | Main results |
 | --- | --- | --- |
 | `AcslTypes.v` | integer kinds, ranges, `logic_type` | `wrap_in_range`, `wrap_id`, `wrap_congr` |
-| `AcslUnify.v` | `partial_unif`, `instantiate_app`, overload instance check | `unify_sound`, `occurs_no_unifier` |
+| `AcslUnify.v` | reference unifier for `partial_unif` / `instantiate_app` | `unify_sound`, `occurs_no_unifier` |
 | `AcslLogicConst.v` | `Logic_const.p*` smart constructors | `*_sound`, `peval_sound`, `pxor_sound` |
 | `AcslFold.v` | `Logic_utils.constFold*ToInt` | `fold_sound` |
 | `AcslCoerce.v` | `numeric_coerce`, `constant_to_lconstant`, `parse_float` | `numeric_coerce_preserves` |
 | `AcslSpec.v` | `is_same_behavior`, `merge_behaviors`, `merge_allocation` | `merge_complete` |
 | `AcslInductive.v` | `check_horn_clause_*` | `check_def_monotone`, `check_def_has_lfp` |
 | `AcslTyping.v` | `implicit_conversion`, promotions, `mk_cast_conf`, `Bsub` typing | `implicit_ok_preserves`, `type_ptr_sub_compatible` |
+| `AcslSame.v` | `is_same_term`, `is_same_predicate`, `expr_to_term` | `is_same_pred_sound`, `is_same_cterm_sound`, `expr_to_term_correct` |
 | `AcslScope.v` | `PLvar` lookup, `Lenv`, `old_val` | `lookup_innermost`, `let_elim`, `formal_post_reads_pre` |
 | `NegativeWitnesses.v` | the 7 defective functions | 7 bug pairs, 1 design pair |
 | `AcslTypingApi.v` | extracted API (47 operations) | 10 `api_*_spec` theorems |
@@ -73,15 +74,27 @@ Candidates examined and not filed:
   variables first.
 - **`merge_assigns` / `merge_allocation` unions.** Documented by a kernel
   warning.
-- **Label checks.** All of them are correct live: `\old` and `Post` are
-  rejected in requires, `LoopEntry` in contracts, `Pre` in lemmas, and
-  `\result` in void functions.
+- **Label checks.** 15 combinations were probed live with `frama-c -print`,
+  and all are correct. `\old` and `Post` are rejected in requires and in
+  asserts, and `\old` in loop invariants. `Here` is rejected in global
+  lemmas, `LoopEntry` in function contracts, and `\result` in void
+  functions. `Pre`, `Here` and `Init` are accepted in requires, `\old` and
+  `Post` in ensures and assigns, `LoopEntry` in loop invariants and asserts
+  inside a loop, and `Init` in lemmas. `AcslScope.label_ok` encodes this
+  table.
 - **Integer semantics, char literals and `\let` / quantifier shadowing.** All
   correct live.
-- **Two `Cil` defects.** `Cil.truncateInteger64 IBool` (`(_Bool)2` folded to
-  2 by `constFoldCastToInt`) and `Cil.isExactFloat` are out of scope, since
-  they live in `cil.ml`. The defects that reach them through `logic_utils.ml`
-  are #236 and #240.
+- **`Cil.truncateInteger64 IBool`.** `(_Bool)2` is folded to 2 by
+  `constFoldCastToInt`. Out of scope, since the root cause is in `cil.ml`.
+- **Roots of #236 and #240.** The filed root causes are in `logic_utils.ml`:
+  `constant_to_lconstant` keeps the unsuffixed literal text, and
+  `numeric_coerce` relies on `Cil.isExactFloat` / `Cil.fitsInInt` guards
+  that do not imply value preservation.
+- **No occurs check in `partial_unif`** (logic_typing.ml 1663-1752).
+  Unprobed; `AcslUnify.v` specifies a reference unifier instead.
+- **`is_same_term` / `expr_to_term`.** S2 found no issue (casts are kept,
+  and real constants compare their literal). Both are proved sound on the
+  model in `AcslSame.v`.
 
 ## 4. Verification Gates
 
@@ -107,8 +120,8 @@ offline `framac-dropin-src:local` container.
 
 ## 5. Shipped Results and Plan Deviations
 
-- **Proofs.** 99 Theorems and 45 Lemmas (3,401 lines of Rocq). 94 theorems
-  are closed and 5 are Stdlib.Reals-only. There are 0 `Admitted` and 0 custom
+- **Proofs.** 107 Theorems and 48 Lemmas (3,656 lines of Rocq). 101 theorems
+  are closed and 6 are Stdlib.Reals-only. There are 0 `Admitted` and 0 custom
   axioms.
 - **Extraction.** 47 operations: 39 verified and 8 `_upstream`.
 - **Differential suite.** 5 / 5 parts passed: 7 / 7 defects reproduced live with controls; 40 seeded programs with the model equal to C on 40 / 40 and 0 unexplained live disagreements; 1,116 live kernel calls in Part D matching the `_upstream` models; 108,834 extracted sweep checks with 0 refutations of verified operations; 47 / 47 exported operations covered and 10 / 10 mutants caught.

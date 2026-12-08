@@ -25,15 +25,17 @@ The model covers:
 - name lookup, `\let` elimination and labels;
 - the predicate smart constructors of `Logic_const`;
 - integer constant folding;
-- the merge of function contracts.
+- the merge of function contracts;
+- structural equality (`is_same_term` / `is_same_predicate`) and the
+  translation `expr_to_term`.
 
 The extracted OCaml model runs side by side with the live kernel in a
 five-part differential suite.
 
 ## Results
 
-- **Proofs:** 99 Theorems and 45 Lemmas, with 0 `Admitted` and 0 custom
-  axioms. 94 theorems are closed; 5 use only the Stdlib.Reals axioms that
+- **Proofs:** 107 Theorems and 48 Lemmas, with 0 `Admitted` and 0 custom
+  axioms. 101 theorems are closed; 6 use only the Stdlib.Reals axioms that
   CompCert's float parsing and Flocq's `B2R` bring in (see
   [TCB_AUDIT.md](./TCB_AUDIT.md)).
 - **Extraction:** 47 operations, 39 verified and 8 `_upstream` faithful models
@@ -48,7 +50,7 @@ five-part differential suite.
 | File | Upstream counterpart | Main results |
 | --- | --- | --- |
 | [AcslTypes.v](./rocq/AcslTypes.v) | `Cil_types` integer kinds, `logic_type` | `wrap_in_range`, `wrap_id`, `wrap_congr` |
-| [AcslUnify.v](./rocq/AcslUnify.v) | `Logic_typing.partial_unif`, `instantiate` | `unify_sound`, `occurs_no_unifier`, `set_of_self_not_instance` |
+| [AcslUnify.v](./rocq/AcslUnify.v) | reference unifier for `partial_unif` / `instantiate_app` | `unify_sound`, `occurs_no_unifier`, `set_of_self_not_instance` |
 | [AcslLogicConst.v](./rocq/AcslLogicConst.v) | `logic_const.ml` smart constructors | `pand_sound` ... `pexists_sound`, `peval_sound`, `pxor_sound` |
 | [AcslFold.v](./rocq/AcslFold.v) | `Logic_utils.constFoldTermToInt` | `fold_sound`, `upstream_agrees_nonneg` |
 | [AcslCoerce.v](./rocq/AcslCoerce.v) | `Logic_utils.numeric_coerce`, `constant_to_lconstant`, `parse_float` | `numeric_coerce_preserves`, `numeric_coerce_refines_upstream` |
@@ -56,6 +58,7 @@ five-part differential suite.
 | [AcslInductive.v](./rocq/AcslInductive.v) | `check_horn_clause_*` (positivity) | `check_def_monotone`, `lfp_fixpoint`, `check_def_has_lfp` |
 | [AcslTyping.v](./rocq/AcslTyping.v) | `implicit_conversion`, promotions, `mk_cast_conf`, `Bsub` | `implicit_ok_preserves`, `promoted_add_exact`, `cast_bool_is_ne_zero`, `type_ptr_sub_compatible` |
 | [AcslScope.v](./rocq/AcslScope.v) | `PLvar` lookup, `Lenv` labels, `old_val` | `lookup_innermost`, `let_elim`, `formal_post_reads_pre` |
+| [AcslSame.v](./rocq/AcslSame.v) | `is_same_term`, `is_same_predicate`, `expr_to_term` | `is_same_pred_sound`, `is_same_cterm_sound`, `expr_to_term_correct` |
 | [NegativeWitnesses.v](./rocq/NegativeWitnesses.v) | the 7 defective functions | 7 refute / fixed pairs and 1 design pair |
 | [AcslTypingApi.v](./rocq/AcslTypingApi.v) | extracted interface | 10 `api_*_spec` theorems |
 | [AcslCompCertBridge.v](./rocq/AcslCompCertBridge.v) | CompCert `Integers`, `Floats`, `Cop`; Flocq `Binary` | `bridge_wrap_*`, `bridge_cast_bool`, `bridge_mods_rem`, `bridge_add_wraps`, `bridge_q_of_binary_exact`, `bridge_literal_01_inexact` |
