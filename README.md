@@ -1,13 +1,13 @@
 # Frama-C Formal Verification of Abstract Domains
 
-Machine-checked formal verification of core abstract domains, builtins, interpreter/engine layers, WP/Qed/Why3/Region/Alias and VC tacticals, the E-ACSL runtime assertion checker (core and extended subsystems), the CIL front end and kernel AST transformations, the RTE alarm generator, the Eva top-level glue, and the kernel ACSL typechecker and specification/property services from [Frama-C](https://frama-c.com/) (`34.0~beta` / `35.0~~dev`) across **42 staged theories**. Every stage is proved sound in Rocq `9.2` with zero `Admitted` and zero custom axioms, bridged directly to upstream CompCert `3.18` C99/`Clight` semantics, extracted to native OCaml `5.5`, and cross-checked against live Frama-C and four-way `gcc`/`clang` C99 ground-truth oracles.
+Machine-checked formal verification of core abstract domains, builtins, interpreter/engine layers, WP/Qed/Why3/Region/Alias and VC tacticals, the E-ACSL runtime assertion checker, the CIL front end and kernel AST transformations, the RTE alarm generator, the Eva top-level glue, kernel ACSL typing/specification services, and the `From`/`Pdg`/`Slicing`/`Sparecode`/`Impact`/`Scope` dependence-and-slicing plug-ins from [Frama-C](https://frama-c.com/) (`34.0~beta` / `35.0~~dev`) across **43 staged theories**. Every stage is proved sound in Rocq `9.2` with zero `Admitted` and zero custom axioms, bridged directly to upstream CompCert `3.18` C99/`Clight` semantics, extracted to native OCaml `5.5`, and cross-checked against live Frama-C and four-way `gcc`/`clang` C99 ground-truth oracles.
 
 | Metric | Value | Reference |
 | :--- | :--- | :--- |
-| **Verified stages** | `42` (`32` Eva + `3` WP + `2` E-ACSL + `2` CIL + `1` RTE + `2` Kernel) | [Verified Domains](#verified-domains-42-stages) |
-| **Exported operations** | `2,644` (`2,349` verified + `295` `_upstream` models) | Per-stage `rocq/rocq_report.json` |
-| **Machine-checked statements** | `11,801` (`6,254` Theorems + `5,547` Lemmas; `+ 13` Corollaries) | `0` `Admitted`, `0` custom axioms ([TCB](./docs/TCB_AND_BRIDGES.md)) |
-| **Confirmed live defects** | `318` (`232` soundness, `57` crash/UB, `5` hangs, `21` precision/functional, `3` valid C99 rejected) | [Defect Catalog](./docs/DEFECT_CATALOG.md) |
+| **Verified stages** | `43` (`32` Eva + `3` WP + `2` E-ACSL + `2` CIL + `1` RTE + `2` Kernel + `1` Dependence/Slicing) | [Verified Domains](#verified-domains-43-stages) |
+| **Exported operations** | `2,719` (`2,396` verified + `323` `_upstream` models) | Per-stage `rocq/rocq_report.json` |
+| **Machine-checked statements** | `11,996` (`6,341` Theorems + `5,655` Lemmas; `+ 13` Corollaries) | `0` `Admitted`, `0` custom axioms ([TCB](./docs/TCB_AND_BRIDGES.md)) |
+| **Confirmed live defects** | `338` (`251` soundness, `58` crash/UB, `5` hangs, `21` precision/functional, `3` valid C99 rejected) | [Defect Catalog](./docs/DEFECT_CATALOG.md) |
 | **Live drop-in fixes** | `77` distinct live issues eliminated end-to-end on one unified v3 build (`34` Eva + `14` kernel-probe + `29` Non-Eva; `0` regressions) | [Unified v3 report](./dropin-integration/unified_patch/README.md) |
 | **Upstream regression suites** | `668 / 671` Eva kernel tests identical (`+3` soundness fixes); `1,040 / 1,071` across 11 Eva+RTE+WP suites on unified v3 (`0` regressions) | [Unified v3 report](./dropin-integration/reports/unified_dropin_report.json) |
 
@@ -49,7 +49,7 @@ Beyond standalone verified cores, [`./dropin-integration/`](./dropin-integration
 
 ---
 
-## Verified Domains (42 Stages)
+## Verified Domains (43 Stages)
 
 ### Eva Value, Memory, Initialization, and Builtins
 
@@ -98,7 +98,7 @@ Beyond standalone verified cores, [`./dropin-integration/`](./dropin-integration
 | 31 | **`EvaInfra_core`** | AST/CFG automata, `Eval_typ`, `Widen`, queries, results, dispatch | 63 | 121 | 14 | [README](./eva-infra-verified/README.md) · [TCB](./eva-infra-verified/TCB_AUDIT.md) |
 | 36 | **`EvaGlue_core`** | Eva top-level glue: `Alarmset`, `Eval` monads and alarm emission, domain product, `Equality_domain.coop_eval`, `-eva-precision`; drop-in adapter invariants and the verified `#198` fix | 54 | 155 | 4 | [README](./eva-glue-verified/README.md) · [TCB](./eva-glue-verified/TCB_AUDIT.md) |
 
-### WP, E-ACSL, CIL Front End, RTE, and Kernel Services
+### WP, E-ACSL, CIL Front End, RTE, Dependence/Slicing, and Kernel Services
 
 | # | Core | Scope | Ops | Statements | Defects | Links |
 | :-: | :--- | :--- | ---: | ---: | ---: | :--- |
@@ -111,34 +111,35 @@ Beyond standalone verified cores, [`./dropin-integration/`](./dropin-integration
 | 39 | **`WpRegionWhy3_core`** | WP Why3 standard theories (11 files, 149 axioms), Region analysis (`-region`, `-wp-model region`/`zeroalias`/`eva`), Alias analysis (`-alias`) | 55 | 190 | 16 | [README](./wp-region-why3-verified/README.md) · [TCB](./wp-region-why3-verified/TCB_AUDIT.md) |
 | 40 | **`AcslTyping_core`** | Kernel ACSL typechecker & logic elaboration (`logic_typing`, `logic_utils`, `logic_const`, `logic_env`, `logic_builtin`) | 47 | 162 | 7 | [README](./acsl-typing-verified/README.md) · [TCB](./acsl-typing-verified/TCB_AUDIT.md) |
 | 41 | **`CilTransform_core`** | CIL lowering (`cabs2cil`), `-ulevel` loop unfolding, `-simplify-cfg`, `oneret`, `mergecil`/`rmtmps`, `-inline-calls`, `contract_special_float`, `clone`/`filter` | 42 | 217 | 11 | [README](./cil-transform-verified/README.md) · [TCB](./cil-transform-verified/TCB_AUDIT.md) |
+| 43 | **`FromPdgSlicing_core`** | `From` (`-deps`/`-calldeps`), `Pdg` (post-dominators, ctrl/data/addr edges), `Slicing`, `Sparecode`, `Impact`, and `Scope` (`Datascope`/`Zones`/`Defs`) | 75 | 195 | 20 | [README](./from-pdg-slicing-verified/README.md) · [TCB](./from-pdg-slicing-verified/TCB_AUDIT.md) |
 | 44 | **`EacslExt_core`** | Extended E-ACSL: contracts, `\at` labels, exit points/injector, logic functions/arrays, inductive predicates, `interlang`, memory tracking, temporal validity, Patricia-trie/`bittree` & libc runtimes | 72 | 146 | 28 | [README](./eacsl-ext-verified/README.md) · [TCB](./eacsl-ext-verified/TCB_AUDIT.md) |
 
-*Note: `MultidimGlue_core` upgrades 8 of `Multidim_core`'s 10 defects to full exported-op theorems without double-counting; `Equality_core` includes `#181` surfaced during drop-in integration (plus kernel crash `#180` counted separately in the 318-defect total); `EvaGlue_core` includes `#198`, surfaced by the unified drop-in full-stack check; `AcslTyping_core` lists the `7` defects replayed in its `diff_report.json` (`#236`–`#242`), while its live occurs-check hang `#298` (filed during audit hardening and ruled out by `AcslUnify.occurs_no_unifier`) is counted in the 318-defect total; Stage 44 (`EacslExt_core`) retains its campaign stage number ahead of in-progress parallel stages.*
+*Note: `MultidimGlue_core` upgrades 8 of `Multidim_core`'s 10 defects to full exported-op theorems without double-counting; `Equality_core` includes `#181` surfaced during drop-in integration (plus kernel crash `#180` counted separately in the 338-defect total); `EvaGlue_core` includes `#198`, surfaced by the unified drop-in full-stack check; `AcslTyping_core` lists the `7` defects replayed in its `diff_report.json` (`#236`–`#242`), while its live occurs-check hang `#298` (filed during audit hardening and ruled out by `AcslUnify.occurs_no_unifier`) is counted in the 338-defect total; Stages 43 (`FromPdgSlicing_core`) and 44 (`EacslExt_core`) retain their campaign stage numbers ahead of in-progress parallel stages.*
 
 ---
 
-## Concrete Payoff: 318 Confirmed Live Defects
+## Concrete Payoff: 338 Confirmed Live Defects
 
-Across all 42 stages and live drop-in integration, formal specification and differential testing uncovered and reproduced **318 unique live defects** in Frama-C (`34.0~beta` / `35.0~~dev`), each tracked on GitHub (`Harvester57/Frama-C-verification`) and refuted by a Rocq negative-witness or unification-soundness theorem:
+Across all 43 stages and live drop-in integration, formal specification and differential testing uncovered and reproduced **338 unique live defects** in Frama-C (`34.0~beta` / `35.0~~dev`), each tracked on GitHub (`Harvester57/Frama-C-verification`) and refuted by a Rocq negative-witness or unification-soundness theorem:
 
 | Failure Class | Count | Representative Examples |
 | :--- | ---: | :--- |
-| **Soundness** | `232` | `Ival.c_rem` returns `Bottom` (`#2`); `Fval.backward_cast` drops `+/-inf` (`#4`); `Fval.pow` drops `pow(NaN, 0) = 1` (`#106`); `Taint` `Mem_exec`/`slevel` drops taint (`#34`, `#48`); `Wp.Cfloat` collapses `-0.0` to `+0.0` (`#162`) and `cfloat.mlw` derives `False` on `NaN` (`#165`); `WP` `membytes` `memcpy` passes end index as length (`#282`), `Region` separates `&s.a` from `s.a` (`#283`), drops global initializers/uintptr/bytecopy pointers (`#285`–`#287`), `MemVal` turns Eva may-facts into must-facts (`#289`), and `Alias` drops struct copies, union members, global summaries, and depth-2 loop joins (`#293`–`#297`); `ACSL` `numeric_coerce` strips `(double)0.1` (`#236`) and `(_Bool)2` (`#240`), and `pxor` reduces `\true ^^ q` to `\true` (`#237`); `CIL` `?:` drops `tresult` conversion (`#243`), `-simplify-cfg` mis-dispatches `default` (`#245`), `-ulevel` skips `LoopEntry`/invariants (`#246`, `#250`), `-inline-calls` misbinds `Pre` and drops `requires` (`#247`, `#253`), and `contract_special_float` drops NaN behaviors/assigns (`#248`, `#249`); `E-ACSL` truncates float literals (`#182`), drops `\exists` conjuncts (`#191`), returns uninitialized `pt_lookup` (`#274`), omits bittree bounds (`#275`), and launders dangling pointers (`#272`). |
-| **Fatal crashes / Why3 / E-ACSL UB** | `57` | `Fval.backward_add` `NaN` abort (`#5`); `Symbolic_locs` Mem_exec crash (`#58`); `WP` Why3 ill-typed float `if(x)` (`#167`), `switch` case `Z.Overflow` (`#221`), `-wp-model zeroalias` `p[0]` crash (`#291`); `Region` and `Alias` uncaught exceptions (`#290`, `#292`); `ACSL` `constFoldTermToInt` uncaught `Division_by_zero` (`#238`); Kernel crash on `__attribute__((private))` formal (`#180`); `E-ACSL` unguarded `?:` NULL deref (`#184`), `INT_MIN % -1` SIGFPE (`#189`), `\numof` `Assert_failure` (`#263`), array equality SIGSEGV (`#264`), and dropped array-comparison RTE SIGILL (`#269`); `RTE` uncaught `Z.Overflow` (`#197`). |
-| **Non-termination hangs** | `5` | Partitioning/Traces/Numerors fixpoint hangs (`#69`, `#70`, `#76`, `#134`); `Logic_typing.partial_unif` missing occurs-check loop on `\let x = \Nil; x == [| x |]` (`#298`). |
+| **Soundness** | `251` | `Ival.c_rem` returns `Bottom` (`#2`); `Fval.backward_cast` drops `+/-inf` (`#4`); `Fval.pow` drops `pow(NaN, 0) = 1` (`#106`); `Taint` `Mem_exec`/`slevel` drops taint (`#34`, `#48`); `Wp.Cfloat` collapses `-0.0` to `+0.0` (`#162`) and `cfloat.mlw` derives `False` on `NaN` (`#165`); `WP` `membytes` `memcpy` passes end index as length (`#282`), `Region` separates `&s.a` from `s.a` (`#283`), drops global initializers/uintptr/bytecopy pointers (`#285`–`#287`), `MemVal` turns Eva may-facts into must-facts (`#289`), and `Alias` drops struct copies, union members, global summaries, and depth-2 loop joins (`#293`–`#297`); `ACSL` `numeric_coerce` strips `(double)0.1` (`#236`) and `(_Bool)2` (`#240`), and `pxor` reduces `\true ^^ q` to `\true` (`#237`); `CIL` `?:` drops `tresult` conversion (`#243`), `-simplify-cfg` mis-dispatches `default` (`#245`), `-ulevel` skips `LoopEntry`/invariants (`#246`, `#250`), `-inline-calls` misbinds `Pre` and drops `requires` (`#247`, `#253`), and `contract_special_float` drops NaN behaviors/assigns (`#248`, `#249`); `E-ACSL` truncates float literals (`#182`), drops `\exists` conjuncts (`#191`), returns uninitialized `pt_lookup` (`#274`), omits bittree bounds (`#275`), and launders dangling pointers (`#272`); `From`/`Pdg`/`Slicing`/`Sparecode`/`Impact`/`Scope` array `CompoundInit` (`#311`, `#317`), nested-loop `-slice-return` miscompilation (`#316`), indirect-call undeclared `p` (`#318`), `Sparecode` ABI/`-sparecode-no-annot` (`#322`–`#323`), `Impact` callee `InCtrl`/`InImpl`/zone overwrite (`#326`–`#328`), and `-eva-remove-redundant-alarms` false-`Valid` on behavior-guarded asserts and `Asm` (`#329`). |
+| **Fatal crashes / Why3 / E-ACSL UB** | `58` | `Fval.backward_add` `NaN` abort (`#5`); `Symbolic_locs` Mem_exec crash (`#58`); `WP` Why3 ill-typed float `if(x)` (`#167`), `switch` case `Z.Overflow` (`#221`), `-wp-model zeroalias` `p[0]` crash (`#291`); `Region` and `Alias` uncaught exceptions (`#290`, `#292`); `ACSL` `constFoldTermToInt` uncaught `Division_by_zero` (`#238`); Kernel crash on `__attribute__((private))` formal (`#180`); `PdgIndex.Signature.merge` `Assert_failure` on `merge_slices` (`#321`); `E-ACSL` unguarded `?:` NULL deref (`#184`), `INT_MIN % -1` SIGFPE (`#189`), `\numof` `Assert_failure` (`#263`), array equality SIGSEGV (`#264`), and dropped array-comparison RTE SIGILL (`#269`); `RTE` uncaught `Z.Overflow` (`#197`). |
+| **Non-termination hangs** | `5` | Partitioning/Traces/Numerors fixpoint hangs (`#69`, `#70`, `#76`, `#134`); `Logic_typing.partial_unif` missing occurs-check loop on `\let x = \Nil; x == [| x |]` (`#298`; plus dual soundness/non-termination `#330` in `Scope` `Zones`/`Defs` counted under soundness). |
 | **Precision / functional** | `21` | `Int_val.forward_comp` `intersects i2 i2` typo (`#11`); `Alarmset.combine` non-canonical empty (`#18`); annotation codec collision (`#146`); `RTE` reports `INT_MAX << 0` as guaranteed error (`#196`); `-eva-precision` overrides explicit `-then` option (`#216`); `ACSL` contract merge drops `allocation` (`#239`), non-positive inductive accepted (`#241`), incompatible `p - q` accepted (`#242`); `-ulevel` printed-code name capture (`#251`) and dangling loop `goto` label (`#252`); `E-ACSL` false aborts on valid inductive `!P(0, 2)` (`#262`), non-NUL `strncat` (`#279`), and overlapping `memcmp` (`#281`). |
 | **Valid C99 rejected** | `3` | Union initializer with two designators (`#206`); `sizeof` of a VLA type containing a call (`#207`); `!1 || 0` in an enumerator (`#208`). |
 
-See the complete 318-defect tables in [`./docs/DEFECT_CATALOG.md`](./docs/DEFECT_CATALOG.md).
+See the complete 338-defect tables in [`./docs/DEFECT_CATALOG.md`](./docs/DEFECT_CATALOG.md).
 
 ---
 
 ## Toolchain, TCB, and Scope Boundaries
 
 - **Unified Track B stack:** Rocq `9.2.0`, `rocq-stdlib 9.2.0`, Flocq `4.2.2`, upstream CompCert `3.18`, OCaml `5.5.2`, Zarith `1.14`, GCC `14.2.0`, Clang `19.1.7`, and Python `>=3.14` (`pytest`, `ruff`, `mypy`).
-- **Axiom discipline:** `0` `Admitted` and `0` custom axioms across all 42 stages. Every top-level theorem is audited by `Print Assumptions` into at most three classes: closed under the global context, the 4 standard `Stdlib.Reals` axioms (Flocq/CompCert floats), and CompCert's 2 `Events` parameters (`ClightBigstep` bridge theorems only).
+- **Axiom discipline:** `0` `Admitted` and `0` custom axioms across all 43 stages. Every top-level theorem is audited by `Print Assumptions` into at most three classes: closed under the global context, the 4 standard `Stdlib.Reals` axioms (Flocq/CompCert floats), and CompCert's 2 `Events` parameters (`ClightBigstep` bridge theorems only).
 - **Audited shims:** Stages use either the byte-identical `121`-LoC `zarith_shim.ml` or the `607`-LoC Zarith + IEEE-754 `<fenv.h>` shim from [`./fval-verified/rocq/`](./fval-verified/README.md).
-- **Remaining gaps to full production adoption:** 21 of the 42 stages are standalone prototypes not yet wired into live Frama-C (21 cores now run inside the unified v3 drop-in build); the drop-in adapters remain unverified conversion glue (`EvaGlue_core` proves the invariants they must keep, not the adapter code itself); `Equality_core` still lacks a base-to-expression reverse index for `eqs_kill_zone` and `FMapAVL` lacks subtree sharing; and RTE's Eva-based alarm filtering, the rest of the Eva forward evaluator (valuations, reductions, origins), WP's `goto`/CFG reachability analysis, and full Frama-C C/ACSL parser front-end lexing/parsing remain outside current verified scope.
+- **Remaining gaps to full production adoption:** 22 of the 43 stages are standalone prototypes not yet wired into live Frama-C (21 cores now run inside the unified v3 drop-in build); the drop-in adapters remain unverified conversion glue (`EvaGlue_core` proves the invariants they must keep, not the adapter code itself); `Equality_core` still lacks a base-to-expression reverse index for `eqs_kill_zone` and `FMapAVL` lacks subtree sharing; and RTE's Eva-based alarm filtering, the rest of the Eva forward evaluator (valuations, reductions, origins), WP's `goto`/CFG reachability analysis, and full Frama-C C/ACSL parser front-end lexing/parsing remain outside current verified scope.
 
 Full per-stage axiom counts, CompCert bridge details, shim audits, and domain caveats live in [`./docs/TCB_AND_BRIDGES.md`](./docs/TCB_AND_BRIDGES.md). An interactive offline coverage and remaining-surface dashboard lives at [`./docs/verification_map.html`](./docs/verification_map.html). Workspace rules and upstream bug-filing conventions live in [`./AGENTS.md`](./AGENTS.md). Individual stage design plans are under [`./docs/`](./docs/PLAN_DROPIN_INTEGRATION.md).
 
@@ -148,7 +149,7 @@ Full per-stage axiom counts, CompCert bridge details, shim audits, and domain ca
 
 ### 1. Host Unit Tests & Linters
 
-Validates all checked-in proof/diff reports, Rocq/OCaml source hygiene, LF line endings, and Markdown relative links across all 42 stages plus `dropin-integration`:
+Validates all checked-in proof/diff reports, Rocq/OCaml source hygiene, LF line endings, and Markdown relative links across all 43 stages plus `dropin-integration`:
 
 ```powershell
 $env:PYTHONIOENCODING = "utf-8"
@@ -161,4 +162,4 @@ python -m mypy $tests
 
 ### 2. Offline Proof Replay & Live Frama-C Differential Suites
 
-All proof and differential runs execute offline (`--network=none`) via `docker create` + `docker cp` + `docker start -a` + `docker rm -f` (no `-v` bind mounts on OneDrive). See [`./docs/DOCKER_REPRODUCTION.md`](./docs/DOCKER_REPRODUCTION.md) for all 42 image build commands, multi-theory staging recipes, and `$env:FRAMAC_DOCKER_TESTS="1"` integration replay.
+All proof and differential runs execute offline (`--network=none`) via `docker create` + `docker cp` + `docker start -a` + `docker rm -f` (no `-v` bind mounts on OneDrive). See [`./docs/DOCKER_REPRODUCTION.md`](./docs/DOCKER_REPRODUCTION.md) for all 43 image build commands, multi-theory staging recipes, and `$env:FRAMAC_DOCKER_TESTS="1"` integration replay.

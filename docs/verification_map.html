@@ -568,18 +568,18 @@
   <script>
     /* === BEGIN SYNCED DATA (keep aligned with README.md on every merge) === */
     const SUMMARY = {
-      upstreamRef: "Frama-C 35.0~~dev (438c6df4c2) · Track B Rocq 9.2 + CompCert 3.18 · 42 Stages Merged",
-      subtitle: "Measured against upstream Frama-C source LoC after merging Stages 39-41, Stage 44 (EacslExt), and Drop-In v3. Click any module to inspect verified stages, defects, and remaining work.",
-      stages: 42,
-      stageSplit: "32 Eva · 3 WP · 2 E-ACSL · 2 CIL · 1 RTE · 2 Kernel",
-      statements: 11801,
-      ops: 2644,
-      defects: 318,
-      soundnessDefects: 232,
-      defectSplit: "57 crash/UB · 5 hangs · 21 precision · 3 valid C99 rejected",
+      upstreamRef: "Frama-C 35.0~~dev (438c6df4c2) · Track B Rocq 9.2 + CompCert 3.18 · 43 Stages Merged",
+      subtitle: "Measured against upstream Frama-C source LoC after merging Stages 39-41, Stage 43 (FromPdgSlicing), Stage 44 (EacslExt), and Drop-In v3. Click any module to inspect verified stages, defects, and remaining work.",
+      stages: 43,
+      stageSplit: "32 Eva · 3 WP · 2 E-ACSL · 2 CIL · 1 RTE · 2 Kernel · 1 Dep/Slicing",
+      statements: 11996,
+      ops: 2719,
+      defects: 338,
+      soundnessDefects: 251,
+      defectSplit: "58 crash/UB · 5 hangs · 21 precision · 3 valid C99 rejected",
       liveCores: 21,
       liveFixesSummary: "77 live issues fixed (34 Eva + 14 kernel + 29 Non-Eva; 1,040/1,071 tests identical)",
-      liveNote: "Unified v3 merged on main (44 disjoint files, 8 Eva plugins) · 21 standalone prototypes",
+      liveNote: "Unified v3 merged on main (44 disjoint files, 8 Eva plugins) · 22 standalone prototypes",
       roadmapBadge: "4 of 6 core pillars at 100%"
     };
 
@@ -721,27 +721,27 @@
       {
         id: "other_plugins",
         name: "Other Analysis & Transform Plugins",
-        subtitle: "from, pdg, slicing, impact, sparecode, alias, aorai, instantiate, nonterm, constant_prop, ...",
+        subtitle: "from, pdg, slicing, impact, sparecode, scope, alias, aorai, instantiate, nonterm, ...",
         totalLoc: 33499,
         coreLoc: 33499,
         liveLoc: 0,
-        modelLoc: 1658,
-        remCoreLoc: 31841,
+        modelLoc: 16643,
+        remCoreLoc: 16856,
         infraLoc: 0,
-        stagesCount: 0,
-        statements: 0,
-        ops: 0,
-        defects: 0,
-        dropinSummary: "May-Alias (plugins/alias, 1,658 LoC) verified inside Stage 39 WpRegionWhy3_core (uncovering #292-#297). Remaining 31.8k LoC is the main unverified surface left in Frama-C.",
+        stagesCount: 1,
+        statements: 195,
+        ops: 75,
+        defects: 20,
+        dropinSummary: "49.7% verified: May-Alias (plugins/alias, 1,658 LoC) verified in Stage 39, and From/PDG/Slicing/Sparecode/Impact/Scope (14,985 LoC) verified in Stage 43 FromPdgSlicing_core (20 live defects #311-#330). Remaining 16.9k LoC covers aorai and specialized plugins.",
         submodules: [
           { name: "May-Alias Analysis (plugins/alias — verified in Stage 39 WpRegionWhy3_core)", loc: 1658, status: "model", note: "Steensgaard/points-to analysis verified in Stage 39 (uncovered struct copies, unions, global summaries, loop joins #292-#297)" },
-          { name: "Dependence & Slicing Family (from, pdg, slicing, impact, sparecode, sec_slicing, const_prop)", loc: 15161, status: "remaining", note: "slicing (5,887), pdg (4,333), impact (1,368), from (1,346), security_slicing (906), sparecode (838), const_prop (483) — Stage 42 target" },
-          { name: "Temporal Verification (aorai)", loc: 9066, status: "remaining", note: "Automata / LTL specification -> ACSL instrumentation — Stage 43 target" },
-          { name: "Other Analysis Plugins (acsl-importer, inout, instantiate, scope, volatile, loop_analysis, callgraph, nonterm)", loc: 7614, status: "remaining", note: "acsl-importer (2,797), instantiate (1,869), inout (1,605), scope (1,213), volatile (1,182), loop_analysis (1,095), callgraph (876), nonterm (347) — Stage 43 target" }
+          { name: "From, PDG, Slicing, Sparecode, Impact & Scope (Stage 43 FromPdgSlicing_core)", loc: 14985, status: "model", note: "slicing (5,887), pdg (4,333), impact (1,368), from (1,346), scope (1,213), sparecode (838) — 20 live defects (#311-#330, incl. nested-loop miscompilation #316 & false-Valid alarms #329)" },
+          { name: "Temporal Verification (aorai)", loc: 9066, status: "remaining", note: "Automata / LTL specification -> ACSL instrumentation" },
+          { name: "Remaining Analysis Plugins (acsl-importer, inout, instantiate, volatile, loop_analysis, callgraph, sec_slicing, const_prop, nonterm)", loc: 7790, status: "remaining", note: "acsl-importer (2,797), instantiate (1,869), inout (1,605), volatile (1,182), loop_analysis (1,095), security_slicing (906), callgraph (876), const_prop (483), nonterm (347)" }
         ],
         nextActions: [
-          "Stage 42 (FromPdgSlicing_core): verify from, pdg, slicing, impact, sparecode, security_slicing, constant_propagation (15.2k LoC)",
-          "Stage 43 (SpecializedPlugins_core): verify aorai, instantiate, nonterm, volatile, loop_analysis, acsl-importer, inout, scope, callgraph (16.7k LoC)"
+          "SpecializedPlugins_core: verify aorai, instantiate, nonterm, volatile, loop_analysis, acsl-importer, inout, security_slicing, const_prop, callgraph (16.9k LoC)",
+          "Package the 20 confirmed From/PDG/Slicing/Sparecode/Impact/Scope defects (#311-#330) into cohesive upstream reports"
         ]
       },
       {
@@ -773,39 +773,30 @@
     const ROADMAP = [
       {
         rank: "Priority 1",
-        stage: "Stage 42 · FromPdgSlicing_core",
-        module: "Dependence & Slicing Plugins",
-        loc: 15161,
-        impact: "Semantic Equivalence",
-        files: "plugins/{from,pdg,slicing,impact,sparecode,security_slicing,constant_propagation}/src/*.ml",
-        why: "Built directly on Eva Cvalue/Inout to compute functional dependencies, PDGs, semantic program slices, and constant-propagated C code. Unsoundness silently drops data/control dependencies or alters sliced C behavior."
+        stage: "SpecializedPlugins_core",
+        module: "Aorai, Instantiate, Nonterm & Misc",
+        loc: 16856,
+        impact: "Remaining Analysis Plugins",
+        files: "plugins/{aorai,acsl-importer,instantiate,inout,volatile,loop_analysis,callgraph,security_slicing,constant_propagation,nonterm}/src/*.ml",
+        why: "Covers LTL/automata-to-ACSL instrumentation (aorai, 9.1k), stdlib memcpy/memset contract instantiation (instantiate, 1.9k), definite non-termination claims (nonterm), acsl-importer, volatile, loop_analysis, security_slicing, constant_propagation, and standalone inout."
       },
       {
         rank: "Priority 2",
-        stage: "Stage 43 · SpecializedPlugins_core",
-        module: "Aorai, Instantiate, Nonterm & Misc",
-        loc: 16680,
-        impact: "Remaining Analysis Plugins",
-        files: "plugins/{aorai,acsl-importer,instantiate,inout,scope,volatile,loop_analysis,callgraph,nonterm}/src/*.ml",
-        why: "Covers LTL/automata-to-ACSL instrumentation (aorai, 9.1k), stdlib memcpy/memset contract instantiation (instantiate, 1.9k), definite non-termination claims (nonterm), acsl-importer, volatile, loop_analysis, and standalone inout."
-      },
-      {
-        rank: "Priority 3",
         stage: "Stage 45 · Parser_core",
         module: "C & ACSL Lexer / Parser",
         loc: 6882,
         impact: "Closes Front End to 100%",
         files: "src/kernel/internals/parsing/{clexer.mll,cparser.mly,logic_lexer.mll,logic_parser.mly,logic_preprocess.mll,errorloc.ml,lexerhack.ml,parse_env.ml}",
-        why: "Final 6.9k LoC of the kernel front end (C99/ACSL grammar, typedef/lexerhack disambiguation, logic preprocessing). Completing Stages 42, 43, and 45 brings soundness-critical coverage to 100%."
+        why: "Final 6.9k LoC of the kernel front end (C99/ACSL grammar, typedef/lexerhack disambiguation, logic preprocessing). Completing SpecializedPlugins_core and Parser_core brings soundness-critical coverage to 100%."
       },
       {
         rank: "Parallel Track",
         stage: "Live Drop-In Adoption (Unified v3 merged; v4 candidates)",
-        module: "E-ACSL, KernelSpec, WP Memory/Region, Eva Engine",
+        module: "From/PDG/Slicing, E-ACSL, KernelSpec, WP Memory/Region, Eva Engine",
         loc: 0,
         impact: "Production Impact",
-        files: "dropin-integration/ (21 of 42 cores live in Unified v3; 77 live issues fixed, 0 regressions across 1,071 upstream tests)",
-        why: "Unified v3 wired 21 cores across Eva, Kernel memory, RTE, ACSL, CIL, and WP/Why3. Future drop-in work can extend live coverage to E-ACSL, KernelSpec, remaining WP memory/region models, and package confirmed defects upstream."
+        files: "dropin-integration/ (21 of 43 cores live in Unified v3; 77 live issues fixed, 0 regressions across 1,071 upstream tests)",
+        why: "Unified v3 wired 21 cores across Eva, Kernel memory, RTE, ACSL, CIL, and WP/Why3. Future drop-in work can extend live coverage to From/PDG/Slicing/Scope, E-ACSL, KernelSpec, remaining WP memory/region models, and package confirmed defects upstream."
       }
     ];
     /* === END SYNCED DATA === */
@@ -871,7 +862,7 @@
       document.getElementById("roadmap-title").textContent =
         `Remaining Soundness-Critical Surface (${fmtK(coreRem)} LoC / ${fmtPct(coreRem, coreTotal)})`;
       document.getElementById("roadmap-sub").textContent =
-        `Eva (100%), WP (100%), E-ACSL (100%), and Kernel Trust Glue & RTE (100%) are complete. Completing Stages 42, 43, and 45 closes the remaining ${fmtK(coreRem)} LoC.`;
+        `Eva (100%), WP (100%), E-ACSL (100%), and Kernel Trust Glue & RTE (100%) are complete. Completing SpecializedPlugins_core and Parser_core closes the remaining ${fmtK(coreRem)} LoC.`;
     }
 
     function renderModuleList() {
