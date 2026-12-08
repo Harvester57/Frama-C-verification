@@ -568,19 +568,19 @@
   <script>
     /* === BEGIN SYNCED DATA (keep aligned with README.md on every merge) === */
     const SUMMARY = {
-      upstreamRef: "Frama-C 35.0~~dev (438c6df4c2) · Track B Rocq 9.2 + CompCert 3.18 · 45 Stages Merged",
-      subtitle: "Measured against upstream Frama-C source LoC after merging Stages 39-45 (incl. Stage 45 Parser_core closing the kernel front end to 100%) and Drop-In v3. Click any module to inspect verified stages, defects, and remaining work.",
-      stages: 45,
-      stageSplit: "32 Eva · 4 WP · 2 E-ACSL · 2 CIL · 1 RTE · 3 Kernel · 1 Dep/Slicing",
-      statements: 12541,
-      ops: 2859,
-      defects: 361,
-      soundnessDefects: 268,
-      defectSplit: "62 crash/UB · 5 hangs · 22 precision · 4 valid C99 rejected",
+      upstreamRef: "Frama-C 35.0~~dev (438c6df4c2) · Track B Rocq 9.2 + CompCert 3.18 · 46 Stages Merged",
+      subtitle: "Measured against upstream Frama-C source LoC after merging Stages 39-46 (incl. Stage 46 SpecializedPlugins_core closing all 6 soundness-critical pillars to 100%) and Drop-In v3. Click any module to inspect verified stages, defects, and remaining work.",
+      stages: 46,
+      stageSplit: "32 Eva · 4 WP · 2 E-ACSL · 2 CIL · 1 RTE · 3 Kernel · 2 Analysis/Slicing Plugins",
+      statements: 12957,
+      ops: 2975,
+      defects: 397,
+      soundnessDefects: 302,
+      defectSplit: "63 crash/UB · 6 hangs · 22 precision · 4 valid C99 rejected",
       liveCores: 21,
       liveFixesSummary: "77 live issues fixed (34 Eva + 14 kernel + 29 Non-Eva; 1,040/1,071 tests identical)",
-      liveNote: "Unified v3 merged on main (44 disjoint files, 8 Eva plugins) · 24 standalone prototypes",
-      roadmapBadge: "5 of 6 core pillars at 100%"
+      liveNote: "Unified v3 merged on main (44 disjoint files, 8 Eva plugins) · 25 standalone prototypes",
+      roadmapBadge: "6 of 6 core pillars at 100%"
     };
 
     const MODULES = [
@@ -726,23 +726,23 @@
         totalLoc: 33499,
         coreLoc: 33499,
         liveLoc: 0,
-        modelLoc: 16643,
-        remCoreLoc: 16856,
+        modelLoc: 33499,
+        remCoreLoc: 0,
         infraLoc: 0,
-        stagesCount: 1,
-        statements: 195,
-        ops: 75,
-        defects: 20,
-        dropinSummary: "49.7% verified: May-Alias (plugins/alias, 1,658 LoC) verified in Stage 39, and From/PDG/Slicing/Sparecode/Impact/Scope (14,985 LoC) verified in Stage 43 FromPdgSlicing_core (20 live defects #311-#330). Remaining 16.9k LoC covers aorai and specialized plugins.",
+        stagesCount: 2,
+        statements: 611,
+        ops: 191,
+        defects: 56,
+        dropinSummary: "100% verified across May-Alias (Stage 39), From/PDG/Slicing/Sparecode/Impact/Scope (Stage 43, 20 live defects #311-#330), and SpecializedPlugins_core (Stage 46, 10 remaining plugins / 16,856 LoC, 36 live defects #342-#377).",
         submodules: [
           { name: "May-Alias Analysis (plugins/alias — verified in Stage 39 WpRegionWhy3_core)", loc: 1658, status: "model", note: "Steensgaard/points-to analysis verified in Stage 39 (uncovered struct copies, unions, global summaries, loop joins #292-#297)" },
           { name: "From, PDG, Slicing, Sparecode, Impact & Scope (Stage 43 FromPdgSlicing_core)", loc: 14985, status: "model", note: "slicing (5,887), pdg (4,333), impact (1,368), from (1,346), scope (1,213), sparecode (838) — 20 live defects (#311-#330, incl. nested-loop miscompilation #316 & false-Valid alarms #329)" },
-          { name: "Temporal Verification (aorai)", loc: 9066, status: "remaining", note: "Automata / LTL specification -> ACSL instrumentation" },
-          { name: "Remaining Analysis Plugins (acsl-importer, inout, instantiate, volatile, loop_analysis, callgraph, sec_slicing, const_prop, nonterm)", loc: 7790, status: "remaining", note: "acsl-importer (2,797), instantiate (1,869), inout (1,605), volatile (1,182), loop_analysis (1,095), security_slicing (906), callgraph (876), const_prop (483), nonterm (347)" }
+          { name: "Temporal Verification (aorai — verified in Stage 46 SpecializedPlugins_core)", loc: 9066, status: "model", note: "Buchi/YA-to-ACSL instrumentation, Bool3, logic_simplification, init eval, range lattice, dataflow — 9 live defects (#342-#350)" },
+          { name: "Remaining Analysis Plugins (Stage 46 SpecializedPlugins_core)", loc: 7790, status: "model", note: "acsl-importer (2,797), instantiate (1,869), inout (1,605), volatile (1,182), loop_analysis (1,095), security_slicing (906), callgraph (876), const_prop (483), nonterm (347) — 27 live defects (#351-#377)" }
         ],
         nextActions: [
-          "SpecializedPlugins_core: verify aorai, instantiate, nonterm, volatile, loop_analysis, acsl-importer, inout, security_slicing, const_prop, callgraph (16.9k LoC)",
-          "Package the 20 confirmed From/PDG/Slicing/Sparecode/Impact/Scope defects (#311-#330) into cohesive upstream reports"
+          "Core complete! Package the 56 confirmed plugin defects (#311-#330 and #342-#377) into cohesive upstream reports",
+          "Evaluate live drop-in patches for high-impact plugin soundness fixes (instantiate memmove/memset/memcmp, inout, aorai, constant_propagation)"
         ]
       },
       {
@@ -774,21 +774,21 @@
     const ROADMAP = [
       {
         rank: "Priority 1",
-        stage: "SpecializedPlugins_core",
-        module: "Aorai, Instantiate, Nonterm & Misc",
-        loc: 16856,
-        impact: "Closes Remaining Soundness-Critical Surface to 100%",
-        files: "plugins/{aorai,acsl-importer,instantiate,inout,volatile,loop_analysis,callgraph,security_slicing,constant_propagation,nonterm}/src/*.ml",
-        why: "Final 16.9k LoC of soundness-critical Frama-C: LTL/automata-to-ACSL instrumentation (aorai, 9.1k), stdlib memcpy/memset contract instantiation (instantiate, 1.9k), definite non-termination claims (nonterm), acsl-importer, volatile, loop_analysis, security_slicing, constant_propagation, and standalone inout."
+        stage: "Live Drop-In Adoption (Unified v3 merged; v4 candidates)",
+        module: "SpecializedPlugins, Parser, From/PDG/Slicing, E-ACSL, KernelSpec, WP Backend, Eva Engine",
+        loc: 0,
+        impact: "Production Impact (All 6 Soundness-Critical Pillars at 100%)",
+        files: "dropin-integration/ (21 of 46 cores live in Unified v3; 77 live issues fixed, 0 regressions across 1,071 upstream tests)",
+        why: "All 6 soundness-critical pillars (46 stages, 12,957 statements, 397 confirmed live defects) are now formally verified. Future drop-in work can extend live coverage to Stages 42-46 (WpBackend, From/PDG/Slicing, EacslExt, Parser, SpecializedPlugins), KernelSpec, remaining WP memory/region models, and Eva engine cores."
       },
       {
         rank: "Parallel Track",
-        stage: "Live Drop-In Adoption (Unified v3 merged; v4 candidates)",
-        module: "Parser, From/PDG/Slicing, E-ACSL, KernelSpec, WP Memory/Region, Eva Engine",
+        stage: "Upstream Frama-C Packaging & Filing",
+        module: "All 46 Verified Stages (397 Confirmed Live Defects)",
         loc: 0,
-        impact: "Production Impact",
-        files: "dropin-integration/ (21 of 45 cores live in Unified v3; 77 live issues fixed, 0 regressions across 1,071 upstream tests)",
-        why: "Unified v3 wired 21 cores across Eva, Kernel memory, RTE, ACSL, CIL, and WP/Why3. Future drop-in work can extend live coverage to Parser_core, From/PDG/Slicing/Scope, E-ACSL, KernelSpec, remaining WP memory/region models, and package confirmed defects upstream."
+        impact: "Upstream Community Hardening",
+        files: "docs/DEFECT_CATALOG.md (302 soundness, 63 crash/UB, 6 hangs, 22 precision, 4 valid C99 rejected)",
+        why: "Package confirmed defects grouped by shared upstream module/root cause into cohesive upstream Frama-C reports with minimal C99 reproducers and verified patches."
       }
     ];
     /* === END SYNCED DATA === */
