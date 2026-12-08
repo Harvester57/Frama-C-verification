@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frama-C Verification Coverage Dashboard (42 Stages)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-soft: #edf2f7;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --live: #16a34a;
+      --model: #2563eb;
+      --remaining: #d97706;
+      --error: #dc2626;
+      --infra: #cbd5e1;
+      --infra-fg: #475569;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b1120;
+        --card: #111827;
+        --subtle: #1e293b;
+        --border: #273449;
+        --border-soft: #1f2937;
+        --fg: #f1f5f9;
+        --muted: #94a3b8;
+        --primary: #3b82f6;
+        --primary-fg: #ffffff;
+        --live: #22c55e;
+        --model: #3b82f6;
+        --remaining: #f59e0b;
+        --error: #f87171;
+        --infra: #334155;
+        --infra-fg: #cbd5e1;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #111827;
+      --subtle: #1e293b;
+      --border: #273449;
+      --border-soft: #1f2937;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --live: #22c55e;
+      --model: #3b82f6;
+      --remaining: #f59e0b;
+      --error: #f87171;
+      --infra: #334155;
+      --infra-fg: #cbd5e1;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    code, .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 18px 32px;
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .eyebrow {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    h1 {
+      margin: 4px 0 4px;
+      font-size: 22px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+    }
+    .subtitle {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .seg-group {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 2px;
+    }
+    button.pill {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    button.pill:hover { color: var(--fg); }
+    button.pill.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+    button.theme-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button.theme-btn:hover { border-color: var(--primary); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+    .kpi-val { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .kpi-meta { font-size: 12px; color: var(--muted); }
+    .kpi-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .progress-thin {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--subtle);
+      overflow: hidden;
+      display: flex;
+      margin-top: 8px;
+    }
+    .bar-seg { height: 100%; transition: width 0.35s ease; }
+
+    .nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .tab-btn {
+      border: 1px solid var(--border) !important;
+      border-radius: 8px !important;
+      padding: 6px 12px !important;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+    .section { margin-top: 16px; }
+    .hidden { display: none !important; }
+
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .split { grid-template-columns: 1fr; } }
+
+    .mod-list { display: flex; flex-direction: column; gap: 10px; }
+    .mod-row {
+      width: 100%;
+      text-align: left;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      cursor: pointer;
+      color: var(--fg);
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .mod-row:hover { border-color: var(--primary); }
+    .mod-row.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .mod-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .mod-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .mod-name { font-weight: 650; font-size: 14px; }
+    .badge {
+      font-size: 11.5px;
+      padding: 1px 7px;
+      border-radius: 5px;
+      background: var(--subtle);
+      color: var(--fg);
+      white-space: nowrap;
+    }
+    .badge-muted { color: var(--muted); }
+    .badge-live { background: color-mix(in srgb, var(--live) 16%, transparent); color: var(--live); }
+    .badge-model { background: color-mix(in srgb, var(--model) 16%, transparent); color: var(--model); }
+    .badge-rem { background: color-mix(in srgb, var(--remaining) 18%, transparent); color: var(--remaining); }
+    .badge-err { background: color-mix(in srgb, var(--error) 16%, transparent); color: var(--error); }
+    .mod-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+    .mod-right { text-align: right; flex-shrink: 0; }
+    .mod-pct { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .mod-loc { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .bar-track {
+      height: 12px;
+      border-radius: 6px;
+      background: var(--subtle);
+      border: 1px solid var(--border-soft);
+      overflow: hidden;
+      display: flex;
+      margin-top: 10px;
+    }
+    .mod-foot {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .detail-panel { position: sticky; top: 16px; }
+    .detail-head {
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .detail-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .mini-box {
+      background: var(--subtle);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    .mini-box .val { font-weight: 700; margin-top: 2px; font-size: 13.5px; }
+    .callout {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg);
+      font-size: 12px;
+    }
+    .sub-heading {
+      margin: 14px 0 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .sub-card {
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 9px 11px;
+      margin-bottom: 7px;
+      font-size: 12px;
+    }
+    .sub-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .sub-card-note { color: var(--muted); margin-top: 4px; }
+    .sub-card-loc { color: var(--muted); margin-top: 4px; }
+    ul.next-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    ul.next-list li { margin-bottom: 4px; }
+
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (max-width: 960px) { .map-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .map-grid { grid-template-columns: 1fr; } }
+    .tile {
+      text-align: left;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--fg);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .tile:hover { transform: translateY(-1px); border-color: var(--primary); }
+    .global-bar {
+      width: 100%;
+      height: 32px;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+    .global-seg {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      transition: width 0.35s ease;
+    }
+    .global-legend {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+    @media (max-width: 720px) { .global-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .legend-card {
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .road-card {
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      background: var(--bg);
+      padding: 13px 15px;
+      margin-bottom: 10px;
+    }
+    .road-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .road-why { font-size: 12.5px; color: var(--muted); margin: 8px 0 6px; }
+    .road-files { font-size: 12px; color: var(--muted); word-break: break-word; }
+
+    footer {
+      margin-top: 22px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div>
+        <div class="eyebrow mono" id="hdr-eyebrow"></div>
+        <h1>Frama-C Verification Coverage &amp; Remaining Surface</h1>
+        <p class="subtitle" id="hdr-subtitle"></p>
+      </div>
+      <div class="controls">
+        <div class="seg-group" role="group" aria-label="Scope toggle">
+          <button id="scope-core" class="pill active">Soundness-Critical (256.1k LoC)</button>
+          <button id="scope-full" class="pill">Full Codebase (371.2k LoC)</button>
+        </div>
+        <button id="theme-toggle" class="theme-btn" type="button">Toggle Theme</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Surface Verified</div>
+        <div class="kpi-val-row">
+          <span id="kpi-pct" class="kpi-val mono"></span>
+          <span id="kpi-loc" class="kpi-meta mono"></span>
+        </div>
+        <div class="progress-thin">
+          <div id="kpi-bar-live" class="bar-seg" style="background: var(--live)"></div>
+          <div id="kpi-bar-model" class="bar-seg" style="background: var(--model)"></div>
+        </div>
+        <div id="kpi-sub" class="kpi-note"></div>
+      </div>
+
+      <div class="card">
+        <div class="kpi-label">Merged Stages</div>
+        <div class="kpi-val-row">
+          <span id="kpi-stages" class="kpi-val mono"></span>
+          <span id="kpi-stmts" class="kpi-meta mono"></span>
+        </div>
+        <div id="kpi-stage-split" class="kpi-note"></div>
+        <div id="kpi-axioms" class="kpi-note mono" style="color: var(--live)"></div>
+      </div>
+
+      <div class="card">
+        <div class="kpi-label">Confirmed Live Defects</div>
+        <div class="kpi-val-row">
+          <span id="kpi-defects" class="kpi-val mono"></span>
+          <span id="kpi-soundness" class="kpi-meta mono" style="color: var(--error)"></span>
+        </div>
+        <div id="kpi-defect-split" class="kpi-note"></div>
+        <div id="kpi-defect-rate" class="kpi-note"></div>
+      </div>
+
+      <div class="card">
+        <div class="kpi-label">Live Drop-In Integration</div>
+        <div class="kpi-val-row">
+          <span id="kpi-live-cores" class="kpi-val mono"></span>
+          <span class="kpi-meta mono">cores wired live</span>
+        </div>
+        <div id="kpi-live-fixes" class="kpi-note"></div>
+        <div id="kpi-live-note" class="kpi-note" style="color: var(--remaining)"></div>
+      </div>
+    </section>
+
+    <nav class="nav-row">
+      <div class="tab-strip">
+        <button data-tab="modules" class="tab-btn pill active">By Frama-C Module</button>
+        <button data-tab="map" class="tab-btn pill">Proportional Architecture Map</button>
+        <button data-tab="roadmap" class="tab-btn pill">What's Left (Remaining Queue)</button>
+      </div>
+      <div class="legend">
+        <span class="legend-item"><span class="swatch" style="background: var(--live)"></span>Verified + Live Drop-In</span>
+        <span class="legend-item"><span class="swatch" style="background: var(--model)"></span>Verified Model (Standalone)</span>
+        <span class="legend-item"><span class="swatch" style="background: var(--remaining)"></span>Unverified Soundness-Critical</span>
+        <span id="legend-infra" class="legend-item hidden"><span class="swatch" style="background: var(--infra)"></span>Non-Soundness / UI / Infra</span>
+      </div>
+    </nav>
+
+    <section id="view-modules" class="section split">
+      <div class="mod-list" id="module-list"></div>
+      <aside class="card detail-panel" id="detail-panel"></aside>
+    </section>
+
+    <section id="view-map" class="section hidden">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <div style="font-weight:650; font-size:14px;">Proportional LoC Footprint Across Frama-C</div>
+            <div style="font-size:12px; color:var(--muted);">Click any subsystem to inspect its verified stages, drop-in status, and remaining gaps.</div>
+          </div>
+          <div id="map-total-label" class="mono" style="font-size:12px; color:var(--muted);"></div>
+        </div>
+        <div id="proportional-grid" class="map-grid"></div>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <div style="font-weight:650; font-size:14px;">Global Coverage Breakdown</div>
+        <div id="global-stacked" class="global-bar"></div>
+        <div id="global-legend" class="global-legend"></div>
+      </div>
+    </section>
+
+    <section id="view-roadmap" class="section hidden">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+          <div>
+            <div id="roadmap-title" style="font-weight:650; font-size:14px;"></div>
+            <div id="roadmap-sub" style="font-size:12px; color:var(--muted);"></div>
+          </div>
+          <span id="roadmap-badge" class="badge mono"></span>
+        </div>
+        <div id="roadmap-cards"></div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Upstream LoC measured from Frama-C 35.0~~dev (<code>438c6df4c2</code>, <code>.ml/.mll/.mly/.mlw/.c/.h</code>, excluding <code>tests/</code> &amp; <code>doc/</code>).</span>
+      <span>Keep synchronized with <code>README.md</code> on every merge (see <code>.agents/skills/merge-verified-domain/SKILL.md</code>).</span>
+    </footer>
+  </div>
+
+  <script>
+    /* === BEGIN SYNCED DATA (keep aligned with README.md on every merge) === */
+    const SUMMARY = {
+      upstreamRef: "Frama-C 35.0~~dev (438c6df4c2) · Track B Rocq 9.2 + CompCert 3.18 · 42 Stages Merged",
+      subtitle: "Measured against upstream Frama-C source LoC after merging Stages 39-41, Stage 44 (EacslExt), and Drop-In v2. Click any module to inspect verified stages, defects, and remaining work.",
+      stages: 42,
+      stageSplit: "32 Eva · 3 WP · 2 E-ACSL · 2 CIL · 1 RTE · 2 Kernel",
+      statements: 11801,
+      ops: 2644,
+      defects: 318,
+      soundnessDefects: 232,
+      defectSplit: "57 crash/UB · 5 hangs · 21 precision · 3 valid C99 rejected",
+      liveCores: 10,
+      liveFixesSummary: "25/25 live Eva issues fixed (+5 kernel probes, 742/747 tests)",
+      liveNote: "feat/dropin-v3 active · 32 standalone prototypes",
+      roadmapBadge: "4 of 6 core pillars at 100%"
+    };
+
+    const MODULES = [
+      {
+        id: "eva",
+        name: "Eva + Abstract Interp",
+        subtitle: "plugins/eva + kernel/abstract_interp + lib/{arith,fp,zarith}",
+        totalLoc: 79737,
+        coreLoc: 73883,
+        liveLoc: 24800,
+        modelLoc: 49083,
+        remCoreLoc: 0,
+        infraLoc: 5854,
+        stagesCount: 32,
+        statements: 9554,
+        ops: 2021,
+        defects: 178,
+        dropinSummary: "Unified v2 merged on main: 10 cores wired live (6 Track 1 plugins incl. verified-octagon, verified-gauges, and #198-fixed verified-equality + 4 Track 2 kernel cores incl. Cvalue_core + Engine taint hooks). 25/25 live Eva issues fixed, 742/747 upstream Eva tests byte-identical, 0 regressions. feat/dropin-v3 active.",
+        submodules: [
+          { name: "Values, Intervals & Memory (abstract_interp + lib/arith+fp+zarith + eva/values+locations)", loc: 21638, status: "live", note: "Ival, Fval, Offsetmap, Cvalue, Model, BuiltinsFloat — Track 2 live for Ival, Fval, BuiltinsFloat, and Cvalue_core (671/671 tests identical)" },
+          { name: "Abstract Domains (eva/domains)", loc: 20675, status: "live", note: "Octagons, Gauges, Equality (#198 fixed), Multidim(+Glue), Bitwise, Taint, SymbolicLocs, InoutSign, ApronGlue, Numerors, Traces — 6 live Track 1 plugins" },
+          { name: "Interpreter Engine, Partitioning, Builtins & ACSL Eval", loc: 21184, status: "model", note: "Engine, RichEngine, MemExec, SubdividedEval, LogicEval(+Ext), InitScoping, Partitioning, DomainProduct, EvalTransfer, BuiltinsMem, EvaInfra (engine taint hooks live)" },
+          { name: "Concurrency (eva/mthread)", loc: 7038, status: "model", note: "Mthread_core (SC ClightBigstep interleavings, mutexes, thread spawn)" },
+          { name: "Top-Level Eva Driver, Glue & Adapter Invariants (Stage 36 EvaGlue_core)", loc: 3348, status: "live", note: "Alarmset, Eval monads, domain product, Equality_domain.coop_eval (#198 fixed live in verified-equality), -eva-precision (#216), drop-in adapter invariants" },
+          { name: "Server API & Legacy UI/Compat", loc: 5854, status: "infra", note: "eva/src/server_api (2,087) + eva/src/legacy (3,767)" }
+        ],
+        nextActions: [
+          "Continue expanding live drop-in adoption on feat/dropin-v3 (remaining standalone Eva cores and kernel/RTE/WP patches)",
+          "Package confirmed Eva defects for upstream Frama-C filing"
+        ]
+      },
+      {
+        id: "wp",
+        name: "WP + Qed + Region",
+        subtitle: "plugins/wp + src/lib/qed + plugins/region",
+        totalLoc: 75327,
+        coreLoc: 57874,
+        liveLoc: 0,
+        modelLoc: 57874,
+        remCoreLoc: 0,
+        infraLoc: 17453,
+        stagesCount: 3,
+        statements: 829,
+        ops: 268,
+        defects: 54,
+        dropinSummary: "100% of soundness-critical WP surface modeled and verified across 3 stages (WpQed_core, WpVc_core, WpRegionWhy3_core) with 54 confirmed live defects. Standalone verified models not yet patched live into WP.",
+        submodules: [
+          { name: "Qed + WP Arith, Bitwise, Float & Memory Models (Stage 32 WpQed_core)", loc: 18365, status: "model", note: "lib/qed (8,431) + 13 wp/src modules (9,314) + cfloat.mlw — 26 live defects (#154-#179)" },
+          { name: "WP VC Generator & Logic Compiler (Stage 38 WpVc_core)", loc: 19380, status: "model", note: "cfgWP, cfgCalculus, cfgAnnot, LogicCompiler, LogicAssigns, Conditions, Letify, Cleaning, Filtering, normAtLabels — 12 live defects incl. #219, #221, #227, #228" },
+          { name: "WP Interactive Tacticals (Stage 38 WpVc_core)", loc: 5001, status: "model", note: "TacOverflow (#229 filed upstream), TacCongruence (#230), TacCompute (#231), TacSplit (#232), WpTac CNF (#233), TacHavoc (#234), TacLemma (#235)" },
+          { name: "WP Region Analysis & Secondary Memory Models (Stage 39 WpRegionWhy3_core)", loc: 7997, status: "model", note: "plugins/region (4,157) + MemRegion, RegionAnalysis, MemEmpty, MemZeroAlias, MemVal, Layout, Footprint — #283-#291 (incl. Region &s.a separation, MemVal may->must)" },
+          { name: "WP Share Why3 Axiom Theories (Stage 39 WpRegionWhy3_core)", loc: 7131, status: "model", note: "All 11 remaining .mlw files (149 axioms audited: cbits, cdiv, cint, cmath, memaddr, memory, membytes_le/be #282, sequence, vlist, vset)" },
+          { name: "Provers, ProofSession, Scripts & UI", loc: 17453, status: "infra", note: "ProverWhy3, ProofSession, ProofScript, Strategy, Cache, Stats, API" }
+        ],
+        nextActions: [
+          "Core complete! Candidate for live WP patches (cfloat.mlw, membytes.mlw, tacticals, MemRegion)",
+          "Package 54 WP/Region/Why3 defects cleanly into cohesive upstream reports"
+        ]
+      },
+      {
+        id: "eacsl",
+        name: "E-ACSL (RAC & Runtime)",
+        subtitle: "plugins/e-acsl/src + plugins/e-acsl/share",
+        totalLoc: 42336,
+        coreLoc: 35144,
+        liveLoc: 0,
+        modelLoc: 35144,
+        remCoreLoc: 0,
+        infraLoc: 7192,
+        stagesCount: 2,
+        statements: 402,
+        ops: 140,
+        defects: 38,
+        dropinSummary: "100% of soundness-critical E-ACSL surface verified across Stage 33 (Eacsl_core, 10 bugs) and Stage 44 (EacslExt_core, 28 bugs) = 38 confirmed live defects.",
+        submodules: [
+          { name: "Number Typing, Core RAC Translation, Segment Memory & Floats (Stage 33 Eacsl_core)", loc: 22844, status: "model", note: "interval/typing, translate_terms/predicates, quantif, loops, segment model, %.12g literals — 10 live defects (#182-#191)" },
+          { name: "Contracts, \\at Labels, Inductives, Interlang, Tracking, Temporal, Bittree & Libc (Stage 44 EacslExt_core)", loc: 12300, status: "model", note: "contract, translate_ats, logic_functions/array, inductive (#262), memory_tracking, temporal (#272), Patricia-trie/bittree (#274-#275), libc (#279, #281) — 28 live defects" },
+          { name: "Driver, Build Scripts & Misc OCaml Plumbing", loc: 7192, status: "infra", note: "CLI options, project/error plumbing, e-acsl-gcc glue" }
+        ],
+        nextActions: [
+          "Core complete! Package the 38 confirmed E-ACSL compiler/runtime defects into upstream reports",
+          "Optional future drop-in patch for E-ACSL segment/bittree C runtime and float literal printing"
+        ]
+      },
+      {
+        id: "cil",
+        name: "Kernel Front-End (CIL & ACSL)",
+        subtitle: "src/kernel/internals/{parsing,typing,runtime} + services/{ast_queries,ast_transformations}",
+        totalLoc: 59470,
+        coreLoc: 44300,
+        liveLoc: 0,
+        modelLoc: 37418,
+        remCoreLoc: 6882,
+        infraLoc: 15170,
+        stagesCount: 3,
+        statements: 609,
+        ops: 136,
+        defects: 32,
+        dropinSummary: "84.5% of soundness-critical front-end verified across 3 stages (Cil_core, AcslTyping_core, CilTransform_core) with 32 confirmed live defects. Only C/ACSL Lexer & Parser (6.9k LoC) remains.",
+        submodules: [
+          { name: "C99 Typing, Machdep, Layout/Bitfields, constFold, Inits, const-subst (Stage 34 Cil_core)", loc: 13000, status: "model", note: "ast_types, machdep, cil.ml core, cabs2cil initializers, substitute_const_globals — 13 live defects (#199-#211)" },
+          { name: "ACSL Typechecker & Logic Elaboration (Stage 40 AcslTyping_core)", loc: 8950, status: "model", note: "logic_typing, logic_utils, logic_const, logic_env, logic_builtin — 8 live defects (#236-#242 + occurs-check hang #298)" },
+          { name: "CIL Lowering, mergecil, Loop Unfolding & AST Transforms (Stage 41 CilTransform_core)", loc: 15468, status: "model", note: "cabs2cil lowering (#243), -simplify-cfg (#245), -ulevel (#246, #250-#252), -inline-calls (#247, #253), contract_special_float (#248-#249), mergecil/rmtmps/clone/filter — 11 defects" },
+          { name: "C & ACSL Lexer / Parser (src/kernel/internals/parsing)", loc: 6882, status: "remaining", note: "clexer.mll, cparser.mly, logic_lexer.mll, logic_parser.mly, logic_preprocess.mll, lexerhack, parse_env" },
+          { name: "AST Datatypes, Diff & Builders", loc: 15170, status: "infra", note: "cil_datatype (2,839), file/filecheck (3,673), ast_diff (1,579), ast_building (1,613), etc." }
+        ],
+        nextActions: [
+          "Stage 45 (Parser_core): audit C/ACSL lexing, parsing, and logic_preprocess (6.9k LoC) to bring the kernel front end to 100%",
+          "Drop-in patch Cil.constFold / substitute_const_globals / ACSL numeric_coerce & pxor"
+        ]
+      },
+      {
+        id: "trust",
+        name: "Kernel Trust Glue & RTE",
+        subtitle: "plugins/rte + kernel/ast_data (Alarms, Property_status) + ghost/spec typing + plugins/{report,reduc}",
+        totalLoc: 15578,
+        coreLoc: 11355,
+        liveLoc: 0,
+        modelLoc: 11355,
+        remCoreLoc: 0,
+        infraLoc: 4223,
+        stagesCount: 2,
+        statements: 407,
+        ops: 79,
+        defects: 15,
+        dropinSummary: "100% of soundness-critical surface verified (Stage 35 Rte_core + Stage 37 KernelSpec_core); 15 live defects (#192-#197, #212-#215, #222-#226). Rte_core (1.6k LoC) is a prime live drop-in target.",
+        submodules: [
+          { name: "RTE Alarm Generator & Kernel Alarms Predicates (Stage 35 Rte_core)", loc: 2422, status: "model", note: "plugins/rte (1,582) + alarms.ml (840) — 6 live defects (#192-#197: typedef/enum f2i, real-arith pred, Z.Overflow)" },
+          { name: "Property Consolidation, Report & Reduc (Stage 37 KernelSpec_core)", loc: 6733, status: "model", note: "property_status (#212 cycle cache), statuses_by_call, annotations/property, report, reduc (#224 NaN->false, #225 %.12g, #226 % congruence)" },
+          { name: "Ghost Non-Interference & Generated Contracts (Stage 37 KernelSpec_core)", loc: 2200, status: "model", note: "ghost_accesses (#222 builtins/asm), ghost_cfg (#223 nonterm ghost call), populate_spec, infer_assigns, allocates, asm_contracts" },
+          { name: "AST Container Data Structures", loc: 4223, status: "infra", note: "cil_types (1,965), globals (1,026), kernel_function (677), machine (349), ast (206)" }
+        ],
+        nextActions: [
+          "Core complete! Wire Rte_core live into plugins/rte (fixes #192-#197 immediately)",
+          "Package #212-#215 and #222-#226 upstream"
+        ]
+      },
+      {
+        id: "other_plugins",
+        name: "Other Analysis & Transform Plugins",
+        subtitle: "from, pdg, slicing, impact, sparecode, alias, aorai, instantiate, nonterm, constant_prop, ...",
+        totalLoc: 33499,
+        coreLoc: 33499,
+        liveLoc: 0,
+        modelLoc: 1658,
+        remCoreLoc: 31841,
+        infraLoc: 0,
+        stagesCount: 0,
+        statements: 0,
+        ops: 0,
+        defects: 0,
+        dropinSummary: "May-Alias (plugins/alias, 1,658 LoC) verified inside Stage 39 WpRegionWhy3_core (uncovering #292-#297). Remaining 31.8k LoC is the main unverified surface left in Frama-C.",
+        submodules: [
+          { name: "May-Alias Analysis (plugins/alias — verified in Stage 39 WpRegionWhy3_core)", loc: 1658, status: "model", note: "Steensgaard/points-to analysis verified in Stage 39 (uncovered struct copies, unions, global summaries, loop joins #292-#297)" },
+          { name: "Dependence & Slicing Family (from, pdg, slicing, impact, sparecode, sec_slicing, const_prop)", loc: 15161, status: "remaining", note: "slicing (5,887), pdg (4,333), impact (1,368), from (1,346), security_slicing (906), sparecode (838), const_prop (483) — Stage 42 target" },
+          { name: "Temporal Verification (aorai)", loc: 9066, status: "remaining", note: "Automata / LTL specification -> ACSL instrumentation — Stage 43 target" },
+          { name: "Other Analysis Plugins (acsl-importer, inout, instantiate, scope, volatile, loop_analysis, callgraph, nonterm)", loc: 7614, status: "remaining", note: "acsl-importer (2,797), instantiate (1,869), inout (1,605), scope (1,213), volatile (1,182), loop_analysis (1,095), callgraph (876), nonterm (347) — Stage 43 target" }
+        ],
+        nextActions: [
+          "Stage 42 (FromPdgSlicing_core): verify from, pdg, slicing, impact, sparecode, security_slicing, constant_propagation (15.2k LoC)",
+          "Stage 43 (SpecializedPlugins_core): verify aorai, instantiate, nonterm, volatile, loop_analysis, acsl-importer, inout, scope, callgraph (16.7k LoC)"
+        ]
+      },
+      {
+        id: "infra",
+        name: "Non-Soundness Kernel Infra & UI Plugins",
+        subtitle: "ast_printing, cmdline, visitors, lib/utils, server, dive, metrics, markdown-report, ...",
+        totalLoc: 65234,
+        coreLoc: 0,
+        liveLoc: 0,
+        modelLoc: 0,
+        remCoreLoc: 0,
+        infraLoc: 65234,
+        stagesCount: 0,
+        statements: 0,
+        ops: 0,
+        defects: 1,
+        dropinSummary: "Excluded from soundness-critical verification target (1 kernel crash #180 surfaced during drop-in testing).",
+        submodules: [
+          { name: "Kernel Services (printing, cmdline, visitors, entry points, parsetree, analysis)", loc: 29657, status: "infra", note: "ast_printing (6,299), analysis (6,621), cmdline (4,580), plugin_entry_points (4,106), visitors (2,662), parsetree (989)" },
+          { name: "Core OCaml Libraries (datatype, project, utils, stdlib, monads)", loc: 17827, status: "infra", note: "utils (10,337), datatype (3,714), project (2,470), stdlib (1,056), monads (250)" },
+          { name: "UI, Server & Reporting Plugins", loc: 17750, status: "infra", note: "server (7,392), metrics (3,408), markdown-report (2,837), dive (2,218), obfuscator (606), api-gen (567), studia (433), occurrence (289)" }
+        ],
+        nextActions: [
+          "Not a formal verification target unless a specific parser/printer soundness bug surfaces"
+        ]
+      }
+    ];
+
+    const ROADMAP = [
+      {
+        rank: "Priority 1",
+        stage: "Stage 42 · FromPdgSlicing_core",
+        module: "Dependence & Slicing Plugins",
+        loc: 15161,
+        impact: "Semantic Equivalence",
+        files: "plugins/{from,pdg,slicing,impact,sparecode,security_slicing,constant_propagation}/src/*.ml",
+        why: "Built directly on Eva Cvalue/Inout to compute functional dependencies, PDGs, semantic program slices, and constant-propagated C code. Unsoundness silently drops data/control dependencies or alters sliced C behavior."
+      },
+      {
+        rank: "Priority 2",
+        stage: "Stage 43 · SpecializedPlugins_core",
+        module: "Aorai, Instantiate, Nonterm & Misc",
+        loc: 16680,
+        impact: "Remaining Analysis Plugins",
+        files: "plugins/{aorai,acsl-importer,instantiate,inout,scope,volatile,loop_analysis,callgraph,nonterm}/src/*.ml",
+        why: "Covers LTL/automata-to-ACSL instrumentation (aorai, 9.1k), stdlib memcpy/memset contract instantiation (instantiate, 1.9k), definite non-termination claims (nonterm), acsl-importer, volatile, loop_analysis, and standalone inout."
+      },
+      {
+        rank: "Priority 3",
+        stage: "Stage 45 · Parser_core",
+        module: "C & ACSL Lexer / Parser",
+        loc: 6882,
+        impact: "Closes Front End to 100%",
+        files: "src/kernel/internals/parsing/{clexer.mll,cparser.mly,logic_lexer.mll,logic_parser.mly,logic_preprocess.mll,errorloc.ml,lexerhack.ml,parse_env.ml}",
+        why: "Final 6.9k LoC of the kernel front end (C99/ACSL grammar, typedef/lexerhack disambiguation, logic preprocessing). Completing Stages 42, 43, and 45 brings soundness-critical coverage to 100%."
+      },
+      {
+        rank: "Parallel Track",
+        stage: "Live Drop-In Adoption (feat/dropin-v3 & beyond)",
+        module: "Eva, RTE, CIL, WP, E-ACSL",
+        loc: 0,
+        impact: "Production Impact",
+        files: "dropin-integration/ (10 of 42 cores live today; feat/dropin-v3 active in sibling worktree)",
+        why: "Wire additional verified cores (Rte_core, Cil_core constFold, WpQed/WpVc fixes, additional Eva domains) into live Frama-C and package the 318 confirmed defects into cohesive upstream reports."
+      }
+    ];
+    /* === END SYNCED DATA === */
+
+    let scopeMode = "core";
+    let activeTab = "modules";
+    let selectedId = "other_plugins";
+
+    function fmtK(n) {
+      if (n >= 1000) return (n / 1000).toFixed(1) + "k";
+      return String(n);
+    }
+
+    function fmtPct(num, den) {
+      if (!den) return "0.0%";
+      return ((num / den) * 100).toFixed(1) + "%";
+    }
+
+    function getVisibleModules() {
+      return scopeMode === "core" ? MODULES.filter(m => m.coreLoc > 0) : MODULES;
+    }
+
+    function renderStaticKPIs() {
+      document.getElementById("hdr-eyebrow").textContent = SUMMARY.upstreamRef;
+      document.getElementById("hdr-subtitle").textContent = SUMMARY.subtitle;
+      document.getElementById("kpi-stages").textContent = String(SUMMARY.stages);
+      document.getElementById("kpi-stmts").textContent = `${SUMMARY.statements.toLocaleString()} statements`;
+      document.getElementById("kpi-stage-split").textContent = SUMMARY.stageSplit;
+      document.getElementById("kpi-axioms").textContent = `0 Admitted · 0 custom axioms · ${SUMMARY.ops.toLocaleString()} ops`;
+      document.getElementById("kpi-defects").textContent = String(SUMMARY.defects);
+      document.getElementById("kpi-soundness").textContent = `${SUMMARY.soundnessDefects} soundness`;
+      document.getElementById("kpi-defect-split").textContent = SUMMARY.defectSplit;
+      const verCore = MODULES.reduce((s, m) => s + m.liveLoc + m.modelLoc, 0);
+      document.getElementById("kpi-defect-rate").textContent = `~${(SUMMARY.defects / (verCore / 1000)).toFixed(2)} defects per 1k verified LoC`;
+      document.getElementById("kpi-live-cores").textContent = `${SUMMARY.liveCores} / ${SUMMARY.stages}`;
+      document.getElementById("kpi-live-fixes").textContent = SUMMARY.liveFixesSummary;
+      document.getElementById("kpi-live-note").textContent = SUMMARY.liveNote;
+      document.getElementById("roadmap-badge").textContent = SUMMARY.roadmapBadge;
+    }
+
+    function updateKPIs() {
+      const mods = getVisibleModules();
+      const total = mods.reduce((s, m) => s + (scopeMode === "core" ? m.coreLoc : m.totalLoc), 0);
+      const live = mods.reduce((s, m) => s + m.liveLoc, 0);
+      const model = mods.reduce((s, m) => s + m.modelLoc, 0);
+      const verified = live + model;
+      const remCore = mods.reduce((s, m) => s + m.remCoreLoc, 0);
+
+      document.getElementById("kpi-pct").textContent = fmtPct(verified, total);
+      document.getElementById("kpi-loc").textContent = `${fmtK(verified)} / ${fmtK(total)} LoC`;
+      document.getElementById("kpi-bar-live").style.width = `${(live / total) * 100}%`;
+      document.getElementById("kpi-bar-model").style.width = `${(model / total) * 100}%`;
+      document.getElementById("kpi-sub").textContent = scopeMode === "core"
+        ? `${fmtK(remCore)} LoC soundness-critical remaining (${fmtPct(remCore, total)})`
+        : `${fmtK(remCore)} soundness-critical + ${fmtK(total - verified - remCore)} infra/UI`;
+
+      const legInfra = document.getElementById("legend-infra");
+      if (scopeMode === "full") legInfra.classList.remove("hidden");
+      else legInfra.classList.add("hidden");
+
+      const coreTotal = MODULES.reduce((s, m) => s + m.coreLoc, 0);
+      const coreRem = MODULES.reduce((s, m) => s + m.remCoreLoc, 0);
+      document.getElementById("roadmap-title").textContent =
+        `Remaining Soundness-Critical Surface (${fmtK(coreRem)} LoC / ${fmtPct(coreRem, coreTotal)})`;
+      document.getElementById("roadmap-sub").textContent =
+        `Eva (100%), WP (100%), E-ACSL (100%), and Kernel Trust Glue & RTE (100%) are complete. Completing Stages 42, 43, and 45 closes the remaining ${fmtK(coreRem)} LoC.`;
+    }
+
+    function renderModuleList() {
+      const container = document.getElementById("module-list");
+      const mods = getVisibleModules();
+      const maxLoc = Math.max(...mods.map(m => scopeMode === "core" ? m.coreLoc : m.totalLoc));
+
+      container.innerHTML = mods.map(m => {
+        const denom = scopeMode === "core" ? m.coreLoc : m.totalLoc;
+        const ver = m.liveLoc + m.modelLoc;
+        const pct = denom ? ((ver / denom) * 100).toFixed(1) : "0.0";
+        const wLive = denom ? (m.liveLoc / denom) * 100 : 0;
+        const wModel = denom ? (m.modelLoc / denom) * 100 : 0;
+        const wRem = denom ? (m.remCoreLoc / denom) * 100 : 0;
+        const wInfra = scopeMode === "full" && denom ? (m.infraLoc / denom) * 100 : 0;
+        const relScale = Math.max(22, (denom / maxLoc) * 100);
+        const isActive = m.id === selectedId;
+        const isComplete = m.coreLoc > 0 && m.remCoreLoc === 0;
+
+        return `
+          <button type="button" data-id="${m.id}" class="mod-row ${isActive ? "active" : ""}">
+            <div class="mod-top">
+              <div style="min-width:0; flex:1;">
+                <div class="mod-title-row">
+                  <span class="mod-name">${m.name}</span>
+                  <span class="badge mono ${m.stagesCount === 0 ? "badge-muted" : ""}">${m.stagesCount} ${m.stagesCount === 1 ? "stage" : "stages"}</span>
+                  ${isComplete ? `<span class="badge badge-live mono">Core Complete</span>` : ""}
+                  ${m.defects > 0 ? `<span class="badge badge-err mono">${m.defects} bugs</span>` : ""}
+                </div>
+                <div class="mod-sub">${m.subtitle}</div>
+              </div>
+              <div class="mod-right">
+                <div class="mod-pct mono" style="color: ${isComplete ? "var(--live)" : "var(--fg)"}">${m.coreLoc > 0 ? pct + "%" : "N/A"}</div>
+                <div class="mod-loc mono">${fmtK(denom)} LoC</div>
+              </div>
+            </div>
+
+            <div class="bar-track" style="width:${relScale}%">
+              ${wLive > 0 ? `<div class="bar-seg" style="width:${wLive}%; background:var(--live)" title="Verified + Live Drop-In: ${m.liveLoc.toLocaleString()} LoC"></div>` : ""}
+              ${wModel > 0 ? `<div class="bar-seg" style="width:${wModel}%; background:var(--model)" title="Verified Model: ${m.modelLoc.toLocaleString()} LoC"></div>` : ""}
+              ${wRem > 0 ? `<div class="bar-seg" style="width:${wRem}%; background:var(--remaining)" title="Remaining Soundness-Critical: ${m.remCoreLoc.toLocaleString()} LoC"></div>` : ""}
+              ${wInfra > 0 ? `<div class="bar-seg" style="width:${wInfra}%; background:var(--infra)" title="Non-Soundness Infra/UI: ${m.infraLoc.toLocaleString()} LoC"></div>` : ""}
+            </div>
+            <div class="mod-foot mono">
+              <span>Verified: ${fmtK(ver)}${m.liveLoc > 0 ? ` (${fmtK(m.liveLoc)} live)` : ""}</span>
+              <span>${m.remCoreLoc > 0 ? `Left: ${fmtK(m.remCoreLoc)}` : (m.coreLoc === 0 ? "Non-soundness infra" : "0 LoC left")}</span>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".mod-row").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedId = btn.dataset.id;
+          renderModuleList();
+          renderDetailPanel();
+        });
+      });
+    }
+
+    function statusBadge(status) {
+      if (status === "live") return `<span class="badge badge-live mono">Verified + Live</span>`;
+      if (status === "model") return `<span class="badge badge-model mono">Verified Model</span>`;
+      if (status === "remaining") return `<span class="badge badge-rem mono">Remaining</span>`;
+      return `<span class="badge badge-muted mono">Infra / UI</span>`;
+    }
+
+    function renderDetailPanel() {
+      const m = MODULES.find(x => x.id === selectedId) || MODULES[0];
+      const ver = m.liveLoc + m.modelLoc;
+      const pctCore = m.coreLoc ? fmtPct(ver, m.coreLoc) : "N/A";
+      const panel = document.getElementById("detail-panel");
+
+      panel.innerHTML = `
+        <div class="detail-head">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div style="font-size:16px; font-weight:700;">${m.name}</div>
+            <span class="mono" style="font-size:14px; font-weight:700; color:${m.coreLoc && ver/m.coreLoc >= 0.99 ? "var(--live)" : "var(--primary)"}">${pctCore}</span>
+          </div>
+          <div class="mono" style="font-size:12px; color:var(--muted); margin-top:2px; word-break:break-word;">${m.subtitle}</div>
+          <div class="detail-metrics">
+            <div class="mini-box">
+              <div style="color:var(--muted);">Statements</div>
+              <div class="val mono">${m.statements.toLocaleString()}</div>
+            </div>
+            <div class="mini-box">
+              <div style="color:var(--muted);">Exported Ops</div>
+              <div class="val mono">${m.ops.toLocaleString()}</div>
+            </div>
+            <div class="mini-box">
+              <div style="color:var(--muted);">Live Defects</div>
+              <div class="val mono" style="color:${m.defects > 0 ? "var(--error)" : "var(--muted)"}">${m.defects}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Status:</strong> <span style="color:var(--muted);">${m.dropinSummary}</span>
+        </div>
+
+        <div class="sub-heading">Sub-Components (${m.totalLoc.toLocaleString()} LoC total)</div>
+        ${m.submodules.map(s => `
+          <div class="sub-card">
+            <div class="sub-card-top">
+              <span style="font-weight:600;">${s.name}</span>
+              ${statusBadge(s.status)}
+            </div>
+            <div class="sub-card-note">${s.note}</div>
+            <div class="sub-card-loc mono">${s.loc.toLocaleString()} LoC</div>
+          </div>
+        `).join("")}
+
+        <div class="sub-heading">Next Steps Here</div>
+        <ul class="next-list">
+          ${m.nextActions.map(a => `<li>${a}</li>`).join("")}
+        </ul>
+      `;
+    }
+
+    function renderProportionalMap() {
+      const mods = getVisibleModules();
+      const total = mods.reduce((s, m) => s + (scopeMode === "core" ? m.coreLoc : m.totalLoc), 0);
+      document.getElementById("map-total-label").textContent = `Total shown: ${total.toLocaleString()} LoC`;
+
+      const grid = document.getElementById("proportional-grid");
+      grid.innerHTML = mods.map(m => {
+        const denom = scopeMode === "core" ? m.coreLoc : m.totalLoc;
+        const ver = m.liveLoc + m.modelLoc;
+        const share = ((denom / total) * 100).toFixed(1);
+        const pctVer = denom ? ((ver / denom) * 100).toFixed(1) : "0.0";
+        const wLive = denom ? (m.liveLoc / denom) * 100 : 0;
+        const wModel = denom ? (m.modelLoc / denom) * 100 : 0;
+        const wRem = denom ? (m.remCoreLoc / denom) * 100 : 0;
+        const wInfra = scopeMode === "full" && denom ? (m.infraLoc / denom) * 100 : 0;
+        const minH = Math.max(122, Math.round(92 + (denom / total) * 300));
+        const isDone = m.coreLoc > 0 && m.remCoreLoc === 0;
+
+        return `
+          <button type="button" data-id="${m.id}" class="tile" style="min-height:${minH}px;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                <span style="font-weight:650; font-size:14px;">${m.name}</span>
+                <span class="mono" style="font-size:12px; color:var(--muted); flex-shrink:0;">${share}%</span>
+              </div>
+              <div class="mono" style="font-size:12px; color:var(--muted); margin-top:3px;">
+                ${denom.toLocaleString()} LoC · ${m.stagesCount} ${m.stagesCount === 1 ? "stage" : "stages"} · ${m.defects} bugs
+              </div>
+            </div>
+            <div style="margin-top:12px;">
+              <div class="bar-track" style="height:14px; margin-top:0;">
+                ${wLive > 0 ? `<div class="bar-seg" style="width:${wLive}%; background:var(--live)"></div>` : ""}
+                ${wModel > 0 ? `<div class="bar-seg" style="width:${wModel}%; background:var(--model)"></div>` : ""}
+                ${wRem > 0 ? `<div class="bar-seg" style="width:${wRem}%; background:var(--remaining)"></div>` : ""}
+                ${wInfra > 0 ? `<div class="bar-seg" style="width:${wInfra}%; background:var(--infra)"></div>` : ""}
+              </div>
+              <div style="display:flex; justify-content:space-between; margin-top:6px; font-size:12px;" class="mono">
+                <span style="color:${isDone ? "var(--live)" : (ver > 0 ? "var(--fg)" : "var(--muted)")}">${m.coreLoc > 0 ? pctVer + "% verified" : "Infra / UI"}</span>
+                <span style="color:var(--muted);">${m.remCoreLoc > 0 ? fmtK(m.remCoreLoc) + " left" : (m.coreLoc > 0 ? "Done" : "-")}</span>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".tile").forEach(tile => {
+        tile.addEventListener("click", () => {
+          selectedId = tile.dataset.id;
+          switchTab("modules");
+        });
+      });
+
+      const live = mods.reduce((s, m) => s + m.liveLoc, 0);
+      const model = mods.reduce((s, m) => s + m.modelLoc, 0);
+      const rem = mods.reduce((s, m) => s + m.remCoreLoc, 0);
+      const infra = scopeMode === "full" ? mods.reduce((s, m) => s + m.infraLoc, 0) : 0;
+
+      const segments = [
+        { label: "Verified + Live Drop-In", val: live, color: "var(--live)", fg: "#ffffff" },
+        { label: "Verified Model Only", val: model, color: "var(--model)", fg: "#ffffff" },
+        { label: "Unverified Soundness-Critical", val: rem, color: "var(--remaining)", fg: "#ffffff" },
+        ...(scopeMode === "full" ? [{ label: "Non-Soundness Infra / UI", val: infra, color: "var(--infra)", fg: "var(--infra-fg)" }] : [])
+      ];
+
+      document.getElementById("global-stacked").innerHTML = segments.map(s => `
+        <div class="global-seg mono"
+          style="width:${(s.val / total) * 100}%; background:${s.color}; color:${s.fg};"
+          title="${s.label}: ${s.val.toLocaleString()} LoC (${fmtPct(s.val, total)})">
+          ${(s.val / total) > 0.08 ? fmtPct(s.val, total) : ""}
+        </div>
+      `).join("");
+
+      document.getElementById("global-legend").innerHTML = segments.map(s => `
+        <div class="legend-card">
+          <div class="legend-item">
+            <span class="swatch" style="background:${s.color}"></span>
+            <span style="color:var(--muted);">${s.label}</span>
+          </div>
+          <div class="mono" style="font-weight:700; margin-top:4px;">${fmtK(s.val)} LoC (${fmtPct(s.val, total)})</div>
+        </div>
+      `).join("");
+    }
+
+    function renderRoadmap() {
+      document.getElementById("roadmap-cards").innerHTML = ROADMAP.map((r, i) => `
+        <div class="road-card">
+          <div class="road-top">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <span class="badge mono ${i === 0 ? "badge-err" : i < 3 ? "badge-rem" : "badge-model"}">${r.rank}</span>
+              <span style="font-weight:650; font-size:14px;">${r.stage}</span>
+              <span style="font-size:12px; color:var(--muted);">(${r.module})</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;" class="mono">
+              <span class="badge">${r.impact}</span>
+              ${r.loc > 0 ? `<span style="font-size:12px; color:var(--muted);">${fmtK(r.loc)} LoC</span>` : ""}
+            </div>
+          </div>
+          <p class="road-why">${r.why}</p>
+          <div class="road-files mono">Target: ${r.files}</div>
+        </div>
+      `).join("");
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      document.getElementById("view-modules").classList.toggle("hidden", tab !== "modules");
+      document.getElementById("view-map").classList.toggle("hidden", tab !== "map");
+      document.getElementById("view-roadmap").classList.toggle("hidden", tab !== "roadmap");
+      renderAll();
+    }
+
+    function renderAll() {
+      renderStaticKPIs();
+      updateKPIs();
+      renderModuleList();
+      renderDetailPanel();
+      renderProportionalMap();
+      renderRoadmap();
+    }
+
+    document.getElementById("scope-core").addEventListener("click", () => {
+      scopeMode = "core";
+      document.getElementById("scope-core").classList.add("active");
+      document.getElementById("scope-full").classList.remove("active");
+      if (selectedId === "infra") selectedId = "other_plugins";
+      renderAll();
+    });
+
+    document.getElementById("scope-full").addEventListener("click", () => {
+      scopeMode = "full";
+      document.getElementById("scope-full").classList.add("active");
+      document.getElementById("scope-core").classList.remove("active");
+      renderAll();
+    });
+
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      const root = document.documentElement;
+      const cur = root.getAttribute("data-theme");
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      if (cur === "dark" || (!cur && prefersDark)) root.setAttribute("data-theme", "light");
+      else root.setAttribute("data-theme", "dark");
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      b.addEventListener("click", () => switchTab(b.dataset.tab));
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

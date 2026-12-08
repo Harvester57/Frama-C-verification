@@ -41,6 +41,7 @@ For each feature worktree (`git worktree list`), verify before merging:
    - **Domain overview table**: add the new stage row with explicit `./` relative links.
    - **Concrete Payoff Already Demonstrated**: update total defect counts (soundness / crashes / precision) and breakdown table.
 3. Keep the opening and summary paragraphs concise and readable (avoid run-on enumerations).
+4. Synchronize `docs/verification_map.html` (the `SUMMARY`, `MODULES`, and `ROADMAP` blocks inside `/* === BEGIN SYNCED DATA === */`) with the updated `README.md` stage count, operations, statements, defects, live drop-in counts, and remaining soundness-critical LoC.
 
 ## 4. Final Verification Gate
 

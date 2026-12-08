@@ -139,7 +139,7 @@ See the complete 318-defect tables in [`./docs/DEFECT_CATALOG.md`](./docs/DEFECT
 - **Audited shims:** Stages use either the byte-identical `121`-LoC `zarith_shim.ml` or the `607`-LoC Zarith + IEEE-754 `<fenv.h>` shim from [`./fval-verified/rocq/`](./fval-verified/README.md).
 - **Remaining gaps to full production adoption:** 32 of the 42 stages are standalone prototypes not yet wired into live Frama-C (10 cores now run inside the unified v2 drop-in build); the drop-in adapters remain unverified conversion glue (`EvaGlue_core` proves the invariants they must keep, not the adapter code itself); `Equality_core` still lacks a base-to-expression reverse index for `eqs_kill_zone` and `FMapAVL` lacks subtree sharing; and RTE's Eva-based alarm filtering, the rest of the Eva forward evaluator (valuations, reductions, origins), WP's `goto`/CFG reachability analysis, and full Frama-C C/ACSL parser front-end lexing/parsing remain outside current verified scope.
 
-Full per-stage axiom counts, CompCert bridge details, shim audits, and domain caveats live in [`./docs/TCB_AND_BRIDGES.md`](./docs/TCB_AND_BRIDGES.md). Workspace rules and upstream bug-filing conventions live in [`./AGENTS.md`](./AGENTS.md). Individual stage design plans are under [`./docs/`](./docs/PLAN_DROPIN_INTEGRATION.md).
+Full per-stage axiom counts, CompCert bridge details, shim audits, and domain caveats live in [`./docs/TCB_AND_BRIDGES.md`](./docs/TCB_AND_BRIDGES.md). An interactive offline coverage and remaining-surface dashboard lives at [`./docs/verification_map.html`](./docs/verification_map.html). Workspace rules and upstream bug-filing conventions live in [`./AGENTS.md`](./AGENTS.md). Individual stage design plans are under [`./docs/`](./docs/PLAN_DROPIN_INTEGRATION.md).
 
 ---
 
