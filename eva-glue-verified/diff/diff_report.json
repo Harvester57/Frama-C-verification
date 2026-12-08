@@ -1,0 +1,3749 @@
+{
+  "tool": "frama-c -eva (Eva top-level glue: Alarmset, evaluation alarms, domain product, equality coop_eval, -eva-precision, help/messages)",
+  "core": "EvaGlue_core (eva-glue-verified/rocq/extracted/eva_glue_core_rocq.ml)",
+  "framac_version": "35.0~~dev (Bromine)",
+  "framac_source_commit": "438c6df4c2 2026-12-04",
+  "image": "framac-dropin-src:local",
+  "network": "none",
+  "compilers": {
+    "gcc": "14.2.0",
+    "clang": "Debian clang version 19.1.7 (3+b1)",
+    "ocamlopt": "5.5.2",
+    "sanitizers": "gcc ASan+UBSan only (clang ASan/UBSan runtimes missing in the image)"
+  },
+  "seed": 42,
+  "status": "passed",
+  "parts_passed": 5,
+  "parts": {
+    "A": {
+      "part": "A_c99_oracle",
+      "compilers": [
+        "clang -O0",
+        "clang -O2",
+        "gcc -O0",
+        "gcc -O2",
+        "gcc -O0 ASan+UBSan"
+      ],
+      "clang_sanitizers_available": false,
+      "clang_sanitizers_note": "clang ASan/UBSan runtime not installed (libclang_rt.*.a missing)",
+      "byte_identical_4way": true,
+      "oracle_lines": 15,
+      "gcc_static_warnings": [
+        "gcc -O0 line 51: -Wdangling-pointer=",
+        "gcc -O2 line 51: -Wdangling-pointer="
+      ],
+      "runs": [
+        {
+          "scenario": "copy_only",
+          "path": 0,
+          "c99_undefined": false,
+          "expected_report": null,
+          "sanitizer_report": null,
+          "exit_code": 0,
+          "as_expected": true
+        },
+        {
+          "scenario": "copy_only",
+          "path": 1,
+          "c99_undefined": true,
+          "expected_report": null,
+          "sanitizer_report": null,
+          "exit_code": 0,
+          "as_expected": true
+        },
+        {
+          "scenario": "ctrl_copy_only",
+          "path": 0,
+          "c99_undefined": false,
+          "expected_report": null,
+          "sanitizer_report": null,
+          "exit_code": 0,
+          "as_expected": true
+        },
+        {
+          "scenario": "ctrl_copy_only",
+          "path": 1,
+          "c99_undefined": false,
+          "expected_report": null,
+          "sanitizer_report": null,
+          "exit_code": 0,
+          "as_expected": true
+        },
+        {
+          "scenario": "ctrl_eq_free_deref",
+          "path": 0,
+          "c99_undefined": false,
+          "expected_report": null,
+          "sanitizer_report": null,
+          "exit_code": 0,
+          "as_expected": true
+        },
+        {
+          "scenario": "ctrl_eq_free_deref",
+          "path": 1,
+          "c99_undefined": false,
+          "expected_report": null,
+          "sanitizer_report": null,
+          "exit_code": 0,
+          "as_expected": true
+        },
+        {
+          "scenario": "ctrl_eq_scope_deref",
+          "path": 0,
+          "c99_undefined": false,
+          "expected_report": null,
+          "sanitizer_report": null,
+          "exit_code": 0,
+          "as_expected": true
+        },
+        {
+          "scenario": "ctrl_eq_scope_deref",
+          "path": 1,
+          "c99_undefined": false,
+          "expected_report": null,
+          "sanitizer_report": null,
+          "exit_code": 0,
+          "as_expected": true
+        },
+        {
+          "scenario": "ctrl_free59_deref",
+          "path": 0,
+          "c99_undefined": false,
+          "expected_report": null,
+          "sanitizer_report": null,
+          "exit_code": 0,
+          "as_expected": true
+        },
+        {
+          "scenario": "ctrl_free59_deref",
+          "path": 1,
+          "c99_undefined": false,
+          "expected_report": null,
+          "sanitizer_report": null,
+          "exit_code": 0,
+          "as_expected": true
+        },
+        {
+          "scenario": "ctrl_precision3_deref",
+          "path": 0,
+          "c99_undefined": false,
+          "expected_report": null,
+          "sanitizer_report": null,
+          "exit_code": 0,
+          "as_expected": true
+        },
+        {
+          "scenario": "ctrl_precision3_deref",
+          "path": 1,
+          "c99_undefined": false,
+          "expected_report": null,
+          "sanitizer_report": null,
+          "exit_code": 0,
+          "as_expected": true
+        },
+        {
+          "scenario": "eq_free_deref",
+          "path": 0,
+          "c99_undefined": false,
+          "expected_report": null,
+          "sanitizer_report": null,
+          "exit_code": 0,
+          "as_expected": true
+        },
+        {
+          "scenario": "eq_free_deref",
+          "path": 1,
+          "c99_undefined": true,
+          "expected_report": "heap-use-after-free",
+          "sanitizer_report": "heap-use-after-free",
+          "exit_code": 1,
+          "as_expected": true
+        },
+        {
+          "scenario": "eq_scope_deref",
+          "path": 0,
+          "c99_undefined": false,
+          "expected_report": null,
+          "sanitizer_report": null,
+          "exit_code": 0,
+          "as_expected": true
+        },
+        {
+          "scenario": "eq_scope_deref",
+          "path": 1,
+          "c99_undefined": true,
+          "expected_report": "stack-use-after-scope",
+          "sanitizer_report": "stack-use-after-scope",
+          "exit_code": 1,
+          "as_expected": true
+        },
+        {
+          "scenario": "free59_deref",
+          "path": 0,
+          "c99_undefined": false,
+          "expected_report": null,
+          "sanitizer_report": null,
+          "exit_code": 0,
+          "as_expected": true
+        },
+        {
+          "scenario": "free59_deref",
+          "path": 1,
+          "c99_undefined": true,
+          "expected_report": "heap-use-after-free",
+          "sanitizer_report": "heap-use-after-free",
+          "exit_code": 1,
+          "as_expected": true
+        },
+        {
+          "scenario": "precision3_deref",
+          "path": 0,
+          "c99_undefined": false,
+          "expected_report": null,
+          "sanitizer_report": null,
+          "exit_code": 0,
+          "as_expected": true
+        },
+        {
+          "scenario": "precision3_deref",
+          "path": 1,
+          "c99_undefined": true,
+          "expected_report": "heap-use-after-free",
+          "sanitizer_report": "heap-use-after-free",
+          "exit_code": 1,
+          "as_expected": true
+        }
+      ],
+      "ub_variants": 5,
+      "ub_variants_flagged_by_asan": 4,
+      "controls": 15,
+      "controls_clean": 15,
+      "note": "The exact #198 alarm site (copying or comparing a pointer whose pointee's lifetime has ended, copy_only path 1) is undefined by C99 6.2.4p2 (the pointer value becomes indeterminate) and J.2, but no sanitizer detects it (ASan instruments memory accesses, not pointer values): the ground truth for those sites is the standard text. The dereferencing variants make the same executions observable to ASan.",
+      "harness_errors": [],
+      "passed": true
+    },
+    "B": {
+      "part": "B_live_reproducers",
+      "reproducers": 8,
+      "reproducers_confirmed": 8,
+      "controls": 8,
+      "controls_ok": 8,
+      "cases": [
+        {
+          "file": "live/bug_59_free_dangling.c",
+          "defect": "bug_59_free_dangling",
+          "role": "bug",
+          "commands": {
+            "cv": "frama-c live/bug_59_free_dangling.c -eva -eva-no-show-progress -eva-domains cvalue",
+            "eq": "frama-c live/bug_59_free_dangling.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+          },
+          "exit_codes": {
+            "cv": 0,
+            "eq": 0
+          },
+          "crashed": false,
+          "checks": [
+            {
+              "run": "cv",
+              "expect": "dangling=2",
+              "observed": "dangling=2",
+              "holds": true
+            },
+            {
+              "run": "cv",
+              "expect": "present bug_59_free_dangling\\.c:38:[^\\[]*\\\\dangling\\(&t\\[i\\]\\)",
+              "observed": "bug_59_free_dangling.c:38: Warning: accessing left-value that contains escaping addresses. assert \u00ac\\dangling(&t[i])",
+              "holds": true
+            },
+            {
+              "run": "cv",
+              "expect": "present bug_59_free_dangling\\.c:39:[^\\[]*\\\\dangling\\(&p\\)",
+              "observed": "bug_59_free_dangling.c:39: Warning: accessing left-value that contains escaping addresses. assert \u00ac\\dangling(&p)",
+              "holds": true
+            },
+            {
+              "run": "eq",
+              "expect": "alarms=0",
+              "observed": "alarms=0",
+              "holds": true
+            }
+          ],
+          "observed": "cvalue: 2 dangling alarms (read of t[i], comparison r == p); cvalue,equality: 0 alarms",
+          "expected_sound": "a sound analysis keeps !\\dangling at the read of the copy under cvalue,equality, as under cvalue alone",
+          "c99": "C99 6.2.4p2 (pointer value indeterminate after the pointee's lifetime ends) and J.2: using it is undefined",
+          "partA_scenario": "free59_deref",
+          "expectations_hold": true
+        },
+        {
+          "file": "live/bug_eq_free.c",
+          "defect": "bug_eq_free",
+          "role": "bug",
+          "commands": {
+            "cv": "frama-c live/bug_eq_free.c -eva -eva-no-show-progress -eva-domains cvalue",
+            "eq": "frama-c live/bug_eq_free.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+          },
+          "exit_codes": {
+            "cv": 0,
+            "eq": 0
+          },
+          "crashed": false,
+          "checks": [
+            {
+              "run": "cv",
+              "expect": "dangling=2",
+              "observed": "dangling=2",
+              "holds": true
+            },
+            {
+              "run": "cv",
+              "expect": "present bug_eq_free\\.c:23:[^\\[]*\\\\dangling\\(&q\\)",
+              "observed": "bug_eq_free.c:23: Warning: accessing left-value that contains escaping addresses. assert \u00ac\\dangling(&q)",
+              "holds": true
+            },
+            {
+              "run": "cv",
+              "expect": "present bug_eq_free\\.c:24:[^\\[]*\\\\dangling\\(&p\\)",
+              "observed": "bug_eq_free.c:24: Warning: accessing left-value that contains escaping addresses. assert \u00ac\\dangling(&p)",
+              "holds": true
+            },
+            {
+              "run": "eq",
+              "expect": "alarms=0",
+              "observed": "alarms=0",
+              "holds": true
+            }
+          ],
+          "observed": "cvalue: 2 dangling alarms (copy r = q, comparison r == p); cvalue,equality: 0 alarms (equality coop_eval answers Alarmset.none, the product's inter erases them)",
+          "expected_sound": "a sound analysis keeps !\\dangling at the read of the copy under cvalue,equality, as under cvalue alone",
+          "c99": "C99 6.2.4p2 (pointer value indeterminate after the pointee's lifetime ends) and J.2: using it is undefined",
+          "partA_scenario": "eq_free_deref",
+          "expectations_hold": true
+        },
+        {
+          "file": "live/bug_eq_inconsistent_bottom.c",
+          "defect": "bug_eq_inconsistent_bottom",
+          "role": "bug",
+          "commands": {
+            "cv": "frama-c live/bug_eq_inconsistent_bottom.c -eva -eva-no-show-progress -eva-domains cvalue",
+            "eq": "frama-c live/bug_eq_inconsistent_bottom.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+          },
+          "exit_codes": {
+            "cv": 0,
+            "eq": 0
+          },
+          "crashed": false,
+          "checks": [
+            {
+              "run": "cv",
+              "expect": "dangling=1",
+              "observed": "dangling=1",
+              "holds": true
+            },
+            {
+              "run": "cv",
+              "expect": "present bug_eq_inconsistent_bottom\\.c:24:[^\\[]*\\\\dangling\\(&q\\)",
+              "observed": "bug_eq_inconsistent_bottom.c:24: Warning: accessing left-value that contains escaping addresses. assert \u00ac\\dangling(&q)",
+              "holds": true
+            },
+            {
+              "run": "cv",
+              "expect": "present NON TERMINATING FUNCTION",
+              "observed": "NON TERMINATING FUNCTION",
+              "holds": true
+            },
+            {
+              "run": "eq",
+              "expect": "alarms=0",
+              "observed": "alarms=0",
+              "holds": true
+            },
+            {
+              "run": "eq",
+              "expect": "present NON TERMINATING FUNCTION",
+              "observed": "NON TERMINATING FUNCTION",
+              "holds": true
+            }
+          ],
+          "observed": "cvalue: red !\\dangling(&q) at the read and the rest of main is dead; cvalue,equality: 0 alarms and the rest of main is dead (silent Bottom: Alarmset.inter of cvalue's False status with equality's none is Inconsistent, domain_product.ml:60)",
+          "expected_sound": "a sound analysis reports the (invalid) !\\dangling alarm before cutting the path, as cvalue alone does",
+          "c99": "C99 6.2.4p2 and J.2: both pointed locals are dead at the read, so every execution reads an indeterminate pointer value",
+          "partA_scenario": "eq_scope_deref",
+          "expectations_hold": true
+        },
+        {
+          "file": "live/bug_eq_scope.c",
+          "defect": "bug_eq_scope",
+          "role": "bug",
+          "commands": {
+            "cv": "frama-c live/bug_eq_scope.c -eva -eva-no-show-progress -eva-domains cvalue",
+            "eq": "frama-c live/bug_eq_scope.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+          },
+          "exit_codes": {
+            "cv": 0,
+            "eq": 0
+          },
+          "crashed": false,
+          "checks": [
+            {
+              "run": "cv",
+              "expect": "dangling=2",
+              "observed": "dangling=2",
+              "holds": true
+            },
+            {
+              "run": "cv",
+              "expect": "present bug_eq_scope\\.c:24:[^\\[]*\\\\dangling\\(&q\\)",
+              "observed": "bug_eq_scope.c:24: Warning: accessing left-value that contains escaping addresses. assert \u00ac\\dangling(&q)",
+              "holds": true
+            },
+            {
+              "run": "cv",
+              "expect": "present bug_eq_scope\\.c:25:[^\\[]*\\\\dangling\\(&p\\)",
+              "observed": "bug_eq_scope.c:25: Warning: accessing left-value that contains escaping addresses. assert \u00ac\\dangling(&p)",
+              "holds": true
+            },
+            {
+              "run": "eq",
+              "expect": "alarms=0",
+              "observed": "alarms=0",
+              "holds": true
+            }
+          ],
+          "observed": "cvalue: 2 dangling alarms after the end of y's block; cvalue,equality: 0 alarms",
+          "expected_sound": "a sound analysis keeps !\\dangling at the read of the copy under cvalue,equality, as under cvalue alone",
+          "c99": "C99 6.2.4p2 (pointer value indeterminate after the pointee's lifetime ends) and J.2: using it is undefined",
+          "partA_scenario": "eq_scope_deref",
+          "expectations_hold": true
+        },
+        {
+          "file": "live/bug_help_unknown_option.sh",
+          "defect": "bug_help_unknown_option",
+          "role": "bug",
+          "commands": {
+            "help": "bash live/bug_help_unknown_option.sh"
+          },
+          "exit_codes": {
+            "help": 0
+          },
+          "crashed": false,
+          "checks": [
+            {
+              "run": "help",
+              "expect": "present -eva-equality-through-calls-function <f:none\\|formals\\|all> Propagate equalities through calls to specific functions\\. Overrides -eva-equality-call\\.",
+              "observed": "-eva-equality-through-calls-function <f:none|formals|all> Propagate equalities through calls to specific functions. Overrides -eva-equality-call.",
+              "holds": true
+            },
+            {
+              "run": "help",
+              "expect": "present UNKNOWN_OPTION_RC=1",
+              "observed": "UNKNOWN_OPTION_RC=1",
+              "holds": true
+            },
+            {
+              "run": "help",
+              "expect": "present option `-eva-equality-call' is unknown",
+              "observed": "option `-eva-equality-call' is unknown",
+              "holds": true
+            }
+          ],
+          "observed": "frama-c -eva-help-options documents -eva-equality-through-calls-function as 'Overrides -eva-equality-call.', but -eva-equality-call is an unknown option (User Error)",
+          "expected_sound": "the help refers to the registered option -eva-equality-through-calls",
+          "c99": "not applicable (help text)",
+          "partA_scenario": null,
+          "expectations_hold": true
+        },
+        {
+          "file": "live/bug_precision3.c",
+          "defect": "bug_precision3",
+          "role": "bug",
+          "commands": {
+            "cv": "frama-c live/bug_precision3.c -eva -eva-no-show-progress -eva-domains cvalue",
+            "p2": "frama-c live/bug_precision3.c -eva -eva-no-show-progress -eva-precision 2",
+            "p3": "frama-c live/bug_precision3.c -eva -eva-no-show-progress -eva-precision 3",
+            "p3_cv": "frama-c live/bug_precision3.c -eva -eva-no-show-progress -eva-precision 3 -eva-domains cvalue"
+          },
+          "exit_codes": {
+            "cv": 0,
+            "p2": 0,
+            "p3": 0,
+            "p3_cv": 0
+          },
+          "crashed": false,
+          "checks": [
+            {
+              "run": "cv",
+              "expect": "dangling=1",
+              "observed": "dangling=1",
+              "holds": true
+            },
+            {
+              "run": "cv",
+              "expect": "present bug_precision3\\.c:34:[^\\[]*\\\\dangling\\(&r\\)",
+              "observed": "bug_precision3.c:34: Warning: accessing left-value that contains escaping addresses. assert \u00ac\\dangling(&r)",
+              "holds": true
+            },
+            {
+              "run": "p2",
+              "expect": "alarms=0",
+              "observed": "alarms=0",
+              "holds": true
+            },
+            {
+              "run": "p3",
+              "expect": "alarms=0",
+              "observed": "alarms=0",
+              "holds": true
+            },
+            {
+              "run": "p3",
+              "expect": "present option -eva-domains set to 'cvalue,equality,gauges,symbolic-locations'",
+              "observed": "option -eva-domains set to 'cvalue,equality,gauges,symbolic-locations'",
+              "holds": true
+            },
+            {
+              "run": "p3_cv",
+              "expect": "dangling=1",
+              "observed": "dangling=1",
+              "holds": true
+            }
+          ],
+          "observed": "cvalue: 1 dangling alarm on return; the stock meta-option -eva-precision 2 or 3 (which enables the equality domain) gives 0; precision 3 with -eva-domains cvalue keeps it",
+          "expected_sound": "-eva-precision n never loses an alarm that cvalue alone reports",
+          "c99": "C99 6.2.4p2 (pointer value indeterminate after the pointee's lifetime ends) and J.2: using it is undefined",
+          "partA_scenario": "precision3_deref",
+          "expectations_hold": true
+        },
+        {
+          "file": "live/bug_precision_then_override.c",
+          "defect": "bug_precision_then_override",
+          "role": "bug",
+          "commands": {
+            "domains": "frama-c live/bug_precision_then_override.c -eva -eva-no-show-progress -eva-precision 0 -then -eva-domains cvalue -eva-precision 3 -eva",
+            "slevel": "frama-c live/bug_precision_then_override.c -eva -eva-no-show-progress -eva-precision 1 -then -eva-slevel 10 -eva-precision 3 -eva"
+          },
+          "exit_codes": {
+            "domains": 0,
+            "slevel": 0
+          },
+          "crashed": false,
+          "checks": [
+            {
+              "run": "slevel",
+              "expect": "present option -eva-slevel set to 10\\..*option -eva-slevel set to 35\\.",
+              "observed": "option -eva-slevel set to 10. option -eva-ilevel set to 12. option -eva-plevel set to 20. option -eva-subdivide-non-linear set to 20. option -eva-remove-redunda",
+              "holds": true
+            },
+            {
+              "run": "slevel",
+              "expect": "absent option -eva-slevel already set to 10",
+              "observed": "absent",
+              "holds": true
+            },
+            {
+              "run": "domains",
+              "expect": "present option -eva-domains set to 'cvalue' \\(default value\\)\\..*option -eva-domains set to 'cvalue,equality,gauges,symbolic-locations'\\.",
+              "observed": "option -eva-domains set to 'cvalue' (default value). option -eva-split-return set to '' (default value). option -eva-equality-through-calls set to 'none'. optio",
+              "holds": true
+            },
+            {
+              "run": "domains",
+              "expect": "absent option -eva-domains already set",
+              "observed": "absent",
+              "holds": true
+            }
+          ],
+          "observed": "after -eva-precision 1 set -eva-slevel to 10 in a first run, the user's explicit -eva-slevel 10 in the -then run is overridden by -eva-precision 3 (set to 35); likewise -eva-domains cvalue after -eva-precision 0 is overridden (equality enabled)",
+          "expected_sound": "an option set explicitly by the user is never overridden by -eva-precision (already set ... not modified)",
+          "c99": "defined (option handling defect, no UB involved)",
+          "partA_scenario": null,
+          "expectations_hold": true
+        },
+        {
+          "file": "live/bug_shift_lhs_message_direction.c",
+          "defect": "bug_shift_lhs_message_direction",
+          "role": "bug",
+          "commands": {
+            "rsn": "frama-c live/bug_shift_lhs_message_direction.c -eva -eva-no-show-progress -warn-right-shift-negative"
+          },
+          "exit_codes": {
+            "rsn": 0
+          },
+          "crashed": false,
+          "checks": [
+            {
+              "run": "rsn",
+              "expect": "present bug_shift_lhs_message_direction\\.c:13: Warning: invalid LHS operand for left shift\\. assert 0 . a;",
+              "observed": "bug_shift_lhs_message_direction.c:13: Warning: invalid LHS operand for left shift. assert 0 \u2264 a;",
+              "holds": true
+            },
+            {
+              "run": "rsn",
+              "expect": "alarms=1",
+              "observed": "alarms=1",
+              "holds": true
+            }
+          ],
+          "observed": "the alarm on the right shift a >> 1 is titled 'invalid LHS operand for left shift'",
+          "expected_sound": "the message names the right shift",
+          "c99": "a >> 1 with a < 0 is implementation-defined (6.5.7p5); -warn-right-shift-negative makes Eva warn",
+          "partA_scenario": null,
+          "expectations_hold": true
+        },
+        {
+          "file": "live/ctrl_59_free_dangling.c",
+          "defect": "bug_59_free_dangling",
+          "role": "ctrl",
+          "commands": {
+            "cv": "frama-c live/ctrl_59_free_dangling.c -eva -eva-no-show-progress -eva-domains cvalue",
+            "eq": "frama-c live/ctrl_59_free_dangling.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+          },
+          "exit_codes": {
+            "cv": 0,
+            "eq": 0
+          },
+          "crashed": false,
+          "checks": [
+            {
+              "run": "cv",
+              "expect": "alarms=0",
+              "observed": "alarms=0",
+              "holds": true
+            },
+            {
+              "run": "eq",
+              "expect": "alarms=0",
+              "observed": "alarms=0",
+              "holds": true
+            }
+          ],
+          "observed": "no alarm under either configuration",
+          "expected_sound": "",
+          "c99": "defined on every path (read before the free)",
+          "partA_scenario": "ctrl_free59_deref",
+          "expectations_hold": true
+        },
+        {
+          "file": "live/ctrl_eq_free.c",
+          "defect": "bug_eq_free",
+          "role": "ctrl",
+          "commands": {
+            "cv": "frama-c live/ctrl_eq_free.c -eva -eva-no-show-progress -eva-domains cvalue",
+            "eq": "frama-c live/ctrl_eq_free.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+          },
+          "exit_codes": {
+            "cv": 0,
+            "eq": 0
+          },
+          "crashed": false,
+          "checks": [
+            {
+              "run": "cv",
+              "expect": "alarms=0",
+              "observed": "alarms=0",
+              "holds": true
+            },
+            {
+              "run": "eq",
+              "expect": "alarms=0",
+              "observed": "alarms=0",
+              "holds": true
+            }
+          ],
+          "observed": "no alarm under either configuration",
+          "expected_sound": "",
+          "c99": "defined on every path (reads before the free)",
+          "partA_scenario": "ctrl_eq_free_deref",
+          "expectations_hold": true
+        },
+        {
+          "file": "live/ctrl_eq_inconsistent_bottom.c",
+          "defect": "bug_eq_inconsistent_bottom",
+          "role": "ctrl",
+          "commands": {
+            "cv": "frama-c live/ctrl_eq_inconsistent_bottom.c -eva -eva-no-show-progress -eva-domains cvalue",
+            "eq": "frama-c live/ctrl_eq_inconsistent_bottom.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+          },
+          "exit_codes": {
+            "cv": 0,
+            "eq": 0
+          },
+          "crashed": false,
+          "checks": [
+            {
+              "run": "cv",
+              "expect": "alarms=0",
+              "observed": "alarms=0",
+              "holds": true
+            },
+            {
+              "run": "eq",
+              "expect": "alarms=0",
+              "observed": "alarms=0",
+              "holds": true
+            },
+            {
+              "run": "cv",
+              "expect": "absent NON TERMINATING FUNCTION",
+              "observed": "absent",
+              "holds": true
+            },
+            {
+              "run": "eq",
+              "expect": "absent NON TERMINATING FUNCTION",
+              "observed": "absent",
+              "holds": true
+            }
+          ],
+          "observed": "no alarm and main terminates under either configuration",
+          "expected_sound": "",
+          "c99": "defined on every path (the read happens while y and z are alive)",
+          "partA_scenario": "ctrl_eq_scope_deref",
+          "expectations_hold": true
+        },
+        {
+          "file": "live/ctrl_eq_scope.c",
+          "defect": "bug_eq_scope",
+          "role": "ctrl",
+          "commands": {
+            "cv": "frama-c live/ctrl_eq_scope.c -eva -eva-no-show-progress -eva-domains cvalue",
+            "eq": "frama-c live/ctrl_eq_scope.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+          },
+          "exit_codes": {
+            "cv": 0,
+            "eq": 0
+          },
+          "crashed": false,
+          "checks": [
+            {
+              "run": "cv",
+              "expect": "alarms=0",
+              "observed": "alarms=0",
+              "holds": true
+            },
+            {
+              "run": "eq",
+              "expect": "alarms=0",
+              "observed": "alarms=0",
+              "holds": true
+            }
+          ],
+          "observed": "no alarm under either configuration",
+          "expected_sound": "",
+          "c99": "defined on every path (reads inside y's block)",
+          "partA_scenario": "ctrl_eq_scope_deref",
+          "expectations_hold": true
+        },
+        {
+          "file": "live/ctrl_help_unknown_option.sh",
+          "defect": "bug_help_unknown_option",
+          "role": "ctrl",
+          "commands": {
+            "help": "bash live/ctrl_help_unknown_option.sh"
+          },
+          "exit_codes": {
+            "help": 0
+          },
+          "crashed": false,
+          "checks": [
+            {
+              "run": "help",
+              "expect": "present -eva-equality-through-calls <none\\|formals\\|all> Propagate equalities through",
+              "observed": "-eva-equality-through-calls <none|formals|all> Propagate equalities through",
+              "holds": true
+            },
+            {
+              "run": "help",
+              "expect": "present REGISTERED_OPTION_RC=0",
+              "observed": "REGISTERED_OPTION_RC=0",
+              "holds": true
+            },
+            {
+              "run": "help",
+              "expect": "absent is unknown",
+              "observed": "absent",
+              "holds": true
+            }
+          ],
+          "observed": "the option the help should name, -eva-equality-through-calls, is registered and accepted",
+          "expected_sound": "",
+          "c99": "not applicable (help text)",
+          "partA_scenario": null,
+          "expectations_hold": true
+        },
+        {
+          "file": "live/ctrl_precision3.c",
+          "defect": "bug_precision3",
+          "role": "ctrl",
+          "commands": {
+            "cv": "frama-c live/ctrl_precision3.c -eva -eva-no-show-progress -eva-domains cvalue",
+            "p2": "frama-c live/ctrl_precision3.c -eva -eva-no-show-progress -eva-precision 2",
+            "p3": "frama-c live/ctrl_precision3.c -eva -eva-no-show-progress -eva-precision 3"
+          },
+          "exit_codes": {
+            "cv": 0,
+            "p2": 0,
+            "p3": 0
+          },
+          "crashed": false,
+          "checks": [
+            {
+              "run": "cv",
+              "expect": "alarms=0",
+              "observed": "alarms=0",
+              "holds": true
+            },
+            {
+              "run": "p2",
+              "expect": "alarms=0",
+              "observed": "alarms=0",
+              "holds": true
+            },
+            {
+              "run": "p3",
+              "expect": "alarms=0",
+              "observed": "alarms=0",
+              "holds": true
+            }
+          ],
+          "observed": "no alarm under any configuration",
+          "expected_sound": "",
+          "c99": "defined on every path (r consumed before the free)",
+          "partA_scenario": "ctrl_precision3_deref",
+          "expectations_hold": true
+        },
+        {
+          "file": "live/ctrl_precision_then_override.c",
+          "defect": "bug_precision_then_override",
+          "role": "ctrl",
+          "commands": {
+            "domains_single": "frama-c live/ctrl_precision_then_override.c -eva -eva-no-show-progress -eva-domains cvalue -eva-precision 3",
+            "slevel_other": "frama-c live/ctrl_precision_then_override.c -eva -eva-no-show-progress -eva-precision 1 -then -eva-slevel 12 -eva-precision 3 -eva",
+            "slevel_single": "frama-c live/ctrl_precision_then_override.c -eva -eva-no-show-progress -eva-slevel 10 -eva-precision 3"
+          },
+          "exit_codes": {
+            "domains_single": 0,
+            "slevel_other": 0,
+            "slevel_single": 0
+          },
+          "crashed": false,
+          "checks": [
+            {
+              "run": "slevel_single",
+              "expect": "present option -eva-slevel already set to 10 \\(not modified\\)",
+              "observed": "option -eva-slevel already set to 10 (not modified)",
+              "holds": true
+            },
+            {
+              "run": "slevel_other",
+              "expect": "present option -eva-slevel already set to 12 \\(not modified\\)",
+              "observed": "option -eva-slevel already set to 12 (not modified)",
+              "holds": true
+            },
+            {
+              "run": "domains_single",
+              "expect": "present option -eva-domains already set to '@default,cvalue' \\(not modified\\)",
+              "observed": "option -eva-domains already set to '@default,cvalue' (not modified)",
+              "holds": true
+            }
+          ],
+          "observed": "single run, or a user value different from the previous precision value: the explicit option is kept",
+          "expected_sound": "",
+          "c99": "defined",
+          "partA_scenario": null,
+          "expectations_hold": true
+        },
+        {
+          "file": "live/ctrl_shift_lhs_message_direction.c",
+          "defect": "bug_shift_lhs_message_direction",
+          "role": "ctrl",
+          "commands": {
+            "lsn": "frama-c live/ctrl_shift_lhs_message_direction.c -eva -eva-no-show-progress"
+          },
+          "exit_codes": {
+            "lsn": 0
+          },
+          "crashed": false,
+          "checks": [
+            {
+              "run": "lsn",
+              "expect": "present ctrl_shift_lhs_message_direction\\.c:11: Warning: invalid LHS operand for left shift\\. assert 0 . a;",
+              "observed": "ctrl_shift_lhs_message_direction.c:11: Warning: invalid LHS operand for left shift. assert 0 \u2264 a;",
+              "holds": true
+            }
+          ],
+          "observed": "the same message on a left shift is correct",
+          "expected_sound": "",
+          "c99": "a << 1 with a < 0 is undefined (6.5.7p4)",
+          "partA_scenario": null,
+          "expectations_hold": true
+        }
+      ],
+      "passed": true
+    },
+    "C": {
+      "part": "C_seeded_programs",
+      "seed": 42,
+      "programs": 48,
+      "configs": {
+        "cv": "-eva -eva-no-show-progress -eva-no-alloc-returns-null -eva-domains cvalue",
+        "eq": "-eva -eva-no-show-progress -eva-no-alloc-returns-null -eva-domains cvalue,equality",
+        "p0": "-eva -eva-no-show-progress -eva-no-alloc-returns-null -eva-precision 0",
+        "p1": "-eva -eva-no-show-progress -eva-no-alloc-returns-null -eva-precision 1",
+        "p2": "-eva -eva-no-show-progress -eva-no-alloc-returns-null -eva-precision 2",
+        "p3": "-eva -eva-no-show-progress -eva-no-alloc-returns-null -eva-precision 3",
+        "p4": "-eva -eva-no-show-progress -eva-no-alloc-returns-null -eva-precision 4",
+        "veq": "-eva -eva-no-show-progress -eva-no-alloc-returns-null -load-module /tmp/build/plugins/dropin_common.cmxs,/tmp/build/plugins/verified_equality.cmxs -eva-domains cvalue,verified-equality"
+      },
+      "classes": {
+        "always": 8,
+        "joined": 24,
+        "safe": 16
+      },
+      "families": {
+        "free+scope": {
+          "native_eq_misses": 0,
+          "programs": 3,
+          "ub_reachable": 3,
+          "upstream_model_agrees_with_native_eq": 3
+        },
+        "free_maybe": {
+          "native_eq_misses": 2,
+          "programs": 8,
+          "ub_reachable": 7,
+          "upstream_model_agrees_with_native_eq": 6
+        },
+        "free_unless": {
+          "native_eq_misses": 7,
+          "programs": 19,
+          "ub_reachable": 15,
+          "upstream_model_agrees_with_native_eq": 17
+        },
+        "no_lifetime_end": {
+          "native_eq_misses": 0,
+          "programs": 8,
+          "ub_reachable": 0,
+          "upstream_model_agrees_with_native_eq": 8
+        },
+        "scope": {
+          "native_eq_misses": 4,
+          "programs": 9,
+          "ub_reachable": 7,
+          "upstream_model_agrees_with_native_eq": 8
+        },
+        "scope_open": {
+          "native_eq_misses": 0,
+          "programs": 1,
+          "ub_reachable": 0,
+          "upstream_model_agrees_with_native_eq": 1
+        }
+      },
+      "ub_reachable": 32,
+      "ub_on_every_path": 8,
+      "c_syntax_errors": [],
+      "frama_c_runs": 384,
+      "frama_c_crashes": [],
+      "ground_truth_vs_model_cv_status_agree": 48,
+      "native_cv_vs_model_cv_status_agree": 48,
+      "tools": {
+        "model_verified": {
+          "soundness_misses": 0,
+          "false_alarms": 0,
+          "missed": []
+        },
+        "model_upstream": {
+          "soundness_misses": 18,
+          "false_alarms": 0,
+          "missed": [
+            "prog00",
+            "prog01",
+            "prog02",
+            "prog06",
+            "prog07",
+            "prog08",
+            "prog10",
+            "prog13",
+            "prog19",
+            "prog20",
+            "prog22",
+            "prog26",
+            "prog28",
+            "prog34",
+            "prog37",
+            "prog38",
+            "prog43",
+            "prog44"
+          ]
+        },
+        "native_cv": {
+          "soundness_misses": 0,
+          "false_alarms": 0,
+          "missed": []
+        },
+        "native_eq": {
+          "soundness_misses": 13,
+          "false_alarms": 0,
+          "missed": [
+            "prog01",
+            "prog02",
+            "prog06",
+            "prog07",
+            "prog10",
+            "prog13",
+            "prog19",
+            "prog22",
+            "prog26",
+            "prog28",
+            "prog34",
+            "prog43",
+            "prog44"
+          ]
+        },
+        "native_p0": {
+          "soundness_misses": 0,
+          "false_alarms": 0,
+          "missed": []
+        },
+        "native_p1": {
+          "soundness_misses": 0,
+          "false_alarms": 0,
+          "missed": []
+        },
+        "native_p2": {
+          "soundness_misses": 0,
+          "false_alarms": 0,
+          "missed": []
+        },
+        "native_p3": {
+          "soundness_misses": 0,
+          "false_alarms": 0,
+          "missed": []
+        },
+        "native_p4": {
+          "soundness_misses": 0,
+          "false_alarms": 0,
+          "missed": []
+        },
+        "native_veq": {
+          "soundness_misses": 0,
+          "false_alarms": 0,
+          "missed": []
+        }
+      },
+      "upstream_model_vs_native_eq": {
+        "agree": 43,
+        "disagree": 5,
+        "disagreements": [
+          {
+            "name": "prog00",
+            "family": "free_maybe",
+            "class": "joined",
+            "model_cv_status": "Unknown",
+            "model_in_class": true,
+            "model_upstream_emitted": true,
+            "model_upstream_reported": false,
+            "native_eq_reported": true
+          },
+          {
+            "name": "prog08",
+            "family": "free_unless",
+            "class": "always",
+            "model_cv_status": "False",
+            "model_in_class": true,
+            "model_upstream_emitted": false,
+            "model_upstream_reported": false,
+            "native_eq_reported": true
+          },
+          {
+            "name": "prog20",
+            "family": "free_unless",
+            "class": "always",
+            "model_cv_status": "False",
+            "model_in_class": true,
+            "model_upstream_emitted": false,
+            "model_upstream_reported": false,
+            "native_eq_reported": true
+          },
+          {
+            "name": "prog37",
+            "family": "free_maybe",
+            "class": "joined",
+            "model_cv_status": "Unknown",
+            "model_in_class": true,
+            "model_upstream_emitted": true,
+            "model_upstream_reported": false,
+            "native_eq_reported": true
+          },
+          {
+            "name": "prog38",
+            "family": "scope",
+            "class": "always",
+            "model_cv_status": "False",
+            "model_in_class": true,
+            "model_upstream_emitted": false,
+            "model_upstream_reported": false,
+            "native_eq_reported": true
+          }
+        ],
+        "note": "api_read_alarms_upstream models coop_eval on pairwise copy equalities only; it predicts no alarm (erased, or a silent Bottom when cvalue's status is False) for every read of a copy still in an equality class. Native Eva keeps the alarm in some of those programs (classes holding the address of a dead local are dropped at scope exit; without -eva-alloc-returns-null a maybe-freed single heap base is not affected). The flag below records whether every disagreement is of that direction (model silent, native alarm).",
+        "model_upstream_never_reports_where_native_eq_does_not": true
+      },
+      "dropin_verified_equality_patched": "built and run (config veq)",
+      "rows": [
+        {
+          "name": "prog00",
+          "class": "joined",
+          "family": "free_maybe",
+          "read_var": "p1",
+          "ub_reachable": true,
+          "ub_on_every_path": false,
+          "model_cv_status": "Unknown",
+          "model_in_class": true,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": true,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 1,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog01",
+          "class": "joined",
+          "family": "free_maybe",
+          "read_var": "p3",
+          "ub_reachable": true,
+          "ub_on_every_path": false,
+          "model_cv_status": "Unknown",
+          "model_in_class": true,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": false,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 0,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog02",
+          "class": "always",
+          "family": "free_unless",
+          "read_var": "p3",
+          "ub_reachable": true,
+          "ub_on_every_path": true,
+          "model_cv_status": "False",
+          "model_in_class": true,
+          "model_upstream_emitted": false,
+          "model_upstream_reported": false,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": false,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 0,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog03",
+          "class": "safe",
+          "family": "free_unless",
+          "read_var": "p1",
+          "ub_reachable": false,
+          "ub_on_every_path": false,
+          "model_cv_status": "True",
+          "model_in_class": false,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": false,
+          "native_reported": {
+            "cv": false,
+            "eq": false,
+            "p0": false,
+            "p1": false,
+            "p2": false,
+            "p3": false,
+            "p4": false,
+            "veq": false
+          },
+          "native_alarms": {
+            "cv": 0,
+            "eq": 0,
+            "p0": 0,
+            "p1": 0,
+            "p2": 0,
+            "p3": 0,
+            "p4": 0,
+            "veq": 0
+          }
+        },
+        {
+          "name": "prog04",
+          "class": "joined",
+          "family": "scope",
+          "read_var": "p3",
+          "ub_reachable": true,
+          "ub_on_every_path": false,
+          "model_cv_status": "Unknown",
+          "model_in_class": false,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": true,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": true,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 1,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog05",
+          "class": "safe",
+          "family": "scope",
+          "read_var": "p0",
+          "ub_reachable": false,
+          "ub_on_every_path": false,
+          "model_cv_status": "True",
+          "model_in_class": false,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": false,
+          "native_reported": {
+            "cv": false,
+            "eq": false,
+            "p0": false,
+            "p1": false,
+            "p2": false,
+            "p3": false,
+            "p4": false,
+            "veq": false
+          },
+          "native_alarms": {
+            "cv": 0,
+            "eq": 0,
+            "p0": 0,
+            "p1": 0,
+            "p2": 0,
+            "p3": 0,
+            "p4": 0,
+            "veq": 0
+          }
+        },
+        {
+          "name": "prog06",
+          "class": "joined",
+          "family": "scope",
+          "read_var": "p2",
+          "ub_reachable": true,
+          "ub_on_every_path": false,
+          "model_cv_status": "Unknown",
+          "model_in_class": true,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": false,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 0,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog07",
+          "class": "joined",
+          "family": "free_unless",
+          "read_var": "p1",
+          "ub_reachable": true,
+          "ub_on_every_path": false,
+          "model_cv_status": "Unknown",
+          "model_in_class": true,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": false,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 0,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog08",
+          "class": "always",
+          "family": "free_unless",
+          "read_var": "p3",
+          "ub_reachable": true,
+          "ub_on_every_path": true,
+          "model_cv_status": "False",
+          "model_in_class": true,
+          "model_upstream_emitted": false,
+          "model_upstream_reported": false,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": true,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 1,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog09",
+          "class": "safe",
+          "family": "scope_open",
+          "read_var": "p1",
+          "ub_reachable": false,
+          "ub_on_every_path": false,
+          "model_cv_status": "True",
+          "model_in_class": true,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": false,
+          "native_reported": {
+            "cv": false,
+            "eq": false,
+            "p0": false,
+            "p1": false,
+            "p2": false,
+            "p3": false,
+            "p4": false,
+            "veq": false
+          },
+          "native_alarms": {
+            "cv": 0,
+            "eq": 0,
+            "p0": 0,
+            "p1": 0,
+            "p2": 0,
+            "p3": 0,
+            "p4": 0,
+            "veq": 0
+          }
+        },
+        {
+          "name": "prog10",
+          "class": "joined",
+          "family": "free_unless",
+          "read_var": "p3",
+          "ub_reachable": true,
+          "ub_on_every_path": false,
+          "model_cv_status": "Unknown",
+          "model_in_class": true,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": false,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 0,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog11",
+          "class": "safe",
+          "family": "no_lifetime_end",
+          "read_var": "p2",
+          "ub_reachable": false,
+          "ub_on_every_path": false,
+          "model_cv_status": "True",
+          "model_in_class": true,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": false,
+          "native_reported": {
+            "cv": false,
+            "eq": false,
+            "p0": false,
+            "p1": false,
+            "p2": false,
+            "p3": false,
+            "p4": false,
+            "veq": false
+          },
+          "native_alarms": {
+            "cv": 0,
+            "eq": 0,
+            "p0": 0,
+            "p1": 0,
+            "p2": 0,
+            "p3": 0,
+            "p4": 0,
+            "veq": 0
+          }
+        },
+        {
+          "name": "prog12",
+          "class": "joined",
+          "family": "scope",
+          "read_var": "p0",
+          "ub_reachable": true,
+          "ub_on_every_path": false,
+          "model_cv_status": "Unknown",
+          "model_in_class": false,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": true,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": true,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 1,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog13",
+          "class": "joined",
+          "family": "scope",
+          "read_var": "p0",
+          "ub_reachable": true,
+          "ub_on_every_path": false,
+          "model_cv_status": "Unknown",
+          "model_in_class": true,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": false,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 0,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog14",
+          "class": "always",
+          "family": "free_unless",
+          "read_var": "p2",
+          "ub_reachable": true,
+          "ub_on_every_path": true,
+          "model_cv_status": "False",
+          "model_in_class": false,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": true,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": true,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 1,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog15",
+          "class": "safe",
+          "family": "no_lifetime_end",
+          "read_var": "p1",
+          "ub_reachable": false,
+          "ub_on_every_path": false,
+          "model_cv_status": "True",
+          "model_in_class": true,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": false,
+          "native_reported": {
+            "cv": false,
+            "eq": false,
+            "p0": false,
+            "p1": false,
+            "p2": false,
+            "p3": false,
+            "p4": false,
+            "veq": false
+          },
+          "native_alarms": {
+            "cv": 0,
+            "eq": 0,
+            "p0": 0,
+            "p1": 0,
+            "p2": 0,
+            "p3": 0,
+            "p4": 0,
+            "veq": 0
+          }
+        },
+        {
+          "name": "prog16",
+          "class": "joined",
+          "family": "free+scope",
+          "read_var": "p2",
+          "ub_reachable": true,
+          "ub_on_every_path": false,
+          "model_cv_status": "Unknown",
+          "model_in_class": false,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": true,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": true,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 1,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog17",
+          "class": "safe",
+          "family": "no_lifetime_end",
+          "read_var": "p3",
+          "ub_reachable": false,
+          "ub_on_every_path": false,
+          "model_cv_status": "True",
+          "model_in_class": true,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": false,
+          "native_reported": {
+            "cv": false,
+            "eq": false,
+            "p0": false,
+            "p1": false,
+            "p2": false,
+            "p3": false,
+            "p4": false,
+            "veq": false
+          },
+          "native_alarms": {
+            "cv": 0,
+            "eq": 0,
+            "p0": 0,
+            "p1": 0,
+            "p2": 0,
+            "p3": 0,
+            "p4": 0,
+            "veq": 0
+          }
+        },
+        {
+          "name": "prog18",
+          "class": "joined",
+          "family": "free+scope",
+          "read_var": "p3",
+          "ub_reachable": true,
+          "ub_on_every_path": false,
+          "model_cv_status": "Unknown",
+          "model_in_class": false,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": true,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": true,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 1,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog19",
+          "class": "joined",
+          "family": "free_maybe",
+          "read_var": "p3",
+          "ub_reachable": true,
+          "ub_on_every_path": false,
+          "model_cv_status": "Unknown",
+          "model_in_class": true,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": false,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 0,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog20",
+          "class": "always",
+          "family": "free_unless",
+          "read_var": "p1",
+          "ub_reachable": true,
+          "ub_on_every_path": true,
+          "model_cv_status": "False",
+          "model_in_class": true,
+          "model_upstream_emitted": false,
+          "model_upstream_reported": false,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": true,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 1,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog21",
+          "class": "safe",
+          "family": "no_lifetime_end",
+          "read_var": "p0",
+          "ub_reachable": false,
+          "ub_on_every_path": false,
+          "model_cv_status": "True",
+          "model_in_class": true,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": false,
+          "native_reported": {
+            "cv": false,
+            "eq": false,
+            "p0": false,
+            "p1": false,
+            "p2": false,
+            "p3": false,
+            "p4": false,
+            "veq": false
+          },
+          "native_alarms": {
+            "cv": 0,
+            "eq": 0,
+            "p0": 0,
+            "p1": 0,
+            "p2": 0,
+            "p3": 0,
+            "p4": 0,
+            "veq": 0
+          }
+        },
+        {
+          "name": "prog22",
+          "class": "joined",
+          "family": "scope",
+          "read_var": "p1",
+          "ub_reachable": true,
+          "ub_on_every_path": false,
+          "model_cv_status": "Unknown",
+          "model_in_class": true,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": false,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 0,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog23",
+          "class": "safe",
+          "family": "free_maybe",
+          "read_var": "p3",
+          "ub_reachable": false,
+          "ub_on_every_path": false,
+          "model_cv_status": "True",
+          "model_in_class": false,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": false,
+          "native_reported": {
+            "cv": false,
+            "eq": false,
+            "p0": false,
+            "p1": false,
+            "p2": false,
+            "p3": false,
+            "p4": false,
+            "veq": false
+          },
+          "native_alarms": {
+            "cv": 0,
+            "eq": 0,
+            "p0": 0,
+            "p1": 0,
+            "p2": 0,
+            "p3": 0,
+            "p4": 0,
+            "veq": 0
+          }
+        },
+        {
+          "name": "prog24",
+          "class": "joined",
+          "family": "free_unless",
+          "read_var": "p2",
+          "ub_reachable": true,
+          "ub_on_every_path": false,
+          "model_cv_status": "Unknown",
+          "model_in_class": false,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": true,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": true,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 1,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog25",
+          "class": "joined",
+          "family": "free_maybe",
+          "read_var": "p1",
+          "ub_reachable": true,
+          "ub_on_every_path": false,
+          "model_cv_status": "Unknown",
+          "model_in_class": false,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": true,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": true,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 1,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog26",
+          "class": "always",
+          "family": "free_unless",
+          "read_var": "p3",
+          "ub_reachable": true,
+          "ub_on_every_path": true,
+          "model_cv_status": "False",
+          "model_in_class": true,
+          "model_upstream_emitted": false,
+          "model_upstream_reported": false,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": false,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 0,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog27",
+          "class": "safe",
+          "family": "free_unless",
+          "read_var": "p0",
+          "ub_reachable": false,
+          "ub_on_every_path": false,
+          "model_cv_status": "True",
+          "model_in_class": true,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": false,
+          "native_reported": {
+            "cv": false,
+            "eq": false,
+            "p0": false,
+            "p1": false,
+            "p2": false,
+            "p3": false,
+            "p4": false,
+            "veq": false
+          },
+          "native_alarms": {
+            "cv": 0,
+            "eq": 0,
+            "p0": 0,
+            "p1": 0,
+            "p2": 0,
+            "p3": 0,
+            "p4": 0,
+            "veq": 0
+          }
+        },
+        {
+          "name": "prog28",
+          "class": "joined",
+          "family": "free_unless",
+          "read_var": "p0",
+          "ub_reachable": true,
+          "ub_on_every_path": false,
+          "model_cv_status": "Unknown",
+          "model_in_class": true,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": false,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 0,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog29",
+          "class": "safe",
+          "family": "scope",
+          "read_var": "p3",
+          "ub_reachable": false,
+          "ub_on_every_path": false,
+          "model_cv_status": "True",
+          "model_in_class": true,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": false,
+          "native_reported": {
+            "cv": false,
+            "eq": false,
+            "p0": false,
+            "p1": false,
+            "p2": false,
+            "p3": false,
+            "p4": false,
+            "veq": false
+          },
+          "native_alarms": {
+            "cv": 0,
+            "eq": 0,
+            "p0": 0,
+            "p1": 0,
+            "p2": 0,
+            "p3": 0,
+            "p4": 0,
+            "veq": 0
+          }
+        },
+        {
+          "name": "prog30",
+          "class": "joined",
+          "family": "free_unless",
+          "read_var": "p3",
+          "ub_reachable": true,
+          "ub_on_every_path": false,
+          "model_cv_status": "Unknown",
+          "model_in_class": false,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": true,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": true,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 1,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog31",
+          "class": "joined",
+          "family": "free_maybe",
+          "read_var": "p2",
+          "ub_reachable": true,
+          "ub_on_every_path": false,
+          "model_cv_status": "Unknown",
+          "model_in_class": false,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": true,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": true,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 1,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog32",
+          "class": "always",
+          "family": "free_unless",
+          "read_var": "p1",
+          "ub_reachable": true,
+          "ub_on_every_path": true,
+          "model_cv_status": "False",
+          "model_in_class": false,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": true,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": true,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 1,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog33",
+          "class": "safe",
+          "family": "no_lifetime_end",
+          "read_var": "p0",
+          "ub_reachable": false,
+          "ub_on_every_path": false,
+          "model_cv_status": "True",
+          "model_in_class": true,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": false,
+          "native_reported": {
+            "cv": false,
+            "eq": false,
+            "p0": false,
+            "p1": false,
+            "p2": false,
+            "p3": false,
+            "p4": false,
+            "veq": false
+          },
+          "native_alarms": {
+            "cv": 0,
+            "eq": 0,
+            "p0": 0,
+            "p1": 0,
+            "p2": 0,
+            "p3": 0,
+            "p4": 0,
+            "veq": 0
+          }
+        },
+        {
+          "name": "prog34",
+          "class": "joined",
+          "family": "scope",
+          "read_var": "p0",
+          "ub_reachable": true,
+          "ub_on_every_path": false,
+          "model_cv_status": "Unknown",
+          "model_in_class": true,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": false,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 0,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog35",
+          "class": "safe",
+          "family": "no_lifetime_end",
+          "read_var": "p0",
+          "ub_reachable": false,
+          "ub_on_every_path": false,
+          "model_cv_status": "True",
+          "model_in_class": true,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": false,
+          "native_reported": {
+            "cv": false,
+            "eq": false,
+            "p0": false,
+            "p1": false,
+            "p2": false,
+            "p3": false,
+            "p4": false,
+            "veq": false
+          },
+          "native_alarms": {
+            "cv": 0,
+            "eq": 0,
+            "p0": 0,
+            "p1": 0,
+            "p2": 0,
+            "p3": 0,
+            "p4": 0,
+            "veq": 0
+          }
+        },
+        {
+          "name": "prog36",
+          "class": "joined",
+          "family": "free_unless",
+          "read_var": "p1",
+          "ub_reachable": true,
+          "ub_on_every_path": false,
+          "model_cv_status": "Unknown",
+          "model_in_class": false,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": true,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": true,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 1,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog37",
+          "class": "joined",
+          "family": "free_maybe",
+          "read_var": "p3",
+          "ub_reachable": true,
+          "ub_on_every_path": false,
+          "model_cv_status": "Unknown",
+          "model_in_class": true,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": true,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 1,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog38",
+          "class": "always",
+          "family": "scope",
+          "read_var": "p1",
+          "ub_reachable": true,
+          "ub_on_every_path": true,
+          "model_cv_status": "False",
+          "model_in_class": true,
+          "model_upstream_emitted": false,
+          "model_upstream_reported": false,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": true,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 1,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog39",
+          "class": "safe",
+          "family": "free_unless",
+          "read_var": "p1",
+          "ub_reachable": false,
+          "ub_on_every_path": false,
+          "model_cv_status": "True",
+          "model_in_class": false,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": false,
+          "native_reported": {
+            "cv": false,
+            "eq": false,
+            "p0": false,
+            "p1": false,
+            "p2": false,
+            "p3": false,
+            "p4": false,
+            "veq": false
+          },
+          "native_alarms": {
+            "cv": 0,
+            "eq": 0,
+            "p0": 0,
+            "p1": 0,
+            "p2": 0,
+            "p3": 0,
+            "p4": 0,
+            "veq": 0
+          }
+        },
+        {
+          "name": "prog40",
+          "class": "joined",
+          "family": "free_unless",
+          "read_var": "p1",
+          "ub_reachable": true,
+          "ub_on_every_path": false,
+          "model_cv_status": "Unknown",
+          "model_in_class": false,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": true,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": true,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 1,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog41",
+          "class": "safe",
+          "family": "free_unless",
+          "read_var": "p0",
+          "ub_reachable": false,
+          "ub_on_every_path": false,
+          "model_cv_status": "True",
+          "model_in_class": false,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": false,
+          "native_reported": {
+            "cv": false,
+            "eq": false,
+            "p0": false,
+            "p1": false,
+            "p2": false,
+            "p3": false,
+            "p4": false,
+            "veq": false
+          },
+          "native_alarms": {
+            "cv": 0,
+            "eq": 0,
+            "p0": 0,
+            "p1": 0,
+            "p2": 0,
+            "p3": 0,
+            "p4": 0,
+            "veq": 0
+          }
+        },
+        {
+          "name": "prog42",
+          "class": "joined",
+          "family": "free_maybe",
+          "read_var": "p0",
+          "ub_reachable": true,
+          "ub_on_every_path": false,
+          "model_cv_status": "Unknown",
+          "model_in_class": false,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": true,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": true,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 1,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog43",
+          "class": "joined",
+          "family": "free_unless",
+          "read_var": "p3",
+          "ub_reachable": true,
+          "ub_on_every_path": false,
+          "model_cv_status": "Unknown",
+          "model_in_class": true,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": false,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 0,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog44",
+          "class": "always",
+          "family": "free_unless",
+          "read_var": "p0",
+          "ub_reachable": true,
+          "ub_on_every_path": true,
+          "model_cv_status": "False",
+          "model_in_class": true,
+          "model_upstream_emitted": false,
+          "model_upstream_reported": false,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": false,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 0,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog45",
+          "class": "safe",
+          "family": "no_lifetime_end",
+          "read_var": "p2",
+          "ub_reachable": false,
+          "ub_on_every_path": false,
+          "model_cv_status": "True",
+          "model_in_class": true,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": false,
+          "native_reported": {
+            "cv": false,
+            "eq": false,
+            "p0": false,
+            "p1": false,
+            "p2": false,
+            "p3": false,
+            "p4": false,
+            "veq": false
+          },
+          "native_alarms": {
+            "cv": 0,
+            "eq": 0,
+            "p0": 0,
+            "p1": 0,
+            "p2": 0,
+            "p3": 0,
+            "p4": 0,
+            "veq": 0
+          }
+        },
+        {
+          "name": "prog46",
+          "class": "joined",
+          "family": "free+scope",
+          "read_var": "p3",
+          "ub_reachable": true,
+          "ub_on_every_path": false,
+          "model_cv_status": "Unknown",
+          "model_in_class": false,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": true,
+          "model_verified_reported": true,
+          "native_reported": {
+            "cv": true,
+            "eq": true,
+            "p0": true,
+            "p1": true,
+            "p2": true,
+            "p3": true,
+            "p4": true,
+            "veq": true
+          },
+          "native_alarms": {
+            "cv": 1,
+            "eq": 1,
+            "p0": 1,
+            "p1": 1,
+            "p2": 1,
+            "p3": 1,
+            "p4": 1,
+            "veq": 1
+          }
+        },
+        {
+          "name": "prog47",
+          "class": "safe",
+          "family": "no_lifetime_end",
+          "read_var": "p1",
+          "ub_reachable": false,
+          "ub_on_every_path": false,
+          "model_cv_status": "True",
+          "model_in_class": true,
+          "model_upstream_emitted": true,
+          "model_upstream_reported": false,
+          "model_verified_reported": false,
+          "native_reported": {
+            "cv": false,
+            "eq": false,
+            "p0": false,
+            "p1": false,
+            "p2": false,
+            "p3": false,
+            "p4": false,
+            "veq": false
+          },
+          "native_alarms": {
+            "cv": 0,
+            "eq": 0,
+            "p0": 0,
+            "p1": 0,
+            "p2": 0,
+            "p3": 0,
+            "p4": 0,
+            "veq": 0
+          }
+        }
+      ],
+      "passed": true
+    },
+    "D": {
+      "part": "D_live_alarmset_probe",
+      "upstream_module": "Eva__Alarmset (frama-c-eva.core, plugins/eva/src/alarmset.ml)",
+      "alarms": [
+        "Dangling pd_x",
+        "Uninitialized pd_x",
+        "Dangling pd_y",
+        "Uninitialized pd_y"
+      ],
+      "sets": 140,
+      "pairs": 19600,
+      "lines_total": 58968,
+      "lines_model": 58968,
+      "lines_agree": 58968,
+      "agree_by_kind": {
+        "C": "19600/19600",
+        "I": "19600/19600",
+        "J": "9/9",
+        "K": "10/10",
+        "N": "9/9",
+        "S": "140/140",
+        "U": "19600/19600"
+      },
+      "find_disagreements": 0,
+      "is_empty_disagreements": 0,
+      "first_differences": [],
+      "combine_inconsistent_pairs": 2890,
+      "combine_inconsistent_note": "upstream Alarmset.combine raises a fatal error (alarmset.ml, 'Inconsistent combination') on these pairs; the model's merge reports None at exactly the same pairs and api_combine answers all (the sound top) there: precondition of combine (both maps from the same state)",
+      "combine_inconsistent_model_answers_all": true,
+      "is_empty_note": "combine keeps one-sided entries verbatim, including True entries of an open map in a closed result (e.g. combine none (set a True all) is Just {a: True}, not empty): upstream and model agree on this, so is_empty agrees on every pair",
+      "kernel_warn_defaults": [
+        "K signed_overflow true",
+        "K unsigned_overflow false",
+        "K signed_downcast false",
+        "K unsigned_downcast false",
+        "K pointer_downcast true",
+        "K left_shift_negative true",
+        "K right_shift_negative false",
+        "K invalid_pointer false",
+        "K invalid_bool true",
+        "K special_float 2"
+      ],
+      "kernel_warn_defaults_agree": true,
+      "precision_table": {
+        "rows": [
+          {
+            "precision": 0,
+            "live_slevel": 0,
+            "model_slevel": 0,
+            "live_domains": [
+              "cvalue"
+            ],
+            "model_domains": [
+              "cvalue"
+            ],
+            "agree": true
+          },
+          {
+            "precision": 1,
+            "live_slevel": 10,
+            "model_slevel": 10,
+            "live_domains": [
+              "cvalue",
+              "symbolic-locations"
+            ],
+            "model_domains": [
+              "cvalue",
+              "symbolic-locations"
+            ],
+            "agree": true
+          },
+          {
+            "precision": 2,
+            "live_slevel": 20,
+            "model_slevel": 20,
+            "live_domains": [
+              "cvalue",
+              "equality",
+              "symbolic-locations"
+            ],
+            "model_domains": [
+              "cvalue",
+              "equality",
+              "symbolic-locations"
+            ],
+            "agree": true
+          },
+          {
+            "precision": 3,
+            "live_slevel": 35,
+            "model_slevel": 35,
+            "live_domains": [
+              "cvalue",
+              "equality",
+              "gauges",
+              "symbolic-locations"
+            ],
+            "model_domains": [
+              "cvalue",
+              "equality",
+              "gauges",
+              "symbolic-locations"
+            ],
+            "agree": true
+          },
+          {
+            "precision": 4,
+            "live_slevel": 60,
+            "model_slevel": 60,
+            "live_domains": [
+              "cvalue",
+              "equality",
+              "gauges",
+              "symbolic-locations"
+            ],
+            "model_domains": [
+              "cvalue",
+              "equality",
+              "gauges",
+              "symbolic-locations"
+            ],
+            "agree": true
+          },
+          {
+            "precision": 5,
+            "live_slevel": 100,
+            "model_slevel": 100,
+            "live_domains": [
+              "cvalue",
+              "equality",
+              "gauges",
+              "octagon",
+              "symbolic-locations"
+            ],
+            "model_domains": [
+              "cvalue",
+              "equality",
+              "gauges",
+              "octagon",
+              "symbolic-locations"
+            ],
+            "agree": true
+          },
+          {
+            "precision": 6,
+            "live_slevel": 160,
+            "model_slevel": 160,
+            "live_domains": [
+              "cvalue",
+              "equality",
+              "gauges",
+              "octagon",
+              "symbolic-locations"
+            ],
+            "model_domains": [
+              "cvalue",
+              "equality",
+              "gauges",
+              "octagon",
+              "symbolic-locations"
+            ],
+            "agree": true
+          },
+          {
+            "precision": 7,
+            "live_slevel": 250,
+            "model_slevel": 250,
+            "live_domains": [
+              "cvalue",
+              "equality",
+              "gauges",
+              "octagon",
+              "symbolic-locations"
+            ],
+            "model_domains": [
+              "cvalue",
+              "equality",
+              "gauges",
+              "octagon",
+              "symbolic-locations"
+            ],
+            "agree": true
+          },
+          {
+            "precision": 8,
+            "live_slevel": 500,
+            "model_slevel": 500,
+            "live_domains": [
+              "cvalue",
+              "equality",
+              "gauges",
+              "octagon",
+              "symbolic-locations"
+            ],
+            "model_domains": [
+              "cvalue",
+              "equality",
+              "gauges",
+              "octagon",
+              "symbolic-locations"
+            ],
+            "agree": true
+          },
+          {
+            "precision": 9,
+            "live_slevel": 1000,
+            "model_slevel": 1000,
+            "live_domains": [
+              "cvalue",
+              "equality",
+              "gauges",
+              "octagon",
+              "symbolic-locations"
+            ],
+            "model_domains": [
+              "cvalue",
+              "equality",
+              "gauges",
+              "octagon",
+              "symbolic-locations"
+            ],
+            "agree": true
+          },
+          {
+            "precision": 10,
+            "live_slevel": 2000,
+            "model_slevel": 2000,
+            "live_domains": [
+              "cvalue",
+              "equality",
+              "gauges",
+              "octagon",
+              "symbolic-locations"
+            ],
+            "model_domains": [
+              "cvalue",
+              "equality",
+              "gauges",
+              "octagon",
+              "symbolic-locations"
+            ],
+            "agree": true
+          },
+          {
+            "precision": 11,
+            "live_slevel": 5000,
+            "model_slevel": 5000,
+            "live_domains": [
+              "cvalue",
+              "equality",
+              "gauges",
+              "octagon",
+              "symbolic-locations"
+            ],
+            "model_domains": [
+              "cvalue",
+              "equality",
+              "gauges",
+              "octagon",
+              "symbolic-locations"
+            ],
+            "agree": true
+          }
+        ],
+        "agree": 12,
+        "total": 12
+      },
+      "structural_signatures": [
+        {
+          "id": "alarmset_none",
+          "file": "plugins/eva/src/alarmset.ml",
+          "expected_text": "let none = Just M.empty",
+          "found_lines": [
+            62
+          ],
+          "present": true
+        },
+        {
+          "id": "alarmset_all",
+          "file": "plugins/eva/src/alarmset.ml",
+          "expected_text": "let all = AllBut M.empty",
+          "found_lines": [
+            63
+          ],
+          "present": true
+        },
+        {
+          "id": "alarmset_combine_fatal",
+          "file": "plugins/eva/src/alarmset.ml",
+          "expected_text": "\"Inconsistent combination of two alarm maps %a and %a.\"",
+          "found_lines": [
+            152
+          ],
+          "present": true
+        },
+        {
+          "id": "shift_lhs_message",
+          "file": "plugins/eva/src/alarmset.ml",
+          "expected_text": "register_alarm \"invalid LHS operand for left shift\"",
+          "found_lines": [
+            297
+          ],
+          "present": true,
+          "witness_range": "296-297",
+          "in_witness_range": true
+        },
+        {
+          "id": "shift_lhs_constructor",
+          "file": "plugins/eva/src/alarmset.ml",
+          "expected_text": "| Alarms.Invalid_shift (_, None) ->",
+          "found_lines": [
+            296
+          ],
+          "present": true,
+          "witness_range": "296-297",
+          "in_witness_range": true
+        },
+        {
+          "id": "eq_coop_eval",
+          "file": "plugins/eva/src/domains/equality/equality_domain.ml",
+          "expected_text": "let coop_eval oracle equalities atom_src =",
+          "found_lines": [
+            229
+          ],
+          "present": true,
+          "witness_range": "229-246",
+          "in_witness_range": true
+        },
+        {
+          "id": "eq_coop_returns_none",
+          "file": "plugins/eva/src/domains/equality/equality_domain.ml",
+          "expected_text": "v, Alarmset.none",
+          "found_lines": [
+            245
+          ],
+          "present": true,
+          "witness_range": "229-246",
+          "in_witness_range": true
+        },
+        {
+          "id": "eq_coop_not_found_all",
+          "file": "plugins/eva/src/domains/equality/equality_domain.ml",
+          "expected_text": "| None -> `Value (Value.top, None), Alarmset.all",
+          "found_lines": [
+            246
+          ],
+          "present": true,
+          "witness_range": "229-246",
+          "in_witness_range": true
+        },
+        {
+          "id": "eq_leave_scope",
+          "file": "plugins/eva/src/domains/equality/equality_domain.ml",
+          "expected_text": "let leave_scope _kf vars state = unscope state vars",
+          "found_lines": [
+            528
+          ],
+          "present": true,
+          "witness_range": "528-528",
+          "in_witness_range": true
+        },
+        {
+          "id": "product_inter",
+          "file": "plugins/eva/src/domains/domain_product.ml",
+          "expected_text": "match Alarmset.inter alarms1 alarms2 with",
+          "found_lines": [
+            60
+          ],
+          "present": true,
+          "witness_range": "60-60",
+          "in_witness_range": true
+        },
+        {
+          "id": "product_inconsistent",
+          "file": "plugins/eva/src/domains/domain_product.ml",
+          "expected_text": "| `Inconsistent -> `Bottom, Alarmset.none",
+          "found_lines": [
+            61
+          ],
+          "present": true,
+          "witness_range": "59-61",
+          "in_witness_range": true
+        },
+        {
+          "id": "close_dereference",
+          "file": "plugins/eva/src/engine/evaluation.ml",
+          "expected_text": "let alarms = close_dereference_alarms cil_lval alarms in",
+          "found_lines": [
+            1153
+          ],
+          "present": true,
+          "witness_range": "1139-1153",
+          "in_witness_range": true
+        },
+        {
+          "id": "precision_is_unchanged",
+          "file": "plugins/eva/src/parameters.ml",
+          "expected_text": "Option.fold !previous ~none:false ~some:equal_current",
+          "found_lines": [
+            1378
+          ],
+          "present": true,
+          "witness_range": "1369-1392",
+          "in_witness_range": true
+        },
+        {
+          "id": "precision_already_set",
+          "file": "plugins/eva/src/parameters.ml",
+          "expected_text": "let already_set = P.is_set () && not (is_unchanged ()) in",
+          "found_lines": [
+            1381
+          ],
+          "present": true,
+          "witness_range": "1369-1392",
+          "in_witness_range": true
+        },
+        {
+          "id": "precision_domains_equality",
+          "file": "plugins/eva/src/parameters.ml",
+          "expected_text": "<+> (2, \"equality\")",
+          "found_lines": [
+            1408
+          ],
+          "present": true,
+          "witness_range": "1404-1410",
+          "in_witness_range": true
+        },
+        {
+          "id": "precision_domains_symlocs",
+          "file": "plugins/eva/src/parameters.ml",
+          "expected_text": "<+> (1, \"symbolic-locations\")",
+          "found_lines": [
+            1407
+          ],
+          "present": true,
+          "witness_range": "1404-1410",
+          "in_witness_range": true
+        },
+        {
+          "id": "precision_slevel_table",
+          "file": "plugins/eva/src/parameters.ml",
+          "expected_text": "let slevel_power = [| 0;  10; 20; 35;  60; 100; 160; 250; 500; 1000; 2000; 5000 |]",
+          "found_lines": [
+            1413
+          ],
+          "present": true
+        },
+        {
+          "id": "help_equality_call",
+          "file": "plugins/eva/src/parameters.ml",
+          "expected_text": "Overrides -eva-equality-call.\"",
+          "found_lines": [
+            211
+          ],
+          "present": true,
+          "witness_range": "210-211",
+          "in_witness_range": true
+        },
+        {
+          "id": "option_through_calls_function",
+          "file": "plugins/eva/src/parameters.ml",
+          "expected_text": "let option_name = \"-eva-equality-through-calls-function\"",
+          "found_lines": [
+            209
+          ],
+          "present": true
+        }
+      ],
+      "structural_ok": 19,
+      "witness_range_mismatches": [],
+      "passed": true
+    },
+    "E": {
+      "part": "E_extracted_replay",
+      "ops_declared": 54,
+      "ops_exercised": 54,
+      "ops_missing": [],
+      "ops_not_in_harness_source": [],
+      "checks": 111,
+      "failures": [],
+      "baseline_exit_code": 0,
+      "mutants_total": 30,
+      "mutants_killed": 30,
+      "mutants": [
+        {
+          "name": "eq_coop_fixed_returns_none",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "coop_eval",
+            "#198 verified keeps Unknown",
+            "always dangling: verified False"
+          ]
+        },
+        {
+          "name": "allbut_default_true",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "none/all",
+            "set True on all",
+            "set Unknown on all is all",
+            "union none all",
+            "union Just F / AllBut F",
+            "inter s1 all"
+          ]
+        },
+        {
+          "name": "status_inter_unknown_absorbs",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "inter UT",
+            "inter UF",
+            "inter s1 none",
+            "emitted_expr none absorbs",
+            "#198 upstream erases"
+          ]
+        },
+        {
+          "name": "close_deref_drops_dangling",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "close_deref all",
+            "emitted_lval",
+            "#198 verified keeps Unknown",
+            "always dangling: verified False"
+          ]
+        },
+        {
+          "name": "prec_set_ignores_ownership",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "#216 verified keeps the user's 10"
+          ]
+        },
+        {
+          "name": "view_of_bits_itv_to_empty_set",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "view_of_bits"
+          ]
+        },
+        {
+          "name": "intern_reuses_ids",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "intern"
+          ]
+        },
+        {
+          "name": "byte_itv_ceiling",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "byte_itv floor"
+          ]
+        },
+        {
+          "name": "status_join_true_false",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "join TF"
+          ]
+        },
+        {
+          "name": "combine_uses_defaults",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "combine none / AllBut F (no default used)",
+            "emitted_lval",
+            "#198 verified keeps Unknown",
+            "always dangling: verified False"
+          ]
+        },
+        {
+          "name": "lhs_shift_fixed_says_left",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "#217"
+          ]
+        },
+        {
+          "name": "help_fixed_refers_unknown",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "#218"
+          ]
+        },
+        {
+          "name": "equality_at_precision_3",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "domains 2"
+          ]
+        },
+        {
+          "name": "cv_status_unknown_as_true",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "cv_status",
+            "#198 verified keeps Unknown"
+          ]
+        },
+        {
+          "name": "exec_eq_copy_no_kill",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "run_eq kills overwritten",
+            "in_class"
+          ]
+        },
+        {
+          "name": "free_maybe_drops_freed_branch",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "exec SFreeMaybe"
+          ]
+        },
+        {
+          "name": "intern_null_not_reserved",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "intern"
+          ]
+        },
+        {
+          "name": "hull_min_max_swapped",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "hull"
+          ]
+        },
+        {
+          "name": "stub_keeps_wanted_mode",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "stub restores the caller's mode"
+          ]
+        },
+        {
+          "name": "covers_base_ignores_size",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "covers_base"
+          ]
+        },
+        {
+          "name": "copy_flag_escape_inverted",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "copy flags on all",
+            "copy flags on none"
+          ]
+        },
+        {
+          "name": "set_keeps_default_entries",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "set True on none is none",
+            "set Unknown on all is all",
+            "copy flags on none"
+          ]
+        },
+        {
+          "name": "is_empty_allbut_true",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "none/all",
+            "set True on all",
+            "union none all"
+          ]
+        },
+        {
+          "name": "registered_unknown_option",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "#218"
+          ]
+        },
+        {
+          "name": "dangb_ignores_liveness",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "dangb",
+            "cv_status",
+            "#198 verified keeps Unknown",
+            "always dangling: upstream silent Bottom",
+            "always dangling: verified False"
+          ]
+        },
+        {
+          "name": "product_inconsistent_not_bottom",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "product inconsistent is (Bottom, none)"
+          ]
+        },
+        {
+          "name": "user_set_keeps_ownership",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "verified user set disowns",
+            "#216 verified keeps the user's 10"
+          ]
+        },
+        {
+          "name": "upstream_user_set_resets_prev",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "upstream user set keeps prev",
+            "#216 upstream overrides the user's 10"
+          ]
+        },
+        {
+          "name": "kernel_unsigned_overflow_on",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "kernel defaults",
+            "kind_enabled defaults"
+          ]
+        },
+        {
+          "name": "slevel_negative_one",
+          "substitutions_apply": true,
+          "compiles": true,
+          "killed": true,
+          "failed_checks": [
+            "slevel out of range"
+          ]
+        }
+      ],
+      "passed": true
+    }
+  },
+  "live_defects": [
+    {
+      "id": "bug_59_free_dangling",
+      "github_issue": 198,
+      "reproducers": [
+        "live/bug_59_free_dangling.c"
+      ],
+      "controls": [
+        "live/ctrl_59_free_dangling.c"
+      ],
+      "commands": [
+        "frama-c live/bug_59_free_dangling.c -eva -eva-no-show-progress -eva-domains cvalue",
+        "frama-c live/bug_59_free_dangling.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+      ],
+      "control_commands": [
+        "frama-c live/ctrl_59_free_dangling.c -eva -eva-no-show-progress -eva-domains cvalue",
+        "frama-c live/ctrl_59_free_dangling.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+      ],
+      "observed": "cvalue: 2 dangling alarms (read of t[i], comparison r == p); cvalue,equality: 0 alarms",
+      "expected": "a sound analysis keeps !\\dangling at the read of the copy under cvalue,equality, as under cvalue alone",
+      "native_checks": [
+        "cv: dangling=2 -> dangling=2",
+        "cv: present bug_59_free_dangling\\.c:38:[^\\[]*\\\\dangling\\(&t\\[i\\]\\) -> bug_59_free_dangling.c:38: Warning: accessing left-value that contains escaping addresses. assert \u00ac\\dangling(&t[i])",
+        "cv: present bug_59_free_dangling\\.c:39:[^\\[]*\\\\dangling\\(&p\\) -> bug_59_free_dangling.c:39: Warning: accessing left-value that contains escaping addresses. assert \u00ac\\dangling(&p)",
+        "eq: alarms=0 -> alarms=0"
+      ],
+      "control_checks": [
+        "cv: alarms=0 -> alarms=0",
+        "eq: alarms=0 -> alarms=0"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_eq_free",
+      "github_issue": 198,
+      "reproducers": [
+        "live/bug_eq_free.c"
+      ],
+      "controls": [
+        "live/ctrl_eq_free.c"
+      ],
+      "commands": [
+        "frama-c live/bug_eq_free.c -eva -eva-no-show-progress -eva-domains cvalue",
+        "frama-c live/bug_eq_free.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+      ],
+      "control_commands": [
+        "frama-c live/ctrl_eq_free.c -eva -eva-no-show-progress -eva-domains cvalue",
+        "frama-c live/ctrl_eq_free.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+      ],
+      "observed": "cvalue: 2 dangling alarms (copy r = q, comparison r == p); cvalue,equality: 0 alarms (equality coop_eval answers Alarmset.none, the product's inter erases them)",
+      "expected": "a sound analysis keeps !\\dangling at the read of the copy under cvalue,equality, as under cvalue alone",
+      "native_checks": [
+        "cv: dangling=2 -> dangling=2",
+        "cv: present bug_eq_free\\.c:23:[^\\[]*\\\\dangling\\(&q\\) -> bug_eq_free.c:23: Warning: accessing left-value that contains escaping addresses. assert \u00ac\\dangling(&q)",
+        "cv: present bug_eq_free\\.c:24:[^\\[]*\\\\dangling\\(&p\\) -> bug_eq_free.c:24: Warning: accessing left-value that contains escaping addresses. assert \u00ac\\dangling(&p)",
+        "eq: alarms=0 -> alarms=0"
+      ],
+      "control_checks": [
+        "cv: alarms=0 -> alarms=0",
+        "eq: alarms=0 -> alarms=0"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_eq_inconsistent_bottom",
+      "github_issue": 198,
+      "reproducers": [
+        "live/bug_eq_inconsistent_bottom.c"
+      ],
+      "controls": [
+        "live/ctrl_eq_inconsistent_bottom.c"
+      ],
+      "commands": [
+        "frama-c live/bug_eq_inconsistent_bottom.c -eva -eva-no-show-progress -eva-domains cvalue",
+        "frama-c live/bug_eq_inconsistent_bottom.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+      ],
+      "control_commands": [
+        "frama-c live/ctrl_eq_inconsistent_bottom.c -eva -eva-no-show-progress -eva-domains cvalue",
+        "frama-c live/ctrl_eq_inconsistent_bottom.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+      ],
+      "observed": "cvalue: red !\\dangling(&q) at the read and the rest of main is dead; cvalue,equality: 0 alarms and the rest of main is dead (silent Bottom: Alarmset.inter of cvalue's False status with equality's none is Inconsistent, domain_product.ml:60)",
+      "expected": "a sound analysis reports the (invalid) !\\dangling alarm before cutting the path, as cvalue alone does",
+      "native_checks": [
+        "cv: dangling=1 -> dangling=1",
+        "cv: present bug_eq_inconsistent_bottom\\.c:24:[^\\[]*\\\\dangling\\(&q\\) -> bug_eq_inconsistent_bottom.c:24: Warning: accessing left-value that contains escaping addresses. assert \u00ac\\dangling(&q)",
+        "cv: present NON TERMINATING FUNCTION -> NON TERMINATING FUNCTION",
+        "eq: alarms=0 -> alarms=0",
+        "eq: present NON TERMINATING FUNCTION -> NON TERMINATING FUNCTION"
+      ],
+      "control_checks": [
+        "cv: alarms=0 -> alarms=0",
+        "eq: alarms=0 -> alarms=0",
+        "cv: absent NON TERMINATING FUNCTION -> absent",
+        "eq: absent NON TERMINATING FUNCTION -> absent"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_eq_scope",
+      "github_issue": 198,
+      "reproducers": [
+        "live/bug_eq_scope.c"
+      ],
+      "controls": [
+        "live/ctrl_eq_scope.c"
+      ],
+      "commands": [
+        "frama-c live/bug_eq_scope.c -eva -eva-no-show-progress -eva-domains cvalue",
+        "frama-c live/bug_eq_scope.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+      ],
+      "control_commands": [
+        "frama-c live/ctrl_eq_scope.c -eva -eva-no-show-progress -eva-domains cvalue",
+        "frama-c live/ctrl_eq_scope.c -eva -eva-no-show-progress -eva-domains cvalue,equality"
+      ],
+      "observed": "cvalue: 2 dangling alarms after the end of y's block; cvalue,equality: 0 alarms",
+      "expected": "a sound analysis keeps !\\dangling at the read of the copy under cvalue,equality, as under cvalue alone",
+      "native_checks": [
+        "cv: dangling=2 -> dangling=2",
+        "cv: present bug_eq_scope\\.c:24:[^\\[]*\\\\dangling\\(&q\\) -> bug_eq_scope.c:24: Warning: accessing left-value that contains escaping addresses. assert \u00ac\\dangling(&q)",
+        "cv: present bug_eq_scope\\.c:25:[^\\[]*\\\\dangling\\(&p\\) -> bug_eq_scope.c:25: Warning: accessing left-value that contains escaping addresses. assert \u00ac\\dangling(&p)",
+        "eq: alarms=0 -> alarms=0"
+      ],
+      "control_checks": [
+        "cv: alarms=0 -> alarms=0",
+        "eq: alarms=0 -> alarms=0"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_help_unknown_option",
+      "github_issue": 218,
+      "reproducers": [
+        "live/bug_help_unknown_option.sh"
+      ],
+      "controls": [
+        "live/ctrl_help_unknown_option.sh"
+      ],
+      "commands": [
+        "bash live/bug_help_unknown_option.sh"
+      ],
+      "control_commands": [
+        "bash live/ctrl_help_unknown_option.sh"
+      ],
+      "observed": "frama-c -eva-help-options documents -eva-equality-through-calls-function as 'Overrides -eva-equality-call.', but -eva-equality-call is an unknown option (User Error)",
+      "expected": "the help refers to the registered option -eva-equality-through-calls",
+      "native_checks": [
+        "help: present -eva-equality-through-calls-function <f:none\\|formals\\|all> Propagate equalities through calls to specific functions\\. Overrides -eva-equality-call\\. -> -eva-equality-through-calls-function <f:none|formals|all> Propagate equalities through calls to specific functions. Overrides -eva-equality-call.",
+        "help: present UNKNOWN_OPTION_RC=1 -> UNKNOWN_OPTION_RC=1",
+        "help: present option `-eva-equality-call' is unknown -> option `-eva-equality-call' is unknown"
+      ],
+      "control_checks": [
+        "help: present -eva-equality-through-calls <none\\|formals\\|all> Propagate equalities through -> -eva-equality-through-calls <none|formals|all> Propagate equalities through",
+        "help: present REGISTERED_OPTION_RC=0 -> REGISTERED_OPTION_RC=0",
+        "help: absent is unknown -> absent"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_precision3",
+      "github_issue": 198,
+      "reproducers": [
+        "live/bug_precision3.c"
+      ],
+      "controls": [
+        "live/ctrl_precision3.c"
+      ],
+      "commands": [
+        "frama-c live/bug_precision3.c -eva -eva-no-show-progress -eva-domains cvalue",
+        "frama-c live/bug_precision3.c -eva -eva-no-show-progress -eva-precision 2",
+        "frama-c live/bug_precision3.c -eva -eva-no-show-progress -eva-precision 3",
+        "frama-c live/bug_precision3.c -eva -eva-no-show-progress -eva-precision 3 -eva-domains cvalue"
+      ],
+      "control_commands": [
+        "frama-c live/ctrl_precision3.c -eva -eva-no-show-progress -eva-domains cvalue",
+        "frama-c live/ctrl_precision3.c -eva -eva-no-show-progress -eva-precision 2",
+        "frama-c live/ctrl_precision3.c -eva -eva-no-show-progress -eva-precision 3"
+      ],
+      "observed": "cvalue: 1 dangling alarm on return; the stock meta-option -eva-precision 2 or 3 (which enables the equality domain) gives 0; precision 3 with -eva-domains cvalue keeps it",
+      "expected": "-eva-precision n never loses an alarm that cvalue alone reports",
+      "native_checks": [
+        "cv: dangling=1 -> dangling=1",
+        "cv: present bug_precision3\\.c:34:[^\\[]*\\\\dangling\\(&r\\) -> bug_precision3.c:34: Warning: accessing left-value that contains escaping addresses. assert \u00ac\\dangling(&r)",
+        "p2: alarms=0 -> alarms=0",
+        "p3: alarms=0 -> alarms=0",
+        "p3: present option -eva-domains set to 'cvalue,equality,gauges,symbolic-locations' -> option -eva-domains set to 'cvalue,equality,gauges,symbolic-locations'",
+        "p3_cv: dangling=1 -> dangling=1"
+      ],
+      "control_checks": [
+        "cv: alarms=0 -> alarms=0",
+        "p2: alarms=0 -> alarms=0",
+        "p3: alarms=0 -> alarms=0"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_precision_then_override",
+      "github_issue": 216,
+      "reproducers": [
+        "live/bug_precision_then_override.c"
+      ],
+      "controls": [
+        "live/ctrl_precision_then_override.c"
+      ],
+      "commands": [
+        "frama-c live/bug_precision_then_override.c -eva -eva-no-show-progress -eva-precision 0 -then -eva-domains cvalue -eva-precision 3 -eva",
+        "frama-c live/bug_precision_then_override.c -eva -eva-no-show-progress -eva-precision 1 -then -eva-slevel 10 -eva-precision 3 -eva"
+      ],
+      "control_commands": [
+        "frama-c live/ctrl_precision_then_override.c -eva -eva-no-show-progress -eva-domains cvalue -eva-precision 3",
+        "frama-c live/ctrl_precision_then_override.c -eva -eva-no-show-progress -eva-precision 1 -then -eva-slevel 12 -eva-precision 3 -eva",
+        "frama-c live/ctrl_precision_then_override.c -eva -eva-no-show-progress -eva-slevel 10 -eva-precision 3"
+      ],
+      "observed": "after -eva-precision 1 set -eva-slevel to 10 in a first run, the user's explicit -eva-slevel 10 in the -then run is overridden by -eva-precision 3 (set to 35); likewise -eva-domains cvalue after -eva-precision 0 is overridden (equality enabled)",
+      "expected": "an option set explicitly by the user is never overridden by -eva-precision (already set ... not modified)",
+      "native_checks": [
+        "slevel: present option -eva-slevel set to 10\\..*option -eva-slevel set to 35\\. -> option -eva-slevel set to 10. option -eva-ilevel set to 12. option -eva-plevel set to 20. option -eva-subdivide-non-linear set to 20. option -eva-remove-redunda",
+        "slevel: absent option -eva-slevel already set to 10 -> absent",
+        "domains: present option -eva-domains set to 'cvalue' \\(default value\\)\\..*option -eva-domains set to 'cvalue,equality,gauges,symbolic-locations'\\. -> option -eva-domains set to 'cvalue' (default value). option -eva-split-return set to '' (default value). option -eva-equality-through-calls set to 'none'. optio",
+        "domains: absent option -eva-domains already set -> absent"
+      ],
+      "control_checks": [
+        "slevel_single: present option -eva-slevel already set to 10 \\(not modified\\) -> option -eva-slevel already set to 10 (not modified)",
+        "slevel_other: present option -eva-slevel already set to 12 \\(not modified\\) -> option -eva-slevel already set to 12 (not modified)",
+        "domains_single: present option -eva-domains already set to '@default,cvalue' \\(not modified\\) -> option -eva-domains already set to '@default,cvalue' (not modified)"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_shift_lhs_message_direction",
+      "github_issue": 217,
+      "reproducers": [
+        "live/bug_shift_lhs_message_direction.c"
+      ],
+      "controls": [
+        "live/ctrl_shift_lhs_message_direction.c"
+      ],
+      "commands": [
+        "frama-c live/bug_shift_lhs_message_direction.c -eva -eva-no-show-progress -warn-right-shift-negative"
+      ],
+      "control_commands": [
+        "frama-c live/ctrl_shift_lhs_message_direction.c -eva -eva-no-show-progress"
+      ],
+      "observed": "the alarm on the right shift a >> 1 is titled 'invalid LHS operand for left shift'",
+      "expected": "the message names the right shift",
+      "native_checks": [
+        "rsn: present bug_shift_lhs_message_direction\\.c:13: Warning: invalid LHS operand for left shift\\. assert 0 . a; -> bug_shift_lhs_message_direction.c:13: Warning: invalid LHS operand for left shift. assert 0 \u2264 a;",
+        "rsn: alarms=1 -> alarms=1"
+      ],
+      "control_checks": [
+        "lsn: present ctrl_shift_lhs_message_direction\\.c:11: Warning: invalid LHS operand for left shift\\. assert 0 . a; -> ctrl_shift_lhs_message_direction.c:11: Warning: invalid LHS operand for left shift. assert 0 \u2264 a;"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true
+    }
+  ],
+  "summary": {
+    "live_defects": 8,
+    "live_defects_reproduced": 8,
+    "controls_ok": 8,
+    "github_issues": [
+      198,
+      216,
+      217,
+      218
+    ],
+    "seeded_programs": 48,
+    "seeded_native_eq_soundness_misses": 13,
+    "seeded_model_verified_soundness_misses": 0,
+    "alarmset_probe_lines_agree": "58968/58968",
+    "extracted_ops_exercised": "54/54",
+    "extracted_checks": 111,
+    "mutants_killed": "30/30"
+  },
+  "generated": "2026-12-08T09:36:24Z"
+}

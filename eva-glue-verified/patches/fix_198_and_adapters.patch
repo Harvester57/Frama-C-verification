@@ -1,0 +1,61 @@
+Stage 36 (EvaGlue_core) fix for issue #198 in the Track 1 drop-in adapter.
+
+verified-equality's coop_eval returned Alarmset.none once an equivalent
+expression was evaluated (mirroring upstream equality_domain.ml:229-246).
+The domain product intersects the alarms of every domain
+(domain_product.ml:60), so none erased cvalue's !\dangling and
+\initialized statuses (evaluation.ml:1152) for pointers that became
+indeterminate through free() or the end of a pointed local's scope,
+neither of which writes the pointer and so neither kills the equality.
+
+The fix returns Alarmset.all, neutral for Alarmset.inter, and keeps the
+narrowed value: proved sound for every program, collecting state and
+equality state by eva-glue-verified/rocq (EvaEqualityCoop.eq_coop_fixed_sound,
+NegativeWitnesses.fixed_eq_coop_eval_preserves_alarms).
+
+Apply from the Frama-C-Verification root: git apply eva-glue-verified/patches/fix_198_and_adapters.patch
+Validated offline by eva-glue-verified/patches/validate_patch.sh
+(report: eva-glue-verified/patches/patch_validation_report.json).
+
+diff --git a/dropin-integration/eva_plugins/verified_equality/NOTES.md b/dropin-integration/eva_plugins/verified_equality/NOTES.md
+index 3ca18ce..436b029 100644
+--- a/dropin-integration/eva_plugins/verified_equality/NOTES.md
++++ b/dropin-integration/eva_plugins/verified_equality/NOTES.md
+@@ -52,7 +52,7 @@ Line numbers below refer to `verified_equality.ml` as written with these notes.
+ | Eva-side preconditions of `assume`: pointer comparability (`Cvalue_forward.are_comparable`), volatile accesses, scalar type, singleton cases | native checks kept; the signed-zero fact `not (incompatible_zeros ...)` is computed from cvalue and passed to the core as `no_signed_zero_conflict` (the core decides whether it matters, for float types) | 590-599, 676-690 |
+ | expression translation and constant folding | `Eva_ast.const_fold` (native) before translation, as the native domain; untranslatable expressions -> no equality (sound) | 410-423 |
+ | footprints | `Eva_ast.PreciseDepsOf.zone_of_exp`, `Locations.zone_of_varinfo`, `Locations.enumerate_valid_bits Write`, `Memory_zone.of_bases` (native) | 491-499, 628, 736, 757 |
+-| `coop_eval`: narrowing of the oracle results, `imprecise_origin`, alarms | native code; returns `Alarmset.none` when at least one equivalent was evaluated (native behaviour), `Alarmset.all` and top otherwise (stricter than native when no equivalent has an Eva expression) | 521-548 |
++| `coop_eval`: narrowing of the oracle results, `imprecise_origin`, alarms | native narrowing; returns `Alarmset.all` in every case. The native domain returns `Alarmset.none` once an equivalent is evaluated, which the domain product's `Alarmset.inter` turns into the erasure of cvalue's `!\dangling` / `\initialized` statuses after `free` or the end of a pointed local's scope (issue #198; fix proved in `eva-glue-verified`, theorem `fixed_eq_coop_eval_preserves_alarms`) | 537-561 |
+ | `reduce_further` | uses `Eva_ast.Exp.equal` (OCaml float `=`) only to skip the queried expression itself; skipping an equivalent is sound | 561-571 |
+ | `filter`, `reuse`, `project` (Mem_exec) | `Domain_builder.Complete` defaults (identity, `previous_output`, top), as the native domain | 461 |
+ | `update`, `initialize_variable`, `initialize_variable_using_type`, `backward_location`, `evaluate_predicate`, `reduce_by_predicate`, ACSL extensions, loops | identity / `Complete` defaults, as the native domain (no ACSL predicate is modelled by the core) | 600, 744-745 |
+diff --git a/dropin-integration/eva_plugins/verified_equality/verified_equality.ml b/dropin-integration/eva_plugins/verified_equality/verified_equality.ml
+index 10ec711..5989546 100644
+--- a/dropin-integration/eva_plugins/verified_equality/verified_equality.ml
++++ b/dropin-integration/eva_plugins/verified_equality/verified_equality.ml
+@@ -536,7 +536,14 @@ struct
+ 
+   (* The equivalents of [key] are given by the core; each is evaluated by the
+      oracle through an Eva expression with the same key, and the results are
+-     narrowed, as in the native [coop_eval]. *)
++     narrowed, as in the native [coop_eval].
++     Alarms: [Alarmset.all], not the native [Alarmset.none] (issue #198). The
++     domain product intersects the alarms of every domain, so [none] would
++     erase the [!\dangling] and [\initialized] statuses that cvalue computes
++     for [key]: equalities survive [free] and the end of the scope of a
++     pointed local, which make pointer values indeterminate without writing
++     them. [all] is neutral for the intersection (EvaGlue_core theorem
++     [fixed_eq_coop_eval_preserves_alarms]); the narrowed value is kept. *)
+   let coop_eval oracle state key =
+     match C.api_eqd_find_equivalents key state with
+     | [] -> `Value (Value.top, None), Alarmset.all
+@@ -550,7 +557,7 @@ struct
+         in
+         let v = List.fold_left aux (`Value Value.top) exps in
+         let v = Lattice_bounds.Bottom.map (fun v -> imprecise_origin v, None) v in
+-        v, Alarmset.none
++        v, Alarmset.all
+ 
+   let extract_expr ~oracle _context state expr =
+     let expr = Eva_ast.const_fold expr in

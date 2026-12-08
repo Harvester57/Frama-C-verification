@@ -1,0 +1,3 @@
+(rocq.theory
+ (name EvaGlueVerified)
+ (theories Stdlib Flocq compcert))
