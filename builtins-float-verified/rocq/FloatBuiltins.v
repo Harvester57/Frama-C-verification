@@ -16,12 +16,12 @@ Open Scope Z_scope.
 
     Each transformer here mirrors the upstream one.  Where the upstream
     transformer relies on a property no libm guarantees, the verified one
-    either mirrors it under an explicit premise on the libm argument (the
-    3-point cos/sin evaluation, [cos_sin_shape]; the corner evaluation of pow,
-    [FloatPow.pow_mono_spec]) or keeps the sound fallback of the same upstream
-    function.
-    [sqrt], [fabs], [floor], [ceil], [trunc], [round] reuse the FvalVerified
-    transformers, which are exact (Flocq).  pow is in [FloatPow.v]. *)
+    mirrors it under an explicit premise on the libm argument: the 3-point
+    cos/sin evaluation ([cos_sin_shape]), the corner evaluation of atan2 in
+    binary64 ([atan2_mono_spec]; binary32 keeps the [-pi_up, pi_up] bound) and
+    of pow ([FloatPow.pow_mono_spec]).  fmod ([FloatFmod.v]) needs only the
+    exactness of the libm.  [sqrt], [fabs], [floor], [ceil], [trunc], [round]
+    reuse the FvalVerified transformers, which are exact (Flocq). *)
 
 (** ------------------------------------------------------------------------- *)
 (** Monotone approximation ([approx], float_interval.ml:827-832).              *)

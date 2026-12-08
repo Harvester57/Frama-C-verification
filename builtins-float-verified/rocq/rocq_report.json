@@ -3,7 +3,7 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 52.188,
+  "build_time_seconds": 40.873,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_obj_magic": true,

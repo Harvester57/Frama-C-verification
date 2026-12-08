@@ -470,6 +470,19 @@ def test_precise_pow_and_cos_sin_premises_are_explicit() -> None:
     assert "pow_general" not in pow_v and "pow_general" not in builtins
     for name in ("split_even_cover", "split_odd_cover", "split_even_ends", "split_odd_ends", "nonint_cover"):
         assert f"Theorem {name}" in parity, name
+    # atan2: corner evaluation in binary64 under atan2_mono_spec, fallback in binary32.
+    m = re.search(r"Theorem atan2_sound :(.*?)Proof\.", builtins, re.S)
+    assert m is not None and "precise = true -> atan2_mono_spec at2" in m.group(1)
+    assert "Definition atan2_precise" in api and "Single => false" in api
+    # fmod: upstream positive_fmod, sound under C99 facts only; continuity proved.
+    fmod_v = _strip_coq_comments((ROCQ_DIR / "FloatFmod.v").read_text(encoding="utf-8"))
+    m = re.search(r"Theorem fmod_sound :(.*?)Proof\.", fmod_v, re.S)
+    assert m is not None
+    for premise in ("fmod_neg_spec", "fmod_small_spec", "fmod_exact_spec"):
+        assert premise in m.group(1), premise
+    for name in ("floor_div_ZR", "positive_fmod_sound", "fmod_wf"):
+        assert f"Theorem {name}" in fmod_v, name
+    assert "Definition fmod_continuous" in fmod_v and "mode_ZR" in fmod_v
     # Upstream constants: m_pi (13176796 * 2^-22) and m_pi / 4 in single precision.
     assert "mode_NE 13176796)" in api and "4194304" in api
 
