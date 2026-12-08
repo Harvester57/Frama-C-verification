@@ -2252,44 +2252,47 @@
           "kind": "alarm_added",
           "alarm": "74: \\initialized(p)",
           "in_reference_without_equality": true,
-          "classification": "true positive",
-          "explanation": "cvalue (without equality) emits the same alarm at this statement; the patch restores it"
+          "classification": "precision regression",
+          "explanation": "test_join: p points to exactly one of b/c and *p = x writes it just before; the read is initialized on every concrete path. cvalue only sees a weak update of {b, c} and emits a false alarm, which Alarmset.all restores: precision regression of the fix, not a true positive"
         },
         {
           "kind": "alarm_added",
           "alarm": "78: \\initialized(p)",
           "in_reference_without_equality": true,
-          "classification": "true positive",
-          "explanation": "cvalue (without equality) emits the same alarm at this statement; the patch restores it"
+          "classification": "precision regression",
+          "explanation": "test_join: p points to exactly one of b/c and *p = x writes it just before; the read is initialized on every concrete path. cvalue only sees a weak update of {b, c} and emits a false alarm, which Alarmset.all restores: precision regression of the fix, not a true positive"
         },
         {
           "kind": "alarm_added",
           "alarm": "97: \\initialized(p)",
           "in_reference_without_equality": true,
-          "classification": "true positive",
-          "explanation": "cvalue (without equality) emits the same alarm at this statement; the patch restores it"
+          "classification": "precision regression",
+          "explanation": "test_join: p points to exactly one of b/c and *p = x writes it just before; the read is initialized on every concrete path. cvalue only sees a weak update of {b, c} and emits a false alarm, which Alarmset.all restores: precision regression of the fix, not a true positive"
         },
         {
           "kind": "status_added",
           "status": "74|initialization|\\initialized(p)|Unknown",
-          "classification": "true positive",
-          "explanation": "status row of a restored cvalue alarm"
+          "classification": "precision regression",
+          "status_of_added_alarm": true,
+          "explanation": "property status of the added alarm at the same line"
         },
         {
           "kind": "status_added",
           "status": "78|initialization|\\initialized(p)|Unknown",
-          "classification": "true positive",
-          "explanation": "status row of a restored cvalue alarm"
+          "classification": "precision regression",
+          "status_of_added_alarm": true,
+          "explanation": "property status of the added alarm at the same line"
         },
         {
           "kind": "status_added",
           "status": "97|initialization|\\initialized(p)|Unknown",
-          "classification": "true positive",
-          "explanation": "status row of a restored cvalue alarm"
+          "classification": "precision regression",
+          "status_of_added_alarm": true,
+          "explanation": "property status of the added alarm at the same line"
         }
       ],
-      "true_positives": 3,
-      "precision_regressions": 0,
+      "true_positives": 0,
+      "precision_regressions": 3,
       "unexpected": 0
     },
     "value/octagons-pointers-intermediate.c#1": {
@@ -3383,7 +3386,7 @@
     },
     "regressions": 0,
     "regression_list": [],
-    "precision_regressions": 0,
+    "precision_regressions": 3,
     "unified_run": true,
     "status": "passed"
   }

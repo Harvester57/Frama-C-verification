@@ -426,7 +426,17 @@ def test_patch_and_validation_report() -> None:
     assert rep["patch"]["applies_cleanly"] is True
     s = rep["summary"]
     assert s["status"] == "passed" and s["issue_198_fixed"] is True
-    assert s["regressions"] == 0 and s["precision_regressions"] == 0 and s["unified_run"] is True
+    assert s["regressions"] == 0 and s["unified_run"] is True
+    # The Alarmset.all fix restores 3 cvalue false alarms on upstream equality.c
+    # (weak-update reads that native equality legitimately proves initialized).
+    assert s["precision_regressions"] == 3
+    eq = rep["upstream_equality_tests"]["value/equality.c#1"]
+    assert eq["precision_regressions"] == 3 and eq["true_positives"] == 0 and eq["unexpected"] == 0
+    added = sorted(d["alarm"] for d in eq["differences"] if d["kind"] == "alarm_added")
+    assert added == ["74: \\initialized(p)", "78: \\initialized(p)", "97: \\initialized(p)"]
+    assert all(d["classification"] == "precision regression" for d in eq["differences"])
+    others = [t for name, t in rep["upstream_equality_tests"].items() if name != "value/equality.c#1"]
+    assert all(t["precision_regressions"] == 0 and t["unexpected"] == 0 for t in others)
     assert rep["track1"]["cases"] == rep["track1"]["baseline_pass"] == rep["track1"]["patched_pass"] == 54
     assert rep["unified"]["cases"] == rep["unified"]["patched_pass"] == 73
     assert rep["unified"]["baseline_pass"] == 72

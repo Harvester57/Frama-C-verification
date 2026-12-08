@@ -23,7 +23,7 @@ The proofs show the following for issue [#198](https://github.com/Harvester57/Fr
 | Extraction | `extracted/eva_glue_core_rocq.{ml,mli}`, byte-identical to a fresh extraction; 0 `Obj.magic` / `assert false` / `==` / mutable state; 54 `api_*` operations (48 verified + 6 `_upstream`) |
 | Shim | `zarith_shim.ml` byte-identical to `fval-verified` (floats are not extracted) |
 | `diff/run_diff.sh` | 5/5 parts passed (below) |
-| `patches/validate_patch.sh` | patch applies cleanly; Track 1 54/54, unified 73/73 (baseline 72/73); 0 regressions |
+| `patches/validate_patch.sh` | patch applies cleanly; Track 1 54/54, unified 73/73 (baseline 72/73); 0 regressions; 3 precision regressions on upstream `equality.c` (below) |
 
 Differential suite ([diff_report.json](./diff/diff_report.json)), run offline on `framac-dropin-src:local`:
 
@@ -41,10 +41,13 @@ Differential suite ([diff_report.json](./diff/diff_report.json)), run offline on
   | patched `cvalue,verified-equality` drop-in | 0 |
   | `-eva-precision 0..4` on that corpus | 0 |
 
+  The extracted upstream model (`api_read_alarms_upstream`) predicts 18 suppressions. The 13 native misses are all among them, and the model agrees with native `cvalue,equality` on 43/48 programs. In the 5 other programs (`prog00`, `08`, `20`, `37`, `38`) the model predicts a suppression and native Eva still reports the alarm: the model reduces the equality domain to pairwise copy equalities, and native Eva drops some of those classes that the model keeps. The model is therefore conservative in the direction of the bug. It does not claim that native Eva misses every alarm it predicts.
+
 - **Part D (live probe):**
   - The real `Eva__Alarmset` agrees with the extracted model on 58,968 / 58,968 outputs over 19,600 alarm-set pairs.
   - Kernel `-warn-*` defaults and the `-eva-precision` 0..11 table agree.
   - 19/19 structural source signatures pin the modelled upstream lines.
+  - Scope: only `Alarmset`, the kernel warning defaults and the precision table are executed live against the model. The emission formulas, the domain product and `coop_eval` are pinned by the source signatures and exercised end to end through Parts B and C. They are not probed function by function.
 - **Part E (extracted replay):** 54/54 `api_*` exercised, 111 checks, 30/30 mutants killed.
 
 ## File Index
@@ -80,6 +83,8 @@ Differential suite ([diff_report.json](./diff/diff_report.json)), run offline on
 | `bug_shift_lhs_message_direction` | [#217](https://github.com/Harvester57/Frama-C-verification/issues/217) | `alarmset.ml:296-297` | `a >> 1` with `-warn-right-shift-negative`: "invalid LHS operand for left shift" | `refute_buggy_shift_lhs_message_direction` |
 | `bug_help_unknown_option` | [#218](https://github.com/Harvester57/Frama-C-verification/issues/218) | `parameters.ml:210-211` | help refers to the unknown option `-eva-equality-call` | `refute_buggy_help_unknown_option` |
 
+`refute_buggy_precision_enables_equality` is stated on the witness-1 program of `EvaEqualityCoop.v` with the domain set that `-eva-precision 2` selects. The model has no state partitioning (`slevel`) or other precision options. The live witness is `diff/live/bug_precision3.c`.
+
 Design witnesses, proved on the model but not shown reachable live:
 
 - `eq_coop_compound_atom`: `inter Fwd none` on compound atoms.
@@ -102,7 +107,11 @@ Under `cvalue,verified-equality` and under the full 4-domain stack:
 
 - The three main #198 witnesses go from 0 to 1 alarm. The alarm on the equal pointer `p` is not re-emitted: after the first alarm the state is reduced, and the equality carries the reduction to `p`. This is sound, because the second alarm sits on the same UB path. Two independent pairs give 2 alarms, as cvalue does.
 - The other variants and the silent-Bottom program go from 0 to 1, matching cvalue.
-- `plugins/eva/tests/value/equality.c` gains 3 `\initialized` alarms that cvalue alone also emits, so they are true positives.
+- `plugins/eva/tests/value/equality.c` gains 3 `\initialized(p)` alarms, at lines 74, 78 and 97 of `test_join`. They are **precision regressions** of the fix, not true positives:
+  - `p` points to exactly one of `b` / `c`, and `*p = x` writes it just before each read, so every read is initialized on every concrete path.
+  - cvalue alone only sees a weak update of `{b, c}` and emits these 3 false alarms. Native equality legitimately proves them through `*p == x`.
+  - `Alarmset.all` drops that proof, together with the unsound `Dangling` suppression. The validator records them by hand in `REVIEWED_FALSE_ALARMS` (`validate_patch.py`), and the report shows `precision_regressions: 3`.
+  - The fix trades this precision for soundness. A finer fix could return, instead of `all`, the `Dangling` / `Uninitialized` statuses that the oracle computes for an equivalent lvalue of the class. It is neither implemented nor proved in this stage: `fixed_eq_coop_eval_preserves_alarms` covers only `Alarmset.all`.
 
 ## Reproducing Offline
 

@@ -35,6 +35,9 @@ There are zero `Admitted` and zero custom axioms. `Variable` and `Hypothesis` ap
   - **cvalue:** modelled as exact on that set. This is the most favourable sound oracle, so the refutations do not depend on cvalue imprecision.
   - **Equality domain:** reduced to pairwise equalities between variables, with the upstream transfer behaviour. Copies add an equality, writes kill, scope end kills the dying variable, and `free` does nothing.
   - **`coop_eval`:** only its alarm component is modelled. The narrowed value is not, and the fix keeps it unchanged.
+  - **Precision:** the model proves the fix sound, not precise. Returning `all` also drops the legitimate `Uninitialized` proofs of the equality domain: upstream `equality.c` gains 3 false `\initialized(p)` alarms, recorded as precision regressions in the patch validation report.
+  - **Upstream model and native Eva:** the pairwise-copy model over-approximates the classes that native Eva keeps. On the Part C corpus it predicts 18 suppressions; native shows 13, all among them (43/48 programs agree). The refutations stand on their witness programs, which are all confirmed live.
+  - **`-eva-precision`:** `refute_buggy_precision_enables_equality` is stated on the witness-1 program with the domain set of `-eva-precision 2`. The model has no state partitioning (`slevel`) or other tuning options.
 - **CompCert bridge.**
   - CompCert does not model indeterminate pointer values, so copying a dangling pointer is defined there.
   - The bridge shows instead that every *use* of the freed block is undefined: loads fail, `Cop.sem_cmp` returns `None`, and `exec_stmt` has no execution. It also shows that `Mem.free_list` at function exit invalidates locals in the same way.
@@ -57,6 +60,7 @@ There are zero `Admitted` and zero custom axioms. `Variable` and `Hypothesis` ap
 
 ## 5. Differential Campaign and Patch Trust Assumptions
 
+- **Live probe scope.** Diff Part D executes only `Eva__Alarmset`, the kernel warning defaults and the `-eva-precision` table against the extracted model. The emission formulas, the domain product and `coop_eval` are trusted to match the source through structural signatures, and are exercised end to end in Parts B and C.
 - **Live runs.** They use `framac-dropin-src:local` (Frama-C `35.0~~dev (Bromine)`, git `438c6df4c2`) in `--network=none` containers. Alarm counts are the number of `[eva:alarm]` log lines, cross-checked against Eva's own summary line.
 - **Ground truth.** C99 ground truth for copying or comparing a dangling pointer is the standard text (C99 6.2.4p2, 7.20.3.2), because sanitizers do not flag those uses. The use-after-free and use-after-scope dereference variants are checked with ASan / UBSan.
 - **Patch validation.** The fix patch ([fix_198_and_adapters.patch](./patches/fix_198_and_adapters.patch)) is validated against the Track 1, engine and Track 2 cases of `../dropin-integration/`, run through the unified harness of the `feat/unified-dropin` branch. The patch only changes `verified_equality.ml` and its `NOTES.md`. It does not touch `verified_taint.ml`, so the engine overlay patch still applies.

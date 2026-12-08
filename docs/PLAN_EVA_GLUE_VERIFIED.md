@@ -76,7 +76,11 @@ Design witnesses, not shown live:
 - `eq_coop_compound_atom`
 - `hull_zero_test`: candidate N3 of the adapter audit; the live probe showed no difference.
 
-Alarm classes checked live and not affected by `coop_eval`: `\initialized`, signed overflow, division by zero, shifts, non-finite floats, pointer comparison and subtraction, `realloc`, frees in callees or through function pointers, and `-eva-equality-through-calls` modes.
+Alarm classes checked live with no soundness loss from `coop_eval`: `\initialized`, signed overflow, division by zero, shifts, non-finite floats, pointer comparison and subtraction, `realloc`, frees in callees or through function pointers, and `-eva-equality-through-calls` modes. On UB witnesses of these classes, cvalue and `cvalue,equality` report the same alarms.
+
+`coop_eval` does remove `\initialized` alarms, but only legitimately: on the upstream test `equality.c` (`test_join`, lines 74, 78, 97), native equality proves 3 reads initialized that cvalue alone flags after a weak update. The `Alarmset.all` fix restores those 3 false alarms (section 6).
+
+`refute_buggy_precision_enables_equality` is stated on the witness-1 program with the domain set of `-eva-precision 2`. The model has no state partitioning. The live witness is `bug_precision3.c`.
 
 A `realloc` variant of the symbolic-locations issue #59 was recorded on #59.
 
@@ -113,13 +117,14 @@ A `realloc` variant of the symbolic-locations issue #59 was recorded on #59.
   - 0 `Admitted`, 0 custom axioms.
 - `run_diff.sh` passes 5/5 parts:
   - 8/8 live defects reproduced, 8/8 controls OK;
-  - Part C: 13 soundness misses for native `cvalue,equality`, 0 for the verified model and 0 for the patched drop-in;
-  - Part D: 58,968 / 58,968 lines agree;
+  - Part C: 13 soundness misses for native `cvalue,equality`, 0 for the verified model and 0 for the patched drop-in. The extracted upstream model agrees with native `cvalue,equality` on 43/48 programs. It predicts 18 suppressions, which include all 13 native misses. In the 5 other programs native Eva keeps the alarm, because it drops equality classes that the pairwise-copy model keeps;
+  - Part D: 58,968 / 58,968 lines agree. Only `Alarmset`, the warning defaults and the precision table are probed live; the emission formulas and `coop_eval` are pinned by structural signatures;
   - Part E: 30/30 mutants killed.
 - Patch validation passes:
   - Track 1 54/54;
   - unified 73/73, against a 72/73 baseline;
-  - 0 regressions; `equality.c` gains 3 true-positive `\initialized` alarms.
+  - 0 regressions;
+  - 3 precision regressions: `equality.c` gains 3 `\initialized(p)` false alarms (lines 74, 78, 97), which native equality legitimately proved. A finer fix that transfers the statuses of an equivalent lvalue instead of returning `all` is left open; it is neither implemented nor proved.
 
 **Deviations from the original plan:**
 

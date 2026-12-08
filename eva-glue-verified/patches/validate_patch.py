@@ -345,12 +345,29 @@ def _status_key(s: Dict[str, str]) -> str:
     return "%s|%s|%s|%s" % (s["line"], s["kind"], s["property"], s["status"])
 
 
-def classify_diff(base: Dict[str, Any], pat: Dict[str, Any], ref: Dict[str, Any]) -> Dict[str, Any]:
+# Restored alarms reviewed by hand against the upstream test source and found
+# to be false alarms: the read is concretely initialized, so native equality
+# proved it legitimately and the Alarmset.all fix loses that precision.
+REVIEWED_FALSE_ALARMS: Dict[Tuple[str, str], str] = {
+    (test, line): (
+        "test_join: p points to exactly one of b/c and *p = x writes it just before; the read is "
+        "initialized on every concrete path. cvalue only sees a weak update of {b, c} and emits a "
+        "false alarm, which Alarmset.all restores: precision regression of the fix, not a true positive"
+    )
+    for test in ("value/equality.c#1",)
+    for line in ("74", "78", "97")
+}
+
+
+def classify_diff(
+    base: Dict[str, Any], pat: Dict[str, Any], ref: Dict[str, Any], test: str = ""
+) -> Dict[str, Any]:
     b, p, r = set(base["alarm_set"]), set(pat["alarm_set"]), set(ref["alarm_set"])
     items = []
     for a in sorted(p - b):
         pred = a.split(": ", 1)[1]
-        tp = ("\\dangling" in pred or "\\initialized" in pred) and a in r
+        reviewed = REVIEWED_FALSE_ALARMS.get((test, a.split(":", 1)[0]))
+        tp = reviewed is None and ("\\dangling" in pred or "\\initialized" in pred) and a in r
         items.append(
             {
                 "kind": "alarm_added",
@@ -360,6 +377,8 @@ def classify_diff(base: Dict[str, Any], pat: Dict[str, Any], ref: Dict[str, Any]
                 "explanation": (
                     "cvalue (without equality) emits the same alarm at this statement; the patch restores it"
                     if tp
+                    else reviewed
+                    if reviewed is not None
                     else (
                         "alarm also emitted without equality, but it is not a \\dangling/\\initialized alarm"
                         if a in r
@@ -377,23 +396,27 @@ def classify_diff(base: Dict[str, Any], pat: Dict[str, Any], ref: Dict[str, Any]
                 "explanation": "the patch only widens the alarm set of coop_eval; a removed alarm needs review",
             }
         )
-    tp_lines = {it["alarm"].split(":", 1)[0] for it in items if it["classification"] == "true positive"}
+    # status rows of an added alarm are that alarm's property status: they take
+    # its classification and are counted once, through the alarm_added item
+    added = {
+        (it["alarm"].split(":", 1)[0], it["alarm"].split(": ", 1)[1]): it["classification"]
+        for it in items
+        if it["kind"] == "alarm_added"
+    }
     sb = {_status_key(s) for s in base.get("statuses", [])}
     sp = {_status_key(s) for s in pat.get("statuses", [])}
     for k in sorted(sp ^ sb):
-        line, kind = k.split("|")[0], k.split("|")[1]
-        if kind == "Alarm" or "alarm" in kind.lower():
-            # status rows of alarm properties are the alarms themselves
-            if line in tp_lines:
-                continue
+        line, prop = k.split("|")[0], k.split("|")[2]
+        of_alarm = added.get((line, prop)) if k in sp else None
         items.append(
             {
                 "kind": "status_added" if k in sp else "status_removed",
                 "status": k,
-                "classification": "true positive" if line in tp_lines else "precision regression",
+                "classification": of_alarm if of_alarm is not None else "precision regression",
+                "status_of_added_alarm": of_alarm is not None,
                 "explanation": (
-                    "status row of a restored cvalue alarm"
-                    if line in tp_lines
+                    "property status of the added alarm at the same line"
+                    if of_alarm is not None
                     else "property status differs between baseline and patched"
                 ),
             }
@@ -419,7 +442,11 @@ def classify_diff(base: Dict[str, Any], pat: Dict[str, Any], ref: Dict[str, Any]
     return {
         "differences": items,
         "true_positives": sum(1 for i in items if i["classification"] == "true positive" and i["kind"] == "alarm_added"),
-        "precision_regressions": sum(1 for i in items if i["classification"] == "precision regression"),
+        "precision_regressions": sum(
+            1
+            for i in items
+            if i["classification"] == "precision regression" and not i.get("status_of_added_alarm", False)
+        ),
         "unexpected": sum(1 for i in items if i["classification"] == "unexpected"),
     }
 
@@ -669,7 +696,9 @@ def cmd_assemble(ns: argparse.Namespace) -> int:
     ut: Dict[str, Any] = {}
     for test, ent in sorted(upt.items()):
         runs = ent["runs"]
-        diff = classify_diff(runs["verified_equality_baseline"], runs["verified_equality_patched"], runs["reference_no_equality"])
+        diff = classify_diff(
+            runs["verified_equality_baseline"], runs["verified_equality_patched"], runs["reference_no_equality"], test
+        )
         precision_regressions += diff["precision_regressions"]
         if diff["unexpected"]:
             regressions.append("upstream:%s (alarm removed)" % test)
