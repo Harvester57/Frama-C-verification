@@ -49,6 +49,7 @@ docker build -f wp-vc-verified/docker/Dockerfile.rocq -t wp-vc-rocq:local wp-vc-
 docker build -f wp-region-why3-verified/docker/Dockerfile.rocq -t wp-region-why3-rocq:local wp-region-why3-verified/docker
 docker build -f acsl-typing-verified/docker/Dockerfile.rocq -t acsl-typing-rocq:local acsl-typing-verified/docker
 docker build -f cil-transform-verified/docker/Dockerfile.rocq -t cil-transform-rocq:local cil-transform-verified/docker
+docker build -f wp-backend-verified/docker/Dockerfile.rocq -t wp-backend-rocq:local wp-backend-verified/docker
 docker build -f from-pdg-slicing-verified/docker/Dockerfile.rocq -t from-pdg-slicing-rocq:local from-pdg-slicing-verified/docker
 docker build -f eacsl-ext-verified/docker/Dockerfile.rocq -t eacsl-ext-rocq:local eacsl-ext-verified
 ```

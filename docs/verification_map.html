@@ -568,18 +568,18 @@
   <script>
     /* === BEGIN SYNCED DATA (keep aligned with README.md on every merge) === */
     const SUMMARY = {
-      upstreamRef: "Frama-C 35.0~~dev (438c6df4c2) · Track B Rocq 9.2 + CompCert 3.18 · 43 Stages Merged",
-      subtitle: "Measured against upstream Frama-C source LoC after merging Stages 39-41, Stage 43 (FromPdgSlicing), Stage 44 (EacslExt), and Drop-In v3. Click any module to inspect verified stages, defects, and remaining work.",
-      stages: 43,
-      stageSplit: "32 Eva · 3 WP · 2 E-ACSL · 2 CIL · 1 RTE · 2 Kernel · 1 Dep/Slicing",
-      statements: 11996,
-      ops: 2719,
-      defects: 338,
-      soundnessDefects: 251,
-      defectSplit: "58 crash/UB · 5 hangs · 21 precision · 3 valid C99 rejected",
+      upstreamRef: "Frama-C 35.0~~dev (438c6df4c2) · Track B Rocq 9.2 + CompCert 3.18 · 44 Stages Merged",
+      subtitle: "Measured against upstream Frama-C source LoC after merging Stages 39-44 (incl. Stage 42 WpBackend_core) and Drop-In v3. Click any module to inspect verified stages, defects, and remaining work.",
+      stages: 44,
+      stageSplit: "32 Eva · 4 WP · 2 E-ACSL · 2 CIL · 1 RTE · 2 Kernel · 1 Dep/Slicing",
+      statements: 12277,
+      ops: 2766,
+      defects: 350,
+      soundnessDefects: 258,
+      defectSplit: "62 crash/UB · 5 hangs · 22 precision · 3 valid C99 rejected",
       liveCores: 21,
       liveFixesSummary: "77 live issues fixed (34 Eva + 14 kernel + 29 Non-Eva; 1,040/1,071 tests identical)",
-      liveNote: "Unified v3 merged on main (44 disjoint files, 8 Eva plugins) · 22 standalone prototypes",
+      liveNote: "Unified v3 merged on main (44 disjoint files, 8 Eva plugins) · 23 standalone prototypes",
       roadmapBadge: "4 of 6 core pillars at 100%"
     };
 
@@ -617,27 +617,28 @@
         name: "WP + Qed + Region",
         subtitle: "plugins/wp + src/lib/qed + plugins/region",
         totalLoc: 75327,
-        coreLoc: 57874,
+        coreLoc: 64327,
         liveLoc: 15128,
-        modelLoc: 42746,
+        modelLoc: 49199,
         remCoreLoc: 0,
-        infraLoc: 17453,
-        stagesCount: 3,
-        statements: 829,
-        ops: 268,
-        defects: 54,
-        dropinSummary: "100% of soundness-critical WP surface verified across 3 stages (WpQed_core, WpVc_core, WpRegionWhy3_core); all 3 cores wired live in Unified v3 non_eva_patch fixing #162/#164, #165, #221, #231-#233, #235, #282 (236/237 upstream WP tests identical + 1 soundness fix, 0 regressions).",
+        infraLoc: 11000,
+        stagesCount: 4,
+        statements: 1110,
+        ops: 315,
+        defects: 66,
+        dropinSummary: "100% of soundness-critical WP surface verified across 4 stages (WpQed_core, WpVc_core, WpRegionWhy3_core, WpBackend_core); 3 cores wired live in Unified v3 non_eva_patch fixing #162/#164, #165, #221, #231-#233, #235, #282 (236/237 upstream WP tests identical + 1 soundness fix, 0 regressions).",
         submodules: [
           { name: "Qed + WP Arith, Bitwise, Float & Memory Models (Stage 32 WpQed_core)", loc: 18365, status: "model", note: "lib/qed (8,431) + 13 wp/src modules (9,314) + cfloat.mlw — 26 live defects (#154-#179)" },
           { name: "WP VC Generator & Logic Compiler (Stage 38 WpVc_core)", loc: 19380, status: "model", note: "cfgWP, cfgCalculus, cfgAnnot, LogicCompiler, LogicAssigns, Conditions, Letify, Cleaning, Filtering, normAtLabels — 12 live defects incl. #219, #221, #227, #228" },
           { name: "WP Interactive Tacticals (Stage 38 WpVc_core)", loc: 5001, status: "model", note: "TacOverflow (#229 filed upstream), TacCongruence (#230), TacCompute (#231), TacSplit (#232), WpTac CNF (#233), TacHavoc (#234), TacLemma (#235)" },
           { name: "WP Region Analysis & Secondary Memory Models (Stage 39 WpRegionWhy3_core)", loc: 7997, status: "model", note: "plugins/region (4,157) + MemRegion, RegionAnalysis, MemEmpty, MemZeroAlias, MemVal, Layout, Footprint — #283-#291 (incl. Region &s.a separation, MemVal may->must)" },
           { name: "WP Share Why3 Axiom Theories (Stage 39 WpRegionWhy3_core)", loc: 7131, status: "model", note: "All 11 remaining .mlw files (149 axioms audited: cbits, cdiv, cint, cmath, memaddr, memory, membytes_le/be #282, sequence, vlist, vset)" },
-          { name: "Provers, ProofSession, Scripts & UI", loc: 17453, status: "infra", note: "ProverWhy3, ProofSession, ProofScript, Strategy, Cache, Stats, API" }
+          { name: "WP Backend Export, Proof Pipeline, Nested Tacticals & CFG (Stage 42 WpBackend_core)", loc: 6453, status: "model", note: "ProofScript/Conditions nested steps (#299), TacSplit forall/if (#300), LogicUsage overloads (#301), Qed.Symbol.use scopes (#302), ExportWhy3 triggers (#303-#304), Cfloat real hex literals (#305), multi-behavior status (#306), ProofSession JSON (#307), asm goto / goto-cycle / ctor CFG (#308-#310)" },
+          { name: "Prover Drivers, Strategy, Stats, Server & UI", loc: 11000, status: "infra", note: "ProverWhy3 driver glue, Strategy, Stats, GUI/server API" }
         ],
         nextActions: [
-          "Core complete! Candidate for live WP patches (cfloat.mlw, membytes.mlw, tacticals, MemRegion)",
-          "Package 54 WP/Region/Why3 defects cleanly into cohesive upstream reports"
+          "Core complete! Extend live WP drop-in patches to Stage 42 backend defects (#299-#310)",
+          "Package 66 WP/Region/Why3/Backend defects cleanly into cohesive upstream reports"
         ]
       },
       {
@@ -795,7 +796,7 @@
         module: "From/PDG/Slicing, E-ACSL, KernelSpec, WP Memory/Region, Eva Engine",
         loc: 0,
         impact: "Production Impact",
-        files: "dropin-integration/ (21 of 43 cores live in Unified v3; 77 live issues fixed, 0 regressions across 1,071 upstream tests)",
+        files: "dropin-integration/ (21 of 44 cores live in Unified v3; 77 live issues fixed, 0 regressions across 1,071 upstream tests)",
         why: "Unified v3 wired 21 cores across Eva, Kernel memory, RTE, ACSL, CIL, and WP/Why3. Future drop-in work can extend live coverage to From/PDG/Slicing/Scope, E-ACSL, KernelSpec, remaining WP memory/region models, and package confirmed defects upstream."
       }
     ];

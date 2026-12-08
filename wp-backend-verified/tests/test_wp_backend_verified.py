@@ -386,12 +386,7 @@ def test_extract_print_assumptions_cover_every_theorem() -> None:
     extract = _rocq_source("Extract.v")
     printed = re.findall(r"^\s*Print Assumptions\s+([A-Za-z0-9_.']+)\s*\.", extract, re.M)
     assert len(printed) == len(set(printed))
-    expected = {
-        f"{v[:-2]}.{t}"
-        for v in V_FILES
-        if v != "Extract.v"
-        for t in (_theorems(v) + _lemmas(v))
-    }
+    expected = {f"{v[:-2]}.{t}" for v in V_FILES if v != "Extract.v" for t in (_theorems(v) + _lemmas(v))}
     assert len(printed) == len(expected) == _rocq_report()["assumptions_checked"]
     assert set(printed) == expected
 
