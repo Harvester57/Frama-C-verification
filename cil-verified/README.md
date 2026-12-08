@@ -21,7 +21,7 @@ Modeled subsystems (upstream paths under `src/kernel/`):
 | Rocq sources | 9 files, 3,544 lines (largest: [`./rocq/CilTypes.v`](./rocq/CilTypes.v), 668) |
 | Extracted OCaml | [`./rocq/extracted/cil_core_rocq.ml`](./rocq/extracted/cil_core_rocq.ml) (4,080 lines) and `.mli` (1,218 lines); 47 `api_*` operations (36 verified + 11 `_upstream`) |
 | Differential campaign ([`./diff/run_diff.sh`](./diff/run_diff.sh)) | 5/5 parts passed, offline, [`./diff/diff_report.json`](./diff/diff_report.json) |
-| Live defects | 12 confirmed, issues #199 to #210 |
+| Live defects | 12 confirmed, issues #199 to #210; 1 API-level defect, issue #211 |
 
 Differential parts:
 
@@ -67,7 +67,7 @@ Every defect has a live reproducer and control (Part B), a structural signature 
 | [#209](https://github.com/Harvester57/Frama-C-verification/issues/209) | `bug_packed_zero_width_bitfield_layout` | Soundness | `cil.ml:3244-3248,3352-3376` | `packed` structs with zero-width or byte-spanning bit-fields: sizes and offsets differ from gcc and clang |
 | [#210](https://github.com/Harvester57/Frama-C-verification/issues/210) | `bug_constfold_logical_unnormalized` | Soundness | `cil.ml:2443-2466,3741-3749,3940-3949` | `-keep-logical-operators -constfold`: `((y * 0 + 5) && 7) & 3` evaluates to `3`, not `1` |
 
-Found but not filed (API level only): the faithful model of `Cil.constFold` (checked against the live function by Part D) also truncates casts to `_Bool` instead of normalizing them to `0` / `1`, and returns an operand of `&&` / `||` (as in #210). The C front end normalizes `_Bool` casts and, without `-keep-logical-operators`, expands `&&` / `||` into control flow, so no C program reaches these differences (Part E counts 31 such seeded constants; Part C sees no live mismatch from them).
+API-level defect ([#211](https://github.com/Harvester57/Frama-C-verification/issues/211), labels `bug`, `soundness`, `upstream-pending`): `Cil.constFold` folds a cast of an integer constant to `_Bool` by 8-bit truncation (`(int)(_Bool)256` folds to `0`; C99 gives `1`), at `cil.ml:3737-3750` and `2443-2466`. The C front end normalizes `_Bool` casts before folding and, without `-keep-logical-operators`, expands `&&` / `||` into control flow, so no C program reaches it or the operand-returning `&&` / `||` of #210 in default mode. It has no `WITNESS` entry (gate 6 requires a live C reproducer); the specification is `CilTypes.bool_conv_int_spec`, and the upstream rule is `CilConstFold.kint_up`. In Part E, the verified and upstream folders give different values on 31 seeded constant expressions; every one of them contains a `_Bool` cast or `&&` / `||`, and live Frama-C agrees with gcc on all of them.
 
 ## Reproducing Offline
 

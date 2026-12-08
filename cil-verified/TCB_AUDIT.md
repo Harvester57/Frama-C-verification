@@ -11,7 +11,7 @@ Scope: [`./rocq/`](./rocq/) (Rocq development, extraction) and [`./diff/`](./dif
 
 - Gate 1 rejects `Admitted`, `Axiom`, `Parameter`, `Conjecture`, `Variable`, `Hypothesis`, `Context` and `Abort` in comment-stripped sources; 0 found.
 - Gate 3 prints the assumptions of all 113 Theorems ([`./rocq/Extract.v`](./rocq/Extract.v)) and accepts three classes only: 86 closed under the global context; 24 depending on the four Stdlib.Reals axioms (`ClassicalDedekindReals.sig_forall_dec`, `ClassicalDedekindReals.sig_not_dec`, `FunctionalExtensionality.functional_extensionality_dep`, `Classical_Prop.classic`), reached through Flocq's real-number specifications of `Floats`; 3 depending on these plus CompCert's `Events.external_functions_sem` and `Events.inline_assembly_sem`, all `ClightBigstep` examples of the bridge. Unexpected axioms: none.
-- Per-file ceilings: `CilTypes`, `CilConstFold`, `CilLayout`, `CilInit` and `CilApi` are closed; `CilFloatFold` and `NegativeWitnesses` (its float witnesses) may use the Reals axioms; only `CilCompCertBridge` may use the `Events` parameters. The 52 Lemmas are not printed; every Theorem depending on them is.
+- Per-file ceilings: `CilTypes`, `CilConstFold`, `CilLayout` and `CilInit` are closed; `CilFloatFold`, `CilApi` (whose three Theorems are closed) and `NegativeWitnesses` (its float witnesses) may use the Reals axioms; only `CilCompCertBridge` may use the `Events` parameters. The 52 Lemmas are not printed; every Theorem depending on them is.
 
 ## 3. Scope and Modeling Caveats
 
@@ -21,7 +21,7 @@ Scope: [`./rocq/`](./rocq/) (Rocq development, extraction) and [`./diff/`](./dif
 - The layout model covers the System V gcc rules of the `gcc_x86_64` and `gcc_x86_32` machdeps. MSVC layouts, `__attribute__((aligned))` on bit-fields and flexible array members are not modeled.
 - Frama-C 35 replaced `alignOf_int` by `Cil.bytesAlignOf`; Part D probes the latter.
 - The upstream models (`*_upstream`) are faithful to the observed upstream behavior; Part D checks them against live `Cil` functions on 12,754 cases on both machdeps (all agree). Upstream `need_cast` elides a cast only between equal types; the verified `need_cast` also elides value-preserving widenings (`cast_elision_sound`), which accounts for 48 of the Part D differences per machdep.
-- Scope of the folding defects: #199, #200, #203 and #204 need `-constfold`; #210 needs `-keep-logical-operators -constfold`; #201, #202 and #205 to #209 occur in every mode. The `_Bool` cast truncation and the unnormalized `&&` / `||` of `Cil.constFold` are reachable through the OCaml API only (the C front end normalizes them) and are documented but not filed.
+- Scope of the folding defects: #199, #200, #203 and #204 need `-constfold`; #210 needs `-keep-logical-operators -constfold`; #201, #202 and #205 to #209 occur in every mode. The `_Bool` cast truncation of `Cil.constFold` (#211) and its unnormalized `&&` / `||` in default mode are reachable through the OCaml API only (the C front end normalizes them); #211 has no `WITNESS` entry because gate 6 requires a live C reproducer.
 - Not modeled: floating-point arithmetic folding beyond conversions and literals, `long double`, complex types, pointer arithmetic in constant expressions, string-literal initializers, compound literals, GNU extensions other than `packed` and `aligned`.
 
 ## 4. Extraction and OCaml Runtime

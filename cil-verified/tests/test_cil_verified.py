@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -11,6 +12,7 @@ import subprocess
 import sys
 import uuid
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 import pytest
@@ -365,26 +367,28 @@ def test_live_reproducer_headers() -> None:
         assert f.read_text(encoding="utf-8").startswith("/* Evidence for bug_"), f
 
 
-def test_oracle_is_regenerated_from_generator() -> None:
-    sys.path.insert(0, str(DIFF_DIR))
+def _load_diff_module(name: str) -> ModuleType:
+    spec = importlib.util.spec_from_file_location(name, DIFF_DIR / f"{name}.py")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
     try:
-        import gen_c99_oracle  # noqa: PLC0415
+        spec.loader.exec_module(module)
+    except BaseException:
+        sys.modules.pop(name, None)
+        raise
+    return module
 
-        text = gen_c99_oracle.gen()
-    finally:
-        sys.path.remove(str(DIFF_DIR))
-    assert text == (DIFF_DIR / "c99_cil_oracle.c").read_text(encoding="utf-8")
+
+def test_oracle_is_regenerated_from_generator() -> None:
+    gen = _load_diff_module("gen_c99_oracle")
+    assert gen.gen() == (DIFF_DIR / "c99_cil_oracle.c").read_text(encoding="utf-8")
 
 
 def test_seeded_programs_are_deterministic() -> None:
-    sys.path.insert(0, str(DIFF_DIR))
-    try:
-        import seeded_programs  # noqa: PLC0415
-
-        first = seeded_programs.generate_programs(42, 48)
-        second = seeded_programs.generate_programs(42, 48)
-    finally:
-        sys.path.remove(str(DIFF_DIR))
+    seeded = _load_diff_module("seeded_programs")
+    first = seeded.generate_programs(42, 48)
+    second = seeded.generate_programs(42, 48)
     assert len(first) == 48
     assert [p.source for p in first] == [p.source for p in second]
     assert sum(len(p.truth) for p in first) > 1000
@@ -408,6 +412,7 @@ def test_markdown_hygiene_and_link_resolution() -> None:
     for defect, issue in LIVE_DEFECT_ISSUES.items():
         assert f"issues/{issue}" in readme, f"missing issue #{issue} in README.md"
         assert defect in readme and defect in plan, defect
+    assert "issues/211" in readme and "#211" in plan
     for doc in (readme, plan):
         assert "35.0~~dev" in doc and FRAMAC_COMMIT in doc
 
