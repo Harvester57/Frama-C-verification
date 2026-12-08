@@ -1,0 +1,3 @@
+(rocq.theory
+ (name CilVerified)
+ (theories Stdlib Flocq compcert))

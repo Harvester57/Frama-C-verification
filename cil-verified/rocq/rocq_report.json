@@ -1,0 +1,473 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates": [
+    "source_hygiene",
+    "clean_build",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 16.444,
+  "cil_build_warning_count": 1,
+  "admitted_count": 0,
+  "zero_custom_axioms": true,
+  "zero_compcert_parameters_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "zero_rdefinitions_extracted": true,
+  "zero_classical_extracted": true,
+  "shim_identical_to_fval": true,
+  "shim_sha256": {
+    "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
+    "float_shim.ml": "caee97fa1ed22cb2f037526c9631eea6ab8f7f01ad39753520649c5a1370a4bf",
+    "float_shim_stubs.c": "ca37392c481018275f38cab5c2f27445939a30a39a32a5835ec23159f23db9c6"
+  },
+  "extraction_identical_to_committed": true,
+  "extracted_sha256": {
+    "extracted/cil_core_rocq.ml": "4897422be14fbfb802c0989fc7b0315e412f806ca1e917605d71ff9a69e4528c",
+    "extracted/cil_core_rocq.mli": "e7d87d2359a583540ea733cd8d4553d517c6af02833203f6497d78ee882116b8"
+  },
+  "exported_operations_count": 43,
+  "verified_operations_count": 35,
+  "upstream_operations_count": 8,
+  "assumptions_checked": 98,
+  "closed_under_global_context_count": 73,
+  "stdlib_reals_only_count": 22,
+  "stdlib_reals_and_compcert_count": 3,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "upstream_compcert_parameters": [
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem"
+  ],
+  "unexpected_axioms": [],
+  "assumption_file_max_class": {
+    "CilTypes.v": "closed",
+    "CilConstFold.v": "closed",
+    "CilLayout.v": "closed",
+    "CilInit.v": "closed",
+    "CilFloatFold.v": "reals",
+    "CilApi.v": "reals",
+    "NegativeWitnesses.v": "reals",
+    "CilCompCertBridge.v": "reals_compcert"
+  },
+  "assumption_class_counts_by_file": {
+    "CilTypes.v": {
+      "closed": 20,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "CilConstFold.v": {
+      "closed": 6,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "CilLayout.v": {
+      "closed": 10,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "CilInit.v": {
+      "closed": 10,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "CilApi.v": {
+      "closed": 3,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "CilCompCertBridge.v": {
+      "closed": 6,
+      "reals": 9,
+      "reals_compcert": 3
+    },
+    "NegativeWitnesses.v": {
+      "closed": 18,
+      "reals": 4,
+      "reals_compcert": 0
+    },
+    "CilFloatFold.v": {
+      "closed": 0,
+      "reals": 9,
+      "reals_compcert": 0
+    }
+  },
+  "closed_under_global_context_theorems": [
+    "CilTypes.conv_ik_in_range",
+    "CilTypes.conv_ik_id",
+    "CilTypes.bool_conv_int_spec",
+    "CilTypes.bool_conv_256",
+    "CilTypes.arith_conv_upstream_agrees_x86_64",
+    "CilTypes.arith_conv_upstream_agrees_x86_32",
+    "CilTypes.uac_kinds_comm",
+    "CilTypes.usual_arith_conv_comm",
+    "CilTypes.usual_arith_conv_float_dominates",
+    "CilTypes.integer_promotion_preserves_values_x86_64",
+    "CilTypes.integer_promotion_preserves_values_x86_32",
+    "CilTypes.bitfield_promotion_preserves_values",
+    "CilTypes.promotion_examples",
+    "CilTypes.uac_examples",
+    "CilTypes.literal_type_fits",
+    "CilTypes.literal_type_examples",
+    "CilTypes.cast_elision_sound",
+    "CilTypes.need_cast_upstream_sound",
+    "CilTypes.ternary_type_comm",
+    "CilTypes.ternary_type_examples",
+    "CilConstFold.const_fold_sound",
+    "CilConstFold.const_fold_value",
+    "CilConstFold.const_fold_preserves_ub",
+    "CilConstFold.const_fold_land_zero",
+    "CilConstFold.const_fold_cond_live_branch",
+    "CilConstFold.upstream_agrees_in_range",
+    "CilLayout.layout_ordered",
+    "CilLayout.layout_no_overlap",
+    "CilLayout.layout_aligned",
+    "CilLayout.struct_size_aligned",
+    "CilLayout.struct_size_covers",
+    "CilLayout.union_size_ge_member",
+    "CilLayout.union_size_aligned",
+    "CilLayout.array_size",
+    "CilLayout.gcc_layout_facts",
+    "CilLayout.x86_32_layout_facts",
+    "CilInit.get_set_same",
+    "CilInit.elab_brace_independent",
+    "CilInit.desig_reinit_example",
+    "CilInit.union_last_wins_example",
+    "CilInit.union_set_total",
+    "CilInit.init_agree_no_override",
+    "CilInit.subst_sound",
+    "CilInit.subst_examples",
+    "CilInit.sizeof_vla_evaluates_once",
+    "CilInit.sizeof_vla_call_upstream_rejects",
+    "CilApi.ik_code_of",
+    "CilApi.api_const_fold_sound",
+    "CilApi.api_subst_sound",
+    "CilCompCertBridge.bridge_need_cast_short_int",
+    "CilCompCertBridge.bridge_need_cast_short_int_false",
+    "CilCompCertBridge.bridge_scalar_layout",
+    "CilCompCertBridge.bridge_array_size",
+    "CilCompCertBridge.bridge_bitsizeof_struct",
+    "CilCompCertBridge.bridge_field_offsets",
+    "NegativeWitnesses.refute_buggy_constfold_overflow_wrap",
+    "NegativeWitnesses.fixed_constfold_overflow_wrap_satisfies_spec",
+    "NegativeWitnesses.companion_constfold_overflow_wrap_shapes",
+    "NegativeWitnesses.refute_buggy_constfold_absorb_ub",
+    "NegativeWitnesses.fixed_constfold_absorb_ub_satisfies_spec",
+    "NegativeWitnesses.companion_constfold_absorb_ub_shapes",
+    "NegativeWitnesses.refute_buggy_const_subst_zero_fallback",
+    "NegativeWitnesses.fixed_const_subst_zero_fallback_satisfies_spec",
+    "NegativeWitnesses.companion_const_subst_zero_fallback_oob",
+    "NegativeWitnesses.refute_buggy_const_subst_volatile",
+    "NegativeWitnesses.fixed_const_subst_volatile_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_desig_brace_reinit_stale",
+    "NegativeWitnesses.fixed_desig_brace_reinit_stale_satisfies_spec",
+    "NegativeWitnesses.companion_desig_brace_reinit_stale_values",
+    "NegativeWitnesses.refute_buggy_union_multi_designator_rejected",
+    "NegativeWitnesses.fixed_union_multi_designator_rejected_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_sizeof_vla_call_rejected",
+    "NegativeWitnesses.fixed_sizeof_vla_call_rejected_satisfies_spec"
+  ],
+  "stdlib_reals_only_theorems": [
+    "CilFloatFold.long_to_single_upstream_ok_small",
+    "CilFloatFold.int_to_single_upstream_ok",
+    "CilFloatFold.long_to_single_witness",
+    "CilFloatFold.hex_single_witness",
+    "CilFloatFold.hex_single_control",
+    "CilFloatFold.hex_double_subnormal_min",
+    "CilFloatFold.bool_conv_examples",
+    "CilFloatFold.fold_double_to_int_refuses",
+    "CilFloatFold.single_div_examples",
+    "CilCompCertBridge.bridge_fold_add",
+    "CilCompCertBridge.bridge_fold_div",
+    "CilCompCertBridge.bridge_shl_count_undefined",
+    "CilCompCertBridge.bridge_overflow_gap",
+    "CilCompCertBridge.bridge_const_fold_cop",
+    "CilCompCertBridge.bridge_need_cast_int_short",
+    "CilCompCertBridge.bridge_long_to_single",
+    "CilCompCertBridge.bridge_long_to_single_upstream_differs",
+    "CilCompCertBridge.bridge_bool_of_double",
+    "NegativeWitnesses.refute_buggy_constfold_int_to_float_double_round",
+    "NegativeWitnesses.fixed_constfold_int_to_float_double_round_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_hexfloat_single_double_round",
+    "NegativeWitnesses.fixed_hexfloat_single_double_round_satisfies_spec"
+  ],
+  "stdlib_reals_and_compcert_theorems": [
+    "CilCompCertBridge.bridge_exec_folded_div",
+    "CilCompCertBridge.bridge_exec_int_min_div",
+    "CilCompCertBridge.bridge_exec_absorb_div0"
+  ],
+  "theorem_count": 98,
+  "lemma_count": 50,
+  "total_proved_statements": 148,
+  "theorems_by_file": {
+    "CilTypes.v": 20,
+    "CilConstFold.v": 6,
+    "CilFloatFold.v": 9,
+    "CilLayout.v": 10,
+    "CilInit.v": 10,
+    "CilApi.v": 3,
+    "CilCompCertBridge.v": 18,
+    "NegativeWitnesses.v": 22,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "CilTypes.v": 19,
+    "CilConstFold.v": 7,
+    "CilFloatFold.v": 0,
+    "CilLayout.v": 9,
+    "CilInit.v": 5,
+    "CilApi.v": 0,
+    "CilCompCertBridge.v": 10,
+    "NegativeWitnesses.v": 0,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 3171,
+  "rocq_loc_by_file": {
+    "CilTypes.v": 668,
+    "CilConstFold.v": 433,
+    "CilFloatFold.v": 158,
+    "CilLayout.v": 313,
+    "CilInit.v": 436,
+    "CilApi.v": 167,
+    "CilCompCertBridge.v": 412,
+    "NegativeWitnesses.v": 259,
+    "Extract.v": 325
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "float_shim.ml": 361,
+    "float_shim_stubs.c": 125,
+    "extracted/cil_core_rocq.ml": 3986,
+    "extracted/cil_core_rocq.mli": 1156
+  },
+  "negative_witness_classes": {
+    "bug": "defect confirmed on live Frama-C by the differential probe",
+    "design": "design assumption or latent defect, proved on the model only, not shown reachable",
+    "precond": "documented precondition (guard of the source), total answer of the model",
+    "cand": "rejected candidate"
+  },
+  "negative_witness_count": 9,
+  "negative_witness_ids_by_class": {
+    "bug": [
+      "bug_const_subst_volatile",
+      "bug_const_subst_zero_fallback",
+      "bug_constfold_absorb_ub",
+      "bug_constfold_int_to_float_double_round",
+      "bug_constfold_overflow_wrap",
+      "bug_desig_brace_reinit_stale",
+      "bug_hexfloat_single_double_round",
+      "bug_sizeof_vla_call_rejected",
+      "bug_union_multi_designator_rejected"
+    ],
+    "design": [],
+    "precond": [],
+    "cand": []
+  },
+  "negative_witnesses": [
+    {
+      "id": "bug_constfold_overflow_wrap",
+      "stem": "constfold_overflow_wrap",
+      "classification": "bug",
+      "upstream_lines": "services/ast_queries/cil.ml:3690-3693,services/ast_queries/cil.ml:3847-3853,services/ast_queries/cil.ml:3862-3880,services/ast_queries/cil.ml:3891-3893,services/ast_queries/cil.ml:2499",
+      "diff_report_id": "bug_constfold_overflow_wrap",
+      "live_status": "not_checked_no_diff_report",
+      "refutations": [
+        "refute_buggy_constfold_overflow_wrap"
+      ],
+      "fixed_theorems": [
+        "fixed_constfold_overflow_wrap_satisfies_spec"
+      ],
+      "companions": [
+        "companion_constfold_overflow_wrap_shapes"
+      ]
+    },
+    {
+      "id": "bug_constfold_absorb_ub",
+      "stem": "constfold_absorb_ub",
+      "classification": "bug",
+      "upstream_lines": "services/ast_queries/cil.ml:3854-3861,services/ast_queries/cil.ml:3881-3884,services/ast_queries/cil.ml:3894-3897,services/ast_queries/cil.ml:3904-3907",
+      "diff_report_id": "bug_constfold_absorb_ub",
+      "live_status": "not_checked_no_diff_report",
+      "refutations": [
+        "refute_buggy_constfold_absorb_ub"
+      ],
+      "fixed_theorems": [
+        "fixed_constfold_absorb_ub_satisfies_spec"
+      ],
+      "companions": [
+        "companion_constfold_absorb_ub_shapes"
+      ]
+    },
+    {
+      "id": "bug_constfold_int_to_float_double_round",
+      "stem": "constfold_int_to_float_double_round",
+      "classification": "bug",
+      "upstream_lines": "services/ast_queries/cil.ml:3766-3773",
+      "diff_report_id": "bug_constfold_int_to_float_double_round",
+      "live_status": "not_checked_no_diff_report",
+      "refutations": [
+        "refute_buggy_constfold_int_to_float_double_round"
+      ],
+      "fixed_theorems": [
+        "fixed_constfold_int_to_float_double_round_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_hexfloat_single_double_round",
+      "stem": "hexfloat_single_double_round",
+      "classification": "bug",
+      "upstream_lines": "lib/floating_point/typed_float.ml:424-437,internals/typing/cabs2cil.ml:5756-5760",
+      "diff_report_id": "bug_hexfloat_single_double_round",
+      "live_status": "not_checked_no_diff_report",
+      "refutations": [
+        "refute_buggy_hexfloat_single_double_round"
+      ],
+      "fixed_theorems": [
+        "fixed_hexfloat_single_double_round_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_const_subst_zero_fallback",
+      "stem": "const_subst_zero_fallback",
+      "classification": "bug",
+      "upstream_lines": "internals/typing/substitute_const_globals.ml:66-95,internals/typing/substitute_const_globals.ml:15-22",
+      "diff_report_id": "bug_const_subst_zero_fallback",
+      "live_status": "not_checked_no_diff_report",
+      "refutations": [
+        "refute_buggy_const_subst_zero_fallback"
+      ],
+      "fixed_theorems": [
+        "fixed_const_subst_zero_fallback_satisfies_spec"
+      ],
+      "companions": [
+        "companion_const_subst_zero_fallback_oob"
+      ]
+    },
+    {
+      "id": "bug_const_subst_volatile",
+      "stem": "const_subst_volatile",
+      "classification": "bug",
+      "upstream_lines": "internals/typing/substitute_const_globals.ml:45-58",
+      "diff_report_id": "bug_const_subst_volatile",
+      "live_status": "not_checked_no_diff_report",
+      "refutations": [
+        "refute_buggy_const_subst_volatile"
+      ],
+      "fixed_theorems": [
+        "fixed_const_subst_volatile_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_desig_brace_reinit_stale",
+      "stem": "desig_brace_reinit_stale",
+      "classification": "bug",
+      "upstream_lines": "internals/typing/cabs2cil.ml:8200-8222,internals/typing/cabs2cil.ml:8262-8278,internals/typing/cabs2cil.ml:2810-2928",
+      "diff_report_id": "bug_desig_brace_reinit_stale",
+      "live_status": "not_checked_no_diff_report",
+      "refutations": [
+        "refute_buggy_desig_brace_reinit_stale"
+      ],
+      "fixed_theorems": [
+        "fixed_desig_brace_reinit_stale_satisfies_spec"
+      ],
+      "companions": [
+        "companion_desig_brace_reinit_stale_values"
+      ]
+    },
+    {
+      "id": "bug_union_multi_designator_rejected",
+      "stem": "union_multi_designator_rejected",
+      "classification": "bug",
+      "upstream_lines": "internals/typing/cabs2cil.ml:3084-3105",
+      "diff_report_id": "bug_union_multi_designator_rejected",
+      "live_status": "not_checked_no_diff_report",
+      "refutations": [
+        "refute_buggy_union_multi_designator_rejected"
+      ],
+      "fixed_theorems": [
+        "fixed_union_multi_designator_rejected_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_sizeof_vla_call_rejected",
+      "stem": "sizeof_vla_call_rejected",
+      "classification": "bug",
+      "upstream_lines": "internals/typing/cabs2cil.ml:7062-7071",
+      "diff_report_id": "bug_sizeof_vla_call_rejected",
+      "live_status": "not_checked_no_diff_report",
+      "refutations": [
+        "refute_buggy_sizeof_vla_call_rejected"
+      ],
+      "fixed_theorems": [
+        "fixed_sizeof_vla_call_rejected_satisfies_spec"
+      ],
+      "companions": []
+    }
+  ],
+  "diff_report": {
+    "present": false,
+    "path": "../diff/diff_report.json"
+  },
+  "notes": [
+    "differential report not found: ../diff/diff_report.json",
+    "classified as a live defect, not confirmed by diff_report.json: bug_constfold_overflow_wrap (diff=bug_constfold_overflow_wrap: not_checked_no_diff_report)",
+    "classified as a live defect, not confirmed by diff_report.json: bug_constfold_absorb_ub (diff=bug_constfold_absorb_ub: not_checked_no_diff_report)",
+    "classified as a live defect, not confirmed by diff_report.json: bug_constfold_int_to_float_double_round (diff=bug_constfold_int_to_float_double_round: not_checked_no_diff_report)",
+    "classified as a live defect, not confirmed by diff_report.json: bug_hexfloat_single_double_round (diff=bug_hexfloat_single_double_round: not_checked_no_diff_report)",
+    "classified as a live defect, not confirmed by diff_report.json: bug_const_subst_zero_fallback (diff=bug_const_subst_zero_fallback: not_checked_no_diff_report)",
+    "classified as a live defect, not confirmed by diff_report.json: bug_const_subst_volatile (diff=bug_const_subst_volatile: not_checked_no_diff_report)",
+    "classified as a live defect, not confirmed by diff_report.json: bug_desig_brace_reinit_stale (diff=bug_desig_brace_reinit_stale: not_checked_no_diff_report)",
+    "classified as a live defect, not confirmed by diff_report.json: bug_union_multi_designator_rejected (diff=bug_union_multi_designator_rejected: not_checked_no_diff_report)",
+    "classified as a live defect, not confirmed by diff_report.json: bug_sizeof_vla_call_rejected (diff=bug_sizeof_vla_call_rejected: not_checked_no_diff_report)"
+  ],
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_cil",
+    "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memory,Events,Errors}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})",
+    "bridge_theorem_count": 18,
+    "bridge_lemma_count": 10,
+    "closed_count": 6,
+    "stdlib_reals_only_count": 9,
+    "stdlib_reals_and_compcert_count": 3,
+    "compcert_parameter_theorems": [
+      "CilCompCertBridge.bridge_exec_folded_div",
+      "CilCompCertBridge.bridge_exec_int_min_div",
+      "CilCompCertBridge.bridge_exec_absorb_div0"
+    ],
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_files": [
+    "extracted/cil_core_rocq.ml",
+    "extracted/cil_core_rocq.mli",
+    "zarith_shim.ml",
+    "float_shim.ml",
+    "float_shim_stubs.c"
+  ]
+}
