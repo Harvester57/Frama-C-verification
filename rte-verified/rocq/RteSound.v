@@ -1285,3 +1285,567 @@ Proof.
     rewrite S, C in Hneg; cbn [gate andb] in Hneg.
     destruct (shift_check_sound _ _ _ _ _ _ _ Hm H1 Hneg) as [C' _]; lia.
 Qed.
+
+(* ========================================================================= *)
+(* 10. Conversions                                                            *)
+(* ========================================================================= *)
+
+Lemma rng_sign : forall s w, 1 <= w -> rng_min s w <= 0 <= rng_max s w.
+Proof.
+  intros s w Hw; unfold rng_min, rng_max, min_signed, max_signed, max_unsigned.
+  assert (1 <= 2 ^ (w - 1)) by (apply Z.pow_pos_nonneg in Hw || idtac;
+    pose proof (pow2_pos (w - 1) ltac:(lia)); lia).
+  assert (1 <= 2 ^ w) by (pose proof (pow2_pos w ltac:(lia)); lia).
+  destruct s; lia.
+Qed.
+
+Definition bf_ok (t : typ) : Prop := match unroll t with TBitfield _ w => 1 <= w | _ => True end.
+
+Lemma dst_bounds : forall t s w lo hi, dst_range t = Some (s, w, lo, hi) -> is_bool_ty t = false ->
+  bf_ok t ->
+  lo = rng_min s w /\ hi = rng_max s w /\ lo <= 0 <= hi /\ s = is_signed_int t /\ w = bits_bf t.
+Proof.
+  intros t s w lo hi H B Hw. unfold bf_ok, dst_range, is_bool_ty, is_signed_int, ty_int_kind, bits_bf in *.
+  destruct (unroll t) eqn:U; inversion H; subst; clear H.
+  - assert (NB : k <> IBool) by (intros ->; discriminate B).
+    destruct (kind_bounds k NB) as [-> ->]. pose proof (ik_bits_ge8 k).
+    repeat split; try apply rng_sign; try lia; cbn [sizeof]; reflexivity.
+  - repeat split; try apply rng_sign; auto.
+  - assert (NB : k <> IBool) by (intros ->; discriminate B).
+    destruct (kind_bounds k NB) as [-> ->]. pose proof (ik_bits_ge8 k).
+    repeat split; try apply rng_sign; try lia; cbn [sizeof]; reflexivity.
+Qed.
+
+Lemma Qtrunc_lower : forall q lo, lo <= 0 -> (inject_Z (lo - 1) < q)%Q -> lo <= Qtrunc q.
+Proof.
+  intros [n d] lo Hlo H. unfold Qlt, Qtrunc, inject_Z in *; simpl in *. rewrite Z.mul_1_r in H.
+  set (D := Z.pos d) in *. assert (HD : 0 < D) by (unfold D; lia).
+  destruct (Z_lt_le_dec n 0) as [Hn | Hn].
+  - pose proof (quot_bounds_neg n D HD Hn) as [B1 B2]. nia.
+  - assert (0 <= Z.quot n D) by (rewrite Z.quot_div_nonneg by lia; apply Z.div_pos; lia). lia.
+Qed.
+
+Lemma Qtrunc_upper : forall q hi, 0 <= hi -> (q < inject_Z (hi + 1))%Q -> Qtrunc q <= hi.
+Proof.
+  intros [n d] hi Hhi H. unfold Qlt, Qtrunc, inject_Z in *; simpl in *. rewrite Z.mul_1_r in H.
+  set (D := Z.pos d) in *. assert (HD : 0 < D) by (unfold D; lia).
+  destruct (Z_lt_le_dec n 0) as [Hn | Hn].
+  - pose proof (quot_bounds_neg n D HD Hn) as [B1 B2].
+    assert (Z.quot n D <= 0) by (destruct (Z_le_gt_dec (Z.quot n D) 0); auto; nia). lia.
+  - pose proof (quot_bounds_pos n D HD Hn) as [B1 B2]. nia.
+Qed.
+
+Definition fzofb (v : val) : option Z :=
+  match v with VF64 x => ZofB _ _ x | VF32 x => ZofB _ _ x | _ => None end.
+
+(** One [Float_to_int] bound on its own, for an operand whose conversion
+    is [i]. *)
+Lemma f2i_one_bound : forall fl en m e v n b i, eval fl en m e = Ok v -> fzofb v = Some i ->
+  holds q_verified fl en m (AFloatToInt e n b) ->
+  match b with Lower => n <= 0 -> n <= i | Upper => 0 <= n -> i <= n end.
+Proof.
+  intros fl en m e v n b i He Hz H. unfold holds in H; cbn [create_pred q_f2i_real_pred q_verified] in H.
+  destruct v as [|x|x| |]; cbn [fzofb] in Hz; try discriminate;
+    rewrite zofb_qtrunc in Hz; destruct (bf_to_Q x) as [qx|] eqn:Eq; try discriminate;
+    injection Hz as <-;
+    destruct b; cbn [eval_pred eval_term obind] in H; unfold eval_tc in H; rewrite He in H;
+    cbn [val_term option_map obind eval_rel tv_Q] in H; unfold f32_to_Q, f64_to_Q in H; rewrite Eq in H;
+    cbn [option_map obind eval_rel tv_Q] in H; injection H as H; apply Qltb_spec in H; intros Hn.
+  - apply Qtrunc_lower; auto.
+  - apply Qtrunc_upper; auto.
+  - apply Qtrunc_lower; auto.
+  - apply Qtrunc_upper; auto.
+Qed.
+
+Lemma downcast_holds : forall fl en m ok e n b a, (ok = OSignedDowncast \/ ok = OUnsignedDowncast) ->
+  eval fl en m e = Ok (VInt a) -> holds q_verified fl en m (AOverflow ok e n b) ->
+  match b with Lower => n <= a | Upper => a <= n end.
+Proof.
+  intros fl en m ok e n b a Hok He H. unfold holds in H.
+  assert (P : create_pred q_verified (AOverflow ok e n b) = bound_rel b n (TmC e))
+    by (destruct Hok as [-> | ->]; reflexivity).
+  rewrite P in H. destruct b; unfold bound_rel in H; cbn [eval_pred eval_term obind] in H;
+    rewrite (eval_tc_int _ _ _ _ _ He) in H; cbn [obind eval_rel] in H; injection H as H;
+    apply Z.leb_le; exact H.
+Qed.
+
+Lemma is_narrowing_ptr : forall src dst, is_ptr src = true ->
+  is_narrowing src dst = is_narrowing (TPtr TVoid) dst.
+Proof.
+  intros src dst P. unfold is_ptr in P. unfold is_narrowing, is_signed_int, ty_int_kind.
+  rewrite <- (sizeof_unroll src). destruct (unroll src); try discriminate. reflexivity.
+Qed.
+
+Lemma fits_shape : forall t v, fits t v = true ->
+  match v with
+  | VInt _ => exists k, ty_int_kind t = Some k /\
+              match unroll t with TInt _ | TBitfield _ _ | TEnum _ => True | _ => False end
+  | VF64 _ => unroll t = TFloat FDouble
+  | VF32 _ => unroll t = TFloat FFloat
+  | VPtr _ _ | VFun _ => exists u, unroll t = TPtr u
+  end.
+Proof.
+  intros t v H; unfold fits in H; unfold ty_int_kind.
+  destruct (unroll t) eqn:U; destruct v; try destruct f; try discriminate; eauto.
+Qed.
+
+Lemma downcast_int_sound : forall fl en m rt t e1 a ks s w lo hi, mem_ok m -> bf_ok t ->
+  eval fl en m e1 = Ok (VInt a) -> ty_int_kind (typeof e1) = Some ks ->
+  is_ptr (typeof e1) = false -> is_bool_ty t = false -> is_narrowing (typeof e1) t = true ->
+  dst_range t = Some (s, w, lo, hi) ->
+  all_hold q_verified fl en m (downcast rt t e1) -> lo <= a <= hi.
+Proof.
+  intros fl en m rt t e1 a ks s w lo hi Hm Hbf He Hks P B N D H.
+  destruct (dst_bounds _ _ _ _ _ D B Hbf) as (Elo & Ehi & Bd & Es & Ew).
+  pose proof (eval_int_range _ _ _ _ _ _ He Hks) as Ra.
+  assert (Uns : is_signed_int (typeof e1) = false -> 0 <= a).
+  { unfold is_signed_int; rewrite Hks; intros S. rewrite (ik_min_unsigned _ S) in Ra; lia. }
+  unfold downcast in H. rewrite B, N, P in H. cbn [andb negb orb] in H.
+  rewrite <- Es, <- Ew, <- Elo, <- Ehi in H.
+  set (ok := if s then OSignedDowncast else OUnsignedDowncast) in *.
+  assert (Hok : ok = OSignedDowncast \/ ok = OUnsignedDowncast) by (subst ok; destruct s; auto).
+  destruct rt; [destruct (cfold e1) as [c|] eqn:Hc|].
+  - pose proof (cfold_int _ _ _ _ _ _ Hm Hc He) as Ea; subst c.
+    destruct (a <? lo) eqn:E1; [|destruct (hi <? a) eqn:E2].
+    + apply Z.ltb_lt in E1. destruct (is_signed_int (typeof e1)) eqn:Ss.
+      * pose proof (downcast_holds _ _ _ _ _ _ Lower _ Hok He (H _ true (or_introl eq_refl))) as PP; cbn in PP; lia.
+      * specialize (Uns eq_refl); lia.
+    + apply Z.ltb_lt in E2.
+      pose proof (downcast_holds _ _ _ _ _ _ Upper _ Hok He (H _ true (or_introl eq_refl))) as PP; cbn in PP; lia.
+    + apply Z.ltb_ge in E1, E2; lia.
+  - pose proof (downcast_holds _ _ _ _ _ _ Upper _ Hok He (H _ false (or_introl eq_refl))) as PP0; cbn in PP0.
+    split; [|lia]. destruct (is_signed_int (typeof e1)) eqn:Ss; [|specialize (Uns eq_refl); lia].
+    pose proof (downcast_holds _ _ _ _ _ _ Lower _ Hok He (H _ false (or_intror (or_introl eq_refl)))) as PP; cbn in PP; lia.
+  - pose proof (downcast_holds _ _ _ _ _ _ Upper _ Hok He (H _ false (or_introl eq_refl))) as PP0; cbn in PP0.
+    split; [|lia]. destruct (is_signed_int (typeof e1)) eqn:Ss; [|specialize (Uns eq_refl); lia].
+    pose proof (downcast_holds _ _ _ _ _ _ Lower _ Hok He (H _ false (or_intror (or_introl eq_refl)))) as PP; cbn in PP; lia.
+Qed.
+
+Lemma ptrdown_holds : forall fl en m e n b o, eval fl en m e = Ok (VPtr b o) ->
+  holds q_verified fl en m (AOverflow OPointerDowncast e n Upper) -> ptr_int m b o <= n.
+Proof.
+  intros fl en m e n b o He H. unfold holds in H; cbn [create_pred bound_rel eval_pred eval_term obind] in H.
+  rewrite He in H; cbn [obind eval_rel] in H; injection H as H; apply Z.leb_le; exact H.
+Qed.
+
+Lemma ptr_int_range : forall m b o, 0 <= ptr_int m b o.
+Proof. intros; unfold ptr_int; apply Z.mod_pos_bound; reflexivity. Qed.
+
+Lemma downcast_ptr_sound : forall fl en m rt t e1 b o s w lo hi, mem_ok m -> bf_ok t ->
+  eval fl en m e1 = Ok (VPtr b o) -> is_ptr (typeof e1) = true -> is_bool_ty t = false ->
+  is_narrowing (TPtr TVoid) t && negb (is_intptr_name t) = true ->
+  dst_range t = Some (s, w, lo, hi) ->
+  all_hold q_verified fl en m (downcast rt t e1) -> lo <= ptr_int m b o <= hi.
+Proof.
+  intros fl en m rt t e1 b o s w lo hi Hm Hbf He P B N D H.
+  destruct (dst_bounds _ _ _ _ _ D B Hbf) as (Elo & Ehi & Bd & Es & Ew).
+  pose proof (ptr_int_range m b o).
+  unfold downcast in H. rewrite B, (is_narrowing_ptr _ _ P), P in H.
+  cbn [andb negb orb] in H. rewrite N in H. cbn [andb negb orb] in H.
+  rewrite <- Es, <- Ew, <- Elo, <- Ehi in H.
+  assert (Sp : is_signed_int (typeof e1) = false)
+    by (unfold is_signed_int, ty_int_kind; unfold is_ptr in P; destruct (unroll (typeof e1)); try discriminate; reflexivity).
+  rewrite Sp in H.
+  destruct rt; [destruct (cfold e1) as [c|] eqn:Hc|].
+  - destruct (cfold_sound _ _ _ _ _ _ Hm Hc He) as [HH|[HH _]]; [discriminate|].
+    injection HH as -> ->. rewrite (mem_ok_null _ Hm). lia.
+  - pose proof (ptrdown_holds _ _ _ _ _ _ _ He (H _ false (or_introl eq_refl))). lia.
+  - pose proof (ptrdown_holds _ _ _ _ _ _ _ He (H _ false (or_introl eq_refl))). lia.
+Qed.
+
+Lemma f2i_sound : forall fl en m rt t e1 v1 s w lo hi zo, mem_ok m -> bf_ok t ->
+  eval fl en m e1 = Ok v1 -> fzofb v1 = zo ->
+  (match v1 with VF64 _ | VF32 _ => True | _ => False end) ->
+  is_bool_ty t = false -> dst_range t = Some (s, w, lo, hi) ->
+  all_hold q_verified fl en m (f2i q_verified rt t e1) ->
+  exists z, zo = Some z /\ lo <= z <= hi.
+Proof.
+  intros fl en m rt t e1 v1 s w lo hi zo Hm Hbf He Hz Hv B D H.
+  destruct (dst_bounds _ _ _ _ _ D B Hbf) as (Elo & Ehi & Bd & Es & Ew).
+  unfold f2i in H. rewrite B in H. cbn [q_f2i_raw_dst q_f2i_no_enum q_verified negb] in H.
+  assert (K : exists kk, match unroll t with
+                         | TInt k | TBitfield k _ => Some k | TEnum k => if false then None else Some k
+                         | _ => None end = Some kk /\ ik_signed kk = s).
+  { unfold dst_range in D; unfold is_signed_int, ty_int_kind in Es.
+    destruct (unroll t); inversion D; subst; eauto. }
+  destruct K as (kk & Kk & Ks). rewrite Kk in H.
+  rewrite Ks, <- Ew, <- Elo, <- Ehi in H. cbv zeta in H.
+  assert (Both : all_hold q_verified fl en m [(AFloatToInt e1 hi Upper, false); (AFloatToInt e1 lo Lower, false)] ->
+                 exists z, zo = Some z /\ lo <= z <= hi).
+  { intros HH. subst zo. destruct v1 as [|x|x| |]; try contradiction.
+    - destruct (proj1 (f2i_pred_exact32 fl en m e1 x lo hi Bd He)
+                  (conj (HH _ false (or_intror (or_introl eq_refl))) (HH _ false (or_introl eq_refl))))
+        as (z & Hz & Rz); eauto.
+    - destruct (proj1 (f2i_pred_exact fl en m e1 x lo hi Bd He)
+                  (conj (HH _ false (or_intror (or_introl eq_refl))) (HH _ false (or_introl eq_refl))))
+        as (z & Hz & Rz); eauto. }
+  destruct rt; [|apply Both; exact H].
+  destruct (flit e1) as [[i|]|] eqn:Fl; try (apply Both; exact H).
+  destruct (flit_sound _ _ _ _ _ _ Fl He) as [(x & -> & Hx)|(x & -> & Hx)];
+    cbn [fzofb] in Hz; rewrite Hx in Hz; subst zo; exists i; split; auto.
+  all: destruct (i <? lo) eqn:E1;
+    [apply Z.ltb_lt in E1;
+     pose proof (f2i_one_bound _ _ _ _ _ _ Lower i He ltac:(cbn [fzofb]; exact Hx)
+                   (H _ true (or_introl eq_refl))) as PP; cbn in PP; lia|].
+  all: destruct (hi <? i) eqn:E2;
+    [apply Z.ltb_lt in E2;
+     pose proof (f2i_one_bound _ _ _ _ _ _ Upper i He ltac:(cbn [fzofb]; exact Hx)
+                   (H _ true (or_introl eq_refl))) as PP; cbn in PP; lia|].
+  all: apply Z.ltb_ge in E1, E2; lia.
+Qed.
+
+Lemma pointee_tptr : forall t u, unroll t = TPtr u -> pointee t = u.
+Proof. intros t u U; unfold pointee; rewrite U; reflexivity. Qed.
+
+Theorem cast_node_sound : forall fl en m t e1 v1 k, mem_ok m -> bf_ok t ->
+  vars_ok en m (vars_exp e1) -> eval fl en m e1 = Ok v1 ->
+  all_hold q_verified fl en m (cast_node q_verified fl (ECast t e1) t e1) ->
+  eval fl en m (ECast t e1) = Ub k ->
+  cast_sem fl m (typeof e1) t v1 = Ub k -> ub_enabled fl k = false.
+Proof.
+  intros fl en m t e1 v1 k Hm Hbf Hv He H Hself Hc.
+  pose proof (fits_shape _ _ (eval_fits _ _ _ _ _ He)) as F1.
+  unfold cast_sem in Hc. unfold cast_node in H.
+  destruct (unroll t) as [| kk | kk w | kk | fk | u | | | | ] eqn:U;
+    try (destruct v1; discriminate).
+  (* integer-like destinations *)
+  1-3: assert (IL : intlike q_verified t = true) by (unfold intlike; rewrite U; reflexivity);
+    rewrite IL in H;
+    destruct v1 as [a|x|x|b o|f]; try discriminate.
+  (* from an integer: [cast_int] *)
+  1,5,9: destruct F1 as (ks & Hks & Us);
+    assert (P : is_ptr (typeof e1) = false)
+      by (unfold is_ptr; destruct (unroll (typeof e1)); try contradiction; reflexivity);
+    assert (Hsrc : match unroll (typeof e1) with TPtr _ => False | TFloat _ => False | _ => True end)
+      by (destruct (unroll (typeof e1)); try contradiction; exact I);
+    assert (ILs : intlike q_verified (typeof e1) = true)
+      by (unfold intlike; destruct (unroll (typeof e1)); try contradiction; reflexivity);
+    unfold cast_int in Hc; destruct (is_bool_ty t) eqn:B; try discriminate;
+    destruct (dst_range t) as [[[[s w0] lo] hi]|] eqn:D; try discriminate;
+    destruct (in_range lo hi a) eqn:R; try discriminate;
+    destruct (is_narrowing (typeof e1) t) eqn:N; try discriminate;
+    destruct (dst_bounds _ _ _ _ _ D B Hbf) as (Elo & Ehi & Bd & Es & Ew);
+    apply raise_ub in Hc as [Hk [C|C]]; [destruct s; subst k; discriminate|];
+    subst k; exfalso;
+    apply in_range_iff_false in R; apply R;
+    refine (downcast_int_sound _ _ _ _ t e1 a ks s w0 lo hi Hm Hbf He Hks P B N D _);
+    destruct (unroll (typeof e1)); try contradiction;
+    rewrite ILs in H; rewrite <- Es in H; destruct s; cbn [ub_enabled] in C; rewrite C in H;
+    cbn [gate andb orb negb] in H; destruct (f_signed_downcast fl), (f_unsigned_downcast fl);
+    exact H.
+  (* from a double / float: [cast_f2i] *)
+  1,2,4,5,7,8: (rewrite F1 in H || idtac);
+    unfold cast_f2i in Hc; destruct (is_bool_ty t) eqn:B; try discriminate;
+    destruct (dst_range t) as [[[[s w0] lo] hi]|] eqn:D; try discriminate;
+    match type of Hc with context [match ?z with Some _ => _ | None => _ end] =>
+      destruct z as [n|] eqn:Z end;
+    try (destruct (in_range lo hi n) eqn:R; [discriminate|]);
+    injection Hc as <-; cbn [ub_enabled]; destruct (f_float_to_int fl) eqn:Ff; auto; exfalso;
+    first [rewrite F1 in H | idtac]; cbn [gate] in H;
+    (destruct (f2i_sound _ _ _ _ _ _ _ _ _ _ _ _ Hm Hbf He eq_refl I B D H) as (z & Hz & Rz));
+    cbn [fzofb] in Hz; rewrite Z in Hz; try discriminate; injection Hz as <-;
+    apply in_range_iff in Rz; congruence.
+  (* from a pointer *)
+  1-3: destruct F1 as (pu & Us);
+    assert (P : is_ptr (typeof e1) = true) by (unfold is_ptr; rewrite Us; reflexivity);
+    rewrite Us in H;
+    destruct (is_bool_ty t) eqn:B; try discriminate;
+    destruct (dst_range t) as [[[[s w0] lo] hi]|] eqn:D; try discriminate;
+    destruct (in_range lo hi (ptr_int m b o)) eqn:R; try discriminate;
+    destruct (is_narrowing (TPtr TVoid) t && negb (is_intptr_name t)) eqn:N; try discriminate;
+    apply raise_ub in Hc as [-> [C|C]]; [discriminate|]; cbn [ub_enabled] in *;
+    exfalso; rewrite C in H; cbn [gate] in H;
+    apply in_range_iff_false in R; apply R;
+    exact (downcast_ptr_sound _ _ _ _ _ _ _ _ _ _ _ _ Hm Hbf He P B N D H).
+  (* float destinations *)
+  - destruct v1 as [a|x|x| |]; try discriminate; destruct fk; try discriminate.
+    unfold fres32 in Hc. destruct (special32 fl (Float.to_single x)); [|discriminate].
+    apply raise_ub in Hc as [-> [C|C]]; [discriminate|]; cbn [ub_enabled] in *; exfalso.
+    assert (NI : intlike q_verified t = false) by (unfold intlike; rewrite U; reflexivity).
+    rewrite NI, F1 in H. cbn [fk_rank Z.ltb Z.compare] in H. rewrite andb_true_r in H.
+    exact (float_self _ _ _ _ _ _ Hself C H).
+  (* pointer destinations *)
+  - destruct v1 as [a| | |b o|f]; try discriminate.
+    + destruct a; discriminate.
+    + destruct (aligned m b o u) eqn:A; [discriminate|]. injection Hc as <-.
+      cbn [ub_enabled]. destruct (f_pointer_alignment fl) eqn:Fa; auto; exfalso.
+      destruct F1 as (pu & Us).
+      assert (NI : intlike q_verified t = false) by (unfold intlike; rewrite U; reflexivity).
+      rewrite NI, Us in H. cbn [gate] in H.
+      pose proof (pointer_alignment_sound _ _ _ _ _ _ _ _ _ Hm Hv He H) as Al.
+      rewrite (pointee_tptr _ _ U) in Al. congruence.
+Qed.
+
+(* ========================================================================= *)
+(* 11. Reads of lvalues                                                       *)
+(* ========================================================================= *)
+
+Lemma pointer_alignment_cast : forall rt t x ty,
+  pointer_alignment rt (ECast t x) ty = pointer_alignment rt x ty.
+Proof. intros; unfold pointer_alignment, trivially_aligned; cbn [strip_casts]; reflexivity. Qed.
+
+(** A dereferenced pointer read or pointer cast carries the alignment
+    guard of the access itself ([aligned_access] does not repeat it). *)
+Lemma host_alignment_incl : forall fl en m e b o,
+  host_emits_alignment e = true -> eval fl en m e = Ok (VPtr b o) ->
+  forall a inv, In (a, inv) (gate (f_pointer_alignment fl) (pointer_alignment (f_remove_trivial fl) e (typeof e))) ->
+  In (a, inv) (rte_exp q_verified fl e).
+Proof.
+  intros fl en m e b o Hh He a inv Hin.
+  destruct (fits_shape _ _ (eval_fits _ _ _ _ _ He)) as (u & Hu).
+  destruct e; cbn [host_emits_alignment] in Hh; try discriminate.
+  - cbn [rte_exp]; apply in_or_app; right. unfold lval_node. cbn [typeof] in Hu, Hin.
+    rewrite Hu. apply in_or_app; left. apply in_or_app; right. exact Hin.
+  - cbn [rte_exp]; apply in_or_app; right. cbn [typeof] in Hu, Hin.
+    unfold cast_node, intlike. rewrite Hu. rewrite Hu in Hh.
+    destruct (unroll (typeof e)); try discriminate.
+    + apply in_or_app; right; exact Hin.
+    + apply in_or_app; right; exact Hin.
+    + apply in_or_app; right; exact Hin.
+    + rewrite <- pointer_alignment_cast with (t := t). exact Hin.
+Qed.
+
+Lemma load_ub : forall m t b o k, load m t (b, o) = Ub k ->
+  is_scalar t = true /\
+  ((k = UB_mem /\ valid_access m b o t = false) \/
+   (k = UB_uninit /\ valid_access m b o t = true /\ m_cont m b o = None) \/
+   (k = UB_bool /\ valid_access m b o t = true /\ is_bool_ty t = true /\
+    exists x, m_cont m b o = Some x /\ x <> VInt 0 /\ x <> VInt 1)).
+Proof.
+  intros m t b o k H; unfold load in H.
+  destruct (is_scalar t) eqn:S; cbn [negb] in H; [|discriminate]. split; auto.
+  destruct (valid_access m b o t) eqn:V; cbn [negb] in H; [|injection H as <-; left; auto].
+  right. destruct (m_cont m b o) as [x|] eqn:C; [|injection H as <-; left; auto].
+  right. destruct (is_bool_ty t) eqn:B; [|discriminate].
+  destruct x as [[|[p|p|]|p]| | | |]; try discriminate; injection H as <-;
+    repeat split; auto; eexists; split; eauto; split; discriminate.
+Qed.
+
+Lemma is_scalar_not_fun : forall t, is_scalar t = true -> is_fun t = false.
+Proof. intros t H; unfold is_scalar, is_fun in *; destruct (unroll t); try discriminate; reflexivity. Qed.
+
+Lemma is_scalar_not_comp : forall t, is_scalar t = true -> is_comp t = false.
+Proof. intros t H; unfold is_scalar, is_comp in *; destruct (unroll t); try discriminate; reflexivity. Qed.
+
+Lemma init_holds : forall fl en m lv b o, eval_lval fl en m lv = Ok (b, o) ->
+  holds q_verified fl en m (AUninitialized lv) -> m_cont m b o <> None.
+Proof.
+  intros fl en m lv b o He H. unfold holds in H; cbn [create_pred eval_pred] in H. rewrite He in H.
+  injection H as H. apply andb_true_iff in H as [_ H]. destruct (m_cont m b o); congruence.
+Qed.
+
+Lemma bool_self : forall fl en m lv, holds q_verified fl en m (AInvalidBool lv) ->
+  exists v, eval fl en m (ELval lv) = Ok v.
+Proof.
+  intros fl en m lv H. unfold holds in H; cbn [create_pred eval_pred eval_term] in H.
+  unfold eval_tc in H. destruct (eval fl en m (ELval lv)) as [v| |]; eauto; discriminate.
+Qed.
+
+Theorem lval_read_sound : forall fl en m lv b o k, mem_ok m -> wf_lval lv ->
+  vars_ok en m (vars_lval lv) -> eval_lval fl en m lv = Ok (b, o) ->
+  all_hold q_verified fl en m (rte_lchildren q_verified fl lv) ->
+  all_hold q_verified fl en m (lval_node q_verified fl lv) ->
+  eval fl en m (ELval lv) = Ub k ->
+  (eval_align fl en m lv = Ub k \/
+   (eval_align fl en m lv = Ok tt /\ load m (typeof_lval lv) (b, o) = Ub k)) ->
+  ub_enabled fl k = false.
+Proof.
+  intros fl en m lv b o k Hm Hw Hv He Hc H Hself [Ha|[Ha Hl]].
+  - (* alignment of the dereferenced pointer *)
+    destruct lv as [[v|e] off]; cbn [eval_align] in Ha; [discriminate|].
+    pose proof He as He'. cbn [eval_lval eval_lhost] in He'. apply bind_ok in He' as ((bb & oo) & Hh & _).
+    apply bind_ok in Hh as (pv & Hp & Hh). destruct pv as [| | |pb po|]; try discriminate.
+    rewrite Hp in Ha; cbn [bind] in Ha.
+    destruct (aligned m pb po (pointee (typeof e))) eqn:A; [discriminate|]. injection Ha as <-.
+    cbn [ub_enabled]. destruct (f_pointer_alignment fl) eqn:F; auto. exfalso.
+    assert (Hve : vars_ok en m (vars_exp e)) by (intros x Hx; apply Hv; cbn; apply in_or_app; auto).
+    assert (All : all_hold q_verified fl en m (pointer_alignment (f_remove_trivial fl) e (typeof e))).
+    { unfold lval_node, aligned_access in H. apply all_hold_app in H as [_ H].
+      apply all_hold_app in H as [H _].
+      destruct (host_emits_alignment e) eqn:Hem.
+      - cbn [rte_lchildren rte_lhost] in Hc. apply all_hold_app in Hc as [Hc _].
+        assert (I := host_alignment_incl _ _ _ _ _ _ Hem Hp). rewrite F in I; cbn [gate] in I.
+        exact (all_hold_incl _ _ _ _ _ _ I Hc).
+      - rewrite F in H; exact H. }
+    pose proof (pointer_alignment_sound _ _ _ _ _ _ _ _ _ Hm Hve Hp All). congruence.
+  - (* the load *)
+    apply load_ub in Hl as (Sc & [(-> & V)|[(-> & V & C)|(-> & V & B & x & C & N0 & N1)]]); cbn [ub_enabled].
+    + destruct (f_mem_access fl) eqn:F; auto. exfalso.
+      unfold lval_node in H. apply all_hold_app in H as [_ H]. apply all_hold_app in H as [_ H].
+      apply all_hold_app in H as [H _]. rewrite F in H; cbn [gate] in H.
+      pose proof (lval_assertion_sound _ _ _ _ _ _ _ _ Hm Hv Hw He (is_scalar_not_fun _ Sc) H). congruence.
+    + destruct (f_initialized fl) eqn:F; auto. exfalso.
+      unfold lval_node in H. apply all_hold_app in H as [_ H]. apply all_hold_app in H as [_ H].
+      apply all_hold_app in H as [_ H]. rewrite F in H; cbn [gate] in H.
+      unfold init_assertion in H. rewrite (is_scalar_not_comp _ Sc), (is_scalar_not_fun _ Sc) in H.
+      destruct lv as [[v|e] [|fty foff o'|i o']]; cbn [negb orb andb] in H;
+        try (exact (init_holds _ _ _ _ _ _ He (H _ false (or_introl eq_refl)) C)).
+      destruct (vglob v || vformal v || vtemp v) eqn:G; cbn [negb andb] in H;
+        [|exact (init_holds _ _ _ _ _ _ He (H _ false (or_introl eq_refl)) C)].
+      destruct (Hv v (or_introl eq_refl)) as (_ & Hi & _).
+      cbn [eval_lval eval_lhost eval_offset bind typeof_lhost] in He. injection He as <- <-.
+      apply (Hi G Sc C).
+    + destruct (f_bool_value fl) eqn:F; auto. exfalso.
+      unfold lval_node in H. apply all_hold_app in H as [H _].
+      assert (NP : match unroll (typeof_lval lv) with TPtr _ => False | _ => True end)
+        by (unfold is_bool_ty in B; destruct (unroll (typeof_lval lv)); try discriminate; exact I).
+      destruct (unroll (typeof_lval lv)) eqn:U; try contradiction;
+        rewrite B, F in H; cbn [gate andb] in H; unfold bool_value in H;
+        (destruct (f_remove_trivial fl &&
+                   match lv with LV (LVar v) ONo => negb (vglob v) && negb (vaddrof v) | _ => false end) eqn:E;
+         [|destruct (bool_self _ _ _ _ (H _ false (or_introl eq_refl))) as (vv & Ev);
+           rewrite Ev in Hself; discriminate]);
+        destruct lv as [[v|e] [|fty foff o'|i o']]; cbn [andb] in E; try (rewrite andb_false_r in E; discriminate);
+        apply andb_true_iff in E as [_ E]; apply andb_true_iff in E as [E1 E2];
+        apply negb_true_iff in E1, E2;
+        destruct (Hv v (or_introl eq_refl)) as (_ & _ & Hb & _);
+        cbn [eval_lval eval_lhost eval_offset bind typeof_lhost typeof_lval offset_type] in He, B;
+        injection He as <- <-;
+        destruct (Hb E1 E2 B x C) as [->| ->]; congruence.
+Qed.
+
+(* ========================================================================= *)
+(* 12. Main theorem                                                           *)
+(* ========================================================================= *)
+
+Definition vars_lhost (h : lhost) : list var :=
+  match h with LVar v => [v] | LMem e => vars_exp e end.
+
+Lemma vars_lval_split : forall h o, vars_lval (LV h o) = vars_lhost h ++ vars_off o.
+Proof. destruct h; reflexivity. Qed.
+
+Lemma is_finite_not_nan : forall prec emax (x : Binary.binary_float prec emax),
+  Binary.is_finite _ _ x = true -> Binary.is_nan _ _ x = false.
+Proof. intros prec emax x H; destruct x; simpl in *; congruence. Qed.
+
+(** Soundness of the verified RTE generator: when every emitted guard
+    holds, evaluation raises no enabled undefined behavior. *)
+Theorem rte_exp_sound : forall fl en m e, mem_ok m -> wf_exp e -> vars_ok en m (vars_exp e) ->
+  all_hold q_verified fl en m (rte_exp q_verified fl e) ->
+  forall k, eval fl en m e = Ub k -> ub_enabled fl k = false.
+Proof.
+  intros fl en m e Hm.
+  induction e as [z ik | f | f | lv IHlv | ty | e1 IHe1 | ty | op e1 IHe1 t | op e1 IHe1 e2 IHe2 t
+                 | t e1 IHe1 | lv IHlv | lv IHlv | h IHh o IHo | v | e1 IHe1 | | fty foff o IHo
+                 | i IHi o IHo]
+    using exp_mut with
+    (P0 := fun lv => wf_lval lv -> vars_ok en m (vars_lval lv) ->
+             all_hold q_verified fl en m (rte_lchildren q_verified fl lv) ->
+             forall k, eval_lval fl en m lv = Ub k -> ub_enabled fl k = false)
+    (P1 := fun h => wf_lhost h -> vars_ok en m (vars_lhost h) ->
+             all_hold q_verified fl en m (rte_lhost q_verified fl h) ->
+             forall k, eval_lhost fl en m h = Ub k -> ub_enabled fl k = false)
+    (P2 := fun o => wf_off o -> vars_ok en m (vars_off o) ->
+             all_hold q_verified fl en m (rte_off q_verified fl o) ->
+             forall t a k, eval_offset fl en m t o a = Ub k -> ub_enabled fl k = false);
+    intros Hw Hv H.
+  - (* EConst *)
+    intros kk He; cbn [eval] in He; apply tc_ub in He; discriminate.
+  - (* EFConst32 *)
+    intros kk He. pose proof He as He0. cbn [eval] in He; apply tc_ub in He.
+    unfold fres32 in He. destruct (special32 fl f) eqn:Sp; [|discriminate].
+    apply raise_ub in He as [-> [C|C]]; [discriminate|]. cbn [ub_enabled] in *. exfalso.
+    cbn [rte_exp] in H; unfold fconst_node in H.
+    destruct (Binary.is_finite _ _ f) eqn:Fin.
+    + unfold special32 in Sp. rewrite Fin, is_finite_not_nan in Sp by exact Fin.
+      destruct (f_nan_only fl); discriminate.
+    + rewrite C in H; cbn [gate andb negb] in H.
+      destruct (finite_alarm_self _ _ _ _ _ H) as (vv & Ev). rewrite Ev in He0; discriminate.
+  - (* EFConst64 *)
+    intros kk He. pose proof He as He0. cbn [eval] in He; apply tc_ub in He.
+    unfold fres64 in He. destruct (special64 fl f) eqn:Sp; [|discriminate].
+    apply raise_ub in He as [-> [C|C]]; [discriminate|]. cbn [ub_enabled] in *. exfalso.
+    cbn [rte_exp] in H; unfold fconst_node in H.
+    destruct (Binary.is_finite _ _ f) eqn:Fin.
+    + unfold special64 in Sp. rewrite Fin, is_finite_not_nan in Sp by exact Fin.
+      destruct (f_nan_only fl); discriminate.
+    + rewrite C in H; cbn [gate andb negb] in H.
+      destruct (finite_alarm_self _ _ _ _ _ H) as (vv & Ev). rewrite Ev in He0; discriminate.
+  - (* ELval *)
+    intros kk He. pose proof He as He0. cbn [wf_exp vars_exp rte_exp] in Hw, Hv, H.
+    apply all_hold_app in H as [Hc Hn].
+    cbn [eval] in He; apply tc_ub in He. apply bind_ub in He as [He|([b o] & Hl & He)].
+    + exact (IHlv Hw Hv Hc kk He).
+    + apply bind_ub in He as [Ha|([] & Ha & Hld)].
+      * exact (lval_read_sound _ _ _ _ _ _ _ Hm Hw Hv Hl Hc Hn He0 (or_introl Ha)).
+      * exact (lval_read_sound _ _ _ _ _ _ _ Hm Hw Hv Hl Hc Hn He0 (or_intror (conj Ha Hld))).
+  - intros kk He; cbn [eval] in He; apply tc_ub in He; discriminate.
+  - intros kk He; cbn [eval] in He; apply tc_ub in He; discriminate.
+  - intros kk He; cbn [eval] in He; apply tc_ub in He; discriminate.
+  - (* EUnOp *)
+    cbn [wf_exp vars_exp rte_exp] in Hw, Hv, H. destruct Hw as [Hwt Hw1].
+    apply all_hold_app in H as [H1 Hn].
+    intros kk He. apply eval_unop_ub in He as [He|(v1 & E1 & Hu)].
+    + exact (IHe1 Hw1 Hv H1 kk He).
+    + exact (unop_node_sound _ _ _ _ _ _ _ _ Hm Hwt E1 H1 Hn Hu).
+  - (* EBinOp *)
+    cbn [wf_exp vars_exp rte_exp] in Hw, Hv, H. destruct Hw as (Hwt & Hw1 & Hw2).
+    apply vars_ok_app in Hv as [Hv1 Hv2].
+    apply all_hold_app in H as [H1 H]. apply all_hold_app in H as [H2 Hn].
+    intros kk He. pose proof He as He0. apply eval_binop_ub in He as [He|[He|(v1 & v2 & E1 & E2 & Hb)]].
+    + exact (IHe1 Hw1 Hv1 H1 kk He).
+    + exact (IHe2 Hw2 Hv2 H2 kk He).
+    + exact (binop_node_sound _ _ _ _ _ _ _ _ _ _ Hm Hwt E1 E2 Hn He0 Hb).
+  - (* ECast *)
+    cbn [wf_exp vars_exp rte_exp] in Hw, Hv, H. destruct Hw as [Hbf Hw1].
+    apply all_hold_app in H as [H1 Hn].
+    intros kk He. pose proof He as He0. apply eval_cast_ub in He as [He|(v1 & E1 & Hc)].
+    + exact (IHe1 Hw1 Hv H1 kk He).
+    + exact (cast_node_sound _ _ _ _ _ _ _ Hm Hbf Hv E1 Hn He0 Hc).
+  (* EAddrOf, EStartOf *)
+  - cbn [wf_exp vars_exp rte_exp] in Hw, Hv, H; apply all_hold_app in H as [Hc Hn];
+    intros kk He; pose proof He as He0; cbn [eval] in He; apply tc_ub in He;
+    apply bind_ub in He as [He|([b o] & Hl & He)];
+    [ exact (IHlv Hw Hv Hc kk He)
+    | destruct lv as [lh [|fty foff o'|i o']]; try discriminate;
+      unfold obj_check in He; cbn [fst snd] in He;
+      (destruct (is_null b o || object_pointer m b o); [discriminate|]);
+      injection He as <-; cbn [ub_enabled]; destruct (f_pointer_value fl) eqn:F; auto; exfalso;
+      cbn [gate] in Hn;
+      destruct (pointer_value_self _ _ _ _ _ Hn eq_refl) as (vv & Ev); rewrite Ev in He0; discriminate ].
+  - cbn [wf_exp vars_exp rte_exp] in Hw, Hv, H; apply all_hold_app in H as [Hc Hn];
+    intros kk He; pose proof He as He0; cbn [eval] in He; apply tc_ub in He;
+    apply bind_ub in He as [He|([b o] & Hl & He)];
+    [ exact (IHlv Hw Hv Hc kk He)
+    | destruct lv as [lh [|fty foff o'|i o']]; try discriminate;
+      unfold obj_check in He; cbn [fst snd] in He;
+      (destruct (is_null b o || object_pointer m b o); [discriminate|]);
+      injection He as <-; cbn [ub_enabled]; destruct (f_pointer_value fl) eqn:F; auto; exfalso;
+      cbn [gate] in Hn;
+      destruct (pointer_value_self _ _ _ _ _ Hn eq_refl) as (vv & Ev); rewrite Ev in He0; discriminate ].
+  - (* LV *)
+    cbn [wf_lval rte_lchildren] in Hw, H. destruct Hw as (Hwh & Hwo & _).
+    rewrite vars_lval_split in Hv. apply vars_ok_app in Hv as [Hvh Hvo].
+    apply all_hold_app in H as [Hh Ho].
+    intros kk He. cbn [eval_lval] in He. apply bind_ub in He as [He|(a & Ha & He)].
+    + exact (IHh Hwh Hvh Hh kk He).
+    + exact (IHo Hwo Hvo Ho _ _ kk He).
+  - (* LVar *)
+    intros kk He; cbn [eval_lhost] in He; discriminate.
+  - (* LMem *)
+    cbn [wf_lhost vars_lhost rte_lhost] in Hw, Hv, H.
+    intros kk He. cbn [eval_lhost] in He. apply bind_ub in He as [He|(vv & Ev & He)].
+    + exact (IHe1 Hw Hv H kk He).
+    + destruct vv; discriminate.
+  - (* ONo *)
+    intros tt a kk He; cbn [eval_offset] in He; discriminate.
+  - (* OField *)
+    cbn [wf_off vars_off rte_off] in Hw, Hv, H.
+    intros tt a kk He. cbn [eval_offset] in He. exact (IHo Hw Hv H _ _ kk He).
+  - (* OIndex *)
+    cbn [wf_off vars_off rte_off] in Hw, Hv, H. destruct Hw as [Hwi Hwo].
+    apply vars_ok_app in Hv as [Hvi Hvo]. apply all_hold_app in H as [Hi Ho].
+    intros tt a kk He. cbn [eval_offset] in He. apply bind_ub in He as [He|(vv & Ev & He)].
+    + exact (IHi Hwi Hvi Hi kk He).
+    + destruct vv; try discriminate. destruct (unroll tt); try discriminate.
+      exact (IHo Hwo Hvo Ho _ _ kk He).
+Qed.
+
+(** With every check enabled, the guards rule out every undefined behavior. *)
+Theorem rte_exp_sound_all : forall en m e, mem_ok m -> wf_exp e -> vars_ok en m (vars_exp e) ->
+  all_hold q_verified flags_all en m (rte_exp q_verified flags_all e) ->
+  forall k, eval flags_all en m e <> Ub k.
+Proof.
+  intros en m e Hm Hw Hv H k He. pose proof (rte_exp_sound _ _ _ _ Hm Hw Hv H k He) as E.
+  destruct k; discriminate E.
+Qed.
