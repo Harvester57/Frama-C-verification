@@ -87,7 +87,20 @@ CITED_THEOREMS = {
         "rte_instr_trivial_subset",
         "shift_invalid_alarm_false",
     ],
-    "RteAlarms.v": ["div_pred_exact", "index_pred_exact", "shift_pred_exact", "overflow_pred_exact", "f2i_pred_exact"],
+    "RteAlarms.v": [
+        "div_pred_exact",
+        "index_pred_exact",
+        "shift_pred_exact",
+        "overflow_pred_exact",
+        "f2i_pred_exact",
+        "f2i_pred_exact32",
+        "finite_pred_exact64",
+        "finite_pred_exact32",
+        "nan_pred_exact64",
+        "nan_pred_exact32",
+        "pointer_value_pred_exact",
+        "bool_pred_exact",
+    ],
 }
 
 EMOJI_RE = re.compile("[\U0001f300-\U0001faff\U00002600-\U000027bf\U0001f1e0-\U0001f1ff\U0000fe0f]")
@@ -207,6 +220,9 @@ def test_cited_theorems_exist() -> None:
         assert re.search(rf"^Definition {alias}\b", gen, re.M), alias
     assert re.search(r"^Definition f2i_pred\b", _rocq_source("RteAlarms.v"), re.M)
     assert re.search(r"^Definition invalid_implies_false\b", _rocq_source("RteMono.v"), re.M)
+    sound_src = _rocq_source("RteSound.v")
+    for circular in ("finite_alarm_self", "pointer_value_self", "float_self", "bool_self"):
+        assert circular not in sound_src, f"circular helper {circular} reintroduced in RteSound.v"
 
 
 def test_extracted_ocaml_hygiene_and_exports() -> None:
@@ -260,12 +276,12 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
 
     total_thms = sum(len(_theorems(v)) for v in V_FILES if v != "Extract.v")
     total_lems = sum(len(_lemmas(v)) for v in V_FILES if v != "Extract.v")
-    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 74
+    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 80
     assert total_lems == rep["lemma_count"] == 192
-    assert rep["total_proved_statements"] == 266
+    assert rep["total_proved_statements"] == 272
     assert rep["unexpected_axioms"] == []
     assert rep["closed_under_global_context_count"] == 19
-    assert rep["stdlib_reals_only_count"] == 51
+    assert rep["stdlib_reals_only_count"] == 57
     assert rep["stdlib_reals_and_compcert_count"] == 4
     assert all(t.startswith("RteCompCertBridge.") for t in rep["stdlib_reals_and_compcert_theorems"])
 

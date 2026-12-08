@@ -16,17 +16,17 @@ Modeled upstream code:
 | Item | Result |
 | --- | --- |
 | Rocq gates ([`./rocq/verify.sh`](./rocq/verify.sh)) | 6/6 passed, offline, [`./rocq/rocq_report.json`](./rocq/rocq_report.json) |
-| Proved statements | 266 (74 Theorems + 192 Lemmas), 0 `Admitted` |
-| Assumption audit (every Theorem) | 19 closed, 51 Stdlib.Reals only, 4 Stdlib.Reals + CompCert `Events` parameters (all in the bridge), 0 unexpected axioms |
-| Rocq sources | 14 files, 6,036 lines (largest: [`./rocq/RteSound.v`](./rocq/RteSound.v), 1,219) |
-| Extracted OCaml | [`./rocq/extracted/rte_core_rocq.ml`](./rocq/extracted/rte_core_rocq.ml) (5,934 lines) and `.mli` (1,429 lines); 45 `api_*` operations (35 verified + 10 `_upstream`) |
+| Proved statements | 272 (80 Theorems + 192 Lemmas), 0 `Admitted` |
+| Assumption audit (every Theorem) | 19 closed, 57 Stdlib.Reals only, 4 Stdlib.Reals + CompCert `Events` parameters (all in the bridge), 0 unexpected axioms |
+| Rocq sources | 14 files, 6,286 lines (largest: [`./rocq/RteSound.v`](./rocq/RteSound.v), 1,219) |
+| Extracted OCaml | [`./rocq/extracted/rte_core_rocq.ml`](./rocq/extracted/rte_core_rocq.ml) (6,231 lines) and `.mli` (1,438 lines); 45 `api_*` operations (35 verified + 10 `_upstream`) |
 | Differential campaign ([`./diff/run_diff.sh`](./diff/run_diff.sh)) | 5/5 parts passed, offline, [`./diff/diff_report.json`](./diff/diff_report.json) |
 | Live defects | 6 confirmed, issues #192 to #197 |
 
 Main theorems:
 
 - Soundness ([`./rocq/RteSound.v`](./rocq/RteSound.v)): `rte_exp_sound` and `rte_lval_read_sound`: on a well-formed expression and a state satisfying the memory invariants, if every alarm of the verified generator holds, evaluation has no undefined behavior whose check is enabled; `rte_exp_sound_all`: with every check on, no undefined behavior at all. [`./rocq/RteSoundStmt.v`](./rocq/RteSoundStmt.v) lifts this to instructions (`rte_instr_sound`) and to annotated statements (`annotate_sound`: an annotated program stops at a failing assertion before any enabled undefined behavior).
-- Exactness, no false alarm ([`./rocq/RteAlarms.v`](./rocq/RteAlarms.v)): `div_pred_exact`, `index_pred_exact`, `shift_pred_exact`, `overflow_pred_exact`, `f2i_pred_exact`, `f2i_pred_exact32`: each alarm predicate holds exactly when the guarded operation is defined (the float-to-int guards on the rounded IEEE value, C99 6.3.1.4p1).
+- Exactness, no false alarm ([`./rocq/RteAlarms.v`](./rocq/RteAlarms.v)): `div_pred_exact`, `index_pred_exact`, `shift_pred_exact`, `overflow_pred_exact`, `f2i_pred_exact`, `f2i_pred_exact32`, `finite_pred_exact64`, `finite_pred_exact32`, `nan_pred_exact64`, `nan_pred_exact32`, `pointer_value_pred_exact`, `bool_pred_exact`: each alarm predicate holds exactly when the guarded operation is defined (with non-raising raw evaluation `eval_raw` for special floats, pointer values, and `_Bool` loads, and float-to-int guards on the rounded IEEE value, C99 6.3.1.4p1).
 - Flag monotonicity ([`./rocq/RteMono.v`](./rocq/RteMono.v)): `rte_exp_mono`, `rte_instr_mono`: enabling more checks only adds alarms.
 - Trivial-alarm elision ([`./rocq/RteMono.v`](./rocq/RteMono.v)): `rte_exp_trivial_subset`, `rte_instr_trivial_subset`: with removal on, every emitted alarm is also emitted with `-rte-trivial-annotations`, so the soundness theorem, which holds for both settings, is not weakened by the removal; `invalid_implies_false` (= `shift_invalid_alarm_false`): a left-shift overflow alarm that the verified generator tags invalid never holds.
 - Totality: `rte_verified_no_crash` ([`./rocq/RteGen.v`](./rocq/RteGen.v)): the verified generator never takes the path that raises `Z.Overflow` upstream.
@@ -54,7 +54,7 @@ Differential parts:
 | [`./rocq/RteApi.v`](./rocq/RteApi.v) | 45 flat extractable operations |
 | [`./rocq/RteCompCertBridge.v`](./rocq/RteCompCertBridge.v) | Bridges to CompCert `Integers`, `Floats`, `Memory`, `Cop`, `Clight`, `ClightBigstep` |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | `WITNESS` catalogue, `refute_buggy_*` / `fixed_*_satisfies_spec` pairs |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for all 74 Theorems, extraction |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for all 80 Theorems, extraction |
 | [`./diff/diff_driver.py`](./diff/diff_driver.py), [`./diff/partc_model.ml`](./diff/partc_model.ml) | Differential driver, Part C model runner |
 | [`./tests/test_rte_verified.py`](./tests/test_rte_verified.py) | Host QA suite |
 | [`./TCB_AUDIT.md`](./TCB_AUDIT.md) | Trusted computing base and modeling caveats |

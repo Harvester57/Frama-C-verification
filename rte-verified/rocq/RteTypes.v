@@ -317,11 +317,15 @@ Inductive alarm :=
     - [TmC e]: the C value of [e] ([Logic_utils.expr_to_term ~coerce:`Always]);
     - [TmMath e]: [overflowed_expr_to_term e], the top operator of [e]
       read in mathematical (integer or real) arithmetic;
+    - [TmRaw e]: non-raising raw evaluation of the top operation of [e]
+      (used to read a [_Bool] lvalue's stored integer without raising
+      [UB_bool]);
     - [TmZ n]: an integer constant;
     - [TmUintptr e]: [(uintptr_t)e]. *)
 Inductive term :=
   | TmC (e : exp)
   | TmMath (e : exp)
+  | TmRaw (e : exp)
   | TmZ (z : Z)
   | TmUintptr (e : exp).
 

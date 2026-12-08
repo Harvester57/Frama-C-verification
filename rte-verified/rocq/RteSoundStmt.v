@@ -65,18 +65,24 @@ Proof.
     apply bind_ub in He as [He|(vs & _ & He)]; [exact (IH Hwl Hvl Hl k He)|discriminate].
 Qed.
 
+Definition wf_opt_lval (o : option lval) : Prop :=
+  match o with None => True | Some lv => wf_lval lv end.
+
+Definition vars_opt_lval (o : option lval) : list var :=
+  match o with None => [] | Some lv => vars_lval lv end.
+
 Definition wf_instr (i : instr) : Prop :=
   match i with
   | ISet lv e => wf_lval lv /\ wf_exp e
-  | ICall _ fn args => wf_exp fn /\ wf_args args
-  | IDirectCall _ args => wf_args args
+  | ICall ret fn args => wf_opt_lval ret /\ wf_exp fn /\ wf_args args
+  | IDirectCall ret args => wf_opt_lval ret /\ wf_args args
   end.
 
 Definition vars_instr (i : instr) : list var :=
   match i with
   | ISet lv e => vars_lval lv ++ vars_exp e
-  | ICall _ fn args => vars_exp fn ++ vars_args args
-  | IDirectCall _ args => vars_args args
+  | ICall ret fn args => vars_opt_lval ret ++ vars_exp fn ++ vars_args args
+  | IDirectCall ret args => vars_opt_lval ret ++ vars_args args
   end.
 
 Lemma valid_function_holds : forall fl en m fn n id,
@@ -87,6 +93,26 @@ Proof.
   injection H as H. destruct (m_fun m id) as [n'|]; [eauto|discriminate].
 Qed.
 
+(** Soundness of an lvalue write (used by assignments and call return lvalues). *)
+Lemma write_sound : forall fl en m lv v, mem_ok m -> wf_lval lv -> vars_ok en m (vars_lval lv) ->
+  all_hold q_verified fl en m (write_node q_verified fl lv) ->
+  all_hold q_verified fl en m (rte_lchildren q_verified fl lv) ->
+  forall k, write fl en m lv v = Ub k -> ub_enabled fl k = false.
+Proof.
+  intros fl en m lv v Hm Hwl Hvl Hwn Hc k He.
+  unfold write_node in Hwn; apply all_hold_app in Hwn as [Hal Hma].
+  unfold write in He. apply bind_ub in He as [He|((b, o) & El & He)];
+    [exact (rte_lval_sound _ _ _ _ Hm Hwl Hvl Hc k He)|].
+  apply bind_ub in He as [He|([] & Ea & He)];
+    [exact (align_sound _ _ _ _ _ Hm Hvl Hc Hal (ex_intro _ _ El) He)|].
+  cbn [fst snd] in He.
+  destruct (is_scalar (typeof_lval lv)) eqn:Sc; cbn [negb] in He; [|discriminate].
+  destruct (valid_access m b o (typeof_lval lv)) eqn:V; cbn [negb] in He; [discriminate|].
+  injection He as <-. cbn [ub_enabled]. destruct (f_mem_access fl) eqn:F; auto. exfalso.
+  cbn [gate] in Hma.
+  pose proof (lval_assertion_sound _ _ _ _ _ _ _ _ Hm Hvl Hwl El (is_scalar_not_fun _ Sc) Hma). congruence.
+Qed.
+
 (** Soundness of the guards of an instruction. *)
 Theorem rte_instr_sound : forall fl en m i, mem_ok m -> wf_instr i -> vars_ok en m (vars_instr i) ->
   all_hold q_verified fl en m (rte_instr q_verified fl i) ->
@@ -95,20 +121,11 @@ Proof.
   intros fl en m i Hm Hw Hv H k He. destruct i as [lv e|ret fn args|ret args]; cbn [exec_instr] in He.
   - destruct Hw as [Hwl Hwe]. cbn [vars_instr] in Hv; apply vars_ok_app in Hv as [Hvl Hve].
     cbn [rte_instr] in H. apply all_hold_app in H as [Hwn H]. apply all_hold_app in H as [Hc He'].
-    unfold write_node in Hwn. apply all_hold_app in Hwn as [Hal Hma].
     apply bind_ub in He as [He|(v & Ev & He)]; [exact (rte_exp_sound _ _ _ _ Hm Hwe Hve He' k He)|].
-    unfold write in He. apply bind_ub in He as [He|((b, o) & El & He)];
-      [exact (rte_lval_sound _ _ _ _ Hm Hwl Hvl Hc k He)|].
-    apply bind_ub in He as [He|([] & Ea & He)];
-      [exact (align_sound _ _ _ _ _ Hm Hvl Hc Hal (ex_intro _ _ El) He)|].
-    cbn [fst snd] in He.
-    destruct (is_scalar (typeof_lval lv)) eqn:Sc; cbn [negb] in He; [|discriminate].
-    destruct (valid_access m b o (typeof_lval lv)) eqn:V; cbn [negb] in He; [discriminate|].
-    injection He as <-. cbn [ub_enabled]. destruct (f_mem_access fl) eqn:F; auto. exfalso.
-    cbn [gate] in Hma.
-    pose proof (lval_assertion_sound _ _ _ _ _ _ _ _ Hm Hvl Hwl El (is_scalar_not_fun _ Sc) Hma). congruence.
-  - destruct Hw as [Hwf Hwa]. cbn [vars_instr] in Hv; apply vars_ok_app in Hv as [Hvf Hva].
-    cbn [rte_instr] in H. apply all_hold_app in H as [_ H]. apply all_hold_app in H as [_ H].
+    exact (write_sound _ _ _ _ _ Hm Hwl Hvl Hwn Hc k He).
+  - destruct Hw as (Hwr & Hwf & Hwa). cbn [vars_instr] in Hv; apply vars_ok_app in Hv as [Hvr Hv].
+    apply vars_ok_app in Hv as [Hvf Hva].
+    cbn [rte_instr] in H. apply all_hold_app in H as [Hwn H]. apply all_hold_app in H as [Hlc H].
     apply all_hold_app in H as [Hf H]. apply all_hold_app in H as [Ha Hp].
     apply bind_ub in He as [He|(f & Ef & He)]; [exact (rte_exp_sound _ _ _ _ Hm Hwf Hvf Hf k He)|].
     apply bind_ub in He as [He|(vs & _ & He)]; [exact (eval_args_sound _ _ _ _ Hm Hwa Hva Ha k He)|].
@@ -122,17 +139,21 @@ Proof.
     destruct f as [| | | |id]; try (injection He as <-; cbn [ub_enabled];
       destruct (f_pointer_call fl) eqn:F; auto; destruct (Fp eq_refl) as (? & ? & HH & _); discriminate).
     destruct (m_fun m id) as [n|] eqn:Mf.
-    + destruct (Nat.eqb n (length args)) eqn:Nn; [destruct ret; discriminate|].
-      injection He as <-; cbn [ub_enabled]. destruct (f_pointer_call fl) eqn:F; auto.
-      destruct (Fp eq_refl) as (id' & n' & HH & Hm' & En). injection HH as <-.
-      rewrite Mf in Hm'; injection Hm' as <-. apply Nat.eqb_eq in En; rewrite En, Nat.eqb_refl in Nn.
-      discriminate.
+    + destruct (Nat.eqb n (length args)) eqn:Nn.
+      * destruct ret as [lv|]; [|discriminate].
+        exact (write_sound _ _ _ _ _ Hm Hwr Hvr Hwn Hlc k He).
+      * injection He as <-; cbn [ub_enabled]. destruct (f_pointer_call fl) eqn:F; auto.
+        destruct (Fp eq_refl) as (id' & n' & HH & Hm' & En). injection HH as <-.
+        rewrite Mf in Hm'; injection Hm' as <-. apply Nat.eqb_eq in En; rewrite En, Nat.eqb_refl in Nn.
+        discriminate.
     + injection He as <-; cbn [ub_enabled]. destruct (f_pointer_call fl) eqn:F; auto.
       destruct (Fp eq_refl) as (id' & n' & HH & Hm' & _). injection HH as <-. congruence.
-  - cbn [vars_instr] in Hv. cbn [rte_instr] in H. apply all_hold_app in H as [_ H].
-    apply all_hold_app in H as [_ Ha].
-    apply bind_ub in He as [He|(vs & _ & He)]; [exact (eval_args_sound _ _ _ _ Hm Hw Hv Ha k He)|].
-    destruct ret; discriminate.
+  - destruct Hw as [Hwr Hwa]. cbn [vars_instr] in Hv; apply vars_ok_app in Hv as [Hvr Hva].
+    cbn [rte_instr] in H. apply all_hold_app in H as [Hwn H].
+    apply all_hold_app in H as [Hlc Ha].
+    apply bind_ub in He as [He|(vs & _ & He)]; [exact (eval_args_sound _ _ _ _ Hm Hwa Hva Ha k He)|].
+    destruct ret as [lv|]; [|discriminate].
+    exact (write_sound _ _ _ _ _ Hm Hwr Hvr Hwn Hlc k He).
 Qed.
 
 (* ========================================================================= *)

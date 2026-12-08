@@ -29,6 +29,12 @@ Print Assumptions RteAlarms.shift_pred_exact.
 Print Assumptions RteAlarms.overflow_pred_exact.
 Print Assumptions RteAlarms.f2i_pred_exact.
 Print Assumptions RteAlarms.f2i_pred_exact32.
+Print Assumptions RteAlarms.finite_pred_exact64.
+Print Assumptions RteAlarms.finite_pred_exact32.
+Print Assumptions RteAlarms.nan_pred_exact64.
+Print Assumptions RteAlarms.nan_pred_exact32.
+Print Assumptions RteAlarms.pointer_value_pred_exact.
+Print Assumptions RteAlarms.bool_pred_exact.
 Print Assumptions RteGen.rte_verified_no_crash.
 Print Assumptions RteSoundBase.cfold_sound.
 Print Assumptions RteSoundBase.pointer_alignment_sound.

@@ -40,6 +40,16 @@ Definition write (fl : flags) (en : env) (m : mem) (lv : lval) (v : val) : res m
   else if negb (valid_access m (fst a) (snd a) t) then Ub UB_mem
   else Ok (store m (fst a) (snd a) v).
 
+(** Default well-typed return value for opaque callees. *)
+Definition default_val (t : typ) : val :=
+  match unroll t with
+  | TInt _ | TEnum _ | TBitfield _ _ => VInt 0
+  | TFloat FDouble => VF64 Float.zero
+  | TFloat FFloat => VF32 Float32.zero
+  | TPtr _ => VPtr 0 0
+  | _ => VInt 0
+  end.
+
 Definition exec_instr (fl : flags) (en : env) (m : mem) (i : instr) : res mem :=
   match i with
   | ISet lv e => do v <- eval fl en m e; write fl en m lv v
@@ -50,7 +60,10 @@ Definition exec_instr (fl : flags) (en : env) (m : mem) (i : instr) : res mem :=
       | VFun id =>
           match m_fun m id with
           | Some n => if Nat.eqb n (length args) then
-                        match ret with None => Ok m | Some _ => Stuck end
+                        match ret with
+                        | None => Ok m
+                        | Some lv => write fl en m lv (default_val (typeof_lval lv))
+                        end
                       else Ub UB_fptr
           | None => Ub UB_fptr
           end
@@ -58,7 +71,10 @@ Definition exec_instr (fl : flags) (en : env) (m : mem) (i : instr) : res mem :=
       end
   | IDirectCall ret args =>
       do vs <- eval_args fl en m args;
-      match ret with None => Ok m | Some _ => Stuck end
+      match ret with
+      | None => Ok m
+      | Some lv => write fl en m lv (default_val (typeof_lval lv))
+      end
   end.
 
 (* ========================================================================= *)
