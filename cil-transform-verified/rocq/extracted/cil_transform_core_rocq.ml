@@ -37,6 +37,22 @@ let eqb b1 b2 =
 
 module Nat =
  struct
+  (** val eqb : int -> int -> bool **)
+
+  let rec eqb n0 m =
+    (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+      (fun _ ->
+      (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+        (fun _ -> true)
+        (fun _ -> false)
+        m)
+      (fun n' ->
+      (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+        (fun _ -> false)
+        (fun m' -> eqb n' m')
+        m)
+      n0
+
   (** val leb : int -> int -> bool **)
 
   let rec leb n0 m =
@@ -195,6 +211,12 @@ let rec nth n0 l default =
               | [] -> default
               | _ :: l' -> nth m l' default)
     n0
+
+(** val concat : 'a1 list list -> 'a1 list **)
+
+let rec concat = function
+| [] -> []
+| x :: l0 -> app x (concat l0)
 
 (** val fold_right : ('a2 -> 'a1 -> 'a1) -> 'a1 -> 'a2 list -> 'a1 **)
 
@@ -1262,6 +1284,191 @@ let sf_upstream c =
         else nonmerge
       | _ :: _ -> nonmerge))
 
+(** val ret_rw : Zarith_shim.z -> Zarith_shim.z -> stmt -> stmt **)
+
+let rec ret_rw r lret s = match s with
+| SIf (c, s1, s2) -> SIf (c, (ret_rw r lret s1), (ret_rw r lret s2))
+| SLoop b ->
+  SLoop
+    (let rec go = function
+     | [] -> []
+     | i :: t -> let (ls, s0) = i in (ls, (ret_rw r lret s0)) :: (go t)
+     in go b)
+| SBlock b ->
+  SBlock
+    (let rec go = function
+     | [] -> []
+     | i :: t -> let (ls, s0) = i in (ls, (ret_rw r lret s0)) :: (go t)
+     in go b)
+| SReturn e0 ->
+  (match e0 with
+   | Some e ->
+     SBlock (([], (SSet (r, zero_off, e))) :: (([], (SGoto lret)) :: []))
+   | None -> SGoto lret)
+| _ -> s
+
+(** val oneret_body : Zarith_shim.z -> Zarith_shim.z -> stmt -> stmt **)
+
+let oneret_body r lret s =
+  SBlock (([], (ret_rw r lret s)) :: (((lret :: []), (SReturn (Some
+    (pVar r)))) :: []))
+
+type gdef =
+| GInit of Zarith_shim.z
+| GTentative
+| GExtern
+
+type gdecl = { g_name : Zarith_shim.z; g_static : bool; g_def : gdef }
+
+type tu = gdecl list
+
+(** val def_value : gdef -> Zarith_shim.z option **)
+
+let def_value = function
+| GInit v -> Some v
+| GTentative -> Some Zarith_shim.z_zero
+| GExtern -> None
+
+(** val is_static_named : Zarith_shim.z -> gdecl -> bool **)
+
+let is_static_named x d =
+  (&&) (Zarith_shim.z_eqb d.g_name x) d.g_static
+
+(** val is_ext_named : Zarith_shim.z -> gdecl -> bool **)
+
+let is_ext_named x d =
+  (&&) (Zarith_shim.z_eqb d.g_name x) (negb d.g_static)
+
+(** val static_of : tu -> Zarith_shim.z -> gdecl option **)
+
+let static_of u x =
+  find (is_static_named x) u
+
+(** val ext_decls : tu list -> Zarith_shim.z -> gdecl list **)
+
+let ext_decls p x =
+  filter (is_ext_named x) (concat p)
+
+(** val ext_value : tu list -> Zarith_shim.z -> Zarith_shim.z option **)
+
+let ext_value p x =
+  let ds = ext_decls p x in
+  (match filter (fun d -> match d.g_def with
+                          | GInit _ -> true
+                          | _ -> false) ds with
+   | [] ->
+     if existsb (fun d -> match d.g_def with
+                          | GTentative -> true
+                          | _ -> false)
+          ds
+     then Some Zarith_shim.z_zero
+     else None
+   | d :: l -> (match l with
+                | [] -> def_value d.g_def
+                | _ :: _ -> None))
+
+(** val resolve_sep :
+    tu list -> int -> Zarith_shim.z -> Zarith_shim.z option **)
+
+let resolve_sep p i x =
+  match static_of (nth i p []) x with
+  | Some d -> def_value d.g_def
+  | None -> ext_value p x
+
+type mname =
+| MExt of Zarith_shim.z
+| MStat of int * Zarith_shim.z
+
+(** val mname_eqb : mname -> mname -> bool **)
+
+let mname_eqb a b =
+  match a with
+  | MExt x ->
+    (match b with
+     | MExt y -> Zarith_shim.z_eqb x y
+     | MStat (_, _) -> false)
+  | MStat (i, x) ->
+    (match b with
+     | MExt _ -> false
+     | MStat (j, y) -> (&&) (Nat.eqb i j) (Zarith_shim.z_eqb x y))
+
+(** val rename_ref : tu list -> int -> Zarith_shim.z -> mname **)
+
+let rename_ref p i x =
+  match static_of (nth i p []) x with
+  | Some _ -> MStat (i, x)
+  | None -> MExt x
+
+(** val statics_of : int -> tu -> (mname * Zarith_shim.z option) list **)
+
+let rec statics_of i = function
+| [] -> []
+| d :: r ->
+  if d.g_static
+  then ((MStat (i, d.g_name)), (def_value d.g_def)) :: (statics_of i r)
+  else statics_of i r
+
+(** val all_statics :
+    int -> tu list -> (mname * Zarith_shim.z option) list **)
+
+let rec all_statics i = function
+| [] -> []
+| u :: r -> app (statics_of i u) (all_statics (Stdlib.succ i) r)
+
+(** val externals : tu list -> (mname * Zarith_shim.z option) list **)
+
+let externals p =
+  map (fun d -> ((MExt d.g_name), (ext_value p d.g_name)))
+    (filter (fun d -> negb d.g_static) (concat p))
+
+(** val merge : tu list -> (mname * Zarith_shim.z option) list **)
+
+let merge p =
+  app (all_statics 0 p) (externals p)
+
+(** val lookup :
+    (mname * Zarith_shim.z option) list -> mname -> Zarith_shim.z option **)
+
+let lookup m n0 =
+  match find (fun e -> mname_eqb (fst e) n0) m with
+  | Some p -> let (_, v) = p in v
+  | None -> None
+
+type graph = (Zarith_shim.z * Zarith_shim.z list) list
+
+(** val refs_of : graph -> Zarith_shim.z -> Zarith_shim.z list **)
+
+let refs_of g x =
+  match find (fun e -> Zarith_shim.z_eqb (fst e) x) g with
+  | Some p -> let (_, l) = p in l
+  | None -> []
+
+(** val mem : Zarith_shim.z -> Zarith_shim.z list -> bool **)
+
+let mem x l =
+  existsb (Zarith_shim.z_eqb x) l
+
+(** val step : graph -> Zarith_shim.z list -> Zarith_shim.z list **)
+
+let step g k =
+  app k (filter (fun y -> negb (mem y k)) (concat (map (refs_of g) k)))
+
+(** val closed : graph -> Zarith_shim.z list -> bool **)
+
+let closed g k =
+  forallb (fun x -> forallb (fun y -> mem y k) (refs_of g x)) k
+
+(** val keep_closure :
+    int -> graph -> Zarith_shim.z list -> Zarith_shim.z list option **)
+
+let rec keep_closure fuel g k =
+  if closed g k
+  then Some k
+  else ((fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+          (fun _ -> None)
+          (fun n0 -> keep_closure n0 g (step g k))
+          fuel)
+
 (** val tenv_of : (ident * ikind) list -> ident -> ikind **)
 
 let tenv_of l y =
@@ -1535,3 +1742,36 @@ let api_sf_allowed =
 
 let api_sf_no_special =
   no_special
+
+(** val api_oneret : Zarith_shim.z -> Zarith_shim.z -> stmt -> stmt **)
+
+let api_oneret =
+  oneret_body
+
+(** val api_resolve_sep :
+    tu list -> int -> Zarith_shim.z -> Zarith_shim.z option **)
+
+let api_resolve_sep =
+  resolve_sep
+
+(** val api_merge : tu list -> (mname * Zarith_shim.z option) list **)
+
+let api_merge =
+  merge
+
+(** val api_rename_ref : tu list -> int -> Zarith_shim.z -> mname **)
+
+let api_rename_ref =
+  rename_ref
+
+(** val api_lookup :
+    (mname * Zarith_shim.z option) list -> mname -> Zarith_shim.z option **)
+
+let api_lookup =
+  lookup
+
+(** val api_keep_closure :
+    int -> graph -> Zarith_shim.z list -> Zarith_shim.z list option **)
+
+let api_keep_closure =
+  keep_closure

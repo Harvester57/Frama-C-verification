@@ -15,6 +15,8 @@ val eqb : bool -> bool -> bool
 
 module Nat :
  sig
+  val eqb : int -> int -> bool
+
   val leb : int -> int -> bool
 
   val ltb : int -> int -> bool
@@ -55,6 +57,8 @@ val map : ('a1 -> 'a2) -> 'a1 list -> 'a2 list
 val seq : int -> int -> int list
 
 val nth : int -> 'a1 list -> 'a1 -> 'a1
+
+val concat : 'a1 list list -> 'a1 list
 
 val fold_right : ('a2 -> 'a1 -> 'a1) -> 'a1 -> 'a2 list -> 'a1
 
@@ -376,6 +380,65 @@ val sf_fixed : ctr -> ctr
 
 val sf_upstream : ctr -> ctr
 
+val ret_rw : Zarith_shim.z -> Zarith_shim.z -> stmt -> stmt
+
+val oneret_body : Zarith_shim.z -> Zarith_shim.z -> stmt -> stmt
+
+type gdef =
+| GInit of Zarith_shim.z
+| GTentative
+| GExtern
+
+type gdecl = { g_name : Zarith_shim.z; g_static : bool; g_def : gdef }
+
+type tu = gdecl list
+
+val def_value : gdef -> Zarith_shim.z option
+
+val is_static_named : Zarith_shim.z -> gdecl -> bool
+
+val is_ext_named : Zarith_shim.z -> gdecl -> bool
+
+val static_of : tu -> Zarith_shim.z -> gdecl option
+
+val ext_decls : tu list -> Zarith_shim.z -> gdecl list
+
+val ext_value : tu list -> Zarith_shim.z -> Zarith_shim.z option
+
+val resolve_sep : tu list -> int -> Zarith_shim.z -> Zarith_shim.z option
+
+type mname =
+| MExt of Zarith_shim.z
+| MStat of int * Zarith_shim.z
+
+val mname_eqb : mname -> mname -> bool
+
+val rename_ref : tu list -> int -> Zarith_shim.z -> mname
+
+val statics_of : int -> tu -> (mname * Zarith_shim.z option) list
+
+val all_statics : int -> tu list -> (mname * Zarith_shim.z option) list
+
+val externals : tu list -> (mname * Zarith_shim.z option) list
+
+val merge : tu list -> (mname * Zarith_shim.z option) list
+
+val lookup :
+  (mname * Zarith_shim.z option) list -> mname -> Zarith_shim.z option
+
+type graph = (Zarith_shim.z * Zarith_shim.z list) list
+
+val refs_of : graph -> Zarith_shim.z -> Zarith_shim.z list
+
+val mem : Zarith_shim.z -> Zarith_shim.z list -> bool
+
+val step : graph -> Zarith_shim.z list -> Zarith_shim.z list
+
+val closed : graph -> Zarith_shim.z list -> bool
+
+val keep_closure :
+  int -> graph -> Zarith_shim.z list -> Zarith_shim.z list option
+
 val tenv_of : (ident * ikind) list -> ident -> ikind
 
 val mem_of :
@@ -479,3 +542,17 @@ val api_sf_pre : ctr -> Zarith_shim.z -> bool
 val api_sf_allowed : ctr -> Zarith_shim.z -> ident -> bool
 
 val api_sf_no_special : ctr -> Zarith_shim.z -> bool
+
+val api_oneret : Zarith_shim.z -> Zarith_shim.z -> stmt -> stmt
+
+val api_resolve_sep : tu list -> int -> Zarith_shim.z -> Zarith_shim.z option
+
+val api_merge : tu list -> (mname * Zarith_shim.z option) list
+
+val api_rename_ref : tu list -> int -> Zarith_shim.z -> mname
+
+val api_lookup :
+  (mname * Zarith_shim.z option) list -> mname -> Zarith_shim.z option
+
+val api_keep_closure :
+  int -> graph -> Zarith_shim.z list -> Zarith_shim.z list option

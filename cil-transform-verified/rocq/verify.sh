@@ -23,6 +23,8 @@ ROCQ_FILES=(
   CtSwitch.v
   CtInline.v
   CtSpecialFloat.v
+  CtOneret.v
+  CtMerge.v
   CtApi.v
   NegativeWitnesses.v
   CilTransformCompCertBridge.v
@@ -320,6 +322,8 @@ FILE_MAX_CLASS = {
     "CtSwitch": "closed",
     "CtInline": "closed",
     "CtSpecialFloat": "closed",
+    "CtOneret": "closed",
+    "CtMerge": "closed",
     "CtApi": "closed",
     "NegativeWitnesses": "closed",
     "CilTransformCompCertBridge": "reals_compcert",
@@ -482,7 +486,7 @@ print("  Verified: 0 Obj.magic, 0 assert false, 0 ==, 0 mutable refs, 0 Rdefinit
 PY
 
 CURRENT_GATE=5
-echo "[5/6] Compiling Zarith + Float shims + extracted OCaml + 36-op CIL_TRANSFORM_CORE interface & smoke tests..."
+echo "[5/6] Compiling Zarith + Float shims + extracted OCaml + 42-op CIL_TRANSFORM_CORE interface & smoke tests..."
 cp -f zarith_shim.ml "$TMP_COMPILE/zarith_shim.ml"
 cp -f float_shim.ml "$TMP_COMPILE/float_shim.ml"
 cp -f float_shim_stubs.c "$TMP_COMPILE/float_shim_stubs.c"
@@ -500,7 +504,8 @@ api_entry_upstream api_inv_obligations api_inv_obligations_upstream
 api_copy_name api_copy_name_upstream api_retarget api_retarget_upstream
 api_labelled api_dispatch api_dispatch_upstream api_eval_pred api_inline_pred
 api_inline_pred_upstream api_inline_requires api_inline_requires_upstream
-api_sf api_sf_upstream api_sf_pre api_sf_allowed api_sf_no_special
+api_sf api_sf_upstream api_sf_pre api_sf_allowed api_sf_no_special api_oneret
+api_resolve_sep api_merge api_rename_ref api_lookup api_keep_closure
 """.split()
 
 SMOKE = r"""
@@ -586,6 +591,26 @@ let () =
                       && not (api_sf_allowed (api_sf c2) (z 1) (z 3)));
   check "sf no special" (api_sf_no_special c (z 1) && not (api_sf_no_special c (z (-1))));
   check "binop" (api_binop_eval ODiv KInt (z 7) KInt (z 0) = None);
+  (* 9. oneret *)
+  let rv = z 50 in
+  let tr = [ (rv, KUChar) ] in
+  let sb = SIf (PBin (OLt, pVar (z 4), PConst (z 0, KInt)),
+                SReturn (Some (PConst (z 300, KInt))), SReturn (Some (PConst (z 7, KInt)))) in
+  check "oneret" (match api_run tr [] 20 (api_oneret rv (z 77) sb) [ (z 4, z (-1)) ] [] with
+                  | Some ((OReturn (Some v), _), _) -> BigZ.equal v (z 44) | _ -> false);
+  (* 10. merge and rmtmps *)
+  let tu1 = [ { g_name = z 1; g_static = true; g_def = GInit (z 10) }; { g_name = z 2; g_static = false; g_def = GTentative } ] in
+  let tu2 = [ { g_name = z 1; g_static = true; g_def = GInit (z 20) }; { g_name = z 2; g_static = false; g_def = GInit (z 5) } ] in
+  let pr = [ tu1; tu2 ] in
+  let m = api_merge pr in
+  List.iter (fun (i, x) ->
+      check "merge" (api_lookup m (api_rename_ref pr i (z x)) = api_resolve_sep pr i (z x)))
+    [ (0, 1); (1, 1); (0, 2); (1, 2); (0, 3) ];
+  check "statics" (api_resolve_sep pr 0 (z 1) = Some (z 10) && api_resolve_sep pr 1 (z 1) = Some (z 20));
+  let g = [ (z 1, [ z 2 ]); (z 2, [ z 3 ]); (z 3, []); (z 4, [ z 1 ]) ] in
+  (match api_keep_closure 10 g [ z 1 ] with
+   | Some k -> check "rmtmps" (List.mem (z 3) k && not (List.mem (z 4) k))
+   | None -> check "rmtmps converged" false);
   print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
   print_endline ("API_VERIFIED_OPS=" ^ string_of_int __VER_VALS__);
   print_endline ("API_UPSTREAM_OPS=" ^ string_of_int __UP_VALS__);

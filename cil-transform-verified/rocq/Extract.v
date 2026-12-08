@@ -3,7 +3,7 @@ From Stdlib Require Import ExtrOcamlBasic.
 From Stdlib Require Import ZArith.
 From Corelib Require BinNums.PosDef BinNums.NatDef BinNums.IntDef.
 From CilTransformVerified Require
-  CtTypes CtLang CtLower CtUnroll CtUnrollAnnot CtSwitch CtInline CtSpecialFloat
+  CtTypes CtLang CtLower CtUnroll CtUnrollAnnot CtSwitch CtInline CtSpecialFloat CtOneret CtMerge
   CtApi NegativeWitnesses CilTransformCompCertBridge.
 
 (** ========================================================================= *)
@@ -27,6 +27,10 @@ Print Assumptions CtInline.inline_requires_sound.
 Print Assumptions CtInline.inline_static_shared.
 Print Assumptions CtInline.inline_locals_fresh.
 Print Assumptions CtSpecialFloat.sf_fixed_sound.
+Print Assumptions CtOneret.oneret_sound.
+Print Assumptions CtMerge.merge_sound.
+Print Assumptions CtMerge.merge_statics_isolated.
+Print Assumptions CtMerge.rmtmps_sound.
 Print Assumptions NegativeWitnesses.fixed_cond_assign_tresult_satisfies_spec.
 Print Assumptions NegativeWitnesses.refute_buggy_cond_assign_tresult.
 Print Assumptions NegativeWitnesses.companion_cond_assign_tresult_values.
@@ -203,7 +207,7 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shift
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
 Extract Inlined Constant Init.Nat.add => "(+)".
 
-(* CIL_TRANSFORM_CORE: 36 operations. *)
+(* CIL_TRANSFORM_CORE: 42 operations. *)
 Extraction "cil_transform_core_rocq.ml"
   CtApi.api_tmp
   CtApi.api_conv
@@ -240,4 +244,10 @@ Extraction "cil_transform_core_rocq.ml"
   CtApi.api_sf_upstream
   CtApi.api_sf_pre
   CtApi.api_sf_allowed
-  CtApi.api_sf_no_special.
+  CtApi.api_sf_no_special
+  CtApi.api_oneret
+  CtApi.api_resolve_sep
+  CtApi.api_merge
+  CtApi.api_rename_ref
+  CtApi.api_lookup
+  CtApi.api_keep_closure.

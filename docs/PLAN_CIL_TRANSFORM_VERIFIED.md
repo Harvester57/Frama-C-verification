@@ -22,10 +22,12 @@ All modules under [`../cil-transform-verified/rocq/`](../cil-transform-verified/
 6. `CtSwitch.v`: `-simplify-cfg` switch dispatch (C99 6.8.4.2).
 7. `CtInline.v`: inlining with formal copy-in, shared statics, `Pre` rebinding.
 8. `CtSpecialFloat.v`: special-float contract rewriting.
-9. `CtApi.v`: flat extractable operations (`api_*` verified, `api_*_upstream` faithful).
-10. `NegativeWitnesses.v`: `WITNESS` catalogue with `refute_buggy_*` / `fixed_*_satisfies_spec` pairs.
-11. `CilTransformCompCertBridge.v`: `ClightBigstep.exec_stmt` bridge (short-circuit lowering, conversion of a conditional, `_Bool` stores, unrolling of a loop body without `break` / `continue`).
-12. `Extract.v`: `Print Assumptions` of every Theorem and extraction to `extracted/cil_transform_core_rocq.{ml,mli}`.
+9. `CtOneret.v`: single-return transformation (`oneret_sound`).
+10. `CtMerge.v`: multi-file linking with alpha-renamed statics and tentative definitions (`merge_sound`), `rmtmps` closure (`rmtmps_sound`).
+11. `CtApi.v`: flat extractable operations (`api_*` verified, `api_*_upstream` faithful).
+12. `NegativeWitnesses.v`: `WITNESS` catalogue with `refute_buggy_*` / `fixed_*_satisfies_spec` pairs.
+13. `CilTransformCompCertBridge.v`: `ClightBigstep.exec_stmt` bridge (short-circuit lowering, conversion of a conditional, `_Bool` stores, unrolling of a loop body without `break` / `continue`).
+14. `Extract.v`: `Print Assumptions` of every Theorem and extraction to `extracted/cil_transform_core_rocq.{ml,mli}`.
 
 ## 3. Live Defects
 
@@ -43,6 +45,7 @@ Confirmed live (each with reproducer and control; GitHub issues on `Harvester57/
 | `ulevel_invariant_residual_only` | #250 | `unfold_loops.ml:603-609` | soundness |
 | `ulevel_copy_name_capture` | #251 | `unfold_loops.ml:87-100` | printed code |
 | `ulevel_goto_loop_label` | #252 | `unfold_loops.ml:376,529-552,653-657` | printed code |
+| `inline_requires_dropped` | #253 | `inline.ml:113-116` | soundness |
 
 Live reproducers are `diff/live/bug_<stem>.c` with controls `diff/live/ctl_<stem>.c`; the differential report id is `bug_<stem>`.
 

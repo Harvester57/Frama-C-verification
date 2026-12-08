@@ -12,7 +12,7 @@
 
 From Stdlib Require Import ZArith Bool List.
 From CilTransformVerified Require Import CtTypes CtLang CtLower CtUnroll CtUnrollAnnot CtSwitch CtInline
-  CtSpecialFloat.
+  CtSpecialFloat CtOneret CtMerge.
 Import ListNotations.
 Open Scope Z_scope.
 
@@ -118,3 +118,13 @@ Definition api_sf_upstream (c : ctr) : ctr := sf_upstream c.
 Definition api_sf_pre (c : ctr) (x : Z) : bool := pre c x.
 Definition api_sf_allowed (c : ctr) (x : Z) (y : ident) : bool := allowed c x y.
 Definition api_sf_no_special (c : ctr) (x : Z) : bool := no_special c x.
+
+(** ** CtOneret *)
+Definition api_oneret (r lret : Z) (s : stmt) : stmt := oneret_body r lret s.
+
+(** ** CtMerge *)
+Definition api_resolve_sep (p : list tu) (i : nat) (x : Z) : option Z := resolve_sep p i x.
+Definition api_merge (p : list tu) : list (mname * option Z) := merge p.
+Definition api_rename_ref (p : list tu) (i : nat) (x : Z) : mname := rename_ref p i x.
+Definition api_lookup (m : list (mname * option Z)) (n : mname) : option Z := lookup m n.
+Definition api_keep_closure (fuel : nat) (g : graph) (roots : list Z) : option (list Z) := keep_closure fuel g roots.
