@@ -1,0 +1,669 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates": [
+    "source_hygiene",
+    "clean_build",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 11.083,
+  "parser_build_warning_count": 37,
+  "admitted_count": 0,
+  "section_scoped_declarations": 0,
+  "zero_custom_axioms": true,
+  "zero_compcert_parameters_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "zero_rdefinitions_extracted": true,
+  "zero_classical_extracted": true,
+  "shim_identical_to_fval": true,
+  "shim_sha256": {
+    "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  },
+  "extraction_identical_to_committed": true,
+  "extracted_sha256": {
+    "extracted/parser_core_rocq.ml": "8e928dae68ed510ccbe0981834229757ab24731e76e8aad1b948bafdea32f349",
+    "extracted/parser_core_rocq.mli": "03b7d6badb9f72e14b46e60835e625ead89b138348ab88eed1199ee40dffd8fd"
+  },
+  "exported_operations_count": 93,
+  "verified_operations_count": 56,
+  "upstream_operations_count": 37,
+  "assumptions_checked": 211,
+  "closed_under_global_context_count": 204,
+  "stdlib_reals_only_count": 7,
+  "stdlib_reals_and_compcert_count": 0,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "upstream_compcert_parameters": [
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem"
+  ],
+  "unexpected_axioms": [],
+  "assumption_file_max_class": {
+    "ParserTypes.v": "closed",
+    "CLexerCore.v": "closed",
+    "LexerhackEnv.v": "closed",
+    "CParserCore.v": "closed",
+    "LogicPreprocess.v": "closed",
+    "LogicLexerCore.v": "closed",
+    "LogicParserCore.v": "closed",
+    "NegativeWitnesses.v": "closed",
+    "ParserApi.v": "closed",
+    "ParserCompCertBridge.v": "reals"
+  },
+  "assumption_class_counts_by_file": {
+    "ParserTypes.v": {
+      "closed": 1,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "CLexerCore.v": {
+      "closed": 13,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "LexerhackEnv.v": {
+      "closed": 6,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "CParserCore.v": {
+      "closed": 11,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "LogicPreprocess.v": {
+      "closed": 16,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "LogicLexerCore.v": {
+      "closed": 20,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "LogicParserCore.v": {
+      "closed": 35,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "NegativeWitnesses.v": {
+      "closed": 68,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "ParserApi.v": {
+      "closed": 12,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "ParserCompCertBridge.v": {
+      "closed": 22,
+      "reals": 7,
+      "reals_compcert": 0
+    }
+  },
+  "closed_under_global_context_theorems": [
+    "ParserTypes.bstring_eqb_iff",
+    "CLexerCore.lex_c_int_nonneg",
+    "CLexerCore.lex_c_int_hex_exact",
+    "CLexerCore.lex_c_int_oct_exact",
+    "CLexerCore.lex_c_int_dec_exact",
+    "CLexerCore.scan_comment_or_annot_empty_preserves_rest",
+    "CLexerCore.scan_linedir_filename_no_newline_leak",
+    "CLexerCore.scan_ghost_else_never_crashes",
+    "CLexerCore.scan_ghost_else_requires_separator",
+    "CLexerCore.step_oneline_ghost_always_exits",
+    "CLexerCore.decode_utf8_ascii_id",
+    "CLexerCore.decode_utf8_2byte_exact",
+    "CLexerCore.decode_c_hex_escape_bounds",
+    "CLexerCore.decode_c_hex_escape_rejects_upper_X",
+    "LexerhackEnv.lh_push_pop_preserves_classify",
+    "LexerhackEnv.lh_inner_type_restores_outer_ident",
+    "LexerhackEnv.lh_typedef_stack_nested_preserved",
+    "LexerhackEnv.lh_for_scope_restores_outer",
+    "LexerhackEnv.lh_ghost_proto_balanced",
+    "LexerhackEnv.scan_line_ref_handles_crlf_and_flags",
+    "CParserCore.c_prec_mul_over_add",
+    "CParserCore.c_assoc_sub_left",
+    "CParserCore.c_prec_shift_over_rel",
+    "CParserCore.c_prec_rel_over_eq",
+    "CParserCore.c_prec_bitand_over_bitor",
+    "CParserCore.c_assoc_ternary_right",
+    "CParserCore.eval_c_expr_deterministic",
+    "CParserCore.parse_param_paren_typedef_is_fnptr",
+    "CParserCore.attach_decl_spec_never_drops",
+    "CParserCore.attach_ghost_spec_covers_all",
+    "CParserCore.attach_label_spec_entry_reachable",
+    "LogicPreprocess.pp_scan_ignores_annot_in_string",
+    "LogicPreprocess.pp_scan_ignores_annot_in_char",
+    "LogicPreprocess.pp_scan_ignores_annot_in_comment",
+    "LogicPreprocess.pp_scan_ignores_annot_in_oneline_comment",
+    "LogicPreprocess.pp_scan_ignores_doxygen",
+    "LogicPreprocess.pp_emit_oneline_never_injects_code",
+    "LogicPreprocess.pp_emit_oneline_upstream_premature_close",
+    "LogicPreprocess.pp_emit_oneline_scan_roundtrip",
+    "LogicPreprocess.pp_encode_utf8_ascii",
+    "LogicPreprocess.pp_utf8_roundtrip",
+    "LogicPreprocess.pp_decode_utf8_no_crash",
+    "LogicPreprocess.pp_utf8_upstream_defects",
+    "LogicPreprocess.pp_strip_line_directive_preserves_non_hash",
+    "LogicPreprocess.pp_strip_line_directive_drops_hash",
+    "LogicPreprocess.pp_close_annot_comment_no_splice",
+    "LogicPreprocess.pp_close_annot_comment_upstream_splices",
+    "LogicLexerCore.lex_acsl_hex_single_char",
+    "LogicLexerCore.lex_acsl_hex_no_crash",
+    "LogicLexerCore.lex_acsl_hex_041_is_65",
+    "LogicLexerCore.lex_acsl_hex_wide_1234_is_4660",
+    "LogicLexerCore.lex_acsl_oct_escape_bounds",
+    "LogicLexerCore.lex_acsl_oct_escape_no_crash",
+    "LogicLexerCore.lex_acsl_simple_escape_rejects_unknown",
+    "LogicLexerCore.lex_acsl_simple_escape_upstream_falls_through",
+    "LogicLexerCore.lex_acsl_ucn_valid_scalar",
+    "LogicLexerCore.lex_acsl_ucn_no_crash",
+    "LogicLexerCore.lex_acsl_oct_ucn_upstream_crashes",
+    "LogicLexerCore.lex_utf8_step_splits_consecutive_ops",
+    "LogicLexerCore.lex_utf8_step_preserves_concat",
+    "LogicLexerCore.lex_utf8_step_no_crash",
+    "LogicLexerCore.lex_acsl_stream_fresh_state_no_leak",
+    "LogicLexerCore.lex_acsl_stream_preserves_check_var_in_ternary",
+    "LogicLexerCore.lex_acsl_stream_preserves_requires_var_in_expr",
+    "LogicLexerCore.lex_acsl_stream_merges_clause_header",
+    "LogicLexerCore.lex_acsl_stream_upstream_eats_requires_var",
+    "LogicLexerCore.lex_acsl_stream_upstream_leaks_ternary_state",
+    "LogicParserCore.acsl_prec_and_over_or",
+    "LogicParserCore.acsl_prec_and_over_or_left",
+    "LogicParserCore.acsl_assoc_imp_right",
+    "LogicParserCore.acsl_assoc_iff_left",
+    "LogicParserCore.acsl_prec_rel_over_and",
+    "LogicParserCore.acsl_prec_mul_over_add",
+    "LogicParserCore.acsl_assoc_ternary_right",
+    "LogicParserCore.acsl_unary_plus_promotes_char_sizeof",
+    "LogicParserCore.acsl_unary_plus_upstream_erases_promotion",
+    "LogicParserCore.acsl_sizeof_expr_upstream_erases_uplus",
+    "LogicParserCore.desugar_rel_chain_monotone_lt_sound",
+    "LogicParserCore.desugar_rel_chain_monotone_lt_eval_vars",
+    "LogicParserCore.desugar_rel_chain_rejects_mixed_lt_gt",
+    "LogicParserCore.desugar_rel_chain_rejects_eq_ne",
+    "LogicParserCore.desugar_rel_chain_rejects_ne_ne",
+    "LogicParserCore.desugar_rel_chain_rejects_lt_eq_gt",
+    "LogicParserCore.desugar_rel_chain_single_ne_ok",
+    "LogicParserCore.parse_acsl_expr_rel_chain_lt_le",
+    "LogicParserCore.parse_acsl_expr_rejects_mixed_rel_chain",
+    "LogicParserCore.concat_loop_preserves_existing_assigns",
+    "LogicParserCore.concat_loop_preserves_existing_alloc",
+    "LogicParserCore.concat_loop_adds_new_assigns",
+    "LogicParserCore.concat_loop_adds_new_alloc",
+    "LogicParserCore.concat_loop_upstream_drops_assigns_witness",
+    "LogicParserCore.concat_loop_upstream_drops_alloc_witness",
+    "LogicParserCore.classify_acsl_annot_preserves_non_ext_clauses",
+    "LogicParserCore.classify_acsl_annot_upstream_drops_leading_ext",
+    "LogicParserCore.escape_acsl_label_no_backslash3",
+    "LogicParserCore.escape_acsl_label_escapes_leading_squote",
+    "LogicParserCore.escape_acsl_label_escapes_leading_dquote",
+    "LogicParserCore.escape_acsl_label_upstream_corrupts_squote",
+    "LogicParserCore.parse_inductive_cases_restores_scope",
+    "LogicParserCore.parse_inductive_cases_keeps_tvars_in_scope",
+    "LogicParserCore.parse_inductive_cases_rejects_unbound_tvar",
+    "LogicParserCore.parse_inductive_cases_upstream_rejects_poly",
+    "NegativeWitnesses.refute_buggy_clexer_comment_eat_empty_annot",
+    "NegativeWitnesses.fixed_clexer_comment_eat_empty_annot_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_clexer_comment_eat_linedir",
+    "NegativeWitnesses.fixed_clexer_comment_eat_linedir_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_clexer_comment_eat_ghostelse",
+    "NegativeWitnesses.fixed_clexer_comment_eat_ghostelse_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_clexer_comment_eat_oneline_ghost",
+    "NegativeWitnesses.fixed_clexer_comment_eat_oneline_ghost_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_clexer_wide_hex_escape_utf8",
+    "NegativeWitnesses.fixed_clexer_wide_hex_escape_utf8_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_clexer_wide_hex_escape_upper_X",
+    "NegativeWitnesses.fixed_clexer_wide_hex_escape_upper_X_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_clexer_wide_hex_escape_wrap64",
+    "NegativeWitnesses.fixed_clexer_wide_hex_escape_wrap64_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_cparser_param_typedef",
+    "NegativeWitnesses.fixed_cparser_param_typedef_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_cparser_spec_drop_misattach_typedef",
+    "NegativeWitnesses.fixed_cparser_spec_drop_misattach_typedef_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_cparser_spec_drop_misattach_ghost",
+    "NegativeWitnesses.fixed_cparser_spec_drop_misattach_ghost_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_cparser_spec_drop_misattach_label",
+    "NegativeWitnesses.fixed_cparser_spec_drop_misattach_label_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_lexerhack_context_desync_add_type",
+    "NegativeWitnesses.fixed_lexerhack_context_desync_add_type_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_lexerhack_context_desync_typedef_decl",
+    "NegativeWitnesses.fixed_lexerhack_context_desync_typedef_decl_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_lexerhack_context_desync_for_init",
+    "NegativeWitnesses.fixed_lexerhack_context_desync_for_init_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_lexerhack_context_desync_ghost_proto",
+    "NegativeWitnesses.fixed_lexerhack_context_desync_ghost_proto_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_lexerhack_context_desync_parse_env",
+    "NegativeWitnesses.fixed_lexerhack_context_desync_parse_env_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_logic_preprocess_oneline_inject",
+    "NegativeWitnesses.fixed_logic_preprocess_oneline_inject_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_logic_preprocess_sentinels_linedrop_collision",
+    "NegativeWitnesses.refute_buggy_logic_preprocess_sentinels_linedrop_crash",
+    "NegativeWitnesses.fixed_logic_preprocess_sentinels_linedrop_utf8_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_logic_preprocess_sentinels_linedrop_linedrop",
+    "NegativeWitnesses.fixed_logic_preprocess_sentinels_linedrop_linedrop_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_logic_preprocess_sentinels_linedrop_splice",
+    "NegativeWitnesses.fixed_logic_preprocess_sentinels_linedrop_splice_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_logic_lexer_hex_oct_ucn_hex_narrow",
+    "NegativeWitnesses.refute_buggy_logic_lexer_hex_oct_ucn_hex_wide",
+    "NegativeWitnesses.fixed_logic_lexer_hex_oct_ucn_hex_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_logic_lexer_hex_oct_ucn_oct_crash",
+    "NegativeWitnesses.fixed_logic_lexer_hex_oct_ucn_oct_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_logic_lexer_hex_oct_ucn_ucn_crash",
+    "NegativeWitnesses.fixed_logic_lexer_hex_oct_ucn_ucn_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_logic_lexer_hex_oct_ucn_utf8_greedy",
+    "NegativeWitnesses.fixed_logic_lexer_hex_oct_ucn_utf8_satisfies_spec",
+    "NegativeWitnesses.companion_logic_lexer_hex_oct_ucn_values",
+    "NegativeWitnesses.refute_buggy_logic_lexer_check_merge_stack_merge",
+    "NegativeWitnesses.fixed_logic_lexer_check_merge_stack_merge_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_logic_lexer_check_merge_stack_leak",
+    "NegativeWitnesses.fixed_logic_lexer_check_merge_stack_leak_satisfies_spec",
+    "NegativeWitnesses.companion_logic_lexer_check_merge_stack_downstream_colon2",
+    "NegativeWitnesses.refute_buggy_logic_parser_loop_ext_drop_assigns",
+    "NegativeWitnesses.refute_buggy_logic_parser_loop_ext_drop_alloc",
+    "NegativeWitnesses.fixed_logic_parser_loop_ext_drop_assigns_satisfies_spec",
+    "NegativeWitnesses.fixed_logic_parser_loop_ext_drop_alloc_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_logic_parser_loop_ext_drop_ext",
+    "NegativeWitnesses.fixed_logic_parser_loop_ext_drop_ext_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_logic_parser_unary_plus_sizeof",
+    "NegativeWitnesses.fixed_logic_parser_unary_plus_sizeof_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_logic_parser_unary_plus_label",
+    "NegativeWitnesses.fixed_logic_parser_unary_plus_label_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_logic_parser_unary_plus_inductive",
+    "NegativeWitnesses.fixed_logic_parser_unary_plus_inductive_satisfies_spec",
+    "ParserApi.api_lex_c_int_spec",
+    "ParserApi.api_decode_c_hex_escape_spec",
+    "ParserApi.api_lh_scope_spec",
+    "ParserApi.api_scan_line_ref_spec",
+    "ParserApi.api_parse_param_paren_spec",
+    "ParserApi.api_attach_decl_spec_spec",
+    "ParserApi.api_pp_utf8_roundtrip_spec",
+    "ParserApi.api_pp_emit_oneline_spec",
+    "ParserApi.api_lex_acsl_hex_escape_spec",
+    "ParserApi.api_lex_acsl_stream_spec",
+    "ParserApi.api_concat_loop_assigns_alloc_spec",
+    "ParserApi.api_unary_plus_sizeof_spec",
+    "ParserCompCertBridge.bridge_lex_c_int_u64_exact",
+    "ParserCompCertBridge.bridge_lex_c_int_i32_exact",
+    "ParserCompCertBridge.bridge_lex_c_int_radices_compcert",
+    "ParserCompCertBridge.bridge_eval_hex_u64_int64",
+    "ParserCompCertBridge.bridge_hex_escape_u64_wraparound_compcert",
+    "ParserCompCertBridge.bridge_eval_c_add_compcert",
+    "ParserCompCertBridge.bridge_eval_c_sub_compcert",
+    "ParserCompCertBridge.bridge_eval_c_mul_compcert",
+    "ParserCompCertBridge.bridge_eval_c_div_compcert",
+    "ParserCompCertBridge.bridge_eval_c_mod_compcert",
+    "ParserCompCertBridge.bridge_eval_c_and_compcert",
+    "ParserCompCertBridge.bridge_eval_c_xor_compcert",
+    "ParserCompCertBridge.bridge_eval_c_or_compcert",
+    "ParserCompCertBridge.bridge_eval_c_div_neg7_2_compcert",
+    "ParserCompCertBridge.bridge_parse_c_expr_prec_compcert",
+    "ParserCompCertBridge.bridge_c_int_kind_sizeof",
+    "ParserCompCertBridge.bridge_int_promote_typeconv",
+    "ParserCompCertBridge.bridge_usual_arith_conv_compcert",
+    "ParserCompCertBridge.bridge_unary_plus_promotion_compcert",
+    "ParserCompCertBridge.bridge_fn_param_decay_typeconv",
+    "ParserCompCertBridge.bridge_param_typedef_distinct_compcert_type",
+    "ParserCompCertBridge.bridge_param_ident_agrees_compcert_type"
+  ],
+  "stdlib_reals_only_theorems": [
+    "ParserCompCertBridge.bridge_q_of_binary_b2r",
+    "ParserCompCertBridge.bridge_hex_float_0x1_8p1_exact",
+    "ParserCompCertBridge.bridge_dec_float_0_5_exact",
+    "ParserCompCertBridge.bridge_dec_float_0_1_inexact",
+    "ParserCompCertBridge.bridge_eval_c_cop_sem_div",
+    "ParserCompCertBridge.bridge_eval_c_cop_sem_mod",
+    "ParserCompCertBridge.bridge_eval_c_cop_sem_bitwise"
+  ],
+  "stdlib_reals_and_compcert_theorems": [],
+  "theorem_count": 211,
+  "lemma_count": 53,
+  "total_proved_statements": 264,
+  "theorems_by_file": {
+    "ParserTypes.v": 1,
+    "CLexerCore.v": 13,
+    "LexerhackEnv.v": 6,
+    "CParserCore.v": 11,
+    "LogicPreprocess.v": 16,
+    "LogicLexerCore.v": 20,
+    "LogicParserCore.v": 35,
+    "NegativeWitnesses.v": 68,
+    "ParserApi.v": 12,
+    "ParserCompCertBridge.v": 29,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "ParserTypes.v": 6,
+    "CLexerCore.v": 9,
+    "LexerhackEnv.v": 2,
+    "CParserCore.v": 0,
+    "LogicPreprocess.v": 14,
+    "LogicLexerCore.v": 2,
+    "LogicParserCore.v": 13,
+    "NegativeWitnesses.v": 0,
+    "ParserApi.v": 0,
+    "ParserCompCertBridge.v": 7,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 7614,
+  "rocq_loc_by_file": {
+    "ParserTypes.v": 434,
+    "CLexerCore.v": 904,
+    "LexerhackEnv.v": 407,
+    "CParserCore.v": 401,
+    "LogicPreprocess.v": 881,
+    "LogicLexerCore.v": 648,
+    "LogicParserCore.v": 1493,
+    "NegativeWitnesses.v": 777,
+    "ParserApi.v": 473,
+    "ParserCompCertBridge.v": 709,
+    "Extract.v": 487
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "extracted/parser_core_rocq.ml": 4965,
+    "extracted/parser_core_rocq.mli": 1170
+  },
+  "negative_witness_classes": {
+    "bug": "defect confirmed on live Frama-C by the differential probe",
+    "design": "design assumption or latent defect, proved on the model only, not shown reachable",
+    "precond": "documented precondition (guard of the source), total answer of the model",
+    "cand": "rejected candidate"
+  },
+  "negative_witness_count": 11,
+  "negative_witness_ids_by_class": {
+    "bug": [
+      "bug_clexer_comment_eat",
+      "bug_clexer_wide_hex_escape",
+      "bug_cparser_param_typedef",
+      "bug_cparser_spec_drop_misattach",
+      "bug_lexerhack_context_desync",
+      "bug_logic_lexer_check_merge_stack",
+      "bug_logic_lexer_hex_oct_ucn",
+      "bug_logic_parser_loop_ext_drop",
+      "bug_logic_parser_unary_plus",
+      "bug_logic_preprocess_oneline_inject",
+      "bug_logic_preprocess_sentinels_linedrop"
+    ],
+    "design": [],
+    "precond": [],
+    "cand": []
+  },
+  "negative_witnesses": [
+    {
+      "id": "bug_clexer_comment_eat",
+      "stem": "clexer_comment_eat",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/internals/parsing/clexer.mll:338-340,391-405,483-487,775-781,817,891-894",
+      "diff_report_id": "bug_clexer_comment_eat",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_clexer_comment_eat_empty_annot",
+        "refute_buggy_clexer_comment_eat_linedir",
+        "refute_buggy_clexer_comment_eat_ghostelse",
+        "refute_buggy_clexer_comment_eat_oneline_ghost"
+      ],
+      "fixed_theorems": [
+        "fixed_clexer_comment_eat_empty_annot_satisfies_spec",
+        "fixed_clexer_comment_eat_linedir_satisfies_spec",
+        "fixed_clexer_comment_eat_ghostelse_satisfies_spec",
+        "fixed_clexer_comment_eat_oneline_ghost_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_clexer_wide_hex_escape",
+      "stem": "clexer_wide_hex_escape",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/internals/parsing/clexer.mll:285-294,461,544-566,797-814",
+      "diff_report_id": "bug_clexer_wide_hex_escape",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_clexer_wide_hex_escape_utf8",
+        "refute_buggy_clexer_wide_hex_escape_upper_X",
+        "refute_buggy_clexer_wide_hex_escape_wrap64"
+      ],
+      "fixed_theorems": [
+        "fixed_clexer_wide_hex_escape_utf8_satisfies_spec",
+        "fixed_clexer_wide_hex_escape_upper_X_satisfies_spec",
+        "fixed_clexer_wide_hex_escape_wrap64_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_cparser_param_typedef",
+      "stem": "cparser_param_typedef",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/internals/parsing/cparser.mly:1363-1386,1409-1421,1486-1507",
+      "diff_report_id": "bug_cparser_param_typedef",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_cparser_param_typedef"
+      ],
+      "fixed_theorems": [
+        "fixed_cparser_param_typedef_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_cparser_spec_drop_misattach",
+      "stem": "cparser_spec_drop_misattach",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/internals/parsing/cparser.mly:110-115,900-953,980-994,1069-1078",
+      "diff_report_id": "bug_cparser_spec_drop_misattach",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_cparser_spec_drop_misattach_typedef",
+        "refute_buggy_cparser_spec_drop_misattach_ghost",
+        "refute_buggy_cparser_spec_drop_misattach_label"
+      ],
+      "fixed_theorems": [
+        "fixed_cparser_spec_drop_misattach_typedef_satisfies_spec",
+        "fixed_cparser_spec_drop_misattach_ghost_satisfies_spec",
+        "fixed_cparser_spec_drop_misattach_label_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_lexerhack_context_desync",
+      "stem": "lexerhack_context_desync",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/internals/parsing/clexer.mll:217-250,src/kernel/internals/parsing/cparser.mly:1064,1135,src/kernel/internals/parsing/parse_env.ml:54-69",
+      "diff_report_id": "bug_lexerhack_context_desync",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_lexerhack_context_desync_add_type",
+        "refute_buggy_lexerhack_context_desync_typedef_decl",
+        "refute_buggy_lexerhack_context_desync_for_init",
+        "refute_buggy_lexerhack_context_desync_ghost_proto",
+        "refute_buggy_lexerhack_context_desync_parse_env"
+      ],
+      "fixed_theorems": [
+        "fixed_lexerhack_context_desync_add_type_satisfies_spec",
+        "fixed_lexerhack_context_desync_typedef_decl_satisfies_spec",
+        "fixed_lexerhack_context_desync_for_init_satisfies_spec",
+        "fixed_lexerhack_context_desync_ghost_proto_satisfies_spec",
+        "fixed_lexerhack_context_desync_parse_env_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_logic_preprocess_oneline_inject",
+      "stem": "logic_preprocess_oneline_inject",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/internals/parsing/logic_preprocess.mll:135-139,477-503",
+      "diff_report_id": "bug_logic_preprocess_oneline_inject",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_logic_preprocess_oneline_inject"
+      ],
+      "fixed_theorems": [
+        "fixed_logic_preprocess_oneline_inject_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_logic_preprocess_sentinels_linedrop",
+      "stem": "logic_preprocess_sentinels_linedrop",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/internals/parsing/logic_preprocess.mll:47-72,119-124,170-173,365-444,496-503",
+      "diff_report_id": "bug_logic_preprocess_sentinels_linedrop",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_logic_preprocess_sentinels_linedrop_collision",
+        "refute_buggy_logic_preprocess_sentinels_linedrop_crash",
+        "refute_buggy_logic_preprocess_sentinels_linedrop_linedrop",
+        "refute_buggy_logic_preprocess_sentinels_linedrop_splice"
+      ],
+      "fixed_theorems": [
+        "fixed_logic_preprocess_sentinels_linedrop_utf8_satisfies_spec",
+        "fixed_logic_preprocess_sentinels_linedrop_linedrop_satisfies_spec",
+        "fixed_logic_preprocess_sentinels_linedrop_splice_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_logic_lexer_hex_oct_ucn",
+      "stem": "logic_lexer_hex_oct_ucn",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/internals/parsing/logic_lexer.mll:68-91,275,390-393,440-446,521-570",
+      "diff_report_id": "bug_logic_lexer_hex_oct_ucn",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_logic_lexer_hex_oct_ucn_hex_narrow",
+        "refute_buggy_logic_lexer_hex_oct_ucn_hex_wide",
+        "refute_buggy_logic_lexer_hex_oct_ucn_oct_crash",
+        "refute_buggy_logic_lexer_hex_oct_ucn_ucn_crash",
+        "refute_buggy_logic_lexer_hex_oct_ucn_utf8_greedy"
+      ],
+      "fixed_theorems": [
+        "fixed_logic_lexer_hex_oct_ucn_hex_satisfies_spec",
+        "fixed_logic_lexer_hex_oct_ucn_oct_satisfies_spec",
+        "fixed_logic_lexer_hex_oct_ucn_ucn_satisfies_spec",
+        "fixed_logic_lexer_hex_oct_ucn_utf8_satisfies_spec"
+      ],
+      "companions": [
+        "companion_logic_lexer_hex_oct_ucn_values"
+      ]
+    },
+    {
+      "id": "bug_logic_lexer_check_merge_stack",
+      "stem": "logic_lexer_check_merge_stack",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/internals/parsing/logic_lexer.mll:15-24,297-318,425-432,474-479,511-518,627-654",
+      "diff_report_id": "bug_logic_lexer_check_merge_stack",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_logic_lexer_check_merge_stack_merge",
+        "refute_buggy_logic_lexer_check_merge_stack_leak"
+      ],
+      "fixed_theorems": [
+        "fixed_logic_lexer_check_merge_stack_merge_satisfies_spec",
+        "fixed_logic_lexer_check_merge_stack_leak_satisfies_spec"
+      ],
+      "companions": [
+        "companion_logic_lexer_check_merge_stack_downstream_colon2"
+      ]
+    },
+    {
+      "id": "bug_logic_parser_loop_ext_drop",
+      "stem": "logic_parser_loop_ext_drop",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/internals/parsing/logic_parser.mly:213-270,1490-1494,1522,1561-1594,2115-2130",
+      "diff_report_id": "bug_logic_parser_loop_ext_drop",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_logic_parser_loop_ext_drop_assigns",
+        "refute_buggy_logic_parser_loop_ext_drop_alloc",
+        "refute_buggy_logic_parser_loop_ext_drop_ext"
+      ],
+      "fixed_theorems": [
+        "fixed_logic_parser_loop_ext_drop_assigns_satisfies_spec",
+        "fixed_logic_parser_loop_ext_drop_alloc_satisfies_spec",
+        "fixed_logic_parser_loop_ext_drop_ext_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_logic_parser_unary_plus",
+      "stem": "logic_parser_unary_plus",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/internals/parsing/logic_parser.mly:115-138,277-282,607,1829-1834,1957-1965",
+      "diff_report_id": "bug_logic_parser_unary_plus",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_logic_parser_unary_plus_sizeof",
+        "refute_buggy_logic_parser_unary_plus_label",
+        "refute_buggy_logic_parser_unary_plus_inductive"
+      ],
+      "fixed_theorems": [
+        "fixed_logic_parser_unary_plus_sizeof_satisfies_spec",
+        "fixed_logic_parser_unary_plus_label_satisfies_spec",
+        "fixed_logic_parser_unary_plus_inductive_satisfies_spec"
+      ],
+      "companions": []
+    }
+  ],
+  "diff_report": {
+    "present": true,
+    "path": "../diff/diff_report.json",
+    "status": "passed",
+    "confirmed_live_ids": [
+      "bug_clexer_comment_eat",
+      "bug_clexer_wide_hex_escape",
+      "bug_cparser_param_typedef",
+      "bug_cparser_spec_drop_misattach",
+      "bug_lexerhack_context_desync",
+      "bug_logic_lexer_check_merge_stack",
+      "bug_logic_lexer_hex_oct_ucn",
+      "bug_logic_parser_loop_ext_drop",
+      "bug_logic_parser_unary_plus",
+      "bug_logic_preprocess_oneline_inject",
+      "bug_logic_preprocess_sentinels_linedrop"
+    ]
+  },
+  "notes": [],
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_parser",
+    "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Coqlib,Maps,Integers,Floats}, compcert.common.{AST,Values,Memory}, compcert.cfrontend.{Ctypes,Cop}) and Flocq 4.2.2 (Core, IEEE754.Binary)",
+    "bridge_theorem_count": 29,
+    "bridge_lemma_count": 7,
+    "closed_count": 22,
+    "stdlib_reals_only_count": 7,
+    "stdlib_reals_and_compcert_count": 0,
+    "compcert_parameter_theorems": [],
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_files": [
+    "extracted/parser_core_rocq.ml",
+    "extracted/parser_core_rocq.mli",
+    "zarith_shim.ml"
+  ]
+}

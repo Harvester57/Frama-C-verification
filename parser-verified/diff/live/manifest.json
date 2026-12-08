@@ -1,0 +1,1442 @@
+{
+  "comment": "Part B: live Frama-C reproducers and controls for every confirmed Parser_core defect (D1..D11, GitHub issues #331..#341). Each run is executed in a scratch copy of diff/live; 'checks' are evaluated on the combined stdout/stderr of that run. Check kinds: all_proved, not_all_proved, contains, absent, exit_nonzero.",
+  "wp_common": [
+    "-wp-cache",
+    "none"
+  ],
+  "defects": [
+    {
+      "id": "bug_clexer_comment_eat",
+      "github_issue": 331,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_clexer_comment_eat.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "absent",
+              "text": "x = 1;"
+            },
+            {
+              "kind": "absent",
+              "text": "\\false"
+            },
+            {
+              "kind": "contains",
+              "text": "int x = 0;"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-eva",
+            "bug_clexer_comment_eat.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "0 alarms generated"
+            },
+            {
+              "kind": "absent",
+              "text": "got status invalid"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-eva",
+            "bug_clexer_comment_eat_linedir.i",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'swallowed_x'"
+            },
+            {
+              "kind": "absent",
+              "text": "got status invalid"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_clexer_comment_eat_ghostelse.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "Invalid_argument(\"index out of bounds\")"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "ctl_clexer_comment_eat.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "x = 1;"
+            },
+            {
+              "kind": "contains",
+              "text": "assert \\false;"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-eva",
+            "ctl_clexer_comment_eat.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "got status invalid"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Alarm  ]"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-eva",
+            "ctl_clexer_comment_eat_linedir.i",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "assertion 'swallowed_x' got status invalid"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Alarm  ] Assertion 'swallowed_x'"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "ctl_clexer_comment_eat_ghostelse.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "assert lbl: \\true;"
+            },
+            {
+              "kind": "absent",
+              "text": "Unexpected error"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_clexer_comment_eat.c",
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "x=1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_clexer_wide_hex_escape",
+      "github_issue": 332,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-eva",
+            "bug_clexer_wide_hex_escape_utf8.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'wrong_len'"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'wrong_c0'"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'wrong_wc'"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-eva",
+            "bug_clexer_wide_hex_escape_hex.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'upper_x_is_A'"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'wrap_str_is_A'"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'wrap_chr_is_0'"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-eva",
+            "ctl_clexer_wide_hex_escape_utf8.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'ascii_len'"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'ascii_c0'"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'ascii_wc'"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "ctl_clexer_wide_hex_escape_overflow.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "too big"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_clexer_wide_hex_escape.c",
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "len=2 c0=233 wc=233"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_cparser_param_typedef",
+      "github_issue": 333,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_cparser_param_typedef.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "int x = 2;"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "bug_cparser_param_typedef.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "all_proved"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'wrong_match'"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_cparser_param_typedef_c99.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "does not match previous declaration"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "ctl_cparser_param_typedef.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "int x = 1;"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "ctl_cparser_param_typedef.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "all_proved"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'right_match'"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_cparser_param_typedef.c",
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "apply=5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_cparser_spec_drop_misattach",
+      "github_issue": 334,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_cparser_spec_drop_misattach_typedef.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "absent",
+              "text": "requires"
+            },
+            {
+              "kind": "absent",
+              "text": "annot-error"
+            },
+            {
+              "kind": "contains",
+              "text": "int main(void)"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_cparser_spec_drop_misattach_ghost.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "    g = 1; */"
+            },
+            {
+              "kind": "contains",
+              "text": "/*@ ghost g = 2; */"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "ctl_cparser_spec_drop_misattach_var.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "is not a function"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "ctl_cparser_spec_drop_misattach_ghost.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "absent",
+              "text": "/*@ ghost g = 2; */"
+            },
+            {
+              "kind": "contains",
+              "text": "      g = 1;\n      g = 2;\n    } */"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_lexerhack_context_desync",
+      "github_issue": 335,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_lexerhack_context_desync_block.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "Cannot find type T"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_lexerhack_context_desync_for.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "syntax error"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-eager-load-sources",
+            "bug_lexerhack_context_desync_parseenv.i",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "absent",
+              "text": "Cannot find referenced file missing_noflag.h"
+            },
+            {
+              "kind": "absent",
+              "text": "Cannot find referenced file missing_twoflags.h"
+            },
+            {
+              "kind": "contains",
+              "text": "int main(void)"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "ctl_lexerhack_context_desync_block.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "int y = T - x;"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "ctl_lexerhack_context_desync_for.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "T x = 42;"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-eager-load-sources",
+            "ctl_lexerhack_context_desync_parseenv.i",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "Cannot find referenced file missing_oneflag.h"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_lexerhack_context_desync.c",
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "block=-8 for=42"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_logic_preprocess_oneline_inject",
+      "github_issue": 336,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_logic_preprocess_oneline_inject.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "x = 1;"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-eva",
+            "bug_logic_preprocess_oneline_inject.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'injected'"
+            },
+            {
+              "kind": "absent",
+              "text": "got status invalid"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "bug_logic_preprocess_oneline_inject.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "all_proved"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'injected'"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-eva",
+            "ctl_logic_preprocess_oneline_inject.i",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "assertion 'injected' got status invalid"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Alarm  ] Assertion 'injected'"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_logic_preprocess_oneline_inject.c",
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "x=0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_logic_preprocess_sentinels_linedrop",
+      "github_issue": 337,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-eva",
+            "bug_logic_preprocess_sentinels_linedrop_sentinel.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'sentinel_hit'"
+            },
+            {
+              "kind": "absent",
+              "text": "got status invalid"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-cpp-command",
+            "gcc -E -C -P -o %2 %1",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "bug_logic_preprocess_sentinels_linedrop_p.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "all_proved"
+            },
+            {
+              "kind": "absent",
+              "text": "Post-condition"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_logic_preprocess_sentinels_linedrop_crash.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "Invalid_argument(\"Char.chr\")"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-eva",
+            "ctl_logic_preprocess_sentinels_linedrop_sentinel.i",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "assertion 'sentinel_hit' got status invalid"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Alarm  ] Assertion 'sentinel_hit'"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "bug_logic_preprocess_sentinels_linedrop_p.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "not_all_proved"
+            },
+            {
+              "kind": "contains",
+              "text": "[    -    ] Post-condition"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-eva",
+            "ctl_logic_preprocess_sentinels_linedrop_crash.i",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion"
+            },
+            {
+              "kind": "absent",
+              "text": "Invalid_argument"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_logic_preprocess_sentinels_linedrop.c",
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "A=1 sym=0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_logic_lexer_hex_oct_ucn",
+      "github_issue": 338,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "bug_logic_lexer_hex_oct_ucn_hex.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "all_proved"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Post-condition"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'hex_041'"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'wide_1234'"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_logic_lexer_hex_oct_ucn_oct.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "Invalid_argument(\"Char.chr\")"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_logic_lexer_hex_oct_ucn_ucn.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "D800 is not a Unicode scalar value"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "ctl_logic_lexer_hex_oct_ucn_hex.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "not_all_proved"
+            },
+            {
+              "kind": "contains",
+              "text": "[    -    ] Post-condition"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "ctl_logic_lexer_hex_oct_ucn_oct.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "all_proved"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'oct_377'"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "ctl_logic_lexer_hex_oct_ucn_ucn.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "\\forall integer x; x == x;"
+            },
+            {
+              "kind": "absent",
+              "text": "Invalid_argument"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_logic_lexer_hex_oct_ucn.c",
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "c=65 w=4660"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_logic_lexer_check_merge_stack",
+      "github_issue": 339,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_logic_lexer_check_merge_stack_merge.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "check requires -x < 0;"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "bug_logic_lexer_check_merge_stack_merge.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "all_proved"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_logic_lexer_check_merge_stack_leak.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "unexpected token ':'"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "ctl_logic_lexer_check_merge_stack_merge.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "not_all_proved"
+            },
+            {
+              "kind": "contains",
+              "text": "[    -    ] Check"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "ctl_logic_lexer_check_merge_stack_leak.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "assert lbl: 1 == 1;"
+            },
+            {
+              "kind": "absent",
+              "text": "unexpected token"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_logic_lexer_check_merge_stack.c",
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "cond=0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bug_logic_parser_loop_ext_drop",
+      "github_issue": 340,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_logic_parser_loop_ext_drop_loop.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "absent",
+              "text": "loop assigns"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "bug_logic_parser_loop_ext_drop_loop.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "all_proved"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_logic_parser_loop_ext_drop_ext.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "absent",
+              "text": "ensures \\false"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "bug_logic_parser_loop_ext_drop_ext.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "all_proved"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "ctl_logic_parser_loop_ext_drop_loop.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "loop assigns \\nothing;"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "ctl_logic_parser_loop_ext_drop_loop.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "not_all_proved"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "ctl_logic_parser_loop_ext_drop_ext.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "not_all_proved"
+            },
+            {
+              "kind": "contains",
+              "text": "[    -    ] Post-condition"
+            }
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_logic_parser_unary_plus",
+      "github_issue": 341,
+      "reproducers": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_logic_parser_unary_plus_sizeof.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "assert acsl_says_1: sizeof(c) == 1;"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "bug_logic_parser_unary_plus_sizeof.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "all_proved"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'acsl_says_1'"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'c_says_4'"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_logic_parser_unary_plus_label.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "\"it\\3s\""
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "bug_logic_parser_unary_plus_inductive.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "unexpected token 'a'"
+            }
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-wp",
+            "-wp-prover",
+            "alt-ergo",
+            "-wp-cache",
+            "none",
+            "ctl_logic_parser_unary_plus_sizeof.c",
+            "-then",
+            "-report"
+          ],
+          "checks": [
+            {
+              "kind": "all_proved"
+            },
+            {
+              "kind": "contains",
+              "text": "[  Valid  ] Assertion 'both_1'"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "ctl_logic_parser_unary_plus_label.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "assert its: x == x;"
+            },
+            {
+              "kind": "absent",
+              "text": "\\3"
+            }
+          ]
+        },
+        {
+          "cwd": ".",
+          "cmd": [
+            "frama-c",
+            "-no-unicode",
+            "ctl_logic_parser_unary_plus_inductive.c",
+            "-print"
+          ],
+          "checks": [
+            {
+              "kind": "contains",
+              "text": "inductive foo<a>"
+            },
+            {
+              "kind": "absent",
+              "text": "unexpected token"
+            }
+          ]
+        }
+      ],
+      "exec": [
+        {
+          "file": "exec_logic_parser_unary_plus.c",
+          "checks": [
+            {
+              "kind": "exit_nonzero"
+            },
+            {
+              "kind": "contains",
+              "text": "sizeof_c=1 sizeof_plus_c=4 sizeof_int=4"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
