@@ -14,7 +14,7 @@
     - the two emission formulas of [engine/evaluation.ml]:
       compound expressions (:886)
         [Emitted(e) = inter (Fwd e) (inter_d extract_expr_d e)]
-      and lvalues (:1139-1152)
+      and lvalues (:1139-1153)
         [Emitted(lv) = combine (Loc lv) (close lv (inter_d extract_lval_d lv))]
       where only the [Dangling lv] / [Uninitialized lv] statuses come from
       the domains.
@@ -244,7 +244,7 @@ Section SoundOn.
     | None => (false, none)
     end.
 
-  (** Lvalues (evaluation.ml:1139-1152): location alarms combined with the
+  (** Lvalues (evaluation.ml:1139-1153): location alarms combined with the
       dereference statuses of the domains' [extract_lval] product. *)
   Definition emitted_lval (lv : Z) (loc : EvaAlarmset.t) (doms : list EvaAlarmset.t)
     : bool * EvaAlarmset.t :=

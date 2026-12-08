@@ -1,0 +1,469 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates": [
+    "source_hygiene",
+    "clean_build",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 7.596,
+  "eva_glue_build_warning_count": 1,
+  "admitted_count": 0,
+  "section_scoped_declarations": 13,
+  "zero_custom_axioms": true,
+  "zero_compcert_parameters_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "zero_rdefinitions_extracted": true,
+  "zero_classical_extracted": true,
+  "shim_identical_to_fval": true,
+  "float_shims_extracted": false,
+  "shim_sha256": {
+    "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  },
+  "extraction_identical_to_committed": true,
+  "extracted_sha256": {
+    "extracted/eva_glue_core_rocq.ml": "5bab16cbdfad461b3db6bf7fa74c8a7797f44d01e6dd0a6e9f40c917b01ee0eb",
+    "extracted/eva_glue_core_rocq.mli": "08d382c59549cead6afd0405aef7b90a3b47efca72e46e1713a0fc059b41bbb2"
+  },
+  "exported_operations_count": 54,
+  "verified_operations_count": 48,
+  "upstream_operations_count": 6,
+  "assumptions_checked": 86,
+  "closed_under_global_context_count": 79,
+  "stdlib_reals_only_count": 5,
+  "stdlib_reals_and_compcert_count": 2,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "upstream_compcert_parameters": [
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem"
+  ],
+  "unexpected_axioms": [],
+  "assumption_file_max_class": {
+    "EvaGlueTypes.v": "closed",
+    "EvaAlarmset.v": "closed",
+    "EvaEvalMonad.v": "closed",
+    "EvaEqualityCoop.v": "closed",
+    "EvaParameters.v": "closed",
+    "DropinAdapters.v": "reals",
+    "EvaGlueApi.v": "closed",
+    "NegativeWitnesses.v": "reals",
+    "EvaGlueCompCertBridge.v": "reals_compcert"
+  },
+  "assumption_class_counts_by_file": {
+    "EvaAlarmset.v": {
+      "closed": 13,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EvaEvalMonad.v": {
+      "closed": 9,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EvaEqualityCoop.v": {
+      "closed": 4,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EvaParameters.v": {
+      "closed": 8,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "DropinAdapters.v": {
+      "closed": 19,
+      "reals": 1,
+      "reals_compcert": 0
+    },
+    "EvaGlueCompCertBridge.v": {
+      "closed": 2,
+      "reals": 4,
+      "reals_compcert": 2
+    },
+    "NegativeWitnesses.v": {
+      "closed": 24,
+      "reals": 0,
+      "reals_compcert": 0
+    }
+  },
+  "closed_under_global_context_theorems": [
+    "EvaAlarmset.find_union",
+    "EvaAlarmset.find_inter",
+    "EvaAlarmset.all_sound",
+    "EvaAlarmset.none_sound_iff",
+    "EvaAlarmset.union_sound",
+    "EvaAlarmset.inter_sound",
+    "EvaAlarmset.combine_sound",
+    "EvaAlarmset.inter_consistent",
+    "EvaAlarmset.inter_none_absorbs",
+    "EvaAlarmset.inter_none_false_inconsistent",
+    "EvaAlarmset.inter_all_neutral",
+    "EvaAlarmset.inter_all_defined",
+    "EvaAlarmset.combine_none_all",
+    "EvaEvalMonad.bind_sound",
+    "EvaEvalMonad.product_sound",
+    "EvaEvalMonad.inter_list_sound",
+    "EvaEvalMonad.inter_list_consistent",
+    "EvaEvalMonad.close_deref_sound",
+    "EvaEvalMonad.combine_sound_on",
+    "EvaEvalMonad.emitted_expr_sound",
+    "EvaEvalMonad.emitted_lval_sound",
+    "EvaEvalMonad.indeterminate_copy_sound",
+    "EvaEqualityCoop.cv_lval_sound",
+    "EvaEqualityCoop.eq_coop_fixed_sound",
+    "EvaEqualityCoop.eq_coop_fixed_read_spec",
+    "EvaEqualityCoop.eq_coop_upstream_suppresses",
+    "EvaParameters.defaults_enable_signed_overflow_not_unsigned",
+    "EvaParameters.precision_only_tuning",
+    "EvaParameters.vprec_set_keeps_user",
+    "EvaParameters.prec_set_user_kept_iff",
+    "EvaParameters.precision_enables_equality_domain",
+    "EvaParameters.precision_below_2_no_equality",
+    "EvaParameters.fixed_coop_all_domains_sound",
+    "EvaParameters.upstream_coop_unsound_with_equality",
+    "DropinAdapters.view_of_bits_sound",
+    "DropinAdapters.intern_injective",
+    "DropinAdapters.intern_null_zero",
+    "DropinAdapters.intern_positive",
+    "DropinAdapters.float_key_signed_zero",
+    "DropinAdapters.bit_to_byte_sound",
+    "DropinAdapters.over_sound",
+    "DropinAdapters.under_sound",
+    "DropinAdapters.sign_read_uncovered_top",
+    "DropinAdapters.covers_base_requirements",
+    "DropinAdapters.fast_incl_sound",
+    "DropinAdapters.fast_join_sound",
+    "DropinAdapters.fast_incl_agrees",
+    "DropinAdapters.int_itv_bijection",
+    "DropinAdapters.fval_bijection",
+    "DropinAdapters.hull_sound",
+    "DropinAdapters.hull_loses_zero_freedom",
+    "DropinAdapters.stub_restores_mode",
+    "DropinAdapters.stub_runs_in_requested_mode",
+    "EvaGlueCompCertBridge.bridge_alloc_valid",
+    "EvaGlueCompCertBridge.bridge_witness_free_states",
+    "NegativeWitnesses.refute_buggy_eq_coop_eval_alarmset_none",
+    "NegativeWitnesses.refute_buggy_eq_coop_eval_read_p",
+    "NegativeWitnesses.fixed_eq_coop_eval_satisfies_spec",
+    "NegativeWitnesses.fixed_eq_coop_eval_preserves_alarms",
+    "NegativeWitnesses.refute_buggy_eq_coop_scope",
+    "NegativeWitnesses.fixed_eq_coop_scope_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_eq_coop_free_maybe",
+    "NegativeWitnesses.fixed_eq_coop_free_maybe_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_precision_enables_equality",
+    "NegativeWitnesses.fixed_precision_enables_equality_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_precision_overrides_user_option",
+    "NegativeWitnesses.refute_buggy_precision_overrides_user_option_domains",
+    "NegativeWitnesses.fixed_precision_overrides_user_option_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_shift_lhs_message_direction",
+    "NegativeWitnesses.fixed_shift_lhs_message_direction_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_help_unknown_option",
+    "NegativeWitnesses.fixed_help_unknown_option_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_eq_coop_compound_atom",
+    "NegativeWitnesses.fixed_eq_coop_compound_atom_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_eq_coop_inconsistent_bottom",
+    "NegativeWitnesses.companion_eq_coop_inconsistent_bottom_dead",
+    "NegativeWitnesses.fixed_eq_coop_inconsistent_bottom_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_hull_zero_test",
+    "NegativeWitnesses.fixed_hull_zero_test_satisfies_spec"
+  ],
+  "stdlib_reals_only_theorems": [
+    "DropinAdapters.float_key_injective",
+    "EvaGlueCompCertBridge.bridge_free_invalidates",
+    "EvaGlueCompCertBridge.bridge_cmp_live_defined",
+    "EvaGlueCompCertBridge.bridge_cmp_dangling_undefined",
+    "EvaGlueCompCertBridge.bridge_free_list_invalidates"
+  ],
+  "stdlib_reals_and_compcert_theorems": [
+    "EvaGlueCompCertBridge.bridge_exec_cmp_live",
+    "EvaGlueCompCertBridge.bridge_exec_cmp_dangling_stuck"
+  ],
+  "theorem_count": 86,
+  "lemma_count": 55,
+  "total_proved_statements": 141,
+  "theorems_by_file": {
+    "EvaGlueTypes.v": 0,
+    "EvaAlarmset.v": 13,
+    "EvaEvalMonad.v": 9,
+    "EvaEqualityCoop.v": 4,
+    "EvaParameters.v": 8,
+    "DropinAdapters.v": 20,
+    "EvaGlueApi.v": 0,
+    "EvaGlueCompCertBridge.v": 8,
+    "NegativeWitnesses.v": 24,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "EvaGlueTypes.v": 11,
+    "EvaAlarmset.v": 19,
+    "EvaEvalMonad.v": 6,
+    "EvaEqualityCoop.v": 8,
+    "EvaParameters.v": 3,
+    "DropinAdapters.v": 7,
+    "EvaGlueApi.v": 0,
+    "EvaGlueCompCertBridge.v": 1,
+    "NegativeWitnesses.v": 0,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 2584,
+  "rocq_loc_by_file": {
+    "EvaGlueTypes.v": 148,
+    "EvaAlarmset.v": 404,
+    "EvaEvalMonad.v": 293,
+    "EvaEqualityCoop.v": 302,
+    "EvaParameters.v": 287,
+    "DropinAdapters.v": 419,
+    "EvaGlueApi.v": 82,
+    "EvaGlueCompCertBridge.v": 174,
+    "NegativeWitnesses.v": 207,
+    "Extract.v": 268
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "extracted/eva_glue_core_rocq.ml": 1268,
+    "extracted/eva_glue_core_rocq.mli": 464
+  },
+  "negative_witness_classes": {
+    "bug": "defect confirmed on live Frama-C by the differential probe",
+    "design": "design assumption or latent defect, proved on the model only, not shown reachable",
+    "precond": "documented precondition (guard of the source), total answer of the model",
+    "cand": "rejected candidate"
+  },
+  "negative_witness_count": 10,
+  "negative_witness_ids_by_class": {
+    "bug": [
+      "bug_eq_coop_eval",
+      "bug_eq_coop_free_maybe",
+      "bug_eq_coop_inconsistent_bottom",
+      "bug_eq_coop_scope",
+      "bug_help_unknown_option",
+      "bug_precision_enables_equality",
+      "bug_precision_overrides_user_option",
+      "bug_shift_lhs_message_direction"
+    ],
+    "design": [
+      "design_eq_coop_compound_atom",
+      "design_hull_zero_test"
+    ],
+    "precond": [],
+    "cand": []
+  },
+  "negative_witnesses": [
+    {
+      "id": "bug_eq_coop_eval",
+      "stem": "eq_coop_eval",
+      "classification": "bug",
+      "upstream_lines": "plugins/eva/src/domains/equality/equality_domain.ml:229-246,plugins/eva/src/domains/domain_product.ml:60,plugins/eva/src/engine/evaluation.ml:1139-1153",
+      "diff_report_id": "bug_eq_free",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_eq_coop_eval_alarmset_none",
+        "refute_buggy_eq_coop_eval_read_p"
+      ],
+      "fixed_theorems": [
+        "fixed_eq_coop_eval_satisfies_spec",
+        "fixed_eq_coop_eval_preserves_alarms"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_eq_coop_scope",
+      "stem": "eq_coop_scope",
+      "classification": "bug",
+      "upstream_lines": "plugins/eva/src/domains/equality/equality_domain.ml:229-246,plugins/eva/src/domains/equality/equality_domain.ml:528",
+      "diff_report_id": "bug_eq_scope",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_eq_coop_scope"
+      ],
+      "fixed_theorems": [
+        "fixed_eq_coop_scope_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_eq_coop_free_maybe",
+      "stem": "eq_coop_free_maybe",
+      "classification": "bug",
+      "upstream_lines": "plugins/eva/src/domains/equality/equality_domain.ml:229-246,dropin-integration/eva_plugins/verified_equality/verified_equality.ml:540-553",
+      "diff_report_id": "bug_59_free_dangling",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_eq_coop_free_maybe"
+      ],
+      "fixed_theorems": [
+        "fixed_eq_coop_free_maybe_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_precision_enables_equality",
+      "stem": "precision_enables_equality",
+      "classification": "bug",
+      "upstream_lines": "plugins/eva/src/parameters.ml:1404-1410,plugins/eva/src/domains/equality/equality_domain.ml:229-246",
+      "diff_report_id": "bug_precision3",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_precision_enables_equality"
+      ],
+      "fixed_theorems": [
+        "fixed_precision_enables_equality_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_precision_overrides_user_option",
+      "stem": "precision_overrides_user_option",
+      "classification": "bug",
+      "upstream_lines": "plugins/eva/src/parameters.ml:1369-1392",
+      "diff_report_id": "bug_precision_then_override",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_precision_overrides_user_option",
+        "refute_buggy_precision_overrides_user_option_domains"
+      ],
+      "fixed_theorems": [
+        "fixed_precision_overrides_user_option_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_shift_lhs_message_direction",
+      "stem": "shift_lhs_message_direction",
+      "classification": "bug",
+      "upstream_lines": "plugins/eva/src/alarmset.ml:296-297",
+      "diff_report_id": "bug_shift_lhs_message_direction",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_shift_lhs_message_direction"
+      ],
+      "fixed_theorems": [
+        "fixed_shift_lhs_message_direction_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_help_unknown_option",
+      "stem": "help_unknown_option",
+      "classification": "bug",
+      "upstream_lines": "plugins/eva/src/parameters.ml:210-211",
+      "diff_report_id": "bug_help_unknown_option",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_help_unknown_option"
+      ],
+      "fixed_theorems": [
+        "fixed_help_unknown_option_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "design_eq_coop_compound_atom",
+      "stem": "eq_coop_compound_atom",
+      "classification": "design",
+      "upstream_lines": "plugins/eva/src/engine/evaluation.ml:876-886,plugins/eva/src/domains/equality/equality_domain.ml:248",
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "refutations": [
+        "refute_buggy_eq_coop_compound_atom"
+      ],
+      "fixed_theorems": [
+        "fixed_eq_coop_compound_atom_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_eq_coop_inconsistent_bottom",
+      "stem": "eq_coop_inconsistent_bottom",
+      "classification": "bug",
+      "upstream_lines": "plugins/eva/src/domains/domain_product.ml:59-60,plugins/eva/src/domains/equality/equality_domain.ml:229-246",
+      "diff_report_id": "bug_eq_inconsistent_bottom",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_eq_coop_inconsistent_bottom"
+      ],
+      "fixed_theorems": [
+        "fixed_eq_coop_inconsistent_bottom_satisfies_spec"
+      ],
+      "companions": [
+        "companion_eq_coop_inconsistent_bottom_dead"
+      ]
+    },
+    {
+      "id": "design_hull_zero_test",
+      "stem": "hull_zero_test",
+      "classification": "design",
+      "upstream_lines": "dropin-integration/kernel_patch/verified-kernel.patch:294-309",
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "refutations": [
+        "refute_buggy_hull_zero_test"
+      ],
+      "fixed_theorems": [
+        "fixed_hull_zero_test_satisfies_spec"
+      ],
+      "companions": []
+    }
+  ],
+  "diff_report": {
+    "present": true,
+    "path": "../diff/diff_report.json",
+    "status": "passed",
+    "confirmed_live_ids": [
+      "bug_59_free_dangling",
+      "bug_eq_free",
+      "bug_eq_inconsistent_bottom",
+      "bug_eq_scope",
+      "bug_help_unknown_option",
+      "bug_precision3",
+      "bug_precision_then_override",
+      "bug_shift_lhs_message_direction"
+    ]
+  },
+  "notes": [],
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_eva_glue",
+    "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memory,Events,Globalenvs}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})",
+    "bridge_theorem_count": 8,
+    "bridge_lemma_count": 1,
+    "closed_count": 2,
+    "stdlib_reals_only_count": 4,
+    "stdlib_reals_and_compcert_count": 2,
+    "compcert_parameter_theorems": [
+      "EvaGlueCompCertBridge.bridge_exec_cmp_live",
+      "EvaGlueCompCertBridge.bridge_exec_cmp_dangling_stuck"
+    ],
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_files": [
+    "extracted/eva_glue_core_rocq.ml",
+    "extracted/eva_glue_core_rocq.mli",
+    "zarith_shim.ml"
+  ]
+}

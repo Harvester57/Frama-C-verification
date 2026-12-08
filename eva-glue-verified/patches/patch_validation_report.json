@@ -1,0 +1,3390 @@
+{
+  "generated": "2026-12-08",
+  "frama_c": {
+    "version": "35.0~~dev (Bromine)",
+    "git": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+    "binary": "/home/opam/.opam/5.5/bin/frama-c",
+    "ocaml": "5.5.2"
+  },
+  "patch": {
+    "path": "eva-glue-verified/patches/fix_198_and_adapters.patch",
+    "sha256": "3b0e1f6c0e3ba97441ff65cadd42aba78a432b06837aa3e3fb8a2b8f605b4864",
+    "applies_cleanly": true,
+    "apply_tool": "git-apply",
+    "patched_file_has_alarmset_all": true,
+    "verified_equality_cmxs_sha256": {
+      "baseline": "4c9326e3eb169821155dda815c33df37d43e0084d34c628540e060c5f592c267",
+      "patched": "05bf73918e5cee5517e05dfbc74ae62b1a03e0e6155da5d087506a06405a273b"
+    }
+  },
+  "witnesses": {
+    "files": {
+      "bug_59_free_dangling.c": {
+        "check": {
+          "counts": {
+            "cvalue": 2,
+            "equality_native": 0,
+            "full_stack_baseline": 0,
+            "full_stack_patched": 1,
+            "verified_equality_baseline": 0,
+            "verified_equality_patched": 1
+          },
+          "verified_equality_patched_equals_cvalue_set": false,
+          "full_stack_patched_contains_cvalue_set": false,
+          "baseline_alarms_kept_verified_equality": true,
+          "baseline_alarms_kept_full_stack": true,
+          "show_each_unchanged": true,
+          "final_states_unchanged": false,
+          "verified_equality_patched_subset_of_cvalue": true,
+          "verified_equality_patched_has_first_cvalue_alarm": true,
+          "verified_equality_patched_missing_cvalue_alarms": [
+            "26: !\\dangling(&p)"
+          ],
+          "full_stack_patched_subset_of_cvalue": true,
+          "full_stack_patched_has_first_cvalue_alarm": true,
+          "full_stack_patched_missing_cvalue_alarms": [
+            "26: !\\dangling(&p)"
+          ],
+          "missing_alarms_explanation": "subsumed: after the restored first alarm, Eva reduces the pointer to its non-dangling part and the equality domain propagates this reduction to the equal pointer, so the later alarm on the same UB path is not re-emitted",
+          "flipped": true
+        },
+        "runs": {
+          "cvalue": {
+            "domains": "cvalue",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 2,
+            "alarm_set": [
+              "25: !\\dangling(&t[i])",
+              "26: !\\dangling(&p)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              20,
+              20
+            ],
+            "non_terminating": false
+          },
+          "equality_native": {
+            "domains": "cvalue,equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              20,
+              20
+            ],
+            "non_terminating": false
+          },
+          "full_stack_baseline": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              20,
+              20
+            ],
+            "non_terminating": false
+          },
+          "full_stack_patched": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 1,
+            "alarm_set": [
+              "25: !\\dangling(&t[i])"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              20,
+              20
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_baseline": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              20,
+              20
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_patched": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 1,
+            "alarm_set": [
+              "25: !\\dangling(&t[i])"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              20,
+              20
+            ],
+            "non_terminating": false
+          }
+        }
+      },
+      "bug_cond_dang.c": {
+        "check": {
+          "counts": {
+            "cvalue": 1,
+            "equality_native": 0,
+            "full_stack_baseline": 0,
+            "full_stack_patched": 1,
+            "verified_equality_baseline": 0,
+            "verified_equality_patched": 1
+          },
+          "verified_equality_patched_equals_cvalue_set": true,
+          "full_stack_patched_contains_cvalue_set": true,
+          "baseline_alarms_kept_verified_equality": true,
+          "baseline_alarms_kept_full_stack": true,
+          "show_each_unchanged": true,
+          "final_states_unchanged": false,
+          "verified_equality_patched_subset_of_cvalue": true,
+          "verified_equality_patched_has_first_cvalue_alarm": true,
+          "verified_equality_patched_missing_cvalue_alarms": [],
+          "full_stack_patched_subset_of_cvalue": true,
+          "full_stack_patched_has_first_cvalue_alarm": true,
+          "full_stack_patched_missing_cvalue_alarms": [],
+          "missing_alarms_explanation": "",
+          "flipped": true
+        },
+        "runs": {
+          "cvalue": {
+            "domains": "cvalue",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 1,
+            "alarm_set": [
+              "11: !\\dangling(&q)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              19,
+              19
+            ],
+            "non_terminating": false
+          },
+          "equality_native": {
+            "domains": "cvalue,equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              18,
+              19
+            ],
+            "non_terminating": false
+          },
+          "full_stack_baseline": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              18,
+              19
+            ],
+            "non_terminating": false
+          },
+          "full_stack_patched": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 1,
+            "alarm_set": [
+              "11: !\\dangling(&q)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              18,
+              19
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_baseline": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              18,
+              19
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_patched": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 1,
+            "alarm_set": [
+              "11: !\\dangling(&q)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              18,
+              19
+            ],
+            "non_terminating": false
+          }
+        }
+      },
+      "bug_copy_glob.c": {
+        "check": {
+          "counts": {
+            "cvalue": 1,
+            "equality_native": 0,
+            "full_stack_baseline": 0,
+            "full_stack_patched": 1,
+            "verified_equality_baseline": 0,
+            "verified_equality_patched": 1
+          },
+          "verified_equality_patched_equals_cvalue_set": true,
+          "full_stack_patched_contains_cvalue_set": true,
+          "baseline_alarms_kept_verified_equality": true,
+          "baseline_alarms_kept_full_stack": true,
+          "show_each_unchanged": true,
+          "final_states_unchanged": false,
+          "verified_equality_patched_subset_of_cvalue": true,
+          "verified_equality_patched_has_first_cvalue_alarm": true,
+          "verified_equality_patched_missing_cvalue_alarms": [],
+          "full_stack_patched_subset_of_cvalue": true,
+          "full_stack_patched_has_first_cvalue_alarm": true,
+          "full_stack_patched_missing_cvalue_alarms": [],
+          "missing_alarms_explanation": "",
+          "flipped": true
+        },
+        "runs": {
+          "cvalue": {
+            "domains": "cvalue",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 1,
+            "alarm_set": [
+              "11: !\\dangling(&gq)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              13,
+              13
+            ],
+            "non_terminating": false
+          },
+          "equality_native": {
+            "domains": "cvalue,equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              13,
+              13
+            ],
+            "non_terminating": false
+          },
+          "full_stack_baseline": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              13,
+              13
+            ],
+            "non_terminating": false
+          },
+          "full_stack_patched": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 1,
+            "alarm_set": [
+              "11: !\\dangling(&gq)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              13,
+              13
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_baseline": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              13,
+              13
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_patched": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 1,
+            "alarm_set": [
+              "11: !\\dangling(&gq)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              13,
+              13
+            ],
+            "non_terminating": false
+          }
+        }
+      },
+      "bug_copy_ret.c": {
+        "check": {
+          "counts": {
+            "cvalue": 1,
+            "equality_native": 0,
+            "full_stack_baseline": 0,
+            "full_stack_patched": 1,
+            "verified_equality_baseline": 0,
+            "verified_equality_patched": 1
+          },
+          "verified_equality_patched_equals_cvalue_set": true,
+          "full_stack_patched_contains_cvalue_set": true,
+          "baseline_alarms_kept_verified_equality": true,
+          "baseline_alarms_kept_full_stack": true,
+          "show_each_unchanged": true,
+          "final_states_unchanged": false,
+          "verified_equality_patched_subset_of_cvalue": true,
+          "verified_equality_patched_has_first_cvalue_alarm": true,
+          "verified_equality_patched_missing_cvalue_alarms": [],
+          "full_stack_patched_subset_of_cvalue": true,
+          "full_stack_patched_has_first_cvalue_alarm": true,
+          "full_stack_patched_missing_cvalue_alarms": [],
+          "missing_alarms_explanation": "",
+          "flipped": true
+        },
+        "runs": {
+          "cvalue": {
+            "domains": "cvalue",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 1,
+            "alarm_set": [
+              "10: !\\dangling(&q)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              18,
+              18
+            ],
+            "non_terminating": false
+          },
+          "equality_native": {
+            "domains": "cvalue,equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              18,
+              18
+            ],
+            "non_terminating": false
+          },
+          "full_stack_baseline": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              18,
+              18
+            ],
+            "non_terminating": false
+          },
+          "full_stack_patched": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 1,
+            "alarm_set": [
+              "10: !\\dangling(&q)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              18,
+              18
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_baseline": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              18,
+              18
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_patched": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 1,
+            "alarm_set": [
+              "10: !\\dangling(&q)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              18,
+              18
+            ],
+            "non_terminating": false
+          }
+        }
+      },
+      "bug_eq_free.c": {
+        "check": {
+          "counts": {
+            "cvalue": 2,
+            "equality_native": 0,
+            "full_stack_baseline": 0,
+            "full_stack_patched": 1,
+            "verified_equality_baseline": 0,
+            "verified_equality_patched": 1
+          },
+          "verified_equality_patched_equals_cvalue_set": false,
+          "full_stack_patched_contains_cvalue_set": false,
+          "baseline_alarms_kept_verified_equality": true,
+          "baseline_alarms_kept_full_stack": true,
+          "show_each_unchanged": true,
+          "final_states_unchanged": false,
+          "verified_equality_patched_subset_of_cvalue": true,
+          "verified_equality_patched_has_first_cvalue_alarm": true,
+          "verified_equality_patched_missing_cvalue_alarms": [
+            "11: !\\dangling(&p)"
+          ],
+          "full_stack_patched_subset_of_cvalue": true,
+          "full_stack_patched_has_first_cvalue_alarm": true,
+          "full_stack_patched_missing_cvalue_alarms": [
+            "11: !\\dangling(&p)"
+          ],
+          "missing_alarms_explanation": "subsumed: after the restored first alarm, Eva reduces the pointer to its non-dangling part and the equality domain propagates this reduction to the equal pointer, so the later alarm on the same UB path is not re-emitted",
+          "flipped": true
+        },
+        "runs": {
+          "cvalue": {
+            "domains": "cvalue",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 2,
+            "alarm_set": [
+              "10: !\\dangling(&q)",
+              "11: !\\dangling(&p)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              17,
+              17
+            ],
+            "non_terminating": false
+          },
+          "equality_native": {
+            "domains": "cvalue,equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              17,
+              17
+            ],
+            "non_terminating": false
+          },
+          "full_stack_baseline": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              17,
+              17
+            ],
+            "non_terminating": false
+          },
+          "full_stack_patched": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 1,
+            "alarm_set": [
+              "10: !\\dangling(&q)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              17,
+              17
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_baseline": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              17,
+              17
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_patched": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 1,
+            "alarm_set": [
+              "10: !\\dangling(&q)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              17,
+              17
+            ],
+            "non_terminating": false
+          }
+        }
+      },
+      "bug_eq_free_rev.c": {
+        "check": {
+          "counts": {
+            "cvalue": 2,
+            "equality_native": 0,
+            "full_stack_baseline": 0,
+            "full_stack_patched": 1,
+            "verified_equality_baseline": 0,
+            "verified_equality_patched": 1
+          },
+          "verified_equality_patched_equals_cvalue_set": false,
+          "full_stack_patched_contains_cvalue_set": false,
+          "baseline_alarms_kept_verified_equality": true,
+          "baseline_alarms_kept_full_stack": true,
+          "show_each_unchanged": true,
+          "final_states_unchanged": false,
+          "verified_equality_patched_subset_of_cvalue": true,
+          "verified_equality_patched_has_first_cvalue_alarm": true,
+          "verified_equality_patched_missing_cvalue_alarms": [
+            "12: !\\dangling(&q)"
+          ],
+          "full_stack_patched_subset_of_cvalue": true,
+          "full_stack_patched_has_first_cvalue_alarm": true,
+          "full_stack_patched_missing_cvalue_alarms": [
+            "12: !\\dangling(&q)"
+          ],
+          "missing_alarms_explanation": "subsumed: after the restored first alarm, Eva reduces the pointer to its non-dangling part and the equality domain propagates this reduction to the equal pointer, so the later alarm on the same UB path is not re-emitted",
+          "flipped": true
+        },
+        "runs": {
+          "cvalue": {
+            "domains": "cvalue",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 2,
+            "alarm_set": [
+              "11: !\\dangling(&p)",
+              "12: !\\dangling(&q)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              17,
+              17
+            ],
+            "non_terminating": false
+          },
+          "equality_native": {
+            "domains": "cvalue,equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              17,
+              17
+            ],
+            "non_terminating": false
+          },
+          "full_stack_baseline": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              17,
+              17
+            ],
+            "non_terminating": false
+          },
+          "full_stack_patched": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 1,
+            "alarm_set": [
+              "11: !\\dangling(&p)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              17,
+              17
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_baseline": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              17,
+              17
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_patched": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 1,
+            "alarm_set": [
+              "11: !\\dangling(&p)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              17,
+              17
+            ],
+            "non_terminating": false
+          }
+        }
+      },
+      "bug_eq_scope.c": {
+        "check": {
+          "counts": {
+            "cvalue": 2,
+            "equality_native": 0,
+            "full_stack_baseline": 0,
+            "full_stack_patched": 1,
+            "verified_equality_baseline": 0,
+            "verified_equality_patched": 1
+          },
+          "verified_equality_patched_equals_cvalue_set": false,
+          "full_stack_patched_contains_cvalue_set": false,
+          "baseline_alarms_kept_verified_equality": true,
+          "baseline_alarms_kept_full_stack": true,
+          "show_each_unchanged": true,
+          "final_states_unchanged": false,
+          "verified_equality_patched_subset_of_cvalue": true,
+          "verified_equality_patched_has_first_cvalue_alarm": true,
+          "verified_equality_patched_missing_cvalue_alarms": [
+            "12: !\\dangling(&p)"
+          ],
+          "full_stack_patched_subset_of_cvalue": true,
+          "full_stack_patched_has_first_cvalue_alarm": true,
+          "full_stack_patched_missing_cvalue_alarms": [
+            "12: !\\dangling(&p)"
+          ],
+          "missing_alarms_explanation": "subsumed: after the restored first alarm, Eva reduces the pointer to its non-dangling part and the equality domain propagates this reduction to the equal pointer, so the later alarm on the same UB path is not re-emitted",
+          "flipped": true
+        },
+        "runs": {
+          "cvalue": {
+            "domains": "cvalue",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 2,
+            "alarm_set": [
+              "11: !\\dangling(&q)",
+              "12: !\\dangling(&p)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              9,
+              9
+            ],
+            "non_terminating": false
+          },
+          "equality_native": {
+            "domains": "cvalue,equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              9,
+              9
+            ],
+            "non_terminating": false
+          },
+          "full_stack_baseline": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              9,
+              9
+            ],
+            "non_terminating": false
+          },
+          "full_stack_patched": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 1,
+            "alarm_set": [
+              "11: !\\dangling(&q)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              9,
+              9
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_baseline": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              9,
+              9
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_patched": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 1,
+            "alarm_set": [
+              "11: !\\dangling(&q)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              9,
+              9
+            ],
+            "non_terminating": false
+          }
+        }
+      },
+      "bug_eq_two_pairs.c": {
+        "check": {
+          "counts": {
+            "cvalue": 2,
+            "equality_native": 0,
+            "full_stack_baseline": 0,
+            "full_stack_patched": 2,
+            "verified_equality_baseline": 0,
+            "verified_equality_patched": 2
+          },
+          "verified_equality_patched_equals_cvalue_set": true,
+          "full_stack_patched_contains_cvalue_set": true,
+          "baseline_alarms_kept_verified_equality": true,
+          "baseline_alarms_kept_full_stack": true,
+          "show_each_unchanged": true,
+          "final_states_unchanged": false,
+          "verified_equality_patched_subset_of_cvalue": true,
+          "verified_equality_patched_has_first_cvalue_alarm": true,
+          "verified_equality_patched_missing_cvalue_alarms": [],
+          "full_stack_patched_subset_of_cvalue": true,
+          "full_stack_patched_has_first_cvalue_alarm": true,
+          "full_stack_patched_missing_cvalue_alarms": [],
+          "missing_alarms_explanation": "",
+          "flipped": true
+        },
+        "runs": {
+          "cvalue": {
+            "domains": "cvalue",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 2,
+            "alarm_set": [
+              "16: !\\dangling(&q1)",
+              "17: !\\dangling(&q2)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              30,
+              30
+            ],
+            "non_terminating": false
+          },
+          "equality_native": {
+            "domains": "cvalue,equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              30,
+              30
+            ],
+            "non_terminating": false
+          },
+          "full_stack_baseline": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              30,
+              30
+            ],
+            "non_terminating": false
+          },
+          "full_stack_patched": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 2,
+            "alarm_set": [
+              "16: !\\dangling(&q1)",
+              "17: !\\dangling(&q2)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              30,
+              30
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_baseline": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              30,
+              30
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_patched": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 2,
+            "alarm_set": [
+              "16: !\\dangling(&q1)",
+              "17: !\\dangling(&q2)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              30,
+              30
+            ],
+            "non_terminating": false
+          }
+        }
+      },
+      "bug_precision3.c": {
+        "check": {
+          "counts": {
+            "cvalue": 1,
+            "equality_native": 0,
+            "full_stack_baseline": 0,
+            "full_stack_patched": 1,
+            "verified_equality_baseline": 0,
+            "verified_equality_patched": 1
+          },
+          "verified_equality_patched_equals_cvalue_set": true,
+          "full_stack_patched_contains_cvalue_set": true,
+          "baseline_alarms_kept_verified_equality": true,
+          "baseline_alarms_kept_full_stack": true,
+          "show_each_unchanged": true,
+          "final_states_unchanged": false,
+          "verified_equality_patched_subset_of_cvalue": true,
+          "verified_equality_patched_has_first_cvalue_alarm": true,
+          "verified_equality_patched_missing_cvalue_alarms": [],
+          "full_stack_patched_subset_of_cvalue": true,
+          "full_stack_patched_has_first_cvalue_alarm": true,
+          "full_stack_patched_missing_cvalue_alarms": [],
+          "missing_alarms_explanation": "",
+          "flipped": true
+        },
+        "runs": {
+          "cvalue": {
+            "domains": "cvalue",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 1,
+            "alarm_set": [
+              "17: !\\dangling(&r)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              35,
+              35
+            ],
+            "non_terminating": false
+          },
+          "equality_native": {
+            "domains": "cvalue,equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              35,
+              35
+            ],
+            "non_terminating": false
+          },
+          "full_stack_baseline": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              35,
+              35
+            ],
+            "non_terminating": false
+          },
+          "full_stack_patched": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 1,
+            "alarm_set": [
+              "17: !\\dangling(&r)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              35,
+              35
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_baseline": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              35,
+              35
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_patched": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 1,
+            "alarm_set": [
+              "17: !\\dangling(&r)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              35,
+              35
+            ],
+            "non_terminating": false
+          }
+        }
+      },
+      "bug_ret_local.c": {
+        "check": {
+          "counts": {
+            "cvalue": 1,
+            "equality_native": 0,
+            "full_stack_baseline": 0,
+            "full_stack_patched": 1,
+            "verified_equality_baseline": 0,
+            "verified_equality_patched": 1
+          },
+          "verified_equality_patched_equals_cvalue_set": true,
+          "full_stack_patched_contains_cvalue_set": true,
+          "baseline_alarms_kept_verified_equality": true,
+          "baseline_alarms_kept_full_stack": true,
+          "show_each_unchanged": true,
+          "final_states_unchanged": false,
+          "verified_equality_patched_subset_of_cvalue": true,
+          "verified_equality_patched_has_first_cvalue_alarm": true,
+          "verified_equality_patched_missing_cvalue_alarms": [],
+          "full_stack_patched_subset_of_cvalue": true,
+          "full_stack_patched_has_first_cvalue_alarm": true,
+          "full_stack_patched_missing_cvalue_alarms": [],
+          "missing_alarms_explanation": "",
+          "flipped": true
+        },
+        "runs": {
+          "cvalue": {
+            "domains": "cvalue",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 1,
+            "alarm_set": [
+              "8: !\\dangling(&gq)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              10,
+              10
+            ],
+            "non_terminating": false
+          },
+          "equality_native": {
+            "domains": "cvalue,equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              10,
+              10
+            ],
+            "non_terminating": false
+          },
+          "full_stack_baseline": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              10,
+              10
+            ],
+            "non_terminating": false
+          },
+          "full_stack_patched": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 1,
+            "alarm_set": [
+              "8: !\\dangling(&gq)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              10,
+              10
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_baseline": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              10,
+              10
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_patched": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 1,
+            "alarm_set": [
+              "8: !\\dangling(&gq)"
+            ],
+            "show_each": [],
+            "statements_reached": [
+              10,
+              10
+            ],
+            "non_terminating": false
+          }
+        }
+      },
+      "ctrl_59_free_dangling.c": {
+        "check": {
+          "counts": {
+            "cvalue": 0,
+            "equality_native": 0,
+            "full_stack_baseline": 0,
+            "full_stack_patched": 0,
+            "verified_equality_baseline": 0,
+            "verified_equality_patched": 0
+          },
+          "verified_equality_patched_equals_cvalue_set": true,
+          "full_stack_patched_contains_cvalue_set": true,
+          "baseline_alarms_kept_verified_equality": true,
+          "baseline_alarms_kept_full_stack": true,
+          "show_each_unchanged": true,
+          "final_states_unchanged": true,
+          "controls_all_zero": true
+        },
+        "runs": {
+          "cvalue": {
+            "domains": "cvalue",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              20,
+              20
+            ],
+            "non_terminating": false
+          },
+          "equality_native": {
+            "domains": "cvalue,equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              20,
+              20
+            ],
+            "non_terminating": false
+          },
+          "full_stack_baseline": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              20,
+              20
+            ],
+            "non_terminating": false
+          },
+          "full_stack_patched": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              20,
+              20
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_baseline": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              20,
+              20
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_patched": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              20,
+              20
+            ],
+            "non_terminating": false
+          }
+        }
+      },
+      "ctrl_cond_dang.c": {
+        "check": {
+          "counts": {
+            "cvalue": 0,
+            "equality_native": 0,
+            "full_stack_baseline": 0,
+            "full_stack_patched": 0,
+            "verified_equality_baseline": 0,
+            "verified_equality_patched": 0
+          },
+          "verified_equality_patched_equals_cvalue_set": true,
+          "full_stack_patched_contains_cvalue_set": true,
+          "baseline_alarms_kept_verified_equality": true,
+          "baseline_alarms_kept_full_stack": true,
+          "show_each_unchanged": true,
+          "final_states_unchanged": true,
+          "controls_all_zero": true
+        },
+        "runs": {
+          "cvalue": {
+            "domains": "cvalue",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              16,
+              16
+            ],
+            "non_terminating": false
+          },
+          "equality_native": {
+            "domains": "cvalue,equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              16,
+              16
+            ],
+            "non_terminating": false
+          },
+          "full_stack_baseline": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              16,
+              16
+            ],
+            "non_terminating": false
+          },
+          "full_stack_patched": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              16,
+              16
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_baseline": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              16,
+              16
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_patched": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              16,
+              16
+            ],
+            "non_terminating": false
+          }
+        }
+      },
+      "ctrl_copy_glob.c": {
+        "check": {
+          "counts": {
+            "cvalue": 0,
+            "equality_native": 0,
+            "full_stack_baseline": 0,
+            "full_stack_patched": 0,
+            "verified_equality_baseline": 0,
+            "verified_equality_patched": 0
+          },
+          "verified_equality_patched_equals_cvalue_set": true,
+          "full_stack_patched_contains_cvalue_set": true,
+          "baseline_alarms_kept_verified_equality": true,
+          "baseline_alarms_kept_full_stack": true,
+          "show_each_unchanged": true,
+          "final_states_unchanged": true,
+          "controls_all_zero": true
+        },
+        "runs": {
+          "cvalue": {
+            "domains": "cvalue",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              13,
+              13
+            ],
+            "non_terminating": false
+          },
+          "equality_native": {
+            "domains": "cvalue,equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              13,
+              13
+            ],
+            "non_terminating": false
+          },
+          "full_stack_baseline": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              13,
+              13
+            ],
+            "non_terminating": false
+          },
+          "full_stack_patched": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              13,
+              13
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_baseline": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              13,
+              13
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_patched": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              13,
+              13
+            ],
+            "non_terminating": false
+          }
+        }
+      },
+      "ctrl_copy_ret.c": {
+        "check": {
+          "counts": {
+            "cvalue": 0,
+            "equality_native": 0,
+            "full_stack_baseline": 0,
+            "full_stack_patched": 0,
+            "verified_equality_baseline": 0,
+            "verified_equality_patched": 0
+          },
+          "verified_equality_patched_equals_cvalue_set": true,
+          "full_stack_patched_contains_cvalue_set": true,
+          "baseline_alarms_kept_verified_equality": true,
+          "baseline_alarms_kept_full_stack": true,
+          "show_each_unchanged": true,
+          "final_states_unchanged": true,
+          "controls_all_zero": true
+        },
+        "runs": {
+          "cvalue": {
+            "domains": "cvalue",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              19,
+              19
+            ],
+            "non_terminating": false
+          },
+          "equality_native": {
+            "domains": "cvalue,equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              19,
+              19
+            ],
+            "non_terminating": false
+          },
+          "full_stack_baseline": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              19,
+              19
+            ],
+            "non_terminating": false
+          },
+          "full_stack_patched": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              19,
+              19
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_baseline": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              19,
+              19
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_patched": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              19,
+              19
+            ],
+            "non_terminating": false
+          }
+        }
+      },
+      "ctrl_eq_free.c": {
+        "check": {
+          "counts": {
+            "cvalue": 0,
+            "equality_native": 0,
+            "full_stack_baseline": 0,
+            "full_stack_patched": 0,
+            "verified_equality_baseline": 0,
+            "verified_equality_patched": 0
+          },
+          "verified_equality_patched_equals_cvalue_set": true,
+          "full_stack_patched_contains_cvalue_set": true,
+          "baseline_alarms_kept_verified_equality": true,
+          "baseline_alarms_kept_full_stack": true,
+          "show_each_unchanged": true,
+          "final_states_unchanged": true,
+          "controls_all_zero": true
+        },
+        "runs": {
+          "cvalue": {
+            "domains": "cvalue",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              17,
+              17
+            ],
+            "non_terminating": false
+          },
+          "equality_native": {
+            "domains": "cvalue,equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              17,
+              17
+            ],
+            "non_terminating": false
+          },
+          "full_stack_baseline": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              17,
+              17
+            ],
+            "non_terminating": false
+          },
+          "full_stack_patched": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              17,
+              17
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_baseline": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              17,
+              17
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_patched": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              17,
+              17
+            ],
+            "non_terminating": false
+          }
+        }
+      },
+      "ctrl_eq_scope.c": {
+        "check": {
+          "counts": {
+            "cvalue": 0,
+            "equality_native": 0,
+            "full_stack_baseline": 0,
+            "full_stack_patched": 0,
+            "verified_equality_baseline": 0,
+            "verified_equality_patched": 0
+          },
+          "verified_equality_patched_equals_cvalue_set": true,
+          "full_stack_patched_contains_cvalue_set": true,
+          "baseline_alarms_kept_verified_equality": true,
+          "baseline_alarms_kept_full_stack": true,
+          "show_each_unchanged": true,
+          "final_states_unchanged": true,
+          "controls_all_zero": true
+        },
+        "runs": {
+          "cvalue": {
+            "domains": "cvalue",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              9,
+              9
+            ],
+            "non_terminating": false
+          },
+          "equality_native": {
+            "domains": "cvalue,equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              9,
+              9
+            ],
+            "non_terminating": false
+          },
+          "full_stack_baseline": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              9,
+              9
+            ],
+            "non_terminating": false
+          },
+          "full_stack_patched": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              9,
+              9
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_baseline": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              9,
+              9
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_patched": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              9,
+              9
+            ],
+            "non_terminating": false
+          }
+        }
+      },
+      "ctrl_precision3.c": {
+        "check": {
+          "counts": {
+            "cvalue": 0,
+            "equality_native": 0,
+            "full_stack_baseline": 0,
+            "full_stack_patched": 0,
+            "verified_equality_baseline": 0,
+            "verified_equality_patched": 0
+          },
+          "verified_equality_patched_equals_cvalue_set": true,
+          "full_stack_patched_contains_cvalue_set": true,
+          "baseline_alarms_kept_verified_equality": true,
+          "baseline_alarms_kept_full_stack": true,
+          "show_each_unchanged": true,
+          "final_states_unchanged": true,
+          "controls_all_zero": true
+        },
+        "runs": {
+          "cvalue": {
+            "domains": "cvalue",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              36,
+              36
+            ],
+            "non_terminating": false
+          },
+          "equality_native": {
+            "domains": "cvalue,equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              36,
+              36
+            ],
+            "non_terminating": false
+          },
+          "full_stack_baseline": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              36,
+              36
+            ],
+            "non_terminating": false
+          },
+          "full_stack_patched": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              36,
+              36
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_baseline": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              36,
+              36
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_patched": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              36,
+              36
+            ],
+            "non_terminating": false
+          }
+        }
+      },
+      "ctrl_ret_local.c": {
+        "check": {
+          "counts": {
+            "cvalue": 0,
+            "equality_native": 0,
+            "full_stack_baseline": 0,
+            "full_stack_patched": 0,
+            "verified_equality_baseline": 0,
+            "verified_equality_patched": 0
+          },
+          "verified_equality_patched_equals_cvalue_set": true,
+          "full_stack_patched_contains_cvalue_set": true,
+          "baseline_alarms_kept_verified_equality": true,
+          "baseline_alarms_kept_full_stack": true,
+          "show_each_unchanged": true,
+          "final_states_unchanged": true,
+          "controls_all_zero": true
+        },
+        "runs": {
+          "cvalue": {
+            "domains": "cvalue",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              9,
+              9
+            ],
+            "non_terminating": false
+          },
+          "equality_native": {
+            "domains": "cvalue,equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              9,
+              9
+            ],
+            "non_terminating": false
+          },
+          "full_stack_baseline": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              9,
+              9
+            ],
+            "non_terminating": false
+          },
+          "full_stack_patched": {
+            "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              9,
+              9
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_baseline": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "base",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              9,
+              9
+            ],
+            "non_terminating": false
+          },
+          "verified_equality_patched": {
+            "domains": "cvalue,verified-equality",
+            "plugins": "patched",
+            "exit": 0,
+            "crash": false,
+            "alarms": 0,
+            "alarm_set": [],
+            "show_each": [],
+            "statements_reached": [
+              9,
+              9
+            ],
+            "non_terminating": false
+          }
+        }
+      }
+    },
+    "main_witnesses_flipped": true,
+    "all_witnesses_flag_first_ub_statement": true,
+    "all_witnesses_reach_full_cvalue_set": false,
+    "controls_all_zero": true,
+    "controls_values_unchanged": true
+  },
+  "track1": {
+    "cases": 54,
+    "baseline_pass": 54,
+    "patched_pass": 54,
+    "regressions": [],
+    "fixed": [],
+    "failing_patched": []
+  },
+  "unified": {
+    "cases": 73,
+    "baseline_pass": 72,
+    "patched_pass": 73,
+    "regressions": [],
+    "fixed": [
+      "track1/symbolic_locs/59-free-dangling"
+    ],
+    "failing_patched": [],
+    "summary_baseline_vs_patched": {
+      "track1_cases_meeting_expectation": [
+        54,
+        54
+      ],
+      "track1_control_regressions": [
+        0,
+        0
+      ],
+      "engine_native_taint_meeting_expectation": [
+        16,
+        16
+      ],
+      "engine_overlay_meeting_expectation": [
+        16,
+        16
+      ],
+      "track2_eva_fixed": [
+        2,
+        2
+      ],
+      "track2_eva_regressed": [
+        0,
+        0
+      ],
+      "probe_unified_unsound": [
+        0,
+        0
+      ],
+      "live_defects_fixed_count": [
+        19,
+        19
+      ],
+      "cross_layer_cases_checked": [
+        73,
+        73
+      ],
+      "cross_layer_crashes": [
+        0,
+        0
+      ],
+      "cross_layer_soundness_regressions": [
+        1,
+        0
+      ],
+      "cross_layer_tracked_interactions": [
+        1,
+        0
+      ],
+      "cross_layer_unexpected_soundness_regressions": [
+        0,
+        0
+      ],
+      "cross_layer_control_differences": [
+        0,
+        0
+      ],
+      "upstream_tests": [
+        747,
+        747
+      ],
+      "upstream_tests_identical": [
+        742,
+        742
+      ],
+      "unexpected_regressions": [
+        0,
+        0
+      ],
+      "corpus_soundness_misses_unified": [
+        0,
+        0
+      ],
+      "corpus_oracle_unchecked_unified": [
+        0,
+        0
+      ]
+    },
+    "patched_harness_exit": 0,
+    "59-free-dangling": {
+      "baseline_cross_layer_failures": [
+        [
+          "line 25: no property (expected ['Unknown'])"
+        ]
+      ],
+      "patched_full_stack": {
+        "exit": 0,
+        "crash": false,
+        "user_assertions": [
+          {
+            "line": "28",
+            "kind": "user assertion",
+            "status": "Valid",
+            "property": "\\true"
+          }
+        ],
+        "expectations_met": true,
+        "failures": []
+      },
+      "patched_cross_layer_soundness_regressions": [],
+      "direct_full_stack_alarms_baseline": [],
+      "direct_full_stack_alarms_patched": [
+        "25: !\\dangling(&t[i])"
+      ],
+      "direct_cvalue_alarms": [
+        "25: !\\dangling(&t[i])",
+        "26: !\\dangling(&p)"
+      ],
+      "cvalue_alarms_not_restored_full_stack": [
+        "26: !\\dangling(&p)"
+      ],
+      "dangling_alarms_restored": true
+    },
+    "upstream_eva_tests_suites": {
+      "plugins/eva/tests/builtins": {
+        "test_cases": 62,
+        "identical_to_native": 62,
+        "differing": []
+      },
+      "plugins/eva/tests/float": {
+        "test_cases": 55,
+        "identical_to_native": 55,
+        "differing": []
+      },
+      "plugins/eva/tests/secure_flow": {
+        "test_cases": 76,
+        "identical_to_native": 72,
+        "differing": [
+          "loop3.0",
+          "loop4.0",
+          "loop5.0",
+          "malloc3.0"
+        ]
+      },
+      "plugins/eva/tests/value": {
+        "test_cases": 554,
+        "identical_to_native": 553,
+        "differing": [
+          "taint.0"
+        ]
+      }
+    }
+  },
+  "upstream_equality_tests": {
+    "value/equality.c#1": {
+      "header": "STDOPT: +\"-eva-domains equality -eva-warn-copy-indeterminate=-assign_by_copy\"",
+      "alarms": {
+        "equality_native": 6,
+        "reference_no_equality": 9,
+        "verified_equality_baseline": 6,
+        "verified_equality_patched": 9
+      },
+      "exit": {
+        "equality_native": 0,
+        "reference_no_equality": 0,
+        "verified_equality_baseline": 0,
+        "verified_equality_patched": 0
+      },
+      "statuses_identical": false,
+      "show_each_identical": true,
+      "final_states_identical": true,
+      "differences": [
+        {
+          "kind": "alarm_added",
+          "alarm": "74: \\initialized(p)",
+          "in_reference_without_equality": true,
+          "classification": "true positive",
+          "explanation": "cvalue (without equality) emits the same alarm at this statement; the patch restores it"
+        },
+        {
+          "kind": "alarm_added",
+          "alarm": "78: \\initialized(p)",
+          "in_reference_without_equality": true,
+          "classification": "true positive",
+          "explanation": "cvalue (without equality) emits the same alarm at this statement; the patch restores it"
+        },
+        {
+          "kind": "alarm_added",
+          "alarm": "97: \\initialized(p)",
+          "in_reference_without_equality": true,
+          "classification": "true positive",
+          "explanation": "cvalue (without equality) emits the same alarm at this statement; the patch restores it"
+        },
+        {
+          "kind": "status_added",
+          "status": "74|initialization|\\initialized(p)|Unknown",
+          "classification": "true positive",
+          "explanation": "status row of a restored cvalue alarm"
+        },
+        {
+          "kind": "status_added",
+          "status": "78|initialization|\\initialized(p)|Unknown",
+          "classification": "true positive",
+          "explanation": "status row of a restored cvalue alarm"
+        },
+        {
+          "kind": "status_added",
+          "status": "97|initialization|\\initialized(p)|Unknown",
+          "classification": "true positive",
+          "explanation": "status row of a restored cvalue alarm"
+        }
+      ],
+      "true_positives": 3,
+      "precision_regressions": 0,
+      "unexpected": 0
+    },
+    "value/octagons-pointers-intermediate.c#1": {
+      "header": "STDOPT: +\"-no-warn-unaligned-pointer -eva-domains equality,octagon -eva-octagon-through-calls -eva-msg-key=d-octagon,-d-cvalue -eva-oracle-depth 10\"",
+      "alarms": {
+        "equality_native": 0,
+        "reference_no_equality": 4,
+        "verified_equality_baseline": 0,
+        "verified_equality_patched": 0
+      },
+      "exit": {
+        "equality_native": 0,
+        "reference_no_equality": 0,
+        "verified_equality_baseline": 0,
+        "verified_equality_patched": 0
+      },
+      "statuses_identical": true,
+      "show_each_identical": true,
+      "final_states_identical": true,
+      "differences": [],
+      "true_positives": 0,
+      "precision_regressions": 0,
+      "unexpected": 0
+    },
+    "value/octagons-pointers-simple.c#1": {
+      "header": "STDOPT: +\"-no-warn-unaligned-pointer -eva-domains equality,octagon -eva-octagon-through-calls -eva-msg-key=d-octagon,-d-cvalue -eva-oracle-depth 10\"",
+      "alarms": {
+        "equality_native": 0,
+        "reference_no_equality": 4,
+        "verified_equality_baseline": 0,
+        "verified_equality_patched": 0
+      },
+      "exit": {
+        "equality_native": 0,
+        "reference_no_equality": 0,
+        "verified_equality_baseline": 0,
+        "verified_equality_patched": 0
+      },
+      "statuses_identical": true,
+      "show_each_identical": true,
+      "final_states_identical": true,
+      "differences": [],
+      "true_positives": 0,
+      "precision_regressions": 0,
+      "unexpected": 0
+    },
+    "value/octagons-pointers.c#1": {
+      "header": "STDOPT: +\"-no-warn-unaligned-pointer -eva-domains equality,octagon -eva-octagon-through-calls -eva-msg-key=d-octagon,-d-cvalue -eva-oracle-depth 10\"",
+      "alarms": {
+        "equality_native": 3,
+        "reference_no_equality": 4,
+        "verified_equality_baseline": 3,
+        "verified_equality_patched": 3
+      },
+      "exit": {
+        "equality_native": 0,
+        "reference_no_equality": 0,
+        "verified_equality_baseline": 0,
+        "verified_equality_patched": 0
+      },
+      "statuses_identical": true,
+      "show_each_identical": true,
+      "final_states_identical": true,
+      "differences": [],
+      "true_positives": 0,
+      "precision_regressions": 0,
+      "unexpected": 0
+    },
+    "value/partitioning-interproc.c#2": {
+      "header": "STDOPT: #\"-main fabs_test -eva-partition-path 1 -eva-domains equality -eva-interprocedural-partition-path\"",
+      "alarms": {
+        "equality_native": 0,
+        "reference_no_equality": 0,
+        "verified_equality_baseline": 0,
+        "verified_equality_patched": 0
+      },
+      "exit": {
+        "equality_native": 0,
+        "reference_no_equality": 0,
+        "verified_equality_baseline": 0,
+        "verified_equality_patched": 0
+      },
+      "statuses_identical": true,
+      "show_each_identical": true,
+      "final_states_identical": true,
+      "differences": [],
+      "true_positives": 0,
+      "precision_regressions": 0,
+      "unexpected": 0
+    },
+    "value/partitioning-interproc.c#3": {
+      "header": "STDOPT: #\"-main fabs_splits_test -eva-partition-path 1 -eva-domains equality -eva-interprocedural-splits\"",
+      "alarms": {
+        "equality_native": 0,
+        "reference_no_equality": 0,
+        "verified_equality_baseline": 0,
+        "verified_equality_patched": 0
+      },
+      "exit": {
+        "equality_native": 0,
+        "reference_no_equality": 0,
+        "verified_equality_baseline": 0,
+        "verified_equality_patched": 0
+      },
+      "statuses_identical": true,
+      "show_each_identical": true,
+      "final_states_identical": true,
+      "differences": [],
+      "true_positives": 0,
+      "precision_regressions": 0,
+      "unexpected": 0
+    }
+  },
+  "live_candidates": {
+    "live_n1_joined.c": {
+      "cvalue": {
+        "domains": "cvalue",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "12: !\\dangling(&q)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          8,
+          8
+        ],
+        "non_terminating": false
+      },
+      "equality_native": {
+        "domains": "cvalue,equality",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 0,
+        "alarm_set": [],
+        "show_each": [],
+        "statements_reached": [
+          8,
+          8
+        ],
+        "non_terminating": false
+      },
+      "full_stack_baseline": {
+        "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 0,
+        "alarm_set": [],
+        "show_each": [],
+        "statements_reached": [
+          8,
+          8
+        ],
+        "non_terminating": false
+      },
+      "full_stack_patched": {
+        "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+        "plugins": "patched",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "12: !\\dangling(&q)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          8,
+          8
+        ],
+        "non_terminating": false
+      },
+      "verified_equality_baseline": {
+        "domains": "cvalue,verified-equality",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 0,
+        "alarm_set": [],
+        "show_each": [],
+        "statements_reached": [
+          8,
+          8
+        ],
+        "non_terminating": false
+      },
+      "verified_equality_patched": {
+        "domains": "cvalue,verified-equality",
+        "plugins": "patched",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "12: !\\dangling(&q)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          8,
+          8
+        ],
+        "non_terminating": false
+      }
+    },
+    "live_n1_silent_bottom.c": {
+      "cvalue": {
+        "domains": "cvalue",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "12: !\\dangling(&q)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          8,
+          9
+        ],
+        "non_terminating": true
+      },
+      "equality_native": {
+        "domains": "cvalue,equality",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 0,
+        "alarm_set": [],
+        "show_each": [],
+        "statements_reached": [
+          8,
+          9
+        ],
+        "non_terminating": true
+      },
+      "full_stack_baseline": {
+        "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 0,
+        "alarm_set": [],
+        "show_each": [],
+        "statements_reached": [
+          8,
+          9
+        ],
+        "non_terminating": true
+      },
+      "full_stack_patched": {
+        "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+        "plugins": "patched",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "12: !\\dangling(&q)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          8,
+          9
+        ],
+        "non_terminating": true
+      },
+      "verified_equality_baseline": {
+        "domains": "cvalue,verified-equality",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 0,
+        "alarm_set": [],
+        "show_each": [],
+        "statements_reached": [
+          8,
+          9
+        ],
+        "non_terminating": true
+      },
+      "verified_equality_patched": {
+        "domains": "cvalue,verified-equality",
+        "plugins": "patched",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "12: !\\dangling(&q)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          8,
+          9
+        ],
+        "non_terminating": true
+      }
+    },
+    "live_n1_silent_bottom_show.c": {
+      "cvalue": {
+        "domains": "cvalue",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "13: !\\dangling(&q)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          8,
+          10
+        ],
+        "non_terminating": true
+      },
+      "equality_native": {
+        "domains": "cvalue,equality",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 0,
+        "alarm_set": [],
+        "show_each": [],
+        "statements_reached": [
+          8,
+          10
+        ],
+        "non_terminating": true
+      },
+      "full_stack_baseline": {
+        "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 0,
+        "alarm_set": [],
+        "show_each": [],
+        "statements_reached": [
+          8,
+          10
+        ],
+        "non_terminating": true
+      },
+      "full_stack_patched": {
+        "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+        "plugins": "patched",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "13: !\\dangling(&q)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          8,
+          10
+        ],
+        "non_terminating": true
+      },
+      "verified_equality_baseline": {
+        "domains": "cvalue,verified-equality",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 0,
+        "alarm_set": [],
+        "show_each": [],
+        "statements_reached": [
+          8,
+          10
+        ],
+        "non_terminating": true
+      },
+      "verified_equality_patched": {
+        "domains": "cvalue,verified-equality",
+        "plugins": "patched",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "13: !\\dangling(&q)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          8,
+          10
+        ],
+        "non_terminating": true
+      }
+    },
+    "live_n2_free_deref.c": {
+      "cvalue": {
+        "domains": "cvalue",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "12: !\\dangling(&u)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          12,
+          12
+        ],
+        "non_terminating": false
+      },
+      "equality_symbolic_locations_native": {
+        "domains": "cvalue,equality,symbolic-locations",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "12: !\\dangling(&u)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          12,
+          12
+        ],
+        "non_terminating": false
+      },
+      "full_native": {
+        "domains": "cvalue,sign,equality,symbolic-locations,taint",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "12: !\\dangling(&u)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          12,
+          12
+        ],
+        "non_terminating": false
+      },
+      "full_stack_baseline": {
+        "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "12: !\\dangling(&u)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          12,
+          12
+        ],
+        "non_terminating": false
+      },
+      "full_stack_patched": {
+        "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+        "plugins": "patched",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "12: !\\dangling(&u)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          12,
+          12
+        ],
+        "non_terminating": false
+      },
+      "symbolic_locations_native": {
+        "domains": "cvalue,symbolic-locations",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "12: !\\dangling(&u)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          12,
+          12
+        ],
+        "non_terminating": false
+      },
+      "verified_symbolic_locs_baseline": {
+        "domains": "cvalue,verified-symbolic-locs",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "12: !\\dangling(&u)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          12,
+          12
+        ],
+        "non_terminating": false
+      },
+      "verified_symbolic_locs_patched": {
+        "domains": "cvalue,verified-symbolic-locs",
+        "plugins": "patched",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "12: !\\dangling(&u)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          12,
+          12
+        ],
+        "non_terminating": false
+      }
+    },
+    "live_n2_realloc.c": {
+      "cvalue": {
+        "domains": "cvalue",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "13: !\\dangling(&u)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          16,
+          16
+        ],
+        "non_terminating": false
+      },
+      "equality_symbolic_locations_native": {
+        "domains": "cvalue,equality,symbolic-locations",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "13: !\\dangling(&u)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          16,
+          16
+        ],
+        "non_terminating": false
+      },
+      "full_native": {
+        "domains": "cvalue,sign,equality,symbolic-locations,taint",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "13: !\\dangling(&u)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          16,
+          16
+        ],
+        "non_terminating": false
+      },
+      "full_stack_baseline": {
+        "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "13: !\\dangling(&u)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          16,
+          16
+        ],
+        "non_terminating": false
+      },
+      "full_stack_patched": {
+        "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+        "plugins": "patched",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "13: !\\dangling(&u)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          16,
+          16
+        ],
+        "non_terminating": false
+      },
+      "symbolic_locations_native": {
+        "domains": "cvalue,symbolic-locations",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "13: !\\dangling(&u)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          16,
+          16
+        ],
+        "non_terminating": false
+      },
+      "verified_symbolic_locs_baseline": {
+        "domains": "cvalue,verified-symbolic-locs",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "13: !\\dangling(&u)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          16,
+          16
+        ],
+        "non_terminating": false
+      },
+      "verified_symbolic_locs_patched": {
+        "domains": "cvalue,verified-symbolic-locs",
+        "plugins": "patched",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "13: !\\dangling(&u)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          16,
+          16
+        ],
+        "non_terminating": false
+      }
+    },
+    "live_n2_realloc_arr.c": {
+      "cvalue": {
+        "domains": "cvalue",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "20: !\\dangling(&t[i])"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          21,
+          21
+        ],
+        "non_terminating": false
+      },
+      "equality_symbolic_locations_native": {
+        "domains": "cvalue,equality,symbolic-locations",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 0,
+        "alarm_set": [],
+        "show_each": [],
+        "statements_reached": [
+          21,
+          21
+        ],
+        "non_terminating": false
+      },
+      "full_native": {
+        "domains": "cvalue,sign,equality,symbolic-locations,taint",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 0,
+        "alarm_set": [],
+        "show_each": [],
+        "statements_reached": [
+          21,
+          21
+        ],
+        "non_terminating": false
+      },
+      "full_stack_baseline": {
+        "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 0,
+        "alarm_set": [],
+        "show_each": [],
+        "statements_reached": [
+          21,
+          21
+        ],
+        "non_terminating": false
+      },
+      "full_stack_patched": {
+        "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+        "plugins": "patched",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "20: !\\dangling(&t[i])"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          21,
+          21
+        ],
+        "non_terminating": false
+      },
+      "symbolic_locations_native": {
+        "domains": "cvalue,symbolic-locations",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 0,
+        "alarm_set": [],
+        "show_each": [],
+        "statements_reached": [
+          21,
+          21
+        ],
+        "non_terminating": false
+      },
+      "verified_symbolic_locs_baseline": {
+        "domains": "cvalue,verified-symbolic-locs",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "20: !\\dangling(&t[i])"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          21,
+          21
+        ],
+        "non_terminating": false
+      },
+      "verified_symbolic_locs_patched": {
+        "domains": "cvalue,verified-symbolic-locs",
+        "plugins": "patched",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "20: !\\dangling(&t[i])"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          21,
+          21
+        ],
+        "non_terminating": false
+      }
+    },
+    "live_n2_scope_array.c": {
+      "cvalue": {
+        "domains": "cvalue",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "16: !\\dangling(&t[i])"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          13,
+          13
+        ],
+        "non_terminating": false
+      },
+      "equality_symbolic_locations_native": {
+        "domains": "cvalue,equality,symbolic-locations",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "16: !\\dangling(&t[i])"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          13,
+          13
+        ],
+        "non_terminating": false
+      },
+      "full_native": {
+        "domains": "cvalue,sign,equality,symbolic-locations,taint",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "16: !\\dangling(&t[i])"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          13,
+          13
+        ],
+        "non_terminating": false
+      },
+      "full_stack_baseline": {
+        "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "16: !\\dangling(&t[i])"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          13,
+          13
+        ],
+        "non_terminating": false
+      },
+      "full_stack_patched": {
+        "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+        "plugins": "patched",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "16: !\\dangling(&t[i])"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          13,
+          13
+        ],
+        "non_terminating": false
+      },
+      "symbolic_locations_native": {
+        "domains": "cvalue,symbolic-locations",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "16: !\\dangling(&t[i])"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          13,
+          13
+        ],
+        "non_terminating": false
+      },
+      "verified_symbolic_locs_baseline": {
+        "domains": "cvalue,verified-symbolic-locs",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "16: !\\dangling(&t[i])"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          13,
+          13
+        ],
+        "non_terminating": false
+      },
+      "verified_symbolic_locs_patched": {
+        "domains": "cvalue,verified-symbolic-locs",
+        "plugins": "patched",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "16: !\\dangling(&t[i])"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          13,
+          13
+        ],
+        "non_terminating": false
+      }
+    },
+    "live_n2_scope_deref.c": {
+      "cvalue": {
+        "domains": "cvalue",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "12: !\\dangling(&u)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          7,
+          7
+        ],
+        "non_terminating": false
+      },
+      "equality_symbolic_locations_native": {
+        "domains": "cvalue,equality,symbolic-locations",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "12: !\\dangling(&u)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          7,
+          7
+        ],
+        "non_terminating": false
+      },
+      "full_native": {
+        "domains": "cvalue,sign,equality,symbolic-locations,taint",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "12: !\\dangling(&u)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          7,
+          7
+        ],
+        "non_terminating": false
+      },
+      "full_stack_baseline": {
+        "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "12: !\\dangling(&u)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          7,
+          7
+        ],
+        "non_terminating": false
+      },
+      "full_stack_patched": {
+        "domains": "cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint",
+        "plugins": "patched",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "12: !\\dangling(&u)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          7,
+          7
+        ],
+        "non_terminating": false
+      },
+      "symbolic_locations_native": {
+        "domains": "cvalue,symbolic-locations",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "12: !\\dangling(&u)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          7,
+          7
+        ],
+        "non_terminating": false
+      },
+      "verified_symbolic_locs_baseline": {
+        "domains": "cvalue,verified-symbolic-locs",
+        "plugins": "base",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "12: !\\dangling(&u)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          7,
+          7
+        ],
+        "non_terminating": false
+      },
+      "verified_symbolic_locs_patched": {
+        "domains": "cvalue,verified-symbolic-locs",
+        "plugins": "patched",
+        "exit": 0,
+        "crash": false,
+        "alarms": 1,
+        "alarm_set": [
+          "12: !\\dangling(&u)"
+        ],
+        "show_each": [],
+        "statements_reached": [
+          7,
+          7
+        ],
+        "non_terminating": false
+      }
+    },
+    "live_n3_backward_mult.c": {
+      "native_kernel": {
+        "domains": "cvalue",
+        "plugins": "none",
+        "exit": 0,
+        "crash": false,
+        "alarms": 2,
+        "alarm_set": [
+          "9: -2147483648 <= x * y",
+          "9: x * y <= 2147483647"
+        ],
+        "show_each": [
+          "9 Frama_C_show_each: [-2147483648..2147483647]"
+        ],
+        "statements_reached": [
+          17,
+          17
+        ],
+        "non_terminating": false
+      },
+      "patched_kernel": {
+        "domains": "cvalue",
+        "plugins": "none",
+        "exit": 0,
+        "crash": false,
+        "alarms": 2,
+        "alarm_set": [
+          "9: -2147483648 <= x * y",
+          "9: x * y <= 2147483647"
+        ],
+        "show_each": [
+          "9 Frama_C_show_each: [-2147483648..2147483647]"
+        ],
+        "statements_reached": [
+          17,
+          17
+        ],
+        "non_terminating": false
+      },
+      "show_each_identical": true
+    }
+  },
+  "summary": {
+    "issue_198_fixed": true,
+    "all_witnesses_reach_full_cvalue_set": false,
+    "witness_cvalue_alarms_not_restored": {
+      "bug_59_free_dangling.c": [
+        "26: !\\dangling(&p)"
+      ],
+      "bug_eq_free.c": [
+        "11: !\\dangling(&p)"
+      ],
+      "bug_eq_free_rev.c": [
+        "12: !\\dangling(&q)"
+      ],
+      "bug_eq_scope.c": [
+        "12: !\\dangling(&p)"
+      ]
+    },
+    "regressions": 0,
+    "regression_list": [],
+    "precision_regressions": 0,
+    "unified_run": true,
+    "status": "passed"
+  }
+}

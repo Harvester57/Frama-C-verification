@@ -13,7 +13,7 @@
 
     Catalogue (one line per defect; parsed by verify.sh gate 6):
 
-    WITNESS stem=eq_coop_eval class=bug lines=plugins/eva/src/domains/equality/equality_domain.ml:229-246,plugins/eva/src/domains/domain_product.ml:60,plugins/eva/src/engine/evaluation.ml:1139-1152 diff=bug_eq_free
+    WITNESS stem=eq_coop_eval class=bug lines=plugins/eva/src/domains/equality/equality_domain.ml:229-246,plugins/eva/src/domains/domain_product.ml:60,plugins/eva/src/engine/evaluation.ml:1139-1153 diff=bug_eq_free
     WITNESS stem=eq_coop_scope class=bug lines=plugins/eva/src/domains/equality/equality_domain.ml:229-246,plugins/eva/src/domains/equality/equality_domain.ml:528 diff=bug_eq_scope
     WITNESS stem=eq_coop_free_maybe class=bug lines=plugins/eva/src/domains/equality/equality_domain.ml:229-246,dropin-integration/eva_plugins/verified_equality/verified_equality.ml:540-553 diff=bug_59_free_dangling
     WITNESS stem=precision_enables_equality class=bug lines=plugins/eva/src/parameters.ml:1404-1410,plugins/eva/src/domains/equality/equality_domain.ml:229-246 diff=bug_precision3
@@ -21,12 +21,12 @@
     WITNESS stem=shift_lhs_message_direction class=bug lines=plugins/eva/src/alarmset.ml:296-297 diff=bug_shift_lhs_message_direction
     WITNESS stem=help_unknown_option class=bug lines=plugins/eva/src/parameters.ml:210-211 diff=bug_help_unknown_option
     WITNESS stem=eq_coop_compound_atom class=design lines=plugins/eva/src/engine/evaluation.ml:876-886,plugins/eva/src/domains/equality/equality_domain.ml:248 diff=none
-    WITNESS stem=eq_coop_inconsistent_bottom class=design lines=plugins/eva/src/domains/domain_product.ml:59-60,plugins/eva/src/domains/equality/equality_domain.ml:229-246 diff=none
+    WITNESS stem=eq_coop_inconsistent_bottom class=bug lines=plugins/eva/src/domains/domain_product.ml:59-60,plugins/eva/src/domains/equality/equality_domain.ml:229-246 diff=bug_eq_inconsistent_bottom
     WITNESS stem=hull_zero_test class=design lines=dropin-integration/kernel_patch/verified-kernel.patch:294-309 diff=none
 
     Issues: #198 (eq_coop_eval, eq_coop_scope, eq_coop_free_maybe,
-    precision_enables_equality, eq_coop_compound_atom,
-    eq_coop_inconsistent_bottom), #216 (precision_overrides_user_option),
+    precision_enables_equality, eq_coop_inconsistent_bottom, and the
+    design case eq_coop_compound_atom), #216 (precision_overrides_user_option),
     #217 (shift_lhs_message_direction), #218 (help_unknown_option).
 
     Zero custom axioms, zero admitted proofs. *)
@@ -137,7 +137,7 @@ Theorem fixed_help_unknown_option_satisfies_spec : help_refs_registered help_ref
 Proof. intros [] r Hr; simpl in Hr; try contradiction; destruct Hr as [<-|[]]; reflexivity. Qed.
 
 (* ========================================================================= *)
-(* Design witnesses (proved on the model; not shown reachable live)          *)
+(* Compound atoms, silent Bottom and the kernel hull                         *)
 (* ========================================================================= *)
 
 (** Compound atoms (evaluation.ml:886): [inter Fwd none] erases the alarms
@@ -167,12 +167,14 @@ Proof.
   exact Hr.
 Qed.
 
-(** Every path dangling: cvalue says [False], [inter False True] is
-    [`Inconsistent], the product returns [`Bottom] with no alarm: the read
-    is silently dead (no red alarm). *)
-Definition prog_free_always : list stmt := [SAddr 1 200; SCopy 2 1; SFreeUnless 1 100].
-Definition always_states : list cstate := run_c prog_free_always (s0 [100; 200]).
-Definition always_eq : eqstate := run_eq prog_free_always [].
+(** Every path dangling ([bug_eq_inconsistent_bottom.c]:
+    [{ int y, z; p = nd ? &y : &z; q = p; } r = *q;], y = block 50, z =
+    block 51): cvalue says [False], [inter False True] is [`Inconsistent],
+    the product returns [`Bottom] with no alarm: the read is silently dead
+    (no red alarm), confirmed live. *)
+Definition prog_always : list stmt := [SNondetAddr 1 50 51; SCopy 2 1; SLeave 50; SLeave 51].
+Definition always_states : list cstate := run_c prog_always (s0 [50; 51]).
+Definition always_eq : eqstate := run_eq prog_always [].
 
 Theorem refute_buggy_eq_coop_inconsistent_bottom :
   ~ read_spec eq_coop_upstream always_states always_eq 2.
