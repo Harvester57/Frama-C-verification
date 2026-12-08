@@ -21,7 +21,9 @@ PLAN_DOC = REPO_ROOT / "docs" / "PLAN_BUILTINS_FLOAT_VERIFIED.md"
 BUILTINS_FLOAT_V_FILES: tuple[str, ...] = (
     "FloatBuiltinTypes.v",
     "IEEE754Helpers.v",
+    "PowParity.v",
     "FloatBuiltins.v",
+    "FloatPow.v",
     "FloatBuiltinWrapper.v",
     "SplitMiscBuiltins.v",
     "BuiltinsFloatCompCertBridge.v",
@@ -203,6 +205,9 @@ def test_required_files_exist() -> None:
         DIFF_DIR / "seeded_snippets.py",
         DIFF_DIR / "run_diff.sh",
         DIFF_DIR / "diff_report.json",
+        DIFF_DIR / "c99_transcendental_premises.c",
+        DIFF_DIR / "run_premises.sh",
+        DIFF_DIR / "premises_report.json",
         DIFF_DIR / "live" / "check_live.py",
         DIFF_DIR / "live" / "bf01_pow_nan_special_values.c",
         DIFF_DIR / "live" / "bf02_split_level_overflow.c",
@@ -424,6 +429,58 @@ def test_diff_report_parts() -> None:
     for name in PART_E_OTHER_OPERATIONS:
         assert other[name]["checks"] > 1000, name
         assert other[name]["failures"] == 0, name
+
+
+TRANSCENDENTAL_PREMISES: tuple[str, ...] = (
+    "pow_pos_spec",
+    "pow_neg_even_spec",
+    "pow_neg_odd_spec",
+    "pow_nonint_spec",
+    "powf_pos_spec",
+    "powf_neg_even_spec",
+    "powf_neg_odd_spec",
+    "powf_nonint_spec",
+    "cos_sin_shape",
+    "cosf_sinf_shape",
+)
+
+
+@pytest.mark.unit
+def test_precise_pow_and_cos_sin_premises_are_explicit() -> None:
+    builtins = _strip_coq_comments((ROCQ_DIR / "FloatBuiltins.v").read_text(encoding="utf-8"))
+    pow_v = _strip_coq_comments((ROCQ_DIR / "FloatPow.v").read_text(encoding="utf-8"))
+    parity = _strip_coq_comments((ROCQ_DIR / "PowParity.v").read_text(encoding="utf-8"))
+    api = _strip_coq_comments((ROCQ_DIR / "BuiltinsFloatApi.v").read_text(encoding="utf-8"))
+    # cos / sin: window evaluation, sound under the shape premise.
+    m = re.search(r"Theorem cos_sin_sound :(.*?)Proof\.", builtins, re.S)
+    assert m is not None and "cos_sin_shape sec f" in m.group(1)
+    assert "Definition cos_sin_shape" in builtins and "Theorem cos_sin_window" in builtins
+    assert "(cos_sin_sec p) f v" in api and "16777216" in api
+    # pow: corner evaluation on parity-split boxes, sound under pow_mono_spec.
+    m = re.search(r"Theorem pow_sound :(.*?)Proof\.", pow_v, re.S)
+    assert m is not None
+    for premise in ("pow_zero_spec", "pow_one_spec", "pow_nan_spec", "pow_mono_spec Hp Hm pw"):
+        assert premise in m.group(1), premise
+    for name in ("pow_pos_spec", "pow_neg_spec", "pow_nonint_spec", "pow_mono_spec"):
+        assert f"Definition {name}" in pow_v, name
+    assert "pow_general" not in pow_v and "pow_general" not in builtins
+    for name in ("split_even_cover", "split_odd_cover", "split_even_ends", "split_odd_ends", "nonint_cover"):
+        assert f"Theorem {name}" in parity, name
+    # Upstream constants: m_pi (13176796 * 2^-22) and m_pi / 4 in single precision.
+    assert "mode_NE 13176796)" in api and "4194304" in api
+
+
+@pytest.mark.unit
+def test_transcendental_premises_report() -> None:
+    report = _load_json(DIFF_DIR / "premises_report.json")
+    assert report["passed"] is True
+    assert report["byte_identical"] is True
+    assert len(report["builds"]) == 6
+    assert set(report["violations"]) == set(TRANSCENDENTAL_PREMISES)
+    assert set(report["checks"]) == set(TRANSCENDENTAL_PREMISES)
+    assert all(v == 0 for v in report["violations"].values())
+    assert all(report["checks"][p] > 10000 for p in TRANSCENDENTAL_PREMISES)
+    assert report["total_checks"] == sum(report["checks"].values())
 
 
 @pytest.mark.unit

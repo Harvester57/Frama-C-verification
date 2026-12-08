@@ -5,7 +5,7 @@ From Corelib Require BinNums.PosDef BinNums.NatDef BinNums.IntDef.
 From Flocq Require Import IEEE754.BinarySingleNaN.
 From FvalVerified Require Import FvalFloat FvalSpec FvalLattice FvalArith.
 From BuiltinsFloatVerified Require Import
-  FloatBuiltinTypes IEEE754Helpers FloatBuiltins FloatBuiltinWrapper SplitMiscBuiltins BuiltinsFloatCompCertBridge NegativeWitnesses BuiltinsFloatApi.
+  FloatBuiltinTypes IEEE754Helpers PowParity FloatBuiltins FloatPow FloatBuiltinWrapper SplitMiscBuiltins BuiltinsFloatCompCertBridge NegativeWitnesses BuiltinsFloatApi.
 
 (** ========================================================================= *)
 (** Axiom audit: one Print Assumptions per Theorem of every theory file.      *)
@@ -18,7 +18,13 @@ From BuiltinsFloatVerified Require Import
 Print Assumptions IEEE754Helpers.elementary_abs_fixed_sound.
 Print Assumptions IEEE754Helpers.linear_exact_sound.
 Print Assumptions IEEE754Helpers.addition_exact_sound.
-(* FloatBuiltins (16 theorems) *)
+(* PowParity (5 theorems) *)
+Print Assumptions PowParity.split_even_cover.
+Print Assumptions PowParity.split_odd_cover.
+Print Assumptions PowParity.split_even_ends.
+Print Assumptions PowParity.split_odd_ends.
+Print Assumptions PowParity.nonint_cover.
+(* FloatBuiltins (15 theorems) *)
 Print Assumptions FloatBuiltins.approx_un_wf.
 Print Assumptions FloatBuiltins.approx_un_sound.
 Print Assumptions FloatBuiltins.log_aux_wf.
@@ -26,15 +32,21 @@ Print Assumptions FloatBuiltins.log_aux_sound.
 Print Assumptions FloatBuiltins.acos_asin_wf.
 Print Assumptions FloatBuiltins.acos_asin_sound.
 Print Assumptions FloatBuiltins.cos_sin_wf.
+Print Assumptions FloatBuiltins.cos_sin_window.
 Print Assumptions FloatBuiltins.cos_sin_sound.
-Print Assumptions FloatBuiltins.pow_wf.
-Print Assumptions FloatBuiltins.pow_sound.
 Print Assumptions FloatBuiltins.atan2_wf.
 Print Assumptions FloatBuiltins.atan2_sound.
 Print Assumptions FloatBuiltins.fmod_wf.
 Print Assumptions FloatBuiltins.fmod_sound.
 Print Assumptions FloatBuiltins.fabs_sound.
 Print Assumptions FloatBuiltins.fabs_wf.
+(* FloatPow (6 theorems) *)
+Print Assumptions FloatPow.pow_wf.
+Print Assumptions FloatPow.pow_pos_x_sound.
+Print Assumptions FloatPow.pow_neg_x_sound.
+Print Assumptions FloatPow.pow_itv_sound_val.
+Print Assumptions FloatPow.pow_itv_sound_nan.
+Print Assumptions FloatPow.pow_sound.
 (* FloatBuiltinWrapper (13 theorems) *)
 Print Assumptions FloatBuiltinWrapper.remove_special_sound.
 Print Assumptions FloatBuiltinWrapper.arity1_sound.

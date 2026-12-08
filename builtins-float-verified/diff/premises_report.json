@@ -1,0 +1,57 @@
+{
+ "builds": [
+  "gcc -O0 -lm",
+  "gcc -O2 -lm",
+  "gcc ASan+UBSan -lm",
+  "clang -O0 -lm",
+  "clang -O2 -lm",
+  "clang UBSan (trap) -lm"
+ ],
+ "byte_identical": true,
+ "checks": {
+  "cos_sin_shape": 399908,
+  "cosf_sinf_shape": 399432,
+  "pow_neg_even_spec": 3928400,
+  "pow_neg_odd_spec": 5177760,
+  "pow_nonint_spec": 991760,
+  "pow_pos_spec": 4186000,
+  "powf_neg_even_spec": 914418,
+  "powf_neg_odd_spec": 1653092,
+  "powf_nonint_spec": 61785,
+  "powf_pos_spec": 939132
+ },
+ "passed": true,
+ "schema_version": 1,
+ "set_sizes": {
+  "xneg": 3220,
+  "xnegf": 1373,
+  "xpos": 3220,
+  "xposf": 1373,
+  "yall": 650,
+  "yallf": 342,
+  "yeven": 610,
+  "yevenf": 333,
+  "ynonint": 308,
+  "ynonintf": 45,
+  "yodd": 804,
+  "yoddf": 602
+ },
+ "toolchain": {
+  "clang": "19.1.7",
+  "gcc": "14.2.0",
+  "libc": "ldd (Debian GLIBC 2.41-12+deb13u4) 2.41"
+ },
+ "total_checks": 18651687,
+ "violations": {
+  "cos_sin_shape": 0,
+  "cosf_sinf_shape": 0,
+  "pow_neg_even_spec": 0,
+  "pow_neg_odd_spec": 0,
+  "pow_nonint_spec": 0,
+  "pow_pos_spec": 0,
+  "powf_neg_even_spec": 0,
+  "powf_neg_odd_spec": 0,
+  "powf_nonint_spec": 0,
+  "powf_pos_spec": 0
+ }
+}

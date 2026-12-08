@@ -1,6 +1,10 @@
 
 val negb : bool -> bool
 
+val fst : ('a1 * 'a2) -> 'a1
+
+val snd : ('a1 * 'a2) -> 'a2
+
 val length : 'a1 list -> int
 
 
@@ -87,6 +91,27 @@ type special_float_mode =
 | SF_NaN
 | SF_NonFinite
 
+val flt_int_val : Zarith_shim.z -> Zarith_shim.z -> flt -> Zarith_shim.z
+
+val flt_is_int : Zarith_shim.z -> Zarith_shim.z -> flt -> bool
+
+val flt_is_odd : Zarith_shim.z -> Zarith_shim.z -> flt -> bool
+
+val f_max_odd : Zarith_shim.z -> Zarith_shim.z -> flt
+
+val f_half_int : Zarith_shim.z -> Zarith_shim.z -> flt
+
+val flt_eq_ieee : Zarith_shim.z -> Zarith_shim.z -> flt -> flt -> bool
+
+val flt_lt_ieee : Zarith_shim.z -> Zarith_shim.z -> flt -> flt -> bool
+
+val split_by_parity :
+  Zarith_shim.z -> Zarith_shim.z -> flt -> flt -> (flt * flt)
+  option * (flt * flt) option
+
+val contains_finite_nonint :
+  Zarith_shim.z -> Zarith_shim.z -> flt -> flt -> bool
+
 val approx_un : Zarith_shim.z -> Zarith_shim.z -> un_fn -> fval -> fval
 
 val log_aux : Zarith_shim.z -> Zarith_shim.z -> un_fn -> fval -> fval
@@ -99,7 +124,14 @@ val acos_asin :
 
 val with_nan : Zarith_shim.z -> Zarith_shim.z -> bool -> fval -> fval
 
-val cos_sin : Zarith_shim.z -> Zarith_shim.z -> un_fn -> fval -> fval
+val cos_sin : Zarith_shim.z -> Zarith_shim.z -> flt -> un_fn -> fval -> fval
+
+val atan2 :
+  Zarith_shim.z -> Zarith_shim.z -> flt -> bin_fn -> fval -> fval -> fval
+
+val fmod : Zarith_shim.z -> Zarith_shim.z -> bin_fn -> fval -> fval -> fval
+
+val fabs : Zarith_shim.z -> Zarith_shim.z -> fval -> fval
 
 val one_v : Zarith_shim.z -> Zarith_shim.z -> fval
 
@@ -109,8 +141,34 @@ val is_a_zero : Zarith_shim.z -> Zarith_shim.z -> fval -> bool
 
 val contains_one : Zarith_shim.z -> Zarith_shim.z -> fval -> bool
 
-val pow_general :
-  Zarith_shim.z -> Zarith_shim.z -> bin_fn -> fval -> fval -> fval
+val extrema :
+  Zarith_shim.z -> Zarith_shim.z -> bin_fn -> flt -> flt -> flt -> flt ->
+  flt * flt
+
+val join_opt :
+  Zarith_shim.z -> Zarith_shim.z -> fval option -> fval option -> fval option
+
+val join_all :
+  Zarith_shim.z -> Zarith_shim.z -> fval option list -> fval option
+
+val split_by_sign :
+  Zarith_shim.z -> Zarith_shim.z -> flt -> flt -> (flt * flt)
+  option * (flt * flt) option
+
+val pow_pos_x :
+  Zarith_shim.z -> Zarith_shim.z -> bin_fn -> flt -> flt -> flt -> flt -> fval
+
+val pow_neg_main :
+  Zarith_shim.z -> Zarith_shim.z -> bin_fn -> flt -> flt -> flt -> flt -> fval
+  option
+
+val pow_neg_x :
+  Zarith_shim.z -> Zarith_shim.z -> bin_fn -> flt -> flt -> flt -> flt -> fval
+  option
+
+val pow_itv :
+  Zarith_shim.z -> Zarith_shim.z -> bin_fn -> bool -> flt -> flt -> flt -> flt
+  -> fval
 
 val pow_shape :
   Zarith_shim.z -> Zarith_shim.z -> bin_fn -> fval -> fval -> fval
@@ -118,13 +176,6 @@ val pow_shape :
 val add_one : Zarith_shim.z -> Zarith_shim.z -> bool -> fval -> fval
 
 val pow : Zarith_shim.z -> Zarith_shim.z -> bin_fn -> fval -> fval -> fval
-
-val atan2 :
-  Zarith_shim.z -> Zarith_shim.z -> flt -> bin_fn -> fval -> fval -> fval
-
-val fmod : Zarith_shim.z -> Zarith_shim.z -> bin_fn -> fval -> fval -> fval
-
-val fabs : Zarith_shim.z -> Zarith_shim.z -> fval -> fval
 
 type itv = { min : Zarith_shim.z option; max : Zarith_shim.z option;
              rem : Zarith_shim.z; modu : Zarith_shim.z }
@@ -243,6 +294,8 @@ type fl = flt
 type fv = fval
 
 val pi_up : fprec -> fl
+
+val cos_sin_sec : fprec -> fl
 
 val api_exp : fprec -> (fl -> fl) -> fv -> fv
 

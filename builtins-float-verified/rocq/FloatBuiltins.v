@@ -14,12 +14,14 @@ Open Scope Z_scope.
     [Fval.<f>] = [Float_interval.Make(Fc_float).<f>]
     ([src/kernel/services/abstract_interp/float_interval.ml:659-1075]).
 
-    Each transformer here mirrors the upstream one; where the upstream
-    transformer relies on a property no libm guarantees (the 3-point cos/sin
-    evaluation, the corner evaluation of atan2, the continuous branch of
-    fmod) the verified one keeps the sound fallback of the same upstream
-    function instead.  [sqrt], [fabs], [floor], [ceil], [trunc], [round] reuse
-    the FvalVerified transformers, which are exact (Flocq). *)
+    Each transformer here mirrors the upstream one.  Where the upstream
+    transformer relies on a property no libm guarantees, the verified one
+    either mirrors it under an explicit premise on the libm argument (the
+    3-point cos/sin evaluation, [cos_sin_shape]; the corner evaluation of pow,
+    [FloatPow.pow_mono_spec]) or keeps the sound fallback of the same upstream
+    function (the corner evaluation of atan2, the continuous branch of fmod).
+    [sqrt], [fabs], [floor], [ceil], [trunc], [round] reuse the FvalVerified
+    transformers, which are exact (Flocq).  pow is in [FloatPow.v]. *)
 
 (** ------------------------------------------------------------------------- *)
 (** Monotone approximation ([approx], float_interval.ml:827-832).              *)
@@ -229,18 +231,20 @@ Proof.
 Qed.
 
 (** ------------------------------------------------------------------------- *)
-(** cos, sin ([cos_sin], float_interval.ml:1001-1026).                         *)
-(** The upstream 3-point evaluation on [-pi/4, pi/4] assumes libm cos and sin  *)
-(** monotone between sample points (the upstream comment itself says nothing *)
-(** proves that monotonicity); the verified transformer                        *)
-(** keeps the singleton case and the [-1, 1] fallback.                         *)
+(** cos, sin ([cos_sin], float_interval.ml:991-1026).                         *)
+(** Upstream evaluates the libm at the bounds (and at +0 when the interval    *)
+(** crosses zero) on the window (-sec, sec), sec = m_pi / 4 rounded to single *)
+(** precision, and returns [-1, 1] elsewhere.  That assumes cos and sin       *)
+(** monotone on each side of 0 in the window, which no libm guarantees (the   *)
+(** upstream comment says nothing proves it): the verified transformer makes  *)
+(** it an explicit premise ([cos_sin_shape]) of its soundness theorem.        *)
 (** ------------------------------------------------------------------------- *)
 
 Definition with_nan (prec emax : Z) (n : bool) (v : fval prec emax) : fval prec emax :=
   if n then add_nan v else v.
 
 Definition cos_sin (prec emax : Z) (Hprec : 1 < prec) (Hmax : prec < emax)
-  (f : un_fn prec emax) (v : fval prec emax) : fval prec emax :=
+  (sec : flt prec emax) (f : un_fn prec emax) (v : fval prec emax) : fval prec emax :=
   match v with
   | FNaN => FNaN
   | FItv b e n =>
@@ -248,8 +252,25 @@ Definition cos_sin (prec emax : Z) (Hprec : 1 < prec) (Hmax : prec < emax)
         if flt_eqb prec emax b e then FNaN
         else mk_itv prec emax true (f_minus_one prec emax Hprec Hmax) (f_one prec emax Hprec Hmax)
       else if flt_eqb prec emax b e then with_nan prec emax n (FvalSpec.singleton prec emax (f b))
-      else mk_itv prec emax n (f_minus_one prec emax Hprec Hmax) (f_one prec emax Hprec Hmax)
+      else if flt_leb prec emax b (flt_neg prec emax sec) || flt_leb prec emax sec e
+      then mk_itv prec emax n (f_minus_one prec emax Hprec Hmax) (f_one prec emax Hprec Hmax)
+      else
+        let lo := flt_min prec emax (f b) (f e) in
+        let hi := flt_max prec emax (f b) (f e) in
+        let z := flt_pos_zero prec emax in
+        if flt_ltb prec emax b z && flt_ltb prec emax z e
+        then mk_itv prec emax n (flt_min prec emax lo (f z)) (flt_max prec emax hi (f z))
+        else mk_itv prec emax n lo hi
   end.
+
+(** Premise on the libm [cos] or [sin] behind the window evaluation: monotone
+    on [-sec, sec] (sin), or non-decreasing on [-sec, -0], non-increasing on
+    [+0, sec] and equal at -0 and +0 (cos). *)
+Definition cos_sin_shape {prec emax : Z} (sec : flt prec emax) (f : un_fn prec emax) : Prop :=
+  mono_on (flt_neg prec emax sec) sec f \/
+  (mono_on (flt_neg prec emax sec) (flt_neg_zero prec emax) f /\
+   anti_on (flt_pos_zero prec emax) sec f /\
+   f (flt_neg_zero prec emax) = f (flt_pos_zero prec emax)).
 
 Lemma with_nan_wf : forall prec emax n (v : fval prec emax), wf v -> wf (with_nan prec emax n v).
 Proof. intros prec emax [] [| b e h] H; exact H. Qed.
@@ -266,12 +287,14 @@ Lemma with_nan_sound_nan : forall prec emax n (v : fval prec emax) x,
   flt_is_nan prec emax x = true -> gamma (with_nan prec emax n v) x.
 Proof. intros prec emax n [| b e h] x Hn H; subst n; simpl; unfold gamma; rewrite H; reflexivity. Qed.
 
-Theorem cos_sin_wf : forall prec emax Hp Hm (f : un_fn prec emax) v,
-  wf (cos_sin prec emax Hp Hm f v).
+Theorem cos_sin_wf : forall prec emax Hp Hm sec (f : un_fn prec emax) v,
+  wf (cos_sin prec emax Hp Hm sec f v).
 Proof.
-  intros prec emax Hp Hm f [| b e n]; simpl; [exact I |].
+  intros prec emax Hp Hm sec f [| b e n]; simpl; [exact I |].
   destruct (_ || _); [destruct (flt_eqb prec emax b e); [exact I | apply mk_itv_wf; assumption] |].
-  destruct (flt_eqb prec emax b e); [apply with_nan_wf, singleton_wf; assumption | apply mk_itv_wf; assumption].
+  destruct (flt_eqb prec emax b e); [apply with_nan_wf, singleton_wf; assumption |].
+  destruct (_ || _); [apply mk_itv_wf; assumption |].
+  destruct (_ && _); apply mk_itv_wf; assumption.
 Qed.
 
 Lemma flt_eqb_true_eq : forall prec emax (x y : flt prec emax),
@@ -306,23 +329,121 @@ Proof.
     subst e. discriminate.
 Qed.
 
-Theorem cos_sin_sound : forall prec emax Hp Hm (f : un_fn prec emax) v x,
+Lemma le_of_rank : forall prec emax (u v : flt prec emax),
+  1 < prec -> prec < emax ->
+  flt_is_nan prec emax u = false -> flt_is_nan prec emax v = false ->
+  flt_rank prec emax u <= flt_rank prec emax v -> flt_le u v.
+Proof. intros. apply (flt_le_rank prec emax _ _ H H0). repeat split; assumption. Qed.
+
+(** The window evaluation bounds every image of [[b, e]] under the shape
+    premise. *)
+Theorem cos_sin_window : forall prec emax (sec : flt prec emax) (f : un_fn prec emax) (b e x : flt prec emax),
+  1 < prec -> prec < emax ->
+  cos_sin_shape sec f ->
+  (forall y, flt_le b y -> flt_le y e -> flt_is_nan prec emax (f y) = false) ->
+  flt_lt (flt_neg prec emax sec) b -> flt_lt e sec -> flt_le b x -> flt_le x e ->
+  let lo := flt_min prec emax (f b) (f e) in
+  let hi := flt_max prec emax (f b) (f e) in
+  let z := flt_pos_zero prec emax in
+  if flt_ltb prec emax b z && flt_ltb prec emax z e
+  then flt_le (flt_min prec emax lo (f z)) (f x) /\ flt_le (f x) (flt_max prec emax hi (f z))
+  else flt_le lo (f x) /\ flt_le (f x) hi.
+Proof.
+  intros prec emax sec f b e x Hp Hm Hshape Hnf Hsb Hes Hbx Hxe lo hi z.
+  apply (flt_lt_rank prec emax _ _ Hp Hm) in Hsb as [Nns [Nb Rsb]].
+  apply (flt_lt_rank prec emax _ _ Hp Hm) in Hes as [Ne [Ns Res]].
+  pose proof Hbx as Hbx'. pose proof Hxe as Hxe'.
+  apply (flt_le_rank prec emax _ _ Hp Hm) in Hbx' as [_ [Nx Rbx]].
+  apply (flt_le_rank prec emax _ _ Hp Hm) in Hxe' as [_ [_ Rxe]].
+  rewrite rank_neg in Rsb by exact Ns.
+  assert (Hbb : flt_le b b) by (apply flt_le_refl; assumption).
+  assert (Hee : flt_le e e) by (apply flt_le_refl; assumption).
+  assert (Hbe : flt_le b e) by (eapply flt_le_trans; [exact Hp | exact Hm | exact Hbx | exact Hxe]).
+  assert (Fb : flt_is_nan prec emax (f b) = false) by (apply Hnf; assumption).
+  assert (Fe : flt_is_nan prec emax (f e) = false) by (apply Hnf; assumption).
+  assert (Fx : flt_is_nan prec emax (f x) = false) by (apply Hnf; assumption).
+  assert (LE : forall u v, flt_is_nan prec emax u = false -> flt_is_nan prec emax v = false ->
+                 flt_rank prec emax u <= flt_rank prec emax v -> flt_le u v)
+    by (intros; apply le_of_rank; assumption).
+  assert (Nz : flt_is_nan prec emax z = false) by reflexivity.
+  assert (Nmz : flt_is_nan prec emax (flt_neg_zero prec emax) = false) by reflexivity.
+  assert (Rz : flt_rank prec emax z = 1) by reflexivity.
+  assert (Rz0 : flt_rank prec emax (flt_pos_zero prec emax) = 1) by reflexivity.
+  assert (Nz0 : flt_is_nan prec emax (flt_pos_zero prec emax) = false) by reflexivity.
+  assert (Rmz : flt_rank prec emax (flt_neg_zero prec emax) = 0) by reflexivity.
+  assert (Nms : flt_is_nan prec emax (flt_neg prec emax sec) = false) by (rewrite flt_neg_is_nan; exact Ns).
+  assert (Rms : flt_rank prec emax (flt_neg prec emax sec) = 1 - flt_rank prec emax sec)
+    by (apply rank_neg; exact Ns).
+  assert (RK : forall u v, flt_le u v -> flt_rank prec emax u <= flt_rank prec emax v)
+    by (intros u v H; apply (flt_le_rank prec emax _ _ Hp Hm) in H; tauto).
+  unfold lo, hi. rewrite !flt_ltb_rank by assumption.
+  assert (Fz : flt_rank prec emax b < 1 -> 1 < flt_rank prec emax e -> flt_is_nan prec emax (f z) = false)
+    by (intros; apply Hnf; apply LE; try assumption; lia).
+  destruct Hshape as [Mono | [M1 [A2 E0]]].
+  - assert (H1 : flt_le (f b) (f x)) by (apply Mono; [apply LE; try assumption; lia | exact Hbx | apply LE; try assumption; lia]).
+    assert (H2 : flt_le (f x) (f e)) by (apply Mono; [apply LE; try assumption; lia | exact Hxe | apply LE; try assumption; lia]).
+    apply RK in H1. apply RK in H2.
+    destruct (Z.ltb_spec (flt_rank prec emax b) (flt_rank prec emax z));
+    destruct (Z.ltb_spec (flt_rank prec emax z) (flt_rank prec emax e)); simpl;
+      (split; apply LE; rewrite ?rank_min, ?rank_max by assumption;
+       try (unfold flt_min, flt_max; repeat (destruct (flt_leb _ _ _ _)); first [assumption | apply Fz; lia]);
+       try lia).
+  -     destruct (Z_le_gt_dec (flt_rank prec emax x) 0) as [Xn | Xp].
+    + (* x <= -0 *)
+      assert (H1 : flt_le (f b) (f x))
+        by (apply M1; [apply LE; try assumption; lia | exact Hbx | apply LE; try assumption; lia]).
+      apply RK in H1.
+      assert (Hup : flt_rank prec emax (f x) <= flt_rank prec emax (f e) \/
+                    (flt_rank prec emax (f x) <= flt_rank prec emax (f z) /\ 1 <= flt_rank prec emax e)).
+      { destruct (Z_le_gt_dec (flt_rank prec emax e) 0) as [En | Ep].
+        - left. apply RK. apply M1; [apply LE; try assumption; lia | exact Hxe | apply LE; try assumption; lia].
+        - right. split; [| lia]. unfold z. rewrite <- E0. apply RK.
+          apply M1; [apply LE; try assumption; lia | apply LE; try assumption; lia | apply LE; try assumption; lia]. }
+      destruct (Z.ltb_spec (flt_rank prec emax b) (flt_rank prec emax z));
+      destruct (Z.ltb_spec (flt_rank prec emax z) (flt_rank prec emax e)); simpl;
+      (split; apply LE; rewrite ?rank_min, ?rank_max by assumption;
+       try (unfold flt_min, flt_max; repeat (destruct (flt_leb _ _ _ _)); first [assumption | apply Fz; lia]);
+       try lia).
+      all: destruct Hup as [Hup | [Hup He1]]; try lia.
+      all: assert (e = z) by (apply flt_rank_inj; [exact Hp | exact Hm | lia]); subst e; lia.
+    + (* x >= +0 *)
+      assert (H1 : flt_le (f e) (f x))
+        by (apply A2; [apply LE; try assumption; lia | exact Hxe | apply LE; try assumption; lia]).
+      apply RK in H1.
+      assert (Hup : flt_rank prec emax (f x) <= flt_rank prec emax (f b) \/
+                    (flt_rank prec emax (f x) <= flt_rank prec emax (f z) /\ flt_rank prec emax b <= 0)).
+      { destruct (Z_le_gt_dec 1 (flt_rank prec emax b)) as [Bp | Bn].
+        - left. apply RK. apply A2; [apply LE; try assumption; lia | exact Hbx | apply LE; try assumption; lia].
+        - right. split; [| lia]. apply RK.
+          apply A2; [apply LE; try assumption; lia | apply LE; try assumption; lia | apply LE; try assumption; lia]. }
+      destruct (Z.ltb_spec (flt_rank prec emax b) (flt_rank prec emax z));
+      destruct (Z.ltb_spec (flt_rank prec emax z) (flt_rank prec emax e)); simpl;
+      (split; apply LE; rewrite ?rank_min, ?rank_max by assumption;
+       try (unfold flt_min, flt_max; repeat (destruct (flt_leb _ _ _ _)); first [assumption | apply Fz; lia]);
+       try lia).
+      all: destruct Hup as [Hup | [Hup Hb0]]; try lia.
+      all: assert (x = e) by (apply flt_rank_inj; [exact Hp | exact Hm | lia]); subst x; lia.
+Qed.
+
+Theorem cos_sin_sound : forall prec emax Hp Hm sec (f : un_fn prec emax) v x,
+  flt_is_nan prec emax sec = false ->
   nan_prop1 f ->
   (forall y, flt_is_inf prec emax y = true -> flt_is_nan prec emax (f y) = true) ->
   (forall y, flt_is_finite prec emax y = true ->
      flt_le (f_minus_one prec emax Hp Hm) (f y) /\ flt_le (f y) (f_one prec emax Hp Hm)) ->
-  wf v -> gamma v x -> gamma (cos_sin prec emax Hp Hm f v) (f x).
+  cos_sin_shape sec f ->
+  wf v -> gamma v x -> gamma (cos_sin prec emax Hp Hm sec f v) (f x).
 Proof.
-  intros prec emax Hp Hm f [| b e n] x Hnan Hinf Hfin Hwf Hx; simpl in *.
+  intros prec emax Hp Hm sec f [| b e n] x Hsec Hnan Hinf Hfin Hshape Hwf Hx; simpl in *.
   - apply Hnan. exact Hx.
   - destruct (flt_is_nan prec emax x) eqn:Hnx.
-    + subst n.
+    + subst n. assert (Hfx : flt_is_nan prec emax (f x) = true) by exact (Hnan x Hnx).
       destruct (_ || _).
-      * destruct (flt_eqb prec emax b e); [exact (Hnan x Hnx) |].
-        apply mk_itv_sound; try assumption. rewrite (Hnan x Hnx). reflexivity.
-      * destruct (flt_eqb prec emax b e).
-        -- apply with_nan_sound_nan; [reflexivity | exact (Hnan x Hnx)].
-        -- apply mk_itv_sound; try assumption. rewrite (Hnan x Hnx). reflexivity.
+      * destruct (flt_eqb prec emax b e); [exact Hfx |].
+        apply mk_itv_sound; try assumption. rewrite Hfx. reflexivity.
+      * destruct (flt_eqb prec emax b e); [apply with_nan_sound_nan; [reflexivity | exact Hfx] |].
+        destruct (_ || _); [apply mk_itv_sound; try assumption; rewrite Hfx; reflexivity |].
+        destruct (_ && _); apply mk_itv_sound; try assumption; rewrite Hfx; reflexivity.
     + destruct Hx as [Hbx Hxe].
       pose proof (flt_le_nan_l _ _ _ _ Hbx) as Hnb. pose proof (flt_le_nan_r _ _ _ _ Hxe) as Hne.
       assert (Hrange : flt_is_inf prec emax x = false ->
@@ -342,15 +463,32 @@ Proof.
            ++ specialize (Hrange eq_refl). destruct (flt_is_nan prec emax (f x)); [reflexivity | exact Hrange].
       * apply orb_false_iff in Hinfb. destruct Hinfb as [Hib Hie].
         assert (Hix : flt_is_inf prec emax x = false) by (exact (finite_between prec emax b e x Hp Hm Hib Hie Hbx Hxe)).
+        assert (Hfnan : forall y, flt_le b y -> flt_le y e -> flt_is_nan prec emax (f y) = false).
+        { intros y Hby Hye.
+          assert (Fy : flt_is_finite prec emax y = true).
+          { apply flt_is_finite_spec. split; [exact (flt_le_nan_r _ _ _ _ Hby) |].
+            exact (finite_between prec emax b e y Hp Hm Hib Hie Hby Hye). }
+          exact (flt_le_nan_r _ _ _ _ (proj1 (Hfin y Fy))). }
+        assert (Hfxn : flt_is_nan prec emax (f x) = false) by (apply Hfnan; assumption).
         destruct (flt_eqb prec emax b e) eqn:Heq.
         -- apply flt_eqb_true_eq in Heq; try assumption. subst e.
            pose proof (squeeze_eq prec emax b x Hp Hm Hbx Hxe). subst x.
            apply with_nan_sound. apply singleton_sound; [exact Hp | exact Hm | reflexivity].
-        -- apply mk_itv_sound; try assumption.
-           specialize (Hrange Hix). destruct (flt_is_nan prec emax (f x)) eqn:E.
-           ++ destruct (Hfin x (proj2 (flt_is_finite_spec prec emax x) (conj Hnx Hix))) as [H1 _].
-              rewrite (flt_le_nan_r _ _ _ _ H1) in E. discriminate.
-           ++ exact Hrange.
+        -- destruct (flt_leb prec emax b (flt_neg prec emax sec) || flt_leb prec emax sec e) eqn:Hw.
+           ++ apply mk_itv_sound; try assumption.
+              specialize (Hrange Hix). rewrite Hfxn in Hrange |- *. exact Hrange.
+           ++ apply orb_false_iff in Hw. destruct Hw as [Hw1 Hw2].
+              assert (Nms : flt_is_nan prec emax (flt_neg prec emax sec) = false)
+                by (rewrite flt_neg_is_nan; exact Hsec).
+              assert (Hsb : flt_lt (flt_neg prec emax sec) b).
+              { apply (flt_lt_rank prec emax _ _ Hp Hm). rewrite flt_leb_rank in Hw1 by assumption.
+                apply Z.leb_gt in Hw1. repeat split; assumption. }
+              assert (Hes : flt_lt e sec).
+              { apply (flt_lt_rank prec emax _ _ Hp Hm). rewrite flt_leb_rank in Hw2 by assumption.
+                apply Z.leb_gt in Hw2. repeat split; assumption. }
+              pose proof (cos_sin_window prec emax sec f b e x Hp Hm Hshape Hfnan Hsb Hes Hbx Hxe) as W.
+              cbv zeta in W |- *.
+              destruct (_ && _); apply mk_itv_sound; try assumption; rewrite Hfxn; exact W.
 Qed.
 
 (** ------------------------------------------------------------------------- *)
@@ -381,190 +519,6 @@ Proof.
   split; apply (flt_le_rank prec emax _ _ Hp Hm); repeat split; try assumption; lia.
 Qed.
 
-(** ------------------------------------------------------------------------- *)
-(** pow ([pow], float_interval.ml:918-929).                                    *)
-(** ------------------------------------------------------------------------- *)
-
-Definition one_v (prec emax : Z) (Hprec : 1 < prec) (Hmax : prec < emax) : fval prec emax :=
-  FItv (f_one prec emax Hprec Hmax) (f_one prec emax Hprec Hmax) false.
-
-Definition is_one (prec emax : Z) (Hprec : 1 < prec) (Hmax : prec < emax) (v : fval prec emax) : bool :=
-  match v with
-  | FNaN => false
-  | FItv b e n => negb n && flt_eqb prec emax b (f_one prec emax Hprec Hmax)
-                  && flt_eqb prec emax e (f_one prec emax Hprec Hmax)
-  end.
-
-Definition is_a_zero (prec emax : Z) (v : fval prec emax) : bool :=
-  match v with
-  | FNaN => false
-  | FItv b e n => negb n && is_zero_flt prec emax b && is_zero_flt prec emax e
-  end.
-
-Definition contains_one (prec emax : Z) (Hprec : 1 < prec) (Hmax : prec < emax) (v : fval prec emax) : bool :=
-  match v with
-  | FNaN => false
-  | FItv b e _ => flt_leb prec emax b (f_one prec emax Hprec Hmax)
-                  && flt_leb prec emax (f_one prec emax Hprec Hmax) e
-  end.
-
-(** The verified transformer for two non-NaN-only operands: exact on
-    singletons, [top] otherwise.  Upstream ([pow_positive_x],
-    [pow_negative_x]) evaluates [pow] at the corners of the parity-split
-    boxes, which assumes a monotone libm [pow]; the verified core does not. *)
-Definition pow_general (prec emax : Z) (pw : bin_fn prec emax) (x y : fval prec emax) : fval prec emax :=
-  match x, y with
-  | FItv b1 e1 n1, FItv b2 e2 n2 =>
-      if flt_eqb prec emax b1 e1 && flt_eqb prec emax b2 e2
-      then with_nan prec emax (n1 || n2) (FvalSpec.singleton prec emax (pw b1 b2))
-      else FvalSpec.top prec emax
-  | _, _ => FNaN
-  end.
-
-(** Upstream shape: [is_one x || is_a_zero y] first, then the [>>%] monad,
-    which returns NaN as soon as one operand is NaN-only. *)
-Definition pow_shape (prec emax : Z) (Hprec : 1 < prec) (Hmax : prec < emax)
-  (pw : bin_fn prec emax) (x y : fval prec emax) : fval prec emax :=
-  if is_one prec emax Hprec Hmax x || is_a_zero prec emax y then one_v prec emax Hprec Hmax
-  else match x, y with
-       | FNaN, _ | _, FNaN => FNaN
-       | _, _ => pow_general prec emax pw x y
-       end.
-
-Definition add_one (prec emax : Z) (Hprec : 1 < prec) (Hmax : prec < emax)
-  (c : bool) (r : fval prec emax) : fval prec emax :=
-  if c then FvalLattice.join prec emax r (one_v prec emax Hprec Hmax) else r.
-
-(** Fix of bug_pow_nan_special_values: C99 F.9.4.4 gives pow(x, +-0) = 1 for
-    every x (NaN included) and pow(+1, y) = 1 for every y (NaN included). *)
-Definition pow (prec emax : Z) (Hprec : 1 < prec) (Hmax : prec < emax)
-  (pw : bin_fn prec emax) (x y : fval prec emax) : fval prec emax :=
-  let r := pow_shape prec emax Hprec Hmax pw x y in
-  let r := add_one prec emax Hprec Hmax
-             (FvalSpec.contains_nan prec emax x && FvalSpec.contains_a_zero prec emax y) r in
-  add_one prec emax Hprec Hmax
-    (FvalSpec.contains_nan prec emax y && contains_one prec emax Hprec Hmax x) r.
-
-(** Annex F premises on the libm [pow]. *)
-Definition pow_zero_spec {prec emax : Z} (one : flt prec emax) (pw : bin_fn prec emax) : Prop :=
-  forall a c, is_zero_flt prec emax c = true -> pw a c = one.
-
-Definition pow_one_spec {prec emax : Z} (one : flt prec emax) (pw : bin_fn prec emax) : Prop :=
-  forall c, pw one c = one.
-
-Definition pow_nan_spec {prec emax : Z} (one : flt prec emax) (pw : bin_fn prec emax) : Prop :=
-  forall a c, (flt_is_nan prec emax a = true \/ flt_is_nan prec emax c = true) ->
-  is_zero_flt prec emax c = false -> a <> one -> flt_is_nan prec emax (pw a c) = true.
-
-Lemma one_v_wf : forall prec emax Hp Hm, wf (one_v prec emax Hp Hm).
-Proof. intros. unfold one_v, wf. apply flt_le_refl; [exact Hp | exact Hm | apply f_one_not_nan]. Qed.
-
-Lemma one_v_gamma : forall prec emax Hp Hm, gamma (one_v prec emax Hp Hm) (f_one prec emax Hp Hm).
-Proof.
-  intros. unfold one_v, gamma. rewrite f_one_not_nan.
-  split; apply flt_le_refl; [exact Hp | exact Hm | apply f_one_not_nan | exact Hp | exact Hm | apply f_one_not_nan].
-Qed.
-
-Lemma add_one_wf : forall prec emax Hp Hm c (r : fval prec emax),
-  wf r -> wf (add_one prec emax Hp Hm c r).
-Proof.
-  intros prec emax Hp Hm [] r H; simpl; [apply join_wf; [exact Hp | exact Hm | exact H | apply one_v_wf] | exact H].
-Qed.
-
-Lemma add_one_sound : forall prec emax Hp Hm c (r : fval prec emax) z,
-  wf r -> gamma r z -> gamma (add_one prec emax Hp Hm c r) z.
-Proof.
-  intros prec emax Hp Hm [] r z Hw H; simpl; [| exact H].
-  apply join_sound_l; [exact Hp | exact Hm | exact Hw | apply one_v_wf | exact H].
-Qed.
-
-Lemma add_one_one : forall prec emax Hp Hm (r : fval prec emax),
-  wf r -> gamma (add_one prec emax Hp Hm true r) (f_one prec emax Hp Hm).
-Proof.
-  intros prec emax Hp Hm r Hw. simpl.
-  apply join_sound_r; [exact Hp | exact Hm | exact Hw | apply one_v_wf | apply one_v_gamma].
-Qed.
-
-Lemma pow_general_wf : forall prec emax (pw : bin_fn prec emax) x y,
-  1 < prec -> prec < emax -> wf (pow_general prec emax pw x y).
-Proof.
-  intros prec emax pw [| b1 e1 n1] [| b2 e2 n2] Hp Hm; simpl; try exact I.
-  destruct (_ && _); [apply with_nan_wf, singleton_wf; assumption | apply top_wf; assumption].
-Qed.
-
-Lemma pow_shape_wf : forall prec emax Hp Hm (pw : bin_fn prec emax) x y,
-  wf (pow_shape prec emax Hp Hm pw x y).
-Proof.
-  intros prec emax Hp Hm pw x y. unfold pow_shape.
-  destruct (_ || _); [apply one_v_wf |].
-  destruct x, y; try exact I; apply pow_general_wf; assumption.
-Qed.
-
-Theorem pow_wf : forall prec emax Hp Hm (pw : bin_fn prec emax) x y,
-  wf (pow prec emax Hp Hm pw x y).
-Proof. intros. unfold pow. apply add_one_wf, add_one_wf, pow_shape_wf. Qed.
-
-Lemma one_rank_ge2 : forall prec emax Hp Hm,
-  flt_is_nan prec emax (f_one prec emax Hp Hm) = false.
-Proof. intros. apply f_one_not_nan. Qed.
-
-Lemma contains_a_zero_of_gamma : forall prec emax (y : fval prec emax) c,
-  1 < prec -> prec < emax ->
-  gamma y c -> is_zero_flt prec emax c = true -> FvalSpec.contains_a_zero prec emax y = true.
-Proof.
-  intros prec emax [| b e n] c Hp Hm Hy Hz.
-  - unfold gamma in Hy. rewrite rank_is_zero in Hz by assumption.
-    apply flt_is_nan_iff in Hy. subst c. rewrite rank_nan in Hz.
-    pose proof (flt_max_mag_ge_1 prec emax Hp Hm). apply orb_true_iff in Hz.
-    destruct Hz as [Hz | Hz]; apply Z.eqb_eq in Hz; lia.
-  - rewrite rank_is_zero in Hz by assumption.
-    destruct (gamma_itv_rank prec emax b e c n Hp Hm Hy) as [[Hn _] | [Hn [Hb [He Hr]]]].
-    + apply flt_is_nan_iff in Hn. subst c. rewrite rank_nan in Hz.
-      pose proof (flt_max_mag_ge_1 prec emax Hp Hm). apply orb_true_iff in Hz.
-      destruct Hz as [Hz | Hz]; apply Z.eqb_eq in Hz; lia.
-    + unfold FvalSpec.contains_a_zero, FvalSpec.contains_neg_zero, FvalSpec.contains_pos_zero.
-      rewrite !flt_leb_rank by assumption. rewrite rank_neg_zero, rank_pos_zero.
-      apply orb_true_iff in Hz. destruct Hz as [Hz | Hz]; apply Z.eqb_eq in Hz;
-        apply orb_true_iff; [right | left]; apply andb_true_iff; split; apply Z.leb_le; lia.
-Qed.
-
-Lemma contains_one_of_gamma : forall prec emax Hp Hm (x : fval prec emax),
-  gamma x (f_one prec emax Hp Hm) -> contains_one prec emax Hp Hm x = true.
-Proof.
-  intros prec emax Hp Hm [| b e n] Hx.
-  - unfold gamma in Hx. rewrite f_one_not_nan in Hx. discriminate.
-  - destruct (gamma_itv_rank prec emax b e _ n Hp Hm Hx) as [[Hn _] | [Hn [Hb [He Hr]]]].
-    + rewrite f_one_not_nan in Hn. discriminate.
-    + simpl. rewrite !flt_leb_rank by assumption. apply andb_true_iff; split; apply Z.leb_le; lia.
-Qed.
-
-Lemma is_one_gamma : forall prec emax Hp Hm (x : fval prec emax) a,
-  is_one prec emax Hp Hm x = true -> gamma x a -> a = f_one prec emax Hp Hm.
-Proof.
-  intros prec emax Hp Hm [| b e n] a H Ha; [discriminate |].
-  simpl in H. apply andb_true_iff in H as [H He]. apply andb_true_iff in H as [Hn Hb].
-  apply negb_true_iff in Hn. subst n.
-  apply (flt_eqb_eq prec emax _ _ Hp Hm) in Hb. apply (flt_eqb_eq prec emax _ _ Hp Hm) in He. subst b e.
-  destruct (gamma_itv_rank prec emax _ _ a false Hp Hm Ha) as [[_ Hf] | [_ [_ [_ Hr]]]]; [discriminate |].
-  apply flt_rank_inj; [exact Hp | exact Hm | lia].
-Qed.
-
-Lemma is_a_zero_gamma : forall prec emax (y : fval prec emax) c,
-  1 < prec -> prec < emax ->
-  is_a_zero prec emax y = true -> gamma y c -> is_zero_flt prec emax c = true.
-Proof.
-  intros prec emax [| b e n] c Hp Hm H Hc; [discriminate |].
-  simpl in H. apply andb_true_iff in H as [H He]. apply andb_true_iff in H as [Hn Hb].
-  apply negb_true_iff in Hn. subst n.
-  rewrite rank_is_zero in Hb, He |- * by assumption.
-  destruct (gamma_itv_rank prec emax b e c false Hp Hm Hc) as [[_ Hf] | [_ [_ [_ Hr]]]]; [discriminate |].
-  apply orb_true_iff in Hb, He.
-  destruct Hb as [Hb | Hb]; destruct He as [He | He]; apply Z.eqb_eq in Hb; apply Z.eqb_eq in He;
-    apply orb_true_iff; destruct (Z.eq_dec (flt_rank prec emax c) 1);
-    [left; apply Z.eqb_eq; lia | right; apply Z.eqb_eq; lia | left; apply Z.eqb_eq; lia | right; apply Z.eqb_eq; lia
-    |left; apply Z.eqb_eq; lia | right; apply Z.eqb_eq; lia | left; apply Z.eqb_eq; lia | right; apply Z.eqb_eq; lia].
-Qed.
-
 Lemma singleton_pair : forall prec emax (b1 e1 b2 e2 a c : flt prec emax) n1 n2,
   1 < prec -> prec < emax ->
   flt_eqb prec emax b1 e1 = true -> flt_eqb prec emax b2 e2 = true ->
@@ -578,113 +532,6 @@ Proof.
   destruct (gamma_itv_rank prec emax _ _ c n2 Hp Hm Hc) as [[Hc1 Hc2] | [Hc1 [_ [_ Hcr]]]];
   repeat split; intros; try congruence;
   apply flt_rank_inj; try assumption; lia.
-Qed.
-
-Theorem pow_sound : forall prec emax Hp Hm (pw : bin_fn prec emax) x y a c,
-  pow_zero_spec (f_one prec emax Hp Hm) pw ->
-  pow_one_spec (f_one prec emax Hp Hm) pw ->
-  pow_nan_spec (f_one prec emax Hp Hm) pw ->
-  wf x -> wf y -> gamma x a -> gamma y c ->
-  gamma (pow prec emax Hp Hm pw x y) (pw a c).
-Proof.
-  intros prec emax Hp Hm pw x y a c PZ P1 PN Hwx Hwy Ha Hc. unfold pow.
-  set (r := pow_shape prec emax Hp Hm pw x y).
-  assert (Hwr : wf r) by apply pow_shape_wf.
-  assert (Hwr1 : forall cc, wf (add_one prec emax Hp Hm cc r)) by (intro; apply add_one_wf; exact Hwr).
-  (* Generic finishing step: soundness of [r] lifts through both joins. *)
-  assert (Lift : gamma r (pw a c) -> gamma (add_one prec emax Hp Hm
-            (FvalSpec.contains_nan prec emax y && contains_one prec emax Hp Hm x)
-            (add_one prec emax Hp Hm
-               (FvalSpec.contains_nan prec emax x && FvalSpec.contains_a_zero prec emax y) r)) (pw a c)).
-  { intro H. apply add_one_sound; [apply Hwr1 |]. apply add_one_sound; [exact Hwr | exact H]. }
-  destruct (is_one prec emax Hp Hm x) eqn:Hone.
-  { apply Lift. unfold r, pow_shape. rewrite Hone. simpl.
-    rewrite (is_one_gamma prec emax Hp Hm x a Hone Ha), P1. apply one_v_gamma. }
-  destruct (is_a_zero prec emax y) eqn:Hz.
-  { apply Lift. unfold r, pow_shape. rewrite Hone, Hz. simpl.
-    rewrite (PZ a c (is_a_zero_gamma prec emax y c Hp Hm Hz Hc)). apply one_v_gamma. }
-  assert (Hr : r = match x, y with
-                   | FNaN, _ | _, FNaN => FNaN
-                   | _, _ => pow_general prec emax pw x y
-                   end) by (unfold r, pow_shape; rewrite Hone, Hz; reflexivity).
-  destruct (is_zero_flt prec emax c) eqn:Hcz.
-  - (* pow(a, +-0) = 1 *)
-    rewrite (PZ a c Hcz).
-    destruct x as [| b1 e1 n1].
-    + apply add_one_sound; [apply Hwr1 |].
-      replace (FvalSpec.contains_nan prec emax FNaN && FvalSpec.contains_a_zero prec emax y) with true.
-      * apply add_one_one. exact Hwr.
-      * symmetry. simpl. apply (contains_a_zero_of_gamma prec emax y c Hp Hm Hc Hcz).
-    + destruct y as [| b2 e2 n2].
-      * unfold gamma in Hc. rewrite rank_is_zero in Hcz by assumption.
-        apply flt_is_nan_iff in Hc. subst c. rewrite rank_nan in Hcz.
-        pose proof (flt_max_mag_ge_1 prec emax Hp Hm). apply orb_true_iff in Hcz.
-        exfalso. destruct Hcz as [Hcz | Hcz]; apply Z.eqb_eq in Hcz; lia.
-      * rewrite <- (PZ a c Hcz). apply Lift. rewrite Hr. cbn [pow_general].
-        destruct (flt_eqb prec emax b1 e1 && flt_eqb prec emax b2 e2) eqn:Hs; [| apply top_gamma; assumption].
-        apply andb_true_iff in Hs as [Hs1 Hs2].
-        destruct (singleton_pair prec emax b1 e1 b2 e2 a c n1 n2 Hp Hm Hs1 Hs2 Ha Hc) as [_ [Ec _]].
-        assert (Hnc : flt_is_nan prec emax c = false).
-        { destruct (flt_is_nan prec emax c) eqn:E; [| reflexivity].
-          apply flt_is_nan_iff in E. subst c. rewrite rank_is_zero, rank_nan in Hcz by assumption.
-          pose proof (flt_max_mag_ge_1 prec emax Hp Hm). apply orb_true_iff in Hcz.
-          exfalso. destruct Hcz as [Hcz | Hcz]; apply Z.eqb_eq in Hcz; lia. }
-        assert (Hb2z : is_zero_flt prec emax b2 = true) by (rewrite <- (Ec Hnc); exact Hcz).
-        rewrite (PZ a c Hcz). rewrite <- (PZ b1 b2 Hb2z).
-        apply with_nan_sound. apply singleton_sound; [exact Hp | exact Hm | reflexivity].
-  - destruct (flt_is_nan prec emax a) eqn:Hna; destruct (flt_is_nan prec emax c) eqn:Hnc.
-    + (* both NaN: result NaN *)
-      assert (Hne : a <> f_one prec emax Hp Hm)
-        by (intro E; rewrite E, f_one_not_nan in Hna; discriminate).
-      pose proof (PN a c (or_introl Hna) Hcz Hne) as Hres.
-      apply Lift. rewrite Hr.
-      destruct x as [| b1 e1 n1]; [exact Hres |].
-      destruct y as [| b2 e2 n2]; [exact Hres |]. cbn [pow_general].
-      destruct (gamma_itv_rank prec emax b1 e1 a n1 Hp Hm Ha) as [[_ Hn1] | [Hf _]]; [| congruence].
-      subst n1. destruct (flt_eqb prec emax b1 e1 && flt_eqb prec emax b2 e2); [apply with_nan_sound_nan; [reflexivity | exact Hres] | apply top_gamma; assumption].
-    + (* a NaN, c not NaN *)
-      assert (Hne : a <> f_one prec emax Hp Hm)
-        by (intro E; rewrite E, f_one_not_nan in Hna; discriminate).
-      pose proof (PN a c (or_introl Hna) Hcz Hne) as Hres.
-      apply Lift. rewrite Hr.
-      destruct x as [| b1 e1 n1]; [exact Hres |].
-      destruct y as [| b2 e2 n2]; [exact Hres |]. cbn [pow_general].
-      destruct (gamma_itv_rank prec emax b1 e1 a n1 Hp Hm Ha) as [[_ Hn1] | [Hf _]]; [| congruence].
-      subst n1. destruct (flt_eqb prec emax b1 e1 && flt_eqb prec emax b2 e2); [apply with_nan_sound_nan; [reflexivity | exact Hres] | apply top_gamma; assumption].
-    + (* a not NaN, c NaN *)
-      destruct (flt_eqb prec emax a (f_one prec emax Hp Hm)) eqn:Ha1.
-      * apply (flt_eqb_eq prec emax _ _ Hp Hm) in Ha1. subst a. rewrite P1.
-        destruct y as [| b2 e2 n2].
-        -- assert (Hco : contains_one prec emax Hp Hm x = true) by (apply contains_one_of_gamma; exact Ha).
-           replace (FvalSpec.contains_nan prec emax FNaN && contains_one prec emax Hp Hm x) with true
-             by (rewrite Hco; reflexivity).
-           apply add_one_one. apply add_one_wf. exact Hwr.
-        -- rewrite <- (P1 c). apply Lift. rewrite Hr.
-           destruct x as [| b1 e1 n1]; [unfold gamma in Ha; rewrite f_one_not_nan in Ha; discriminate |]. cbn [pow_general].
-           destruct (flt_eqb prec emax b1 e1 && flt_eqb prec emax b2 e2) eqn:Hs; [| apply top_gamma; assumption].
-           apply andb_true_iff in Hs as [Hs1 Hs2].
-           destruct (singleton_pair prec emax b1 e1 b2 e2 _ c n1 n2 Hp Hm Hs1 Hs2 Ha Hc) as [Ea _].
-           rewrite <- (Ea (f_one_not_nan prec emax Hp Hm)), !P1.
-           apply with_nan_sound. apply singleton_sound; [exact Hp | exact Hm | reflexivity].
-      * assert (Hne : a <> f_one prec emax Hp Hm).
-        { intro E. rewrite E in Ha1. rewrite flt_eqb_rank in Ha1 by assumption.
-          rewrite Z.eqb_refl in Ha1. discriminate. }
-        pose proof (PN a c (or_intror Hnc) Hcz Hne) as Hres.
-        apply Lift. rewrite Hr.
-        destruct x as [| b1 e1 n1]; [exact Hres |].
-        destruct y as [| b2 e2 n2]; [exact Hres |]. cbn [pow_general].
-        destruct (gamma_itv_rank prec emax b2 e2 c n2 Hp Hm Hc) as [[_ Hn2] | [Hf _]]; [| congruence].
-        subst n2. rewrite orb_true_r.
-        destruct (flt_eqb prec emax b1 e1 && flt_eqb prec emax b2 e2); [apply with_nan_sound_nan; [reflexivity | exact Hres] | apply top_gamma; assumption].
-    + (* neither NaN: both operands are intervals *)
-      apply Lift. rewrite Hr.
-      destruct x as [| b1 e1 n1]; [unfold gamma in Ha; congruence |].
-      destruct y as [| b2 e2 n2]; [unfold gamma in Hc; congruence |]. cbn [pow_general].
-      destruct (flt_eqb prec emax b1 e1 && flt_eqb prec emax b2 e2) eqn:Hs; [| apply top_gamma; assumption].
-      apply andb_true_iff in Hs as [Hs1 Hs2].
-      destruct (singleton_pair prec emax b1 e1 b2 e2 a c n1 n2 Hp Hm Hs1 Hs2 Ha Hc) as [Ea [Ec _]].
-      rewrite (Ea Hna), (Ec Hnc).
-      apply with_nan_sound. apply singleton_sound; [exact Hp | exact Hm | reflexivity].
 Qed.
 
 (** ------------------------------------------------------------------------- *)
@@ -724,7 +571,7 @@ Theorem atan2_sound : forall prec emax pi_up (at2 : bin_fn prec emax) x y a c,
 Proof.
   intros prec emax pi_up at2 x y a c Hp Hm Hnan Hrange Hwx Hwy Ha Hc.
   destruct x as [| b1 e1 n1]; [apply Hnan; left; exact Ha |].
-  destruct y as [| b2 e2 n2]; [apply Hnan; right; exact Hc |]. cbn [pow_general atan2].
+  destruct y as [| b2 e2 n2]; [apply Hnan; right; exact Hc |]. cbn [atan2].
   destruct (flt_is_nan prec emax a) eqn:Hna.
   - destruct (gamma_itv_rank prec emax b1 e1 a n1 Hp Hm Ha) as [[_ Hn1] | [Hf _]]; [| congruence]. subst n1.
     pose proof (Hnan a c (or_introl Hna)) as Hres.

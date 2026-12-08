@@ -42,7 +42,9 @@ mkdir -p extracted
 ROCQ_FILES=(
   FloatBuiltinTypes.v
   IEEE754Helpers.v
+  PowParity.v
   FloatBuiltins.v
+  FloatPow.v
   FloatBuiltinWrapper.v
   SplitMiscBuiltins.v
   BuiltinsFloatCompCertBridge.v

@@ -5,6 +5,16 @@ let negb = function
 | true -> false
 | false -> true
 
+(** val fst : ('a1 * 'a2) -> 'a1 **)
+
+let fst = function
+| (x, _) -> x
+
+(** val snd : ('a1 * 'a2) -> 'a2 **)
+
+let snd = function
+| (_, y) -> y
+
 (** val length : 'a1 list -> int **)
 
 let rec length = function
@@ -190,6 +200,112 @@ type special_float_mode =
 | SF_NaN
 | SF_NonFinite
 
+(** val flt_int_val :
+    Zarith_shim.z -> Zarith_shim.z -> flt -> Zarith_shim.z **)
+
+let flt_int_val prec emax x =
+  match (fun _ _ -> Float_shim.f_trunc_to_Z) prec emax x with
+  | Some z0 -> z0
+  | None -> Zarith_shim.z_zero
+
+(** val flt_is_int : Zarith_shim.z -> Zarith_shim.z -> flt -> bool **)
+
+let flt_is_int prec emax x =
+  (&&) ((fun _ _ -> Float_shim.f_is_finite) prec emax x)
+    (flt_eqb prec emax ((fun _ _ -> Float_shim.f_ceil) prec emax x) x)
+
+(** val flt_is_odd : Zarith_shim.z -> Zarith_shim.z -> flt -> bool **)
+
+let flt_is_odd prec emax x =
+  (&&) (flt_is_int prec emax x)
+    (Zarith_shim.z_eqb
+      (Zarith_shim.z_fmod (flt_int_val prec emax x) (Zarith_shim.z_2p
+        Zarith_shim.z_one))
+      Zarith_shim.z_one)
+
+(** val f_max_odd : Zarith_shim.z -> Zarith_shim.z -> flt **)
+
+let f_max_odd prec emax =
+  Float_shim.f_of_Z prec emax Float_shim.NE
+    (Zarith_shim.z_sub
+      (Zarith_shim.z_pow (Zarith_shim.z_2p Zarith_shim.z_one) prec)
+      Zarith_shim.z_one)
+
+(** val f_half_int : Zarith_shim.z -> Zarith_shim.z -> flt **)
+
+let f_half_int prec emax =
+  Float_shim.f_of_Z prec emax Float_shim.NE
+    (Zarith_shim.z_pow (Zarith_shim.z_2p Zarith_shim.z_one)
+      (Zarith_shim.z_sub prec Zarith_shim.z_one))
+
+(** val flt_eq_ieee : Zarith_shim.z -> Zarith_shim.z -> flt -> flt -> bool **)
+
+let flt_eq_ieee prec emax x y =
+  (||) (flt_eqb prec emax x y)
+    ((&&) (is_zero_flt prec emax x) (is_zero_flt prec emax y))
+
+(** val flt_lt_ieee : Zarith_shim.z -> Zarith_shim.z -> flt -> flt -> bool **)
+
+let flt_lt_ieee prec emax x y =
+  (&&) (flt_ltb prec emax x y)
+    (negb ((&&) (is_zero_flt prec emax x) (is_zero_flt prec emax y)))
+
+(** val split_by_parity :
+    Zarith_shim.z -> Zarith_shim.z -> flt -> flt -> (flt * flt)
+    option * (flt * flt) option **)
+
+let split_by_parity prec emax yb ye =
+  let b = (fun _ _ -> Float_shim.f_ceil) prec emax yb in
+  let e = (fun _ _ -> Float_shim.f_floor) prec emax ye in
+  if flt_lt_ieee prec emax e b
+  then (None, None)
+  else if flt_eq_ieee prec emax b e
+       then if flt_is_odd prec emax b
+            then (None, (Some (b, e)))
+            else ((Some (b, e)), None)
+       else let one = f_one prec emax in
+            let mo = f_max_odd prec emax in
+            let ob = flt_is_odd prec emax b in
+            let oe = flt_is_odd prec emax e in
+            let min_even =
+              if ob then Float_shim.f_add prec emax Float_shim.NE b one else b
+            in
+            let min_odd =
+              if ob
+              then b
+              else flt_max prec emax
+                     ((fun _ _ -> Float_shim.f_neg) prec emax mo)
+                     (Float_shim.f_add prec emax Float_shim.NE b one)
+            in
+            let max_even =
+              if oe then Float_shim.f_sub prec emax Float_shim.NE e one else e
+            in
+            let max_odd =
+              if oe
+              then e
+              else flt_min prec emax mo
+                     (Float_shim.f_sub prec emax Float_shim.NE e one)
+            in
+            ((Some (min_even, max_even)),
+            (if flt_lt_ieee prec emax max_odd min_odd
+             then None
+             else Some (min_odd, max_odd)))
+
+(** val contains_finite_nonint :
+    Zarith_shim.z -> Zarith_shim.z -> flt -> flt -> bool **)
+
+let contains_finite_nonint prec emax yb ye =
+  let c = f_half_int prec emax in
+  negb
+    ((||)
+      ((||)
+        ((&&)
+          (flt_eq_ieee prec emax ((fun _ _ -> Float_shim.f_ceil) prec emax yb)
+            yb)
+          (flt_eq_ieee prec emax yb ye))
+        (flt_leb prec emax ye ((fun _ _ -> Float_shim.f_neg) prec emax c)))
+      (flt_leb prec emax c yb))
+
 (** val approx_un :
     Zarith_shim.z -> Zarith_shim.z -> un_fn -> fval -> fval **)
 
@@ -242,9 +358,10 @@ let with_nan _ _ n v =
         | FItv (lo, hi, _) -> FItv (lo, hi, true))
   else v
 
-(** val cos_sin : Zarith_shim.z -> Zarith_shim.z -> un_fn -> fval -> fval **)
+(** val cos_sin :
+    Zarith_shim.z -> Zarith_shim.z -> flt -> un_fn -> fval -> fval **)
 
-let cos_sin prec emax f = function
+let cos_sin prec emax sec f = function
 | FNaN -> FNaN
 | FItv (b, e, n) ->
   if (||) ((fun _ _ -> Float_shim.f_is_inf) prec emax b)
@@ -258,113 +375,18 @@ let cos_sin prec emax f = function
                if (fun _ _ -> Float_shim.f_is_nan) prec emax x
                then FNaN
                else FItv (x, x, false))
-       else mk_itv prec emax n (f_minus_one prec emax) (f_one prec emax)
-
-(** val one_v : Zarith_shim.z -> Zarith_shim.z -> fval **)
-
-let one_v prec emax =
-  FItv ((f_one prec emax), (f_one prec emax), false)
-
-(** val is_one : Zarith_shim.z -> Zarith_shim.z -> fval -> bool **)
-
-let is_one prec emax = function
-| FNaN -> false
-| FItv (b, e, n) ->
-  (&&) ((&&) (negb n) (flt_eqb prec emax b (f_one prec emax)))
-    (flt_eqb prec emax e (f_one prec emax))
-
-(** val is_a_zero : Zarith_shim.z -> Zarith_shim.z -> fval -> bool **)
-
-let is_a_zero prec emax = function
-| FNaN -> false
-| FItv (b, e, n) ->
-  (&&) ((&&) (negb n) (is_zero_flt prec emax b)) (is_zero_flt prec emax e)
-
-(** val contains_one : Zarith_shim.z -> Zarith_shim.z -> fval -> bool **)
-
-let contains_one prec emax = function
-| FNaN -> false
-| FItv (b, e, _) ->
-  (&&) (flt_leb prec emax b (f_one prec emax))
-    (flt_leb prec emax (f_one prec emax) e)
-
-(** val pow_general :
-    Zarith_shim.z -> Zarith_shim.z -> bin_fn -> fval -> fval -> fval **)
-
-let pow_general prec emax pw x y =
-  match x with
-  | FNaN -> FNaN
-  | FItv (b1, e1, n1) ->
-    (match y with
-     | FNaN -> FNaN
-     | FItv (b2, e2, n2) ->
-       if (&&) (flt_eqb prec emax b1 e1) (flt_eqb prec emax b2 e2)
-       then with_nan prec emax ((||) n1 n2)
-              (let x0 = pw b1 b2 in
-               if (fun _ _ -> Float_shim.f_is_nan) prec emax x0
-               then FNaN
-               else FItv (x0, x0, false))
-       else FItv ((flt_neg_inf prec emax), (flt_pos_inf prec emax), true))
-
-(** val pow_shape :
-    Zarith_shim.z -> Zarith_shim.z -> bin_fn -> fval -> fval -> fval **)
-
-let pow_shape prec emax pw x y =
-  if (||) (is_one prec emax x) (is_a_zero prec emax y)
-  then one_v prec emax
-  else (match x with
-        | FNaN -> FNaN
-        | FItv (_, _, _) ->
-          (match y with
-           | FNaN -> FNaN
-           | FItv (_, _, _) -> pow_general prec emax pw x y))
-
-(** val add_one : Zarith_shim.z -> Zarith_shim.z -> bool -> fval -> fval **)
-
-let add_one prec emax c r =
-  if c
-  then (match r with
-        | FNaN ->
-          (match one_v prec emax with
-           | FNaN -> FNaN
-           | FItv (lo, hi, _) -> FItv (lo, hi, true))
-        | FItv (lo1, hi1, n1) ->
-          (match one_v prec emax with
-           | FNaN -> FItv (lo1, hi1, true)
-           | FItv (lo2, hi2, n2) ->
-             FItv ((flt_min prec emax lo1 lo2), (flt_max prec emax hi1 hi2),
-               ((||) n1 n2))))
-  else r
-
-(** val pow :
-    Zarith_shim.z -> Zarith_shim.z -> bin_fn -> fval -> fval -> fval **)
-
-let pow prec emax pw x y =
-  let r = pow_shape prec emax pw x y in
-  let r0 =
-    add_one prec emax
-      ((&&) (match x with
-             | FNaN -> true
-             | FItv (_, _, has_nan) -> has_nan)
-        ((||)
-          (match y with
-           | FNaN -> false
-           | FItv (lo, hi, _) ->
-             (&&) (flt_leb prec emax lo (flt_neg_zero prec emax))
-               (flt_leb prec emax (flt_neg_zero prec emax) hi))
-          (match y with
-           | FNaN -> false
-           | FItv (lo, hi, _) ->
-             (&&) (flt_leb prec emax lo (flt_pos_zero prec emax))
-               (flt_leb prec emax (flt_pos_zero prec emax) hi))))
-      r
-  in
-  add_one prec emax
-    ((&&) (match y with
-           | FNaN -> true
-           | FItv (_, _, has_nan) -> has_nan)
-      (contains_one prec emax x))
-    r0
+       else if (||)
+                 (flt_leb prec emax b
+                   ((fun _ _ -> Float_shim.f_neg) prec emax sec))
+                 (flt_leb prec emax sec e)
+            then mk_itv prec emax n (f_minus_one prec emax) (f_one prec emax)
+            else let lo = flt_min prec emax (f b) (f e) in
+                 let hi = flt_max prec emax (f b) (f e) in
+                 let z0 = flt_pos_zero prec emax in
+                 if (&&) (flt_ltb prec emax b z0) (flt_ltb prec emax z0 e)
+                 then mk_itv prec emax n (flt_min prec emax lo (f z0))
+                        (flt_max prec emax hi (f z0))
+                 else mk_itv prec emax n lo hi
 
 (** val atan2 :
     Zarith_shim.z -> Zarith_shim.z -> flt -> bin_fn -> fval -> fval -> fval **)
@@ -535,6 +557,276 @@ let fabs prec emax = function
               (flt_max prec emax ((fun _ _ -> Float_shim.f_abs) prec emax lo)
                 ((fun _ _ -> Float_shim.f_abs) prec emax hi)),
               hn)
+
+(** val one_v : Zarith_shim.z -> Zarith_shim.z -> fval **)
+
+let one_v prec emax =
+  FItv ((f_one prec emax), (f_one prec emax), false)
+
+(** val is_one : Zarith_shim.z -> Zarith_shim.z -> fval -> bool **)
+
+let is_one prec emax = function
+| FNaN -> false
+| FItv (b, e, n) ->
+  (&&) ((&&) (negb n) (flt_eqb prec emax b (f_one prec emax)))
+    (flt_eqb prec emax e (f_one prec emax))
+
+(** val is_a_zero : Zarith_shim.z -> Zarith_shim.z -> fval -> bool **)
+
+let is_a_zero prec emax = function
+| FNaN -> false
+| FItv (b, e, n) ->
+  (&&) ((&&) (negb n) (is_zero_flt prec emax b)) (is_zero_flt prec emax e)
+
+(** val contains_one : Zarith_shim.z -> Zarith_shim.z -> fval -> bool **)
+
+let contains_one prec emax = function
+| FNaN -> false
+| FItv (b, e, _) ->
+  (&&) (flt_leb prec emax b (f_one prec emax))
+    (flt_leb prec emax (f_one prec emax) e)
+
+(** val extrema :
+    Zarith_shim.z -> Zarith_shim.z -> bin_fn -> flt -> flt -> flt -> flt ->
+    flt * flt **)
+
+let extrema prec emax op b1 e1 b2 e2 =
+  let a = op b1 b2 in
+  let b = op b1 e2 in
+  let c = op e1 b2 in
+  let d = op e1 e2 in
+  ((flt_min prec emax a (flt_min prec emax b (flt_min prec emax c d))),
+  (flt_max prec emax a (flt_max prec emax b (flt_max prec emax c d))))
+
+(** val join_opt :
+    Zarith_shim.z -> Zarith_shim.z -> fval option -> fval option -> fval
+    option **)
+
+let join_opt prec emax a b =
+  match a with
+  | Some u ->
+    (match b with
+     | Some v ->
+       Some
+         (match u with
+          | FNaN ->
+            (match v with
+             | FNaN -> FNaN
+             | FItv (lo, hi, _) -> FItv (lo, hi, true))
+          | FItv (lo1, hi1, n1) ->
+            (match v with
+             | FNaN -> FItv (lo1, hi1, true)
+             | FItv (lo2, hi2, n2) ->
+               FItv ((flt_min prec emax lo1 lo2), (flt_max prec emax hi1 hi2),
+                 ((||) n1 n2))))
+     | None -> a)
+  | None -> b
+
+(** val join_all :
+    Zarith_shim.z -> Zarith_shim.z -> fval option list -> fval option **)
+
+let rec join_all prec emax = function
+| [] -> None
+| o :: r -> join_opt prec emax o (join_all prec emax r)
+
+(** val split_by_sign :
+    Zarith_shim.z -> Zarith_shim.z -> flt -> flt -> (flt * flt)
+    option * (flt * flt) option **)
+
+let split_by_sign prec emax b e =
+  if flt_leb prec emax e (flt_neg_zero prec emax)
+  then ((Some (b, e)), None)
+  else if flt_leb prec emax (flt_pos_zero prec emax) b
+       then (None, (Some (b, e)))
+       else ((Some (b, (flt_neg_zero prec emax))), (Some
+              ((flt_pos_zero prec emax), e)))
+
+(** val pow_pos_x :
+    Zarith_shim.z -> Zarith_shim.z -> bin_fn -> flt -> flt -> flt -> flt ->
+    fval **)
+
+let pow_pos_x prec emax pw bx ex yb ye =
+  let (mn, mx) = extrema prec emax pw bx ex yb ye in
+  mk_itv prec emax false mn mx
+
+(** val pow_neg_main :
+    Zarith_shim.z -> Zarith_shim.z -> bin_fn -> flt -> flt -> flt -> flt ->
+    fval option **)
+
+let pow_neg_main prec emax pw bx ex yb ye =
+  let sp = split_by_parity prec emax yb ye in
+  (match fst sp with
+   | Some p ->
+     let (l1, h1) = p in
+     (match snd sp with
+      | Some p0 ->
+        let (l2, h2) = p0 in
+        let p1 = ((fst (extrema prec emax pw bx ex l2 h2)),
+          (snd (extrema prec emax pw bx ex l1 h1)))
+        in
+        let (mn, mx) = p1 in
+        if flt_leb prec emax mn mx
+        then Some (mk_itv prec emax false mn mx)
+        else None
+      | None ->
+        let p0 = extrema prec emax pw bx ex l1 h1 in
+        let (mn, mx) = p0 in
+        if flt_leb prec emax mn mx
+        then Some (mk_itv prec emax false mn mx)
+        else None)
+   | None ->
+     (match snd sp with
+      | Some p ->
+        let (l, h) = p in
+        let p0 = extrema prec emax pw bx ex l h in
+        let (mn, mx) = p0 in
+        if flt_leb prec emax mn mx
+        then Some (mk_itv prec emax false mn mx)
+        else None
+      | None -> None))
+
+(** val pow_neg_x :
+    Zarith_shim.z -> Zarith_shim.z -> bin_fn -> flt -> flt -> flt -> flt ->
+    fval option **)
+
+let pow_neg_x prec emax pw bx ex yb ye =
+  let nonint = contains_finite_nonint prec emax yb ye in
+  let nan =
+    (&&)
+      ((&&) (flt_ltb prec emax (flt_neg_inf prec emax) ex)
+        (flt_ltb prec emax bx (flt_neg_zero prec emax)))
+      nonint
+  in
+  let neg_nonint = (&&) nonint (flt_ltb prec emax yb (flt_neg_zero prec emax))
+  in
+  let pos_nonint = (&&) nonint (flt_ltb prec emax (flt_pos_zero prec emax) ye)
+  in
+  let ninf = flt_eqb prec emax bx (flt_neg_inf prec emax) in
+  let zx = flt_eqb prec emax ex (flt_neg_zero prec emax) in
+  join_all prec emax
+    ((pow_neg_main prec emax pw bx ex yb ye) :: ((if nan
+                                                  then Some FNaN
+                                                  else None) :: ((if 
+                                                                    (&&) ninf
+                                                                    neg_nonint
+                                                                  then 
+                                                                    Some
+                                                                    (
+                                                                    let x =
+                                                                    flt_pos_zero
+                                                                    prec emax
+                                                                    in
+                                                                    if 
+                                                                    (fun _ _ -> Float_shim.f_is_nan)
+                                                                    prec emax
+                                                                    x
+                                                                    then FNaN
+                                                                    else 
+                                                                    FItv (x,
+                                                                    x, false))
+                                                                  else None) :: ((
+    if (&&) ninf pos_nonint
+    then Some
+           (let x = flt_pos_inf prec emax in
+            if (fun _ _ -> Float_shim.f_is_nan) prec emax x
+            then FNaN
+            else FItv (x, x, false))
+    else None) :: ((if (&&) zx neg_nonint
+                    then Some
+                           (let x = flt_pos_inf prec emax in
+                            if (fun _ _ -> Float_shim.f_is_nan) prec emax x
+                            then FNaN
+                            else FItv (x, x, false))
+                    else None) :: ((if (&&) zx pos_nonint
+                                    then Some
+                                           (let x = flt_pos_zero prec emax in
+                                            if (fun _ _ -> Float_shim.f_is_nan)
+                                                 prec emax x
+                                            then FNaN
+                                            else FItv (x, x, false))
+                                    else None) :: []))))))
+
+(** val pow_itv :
+    Zarith_shim.z -> Zarith_shim.z -> bin_fn -> bool -> flt -> flt -> flt ->
+    flt -> fval **)
+
+let pow_itv prec emax pw nan bx ex yb ye =
+  let (neg, pos) = split_by_sign prec emax bx ex in
+  let pos_r =
+    match pos with
+    | Some p -> let (b, e) = p in Some (pow_pos_x prec emax pw b e yb ye)
+    | None -> None
+  in
+  let neg_r =
+    match neg with
+    | Some p -> let (b, e) = p in pow_neg_x prec emax pw b e yb ye
+    | None -> None
+  in
+  let nan_r = if nan then Some FNaN else None in
+  (match join_all prec emax (pos_r :: (neg_r :: (nan_r :: []))) with
+   | Some v -> v
+   | None -> FItv ((flt_neg_inf prec emax), (flt_pos_inf prec emax), true))
+
+(** val pow_shape :
+    Zarith_shim.z -> Zarith_shim.z -> bin_fn -> fval -> fval -> fval **)
+
+let pow_shape prec emax pw x y =
+  if (||) (is_one prec emax x) (is_a_zero prec emax y)
+  then one_v prec emax
+  else (match x with
+        | FNaN -> FNaN
+        | FItv (b1, e1, n1) ->
+          (match y with
+           | FNaN -> FNaN
+           | FItv (b2, e2, n2) ->
+             pow_itv prec emax pw ((||) n1 n2) b1 e1 b2 e2))
+
+(** val add_one : Zarith_shim.z -> Zarith_shim.z -> bool -> fval -> fval **)
+
+let add_one prec emax c r =
+  if c
+  then (match r with
+        | FNaN ->
+          (match one_v prec emax with
+           | FNaN -> FNaN
+           | FItv (lo, hi, _) -> FItv (lo, hi, true))
+        | FItv (lo1, hi1, n1) ->
+          (match one_v prec emax with
+           | FNaN -> FItv (lo1, hi1, true)
+           | FItv (lo2, hi2, n2) ->
+             FItv ((flt_min prec emax lo1 lo2), (flt_max prec emax hi1 hi2),
+               ((||) n1 n2))))
+  else r
+
+(** val pow :
+    Zarith_shim.z -> Zarith_shim.z -> bin_fn -> fval -> fval -> fval **)
+
+let pow prec emax pw x y =
+  let r = pow_shape prec emax pw x y in
+  let r0 =
+    add_one prec emax
+      ((&&) (match x with
+             | FNaN -> true
+             | FItv (_, _, has_nan) -> has_nan)
+        ((||)
+          (match y with
+           | FNaN -> false
+           | FItv (lo, hi, _) ->
+             (&&) (flt_leb prec emax lo (flt_neg_zero prec emax))
+               (flt_leb prec emax (flt_neg_zero prec emax) hi))
+          (match y with
+           | FNaN -> false
+           | FItv (lo, hi, _) ->
+             (&&) (flt_leb prec emax lo (flt_pos_zero prec emax))
+               (flt_leb prec emax (flt_pos_zero prec emax) hi))))
+      r
+  in
+  add_one prec emax
+    ((&&) (match y with
+           | FNaN -> true
+           | FItv (_, _, has_nan) -> has_nan)
+      (contains_one prec emax x))
+    r0
 
 type itv = { min : Zarith_shim.z option; max : Zarith_shim.z option;
              rem : Zarith_shim.z; modu : Zarith_shim.z }
@@ -965,15 +1257,15 @@ type fv = fval
 
 let pi_up p =
   Float_shim.f_div (prec_of p) (emax_of p) Float_shim.NE
-    (Float_shim.f_of_Z (prec_of p) (emax_of p) Float_shim.NE
-      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
-      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+    (Float_shim.f_of_Z (prec_of p) (emax_of p) Float_shim.NE (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
       (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
-      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
-      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
-      (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
-      (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p
-      (Zarith_shim.z_2p1 Zarith_shim.z_one))))))))))))))))))))))))
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p1
+      Zarith_shim.z_one))))))))))))))))))))))))
     (Float_shim.f_of_Z (prec_of p) (emax_of p) Float_shim.NE (Zarith_shim.z_2p
       (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
       (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
@@ -981,6 +1273,28 @@ let pi_up p =
       (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
       (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
       (Zarith_shim.z_2p Zarith_shim.z_one)))))))))))))))))))))))
+
+(** val cos_sin_sec : fprec -> fl **)
+
+let cos_sin_sec p =
+  Float_shim.f_div (prec_of p) (emax_of p) Float_shim.NE
+    (Float_shim.f_of_Z (prec_of p) (emax_of p) Float_shim.NE (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p1
+      Zarith_shim.z_one))))))))))))))))))))))))
+    (Float_shim.f_of_Z (prec_of p) (emax_of p) Float_shim.NE (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      Zarith_shim.z_one)))))))))))))))))))))))))
 
 (** val api_exp : fprec -> (fl -> fl) -> fv -> fv **)
 
@@ -1015,12 +1329,12 @@ let api_acos p f v =
 (** val api_cos : fprec -> (fl -> fl) -> fv -> fv **)
 
 let api_cos p f v =
-  cos_sin (prec_of p) (emax_of p) f v
+  cos_sin (prec_of p) (emax_of p) (cos_sin_sec p) f v
 
 (** val api_sin : fprec -> (fl -> fl) -> fv -> fv **)
 
 let api_sin p f v =
-  cos_sin (prec_of p) (emax_of p) f v
+  cos_sin (prec_of p) (emax_of p) (cos_sin_sec p) f v
 
 (** val api_pow : fprec -> (fl -> fl -> fl) -> fv -> fv -> fv **)
 
