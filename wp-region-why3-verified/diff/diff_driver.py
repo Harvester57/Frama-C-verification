@@ -272,12 +272,14 @@ INPROCESS_DEFECTS = {
     "bug_alias_struct_copy": [("bug_alias_a5.c", "s1.f", "r"), ("bug_alias_a5b.c", "s1.f", "r")],
     "bug_alias_union_fields": [("bug_alias_a6.c", "u.p", "r")],
     "bug_alias_global_summary": [("bug_alias_a7.c", "p", "q")],
+    "bug_alias_loop_fixpoint": [("bug_alias_a8.c", "pa", "pb")],
     "bug_alias_first_member_cast": [("bug_alias_a10.c", "pi->g", "r")],
 }
 INPROCESS_CONTROLS = [
     ("ctl_alias_a5.c", "s1.f", "r"),
     ("ctl_alias_a6.c", "u.p", "r"),
     ("ctl_alias_a7.c", "p", "q"),
+    ("ctl_alias_a8.c", "pa", "pb"),
     ("ctl_alias_a10.c", "pi->g", "r"),
 ]
 
@@ -358,10 +360,10 @@ def run(a: argparse.Namespace) -> None:
         not pe["failures"]
         and pe["oracle_lines"] == oracle_lines
         and pe["oracle_disagreements"] == 0
-        and pe["mutants_caught"] == pe["mutants_total"] >= 6
+        and pe["mutants_caught"] == pe["mutants_total"] >= 14
         and all(pe["witnesses"].values())
-        and pe["api_ops_exercised"] == pe["api_ops_total"] == 36
-        and all(st["checks"] > 0 for st in pe["sweeps"].values())
+        and pe["api_ops_exercised"] == pe["api_ops_total"] == 55
+        and all(st["checks"] > 0 and st["applied"] > 0 for st in pe["sweeps"].values())
         and all(st["refuted"] == 0 for n, st in pe["sweeps"].items() if not n.endswith("_upstream"))
         and all(st["refuted"] > 0 for n, st in pe["sweeps"].items() if n.endswith("_upstream"))
     )

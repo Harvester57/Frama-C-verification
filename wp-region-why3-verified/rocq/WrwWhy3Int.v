@@ -40,7 +40,6 @@ Definition to_sintw (w x : Z) : Z := (x + max_sint w) mod max_uint w - max_sint 
 
 Definition two_power_abs (n : Z) : Z := 2 ^ Z.abs n.
 Definition is_uint (n x : Z) : Prop := 0 <= x < two_power_abs n.
-Definition is_sint (n x : Z) : Prop := - two_power_abs n <= x < two_power_abs n.
 Definition to_uint (n x : Z) : Z := x mod two_power_abs n.
 
 Lemma max_uint_split : forall w, 0 < w -> max_uint w = 2 * max_sint w.

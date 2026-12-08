@@ -49,6 +49,10 @@ Print Assumptions WrwWhy3Mem.memcpy_fixed_spec.
 Print Assumptions WrwWhy3Mem.memcpy_fixed_copy_sep.
 Print Assumptions WrwWhy3Coll.vlist_axioms_model.
 Print Assumptions WrwWhy3Coll.vset_range_closed.
+Print Assumptions WrwWhy3Coll.vset_ranges_spec.
+Print Assumptions WrwWhy3Coll.vset_range_disjoint_iff.
+Print Assumptions WrwWhy3Coll.sequence_lemmas.
+Print Assumptions WrwWhy3Coll.sequence_equal_spec.
 Print Assumptions WrwWhy3Coll.cmath_explog_model.
 Print Assumptions WrwPointsTo.checkb_spec.
 Print Assumptions WrwPointsTo.exec_stmt_sound.
@@ -60,7 +64,20 @@ Print Assumptions WrwRegion.included_fixed_spec.
 Print Assumptions WrwRegion.separated_fixed_sound.
 Print Assumptions WrwRegion.region_fixed_sound.
 Print Assumptions WrwRegion.region_fixed_sound_cell.
+Print Assumptions WrwRegion.contract_fixed_sound.
+Print Assumptions WrwRegion.memval_range_fixed_disjoint_iff.
+Print Assumptions WrwRegion.memval_init_fixed_spec.
+Print Assumptions WrwRegion.memval_valid_base_fixed_spec.
+Print Assumptions WrwRegion.region_node_fixed_spec.
+Print Assumptions WrwRegion.obj_of_path_fixed_spec.
 Print Assumptions WrwAlias.alias_fixed_sound.
+Print Assumptions WrwAlias.vertex_of_lval_fixed_spec.
+Print Assumptions WrwAlias.inst_fixed_on_spec.
+Print Assumptions WrwAlias.inst_fixed_preserves_alias.
+Print Assumptions WrwAlias.incl_fixed_spec.
+Print Assumptions WrwAlias.bind_targets_fixed_spec.
+Print Assumptions WrwAlias.fsucc_opt_fixed_spec.
+Print Assumptions WrwAlias.lhost_mem_fixed_spec.
 Print Assumptions NegativeWitnesses.fixed_membytes_memcpy_length_satisfies_spec.
 Print Assumptions NegativeWitnesses.refute_buggy_membytes_memcpy_length.
 Print Assumptions NegativeWitnesses.refute_buggy_membytes_memcpy_length_copy_sep.
@@ -81,12 +98,24 @@ Print Assumptions NegativeWitnesses.fixed_wp_from_nothing_satisfies_spec.
 Print Assumptions NegativeWitnesses.refute_buggy_wp_from_nothing.
 Print Assumptions NegativeWitnesses.fixed_memval_may_must_satisfies_spec.
 Print Assumptions NegativeWitnesses.refute_buggy_memval_may_must.
+Print Assumptions NegativeWitnesses.refute_buggy_memval_may_must_range_offbyone.
+Print Assumptions NegativeWitnesses.fixed_memval_may_must_range_offbyone_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_memval_may_must_initialized.
+Print Assumptions NegativeWitnesses.fixed_memval_may_must_initialized_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_memval_may_must_invalid_base.
+Print Assumptions NegativeWitnesses.fixed_memval_may_must_invalid_base_satisfies_spec.
 Print Assumptions NegativeWitnesses.fixed_region_crashes_satisfies_spec.
 Print Assumptions NegativeWitnesses.refute_buggy_region_crashes.
+Print Assumptions NegativeWitnesses.refute_buggy_region_crashes_fam.
+Print Assumptions NegativeWitnesses.refute_buggy_region_crashes_incomplete_array.
 Print Assumptions NegativeWitnesses.fixed_zeroalias_array_crash_satisfies_spec.
 Print Assumptions NegativeWitnesses.refute_buggy_zeroalias_array_crash.
 Print Assumptions NegativeWitnesses.fixed_alias_crashes_satisfies_spec.
 Print Assumptions NegativeWitnesses.refute_buggy_alias_crashes.
+Print Assumptions NegativeWitnesses.fixed_alias_crashes_fsucc_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_alias_crashes_fsucc.
+Print Assumptions NegativeWitnesses.fixed_alias_crashes_const_addr_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_alias_crashes_const_addr.
 Print Assumptions NegativeWitnesses.fixed_alias_union_fields_satisfies_spec.
 Print Assumptions NegativeWitnesses.refute_buggy_alias_union_fields.
 Print Assumptions NegativeWitnesses.fixed_alias_first_member_cast_satisfies_spec.
@@ -101,21 +130,39 @@ Print Assumptions NegativeWitnesses.refute_buggy_addr_int_pigeonhole.
 Print Assumptions NegativeWitnesses.fixed_addr_int_pigeonhole_satisfies_spec.
 Print Assumptions NegativeWitnesses.companion_literals_signed_char_read.
 Print Assumptions WrwApi.api_may_alias_sound.
+Print Assumptions WrwApi.api_region_may_alias_sound.
+Print Assumptions WrwApi.api_contract_may_alias_sound.
 Print Assumptions WrwApi.api_region_separated_sound.
 Print Assumptions WrwApi.api_memcpy_read_spec.
 Print Assumptions WrwApi.api_codec_spec.
+Print Assumptions WrwApi.api_alias_lval_vertex_sound.
+Print Assumptions WrwApi.api_alias_inst_summary_sound.
+Print Assumptions WrwApi.api_alias_incl_sound.
 Print Assumptions WrwCompCertBridge.bridge_cdiv.
+Print Assumptions WrwCompCertBridge.bridge_cdiv_signed.
+Print Assumptions WrwCompCertBridge.bridge_cdiv64.
 Print Assumptions WrwCompCertBridge.bridge_to_uint32.
 Print Assumptions WrwCompCertBridge.bridge_to_sint32.
+Print Assumptions WrwCompCertBridge.bridge_to_uint64.
+Print Assumptions WrwCompCertBridge.bridge_to_sint64.
 Print Assumptions WrwCompCertBridge.bridge_shl.
 Print Assumptions WrwCompCertBridge.bridge_shru.
+Print Assumptions WrwCompCertBridge.bridge_shl64.
+Print Assumptions WrwCompCertBridge.bridge_shru64.
+Print Assumptions WrwCompCertBridge.bridge_bitwise_32.
 Print Assumptions WrwCompCertBridge.bridge_decode_le.
 Print Assumptions WrwCompCertBridge.bridge_decode_be.
 Print Assumptions WrwCompCertBridge.bridge_encode_le.
+Print Assumptions WrwCompCertBridge.bridge_encode_be.
 Print Assumptions WrwCompCertBridge.bridge_separated_store.
+Print Assumptions WrwCompCertBridge.bridge_valid_rw_perm.
+Print Assumptions WrwCompCertBridge.bridge_pointsto_separation_store.
+Print Assumptions WrwCompCertBridge.bridge_region_separation_store.
+Print Assumptions WrwCompCertBridge.bridge_alias_sound_compcert.
 (* AUDIT_END *)
 
 Extraction Language OCaml.
+Set Extraction Output Directory ".".
 Extraction Blacklist Z Zarith_shim Float_shim Int32 Int64.
 
 Extract Inductive positive => "Zarith_shim.z"
@@ -258,7 +305,7 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shift
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
 Extract Inlined Constant Init.Nat.add => "(+)".
 
-(* WP_REGION_WHY3_CORE: 36 operations. *)
+(* WP_REGION_WHY3_CORE: 55 operations (37 verified + 18 _upstream). *)
 Extraction "wp_region_why3_core_rocq.ml"
   api_to_uint
   api_to_sint
@@ -274,6 +321,11 @@ Extraction "wp_region_why3_core_rocq.ml"
   api_separated
   api_included
   api_sep_memval_upstream
+  api_sep_memval_range_upstream
+  api_memval_init
+  api_memval_init_upstream
+  api_memval_valid_base
+  api_memval_valid_base_upstream
   api_valid_rw
   api_decode
   api_encode
@@ -289,10 +341,24 @@ Extraction "wp_region_why3_core_rocq.ml"
   api_exec_target
   api_may_alias
   api_may_alias_upstream
+  api_region_may_alias
+  api_region_may_alias_upstream
+  api_contract_may_alias
+  api_contract_may_alias_upstream
   api_check
+  api_alias_lval_vertex
+  api_alias_lval_vertex_upstream
+  api_alias_inst_summary
+  api_alias_inst_summary_upstream
+  api_alias_incl
+  api_alias_incl_upstream
   api_region_node
   api_region_node_upstream
   api_obj_path
   api_obj_path_upstream
   api_bind_targets
-  api_bind_targets_upstream.
+  api_bind_targets_upstream
+  api_alias_fsucc
+  api_alias_fsucc_upstream
+  api_alias_lhost_mem
+  api_alias_lhost_mem_upstream.

@@ -14,7 +14,7 @@ module W = Wp_region_why3_core_rocq
 
 let rec has_rt = function W.ERoundTrip _ -> true | _ -> false
 let no_copy = function W.SCopy _ -> false | _ -> true
-let no_rt = function W.SAssign (_, e) | W.SStore (_, e) -> not (has_rt e) | W.SCopy _ -> true
+let no_rt = function W.SAssign (_, e) | W.SStore (_, e) -> not (has_rt e) | W.SCopy _ | W.SByteCopy _ -> true
 let jb = function Some true -> "true" | Some false -> "false" | None -> "null"
 let quote s = "\"" ^ s ^ "\""
 

@@ -114,7 +114,7 @@
     {
       "id": "bug_memval_may_must",
       "github_issue": 289,
-      "summary": "-wp-model eva (MemVal) answers may-facts as must-facts: !\\separated, \\initialized, \\valid_read proved",
+      "summary": "-wp-model eva (MemVal.ml): separated uses && (:637) and inclusive [a,a+n] (:621), initialized=p_true (:641), Base.Invalid->{0} (:540)",
       "reproducers": [
         {"cmd": ["frama-c", "bug_eva_separated.c", "-eva", "-then", "@WP20", "-wp-model", "eva", "-then", "-report"],
          "checks": [{"kind": "exit", "expect": 0}, {"kind": "status", "prop": "Assertion 'A'", "expect": "Valid"}]},

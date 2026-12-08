@@ -39,14 +39,14 @@
       "model_matches_c": 40,
       "model_check_ok": 40,
       "model_undecided": 0,
-      "model_not_aliased_unequal": 86,
+      "model_not_aliased_unequal": 104,
       "soundness_disagreements": 0,
-      "upstream_model_misses": 111,
+      "upstream_model_misses": 99,
       "live_ran": 40,
-      "live_misses": 78,
+      "live_misses": 82,
       "live_misses_by_construct": {
-        "struct_copy": 23,
-        "round_trip": 52,
+        "struct_copy": 20,
+        "round_trip": 59,
         "struct_copy_and_round_trip": 3,
         "other": 0
       }
@@ -59,18 +59,20 @@
       "programs_ran": 40,
       "cli_vs_inprocess_disagreements": 0,
       "are_aliased_vs_sets_disagreements": 0,
-      "inprocess_misses_of_runtime_aliases": 78,
+      "inprocess_misses_of_runtime_aliases": 82,
       "model_soundness_disagreements": 0,
       "defects_reproduced_in_process": {
         "bug_alias_struct_copy": true,
         "bug_alias_union_fields": true,
         "bug_alias_global_summary": true,
+        "bug_alias_loop_fixpoint": true,
         "bug_alias_first_member_cast": true
       },
       "controls_ok_in_process": {
         "ctl_alias_a5.c": true,
         "ctl_alias_a6.c": true,
         "ctl_alias_a7.c": true,
+        "ctl_alias_a8.c": true,
         "ctl_alias_a10.c": true
       }
     },
@@ -101,22 +103,22 @@
       "witness_encodings": {
         "bug_membytes_memcpy_length": "api_memcpy_read vs api_memcpy_read_upstream",
         "bug_region_field_included": "api_region_separated vs api_region_separated_upstream on g_field",
-        "bug_region_formals_separated": "api_may_alias with entry bindings vs body only (bindings dropped)",
-        "bug_region_global_init": "api_may_alias with the global initializer vs without",
-        "bug_region_uintptr_roundtrip": "api_may_alias vs api_may_alias_upstream (round trip dropped)",
-        "bug_region_bytecopy_pointer": "api_may_alias vs api_may_alias_upstream (aggregate copy dropped)",
-        "bug_wp_from_nothing": "api_may_alias with abs_fixed vs abs_upstream (empty call abstraction)",
-        "bug_memval_may_must": "api_separated vs api_sep_memval_upstream",
-        "bug_region_crashes": "api_region_node vs api_region_node_upstream",
+        "bug_region_formals_separated": "api_region_may_alias vs api_region_may_alias_upstream (formal bindings)",
+        "bug_region_global_init": "api_region_may_alias vs api_region_may_alias_upstream (global initializer)",
+        "bug_region_uintptr_roundtrip": "api_region_may_alias vs api_region_may_alias_upstream (round trip)",
+        "bug_region_bytecopy_pointer": "api_region_may_alias vs api_region_may_alias_upstream (SByteCopy)",
+        "bug_wp_from_nothing": "api_contract_may_alias vs api_contract_may_alias_upstream",
+        "bug_memval_may_must": "api_separated/memval_init/memval_valid_base vs api_sep_memval*_upstream/memval_init_upstream/memval_valid_base_upstream",
+        "bug_region_crashes": "api_region_node vs api_region_node_upstream (all 3 crash classes)",
         "bug_zeroalias_array_crash": "api_obj_path vs api_obj_path_upstream",
-        "bug_alias_crashes": "api_bind_targets vs api_bind_targets_upstream",
-        "bug_alias_struct_copy": "api_may_alias vs api_may_alias_upstream (struct copy dropped)",
-        "bug_alias_union_fields": "api_may_alias on byte cells vs field-path cells (vertex_upstream)",
-        "bug_alias_global_summary": "api_may_alias with the caller vertex of g vs a fresh summary vertex",
-        "bug_alias_loop_fixpoint": "transcribed incl_upstream / incl_fixed (no extracted counterpart)",
-        "bug_alias_first_member_cast": "api_may_alias on byte cells vs field-path cells (vertex_upstream), store through the cast pointer"
+        "bug_alias_crashes": "api_bind_targets/api_alias_fsucc/api_alias_lhost_mem vs _upstream counterparts (all 3 crash classes)",
+        "bug_alias_struct_copy": "api_may_alias vs api_may_alias_upstream (SCopy)",
+        "bug_alias_union_fields": "api_alias_lval_vertex vs api_alias_lval_vertex_upstream",
+        "bug_alias_global_summary": "api_alias_inst_summary vs api_alias_inst_summary_upstream",
+        "bug_alias_loop_fixpoint": "api_alias_incl vs api_alias_incl_upstream",
+        "bug_alias_first_member_cast": "api_alias_lval_vertex vs api_alias_lval_vertex_upstream (first-member cast)"
       },
-      "sweep_checks": 67446,
+      "sweep_checks": 79226,
       "sweeps": {
         "region_included": {
           "checks": 11806,
@@ -164,7 +166,31 @@
           "checks": 2561,
           "applied": 2561,
           "skipped": 0,
-          "refuted": 39
+          "refuted": 18
+        },
+        "region_may_alias": {
+          "checks": 2620,
+          "applied": 2620,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "region_may_alias_upstream": {
+          "checks": 2620,
+          "applied": 2620,
+          "skipped": 0,
+          "refuted": 88
+        },
+        "contract_may_alias": {
+          "checks": 250,
+          "applied": 250,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "contract_may_alias_upstream": {
+          "checks": 250,
+          "applied": 250,
+          "skipped": 0,
+          "refuted": 250
         },
         "check": {
           "checks": 300,
@@ -190,6 +216,36 @@
           "skipped": 244,
           "refuted": 78
         },
+        "sep_memval_range_upstream": {
+          "checks": 400,
+          "applied": 156,
+          "skipped": 244,
+          "refuted": 11
+        },
+        "memval_init": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "memval_init_upstream": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 355
+        },
+        "memval_valid_base": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "memval_valid_base_upstream": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 3
+        },
         "valid_rw": {
           "checks": 400,
           "applied": 400,
@@ -214,6 +270,42 @@
           "skipped": 0,
           "refuted": 0
         },
+        "alias_lval_vertex": {
+          "checks": 420,
+          "applied": 420,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "alias_lval_vertex_upstream": {
+          "checks": 420,
+          "applied": 420,
+          "skipped": 0,
+          "refuted": 240
+        },
+        "alias_inst_summary": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "alias_inst_summary_upstream": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 400
+        },
+        "alias_incl": {
+          "checks": 400,
+          "applied": 138,
+          "skipped": 262,
+          "refuted": 0
+        },
+        "alias_incl_upstream": {
+          "checks": 400,
+          "applied": 235,
+          "skipped": 165,
+          "refuted": 97
+        },
         "region_node": {
           "checks": 400,
           "applied": 400,
@@ -224,7 +316,7 @@
           "checks": 400,
           "applied": 400,
           "skipped": 0,
-          "refuted": 230
+          "refuted": 238
         },
         "obj_path": {
           "checks": 400,
@@ -249,6 +341,30 @@
           "applied": 400,
           "skipped": 0,
           "refuted": 277
+        },
+        "alias_fsucc": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "alias_fsucc_upstream": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 315
+        },
+        "alias_lhost_mem": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "alias_lhost_mem_upstream": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 127
         }
       },
       "mutants": {
@@ -260,10 +376,15 @@
         "round_trip_dropped": true,
         "struct_copy_dropped": true,
         "codec_byte_order": true,
-        "cdiv_floor_rounding": true
+        "cdiv_floor_rounding": true,
+        "alias_loop_depth_capped": true,
+        "alias_lval_const_collapse": true,
+        "alias_summary_drops_global": true,
+        "memval_init_const_true": true,
+        "memval_invalid_base_nonempty": true
       },
-      "mutants_caught": 9,
-      "mutants_total": 9,
+      "mutants_caught": 14,
+      "mutants_total": 14,
       "api_calls": {
         "api_to_uint": 6740,
         "api_to_sint": 2216,
@@ -276,9 +397,14 @@
         "api_lsl": 3546,
         "api_lsr": 3546,
         "api_bit_test": 3117,
-        "api_separated": 10001,
+        "api_separated": 10002,
         "api_included": 10000,
         "api_sep_memval_upstream": 157,
+        "api_sep_memval_range_upstream": 157,
+        "api_memval_init": 401,
+        "api_memval_init_upstream": 401,
+        "api_memval_valid_base": 401,
+        "api_memval_valid_base_upstream": 401,
         "api_valid_rw": 3073,
         "api_decode": 556,
         "api_encode": 556,
@@ -291,19 +417,33 @@
         "api_region_included_upstream": 11807,
         "api_region_separated": 11807,
         "api_region_separated_upstream": 11807,
-        "api_exec_target": 20506,
-        "api_may_alias": 2576,
-        "api_may_alias_upstream": 2564,
+        "api_exec_target": 31980,
+        "api_may_alias": 2562,
+        "api_may_alias_upstream": 2562,
+        "api_region_may_alias": 2624,
+        "api_region_may_alias_upstream": 2624,
+        "api_contract_may_alias": 251,
+        "api_contract_may_alias_upstream": 251,
         "api_check": 300,
+        "api_alias_lval_vertex": 846,
+        "api_alias_lval_vertex_upstream": 844,
+        "api_alias_inst_summary": 401,
+        "api_alias_inst_summary_upstream": 401,
+        "api_alias_incl": 401,
+        "api_alias_incl_upstream": 401,
         "api_region_node": 403,
         "api_region_node_upstream": 403,
         "api_obj_path": 401,
         "api_obj_path_upstream": 401,
         "api_bind_targets": 401,
-        "api_bind_targets_upstream": 401
+        "api_bind_targets_upstream": 401,
+        "api_alias_fsucc": 401,
+        "api_alias_fsucc_upstream": 401,
+        "api_alias_lhost_mem": 401,
+        "api_alias_lhost_mem_upstream": 401
       },
-      "api_ops_exercised": 36,
-      "api_ops_total": 36,
+      "api_ops_exercised": 55,
+      "api_ops_total": 55,
       "failures": []
     }
   },
@@ -1179,10 +1319,10 @@
     "seeded_runs": 40,
     "seeded_pairs": 400,
     "seeded_soundness_disagreements": 0,
-    "live_alias_misses": 78,
+    "live_alias_misses": 82,
     "live_probe_programs": 40,
-    "extracted_checks": 67446,
-    "mutants_caught": 9,
-    "api_ops_exercised": 36
+    "extracted_checks": 79226,
+    "mutants_caught": 14,
+    "api_ops_exercised": 55
   }
 }

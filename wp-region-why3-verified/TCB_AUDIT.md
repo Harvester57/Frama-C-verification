@@ -15,27 +15,29 @@ rely on and what they do not cover.
   imports `compcert.lib.{Integers,Coqlib}` and
   `compcert.common.{AST,Values,Memdata,Memory}` directly; there is no
   CompCert mirror. `Archi.big_endian` is the x86_64 constant `false`.
+  It bridges `WrwWhy3Int`, `WrwWhy3Mem`, `WrwPointsTo`, `WrwRegion`,
+  `WrwAlias`, and `WrwApi` to upstream CompCert semantics (21 theorems).
 - `zarith_shim.ml` is byte-identical to
   [../fval-verified/rocq/zarith_shim.ml](../fval-verified/rocq/zarith_shim.ml)
   (checked by gate 1 of [rocq/verify.sh](./rocq/verify.sh)).
 
 ## 2. Axiom Audit
 
-Gate 3 runs `Print Assumptions` on every `Theorem` of every file (101
-theorems). The only axioms that may appear are the four Stdlib.Reals
-axioms (`ClassicalDedekindReals.sig_not_dec`,
+Gate 3 runs `Print Assumptions` on every `Theorem` and `Corollary` of
+every file (147 theorems). The only axioms that may appear are the four
+Stdlib.Reals axioms (`ClassicalDedekindReals.sig_not_dec`,
 `ClassicalDedekindReals.sig_forall_dec`,
 `FunctionalExtensionality.functional_extensionality_dep`,
 `Classical_Prop.classic`). Gate 3 sorts the theorems into three classes:
-`closed` (no axiom; 99 theorems), `reals` (the four axioms only;
-`WrwWhy3Coll.cmath_explog_model`, which uses `Rexp` / `ln` / `Rpower`,
-and `WrwCompCertBridge.bridge_separated_store`, which reaches them
-through CompCert's `Memory` lemmas) and `reals_compcert` (the four
-axioms plus the CompCert parameters `Events.external_functions_sem` /
-`Events.inline_assembly_sem`; no theorem falls in it). The other eight
-bridge theorems are closed.
-No custom axiom, no `Admitted`, no top-level `Variable` / `Hypothesis`
-(three `Section` variables are discharged at `End`).
+`closed` (no axiom; 142 theorems), `reals` (the four axioms only; 5
+theorems: `WrwWhy3Coll.cmath_explog_model`, which uses `Rexp` / `ln` /
+`Rpower`, and the four CompCert `Memory.load_store_other` bridge theorems
+`WrwCompCertBridge.{bridge_separated_store,bridge_pointsto_separation_store,bridge_region_separation_store,bridge_alias_sound_compcert}`),
+and `reals_compcert` (the four axioms plus the CompCert parameters
+`Events.external_functions_sem` / `Events.inline_assembly_sem`; 0
+theorems). The other 17 CompCert bridge theorems are closed.
+No custom axiom, no `Admitted`, no `admit`, no top-level `Variable` /
+`Hypothesis` (four `Section` variables are discharged at `End`).
 
 ## 3. Scope and Modeling Caveats
 
@@ -43,14 +45,16 @@ Why3 theories
 ([rocq/axiom_coverage.json](./rocq/axiom_coverage.json)):
 
 - All 149 `axiom` declarations of the 11 audited theories (`cbits` 122
-  including the three `clone algebra.AC ... axiom .` lines, `cmath` 12,
-  `memaddr` 8, `vlist` 7; `cint`, `cdiv`, `memory`, `sequence`, `vset`,
-  `membytes_le`, `membytes_be` declare none) are proved in one standard
-  model, so no proof of `False` can come from the axioms alone. The
-  width-indexed `cbits` families are proved for an arbitrary width; the
-  8/16/32/64 instances are specializations.
+  including the three `clone algebra.AC ... axiom .` lines, `cmath` 12
+  including the duplicate `exp_positive`/`exp_pos`, `memaddr` 8, `vlist`
+  7; `cint`, `cdiv`, `memory`, `sequence`, `vset`, `membytes_le`,
+  `membytes_be` declare none) are proved in one standard model, so no
+  proof of `False` can come from the axioms alone. The width-indexed
+  `cbits` families are proved for an arbitrary width; the 8/16/32/64
+  instances are specializations.
 - Lemmas proved by Why3 (a `proof.json` entry) are trusted to Why3; the
-  `cdiv`, `memaddr` and `memory` lemmas are also re-proved in Rocq.
+  `cdiv`, `memaddr`, `memory`, `vset`, and `sequence` lemmas are also
+  re-proved in Rocq.
   Lemmas without a stored proof are assumed by WP like axioms. Of those,
   `memaddr.valid_pointers_are_statically_allocated` holds in the model;
   the `membytes` `*_copy_sep` framing lemmas are false for the shipped
@@ -72,26 +76,42 @@ Region, WP memory models and Alias:
 - The points-to core ([rocq/WrwPointsTo.v](./rocq/WrwPointsTo.v)) is a
   flow-insensitive unification model over memory cells with a concrete
   store semantics. It covers address-of, reads, dereferences, stores
-  through pointers, integer round trips and aggregate copies. Branches
-  and loops are covered because the constraints are flow-insensitive
-  (soundness holds for every statement sequence); calls are modeled by
-  entry bindings (formals, initializers) and contract abstractions.
-- The solver ([`WrwPointsTo.solve`](./rocq/WrwPointsTo.v)) is not proved
-  complete: its result is returned only when the checker validates it
-  (`solve_sound`), otherwise the API answers `None`.
+  through pointers, integer round trips, aggregate copies (`SCopy`), and
+  byte-wise pointer copies (`SByteCopy`). Branches and loops are covered
+  because the constraints are flow-insensitive (soundness holds for
+  every statement sequence); calls are modeled by entry bindings
+  (formals, initializers) and contract abstractions.
+- The solver ([`WrwPointsTo.solve`](./rocq/WrwPointsTo.v)) chooses its
+  fresh-node base strictly above all cell identifiers in the program and
+  returns `Some s` only when `checkb` validates the solution
+  (`solve_sound`); otherwise it returns `None`. It is not proved complete.
 - The region sub-object graph model abstracts `Memory.included` /
   `separated` (parents and depths), not the full node layout
   (`Compound` ranges, gcd-sized cells, access flags).
+- For #289 (`MemVal.ml`, `-wp-model eva`), all four upstream defects are
+  modeled and refuted: `separated` using conjunction `&&` instead of
+  implication `->` (`MemVal.ml:637`), `range_to_base_offset` using
+  inclusive `[a, a + n]` instead of `[a, a + n - 1]` (`MemVal.ml:621`),
+  `initialized` hardcoded to `F.p_true` (`MemVal.ml:641`), and
+  `vset_from_validity` mapping `Base.Invalid` (NULL) to `Vset.singleton 0`
+  instead of `Vset.empty` (`MemVal.ml:540`). Note that `ctl_eva_initialized.c`
+  checks a true initialization assertion (which passes because the
+  upstream stub unconditionally returns `p_true`), while
+  `bug_eva_initialized.c` exhibits the unsound proof on an uninitialized
+  variable.
 - Crash defects (#290, #291, #292) are modeled as partial functions
-  (`option`); the theorems state totality of the fixed functions on the
-  inputs of the reproducers, not the absence of every exception of the
-  plugins.
+  (`option`) covering all three Region crash classes (`RIntToPtr`,
+  zero-length `RField`, `RIncompleteArray`), the ZeroAlias index-on-pointer
+  crash, and all three Alias crash classes (`bind_targets`, `fsucc_opt`
+  mixed pointer/field edges, and `lhost_mem` constant address). The
+  theorems state totality of the fixed functions on the modeled inputs,
+  not the absence of every exception of the plugins.
 - The live witness of #283 (write through `&s.a` separated from `s.a`)
   is attributed to `Memory.included` by source reading; the model proves
   the function-level defect.
 - #288 (`\from \nothing`) is also proved by the Typed model; the root
   cause in Typed is not isolated.
-- Alias also loses pointers that go through `uintptr_t` (52 of the 78
+- Alias also loses pointers that go through `uintptr_t` (59 of the 82
   live misses of the seeded campaign), but it prints
   `[alias:unsafe-cast] ... analysis may be unsound` for every such cast,
   so this documented limitation is not filed as a silent defect. The
@@ -102,15 +122,16 @@ Region, WP memory models and Alias:
 
 ## 4. Extraction and OCaml Runtime
 
-- `Extract.v` extracts 36 `api_*` operations (28 verified, 8
-  `_upstream` models) to `rocq/extracted/wp_region_why3_core_rocq.{ml,mli}`;
-  gate 4 checks that a fresh extraction is byte-identical and free of
-  `Obj.magic`, `assert false`, `==`, mutable state, `Rdefinitions` and
-  `Classical`.
+- `Extract.v` extracts 55 `api_*` operations (37 verified, 18 `_upstream`
+  models covering every live defect and sub-defect) to
+  `rocq/extracted/wp_region_why3_core_rocq.{ml,mli}`; gate 4 checks that
+  a fresh extraction is byte-identical and free of `Obj.magic`,
+  `assert false`, `==`, mutable state, `Rdefinitions` and `Classical`.
 - `Z` and `positive` are extracted to Zarith through the shim; `nat` to
   OCaml `int` (cells, nodes and fuel are small).
-- Gate 5 compiles the extraction and runs smoke checks of every defect
-  pair against both sides.
+- Gate 5 compiles the extraction and runs smoke checks of every one of
+  the 16 defect pairs (and all sub-defects) against both verified and
+  `_upstream` sides.
 
 ## 5. Differential Campaign Trust Assumptions
 

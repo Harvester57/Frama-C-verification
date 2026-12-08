@@ -18,6 +18,8 @@ module Nat :
   val eqb : int -> int -> bool
 
   val leb : int -> int -> bool
+
+  val max : int -> int -> int
  end
 
 module Pos :
@@ -66,6 +68,10 @@ module Z :
  sig
   val to_nat : Zarith_shim.z -> int
  end
+
+val map : ('a1 -> 'a2) -> 'a1 list -> 'a2 list
+
+val seq : int -> int -> int list
 
 val nth : int -> 'a1 list -> 'a1 -> 'a1
 
@@ -117,6 +123,8 @@ val includedb : addr -> Zarith_shim.z -> addr -> Zarith_shim.z -> bool
 
 val valid_rwb : malloc -> addr -> Zarith_shim.z -> bool
 
+val zz : Zarith_shim.z -> int
+
 val decode_le : Zarith_shim.z list -> Zarith_shim.z
 
 val encode_le : int -> Zarith_shim.z -> Zarith_shim.z list
@@ -146,6 +154,16 @@ val vrepeat : 'a1 list -> Zarith_shim.z -> 'a1 list
 
 val vnth : 'a1 -> 'a1 list -> Zarith_shim.z -> 'a1
 
+type vset =
+| VEmpty
+| VSingle of Zarith_shim.z
+| VRange of Zarith_shim.z * Zarith_shim.z
+| VRangeSup of Zarith_shim.z
+| VRangeInf of Zarith_shim.z
+| VAll
+| VUnion of vset * vset
+| VInter of vset * vset
+
 type cell = int
 
 type value =
@@ -163,6 +181,7 @@ type stmt =
 | SAssign of cell * pexp
 | SStore of cell * pexp
 | SCopy of cell list * cell list
+| SByteCopy of cell * cell
 
 type state = cell -> value
 
@@ -190,6 +209,12 @@ val sat_stmtb : sol -> stmt -> bool
 
 val checkb : sol -> stmt list -> bool
 
+val max_cell_exp : pexp -> int
+
+val max_cell_stmt : stmt -> int
+
+val max_cell_prog : stmt list -> int
+
 type ufs = { uf_rep : (node -> node); uf_pt : (node -> node option);
              uf_next : node }
 
@@ -199,7 +224,7 @@ val uf_union : int -> ufs -> node -> node -> ufs
 
 val uf_pointee : ufs -> node -> ufs * node
 
-val uf_enode : int -> ufs -> pexp -> ufs * node option
+val uf_enode : ufs -> pexp -> ufs * node option
 
 val uf_stmt : int -> ufs -> stmt -> ufs
 
@@ -224,22 +249,52 @@ val included_fixed : rgraph -> int -> int -> bool
 val separated_r :
   (rgraph -> int -> int -> bool) -> rgraph -> int -> int -> bool
 
-val may_alias : sol -> cell -> cell -> bool
+val drop_region_upstream : stmt list -> stmt list
 
-val st_zero : state
+val init_stmts : (cell * pexp) list -> stmt list
+
+val abs_upstream : cell -> cell list -> stmt list
+
+val abs_fixed : cell -> cell list -> stmt list
 
 val sep_memval_upstream :
   addr -> Zarith_shim.z -> addr -> Zarith_shim.z -> bool
+
+val sep_memval_range_upstream :
+  addr -> Zarith_shim.z -> addr -> Zarith_shim.z -> bool
+
+val memval_init_upstream :
+  (Zarith_shim.z * Zarith_shim.z) list -> addr -> bool
+
+val memval_init_fixed : (Zarith_shim.z * Zarith_shim.z) list -> addr -> bool
+
+type base_validity =
+| BEmpty
+| BInvalid
+| BKnown of Zarith_shim.z * Zarith_shim.z
+
+val vset_of_validity_upstream : base_validity -> vset
+
+val vset_of_validity_fixed : base_validity -> vset
+
+val valid_base_offset :
+  (base_validity -> vset) -> base_validity -> Zarith_shim.z -> Zarith_shim.z
+  -> bool
 
 type rinput =
 | RIntToPtr
 | RField of Zarith_shim.z * Zarith_shim.z
 | RIncompleteArray
-| RPlain
+| RPlain of Zarith_shim.z * Zarith_shim.z
 
-val region_node_upstream : rinput -> int option
+type rlayout =
+| RLRange of Zarith_shim.z * Zarith_shim.z
+| RLUnbounded
+| RLUnknownPtr
 
-val region_node_fixed : rinput -> int option
+val region_node_upstream : rinput -> rlayout option
+
+val region_node_fixed : rinput -> rlayout option
 
 type rstep =
 | RS
@@ -254,9 +309,72 @@ val obj_of_path_upstream : robj -> rstep list -> robj option
 
 val obj_of_path_fixed : robj -> rstep list -> robj option
 
+val may_alias : sol -> cell -> cell -> bool
+
+val st_zero : state
+
+type ctype =
+| TPrim of Zarith_shim.z
+| TStruct of ((int * Zarith_shim.z) * ctype) list
+| TUnion of (int * ctype) list
+
+type lval = { lbase : int; lview : ctype option; lfields : int list }
+
+val find_struct_field :
+  int -> ((int * Zarith_shim.z) * ctype) list -> (Zarith_shim.z * ctype)
+  option
+
+val find_union_field : int -> (int * ctype) list -> ctype option
+
+val eval_fields : ctype -> int list -> Zarith_shim.z option
+
+val lval_cell : (int -> ctype) -> lval -> (int * Zarith_shim.z) option
+
+val vertex_of_cell : (int * Zarith_shim.z) -> int * int
+
+val vertex_of_lval_fixed : (int -> ctype) -> lval -> (int * int) option
+
+val vertex_of_lval_upstream :
+  (int -> ctype) -> lval -> (int * int list) option
+
+val inst_upstream : (int -> int) -> (int -> int) -> int -> int
+
+val inst_fixed_on : int list -> (int -> int) -> (int -> int) -> int -> int
+
+type astate = int -> int -> int
+
+val depth_ok : int list -> astate -> astate -> int -> bool
+
+val incl_upstream : int list -> int -> astate -> astate -> bool
+
+val incl_fixed : int list -> int -> astate -> astate -> bool
+
+val astate_of_list : ((int * int) * int) list -> astate
+
 val bind_targets_upstream : int -> int list -> int list option
 
 val bind_targets_fixed : int -> int list -> int list option
+
+type edge_label =
+| ELPtr
+| ELField of int
+
+val is_field_edge : (edge_label * int) -> bool
+
+val find_field_dst : int -> (edge_label * int) list -> int option
+
+val fsucc_opt_upstream : (edge_label * int) list -> int -> int option option
+
+val fsucc_opt_fixed : (edge_label * int) list -> int -> int option option
+
+type mem_exp =
+| MLval of int
+| MRef of int
+| MConstAddr of Zarith_shim.z
+
+val lhost_mem_upstream : int -> mem_exp -> int option
+
+val lhost_mem_fixed : int -> mem_exp -> int option
 
 val api_to_uint : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z
 
@@ -291,6 +409,24 @@ val api_included :
 val api_sep_memval_upstream :
   Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z ->
   Zarith_shim.z -> Zarith_shim.z -> bool
+
+val api_sep_memval_range_upstream :
+  Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z ->
+  Zarith_shim.z -> Zarith_shim.z -> bool
+
+val api_memval_init :
+  (Zarith_shim.z * Zarith_shim.z) list -> Zarith_shim.z -> Zarith_shim.z ->
+  bool
+
+val api_memval_init_upstream :
+  (Zarith_shim.z * Zarith_shim.z) list -> Zarith_shim.z -> Zarith_shim.z ->
+  bool
+
+val api_memval_valid_base :
+  base_validity -> Zarith_shim.z -> Zarith_shim.z -> bool
+
+val api_memval_valid_base_upstream :
+  base_validity -> Zarith_shim.z -> Zarith_shim.z -> bool
 
 val api_valid_rw :
   (Zarith_shim.z * Zarith_shim.z) list -> Zarith_shim.z -> Zarith_shim.z ->
@@ -341,11 +477,46 @@ val drop_upstream : stmt list -> stmt list
 
 val api_may_alias_upstream : int -> stmt list -> cell -> cell -> bool option
 
+val api_region_may_alias :
+  int -> (cell * pexp) list -> stmt list -> cell -> cell -> bool option
+
+val api_region_may_alias_upstream :
+  int -> (cell * pexp) list -> stmt list -> cell -> cell -> bool option
+
+val api_contract_may_alias :
+  int -> cell -> cell list -> stmt list -> cell -> cell -> bool option
+
+val api_contract_may_alias_upstream :
+  int -> cell -> cell list -> stmt list -> cell -> cell -> bool option
+
 val api_check : int -> stmt list -> bool
 
-val api_region_node : rinput -> int option
+val env_of_list : (int * ctype) list -> int -> ctype
 
-val api_region_node_upstream : rinput -> int option
+val api_alias_lval_vertex : (int * ctype) list -> lval -> (int * int) option
+
+val api_alias_lval_vertex_upstream :
+  (int * ctype) list -> lval -> (int * int list) option
+
+val map_of_list : (int * int) list -> int -> int
+
+val api_alias_inst_summary :
+  int list -> (int * int) list -> (int * int) list -> int -> int
+
+val api_alias_inst_summary_upstream :
+  int list -> (int * int) list -> (int * int) list -> int -> int
+
+val api_alias_incl :
+  int list -> int -> ((int * int) * int) list -> ((int * int) * int) list ->
+  bool
+
+val api_alias_incl_upstream :
+  int list -> int -> ((int * int) * int) list -> ((int * int) * int) list ->
+  bool
+
+val api_region_node : rinput -> rlayout option
+
+val api_region_node_upstream : rinput -> rlayout option
 
 val api_obj_path : robj -> rstep list -> robj option
 
@@ -354,3 +525,12 @@ val api_obj_path_upstream : robj -> rstep list -> robj option
 val api_bind_targets : int -> int list -> int list option
 
 val api_bind_targets_upstream : int -> int list -> int list option
+
+val api_alias_fsucc : (edge_label * int) list -> int -> int option option
+
+val api_alias_fsucc_upstream :
+  (edge_label * int) list -> int -> int option option
+
+val api_alias_lhost_mem : int -> mem_exp -> int option
+
+val api_alias_lhost_mem_upstream : int -> mem_exp -> int option

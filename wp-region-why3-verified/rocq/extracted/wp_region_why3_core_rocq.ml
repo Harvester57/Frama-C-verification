@@ -67,6 +67,18 @@ module Nat =
         (fun m' -> leb n' m')
         m)
       n0
+
+  (** val max : int -> int -> int **)
+
+  let rec max n0 m =
+    (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+      (fun _ -> m)
+      (fun n' ->
+      (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+        (fun _ -> n0)
+        (fun m' -> Stdlib.succ (max n' m'))
+        m)
+      n0
  end
 
 module Pos =
@@ -249,6 +261,20 @@ module Z =
       z0
  end
 
+(** val map : ('a1 -> 'a2) -> 'a1 list -> 'a2 list **)
+
+let rec map f = function
+| [] -> []
+| a :: l0 -> (f a) :: (map f l0)
+
+(** val seq : int -> int -> int list **)
+
+let rec seq start len =
+  (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+    (fun _ -> [])
+    (fun len0 -> start :: (seq (Stdlib.succ start) len0))
+    len
+
 (** val nth : int -> 'a1 list -> 'a1 -> 'a1 **)
 
 let rec nth n0 l default =
@@ -409,6 +435,17 @@ let valid_rwb m p n0 =
         (Zarith_shim.z_leb Zarith_shim.z_zero p.offset))
       (Zarith_shim.z_leb (Zarith_shim.z_add p.offset n0) (m p.base)))
 
+(** val zz : Zarith_shim.z -> int **)
+
+let zz z0 =
+  Z.to_nat
+    (if Zarith_shim.z_leb Zarith_shim.z_zero z0
+     then Zarith_shim.z_mul (Zarith_shim.z_2p Zarith_shim.z_one) z0
+     else Zarith_shim.z_sub
+            (Zarith_shim.z_mul (Zarith_shim.z_opp (Zarith_shim.z_2p
+              Zarith_shim.z_one)) z0)
+            Zarith_shim.z_one)
+
 (** val decode_le : Zarith_shim.z list -> Zarith_shim.z **)
 
 let rec decode_le = function
@@ -509,6 +546,16 @@ let vrepeat xs n0 =
 let vnth dflt l n0 =
   nth (Z.to_nat n0) l dflt
 
+type vset =
+| VEmpty
+| VSingle of Zarith_shim.z
+| VRange of Zarith_shim.z * Zarith_shim.z
+| VRangeSup of Zarith_shim.z
+| VRangeInf of Zarith_shim.z
+| VAll
+| VUnion of vset * vset
+| VInter of vset * vset
+
 type cell = int
 
 type value =
@@ -526,6 +573,7 @@ type stmt =
 | SAssign of cell * pexp
 | SStore of cell * pexp
 | SCopy of cell list * cell list
+| SByteCopy of cell * cell
 
 type state = cell -> value
 
@@ -565,6 +613,7 @@ let exec_stmt st = function
    | VPtr d -> upd st d (eval st e)
    | VInt _ -> st)
 | SCopy (dst, src) -> copy st st dst src
+| SByteCopy (dst, src) -> upd st dst (st src)
 
 (** val exec : state -> stmt list -> state **)
 
@@ -607,11 +656,36 @@ let sat_stmtb s = function
 | SAssign (c, e) -> oeqb (s.pt (s.rg c)) (enode s e)
 | SStore (c, e) -> oeqb (s.pt (s.pt (s.rg c))) (enode s e)
 | SCopy (dst, src) -> sat_copyb s dst src
+| SByteCopy (dst, src) -> Nat.eqb (s.pt (s.rg dst)) (s.pt (s.rg src))
 
 (** val checkb : sol -> stmt list -> bool **)
 
 let checkb s p =
   forallb (sat_stmtb s) p
+
+(** val max_cell_exp : pexp -> int **)
+
+let rec max_cell_exp = function
+| EAddr c -> Stdlib.succ c
+| ERead c -> Stdlib.succ c
+| EDeref c -> Stdlib.succ c
+| ERoundTrip e' -> max_cell_exp e'
+| EInt _ -> 0
+
+(** val max_cell_stmt : stmt -> int **)
+
+let max_cell_stmt = function
+| SAssign (c, e) -> Nat.max (Stdlib.succ c) (max_cell_exp e)
+| SStore (c, e) -> Nat.max (Stdlib.succ c) (max_cell_exp e)
+| SCopy (dst, src) ->
+  Nat.max (fold_left (fun acc x -> Nat.max acc (Stdlib.succ x)) dst 0)
+    (fold_left (fun acc x -> Nat.max acc (Stdlib.succ x)) src 0)
+| SByteCopy (dst, src) -> Nat.max (Stdlib.succ dst) (Stdlib.succ src)
+
+(** val max_cell_prog : stmt list -> int **)
+
+let max_cell_prog p =
+  fold_left (fun acc t -> Nat.max acc (max_cell_stmt t)) p 0
 
 type ufs = { uf_rep : (node -> node); uf_pt : (node -> node option);
              uf_next : node }
@@ -661,15 +735,15 @@ let uf_pointee u a =
      if Nat.eqb x ra then Some n0 else u.uf_pt x); uf_next = (Stdlib.succ
      n0) }, n0))
 
-(** val uf_enode : int -> ufs -> pexp -> ufs * node option **)
+(** val uf_enode : ufs -> pexp -> ufs * node option **)
 
-let rec uf_enode fuel u = function
+let rec uf_enode u = function
 | EAddr c -> (u, (Some c))
 | ERead c -> let (u1, n0) = uf_pointee u c in (u1, (Some n0))
 | EDeref c ->
   let (u1, n0) = uf_pointee u c in
   let (u2, m) = uf_pointee u1 n0 in (u2, (Some m))
-| ERoundTrip e' -> uf_enode fuel u e'
+| ERoundTrip e' -> uf_enode u e'
 | EInt _ -> (u, None)
 
 (** val uf_stmt : int -> ufs -> stmt -> ufs **)
@@ -677,14 +751,14 @@ let rec uf_enode fuel u = function
 let uf_stmt fuel u = function
 | SAssign (c, e) ->
   let (u1, n0) = uf_pointee u c in
-  let (u2, m) = uf_enode fuel u1 e in
+  let (u2, m) = uf_enode u1 e in
   (match m with
    | Some k -> uf_union fuel u2 n0 k
    | None -> u2)
 | SStore (c, e) ->
   let (u1, n0) = uf_pointee u c in
   let (u2, n2) = uf_pointee u1 n0 in
-  let (u3, m) = uf_enode fuel u2 e in
+  let (u3, m) = uf_enode u2 e in
   (match m with
    | Some k -> uf_union fuel u3 n2 k
    | None -> u3)
@@ -693,6 +767,9 @@ let uf_stmt fuel u = function
     let (u1, n0) = uf_pointee u0 (fst dc) in
     let (u2, m) = uf_pointee u1 (snd dc) in uf_union fuel u2 n0 m)
     (combine dst src) u
+| SByteCopy (dst, src) ->
+  let (u1, n0) = uf_pointee u dst in
+  let (u2, m) = uf_pointee u1 src in uf_union fuel u2 n0 m
 
 (** val uf_sol : ufs -> sol **)
 
@@ -705,8 +782,8 @@ let uf_sol u =
 (** val solve_raw : int -> int -> int -> stmt list -> ufs **)
 
 let solve_raw ncells fuel rounds p =
-  let u0 = { uf_rep = (fun x -> x); uf_pt = (fun _ -> None); uf_next =
-    ncells }
+  let base0 = Nat.max ncells (max_cell_prog p) in
+  let u0 = { uf_rep = (fun x -> x); uf_pt = (fun _ -> None); uf_next = base0 }
   in
   let rec iter0 r u =
     (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
@@ -718,14 +795,15 @@ let solve_raw ncells fuel rounds p =
 (** val solve : int -> stmt list -> sol option **)
 
 let solve ncells p =
+  let base0 = Nat.max ncells (max_cell_prog p) in
   let fuel = Stdlib.succ
-    ((+) ncells
+    ((+) base0
       (mul (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ 0))))
         (length p)))
   in
   let s =
     uf_sol
-      (solve_raw ncells
+      (solve_raw base0
         (mul (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ 0)))) fuel)
         (Stdlib.succ (length p)) p)
   in
@@ -773,15 +851,37 @@ let included_fixed g s t =
 let separated_r incl g r1 r2 =
   (&&) (negb (incl g r1 r2)) (negb (incl g r2 r1))
 
-(** val may_alias : sol -> cell -> cell -> bool **)
+(** val drop_region_upstream : stmt list -> stmt list **)
 
-let may_alias s p q =
-  Nat.eqb (s.pt (s.rg p)) (s.pt (s.rg q))
+let rec drop_region_upstream = function
+| [] -> []
+| t :: tl ->
+  (match t with
+   | SAssign (_, e) ->
+     (match e with
+      | ERoundTrip _ -> drop_region_upstream tl
+      | _ -> t :: (drop_region_upstream tl))
+   | SStore (_, e) ->
+     (match e with
+      | ERoundTrip _ -> drop_region_upstream tl
+      | _ -> t :: (drop_region_upstream tl))
+   | SCopy (_, _) -> t :: (drop_region_upstream tl)
+   | SByteCopy (_, _) -> drop_region_upstream tl)
 
-(** val st_zero : state **)
+(** val init_stmts : (cell * pexp) list -> stmt list **)
 
-let st_zero _ =
-  VInt Zarith_shim.z_zero
+let init_stmts inits =
+  map (fun ce -> SAssign ((fst ce), (snd ce))) inits
+
+(** val abs_upstream : cell -> cell list -> stmt list **)
+
+let abs_upstream _ _ =
+  []
+
+(** val abs_fixed : cell -> cell list -> stmt list **)
+
+let abs_fixed c taken =
+  map (fun d -> SAssign (c, (EAddr d))) taken
 
 (** val sep_memval_upstream :
     addr -> Zarith_shim.z -> addr -> Zarith_shim.z -> bool **)
@@ -791,32 +891,118 @@ let sep_memval_upstream p lp q lq =
     ((||) (Zarith_shim.z_leb (Zarith_shim.z_add q.offset lq) p.offset)
       (Zarith_shim.z_leb (Zarith_shim.z_add p.offset lp) q.offset))
 
+(** val sep_memval_range_upstream :
+    addr -> Zarith_shim.z -> addr -> Zarith_shim.z -> bool **)
+
+let sep_memval_range_upstream p lp q lq =
+  (||)
+    ((||)
+      ((||)
+        ((||) (Zarith_shim.z_leb lp Zarith_shim.z_zero)
+          (Zarith_shim.z_leb lq Zarith_shim.z_zero))
+        (negb (Zarith_shim.z_eqb p.base q.base)))
+      (Zarith_shim.z_ltb (Zarith_shim.z_add q.offset lq) p.offset))
+    (Zarith_shim.z_ltb (Zarith_shim.z_add p.offset lp) q.offset)
+
+(** val memval_init_upstream :
+    (Zarith_shim.z * Zarith_shim.z) list -> addr -> bool **)
+
+let memval_init_upstream _ _ =
+  true
+
+(** val memval_init_fixed :
+    (Zarith_shim.z * Zarith_shim.z) list -> addr -> bool **)
+
+let memval_init_fixed inited p =
+  existsb (fun bo ->
+    (&&) (Zarith_shim.z_eqb (fst bo) p.base)
+      (Zarith_shim.z_eqb (snd bo) p.offset))
+    inited
+
+type base_validity =
+| BEmpty
+| BInvalid
+| BKnown of Zarith_shim.z * Zarith_shim.z
+
+(** val vset_of_validity_upstream : base_validity -> vset **)
+
+let vset_of_validity_upstream = function
+| BEmpty -> VEmpty
+| BInvalid -> VSingle Zarith_shim.z_zero
+| BKnown (lo, hi) -> VRange (lo, hi)
+
+(** val vset_of_validity_fixed : base_validity -> vset **)
+
+let vset_of_validity_fixed = function
+| BKnown (lo, hi) -> VRange (lo, hi)
+| _ -> VEmpty
+
+(** val valid_base_offset :
+    (base_validity -> vset) -> base_validity -> Zarith_shim.z -> Zarith_shim.z
+    -> bool **)
+
+let valid_base_offset vs_of v ofs len =
+  if Zarith_shim.z_leb len Zarith_shim.z_zero
+  then true
+  else (match vs_of v with
+        | VSingle x ->
+          (&&) (Zarith_shim.z_eqb ofs x)
+            (Zarith_shim.z_eqb len Zarith_shim.z_one)
+        | VRange (lo, hi) ->
+          (&&) (Zarith_shim.z_leb lo ofs)
+            (Zarith_shim.z_leb
+              (Zarith_shim.z_sub (Zarith_shim.z_add ofs len)
+                Zarith_shim.z_one)
+              hi)
+        | VRangeSup hi ->
+          Zarith_shim.z_leb
+            (Zarith_shim.z_sub (Zarith_shim.z_add ofs len) Zarith_shim.z_one)
+            hi
+        | VRangeInf lo -> Zarith_shim.z_leb lo ofs
+        | VAll -> true
+        | _ -> false)
+
 type rinput =
 | RIntToPtr
 | RField of Zarith_shim.z * Zarith_shim.z
 | RIncompleteArray
-| RPlain
+| RPlain of Zarith_shim.z * Zarith_shim.z
 
-(** val region_node_upstream : rinput -> int option **)
+type rlayout =
+| RLRange of Zarith_shim.z * Zarith_shim.z
+| RLUnbounded
+| RLUnknownPtr
+
+(** val region_node_upstream : rinput -> rlayout option **)
 
 let region_node_upstream = function
-| RField (_, len) ->
+| RField (off, len) ->
   if Zarith_shim.z_leb len Zarith_shim.z_zero
   then None
-  else Some (Stdlib.succ 0)
-| RPlain -> Some 0
+  else Some (RLRange (off,
+         (Zarith_shim.z_sub (Zarith_shim.z_add off len) Zarith_shim.z_one)))
+| RPlain (off, len) ->
+  if Zarith_shim.z_leb len Zarith_shim.z_zero
+  then Some RLUnbounded
+  else Some (RLRange (off,
+         (Zarith_shim.z_sub (Zarith_shim.z_add off len) Zarith_shim.z_one)))
 | _ -> None
 
-(** val region_node_fixed : rinput -> int option **)
+(** val region_node_fixed : rinput -> rlayout option **)
 
 let region_node_fixed = function
-| RIntToPtr -> Some (Stdlib.succ (Stdlib.succ 0))
-| RField (_, len) ->
+| RIntToPtr -> Some RLUnknownPtr
+| RField (off, len) ->
   if Zarith_shim.z_leb len Zarith_shim.z_zero
-  then Some (Stdlib.succ (Stdlib.succ (Stdlib.succ 0)))
-  else Some (Stdlib.succ 0)
-| RIncompleteArray -> Some (Stdlib.succ (Stdlib.succ (Stdlib.succ 0)))
-| RPlain -> Some 0
+  then Some RLUnbounded
+  else Some (RLRange (off,
+         (Zarith_shim.z_sub (Zarith_shim.z_add off len) Zarith_shim.z_one)))
+| RIncompleteArray -> Some RLUnbounded
+| RPlain (off, len) ->
+  if Zarith_shim.z_leb len Zarith_shim.z_zero
+  then Some RLUnbounded
+  else Some (RLRange (off,
+         (Zarith_shim.z_sub (Zarith_shim.z_add off len) Zarith_shim.z_one)))
 
 type rstep =
 | RS
@@ -854,6 +1040,536 @@ let rec obj_of_path_fixed o = function
       | OArray t -> obj_of_path_fixed t tl
       | _ -> obj_of_path_fixed o tl))
 
+(** val may_alias : sol -> cell -> cell -> bool **)
+
+let may_alias s p q =
+  Nat.eqb (s.pt (s.rg p)) (s.pt (s.rg q))
+
+(** val st_zero : state **)
+
+let st_zero _ =
+  VInt Zarith_shim.z_zero
+
+type ctype =
+| TPrim of Zarith_shim.z
+| TStruct of ((int * Zarith_shim.z) * ctype) list
+| TUnion of (int * ctype) list
+
+type lval = { lbase : int; lview : ctype option; lfields : int list }
+
+(** val find_struct_field :
+    int -> ((int * Zarith_shim.z) * ctype) list -> (Zarith_shim.z * ctype)
+    option **)
+
+let rec find_struct_field f = function
+| [] -> None
+| p :: tl ->
+  let (p0, ft) = p in
+  let (fid, ofs) = p0 in
+  if Nat.eqb fid f then Some (ofs, ft) else find_struct_field f tl
+
+(** val find_union_field : int -> (int * ctype) list -> ctype option **)
+
+let rec find_union_field f = function
+| [] -> None
+| p :: tl ->
+  let (fid, ft) = p in
+  if Nat.eqb fid f then Some ft else find_union_field f tl
+
+(** val eval_fields : ctype -> int list -> Zarith_shim.z option **)
+
+let rec eval_fields t = function
+| [] -> Some Zarith_shim.z_zero
+| f :: tl ->
+  (match t with
+   | TPrim _ -> None
+   | TStruct fs ->
+     (match find_struct_field f fs with
+      | Some p ->
+        let (ofs, ft) = p in
+        (match eval_fields ft tl with
+         | Some rest -> Some (Zarith_shim.z_add ofs rest)
+         | None -> None)
+      | None -> None)
+   | TUnion fs ->
+     (match find_union_field f fs with
+      | Some ft -> eval_fields ft tl
+      | None -> None))
+
+(** val lval_cell : (int -> ctype) -> lval -> (int * Zarith_shim.z) option **)
+
+let lval_cell ty_of lv =
+  let root_ty = match lv.lview with
+                | Some vt -> vt
+                | None -> ty_of lv.lbase in
+  (match eval_fields root_ty lv.lfields with
+   | Some ofs -> Some (lv.lbase, ofs)
+   | None -> None)
+
+(** val vertex_of_cell : (int * Zarith_shim.z) -> int * int **)
+
+let vertex_of_cell c =
+  ((fst c), (zz (snd c)))
+
+(** val vertex_of_lval_fixed :
+    (int -> ctype) -> lval -> (int * int) option **)
+
+let vertex_of_lval_fixed ty_of lv =
+  match lval_cell ty_of lv with
+  | Some c -> Some (vertex_of_cell c)
+  | None -> None
+
+(** val vertex_of_lval_upstream :
+    (int -> ctype) -> lval -> (int * int list) option **)
+
+let vertex_of_lval_upstream _ lv =
+  Some (lv.lbase, lv.lfields)
+
+(** val inst_upstream : (int -> int) -> (int -> int) -> int -> int **)
+
+let inst_upstream _ _ v =
+  (+) (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+    0))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+    v
+
+(** val inst_fixed_on :
+    int list -> (int -> int) -> (int -> int) -> int -> int **)
+
+let inst_fixed_on globals sv cv v =
+  match find (fun g -> Nat.eqb (sv g) v) globals with
+  | Some g -> cv g
+  | None ->
+    (+) (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ (Stdlib.succ
+      0))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+      v
+
+type astate = int -> int -> int
+
+(** val depth_ok : int list -> astate -> astate -> int -> bool **)
+
+let depth_ok vars s s' d =
+  forallb (fun v1 ->
+    forallb (fun v2 ->
+      (||) (negb (Nat.eqb (s v1 d) (s v2 d))) (Nat.eqb (s' v1 d) (s' v2 d)))
+      vars)
+    vars
+
+(** val incl_upstream : int list -> int -> astate -> astate -> bool **)
+
+let incl_upstream vars _ s s' =
+  (&&) (depth_ok vars s s' 0) (depth_ok vars s s' (Stdlib.succ 0))
+
+(** val incl_fixed : int list -> int -> astate -> astate -> bool **)
+
+let incl_fixed vars maxd s s' =
+  forallb (depth_ok vars s s') (seq 0 (Stdlib.succ maxd))
+
+(** val astate_of_list : ((int * int) * int) list -> astate **)
+
+let astate_of_list tbl v d =
+  match find (fun e ->
+          (&&) (Nat.eqb (fst (fst e)) v) (Nat.eqb (snd (fst e)) d)) tbl with
+  | Some e -> snd e
+  | None -> v
+
 (** val bind_targets_upstream : int -> int list -> int list option **)
 
 let bind_targets_upstream nargs arities =
@@ -863,6 +1579,58 @@ let bind_targets_upstream nargs arities =
 
 let bind_targets_fixed nargs arities =
   Some (filter (Nat.eqb nargs) arities)
+
+type edge_label =
+| ELPtr
+| ELField of int
+
+(** val is_field_edge : (edge_label * int) -> bool **)
+
+let is_field_edge e =
+  match fst e with
+  | ELPtr -> false
+  | ELField _ -> true
+
+(** val find_field_dst : int -> (edge_label * int) list -> int option **)
+
+let find_field_dst f edges =
+  match find (fun e ->
+          match fst e with
+          | ELPtr -> false
+          | ELField f' -> Nat.eqb f f') edges with
+  | Some p -> let (_, dst) = p in Some dst
+  | None -> None
+
+(** val fsucc_opt_upstream :
+    (edge_label * int) list -> int -> int option option **)
+
+let fsucc_opt_upstream edges f =
+  if forallb is_field_edge edges then Some (find_field_dst f edges) else None
+
+(** val fsucc_opt_fixed :
+    (edge_label * int) list -> int -> int option option **)
+
+let fsucc_opt_fixed edges f =
+  Some (find_field_dst f edges)
+
+type mem_exp =
+| MLval of int
+| MRef of int
+| MConstAddr of Zarith_shim.z
+
+(** val lhost_mem_upstream : int -> mem_exp -> int option **)
+
+let lhost_mem_upstream _ = function
+| MLval v -> Some v
+| MRef v -> Some v
+| MConstAddr _ -> None
+
+(** val lhost_mem_fixed : int -> mem_exp -> int option **)
+
+let lhost_mem_fixed fallback = function
+| MLval v -> Some v
+| MRef v -> Some v
+| MConstAddr _ -> Some fallback
 
 (** val api_to_uint : Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z **)
 
@@ -940,6 +1708,40 @@ let api_included b1 o1 l1 b2 o2 l2 =
 let api_sep_memval_upstream b1 o1 l1 b2 o2 l2 =
   sep_memval_upstream { base = b1; offset = o1 } l1 { base = b2; offset = o2 }
     l2
+
+(** val api_sep_memval_range_upstream :
+    Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z ->
+    Zarith_shim.z -> Zarith_shim.z -> bool **)
+
+let api_sep_memval_range_upstream b1 o1 l1 b2 o2 l2 =
+  sep_memval_range_upstream { base = b1; offset = o1 } l1 { base = b2;
+    offset = o2 } l2
+
+(** val api_memval_init :
+    (Zarith_shim.z * Zarith_shim.z) list -> Zarith_shim.z -> Zarith_shim.z ->
+    bool **)
+
+let api_memval_init inited b o =
+  memval_init_fixed inited { base = b; offset = o }
+
+(** val api_memval_init_upstream :
+    (Zarith_shim.z * Zarith_shim.z) list -> Zarith_shim.z -> Zarith_shim.z ->
+    bool **)
+
+let api_memval_init_upstream inited b o =
+  memval_init_upstream inited { base = b; offset = o }
+
+(** val api_memval_valid_base :
+    base_validity -> Zarith_shim.z -> Zarith_shim.z -> bool **)
+
+let api_memval_valid_base v ofs len =
+  valid_base_offset vset_of_validity_fixed v ofs len
+
+(** val api_memval_valid_base_upstream :
+    base_validity -> Zarith_shim.z -> Zarith_shim.z -> bool **)
+
+let api_memval_valid_base_upstream v ofs len =
+  valid_base_offset vset_of_validity_upstream v ofs len
 
 (** val api_valid_rw :
     (Zarith_shim.z * Zarith_shim.z) list -> Zarith_shim.z -> Zarith_shim.z ->
@@ -1071,13 +1873,45 @@ let rec drop_upstream = function
      (match e with
       | ERoundTrip _ -> drop_upstream tl
       | _ -> t :: (drop_upstream tl))
-   | SCopy (_, _) -> drop_upstream tl)
+   | _ -> drop_upstream tl)
 
 (** val api_may_alias_upstream :
     int -> stmt list -> cell -> cell -> bool option **)
 
 let api_may_alias_upstream ncells p a b =
   match solve ncells (drop_upstream p) with
+  | Some s -> Some (may_alias s a b)
+  | None -> None
+
+(** val api_region_may_alias :
+    int -> (cell * pexp) list -> stmt list -> cell -> cell -> bool option **)
+
+let api_region_may_alias ncells inits body a b =
+  match solve ncells (app (init_stmts inits) body) with
+  | Some s -> Some (may_alias s a b)
+  | None -> None
+
+(** val api_region_may_alias_upstream :
+    int -> (cell * pexp) list -> stmt list -> cell -> cell -> bool option **)
+
+let api_region_may_alias_upstream ncells _ body a b =
+  match solve ncells (drop_region_upstream body) with
+  | Some s -> Some (may_alias s a b)
+  | None -> None
+
+(** val api_contract_may_alias :
+    int -> cell -> cell list -> stmt list -> cell -> cell -> bool option **)
+
+let api_contract_may_alias ncells assigned taken body a b =
+  match solve ncells (app (abs_fixed assigned taken) body) with
+  | Some s -> Some (may_alias s a b)
+  | None -> None
+
+(** val api_contract_may_alias_upstream :
+    int -> cell -> cell list -> stmt list -> cell -> cell -> bool option **)
+
+let api_contract_may_alias_upstream ncells assigned taken body a b =
+  match solve ncells (app (abs_upstream assigned taken) body) with
   | Some s -> Some (may_alias s a b)
   | None -> None
 
@@ -1088,12 +1922,66 @@ let api_check ncells p =
   | Some _ -> true
   | None -> false
 
-(** val api_region_node : rinput -> int option **)
+(** val env_of_list : (int * ctype) list -> int -> ctype **)
+
+let env_of_list tys b =
+  match find (fun e -> Nat.eqb (fst e) b) tys with
+  | Some e -> snd e
+  | None ->
+    TPrim (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+      Zarith_shim.z_one)))
+
+(** val api_alias_lval_vertex :
+    (int * ctype) list -> lval -> (int * int) option **)
+
+let api_alias_lval_vertex tys lv =
+  vertex_of_lval_fixed (env_of_list tys) lv
+
+(** val api_alias_lval_vertex_upstream :
+    (int * ctype) list -> lval -> (int * int list) option **)
+
+let api_alias_lval_vertex_upstream tys lv =
+  vertex_of_lval_upstream (env_of_list tys) lv
+
+(** val map_of_list : (int * int) list -> int -> int **)
+
+let map_of_list m x =
+  match find (fun e -> Nat.eqb (fst e) x) m with
+  | Some e -> snd e
+  | None -> x
+
+(** val api_alias_inst_summary :
+    int list -> (int * int) list -> (int * int) list -> int -> int **)
+
+let api_alias_inst_summary globals sv cv v =
+  inst_fixed_on globals (map_of_list sv) (map_of_list cv) v
+
+(** val api_alias_inst_summary_upstream :
+    int list -> (int * int) list -> (int * int) list -> int -> int **)
+
+let api_alias_inst_summary_upstream _ sv cv v =
+  inst_upstream (map_of_list sv) (map_of_list cv) v
+
+(** val api_alias_incl :
+    int list -> int -> ((int * int) * int) list -> ((int * int) * int) list ->
+    bool **)
+
+let api_alias_incl vars maxd s s' =
+  incl_fixed vars maxd (astate_of_list s) (astate_of_list s')
+
+(** val api_alias_incl_upstream :
+    int list -> int -> ((int * int) * int) list -> ((int * int) * int) list ->
+    bool **)
+
+let api_alias_incl_upstream vars maxd s s' =
+  incl_upstream vars maxd (astate_of_list s) (astate_of_list s')
+
+(** val api_region_node : rinput -> rlayout option **)
 
 let api_region_node =
   region_node_fixed
 
-(** val api_region_node_upstream : rinput -> int option **)
+(** val api_region_node_upstream : rinput -> rlayout option **)
 
 let api_region_node_upstream =
   region_node_upstream
@@ -1117,3 +2005,25 @@ let api_bind_targets =
 
 let api_bind_targets_upstream =
   bind_targets_upstream
+
+(** val api_alias_fsucc :
+    (edge_label * int) list -> int -> int option option **)
+
+let api_alias_fsucc =
+  fsucc_opt_fixed
+
+(** val api_alias_fsucc_upstream :
+    (edge_label * int) list -> int -> int option option **)
+
+let api_alias_fsucc_upstream =
+  fsucc_opt_upstream
+
+(** val api_alias_lhost_mem : int -> mem_exp -> int option **)
+
+let api_alias_lhost_mem =
+  lhost_mem_fixed
+
+(** val api_alias_lhost_mem_upstream : int -> mem_exp -> int option **)
+
+let api_alias_lhost_mem_upstream =
+  lhost_mem_upstream

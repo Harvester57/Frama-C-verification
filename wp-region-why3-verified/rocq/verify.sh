@@ -105,7 +105,7 @@ on_disk = sorted(p.name for p in pathlib.Path(".").glob("*.v"))
 if sorted(files) != on_disk:
     sys.exit(f"ERROR: .v files on disk {on_disk} differ from the audited list {sorted(files)}")
 
-pat = re.compile(r"\b(Admitted|Axiom|Axioms|Parameter|Parameters|Conjecture|Abort)\b")
+pat = re.compile(r"\b(Admitted|Axiom|Axioms|Parameter|Parameters|Conjecture|Abort|admit)\b")
 # Section variables and hypotheses are discharged at End (they become
 # ordinary binders of every lemma of the section) and are allowed only
 # inside a Section; at the top level they would be axioms.
@@ -243,7 +243,7 @@ fi
 echo "  Dune build succeeded in ${BUILD_SECONDS}s (source tree untouched, zero .cache pollution)."
 
 CURRENT_GATE=3
-echo "[3/6] Verifying Print Assumptions outputs (strict three-class audit against every Theorem)..."
+echo "[3/6] Verifying Print Assumptions outputs (strict three-class audit against every Theorem and Corollary)..."
 python3 - "$BUILD_LOG" "$ASSUMP_JSON" "${ROCQ_FILES[@]}" <<'PY'
 import json, pathlib, re, sys
 
@@ -287,13 +287,13 @@ for fname in rocq_files:
         continue
     text = strip_coq_comments(pathlib.Path(fname).read_text(encoding="utf-8"))
     mod = fname[:-2]
-    theorems += [f"{mod}.{t}" for t in re.findall(r"^\s*Theorem\s+([A-Za-z0-9_']+)", text, re.M)]
-if re.search(r"^\s*Theorem\s", extract_text, re.M):
+    theorems += [f"{mod}.{t}" for t in re.findall(r"^\s*(?:Theorem|Corollary)\s+([A-Za-z0-9_']+)", text, re.M)]
+if re.search(r"^\s*(?:Theorem|Corollary)\s", extract_text, re.M):
     sys.exit("ERROR: Extract.v must not state theorems")
 missing = sorted(set(theorems) - set(directives))
 extra = sorted(set(directives) - set(theorems))
 if missing or extra:
-    print("ERROR: Print Assumptions directives do not match the Theorem set:")
+    print("ERROR: Print Assumptions directives do not match the Theorem/Corollary set:")
     for t in missing:
         print(f"  missing directive: {t}")
     for t in extra:
@@ -490,13 +490,25 @@ import pathlib, re, sys
 WP_REGION_WHY3_CORE = """
 api_to_uint api_to_sint api_cdiv api_cmod api_land api_lor api_lxor
 api_lnot api_lsl api_lsr api_bit_test api_separated api_included
-api_sep_memval_upstream api_valid_rw api_decode api_encode
+api_sep_memval_upstream api_sep_memval_range_upstream
+api_memval_init api_memval_init_upstream
+api_memval_valid_base api_memval_valid_base_upstream
+api_valid_rw api_decode api_encode
 api_decode_be api_memcpy_read api_memcpy_read_upstream api_vrepeat
 api_vnth api_region_included api_region_included_upstream
 api_region_separated api_region_separated_upstream api_exec_target
-api_may_alias api_may_alias_upstream api_check api_region_node
-api_region_node_upstream api_obj_path api_obj_path_upstream
+api_may_alias api_may_alias_upstream
+api_region_may_alias api_region_may_alias_upstream
+api_contract_may_alias api_contract_may_alias_upstream
+api_check
+api_alias_lval_vertex api_alias_lval_vertex_upstream
+api_alias_inst_summary api_alias_inst_summary_upstream
+api_alias_incl api_alias_incl_upstream
+api_region_node api_region_node_upstream
+api_obj_path api_obj_path_upstream
 api_bind_targets api_bind_targets_upstream
+api_alias_fsucc api_alias_fsucc_upstream
+api_alias_lhost_mem api_alias_lhost_mem_upstream
 """.split()
 
 SMOKE = r"""
@@ -531,8 +543,14 @@ let () =
   let ms = [ ((z 1, z 2), z 7) ] in
   check "memcpy fixed" (BigZ.equal (api_memcpy_read [] ms (z 1) (z 2) (z 1) (z 2) (z 2) (z 1) (z 2)) (z 7));
   check "memcpy upstream" (BigZ.equal (api_memcpy_read_upstream [] ms (z 1) (z 2) (z 1) (z 2) (z 2) (z 1) (z 2)) (z 0));
-  (* 4. #289 MemVal separated *)
-  check "memval upstream" (not (api_sep_memval_upstream (z 1) (z 0) (z 4) (z 2) (z 0) (z 4)));
+  (* 4. #289 MemVal: all four bugs *)
+  check "memval sep upstream" (not (api_sep_memval_upstream (z 1) (z 0) (z 4) (z 2) (z 0) (z 4)));
+  check "memval range upstream" (not (api_sep_memval_range_upstream (z 1) (z 0) (z 4) (z 1) (z 4) (z 4)));
+  check "memval range fixed" (api_separated (z 1) (z 0) (z 4) (z 1) (z 4) (z 4));
+  check "memval init fixed" (not (api_memval_init [] (z 1) (z 0)) && api_memval_init [ (z 1, z 0) ] (z 1) (z 0));
+  check "memval init upstream" (api_memval_init_upstream [] (z 1) (z 0));
+  check "memval valid base fixed" (not (api_memval_valid_base BInvalid (z 0) (z 1)));
+  check "memval valid base upstream" (api_memval_valid_base_upstream BInvalid (z 0) (z 1));
   (* 5. vlist *)
   check "vrepeat" (zl (api_vrepeat [ z 1; z 2 ] (z 2)) = [ 1; 2; 1; 2 ]);
   check "vnth" (BigZ.equal (api_vnth [ z 4; z 5 ] (z 1)) (z 5));
@@ -542,23 +560,61 @@ let () =
   check "included upstream" (not (api_region_included_upstream g 1 0));
   check "separated upstream" (api_region_separated_upstream g 1 0);
   check "separated fixed" (not (api_region_separated g 1 0));
-  (* 7. points-to core, #293 aggregate copy, #286 round trip *)
+  (* 7. #284 formals, #285 global init, #286 roundtrip, #287 bytecopy, #288 \from \nothing *)
+  let inits_f = [ (0, EAddr 2); (1, EAddr 2) ] in
+  let body_f = [ SStore (0, EInt (z 1)); SStore (1, EInt (z 2)) ] in
+  check "formals fixed" (api_region_may_alias 3 inits_f body_f 0 1 = Some true);
+  check "formals upstream" (api_region_may_alias_upstream 3 inits_f body_f 0 1 = Some false);
+  let inits_g = [ (0, EAddr 1) ] in
+  let body_g = [ SAssign (1, EInt (z 0)); SStore (0, EInt (z 1)); SAssign (2, EAddr 1) ] in
+  check "global_init fixed" (api_region_may_alias 3 inits_g body_g 0 2 = Some true);
+  check "global_init upstream" (api_region_may_alias_upstream 3 inits_g body_g 0 2 = Some false);
+  let q_rt = [ SAssign (1, ERoundTrip (EAddr 0)); SAssign (2, ERoundTrip (ERead 1)); SAssign (3, EAddr 0) ] in
+  check "roundtrip fixed" (api_region_may_alias 4 [] q_rt 2 3 = Some true);
+  check "roundtrip upstream" (api_region_may_alias_upstream 4 [] q_rt 2 3 = Some false);
+  let p_bc = [ SAssign (2, EAddr 0); SAssign (3, EAddr 1); SByteCopy (3, 2) ] in
+  check "bytecopy fixed" (api_region_may_alias 4 [] p_bc 2 3 = Some true);
+  check "bytecopy upstream" (api_region_may_alias_upstream 4 [] p_bc 2 3 = Some false);
+  let body_c = [ SAssign (2, EAddr 1) ] in
+  check "from_nothing fixed" (api_contract_may_alias 3 0 [ 1 ] body_c 0 2 = Some true);
+  check "from_nothing upstream" (api_contract_may_alias_upstream 3 0 [ 1 ] body_c 0 2 = Some false);
+  (* 8. #293 struct copy, #294 union, #295 global summary, #296 loop fixpoint, #297 first-member cast *)
   let p = [ SAssign (0, EAddr 2); SCopy ([ 1 ], [ 0 ]); SAssign (3, ERead 1) ] in
   check "exec" (api_exec_target p 3 = Some 2);
   check "check" (api_check 4 p);
   check "may_alias fixed" (api_may_alias 4 p 0 3 = Some true);
   check "may_alias upstream" (api_may_alias_upstream 4 p 0 3 = Some false);
-  let q = [ SAssign (1, ERoundTrip (EAddr 0)); SAssign (2, ERoundTrip (ERead 1)); SAssign (3, EAddr 0) ] in
-  check "roundtrip fixed" (api_may_alias 4 q 2 3 = Some true);
-  check "roundtrip upstream" (api_may_alias_upstream 4 q 2 3 = Some false);
-  (* 8. crash models #290 #291 #292 *)
-  check "region node upstream" (api_region_node_upstream RIntToPtr = None);
-  check "region node fixed" (api_region_node RIntToPtr <> None);
-  check "fam upstream" (api_region_node_upstream (RField (z 4, z 0)) = None);
+  let u_ty = [ (0, TUnion [ (0, TPrim (z 8)); (1, TPrim (z 8)) ]) ] in
+  let lv_up = { lbase = 0; lview = None; lfields = [ 0 ] } in
+  let lv_uq = { lbase = 0; lview = None; lfields = [ 1 ] } in
+  check "union fixed" (api_alias_lval_vertex u_ty lv_up = api_alias_lval_vertex u_ty lv_uq && api_alias_lval_vertex u_ty lv_up <> None);
+  check "union upstream" (api_alias_lval_vertex_upstream u_ty lv_up <> api_alias_lval_vertex_upstream u_ty lv_uq);
+  let ty_i = TStruct [ ((1, z 0), TPrim (z 8)) ] in
+  let fm_ty = [ (0, TStruct [ ((0, z 0), ty_i) ]) ] in
+  let lv_cast = { lbase = 0; lview = Some ty_i; lfields = [ 1 ] } in
+  let lv_path = { lbase = 0; lview = None; lfields = [ 0; 1 ] } in
+  check "first_member fixed" (api_alias_lval_vertex fm_ty lv_cast = api_alias_lval_vertex fm_ty lv_path && api_alias_lval_vertex fm_ty lv_cast <> None);
+  check "first_member upstream" (api_alias_lval_vertex_upstream fm_ty lv_cast <> api_alias_lval_vertex_upstream fm_ty lv_path);
+  check "summary fixed" (api_alias_inst_summary [ 0 ] [ (0, 5) ] [ (0, 2) ] 5 = 2);
+  check "summary upstream" (api_alias_inst_summary_upstream [ 0 ] [ (0, 5) ] [ (0, 2) ] 5 <> 2);
+  let sb = [ ((0, 2), 7); ((1, 2), 7) ] in
+  check "loop_incl fixed" (not (api_alias_incl [ 0; 1 ] 2 sb []));
+  check "loop_incl upstream" (api_alias_incl_upstream [ 0; 1 ] 2 sb []);
+  (* 9. crash models #290, #291, #292 (all sub-crashes) *)
+  check "region node int2ptr upstream" (api_region_node_upstream RIntToPtr = None);
+  check "region node int2ptr fixed" (api_region_node RIntToPtr <> None);
+  check "region node fam upstream" (api_region_node_upstream (RField (z 4, z 0)) = None);
+  check "region node fam fixed" (api_region_node (RField (z 4, z 0)) <> None);
+  check "region node incarr upstream" (api_region_node_upstream RIncompleteArray = None);
+  check "region node incarr fixed" (api_region_node RIncompleteArray <> None);
   check "obj path upstream" (api_obj_path_upstream (OPtr OInt) [ RS; RI ] = None);
   check "obj path fixed" (api_obj_path (OPtr OInt) [ RS; RI ] = Some OInt);
   check "bind upstream" (api_bind_targets_upstream 1 [ 1; 2 ] = None);
   check "bind fixed" (api_bind_targets 1 [ 1; 2 ] = Some [ 1 ]);
+  check "fsucc upstream" (api_alias_fsucc_upstream [ (ELPtr, 1); (ELField 0, 2) ] 0 = None);
+  check "fsucc fixed" (api_alias_fsucc [ (ELPtr, 1); (ELField 0, 2) ] 0 = Some (Some 2));
+  check "lhost_mem upstream" (api_alias_lhost_mem_upstream 0 (MConstAddr (z 8192)) = None);
+  check "lhost_mem fixed" (api_alias_lhost_mem 0 (MConstAddr (z 8192)) = Some 0);
   print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
   print_endline ("API_VERIFIED_OPS=" ^ string_of_int __VER_VALS__);
   print_endline ("API_UPSTREAM_OPS=" ^ string_of_int __UP_VALS__);
@@ -655,7 +711,7 @@ for fname in rocq_files:
     loc_by_file[fname] = len(raw.splitlines())
     text = strip_coq_comments(raw)
     stripped[fname] = text
-    theorems_by_file[fname] = len(re.findall(r"^\s*Theorem\s+", text, re.M))
+    theorems_by_file[fname] = len(re.findall(r"^\s*(?:Theorem|Corollary)\s+", text, re.M))
     lemmas_by_file[fname] = len(re.findall(r"^\s*Lemma\s+", text, re.M))
 
 ocaml_files = [
@@ -681,7 +737,7 @@ CLASSES = {
 }
 nw_raw = pathlib.Path("NegativeWitnesses.v").read_text(encoding="utf-8")
 nw_text = stripped["NegativeWitnesses.v"]
-nw_thms = re.findall(r"^\s*Theorem\s+([A-Za-z0-9_']+)", nw_text, re.M)
+nw_thms = re.findall(r"^\s*(?:Theorem|Corollary)\s+([A-Za-z0-9_']+)", nw_text, re.M)
 allowed_nw = set(assump["classes"]["closed"]) | set(assump["classes"]["reals"])
 not_allowed_nw = [t for t in nw_thms if "NegativeWitnesses." + t not in allowed_nw]
 if not_allowed_nw:
@@ -743,7 +799,7 @@ if entries:
         details[o[0]][o[1]].append(t)
 
     def statement(name):
-        st = re.search(r"^\s*Theorem\s+" + re.escape(name) + r"\s*:(.*?)^\s*Proof\.",
+        st = re.search(r"^\s*(?:Theorem|Corollary)\s+" + re.escape(name) + r"\s*:(.*?)^\s*Proof\.",
                        nw_text, re.M | re.S)
         return st.group(1).strip() if st else None
 
@@ -784,6 +840,10 @@ if entries:
             "fixed_theorems": d["fixed_theorems"],
             "companions": d["companions"],
         })
+    if unbacked and diff_path.is_file():
+        for u in unbacked:
+            print(f"ERROR: classified as a live defect (class=bug), not confirmed by diff_report.json: {u}")
+        sys.exit(1)
     for u in unbacked:
         notes.append(f"classified as a live defect, not confirmed by diff_report.json: {u}")
 else:

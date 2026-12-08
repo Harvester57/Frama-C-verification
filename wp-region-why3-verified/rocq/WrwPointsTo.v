@@ -7,7 +7,8 @@
 
     - A small pointer language over memory cells (variables and struct
       fields): [&c], reads of a cell, dereferences, pointer/integer
-      round trips, stores through pointers, aggregate copies.
+      round trips, stores through pointers, aggregate copies ([SCopy]),
+      and byte-wise pointer copies ([SByteCopy]).
     - Its concrete semantics ([exec]).
     - The constraints a solution must satisfy ([sat_stmt]) and a boolean
       checker ([checkb]) proved equivalent.
@@ -17,8 +18,9 @@
       dereferences in different pointee nodes denote different cells
       ([separation_sound]), the property WP relies on when it gives each
       region its own memory variable.
-    - A union-find solver ([solve]) whose result is accepted only if the
-      checker validates it ([solve_sound]). *)
+    - A union-find solver ([solve]) whose fresh-node base is strictly
+      above all cells referenced in the program and whose result is
+      accepted only if the checker validates it ([solve_sound]). *)
 
 From Stdlib Require Import ZArith Lia Bool List.
 Import ListNotations.
@@ -43,7 +45,8 @@ Inductive pexp : Type :=
 Inductive stmt : Type :=
   | SAssign (c : cell) (e : pexp)               (** [c = e] *)
   | SStore (c : cell) (e : pexp)                (** [*c = e] *)
-  | SCopy (dst src : list cell).                (** aggregate copy, field by field *)
+  | SCopy (dst src : list cell)                 (** aggregate copy, field by field *)
+  | SByteCopy (dst src : cell).                 (** byte-wise copy of cell [src] into [dst] *)
 
 Definition state : Type := cell -> value.
 
@@ -72,6 +75,7 @@ Definition exec_stmt (st : state) (s : stmt) : state :=
   | SAssign c e => upd st c (eval st e)
   | SStore c e => match st c with VPtr d => upd st d (eval st e) | VInt _ => st end
   | SCopy dst src => copy st st dst src
+  | SByteCopy dst src => upd st dst (st src)
   end.
 
 Definition exec (st : state) (p : list stmt) : state := fold_left exec_stmt p st.
@@ -108,6 +112,7 @@ Definition sat_stmt (s : sol) (st : stmt) : Prop :=
   | SAssign c e => oeq (pt s (rg s c)) (enode s e)
   | SStore c e => oeq (pt s (pt s (rg s c))) (enode s e)
   | SCopy dst src => sat_copy s dst src
+  | SByteCopy dst src => pt s (rg s dst) = pt s (rg s src)
   end.
 
 Definition sat (s : sol) (p : list stmt) : Prop := Forall (sat_stmt s) p.
@@ -123,6 +128,7 @@ Definition sat_stmtb (s : sol) (st : stmt) : bool :=
   | SAssign c e => oeqb (pt s (rg s c)) (enode s e)
   | SStore c e => oeqb (pt s (pt s (rg s c))) (enode s e)
   | SCopy dst src => sat_copyb s dst src
+  | SByteCopy dst src => Nat.eqb (pt s (rg s dst)) (pt s (rg s src))
   end.
 
 Definition checkb (s : sol) (p : list stmt) : bool := forallb (sat_stmtb s) p.
@@ -141,7 +147,8 @@ Proof.
   intros s p. unfold checkb, sat. rewrite forallb_forall, Forall_forall.
   split; intros H x Hx; specialize (H x Hx); destruct x; cbn in *;
     first [apply oeqb_spec; exact H | apply (proj1 (oeqb_spec _ _)); exact H
-          | apply sat_copyb_spec; exact H | apply (proj1 (sat_copyb_spec _ _ _)); exact H].
+          | apply sat_copyb_spec; exact H | apply (proj1 (sat_copyb_spec _ _ _)); exact H
+          | apply Nat.eqb_eq; exact H | apply (proj2 (Nat.eqb_eq _ _)); exact H].
 Qed.
 
 (** The invariant: a cell holding [&d] maps to a node whose pointee is the
@@ -176,11 +183,12 @@ Qed.
 
 Theorem exec_stmt_sound : forall s st t, sat_stmt s t -> inv s st -> inv s (exec_stmt st t).
 Proof.
-  intros s st [c e|c e|dst src] Hs Hi; cbn in *.
+  intros s st [c e|c e|dst src|dst src] Hs Hi; cbn in *.
   - apply inv_upd; [exact Hi|]. intros d Hd. rewrite (eval_node s st e d Hi Hd) in Hs. exact Hs.
   - destruct (st c) as [m|] eqn:Ec; [|exact Hi]. apply inv_upd; [exact Hi|].
     intros d Hd. rewrite (eval_node s st e d Hi Hd) in Hs. rewrite <- (Hi c m Ec). exact Hs.
   - apply copy_sound; assumption.
+  - apply inv_upd; [exact Hi|]. intros d Hd. rewrite Hs. apply Hi, Hd.
 Qed.
 
 Theorem exec_sound : forall s p st, sat s p -> inv s st -> inv s (exec st p).
@@ -214,9 +222,28 @@ Qed.
 (* Section 3: a union-find solver validated by the checker                   *)
 (* ========================================================================= *)
 
+Fixpoint max_cell_exp (e : pexp) : nat :=
+  match e with
+  | EAddr c | ERead c | EDeref c => S c
+  | ERoundTrip e' => max_cell_exp e'
+  | EInt _ => 0%nat
+  end.
+
+Definition max_cell_stmt (t : stmt) : nat :=
+  match t with
+  | SAssign c e | SStore c e => Nat.max (S c) (max_cell_exp e)
+  | SCopy dst src =>
+    Nat.max (fold_left (fun acc x => Nat.max acc (S x)) dst 0%nat)
+            (fold_left (fun acc x => Nat.max acc (S x)) src 0%nat)
+  | SByteCopy dst src => Nat.max (S dst) (S src)
+  end.
+
+Definition max_cell_prog (p : list stmt) : nat :=
+  fold_left (fun acc t => Nat.max acc (max_cell_stmt t)) p 0%nat.
+
 (** Solver state: representative map, pointee of a representative (by
     construction always a representative), next fresh node. Cells are
-    nodes [0 .. ncells-1]. *)
+    nodes [0 .. base-1]. *)
 Record ufs : Type := mkufs { uf_rep : node -> node; uf_pt : node -> option node; uf_next : node }.
 
 Definition uf_merge (u : ufs) (a b : node) : ufs :=
@@ -251,31 +278,34 @@ Definition uf_pointee (u : ufs) (a : node) : ufs * node :=
     (mkufs (uf_rep u) (fun x => if Nat.eqb x ra then Some n else uf_pt u x) (S n), n)
   end.
 
-Definition uf_enode (fuel : nat) (u : ufs) (e : pexp) : ufs * option node :=
-  let fix go (e : pexp) : ufs * option node :=
-    match e with
-    | EAddr c => (u, Some c)
-    | ERead c => let '(u1, n) := uf_pointee u c in (u1, Some n)
-    | EDeref c =>
-      let '(u1, n) := uf_pointee u c in let '(u2, m) := uf_pointee u1 n in (u2, Some m)
-    | ERoundTrip e' => go e'
-    | EInt _ => (u, None)
-    end in go e.
+Fixpoint uf_enode (u : ufs) (e : pexp) : ufs * option node :=
+  match e with
+  | EAddr c => (u, Some c)
+  | ERead c => let '(u1, n) := uf_pointee u c in (u1, Some n)
+  | EDeref c =>
+    let '(u1, n) := uf_pointee u c in let '(u2, m) := uf_pointee u1 n in (u2, Some m)
+  | ERoundTrip e' => uf_enode u e'
+  | EInt _ => (u, None)
+  end.
 
 Definition uf_stmt (fuel : nat) (u : ufs) (t : stmt) : ufs :=
   match t with
   | SAssign c e =>
     let '(u1, n) := uf_pointee u c in
-    let '(u2, m) := uf_enode fuel u1 e in
+    let '(u2, m) := uf_enode u1 e in
     match m with Some k => uf_union fuel u2 n k | None => u2 end
   | SStore c e =>
     let '(u1, n) := uf_pointee u c in let '(u2, n2) := uf_pointee u1 n in
-    let '(u3, m) := uf_enode fuel u2 e in
+    let '(u3, m) := uf_enode u2 e in
     match m with Some k => uf_union fuel u3 n2 k | None => u3 end
   | SCopy dst src =>
     fold_left (fun u0 dc => let '(u1, n) := uf_pointee u0 (fst dc) in
                             let '(u2, m) := uf_pointee u1 (snd dc) in uf_union fuel u2 n m)
               (combine dst src) u
+  | SByteCopy dst src =>
+    let '(u1, n) := uf_pointee u dst in
+    let '(u2, m) := uf_pointee u1 src in
+    uf_union fuel u2 n m
   end.
 
 (** Read the solution off the final solver state; missing pointees are a
@@ -285,13 +315,15 @@ Definition uf_sol (u : ufs) : sol :=
         (fun n => match uf_pt u (uf_rep u n) with Some p => uf_rep u p | None => uf_next u end).
 
 Definition solve_raw (ncells fuel rounds : nat) (p : list stmt) : ufs :=
-  let u0 := mkufs (fun x => x) (fun _ => None) ncells in
+  let base := Nat.max ncells (max_cell_prog p) in
+  let u0 := mkufs (fun x => x) (fun _ => None) base in
   let fix iter (r : nat) (u : ufs) := match r with O => u | S r' => iter r' (fold_left (uf_stmt fuel) p u) end in
   iter rounds u0.
 
 Definition solve (ncells : nat) (p : list stmt) : option sol :=
-  let fuel := S (ncells + 4 * length p) in
-  let s := uf_sol (solve_raw ncells (4 * fuel) (S (length p)) p) in
+  let base := Nat.max ncells (max_cell_prog p) in
+  let fuel := S (base + 4 * length p) in
+  let s := uf_sol (solve_raw base (4 * fuel) (S (length p)) p) in
   if checkb s p then Some s else None.
 
 Theorem solve_sound : forall ncells p s, solve ncells p = Some s -> sat s p.

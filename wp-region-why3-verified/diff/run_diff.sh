@@ -125,6 +125,7 @@ cp "${ROCQ_DIR}/zarith_shim.ml" \
   ocamlfind ocamlopt -package zarith -w "${OCAML_WARN}" -linkpkg \
     zarith_shim.cmx wp_region_why3_core_rocq.cmx diff_probe_extracted.ml -o diff_probe_extracted \
     || harness_failure "diff_probe_extracted failed to build"
+  rm -f "${BUILD_DIR}/probe_e.json"
   DIFF_SEED="${SEED}" DIFF_ORACLE_FILE="${BUILD_DIR}/c99_gcc_O2.txt" DIFF_EXTRACTED_OUT="${BUILD_DIR}/probe_e.json" \
     ./diff_probe_extracted > probe_e.log 2>&1 || true
   grep '^\[diff-E\]' probe_e.log | head -n 20 || true
@@ -155,8 +156,8 @@ partc_one() {
 export -f partc_one
 export PC BUILD_DIR
 find "${PC}/corpus" -maxdepth 1 -name 'prog_*.c' -print0 | xargs -0 -n 1 -P "${JOBS}" bash -c 'partc_one "$0"'
-for f in bug_alias_a5.c bug_alias_a5b.c bug_alias_a6.c bug_alias_a7.c bug_alias_a10.c \
-         ctl_alias_a5.c ctl_alias_a6.c ctl_alias_a7.c ctl_alias_a10.c; do
+for f in bug_alias_a5.c bug_alias_a5b.c bug_alias_a6.c bug_alias_a7.c bug_alias_a8.c bug_alias_a10.c \
+         ctl_alias_a5.c ctl_alias_a6.c ctl_alias_a7.c ctl_alias_a8.c ctl_alias_a10.c; do
   (cd "${SCRIPT_DIR}/live" && DIFF_D_OUT="${PC}/probe/${f%.c}.jsonl" DIFF_D_NAME="${f}" \
      timeout 600 frama-c -no-variadic-translation "${f}" -load-module "${BUILD_DIR}/diff_probe_upstream.cmxs") \
      > "${PC}/probe/${f%.c}.log" 2>&1 || true

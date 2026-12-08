@@ -13,10 +13,10 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 10.441,
-  "wp_region_why3_build_warning_count": 2,
+  "build_time_seconds": 15.17,
+  "wp_region_why3_build_warning_count": 0,
   "admitted_count": 0,
-  "section_scoped_declarations": 3,
+  "section_scoped_declarations": 4,
   "zero_custom_axioms": true,
   "zero_compcert_parameters_core": true,
   "zero_obj_magic": true,
@@ -31,15 +31,15 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/wp_region_why3_core_rocq.ml": "31d7b3c0c46222d6cdf9ea881ddb57e5f61e9f3e5c4fa4c4e5ac79d442b9a9b0",
-    "extracted/wp_region_why3_core_rocq.mli": "0556dfd98c5017f6f21e667433ecb74d816a0156c5b29ce9c3c3a790baf64a00"
+    "extracted/wp_region_why3_core_rocq.ml": "4e5e30dffd2be58c09a3fb300321ca75e5d6e112080090af7c5650ab24ad1d0c",
+    "extracted/wp_region_why3_core_rocq.mli": "9f77d2a57f4ed3c1028565e716444032149ef0dc7e8e09bce9351c907e1fc5a8"
   },
-  "exported_operations_count": 36,
-  "verified_operations_count": 28,
-  "upstream_operations_count": 8,
-  "assumptions_checked": 101,
-  "closed_under_global_context_count": 99,
-  "stdlib_reals_only_count": 2,
+  "exported_operations_count": 55,
+  "verified_operations_count": 37,
+  "upstream_operations_count": 18,
+  "assumptions_checked": 147,
+  "closed_under_global_context_count": 142,
+  "stdlib_reals_only_count": 5,
   "stdlib_reals_and_compcert_count": 0,
   "allowed_stdlib_reals_axioms": [
     "ClassicalDedekindReals.sig_forall_dec",
@@ -75,7 +75,7 @@
       "reals_compcert": 0
     },
     "WrwWhy3Coll.v": {
-      "closed": 2,
+      "closed": 6,
       "reals": 1,
       "reals_compcert": 0
     },
@@ -85,28 +85,28 @@
       "reals_compcert": 0
     },
     "WrwRegion.v": {
-      "closed": 4,
+      "closed": 10,
       "reals": 0,
       "reals_compcert": 0
     },
     "WrwAlias.v": {
-      "closed": 1,
+      "closed": 8,
       "reals": 0,
       "reals_compcert": 0
     },
     "NegativeWitnesses.v": {
-      "closed": 39,
+      "closed": 51,
       "reals": 0,
       "reals_compcert": 0
     },
     "WrwApi.v": {
-      "closed": 4,
+      "closed": 9,
       "reals": 0,
       "reals_compcert": 0
     },
     "WrwCompCertBridge.v": {
-      "closed": 8,
-      "reals": 1,
+      "closed": 17,
+      "reals": 4,
       "reals_compcert": 0
     }
   },
@@ -148,6 +148,10 @@
     "WrwWhy3Mem.memcpy_fixed_copy_sep",
     "WrwWhy3Coll.vlist_axioms_model",
     "WrwWhy3Coll.vset_range_closed",
+    "WrwWhy3Coll.vset_ranges_spec",
+    "WrwWhy3Coll.vset_range_disjoint_iff",
+    "WrwWhy3Coll.sequence_lemmas",
+    "WrwWhy3Coll.sequence_equal_spec",
     "WrwPointsTo.checkb_spec",
     "WrwPointsTo.exec_stmt_sound",
     "WrwPointsTo.exec_sound",
@@ -158,7 +162,20 @@
     "WrwRegion.separated_fixed_sound",
     "WrwRegion.region_fixed_sound",
     "WrwRegion.region_fixed_sound_cell",
+    "WrwRegion.contract_fixed_sound",
+    "WrwRegion.memval_range_fixed_disjoint_iff",
+    "WrwRegion.memval_init_fixed_spec",
+    "WrwRegion.memval_valid_base_fixed_spec",
+    "WrwRegion.region_node_fixed_spec",
+    "WrwRegion.obj_of_path_fixed_spec",
     "WrwAlias.alias_fixed_sound",
+    "WrwAlias.vertex_of_lval_fixed_spec",
+    "WrwAlias.inst_fixed_on_spec",
+    "WrwAlias.inst_fixed_preserves_alias",
+    "WrwAlias.incl_fixed_spec",
+    "WrwAlias.bind_targets_fixed_spec",
+    "WrwAlias.fsucc_opt_fixed_spec",
+    "WrwAlias.lhost_mem_fixed_spec",
     "NegativeWitnesses.fixed_membytes_memcpy_length_satisfies_spec",
     "NegativeWitnesses.refute_buggy_membytes_memcpy_length",
     "NegativeWitnesses.refute_buggy_membytes_memcpy_length_copy_sep",
@@ -179,12 +196,24 @@
     "NegativeWitnesses.refute_buggy_wp_from_nothing",
     "NegativeWitnesses.fixed_memval_may_must_satisfies_spec",
     "NegativeWitnesses.refute_buggy_memval_may_must",
+    "NegativeWitnesses.refute_buggy_memval_may_must_range_offbyone",
+    "NegativeWitnesses.fixed_memval_may_must_range_offbyone_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_memval_may_must_initialized",
+    "NegativeWitnesses.fixed_memval_may_must_initialized_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_memval_may_must_invalid_base",
+    "NegativeWitnesses.fixed_memval_may_must_invalid_base_satisfies_spec",
     "NegativeWitnesses.fixed_region_crashes_satisfies_spec",
     "NegativeWitnesses.refute_buggy_region_crashes",
+    "NegativeWitnesses.refute_buggy_region_crashes_fam",
+    "NegativeWitnesses.refute_buggy_region_crashes_incomplete_array",
     "NegativeWitnesses.fixed_zeroalias_array_crash_satisfies_spec",
     "NegativeWitnesses.refute_buggy_zeroalias_array_crash",
     "NegativeWitnesses.fixed_alias_crashes_satisfies_spec",
     "NegativeWitnesses.refute_buggy_alias_crashes",
+    "NegativeWitnesses.fixed_alias_crashes_fsucc_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_alias_crashes_fsucc",
+    "NegativeWitnesses.fixed_alias_crashes_const_addr_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_alias_crashes_const_addr",
     "NegativeWitnesses.fixed_alias_union_fields_satisfies_spec",
     "NegativeWitnesses.refute_buggy_alias_union_fields",
     "NegativeWitnesses.fixed_alias_first_member_cast_satisfies_spec",
@@ -199,36 +228,53 @@
     "NegativeWitnesses.fixed_addr_int_pigeonhole_satisfies_spec",
     "NegativeWitnesses.companion_literals_signed_char_read",
     "WrwApi.api_may_alias_sound",
+    "WrwApi.api_region_may_alias_sound",
+    "WrwApi.api_contract_may_alias_sound",
     "WrwApi.api_region_separated_sound",
     "WrwApi.api_memcpy_read_spec",
     "WrwApi.api_codec_spec",
+    "WrwApi.api_alias_lval_vertex_sound",
+    "WrwApi.api_alias_inst_summary_sound",
+    "WrwApi.api_alias_incl_sound",
     "WrwCompCertBridge.bridge_cdiv",
+    "WrwCompCertBridge.bridge_cdiv_signed",
+    "WrwCompCertBridge.bridge_cdiv64",
     "WrwCompCertBridge.bridge_to_uint32",
     "WrwCompCertBridge.bridge_to_sint32",
+    "WrwCompCertBridge.bridge_to_uint64",
+    "WrwCompCertBridge.bridge_to_sint64",
     "WrwCompCertBridge.bridge_shl",
     "WrwCompCertBridge.bridge_shru",
+    "WrwCompCertBridge.bridge_shl64",
+    "WrwCompCertBridge.bridge_shru64",
+    "WrwCompCertBridge.bridge_bitwise_32",
     "WrwCompCertBridge.bridge_decode_le",
     "WrwCompCertBridge.bridge_decode_be",
-    "WrwCompCertBridge.bridge_encode_le"
+    "WrwCompCertBridge.bridge_encode_le",
+    "WrwCompCertBridge.bridge_encode_be",
+    "WrwCompCertBridge.bridge_valid_rw_perm"
   ],
   "stdlib_reals_only_theorems": [
     "WrwWhy3Coll.cmath_explog_model",
-    "WrwCompCertBridge.bridge_separated_store"
+    "WrwCompCertBridge.bridge_separated_store",
+    "WrwCompCertBridge.bridge_pointsto_separation_store",
+    "WrwCompCertBridge.bridge_region_separation_store",
+    "WrwCompCertBridge.bridge_alias_sound_compcert"
   ],
   "stdlib_reals_and_compcert_theorems": [],
-  "theorem_count": 101,
-  "lemma_count": 40,
-  "total_proved_statements": 141,
+  "theorem_count": 147,
+  "lemma_count": 43,
+  "total_proved_statements": 190,
   "theorems_by_file": {
     "WrwWhy3Int.v": 25,
     "WrwWhy3Mem.v": 10,
-    "WrwWhy3Coll.v": 3,
+    "WrwWhy3Coll.v": 7,
     "WrwPointsTo.v": 6,
-    "WrwRegion.v": 4,
-    "WrwAlias.v": 1,
-    "NegativeWitnesses.v": 39,
-    "WrwApi.v": 4,
-    "WrwCompCertBridge.v": 9,
+    "WrwRegion.v": 10,
+    "WrwAlias.v": 8,
+    "NegativeWitnesses.v": 51,
+    "WrwApi.v": 9,
+    "WrwCompCertBridge.v": 21,
     "Extract.v": 0
   },
   "lemmas_by_file": {
@@ -237,29 +283,29 @@
     "WrwWhy3Coll.v": 2,
     "WrwPointsTo.v": 5,
     "WrwRegion.v": 6,
-    "WrwAlias.v": 2,
-    "NegativeWitnesses.v": 1,
+    "WrwAlias.v": 4,
+    "NegativeWitnesses.v": 0,
     "WrwApi.v": 0,
-    "WrwCompCertBridge.v": 3,
+    "WrwCompCertBridge.v": 5,
     "Extract.v": 0
   },
-  "rocq_loc_total": 2623,
+  "rocq_loc_total": 3625,
   "rocq_loc_by_file": {
-    "WrwWhy3Int.v": 464,
+    "WrwWhy3Int.v": 463,
     "WrwWhy3Mem.v": 376,
-    "WrwWhy3Coll.v": 133,
-    "WrwPointsTo.v": 302,
-    "WrwRegion.v": 181,
-    "WrwAlias.v": 61,
-    "NegativeWitnesses.v": 519,
-    "WrwApi.v": 144,
-    "WrwCompCertBridge.v": 145,
-    "Extract.v": 298
+    "WrwWhy3Coll.v": 248,
+    "WrwPointsTo.v": 334,
+    "WrwRegion.v": 406,
+    "WrwAlias.v": 358,
+    "NegativeWitnesses.v": 433,
+    "WrwApi.v": 260,
+    "WrwCompCertBridge.v": 383,
+    "Extract.v": 364
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/wp_region_why3_core_rocq.ml": 1119,
-    "extracted/wp_region_why3_core_rocq.mli": 356
+    "extracted/wp_region_why3_core_rocq.ml": 2029,
+    "extracted/wp_region_why3_core_rocq.mli": 536
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",
@@ -408,14 +454,20 @@
       "id": "bug_memval_may_must",
       "stem": "memval_may_must",
       "classification": "bug",
-      "upstream_lines": "plugins/wp/src/MemVal.ml:637,plugins/wp/src/MemVal.ml:641,plugins/wp/src/MemVal.ml:540",
+      "upstream_lines": "plugins/wp/src/MemVal.ml:637,plugins/wp/src/MemVal.ml:621,plugins/wp/src/MemVal.ml:641,plugins/wp/src/MemVal.ml:540",
       "diff_report_id": "bug_memval_may_must",
       "live_status": "confirmed_live",
       "refutations": [
-        "refute_buggy_memval_may_must"
+        "refute_buggy_memval_may_must",
+        "refute_buggy_memval_may_must_range_offbyone",
+        "refute_buggy_memval_may_must_initialized",
+        "refute_buggy_memval_may_must_invalid_base"
       ],
       "fixed_theorems": [
-        "fixed_memval_may_must_satisfies_spec"
+        "fixed_memval_may_must_satisfies_spec",
+        "fixed_memval_may_must_range_offbyone_satisfies_spec",
+        "fixed_memval_may_must_initialized_satisfies_spec",
+        "fixed_memval_may_must_invalid_base_satisfies_spec"
       ],
       "companions": []
     },
@@ -427,7 +479,9 @@
       "diff_report_id": "bug_region_crashes",
       "live_status": "confirmed_live",
       "refutations": [
-        "refute_buggy_region_crashes"
+        "refute_buggy_region_crashes",
+        "refute_buggy_region_crashes_fam",
+        "refute_buggy_region_crashes_incomplete_array"
       ],
       "fixed_theorems": [
         "fixed_region_crashes_satisfies_spec"
@@ -457,10 +511,14 @@
       "diff_report_id": "bug_alias_crashes",
       "live_status": "confirmed_live",
       "refutations": [
-        "refute_buggy_alias_crashes"
+        "refute_buggy_alias_crashes",
+        "refute_buggy_alias_crashes_fsucc",
+        "refute_buggy_alias_crashes_const_addr"
       ],
       "fixed_theorems": [
-        "fixed_alias_crashes_satisfies_spec"
+        "fixed_alias_crashes_satisfies_spec",
+        "fixed_alias_crashes_fsucc_satisfies_spec",
+        "fixed_alias_crashes_const_addr_satisfies_spec"
       ],
       "companions": []
     },
@@ -610,10 +668,10 @@
   "compcert_bridge": {
     "mode": "upstream_coq_compcert_3_18_wp_region_why3",
     "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Coqlib}, compcert.common.{AST,Values,Memdata,Memory})",
-    "bridge_theorem_count": 9,
-    "bridge_lemma_count": 3,
-    "closed_count": 8,
-    "stdlib_reals_only_count": 1,
+    "bridge_theorem_count": 21,
+    "bridge_lemma_count": 5,
+    "closed_count": 17,
+    "stdlib_reals_only_count": 4,
     "stdlib_reals_and_compcert_count": 0,
     "compcert_parameter_theorems": [],
     "zero_custom_axioms": true

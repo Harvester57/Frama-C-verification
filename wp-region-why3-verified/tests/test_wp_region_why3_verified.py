@@ -99,8 +99,38 @@ EXPECTED_AXIOMS_PER_FILE = {"cbits": 122, "cmath": 12, "memaddr": 8, "vlist": 7}
 
 # Theorems the documentation and the issues cite: they must exist.
 CITED_THEOREMS = {
-    "WrwApi.v": ["api_may_alias_sound", "api_region_separated_sound", "api_memcpy_read_spec", "api_codec_spec"],
-    "NegativeWitnesses.v": ["refute_buggy_membytes_memcpy_length_copy_sep", "companion_literals_signed_char_read"],
+    "WrwApi.v": [
+        "api_may_alias_sound",
+        "api_region_may_alias_sound",
+        "api_contract_may_alias_sound",
+        "api_region_separated_sound",
+        "api_memcpy_read_spec",
+        "api_codec_spec",
+        "api_alias_lval_vertex_sound",
+        "api_alias_inst_summary_sound",
+        "api_alias_incl_sound",
+    ],
+    "NegativeWitnesses.v": [
+        "refute_buggy_membytes_memcpy_length_copy_sep",
+        "refute_buggy_memval_may_must_range_offbyone",
+        "refute_buggy_memval_may_must_initialized",
+        "refute_buggy_memval_may_must_invalid_base",
+        "refute_buggy_region_crashes_fam",
+        "refute_buggy_region_crashes_incomplete_array",
+        "refute_buggy_alias_crashes_fsucc",
+        "refute_buggy_alias_crashes_const_addr",
+        "companion_literals_signed_char_read",
+    ],
+    "WrwCompCertBridge.v": [
+        "bridge_cdiv_signed",
+        "bridge_cdiv64",
+        "bridge_bitwise_32",
+        "bridge_separated_store",
+        "bridge_valid_rw_perm",
+        "bridge_pointsto_separation_store",
+        "bridge_region_separation_store",
+        "bridge_alias_sound_compcert",
+    ],
 }
 
 EMOJI_RE = re.compile("[\U0001f300-\U0001faff\U00002600-\U000027bf\U0001f1e0-\U0001f1ff\U0000fe0f]")
@@ -195,6 +225,11 @@ def test_diff_and_tests_text_hygiene() -> None:
         raw = f.read_bytes()
         assert b"\r" not in raw, f"CR line ending in {f}"
         assert all(b < 128 for b in raw), f"non-ASCII byte in {f}"
+        assert not raw or raw.endswith(b"\n"), f"missing trailing LF in {f}"
+    verify_sh = (ROCQ_DIR / "verify.sh").read_text(encoding="utf-8")
+    assert "|admit)" in verify_sh, "verify.sh Gate 1 must reject admit"
+    assert "(?:Theorem|Corollary)" in verify_sh, "verify.sh must audit Corollary alongside Theorem"
+    assert "if unbacked and diff_path.is_file():" in verify_sh, "verify.sh Gate 6 must fail on unconfirmed bugs"
     for text_file in [*PROTO_ROOT.rglob("*.sh"), *PROTO_ROOT.rglob("*.ml"), *PROTO_ROOT.rglob("*.mli")]:
         assert b"\r" not in text_file.read_bytes(), f"CR line ending in {text_file}"
 
@@ -218,6 +253,8 @@ def test_dune_links_upstream_flocq_and_compcert() -> None:
         assert lib in dune_text
     bridge = _rocq_source(BRIDGE_FILE)
     assert re.search(r"From\s+compcert(\.\w+)*\s+Require", bridge), "bridge does not import upstream CompCert"
+    for mod in ("WrwWhy3Int", "WrwWhy3Mem", "WrwPointsTo", "WrwRegion", "WrwAlias", "WrwApi"):
+        assert re.search(rf"\b{mod}\b", bridge), f"CompCert bridge does not connect {mod}"
     for v in V_FILES:
         if v not in (BRIDGE_FILE, "Extract.v"):
             assert not re.search(r"From\s+compcert\b", _rocq_source(v)), f"{v} imports CompCert"
@@ -248,12 +285,13 @@ def test_extracted_ocaml_hygiene_and_exports() -> None:
     )
     mli_vals = re.findall(r"^val\s+(api_[A-Za-z0-9_']+)\s*:", mli_bytes.decode("utf-8"), re.M)
     assert set(api_defs) == set(mli_vals)
-    assert len(mli_vals) == 36
+    assert len(mli_vals) == 55
     upstream = [op for op in mli_vals if op.endswith("_upstream")]
-    assert len(upstream) == 8
+    assert len(upstream) == 18
     harness = (DIFF_DIR / "diff_probe_extracted.ml").read_text(encoding="utf-8")
     for op in mli_vals:
         assert f"W.{op} " in harness, f"{op} not called by the Part E harness"
+    assert "no extracted counterpart" not in harness, "Part E must not hand-transcribe witnesses"
     extract = _rocq_source("Extract.v")
     assert 'Extraction "wp_region_why3_core_rocq.ml"' in extract
 
@@ -281,6 +319,7 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
         assert rep[key] is True, key
     assert rep["rocq_version"].startswith("The Rocq Prover, version 9.2")
     assert rep["ocaml_version"] == "5.5.2"
+    assert rep["wp_region_why3_build_warning_count"] == 0
 
     total_thms = sum(len(_theorems(v)) for v in V_FILES if v != "Extract.v")
     total_lems = sum(len(_lemmas(v)) for v in V_FILES if v != "Extract.v")
@@ -299,9 +338,9 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
     assert all(t.startswith(("WrwCompCertBridge.", "WrwWhy3Coll.cmath_")) for t in not_closed), not_closed
     assert not any(t.startswith("NegativeWitnesses.") for t in not_closed)
 
-    assert rep["exported_operations_count"] == 36
-    assert rep["verified_operations_count"] == 28
-    assert rep["upstream_operations_count"] == 8
+    assert rep["exported_operations_count"] == 55
+    assert rep["verified_operations_count"] == 37
+    assert rep["upstream_operations_count"] == 18
 
     assert rep["extracted_sha256"]["extracted/wp_region_why3_core_rocq.ml"] == _sha256(EXTRACTED_ML)
     assert rep["extracted_sha256"]["extracted/wp_region_why3_core_rocq.mli"] == _sha256(EXTRACTED_MLI)
@@ -396,25 +435,25 @@ def test_diff_report_five_parts_passed() -> None:
     d = parts["D"]
     assert d["programs_ran"] > 0 and d["cli_vs_inprocess_disagreements"] == 0
     assert d["model_soundness_disagreements"] == 0
-    assert all(d["defects_reproduced_in_process"].values()) and len(d["defects_reproduced_in_process"]) == 4
-    assert all(d["controls_ok_in_process"].values())
+    assert all(d["defects_reproduced_in_process"].values()) and len(d["defects_reproduced_in_process"]) == 5
+    assert all(d["controls_ok_in_process"].values()) and len(d["controls_ok_in_process"]) == 5
 
     e = parts["E"]
     assert e["failures"] == []
     assert e["oracle_lines"] == oracle_lines and e["oracle_disagreements"] == 0
     assert e["oracle_upstream_memcpy_mismatches"] > 0
-    assert e["mutants_caught"] == e["mutants_total"] >= 6
-    assert e["api_ops_exercised"] == e["api_ops_total"] == 36
-    assert len(e["api_calls"]) == 36 and all(n > 0 for n in e["api_calls"].values())
+    assert e["mutants_caught"] == e["mutants_total"] >= 14
+    assert e["api_ops_exercised"] == e["api_ops_total"] == 55
+    assert len(e["api_calls"]) == 55 and all(n > 0 for n in e["api_calls"].values())
     for name, st in e["sweeps"].items():
-        assert st["checks"] > 0 and st["applied"] + st["skipped"] == st["checks"], name
+        assert st["checks"] > 0 and st["applied"] > 0 and st["applied"] + st["skipped"] == st["checks"], name
         if name.endswith("_upstream"):
             assert st["refuted"] > 0, name
         else:
             assert st["refuted"] == 0, name
-    for name in ("region_separated", "memcpy_read", "may_alias", "separated", "included", "codec"):
-        assert e["sweeps"][name]["applied"] > 0, name
     assert set(e["witnesses"]) == set(LIVE_DEFECT_ISSUES) and all(e["witnesses"].values())
+    for wid, enc in e["witness_encodings"].items():
+        assert "transcribed" not in enc and "no extracted" not in enc, f"{wid}: {enc}"
 
     live = {x["id"]: x for x in diff["live_defects"]}
     assert set(live) == set(LIVE_DEFECT_ISSUES)
@@ -426,7 +465,7 @@ def test_diff_report_five_parts_passed() -> None:
     assert s["github_issues"] == sorted(LIVE_DEFECT_ISSUES.values()) == list(range(282, 298))
     assert s["live_defects"] == s["live_defects_reproduced"] == 16
     assert s["seeded_soundness_disagreements"] == 0
-    assert s["mutants_caught"] >= 6 and s["api_ops_exercised"] == 36
+    assert s["mutants_caught"] >= 14 and s["api_ops_exercised"] == 55
 
 
 def test_live_manifest_files_exist() -> None:

@@ -101,8 +101,8 @@ def gen_stmt(pr: Prog, rnd: random.Random) -> None:
         q, p = rnd.choice(QS), rnd.choice(PS)
         pr.emit(f"{q} = &{p};", f"SAssign ({pr.c(q)}, EAddr {pr.c(p)})")
     else:
-        q, p = rnd.choice(QS), rnd.choice(PS)
-        pr.emit(f"{q} = &{p};", f"SAssign ({pr.c(q)}, EAddr {pr.c(p)})")
+        x, v = rnd.choice(XS), rnd.randrange(100)
+        pr.emit(f"{x} = {v};", f"SAssign ({pr.c(x)}, EInt (BigZ.of_int {v}))")
 
 
 def target_expr(ptr: str, cands: list[str], cast: str = "") -> str:

@@ -1,21 +1,19 @@
 (* Part E: native harness over the extracted Wp_region_why3_core_rocq.
    1. Oracle replay: every line of the Part A C99 oracle through the
       matching api_* operation (0 disagreements required).
-   2. Model witnesses of the 16 live defects (#282-#297): the upstream model
-      gives the wrong answer, the verified operation the right one. #284,
-      #285, #288, #294, #295 and #297 have no dedicated _upstream operation:
-      they are encoded through api_may_alias / api_exec_target (entry
-      bindings dropped, field-path cells instead of byte cells, fresh summary
-      vertex); #296 transcribes incl_upstream / incl_fixed of
-      NegativeWitnesses.v (no extracted counterpart). The encoding of each
-      witness is reported in witness_encodings.
+   2. Model witnesses of all 16 live defects (#282-#297) and every sub-defect
+      of multi-part issues (#289, #290, #292): every single witness calls the
+      extracted verified and _upstream api_* operations directly (zero
+      hand-transcribed OCaml workarounds).
    3. Seeded sweeps (DIFF_SEED): region graphs vs reachability, memories vs a
-      naive memcpy, programs for api_may_alias vs api_exec_target, byte
-      ranges, codec, bit operations, crash models. Every sweep takes the
-      operation under test as a parameter.
-   4. Mutants of the verified operations, run through the same sweeps; each
-      must be caught.
-   5. Coverage: calls per exported api_* operation (36 expected).
+      naive memcpy, programs for api_may_alias / api_region_may_alias /
+      api_contract_may_alias vs api_exec_target (with non-vacuous precision
+      checks), MemVal separated/range/init/valid_base, byte ranges, codec,
+      bit operations, Alias lval-vertex / summary / loop-inclusion, and all
+      crash models.
+   4. 14 mutants of the verified operations, run through the same sweeps;
+      each must be caught.
+   5. Coverage: calls per exported api_* operation (55 expected).
    Writes JSON to $DIFF_EXTRACTED_OUT. *)
 
 module BigZ = Z
@@ -30,19 +28,24 @@ let failures : string list ref = ref []
 let fail msg = if List.length !failures < 40 then failures := msg :: !failures
 
 (* ------------------------------------------------------------------------ *)
-(* Counted wrappers of the 36 exported operations                           *)
+(* Counted wrappers of the 55 exported operations                           *)
 (* ------------------------------------------------------------------------ *)
 
 let api_names =
   [ "api_to_uint"; "api_to_sint"; "api_cdiv"; "api_cmod"; "api_land"; "api_lor"; "api_lxor"; "api_lnot";
     "api_lsl"; "api_lsr"; "api_bit_test"; "api_separated"; "api_included"; "api_sep_memval_upstream";
-    "api_valid_rw"; "api_decode"; "api_encode"; "api_decode_be"; "api_memcpy_read"; "api_memcpy_read_upstream";
-    "api_vrepeat"; "api_vnth"; "api_region_included"; "api_region_included_upstream"; "api_region_separated";
-    "api_region_separated_upstream"; "api_exec_target"; "api_may_alias"; "api_may_alias_upstream"; "api_check";
-    "api_region_node"; "api_region_node_upstream"; "api_obj_path"; "api_obj_path_upstream"; "api_bind_targets";
-    "api_bind_targets_upstream" ]
+    "api_sep_memval_range_upstream"; "api_memval_init"; "api_memval_init_upstream"; "api_memval_valid_base";
+    "api_memval_valid_base_upstream"; "api_valid_rw"; "api_decode"; "api_encode"; "api_decode_be";
+    "api_memcpy_read"; "api_memcpy_read_upstream"; "api_vrepeat"; "api_vnth"; "api_region_included";
+    "api_region_included_upstream"; "api_region_separated"; "api_region_separated_upstream"; "api_exec_target";
+    "api_may_alias"; "api_may_alias_upstream"; "api_region_may_alias"; "api_region_may_alias_upstream";
+    "api_contract_may_alias"; "api_contract_may_alias_upstream"; "api_check"; "api_alias_lval_vertex";
+    "api_alias_lval_vertex_upstream"; "api_alias_inst_summary"; "api_alias_inst_summary_upstream";
+    "api_alias_incl"; "api_alias_incl_upstream"; "api_region_node"; "api_region_node_upstream";
+    "api_obj_path"; "api_obj_path_upstream"; "api_bind_targets"; "api_bind_targets_upstream";
+    "api_alias_fsucc"; "api_alias_fsucc_upstream"; "api_alias_lhost_mem"; "api_alias_lhost_mem_upstream" ]
 
-let calls : (string, int) Hashtbl.t = Hashtbl.create 64
+let calls : (string, int) Hashtbl.t = Hashtbl.create 96
 let tick n = Hashtbl.replace calls n (1 + try Hashtbl.find calls n with Not_found -> 0)
 let to_uint w x = tick "api_to_uint"; W.api_to_uint w x
 let to_sint w x = tick "api_to_sint"; W.api_to_sint w x
@@ -59,6 +62,13 @@ let separated b1 o1 l1 b2 o2 l2 = tick "api_separated"; W.api_separated b1 o1 l1
 let included b1 o1 l1 b2 o2 l2 = tick "api_included"; W.api_included b1 o1 l1 b2 o2 l2
 let sep_memval_upstream b1 o1 l1 b2 o2 l2 =
   tick "api_sep_memval_upstream"; W.api_sep_memval_upstream b1 o1 l1 b2 o2 l2
+let sep_memval_range_upstream b1 o1 l1 b2 o2 l2 =
+  tick "api_sep_memval_range_upstream"; W.api_sep_memval_range_upstream b1 o1 l1 b2 o2 l2
+let memval_init inited b o = tick "api_memval_init"; W.api_memval_init inited b o
+let memval_init_upstream inited b o = tick "api_memval_init_upstream"; W.api_memval_init_upstream inited b o
+let memval_valid_base v ofs len = tick "api_memval_valid_base"; W.api_memval_valid_base v ofs len
+let memval_valid_base_upstream v ofs len =
+  tick "api_memval_valid_base_upstream"; W.api_memval_valid_base_upstream v ofs len
 let valid_rw s b o n = tick "api_valid_rw"; W.api_valid_rw s b o n
 let decode l = tick "api_decode"; W.api_decode l
 let encode n v = tick "api_encode"; W.api_encode n v
@@ -75,13 +85,32 @@ let region_separated_upstream g s t = tick "api_region_separated_upstream"; W.ap
 let exec_target p c = tick "api_exec_target"; W.api_exec_target p c
 let may_alias n p a b = tick "api_may_alias"; W.api_may_alias n p a b
 let may_alias_upstream n p a b = tick "api_may_alias_upstream"; W.api_may_alias_upstream n p a b
+let region_may_alias n inits body a b = tick "api_region_may_alias"; W.api_region_may_alias n inits body a b
+let region_may_alias_upstream n inits body a b =
+  tick "api_region_may_alias_upstream"; W.api_region_may_alias_upstream n inits body a b
+let contract_may_alias n c taken body a b =
+  tick "api_contract_may_alias"; W.api_contract_may_alias n c taken body a b
+let contract_may_alias_upstream n c taken body a b =
+  tick "api_contract_may_alias_upstream"; W.api_contract_may_alias_upstream n c taken body a b
 let check n p = tick "api_check"; W.api_check n p
+let alias_lval_vertex tys lv = tick "api_alias_lval_vertex"; W.api_alias_lval_vertex tys lv
+let alias_lval_vertex_upstream tys lv =
+  tick "api_alias_lval_vertex_upstream"; W.api_alias_lval_vertex_upstream tys lv
+let alias_inst_summary gs sv cv v = tick "api_alias_inst_summary"; W.api_alias_inst_summary gs sv cv v
+let alias_inst_summary_upstream gs sv cv v =
+  tick "api_alias_inst_summary_upstream"; W.api_alias_inst_summary_upstream gs sv cv v
+let alias_incl vars maxd s s' = tick "api_alias_incl"; W.api_alias_incl vars maxd s s'
+let alias_incl_upstream vars maxd s s' = tick "api_alias_incl_upstream"; W.api_alias_incl_upstream vars maxd s s'
 let region_node i = tick "api_region_node"; W.api_region_node i
 let region_node_upstream i = tick "api_region_node_upstream"; W.api_region_node_upstream i
 let obj_path o p = tick "api_obj_path"; W.api_obj_path o p
 let obj_path_upstream o p = tick "api_obj_path_upstream"; W.api_obj_path_upstream o p
 let bind_targets n a = tick "api_bind_targets"; W.api_bind_targets n a
 let bind_targets_upstream n a = tick "api_bind_targets_upstream"; W.api_bind_targets_upstream n a
+let alias_fsucc edges f = tick "api_alias_fsucc"; W.api_alias_fsucc edges f
+let alias_fsucc_upstream edges f = tick "api_alias_fsucc_upstream"; W.api_alias_fsucc_upstream edges f
+let alias_lhost_mem fb e = tick "api_alias_lhost_mem"; W.api_alias_lhost_mem fb e
+let alias_lhost_mem_upstream fb e = tick "api_alias_lhost_mem_upstream"; W.api_alias_lhost_mem_upstream fb e
 
 (* ------------------------------------------------------------------------ *)
 (* 1. Oracle replay                                                         *)
@@ -132,9 +161,8 @@ let replay ?(quiet = false) ?(codec = real_codec) ?(div = real_div) ?(memcpy = m
         | [ "DEC"; w; v ] -> BigZ.equal (codec.dec (codec.enc (int_of_string w / 8) (zs v))) (zs v)
         | [ "SEP"; same; o1; l1; o2; l2; s; i ] ->
             let b2 = if same = "1" then z 1 else z 2 in
-            let a = (z 1, zs o1, zs l1, b2, zs o2, zs l2) in
-            let (b1, o1, l1, b2, o2, l2) = a in
-            sep b1 o1 l1 b2 o2 l2 = (s = "1") && included b1 o1 l1 b2 o2 l2 = (i = "1")
+            sep (z 1) (zs o1) (zs l1) b2 (zs o2) (zs l2) = (s = "1")
+            && included (z 1) (zs o1) (zs l1) b2 (zs o2) (zs l2) = (i = "1")
         | [ "VALID"; size; o; k; v ] -> valid_rw [ (z 1, zs size) ] (z 1) (zs o) (zs k) = (v = "1")
         | "MCPY" :: to_ :: so :: size :: res ->
             let res = zl res in
@@ -206,7 +234,7 @@ let mem_ref m (b, o) =
   | Some (_, v) -> v
   | None -> BigZ.zero
 
-(* Random programs over [nc] cells. *)
+(* Random programs over [nc] cells, including SCopy and SByteCopy. *)
 let gen_expr nc =
   let c () = Random.int nc in
   match Random.int 7 with
@@ -218,12 +246,13 @@ let gen_expr nc =
 
 let gen_prog nc len =
   List.init len (fun _ ->
-      match Random.int 6 with
+      match Random.int 7 with
       | 0 | 1 | 2 -> W.SAssign (Random.int nc, gen_expr nc)
       | 3 -> W.SStore (Random.int nc, gen_expr nc)
-      | _ ->
+      | 4 | 5 ->
           let k = 1 + Random.int 2 in
-          W.SCopy (List.init k (fun _ -> Random.int nc), List.init k (fun _ -> Random.int nc)))
+          W.SCopy (List.init k (fun _ -> Random.int nc), List.init k (fun _ -> Random.int nc))
+      | _ -> W.SByteCopy (Random.int nc, Random.int nc))
 
 let progs =
   lazy
@@ -231,6 +260,15 @@ let progs =
      List.init 300 (fun _ ->
          let nc = 3 + Random.int 4 in
          (nc, gen_prog nc (2 + Random.int 7))))
+
+let region_progs =
+  lazy
+    (Random.init (seed + 12);
+     List.init 250 (fun _ ->
+         let nc = 4 + Random.int 3 in
+         let inits = List.init (1 + Random.int 3) (fun _ -> (Random.int nc, W.EAddr (Random.int nc))) in
+         let body = gen_prog nc (2 + Random.int 6) in
+         (nc, inits, body)))
 
 (* ------------------------------------------------------------------------ *)
 (* 3. Sweeps (parameterised by the operation under test)                    *)
@@ -301,9 +339,11 @@ let sweep_memcpy mc =
     (Lazy.force memcpy_cases);
   st
 
-(* may_alias = Some false must never hold for two cells with the same run-time target. *)
-let sweep_may_alias ma =
+(* may_alias = Some false must never hold for two cells with the same run-time
+   target, AND must return Some false on at least one non-aliased pair (non-vacuity). *)
+let sweep_may_alias ?(check_precision = false) ma =
   let st = new_stat () in
+  let separated_pairs = ref 0 in
   List.iter
     (fun (nc, p) ->
       for a = 0 to nc - 1 do
@@ -313,11 +353,58 @@ let sweep_may_alias ma =
           | None -> st.skipped <- st.skipped + 1
           | Some ans ->
               st.applied <- st.applied + 1;
+              if not ans then incr separated_pairs;
               let ta = exec_target p a and tb = exec_target p b in
               if (not ans) && ta <> None && ta = tb then st.refuted <- st.refuted + 1
         done
       done)
     (Lazy.force progs);
+  if check_precision && !separated_pairs = 0 then fail "sweep_may_alias vacuous: never returned Some false";
+  st
+
+let sweep_region_may_alias rma =
+  let st = new_stat () in
+  List.iter
+    (fun (nc, inits, body) ->
+      let full = List.map (fun (c, e) -> W.SAssign (c, e)) inits @ body in
+      for a = 0 to nc - 1 do
+        for b = a + 1 to nc - 1 do
+          st.checks <- st.checks + 1;
+          match rma nc inits body a b with
+          | None -> st.skipped <- st.skipped + 1
+          | Some ans ->
+              st.applied <- st.applied + 1;
+              let ta = exec_target full a and tb = exec_target full b in
+              if (not ans) && ta <> None && ta = tb then st.refuted <- st.refuted + 1
+        done
+      done)
+    (Lazy.force region_progs);
+  st
+
+let contract_cases =
+  lazy
+    (Random.init (seed + 13);
+     List.init 250 (fun _ ->
+         let nc = 4 in
+         let assigned = 0 in
+         let taken = [ 1; 2 ] in
+         let d = List.nth taken (Random.int (List.length taken)) in
+         let body = [ W.SAssign (3, W.EAddr d) ] in
+         (nc, assigned, taken, d, body)))
+
+let sweep_contract_may_alias cma =
+  let st = new_stat () in
+  List.iter
+    (fun (nc, assigned, taken, d, body) ->
+      let full = W.SAssign (assigned, W.EAddr d) :: body in
+      st.checks <- st.checks + 1;
+      match cma nc assigned taken body assigned 3 with
+      | None -> st.skipped <- st.skipped + 1
+      | Some ans ->
+          st.applied <- st.applied + 1;
+          let ta = exec_target full assigned and tb = exec_target full 3 in
+          if (not ans) && ta <> None && ta = tb then st.refuted <- st.refuted + 1)
+    (Lazy.force contract_cases);
   st
 
 let sweep_check () =
@@ -355,7 +442,6 @@ let sweep_bytes name op reference =
 let sep_ref r1 r2 = not (List.exists (fun x -> List.mem x r2) r1)
 let incl_ref r1 r2 = List.for_all (fun x -> List.mem x r2) r1
 
-(* sep_memval_upstream is MemVal's separated: compare on positive lengths. *)
 let sweep_sep_memval op =
   let st = new_stat () in
   List.iter
@@ -368,6 +454,43 @@ let sweep_sep_memval op =
       end
       else st.skipped <- st.skipped + 1)
     (Lazy.force ranges);
+  st
+
+let sweep_memval_init op =
+  Random.init (seed + 14);
+  let st = new_stat () in
+  for _ = 1 to 400 do
+    let inited = List.init (Random.int 4) (fun _ -> (z (1 + Random.int 2), z (Random.int 6))) in
+    let b = z (1 + Random.int 2) and o = z (Random.int 6) in
+    let expect = List.exists (fun (b', o') -> BigZ.equal b b' && BigZ.equal o o') inited in
+    st.checks <- st.checks + 1;
+    st.applied <- st.applied + 1;
+    if op inited b o <> expect then st.refuted <- st.refuted + 1
+  done;
+  st
+
+let sweep_memval_valid_base op =
+  Random.init (seed + 15);
+  let st = new_stat () in
+  for _ = 1 to 400 do
+    let v =
+      match Random.int 3 with
+      | 0 -> W.BEmpty
+      | 1 -> W.BInvalid
+      | _ ->
+          let lo = Random.int 4 in
+          W.BKnown (z lo, z (lo + Random.int 8))
+    in
+    let ofs = Random.int 8 - 1 and len = 1 + Random.int 4 in
+    let expect =
+      match v with
+      | W.BEmpty | W.BInvalid -> false
+      | W.BKnown (lo, hi) -> BigZ.leq lo (z ofs) && BigZ.leq (z (ofs + len - 1)) hi
+    in
+    st.checks <- st.checks + 1;
+    st.applied <- st.applied + 1;
+    if op v (z ofs) (z len) <> expect then st.refuted <- st.refuted + 1
+  done;
   st
 
 let sweep_valid () =
@@ -438,7 +561,6 @@ let sweep_vlist () =
     let pat = List.init (Random.int 4) (fun _ -> z (Random.int 50)) and n = Random.int 5 - 1 in
     let r = vrepeat pat (z n) in
     let expect = List.concat (List.init (max n 0) (fun _ -> pat)) in
-    (* indices are naturals in vlist: negative indices are outside the theory *)
     let i = Random.int 14 in
     let nth = if i >= 0 && i < List.length expect then List.nth expect i else BigZ.zero in
     st.checks <- st.checks + 1;
@@ -447,7 +569,91 @@ let sweep_vlist () =
   done;
   st
 
-(* Crash models: totality on every input / every well-typed path / every valid call. *)
+(* Alias lvalue vertex sweeps (#294 unions, #297 first-member casts). *)
+let ty_u = W.TUnion [ (0, W.TPrim (z 8)); (1, W.TPrim (z 8)); (2, W.TPrim (z 8)) ]
+let ty_i = W.TStruct [ ((1, z 0), W.TPrim (z 8)); ((2, z 8), W.TPrim (z 8)) ]
+let ty_o = W.TStruct [ ((0, z 0), ty_i); ((3, z 16), W.TPrim (z 8)) ]
+let lval_tys = [ (0, ty_u); (1, ty_o) ]
+
+let lval_pairs =
+  [ (* same concrete cell: union fields *)
+    ({ W.lbase = 0; lview = None; lfields = [ 0 ] }, { W.lbase = 0; lview = None; lfields = [ 1 ] }, true);
+    ({ W.lbase = 0; lview = None; lfields = [ 1 ] }, { W.lbase = 0; lview = None; lfields = [ 2 ] }, true);
+    (* same concrete cell: first-member struct cast *)
+    ({ W.lbase = 1; lview = Some ty_i; lfields = [ 1 ] }, { W.lbase = 1; lview = None; lfields = [ 0; 1 ] }, true);
+    ({ W.lbase = 1; lview = Some ty_i; lfields = [ 2 ] }, { W.lbase = 1; lview = None; lfields = [ 0; 2 ] }, true);
+    (* distinct concrete cells: precision check *)
+    ({ W.lbase = 1; lview = None; lfields = [ 0; 1 ] }, { W.lbase = 1; lview = None; lfields = [ 0; 2 ] }, false);
+    ({ W.lbase = 1; lview = None; lfields = [ 0; 1 ] }, { W.lbase = 1; lview = None; lfields = [ 3 ] }, false);
+    ({ W.lbase = 0; lview = None; lfields = [ 0 ] }, { W.lbase = 1; lview = None; lfields = [ 0; 1 ] }, false) ]
+
+let sweep_alias_lval_vertex op =
+  let st = new_stat () in
+  for _ = 1 to 60 do
+    List.iter
+      (fun (l1, l2, same_cell) ->
+        st.checks <- st.checks + 1;
+        st.applied <- st.applied + 1;
+        let v1 = op lval_tys l1 and v2 = op lval_tys l2 in
+        match (v1, v2) with
+        | Some x, Some y -> if (x = y) <> same_cell then st.refuted <- st.refuted + 1
+        | _ -> st.refuted <- st.refuted + 1)
+      lval_pairs
+  done;
+  st
+
+(* Alias summary instantiation sweep (#295). *)
+let sweep_alias_inst_summary op =
+  Random.init (seed + 16);
+  let st = new_stat () in
+  for _ = 1 to 400 do
+    let n = 1 + Random.int 4 in
+    let gs = List.init n Fun.id in
+    let sv = List.map (fun g -> (g, 10 + g)) gs in
+    let cv = List.map (fun g -> (g, 50 + Random.int 40)) gs in
+    let g = Random.int n in
+    let sg = List.assoc g sv and cg = List.assoc g cv in
+    st.checks <- st.checks + 1;
+    st.applied <- st.applied + 1;
+    if op gs sv cv sg <> cg then st.refuted <- st.refuted + 1
+  done;
+  st
+
+(* Alias loop fixpoint inclusion sweep (#296). *)
+let sweep_alias_incl op =
+  Random.init (seed + 17);
+  let st = new_stat () in
+  let vars = [ 0; 1; 2 ] in
+  let lookup tbl v d = match List.assoc_opt (v, d) tbl with Some c -> c | None -> v in
+  for _ = 1 to 400 do
+    let maxd = 3 in
+    let gen_tbl () =
+      List.concat_map
+        (fun v -> List.init (maxd + 1) (fun d -> ((v, d), if Random.int 3 = 0 then 7 else v)))
+        vars
+    in
+    let s = gen_tbl () and s' = gen_tbl () in
+    let ans = op vars maxd s s' in
+    st.checks <- st.checks + 1;
+    if ans then begin
+      st.applied <- st.applied + 1;
+      let bad = ref false in
+      for d = 0 to maxd do
+        List.iter
+          (fun v1 ->
+            List.iter
+              (fun v2 ->
+                if lookup s v1 d = lookup s v2 d && lookup s' v1 d <> lookup s' v2 d then bad := true)
+              vars)
+          vars
+      done;
+      if !bad then st.refuted <- st.refuted + 1
+    end
+    else st.skipped <- st.skipped + 1
+  done;
+  st
+
+(* Crash models (#290, #291, #292). *)
 let sweep_region_node op =
   Random.init (seed + 9);
   let st = new_stat () in
@@ -457,7 +663,7 @@ let sweep_region_node op =
       | 0 -> W.RIntToPtr
       | 1 -> W.RField (z (Random.int 8), z (Random.int 6 - 1))
       | 2 -> W.RIncompleteArray
-      | _ -> W.RPlain
+      | _ -> W.RPlain (z (Random.int 8), z (1 + Random.int 8))
     in
     st.checks <- st.checks + 1;
     st.applied <- st.applied + 1;
@@ -469,7 +675,6 @@ let rec gen_obj d =
   if d = 0 then W.OInt
   else match Random.int 3 with 0 -> W.OInt | 1 -> W.OArray (gen_obj (d - 1)) | _ -> W.OPtr (gen_obj (d - 1))
 
-(* A random well-typed path: S only on pointers, I anywhere (pointer arithmetic). *)
 let rec gen_path o d =
   if d = 0 then []
   else
@@ -504,8 +709,44 @@ let sweep_bind op =
   done;
   st
 
+let sweep_alias_fsucc op =
+  Random.init (seed + 18);
+  let st = new_stat () in
+  for _ = 1 to 400 do
+    let edges =
+      List.init (1 + Random.int 4) (fun i ->
+          if Random.bool () then (W.ELPtr, i) else (W.ELField (Random.int 3), 10 + i))
+    in
+    let f = Random.int 3 in
+    let expect =
+      match List.find_opt (function W.ELField f', _ -> f = f' | W.ELPtr, _ -> false) edges with
+      | Some (_, d) -> Some d
+      | None -> None
+    in
+    st.checks <- st.checks + 1;
+    st.applied <- st.applied + 1;
+    if op edges f <> Some expect then st.refuted <- st.refuted + 1
+  done;
+  st
+
+let sweep_alias_lhost_mem op =
+  Random.init (seed + 19);
+  let st = new_stat () in
+  for _ = 1 to 400 do
+    let e =
+      match Random.int 3 with
+      | 0 -> W.MLval (Random.int 5)
+      | 1 -> W.MRef (Random.int 5)
+      | _ -> W.MConstAddr (z (4096 + Random.int 4096))
+    in
+    st.checks <- st.checks + 1;
+    st.applied <- st.applied + 1;
+    if op 99 e = None then st.refuted <- st.refuted + 1
+  done;
+  st
+
 (* ------------------------------------------------------------------------ *)
-(* 2. Model witnesses of the live defects                                   *)
+(* 2. Model witnesses of all 16 live defects (100% extracted api_* calls)   *)
 (* ------------------------------------------------------------------------ *)
 
 let witnesses : (string * bool) list ref = ref []
@@ -530,83 +771,91 @@ let do_witnesses () =
   witness "bug_region_field_included" "api_region_separated vs api_region_separated_upstream on g_field"
     (region_separated_upstream g 1 0 && (not (region_separated g 1 0)) && region_included g 1 0
     && not (region_included_upstream g 1 0));
-  (* #284: f(&x,&x): p = 0, q = 1, x = 2; upstream drops the entry bindings. *)
-  let inits = [ W.SAssign (0, W.EAddr 2); W.SAssign (1, W.EAddr 2) ] in
-  let body = [ W.SStore (0, W.EInt (z 1)); W.SStore (1, W.EInt (z 2)) ] in
-  witness "bug_region_formals_separated" "api_may_alias with entry bindings vs body only (bindings dropped)"
-    (same_target (inits @ body) 0 1
-    && may_alias 3 (inits @ body) 0 1 = Some true
-    && may_alias 3 body 0 1 = Some false);
+  (* #284: f(&x,&x): p = 0, q = 1, x = 2. *)
+  let inits_f = [ (0, W.EAddr 2); (1, W.EAddr 2) ] in
+  let body_f = [ W.SStore (0, W.EInt (z 1)); W.SStore (1, W.EInt (z 2)) ] in
+  witness "bug_region_formals_separated" "api_region_may_alias vs api_region_may_alias_upstream (formal bindings)"
+    (same_target (List.map (fun (c, e) -> W.SAssign (c, e)) inits_f @ body_f) 0 1
+    && region_may_alias 3 inits_f body_f 0 1 = Some true
+    && region_may_alias_upstream 3 inits_f body_f 0 1 = Some false);
   (* #285: int *g = &x: g = 0, x = 1, witness pointer y = &x is cell 2. *)
-  let inits = [ W.SAssign (0, W.EAddr 1) ] in
-  let body = [ W.SAssign (1, W.EInt (z 0)); W.SStore (0, W.EInt (z 1)); W.SAssign (2, W.EAddr 1) ] in
-  witness "bug_region_global_init" "api_may_alias with the global initializer vs without"
-    (same_target (inits @ body) 0 2
-    && may_alias 3 (inits @ body) 0 2 = Some true
-    && may_alias 3 body 0 2 = Some false);
+  let inits_g = [ (0, W.EAddr 1) ] in
+  let body_g = [ W.SAssign (1, W.EInt (z 0)); W.SStore (0, W.EInt (z 1)); W.SAssign (2, W.EAddr 1) ] in
+  witness "bug_region_global_init" "api_region_may_alias vs api_region_may_alias_upstream (global initializer)"
+    (same_target (List.map (fun (c, e) -> W.SAssign (c, e)) inits_g @ body_g) 0 2
+    && region_may_alias 3 inits_g body_g 0 2 = Some true
+    && region_may_alias_upstream 3 inits_g body_g 0 2 = Some false);
   (* #286: a = (uintptr_t)&x; q = (int * )a; r = &x. *)
-  let p = [ W.SAssign (1, W.ERoundTrip (W.EAddr 0)); W.SAssign (2, W.ERoundTrip (W.ERead 1)); W.SAssign (3, W.EAddr 0) ] in
-  witness "bug_region_uintptr_roundtrip" "api_may_alias vs api_may_alias_upstream (round trip dropped)"
-    (same_target p 2 3 && may_alias 4 p 2 3 = Some true && may_alias_upstream 4 p 2 3 = Some false);
-  (* #287: a = &x; b = &y; byte copy of a into b. *)
-  let p = [ W.SAssign (2, W.EAddr 0); W.SAssign (3, W.EAddr 1); W.SCopy ([ 3 ], [ 2 ]) ] in
-  witness "bug_region_bytecopy_pointer" "api_may_alias vs api_may_alias_upstream (aggregate copy dropped)"
-    (same_target p 3 2 && may_alias 4 p 3 2 = Some true && may_alias_upstream 4 p 3 2 = Some false);
+  let p_rt = [ W.SAssign (1, W.ERoundTrip (W.EAddr 0)); W.SAssign (2, W.ERoundTrip (W.ERead 1)); W.SAssign (3, W.EAddr 0) ] in
+  witness "bug_region_uintptr_roundtrip" "api_region_may_alias vs api_region_may_alias_upstream (round trip)"
+    (same_target p_rt 2 3 && region_may_alias 4 [] p_rt 2 3 = Some true && region_may_alias_upstream 4 [] p_rt 2 3 = Some false);
+  (* #287: a = &x; b = &y; byte-wise copy of a into b (SByteCopy). *)
+  let p_bc = [ W.SAssign (2, W.EAddr 0); W.SAssign (3, W.EAddr 1); W.SByteCopy (3, 2) ] in
+  witness "bug_region_bytecopy_pointer" "api_region_may_alias vs api_region_may_alias_upstream (SByteCopy)"
+    (same_target p_bc 3 2 && region_may_alias 4 [] p_bc 3 2 = Some true && region_may_alias_upstream 4 [] p_bc 3 2 = Some false);
   (* #288: init() assigns gp \from \nothing; implementation gp = &x; q = &x. *)
-  let abs_fixed = [ W.SAssign (0, W.EAddr 1) ] and q = [ W.SAssign (2, W.EAddr 1) ] in
-  witness "bug_wp_from_nothing" "api_may_alias with abs_fixed vs abs_upstream (empty call abstraction)"
-    (same_target (abs_fixed @ q) 0 2
-    && may_alias 3 (abs_fixed @ q) 0 2 = Some true
-    && may_alias 3 q 0 2 = Some false);
-  (* #289: two distinct bases are separated; MemVal answers not separated. *)
-  witness "bug_memval_may_must" "api_separated vs api_sep_memval_upstream"
-    (separated (z 1) (z 0) (z 4) (z 2) (z 0) (z 4) && not (sep_memval_upstream (z 1) (z 0) (z 4) (z 2) (z 0) (z 4)));
-  (* #290 *)
-  witness "bug_region_crashes" "api_region_node vs api_region_node_upstream"
+  let q_c = [ W.SAssign (2, W.EAddr 1) ] in
+  witness "bug_wp_from_nothing" "api_contract_may_alias vs api_contract_may_alias_upstream"
+    (same_target (W.SAssign (0, W.EAddr 1) :: q_c) 0 2
+    && contract_may_alias 3 0 [ 1 ] q_c 0 2 = Some true
+    && contract_may_alias_upstream 3 0 [ 1 ] q_c 0 2 = Some false);
+  (* #289: all four MemVal.ml bugs: separated &&, range [a,a+n], initialized=p_true, Base.Invalid->{0}. *)
+  witness "bug_memval_may_must"
+    "api_separated/memval_init/memval_valid_base vs api_sep_memval*_upstream/memval_init_upstream/memval_valid_base_upstream"
+    (separated (z 1) (z 0) (z 4) (z 2) (z 0) (z 4)
+    && not (sep_memval_upstream (z 1) (z 0) (z 4) (z 2) (z 0) (z 4))
+    && separated (z 1) (z 0) (z 4) (z 1) (z 4) (z 4)
+    && not (sep_memval_range_upstream (z 1) (z 0) (z 4) (z 1) (z 4) (z 4))
+    && not (memval_init [] (z 1) (z 0))
+    && memval_init_upstream [] (z 1) (z 0)
+    && not (memval_valid_base W.BInvalid (z 0) (z 1))
+    && memval_valid_base_upstream W.BInvalid (z 0) (z 1));
+  (* #290: all three Region crashes. *)
+  witness "bug_region_crashes" "api_region_node vs api_region_node_upstream (all 3 crash classes)"
     (List.for_all
        (fun i -> region_node_upstream i = None && region_node i <> None)
        [ W.RIntToPtr; W.RField (z 4, z 0); W.RIncompleteArray ]);
   (* #291: p[0] with int *p: path [S; I] on an int pointee. *)
   witness "bug_zeroalias_array_crash" "api_obj_path vs api_obj_path_upstream"
     (obj_path_upstream (W.OPtr W.OInt) [ W.RS; W.RI ] = None && obj_path (W.OPtr W.OInt) [ W.RS; W.RI ] = Some W.OInt);
-  (* #292: targets of arity 1 and 2, call with 1 argument. *)
-  witness "bug_alias_crashes" "api_bind_targets vs api_bind_targets_upstream"
-    (bind_targets_upstream 1 [ 1; 2 ] = None && bind_targets 1 [ 1; 2 ] = Some [ 1 ]);
+  (* #292: all three Alias crashes (mixed-arity call, fsucc mixed edges, constant address). *)
+  witness "bug_alias_crashes"
+    "api_bind_targets/api_alias_fsucc/api_alias_lhost_mem vs _upstream counterparts (all 3 crash classes)"
+    (bind_targets_upstream 1 [ 1; 2 ] = None
+    && bind_targets 1 [ 1; 2 ] = Some [ 1 ]
+    && alias_fsucc_upstream [ (W.ELPtr, 1); (W.ELField 0, 2) ] 0 = None
+    && alias_fsucc [ (W.ELPtr, 1); (W.ELField 0, 2) ] 0 = Some (Some 2)
+    && alias_lhost_mem_upstream 0 (W.MConstAddr (z 8192)) = None
+    && alias_lhost_mem 0 (W.MConstAddr (z 8192)) = Some 0);
   (* #293: x = 0, s1.f = 1, s2.f = 2, r = 3: s1.f = &x; s2 = s1; r = s2.f. *)
-  let p = [ W.SAssign (1, W.EAddr 0); W.SCopy ([ 2 ], [ 1 ]); W.SAssign (3, W.ERead 2) ] in
-  witness "bug_alias_struct_copy" "api_may_alias vs api_may_alias_upstream (struct copy dropped)"
-    (same_target p 1 3 && may_alias 4 p 1 3 = Some true && may_alias_upstream 4 p 1 3 = Some false);
-  (* #294: union: u.p and u.q are one byte cell (1); the upstream vertex per
-     field path gives u.q its own cell (4). x = 0, r = 2, y = &x is 3. *)
-  let byte_cells = [ W.SAssign (1, W.EAddr 0); W.SAssign (2, W.ERead 1); W.SAssign (3, W.EAddr 0) ] in
-  let field_cells = [ W.SAssign (1, W.EAddr 0); W.SAssign (2, W.ERead 4); W.SAssign (3, W.EAddr 0) ] in
-  witness "bug_alias_union_fields" "api_may_alias on byte cells vs field-path cells (vertex_upstream)"
-    (same_target byte_cells 2 3 && may_alias 5 byte_cells 2 3 = Some true && may_alias 5 field_cells 2 3 = Some false);
-  (* #295: p = get() with get returning &g; q = &g. g = 0, p = 1, q = 2;
-     the upstream summary instantiates the returned vertex freshly (cell 3). *)
-  let fixed = [ W.SAssign (1, W.EAddr 0); W.SAssign (2, W.EAddr 0) ] in
-  let upstream = [ W.SAssign (1, W.EAddr 3); W.SAssign (2, W.EAddr 0) ] in
-  witness "bug_alias_global_summary" "api_may_alias with the caller vertex of g vs a fresh summary vertex"
-    (same_target fixed 1 2 && may_alias 4 fixed 1 2 = Some true && may_alias 4 upstream 1 2 = Some false);
-  (* #296: transcription of NegativeWitnesses.incl_upstream / incl_fixed. *)
-  let depth_ok vars s s' d =
-    List.for_all (fun v1 -> List.for_all (fun v2 -> s v1 d <> s v2 d || s' v1 d = s' v2 d) vars) vars
-  in
-  let incl_upstream vars _ s s' = depth_ok vars s s' 0 && depth_ok vars s s' 1 in
-  let incl_fixed vars maxd s s' = List.for_all (depth_ok vars s s') (List.init (maxd + 1) Fun.id) in
-  let s_body v d = if d = 2 then 7 else v and s_head v _ = v in
-  witness "bug_alias_loop_fixpoint" "transcribed incl_upstream / incl_fixed (no extracted counterpart)"
-    (incl_upstream [ 0; 1 ] 2 s_body s_head && not (incl_fixed [ 0; 1 ] 2 s_body s_head));
-  (* #297: pi = (struct I * )&o; pi->g = &x; r = o.in.g; y = &x. x = 0,
-     o.in.g = 1 (byte 0 of o), pi = 2, r = 3, y = 4; the upstream vertex of
-     the path pi->g is a cell (5) distinct from o.in.g. *)
-  let fm_bytes = [ W.SAssign (2, W.EAddr 1); W.SStore (2, W.EAddr 0); W.SAssign (3, W.ERead 1); W.SAssign (4, W.EAddr 0) ] in
-  let fm_paths = [ W.SAssign (2, W.EAddr 5); W.SStore (2, W.EAddr 0); W.SAssign (3, W.ERead 1); W.SAssign (4, W.EAddr 0) ] in
-  witness "bug_alias_first_member_cast" "api_may_alias on byte cells vs field-path cells (vertex_upstream), store through the cast pointer"
-    (same_target fm_bytes 3 4 && may_alias 6 fm_bytes 3 4 = Some true && may_alias 6 fm_paths 3 4 = Some false)
+  let p_sc = [ W.SAssign (1, W.EAddr 0); W.SCopy ([ 2 ], [ 1 ]); W.SAssign (3, W.ERead 2) ] in
+  witness "bug_alias_struct_copy" "api_may_alias vs api_may_alias_upstream (SCopy)"
+    (same_target p_sc 1 3 && may_alias 4 p_sc 1 3 = Some true && may_alias_upstream 4 p_sc 1 3 = Some false);
+  (* #294: union U { int *p; int *q; } u: extracted api_alias_lval_vertex vs _upstream. *)
+  let lv_up = { W.lbase = 0; lview = None; lfields = [ 0 ] } in
+  let lv_uq = { W.lbase = 0; lview = None; lfields = [ 1 ] } in
+  witness "bug_alias_union_fields" "api_alias_lval_vertex vs api_alias_lval_vertex_upstream"
+    (alias_lval_vertex lval_tys lv_up = alias_lval_vertex lval_tys lv_uq
+    && alias_lval_vertex lval_tys lv_up <> None
+    && alias_lval_vertex_upstream lval_tys lv_up <> alias_lval_vertex_upstream lval_tys lv_uq);
+  (* #295: global summary instantiation: extracted api_alias_inst_summary vs _upstream. *)
+  witness "bug_alias_global_summary" "api_alias_inst_summary vs api_alias_inst_summary_upstream"
+    (alias_inst_summary [ 0 ] [ (0, 5) ] [ (0, 2) ] 5 = 2
+    && alias_inst_summary_upstream [ 0 ] [ (0, 5) ] [ (0, 2) ] 5 <> 2);
+  (* #296: loop fixpoint inclusion: extracted api_alias_incl vs api_alias_incl_upstream. *)
+  let s_body = [ ((0, 2), 7); ((1, 2), 7) ] in
+  witness "bug_alias_loop_fixpoint" "api_alias_incl vs api_alias_incl_upstream"
+    (alias_incl_upstream [ 0; 1 ] 2 s_body [] && not (alias_incl [ 0; 1 ] 2 s_body []));
+  (* #297: first-member struct cast: extracted api_alias_lval_vertex vs _upstream. *)
+  let lv_cast = { W.lbase = 1; lview = Some ty_i; lfields = [ 1 ] } in
+  let lv_path = { W.lbase = 1; lview = None; lfields = [ 0; 1 ] } in
+  witness "bug_alias_first_member_cast" "api_alias_lval_vertex vs api_alias_lval_vertex_upstream (first-member cast)"
+    (alias_lval_vertex lval_tys lv_cast = alias_lval_vertex lval_tys lv_path
+    && alias_lval_vertex lval_tys lv_cast <> None
+    && alias_lval_vertex_upstream lval_tys lv_cast <> alias_lval_vertex_upstream lval_tys lv_path)
 
 (* ------------------------------------------------------------------------ *)
-(* 4. Mutants                                                               *)
+(* 4. Mutants (14 mutants covering all verified subsystems)                 *)
 (* ------------------------------------------------------------------------ *)
 
 let mutants : (string * bool) list ref = ref []
@@ -639,7 +888,9 @@ let do_mutants oracle =
   in
   mutant "separated_inclusive_bound" ((sweep_bytes "separated" sep_inclusive sep_ref).refuted > 0);
   let rec has_rt = function W.ERoundTrip _ -> true | _ -> false in
-  let drop_rt = List.filter (function W.SAssign (_, e) | W.SStore (_, e) -> not (has_rt e) | W.SCopy _ -> true) in
+  let drop_rt =
+    List.filter (function W.SAssign (_, e) | W.SStore (_, e) -> not (has_rt e) | W.SCopy _ | W.SByteCopy _ -> true)
+  in
   let drop_copy = List.filter (function W.SCopy _ -> false | _ -> true) in
   mutant "round_trip_dropped" ((sweep_may_alias (fun n p a b -> W.api_may_alias n (drop_rt p) a b)).refuted > 0);
   mutant "struct_copy_dropped" ((sweep_may_alias (fun n p a b -> W.api_may_alias n (drop_copy p) a b)).refuted > 0);
@@ -648,7 +899,18 @@ let do_mutants oracle =
   mutant "codec_byte_order" (dis_be > 0 && (sweep_codec be).refuted > 0);
   let floor_div = (BigZ.fdiv, (fun a b -> BigZ.sub a (BigZ.mul b (BigZ.fdiv a b)))) in
   let _, dis_div, _ = replay ~quiet:true ~div:floor_div oracle in
-  mutant "cdiv_floor_rounding" (dis_div > 0 && (sweep_int ~div:floor_div ()).refuted > 0)
+  mutant "cdiv_floor_rounding" (dis_div > 0 && (sweep_int ~div:floor_div ()).refuted > 0);
+  (* 5 additional mutants for Alias & MemVal models *)
+  mutant "alias_loop_depth_capped"
+    ((sweep_alias_incl (fun vars _ s s' -> W.api_alias_incl vars 1 s s')).refuted > 0);
+  mutant "alias_lval_const_collapse"
+    ((sweep_alias_lval_vertex (fun _ _ -> Some (0, 0))).refuted > 0);
+  mutant "alias_summary_drops_global"
+    ((sweep_alias_inst_summary (fun _ sv cv v -> W.api_alias_inst_summary [] sv cv v)).refuted > 0);
+  mutant "memval_init_const_true"
+    ((sweep_memval_init (fun _ _ _ -> true)).refuted > 0);
+  mutant "memval_invalid_base_nonempty"
+    ((sweep_memval_valid_base W.api_memval_valid_base_upstream).refuted > 0)
 
 (* ------------------------------------------------------------------------ *)
 (* Main                                                                     *)
@@ -666,25 +928,45 @@ let () =
   record "region_separated_upstream" (sweep_region_separated region_separated_upstream);
   record "memcpy_read" (sweep_memcpy memcpy_read);
   record "memcpy_read_upstream" (sweep_memcpy memcpy_read_upstream);
-  record "may_alias" (sweep_may_alias may_alias);
+  record "may_alias" (sweep_may_alias ~check_precision:true may_alias);
   record "may_alias_upstream" (sweep_may_alias may_alias_upstream);
+  record "region_may_alias" (sweep_region_may_alias region_may_alias);
+  record "region_may_alias_upstream" (sweep_region_may_alias region_may_alias_upstream);
+  record "contract_may_alias" (sweep_contract_may_alias contract_may_alias);
+  record "contract_may_alias_upstream" (sweep_contract_may_alias contract_may_alias_upstream);
   record "check" (sweep_check ());
   record "separated" (sweep_bytes "separated" separated sep_ref);
   record "included" (sweep_bytes "included" included incl_ref);
   record "sep_memval_upstream" (sweep_sep_memval sep_memval_upstream);
+  record "sep_memval_range_upstream" (sweep_sep_memval sep_memval_range_upstream);
+  record "memval_init" (sweep_memval_init memval_init);
+  record "memval_init_upstream" (sweep_memval_init memval_init_upstream);
+  record "memval_valid_base" (sweep_memval_valid_base memval_valid_base);
+  record "memval_valid_base_upstream" (sweep_memval_valid_base memval_valid_base_upstream);
   record "valid_rw" (sweep_valid ());
   record "codec" (sweep_codec real_codec);
   record "int_bits" (sweep_int ());
   record "vlist" (sweep_vlist ());
+  record "alias_lval_vertex" (sweep_alias_lval_vertex alias_lval_vertex);
+  record "alias_lval_vertex_upstream" (sweep_alias_lval_vertex alias_lval_vertex_upstream);
+  record "alias_inst_summary" (sweep_alias_inst_summary alias_inst_summary);
+  record "alias_inst_summary_upstream" (sweep_alias_inst_summary alias_inst_summary_upstream);
+  record "alias_incl" (sweep_alias_incl alias_incl);
+  record "alias_incl_upstream" (sweep_alias_incl alias_incl_upstream);
   record "region_node" (sweep_region_node region_node);
   record "region_node_upstream" (sweep_region_node region_node_upstream);
   record "obj_path" (sweep_obj_path obj_path);
   record "obj_path_upstream" (sweep_obj_path obj_path_upstream);
   record "bind_targets" (sweep_bind bind_targets);
   record "bind_targets_upstream" (sweep_bind bind_targets_upstream);
+  record "alias_fsucc" (sweep_alias_fsucc alias_fsucc);
+  record "alias_fsucc_upstream" (sweep_alias_fsucc alias_fsucc_upstream);
+  record "alias_lhost_mem" (sweep_alias_lhost_mem alias_lhost_mem);
+  record "alias_lhost_mem_upstream" (sweep_alias_lhost_mem alias_lhost_mem_upstream);
   do_mutants oracle;
   List.iter
     (fun (nm, st) ->
+      if st.applied = 0 then fail ("sweep applied=0 (vacuous): " ^ nm);
       if String.ends_with ~suffix:"_upstream" nm then begin
         if st.refuted = 0 then fail ("upstream sweep never refuted: " ^ nm)
       end

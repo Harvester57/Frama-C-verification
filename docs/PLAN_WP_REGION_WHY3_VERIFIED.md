@@ -26,19 +26,16 @@ Out of scope: `cfloat.mlw` and the Qed simplifiers (Stage 32, issues
 |---|---|
 | [`WrwWhy3Int.v`](../wp-region-why3-verified/rocq/WrwWhy3Int.v) | cint conversions (defining equations of the recursive `to_uintN` / `to_sintN`), cdiv lemmas, every cbits axiom family for an arbitrary width |
 | [`WrwWhy3Mem.v`](../wp-region-why3-verified/rocq/WrwWhy3Mem.v) | memaddr predicates and lemmas, a model of the memaddr axioms, the Machine-model pigeonhole, memory `eqmem` / `memcpy` lemmas, the membytes codec and block `memcpy` (upstream and fixed) |
-| [`WrwWhy3Coll.v`](../wp-region-why3-verified/rocq/WrwWhy3Coll.v) | vlist axioms, vset ranges, cmath ExpLog axioms (Stdlib.Reals) |
-| [`WrwPointsTo.v`](../wp-region-why3-verified/rocq/WrwPointsTo.v) | unification points-to core: language, concrete semantics, constraints, checker, soundness, validated union-find solver |
-| [`WrwRegion.v`](../wp-region-why3-verified/rocq/WrwRegion.v) | region sub-object graph, `included` / `separated` (upstream and fixed), the region constraint generator (round trips, initializers) |
-| [`WrwAlias.v`](../wp-region-why3-verified/rocq/WrwAlias.v) | may-alias relation, upstream aggregate-copy handling |
-| [`NegativeWitnesses.v`](../wp-region-why3-verified/rocq/NegativeWitnesses.v) | one `refute_buggy_*` / `fixed_*_satisfies_spec` pair per defect |
-| [`WrwApi.v`](../wp-region-why3-verified/rocq/WrwApi.v) | 36 extracted operations (28 verified, 8 `_upstream`) |
-| [`WrwCompCertBridge.v`](../wp-region-why3-verified/rocq/WrwCompCertBridge.v) | `Int.divs` / `Int.mods`, `Int.unsigned` / `Int.signed`, `Int.shl` / `Int.shru`, `Memdata.decode_int` / `encode_int`, `Mem.load_store_other` |
-| [`Extract.v`](../wp-region-why3-verified/rocq/Extract.v) | axiom audit and extraction |
+| [`WrwWhy3Coll.v`](../wp-region-why3-verified/rocq/WrwWhy3Coll.v) | vlist axioms, vset (all four range forms, `vsubset`, `vdisjoint`), sequence lemmas, cmath ExpLog (all 12 axioms, Stdlib.Reals) |
+| [`WrwPointsTo.v`](../wp-region-why3-verified/rocq/WrwPointsTo.v) | unification points-to core: language (`SAssign`, `SStore`, `SCopy`, `SByteCopy`), concrete semantics, constraints, checker, soundness, validated union-find solver |
+| [`WrwRegion.v`](../wp-region-why3-verified/rocq/WrwRegion.v) | region sub-object graph, `included` / `separated` (upstream and fixed), constraint generator (round trips, byte copies, initializers), `\from \nothing` contracts, all four `MemVal.ml` bugs, Region/ZeroAlias crash models |
+| [`WrwAlias.v`](../wp-region-why3-verified/rocq/WrwAlias.v) | may-alias relation, upstream aggregate-copy handling, C struct/union byte-offset lvalue abstraction, global summary instantiation, loop fixpoint inclusion, all three Alias crash models |
+| [`NegativeWitnesses.v`](../wp-region-why3-verified/rocq/NegativeWitnesses.v) | `refute_buggy_*` / `fixed_*_satisfies_spec` pairs for all 16 live defects and all sub-defects |
+| [`WrwApi.v`](../wp-region-why3-verified/rocq/WrwApi.v) | 55 extracted operations (37 verified, 18 `_upstream`) and API soundness theorems |
+| [`WrwCompCertBridge.v`](../wp-region-why3-verified/rocq/WrwCompCertBridge.v) | `Int`/`Int64` divs/mods/unsigned/signed/shifts/bitwise, `Memdata` LE/BE codecs, generalized `memory_chunk` `Mem.load_store_other`, `Mem.range_perm`, and `WrwPointsTo` / `WrwRegion` / `WrwAlias` `mem_refines` bridges |
+| [`Extract.v`](../wp-region-why3-verified/rocq/Extract.v) | 147-theorem axiom audit and extraction |
 
 ## 3. Live Defects Refuted and Reproduced
-
-Subagents S1-S3 audited the sources read-only; S4 tested every
-candidate offline with a control and a gcc / clang runtime witness.
 
 | Issue | Defect id | Class | Component |
 |---|---|---|---|
@@ -47,12 +44,12 @@ candidate offline with a control and a gcc / clang runtime witness.
 | #284 | `region_formals_separated` | soundness | Region: formals get disjoint regions without a hypothesis |
 | #285 | `region_global_init` | soundness | Region ignores global initializers |
 | #286 | `region_uintptr_roundtrip` | soundness | Region: `uintptr_t` round trip gets a fresh region |
-| #287 | `region_bytecopy_pointer` | soundness | Region: byte-wise pointer copies keep the old region |
+| #287 | `region_bytecopy_pointer` | soundness | Region: byte-wise pointer copies keep the old region (`annot.ml:107`) |
 | #288 | `wp_from_nothing` | soundness | WP (Typed and region): `\from \nothing` pointer contract |
-| #289 | `memval_may_must` | soundness | `MemVal` uses Eva may-facts as must-facts |
+| #289 | `memval_may_must` | soundness | `MemVal` (`-wp-model eva`): `separated` uses `&&` (`:637`) and inclusive `[a, a+n]` (`:621`), `initialized = p_true` (`:641`), `Base.Invalid -> {0}` (`:540`) |
 | #290 | `region_crashes` | crash | Region: integer-to-pointer store, flexible array member, incomplete array |
 | #291 | `zeroalias_array_crash` | crash | `MemZeroAlias` on `p[0]` |
-| #292 | `alias_crashes` | crash | Alias: mixed-arity indirect calls, array cast, constant address |
+| #292 | `alias_crashes` | crash | Alias: mixed-arity indirect calls (`:821`), `fsucc_opt` array-to-struct cast (`:46`), constant address (`:459`) |
 | #293 | `alias_struct_copy` | soundness | Alias drops aggregate assignments |
 | #294 | `alias_union_fields` | soundness | Alias: union members are separate fields |
 | #295 | `alias_global_summary` | soundness | Alias: global identity lost through a summary |
@@ -72,28 +69,32 @@ Machine-model `pointers_int_range` lemma against
 [`rocq/verify.sh`](../wp-region-why3-verified/rocq/verify.sh), offline
 in `wp-region-why3-rocq:local`, writes `rocq_report.json`:
 
-1. Source hygiene: no `Admitted` / `Axiom` / `Parameter` / top-level
-   `Variable`, ASCII, LF, at most 1,500 lines per file, no solver cache,
-   shim byte-identical to `fval-verified`.
-2. Clean dune build (`-j 4`).
-3. `Print Assumptions` for every `Theorem`, three-class audit.
+1. Source hygiene: no `Admitted` / `admit` / `Axiom` / `Parameter` /
+   top-level `Variable`, ASCII, LF, at most 1,500 lines per file, no
+   solver cache, shim byte-identical to `fval-verified`.
+2. Clean dune build (`-j 4`), 0 build warnings.
+3. `Print Assumptions` for every `Theorem` and `Corollary`, three-class
+   audit.
 4. Fresh extraction byte-identical to `rocq/extracted/`, no `Obj.magic`,
    `assert false`, `==`, mutable state.
-5. OCaml compile, interface check (36 operations), smoke tests of every
-   defect pair.
-6. Negative-witness catalogue checked against `diff/diff_report.json`.
+5. OCaml compile, interface check (55 operations), smoke tests of every
+   defect pair and sub-defect.
+6. Negative-witness catalogue checked strictly against
+   `diff/diff_report.json` (fails if any `class=bug` witness is
+   unconfirmed).
 
 [`diff/run_diff.sh`](../wp-region-why3-verified/diff/run_diff.sh), offline
 in `framac-dropin-src:local`, writes `diff_report.json` (Parts A-E: C99
 oracle, live reproducers and controls, seeded programs, in-process
-probe, extracted harness with mutants).
+probe, extracted harness with 14 mutants).
 
 ## 5. Shipped Results and Plan Deviations
 
 - 149 / 149 Why3 axioms proved in one model
   ([`rocq/axiom_coverage.json`](../wp-region-why3-verified/rocq/axiom_coverage.json)).
-- 16 live defects filed (#282-#297), each with a reproducer, a control
-  and a Rocq refutation / fixed-specification pair.
+- 16 live defects filed (#282-#297), each with a reproducer, a control,
+  a Rocq refutation / fixed-specification pair, and direct extracted
+  verified vs `_upstream` operations.
 - Deviation: the region model abstracts the sub-object graph and the
   points-to unification, not the full `Compound` / gcd cell layout of
   `region/src/memory.ml`; `Layout.ml` (WP) is dead code re-exported by

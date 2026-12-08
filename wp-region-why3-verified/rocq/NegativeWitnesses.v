@@ -1,13 +1,18 @@
 (** * NegativeWitnesses: refutations of the live Region / Alias / WP-memory defects
 
     For every defect confirmed live on Frama-C 35.0~~dev (Bromine, commit
-    438c6df4c2) by [../diff/run_diff.sh], this file proves a pair:
-    - [refute_buggy_<stem>]: the faithful model of the upstream rule
+    438c6df4c2) by [../diff/run_diff.sh], this file proves at least one
+    [refute_buggy_<stem>] / [fixed_<stem>_satisfies_spec] pair (and
+    additional pairs for every sub-defect of multi-part issues #289,
+    #290, and #292):
+    - [refute_buggy_<stem>*]: the faithful model of the upstream rule
       violates its specification (stated as a negation);
-    - [fixed_<stem>_satisfies_spec]: the verified rule satisfies it.
+    - [fixed_<stem>*_satisfies_spec]: the verified rule satisfies it.
     The general theorems behind the fixed side are
     [WrwPointsTo.exec_sound], [WrwRegion.included_fixed_spec],
-    [WrwRegion.region_fixed_sound] and [WrwWhy3Mem.memcpy_fixed_spec].
+    [WrwRegion.region_fixed_sound], [WrwAlias.vertex_of_lval_fixed_spec],
+    [WrwAlias.inst_fixed_preserves_alias], [WrwAlias.incl_fixed_spec],
+    and [WrwWhy3Mem.memcpy_fixed_spec].
 
     Catalogue (one line per defect; parsed by verify.sh gate 6):
 
@@ -18,7 +23,7 @@
     WITNESS stem=region_uintptr_roundtrip class=bug lines=plugins/region/src/code.ml:73,plugins/region/src/code.ml:28 diff=bug_region_uintptr_roundtrip
     WITNESS stem=region_bytecopy_pointer class=bug lines=plugins/region/src/annot.ml:107 diff=bug_region_bytecopy_pointer
     WITNESS stem=wp_from_nothing class=bug lines=plugins/region/src/annot.ml:55 diff=bug_wp_from_nothing
-    WITNESS stem=memval_may_must class=bug lines=plugins/wp/src/MemVal.ml:637,plugins/wp/src/MemVal.ml:641,plugins/wp/src/MemVal.ml:540 diff=bug_memval_may_must
+    WITNESS stem=memval_may_must class=bug lines=plugins/wp/src/MemVal.ml:637,plugins/wp/src/MemVal.ml:621,plugins/wp/src/MemVal.ml:641,plugins/wp/src/MemVal.ml:540 diff=bug_memval_may_must
     WITNESS stem=region_crashes class=bug lines=plugins/region/src/guards.ml:58,plugins/region/src/ranges.ml:34,plugins/region/src/fields.ml diff=bug_region_crashes
     WITNESS stem=zeroalias_array_crash class=bug lines=plugins/wp/src/MemZeroAlias.ml:73 diff=bug_zeroalias_array_crash
     WITNESS stem=alias_crashes class=bug lines=plugins/alias/src/abstract_state.ml:821,plugins/alias/src/abstract_state.ml:46,plugins/alias/src/abstract_state.ml:459 diff=bug_alias_crashes
@@ -39,7 +44,7 @@
     Zero custom axioms, zero admitted proofs. *)
 
 From Stdlib Require Import ZArith Lia Bool List.
-From WpRegionWhy3Verified Require Import WrwWhy3Int WrwWhy3Mem WrwPointsTo WrwRegion WrwAlias.
+From WpRegionWhy3Verified Require Import WrwWhy3Int WrwWhy3Mem WrwWhy3Coll WrwPointsTo WrwRegion WrwAlias.
 Import ListNotations.
 Open Scope Z_scope.
 
@@ -59,7 +64,7 @@ Proof.
 Qed.
 
 (** The admitted framing lemma [read_uint8_copy_sep] is false with the
-    shipped [memcpy] (S1 witness: [ac = {c,-1}], [size = 1]). *)
+    shipped [memcpy] (witness: [ac = {c,-1}], [size = 1]). *)
 Theorem refute_buggy_membytes_memcpy_length_copy_sep : ~ copy_sep_lemma memcpy_upstream.
 Proof.
   intros H. specialize (H (fun _ _ => 5) (fun _ _ => 7) 1 (mkaddr 1 1) (mkaddr 1 0) (mkaddr 2 (-1))).
@@ -137,7 +142,7 @@ Proof.
 Qed.
 
 (* ========================================================================= *)
-(* Constraint generators: #286, #287, #293                                   *)
+(* Constraint generators: #286, #287 (Region) and #293 (Alias)               *)
 (* ========================================================================= *)
 
 Definition gen_spec (gen : sol -> list stmt -> Prop) : Prop :=
@@ -158,14 +163,15 @@ Qed.
 Theorem fixed_region_bytecopy_pointer_satisfies_spec : gen_spec sat.
 Proof. exact fixed_region_uintptr_roundtrip_satisfies_spec. Qed.
 
-(** [a = &x; b = &y;] then the byte-wise copy of [a] into [b]:
-    [x = 0], [y = 1], [a = 2], [b = 3]. *)
+(** [a = &x; b = &y;] then byte-wise copy [SByteCopy b a] ([annot.ml:107]
+    skips [add_points_to] on arithmetic types): [x = 0], [y = 1],
+    [a = 2], [b = 3]. Refutes Region's [sat_upstream], not Alias. *)
 Definition sol_bytecopy : sol :=
   mksol (fun c => c) (fun n => match n with 2 => 0 | 3 => 1 | _ => 9 end)%nat.
 
-Theorem refute_buggy_region_bytecopy_pointer : ~ gen_spec sat_alias_upstream.
+Theorem refute_buggy_region_bytecopy_pointer : ~ gen_spec sat_upstream.
 Proof.
-  intros H. specialize (H sol_bytecopy [SAssign 2%nat (EAddr 0%nat); SAssign 3%nat (EAddr 1%nat); SCopy [3%nat] [2%nat]]
+  intros H. specialize (H sol_bytecopy [SAssign 2%nat (EAddr 0%nat); SAssign 3%nat (EAddr 1%nat); SByteCopy 3%nat 2%nat]
                          st_zero ltac:(repeat constructor)).
   assert (Hi : inv sol_bytecopy st_zero) by (intros c d E; discriminate).
   specialize (H Hi 3%nat 0%nat eq_refl). cbn in H. discriminate.
@@ -185,20 +191,8 @@ Qed.
 (* #288: \from \nothing callee contracts                                     *)
 (* ========================================================================= *)
 
-(** A callee contract [assigns c \from \nothing] is implemented by any
-    [c = &d] with [d] address-taken. The abstraction of the call is sound
-    when its constraints imply those of every implementation. *)
-Definition contract_spec (abs : cell -> list cell -> list stmt) : Prop :=
-  forall s c taken d, sat s (abs c taken) -> In d taken -> sat s [SAssign c (EAddr d)].
-
-Definition abs_upstream (c : cell) (taken : list cell) : list stmt := [].
-Definition abs_fixed (c : cell) (taken : list cell) : list stmt := map (fun d => SAssign c (EAddr d)) taken.
-
 Theorem fixed_wp_from_nothing_satisfies_spec : contract_spec abs_fixed.
-Proof.
-  intros s c taken d Hs Hd. unfold sat, abs_fixed in *. rewrite Forall_forall in Hs.
-  constructor; [|constructor]. apply Hs. apply in_map_iff. exists d. split; [reflexivity | exact Hd].
-Qed.
+Proof. exact contract_fixed_sound. Qed.
 
 (** [init()] sets [gp = &x]: [gp = 0], [x = 1]. *)
 Theorem refute_buggy_wp_from_nothing : ~ contract_spec abs_upstream.
@@ -208,19 +202,17 @@ Proof.
 Qed.
 
 (* ========================================================================= *)
-(* #289: MemVal separated                                                    *)
+(* #289: MemVal (-wp-model eva) -- all four upstream MemVal.ml bugs          *)
 (* ========================================================================= *)
 
 Definition sep_spec (sep : addr -> Z -> addr -> Z -> bool) : Prop :=
   forall p lp q lq, lp > 0 -> lq > 0 -> (sep p lp q lq = true <-> separated p lp q lq).
 
-(** [MemVal.ml:637]: [base1 = base2 /\ disjoint]. *)
-Definition sep_memval_upstream (p : addr) (lp : Z) (q : addr) (lq : Z) : bool :=
-  Z.eqb (base p) (base q) && ((offset q + lq <=? offset p) || (offset p + lp <=? offset q)).
-
 Theorem fixed_memval_may_must_satisfies_spec : sep_spec separatedb.
 Proof. intros p lp q lq _ _. apply separatedb_spec. Qed.
 
+(** [MemVal.ml:637]: [separated] uses conjunction instead of implication,
+    so distinct bases return [false] and [!\separated(&x,&y)] is proved. *)
 Theorem refute_buggy_memval_may_must : ~ sep_spec sep_memval_upstream.
 Proof.
   intros H. specialize (H (mkaddr 1 0) 4 (mkaddr 2 0) 4 ltac:(lia) ltac:(lia)).
@@ -228,190 +220,143 @@ Proof.
   apply H in Hs. discriminate.
 Qed.
 
+(** [MemVal.ml:621]: [range_to_base_offset] builds closed [[a, a + n]]
+    instead of [[a, a + n - 1]], so adjacent segments [[0,4)] and [[4,8)]
+    share byte [4]. *)
+Theorem refute_buggy_memval_may_must_range_offbyone : ~ sep_spec sep_memval_range_upstream.
+Proof.
+  intros H. specialize (H (mkaddr 1 0) 4 (mkaddr 1 4) 4 ltac:(lia) ltac:(lia)).
+  assert (Hs : separated (mkaddr 1 0) 4 (mkaddr 1 4) 4) by (unfold separated; cbn; lia).
+  apply H in Hs. discriminate.
+Qed.
+
+Theorem fixed_memval_may_must_range_offbyone_satisfies_spec : sep_spec separatedb.
+Proof. exact fixed_memval_may_must_satisfies_spec. Qed.
+
+(** [MemVal.ml:641]: [initialized] is hardcoded to [F.p_true], proving
+    [\initialized(&x)] for uninitialized variables. *)
+Theorem refute_buggy_memval_may_must_initialized : ~ init_memval_spec memval_init_upstream.
+Proof.
+  intros H. specialize (H [] (mkaddr 1 0)). destruct H as [Hf _].
+  specialize (Hf eq_refl). contradiction.
+Qed.
+
+Theorem fixed_memval_may_must_initialized_satisfies_spec : init_memval_spec memval_init_fixed.
+Proof. exact memval_init_fixed_spec. Qed.
+
+(** [MemVal.ml:540]: [vset_from_validity] maps [Base.Invalid] (NULL) to
+    [VSingle 0], proving [\valid_read((char* )0)]. *)
+Theorem refute_buggy_memval_may_must_invalid_base :
+  ~ valid_base_spec (valid_base_offset vset_of_validity_upstream).
+Proof.
+  intros H. specialize (H BInvalid 0 1 ltac:(lia)). destruct H as [Hf _].
+  specialize (Hf eq_refl 0).
+  assert (Hm : vmember 0 (memval_range_fixed 0 1) = true) by reflexivity.
+  specialize (Hf Hm). discriminate.
+Qed.
+
+Theorem fixed_memval_may_must_invalid_base_satisfies_spec :
+  valid_base_spec (valid_base_offset vset_of_validity_fixed).
+Proof. exact memval_valid_base_fixed_spec. Qed.
+
 (* ========================================================================= *)
-(* Crashes: #290, #291, #292                                                 *)
+(* Crashes: #290 (Region), #291 (ZeroAlias), #292 (Alias -- all 3 crashes)   *)
 (* ========================================================================= *)
 
-(** Region node construction for the inputs of the crash reproducers:
-    [None] is an uncaught exception. *)
-Inductive rinput : Type :=
-  | RIntToPtr                 (** [*(int* )0x4000 = 1] under [-region] *)
-  | RField (off len : Z)      (** a field range; a flexible array member has [len = 0] *)
-  | RIncompleteArray          (** [extern int t[];] *)
-  | RPlain.
+Theorem fixed_region_crashes_satisfies_spec : total_region_spec region_node_fixed.
+Proof. exact region_node_fixed_spec. Qed.
 
-Definition total_spec (f : rinput -> option nat) : Prop := forall i, f i <> None.
+(** [guards.ml:58]: [Option.get None] on [*(int* )0x4000 = 1]. *)
+Theorem refute_buggy_region_crashes : ~ total_region_spec region_node_upstream.
+Proof. intros [H _]. apply (H RIntToPtr). reflexivity. Qed.
 
-Definition region_node_upstream (i : rinput) : option nat :=
-  match i with
-  | RIntToPtr => None                                     (* Option.get None *)
-  | RField _ len => if len <=? 0 then None else Some 1%nat (* Ranges.singleton *)
-  | RIncompleteArray => None                              (* SizeOfError *)
-  | RPlain => Some 0%nat
-  end.
+(** [ranges.ml:34]: [Ranges.singleton] crashes on zero-length FAM. *)
+Theorem refute_buggy_region_crashes_fam : ~ (forall off len, region_node_upstream (RField off len) <> None).
+Proof. intros H. apply (H 4 0). reflexivity. Qed.
 
-Definition region_node_fixed (i : rinput) : option nat :=
-  match i with
-  | RIntToPtr => Some 2%nat
-  | RField _ len => if len <=? 0 then Some 3%nat else Some 1%nat
-  | RIncompleteArray => Some 3%nat
-  | RPlain => Some 0%nat
-  end.
-
-Theorem fixed_region_crashes_satisfies_spec : total_spec region_node_fixed.
-Proof. intros [| off len | |]; cbn; try discriminate. destruct (len <=? 0); discriminate. Qed.
-
-Theorem refute_buggy_region_crashes : ~ total_spec region_node_upstream.
-Proof. intros H. apply (H RIntToPtr). reflexivity. Qed.
-
-(** ZeroAlias region paths: [S] (dereference) and [I] (index). [p[0]]
-    is [*(p + 0)], path [[S; I]] on an [int] pointee. *)
-Inductive rstep : Type := RS | RI.
-Inductive robj : Type := OInt | OArray (elt : robj) | OPtr (pointee : robj).
-
-Fixpoint obj_of_path_upstream (o : robj) (path : list rstep) : option robj :=
-  match path with
-  | [] => Some o
-  | RS :: tl => match o with OPtr t => obj_of_path_upstream t tl | _ => None end
-  | RI :: tl => match o with OArray t => obj_of_path_upstream t tl | _ => None end
-  end.
-
-(** Fixed: an index step on a non-array is pointer arithmetic on the
-    current object (offset 0 in the witness). *)
-Fixpoint obj_of_path_fixed (o : robj) (path : list rstep) : option robj :=
-  match path with
-  | [] => Some o
-  | RS :: tl => match o with OPtr t => obj_of_path_fixed t tl | _ => None end
-  | RI :: tl => match o with OArray t => obj_of_path_fixed t tl | _ => obj_of_path_fixed o tl end
-  end.
-
-(** Well-typed paths: every [S] step is applied to a pointer. *)
-Fixpoint well_typed (o : robj) (path : list rstep) : Prop :=
-  match path with
-  | [] => True
-  | RS :: tl => match o with OPtr t => well_typed t tl | _ => False end
-  | RI :: tl => match o with OArray t => well_typed t tl | _ => well_typed o tl end
-  end.
-
-Definition zpath_spec (f : robj -> list rstep -> option robj) : Prop :=
-  forall o path, well_typed o path -> f o path <> None.
+(** [fields.ml]: [SizeOfError] on incomplete array [extern int t[];]. *)
+Theorem refute_buggy_region_crashes_incomplete_array : ~ (region_node_upstream RIncompleteArray <> None).
+Proof. intros H. apply H. reflexivity. Qed.
 
 Theorem fixed_zeroalias_array_crash_satisfies_spec : zpath_spec obj_of_path_fixed.
-Proof.
-  intros o path. revert o. induction path as [|[] tl IH]; intros o H; cbn in *; [discriminate| |].
-  - destruct o; try contradiction. apply IH, H.
-  - destruct o; apply IH; exact H.
-Qed.
+Proof. exact obj_of_path_fixed_spec. Qed.
 
 Theorem refute_buggy_zeroalias_array_crash : ~ zpath_spec obj_of_path_upstream.
 Proof. intros H. apply (H (OPtr OInt) [RS; RI] I). reflexivity. Qed.
 
-(** Alias: an indirect call binds the actual arguments to the formals
-    of every target; upstream asserts equal arity for every target. *)
-Definition bind_targets_upstream (nargs : nat) (arities : list nat) : option (list nat) :=
-  if forallb (Nat.eqb nargs) arities then Some arities else None.
-
-Definition bind_targets_fixed (nargs : nat) (arities : list nat) : option (list nat) :=
-  Some (filter (Nat.eqb nargs) arities).
-
-(** A valid call: at least the called target has the right arity. *)
-Definition bind_spec (f : nat -> list nat -> option (list nat)) : Prop :=
-  forall nargs arities, In nargs arities ->
-    exists l, f nargs arities = Some l /\ In nargs l /\ Forall (fun a => a = nargs) l.
-
+(** #292a ([abstract_state.ml:821]): mixed-arity indirect call targets. *)
 Theorem fixed_alias_crashes_satisfies_spec : bind_spec bind_targets_fixed.
-Proof.
-  intros nargs arities Hin. exists (filter (Nat.eqb nargs) arities). split; [reflexivity|]. split.
-  - apply filter_In. split; [exact Hin | apply Nat.eqb_refl].
-  - apply Forall_forall. intros a Ha. apply filter_In in Ha as [_ E]. apply Nat.eqb_eq in E. lia.
-Qed.
+Proof. exact bind_targets_fixed_spec. Qed.
 
-(** [f1] (arity 1) and [f2] (arity 2) unified into one vertex: [f1(&x)]. *)
 Theorem refute_buggy_alias_crashes : ~ bind_spec bind_targets_upstream.
 Proof.
   intros H. destruct (H 1%nat [1%nat; 2%nat] (or_introl eq_refl)) as [l [E _]]. discriminate.
 Qed.
 
-(* ========================================================================= *)
-(* Alias abstraction of lvalues: #294 (unions), #297 (first member)          *)
-(* ========================================================================= *)
+(** #292b ([abstract_state.ml:46]): [G.fsucc_opt] crashes when a vertex
+    has both a [Pointer] edge (from array indexing) and a [Field] lookup
+    (from array-to-struct cast, [bug_alias_a2.c]). *)
+Theorem fixed_alias_crashes_fsucc_satisfies_spec : fsucc_spec fsucc_opt_fixed.
+Proof. exact fsucc_opt_fixed_spec. Qed.
 
-(** An lvalue: a base variable and a field path. Concretely, every
-    member of a union and the first member of a struct start at the same
-    byte: the concrete cell is (base, byte offset). *)
-Record lval : Type := mklval { lbase : nat; lfields : list nat }.
-
-(** The vertex of an lvalue must depend only on the concrete cell it
-    denotes. *)
-Definition abs_spec (cellof : lval -> nat * Z) (vertex : lval -> nat * list nat) : Prop :=
-  forall l1 l2, cellof l1 = cellof l2 -> vertex l1 = vertex l2.
-
-(** Upstream: one vertex per syntactic field path. *)
-Definition vertex_upstream (l : lval) : nat * list nat := (lbase l, lfields l).
-
-(** Verified: the vertex is the concrete cell, encoded. *)
-Definition vertex_fixed (cellof : lval -> nat * Z) (l : lval) : nat * list nat :=
-  (fst (cellof l), [Z.to_nat (snd (cellof l)); if snd (cellof l) <? 0 then 1%nat else 0%nat]).
-
-Theorem fixed_alias_union_fields_satisfies_spec : forall cellof, abs_spec cellof (vertex_fixed cellof).
-Proof. intros cellof l1 l2 E. unfold vertex_fixed. rewrite E. reflexivity. Qed.
-
-(** [union U { int *p; int *q; } u;]: [u.p] (field 0) and [u.q] (field 1)
-    are both at byte 0 of [u] (variable 0). *)
-Definition cell_union (l : lval) : nat * Z := (lbase l, 0).
-
-Theorem refute_buggy_alias_union_fields : ~ abs_spec cell_union vertex_upstream.
+Theorem refute_buggy_alias_crashes_fsucc : ~ fsucc_spec fsucc_opt_upstream.
 Proof.
-  intros H. specialize (H (mklval 0 [0%nat]) (mklval 0 [1%nat]) eq_refl). discriminate.
+  intros H. specialize (H [(ELPtr, 1%nat); (ELField 0%nat, 2%nat)] 0%nat). discriminate.
 Qed.
 
-Theorem fixed_alias_first_member_cast_satisfies_spec : forall cellof, abs_spec cellof (vertex_fixed cellof).
-Proof. exact fixed_alias_union_fields_satisfies_spec. Qed.
+(** #292c ([abstract_state.ml:459]): [find_or_create_lhost] calls
+    [Options.fatal] on constant address [*(int* )0x2000 = 1]
+    ([bug_alias_a4.c]). *)
+Theorem fixed_alias_crashes_const_addr_satisfies_spec : lhost_mem_spec lhost_mem_fixed.
+Proof. exact lhost_mem_fixed_spec. Qed.
 
-(** [struct O { struct I in; } o;] and [((struct I* )&o)->g]: path [[g]]
-    and [o.in.g] path [[in; g]] both denote byte 0 of [o]. *)
-Definition cell_first_member (l : lval) : nat * Z := (lbase l, 0).
-
-Theorem refute_buggy_alias_first_member_cast : ~ abs_spec cell_first_member vertex_upstream.
+Theorem refute_buggy_alias_crashes_const_addr : ~ lhost_mem_spec lhost_mem_upstream.
 Proof.
-  intros H. specialize (H (mklval 0 [1%nat]) (mklval 0 [0%nat; 1%nat]) eq_refl). discriminate.
+  intros H. apply (H 0%nat (MConstAddr 8192)). reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Alias abstraction of lvalues: #294 (unions), #297 (first member cast)     *)
+(* ========================================================================= *)
+
+Theorem fixed_alias_union_fields_satisfies_spec :
+  forall ty_of, lval_abs_spec ty_of (vertex_of_lval_fixed ty_of).
+Proof. exact vertex_of_lval_fixed_spec. Qed.
+
+(** [union U { int *p; int *q; } u;]: [u.p] (field 0) and [u.q] (field 1)
+    both evaluate to concrete byte cell [(0, 0)] under [env_union]. *)
+Theorem refute_buggy_alias_union_fields :
+  ~ lval_abs_spec env_union (vertex_of_lval_upstream env_union).
+Proof.
+  intros [Hs _].
+  destruct (Hs (mklval 0 None [0%nat]) (mklval 0 None [1%nat]) (0%nat, 0) eq_refl eq_refl) as [v [H1 H2]].
+  cbn in H1, H2. rewrite <- H1 in H2. discriminate.
+Qed.
+
+Theorem fixed_alias_first_member_cast_satisfies_spec :
+  forall ty_of, lval_abs_spec ty_of (vertex_of_lval_fixed ty_of).
+Proof. exact vertex_of_lval_fixed_spec. Qed.
+
+(** [struct O { struct I { int *g; } in; } o;]: [((struct I* )&o)->g]
+    (cast view [Some ty_struct_I], path [[1]]) and [o.in.g] (view [None],
+    path [[0; 1]]) both evaluate to concrete byte cell [(0, 0)] under
+    [env_first_member]. *)
+Theorem refute_buggy_alias_first_member_cast :
+  ~ lval_abs_spec env_first_member (vertex_of_lval_upstream env_first_member).
+Proof.
+  intros [Hs _].
+  destruct (Hs (mklval 0 (Some ty_struct_I) [1%nat]) (mklval 0 None [0%nat; 1%nat]) (0%nat, 0) eq_refl eq_refl)
+    as [v [H1 H2]].
+  cbn in H1, H2. rewrite <- H1 in H2. discriminate.
 Qed.
 
 (* ========================================================================= *)
 (* #295: summary instantiation of globals                                    *)
 (* ========================================================================= *)
 
-(** A summary vertex holding global [g] must be instantiated to the
-    caller's vertex of [g]. *)
-Definition inst_spec (inst : (nat -> nat) -> (nat -> nat) -> nat -> nat) : Prop :=
-  forall (sv cv : nat -> nat) g, inst sv cv (sv g) = cv g.
-
-(** Upstream: only successor edges are copied; the vertex itself is a
-    fresh anonymous vertex. *)
-Definition inst_upstream (sv cv : nat -> nat) (v : nat) : nat := (1000 + v)%nat.
-Definition inst_fixed_on (globals : list nat) (sv cv : nat -> nat) (v : nat) : nat :=
-  match find (fun g => Nat.eqb (sv g) v) globals with Some g => cv g | None => (1000 + v)%nat end.
-
-(** For injective summary numberings over the globals in scope. *)
-Definition inst_spec_on (globals : list nat) (inst : (nat -> nat) -> (nat -> nat) -> nat -> nat) : Prop :=
-  forall (sv cv : nat -> nat) g, In g globals ->
-    (forall g1 g2, In g1 globals -> In g2 globals -> sv g1 = sv g2 -> g1 = g2) ->
-    inst sv cv (sv g) = cv g.
-
-Lemma find_inj : forall (globals : list nat) (sv : nat -> nat) g, In g globals ->
-  (forall g1 g2, In g1 globals -> In g2 globals -> sv g1 = sv g2 -> g1 = g2) ->
-  find (fun h => Nat.eqb (sv h) (sv g)) globals = Some g.
-Proof.
-  intros globals sv g Hin Hinj.
-  destruct (find (fun h => Nat.eqb (sv h) (sv g)) globals) as [h|] eqn:E.
-  - apply find_some in E as [Hh Eh]. apply Nat.eqb_eq in Eh. f_equal. apply Hinj; assumption.
-  - exfalso. eapply find_none in E; [|exact Hin]. rewrite Nat.eqb_refl in E. discriminate.
-Qed.
-
-Theorem fixed_alias_global_summary_satisfies_spec : forall globals, inst_spec_on globals (inst_fixed_on globals).
-Proof.
-  intros globals sv cv g Hin Hinj. unfold inst_fixed_on. rewrite (find_inj globals sv g Hin Hinj). reflexivity.
-Qed.
+Theorem fixed_alias_global_summary_satisfies_spec :
+  forall globals, inst_spec_on globals (inst_fixed_on globals).
+Proof. exact inst_fixed_on_spec. Qed.
 
 (** [int g; int *get(void) { return &g; }]: one global. *)
 Theorem refute_buggy_alias_global_summary : ~ inst_spec_on [0%nat] inst_upstream.
@@ -425,38 +370,8 @@ Qed.
 (* #296: loop fixpoint inclusion test                                        *)
 (* ========================================================================= *)
 
-(** An alias state: a class for every access path [(v, depth)]
-    ([depth] dereferences of variable [v]). [included s s'] must hold
-    only when every equality of [s] holds in [s']. *)
-Definition astate : Type := nat -> nat -> nat.
-
-Definition incl_spec (incl : list nat -> nat -> astate -> astate -> bool) : Prop :=
-  forall vars maxd s s', incl vars maxd s s' = true ->
-    forall v1 v2 d, In v1 vars -> In v2 vars -> (d <= maxd)%nat ->
-      s v1 d = s v2 d -> s' v1 d = s' v2 d.
-
-Definition depth_ok (vars : list nat) (s s' : astate) (d : nat) : bool :=
-  forallb (fun v1 => forallb (fun v2 => negb (Nat.eqb (s v1 d) (s v2 d)) || Nat.eqb (s' v1 d) (s' v2 d)) vars) vars.
-
-(** Upstream [is_included]: first-level edges only. *)
-Definition incl_upstream (vars : list nat) (maxd : nat) (s s' : astate) : bool :=
-  depth_ok vars s s' 0 && depth_ok vars s s' 1.
-
-Definition incl_fixed (vars : list nat) (maxd : nat) (s s' : astate) : bool :=
-  forallb (depth_ok vars s s') (seq 0 (S maxd)).
-
 Theorem fixed_alias_loop_fixpoint_satisfies_spec : incl_spec incl_fixed.
-Proof.
-  intros vars maxd s s' H v1 v2 d H1 H2 Hd E. unfold incl_fixed in H. rewrite forallb_forall in H.
-  specialize (H d ltac:(apply in_seq; lia)). unfold depth_ok in H. rewrite forallb_forall in H.
-  specialize (H v1 H1). rewrite forallb_forall in H. specialize (H v2 H2).
-  rewrite E, Nat.eqb_refl in H. cbn in H. apply Nat.eqb_eq, H.
-Qed.
-
-(** [**p3 = **q3] inside the loop: the loop body state merges depth 2 of
-    [p3] (0) and [q3] (1); the loop head state does not. *)
-Definition s_body : astate := fun v d => if Nat.eqb d 2 then 7%nat else v.
-Definition s_head : astate := fun v d => v.
+Proof. exact incl_fixed_spec. Qed.
 
 Theorem refute_buggy_alias_loop_fixpoint : ~ incl_spec incl_upstream.
 Proof.
@@ -512,8 +427,7 @@ Proof. apply memaddr_axioms_model. Qed.
 (* ========================================================================= *)
 
 (** [Lit[i] = 255] for ["\xff"] and [read_sint8] in [[-128, 127]] would
-    be inconsistent, but WP keeps them apart live (S4: [c == 255]
-    Unknown, [c == -1] Valid). On the model: the signed read of byte 255
-    is -1. *)
+    be inconsistent, but WP keeps them apart live ([c == 255] Unknown,
+    [c == -1] Valid). On the model: the signed read of byte 255 is -1. *)
 Theorem companion_literals_signed_char_read : to_sintw 8 255 = -1.
 Proof. reflexivity. Qed.
