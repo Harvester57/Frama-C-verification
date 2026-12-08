@@ -352,9 +352,9 @@ def test_docker_offline_verify_and_diff(tmp_path: Path) -> None:
     shutil.copytree(REPO_ROOT / "fval-verified" / "rocq", stage / "fval-verified" / "rocq")
     shutil.copytree(ROCQ_DIR, stage / "eacsl-verified" / "rocq")
     shutil.copytree(DIFF_DIR, stage / "eacsl-verified" / "diff")
-    for image, workdir, script, src in (
-        (ROCQ_IMAGE, "eacsl-verified/rocq", "./verify.sh", stage),
-        (FRAMAC_IMAGE, "eacsl-verified/diff", "./run_diff.sh", stage),
+    for image, workdir, script, src, marker in (
+        (ROCQ_IMAGE, "eacsl-verified/rocq", "./verify.sh", stage, "VERIFY PASSED: 6/6 gates."),
+        (FRAMAC_IMAGE, "eacsl-verified/diff", "./run_diff.sh", stage, "status passed: 5/5 parts passed"),
     ):
         cid = f"eacsl-test-{uuid.uuid4().hex[:8]}"
         try:
@@ -375,5 +375,6 @@ def test_docker_offline_verify_and_diff(tmp_path: Path) -> None:
             subprocess.run(["docker", "cp", f"{src}/.", f"{cid}:/tmp/src"], check=True)
             res = subprocess.run(["docker", "start", "-a", cid], check=False, capture_output=True, text=True)
             assert res.returncode == 0, (res.stdout + res.stderr)[-2000:]
+            assert marker in res.stdout + res.stderr, (res.stdout + res.stderr)[-2000:]
         finally:
             subprocess.run(["docker", "rm", "-f", cid], check=False, capture_output=True)
