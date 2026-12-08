@@ -1,0 +1,1067 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates": [
+    "source_hygiene",
+    "clean_build",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 20.283,
+  "specialized_plugins_build_warning_count": 0,
+  "admitted_count": 0,
+  "section_scoped_declarations": 0,
+  "zero_custom_axioms": true,
+  "zero_compcert_parameters_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "zero_rdefinitions_extracted": true,
+  "zero_classical_extracted": true,
+  "shim_identical_to_fval": true,
+  "shim_sha256": {
+    "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  },
+  "extraction_identical_to_committed": true,
+  "extracted_sha256": {
+    "extracted/specialized_plugins_core_rocq.ml": "f37d2be388d4128a2acec22fadac67ebfc364da87361508a9e59867153dd8a4f",
+    "extracted/specialized_plugins_core_rocq.mli": "a7f4a7b176df610abf9f57770ce0eb7e47c7ef7a03630f5f8791c5c3570bb260"
+  },
+  "exported_operations_count": 116,
+  "verified_operations_count": 64,
+  "upstream_operations_count": 52,
+  "assumptions_checked": 212,
+  "closed_under_global_context_count": 203,
+  "stdlib_reals_only_count": 4,
+  "stdlib_reals_and_compcert_count": 5,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep",
+    "ProofIrrelevance.proof_irrelevance"
+  ],
+  "upstream_compcert_parameters": [
+    "Clight.extcall_sem",
+    "Events.builtin_enabled",
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem",
+    "Mem.mem_inj"
+  ],
+  "unexpected_axioms": [],
+  "assumption_file_max_class": {
+    "SpBase.v": "closed",
+    "SpAorai.v": "closed",
+    "SpAoraiProof.v": "closed",
+    "SpInstantiate.v": "closed",
+    "SpAcslImporter.v": "closed",
+    "SpInoutCallgraph.v": "closed",
+    "SpLoopAnalysis.v": "closed",
+    "SpNontermMisc.v": "closed",
+    "NegativeWitnesses.v": "closed",
+    "SpecializedPluginsApi.v": "closed",
+    "SpecializedPluginsCompCertBridge.v": "reals_compcert"
+  },
+  "assumption_class_counts_by_file": {
+    "SpBase.v": {
+      "closed": 11,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "SpAorai.v": {
+      "closed": 24,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "SpAoraiProof.v": {
+      "closed": 5,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "SpInstantiate.v": {
+      "closed": 14,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "SpAcslImporter.v": {
+      "closed": 9,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "SpInoutCallgraph.v": {
+      "closed": 21,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "SpLoopAnalysis.v": {
+      "closed": 11,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "SpNontermMisc.v": {
+      "closed": 19,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "NegativeWitnesses.v": {
+      "closed": 72,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "SpecializedPluginsApi.v": {
+      "closed": 14,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "SpecializedPluginsCompCertBridge.v": {
+      "closed": 3,
+      "reals": 4,
+      "reals_compcert": 5
+    }
+  },
+  "closed_under_global_context_theorems": [
+    "SpBase.bmem_copy_in_range",
+    "SpBase.bmem_copy_outside",
+    "SpBase.bmem_set_in_range",
+    "SpBase.bmem_set_outside",
+    "SpBase.eval_rel_sym",
+    "SpBase.eval_rel_neg",
+    "SpBase.b3_not_sound",
+    "SpBase.b3_and_sound",
+    "SpBase.b3_or_sound",
+    "SpBase.eval_expr_noninterference",
+    "SpBase.dg_reach_contains_roots",
+    "SpAorai.b3_of_bool_refines",
+    "SpAorai.b3_and_comm",
+    "SpAorai.b3_and_assoc",
+    "SpAorai.b3_or_comm",
+    "SpAorai.b3_or_assoc",
+    "SpAorai.b3_not_involutive",
+    "SpAorai.b3_demorgan_and",
+    "SpAorai.b3_demorgan_or",
+    "SpAorai.aorai_swap_rel_equiv",
+    "SpAorai.aorai_contradict_rel_sound",
+    "SpAorai.aorai_init_eval_sound",
+    "SpAorai.aorai_init_eval_crossable_sound",
+    "SpAorai.aorai_included_range_sound",
+    "SpAorai.aorai_merge_range_sound_l",
+    "SpAorai.aorai_merge_range_sound_r",
+    "SpAorai.aorai_merge_range_sound",
+    "SpAorai.aorai_compose_range_sound",
+    "SpAorai.aorai_join_range_sound",
+    "SpAorai.aorai_exit_loops_sound",
+    "SpAorai.aorai_exit_loops_complete",
+    "SpAorai.aorai_post_guard_sound",
+    "SpAorai.aorai_loop_inv_label_sound",
+    "SpAorai.aorai_default_trans_sound",
+    "SpAorai.aorai_parse_sub_left_eval",
+    "SpAoraiProof.aorai_positive_call_ret_sound",
+    "SpAoraiProof.aorai_simplify_clauses_sound",
+    "SpAoraiProof.aorai_simplify_cond_equiv",
+    "SpAoraiProof.aorai_instrumentation_sound",
+    "SpAoraiProof.aorai_spec_off_trace_sound",
+    "SpInstantiate.instantiate_memmove_sound",
+    "SpInstantiate.instantiate_memcpy_sound",
+    "SpInstantiate.sp10_memmove_upstream_unsound_witness",
+    "SpInstantiate.sp10_upstream_post_derives_false_elem",
+    "SpInstantiate.instantiate_memset_sound",
+    "SpInstantiate.sp11_memset_upstream_unsound_witnesses",
+    "SpInstantiate.instantiate_memcmp_sound",
+    "SpInstantiate.sp12_memcmp_upstream_unsound_witnesses",
+    "SpInstantiate.instantiate_calloc_sound",
+    "SpInstantiate.instantiate_alloc_never_allocable_sound",
+    "SpInstantiate.sp13_calloc_and_allocable_upstream_unsound_witnesses",
+    "SpInstantiate.instantiate_no_user_hijack_sound",
+    "SpInstantiate.instantiate_type_guard_total",
+    "SpInstantiate.sp14_upstream_hijack_and_crash_witnesses",
+    "SpAcslImporter.acsl_importer_unroll_for_sound",
+    "SpAcslImporter.sp15_unroll_for_upstream_diverges_witness",
+    "SpAcslImporter.acsl_importer_scope_sound",
+    "SpAcslImporter.sp16_scope_upstream_unsound_witnesses",
+    "SpAcslImporter.acsl_importer_funspec_label_wf",
+    "SpAcslImporter.acsl_importer_merge_total",
+    "SpAcslImporter.acsl_importer_include_terminates",
+    "SpAcslImporter.acsl_importer_no_silent_drop",
+    "SpAcslImporter.sp17_funspec_include_markup_upstream_witnesses",
+    "SpInoutCallgraph.inout_nonterm_subcall_sound",
+    "SpInoutCallgraph.inout_nonterm_subcall_upstream_unsound",
+    "SpInoutCallgraph.inout_volatile_sound",
+    "SpInoutCallgraph.inout_add_out_upstream_unsound",
+    "SpInoutCallgraph.inout_compound_init_sound",
+    "SpInoutCallgraph.inout_compound_init_upstream_unsound",
+    "SpInoutCallgraph.inout_derefs_sound",
+    "SpInoutCallgraph.inout_derefs_upstream_unsound",
+    "SpInoutCallgraph.inout_asm_sound",
+    "SpInoutCallgraph.inout_over_inputs_sound",
+    "SpInoutCallgraph.inout_under_outputs_sound",
+    "SpInoutCallgraph.dg_reach_iff",
+    "SpInoutCallgraph.cg_subgraph_sound",
+    "SpInoutCallgraph.cg_subgraph_upstream_unsound",
+    "SpInoutCallgraph.cg_service_roots_total",
+    "SpInoutCallgraph.cg_service_roots_upstream_unsound",
+    "SpInoutCallgraph.cg_uncalled_leaf_exact",
+    "SpInoutCallgraph.cg_prune_uncalled_sound",
+    "SpInoutCallgraph.cg_prune_uncalled_upstream_unsound",
+    "SpInoutCallgraph.cg_nb_calls_exact",
+    "SpInoutCallgraph.cg_nb_calls_upstream_unsound",
+    "SpLoopAnalysis.wrap_int_in_range",
+    "SpLoopAnalysis.wrap_int_id",
+    "SpLoopAnalysis.loop_not_cond_exact",
+    "SpLoopAnalysis.loop_not_cond_upstream_unsound",
+    "SpLoopAnalysis.loop_store_and_wrap_sound",
+    "SpLoopAnalysis.loop_store_and_wrap_upstream_unsound",
+    "SpLoopAnalysis.verified_loop_bound_sound",
+    "SpLoopAnalysis.verified_loop_bound_diverges_none",
+    "SpLoopAnalysis.loop_bound_upstream_unsound",
+    "SpLoopAnalysis.verified_region_terminates",
+    "SpLoopAnalysis.region_compile_preds_upstream_diverges",
+    "SpNontermMisc.dg_reach_closed",
+    "SpNontermMisc.dg_reach_complete",
+    "SpNontermMisc.dg_reach_sound",
+    "SpNontermMisc.nonterm_dead_code_monotonic",
+    "SpNontermMisc.nonterm_sound",
+    "SpNontermMisc.sp28_witness_goto_and_dead_code",
+    "SpNontermMisc.sp29_witness_spec_rec_ub_exit",
+    "SpNontermMisc.volatile_hook_sound",
+    "SpNontermMisc.sp30_witness_lpath_conflation",
+    "SpNontermMisc.sp31_witness_init_const_bitfield_stub",
+    "SpNontermMisc.security_slicing_noninterference",
+    "SpNontermMisc.security_slicing_secret_disjoint_noninterference",
+    "SpNontermMisc.security_slicing_top_sound",
+    "SpNontermMisc.sp32_witness_addr_and_inctrl",
+    "SpNontermMisc.sp33_witness_pdg_top",
+    "SpNontermMisc.constant_propagation_sound",
+    "SpNontermMisc.sp34_witness_volatile_fold",
+    "SpNontermMisc.sp35_witness_float_prec_and_inf",
+    "SpNontermMisc.sp36_witness_ub_heap_zst",
+    "NegativeWitnesses.refute_buggy_aorai_swap_rel",
+    "NegativeWitnesses.fixed_aorai_swap_rel_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_aorai_simplify_clauses",
+    "NegativeWitnesses.fixed_aorai_simplify_clauses_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_aorai_positive_call_ret",
+    "NegativeWitnesses.fixed_aorai_positive_call_ret_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_aorai_init_eval",
+    "NegativeWitnesses.fixed_aorai_init_eval_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_aorai_included_range",
+    "NegativeWitnesses.fixed_aorai_included_range_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_aorai_nested_loop_exit",
+    "NegativeWitnesses.fixed_aorai_nested_loop_exit_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_aorai_post_and_loop_label",
+    "NegativeWitnesses.fixed_aorai_post_and_loop_label_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_aorai_other_and_sub_assoc",
+    "NegativeWitnesses.fixed_aorai_other_and_sub_assoc_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_aorai_spec_off_and_assigns",
+    "NegativeWitnesses.fixed_aorai_spec_off_and_assigns_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_inst_memmove_old",
+    "NegativeWitnesses.fixed_inst_memmove_old_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_inst_memset_align_and_bits",
+    "NegativeWitnesses.fixed_inst_memset_align_and_bits_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_inst_memcmp_pad_float",
+    "NegativeWitnesses.fixed_inst_memcmp_pad_float_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_inst_calloc_and_allocable",
+    "NegativeWitnesses.fixed_inst_calloc_and_allocable_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_inst_user_hijack_and_types",
+    "NegativeWitnesses.fixed_inst_user_hijack_and_types_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_acsl_unroll_for_continue",
+    "NegativeWitnesses.fixed_acsl_unroll_for_continue_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_acsl_label_and_tu_scope",
+    "NegativeWitnesses.fixed_acsl_label_and_tu_scope_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_acsl_funspec_and_include",
+    "NegativeWitnesses.fixed_acsl_funspec_and_include_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_inout_nonterm_subcall",
+    "NegativeWitnesses.fixed_inout_nonterm_subcall_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_inout_compound_init",
+    "NegativeWitnesses.fixed_inout_compound_init_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_inout_volatile_sure_out",
+    "NegativeWitnesses.fixed_inout_volatile_sure_out_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_inout_derefs_and_asm",
+    "NegativeWitnesses.fixed_inout_derefs_and_asm_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_cg_subgraph_and_roots",
+    "NegativeWitnesses.fixed_cg_subgraph_and_roots_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_cg_pruning_and_nb_calls",
+    "NegativeWitnesses.fixed_cg_pruning_and_nb_calls_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_loop_not_cond",
+    "NegativeWitnesses.fixed_loop_not_cond_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_loop_store_and_wraparound",
+    "NegativeWitnesses.fixed_loop_store_and_wraparound_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_loop_bound_offset_and_dowhile",
+    "NegativeWitnesses.fixed_loop_bound_offset_and_dowhile_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_loop_region_unreach_hang",
+    "NegativeWitnesses.fixed_loop_region_unreach_hang_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_nonterm_goto_and_dead_code",
+    "NegativeWitnesses.fixed_nonterm_goto_and_dead_code_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_nonterm_spec_rec_and_ub",
+    "NegativeWitnesses.fixed_nonterm_spec_rec_and_ub_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_volatile_lpath_conflation",
+    "NegativeWitnesses.fixed_volatile_lpath_conflation_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_volatile_init_const_and_stubs",
+    "NegativeWitnesses.fixed_volatile_init_const_and_stubs_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_sec_addr_and_inctrl",
+    "NegativeWitnesses.fixed_sec_addr_and_inctrl_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_sec_pdg_top_and_cli",
+    "NegativeWitnesses.fixed_sec_pdg_top_and_cli_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_cp_volatile_fold",
+    "NegativeWitnesses.fixed_cp_volatile_fold_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_cp_float_prec_and_inf",
+    "NegativeWitnesses.fixed_cp_float_prec_and_inf_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_cp_ub_heap_and_zst",
+    "NegativeWitnesses.fixed_cp_ub_heap_and_zst_satisfies_spec",
+    "SpecializedPluginsApi.api_aorai_b3_spec",
+    "SpecializedPluginsApi.api_aorai_guard_spec",
+    "SpecializedPluginsApi.api_aorai_init_range_loop_spec",
+    "SpecializedPluginsApi.api_aorai_instrumentation_spec",
+    "SpecializedPluginsApi.api_instantiate_mem_spec",
+    "SpecializedPluginsApi.api_instantiate_alloc_guard_spec",
+    "SpecializedPluginsApi.api_acsl_importer_spec",
+    "SpecializedPluginsApi.api_inout_spec",
+    "SpecializedPluginsApi.api_callgraph_spec",
+    "SpecializedPluginsApi.api_loop_analysis_spec",
+    "SpecializedPluginsApi.api_nonterm_spec",
+    "SpecializedPluginsApi.api_volatile_spec",
+    "SpecializedPluginsApi.api_security_slicing_spec",
+    "SpecializedPluginsApi.api_constant_propagation_spec",
+    "SpecializedPluginsCompCertBridge.compcert_instantiate_memmove_refinement",
+    "SpecializedPluginsCompCertBridge.compcert_instantiate_memset_refinement",
+    "SpecializedPluginsCompCertBridge.compcert_int64_and_byte_wraparound"
+  ],
+  "stdlib_reals_only_theorems": [
+    "SpecializedPluginsCompCertBridge.compcert_aorai_cond_simplify_preserves_eval",
+    "SpecializedPluginsCompCertBridge.compcert_mem_store_disjoint_load",
+    "SpecializedPluginsCompCertBridge.compcert_instantiate_memcmp_float_witness",
+    "SpecializedPluginsCompCertBridge.compcert_loop_int_wraparound"
+  ],
+  "stdlib_reals_and_compcert_theorems": [
+    "SpecializedPluginsCompCertBridge.compcert_aorai_trace_preservation",
+    "SpecializedPluginsCompCertBridge.compcert_inout_noninterference",
+    "SpecializedPluginsCompCertBridge.compcert_cp_preserves_exec",
+    "SpecializedPluginsCompCertBridge.compcert_cp_verified_set_preserves_exec",
+    "SpecializedPluginsCompCertBridge.compcert_nonterm_terminating_no_fp"
+  ],
+  "theorem_count": 212,
+  "lemma_count": 204,
+  "total_proved_statements": 416,
+  "theorems_by_file": {
+    "SpBase.v": 11,
+    "SpAorai.v": 24,
+    "SpAoraiProof.v": 5,
+    "SpInstantiate.v": 14,
+    "SpAcslImporter.v": 9,
+    "SpInoutCallgraph.v": 21,
+    "SpLoopAnalysis.v": 11,
+    "SpNontermMisc.v": 19,
+    "NegativeWitnesses.v": 72,
+    "SpecializedPluginsApi.v": 14,
+    "SpecializedPluginsCompCertBridge.v": 12,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "SpBase.v": 29,
+    "SpAorai.v": 7,
+    "SpAoraiProof.v": 33,
+    "SpInstantiate.v": 8,
+    "SpAcslImporter.v": 17,
+    "SpInoutCallgraph.v": 40,
+    "SpLoopAnalysis.v": 9,
+    "SpNontermMisc.v": 19,
+    "NegativeWitnesses.v": 0,
+    "SpecializedPluginsApi.v": 0,
+    "SpecializedPluginsCompCertBridge.v": 42,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 12061,
+  "rocq_loc_by_file": {
+    "SpBase.v": 700,
+    "SpAorai.v": 1359,
+    "SpAoraiProof.v": 781,
+    "SpInstantiate.v": 903,
+    "SpAcslImporter.v": 1133,
+    "SpInoutCallgraph.v": 1444,
+    "SpLoopAnalysis.v": 843,
+    "SpNontermMisc.v": 1410,
+    "NegativeWitnesses.v": 1141,
+    "SpecializedPluginsApi.v": 473,
+    "SpecializedPluginsCompCertBridge.v": 1383,
+    "Extract.v": 491
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "extracted/specialized_plugins_core_rocq.ml": 4309,
+    "extracted/specialized_plugins_core_rocq.mli": 1297
+  },
+  "negative_witness_classes": {
+    "bug": "defect confirmed on live Frama-C by the differential probe",
+    "design": "design assumption or latent defect, proved on the model only, not shown reachable",
+    "precond": "documented precondition (guard of the source), total answer of the model",
+    "cand": "rejected candidate"
+  },
+  "negative_witness_count": 36,
+  "negative_witness_ids_by_class": {
+    "bug": [
+      "bug_acsl_funspec_and_include",
+      "bug_acsl_label_and_tu_scope",
+      "bug_acsl_unroll_for_continue",
+      "bug_aorai_included_range",
+      "bug_aorai_init_eval",
+      "bug_aorai_nested_loop_exit",
+      "bug_aorai_other_and_sub_assoc",
+      "bug_aorai_positive_call_ret",
+      "bug_aorai_post_and_loop_label",
+      "bug_aorai_simplify_clauses",
+      "bug_aorai_spec_off_and_assigns",
+      "bug_aorai_swap_rel",
+      "bug_cg_pruning_and_nb_calls",
+      "bug_cg_subgraph_and_roots",
+      "bug_cp_float_prec_and_inf",
+      "bug_cp_ub_heap_and_zst",
+      "bug_cp_volatile_fold",
+      "bug_inout_compound_init",
+      "bug_inout_derefs_and_asm",
+      "bug_inout_nonterm_subcall",
+      "bug_inout_volatile_sure_out",
+      "bug_inst_calloc_and_allocable",
+      "bug_inst_memcmp_pad_float",
+      "bug_inst_memmove_old",
+      "bug_inst_memset_align_and_bits",
+      "bug_inst_user_hijack_and_types",
+      "bug_loop_bound_offset_and_dowhile",
+      "bug_loop_not_cond",
+      "bug_loop_region_unreach_hang",
+      "bug_loop_store_and_wraparound",
+      "bug_nonterm_goto_and_dead_code",
+      "bug_nonterm_spec_rec_and_ub",
+      "bug_sec_addr_and_inctrl",
+      "bug_sec_pdg_top_and_cli",
+      "bug_volatile_init_const_and_stubs",
+      "bug_volatile_lpath_conflation"
+    ],
+    "design": [],
+    "precond": [],
+    "cand": []
+  },
+  "negative_witnesses": [
+    {
+      "id": "bug_aorai_swap_rel",
+      "stem": "aorai_swap_rel",
+      "classification": "bug",
+      "upstream_lines": "plugins/aorai/src/logic_simplification.ml:184-226",
+      "diff_report_id": "SP-01",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_aorai_swap_rel"
+      ],
+      "fixed_theorems": [
+        "fixed_aorai_swap_rel_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_aorai_simplify_clauses",
+      "stem": "aorai_simplify_clauses",
+      "classification": "bug",
+      "upstream_lines": "plugins/aorai/src/logic_simplification.ml:248-270",
+      "diff_report_id": "SP-02",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_aorai_simplify_clauses"
+      ],
+      "fixed_theorems": [
+        "fixed_aorai_simplify_clauses_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_aorai_positive_call_ret",
+      "stem": "aorai_positive_call_ret",
+      "classification": "bug",
+      "upstream_lines": "plugins/aorai/src/logic_simplification.ml:86-142",
+      "diff_report_id": "SP-03",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_aorai_positive_call_ret"
+      ],
+      "fixed_theorems": [
+        "fixed_aorai_positive_call_ret_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_aorai_init_eval",
+      "stem": "aorai_init_eval",
+      "classification": "bug",
+      "upstream_lines": "plugins/aorai/src/aorai_utils.ml",
+      "diff_report_id": "SP-04",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_aorai_init_eval"
+      ],
+      "fixed_theorems": [
+        "fixed_aorai_init_eval_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_aorai_included_range",
+      "stem": "aorai_included_range",
+      "classification": "bug",
+      "upstream_lines": "plugins/aorai/src/data_for_aorai.ml",
+      "diff_report_id": "SP-05",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_aorai_included_range"
+      ],
+      "fixed_theorems": [
+        "fixed_aorai_included_range_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_aorai_nested_loop_exit",
+      "stem": "aorai_nested_loop_exit",
+      "classification": "bug",
+      "upstream_lines": "plugins/aorai/src/aorai_dataflow.ml",
+      "diff_report_id": "SP-06",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_aorai_nested_loop_exit"
+      ],
+      "fixed_theorems": [
+        "fixed_aorai_nested_loop_exit_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_aorai_post_and_loop_label",
+      "stem": "aorai_post_and_loop_label",
+      "classification": "bug",
+      "upstream_lines": "plugins/aorai/src/aorai_visitors.ml",
+      "diff_report_id": "SP-07",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_aorai_post_and_loop_label"
+      ],
+      "fixed_theorems": [
+        "fixed_aorai_post_and_loop_label_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_aorai_other_and_sub_assoc",
+      "stem": "aorai_other_and_sub_assoc",
+      "classification": "bug",
+      "upstream_lines": "plugins/aorai/src/utils_parser.ml,plugins/aorai/src/yaparser.mly",
+      "diff_report_id": "SP-08",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_aorai_other_and_sub_assoc"
+      ],
+      "fixed_theorems": [
+        "fixed_aorai_other_and_sub_assoc_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_aorai_spec_off_and_assigns",
+      "stem": "aorai_spec_off_and_assigns",
+      "classification": "bug",
+      "upstream_lines": "plugins/aorai/src/aorai_visitors.ml,plugins/aorai/src/utils_parser.ml",
+      "diff_report_id": "SP-09",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_aorai_spec_off_and_assigns"
+      ],
+      "fixed_theorems": [
+        "fixed_aorai_spec_off_and_assigns_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_inst_memmove_old",
+      "stem": "inst_memmove_old",
+      "classification": "bug",
+      "upstream_lines": "plugins/instantiate/src/string/mem_utils.ml:61-93,plugins/instantiate/src/string/memmove.ml:16",
+      "diff_report_id": "SP-10",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_inst_memmove_old"
+      ],
+      "fixed_theorems": [
+        "fixed_inst_memmove_old_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_inst_memset_align_and_bits",
+      "stem": "inst_memset_align_and_bits",
+      "classification": "bug",
+      "upstream_lines": "plugins/instantiate/src/string/memset.ml:23-126",
+      "diff_report_id": "SP-11",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_inst_memset_align_and_bits"
+      ],
+      "fixed_theorems": [
+        "fixed_inst_memset_align_and_bits_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_inst_memcmp_pad_float",
+      "stem": "inst_memcmp_pad_float",
+      "classification": "bug",
+      "upstream_lines": "plugins/instantiate/src/string/memcmp.ml:27-49",
+      "diff_report_id": "SP-12",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_inst_memcmp_pad_float"
+      ],
+      "fixed_theorems": [
+        "fixed_inst_memcmp_pad_float_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_inst_calloc_and_allocable",
+      "stem": "inst_calloc_and_allocable",
+      "classification": "bug",
+      "upstream_lines": "plugins/instantiate/src/stdlib/calloc.ml,plugins/instantiate/src/stdlib/basic_alloc.ml:64",
+      "diff_report_id": "SP-13",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_inst_calloc_and_allocable"
+      ],
+      "fixed_theorems": [
+        "fixed_inst_calloc_and_allocable_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_inst_user_hijack_and_types",
+      "stem": "inst_user_hijack_and_types",
+      "classification": "bug",
+      "upstream_lines": "plugins/instantiate/src/transform.ml,plugins/instantiate/src/basic_blocks.ml,plugins/instantiate/src/string/mem_utils.ml",
+      "diff_report_id": "SP-14",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_inst_user_hijack_and_types"
+      ],
+      "fixed_theorems": [
+        "fixed_inst_user_hijack_and_types_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_acsl_unroll_for_continue",
+      "stem": "acsl_unroll_for_continue",
+      "classification": "bug",
+      "upstream_lines": "plugins/acsl-importer/src/transform.ml",
+      "diff_report_id": "SP-15",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_acsl_unroll_for_continue"
+      ],
+      "fixed_theorems": [
+        "fixed_acsl_unroll_for_continue_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_acsl_label_and_tu_scope",
+      "stem": "acsl_label_and_tu_scope",
+      "classification": "bug",
+      "upstream_lines": "plugins/acsl-importer/src/paste.ml",
+      "diff_report_id": "SP-16",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_acsl_label_and_tu_scope"
+      ],
+      "fixed_theorems": [
+        "fixed_acsl_label_and_tu_scope_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_acsl_funspec_and_include",
+      "stem": "acsl_funspec_and_include",
+      "classification": "bug",
+      "upstream_lines": "plugins/acsl-importer/src/paste.ml,plugins/acsl-importer/src/import.ml,plugins/acsl-importer/src/transform.ml",
+      "diff_report_id": "SP-17",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_acsl_funspec_and_include"
+      ],
+      "fixed_theorems": [
+        "fixed_acsl_funspec_and_include_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_inout_nonterm_subcall",
+      "stem": "inout_nonterm_subcall",
+      "classification": "bug",
+      "upstream_lines": "plugins/inout/src/operational_inputs.ml:244-247,319-320",
+      "diff_report_id": "SP-18",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_inout_nonterm_subcall"
+      ],
+      "fixed_theorems": [
+        "fixed_inout_nonterm_subcall_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_inout_compound_init",
+      "stem": "inout_compound_init",
+      "classification": "bug",
+      "upstream_lines": "plugins/inout/src/operational_inputs.ml:378-388,plugins/inout/src/cumulative_analysis.ml:18-22",
+      "diff_report_id": "SP-19",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_inout_compound_init"
+      ],
+      "fixed_theorems": [
+        "fixed_inout_compound_init_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_inout_volatile_sure_out",
+      "stem": "inout_volatile_sure_out",
+      "classification": "bug",
+      "upstream_lines": "plugins/inout/src/operational_inputs.ml",
+      "diff_report_id": "SP-20",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_inout_volatile_sure_out"
+      ],
+      "fixed_theorems": [
+        "fixed_inout_volatile_sure_out_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_inout_derefs_and_asm",
+      "stem": "inout_derefs_and_asm",
+      "classification": "bug",
+      "upstream_lines": "plugins/inout/src/derefs.ml,plugins/inout/src/outputs.ml,plugins/inout/src/operational_inputs.ml,plugins/inout/src/inputs.ml",
+      "diff_report_id": "SP-21",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_inout_derefs_and_asm"
+      ],
+      "fixed_theorems": [
+        "fixed_inout_derefs_and_asm_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_cg_subgraph_and_roots",
+      "stem": "cg_subgraph_and_roots",
+      "classification": "bug",
+      "upstream_lines": "plugins/callgraph/src/subgraph.ml,plugins/callgraph/src/services.ml",
+      "diff_report_id": "SP-22",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_cg_subgraph_and_roots"
+      ],
+      "fixed_theorems": [
+        "fixed_cg_subgraph_and_roots_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_cg_pruning_and_nb_calls",
+      "stem": "cg_pruning_and_nb_calls",
+      "classification": "bug",
+      "upstream_lines": "plugins/callgraph/src/cg.ml,plugins/callgraph/src/uses.ml,plugins/callgraph/src/register.ml",
+      "diff_report_id": "SP-23",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_cg_pruning_and_nb_calls"
+      ],
+      "fixed_theorems": [
+        "fixed_cg_pruning_and_nb_calls_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_loop_not_cond",
+      "stem": "loop_not_cond",
+      "classification": "bug",
+      "upstream_lines": "plugins/loop_analysis/src/loop_analysis.ml",
+      "diff_report_id": "SP-24",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_loop_not_cond"
+      ],
+      "fixed_theorems": [
+        "fixed_loop_not_cond_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_loop_store_and_wraparound",
+      "stem": "loop_store_and_wraparound",
+      "classification": "bug",
+      "upstream_lines": "plugins/loop_analysis/src/loop_analysis.ml",
+      "diff_report_id": "SP-25",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_loop_store_and_wraparound"
+      ],
+      "fixed_theorems": [
+        "fixed_loop_store_and_wraparound_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_loop_bound_offset_and_dowhile",
+      "stem": "loop_bound_offset_and_dowhile",
+      "classification": "bug",
+      "upstream_lines": "plugins/loop_analysis/src/loop_analysis.ml",
+      "diff_report_id": "SP-26",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_loop_bound_offset_and_dowhile"
+      ],
+      "fixed_theorems": [
+        "fixed_loop_bound_offset_and_dowhile_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_loop_region_unreach_hang",
+      "stem": "loop_region_unreach_hang",
+      "classification": "bug",
+      "upstream_lines": "plugins/loop_analysis/src/region_analysis.ml:163",
+      "diff_report_id": "SP-27",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_loop_region_unreach_hang"
+      ],
+      "fixed_theorems": [
+        "fixed_loop_region_unreach_hang_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_nonterm_goto_and_dead_code",
+      "stem": "nonterm_goto_and_dead_code",
+      "classification": "bug",
+      "upstream_lines": "plugins/nonterm/src/nonterm_run.ml:154-289",
+      "diff_report_id": "SP-28",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_nonterm_goto_and_dead_code"
+      ],
+      "fixed_theorems": [
+        "fixed_nonterm_goto_and_dead_code_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_nonterm_spec_rec_and_ub",
+      "stem": "nonterm_spec_rec_and_ub",
+      "classification": "bug",
+      "upstream_lines": "plugins/nonterm/src/nonterm_run.ml:201-276",
+      "diff_report_id": "SP-29",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_nonterm_spec_rec_and_ub"
+      ],
+      "fixed_theorems": [
+        "fixed_nonterm_spec_rec_and_ub_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_volatile_lpath_conflation",
+      "stem": "volatile_lpath_conflation",
+      "classification": "bug",
+      "upstream_lines": "plugins/volatile/src/register.ml",
+      "diff_report_id": "SP-30",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_volatile_lpath_conflation"
+      ],
+      "fixed_theorems": [
+        "fixed_volatile_lpath_conflation_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_volatile_init_const_and_stubs",
+      "stem": "volatile_init_const_and_stubs",
+      "classification": "bug",
+      "upstream_lines": "plugins/volatile/src/register.ml",
+      "diff_report_id": "SP-31",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_volatile_init_const_and_stubs"
+      ],
+      "fixed_theorems": [
+        "fixed_volatile_init_const_and_stubs_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_sec_addr_and_inctrl",
+      "stem": "sec_addr_and_inctrl",
+      "classification": "bug",
+      "upstream_lines": "plugins/security_slicing/src/components.ml",
+      "diff_report_id": "SP-32",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_sec_addr_and_inctrl"
+      ],
+      "fixed_theorems": [
+        "fixed_sec_addr_and_inctrl_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_sec_pdg_top_and_cli",
+      "stem": "sec_pdg_top_and_cli",
+      "classification": "bug",
+      "upstream_lines": "plugins/security_slicing/src/components.ml,plugins/security_slicing/src/security_slicing_parameters.ml",
+      "diff_report_id": "SP-33",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_sec_pdg_top_and_cli"
+      ],
+      "fixed_theorems": [
+        "fixed_sec_pdg_top_and_cli_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_cp_volatile_fold",
+      "stem": "cp_volatile_fold",
+      "classification": "bug",
+      "upstream_lines": "plugins/constant_propagation/src/api.ml",
+      "diff_report_id": "SP-34",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_cp_volatile_fold"
+      ],
+      "fixed_theorems": [
+        "fixed_cp_volatile_fold_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_cp_float_prec_and_inf",
+      "stem": "cp_float_prec_and_inf",
+      "classification": "bug",
+      "upstream_lines": "plugins/constant_propagation/src/api.ml",
+      "diff_report_id": "SP-35",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_cp_float_prec_and_inf"
+      ],
+      "fixed_theorems": [
+        "fixed_cp_float_prec_and_inf_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_cp_ub_heap_and_zst",
+      "stem": "cp_ub_heap_and_zst",
+      "classification": "bug",
+      "upstream_lines": "plugins/constant_propagation/src/api.ml",
+      "diff_report_id": "SP-36",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_cp_ub_heap_and_zst"
+      ],
+      "fixed_theorems": [
+        "fixed_cp_ub_heap_and_zst_satisfies_spec"
+      ],
+      "companions": []
+    }
+  ],
+  "diff_report": {
+    "present": true,
+    "path": "../diff/diff_report.json",
+    "status": "passed",
+    "confirmed_live_ids": [
+      "SP-01",
+      "SP-02",
+      "SP-03",
+      "SP-04",
+      "SP-05",
+      "SP-06",
+      "SP-07",
+      "SP-08",
+      "SP-09",
+      "SP-10",
+      "SP-11",
+      "SP-12",
+      "SP-13",
+      "SP-14",
+      "SP-15",
+      "SP-16",
+      "SP-17",
+      "SP-18",
+      "SP-19",
+      "SP-20",
+      "SP-21",
+      "SP-22",
+      "SP-23",
+      "SP-24",
+      "SP-25",
+      "SP-26",
+      "SP-27",
+      "SP-28",
+      "SP-29",
+      "SP-30",
+      "SP-31",
+      "SP-32",
+      "SP-33",
+      "SP-34",
+      "SP-35",
+      "SP-36"
+    ]
+  },
+  "notes": [],
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_specialized_plugins",
+    "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Coqlib,Maps,Integers,Floats}, compcert.common.{AST,Values,Events,Memory,Globalenvs}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})",
+    "bridge_theorem_count": 12,
+    "bridge_lemma_count": 42,
+    "closed_count": 3,
+    "stdlib_reals_only_count": 4,
+    "stdlib_reals_and_compcert_count": 5,
+    "compcert_parameter_theorems": [
+      "SpecializedPluginsCompCertBridge.compcert_aorai_trace_preservation",
+      "SpecializedPluginsCompCertBridge.compcert_inout_noninterference",
+      "SpecializedPluginsCompCertBridge.compcert_cp_preserves_exec",
+      "SpecializedPluginsCompCertBridge.compcert_cp_verified_set_preserves_exec",
+      "SpecializedPluginsCompCertBridge.compcert_nonterm_terminating_no_fp"
+    ],
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_files": [
+    "extracted/specialized_plugins_core_rocq.ml",
+    "extracted/specialized_plugins_core_rocq.mli",
+    "zarith_shim.ml"
+  ]
+}

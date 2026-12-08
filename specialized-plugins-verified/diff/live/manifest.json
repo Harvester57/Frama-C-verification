@@ -1,0 +1,366 @@
+{
+  "description": "Live Frama-C 35.0~~dev reproducers and paired controls for SpecializedPlugins_core (Stage 46, SP-01 .. SP-36).",
+  "defects_total": 36,
+  "defects": [
+    {
+      "id": "SP-01",
+      "plugin": "aorai",
+      "stem": "aorai_swap_rel",
+      "github_issue": 342,
+      "failure_class": "Soundness",
+      "bug_file": "bug_sp01.c",
+      "ctl_file": "ctl_sp01.c",
+      "summary": "aorai swap_rel flips relation without swapping operands, turning x < y && x <= y into TFalse and deleting reachable state S2"
+    },
+    {
+      "id": "SP-02",
+      "plugin": "aorai",
+      "stem": "aorai_simplify_clauses",
+      "github_issue": 343,
+      "failure_class": "Soundness",
+      "bug_file": "bug_sp02.c",
+      "ctl_file": "ctl_sp02.c",
+      "summary": "aorai simplifyClauses mistakes negativeClause for clause negation, collapsing XNOR guard to TTrue"
+    },
+    {
+      "id": "SP-03",
+      "plugin": "aorai",
+      "stem": "aorai_positive_call_ret",
+      "github_issue": 344,
+      "failure_class": "Soundness",
+      "bug_file": "bug_sp03.c",
+      "ctl_file": "ctl_sp03.c",
+      "summary": "aorai positiveCallOrRet inverts subsumption between TCall(kf, None) and TCall(kf, Some b), erasing valid other branch S3"
+    },
+    {
+      "id": "SP-04",
+      "plugin": "aorai",
+      "stem": "aorai_init_eval",
+      "github_issue": 345,
+      "failure_class": "Soundness",
+      "bug_file": "bug_sp04.c",
+      "ctl_file": "ctl_sp04.c",
+      "summary": "aorai isCrossableAtInit inverts inequalities via ((<) 0), pruning reachable S1 and emitting ensures \\false"
+    },
+    {
+      "id": "SP-05",
+      "plugin": "aorai",
+      "stem": "aorai_included_range",
+      "github_issue": 346,
+      "failure_class": "Soundness",
+      "bug_file": "bug_sp05.c",
+      "ctl_file": "ctl_sp05.c",
+      "summary": "aorai included_range inverts <= on Unbounded ranges during dataflow join, emitting unsound lower bound 3 <= aorai_counter"
+    },
+    {
+      "id": "SP-06",
+      "plugin": "aorai",
+      "stem": "aorai_nested_loop_exit",
+      "github_issue": 347,
+      "failure_class": "Soundness",
+      "bug_file": "bug_sp06.c",
+      "ctl_file": "ctl_sp06.c",
+      "summary": "aorai doEdge/set_call_state only exit innermost loop, corrupting nested loops with early return into requires \\false"
+    },
+    {
+      "id": "SP-07",
+      "plugin": "aorai",
+      "stem": "aorai_post_and_loop_label",
+      "github_issue": 348,
+      "failure_class": "Soundness",
+      "bug_file": "bug_sp07.c",
+      "ctl_file": "ctl_sp07.c",
+      "summary": "aorai emits post-state guard without \\old on mutated metavariable, creating contradictory postconditions aorai_m == 0 and aorai_m == 1"
+    },
+    {
+      "id": "SP-08",
+      "plugin": "aorai",
+      "stem": "aorai_other_and_sub_assoc",
+      "github_issue": 349,
+      "failure_class": "Soundness",
+      "bug_file": "bug_sp08.c",
+      "ctl_file": "ctl_sp08.c",
+      "summary": "aorai add_default_trans silently drops metavariable actions on other transitions"
+    },
+    {
+      "id": "SP-09",
+      "plugin": "aorai",
+      "stem": "aorai_spec_off_and_assigns",
+      "github_issue": 350,
+      "failure_class": "Soundness / Crash",
+      "bug_file": "bug_sp09.c",
+      "ctl_file": "ctl_sp09.c",
+      "summary": "aorai -aorai-spec-off skips dataflow and emits unconditional aorai_CurStates = aorai_reject in every pre/post function"
+    },
+    {
+      "id": "SP-10",
+      "plugin": "instantiate",
+      "stem": "inst_memmove_old",
+      "github_issue": 351,
+      "failure_class": "Soundness",
+      "bug_file": "bug_sp10.c",
+      "ctl_file": "ctl_sp10.c",
+      "summary": "instantiate memmove postcondition omits \\old(...) on src, letting WP prove false assertion a[2] == 1 while gcc returns 2"
+    },
+    {
+      "id": "SP-11",
+      "plugin": "instantiate",
+      "stem": "inst_memset_align_and_bits",
+      "github_issue": 352,
+      "failure_class": "Soundness",
+      "bug_file": "bug_sp11.c",
+      "ctl_file": "ctl_sp11.c",
+      "summary": "instantiate memset omits aligned_end on char[N], letting WP prove false assertion a[1][0] == 0 while gcc returns 1"
+    },
+    {
+      "id": "SP-12",
+      "plugin": "instantiate",
+      "stem": "inst_memcmp_pad_float",
+      "github_issue": 353,
+      "failure_class": "Soundness",
+      "bug_file": "bug_sp12.c",
+      "ctl_file": "ctl_sp12.c",
+      "summary": "instantiate memcmp postcondition \\result == 0 <==> s1[j] == s2[j] lets WP prove memcmp(+0.0, -0.0) == 0 while gcc returns non-zero"
+    },
+    {
+      "id": "SP-13",
+      "plugin": "instantiate",
+      "stem": "inst_calloc_and_allocable",
+      "github_issue": 354,
+      "failure_class": "Soundness",
+      "bug_file": "bug_sp13.c",
+      "ctl_file": "ctl_sp13.c",
+      "summary": "instantiate calloc quantifies over 0 <= j0 < num on size == 0 and emits never_allocable with && instead of ||"
+    },
+    {
+      "id": "SP-14",
+      "plugin": "instantiate",
+      "stem": "inst_user_hijack_and_types",
+      "github_issue": 355,
+      "failure_class": "Soundness / Crash",
+      "bug_file": "bug_sp14.c",
+      "ctl_file": "ctl_sp14.c",
+      "summary": "instantiate hijacks user-defined memcpy, letting WP prove false my_flag == 0 while gcc returns 1"
+    },
+    {
+      "id": "SP-15",
+      "plugin": "acsl-importer",
+      "stem": "acsl_unroll_for_continue",
+      "github_issue": 356,
+      "failure_class": "Soundness",
+      "bug_file": "bug_sp15.c",
+      "ctl_file": "ctl_sp15.c",
+      "summary": "acsl-importer -acsl-import-unroll-loop-conditions breaks continue inside for loops, turning terminating loop into NON TERMINATING FUNCTION"
+    },
+    {
+      "id": "SP-16",
+      "plugin": "acsl-importer",
+      "stem": "acsl_label_and_tu_scope",
+      "github_issue": 357,
+      "failure_class": "Soundness",
+      "bug_file": "bug_sp16.c",
+      "ctl_file": "ctl_sp16.c",
+      "summary": "acsl-importer \\at(x, Pre) captures shadowing local variable x_0 instead of rejecting or binding global x"
+    },
+    {
+      "id": "SP-17",
+      "plugin": "acsl-importer",
+      "stem": "acsl_funspec_and_include",
+      "github_issue": 358,
+      "failure_class": "Crash / Hang",
+      "bug_file": "bug_sp17.c",
+      "ctl_file": "ctl_sp17.c",
+      "summary": "acsl-importer hangs indefinitely in unbounded recursion on cyclic include directive in .acsl file"
+    },
+    {
+      "id": "SP-18",
+      "plugin": "inout",
+      "stem": "inout_nonterm_subcall",
+      "github_issue": 359,
+      "failure_class": "Soundness",
+      "bug_file": "bug_sp18.c",
+      "ctl_file": "ctl_sp18.c",
+      "summary": "inout store_non_terminating_subcall subtracts over_outputs_d instead of under_outputs_d, dropping conditionally written input g"
+    },
+    {
+      "id": "SP-19",
+      "plugin": "inout",
+      "stem": "inout_compound_init",
+      "github_issue": 360,
+      "failure_class": "Soundness",
+      "bug_file": "bug_sp19.c",
+      "ctl_file": "ctl_sp19.c",
+      "summary": "inout scalar-array CompoundInit discards folded reads, reporting \\nothing for operational inputs on termination"
+    },
+    {
+      "id": "SP-20",
+      "plugin": "inout",
+      "stem": "inout_volatile_sure_out",
+      "github_issue": 361,
+      "failure_class": "Soundness",
+      "bug_file": "bug_sp20.c",
+      "ctl_file": "ctl_sp20.c",
+      "summary": "inout adds volatile write to under_outputs_d, erasing subsequent volatile read from operational inputs"
+    },
+    {
+      "id": "SP-21",
+      "plugin": "inout",
+      "stem": "inout_derefs_and_asm",
+      "github_issue": 362,
+      "failure_class": "Soundness",
+      "bug_file": "bug_sp21.c",
+      "ctl_file": "ctl_sp21.c",
+      "summary": "inout -deref ignores lval field offset on p->b, reporting s.a instead of s.b"
+    },
+    {
+      "id": "SP-22",
+      "plugin": "callgraph",
+      "stem": "cg_subgraph_and_roots",
+      "github_issue": 363,
+      "failure_class": "Soundness / Crash",
+      "bug_file": "bug_sp22.c",
+      "ctl_file": "ctl_sp22.c",
+      "summary": "callgraph Subgraph.Make.compute omits leaf root vertex when -cg-roots names a leaf function"
+    },
+    {
+      "id": "SP-23",
+      "plugin": "callgraph",
+      "stem": "cg_pruning_and_nb_calls",
+      "github_issue": 364,
+      "failure_class": "Soundness / Spec",
+      "bug_file": "bug_sp23.c",
+      "ctl_file": "ctl_sp23.c",
+      "summary": "callgraph Uses.nb_calls divides directed edge count by 2, returning 0 for 1 directed call edge"
+    },
+    {
+      "id": "SP-24",
+      "plugin": "loop_analysis",
+      "stem": "loop_not_cond",
+      "github_issue": 365,
+      "failure_class": "Soundness",
+      "bug_file": "bug_sp24.c",
+      "ctl_file": "ctl_sp24.c",
+      "summary": "loop_analysis Binary.not_cond drops equality boundary, under-reporting 11-iteration loop as 10"
+    },
+    {
+      "id": "SP-25",
+      "plugin": "loop_analysis",
+      "stem": "loop_store_and_wraparound",
+      "github_issue": 366,
+      "failure_class": "Soundness",
+      "bug_file": "bug_sp25.c",
+      "ctl_file": "ctl_sp25.c",
+      "summary": "loop_analysis Store.do_instr ignores Call return assignment to loop counter, reporting finite bound 10 on infinite loop"
+    },
+    {
+      "id": "SP-26",
+      "plugin": "loop_analysis",
+      "stem": "loop_bound_offset_and_dowhile",
+      "github_issue": 367,
+      "failure_class": "Soundness",
+      "bug_file": "bug_sp26.c",
+      "ctl_file": "ctl_sp26.c",
+      "summary": "loop_analysis uses wrong offset sign on descending loops, under-reporting 15-iteration loop as 5"
+    },
+    {
+      "id": "SP-27",
+      "plugin": "loop_analysis",
+      "stem": "loop_region_unreach_hang",
+      "github_issue": 368,
+      "failure_class": "Hang / Crash",
+      "bug_file": "bug_sp27.c",
+      "ctl_file": "ctl_sp27.c",
+      "summary": "loop_analysis region_analysis.ml:163 typo N.Set.mem n tset causes infinite recursion/hang on unreachable loop"
+    },
+    {
+      "id": "SP-28",
+      "plugin": "nonterm",
+      "stem": "nonterm_goto_and_dead_code",
+      "github_issue": 369,
+      "failure_class": "Soundness",
+      "bug_file": "bug_sp28.c",
+      "ctl_file": "ctl_sp28.c",
+      "summary": "nonterm completely misses goto-based infinite loop when another branch returns"
+    },
+    {
+      "id": "SP-29",
+      "plugin": "nonterm",
+      "stem": "nonterm_spec_rec_and_ub",
+      "github_issue": 370,
+      "failure_class": "Soundness / Spec",
+      "bug_file": "bug_sp29.c",
+      "ctl_file": "ctl_sp29.c",
+      "summary": "nonterm ignores terminates \\false specification on spec-only callee and emits zero warnings"
+    },
+    {
+      "id": "SP-30",
+      "plugin": "volatile",
+      "stem": "volatile_lpath_conflation",
+      "github_issue": 371,
+      "failure_class": "Soundness",
+      "bug_file": "bug_sp30.c",
+      "ctl_file": "ctl_sp30.c",
+      "summary": "volatile L_PATH conflates p and *p without type checking, injecting int read hook onto volatile pointer read"
+    },
+    {
+      "id": "SP-31",
+      "plugin": "volatile",
+      "stem": "volatile_init_const_and_stubs",
+      "github_issue": 372,
+      "failure_class": "Soundness / Crash",
+      "bug_file": "bug_sp31.c",
+      "ctl_file": "ctl_sp31.c",
+      "summary": "volatile vinst omits Local_init, silently dropping volatile write hook on local initialization"
+    },
+    {
+      "id": "SP-32",
+      "plugin": "security_slicing",
+      "stem": "sec_addr_and_inctrl",
+      "github_issue": 373,
+      "failure_class": "Soundness",
+      "bug_file": "bug_sp32.c",
+      "ctl_file": "ctl_sp32.c",
+      "summary": "security_slicing get_forward_component omits address dependencies, returning 0 statements on arr[secret] leak"
+    },
+    {
+      "id": "SP-33",
+      "plugin": "security_slicing",
+      "stem": "sec_pdg_top_and_cli",
+      "github_issue": 374,
+      "failure_class": "Soundness / Crash",
+      "bug_file": "bug_sp33.c",
+      "ctl_file": "ctl_sp33.c",
+      "summary": "security_slicing impact_analysis crashes with uncaught Pdg.Top on variadic function under -no-variadic-translation"
+    },
+    {
+      "id": "SP-34",
+      "plugin": "constant_propagation",
+      "stem": "cp_volatile_fold",
+      "github_issue": 375,
+      "failure_class": "Soundness",
+      "bug_file": "bug_sp34.c",
+      "ctl_file": "ctl_sp34.c",
+      "summary": "constant_propagation -scf folds absorbing expression v * 0 on volatile v to constant 0, erasing volatile read"
+    },
+    {
+      "id": "SP-35",
+      "plugin": "constant_propagation",
+      "stem": "cp_float_prec_and_inf",
+      "github_issue": 376,
+      "failure_class": "Soundness",
+      "bug_file": "bug_sp35.c",
+      "ctl_file": "ctl_sp35.c",
+      "summary": "constant_propagation truncates double 1.0/3.0 to 12 decimal digits, flipping gcc runtime result from 1 to 0"
+    },
+    {
+      "id": "SP-36",
+      "plugin": "constant_propagation",
+      "stem": "cp_ub_heap_and_zst",
+      "github_issue": 377,
+      "failure_class": "Soundness / Crash",
+      "bug_file": "bug_sp36.c",
+      "ctl_file": "ctl_sp36.c",
+      "summary": "constant_propagation folds alarm-filtered division 10 / x to constant 10, erasing division-by-zero runtime fault"
+    }
+  ]
+}
