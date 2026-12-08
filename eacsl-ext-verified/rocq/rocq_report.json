@@ -1,0 +1,812 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates": [
+    "source_hygiene",
+    "clean_build",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 12.164,
+  "eacsl_ext_build_warning_count": 1,
+  "admitted_count": 0,
+  "zero_custom_axioms": true,
+  "zero_compcert_parameters_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "zero_rdefinitions_extracted": true,
+  "zero_classical_extracted": true,
+  "shim_identical_to_fval": true,
+  "shim_sha256": {
+    "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
+    "float_shim.ml": "caee97fa1ed22cb2f037526c9631eea6ab8f7f01ad39753520649c5a1370a4bf",
+    "float_shim_stubs.c": "ca37392c481018275f38cab5c2f27445939a30a39a32a5835ec23159f23db9c6"
+  },
+  "extraction_identical_to_committed": true,
+  "extracted_sha256": {
+    "extracted/eacsl_ext_core_rocq.ml": "4ed19cadea12a54f40be20695e2107b140c714dfe0ae8ff746def8594c0c2042",
+    "extracted/eacsl_ext_core_rocq.mli": "61e21aea3bedb6326e8fe25970d9c26dfb14016d0da2be434fd99687e091a31b"
+  },
+  "exported_operations_count": 72,
+  "verified_operations_count": 43,
+  "upstream_operations_count": 29,
+  "assumptions_checked": 131,
+  "closed_under_global_context_count": 124,
+  "stdlib_reals_only_count": 5,
+  "stdlib_reals_and_compcert_count": 2,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "upstream_compcert_parameters": [
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem"
+  ],
+  "unexpected_axioms": [],
+  "assumption_file_max_class": {
+    "EacslExtContract.v": "closed",
+    "EacslExtLogic.v": "closed",
+    "EacslExtTracking.v": "closed",
+    "EacslExtBittree.v": "closed",
+    "EacslExtApi.v": "closed",
+    "NegativeWitnesses.v": "closed",
+    "EacslExtCompCertBridge.v": "reals_compcert"
+  },
+  "assumption_class_counts_by_file": {
+    "EacslExtContract.v": {
+      "closed": 13,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EacslExtLogic.v": {
+      "closed": 11,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EacslExtTracking.v": {
+      "closed": 10,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EacslExtBittree.v": {
+      "closed": 18,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EacslExtApi.v": {
+      "closed": 5,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EacslExtCompCertBridge.v": {
+      "closed": 11,
+      "reals": 5,
+      "reals_compcert": 2
+    },
+    "NegativeWitnesses.v": {
+      "closed": 56,
+      "reals": 0,
+      "reals_compcert": 0
+    }
+  },
+  "closed_under_global_context_theorems": [
+    "EacslExtContract.partial_count_sound",
+    "EacslExtContract.complete_sound",
+    "EacslExtContract.disjoint_sound",
+    "EacslExtContract.eval_contract_pre_sound",
+    "EacslExtContract.eval_contract_post_sound",
+    "EacslExtContract.at_eval_verified_exact",
+    "EacslExtContract.at_flat_index_in_bounds",
+    "EacslExtContract.at_flat_index_injective",
+    "EacslExtContract.at_flat_index_roundtrip",
+    "EacslExtContract.gmp_old_verified_exact",
+    "EacslExtContract.continue_deletes_loop_locals",
+    "EacslExtContract.continue_deletes_switch_locals",
+    "EacslExtContract.call_init_verified_sound",
+    "EacslExtLogic.select_body_ty_exact",
+    "EacslExtLogic.logic_fn_memo_verified_sound",
+    "EacslExtLogic.spec_half_odd_dec",
+    "EacslExtLogic.mode_invert_complete_verified_sound",
+    "EacslExtLogic.half_odd_upstream_always_false",
+    "EacslExtLogic.eval_ctor_verified_nonmatching_tag_safe",
+    "EacslExtLogic.eval_ctor_verified_agrees_when_nonzero",
+    "EacslExtLogic.normalize_prog_verified_eliminates_numof",
+    "EacslExtLogic.array_cmp_plan_verified_safe",
+    "EacslExtLogic.il_opt_verified_preserves_type",
+    "EacslExtLogic.il_opt_verified_preserves_eq",
+    "EacslExtTracking.relevance_aliasing_sound",
+    "EacslExtTracking.mtrack_rec_verified_tracks_all_three",
+    "EacslExtTracking.mtrack_seed_contract_verified_sound",
+    "EacslExtTracking.global_mark_ro_verified_is_addr",
+    "EacslExtTracking.rte_array_cmp_verified_no_ub",
+    "EacslExtTracking.temporal_alloc_valid",
+    "EacslExtTracking.temporal_detects_uaf_reuse",
+    "EacslExtTracking.temporal_one_past_end_valid",
+    "EacslExtTracking.temporal_vla_init_verified_sound",
+    "EacslExtTracking.temporal_fp_call_verified_preserves_dangling",
+    "EacslExtBittree.pt_lookup_insert_hit",
+    "EacslExtBittree.pt_lookup_insert_other",
+    "EacslExtBittree.pt_find_insert_hit",
+    "EacslExtBittree.bt_valid_implies_valid_read",
+    "EacslExtBittree.bt_initialized_oob_false",
+    "EacslExtBittree.bt_initialized_empty_true",
+    "EacslExtBittree.bt_memory_init_verified_stdout_valid",
+    "EacslExtBittree.bt_freeable_verified_stdout_false",
+    "EacslExtBittree.bt_freeable_verified_heap_base",
+    "EacslExtBittree.bt_separated_sym",
+    "EacslExtBittree.bt_separated_empty",
+    "EacslExtBittree.bt_base_offset_consistent",
+    "EacslExtBittree.object_pointer_verified_null",
+    "EacslExtBittree.object_pointer_verified_readonly",
+    "EacslExtBittree.libc_memcpy_init_verified_exact",
+    "EacslExtBittree.libc_strncat_verified_non_nul_exact_len",
+    "EacslExtBittree.stdio_argno_verified_exact",
+    "EacslExtBittree.string_memcmp_verified_allows_identical",
+    "EacslExtApi.api_partial_count_agrees_spec",
+    "EacslExtApi.api_logic_fn_agrees_spec",
+    "EacslExtApi.api_temporal_uaf_sound",
+    "EacslExtApi.api_bt_separated_sym",
+    "EacslExtApi.api_object_pointer_null",
+    "EacslExtCompCertBridge.bridge_u32_add_wrap",
+    "EacslExtCompCertBridge.bridge_logic_fn_u32_wrap_witness",
+    "EacslExtCompCertBridge.bridge_logic_fn_i64_exact_witness",
+    "EacslExtCompCertBridge.bridge_contract_bitset_bit_ops",
+    "EacslExtCompCertBridge.bridge_contract_bitset_disjoint_bits",
+    "EacslExtCompCertBridge.bridge_float_zero_bits_distinct",
+    "EacslExtCompCertBridge.bridge_alloc_valid_range_perm",
+    "EacslExtCompCertBridge.bridge_alloc_free_invalidates",
+    "EacslExtCompCertBridge.bridge_valid_access_implies_bt_valid",
+    "EacslExtCompCertBridge.bridge_mem_valid_pointer_and_weak_object_pointer",
+    "EacslExtCompCertBridge.bridge_alloc_two_blocks_distinct",
+    "NegativeWitnesses.refute_buggy_contract_partial_count",
+    "NegativeWitnesses.fixed_contract_partial_count_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_at_pred_struct_eq",
+    "NegativeWitnesses.fixed_at_pred_struct_eq_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_at_multivar_transpose",
+    "NegativeWitnesses.fixed_at_multivar_transpose_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_at_gmp_memo_stale",
+    "NegativeWitnesses.fixed_at_gmp_memo_stale_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_continue_switch_leak",
+    "NegativeWitnesses.fixed_continue_switch_leak_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_call_full_init_before",
+    "NegativeWitnesses.fixed_call_full_init_before_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_logic_fn_memo_ival",
+    "NegativeWitnesses.fixed_logic_fn_memo_ival_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_inductive_div_invert",
+    "NegativeWitnesses.fixed_inductive_div_invert_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_inductive_hyp_order",
+    "NegativeWitnesses.fixed_inductive_hyp_order_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_logic_norm_skip_fun",
+    "NegativeWitnesses.fixed_logic_norm_skip_fun_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_logic_array_gmp_only",
+    "NegativeWitnesses.fixed_logic_array_gmp_only_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_interlang_strip_coerce",
+    "NegativeWitnesses.fixed_interlang_strip_coerce_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_mtracking_rec_memo",
+    "NegativeWitnesses.fixed_mtracking_rec_memo_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_mtracking_main_contract",
+    "NegativeWitnesses.fixed_mtracking_main_contract_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_global_const_mark_ro",
+    "NegativeWitnesses.fixed_global_const_mark_ro_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_rte_array_cmp_skip",
+    "NegativeWitnesses.fixed_rte_array_cmp_skip_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_temporal_one_past_end",
+    "NegativeWitnesses.fixed_temporal_one_past_end_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_temporal_lifo_vla",
+    "NegativeWitnesses.fixed_temporal_lifo_vla_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_temporal_fp_launder",
+    "NegativeWitnesses.fixed_temporal_fp_launder_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_freeable_safeloc",
+    "NegativeWitnesses.fixed_freeable_safeloc_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_patricia_lookup_uninit",
+    "NegativeWitnesses.fixed_patricia_lookup_uninit_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_bittree_init_no_bounds",
+    "NegativeWitnesses.fixed_bittree_init_no_bounds_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_bittree_safeloc_missing",
+    "NegativeWitnesses.fixed_bittree_safeloc_missing_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_object_pointer_spec",
+    "NegativeWitnesses.fixed_object_pointer_spec_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_libc_memcpy_init",
+    "NegativeWitnesses.fixed_libc_memcpy_init_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_libc_strncat_non_nul",
+    "NegativeWitnesses.fixed_libc_strncat_non_nul_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_stdio_zero_flag_argno",
+    "NegativeWitnesses.fixed_stdio_zero_flag_argno_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_string_memcmp_overlap",
+    "NegativeWitnesses.fixed_string_memcmp_overlap_satisfies_spec"
+  ],
+  "stdlib_reals_only_theorems": [
+    "EacslExtCompCertBridge.bridge_interlang_cop_cmp_bug_i32_u32",
+    "EacslExtCompCertBridge.bridge_interlang_cop_cmp_fixed_i64_u32",
+    "EacslExtCompCertBridge.bridge_cop_div_zero_stuck",
+    "EacslExtCompCertBridge.bridge_store_load_int32",
+    "EacslExtCompCertBridge.bridge_clight_inductive_reversed_div0_stuck"
+  ],
+  "stdlib_reals_and_compcert_theorems": [
+    "EacslExtCompCertBridge.bridge_clight_continue_in_switch_exits_continue",
+    "EacslExtCompCertBridge.bridge_clight_inductive_pattern_first_executes"
+  ],
+  "theorem_count": 131,
+  "lemma_count": 15,
+  "total_proved_statements": 146,
+  "theorems_by_file": {
+    "EacslExtContract.v": 13,
+    "EacslExtLogic.v": 11,
+    "EacslExtTracking.v": 10,
+    "EacslExtBittree.v": 18,
+    "EacslExtApi.v": 5,
+    "EacslExtCompCertBridge.v": 18,
+    "NegativeWitnesses.v": 56,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "EacslExtContract.v": 4,
+    "EacslExtLogic.v": 3,
+    "EacslExtTracking.v": 7,
+    "EacslExtBittree.v": 1,
+    "EacslExtApi.v": 0,
+    "EacslExtCompCertBridge.v": 0,
+    "NegativeWitnesses.v": 0,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 3350,
+  "rocq_loc_by_file": {
+    "EacslExtContract.v": 441,
+    "EacslExtLogic.v": 432,
+    "EacslExtTracking.v": 391,
+    "EacslExtBittree.v": 547,
+    "EacslExtApi.v": 414,
+    "EacslExtCompCertBridge.v": 269,
+    "NegativeWitnesses.v": 478,
+    "Extract.v": 378
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "float_shim.ml": 361,
+    "float_shim_stubs.c": 125,
+    "extracted/eacsl_ext_core_rocq.ml": 2122,
+    "extracted/eacsl_ext_core_rocq.mli": 642
+  },
+  "negative_witness_classes": {
+    "bug": "defect confirmed on live Frama-C by the differential probe",
+    "design": "design assumption or latent defect, proved on the model only, not shown reachable",
+    "precond": "documented precondition (guard of the source), total answer of the model",
+    "cand": "rejected candidate"
+  },
+  "negative_witness_count": 28,
+  "negative_witness_ids_by_class": {
+    "bug": [
+      "bug_at_gmp_memo_stale",
+      "bug_at_multivar_transpose",
+      "bug_at_pred_struct_eq",
+      "bug_bittree_init_no_bounds",
+      "bug_bittree_safeloc_missing",
+      "bug_call_full_init_before",
+      "bug_continue_switch_leak",
+      "bug_contract_partial_count",
+      "bug_freeable_safeloc",
+      "bug_global_const_mark_ro",
+      "bug_inductive_div_invert",
+      "bug_inductive_hyp_order",
+      "bug_interlang_strip_coerce",
+      "bug_libc_memcpy_init",
+      "bug_libc_strncat_non_nul",
+      "bug_logic_array_gmp_only",
+      "bug_logic_fn_memo_ival",
+      "bug_logic_norm_skip_fun",
+      "bug_mtracking_main_contract",
+      "bug_mtracking_rec_memo",
+      "bug_object_pointer_spec",
+      "bug_patricia_lookup_uninit",
+      "bug_rte_array_cmp_skip",
+      "bug_stdio_zero_flag_argno",
+      "bug_string_memcmp_overlap",
+      "bug_temporal_fp_launder",
+      "bug_temporal_lifo_vla",
+      "bug_temporal_one_past_end"
+    ],
+    "design": [],
+    "precond": [],
+    "cand": []
+  },
+  "negative_witnesses": [
+    {
+      "id": "bug_contract_partial_count",
+      "stem": "contract_partial_count",
+      "classification": "bug",
+      "upstream_lines": "e_acsl_contract.c:103-114,code_generator/contract.ml:454-482",
+      "diff_report_id": "bug_contract_partial_count",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_contract_partial_count"
+      ],
+      "fixed_theorems": [
+        "fixed_contract_partial_count_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_at_pred_struct_eq",
+      "stem": "at_pred_struct_eq",
+      "classification": "bug",
+      "upstream_lines": "analyses/labels.ml:51-52,306-307,libraries/analyses_datatype.ml:58-67",
+      "diff_report_id": "bug_at_pred_struct_eq",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_at_pred_struct_eq"
+      ],
+      "fixed_theorems": [
+        "fixed_at_pred_struct_eq_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_at_multivar_transpose",
+      "stem": "at_multivar_transpose",
+      "classification": "bug",
+      "upstream_lines": "analyses/labels.ml:451-458,code_generator/quantif.ml:90-99",
+      "diff_report_id": "bug_at_multivar_transpose",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_at_multivar_transpose"
+      ],
+      "fixed_theorems": [
+        "fixed_at_multivar_transpose_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_at_gmp_memo_stale",
+      "stem": "at_gmp_memo_stale",
+      "classification": "bug",
+      "upstream_lines": "code_generator/translate_ats.ml:268-280,code_generator/env.ml:217-235",
+      "diff_report_id": "bug_at_gmp_memo_stale",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_at_gmp_memo_stale"
+      ],
+      "fixed_theorems": [
+        "fixed_at_gmp_memo_stale_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_continue_switch_leak",
+      "stem": "continue_switch_leak",
+      "classification": "bug",
+      "upstream_lines": "analyses/exit_points.ml:138-152",
+      "diff_report_id": "bug_continue_switch_leak",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_continue_switch_leak"
+      ],
+      "fixed_theorems": [
+        "fixed_continue_switch_leak_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_call_full_init_before",
+      "stem": "call_full_init_before",
+      "classification": "bug",
+      "upstream_lines": "code_generator/injector.ml:209-216",
+      "diff_report_id": "bug_call_full_init_before",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_call_full_init_before"
+      ],
+      "fixed_theorems": [
+        "fixed_call_full_init_before_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_logic_fn_memo_ival",
+      "stem": "logic_fn_memo_ival",
+      "classification": "bug",
+      "upstream_lines": "code_generator/logic_functions.ml:306-344,422-434",
+      "diff_report_id": "bug_logic_fn_memo_ival",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_logic_fn_memo_ival"
+      ],
+      "fixed_theorems": [
+        "fixed_logic_fn_memo_ival_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_inductive_div_invert",
+      "stem": "inductive_div_invert",
+      "classification": "bug",
+      "upstream_lines": "analyses/inductive.ml:278-299",
+      "diff_report_id": "bug_inductive_div_invert",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_inductive_div_invert"
+      ],
+      "fixed_theorems": [
+        "fixed_inductive_div_invert_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_inductive_hyp_order",
+      "stem": "inductive_hyp_order",
+      "classification": "bug",
+      "upstream_lines": "analyses/inductive.ml:508-517,553-556",
+      "diff_report_id": "bug_inductive_hyp_order",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_inductive_hyp_order"
+      ],
+      "fixed_theorems": [
+        "fixed_inductive_hyp_order_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_logic_norm_skip_fun",
+      "stem": "logic_norm_skip_fun",
+      "classification": "bug",
+      "upstream_lines": "analyses/logic_normalizer.ml:292-326,code_generator/translate_terms.ml:815",
+      "diff_report_id": "bug_logic_norm_skip_fun",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_logic_norm_skip_fun"
+      ],
+      "fixed_theorems": [
+        "fixed_logic_norm_skip_fun_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_logic_array_gmp_only",
+      "stem": "logic_array_gmp_only",
+      "classification": "bug",
+      "upstream_lines": "code_generator/logic_array.ml:178-186,analyses/typing.ml:53-54,80-81",
+      "diff_report_id": "bug_logic_array_gmp_only",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_logic_array_gmp_only"
+      ],
+      "fixed_theorems": [
+        "fixed_logic_array_gmp_only_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_interlang_strip_coerce",
+      "stem": "interlang_strip_coerce",
+      "classification": "bug",
+      "upstream_lines": "interlang/interlang.ml:68-71,284-309",
+      "diff_report_id": "bug_interlang_strip_coerce",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_interlang_strip_coerce"
+      ],
+      "fixed_theorems": [
+        "fixed_interlang_strip_coerce_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_mtracking_rec_memo",
+      "stem": "mtracking_rec_memo",
+      "classification": "bug",
+      "upstream_lines": "analyses/memory_tracking.ml:767-790",
+      "diff_report_id": "bug_mtracking_rec_memo",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_mtracking_rec_memo"
+      ],
+      "fixed_theorems": [
+        "fixed_mtracking_rec_memo_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_mtracking_main_contract",
+      "stem": "mtracking_main_contract",
+      "classification": "bug",
+      "upstream_lines": "analyses/memory_tracking.ml:539,project_initializer/prepare_ast.ml:679-691",
+      "diff_report_id": "bug_mtracking_main_contract",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_mtracking_main_contract"
+      ],
+      "fixed_theorems": [
+        "fixed_mtracking_main_contract_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_global_const_mark_ro",
+      "stem": "global_const_mark_ro",
+      "classification": "bug",
+      "upstream_lines": "code_generator/global_observer.ml:121-137",
+      "diff_report_id": "bug_global_const_mark_ro",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_global_const_mark_ro"
+      ],
+      "fixed_theorems": [
+        "fixed_global_const_mark_ro_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_rte_array_cmp_skip",
+      "stem": "rte_array_cmp_skip",
+      "classification": "bug",
+      "upstream_lines": "analyses/rte_analysis.ml:545-559,834-839",
+      "diff_report_id": "bug_rte_array_cmp_skip",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_rte_array_cmp_skip"
+      ],
+      "fixed_theorems": [
+        "fixed_rte_array_cmp_skip_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_temporal_one_past_end",
+      "stem": "temporal_one_past_end",
+      "classification": "bug",
+      "upstream_lines": "code_generator/temporal.ml:135-139",
+      "diff_report_id": "bug_temporal_one_past_end",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_temporal_one_past_end"
+      ],
+      "fixed_theorems": [
+        "fixed_temporal_one_past_end_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_temporal_lifo_vla",
+      "stem": "temporal_lifo_vla",
+      "classification": "bug",
+      "upstream_lines": "code_generator/env.ml:397,515,code_generator/injector.ml:135-136",
+      "diff_report_id": "bug_temporal_lifo_vla",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_temporal_lifo_vla"
+      ],
+      "fixed_theorems": [
+        "fixed_temporal_lifo_vla_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_temporal_fp_launder",
+      "stem": "temporal_fp_launder",
+      "classification": "bug",
+      "upstream_lines": "code_generator/temporal.ml:325,336,libraries/functions.ml:16-23",
+      "diff_report_id": "bug_temporal_fp_launder",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_temporal_fp_launder"
+      ],
+      "fixed_theorems": [
+        "fixed_temporal_fp_launder_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_freeable_safeloc",
+      "stem": "freeable_safeloc",
+      "classification": "bug",
+      "upstream_lines": "e_acsl_segment_observation_model.c:128-136,e_acsl_segment_tracking.c:883-889",
+      "diff_report_id": "bug_freeable_safeloc",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_freeable_safeloc"
+      ],
+      "fixed_theorems": [
+        "fixed_freeable_safeloc_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_patricia_lookup_uninit",
+      "stem": "patricia_lookup_uninit",
+      "classification": "bug",
+      "upstream_lines": "e_acsl_patricia_trie.c:423-464",
+      "diff_report_id": "bug_patricia_lookup_uninit",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_patricia_lookup_uninit"
+      ],
+      "fixed_theorems": [
+        "fixed_patricia_lookup_uninit_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_bittree_init_no_bounds",
+      "stem": "bittree_init_no_bounds",
+      "classification": "bug",
+      "upstream_lines": "e_acsl_bittree_observation_model.c:176-202",
+      "diff_report_id": "bug_bittree_init_no_bounds",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_bittree_init_no_bounds"
+      ],
+      "fixed_theorems": [
+        "fixed_bittree_init_no_bounds_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_bittree_safeloc_missing",
+      "stem": "bittree_safeloc_missing",
+      "classification": "bug",
+      "upstream_lines": "e_acsl_bittree_observation_model.c:581-593",
+      "diff_report_id": "bug_bittree_safeloc_missing",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_bittree_safeloc_missing"
+      ],
+      "fixed_theorems": [
+        "fixed_bittree_safeloc_missing_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_object_pointer_spec",
+      "stem": "object_pointer_spec",
+      "classification": "bug",
+      "upstream_lines": "e_acsl_observation_model.c:103-107",
+      "diff_report_id": "bug_object_pointer_spec",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_object_pointer_spec"
+      ],
+      "fixed_theorems": [
+        "fixed_object_pointer_spec_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_libc_memcpy_init",
+      "stem": "libc_memcpy_init",
+      "classification": "bug",
+      "upstream_lines": "code_generator/libc.ml:343-347,e_acsl_string.c:226,248",
+      "diff_report_id": "bug_libc_memcpy_init",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_libc_memcpy_init"
+      ],
+      "fixed_theorems": [
+        "fixed_libc_memcpy_init_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_libc_strncat_non_nul",
+      "stem": "libc_strncat_non_nul",
+      "classification": "bug",
+      "upstream_lines": "code_generator/libc.ml:283-301,427-428",
+      "diff_report_id": "bug_libc_strncat_non_nul",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_libc_strncat_non_nul"
+      ],
+      "fixed_theorems": [
+        "fixed_libc_strncat_non_nul_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_stdio_zero_flag_argno",
+      "stem": "stdio_zero_flag_argno",
+      "classification": "bug",
+      "upstream_lines": "e_acsl_stdio.c:283-304",
+      "diff_report_id": "bug_stdio_zero_flag_argno",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_stdio_zero_flag_argno"
+      ],
+      "fixed_theorems": [
+        "fixed_stdio_zero_flag_argno_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_string_memcmp_overlap",
+      "stem": "string_memcmp_overlap",
+      "classification": "bug",
+      "upstream_lines": "e_acsl_string.c:237-242",
+      "diff_report_id": "bug_string_memcmp_overlap",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_string_memcmp_overlap"
+      ],
+      "fixed_theorems": [
+        "fixed_string_memcmp_overlap_satisfies_spec"
+      ],
+      "companions": []
+    }
+  ],
+  "diff_report": {
+    "present": true,
+    "path": "../diff/diff_report.json",
+    "status": "passed",
+    "confirmed_live_ids": [
+      "bug_at_gmp_memo_stale",
+      "bug_at_multivar_transpose",
+      "bug_at_pred_struct_eq",
+      "bug_bittree_init_no_bounds",
+      "bug_bittree_safeloc_missing",
+      "bug_call_full_init_before",
+      "bug_continue_switch_leak",
+      "bug_contract_partial_count",
+      "bug_freeable_safeloc",
+      "bug_global_const_mark_ro",
+      "bug_inductive_div_invert",
+      "bug_inductive_hyp_order",
+      "bug_interlang_strip_coerce",
+      "bug_libc_memcpy_init",
+      "bug_libc_strncat_non_nul",
+      "bug_logic_array_gmp_only",
+      "bug_logic_fn_memo_ival",
+      "bug_logic_norm_skip_fun",
+      "bug_mtracking_main_contract",
+      "bug_mtracking_rec_memo",
+      "bug_object_pointer_spec",
+      "bug_patricia_lookup_uninit",
+      "bug_rte_array_cmp_skip",
+      "bug_stdio_zero_flag_argno",
+      "bug_string_memcmp_overlap",
+      "bug_temporal_fp_launder",
+      "bug_temporal_lifo_vla",
+      "bug_temporal_one_past_end"
+    ]
+  },
+  "notes": [],
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_eacsl_ext",
+    "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memdata,Memory,Events}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})",
+    "bridge_theorem_count": 18,
+    "bridge_lemma_count": 0,
+    "closed_count": 11,
+    "stdlib_reals_only_count": 5,
+    "stdlib_reals_and_compcert_count": 2,
+    "compcert_parameter_theorems": [
+      "EacslExtCompCertBridge.bridge_clight_continue_in_switch_exits_continue",
+      "EacslExtCompCertBridge.bridge_clight_inductive_pattern_first_executes"
+    ],
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_files": [
+    "extracted/eacsl_ext_core_rocq.ml",
+    "extracted/eacsl_ext_core_rocq.mli",
+    "zarith_shim.ml",
+    "float_shim.ml",
+    "float_shim_stubs.c"
+  ]
+}

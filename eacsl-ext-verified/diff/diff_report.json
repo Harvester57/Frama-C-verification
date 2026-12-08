@@ -1,0 +1,1407 @@
+{
+  "domain": "EacslExt_core",
+  "stage": 44,
+  "status": "passed",
+  "parts_passed": 5,
+  "framac_version": "35.0~~dev (Bromine)",
+  "framac_git_rev": "438c6df4c2",
+  "image": "framac-dropin-src:local",
+  "network": "none",
+  "seed": 42,
+  "parts": {
+    "A": {
+      "part": "A_c99_oracle",
+      "compilers": [
+        "gcc -O0",
+        "gcc -O2",
+        "clang -O0",
+        "clang -O2",
+        "gcc ASan+UBSan"
+      ],
+      "byte_identical_4way": true,
+      "sanitizer_clean": true,
+      "lines": 332,
+      "facts_total": 18,
+      "facts_true": 18,
+      "facts": {
+        "contract_partial_count_ver_is_2": true,
+        "contract_partial_count_up_misses_b1": true,
+        "at_multivar_row_major_ok": true,
+        "at_multivar_transpose_fails_2x3": true,
+        "u32_wrap_4294967295_plus_10_is_9": true,
+        "i64_exact_4294967295_plus_10": true,
+        "c99_i32_neg1_eq_u32_max": true,
+        "c99_i64_neg1_ne_u32_max": true,
+        "bt_init_oob_4_vs_256_false": true,
+        "bt_init_inbounds_4_vs_4_true": true,
+        "bt_init_empty_range_true": true,
+        "bt_sep_adjacent_true": true,
+        "bt_sep_overlap_false": true,
+        "temporal_reuse_distinct": true,
+        "c99_strncat_non_nul_ok": true,
+        "c99_memcmp_self_zero": true,
+        "c99_snprintf_zero_pad": true,
+        "c99_div_non_injective": true
+      },
+      "record_counts": {
+        "FACT": 18,
+        "CONTRACT": 16,
+        "AT_IDX": 36,
+        "ARITH": 128,
+        "BTREE": 64,
+        "TEMP": 64,
+        "LIBC": 6
+      },
+      "passed": true
+    },
+    "B": {
+      "part": "B_live_defects",
+      "reproducers": 28,
+      "reproducers_confirmed": 28,
+      "controls": 28,
+      "controls_ok": 28,
+      "cases": [
+        {
+          "file": "live/bug_at_gmp_memo_stale.c",
+          "defect": "bug_at_gmp_memo_stale",
+          "role": "bug",
+          "issue": 257,
+          "flags": "none",
+          "acsl": "fail",
+          "expected_observed": "pass",
+          "actual_observed": "pass",
+          "matches": true
+        },
+        {
+          "file": "live/bug_at_multivar_transpose.c",
+          "defect": "bug_at_multivar_transpose",
+          "role": "bug",
+          "issue": 256,
+          "flags": "none",
+          "acsl": "pass",
+          "expected_observed": "fail",
+          "actual_observed": "fail",
+          "matches": true
+        },
+        {
+          "file": "live/bug_at_pred_struct_eq.c",
+          "defect": "bug_at_pred_struct_eq",
+          "role": "bug",
+          "issue": 255,
+          "flags": "none",
+          "acsl": "fail",
+          "expected_observed": "pass",
+          "actual_observed": "pass",
+          "matches": true
+        },
+        {
+          "file": "live/bug_bittree_init_no_bounds.c",
+          "defect": "bug_bittree_init_no_bounds",
+          "role": "bug",
+          "issue": 275,
+          "flags": "-m bittree",
+          "acsl": "fail",
+          "expected_observed": "pass",
+          "actual_observed": "pass",
+          "matches": true
+        },
+        {
+          "file": "live/bug_bittree_safeloc_missing.c",
+          "defect": "bug_bittree_safeloc_missing",
+          "role": "bug",
+          "issue": 276,
+          "flags": "-m bittree",
+          "acsl": "pass",
+          "expected_observed": "fail",
+          "actual_observed": "fail",
+          "matches": true
+        },
+        {
+          "file": "live/bug_call_full_init_before.c",
+          "defect": "bug_call_full_init_before",
+          "role": "bug",
+          "issue": 259,
+          "flags": "none",
+          "acsl": "fail",
+          "expected_observed": "pass",
+          "actual_observed": "pass",
+          "matches": true
+        },
+        {
+          "file": "live/bug_continue_switch_leak.c",
+          "defect": "bug_continue_switch_leak",
+          "role": "bug",
+          "issue": 258,
+          "flags": "none",
+          "acsl": "fail",
+          "expected_observed": "pass",
+          "actual_observed": "pass",
+          "matches": true
+        },
+        {
+          "file": "live/bug_contract_partial_count.c",
+          "defect": "bug_contract_partial_count",
+          "role": "bug",
+          "issue": 254,
+          "flags": "none",
+          "acsl": "fail",
+          "expected_observed": "pass",
+          "actual_observed": "pass",
+          "matches": true
+        },
+        {
+          "file": "live/bug_freeable_safeloc.c",
+          "defect": "bug_freeable_safeloc",
+          "role": "bug",
+          "issue": 273,
+          "flags": "none",
+          "acsl": "pass",
+          "expected_observed": "fail",
+          "actual_observed": "fail",
+          "matches": true
+        },
+        {
+          "file": "live/bug_global_const_mark_ro.c",
+          "defect": "bug_global_const_mark_ro",
+          "role": "bug",
+          "issue": 268,
+          "flags": "none",
+          "acsl": "pass",
+          "expected_observed": "fail",
+          "actual_observed": "fail",
+          "matches": true
+        },
+        {
+          "file": "live/bug_inductive_div_invert.c",
+          "defect": "bug_inductive_div_invert",
+          "role": "bug",
+          "issue": 261,
+          "flags": "none",
+          "acsl": "fail",
+          "expected_observed": "pass",
+          "actual_observed": "pass",
+          "matches": true
+        },
+        {
+          "file": "live/bug_inductive_hyp_order.c",
+          "defect": "bug_inductive_hyp_order",
+          "role": "bug",
+          "issue": 262,
+          "flags": "none",
+          "acsl": "pass",
+          "expected_observed": "fail",
+          "actual_observed": "fail",
+          "matches": true
+        },
+        {
+          "file": "live/bug_interlang_strip_coerce.c",
+          "defect": "bug_interlang_strip_coerce",
+          "role": "bug",
+          "issue": 265,
+          "flags": "-F -e-acsl-interlang",
+          "acsl": "fail",
+          "expected_observed": "pass",
+          "actual_observed": "pass",
+          "matches": true
+        },
+        {
+          "file": "live/bug_libc_memcpy_init.c",
+          "defect": "bug_libc_memcpy_init",
+          "role": "bug",
+          "issue": 278,
+          "flags": "none",
+          "acsl": "fail",
+          "expected_observed": "pass",
+          "actual_observed": "pass",
+          "matches": true
+        },
+        {
+          "file": "live/bug_libc_strncat_non_nul.c",
+          "defect": "bug_libc_strncat_non_nul",
+          "role": "bug",
+          "issue": 279,
+          "flags": "none",
+          "acsl": "pass",
+          "expected_observed": "fail",
+          "actual_observed": "fail",
+          "matches": true
+        },
+        {
+          "file": "live/bug_logic_array_gmp_only.c",
+          "defect": "bug_logic_array_gmp_only",
+          "role": "bug",
+          "issue": 264,
+          "flags": "-F -e-acsl-O-gmp-only",
+          "acsl": "pass",
+          "expected_observed": "ub",
+          "actual_observed": "ub",
+          "matches": true
+        },
+        {
+          "file": "live/bug_logic_fn_memo_ival.c",
+          "defect": "bug_logic_fn_memo_ival",
+          "role": "bug",
+          "issue": 260,
+          "flags": "none",
+          "acsl": "fail",
+          "expected_observed": "pass",
+          "actual_observed": "pass",
+          "matches": true
+        },
+        {
+          "file": "live/bug_logic_norm_skip_fun.c",
+          "defect": "bug_logic_norm_skip_fun",
+          "role": "bug",
+          "issue": 263,
+          "flags": "none",
+          "acsl": "pass",
+          "expected_observed": "crash",
+          "actual_observed": "crash",
+          "matches": true
+        },
+        {
+          "file": "live/bug_mtracking_main_contract.c",
+          "defect": "bug_mtracking_main_contract",
+          "role": "bug",
+          "issue": 267,
+          "flags": "none",
+          "acsl": "pass",
+          "expected_observed": "fail",
+          "actual_observed": "fail",
+          "matches": true
+        },
+        {
+          "file": "live/bug_mtracking_rec_memo.c",
+          "defect": "bug_mtracking_rec_memo",
+          "role": "bug",
+          "issue": 266,
+          "flags": "none",
+          "acsl": "pass",
+          "expected_observed": "fail",
+          "actual_observed": "fail",
+          "matches": true
+        },
+        {
+          "file": "live/bug_object_pointer_spec.c",
+          "defect": "bug_object_pointer_spec",
+          "role": "bug",
+          "issue": 277,
+          "flags": "none",
+          "acsl": "pass",
+          "expected_observed": "fail",
+          "actual_observed": "fail",
+          "matches": true
+        },
+        {
+          "file": "live/bug_patricia_lookup_uninit.c",
+          "defect": "bug_patricia_lookup_uninit",
+          "role": "bug",
+          "issue": 274,
+          "flags": "-m bittree -e -O2",
+          "acsl": "pass",
+          "expected_observed": "fail",
+          "actual_observed": "fail",
+          "matches": true
+        },
+        {
+          "file": "live/bug_rte_array_cmp_skip.c",
+          "defect": "bug_rte_array_cmp_skip",
+          "role": "bug",
+          "issue": 269,
+          "flags": "none",
+          "acsl": "fail",
+          "expected_observed": "ub",
+          "actual_observed": "ub",
+          "matches": true
+        },
+        {
+          "file": "live/bug_stdio_zero_flag_argno.c",
+          "defect": "bug_stdio_zero_flag_argno",
+          "role": "bug",
+          "issue": 280,
+          "flags": "--validate-format-strings -F -e-acsl-full-mtracking",
+          "acsl": "fail",
+          "expected_observed": "pass",
+          "actual_observed": "pass",
+          "matches": true
+        },
+        {
+          "file": "live/bug_string_memcmp_overlap.c",
+          "defect": "bug_string_memcmp_overlap",
+          "role": "bug",
+          "issue": 281,
+          "flags": "--libc-replacements -F -e-acsl-full-mtracking",
+          "acsl": "pass",
+          "expected_observed": "fail",
+          "actual_observed": "fail",
+          "matches": true
+        },
+        {
+          "file": "live/bug_temporal_fp_launder.c",
+          "defect": "bug_temporal_fp_launder",
+          "role": "bug",
+          "issue": 272,
+          "flags": "--temporal -F -e-acsl-full-mtracking",
+          "acsl": "fail",
+          "expected_observed": "pass",
+          "actual_observed": "pass",
+          "matches": true
+        },
+        {
+          "file": "live/bug_temporal_lifo_vla.c",
+          "defect": "bug_temporal_lifo_vla",
+          "role": "bug",
+          "issue": 271,
+          "flags": "--temporal",
+          "acsl": "pass",
+          "expected_observed": "fail",
+          "actual_observed": "fail",
+          "matches": true
+        },
+        {
+          "file": "live/bug_temporal_one_past_end.c",
+          "defect": "bug_temporal_one_past_end",
+          "role": "bug",
+          "issue": 270,
+          "flags": "--temporal",
+          "acsl": "pass",
+          "expected_observed": "fail",
+          "actual_observed": "fail",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_at_gmp_memo_stale.c",
+          "defect": "bug_at_gmp_memo_stale",
+          "role": "control",
+          "issue": 257,
+          "flags": "none",
+          "acsl": "fail",
+          "expected_observed": "fail",
+          "actual_observed": "fail",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_at_multivar_transpose.c",
+          "defect": "bug_at_multivar_transpose",
+          "role": "control",
+          "issue": 256,
+          "flags": "none",
+          "acsl": "pass",
+          "expected_observed": "pass",
+          "actual_observed": "pass",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_at_pred_struct_eq.c",
+          "defect": "bug_at_pred_struct_eq",
+          "role": "control",
+          "issue": 255,
+          "flags": "none",
+          "acsl": "fail",
+          "expected_observed": "fail",
+          "actual_observed": "fail",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_bittree_init_no_bounds.c",
+          "defect": "bug_bittree_init_no_bounds",
+          "role": "control",
+          "issue": 275,
+          "flags": "-m segment",
+          "acsl": "fail",
+          "expected_observed": "fail",
+          "actual_observed": "fail",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_bittree_safeloc_missing.c",
+          "defect": "bug_bittree_safeloc_missing",
+          "role": "control",
+          "issue": 276,
+          "flags": "-m segment",
+          "acsl": "pass",
+          "expected_observed": "pass",
+          "actual_observed": "pass",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_call_full_init_before.c",
+          "defect": "bug_call_full_init_before",
+          "role": "control",
+          "issue": 259,
+          "flags": "none",
+          "acsl": "fail",
+          "expected_observed": "fail",
+          "actual_observed": "fail",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_continue_switch_leak.c",
+          "defect": "bug_continue_switch_leak",
+          "role": "control",
+          "issue": 258,
+          "flags": "none",
+          "acsl": "fail",
+          "expected_observed": "fail",
+          "actual_observed": "fail",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_contract_partial_count.c",
+          "defect": "bug_contract_partial_count",
+          "role": "control",
+          "issue": 254,
+          "flags": "none",
+          "acsl": "fail",
+          "expected_observed": "fail",
+          "actual_observed": "fail",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_freeable_safeloc.c",
+          "defect": "bug_freeable_safeloc",
+          "role": "control",
+          "issue": 273,
+          "flags": "none",
+          "acsl": "pass",
+          "expected_observed": "pass",
+          "actual_observed": "pass",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_global_const_mark_ro.c",
+          "defect": "bug_global_const_mark_ro",
+          "role": "control",
+          "issue": 268,
+          "flags": "none",
+          "acsl": "pass",
+          "expected_observed": "pass",
+          "actual_observed": "pass",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_inductive_div_invert.c",
+          "defect": "bug_inductive_div_invert",
+          "role": "control",
+          "issue": 261,
+          "flags": "none",
+          "acsl": "fail",
+          "expected_observed": "fail",
+          "actual_observed": "fail",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_inductive_hyp_order.c",
+          "defect": "bug_inductive_hyp_order",
+          "role": "control",
+          "issue": 262,
+          "flags": "none",
+          "acsl": "pass",
+          "expected_observed": "pass",
+          "actual_observed": "pass",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_interlang_strip_coerce.c",
+          "defect": "bug_interlang_strip_coerce",
+          "role": "control",
+          "issue": 265,
+          "flags": "-F -e-acsl-interlang -F -e-acsl-O-no-smart-il",
+          "acsl": "fail",
+          "expected_observed": "fail",
+          "actual_observed": "fail",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_libc_memcpy_init.c",
+          "defect": "bug_libc_memcpy_init",
+          "role": "control",
+          "issue": 278,
+          "flags": "none",
+          "acsl": "fail",
+          "expected_observed": "fail",
+          "actual_observed": "fail",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_libc_strncat_non_nul.c",
+          "defect": "bug_libc_strncat_non_nul",
+          "role": "control",
+          "issue": 279,
+          "flags": "none",
+          "acsl": "pass",
+          "expected_observed": "pass",
+          "actual_observed": "pass",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_logic_array_gmp_only.c",
+          "defect": "bug_logic_array_gmp_only",
+          "role": "control",
+          "issue": 264,
+          "flags": "none",
+          "acsl": "pass",
+          "expected_observed": "pass",
+          "actual_observed": "pass",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_logic_fn_memo_ival.c",
+          "defect": "bug_logic_fn_memo_ival",
+          "role": "control",
+          "issue": 260,
+          "flags": "none",
+          "acsl": "fail",
+          "expected_observed": "fail",
+          "actual_observed": "fail",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_logic_norm_skip_fun.c",
+          "defect": "bug_logic_norm_skip_fun",
+          "role": "control",
+          "issue": 263,
+          "flags": "none",
+          "acsl": "pass",
+          "expected_observed": "pass",
+          "actual_observed": "pass",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_mtracking_main_contract.c",
+          "defect": "bug_mtracking_main_contract",
+          "role": "control",
+          "issue": 267,
+          "flags": "none",
+          "acsl": "pass",
+          "expected_observed": "pass",
+          "actual_observed": "pass",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_mtracking_rec_memo.c",
+          "defect": "bug_mtracking_rec_memo",
+          "role": "control",
+          "issue": 266,
+          "flags": "none",
+          "acsl": "pass",
+          "expected_observed": "pass",
+          "actual_observed": "pass",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_object_pointer_spec.c",
+          "defect": "bug_object_pointer_spec",
+          "role": "control",
+          "issue": 277,
+          "flags": "none",
+          "acsl": "pass",
+          "expected_observed": "pass",
+          "actual_observed": "pass",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_patricia_lookup_uninit.c",
+          "defect": "bug_patricia_lookup_uninit",
+          "role": "control",
+          "issue": 274,
+          "flags": "-m segment -e -O2",
+          "acsl": "pass",
+          "expected_observed": "pass",
+          "actual_observed": "pass",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_rte_array_cmp_skip.c",
+          "defect": "bug_rte_array_cmp_skip",
+          "role": "control",
+          "issue": 269,
+          "flags": "none",
+          "acsl": "fail",
+          "expected_observed": "fail",
+          "actual_observed": "fail",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_stdio_zero_flag_argno.c",
+          "defect": "bug_stdio_zero_flag_argno",
+          "role": "control",
+          "issue": 280,
+          "flags": "--validate-format-strings -F -e-acsl-full-mtracking",
+          "acsl": "fail",
+          "expected_observed": "fail",
+          "actual_observed": "fail",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_string_memcmp_overlap.c",
+          "defect": "bug_string_memcmp_overlap",
+          "role": "control",
+          "issue": 281,
+          "flags": "--libc-replacements -F -e-acsl-full-mtracking",
+          "acsl": "pass",
+          "expected_observed": "pass",
+          "actual_observed": "pass",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_temporal_fp_launder.c",
+          "defect": "bug_temporal_fp_launder",
+          "role": "control",
+          "issue": 272,
+          "flags": "--temporal -F -e-acsl-full-mtracking",
+          "acsl": "fail",
+          "expected_observed": "fail",
+          "actual_observed": "fail",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_temporal_lifo_vla.c",
+          "defect": "bug_temporal_lifo_vla",
+          "role": "control",
+          "issue": 271,
+          "flags": "--temporal",
+          "acsl": "pass",
+          "expected_observed": "pass",
+          "actual_observed": "pass",
+          "matches": true
+        },
+        {
+          "file": "live/ctrl_temporal_one_past_end.c",
+          "defect": "bug_temporal_one_past_end",
+          "role": "control",
+          "issue": 270,
+          "flags": "--temporal",
+          "acsl": "pass",
+          "expected_observed": "pass",
+          "actual_observed": "pass",
+          "matches": true
+        }
+      ],
+      "passed": true
+    },
+    "C": {
+      "part": "C_seeded_dual_model",
+      "programs": 20,
+      "checks_per_model": 400,
+      "models": [
+        "segment",
+        "bittree"
+      ],
+      "total_live_outcomes": 800,
+      "live_agree_with_truth": 800,
+      "per_model": {
+        "segment": {
+          "checks": 400,
+          "agree": 400
+        },
+        "bittree": {
+          "checks": 400,
+          "agree": 400
+        }
+      },
+      "true_checks": 193,
+      "false_checks": 207,
+      "mismatches": [],
+      "crashes": [],
+      "passed": true
+    },
+    "D": {
+      "part": "D_direct_probe_and_structural",
+      "direct_probe": {
+        "ind_total": 500,
+        "ind_agree": 500,
+        "ind_failures": [],
+        "wrap_total": 500,
+        "wrap_agree": 500,
+        "wrap_failures": []
+      },
+      "structural_ok": 28,
+      "structural_signatures": [
+        {
+          "defect": "bug_contract_partial_count",
+          "file": "share/e-acsl/instrumentation_model/e_acsl_contract.c",
+          "pattern": "i\\s*<\\s*2\\s*&&\\s*i\\s*<\\s*count",
+          "matched": true
+        },
+        {
+          "defect": "bug_at_pred_struct_eq",
+          "file": "src/libraries/analyses_datatype.ml",
+          "pattern": "PredicateStructEq\\.equal",
+          "matched": true
+        },
+        {
+          "defect": "bug_at_multivar_transpose",
+          "file": "src/analyses/labels.ml",
+          "pattern": "List\\.fold_right",
+          "matched": true
+        },
+        {
+          "defect": "bug_at_gmp_memo_stale",
+          "file": "src/code_generator/env.ml",
+          "pattern": "global_mp_tbl",
+          "matched": true
+        },
+        {
+          "defect": "bug_continue_switch_leak",
+          "file": "src/analyses/exit_points.ml",
+          "pattern": "Break\\s*_\\s*\\|\\s*Continue\\s*_",
+          "matched": true
+        },
+        {
+          "defect": "bug_call_full_init_before",
+          "file": "src/code_generator/injector.ml",
+          "pattern": "add_initializer\\s+loc\\s+lv\\s+~post:false",
+          "matched": true
+        },
+        {
+          "defect": "bug_logic_fn_memo_ival",
+          "file": "src/code_generator/logic_functions.ml",
+          "pattern": "module\\s+Signatures",
+          "matched": true
+        },
+        {
+          "defect": "bug_inductive_div_invert",
+          "file": "src/analyses/inductive.ml",
+          "pattern": "Div",
+          "matched": true
+        },
+        {
+          "defect": "bug_inductive_hyp_order",
+          "file": "src/analyses/inductive.ml",
+          "pattern": "flush_conds",
+          "matched": true
+        },
+        {
+          "defect": "bug_logic_norm_skip_fun",
+          "file": "src/analyses/logic_normalizer.ml",
+          "pattern": "method\\s+!vannotation\\s+_\\s*=\\s*Cil\\.SkipChildren",
+          "matched": true
+        },
+        {
+          "defect": "bug_logic_array_gmp_only",
+          "file": "src/code_generator/logic_array.ml",
+          "pattern": "Typing\\.join",
+          "matched": true
+        },
+        {
+          "defect": "bug_interlang_strip_coerce",
+          "file": "src/interlang/interlang.ml",
+          "pattern": "under_coerce",
+          "matched": true
+        },
+        {
+          "defect": "bug_mtracking_rec_memo",
+          "file": "src/analyses/memory_tracking.ml",
+          "pattern": "Env\\.add_init",
+          "matched": true
+        },
+        {
+          "defect": "bug_mtracking_main_contract",
+          "file": "src/analyses/memory_tracking.ml",
+          "pattern": "Functions\\.RTL\\.is_generated_kf",
+          "matched": true
+        },
+        {
+          "defect": "bug_global_const_mark_ro",
+          "file": "src/code_generator/global_observer.ml",
+          "pattern": "Smart_stmt\\.mark_readonly ~loc @@ Cil\\.evar",
+          "matched": true
+        },
+        {
+          "defect": "bug_rte_array_cmp_skip",
+          "file": "src/analyses/rte_analysis.ml",
+          "pattern": "add_array_comparison",
+          "matched": true
+        },
+        {
+          "defect": "bug_temporal_one_past_end",
+          "file": "src/code_generator/temporal.ml",
+          "pattern": "AddrOf\\s*_\\s*\\|\\s*StartOf\\s*_",
+          "matched": true
+        },
+        {
+          "defect": "bug_temporal_lifo_vla",
+          "file": "src/code_generator/env.ml",
+          "pattern": "post_stmts",
+          "matched": true
+        },
+        {
+          "defect": "bug_temporal_fp_launder",
+          "file": "src/code_generator/temporal.ml",
+          "pattern": "Functions\\.has_fundef",
+          "matched": true
+        },
+        {
+          "defect": "bug_freeable_safeloc",
+          "file": "share/e-acsl/observation_model/segment_model/e_acsl_segment_observation_model.c",
+          "pattern": "get_safe_location\\([^)]*\\)\\s*!=\\s*NULL",
+          "matched": true
+        },
+        {
+          "defect": "bug_patricia_lookup_uninit",
+          "file": "share/e-acsl/observation_model/internals/e_acsl_patricia_trie.c",
+          "pattern": "pt_leaf_t\\s+res;",
+          "matched": true
+        },
+        {
+          "defect": "bug_bittree_init_no_bounds",
+          "file": "share/e-acsl/observation_model/bittree_model/e_acsl_bittree_observation_model.c",
+          "pattern": "tmp->init_bytes\\s*==\\s*tmp->size",
+          "matched": true
+        },
+        {
+          "defect": "bug_bittree_safeloc_missing",
+          "file": "share/e-acsl/observation_model/bittree_model/e_acsl_bittree_observation_model.c",
+          "pattern": "Tracking safe locations",
+          "matched": true
+        },
+        {
+          "defect": "bug_object_pointer_spec",
+          "file": "share/e-acsl/observation_model/e_acsl_observation_model.c",
+          "pattern": "eacsl_valid\\(ptr,\\s*size",
+          "matched": true
+        },
+        {
+          "defect": "bug_libc_memcpy_init",
+          "file": "src/code_generator/libc.ml",
+          "pattern": "process_memcpy|initialize",
+          "matched": true
+        },
+        {
+          "defect": "bug_libc_strncat_non_nul",
+          "file": "src/code_generator/libc.ml",
+          "pattern": "process_strcat",
+          "matched": true
+        },
+        {
+          "defect": "bug_stdio_zero_flag_argno",
+          "file": "share/e-acsl/libc_replacements/e_acsl_stdio.c",
+          "pattern": "\\*ret != '0'",
+          "matched": true
+        },
+        {
+          "defect": "bug_string_memcmp_overlap",
+          "file": "share/e-acsl/libc_replacements/e_acsl_string.c",
+          "pattern": "validate_overlapping_spaces\\([^;]+?\\\"memcpy\\\"",
+          "matched": true
+        }
+      ],
+      "passed": true
+    },
+    "E": {
+      "passed": true,
+      "ops_declared": 72,
+      "ops_exercised": 72,
+      "checks": 2874,
+      "seeded_cases": 400,
+      "seeded_model_agree": 400,
+      "failures": [],
+      "mutants": [
+        {
+          "name": "mutant_partial_count_upstream",
+          "caught": true
+        },
+        {
+          "name": "mutant_pt_lookup_upstream",
+          "caught": true
+        },
+        {
+          "name": "mutant_bt_initialized_oob",
+          "caught": true
+        },
+        {
+          "name": "mutant_interlang_strip_coerce",
+          "caught": true
+        }
+      ],
+      "live_model_agreement": [
+        {
+          "defect": "bug_contract_partial_count",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_contract_partial_count",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_at_pred_struct_eq",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_at_pred_struct_eq",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_at_multivar_transpose",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_at_multivar_transpose",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_at_gmp_memo_stale",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_at_gmp_memo_stale",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_continue_switch_leak",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_continue_switch_leak",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_call_full_init_before",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_call_full_init_before",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_logic_fn_memo_ival",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_logic_fn_memo_ival",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_inductive_div_invert",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_inductive_div_invert",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_inductive_hyp_order",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_inductive_hyp_order",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_logic_norm_skip_fun",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_logic_norm_skip_fun",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_logic_array_gmp_only",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_logic_array_gmp_only",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_interlang_strip_coerce",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_interlang_strip_coerce",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_mtracking_rec_memo",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_mtracking_rec_memo",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_mtracking_main_contract",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_mtracking_main_contract",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_global_const_mark_ro",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_global_const_mark_ro",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_rte_array_cmp_skip",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_rte_array_cmp_skip",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_temporal_one_past_end",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_temporal_one_past_end",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_temporal_lifo_vla",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_temporal_lifo_vla",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_temporal_fp_launder",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_temporal_fp_launder",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_freeable_safeloc",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_freeable_safeloc",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_patricia_lookup_uninit",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_patricia_lookup_uninit",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_bittree_init_no_bounds",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_bittree_init_no_bounds",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_bittree_safeloc_missing",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_bittree_safeloc_missing",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_object_pointer_spec",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_object_pointer_spec",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_libc_memcpy_init",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_libc_memcpy_init",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_libc_strncat_non_nul",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_libc_strncat_non_nul",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_stdio_zero_flag_argno",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_stdio_zero_flag_argno",
+          "case": "control",
+          "agrees": true
+        },
+        {
+          "defect": "bug_string_memcmp_overlap",
+          "case": "bug",
+          "agrees": true
+        },
+        {
+          "defect": "bug_string_memcmp_overlap",
+          "case": "control",
+          "agrees": true
+        }
+      ]
+    }
+  },
+  "live_defects": [
+    {
+      "id": "bug_contract_partial_count",
+      "github_issue": 254,
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_at_pred_struct_eq",
+      "github_issue": 255,
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_at_multivar_transpose",
+      "github_issue": 256,
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_at_gmp_memo_stale",
+      "github_issue": 257,
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_continue_switch_leak",
+      "github_issue": 258,
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_call_full_init_before",
+      "github_issue": 259,
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_logic_fn_memo_ival",
+      "github_issue": 260,
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_inductive_div_invert",
+      "github_issue": 261,
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_inductive_hyp_order",
+      "github_issue": 262,
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_logic_norm_skip_fun",
+      "github_issue": 263,
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_logic_array_gmp_only",
+      "github_issue": 264,
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_interlang_strip_coerce",
+      "github_issue": 265,
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_mtracking_rec_memo",
+      "github_issue": 266,
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_mtracking_main_contract",
+      "github_issue": 267,
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_global_const_mark_ro",
+      "github_issue": 268,
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_rte_array_cmp_skip",
+      "github_issue": 269,
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_temporal_one_past_end",
+      "github_issue": 270,
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_temporal_lifo_vla",
+      "github_issue": 271,
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_temporal_fp_launder",
+      "github_issue": 272,
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_freeable_safeloc",
+      "github_issue": 273,
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_patricia_lookup_uninit",
+      "github_issue": 274,
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_bittree_init_no_bounds",
+      "github_issue": 275,
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_bittree_safeloc_missing",
+      "github_issue": 276,
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_object_pointer_spec",
+      "github_issue": 277,
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_libc_memcpy_init",
+      "github_issue": 278,
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_libc_strncat_non_nul",
+      "github_issue": 279,
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_stdio_zero_flag_argno",
+      "github_issue": 280,
+      "reproduced_live": true,
+      "controls_ok": true
+    },
+    {
+      "id": "bug_string_memcmp_overlap",
+      "github_issue": 281,
+      "reproduced_live": true,
+      "controls_ok": true
+    }
+  ],
+  "summary": {
+    "live_defect_count": 28,
+    "reproduced_count": 28,
+    "controls_ok_count": 28,
+    "github_issues": [
+      254,
+      255,
+      256,
+      257,
+      258,
+      259,
+      260,
+      261,
+      262,
+      263,
+      264,
+      265,
+      266,
+      267,
+      268,
+      269,
+      270,
+      271,
+      272,
+      273,
+      274,
+      275,
+      276,
+      277,
+      278,
+      279,
+      280,
+      281
+    ]
+  }
+}
