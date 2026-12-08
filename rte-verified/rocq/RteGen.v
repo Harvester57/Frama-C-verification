@@ -59,7 +59,8 @@ Fixpoint cfold (e : exp) : option Z :=
           | Some c => if is_bool_ty t then Some (b2z (negb (c =? 0))) else Some (wrap s w c)
           | None =>
               match flit e1 with
-              | Some (Some i) => if (lo <=? i) && (i <=? hi) then Some i else None
+              | Some (Some i) =>
+                  if negb (is_bool_ty t) && (lo <=? i) && (i <=? hi) then Some i else None
               | _ => None
               end
           end

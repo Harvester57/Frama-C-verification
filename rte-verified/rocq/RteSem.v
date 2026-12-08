@@ -339,16 +339,24 @@ Definition load (m : mem) (t : typ) (a : Z * Z) : res val :=
            else Ok v
        end.
 
-(** Integer results outside the range of their static type are
-    ill-typed: evaluation is [Stuck] (the value never reaches the
-    program; this gives every integer value the range of its type). *)
+(** Values have the shape of their static type: integers lie in the
+    range of their kind, [float] / [double] values are binary32 /
+    binary64, pointers are block addresses or function designators.
+    CIL's typing guarantees this for well-typed programs; a result that
+    breaks it is ill-typed and evaluation is [Stuck] (the value never
+    reaches the program). *)
+Definition fits (t : typ) (v : val) : bool :=
+  match unroll t, v with
+  | (TInt k | TEnum k | TBitfield k _), VInt z => in_range (ik_min k) (ik_max k) z
+  | TFloat FDouble, VF64 _ => true
+  | TFloat FFloat, VF32 _ => true
+  | TPtr _, (VPtr _ _ | VFun _) => true
+  | _, _ => false
+  end.
+
 Definition tc (t : typ) (r : res val) : res val :=
   match r with
-  | Ok (VInt z) =>
-      match ty_int_kind t with
-      | Some k => if in_range (ik_min k) (ik_max k) z then r else Stuck
-      | None => r
-      end
+  | Ok v => if fits t v then r else Stuck
   | _ => r
   end.
 
@@ -459,13 +467,19 @@ with vars_off (o : offset) : list var :=
 (** Each variable has its own live block of the right size; globals,
     formals and temporaries are initialized (RTE relies on it:
     [rte.ml:98-104]); local [_Bool] variables whose address is not taken
-    hold 0 or 1 ([rte.ml:474-481]). *)
+    hold 0 or 1 ([rte.ml:474-481]); blocks are aligned for their
+    variable's type, and local pointer variables whose address is not
+    taken hold pointers aligned for their pointed type
+    ([Rte.trivially_aligned], [rte.ml:401-430]). *)
 Definition var_ok (en : env) (m : mem) (v : var) : Prop :=
   m_size m (blk en v) = Some (sizeof (vtype v)) /\
   ((vglob v || vformal v || vtemp v)%bool = true -> is_scalar (vtype v) = true ->
      m_cont m (blk en v) 0 <> None) /\
   (vglob v = false -> vaddrof v = false -> is_bool_ty (vtype v) = true ->
-     forall x, m_cont m (blk en v) 0 = Some x -> x = VInt 0 \/ x = VInt 1).
+     forall x, m_cont m (blk en v) 0 = Some x -> x = VInt 0 \/ x = VInt 1) /\
+  ptr_int m (blk en v) 0 mod alignof (vtype v) = 0 /\
+  (vglob v = false -> vaddrof v = false ->
+     forall b o, m_cont m (blk en v) 0 = Some (VPtr b o) -> aligned m b o (pointee (vtype v)) = true).
 
 Definition mem_ok (m : mem) : Prop := m_size m 0 = None /\ m_base m 0 = 0.
 
@@ -476,13 +490,14 @@ Definition wt_binop (op : binop) (e1 e2 : exp) (t : typ) : Prop :=
   match op with
   | PlusA | MinusA | Mult | Div | Mod | BAnd | BOr | BXor =>
       match unroll t with
-      | TInt k => ty_int_kind (typeof e1) = Some k /\ ty_int_kind (typeof e2) = Some k
+      | TInt k => k <> IBool /\ ty_int_kind (typeof e1) = Some k /\ ty_int_kind (typeof e2) = Some k /\
+                  bits_bf (typeof e2) = ik_bits k
       | TFloat _ => True
       | _ => False
       end
   | Shiftlt | Shiftrt =>
       match unroll t with
-      | TInt k => ty_int_kind (typeof e1) = Some k
+      | TInt k => k <> IBool /\ ty_int_kind (typeof e1) = Some k
       | _ => False
       end
   | PlusPI | MinusPI => is_ptr t = true
@@ -493,7 +508,7 @@ Definition wt_unop (op : unop) (e1 : exp) (t : typ) : Prop :=
   match op with
   | Neg | BNot =>
       match unroll t with
-      | TInt k => ty_int_kind (typeof e1) = Some k
+      | TInt k => k <> IBool /\ ty_int_kind (typeof e1) = Some k
       | TFloat _ => True
       | _ => False
       end
@@ -505,7 +520,7 @@ Fixpoint wf_exp (e : exp) : Prop :=
   | EConst z k => in_range (ik_min k) (ik_max k) z = true
   | ELval lv | EAddrOf lv | EStartOf lv => wf_lval lv
   | EUnOp op e1 t => wt_unop op e1 t /\ wf_exp e1
-  | ECast _ e1 => wf_exp e1
+  | ECast t e1 => match unroll t with TBitfield _ w => 1 <= w | _ => True end /\ wf_exp e1
   | EBinOp op e1 e2 t => wt_binop op e1 e2 t /\ wf_exp e1 /\ wf_exp e2
   | _ => True
   end
@@ -557,28 +572,34 @@ Qed.
 
 Lemma tc_ub : forall t r k, tc t r = Ub k <-> r = Ub k.
 Proof.
-  intros t r k; destruct r as [[z| | | |]|k'|]; simpl; split; intros H; try congruence;
-    destruct (ty_int_kind t) as [kk|]; try destruct (in_range (ik_min kk) (ik_max kk) z); congruence.
+  intros t r k; destruct r as [v|k'|]; simpl; split; intros H; try congruence;
+    destruct (fits t v); congruence.
 Qed.
 
-Lemma tc_ok : forall t r v, tc t r = Ok v -> r = Ok v.
+Lemma tc_ok : forall t r v, tc t r = Ok v -> r = Ok v /\ fits t v = true.
 Proof.
-  intros t r v; destruct r as [[z| | | |]|k'|]; simpl; intros H; try congruence;
-    destruct (ty_int_kind t) as [kk|]; try destruct (in_range (ik_min kk) (ik_max kk) z); congruence.
+  intros t r v; destruct r as [v'|k'|]; simpl; intros H; try congruence.
+  destruct (fits t v') eqn:F; inversion H; subst; auto.
 Qed.
 
 Lemma tc_int_range : forall t r z k, tc t r = Ok (VInt z) -> ty_int_kind t = Some k ->
   ik_min k <= z <= ik_max k.
 Proof.
-  intros t r z k H Hk; destruct r as [[zz| | | |]|k'|]; simpl in H; try discriminate.
-  rewrite Hk in H. destruct (in_range (ik_min k) (ik_max k) zz) eqn:E; inversion H; subst.
-  apply in_range_iff; assumption.
+  intros t r z k H Hk. apply tc_ok in H as [_ F]. unfold fits, ty_int_kind in *.
+  destruct (unroll t); inversion Hk; subst; apply in_range_iff; auto.
 Qed.
 
 Lemma eval_tc_form : forall fl en m e, exists r, eval fl en m e = tc (typeof e) r.
 Proof. intros fl en m e; destruct e; eexists; reflexivity. Qed.
 
 (** Every integer value has the range of its static type. *)
+(** Every value has the shape of its static type. *)
+Theorem eval_fits : forall fl en m e v, eval fl en m e = Ok v -> fits (typeof e) v = true.
+Proof.
+  intros fl en m e v H. destruct (eval_tc_form fl en m e) as [r Hr].
+  rewrite Hr in H. apply tc_ok in H as [_ F]; exact F.
+Qed.
+
 Theorem eval_int_range : forall fl en m e z k,
   eval fl en m e = Ok (VInt z) -> ty_int_kind (typeof e) = Some k ->
   ik_min k <= z <= ik_max k.

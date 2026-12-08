@@ -72,6 +72,11 @@ Definition math_bin (op : binop) (a b : tval) : option tval :=
       end
   end.
 
+(** Operators whose ACSL term is read as a mathematical operation
+    ([Alarms.overflowed_expr_to_term]); the others keep their C value. *)
+Definition math_op (op : binop) : bool :=
+  match op with PlusA | MinusA | Mult | Div | Mod | Shiftlt | Shiftrt => true | _ => false end.
+
 Definition obind {A B : Type} (o : option A) (f : A -> option B) : option B :=
   match o with Some a => f a | None => None end.
 
@@ -81,7 +86,9 @@ Definition eval_term (fl : flags) (en : env) (m : mem) (t : term) : option tval 
   | TmMath e =>
       match e with
       | EBinOp op e1 e2 _ =>
-          obind (eval_tc fl en m e1) (fun a => obind (eval_tc fl en m e2) (fun b => math_bin op a b))
+          if math_op op then
+            obind (eval_tc fl en m e1) (fun a => obind (eval_tc fl en m e2) (fun b => math_bin op a b))
+          else eval_tc fl en m e
       | EUnOp Neg e1 _ =>
           obind (eval_tc fl en m e1)
                 (fun a => match a with TVZ z => Some (TVZ (- z)) | TVQ q => Some (TVQ (- q)) end)
@@ -287,7 +294,8 @@ Proof.
   assert (Hp : create_pred q (AOverflow k (EBinOp op e1 e2 t) n b) =
                bound_rel b n (TmMath (EBinOp op e1 e2 t)))
     by (destruct Hk; subst; reflexivity).
-  rewrite Hp. destruct b; unfold bound_rel; cbn [eval_pred eval_term obind];
+  destruct op; try discriminate Hm.
+  all: rewrite Hp; destruct b; unfold bound_rel; cbn [eval_pred eval_term obind math_op];
     rewrite (eval_tc_int _ _ _ _ _ H1), (eval_tc_int _ _ _ _ _ H2); cbv beta iota;
     cbn [obind]; rewrite Hm; cbn [obind eval_rel]; rewrite <- Z.leb_le;
     split; intros HH; [inversion HH; auto | rewrite HH; auto | inversion HH; auto | rewrite HH; auto].
