@@ -28,6 +28,7 @@ ROCQ_FILES=(
   TaintTypes.v
   TaintState.v
   TaintDomain.v
+  TaintEngineHooks.v
   TaintApi.v
   TaintCompCertBridge.v
   NegativeWitnesses.v

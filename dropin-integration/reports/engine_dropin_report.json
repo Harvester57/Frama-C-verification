@@ -1,0 +1,3182 @@
+{
+  "frama_c": {
+    "native_version": "35.0~~dev (Bromine)",
+    "patched_version": "35.0~~dev (Bromine)",
+    "commit": "438c6df4c2ad8f2de022cf866ed56a30e685117a"
+  },
+  "patch": {
+    "stat": [
+      "plugins/eva/src/domains/taint_domain.ml            | 10 +++",
+      " plugins/eva/src/domains/taint_domain.mli           |  4 ++",
+      " plugins/eva/src/dune                               |  2 +-",
+      " plugins/eva/src/engine/mem_exec.ml                 | 15 +++++",
+      " plugins/eva/src/partitioning/partition.ml          |  9 +++",
+      " plugins/eva/src/partitioning/partition.mli         |  3 +",
+      " plugins/eva/src/partitioning/trace_partitioning.ml | 17 ++++++",
+      " plugins/eva/src/utils/engine_taint_hooks.ml        | 71 ++++++++++++++++++++++",
+      " plugins/eva/src/utils/engine_taint_hooks.mli       | 34 +++++++++++",
+      " 9 files changed, 164 insertions(+), 1 deletion(-)"
+    ],
+    "rebuild_and_install_seconds": 32.212
+  },
+  "taint_replay": {
+    "cases": [
+      {
+        "id": "33-rec-unscope",
+        "issue": 33,
+        "role": "defect",
+        "set": "track1",
+        "line": 35,
+        "native": "Valid",
+        "patched": "Valid",
+        "expected": {
+          "native": "Valid",
+          "patched": "Valid"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "33-rec-unscope-control",
+        "issue": 33,
+        "role": "control",
+        "set": "track1",
+        "line": 36,
+        "native": "Valid",
+        "patched": "Valid",
+        "expected": {
+          "native": "Valid",
+          "patched": "Valid"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "33-rec-addr-taken",
+        "issue": 33,
+        "role": "defect",
+        "set": "track1",
+        "line": 43,
+        "native": "Valid",
+        "patched": "Valid",
+        "expected": {
+          "native": "Valid",
+          "patched": "Valid"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "33-rec-addr-taken-control",
+        "issue": 33,
+        "role": "control",
+        "set": "track1",
+        "line": 44,
+        "native": "Valid",
+        "patched": "Valid",
+        "expected": {
+          "native": "Valid",
+          "patched": "Valid"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "33-rec-args-swap",
+        "issue": 33,
+        "role": "defect",
+        "set": "track1",
+        "line": 45,
+        "native": "Valid",
+        "patched": "Valid",
+        "expected": {
+          "native": "Valid",
+          "patched": "Valid"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "33-rec-args-swap-expr",
+        "issue": 33,
+        "role": "defect",
+        "set": "track1",
+        "line": 46,
+        "native": "Valid",
+        "patched": "Valid",
+        "expected": {
+          "native": "Valid",
+          "patched": "Valid"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "33-rec-args-pass",
+        "issue": 33,
+        "role": "control",
+        "set": "track1",
+        "line": 44,
+        "native": "Unknown",
+        "patched": "Unknown",
+        "expected": {
+          "native": "Unknown",
+          "patched": "Unknown"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "33-rec-args-control",
+        "issue": 33,
+        "role": "control",
+        "set": "track1",
+        "line": 47,
+        "native": "Valid",
+        "patched": "Valid",
+        "expected": {
+          "native": "Valid",
+          "patched": "Valid"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "34-memexec-acsl",
+        "issue": 34,
+        "role": "defect",
+        "set": "track1",
+        "line": 32,
+        "native": "Valid",
+        "patched": "Unknown",
+        "expected": {
+          "native": "Valid",
+          "patched": "Unknown"
+        },
+        "meets_expectation": true,
+        "verdict": "fixed"
+      },
+      {
+        "id": "34-memexec-acsl-first-call",
+        "issue": 34,
+        "role": "control",
+        "set": "track1",
+        "line": 28,
+        "native": "Unknown",
+        "patched": "Unknown",
+        "expected": {
+          "native": "Unknown",
+          "patched": "Unknown"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "34-memexec-acsl-no-memexec",
+        "issue": 34,
+        "role": "control",
+        "set": "track1",
+        "line": 32,
+        "native": "Unknown",
+        "patched": "Unknown",
+        "expected": {
+          "native": "Unknown",
+          "patched": "Unknown"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "34-memexec-acsl-control",
+        "issue": 34,
+        "role": "control",
+        "set": "track1",
+        "line": 33,
+        "native": "Valid",
+        "patched": "Valid",
+        "expected": {
+          "native": "Valid",
+          "patched": "Valid"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "43-is-included",
+        "issue": 43,
+        "role": "defect",
+        "set": "track1",
+        "line": 34,
+        "native": "Valid",
+        "patched": "Valid",
+        "expected": {
+          "native": "Valid",
+          "patched": "Valid"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "43-is-included-control",
+        "issue": 43,
+        "role": "control",
+        "set": "track1",
+        "line": 35,
+        "native": "Valid",
+        "patched": "Valid",
+        "expected": {
+          "native": "Valid",
+          "patched": "Valid"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "44-fnptr-call",
+        "issue": 44,
+        "role": "defect",
+        "set": "track1",
+        "line": 30,
+        "native": "Valid",
+        "patched": "Valid",
+        "expected": {
+          "native": "Valid",
+          "patched": "Valid"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "44-fnptr-call-control",
+        "issue": 44,
+        "role": "control",
+        "set": "track1",
+        "line": 31,
+        "native": "Valid",
+        "patched": "Valid",
+        "expected": {
+          "native": "Valid",
+          "patched": "Valid"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "45-logic-assign-ctrl",
+        "issue": 45,
+        "role": "defect",
+        "set": "track1",
+        "line": 32,
+        "native": "Valid",
+        "patched": "Valid",
+        "expected": {
+          "native": "Valid",
+          "patched": "Valid"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "45-logic-assign-ctrl-control",
+        "issue": 45,
+        "role": "control",
+        "set": "track1",
+        "line": 33,
+        "native": "Valid",
+        "patched": "Valid",
+        "expected": {
+          "native": "Valid",
+          "patched": "Valid"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "45-logic-assign-lhs",
+        "issue": 45,
+        "role": "defect",
+        "set": "track1",
+        "line": 30,
+        "native": "Valid",
+        "patched": "Valid",
+        "expected": {
+          "native": "Valid",
+          "patched": "Valid"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "45-logic-assign-lhs-control",
+        "issue": 45,
+        "role": "control",
+        "set": "track1",
+        "line": 31,
+        "native": "Valid",
+        "patched": "Valid",
+        "expected": {
+          "native": "Valid",
+          "patched": "Valid"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "46-logic-assign-indirect",
+        "issue": 46,
+        "role": "defect",
+        "set": "track1",
+        "line": 24,
+        "native": "Valid",
+        "patched": "Valid",
+        "expected": {
+          "native": "Valid",
+          "patched": "Valid"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "46-logic-assign-indirect-control",
+        "issue": 46,
+        "role": "control",
+        "set": "track1",
+        "line": 25,
+        "native": "Unknown",
+        "patched": "Unknown",
+        "expected": {
+          "native": "Unknown",
+          "patched": "Unknown"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "47-auto-taint-fgets",
+        "issue": 47,
+        "role": "defect",
+        "set": "track1",
+        "line": 22,
+        "native": "Valid",
+        "patched": "Valid",
+        "expected": {
+          "native": "Valid",
+          "patched": "Valid"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "47-auto-taint-fgets-c0",
+        "issue": 47,
+        "role": "control",
+        "set": "track1",
+        "line": 21,
+        "native": "Unknown",
+        "patched": "Unknown",
+        "expected": {
+          "native": "Unknown",
+          "patched": "Unknown"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "47-auto-taint-fgets-other",
+        "issue": 47,
+        "role": "control",
+        "set": "track1",
+        "line": 23,
+        "native": "Valid",
+        "patched": "Valid",
+        "expected": {
+          "native": "Valid",
+          "patched": "Valid"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "47-auto-taint-scanf",
+        "issue": 47,
+        "role": "defect",
+        "set": "track1",
+        "line": 20,
+        "native": "Valid",
+        "patched": "Valid",
+        "expected": {
+          "native": "Valid",
+          "patched": "Valid"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "47-auto-taint-scanf-x",
+        "issue": 47,
+        "role": "control",
+        "set": "track1",
+        "line": 21,
+        "native": "Unknown",
+        "patched": "Unknown",
+        "expected": {
+          "native": "Unknown",
+          "patched": "Unknown"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "47-auto-taint-scanf-z",
+        "issue": 47,
+        "role": "control",
+        "set": "track1",
+        "line": 22,
+        "native": "Valid",
+        "patched": "Valid",
+        "expected": {
+          "native": "Valid",
+          "patched": "Valid"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "48-slevel-one-sided",
+        "issue": 48,
+        "role": "defect",
+        "set": "track1",
+        "line": 27,
+        "native": "Valid",
+        "patched": "Unknown",
+        "expected": {
+          "native": "Valid",
+          "patched": "Unknown"
+        },
+        "meets_expectation": true,
+        "verdict": "fixed"
+      },
+      {
+        "id": "48-slevel-one-sided-y",
+        "issue": 48,
+        "role": "control",
+        "set": "track1",
+        "line": 28,
+        "native": "Unknown",
+        "patched": "Unknown",
+        "expected": {
+          "native": "Unknown",
+          "patched": "Unknown"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "48-slevel-one-sided-no-slevel",
+        "issue": 48,
+        "role": "control",
+        "set": "track1",
+        "line": 27,
+        "native": "Unknown",
+        "patched": "Unknown",
+        "expected": {
+          "native": "Unknown",
+          "patched": "Unknown"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "e34-nested-hit",
+        "issue": 34,
+        "role": "defect",
+        "set": "engine",
+        "line": 26,
+        "native": "Valid",
+        "patched": "Unknown",
+        "expected": {
+          "native": "Valid",
+          "patched": "Unknown"
+        },
+        "meets_expectation": true,
+        "verdict": "fixed"
+      },
+      {
+        "id": "e34-nested-hit-control",
+        "issue": 34,
+        "role": "control",
+        "set": "engine",
+        "line": 27,
+        "native": "Valid",
+        "patched": "Valid",
+        "expected": {
+          "native": "Valid",
+          "patched": "Valid"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "e34-partial-array",
+        "issue": 34,
+        "role": "control",
+        "set": "engine",
+        "line": 19,
+        "native": "Unknown",
+        "patched": "Unknown",
+        "expected": {
+          "native": "Unknown",
+          "patched": "Unknown"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "e34-partial-array-control",
+        "issue": 34,
+        "role": "control",
+        "set": "engine",
+        "line": 20,
+        "native": "Valid",
+        "patched": "Valid",
+        "expected": {
+          "native": "Valid",
+          "patched": "Valid"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "e48-later-write",
+        "issue": 48,
+        "role": "defect",
+        "set": "engine",
+        "line": 17,
+        "native": "Valid",
+        "patched": "Unknown",
+        "expected": {
+          "native": "Valid",
+          "patched": "Unknown"
+        },
+        "meets_expectation": true,
+        "verdict": "fixed"
+      },
+      {
+        "id": "e48-later-write-control",
+        "issue": 48,
+        "role": "control",
+        "set": "engine",
+        "line": 18,
+        "native": "Valid",
+        "patched": "Valid",
+        "expected": {
+          "native": "Valid",
+          "patched": "Valid"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "e48-nested-else",
+        "issue": 48,
+        "role": "defect",
+        "set": "engine",
+        "line": 18,
+        "native": "Valid",
+        "patched": "Unknown",
+        "expected": {
+          "native": "Valid",
+          "patched": "Unknown"
+        },
+        "meets_expectation": true,
+        "verdict": "fixed"
+      },
+      {
+        "id": "e48-outer-loop",
+        "issue": 48,
+        "role": "defect",
+        "set": "engine",
+        "line": 18,
+        "native": "Valid",
+        "patched": "Unknown",
+        "expected": {
+          "native": "Valid",
+          "patched": "Unknown"
+        },
+        "meets_expectation": true,
+        "verdict": "fixed"
+      },
+      {
+        "id": "e48-postdom-call",
+        "issue": 48,
+        "role": "defect",
+        "set": "engine",
+        "line": 17,
+        "native": "Valid",
+        "patched": "Unknown",
+        "expected": {
+          "native": "Valid",
+          "patched": "Unknown"
+        },
+        "meets_expectation": true,
+        "verdict": "fixed"
+      },
+      {
+        "id": "e48-postdom-return",
+        "issue": 48,
+        "role": "control",
+        "set": "engine",
+        "line": 20,
+        "native": "Unknown",
+        "patched": "Unknown",
+        "expected": {
+          "native": "Unknown",
+          "patched": "Unknown"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "e48-tainted-loop",
+        "issue": 48,
+        "role": "defect",
+        "set": "engine",
+        "line": 17,
+        "native": "Valid",
+        "patched": "Unknown",
+        "expected": {
+          "native": "Valid",
+          "patched": "Unknown"
+        },
+        "meets_expectation": true,
+        "verdict": "fixed"
+      },
+      {
+        "id": "e48-untainted-split",
+        "issue": 48,
+        "role": "control",
+        "set": "engine",
+        "line": 16,
+        "native": "Valid",
+        "patched": "Valid",
+        "expected": {
+          "native": "Valid",
+          "patched": "Valid"
+        },
+        "meets_expectation": true,
+        "verdict": "unchanged"
+      },
+      {
+        "id": "e48-split-annot",
+        "issue": 48,
+        "role": "defect",
+        "set": "engine",
+        "line": 19,
+        "native": "Valid",
+        "patched": "Unknown",
+        "expected": {
+          "native": "Valid",
+          "patched": "Unknown"
+        },
+        "meets_expectation": true,
+        "verdict": "fixed"
+      },
+      {
+        "id": "e48-tainted-break",
+        "issue": 48,
+        "role": "defect",
+        "set": "engine",
+        "line": 20,
+        "native": "Valid",
+        "patched": "Unknown",
+        "expected": {
+          "native": "Valid",
+          "patched": "Unknown"
+        },
+        "meets_expectation": true,
+        "verdict": "fixed"
+      },
+      {
+        "id": "e48-tainted-continue",
+        "issue": 48,
+        "role": "defect",
+        "set": "engine",
+        "line": 20,
+        "native": "Valid",
+        "patched": "Unknown",
+        "expected": {
+          "native": "Valid",
+          "patched": "Unknown"
+        },
+        "meets_expectation": true,
+        "verdict": "fixed"
+      },
+      {
+        "id": "e48-partition-history",
+        "issue": 48,
+        "role": "defect",
+        "set": "engine",
+        "line": 18,
+        "native": "Valid",
+        "patched": "Unknown",
+        "expected": {
+          "native": "Valid",
+          "patched": "Unknown"
+        },
+        "meets_expectation": true,
+        "verdict": "fixed"
+      }
+    ],
+    "failures": []
+  },
+  "verified_taint_plugin": {
+    "domain": "verified-taint",
+    "cases": [
+      {
+        "id": "33-rec-unscope",
+        "issue": 33,
+        "role": "defect",
+        "set": "track1",
+        "native_engine": "Unknown",
+        "patched_engine": "Unknown"
+      },
+      {
+        "id": "33-rec-unscope-control",
+        "issue": 33,
+        "role": "control",
+        "set": "track1",
+        "native_engine": "Valid",
+        "patched_engine": "Valid"
+      },
+      {
+        "id": "33-rec-addr-taken",
+        "issue": 33,
+        "role": "defect",
+        "set": "track1",
+        "native_engine": "Unknown",
+        "patched_engine": "Unknown"
+      },
+      {
+        "id": "33-rec-addr-taken-control",
+        "issue": 33,
+        "role": "control",
+        "set": "track1",
+        "native_engine": "Valid",
+        "patched_engine": "Valid"
+      },
+      {
+        "id": "33-rec-args-swap",
+        "issue": 33,
+        "role": "defect",
+        "set": "track1",
+        "native_engine": "Unknown",
+        "patched_engine": "Unknown"
+      },
+      {
+        "id": "33-rec-args-swap-expr",
+        "issue": 33,
+        "role": "defect",
+        "set": "track1",
+        "native_engine": "Unknown",
+        "patched_engine": "Unknown"
+      },
+      {
+        "id": "33-rec-args-pass",
+        "issue": 33,
+        "role": "control",
+        "set": "track1",
+        "native_engine": "Unknown",
+        "patched_engine": "Unknown"
+      },
+      {
+        "id": "33-rec-args-control",
+        "issue": 33,
+        "role": "control",
+        "set": "track1",
+        "native_engine": "Valid",
+        "patched_engine": "Valid"
+      },
+      {
+        "id": "34-memexec-acsl",
+        "issue": 34,
+        "role": "defect",
+        "set": "track1",
+        "native_engine": "Valid",
+        "patched_engine": "Valid"
+      },
+      {
+        "id": "34-memexec-acsl-first-call",
+        "issue": 34,
+        "role": "control",
+        "set": "track1",
+        "native_engine": "Unknown",
+        "patched_engine": "Unknown"
+      },
+      {
+        "id": "34-memexec-acsl-no-memexec",
+        "issue": 34,
+        "role": "control",
+        "set": "track1",
+        "native_engine": "Unknown",
+        "patched_engine": "Unknown"
+      },
+      {
+        "id": "34-memexec-acsl-control",
+        "issue": 34,
+        "role": "control",
+        "set": "track1",
+        "native_engine": "Valid",
+        "patched_engine": "Valid"
+      },
+      {
+        "id": "43-is-included",
+        "issue": 43,
+        "role": "defect",
+        "set": "track1",
+        "native_engine": "Unknown",
+        "patched_engine": "Unknown"
+      },
+      {
+        "id": "43-is-included-control",
+        "issue": 43,
+        "role": "control",
+        "set": "track1",
+        "native_engine": "Valid",
+        "patched_engine": "Valid"
+      },
+      {
+        "id": "44-fnptr-call",
+        "issue": 44,
+        "role": "defect",
+        "set": "track1",
+        "native_engine": "Unknown",
+        "patched_engine": "Unknown"
+      },
+      {
+        "id": "44-fnptr-call-control",
+        "issue": 44,
+        "role": "control",
+        "set": "track1",
+        "native_engine": "Valid",
+        "patched_engine": "Valid"
+      },
+      {
+        "id": "45-logic-assign-ctrl",
+        "issue": 45,
+        "role": "defect",
+        "set": "track1",
+        "native_engine": "Unknown",
+        "patched_engine": "Unknown"
+      },
+      {
+        "id": "45-logic-assign-ctrl-control",
+        "issue": 45,
+        "role": "control",
+        "set": "track1",
+        "native_engine": "Valid",
+        "patched_engine": "Valid"
+      },
+      {
+        "id": "45-logic-assign-lhs",
+        "issue": 45,
+        "role": "defect",
+        "set": "track1",
+        "native_engine": "Unknown",
+        "patched_engine": "Unknown"
+      },
+      {
+        "id": "45-logic-assign-lhs-control",
+        "issue": 45,
+        "role": "control",
+        "set": "track1",
+        "native_engine": "Valid",
+        "patched_engine": "Valid"
+      },
+      {
+        "id": "46-logic-assign-indirect",
+        "issue": 46,
+        "role": "defect",
+        "set": "track1",
+        "native_engine": "Unknown",
+        "patched_engine": "Unknown"
+      },
+      {
+        "id": "46-logic-assign-indirect-control",
+        "issue": 46,
+        "role": "control",
+        "set": "track1",
+        "native_engine": "Valid",
+        "patched_engine": "Valid"
+      },
+      {
+        "id": "47-auto-taint-fgets",
+        "issue": 47,
+        "role": "defect",
+        "set": "track1",
+        "native_engine": "Unknown",
+        "patched_engine": "Unknown"
+      },
+      {
+        "id": "47-auto-taint-fgets-c0",
+        "issue": 47,
+        "role": "control",
+        "set": "track1",
+        "native_engine": "Unknown",
+        "patched_engine": "Unknown"
+      },
+      {
+        "id": "47-auto-taint-fgets-other",
+        "issue": 47,
+        "role": "control",
+        "set": "track1",
+        "native_engine": "Valid",
+        "patched_engine": "Valid"
+      },
+      {
+        "id": "47-auto-taint-scanf",
+        "issue": 47,
+        "role": "defect",
+        "set": "track1",
+        "native_engine": "Unknown",
+        "patched_engine": "Unknown"
+      },
+      {
+        "id": "47-auto-taint-scanf-x",
+        "issue": 47,
+        "role": "control",
+        "set": "track1",
+        "native_engine": "Unknown",
+        "patched_engine": "Unknown"
+      },
+      {
+        "id": "47-auto-taint-scanf-z",
+        "issue": 47,
+        "role": "control",
+        "set": "track1",
+        "native_engine": "Valid",
+        "patched_engine": "Valid"
+      },
+      {
+        "id": "48-slevel-one-sided",
+        "issue": 48,
+        "role": "defect",
+        "set": "track1",
+        "native_engine": "Valid",
+        "patched_engine": "Valid"
+      },
+      {
+        "id": "48-slevel-one-sided-y",
+        "issue": 48,
+        "role": "control",
+        "set": "track1",
+        "native_engine": "Unknown",
+        "patched_engine": "Unknown"
+      },
+      {
+        "id": "48-slevel-one-sided-no-slevel",
+        "issue": 48,
+        "role": "control",
+        "set": "track1",
+        "native_engine": "Unknown",
+        "patched_engine": "Unknown"
+      },
+      {
+        "id": "e34-nested-hit",
+        "issue": 34,
+        "role": "defect",
+        "set": "engine",
+        "native_engine": "Valid",
+        "patched_engine": "Valid"
+      },
+      {
+        "id": "e34-nested-hit-control",
+        "issue": 34,
+        "role": "control",
+        "set": "engine",
+        "native_engine": "Valid",
+        "patched_engine": "Valid"
+      },
+      {
+        "id": "e34-partial-array",
+        "issue": 34,
+        "role": "control",
+        "set": "engine",
+        "native_engine": "Unknown",
+        "patched_engine": "Unknown"
+      },
+      {
+        "id": "e34-partial-array-control",
+        "issue": 34,
+        "role": "control",
+        "set": "engine",
+        "native_engine": "Valid",
+        "patched_engine": "Valid"
+      },
+      {
+        "id": "e48-later-write",
+        "issue": 48,
+        "role": "defect",
+        "set": "engine",
+        "native_engine": "Valid",
+        "patched_engine": "Valid"
+      },
+      {
+        "id": "e48-later-write-control",
+        "issue": 48,
+        "role": "control",
+        "set": "engine",
+        "native_engine": "Valid",
+        "patched_engine": "Valid"
+      },
+      {
+        "id": "e48-nested-else",
+        "issue": 48,
+        "role": "defect",
+        "set": "engine",
+        "native_engine": "Valid",
+        "patched_engine": "Valid"
+      },
+      {
+        "id": "e48-outer-loop",
+        "issue": 48,
+        "role": "defect",
+        "set": "engine",
+        "native_engine": "Valid",
+        "patched_engine": "Valid"
+      },
+      {
+        "id": "e48-postdom-call",
+        "issue": 48,
+        "role": "defect",
+        "set": "engine",
+        "native_engine": "Valid",
+        "patched_engine": "Valid"
+      },
+      {
+        "id": "e48-postdom-return",
+        "issue": 48,
+        "role": "control",
+        "set": "engine",
+        "native_engine": "Unknown",
+        "patched_engine": "Unknown"
+      },
+      {
+        "id": "e48-tainted-loop",
+        "issue": 48,
+        "role": "defect",
+        "set": "engine",
+        "native_engine": "Valid",
+        "patched_engine": "Valid"
+      },
+      {
+        "id": "e48-untainted-split",
+        "issue": 48,
+        "role": "control",
+        "set": "engine",
+        "native_engine": "Valid",
+        "patched_engine": "Valid"
+      },
+      {
+        "id": "e48-split-annot",
+        "issue": 48,
+        "role": "defect",
+        "set": "engine",
+        "native_engine": "Valid",
+        "patched_engine": "Valid"
+      },
+      {
+        "id": "e48-tainted-break",
+        "issue": 48,
+        "role": "defect",
+        "set": "engine",
+        "native_engine": "Valid",
+        "patched_engine": "Valid"
+      },
+      {
+        "id": "e48-tainted-continue",
+        "issue": 48,
+        "role": "defect",
+        "set": "engine",
+        "native_engine": "Valid",
+        "patched_engine": "Valid"
+      },
+      {
+        "id": "e48-partition-history",
+        "issue": 48,
+        "role": "defect",
+        "set": "engine",
+        "native_engine": "Valid",
+        "patched_engine": "Valid"
+      }
+    ],
+    "changed_by_engine_patch": []
+  },
+  "upstream_eva_tests": {
+    "suites": {
+      "plugins/eva/tests/secure_flow": {
+        "test_cases": 76,
+        "identical_to_native": 72,
+        "differing": [
+          "loop3.0",
+          "loop4.0",
+          "loop5.0",
+          "malloc3.0"
+        ]
+      },
+      "plugins/eva/tests/value": {
+        "test_cases": 554,
+        "identical_to_native": 553,
+        "differing": [
+          "taint.0"
+        ]
+      }
+    },
+    "native_oracle_run_exit": 0,
+    "patched_oracle_run_exit": 1,
+    "categories": {
+      "soundness_fix": [
+        {
+          "test": "plugins/eva/tests/secure_flow/malloc3.0",
+          "reason": "With -eva-slevel 3 native evaluates the checks security_status(p) == private and security_status(q) == private (lines 20-21) on each trace of the three-way branch on secret and reports them invalid, although p and q concretely depend on secret (a per-trace #48 verdict). The patched engine joins the traces at the post-dominator and never reports them invalid (consolidated status Unknown in both runs). The joined pointers make the writes *p = 1 and *q = 2 raise two Unknown memory-access alarms (cvalue precision)."
+        }
+      ],
+      "precision": [
+        {
+          "test": "plugins/eva/tests/secure_flow/loop3.0",
+          "reason": "Tainted break inside an slevel-unrolled loop: the loop head post-dominates the tainted test, so the states reaching it on one visit are joined. Two per-evaluation 'got status valid' progress messages of the assertions at lines 20-21 disappear; the consolidated statuses of every property are unchanged (Unknown)."
+        },
+        {
+          "test": "plugins/eva/tests/secure_flow/loop4.0",
+          "reason": "Tainted continue inside an slevel-unrolled loop: the merge at the loop head adds a 'starting to merge loop iterations' message and reorders progress messages; the set of status messages and the consolidated statuses are unchanged."
+        },
+        {
+          "test": "plugins/eva/tests/secure_flow/loop5.0",
+          "reason": "Same shape as loop4 (tainted jump inside an slevel-unrolled loop): one extra 'starting to merge loop iterations' message and reordered progress messages; status messages and consolidated statuses unchanged."
+        },
+        {
+          "test": "plugins/eva/tests/value/taint.0",
+          "reason": "Every taint dump status and every check/assertion status is unchanged. The loop at taint.c:84 has a tainted test post-dominated by its head, so auto-loop-unroll iterations are joined there: two signed-overflow alarms, one split-limit warning and the final values x in [8..2147483647], y in [10..2147483647] instead of {11}, {10}. The call to taints at line 250 runs its taint annotations, which now belong to the Mem_exec cache key, so it is recomputed instead of reused (same result)."
+        }
+      ]
+    },
+    "unexpected_regressions": [],
+    "timing": {
+      "suite": "plugins/eva/tests/secure_flow",
+      "native_seconds": [
+        8.715,
+        7.938,
+        7.816
+      ],
+      "patched_seconds": [
+        8.046,
+        8.042,
+        7.775
+      ],
+      "native_median": 7.938,
+      "patched_median": 8.042,
+      "overhead_ratio": 1.0131015369110608
+    }
+  },
+  "corpus": {
+    "programs": [
+      {
+        "program": "b01_sorting",
+        "config": "cvalue",
+        "native": {
+          "median_seconds": 0.4756,
+          "gc": {
+            "minor_words": 70353133,
+            "promoted_words": 4858632,
+            "major_words": 7183752,
+            "minor_collections": 273,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 6074645,
+            "top_heap_words": 6078743
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 6
+          },
+          "alarms": 2,
+          "statements_reached": 108,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.4778,
+          "gc": {
+            "minor_words": 70264829,
+            "promoted_words": 4901746,
+            "major_words": 7272496,
+            "minor_collections": 273,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 6094302,
+            "top_heap_words": 6094302
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 6
+          },
+          "alarms": 2,
+          "statements_reached": 108,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0046,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b01_sorting",
+        "config": "taint",
+        "native": {
+          "median_seconds": 0.483,
+          "gc": {
+            "minor_words": 71663584,
+            "promoted_words": 4881262,
+            "major_words": 7213729,
+            "minor_collections": 278,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 6087412,
+            "top_heap_words": 6091222
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 6
+          },
+          "alarms": 2,
+          "statements_reached": 108,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.4896,
+          "gc": {
+            "minor_words": 71575716,
+            "promoted_words": 4952998,
+            "major_words": 7322635,
+            "minor_collections": 278,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 6159576,
+            "top_heap_words": 6159576
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 6
+          },
+          "alarms": 2,
+          "statements_reached": 108,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0137,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b02_binary_search",
+        "config": "cvalue",
+        "native": {
+          "median_seconds": 0.354,
+          "gc": {
+            "minor_words": 47546662,
+            "promoted_words": 4257267,
+            "major_words": 6367627,
+            "minor_collections": 186,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5425002,
+            "top_heap_words": 5425002
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 5
+          },
+          "alarms": 11,
+          "statements_reached": 94,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3505,
+          "gc": {
+            "minor_words": 47720523,
+            "promoted_words": 4315365,
+            "major_words": 6425856,
+            "minor_collections": 187,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5465325,
+            "top_heap_words": 5465325
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 5
+          },
+          "alarms": 11,
+          "statements_reached": 94,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 0.9901,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b02_binary_search",
+        "config": "taint",
+        "native": {
+          "median_seconds": 0.3607,
+          "gc": {
+            "minor_words": 48071005,
+            "promoted_words": 4285814,
+            "major_words": 6397992,
+            "minor_collections": 188,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5441213,
+            "top_heap_words": 5441213
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 5
+          },
+          "alarms": 11,
+          "statements_reached": 94,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3588,
+          "gc": {
+            "minor_words": 47983082,
+            "promoted_words": 4304971,
+            "major_words": 6462248,
+            "minor_collections": 188,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5447502,
+            "top_heap_words": 5447502
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 5
+          },
+          "alarms": 11,
+          "statements_reached": 94,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 0.9947,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b03_matrix_ops",
+        "config": "cvalue",
+        "native": {
+          "median_seconds": 0.4003,
+          "gc": {
+            "minor_words": 59605192,
+            "promoted_words": 4536527,
+            "major_words": 6723782,
+            "minor_collections": 232,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5637440,
+            "top_heap_words": 5637440
+          },
+          "assertions": {
+            "Unknown": 4,
+            "Valid": 1
+          },
+          "alarms": 29,
+          "statements_reached": 110,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.4244,
+          "gc": {
+            "minor_words": 59516685,
+            "promoted_words": 4534331,
+            "major_words": 6729943,
+            "minor_collections": 232,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5634386,
+            "top_heap_words": 5634386
+          },
+          "assertions": {
+            "Unknown": 4,
+            "Valid": 1
+          },
+          "alarms": 29,
+          "statements_reached": 110,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0602,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b03_matrix_ops",
+        "config": "taint",
+        "native": {
+          "median_seconds": 0.4103,
+          "gc": {
+            "minor_words": 60129150,
+            "promoted_words": 4566459,
+            "major_words": 6756766,
+            "minor_collections": 234,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5658604,
+            "top_heap_words": 5658604
+          },
+          "assertions": {
+            "Unknown": 4,
+            "Valid": 1
+          },
+          "alarms": 29,
+          "statements_reached": 110,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.4304,
+          "gc": {
+            "minor_words": 60303303,
+            "promoted_words": 4597697,
+            "major_words": 6799999,
+            "minor_collections": 235,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5698554,
+            "top_heap_words": 5698554
+          },
+          "assertions": {
+            "Unknown": 4,
+            "Valid": 1
+          },
+          "alarms": 29,
+          "statements_reached": 110,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.049,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b04_ring_buffer",
+        "config": "cvalue",
+        "native": {
+          "median_seconds": 0.3437,
+          "gc": {
+            "minor_words": 45449238,
+            "promoted_words": 4196373,
+            "major_words": 6283803,
+            "minor_collections": 178,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5359927,
+            "top_heap_words": 5359927
+          },
+          "assertions": {
+            "Unknown": 4,
+            "Valid": 1
+          },
+          "alarms": 14,
+          "statements_reached": 85,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3524,
+          "gc": {
+            "minor_words": 45361400,
+            "promoted_words": 4241407,
+            "major_words": 6375551,
+            "minor_collections": 178,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5399429,
+            "top_heap_words": 5399429
+          },
+          "assertions": {
+            "Unknown": 4,
+            "Valid": 1
+          },
+          "alarms": 14,
+          "statements_reached": 85,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0253,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b04_ring_buffer",
+        "config": "taint",
+        "native": {
+          "median_seconds": 0.3488,
+          "gc": {
+            "minor_words": 45711504,
+            "promoted_words": 4210799,
+            "major_words": 6297411,
+            "minor_collections": 179,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5369017,
+            "top_heap_words": 5369017
+          },
+          "assertions": {
+            "Unknown": 4,
+            "Valid": 1
+          },
+          "alarms": 14,
+          "statements_reached": 85,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3509,
+          "gc": {
+            "minor_words": 45623225,
+            "promoted_words": 4242487,
+            "major_words": 6375801,
+            "minor_collections": 179,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5388201,
+            "top_heap_words": 5388201
+          },
+          "assertions": {
+            "Unknown": 4,
+            "Valid": 1
+          },
+          "alarms": 14,
+          "statements_reached": 85,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.006,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b05_string_tokens",
+        "config": "cvalue",
+        "native": {
+          "median_seconds": 0.3924,
+          "gc": {
+            "minor_words": 59080579,
+            "promoted_words": 4526486,
+            "major_words": 6709180,
+            "minor_collections": 230,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5631286,
+            "top_heap_words": 5631286
+          },
+          "assertions": {
+            "Valid": 2,
+            "Unknown": 4
+          },
+          "alarms": 29,
+          "statements_reached": 119,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3771,
+          "gc": {
+            "minor_words": 58992712,
+            "promoted_words": 4466654,
+            "major_words": 6661749,
+            "minor_collections": 230,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5579556,
+            "top_heap_words": 5579556
+          },
+          "assertions": {
+            "Valid": 2,
+            "Unknown": 4
+          },
+          "alarms": 29,
+          "statements_reached": 119,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 0.961,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b05_string_tokens",
+        "config": "taint",
+        "native": {
+          "median_seconds": 0.3985,
+          "gc": {
+            "minor_words": 59342919,
+            "promoted_words": 4551665,
+            "major_words": 6745547,
+            "minor_collections": 231,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5647711,
+            "top_heap_words": 5647711
+          },
+          "assertions": {
+            "Valid": 2,
+            "Unknown": 4
+          },
+          "alarms": 29,
+          "statements_reached": 119,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3794,
+          "gc": {
+            "minor_words": 59517077,
+            "promoted_words": 4493853,
+            "major_words": 6652153,
+            "minor_collections": 232,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5603791,
+            "top_heap_words": 5603791
+          },
+          "assertions": {
+            "Valid": 2,
+            "Unknown": 4
+          },
+          "alarms": 29,
+          "statements_reached": 119,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 0.9521,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b06_bit_tricks",
+        "config": "cvalue",
+        "native": {
+          "median_seconds": 0.3678,
+          "gc": {
+            "minor_words": 48070858,
+            "promoted_words": 4324699,
+            "major_words": 6458319,
+            "minor_collections": 188,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5509043,
+            "top_heap_words": 5509043
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 5
+          },
+          "alarms": 11,
+          "statements_reached": 113,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3672,
+          "gc": {
+            "minor_words": 47982968,
+            "promoted_words": 4258219,
+            "major_words": 6437309,
+            "minor_collections": 188,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5444477,
+            "top_heap_words": 5444477
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 5
+          },
+          "alarms": 11,
+          "statements_reached": 113,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 0.9984,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b06_bit_tricks",
+        "config": "taint",
+        "native": {
+          "median_seconds": 0.3694,
+          "gc": {
+            "minor_words": 48594870,
+            "promoted_words": 4368945,
+            "major_words": 6502878,
+            "minor_collections": 190,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5518321,
+            "top_heap_words": 5518321
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 5
+          },
+          "alarms": 11,
+          "statements_reached": 113,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3543,
+          "gc": {
+            "minor_words": 48507254,
+            "promoted_words": 4303718,
+            "major_words": 6483094,
+            "minor_collections": 190,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5474731,
+            "top_heap_words": 5474731
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 5
+          },
+          "alarms": 11,
+          "statements_reached": 113,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 0.9591,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b07_lexer_fsm",
+        "config": "cvalue",
+        "native": {
+          "median_seconds": 0.3441,
+          "gc": {
+            "minor_words": 45711628,
+            "promoted_words": 4294024,
+            "major_words": 6444911,
+            "minor_collections": 179,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5467959,
+            "top_heap_words": 5467959
+          },
+          "assertions": {
+            "Unknown": 4,
+            "Valid": 1
+          },
+          "alarms": 12,
+          "statements_reached": 101,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3272,
+          "gc": {
+            "minor_words": 45885627,
+            "promoted_words": 4210367,
+            "major_words": 6320682,
+            "minor_collections": 180,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5385897,
+            "top_heap_words": 5385897
+          },
+          "assertions": {
+            "Unknown": 4,
+            "Valid": 1
+          },
+          "alarms": 12,
+          "statements_reached": 101,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 0.9509,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b07_lexer_fsm",
+        "config": "taint",
+        "native": {
+          "median_seconds": 0.3409,
+          "gc": {
+            "minor_words": 46235743,
+            "promoted_words": 4312297,
+            "major_words": 6420146,
+            "minor_collections": 181,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5476327,
+            "top_heap_words": 5476327
+          },
+          "assertions": {
+            "Unknown": 4,
+            "Valid": 1
+          },
+          "alarms": 12,
+          "statements_reached": 101,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3322,
+          "gc": {
+            "minor_words": 46147506,
+            "promoted_words": 4250531,
+            "major_words": 6404639,
+            "minor_collections": 181,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5414338,
+            "top_heap_words": 5414338
+          },
+          "assertions": {
+            "Unknown": 4,
+            "Valid": 1
+          },
+          "alarms": 12,
+          "statements_reached": 101,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 0.9745,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b08_fixed_point",
+        "config": "cvalue",
+        "native": {
+          "median_seconds": 0.3569,
+          "gc": {
+            "minor_words": 47284169,
+            "promoted_words": 4291951,
+            "major_words": 6473554,
+            "minor_collections": 185,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5484459,
+            "top_heap_words": 5484459
+          },
+          "assertions": {
+            "Unknown": 3,
+            "Valid": 1
+          },
+          "alarms": 14,
+          "statements_reached": 83,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3486,
+          "gc": {
+            "minor_words": 47458690,
+            "promoted_words": 4316845,
+            "major_words": 6454529,
+            "minor_collections": 186,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5505392,
+            "top_heap_words": 5505392
+          },
+          "assertions": {
+            "Unknown": 3,
+            "Valid": 1
+          },
+          "alarms": 14,
+          "statements_reached": 83,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 0.9767,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b08_fixed_point",
+        "config": "taint",
+        "native": {
+          "median_seconds": 0.3618,
+          "gc": {
+            "minor_words": 47808625,
+            "promoted_words": 4315365,
+            "major_words": 6496963,
+            "minor_collections": 187,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5492513,
+            "top_heap_words": 5492513
+          },
+          "assertions": {
+            "Unknown": 3,
+            "Valid": 1
+          },
+          "alarms": 14,
+          "statements_reached": 83,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3464,
+          "gc": {
+            "minor_words": 47983090,
+            "promoted_words": 4340449,
+            "major_words": 6479183,
+            "minor_collections": 188,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5513977,
+            "top_heap_words": 5513977
+          },
+          "assertions": {
+            "Unknown": 3,
+            "Valid": 1
+          },
+          "alarms": 14,
+          "statements_reached": 83,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 0.9574,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b09_checksums",
+        "config": "cvalue",
+        "native": {
+          "median_seconds": 0.3588,
+          "gc": {
+            "minor_words": 52265139,
+            "promoted_words": 4439254,
+            "major_words": 6611272,
+            "minor_collections": 204,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5555248,
+            "top_heap_words": 5555248
+          },
+          "assertions": {
+            "Unknown": 3,
+            "Valid": 2
+          },
+          "alarms": 1,
+          "statements_reached": 108,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3611,
+          "gc": {
+            "minor_words": 52439285,
+            "promoted_words": 4413134,
+            "major_words": 6575663,
+            "minor_collections": 205,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5526913,
+            "top_heap_words": 5526913
+          },
+          "assertions": {
+            "Unknown": 3,
+            "Valid": 2
+          },
+          "alarms": 1,
+          "statements_reached": 108,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0064,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b09_checksums",
+        "config": "taint",
+        "native": {
+          "median_seconds": 0.366,
+          "gc": {
+            "minor_words": 52527293,
+            "promoted_words": 4470448,
+            "major_words": 6642849,
+            "minor_collections": 205,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5572543,
+            "top_heap_words": 5572543
+          },
+          "assertions": {
+            "Unknown": 3,
+            "Valid": 2
+          },
+          "alarms": 1,
+          "statements_reached": 108,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3645,
+          "gc": {
+            "minor_words": 52701426,
+            "promoted_words": 4446855,
+            "major_words": 6577850,
+            "minor_collections": 206,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5548219,
+            "top_heap_words": 5548219
+          },
+          "assertions": {
+            "Unknown": 3,
+            "Valid": 2
+          },
+          "alarms": 1,
+          "statements_reached": 108,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 0.9959,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b10_stack_vm",
+        "config": "cvalue",
+        "native": {
+          "median_seconds": 0.3768,
+          "gc": {
+            "minor_words": 50430044,
+            "promoted_words": 4251773,
+            "major_words": 6409093,
+            "minor_collections": 197,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5413215,
+            "top_heap_words": 5413215
+          },
+          "assertions": {
+            "Unknown": 6,
+            "Valid": 1
+          },
+          "alarms": 35,
+          "statements_reached": 76,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3802,
+          "gc": {
+            "minor_words": 50604246,
+            "promoted_words": 4320468,
+            "major_words": 6436652,
+            "minor_collections": 198,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5460942,
+            "top_heap_words": 5460942
+          },
+          "assertions": {
+            "Unknown": 6,
+            "Valid": 1
+          },
+          "alarms": 35,
+          "statements_reached": 76,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.009,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b10_stack_vm",
+        "config": "taint",
+        "native": {
+          "median_seconds": 0.3907,
+          "gc": {
+            "minor_words": 50954495,
+            "promoted_words": 4291194,
+            "major_words": 6449280,
+            "minor_collections": 199,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5442254,
+            "top_heap_words": 5442254
+          },
+          "assertions": {
+            "Unknown": 6,
+            "Valid": 1
+          },
+          "alarms": 35,
+          "statements_reached": 76,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3844,
+          "gc": {
+            "minor_words": 51128297,
+            "promoted_words": 4347784,
+            "major_words": 6464087,
+            "minor_collections": 200,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5482333,
+            "top_heap_words": 5482333
+          },
+          "assertions": {
+            "Unknown": 6,
+            "Valid": 1
+          },
+          "alarms": 35,
+          "statements_reached": 76,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 0.9839,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b11_recursive_math",
+        "config": "cvalue",
+        "native": {
+          "median_seconds": 0.352,
+          "gc": {
+            "minor_words": 45973963,
+            "promoted_words": 4353352,
+            "major_words": 6534183,
+            "minor_collections": 180,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5518207,
+            "top_heap_words": 5518207
+          },
+          "assertions": {
+            "Valid": 5
+          },
+          "alarms": 0,
+          "statements_reached": 95,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3569,
+          "gc": {
+            "minor_words": 46148165,
+            "promoted_words": 4302998,
+            "major_words": 6440964,
+            "minor_collections": 181,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5477574,
+            "top_heap_words": 5477574
+          },
+          "assertions": {
+            "Valid": 5
+          },
+          "alarms": 0,
+          "statements_reached": 95,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0139,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b11_recursive_math",
+        "config": "taint",
+        "native": {
+          "median_seconds": 0.3523,
+          "gc": {
+            "minor_words": 46498208,
+            "promoted_words": 4367854,
+            "major_words": 6549257,
+            "minor_collections": 182,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5518469,
+            "top_heap_words": 5518469
+          },
+          "assertions": {
+            "Valid": 5
+          },
+          "alarms": 0,
+          "statements_reached": 95,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.357,
+          "gc": {
+            "minor_words": 46672372,
+            "promoted_words": 4375938,
+            "major_words": 6514417,
+            "minor_collections": 183,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5506508,
+            "top_heap_words": 5506508
+          },
+          "assertions": {
+            "Valid": 5
+          },
+          "alarms": 0,
+          "statements_reached": 95,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0133,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b12_recursive_search",
+        "config": "cvalue",
+        "native": {
+          "median_seconds": 3.2297,
+          "gc": {
+            "minor_words": 491871519,
+            "promoted_words": 14920062,
+            "major_words": 18212618,
+            "minor_collections": 1883,
+            "major_collections": 13,
+            "compactions": 0,
+            "heap_words": 9304059,
+            "top_heap_words": 9684707
+          },
+          "assertions": {
+            "Valid": 3,
+            "Unknown": 3
+          },
+          "alarms": 7,
+          "statements_reached": 132,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 3.2985,
+          "gc": {
+            "minor_words": 492571443,
+            "promoted_words": 14922590,
+            "major_words": 18254705,
+            "minor_collections": 1886,
+            "major_collections": 13,
+            "compactions": 0,
+            "heap_words": 9303320,
+            "top_heap_words": 9692138
+          },
+          "assertions": {
+            "Valid": 3,
+            "Unknown": 3
+          },
+          "alarms": 7,
+          "statements_reached": 132,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0213,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b12_recursive_search",
+        "config": "taint",
+        "native": {
+          "median_seconds": 3.5146,
+          "gc": {
+            "minor_words": 519922045,
+            "promoted_words": 15751432,
+            "major_words": 19055432,
+            "minor_collections": 1990,
+            "major_collections": 13,
+            "compactions": 0,
+            "heap_words": 9377697,
+            "top_heap_words": 9684969
+          },
+          "assertions": {
+            "Valid": 3,
+            "Unknown": 3
+          },
+          "alarms": 7,
+          "statements_reached": 132,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 3.5929,
+          "gc": {
+            "minor_words": 521784917,
+            "promoted_words": 15848854,
+            "major_words": 19120873,
+            "minor_collections": 1997,
+            "major_collections": 13,
+            "compactions": 0,
+            "heap_words": 9391302,
+            "top_heap_words": 9700763
+          },
+          "assertions": {
+            "Valid": 3,
+            "Unknown": 3
+          },
+          "alarms": 7,
+          "statements_reached": 132,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0223,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b13_quicksort",
+        "config": "cvalue",
+        "native": {
+          "median_seconds": 0.4408,
+          "gc": {
+            "minor_words": 67207212,
+            "promoted_words": 4992341,
+            "major_words": 7321882,
+            "minor_collections": 261,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 6199482,
+            "top_heap_words": 6201361
+          },
+          "assertions": {
+            "Valid": 5
+          },
+          "alarms": 0,
+          "statements_reached": 122,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.4627,
+          "gc": {
+            "minor_words": 67119236,
+            "promoted_words": 4972611,
+            "major_words": 7348519,
+            "minor_collections": 261,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 6178180,
+            "top_heap_words": 6182266
+          },
+          "assertions": {
+            "Valid": 5
+          },
+          "alarms": 0,
+          "statements_reached": 122,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0497,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b13_quicksort",
+        "config": "taint",
+        "native": {
+          "median_seconds": 0.4512,
+          "gc": {
+            "minor_words": 68255679,
+            "promoted_words": 5037695,
+            "major_words": 7367457,
+            "minor_collections": 265,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 6245586,
+            "top_heap_words": 6248003
+          },
+          "assertions": {
+            "Valid": 5
+          },
+          "alarms": 0,
+          "statements_reached": 122,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.4665,
+          "gc": {
+            "minor_words": 68430207,
+            "promoted_words": 5058434,
+            "major_words": 7392022,
+            "minor_collections": 266,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 6273811,
+            "top_heap_words": 6276881
+          },
+          "assertions": {
+            "Valid": 5
+          },
+          "alarms": 0,
+          "statements_reached": 122,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0339,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b14_taint_packet",
+        "config": "cvalue",
+        "native": {
+          "median_seconds": 0.304,
+          "gc": {
+            "minor_words": 40730792,
+            "promoted_words": 4057800,
+            "major_words": 6169636,
+            "minor_collections": 160,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5263545,
+            "top_heap_words": 5263545
+          },
+          "assertions": {
+            "Valid": 3,
+            "Unknown": 5
+          },
+          "alarms": 1,
+          "statements_reached": 65,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3149,
+          "gc": {
+            "minor_words": 40905035,
+            "promoted_words": 4154250,
+            "major_words": 6222659,
+            "minor_collections": 161,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5328400,
+            "top_heap_words": 5328400
+          },
+          "assertions": {
+            "Valid": 3,
+            "Unknown": 5
+          },
+          "alarms": 1,
+          "statements_reached": 65,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0359,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b14_taint_packet",
+        "config": "taint",
+        "native": {
+          "median_seconds": 0.3085,
+          "gc": {
+            "minor_words": 40992948,
+            "promoted_words": 4089843,
+            "major_words": 6201934,
+            "minor_collections": 161,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5276095,
+            "top_heap_words": 5276095
+          },
+          "assertions": {
+            "Valid": 5,
+            "Unknown": 3
+          },
+          "alarms": 1,
+          "statements_reached": 65,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.316,
+          "gc": {
+            "minor_words": 41167192,
+            "promoted_words": 4180698,
+            "major_words": 6250526,
+            "minor_collections": 162,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5349804,
+            "top_heap_words": 5349804
+          },
+          "assertions": {
+            "Valid": 5,
+            "Unknown": 3
+          },
+          "alarms": 1,
+          "statements_reached": 65,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0243,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b15_taint_config",
+        "config": "cvalue",
+        "native": {
+          "median_seconds": 0.3386,
+          "gc": {
+            "minor_words": 49643800,
+            "promoted_words": 4349768,
+            "major_words": 6446769,
+            "minor_collections": 194,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5476824,
+            "top_heap_words": 5476824
+          },
+          "assertions": {
+            "Unknown": 6,
+            "Valid": 3
+          },
+          "alarms": 6,
+          "statements_reached": 71,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3463,
+          "gc": {
+            "minor_words": 49555553,
+            "promoted_words": 4300211,
+            "major_words": 6443932,
+            "minor_collections": 194,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5442176,
+            "top_heap_words": 5442176
+          },
+          "assertions": {
+            "Unknown": 6,
+            "Valid": 3
+          },
+          "alarms": 6,
+          "statements_reached": 71,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0227,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b15_taint_config",
+        "config": "taint",
+        "native": {
+          "median_seconds": 0.34,
+          "gc": {
+            "minor_words": 49905299,
+            "promoted_words": 4378578,
+            "major_words": 6524226,
+            "minor_collections": 195,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5509995,
+            "top_heap_words": 5509995
+          },
+          "assertions": {
+            "Unknown": 4,
+            "Valid": 5
+          },
+          "alarms": 6,
+          "statements_reached": 71,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3492,
+          "gc": {
+            "minor_words": 50079965,
+            "promoted_words": 4333031,
+            "major_words": 6437701,
+            "minor_collections": 196,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5458848,
+            "top_heap_words": 5458848
+          },
+          "assertions": {
+            "Unknown": 4,
+            "Valid": 5
+          },
+          "alarms": 6,
+          "statements_reached": 71,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0271,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b16_taint_ledger",
+        "config": "cvalue",
+        "native": {
+          "median_seconds": 0.3491,
+          "gc": {
+            "minor_words": 47808635,
+            "promoted_words": 4263907,
+            "major_words": 6391019,
+            "minor_collections": 187,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5405794,
+            "top_heap_words": 5405794
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 9
+          },
+          "alarms": 25,
+          "statements_reached": 82,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3471,
+          "gc": {
+            "minor_words": 47982922,
+            "promoted_words": 4218782,
+            "major_words": 6309394,
+            "minor_collections": 188,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5354385,
+            "top_heap_words": 5354385
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 9
+          },
+          "alarms": 25,
+          "statements_reached": 82,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 0.9943,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b16_taint_ledger",
+        "config": "taint",
+        "native": {
+          "median_seconds": 0.3611,
+          "gc": {
+            "minor_words": 48332946,
+            "promoted_words": 4302405,
+            "major_words": 6430252,
+            "minor_collections": 189,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5422887,
+            "top_heap_words": 5422887
+          },
+          "assertions": {
+            "Valid": 4,
+            "Unknown": 6
+          },
+          "alarms": 25,
+          "statements_reached": 82,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3602,
+          "gc": {
+            "minor_words": 48507215,
+            "promoted_words": 4254488,
+            "major_words": 6340651,
+            "minor_collections": 190,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5374533,
+            "top_heap_words": 5374533
+          },
+          "assertions": {
+            "Valid": 4,
+            "Unknown": 6
+          },
+          "alarms": 25,
+          "statements_reached": 82,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 0.9975,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b17_signal_slopes",
+        "config": "cvalue",
+        "native": {
+          "median_seconds": 0.3301,
+          "gc": {
+            "minor_words": 47284513,
+            "promoted_words": 4263171,
+            "major_words": 6397801,
+            "minor_collections": 185,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5412677,
+            "top_heap_words": 5412677
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 5
+          },
+          "alarms": 38,
+          "statements_reached": 96,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3464,
+          "gc": {
+            "minor_words": 47458652,
+            "promoted_words": 4274872,
+            "major_words": 6368555,
+            "minor_collections": 186,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5420287,
+            "top_heap_words": 5420287
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 5
+          },
+          "alarms": 38,
+          "statements_reached": 96,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0494,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b17_signal_slopes",
+        "config": "taint",
+        "native": {
+          "median_seconds": 0.3439,
+          "gc": {
+            "minor_words": 47808920,
+            "promoted_words": 4306312,
+            "major_words": 6441619,
+            "minor_collections": 187,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5428945,
+            "top_heap_words": 5428945
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 5
+          },
+          "alarms": 38,
+          "statements_reached": 96,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3594,
+          "gc": {
+            "minor_words": 47982947,
+            "promoted_words": 4302063,
+            "major_words": 6429216,
+            "minor_collections": 188,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5424736,
+            "top_heap_words": 5424736
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 5
+          },
+          "alarms": 38,
+          "statements_reached": 96,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0451,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b18_bucket_averages",
+        "config": "cvalue",
+        "native": {
+          "median_seconds": 0.3319,
+          "gc": {
+            "minor_words": 46235836,
+            "promoted_words": 4243354,
+            "major_words": 6327425,
+            "minor_collections": 181,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5384721,
+            "top_heap_words": 5384721
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 5
+          },
+          "alarms": 29,
+          "statements_reached": 80,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3691,
+          "gc": {
+            "minor_words": 46147808,
+            "promoted_words": 4181810,
+            "major_words": 6308290,
+            "minor_collections": 181,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5344794,
+            "top_heap_words": 5344794
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 5
+          },
+          "alarms": 29,
+          "statements_reached": 80,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.1121,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b18_bucket_averages",
+        "config": "taint",
+        "native": {
+          "median_seconds": 0.3506,
+          "gc": {
+            "minor_words": 46497844,
+            "promoted_words": 4249007,
+            "major_words": 6373278,
+            "minor_collections": 182,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5389702,
+            "top_heap_words": 5389702
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 5
+          },
+          "alarms": 29,
+          "statements_reached": 80,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3815,
+          "gc": {
+            "minor_words": 46671941,
+            "promoted_words": 4228815,
+            "major_words": 6337935,
+            "minor_collections": 183,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5357202,
+            "top_heap_words": 5357202
+          },
+          "assertions": {
+            "Valid": 1,
+            "Unknown": 5
+          },
+          "alarms": 29,
+          "statements_reached": 80,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0881,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b19_inventory_lookup",
+        "config": "cvalue",
+        "native": {
+          "median_seconds": 0.3213,
+          "gc": {
+            "minor_words": 44925102,
+            "promoted_words": 4201209,
+            "major_words": 6341083,
+            "minor_collections": 176,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5373986,
+            "top_heap_words": 5373986
+          },
+          "assertions": {
+            "Unknown": 6,
+            "Valid": 1
+          },
+          "alarms": 10,
+          "statements_reached": 94,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3714,
+          "gc": {
+            "minor_words": 45099373,
+            "promoted_words": 4263790,
+            "major_words": 6362585,
+            "minor_collections": 177,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5418610,
+            "top_heap_words": 5418610
+          },
+          "assertions": {
+            "Unknown": 6,
+            "Valid": 1
+          },
+          "alarms": 10,
+          "statements_reached": 94,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.1559,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b19_inventory_lookup",
+        "config": "taint",
+        "native": {
+          "median_seconds": 0.3282,
+          "gc": {
+            "minor_words": 45187308,
+            "promoted_words": 4193030,
+            "major_words": 6332695,
+            "minor_collections": 177,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5350974,
+            "top_heap_words": 5350974
+          },
+          "assertions": {
+            "Unknown": 6,
+            "Valid": 1
+          },
+          "alarms": 10,
+          "statements_reached": 94,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3569,
+          "gc": {
+            "minor_words": 45361295,
+            "promoted_words": 4290992,
+            "major_words": 6387156,
+            "minor_collections": 178,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5434979,
+            "top_heap_words": 5434979
+          },
+          "assertions": {
+            "Unknown": 6,
+            "Valid": 1
+          },
+          "alarms": 10,
+          "statements_reached": 94,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0874,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b20_histogram_stats",
+        "config": "cvalue",
+        "native": {
+          "median_seconds": 0.3911,
+          "gc": {
+            "minor_words": 61178034,
+            "promoted_words": 4645009,
+            "major_words": 6926653,
+            "minor_collections": 238,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5840595,
+            "top_heap_words": 5840595
+          },
+          "assertions": {
+            "Valid": 3,
+            "Unknown": 2
+          },
+          "alarms": 9,
+          "statements_reached": 93,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.3956,
+          "gc": {
+            "minor_words": 61352164,
+            "promoted_words": 4695601,
+            "major_words": 6935212,
+            "minor_collections": 239,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5849384,
+            "top_heap_words": 5852782
+          },
+          "assertions": {
+            "Valid": 3,
+            "Unknown": 2
+          },
+          "alarms": 9,
+          "statements_reached": 93,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0115,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      },
+      {
+        "program": "b20_histogram_stats",
+        "config": "taint",
+        "native": {
+          "median_seconds": 0.4098,
+          "gc": {
+            "minor_words": 61964357,
+            "promoted_words": 4683467,
+            "major_words": 6964894,
+            "minor_collections": 241,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5851247,
+            "top_heap_words": 5853858
+          },
+          "assertions": {
+            "Valid": 3,
+            "Unknown": 2
+          },
+          "alarms": 9,
+          "statements_reached": 93,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "patched": {
+          "median_seconds": 0.416,
+          "gc": {
+            "minor_words": 62138594,
+            "promoted_words": 4731850,
+            "major_words": 6970392,
+            "minor_collections": 242,
+            "major_collections": 9,
+            "compactions": 0,
+            "heap_words": 5871477,
+            "top_heap_words": 5871477
+          },
+          "assertions": {
+            "Valid": 3,
+            "Unknown": 2
+          },
+          "alarms": 9,
+          "statements_reached": 93,
+          "soundness_misses": 0,
+          "exit": 0
+        },
+        "overhead_ratio": 1.0151,
+        "same_assertion_statuses": true,
+        "same_alarm_count": true
+      }
+    ],
+    "by_config": {
+      "cvalue": {
+        "programs": 20,
+        "median_overhead_ratio": 1.0127000000000002,
+        "geomean_overhead_ratio": 1.021440916454937,
+        "soundness_misses_native": 0,
+        "soundness_misses_patched": 0,
+        "same_assertion_statuses": 20,
+        "same_alarm_count": 20
+      },
+      "taint": {
+        "programs": 20,
+        "median_overhead_ratio": 1.0135,
+        "geomean_overhead_ratio": 1.0113507489863298,
+        "soundness_misses_native": 0,
+        "soundness_misses_patched": 0,
+        "same_assertion_statuses": 20,
+        "same_alarm_count": 20
+      }
+    }
+  },
+  "summary": {
+    "cases": 47,
+    "cases_meeting_expectation": 47,
+    "defects_fixed": [
+      "34-memexec-acsl",
+      "48-slevel-one-sided",
+      "e34-nested-hit",
+      "e48-later-write",
+      "e48-nested-else",
+      "e48-outer-loop",
+      "e48-partition-history",
+      "e48-postdom-call",
+      "e48-split-annot",
+      "e48-tainted-break",
+      "e48-tainted-continue",
+      "e48-tainted-loop"
+    ],
+    "patched_unsound_defect_cases": [],
+    "controls_changed": [],
+    "upstream_tests": 630,
+    "upstream_tests_identical": 625,
+    "upstream_tests_precision": 4,
+    "upstream_tests_soundness_fix": 1,
+    "unexpected_regressions": 0,
+    "corpus_soundness_misses_patched": 0
+  }
+}

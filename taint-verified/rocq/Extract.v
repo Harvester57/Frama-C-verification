@@ -4,6 +4,7 @@ From Stdlib Require Import ZArith.
 From Corelib Require BinNums.PosDef BinNums.NatDef.
 From TaintVerified Require Import
   TaintTypes TaintState TaintDomain TaintApi.
+From TaintVerified Require TaintEngineHooks.
 From TaintVerified Require TaintCompCertBridge.
 From TaintVerified Require NegativeWitnesses.
 
@@ -123,7 +124,21 @@ Print Assumptions TaintDomain.ts_acsl_untaint_wf.
 Print Assumptions TaintDomain.ts_acsl_taint_sound.
 Print Assumptions TaintDomain.ts_logic_assign_wf.
 Print Assumptions TaintDomain.ts_logic_assign_sound.
-(* TaintApi.v (11 theorems) *)
+(* TaintEngineHooks.v (13 theorems) *)
+Print Assumptions TaintEngineHooks.memexec_extend_bases_spec.
+Print Assumptions TaintEngineHooks.memexec_extend_bases_keeps_logic_written.
+Print Assumptions TaintEngineHooks.memexec_extend_bases_keeps_c_bases.
+Print Assumptions TaintEngineHooks.ts_filter_memexec_extended_keeps_taint.
+Print Assumptions TaintEngineHooks.mt_reuse_extended_sound.
+Print Assumptions TaintEngineHooks.ss_scope_closes_at_false_iff.
+Print Assumptions TaintEngineHooks.ts_scope_kept_if_not_closing.
+Print Assumptions TaintEngineHooks.partitions_must_merge_if_scope_closed.
+Print Assumptions TaintEngineHooks.ts_merge_partitions_wf.
+Print Assumptions TaintEngineHooks.ts_merge_partitions_sound.
+Print Assumptions TaintEngineHooks.ts_partition_merge_assign_sound.
+Print Assumptions TaintEngineHooks.ts_partition_merge_assign_strong_sound.
+Print Assumptions TaintEngineHooks.ts_slevel_postdom_fixed_is_merge.
+(* TaintApi.v (15 theorems) *)
 Print Assumptions TaintApi.api_ts_join_sound.
 Print Assumptions TaintApi.api_ts_is_included_sound.
 Print Assumptions TaintApi.api_mt_is_tainted_sound.
@@ -135,6 +150,10 @@ Print Assumptions TaintApi.api_ts_auto_taint_buf_covers.
 Print Assumptions TaintApi.api_mt_start_recursive_call_sound.
 Print Assumptions TaintApi.api_mt_finalize_recursive_call_sound.
 Print Assumptions TaintApi.api_mt_auto_taint_buf_covers.
+Print Assumptions TaintApi.api_mt_reuse_extended_sound.
+Print Assumptions TaintApi.api_memexec_extend_bases_spec.
+Print Assumptions TaintApi.api_partitions_must_merge_if_scope_closed.
+Print Assumptions TaintApi.api_ts_partition_merge_assign_sound.
 (* TaintCompCertBridge.v (25 theorems) *)
 Print Assumptions TaintCompCertBridge.clight_taint_rel_untainted_byte_agree.
 Print Assumptions TaintCompCertBridge.clight_taint_rel_untainted_temp_agree.
@@ -382,4 +401,12 @@ Extraction "taint_core_rocq.ml"
   TaintApi.api_ts_start_call_upstream
   TaintApi.api_ts_logic_assign_upstream
   TaintApi.api_ts_auto_taint_buf_upstream
+  TaintApi.api_memexec_extend_bases
+  TaintApi.api_ss_scope_closes_at
+  TaintApi.api_ts_scope_closes_at
+  TaintApi.api_mt_scope_closes_at
+  TaintApi.api_partitions_must_merge
+  TaintApi.api_ts_merge_partitions
+  TaintApi.api_ts_partition_merge_assign
+  TaintApi.api_ts_slevel_postdom_fixed
   TaintApi.api_exported_ops.
