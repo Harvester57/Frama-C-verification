@@ -21,16 +21,16 @@ Modeled upstream code:
    - `inline.ml`: `Pre` rebinding, callee `requires`, shared statics, fresh locals;
    - `contract_special_float.ml`: `-warn-special-float` behavior removal and merge.
 
-   `filter.ml`, `clone.ml`, `demote_string_literal.ml` and `inline_stmt_contracts.ml` were audited, and no defect was found in them.
+   `clone.ml` (function copies) and `filter.ml` (statement selection) are modeled in [`./rocq/CtClone.v`](./rocq/CtClone.v). `demote_string_literal.ml` and `inline_stmt_contracts.ml` were audited, and no defect was found in them.
 
 ## Verification Summary
 
 | Item | Result |
 | --- | --- |
 | Rocq gates ([`./rocq/verify.sh`](./rocq/verify.sh)) | 6/6 passed, offline, [`./rocq/rocq_report.json`](./rocq/rocq_report.json); 11/11 bug witnesses `confirmed_live` against [`./diff/diff_report.json`](./diff/diff_report.json) |
-| Proved statements | 132 (51 Theorems + 81 Lemmas), 0 `Admitted` |
-| Assumption audit (every Theorem) | 45 closed; in the CompCert bridge only, 3 depend on Stdlib.Reals and 3 on Stdlib.Reals plus the CompCert `Events` parameters; 0 unexpected axioms |
-| Rocq sources | 14 files, 3,194 lines (largest: [`./rocq/CtLower.v`](./rocq/CtLower.v), 427) |
+| Proved statements | 161 (56 Theorems + 105 Lemmas), 0 `Admitted` |
+| Assumption audit (every Theorem) | 50 closed; in the CompCert bridge only, 3 depend on Stdlib.Reals and 3 on Stdlib.Reals plus the CompCert `Events` parameters; 0 unexpected axioms |
+| Rocq sources | 16 files, 3,779 lines (largest: [`./rocq/CtLower.v`](./rocq/CtLower.v), 427) |
 | Extracted OCaml | [`./rocq/extracted/cil_transform_core_rocq.ml`](./rocq/extracted/cil_transform_core_rocq.ml) (1,781 lines) and `.mli` (558 lines); 42 `api_*` operations (32 verified + 10 `_upstream`) |
 | Differential campaign ([`./diff/run_diff.sh`](./diff/run_diff.sh)) | 5/5 parts passed, offline, [`./diff/diff_report.json`](./diff/diff_report.json); 0 unexplained mismatches |
 | Live defects | 11 confirmed, issues #243 to #253 |
@@ -38,8 +38,8 @@ Modeled upstream code:
 Main theorems:
 
 - Lowering ([`./rocq/CtLower.v`](./rocq/CtLower.v)):
-  - `low_sound`, `asg_sound`: the verified lowering of an assignment whose right-hand side mixes conditionals, calls and `&&` / `||` executes in the CIL model to the C99 value. Every branch applies the pending conversion chain, including the conversion to the conditional's type.
-  - `asgop_sound`, `postinc_sound`: compound assignment and postfix increment.
+  - `low_sound`, `asg_sound`: the verified lowering of an assignment whose right-hand side mixes conditionals, calls and `&&` / `||` executes in the CIL model to the C99 value. Every branch applies the pending conversion chain, including the conversion to the conditional's type. The trace of external calls is part of the result, so the calls run in the same left-to-right order as in the source, and only the evaluated operand of a short-circuit or a conditional is called.
+  - `asgop_sound`, `postinc_sound`: compound assignment, and postfix increment or decrement (any step `d`, including `-1`), with the old value stored before the update. Compound assignment through a side-effecting lvalue (`a[f()] += g()`) and bit-field `+=` are covered by the Part A oracle and the Part C probes.
   - `collapse_ok_sound`: a call result is stored without its temporary only when the conversion is the identity, which excludes `_Bool` against `unsigned char`.
 - Loop unfolding:
   - `unroll_sound` ([`./rocq/CtUnroll.v`](./rocq/CtUnroll.v)): `k` unrolled copies with `break` / `continue` redirected to fresh labels behave as the original loop. This covers `goto` escaping the body.
@@ -48,6 +48,13 @@ Main theorems:
     - `invariant_sound`: invariants are established at every unrolled head;
     - `copy_name_fresh`: copied names do not capture existing ones;
     - `retarget_labelled`: every `goto` keeps a target.
+- Scoped objects of the lowering ([`./rocq/CtScoped.v`](./rocq/CtScoped.v)):
+  - `vla_size_captured`: the size temporary of a VLA keeps the value of the size expression at the declaration, even when the body assigns the size variable;
+  - `compound_literal_reinit`: a compound literal in a loop holds its initializer on every exit, through `continue`, `break`, `return` and `goto` (C99 6.5.2.5p16);
+  - `stmt_expr_sound`: `x = ({ items; e })` is lowered to the items followed by `x = e`, including `goto` between the items.
+- In [`./rocq/CtClone.v`](./rocq/CtClone.v):
+  - `clone_sound`: a function body copied with an injective renaming of its variables runs in lockstep with the original (same outcome and trace, related memories);
+  - `filter_sound`: dropping the stores to unobserved variables, when the kept code reads only observed ones, keeps the outcome, the trace and every observed variable.
 - `dispatch_sound` ([`./rocq/CtSwitch.v`](./rocq/CtSwitch.v)): `-simplify-cfg` dispatch follows C99 6.8.4.2, so `default` is taken only when no `case` matches.
 - `oneret_sound` ([`./rocq/CtOneret.v`](./rocq/CtOneret.v)): rewriting every `return e` into a store and a `goto` to a single return yields the original result, converted to the return type.
 - In [`./rocq/CtMerge.v`](./rocq/CtMerge.v):
@@ -118,10 +125,12 @@ Oracle rule: live Frama-C must equal the `_upstream` models, the verified models
 | [`./rocq/CtSpecialFloat.v`](./rocq/CtSpecialFloat.v) | Special-float contract rewriting |
 | [`./rocq/CtOneret.v`](./rocq/CtOneret.v) | Single-return transformation |
 | [`./rocq/CtMerge.v`](./rocq/CtMerge.v) | Multi-file linking, alpha-renamed statics, `rmtmps` closure |
+| [`./rocq/CtScoped.v`](./rocq/CtScoped.v) | VLA size capture, compound-literal re-initialization, statement expressions |
+| [`./rocq/CtClone.v`](./rocq/CtClone.v) | Function cloning (`clone.ml`), statement filtering (`filter.ml`) |
 | [`./rocq/CtApi.v`](./rocq/CtApi.v) | 42 flat extractable operations |
 | [`./rocq/CilTransformCompCertBridge.v`](./rocq/CilTransformCompCertBridge.v) | Bridge to CompCert `Integers`, `Values`, `Ctypes`, `Cop`, `Clight`, `ClightBigstep` |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | `WITNESS` catalogue, `refute_buggy_*` / `fixed_*_satisfies_spec` pairs |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for all 51 Theorems, extraction |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for all 56 Theorems, extraction |
 | [`./diff/`](./diff/) | Offline differential campaign (Parts A to E), live reproducers in [`./diff/live/`](./diff/live/) |
 | [`./tests/test_cil_transform_verified.py`](./tests/test_cil_transform_verified.py) | Host QA suite |
 | [`./TCB_AUDIT.md`](./TCB_AUDIT.md) | Trusted computing base and modeling caveats |

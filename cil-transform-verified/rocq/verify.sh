@@ -25,6 +25,8 @@ ROCQ_FILES=(
   CtSpecialFloat.v
   CtOneret.v
   CtMerge.v
+  CtScoped.v
+  CtClone.v
   CtApi.v
   NegativeWitnesses.v
   CilTransformCompCertBridge.v
@@ -324,6 +326,8 @@ FILE_MAX_CLASS = {
     "CtSpecialFloat": "closed",
     "CtOneret": "closed",
     "CtMerge": "closed",
+    "CtScoped": "closed",
+    "CtClone": "closed",
     "CtApi": "closed",
     "NegativeWitnesses": "closed",
     "CilTransformCompCertBridge": "reals_compcert",

@@ -4,7 +4,7 @@ From Stdlib Require Import ZArith.
 From Corelib Require BinNums.PosDef BinNums.NatDef BinNums.IntDef.
 From CilTransformVerified Require
   CtTypes CtLang CtLower CtUnroll CtUnrollAnnot CtSwitch CtInline CtSpecialFloat CtOneret CtMerge
-  CtApi NegativeWitnesses CilTransformCompCertBridge.
+  CtScoped CtClone CtApi NegativeWitnesses CilTransformCompCertBridge.
 
 (** ========================================================================= *)
 (** Axiom audit: one directive per Theorem of every CilTransform_core file.   *)
@@ -62,6 +62,11 @@ Print Assumptions CilTransformCompCertBridge.bridge_cond_tresult_cast.
 Print Assumptions CilTransformCompCertBridge.bridge_bool_cast_conv.
 Print Assumptions CilTransformCompCertBridge.bridge_bool_store_2.
 Print Assumptions CilTransformCompCertBridge.bridge_unroll_once.
+Print Assumptions CtScoped.vla_size_captured.
+Print Assumptions CtScoped.compound_literal_reinit.
+Print Assumptions CtScoped.stmt_expr_sound.
+Print Assumptions CtClone.clone_sound.
+Print Assumptions CtClone.filter_sound.
 (* AUDIT_END *)
 
 Extraction Language OCaml.

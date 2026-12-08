@@ -41,6 +41,7 @@ Scope: [`./rocq/`](./rocq/) (Rocq development, extraction) and [`./diff/`](./dif
   - Type, contract and inline-function merging are not modeled. The multi-file probes of Part C exercise type and prototype merging live (struct layouts, enums, typedefs, prototypes); cross-TU contract merging was audited only.
   - Frama-C rejects an initialized definition in one unit combined with a tentative definition in another ("has different initializer"). `resolve_sep` and `gcc -fcommon` accept that combination, so the Part D linking generator excludes it. This is a design difference, not a defect.
   - `rmtmps_sound` is about the closure that the converged keep-set computation reports.
+- `CtScoped` models the hidden objects of the lowering as temporaries written where `cabs2cil` emits them: the VLA size (`__lengthof_`), the compound-literal local and the result of a statement expression. Allocation of the VLA (`__fc_vla_alloc`) and the storage of the literal are not modeled, and their lifetime is the scope of the temporary. `CtClone` models `clone.ml` as an injective renaming of variables (global functions keep their names), and `filter.ml` for one selection criterion: dropping the stores to unobserved variables. Other selections are the responsibility of the plug-in that computes them.
 - Verified models are deliberately more conservative than upstream where a defect is involved:
   - the conversion to the conditional's type is always emitted;
   - `_Bool` collapses are refused;

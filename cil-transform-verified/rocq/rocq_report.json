@@ -13,10 +13,10 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 8.092,
+  "build_time_seconds": 8.24,
   "cil_transform_build_warning_count": 1,
   "admitted_count": 0,
-  "section_scoped_declarations": 17,
+  "section_scoped_declarations": 24,
   "zero_custom_axioms": true,
   "zero_compcert_parameters_core": true,
   "zero_obj_magic": true,
@@ -39,8 +39,8 @@
   "exported_operations_count": 42,
   "verified_operations_count": 32,
   "upstream_operations_count": 10,
-  "assumptions_checked": 51,
-  "closed_under_global_context_count": 45,
+  "assumptions_checked": 56,
+  "closed_under_global_context_count": 50,
   "stdlib_reals_only_count": 3,
   "stdlib_reals_and_compcert_count": 3,
   "allowed_stdlib_reals_axioms": [
@@ -65,6 +65,8 @@
     "CtSpecialFloat.v": "closed",
     "CtOneret.v": "closed",
     "CtMerge.v": "closed",
+    "CtScoped.v": "closed",
+    "CtClone.v": "closed",
     "CtApi.v": "closed",
     "NegativeWitnesses.v": "closed",
     "CilTransformCompCertBridge.v": "reals_compcert"
@@ -112,6 +114,16 @@
     },
     "NegativeWitnesses.v": {
       "closed": 25,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "CtScoped.v": {
+      "closed": 3,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "CtClone.v": {
+      "closed": 2,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -166,7 +178,12 @@
     "NegativeWitnesses.fixed_special_float_negated_requires_satisfies_spec",
     "NegativeWitnesses.refute_buggy_special_float_negated_requires",
     "NegativeWitnesses.fixed_special_float_merge_assigns_satisfies_spec",
-    "NegativeWitnesses.refute_buggy_special_float_merge_assigns"
+    "NegativeWitnesses.refute_buggy_special_float_merge_assigns",
+    "CtScoped.vla_size_captured",
+    "CtScoped.compound_literal_reinit",
+    "CtScoped.stmt_expr_sound",
+    "CtClone.clone_sound",
+    "CtClone.filter_sound"
   ],
   "stdlib_reals_only_theorems": [
     "CilTransformCompCertBridge.bridge_cond_tresult_cast",
@@ -178,9 +195,9 @@
     "CilTransformCompCertBridge.bridge_and_right",
     "CilTransformCompCertBridge.bridge_unroll_once"
   ],
-  "theorem_count": 51,
-  "lemma_count": 81,
-  "total_proved_statements": 132,
+  "theorem_count": 56,
+  "lemma_count": 105,
+  "total_proved_statements": 161,
   "theorems_by_file": {
     "CtTypes.v": 0,
     "CtLang.v": 0,
@@ -192,6 +209,8 @@
     "CtSpecialFloat.v": 1,
     "CtOneret.v": 1,
     "CtMerge.v": 3,
+    "CtScoped.v": 3,
+    "CtClone.v": 2,
     "CtApi.v": 0,
     "NegativeWitnesses.v": 25,
     "CilTransformCompCertBridge.v": 6,
@@ -208,12 +227,14 @@
     "CtSpecialFloat.v": 2,
     "CtOneret.v": 13,
     "CtMerge.v": 13,
+    "CtScoped.v": 9,
+    "CtClone.v": 15,
     "CtApi.v": 0,
     "NegativeWitnesses.v": 2,
     "CilTransformCompCertBridge.v": 0,
     "Extract.v": 0
   },
-  "rocq_loc_total": 3194,
+  "rocq_loc_total": 3779,
   "rocq_loc_by_file": {
     "CtTypes.v": 223,
     "CtLang.v": 250,
@@ -225,10 +246,12 @@
     "CtSpecialFloat.v": 117,
     "CtOneret.v": 285,
     "CtMerge.v": 254,
+    "CtScoped.v": 260,
+    "CtClone.v": 320,
     "CtApi.v": 130,
     "NegativeWitnesses.v": 259,
     "CilTransformCompCertBridge.v": 128,
-    "Extract.v": 253
+    "Extract.v": 258
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,

@@ -24,10 +24,12 @@ All modules under [`../cil-transform-verified/rocq/`](../cil-transform-verified/
 8. `CtSpecialFloat.v`: special-float contract rewriting.
 9. `CtOneret.v`: single-return transformation (`oneret_sound`).
 10. `CtMerge.v`: multi-file linking with alpha-renamed statics and tentative definitions (`merge_sound`), `rmtmps` closure (`rmtmps_sound`).
-11. `CtApi.v`: flat extractable operations (`api_*` verified, `api_*_upstream` faithful).
-12. `NegativeWitnesses.v`: `WITNESS` catalogue with `refute_buggy_*` / `fixed_*_satisfies_spec` pairs.
-13. `CilTransformCompCertBridge.v`: `ClightBigstep.exec_stmt` bridge (short-circuit lowering, conversion of a conditional, `_Bool` stores, unrolling of a loop body without `break` / `continue`).
-14. `Extract.v`: `Print Assumptions` of every Theorem and extraction to `extracted/cil_transform_core_rocq.{ml,mli}`.
+11. `CtScoped.v`: VLA size capture (`vla_size_captured`), compound-literal re-initialization in loops (`compound_literal_reinit`), statement expressions (`stmt_expr_sound`).
+12. `CtClone.v`: `clone.ml` copies under an injective renaming (`clone_sound`), `filter.ml` removal of unobserved stores (`filter_sound`).
+13. `CtApi.v`: flat extractable operations (`api_*` verified, `api_*_upstream` faithful).
+14. `NegativeWitnesses.v`: `WITNESS` catalogue with `refute_buggy_*` / `fixed_*_satisfies_spec` pairs.
+15. `CilTransformCompCertBridge.v`: `ClightBigstep.exec_stmt` bridge (short-circuit lowering, conversion of a conditional, `_Bool` stores, unrolling of a loop body without `break` / `continue`).
+16. `Extract.v`: `Print Assumptions` of every Theorem and extraction to `extracted/cil_transform_core_rocq.{ml,mli}`.
 
 ## 3. Live Defects
 
