@@ -144,9 +144,7 @@ def var_ml(vid: int, t: str, glob: bool, formal: bool, addrof: bool = False) -> 
     b = "true" if glob else "false"
     f = "true" if formal else "false"
     a = "true" if addrof else "false"
-    return (
-        f"{{ vid = {zml(vid)}; vtype = {t}; vglob = {b}; vformal = {f}; vtemp = false; vaddrof = {a} }}"
-    )
+    return f"{{ vid = {zml(vid)}; vtype = {t}; vglob = {b}; vformal = {f}; vtemp = false; vaddrof = {a} }}"
 
 
 PARAMS = [
@@ -232,9 +230,7 @@ class Gen:
         fpool = SAFE_FLOAT_CONSTS if self.safe else FLOAT_CONSTS
         if t == "double":
             x = r.choice(fpool)
-            return E(
-                f"{float.hex(x)}", f"(EFConst64 (api_f64_of_bits {zml(f64_bits(x))}))", t, True
-            )
+            return E(f"{float.hex(x)}", f"(EFConst64 (api_f64_of_bits {zml(f64_bits(x))}))", t, True)
         if t == "float":
             x = f32_round(r.choice(fpool))
             return E(
@@ -354,9 +350,7 @@ class Gen:
                     return self.const(want)
             e = self.lval_read(depth, want)
             return e
-        op = r.choice(
-            ["arith", "arith", "arith", "div", "shift", "bit", "cmp", "neg", "cast", "cast", "f2i"]
-        )
+        op = r.choice(["arith", "arith", "arith", "div", "shift", "bit", "cmp", "neg", "cast", "cast", "f2i"])
         if self.safe and op == "neg":
             op = "cmp"
         if op == "arith":
@@ -446,8 +440,7 @@ class Gen:
 FLAG_SETS = {
     "default": ("", "api_flags_default"),
     "warn": (
-        "-warn-unsigned-overflow -warn-signed-downcast -warn-unsigned-downcast "
-        "-warn-right-shift-negative",
+        "-warn-unsigned-overflow -warn-signed-downcast -warn-unsigned-downcast -warn-right-shift-negative",
         "flags_warn",
     ),
     "trivial": (
@@ -469,7 +462,13 @@ F_INPUTS = [0.0, 0.5, -3.25, 2.0, 100.25, 1.0]
 F_EXTREME = [1e10, 2147483520.0, -2147483904.0, 1e20, 3e9]
 # Small positive inputs: most statements are UB-free on them, so the
 # no-false-alarm check covers whole runs, not only prefixes.
-SAFE_INPUTS = {"int": [1, 2, 3], "uint": [1, 2, 3], "ll": [1, 2, 3], "ull": [1, 2, 3], "float": [0.5, 1.0, 2.0]}
+SAFE_INPUTS: dict[str, list[float]] = {
+    "int": [1, 2, 3],
+    "uint": [1, 2, 3],
+    "ll": [1, 2, 3],
+    "ull": [1, 2, 3],
+    "float": [0.5, 1.0, 2.0],
+}
 
 
 @dataclass

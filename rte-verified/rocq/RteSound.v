@@ -1208,3 +1208,12 @@ Theorem rte_expr_sound : forall fl en m e, mem_ok m -> wf_exp e -> vars_ok en m 
   all_hold q_verified fl en m (rte_expr q_verified fl e) ->
   forall k, eval fl en m e = Ub k -> ub_enabled fl k = false.
 Proof. exact rte_exp_sound. Qed.
+
+(** Reads of an lvalue: the guards of [RteGen.rte_lval] (the children and
+    the read node, e.g. the [\valid_read] of a zero-length array access,
+    issue #195) rule out every enabled undefined behavior of the read. *)
+Theorem rte_lval_read_sound : forall fl en m lv, mem_ok m -> wf_exp (ELval lv) ->
+  vars_ok en m (vars_exp (ELval lv)) ->
+  all_hold q_verified fl en m (rte_lval q_verified fl lv) ->
+  forall k, eval fl en m (ELval lv) = Ub k -> ub_enabled fl k = false.
+Proof. intros fl en m lv; exact (rte_exp_sound fl en m (ELval lv)). Qed.

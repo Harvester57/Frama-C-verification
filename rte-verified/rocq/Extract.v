@@ -42,6 +42,7 @@ Print Assumptions RteSound.rte_exp_sound.
 Print Assumptions RteSound.rte_lval_sound.
 Print Assumptions RteSound.rte_exp_sound_all.
 Print Assumptions RteSound.rte_expr_sound.
+Print Assumptions RteSound.rte_lval_read_sound.
 Print Assumptions RteSoundStmt.rte_instr_sound.
 Print Assumptions RteSoundStmt.annotate_sound.
 Print Assumptions RteSoundStmt.annotate_land_ok.

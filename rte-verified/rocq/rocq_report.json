@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 35.243,
+  "build_time_seconds": 35.571,
   "rte_build_warning_count": 1,
   "admitted_count": 0,
   "section_scoped_declarations": 7,
@@ -39,9 +39,9 @@
   "exported_operations_count": 45,
   "verified_operations_count": 35,
   "upstream_operations_count": 10,
-  "assumptions_checked": 73,
+  "assumptions_checked": 74,
   "closed_under_global_context_count": 19,
-  "stdlib_reals_only_count": 50,
+  "stdlib_reals_only_count": 51,
   "stdlib_reals_and_compcert_count": 4,
   "allowed_stdlib_reals_axioms": [
     "ClassicalDedekindReals.sig_forall_dec",
@@ -112,7 +112,7 @@
     },
     "RteSound.v": {
       "closed": 0,
-      "reals": 9,
+      "reals": 10,
       "reals_compcert": 0
     },
     "RteSoundStmt.v": {
@@ -169,6 +169,7 @@
     "RteSound.rte_lval_sound",
     "RteSound.rte_exp_sound_all",
     "RteSound.rte_expr_sound",
+    "RteSound.rte_lval_read_sound",
     "RteSoundStmt.rte_instr_sound",
     "RteSoundStmt.annotate_sound",
     "RteSoundStmt.annotate_land_ok",
@@ -200,9 +201,9 @@
     "RteCompCertBridge.bridge_unguarded_f2i_stuck",
     "RteCompCertBridge.bridge_guarded_f2i_runs"
   ],
-  "theorem_count": 73,
+  "theorem_count": 74,
   "lemma_count": 192,
-  "total_proved_statements": 265,
+  "total_proved_statements": 266,
   "theorems_by_file": {
     "RteTypes.v": 0,
     "RteFloat.v": 10,
@@ -212,7 +213,7 @@
     "RteStmt.v": 0,
     "RteApi.v": 0,
     "RteSoundBase.v": 3,
-    "RteSound.v": 9,
+    "RteSound.v": 10,
     "RteSoundStmt.v": 4,
     "RteMono.v": 5,
     "RteCompCertBridge.v": 21,
@@ -235,7 +236,7 @@
     "NegativeWitnesses.v": 5,
     "Extract.v": 0
   },
-  "rocq_loc_total": 6023,
+  "rocq_loc_total": 6036,
   "rocq_loc_by_file": {
     "RteTypes.v": 522,
     "RteFloat.v": 243,
@@ -245,12 +246,12 @@
     "RteStmt.v": 182,
     "RteApi.v": 90,
     "RteSoundBase.v": 678,
-    "RteSound.v": 1210,
+    "RteSound.v": 1219,
     "RteSoundStmt.v": 319,
     "RteMono.v": 396,
     "RteCompCertBridge.v": 318,
-    "NegativeWitnesses.v": 177,
-    "Extract.v": 285
+    "NegativeWitnesses.v": 180,
+    "Extract.v": 286
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
@@ -284,7 +285,7 @@
       "id": "bug_f2i_typedef_dst",
       "stem": "f2i_typedef_dst",
       "classification": "bug",
-      "upstream_lines": "src/plugins/rte/rte.ml:357-359,src/plugins/rte/visit.ml:341-343",
+      "upstream_lines": "plugins/rte/src/rte.ml:357-359,plugins/rte/src/visit.ml:341-343",
       "diff_report_id": "bug_f2i_typedef_dst",
       "live_status": "confirmed_live",
       "refutations": [
@@ -299,7 +300,7 @@
       "id": "bug_f2i_enum_dst",
       "stem": "f2i_enum_dst",
       "classification": "bug",
-      "upstream_lines": "src/plugins/rte/visit.ml:318-343,src/plugins/rte/rte.ml:359",
+      "upstream_lines": "plugins/rte/src/visit.ml:318-343,plugins/rte/src/rte.ml:359",
       "diff_report_id": "bug_f2i_enum_dst",
       "live_status": "confirmed_live",
       "refutations": [
@@ -314,7 +315,7 @@
       "id": "bug_f2i_real_arith_pred",
       "stem": "f2i_real_arith_pred",
       "classification": "bug",
-      "upstream_lines": "src/kernel_services/ast_data/alarms.ml:591-606",
+      "upstream_lines": "src/kernel/services/ast_data/alarms.ml:591-606",
       "diff_report_id": "bug_f2i_real_arith_pred",
       "live_status": "confirmed_live",
       "refutations": [
@@ -329,7 +330,7 @@
       "id": "bug_zero_length_var_unguarded",
       "stem": "zero_length_var_unguarded",
       "classification": "bug",
-      "upstream_lines": "src/plugins/rte/rte.ml:24-53",
+      "upstream_lines": "plugins/rte/src/rte.ml:24-53",
       "diff_report_id": "bug_zero_length_var_unguarded",
       "live_status": "confirmed_live",
       "refutations": [
@@ -344,7 +345,7 @@
       "id": "bug_shift_trivial_false_invalid",
       "stem": "shift_trivial_false_invalid",
       "classification": "bug",
-      "upstream_lines": "src/plugins/rte/rte.ml:309-314",
+      "upstream_lines": "plugins/rte/src/rte.ml:309-314",
       "diff_report_id": "bug_shift_trivial_false_invalid",
       "live_status": "confirmed_live",
       "refutations": [
@@ -359,7 +360,7 @@
       "id": "bug_shift_trivial_zoverflow_crash",
       "stem": "shift_trivial_zoverflow_crash",
       "classification": "bug",
-      "upstream_lines": "src/plugins/rte/rte.ml:309-314,src/libraries/stdlib/z.ml:43",
+      "upstream_lines": "plugins/rte/src/rte.ml:309-314,src/lib/zarith/z.ml:43",
       "diff_report_id": "bug_shift_trivial_zoverflow_crash",
       "live_status": "confirmed_live",
       "refutations": [

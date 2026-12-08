@@ -151,7 +151,7 @@ def parse_san(text: str, stmt_lines: list[int], main_ok: bool) -> tuple[int, str
 
 def partc(corpus: Path, live: Path, san: Path, model: Path, out: Path) -> int:
     meta = json.loads((corpus / "partc_meta.json").read_text())
-    stmts: dict[tuple[str, int], dict[str, object]] = {}
+    stmts: dict[tuple[str, int], dict[str, Any]] = {}
     runs: dict[tuple[str, int], dict[str, object]] = {}
     for line in model.read_text().splitlines():
         if not line.strip():
@@ -183,9 +183,9 @@ def partc(corpus: Path, live: Path, san: Path, model: Path, out: Path) -> int:
             n_stmt += 1
             d = stmts[(name, k)]
             lv = per.get(k, Counter())
-            up = Counter(c for c, _ in d["u"])  # type: ignore[union-attr]
-            ve = Counter(c for c, _ in d["v"])  # type: ignore[union-attr]
-            upi = Counter(c for c, i in d["u"] if i)  # type: ignore[union-attr]
+            up = Counter(c for c, _ in d["u"])
+            ve = Counter(c for c, _ in d["v"])
+            upi = Counter(c for c, i in d["u"] if i)
             n_alarm += sum(lv.values())
             if lv == up:
                 live_vs_up += 1
@@ -195,7 +195,14 @@ def partc(corpus: Path, live: Path, san: Path, model: Path, out: Path) -> int:
                 live_vs_ver += 1
             if inv.get(k, Counter()) != upi:
                 inv_mismatch += 1
-                mism.append({"prog": name, "stmt": k, "live_invalid": sorted(inv.get(k, Counter()).elements()), "upstream_invalid": sorted(upi.elements())})
+                mism.append(
+                    {
+                        "prog": name,
+                        "stmt": k,
+                        "live_invalid": sorted(inv.get(k, Counter()).elements()),
+                        "upstream_invalid": sorted(upi.elements()),
+                    }
+                )
         for j in range(int(p["runs"])):
             n_runs += 1
             r = runs[(name, j)]
@@ -228,7 +235,9 @@ def partc(corpus: Path, live: Path, san: Path, model: Path, out: Path) -> int:
                 elif cls == "bounds":
                     sub_bounds += 1
                 else:
-                    mism.append({"prog": name, "run": j, "san_stmt": sk, "san": cls, "model_ub": mkind, "model_ubk": mk})
+                    mism.append(
+                        {"prog": name, "run": j, "san_stmt": sk, "san": cls, "model_ub": mkind, "model_ubk": mk}
+                    )
             else:
                 if vf < 0:
                     exact_ok += 1
@@ -238,7 +247,7 @@ def partc(corpus: Path, live: Path, san: Path, model: Path, out: Path) -> int:
                     model_agree += 1
                 else:
                     mism.append({"prog": name, "run": j, "san_stmt": -1, "model_ub": mkind, "model_ubk": mk})
-            stmts_checked += (sk if sk >= 0 else len(p["stmt_lines"]))
+            stmts_checked += sk if sk >= 0 else len(p["stmt_lines"])
     res.update(
         {
             "statements": n_stmt,
@@ -290,8 +299,15 @@ CODE_NAMES = {v: k for k, v in ALARM_CODES.items()}
 
 def run_cmd(cmd: list[str], cwd: Path | None = None, timeout: int = 300) -> tuple[int, str]:
     try:
-        proc = subprocess.run(cmd, cwd=str(cwd) if cwd else None, stdout=subprocess.PIPE,
-                              stderr=subprocess.STDOUT, text=True, timeout=timeout, errors="replace")
+        proc = subprocess.run(
+            cmd,
+            cwd=str(cwd) if cwd else None,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            timeout=timeout,
+            errors="replace",
+        )
         return proc.returncode, proc.stdout
     except subprocess.TimeoutExpired:
         return 124, "timeout"
@@ -300,6 +316,7 @@ def run_cmd(cmd: list[str], cwd: Path | None = None, timeout: int = 300) -> tupl
 # ---------------------------------------------------------------------------
 # Part A: oracle facts
 # ---------------------------------------------------------------------------
+
 
 def part_a(oracle: Path) -> dict[str, Any]:
     counts = {"ARITH": 0, "F2I": 0, "F2I32": 0, "FADD32": 0, "FADD64": 0, "FACT": 0}
@@ -327,6 +344,7 @@ def part_a(oracle: Path) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 # Part B: live reproducers and controls
 # ---------------------------------------------------------------------------
+
 
 def headers(src: Path) -> dict[str, list[str]]:
     out: dict[str, list[str]] = {}
@@ -360,9 +378,22 @@ def check_wp(expect: str, out: str) -> bool:
 
 def sanitize_run(src: Path, work: Path) -> str:
     binp = work / "san_bin"
-    rc, log = run_cmd(["gcc", "-std=c99", "-O0", "-g", "-ffp-contract=off",
-                       "-fsanitize=address,undefined,float-cast-overflow", "-fno-sanitize-recover=all",
-                       str(src), "-o", str(binp), "-lm"], timeout=120)
+    rc, log = run_cmd(
+        [
+            "gcc",
+            "-std=c99",
+            "-O0",
+            "-g",
+            "-ffp-contract=off",
+            "-fsanitize=address,undefined,float-cast-overflow",
+            "-fno-sanitize-recover=all",
+            str(src),
+            "-o",
+            str(binp),
+            "-lm",
+        ],
+        timeout=120,
+    )
     if rc != 0:
         return "build_failed"
     rc, log = run_cmd([str(binp)], timeout=60)
@@ -423,16 +454,17 @@ def part_b(live_dir: Path, build: Path, jobs: int) -> tuple[dict[str, Any], dict
             "reproduced_live": bool(rb) and all(r["expectations_hold"] and r["sanitizer_agrees"] for r in rb),
             "controls_ok": bool(rc_) and all(r["expectations_hold"] and r["sanitizer_agrees"] for r in rc_),
         }
-    passed = (all(v["reproduced_live"] and v["controls_ok"] for v in live.values())
-              and set(live) == set(ISSUES))
+    passed = all(v["reproduced_live"] and v["controls_ok"] for v in live.values()) and set(live) == set(ISSUES)
     part = {
         "part": "B_live_reproducers",
         "reproducers": sum(1 for r in results if r["role"] == "bug"),
-        "reproducers_confirmed": sum(1 for r in results if r["role"] == "bug"
-                                     and r["expectations_hold"] and r["sanitizer_agrees"]),
+        "reproducers_confirmed": sum(
+            1 for r in results if r["role"] == "bug" and r["expectations_hold"] and r["sanitizer_agrees"]
+        ),
         "controls": sum(1 for r in results if r["role"] == "ctrl"),
-        "controls_ok": sum(1 for r in results if r["role"] == "ctrl"
-                           and r["expectations_hold"] and r["sanitizer_agrees"]),
+        "controls_ok": sum(
+            1 for r in results if r["role"] == "ctrl" and r["expectations_hold"] and r["sanitizer_agrees"]
+        ),
         "cases": results,
         "passed": passed,
     }
@@ -442,6 +474,7 @@ def part_b(live_dir: Path, build: Path, jobs: int) -> tuple[dict[str, Any], dict
 # ---------------------------------------------------------------------------
 # Part D: live RteGen.Visit probe against the extracted model
 # ---------------------------------------------------------------------------
+
 
 def part_d(probe_d: Path, probe_e: Path) -> dict[str, Any]:
     live = json.loads(probe_d.read_text(encoding="utf-8")) if probe_d.exists() else {"cases": []}
@@ -461,44 +494,73 @@ def part_d(probe_d: Path, probe_e: Path) -> dict[str, Any]:
             agrees = live_crash == mc["upstream_crash"] and not (live_ms - up_ms)
         else:
             agrees = live_ms == up_ms
-        rows.append({
-            "case": lc["case"],
-            "live_alarms": sorted(f"{n}{'(invalid)' if i else ''}" for n, i in live_ms.elements()),
-            "model_upstream_alarms": sorted(f"{n}{'(invalid)' if i else ''}" for n, i in up_ms.elements()),
-            "model_verified_alarms": sorted(f"{n}{'(invalid)' if i else ''}" for n, i in ver_ms.elements()),
-            "live_crash": lc["crash"],
-            "model_upstream_crash": mc["upstream_crash"],
-            "model_verified_crash": mc["verified_crash"],
-            "verified_differs": ver_ms != up_ms or mc["verified_crash"] != mc["upstream_crash"],
-            "f2i_predicates": lc.get("f2i_predicates", []),
-            "agrees": agrees,
-        })
+        rows.append(
+            {
+                "case": lc["case"],
+                "live_alarms": sorted(f"{n}{'(invalid)' if i else ''}" for n, i in live_ms.elements()),
+                "model_upstream_alarms": sorted(f"{n}{'(invalid)' if i else ''}" for n, i in up_ms.elements()),
+                "model_verified_alarms": sorted(f"{n}{'(invalid)' if i else ''}" for n, i in ver_ms.elements()),
+                "live_crash": lc["crash"],
+                "model_upstream_crash": mc["upstream_crash"],
+                "model_verified_crash": mc["verified_crash"],
+                "verified_differs": ver_ms != up_ms or mc["verified_crash"] != mc["upstream_crash"],
+                "f2i_predicates": lc.get("f2i_predicates", []),
+                "agrees": agrees,
+            }
+        )
     by = {r["case"]: r for r in rows}
 
     def names(case: str) -> list[str]:
         return by.get(case, {}).get("live_alarms", [])
 
     sigs = [
-        ("bug_f2i_typedef_dst", "no float_to_int alarm on (myint)d",
-         "float_to_int" not in names("pc_f2i_typedef"), "float_to_int" in names("pc_f2i_int")),
-        ("bug_f2i_enum_dst", "no float_to_int alarm on (enum E)d",
-         "float_to_int" not in names("pc_f2i_enum"), "float_to_int" in names("pc_f2i_uint")),
-        ("bug_f2i_real_arith_pred", "Alarms.create_predicate keeps a + 64.0f as an exact real term",
-         any("a + 64.0f < 2147483648" in p for p in by.get("pc_f2i_real", {}).get("f2i_predicates", [])), True),
-        ("bug_zero_length_var_unguarded", "zero-length array of a variable: no mem_access, no upper bound",
-         names("pc_zero_len") == ["index_bound"], "mem_access" in names("pc_zero_len_ptr")),
-        ("bug_shift_trivial_false_invalid", "INT_MAX << 0 tagged invalid",
-         "signed_overflow(invalid)" in names("pc_shift_max"), names("pc_shift_ok") == []),
-        ("bug_shift_trivial_zoverflow_crash", "Z.Overflow raised by RteGen.Visit on 1LL << (2^63 - 1)",
-         (by.get("pc_shift_huge", {}).get("live_crash") or "") == "Z.Overflow",
-         by.get("pc_shift_large", {}).get("live_crash") is None),
+        (
+            "bug_f2i_typedef_dst",
+            "no float_to_int alarm on (myint)d",
+            "float_to_int" not in names("pc_f2i_typedef"),
+            "float_to_int" in names("pc_f2i_int"),
+        ),
+        (
+            "bug_f2i_enum_dst",
+            "no float_to_int alarm on (enum E)d",
+            "float_to_int" not in names("pc_f2i_enum"),
+            "float_to_int" in names("pc_f2i_uint"),
+        ),
+        (
+            "bug_f2i_real_arith_pred",
+            "Alarms.create_predicate keeps a + 64.0f as an exact real term",
+            any("a + 64.0f < 2147483648" in p for p in by.get("pc_f2i_real", {}).get("f2i_predicates", [])),
+            True,
+        ),
+        (
+            "bug_zero_length_var_unguarded",
+            "zero-length array of a variable: no mem_access, no upper bound",
+            names("pc_zero_len") == ["index_bound"],
+            "mem_access" in names("pc_zero_len_ptr"),
+        ),
+        (
+            "bug_shift_trivial_false_invalid",
+            "INT_MAX << 0 tagged invalid",
+            "signed_overflow(invalid)" in names("pc_shift_max"),
+            names("pc_shift_ok") == [],
+        ),
+        (
+            "bug_shift_trivial_zoverflow_crash",
+            "Z.Overflow raised by RteGen.Visit on 1LL << (2^63 - 1)",
+            (by.get("pc_shift_huge", {}).get("live_crash") or "") == "Z.Overflow",
+            by.get("pc_shift_large", {}).get("live_crash") is None,
+        ),
     ]
     structural = [{"defect": d, "signature": s, "present": a, "control_condition": c} for d, s, a, c in sigs]
     bug_cases = {"pc_f2i_typedef", "pc_f2i_enum", "pc_f2i_real", "pc_zero_len", "pc_shift_max", "pc_shift_huge"}
     differs = sorted(r["case"] for r in rows if r.get("verified_differs"))
-    passed = (len(rows) == len(mcases) and len(rows) >= 15 and all(r["agrees"] for r in rows)
-              and all(x["present"] and x["control_condition"] for x in structural)
-              and bug_cases - {"pc_f2i_real"} <= set(differs))
+    passed = (
+        len(rows) == len(mcases)
+        and len(rows) >= 15
+        and all(r["agrees"] for r in rows)
+        and all(x["present"] and x["control_condition"] for x in structural)
+        and bug_cases - {"pc_f2i_real"} <= set(differs)
+    )
     return {
         "part": "D_live_rtegen_probe",
         "cases": len(rows),
@@ -515,14 +577,19 @@ def part_d(probe_d: Path, probe_e: Path) -> dict[str, Any]:
 # Part E: extracted harness
 # ---------------------------------------------------------------------------
 
+
 def part_e(probe_e: Path) -> dict[str, Any]:
     data = json.loads(probe_e.read_text(encoding="utf-8")) if probe_e.exists() else {}
     data = {k: v for k, v in data.items() if k != "probe_cases"}
     mutants = data.get("mutants", [])
-    passed = (bool(data) and not data.get("failures")
-              and data.get("ops_exercised") == data.get("ops_declared")
-              and data.get("oracle_records_checked", 0) >= 500
-              and len(mutants) >= 4 and all(m.get("caught") for m in mutants))
+    passed = (
+        bool(data)
+        and not data.get("failures")
+        and data.get("ops_exercised") == data.get("ops_declared")
+        and data.get("oracle_records_checked", 0) >= 500
+        and len(mutants) >= 4
+        and all(m.get("caught") for m in mutants)
+    )
     return dict(part="E_extracted_differential", passed=passed, **data)
 
 
@@ -530,22 +597,29 @@ def part_e(probe_e: Path) -> dict[str, Any]:
 # main
 # ---------------------------------------------------------------------------
 
+
 def run(args: argparse.Namespace) -> int:
     build = Path(args.build)
     rc_v, version = run_cmd(["frama-c", "-version"], timeout=60)
     a = part_a(Path(args.oracle))
     print(f"[diff-A] {a['lines']} oracle lines, {a['facts_true']}/{a['facts_total']} facts")
     b, live = part_b(Path(args.live_dir), build, args.jobs)
-    print(f"[diff-B] {b['reproducers_confirmed']}/{b['reproducers']} reproducers, "
-          f"{b['controls_ok']}/{b['controls']} controls")
+    print(
+        f"[diff-B] {b['reproducers_confirmed']}/{b['reproducers']} reproducers, "
+        f"{b['controls_ok']}/{b['controls']} controls"
+    )
     c = json.loads(Path(args.partc).read_text(encoding="utf-8"))
     c = dict(part="C_seeded_programs", seed=args.seed, **c)
-    print(f"[diff-C] {c['statements']} statements, live==upstream model {c['live_vs_upstream_model_agree']}, "
-          f"{c['runs']} runs ({c['ub_free_runs_without_failing_guard']} UB-free), "
-          f"{len(c['verified_unsound'])} unsound, {len(c['false_alarms'])} false alarms")
+    print(
+        f"[diff-C] {c['statements']} statements, live==upstream model {c['live_vs_upstream_model_agree']}, "
+        f"{c['runs']} runs ({c['ub_free_runs_without_failing_guard']} UB-free), "
+        f"{len(c['verified_unsound'])} unsound, {len(c['false_alarms'])} false alarms"
+    )
     d = part_d(Path(args.probe_d), Path(args.probe_e))
-    print(f"[diff-D] {d['cases_agree']}/{d['cases']} live probe cases agree with the upstream model, "
-          f"{d['structural_ok']}/{len(d['structural_signatures'])} signatures")
+    print(
+        f"[diff-D] {d['cases_agree']}/{d['cases']} live probe cases agree with the upstream model, "
+        f"{d['structural_ok']}/{len(d['structural_signatures'])} signatures"
+    )
     e = part_e(Path(args.probe_e))
     print(f"[diff-E] {e.get('checks', 0)} checks, {len(e.get('failures', []))} failures")
     parts = {"A": a, "B": b, "C": c, "D": d, "E": e}

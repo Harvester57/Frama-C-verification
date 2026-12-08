@@ -7,17 +7,20 @@
     - [fixed_<stem>_satisfies_spec]: the verified model ([q_verified])
       satisfies it.
     The general theorems behind the fixed side are
-    [RteSound.rte_exp_sound] (soundness), [RteMono.invalid_implies_false]
-    (alarms tagged invalid are false) and [RteGen.rte_verified_no_crash].
+    [RteSound.rte_exp_sound] and [RteSound.rte_lval_read_sound]
+    (soundness), [RteMono.invalid_implies_false] (a left-shift overflow
+    alarm tagged invalid by the verified generator is false; the other
+    generators' invalid tags are not covered by a general theorem) and
+    [RteGen.rte_verified_no_crash].
 
     Catalogue (one line per defect; parsed by verify.sh gate 6):
 
-    WITNESS stem=f2i_typedef_dst class=bug lines=src/plugins/rte/rte.ml:357-359,src/plugins/rte/visit.ml:341-343 diff=bug_f2i_typedef_dst
-    WITNESS stem=f2i_enum_dst class=bug lines=src/plugins/rte/visit.ml:318-343,src/plugins/rte/rte.ml:359 diff=bug_f2i_enum_dst
-    WITNESS stem=f2i_real_arith_pred class=bug lines=src/kernel_services/ast_data/alarms.ml:591-606 diff=bug_f2i_real_arith_pred
-    WITNESS stem=zero_length_var_unguarded class=bug lines=src/plugins/rte/rte.ml:24-53 diff=bug_zero_length_var_unguarded
-    WITNESS stem=shift_trivial_false_invalid class=bug lines=src/plugins/rte/rte.ml:309-314 diff=bug_shift_trivial_false_invalid
-    WITNESS stem=shift_trivial_zoverflow_crash class=bug lines=src/plugins/rte/rte.ml:309-314,src/libraries/stdlib/z.ml:43 diff=bug_shift_trivial_zoverflow_crash
+    WITNESS stem=f2i_typedef_dst class=bug lines=plugins/rte/src/rte.ml:357-359,plugins/rte/src/visit.ml:341-343 diff=bug_f2i_typedef_dst
+    WITNESS stem=f2i_enum_dst class=bug lines=plugins/rte/src/visit.ml:318-343,plugins/rte/src/rte.ml:359 diff=bug_f2i_enum_dst
+    WITNESS stem=f2i_real_arith_pred class=bug lines=src/kernel/services/ast_data/alarms.ml:591-606 diff=bug_f2i_real_arith_pred
+    WITNESS stem=zero_length_var_unguarded class=bug lines=plugins/rte/src/rte.ml:24-53 diff=bug_zero_length_var_unguarded
+    WITNESS stem=shift_trivial_false_invalid class=bug lines=plugins/rte/src/rte.ml:309-314 diff=bug_shift_trivial_false_invalid
+    WITNESS stem=shift_trivial_zoverflow_crash class=bug lines=plugins/rte/src/rte.ml:309-314,src/lib/zarith/z.ml:43 diff=bug_shift_trivial_zoverflow_crash
 
     Zero custom axioms, zero admitted proofs. *)
 
