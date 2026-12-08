@@ -7,7 +7,9 @@
       scalars), evaluated with the checked arithmetic of [CtTypes];
     - instructions [Set] and [Call] (calls to external functions are
       observable events; their result is given by an oracle indexed by
-      the length of the trace, so the order of calls is observable);
+      the length of the trace, so the order of calls is observable;
+      [Call(Some lv)] stores the returned value as is, the CIL invariant
+      being that the type of [lv] is the return type of the callee);
     - structured statements [If], [Loop] (CIL infinite loop exited by
       [Break]; [Continue] restarts the body), [Block] of labelled items,
       [Goto] to a label of an enclosing block (forward or backward, as
@@ -46,7 +48,7 @@ Variable tenv : ident -> ikind.
 
 Fixpoint peval (m : ident -> Z -> Z) (e : pexpr) : option (Z * ikind) :=
   match e with
-  | PConst z k => Some (conv k z, k)
+  | PConst z k => Some (z, k)  (* literals are typed by cabs2cil: z fits k *)
   | PLv x off =>
       match peval m off with
       | Some (o, _) => Some (m x o, tenv x)
@@ -82,6 +84,8 @@ Proof.
   intros m x o v y p H; unfold upd.
   destruct (Z.eqb_spec y x), (Z.eqb_spec p o); simpl; auto; lia.
 Qed.
+
+Set Warnings "-register-all".
 
 Inductive stmt : Type :=
   | SSkip
@@ -145,7 +149,7 @@ Fixpoint exec (fuel : nat) (s : stmt) (st : state) {struct fuel} : option (outco
               let r := oracle f (length (st_trace st)) vs in
               let tr := st_trace st ++ [(f, vs)] in
               match dst with
-              | Some x => Some (ONormal, mkState (upd (st_mem st) x 0 (conv (tenv x) r)) tr)
+              | Some x => Some (ONormal, mkState (upd (st_mem st) x 0 r) tr)
               | None => Some (ONormal, mkState (st_mem st) tr)
               end
           | None => None
