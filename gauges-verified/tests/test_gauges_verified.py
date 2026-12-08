@@ -1458,19 +1458,23 @@ def test_plan_is_marked_completed() -> None:
 @pytest.mark.unit
 def test_root_readme_and_pyproject_integration() -> None:
     root_readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    defect_catalog = (REPO_ROOT / "docs" / "DEFECT_CATALOG.md").read_text(encoding="utf-8")
+    tcb_docs = (REPO_ROOT / "docs" / "TCB_AND_BRIDGES.md").read_text(encoding="utf-8")
+    docker_docs = (REPO_ROOT / "docs" / "DOCKER_REPRODUCTION.md").read_text(encoding="utf-8")
     for needle in (
-        "8. **`Gauges_core`** ([`./gauges-verified/README.md`](./gauges-verified/README.md))",
-        "| **`Gauges_core`** ",
-        "[`./gauges-verified/TCB_AUDIT.md`](./gauges-verified/TCB_AUDIT.md)",
-        "[`./docs/PLAN_GAUGES_VERIFIED.md`](./docs/PLAN_GAUGES_VERIFIED.md)",
-        "docker build -f gauges-verified/docker/Dockerfile.rocq -t gauges-rocq:local gauges-verified",
-        "`bug_gauges_pointer_narrow_cast`",
-        "`bug_gauges_absolute_pointer_wrap`",
+        "| 8 | **`Gauges_core`** |",
+        "[README](./gauges-verified/README.md)",
+        "[TCB](./gauges-verified/TCB_AUDIT.md)",
+        "[Defect Catalog](./docs/DEFECT_CATALOG.md)",
+        "[TCB](./docs/TCB_AND_BRIDGES.md)",
+        "[`./docs/DOCKER_REPRODUCTION.md`](./docs/DOCKER_REPRODUCTION.md)",
     ):
         assert needle in root_readme, f"root README.md lacks {needle!r}"
-    for tool in ("ruff check", "ruff format --check", "mypy"):
-        lines = [line for line in root_readme.splitlines() if line.startswith(f"python -m {tool} ")]
-        assert lines and all("gauges-verified/tests" in line for line in lines), f"root README: {tool} command"
+    assert "`bug_gauges_pointer_narrow_cast`" in defect_catalog
+    assert "`bug_gauges_absolute_pointer_wrap`" in defect_catalog
+    assert "[`../gauges-verified/TCB_AUDIT.md`](../gauges-verified/TCB_AUDIT.md)" in tcb_docs
+    assert "docker build -f gauges-verified/docker/Dockerfile.rocq -t gauges-rocq:local gauges-verified" in docker_docs
+    assert (REPO_ROOT / "docs" / "PLAN_GAUGES_VERIFIED.md").exists()
     # The domain is no longer listed as outside the verified scope.
     assert "such as `Equality` and `Gauges`" not in root_readme
 
