@@ -1,0 +1,433 @@
+{
+  "tool": "frama-c -wp (CfgCalculus, CfgWP, LogicCompiler, Filtering, WpTac, Tac*)",
+  "framac_version": "35.0~~dev (Bromine)",
+  "framac_source_commit": "438c6df4c2, VERSION 35~dev",
+  "image": "framac-dropin-src:local",
+  "network": "none",
+  "seed": 42,
+  "status": "passed",
+  "parts_passed": 5,
+  "parts": {
+    "A": {
+      "passed": true,
+      "description": "C99 oracle (c99_wp_oracle.c) gcc/clang x -O0/-O2 byte-identical, gcc ASan+UBSan clean",
+      "oracle_lines": 2666
+    },
+    "B": {
+      "passed": true,
+      "description": "live Frama-C WP reproducers and controls (diff/live/manifest.json), C99 exec witnesses",
+      "defects": 12
+    },
+    "C": {
+      "passed": true,
+      "description": "seeded C programs: gcc ASan+UBSan ground truth vs extracted vc_at vs live WP",
+      "programs": 40,
+      "inputs_per_program": 909,
+      "true_contracts": 14,
+      "false_contracts": 26,
+      "model_matches_c": 40,
+      "sanitizers_clean": 40,
+      "live_ran": 40,
+      "live_proved": 13,
+      "soundness_disagreements": 0,
+      "live_incomplete": 1
+    },
+    "D": {
+      "description": "in-process probe of live Frama-C WP (Qed folding, WpTac CNF/DNF)",
+      "passed": true,
+      "qed_div_cases": 250,
+      "qed_div_folded": 250,
+      "qed_div_disagreements": [],
+      "wptac_cnf": {
+        "formulas": 3000,
+        "assignments_each": 16,
+        "cnf_mismatches": 1817,
+        "dnf_mismatches": 759,
+        "xor_cnf_mismatches": 4,
+        "xor_dnf_mismatches": 0
+      },
+      "xor_cnf_defect_reproduced_in_process": true
+    },
+    "E": {
+      "passed": true,
+      "description": "extracted Wp_vc_core_rocq harness: oracle replay, witnesses, sweeps, mutants",
+      "oracle_lines": 2666,
+      "oracle_disagreements": 0,
+      "witnesses": {
+        "bug_filter_branch_condition": true,
+        "bug_tac_overflow_lower": true,
+        "bug_tac_congruence_div": true,
+        "bug_tac_compute_if_split": true,
+        "bug_tac_split_xor": true,
+        "bug_tac_cnf_xor": true,
+        "bug_tac_separated_empty": true,
+        "bug_tac_lemma_circular": true,
+        "bug_guarded_assigns_havoc": true,
+        "bug_indirect_call_dead_exit": true,
+        "bug_switch_case_int64_crash": true,
+        "bug_rec_logic_label_permutation": true
+      },
+      "sweep_checks": 92816,
+      "sweeps": {
+        "clean_var": {
+          "checks": 3200,
+          "refuted": 0
+        },
+        "filter_var": {
+          "checks": 3200,
+          "refuted": 0
+        },
+        "filter_var_upstream": {
+          "checks": 3200,
+          "refuted": 9
+        },
+        "letify": {
+          "checks": 16,
+          "refuted": 0
+        },
+        "simp": {
+          "checks": 3200,
+          "refuted": 0
+        },
+        "split_branch": {
+          "checks": 3200,
+          "refuted": 0
+        },
+        "split_goal": {
+          "checks": 3200,
+          "refuted": 0
+        },
+        "tac_clear": {
+          "checks": 3200,
+          "refuted": 0
+        },
+        "tac_compute_ite": {
+          "checks": 3200,
+          "refuted": 0
+        },
+        "tac_compute_ite_upstream": {
+          "checks": 3200,
+          "refuted": 243
+        },
+        "tac_congruence": {
+          "checks": 3200,
+          "refuted": 0
+        },
+        "tac_congruence_upstream": {
+          "checks": 3200,
+          "refuted": 138
+        },
+        "tac_cut": {
+          "checks": 3200,
+          "refuted": 0
+        },
+        "tac_filter_var": {
+          "checks": 3200,
+          "refuted": 0
+        },
+        "tac_filter_var_upstream": {
+          "checks": 3200,
+          "refuted": 17
+        },
+        "tac_lemma": {
+          "checks": 3200,
+          "refuted": 0
+        },
+        "tac_modmask": {
+          "checks": 3200,
+          "refuted": 0
+        },
+        "tac_nf_xor": {
+          "checks": 3200,
+          "refuted": 0
+        },
+        "tac_nf_xor_upstream": {
+          "checks": 3200,
+          "refuted": 679
+        },
+        "tac_overflow": {
+          "checks": 3200,
+          "refuted": 0
+        },
+        "tac_overflow_upstream": {
+          "checks": 3200,
+          "refuted": 94
+        },
+        "tac_range": {
+          "checks": 3200,
+          "refuted": 0
+        },
+        "tac_rewrite": {
+          "checks": 3200,
+          "refuted": 0
+        },
+        "tac_separated": {
+          "checks": 3200,
+          "refuted": 0
+        },
+        "tac_separated_upstream": {
+          "checks": 3200,
+          "refuted": 39
+        },
+        "tac_shift_left": {
+          "checks": 3200,
+          "refuted": 0
+        },
+        "tac_shift_right": {
+          "checks": 3200,
+          "refuted": 0
+        },
+        "tac_split": {
+          "checks": 3200,
+          "refuted": 0
+        },
+        "tac_split_upstream": {
+          "checks": 3200,
+          "refuted": 340
+        },
+        "tac_split_xor": {
+          "checks": 3200,
+          "refuted": 0
+        }
+      },
+      "mutants": {
+        "split_drop_subgoal": true,
+        "nf_xor_drop_subgoal": true,
+        "overflow_drop_subgoal": true,
+        "congruence_drop_subgoal": true,
+        "floor_division": true,
+        "truncated_wrap": true,
+        "upstream_case_values": true
+      },
+      "mutants_caught": 7,
+      "mutants_total": 7,
+      "failures": []
+    }
+  },
+  "live_defects": [
+    {
+      "id": "bug_guarded_assigns_havoc",
+      "github_issue": 219,
+      "reproducers": [
+        ".: frama-c -wp -wp-prover qed,alt-ergo,z3,cvc5 -wp-timeout 10 bug_guarded_assigns_havoc_asm.c",
+        ".: frama-c -wp -wp-prover qed,alt-ergo,z3,cvc5 -wp-timeout 10 bug_guarded_assigns_havoc_loop.c"
+      ],
+      "controls": [
+        ".: frama-c -wp -wp-prover qed,alt-ergo,z3,cvc5 -wp-timeout 10 ctl_guarded_assigns_havoc_asm.c",
+        ".: frama-c -wp -wp-prover qed,alt-ergo,z3,cvc5 -wp-timeout 10 ctl_guarded_assigns_havoc_loop.c"
+      ],
+      "exec_witnesses": [
+        "exec_guarded_assigns_havoc_loop.c",
+        "exec_guarded_assigns_havoc_asm.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_indirect_call_dead_exit",
+      "github_issue": 220,
+      "reproducers": [
+        ".: frama-c -wp -wp-prover qed,alt-ergo,z3,cvc5 -wp-timeout 10 bug_indirect_call_dead_exit.c -then -report"
+      ],
+      "controls": [
+        ".: frama-c -wp -wp-prover qed,alt-ergo,z3,cvc5 -wp-timeout 10 ctl_indirect_call_dead_exit.c -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_indirect_call_dead_exit.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_switch_case_int64_crash",
+      "github_issue": 221,
+      "reproducers": [
+        ".: frama-c -wp -wp-prover qed,alt-ergo,z3,cvc5 -wp-timeout 10 bug_switch_case_int64_crash.c"
+      ],
+      "controls": [
+        ".: frama-c -wp -wp-prover qed,alt-ergo,z3,cvc5 -wp-timeout 10 ctl_switch_case_int64_crash.c"
+      ],
+      "exec_witnesses": [],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_filter_branch_condition",
+      "github_issue": 227,
+      "reproducers": [
+        ".: frama-c -wp -wp-fct f -wp-prover tip,alt-ergo -wp-timeout 10 -wp-script dry -wp-strategy Filt bug_filter_branch_condition.c"
+      ],
+      "controls": [
+        ".: frama-c -wp -wp-fct f -wp-prover tip,alt-ergo -wp-timeout 10 -wp-script dry -wp-strategy Filt ctl_filter_branch_condition.c"
+      ],
+      "exec_witnesses": [
+        "exec_filter_branch_condition.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_rec_logic_label_permutation",
+      "github_issue": 228,
+      "reproducers": [
+        ".: frama-c -wp -wp-prover alt-ergo,z3 -wp-timeout 10 bug_rec_logic_label_permutation.c"
+      ],
+      "controls": [
+        ".: frama-c -wp -wp-prover alt-ergo,z3 -wp-timeout 10 ctl_rec_logic_label_permutation.c"
+      ],
+      "exec_witnesses": [],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_tac_overflow_lower",
+      "github_issue": 229,
+      "reproducers": [
+        "tactics/tac_overflow_lower: frama-c -wp ov_s8.c -wp-prover script,alt-ergo -wp-session s_lemma -wp-timeout 5",
+        "tactics/tac_overflow_lower: frama-c -wp ov_u8.c -wp-prover script,alt-ergo -wp-session s_lemma -wp-timeout 5",
+        "tactics/tac_overflow_lower: frama-c -wp ovc.c -wp-prover script,alt-ergo -wp-session s -wp-timeout 5"
+      ],
+      "controls": [
+        "tactics/tac_overflow_lower: frama-c -wp ov_s8.c -wp-prover alt-ergo,z3,cvc5 -wp-timeout 5",
+        "tactics/tac_overflow_lower: frama-c -wp ovc.c -wp-prover alt-ergo,z3,cvc5 -wp-timeout 5"
+      ],
+      "exec_witnesses": [
+        "tactics/tac_overflow_lower/ovc.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_tac_congruence_div",
+      "github_issue": 230,
+      "reproducers": [
+        "tactics/tac_congruence_div: frama-c -wp l_dd.c -wp-prover script,alt-ergo -wp-session r_l_dd -wp-timeout 5",
+        "tactics/tac_congruence_div: frama-c -wp l_dy.c -wp-prover script,alt-ergo -wp-session r_l_dy -wp-timeout 5",
+        "tactics/tac_congruence_div: frama-c -wp l_dyl.c -wp-prover script,alt-ergo -wp-session r_l_dyl -wp-timeout 5",
+        "tactics/tac_congruence_div: frama-c -wp l_q1.c -wp-auto wp:congruence -wp-prover alt-ergo -wp-timeout 3",
+        "tactics/tac_congruence_div: frama-c -wp l_yd.c -wp-prover script,alt-ergo -wp-session r_l_yd -wp-timeout 5"
+      ],
+      "controls": [
+        "tactics/tac_congruence_div: frama-c -wp l_dy.c -wp-prover alt-ergo,z3,cvc5 -wp-timeout 5",
+        "tactics/tac_congruence_div: frama-c -wp l_q1.c -wp-prover alt-ergo,z3,cvc5 -wp-timeout 5"
+      ],
+      "exec_witnesses": [],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_tac_compute_if_split",
+      "github_issue": 231,
+      "reproducers": [
+        "tactics/tac_compute_if_split: frama-c -wp b1.c -wp-prover script,alt-ergo -wp-session s -wp-timeout 5"
+      ],
+      "controls": [
+        "tactics/tac_compute_if_split: frama-c -wp b1.c -wp-prover alt-ergo,z3,cvc5 -wp-timeout 5"
+      ],
+      "exec_witnesses": [],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_tac_split_xor",
+      "github_issue": 232,
+      "reproducers": [
+        "tactics/tac_split_xor: frama-c -wp x1.c -wp-prover script,alt-ergo -wp-session s -wp-timeout 5"
+      ],
+      "controls": [
+        "tactics/tac_split_xor: frama-c -wp x1.c -wp-prover alt-ergo,z3,cvc5 -wp-timeout 5"
+      ],
+      "exec_witnesses": [],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_tac_cnf_xor",
+      "github_issue": 233,
+      "reproducers": [
+        "tactics/tac_cnf_xor: frama-c -wp nf1.c -wp-prover script,alt-ergo -wp-session s -wp-timeout 5"
+      ],
+      "controls": [
+        "tactics/tac_cnf_xor: frama-c -wp nf1.c -wp-prover alt-ergo,z3,cvc5 -wp-timeout 5"
+      ],
+      "exec_witnesses": [],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_tac_separated_empty",
+      "github_issue": 234,
+      "reproducers": [
+        "tactics/tac_separated_empty: frama-c -wp sep1.c -wp-prover script,alt-ergo -wp-session s -wp-timeout 5"
+      ],
+      "controls": [
+        "tactics/tac_separated_empty: frama-c -wp sep1.c -wp-prover alt-ergo,z3,cvc5 -wp-timeout 5"
+      ],
+      "exec_witnesses": [],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_tac_lemma_circular",
+      "github_issue": 235,
+      "reproducers": [
+        "tactics/tac_lemma_circular: frama-c -wp lm.c -wp-prover script,alt-ergo -wp-session s -wp-timeout 5"
+      ],
+      "controls": [
+        "tactics/tac_lemma_circular: frama-c -wp lm.c -wp-prover alt-ergo,z3,cvc5 -wp-timeout 5"
+      ],
+      "exec_witnesses": [],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    }
+  ],
+  "summary": {
+    "live_defects": 12,
+    "live_defects_reproduced": 12,
+    "github_issues": [
+      219,
+      220,
+      221,
+      227,
+      228,
+      229,
+      230,
+      231,
+      232,
+      233,
+      234,
+      235
+    ],
+    "oracle_lines": 2666,
+    "seeded_programs": 40,
+    "seeded_runs": 36360,
+    "seeded_soundness_disagreements": 0,
+    "live_probe_cases": 250,
+    "extracted_checks": 92816,
+    "mutants_caught": 7
+  }
+}

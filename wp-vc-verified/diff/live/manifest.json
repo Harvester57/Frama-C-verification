@@ -1,0 +1,191 @@
+{
+  "comment": "Part B: live Frama-C reproducers and controls for every confirmed WpVc_core defect. Each run is executed in a scratch copy of diff/live; 'checks' are evaluated on the combined stdout/stderr of that run. Check kinds: all_proved, not_all_proved, contains, absent, exit_nonzero.",
+  "wp_common": ["-wp-cache", "none"],
+  "defects": [
+    {
+      "id": "bug_guarded_assigns_havoc",
+      "github_issue": 219,
+      "reproducers": [
+        {"cwd": ".", "cmd": ["frama-c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "10", "bug_guarded_assigns_havoc_loop.c"],
+         "checks": [{"kind": "all_proved"}]},
+        {"cwd": ".", "cmd": ["frama-c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "10", "bug_guarded_assigns_havoc_asm.c"],
+         "checks": [{"kind": "all_proved"}]}
+      ],
+      "controls": [
+        {"cwd": ".", "cmd": ["frama-c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "10", "ctl_guarded_assigns_havoc_loop.c"],
+         "checks": [{"kind": "not_all_proved"}]},
+        {"cwd": ".", "cmd": ["frama-c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "10", "ctl_guarded_assigns_havoc_asm.c"],
+         "checks": [{"kind": "not_all_proved"}]}
+      ],
+      "exec": [
+        {"file": "exec_guarded_assigns_havoc_loop.c", "checks": [{"kind": "exit_nonzero"}, {"kind": "contains", "text": "c=0 y=1"}]},
+        {"file": "exec_guarded_assigns_havoc_asm.c", "checks": [{"kind": "exit_nonzero"}, {"kind": "contains", "text": "c=0 y=1"}]}
+      ]
+    },
+    {
+      "id": "bug_indirect_call_dead_exit",
+      "github_issue": 220,
+      "reproducers": [
+        {"cwd": ".", "cmd": ["frama-c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "10", "bug_indirect_call_dead_exit.c", "-then", "-report"],
+         "checks": [{"kind": "contains", "text": "[  Valid  ] Exit-condition 'never'"}]}
+      ],
+      "controls": [
+        {"cwd": ".", "cmd": ["frama-c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "10", "ctl_indirect_call_dead_exit.c", "-then", "-report"],
+         "checks": [{"kind": "absent", "text": "[  Valid  ] Exit-condition 'never'"}]}
+      ],
+      "exec": [
+        {"file": "exec_indirect_call_dead_exit.c", "checks": [{"kind": "exit_nonzero"}, {"kind": "contains", "text": "process exiting from inside f (in_f=1)"}]}
+      ]
+    },
+    {
+      "id": "bug_switch_case_int64_crash",
+      "github_issue": 221,
+      "reproducers": [
+        {"cwd": ".", "cmd": ["frama-c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "10", "bug_switch_case_int64_crash.c"],
+         "checks": [{"kind": "contains", "text": "Unexpected error (Z.Overflow)"}]}
+      ],
+      "controls": [
+        {"cwd": ".", "cmd": ["frama-c", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "10", "ctl_switch_case_int64_crash.c"],
+         "checks": [{"kind": "all_proved"}, {"kind": "absent", "text": "Unexpected error"}]}
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_filter_branch_condition",
+      "github_issue": 227,
+      "reproducers": [
+        {"cwd": ".", "cmd": ["frama-c", "-wp", "-wp-fct", "f", "-wp-prover", "tip,alt-ergo", "-wp-timeout", "10", "-wp-script", "dry", "-wp-strategy", "Filt", "bug_filter_branch_condition.c"],
+         "checks": [{"kind": "all_proved"}]}
+      ],
+      "controls": [
+        {"cwd": ".", "cmd": ["frama-c", "-wp", "-wp-fct", "f", "-wp-prover", "tip,alt-ergo", "-wp-timeout", "10", "-wp-script", "dry", "-wp-strategy", "Filt", "ctl_filter_branch_condition.c"],
+         "checks": [{"kind": "not_all_proved"}]}
+      ],
+      "exec": [
+        {"file": "exec_filter_branch_condition.c", "checks": [{"kind": "exit_nonzero"}, {"kind": "contains", "text": "Assertion `r >= 0' failed"}]}
+      ]
+    },
+    {
+      "id": "bug_rec_logic_label_permutation",
+      "github_issue": 228,
+      "reproducers": [
+        {"cwd": ".", "cmd": ["frama-c", "-wp", "-wp-prover", "alt-ergo,z3", "-wp-timeout", "10", "bug_rec_logic_label_permutation.c"],
+         "checks": [{"kind": "contains", "text": "expects 3 arguments but is applied to 2"}, {"kind": "not_all_proved"}]}
+      ],
+      "controls": [
+        {"cwd": ".", "cmd": ["frama-c", "-wp", "-wp-prover", "alt-ergo,z3", "-wp-timeout", "10", "ctl_rec_logic_label_permutation.c"],
+         "checks": [{"kind": "all_proved"}, {"kind": "absent", "text": "Why3 Error"}]}
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_tac_overflow_lower",
+      "github_issue": 229,
+      "reproducers": [
+        {"cwd": "tactics/tac_overflow_lower", "cmd": ["frama-c", "-wp", "ov_s8.c", "-wp-prover", "script,alt-ergo", "-wp-session", "s_lemma", "-wp-timeout", "5"],
+         "checks": [{"kind": "all_proved"}, {"kind": "contains", "text": "Script:"}]},
+        {"cwd": "tactics/tac_overflow_lower", "cmd": ["frama-c", "-wp", "ov_u8.c", "-wp-prover", "script,alt-ergo", "-wp-session", "s_lemma", "-wp-timeout", "5"],
+         "checks": [{"kind": "all_proved"}, {"kind": "contains", "text": "Script:"}]},
+        {"cwd": "tactics/tac_overflow_lower", "cmd": ["frama-c", "-wp", "ovc.c", "-wp-prover", "script,alt-ergo", "-wp-session", "s", "-wp-timeout", "5"],
+         "checks": [{"kind": "all_proved"}, {"kind": "contains", "text": "Script:"}]}
+      ],
+      "controls": [
+        {"cwd": "tactics/tac_overflow_lower", "cmd": ["frama-c", "-wp", "ov_s8.c", "-wp-prover", "alt-ergo,z3,cvc5", "-wp-timeout", "5"],
+         "checks": [{"kind": "not_all_proved"}]},
+        {"cwd": "tactics/tac_overflow_lower", "cmd": ["frama-c", "-wp", "ovc.c", "-wp-prover", "alt-ergo,z3,cvc5", "-wp-timeout", "5"],
+         "checks": [{"kind": "not_all_proved"}]}
+      ],
+      "exec": [
+        {"file": "tactics/tac_overflow_lower/ovc.c", "defines": ["RUN"], "checks": [{"kind": "contains", "text": "f(-129)=127 post(<-128)=0"}]}
+      ]
+    },
+    {
+      "id": "bug_tac_congruence_div",
+      "github_issue": 230,
+      "reproducers": [
+        {"cwd": "tactics/tac_congruence_div", "cmd": ["frama-c", "-wp", "l_dy.c", "-wp-prover", "script,alt-ergo", "-wp-session", "r_l_dy", "-wp-timeout", "5"],
+         "checks": [{"kind": "all_proved"}, {"kind": "contains", "text": "Script:"}]},
+        {"cwd": "tactics/tac_congruence_div", "cmd": ["frama-c", "-wp", "l_dyl.c", "-wp-prover", "script,alt-ergo", "-wp-session", "r_l_dyl", "-wp-timeout", "5"],
+         "checks": [{"kind": "all_proved"}, {"kind": "contains", "text": "Script:"}]},
+        {"cwd": "tactics/tac_congruence_div", "cmd": ["frama-c", "-wp", "l_dd.c", "-wp-prover", "script,alt-ergo", "-wp-session", "r_l_dd", "-wp-timeout", "5"],
+         "checks": [{"kind": "all_proved"}, {"kind": "contains", "text": "Script:"}]},
+        {"cwd": "tactics/tac_congruence_div", "cmd": ["frama-c", "-wp", "l_yd.c", "-wp-prover", "script,alt-ergo", "-wp-session", "r_l_yd", "-wp-timeout", "5"],
+         "checks": [{"kind": "all_proved"}, {"kind": "contains", "text": "Script:"}]},
+        {"cwd": "tactics/tac_congruence_div", "cmd": ["frama-c", "-wp", "l_q1.c", "-wp-auto", "wp:congruence", "-wp-prover", "alt-ergo", "-wp-timeout", "3"],
+         "checks": [{"kind": "all_proved"}]}
+      ],
+      "controls": [
+        {"cwd": "tactics/tac_congruence_div", "cmd": ["frama-c", "-wp", "l_dy.c", "-wp-prover", "alt-ergo,z3,cvc5", "-wp-timeout", "5"],
+         "checks": [{"kind": "not_all_proved"}]},
+        {"cwd": "tactics/tac_congruence_div", "cmd": ["frama-c", "-wp", "l_q1.c", "-wp-prover", "alt-ergo,z3,cvc5", "-wp-timeout", "5"],
+         "checks": [{"kind": "not_all_proved"}]}
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_tac_compute_if_split",
+      "github_issue": 231,
+      "reproducers": [
+        {"cwd": "tactics/tac_compute_if_split", "cmd": ["frama-c", "-wp", "b1.c", "-wp-prover", "script,alt-ergo", "-wp-session", "s", "-wp-timeout", "5"],
+         "checks": [{"kind": "all_proved"}, {"kind": "contains", "text": "Script:"}]}
+      ],
+      "controls": [
+        {"cwd": "tactics/tac_compute_if_split", "cmd": ["frama-c", "-wp", "b1.c", "-wp-prover", "alt-ergo,z3,cvc5", "-wp-timeout", "5"],
+         "checks": [{"kind": "not_all_proved"}]}
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_tac_split_xor",
+      "github_issue": 232,
+      "reproducers": [
+        {"cwd": "tactics/tac_split_xor", "cmd": ["frama-c", "-wp", "x1.c", "-wp-prover", "script,alt-ergo", "-wp-session", "s", "-wp-timeout", "5"],
+         "checks": [{"kind": "all_proved"}, {"kind": "contains", "text": "Script:"}]}
+      ],
+      "controls": [
+        {"cwd": "tactics/tac_split_xor", "cmd": ["frama-c", "-wp", "x1.c", "-wp-prover", "alt-ergo,z3,cvc5", "-wp-timeout", "5"],
+         "checks": [{"kind": "not_all_proved"}]}
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_tac_cnf_xor",
+      "github_issue": 233,
+      "reproducers": [
+        {"cwd": "tactics/tac_cnf_xor", "cmd": ["frama-c", "-wp", "nf1.c", "-wp-prover", "script,alt-ergo", "-wp-session", "s", "-wp-timeout", "5"],
+         "checks": [{"kind": "all_proved"}, {"kind": "contains", "text": "Script:"}]}
+      ],
+      "controls": [
+        {"cwd": "tactics/tac_cnf_xor", "cmd": ["frama-c", "-wp", "nf1.c", "-wp-prover", "alt-ergo,z3,cvc5", "-wp-timeout", "5"],
+         "checks": [{"kind": "not_all_proved"}]}
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_tac_separated_empty",
+      "github_issue": 234,
+      "reproducers": [
+        {"cwd": "tactics/tac_separated_empty", "cmd": ["frama-c", "-wp", "sep1.c", "-wp-prover", "script,alt-ergo", "-wp-session", "s", "-wp-timeout", "5"],
+         "checks": [{"kind": "all_proved"}, {"kind": "contains", "text": "Script:"}]}
+      ],
+      "controls": [
+        {"cwd": "tactics/tac_separated_empty", "cmd": ["frama-c", "-wp", "sep1.c", "-wp-prover", "alt-ergo,z3,cvc5", "-wp-timeout", "5"],
+         "checks": [{"kind": "not_all_proved"}]}
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_tac_lemma_circular",
+      "github_issue": 235,
+      "reproducers": [
+        {"cwd": "tactics/tac_lemma_circular", "cmd": ["frama-c", "-wp", "lm.c", "-wp-prover", "script,alt-ergo", "-wp-session", "s", "-wp-timeout", "5"],
+         "checks": [{"kind": "all_proved"}, {"kind": "contains", "text": "Script:"}]}
+      ],
+      "controls": [
+        {"cwd": "tactics/tac_lemma_circular", "cmd": ["frama-c", "-wp", "lm.c", "-wp-prover", "alt-ergo,z3,cvc5", "-wp-timeout", "5"],
+         "checks": [{"kind": "not_all_proved"}]}
+      ],
+      "exec": []
+    }
+  ]
+}

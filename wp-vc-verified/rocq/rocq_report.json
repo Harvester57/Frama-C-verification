@@ -1,0 +1,519 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates": [
+    "source_hygiene",
+    "clean_build",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 10.856,
+  "wp_vc_build_warning_count": 1,
+  "admitted_count": 0,
+  "section_scoped_declarations": 3,
+  "zero_custom_axioms": true,
+  "zero_compcert_parameters_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "zero_rdefinitions_extracted": true,
+  "zero_classical_extracted": true,
+  "shim_identical_to_fval": true,
+  "shim_sha256": {
+    "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  },
+  "extraction_identical_to_committed": true,
+  "extracted_sha256": {
+    "extracted/wp_vc_core_rocq.ml": "7948921b239326a88e970403a9e8fdf9970e91a24f3fa3c8b1a826cd7da75d14",
+    "extracted/wp_vc_core_rocq.mli": "c3d3065193ba555af1545ea9dee8ed3291ec225bf59fdc7559b7f6692bacccc0"
+  },
+  "exported_operations_count": 65,
+  "verified_operations_count": 52,
+  "upstream_operations_count": 13,
+  "assumptions_checked": 79,
+  "closed_under_global_context_count": 75,
+  "stdlib_reals_only_count": 3,
+  "stdlib_reals_and_compcert_count": 1,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "upstream_compcert_parameters": [
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem"
+  ],
+  "unexpected_axioms": [],
+  "assumption_file_max_class": {
+    "WpVcTypes.v": "closed",
+    "WpSem.v": "closed",
+    "WpLabelsLogic.v": "closed",
+    "WpCfgCalculus.v": "closed",
+    "WpConditions.v": "closed",
+    "WpTacticals.v": "closed",
+    "NegativeWitnesses.v": "closed",
+    "WpVcApi.v": "closed",
+    "WpVcCompCertBridge.v": "reals_compcert"
+  },
+  "assumption_class_counts_by_file": {
+    "WpVcTypes.v": {
+      "closed": 1,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WpSem.v": {
+      "closed": 2,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WpLabelsLogic.v": {
+      "closed": 10,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WpCfgCalculus.v": {
+      "closed": 3,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WpConditions.v": {
+      "closed": 6,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WpTacticals.v": {
+      "closed": 16,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "NegativeWitnesses.v": {
+      "closed": 27,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WpVcApi.v": {
+      "closed": 5,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WpVcCompCertBridge.v": {
+      "closed": 5,
+      "reals": 3,
+      "reals_compcert": 1
+    }
+  },
+  "closed_under_global_context_theorems": [
+    "WpVcTypes.psat_lab_ext",
+    "WpSem.exec_nolabels_le",
+    "WpSem.exec_le_other",
+    "WpLabelsLogic.psat_ctx_ext",
+    "WpLabelsLogic.prelabel_sound",
+    "WpLabelsLogic.norm_at_sound",
+    "WpLabelsLogic.norm_post_snap_sound",
+    "WpLabelsLogic.norm_here_nested_unsound",
+    "WpLabelsLogic.tflat_sound",
+    "WpLabelsLogic.tformals_sound",
+    "WpLabelsLogic.compile_asg_sound",
+    "WpLabelsLogic.swrites_frame",
+    "WpLabelsLogic.assigns_complete_sound",
+    "WpCfgCalculus.wp_sound_mut",
+    "WpCfgCalculus.wp_sound",
+    "WpCfgCalculus.wp_sound_function",
+    "WpConditions.letify_sound",
+    "WpConditions.simp_sound",
+    "WpConditions.clean_sound",
+    "WpConditions.filter_sound",
+    "WpConditions.split_goal_sound",
+    "WpConditions.split_branch_sound",
+    "WpTacticals.tac_cut_sound",
+    "WpTacticals.tac_clear_sound",
+    "WpTacticals.tac_split_sound",
+    "WpTacticals.tac_nf_xor_sound",
+    "WpTacticals.tac_range_sound",
+    "WpTacticals.tac_induction_sound",
+    "WpTacticals.tac_rewrite_sound",
+    "WpTacticals.tac_shift_left_sound",
+    "WpTacticals.tac_shift_right_sound",
+    "WpTacticals.tac_modmask_sound",
+    "WpTacticals.tac_overflow_sound",
+    "WpTacticals.tac_congruence_sound",
+    "WpTacticals.tac_compute_ite_sound",
+    "WpTacticals.tac_separated_sound",
+    "WpTacticals.tac_filter_sound",
+    "WpTacticals.tac_lemma_sound",
+    "NegativeWitnesses.fixed_guarded_assigns_havoc_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_guarded_assigns_havoc",
+    "NegativeWitnesses.fixed_indirect_call_dead_exit_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_indirect_call_dead_exit",
+    "NegativeWitnesses.fixed_switch_case_int64_crash_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_switch_case_int64_crash",
+    "NegativeWitnesses.companion_switch_case_int64_crash_select",
+    "NegativeWitnesses.fixed_filter_branch_condition_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_filter_branch_condition",
+    "NegativeWitnesses.fixed_rec_logic_label_permutation_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_rec_logic_label_permutation",
+    "NegativeWitnesses.fixed_tac_overflow_lower_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_tac_overflow_lower",
+    "NegativeWitnesses.fixed_tac_congruence_div_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_tac_congruence_div",
+    "NegativeWitnesses.fixed_tac_compute_if_split_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_tac_compute_if_split",
+    "NegativeWitnesses.fixed_tac_split_xor_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_tac_split_xor",
+    "NegativeWitnesses.fixed_tac_cnf_xor_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_tac_cnf_xor",
+    "NegativeWitnesses.fixed_tac_separated_empty_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_tac_separated_empty",
+    "NegativeWitnesses.fixed_tac_lemma_circular_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_tac_lemma_circular",
+    "NegativeWitnesses.refute_buggy_norm_here_nested",
+    "NegativeWitnesses.fixed_norm_here_nested_satisfies_spec",
+    "WpVcApi.seq_holds_spec",
+    "WpVcApi.seq_holds_refutes",
+    "WpVcApi.tactic_refuted_at_sound",
+    "WpVcApi.pdec_spec",
+    "WpVcApi.vc_at_spec",
+    "WpVcCompCertBridge.bridge_divs",
+    "WpVcCompCertBridge.bridge_mods",
+    "WpVcCompCertBridge.bridge_wrap_int32",
+    "WpVcCompCertBridge.bridge_overflow_lower_witness",
+    "WpVcCompCertBridge.bridge_switch_case_int64"
+  ],
+  "stdlib_reals_only_theorems": [
+    "WpVcCompCertBridge.bridge_sem_div",
+    "WpVcCompCertBridge.bridge_sem_div_zero",
+    "WpVcCompCertBridge.bridge_congruence_witness"
+  ],
+  "stdlib_reals_and_compcert_theorems": [
+    "WpVcCompCertBridge.bridge_body_writes_unframed"
+  ],
+  "theorem_count": 79,
+  "lemma_count": 110,
+  "total_proved_statements": 189,
+  "theorems_by_file": {
+    "WpVcTypes.v": 1,
+    "WpSem.v": 2,
+    "WpLabelsLogic.v": 10,
+    "WpCfgCalculus.v": 3,
+    "WpConditions.v": 6,
+    "WpTacticals.v": 16,
+    "NegativeWitnesses.v": 27,
+    "WpVcApi.v": 5,
+    "WpVcCompCertBridge.v": 9,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "WpVcTypes.v": 17,
+    "WpSem.v": 3,
+    "WpLabelsLogic.v": 18,
+    "WpCfgCalculus.v": 33,
+    "WpConditions.v": 17,
+    "WpTacticals.v": 15,
+    "NegativeWitnesses.v": 2,
+    "WpVcApi.v": 1,
+    "WpVcCompCertBridge.v": 4,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 4588,
+  "rocq_loc_by_file": {
+    "WpVcTypes.v": 546,
+    "WpSem.v": 216,
+    "WpLabelsLogic.v": 553,
+    "WpCfgCalculus.v": 749,
+    "WpConditions.v": 615,
+    "WpTacticals.v": 667,
+    "NegativeWitnesses.v": 434,
+    "WpVcApi.v": 327,
+    "WpVcCompCertBridge.v": 177,
+    "Extract.v": 304
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "extracted/wp_vc_core_rocq.ml": 2459,
+    "extracted/wp_vc_core_rocq.mli": 711
+  },
+  "negative_witness_classes": {
+    "bug": "defect confirmed on live Frama-C by the differential probe",
+    "design": "design assumption or latent defect, proved on the model only, not shown reachable",
+    "precond": "documented precondition (guard of the source), total answer of the model",
+    "cand": "rejected candidate"
+  },
+  "negative_witness_count": 13,
+  "negative_witness_ids_by_class": {
+    "bug": [
+      "bug_filter_branch_condition",
+      "bug_guarded_assigns_havoc",
+      "bug_indirect_call_dead_exit",
+      "bug_rec_logic_label_permutation",
+      "bug_switch_case_int64_crash",
+      "bug_tac_cnf_xor",
+      "bug_tac_compute_if_split",
+      "bug_tac_congruence_div",
+      "bug_tac_lemma_circular",
+      "bug_tac_overflow_lower",
+      "bug_tac_separated_empty",
+      "bug_tac_split_xor"
+    ],
+    "design": [],
+    "precond": [],
+    "cand": [
+      "cand_norm_here_nested"
+    ]
+  },
+  "negative_witnesses": [
+    {
+      "id": "bug_guarded_assigns_havoc",
+      "stem": "guarded_assigns_havoc",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/cfgCalculus.ml:153-160,plugins/wp/src/cfgCalculus.ml:292,plugins/wp/src/cfgCalculus.ml:359",
+      "diff_report_id": "bug_guarded_assigns_havoc",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_guarded_assigns_havoc"
+      ],
+      "fixed_theorems": [
+        "fixed_guarded_assigns_havoc_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_indirect_call_dead_exit",
+      "stem": "indirect_call_dead_exit",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/cfgInfos.ml:494-502,plugins/wp/src/cfgInfos.ml:142-165",
+      "diff_report_id": "bug_indirect_call_dead_exit",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_indirect_call_dead_exit"
+      ],
+      "fixed_theorems": [
+        "fixed_indirect_call_dead_exit_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_switch_case_int64_crash",
+      "stem": "switch_case_int64_crash",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/cfgWP.ml:925-931",
+      "diff_report_id": "bug_switch_case_int64_crash",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_switch_case_int64_crash"
+      ],
+      "fixed_theorems": [
+        "fixed_switch_case_int64_crash_satisfies_spec"
+      ],
+      "companions": [
+        "companion_switch_case_int64_crash_select"
+      ]
+    },
+    {
+      "id": "bug_filter_branch_condition",
+      "stem": "filter_branch_condition",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/Filtering.ml:315-325,plugins/wp/src/Conditions.ml:702",
+      "diff_report_id": "bug_filter_branch_condition",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_filter_branch_condition"
+      ],
+      "fixed_theorems": [
+        "fixed_filter_branch_condition_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_rec_logic_label_permutation",
+      "stem": "rec_logic_label_permutation",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/LogicCompiler.ml:610-626",
+      "diff_report_id": "bug_rec_logic_label_permutation",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_rec_logic_label_permutation"
+      ],
+      "fixed_theorems": [
+        "fixed_rec_logic_label_permutation_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_tac_overflow_lower",
+      "stem": "tac_overflow_lower",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/TacOverflow.ml:30-41",
+      "diff_report_id": "bug_tac_overflow_lower",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_tac_overflow_lower"
+      ],
+      "fixed_theorems": [
+        "fixed_tac_overflow_lower_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_tac_congruence_div",
+      "stem": "tac_congruence_div",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/TacCongruence.ml:72-124",
+      "diff_report_id": "bug_tac_congruence_div",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_tac_congruence_div"
+      ],
+      "fixed_theorems": [
+        "fixed_tac_congruence_div_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_tac_compute_if_split",
+      "stem": "tac_compute_if_split",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/TacCompute.ml:22,plugins/wp/src/TacCompute.ml:42-47",
+      "diff_report_id": "bug_tac_compute_if_split",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_tac_compute_if_split"
+      ],
+      "fixed_theorems": [
+        "fixed_tac_compute_if_split_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_tac_split_xor",
+      "stem": "tac_split_xor",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/TacSplit.ml:277-278",
+      "diff_report_id": "bug_tac_split_xor",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_tac_split_xor"
+      ],
+      "fixed_theorems": [
+        "fixed_tac_split_xor_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_tac_cnf_xor",
+      "stem": "tac_cnf_xor",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/WpTac.ml:109",
+      "diff_report_id": "bug_tac_cnf_xor",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_tac_cnf_xor"
+      ],
+      "fixed_theorems": [
+        "fixed_tac_cnf_xor_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_tac_separated_empty",
+      "stem": "tac_separated_empty",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/TacHavoc.ml:60-76",
+      "diff_report_id": "bug_tac_separated_empty",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_tac_separated_empty"
+      ],
+      "fixed_theorems": [
+        "fixed_tac_separated_empty_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_tac_lemma_circular",
+      "stem": "tac_lemma_circular",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/TacLemma.ml:71",
+      "diff_report_id": "bug_tac_lemma_circular",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_tac_lemma_circular"
+      ],
+      "fixed_theorems": [
+        "fixed_tac_lemma_circular_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "cand_norm_here_nested",
+      "stem": "norm_here_nested",
+      "classification": "cand",
+      "upstream_lines": "plugins/wp/src/normAtLabels.ml:119-174",
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "refutations": [
+        "refute_buggy_norm_here_nested"
+      ],
+      "fixed_theorems": [
+        "fixed_norm_here_nested_satisfies_spec"
+      ],
+      "companions": []
+    }
+  ],
+  "diff_report": {
+    "present": true,
+    "path": "../diff/diff_report.json",
+    "status": "passed",
+    "confirmed_live_ids": [
+      "bug_filter_branch_condition",
+      "bug_guarded_assigns_havoc",
+      "bug_indirect_call_dead_exit",
+      "bug_rec_logic_label_permutation",
+      "bug_switch_case_int64_crash",
+      "bug_tac_cnf_xor",
+      "bug_tac_compute_if_split",
+      "bug_tac_congruence_div",
+      "bug_tac_lemma_circular",
+      "bug_tac_overflow_lower",
+      "bug_tac_separated_empty",
+      "bug_tac_split_xor"
+    ]
+  },
+  "notes": [],
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_wp_vc",
+    "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Coqlib,Maps}, compcert.common.{Values,Memory,AST,Events,Globalenvs}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})",
+    "bridge_theorem_count": 9,
+    "bridge_lemma_count": 4,
+    "closed_count": 5,
+    "stdlib_reals_only_count": 3,
+    "stdlib_reals_and_compcert_count": 1,
+    "compcert_parameter_theorems": [
+      "WpVcCompCertBridge.bridge_body_writes_unframed"
+    ],
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_files": [
+    "extracted/wp_vc_core_rocq.ml",
+    "extracted/wp_vc_core_rocq.mli",
+    "zarith_shim.ml"
+  ]
+}
