@@ -43,13 +43,6 @@ Definition contains_one (prec emax : Z) (Hprec : 1 < prec) (Hmax : prec < emax) 
                   && flt_leb prec emax (f_one prec emax Hprec Hmax) e
   end.
 
-(** Upstream [extrema] (float_interval.ml:871-876): minimum and maximum of
-    [op] at the four corners of [[b1, e1] x [b2, e2]]. *)
-Definition extrema (prec emax : Z) (op : bin_fn prec emax) (b1 e1 b2 e2 : flt prec emax)
-  : flt prec emax * flt prec emax :=
-  let a := op b1 b2 in let b := op b1 e2 in let c := op e1 b2 in let d := op e1 e2 in
-  (flt_min prec emax a (flt_min prec emax b (flt_min prec emax c d)),
-   flt_max prec emax a (flt_max prec emax b (flt_max prec emax c d))).
 
 (** [Bottom.join] and [Bottom.List.join_values join]. *)
 Definition join_opt (prec emax : Z) (a b : option (fval prec emax)) : option (fval prec emax) :=
@@ -163,8 +156,6 @@ Definition pow_nan_spec {prec emax : Z} (one : flt prec emax) (pw : bin_fn prec 
     at its corners.  C99 Annex F does not guarantee them for a libm [pow]
     (upstream assumes them, see the comments of [pow_negative_x] and
     [pow_positive_x]); they are recorded in TCB_AUDIT.md. *)
-Definition between {prec emax : Z} (a b c : flt prec emax) : Prop :=
-  (flt_le a c /\ flt_le c b) \/ (flt_le b c /\ flt_le c a).
 
 (** Base in [+0, +inf], any non-NaN exponent. *)
 Definition pow_pos_spec {prec emax : Z} (pw : bin_fn prec emax) : Prop :=
@@ -390,51 +381,10 @@ Proof. intros. unfold pow. apply add_one_wf, add_one_wf, pow_shape_wf. Qed.
 (** Corner evaluation.                                                         *)
 (** ------------------------------------------------------------------------- *)
 
-Lemma flt_le_ranks : forall prec emax (u v : flt prec emax),
-  1 < prec -> prec < emax -> flt_le u v ->
-  flt_is_nan prec emax u = false /\ flt_is_nan prec emax v = false /\
-  flt_rank prec emax u <= flt_rank prec emax v.
-Proof. intros. apply (flt_le_rank prec emax _ _ H H0). exact H1. Qed.
 
-Ltac nan_mm := unfold flt_min, flt_max; repeat (destruct (flt_leb _ _ _ _)); assumption.
 
-(** The value at a point of a box between the four corner values, when the
-    function is between its values at the ends of each coordinate segment. *)
-Lemma corner4 : forall prec emax (a1 a2 z c11 c12 c21 c22 : flt prec emax),
-  1 < prec -> prec < emax ->
-  between a1 a2 z -> between c11 c21 a1 -> between c12 c22 a2 ->
-  flt_le (flt_min prec emax c11 (flt_min prec emax c12 (flt_min prec emax c21 c22))) z /\
-  flt_le z (flt_max prec emax c11 (flt_max prec emax c12 (flt_max prec emax c21 c22))).
-Proof.
-  intros prec emax a1 a2 z c11 c12 c21 c22 Hp Hm H1 H2 H3. unfold between in *.
-  destruct H1 as [[A B] | [A B]]; destruct H2 as [[C D] | [C D]]; destruct H3 as [[E F] | [E F]];
-    apply (flt_le_ranks prec emax _ _ Hp Hm) in A as [NA1 [NA2 A]];
-    apply (flt_le_ranks prec emax _ _ Hp Hm) in B as [NB1 [NB2 B]];
-    apply (flt_le_ranks prec emax _ _ Hp Hm) in C as [NC1 [NC2 C]];
-    apply (flt_le_ranks prec emax _ _ Hp Hm) in D as [ND1 [ND2 D]];
-    apply (flt_le_ranks prec emax _ _ Hp Hm) in E as [NE1 [NE2 E]];
-    apply (flt_le_ranks prec emax _ _ Hp Hm) in F as [NF1 [NF2 F]];
-    (split; apply le_of_rank; try assumption; try nan_mm;
-     rewrite ?rank_min, ?rank_max by assumption; lia).
-Qed.
 
-Lemma between_l : forall prec emax (u v : flt prec emax),
-  1 < prec -> prec < emax -> flt_is_nan prec emax u = false -> flt_is_nan prec emax v = false ->
-  between u v u.
-Proof.
-  intros prec emax u v Hp Hm Hu Hv. unfold between.
-  destruct (flt_le_total prec emax u v Hp Hm Hu Hv); [left | right]; split; try assumption;
-    apply flt_le_refl; assumption.
-Qed.
 
-Lemma between_r : forall prec emax (u v : flt prec emax),
-  1 < prec -> prec < emax -> flt_is_nan prec emax u = false -> flt_is_nan prec emax v = false ->
-  between u v v.
-Proof.
-  intros prec emax u v Hp Hm Hu Hv. unfold between.
-  destruct (flt_le_total prec emax u v Hp Hm Hu Hv); [left | right]; split; try assumption;
-    apply flt_le_refl; assumption.
-Qed.
 
 Theorem pow_pos_x_sound : forall prec emax (pw : bin_fn prec emax) bx ex yb ye a c,
   1 < prec -> prec < emax -> pow_pos_spec pw ->

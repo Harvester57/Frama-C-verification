@@ -23,6 +23,7 @@ MODULES = [
     "PowParity",
     "FloatBuiltins",
     "FloatPow",
+    "FloatFmod",
     "FloatBuiltinWrapper",
     "SplitMiscBuiltins",
     "BuiltinsFloatCompCertBridge",

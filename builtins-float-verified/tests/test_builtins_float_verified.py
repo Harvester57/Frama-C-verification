@@ -24,6 +24,7 @@ BUILTINS_FLOAT_V_FILES: tuple[str, ...] = (
     "PowParity.v",
     "FloatBuiltins.v",
     "FloatPow.v",
+    "FloatFmod.v",
     "FloatBuiltinWrapper.v",
     "SplitMiscBuiltins.v",
     "BuiltinsFloatCompCertBridge.v",
@@ -442,6 +443,9 @@ TRANSCENDENTAL_PREMISES: tuple[str, ...] = (
     "powf_nonint_spec",
     "cos_sin_shape",
     "cosf_sinf_shape",
+    "atan2_mono_spec",
+    "fmod_neg_small_spec",
+    "fmodf_neg_small_spec",
 )
 
 

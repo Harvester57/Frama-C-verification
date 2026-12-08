@@ -167,8 +167,8 @@ int main(void) {
   {
     long pz = 0, p1 = 0, pn = 0, fn = 0, fa = 0, fb = 0, tr = 0, at = 0, mono = 0;
     long pzf = 0, p1f = 0, fbf = 0, trf = 0;
-    const double pi_up = 13176795.0 / 4194304.0;
-    const float pi_upf = 13176795.0f / 4194304.0f;
+    const double pi_up = 13176796.0 / 4194304.0;
+    const float pi_upf = 13176796.0f / 4194304.0f;
     for (i = 0; i < ND + 3; i++) {
       double a = all[i];
       float af = (float)a;

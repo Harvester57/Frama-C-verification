@@ -45,6 +45,7 @@ ROCQ_FILES=(
   PowParity.v
   FloatBuiltins.v
   FloatPow.v
+  FloatFmod.v
   FloatBuiltinWrapper.v
   SplitMiscBuiltins.v
   BuiltinsFloatCompCertBridge.v

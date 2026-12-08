@@ -6,6 +6,12 @@
  *                                 on [+0, sec], cos(-0) = cos(+0)
  *                                 (sec = 13176796 * 2^-24, upstream
  *                                 cos_sin_security);
+ *   FloatBuiltins.atan2_mono_spec atan2 separately monotone (in either
+ *                                 direction) in its second argument, and in
+ *                                 its first argument on each closed
+ *                                 half-plane (binary64 only);
+ *   FloatFmod.fmod_neg_spec,      fmod(-x, y) = -fmod(x, y), and fmod(x, y) = x
+ *   FloatFmod.fmod_small_spec     when |x| < |y| (binary64 and binary32);
  *   FloatPow.pow_mono_spec        pow separately monotone (in either
  *                                 direction) on [+0, +inf] x (non-NaN), on
  *                                 [-inf, -0] x (even integers and infinities)
@@ -151,6 +157,22 @@ static void boxes32(const set32 *xs, const set32 *ys, int sign, long *checks, lo
   }
 }
 
+/* atan2(., c) along a half-plane sequence for every c of cs, and atan2(a, .)
+   along cs for every a of the half-plane. */
+static void atan2_boxes(const set64 *as, const set64 *cs, long *checks, long *viol) {
+  int i, j;
+  for (j = 0; j < cs->n; j++) {
+    for (i = 0; i < as->n; i++) rbuf64[i] = atan2(V(as->v[i]), V(cs->v[j]));
+    *viol += not_monotone64(rbuf64, as->n);
+    *checks += as->n;
+  }
+  for (i = 0; i < as->n; i++) {
+    for (j = 0; j < cs->n; j++) rbuf64[j] = atan2(V(as->v[i]), V(cs->v[j]));
+    *viol += not_monotone64(rbuf64, cs->n);
+    *checks += cs->n;
+  }
+}
+
 static set64 xpos, xneg, yall, yeven, yodd, ynonint;
 static set32 xposf, xnegf, yallf, yevenf, yoddf, ynonintf;
 
@@ -269,6 +291,36 @@ static long nonint32(long *checks) {
   return v;
 }
 
+/* fmod(-x, y) = -fmod(x, y) (bitwise) and fmod(x, y) = x for finite x,
+   |x| < |y| (FloatFmod.fmod_neg_spec, fmod_small_spec). */
+static long fmod_specs64(long *checks) {
+  long v = 0;
+  int i, j;
+  for (i = 0; i < xpos.n; i++)
+    for (j = 0; j < yall.n; j++) {
+      double x = xpos.v[i], y = yall.v[j], r = fmod(V(x), V(y)), rn = fmod(V(-x), V(y));
+      (*checks)++;
+      if (isnan(r) != isnan(rn) || (!isnan(r) && bits64(rn) != bits64(-r))) v++;
+      if (isfinite(x) && fabs(x) < fabs(y) && bits64(r) != bits64(x)) v++;
+      if (isfinite(x) && fabs(x) < fabs(y) && bits64(rn) != bits64(-x)) v++;
+    }
+  return v;
+}
+
+static long fmod_specs32(long *checks) {
+  long v = 0;
+  int i, j;
+  for (i = 0; i < xposf.n; i++)
+    for (j = 0; j < yallf.n; j++) {
+      float x = xposf.v[i], y = yallf.v[j], r = fmodf(VF(x), VF(y)), rn = fmodf(VF(-x), VF(y));
+      (*checks)++;
+      if (isnan(r) != isnan(rn) || (!isnan(r) && bits32(rn) != bits32(-r))) v++;
+      if (isfinite(x) && fabsf(x) < fabsf(y) && bits32(r) != bits32(x)) v++;
+      if (isfinite(x) && fabsf(x) < fabsf(y) && bits32(rn) != bits32(-x)) v++;
+    }
+  return v;
+}
+
 /* cos_sin_shape on adjacent floats of [-sec, sec] and on a sorted grid. */
 static long cos_sin64(long *checks) {
   const double sec = 13176796.0 / 16777216.0;
@@ -333,6 +385,12 @@ int main(void) {
   printf("N powf_neg_odd_spec %ld\nP powf_neg_odd_spec %ld\n", c, v);
   c = 0; v = nonint32(&c);
   printf("N powf_nonint_spec %ld\nP powf_nonint_spec %ld\n", c, v);
+  c = 0; v = 0; atan2_boxes(&xpos, &yall, &c, &v); atan2_boxes(&xneg, &yall, &c, &v);
+  printf("N atan2_mono_spec %ld\nP atan2_mono_spec %ld\n", c, v);
+  c = 0; v = fmod_specs64(&c);
+  printf("N fmod_neg_small_spec %ld\nP fmod_neg_small_spec %ld\n", c, v);
+  c = 0; v = fmod_specs32(&c);
+  printf("N fmodf_neg_small_spec %ld\nP fmodf_neg_small_spec %ld\n", c, v);
   c = 0; v = cos_sin64(&c);
   printf("N cos_sin_shape %ld\nP cos_sin_shape %ld\n", c, v);
   c = 0; v = cos_sin32(&c);

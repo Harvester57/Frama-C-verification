@@ -74,6 +74,8 @@ type 'a or_bottom =
 | Bottom
 | Value of 'a
 
+val neg : Zarith_shim.z -> Zarith_shim.z -> fval -> fval
+
 type un_fn = flt -> flt
 
 type bin_fn = flt -> flt -> flt
@@ -126,10 +128,13 @@ val with_nan : Zarith_shim.z -> Zarith_shim.z -> bool -> fval -> fval
 
 val cos_sin : Zarith_shim.z -> Zarith_shim.z -> flt -> un_fn -> fval -> fval
 
-val atan2 :
-  Zarith_shim.z -> Zarith_shim.z -> flt -> bin_fn -> fval -> fval -> fval
+val extrema :
+  Zarith_shim.z -> Zarith_shim.z -> bin_fn -> flt -> flt -> flt -> flt ->
+  flt * flt
 
-val fmod : Zarith_shim.z -> Zarith_shim.z -> bin_fn -> fval -> fval -> fval
+val atan2 :
+  Zarith_shim.z -> Zarith_shim.z -> flt -> bool -> bin_fn -> fval -> fval ->
+  fval
 
 val fabs : Zarith_shim.z -> Zarith_shim.z -> fval -> fval
 
@@ -140,10 +145,6 @@ val is_one : Zarith_shim.z -> Zarith_shim.z -> fval -> bool
 val is_a_zero : Zarith_shim.z -> Zarith_shim.z -> fval -> bool
 
 val contains_one : Zarith_shim.z -> Zarith_shim.z -> fval -> bool
-
-val extrema :
-  Zarith_shim.z -> Zarith_shim.z -> bin_fn -> flt -> flt -> flt -> flt ->
-  flt * flt
 
 val join_opt :
   Zarith_shim.z -> Zarith_shim.z -> fval option -> fval option -> fval option
@@ -176,6 +177,21 @@ val pow_shape :
 val add_one : Zarith_shim.z -> Zarith_shim.z -> bool -> fval -> fval
 
 val pow : Zarith_shim.z -> Zarith_shim.z -> bin_fn -> fval -> fval -> fval
+
+val fmod_max_i : Zarith_shim.z -> Zarith_shim.z -> flt
+
+val fmod_continuous :
+  Zarith_shim.z -> Zarith_shim.z -> flt -> flt -> flt -> flt -> bool
+
+val positive_fmod :
+  Zarith_shim.z -> Zarith_shim.z -> bin_fn -> flt -> flt -> flt -> flt ->
+  flt * flt
+
+val fmod_part :
+  Zarith_shim.z -> Zarith_shim.z -> bin_fn -> bool -> flt -> flt -> flt -> flt
+  -> fval
+
+val fmod : Zarith_shim.z -> Zarith_shim.z -> bin_fn -> fval -> fval -> fval
 
 type itv = { min : Zarith_shim.z option; max : Zarith_shim.z option;
              rem : Zarith_shim.z; modu : Zarith_shim.z }
@@ -296,6 +312,8 @@ type fv = fval
 val pi_up : fprec -> fl
 
 val cos_sin_sec : fprec -> fl
+
+val atan2_precise : fprec -> bool
 
 val api_exp : fprec -> (fl -> fl) -> fv -> fv
 

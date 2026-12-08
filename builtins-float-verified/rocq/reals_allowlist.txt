@@ -15,6 +15,10 @@ FloatPow.pow_neg_x_sound
 FloatPow.pow_itv_sound_val
 FloatPow.pow_itv_sound_nan
 FloatPow.pow_sound
+FloatFmod.floor_div_ZR
+FloatFmod.positive_fmod_sound
+FloatFmod.fmod_wf
+FloatFmod.fmod_sound
 BuiltinsFloatCompCertBridge.compcert_sqrt64_sound
 BuiltinsFloatCompCertBridge.compcert_sqrt32_sound
 BuiltinsFloatCompCertBridge.compcert_builtin_sqrt_sound

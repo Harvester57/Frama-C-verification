@@ -9,8 +9,11 @@
  ],
  "byte_identical": true,
  "checks": {
+  "atan2_mono_spec": 8372000,
   "cos_sin_shape": 399908,
   "cosf_sinf_shape": 399432,
+  "fmod_neg_small_spec": 2093000,
+  "fmodf_neg_small_spec": 469566,
   "pow_neg_even_spec": 3928400,
   "pow_neg_odd_spec": 5177760,
   "pow_nonint_spec": 991760,
@@ -41,10 +44,13 @@
   "gcc": "14.2.0",
   "libc": "ldd (Debian GLIBC 2.41-12+deb13u4) 2.41"
  },
- "total_checks": 18651687,
+ "total_checks": 29586253,
  "violations": {
+  "atan2_mono_spec": 0,
   "cos_sin_shape": 0,
   "cosf_sinf_shape": 0,
+  "fmod_neg_small_spec": 0,
+  "fmodf_neg_small_spec": 0,
   "pow_neg_even_spec": 0,
   "pow_neg_odd_spec": 0,
   "pow_nonint_spec": 0,

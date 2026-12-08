@@ -2,7 +2,7 @@ From Stdlib Require Import ZArith List.
 From Flocq Require Import IEEE754.BinarySingleNaN.
 From FvalVerified Require Import FvalFloat FvalSpec FvalArith.
 From CvalueVerified Require Import CvalTypes.
-From BuiltinsFloatVerified Require Import FloatBuiltinTypes FloatBuiltins FloatPow FloatBuiltinWrapper SplitMiscBuiltins.
+From BuiltinsFloatVerified Require Import FloatBuiltinTypes FloatBuiltins FloatPow FloatFmod FloatBuiltinWrapper SplitMiscBuiltins.
 
 Open Scope Z_scope.
 
@@ -32,6 +32,12 @@ Definition cos_sin_sec (p : fprec) : fl p :=
   flt_div (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) mode_NE
     (flt_of_Z (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) mode_NE 13176796)
     (flt_of_Z (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) mode_NE 16777216).
+
+(** atan2 corner evaluation in binary64 only: upstream widens binary32
+    results by one ulp because atan2f is not monotone, and the verified
+    transformer keeps the [-pi_up, pi_up] bound there instead. *)
+Definition atan2_precise (p : fprec) : bool :=
+  match p with Double => true | Single => false end.
 
 Definition api_exp (p : fprec) (f : fl p -> fl p) (v : fv p) : fv p :=
   approx_un (prec_of p) (emax_of p) f v.
@@ -67,7 +73,7 @@ Definition api_fmod (p : fprec) (f : fl p -> fl p -> fl p) (x y : fv p) : fv p :
   fmod (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) f x y.
 
 Definition api_atan2 (p : fprec) (f : fl p -> fl p -> fl p) (x y : fv p) : fv p :=
-  atan2 (prec_of p) (emax_of p) (pi_up p) f x y.
+  atan2 (prec_of p) (emax_of p) (pi_up p) (atan2_precise p) f x y.
 
 Definition api_sqrt (p : fprec) (v : fv p) : fv p :=
   FvalArith.sqrt (prec_of p) (emax_of p) (prec_of_gt_1 p) (prec_of_lt_emax p) v.
