@@ -7,7 +7,7 @@
       emitted with trivial removal is also emitted without it. Together
       with [RteSound.rte_exp_sound], which holds for both settings, the
       removal is sound.
-    - [shift_overflow_trivial] / [invalid_implies_false]: an alarm that
+    - [shift_invalid_alarm_false] / [invalid_implies_false]: an alarm that
       the verified left-shift check flags as invalid never holds (it is
       the [>] of issue #196). *)
 
@@ -356,7 +356,7 @@ Qed.
 (** With the verified strict comparison, a constant left shift that the
     trivial-alarm pass tags invalid really overflows: its alarm never
     holds. *)
-Theorem shift_overflow_trivial : forall fl en m sg e1 e2 t k z1 z2 a,
+Theorem shift_invalid_alarm_false : forall fl en m sg e1 e2 t k z1 z2 a,
   mem_ok m -> eval fl en m e1 = Ok (VInt z1) -> eval fl en m e2 = Ok (VInt z2) ->
   In (a, true) (shift_overflow q_verified true sg (EBinOp Shiftlt e1 e2 t) Shiftlt e1 e2 k) ->
   ~ holds q_verified fl en m a.
@@ -393,4 +393,4 @@ Proof.
 Qed.
 
 (** The name cited by issue #196. *)
-Definition invalid_implies_false := shift_overflow_trivial.
+Definition invalid_implies_false := shift_invalid_alarm_false.

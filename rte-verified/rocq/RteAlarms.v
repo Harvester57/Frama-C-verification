@@ -219,6 +219,9 @@ Definition create_pred (q : quirks) (a : alarm) : pred :=
   | AUnalignedPointer e t => PAligned e (alignof t)
   end.
 
+(** The [Float_to_int] predicate ([Alarms.create_predicate]). *)
+Definition f2i_pred (q : quirks) (e : exp) (n : Z) (b : bkind) : pred := create_pred q (AFloatToInt e n b).
+
 Definition holds (q : quirks) (fl : flags) (en : env) (m : mem) (a : alarm) : Prop :=
   eval_pred fl en m (create_pred q a) = Some true.
 

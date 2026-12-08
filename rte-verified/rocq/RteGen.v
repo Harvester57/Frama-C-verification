@@ -578,6 +578,12 @@ Definition rte_instr (q : quirks) (fl : flags) (i : instr) : gen :=
       rte_args q fl args
   end.
 
+(** Names used by the issue tracker. *)
+Definition rte_expr := rte_exp.
+Definition rte_lval (q : quirks) (fl : flags) (lv : lval) : gen := rte_lchildren q fl lv ++ lval_node q fl lv.
+Definition shift_overflow_trivial (q : quirks) (signed : bool) (e : exp) (op : binop) (l r : exp) (k : ikind) : gen :=
+  shift_overflow q true signed e op l r k.
+
 (* ========================================================================= *)
 (* 5. Upstream crash ([Z.Overflow], issue #197)                               *)
 (* ========================================================================= *)

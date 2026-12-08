@@ -1202,3 +1202,9 @@ Proof.
   intros en m e Hm Hw Hv H k He. pose proof (rte_exp_sound _ _ _ _ Hm Hw Hv H k He) as E.
   destruct k; discriminate E.
 Qed.
+
+(** The name used by the issue tracker ([RteGen.rte_expr] is [rte_exp]). *)
+Theorem rte_expr_sound : forall fl en m e, mem_ok m -> wf_exp e -> vars_ok en m (vars_exp e) ->
+  all_hold q_verified fl en m (rte_expr q_verified fl e) ->
+  forall k, eval fl en m e = Ub k -> ub_enabled fl k = false.
+Proof. exact rte_exp_sound. Qed.
