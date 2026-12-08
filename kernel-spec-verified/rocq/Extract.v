@@ -33,6 +33,8 @@ Print Assumptions ReducValue2Acsl.value2acsl_sound.
 Print Assumptions ReducValue2Acsl.float_bound_exact.
 Print Assumptions ReducValue2Acsl.value2acsl_agree_small.
 Print Assumptions ReducValue2Acsl.value2acsl_agree_itv.
+Print Assumptions ReducValue2Acsl.reduc_inject_sound.
+Print Assumptions ReducValue2Acsl.reduc_inject_acyclic.
 Print Assumptions NegativeWitnesses.refute_buggy_cycle_memo_order.
 Print Assumptions NegativeWitnesses.fixed_cycle_memo_order_satisfies_spec.
 Print Assumptions NegativeWitnesses.companion_cycle_memo_order_values.

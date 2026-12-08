@@ -28,7 +28,7 @@
 From Stdlib Require Import ZArith Bool List QArith Qabs Qreals Reals Lia Lra.
 From Flocq Require Import Core.Zaux Core.Defs Core.Raux Core.Float_prop IEEE754.Binary.
 From compcert Require Import Integers Floats.
-From KernelSpecVerified Require Import KernelSpecTypes.
+From KernelSpecVerified Require Import KernelSpecTypes PropertyConsolidation.
 Import ListNotations.
 Open Scope Z_scope.
 
@@ -253,4 +253,28 @@ Theorem value2acsl_agree_itv : forall lo hi r m, m <= 1 ->
   value2acsl_v (IItv lo hi r m) = value2acsl_up (IItv lo hi r m).
 Proof.
   intros lo hi r m H; simpl; replace (Z.leb m 1) with true by (symmetry; apply Z.leb_le; lia); reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Injection into the property graph                                         *)
+(* ========================================================================= *)
+
+(** A verified Reduc hypothesis, emitted [True] without hypotheses, is a
+    sound emission: in every concrete state of [gamma(a)] the injected
+    predicate holds, so the emitter-soundness premise of
+    [PropertyConsolidation.consolidation_sound] is met for it. *)
+Theorem reduc_inject_sound : forall (a : ival) (v : cval) (tv : Z -> Prop) (p : Z) (e : emission),
+  (tv p <-> eval_pred (value2acsl_v a) v = true) -> in_gamma a v = true ->
+  em_status e = ETrue -> em_hyps e = [] ->
+  (forall h, In h (em_hyps e) -> tv h) -> tv p.
+Proof. intros a v tv p e Hp G _ _ _; apply Hp, value2acsl_sound, G. Qed.
+
+(** It is a leaf of the dependency graph: it is consolidated [Valid] from
+    its own emission, whatever the path, so it never closes a cycle. *)
+Theorem reduc_inject_acyclic : forall db p r f path,
+  db_ems db p = [mkEm r ETrue []] -> db_kind db p = KNormal -> ~ In p path ->
+  cons_v db (S f) path p = CValid.
+Proof.
+  intros db p r f path E K N; simpl; rewrite existsb_eqb_false by exact N.
+  rewrite E, K; reflexivity.
 Qed.
