@@ -81,6 +81,8 @@ type mem = var -> Zarith_shim.z -> Zarith_shim.z
 
 val upd : mem -> var -> Zarith_shim.z -> Zarith_shim.z -> mem
 
+val bind : mem -> var list -> Zarith_shim.z list -> mem
+
 val mem0 : mem
 
 type binop =
@@ -176,7 +178,24 @@ type pred =
 | PSetRes of term * pred
 | PForallRes of pred
 
+type ctx = { c_mem : mem; c_lab : (label -> mem option);
+             c_log : (int -> Zarith_shim.z); c_res : Zarith_shim.z }
+
+val set_mem : ctx -> mem -> ctx
+
+val set_lab : ctx -> label -> mem -> ctx
+
+val set_res : ctx -> Zarith_shim.z -> ctx
+
+val lab_mem : ctx -> label -> mem option
+
+val teval : ctx -> term -> Zarith_shim.z
+
 val term_of_expr : expr -> term
+
+val log0 : int -> Zarith_shim.z
+
+val ctx_of : (label -> mem option) -> mem -> ctx
 
 type stmt =
 | SSkip
@@ -202,6 +221,12 @@ type fdecl = { f_formals : var list; f_req : pred; f_ens : pred;
 type fenv = int -> fdecl option
 
 type post = { q_n : pred; q_b : pred; q_c : pred; q_r : pred }
+
+type lenv = label -> mem option
+
+val nolab : lenv
+
+val lset : lenv -> label -> mem -> lenv
 
 val select_case : Zarith_shim.z -> cases -> cases option
 
@@ -534,6 +559,14 @@ val seq_qf : sequent -> bool
 
 val seq_holds : genv -> sequent -> bool
 
+val pqf : pred -> bool
+
+val pdec : ctx -> pred -> bool
+
+val entry_ctx : mem -> ctx
+
+val vc_at : fenv -> fdecl -> mem -> bool option
+
 val api_genv_of_list : Zarith_shim.z list -> genv
 
 val mem_of_list : ((var * Zarith_shim.z) * Zarith_shim.z) list -> mem
@@ -567,6 +600,12 @@ val api_wp : fenv -> aloc list list -> stmt -> post -> pred
 val api_fvc : fenv -> fdecl -> pred
 
 val api_wf : int list -> stmt -> bool
+
+val api_pqf : pred -> bool
+
+val api_pdec : mem -> pred -> bool
+
+val api_vc_at : fenv -> fdecl -> mem -> bool option
 
 val api_wf_fd : fdecl -> bool
 

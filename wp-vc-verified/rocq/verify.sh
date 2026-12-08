@@ -489,11 +489,11 @@ import pathlib, re, sys
 WP_VC_CORE = """
 api_genv_of_list api_mem_of_list api_mem_read api_fenv_of_list api_eval
 api_binop api_norm_label api_norm_label_here api_prelabel_norm
-api_compile_asg api_tflat api_tformals api_wp api_fvc api_wf api_wf_fd
-api_swrites api_call_alocs api_select api_frame api_frame_upstream
-api_dead_exit api_dead_exit_upstream api_case_values
-api_case_values_upstream api_sig api_sig_upstream api_fdec api_seq_holds
-api_seq_qf api_letify api_simp api_clean_var api_filter_var
+api_compile_asg api_tflat api_tformals api_wp api_fvc api_wf api_pqf
+api_pdec api_vc_at api_wf_fd api_swrites api_call_alocs api_select
+api_frame api_frame_upstream api_dead_exit api_dead_exit_upstream
+api_case_values api_case_values_upstream api_sig api_sig_upstream api_fdec
+api_seq_holds api_seq_qf api_letify api_simp api_clean_var api_filter_var
 api_filter_var_upstream api_split_goal api_split_branch api_tac_cut
 api_tac_clear api_tac_split api_tac_split_upstream api_tac_nf_xor
 api_tac_nf_xor_upstream api_tac_range api_tac_induction api_tac_rewrite
@@ -539,6 +539,14 @@ let () =
   (match api_wp fe [] (SIf (EVar 0, SSkip, SSkip)) q with
    | PAnd (PImp (_, PTrue), PImp (_, PTrue)) -> ()
    | _ -> check "wp if" false);
+  (* 3b. WpVcApi: the VC of a function at a concrete entry memory *)
+  let quot = TBin (ODiv, TVar 0, TVar 1) in
+  let mk ens = { f_formals = [ 0; 1 ]; f_req = PRel (RNe, TVar 1, TConst BigZ.zero); f_ens = ens;
+                 f_asg = []; f_body = SReturn (EBin (ODiv, EVar 0, EVar 1)) } in
+  let m72 = api_mem_of_list [ ((0, BigZ.zero), z 7); ((1, BigZ.zero), z (-2)) ] in
+  check "vc_at true" (api_vc_at fe (mk (PRel (REq, TResult, quot))) m72 = Some true);
+  check "vc_at false" (api_vc_at fe (mk (PRel (REq, TResult, TBin (OAdd, quot, TConst BigZ.one)))) m72 = Some false);
+  check "pqf" (api_pqf (api_fvc fe (mk PTrue)) && api_pdec m72 (PRel (REq, TVar 0, TConst (z 7))));
   (* 4. WpConditions: decision procedure and simplifiers *)
   let s_ok = { hyps = have (FCmp (RLe, c 1, x0)) SNil; goal = FCmp (RLt, c 0, x0) } in
   check "seq_qf" (api_seq_qf s_ok);

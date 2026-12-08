@@ -79,6 +79,8 @@ Print Assumptions NegativeWitnesses.fixed_norm_here_nested_satisfies_spec.
 Print Assumptions WpVcApi.seq_holds_spec.
 Print Assumptions WpVcApi.seq_holds_refutes.
 Print Assumptions WpVcApi.tactic_refuted_at_sound.
+Print Assumptions WpVcApi.pdec_spec.
+Print Assumptions WpVcApi.vc_at_spec.
 Print Assumptions WpVcCompCertBridge.bridge_divs.
 Print Assumptions WpVcCompCertBridge.bridge_mods.
 Print Assumptions WpVcCompCertBridge.bridge_sem_div.
@@ -233,7 +235,7 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shift
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
 Extract Inlined Constant Init.Nat.add => "(+)".
 
-(* WP_VC_CORE: 62 operations. *)
+(* WP_VC_CORE: 65 operations. *)
 Extraction "wp_vc_core_rocq.ml"
   WpVcApi.api_genv_of_list
   WpVcApi.api_mem_of_list
@@ -250,6 +252,9 @@ Extraction "wp_vc_core_rocq.ml"
   WpVcApi.api_wp
   WpVcApi.api_fvc
   WpVcApi.api_wf
+  WpVcApi.api_pqf
+  WpVcApi.api_pdec
+  WpVcApi.api_vc_at
   WpVcApi.api_wf_fd
   WpVcApi.api_swrites
   WpVcApi.api_call_alocs

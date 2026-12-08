@@ -125,6 +125,71 @@ Proof.
 Qed.
 
 (* ========================================================================= *)
+(* Decidable VC semantics (quantifier- and havoc-free fragment)              *)
+(* ========================================================================= *)
+
+Fixpoint pqf (p : pred) : bool :=
+  match p with
+  | PTrue | PFalse | PRel _ _ _ => true
+  | PNot p | PAt p _ | PLet _ _ _ p | PBind _ _ p | PSnap _ p | PSetRes _ p => pqf p
+  | PAnd p q | POr p q | PImp p q => pqf p && pqf q
+  | PForall _ _ | PExists _ _ | PHavoc _ _ | PForallRes _ => false
+  end.
+
+Fixpoint pdec (c : ctx) (p : pred) : bool :=
+  match p with
+  | PTrue => true
+  | PFalse => false
+  | PRel r a b => rel_dec r (teval c a) (teval c b)
+  | PNot p => negb (pdec c p)
+  | PAnd p q => pdec c p && pdec c q
+  | POr p q => pdec c p || pdec c q
+  | PImp p q => negb (pdec c p) || pdec c q
+  | PAt p l => match lab_mem c l with Some m => pdec (set_mem c m) p | None => false end
+  | PLet x i v p => pdec (set_mem c (upd (c_mem c) x (teval c i) (teval c v))) p
+  | PBind xs ts p => pdec (set_mem c (bind (c_mem c) xs (map (teval c) ts))) p
+  | PSnap l p => pdec (set_lab c l (c_mem c)) p
+  | PSetRes v p => pdec (set_res c (teval c v)) p
+  | PForall _ _ | PExists _ _ | PHavoc _ _ | PForallRes _ => false
+  end.
+
+Theorem pdec_spec : forall p c, pqf p = true -> (pdec c p = true <-> psat c p).
+Proof.
+  induction p; intros c H; simpl in *; try discriminate;
+    try (split; intros; first [reflexivity | exact I | discriminate | contradiction]);
+    try (apply IHp; exact H).
+  - apply rel_dec_spec.
+  - specialize (IHp c H). destruct (pdec c p); simpl;
+      repeat bconv; split; intro Hx; try reflexivity; try discriminate; tauto.
+  - apply andb_prop in H as [H1 H2]; specialize (IHp1 c H1); specialize (IHp2 c H2).
+    destruct (pdec c p1), (pdec c p2); simpl;
+      repeat bconv; split; intro Hx; try reflexivity; try discriminate; tauto.
+  - apply andb_prop in H as [H1 H2]; specialize (IHp1 c H1); specialize (IHp2 c H2).
+    destruct (pdec c p1), (pdec c p2); simpl;
+      repeat bconv; split; intro Hx; try reflexivity; try discriminate; tauto.
+  - apply andb_prop in H as [H1 H2]; specialize (IHp1 c H1); specialize (IHp2 c H2).
+    destruct (pdec c p1), (pdec c p2); simpl;
+      repeat bconv; split; intro Hx; try reflexivity; try discriminate; tauto.
+  - destruct (lab_mem c l); [apply IHp; exact H | split; intros; first [discriminate | contradiction]].
+Qed.
+
+(** Entry context of a function called in memory [m]. *)
+Definition entry_ctx (m : mem) : ctx := ctx_of (lset nolab LPre m) m.
+
+(** [vc_at fe fd m]: the verification condition of [fd] at the entry
+    memory [m], when it lies in the decidable fragment. *)
+Definition vc_at (fe : fenv) (fd : fdecl) (m : mem) : option bool :=
+  let p := fvc fe fd in if pqf p then Some (pdec (entry_ctx m) p) else None.
+
+Theorem vc_at_spec : forall fe fd m b, vc_at fe fd m = Some b ->
+  (b = true <-> psat (entry_ctx m) (fvc fe fd)).
+Proof.
+  intros fe fd m b H. unfold vc_at in H.
+  destruct (pqf (fvc fe fd)) eqn:Q; [|discriminate]. injection H as <-.
+  exact (pdec_spec (fvc fe fd) (entry_ctx m) Q).
+Qed.
+
+(* ========================================================================= *)
 (* Environments built from lists                                             *)
 (* ========================================================================= *)
 
@@ -167,6 +232,9 @@ Definition api_tformals (xs : list var) (t : term) : term := tformals xs t.
 Definition api_wp (fe : fenv) (F : list (list aloc)) (s : stmt) (Q : post) : pred := wp fe F s Q.
 Definition api_fvc (fe : fenv) (fd : fdecl) : pred := fvc fe fd.
 Definition api_wf (K : list nat) (s : stmt) : bool := wf K s.
+Definition api_pqf (p : pred) : bool := pqf p.
+Definition api_pdec (m : mem) (p : pred) : bool := pdec (entry_ctx m) p.
+Definition api_vc_at (fe : fenv) (fd : fdecl) (m : mem) : option bool := vc_at fe fd m.
 Definition api_wf_fd (fd : fdecl) : bool := wf_fd fd.
 Definition api_swrites (fe : fenv) (s : stmt) : list aloc := swrites fe s.
 Definition api_call_alocs (fd : fdecl) : list aloc := call_alocs fd.

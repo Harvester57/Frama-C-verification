@@ -285,6 +285,16 @@ type mem = var -> Zarith_shim.z -> Zarith_shim.z
 let upd m x i v y j =
   if (&&) (Nat.eqb y x) (Zarith_shim.z_eqb j i) then v else m y j
 
+(** val bind : mem -> var list -> Zarith_shim.z list -> mem **)
+
+let rec bind m xs vs =
+  match xs with
+  | [] -> m
+  | x :: xs' ->
+    (match vs with
+     | [] -> m
+     | v :: vs' -> bind (upd m x Zarith_shim.z_zero v) xs' vs')
+
 (** val mem0 : mem **)
 
 let mem0 _ _ =
@@ -502,6 +512,48 @@ type pred =
 | PSetRes of term * pred
 | PForallRes of pred
 
+type ctx = { c_mem : mem; c_lab : (label -> mem option);
+             c_log : (int -> Zarith_shim.z); c_res : Zarith_shim.z }
+
+(** val set_mem : ctx -> mem -> ctx **)
+
+let set_mem c m =
+  { c_mem = m; c_lab = c.c_lab; c_log = c.c_log; c_res = c.c_res }
+
+(** val set_lab : ctx -> label -> mem -> ctx **)
+
+let set_lab c l m =
+  { c_mem = c.c_mem; c_lab = (fun l' ->
+    if label_eqb l' l then Some m else c.c_lab l'); c_log = c.c_log; c_res =
+    c.c_res }
+
+(** val set_res : ctx -> Zarith_shim.z -> ctx **)
+
+let set_res c v =
+  { c_mem = c.c_mem; c_lab = c.c_lab; c_log = c.c_log; c_res = v }
+
+(** val lab_mem : ctx -> label -> mem option **)
+
+let lab_mem c l = match l with
+| LHere -> Some c.c_mem
+| _ -> c.c_lab l
+
+(** val teval : ctx -> term -> Zarith_shim.z **)
+
+let rec teval c = function
+| TConst z0 -> z0
+| TVar x -> c.c_mem x Zarith_shim.z_zero
+| TIdx (x, i) -> c.c_mem x (teval c i)
+| TLog n0 -> c.c_log n0
+| TResult -> c.c_res
+| TBin (o, a, b) -> binop_sem o (teval c a) (teval c b)
+| TNeg a -> Zarith_shim.z_opp (teval c a)
+| TNot a -> b2z (Zarith_shim.z_eqb (teval c a) Zarith_shim.z_zero)
+| TAt (t0, l) ->
+  (match lab_mem c l with
+   | Some m -> teval (set_mem c m) t0
+   | None -> Zarith_shim.z_zero)
+
 (** val term_of_expr : expr -> term **)
 
 let rec term_of_expr = function
@@ -511,6 +563,16 @@ let rec term_of_expr = function
 | EBin (o, a, b) -> TBin (o, (term_of_expr a), (term_of_expr b))
 | ENeg a -> TNeg (term_of_expr a)
 | ENot a -> TNot (term_of_expr a)
+
+(** val log0 : int -> Zarith_shim.z **)
+
+let log0 _ =
+  Zarith_shim.z_zero
+
+(** val ctx_of : (label -> mem option) -> mem -> ctx **)
+
+let ctx_of l m =
+  { c_mem = m; c_lab = l; c_log = log0; c_res = Zarith_shim.z_zero }
 
 type stmt =
 | SSkip
@@ -536,6 +598,18 @@ type fdecl = { f_formals : var list; f_req : pred; f_ens : pred;
 type fenv = int -> fdecl option
 
 type post = { q_n : pred; q_b : pred; q_c : pred; q_r : pred }
+
+type lenv = label -> mem option
+
+(** val nolab : lenv **)
+
+let nolab _ =
+  None
+
+(** val lset : lenv -> label -> mem -> lenv **)
+
+let lset le l m l' =
+  if label_eqb l' l then Some m else le l'
 
 (** val select_case : Zarith_shim.z -> cases -> cases option **)
 
@@ -1980,6 +2054,54 @@ let seq_qf s =
 let seq_holds g s =
   (||) (negb (seqn_dec g s.hyps)) (fdec g [] s.goal)
 
+(** val pqf : pred -> bool **)
+
+let rec pqf = function
+| PTrue -> true
+| PFalse -> true
+| PRel (_, _, _) -> true
+| PNot p0 -> pqf p0
+| PAnd (p0, q) -> (&&) (pqf p0) (pqf q)
+| POr (p0, q) -> (&&) (pqf p0) (pqf q)
+| PImp (p0, q) -> (&&) (pqf p0) (pqf q)
+| PAt (p0, _) -> pqf p0
+| PLet (_, _, _, p0) -> pqf p0
+| PBind (_, _, p0) -> pqf p0
+| PSnap (_, p0) -> pqf p0
+| PSetRes (_, p0) -> pqf p0
+| _ -> false
+
+(** val pdec : ctx -> pred -> bool **)
+
+let rec pdec c = function
+| PTrue -> true
+| PRel (r, a, b) -> rel_dec r (teval c a) (teval c b)
+| PNot p0 -> negb (pdec c p0)
+| PAnd (p0, q) -> (&&) (pdec c p0) (pdec c q)
+| POr (p0, q) -> (||) (pdec c p0) (pdec c q)
+| PImp (p0, q) -> (||) (negb (pdec c p0)) (pdec c q)
+| PAt (p0, l) ->
+  (match lab_mem c l with
+   | Some m -> pdec (set_mem c m) p0
+   | None -> false)
+| PLet (x, i, v, p0) ->
+  pdec (set_mem c (upd c.c_mem x (teval c i) (teval c v))) p0
+| PBind (xs, ts, p0) ->
+  pdec (set_mem c (bind c.c_mem xs (map (teval c) ts))) p0
+| PSnap (l, p0) -> pdec (set_lab c l c.c_mem) p0
+| PSetRes (v, p0) -> pdec (set_res c (teval c v)) p0
+| _ -> false
+
+(** val entry_ctx : mem -> ctx **)
+
+let entry_ctx m =
+  ctx_of (lset nolab LPre m) m
+
+(** val vc_at : fenv -> fdecl -> mem -> bool option **)
+
+let vc_at fe fd m =
+  let p = fvc fe fd in if pqf p then Some (pdec (entry_ctx m) p) else None
+
 (** val api_genv_of_list : Zarith_shim.z list -> genv **)
 
 let api_genv_of_list l n0 =
@@ -2070,6 +2192,21 @@ let api_fvc =
 
 let api_wf =
   wf
+
+(** val api_pqf : pred -> bool **)
+
+let api_pqf =
+  pqf
+
+(** val api_pdec : mem -> pred -> bool **)
+
+let api_pdec m p =
+  pdec (entry_ctx m) p
+
+(** val api_vc_at : fenv -> fdecl -> mem -> bool option **)
+
+let api_vc_at =
+  vc_at
 
 (** val api_wf_fd : fdecl -> bool **)
 
