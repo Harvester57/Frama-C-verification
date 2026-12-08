@@ -233,7 +233,7 @@ Fixpoint calls_wt (r : rhs) : Prop :=
   match r with
   | RPure _ => True
   | RCond _ r2 r3 => calls_wt r2 /\ calls_wt r3
-  | RCall f _ rk => forall n vs, in_range rk (oracle f n vs) = true
+  | RCall f _ rk => tenv (tmp rk) = rk /\ forall n vs, in_range rk (oracle f n vs) = true
   | RAnd _ r1 | ROr _ r1 => calls_wt r1
   end.
 
@@ -272,12 +272,12 @@ Proof.
 Qed.
 
 Theorem low_sound : forall r x os st v st',
-  tmp_ok -> ~ is_tmp x -> calls_wt r ->
+  ~ is_tmp x -> calls_wt r ->
   reval r st = Some (v, st') ->
   exists n st'', exec tenv oracle n (low x os r) st = Some (ONormal, st'') /\ low_post x os v st' st''.
 Proof.
   intros r x; induction r as [e|c r2 IH2 r3 IH3|f args rk|a r1 IH|a r1 IH];
-    intros os st v st' Tk Tx Wt H; simpl in H.
+    intros os st v st' Tx Wt H; simpl in H.
   - destruct (peval tenv (st_mem st) e) as [[v0 k]|] eqn:E; inversion H; subst; clear H.
     destruct (peval_app_ops tenv (st_mem st') os e v k E) as [k' E'].
     exists 1%nat; eexists; split; [simpl; rewrite E'; reflexivity|apply set_post_ok].
@@ -286,13 +286,14 @@ Proof.
     destruct (reval (if Z.eqb vc 0 then r3 else r2) st) as [[v0 s0]|] eqn:E; [|discriminate].
     inversion H; subst; clear H.
     destruct (Z.eqb vc 0) eqn:Z0.
-    + destruct (IH3 (CCv (uac (rkind r2) (rkind r3)) :: os) st v0 st' Tk Tx W3 E) as (n & s2 & X & P).
+    + destruct (IH3 (CCv (uac (rkind r2) (rkind r3)) :: os) st v0 st' Tx W3 E) as (n & s2 & X & P).
       exists (S n), s2; split; [simpl; rewrite Ec, Z0; exact X|exact P].
-    + destruct (IH2 (CCv (uac (rkind r2) (rkind r3)) :: os) st v0 st' Tk Tx W2 E) as (n & s2 & X & P).
+    + destruct (IH2 (CCv (uac (rkind r2) (rkind r3)) :: os) st v0 st' Tx W2 E) as (n & s2 & X & P).
       exists (S n), s2; split; [simpl; rewrite Ec, Z0; exact X|exact P].
   - destruct (peval_list tenv (st_mem st) args) as [vs|] eqn:Ea; [|discriminate].
     inversion H; subst; clear H.
     set (rv := oracle f (length (st_trace st)) vs).
+    destruct Wt as [Tk Wt].
     assert (Rr : in_range rk rv = true) by apply Wt.
     set (tr := st_trace st ++ [(f, vs)]).
     assert (Gen : forall os', os' = os -> exists n st'',
@@ -323,13 +324,13 @@ Proof.
       exists 2%nat; eexists; split; [simpl; rewrite Ea, Z0; simpl in E'; rewrite E'; reflexivity|apply set_post_ok].
     + destruct (reval r1 st) as [[v0 s0]|] eqn:E; [|discriminate].
       inversion H; subst; clear H.
-      destruct (IH (CNe0 :: os) st v0 st' Tk Tx Wt E) as (n & s2 & X & P).
+      destruct (IH (CNe0 :: os) st v0 st' Tx Wt E) as (n & s2 & X & P).
       exists (S n), s2; split; [simpl; rewrite Ea, Z0; exact X|exact P].
   - destruct (peval tenv (st_mem st) a) as [[va ka]|] eqn:Ea; [|discriminate].
     destruct (Z.eqb va 0) eqn:Z0.
     + destruct (reval r1 st) as [[v0 s0]|] eqn:E; [|discriminate].
       inversion H; subst; clear H.
-      destruct (IH (CNe0 :: os) st v0 st' Tk Tx Wt E) as (n & s2 & X & P).
+      destruct (IH (CNe0 :: os) st v0 st' Tx Wt E) as (n & s2 & X & P).
       exists (S n), s2; split; [simpl; rewrite Ea, Z0; exact X|exact P].
     + inversion H; subst; clear H.
       destruct (peval_app_ops tenv (st_mem st') os (PConst 1 KInt) 1 KInt eq_refl) as [k' E'].
@@ -338,14 +339,14 @@ Qed.
 
 (** The assignment [x = r] as a whole. *)
 Theorem asg_sound : forall r x st st',
-  tmp_ok -> ~ is_tmp x -> calls_wt r ->
+  ~ is_tmp x -> calls_wt r ->
   asg_src x r st = Some st' ->
   exists n st'', exec tenv oracle n (low x [] r) st = Some (ONormal, st'') /\
     st_trace st'' = st_trace st' /\ (forall y o, ~ is_tmp y -> st_mem st'' y o = st_mem st' y o).
 Proof.
-  intros r x st st' Tk Tx Wt H; unfold asg_src in H.
+  intros r x st st' Tx Wt H; unfold asg_src in H.
   destruct (reval r st) as [[v s1]|] eqn:E; [|discriminate]; inversion H; subst; clear H.
-  destruct (low_sound r x [] st v s1 Tk Tx Wt E) as (n & s2 & X & T & Vx & Oth).
+  destruct (low_sound r x [] st v s1 Tx Wt E) as (n & s2 & X & T & Vx & Oth).
   exists n, s2; repeat split; auto.
   intros y o Ny; simpl.
   destruct (Z.eqb_spec y x) as [->|Dy]; [destruct (Z.eqb_spec o 0) as [->|Do]|].
@@ -393,7 +394,7 @@ Definition low_postinc (y x : ident) (d : Z) : stmt :=
           ([], SSet y zero_off (PVar (tmp (tenv x))))].
 
 Theorem postinc_sound : forall y x d st st',
-  tmp_ok -> ~ is_tmp x -> ~ is_tmp y -> y <> x -> in_range KInt d = true ->
+  tenv (tmp (tenv x)) = tenv x -> ~ is_tmp x -> ~ is_tmp y -> y <> x -> in_range KInt d = true ->
   in_range (tenv x) (st_mem st x 0) = true ->
   postinc_src y x d st = Some st' ->
   exists st'', exec tenv oracle 5 (low_postinc y x d) st = Some (ONormal, st'') /\
