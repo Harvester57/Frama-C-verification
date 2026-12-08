@@ -1280,7 +1280,11 @@ let sf_upstream c =
         if c.c_cd
         then { c_requires =
                (app c.c_requires (app b.b_requires (b.b_assumes :: [])));
-               c_assigns = b.b_assigns; c_bhvs = []; c_cd = true }
+               c_assigns =
+               (match b.b_assigns with
+                | Some l0 -> Some l0
+                | None -> c.c_assigns);
+               c_bhvs = []; c_cd = true }
         else nonmerge
       | _ :: _ -> nonmerge))
 

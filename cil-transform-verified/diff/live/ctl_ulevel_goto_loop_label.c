@@ -1,5 +1,5 @@
 /* ctl_ulevel_goto_loop_label (#252 control): the same source without
-   -ulevel; the printed code recompiles to the native output 5 6. */
+   -ulevel; the printed code recompiles to the native output 5 7. */
 #include <stdio.h>
 int main(void) {
   int i = 0, n = 0;

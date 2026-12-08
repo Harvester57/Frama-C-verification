@@ -17,7 +17,9 @@
     ([contract_special_float.ml:42-49,93-102], #248), and, when a
     single complete and disjoint behavior [b] remains, merges it into
     the default behavior by *replacing* the default [assigns] with
-    [b]'s ([contract_special_float.ml:80-88], #249).
+    [b]'s when [b] has an [assigns] clause
+    ([contract_special_float.ml:80-88], #249; a [WritesAny] [b] keeps
+    the default clause, lines 82-83).
 
     Zero custom axioms, zero admitted proofs. *)
 
@@ -67,7 +69,9 @@ Definition sf_upstream (c : ctr) : ctr :=
     mkC (c_requires c ++ map (fun d x => negb (holds_all (b_requires d) x) || negb (b_assumes d x)) (removed c))
         (c_assigns c) (kept c) (c_cd c) in
   match kept c with
-  | [b] => if c_cd c then mkC (c_requires c ++ b_requires b ++ [b_assumes b]) (b_assigns b) [] true
+  | [b] => if c_cd c then
+             mkC (c_requires c ++ b_requires b ++ [b_assumes b])
+               (match b_assigns b with None => c_assigns c | Some l => Some l end) [] true
            else nonmerge
   | _ => nonmerge
   end.
