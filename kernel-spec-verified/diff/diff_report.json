@@ -1,0 +1,2491 @@
+{
+ "tool": "Frama-C kernel specification services (Property_status, Report, Statuses_by_call, ghost checks, Populate_spec / Infer_assigns / Asm_contracts, Reduc)",
+ "framac_version": "35.0~~dev (Bromine)",
+ "framac_source_commit": "438c6df4c2 2026-12-04",
+ "image": "framac-dropin-src:local",
+ "network": "none",
+ "seed": 42,
+ "jobs": 4,
+ "extracted_sha256": {
+  "extracted/kernel_spec_core_rocq.ml": "65c53844d7d23d30ca6d8fb3438966b3c9ba40f35124a2ec180fb850c6458a13",
+  "extracted/kernel_spec_core_rocq.mli": "d350d4c04b083cca402f55ce4b061985dc56fe0429e757a5d599509ab911d0c5",
+  "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+ },
+ "status": "passed",
+ "parts_passed": 5,
+ "parts": {
+  "A": {
+   "part": "A_c99_oracle",
+   "compilers": [
+    "gcc -O0",
+    "gcc -O2",
+    "clang -O0",
+    "clang -O2",
+    "gcc ASan+UBSan"
+   ],
+   "byte_identical_4way": true,
+   "sanitizer_clean": true,
+   "lines": 1071,
+   "record_counts": {
+    "FLT": 549,
+    "F32": 108,
+    "NONFIN": 4,
+    "MOD": 393,
+    "GHOST": 8,
+    "BOUND": 3,
+    "FACT": 6
+   },
+   "facts_total": 9,
+   "facts_true": 9,
+   "ghost_erasure": {
+    "asm": {
+     "full": [
+      4,
+      4
+     ],
+     "erased": [
+      7,
+      7
+     ]
+    },
+    "builtin": {
+     "full": [
+      0,
+      1
+     ],
+     "erased": [
+      5,
+      6
+     ]
+    },
+    "legal": {
+     "full": [
+      6,
+      7
+     ],
+     "erased": [
+      6,
+      7
+     ]
+    },
+    "legal_ptr": {
+     "full": [
+      3,
+      7
+     ],
+     "erased": [
+      3,
+      7
+     ]
+    }
+   },
+   "ghost_legal_agree_illegal_differ": true,
+   "passed": true
+  },
+  "B": {
+   "part": "B_live_reproducers",
+   "reproducers": 12,
+   "reproducers_confirmed": 12,
+   "controls": 11,
+   "controls_ok": 11,
+   "expected_divergences": [
+    {
+     "file": "live/ctrl_cycle_memo_order.c",
+     "property": "D",
+     "live": "CValid",
+     "verified": "CValidUnderHyp",
+     "observed": true
+    }
+   ],
+   "cases": [
+    {
+     "file": "live/bug_asm_memory_clobber.c",
+     "stem": "bug_asm_memory_clobber",
+     "defect": "design_asm_memory_clobber",
+     "role": "bug",
+     "class": "design",
+     "issue": "none",
+     "commands": [
+      "frama-c bug_asm_memory_clobber.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
+     ],
+     "expect": [
+      {
+       "expect": "present assigns \\\\nothing; \\*/ __asm__ volatile \\(\"movl \\$5, \\(%0\\)\"",
+       "holds": true,
+       "matched": "assigns \\nothing; */ __asm__ volatile (\"movl $5, (%0)\""
+      },
+      {
+       "expect": "present Assuming no side effects beyond those mentioned in operands",
+       "holds": true,
+       "matched": "Assuming no side effects beyond those mentioned in operands"
+      },
+      {
+       "expect": "present \\[ Partial \\] Assertion 'X0' \\([^)]*\\) By Wp.typed \\(v1\\), with pending: - Assigns nothing at assembly",
+       "holds": true,
+       "matched": "[ Partial ] Assertion 'X0' (\"bug_asm_memory_clobber.c\", line 18) By Wp.typed (v1), with pending: - Assigns nothing at assembly"
+      }
+     ],
+     "expectations_hold": true,
+     "cc_expect": [
+      {
+       "expect": "present x=5",
+       "holds": true,
+       "matched": "x=5"
+      }
+     ],
+     "cc_holds": true,
+     "cc_output": {
+      "gcc": [
+       "x=5",
+       "",
+       "EXIT 0"
+      ],
+      "clang": [
+       "x=5",
+       "",
+       "EXIT 0"
+      ]
+     },
+     "c99_ub_header": "no",
+     "sanitizer": "clean",
+     "sanitizer_agrees": true,
+     "observed": "asm with an address input and a \"memory\" clobber gets assigns \\nothing (warned: the clobber is ignored); WP proves x == 0 with that generated contract as only pending hypothesis while the asm stores 5 into x",
+     "expected_divergence": [],
+     "model_agrees": true,
+     "confirmed": true
+    },
+    {
+     "file": "live/bug_callsite_fptr_proxy.c",
+     "stem": "bug_callsite_fptr_proxy",
+     "defect": "bug_callsite_fptr_proxy",
+     "role": "bug",
+     "class": "bug",
+     "issue": "214",
+     "commands": [
+      "frama-c bug_callsite_fptr_proxy.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report"
+     ],
+     "expect": [
+      {
+       "expect": "present \\[ Valid \\] Pre-condition 'Pos'",
+       "holds": true,
+       "matched": "[ Valid ] Pre-condition 'Pos'"
+      }
+     ],
+     "expectations_hold": true,
+     "cc_expect": [
+      {
+       "expect": "present f entered with x=-1",
+       "holds": true,
+       "matched": "f entered with x=-1"
+      }
+     ],
+     "cc_holds": true,
+     "cc_output": {
+      "gcc": [
+       "f entered with x=1",
+       "f entered with x=-1",
+       "",
+       "EXIT 0"
+      ],
+      "clang": [
+       "f entered with x=1",
+       "f entered with x=-1",
+       "",
+       "EXIT 0"
+      ]
+     },
+     "c99_ub_header": "no",
+     "sanitizer": "clean",
+     "sanitizer_agrees": true,
+     "observed": "the precondition proxy only conjoins direct call sites: Pos is Valid although fp(-1) enters f with x == -1 (gcc/clang)",
+     "expected_divergence": [],
+     "model_agrees": true,
+     "confirmed": true
+    },
+    {
+     "file": "live/bug_classify_invalid_under_hyp.c",
+     "stem": "bug_classify_invalid_under_hyp",
+     "defect": "bug_classify_invalid_under_hyp",
+     "role": "bug",
+     "class": "bug",
+     "issue": "213",
+     "commands": [
+      "frama-c bug_classify_invalid_under_hyp.c -eva -then -report -then -report-classify -report-exit",
+      "DIFF_PROBE_MODE=script DIFF_QUERY=P DIFF_PROBE_OUT=dump.json frama-c bug_classify_invalid_under_hyp.c -eva -then -load-module diff_probe_upstream.cmxs"
+     ],
+     "expect": [
+      {
+       "expect": "present got status invalid",
+       "holds": true,
+       "matched": "got status invalid"
+      },
+      {
+       "expect": "present \\[ Alarm \\] Assertion 'P'",
+       "holds": true,
+       "matched": "[ Alarm ] Assertion 'P'"
+      },
+      {
+       "expect": "present \\[report\\] Classification",
+       "holds": true,
+       "matched": "[report] Classification"
+      },
+      {
+       "expect": "absent main_assert_P",
+       "holds": true,
+       "matched": ""
+      },
+      {
+       "expect": "present consolidated P: CInvalidUnderHyp",
+       "holds": true,
+       "matched": "consolidated P: CInvalidUnderHyp"
+      }
+     ],
+     "expectations_hold": true,
+     "cc_expect": [
+      {
+       "expect": "present x=5 P=0",
+       "holds": true,
+       "matched": "x=5 P=0"
+      }
+     ],
+     "cc_holds": true,
+     "cc_output": {
+      "gcc": [
+       "x=5 P=0",
+       "",
+       "EXIT 5"
+      ],
+      "clang": [
+       "x=5 P=0",
+       "",
+       "EXIT 5"
+      ]
+     },
+     "c99_ub_header": "no",
+     "sanitizer": "rc5",
+     "sanitizer_agrees": true,
+     "observed": "Eva proves P invalid (Invalid_under_hyp: untried reachability); -report-classify lists nothing (no ERROR, no REVIEW) and exits 0, while gcc reaches P with x == 5",
+     "expected_divergence": [],
+     "model_agrees": true,
+     "confirmed": true
+    },
+    {
+     "file": "live/bug_cycle_memo_order.c",
+     "stem": "bug_cycle_memo_order",
+     "defect": "bug_cycle_memo_order",
+     "role": "bug",
+     "class": "bug",
+     "issue": "212",
+     "commands": [
+      "frama-c bug_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report",
+      "DIFF_PROBE_MODE=script DIFF_QUERY=A,D;D,A DIFF_PROBE_OUT=dump.json frama-c bug_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -load-module diff_probe_upstream.cmxs"
+     ],
+     "expect": [
+      {
+       "expect": "present \\[ Valid \\] Assertion 'D'",
+       "holds": true,
+       "matched": "[ Valid ] Assertion 'D'"
+      },
+      {
+       "expect": "present \\[ - \\] Assertion 'C'",
+       "holds": true,
+       "matched": "[ - ] Assertion 'C'"
+      },
+      {
+       "expect": "present order 1 consolidated D: CValid\\b",
+       "holds": true,
+       "matched": "order 1 consolidated D: CValid"
+      },
+      {
+       "expect": "present order 2 consolidated D: CValidUnderHyp",
+       "holds": true,
+       "matched": "order 2 consolidated D: CValidUnderHyp"
+      }
+     ],
+     "expectations_hold": true,
+     "cc_expect": [
+      {
+       "expect": "present D=1 D=0",
+       "holds": true,
+       "matched": "D=1 D=0"
+      }
+     ],
+     "cc_holds": true,
+     "cc_output": {
+      "gcc": [
+       "D=1",
+       "D=0",
+       "",
+       "EXIT 0"
+      ],
+      "clang": [
+       "D=1",
+       "D=0",
+       "",
+       "EXIT 0"
+      ]
+     },
+     "c99_ub_header": "no",
+     "sanitizer": "clean",
+     "sanitizer_agrees": true,
+     "observed": "WP + report print D Valid although C (after x = input()) is unproved; querying D before A gives Valid_under_hyp (one process, memo cleared between orders); gcc/clang with input() == 0: D is false at iteration 2",
+     "expected_divergence": [],
+     "model_agrees": true,
+     "confirmed": true
+    },
+    {
+     "file": "live/bug_false_reachable_dead.c",
+     "stem": "bug_false_reachable_dead",
+     "defect": "bug_false_reachable_dead",
+     "role": "bug",
+     "class": "bug",
+     "issue": "215",
+     "commands": [
+      "DIFF_PROBE_MODE=script DIFF_EMITS=1:pQ:T:;2:pQ:FAR:;1:pP:T:pU;2:pP:FAR:;1:pU:DK: DIFF_QUERY=pP,pQ,pU DIFF_PROBE_OUT=dump.json frama-c bug_false_reachable_dead.c -load-module diff_probe_upstream.cmxs -then -report"
+     ],
+     "expect": [
+      {
+       "expect": "present consolidated pP: CInvalidButDead",
+       "holds": true,
+       "matched": "consolidated pP: CInvalidButDead"
+      },
+      {
+       "expect": "present \\[ Dead \\] Assertion 'pP'",
+       "holds": true,
+       "matched": "[ Dead ] Assertion 'pP'"
+      }
+     ],
+     "expectations_hold": true,
+     "cc_expect": [
+      {
+       "expect": "present pP=0",
+       "holds": true,
+       "matched": "pP=0"
+      }
+     ],
+     "cc_holds": true,
+     "cc_output": {
+      "gcc": [
+       "pP=0",
+       "",
+       "EXIT 0"
+      ],
+      "clang": [
+       "pP=0",
+       "",
+       "EXIT 0"
+      ]
+     },
+     "c99_ub_header": "no",
+     "sanitizer": "clean",
+     "sanitizer_agrees": true,
+     "observed": "API level: True under the untried hypothesis pU plus a hypothesis-free False_and_reachable consolidate Invalid_but_dead (\"Dead\", classified PROVED); gcc reaches pP false with x == 1",
+     "expected_divergence": [],
+     "model_agrees": true,
+     "confirmed": true
+    },
+    {
+     "file": "live/bug_ghost_builtin_write.c",
+     "stem": "bug_ghost_builtin_write",
+     "defect": "bug_ghost_builtin_write",
+     "role": "bug",
+     "class": "bug",
+     "issue": "222",
+     "commands": [
+      "frama-c bug_ghost_builtin_write.c -machdep gcc_x86_64 -wp -wp-rte -wp-prover alt-ergo,z3 -wp-timeout 20 -wp-par 1 -wp-fct main -then -report"
+     ],
+     "expect": [
+      {
+       "expect": "absent invalid user input",
+       "holds": true,
+       "matched": ""
+      },
+      {
+       "expect": "absent ghost:bad-use",
+       "holds": true,
+       "matched": ""
+      },
+      {
+       "expect": "present \\[ Valid \\] Assertion 'X1'",
+       "holds": true,
+       "matched": "[ Valid ] Assertion 'X1'"
+      },
+      {
+       "expect": "present \\[ Valid \\] Assertion 'rte,division_by_zero'",
+       "holds": true,
+       "matched": "[ Valid ] Assertion 'rte,division_by_zero'"
+      }
+     ],
+     "expectations_hold": true,
+     "cc_expect": [
+      {
+       "expect": "present SIGNAL 8",
+       "holds": true,
+       "matched": "SIGNAL 8"
+      }
+     ],
+     "cc_holds": true,
+     "cc_output": {
+      "gcc": [
+       "SIGNAL 8"
+      ],
+      "clang": [
+       "SIGNAL 8"
+      ]
+     },
+     "c99_ub_header": "yes",
+     "sanitizer": "ub",
+     "sanitizer_agrees": true,
+     "observed": "the ghost checker accepts a builtin call writing the non-ghost x from ghost code; WP proves x == 1 and the division safe, while the compiled (ghost-erased) program divides by zero",
+     "expected_divergence": [],
+     "model_agrees": true,
+     "confirmed": true
+    },
+    {
+     "file": "live/bug_ghost_nonterm_call.c",
+     "stem": "bug_ghost_nonterm_call",
+     "defect": "bug_ghost_nonterm_call",
+     "role": "bug",
+     "class": "bug",
+     "issue": "223",
+     "commands": [
+      "frama-c bug_ghost_nonterm_call.c -machdep gcc_x86_64 -eva -then -report"
+     ],
+     "expect": [
+      {
+       "expect": "absent invalid user input",
+       "holds": true,
+       "matched": ""
+      },
+      {
+       "expect": "present NON TERMINATING FUNCTION",
+       "holds": true,
+       "matched": "NON TERMINATING FUNCTION"
+      },
+      {
+       "expect": "present \\[ Dead \\] Assertion 'NZ'",
+       "holds": true,
+       "matched": "[ Dead ] Assertion 'NZ'"
+      },
+      {
+       "expect": "absent division_by_zero",
+       "holds": true,
+       "matched": ""
+      }
+     ],
+     "expectations_hold": true,
+     "cc_expect": [
+      {
+       "expect": "present SIGNAL 8",
+       "holds": true,
+       "matched": "SIGNAL 8"
+      }
+     ],
+     "cc_holds": true,
+     "cc_output": {
+      "gcc": [
+       "SIGNAL 8"
+      ],
+      "clang": [
+       "SIGNAL 8"
+      ]
+     },
+     "c99_ub_header": "yes",
+     "sanitizer": "ub",
+     "sanitizer_agrees": true,
+     "observed": "a call to a non-terminating ghost function is accepted; Eva treats the rest of main as dead (no division alarm, NZ Dead) while the ghost-erased binary divides by zero",
+     "expected_divergence": [],
+     "model_agrees": true,
+     "confirmed": true
+    },
+    {
+     "file": "live/bug_infer_assigns_ptr_to_ptr.c",
+     "stem": "bug_infer_assigns_ptr_to_ptr",
+     "defect": "design_infer_assigns_ptr_to_ptr",
+     "role": "bug",
+     "class": "design",
+     "issue": "none",
+     "commands": [
+      "frama-c bug_infer_assigns_ptr_to_ptr.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
+     ],
+     "expect": [
+      {
+       "expect": "present Neither code nor specification for function f_pp",
+       "holds": true,
+       "matched": "Neither code nor specification for function f_pp"
+      },
+      {
+       "expect": "present assigns \\\\nothing; \\*/ void f_pp\\(int \\*\\*pp\\);",
+       "holds": true,
+       "matched": "assigns \\nothing; */ void f_pp(int **pp);"
+      },
+      {
+       "expect": "present \\[ Valid \\] Assertion 'A'",
+       "holds": true,
+       "matched": "[ Valid ] Assertion 'A'"
+      },
+      {
+       "expect": "present \\[ Valid \\] Assertion 'G'",
+       "holds": true,
+       "matched": "[ Valid ] Assertion 'G'"
+      }
+     ],
+     "expectations_hold": true,
+     "cc_expect": [
+      {
+       "expect": "present a=2 p_is_&a=0",
+       "holds": true,
+       "matched": "a=2 p_is_&a=0"
+      },
+      {
+       "expect": "present g=2",
+       "holds": true,
+       "matched": "g=2"
+      }
+     ],
+     "cc_holds": true,
+     "cc_output": {
+      "gcc": [
+       "a=2 p_is_&a=0 g=2",
+       "",
+       "EXIT 0"
+      ],
+      "clang": [
+       "a=2 p_is_&a=0 g=2",
+       "",
+       "EXIT 0"
+      ]
+     },
+     "c99_ub_header": "no",
+     "sanitizer": "clean",
+     "sanitizer_agrees": true,
+     "observed": "the generated (warned) contract of a prototype taking int ** is assigns \\nothing; WP proves A (and G for a global write) while the implementation writes **pp, *pp and g",
+     "expected_divergence": [],
+     "model_agrees": true,
+     "confirmed": true
+    },
+    {
+     "file": "live/bug_reduc_congruence_negative.c",
+     "stem": "bug_reduc_congruence_negative",
+     "defect": "bug_reduc_congruence_negative",
+     "role": "bug",
+     "class": "bug",
+     "issue": "226",
+     "commands": [
+      "frama-c bug_reduc_congruence_negative.c -eva -reduc -then -wp -wp-prover alt-ergo -wp-timeout 10 -wp-par 1 -wp-prop=I1 -then -report -then -print -no-unicode"
+     ],
+     "expect": [
+      {
+       "expect": "present x % 4 == 1;",
+       "holds": true,
+       "matched": "x % 4 == 1;"
+      },
+      {
+       "expect": "present \\[ Valid \\] Check 'I1'",
+       "holds": true,
+       "matched": "[ Valid ] Check 'I1'"
+      }
+     ],
+     "expectations_hold": true,
+     "cc_expect": [
+      {
+       "expect": "present y=-399 y%4=-3",
+       "holds": true,
+       "matched": "y=-399 y%4=-3"
+      }
+     ],
+     "cc_holds": true,
+     "cc_output": {
+      "gcc": [
+       "y=-395 y%4=-3",
+       "y=-391 y%4=-3",
+       "",
+       "EXIT 10"
+      ],
+      "clang": [
+       "y=-395 y%4=-3",
+       "y=-391 y%4=-3",
+       "",
+       "EXIT 10"
+      ]
+     },
+     "c99_ub_header": "no",
+     "sanitizer": "rc10",
+     "sanitizer_agrees": true,
+     "observed": "Eva's floor congruence (rem 1 mod 4) is printed with the truncating ACSL %: x % 4 == 1 excludes -399; WP proves the false check I1",
+     "expected_divergence": [],
+     "model_agrees": true,
+     "confirmed": true
+    },
+    {
+     "file": "live/bug_reduc_float_bound_inward.c",
+     "stem": "bug_reduc_float_bound_inward",
+     "defect": "bug_reduc_float_bound_inward",
+     "role": "bug",
+     "class": "bug",
+     "issue": "225",
+     "commands": [
+      "frama-c bug_reduc_float_bound_inward.c -eva -reduc -reduc-gen-annot all -then -wp -wp-prover alt-ergo -wp-prop B1 -wp-timeout 10 -wp-par 1 -then -report -then -print -no-unicode"
+     ],
+     "expect": [
+      {
+       "expect": "present x <= 0.333333333333;",
+       "holds": true,
+       "matched": "x <= 0.333333333333;"
+      },
+      {
+       "expect": "present \\[ Valid \\] Check 'B1'",
+       "holds": true,
+       "matched": "[ Valid ] Check 'B1'"
+      }
+     ],
+     "expectations_hold": true,
+     "cc_expect": [
+      {
+       "expect": "present \\(x<=0.333333333333\\)=0",
+       "holds": true,
+       "matched": "(x<=0.333333333333)=0"
+      },
+      {
+       "expect": "present B1=0",
+       "holds": true,
+       "matched": "B1=0"
+      }
+     ],
+     "cc_holds": true,
+     "cc_output": {
+      "gcc": [
+       "x=0x1.5555555555555p-2 (x<=0.333333333333)=0 B1=0",
+       "",
+       "EXIT 10"
+      ],
+      "clang": [
+       "x=0x1.5555555555555p-2 (x<=0.333333333333)=0 B1=0",
+       "",
+       "EXIT 10"
+      ]
+     },
+     "c99_ub_header": "no",
+     "sanitizer": "rc10",
+     "sanitizer_agrees": true,
+     "observed": "the reduc bound x <= 0.333333333333 (%.12g) excludes x = 1.0/3.0; WP proves the false check B1 from it",
+     "expected_divergence": [],
+     "model_agrees": true,
+     "confirmed": true
+    },
+    {
+     "file": "live/bug_reduc_float_bound_inward_rte.c",
+     "stem": "bug_reduc_float_bound_inward_rte",
+     "defect": "bug_reduc_float_bound_inward",
+     "role": "bug",
+     "class": "bug",
+     "issue": "225",
+     "commands": [
+      "frama-c bug_reduc_float_bound_inward_rte.c -eva -reduc -reduc-gen-annot all -then -wp -wp-prover alt-ergo -wp-timeout 10 -wp-par 1 -wp-prop=Eva -then -report -then -print -no-unicode"
+     ],
+     "expect": [
+      {
+       "expect": "present big <= 1e\\+308;",
+       "holds": true,
+       "matched": "big <= 1e+308;"
+      },
+      {
+       "expect": "present \\[ Valid \\] Assertion 'Eva,division_by_zero'",
+       "holds": true,
+       "matched": "[ Valid ] Assertion 'Eva,division_by_zero'"
+      }
+     ],
+     "expectations_hold": true,
+     "cc_expect": [
+      {
+       "expect": "present big=0x1.1ccf385ebc8ap\\+1023",
+       "holds": true,
+       "matched": "big=0x1.1ccf385ebc8ap+1023"
+      }
+     ],
+     "cc_holds": true,
+     "cc_output": {
+      "gcc": [
+       "big=0x1.1ccf385ebc8ap+1023",
+       "",
+       "EXIT 11"
+      ],
+      "clang": [
+       "big=0x1.1ccf385ebc8ap+1023",
+       "",
+       "EXIT 11"
+      ]
+     },
+     "c99_ub_header": "no",
+     "sanitizer": "rc11",
+     "sanitizer_agrees": true,
+     "observed": "the bound big <= 1e+308 excludes (double)1e308 = 0x1.1ccf385ebc8ap+1023 > 10^308; the contradictory hypotheses discharge the Eva division_by_zero alarm (a volatile v = 0 divides by zero)",
+     "expected_divergence": [],
+     "model_agrees": true,
+     "confirmed": true
+    },
+    {
+     "file": "live/bug_reduc_nan_false.c",
+     "stem": "bug_reduc_nan_false",
+     "defect": "bug_reduc_nan_false",
+     "role": "bug",
+     "class": "bug",
+     "issue": "224",
+     "commands": [
+      "frama-c bug_reduc_nan_false.c -warn-special-float none -eva -reduc -reduc-gen-annot all -then -print -no-unicode -ocode out.c",
+      "frama-c out.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -wp-prop A3"
+     ],
+     "expect": [
+      {
+       "expect": "present assert Reduc: \\\\false;",
+       "holds": true,
+       "matched": "assert Reduc: \\false;"
+      },
+      {
+       "expect": "present Proved goals: 1 / 1",
+       "holds": true,
+       "matched": "Proved goals: 1 / 1"
+      }
+     ],
+     "expectations_hold": true,
+     "cc_expect": [
+      {
+       "expect": "present A3=0",
+       "holds": true,
+       "matched": "A3=0"
+      },
+      {
+       "expect": "present EXIT 10",
+       "holds": true,
+       "matched": "EXIT 10"
+      }
+     ],
+     "cc_holds": true,
+     "cc_output": {
+      "gcc": [
+       "isnan=1 A3=0",
+       "",
+       "EXIT 10"
+      ],
+      "clang": [
+       "isnan=1 A3=0",
+       "",
+       "EXIT 10"
+      ]
+     },
+     "c99_ub_header": "no",
+     "sanitizer": "rc10",
+     "sanitizer_agrees": true,
+     "observed": "reduc turns a NaN-possible double into assert \\false; WP then proves the false A3, while gcc reaches A3 with z = NaN",
+     "expected_divergence": [],
+     "model_agrees": true,
+     "confirmed": true
+    },
+    {
+     "file": "live/ctrl_asm_memory_clobber.c",
+     "stem": "ctrl_asm_memory_clobber",
+     "defect": "design_asm_memory_clobber",
+     "role": "ctrl",
+     "class": "design",
+     "issue": "none",
+     "commands": [
+      "frama-c ctrl_asm_memory_clobber.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
+     ],
+     "expect": [
+      {
+       "expect": "present assigns \\*\\(p \\+ \\(\\.\\.\\)\\);",
+       "holds": true,
+       "matched": "assigns *(p + (..));"
+      },
+      {
+       "expect": "present \\[ - \\] Assertion 'X0'",
+       "holds": true,
+       "matched": "[ - ] Assertion 'X0'"
+      }
+     ],
+     "expectations_hold": true,
+     "cc_expect": [
+      {
+       "expect": "present x=5",
+       "holds": true,
+       "matched": "x=5"
+      }
+     ],
+     "cc_holds": true,
+     "cc_output": {
+      "gcc": [
+       "x=5",
+       "",
+       "EXIT 0"
+      ],
+      "clang": [
+       "x=5",
+       "",
+       "EXIT 0"
+      ]
+     },
+     "c99_ub_header": "no",
+     "sanitizer": "clean",
+     "sanitizer_agrees": true,
+     "observed": "the same store through a pointer variable operand gets assigns *(p + (..)) and the assertion stays unproved",
+     "expected_divergence": [],
+     "model_agrees": true,
+     "confirmed": true
+    },
+    {
+     "file": "live/ctrl_callsite_fptr_proxy.c",
+     "stem": "ctrl_callsite_fptr_proxy",
+     "defect": "bug_callsite_fptr_proxy",
+     "role": "ctrl",
+     "class": "bug",
+     "issue": "214",
+     "commands": [
+      "frama-c ctrl_callsite_fptr_proxy.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report"
+     ],
+     "expect": [
+      {
+       "expect": "present \\[ - \\] Pre-condition 'Pos'",
+       "holds": true,
+       "matched": "[ - ] Pre-condition 'Pos'"
+      },
+      {
+       "expect": "absent \\[ Valid \\] Pre-condition 'Pos'",
+       "holds": true,
+       "matched": ""
+      }
+     ],
+     "expectations_hold": true,
+     "cc_expect": [
+      {
+       "expect": "present f entered with x=-1",
+       "holds": true,
+       "matched": "f entered with x=-1"
+      }
+     ],
+     "cc_holds": true,
+     "cc_output": {
+      "gcc": [
+       "f entered with x=1",
+       "f entered with x=-1",
+       "",
+       "EXIT 0"
+      ],
+      "clang": [
+       "f entered with x=1",
+       "f entered with x=-1",
+       "",
+       "EXIT 0"
+      ]
+     },
+     "c99_ub_header": "no",
+     "sanitizer": "clean",
+     "sanitizer_agrees": true,
+     "observed": "with a calls clause the indirect call site is a proxy instance and Pos stays unproved",
+     "expected_divergence": [],
+     "model_agrees": true,
+     "confirmed": true
+    },
+    {
+     "file": "live/ctrl_classify_invalid_under_hyp.c",
+     "stem": "ctrl_classify_invalid_under_hyp",
+     "defect": "bug_classify_invalid_under_hyp",
+     "role": "ctrl",
+     "class": "bug",
+     "issue": "213",
+     "commands": [
+      "frama-c ctrl_classify_invalid_under_hyp.c -eva -then -report -then -report-classify -report-exit",
+      "DIFF_PROBE_MODE=script DIFF_QUERY=P DIFF_PROBE_OUT=dump.json frama-c ctrl_classify_invalid_under_hyp.c -eva -then -load-module diff_probe_upstream.cmxs"
+     ],
+     "expect": [
+      {
+       "expect": "present \\[REVIEW:unclassified.unknown\\] main_assert_P",
+       "holds": true,
+       "matched": "[REVIEW:unclassified.unknown] main_assert_P"
+      },
+      {
+       "expect": "present consolidated P: CUnknown",
+       "holds": true,
+       "matched": "consolidated P: CUnknown"
+      }
+     ],
+     "expectations_hold": true,
+     "cc_expect": [
+      {
+       "expect": "present x=1 P=1",
+       "holds": true,
+       "matched": "x=1 P=1"
+      }
+     ],
+     "cc_holds": true,
+     "cc_output": {
+      "gcc": [
+       "x=1 P=1",
+       "",
+       "EXIT 1"
+      ],
+      "clang": [
+       "x=1 P=1",
+       "",
+       "EXIT 1"
+      ]
+     },
+     "c99_ub_header": "no",
+     "sanitizer": "rc1",
+     "sanitizer_agrees": true,
+     "observed": "same program with an unknown input (Eva Unknown): the property is classified REVIEW",
+     "expected_divergence": [],
+     "model_agrees": true,
+     "confirmed": true
+    },
+    {
+     "file": "live/ctrl_cycle_memo_order.c",
+     "stem": "ctrl_cycle_memo_order",
+     "defect": "bug_cycle_memo_order",
+     "role": "ctrl",
+     "class": "bug",
+     "issue": "212",
+     "commands": [
+      "frama-c ctrl_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report",
+      "DIFF_PROBE_MODE=script DIFF_QUERY=A,D;D,A DIFF_PROBE_OUT=dump.json frama-c ctrl_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -load-module diff_probe_upstream.cmxs"
+     ],
+     "expect": [
+      {
+       "expect": "present \\[ Valid \\] Assertion 'D'",
+       "holds": true,
+       "matched": "[ Valid ] Assertion 'D'"
+      },
+      {
+       "expect": "present \\[ Valid \\] Assertion 'C'",
+       "holds": true,
+       "matched": "[ Valid ] Assertion 'C'"
+      },
+      {
+       "expect": "present order 1 consolidated D: CValid\\b",
+       "holds": true,
+       "matched": "order 1 consolidated D: CValid"
+      },
+      {
+       "expect": "present order 2 consolidated D: CValid\\b",
+       "holds": true,
+       "matched": "order 2 consolidated D: CValid"
+      }
+     ],
+     "expectations_hold": true,
+     "cc_expect": [
+      {
+       "expect": "present D=1 D=1",
+       "holds": true,
+       "matched": "D=1 D=1"
+      },
+      {
+       "expect": "absent D=0",
+       "holds": true,
+       "matched": ""
+      }
+     ],
+     "cc_holds": true,
+     "cc_output": {
+      "gcc": [
+       "D=1",
+       "D=1",
+       "",
+       "EXIT 0"
+      ],
+      "clang": [
+       "D=1",
+       "D=1",
+       "",
+       "EXIT 0"
+      ]
+     },
+     "c99_ub_header": "no",
+     "sanitizer": "clean",
+     "sanitizer_agrees": true,
+     "observed": "fully proved variant (x = input() dropped): D Valid in every query order and true at run time; the verified model answers Valid_under_hyp on the A <-> D cycle (sound refinement, recorded as an expected divergence)",
+     "expected_divergence": [
+      "D live CValid verified CValidUnderHyp"
+     ],
+     "model_agrees": true,
+     "confirmed": true
+    },
+    {
+     "file": "live/ctrl_false_reachable_dead.c",
+     "stem": "ctrl_false_reachable_dead",
+     "defect": "bug_false_reachable_dead",
+     "role": "ctrl",
+     "class": "bug",
+     "issue": "215",
+     "commands": [
+      "DIFF_PROBE_MODE=script DIFF_EMITS=1:pP:T:;2:pP:FAR: DIFF_QUERY=pP DIFF_PROBE_OUT=dump.json frama-c ctrl_false_reachable_dead.c -load-module diff_probe_upstream.cmxs -then -report"
+     ],
+     "expect": [
+      {
+       "expect": "present consolidated pP: CInconsistent",
+       "holds": true,
+       "matched": "consolidated pP: CInconsistent"
+      },
+      {
+       "expect": "present \\[ Unsound \\] Assertion 'pP'",
+       "holds": true,
+       "matched": "[ Unsound ] Assertion 'pP'"
+      }
+     ],
+     "expectations_hold": true,
+     "cc_expect": [
+      {
+       "expect": "present pP=0",
+       "holds": true,
+       "matched": "pP=0"
+      }
+     ],
+     "cc_holds": true,
+     "cc_output": {
+      "gcc": [
+       "pP=0",
+       "",
+       "EXIT 0"
+      ],
+      "clang": [
+       "pP=0",
+       "",
+       "EXIT 0"
+      ]
+     },
+     "c99_ub_header": "no",
+     "sanitizer": "clean",
+     "sanitizer_agrees": true,
+     "observed": "both emitters hypothesis-free: the conflict is reported Inconsistent (Unsound)",
+     "expected_divergence": [],
+     "model_agrees": true,
+     "confirmed": true
+    },
+    {
+     "file": "live/ctrl_ghost_builtin_write.c",
+     "stem": "ctrl_ghost_builtin_write",
+     "defect": "bug_ghost_builtin_write",
+     "role": "ctrl",
+     "class": "bug",
+     "issue": "222",
+     "commands": [
+      "frama-c ctrl_ghost_builtin_write.c -machdep gcc_x86_64 -wp -wp-rte -wp-prover alt-ergo,z3 -wp-timeout 20 -wp-par 1 -wp-fct main -then -report"
+     ],
+     "expect": [
+      {
+       "expect": "present \\[ Valid \\] Assertion 'X1'",
+       "holds": true,
+       "matched": "[ Valid ] Assertion 'X1'"
+      },
+      {
+       "expect": "present \\[ Valid \\] Assertion 'rte,division_by_zero'",
+       "holds": true,
+       "matched": "[ Valid ] Assertion 'rte,division_by_zero'"
+      }
+     ],
+     "expectations_hold": true,
+     "cc_expect": [
+      {
+       "expect": "present x=1 z=100",
+       "holds": true,
+       "matched": "x=1 z=100"
+      }
+     ],
+     "cc_holds": true,
+     "cc_output": {
+      "gcc": [
+       "x=1 z=100",
+       "",
+       "EXIT 0"
+      ],
+      "clang": [
+       "x=1 z=100",
+       "",
+       "EXIT 0"
+      ]
+     },
+     "c99_ub_header": "no",
+     "sanitizer": "clean",
+     "sanitizer_agrees": true,
+     "observed": "the same call as real (non-ghost) code: the proofs are right, the binary prints x=1 z=100",
+     "expected_divergence": [],
+     "model_agrees": true,
+     "confirmed": true
+    },
+    {
+     "file": "live/ctrl_ghost_nonterm_call.c",
+     "stem": "ctrl_ghost_nonterm_call",
+     "defect": "bug_ghost_nonterm_call",
+     "role": "ctrl",
+     "class": "bug",
+     "issue": "223",
+     "commands": [
+      "frama-c ctrl_ghost_nonterm_call.c -machdep gcc_x86_64 -eva -then -report"
+     ],
+     "expect": [
+      {
+       "expect": "present Ghost code breaks CFG",
+       "holds": true,
+       "matched": "Ghost code breaks CFG"
+      },
+      {
+       "expect": "present invalid user input",
+       "holds": true,
+       "matched": "invalid user input"
+      }
+     ],
+     "expectations_hold": true,
+     "cc_expect": [
+      {
+       "expect": "present SIGNAL 8",
+       "holds": true,
+       "matched": "SIGNAL 8"
+      }
+     ],
+     "cc_holds": true,
+     "cc_output": {
+      "gcc": [
+       "SIGNAL 8"
+      ],
+      "clang": [
+       "SIGNAL 8"
+      ]
+     },
+     "c99_ub_header": "yes",
+     "sanitizer": "ub",
+     "sanitizer_agrees": true,
+     "observed": "the same non-terminating loop written inline in ghost code is rejected (ghost:bad-use)",
+     "expected_divergence": [],
+     "model_agrees": true,
+     "confirmed": true
+    },
+    {
+     "file": "live/ctrl_infer_assigns_ptr_to_ptr.c",
+     "stem": "ctrl_infer_assigns_ptr_to_ptr",
+     "defect": "design_infer_assigns_ptr_to_ptr",
+     "role": "ctrl",
+     "class": "design",
+     "issue": "none",
+     "commands": [
+      "frama-c ctrl_infer_assigns_ptr_to_ptr.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
+     ],
+     "expect": [
+      {
+       "expect": "present assigns \\*p;",
+       "holds": true,
+       "matched": "assigns *p;"
+      },
+      {
+       "expect": "absent \\[ Valid \\] Assertion 'A'",
+       "holds": true,
+       "matched": ""
+      }
+     ],
+     "expectations_hold": true,
+     "cc_expect": [
+      {
+       "expect": "present a=2",
+       "holds": true,
+       "matched": "a=2"
+      }
+     ],
+     "cc_holds": true,
+     "cc_output": {
+      "gcc": [
+       "a=2",
+       "",
+       "EXIT 0"
+      ],
+      "clang": [
+       "a=2",
+       "",
+       "EXIT 0"
+      ]
+     },
+     "c99_ub_header": "no",
+     "sanitizer": "clean",
+     "sanitizer_agrees": true,
+     "observed": "a single-level pointer gets assigns *p and the false assertion stays unproved",
+     "expected_divergence": [],
+     "model_agrees": true,
+     "confirmed": true
+    },
+    {
+     "file": "live/ctrl_reduc_congruence_negative.c",
+     "stem": "ctrl_reduc_congruence_negative",
+     "defect": "bug_reduc_congruence_negative",
+     "role": "ctrl",
+     "class": "bug",
+     "issue": "226",
+     "commands": [
+      "frama-c ctrl_reduc_congruence_negative.c -eva -reduc -then -wp -wp-prover alt-ergo -wp-timeout 10 -wp-par 1 -wp-prop=P4 -then -report -then -print -no-unicode"
+     ],
+     "expect": [
+      {
+       "expect": "present x % 4 == 1;",
+       "holds": true,
+       "matched": "x % 4 == 1;"
+      },
+      {
+       "expect": "absent \\[ Valid \\] Check 'P4'",
+       "holds": true,
+       "matched": ""
+      }
+     ],
+     "expectations_hold": true,
+     "cc_expect": [
+      {
+       "expect": "present y=1 y%4=1",
+       "holds": true,
+       "matched": "y=1 y%4=1"
+      }
+     ],
+     "cc_holds": true,
+     "cc_output": {
+      "gcc": [
+       "y=5 y%4=1",
+       "y=9 y%4=1",
+       "",
+       "EXIT 10"
+      ],
+      "clang": [
+       "y=5 y%4=1",
+       "y=9 y%4=1",
+       "",
+       "EXIT 10"
+      ]
+     },
+     "c99_ub_header": "no",
+     "sanitizer": "rc10",
+     "sanitizer_agrees": true,
+     "observed": "non-negative range with the same congruence: the printed predicate is sound and the false check P4 is not proved",
+     "expected_divergence": [],
+     "model_agrees": true,
+     "confirmed": true
+    },
+    {
+     "file": "live/ctrl_reduc_float_bound_inward.c",
+     "stem": "ctrl_reduc_float_bound_inward",
+     "defect": "bug_reduc_float_bound_inward",
+     "role": "ctrl",
+     "class": "bug",
+     "issue": "225",
+     "commands": [
+      "frama-c ctrl_reduc_float_bound_inward.c -eva -then -wp -wp-prover alt-ergo -wp-prop B1 -wp-timeout 10 -wp-par 1 -then -report"
+     ],
+     "expect": [
+      {
+       "expect": "absent \\[ Valid \\] Check 'B1'",
+       "holds": true,
+       "matched": ""
+      }
+     ],
+     "expectations_hold": true,
+     "cc_expect": [
+      {
+       "expect": "present B1=0",
+       "holds": true,
+       "matched": "B1=0"
+      }
+     ],
+     "cc_holds": true,
+     "cc_output": {
+      "gcc": [
+       "x=0x1.5555555555555p-2 (x<=0.333333333333)=0 B1=0",
+       "",
+       "EXIT 10"
+      ],
+      "clang": [
+       "x=0x1.5555555555555p-2 (x<=0.333333333333)=0 B1=0",
+       "",
+       "EXIT 10"
+      ]
+     },
+     "c99_ub_header": "no",
+     "sanitizer": "rc10",
+     "sanitizer_agrees": true,
+     "observed": "without -reduc the check B1 is not proved",
+     "expected_divergence": [],
+     "model_agrees": true,
+     "confirmed": true
+    },
+    {
+     "file": "live/ctrl_reduc_nan_false.c",
+     "stem": "ctrl_reduc_nan_false",
+     "defect": "bug_reduc_nan_false",
+     "role": "ctrl",
+     "class": "bug",
+     "issue": "224",
+     "commands": [
+      "frama-c ctrl_reduc_nan_false.c -warn-special-float none -eva -then -print -no-unicode -ocode out.c",
+      "frama-c out.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -wp-prop A3"
+     ],
+     "expect": [
+      {
+       "expect": "absent Reduc",
+       "holds": true,
+       "matched": ""
+      },
+      {
+       "expect": "present Proved goals: 0 / 1",
+       "holds": true,
+       "matched": "Proved goals: 0 / 1"
+      }
+     ],
+     "expectations_hold": true,
+     "cc_expect": [
+      {
+       "expect": "present A3=0",
+       "holds": true,
+       "matched": "A3=0"
+      }
+     ],
+     "cc_holds": true,
+     "cc_output": {
+      "gcc": [
+       "isnan=1 A3=0",
+       "",
+       "EXIT 10"
+      ],
+      "clang": [
+       "isnan=1 A3=0",
+       "",
+       "EXIT 10"
+      ]
+     },
+     "c99_ub_header": "no",
+     "sanitizer": "rc10",
+     "sanitizer_agrees": true,
+     "observed": "without -reduc no \\false is injected and A3 stays unproved",
+     "expected_divergence": [],
+     "model_agrees": true,
+     "confirmed": true
+    }
+   ],
+   "passed": true
+  },
+  "C": {
+   "part": "C_seeded_programs",
+   "programs": 48,
+   "cons_programs": 12,
+   "cons_queries": 72,
+   "cons_live_eq_upstream": 72,
+   "cons_verified_valid": 47,
+   "cons_verified_valid_observed_false": 0,
+   "cons_upstream_valid_observed_false": 0,
+   "cons_verified_differs": 20,
+   "ghost_programs": 12,
+   "ghost_live_eq_upstream": 12,
+   "ghost_accepted_live": 5,
+   "ghost_accepted_verified": 0,
+   "ghost_exec_eq_model": 12,
+   "ghost_verified_accepted_ng_disagree": 0,
+   "ghost_upstream_accepted_ng_disagree": 2,
+   "reduc_programs": 12,
+   "reduc_predicates": 225,
+   "reduc_live_eq_upstream_model": 198,
+   "reduc_runtime_checks": 1188,
+   "reduc_upstream_violations": 298,
+   "reduc_verified_violations": 0,
+   "spec_programs": 12,
+   "spec_cases": 180,
+   "spec_live_eq_upstream": 180,
+   "spec_concrete_writes": 41,
+   "spec_verified_missed": 0,
+   "spec_upstream_missed": 37,
+   "asm_concrete_writes": 14,
+   "asm_verified_missed": 0,
+   "asm_upstream_missed": 2,
+   "cons_eva_reduction_assumption": 0,
+   "live_crashes": 0,
+   "gcc_clang_disagree": 0,
+   "eva_reduction_cases": [],
+   "mismatches": [],
+   "mismatch_count": 0,
+   "passed": true
+  },
+  "D": {
+   "part": "D_live_api_probe",
+   "consolidation_graph_cases": 224,
+   "consolidation_queries": 842,
+   "consolidation_live_eq_upstream": 842,
+   "consolidation_verified_differs": 121,
+   "query_order_dependent_answers": 3,
+   "literals": 481,
+   "literals_live_eq_q12": 481,
+   "literals_inward_or_outward_rounded": 449,
+   "spec_cases": 155,
+   "spec_live_eq_upstream": 155,
+   "ghost_sweep_programs": 160,
+   "ghost_sweep_live_eq_upstream": 160,
+   "ghost_sweep_accepted_live": 86,
+   "ghost_sweep_verified_differs": 74,
+   "ghost_sweep_errors": 0,
+   "structural_signatures": [
+    {
+     "defect": "bug_cycle_memo_order",
+     "file": "src/kernel/services/ast_data/property_status.ml",
+     "lines": "1052-1059,1125-1135",
+     "file_sha256": "539e8633977e1ade7fc641cddc64a3eb090bc2752dee3432c0477d27de145444",
+     "ranges_sha256": "22a86e1489f1aa2bbb191e46d256a2a87cd63b869156192e8889e44c1ffb7fd0",
+     "needle": "Best(True, _) -> Considered_valid",
+     "present": true
+    },
+    {
+     "defect": "bug_false_reachable_dead",
+     "file": "src/kernel/services/ast_data/property_status.ml",
+     "lines": "1002-1024",
+     "file_sha256": "539e8633977e1ade7fc641cddc64a3eb090bc2752dee3432c0477d27de145444",
+     "ranges_sha256": "407efea226f2d9bbdcae976e915ac76168303270a32fa73e5a60dffe6974a9fd",
+     "needle": "Invalid_but_dead invalid_map",
+     "present": true
+    },
+    {
+     "defect": "bug_classify_invalid_under_hyp",
+     "file": "plugins/report/src/classify.ml",
+     "lines": "381-390,446",
+     "file_sha256": "1d10084a15a355a7d406ffd6448f1e28eeb6eddcc11031670c4601a240473ec6",
+     "ranges_sha256": "efee3aef385413f4eac99c209a8c2694305895f29407b6a750a320e426a3faf0",
+     "needle": "| Invalid_under_hyp pending",
+     "present": true
+    },
+    {
+     "defect": "bug_callsite_fptr_proxy",
+     "file": "src/kernel/services/ast_data/statuses_by_call.ml",
+     "lines": "106-124",
+     "file_sha256": "566649aba141e29d82f4a043a758df81b15a67cef1391ad606bd1672c8abdef2",
+     "ranges_sha256": "2a8ee55332d98f3689885c3745e2f380a662d67a2d3b6176f09a5a76844bbcac",
+     "needle": "find_syntactic_callsites",
+     "present": true
+    },
+    {
+     "defect": "bug_ghost_builtin_write",
+     "file": "src/kernel/internals/typing/ghost_accesses.ml",
+     "lines": "64-81,155-211",
+     "file_sha256": "cb5f1cfabde6e15a4e15454813e17d1f42fa099126cb4ce6bbd21cf4de164dc5",
+     "ranges_sha256": "f0c781edc5d9405a4622357b8cbc643cccfa0c53439f5bde245fb82e370d7c11",
+     "needle": "get_lvalue",
+     "present": true
+    },
+    {
+     "defect": "bug_ghost_nonterm_call",
+     "file": "src/kernel/internals/typing/ghost_cfg.ml",
+     "lines": "157",
+     "file_sha256": "544a5d200b78f14c029632f207d6ad63c0b82bbe1a10ad239fe29e1e28ef1d87",
+     "ranges_sha256": "b551805db624e49dfeaf89a2a37e366f1b884a6e68248009eb36bc4f812547b2",
+     "needle": "fd.svar.vghost",
+     "present": true
+    },
+    {
+     "defect": "bug_reduc_nan_false",
+     "file": "plugins/reduc/src/value2acsl.ml",
+     "lines": "53-62",
+     "file_sha256": "ab3b3f7258483ad09cbfa8ded1dc45f7dc2d4ef929af03c25f11a914edfe7816",
+     "ranges_sha256": "8a5942c0041d89306668ce22f9bb2f8ebffabaa5e17e9bf84f77a19fefa0af41",
+     "needle": "Logic_const.pfalse",
+     "present": true
+    },
+    {
+     "defect": "bug_reduc_float_bound_inward",
+     "file": "src/kernel/services/ast_queries/logic_const.ml",
+     "lines": "181-184",
+     "file_sha256": "e79e2d05aff09fbf3b4e67d55aa620e88e731ff2706ce1b8a134a474548071f3",
+     "ranges_sha256": "652f943c28e5473b98b18af961bb4d67a210f41cc14f026c5c88abb2c53359c2",
+     "needle": "Floating_point.pretty",
+     "present": true
+    },
+    {
+     "defect": "bug_reduc_float_bound_inward",
+     "file": "src/lib/floating_point/floating_point.ml",
+     "lines": "123-132",
+     "file_sha256": "9e96a2980583d5d5ac3e814e9069cf9bdd820406f2b95b5686e7456cfcadbdb5",
+     "ranges_sha256": "49e397ab88d9a35f684b410d7722823d5b88f45119fd275356d5ff22d92c55a4",
+     "needle": "\"%.*g\" 12",
+     "present": true
+    },
+    {
+     "defect": "bug_reduc_congruence_negative",
+     "file": "plugins/reduc/src/value2acsl.ml",
+     "lines": "43-51",
+     "file_sha256": "ab3b3f7258483ad09cbfa8ded1dc45f7dc2d4ef929af03c25f11a914edfe7816",
+     "ranges_sha256": "17a921540873ee3727d98f95a1c928859fe959063138d4d082c1f3c6b7e5a12f",
+     "needle": "TBinOp(Mod, te, tmodulo)",
+     "present": true
+    },
+    {
+     "defect": "design_infer_assigns_ptr_to_ptr",
+     "file": "src/kernel/internals/typing/infer_assigns.ml",
+     "lines": "25-28,97-105",
+     "file_sha256": "1a26a1967d2df87b395c332003d0dfd7e6ce80073b258055da1720b1d66f8b36",
+     "ranges_sha256": "9e7c75358b33054f6b3cdb225a6a1248b48627688903cc87391dabe131e9c02e",
+     "needle": "is_ptr (direct_pointed",
+     "present": true
+    },
+    {
+     "defect": "design_asm_memory_clobber",
+     "file": "src/kernel/internals/typing/asm_contracts.ml",
+     "lines": "128-136,194",
+     "file_sha256": "3a397717cda398a5e0fac86c42a9b8a49c490e910044c6e3a47342219ca81316",
+     "ranges_sha256": "d8a4db5b1ac72f63365cabe735a5b0ddbe058cf118644e075f89388b26b2b5d7",
+     "needle": "mem_clobbered",
+     "present": true
+    },
+    {
+     "defect": "allocates_nothing",
+     "file": "src/kernel/internals/typing/populate_spec.ml",
+     "lines": "582-591",
+     "file_sha256": "89740195b8421d9edb96c321064ca235fac328b367c51245ca7c5cc4193a8c22",
+     "ranges_sha256": "4cab987322fbb511d7e01d842de32ea0385b8d18d3a4de9ca1eaba94d29f3051",
+     "needle": "FreeAlloc([],[])",
+     "present": true
+    }
+   ],
+   "structural_ok": 13,
+   "mismatches": [],
+   "mismatch_count": 0,
+   "passed": true
+  },
+  "E": {
+   "part": "E_extracted_differential",
+   "passed": true,
+   "ops_declared": 34,
+   "ops_exercised": 34,
+   "op_calls": {
+    "api_local_status": 3713,
+    "api_reduce": 7874,
+    "api_merge": 2291,
+    "api_merge_upstream": 298,
+    "api_consolidate": 5701,
+    "api_consolidate_upstream": 5701,
+    "api_dump": 12,
+    "api_classify": 19,
+    "api_classify_upstream": 20,
+    "api_rsev": 54,
+    "api_proxy": 2001,
+    "api_proxy_upstream": 2001,
+    "api_ghost_check": 9179,
+    "api_ghost_check_upstream": 6670,
+    "api_ghost_exec": 28858,
+    "api_ghost_erase": 14429,
+    "api_ghost_eval": 1,
+    "api_ghost_agree_on": 13804,
+    "api_infer_assigns": 3487,
+    "api_infer_assigns_upstream": 3490,
+    "api_populate_assigns": 11403,
+    "api_populate_assigns_upstream": 11403,
+    "api_populate_allocates": 283,
+    "api_populate_allocates_upstream": 283,
+    "api_covers": 29227,
+    "api_asm_assigns": 12614,
+    "api_asm_assigns_upstream": 6337,
+    "api_asm_covers": 18832,
+    "api_value2acsl": 50526,
+    "api_value2acsl_upstream": 14436,
+    "api_eval_pred": 72381,
+    "api_in_gamma": 20394,
+    "api_ext_bits": 14606,
+    "api_q12": 12048
+   },
+   "checks": 3689,
+   "failures": [],
+   "oracle_records_checked": 1062,
+   "model_cases_evaluated": 1346,
+   "sweeps": {
+    "consolidation_graphs": 400,
+    "consolidation_verified_unsound": 0,
+    "consolidation_upstream_unsound": 101,
+    "false_and_reachable_unreported_verified": 0,
+    "false_and_reachable_unreported_upstream": 15,
+    "refinement_cases": 3210,
+    "refinement_differences": 0,
+    "proxy_verified_unsound": 0,
+    "proxy_upstream_unsound": 563,
+    "classify_verified_unsound": 0,
+    "classify_upstream_unsound": 4,
+    "ghost_programs": 3000,
+    "ghost_verified_accepted": 495,
+    "ghost_upstream_accepted": 698,
+    "ghost_verified_erasure_violations": 0,
+    "ghost_upstream_erasure_violations": 389,
+    "prototypes": 1500,
+    "infer_verified_missed": 0,
+    "infer_upstream_missed": 6580,
+    "asm_statements": 1500,
+    "asm_verified_missed": 0,
+    "asm_upstream_missed": 2809,
+    "gamma_members": 14318,
+    "value2acsl_verified_unsound": 0,
+    "value2acsl_upstream_unsound": 3798
+   },
+   "mutants": [
+    {
+     "name": "cycle_assumed_valid",
+     "caught": true
+    },
+    {
+     "name": "drop_nan_disjunct",
+     "caught": true
+    },
+    {
+     "name": "truncated_mod",
+     "caught": true
+    },
+    {
+     "name": "accept_builtin_writes",
+     "caught": true
+    },
+    {
+     "name": "inward_12_digit_bounds",
+     "caught": true
+    },
+    {
+     "name": "proxy_direct_sites_only",
+     "caught": true
+    },
+    {
+     "name": "classify_invalid_under_hyp_pending",
+     "caught": true
+    },
+    {
+     "name": "asm_ignore_memory_clobber",
+     "caught": true
+    }
+   ]
+  }
+ },
+ "live_defects": [
+  {
+   "id": "bug_cycle_memo_order",
+   "class": "bug",
+   "github_issue": 212,
+   "reproducers": [
+    "live/bug_cycle_memo_order.c"
+   ],
+   "controls": [
+    "live/ctrl_cycle_memo_order.c"
+   ],
+   "commands": {
+    "live/bug_cycle_memo_order.c": [
+     "frama-c bug_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report",
+     "DIFF_PROBE_MODE=script DIFF_QUERY=A,D;D,A DIFF_PROBE_OUT=dump.json frama-c bug_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -load-module diff_probe_upstream.cmxs"
+    ],
+    "live/ctrl_cycle_memo_order.c": [
+     "frama-c ctrl_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report",
+     "DIFF_PROBE_MODE=script DIFF_QUERY=A,D;D,A DIFF_PROBE_OUT=dump.json frama-c ctrl_cycle_memo_order.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -load-module diff_probe_upstream.cmxs"
+    ]
+   },
+   "key_observed": [
+    "[ Valid ] Assertion 'D'",
+    "[ - ] Assertion 'C'",
+    "order 1 consolidated D: CValid",
+    "order 2 consolidated D: CValidUnderHyp"
+   ],
+   "concrete_evidence": {
+    "live/bug_cycle_memo_order.c": {
+     "expect": [
+      "present D=1 D=0"
+     ],
+     "gcc": [
+      "D=1",
+      "D=0",
+      "",
+      "EXIT 0"
+     ],
+     "clang": [
+      "D=1",
+      "D=0",
+      "",
+      "EXIT 0"
+     ],
+     "sanitizer": "clean"
+    },
+    "live/ctrl_cycle_memo_order.c": {
+     "expect": [
+      "present D=1 D=1",
+      "absent D=0"
+     ],
+     "gcc": [
+      "D=1",
+      "D=1",
+      "",
+      "EXIT 0"
+     ],
+     "clang": [
+      "D=1",
+      "D=1",
+      "",
+      "EXIT 0"
+     ],
+     "sanitizer": "clean"
+    }
+   },
+   "model_rows": [
+    {
+     "order": 1,
+     "property": "A",
+     "live": "CValidUnderHyp",
+     "upstream": "CValidUnderHyp",
+     "verified": "CValidUnderHyp",
+     "file": "live/bug_cycle_memo_order.c"
+    },
+    {
+     "order": 1,
+     "property": "D",
+     "live": "CValid",
+     "upstream": "CValid",
+     "verified": "CValidUnderHyp",
+     "file": "live/bug_cycle_memo_order.c"
+    },
+    {
+     "order": 2,
+     "property": "D",
+     "live": "CValidUnderHyp",
+     "upstream": "CValidUnderHyp",
+     "verified": "CValidUnderHyp",
+     "file": "live/bug_cycle_memo_order.c"
+    },
+    {
+     "order": 2,
+     "property": "A",
+     "live": "CValidUnderHyp",
+     "upstream": "CValidUnderHyp",
+     "verified": "CValidUnderHyp",
+     "file": "live/bug_cycle_memo_order.c"
+    },
+    {
+     "order": 1,
+     "property": "A",
+     "live": "CValid",
+     "upstream": "CValid",
+     "verified": "CValidUnderHyp",
+     "file": "live/ctrl_cycle_memo_order.c"
+    },
+    {
+     "order": 1,
+     "property": "D",
+     "live": "CValid",
+     "upstream": "CValid",
+     "verified": "CValidUnderHyp",
+     "file": "live/ctrl_cycle_memo_order.c"
+    },
+    {
+     "order": 2,
+     "property": "D",
+     "live": "CValid",
+     "upstream": "CValid",
+     "verified": "CValidUnderHyp",
+     "file": "live/ctrl_cycle_memo_order.c"
+    },
+    {
+     "order": 2,
+     "property": "A",
+     "live": "CValid",
+     "upstream": "CValid",
+     "verified": "CValidUnderHyp",
+     "file": "live/ctrl_cycle_memo_order.c"
+    }
+   ],
+   "reproduced_live": true,
+   "controls_ok": true
+  },
+  {
+   "id": "bug_classify_invalid_under_hyp",
+   "class": "bug",
+   "github_issue": 213,
+   "reproducers": [
+    "live/bug_classify_invalid_under_hyp.c"
+   ],
+   "controls": [
+    "live/ctrl_classify_invalid_under_hyp.c"
+   ],
+   "commands": {
+    "live/bug_classify_invalid_under_hyp.c": [
+     "frama-c bug_classify_invalid_under_hyp.c -eva -then -report -then -report-classify -report-exit",
+     "DIFF_PROBE_MODE=script DIFF_QUERY=P DIFF_PROBE_OUT=dump.json frama-c bug_classify_invalid_under_hyp.c -eva -then -load-module diff_probe_upstream.cmxs"
+    ],
+    "live/ctrl_classify_invalid_under_hyp.c": [
+     "frama-c ctrl_classify_invalid_under_hyp.c -eva -then -report -then -report-classify -report-exit",
+     "DIFF_PROBE_MODE=script DIFF_QUERY=P DIFF_PROBE_OUT=dump.json frama-c ctrl_classify_invalid_under_hyp.c -eva -then -load-module diff_probe_upstream.cmxs"
+    ]
+   },
+   "key_observed": [
+    "got status invalid",
+    "[ Alarm ] Assertion 'P'",
+    "[report] Classification",
+    "consolidated P: CInvalidUnderHyp"
+   ],
+   "concrete_evidence": {
+    "live/bug_classify_invalid_under_hyp.c": {
+     "expect": [
+      "present x=5 P=0"
+     ],
+     "gcc": [
+      "x=5 P=0",
+      "",
+      "EXIT 5"
+     ],
+     "clang": [
+      "x=5 P=0",
+      "",
+      "EXIT 5"
+     ],
+     "sanitizer": "rc5"
+    },
+    "live/ctrl_classify_invalid_under_hyp.c": {
+     "expect": [
+      "present x=1 P=1"
+     ],
+     "gcc": [
+      "x=1 P=1",
+      "",
+      "EXIT 1"
+     ],
+     "clang": [
+      "x=1 P=1",
+      "",
+      "EXIT 1"
+     ],
+     "sanitizer": "rc1"
+    }
+   },
+   "model_rows": [
+    {
+     "order": 1,
+     "property": "P",
+     "live": "CInvalidUnderHyp",
+     "upstream": "CInvalidUnderHyp",
+     "verified": "CInvalidUnderHyp",
+     "file": "live/bug_classify_invalid_under_hyp.c"
+    },
+    {
+     "order": 1,
+     "property": "P",
+     "live": "CUnknown",
+     "upstream": "CUnknown",
+     "verified": "CUnknown",
+     "file": "live/ctrl_classify_invalid_under_hyp.c"
+    }
+   ],
+   "reproduced_live": true,
+   "controls_ok": true
+  },
+  {
+   "id": "bug_callsite_fptr_proxy",
+   "class": "bug",
+   "github_issue": 214,
+   "reproducers": [
+    "live/bug_callsite_fptr_proxy.c"
+   ],
+   "controls": [
+    "live/ctrl_callsite_fptr_proxy.c"
+   ],
+   "commands": {
+    "live/bug_callsite_fptr_proxy.c": [
+     "frama-c bug_callsite_fptr_proxy.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report"
+    ],
+    "live/ctrl_callsite_fptr_proxy.c": [
+     "frama-c ctrl_callsite_fptr_proxy.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report"
+    ]
+   },
+   "key_observed": [
+    "[ Valid ] Pre-condition 'Pos'"
+   ],
+   "concrete_evidence": {
+    "live/bug_callsite_fptr_proxy.c": {
+     "expect": [
+      "present f entered with x=-1"
+     ],
+     "gcc": [
+      "f entered with x=1",
+      "f entered with x=-1",
+      "",
+      "EXIT 0"
+     ],
+     "clang": [
+      "f entered with x=1",
+      "f entered with x=-1",
+      "",
+      "EXIT 0"
+     ],
+     "sanitizer": "clean"
+    },
+    "live/ctrl_callsite_fptr_proxy.c": {
+     "expect": [
+      "present f entered with x=-1"
+     ],
+     "gcc": [
+      "f entered with x=1",
+      "f entered with x=-1",
+      "",
+      "EXIT 0"
+     ],
+     "clang": [
+      "f entered with x=1",
+      "f entered with x=-1",
+      "",
+      "EXIT 0"
+     ],
+     "sanitizer": "clean"
+    }
+   },
+   "model_rows": [],
+   "reproduced_live": true,
+   "controls_ok": true
+  },
+  {
+   "id": "bug_false_reachable_dead",
+   "class": "bug",
+   "github_issue": 215,
+   "reproducers": [
+    "live/bug_false_reachable_dead.c"
+   ],
+   "controls": [
+    "live/ctrl_false_reachable_dead.c"
+   ],
+   "commands": {
+    "live/bug_false_reachable_dead.c": [
+     "DIFF_PROBE_MODE=script DIFF_EMITS=1:pQ:T:;2:pQ:FAR:;1:pP:T:pU;2:pP:FAR:;1:pU:DK: DIFF_QUERY=pP,pQ,pU DIFF_PROBE_OUT=dump.json frama-c bug_false_reachable_dead.c -load-module diff_probe_upstream.cmxs -then -report"
+    ],
+    "live/ctrl_false_reachable_dead.c": [
+     "DIFF_PROBE_MODE=script DIFF_EMITS=1:pP:T:;2:pP:FAR: DIFF_QUERY=pP DIFF_PROBE_OUT=dump.json frama-c ctrl_false_reachable_dead.c -load-module diff_probe_upstream.cmxs -then -report"
+    ]
+   },
+   "key_observed": [
+    "consolidated pP: CInvalidButDead",
+    "[ Dead ] Assertion 'pP'"
+   ],
+   "concrete_evidence": {
+    "live/bug_false_reachable_dead.c": {
+     "expect": [
+      "present pP=0"
+     ],
+     "gcc": [
+      "pP=0",
+      "",
+      "EXIT 0"
+     ],
+     "clang": [
+      "pP=0",
+      "",
+      "EXIT 0"
+     ],
+     "sanitizer": "clean"
+    },
+    "live/ctrl_false_reachable_dead.c": {
+     "expect": [
+      "present pP=0"
+     ],
+     "gcc": [
+      "pP=0",
+      "",
+      "EXIT 0"
+     ],
+     "clang": [
+      "pP=0",
+      "",
+      "EXIT 0"
+     ],
+     "sanitizer": "clean"
+    }
+   },
+   "model_rows": [
+    {
+     "order": 1,
+     "property": "pP",
+     "live": "CInvalidButDead",
+     "upstream": "CInvalidButDead",
+     "verified": "CInvalid",
+     "file": "live/bug_false_reachable_dead.c"
+    },
+    {
+     "order": 1,
+     "property": "pQ",
+     "live": "CInconsistent",
+     "upstream": "CInconsistent",
+     "verified": "CInconsistent",
+     "file": "live/bug_false_reachable_dead.c"
+    },
+    {
+     "order": 1,
+     "property": "pU",
+     "live": "CUnknown",
+     "upstream": "CUnknown",
+     "verified": "CUnknown",
+     "file": "live/bug_false_reachable_dead.c"
+    },
+    {
+     "order": 1,
+     "property": "pP",
+     "live": "CInconsistent",
+     "upstream": "CInconsistent",
+     "verified": "CInconsistent",
+     "file": "live/ctrl_false_reachable_dead.c"
+    }
+   ],
+   "reproduced_live": true,
+   "controls_ok": true
+  },
+  {
+   "id": "bug_ghost_builtin_write",
+   "class": "bug",
+   "github_issue": 222,
+   "reproducers": [
+    "live/bug_ghost_builtin_write.c"
+   ],
+   "controls": [
+    "live/ctrl_ghost_builtin_write.c"
+   ],
+   "commands": {
+    "live/bug_ghost_builtin_write.c": [
+     "frama-c bug_ghost_builtin_write.c -machdep gcc_x86_64 -wp -wp-rte -wp-prover alt-ergo,z3 -wp-timeout 20 -wp-par 1 -wp-fct main -then -report"
+    ],
+    "live/ctrl_ghost_builtin_write.c": [
+     "frama-c ctrl_ghost_builtin_write.c -machdep gcc_x86_64 -wp -wp-rte -wp-prover alt-ergo,z3 -wp-timeout 20 -wp-par 1 -wp-fct main -then -report"
+    ]
+   },
+   "key_observed": [
+    "[ Valid ] Assertion 'X1'",
+    "[ Valid ] Assertion 'rte,division_by_zero'"
+   ],
+   "concrete_evidence": {
+    "live/bug_ghost_builtin_write.c": {
+     "expect": [
+      "present SIGNAL 8"
+     ],
+     "gcc": [
+      "SIGNAL 8"
+     ],
+     "clang": [
+      "SIGNAL 8"
+     ],
+     "sanitizer": "ub"
+    },
+    "live/ctrl_ghost_builtin_write.c": {
+     "expect": [
+      "present x=1 z=100"
+     ],
+     "gcc": [
+      "x=1 z=100",
+      "",
+      "EXIT 0"
+     ],
+     "clang": [
+      "x=1 z=100",
+      "",
+      "EXIT 0"
+     ],
+     "sanitizer": "clean"
+    }
+   },
+   "model_rows": [],
+   "reproduced_live": true,
+   "controls_ok": true
+  },
+  {
+   "id": "bug_ghost_nonterm_call",
+   "class": "bug",
+   "github_issue": 223,
+   "reproducers": [
+    "live/bug_ghost_nonterm_call.c"
+   ],
+   "controls": [
+    "live/ctrl_ghost_nonterm_call.c"
+   ],
+   "commands": {
+    "live/bug_ghost_nonterm_call.c": [
+     "frama-c bug_ghost_nonterm_call.c -machdep gcc_x86_64 -eva -then -report"
+    ],
+    "live/ctrl_ghost_nonterm_call.c": [
+     "frama-c ctrl_ghost_nonterm_call.c -machdep gcc_x86_64 -eva -then -report"
+    ]
+   },
+   "key_observed": [
+    "NON TERMINATING FUNCTION",
+    "[ Dead ] Assertion 'NZ'"
+   ],
+   "concrete_evidence": {
+    "live/bug_ghost_nonterm_call.c": {
+     "expect": [
+      "present SIGNAL 8"
+     ],
+     "gcc": [
+      "SIGNAL 8"
+     ],
+     "clang": [
+      "SIGNAL 8"
+     ],
+     "sanitizer": "ub"
+    },
+    "live/ctrl_ghost_nonterm_call.c": {
+     "expect": [
+      "present SIGNAL 8"
+     ],
+     "gcc": [
+      "SIGNAL 8"
+     ],
+     "clang": [
+      "SIGNAL 8"
+     ],
+     "sanitizer": "ub"
+    }
+   },
+   "model_rows": [],
+   "reproduced_live": true,
+   "controls_ok": true
+  },
+  {
+   "id": "bug_reduc_nan_false",
+   "class": "bug",
+   "github_issue": 224,
+   "reproducers": [
+    "live/bug_reduc_nan_false.c"
+   ],
+   "controls": [
+    "live/ctrl_reduc_nan_false.c"
+   ],
+   "commands": {
+    "live/bug_reduc_nan_false.c": [
+     "frama-c bug_reduc_nan_false.c -warn-special-float none -eva -reduc -reduc-gen-annot all -then -print -no-unicode -ocode out.c",
+     "frama-c out.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -wp-prop A3"
+    ],
+    "live/ctrl_reduc_nan_false.c": [
+     "frama-c ctrl_reduc_nan_false.c -warn-special-float none -eva -then -print -no-unicode -ocode out.c",
+     "frama-c out.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -wp-prop A3"
+    ]
+   },
+   "key_observed": [
+    "assert Reduc: \\false;",
+    "Proved goals: 1 / 1"
+   ],
+   "concrete_evidence": {
+    "live/bug_reduc_nan_false.c": {
+     "expect": [
+      "present A3=0",
+      "present EXIT 10"
+     ],
+     "gcc": [
+      "isnan=1 A3=0",
+      "",
+      "EXIT 10"
+     ],
+     "clang": [
+      "isnan=1 A3=0",
+      "",
+      "EXIT 10"
+     ],
+     "sanitizer": "rc10"
+    },
+    "live/ctrl_reduc_nan_false.c": {
+     "expect": [
+      "present A3=0"
+     ],
+     "gcc": [
+      "isnan=1 A3=0",
+      "",
+      "EXIT 10"
+     ],
+     "clang": [
+      "isnan=1 A3=0",
+      "",
+      "EXIT 10"
+     ],
+     "sanitizer": "rc10"
+    }
+   },
+   "model_rows": [],
+   "reproduced_live": true,
+   "controls_ok": true
+  },
+  {
+   "id": "bug_reduc_float_bound_inward",
+   "class": "bug",
+   "github_issue": 225,
+   "reproducers": [
+    "live/bug_reduc_float_bound_inward.c",
+    "live/bug_reduc_float_bound_inward_rte.c"
+   ],
+   "controls": [
+    "live/ctrl_reduc_float_bound_inward.c"
+   ],
+   "commands": {
+    "live/bug_reduc_float_bound_inward.c": [
+     "frama-c bug_reduc_float_bound_inward.c -eva -reduc -reduc-gen-annot all -then -wp -wp-prover alt-ergo -wp-prop B1 -wp-timeout 10 -wp-par 1 -then -report -then -print -no-unicode"
+    ],
+    "live/bug_reduc_float_bound_inward_rte.c": [
+     "frama-c bug_reduc_float_bound_inward_rte.c -eva -reduc -reduc-gen-annot all -then -wp -wp-prover alt-ergo -wp-timeout 10 -wp-par 1 -wp-prop=Eva -then -report -then -print -no-unicode"
+    ],
+    "live/ctrl_reduc_float_bound_inward.c": [
+     "frama-c ctrl_reduc_float_bound_inward.c -eva -then -wp -wp-prover alt-ergo -wp-prop B1 -wp-timeout 10 -wp-par 1 -then -report"
+    ]
+   },
+   "key_observed": [
+    "x <= 0.333333333333;",
+    "[ Valid ] Check 'B1'",
+    "big <= 1e+308;",
+    "[ Valid ] Assertion 'Eva,division_by_zero'"
+   ],
+   "concrete_evidence": {
+    "live/bug_reduc_float_bound_inward.c": {
+     "expect": [
+      "present \\(x<=0.333333333333\\)=0",
+      "present B1=0"
+     ],
+     "gcc": [
+      "x=0x1.5555555555555p-2 (x<=0.333333333333)=0 B1=0",
+      "",
+      "EXIT 10"
+     ],
+     "clang": [
+      "x=0x1.5555555555555p-2 (x<=0.333333333333)=0 B1=0",
+      "",
+      "EXIT 10"
+     ],
+     "sanitizer": "rc10"
+    },
+    "live/bug_reduc_float_bound_inward_rte.c": {
+     "expect": [
+      "present big=0x1.1ccf385ebc8ap\\+1023"
+     ],
+     "gcc": [
+      "big=0x1.1ccf385ebc8ap+1023",
+      "",
+      "EXIT 11"
+     ],
+     "clang": [
+      "big=0x1.1ccf385ebc8ap+1023",
+      "",
+      "EXIT 11"
+     ],
+     "sanitizer": "rc11"
+    },
+    "live/ctrl_reduc_float_bound_inward.c": {
+     "expect": [
+      "present B1=0"
+     ],
+     "gcc": [
+      "x=0x1.5555555555555p-2 (x<=0.333333333333)=0 B1=0",
+      "",
+      "EXIT 10"
+     ],
+     "clang": [
+      "x=0x1.5555555555555p-2 (x<=0.333333333333)=0 B1=0",
+      "",
+      "EXIT 10"
+     ],
+     "sanitizer": "rc10"
+    }
+   },
+   "model_rows": [],
+   "reproduced_live": true,
+   "controls_ok": true
+  },
+  {
+   "id": "bug_reduc_congruence_negative",
+   "class": "bug",
+   "github_issue": 226,
+   "reproducers": [
+    "live/bug_reduc_congruence_negative.c"
+   ],
+   "controls": [
+    "live/ctrl_reduc_congruence_negative.c"
+   ],
+   "commands": {
+    "live/bug_reduc_congruence_negative.c": [
+     "frama-c bug_reduc_congruence_negative.c -eva -reduc -then -wp -wp-prover alt-ergo -wp-timeout 10 -wp-par 1 -wp-prop=I1 -then -report -then -print -no-unicode"
+    ],
+    "live/ctrl_reduc_congruence_negative.c": [
+     "frama-c ctrl_reduc_congruence_negative.c -eva -reduc -then -wp -wp-prover alt-ergo -wp-timeout 10 -wp-par 1 -wp-prop=P4 -then -report -then -print -no-unicode"
+    ]
+   },
+   "key_observed": [
+    "x % 4 == 1;",
+    "[ Valid ] Check 'I1'"
+   ],
+   "concrete_evidence": {
+    "live/bug_reduc_congruence_negative.c": {
+     "expect": [
+      "present y=-399 y%4=-3"
+     ],
+     "gcc": [
+      "y=-395 y%4=-3",
+      "y=-391 y%4=-3",
+      "",
+      "EXIT 10"
+     ],
+     "clang": [
+      "y=-395 y%4=-3",
+      "y=-391 y%4=-3",
+      "",
+      "EXIT 10"
+     ],
+     "sanitizer": "rc10"
+    },
+    "live/ctrl_reduc_congruence_negative.c": {
+     "expect": [
+      "present y=1 y%4=1"
+     ],
+     "gcc": [
+      "y=5 y%4=1",
+      "y=9 y%4=1",
+      "",
+      "EXIT 10"
+     ],
+     "clang": [
+      "y=5 y%4=1",
+      "y=9 y%4=1",
+      "",
+      "EXIT 10"
+     ],
+     "sanitizer": "rc10"
+    }
+   },
+   "model_rows": [],
+   "reproduced_live": true,
+   "controls_ok": true
+  },
+  {
+   "id": "design_infer_assigns_ptr_to_ptr",
+   "class": "design",
+   "github_issue": null,
+   "reproducers": [
+    "live/bug_infer_assigns_ptr_to_ptr.c"
+   ],
+   "controls": [
+    "live/ctrl_infer_assigns_ptr_to_ptr.c"
+   ],
+   "commands": {
+    "live/bug_infer_assigns_ptr_to_ptr.c": [
+     "frama-c bug_infer_assigns_ptr_to_ptr.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
+    ],
+    "live/ctrl_infer_assigns_ptr_to_ptr.c": [
+     "frama-c ctrl_infer_assigns_ptr_to_ptr.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
+    ]
+   },
+   "key_observed": [
+    "Neither code nor specification for function f_pp",
+    "assigns \\nothing; */ void f_pp(int **pp);",
+    "[ Valid ] Assertion 'A'",
+    "[ Valid ] Assertion 'G'"
+   ],
+   "concrete_evidence": {
+    "live/bug_infer_assigns_ptr_to_ptr.c": {
+     "expect": [
+      "present a=2 p_is_&a=0",
+      "present g=2"
+     ],
+     "gcc": [
+      "a=2 p_is_&a=0 g=2",
+      "",
+      "EXIT 0"
+     ],
+     "clang": [
+      "a=2 p_is_&a=0 g=2",
+      "",
+      "EXIT 0"
+     ],
+     "sanitizer": "clean"
+    },
+    "live/ctrl_infer_assigns_ptr_to_ptr.c": {
+     "expect": [
+      "present a=2"
+     ],
+     "gcc": [
+      "a=2",
+      "",
+      "EXIT 0"
+     ],
+     "clang": [
+      "a=2",
+      "",
+      "EXIT 0"
+     ],
+     "sanitizer": "clean"
+    }
+   },
+   "model_rows": [],
+   "reproduced_live": true,
+   "controls_ok": true
+  },
+  {
+   "id": "design_asm_memory_clobber",
+   "class": "design",
+   "github_issue": null,
+   "reproducers": [
+    "live/bug_asm_memory_clobber.c"
+   ],
+   "controls": [
+    "live/ctrl_asm_memory_clobber.c"
+   ],
+   "commands": {
+    "live/bug_asm_memory_clobber.c": [
+     "frama-c bug_asm_memory_clobber.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
+    ],
+    "live/ctrl_asm_memory_clobber.c": [
+     "frama-c ctrl_asm_memory_clobber.c -wp -wp-prover alt-ergo -wp-timeout 20 -wp-par 1 -then -report -then -print -no-unicode"
+    ]
+   },
+   "key_observed": [
+    "assigns \\nothing; */ __asm__ volatile (\"movl $5, (%0)\"",
+    "Assuming no side effects beyond those mentioned in operands",
+    "[ Partial ] Assertion 'X0' (\"bug_asm_memory_clobber.c\", line 18) By Wp.typed (v1), with pending: - Assigns nothing at assembly"
+   ],
+   "concrete_evidence": {
+    "live/bug_asm_memory_clobber.c": {
+     "expect": [
+      "present x=5"
+     ],
+     "gcc": [
+      "x=5",
+      "",
+      "EXIT 0"
+     ],
+     "clang": [
+      "x=5",
+      "",
+      "EXIT 0"
+     ],
+     "sanitizer": "clean"
+    },
+    "live/ctrl_asm_memory_clobber.c": {
+     "expect": [
+      "present x=5"
+     ],
+     "gcc": [
+      "x=5",
+      "",
+      "EXIT 0"
+     ],
+     "clang": [
+      "x=5",
+      "",
+      "EXIT 0"
+     ],
+     "sanitizer": "clean"
+    }
+   },
+   "model_rows": [],
+   "reproduced_live": true,
+   "controls_ok": true
+  }
+ ],
+ "summary": {
+  "live_defects": 11,
+  "live_defects_reproduced": 11,
+  "github_issues": [
+   212,
+   213,
+   214,
+   215,
+   222,
+   223,
+   224,
+   225,
+   226
+  ],
+  "oracle_lines": 1071,
+  "seeded_programs": 48,
+  "live_probe_consolidation_queries": 842,
+  "live_probe_literals": 481,
+  "extracted_checks": 3689,
+  "mutants_caught": 8,
+  "model_vs_live_mismatches": 0
+ }
+}

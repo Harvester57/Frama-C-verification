@@ -1,0 +1,697 @@
+(** * PropertyConsolidation: consolidation of property statuses
+
+    Model of [src/kernel/services/ast_data/property_status.ml]
+    (Frama-C 35.0~~dev, git 438c6df4c2), [statuses_by_call.ml] and the
+    status maps of [plugins/report/src/{dump,classify}.ml].
+
+    The rule functions are shared by both models:
+    - [local_status]   : [strengthen], ml:247-311 (one emission per emitter);
+    - [reduce]         : [reduce_hypothesis_status], ml:824-842;
+    - [hconj_up]       : [hypotheses_conjunction], ml:851-894 (dead = valid);
+    - [choose]         : [choose_best_emitter], ml:897-950;
+    - [merge]          : [merge_hypotheses_and_local_status], ml:969-1046.
+
+    [cons_up] is the upstream driver [memo_consolidated] (ml:1125-1235): the
+    memo table is consulted first, then the visited set; a property met
+    again on the current path is consolidated from its local status only
+    ([consolidate_of_local_when_cycle], ml:1056: [True] -> [Considered_valid],
+    hence [Valid] as a hypothesis), and every result, including those
+    computed under that cycle assumption, is stored in the persistent memo
+    that later queries reuse (ml:1130). It also keeps the local-conflict
+    filter of ml:1002-1024 ([Invalid_but_dead] when only false emitters have
+    valid hypotheses).
+
+    [cons_v] is the verified consolidation: no memo, a property met again
+    on the current path is [Unknown] (a cycle never justifies validity),
+    dead hypotheses do not justify validity, and a local conflict whose only
+    valid-hypothesis side is false is [Invalid]. Its soundness theorem
+    [consolidation_sound] says that [Valid] / [Considered_valid] entail the
+    property and [Invalid] its negation, for every truth assignment that
+    makes the emitters and the admitted properties sound.
+
+    Zero axioms, zero admitted proofs. *)
+
+From Stdlib Require Import ZArith Bool List Lia.
+From KernelSpecVerified Require Import KernelSpecTypes.
+Import ListNotations.
+Open Scope Z_scope.
+
+(* ========================================================================= *)
+(* Local status                                                              *)
+(* ========================================================================= *)
+
+Definition is_true_em (e : emission) : bool :=
+  match em_status e with ETrue => true | _ => false end.
+
+Definition is_false_em (e : emission) : bool :=
+  match em_status e with EFalseIfReach | EFalseAndReach => true | _ => false end.
+
+Definition is_far_em (e : emission) : bool :=
+  match em_status e with EFalseAndReach => true | _ => false end.
+
+Definition local_status (es : list emission) : lstatus :=
+  match es with
+  | [] => LNeverTried
+  | _ :: _ =>
+    let ts := filter is_true_em es in
+    let fs := filter is_false_em es in
+    match ts, fs with
+    | _ :: _, _ :: _ => LInconsistent ts fs
+    | _ :: _, [] => LBest ETrue ts
+    | [], _ :: _ =>
+      match filter is_far_em fs with
+      | [] => LBest EFalseIfReach fs
+      | fa => LBest EFalseAndReach fa
+      end
+    | [], [] => LBest EDontKnow es
+    end
+  end.
+
+Definition em_list (l : lstatus) : list emission :=
+  match l with
+  | LNeverTried => []
+  | LBest _ es => es
+  | LInconsistent v i => v ++ i
+  end.
+
+(* ========================================================================= *)
+(* Hypotheses                                                                *)
+(* ========================================================================= *)
+
+Definition reduce (s : cstatus) : hstat :=
+  match s with
+  | CConsideredValid | CValid => HValid
+  | CInvalid => HInvalid
+  | CInvalidButDead | CValidButDead | CUnknownButDead => HDead
+  | _ => HUnknown
+  end.
+
+(** Upstream conjunction: a dead hypothesis counts as valid. *)
+Definition hconj_up (a b : hstat) : hstat :=
+  match a, b with
+  | HInvalid, _ | _, HInvalid => HInvalid
+  | HUnknown, _ | _, HUnknown => HUnknown
+  | _, _ => HValid
+  end.
+
+(** Verified conjunction: only valid hypotheses justify validity. *)
+Definition hconj_v (a b : hstat) : hstat :=
+  match a, b with
+  | HInvalid, _ | _, HInvalid => HInvalid
+  | HValid, HValid => HValid
+  | _, _ => HUnknown
+  end.
+
+Definition hvalidb (h : hstat) : bool := match h with HValid => true | _ => false end.
+
+Definition choose (acc : hyps_status) (e : Z) (h : hstat) : hyps_status :=
+  match acc, h with
+  | HSInconsistent, _ => HSInconsistent
+  | HSValid l, HValid => HSValid (l ++ [e])
+  | HSValid _, HInvalid => HSInconsistent
+  | HSValid l, _ => HSValid l
+  | HSInvalid, HValid => HSInconsistent
+  | HSInvalid, _ => HSInvalid
+  | HSUnknown, HValid => HSValid [e]
+  | HSUnknown, HInvalid => HSInvalid
+  | HSUnknown, _ => HSUnknown
+  end.
+
+Definition hyps_of (res : list (emission * hstat)) : hyps_status :=
+  fold_left (fun acc eh => choose acc (em_emitter (fst eh)) (snd eh)) res HSUnknown.
+
+(** [fixd4 = false]: upstream ml:1002-1024; [true]: verified. *)
+Definition merge (fixd4 : bool) (res : list (emission * hstat)) (l : lstatus) : cstatus :=
+  match hyps_of res, l with
+  | _, LNeverTried => CNeverTried
+  | HSInconsistent, _ => CInconsistent
+  | HSValid _, LBest EDontKnow _ => CUnknown
+  | HSValid _, LBest ETrue _ => CValid
+  | HSValid _, LBest _ _ => CInvalid
+  | HSValid _, LInconsistent _ _ =>
+    let vm := existsb (fun eh => is_true_em (fst eh) && hvalidb (snd eh)) res in
+    let im := existsb (fun eh => is_false_em (fst eh) && hvalidb (snd eh)) res in
+    if negb vm then (if fixd4 then CInvalid else CInvalidButDead)
+    else if negb im then CValidButDead else CInconsistent
+  | HSInvalid, LBest ETrue _ => CValidButDead
+  | HSInvalid, LBest EDontKnow _ => CUnknownButDead
+  | HSInvalid, LBest _ _ => CInvalidButDead
+  | HSInvalid, LInconsistent _ _ => CUnknownButDead
+  | HSUnknown, LBest ETrue _ => CValidUnderHyp
+  | HSUnknown, LBest EDontKnow _ => CUnknown
+  | HSUnknown, LBest _ _ => CInvalidUnderHyp
+  | HSUnknown, LInconsistent _ _ => CUnknown
+  end.
+
+(* ========================================================================= *)
+(* Verified consolidation                                                    *)
+(* ========================================================================= *)
+
+Definition hyp_fold_v (hs : list hstat) : hstat := fold_left hconj_v hs HValid.
+
+Fixpoint cons_v (db : pdb) (fuel : nat) (path : list Z) (p : Z) {struct fuel} : cstatus :=
+  match fuel with
+  | O => CUnknown
+  | S f =>
+    if existsb (Z.eqb p) path then CUnknown else
+    let l := local_status (db_ems db p) in
+    match db_kind db p, l with
+    | KAdmitted, _ => CConsideredValid
+    | KUnverifiable, LNeverTried => CConsideredValid
+    | _, LNeverTried => CNeverTried
+    | _, _ =>
+      merge true
+        (map (fun e => (e, hyp_fold_v (map (fun h => reduce (cons_v db f (p :: path) h)) (em_hyps e))))
+             (em_list l))
+        l
+    end
+  end.
+
+(** Default fuel: one more than the number of properties (a path never
+    repeats a property). *)
+Definition consolidate (db : pdb) (p : Z) : cstatus := cons_v db (S (length db)) [] p.
+
+(* ========================================================================= *)
+(* Upstream consolidation (memo + cycle assumption)                          *)
+(* ========================================================================= *)
+
+Definition memo := list (Z * cstatus).
+
+Fixpoint mfind (m : memo) (p : Z) : option cstatus :=
+  match m with
+  | [] => None
+  | (q, s) :: r => if Z.eqb q p then Some s else mfind r p
+  end.
+
+Definition cycle_status (db : pdb) (p : Z) : cstatus :=
+  match local_status (db_ems db p) with
+  | LNeverTried => CNeverTried
+  | LBest ETrue _ => CConsideredValid
+  | _ => CUnknown
+  end.
+
+Fixpoint cons_up (db : pdb) (fuel : nat) (path : list Z) (mm : memo) (p : Z) {struct fuel}
+  : cstatus * memo :=
+  match fuel with
+  | O => (CUnknown, mm)
+  | S f =>
+    match mfind mm p with
+    | Some s => (s, mm)
+    | None =>
+      if existsb (Z.eqb p) path then (cycle_status db p, (p, cycle_status db p) :: mm) else
+      let l := local_status (db_ems db p) in
+      match db_kind db p, l with
+      | KAdmitted, _ => (CConsideredValid, (p, CConsideredValid) :: mm)
+      | KUnverifiable, LNeverTried => (CConsideredValid, (p, CConsideredValid) :: mm)
+      | _, LNeverTried => (CNeverTried, (p, CNeverTried) :: mm)
+      | _, _ =>
+        let fix go_h (hs : list Z) (acc : hstat) (m0 : memo) : hstat * memo :=
+          match hs with
+          | [] => (acc, m0)
+          | h :: t =>
+            let (s, m1) := cons_up db f (p :: path) m0 h in
+            go_h t (hconj_up acc (reduce s)) m1
+          end in
+        let fix go_e (es : list emission) (m0 : memo) : list (emission * hstat) * memo :=
+          match es with
+          | [] => ([], m0)
+          | e :: t =>
+            let (h, m1) := go_h (em_hyps e) HValid m0 in
+            let (r, m2) := go_e t m1 in
+            ((e, h) :: r, m2)
+          end in
+        let (res, m') := go_e (em_list l) mm in
+        let s := merge false res l in
+        (s, (p, s) :: m')
+      end
+    end
+  end.
+
+(** Queries in [order] share the persistent memo ([Consolidated_status]),
+    then [p] is queried. *)
+Fixpoint query_up (db : pdb) (fuel : nat) (order : list Z) (mm : memo) : memo :=
+  match order with
+  | [] => mm
+  | q :: r => query_up db fuel r (snd (cons_up db fuel [] mm q))
+  end.
+
+Definition consolidate_upstream (db : pdb) (order : list Z) (p : Z) : cstatus :=
+  let fuel := S (length db) in
+  fst (cons_up db fuel [] (query_up db fuel order []) p).
+
+(* ========================================================================= *)
+(* Report and call-site proxy                                                *)
+(* ========================================================================= *)
+
+(** [dump.ml:60-77] (identical in both models). *)
+Definition dump (s : cstatus) : rtext :=
+  match s with
+  | CNeverTried | CUnknown => TDash
+  | CConsideredValid => TExtern
+  | CValid => TValid
+  | CInvalid => TBug
+  | CValidUnderHyp => TPartial
+  | CInvalidUnderHyp => TAlarm
+  | CInvalidButDead | CValidButDead | CUnknownButDead => TDead
+  | CInconsistent => TUnsound
+  end.
+
+Definition max_cat (l : list rcat) : rcat :=
+  fold_left (fun a c => if rsev a <? rsev c then c else a) l RProved.
+
+(** [classify.ml:381-390, 446]: pending statuses are classified by their
+    pending hypotheses ([pend], [RSkip] for an untried one). *)
+Definition classify_base (s : cstatus) : rcat :=
+  match s with
+  | CConsideredValid | CValid | CInvalidButDead | CValidButDead | CUnknownButDead => RProved
+  | CValidUnderHyp | CInvalidUnderHyp => RPending
+  | CInvalid | CInconsistent => RInvalid
+  | CUnknown => RReview
+  | CNeverTried => RSkip
+  end.
+
+Definition classify_up (s : cstatus) (pend : list rcat) : rcat :=
+  match classify_base s, pend with
+  | RPending, _ :: _ => max_cat pend
+  | c, _ => c
+  end.
+
+(** Verified: a status admitting a reachable violation is an error. *)
+Definition classify_v (s : cstatus) (pend : list rcat) : rcat :=
+  match s with
+  | CInvalidUnderHyp => RInvalid
+  | _ => classify_up s pend
+  end.
+
+(** [statuses_by_call.ml:106-124]: the callee precondition is the
+    conjunction of its instances; upstream only at direct call sites. *)
+Definition proxy (all_sites : bool) (sites : list callsite) : cstatus :=
+  let used := if all_sites then sites else filter cs_direct sites in
+  match fold_left hconj_up (map (fun c => reduce (cs_status c)) used) HValid with
+  | HValid => CValid
+  | HInvalid => CInvalid
+  | _ => CUnknown
+  end.
+
+Definition proxy_up := proxy false.
+Definition proxy_v := proxy true.
+
+(* ========================================================================= *)
+(* Lemmas on the rule functions                                              *)
+(* ========================================================================= *)
+
+Ltac ls_unfold H := unfold local_status, em_list in H; cbv beta iota zeta in H.
+
+Lemma local_status_nil : forall es, local_status es = LNeverTried -> es = [].
+Proof.
+  intros [|e es] H; auto; ls_unfold H.
+  destruct (filter is_true_em (e :: es)), (filter is_false_em (e :: es)); try discriminate.
+  match type of H with context [filter is_far_em ?l] => destruct (filter is_far_em l) end;
+    discriminate.
+Qed.
+
+Lemma em_list_in : forall es e, In e (em_list (local_status es)) -> In e es.
+Proof.
+  intros [|x es] e H; [contradiction|]; ls_unfold H.
+  destruct (filter is_true_em (x :: es)) as [|t ts] eqn:T;
+  destruct (filter is_false_em (x :: es)) as [|g gs] eqn:F; cbv beta iota in H.
+  - exact H.
+  - destruct (filter is_far_em (g :: gs)) as [|a r] eqn:FA; cbv beta iota in H.
+    + rewrite <- F in H; apply filter_In in H; tauto.
+    + rewrite <- FA in H; apply filter_In in H; destruct H as [H _].
+      rewrite <- F in H; apply filter_In in H; tauto.
+  - rewrite <- T in H; apply filter_In in H; tauto.
+  - rewrite <- T, <- F in H; apply in_app_or in H; destruct H as [H|H];
+      apply filter_In in H; tauto.
+Qed.
+
+(** Every emission of a local status other than [Dont_know] is a true or a
+    false emission, and [LBest ETrue] / [LBest EFalse*] carry only true /
+    false emissions. *)
+Lemma em_list_kind : forall es e,
+  In e (em_list (local_status es)) ->
+  match local_status es with
+  | LBest ETrue _ => is_true_em e = true
+  | LBest EFalseIfReach _ | LBest EFalseAndReach _ => is_false_em e = true
+  | LInconsistent _ _ => is_true_em e = true \/ is_false_em e = true
+  | _ => True
+  end.
+Proof.
+  intros [|x es] e H; [contradiction|]; ls_unfold H; unfold local_status; cbv beta iota zeta.
+  destruct (filter is_true_em (x :: es)) as [|t ts] eqn:T;
+  destruct (filter is_false_em (x :: es)) as [|g gs] eqn:F; cbv beta iota in *.
+  - exact I.
+  - destruct (filter is_far_em (g :: gs)) as [|a r] eqn:FA; cbv beta iota in *.
+    + rewrite <- F in H; apply filter_In in H; tauto.
+    + rewrite <- FA in H; apply filter_In in H; destruct H as [H _].
+      rewrite <- F in H; apply filter_In in H; tauto.
+  - rewrite <- T in H; apply filter_In in H; tauto.
+  - rewrite <- T, <- F in H; apply in_app_or in H; destruct H as [H|H];
+      apply filter_In in H; tauto.
+Qed.
+
+Lemma fold_hconj_v_valid : forall l a, fold_left hconj_v l a = HValid ->
+  a = HValid /\ forall x, In x l -> x = HValid.
+Proof.
+  induction l as [|x l IH]; simpl; intros a H.
+  - split; auto; intros _ [].
+  - destruct (IH _ H) as [H1 H2].
+    destruct a, x; simpl in H1; try discriminate.
+    split; auto; intros y [<-|Hy]; auto.
+Qed.
+
+(** If the best-emitter fold ends in [HSValid], some emitter had valid
+    hypotheses. *)
+Lemma hyps_of_valid : forall res l, hyps_of res = HSValid l ->
+  exists eh, In eh res /\ snd eh = HValid.
+Proof.
+  unfold hyps_of.
+  assert (G : forall res acc l,
+    fold_left (fun acc eh => choose acc (em_emitter (fst eh)) (snd eh)) res acc = HSValid l ->
+    (exists l0, acc = HSValid l0) \/ exists eh, In eh res /\ snd eh = HValid).
+  { induction res as [|eh res IH]; simpl; intros acc l H.
+    - left; eauto.
+    - destruct (IH _ _ H) as [[l0 E]|(x & Hx & Vx)].
+      + destruct acc, (snd eh) eqn:S; simpl in E; try discriminate;
+          first [ left; eexists; reflexivity | right; exists eh; auto ].
+      + right; exists x; auto. }
+  intros res l H; destruct (G res HSUnknown l H) as [[l0 E]|X]; [discriminate|exact X].
+Qed.
+
+(** The per-emission results computed by [cons_v]. *)
+Lemma in_res_map : forall (f : emission -> hstat) es eh,
+  In eh (map (fun e => (e, f e)) es) -> In (fst eh) es /\ snd eh = f (fst eh).
+Proof.
+  intros f es eh H; apply in_map_iff in H; destruct H as (e & <- & He); simpl; auto.
+Qed.
+
+(** Shape of [merge true] results: [Valid] needs a true emission with valid
+    hypotheses, [Invalid] a false one. *)
+Lemma merge_valid : forall res es,
+  (forall eh, In eh res -> In (fst eh) (em_list (local_status es))) ->
+  merge true res (local_status es) = CValid ->
+  exists eh, In eh res /\ snd eh = HValid /\ is_true_em (fst eh) = true.
+Proof.
+  intros res es Hin H; unfold merge in H.
+  destruct (hyps_of res) eqn:HS; try (destruct (local_status es) as [|[]|]; discriminate).
+  destruct (hyps_of_valid _ _ HS) as (eh & I & V).
+  pose proof (em_list_kind es (fst eh) (Hin _ I)) as K.
+  destruct (local_status es) as [|[] ? | ? ?]; try discriminate.
+  - exists eh; auto.
+  - destruct (negb _); [discriminate|]; destruct (negb _); discriminate.
+Qed.
+
+Lemma merge_invalid : forall res es,
+  (forall eh, In eh res -> In (fst eh) (em_list (local_status es))) ->
+  merge true res (local_status es) = CInvalid ->
+  exists eh, In eh res /\ snd eh = HValid /\ is_false_em (fst eh) = true.
+Proof.
+  intros res es Hin H; unfold merge in H.
+  destruct (hyps_of res) eqn:HS; try (destruct (local_status es) as [|[]|]; discriminate).
+  destruct (hyps_of_valid _ _ HS) as (eh & I & V).
+  pose proof (em_list_kind es (fst eh) (Hin _ I)) as K.
+  destruct (local_status es) as [|[] ? | ? ?]; try discriminate.
+  - exists eh; auto.
+  - exists eh; auto.
+  - destruct (existsb (fun eh => is_true_em (fst eh) && hvalidb (snd eh)) res) eqn:VM;
+      simpl in H; [destruct (negb _); discriminate|].
+    exists eh; repeat split; auto.
+    destruct K as [K|K]; auto.
+    assert (C : existsb (fun eh => is_true_em (fst eh) && hvalidb (snd eh)) res = true).
+    { apply existsb_exists; exists eh; rewrite K, V; auto. }
+    congruence.
+Qed.
+
+(* ========================================================================= *)
+(* Soundness                                                                 *)
+(* ========================================================================= *)
+
+Definition valid_like (s : cstatus) : bool :=
+  match s with CValid | CConsideredValid => true | _ => false end.
+
+Lemma valid_like_merge : forall b res l, valid_like (merge b res l) = true -> merge b res l = CValid.
+Proof.
+  intros b res l; unfold merge.
+  destruct (hyps_of res); destruct l as [|[] ?|? ?]; simpl; try congruence;
+    repeat match goal with |- context [if ?c then _ else _] => destruct c end; simpl; congruence.
+Qed.
+
+Section SOUNDNESS.
+
+Variable db : pdb.
+Variable tv : Z -> Prop.
+
+(** Soundness of the emitters and of the admitted properties: a [True]
+    emission entails the property from its hypotheses, a [False*] emission
+    its negation (the reachability hypothesis of [False_if_reachable] is
+    an explicit hypothesis), admitted and unverifiable-without-status
+    properties hold. *)
+Hypothesis emit_true_sound : forall p e, In e (db_ems db p) -> em_status e = ETrue ->
+  (forall h, In h (em_hyps e) -> tv h) -> tv p.
+Hypothesis emit_false_sound : forall p e, In e (db_ems db p) -> is_false_em e = true ->
+  (forall h, In h (em_hyps e) -> tv h) -> ~ tv p.
+Hypothesis admitted_hold : forall p, db_kind db p = KAdmitted -> tv p.
+Hypothesis unverifiable_hold : forall p, db_kind db p = KUnverifiable -> db_ems db p = [] -> tv p.
+
+Lemma reduce_valid : forall s, reduce s = HValid -> valid_like s = true.
+Proof. intros []; simpl; congruence. Qed.
+
+Theorem consolidation_sound : forall fuel path p,
+  (valid_like (cons_v db fuel path p) = true -> tv p) /\
+  (cons_v db fuel path p = CInvalid -> ~ tv p).
+Proof.
+  induction fuel as [|f IH]; intros path p; simpl; [split; discriminate|].
+  destruct (existsb (Z.eqb p) path); [split; discriminate|].
+  set (res := map _ _).
+  assert (HR : forall eh, In eh res -> In (fst eh) (em_list (local_status (db_ems db p)))).
+  { intros eh I; apply in_res_map in I; tauto. }
+  assert (HH : forall eh, In eh res -> snd eh = HValid -> forall h, In h (em_hyps (fst eh)) -> tv h).
+  { intros eh I V h Ih. apply in_res_map in I; destruct I as [_ E]; rewrite V in E.
+    symmetry in E; apply fold_hconj_v_valid in E; destruct E as [_ E].
+    assert (Rv : reduce (cons_v db f (p :: path) h) = HValid).
+    { apply E, in_map_iff; eauto. }
+    apply reduce_valid in Rv; exact (proj1 (IH (p :: path) h) Rv). }
+  destruct (db_kind db p) eqn:K; destruct (local_status (db_ems db p)) eqn:L;
+    try (rewrite <- L in HR).
+  all: first
+    [ split; [intros _; apply admitted_hold; exact K | intro V; discriminate V]
+    | split; [intros _; apply unverifiable_hold; [exact K | apply local_status_nil; exact L]
+             | intro V; discriminate V]
+    | split; intro V; discriminate V
+    | rewrite <- L; split; intro V;
+      [ apply valid_like_merge in V;
+        destruct (merge_valid _ _ HR V) as (eh & I & Hv & T);
+        apply (emit_true_sound p (fst eh));
+          [ apply em_list_in, HR, I
+          | unfold is_true_em in T; destruct (em_status (fst eh)); congruence
+          | apply (HH eh I Hv) ]
+      | destruct (merge_invalid _ _ HR V) as (eh & I & Hv & Fe);
+        apply (emit_false_sound p (fst eh)); [apply em_list_in, HR, I | exact Fe | apply (HH eh I Hv)] ] ].
+Qed.
+
+End SOUNDNESS.
+
+(* ========================================================================= *)
+(* Non-vacuity: justified properties are consolidated valid                  *)
+(* ========================================================================= *)
+
+(** A justification of height [n]: an admitted property, or a property all
+    of whose emissions are [True] with justified hypotheses. *)
+Inductive justified (db : pdb) : nat -> list Z -> Z -> Prop :=
+  | J_admit : forall n path p,
+      ~ In p path -> db_kind db p = KAdmitted -> justified db (S n) path p
+  | J_true : forall n path p,
+      ~ In p path -> db_kind db p <> KAdmitted -> db_ems db p <> [] ->
+      (forall e, In e (db_ems db p) -> em_status e = ETrue) ->
+      (forall e h, In e (db_ems db p) -> In h (em_hyps e) -> justified db n (p :: path) h) ->
+      justified db (S n) path p.
+
+Lemma existsb_eqb_false : forall p path, ~ In p path -> existsb (Z.eqb p) path = false.
+Proof.
+  intros p path H; apply not_true_iff_false; intro E.
+  apply existsb_exists in E; destruct E as (x & Ix & Ex); apply Z.eqb_eq in Ex; subst; auto.
+Qed.
+
+Lemma filter_all : forall (f : emission -> bool) l, (forall x, In x l -> f x = true) -> filter f l = l.
+Proof.
+  intros f l H; induction l as [|x l IH]; simpl; auto.
+  rewrite H by (left; auto); f_equal; apply IH; intros y Iy; apply H; right; auto.
+Qed.
+
+Lemma filter_none : forall (f : emission -> bool) l, (forall x, In x l -> f x = false) -> filter f l = [].
+Proof.
+  intros f l H; induction l as [|x l IH]; simpl; auto.
+  rewrite H by (left; auto); apply IH; intros y Iy; apply H; right; auto.
+Qed.
+
+Lemma local_status_all_true : forall es, es <> [] -> (forall e, In e es -> em_status e = ETrue) ->
+  local_status es = LBest ETrue es.
+Proof.
+  intros [|x es] Ne H; [congruence|]; unfold local_status; cbv beta iota zeta.
+  assert (T : filter is_true_em (x :: es) = x :: es).
+  { apply filter_all; intros e I; unfold is_true_em; rewrite H; auto. }
+  assert (F : filter is_false_em (x :: es) = []).
+  { apply filter_none; intros e I; unfold is_false_em; rewrite H; auto. }
+  rewrite T, F; reflexivity.
+Qed.
+
+Lemma hyps_of_all_valid : forall res, res <> [] -> (forall eh, In eh res -> snd eh = HValid) ->
+  exists l, hyps_of res = HSValid l.
+Proof.
+  unfold hyps_of; intros res Ne H.
+  assert (G : forall r l0, (forall eh, In eh r -> snd eh = HValid) ->
+    exists l, fold_left (fun acc eh => choose acc (em_emitter (fst eh)) (snd eh)) r (HSValid l0) = HSValid l).
+  { induction r as [|eh r IH]; simpl; intros l0 Hr; [eauto|].
+    rewrite (Hr eh) by (left; reflexivity); simpl; apply IH; intros x Ix; apply Hr; right; exact Ix. }
+  destruct res as [|eh r]; [congruence|]; simpl.
+  rewrite (H eh) by (left; reflexivity); simpl; apply G; intros x Ix; apply H; right; exact Ix.
+Qed.
+
+Lemma fold_hconj_v_all_valid : forall l a, a = HValid -> (forall x, In x l -> x = HValid) ->
+  fold_left hconj_v l a = HValid.
+Proof.
+  induction l as [|y l IH]; simpl; intros a Ha Hl; auto.
+  apply IH; auto; subst; rewrite (Hl y); auto.
+Qed.
+
+Theorem justified_consolidated_valid : forall db n path p, justified db n path p ->
+  forall fuel, (n <= fuel)%nat -> valid_like (cons_v db fuel path p) = true.
+Proof.
+  intros db n; induction n as [|n IH]; intros path p J;
+    inversion J as [n' path' p' NI K | n' path' p' NI K NE HT HJ]; subst.
+  - intros [|f] Hf; [lia|]; simpl; rewrite existsb_eqb_false by auto; rewrite K; reflexivity.
+  - intros [|f] Hf; [lia|]; simpl; rewrite existsb_eqb_false by auto.
+    rewrite local_status_all_true by auto.
+    set (res := map _ _).
+    assert (HV : forall eh, In eh res -> snd eh = HValid).
+    { intros eh I; apply in_res_map in I; destruct I as [I ->].
+      apply fold_hconj_v_all_valid; auto; intros x Ix.
+      apply in_map_iff in Ix; destruct Ix as (h & <- & Ih).
+      pose proof (IH _ _ (HJ (fst eh) h I Ih) f ltac:(lia)) as V.
+      destruct (cons_v db f (p :: path) h); simpl in *; congruence. }
+    assert (NR : res <> []).
+    { unfold res; simpl; destruct (db_ems db p); [congruence|discriminate]. }
+    destruct (hyps_of_all_valid res NR HV) as [l E].
+    destruct (db_kind db p) eqn:Kp; try congruence;
+      unfold merge; fold res; rewrite E; reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* A reachable violation is never consolidated dead                          *)
+(* ========================================================================= *)
+
+Lemma local_status_far : forall es e, In e es -> is_far_em e = true ->
+  match local_status es with
+  | LBest EFalseAndReach l => In e l
+  | LInconsistent _ fs => In e fs
+  | _ => False
+  end.
+Proof.
+  intros [|x es] e I Fe; [contradiction|]; unfold local_status; cbv beta iota zeta.
+  assert (Ff : is_false_em e = true) by (unfold is_far_em, is_false_em in *; destruct (em_status e); congruence).
+  assert (IF : In e (filter is_false_em (x :: es))) by (apply filter_In; auto).
+  destruct (filter is_true_em (x :: es)) as [|t ts];
+  destruct (filter is_false_em (x :: es)) as [|g gs] eqn:F; try contradiction; cbv beta iota.
+  - assert (IA : In e (filter is_far_em (g :: gs))) by (apply filter_In; auto).
+    destruct (filter is_far_em (g :: gs)); [contradiction|exact IA].
+  - exact IF.
+Qed.
+
+Lemma hyps_of_some_valid : forall res, (exists eh, In eh res /\ snd eh = HValid) ->
+  (exists l, hyps_of res = HSValid l) \/ hyps_of res = HSInconsistent.
+Proof.
+  unfold hyps_of.
+  assert (G : forall res acc,
+    ((exists eh, In eh res /\ snd eh = HValid) \/ (exists l, acc = HSValid l) \/ acc = HSInconsistent) ->
+    (exists l, fold_left (fun acc eh => choose acc (em_emitter (fst eh)) (snd eh)) res acc = HSValid l) \/
+    fold_left (fun acc eh => choose acc (em_emitter (fst eh)) (snd eh)) res acc = HSInconsistent).
+  { induction res as [|eh res IH]; simpl; intros acc H.
+    - destruct H as [(x & [] & _)|[H|H] ]; auto.
+    - apply IH. destruct H as [(x & [<-|Ix] & Vx)|[(l & ->)| -> ] ].
+      + right; rewrite Vx; destruct acc; simpl; eauto.
+      + left; exists x; auto.
+      + right; destruct (snd eh); simpl; eauto.
+      + right; right; reflexivity. }
+  intros res H; apply G; left; exact H.
+Qed.
+
+Lemma merge_far : forall res l,
+  (exists eh, In eh res /\ snd eh = HValid) ->
+  existsb (fun eh => is_false_em (fst eh) && hvalidb (snd eh)) res = true ->
+  match l with LBest EFalseAndReach _ | LInconsistent _ _ => True | _ => False end ->
+  merge true res l = CInvalid \/ merge true res l = CInconsistent.
+Proof.
+  intros res l EV IM Hl; unfold merge.
+  destruct (hyps_of_some_valid res EV) as [[l0 HS]|HS]; rewrite HS;
+    destruct l as [|[] ?|? ?]; try contradiction;
+    try (left; reflexivity); try (right; reflexivity).
+  cbv zeta; rewrite IM;
+    destruct (existsb (fun eh => is_true_em (fst eh) && hvalidb (snd eh)) res); simpl; [right|left]; reflexivity.
+Qed.
+
+Theorem false_reachable_reported : forall db f path p e,
+  ~ In p path -> db_kind db p <> KAdmitted -> In e (db_ems db p) ->
+  em_status e = EFalseAndReach -> em_hyps e = [] ->
+  cons_v db (S f) path p = CInvalid \/ cons_v db (S f) path p = CInconsistent.
+Proof.
+  intros db f path p e NI K I S Hy; simpl; rewrite existsb_eqb_false by auto.
+  assert (Fe : is_far_em e = true) by (unfold is_far_em; rewrite S; auto).
+  pose proof (local_status_far _ _ I Fe) as LF; revert LF.
+  destruct (local_status (db_ems db p)) as [|[] l|ts fs]; intro LF; try contradiction;
+  destruct (db_kind db p); try congruence; apply merge_far; auto.
+  all: first
+    [ exists (e, HValid); split; auto; apply in_map_iff; exists e; split;
+        [rewrite Hy; reflexivity | simpl; auto using in_or_app]
+    | apply existsb_exists; exists (e, HValid); split;
+        [ apply in_map_iff; exists e; split; [rewrite Hy; reflexivity | simpl; auto using in_or_app]
+        | unfold is_false_em; simpl; rewrite S; reflexivity ] ].
+Qed.
+
+
+(* ========================================================================= *)
+(* Report and call-site proxy                                                *)
+(* ========================================================================= *)
+
+Definition invalid_like (s : cstatus) : bool :=
+  match s with CInvalid | CInvalidUnderHyp | CInconsistent => true | _ => false end.
+
+(** The verified classification never reports a status that admits a
+    reachable violation less severely than an unknown one. *)
+Theorem classify_sound : forall s pend, invalid_like s = true -> rsev (classify_v s pend) >= 3.
+Proof. intros [] pend H; simpl in H; try discriminate; simpl; lia. Qed.
+
+(** The text report prints "Valid" exactly for [Valid]. *)
+Theorem dump_valid_exact : forall s, dump s = TValid <-> s = CValid.
+Proof. intros []; simpl; split; congruence. Qed.
+
+Lemma fold_hconj_up_valid : forall l a, fold_left hconj_up l a = HValid ->
+  (a = HValid \/ a = HDead) /\ forall x, In x l -> x = HValid \/ x = HDead.
+Proof.
+  induction l as [|x l IH]; simpl; intros a H.
+  - split; [destruct a; simpl in H; auto; discriminate|intros _ []].
+  - destruct (IH _ H) as [H1 H2].
+    destruct a, x; simpl in H1; destruct H1 as [H1|H1]; try discriminate;
+      (split; [auto|intros y [<-|Hy]; auto]).
+Qed.
+
+(** A callee precondition consolidated valid by the verified proxy holds
+    (or is dead) at every call site, direct or through a pointer. *)
+Theorem callsite_proxy_sound : forall sites, proxy_v sites = CValid ->
+  forall c, In c sites -> reduce (cs_status c) = HValid \/ reduce (cs_status c) = HDead.
+Proof.
+  intros sites H c I; unfold proxy_v, proxy in H.
+  destruct (fold_left hconj_up (map (fun c => reduce (cs_status c)) sites) HValid) eqn:E;
+    try discriminate.
+  apply fold_hconj_up_valid in E; destruct E as [_ E]; apply E, in_map_iff; eauto.
+Qed.
+
+(** The verified proxy agrees with the upstream one when every call site
+    is direct. *)
+Theorem proxy_direct_agree : forall sites, forallb cs_direct sites = true -> proxy_v sites = proxy_up sites.
+Proof.
+  intros sites H; unfold proxy_v, proxy_up, proxy.
+  assert (E : filter cs_direct sites = sites).
+  { induction sites as [|c r IH]; simpl in *; auto.
+    apply andb_true_iff in H; destruct H as [H1 H2]; rewrite H1, IH; auto. }
+  rewrite E; reflexivity.
+Qed.
