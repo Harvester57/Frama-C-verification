@@ -1,0 +1,3 @@
+(rocq.theory
+ (name FromPdgSlicingVerified)
+ (theories Stdlib Flocq compcert))
