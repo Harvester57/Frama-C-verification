@@ -1,0 +1,879 @@
+{
+  "tool": "frama-c -wp (Tactical/Tac*, Conditions, ProverWhy3/ExportWhy3, Cfloat, LogicUsage, ProofScript/ProofSession, Cache, Property status, Cil CFG)",
+  "framac_version": "35.0~~dev (Bromine)",
+  "framac_source_commit": "438c6df4c2, VERSION 35~dev",
+  "image": "framac-dropin-src:local",
+  "network": "none",
+  "seed": 42,
+  "status": "passed",
+  "parts_passed": 5,
+  "parts": {
+    "A": {
+      "passed": true,
+      "description": "C99 oracle (c99_wb_oracle.c) gcc/clang x -O0/-O2 byte-identical, gcc ASan+UBSan clean",
+      "oracle_lines": 460
+    },
+    "B": {
+      "passed": true,
+      "description": "live Frama-C reproducers and controls (diff/live/manifest.json), C99 exec witnesses (gcc ASan+UBSan, clang -O2)",
+      "defects": 12,
+      "rejected_candidates": [
+        "why3/abs_lemma.c"
+      ]
+    },
+    "C": {
+      "passed": true,
+      "description": "seeded variations of the reproducers: live frama-c -wp vs gcc ASan+UBSan execution vs the extracted model (upstream verdict = live verdict, fixed verdict => execution)",
+      "programs": 36,
+      "verdicts": 40,
+      "soundness_disagreements": 0,
+      "upstream_live_mismatches": 0,
+      "harness_failures": 0,
+      "live_unsound_programs": 19,
+      "families": {
+        "hex": {
+          "programs": 10,
+          "live_unsound": 6,
+          "fixed_differs_upstream": 6
+        },
+        "bhv": {
+          "programs": 7,
+          "live_unsound": 3,
+          "fixed_differs_upstream": 3
+        },
+        "asm": {
+          "programs": 5,
+          "live_unsound": 4,
+          "fixed_differs_upstream": 4
+        },
+        "spin": {
+          "programs": 5,
+          "live_unsound": 4,
+          "fixed_differs_upstream": 5
+        },
+        "ctor": {
+          "programs": 4,
+          "live_unsound": 1,
+          "fixed_differs_upstream": 1
+        },
+        "over": {
+          "programs": 5,
+          "live_unsound": 1,
+          "fixed_differs_upstream": 1
+        }
+      }
+    },
+    "D": {
+      "description": "in-process probe of live WP (Conditions.index step ids, Cfloat.code_lit, LogicUsage.get_name) replayed against the extracted _upstream model",
+      "goals": 83,
+      "steps_checked": 105,
+      "nested_atomic_steps": 8,
+      "branch_steps": 2,
+      "literals": 650,
+      "literal_errors": 86,
+      "literals_parsed_zero": 356,
+      "name_rows": 31,
+      "files_with_live_name_collision": 4,
+      "failures": [],
+      "programs": 23,
+      "programs_ran": 23,
+      "passed": true
+    },
+    "E": {
+      "passed": true,
+      "description": "extracted Wp_backend_core_rocq harness: oracle replay, witnesses, sweeps, mutants, api coverage",
+      "oracle_lines": 460,
+      "oracle_disagreements": 0,
+      "oracle_upstream_literal_mismatches": 25,
+      "seeded_hex_literals": 400,
+      "seeded_hex_upstream_mismatches": 398,
+      "seeded_decimal_literals": 200,
+      "seeded_decimal_upstream_mismatches": 0,
+      "witnesses": {
+        "bug_tac_nested_step_global": true,
+        "bug_tac_split_forall_if": true,
+        "bug_logic_overload_collision": true,
+        "bug_why3_builtin_theory_clash": true,
+        "bug_why3_trigger_set_typo": true,
+        "bug_why3_trigger_unbound_var": true,
+        "bug_cfloat_hex_literal": true,
+        "bug_multi_behavior_shared_proof": true,
+        "bug_session_script_json_crash": true,
+        "bug_cfg_asm_goto_edges": true,
+        "bug_cfg_goto_cycle_terminates": true,
+        "bug_cfg_init_constructor": true
+      },
+      "sweep_checks": 526928,
+      "sweeps": {
+        "tac_rewrite": {
+          "fixed": 0,
+          "upstream": 276
+        },
+        "tac_absurd": {
+          "fixed": 0,
+          "upstream": 898
+        },
+        "tac_contrapose": {
+          "fixed": 0,
+          "upstream": 898
+        },
+        "tac_split_forall_if_unsound": {
+          "fixed": 0
+        },
+        "tac_split_forall_if_completeness_loss": {
+          "fixed": 0,
+          "upstream": 1583
+        },
+        "tac_sound_tacticals": {
+          "fixed": 0
+        },
+        "parse_literal": {
+          "fixed": 0,
+          "upstream": 423
+        },
+        "parse_literal_decimal": {
+          "fixed": 0
+        },
+        "why3_name_injective": {
+          "fixed": 0,
+          "upstream": 34
+        },
+        "export_call": {
+          "fixed": 0,
+          "upstream": 38
+        },
+        "import": {
+          "fixed": 0,
+          "upstream": 70
+        },
+        "export_triggers": {
+          "fixed": 0,
+          "upstream": 148
+        },
+        "status": {
+          "fixed": 0,
+          "upstream": 120
+        },
+        "load_script_crash": {
+          "fixed": 0,
+          "upstream": 289
+        },
+        "cfg_dead": {
+          "fixed": 0,
+          "upstream": 105
+        },
+        "cfg_dead_exact": {
+          "fixed": 0
+        },
+        "cfg_terminates": {
+          "fixed": 0,
+          "upstream": 188
+        },
+        "cfg_terminates_exact": {
+          "fixed": 0
+        },
+        "init_hyp": {
+          "fixed": 0,
+          "upstream": 240
+        },
+        "init_hyp_exact": {
+          "fixed": 0
+        },
+        "run_ctors": {
+          "fixed": 0
+        },
+        "cache_get": {
+          "fixed": 0
+        },
+        "assigns": {
+          "fixed": 0
+        }
+      },
+      "mutants": {
+        "rewrite_any_depth": true,
+        "absurd_any_depth": true,
+        "contrapose_any_depth": true,
+        "split_forall_if_exists": true,
+        "why3_name_suffix_k": true,
+        "export_call_by_name": true,
+        "import_use_export": true,
+        "trigger_mapMap_unscoped": true,
+        "cfloat_decimal_regex": true,
+        "status_any_goal": true,
+        "script_uncaught_json": true,
+        "cfg_drop_asm_edges": true,
+        "terminates_loops_only": true,
+        "init_ignore_ctors": true,
+        "cache_ignore_limits": true,
+        "assigns_always_ok": true,
+        "exec_writes_frame_only": true,
+        "parse_hex_ignore_exponent_sign": true,
+        "export_triggers_drop_all": true,
+        "init_hyp_drop_all": true,
+        "parse_dec_accept_garbage": true
+      },
+      "mutants_caught": 21,
+      "mutants_total": 21,
+      "api_ops_exercised": 47,
+      "api_ops_total": 47,
+      "api_ops_missing": [],
+      "failures": []
+    }
+  },
+  "live_defects": [
+    {
+      "id": "bug_tac_nested_step_global",
+      "github_issue": 299,
+      "summary": "Wp.rewrite / Wp.absurd / Wp.contrapose applied by a session script to a hypothesis nested in a branch use it globally: ensures proved although the run-time witness violates it",
+      "reproducers": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover script,alt-ergo -wp-session s_rewrite_right rw.c",
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover script,alt-ergo -wp-session s_rewrite_left rw.c",
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover script,alt-ergo -wp-session s_absurd ab.c",
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover script,alt-ergo -wp-session s_contrapose ab.c"
+      ],
+      "controls": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 rw.c",
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 ab.c"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              3,
+              3
+            ]
+          },
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              3,
+              3
+            ]
+          },
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              3,
+              3
+            ]
+          },
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              3,
+              3
+            ]
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              2,
+              3
+            ]
+          },
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      "exec_witnesses": [
+        {
+          "file": "tac_nested/exec_rw.c",
+          "runs": {
+            "gcc_asan_ubsan": {
+              "exit_code": 1,
+              "stdout": "f(0,0,1) = 1, P(h(result)) = 0\n"
+            },
+            "clang_O2": {
+              "exit_code": 1,
+              "stdout": "f(0,0,1) = 1, P(h(result)) = 0\n"
+            }
+          }
+        },
+        {
+          "file": "tac_nested/exec_ab.c",
+          "runs": {
+            "gcc_asan_ubsan": {
+              "exit_code": 1,
+              "stdout": "f(0,7) returned normally: ensures false violated\n"
+            },
+            "clang_O2": {
+              "exit_code": 1,
+              "stdout": "f(0,7) returned normally: ensures false violated\n"
+            }
+          }
+        }
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_tac_split_forall_if",
+      "github_issue": 300,
+      "summary": "Wp.split on forall x. (c ? p : q) re-binds x with exists: goals the provers prove become unprovable",
+      "reproducers": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover script,alt-ergo,z3,cvc5 -wp-session s_n n.c",
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover script,alt-ergo,z3,cvc5 -wp-session s_n2 n2.c"
+      ],
+      "controls": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 n.c",
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 n2.c"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              0,
+              1
+            ]
+          },
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              0,
+              1
+            ]
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              1,
+              1
+            ]
+          },
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              1,
+              1
+            ]
+          }
+        ]
+      },
+      "exec_witnesses": [],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_logic_overload_collision",
+      "github_issue": 301,
+      "summary": "overloads f(integer), f(real) are exported as f_1_, f_2_ and collide with a user symbol f_1_: a false ensures and a false lemma are proved",
+      "reproducers": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3 overload.c",
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3 overload_lemma.c"
+      ],
+      "controls": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3 ctl_overload.c"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              4,
+              4
+            ]
+          },
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              1,
+              1
+            ]
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              3,
+              4
+            ]
+          }
+        ]
+      },
+      "exec_witnesses": [
+        {
+          "file": "why3/exec_overload.c",
+          "runs": {
+            "gcc_asan_ubsan": {
+              "exit_code": 1,
+              "stdout": "g()=4 f(3)=3 f_1_(3)=4\n"
+            },
+            "clang_O2": {
+              "exit_code": 1,
+              "stdout": "g()=4 f(3)=3 f_1_(3)=4\n"
+            }
+          }
+        }
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_why3_builtin_theory_clash",
+      "github_issue": 302,
+      "summary": "\\max on integers and on reals in one goal: Qed.Symbol.use (src/lib/qed/symbol.ml:133-139) opens scope \"use'MinMax\" for both int.MinMax and real.MinMax, causing a Why3 clash",
+      "reproducers": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3 minmax.c"
+      ],
+      "controls": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3 ctl_minmax.c"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              4,
+              5
+            ]
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              5,
+              5
+            ]
+          }
+        ]
+      },
+      "exec_witnesses": [],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_why3_trigger_set_typo",
+      "github_issue": 303,
+      "summary": "a trigger on an array update exports the Why3 symbol mapMap.set",
+      "reproducers": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3 trigger_set.c"
+      ],
+      "controls": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3 ctl_trigger_set.c"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              0,
+              2
+            ]
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "exec_witnesses": [],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_why3_trigger_unbound_var",
+      "github_issue": 304,
+      "summary": "a trigger on a variable removed by simplification: Why3 anomaly Unbound variable",
+      "reproducers": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3 trigger_unbound.c"
+      ],
+      "controls": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3 ctl_trigger_unbound.c"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              0,
+              2
+            ]
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "exec_witnesses": [],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_cfloat_hex_literal",
+      "github_issue": 305,
+      "summary": "-wp-model real parses 0x1.8p1f as 0: ensures \\result == 0.0 proved although g() returns 3",
+      "reproducers": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-model real -wp-rte -wp-prover alt-ergo,z3 hexfloat.c"
+      ],
+      "controls": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-model real -wp-rte -wp-prover alt-ergo,z3 ctl_hexfloat.c"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              4,
+              4
+            ]
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              3,
+              4
+            ]
+          }
+        ]
+      },
+      "exec_witnesses": [
+        {
+          "file": "why3/exec_hexfloat.c",
+          "runs": {
+            "gcc_asan_ubsan": {
+              "exit_code": 1,
+              "stdout": "g()=3\n"
+            },
+            "clang_O2": {
+              "exit_code": 1,
+              "stdout": "g()=3\n"
+            }
+          }
+        }
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_multi_behavior_shared_proof",
+      "github_issue": 306,
+      "summary": "for A,B: assert / loop invariant reported Valid while the goal of behavior B is not proved",
+      "reproducers": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo bhv.c -then -report",
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo bhv_loop.c -then -report"
+      ],
+      "controls": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo ctl_bhv.c -then -report"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              3,
+              4
+            ]
+          },
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              6,
+              8
+            ]
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              3,
+              4
+            ]
+          }
+        ]
+      },
+      "exec_witnesses": [
+        {
+          "file": "pipeline/exec_bhv.c",
+          "runs": {
+            "gcc_asan_ubsan": {
+              "exit_code": 1,
+              "stdout": "x=0: behavior B active, 'for A,B: assert x > 0' VIOLATED\n"
+            },
+            "clang_O2": {
+              "exit_code": 1,
+              "stdout": "x=0: behavior B active, 'for A,B: assert x > 0' VIOLATED\n"
+            }
+          }
+        }
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_session_script_json_crash",
+      "github_issue": 307,
+      "summary": "a malformed session script aborts Frama-C with an uncaught Fclib.Json.Error",
+      "reproducers": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover script,alt-ergo -wp-session S_bad s.c"
+      ],
+      "controls": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover script,alt-ergo -wp-session S_ctl s.c"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 125,
+            "proved_goals": null
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      "exec_witnesses": [],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_cfg_asm_goto_edges",
+      "github_issue": 308,
+      "summary": "code reached only through asm goto is unreachable for WP: assert \\false proved Valid",
+      "reproducers": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 asmgoto.c -then -report",
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 asmgoto2.c -then -report"
+      ],
+      "controls": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 ctl_asmgoto.c -then -report"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              3,
+              3
+            ]
+          },
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              3,
+              3
+            ]
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      "exec_witnesses": [
+        {
+          "file": "cfg/asmgoto.c",
+          "runs": {
+            "gcc_asan_ubsan": {
+              "exit_code": 2,
+              "stdout": ""
+            },
+            "clang_O2": {
+              "exit_code": 2,
+              "stdout": ""
+            }
+          }
+        },
+        {
+          "file": "cfg/asmgoto2.c",
+          "runs": {
+            "gcc_asan_ubsan": {
+              "exit_code": 0,
+              "stdout": ""
+            },
+            "clang_O2": {
+              "exit_code": 0,
+              "stdout": ""
+            }
+          }
+        }
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_cfg_goto_cycle_terminates",
+      "github_issue": 309,
+      "summary": "a backward goto cycle without loop statement: cfgInfos.ml:542 prematurely records terminates \\true Valid before WP raises NonNaturalLoop User Error (status preserved in .sav.error), while the function never returns",
+      "reproducers": [
+        "bash -c frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 -wp-fct spin spin.c -save spin.sav; frama-c -load $(ls spin.sav.error 2>/dev/null || echo spin.sav) -report"
+      ],
+      "controls": [
+        "bash -c frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 -wp-fct spin ctl_spin.c -save c.sav; frama-c -load $(ls c.sav.error 2>/dev/null || echo c.sav) -report"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              2,
+              2
+            ]
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "exec_witnesses": [
+        {
+          "file": "cfg/spin.c",
+          "runs": {
+            "gcc_asan_ubsan": {
+              "exit_code": 124,
+              "stdout": ""
+            },
+            "clang_O2": {
+              "exit_code": 124,
+              "stdout": ""
+            }
+          }
+        }
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_cfg_init_constructor",
+      "github_issue": 310,
+      "summary": "main assumes the initializer of a global a constructor overwrites: check proved, run-time value differs",
+      "reproducers": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 ctor.c -then -report"
+      ],
+      "controls": [
+        "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 ctl_ctor.c -then -report"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              5,
+              5
+            ]
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "proved_goals": [
+              4,
+              5
+            ]
+          }
+        ]
+      },
+      "exec_witnesses": [
+        {
+          "file": "cfg/ctor.c",
+          "runs": {
+            "gcc_asan_ubsan": {
+              "exit_code": 9,
+              "stdout": ""
+            },
+            "clang_O2": {
+              "exit_code": 9,
+              "stdout": ""
+            }
+          }
+        }
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    }
+  ],
+  "summary": {
+    "live_defects": 12,
+    "live_defects_reproduced": 12,
+    "github_issues": [
+      299,
+      300,
+      301,
+      302,
+      303,
+      304,
+      305,
+      306,
+      307,
+      308,
+      309,
+      310
+    ],
+    "oracle_lines": 460,
+    "seeded_programs": 36,
+    "seeded_verdicts": 40,
+    "seeded_soundness_disagreements": 0,
+    "seeded_upstream_live_mismatches": 0,
+    "seeded_live_unsound_programs": 19,
+    "live_probe_programs": 23,
+    "live_probe_steps": 105,
+    "extracted_checks": 526928,
+    "mutants_caught": 21,
+    "api_ops_exercised": 47
+  }
+}

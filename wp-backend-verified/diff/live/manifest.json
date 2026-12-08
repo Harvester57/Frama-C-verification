@@ -1,0 +1,847 @@
+{
+ "comment": "Part B: live Frama-C 35.0~~dev reproducers and controls for every confirmed WpBackend_core defect (#299-#310). Run by ../diff_driver.py partb on a scratch copy of this directory, each run in its 'cwd'. 'wp_common' is appended to every frama-c -wp command. Checks run on the combined stdout/stderr (whitespace-normalised): all_proved, not_all_proved, contains, absent, exit_nonzero, exit_eq, timeout. A defect is reproduced_live only if every reproducer and every control meets its checks; exec witnesses are built with gcc ASan+UBSan and clang -O2.",
+ "wp_common": [
+  "-wp-cache",
+  "none",
+  "-wp-timeout",
+  "10"
+ ],
+ "defects": [
+  {
+   "id": "bug_tac_nested_step_global",
+   "github_issue": 299,
+   "summary": "Wp.rewrite / Wp.absurd / Wp.contrapose applied by a session script to a hypothesis nested in a branch use it globally: ensures proved although the run-time witness violates it",
+   "reproducers": [
+    {
+     "cwd": "tac_nested",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "script,alt-ergo",
+      "-wp-session",
+      "s_rewrite_right",
+      "rw.c"
+     ],
+     "checks": [
+      {
+       "kind": "all_proved"
+      }
+     ]
+    },
+    {
+     "cwd": "tac_nested",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "script,alt-ergo",
+      "-wp-session",
+      "s_rewrite_left",
+      "rw.c"
+     ],
+     "checks": [
+      {
+       "kind": "all_proved"
+      }
+     ]
+    },
+    {
+     "cwd": "tac_nested",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "script,alt-ergo",
+      "-wp-session",
+      "s_absurd",
+      "ab.c"
+     ],
+     "checks": [
+      {
+       "kind": "all_proved"
+      }
+     ]
+    },
+    {
+     "cwd": "tac_nested",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "script,alt-ergo",
+      "-wp-session",
+      "s_contrapose",
+      "ab.c"
+     ],
+     "checks": [
+      {
+       "kind": "all_proved"
+      }
+     ]
+    }
+   ],
+   "controls": [
+    {
+     "cwd": "tac_nested",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "alt-ergo,z3,cvc5",
+      "rw.c"
+     ],
+     "checks": [
+      {
+       "kind": "not_all_proved"
+      }
+     ]
+    },
+    {
+     "cwd": "tac_nested",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "alt-ergo,z3,cvc5",
+      "ab.c"
+     ],
+     "checks": [
+      {
+       "kind": "not_all_proved"
+      }
+     ]
+    }
+   ],
+   "exec": [
+    {
+     "file": "tac_nested/exec_rw.c",
+     "checks": [
+      {
+       "kind": "exit_eq",
+       "expect": 1
+      }
+     ]
+    },
+    {
+     "file": "tac_nested/exec_ab.c",
+     "checks": [
+      {
+       "kind": "exit_eq",
+       "expect": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bug_tac_split_forall_if",
+   "github_issue": 300,
+   "summary": "Wp.split on forall x. (c ? p : q) re-binds x with exists: goals the provers prove become unprovable",
+   "reproducers": [
+    {
+     "cwd": "tac_split",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "script,alt-ergo,z3,cvc5",
+      "-wp-session",
+      "s_n",
+      "n.c"
+     ],
+     "checks": [
+      {
+       "kind": "contains",
+       "text": "(Tactic)"
+      },
+      {
+       "kind": "absent",
+       "text": "Script Error"
+      },
+      {
+       "kind": "not_all_proved"
+      }
+     ]
+    },
+    {
+     "cwd": "tac_split",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "script,alt-ergo,z3,cvc5",
+      "-wp-session",
+      "s_n2",
+      "n2.c"
+     ],
+     "checks": [
+      {
+       "kind": "contains",
+       "text": "(Tactic)"
+      },
+      {
+       "kind": "absent",
+       "text": "Script Error"
+      },
+      {
+       "kind": "not_all_proved"
+      }
+     ]
+    }
+   ],
+   "controls": [
+    {
+     "cwd": "tac_split",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "alt-ergo,z3,cvc5",
+      "n.c"
+     ],
+     "checks": [
+      {
+       "kind": "all_proved"
+      }
+     ]
+    },
+    {
+     "cwd": "tac_split",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "alt-ergo,z3,cvc5",
+      "n2.c"
+     ],
+     "checks": [
+      {
+       "kind": "all_proved"
+      }
+     ]
+    }
+   ],
+   "exec": []
+  },
+  {
+   "id": "bug_logic_overload_collision",
+   "github_issue": 301,
+   "summary": "overloads f(integer), f(real) are exported as f_1_, f_2_ and collide with a user symbol f_1_: a false ensures and a false lemma are proved",
+   "reproducers": [
+    {
+     "cwd": "why3",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "alt-ergo,z3",
+      "overload.c"
+     ],
+     "checks": [
+      {
+       "kind": "all_proved"
+      }
+     ]
+    },
+    {
+     "cwd": "why3",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "alt-ergo,z3",
+      "overload_lemma.c"
+     ],
+     "checks": [
+      {
+       "kind": "all_proved"
+      }
+     ]
+    }
+   ],
+   "controls": [
+    {
+     "cwd": "why3",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "alt-ergo,z3",
+      "ctl_overload.c"
+     ],
+     "checks": [
+      {
+       "kind": "not_all_proved"
+      }
+     ]
+    }
+   ],
+   "exec": [
+    {
+     "file": "why3/exec_overload.c",
+     "checks": [
+      {
+       "kind": "exit_eq",
+       "expect": 1
+      },
+      {
+       "kind": "contains",
+       "text": "g()=4 f(3)=3 f_1_(3)=4"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bug_why3_builtin_theory_clash",
+   "github_issue": 302,
+   "summary": "\\max on integers and on reals in one goal: Qed.Symbol.use (src/lib/qed/symbol.ml:133-139) opens scope \"use'MinMax\" for both int.MinMax and real.MinMax, causing a Why3 clash",
+   "reproducers": [
+    {
+     "cwd": "why3",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "alt-ergo,z3",
+      "minmax.c"
+     ],
+     "checks": [
+      {
+       "kind": "contains",
+       "text": "Symbol Antisymm is already defined"
+      },
+      {
+       "kind": "not_all_proved"
+      }
+     ]
+    }
+   ],
+   "controls": [
+    {
+     "cwd": "why3",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "alt-ergo,z3",
+      "ctl_minmax.c"
+     ],
+     "checks": [
+      {
+       "kind": "absent",
+       "text": "already defined"
+      },
+      {
+       "kind": "all_proved"
+      }
+     ]
+    }
+   ],
+   "exec": []
+  },
+  {
+   "id": "bug_why3_trigger_set_typo",
+   "github_issue": 303,
+   "summary": "a trigger on an array update exports the Why3 symbol mapMap.set",
+   "reproducers": [
+    {
+     "cwd": "why3",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "alt-ergo,z3",
+      "trigger_set.c"
+     ],
+     "checks": [
+      {
+       "kind": "contains",
+       "text": "Library file not found: mapMap"
+      },
+      {
+       "kind": "not_all_proved"
+      }
+     ]
+    }
+   ],
+   "controls": [
+    {
+     "cwd": "why3",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "alt-ergo,z3",
+      "ctl_trigger_set.c"
+     ],
+     "checks": [
+      {
+       "kind": "exit_eq",
+       "expect": 0
+      },
+      {
+       "kind": "absent",
+       "text": "mapMap"
+      },
+      {
+       "kind": "contains",
+       "text": "Proved goals: 1 / 2"
+      }
+     ]
+    }
+   ],
+   "exec": []
+  },
+  {
+   "id": "bug_why3_trigger_unbound_var",
+   "github_issue": 304,
+   "summary": "a trigger on a variable removed by simplification: Why3 anomaly Unbound variable",
+   "reproducers": [
+    {
+     "cwd": "why3",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "alt-ergo,z3",
+      "trigger_unbound.c"
+     ],
+     "checks": [
+      {
+       "kind": "contains",
+       "text": "Unbound variable"
+      },
+      {
+       "kind": "not_all_proved"
+      }
+     ]
+    }
+   ],
+   "controls": [
+    {
+     "cwd": "why3",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "alt-ergo,z3",
+      "ctl_trigger_unbound.c"
+     ],
+     "checks": [
+      {
+       "kind": "exit_eq",
+       "expect": 0
+      },
+      {
+       "kind": "absent",
+       "text": "Unbound variable"
+      },
+      {
+       "kind": "contains",
+       "text": "Proved goals: 1 / 2"
+      }
+     ]
+    }
+   ],
+   "exec": []
+  },
+  {
+   "id": "bug_cfloat_hex_literal",
+   "github_issue": 305,
+   "summary": "-wp-model real parses 0x1.8p1f as 0: ensures \\result == 0.0 proved although g() returns 3",
+   "reproducers": [
+    {
+     "cwd": "why3",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-model",
+      "real",
+      "-wp-rte",
+      "-wp-prover",
+      "alt-ergo,z3",
+      "hexfloat.c"
+     ],
+     "checks": [
+      {
+       "kind": "all_proved"
+      }
+     ]
+    }
+   ],
+   "controls": [
+    {
+     "cwd": "why3",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-model",
+      "real",
+      "-wp-rte",
+      "-wp-prover",
+      "alt-ergo,z3",
+      "ctl_hexfloat.c"
+     ],
+     "checks": [
+      {
+       "kind": "not_all_proved"
+      }
+     ]
+    }
+   ],
+   "exec": [
+    {
+     "file": "why3/exec_hexfloat.c",
+     "checks": [
+      {
+       "kind": "exit_eq",
+       "expect": 1
+      },
+      {
+       "kind": "contains",
+       "text": "g()=3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bug_multi_behavior_shared_proof",
+   "github_issue": 306,
+   "summary": "for A,B: assert / loop invariant reported Valid while the goal of behavior B is not proved",
+   "reproducers": [
+    {
+     "cwd": "pipeline",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "alt-ergo",
+      "bhv.c",
+      "-then",
+      "-report"
+     ],
+     "checks": [
+      {
+       "kind": "not_all_proved"
+      },
+      {
+       "kind": "contains",
+       "text": "[ Valid ] Assertion for 'A,B' 'pos'"
+      }
+     ]
+    },
+    {
+     "cwd": "pipeline",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "alt-ergo",
+      "bhv_loop.c",
+      "-then",
+      "-report"
+     ],
+     "checks": [
+      {
+       "kind": "not_all_proved"
+      },
+      {
+       "kind": "contains",
+       "text": "[ Valid ] Invariant for 'A,B' 'inv'"
+      }
+     ]
+    }
+   ],
+   "controls": [
+    {
+     "cwd": "pipeline",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "alt-ergo",
+      "ctl_bhv.c",
+      "-then",
+      "-report"
+     ],
+     "checks": [
+      {
+       "kind": "contains",
+       "text": "[ - ] Assertion for 'B' 'posB'"
+      }
+     ]
+    }
+   ],
+   "exec": [
+    {
+     "file": "pipeline/exec_bhv.c",
+     "checks": [
+      {
+       "kind": "exit_eq",
+       "expect": 1
+      },
+      {
+       "kind": "contains",
+       "text": "VIOLATED"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bug_session_script_json_crash",
+   "github_issue": 307,
+   "summary": "a malformed session script aborts Frama-C with an uncaught Fclib.Json.Error",
+   "reproducers": [
+    {
+     "cwd": "pipeline",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "script,alt-ergo",
+      "-wp-session",
+      "S_bad",
+      "s.c"
+     ],
+     "checks": [
+      {
+       "kind": "exit_nonzero"
+      },
+      {
+       "kind": "contains",
+       "text": "Unexpected error (Fclib.Json.Error"
+      }
+     ]
+    }
+   ],
+   "controls": [
+    {
+     "cwd": "pipeline",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "script,alt-ergo",
+      "-wp-session",
+      "S_ctl",
+      "s.c"
+     ],
+     "checks": [
+      {
+       "kind": "exit_eq",
+       "expect": 0
+      },
+      {
+       "kind": "contains",
+       "text": "Script Error"
+      },
+      {
+       "kind": "absent",
+       "text": "Unexpected error"
+      }
+     ]
+    }
+   ],
+   "exec": []
+  },
+  {
+   "id": "bug_cfg_asm_goto_edges",
+   "github_issue": 308,
+   "summary": "code reached only through asm goto is unreachable for WP: assert \\false proved Valid",
+   "reproducers": [
+    {
+     "cwd": "cfg",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "alt-ergo,z3,cvc5",
+      "asmgoto.c",
+      "-then",
+      "-report"
+     ],
+     "checks": [
+      {
+       "kind": "contains",
+       "text": "[ Valid ] Assertion 'A'"
+      }
+     ]
+    },
+    {
+     "cwd": "cfg",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "alt-ergo,z3,cvc5",
+      "asmgoto2.c",
+      "-then",
+      "-report"
+     ],
+     "checks": [
+      {
+       "kind": "contains",
+       "text": "[ Partial ] Assertion 'A'"
+      },
+      {
+       "kind": "all_proved"
+      }
+     ]
+    }
+   ],
+   "controls": [
+    {
+     "cwd": "cfg",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "alt-ergo,z3,cvc5",
+      "ctl_asmgoto.c",
+      "-then",
+      "-report"
+     ],
+     "checks": [
+      {
+       "kind": "contains",
+       "text": "[ - ] Assertion 'A'"
+      }
+     ]
+    }
+   ],
+   "exec": [
+    {
+     "file": "cfg/asmgoto.c",
+     "checks": [
+      {
+       "kind": "exit_eq",
+       "expect": 2
+      }
+     ]
+    },
+    {
+     "file": "cfg/asmgoto2.c",
+     "checks": [
+      {
+       "kind": "exit_eq",
+       "expect": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bug_cfg_goto_cycle_terminates",
+   "github_issue": 309,
+   "summary": "a backward goto cycle without loop statement: cfgInfos.ml:542 prematurely records terminates \\true Valid before WP raises NonNaturalLoop User Error (status preserved in .sav.error), while the function never returns",
+   "reproducers": [
+    {
+     "cwd": "cfg",
+     "cmd": [
+      "bash",
+      "-c",
+      "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 -wp-fct spin spin.c -save spin.sav; frama-c -load $(ls spin.sav.error 2>/dev/null || echo spin.sav) -report"
+     ],
+     "checks": [
+      {
+       "kind": "contains",
+       "text": "[ Valid ] Termination-condition (\"spin.c\", line 1)"
+      }
+     ]
+    }
+   ],
+   "controls": [
+    {
+     "cwd": "cfg",
+     "cmd": [
+      "bash",
+      "-c",
+      "frama-c -wp -wp-cache none -wp-timeout 10 -wp-prover alt-ergo,z3,cvc5 -wp-fct spin ctl_spin.c -save c.sav; frama-c -load $(ls c.sav.error 2>/dev/null || echo c.sav) -report"
+     ],
+     "checks": [
+      {
+       "kind": "contains",
+       "text": "[ - ] Termination-condition (\"ctl_spin.c\", line 1)"
+      }
+     ]
+    }
+   ],
+   "exec": [
+    {
+     "file": "cfg/spin.c",
+     "checks": [
+      {
+       "kind": "timeout"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bug_cfg_init_constructor",
+   "github_issue": 310,
+   "summary": "main assumes the initializer of a global a constructor overwrites: check proved, run-time value differs",
+   "reproducers": [
+    {
+     "cwd": "cfg",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "alt-ergo,z3,cvc5",
+      "ctor.c",
+      "-then",
+      "-report"
+     ],
+     "checks": [
+      {
+       "kind": "contains",
+       "text": "[ Valid ] Check 'M_ctor'"
+      }
+     ]
+    }
+   ],
+   "controls": [
+    {
+     "cwd": "cfg",
+     "cmd": [
+      "frama-c",
+      "-wp",
+      "-wp-prover",
+      "alt-ergo,z3,cvc5",
+      "ctl_ctor.c",
+      "-then",
+      "-report"
+     ],
+     "checks": [
+      {
+       "kind": "contains",
+       "text": "[ - ] Check 'M_ctor'"
+      }
+     ]
+    }
+   ],
+   "exec": [
+    {
+     "file": "cfg/ctor.c",
+     "checks": [
+      {
+       "kind": "exit_eq",
+       "expect": 9
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "rejected_candidates": [
+  {
+   "file": "why3/abs_lemma.c",
+   "reason": "\\abs on int and real: the constant variant is folded by Qed, no Why3 clash"
+  }
+ ]
+}
