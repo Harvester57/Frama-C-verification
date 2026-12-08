@@ -1,0 +1,2438 @@
+{
+ "tool": "Frama-C kernel AST lowering and transformations (cabs2cil, unfold_loops, cfg, inline, contract_special_float, oneret, mergecil, rmtmps)",
+ "framac_version": "35.0~~dev (Bromine)",
+ "framac_source_commit": "438c6df4c2",
+ "image": "framac-dropin-src:local",
+ "rocq_image": "cil-transform-rocq:local",
+ "network": "none",
+ "seed": 42,
+ "jobs": 8,
+ "extracted_sha256": {
+  "extracted/cil_transform_core_rocq.ml": "6865975e331f2a035397d8374d31f82a691c5c4a00f4099abd2f6605c39688ec",
+  "extracted/cil_transform_core_rocq.mli": "4c6e60b32bb9036035b3ca9439865fd1d8f94a9448d1d5eef405f6e2f06de473"
+ },
+ "status": "passed",
+ "parts_passed": 5,
+ "parts_pending": 0,
+ "parts": {
+  "A": {
+   "part": "A_c99_oracle",
+   "status": "passed",
+   "passed": true,
+   "compilers": [
+    "gcc -O0",
+    "gcc -O2",
+    "clang -O0",
+    "clang -O2",
+    "gcc ASan+UBSan"
+   ],
+   "byte_identical_4way": true,
+   "sanitizer_clean": true,
+   "records": 59674,
+   "record_counts": {
+    "BOOL": 156,
+    "CASG": 41550,
+    "COND": 16000,
+    "INC": 1838,
+    "SW": 130
+   },
+   "python_truth_agrees": 59674,
+   "python_truth_mismatches": [],
+   "extracted_records": 59674,
+   "extracted_agrees": 59674,
+   "extracted_mismatches": []
+  },
+  "B": {
+   "part": "B_live_reproducers",
+   "status": "passed",
+   "passed": true,
+   "defects": 11,
+   "reproducers": 15,
+   "reproducer_runs_confirmed": 15,
+   "controls": 17,
+   "control_runs_agree": 17,
+   "signatures_checked": 19,
+   "signatures_found": 19
+  },
+  "C": {
+   "part": "C_seeded_four_way",
+   "status": "passed",
+   "passed": true,
+   "seed": 42,
+   "corpus_sha256": "8641593c6b495fc85e698ad80a7bd52311c3e5f775496179b2cef07cf87777eb",
+   "programs": 60,
+   "fragments": {
+    "casg": 48,
+    "cond": 45,
+    "incdec": 53,
+    "inline": 38,
+    "logic": 51,
+    "loops": 47,
+    "switch": 46
+   },
+   "option_sets": {
+    "base": [],
+    "ulevel1": [
+     "-ulevel",
+     "1"
+    ],
+    "ulevel2": [
+     "-ulevel",
+     "2"
+    ],
+    "ulevel3": [
+     "-ulevel",
+     "3"
+    ],
+    "simplify_cfg": [
+     "-simplify-cfg"
+    ],
+    "inline": [
+     "-inline-calls",
+     "{helpers}"
+    ],
+    "combined": [
+     "-ulevel",
+     "2",
+     "-simplify-cfg",
+     "-inline-calls",
+     "{helpers}"
+    ]
+   },
+   "runs": 420,
+   "four_way_agree": 390,
+   "skipped": 30,
+   "combined_with_inline": 30,
+   "combined_without_inline": 30,
+   "native_gcc_clang_O2_agree_ubsan_clean": 60,
+   "live_mismatch_explained_by_confirmed_defect": [],
+   "unexplained": [],
+   "unexplained_count": 0,
+   "excluded_shapes": [
+    "x = c ? a : b with branch types differing from the result type (cond_assign_tresult)",
+    "_Bool lvalue = call returning a 1-byte non-_Bool type (bool_call_collapse)",
+    "case k: default: (default not first label; simplify_cfg_default)",
+    "ACSL annotations (ulevel_residual_loopentry, inline_pre_label, special_float_*, ulevel_invariant_residual_only, inline_requires_dropped)",
+    "identifiers containing _unfold_ (ulevel_copy_name_capture), goto (ulevel_goto_loop_label)"
+   ],
+   "probes": {
+    "present": true,
+    "corpus": "diff/probes/",
+    "corpus_sha256": "b6dc2ef7c20f19b41086c5d0c77419abb065f55d424b116ecbf499eeb65fd846",
+    "programs": 129,
+    "runs": 175,
+    "agree": 165,
+    "native_o2_agree": 175,
+    "native_ubsan_clean": 175,
+    "comparison": "native gcc -O0 / -O2 / UBSan / clang -O0 vs frama-c <opts> -print -ocode recompiled with gcc / clang (-fcommon for mf_*; printed code linked with diff/probe_shim.c)",
+    "families": {
+     "f1": {
+      "description": "short-circuit / elvis",
+      "programs": 11,
+      "runs": 11,
+      "agree": 11,
+      "excluded": 0,
+      "attributed": 0,
+      "unexplained": 0
+     },
+     "f2": {
+      "description": "compound assignment / bit-fields",
+      "programs": 14,
+      "runs": 14,
+      "agree": 14,
+      "excluded": 0,
+      "attributed": 0,
+      "unexplained": 0
+     },
+     "f3": {
+      "description": "compound literals",
+      "programs": 10,
+      "runs": 10,
+      "agree": 10,
+      "excluded": 0,
+      "attributed": 0,
+      "unexplained": 0
+     },
+     "f4": {
+      "description": "VLA",
+      "programs": 12,
+      "runs": 12,
+      "agree": 5,
+      "excluded": 7,
+      "attributed": 0,
+      "unexplained": 0
+     },
+     "f5": {
+      "description": "statement expressions / comma",
+      "programs": 10,
+      "runs": 10,
+      "agree": 10,
+      "excluded": 0,
+      "attributed": 0,
+      "unexplained": 0
+     },
+     "f6": {
+      "description": "switch",
+      "programs": 11,
+      "runs": 11,
+      "agree": 11,
+      "excluded": 0,
+      "attributed": 0,
+      "unexplained": 0
+     },
+     "f7": {
+      "description": "loops / goto (-ulevel)",
+      "programs": 15,
+      "runs": 58,
+      "agree": 58,
+      "excluded": 0,
+      "attributed": 0,
+      "unexplained": 0
+     },
+     "f8": {
+      "description": "inline (-inline-calls)",
+      "programs": 17,
+      "runs": 17,
+      "agree": 15,
+      "excluded": 2,
+      "attributed": 0,
+      "unexplained": 0
+     },
+     "f10": {
+      "description": "oneret / rmtmps",
+      "programs": 10,
+      "runs": 13,
+      "agree": 13,
+      "excluded": 0,
+      "attributed": 0,
+      "unexplained": 0
+     },
+     "f11": {
+      "description": "floating-point constants and conversions",
+      "programs": 5,
+      "runs": 5,
+      "agree": 5,
+      "excluded": 0,
+      "attributed": 0,
+      "unexplained": 0
+     },
+     "f12": {
+      "description": "const folding",
+      "programs": 2,
+      "runs": 2,
+      "agree": 2,
+      "excluded": 0,
+      "attributed": 0,
+      "unexplained": 0
+     },
+     "mf": {
+      "description": "multi-TU linking (mergecil)",
+      "programs": 12,
+      "runs": 12,
+      "agree": 11,
+      "excluded": 1,
+      "attributed": 0,
+      "unexplained": 0
+     }
+    },
+    "missing_families": [],
+    "exclusions": {
+     "framac_unsupported_multidim_vla": "frama-c aborts (unimplemented feature, exit 3) on a VLA in a non-first dimension; no printed program exists to compare",
+     "framac_rejects_side_effect_vla_size": "frama-c rejects (user error) a non-first-dim VLA size or sizeof(VLA) operand with side effects (note: 1D declaration side-effect f4_vla_size_expr_side1d.c passes); parse rejected by design",
+     "framac_rejects_vla_typedef": "frama-c rejects (user error) a block-level VLA typedef; parse rejected by design",
+     "printed_va_list_not_recompilable": "the printed program uses the Frama-C variadic translation (ap = __va_params), which is meant for the Frama-C libc and is not valid gcc / clang input; not a value mismatch",
+     "framac_rejects_multiple_external_definitions": "a tentative definition in one TU and an initialized one in another are two external definitions (C99 6.9p5, undefined); frama-c links strictly and rejects, gcc -fcommon accepts"
+    },
+    "expected": {
+     "f4_vla_2d": "framac_unsupported_multidim_vla",
+     "f4_vla_ptr_type": "framac_unsupported_multidim_vla",
+     "f4_vla_size_expr_side": "framac_rejects_side_effect_vla_size",
+     "f4_vla_sizeof_side": "framac_unsupported_multidim_vla",
+     "f4_vla_sizeof_side1d": "framac_rejects_side_effect_vla_size",
+     "f4_vla_sizeof_vla_expr": "framac_unsupported_multidim_vla",
+     "f4_vla_typedef": "framac_rejects_vla_typedef",
+     "f8_inl_variadic": "printed_va_list_not_recompilable",
+     "f8_noinl_variadic": "printed_va_list_not_recompilable",
+     "mf_tentative": "framac_rejects_multiple_external_definitions"
+    },
+    "explained": [
+     {
+      "probe": "f4_vla_2d",
+      "variant": 1,
+      "status": "framac_failed",
+      "exclusion": "framac_unsupported_multidim_vla",
+      "detail": "g probes/f4_vla_2d.c (with preprocessing)\n[kernel] probes/f4_vla_2d.c:5: Frama-C aborted: unimplemented feature.\n  You may send a feature request at https://git.frama-c.com/pub/frama-c/issues with:\n  '[Frama-C] For multi-dimensional arrays, variable length is only supported on the first dimension'.\n"
+     },
+     {
+      "probe": "f4_vla_ptr_type",
+      "variant": 1,
+      "status": "framac_failed",
+      "exclusion": "framac_unsupported_multidim_vla",
+      "detail": "vla_ptr_type.c (with preprocessing)\n[kernel] probes/f4_vla_ptr_type.c:4: Frama-C aborted: unimplemented feature.\n  You may send a feature request at https://git.frama-c.com/pub/frama-c/issues with:\n  '[Frama-C] For multi-dimensional arrays, variable length is only supported on the first dimension'.\n"
+     },
+     {
+      "probe": "f4_vla_size_expr_side",
+      "variant": 1,
+      "status": "framac_failed",
+      "exclusion": "framac_rejects_side_effect_vla_size",
+      "detail": "pr_side.c:6: User Error: \n  Call to f in constant.\n  4     int main(void){\n  5       int a[f(3)];\n  6       int b[f(2)][f(4)];\n                      ^^^^\n  7       size_t s = sizeof(a) + sizeof(b) + sizeof b[0];\n  8       printf(\"%d %d\\n\", (int)s, cnt);\n[kernel] Frama-C aborted: invalid user input.\n"
+     },
+     {
+      "probe": "f4_vla_sizeof_side",
+      "variant": 1,
+      "status": "framac_failed",
+      "exclusion": "framac_unsupported_multidim_vla",
+      "detail": "zeof_side.c (with preprocessing)\n[kernel] probes/f4_vla_sizeof_side.c:4: Frama-C aborted: unimplemented feature.\n  You may send a feature request at https://git.frama-c.com/pub/frama-c/issues with:\n  '[Frama-C] For multi-dimensional arrays, variable length is only supported on the first dimension'.\n"
+     },
+     {
+      "probe": "f4_vla_sizeof_side1d",
+      "variant": 1,
+      "status": "framac_failed",
+      "exclusion": "framac_rejects_side_effect_vla_size",
+      "detail": "de-effects are not yet supported here.\n[kernel] probes/f4_vla_sizeof_side1d.c:9: Dropping side-effect in sizeof.\n[kernel] User Error: stopping on file \"probes/f4_vla_sizeof_side1d.c\" that has errors. Add\n  '-kernel-msg-key pp' for preprocessing command.\n[kernel] Frama-C aborted: invalid user input.\n"
+     },
+     {
+      "probe": "f4_vla_sizeof_vla_expr",
+      "variant": 1,
+      "status": "framac_failed",
+      "exclusion": "framac_unsupported_multidim_vla",
+      "detail": "_expr.c (with preprocessing)\n[kernel] probes/f4_vla_sizeof_vla_expr.c:7: Frama-C aborted: unimplemented feature.\n  You may send a feature request at https://git.frama-c.com/pub/frama-c/issues with:\n  '[Frama-C] For multi-dimensional arrays, variable length is only supported on the first dimension'.\n"
+     },
+     {
+      "probe": "f4_vla_typedef",
+      "variant": 1,
+      "status": "framac_failed",
+      "exclusion": "framac_rejects_vla_typedef",
+      "detail": "error messages.\n[kernel] probes/f4_vla_typedef.c:4: User Error: \n  A type definition cannot be a variable-length array\n[kernel] User Error: stopping on file \"probes/f4_vla_typedef.c\" that has errors. Add\n  '-kernel-msg-key pp' for preprocessing command.\n[kernel] Frama-C aborted: invalid user input.\n"
+     },
+     {
+      "probe": "f8_inl_variadic",
+      "variant": 1,
+      "status": "build_failed",
+      "exclusion": "printed_va_list_not_recompilable",
+      "detail": "nl_variadic/v1/printed.c:78:11: error: cannot convert to a pointer type\n   78 |           tmp_17 = *((int *)*ap_14);\n      |           ^~~~~~\n/tmp/work/build/probes/f8_inl_variadic/v1/printed.c:79:17: error: lvalue required as increment operand\n   79 |           ap_14 ++;\n      |                 ^~\n"
+     },
+     {
+      "probe": "f8_noinl_variadic",
+      "variant": 1,
+      "status": "build_failed",
+      "exclusion": "printed_va_list_not_recompilable",
+      "detail": "\n/tmp/work/build/probes/f8_noinl_variadic/v1/printed.c:14:7: error: cannot convert to a pointer type\n   14 |       tmp = *((int *)*ap);\n      |       ^~~\n/tmp/work/build/probes/f8_noinl_variadic/v1/printed.c:15:10: error: lvalue required as increment operand\n   15 |       ap ++;\n      |          ^~\n"
+     },
+     {
+      "probe": "mf_tentative",
+      "variant": 1,
+      "status": "framac_failed",
+      "exclusion": "framac_rejects_multiple_external_definitions",
+      "detail": "sing probes/mf_tentative/b.c (with preprocessing)\n[kernel] probes/mf_tentative/b.c:1: User Error: \n  global var x at probes/mf_tentative/b.c:1 has different initializer than probes/mf_tentative/a.c:2\n[kernel] User Error: error encountered during linking\n[kernel] Frama-C aborted: invalid user input.\n"
+     }
+    ],
+    "unexplained": [],
+    "unexplained_count": 0
+   }
+  },
+  "D": {
+   "part": "D_structural_upstream_probe",
+   "status": "passed",
+   "passed": true,
+   "shapes": {
+    "a_cond_assign": {
+     "records": 4096,
+     "live_eq_upstream": 4096,
+     "native_eq_verified": 4096,
+     "native_eq_src": 4096,
+     "divergence_iff": 4096,
+     "c99_differs": 24,
+     "shapes": 512,
+     "structural_eq_upstream": 512,
+     "structural_eq_verified": 0
+    },
+    "b_call_collapse": {
+     "pairs": 204,
+     "live_eq_upstream": 204,
+     "verified_differs": 3,
+     "no_collapse_only_identical": 204
+    },
+    "c_simplify_cfg_dispatch": {
+     "records": 1440,
+     "live_eq_upstream": 1440,
+     "native_eq_verified": 1440,
+     "upstream_differs": 76,
+     "layouts": 240,
+     "cil_label_order_differs_from_source": 86,
+     "source_default_first_misdispatch": 16,
+     "source_default_first_examples": [
+      "d,u6;c1;u4 v=1: live 0 native 1",
+      "-;d,u3;c3,u8 v=3: live 1 native 2",
+      "c1,u2;d,u3;c2 v=2: live 1 native 2",
+      "d,u6;c2,u4;u5,c0;c3 v=0: live 0 native 2",
+      "d,u6;c2,u4;u5,c0;c3 v=2: live 0 native 1"
+     ]
+    },
+    "d_ulevel_loopentry": {
+     "loops": 9,
+     "agree": 9
+    },
+    "e_special_float": {
+     "contracts": 216,
+     "semantic_eq_upstream": 216,
+     "structural_eq_upstream": 216,
+     "verified_differs": 66
+    },
+    "f_multi_tu_link": {
+     "programs": 60,
+     "references": 258,
+     "live_eq_model": 258,
+     "native_eq_model": 258
+    }
+   },
+   "explained": [],
+   "unexplained": [],
+   "unexplained_count": 0,
+   "errors": []
+  },
+  "E": {
+   "part": "E_extracted_differential",
+   "status": "passed",
+   "passed": true,
+   "checks": 19085,
+   "failed_checks": 0,
+   "failures": [],
+   "record_families": {
+    "asg": {
+     "records": 1600,
+     "agree": 1600
+    },
+    "asgop": {
+     "records": 400,
+     "agree": 400
+    },
+    "binop_eval": {
+     "records": 1600,
+     "agree": 1600
+    },
+    "collapse": {
+     "records": 126,
+     "agree": 126
+    },
+    "conv": {
+     "records": 1600,
+     "agree": 1600
+    },
+    "copy_name": {
+     "records": 400,
+     "agree": 400
+    },
+    "dispatch": {
+     "records": 6400,
+     "agree": 6400
+    },
+    "entry": {
+     "records": 400,
+     "agree": 400
+    },
+    "inline": {
+     "records": 800,
+     "agree": 800
+    },
+    "inline_req": {
+     "records": 400,
+     "agree": 400
+    },
+    "inv": {
+     "records": 400,
+     "agree": 400
+    },
+    "keep": {
+     "records": 400,
+     "agree": 400
+    },
+    "merge": {
+     "records": 400,
+     "agree": 400
+    },
+    "oneret": {
+     "records": 400,
+     "agree": 400
+    },
+    "postinc": {
+     "records": 400,
+     "agree": 400
+    },
+    "retarget": {
+     "records": 400,
+     "agree": 400
+    },
+    "sf": {
+     "records": 800,
+     "agree": 800
+    },
+    "tmp": {
+     "records": 15,
+     "agree": 15
+    },
+    "uac": {
+     "records": 144,
+     "agree": 144
+    },
+    "unroll": {
+     "records": 2000,
+     "agree": 2000
+    }
+   },
+   "ops_declared": 42,
+   "ops_exercised": 42,
+   "op_calls": {
+    "api_asg_src": 1600,
+    "api_asgop_src": 400,
+    "api_binop_eval": 1600,
+    "api_collapse": 126,
+    "api_collapse_upstream": 126,
+    "api_conv": 1600,
+    "api_copy_name": 400,
+    "api_copy_name_upstream": 400,
+    "api_dispatch": 6400,
+    "api_dispatch_upstream": 6400,
+    "api_entry": 400,
+    "api_entry_upstream": 400,
+    "api_eval_pred": 2400,
+    "api_inline_pred": 800,
+    "api_inline_pred_upstream": 800,
+    "api_inline_requires": 400,
+    "api_inline_requires_upstream": 400,
+    "api_inv_obligations": 400,
+    "api_inv_obligations_upstream": 400,
+    "api_keep_closure": 400,
+    "api_labelled": 1200,
+    "api_lookup": 2466,
+    "api_lower": 1600,
+    "api_lower_asgop": 400,
+    "api_lower_postinc": 400,
+    "api_lower_upstream": 1600,
+    "api_merge": 400,
+    "api_oneret": 400,
+    "api_postinc_src": 400,
+    "api_rename_ref": 2466,
+    "api_resolve_sep": 2466,
+    "api_retarget": 400,
+    "api_retarget_upstream": 400,
+    "api_run": 7200,
+    "api_sf": 800,
+    "api_sf_allowed": 52800,
+    "api_sf_no_special": 8800,
+    "api_sf_pre": 26400,
+    "api_sf_upstream": 800,
+    "api_tmp": 15,
+    "api_uac": 144,
+    "api_unroll": 2000
+   },
+   "sf_upstream_writesany_cases": 77,
+   "tmp_injective": true,
+   "mutants": [
+    {
+     "mutant": "low_cond_drops_tresult",
+     "built": true,
+     "failed_records": 2,
+     "caught": true,
+     "first_failure": [
+      "E asg | 1:long,2:bfs32,3:char,4:bfu32 | 1:-9223372036854775808,2:-806319173,3:1,4:1 | [] | (cond (v 2) (cond (v 3) (pure (v 2)) (pure (v 4))) (pure (v 2))) | src=[3488648123]:0 ver=normal:[-806319173]:0 up=normal:[-806319173]:0 ok=0  (py [3488648123]:0 up normal:[-806319173]:0)"
+     ]
+    },
+    {
+     "mutant": "collapse_ignores_bool",
+     "built": true,
+     "failed_records": 7,
+     "caught": true,
+     "first_failure": [
+      "E asg | 1:bool,2:ushort,3:ulong,4:char | 1:0,2:64798,3:0,4:-128 | [141] | (call 3 uchar [(b sub (c -1 short) (c 0 bool))]) | src=[1]:1 ver=normal:[141]:1 up=normal:[141]:1 ok=0  (py [1]:1 up normal:[141]:1)"
+     ]
+    },
+    {
+     "mutant": "dispatch_sorts_head_default",
+     "built": true,
+     "failed_records": 237,
+     "caught": true,
+     "first_failure": [
+      "E dispatch c1,d,c2;-;u1;-;c3,u2 3 0 0"
+     ]
+    },
+    {
+     "mutant": "entry_uses_residual_state",
+     "built": true,
+     "failed_records": 207,
+     "caught": true,
+     "first_failure": [
+      "E entry 2 1 3 3 5 5"
+     ]
+    },
+    {
+     "mutant": "uac_uint_long_unsigned",
+     "built": true,
+     "failed_records": 12,
+     "caught": true,
+     "first_failure": [
+      "E uac uint long ulong  (py long)"
+     ]
+    },
+    {
+     "mutant": "rebind_keeps_pre",
+     "built": true,
+     "failed_records": 555,
+     "caught": true,
+     "first_failure": [
+      "E inline 5 (le (add (add (at 1 pre) (at 3 here)) (at 2 pre)) (add (add (c 5) (c 16)) (add (c 13) (c 4)))) => (le (add (add (at 1 pre) (at 3 here)) (at 2 pre)) (add (add (c 5) (c 16)) (add (c 13) (c 4)))) => (le (add (add (at 1 pre) (at 3 here)) (at 2 pre)) (add (add (c 5) (c 16)) (add (c 13) (c 4)))"
+     ]
+    },
+    {
+     "mutant": "sf_fixed_drops_negation",
+     "built": true,
+     "failed_records": 214,
+     "caught": true,
+     "first_failure": [
+      "E sf |{}|gt-1//1/{}&lt5//1/any|0 pre=11111111111,11111111111,00000000000 ns=00000000000 al1=00000000000,00000000000,00000000000 al2=00000000000,00000000000,00000000000 shape=0,{},0,0;2,{},0,0"
+     ]
+    },
+    {
+     "mutant": "unroll_continue_to_break",
+     "built": true,
+     "failed_records": 499,
+     "caught": true,
+     "first_failure": [
+      "E unroll 1 0 10 3 9 7 3 loop=normal:[9,24]:0 unr=normal:[3,0]:0 depth=1 ok=0  (py normal:[9,24]:0)"
+     ]
+    },
+    {
+     "mutant": "retarget_keeps_goto",
+     "built": true,
+     "failed_records": 300,
+     "caught": true,
+     "first_failure": [
+      "E retarget 2:[];4:[]|[2,1] 4 6 [4] => 6:[];2:[];4:[]|[2,1,4] => 6:[];2:[];4:[]|[2,1,4] labelled 0 0 0"
+     ]
+    },
+    {
+     "mutant": "wrap_s_boundary",
+     "built": true,
+     "failed_records": 174,
+     "caught": true,
+     "first_failure": [
+      "E conv char -128 128"
+     ]
+    },
+    {
+     "mutant": "copy_name_no_fresh",
+     "built": true,
+     "failed_records": 18,
+     "caught": true,
+     "first_failure": [
+      "E copy_name 3:0,2:3 2 3 2:3 2:3"
+     ]
+    },
+    {
+     "mutant": "inv_uses_upstream",
+     "built": true,
+     "failed_records": 90,
+     "caught": true,
+     "first_failure": [
+      "E inv -5 4 4 3 3 1 1"
+     ]
+    },
+    {
+     "mutant": "sf_intersect_replaces",
+     "built": true,
+     "failed_records": 85,
+     "caught": true,
+     "first_failure": [
+      "E sf |{}|lt3//1/{2}&ge3/lt-5/0/{1}|1 pre=11111111100,00000000000,00000000000 ns=00000000011 al1=00000000000,11111111111,11111111111 al2=00000000000,00000000000,00000000000 shape=2,{1},0,1;2,{1},0,1"
+     ]
+    },
+    {
+     "mutant": "low_asgop_skips_op",
+     "built": true,
+     "failed_records": 211,
+     "caught": true,
+     "first_failure": [
+      "E asgop | 1:bfs5,2:bfu33,3:bfu63,4:bfu1 | 1:-16,2:1,3:0,4:1 | add (b add (c 45 uchar) (c 0 int)) | src=[-3] ok=0  (py [-3])"
+     ]
+    },
+    {
+     "mutant": "low_postinc_skips_tmp",
+     "built": true,
+     "failed_records": 357,
+     "caught": true,
+     "first_failure": [
+      "E postinc | 1:short,2:bfs15,3:bfs7,4:short | 1:0,2:10117,3:-54,4:32767 | 1 | src=[1,0] ok=0  (py [1,0])"
+     ]
+    },
+    {
+     "mutant": "inline_req_drops_annot",
+     "built": true,
+     "failed_records": 296,
+     "caught": true,
+     "first_failure": [
+      "E inline_req 5 [(and (le (add (add (at 1 pre) (at 2 here)) (add (at 1 here) (at 2 lab3))) (add (at 3 pre) (add (c 7) (c 5)))) T) ; (le (add (c 6) (c -5)) (add (add (at 1 lab2) (at 2 pre)) (add (c 9) (c 9)))) ; T] => [] => []"
+     ]
+    },
+    {
+     "mutant": "oneret_skips_assign",
+     "built": true,
+     "failed_records": 349,
+     "caught": true,
+     "first_failure": [
+      "E oneret | long | 3 | (blk (loop (if ge 4 6 (retc 7) (skip)) (inc 4 1) (blk (retv 4) (inc 4 1) (retv 4))) (retv 4)) | ret:4 | ret:0  (py ret:4)"
+     ]
+    },
+    {
+     "mutant": "merge_tent_overrides_init",
+     "built": true,
+     "failed_records": 32,
+     "caught": true,
+     "first_failure": [
+      "E merge 2xt,1xi6|2xe,2xi2| => 0.1=6/6 0.2=2/0 0.3=none/none 1.1=6/6 1.2=2/0 1.3=none/none 2.1=6/6 2.2=2/0 2.3=none/none"
+     ]
+    },
+    {
+     "mutant": "rmtmps_skips_step",
+     "built": true,
+     "failed_records": 174,
+     "caught": true,
+     "first_failure": [
+      "E keep 1:[];2:[4];3:[6];4:[2,5];5:[3,3];6:[2] [3] none"
+     ]
+    }
+   ],
+   "mutants_caught": 19
+  }
+ },
+ "live_defects": [
+  {
+   "id": "bug_cond_assign_tresult",
+   "stem": "cond_assign_tresult",
+   "issue": 243,
+   "github_issue": 243,
+   "class": "soundness",
+   "upstream_lines": [
+    "src/kernel/internals/typing/cabs2cil.ml:6214",
+    "src/kernel/internals/typing/cabs2cil.ml:7342-7365",
+    "src/kernel/internals/typing/cabs2cil.ml:5472-5490"
+   ],
+   "upstream_signatures": [
+    {
+     "file": "src/kernel/internals/typing/cabs2cil.ml",
+     "lines": "6210-6218",
+     "regex": "doExp local_env CNoConst e2 \\(ASet \\(not needsTemp, tmplv,  r1, lvt\\)\\)",
+     "found": true
+    },
+    {
+     "file": "src/kernel/internals/typing/cabs2cil.ml",
+     "lines": "7342-7365",
+     "regex": "finishExp ~newWhat:\\(ASet\\(is_real,lv,r,lvt\\)\\)",
+     "found": true
+    },
+    {
+     "file": "src/kernel/internals/typing/cabs2cil.ml",
+     "lines": "5472-5490",
+     "regex": "let \\(t'', e''\\) = castTo t' lvt e' in",
+     "found": true
+    }
+   ],
+   "signatures_ok": true,
+   "reproducers": [
+    "live/bug_cond_assign_tresult.c"
+   ],
+   "controls": [
+    "live/ctl_cond_assign_tresult.c"
+   ],
+   "options": {
+    "bug": [
+     "(default)",
+     "-eva"
+    ],
+    "ctl": [
+     "(default)",
+     "-eva"
+    ]
+   },
+   "observed": "x = c ? -1 : 0u with long long x: frama-c -print recompiles to -1 (native 4294967295); Eva reports the true assertion x == 4294967295 invalid",
+   "expected": "C99 6.5.15p5: the conditional has type unsigned int, x == 4294967295 (Eva: unknown, c volatile)",
+   "bug_runs": [
+    {
+     "kind": "recompile",
+     "file": "live/bug_cond_assign_tresult.c",
+     "options": [],
+     "native": {
+      "gcc": "4294967295 4294967295.0",
+      "clang": "4294967295 4294967295.0"
+     },
+     "native_ubsan_clean": true,
+     "framac_rc": 0,
+     "recompiled": {
+      "gcc": "-1 -1.0",
+      "clang": "-1 -1.0"
+     },
+     "checks": [
+      {
+       "check": "native gcc ^4294967295 4294967295\\.0$",
+       "holds": true
+      },
+      {
+       "check": "native clang ^4294967295 4294967295\\.0$",
+       "holds": true
+      },
+      {
+       "check": "native gcc UBSan clean",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      },
+      {
+       "check": "recompiled gcc ^-1 -1\\.0$",
+       "holds": true
+      },
+      {
+       "check": "recompiled clang ^-1 -1\\.0$",
+       "holds": true
+      }
+     ],
+     "holds": true
+    },
+    {
+     "kind": "framac",
+     "file": "live/bug_cond_assign_tresult.c",
+     "options": [
+      "-eva"
+     ],
+     "framac_rc": 0,
+     "key_lines": [
+      "assertion got status invalid (stopping propagation).",
+      "0 alarms generated by the analysis.",
+      "Assertions        0 valid     0 unknown     1 invalid      1 total",
+      "Preconditions     0 valid     0 unknown     0 invalid      0 total",
+      "[  Dead   ] Instance of 'Pre-condition (\"FRAMAC_SHARE/libc/stdio.h\", line 238)' at call 'printf_va_1' (\"bug_cond_assign_tresult.c\", line 12)",
+      "[  Valid  ] Pre-condition (\"FRAMAC_SHARE/libc/stdio.h\", line 238)",
+      "[ Extern  ] Assigns (\"FRAMAC_SHARE/libc/stdio.h\", line 238)"
+     ],
+     "checks": [
+      {
+       "check": "present Assertions\\s+0 valid\\s+0 unknown\\s+1 invalid\\s+1 total",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      }
+     ],
+     "holds": true
+    }
+   ],
+   "ctl_runs": [
+    {
+     "kind": "recompile",
+     "file": "live/ctl_cond_assign_tresult.c",
+     "options": [],
+     "native": {
+      "gcc": "4294967295 4294967295.0",
+      "clang": "4294967295 4294967295.0"
+     },
+     "native_ubsan_clean": true,
+     "framac_rc": 0,
+     "recompiled": {
+      "gcc": "4294967295 4294967295.0",
+      "clang": "4294967295 4294967295.0"
+     },
+     "checks": [
+      {
+       "check": "native gcc ^4294967295 4294967295\\.0$",
+       "holds": true
+      },
+      {
+       "check": "native clang ^4294967295 4294967295\\.0$",
+       "holds": true
+      },
+      {
+       "check": "native gcc UBSan clean",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      },
+      {
+       "check": "recompiled gcc ^4294967295 4294967295\\.0$",
+       "holds": true
+      },
+      {
+       "check": "recompiled clang ^4294967295 4294967295\\.0$",
+       "holds": true
+      }
+     ],
+     "holds": true
+    },
+    {
+     "kind": "framac",
+     "file": "live/ctl_cond_assign_tresult.c",
+     "options": [
+      "-eva"
+     ],
+     "framac_rc": 0,
+     "key_lines": [
+      "[eva:alarm] ctl_cond_assign_tresult.c:9: Warning: assertion got status unknown.",
+      "0 alarms generated by the analysis.",
+      "Assertions        0 valid     1 unknown     0 invalid      1 total",
+      "Preconditions     1 valid     0 unknown     0 invalid      1 total",
+      "[  Valid  ] Instance of 'Pre-condition (\"FRAMAC_SHARE/libc/stdio.h\", line 238)' at call 'printf_va_1' (\"ctl_cond_assign_tresult.c\", line 10)",
+      "[  Valid  ] Pre-condition (\"FRAMAC_SHARE/libc/stdio.h\", line 238)",
+      "[ Extern  ] Assigns (\"FRAMAC_SHARE/libc/stdio.h\", line 238)"
+     ],
+     "checks": [
+      {
+       "check": "present Assertions\\s+0 valid\\s+1 unknown\\s+0 invalid",
+       "holds": true
+      },
+      {
+       "check": "absent got status invalid",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      }
+     ],
+     "holds": true
+    }
+   ],
+   "reproduced_live": true,
+   "control_agrees": true
+  },
+  {
+   "id": "bug_bool_call_collapse",
+   "stem": "bool_call_collapse",
+   "issue": 244,
+   "github_issue": 244,
+   "class": "soundness",
+   "upstream_lines": [
+    "src/kernel/internals/typing/cabs2cil.ml:3366-3378",
+    "src/kernel/internals/typing/cabs2cil.ml:7105-7113"
+   ],
+   "upstream_signatures": [
+    {
+     "file": "src/kernel/internals/typing/cabs2cil.ml",
+     "lines": "3366-3378",
+     "regex": "Cil\\.bitsSizeOfBitfield tlv = Cil\\.bitsSizeOf tf",
+     "found": true
+    },
+    {
+     "file": "src/kernel/internals/typing/cabs2cil.ml",
+     "lines": "7105-7113",
+     "regex": "when \\(allow_return_collapse ~tf:resType' ~tlv:vtype\\)",
+     "found": true
+    }
+   ],
+   "signatures_ok": true,
+   "reproducers": [
+    "live/bug_bool_call_collapse.c"
+   ],
+   "controls": [
+    "live/ctl_bool_call_collapse.c"
+   ],
+   "options": {
+    "bug": [
+     "-eva",
+     "(default)"
+    ],
+    "ctl": [
+     "-eva -no-collapse-call-cast",
+     "-no-collapse-call-cast"
+    ]
+   },
+   "observed": "b1 = g() (_Bool b1, g returns unsigned char 2) is collapsed: Eva stores 2 and reports the true assertion b1 == 1 invalid",
+   "expected": "C99 6.3.1.2: b1 == 1 (valid)",
+   "bug_runs": [
+    {
+     "kind": "framac",
+     "file": "live/bug_bool_call_collapse.c",
+     "options": [
+      "-eva"
+     ],
+     "framac_rc": 0,
+     "key_lines": [
+      "assertion got status invalid (stopping propagation).",
+      "0 alarms generated by the analysis.",
+      "Assertions        0 valid     0 unknown     1 invalid      1 total",
+      "Preconditions     0 valid     0 unknown     0 invalid      0 total",
+      "[  Dead   ] Instance of 'Pre-condition (\"FRAMAC_SHARE/libc/stdio.h\", line 238)' at call 'printf_va_1' (\"bug_bool_call_collapse.c\", line 9)",
+      "[  Valid  ] Pre-condition (\"FRAMAC_SHARE/libc/stdio.h\", line 238)",
+      "[ Extern  ] Assigns (\"FRAMAC_SHARE/libc/stdio.h\", line 238)"
+     ],
+     "checks": [
+      {
+       "check": "present Assertions\\s+0 valid\\s+0 unknown\\s+1 invalid\\s+1 total",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      }
+     ],
+     "holds": true
+    },
+    {
+     "kind": "recompile",
+     "file": "live/bug_bool_call_collapse.c",
+     "options": [],
+     "native": {
+      "gcc": "1",
+      "clang": "1"
+     },
+     "native_ubsan_clean": true,
+     "framac_rc": 0,
+     "recompiled": {
+      "gcc": "1",
+      "clang": "1"
+     },
+     "checks": [
+      {
+       "check": "native gcc ^1$",
+       "holds": true
+      },
+      {
+       "check": "native clang ^1$",
+       "holds": true
+      },
+      {
+       "check": "native gcc UBSan clean",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      },
+      {
+       "check": "printed b1 = \\(_Bool\\)g\\(\\);",
+       "holds": true
+      },
+      {
+       "check": "recompiled gcc ^1$",
+       "holds": true
+      },
+      {
+       "check": "recompiled clang ^1$",
+       "holds": true
+      }
+     ],
+     "holds": true
+    }
+   ],
+   "ctl_runs": [
+    {
+     "kind": "framac",
+     "file": "live/ctl_bool_call_collapse.c",
+     "options": [
+      "-eva",
+      "-no-collapse-call-cast"
+     ],
+     "framac_rc": 0,
+     "key_lines": [
+      "0 alarms generated by the analysis.",
+      "Assertions        1 valid     0 unknown     0 invalid      1 total",
+      "Preconditions     1 valid     0 unknown     0 invalid      1 total",
+      "[  Valid  ] Instance of 'Pre-condition (\"FRAMAC_SHARE/libc/stdio.h\", line 238)' at call 'printf_va_1' (\"ctl_bool_call_collapse.c\", line 9)",
+      "[  Valid  ] Pre-condition (\"FRAMAC_SHARE/libc/stdio.h\", line 238)",
+      "[ Extern  ] Assigns (\"FRAMAC_SHARE/libc/stdio.h\", line 238)"
+     ],
+     "checks": [
+      {
+       "check": "present Assertions\\s+1 valid\\s+0 unknown\\s+0 invalid\\s+1 total",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      }
+     ],
+     "holds": true
+    },
+    {
+     "kind": "recompile",
+     "file": "live/ctl_bool_call_collapse.c",
+     "options": [
+      "-no-collapse-call-cast"
+     ],
+     "native": {
+      "gcc": "1",
+      "clang": "1"
+     },
+     "native_ubsan_clean": true,
+     "framac_rc": 0,
+     "recompiled": {
+      "gcc": "1",
+      "clang": "1"
+     },
+     "checks": [
+      {
+       "check": "native gcc ^1$",
+       "holds": true
+      },
+      {
+       "check": "native clang ^1$",
+       "holds": true
+      },
+      {
+       "check": "native gcc UBSan clean",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      },
+      {
+       "check": "printed tmp = g\\(\\);",
+       "holds": true
+      },
+      {
+       "check": "recompiled gcc ^1$",
+       "holds": true
+      },
+      {
+       "check": "recompiled clang ^1$",
+       "holds": true
+      }
+     ],
+     "holds": true
+    }
+   ],
+   "reproduced_live": true,
+   "control_agrees": true
+  },
+  {
+   "id": "bug_simplify_cfg_default",
+   "stem": "simplify_cfg_default",
+   "issue": 245,
+   "github_issue": 245,
+   "class": "soundness",
+   "upstream_lines": [
+    "src/kernel/internals/typing/cfg.ml:547-551",
+    "src/kernel/internals/typing/cfg.ml:559-590"
+   ],
+   "upstream_signatures": [
+    {
+     "file": "src/kernel/internals/typing/cfg.ml",
+     "lines": "547-551",
+     "regex": "\\| \\(Default\\(_\\) :: _\\), _ -> 1",
+     "found": true
+    },
+    {
+     "file": "src/kernel/internals/typing/cfg.ml",
+     "lines": "559-590",
+     "regex": "\\| Default\\(dl\\) :: lab_tl ->",
+     "found": true
+    }
+   ],
+   "signatures_ok": true,
+   "reproducers": [
+    "live/bug_simplify_cfg_default.c"
+   ],
+   "controls": [
+    "live/bug_simplify_cfg_default.c",
+    "live/ctl_simplify_cfg_default.c"
+   ],
+   "options": {
+    "bug": [
+     "-simplify-cfg",
+     "-simplify-cfg -eva"
+    ],
+    "ctl": [
+     "-simplify-cfg",
+     "-simplify-cfg -eva",
+     "(default)",
+     "-eva"
+    ]
+   },
+   "observed": "-simplify-cfg on case 1: default: ... case 2: dispatches f(2) to default (recompiled 10, native 20); Eva validates the false assertion r == 10 and misses the division by zero",
+   "expected": "C99 6.8.4.2: f(2) == 20; Eva: assertion invalid, division by zero alarm",
+   "bug_runs": [
+    {
+     "kind": "recompile",
+     "file": "live/bug_simplify_cfg_default.c",
+     "options": [
+      "-simplify-cfg"
+     ],
+     "native": {
+      "gcc": "10 20 10 0",
+      "clang": "10 20 10 0"
+     },
+     "native_ubsan_clean": true,
+     "framac_rc": 0,
+     "recompiled": {
+      "gcc": "10 10 10 0",
+      "clang": "10 10 10 0"
+     },
+     "checks": [
+      {
+       "check": "native gcc ^10 20 10 0$",
+       "holds": true
+      },
+      {
+       "check": "native clang ^10 20 10 0$",
+       "holds": true
+      },
+      {
+       "check": "native gcc UBSan clean",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      },
+      {
+       "check": "recompiled gcc ^10 10 10 0$",
+       "holds": true
+      },
+      {
+       "check": "recompiled clang ^10 10 10 0$",
+       "holds": true
+      }
+     ],
+     "holds": true
+    },
+    {
+     "kind": "framac",
+     "file": "live/bug_simplify_cfg_default.c",
+     "options": [
+      "-simplify-cfg",
+      "-eva"
+     ],
+     "framac_rc": 0,
+     "key_lines": [
+      "0 alarms generated by the analysis.",
+      "Assertions        1 valid     0 unknown     0 invalid      1 total",
+      "Preconditions     1 valid     0 unknown     0 invalid      1 total",
+      "[  Valid  ] Instance of 'Pre-condition (\"FRAMAC_SHARE/libc/stdio.h\", line 238)' at call 'printf_va_1' (\"bug_simplify_cfg_default.c\", line 24)",
+      "[  Valid  ] Pre-condition (\"FRAMAC_SHARE/libc/stdio.h\", line 238)",
+      "[ Extern  ] Assigns (\"FRAMAC_SHARE/libc/stdio.h\", line 238)"
+     ],
+     "checks": [
+      {
+       "check": "present Assertions\\s+1 valid\\s+0 unknown\\s+0 invalid\\s+1 total",
+       "holds": true
+      },
+      {
+       "check": "present 0 alarms generated",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      }
+     ],
+     "holds": true
+    }
+   ],
+   "ctl_runs": [
+    {
+     "kind": "recompile",
+     "file": "live/ctl_simplify_cfg_default.c",
+     "options": [
+      "-simplify-cfg"
+     ],
+     "native": {
+      "gcc": "10 20 10 0",
+      "clang": "10 20 10 0"
+     },
+     "native_ubsan_clean": true,
+     "framac_rc": 0,
+     "recompiled": {
+      "gcc": "10 20 10 0",
+      "clang": "10 20 10 0"
+     },
+     "checks": [
+      {
+       "check": "native gcc ^10 20 10 0$",
+       "holds": true
+      },
+      {
+       "check": "native clang ^10 20 10 0$",
+       "holds": true
+      },
+      {
+       "check": "native gcc UBSan clean",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      },
+      {
+       "check": "recompiled gcc ^10 20 10 0$",
+       "holds": true
+      },
+      {
+       "check": "recompiled clang ^10 20 10 0$",
+       "holds": true
+      }
+     ],
+     "holds": true
+    },
+    {
+     "kind": "framac",
+     "file": "live/ctl_simplify_cfg_default.c",
+     "options": [
+      "-simplify-cfg",
+      "-eva"
+     ],
+     "framac_rc": 0,
+     "key_lines": [
+      "assertion got status invalid (stopping propagation).",
+      "assertion 'Eva,division_by_zero' got final status invalid.",
+      "1 alarm generated by the analysis:",
+      "Assertions        0 valid     0 unknown     1 invalid      1 total",
+      "Preconditions     0 valid     0 unknown     0 invalid      0 total",
+      "[  Alarm  ] Assertion 'Eva,division_by_zero' (\"ctl_simplify_cfg_default.c\", line 20)",
+      "[  Dead   ] Instance of 'Pre-condition (\"FRAMAC_SHARE/libc/stdio.h\", line 238)' at call 'printf_va_1' (\"ctl_simplify_cfg_default.c\", line 22)",
+      "[  Valid  ] Pre-condition (\"FRAMAC_SHARE/libc/stdio.h\", line 238)",
+      "[ Extern  ] Assigns (\"FRAMAC_SHARE/libc/stdio.h\", line 238)"
+     ],
+     "checks": [
+      {
+       "check": "present division by zero",
+       "holds": true
+      },
+      {
+       "check": "present 1 alarm generated",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      }
+     ],
+     "holds": true
+    },
+    {
+     "kind": "recompile",
+     "file": "live/bug_simplify_cfg_default.c",
+     "options": [],
+     "native": {
+      "gcc": "10 20 10 0",
+      "clang": "10 20 10 0"
+     },
+     "native_ubsan_clean": true,
+     "framac_rc": 0,
+     "recompiled": {
+      "gcc": "10 20 10 0",
+      "clang": "10 20 10 0"
+     },
+     "checks": [
+      {
+       "check": "native gcc ^10 20 10 0$",
+       "holds": true
+      },
+      {
+       "check": "native clang ^10 20 10 0$",
+       "holds": true
+      },
+      {
+       "check": "native gcc UBSan clean",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      },
+      {
+       "check": "recompiled gcc ^10 20 10 0$",
+       "holds": true
+      },
+      {
+       "check": "recompiled clang ^10 20 10 0$",
+       "holds": true
+      }
+     ],
+     "holds": true
+    },
+    {
+     "kind": "framac",
+     "file": "live/bug_simplify_cfg_default.c",
+     "options": [
+      "-eva"
+     ],
+     "framac_rc": 0,
+     "key_lines": [
+      "assertion got status invalid (stopping propagation).",
+      "assertion 'Eva,division_by_zero' got final status invalid.",
+      "1 alarm generated by the analysis:",
+      "Assertions        0 valid     0 unknown     1 invalid      1 total",
+      "Preconditions     0 valid     0 unknown     0 invalid      0 total",
+      "[  Alarm  ] Assertion 'Eva,division_by_zero' (\"bug_simplify_cfg_default.c\", line 22)",
+      "[  Dead   ] Instance of 'Pre-condition (\"FRAMAC_SHARE/libc/stdio.h\", line 238)' at call 'printf_va_1' (\"bug_simplify_cfg_default.c\", line 24)",
+      "[  Valid  ] Pre-condition (\"FRAMAC_SHARE/libc/stdio.h\", line 238)",
+      "[ Extern  ] Assigns (\"FRAMAC_SHARE/libc/stdio.h\", line 238)"
+     ],
+     "checks": [
+      {
+       "check": "present division by zero",
+       "holds": true
+      },
+      {
+       "check": "present 1 alarm generated",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      }
+     ],
+     "holds": true
+    }
+   ],
+   "reproduced_live": true,
+   "control_agrees": true
+  },
+  {
+   "id": "bug_ulevel_residual_loopentry",
+   "stem": "ulevel_residual_loopentry",
+   "issue": 246,
+   "github_issue": 246,
+   "class": "soundness",
+   "upstream_lines": [
+    "src/kernel/internals/typing/unfold_loops.ml:259-272",
+    "src/kernel/internals/typing/unfold_loops.ml:645-648"
+   ],
+   "upstream_signatures": [
+    {
+     "file": "src/kernel/internals/typing/unfold_loops.ml",
+     "lines": "259-272",
+     "regex": "BuiltinLabel LoopEntry -> Cil\\.ChangeTo \\(StmtLabel \\(ref loop_entry\\)\\)",
+     "found": true
+    },
+    {
+     "file": "src/kernel/internals/typing/unfold_loops.ml",
+     "lines": "645-648",
+     "regex": "List\\.iter \\(update_loop_entry",
+     "found": true
+    }
+   ],
+   "signatures_ok": true,
+   "reproducers": [
+    "live/bug_ulevel_residual_loopentry.c"
+   ],
+   "controls": [
+    "live/ctl_ulevel_residual_loopentry.c"
+   ],
+   "options": {
+    "bug": [
+     "-ulevel 2 -wp -wp-cache none -wp-timeout 10 -wp-par 1"
+    ],
+    "ctl": [
+     "-wp -wp-cache none -wp-timeout 10 -wp-par 1"
+    ]
+   },
+   "observed": "-ulevel 2 -wp proves assert \\at(x, LoopEntry) == 2 (false at x == 2, LoopEntry x == 0)",
+   "expected": "the assertion is not provable (WP without -ulevel leaves it unproved)",
+   "bug_runs": [
+    {
+     "kind": "framac",
+     "file": "live/bug_ulevel_residual_loopentry.c",
+     "options": [
+      "-ulevel",
+      "2",
+      "-wp",
+      "-wp-cache",
+      "none",
+      "-wp-timeout",
+      "10",
+      "-wp-par",
+      "1"
+     ],
+     "framac_rc": 0,
+     "key_lines": [
+      "[wp] [Unknown] typed_main_terminates (Qed 0.89ms) (Alt-Ergo)",
+      "[wp] Proved goals:    7 / 8",
+      "[  Valid  ] Assertion 'entry' (\"bug_ulevel_residual_loopentry.c\", line 10)",
+      "[  Valid  ] Assertion 'entry' (\"bug_ulevel_residual_loopentry.c\", line 10)",
+      "[  Valid  ] Assertion 'entry' (\"bug_ulevel_residual_loopentry.c\", line 10)"
+     ],
+     "proved_goals": [
+      7,
+      8
+     ],
+     "checks": [
+      {
+       "check": "present \\[\\s*Valid\\s*\\] Assertion 'entry'",
+       "holds": true
+      },
+      {
+       "check": "absent \\[\\s*-\\s*\\] Assertion 'entry'",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      }
+     ],
+     "holds": true
+    }
+   ],
+   "ctl_runs": [
+    {
+     "kind": "framac",
+     "file": "live/ctl_ulevel_residual_loopentry.c",
+     "options": [
+      "-wp",
+      "-wp-cache",
+      "none",
+      "-wp-timeout",
+      "10",
+      "-wp-par",
+      "1"
+     ],
+     "framac_rc": 0,
+     "key_lines": [
+      "[wp] [Unknown] typed_main_terminates (Alt-Ergo)",
+      "[wp] [Timeout] typed_main_assert_entry (Qed 1ms) (Alt-Ergo)",
+      "[wp] Proved goals:    4 / 6",
+      "- Assertion 'entry' (\"ctl_ulevel_residual_loopentry.c\", line 9)",
+      "- Assertion 'entry' (\"ctl_ulevel_residual_loopentry.c\", line 9)",
+      "[    -    ] Assertion 'entry' (\"ctl_ulevel_residual_loopentry.c\", line 9)"
+     ],
+     "proved_goals": [
+      4,
+      6
+     ],
+     "checks": [
+      {
+       "check": "present \\[\\s*-\\s*\\] Assertion 'entry'",
+       "holds": true
+      },
+      {
+       "check": "absent \\[\\s*Valid\\s*\\] Assertion 'entry'",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      }
+     ],
+     "holds": true
+    }
+   ],
+   "reproduced_live": true,
+   "control_agrees": true
+  },
+  {
+   "id": "bug_inline_pre_label",
+   "stem": "inline_pre_label",
+   "issue": 247,
+   "github_issue": 247,
+   "class": "soundness",
+   "upstream_lines": [
+    "src/kernel/services/ast_transformations/inline.ml:56-158"
+   ],
+   "upstream_signatures": [
+    {
+     "file": "src/kernel/services/ast_transformations/inline.ml",
+     "lines": "56-158",
+     "regex": "let spec' = Visitor\\.visitFramacFunspec self spec in",
+     "found": true
+    }
+   ],
+   "signatures_ok": true,
+   "reproducers": [
+    "live/bug_inline_pre_label.c"
+   ],
+   "controls": [
+    "live/ctl_inline_pre_label.c"
+   ],
+   "options": {
+    "bug": [
+     "-inline-calls f -eva"
+    ],
+    "ctl": [
+     "-eva"
+    ]
+   },
+   "observed": "-inline-calls f -eva validates assert \\at(g, Pre) == 0 inside f (g == 5 at the call)",
+   "expected": "\\at(g, Pre) denotes the pre-state of f: the assertion is invalid",
+   "bug_runs": [
+    {
+     "kind": "framac",
+     "file": "live/bug_inline_pre_label.c",
+     "options": [
+      "-inline-calls",
+      "f",
+      "-eva"
+     ],
+     "framac_rc": 0,
+     "key_lines": [
+      "0 alarms generated by the analysis.",
+      "Assertions        1 valid     0 unknown     0 invalid      1 total",
+      "Preconditions     0 valid     0 unknown     0 invalid      0 total",
+      "[  Dead   ] Assertion 'pre' (\"bug_inline_pre_label.c\", line 6)",
+      "[  Valid  ] Assertion 'pre' (\"bug_inline_pre_label.c\", line 6)"
+     ],
+     "checks": [
+      {
+       "check": "present \\[\\s*Valid\\s*\\] Assertion 'pre'",
+       "holds": true
+      },
+      {
+       "check": "present Assertions\\s+1 valid\\s+0 unknown\\s+0 invalid\\s+1 total",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      }
+     ],
+     "holds": true
+    }
+   ],
+   "ctl_runs": [
+    {
+     "kind": "framac",
+     "file": "live/ctl_inline_pre_label.c",
+     "options": [
+      "-eva"
+     ],
+     "framac_rc": 0,
+     "key_lines": [
+      "assertion 'pre' got status invalid (stopping propagation).",
+      "0 alarms generated by the analysis.",
+      "Assertions        0 valid     0 unknown     1 invalid      1 total",
+      "Preconditions     0 valid     0 unknown     0 invalid      0 total",
+      "[  Alarm  ] Assertion 'pre' (\"ctl_inline_pre_label.c\", line 5)"
+     ],
+     "checks": [
+      {
+       "check": "present assertion 'pre' got status invalid",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      }
+     ],
+     "holds": true
+    }
+   ],
+   "reproduced_live": true,
+   "control_agrees": true
+  },
+  {
+   "id": "bug_special_float_negated_requires",
+   "stem": "special_float_negated_requires",
+   "issue": 248,
+   "github_issue": 248,
+   "class": "soundness",
+   "upstream_lines": [
+    "src/kernel/services/ast_transformations/contract_special_float.ml:42-49",
+    "src/kernel/services/ast_transformations/contract_special_float.ml:93-102"
+   ],
+   "upstream_signatures": [
+    {
+     "file": "src/kernel/services/ast_transformations/contract_special_float.ml",
+     "lines": "42-49",
+     "regex": "\\(bhv\\.b_requires @ bhv\\.b_assumes\\)",
+     "found": true
+    },
+    {
+     "file": "src/kernel/services/ast_transformations/contract_special_float.ml",
+     "lines": "93-102",
+     "regex": "List\\.map negate_behavior_preconds disabled",
+     "found": true
+    }
+   ],
+   "signatures_ok": true,
+   "reproducers": [
+    "live/bug_special_float_negated_requires.c"
+   ],
+   "controls": [
+    "live/ctl_special_float_negated_requires.c"
+   ],
+   "options": {
+    "bug": [
+     "-eva"
+    ],
+    "ctl": [
+     "-warn-special-float none -eva"
+    ]
+   },
+   "observed": "default -warn-special-float: the call f(-20.0) violating requires x > -10 of behavior nan gets the valid precondition not_nan",
+   "expected": "the removed behavior becomes requires !(x < 0): the precondition is invalid",
+   "bug_runs": [
+    {
+     "kind": "framac",
+     "file": "live/bug_special_float_negated_requires.c",
+     "options": [
+      "-eva"
+     ],
+     "framac_rc": 0,
+     "key_lines": [
+      "1 alarm generated by the analysis:",
+      "Assertions        0 valid     0 unknown     0 invalid      0 total",
+      "Preconditions     1 valid     0 unknown     0 invalid      1 total",
+      "[  Valid  ] Pre-condition 'not_nan'",
+      "[ Extern  ] Assigns nothing",
+      "[ Extern  ] Assigns for 'ok' nothing",
+      "[    -    ] Assertion 'Eva,is_nan_or_infinite' (\"bug_special_float_negated_requires.c\", line 11)",
+      "[  Valid  ] Instance of 'Pre-condition 'not_nan'' at initialization of 'r' (\"bug_special_float_negated_requires.c\", line 10)"
+     ],
+     "checks": [
+      {
+       "check": "present Preconditions\\s+1 valid\\s+0 unknown\\s+0 invalid",
+       "holds": true
+      },
+      {
+       "check": "present \\[\\s*Valid\\s*\\] Pre-condition 'not_nan'",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      }
+     ],
+     "holds": true
+    }
+   ],
+   "ctl_runs": [
+    {
+     "kind": "framac",
+     "file": "live/ctl_special_float_negated_requires.c",
+     "options": [
+      "-warn-special-float",
+      "none",
+      "-eva"
+     ],
+     "framac_rc": 0,
+     "key_lines": [
+      "function f, behavior nan: precondition got status invalid.",
+      "0 alarms generated by the analysis.",
+      "Assertions        0 valid     0 unknown     0 invalid      0 total",
+      "Preconditions     0 valid     0 unknown     1 invalid      1 total",
+      "[  Alarm  ] Pre-condition for 'nan' (\"ctl_special_float_negated_requires.c\", line 5)",
+      "[ Extern  ] Assigns nothing",
+      "[ Extern  ] Assigns for 'nan' nothing",
+      "[ Extern  ] Assigns for 'ok' nothing",
+      "[  Alarm  ] Instance of 'Pre-condition for 'nan' (\"ctl_special_float_negated_requires.c\", line 5)' at initialization of 'r' (\"ctl_special_float_negated_requires.c\", line 9)"
+     ],
+     "checks": [
+      {
+       "check": "present behavior nan: precondition got status invalid",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      }
+     ],
+     "holds": true
+    }
+   ],
+   "reproduced_live": true,
+   "control_agrees": true
+  },
+  {
+   "id": "bug_special_float_merge_assigns",
+   "stem": "special_float_merge_assigns",
+   "issue": 249,
+   "github_issue": 249,
+   "class": "soundness",
+   "upstream_lines": [
+    "src/kernel/services/ast_transformations/contract_special_float.ml:80-88"
+   ],
+   "upstream_signatures": [
+    {
+     "file": "src/kernel/services/ast_transformations/contract_special_float.ml",
+     "lines": "80-88",
+     "regex": "then default\\.b_assigns <- bhv\\.b_assigns",
+     "found": true
+    }
+   ],
+   "signatures_ok": true,
+   "reproducers": [
+    "live/bug_special_float_merge_assigns.c"
+   ],
+   "controls": [
+    "live/ctl_special_float_merge_assigns.c"
+   ],
+   "options": {
+    "bug": [
+     "-wp -wp-cache none -wp-timeout 10 -wp-par 1"
+    ],
+    "ctl": [
+     "-warn-special-float none -wp -wp-cache none -wp-timeout 10 -wp-par 1"
+    ]
+   },
+   "observed": "default -warn-special-float: WP proves f (6 / 6) although f writes g for x >= 0 under default assigns \\nothing",
+   "expected": "the assigns \\nothing of the default behavior is not provable",
+   "bug_runs": [
+    {
+     "kind": "framac",
+     "file": "live/bug_special_float_merge_assigns.c",
+     "options": [
+      "-wp",
+      "-wp-cache",
+      "none",
+      "-wp-timeout",
+      "10",
+      "-wp-par",
+      "1"
+     ],
+     "framac_rc": 0,
+     "key_lines": [
+      "[wp] Proved goals:    6 / 6",
+      "[  Valid  ] Assigns (\"bug_special_float_merge_assigns.c\", line 7)"
+     ],
+     "proved_goals": [
+      6,
+      6
+     ],
+     "checks": [
+      {
+       "check": "present Proved goals:\\s+6 / 6",
+       "holds": true
+      },
+      {
+       "check": "present \\[\\s*Valid\\s*\\] Assigns \\(",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      }
+     ],
+     "holds": true
+    }
+   ],
+   "ctl_runs": [
+    {
+     "kind": "framac",
+     "file": "live/ctl_special_float_merge_assigns.c",
+     "options": [
+      "-warn-special-float",
+      "none",
+      "-wp",
+      "-wp-cache",
+      "none",
+      "-wp-timeout",
+      "10",
+      "-wp-par",
+      "1"
+     ],
+     "framac_rc": 0,
+     "key_lines": [
+      "[wp] [Unknown] typed_f_assigns (Qed 0.59ms) (Alt-Ergo)",
+      "[wp] [Timeout] typed_f_nan_ensures (Qed 0.76ms) (Alt-Ergo)",
+      "[wp] [Timeout] typed_f_nan_assigns (Alt-Ergo)",
+      "[wp] Proved goals:    8 / 11",
+      "[    -    ] Assigns nothing",
+      "[    -    ] Assigns for 'nan' nothing",
+      "[  Valid  ] Assigns for 'ok' (\"ctl_special_float_merge_assigns.c\", line 6)"
+     ],
+     "proved_goals": [
+      8,
+      11
+     ],
+     "checks": [
+      {
+       "check": "present \\[\\s*-\\s*\\] Assigns nothing",
+       "holds": true
+      },
+      {
+       "check": "absent \\[\\s*Valid\\s*\\] Assigns nothing",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      }
+     ],
+     "holds": true
+    }
+   ],
+   "reproduced_live": true,
+   "control_agrees": true
+  },
+  {
+   "id": "bug_ulevel_invariant_residual_only",
+   "stem": "ulevel_invariant_residual_only",
+   "issue": 250,
+   "github_issue": 250,
+   "class": "soundness",
+   "upstream_lines": [
+    "src/kernel/internals/typing/unfold_loops.ml:603-609"
+   ],
+   "upstream_signatures": [
+    {
+     "file": "src/kernel/internals/typing/unfold_loops.ml",
+     "lines": "603-609",
+     "regex": "loop annotations are kept into the remaining loops",
+     "found": true
+    }
+   ],
+   "signatures_ok": true,
+   "reproducers": [
+    "live/bug_ulevel_invariant_residual_only.c"
+   ],
+   "controls": [
+    "live/ctl_ulevel_invariant_residual_only.c"
+   ],
+   "options": {
+    "bug": [
+     "-ulevel 2 -eva"
+    ],
+    "ctl": [
+     "-eva"
+    ]
+   },
+   "observed": "-ulevel 2 -eva validates loop invariant x >= 2, false at loop entry",
+   "expected": "the invariant is invalid at loop entry (x == 0)",
+   "bug_runs": [
+    {
+     "kind": "framac",
+     "file": "live/bug_ulevel_invariant_residual_only.c",
+     "options": [
+      "-ulevel",
+      "2",
+      "-eva"
+     ],
+     "framac_rc": 0,
+     "key_lines": [
+      "0 alarms generated by the analysis.",
+      "Assertions        1 valid     0 unknown     0 invalid      1 total",
+      "Preconditions     0 valid     0 unknown     0 invalid      0 total",
+      "[  Valid  ] Invariant 'inv' (\"bug_ulevel_invariant_residual_only.c\", line 6)"
+     ],
+     "checks": [
+      {
+       "check": "present \\[\\s*Valid\\s*\\] Invariant 'inv'",
+       "holds": true
+      },
+      {
+       "check": "absent got status invalid",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      }
+     ],
+     "holds": true
+    }
+   ],
+   "ctl_runs": [
+    {
+     "kind": "framac",
+     "file": "live/ctl_ulevel_invariant_residual_only.c",
+     "options": [
+      "-eva"
+     ],
+     "framac_rc": 0,
+     "key_lines": [
+      "loop invariant 'inv' got status invalid (stopping propagation).",
+      "0 alarms generated by the analysis.",
+      "Assertions        0 valid     0 unknown     1 invalid      1 total",
+      "Preconditions     0 valid     0 unknown     0 invalid      0 total",
+      "[  Alarm  ] Invariant 'inv' (\"ctl_ulevel_invariant_residual_only.c\", line 5)"
+     ],
+     "checks": [
+      {
+       "check": "present loop invariant 'inv' got status invalid",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      }
+     ],
+     "holds": true
+    }
+   ],
+   "reproduced_live": true,
+   "control_agrees": true
+  },
+  {
+   "id": "bug_ulevel_copy_name_capture",
+   "stem": "ulevel_copy_name_capture",
+   "issue": 251,
+   "github_issue": 251,
+   "class": "printed code",
+   "upstream_lines": [
+    "src/kernel/internals/typing/unfold_loops.ml:87-100"
+   ],
+   "upstream_signatures": [
+    {
+     "file": "src/kernel/internals/typing/unfold_loops.ml",
+     "lines": "87-100",
+     "regex": "let name = vi\\.vname \\^ \\\"_unfold_\\\" \\^",
+     "found": true
+    }
+   ],
+   "signatures_ok": true,
+   "reproducers": [
+    "live/bug_ulevel_copy_name_capture.c"
+   ],
+   "controls": [
+    "live/ctl_ulevel_copy_name_capture.c"
+   ],
+   "options": {
+    "bug": [
+     "-ulevel 3"
+    ],
+    "ctl": [
+     "(default)"
+    ]
+   },
+   "observed": "-ulevel 3 -print renames the loop local x to x_unfold_k, capturing user variables: recompiled 5905, native 6303",
+   "expected": "fresh copy names: the printed code prints 6303",
+   "bug_runs": [
+    {
+     "kind": "recompile",
+     "file": "live/bug_ulevel_copy_name_capture.c",
+     "options": [
+      "-ulevel",
+      "3"
+     ],
+     "native": {
+      "gcc": "6303",
+      "clang": "6303"
+     },
+     "native_ubsan_clean": true,
+     "framac_rc": 0,
+     "recompiled": {
+      "gcc": "5905",
+      "clang": "5905"
+     },
+     "checks": [
+      {
+       "check": "native gcc ^6303$",
+       "holds": true
+      },
+      {
+       "check": "native clang ^6303$",
+       "holds": true
+      },
+      {
+       "check": "native gcc UBSan clean",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      },
+      {
+       "check": "printed \\bx_unfold_\\d+ = i;",
+       "holds": true
+      },
+      {
+       "check": "recompiled gcc ^5905$",
+       "holds": true
+      },
+      {
+       "check": "recompiled clang ^5905$",
+       "holds": true
+      }
+     ],
+     "holds": true
+    }
+   ],
+   "ctl_runs": [
+    {
+     "kind": "recompile",
+     "file": "live/ctl_ulevel_copy_name_capture.c",
+     "options": [],
+     "native": {
+      "gcc": "6303",
+      "clang": "6303"
+     },
+     "native_ubsan_clean": true,
+     "framac_rc": 0,
+     "recompiled": {
+      "gcc": "6303",
+      "clang": "6303"
+     },
+     "checks": [
+      {
+       "check": "native gcc ^6303$",
+       "holds": true
+      },
+      {
+       "check": "native clang ^6303$",
+       "holds": true
+      },
+      {
+       "check": "native gcc UBSan clean",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      },
+      {
+       "check": "recompiled gcc ^6303$",
+       "holds": true
+      },
+      {
+       "check": "recompiled clang ^6303$",
+       "holds": true
+      }
+     ],
+     "holds": true
+    }
+   ],
+   "reproduced_live": true,
+   "control_agrees": true
+  },
+  {
+   "id": "bug_ulevel_goto_loop_label",
+   "stem": "ulevel_goto_loop_label",
+   "issue": 252,
+   "github_issue": 252,
+   "class": "printed code",
+   "upstream_lines": [
+    "src/kernel/internals/typing/unfold_loops.ml:376",
+    "src/kernel/internals/typing/unfold_loops.ml:529-552",
+    "src/kernel/internals/typing/unfold_loops.ml:653-657"
+   ],
+   "upstream_signatures": [
+    {
+     "file": "src/kernel/internals/typing/unfold_loops.ml",
+     "lines": "376-376",
+     "regex": "\\| Goto \\(stmt_ref, loc\\) -> Goto \\(ref !stmt_ref, loc\\)",
+     "found": true
+    },
+    {
+     "file": "src/kernel/internals/typing/unfold_loops.ml",
+     "lines": "529-552",
+     "regex": "Cil_datatype\\.Stmt\\.Hashtbl\\.find moved_labels !sref",
+     "found": true
+    },
+    {
+     "file": "src/kernel/internals/typing/unfold_loops.ml",
+     "lines": "653-657",
+     "regex": "Cil_datatype\\.Stmt\\.Hashtbl\\.add moved_labels sloop snew",
+     "found": true
+    }
+   ],
+   "signatures_ok": true,
+   "reproducers": [
+    "live/bug_ulevel_goto_loop_label.c"
+   ],
+   "controls": [
+    "live/ctl_ulevel_goto_loop_label.c"
+   ],
+   "options": {
+    "bug": [
+     "-ulevel 3"
+    ],
+    "ctl": [
+     "(default)"
+    ]
+   },
+   "observed": "-ulevel 3 -print copies goto L (L labels the loop) with a dangling target: internal error (exit 4), printed goto __invalid_label, the printed code does not compile",
+   "expected": "the copied gotos target the moved label: the printed code prints 5 7",
+   "bug_runs": [
+    {
+     "kind": "recompile",
+     "file": "live/bug_ulevel_goto_loop_label.c",
+     "options": [
+      "-ulevel",
+      "3"
+     ],
+     "native": {
+      "gcc": "5 7",
+      "clang": "5 7"
+     },
+     "native_ubsan_clean": true,
+     "framac_rc": 4,
+     "recompiled": {
+      "gcc": "BUILD FAILED",
+      "clang": "BUILD FAILED"
+     },
+     "checks": [
+      {
+       "check": "native gcc ^5 7$",
+       "holds": true
+      },
+      {
+       "check": "native clang ^5 7$",
+       "holds": true
+      },
+      {
+       "check": "native gcc UBSan clean",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 4",
+       "holds": true
+      },
+      {
+       "check": "frama-c output Cannot find label for target of goto",
+       "holds": true
+      },
+      {
+       "check": "printed goto __invalid_label;",
+       "holds": true
+      },
+      {
+       "check": "printed code rejected by gcc",
+       "holds": true
+      },
+      {
+       "check": "printed code rejected by clang",
+       "holds": true
+      }
+     ],
+     "holds": true
+    }
+   ],
+   "ctl_runs": [
+    {
+     "kind": "recompile",
+     "file": "live/ctl_ulevel_goto_loop_label.c",
+     "options": [],
+     "native": {
+      "gcc": "5 7",
+      "clang": "5 7"
+     },
+     "native_ubsan_clean": true,
+     "framac_rc": 0,
+     "recompiled": {
+      "gcc": "5 7",
+      "clang": "5 7"
+     },
+     "checks": [
+      {
+       "check": "native gcc ^5 7$",
+       "holds": true
+      },
+      {
+       "check": "native clang ^5 7$",
+       "holds": true
+      },
+      {
+       "check": "native gcc UBSan clean",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      },
+      {
+       "check": "recompiled gcc ^5 7$",
+       "holds": true
+      },
+      {
+       "check": "recompiled clang ^5 7$",
+       "holds": true
+      }
+     ],
+     "holds": true
+    }
+   ],
+   "reproduced_live": true,
+   "control_agrees": true
+  },
+  {
+   "id": "bug_inline_requires_dropped",
+   "stem": "inline_requires_dropped",
+   "issue": 253,
+   "github_issue": 253,
+   "class": "soundness",
+   "upstream_lines": [
+    "src/kernel/services/ast_transformations/inline.ml:113-116"
+   ],
+   "upstream_signatures": [
+    {
+     "file": "src/kernel/services/ast_transformations/inline.ml",
+     "lines": "113-116",
+     "regex": "Logic_const\\.new_code_annotation \\(AStmtSpec\\(\\[\\],spec'\\)\\)",
+     "found": true
+    }
+   ],
+   "signatures_ok": true,
+   "reproducers": [
+    "live/bug_inline_requires_dropped.c"
+   ],
+   "controls": [
+    "live/ctl_inline_requires_dropped.c"
+   ],
+   "options": {
+    "bug": [
+     "-inline-calls dv -eva",
+     "-inline-calls dv -wp -wp-cache none -wp-timeout 10 -wp-par 1"
+    ],
+    "ctl": [
+     "-eva",
+     "-wp -wp-cache none -wp-timeout 10 -wp-par 1"
+    ]
+   },
+   "observed": "-inline-calls dv drops the requires d != 0 of the inlined callee: Eva 0 preconditions and 100% proven, WP 6 / 6, for the call dv(7, 0)",
+   "expected": "the call dv(7, 0) violates requires d != 0 (Eva invalid precondition, WP unproved)",
+   "bug_runs": [
+    {
+     "kind": "framac",
+     "file": "live/bug_inline_requires_dropped.c",
+     "options": [
+      "-inline-calls",
+      "dv",
+      "-eva"
+     ],
+     "framac_rc": 0,
+     "key_lines": [
+      "0 alarms generated by the analysis.",
+      "Assertions        1 valid     0 unknown     0 invalid      1 total",
+      "Preconditions     0 valid     0 unknown     0 invalid      0 total"
+     ],
+     "checks": [
+      {
+       "check": "present Preconditions\\s+0 valid\\s+0 unknown\\s+0 invalid\\s+0 total",
+       "holds": true
+      },
+      {
+       "check": "present 100% of the logical properties reached have been proven",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      }
+     ],
+     "holds": true
+    },
+    {
+     "kind": "framac",
+     "file": "live/bug_inline_requires_dropped.c",
+     "options": [
+      "-inline-calls",
+      "dv",
+      "-wp",
+      "-wp-cache",
+      "none",
+      "-wp-timeout",
+      "10",
+      "-wp-par",
+      "1"
+     ],
+     "framac_rc": 0,
+     "key_lines": [
+      "Statement specifications not yet supported (skipped).",
+      "[wp] Proved goals:    6 / 6"
+     ],
+     "proved_goals": [
+      6,
+      6
+     ],
+     "checks": [
+      {
+       "check": "present Proved goals:\\s+6 / 6",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      }
+     ],
+     "holds": true
+    }
+   ],
+   "ctl_runs": [
+    {
+     "kind": "framac",
+     "file": "live/ctl_inline_requires_dropped.c",
+     "options": [
+      "-eva"
+     ],
+     "framac_rc": 0,
+     "key_lines": [
+      "function dv: precondition got status invalid.",
+      "0 alarms generated by the analysis.",
+      "Assertions        0 valid     0 unknown     0 invalid      0 total",
+      "Preconditions     0 valid     0 unknown     1 invalid      1 total",
+      "[  Alarm  ] Pre-condition (\"ctl_inline_requires_dropped.c\", line 3)",
+      "[  Alarm  ] Instance of 'Pre-condition (\"ctl_inline_requires_dropped.c\", line 3)' at initialization of 'r' (\"ctl_inline_requires_dropped.c\", line 7)"
+     ],
+     "checks": [
+      {
+       "check": "present function dv: precondition got status invalid",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      }
+     ],
+     "holds": true
+    },
+    {
+     "kind": "framac",
+     "file": "live/ctl_inline_requires_dropped.c",
+     "options": [
+      "-wp",
+      "-wp-cache",
+      "none",
+      "-wp-timeout",
+      "10",
+      "-wp-par",
+      "1"
+     ],
+     "framac_rc": 0,
+     "key_lines": [
+      "[wp] [Unknown] typed_main_call_dv_requires (Alt-Ergo)",
+      "[wp] Proved goals:    6 / 7",
+      "[    -    ] Pre-condition (\"ctl_inline_requires_dropped.c\", line 3)",
+      "[    -    ] Instance of 'Pre-condition (\"ctl_inline_requires_dropped.c\", line 3)' at initialization of 'r' (\"ctl_inline_requires_dropped.c\", line 7)"
+     ],
+     "proved_goals": [
+      6,
+      7
+     ],
+     "checks": [
+      {
+       "check": "present \\[Unknown\\]\\s+typed_main_call_dv_requires",
+       "holds": true
+      },
+      {
+       "check": "present Proved goals:\\s+6 / 7",
+       "holds": true
+      },
+      {
+       "check": "frama-c exit 0",
+       "holds": true
+      }
+     ],
+     "holds": true
+    }
+   ],
+   "reproduced_live": true,
+   "control_agrees": true
+  }
+ ],
+ "summary": {
+  "live_defects": 11,
+  "live_defects_reproduced": 11,
+  "controls_agree": 11,
+  "github_issues": [
+   243,
+   244,
+   245,
+   246,
+   247,
+   248,
+   249,
+   250,
+   251,
+   252,
+   253
+  ],
+  "oracle_records": 59674,
+  "seeded_programs": 60,
+  "seeded_runs": 420,
+  "seeded_unexplained": 0,
+  "structural_unexplained": 0,
+  "extracted_checks": 19085,
+  "mutants_caught": 19
+ }
+}
