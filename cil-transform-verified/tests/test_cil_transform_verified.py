@@ -34,7 +34,9 @@ DIFF_FILES = [
     "gen_c99_oracle.py",
     "c99_cil_transform_oracle.c",
     "diff_probe_extracted.ml",
+    "probe_shim.c",
 ]
+PROBE_FAMILIES = ["f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "f10", "f12", "mf"]
 # Live defects confirmed on Frama-C 35.0~~dev: stem -> GitHub issue on
 # Harvester57/Frama-C-verification (the table of the plan).
 PLAN_DEFECTS = {
@@ -235,6 +237,24 @@ def test_part_e_reference_rejects_wrong_records() -> None:
 # ---------------------------------------------------------------------------
 
 
+def test_probe_corpus_and_expectations() -> None:
+    d = _load("diff_driver")
+    probes = d.probe_list(DIFF_DIR / "probes")
+    names = {n for n, _, _, _ in probes}
+    assert {d.probe_family(n) for n in names} >= set(PROBE_FAMILIES)
+    assert set(d.REQUIRED_PROBE_FAMILIES) == set(PROBE_FAMILIES)
+    defects = {f"bug_{x['stem']}" for x in d.LIVE_DEFECTS}
+    for probe, why in d.PROBE_EXPECT.items():
+        assert probe in names, f"expectation for a missing probe: {probe}"
+        assert why in d.PROBE_EXCLUSIONS or why in defects, why
+    for ex in d.PROBE_EXCLUSIONS.values():
+        assert ex["status"] in ("framac_failed", "build_failed", "native_disagree", "differ") and ex["reason"]
+        re.compile(ex["regex"])
+    for n, srcs, sets, extra in probes:
+        assert srcs and sets, n
+        assert ("-fcommon" in extra) == n.startswith("mf_"), n
+
+
 def test_live_defect_table_matches_plan_and_files() -> None:
     d = _load("diff_driver")
     table = {x["stem"]: x for x in d.LIVE_DEFECTS}
@@ -299,6 +319,17 @@ def test_diff_report_structure_and_live_defects() -> None:
     assert c["native_gcc_clang_O2_agree_ubsan_clean"] == c["programs"]
     assert c["four_way_agree"] > 0.9 * c["runs"]
     assert set(c["option_sets"]) >= {"base", "ulevel1", "ulevel2", "ulevel3", "simplify_cfg", "inline"}
+    pr = c["probes"]
+    assert pr["present"] is True and pr["unexplained_count"] == 0 and pr["unexplained"] == []
+    assert pr["missing_families"] == []
+    assert pr["corpus_sha256"] == d.probes_sha256(DIFF_DIR / "probes"), "probe corpus changed: rerun run_diff.sh"
+    assert pr["programs"] == len(d.probe_list(DIFF_DIR / "probes"))
+    for fam in PROBE_FAMILIES:
+        f = pr["families"][fam]
+        assert f["programs"] >= 1 and f["unexplained"] == 0, fam
+        assert f["runs"] == f["agree"] + f["excluded"] + f["attributed"], fam
+    assert pr["runs"] == sum(f["runs"] for f in pr["families"].values())
+    assert pr["expected"] == dict(sorted(d.PROBE_EXPECT.items()))
 
     live = {x["id"]: x for x in rep["live_defects"]}
     assert set(live) == {f"bug_{x['stem']}" for x in d.LIVE_DEFECTS}

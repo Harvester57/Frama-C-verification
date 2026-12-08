@@ -55,8 +55,8 @@ All runs are offline (`docker create --network=none`, `docker cp`, no bind mount
 
 - Part A (C99 oracle): `diff/c99_cil_transform_oracle.c` enumerates conversion chains of `?:` assignments, `_Bool` stores of call results, compound assignments and postfix increments over all integer kinds, and `switch` dispatch tables; compiled with gcc and clang (and UBSan), compared with the Python truth and the extracted model.
 - Part B (live): every `bug_<stem>.c` reproduces with its option set and every `ctl_<stem>.c` agrees; evidence runs (`-print`, `-eva`, `-wp`) recorded.
-- Part C (seeded programs): generated deterministic programs (no unspecified order, no UB) exercising lowering, `-ulevel 1..3`, `-simplify-cfg`, `-inline-calls`; native gcc and clang versus `frama-c -print -ocode` recompiled with gcc and clang (4-way); live mismatches must be attributed to a confirmed defect.
-- Part D (structural upstream probe): `-print` output of enumerated shapes (branch casts of `?:` assignments, collapsed calls, `-simplify-cfg` dispatch order, unrolled `LoopEntry` labels, special-float clauses) compared with the `_upstream` models.
+- Part C (seeded programs): generated deterministic programs (no unspecified order, no UB) exercising lowering, `-ulevel 1..3`, `-simplify-cfg`, `-inline-calls`; native gcc and clang versus `frama-c -print -ocode` recompiled with gcc and clang (4-way); live mismatches must be attributed to a confirmed defect. A probe corpus (`diff/probes/`, 128 programs covering compound literals, VLAs, statement expressions, inlining and multi-file linking) runs through the same 4-way comparison. Every run must agree or match a named exclusion.
+- Part D (structural upstream probe): `-print` output of enumerated shapes (branch casts of `?:` assignments, collapsed calls, `-simplify-cfg` dispatch order, unrolled `LoopEntry` labels, special-float clauses) compared with the `_upstream` models, plus two-unit linking programs (live Frama-C and `gcc -fcommon` against `api_resolve_sep`).
 - Part E (extracted harness): every `api_*` operation checked against an independent reference, plus mutants of the extracted code that must be caught.
 
 ## 5. Gates

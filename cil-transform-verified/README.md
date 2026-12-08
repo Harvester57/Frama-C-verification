@@ -81,6 +81,20 @@ Oracle rule: live Frama-C must equal the `_upstream` models, the verified models
 - Part C: 60 seeded programs ([`./diff/seeded_programs.py`](./diff/seeded_programs.py), seed 42, corpus hash in the report) run under lowering, `-ulevel 1..3`, `-simplify-cfg` and `-inline-calls`. Results:
   - 4-way comparison (native gcc and clang against `frama-c -print -ocode` recompiled with gcc and clang): 390 runs agree, 30 are not applicable (inlining without callees), 0 are unexplained;
   - native builds are UBSan-clean.
+
+  Part C also runs a probe corpus of 128 programs ([`./diff/probes/`](./diff/probes/)) through the same 4-way comparison, with `-fcommon` for the multi-file probes. The corpus covers:
+  - short-circuit operators and `?:`;
+  - compound assignment and bit-fields;
+  - compound-literal lifetime across loops, `goto` and `switch`;
+  - VLAs;
+  - statement expressions and the comma operator;
+  - `switch`;
+  - loops and `goto` under `-ulevel`;
+  - `-inline-calls`: recursion, side-effecting arguments, `static` counters, `return` in loops, `\old`;
+  - single return and `rmtmps`;
+  - multi-file linking: tentative definitions, `static` isolation, prototype, struct and enum merging.
+
+  Results: 174 runs, 164 agree 4-way, and 10 are covered by named exclusions. The exclusions are inputs that Frama-C rejects (multi-dimensional, side-effecting and `typedef` VLAs, and a C99 6.9p5 multiple external definition) and printed variadic code that cannot be recompiled. None is unexplained, and none is a new defect.
 - Part D: a structural probe compares live printed forms with the `_upstream` models. There are 0 unexplained cases:
   - `?:` assignments: 4,096 values and 512/512 shapes;
   - call collapse: 204/204 pairs, and all identical under `-no-collapse-call-cast`;
@@ -132,7 +146,7 @@ Labels: `bug` and `upstream-pending`, plus `soundness` where marked. Nothing was
 | [#249](https://github.com/Harvester57/Frama-C-verification/issues/249) | `special_float_merge_assigns` | Soundness | `contract_special_float.ml:80-88` | merging the remaining behavior replaces the default `assigns` / `allocates`, dropping `assigns \nothing`; WP proves a function that writes a global |
 | [#250](https://github.com/Harvester57/Frama-C-verification/issues/250) | `ulevel_invariant_residual_only` | Soundness | `unfold_loops.ml:603-609` | loop invariants are kept only on the residual loop, so establishment is checked after N iterations; Eva and WP validate an invariant false at loop entry |
 | [#251](https://github.com/Harvester57/Frama-C-verification/issues/251) | `ulevel_copy_name_capture` | Printed code | `unfold_loops.ml:87-100` | copied locals are named `vname_unfold_k` without a freshness check, so `-print -ocode` output captures a user variable of that name (6303 against 5905) |
-| [#252](https://github.com/Harvester57/Frama-C-verification/issues/252) | `ulevel_goto_loop_label` | Printed code | `unfold_loops.ml:376,529-552,653-657` | a copied `goto` to the labelled loop itself has a dangling target, printed as `goto __invalid_label` (the output does not compile) |
+| [#252](https://github.com/Harvester57/Frama-C-verification/issues/252) | `ulevel_goto_loop_label` | Printed code | `unfold_loops.ml:376,529-552,653-657` | a copied `goto` to the labelled loop itself has a dangling target, printed as `goto __invalid_label`; Frama-C stops with an internal error (exit 4) and the output does not compile |
 | [#253](https://github.com/Harvester57/Frama-C-verification/issues/253) | `inline_requires_dropped` | Soundness | `inline.ml:113-116` | the callee `requires` becomes an unchecked statement contract, so `dv(7, 0)` with `requires d != 0` is reported fully proven by Eva and WP |
 
 #245 has a second live trigger, a `default:` carrying a user label written first in the source. It is recorded on the issue and counted in Part D (`source_default_first_misdispatch`).

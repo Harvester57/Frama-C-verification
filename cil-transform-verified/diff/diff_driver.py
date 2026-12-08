@@ -7,7 +7,8 @@ Subcommands (all offline, inside the Docker images named by run_diff.sh):
           [framac-dropin-src:local] Part A truth check of the gcc oracle
           output, Part B live reproducers and controls, Part C seeded
           programs (4-way: native gcc / clang vs frama-c -print -ocode
-          recompiled with gcc / clang), Part D live shapes (-print
+          recompiled with gcc / clang; plus the probe corpus diff/probes/,
+          expectations in PROBE_EXPECT), Part D live shapes (-print
           structure and recompiled values); writes DIR/live.json and the
           Part D shape list DIR/d_shapes.txt for the native harness.
   mutants --ml FILE --out DIR
@@ -911,7 +912,10 @@ def part_c(c: Json) -> Json:
     for fl in c["fragments"].values():
         for f in fl:
             frag_counts[f] = frag_counts.get(f, 0) + 1
-    passed = native_ok and not unexplained and len(nat) >= PART_C_PROGRAMS and agree > 0
+    probes = part_c_probes(c.get("probes"))
+    passed = (
+        native_ok and not unexplained and len(nat) >= PART_C_PROGRAMS and agree > 0 and probes["unexplained_count"] == 0
+    )
     return {
         "part": "C_seeded_four_way",
         "status": "passed" if passed else "failed",
@@ -938,6 +942,229 @@ def part_c(c: Json) -> Json:
             "ulevel_invariant_residual_only, inline_requires_dropped)",
             "identifiers containing _unfold_ (ulevel_copy_name_capture), goto (ulevel_goto_loop_label)",
         ],
+        "probes": probes,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Part C probes: the committed hand-written probe corpus (diff/probes/)
+# ---------------------------------------------------------------------------
+
+PROBE_FAMILIES: dict[str, str] = {
+    "f1": "short-circuit / elvis",
+    "f2": "compound assignment / bit-fields",
+    "f3": "compound literals",
+    "f4": "VLA",
+    "f5": "statement expressions / comma",
+    "f6": "switch",
+    "f7": "loops / goto (-ulevel)",
+    "f8": "inline (-inline-calls)",
+    "f10": "oneret / rmtmps",
+    "f11": "floating-point constants and conversions (integer-valued output)",
+    "f12": "const folding",
+    "mf": "multi-TU linking (mergecil)",
+}
+REQUIRED_PROBE_FAMILIES = ["f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "f10", "f12", "mf"]
+
+# Named exclusions: the probe is outside the 4-way comparison for a documented
+# reason. Each carries the run status it must have and a regex that must match
+# the frama-c / recompilation log, so a changed behavior is never silently
+# absorbed (a probe that starts to agree is reported as a stale expectation).
+PROBE_EXCLUSIONS: dict[str, Json] = {
+    "framac_unsupported_multidim_vla": {
+        "status": "framac_failed",
+        "regex": r"variable length is only supported on the first dimension",
+        "reason": "frama-c aborts (unimplemented feature, exit 3) on a VLA in a non-first dimension; "
+        "no printed program exists to compare",
+    },
+    "framac_rejects_side_effect_vla_size": {
+        "status": "framac_failed",
+        "regex": r"Call to \w+ in constant|Side-effects are not yet supported here",
+        "reason": "frama-c rejects (user error) a VLA size or sizeof operand with side effects; "
+        "parse rejected by design, no printed program",
+    },
+    "framac_rejects_vla_typedef": {
+        "status": "framac_failed",
+        "regex": r"A type definition cannot be a variable-length array",
+        "reason": "frama-c rejects (user error) a block-level VLA typedef; parse rejected by design",
+    },
+    "printed_va_list_not_recompilable": {
+        "status": "build_failed",
+        "regex": r"__va_params",
+        "reason": "the printed program uses the Frama-C variadic translation (ap = __va_params), which "
+        "is meant for the Frama-C libc and is not valid gcc / clang input; not a value mismatch",
+    },
+    "framac_rejects_multiple_external_definitions": {
+        "status": "framac_failed",
+        "regex": r"error encountered during linking",
+        "reason": "a tentative definition in one TU and an initialized one in another are two external "
+        "definitions (C99 6.9p5, undefined); frama-c links strictly and rejects, gcc -fcommon accepts",
+    },
+}
+# probe -> exclusion id (PROBE_EXCLUSIONS) or confirmed live defect id (LIVE_DEFECTS)
+PROBE_EXPECT: dict[str, str] = {
+    "f4_vla_2d": "framac_unsupported_multidim_vla",
+    "f4_vla_ptr_type": "framac_unsupported_multidim_vla",
+    "f4_vla_sizeof_side": "framac_unsupported_multidim_vla",
+    "f4_vla_sizeof_vla_expr": "framac_unsupported_multidim_vla",
+    "f4_vla_size_expr_side": "framac_rejects_side_effect_vla_size",
+    "f4_vla_sizeof_side1d": "framac_rejects_side_effect_vla_size",
+    "f4_vla_typedef": "framac_rejects_vla_typedef",
+    "f8_inl_variadic": "printed_va_list_not_recompilable",
+    "f8_noinl_variadic": "printed_va_list_not_recompilable",
+    "mf_tentative": "framac_rejects_multiple_external_definitions",
+}
+
+
+def probe_family(name: str) -> str:
+    return "mf" if name.startswith("mf_") else name.split("_", 1)[0]
+
+
+def probe_list(probes: Path) -> list[tuple[str, list[Path], list[list[str]], list[str]]]:
+    """(name, sources, option sets, extra cflags) for every probe, sorted; one
+    option set per line of NAME.opts (mf_*: DIR/opts), a blank line = no options"""
+    out: list[tuple[str, list[Path], list[list[str]], list[str]]] = []
+    for c in sorted(probes.glob("*.c")):
+        o = c.with_suffix(".opts")
+        sets = [ln.split() for ln in o.read_text(encoding="utf-8").splitlines()] if o.exists() else []
+        out.append((c.stem, [c], sets or [[]], []))
+    for d in sorted(x for x in probes.glob("mf_*") if x.is_dir()):
+        o = d / "opts"
+        sets = [ln.split() for ln in o.read_text(encoding="utf-8").splitlines()] if o.exists() else []
+        out.append((d.name, sorted(d.glob("*.c")), sets or [[]], ["-fcommon"]))
+    return out
+
+
+def probes_sha256(probes: Path) -> str:
+    h = hashlib.sha256()
+    for f in sorted(x for x in probes.rglob("*") if x.is_file()):
+        h.update(f.relative_to(probes).as_posix().encode() + b"\0" + f.read_bytes() + b"\0")
+    return h.hexdigest()
+
+
+def build_run_multi(cc: str, srcs: list[Path], binp: Path, extra: list[str]) -> tuple[bool, str]:
+    rcode, log = run_cmd([cc, "-O0", "-w", *extra, *map(str, srcs), "-o", str(binp), "-lm"], timeout=300)
+    if rcode != 0:
+        return False, "BUILD FAILED: " + log[-1500:]
+    rcode, out = run_cmd([str(binp)], timeout=30)
+    return True, out + f"EXIT {rcode}"
+
+
+def live_probes(probes: Path, shim: Path, build: Path, jobs: int) -> Json:
+    plist = probe_list(probes)
+    tasks = [(n, srcs, i, opts, extra) for n, srcs, sets, extra in plist for i, opts in enumerate(sets, 1)]
+
+    def one(t: tuple[str, list[Path], int, list[str], list[str]]) -> Json:
+        name, srcs, i, opts, extra = t
+        work = build / "probes" / name / f"v{i}"
+        work.mkdir(parents=True, exist_ok=True)
+        rec: Json = {"probe": name, "family": probe_family(name), "variant": i, "options": opts}
+        ng = build_run_multi("gcc", srcs, work / "n_gcc", extra)
+        nc = build_run_multi("clang", srcs, work / "n_clang", extra)
+        rec["native"] = ng[1].splitlines()
+        if not (ng[0] and nc[0]):
+            rec["status"] = "native_build_failed"
+            rec["detail"] = (ng[1] if not ng[0] else nc[1])[-1500:]
+            return rec
+        if ng[1] != nc[1]:
+            rec["status"] = "native_disagree"
+            rec["native_clang"] = nc[1].splitlines()
+            return rec
+        out_c = work / "printed.c"
+        code, log = framac_print(srcs, opts, out_c, timeout=300)
+        rec["framac_rc"] = code
+        if code != 0 or not out_c.exists():
+            rec["status"] = "framac_failed"
+            rec["detail"] = log[-1500:]
+            return rec
+        pg = build_run_multi("gcc", [out_c, shim], work / "p_gcc", extra)
+        pc = build_run_multi("clang", [out_c, shim], work / "p_clang", extra)
+        if not (pg[0] and pc[0]):
+            rec["status"] = "build_failed"
+            rec["detail"] = (pg[1] if not pg[0] else pc[1])[-1500:]
+            return rec
+        same = pg[1] == ng[1] and pc[1] == ng[1]
+        rec["status"] = "agree" if same else "differ"
+        if not same:
+            rec["printed_gcc"] = pg[1].splitlines()
+            rec["printed_clang"] = pc[1].splitlines()
+        return rec
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as ex:
+        runs = list(ex.map(one, tasks))
+    return {"corpus_sha256": probes_sha256(probes), "programs": len(plist), "runs": runs}
+
+
+def part_c_probes(pr: Json | None) -> Json:
+    if not pr:
+        return {"present": False, "unexplained_count": 1, "unexplained": ["no probe runs"], "families": {}}
+    fams: dict[str, Json] = {
+        f: {"description": d, "programs": 0, "runs": 0, "agree": 0, "excluded": 0, "attributed": 0, "unexplained": 0}
+        for f, d in PROBE_FAMILIES.items()
+    }
+    seen: set[str] = set()
+    explained: list[Json] = []
+    unexplained: list[Json] = []
+    for r in pr["runs"]:
+        f = fams.setdefault(
+            r["family"],
+            {
+                "description": "?",
+                "programs": 0,
+                "runs": 0,
+                "agree": 0,
+                "excluded": 0,
+                "attributed": 0,
+                "unexplained": 0,
+            },
+        )
+        if r["probe"] not in seen:
+            seen.add(r["probe"])
+            f["programs"] += 1
+        f["runs"] += 1
+        exp = PROBE_EXPECT.get(r["probe"])
+        item = {k: v for k, v in r.items() if k in ("probe", "variant", "options", "status", "framac_rc")}
+        if r["status"] == "agree":
+            if exp is None:
+                f["agree"] += 1
+                continue
+            unexplained.append(item | {"why": f"expected {exp} but the run now agrees (stale expectation)"})
+            f["unexplained"] += 1
+            continue
+        item |= {
+            k: v for k, v in r.items() if k in ("detail", "native", "native_clang", "printed_gcc", "printed_clang")
+        }
+        if exp in PROBE_EXCLUSIONS:
+            ex = PROBE_EXCLUSIONS[exp]
+            if r["status"] == ex["status"] and re.search(ex["regex"], r.get("detail", "")):
+                explained.append(
+                    {"probe": r["probe"], "variant": r["variant"], "status": r["status"], "exclusion": exp}
+                )
+                f["excluded"] += 1
+                continue
+        elif exp is not None and r["status"] == "differ":
+            explained.append({"probe": r["probe"], "variant": r["variant"], "status": r["status"], "defect": exp})
+            f["attributed"] += 1
+            continue
+        unexplained.append(item | {"why": f"expected {exp or 'agree'}"})
+        f["unexplained"] += 1
+    missing = [f for f in REQUIRED_PROBE_FAMILIES if fams[f]["programs"] < 1]
+    return {
+        "present": True,
+        "corpus": "diff/probes/",
+        "corpus_sha256": pr["corpus_sha256"],
+        "programs": pr["programs"],
+        "runs": len(pr["runs"]),
+        "agree": sum(1 for r in pr["runs"] if r["status"] == "agree"),
+        "comparison": "native gcc -O0 / clang -O0 vs frama-c <opts> -print -ocode recompiled with gcc / clang "
+        "(-fcommon for mf_*; printed code linked with diff/probe_shim.c)",
+        "families": fams,
+        "missing_families": missing,
+        "exclusions": {k: v["reason"] for k, v in PROBE_EXCLUSIONS.items()},
+        "expected": dict(sorted(PROBE_EXPECT.items())),
+        "explained": explained,
+        "unexplained": unexplained,
+        "unexplained_count": len(unexplained) + len(missing),
     }
 
 
@@ -1432,6 +1659,10 @@ def cmd_live(a: argparse.Namespace) -> int:
     print("[diff-C] running the seeded programs")
     c = live_c(build / "corpus", build, a.seed, a.jobs)
     print(f"[diff-C] {sum(1 for r in c['runs'] if r['status'] == 'agree')}/{len(c['runs'])} runs agree 4-way")
+    here = Path(__file__).resolve().parent
+    c["probes"] = live_probes(here / "probes", here / "probe_shim.c", build, a.jobs)
+    pr = c["probes"]["runs"]
+    print(f"[diff-C] probes: {sum(1 for r in pr if r['status'] == 'agree')}/{len(pr)} runs agree 4-way")
     print("[diff-D] running the structural shapes")
     d = live_d(build, a.seed)
     live = {

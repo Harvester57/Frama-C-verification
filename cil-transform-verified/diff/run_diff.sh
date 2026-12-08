@@ -13,7 +13,10 @@
 #           (-ulevel 1..3, -simplify-cfg, -inline-calls, combined): native gcc
 #           and clang versus frama-c -print -ocode recompiled with gcc and
 #           clang (4-way); every live mismatch attributed to a confirmed
-#           defect.
+#           defect. Plus the hand-written probe corpus diff/probes/ (f1..f12
+#           single files, mf_* multi-TU with -fcommon; NAME.opts = one option
+#           set per line): every non-agreeing run must be expected in
+#           PROBE_EXPECT (a named exclusion or a confirmed defect).
 #   Part D: structural upstream probe: -print of enumerated shapes (?:
 #           assignments, call collapse, -simplify-cfg dispatch, -ulevel
 #           LoopEntry, special-float contracts) versus the _upstream models.

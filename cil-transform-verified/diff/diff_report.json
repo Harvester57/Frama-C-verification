@@ -109,7 +109,210 @@
     "case k: default: (default not first label; simplify_cfg_default)",
     "ACSL annotations (ulevel_residual_loopentry, inline_pre_label, special_float_*, ulevel_invariant_residual_only, inline_requires_dropped)",
     "identifiers containing _unfold_ (ulevel_copy_name_capture), goto (ulevel_goto_loop_label)"
-   ]
+   ],
+   "probes": {
+    "present": true,
+    "corpus": "diff/probes/",
+    "corpus_sha256": "e32fdaa7323d79cc573b6dec5dcf9cfac406041d58fcf425f8d6821ee1f9d1d7",
+    "programs": 128,
+    "runs": 174,
+    "agree": 164,
+    "comparison": "native gcc -O0 / clang -O0 vs frama-c <opts> -print -ocode recompiled with gcc / clang (-fcommon for mf_*; printed code linked with diff/probe_shim.c)",
+    "families": {
+     "f1": {
+      "description": "short-circuit / elvis",
+      "programs": 11,
+      "runs": 11,
+      "agree": 11,
+      "excluded": 0,
+      "attributed": 0,
+      "unexplained": 0
+     },
+     "f2": {
+      "description": "compound assignment / bit-fields",
+      "programs": 14,
+      "runs": 14,
+      "agree": 14,
+      "excluded": 0,
+      "attributed": 0,
+      "unexplained": 0
+     },
+     "f3": {
+      "description": "compound literals",
+      "programs": 10,
+      "runs": 10,
+      "agree": 10,
+      "excluded": 0,
+      "attributed": 0,
+      "unexplained": 0
+     },
+     "f4": {
+      "description": "VLA",
+      "programs": 12,
+      "runs": 12,
+      "agree": 5,
+      "excluded": 7,
+      "attributed": 0,
+      "unexplained": 0
+     },
+     "f5": {
+      "description": "statement expressions / comma",
+      "programs": 10,
+      "runs": 10,
+      "agree": 10,
+      "excluded": 0,
+      "attributed": 0,
+      "unexplained": 0
+     },
+     "f6": {
+      "description": "switch",
+      "programs": 11,
+      "runs": 11,
+      "agree": 11,
+      "excluded": 0,
+      "attributed": 0,
+      "unexplained": 0
+     },
+     "f7": {
+      "description": "loops / goto (-ulevel)",
+      "programs": 15,
+      "runs": 58,
+      "agree": 58,
+      "excluded": 0,
+      "attributed": 0,
+      "unexplained": 0
+     },
+     "f8": {
+      "description": "inline (-inline-calls)",
+      "programs": 16,
+      "runs": 16,
+      "agree": 14,
+      "excluded": 2,
+      "attributed": 0,
+      "unexplained": 0
+     },
+     "f10": {
+      "description": "oneret / rmtmps",
+      "programs": 10,
+      "runs": 13,
+      "agree": 13,
+      "excluded": 0,
+      "attributed": 0,
+      "unexplained": 0
+     },
+     "f11": {
+      "description": "floating-point constants and conversions (integer-valued output)",
+      "programs": 5,
+      "runs": 5,
+      "agree": 5,
+      "excluded": 0,
+      "attributed": 0,
+      "unexplained": 0
+     },
+     "f12": {
+      "description": "const folding",
+      "programs": 2,
+      "runs": 2,
+      "agree": 2,
+      "excluded": 0,
+      "attributed": 0,
+      "unexplained": 0
+     },
+     "mf": {
+      "description": "multi-TU linking (mergecil)",
+      "programs": 12,
+      "runs": 12,
+      "agree": 11,
+      "excluded": 1,
+      "attributed": 0,
+      "unexplained": 0
+     }
+    },
+    "missing_families": [],
+    "exclusions": {
+     "framac_unsupported_multidim_vla": "frama-c aborts (unimplemented feature, exit 3) on a VLA in a non-first dimension; no printed program exists to compare",
+     "framac_rejects_side_effect_vla_size": "frama-c rejects (user error) a VLA size or sizeof operand with side effects; parse rejected by design, no printed program",
+     "framac_rejects_vla_typedef": "frama-c rejects (user error) a block-level VLA typedef; parse rejected by design",
+     "printed_va_list_not_recompilable": "the printed program uses the Frama-C variadic translation (ap = __va_params), which is meant for the Frama-C libc and is not valid gcc / clang input; not a value mismatch",
+     "framac_rejects_multiple_external_definitions": "a tentative definition in one TU and an initialized one in another are two external definitions (C99 6.9p5, undefined); frama-c links strictly and rejects, gcc -fcommon accepts"
+    },
+    "expected": {
+     "f4_vla_2d": "framac_unsupported_multidim_vla",
+     "f4_vla_ptr_type": "framac_unsupported_multidim_vla",
+     "f4_vla_size_expr_side": "framac_rejects_side_effect_vla_size",
+     "f4_vla_sizeof_side": "framac_unsupported_multidim_vla",
+     "f4_vla_sizeof_side1d": "framac_rejects_side_effect_vla_size",
+     "f4_vla_sizeof_vla_expr": "framac_unsupported_multidim_vla",
+     "f4_vla_typedef": "framac_rejects_vla_typedef",
+     "f8_inl_variadic": "printed_va_list_not_recompilable",
+     "f8_noinl_variadic": "printed_va_list_not_recompilable",
+     "mf_tentative": "framac_rejects_multiple_external_definitions"
+    },
+    "explained": [
+     {
+      "probe": "f4_vla_2d",
+      "variant": 1,
+      "status": "framac_failed",
+      "exclusion": "framac_unsupported_multidim_vla"
+     },
+     {
+      "probe": "f4_vla_ptr_type",
+      "variant": 1,
+      "status": "framac_failed",
+      "exclusion": "framac_unsupported_multidim_vla"
+     },
+     {
+      "probe": "f4_vla_size_expr_side",
+      "variant": 1,
+      "status": "framac_failed",
+      "exclusion": "framac_rejects_side_effect_vla_size"
+     },
+     {
+      "probe": "f4_vla_sizeof_side",
+      "variant": 1,
+      "status": "framac_failed",
+      "exclusion": "framac_unsupported_multidim_vla"
+     },
+     {
+      "probe": "f4_vla_sizeof_side1d",
+      "variant": 1,
+      "status": "framac_failed",
+      "exclusion": "framac_rejects_side_effect_vla_size"
+     },
+     {
+      "probe": "f4_vla_sizeof_vla_expr",
+      "variant": 1,
+      "status": "framac_failed",
+      "exclusion": "framac_unsupported_multidim_vla"
+     },
+     {
+      "probe": "f4_vla_typedef",
+      "variant": 1,
+      "status": "framac_failed",
+      "exclusion": "framac_rejects_vla_typedef"
+     },
+     {
+      "probe": "f8_inl_variadic",
+      "variant": 1,
+      "status": "build_failed",
+      "exclusion": "printed_va_list_not_recompilable"
+     },
+     {
+      "probe": "f8_noinl_variadic",
+      "variant": 1,
+      "status": "build_failed",
+      "exclusion": "printed_va_list_not_recompilable"
+     },
+     {
+      "probe": "mf_tentative",
+      "variant": 1,
+      "status": "framac_failed",
+      "exclusion": "framac_rejects_multiple_external_definitions"
+     }
+    ],
+    "unexplained": [],
+    "unexplained_count": 0
+   }
   },
   "D": {
    "part": "D_structural_upstream_probe",
@@ -1155,7 +1358,7 @@
      ],
      "framac_rc": 0,
      "key_lines": [
-      "[wp] [Unknown] typed_main_terminates (Qed 0.94ms) (Alt-Ergo)",
+      "[wp] [Unknown] typed_main_terminates (Qed 1.00ms) (Alt-Ergo)",
       "[wp] Proved goals:    7 / 8",
       "[  Valid  ] Assertion 'entry' (\"bug_ulevel_residual_loopentry.c\", line 10)",
       "[  Valid  ] Assertion 'entry' (\"bug_ulevel_residual_loopentry.c\", line 10)",
@@ -1198,7 +1401,7 @@
      "framac_rc": 0,
      "key_lines": [
       "[wp] [Unknown] typed_main_terminates (Alt-Ergo)",
-      "[wp] [Timeout] typed_main_assert_entry (Qed 0.82ms) (Alt-Ergo)",
+      "[wp] [Timeout] typed_main_assert_entry (Qed 1ms) (Alt-Ergo)",
       "[wp] Proved goals:    4 / 6",
       "- Assertion 'entry' (\"ctl_ulevel_residual_loopentry.c\", line 9)",
       "- Assertion 'entry' (\"ctl_ulevel_residual_loopentry.c\", line 9)",
@@ -1530,8 +1733,8 @@
      ],
      "framac_rc": 0,
      "key_lines": [
-      "[wp] [Unknown] typed_f_assigns (Alt-Ergo)",
-      "[wp] [Timeout] typed_f_nan_ensures (Qed 0.80ms) (Alt-Ergo)",
+      "[wp] [Unknown] typed_f_assigns (Qed 0.53ms) (Alt-Ergo)",
+      "[wp] [Timeout] typed_f_nan_ensures (Qed 0.78ms) (Alt-Ergo)",
       "[wp] [Timeout] typed_f_nan_assigns (Alt-Ergo)",
       "[wp] Proved goals:    8 / 11",
       "[    -    ] Assigns nothing",

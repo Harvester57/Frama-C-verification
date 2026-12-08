@@ -38,7 +38,8 @@ Scope: [`./rocq/`](./rocq/) (Rocq development, extraction) and [`./diff/`](./dif
   ACSL terms are integer-valued; the special-float classification of an `ensures` clause is an input flag of the behavior.
 - `CtMerge` models linking at the level of global declarations (name, `static` flag, definition) and references:
   - Alpha renaming is the injective name space `MStat i x` / `MExt x`. The printed suffixes of `alpha.ml` and their freshness against user names were checked live by the S1 audit and the Part C programs, not proved.
-  - Type, contract and inline-function merging are not modeled.
+  - Type, contract and inline-function merging are not modeled. The multi-file probes of Part C exercise them live.
+  - Frama-C rejects an initialized definition in one unit combined with a tentative definition in another ("has different initializer"). `resolve_sep` and `gcc -fcommon` accept that combination, so the Part D linking generator excludes it. This is a design difference, not a defect.
   - `rmtmps_sound` is about the closure that the converged keep-set computation reports.
 - Verified models are deliberately more conservative than upstream where a defect is involved:
   - the conversion to the conditional's type is always emitted;
