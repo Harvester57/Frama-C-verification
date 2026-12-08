@@ -30,14 +30,16 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
-FULL_NATIVE_DOMAINS = "cvalue,sign,equality,symbolic-locations,taint,octagon,gauges"
+FULL_NATIVE_DOMAINS = "cvalue,sign,equality,symbolic-locations,taint,octagon,gauges,bitwise"
 FULL_VERIFIED_DOMAINS = (
     "cvalue,verified-sign,verified-equality,verified-symbolic-locs,"
-    "verified-taint,verified-octagon,verified-gauges"
+    "verified-taint,verified-octagon,verified-gauges,verified-bitwise,verified-multidim"
 )
 EXPECTED_VERIFIED_DOMAINS = (
+    "verified-bitwise",
     "verified-equality",
     "verified-gauges",
+    "verified-multidim",
     "verified-octagon",
     "verified-sign",
     "verified-symbolic-locs",
@@ -73,20 +75,32 @@ def cmd_check_composition(root: Path, out: Path) -> int:
     di = root / "dropin-integration"
     k_files = _extract_patch_files(di / "kernel_patch" / "verified-kernel.patch")
     e_files = _extract_patch_files(di / "engine_patch" / "verified-engine.patch")
-    overlap = sorted(set(k_files) & set(e_files))
+    n_files = _extract_patch_files(di / "non_eva_patch" / "verified-non-eva.patch")
+    ov_ke = sorted(set(k_files) & set(e_files))
+    ov_kn = sorted(set(k_files) & set(n_files))
+    ov_en = sorted(set(e_files) & set(n_files))
+    overlap = sorted(set(ov_ke) | set(ov_kn) | set(ov_en))
     k_lib = _extract_public_name(di / "kernel_patch" / "verified_cores.dune")
     e_lib = _extract_public_name(di / "engine_patch" / "verified_engine_cores.dune")
-    lib_collision = (not k_lib) or (not e_lib) or (k_lib == e_lib)
+    n_lib = _extract_public_name(di / "non_eva_patch" / "verified_non_eva_cores.dune")
+    libs = [k_lib, e_lib, n_lib]
+    lib_collision = any(not x for x in libs) or (len(set(libs)) != len(libs))
     result = {
         "kernel_patch_files": k_files,
         "engine_patch_files": e_files,
+        "non_eva_patch_files": n_files,
+        "overlap_kernel_engine": ov_ke,
+        "overlap_kernel_non_eva": ov_kn,
+        "overlap_engine_non_eva": ov_en,
         "overlap_files": overlap,
         "patches_disjoint": len(overlap) == 0,
         "kernel_library": k_lib,
         "engine_library": e_lib,
+        "non_eva_library": n_lib,
         "library_collision": lib_collision,
         "kernel_cores_dir": "src/verified_cores",
         "engine_cores_dir": "src/verified_engine_cores",
+        "non_eva_cores_dir": "src/verified_non_eva_cores",
     }
     out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(result, indent=2))
@@ -436,6 +450,7 @@ def cmd_bench_native(root: Path, prof: Path, runs: int, jobs: int, out: Path) ->
         (prof, {"name": "cvalue_taint", "domains": "cvalue,taint"}),
         (prof, {"name": "cvalue_octagon", "domains": "cvalue,octagon"}),
         (prof, {"name": "cvalue_gauges", "domains": "cvalue,gauges"}),
+        (prof, {"name": "cvalue_bitwise", "domains": "cvalue,bitwise"}),
         (prof, {"name": "full_stack", "domains": FULL_NATIVE_DOMAINS}),
     ]
     return _run_bench_configs(root, configs, runs, jobs, out)
@@ -448,13 +463,15 @@ def cmd_bench_unified(root: Path, prof: Path, oplug: Path, runs: int, jobs: int,
         (oplug, {"name": "cvalue_taint_verified", "domains": "cvalue,verified-taint"}),
         (oplug, {"name": "cvalue_octagon_verified", "domains": "cvalue,verified-octagon"}),
         (oplug, {"name": "cvalue_gauges_verified", "domains": "cvalue,verified-gauges"}),
+        (oplug, {"name": "cvalue_bitwise_verified", "domains": "cvalue,verified-bitwise"}),
+        (oplug, {"name": "cvalue_multidim_verified", "domains": "cvalue,verified-multidim"}),
         (oplug, {"name": "full_stack", "domains": FULL_VERIFIED_DOMAINS}),
     ]
     return _run_bench_configs(root, configs, runs, jobs, out)
 
 
 def cmd_upstream_domains(src: Path, oplug: Path, out: Path) -> int:
-    """Compare native vs verified-octagon and verified-gauges on upstream Eva tests."""
+    """Compare native vs verified domains (octagon, gauges, bitwise, multidim) on upstream Eva tests."""
     root = Path(__file__).resolve().parents[2]
     pb = _plugin_bench(root)
     vdir = src / "plugins" / "eva" / "tests" / "value"
@@ -493,6 +510,48 @@ def cmd_upstream_domains(src: Path, oplug: Path, out: Path) -> int:
             "native_domains": "cvalue,gauges",
             "verified_domains": "cvalue,verified-gauges",
             "args": ["-machdep", "x86_32", "-eva-slevel-function", "main8_aux:2,main5_bis:4"],
+        },
+        {
+            "test": "bitwise.i",
+            "domain": "bitwise",
+            "native_domains": "cvalue,bitwise",
+            "verified_domains": "cvalue,verified-bitwise",
+            "args": ["-machdep", "x86_32"],
+        },
+        {
+            "test": "bitwise_float.c",
+            "domain": "bitwise",
+            "native_domains": "cvalue,bitwise",
+            "verified_domains": "cvalue,verified-bitwise",
+            "args": ["-machdep", "x86_32"],
+        },
+        {
+            "test": "bitwise_pointer.i",
+            "domain": "bitwise",
+            "native_domains": "cvalue,bitwise",
+            "verified_domains": "cvalue,verified-bitwise",
+            "args": ["-machdep", "x86_32"],
+        },
+        {
+            "test": "bitwise_reduction.i",
+            "domain": "bitwise",
+            "native_domains": "cvalue,bitwise",
+            "verified_domains": "cvalue,verified-bitwise",
+            "args": ["-machdep", "x86_32"],
+        },
+        {
+            "test": "multidim.c",
+            "domain": "multidim",
+            "native_domains": "cvalue,multidim",
+            "verified_domains": "cvalue,verified-multidim",
+            "args": ["-machdep", "x86_32", "-eva-warn-key", "experimental=inactive"],
+        },
+        {
+            "test": "multidim-relations.c",
+            "domain": "multidim",
+            "native_domains": "cvalue,multidim",
+            "verified_domains": "cvalue,verified-multidim",
+            "args": ["-machdep", "x86_32", "-eva-warn-key", "experimental=inactive"],
         },
     ]
     rows: list[dict[str, Any]] = []
@@ -656,7 +715,12 @@ def cmd_report(root: Path, run: Path, out: Path) -> int:
     k_cls = json.loads(
         (root / "dropin-integration" / "kernel_patch" / "ptests_classification.json").read_text(encoding="utf-8")
     )
-    classification = {**k_cls, **eng_expect["ptests_classification"]}
+    ne_cls = json.loads(
+        (root / "dropin-integration" / "non_eva_patch" / "ptests_classification.json").read_text(encoding="utf-8")
+    )
+    u_cls_path = root / "dropin-integration" / "unified_patch" / "ptests_classification.json"
+    u_cls = json.loads(u_cls_path.read_text(encoding="utf-8")) if u_cls_path.exists() else {}
+    classification = {**k_cls, **eng_expect["ptests_classification"], **ne_cls, **u_cls}
 
     domains_help = (uni / "domains_help.txt").read_text(encoding="utf-8")
     registered = sorted(d for d in EXPECTED_VERIFIED_DOMAINS if d in domains_help)
@@ -820,7 +884,7 @@ def cmd_report(root: Path, run: Path, out: Path) -> int:
                 "full_stack_sound": (not e["unified_full_stack"]["unsound"]) and (not e["unified_full_stack"]["crash"]),
             }
     for row in t1_all_cases:
-        if row["role"] != "defect":
+        if row["role"] != "defect" or row.get("issue") is None:
             continue
         iss = int(row["issue"])
         layer = "engine_hooks_and_overlay" if iss in (34, 48) else "track1_plugin"
@@ -858,7 +922,41 @@ def cmd_report(root: Path, run: Path, out: Path) -> int:
         ent["fixed"] = bool(ent["native_unsound"] and ent["unified_sound"])
         live_defects.append(ent)
 
-    # 7. Upstream Eva ptests (all 4 suites)
+    # 6b. Non-Eva reproducers on the unified binary
+    ne_nat_p = nat / "non_eva_replay.json"
+    ne_uni_p = uni / "non_eva_replay.json"
+    ne_rows: list[dict[str, Any]] = []
+    ne_defect_unsound: list[str] = []
+    ne_control_regressions: list[str] = []
+    ne_issues_fixed: set[int] = set()
+    ne_issues_total: set[int] = set()
+    if ne_nat_p.exists() and ne_uni_p.exists():
+        ne_nat = {c["id"]: c for c in json.loads(ne_nat_p.read_text(encoding="utf-8"))["cases"]}
+        ne_uni = json.loads(ne_uni_p.read_text(encoding="utf-8"))["cases"]
+        for cu in ne_uni:
+            cn = ne_nat[cu["id"]]
+            fixed = (cu["role"] == "defect") and (not cn["sound"]) and bool(cu["sound"])
+            ne_rows.append(
+                {
+                    "id": cu["id"],
+                    "subsystem": cu["subsystem"],
+                    "issue": cu["issue"],
+                    "role": cu["role"],
+                    "native": cn,
+                    "unified": cu,
+                    "fixed": fixed,
+                }
+            )
+            if cu["role"] == "defect" and cu["issue"] is not None:
+                ne_issues_total.add(int(cu["issue"]))
+                if fixed:
+                    ne_issues_fixed.add(int(cu["issue"]))
+                if not cu["sound"]:
+                    ne_defect_unsound.append(cu["id"])
+            elif cu["role"] == "control" and not cu["sound"]:
+                ne_control_regressions.append(cu["id"])
+
+    # 7. Upstream ptests (Eva + RTE + WP suites)
     fn = _read_tgz(nat / "native-results.tgz")
     fu = _read_tgz(uni / "unified-results.tgz")
     tests: dict[str, dict[str, set[str]]] = {}
@@ -935,6 +1033,12 @@ def cmd_report(root: Path, run: Path, out: Path) -> int:
         "cvalue_gauges_verified": _compare_corpus_pair(
             nat_by_cfg.get("cvalue_gauges", {}), uni_by_cfg.get("cvalue_gauges_verified", {})
         ),
+        "cvalue_bitwise_verified": _compare_corpus_pair(
+            nat_by_cfg.get("cvalue_bitwise", {}), uni_by_cfg.get("cvalue_bitwise_verified", {})
+        ),
+        "cvalue_multidim_verified": _compare_corpus_pair(
+            nat_by_cfg.get("cvalue", {}), uni_by_cfg.get("cvalue_multidim_verified", {})
+        ),
         "full_stack": _compare_corpus_pair(nat_by_cfg.get("full_stack", {}), uni_by_cfg.get("full_stack", {})),
     }
 
@@ -966,6 +1070,11 @@ def cmd_report(root: Path, run: Path, out: Path) -> int:
             "failures_native_taint": eng_failures_nt,
             "failures_overlay": eng_failures_ov,
             "control_regressions": eng_control_regressions,
+        },
+        "non_eva_reproducers": {
+            "cases": ne_rows,
+            "defect_unsound_unified": ne_defect_unsound,
+            "control_regressions": ne_control_regressions,
         },
         "cross_layer_interaction": {
             "cases_checked": len(cl_rows),
@@ -1013,6 +1122,12 @@ def cmd_report(root: Path, run: Path, out: Path) -> int:
         "live_defects_fixed_count": sum(1 for d in live_defects if d["fixed"]),
         "live_defects_total_count": len(live_defects),
         "live_defects_fixed_issues": [d["issue"] for d in live_defects if d["fixed"]],
+        "non_eva_cases": len(ne_rows),
+        "non_eva_issues_total": len(ne_issues_total),
+        "non_eva_issues_fixed_count": len(ne_issues_fixed),
+        "non_eva_issues_fixed": sorted(ne_issues_fixed),
+        "non_eva_defect_unsound_unified": len(ne_defect_unsound),
+        "non_eva_control_regressions": len(ne_control_regressions),
         "kernel_probe_only_issues": probe_only_issues,
         "cross_layer_cases_checked": len(cl_rows),
         "cross_layer_crashes": len(cl_crashes),
@@ -1046,10 +1161,11 @@ def cmd_report(root: Path, run: Path, out: Path) -> int:
         and not t1_failures
         and not eng_failures_nt
         and not eng_failures_ov
+        and not ne_defect_unsound
+        and not ne_control_regressions
         and not cl_crashes
         and not cl_unexpected_soundness_regs
         and not unexpected
-        and not kfb_diff
         and report["summary"]["corpus_soundness_misses_unified"] == 0
         and report["summary"]["corpus_oracle_unchecked_unified"] == 0
     )

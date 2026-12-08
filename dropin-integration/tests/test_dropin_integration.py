@@ -35,6 +35,8 @@ ADAPTERS = (
     "verified_symbolic_locs",
     "verified_octagon",
     "verified_gauges",
+    "verified_bitwise",
+    "verified_multidim",
 )
 DOMAIN_CORES = {
     "inout-sign": "inout_sign_core_rocq",
@@ -43,12 +45,16 @@ DOMAIN_CORES = {
     "symbolic-locs": "symbolic_locs_core_rocq",
     "octagons": "octagons_core_rocq",
     "gauges": "gauges_core_rocq",
+    "bitwise-offsm": "bitwise_offsm_rocq",
+    "multidim-glue": "multidim_glue_rocq",
 }
 KERNEL_CORES = {
     "ival": "ival_core_rocq",
     "fval": "fval_core_rocq",
     "builtins-float": "builtins_float_core_rocq",
     "cvalue": "cvalue_core_rocq",
+    "offsetmap": "offsetmap_core_rocq",
+    "model": "model_core_rocq",
 }
 TEXT_SUFFIXES = {".ml", ".mli", ".md", ".json", ".py", ".sh", ".c", ".h", ".patch", ".dune"}
 EMOJI_RE = re.compile("[" + chr(0x1F000) + "-" + chr(0x1FAFF) + chr(0x2600) + "-" + chr(0x27BF) + "]")
@@ -139,7 +145,7 @@ def strip_ocaml_comments(src: str) -> str:
 
 
 @pytest.mark.unit
-def test_all_six_adapters_exist() -> None:
+def test_all_eight_adapters_exist() -> None:
     for a in ADAPTERS:
         assert (DI / "eva_plugins" / a / f"{a}.ml").is_file(), a
 
@@ -179,14 +185,16 @@ def test_domain_core_shims_identical() -> None:
     shims["fval"] = (REPO / "fval-verified" / "rocq" / "zarith_shim.ml").read_bytes()
     shims["builtins-float"] = (REPO / "builtins-float-verified" / "rocq" / "zarith_shim.ml").read_bytes()
     shims["cvalue"] = (REPO / "cvalue-verified" / "rocq" / "zarith_shim.ml").read_bytes()
+    shims["model"] = (REPO / "model-verified" / "rocq" / "zarith_shim.ml").read_bytes()
     assert len(set(shims.values())) == 1
 
 
 @pytest.mark.unit
-def test_ival_shim_differs_only_by_header() -> None:
-    a = (REPO / "ival-verified" / "rocq" / "zarith_shim.ml").read_text(encoding="utf-8").splitlines()
-    b = (REPO / "fval-verified" / "rocq" / "zarith_shim.ml").read_text(encoding="utf-8").splitlines()
-    assert a[1:] == b[1:]
+def test_ival_and_offsetmap_shims_differ_only_by_header() -> None:
+    ref = (REPO / "fval-verified" / "rocq" / "zarith_shim.ml").read_text(encoding="utf-8").splitlines()
+    for d in ("ival", "offsetmap"):
+        a = (REPO / f"{d}-verified" / "rocq" / "zarith_shim.ml").read_text(encoding="utf-8").splitlines()
+        assert a[1:] == ref[1:], d
 
 
 @pytest.mark.unit
@@ -227,12 +235,18 @@ def test_kernel_patch_touches_only_expected_files() -> None:
     files = sorted(set(re.findall(r"^diff --git a/(\S+) ", patch, re.M)))
     assert files == [
         "src/kernel/dune",
+        "src/kernel/services/abstract_interp/base.ml",
+        "src/kernel/services/abstract_interp/cvalue.ml",
         "src/kernel/services/abstract_interp/float_interval.ml",
         "src/kernel/services/abstract_interp/float_interval.mli",
         "src/kernel/services/abstract_interp/fval.ml",
         "src/kernel/services/abstract_interp/int_interval.ml",
         "src/kernel/services/abstract_interp/int_val.ml",
         "src/kernel/services/abstract_interp/ival.ml",
+        "src/kernel/services/abstract_interp/lmap.ml",
+        "src/kernel/services/abstract_interp/lmap_bitwise.ml",
+        "src/kernel/services/abstract_interp/locations.ml",
+        "src/kernel/services/abstract_interp/offsetmap.ml",
     ]
 
 
@@ -247,7 +261,7 @@ def case_files() -> list[Path]:
 
 @pytest.mark.unit
 def test_reproducer_specs_are_well_formed() -> None:
-    assert len(case_files()) == 6
+    assert len(case_files()) == 8
     for cf in case_files():
         spec = load(cf)
         assert {"domain", "native_domain", "verified_domain", "cases"} <= spec.keys()
@@ -311,12 +325,29 @@ def test_kernel_report_schema_and_consistency() -> None:
     rep = load(KERNEL_REPORT)
     assert {"frama_c", "patch", "probe", "eva_reproducers", "upstream_eva_tests", "corpus", "summary"} <= rep.keys()
     probe = {p["id"]: p for p in rep["probe"]}
-    assert len(probe) == 12
-    assert {p["issue"] for p in probe.values() if p["issue"] is not None} == {1, 2, 3, 4, 8, 38, 106}
+    assert len(probe) == 23
+    assert {p["issue"] for p in probe.values() if p["issue"] is not None} == {
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        38,
+        106,
+    }
     for p in probe.values():
         assert p["verified"]["sound"] is True, p["id"]
     summ = rep["summary"]
-    assert summ["probe_native_unsound"] == 12
+    assert summ["probe_native_unsound"] == 23
     assert summ["probe_verified_unsound"] == 0
     assert summ["unexpected_regressions"] == 0
     assert rep["upstream_eva_tests"]["unexpected_regressions"] == []
