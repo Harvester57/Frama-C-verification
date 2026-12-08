@@ -108,7 +108,7 @@ Under `cvalue,verified-equality` and under the full 4-domain stack:
 - The three main #198 witnesses go from 0 to 1 alarm. The alarm on the equal pointer `p` is not re-emitted: after the first alarm the state is reduced, and the equality carries the reduction to `p`. This is sound, because the second alarm sits on the same UB path. Two independent pairs give 2 alarms, as cvalue does.
 - The other variants and the silent-Bottom program go from 0 to 1, matching cvalue.
 - `plugins/eva/tests/value/equality.c` gains 3 `\initialized(p)` alarms, at lines 74, 78 and 97 of `test_join`. They are **precision regressions** of the fix, not true positives:
-  - `p` points to exactly one of `b` / `c`, and `*p = x` writes it just before each read, so every read is initialized on every concrete path.
+  - On every path, `p` points to a single cell (`a`, `b` or `c`) that `*p = x` wrote before the read, so every read is initialized on every concrete path.
   - cvalue alone only sees a weak update of `{b, c}` and emits these 3 false alarms. Native equality legitimately proves them through `*p == x`.
   - `Alarmset.all` drops that proof, together with the unsound `Dangling` suppression. The validator records them by hand in `REVIEWED_FALSE_ALARMS` (`validate_patch.py`), and the report shows `precision_regressions: 3`.
   - The fix trades this precision for soundness. A finer fix could return, instead of `all`, the `Dangling` / `Uninitialized` statuses that the oracle computes for an equivalent lvalue of the class. It is neither implemented nor proved in this stage: `fixed_eq_coop_eval_preserves_alarms` covers only `Alarmset.all`.

@@ -350,8 +350,8 @@ def _status_key(s: Dict[str, str]) -> str:
 # proved it legitimately and the Alarmset.all fix loses that precision.
 REVIEWED_FALSE_ALARMS: Dict[Tuple[str, str], str] = {
     (test, line): (
-        "test_join: p points to exactly one of b/c and *p = x writes it just before; the read is "
-        "initialized on every concrete path. cvalue only sees a weak update of {b, c} and emits a "
+        "test_join: on every path p points to a single cell (a, b or c) that *p = x wrote before the "
+        "read, so the read is initialized. cvalue only sees a weak update of {b, c} and emits a "
         "false alarm, which Alarmset.all restores: precision regression of the fix, not a true positive"
     )
     for test in ("value/equality.c#1",)

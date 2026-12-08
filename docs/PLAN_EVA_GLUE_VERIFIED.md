@@ -130,5 +130,6 @@ A `realloc` variant of the symbolic-locations issue #59 was recorded on #59.
 
 - **Warning options.** The `-eva-warn-*` arithmetic options named in the brief do not exist. They are kernel `-warn-*` options, and they are modelled as such.
 - **Witness alarm counts.** The plan expected the three main witnesses to go from 0 to 2 alarms under the patched adapter; they go from 0 to 1. The alarm on the equal pointer is redundant: it lies on the same UB path, after the state reduction of the first alarm. Two independent pointer pairs give 2 alarms, as cvalue does.
+- **Precision of the fix.** The plan expected the fix to preserve equality precision. It does on every control and every Track 1 and unified case, but not on upstream `equality.c`: `Alarmset.all` restores 3 `\initialized(p)` false alarms that native equality legitimately proved (lines 74, 78, 97). The shipped controls do not exercise this weak-update pattern.
 - **Shims.** Floats are not extracted, so only `zarith_shim.ml` is shipped. `float_shim.ml` and `float_shim_stubs.c` are not linked.
 - **Witness reclassification.** `eq_coop_inconsistent_bottom` started as a design witness. It was reclassified as a live bug after adapter-audit candidate N1 reproduced it.
