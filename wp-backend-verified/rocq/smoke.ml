@@ -96,6 +96,21 @@ let () =
   check "cut" (api_local_check [] am sq_rw (api_tac_cut (FLe (TVar 1, TVar 2)) 0 sq_rw));
   check "split_branch" (api_local_check [] am sq_rw (api_tac_split_branch 0 sq_rw));
   check "clear" (api_local_check [] am sq_ab (api_tac_clear 0 sq_ab));
+  (* 11. pipeline: cache reuse rules and assigns frame *)
+  let e_valid = { c_verdict = VValid; c_time = z 2; c_steps = z 0 } in
+  let e_tout = { c_verdict = VTimeout; c_time = z 5; c_steps = z 0 } in
+  let db = [ ((1, 7), e_valid); ((1, 8), e_tout) ] in
+  check "cache hit" (api_cache_get 1 db 1 7 (z 10) (z 100) VUnknown = VValid);
+  check "cache other prover" (api_cache_get 1 db 2 7 (z 10) (z 100) VUnknown = VUnknown);
+  check "cache valid too slow" (api_cache_get 1 db 1 7 (z 1) (z 100) VUnknown = VTimeout);
+  check "cache timeout retried" (api_cache_get 1 db 1 8 (z 10) (z 100) VValid = VValid);
+  check "cache timeout kept" (api_cache_get 1 db 1 8 (z 5) (z 100) VValid = VTimeout);
+  check "cache none" (api_cache_get 0 db 1 7 (z 10) (z 100) VUnknown = VUnknown);
+  check "cache offline" (api_cache_get 4 db 1 7 (z 1) (z 100) VUnknown = VValid);
+  let ws = [ (1, z 5); (2, z 6) ] in
+  check "assigns ok" (api_assigns_ok [ 1; 2 ] ws && not (api_assigns_ok [ 1 ] ws));
+  check "frame" (BigZ.equal (api_exec_writes [ (3, z 9) ] ws 3) (z 9));
+  check "write" (BigZ.equal (api_exec_writes [ (3, z 9) ] ws 2) (z 6));
   print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
   print_endline ("API_VERIFIED_OPS=" ^ string_of_int __VER_VALS__);
   print_endline ("API_UPSTREAM_OPS=" ^ string_of_int __UP_VALS__);

@@ -564,6 +564,46 @@ val init_hyp_upstream : int list -> ctor list -> int list
 
 val init_hyp_fixed : int list -> ctor list -> int list
 
+type verdict =
+| VValid
+| VInvalid
+| VUnknown
+| VTimeout
+| VStepout
+| VFailed
+| VNoResult
+
+type centry = { c_verdict : verdict; c_time : Zarith_shim.z;
+                c_steps : Zarith_shim.z }
+
+type ckey = int * int
+
+val key_eqb : ckey -> ckey -> bool
+
+val lookup0 : (ckey * centry) list -> ckey -> centry option
+
+val promote : centry -> Zarith_shim.z -> Zarith_shim.z -> verdict
+
+type cmode =
+| MNoCache
+| MUpdate
+| MReplay
+| MRebuild
+| MOffline
+| MCleanup
+
+val get_result :
+  cmode -> (ckey * centry) list -> ckey -> Zarith_shim.z -> Zarith_shim.z ->
+  verdict -> verdict
+
+type heap = int -> Zarith_shim.z
+
+val hwrite : heap -> int -> Zarith_shim.z -> heap
+
+val exec_writes : heap -> (int * Zarith_shim.z) list -> heap
+
+val assigns_ok : int list -> (int * Zarith_shim.z) list -> bool
+
 type amodel = { am_vars : (int * Zarith_shim.z) list;
                 am_funs : ((int * Zarith_shim.z) * Zarith_shim.z) list;
                 am_preds : (int * Zarith_shim.z) list;
@@ -688,4 +728,16 @@ val api_init_hyp_upstream :
 
 val api_run_ctors :
   (int * Zarith_shim.z) list -> (int * Zarith_shim.z) list list -> int ->
+  Zarith_shim.z
+
+val cmode_of : int -> cmode
+
+val api_cache_get :
+  int -> (ckey * centry) list -> int -> int -> Zarith_shim.z -> Zarith_shim.z
+  -> verdict -> verdict
+
+val api_assigns_ok : int list -> (int * Zarith_shim.z) list -> bool
+
+val api_exec_writes :
+  (int * Zarith_shim.z) list -> (int * Zarith_shim.z) list -> int ->
   Zarith_shim.z

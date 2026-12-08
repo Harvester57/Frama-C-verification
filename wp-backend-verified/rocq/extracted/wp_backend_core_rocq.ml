@@ -4314,6 +4314,95 @@ let init_hyp_upstream globals _ =
 let init_hyp_fixed globals cs =
   filter (fun x -> negb (written cs x)) globals
 
+type verdict =
+| VValid
+| VInvalid
+| VUnknown
+| VTimeout
+| VStepout
+| VFailed
+| VNoResult
+
+type centry = { c_verdict : verdict; c_time : Zarith_shim.z;
+                c_steps : Zarith_shim.z }
+
+type ckey = int * int
+
+(** val key_eqb : ckey -> ckey -> bool **)
+
+let key_eqb a b =
+  (&&) (Nat.eqb (fst a) (fst b)) (Nat.eqb (snd a) (snd b))
+
+(** val lookup0 : (ckey * centry) list -> ckey -> centry option **)
+
+let lookup0 db k =
+  match find (fun e -> key_eqb (fst e) k) db with
+  | Some e -> Some (snd e)
+  | None -> None
+
+(** val promote : centry -> Zarith_shim.z -> Zarith_shim.z -> verdict **)
+
+let promote e timeout steplimit =
+  match e.c_verdict with
+  | VValid ->
+    if Zarith_shim.z_leb e.c_steps steplimit
+    then if Zarith_shim.z_leb e.c_time timeout then e.c_verdict else VTimeout
+    else VStepout
+  | VUnknown ->
+    if Zarith_shim.z_leb e.c_steps steplimit
+    then if Zarith_shim.z_leb e.c_time timeout then e.c_verdict else VTimeout
+    else VStepout
+  | VTimeout ->
+    if Zarith_shim.z_leb timeout e.c_time then VTimeout else VNoResult
+  | VStepout ->
+    if Zarith_shim.z_leb steplimit e.c_steps then VStepout else VNoResult
+  | _ -> VNoResult
+
+type cmode =
+| MNoCache
+| MUpdate
+| MReplay
+| MRebuild
+| MOffline
+| MCleanup
+
+(** val get_result :
+    cmode -> (ckey * centry) list -> ckey -> Zarith_shim.z -> Zarith_shim.z ->
+    verdict -> verdict **)
+
+let get_result m db k timeout steplimit run =
+  match m with
+  | MNoCache -> run
+  | MRebuild -> run
+  | MOffline ->
+    (match lookup0 db k with
+     | Some e -> e.c_verdict
+     | None -> VNoResult)
+  | _ ->
+    (match lookup0 db k with
+     | Some e ->
+       (match promote e timeout steplimit with
+        | VNoResult -> run
+        | x -> x)
+     | None -> run)
+
+type heap = int -> Zarith_shim.z
+
+(** val hwrite : heap -> int -> Zarith_shim.z -> heap **)
+
+let hwrite h l v l' =
+  if Nat.eqb l' l then v else h l'
+
+(** val exec_writes : heap -> (int * Zarith_shim.z) list -> heap **)
+
+let exec_writes h ws =
+  fold_left (fun h' w -> hwrite h' (fst w) (snd w)) ws h
+
+(** val assigns_ok : int list -> (int * Zarith_shim.z) list -> bool **)
+
+let assigns_ok a ws =
+  forallb (fun w -> existsb (Nat.eqb (fst w)) a) ws
+
 type amodel = { am_vars : (int * Zarith_shim.z) list;
                 am_funs : ((int * Zarith_shim.z) * Zarith_shim.z) list;
                 am_preds : (int * Zarith_shim.z) list;
@@ -4640,3 +4729,46 @@ let api_init_hyp_upstream =
 
 let api_run_ctors init cs x =
   run_ctors (lookup_z init) cs x
+
+(** val cmode_of : int -> cmode **)
+
+let cmode_of n0 =
+  (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+    (fun _ -> MNoCache)
+    (fun n1 ->
+    (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+      (fun _ -> MUpdate)
+      (fun n2 ->
+      (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+        (fun _ -> MReplay)
+        (fun n3 ->
+        (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+          (fun _ -> MRebuild)
+          (fun n4 ->
+          (fun fO fS n -> if n = 0 then fO () else fS (n - 1))
+            (fun _ -> MOffline)
+            (fun _ -> MCleanup)
+            n4)
+          n3)
+        n2)
+      n1)
+    n0
+
+(** val api_cache_get :
+    int -> (ckey * centry) list -> int -> int -> Zarith_shim.z ->
+    Zarith_shim.z -> verdict -> verdict **)
+
+let api_cache_get mode db prover task timeout steplimit run =
+  get_result (cmode_of mode) db (prover, task) timeout steplimit run
+
+(** val api_assigns_ok : int list -> (int * Zarith_shim.z) list -> bool **)
+
+let api_assigns_ok =
+  assigns_ok
+
+(** val api_exec_writes :
+    (int * Zarith_shim.z) list -> (int * Zarith_shim.z) list -> int ->
+    Zarith_shim.z **)
+
+let api_exec_writes h0 ws l =
+  exec_writes (lookup_z h0) ws l

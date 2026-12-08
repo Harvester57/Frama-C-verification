@@ -7,7 +7,7 @@ From Stdlib Require Import ExtrOcamlBasic ExtrOcamlNativeString.
 From Stdlib Require Import ZArith.
 From Corelib Require BinNums.PosDef BinNums.NatDef BinNums.IntDef.
 From WpBackendVerified Require
-  WbSequent WbTactics WbTacticsInt WbWhy3Export WbProofStatus WbCfg
+  WbSequent WbTactics WbTacticsInt WbWhy3Export WbProofStatus WbCfg WbPipeline
   NegativeWitnesses WpBackendApi WpBackendCompCertBridge.
 Import WpBackendApi.
 
@@ -60,6 +60,14 @@ Print Assumptions WbCfg.reachable_sound.
 Print Assumptions WbCfg.dead_fixed_sound.
 Print Assumptions WbCfg.terminates_fixed_sound.
 Print Assumptions WbCfg.init_hyp_fixed_sound.
+Print Assumptions WbPipeline.get_result_valid_sound.
+Print Assumptions WbPipeline.promote_timeout_retry.
+Print Assumptions WbPipeline.promote_invalid_rerun.
+Print Assumptions WbPipeline.assigns_frame.
+Print Assumptions WbPipeline.call_havoc_sound.
+Print Assumptions WbPipeline.havoc_any_sound.
+Print Assumptions WbPipeline.final_valid_sound.
+Print Assumptions WbPipeline.dead_by_assert_false_sound.
 Print Assumptions NegativeWitnesses.refute_buggy_tac_nested_step_global_rewrite.
 Print Assumptions NegativeWitnesses.refute_buggy_tac_nested_step_global_absurd.
 Print Assumptions NegativeWitnesses.refute_buggy_tac_nested_step_global_contrapose.
@@ -113,6 +121,8 @@ Print Assumptions WpBackendApi.api_parse_json_spec.
 Print Assumptions WpBackendApi.api_dead_spec.
 Print Assumptions WpBackendApi.api_terminates_spec.
 Print Assumptions WpBackendApi.api_init_hyp_spec.
+Print Assumptions WpBackendApi.api_cache_get_spec.
+Print Assumptions WpBackendApi.api_assigns_ok_spec.
 Print Assumptions WpBackendCompCertBridge.bridge_and.
 Print Assumptions WpBackendCompCertBridge.bridge_teval_land.
 Print Assumptions WpBackendCompCertBridge.bridge_shru.
@@ -273,7 +283,7 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shift
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
 Extract Inlined Constant Init.Nat.add => "(+)".
 
-(* WP_BACKEND_CORE: 44 operations (29 verified + 15 _upstream). *)
+(* WP_BACKEND_CORE: 47 operations (32 verified + 15 _upstream). *)
 Extraction "wp_backend_core_rocq.ml"
   api_refutes
   api_local_check
@@ -318,4 +328,7 @@ Extraction "wp_backend_core_rocq.ml"
   api_terminates_upstream
   api_init_hyp
   api_init_hyp_upstream
-  api_run_ctors.
+  api_run_ctors
+  api_cache_get
+  api_assigns_ok
+  api_exec_writes.

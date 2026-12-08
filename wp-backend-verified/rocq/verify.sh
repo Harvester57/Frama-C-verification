@@ -23,6 +23,7 @@ ROCQ_FILES=(
   WbWhy3Export.v
   WbProofStatus.v
   WbCfg.v
+  WbPipeline.v
   NegativeWitnesses.v
   WpBackendApi.v
   WpBackendCompCertBridge.v
@@ -297,6 +298,7 @@ FILE_MAX_CLASS = {
     "WbWhy3Export": "closed",
     "WbProofStatus": "closed",
     "WbCfg": "closed",
+    "WbPipeline": "closed",
     "NegativeWitnesses": "closed",
     "WpBackendApi": "closed",
     "WpBackendCompCertBridge": "reals_compcert",

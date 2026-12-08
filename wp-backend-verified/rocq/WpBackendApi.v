@@ -3,12 +3,14 @@
    Total, first-order entry points over the models (association lists
    instead of functions, strings instead of character lists), pairing
    every verified operation with its faithful _upstream counterpart for
-   the 12 confirmed defects (#299-#310). The differential harness
+   the 12 confirmed defects (#299-#310), plus the soundness-only pipeline
+   models of WbPipeline (cache, assigns frame). The differential harness
    (../diff) drives them; every verified entry point has an api_*_spec
    theorem. *)
 
 From Stdlib Require Import ZArith List Bool Lia String Ascii QArith.
 From WpBackendVerified Require Import WbCfg WbProofStatus WbWhy3Export WbTacticsInt WbTactics WbSequent.
+From WpBackendVerified Require WbPipeline.
 Import ListNotations.
 Open Scope Z_scope.
 
@@ -343,3 +345,38 @@ Definition api_run_ctors (init : list (nat * Z)) (cs : list (list (nat * Z))) (x
 Theorem api_init_hyp_spec : forall init globals cs x,
   In x (api_init_hyp globals cs) -> api_run_ctors init cs x = lookup_z init x.
 Proof. intros. apply init_hyp_fixed_sound with (globals := globals). assumption. Qed.
+
+(* ------------------------------------------------------------------ *)
+(* Pipeline (no defect): prover cache, assigns frame                     *)
+(* ------------------------------------------------------------------ *)
+
+Definition cmode_of (n : nat) : WbPipeline.cmode :=
+  match n with
+  | O => WbPipeline.MNoCache
+  | 1%nat => WbPipeline.MUpdate
+  | 2%nat => WbPipeline.MReplay
+  | 3%nat => WbPipeline.MRebuild
+  | 4%nat => WbPipeline.MOffline
+  | _ => WbPipeline.MCleanup
+  end.
+
+Definition api_cache_get (mode : nat) (db : list (WbPipeline.ckey * WbPipeline.centry))
+  (prover task : nat) (timeout steplimit : Z) (run : WbPipeline.verdict) : WbPipeline.verdict :=
+  WbPipeline.get_result (cmode_of mode) db (prover, task) timeout steplimit run.
+
+Theorem api_cache_get_spec : forall mode db prover task timeout steplimit run,
+  api_cache_get mode db prover task timeout steplimit run = WbPipeline.VValid ->
+  run = WbPipeline.VValid \/
+  exists e, In ((prover, task), e) db /\ WbPipeline.c_verdict e = WbPipeline.VValid /\
+            (cmode_of mode = WbPipeline.MOffline \/
+             (WbPipeline.c_time e <= timeout /\ WbPipeline.c_steps e <= steplimit)).
+Proof. intros. apply WbPipeline.get_result_valid_sound. assumption. Qed.
+
+Definition api_assigns_ok (a : list nat) (ws : list (nat * Z)) : bool := WbPipeline.assigns_ok a ws.
+
+Definition api_exec_writes (h0 : list (nat * Z)) (ws : list (nat * Z)) (l : nat) : Z :=
+  WbPipeline.exec_writes (lookup_z h0) ws l.
+
+Theorem api_assigns_ok_spec : forall a ws h0 l,
+  api_assigns_ok a ws = true -> ~ In l a -> api_exec_writes h0 ws l = lookup_z h0 l.
+Proof. intros. apply WbPipeline.assigns_frame with (a := a); assumption. Qed.
