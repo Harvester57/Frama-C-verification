@@ -1,4 +1,4 @@
-(** * CtInline: [-inline-calls] annotations and storage ([inline.ml])
+(** * CtInline: [-inline-calls] annotations, formal copy-in and storage ([inline.ml])
 
     Model of [src/kernel/services/ast_transformations/inline.ml]:
     - logic labels: an annotation of the callee (code annotation, or
@@ -9,21 +9,25 @@
       the annotation with [Pre] unchanged ([inline.ml:56-158], no
       [vlogic_label] override, #247); [inline_fixed] rebinds [Pre] to a
       fresh label placed at the call site ([inline_pre_sound]).
-    - preconditions: the callee [requires] become a statement contract
-      of the inlined block ([inline.ml:113-116]) that neither Eva nor
-      WP checks, so the call-site obligations disappear (#253);
-      [inline_req_fixed] keeps them as assertions at the head of the
-      block ([inline_requires_sound]).
-    - storage: the copy renames the callee's locals and formals with a
-      fresh injective renaming and maps globals and statics to
-      themselves ([inline.ml:73-76,152]); statics are therefore shared
-      between all inlined copies and the original callee
-      ([inline_static_shared], [inline_locals_fresh]).
+    - preconditions: upstream turns the callee [requires] into a
+      statement contract [IA_StmtContract] on the inlined block
+      ([inline.ml:113-116]); neither Eva nor WP checks statement-contract
+      [requires] (WP emits a skipped-specification warning; Eva skips
+      them silently), so the checked call-site obligations disappear
+      (#253). [inline_req_annot_fixed] emits them as checked assertions
+      [IA_Assert] at the head of the block ([inline_requires_sound]).
+    - formal copy-in and storage: the copy renames the callee's locals
+      and formals with a fresh injective renaming ([inline_rename]),
+      maps globals and statics to themselves ([inline.ml:73-76,152]),
+      initializes each renamed formal from the call arguments before
+      running the renamed callee body ([inline_call_stmt]), and executes
+      in lockstep with the callee ([inline_copyin_sound],
+      [inline_static_shared], [inline_locals_fresh]).
 
     Zero custom axioms, zero admitted proofs. *)
 
 From Stdlib Require Import ZArith Bool List Lia.
-From CilTransformVerified Require Import CtTypes.
+From CilTransformVerified Require Import CtTypes CtLang CtClone.
 Import ListNotations.
 Open Scope Z_scope.
 
@@ -133,12 +137,43 @@ Qed.
 
 (** ** Preconditions of the inlined call *)
 
-(** Obligations a statement list leaves to the analyzers: the
+(** Distinguishes checked code assertions [IA_Assert] from statement
+    contracts [IA_StmtContract] (emitted by [inline.ml:113-116], which
+    Eva ignores silently and WP skips). *)
+Inductive inlined_annot : Type :=
+  | IA_Assert (p : apred)
+  | IA_StmtContract (p : apred).
+
+Fixpoint checked_annots (xs : list inlined_annot) : list apred :=
+  match xs with
+  | [] => []
+  | IA_Assert p :: r => p :: checked_annots r
+  | IA_StmtContract _ :: r => checked_annots r
+  end.
+
+Definition inline_req_annot_fixed (L : Z) (reqs : list apred) : list inlined_annot :=
+  map (fun p => IA_Assert (inline_fixed L p)) reqs.
+
+Definition inline_req_annot_upstream (L : Z) (reqs : list apred) : list inlined_annot :=
+  map (fun p => IA_StmtContract (inline_upstream L p)) reqs.
+
+(** Obligations a statement list leaves to the analyzers: the checked
     assertions it emits, evaluated in the caller's environment. *)
 Definition obligations (E : lenv) (asserts : list apred) : bool := forallb (eval_p E) asserts.
 
-Definition inline_req_fixed (L : Z) (reqs : list apred) : list apred := map (inline_fixed L) reqs.
-Definition inline_req_upstream (L : Z) (reqs : list apred) : list apred := [].
+Definition inline_req_fixed (L : Z) (reqs : list apred) : list apred :=
+  checked_annots (inline_req_annot_fixed L reqs).
+
+Definition inline_req_upstream (L : Z) (reqs : list apred) : list apred :=
+  checked_annots (inline_req_annot_upstream L reqs).
+
+Lemma checked_fixed_eq : forall L reqs,
+  checked_annots (inline_req_annot_fixed L reqs) = map (inline_fixed L) reqs.
+Proof. induction reqs as [|p r IH]; simpl; [reflexivity|rewrite IH; reflexivity]. Qed.
+
+Lemma checked_upstream_nil : forall L reqs,
+  checked_annots (inline_req_annot_upstream L reqs) = [].
+Proof. induction reqs as [|p r IH]; simpl; auto. Qed.
 
 (** The obligations kept by the inlined block are exactly the callee's
     preconditions at the call site (where [Pre] and [Here] coincide). *)
@@ -147,13 +182,13 @@ Theorem inline_requires_sound : forall reqs cpre site L others,
   obligations (caller_env cpre site site L others) (inline_req_fixed L reqs) =
   forallb (eval_p (callee_env site site others)) reqs.
 Proof.
-  intros reqs cpre site L others F; unfold obligations, inline_req_fixed.
+  intros reqs cpre site L others F; unfold obligations, inline_req_fixed; rewrite checked_fixed_eq.
   induction reqs as [|p r IH]; simpl; auto.
   rewrite inline_pre_sound by (apply F; left; reflexivity).
   rewrite IH; auto. intros q I; apply F; right; exact I.
 Qed.
 
-(** ** Storage of the inlined copy *)
+(** ** Storage and formal copy-in of the inlined body ([inline.ml:70-120,152]) *)
 
 Definition inline_rename (locals : list ident) (fresh : ident -> ident) (x : ident) : ident :=
   if existsb (Z.eqb x) locals then fresh x else x.
@@ -183,4 +218,64 @@ Proof.
       exfalso; rewrite <- Bool.not_true_iff_false in E; apply E, existsb_exists; exists y; split; auto; apply Z.eqb_refl. }
     rewrite Ry; intro Q; apply D, Inj, Q.
   - rewrite Rx; apply Fr; exact Ix.
+Qed.
+
+(** Formal copy-in + renamed callee body in [CtLang]: binds formal [f]
+    (renamed via [ren]) to argument expression [arg], then executes
+    [ren_s ren body]. *)
+Definition inline_call_stmt (ren : ident -> ident) (f : ident) (arg : pexpr) (body : stmt) : stmt :=
+  SBlock [([], SSet (ren f) (PConst 0 KInt) arg); ([], ren_s ren body)].
+
+Theorem inline_copyin_sound : forall tenv tenv' oracle ren f arg body fuel st_caller v k o st_callee',
+  (forall x y, ren x = ren y -> x = y) ->
+  (forall x, tenv' (ren x) = tenv x) ->
+  peval tenv' (st_mem st_caller) arg = Some (v, k) ->
+  let m_callee := upd (fun x o => st_mem st_caller (ren x) o) f 0 (conv (tenv f) v) in
+  exec tenv oracle fuel body (mkState m_callee (st_trace st_caller)) = Some (o, st_callee') ->
+  exists n2 st_out,
+    exec tenv' oracle n2 (inline_call_stmt ren f arg body) st_caller = Some (o, st_out) /\
+    st_trace st_out = st_trace st_callee' /\
+    (forall x off, st_mem st_out (ren x) off = st_mem st_callee' x off).
+Proof.
+  intros tenv tenv' oracle ren f arg body fuel st_caller v k o st_callee' Hinj Hk Harg m_callee Hexec.
+  set (m1 := upd (st_mem st_caller) (ren f) 0 (conv (tenv' (ren f)) v)).
+  assert (HR : R ren m_callee m1).
+  { intros x off; unfold m_callee, m1; rewrite Hk.
+    destruct (Z.eqb_spec x f) as [->|Ne].
+    - destruct (Z.eqb_spec off 0) as [->|No]; [rewrite !upd_same; reflexivity|rewrite !upd_other by auto; reflexivity].
+    - assert (Nren : ren x <> ren f) by (intro Q; apply Ne, Hinj, Q).
+      rewrite !upd_other by auto; reflexivity. }
+  destruct (clone_sound tenv tenv' oracle ren Hinj Hk fuel body
+              (mkState m_callee (st_trace st_caller)) o st_callee'
+              (mkState m1 (st_trace st_caller)) Hexec HR eq_refl)
+    as (st_out & Hbody & Hrout & Htout).
+  set (B := ([([], SSet (ren f) (PConst 0 KInt) arg); ([], ren_s ren body)] : list item)).
+  assert (E1 : exec tenv' oracle 1 (SSet (ren f) (PConst 0 KInt) arg) st_caller =
+               Some (ONormal, mkState m1 (st_trace st_caller))).
+  { simpl; change (wrap_s 32 0) with 0; rewrite Harg; reflexivity. }
+  assert (E2 : exec_items tenv' oracle (S (S fuel)) B [([], ren_s ren body)] (mkState m1 (st_trace st_caller)) =
+               Some (o, st_out)).
+  { change (exec_items tenv' oracle (S (S fuel)) B [([], ren_s ren body)] (mkState m1 (st_trace st_caller))) with
+      (match exec tenv' oracle (S fuel) (ren_s ren body) (mkState m1 (st_trace st_caller)) with
+       | Some (ONormal, st') => exec_items tenv' oracle (S fuel) B [] st'
+       | Some (OGoto l, st') =>
+           match find_label l B with Some r' => exec_items tenv' oracle (S fuel) B r' st' | None => Some (OGoto l, st') end
+       | res => res
+       end).
+    rewrite (exec_mono tenv' oracle _ _ _ _ Hbody (S fuel) ltac:(lia)); destruct o; simpl; auto. }
+  exists (S (S (S (S fuel)))), st_out; repeat split; try assumption.
+  unfold inline_call_stmt; fold B.
+  replace (exec tenv' oracle (S (S (S (S fuel)))) (SBlock B) st_caller)
+    with (exec_items tenv' oracle (S (S (S fuel))) B B st_caller) by reflexivity.
+  replace (exec_items tenv' oracle (S (S (S fuel))) B B st_caller)
+    with (exec_items tenv' oracle (S (S fuel)) B [([], ren_s ren body)] (mkState m1 (st_trace st_caller))); [exact E2|].
+  symmetry.
+  replace (exec_items tenv' oracle (S (S (S fuel))) B B st_caller)
+    with (match exec tenv' oracle (S (S fuel)) (SSet (ren f) (PConst 0 KInt) arg) st_caller with
+          | Some (ONormal, st') => exec_items tenv' oracle (S (S fuel)) B [([], ren_s ren body)] st'
+          | Some (OGoto l, st') =>
+              match find_label l B with Some r' => exec_items tenv' oracle (S (S fuel)) B r' st' | None => Some (OGoto l, st') end
+          | res => res
+          end) by (unfold B at 2; reflexivity).
+  rewrite (exec_mono tenv' oracle 1 _ _ _ E1 (S (S fuel)) ltac:(lia)); reflexivity.
 Qed.

@@ -226,7 +226,7 @@ Proof.
       destruct (peval tenv (st_mem st) e) as [[v kv]|] eqn:Ev; [|discriminate].
       inversion H; subst; clear H.
       exists 4%nat, (OGoto lret), (mkState (upd (st_mem st2) r 0 (conv (tenv r) v)) (st_trace st2)).
-      simpl. rewrite <- (peval_agree e _ _ F A), Ev. simpl.
+      simpl. change (wrap_s 32 0) with 0. rewrite <- (peval_agree e _ _ F A), Ev. simpl.
       repeat split; simpl; auto; [apply agree_upd_r; exact A|apply upd_same].
     + inversion H; subst. exists 1%nat, (OGoto lret), st2; repeat split; auto.
   - intros all rest st o st' H Fa Fr st2 A T.
@@ -260,9 +260,12 @@ Proof.
           apply (items_stop _ _ _ _ _ _ _ _ X); right; right; right; exists lret; split; auto.
 Qed.
 
-(** The transformed function body. *)
+(** The transformed function bodies (value-returning and [void]). *)
 Definition oneret_body (s : stmt) : stmt :=
   SBlock [([], ret_rw s); ([lret], SReturn (Some (PVar r)))].
+
+Definition oneret_void_body (s : stmt) : stmt :=
+  SBlock [([], ret_rw s); ([lret], SReturn None)].
 
 Theorem oneret_sound : forall n s st v st',
   exec tenv oracle n s st = Some (OReturn (Some v), st') -> fresh_s s = true ->
@@ -276,10 +279,31 @@ Proof.
   assert (F2 : find_label lret B = Some [([lret], SReturn (Some (PVar r)))]).
   { subst B; simpl; rewrite Z.eqb_refl; reflexivity. }
   assert (X2 : exec_items tenv oracle 2 B [([lret], SReturn (Some (PVar r)))] s2 =
-               Some (OReturn (Some (conv (tenv r) v)), s2)) by (simpl; rewrite R; reflexivity).
+               Some (OReturn (Some (conv (tenv r) v)), s2))
+    by (simpl; change (wrap_s 32 0) with 0; rewrite R; reflexivity).
   destruct (ei_goto tenv oracle n1 2 (ret_rw s) st s2 B [] [([lret], SReturn (Some (PVar r)))] lret _ _ X F2 X2)
     as [n3 H3].
   exists (S n3), s2; split; [unfold oneret_body; apply ex_block; exact H3|split; auto].
+Qed.
+
+Theorem oneret_void_sound : forall n s st o st',
+  (o = OReturn None \/ o = ONormal) ->
+  exec tenv oracle n s st = Some (o, st') -> fresh_s s = true ->
+  exists n2 st2, exec tenv oracle n2 (oneret_void_body s) st = Some (OReturn None, st2) /\
+    agree (st_mem st') (st_mem st2) /\ st_trace st2 = st_trace st'.
+Proof.
+  intros n s st o st' Ho H F.
+  destruct (proj1 (sim_all n) _ _ _ _ H F st (fun _ _ _ => eq_refl) eq_refl)
+    as (n1 & o2 & s2 & X & A & T & R).
+  set (B := [([], ret_rw s); ([lret], SReturn None)]).
+  destruct Ho as [->| ->]; simpl in R; subst o2.
+  - assert (F2 : find_label lret B = Some [([lret], SReturn None)]) by (subst B; simpl; rewrite Z.eqb_refl; reflexivity).
+    assert (X2 : exec_items tenv oracle 2 B [([lret], SReturn None)] s2 = Some (OReturn None, s2)) by reflexivity.
+    destruct (ei_goto tenv oracle n1 2 (ret_rw s) st s2 B [] [([lret], SReturn None)] lret _ _ X F2 X2) as [n3 H3].
+    exists (S n3), s2; split; [unfold oneret_void_body; apply ex_block; exact H3|split; auto].
+  - assert (X2 : exec_items tenv oracle 2 B [([lret], SReturn None)] s2 = Some (OReturn None, s2)) by reflexivity.
+    destruct (ei_normal tenv oracle n1 2 (ret_rw s) st s2 B [] [([lret], SReturn None)] _ X X2) as [n3 H3].
+    exists (S n3), s2; split; [unfold oneret_void_body; apply ex_block; exact H3|split; auto].
 Qed.
 
 End ONERET.

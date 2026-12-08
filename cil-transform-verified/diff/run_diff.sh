@@ -88,8 +88,10 @@ inner_framac() {
   echo "[diff-A] 4-way C99 oracle + ASan/UBSan clean and byte-identical ($(wc -l < "${build}/c99_gcc_O2.txt") records)."
 
   python3 -I "${SCRIPT_DIR}/diff_driver.py" live --build "${build}" --live-dir "${SCRIPT_DIR}/live" \
-    --oracle "${build}/c99_gcc_O2.txt" --jobs "${JOBS}" --seed "${SEED}" || harness_failure "live runs failed"
-  cp "${build}/live.json" "${build}/d_shapes.txt" "${out}/" || harness_failure "no live.json / d_shapes.txt"
+    --oracle "${build}/c99_gcc_O2.txt" --byte-identical-4way --sanitizer-clean \
+    --jobs "${JOBS}" --seed "${SEED}" || harness_failure "live runs failed"
+  cp "${build}/live.json" "${build}/d_shapes.txt" "${build}/c99_gcc_O2.txt" "${out}/" \
+    || harness_failure "no live.json / d_shapes.txt / c99_gcc_O2.txt"
 }
 
 # ---------------------------------------------------------------------------
@@ -121,7 +123,8 @@ inner_rocq() {
     local hb="${out}/harness"
     build_harness "${hb}" "${EXTRACTED}" || { tail -n 30 "${hb}/build.log" >&2; harness_failure "harness build failed"; }
     DIFF_SEED="${SEED}" DIFF_E_OUT="${out}/e_out.txt" DIFF_D_SHAPES="${out}/d_shapes.txt" \
-      DIFF_D_MODEL="${out}/d_model.txt" timeout 1200 "${hb}/diff_probe_extracted" \
+      DIFF_D_MODEL="${out}/d_model.txt" DIFF_A_ORACLE="${out}/c99_gcc_O2.txt" \
+      DIFF_A_OUT="${out}/a_extracted.txt" timeout 1200 "${hb}/diff_probe_extracted" \
       || harness_failure "Part E harness failed"
     python3 -I "${SCRIPT_DIR}/diff_driver.py" mutants --ml "${EXTRACTED}" --out "${out}/mutants" \
       || harness_failure "mutant generation failed"
@@ -133,7 +136,7 @@ inner_rocq() {
           "${out}/mutants/build_${name}/diff_probe_extracted" > /dev/null 2>&1 || true
       fi
     done < "${out}/mutants/mutants.txt"
-    eargs=(--e-out "${out}/e_out.txt" --d-model "${out}/d_model.txt" --mutants "${out}/mutants")
+    eargs=(--e-out "${out}/e_out.txt" --d-model "${out}/d_model.txt" --a-extracted "${out}/a_extracted.txt" --mutants "${out}/mutants")
   else
     echo "[diff] ${EXTRACTED} absent: Parts D and E pending"
   fi

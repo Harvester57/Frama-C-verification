@@ -1,19 +1,24 @@
 (* Native harness over the extracted Cil_transform_core_rocq (run_diff.sh,
    built in cil-transform-rocq:local).
 
-   Part E: exercises every one of the 36 exported api_* operations on
+   Part A (extracted side): when DIFF_A_ORACLE points to c99_gcc_O2.txt,
+   checks every one of the 59,674 C99 oracle records directly against the
+   extracted OCaml operations and writes summary/mismatches to DIFF_A_OUT.
+
+   Part E: exercises every one of the 42 exported api_* operations on
    deterministic pseudo-random inputs and prints one record per check
    (`E <op> ...`).  diff_driver.py (part_e) recomputes every record with an
    independent Python reference of the C99 semantics / of the audited
-   upstream sources.  Internal agreement checks (lowering vs source
-   semantics, unrolling vs loop) are printed as `E <op> ... ok=0|1`.
+   upstream sources (including independent Python simulation for unroll and
+   oneret, upstream lower comparison for asg, and exact two-sided sf_fixed
+   comparison).
 
-   Part D (model side): reads DIFF_D_SHAPES (lines DA/DB/DC/DD/DE written by
-   diff_driver.py live) and prints the predictions of the _upstream and
+   Part D (model side): reads DIFF_D_SHAPES (lines DA/DB/DC/DD/DE/DF written
+   by diff_driver.py live) and prints the predictions of the _upstream and
    verified models (`DA ...`, ...) to DIFF_D_MODEL.
 
    Environment: DIFF_SEED, DIFF_E_OUT, DIFF_D_SHAPES, DIFF_D_MODEL,
-   DIFF_E_ROUNDS (default 400). *)
+   DIFF_A_ORACLE, DIFF_A_OUT, DIFF_E_ROUNDS (default 400). *)
 
 module BigZ = Z
 open Cil_transform_core_rocq
@@ -86,9 +91,11 @@ let kname = function
 
 let kparse s =
   match s with
-  | "bool" -> KBool | "char" -> KChar | "uchar" -> KUChar | "short" -> KShort
-  | "ushort" -> KUShort | "int" -> KInt | "uint" -> KUInt | "long" -> KLong
-  | "ulong" -> KULong
+  | "bool" -> KBool | "char" | "schar" -> KChar | "uchar" -> KUChar | "short" -> KShort
+  | "ushort" -> KUShort | "int" -> KInt | "uint" -> KUInt | "long" | "llong" -> KLong
+  | "ulong" | "ullong" -> KULong
+  | _ when String.length s > 4 && String.sub s 0 3 = "bf_" ->
+    KBits (s.[3] = 's', BigZ.of_string (String.sub s 4 (String.length s - 4)))
   | _ when String.length s > 3 && String.sub s 0 2 = "bf" ->
     KBits (s.[2] = 's', BigZ.of_string (String.sub s 3 (String.length s - 3)))
   | _ -> failwith ("kind " ^ s)
@@ -97,6 +104,12 @@ let oname = function
   | OAdd -> "add" | OSub -> "sub" | OMul -> "mul" | ODiv -> "div" | OMod -> "mod"
   | OShl -> "shl" | OShr -> "shr" | OAnd -> "and" | OOr -> "or" | OXor -> "xor"
   | OLt -> "lt" | OLe -> "le" | OGt -> "gt" | OGe -> "ge" | OEq -> "eq" | ONe -> "ne"
+
+let oparse = function
+  | "add" -> OAdd | "sub" -> OSub | "mul" -> OMul | "div" -> ODiv | "mod" -> OMod
+  | "shl" -> OShl | "shr" -> OShr | "and" -> OAnd | "or" -> OOr | "xor" -> OXor
+  | "lt" -> OLt | "le" -> OLe | "gt" -> OGt | "ge" -> OGe | "eq" -> OEq | "ne" -> ONe
+  | s -> failwith ("op " ^ s)
 
 let all_ops = [ OAdd; OSub; OMul; ODiv; OMod; OShl; OShr; OAnd; OOr; OXor; OLt; OLe; OGt; OGe; OEq; ONe ]
 let arith_ops = [ OAdd; OSub; OMul; ODiv; OMod; OShl; OShr; OAnd; OOr; OXor ]
@@ -115,6 +128,20 @@ let rec pr = function
     Printf.sprintf "(call %s %s [%s])" (zs f) (kname k) (String.concat " " (List.map pe args))
   | RAnd (a, r) -> Printf.sprintf "(and %s %s)" (pe a) (pr r)
   | ROr (a, r) -> Printf.sprintf "(or %s %s)" (pe a) (pr r)
+
+let rec ps_ret = function
+  | SSkip -> "(skip)"
+  | SBreak -> "(brk)"
+  | SSet (x, _, PBin (OAdd, _, PConst (d, _))) -> Printf.sprintf "(inc %s %s)" (zs x) (zs d)
+  | SReturn (Some (PConst (v, _))) -> Printf.sprintf "(retc %s)" (zs v)
+  | SReturn (Some (PLv (x, _))) -> Printf.sprintf "(retv %s)" (zs x)
+  | SIf (PBin (o, PLv (x, _), PConst (c, _)), s1, s2) ->
+    Printf.sprintf "(if %s %s %s %s %s)" (oname o) (zs x) (zs c) (ps_ret s1) (ps_ret s2)
+  | SBlock items ->
+    Printf.sprintf "(blk %s)" (String.concat " " (List.map (fun (_, s) -> ps_ret s) items))
+  | SLoop items ->
+    Printf.sprintf "(loop %s)" (String.concat " " (List.map (fun (_, s) -> ps_ret s) items))
+  | _ -> "(other)"
 
 let pzl l = "[" ^ String.concat "," (List.map zs l) ^ "]"
 let pzo = function Some v -> zs v | None -> "none"
@@ -163,7 +190,6 @@ let rand_val k =
     let r = BigZ.of_int64 (Random.State.int64 rng Int64.max_int) in
     BigZ.add lo (BigZ.erem r span)
 
-(* variables 1..4 with random kinds; temporaries declared for every kind *)
 let all_kinds_for_tmp = base_kinds @ [ KBits (true, z 8); KBits (false, z 8) ]
 
 let rand_env () =
@@ -205,14 +231,13 @@ let orc_for r =
   | k :: rest when List.for_all (fun k' -> k' = k) rest -> List.map rand_val ks
   | _ -> List.map (fun _ -> z (ri 0 1)) ks
 
-let tmp_env tl = List.map (fun k -> (tmp k, k)) (all_kinds_for_tmp @ List.map snd tl)
-
 (* ---------------------------------------------------------------------- *)
 (* Part E                                                                  *)
 (* ---------------------------------------------------------------------- *)
 
 let part_e_types () =
-  List.iter (fun k -> emit "E tmp %s %s" (kname k) (zs (tmp k))) (all_kinds_for_tmp @ [ KBits (true, z 3); KBits (false, z 31) ]);
+  List.iter (fun k -> emit "E tmp %s %s" (kname k) (zs (tmp k)))
+    (all_kinds_for_tmp @ [ KBits (true, z 3); KBits (false, z 31); KBits (true, z 64); KBits (false, z 1) ]);
   for _ = 1 to rounds * 4 do
     let k = rand_kind () in
     let v = match ri 0 2 with
@@ -221,7 +246,8 @@ let part_e_types () =
       | _ -> BigZ.neg (BigZ.shift_left (z (ri 0 100000)) (ri 0 70)) in
     emit "E conv %s %s %s" (kname k) (zs v) (zs (conv k v))
   done;
-  List.iter (fun a -> List.iter (fun b -> emit "E uac %s %s %s" (kname a) (kname b) (kname (uac a b))) (base_kinds @ [ KBits (true, z 7); KBits (false, z 32); KBits (false, z 40) ]))
+  List.iter (fun a -> List.iter (fun b -> emit "E uac %s %s %s" (kname a) (kname b) (kname (uac a b)))
+      (base_kinds @ [ KBits (true, z 7); KBits (false, z 32); KBits (false, z 40) ]))
     (base_kinds @ [ KBits (true, z 7); KBits (false, z 32); KBits (false, z 40) ]);
   for _ = 1 to rounds * 4 do
     let k1 = rand_kind () and k2 = rand_kind () and o = pick all_ops in
@@ -236,15 +262,15 @@ let pset tl = String.concat "," (List.map (fun (x, k) -> zs x ^ ":" ^ kname k) t
 let pinit l = String.concat "," (List.map (fun (x, v) -> zs x ^ ":" ^ zs v) l)
 
 let part_e_lower () =
+  (* No manual tmp_env injection: CtApi.tenv_of decodes api_tmp directly. *)
   for _ = 1 to rounds * 2 do
     let (tl, init) = rand_env () in
     let x = z 1 in
     let r = rand_rhs tl 3 in
     let orc = orc_for r in
-    let tlt = tl @ tmp_env tl in
-    let src = asg_src tlt orc x r init [ x ] in
-    let ver = run tlt orc 100 (lower tlt x r) init [ x ] in
-    let up = run tlt orc 100 (lower_up tlt x r) init [ x ] in
+    let src = asg_src tl orc x r init [ x ] in
+    let ver = run tl orc 100 (lower tl x r) init [ x ] in
+    let up = run tl orc 100 (lower_up tl x r) init [ x ] in
     let srcv = match src with Some (v, tr) -> Printf.sprintf "%s:%d" (pzl v) (List.length tr) | None -> "none" in
     let ok = match src, ver with
       | Some (v, tr), Some ((ONormal, v'), tr') -> v = v' && tr = tr'
@@ -263,10 +289,9 @@ let part_e_lower () =
       | 1 -> RCond (pVar (z 2), RCond (pVar (z 3), leaf (), leaf ()), leaf ())
       | _ -> RCall (z 5, [], pick base_kinds) in
     let orc = orc_for r in
-    let tlt = tl @ tmp_env tl in
-    let src = asg_src tlt orc x r init [ x ] in
-    let ver = run tlt orc 100 (lower tlt x r) init [ x ] in
-    let up = run tlt orc 100 (lower_up tlt x r) init [ x ] in
+    let src = asg_src tl orc x r init [ x ] in
+    let ver = run tl orc 100 (lower tl x r) init [ x ] in
+    let up = run tl orc 100 (lower_up tl x r) init [ x ] in
     let srcv = match src with Some (v, tr) -> Printf.sprintf "%s:%d" (pzl v) (List.length tr) | None -> "none" in
     let ok = match src, ver with
       | Some (v, tr), Some ((ONormal, v'), tr') -> v = v' && tr = tr'
@@ -291,9 +316,8 @@ let part_e_lower () =
   for _ = 1 to rounds do
     let (tl, init) = rand_env () in
     let y = z 2 and x = z 1 and d = z (pick [ 1; -1 ]) in
-    let tlt = tl @ tmp_env tl in
-    let src = postinc_src tlt y x d init [ x; y ] in
-    let low = run tlt [] 10 (lower_postinc tlt y x d) init [ x; y ] in
+    let src = postinc_src tl y x d init [ x; y ] in
+    let low = run tl [] 10 (lower_postinc tl y x d) init [ x; y ] in
     let ok = match src, low with
       | Some v, Some ((ONormal, v'), _) -> v = v'
       | None, _ -> true
@@ -302,27 +326,39 @@ let part_e_lower () =
       (match src with Some v -> pzl v | None -> "none") (b01 ok)
   done
 
-(* loop bodies over x (int, var 1) and y (var 2) with break / continue *)
-let rand_body () =
+(* Parameterized loop bodies over x (int, var 1) and y (uint, var 2) with
+   break, continue, and nested block continue; parameters are emitted so
+   diff_driver.py simulates every loop independently in Python. *)
+let mk_loop_body lim step brk_v cont_v blk_cont_v =
   let x = z 1 and y = z 2 in
-  let cmp () = PBin (pick [ OGe; OEq; OLt; OGt ], pVar x, PConst (z (ri 0 9), KInt)) in
-  let inc = ([], SSet (x, PConst (z 0, KInt), PBin (OAdd, pVar x, PConst (z (ri 1 3), KInt)))) in
+  let guard = ([], SIf (PBin (OGe, pVar x, PConst (z lim, KInt)), SBreak, SSkip)) in
+  let inc = ([], SSet (x, PConst (z 0, KInt), PBin (OAdd, pVar x, PConst (z step, KInt)))) in
+  let brk = ([], SIf (PBin (OEq, pVar x, PConst (z brk_v, KInt)), SBreak, SSkip)) in
+  let cnt = ([], SIf (PBin (OEq, pVar x, PConst (z cont_v, KInt)), SContinue, SSkip)) in
   let acc = ([], SSet (y, PConst (z 0, KInt), PBin (OAdd, PBin (OMul, pVar y, PConst (z 3, KInt)), pVar x))) in
-  let guard = ([], SIf (PBin (OGe, pVar x, PConst (z (ri 6 14), KInt)), SBreak, SSkip)) in
-  let jump () = ([], SIf (cmp (), pick [ SBreak; SContinue; SSkip ], pick [ SSkip; SContinue ])) in
-  let blk () = ([], SBlock [ ([], SIf (cmp (), SContinue, SSkip)); acc ]) in
-  let extra = List.init (ri 0 3) (fun _ -> pick [ jump (); blk (); acc ]) in
-  guard :: inc :: (extra @ [ acc ])
+  let blk = ([], SBlock [ ([], SIf (PBin (OEq, pVar x, PConst (z blk_cont_v, KInt)), SContinue, SSkip)); acc ]) in
+  [ guard; inc; brk; cnt; blk; acc ]
+
+(* Count nested unrolled copies (distinct from a no-op SLoop). *)
+let rec unroll_depth = function
+  | SBlock [ ([], _); ([ _ ], rest); ([ _ ], SSkip) ] -> 1 + unroll_depth rest
+  | SLoop _ -> 0
+  | _ -> -1
 
 let part_e_unroll () =
   for _ = 1 to rounds do
-    let body = rand_body () in
+    let x0 = ri 0 4 and lim = ri 6 14 and step = ri 1 3 in
+    let brk_v = ri 5 18 and cont_v = ri 1 12 and blk_cont_v = ri 1 12 in
+    let body = mk_loop_body lim step brk_v cont_v blk_cont_v in
     let tl = [ (z 1, KInt); (z 2, KUInt) ] in
-    let init = [ (z 1, z (ri 0 4)); (z 2, z 0) ] in
+    let init = [ (z 1, z x0); (z 2, z 0) ] in
     let loop = run tl [] 400 (SLoop body) init [ z 1; z 2 ] in
     List.iter (fun k ->
-        let u = run tl [] 400 (unroll k (z 90) (z 91) body) init [ z 1; z 2 ] in
-        emit "E unroll %d loop=%s unr=%s ok=%s" k (pobs loop) (pobs u) (b01 (u = loop && loop <> None)))
+        let us = unroll k (z 90) (z 91) body in
+        let u = run tl [] 400 us init [ z 1; z 2 ] in
+        let depth_ok = unroll_depth us = k in
+        emit "E unroll %d %d %d %d %d %d %d loop=%s unr=%s depth=%s ok=%s"
+          k x0 lim step brk_v cont_v blk_cont_v (pobs loop) (pobs u) (b01 depth_ok) (b01 (u = loop && loop <> None && depth_ok)))
       [ 0; 1; 2; 3; ri 4 9 ]
   done
 
@@ -360,9 +396,6 @@ let pitems items = String.concat ";" (List.map (fun ls -> if ls = [] then "-" el
 
 let rand_items () =
   let n = ri 1 5 in
-  let used = ref [] in
-  let dflt = ref false in
-  ignore used; ignore dflt;
   let rec mk i acc cases has_d =
     if i = n then List.rev acc
     else
@@ -453,11 +486,20 @@ let pcspec c =
   Printf.sprintf "%s|%s|%s|%s" (String.concat "+" (List.map patom c.creqs)) (passg c.cassigns)
     (String.concat "&" (List.map pb c.bhvs)) (b01 c.cd)
 
-let rand_assigns () = match ri 0 2 with 0 -> None | 1 -> Some [] | _ -> Some [ z (ri 1 2) ]
-let rand_cspec () = {
-  creqs = List.init (ri 0 1) (fun _ -> rand_atom ()); cassigns = rand_assigns (); cd = ri 0 1 = 0;
-  bhvs = List.init (ri 0 3) (fun _ -> { assumes = rand_atom (); reqs = List.init (ri 0 2) (fun _ -> rand_atom ());
-                                         special = ri 0 1 = 0; assigns = rand_assigns () }) }
+let rand_assigns () = match ri 0 3 with 0 -> None | 1 -> Some [] | 2 -> Some [ z (ri 1 2) ] | _ -> Some [ z 1; z 2 ]
+
+(* Generate both general non-cd contracts and genuinely complete/disjoint
+   two-behavior contracts (testing both branches of sf_fixed + intersect_assigns). *)
+let rand_cspec () =
+  if ri 0 1 = 0 then
+    let cut = ri (-8) 4 in
+    { creqs = List.init (ri 0 1) (fun _ -> rand_atom ()); cassigns = rand_assigns (); cd = true;
+      bhvs = [ { assumes = Lt cut; reqs = List.init (ri 0 1) (fun _ -> rand_atom ()); special = true; assigns = rand_assigns () };
+               { assumes = Ge cut; reqs = List.init (ri 0 1) (fun _ -> rand_atom ()); special = false; assigns = rand_assigns () } ] }
+  else
+    { creqs = List.init (ri 0 1) (fun _ -> rand_atom ()); cassigns = rand_assigns (); cd = false;
+      bhvs = List.init (ri 0 3) (fun _ -> { assumes = rand_atom (); reqs = List.init (ri 0 2) (fun _ -> rand_atom ());
+                                             special = ri 0 1 = 0; assigns = rand_assigns () }) }
 
 let xs = List.map z [ -25; -12; -10; -6; -3; -1; 0; 1; 2; 4; 7 ]
 let vec f = String.concat "" (List.map (fun x -> b01 (f x)) xs)
@@ -479,7 +521,8 @@ let part_e_collapse () =
   let ks = base_kinds @ [ KBits (false, z 8); KBits (true, z 8); KBits (false, z 1); KBits (true, z 32); KBits (false, z 16) ] in
   List.iter (fun lv -> List.iter (fun f -> emit "E collapse %s %s %s %s" (kname lv) (kname f) (b01 (collapse lv f)) (b01 (collapse_up lv f))) base_kinds) ks
 
-(* single return: bodies over x (var 4, int) returning constants or x *)
+(* single return: bodies over x (var 4, int) returning constants or x;
+   printed as an S-expression so diff_driver.py simulates them independently. *)
 let rand_ret_body () =
   let x = z 4 in
   let ret () = SReturn (Some (if ri 0 1 = 0 then PConst (z (pick [ -1; 0; 7; 255; 300; 70000; -129 ]), KInt) else pVar x)) in
@@ -499,14 +542,15 @@ let part_e_oneret () =
     let rk = pick base_kinds in
     let r = z 50 and lret = z 77 in
     let s = rand_ret_body () in
-    let init = [ (z 4, z (ri (-3) 5)) ] in
+    let x0 = ri (-3) 5 in
+    let init = [ (z 4, z x0) ] in
     let tl = [ (r, rk); (z 4, KInt) ] in
     let po = function
       | Some ((OReturn (Some v), _), _) -> "ret:" ^ zs v
       | Some ((o, _), _) -> (match o with ONormal -> "normal" | OBreak -> "break" | OContinue -> "continue" | OGoto _ -> "goto" | OReturn None -> "retnone" | OReturn (Some _) -> "?")
       | None -> "none" in
     let o = run tl [] 200 s init [] and t = run tl [] 400 (oneret r lret s) init [] in
-    emit "E oneret %s %s %s" (kname rk) (po o) (po t)
+    emit "E oneret | %s | %d | %s | %s | %s" (kname rk) x0 (ps_ret s) (po o) (po t)
   done
 
 let pdef = function GInit v -> "i" ^ zs v | GTentative -> "t" | GExtern -> "e"
@@ -535,6 +579,115 @@ let part_e_merge () =
   done
 
 (* ---------------------------------------------------------------------- *)
+(* Part A (direct comparison of C99 oracle records vs extracted OCaml)     *)
+(* ---------------------------------------------------------------------- *)
+
+let split c s = String.split_on_char c s |> List.filter (fun x -> x <> "")
+
+let range_cases lo hi =
+  let rec go v acc = if v > hi then List.rev acc else go (v + 1) (LCase (z v) :: acc) in
+  go lo []
+
+let sw_tables : (slabel list * int * bool) list array = [|
+  [ ([ LCase (z 1) ], 1, true); ([ LCase (z 2) ], 2, false); ([ LCase (z 3) ], 3, true); ([ LDefault ], 4, true) ];
+  [ ([ LCase (z 1) ], 1, true); ([ LDefault ], 9, false); ([ LCase (z 4) ], 4, true); ([ LCase (z 5) ], 5, false) ];
+  [ ([ LCase (z 1); LDefault ], 10, true); ([ LCase (z 2) ], 20, true) ];
+  [ ([ LDefault; LCase (z 1) ], 10, true); ([ LCase (z 2) ], 20, true) ];
+  [ (range_cases 0 3, 1, false); (range_cases 4 6 @ [ LCase (z (-1)) ], 2, true); ([ LDefault ], 7, true) ];
+  [ ([ LCase (z 0) ], 1, false); ([ LCase (z 1) ], 2, false); ([ LCase (z 2) ], 3, false); ([ LCase (z 7) ], 4, true) ];
+  [ ([ LCase (z 5) ], 5, true); ([ LCase (z 3); LDefault; LCase (z 4) ], 6, false); ([ LCase (z 6) ], 1, true) ];
+  [ ([ LDefault ], 1, true) ];
+  [ (LCase (z 2) :: range_cases 6 8, 3, true); ([ LCase (z (-2)) ], 4, false) ];
+  [ ([ LCase (z 8) ], 2, false); ([ LDefault ], 5, false); ([ LCase (z 0) ], 6, false); (range_cases 1 2, 7, true) ];
+|]
+
+let sw_eval_extracted tbl x =
+  let items = List.map (fun (labs, _, _) -> labs) tbl in
+  match api_dispatch items (z x) with
+  | None -> 1
+  | Some idx ->
+    let rec drop n l = if n <= 0 then l else match l with [] -> [] | _ :: r -> drop (n - 1) r in
+    let rec run_blk r = function
+      | [] -> r
+      | (_, delta, brk) :: rest ->
+        let r' = r * 3 + delta in
+        if brk then r' else run_blk r' rest in
+    run_blk 1 (drop idx tbl)
+
+let part_a_extracted () =
+  match Sys.getenv_opt "DIFF_A_ORACLE" with
+  | None -> ()
+  | Some path ->
+    let ic = open_in path in
+    let oc = open_out (try Sys.getenv "DIFF_A_OUT" with Not_found -> "a_extracted.txt") in
+    let total = ref 0 and agree = ref 0 and bad = ref [] in
+    let record ok line =
+      incr total;
+      if ok then incr agree
+      else if List.length !bad < 20 then bad := line :: !bad in
+    (try
+       while true do
+         let line = input_line ic in
+         match split ' ' line with
+         | [ "COND"; lk; t2; t3; cs; v2s; v3s; rs ] ->
+           let tl = [ (z 1, kparse lk); (z 2, kparse t2); (z 3, kparse t3); (z 4, KInt) ] in
+           let init = [ (z 2, BigZ.of_string v2s); (z 3, BigZ.of_string v3s); (z 4, BigZ.of_string cs) ] in
+           let r = RCond (pVar (z 4), RPure (pVar (z 2)), RPure (pVar (z 3))) in
+           let ok = match api_run tl [] 20 (api_lower tl (z 1) r) init [ z 1 ] with
+             | Some ((ONormal, [ v ]), _) -> BigZ.equal v (BigZ.of_string rs)
+             | _ -> false in
+           record ok line
+         | [ "BOOL"; tk; mode; vs; rs ] ->
+           let k = kparse tk and v = BigZ.of_string vs and r = BigZ.of_string rs in
+           let ok =
+             if mode = "call" then
+               let tl = [ (z 1, KBool) ] in
+               let rhs = RCall (z 7, [], k) in
+               (not (api_collapse KBool k)) &&
+               (match api_run tl [ v ] 20 (api_lower tl (z 1) rhs) [] [ z 1 ] with
+                | Some ((ONormal, [ got ]), _) -> BigZ.equal got r
+                | _ -> false)
+             else
+               BigZ.equal (api_conv KBool v) r in
+           record ok line
+         | [ "CASG"; ks; rks; ops; xs_; vs; rs ] ->
+           let k = kparse ks and rk = kparse rks and op = oparse ops in
+           let x0 = BigZ.of_string xs_ and v = BigZ.of_string vs and r = BigZ.of_string rs in
+           let tl = [ (z 1, k); (z 2, rk) ] and init = [ (z 1, x0); (z 2, v) ] in
+           let ok = match api_run tl [] 10 (api_lower_asgop op (z 1) (pVar (z 2))) init [ z 1 ] with
+             | Some ((ONormal, [ got ]), _) -> BigZ.equal got r
+             | _ -> false in
+           record ok line
+         | [ "INC"; ks; op; xs_; es; rs ] ->
+           let k = kparse ks and x0 = BigZ.of_string xs_ and e = BigZ.of_string es and r = BigZ.of_string rs in
+           let d = if op = "postinc" || op = "preinc" then z 1 else z (-1) in
+           let ok =
+             if op = "postinc" || op = "postdec" then
+               let rk = if not (ik_signed k) && BigZ.equal (ik_bits k) (z 64) then KULong else KLong in
+               let tl = [ (z 1, k); (z 2, rk) ] and init = [ (z 1, x0) ] in
+               match api_run tl [] 10 (api_lower_postinc tl (z 2) (z 1) d) init [ z 1; z 2 ] with
+               | Some ((ONormal, [ got_r; got_e ]), _) -> BigZ.equal got_r r && BigZ.equal got_e e
+               | _ -> false
+             else
+               match api_binop_eval OAdd k x0 KInt d with
+               | Some (nr, _) ->
+                 let nx = api_conv k nr in
+                 BigZ.equal nx r && BigZ.equal nx e
+               | None -> false in
+           record ok line
+         | [ "SW"; ts; xs_; rs ] ->
+           let got = sw_eval_extracted sw_tables.(int_of_string ts) (int_of_string xs_) in
+           record (got = int_of_string rs) line
+         | _ -> record false line
+       done
+     with End_of_file -> ());
+    close_in ic;
+    Printf.fprintf oc "TOTAL %d\nAGREE %d\n" !total !agree;
+    List.iter (fun l -> Printf.fprintf oc "BAD %s\n" l) (List.rev !bad);
+    close_out oc;
+    Printf.printf "[diff-A-extracted] %d/%d C99 oracle records agree with extracted OCaml\n" !agree !total
+
+(* ---------------------------------------------------------------------- *)
 (* Part D (model side)                                                     *)
 (* ---------------------------------------------------------------------- *)
 
@@ -542,8 +695,6 @@ let rec chain = function PCast (k, e) -> kname k :: chain e | _ -> []
 let branch_chains = function
   | SIf (_, SSet (_, _, e2), SSet (_, _, e3)) -> (String.concat "," (chain e2), String.concat "," (chain e3))
   | _ -> ("?", "?")
-
-let split c s = String.split_on_char c s |> List.filter (fun x -> x <> "")
 
 let parse_items s =
   List.map (fun it -> if it = "-" then [] else
@@ -583,8 +734,6 @@ let part_d () =
            let ks = List.init len (fun k -> k) in
            let rew = List.length (List.filter (fun k -> BigZ.equal (entry_up tr n k) (tr 0)) ks) in
            let verrew = List.length (List.filter (fun k -> BigZ.equal (entry tr n k) (tr 0)) ks) in
-           (* invariant obligations: count the iterations whose check the
-              upstream model skips (I = false everywhere) *)
            let skipped = List.length (List.filter (fun k -> inv_up (fun _ -> false) tr n (k + 1)) ks) in
            let vskipped = List.length (List.filter (fun k -> inv (fun _ -> false) tr n (k + 1)) ks) in
            w "DD %s rew=%d res=%d verrew=%d invskip=%d vinvskip=%d" id rew (len - rew) verrew skipped vskipped
@@ -597,7 +746,6 @@ let part_d () =
            let ti = int_of_string t and xz = BigZ.of_string x in
            w "DF %s %s %s sep=%s merged=%s" id t x (pzo (resolve_sep p ti xz)) (pzo (lookup (merge p) (rename_ref p ti xz)))
          | "DE" :: id :: spec :: _ ->
-           (* spec: dreq,dasg,nreq,nasg,oasg,cd *)
            (match split ',' spec with
             | [ dreq; dasg; nreq; nasg; oasg; cd ] ->
               let asg = function "none" -> None | "nothing" -> Some [] | _ -> Some [ z 1 ] in
@@ -630,8 +778,10 @@ let () =
   part_e_collapse ();
   part_e_oneret ();
   part_e_merge ();
-  part_d ();
+  (* Emit Part E op_calls BEFORE Part D and Part A so counts are purely Part E. *)
   let names = List.sort compare (Hashtbl.fold (fun k _ acc -> k :: acc) counts []) in
   List.iter (fun k -> emit "OPS %s %d" k (Hashtbl.find counts k)) names;
   close_out out_e;
+  part_d ();
+  part_a_extracted ();
   Printf.printf "[diff-E] %d operations exercised\n" (List.length names)

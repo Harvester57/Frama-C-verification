@@ -8,8 +8,8 @@
  "seed": 42,
  "jobs": 8,
  "extracted_sha256": {
-  "extracted/cil_transform_core_rocq.ml": "bba56bdf5c3096c733ebc3cb15c75918af253175826e08f8e81e54c396c5c417",
-  "extracted/cil_transform_core_rocq.mli": "96374dff3cd2c727b0a48df813bb5299b2f3e3d85594c04180e36785138add6b"
+  "extracted/cil_transform_core_rocq.ml": "6865975e331f2a035397d8374d31f82a691c5c4a00f4099abd2f6605c39688ec",
+  "extracted/cil_transform_core_rocq.mli": "4c6e60b32bb9036035b3ca9439865fd1d8f94a9448d1d5eef405f6e2f06de473"
  },
  "status": "passed",
  "parts_passed": 5,
@@ -37,7 +37,10 @@
     "SW": 130
    },
    "python_truth_agrees": 59674,
-   "python_truth_mismatches": []
+   "python_truth_mismatches": [],
+   "extracted_records": 59674,
+   "extracted_agrees": 59674,
+   "extracted_mismatches": []
   },
   "B": {
    "part": "B_live_reproducers",
@@ -99,6 +102,8 @@
    "runs": 420,
    "four_way_agree": 390,
    "skipped": 30,
+   "combined_with_inline": 30,
+   "combined_without_inline": 30,
    "native_gcc_clang_O2_agree_ubsan_clean": 60,
    "live_mismatch_explained_by_confirmed_defect": [],
    "unexplained": [],
@@ -113,11 +118,13 @@
    "probes": {
     "present": true,
     "corpus": "diff/probes/",
-    "corpus_sha256": "e32fdaa7323d79cc573b6dec5dcf9cfac406041d58fcf425f8d6821ee1f9d1d7",
-    "programs": 128,
-    "runs": 174,
-    "agree": 164,
-    "comparison": "native gcc -O0 / clang -O0 vs frama-c <opts> -print -ocode recompiled with gcc / clang (-fcommon for mf_*; printed code linked with diff/probe_shim.c)",
+    "corpus_sha256": "b6dc2ef7c20f19b41086c5d0c77419abb065f55d424b116ecbf499eeb65fd846",
+    "programs": 129,
+    "runs": 175,
+    "agree": 165,
+    "native_o2_agree": 175,
+    "native_ubsan_clean": 175,
+    "comparison": "native gcc -O0 / -O2 / UBSan / clang -O0 vs frama-c <opts> -print -ocode recompiled with gcc / clang (-fcommon for mf_*; printed code linked with diff/probe_shim.c)",
     "families": {
      "f1": {
       "description": "short-circuit / elvis",
@@ -184,9 +191,9 @@
      },
      "f8": {
       "description": "inline (-inline-calls)",
-      "programs": 16,
-      "runs": 16,
-      "agree": 14,
+      "programs": 17,
+      "runs": 17,
+      "agree": 15,
       "excluded": 2,
       "attributed": 0,
       "unexplained": 0
@@ -201,7 +208,7 @@
       "unexplained": 0
      },
      "f11": {
-      "description": "floating-point constants and conversions (integer-valued output)",
+      "description": "floating-point constants and conversions",
       "programs": 5,
       "runs": 5,
       "agree": 5,
@@ -231,7 +238,7 @@
     "missing_families": [],
     "exclusions": {
      "framac_unsupported_multidim_vla": "frama-c aborts (unimplemented feature, exit 3) on a VLA in a non-first dimension; no printed program exists to compare",
-     "framac_rejects_side_effect_vla_size": "frama-c rejects (user error) a VLA size or sizeof operand with side effects; parse rejected by design, no printed program",
+     "framac_rejects_side_effect_vla_size": "frama-c rejects (user error) a non-first-dim VLA size or sizeof(VLA) operand with side effects (note: 1D declaration side-effect f4_vla_size_expr_side1d.c passes); parse rejected by design",
      "framac_rejects_vla_typedef": "frama-c rejects (user error) a block-level VLA typedef; parse rejected by design",
      "printed_va_list_not_recompilable": "the printed program uses the Frama-C variadic translation (ap = __va_params), which is meant for the Frama-C libc and is not valid gcc / clang input; not a value mismatch",
      "framac_rejects_multiple_external_definitions": "a tentative definition in one TU and an initialized one in another are two external definitions (C99 6.9p5, undefined); frama-c links strictly and rejects, gcc -fcommon accepts"
@@ -253,61 +260,71 @@
       "probe": "f4_vla_2d",
       "variant": 1,
       "status": "framac_failed",
-      "exclusion": "framac_unsupported_multidim_vla"
+      "exclusion": "framac_unsupported_multidim_vla",
+      "detail": "g probes/f4_vla_2d.c (with preprocessing)\n[kernel] probes/f4_vla_2d.c:5: Frama-C aborted: unimplemented feature.\n  You may send a feature request at https://git.frama-c.com/pub/frama-c/issues with:\n  '[Frama-C] For multi-dimensional arrays, variable length is only supported on the first dimension'.\n"
      },
      {
       "probe": "f4_vla_ptr_type",
       "variant": 1,
       "status": "framac_failed",
-      "exclusion": "framac_unsupported_multidim_vla"
+      "exclusion": "framac_unsupported_multidim_vla",
+      "detail": "vla_ptr_type.c (with preprocessing)\n[kernel] probes/f4_vla_ptr_type.c:4: Frama-C aborted: unimplemented feature.\n  You may send a feature request at https://git.frama-c.com/pub/frama-c/issues with:\n  '[Frama-C] For multi-dimensional arrays, variable length is only supported on the first dimension'.\n"
      },
      {
       "probe": "f4_vla_size_expr_side",
       "variant": 1,
       "status": "framac_failed",
-      "exclusion": "framac_rejects_side_effect_vla_size"
+      "exclusion": "framac_rejects_side_effect_vla_size",
+      "detail": "pr_side.c:6: User Error: \n  Call to f in constant.\n  4     int main(void){\n  5       int a[f(3)];\n  6       int b[f(2)][f(4)];\n                      ^^^^\n  7       size_t s = sizeof(a) + sizeof(b) + sizeof b[0];\n  8       printf(\"%d %d\\n\", (int)s, cnt);\n[kernel] Frama-C aborted: invalid user input.\n"
      },
      {
       "probe": "f4_vla_sizeof_side",
       "variant": 1,
       "status": "framac_failed",
-      "exclusion": "framac_unsupported_multidim_vla"
+      "exclusion": "framac_unsupported_multidim_vla",
+      "detail": "zeof_side.c (with preprocessing)\n[kernel] probes/f4_vla_sizeof_side.c:4: Frama-C aborted: unimplemented feature.\n  You may send a feature request at https://git.frama-c.com/pub/frama-c/issues with:\n  '[Frama-C] For multi-dimensional arrays, variable length is only supported on the first dimension'.\n"
      },
      {
       "probe": "f4_vla_sizeof_side1d",
       "variant": 1,
       "status": "framac_failed",
-      "exclusion": "framac_rejects_side_effect_vla_size"
+      "exclusion": "framac_rejects_side_effect_vla_size",
+      "detail": "de-effects are not yet supported here.\n[kernel] probes/f4_vla_sizeof_side1d.c:9: Dropping side-effect in sizeof.\n[kernel] User Error: stopping on file \"probes/f4_vla_sizeof_side1d.c\" that has errors. Add\n  '-kernel-msg-key pp' for preprocessing command.\n[kernel] Frama-C aborted: invalid user input.\n"
      },
      {
       "probe": "f4_vla_sizeof_vla_expr",
       "variant": 1,
       "status": "framac_failed",
-      "exclusion": "framac_unsupported_multidim_vla"
+      "exclusion": "framac_unsupported_multidim_vla",
+      "detail": "_expr.c (with preprocessing)\n[kernel] probes/f4_vla_sizeof_vla_expr.c:7: Frama-C aborted: unimplemented feature.\n  You may send a feature request at https://git.frama-c.com/pub/frama-c/issues with:\n  '[Frama-C] For multi-dimensional arrays, variable length is only supported on the first dimension'.\n"
      },
      {
       "probe": "f4_vla_typedef",
       "variant": 1,
       "status": "framac_failed",
-      "exclusion": "framac_rejects_vla_typedef"
+      "exclusion": "framac_rejects_vla_typedef",
+      "detail": "error messages.\n[kernel] probes/f4_vla_typedef.c:4: User Error: \n  A type definition cannot be a variable-length array\n[kernel] User Error: stopping on file \"probes/f4_vla_typedef.c\" that has errors. Add\n  '-kernel-msg-key pp' for preprocessing command.\n[kernel] Frama-C aborted: invalid user input.\n"
      },
      {
       "probe": "f8_inl_variadic",
       "variant": 1,
       "status": "build_failed",
-      "exclusion": "printed_va_list_not_recompilable"
+      "exclusion": "printed_va_list_not_recompilable",
+      "detail": "nl_variadic/v1/printed.c:78:11: error: cannot convert to a pointer type\n   78 |           tmp_17 = *((int *)*ap_14);\n      |           ^~~~~~\n/tmp/work/build/probes/f8_inl_variadic/v1/printed.c:79:17: error: lvalue required as increment operand\n   79 |           ap_14 ++;\n      |                 ^~\n"
      },
      {
       "probe": "f8_noinl_variadic",
       "variant": 1,
       "status": "build_failed",
-      "exclusion": "printed_va_list_not_recompilable"
+      "exclusion": "printed_va_list_not_recompilable",
+      "detail": "\n/tmp/work/build/probes/f8_noinl_variadic/v1/printed.c:14:7: error: cannot convert to a pointer type\n   14 |       tmp = *((int *)*ap);\n      |       ^~~\n/tmp/work/build/probes/f8_noinl_variadic/v1/printed.c:15:10: error: lvalue required as increment operand\n   15 |       ap ++;\n      |          ^~\n"
      },
      {
       "probe": "mf_tentative",
       "variant": 1,
       "status": "framac_failed",
-      "exclusion": "framac_rejects_multiple_external_definitions"
+      "exclusion": "framac_rejects_multiple_external_definitions",
+      "detail": "sing probes/mf_tentative/b.c (with preprocessing)\n[kernel] probes/mf_tentative/b.c:1: User Error: \n  global var x at probes/mf_tentative/b.c:1 has different initializer than probes/mf_tentative/a.c:2\n[kernel] User Error: error encountered during linking\n[kernel] Frama-C aborted: invalid user input.\n"
      }
     ],
     "unexplained": [],
@@ -360,7 +377,7 @@
      "contracts": 216,
      "semantic_eq_upstream": 216,
      "structural_eq_upstream": 216,
-     "verified_differs": 90
+     "verified_differs": 66
     },
     "f_multi_tu_link": {
      "programs": 60,
@@ -378,7 +395,7 @@
    "part": "E_extracted_differential",
    "status": "passed",
    "passed": true,
-   "checks": 19083,
+   "checks": 19085,
    "failed_checks": 0,
    "failures": [],
    "record_families": {
@@ -451,8 +468,8 @@
      "agree": 800
     },
     "tmp": {
-     "records": 13,
-     "agree": 13
+     "records": 15,
+     "agree": 15
     },
     "uac": {
      "records": 144,
@@ -466,50 +483,51 @@
    "ops_declared": 42,
    "ops_exercised": 42,
    "op_calls": {
-    "api_asg_src": 5696,
+    "api_asg_src": 1600,
     "api_asgop_src": 400,
     "api_binop_eval": 1600,
-    "api_collapse": 330,
-    "api_collapse_upstream": 330,
+    "api_collapse": 126,
+    "api_collapse_upstream": 126,
     "api_conv": 1600,
     "api_copy_name": 400,
     "api_copy_name_upstream": 400,
-    "api_dispatch": 7840,
-    "api_dispatch_upstream": 7840,
-    "api_entry": 427,
-    "api_entry_upstream": 427,
+    "api_dispatch": 6400,
+    "api_dispatch_upstream": 6400,
+    "api_entry": 400,
+    "api_entry_upstream": 400,
     "api_eval_pred": 2400,
     "api_inline_pred": 800,
     "api_inline_pred_upstream": 800,
     "api_inline_requires": 400,
     "api_inline_requires_upstream": 400,
-    "api_inv_obligations": 427,
-    "api_inv_obligations_upstream": 427,
+    "api_inv_obligations": 400,
+    "api_inv_obligations_upstream": 400,
     "api_keep_closure": 400,
     "api_labelled": 1200,
-    "api_lookup": 2712,
-    "api_lower": 5696,
+    "api_lookup": 2466,
+    "api_lower": 1600,
     "api_lower_asgop": 400,
     "api_lower_postinc": 400,
-    "api_lower_upstream": 5696,
-    "api_merge": 658,
+    "api_lower_upstream": 1600,
+    "api_merge": 400,
     "api_oneret": 400,
     "api_postinc_src": 400,
-    "api_rename_ref": 2712,
-    "api_resolve_sep": 2712,
+    "api_rename_ref": 2466,
+    "api_resolve_sep": 2466,
     "api_retarget": 400,
     "api_retarget_upstream": 400,
-    "api_run": 15392,
-    "api_sf": 1016,
-    "api_sf_allowed": 56256,
+    "api_run": 7200,
+    "api_sf": 800,
+    "api_sf_allowed": 52800,
     "api_sf_no_special": 8800,
-    "api_sf_pre": 29856,
-    "api_sf_upstream": 1016,
-    "api_tmp": 30013,
+    "api_sf_pre": 26400,
+    "api_sf_upstream": 800,
+    "api_tmp": 15,
     "api_uac": 144,
     "api_unroll": 2000
    },
-   "sf_upstream_writesany_cases": 30,
+   "sf_upstream_writesany_cases": 77,
+   "tmp_injective": true,
    "mutants": [
     {
      "mutant": "low_cond_drops_tresult",
@@ -517,7 +535,7 @@
      "failed_records": 2,
      "caught": true,
      "first_failure": [
-      "E asg | 1:long,2:bfs32,3:char,4:bfu32 | 1:-9223372036854775808,2:-806319173,3:1,4:1 | [] | (cond (v 2) (cond (v 3) (pure (v 2)) (pure (v 4))) (pure (v 2))) | src=[3488648123]:0 ver=normal:[-806319173]:0 up=normal:[-806319173]:0 ok=0  (py [3488648123]:0)"
+      "E asg | 1:long,2:bfs32,3:char,4:bfu32 | 1:-9223372036854775808,2:-806319173,3:1,4:1 | [] | (cond (v 2) (cond (v 3) (pure (v 2)) (pure (v 4))) (pure (v 2))) | src=[3488648123]:0 ver=normal:[-806319173]:0 up=normal:[-806319173]:0 ok=0  (py [3488648123]:0 up normal:[-806319173]:0)"
      ]
     },
     {
@@ -526,25 +544,25 @@
      "failed_records": 7,
      "caught": true,
      "first_failure": [
-      "E asg | 1:bool,2:ushort,3:ulong,4:char | 1:0,2:64798,3:0,4:-128 | [141] | (call 3 uchar [(b sub (c -1 short) (c 0 bool))]) | src=[1]:1 ver=normal:[141]:1 up=normal:[141]:1 ok=0  (py [1]:1)"
+      "E asg | 1:bool,2:ushort,3:ulong,4:char | 1:0,2:64798,3:0,4:-128 | [141] | (call 3 uchar [(b sub (c -1 short) (c 0 bool))]) | src=[1]:1 ver=normal:[141]:1 up=normal:[141]:1 ok=0  (py [1]:1 up normal:[141]:1)"
      ]
     },
     {
      "mutant": "dispatch_sorts_head_default",
      "built": true,
-     "failed_records": 229,
+     "failed_records": 237,
      "caught": true,
      "first_failure": [
-      "E dispatch c5,d;c4;-;-;c3,u8 3 0 0"
+      "E dispatch c1,d,c2;-;u1;-;c3,u2 3 0 0"
      ]
     },
     {
      "mutant": "entry_uses_residual_state",
      "built": true,
-     "failed_records": 332,
+     "failed_records": 207,
      "caught": true,
      "first_failure": [
-      "E entry 0 1 2 3 2 2"
+      "E entry 2 1 3 3 5 5"
      ]
     },
     {
@@ -559,43 +577,43 @@
     {
      "mutant": "rebind_keeps_pre",
      "built": true,
-     "failed_records": 557,
+     "failed_records": 555,
      "caught": true,
      "first_failure": [
-      "E inline 5 (not (le (add (add (c 9) (at 3 pre)) (at 1 here)) (add (at 1 pre) (add (at 1 lab2) (at 3 here))))) => (not (le (add (add (c 9) (at 3 pre)) (at 1 here)) (add (at 1 pre) (add (at 1 lab2) (at 3 here))))) => (not (le (add (add (c 9) (at 3 pre)) (at 1 here)) (add (at 1 pre) (add (at 1 lab2) (a"
+      "E inline 5 (le (add (add (at 1 pre) (at 3 here)) (at 2 pre)) (add (add (c 5) (c 16)) (add (c 13) (c 4)))) => (le (add (add (at 1 pre) (at 3 here)) (at 2 pre)) (add (add (c 5) (c 16)) (add (c 13) (c 4)))) => (le (add (add (at 1 pre) (at 3 here)) (at 2 pre)) (add (add (c 5) (c 16)) (add (c 13) (c 4)))"
      ]
     },
     {
      "mutant": "sf_fixed_drops_negation",
      "built": true,
-     "failed_records": 354,
+     "failed_records": 214,
      "caught": true,
      "first_failure": [
-      "E sf ge-9|{}|gt0/ge-5/1/{1}&ge5/lt-6+ge-8/1/any|1 pre=00011111110,00011111111,00011110000 ns=11111110000 al1=00000000000,00000000000,00000000000 al2=00000000000,00000000000,00000000000 shape=1,{},0,1;3,{},0,1"
+      "E sf |{}|gt-1//1/{}&lt5//1/any|0 pre=11111111111,11111111111,00000000000 ns=00000000000 al1=00000000000,00000000000,00000000000 al2=00000000000,00000000000,00000000000 shape=0,{},0,0;2,{},0,0"
      ]
     },
     {
      "mutant": "unroll_continue_to_break",
      "built": true,
-     "failed_records": 610,
+     "failed_records": 499,
      "caught": true,
      "first_failure": [
-      "E unroll 1 loop=normal:[12,0]:0 unr=normal:[6,0]:0 ok=0"
+      "E unroll 1 0 10 3 9 7 3 loop=normal:[9,24]:0 unr=normal:[3,0]:0 depth=1 ok=0  (py normal:[9,24]:0)"
      ]
     },
     {
      "mutant": "retarget_keeps_goto",
      "built": true,
-     "failed_records": 306,
+     "failed_records": 300,
      "caught": true,
      "first_failure": [
-      "E retarget 1:[];2:[];3:[]|[3] 3 6 [3,3] => 6:[];1:[];2:[];3:[]|[3,3,3] => 6:[];1:[];2:[];3:[]|[3,3,3] labelled 0 0 0"
+      "E retarget 2:[];4:[]|[2,1] 4 6 [4] => 6:[];2:[];4:[]|[2,1,4] => 6:[];2:[];4:[]|[2,1,4] labelled 0 0 0"
      ]
     },
     {
      "mutant": "wrap_s_boundary",
      "built": true,
-     "failed_records": 171,
+     "failed_records": 174,
      "caught": true,
      "first_failure": [
       "E conv char -128 128"
@@ -604,14 +622,86 @@
     {
      "mutant": "copy_name_no_fresh",
      "built": true,
-     "failed_records": 25,
+     "failed_records": 18,
      "caught": true,
      "first_failure": [
-      "E copy_name 1:-,2:5,1:2 1 2 1:2 1:2"
+      "E copy_name 3:0,2:3 2 3 2:3 2:3"
+     ]
+    },
+    {
+     "mutant": "inv_uses_upstream",
+     "built": true,
+     "failed_records": 90,
+     "caught": true,
+     "first_failure": [
+      "E inv -5 4 4 3 3 1 1"
+     ]
+    },
+    {
+     "mutant": "sf_intersect_replaces",
+     "built": true,
+     "failed_records": 85,
+     "caught": true,
+     "first_failure": [
+      "E sf |{}|lt3//1/{2}&ge3/lt-5/0/{1}|1 pre=11111111100,00000000000,00000000000 ns=00000000011 al1=00000000000,11111111111,11111111111 al2=00000000000,00000000000,00000000000 shape=2,{1},0,1;2,{1},0,1"
+     ]
+    },
+    {
+     "mutant": "low_asgop_skips_op",
+     "built": true,
+     "failed_records": 211,
+     "caught": true,
+     "first_failure": [
+      "E asgop | 1:bfs5,2:bfu33,3:bfu63,4:bfu1 | 1:-16,2:1,3:0,4:1 | add (b add (c 45 uchar) (c 0 int)) | src=[-3] ok=0  (py [-3])"
+     ]
+    },
+    {
+     "mutant": "low_postinc_skips_tmp",
+     "built": true,
+     "failed_records": 357,
+     "caught": true,
+     "first_failure": [
+      "E postinc | 1:short,2:bfs15,3:bfs7,4:short | 1:0,2:10117,3:-54,4:32767 | 1 | src=[1,0] ok=0  (py [1,0])"
+     ]
+    },
+    {
+     "mutant": "inline_req_drops_annot",
+     "built": true,
+     "failed_records": 296,
+     "caught": true,
+     "first_failure": [
+      "E inline_req 5 [(and (le (add (add (at 1 pre) (at 2 here)) (add (at 1 here) (at 2 lab3))) (add (at 3 pre) (add (c 7) (c 5)))) T) ; (le (add (c 6) (c -5)) (add (add (at 1 lab2) (at 2 pre)) (add (c 9) (c 9)))) ; T] => [] => []"
+     ]
+    },
+    {
+     "mutant": "oneret_skips_assign",
+     "built": true,
+     "failed_records": 349,
+     "caught": true,
+     "first_failure": [
+      "E oneret | long | 3 | (blk (loop (if ge 4 6 (retc 7) (skip)) (inc 4 1) (blk (retv 4) (inc 4 1) (retv 4))) (retv 4)) | ret:4 | ret:0  (py ret:4)"
+     ]
+    },
+    {
+     "mutant": "merge_tent_overrides_init",
+     "built": true,
+     "failed_records": 32,
+     "caught": true,
+     "first_failure": [
+      "E merge 2xt,1xi6|2xe,2xi2| => 0.1=6/6 0.2=2/0 0.3=none/none 1.1=6/6 1.2=2/0 1.3=none/none 2.1=6/6 2.2=2/0 2.3=none/none"
+     ]
+    },
+    {
+     "mutant": "rmtmps_skips_step",
+     "built": true,
+     "failed_records": 174,
+     "caught": true,
+     "first_failure": [
+      "E keep 1:[];2:[4];3:[6];4:[2,5];5:[3,3];6:[2] [3] none"
      ]
     }
    ],
-   "mutants_caught": 11
+   "mutants_caught": 19
   }
  },
  "live_defects": [
@@ -730,7 +820,7 @@
        "holds": true
       },
       {
-       "check": "frama-c terminated",
+       "check": "frama-c exit 0",
        "holds": true
       }
      ],
@@ -806,7 +896,7 @@
        "holds": true
       },
       {
-       "check": "frama-c terminated",
+       "check": "frama-c exit 0",
        "holds": true
       }
      ],
@@ -882,7 +972,7 @@
        "holds": true
       },
       {
-       "check": "frama-c terminated",
+       "check": "frama-c exit 0",
        "holds": true
       }
      ],
@@ -958,7 +1048,7 @@
        "holds": true
       },
       {
-       "check": "frama-c terminated",
+       "check": "frama-c exit 0",
        "holds": true
       }
      ],
@@ -1133,7 +1223,7 @@
        "holds": true
       },
       {
-       "check": "frama-c terminated",
+       "check": "frama-c exit 0",
        "holds": true
       }
      ],
@@ -1214,7 +1304,7 @@
        "holds": true
       },
       {
-       "check": "frama-c terminated",
+       "check": "frama-c exit 0",
        "holds": true
       }
      ],
@@ -1290,7 +1380,7 @@
        "holds": true
       },
       {
-       "check": "frama-c terminated",
+       "check": "frama-c exit 0",
        "holds": true
       }
      ],
@@ -1358,7 +1448,7 @@
      ],
      "framac_rc": 0,
      "key_lines": [
-      "[wp] [Unknown] typed_main_terminates (Qed 1.00ms) (Alt-Ergo)",
+      "[wp] [Unknown] typed_main_terminates (Qed 0.89ms) (Alt-Ergo)",
       "[wp] Proved goals:    7 / 8",
       "[  Valid  ] Assertion 'entry' (\"bug_ulevel_residual_loopentry.c\", line 10)",
       "[  Valid  ] Assertion 'entry' (\"bug_ulevel_residual_loopentry.c\", line 10)",
@@ -1378,7 +1468,7 @@
        "holds": true
       },
       {
-       "check": "frama-c terminated",
+       "check": "frama-c exit 0",
        "holds": true
       }
      ],
@@ -1421,7 +1511,7 @@
        "holds": true
       },
       {
-       "check": "frama-c terminated",
+       "check": "frama-c exit 0",
        "holds": true
       }
      ],
@@ -1492,7 +1582,7 @@
        "holds": true
       },
       {
-       "check": "frama-c terminated",
+       "check": "frama-c exit 0",
        "holds": true
       }
      ],
@@ -1520,7 +1610,7 @@
        "holds": true
       },
       {
-       "check": "frama-c terminated",
+       "check": "frama-c exit 0",
        "holds": true
       }
      ],
@@ -1599,7 +1689,7 @@
        "holds": true
       },
       {
-       "check": "frama-c terminated",
+       "check": "frama-c exit 0",
        "holds": true
       }
      ],
@@ -1633,7 +1723,7 @@
        "holds": true
       },
       {
-       "check": "frama-c terminated",
+       "check": "frama-c exit 0",
        "holds": true
       }
      ],
@@ -1675,7 +1765,7 @@
      "-warn-special-float none -wp -wp-cache none -wp-timeout 10 -wp-par 1"
     ]
    },
-   "observed": "default -warn-special-float: WP proves f (6 / 6) although f writes g for x < 0 under assigns \\nothing",
+   "observed": "default -warn-special-float: WP proves f (6 / 6) although f writes g for x >= 0 under default assigns \\nothing",
    "expected": "the assigns \\nothing of the default behavior is not provable",
    "bug_runs": [
     {
@@ -1709,7 +1799,7 @@
        "holds": true
       },
       {
-       "check": "frama-c terminated",
+       "check": "frama-c exit 0",
        "holds": true
       }
      ],
@@ -1733,8 +1823,8 @@
      ],
      "framac_rc": 0,
      "key_lines": [
-      "[wp] [Unknown] typed_f_assigns (Qed 0.53ms) (Alt-Ergo)",
-      "[wp] [Timeout] typed_f_nan_ensures (Qed 0.78ms) (Alt-Ergo)",
+      "[wp] [Unknown] typed_f_assigns (Qed 0.59ms) (Alt-Ergo)",
+      "[wp] [Timeout] typed_f_nan_ensures (Qed 0.76ms) (Alt-Ergo)",
       "[wp] [Timeout] typed_f_nan_assigns (Alt-Ergo)",
       "[wp] Proved goals:    8 / 11",
       "[    -    ] Assigns nothing",
@@ -1755,7 +1845,7 @@
        "holds": true
       },
       {
-       "check": "frama-c terminated",
+       "check": "frama-c exit 0",
        "holds": true
       }
      ],
@@ -1825,7 +1915,7 @@
        "holds": true
       },
       {
-       "check": "frama-c terminated",
+       "check": "frama-c exit 0",
        "holds": true
       }
      ],
@@ -1853,7 +1943,7 @@
        "holds": true
       },
       {
-       "check": "frama-c terminated",
+       "check": "frama-c exit 0",
        "holds": true
       }
      ],
@@ -2206,7 +2296,7 @@
        "holds": true
       },
       {
-       "check": "frama-c terminated",
+       "check": "frama-c exit 0",
        "holds": true
       }
      ],
@@ -2228,6 +2318,7 @@
      ],
      "framac_rc": 0,
      "key_lines": [
+      "Statement specifications not yet supported (skipped).",
       "[wp] Proved goals:    6 / 6"
      ],
      "proved_goals": [
@@ -2240,7 +2331,7 @@
        "holds": true
       },
       {
-       "check": "frama-c terminated",
+       "check": "frama-c exit 0",
        "holds": true
       }
      ],
@@ -2269,7 +2360,7 @@
        "holds": true
       },
       {
-       "check": "frama-c terminated",
+       "check": "frama-c exit 0",
        "holds": true
       }
      ],
@@ -2300,7 +2391,7 @@
      ],
      "checks": [
       {
-       "check": "present typed_main_call_dv_requires",
+       "check": "present \\[Unknown\\]\\s+typed_main_call_dv_requires",
        "holds": true
       },
       {
@@ -2308,7 +2399,7 @@
        "holds": true
       },
       {
-       "check": "frama-c terminated",
+       "check": "frama-c exit 0",
        "holds": true
       }
      ],
@@ -2341,7 +2432,7 @@
   "seeded_runs": 420,
   "seeded_unexplained": 0,
   "structural_unexplained": 0,
-  "extracted_checks": 19083,
-  "mutants_caught": 11
+  "extracted_checks": 19085,
+  "mutants_caught": 19
  }
 }

@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 8.24,
+  "build_time_seconds": 12.264,
   "cil_transform_build_warning_count": 1,
   "admitted_count": 0,
   "section_scoped_declarations": 24,
@@ -33,16 +33,16 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/cil_transform_core_rocq.ml": "bba56bdf5c3096c733ebc3cb15c75918af253175826e08f8e81e54c396c5c417",
-    "extracted/cil_transform_core_rocq.mli": "96374dff3cd2c727b0a48df813bb5299b2f3e3d85594c04180e36785138add6b"
+    "extracted/cil_transform_core_rocq.ml": "6865975e331f2a035397d8374d31f82a691c5c4a00f4099abd2f6605c39688ec",
+    "extracted/cil_transform_core_rocq.mli": "4c6e60b32bb9036035b3ca9439865fd1d8f94a9448d1d5eef405f6e2f06de473"
   },
   "exported_operations_count": 42,
   "verified_operations_count": 32,
   "upstream_operations_count": 10,
-  "assumptions_checked": 56,
-  "closed_under_global_context_count": 50,
-  "stdlib_reals_only_count": 3,
-  "stdlib_reals_and_compcert_count": 3,
+  "assumptions_checked": 72,
+  "closed_under_global_context_count": 62,
+  "stdlib_reals_only_count": 6,
+  "stdlib_reals_and_compcert_count": 4,
   "allowed_stdlib_reals_axioms": [
     "ClassicalDedekindReals.sig_forall_dec",
     "ClassicalDedekindReals.sig_not_dec",
@@ -73,7 +73,7 @@
   },
   "assumption_class_counts_by_file": {
     "CtLower.v": {
-      "closed": 5,
+      "closed": 8,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -83,7 +83,7 @@
       "reals_compcert": 0
     },
     "CtUnrollAnnot.v": {
-      "closed": 4,
+      "closed": 5,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -93,7 +93,7 @@
       "reals_compcert": 0
     },
     "CtInline.v": {
-      "closed": 4,
+      "closed": 5,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -103,12 +103,17 @@
       "reals_compcert": 0
     },
     "CtOneret.v": {
-      "closed": 1,
+      "closed": 2,
       "reals": 0,
       "reals_compcert": 0
     },
     "CtMerge.v": {
-      "closed": 3,
+      "closed": 4,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "CtApi.v": {
+      "closed": 5,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -129,8 +134,8 @@
     },
     "CilTransformCompCertBridge.v": {
       "closed": 0,
-      "reals": 3,
-      "reals_compcert": 3
+      "reals": 6,
+      "reals_compcert": 4
     }
   },
   "closed_under_global_context_theorems": [
@@ -139,7 +144,11 @@
     "CtLower.asg_sound",
     "CtLower.asgop_sound",
     "CtLower.postinc_sound",
+    "CtLower.asgop_idx_sound",
+    "CtLower.lower_for_sound",
+    "CtLower.lower_dowhile_sound",
     "CtUnroll.unroll_sound",
+    "CtUnrollAnnot.unroll_annot_loopentry_sound",
     "CtUnrollAnnot.loopentry_sound",
     "CtUnrollAnnot.invariant_sound",
     "CtUnrollAnnot.copy_name_fresh",
@@ -149,11 +158,19 @@
     "CtInline.inline_requires_sound",
     "CtInline.inline_static_shared",
     "CtInline.inline_locals_fresh",
+    "CtInline.inline_copyin_sound",
     "CtSpecialFloat.sf_fixed_sound",
     "CtOneret.oneret_sound",
+    "CtOneret.oneret_void_sound",
     "CtMerge.merge_sound",
     "CtMerge.merge_statics_isolated",
     "CtMerge.rmtmps_sound",
+    "CtMerge.rmtmps_converges",
+    "CtApi.api_tmp_inj",
+    "CtApi.tenv_of_api_tmp",
+    "CtApi.api_lower_sound",
+    "CtApi.api_lower_postinc_sound",
+    "CtApi.api_labelled_spec",
     "NegativeWitnesses.fixed_cond_assign_tresult_satisfies_spec",
     "NegativeWitnesses.refute_buggy_cond_assign_tresult",
     "NegativeWitnesses.companion_cond_assign_tresult_values",
@@ -186,6 +203,9 @@
     "CtClone.filter_sound"
   ],
   "stdlib_reals_only_theorems": [
+    "CilTransformCompCertBridge.bridge_conv_sem_cast_32",
+    "CilTransformCompCertBridge.bridge_conv_sem_cast_32_64",
+    "CilTransformCompCertBridge.bridge_cond_tresult_cast_general",
     "CilTransformCompCertBridge.bridge_cond_tresult_cast",
     "CilTransformCompCertBridge.bridge_bool_cast_conv",
     "CilTransformCompCertBridge.bridge_bool_store_2"
@@ -193,72 +213,73 @@
   "stdlib_reals_and_compcert_theorems": [
     "CilTransformCompCertBridge.bridge_and_short_circuit",
     "CilTransformCompCertBridge.bridge_and_right",
-    "CilTransformCompCertBridge.bridge_unroll_once"
+    "CilTransformCompCertBridge.bridge_and_lowered_ctlower",
+    "CilTransformCompCertBridge.bridge_unroll_while"
   ],
-  "theorem_count": 56,
-  "lemma_count": 105,
-  "total_proved_statements": 161,
+  "theorem_count": 72,
+  "lemma_count": 145,
+  "total_proved_statements": 217,
   "theorems_by_file": {
     "CtTypes.v": 0,
     "CtLang.v": 0,
-    "CtLower.v": 5,
+    "CtLower.v": 8,
     "CtUnroll.v": 1,
-    "CtUnrollAnnot.v": 4,
+    "CtUnrollAnnot.v": 5,
     "CtSwitch.v": 1,
-    "CtInline.v": 4,
+    "CtInline.v": 5,
     "CtSpecialFloat.v": 1,
-    "CtOneret.v": 1,
-    "CtMerge.v": 3,
+    "CtOneret.v": 2,
+    "CtMerge.v": 4,
     "CtScoped.v": 3,
     "CtClone.v": 2,
-    "CtApi.v": 0,
+    "CtApi.v": 5,
     "NegativeWitnesses.v": 25,
-    "CilTransformCompCertBridge.v": 6,
+    "CilTransformCompCertBridge.v": 10,
     "Extract.v": 0
   },
   "lemmas_by_file": {
-    "CtTypes.v": 13,
+    "CtTypes.v": 14,
     "CtLang.v": 3,
-    "CtLower.v": 4,
-    "CtUnroll.v": 22,
-    "CtUnrollAnnot.v": 3,
+    "CtLower.v": 15,
+    "CtUnroll.v": 19,
+    "CtUnrollAnnot.v": 10,
     "CtSwitch.v": 5,
-    "CtInline.v": 1,
-    "CtSpecialFloat.v": 2,
+    "CtInline.v": 3,
+    "CtSpecialFloat.v": 4,
     "CtOneret.v": 13,
-    "CtMerge.v": 13,
+    "CtMerge.v": 25,
     "CtScoped.v": 9,
     "CtClone.v": 15,
-    "CtApi.v": 0,
-    "NegativeWitnesses.v": 2,
-    "CilTransformCompCertBridge.v": 0,
+    "CtApi.v": 4,
+    "NegativeWitnesses.v": 3,
+    "CilTransformCompCertBridge.v": 3,
     "Extract.v": 0
   },
-  "rocq_loc_total": 3779,
+  "rocq_loc_total": 5256,
   "rocq_loc_by_file": {
-    "CtTypes.v": 223,
-    "CtLang.v": 250,
-    "CtLower.v": 427,
-    "CtUnroll.v": 376,
-    "CtUnrollAnnot.v": 163,
+    "CtTypes.v": 229,
+    "CtLang.v": 241,
+    "CtLower.v": 857,
+    "CtUnroll.v": 363,
+    "CtUnrollAnnot.v": 336,
     "CtSwitch.v": 143,
-    "CtInline.v": 186,
-    "CtSpecialFloat.v": 117,
-    "CtOneret.v": 285,
-    "CtMerge.v": 254,
+    "CtInline.v": 281,
+    "CtSpecialFloat.v": 222,
+    "CtOneret.v": 309,
+    "CtMerge.v": 458,
     "CtScoped.v": 260,
     "CtClone.v": 320,
-    "CtApi.v": 130,
-    "NegativeWitnesses.v": 259,
-    "CilTransformCompCertBridge.v": 128,
-    "Extract.v": 258
+    "CtApi.v": 263,
+    "NegativeWitnesses.v": 275,
+    "CilTransformCompCertBridge.v": 423,
+    "Extract.v": 276
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/cil_transform_core_rocq.ml": 1781,
-    "extracted/cil_transform_core_rocq.mli": 558
+    "extracted/cil_transform_core_rocq.ml": 2067,
+    "extracted/cil_transform_core_rocq.mli": 630
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",
@@ -460,7 +481,7 @@
   ],
   "diff_report": {
     "present": true,
-    "path": "../diff/diff_report.json",
+    "path": "/tmp/work/cil-transform-verified/diff/diff_report.json",
     "status": "passed",
     "confirmed_live_ids": [
       "bug_bool_call_collapse",
@@ -479,16 +500,17 @@
   "notes": [],
   "compcert_bridge": {
     "mode": "upstream_coq_compcert_3_18_cil_transform",
-    "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memdata,Memory,Events}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})",
-    "bridge_theorem_count": 6,
-    "bridge_lemma_count": 0,
+    "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memory,AST,Events,Globalenvs}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})",
+    "bridge_theorem_count": 10,
+    "bridge_lemma_count": 3,
     "closed_count": 0,
-    "stdlib_reals_only_count": 3,
-    "stdlib_reals_and_compcert_count": 3,
+    "stdlib_reals_only_count": 6,
+    "stdlib_reals_and_compcert_count": 4,
     "compcert_parameter_theorems": [
       "CilTransformCompCertBridge.bridge_and_short_circuit",
       "CilTransformCompCertBridge.bridge_and_right",
-      "CilTransformCompCertBridge.bridge_unroll_once"
+      "CilTransformCompCertBridge.bridge_and_lowered_ctlower",
+      "CilTransformCompCertBridge.bridge_unroll_while"
     ],
     "zero_custom_axioms": true
   },

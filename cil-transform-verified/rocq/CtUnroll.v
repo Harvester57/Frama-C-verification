@@ -245,16 +245,6 @@ Qed.
 Lemma goto_escape : forall n s st l st', exec tenv oracle n s st = Some (OGoto l, st') -> In l (gotos_of s).
 Proof. intros n; exact (proj1 (goto_escape_both n)). Qed.
 
-Lemma goto_escape_items : forall n all rest st l st', exec_items tenv oracle n all rest st = Some (OGoto l, st') ->
-  (forall x, In x (gotos_of (SBlock rest)) -> In x (gotos_of (SBlock all))) ->
-  In l (gotos_of (SBlock all)).
-Proof. intros n; exact (proj2 (goto_escape_both n)). Qed.
-
-Lemma find_label_absent : forall l all, ~ In l (top_labels all) -> find_label l all = None.
-Proof.
-  intros l all H; destruct (find_label l all) eqn:E; auto; exfalso; apply H; eapply find_label_in; eauto.
-Qed.
-
 (** Composition lemmas with existential fuel. *)
 Lemma ei_normal : forall n1 n2 s st st1 all ls r res,
   exec tenv oracle n1 s st = Some (ONormal, st1) -> exec_items tenv oracle n2 all r st1 = Some res ->
@@ -291,9 +281,6 @@ Proof. intros all st; exists 1%nat; reflexivity. Qed.
 Lemma ex_block : forall n b st res, exec_items tenv oracle n b b st = Some res ->
   exec tenv oracle (S n) (SBlock b) st = Some res.
 Proof. intros; simpl; auto. Qed.
-
-Lemma ex_skip : exists n, forall st, exec tenv oracle n SSkip st = Some (ONormal, st).
-Proof. exists 1%nat; reflexivity. Qed.
 
 Section TAIL.
 Variables (lb lc : label) (c u : stmt).

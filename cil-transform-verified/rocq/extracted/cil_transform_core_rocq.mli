@@ -15,11 +15,6 @@ val eqb : bool -> bool -> bool
 
 module Nat :
  sig
-  val eqb : int -> int -> bool
-
-  val leb : int -> int -> bool
-
-  val ltb : int -> int -> bool
  end
 
 module Pos :
@@ -56,7 +51,11 @@ val map : ('a1 -> 'a2) -> 'a1 list -> 'a2 list
 
 val seq : int -> int -> int list
 
+val repeat : 'a1 -> int -> 'a1 list
+
 val nth : int -> 'a1 list -> 'a1 -> 'a1
+
+val nth_error : 'a1 list -> int -> 'a1 option
 
 val concat : 'a1 list list -> 'a1 list
 
@@ -251,6 +250,44 @@ val rw_items : label -> label -> item list -> item list
 
 val unroll : int -> label -> label -> item list -> stmt
 
+type ann = Zarith_shim.z -> Zarith_shim.z -> bool
+
+type ulab =
+| ULoopEntry
+| UHere
+| ULab of Zarith_shim.z
+
+type loop_annot = { la_lab : ulab; la_pred : ann }
+
+type unrolled_loop = { ul_copies : (loop_annot list * (Zarith_shim.z -> bool)
+                                   list) list;
+                       ul_res_annots : loop_annot list;
+                       ul_res_invs : (Zarith_shim.z -> bool) list }
+
+val rebind_ulab : Zarith_shim.z -> ulab -> ulab
+
+val rebind_la : Zarith_shim.z -> loop_annot -> loop_annot
+
+val unroll_annot_fixed :
+  Zarith_shim.z -> int -> loop_annot list -> (Zarith_shim.z -> bool) list ->
+  unrolled_loop
+
+val unroll_annot_upstream :
+  Zarith_shim.z -> int -> loop_annot list -> (Zarith_shim.z -> bool) list ->
+  unrolled_loop
+
+val eval_ulab :
+  Zarith_shim.z -> (int -> Zarith_shim.z) -> int -> int -> ulab ->
+  Zarith_shim.z
+
+val eval_ul_invs : unrolled_loop -> (int -> Zarith_shim.z) -> int -> bool
+
+val entry_of_ul :
+  Zarith_shim.z -> unrolled_loop -> (int -> Zarith_shim.z) -> int ->
+  Zarith_shim.z
+
+val dummy_la : loop_annot
+
 val entry_fixed : (int -> Zarith_shim.z) -> int -> int -> Zarith_shim.z
 
 val entry_upstream : (int -> Zarith_shim.z) -> int -> int -> Zarith_shim.z
@@ -350,6 +387,17 @@ val inline_fixed : Zarith_shim.z -> apred -> apred
 
 val inline_upstream : Zarith_shim.z -> apred -> apred
 
+type inlined_annot =
+| IA_Assert of apred
+| IA_StmtContract of apred
+
+val checked_annots : inlined_annot list -> apred list
+
+val inline_req_annot_fixed : Zarith_shim.z -> apred list -> inlined_annot list
+
+val inline_req_annot_upstream :
+  Zarith_shim.z -> apred list -> inlined_annot list
+
 val inline_req_fixed : Zarith_shim.z -> apred list -> apred list
 
 val inline_req_upstream : Zarith_shim.z -> apred list -> apred list
@@ -365,6 +413,9 @@ type ctr = { c_requires : (Zarith_shim.z -> bool) list;
 val holds_all : (Zarith_shim.z -> bool) list -> Zarith_shim.z -> bool
 
 val allows : ident list option -> ident -> bool
+
+val intersect_assigns :
+  ident list option -> ident list option -> ident list option
 
 val pre : ctr -> Zarith_shim.z -> bool
 
@@ -393,13 +444,15 @@ type gdecl = { g_name : Zarith_shim.z; g_static : bool; g_def : gdef }
 
 type tu = gdecl list
 
-val def_value : gdef -> Zarith_shim.z option
-
 val is_static_named : Zarith_shim.z -> gdecl -> bool
 
 val is_ext_named : Zarith_shim.z -> gdecl -> bool
 
-val static_of : tu -> Zarith_shim.z -> gdecl option
+val resolve_decls : gdecl list -> Zarith_shim.z option
+
+val has_static : tu -> Zarith_shim.z -> bool
+
+val static_value : tu -> Zarith_shim.z -> Zarith_shim.z option
 
 val ext_decls : tu list -> Zarith_shim.z -> gdecl list
 
@@ -415,11 +468,26 @@ val mname_eqb : mname -> mname -> bool
 
 val rename_ref : tu list -> int -> Zarith_shim.z -> mname
 
-val statics_of : int -> tu -> (mname * Zarith_shim.z option) list
+type merge_acc =
+| MNone
+| MTent
+| MInit of Zarith_shim.z
+| MConflict
 
-val all_statics : int -> tu list -> (mname * Zarith_shim.z option) list
+val combine_def : merge_acc -> gdef -> merge_acc
 
-val externals : tu list -> (mname * Zarith_shim.z option) list
+val acc_val : merge_acc -> Zarith_shim.z option
+
+val insert_decl :
+  mname -> gdef -> (mname * merge_acc) list -> (mname * merge_acc) list
+
+val decl_mname : int -> gdecl -> mname
+
+val merge_tu :
+  int -> tu -> (mname * merge_acc) list -> (mname * merge_acc) list
+
+val merge_tus :
+  int -> tu list -> (mname * merge_acc) list -> (mname * merge_acc) list
 
 val merge : tu list -> (mname * Zarith_shim.z option) list
 
@@ -439,6 +507,14 @@ val closed : graph -> Zarith_shim.z list -> bool
 val keep_closure :
   int -> graph -> Zarith_shim.z list -> Zarith_shim.z list option
 
+val kind_code : ikind -> Zarith_shim.z
+
+val decode_kind_code : Zarith_shim.z -> ikind option
+
+val api_tmp : ikind -> ident
+
+val decode_tmp : ident -> ikind option
+
 val tenv_of : (ident * ikind) list -> ident -> ikind
 
 val mem_of :
@@ -446,10 +522,6 @@ val mem_of :
 
 val oracle_of :
   Zarith_shim.z list -> ident -> int -> Zarith_shim.z list -> Zarith_shim.z
-
-val kind_code : ikind -> Zarith_shim.z
-
-val api_tmp : ikind -> ident
 
 val observe : state -> ident list -> Zarith_shim.z list
 

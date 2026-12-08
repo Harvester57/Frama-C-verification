@@ -36,7 +36,7 @@ DIFF_FILES = [
     "diff_probe_extracted.ml",
     "probe_shim.c",
 ]
-PROBE_FAMILIES = ["f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "f10", "f12", "mf"]
+PROBE_FAMILIES = ["f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "f10", "f11", "f12", "mf"]
 # Live defects confirmed on Frama-C 35.0~~dev: stem -> GitHub issue on
 # Harvester57/Frama-C-verification (the table of the plan).
 PLAN_DEFECTS = {
@@ -209,11 +209,14 @@ def test_python_reference_semantics() -> None:
     items = [["c1", "d"], ["c2"]]
     assert d.py_dispatch_c99(items, 2) == 1 and d.py_dispatch_cfg(items, 2) == 0
     assert d.py_dispatch_cfg([["d", "c1"], ["c2"]], 2) == 1
-    # linking: own static first, one external definition, tentative = 0
+    # linking: own static first (including intra-TU tentative + init), one external definition, tentative = 0
     assert d.c_link([["1si5", "2xt"], ["1xi7", "2xi3"]], 0, 1) == "5"
     assert d.c_link([["1si5", "2xt"], ["1xi7", "2xi3"]], 1, 1) == "7"
+    assert d.c_link([["1st", "1si5"], ["1xi7"]], 0, 1) == "5"
     assert d.c_link([["2xt"], ["2xe"]], 1, 2) == "0"
     assert d.c_link([["2xi1"], ["2xi1"]], 0, 2) == "none"
+    # shift count promotion (C99 6.5.7p3)
+    assert d.c_binop("shl", "uint", 1, "uint", 2**32 + 1) == (2, "uint")
 
 
 def test_part_e_reference_rejects_wrong_records() -> None:
@@ -230,6 +233,10 @@ def test_part_e_reference_rejects_wrong_records() -> None:
     assert d.check_e_line(good.split(), good)[1] is True
     bad = "E entry 3 2 2 5 7 7"
     assert d.check_e_line(bad.split(), bad)[1] is False
+    good_ret = "E oneret | uchar | 2 | (blk (inc 4 1) (retv 4)) | ret:3 | ret:3"
+    bad_ret = "E oneret | uchar | 2 | (blk (inc 4 1) (retv 4)) | ret:2 | ret:2"
+    assert d.check_e_line(good_ret.split(), good_ret)[1] is True
+    assert d.check_e_line(bad_ret.split(), bad_ret)[1] is False
 
 
 # ---------------------------------------------------------------------------
@@ -284,28 +291,25 @@ def test_live_defect_table_matches_plan_and_files() -> None:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.skipif(not DIFF_REPORT.is_file(), reason="diff/diff_report.json not generated yet")
 def test_diff_report_structure_and_live_defects() -> None:
+    assert DIFF_REPORT.is_file(), "diff/diff_report.json missing"
+    assert EXTRACTED_ML.is_file() and EXTRACTED_MLI.is_file(), "extracted OCaml missing"
     d = _load("diff_driver")
     rep = _load_json(DIFF_REPORT)
     assert FRAMAC_VERSION in rep["framac_version"]
     assert rep["image"] == "framac-dropin-src:local" and rep["network"] == "none"
-    assert rep["status"] in ("passed", "pending")
+    assert rep["status"] == "passed" and rep["parts_passed"] == 5 and rep["parts_pending"] == 0
     parts = rep["parts"]
-    for key in ("A", "B", "C"):
+    for key in ("A", "B", "C", "D", "E"):
         assert parts[key]["status"] == "passed" and parts[key]["passed"] is True, key
-    extracted = EXTRACTED_ML.is_file() and EXTRACTED_MLI.is_file()
-    for key in ("D", "E"):
-        if extracted:
-            assert parts[key]["status"] == "passed", key
-        else:
-            assert parts[key]["status"] == "pending", key
-    if all(parts[k]["status"] == "passed" for k in parts):
-        assert rep["status"] == "passed" and rep["parts_passed"] == 5
 
     a = parts["A"]
     assert a["byte_identical_4way"] and a["sanitizer_clean"]
     assert a["records"] == a["python_truth_agrees"] >= 40000
+    assert a["python_truth_mismatches"] == []
+    assert a["extracted_records"] == a["records"]
+    assert a["extracted_agrees"] == a["records"]
+    assert a["extracted_mismatches"] == []
     assert set(a["record_counts"]) == {"BOOL", "CASG", "COND", "INC", "SW"}
 
     b = parts["B"]
@@ -318,12 +322,15 @@ def test_diff_report_structure_and_live_defects() -> None:
     assert c["programs"] >= 60 and c["unexplained_count"] == 0 and c["unexplained"] == []
     assert c["native_gcc_clang_O2_agree_ubsan_clean"] == c["programs"]
     assert c["four_way_agree"] > 0.9 * c["runs"]
+    assert c["combined_with_inline"] > 0 and c["combined_with_inline"] + c["combined_without_inline"] == c["programs"]
     assert set(c["option_sets"]) >= {"base", "ulevel1", "ulevel2", "ulevel3", "simplify_cfg", "inline"}
     pr = c["probes"]
     assert pr["present"] is True and pr["unexplained_count"] == 0 and pr["unexplained"] == []
     assert pr["missing_families"] == []
     assert pr["corpus_sha256"] == d.probes_sha256(DIFF_DIR / "probes"), "probe corpus changed: rerun run_diff.sh"
     assert pr["programs"] == len(d.probe_list(DIFF_DIR / "probes"))
+    assert pr["native_o2_agree"] == pr["runs"]
+    assert pr["native_ubsan_clean"] == pr["runs"]
     for fam in PROBE_FAMILIES:
         f = pr["families"][fam]
         assert f["programs"] >= 1 and f["unexplained"] == 0, fam
@@ -343,24 +350,30 @@ def test_diff_report_structure_and_live_defects() -> None:
     assert rep["summary"]["github_issues"] == sorted(x["issue"] for x in d.LIVE_DEFECTS)
 
 
-@pytest.mark.skipif(
-    not (DIFF_REPORT.is_file() and EXTRACTED_MLI.is_file()), reason="diff report or extracted OCaml absent"
-)
 def test_diff_report_parts_d_e_against_extraction() -> None:
+    assert DIFF_REPORT.is_file() and EXTRACTED_ML.is_file() and EXTRACTED_MLI.is_file()
+    d = _load("diff_driver")
     rep = _load_json(DIFF_REPORT)
     assert rep["extracted_sha256"]["extracted/cil_transform_core_rocq.ml"] == _sha256(EXTRACTED_ML)
     assert rep["extracted_sha256"]["extracted/cil_transform_core_rocq.mli"] == _sha256(EXTRACTED_MLI)
     dp = rep["parts"]["D"]
     assert dp["unexplained_count"] == 0 and dp["errors"] == []
     sh = dp["shapes"]
-    assert sh["a_cond_assign"]["records"] == sh["a_cond_assign"]["live_eq_upstream"] > 0
-    assert sh["a_cond_assign"]["native_eq_verified"] == sh["a_cond_assign"]["records"]
-    assert sh["a_cond_assign"]["c99_differs"] > 0
-    assert sh["b_call_collapse"]["pairs"] == sh["b_call_collapse"]["live_eq_upstream"] > 0
-    assert sh["c_simplify_cfg_dispatch"]["records"] == sh["c_simplify_cfg_dispatch"]["live_eq_upstream"] > 0
-    assert sh["c_simplify_cfg_dispatch"]["upstream_differs"] > 0
+    da = sh["a_cond_assign"]
+    assert da["records"] == da["live_eq_upstream"] == da["native_eq_verified"] == da["native_eq_src"] > 0
+    assert da["divergence_iff"] == da["records"]
+    assert da["structural_eq_upstream"] == da["shapes"] > 0
+    assert da["c99_differs"] > 0
+    db = sh["b_call_collapse"]
+    assert db["pairs"] == db["live_eq_upstream"] == db["no_collapse_only_identical"] > 0
+    assert db["verified_differs"] > 0
+    dc = sh["c_simplify_cfg_dispatch"]
+    assert dc["records"] == dc["live_eq_upstream"] == dc["native_eq_verified"] > 0
+    assert dc["upstream_differs"] > 0
     assert sh["d_ulevel_loopentry"]["loops"] == sh["d_ulevel_loopentry"]["agree"] > 0
-    assert sh["e_special_float"]["contracts"] > 0
+    de = sh["e_special_float"]
+    assert de["contracts"] == de["semantic_eq_upstream"] == de["structural_eq_upstream"] > 0
+    assert de["verified_differs"] > 0
     fl = sh["f_multi_tu_link"]
     assert fl["references"] == fl["live_eq_model"] == fl["native_eq_model"] > 0
     e = rep["parts"]["E"]
@@ -368,7 +381,9 @@ def test_diff_report_parts_d_e_against_extraction() -> None:
     assert e["ops_declared"] == e["ops_exercised"] == len(vals)
     assert set(e["op_calls"]) == set(vals) and all(n > 0 for n in e["op_calls"].values())
     assert e["failed_checks"] == 0 and e["failures"] == [] and e["checks"] >= 5000
-    assert len(e["mutants"]) >= 6 and all(m["caught"] for m in e["mutants"])
+    assert e["tmp_injective"] is True
+    assert len(e["mutants"]) == len(d.MUTANTS) and e["mutants_caught"] == len(d.MUTANTS)
+    assert all(m["caught"] for m in e["mutants"])
 
 
 # ---------------------------------------------------------------------------
@@ -376,21 +391,30 @@ def test_diff_report_parts_d_e_against_extraction() -> None:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.skipif(not ROCQ_REPORT.is_file(), reason="rocq/rocq_report.json not generated yet")
 def test_rocq_report_gates() -> None:
+    assert ROCQ_REPORT.is_file(), "rocq/rocq_report.json missing"
     rep = _load_json(ROCQ_REPORT)
     assert rep["status"] == "passed"
     assert rep["gates_passed"] == 6 and len(rep["gates"]) == 6
     assert rep["admitted_count"] == 0
     assert rep.get("unexpected_axioms", []) == []
-    if EXTRACTED_ML.is_file() and "extracted_sha256" in rep:
-        assert rep["extracted_sha256"]["extracted/cil_transform_core_rocq.ml"] == _sha256(EXTRACTED_ML)
-    if "exported_operations_count" in rep and EXTRACTED_MLI.is_file():
-        assert rep["exported_operations_count"] == len(_api_vals())
+    assert rep["theorem_count"] >= 72 and rep["lemma_count"] > 0
+    assert rep["ocaml_compile_ok"] is True
+    assert rep["signature_check_ok"] is True
+    assert rep["smoke_test_ok"] is True
+    assert rep["extraction_identical_to_committed"] is True
+    assert rep["extracted_sha256"]["extracted/cil_transform_core_rocq.ml"] == _sha256(EXTRACTED_ML)
+    assert rep["extracted_sha256"]["extracted/cil_transform_core_rocq.mli"] == _sha256(EXTRACTED_MLI)
+    for shim in SHIM_FILES:
+        assert rep["shim_sha256"][shim] == _sha256(ROCQ_DIR / shim), shim
+    assert rep["exported_operations_count"] == len(_api_vals())
+    assert rep["negative_witness_count"] == len(PLAN_DEFECTS)
+    assert len(rep["negative_witnesses"]) == len(PLAN_DEFECTS)
+    assert all(w["live_status"] == "confirmed_live" for w in rep["negative_witnesses"])
 
 
-@pytest.mark.skipif(not EXTRACTED_ML.is_file(), reason="extracted OCaml not generated yet")
 def test_extracted_ocaml_hygiene() -> None:
+    assert EXTRACTED_ML.is_file() and EXTRACTED_MLI.is_file()
     ml = EXTRACTED_ML.read_text(encoding="utf-8")
     for bad in ("Obj.magic", "assert false", "=="):
         assert bad not in ml, bad

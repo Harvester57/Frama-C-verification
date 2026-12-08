@@ -530,21 +530,28 @@ let () =
   check "cond verified" (match api_run tl [] 10 (api_lower tl (z 1) r) [] [ z 1 ] with
                          | Some ((ONormal, [ v ]), _) -> BigZ.equal v (BigZ.of_string "4294967295") | _ -> false);
   check "cond upstream" (obs_eq (api_run tl [] 10 (api_lower_upstream tl (z 1) r) [] [ z 1 ]) [ -1 ]);
-  (* 2. bool_call_collapse (#244) *)
-  let tb = [ (z 1, KBool); (api_tmp KUChar, KUChar) ] in
+  (* 2. bool_call_collapse (#244) -- no manual api_tmp entries in tenv needed *)
+  let tb = [ (z 1, KBool) ] in
   let rc = RCall (z 7, [], KUChar) in
   check "bool src" (match api_asg_src tb [ z 2 ] (z 1) rc [] [ z 1 ] with Some (v, _) -> List.for_all2 BigZ.equal v [ z 1 ] | None -> false);
   check "bool verified" (obs_eq (api_run tb [ z 2 ] 10 (api_lower tb (z 1) rc) [] [ z 1 ]) [ 1 ]);
   check "bool upstream" (obs_eq (api_run tb [ z 2 ] 10 (api_lower_upstream tb (z 1) rc) [] [ z 1 ]) [ 2 ]);
   check "collapse" (api_collapse_upstream KBool KUChar && not (api_collapse KBool KUChar) && api_collapse KUChar KUChar);
-  (* 3. compound assignment and postfix on _Bool *)
+  (* 3. compound assignment and postfix on _Bool and KUInt -> KLong (no manual tmp in tenv) *)
   check "bool +=" (match api_asgop_src [ (z 1, KBool) ] OAdd (z 1) (PConst (z 2, KInt)) [ (z 1, z 1) ] [ z 1 ] with
                    | Some [ v ] -> BigZ.equal v (z 1) | _ -> false);
   check "bool += lowered" (obs_eq (api_run [ (z 1, KBool) ] [] 5 (api_lower_asgop OAdd (z 1) (PConst (z 2, KInt))) [ (z 1, z 1) ] [ z 1 ]) [ 1 ]);
-  let tp = [ (z 1, KBool); (z 2, KInt); (api_tmp KBool, KBool) ] in
+  let tp = [ (z 1, KBool); (z 2, KInt) ] in
   check "postinc src" (match api_postinc_src tp (z 2) (z 1) (z (-1)) [ (z 1, z 0) ] [ z 1; z 2 ] with
                        | Some [ a; b ] -> BigZ.equal a (z 1) && BigZ.equal b (z 0) | _ -> false);
   check "postinc lowered" (obs_eq (api_run tp [] 10 (api_lower_postinc tp (z 2) (z 1) (z (-1))) [ (z 1, z 0) ] [ z 1; z 2 ]) [ 1; 0 ]);
+  let tu_pi = [ (z 1, KUInt); (z 2, KLong) ] in
+  check "postinc uint->long"
+    (match api_run tu_pi [] 5 (api_lower_postinc tu_pi (z 2) (z 1) (z 1))
+             [ (z 1, BigZ.of_string "3000000000") ] [ z 1; z 2 ] with
+     | Some ((ONormal, [ a; b ]), _) ->
+         BigZ.equal a (BigZ.of_string "3000000001") && BigZ.equal b (BigZ.of_string "3000000000")
+     | _ -> false);
   check "conv" (BigZ.equal (api_conv KUChar (z 300)) (z 44) && api_uac KInt KUInt = KUInt);
   (* 4. unrolling with break / continue *)
   let x = z 3 in
@@ -603,7 +610,9 @@ let () =
   check "oneret" (match api_run tr [] 20 (api_oneret rv (z 77) sb) [ (z 4, z (-1)) ] [] with
                   | Some ((OReturn (Some v), _), _) -> BigZ.equal v (z 44) | _ -> false);
   (* 10. merge and rmtmps *)
-  let tu1 = [ { g_name = z 1; g_static = true; g_def = GInit (z 10) }; { g_name = z 2; g_static = false; g_def = GTentative } ] in
+  let tu1 = [ { g_name = z 1; g_static = true; g_def = GTentative };
+              { g_name = z 1; g_static = true; g_def = GInit (z 10) };
+              { g_name = z 2; g_static = false; g_def = GTentative } ] in
   let tu2 = [ { g_name = z 1; g_static = true; g_def = GInit (z 20) }; { g_name = z 2; g_static = false; g_def = GInit (z 5) } ] in
   let pr = [ tu1; tu2 ] in
   let m = api_merge pr in
@@ -941,7 +950,7 @@ report = {
     "notes": notes,
     "compcert_bridge": {
         "mode": "upstream_coq_compcert_3_18_cil_transform",
-        "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memdata,Memory,Events}, "
+        "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memory,AST,Events,Globalenvs}, "
                               "compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})",
         "bridge_theorem_count": theorems_by_file["CilTransformCompCertBridge.v"],
         "bridge_lemma_count": lemmas_by_file["CilTransformCompCertBridge.v"],

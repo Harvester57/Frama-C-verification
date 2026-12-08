@@ -48,7 +48,7 @@ Variable tenv : ident -> ikind.
 
 Fixpoint peval (m : ident -> Z -> Z) (e : pexpr) : option (Z * ikind) :=
   match e with
-  | PConst z k => Some (z, k)  (* literals are typed by cabs2cil: z fits k *)
+  | PConst z k => Some (conv k z, k)  (* normalize literal to its C99 kind *)
   | PLv x off =>
       match peval m off with
       | Some (o, _) => Some (m x o, tenv x)
@@ -227,15 +227,6 @@ Qed.
 End EXEC.
 
 (** ** Syntactic properties used by the passes *)
-
-Fixpoint labels_of (s : stmt) : list label :=
-  match s with
-  | SIf _ s1 s2 => labels_of s1 ++ labels_of s2
-  | SLoop b | SBlock b =>
-      (fix go (l : list item) : list label :=
-         match l with [] => [] | (ls, s) :: r => ls ++ labels_of s ++ go r end) b
-  | _ => []
-  end.
 
 (** Labels that [s] may jump to without defining them in an enclosing
     block of [s] (an over-approximation: every [Goto] target). *)

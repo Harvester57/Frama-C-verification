@@ -66,7 +66,8 @@ Proof.
                (mkState (upd (fun _ _ => 0) 1 0 4294967295) []) not_tmp1 (conj I I) eq_refl)
     as (n & s2 & X & M).
   destruct n as [|[|n]]; simpl in X; try discriminate.
-  inversion X; subst; simpl in M. rewrite !upd_same in M. vm_compute in M. discriminate.
+  change (wrap_s 32 1) with 1 in X; change (wrap_s 32 0) with 0 in X; change (wrap_s 32 (-1)) with (-1) in X.
+  simpl in X; inversion X; subst; simpl in M. rewrite !upd_same in M. vm_compute in M. discriminate.
 Qed.
 
 Theorem companion_cond_assign_tresult_values :
@@ -168,7 +169,7 @@ Definition retarget_spec (f : lab_state -> Z -> Z -> list Z -> lab_state) : Prop
   forall s lid bid copies,
     lid <> bid -> labels_of_id s lid <> [] ->
     (forall t, In t (ls_gotos s ++ copies) -> t <> bid /\ labels_of_id s t <> []) ->
-    labelled (f s lid bid copies).
+    retarget_preserves s copies (f s lid bid copies).
 
 Theorem fixed_ulevel_goto_loop_label_satisfies_spec : retarget_spec retarget_fixed.
 Proof. intros s lid bid copies; apply retarget_labelled. Qed.
@@ -176,10 +177,10 @@ Proof. intros s lid bid copies; apply retarget_labelled. Qed.
 Theorem refute_buggy_ulevel_goto_loop_label : ~ retarget_spec retarget_upstream.
 Proof.
   intro S.
-  assert (H : labelled (retarget_upstream (mkLab [(1, [5])] []) 1 2 [1])).
+  assert (H : retarget_preserves (mkLab [(1, [5])] []) [1] (retarget_upstream (mkLab [(1, [5])] []) 1 2 [1])).
   { apply S; [discriminate|simpl; discriminate|].
     intros t I; simpl in I; destruct I as [<-|[]]; split; [discriminate|simpl; discriminate]. }
-  apply (H 1); [simpl; auto|reflexivity].
+  destruct H as [Hl _]. apply (Hl 1); [simpl; auto|reflexivity].
 Qed.
 
 (* ========================================================================= *)
@@ -227,7 +228,7 @@ Qed.
 (* Special-float contracts (contract_special_float.ml)                       *)
 (* ========================================================================= *)
 
-Definition sf_spec_all (f : ctr -> ctr) : Prop := forall c, sf_spec c (f c).
+Definition sf_spec_all (f : ctr -> ctr) : Prop := forall c, wf_cd c -> sf_spec c (f c).
 
 (** [behavior nan: assumes x < 0; requires x > -10; ensures \is_NaN(\result);
      behavior ok: assumes x >= 0;] called with [x = -20] (#248). *)
@@ -236,11 +237,14 @@ Definition bhv_ok : bhv := mkB (fun x => 0 <=? x) [] false None.
 Definition ctr_req : ctr := mkC [] None [bhv_nan; bhv_ok] false.
 
 Theorem fixed_special_float_negated_requires_satisfies_spec : sf_spec_all sf_fixed.
-Proof. intro c; apply sf_fixed_sound. Qed.
+Proof. intros c W; apply sf_fixed_sound; exact W. Qed.
 
 Theorem refute_buggy_special_float_negated_requires : ~ sf_spec_all sf_upstream.
 Proof.
-  intro S. destruct (S ctr_req (-20) eq_refl) as [P _]. vm_compute in P; discriminate.
+  intro S.
+  assert (W : wf_cd ctr_req) by (intro H; discriminate).
+  destruct (S ctr_req W) as [Hpre _].
+  destruct (proj1 (Hpre (-20)) eq_refl) as [P _]; vm_compute in P; discriminate.
 Qed.
 
 (** [assigns \nothing; behavior nan: assumes x < 0; ensures \is_NaN(\result);
@@ -249,11 +253,23 @@ Definition bhv_ok_g : bhv := mkB (fun x => 0 <=? x) [] false (Some [3]).
 Definition bhv_nan2 : bhv := mkB (fun x => x <? 0) [] true None.
 Definition ctr_assigns : ctr := mkC [] (Some []) [bhv_nan2; bhv_ok_g] true.
 
+Lemma wf_cd_ctr_assigns : wf_cd ctr_assigns.
+Proof.
+  intros _ x; split.
+  - destruct (Z.ltb_spec x 0) as [Hx|Hx].
+    + exists bhv_nan2; split; [left; reflexivity|simpl; apply Z.ltb_lt; exact Hx].
+    + exists bhv_ok_g; split; [right; left; reflexivity|simpl; apply Z.leb_le; exact Hx].
+  - intros b1 b2 I1 I2 S1 S2 A1.
+    destruct I1 as [<-|[<-|[]]]; simpl in S1; try discriminate.
+    destruct I2 as [<-|[<-|[]]]; simpl in S2; try discriminate.
+    simpl in A1; apply Z.leb_le in A1; simpl; apply Z.ltb_ge; exact A1.
+Qed.
+
 Theorem fixed_special_float_merge_assigns_satisfies_spec : sf_spec_all sf_fixed.
-Proof. intro c; apply sf_fixed_sound. Qed.
+Proof. intros c W; apply sf_fixed_sound; exact W. Qed.
 
 Theorem refute_buggy_special_float_merge_assigns : ~ sf_spec_all sf_upstream.
 Proof.
-  intro S. destruct (S ctr_assigns 1 eq_refl) as (_ & _ & F).
-  pose proof (F 3 eq_refl) as Q; vm_compute in Q; discriminate.
+  intro S. destruct (S ctr_assigns wf_cd_ctr_assigns) as [_ Hal].
+  pose proof (Hal 1 eq_refl 3 eq_refl) as Q; vm_compute in Q; discriminate.
 Qed.

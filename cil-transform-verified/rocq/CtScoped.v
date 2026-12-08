@@ -34,7 +34,7 @@ Variables (t : ident) (c : Z).
 Definition set_ok (x : ident) (off e : pexpr) : bool :=
   negb (Z.eqb x t) ||
   match off, e with
-  | PConst Z0 _, PConst v _ => Z.eqb (conv (tenv t) v) c
+  | PConst Z0 _, PConst v k1 => Z.eqb (conv (tenv t) (conv k1 v)) c
   | _, _ => false
   end.
 
@@ -88,7 +88,7 @@ Proof.
         destruct z0; try discriminate.
         destruct e as [v1 k1| | | |]; try discriminate.
         simpl in Eo, Ee. inversion Eo; inversion Ee; subst.
-        rewrite upd_same. apply Z.eqb_eq; exact O.
+        rewrite conv_zero, upd_same. apply Z.eqb_eq; exact O.
       * rewrite upd_other; [exact I|]. left; intro E; apply Ex; symmetry; exact E.
     + destruct (peval_list tenv (st_mem st) args) as [vs|]; [|discriminate].
       destruct dst as [x|]; inversion H; subst; unfold inv; simpl; [|exact I].
@@ -170,12 +170,12 @@ Definition cl_loop (t : ident) (ls : list label) (v : Z) (k : ikind) (rest : lis
     literal holds its initializer, also when [rest] jumps back with
     [goto] or [continue] (the literal's item may carry labels). *)
 Theorem compound_literal_reinit : forall tenv oracle t ls v k rest fuel st o st',
-  ow_items tenv t (conv (tenv t) v) rest = true ->
+  ow_items tenv t (conv (tenv t) (conv k v)) rest = true ->
   exec tenv oracle fuel (cl_loop t ls v k rest) st = Some (o, st') ->
-  st_mem st' t 0 = conv (tenv t) v.
+  st_mem st' t 0 = conv (tenv t) (conv k v).
 Proof.
   intros tenv oracle t ls v k rest fuel st o st' O H.
-  set (c := conv (tenv t) v) in *.
+  set (c := conv (tenv t) (conv k v)) in *.
   set (body := (ls, SSet t zoff (PConst v k)) :: rest).
   assert (Ob : ow_items tenv t c body = true).
   { unfold body, ow_items; simpl. unfold set_ok; rewrite Z.eqb_refl; simpl.

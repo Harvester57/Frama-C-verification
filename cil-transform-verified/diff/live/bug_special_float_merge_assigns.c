@@ -1,6 +1,6 @@
 /* bug_special_float_merge_assigns (#249): contract_special_float replaces
    the default assigns \nothing by the assigns g of the remaining behavior,
-   so WP proves f, which writes g when x < 0. */
+   so WP proves f although f writes g for x >= 0 under default assigns \nothing. */
 int g;
 /*@ assigns \nothing;
     behavior nan: assumes x < 0; ensures \is_NaN(\result);

@@ -16,7 +16,11 @@ Print Assumptions CtLower.low_sound.
 Print Assumptions CtLower.asg_sound.
 Print Assumptions CtLower.asgop_sound.
 Print Assumptions CtLower.postinc_sound.
+Print Assumptions CtLower.asgop_idx_sound.
+Print Assumptions CtLower.lower_for_sound.
+Print Assumptions CtLower.lower_dowhile_sound.
 Print Assumptions CtUnroll.unroll_sound.
+Print Assumptions CtUnrollAnnot.unroll_annot_loopentry_sound.
 Print Assumptions CtUnrollAnnot.loopentry_sound.
 Print Assumptions CtUnrollAnnot.invariant_sound.
 Print Assumptions CtUnrollAnnot.copy_name_fresh.
@@ -26,11 +30,19 @@ Print Assumptions CtInline.inline_pre_sound.
 Print Assumptions CtInline.inline_requires_sound.
 Print Assumptions CtInline.inline_static_shared.
 Print Assumptions CtInline.inline_locals_fresh.
+Print Assumptions CtInline.inline_copyin_sound.
 Print Assumptions CtSpecialFloat.sf_fixed_sound.
 Print Assumptions CtOneret.oneret_sound.
+Print Assumptions CtOneret.oneret_void_sound.
 Print Assumptions CtMerge.merge_sound.
 Print Assumptions CtMerge.merge_statics_isolated.
 Print Assumptions CtMerge.rmtmps_sound.
+Print Assumptions CtMerge.rmtmps_converges.
+Print Assumptions CtApi.api_tmp_inj.
+Print Assumptions CtApi.tenv_of_api_tmp.
+Print Assumptions CtApi.api_lower_sound.
+Print Assumptions CtApi.api_lower_postinc_sound.
+Print Assumptions CtApi.api_labelled_spec.
 Print Assumptions NegativeWitnesses.fixed_cond_assign_tresult_satisfies_spec.
 Print Assumptions NegativeWitnesses.refute_buggy_cond_assign_tresult.
 Print Assumptions NegativeWitnesses.companion_cond_assign_tresult_values.
@@ -56,12 +68,16 @@ Print Assumptions NegativeWitnesses.fixed_special_float_negated_requires_satisfi
 Print Assumptions NegativeWitnesses.refute_buggy_special_float_negated_requires.
 Print Assumptions NegativeWitnesses.fixed_special_float_merge_assigns_satisfies_spec.
 Print Assumptions NegativeWitnesses.refute_buggy_special_float_merge_assigns.
-Print Assumptions CilTransformCompCertBridge.bridge_and_short_circuit.
-Print Assumptions CilTransformCompCertBridge.bridge_and_right.
+Print Assumptions CilTransformCompCertBridge.bridge_conv_sem_cast_32.
+Print Assumptions CilTransformCompCertBridge.bridge_conv_sem_cast_32_64.
+Print Assumptions CilTransformCompCertBridge.bridge_cond_tresult_cast_general.
 Print Assumptions CilTransformCompCertBridge.bridge_cond_tresult_cast.
 Print Assumptions CilTransformCompCertBridge.bridge_bool_cast_conv.
 Print Assumptions CilTransformCompCertBridge.bridge_bool_store_2.
-Print Assumptions CilTransformCompCertBridge.bridge_unroll_once.
+Print Assumptions CilTransformCompCertBridge.bridge_and_short_circuit.
+Print Assumptions CilTransformCompCertBridge.bridge_and_right.
+Print Assumptions CilTransformCompCertBridge.bridge_and_lowered_ctlower.
+Print Assumptions CilTransformCompCertBridge.bridge_unroll_while.
 Print Assumptions CtScoped.vla_size_captured.
 Print Assumptions CtScoped.compound_literal_reinit.
 Print Assumptions CtScoped.stmt_expr_sound.
@@ -88,7 +104,7 @@ Extract Inductive N => "Zarith_shim.z"
 
 Extract Inductive nat => "int"
   [ "0" "Stdlib.succ" ]
-  "(fun fO fS n -> if n = 0 then fO () else fS (n - 1))".
+  "(fun fO fS n -> if n <= 0 then fO () else fS (n - 1))".
 
 Extract Inductive comparison => "int"
   [ "0" "(-1)" "1" ]
@@ -211,6 +227,8 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.div2 => "(fun a -> Zarith_shim
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shiftl".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
 Extract Inlined Constant Init.Nat.add => "(+)".
+Extract Inlined Constant Nat.eqb => "(=)".
+Extract Inlined Constant Nat.ltb => "(<)".
 
 (* CIL_TRANSFORM_CORE: 42 operations. *)
 Extraction "cil_transform_core_rocq.ml"

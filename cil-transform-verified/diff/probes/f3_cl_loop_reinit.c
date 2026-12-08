@@ -1,10 +1,10 @@
 #include <stdio.h>
 int main(void){
-  int *p = 0; int s = 0;
+  int s = 0, last = 0;
   for (int i = 0; i < 3; i++) {
-    p = (int[]){1, 2, 3};
-    s += p[0]; p[0] += 10;
+    int *p = (int[]){1, 2, 3};
+    s += p[0]; p[0] += 10; last = p[0];
   }
-  printf("%d %d\n", s, p[0]);
+  printf("%d %d\n", s, last);
   return 0;
 }

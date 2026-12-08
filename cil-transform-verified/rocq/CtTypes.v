@@ -136,14 +136,18 @@ Qed.
 Lemma conv_idem : forall k z, conv k (conv k z) = conv k z.
 Proof. intros; apply conv_id, conv_in_range. Qed.
 
-(** ** Promotions and usual arithmetic conversions *)
+Lemma conv_zero : forall k, conv k 0 = 0.
+Proof.
+  intro k; apply conv_id; unfold in_range; apply andb_true_intro; rewrite !Z.leb_le.
+  pose proof (ik_bits_pos k) as Hb.
+  destruct (ikind_eq_dec k KBool) as [->|N]; [simpl; lia|].
+  rewrite min_nb, max_nb by exact N.
+  destruct (ik_signed k).
+  - pose proof (Z.pow_pos_nonneg 2 (ik_bits k - 1) ltac:(lia) ltac:(lia)); lia.
+  - pose proof (Z.pow_pos_nonneg 2 (ik_bits k) ltac:(lia) ltac:(lia)); lia.
+Qed.
 
-Definition rank (k : ikind) : Z :=
-  match k with
-  | KBool => 0 | KChar | KUChar => 1 | KShort | KUShort => 2
-  | KInt | KUInt => 3 | KLong | KULong => 4
-  | KBits _ w => if w <=? 32 then 3 else 4
-  end.
+(** ** Promotions and usual arithmetic conversions *)
 
 (** C99 6.3.1.1p2: every kind whose values fit in [int] promotes to
     [int]; a 32-bit unsigned bit-field to [unsigned int]; wider
@@ -152,8 +156,9 @@ Definition promote (k : ikind) : ikind :=
   match k with
   | KBool | KChar | KUChar | KShort | KUShort => KInt
   | KBits sg w =>
-      if w <? 32 then KInt
-      else if w =? 32 then (if sg then KInt else KUInt)
+      let bw := ik_bits (KBits sg w) in
+      if bw <? 32 then KInt
+      else if bw =? 32 then (if sg then KInt else KUInt)
       else (if sg then KLong else KULong)
   | k => k
   end.
@@ -213,10 +218,11 @@ Definition arith (o : binop) (k : ikind) (a b : Z) : option Z :=
   end.
 
 (** Typed binary operation: convert both operands to the operation kind
-    (6.3.1.8), compute, and report the result kind. *)
+    (6.3.1.8; for shifts, C99 6.5.7p3 applies integer promotion to both
+    operands), compute, and report the result kind. *)
 Definition binop_eval (o : binop) (k1 : ikind) (a : Z) (k2 : ikind) (b : Z) : option (Z * ikind) :=
   let k := op_kind o k1 k2 in
-  let b' := match o with OShl | OShr => b | _ => conv k b end in
+  let b' := match o with OShl | OShr => conv (promote k2) b | _ => conv k b end in
   match arith o k (conv k a) b' with
   | Some r => Some (r, res_kind o k1 k2)
   | None => None

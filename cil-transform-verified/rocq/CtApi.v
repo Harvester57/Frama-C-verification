@@ -4,35 +4,68 @@
     [extracted/cil_transform_core_rocq.ml]; [api_*_upstream] values are
     the faithful models of Frama-C 35.0~~dev used by the differential
     harness ([../diff/]), the others are the verified models.
-    Environments are association lists (unknown variables have kind
-    [int] and value [0]); external calls return the [n]-th value of an
-    oracle list.
+    Environments are association lists (temporaries allocated by
+    [api_tmp] always decode directly to their own [ikind]; unknown user
+    variables default to [int] and value [0]); external calls return the
+    [n]-th value of an oracle list.
+
+    Wrapper soundness theorems ([api_tmp_inj], [tenv_of_api_tmp],
+    [api_lower_sound], [api_lower_postinc_sound], [api_labelled_spec])
+    connect the extracted API directly to the verified passes.
 
     Zero custom axioms, zero admitted proofs. *)
 
-From Stdlib Require Import ZArith Bool List.
+From Stdlib Require Import ZArith Bool List Lia.
 From CilTransformVerified Require Import CtTypes CtLang CtLower CtUnroll CtUnrollAnnot CtSwitch CtInline
   CtSpecialFloat CtOneret CtMerge.
 Import ListNotations.
 Open Scope Z_scope.
 
+Definition kind_code (k : ikind) : Z :=
+  match k with
+  | KBool => 0 | KChar => 1 | KUChar => 2 | KShort => 3 | KUShort => 4
+  | KInt => 5 | KUInt => 6 | KLong => 7 | KULong => 8
+  | KBits sg w =>
+      if 0 <=? w then 100 + 4 * w + (if sg then 1 else 0)
+      else 100 + 4 * (- w) + 2 + (if sg then 1 else 0)
+  end.
+
+Definition decode_kind_code (c : Z) : option ikind :=
+  if c =? 0 then Some KBool
+  else if c =? 1 then Some KChar
+  else if c =? 2 then Some KUChar
+  else if c =? 3 then Some KShort
+  else if c =? 4 then Some KUShort
+  else if c =? 5 then Some KInt
+  else if c =? 6 then Some KUInt
+  else if c =? 7 then Some KLong
+  else if c =? 8 then Some KULong
+  else if 100 <=? c then
+    let d := c - 100 in
+    let q := d / 4 in
+    let r := d mod 4 in
+    if r =? 0 then Some (KBits false q)
+    else if r =? 1 then Some (KBits true q)
+    else if r =? 2 then Some (KBits false (- q))
+    else Some (KBits true (- q))
+  else None.
+
+(** Temporaries of kind [k] ([__tmp] of [cabs2cil.ml]). *)
+Definition api_tmp (k : ikind) : ident := 1000000 + kind_code k.
+
+Definition decode_tmp (y : ident) : option ikind :=
+  if 1000000 <=? y then decode_kind_code (y - 1000000) else None.
+
 Definition tenv_of (l : list (ident * ikind)) (y : ident) : ikind :=
-  match find (fun p => Z.eqb (fst p) y) l with Some (_, k) => k | None => KInt end.
+  match decode_tmp y with
+  | Some k => k
+  | None => match find (fun p => Z.eqb (fst p) y) l with Some (_, k) => k | None => KInt end
+  end.
 
 Definition mem_of (l : list (ident * Z)) : ident -> Z -> Z :=
   fun y o => if Z.eqb o 0 then match find (fun p => Z.eqb (fst p) y) l with Some (_, v) => v | None => 0 end else 0.
 
 Definition oracle_of (orc : list Z) : ident -> nat -> list Z -> Z := fun _ n _ => nth n orc 0.
-
-Definition kind_code (k : ikind) : Z :=
-  match k with
-  | KBool => 0 | KChar => 1 | KUChar => 2 | KShort => 3 | KUShort => 4
-  | KInt => 5 | KUInt => 6 | KLong => 7 | KULong => 8
-  | KBits sg w => 100 + 2 * Z.abs w + (if sg then 1 else 0)
-  end.
-
-(** Temporaries of kind [k] ([__tmp] of [cabs2cil.ml]). *)
-Definition api_tmp (k : ikind) : ident := 1000000 + kind_code k.
 
 Definition observe (st : state) (obs : list ident) : list Z := map (fun y => st_mem st y 0) obs.
 
@@ -128,3 +161,103 @@ Definition api_merge (p : list tu) : list (mname * option Z) := merge p.
 Definition api_rename_ref (p : list tu) (i : nat) (x : Z) : mname := rename_ref p i x.
 Definition api_lookup (m : list (mname * option Z)) (n : mname) : option Z := lookup m n.
 Definition api_keep_closure (fuel : nat) (g : graph) (roots : list Z) : option (list Z) := keep_closure fuel g roots.
+
+(** ** Wrapper soundness theorems *)
+
+Lemma kind_code_nonneg : forall k, 0 <= kind_code k.
+Proof.
+  destruct k as [| | | | | | | | |sg w]; unfold kind_code; try lia.
+  destruct (Z.leb_spec 0 w); destruct sg; lia.
+Qed.
+
+Lemma decode_kind_code_ok : forall k, decode_kind_code (kind_code k) = Some k.
+Proof.
+  destruct k as [| | | | | | | | |sg w]; try reflexivity.
+  unfold kind_code, decode_kind_code.
+  destruct (Z.leb_spec 0 w) as [Hw|Hw]; destruct sg;
+  match goal with |- context [if ?c =? 0 then _ else _] =>
+    assert (Hc : 100 <= c) by lia;
+    replace (c =? 0) with false by (symmetry; apply Z.eqb_neq; lia);
+    replace (c =? 1) with false by (symmetry; apply Z.eqb_neq; lia);
+    replace (c =? 2) with false by (symmetry; apply Z.eqb_neq; lia);
+    replace (c =? 3) with false by (symmetry; apply Z.eqb_neq; lia);
+    replace (c =? 4) with false by (symmetry; apply Z.eqb_neq; lia);
+    replace (c =? 5) with false by (symmetry; apply Z.eqb_neq; lia);
+    replace (c =? 6) with false by (symmetry; apply Z.eqb_neq; lia);
+    replace (c =? 7) with false by (symmetry; apply Z.eqb_neq; lia);
+    replace (c =? 8) with false by (symmetry; apply Z.eqb_neq; lia);
+    replace (100 <=? c) with true by (symmetry; apply Z.leb_le; lia)
+  end.
+  - replace (100 + 4 * w + 1 - 100) with (1 + w * 4) by lia.
+    rewrite Z.div_add, Z.mod_add by lia; reflexivity.
+  - replace (100 + 4 * w + 0 - 100) with (0 + w * 4) by lia.
+    rewrite Z.div_add, Z.mod_add by lia; reflexivity.
+  - replace (100 + 4 * - w + 2 + 1 - 100) with (3 + (- w) * 4) by lia.
+    rewrite Z.div_add, Z.mod_add by lia; simpl; f_equal; f_equal; lia.
+  - replace (100 + 4 * - w + 2 + 0 - 100) with (2 + (- w) * 4) by lia.
+    rewrite Z.div_add, Z.mod_add by lia; simpl; f_equal; f_equal; lia.
+Qed.
+
+Lemma decode_api_tmp : forall k, decode_tmp (api_tmp k) = Some k.
+Proof.
+  intro k; unfold decode_tmp, api_tmp.
+  pose proof (kind_code_nonneg k) as H.
+  destruct (Z.leb_spec 1000000 (1000000 + kind_code k)); [|lia].
+  replace (1000000 + kind_code k - 1000000) with (kind_code k) by lia.
+  apply decode_kind_code_ok.
+Qed.
+
+Theorem api_tmp_inj : forall k1 k2, api_tmp k1 = api_tmp k2 -> k1 = k2.
+Proof.
+  intros k1 k2 E; pose proof (f_equal decode_tmp E) as H; rewrite !decode_api_tmp in H; congruence.
+Qed.
+
+Theorem tenv_of_api_tmp : forall l k, tenv_of l (api_tmp k) = k.
+Proof. intros l k; unfold tenv_of; rewrite decode_api_tmp; reflexivity. Qed.
+
+Lemma user_id_not_tmp : forall y, y < 1000000 -> ~ is_tmp api_tmp y.
+Proof. intros y Hy [k E]; unfold api_tmp in E; pose proof (kind_code_nonneg k); lia. Qed.
+
+Theorem api_lower_sound : forall tenvl orc x r init obs vals tr,
+  x < 1000000 -> (forall y, In y obs -> y < 1000000) ->
+  calls_wt (tenv_of tenvl) (oracle_of orc) api_tmp r ->
+  api_asg_src tenvl orc x r init obs = Some (vals, tr) ->
+  exists n, api_run tenvl orc n (api_lower tenvl x r) init obs = Some (ONormal, vals, tr).
+Proof.
+  intros tenvl orc x r init obs vals tr Hx Hobs Hwt Hsrc.
+  unfold api_asg_src in Hsrc.
+  destruct (asg_src (tenv_of tenvl) (oracle_of orc) x r (mkState (mem_of init) [])) as [st'|] eqn:Ea; [|discriminate].
+  inversion Hsrc; subst; clear Hsrc.
+  destruct (asg_sound (tenv_of tenvl) (oracle_of orc) api_tmp r x _ st' (user_id_not_tmp x Hx) Hwt Ea)
+    as (n & st'' & Hexec & Htr & Hmem).
+  exists n; unfold api_run, api_lower; rewrite Hexec, Htr.
+  f_equal; f_equal; f_equal.
+  unfold observe; apply map_ext_in; intros y Iy; apply Hmem, user_id_not_tmp, Hobs, Iy.
+Qed.
+
+Theorem api_lower_postinc_sound : forall tenvl orc y x d init obs vals,
+  x < 1000000 -> y < 1000000 -> y <> x -> (forall z, In z obs -> z < 1000000) ->
+  in_range KInt d = true -> in_range (tenv_of tenvl x) (mem_of init x 0) = true ->
+  api_postinc_src tenvl y x d init obs = Some vals ->
+  api_run tenvl orc 5 (api_lower_postinc tenvl y x d) init obs = Some (ONormal, vals, []).
+Proof.
+  intros tenvl orc y x d init obs vals Hx Hy D Hobs Rd Rx Hsrc.
+  unfold api_postinc_src in Hsrc.
+  destruct (postinc_src (tenv_of tenvl) y x d (mkState (mem_of init) [])) as [st'|] eqn:Ep; [|discriminate].
+  inversion Hsrc; subst; clear Hsrc.
+  destruct (postinc_sound (tenv_of tenvl) (oracle_of orc) api_tmp y x d (mkState (mem_of init) []) st'
+              (tenv_of_api_tmp tenvl (tenv_of tenvl x)) (user_id_not_tmp x Hx) (user_id_not_tmp y Hy) D Rd Rx Ep)
+    as (st'' & Hexec & Htr & Hmem).
+  unfold api_run, api_lower_postinc; rewrite Hexec, Htr.
+  assert (Htr0 : st_trace st' = []).
+  { unfold postinc_src in Ep; simpl in Ep; destruct (binop_eval OAdd (tenv_of tenvl x) (mem_of init x 0) KInt d) as [[r rk]|];
+      inversion Ep; reflexivity. }
+  rewrite Htr0; f_equal; f_equal; f_equal.
+  unfold observe; apply map_ext_in; intros z Iz; apply Hmem, user_id_not_tmp, Hobs, Iz.
+Qed.
+
+Theorem api_labelled_spec : forall s, api_labelled s = true <-> labelled s.
+Proof.
+  intro s; unfold api_labelled, labelled; rewrite forallb_forall; split; intros H t I;
+    specialize (H t I); destruct (labels_of_id s t); congruence || auto.
+Qed.
