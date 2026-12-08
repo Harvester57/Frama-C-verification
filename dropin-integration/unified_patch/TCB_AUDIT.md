@@ -1,10 +1,10 @@
-# Trusted Computing Base Audit: Unified Drop-In Integration v2
+# Trusted Computing Base Audit: Unified Drop-In Integration v3
 
-This audit summarizes the combined trusted computing base (TCB) when Track 2 ([`../kernel_patch/verified-kernel.patch`](../kernel_patch/verified-kernel.patch)), Engine Hooks ([`../engine_patch/verified-engine.patch`](../engine_patch/verified-engine.patch)), and all six Track 1 Eva domain plugins ([`../eva_plugins/build.sh`](../eva_plugins/build.sh) + [`../engine_patch/verified-taint-overlay.patch`](../engine_patch/verified-taint-overlay.patch)) are composed into one Frama-C `35.0~~dev` (`438c6df4c2`) build. It builds on and cites the layer-specific audits in [`../TCB_AUDIT.md`](../TCB_AUDIT.md) and [`../engine_patch/TCB_AUDIT.md`](../engine_patch/TCB_AUDIT.md).
+This audit summarizes the combined trusted computing base (TCB) when Track 2 Kernel ([`../kernel_patch/verified-kernel.patch`](../kernel_patch/verified-kernel.patch)), Engine Hooks ([`../engine_patch/verified-engine.patch`](../engine_patch/verified-engine.patch)), Non-Eva Verified Subsystems ([`../non_eva_patch/verified-non-eva.patch`](../non_eva_patch/verified-non-eva.patch)), and all eight Track 1 Eva domain plugins ([`../eva_plugins/build.sh`](../eva_plugins/build.sh) + [`../engine_patch/verified-taint-overlay.patch`](../engine_patch/verified-taint-overlay.patch)) are composed into one Frama-C `35.0~~dev` (`438c6df4c2`) build. It builds on and cites [`../TCB_AUDIT.md`](../TCB_AUDIT.md), [`../engine_patch/TCB_AUDIT.md`](../engine_patch/TCB_AUDIT.md), and [`../non_eva_patch/TCB_AUDIT.md`](../non_eva_patch/TCB_AUDIT.md).
 
 ## 1. Rocq-Verified Cores (Proved, Zero `Admitted`, Zero Custom Axioms)
 
-Ten extracted OCaml cores are compiled read-only from their verified stage directories (never vendored into `dropin-integration/`):
+Twenty-one extracted OCaml cores are compiled read-only from their verified stage directories (never vendored into `dropin-integration/`):
 
 | Stage | Extracted module | Linked into | Rocq theorems | `Admitted` |
 | :--- | :--- | :--- | ---: | ---: |
@@ -12,15 +12,26 @@ Ten extracted OCaml cores are compiled read-only from their verified stage direc
 | [`../../fval-verified/`](../../fval-verified/README.md) | `fval_core_rocq` | `frama-c.verified_cores` (`src/verified_cores/`) | 201 | 0 |
 | [`../../builtins-float-verified/`](../../builtins-float-verified/README.md) | `builtins_float_core_rocq` | `frama-c.verified_cores` (`src/verified_cores/`) | 84 | 0 |
 | [`../../cvalue-verified/`](../../cvalue-verified/README.md) | `cvalue_core_rocq` | `frama-c.verified_cores` (`src/verified_cores/`) | 447 | 0 |
+| [`../../offsetmap-verified/`](../../offsetmap-verified/README.md) | `offsetmap_core_rocq` | `frama-c.verified_cores` (`src/verified_cores/`) | 181 | 0 |
+| [`../../model-verified/`](../../model-verified/README.md) | `model_core_rocq` | `frama-c.verified_cores` (`src/verified_cores/`) | 327 | 0 |
 | [`../../inout-sign-verified/`](../../inout-sign-verified/README.md) | `inout_sign_core_rocq` | `dropin_common.cmxs` | 179 | 0 |
 | [`../../equality-verified/`](../../equality-verified/README.md) | `equality_core_rocq` | `dropin_common.cmxs` | 217 | 0 |
 | [`../../taint-verified/`](../../taint-verified/README.md) | `taint_core_rocq` | `frama-c.verified_engine_cores` and `dropin_common.cmxs` | 187 | 0 |
 | [`../../symbolic-locs-verified/`](../../symbolic-locs-verified/README.md) | `symbolic_locs_core_rocq` | `dropin_common.cmxs` | 166 | 0 |
 | [`../../octagons-verified/`](../../octagons-verified/README.md) | `octagons_core_rocq` | `dropin_common.cmxs` | 205 | 0 |
 | [`../../gauges-verified/`](../../gauges-verified/README.md) | `gauges_core_rocq` | `dropin_common.cmxs` | 332 | 0 |
-| **Total** | **10 cores** | **3 isolated compilation units** | **2,145** | **0** |
+| [`../../bitwise-offsm-verified/`](../../bitwise-offsm-verified/README.md) | `bitwise_offsm_rocq` | `dropin_common.cmxs` | 133 | 0 |
+| [`../../multidim-glue-verified/`](../../multidim-glue-verified/README.md) | `multidim_glue_rocq` | `dropin_common.cmxs` | 85 | 0 |
+| [`../../rte-verified/`](../../rte-verified/README.md) | `rte_core_rocq` | `frama-c.verified_non_eva_cores` (`src/verified_non_eva_cores/`) | 80 | 0 |
+| [`../../acsl-typing-verified/`](../../acsl-typing-verified/README.md) | `acsl_typing_core_rocq` | `frama-c.verified_non_eva_cores` (`src/verified_non_eva_cores/`) | 109 | 0 |
+| [`../../cil-verified/`](../../cil-verified/README.md) | `cil_core_rocq` | `frama-c.verified_non_eva_cores` (`src/verified_non_eva_cores/`) | 121 | 0 |
+| [`../../cil-transform-verified/`](../../cil-transform-verified/README.md) | `cil_transform_core_rocq` | `frama-c.verified_non_eva_cores` (`src/verified_non_eva_cores/`) | 72 | 0 |
+| [`../../wp-qed-verified/`](../../wp-qed-verified/README.md) | `wp_qed_core_rocq` | `frama-c.verified_non_eva_cores` (`src/verified_non_eva_cores/`) | 353 | 0 |
+| [`../../wp-vc-verified/`](../../wp-vc-verified/README.md) | `wp_vc_core_rocq` | `frama-c.verified_non_eva_cores` (`src/verified_non_eva_cores/`) | 81 | 0 |
+| [`../../wp-region-why3-verified/`](../../wp-region-why3-verified/README.md) | `wp_region_why3_core_rocq` | `frama-c.verified_non_eva_cores` (`src/verified_non_eva_cores/`) | 147 | 0 |
+| **Total** | **21 cores** | **4 isolated compilation units** | **3,834** | **0** |
 
-All extracted modules are audited in their stages for zero `Obj.magic`, zero `assert false`, zero physical equality (`==`), and zero mutable references.
+All extracted modules are audited in their stages for zero `Obj.magic`, zero `assert false`, zero physical equality (`==`), and zero mutable references. Note that `multidim_glue_rocq` is self-contained and includes the verified `Multidim_core` types and operations.
 
 ### Dual linkage of `Taint_core`
 
@@ -28,28 +39,27 @@ In the unified build, `taint_core_rocq` is compiled once into `frama-c.verified_
 
 ## 2. Unverified Boundary Summary
 
-Everything outside the 10 extracted cores above is unverified OCaml/C glue and must be trusted:
+Everything outside the 21 extracted cores above is unverified OCaml/C/Why3 glue and must be trusted:
 
 | Component | Files | Size | Role |
 | :--- | ---: | :--- | :--- |
-| Track 2 kernel patch ([`../kernel_patch/verified-kernel.patch`](../kernel_patch/verified-kernel.patch)) | 7 files in `src/kernel/` | `+417/-20` lines | Delegates `Int_interval`, `Int_val`, `Ival`, and binary32/binary64 `Fval` (`Float_interval.Fc_verified`) to `frama-c.verified_cores` (`Ival_core`, `Fval_core`, `BuiltinsFloat_core`, `Cvalue_core`) |
-| Engine taint hooks ([`../engine_patch/verified-engine.patch`](../engine_patch/verified-engine.patch)) | 8 files in `plugins/eva/src/` | `+190/-1` lines | Adds `Engine_taint_hooks` (assume-probe registry and logic-written base table), Mem_exec base extension (`#34`), and post-dominator trace merge (`#48`) |
+| Track 2 kernel patch ([`../kernel_patch/verified-kernel.patch`](../kernel_patch/verified-kernel.patch)) | 13 files in `src/kernel/` | `+574/-32` lines | Delegates `Int_interval`, `Int_val`, `Ival`, `Fval` (`Float_interval.Fc_verified`), `Cvalue.V_Or_Uninitialized`, `Offsetmap`, `Locations`, `Lmap`, `Lmap_bitwise`, and `Base` to `frama-c.verified_cores` |
+| Engine taint hooks ([`../engine_patch/verified-engine.patch`](../engine_patch/verified-engine.patch)) | 8 files in `plugins/eva/src/` | `+190/-1` lines | Adds `Engine_taint_hooks`, Mem_exec base extension (`#34`), and post-dominator trace merge (`#48`) |
+| Non-Eva verified patch ([`../non_eva_patch/verified-non-eva.patch`](../non_eva_patch/verified-non-eva.patch)) | 23 files across `src/lib/`, `src/kernel/`, `plugins/rte/`, `plugins/wp/` | `+394/-95` lines | Routes RTE, ACSL typing/logic, CIL/CilTransform, and WP/Qed/Why3 defects through `frama-c.verified_non_eva_cores` (re-exported via `src/lib/dune`) |
 | Shared plugin glue and profiler ([`../eva_plugins/common/dropin_glue.ml`](../eva_plugins/common/dropin_glue.ml), [`../eva_plugins/common/dropin_profile.ml`](../eva_plugins/common/dropin_profile.ml)) | 2 `.ml` files | 117 lines | Identifier interning, location flattening, and exit-time `Gc.quick_stat` logging |
-| Track 1 domain adapters (`verified_sign`, `verified_equality`, `verified_symbolic_locs`, `verified_taint`, `verified_octagon`, `verified_gauges`) | 6 `.ml` files | 4,813 lines | Eva `Domain` / `Domain_functor` wrappers around the 6 domain cores (`371 + 783 + 744 + 1,014 + 1,309 + 592` lines) |
+| Track 1 domain adapters (`verified_sign`, `verified_equality`, `verified_symbolic_locs`, `verified_taint`, `verified_octagon`, `verified_gauges`, `verified_bitwise`, `verified_multidim`) | 8 `.ml` files | 6,481 lines | Eva `Domain` / `Domain_functor` / `Abstractions.Hooks` wrappers around the 8 domain cores (`371 + 783 + 744 + 1,014 + 1,309 + 592 + 877 + 791` lines) |
 | Build-time taint overlay ([`../engine_patch/verified-taint-overlay.patch`](../engine_patch/verified-taint-overlay.patch)) | 1 patch on copy of `verified_taint.ml` | `+9/-0` lines | Calls `Eva__Engine_taint_hooks.record_logic_written` and `register_assume_probe Domain.key` |
 | Arithmetic and rounding shims | 3 files (`zarith_shim.ml`, `float_shim.ml`, `float_shim_stubs.c`) | shared | Maps Rocq `Z` to Zarith and IEEE-754 directed rounding to C99 `fesetround` stubs with save/restore hygiene |
 
-Total patched upstream Frama-C footprint: **15 disjoint files** (`+607/-21` lines). Total unverified plugin OCaml footprint: **4,930 lines** + **9 overlay lines**.
+Total patched upstream Frama-C footprint: **44 strictly disjoint files** (`+1,158/-128` lines). Total unverified plugin OCaml footprint: **6,598 lines** + **9 overlay lines**.
 
 ## 3. Cross-Layer Resolution and Open Limitations
 
-1. **Resolution of cross-layer defect [#198](https://github.com/Harvester57/Frama-C-verification/issues/198) (`equality` `coop_eval` / `Alarmset.all`).**
-   - Applying [`../../eva-glue-verified/patches/fix_198_and_adapters.patch`](../../eva-glue-verified/patches/fix_198_and_adapters.patch) to [`../eva_plugins/verified_equality/verified_equality.ml`](../eva_plugins/verified_equality/verified_equality.ml) replaces the unverified `Alarmset.none` return in `coop_eval` with `Alarmset.all` (neutral for `Domain_product`'s `Alarmset.inter`, proved sound by `EvaGlue_core` theorems `eq_coop_fixed_sound` and `fixed_eq_coop_eval_preserves_alarms`).
-   - All `89` simultaneous full-stack cases (with all six verified plugins + Track 2 kernel + Engine hooks active) pass with `0` crashes, `0` soundness regressions, and `0` tracked cross-layer interactions, including `59-free-dangling`, `198-eq-free`, and `198-eq-scope`.
-2. **Engine and remaining Cvalue plumbing remain native.**
-   - Outside the two hooked taint decisions (`#34`, `#48`) and the Track 2 kernel abstractions (`Int_interval`, `Int_val`, `Ival`, `Fval`), Eva's abstract interpreter, `Cvalue.V` (`Base.Hptmap` / `Origin.t`), `Cvalue_forward`, `Cvalue_backward`, `Offsetmap`, `Domain_product`, `Dominators.postdominates`, and C expression evaluation remain unverified native OCaml.
-   - All assumptions documented in [`../TCB_AUDIT.md`](../TCB_AUDIT.md) (Sections 3-7, including `verified-octagon` and `verified-gauges` adapter notes in [`../eva_plugins/verified_octagon/NOTES.md`](../eva_plugins/verified_octagon/NOTES.md) and [`../eva_plugins/verified_gauges/NOTES.md`](../eva_plugins/verified_gauges/NOTES.md)) and [`../engine_patch/TCB_AUDIT.md`](../engine_patch/TCB_AUDIT.md) continue to apply.
-3. **Overlay build order and dynlink determinism.**
-   - [`./run_unified_dropin.sh`](./run_unified_dropin.sh) compiles `verified_sign`, `verified_equality`, `verified_symbolic_locs`, `verified_octagon`, and `verified_gauges` via [`../eva_plugins/build.sh`](../eva_plugins/build.sh) and then builds overlaid `verified_taint` (plus `dropin_common.cmxs` and `dropin_profile.cmxs`) into the same directory via [`../engine_patch/build_overlay_plugin.sh`](../engine_patch/build_overlay_plugin.sh), then verifies that all eight `.cmxs` modules dynlink together in one `frama-c -load-module` call.
-4. **Measurement harness asymmetry noted explicitly.**
-   - In the C99 corpus comparison, native baselines (`cvalue`, `cvalue,taint`, `cvalue,octagon`, `cvalue,gauges`, and native 6-domain stack) load only `dropin_profile.cmxs`, while the unified overlaid plugin runs load `dropin_profile.cmxs`, `dropin_common.cmxs`, and all six verified `.cmxs` adapters. Measured overheads therefore include full real-world plugin dynlink startup cost.
+1. **Cross-layer interaction closure (`107/107` simultaneous 8-domain cases sound):**
+   - `verified-equality` preserves `!\dangling` and `\initialized` alarms (`#198`, `Alarmset.all`).
+   - `verified-multidim` evaluates full `PlusPI` pointer expressions when index expressions have no symbolic linear bound (preserving concrete offsets on indirect accesses such as `s[*pos]`), erases whole touched bases in `logic_assign` for multi-byte builtins (`memcpy`/`memset`), and returns `api_glue_cm_top` on both `start_call` and `finalize_call` for recursive calls (avoiding native `multidim` aborts and stale shadow-variable bindings on `60-recursive-finalize-stale`).
+   - All `107` simultaneous 8-domain cases pass with `0` crashes, `0` soundness regressions, `0` tracked interactions, and `0` control differences.
+2. **Remaining native code and external solvers:**
+   - Unpatched Eva engine plumbing (outside `#34`/`#48`), unpatched `Offsetmap`/`Lmap`/`Cvalue` helper functions, Why3/Alt-Ergo/Z3 external solvers, OCaml `5.5.2`, Zarith `1.14`, and non-Eva defects outside the 23-file patch (enumerated in [`../non_eva_patch/TCB_AUDIT.md`](../non_eva_patch/TCB_AUDIT.md)) remain in the TCB.
+3. **Measurement harness asymmetry noted explicitly:**
+   - Native corpus baselines load only `dropin_profile.cmxs`, while unified overlaid plugin runs load `dropin_profile.cmxs`, `dropin_common.cmxs`, and all eight verified `.cmxs` adapters; `cvalue,verified-multidim` is measured against native `cvalue` and the full 8-domain verified stack against the 7-domain native stack because native `multidim` aborts on recursive benchmarks (`b11`, `b12`, `b13`).

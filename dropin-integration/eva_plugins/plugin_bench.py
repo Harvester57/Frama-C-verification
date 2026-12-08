@@ -34,6 +34,8 @@ ADAPTERS = [
     "verified_symbolic_locs",
     "verified_octagon",
     "verified_gauges",
+    "verified_bitwise",
+    "verified_multidim",
 ]
 
 # (native -eva-domains name, verified name) per domain of interest.
@@ -44,6 +46,8 @@ DOMAINS = {
     "taint": ("taint", "verified-taint"),
     "octagon": ("octagon", "verified-octagon"),
     "gauges": ("gauges", "verified-gauges"),
+    "bitwise": ("bitwise", "verified-bitwise"),
+    "multidim": ("multidim", "verified-multidim"),
 }
 
 # Matched case-insensitively. Frama-C 34.0~beta reports an OCaml assertion
@@ -56,6 +60,7 @@ CRASH_MARKERS = (
     "unexpected error",
     "fatal error",
     "stack overflow",
+    "plug-in eva aborted",
 )
 
 

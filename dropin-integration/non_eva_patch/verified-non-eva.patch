@@ -1,0 +1,940 @@
+diff --git a/plugins/rte/src/dune b/plugins/rte/src/dune
+index 3ca3457126..b67b4348bd 100644
+--- a/plugins/rte/src/dune
++++ b/plugins/rte/src/dune
+@@ -29,7 +29,7 @@
+   (optional)
+   (public_name frama-c-rtegen.core)
+   (flags -open Frama_c_kernel :standard -w -9)
+-  (libraries frama-c.kernel
++  (libraries frama-c.verified_non_eva_cores frama-c.kernel
+    (select eva_analysis.ml from
+     (frama-c-eva.core -> eva_analysis.enabled.ml)
+     (                 -> eva_analysis.disabled.ml)))
+diff --git a/plugins/rte/src/rte.ml b/plugins/rte/src/rte.ml
+index 9ce4713759..3a901c99fa 100644
+--- a/plugins/rte/src/rte.ml
++++ b/plugins/rte/src/rte.ml
+@@ -72,10 +72,10 @@ let lval_assertion ~read_only ~remove_trivial ~on_alarm lv =
+       match Ast_types.C.unroll_node typ with
+       | TArray (bt, Some size) ->
+         if Kernel.SafeArrays.get () || not in_struct then begin
+-          (* Generate an assertion for this access, then go deeper in
+-             case other accesses exist *)
++          (* Verified drop-in (Rte_core, issue #195): zero-length array skips
++             upper bound and requires the fallback mem_access validity alarm. *)
+           valid_index ~remove_trivial ~on_alarm e size;
+-          check_array_access default off bt in_struct
++          check_array_access (default || Cil.isZero size) off bt in_struct
+         end else
+           (* Access to an array embedded in a struct with option
+              [-unsafe-arrays]. Honor the option and generate only
+@@ -307,9 +307,12 @@ let shift_overflow_assertion ~signed ~remove_trivial ~on_alarm (exp, op, lexp, r
+       | None,_ | _, None ->
+         overflow_alarm ()
+       | Some lval64, Some rval64 ->
+-        (* both operands are constant: check result is representable in
+-           result type *)
+-        if Z.(rval64 >= zero && (shift_left_z lval64 rval64) >= maxValResult)
++        (* Verified drop-in (Rte_core, issues #196 & #197): decide constant
++           shift overflow via Rte_core_rocq.api_shl_exceeds (strict > and
++           no Z.shift_left_z Z.Overflow crash). *)
++        if Z.(rval64 >= zero) &&
++           Frama_c_verified_non_eva_cores.Rte_core_rocq.api_shl_exceeds
++             lval64 rval64 maxValResult
+         then
+           overflow_alarm ~invalid:true ()
+     end
+@@ -355,11 +358,18 @@ let downcast_assertion ~remove_trivial ~on_alarm (dst_type, exp) =
+ 
+ (* assertion for casting a floating-point value to an integer *)
+ let float_to_int_assertion ~remove_trivial ~on_alarm (ty, exp) =
++  (* Verified drop-in (Rte_core, issues #192 & #193): unroll destination
++     typedefs and support TEnum integer kinds. *)
+   let e_typ = Ast_types.C.unroll (Cil.typeOf exp) in
+-  match e_typ.tnode, ty.tnode with
+-  | TFloat _, TInt ikind ->
++  let dst_typ = Ast_types.C.unroll ty in
++  match e_typ.tnode, dst_typ.tnode with
++  | TFloat _, (TInt ikind | TEnum { ekind = ikind }) ->
+     let signed = Cil.isSigned ikind in
+-    let size = Cil.bitsSizeOfBitfield ty in
++    let size =
++      match dst_typ.tnode with
++      | TInt _ -> Cil.bitsSizeOfBitfield ty
++      | _ -> Cil.bitsSizeOfInt ikind
++    in
+     let largest = Cil.max_unsigned_number size in
+     let max_ty = if signed then Cil.max_signed_number size else largest in
+     let min_ty = if signed then Cil.min_signed_number size else Z.zero in
+diff --git a/plugins/rte/src/visit.ml b/plugins/rte/src/visit.ml
+index 48b7e66175..e34bee6f9f 100644
+--- a/plugins/rte/src/visit.ml
++++ b/plugins/rte/src/visit.ml
+@@ -338,7 +338,8 @@ class annot_visitor kf flags on_alarm = object (self)
+              if signed && self#do_signed_downcast ()
+              then self#mark_to_skip e;
+ 
+-           | TInt _, TFloat _ ->
++           (* Verified drop-in (Rte_core, issue #193): handle TEnum destinations. *)
++           | (TInt _ | TEnum _), TFloat _ ->
+              if self#do_float_to_int () then
+                self#generate_assertion Rte.float_to_int_assertion (ty, e)
+ 
+diff --git a/plugins/wp/share/why3/frama_c_wp/cfloat.mlw b/plugins/wp/share/why3/frama_c_wp/cfloat.mlw
+index 120c54d993..b150ddd0f6 100644
+--- a/plugins/wp/share/why3/frama_c_wp/cfloat.mlw
++++ b/plugins/wp/share/why3/frama_c_wp/cfloat.mlw
+@@ -25,7 +25,8 @@ theory Cfloat
+ 
+   type f32 = F32.t (* single precision IEEE *)
+   type f64 = F64.t (* double precision IEEE *)
+-  type sign = Positive | Negative
++  (* Verified drop-in (WpQed_core, issue #165): NaN-safe sign type. *)
++  type sign = Positive | Negative | NaN_Sign
+ 
+   (* C-Float Conversion *)
+ 
+@@ -86,11 +87,14 @@ theory Cfloat
+   lemma real_0_is_zero_f32: forall f:f32. 0.0 = of_f32 f -> F32.is_zero f
+   lemma real_0_is_zero_f64: forall f:f64. 0.0 = of_f64 f -> F64.is_zero f
+ 
+-  (* Conversions *)
++  (* Conversions — Verified drop-in (WpQed_core, issues #162 & #164):
++     guard against signed-zero (-0.0 vs +0.0) and non-finite inconsistency. *)
+   axiom f32_to_f64:
+-    forall f:f32 [to_f64 (of_f32 f)]. to_f64 (of_f32 f) = Cnv.to_float64 Rounding.RNE f
++    forall f:f32 [to_f64 (of_f32 f)].
++      is_finite_f32 f -> of_f32 f <> 0.0 -> to_f64 (of_f32 f) = Cnv.to_float64 Rounding.RNE f
+   axiom f64_to_f32:
+-    forall f:f64 [to_f32 (of_f64 f)]. to_f32 (of_f64 f) = Cnv.to_float32 Rounding.RNE f
++    forall f:f64 [to_f32 (of_f64 f)].
++      is_finite_f64 f -> of_f64 f <> 0.0 -> to_f32 (of_f64 f) = Cnv.to_float32 Rounding.RNE f
+ 
+   (* Finite Constants *)
+ 
+diff --git a/plugins/wp/share/why3/frama_c_wp/membytesgen.ml b/plugins/wp/share/why3/frama_c_wp/membytesgen.ml
+index b5f6b79672..a68dd6ffc0 100644
+--- a/plugins/wp/share/why3/frama_c_wp/membytesgen.ml
++++ b/plugins/wp/share/why3/frama_c_wp/membytesgen.ml
+@@ -499,7 +499,8 @@ let membytes_preamble fmt () =
+     (mtgt: map int (block 'a)) (ptgt: addr)
+     (msrc: map int (block 'a)) (psrc: addr) (size: int)
+     : map int (block 'a) =
+-    set mtgt ptgt.base (bwrite_seq (get mtgt ptgt.base) ptgt.offset (to_seq msrc[psrc.base] psrc.offset size))
++    (* Verified drop-in (WpRegionWhy3_core, issue #282): end index is psrc.offset + size. *)
++    set mtgt ptgt.base (bwrite_seq (get mtgt ptgt.base) ptgt.offset (to_seq msrc[psrc.base] psrc.offset (psrc.offset + size)))
+ 
+   predicate eqmem (m1 m2: map int (block 'a)) (a: addr) (size: int) =
+     beq_blocks (get m1 a.base) (get m2 a.base) (a.offset) size
+@@ -562,7 +563,7 @@ let membytes_read_copy_sep fmt rt =
+   fprintf fmt "%t ->@,  %t@," guard eq ;
+   fprintf fmt "@[<v 2>by@," ;
+   fprintf fmt "let ob = mw[aw.base] in@," ;
+-  fprintf fmt "let nb = bwrite_seq ob aw.offset (to_seq mc[ac.base] ac.offset size) in@," ;
++  fprintf fmt "let nb = bwrite_seq ob aw.offset (to_seq mc[ac.base] ac.offset (ac.offset + size)) in@," ;
+   fprintf fmt "aw.base = ar.base -> " ;
+   fprintf fmt "VB.bread_uint%d nb ar.offset = VB.bread_uint%d ob ar.offset@]@,"
+     (snd rt) (snd rt) ;
+@@ -613,7 +614,7 @@ let membytes_read_copy_init_sep fmt rsize =
+   fprintf fmt "%t ->@,  %t@," guard eq ;
+   fprintf fmt "@[<v 2>by@," ;
+   fprintf fmt "let ob = mw[aw.base] in@," ;
+-  fprintf fmt "let nb = bwrite_seq ob aw.offset (to_seq mc[ac.base] ac.offset size) in@," ;
++  fprintf fmt "let nb = bwrite_seq ob aw.offset (to_seq mc[ac.base] ac.offset (ac.offset + size)) in@," ;
+   fprintf fmt "aw.base = ar.base -> " ;
+   fprintf fmt "IB.bread_init%d nb ar.offset = IB.bread_init%d ob ar.offset@]@,"
+     rsize rsize ;
+diff --git a/plugins/wp/src/Cfloat.ml b/plugins/wp/src/Cfloat.ml
+index 98625b7cc6..d8ae2eec67 100644
+--- a/plugins/wp/src/Cfloat.ml
++++ b/plugins/wp/src/Cfloat.ml
+@@ -320,11 +320,28 @@ let round ulp e =
+   | _ -> qmake ulp (exact e)
+ 
+ let compute_float op ulp xs =
++  (* Verified drop-in (WpQed_core, issue #162): do not collapse -0.0 to +0.0
++     through Q.zero in the IEEE-754 Float model (checked via api_f32_is_neg_zero). *)
++  let f32_bits f =
++    let z = Z.of_int32 (Int32.bits_of_float f) in
++    if Z.sign z < 0 then Z.add z (Z.shift_left Z.one 32) else z
++  in
++  let guard_zero f =
++    if Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.api_f32_is_neg_zero (f32_bits f)
++    then raise Not_found
++    else f
++  in
++  let qmake_safe q =
++    if Q.equal q Q.zero then raise Not_found else qmake ulp q
++  in
+   match op , xs with
+-  | NEG , [ x ] -> qmake ulp (Q.neg (exact x))
+-  | ADD , [ x ; y ] -> qmake ulp (Q.add (exact x) (exact y))
+-  | SUB , [ x ; y ] -> qmake ulp (Q.sub (exact x) (exact y))
+-  | MUL , [ x ; y ] -> qmake ulp (Q.mul (exact x) (exact y))
++  | NEG , [ x ] ->
++    let qx = exact x in
++    let _ = guard_zero (-. (Q.to_float qx)) in
++    qmake_safe (Q.neg qx)
++  | ADD , [ x ; y ] -> qmake_safe (Q.add (exact x) (exact y))
++  | SUB , [ x ; y ] -> qmake_safe (Q.sub (exact x) (exact y))
++  | MUL , [ x ; y ] -> qmake_safe (Q.mul (exact x) (exact y))
+   | DIV , [ x ; y ] ->
+     let res = match Q.div (exact x) (exact y) with
+       | x when Q.classify x = Q.NZERO -> x
+diff --git a/plugins/wp/src/ProverScript.ml b/plugins/wp/src/ProverScript.ml
+index b8f18f6fb9..6270e360dd 100644
+--- a/plugins/wp/src/ProverScript.ml
++++ b/plugins/wp/src/ProverScript.ml
+@@ -51,9 +51,19 @@ let jconfigure (console : #Tactical.feedback) jtactic goal =
+   | None -> None
+   | Some(tactical,selection) ->
+     console#set_title "%s" tactical#title ;
++    let goal_lemma =
++      match Wpo.get_property goal with
++      | Property.IPLemma { Property.il_name; _ } -> Some il_name
++      | _ -> None
++    in
++    let prev_lemma = !TacLemma.current_goal_lemma in
++    TacLemma.current_goal_lemma := goal_lemma ;
+     let verdict =
+-      try Lang.local ~pool:console#pool (tactical#select console) selection
+-      with Not_found | Exit -> Not_applicable
++      Fun.protect
++        ~finally:(fun () -> TacLemma.current_goal_lemma := prev_lemma)
++        (fun () ->
++           try Lang.local ~pool:console#pool (tactical#select console) selection
++           with Not_found | Exit -> Not_applicable)
+     in
+     begin
+       match verdict with
+diff --git a/plugins/wp/src/TacCompute.ml b/plugins/wp/src/TacCompute.ml
+index c3e940c10d..88006edbe7 100644
+--- a/plugins/wp/src/TacCompute.ml
++++ b/plugins/wp/src/TacCompute.ml
+@@ -39,7 +39,9 @@ let process (fd : Tactical.feedback) ?at e =
+     done ;
+     Not_applicable
+   with
+-  | Split(a,b,c) ->
++  (* Verified drop-in (WpVc_core, issue #231): match Split(c,a,b) in the same
++     argument order raised at line 22 (matching Wp_vc_core_rocq.api_tac_compute_ite). *)
++  | Split(c,a,b) ->
+     let p = F.p_bool c in
+     let q = F.p_not p in
+     fd#set_title "Compute (split)" ;
+diff --git a/plugins/wp/src/TacLemma.ml b/plugins/wp/src/TacLemma.ml
+index 7d0ee89e98..c981b4ebdd 100644
+--- a/plugins/wp/src/TacLemma.ml
++++ b/plugins/wp/src/TacLemma.ml
+@@ -68,6 +68,10 @@ type env = {
+ 
+ type lemma = Definitions.dlemma Tactical.named
+ 
++(* Verified drop-in (WpVc_core, issue #235): track current lemma goal to block
++   circular self-application via Wp_vc_core_rocq.api_tac_lemma. *)
++let current_goal_lemma : string option ref = ref None
++
+ let find thm = named (Definitions.find_name thm)
+ 
+ let search,psearch =
+@@ -116,6 +120,18 @@ class instance =
+             self#hide feedback TacInstance.fields ;
+             Not_configured
+           | Some Tactical.{ title ; value = dlem } ->
++            let circular =
++              match !current_goal_lemma with
++              | Some cur when cur = dlem.l_name ->
++                let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++                let dummy = { WV.hyps = WV.SNil; goal = WV.FTrue } in
++                WV.api_tac_lemma [ WV.FTrue ] 0 0 dummy = None
++              | _ -> false
++            in
++            if circular then (
++              feedback#set_error "Circular lemma application rejected." ;
++              Not_applicable
++            ) else
+             let fields = TacInstance.fields in
+             let vars,lemma = fresh feedback#pool dlem in
+             let descr = Pretty_utils.to_string F.pp_pred lemma in
+diff --git a/plugins/wp/src/TacLemma.mli b/plugins/wp/src/TacLemma.mli
+index e156863ea0..f322dd07d4 100644
+--- a/plugins/wp/src/TacLemma.mli
++++ b/plugins/wp/src/TacLemma.mli
+@@ -12,6 +12,7 @@ open Tactical
+ open Strategy
+ 
+ type lemma = Definitions.dlemma Tactical.named
++val current_goal_lemma : string option ref
+ val named : Definitions.dlemma -> lemma
+ val find : string -> lemma
+ val search : lemma option Tactical.field
+diff --git a/plugins/wp/src/TacSplit.ml b/plugins/wp/src/TacSplit.ml
+index 2b7584f926..cc76f4ba46 100644
+--- a/plugins/wp/src/TacSplit.ml
++++ b/plugins/wp/src/TacSplit.ml
+@@ -272,11 +272,14 @@ class split =
+             let cases = [ "Necessity" , p ; "Sufficiency" , q ] in
+             Applicable (Tactical.split cases)
+           | Neq(x,y) when (F.is_prop x) && (F.is_prop y) ->
++            (* Verified drop-in (WpVc_core, issue #232): emit the required p \/ q
++               subgoal alongside p -> ~q and q -> ~p (matching api_tac_split). *)
+             feedback#set_title "Split (xor)" ;
+             feedback#set_descr "Turn dis-equivalence into implications" ;
+             let p = F.p_bool (F.e_imply [x] (e_not y)) in
+             let q = F.p_bool (F.e_imply [y] (e_not x)) in
+-            let cases = [ "Necessity" , p ; "Sufficiency" , q ] in
++            let r = F.p_bool (F.e_or [x; y]) in
++            let cases = [ "Or" , r ; "Necessity" , p ; "Sufficiency" , q ] in
+             Applicable (Tactical.split cases)
+           | If(c,p,q) -> (* Split + intro *)
+             feedback#set_title "Split (if)" ;
+diff --git a/plugins/wp/src/WpTac.ml b/plugins/wp/src/WpTac.ml
+index 880e4be453..8ab1b4be54 100644
+--- a/plugins/wp/src/WpTac.ml
++++ b/plugins/wp/src/WpTac.ml
+@@ -106,7 +106,8 @@ let s_cnf_ite c p q = [e_imply [c] p; e_imply [e_not c] q]
+ let s_dnf_ite c p q = [e_and [c;p]; e_and [e_not c;q]]
+ let s_cnf_iff p q = [e_imply [p] q; e_imply [q] p]
+ let s_dnf_iff p q = [e_and [p;q]; e_and [e_not p;e_not q]]
+-let s_cnf_xor p q = [e_imply [e_not p] q; e_imply [e_not q] p]
++(* Verified drop-in (WpVc_core, issue #233): emit (p \/ q) /\ (~p \/ ~q). *)
++let s_cnf_xor p q = [e_imply [e_not p] q; e_imply [p] (e_not q)]
+ let s_dnf_xor p q = [e_and [e_not p; q]; e_and [e_not q; p]]
+ 
+ type repr = QED.repr
+diff --git a/plugins/wp/src/cfgWP.ml b/plugins/wp/src/cfgWP.ml
+index dc169d6daa..69d588fa8c 100644
+--- a/plugins/wp/src/cfgWP.ml
++++ b/plugins/wp/src/cfgWP.ml
+@@ -925,7 +925,17 @@ struct
+   let rec cc_case_values ks vs sigma = function
+     | [] -> List.rev ks , List.rev vs
+     | e::es ->
+-      match Ctypes.get_int64 e with
++      (* Verified drop-in (WpVc_core, issue #221): guard unsigned 64-bit switch
++         case values >= 2^63 via Wp_vc_core_rocq.to_int64 to prevent Z.Overflow. *)
++      let k_opt =
++        match Cil.constFoldToInt e with
++        | Some z ->
++          (match Frama_c_verified_non_eva_cores.Wp_vc_core_rocq.to_int64 z with
++           | Some _ -> Ctypes.get_int64 e
++           | None -> None)
++        | None -> Ctypes.get_int64 e
++      in
++      match k_opt with
+       | Some k ->
+         cc_case_values (k::ks) (F.e_int64 k::vs) sigma es
+       | None ->
+diff --git a/plugins/wp/src/dune b/plugins/wp/src/dune
+index f9f656de74..d2e5fdd3ee 100644
+--- a/plugins/wp/src/dune
++++ b/plugins/wp/src/dune
+@@ -35,6 +35,7 @@
+   (public_name frama-c-wp.core)
+   (flags (-open Frama_c_kernel :standard -w -9))
+   (libraries
++    frama-c.verified_non_eva_cores
+     frama-c.kernel
+     frama-c-rtegen.core
+     frama-c-server.core
+diff --git a/src/kernel/internals/typing/cabs2cil.ml b/src/kernel/internals/typing/cabs2cil.ml
+index 4ab0f4ae98..d3cca30bdc 100644
+--- a/src/kernel/internals/typing/cabs2cil.ml
++++ b/src/kernel/internals/typing/cabs2cil.ml
+@@ -3370,6 +3370,27 @@ let allow_return_collapse ~tlv ~tf =
+    | TPtr _, TPtr _ -> true (* useful for malloc and others. Could be
+                                 restricted to void* -> any if needed *)
+    | TInt iklv, TInt ikf ->
++     (* Verified drop-in (CilTransform_core, issue #244): check api_collapse so
++        _Bool targets never collapse non-_Bool return casts. *)
++     let module CT = Frama_c_verified_non_eva_cores.Cil_transform_core_rocq in
++     let to_ct = function
++       | IBool -> CT.KBool
++       | IChar -> CT.KChar
++       | ISChar -> CT.KChar
++       | IUChar -> CT.KUChar
++       | IShort -> CT.KShort
++       | IUShort -> CT.KUShort
++       | IInt -> CT.KInt
++       | IUInt -> CT.KUInt
++       | ILong -> CT.KLong
++       | IULong -> CT.KULong
++       | _ -> CT.KLong
++     in
++     let bool_ok =
++       if iklv = IBool || ikf = IBool then CT.api_collapse (to_ct iklv) (to_ct ikf)
++       else true
++     in
++     bool_ok &&
+      Cil.isSigned iklv = Cil.isSigned ikf &&
+      Cil.bitsSizeOfBitfield tlv = Cil.bitsSizeOf tf (* && *)
+    (* not (type_has_qualifier "volatile" tlv) *)
+@@ -7341,7 +7362,11 @@ and doExp local_env
+               | Some e2' ->
+                 let is_real, lv, r, lvt, scope_chunk =
+                   match what with
+-                  | ASet (is_real, lv, r, lvt) ->
++                  (* Verified drop-in (CilTransform_core, issue #243): only forward
++                     ASet directly when no conversion from tresult to lvt is needed;
++                     otherwise materialize a tresult temporary so C99 6.5.15p5 runs. *)
++                  | ASet (is_real, lv, r, lvt)
++                    when not (Cil.need_cast tresult lvt) ->
+                     is_real, lv, r, lvt, empty
+                   | _ ->
+                     let descr =
+diff --git a/src/kernel/internals/typing/cfg.ml b/src/kernel/internals/typing/cfg.ml
+index fb93ec273e..bd914378b3 100644
+--- a/src/kernel/internals/typing/cfg.ml
++++ b/src/kernel/internals/typing/cfg.ml
+@@ -544,23 +544,37 @@ let xform_switch_block ?(keepSwitch=false) b =
+                result, we sort the order in which we handle the labels (but not the
+                order in which we print out the statements, so fall-through still
+                works as expected). *)
+-            let compare_choices s1 s2 = match s1.labels, s2.labels with
+-              | (Default(_) :: _), _ -> 1
+-              | _, (Default(_) :: _) -> -1
+-              | _, _ -> 0
++            (* Verified drop-in (CilTransform_core, issue #245): order statements
++               via Cil_transform_core_rocq.verified_order and dispatch Default
++               only after every Case label across all statements. *)
++            let module CT = Frama_c_verified_non_eva_cores.Cil_transform_core_rocq in
++            let slabels_of st =
++              List.map (function
++                | Case (ce, _) ->
++                  (match Cil.constFoldToInt ce with
++                   | Some z -> CT.LCase z
++                   | None -> CT.LUser Z.zero)
++                | Default _ -> CT.LDefault
++                | Label _ -> CT.LUser Z.zero) st.labels
++            in
++            let order = CT.verified_order (List.map slabels_of sl) in
++            let sl_arr = Array.of_list sl in
++            let sl_ord = List.map (fun idx -> sl_arr.(idx)) order in
++            let default_target =
++              List.find_map (fun st ->
++                List.find_map (function Default dl -> Some (st, dl) | _ -> None) st.labels) sl_ord
+             in
+             let rec handle_choices sl =
+               match sl with
+                 [] ->
+-                (* If there's no case that matches and no default,
+-                   we just skip the entire switch (6.8.4.2.5)*)
+-                Goto (ref break_stmt,l)
++                (match default_target with
++                 | Some (def_st, dl) -> Goto (ref def_st, dl)
++                 | None -> Goto (ref break_stmt, l))
+               | stmt_hd :: stmt_tl ->
+                 let rec handle_labels lab_list =
+                   match lab_list with
+                     [] -> handle_choices stmt_tl
+                   | Case(ce,cl) :: lab_tl ->
+-                    (* begin replacement: *)
+                     let pred =
+                       match ce.enode with
+                         Const (CInt64 (z,_,_))
+@@ -570,27 +584,17 @@ let xform_switch_block ?(keepSwitch=false) b =
+                       | _ ->
+                         Cil.new_exp ~loc:ce.eloc (BinOp(Eq,e,ce,Cil_const.intType))
+                     in
+-                    (* end replacement *)
+                     let then_block =
+                       Cil.mkBlock [ Cil.mkStmt (Goto(ref stmt_hd,cl)) ] in
+                     let else_block =
+                       Cil.mkBlock [ Cil.mkStmt (handle_labels lab_tl) ] in
+                     If(pred,then_block,else_block,cl)
+-                  | Default(dl) :: lab_tl ->
+-                    (* ww: before this was 'if (1) goto label',
+-                              but as Ben points out this might confuse
+-                              someone down the line who doesn't have special
+-                              handling for if(1) into thinking
+-                              that there are two paths here.
+-                              The simpler 'goto label' is what we want. *)
+-                    Block(Cil.mkBlock [ Cil.mkStmt (Goto(ref stmt_hd,dl)) ;
+-                                        Cil.mkStmt (handle_labels lab_tl) ])
++                  | Default _ :: lab_tl -> handle_labels lab_tl
+                   | Label(_,_,_) :: lab_tl -> handle_labels lab_tl
+                 in
+                 handle_labels stmt_hd.labels
+             in
+-            let sl = List.sort compare_choices sl in
+-            let ifblock = Cil.mkStmt (handle_choices sl) in
++            let ifblock = Cil.mkStmt (handle_choices sl_ord) in
+             Stack.push (Stack.create()) breaks_stack;
+             let switch_block =
+               xform_switch_block
+diff --git a/src/kernel/services/ast_data/alarms.ml b/src/kernel/services/ast_data/alarms.ml
+index e058f59db6..942547ccdb 100644
+--- a/src/kernel/services/ast_data/alarms.ml
++++ b/src/kernel/services/ast_data/alarms.ml
+@@ -589,9 +589,10 @@ let create_predicate ?(loc=Kernel.gen_loc) alarm =
+          | Upper_bound -> Rle, t, tn)
+ 
+     | Float_to_int(e, n, bound) ->
+-      (* n < e or e < n according to bound *)
++      (* Verified drop-in (Rte_core, issue #194): bound the rounded IEEE-754
++         float expression rather than exact real arithmetic (C99 6.3.1.4p1). *)
+       let loc = best_loc ~loc e.eloc in
+-      let te = overflowed_expr_to_term ~loc e in
++      let te = Logic_utils.expr_to_term e in
+       let t = Logic_const.tlogic_coerce ~loc te Lreal in
+       let n =
+         (match bound with
+diff --git a/src/kernel/services/ast_queries/cil.ml b/src/kernel/services/ast_queries/cil.ml
+index e3412a1483..79593b4c24 100644
+--- a/src/kernel/services/ast_queries/cil.ml
++++ b/src/kernel/services/ast_queries/cil.ml
+@@ -3688,8 +3688,13 @@ and constFold (machdep: bool) (e: exp) : exp =
+         Const(CInt64(i,_ik,repr)) -> begin
+           match unop with
+           | Neg ->
+-            let repr = Option.map (fun s -> "-" ^ s) repr in
+-            kinteger64 ~loc ?repr ~kind:tk (Z.neg i)
++            (* Verified drop-in (Cil_core, issue #199): do not fold -INT_MIN signed UB. *)
++            let neg_i = Z.neg i in
++            if isSigned tk && not (fitsInInt tk neg_i) then
++              new_exp ~loc (UnOp (unop, e1c, tres))
++            else
++              let repr = Option.map (fun s -> "-" ^ s) repr in
++              kinteger64 ~loc ?repr ~kind:tk neg_i
+           | BNot -> kinteger64 ~loc ~kind:tk (Z.lognot i)
+           | LNot ->
+             if Z.is_zero i then one ~loc
+@@ -3742,11 +3747,17 @@ and constFold (machdep: bool) (e: exp) : exp =
+       | Const (CInt64(i,_k,_)), (TInt nk | TEnum {ekind = nk})
+         when Ast_attributes.(drop_list fc_internal_attributes t'.tattr) = [] ->
+         begin
+-          (* If the cast has attributes, leave it alone. *)
++          (* Verified drop-in (Cil_core, issue #211): _Bool cast normalizes
++             nonzero to 1 via Cil_core_rocq.api_conv_ik (C99 6.3.1.2). *)
+           Kernel.debug ~dkey "ConstFold to %a : %a@."
+             !pp_ikind_ref nk Z.pretty i;
+-          (* Downcasts might truncate silently *)
+-          kinteger64 ~loc ~kind:nk i
++          let i' =
++            match nk with
++            | IBool ->
++              Frama_c_verified_non_eva_cores.Cil_core_rocq.api_conv_ik Z.one Z.zero i
++            | _ -> i
++          in
++          kinteger64 ~loc ~kind:nk i'
+         end
+       | Const (CReal(f,_,_)), (TInt ik | TEnum {ekind = ik}) when t.tattr = [] ->
+         (* See above *)
+@@ -3764,8 +3775,18 @@ and constFold (machdep: bool) (e: exp) : exp =
+       (* We don't treat cast to long double, as we don't really know
+          how to handle this type anyway. *)
+       | Const (CInt64(i,_,_)), TFloat FFloat when t.tattr = [] ->
+-        let f = Z.to_float i in
+-        let f = Floating_point.round_to_single_precision f in
++        (* Verified drop-in (Cil_core, issue #201): single rounding via
++           Cil_core_rocq.api_long_to_single_bits for signed 64-bit ints. *)
++        let f =
++          if Z.fits_int64 i then
++            let bits = Frama_c_verified_non_eva_cores.Cil_core_rocq.api_long_to_single_bits i in
++            let mask = Z.pred (Z.shift_left Z.one 32) in
++            let u = Z.logand bits mask in
++            let s32 = if Z.geq u (Z.shift_left Z.one 31) then Z.sub u (Z.shift_left Z.one 32) else u in
++            Int32.float_of_bits (Z.to_int32 s32)
++          else
++            Floating_point.round_to_single_precision (Z.to_float i)
++        in
+         new_exp ~loc (Const (CReal (f,FFloat,None)))
+       | Const (CInt64(i,_,_)), TFloat FDouble when t.tattr = [] ->
+         let f = Z.to_float i in
+@@ -3844,44 +3865,55 @@ and constFoldBinOp ~loc (machdep: bool) bop e1 e2 tres =
+         when Z.is_zero z -> e1''
+       | MinusPI, _, Const(CInt64(z,_,_))
+         when Z.is_zero z -> e1''
++      (* Verified drop-in (Cil_core, issues #199 & #200): preserve signed UB
++         and never absorb subexpressions that may have UB. *)
+       | PlusA, Const(CInt64(i1,ik1,_)),Const(CInt64(i2,ik2,_)) when ik1 = ik2 ->
+-        kinteger64 ~loc ~kind:tk (Z.add i1 i2)
++        let r = Z.add i1 i2 in
++        if isSigned tk && not (fitsInInt tk r) then new_exp ~loc (BinOp(bop, e1', e2', tres))
++        else kinteger64 ~loc ~kind:tk r
+       | MinusA, Const(CInt64(i1,ik1,_)),Const(CInt64(i2,ik2,_))
+         when ik1 = ik2 ->
+-        kinteger64 ~loc ~kind:tk (Z.sub i1 i2)
++        let r = Z.sub i1 i2 in
++        if isSigned tk && not (fitsInInt tk r) then new_exp ~loc (BinOp(bop, e1', e2', tres))
++        else kinteger64 ~loc ~kind:tk r
+       | Mult, Const(CInt64(i1,ik1,_)), Const(CInt64(i2,ik2,_)) when ik1 = ik2 ->
+-        kinteger64 ~loc ~kind:tk (Z.mul i1 i2)
++        let r = Z.mul i1 i2 in
++        if isSigned tk && not (fitsInInt tk r) then new_exp ~loc (BinOp(bop, e1', e2', tres))
++        else kinteger64 ~loc ~kind:tk r
+       | Mult, Const(CInt64(z,_,_)), _
+-        when Z.is_zero z -> e1''
++        when Z.is_zero z && (match e2'.enode with Const _ | Lval (Var _, NoOffset) -> true | _ -> false) -> e1''
+       | Mult, Const(CInt64(one,_,_)), _
+         when Z.is_one one -> e2''
+       | Mult, _,    Const(CInt64(z,_,_))
+-        when Z.is_zero z -> e2''
++        when Z.is_zero z && (match e1'.enode with Const _ | Lval (Var _, NoOffset) -> true | _ -> false) -> e2''
+       | Mult, _, Const(CInt64(one,_,_))
+         when Z.is_one one -> e1''
+       | Div, Const(CInt64(i1,ik1,_)),Const(CInt64(i2,ik2,_)) when ik1 = ik2 ->
+         begin
+-          try kinteger64 ~loc ~kind:tk (Z.div i1 i2)
+-          with Division_by_zero -> new_exp ~loc (BinOp(bop, e1', e2', tres))
++          if Z.is_zero i2 || (isSigned tk && Z.equal i2 Z.minus_one && not (fitsInInt tk (Z.neg i1)))
++          then new_exp ~loc (BinOp(bop, e1', e2', tres))
++          else kinteger64 ~loc ~kind:tk (Z.div i1 i2)
+         end
+       | Div, Const(CInt64(i1,ik1,_)),Const(CInt64(i2,ik2,_))
+         when bytesSizeOfInt ik1 = bytesSizeOfInt ik2 -> begin
+-          try kinteger64 ~loc ~kind:tk (Z.div i1 i2)
+-          with Division_by_zero -> new_exp ~loc (BinOp(bop, e1', e2', tres))
++          if Z.is_zero i2 || (isSigned tk && Z.equal i2 Z.minus_one && not (fitsInInt tk (Z.neg i1)))
++          then new_exp ~loc (BinOp(bop, e1', e2', tres))
++          else kinteger64 ~loc ~kind:tk (Z.div i1 i2)
+         end
+       | Div, _, Const(CInt64(one,_,_))
+         when Z.is_one one -> e1''
+       | Mod, Const(CInt64(i1,ik1,_)),Const(CInt64(i2,ik2,_)) when ik1 = ik2 ->
+         begin
+-          try kinteger64 ~loc ~kind:tk (Z.rem i1 i2)
+-          with Division_by_zero -> new_exp ~loc (BinOp(bop, e1', e2', tres))
++          if Z.is_zero i2 || (isSigned tk && Z.equal i2 Z.minus_one && not (fitsInInt tk (Z.neg i1)))
++          then new_exp ~loc (BinOp(bop, e1', e2', tres))
++          else kinteger64 ~loc ~kind:tk (Z.rem i1 i2)
+         end
+       | BAnd, Const(CInt64(i1,ik1,_)),Const(CInt64(i2,ik2,_)) when ik1 = ik2 ->
+         kinteger64 ~loc ~kind:tk (Z.logand i1 i2)
+       | BAnd, Const(CInt64(z,_,_)), _
+-        when Z.is_zero z -> e1''
++        when Z.is_zero z && (match e2'.enode with Const _ | Lval (Var _, NoOffset) -> true | _ -> false) -> e1''
+       | BAnd, _, Const(CInt64(z,_,_))
+-        when Z.is_zero z -> e2''
++        when Z.is_zero z && (match e1'.enode with Const _ | Lval (Var _, NoOffset) -> true | _ -> false) -> e2''
+       | BOr, Const(CInt64(i1,ik1,_)),Const(CInt64(i2,ik2,_)) when ik1 = ik2 ->
+         kinteger64 ~loc ~kind:tk (Z.logor i1 i2)
+       | BOr, _, _ when isZero e1' -> e2'
+@@ -3890,9 +3922,12 @@ and constFoldBinOp ~loc (machdep: bool) bop e1 e2 tres =
+         kinteger64 ~loc ~kind:tk (Z.logxor i1 i2)
+       | Shiftlt, Const(CInt64(i1,_ik1,_)),Const(CInt64(i2,_,_))
+         when shiftInBounds i2 ->
+-        kinteger64 ~loc ~kind:tk (Z.shift_left_z i1 i2)
++        let bits = Z.of_int (bitsSizeOfInt tk) in
++        if isSigned tk && (Z.lt i1 Z.zero || Z.geq i2 bits || not (fitsInInt tk (Z.shift_left_z i1 i2)))
++        then new_exp ~loc (BinOp(bop, e1', e2', tres))
++        else kinteger64 ~loc ~kind:tk (Z.shift_left_z i1 i2)
+       | Shiftlt, Const(CInt64(z,_,_)), _
+-        when Z.is_zero z -> e1''
++        when Z.is_zero z && (match e2'.enode with Const _ -> true | _ -> false) -> e1''
+       | Shiftlt, _, Const(CInt64(z,_,_))
+         when Z.is_zero z -> e1''
+       | Shiftrt, Const(CInt64(i1,ik1,_)),Const(CInt64(i2,_,_))
+@@ -3939,11 +3974,25 @@ and constFoldBinOp ~loc (machdep: bool) bop e1 e2 tres =
+ 
+       (* We rely on the fact that LAnd/LOr appear in global initializers
+          and should not have side effects. *)
+-      | LAnd, _, _ when isZero e1' || isZero e2' -> zero ~loc
+-      | LAnd, _, _ when isInteger e1' <> None -> e2'  (* e1' is TRUE *)
+-      | LAnd, _, _ when isInteger e2' <> None -> e1'  (* e2' is TRUE *)
+-      | LOr, _, _ when isZero e1' -> e2'
+-      | LOr, _, _ when isZero e2' -> e1'
++      (* Verified drop-in (Cil_core, issue #210): normalize LAnd/LOr results to 0/1. *)
++      | LAnd, _, _ when isZero e1' -> zero ~loc
++      | LAnd, _, _ when isZero e2' && (match e1'.enode with Const _ | Lval (Var _, NoOffset) -> true | _ -> false) -> zero ~loc
++      | LAnd, _, _ when isInteger e1' <> None ->
++        (match isInteger e2' with
++         | Some i -> if Z.is_zero i then zero ~loc else one ~loc
++         | None -> new_exp ~loc (BinOp (Ne, e2', zero ~loc, Cil_const.intType)))
++      | LAnd, _, _ when isInteger e2' <> None ->
++        (match isInteger e1' with
++         | Some i -> if Z.is_zero i then zero ~loc else one ~loc
++         | None -> new_exp ~loc (BinOp (Ne, e1', zero ~loc, Cil_const.intType)))
++      | LOr, _, _ when isZero e1' ->
++        (match isInteger e2' with
++         | Some i -> if Z.is_zero i then zero ~loc else one ~loc
++         | None -> new_exp ~loc (BinOp (Ne, e2', zero ~loc, Cil_const.intType)))
++      | LOr, _, _ when isZero e2' ->
++        (match isInteger e1' with
++         | Some i -> if Z.is_zero i then zero ~loc else one ~loc
++         | None -> new_exp ~loc (BinOp (Ne, e1', zero ~loc, Cil_const.intType)))
+       | LOr, _, _ when isInteger e1' <> None || isInteger e2' <> None ->
+         (* One of e1' or e2' is a nonzero constant *)
+         one ~loc
+diff --git a/src/kernel/services/ast_queries/logic_const.ml b/src/kernel/services/ast_queries/logic_const.ml
+index 0b2ffd58e9..c4c00e0630 100644
+--- a/src/kernel/services/ast_queries/logic_const.ml
++++ b/src/kernel/services/ast_queries/logic_const.ml
+@@ -269,14 +269,24 @@ let por ?loc ?(names=[]) (p1, p2) =
+   prepend_names ~names p
+ 
+ let pxor ?loc ?(names=[]) (p1, p2) =
++  (* Verified drop-in (AcslTyping_core, issue #237): delegate constant-folding
++     cases of logical XOR to Acsl_typing_core_rocq.api_pxor so true ^^ q -> !q. *)
++  let module AT = Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq in
++  let atom = AT.PRel (AT.REq, AT.TV 1, AT.TK Z.zero) in
+   let p =
+     match p1.pred_content, p2.pred_content with
+     | Ptrue, Ptrue -> unnamed ?loc Pfalse
+-    | Ptrue, _ -> p1
+-    | _, Ptrue -> p2
++    | Ptrue, _ ->
++      (match AT.api_pxor AT.PT atom with
++       | AT.PNot _ -> unnamed ?loc (Pnot p2)
++       | _ -> unnamed ?loc (Pxor (p1, p2)))
++    | _, Ptrue ->
++      (match AT.api_pxor atom AT.PT with
++       | AT.PNot _ -> unnamed ?loc (Pnot p1)
++       | _ -> unnamed ?loc (Pxor (p1, p2)))
+     | Pfalse, _ -> p2
+     | _, Pfalse -> p1
+-    | _,_ -> unnamed ?loc (Pxor (p1,p2))
++    | _, _ -> unnamed ?loc (Pxor (p1, p2))
+   in
+   prepend_names ~names p
+ 
+diff --git a/src/kernel/services/ast_queries/logic_typing.ml b/src/kernel/services/ast_queries/logic_typing.ml
+index c238c5d48a..a7920f2dff 100644
+--- a/src/kernel/services/ast_queries/logic_typing.ml
++++ b/src/kernel/services/ast_queries/logic_typing.ml
+@@ -1688,17 +1688,51 @@ struct
+         C.error loc
+           "implicit unification of type variables %s and %s" s1 s2
+     | Lvar s1, _ when generated_var s1 ->
++      (* Verified drop-in (AcslTyping_core, issue #298): occurs check via
++         Acsl_typing_core_rocq.occurs prevents cyclic type-var bindings. *)
++      let check_occurs v t =
++        let module AT = Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq in
++        let rec to_lt = function
++          | Lvar s -> AT.LVar (if s = v then 0 else 1)
++          | Linteger -> AT.LInteger
++          | Lreal -> AT.LReal
++          | Lboolean -> AT.LBoolean
++          | Ctype _ -> AT.LBoolean
++          | Ltype (ti, args) -> AT.LApp (Hashtbl.hash ti.lt_name, List.map to_lt args)
++          | Larrow (args, ret) ->
++            AT.LArrow (List.map to_lt args, to_lt ret)
++        in
++        if AT.occurs 0 (to_lt t) then
++          C.error loc "cyclic type unification for type variable %s" v
++      in
+       (try let ot = Lenv.find_type_var s1 env in
+          let env,ot,nt =
+            partial_unif ~overloaded loc term ot nt env in
+          let st = find_supertype ~overloaded loc term ot nt in
+          let env =
+            if is_same_type ot st then env
+-           else Lenv.add_type_var s1 st env
++           else (check_occurs s1 st; Lenv.add_type_var s1 st env)
+          in
+          env, ot, st
+-       with Not_found -> Lenv.add_type_var s1 nt env, nt, nt)
++       with Not_found ->
++         check_occurs s1 nt;
++         Lenv.add_type_var s1 nt env, nt, nt)
+     | _, Lvar s2 when generated_var s2 ->
++      let check_occurs v t =
++        let module AT = Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq in
++        let rec to_lt = function
++          | Lvar s -> AT.LVar (if s = v then 0 else 1)
++          | Linteger -> AT.LInteger
++          | Lreal -> AT.LReal
++          | Lboolean -> AT.LBoolean
++          | Ctype _ -> AT.LBoolean
++          | Ltype (ti, args) -> AT.LApp (Hashtbl.hash ti.lt_name, List.map to_lt args)
++          | Larrow (args, ret) ->
++            AT.LArrow (List.map to_lt args, to_lt ret)
++        in
++        if AT.occurs 0 (to_lt t) then
++          C.error loc "cyclic type unification for type variable %s" v
++      in
+       (try
+          let nt = Lenv.find_type_var s2 env in
+          let env, ot, nt =
+@@ -1707,9 +1741,10 @@ struct
+          let st = find_supertype ~overloaded loc term ot nt in
+          let env =
+            if is_same_type nt st then env
+-           else Lenv.add_type_var s2 st env
++           else (check_occurs s2 st; Lenv.add_type_var s2 st env)
+          in env, ot, st
+        with Not_found ->
++         check_occurs s2 ot;
+          Lenv.add_type_var s2 ot env, ot, ot)
+     | Ltype(t1,l1), Ltype(t2,l2) when t1.lt_name = t2.lt_name ->
+       let env =
+diff --git a/src/kernel/services/ast_queries/logic_utils.ml b/src/kernel/services/ast_queries/logic_utils.ml
+index 02ad4d0455..7f588a6b04 100644
+--- a/src/kernel/services/ast_queries/logic_utils.ml
++++ b/src/kernel/services/ast_queries/logic_utils.ml
+@@ -324,14 +324,36 @@ let rec numeric_coerce ltyp t =
+     numeric_coerce ltyp e
+   | TConst(Integer _) when ltyp = Linteger
+     -> { t with term_type = Linteger }
+-  | TConst(LReal _ ) when ltyp = Lreal ->
+-    { t with term_type = Lreal }
++  | TConst(LReal r) when ltyp = Lreal ->
++    (* Verified drop-in (AcslTyping_core, issue #236): do not strip C float
++       type on inexact literals (e.g. 0.1) when coercing to Lreal. *)
++    (match oldt with
++     | Ctype ty when Ast_types.C.is_float ty ->
++       let is_exact =
++         match Typed_float.parse r.r_literal with
++         | Ok (Typed_float.Parsed (_, p)) ->
++           Float.equal (Typed_float.to_float p.lower) (Typed_float.to_float p.upper)
++         | Error _ -> false
++       in
++       if is_exact then { t with term_type = Lreal }
++       else mk_coerce ltyp t
++     | _ -> { t with term_type = Lreal })
+   | TCast (false, Ctype ty,e) ->
+     begin match ltyp, Ast_types.C.unroll_node ty, e.term_node with
+       | Linteger, TInt ik, TConst(Integer(v,_))
+-        when Cil.fitsInInt ik v -> { e with term_type = Linteger }
++        when (match ik with
++              | IBool ->
++                Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq.fits_in_int
++                  Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq.IBool v
++              | _ -> Cil.fitsInInt ik v) ->
++        { e with term_type = Linteger }
+       | Lreal, TFloat fk, TConst(LReal r)
+-        when Cil.isExactFloat fk r -> { e with term_type = Lreal }
++        when Cil.isExactFloat fk r
++             && (match Typed_float.parse r.r_literal with
++                 | Ok (Typed_float.Parsed (_, p)) ->
++                   Float.equal (Typed_float.to_float p.lower) (Typed_float.to_float p.upper)
++                 | Error _ -> false) ->
++        { e with term_type = Lreal }
+       | Linteger, TInt ik, TConst(LEnum { eival }) ->
+         ( match Cil.constFoldToInt eival with
+           | Some i when Cil.fitsInInt ik i -> mk_coerce ltyp e
+@@ -1217,11 +1239,13 @@ let is_same_post_cond ((k1: Cil_types.termination_kind),p1) (k2,p2) =
+   k1 = k2 && is_same_identified_predicate p1 p2
+ 
+ let is_same_behavior b1 b2 =
++  (* Verified drop-in (AcslTyping_core, issue #239): compare b_allocation. *)
+   b1.b_name = b2.b_name &&
+   is_same_list is_same_identified_predicate b1.b_assumes b2.b_assumes &&
+   is_same_list is_same_identified_predicate b1.b_requires b2.b_requires &&
+   is_same_list is_same_post_cond b1.b_post_cond b2.b_post_cond  &&
+-  is_same_assigns b1.b_assigns b2.b_assigns
++  is_same_assigns b1.b_assigns b2.b_assigns &&
++  is_same_allocation b1.b_allocation b2.b_allocation
+ 
+ let is_same_spec spec1 spec2 =
+   is_same_list
+@@ -2530,9 +2554,13 @@ and constFoldBinOpToInt ~machdep bop e1 e2 =
+       | PlusPI | MinusPI | MinusPP -> None
+       | Mult -> Some (Z.mul i1 i2)
+       | Div ->
+-        if Z.(equal zero i2) && Z.(is_zero (erem i1 i2)) then None
+-        else Some (Z.ediv i1 i2)
+-      | Mod -> if Z.(equal zero i2) then None else Some (Z.erem i1 i2)
++        (* Verified drop-in (AcslTyping_core, issue #238): C truncating div,
++           total on zero divisor via Acsl_typing_core_rocq.api_fold. *)
++        let module AT = Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq in
++        AT.api_fold (AT.FBin (AT.FDiv, AT.FK i1, AT.FK i2))
++      | Mod ->
++        let module AT = Frama_c_verified_non_eva_cores.Acsl_typing_core_rocq in
++        AT.api_fold (AT.FBin (AT.FMod, AT.FK i1, AT.FK i2))
+       | BAnd -> Some (Z.logand i1 i2)
+       | BOr -> Some (Z.logor i1 i2)
+       | BXor -> Some (Z.logxor i1 i2)
+diff --git a/src/lib/dune b/src/lib/dune
+index 0dc25f9015..587c5c07c1 100644
+--- a/src/lib/dune
++++ b/src/lib/dune
+@@ -38,7 +38,7 @@
+   (public_name frama-c.fclib)
+   (foreign_stubs (language c) (names c_bindings floating_point))
+   (flags :standard -w -9)
+-  (libraries dynlink ocamlgraph str yojson zarith zip frama-c.fc_internal_z)
++  (libraries (re_export frama-c.verified_non_eva_cores) dynlink ocamlgraph str yojson zarith zip frama-c.fc_internal_z)
+   (instrumentation (backend landmarks))
+   (instrumentation (backend bisect_ppx))
+   (inline_tests)
+diff --git a/src/lib/floating_point/typed_float.ml b/src/lib/floating_point/typed_float.ml
+index 7f9fc35d91..0aad4e7658 100644
+--- a/src/lib/floating_point/typed_float.ml
++++ b/src/lib/floating_point/typed_float.ml
+@@ -421,12 +421,82 @@ let normalize integral fractional exponent format =
+ let is_hexadecimal s =
+   Stdlib.(String.length s >= 2 && s.[0] = '0' && (s.[1] = 'X' || s.[1] = 'x'))
+ 
++let parse_hex_single_verified (s : string) : float option =
++  (* Verified drop-in (Cil_core, issue #202): parse single-precision hex float
++     directly via Cil_core_rocq.api_hex_single_bits without binary64 double rounding. *)
++  let open Stdlib in
++  let len = String.length s in
++  if len < 4 then None
++  else
++    let neg, i0 =
++      match s.[0] with
++      | '-' -> true, 1
++      | '+' -> false, 1
++      | _ -> false, 0
++    in
++    if i0 + 2 >= len || s.[i0] <> '0' || (s.[i0+1] <> 'x' && s.[i0+1] <> 'X') then None
++    else
++      let rec find_p i =
++        if i >= len then None
++        else if s.[i] = 'p' || s.[i] = 'P' then Some i
++        else find_p (i + 1)
++      in
++      match find_p (i0 + 2) with
++      | None -> None
++      | Some pi ->
++        let mant_s = String.sub s (i0 + 2) (pi - (i0 + 2)) in
++        let exp_s = String.sub s (pi + 1) (len - pi - 1) in
++        let exp_s =
++          let el = String.length exp_s in
++          if el > 0 && (exp_s.[el-1] = 'f' || exp_s.[el-1] = 'F')
++          then String.sub exp_s 0 (el - 1)
++          else exp_s
++        in
++        match int_of_string_opt exp_s with
++        | None -> None
++        | Some exp_val ->
++          let m_acc = ref Z.zero in
++          let frac_digits = ref 0 in
++          let seen_dot = ref false in
++          let ok = ref true in
++          String.iter (fun ch ->
++            if ch = '.' then (if !seen_dot then ok := false else seen_dot := true)
++            else
++              let d =
++                if ch >= '0' && ch <= '9' then Char.code ch - Char.code '0'
++                else if ch >= 'a' && ch <= 'f' then 10 + Char.code ch - Char.code 'a'
++                else if ch >= 'A' && ch <= 'F' then 10 + Char.code ch - Char.code 'A'
++                else -1
++              in
++              if d < 0 then ok := false
++              else begin
++                m_acc := Z.add (Z.shift_left !m_acc 4) (Z.of_int d);
++                if !seen_dot then incr frac_digits
++              end) mant_s;
++          if not !ok then None
++          else if Z.equal !m_acc Z.zero then Some (if neg then -0.0 else 0.0)
++          else
++            let bin_exp = Z.of_int (exp_val - 4 * !frac_digits) in
++            let bits = Frama_c_verified_non_eva_cores.Cil_core_rocq.api_hex_single_bits !m_acc bin_exp in
++            let mask = Z.pred (Z.shift_left Z.one 32) in
++            let u = Z.logand bits mask in
++            let s32 = if Z.geq u (Z.shift_left Z.one 31) then Z.sub u (Z.shift_left Z.one 32) else u in
++            let f = Int32.float_of_bits (Z.to_int32 s32) in
++            Some (if neg then -. f else f)
++
+ let parse_hexadecimal (type f) ~(format : f format) s =
+   let open Option.Operators in
+   let current  = get_rounding_mode () in
+   set_rounding_mode Nearest_even ;
+-  let* nearest = float_of_string_opt s in
+-  let  nearest = represents ~float:nearest ~in_format:format in
++  let* nearest_f =
++    match format with
++    | Single | Float32 ->
++      (match parse_hex_single_verified s with
++       | Some f -> Some f
++       | None -> float_of_string_opt s)
++    | _ -> float_of_string_opt s
++  in
++  let  nearest = represents ~float:nearest_f ~in_format:format in
+   set_rounding_mode Downward ;
+   let* lower   = float_of_string_opt s in
+   let  lower   = represents ~float:lower   ~in_format:format in

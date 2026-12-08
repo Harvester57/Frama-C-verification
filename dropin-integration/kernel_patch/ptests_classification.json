@@ -1,1 +1,14 @@
-{}
+{
+  "plugins/eva/tests/value/offsetmap.0": {
+    "category": "soundness_fix",
+    "reason": "Offsetmap_core #7 fix (offsetmap.ml:1666 new_node_size = Z.succ (write_max -~ new_offset)): weak misaligned 32-bit isotropic writes onto 32-bit nodes in offsetmap.i now topify mixed byte patterns instead of keeping unmixed slices."
+  },
+  "plugins/eva/tests/value/offsetmap.1": {
+    "category": "soundness_fix",
+    "reason": "Offsetmap_core #7 fix (offsetmap.ml:1666 new_node_size = Z.succ (write_max -~ new_offset)): weak misaligned 32-bit isotropic writes onto 32-bit nodes in offsetmap.i now topify mixed byte patterns instead of keeping unmixed slices."
+  },
+  "plugins/eva/tests/value/offsetmap.2": {
+    "category": "soundness_fix",
+    "reason": "Offsetmap_core #7 fix (offsetmap.ml:1666 new_node_size = Z.succ (write_max -~ new_offset)): weak misaligned 32-bit isotropic writes onto 32-bit nodes in offsetmap.i now topify mixed byte patterns instead of keeping unmixed slices."
+  }
+}

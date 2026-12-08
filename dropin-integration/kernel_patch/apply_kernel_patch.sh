@@ -27,6 +27,10 @@ cp "${ROOT}/ival-verified/rocq/extracted/ival_core_rocq.ml" \
    "${ROOT}/builtins-float-verified/rocq/extracted/builtins_float_core_rocq.mli" \
    "${ROOT}/cvalue-verified/rocq/extracted/cvalue_core_rocq.ml" \
    "${ROOT}/cvalue-verified/rocq/extracted/cvalue_core_rocq.mli" \
+   "${ROOT}/offsetmap-verified/rocq/extracted/offsetmap_core_rocq.ml" \
+   "${ROOT}/offsetmap-verified/rocq/extracted/offsetmap_core_rocq.mli" \
+   "${ROOT}/model-verified/rocq/extracted/model_core_rocq.ml" \
+   "${ROOT}/model-verified/rocq/extracted/model_core_rocq.mli" \
    "${ROOT}/fval-verified/rocq/zarith_shim.ml" \
    "${ROOT}/fval-verified/rocq/float_shim.ml" \
    "${ROOT}/fval-verified/rocq/float_shim_stubs.c" \

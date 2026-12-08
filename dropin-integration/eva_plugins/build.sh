@@ -29,7 +29,8 @@ WARN="+a-4-9-40-41-42-44-45-70"
 
 CORES="inout-sign:inout_sign_core_rocq equality:equality_core_rocq \
 taint:taint_core_rocq symbolic-locs:symbolic_locs_core_rocq \
-octagons:octagons_core_rocq gauges:gauges_core_rocq"
+octagons:octagons_core_rocq gauges:gauges_core_rocq \
+bitwise-offsm:bitwise_offsm_rocq multidim-glue:multidim_glue_rocq"
 
 cp "${ROOT}/inout-sign-verified/rocq/zarith_shim.ml" "${B}/"
 cp "${ROOT}/fval-verified/rocq/float_shim.ml" "${ROOT}/fval-verified/rocq/float_shim_stubs.c" "${B}/"
@@ -59,7 +60,7 @@ ocamlfind ocamlopt -shared -o "${OUT}/dropin_common.cmxs" \
 ocamlfind ocamlopt -package "${PKGS}" -c dropin_profile.ml
 ocamlfind ocamlopt -shared -o "${OUT}/dropin_profile.cmxs" dropin_profile.cmx
 
-for adapter in ${DROPIN_ADAPTERS:-verified_sign verified_equality verified_taint verified_symbolic_locs verified_octagon verified_gauges}; do
+for adapter in ${DROPIN_ADAPTERS:-verified_sign verified_equality verified_taint verified_symbolic_locs verified_octagon verified_gauges verified_bitwise verified_multidim}; do
   if [ -f "${adapter}.ml" ]; then
     ocamlfind ocamlopt -package "${PKGS}" -w "${WARN}" -c "${adapter}.ml"
     ocamlfind ocamlopt -shared -o "${OUT}/${adapter}.cmxs" "${adapter}.cmx"

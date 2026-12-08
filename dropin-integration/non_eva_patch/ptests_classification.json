@@ -1,0 +1,26 @@
+{
+  "plugins/rte/tests/basic/addsub.0": {
+    "category": "soundness_fix",
+    "reason": "Cil_core #199 fix (cil.ml constFold signed overflow guard): constant signed overflow expressions are no longer folded to wrapped integers, so RTE now emits the missing signed_overflow alarm."
+  },
+  "plugins/rte/tests/basic/addsub_typedef.0": {
+    "category": "soundness_fix",
+    "reason": "Cil_core #199 fix (cil.ml constFold signed overflow guard): constant signed overflow expressions are no longer folded to wrapped integers, so RTE now emits the missing signed_overflow alarm."
+  },
+  "plugins/rte/tests/basic/minus.0": {
+    "category": "soundness_fix",
+    "reason": "Cil_core #199 fix (cil.ml constFold -INT_MIN signed overflow guard): unary negation of INT_MIN is no longer folded to INT_MIN, so RTE now emits the missing signed_overflow alarm."
+  },
+  "plugins/rte/tests/basic/float_to_int.0": {
+    "category": "soundness_fix",
+    "reason": "Rte_core #194 fix (alarms.ml Float_to_int rounded-float predicate): float_to_int alarms now bound the rounded IEEE-754 float expression instead of exact real arithmetic."
+  },
+  "plugins/rte/tests/manual/float.0": {
+    "category": "soundness_fix",
+    "reason": "Rte_core #194 fix (alarms.ml Float_to_int rounded-float predicate): float_to_int alarms now bound the rounded IEEE-754 float expression instead of exact real arithmetic."
+  },
+  "plugins/wp/tests/wp_tip/split.0": {
+    "category": "soundness_fix",
+    "reason": "WpVc_core #232 fix (TacSplit.ml XOR split): splitting an equality of booleans/XOR now emits the sound biconditional negation subgoals rather than unsound implication."
+  }
+}

@@ -1,0 +1,901 @@
+{
+  "frama_c": {
+    "native_version": "35.0~~dev (Bromine)",
+    "verified_version": "35.0~~dev (Bromine)",
+    "commit": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+    "rebuild_and_install_seconds": 48.831
+  },
+  "patch": {
+    "files": [
+      "plugins/rte/src/dune",
+      "plugins/rte/src/rte.ml",
+      "plugins/rte/src/visit.ml",
+      "plugins/wp/share/why3/frama_c_wp/cfloat.mlw",
+      "plugins/wp/share/why3/frama_c_wp/membytesgen.ml",
+      "plugins/wp/src/Cfloat.ml",
+      "plugins/wp/src/ProverScript.ml",
+      "plugins/wp/src/TacCompute.ml",
+      "plugins/wp/src/TacLemma.ml",
+      "plugins/wp/src/TacLemma.mli",
+      "plugins/wp/src/TacSplit.ml",
+      "plugins/wp/src/WpTac.ml",
+      "plugins/wp/src/cfgWP.ml",
+      "plugins/wp/src/dune",
+      "src/kernel/internals/typing/cabs2cil.ml",
+      "src/kernel/internals/typing/cfg.ml",
+      "src/kernel/services/ast_data/alarms.ml",
+      "src/kernel/services/ast_queries/cil.ml",
+      "src/kernel/services/ast_queries/logic_const.ml",
+      "src/kernel/services/ast_queries/logic_typing.ml",
+      "src/kernel/services/ast_queries/logic_utils.ml",
+      "src/lib/dune",
+      "src/lib/floating_point/typed_float.ml"
+    ],
+    "file_count": 23,
+    "stat": [
+      " plugins/rte/src/dune                            |   2 +-",
+      " plugins/rte/src/rte.ml                          |  28 ++++---",
+      " plugins/rte/src/visit.ml                        |   3 +-",
+      " plugins/wp/share/why3/frama_c_wp/cfloat.mlw     |  12 ++-",
+      " plugins/wp/share/why3/frama_c_wp/membytesgen.ml |   7 +-",
+      " plugins/wp/src/Cfloat.ml                        |  25 +++++-",
+      " plugins/wp/src/ProverScript.ml                  |  14 +++-",
+      " plugins/wp/src/TacCompute.ml                    |   4 +-",
+      " plugins/wp/src/TacLemma.ml                      |  16 ++++",
+      " plugins/wp/src/TacLemma.mli                     |   1 +",
+      " plugins/wp/src/TacSplit.ml                      |   5 +-",
+      " plugins/wp/src/WpTac.ml                         |   3 +-",
+      " plugins/wp/src/cfgWP.ml                         |  12 ++-",
+      " plugins/wp/src/dune                             |   1 +",
+      " src/kernel/internals/typing/cabs2cil.ml         |  27 ++++++-",
+      " src/kernel/internals/typing/cfg.ml              |  44 +++++-----",
+      " src/kernel/services/ast_data/alarms.ml          |   5 +-",
+      " src/kernel/services/ast_queries/cil.ml          | 103 +++++++++++++++++-------",
+      " src/kernel/services/ast_queries/logic_const.ml  |  16 +++-",
+      " src/kernel/services/ast_queries/logic_typing.ml |  41 +++++++++-",
+      " src/kernel/services/ast_queries/logic_utils.ml  |  44 ++++++++--",
+      " src/lib/dune                                    |   2 +-",
+      " src/lib/floating_point/typed_float.ml           |  74 ++++++++++++++++-",
+      " 23 files changed, 394 insertions(+), 95 deletions(-)"
+    ]
+  },
+  "reproducers": [
+    {
+      "id": "rte-192-f2i-typedef",
+      "subsystem": "rte",
+      "issue": 192,
+      "role": "defect",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "float_to_int_missing",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "float_to_int_emitted",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "rte-193-f2i-enum",
+      "subsystem": "rte",
+      "issue": 193,
+      "role": "defect",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "float_to_int_missing",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "float_to_int_emitted",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "rte-194-f2i-rounded-pred",
+      "subsystem": "rte",
+      "issue": 194,
+      "role": "defect",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Partially proven",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Unknown",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "rte-195-zero-len-array",
+      "subsystem": "rte",
+      "issue": 195,
+      "role": "defect",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "mem_access_missing",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "mem_access_emitted",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "rte-196-shift-max-valid",
+      "subsystem": "rte",
+      "issue": 196,
+      "role": "defect",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "false_invalid",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "valid_no_false_rte",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "rte-197-shift-huge-crash",
+      "subsystem": "rte",
+      "issue": 197,
+      "role": "defect",
+      "native": {
+        "exit": 125,
+        "crash": true,
+        "timeout": false,
+        "observed": "crash_z_overflow",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "no_crash",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "ctl-rte-valid",
+      "subsystem": "rte",
+      "issue": null,
+      "role": "control",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "4/4_valid",
+        "sound": true
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "6/6_valid",
+        "sound": true
+      },
+      "verdict": "control_ok"
+    },
+    {
+      "id": "acsl-236-numeric-coerce-real",
+      "subsystem": "acsl_typing",
+      "issue": 236,
+      "role": "defect",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Valid",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Unknown",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "acsl-237-pxor-true",
+      "subsystem": "acsl_typing",
+      "issue": 237,
+      "role": "defect",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Valid,Valid",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Unknown,Partially proven",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "acsl-238-constfold-div-mod",
+      "subsystem": "acsl_typing",
+      "issue": 238,
+      "role": "defect",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Unknown",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Valid",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "acsl-238-constfold-div0",
+      "subsystem": "acsl_typing",
+      "issue": 238,
+      "role": "defect",
+      "native": {
+        "exit": 125,
+        "crash": true,
+        "timeout": false,
+        "observed": "crash_div0",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "no_crash",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "acsl-239-same-behavior-alloc",
+      "subsystem": "acsl_typing",
+      "issue": 239,
+      "role": "defect",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "frees_dropped",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "frees_preserved",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "acsl-240-numeric-coerce-bool",
+      "subsystem": "acsl_typing",
+      "issue": 240,
+      "role": "defect",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Valid",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Unknown",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "acsl-298-unify-occurs-hang",
+      "subsystem": "acsl_typing",
+      "issue": 298,
+      "role": "defect",
+      "native": {
+        "exit": 124,
+        "crash": false,
+        "timeout": true,
+        "observed": "timeout_hang",
+        "sound": false
+      },
+      "verified": {
+        "exit": 1,
+        "crash": false,
+        "timeout": false,
+        "observed": "cyclic_rejected",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "ctl-acsl-valid",
+      "subsystem": "acsl_typing",
+      "issue": null,
+      "role": "control",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Valid,Valid,Valid",
+        "sound": true
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Valid,Valid,Valid",
+        "sound": true
+      },
+      "verdict": "control_ok"
+    },
+    {
+      "id": "cil-199-constfold-overflow",
+      "subsystem": "cil",
+      "issue": 199,
+      "role": "defect",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "alarms=0",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "alarms=6",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "cil-200-constfold-absorb-ub",
+      "subsystem": "cil",
+      "issue": 200,
+      "role": "defect",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "alarms=0",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "alarms=3",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "cil-201-int-to-float-round",
+      "subsystem": "cil",
+      "issue": 201,
+      "role": "defect",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Invalid or unreachable",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Valid",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "cil-202-hexfloat-single",
+      "subsystem": "cil",
+      "issue": 202,
+      "role": "defect",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Invalid or unreachable",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Valid",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "cil-210-constfold-logical",
+      "subsystem": "cil",
+      "issue": 210,
+      "role": "defect",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Invalid or unreachable",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Valid",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "cil-211-constfold-bool-cast",
+      "subsystem": "cil",
+      "issue": 211,
+      "role": "defect",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "0",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "1",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "cil-243-cond-assign-tresult",
+      "subsystem": "cil_transform",
+      "issue": 243,
+      "role": "defect",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Invalid or unreachable",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Valid",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "cil-244-bool-call-collapse",
+      "subsystem": "cil_transform",
+      "issue": 244,
+      "role": "defect",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Invalid or unreachable",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Valid",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "cil-245-simplify-cfg-default",
+      "subsystem": "cil_transform",
+      "issue": 245,
+      "role": "defect",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Invalid or unreachable",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Valid",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "ctl-cil-valid",
+      "subsystem": "cil",
+      "issue": null,
+      "role": "control",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Valid",
+        "sound": true
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Valid",
+        "sound": true
+      },
+      "verdict": "control_ok"
+    },
+    {
+      "id": "wp-162-cfloat-neg-zero",
+      "subsystem": "wp_qed",
+      "issue": 162,
+      "role": "defect",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Valid,Valid",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Unknown,Unknown",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "wp-165-cfloat-sign-nan",
+      "subsystem": "wp_qed",
+      "issue": 165,
+      "role": "defect",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Valid",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Unknown",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "wp-221-switch-u64-crash",
+      "subsystem": "wp_vc",
+      "issue": 221,
+      "role": "defect",
+      "native": {
+        "exit": 125,
+        "crash": true,
+        "timeout": false,
+        "observed": "crash_z_overflow",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Valid,Valid,Valid",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "wp-231-tac-compute-ite",
+      "subsystem": "wp_vc",
+      "issue": 231,
+      "role": "defect",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "proved_1/1",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "proved_0/1",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "wp-232-tac-split-xor",
+      "subsystem": "wp_vc",
+      "issue": 232,
+      "role": "defect",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "proved_1/1",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "proved_0/1",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "wp-233-tac-cnf-xor",
+      "subsystem": "wp_vc",
+      "issue": 233,
+      "role": "defect",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "proved_1/1",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "proved_0/1",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "wp-235-tac-lemma-circular",
+      "subsystem": "wp_vc",
+      "issue": 235,
+      "role": "defect",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "proved_1/1",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "proved_0/1",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "wp-282-membytes-memcpy",
+      "subsystem": "wp_region_why3",
+      "issue": 282,
+      "role": "defect",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Valid",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Unknown",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
+      "id": "ctl-wp-valid",
+      "subsystem": "wp",
+      "issue": null,
+      "role": "control",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "7/7_valid",
+        "sound": true
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "7/7_valid",
+        "sound": true
+      },
+      "verdict": "control_ok"
+    }
+  ],
+  "upstream_tests": {
+    "suites": {
+      "plugins/rte/tests/basic": {
+        "test_cases": 73,
+        "identical": 69,
+        "differing": [
+          "addsub.0",
+          "addsub_typedef.0",
+          "float_to_int.0",
+          "minus.0"
+        ]
+      },
+      "plugins/rte/tests/manual": {
+        "test_cases": 14,
+        "identical": 13,
+        "differing": [
+          "float.0"
+        ]
+      },
+      "plugins/wp/tests/wp_acsl": {
+        "test_cases": 105,
+        "identical": 105,
+        "differing": []
+      },
+      "plugins/wp/tests/wp_bts": {
+        "test_cases": 46,
+        "identical": 46,
+        "differing": []
+      },
+      "plugins/wp/tests/wp_bytes": {
+        "test_cases": 12,
+        "identical": 12,
+        "differing": []
+      },
+      "plugins/wp/tests/wp_tip": {
+        "test_cases": 10,
+        "identical": 9,
+        "differing": [
+          "split.0"
+        ]
+      },
+      "plugins/wp/tests/wp_typed": {
+        "test_cases": 64,
+        "identical": 64,
+        "differing": []
+      }
+    },
+    "categories": {
+      "soundness_fix": [
+        {
+          "test": "plugins/rte/tests/basic/addsub.0",
+          "reason": "Cil_core #199 fix (cil.ml constFold signed overflow guard): constant signed overflow expressions are no longer folded to wrapped integers, so RTE now emits the missing signed_overflow alarm."
+        },
+        {
+          "test": "plugins/rte/tests/basic/addsub_typedef.0",
+          "reason": "Cil_core #199 fix (cil.ml constFold signed overflow guard): constant signed overflow expressions are no longer folded to wrapped integers, so RTE now emits the missing signed_overflow alarm."
+        },
+        {
+          "test": "plugins/rte/tests/basic/float_to_int.0",
+          "reason": "Rte_core #194 fix (alarms.ml Float_to_int rounded-float predicate): float_to_int alarms now bound the rounded IEEE-754 float expression instead of exact real arithmetic."
+        },
+        {
+          "test": "plugins/rte/tests/basic/minus.0",
+          "reason": "Cil_core #199 fix (cil.ml constFold -INT_MIN signed overflow guard): unary negation of INT_MIN is no longer folded to INT_MIN, so RTE now emits the missing signed_overflow alarm."
+        },
+        {
+          "test": "plugins/rte/tests/manual/float.0",
+          "reason": "Rte_core #194 fix (alarms.ml Float_to_int rounded-float predicate): float_to_int alarms now bound the rounded IEEE-754 float expression instead of exact real arithmetic."
+        },
+        {
+          "test": "plugins/wp/tests/wp_tip/split.0",
+          "reason": "WpVc_core #232 fix (TacSplit.ml XOR split): splitting an equality of booleans/XOR now emits the sound biconditional negation subgoals rather than unsound implication."
+        }
+      ],
+      "precision": []
+    },
+    "unexpected_regressions": []
+  },
+  "summary": {
+    "total_cases": 34,
+    "defect_cases": 30,
+    "control_cases": 4,
+    "defect_issues_total": 29,
+    "defect_issues_fixed": [
+      162,
+      165,
+      192,
+      193,
+      194,
+      195,
+      196,
+      197,
+      199,
+      200,
+      201,
+      202,
+      210,
+      211,
+      221,
+      231,
+      232,
+      233,
+      235,
+      236,
+      237,
+      238,
+      239,
+      240,
+      243,
+      244,
+      245,
+      282,
+      298
+    ],
+    "defect_issues_fixed_count": 29,
+    "defect_unsound_verified": [],
+    "control_regressions": [],
+    "upstream_tests": 324,
+    "upstream_tests_identical": 318,
+    "upstream_tests_soundness_fix": 6,
+    "upstream_tests_precision": 0,
+    "unexpected_regressions": 0
+  }
+}
