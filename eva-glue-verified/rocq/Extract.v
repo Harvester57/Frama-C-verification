@@ -1,9 +1,10 @@
 (** * Extract: axiom audit and OCaml extraction of EvaGlue_core
 
-    Every [Theorem] of every file is audited by a [Print Assumptions]
-    directive (checked by verify.sh gate 3); the [api_*] operations of
-    [EvaGlueApi] are extracted to [eva_glue_core_rocq.ml] with Zarith
-    integers ([zarith_shim.ml], byte-identical to fval-verified). *)
+    Every [Theorem] and [Corollary] of every file is audited by a
+    [Print Assumptions] directive (checked by verify.sh gate 3); the
+    [api_*] operations of [EvaGlueApi] are extracted to
+    [eva_glue_core_rocq.ml] with Zarith integers ([zarith_shim.ml],
+    byte-identical to fval-verified). *)
 
 From Stdlib Require Extraction.
 From Stdlib Require Import ExtrOcamlBasic.
@@ -23,6 +24,7 @@ Print Assumptions EvaAlarmset.union_sound.
 Print Assumptions EvaAlarmset.inter_sound.
 Print Assumptions EvaAlarmset.combine_sound.
 Print Assumptions EvaAlarmset.inter_consistent.
+Print Assumptions EvaAlarmset.combine_consistent.
 Print Assumptions EvaAlarmset.inter_none_absorbs.
 Print Assumptions EvaAlarmset.inter_none_false_inconsistent.
 Print Assumptions EvaAlarmset.inter_all_neutral.
@@ -41,8 +43,9 @@ Print Assumptions EvaEqualityCoop.cv_lval_sound.
 Print Assumptions EvaEqualityCoop.eq_coop_fixed_sound.
 Print Assumptions EvaEqualityCoop.eq_coop_fixed_read_spec.
 Print Assumptions EvaEqualityCoop.eq_coop_upstream_suppresses.
+Print Assumptions EvaEqualityCoop.eq_coop_upstream_unsound.
 Print Assumptions EvaParameters.defaults_enable_signed_overflow_not_unsigned.
-Print Assumptions EvaParameters.precision_only_tuning.
+Print Assumptions EvaParameters.precision_disjoint_from_correctness.
 Print Assumptions EvaParameters.vprec_set_keeps_user.
 Print Assumptions EvaParameters.prec_set_user_kept_iff.
 Print Assumptions EvaParameters.precision_enables_equality_domain.
@@ -56,6 +59,7 @@ Print Assumptions DropinAdapters.intern_positive.
 Print Assumptions DropinAdapters.float_key_injective.
 Print Assumptions DropinAdapters.float_key_signed_zero.
 Print Assumptions DropinAdapters.bit_to_byte_sound.
+Print Assumptions DropinAdapters.bitfield_bytes_covered.
 Print Assumptions DropinAdapters.over_sound.
 Print Assumptions DropinAdapters.under_sound.
 Print Assumptions DropinAdapters.sign_read_uncovered_top.
@@ -76,6 +80,12 @@ Print Assumptions EvaGlueCompCertBridge.bridge_cmp_dangling_undefined.
 Print Assumptions EvaGlueCompCertBridge.bridge_exec_cmp_live.
 Print Assumptions EvaGlueCompCertBridge.bridge_exec_cmp_dangling_stuck.
 Print Assumptions EvaGlueCompCertBridge.bridge_free_list_invalidates.
+Print Assumptions EvaGlueCompCertBridge.bridge_alloc_step_matches.
+Print Assumptions EvaGlueCompCertBridge.bridge_free_step_matches.
+Print Assumptions EvaGlueCompCertBridge.bridge_freed_block_dangling.
+Print Assumptions EvaGlueCompCertBridge.bridge_eq_coop_fixed_preserves_freed_alarm.
+Print Assumptions EvaGlueCompCertBridge.bridge_eq_coop_upstream_suppresses_freed_alarm.
+Print Assumptions EvaGlueCompCertBridge.bridge_free_list_preserves_freed_alarm.
 Print Assumptions EvaGlueCompCertBridge.bridge_witness_free_states.
 Print Assumptions NegativeWitnesses.refute_buggy_eq_coop_eval_alarmset_none.
 Print Assumptions NegativeWitnesses.refute_buggy_eq_coop_eval_read_p.
@@ -245,15 +255,6 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.div2 => "(fun a -> Zarith_shim
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shiftl".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
 Extract Inlined Constant Init.Nat.add => "(+)".
-
-(** Flocq's [Binary.BSN2B'] has an absurd [B754_nan] branch (its proof
-    argument excludes NaN), which plain extraction turns into
-    [assert false]. It is replaced by the total conversion [BSN2B] with a
-    canonical NaN; on every non-NaN input both definitions agree. *)
-Extract Constant Flocq.IEEE754.Binary.BSN2B' =>
-  "(fun prec emax x -> bSN2B prec emax (B754_nan0 (false, Zarith_shim.z_one)) x)".
-
-(* RTE_CORE: 45 operations. *)
 
 Extraction "eva_glue_core_rocq.ml"
   api_none api_all api_find api_set api_singleton api_is_empty api_union api_inter api_combine

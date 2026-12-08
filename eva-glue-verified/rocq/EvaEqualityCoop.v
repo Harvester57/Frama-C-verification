@@ -298,5 +298,30 @@ Qed.
 Definition read_alarms_cvalue (S : list cstate) (x : Z) : bool * EvaAlarmset.t :=
   emitted_lval x none [cv_lval S x].
 
+Lemma read_alarms_fixed_eq_cvalue : forall S E x,
+  read_alarms eq_coop_fixed S E x = read_alarms_cvalue S x.
+Proof.
+  intros S E x. reflexivity.
+Qed.
+
+Lemma find_read_alarms_fixed_dangling : forall S E x,
+  find (dangling x) (snd (read_alarms eq_coop_fixed S E x)) = cv_status S x.
+Proof.
+  intros S E x. unfold read_alarms, emitted_lval.
+  destruct (inter_list [cv_lval S x; eq_coop_fixed E x]) as [d|] eqn:Ed.
+  - simpl snd. rewrite find_combine_none.
+    assert (Hi : inter (cv_lval S x) all = Some d) by exact Ed.
+    assert (Hd : find (dangling x) d = cv_status S x).
+    { rewrite (inter_all_neutral _ _ Hi). unfold cv_lval. apply find_set_same. }
+    assert (Hc : find (dangling x) (close_deref x d) = cv_status S x).
+    { rewrite find_close_deref. unfold is_deref. rewrite alarm_eqb_refl. exact Hd. }
+    assert (Sd : sound (viol_at S x) (all_at S x) d)
+      by (eapply inter_sound; [apply cv_lval_sound|apply all_sound|exact Hi]).
+    destruct (close_deref_sound (viol_at S x) (all_at S x) x d (fun a _ => Sd a))
+      as (_ & _ & [m Hm]).
+    rewrite Hm in Hc |- *. exact Hc.
+  - exfalso. exact (inter_all_defined (cv_lval S x) Ed).
+Qed.
+
 Lemma cvalue_alone_reports_free : find (dangling 2) (snd (read_alarms_cvalue free_states 2)) = SUnknown.
 Proof. vm_compute. reflexivity. Qed.

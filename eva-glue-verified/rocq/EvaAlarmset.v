@@ -368,6 +368,22 @@ Section Soundness.
     - apply (T1 eq_refl), HWV, F2; reflexivity.
     - apply (T2 eq_refl), HWV, F1; reflexivity.
   Qed.
+
+  (** [combine] never hits its inconsistent ([Self.fatal]) branch on sound
+      inputs when some state reaches the point. *)
+  Theorem combine_consistent : forall s1 s2, (forall a, W a -> V a) ->
+    sound s1 -> sound s2 -> merge true status_inter s1 s2 <> None.
+  Proof.
+    intros s1 s2 HWV H1 H2 E. unfold merge in E.
+    destruct (forallb _ _) eqn:F; [discriminate|].
+    apply Bool.not_true_iff_false in F. apply F, forallb_forall. intros a _.
+    unfold merge_val. pose proof (H1 a) as [T1 F1]. pose proof (H2 a) as [T2 F2].
+    unfold find in T1, F1, T2, F2.
+    destruct (find_m a (map_of s1)) as [p1|], (find_m a (map_of s2)) as [p2|]; try reflexivity.
+    destruct p1, p2; try reflexivity; exfalso.
+    - apply (T1 eq_refl), HWV, F2; reflexivity.
+    - apply (T2 eq_refl), HWV, F1; reflexivity.
+  Qed.
 End Soundness.
 
 (* ========================================================================= *)
