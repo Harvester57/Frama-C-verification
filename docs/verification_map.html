@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Frama-C Verification Coverage Dashboard (42 Stages)</title>
+  <title>Frama-C Verification Coverage Dashboard (48 Stages)</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -568,19 +568,19 @@
   <script>
     /* === BEGIN SYNCED DATA (keep aligned with README.md on every merge) === */
     const SUMMARY = {
-      upstreamRef: "Frama-C 35.0~~dev (438c6df4c2) · Track B Rocq 9.2 + CompCert 3.18 · 47 Stages Merged · Unified Drop-In v5",
-      subtitle: "Measured against upstream Frama-C source LoC after merging Stages 39-47 (all 6 soundness-critical pillars at 100% + Stage 47 Hptmap_core) and Unified Drop-In v5 (28 live cores, 203 live issues fixed, 0 unexpected regressions across 2,581 upstream tests). Click any module to inspect verified stages, defects, and remaining work.",
-      stages: 47,
-      stageSplit: "32 Eva · 4 WP · 2 E-ACSL · 2 CIL · 1 RTE · 4 Kernel · 2 Analysis/Slicing Plugins",
-      statements: 13549,
-      ops: 3184,
-      defects: 401,
-      soundnessDefects: 304,
-      defectSplit: "64 crash/UB · 6 hangs · 23 precision · 4 valid C99 rejected",
+      upstreamRef: "Frama-C 35.0~~dev (438c6df4c2) · Track B Rocq 9.2 + CompCert 3.18 · 48 Stages Merged · Unified Drop-In v5",
+      subtitle: "Measured against upstream Frama-C source LoC after merging Stages 39-48 (all 6 soundness-critical pillars at 100% + Stage 47 Hptmap_core + Stage 48 KernelStdlibAux_core) and Unified Drop-In v5 (28 live cores, 203 live issues fixed, 0 unexpected regressions across 2,581 upstream tests). Click any module to inspect verified stages, defects, and remaining work.",
+      stages: 48,
+      stageSplit: "32 Eva · 4 WP · 2 E-ACSL · 2 CIL · 1 RTE · 5 Kernel · 2 Analysis/Slicing Plugins",
+      statements: 14243,
+      ops: 3470,
+      defects: 439,
+      soundnessDefects: 338,
+      defectSplit: "65 crash/UB · 7 hangs · 25 precision · 4 valid C99 rejected",
       liveCores: 28,
       liveFixesSummary: "203 live issues fixed (34 Eva + 14 kernel + 29 Non-Eva + 52 v4 + 74 v5; 2,483/2,581 tests identical)",
-      liveNote: "Unified v5 merged on main (28 live cores across 45 upstream suites, 0 regressions) · 19 standalone prototypes",
-      roadmapBadge: "6 of 6 core pillars at 100% (28/47 live)"
+      liveNote: "Unified v5 merged on main (28 live cores across 45 upstream suites, 0 regressions; 6 Eva plugins on Hptmap_core) · 20 standalone prototypes",
+      roadmapBadge: "6 of 6 core pillars at 100% (28/48 live)"
     };
 
     const MODULES = [
@@ -595,10 +595,10 @@
         remCoreLoc: 0,
         infraLoc: 5854,
         stagesCount: 32,
-        statements: 9955,
-        ops: 2136,
+        statements: 10139,
+        ops: 2221,
         defects: 178,
-        dropinSummary: "Unified v3 merged on main: 14 Eva/kernel cores wired live (8 Track 1 plugins incl. verified-bitwise and verified-multidim + 6 Track 2 kernel cores incl. Offsetmap_core and Model_core + Engine taint hooks). 34/34 live Eva issues + 23/23 kernel probes fixed, 107/107 simultaneous 8-domain cases sound, 11/11 upstream domain tests exit 0, 0 regressions.",
+        dropinSummary: "Unified v3+ merged on main: 14 Eva/kernel cores wired live (8 Track 1 plugins, 6 backed by Hptmap_core after Stage B+C: verified-multidim, verified-bitwise, verified-equality, verified-sign, verified-gauges, verified-octagon + 6 Track 2 kernel cores + Engine taint hooks). 34/34 live Eva issues + 23/23 kernel probes fixed, 107/107 simultaneous 8-domain cases sound, 11/11 upstream domain tests exit 0, 0 regressions.",
         submodules: [
           { name: "Values, Intervals & Memory (abstract_interp + lib/arith+fp+zarith + eva/values+locations)", loc: 21638, status: "live", note: "Ival, Fval, Offsetmap, Cvalue, Model, BuiltinsFloat — all 6 Track 2 kernel cores live (23/23 probes sound, 668/671 tests identical + 3 #7 soundness fixes)" },
           { name: "Abstract Domains (eva/domains)", loc: 20675, status: "live", note: "Octagons, Gauges, Equality (#198 fixed), Multidim(+Glue), Bitwise, Taint, SymbolicLocs, InoutSign, ApronGlue, Numerors, Traces — 8 live Track 1 plugins" },
@@ -702,16 +702,17 @@
         modelLoc: 1665,
         remCoreLoc: 0,
         infraLoc: 4223,
-        stagesCount: 3,
-        statements: 598,
-        ops: 173,
-        defects: 19,
-        dropinSummary: "100% of soundness-critical surface verified (Stage 35 Rte_core + Stage 37 KernelSpec_core + Stage 47 Hptmap_core); Rte_core and KernelSpec_core are wired live across non_eva_patch + v4_patch fixing #192-#197, #212-#215, and #222-#226 (0 regressions), and Hptmap_core backs 3 live Eva plugins.",
+        stagesCount: 4,
+        statements: 1108,
+        ops: 374,
+        defects: 57,
+        dropinSummary: "100% of soundness-critical surface verified (Stage 35 Rte_core + Stage 37 KernelSpec_core + Stage 47 Hptmap_core + Stage 48 KernelStdlibAux_core covering 43.5k LoC of variadic/analysis/filecheck/ast_printing/share/libc); Rte_core and KernelSpec_core are wired live across non_eva_patch + v4_patch fixing #192-#197, #212-#215, and #222-#226 (0 regressions), and Hptmap_core backs 6 live Eva plugins.",
         submodules: [
           { name: "RTE Alarm Generator & Kernel Alarms Predicates (Stage 35 Rte_core)", loc: 2422, status: "live", note: "plugins/rte (1,582) + alarms.ml (840) — all 6 live defects (#192-#197) fixed live in Unified v3+" },
           { name: "Property Consolidation, Report & Reduc (Stage 37 KernelSpec_core)", loc: 6733, status: "live", note: "Wired live in v4_patch: property_status (#212 cycle cache), statuses_by_call, annotations/property, report, reduc (#224 NaN->false, #225 %.12g, #226 % congruence)" },
           { name: "Ghost Non-Interference & Generated Contracts (Stage 37 KernelSpec_core)", loc: 2200, status: "live", note: "Wired live in v4_patch: ghost_accesses (#222 builtins/asm), ghost_cfg (#223 nonterm ghost call), populate_spec, infer_assigns, allocates, asm_contracts" },
           { name: "Hash-Consed Patricia Maps & Sets (Stage 47 Hptmap_core)", loc: 1665, status: "model", note: "src/lib/utils/{hptmap,hptset}.ml (1,665 LoC) — canonical big-endian Patricia trees with parametric fast_eq O(changed) sharing, weak-table HC adapter, 130/130 Closed theorems, 4 live defects (#416-#419)" },
+          { name: "Variadic, Kernel Analyses, AST Printing & share/libc (Stage 48 KernelStdlibAux_core)", loc: 43469, status: "model", note: "variadic/ (2.5k) + analysis/ & filecheck & ast_printing (14.5k) + share/libc (26.4k) — 510 statements, 201 ops, 38 live defects (#378-#415)" },
           { name: "AST Container Data Structures", loc: 4223, status: "infra", note: "cil_types (1,965), globals (1,026), kernel_function (677), machine (349), ast (206)" }
         ],
         nextActions: [
@@ -773,20 +774,20 @@
     const ROADMAP = [
       {
         rank: "Priority 1",
-        stage: "Live Drop-In Adoption (Unified v5 merged — 28/47 cores live)",
-        module: "Remaining Eva Engine/Builtins/Mthread + Kernel Hptmap_core + frama-c-verified Fork Sync",
+        stage: "Live Drop-In Adoption (Unified v5 merged — 28/48 cores live)",
+        module: "Stage 48 KernelStdlibAux_core + Kernel Hptmap_core + Remaining Eva Engine/Builtins/Mthread",
         loc: 0,
         impact: "Production Impact (All 6 Soundness-Critical Pillars Live)",
-        files: "dropin-integration/ (28 of 47 cores live in Unified v5; 203 live issues fixed, 0 unexpected regressions across 2,581 upstream tests in 45 suites)",
-        why: "All 6 soundness-critical pillars (Eva, WP, E-ACSL, Front-End/Parser, Kernel Trust/RTE, and Dependence/Specialized Plugins) now have live Rocq-verified drop-in cores on main (28 cores, 203 live issues eliminated, 0 unexpected regressions). Next: sync v5_patch into frama-c-verified fork and migrate remaining standalone Eva/Hptmap cores."
+        files: "dropin-integration/ (28 of 48 cores live in Unified v5; 203 live issues fixed, 0 unexpected regressions across 2,581 upstream tests in 45 suites; 6 Eva plugins on Hptmap_core)",
+        why: "All 6 soundness-critical pillars (Eva, WP, E-ACSL, Front-End/Parser, Kernel Trust/RTE, and Dependence/Specialized Plugins) now have live Rocq-verified drop-in cores on main (28 cores, 203 live issues eliminated, 0 unexpected regressions). Next: sync Stage C Hptmap_core into frama-c-verified, re-benchmark realworld-benchmark, and wire Stage 48 / kernel Hptmap_core."
       },
       {
         rank: "Parallel Track",
         stage: "Upstream Frama-C Packaging & Filing",
-        module: "All 47 Verified Stages (401 Confirmed Live Defects)",
+        module: "All 48 Verified Stages (439 Confirmed Live Defects)",
         loc: 0,
         impact: "Upstream Community Hardening",
-        files: "docs/DEFECT_CATALOG.md (304 soundness, 64 crash/UB, 6 hangs, 23 precision, 4 valid C99 rejected)",
+        files: "docs/DEFECT_CATALOG.md (338 soundness, 65 crash/UB, 7 hangs, 25 precision, 4 valid C99 rejected)",
         why: "Package confirmed defects grouped by shared upstream module/root cause into cohesive upstream Frama-C reports with minimal C99 reproducers and verified patches."
       }
     ];
