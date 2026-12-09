@@ -5,7 +5,8 @@
 
 From Stdlib Require Import ZArith Bool List.
 From CilClightBridge Require Import
-  CilBridgeTypes MachdepLockstep CilClightValidator CertifiedEvaChecker.
+  CilBridgeTypes MachdepLockstep CilClightNormalize CilClightValidator
+  CertifiedEvaDomain CertifiedEvaMemSound CertifiedEvaChecker.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -62,6 +63,12 @@ Definition api_validate_program (cp : cil_program) (kp : clight_program)
   : validation_result unit :=
   validate_program cp kp.
 
+Definition api_norm_cil_body (ret_ty : btype) (s : cil_stmt) : cil_stmt :=
+  norm_cil_body ret_ty s.
+
+Definition api_norm_clight_body (s : clight_stmt) : clight_stmt :=
+  norm_clight_body s.
+
 Definition api_abs_eval_expr (ae : abs_env) (ke : clight_expr) : abs_val :=
   abs_eval_expr ae ke.
 
@@ -71,6 +78,14 @@ Definition api_abs_expr_ub_free (ae : abs_env) (ke : clight_expr) : bool :=
 Definition api_check_cfg_fixpoint (f : cfg_func) (inv : inv_map)
   : validation_result unit :=
   check_cfg_fixpoint f inv.
+
+Definition api_check_cfg_fixpoint_ext (f : cfg_func) (slots : list mem_slot_inv)
+  (callees : list callee_summary) (inv : inv_map) : validation_result unit :=
+  check_cfg_fixpoint_ext f slots callees inv.
+
+Definition api_check_cfg_module (entries : list cfg_module_entry)
+  : validation_result unit :=
+  check_cfg_module entries.
 
 (* API faithfulness theorems (Closed under global context) *)
 

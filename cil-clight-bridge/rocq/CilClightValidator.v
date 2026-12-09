@@ -10,7 +10,7 @@
     - Actionable rejection diagnostics for all 10 divergence classes. *)
 
 From Stdlib Require Import ZArith Lia Bool List.
-From CilClightBridge Require Import CilBridgeTypes MachdepLockstep.
+From CilClightBridge Require Import CilBridgeTypes MachdepLockstep CilClightNormalize.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -20,6 +20,24 @@ Open Scope Z_scope.
 (* ========================================================================= *)
 
 Definition temp_map : Type := list (Z * Z).
+
+Fixpoint tm_eqb (tm1 tm2 : temp_map) : bool :=
+  match tm1, tm2 with
+  | nil, nil => true
+  | (c1, k1) :: tl1, (c2, k2) :: tl2 =>
+      Z.eqb c1 c2 && Z.eqb k1 k2 && tm_eqb tl1 tl2
+  | _, _ => false
+  end.
+
+Lemma tm_eqb_eq : forall tm1 tm2,
+  tm_eqb tm1 tm2 = true -> tm1 = tm2.
+Proof.
+  induction tm1 as [|[c1 k1] tl1 IH]; intros [|[c2 k2] tl2] H; simpl in H;
+    try reflexivity; try discriminate.
+  rewrite !andb_true_iff in H; destruct H as [[Hc Hk] Htl].
+  apply Z.eqb_eq in Hc; apply Z.eqb_eq in Hk; subst.
+  f_equal; apply IH; exact Htl.
+Qed.
 
 Fixpoint tm_lookup_cil (tm : temp_map) (cid : Z) : option Z :=
   match tm with
@@ -190,40 +208,6 @@ Definition validate_lval (tm : temp_map) (lv : cil_lval) (ke : clight_expr)
 (* 3. Statement validator (with SimplExpr flattening and volatile checks)    *)
 (* ========================================================================= *)
 
-Fixpoint norm_cil_stmt (s : cil_stmt) : cil_stmt :=
-  match s with
-  | CSSeq s1 s2 =>
-      let n1 := norm_cil_stmt s1 in
-      let n2 := norm_cil_stmt s2 in
-      match n1, n2 with
-      | CSSkip, _ => n2
-      | _, CSSkip => n1
-      | _, _ => CSSeq n1 n2
-      end
-  | CSIf c t f => CSIf c (norm_cil_stmt t) (norm_cil_stmt f)
-  | CSLoop b i => CSLoop (norm_cil_stmt b) (norm_cil_stmt i)
-  | CSSwitch c cs =>
-      CSSwitch c (map (fun p => (fst p, norm_cil_stmt (snd p))) cs)
-  | _ => s
-  end.
-
-Fixpoint norm_clight_stmt (s : clight_stmt) : clight_stmt :=
-  match s with
-  | KSSeq s1 s2 =>
-      let n1 := norm_clight_stmt s1 in
-      let n2 := norm_clight_stmt s2 in
-      match n1, n2 with
-      | KSSkip, _ => n2
-      | _, KSSkip => n1
-      | _, _ => KSSeq n1 n2
-      end
-  | KSIf c t f => KSIf c (norm_clight_stmt t) (norm_clight_stmt f)
-  | KSLoop b i => KSLoop (norm_clight_stmt b) (norm_clight_stmt i)
-  | KSSwitch c cs =>
-      KSSwitch c (map (fun p => (fst p, norm_clight_stmt (snd p))) cs)
-  | _ => s
-  end.
-
 Fixpoint validate_stmt_core (tm : temp_map) (cs : cil_stmt) (ks : clight_stmt)
   {struct cs} : validation_result temp_map :=
   match cs, ks with
@@ -283,8 +267,9 @@ Fixpoint validate_stmt_core (tm : temp_map) (cs : cil_stmt) (ks : clight_stmt)
       vbind (validate_stmt_core tm s1 k1) (fun tm1 => validate_stmt_core tm1 s2 k2)
   | CSIf c1 t1 f1, KSIf c2 t2 f2 =>
       vbind (validate_expr tm c1 c2) (fun _ =>
-      vbind (validate_stmt_core tm t1 t2) (fun _ =>
-      vbind (validate_stmt_core tm f1 f2) (fun _ => VOk tm)))
+      vbind (validate_stmt_core tm t1 t2) (fun tm1 =>
+      vbind (validate_stmt_core tm f1 f2) (fun tm2 =>
+        if tm_eqb tm1 tm2 then VOk tm1 else VOk tm)))
   | CSLoop b1 i1, KSLoop b2 i2 =>
       vbind (validate_stmt_core tm b1 b2) (fun _ =>
       vbind (validate_stmt_core tm i1 i2) (fun _ => VOk tm))
@@ -324,7 +309,7 @@ Fixpoint validate_stmt_core (tm : temp_map) (cs : cil_stmt) (ks : clight_stmt)
 
 Definition validate_stmt (tm : temp_map) (cs : cil_stmt) (ks : clight_stmt)
   : validation_result temp_map :=
-  validate_stmt_core tm (norm_cil_stmt cs) (norm_clight_stmt ks).
+  validate_stmt_core tm (norm_reassoc_cil cs) (norm_reassoc_clight ks).
 
 (* ========================================================================= *)
 (* 4. Globals, functions, and whole-program validator                        *)
@@ -371,7 +356,10 @@ Definition validate_function (cf : cil_function) (kf : clight_function)
     vbind (validate_type (cf_return cf) (kf_return kf)) (fun _ =>
     vbind (validate_var_list (cf_params cf) (kf_params kf)) (fun _ =>
     vbind (validate_var_list (cf_vars cf) (kf_vars kf)) (fun _ =>
-    vbind (validate_stmt nil (cf_body cf) (kf_body kf)) (fun _ => VOk tt)))).
+    vbind (validate_stmt_core nil
+             (norm_cil_body (cf_return cf) (cf_body cf))
+             (norm_clight_body (kf_body kf)))
+      (fun _ => VOk tt)))).
 
 Fixpoint validate_functions (fs1 : list cil_function) (fs2 : list clight_function)
   : validation_result unit :=

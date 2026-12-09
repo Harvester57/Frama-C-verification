@@ -3,13 +3,13 @@
   "tool": "fc-certc",
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-09T10:58:53Z",
+  "timestamp_utc": "2026-12-09T15:16:20Z",
   "target": "x86_64-linux",
   "machdep": "gcc_x86_64",
   "source": {
     "path": "mem_primitives.c",
     "sha256": "dd2ea9a58057e534b3beddcaed2986f9f232f5ff12d97b5fcd0b5e7f9e8b8e43",
-    "preprocessed_sha256": "3bfec14b9162796b3ec7ccf8459e4d2313ddc41e5a7469a2f8028db42221b3c1"
+    "preprocessed_sha256": "f82831b0cba4ecfea342a20525293ea7c922fb4345ec7788743b091a9bfaf9b3"
   },
   "framac_verification": {
     "tool": "frama-c-verified",
@@ -33,22 +33,22 @@
   "rocq_bridge_core": {
     "module": "CilClightBridge_core",
     "rocq_report_present": true,
-    "rocq_report_sha256": "b0b7b97fcad42f87e4283af16d38b0b1e7da4892eb93b74727fd228ab2a95421",
+    "rocq_report_sha256": "6b76d88908fbb537a21e05e0bbb88fd91d3175431714fd2acdae41d34e61cf59",
     "rocq_version": "The Rocq Prover, version 9.2",
     "ocaml_version": "5.5.2",
     "status": "passed",
     "admitted_count": 0,
     "zero_custom_axioms": true,
-    "theorem_count": 63,
-    "lemma_count": 48,
-    "total_proved_statements": 111,
-    "assumptions_checked": 63,
-    "closed_under_global_context_count": 47,
-    "stdlib_reals_only_count": 8,
-    "stdlib_reals_and_compcert_count": 8,
+    "theorem_count": 89,
+    "lemma_count": 194,
+    "total_proved_statements": 283,
+    "assumptions_checked": 89,
+    "closed_under_global_context_count": 52,
+    "stdlib_reals_only_count": 15,
+    "stdlib_reals_and_compcert_count": 22,
     "extracted_sha256": {
-      "extracted/cil_clight_bridge_core_rocq.ml": "bcf3feac2af48fac364175912ff6bd82485a50d2d213e34658c98f7a8c0cac10",
-      "extracted/cil_clight_bridge_core_rocq.mli": "3823dde6cc9d75df115bbc1d9d7f299583f402a879ad21e4a2f4aaf4b6260130"
+      "extracted/cil_clight_bridge_core_rocq.ml": "f36653f8a8af7902ab5db8b3b2ca70101a06593cdd1de95d7513a244911f02f2",
+      "extracted/cil_clight_bridge_core_rocq.mli": "e18c44b4e31eba53db1323d0aa00c6db1183d192886aa51279d662dceadf0d25"
     },
     "key_theorems": [
       "MachdepLockstep.check_machdep_x86_64_ok",
@@ -104,48 +104,59 @@
       }
     ],
     "certified_eva_enabled": true,
-    "certified_eva_functions": 1,
+    "certified_eva_functions": 5,
     "certified_eva_results": [
       {
         "function": "mem_span_end",
         "status": "certified",
-        "cfg_nodes": 2,
+        "cfg_nodes": 3,
+        "mem_slots": 0,
+        "module_dag_verified": true,
         "eva_vars_exported": 3
       },
       {
         "function": "fc_memset",
         "status": "outside_fragment",
-        "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
-        "eva_vars_exported": 3
+        "reason": "non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=518)",
+        "cfg_nodes": 8,
+        "eva_vars_exported": 4
       },
       {
         "function": "fc_memmove_region",
-        "status": "outside_fragment",
-        "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
-        "eva_vars_exported": 5
+        "status": "certified",
+        "cfg_nodes": 21,
+        "mem_slots": 0,
+        "module_dag_verified": true,
+        "eva_vars_exported": 6
       },
       {
         "function": "fc_memcmp",
-        "status": "outside_fragment",
-        "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
-        "eva_vars_exported": 5
+        "status": "certified",
+        "cfg_nodes": 18,
+        "mem_slots": 0,
+        "module_dag_verified": true,
+        "eva_vars_exported": 7
       },
       {
         "function": "fc_strnlen",
-        "status": "outside_fragment",
-        "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
-        "eva_vars_exported": 3
+        "status": "certified",
+        "cfg_nodes": 13,
+        "mem_slots": 0,
+        "module_dag_verified": true,
+        "eva_vars_exported": 4
       },
       {
         "function": "emit_hex32",
-        "status": "outside_fragment",
-        "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+        "status": "certified",
+        "cfg_nodes": 14,
+        "mem_slots": 0,
+        "module_dag_verified": true,
         "eva_vars_exported": 4
       },
       {
         "function": "main",
         "status": "outside_fragment",
-        "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+        "reason": "unverified callee: fc_memset",
         "eva_vars_exported": 8
       }
     ]

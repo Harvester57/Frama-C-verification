@@ -3,13 +3,13 @@
   "tool": "fc-certc",
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-09T10:58:47Z",
+  "timestamp_utc": "2026-12-09T15:16:14Z",
   "target": "x86_64-linux",
   "machdep": "gcc_x86_64",
   "source": {
     "path": "chacha20.c",
     "sha256": "e7c47580758ad8cf79f60d266f8e82472c48d1c0872b2b0a86e4a32585a49277",
-    "preprocessed_sha256": "57776734e0a99c388ea5972bd2688d4626b7bdd44e1ab9e36b8a1026d91946b5"
+    "preprocessed_sha256": "0c182218ac2dda5e8b6b0c6d8a6d77559bba6cecbd291e0874f6d67038920316"
   },
   "framac_verification": {
     "tool": "frama-c-verified",
@@ -33,22 +33,22 @@
   "rocq_bridge_core": {
     "module": "CilClightBridge_core",
     "rocq_report_present": true,
-    "rocq_report_sha256": "b0b7b97fcad42f87e4283af16d38b0b1e7da4892eb93b74727fd228ab2a95421",
+    "rocq_report_sha256": "6b76d88908fbb537a21e05e0bbb88fd91d3175431714fd2acdae41d34e61cf59",
     "rocq_version": "The Rocq Prover, version 9.2",
     "ocaml_version": "5.5.2",
     "status": "passed",
     "admitted_count": 0,
     "zero_custom_axioms": true,
-    "theorem_count": 63,
-    "lemma_count": 48,
-    "total_proved_statements": 111,
-    "assumptions_checked": 63,
-    "closed_under_global_context_count": 47,
-    "stdlib_reals_only_count": 8,
-    "stdlib_reals_and_compcert_count": 8,
+    "theorem_count": 89,
+    "lemma_count": 194,
+    "total_proved_statements": 283,
+    "assumptions_checked": 89,
+    "closed_under_global_context_count": 52,
+    "stdlib_reals_only_count": 15,
+    "stdlib_reals_and_compcert_count": 22,
     "extracted_sha256": {
-      "extracted/cil_clight_bridge_core_rocq.ml": "bcf3feac2af48fac364175912ff6bd82485a50d2d213e34658c98f7a8c0cac10",
-      "extracted/cil_clight_bridge_core_rocq.mli": "3823dde6cc9d75df115bbc1d9d7f299583f402a879ad21e4a2f4aaf4b6260130"
+      "extracted/cil_clight_bridge_core_rocq.ml": "f36653f8a8af7902ab5db8b3b2ca70101a06593cdd1de95d7513a244911f02f2",
+      "extracted/cil_clight_bridge_core_rocq.mli": "e18c44b4e31eba53db1323d0aa00c6db1183d192886aa51279d662dceadf0d25"
     },
     "key_theorems": [
       "MachdepLockstep.check_machdep_x86_64_ok",
@@ -100,42 +100,54 @@
       }
     ],
     "certified_eva_enabled": true,
-    "certified_eva_functions": 1,
+    "certified_eva_functions": 6,
     "certified_eva_results": [
       {
         "function": "chacha_round_budget",
         "status": "certified",
-        "cfg_nodes": 3,
+        "cfg_nodes": 4,
+        "mem_slots": 0,
+        "module_dag_verified": true,
         "eva_vars_exported": 3
       },
       {
         "function": "rotl32",
-        "status": "outside_fragment",
-        "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+        "status": "certified",
+        "cfg_nodes": 4,
+        "mem_slots": 0,
+        "module_dag_verified": true,
         "eva_vars_exported": 5
       },
       {
         "function": "quarter_round",
-        "status": "outside_fragment",
-        "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
-        "eva_vars_exported": 4
+        "status": "certified",
+        "cfg_nodes": 29,
+        "mem_slots": 0,
+        "module_dag_verified": true,
+        "eva_vars_exported": 5
       },
       {
         "function": "chacha20_block",
-        "status": "outside_fragment",
-        "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
-        "eva_vars_exported": 2
+        "status": "certified",
+        "cfg_nodes": 53,
+        "mem_slots": 0,
+        "module_dag_verified": true,
+        "eva_vars_exported": 5
       },
       {
         "function": "emit_hex32",
-        "status": "outside_fragment",
-        "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+        "status": "certified",
+        "cfg_nodes": 14,
+        "mem_slots": 0,
+        "module_dag_verified": true,
         "eva_vars_exported": 4
       },
       {
         "function": "main",
-        "status": "outside_fragment",
-        "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+        "status": "certified",
+        "cfg_nodes": 35,
+        "mem_slots": 0,
+        "module_dag_verified": true,
         "eva_vars_exported": 5
       }
     ]
@@ -149,7 +161,7 @@
     ],
     "compiled": true,
     "output_path": "01_chacha20_crypto.ccomp.bin",
-    "binary_sha256": "ec3bde708f9f934af49ff2979793633b795c323a4af62661de39b95480b82125",
+    "binary_sha256": "df881d0d5da488a801f8f0af55328b077788fa882d150dff1279ed76941194f7",
     "binary_size_bytes": 16216
   }
 }

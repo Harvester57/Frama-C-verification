@@ -16,9 +16,16 @@ FVAL_ROCQ_DIR="${FVAL_ROCQ_DIR:-../../fval-verified/rocq}"
 ROCQ_FILES=(
   CilBridgeTypes.v
   MachdepLockstep.v
-  CilClightValidator.v
   ClightEmbedding.v
+  CilClightShortCircuit.v
+  CilClightPostInc.v
+  CilClightNormalize.v
+  CilClightValidator.v
   ValidatorSoundness.v
+  CertifiedEvaDomain.v
+  CertifiedEvaBinopSound.v
+  CertifiedEvaExprSound.v
+  CertifiedEvaMemSound.v
   CertifiedEvaChecker.v
   NegativeWitnesses.v
   CilClightBridgeApi.v
@@ -286,9 +293,16 @@ UPSTREAM_COMPCERT_PARAMETERS = {
 FILE_MAX_CLASS = {
     "CilBridgeTypes": "closed",
     "MachdepLockstep": "reals",
-    "CilClightValidator": "closed",
     "ClightEmbedding": "reals",
+    "CilClightShortCircuit": "reals_compcert",
+    "CilClightPostInc": "reals_compcert",
+    "CilClightNormalize": "reals_compcert",
+    "CilClightValidator": "closed",
     "ValidatorSoundness": "reals_compcert",
+    "CertifiedEvaDomain": "reals",
+    "CertifiedEvaBinopSound": "reals",
+    "CertifiedEvaExprSound": "reals",
+    "CertifiedEvaMemSound": "reals",
     "CertifiedEvaChecker": "reals_compcert",
     "NegativeWitnesses": "closed",
     "CilClightBridgeApi": "closed",
@@ -373,7 +387,13 @@ for cls, names in classes.items():
 
 core_not_closed = [
     t for t in classes["reals_compcert"]
-    if not (t.startswith("ValidatorSoundness.") or t.startswith("CertifiedEvaChecker."))
+    if not (
+        t.startswith("CilClightShortCircuit.")
+        or t.startswith("CilClightPostInc.")
+        or t.startswith("CilClightNormalize.")
+        or t.startswith("ValidatorSoundness.")
+        or t.startswith("CertifiedEvaChecker.")
+    )
 ]
 
 summary = {
@@ -469,7 +489,9 @@ api_cil_sizeof api_cil_alignof
 api_validate_type api_validate_lval api_validate_expr
 api_validate_stmt api_validate_global api_validate_function
 api_validate_program
+api_norm_cil_body api_norm_clight_body
 api_abs_eval_expr api_abs_expr_ub_free api_check_cfg_fixpoint
+api_check_cfg_fixpoint_ext api_check_cfg_module
 """.split()
 
 SMOKE = r"""
@@ -679,8 +701,8 @@ if not_closed_nw:
     sys.exit(f"ERROR: NegativeWitnesses theorems not Closed under global context: {not_closed_nw}")
 
 entries = re.findall(r"^\s*WITNESS\s+stem=([a-z0-9_]+)\s+class=([a-z]+)\s*$", nw_raw, re.M)
-if len(entries) < 8:
-    sys.exit(f"ERROR: Expected at least 8 WITNESS entries in NegativeWitnesses.v, found {len(entries)}")
+if len(entries) < 9:
+    sys.exit(f"ERROR: Expected at least 9 WITNESS entries in NegativeWitnesses.v, found {len(entries)}")
 
 witnesses = []
 for stem, cls in entries:

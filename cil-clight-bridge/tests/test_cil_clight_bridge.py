@@ -2,10 +2,13 @@
 
 Validates:
 - rocq_report.json (0 Admitted, 0 unexpected axioms, 0 unsafe OCaml constructs,
-  fresh extraction reproducibility, zarith_shim parity with fval-verified)
-- certc_report.json (5/5 showcase binaries certified with 4-way oracle parity,
-  CertifiedEvaChecker TCB reduction, 13/13 adversarial rejections at exact gate)
-- All 5 generated JSON and self-contained offline HTML Assurance Certificates
+  fresh extraction reproducibility, zarith_shim parity with fval-verified,
+  89/89 audited theorems, 9 negative witnesses, 22 exported ops)
+- certc_report.json (5/5 showcase binaries + 3/3 real-world open-source C modules
+  certified with 4-way oracle parity, >= 20/30 showcase CertifiedEvaChecker TCB
+  reduction, 16/16 adversarial rejections at exact gate with 0 binaries emitted)
+- Pinned SHA-256 provenance of all real-world sources in showcase/realworld/SOURCES.json
+- All 8 generated JSON and self-contained offline HTML Assurance Certificates
 - README.md and TCB_AUDIT.md numerical consistency with JSON reports
 - Repository hygiene: LF line endings, explicit ./ or ../ Markdown relative
   links, zero emojis, zero solver caches or stray build outputs.
@@ -13,6 +16,7 @@ Validates:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import pathlib
 import re
@@ -23,6 +27,7 @@ ROCQ_DIR = BRIDGE_ROOT / "rocq"
 REPORTS_DIR = BRIDGE_ROOT / "reports"
 CERTS_DIR = REPORTS_DIR / "certs"
 SHOWCASE_DIR = BRIDGE_ROOT / "showcase"
+REALWORLD_DIR = SHOWCASE_DIR / "realworld"
 FC_CERTC_DIR = BRIDGE_ROOT / "fc_certc"
 README_PATH = BRIDGE_ROOT / "README.md"
 TCB_AUDIT_PATH = BRIDGE_ROOT / "TCB_AUDIT.md"
@@ -70,12 +75,12 @@ def test_rocq_report_integrity() -> None:
     reals_n = int(report["stdlib_reals_only_count"])
     compcert_n = int(report["stdlib_reals_and_compcert_count"])
 
-    assert theorems >= 60
+    assert theorems >= 88
     assert total == theorems + lemmas
     assert checked == theorems
     assert closed_n + reals_n + compcert_n == theorems
-    assert int(report["negative_witness_count"]) >= 8
-    assert int(report["exported_operations_count"]) == 18
+    assert int(report["negative_witness_count"]) >= 9
+    assert int(report["exported_operations_count"]) == 22
 
 
 def test_extracted_ocaml_hygiene() -> None:
@@ -93,8 +98,54 @@ def test_extracted_ocaml_hygiene() -> None:
     if fval_shim.is_file():
         assert shim_path.read_bytes() == fval_shim.read_bytes()
 
+    # Confirm unverified OCaml AST normalizers were eliminated from cil_clight_validator.ml
+    validator_ml = (FC_CERTC_DIR / "cil_clight_validator.ml").read_text(encoding="utf-8")
+    for deleted_fn in (
+        "let rec reassoc_cil",
+        "let rec reassoc_clight",
+        "let rec strip_trailing_void_return",
+        "let rec inline_retres_cil",
+        "let rec flip_neg_break_clight",
+        "let rec normalize_loops_clight",
+    ):
+        assert deleted_fn not in validator_ml, f"Unverified OCaml normalizer {deleted_fn!r} still present"
 
-def test_certc_report_showcase_and_adversarial() -> None:
+
+def test_realworld_sources_provenance() -> None:
+    sources = _load_json(REALWORLD_DIR / "SOURCES.json")
+    modules = sources["modules"]
+    assert isinstance(modules, dict)
+    for mod_id in ("06_tweetnacl_core", "07_musl_string", "08_oscs_powerwindow"):
+        assert mod_id in modules
+        files = modules[mod_id]["files"]
+        assert isinstance(files, list) and len(files) >= 3
+        for entry in files:
+            fpath = REALWORLD_DIR / str(entry["path"])
+            assert fpath.is_file(), f"Missing pinned real-world file: {fpath}"
+            actual_sha = hashlib.sha256(fpath.read_bytes()).hexdigest()
+            assert actual_sha == str(entry["sha256"]), f"SHA-256 drift in {entry['path']}"
+
+
+def _check_certified_module(mod: dict[str, Any]) -> None:
+    assert mod["passed"] is True
+    assert mod["certified"] is True
+    assert mod["bridge_status"] == "ok"
+    assert mod["ccomp_exit_code"] == 0
+    assert mod["oracle_4way_parity_ok"] is True
+    assert mod["alarms_valid"] == mod["alarms_total"]
+    assert mod["acsl_valid"] == mod["acsl_total"]
+    assert int(mod["certified_eva_functions"]) >= 1
+    assert isinstance(mod["binary_sha256"], str) and len(mod["binary_sha256"]) == 64
+
+    oracles = mod["oracles"]
+    assert isinstance(oracles, dict)
+    for oname in ("gcc_O0", "gcc_O2", "gcc_asan_ubsan", "clang_O2"):
+        assert oname in oracles
+        assert oracles[oname]["parity_ok"] is True
+        assert oracles[oname]["digest"] == mod["ccomp_digest"]
+
+
+def test_certc_report_showcase_realworld_and_adversarial() -> None:
     report = _load_json(REPORTS_DIR / "certc_report.json")
     assert report["status"] == "passed"
     assert report["showcase_total"] == 5
@@ -105,35 +156,44 @@ def test_certc_report_showcase_and_adversarial() -> None:
     assert isinstance(modules, list) and len(modules) == 5
     for mod in modules:
         assert isinstance(mod, dict)
-        assert mod["passed"] is True
-        assert mod["certified"] is True
-        assert mod["bridge_status"] == "ok"
-        assert mod["ccomp_exit_code"] == 0
-        assert mod["oracle_4way_parity_ok"] is True
-        assert mod["alarms_valid"] == mod["alarms_total"]
-        assert mod["acsl_valid"] == mod["acsl_total"]
-        assert int(mod["certified_eva_functions"]) >= 1
-        assert isinstance(mod["binary_sha256"], str) and len(mod["binary_sha256"]) == 64
-
-        oracles = mod["oracles"]
-        assert isinstance(oracles, dict)
-        for oname in ("gcc_O0", "gcc_O2", "gcc_asan_ubsan", "clang_O2"):
-            assert oname in oracles
-            assert oracles[oname]["parity_ok"] is True
-            assert oracles[oname]["digest"] == mod["ccomp_digest"]
+        _check_certified_module(mod)
 
     cert_eva = report["certified_eva_summary"]
     assert isinstance(cert_eva, dict)
-    assert int(cert_eva["certified_eva_functions"]) == 5
+    assert int(cert_eva["certified_eva_functions"]) >= 20
     assert int(cert_eva["total_functions_validated"]) == 30
 
-    assert int(report["adversarial_total"]) >= 12
+    # Real-world open-source C modules (TweetNaCl, musl string, OSCS)
+    assert report["realworld_provenance_verified"] is True
+    assert report["realworld_total"] == 3
+    assert report["realworld_passed"] == 3
+    assert report["realworld_oracle_4way_parity_all_ok"] is True
+    rw_modules = report["realworld_modules"]
+    assert isinstance(rw_modules, list) and len(rw_modules) == 3
+    rw_ids = {str(m["id"]) for m in rw_modules}
+    assert rw_ids == {"06_tweetnacl_core", "07_musl_string", "08_oscs_powerwindow"}
+    for mod in rw_modules:
+        assert isinstance(mod, dict)
+        _check_certified_module(mod)
+
+    # Adversarial suite (6 UB gate + 10 bridge gate including extra CompCert symbol seams)
+    assert int(report["adversarial_total"]) >= 16
     assert report["adversarial_passed"] == report["adversarial_total"]
     assert int(report["adversarial_ub_gate_passed"]) >= 6
-    assert int(report["adversarial_bridge_gate_passed"]) >= 6
+    assert int(report["adversarial_bridge_gate_passed"]) >= 10
 
     cases = report["adversarial_cases"]
     assert isinstance(cases, list)
+    case_map = {str(c["id"]): c for c in cases}
+    for req_id, req_diag in (
+        ("bridge_08_extra_compcert_global", "GlobalInitMismatch"),
+        ("bridge_09_extra_compcert_func", "ControlFlowMismatch"),
+        ("bridge_10_extra_compcert_struct", "MachdepMismatch"),
+    ):
+        assert req_id in case_map, f"Missing fail-closed adversarial case {req_id}"
+        assert case_map[req_id]["actual_diagnostic"] == req_diag
+        assert case_map[req_id]["no_binary_produced"] is True
+
     for case in cases:
         assert isinstance(case, dict)
         assert case["passed"] is True
@@ -145,9 +205,9 @@ def test_certc_report_showcase_and_adversarial() -> None:
 
 def test_assurance_certificates_schema_and_html() -> None:
     report = _load_json(REPORTS_DIR / "certc_report.json")
-    modules = report["showcase_modules"]
-    assert isinstance(modules, list)
-    for mod in modules:
+    all_modules = list(report["showcase_modules"]) + list(report["realworld_modules"])
+    assert len(all_modules) == 8
+    for mod in all_modules:
         assert isinstance(mod, dict)
         cert_json_path = REPORTS_DIR / str(mod["cert_json"])
         cert_html_path = REPORTS_DIR / str(mod["cert_html"])
@@ -214,6 +274,7 @@ def test_docs_consistency_and_markdown_links() -> None:
     )
     assert f"({certc['adversarial_passed']}/{certc['adversarial_total']} Rejected" in readme
     assert f"({certc['showcase_passed']}/{certc['showcase_total']} Certified" in readme
+    assert f"({certc['realworld_passed']}/{certc['realworld_total']} Certified" in readme
 
     # Explicit ./ or ../ relative Markdown links and target existence
     for md_path in (README_PATH, TCB_AUDIT_PATH):
