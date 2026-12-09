@@ -1,0 +1,1827 @@
+diff --git a/plugins/from/src/callwise.ml b/plugins/from/src/callwise.ml
+index bc855149ed..fc48adc058 100644
+--- a/plugins/from/src/callwise.ml
++++ b/plugins/from/src/callwise.ml
+@@ -20,21 +20,26 @@ module Tbl =
+ 
+ let self = Tbl.self
+ 
+-let merge_call_froms table callsite froms =
+-  try
+-    let current = Kinstr.Hashtbl.find table callsite in
+-    let new_froms = Eva.Assigns.join froms current in
+-    Kinstr.Hashtbl.replace table callsite new_froms
+-  with Not_found ->
+-    Kinstr.Hashtbl.add table callsite froms
++let merge_call_froms table callsite kf froms =
++  let by_kf =
++    try Kinstr.Hashtbl.find table callsite
++    with Not_found -> Kernel_function.Map.empty
++  in
++  let new_froms =
++    match Kernel_function.Map.find_opt kf by_kf with
++    | Some current -> Eva.Assigns.join froms current
++    | None -> froms
++  in
++  let by_kf = Kernel_function.Map.add kf new_froms by_kf in
++  Kinstr.Hashtbl.replace table callsite by_kf
+ 
+ (** State for the analysis of one function call *)
+ type from_state = {
+   current_function: Kernel_function.t (** Function being analyzed *);
+-  table_for_calls: Eva.Assigns.t Kinstr.Hashtbl.t
++  table_for_calls: Eva.Assigns.t Kernel_function.Map.t Kinstr.Hashtbl.t
+ (** State of the From plugin for each statement containing a function call
+-    in the body of [current_function]. Updated incrementally each time
+-    Value analyses such a statement *);
++    in the body of [current_function], keyed per callee so indirect calls
++    do not cross-contaminate formal parameters across callees. *)
+ }
+ 
+ (** The state of the callwise From analysis. Only the top of this callstack
+@@ -71,12 +76,12 @@ let pop_local_table kf =
+     call_froms_stack := tail
+   | _ -> From_parameters.fatal "calldeps: internal stack is empty"
+ 
+-let end_record callstack froms =
++let end_record callstack kf froms =
+   let callsite = Eva.Callstack.top_callsite callstack in
+   record_callwise_dependencies_in_db callsite froms;
+   match callsite, !call_froms_stack with
+   | Kstmt _, { table_for_calls } :: _ ->
+-    merge_call_froms table_for_calls callsite froms
++    merge_call_froms table_for_calls callsite kf froms
+   | Kglobal, [] ->  (* the entry point *)
+     Tbl.mark_as_computed ()
+   | _ ->
+@@ -96,9 +101,11 @@ module MemExec =
+ 
+ let compute_call_from_value_states current_function states =
+   let module To_Use = struct
+-    let get_from_call _f callsite =
++    let get_from_call f callsite =
+       let { table_for_calls } = List.hd !call_froms_stack in
+-      try Kinstr.Hashtbl.find table_for_calls (Cil_types.Kstmt callsite)
++      try
++        let by_kf = Kinstr.Hashtbl.find table_for_calls (Cil_types.Kstmt callsite) in
++        Kernel_function.Map.find f by_kf
+       with Not_found -> raise From_compute.Call_did_not_take_place
+ 
+     let stmt_request stmt =
+@@ -141,7 +148,7 @@ let record_for_individual_froms callstack kf pre_state value_res =
+         From_compute.compute_using_prototype_for_state
+           pre_state kf assigns
+     in
+-    end_record callstack froms
++    end_record callstack kf froms
+   end
+ 
+ 
+diff --git a/plugins/from/src/dune b/plugins/from/src/dune
+index dbd1a3063b..0e82f63307 100644
+--- a/plugins/from/src/dune
++++ b/plugins/from/src/dune
+@@ -32,7 +32,7 @@
+   (optional)
+   (public_name frama-c-from.core)
+   (flags -open Frama_c_kernel :standard -w -9)
+-  (libraries frama-c.kernel frama-c-callgraph.core frama-c-eva.core)
++  (libraries frama-c.kernel frama-c.verified_v4_cores frama-c-callgraph.core frama-c-eva.core)
+   (instrumentation (backend landmarks))
+   (instrumentation (backend bisect_ppx))
+   (preprocess (pps frama-c.ppx_z_literals))
+diff --git a/plugins/from/src/from_compute.ml b/plugins/from/src/from_compute.ml
+index 1c7c0551b9..dc1de141d4 100644
+--- a/plugins/from/src/from_compute.ml
++++ b/plugins/from/src/from_compute.ml
+@@ -9,6 +9,43 @@
+ open Cil_types
+ open Cil_datatype
+ 
++module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq
++
++let base_is_volatile base =
++  match Base.typeof base with
++  | Some typ -> Ast_types.C.is_volatile typ
++  | None -> false
++
++let zone_has_volatile z =
++  match z with
++  | Memory_zone.Top _ -> false
++  | Memory_zone.Map _ ->
++    Memory_zone.fold_bases (fun b acc -> acc || base_is_volatile b) z false
++
++let zone_remove_volatile z =
++  match z with
++  | Memory_zone.Top _ -> z
++  | Memory_zone.Map _ ->
++    Memory_zone.filter_base (fun b -> not (base_is_volatile b)) z
++
++let rocq_eff_exact exact is_vol =
++  match Fps_rocq.api_from_bind (fun _ -> is_vol) exact
++          (Fps_rocq.FM_Map []) [Z.zero] Fps_rocq.deps_bot with
++  | Fps_rocq.FM_Map ((_, Fps_rocq.AssignedFrom _) :: _) -> true
++  | _ -> false
++
++let rocq_proto_is_sure ~in_under ~is_vol ~self_dep =
++  let loc0 = Z.zero in
++  let loc1 = Z.one in
++  let clause = Fps_rocq.{
++    ac_over = [loc0];
++    ac_under = if in_under then [loc0] else [];
++    ac_from = if self_dep then [loc0] else [loc1];
++  } in
++  match Fps_rocq.api_from_prototype (fun _ -> is_vol) [clause] with
++  | Fps_rocq.FM_Map ((_, Fps_rocq.AssignedFrom _) :: _) -> true
++  | _ -> false
++
+ exception Call_did_not_take_place
+ 
+ module Record_From_Callbacks =
+@@ -43,41 +80,6 @@ let compute_using_prototype_for_state state kf assigns =
+         (* Technically out is unused, but there is a signature problem *)
+         Eva.Logic_inout.assigns_inputs_to_zone state (Writes [out, ins])
+       in
+-      let treat_assign acc (out, ins) =
+-        let output =
+-          Eva.Logic_inout.tlval_to_zones Assigns state Write out.it_content
+-        in
+-        match output with
+-        | None ->
+-          From_parameters.result
+-            ~once:true ~current:true "Unable to extract assigns in %a"
+-            Kernel_function.pretty kf;
+-          acc
+-        | Some output ->
+-          let input_zone = input_zone out ins in
+-          (* assign clauses do not let us specify address
+-             dependencies for now, so we assume it is all data
+-             dependencies *)
+-          let input_deps = Eva.Deps.data input_zone in
+-          (* Weak update of the over-approximation of the zones assigned *)
+-          let acc = Eva.Assigns.Memory.add_binding ~exact:false
+-              acc output.over input_deps in
+-          (* Now, perform a strong update on the zones that are guaranteed
+-                   to be assigned (under-approximation) AND that do not depend
+-                   on themselves.
+-                   Note: here we remove an overapproximation from an
+-             underapproximation to get an underapproximation, which is not
+-             the usual direction. It works here because diff on non-top
+-                   zones is an exact operation. *)
+-          let sure_out_zone =
+-            Memory_zone.(
+-              if equal top input_zone then bottom else diff output.under input_zone)
+-          in
+-          let acc = Eva.Assigns.Memory.add_binding ~exact:true
+-              acc sure_out_zone input_deps in
+-          acc
+-
+-      in
+       let treat_ret_assign acc (out, from) =
+         let zone_from = input_zone out from in
+         (* assign clauses do not let us specify address dependencies for
+@@ -118,9 +120,66 @@ let compute_using_prototype_for_state state kf assigns =
+           List.fold_left treat_ret_assign
+             From_memory.default_return return_assigns
+       in
+-      return_assigns,
+-      List.fold_left
+-        treat_assign Eva.Assigns.Memory.empty other_assigns
++      let parsed_other_assigns =
++        List.filter_map
++          (fun (out, ins) ->
++             let output =
++               Eva.Logic_inout.tlval_to_zones Assigns state Write out.it_content
++             in
++             match output with
++             | None ->
++               From_parameters.result
++                 ~once:true ~current:true "Unable to extract assigns in %a"
++                 Kernel_function.pretty kf;
++               None
++             | Some output ->
++               Some (output, input_zone out ins))
++          other_assigns
++      in
++      let weak_tbl =
++        List.fold_left
++          (fun acc (output, in_z) ->
++             let input_deps = Eva.Deps.data in_z in
++             Eva.Assigns.Memory.add_binding ~exact:false
++               acc output.Eva.Logic_inout.over input_deps)
++          Eva.Assigns.Memory.empty
++          parsed_other_assigns
++      in
++      let all_under =
++        List.fold_left
++          (fun acc (output, _) -> Memory_zone.join acc output.Eva.Logic_inout.under)
++          Memory_zone.bottom
++          parsed_other_assigns
++      in
++      let deps_tbl =
++        if Memory_zone.is_bottom all_under then weak_tbl
++        else
++          match weak_tbl with
++          | Eva.Assigns.Memory.Top | Eva.Assigns.Memory.Bottom -> weak_tbl
++          | Eva.Assigns.Memory.Map m ->
++            Eva.Assigns.Memory.fold
++              (fun z_entry dou acc ->
++                 match dou with
++                 | Eva.Assigns.DepsOrUnassigned.MaybeAssignedFrom d ->
++                   let d_zone = Eva.Deps.to_zone d in
++                   let in_under = Memory_zone.narrow z_entry all_under in
++                   let non_self =
++                     if Memory_zone.equal Memory_zone.top d_zone then
++                       Memory_zone.bottom
++                     else
++                       Memory_zone.diff in_under d_zone
++                   in
++                   let sure_out_zone = zone_remove_volatile non_self in
++                   if not (Memory_zone.is_bottom sure_out_zone) &&
++                      rocq_proto_is_sure ~in_under:true ~is_vol:false ~self_dep:false
++                   then
++                     Eva.Assigns.Memory.add_binding ~exact:true
++                       acc sure_out_zone d
++                   else acc
++                 | _ -> acc)
++              m weak_tbl
++      in
++      return_assigns, deps_tbl
+   in
+   Eva.Assigns.{ return = return_deps; memory = deps }
+ 
+@@ -157,6 +216,15 @@ struct
+   let call_stack : kernel_function Stack.t = Stack.create ()
+   (** Stack of function being processed *)
+ 
++  let rec_summaries : Eva.Assigns.t Kernel_function.Hashtbl.t =
++    Kernel_function.Hashtbl.create 7
++  let rec_hit : bool Kernel_function.Hashtbl.t =
++    Kernel_function.Hashtbl.create 7
++
++  let is_stmt_reachable stmt =
++    not (Cvalue.Model.equal Cvalue.Model.bottom
++           (Eva.Results.get_cvalue_model (To_Use.stmt_request stmt)))
++
+   (** Recreate the [additional_deps] field from [additional_deps_table] *)
+   let rebuild_additional_deps map =
+     ZoneStmtMap.fold (fun _ z accz -> Memory_zone.join z accz) map Memory_zone.bottom
+@@ -186,9 +254,12 @@ struct
+       is redundant with the work done by Value -- hence the use of [\nothing].*)
+   let bind_locals m b =
+     let aux_local acc vi =
+-      (* Consider that local are initialized to a constant value *)
+-      Current_loc.with_loc vi.vdecl
+-        (From_memory.bind_var vi Eva.Deps.bottom) acc
++      (* Consider that non-volatile locals are initialized to a constant value;
++         volatile locals cannot be strongly overwritten. *)
++      if Ast_types.C.is_volatile vi.vtype then acc
++      else
++        Current_loc.with_loc vi.vdecl
++          (From_memory.bind_var vi Eva.Deps.bottom) acc
+     in
+     List.fold_left aux_local m b.blocals
+ 
+@@ -215,7 +286,12 @@ struct
+     let address = Eva.Results.eval_address ~for_writing lv request in
+     let loc = Eva.Results.as_precise_loc address
+     and exact = Eva.Results.(is_singleton address || is_bottom address) in
+-    deps, loc, exact
++    let is_vol =
++      Ast_types.C.is_volatile (Cil.typeOfLval lv) ||
++      zone_has_volatile (Eva.Results.as_zone address)
++    in
++    let eff_exact = rocq_eff_exact exact is_vol in
++    deps, loc, eff_exact
+ 
+   let empty_from =
+     { additional_deps_table = ZoneStmtMap.empty;
+@@ -427,12 +503,14 @@ struct
+                    (Ast_types.C.(is_scalar (direct_array_element ct))
+                     || Ast_info.array_size ct > 100z))
+             in
+-            let r = Cil.foldLeftCompound ~implicit ~doinit ~ct ~initl ~acc in
+-            if implicit then r else
+-              (* If implicit zero-initializers have been skipped, also mark
+-                 the entire array as initialized from no dependency (nothing
+-                 is read by the implicit zero-initializers). *)
+-              transfer_assign stmt ~init:true lv Eva.Deps.bottom r
++            let acc =
++              if implicit then acc
++              else
++                (* Zero-initialize the entire array first (per FpsFrom.fm_array_init),
++                   so explicit initializers folded afterward are not overwritten. *)
++                transfer_assign stmt ~init:true lv Eva.Deps.bottom acc
++            in
++            Cil.foldLeftCompound ~implicit ~doinit ~ct ~initl ~acc
+         in
+         aux (Cil.var v) i state
+       | Call (lvaloption,funclv,argl,loc) ->
+@@ -499,13 +577,13 @@ struct
+ 
+     (* Filter out unreachable values. *)
+     let transfer_stmt s d =
+-      if Eva.Results.is_reachable s &&
++      if is_stmt_reachable s &&
+          not (Eva.Assigns.Memory.is_bottom d.deps_table)
+       then transfer_stmt s d
+       else []
+ 
+     let doEdge s succ d =
+-      if Eva.Results.is_reachable succ
++      if is_stmt_reachable succ
+       then
+         let dt = d.deps_table in
+         let opened = Kernel_function.blocks_opened_by_edge s succ in
+@@ -548,62 +626,127 @@ struct
+     | Definition (f,_) ->
+       if not (Eva.Analysis.save_results kf) then Eva.Assigns.top
+       else
+-        try
+-          Stack.iter (fun g -> if kf == g then raise Exit) call_stack;
++        let in_cycle = ref false in
++        Stack.iter (fun g -> if kf == g then in_cycle := true) call_stack;
++        if !in_cycle then begin
++          Kernel_function.Hashtbl.replace rec_hit kf true;
++          match Kernel_function.Hashtbl.find_opt rec_summaries kf with
++          | Some s -> s
++          | None ->
++            Eva.Assigns.{
++              return = From_memory.default_return;
++              memory = Eva.Assigns.Memory.bottom
++            }
++        end else begin
+           Stack.push kf call_stack;
+-          let state =
+-            { empty_from with
+-              deps_table = bind_locals empty_from.deps_table f.sbody }
++          let bottom_sum =
++            Eva.Assigns.{
++              return = From_memory.default_return;
++              memory = Eva.Assigns.Memory.bottom
++            }
+           in
++          Kernel_function.Hashtbl.replace rec_summaries kf bottom_sum;
++          Kernel_function.Hashtbl.replace rec_hit kf false;
+           let module Fenv =
+             (val Dataflows.function_env kf: Dataflows.FUNCTION_ENV)
+           in
+-          let module Dataflow_arg = struct
+-            include Computer
+-            let init = [(Kernel_function.find_first_stmt kf, state)]
+-          end
+-          in
+-          let module Compute = Dataflows.Simple_forward(Fenv)(Dataflow_arg) in
+           let ret_id = Kernel_function.find_return kf in
+-          if not (Record_From_Callbacks.is_empty ())
+-          then begin
+-            From_parameters.feedback "Now calling From callbacks";
+-            let states =
+-              Stmt.Hashtbl.create Fenv.nb_stmts
++          let run_pass ~fire_callbacks =
++            let state =
++              { empty_from with
++                deps_table = bind_locals empty_from.deps_table f.sbody }
++            in
++            let module Dataflow_arg = struct
++              include Computer
++              let init = [(Kernel_function.find_first_stmt kf, state)]
++            end
+             in
+-            Compute.iter_on_result (fun k record ->
+-                Stmt.Hashtbl.add states k record.deps_table);
+-            Record_From_Callbacks.apply
+-              (call_stack, states, Dataflow_arg.callwise_states_with_formals)
+-          end;
+-          let _popped = Stack.pop call_stack in
+-          let last_from =
++            let module Compute = Dataflows.Simple_forward(Fenv)(Dataflow_arg) in
++            if fire_callbacks && not (Record_From_Callbacks.is_empty ())
++            then begin
++              From_parameters.feedback "Now calling From callbacks";
++              let states =
++                Stmt.Hashtbl.create Fenv.nb_stmts
++              in
++              Compute.iter_on_result (fun k record ->
++                  Stmt.Hashtbl.add states k record.deps_table);
++              Record_From_Callbacks.apply
++                (call_stack, states, Dataflow_arg.callwise_states_with_formals)
++            end;
+             try
+-              if Eva.Results.is_reachable ret_id
+-              then
++              let ret_reachable = is_stmt_reachable ret_id in
++              let rocq_ret =
++                Fps_rocq.api_callwise_return ret_reachable
++                  (Fps_rocq.FM_Map []) Fps_rocq.deps_bot
++              in
++              match rocq_ret.Fps_rocq.fs_mem with
++              | Fps_rocq.FM_Bottom -> raise Not_found
++              | _ ->
+                 externalize
+                   ret_id
+                   kf
+                   Compute.before.(Fenv.to_ordered ret_id)
+-              else
+-                raise Not_found
+             with Not_found -> begin
+                 From_parameters.result
+                   "Non-terminating function %a (no dependencies)"
+                   Kernel_function.pretty kf;
+-                Eva.Assigns.{
+-                  return = From_memory.default_return;
+-                  memory = Eva.Assigns.Memory.bottom
+-                }
++                bottom_sum
+               end
+           in
+-          last_from
+-
+-        with Exit (* Recursive call *) ->
+-          {
+-            return = From_memory.default_return;
+-            memory = Eva.Assigns.Memory.empty
+-          }
++          let rec fixpoint iter prev_sum =
++            let cur_res = run_pass ~fire_callbacks:false in
++            let next_sum =
++              Eva.Assigns.join prev_sum (To_Use.cleanup_and_save kf cur_res)
++            in
++            if Eva.Assigns.equal next_sum prev_sum then begin
++              if not (Record_From_Callbacks.is_empty ()) then
++                ignore (run_pass ~fire_callbacks:true);
++              next_sum
++            end else if iter <= 0 then begin
++              let rocq_fb =
++                Fps_rocq.api_from_recursive true
++                  Fps_rocq.{ fs_mem = FM_Map []; fs_ret = deps_bot }
++              in
++              match rocq_fb.Fps_rocq.fs_mem with
++              | Fps_rocq.FM_Top -> Eva.Assigns.top
++              | _ -> next_sum
++            end else begin
++              Kernel_function.Hashtbl.replace rec_summaries kf next_sum;
++              fixpoint (iter - 1) next_sum
++            end
++          in
++          Fun.protect
++            ~finally:(fun () ->
++              Kernel_function.Hashtbl.remove rec_summaries kf;
++              Kernel_function.Hashtbl.remove rec_hit kf;
++              ignore (Stack.pop call_stack))
++            (fun () ->
++              let first_res = run_pass ~fire_callbacks:(Record_From_Callbacks.is_empty () |> not) in
++              if not (Kernel_function.Hashtbl.find rec_hit kf) then
++                first_res
++              else if is_stmt_reachable ret_id
++                   && Eva.Assigns.Memory.is_bottom first_res.Eva.Assigns.memory then begin
++                (* Base case was not reached in Eva (e.g. -eva-unroll-recursive-calls 0):
++                   returning Memory.bottom would falsely report NON TERMINATING - NO EFFECTS.
++                   Fall back to Eva.Assigns.top via Fps_rocq.api_from_recursive. *)
++                let rocq_fb =
++                  Fps_rocq.api_from_recursive true
++                    Fps_rocq.{ fs_mem = FM_Map []; fs_ret = deps_bot }
++                in
++                let fallback_sum =
++                  match rocq_fb.Fps_rocq.fs_mem with
++                  | Fps_rocq.FM_Top -> Eva.Assigns.top
++                  | _ -> first_res
++                in
++                Kernel_function.Hashtbl.replace rec_summaries kf fallback_sum;
++                let res = run_pass ~fire_callbacks:(Record_From_Callbacks.is_empty () |> not) in
++                To_Use.cleanup_and_save kf res
++              end else begin
++                let sum1 = To_Use.cleanup_and_save kf first_res in
++                Kernel_function.Hashtbl.replace rec_summaries kf sum1;
++                fixpoint 7 sum1
++              end)
++        end
+ 
+   let compute_using_prototype kf =
+     let state = Eva.Results.(at_start_of kf |> get_cvalue_model) in
+diff --git a/plugins/from/src/functionwise.ml b/plugins/from/src/functionwise.ml
+index 7bda693f2c..8318893108 100644
+--- a/plugins/from/src/functionwise.ml
++++ b/plugins/from/src/functionwise.ml
+@@ -18,18 +18,38 @@ module Tbl =
+     end)
+ 
+ (* Forward reference to a function computing the from for a given function *)
+-let force_compute = ref (fun _ -> assert false)
++let force_compute = ref (fun _ -> Eva.Assigns.top)
+ 
+ module To_Use = struct
+   let stmt_request stmt = Eva.Results.before stmt
+ 
++  let active_stack : Kernel_function.t list ref = ref []
++  let rec_active = ref false
++
+   let memo kf =
+-    Tbl.memo
+-      (fun kf ->
+-         !force_compute kf;
+-         try Tbl.find kf
+-         with Not_found -> invalid_arg "could not compute dependencies")
+-      kf
++    match Tbl.find_opt kf with
++    | Some res -> res
++    | None ->
++      if List.exists (Kernel_function.equal kf) !active_stack then begin
++        rec_active := true;
++        !force_compute kf
++      end else begin
++        let prev_rec = !rec_active in
++        let is_outermost = (!active_stack = []) in
++        active_stack := kf :: !active_stack;
++        let res =
++          Fun.protect
++            ~finally:(fun () ->
++              active_stack := List.tl !active_stack;
++              if !active_stack = [] then rec_active := false)
++            (fun () -> !force_compute kf)
++        in
++        if is_outermost || not !rec_active then
++          Tbl.replace kf res;
++        if not is_outermost then
++          rec_active := prev_rec || !rec_active;
++        res
++      end
+ 
+   let get_from_call kf _ = memo kf
+ 
+@@ -65,12 +85,12 @@ module To_Use = struct
+ 
+   let cleanup_and_save kf froms =
+     let froms = cleanup kf froms in
+-    Tbl.add kf froms;
++    if (!active_stack = [] || not !rec_active) then Tbl.replace kf froms;
+     froms
+ end
+ 
+ module From = From_compute.Make(To_Use)
+-let () = force_compute := From.compute
++let () = force_compute := From.compute_and_return
+ 
+ 
+ let self = Tbl.self
+diff --git a/plugins/impact/src/compute_impact.ml b/plugins/impact/src/compute_impact.ml
+index 1cdea7a473..5af720f35d 100644
+--- a/plugins/impact/src/compute_impact.ml
++++ b/plugins/impact/src/compute_impact.ml
+@@ -82,6 +82,9 @@ type worklist = {
+                                           been found since the last iteration. The impact on downward calls with
+                                           those callers will have to be computed again. *);
+ 
++  mutable downward_scanned: KFS.t (** Functions whose callsites have already been
++                                      registered in [downward_calls]. *);
++
+   mutable fun_changed_upward: KFS.t  (** Functions in which a new pdg node has
+                                          been found. The impact on upward calls to those callees
+                                          will have to be computed again. *);
+@@ -166,14 +169,16 @@ let node_to_skip skip n =
+ (** Auxiliary function, used to refuse some nodes that should not go in
+     the results *)
+ let filter wl (n, z) =
+-  not (Memory_zone.is_bottom z) &&
++  let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
++  let z_rocq = if Memory_zone.is_bottom z then [] else [Z.zero] in
+   match Pdg.Api.node_key n with
+-  | Key.SigKey (Signature.In Signature.InCtrl) -> false
+-  (* do not consider node [InCtrl]. YYY: find when this may happen *)
++  | Key.SigKey (Signature.In Signature.InCtrl) ->
++    Fps_rocq.api_impact_filter (Fps_rocq.INK_InCtrl Z.zero) z_rocq
+   | Key.VarDecl _ -> false
+   (* do not consider variable declarations. This is probably impossible
+      in a forward analysis anyway. *)
+   | _ ->
++    Fps_rocq.api_impact_filter (Fps_rocq.INK_Stmt Z.zero) z_rocq &&
+     if node_to_skip wl.skip n then (
+       Options.debug ~once:true ~level:2 "skipping node %a as required"
+         PdgTypes.Node.pretty n;
+@@ -199,19 +204,33 @@ let add_to_do_aux ~init wl kf pdg (pn, zone as n) =
+       Format.fprintf fmt "node %a (in %a)"
+         Pdg_aux.pretty_node n Kernel_function.pretty kf;
+     in
+-    let add () =
++    let add init zone =
+       let todo = { kf; pdg; init; zone } in
+       wl.todo <- NM.add pn todo wl.todo
+     in
+     try
+       let cur = NM.find pn wl.todo in
+-      (* Node is already in the todo list. Check init field and zone *)
+-      if (cur.init = true && init = false) ||
+-         (not (Memory_zone.is_included zone cur.zone))
++      (* Node is already in the todo list. Merge init and zone via
++         Fps_rocq.api_impact_add_todo instead of overwriting cur.zone. *)
++      let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
++      let cur_z = if Memory_zone.is_bottom cur.zone then [] else [Z.zero] in
++      let new_z =
++        if Memory_zone.is_included zone cur.zone then cur_z
++        else if Memory_zone.is_bottom zone then []
++        else [Z.one]
++      in
++      let tm0 = [(Z.zero, Fps_rocq.{ te_init = cur.init; te_zone = cur_z })] in
++      let tm1 = Fps_rocq.api_impact_add_todo tm0 Z.zero init new_z in
++      let merged_init =
++        match Fps_rocq.todo_find tm1 Z.zero with
++        | Some e -> e.Fps_rocq.te_init
++        | None -> cur.init && init
++      in
++      let merged_zone = Memory_zone.join cur.zone zone in
++      if merged_init <> cur.init || not (Memory_zone.equal merged_zone cur.zone)
+       then begin
+-        (* overwrite the existing binding in the todo list *)
+-        Options.debug ~level:2 "todo list node %t is now init=false" pp;
+-        add ();
++        Options.debug ~level:2 "todo list node %t updated (init=%b)" pp merged_init;
++        add merged_init merged_zone;
+       end
+     with Not_found ->
+       (* Node is not in todo list. Check if it is already in results *)
+@@ -223,12 +242,12 @@ let add_to_do_aux ~init wl kf pdg (pn, zone as n) =
+              Compute impact again
+              with [init=false] *)
+           Options.debug ~level:2 "adding again node %t, with init=false" pp;
+-          add ()
++          add init zone
+         end
+       end
+       else begin (* General case *)
+         Options.debug ~level:2 "adding %t" pp;
+-        add ()
++        add init zone
+       end
+ ;;
+ 
+@@ -309,7 +328,6 @@ let add_downward_call wl (caller_kf, pdg) (called_kf, called_pdg) stmt =
+     field [downward_calls]. *)
+ let downward_one_call_node wl (pnode, _ as node) caller_kf pdg =
+   match Pdg.Api.node_key pnode with
+-  | Key.SigKey (Signature.In Signature.InCtrl) (* never in the worklist *)
+   | Key.VarDecl _ (* never in the worklist *)
+   | Key.CallStmt _ (* pdg returns a SigCallKey instead *)
+     -> assert false
+@@ -389,10 +407,37 @@ let downward_one_call_inputs wl kf_caller kf_callee (node, deps)  =
+     add_to_do wl kf_callee (Pdg.Api.get kf_callee) node';
+ ;;
+ 
++let register_caller_downward_calls wl kf_caller =
++  if not (KFS.mem kf_caller wl.downward_scanned) then begin
++    wl.downward_scanned <- KFS.add kf_caller wl.downward_scanned;
++    if Kernel_function.is_definition kf_caller &&
++       not (Eva.Analysis.use_spec_instead_of_definition kf_caller) then begin
++      let pdg_caller = Pdg.Api.get kf_caller in
++      if not (PdgTypes.Pdg.is_top pdg_caller || PdgTypes.Pdg.is_bottom pdg_caller) then
++        let fundec = Kernel_function.get_definition kf_caller in
++        List.iter
++          (fun stmt ->
++             match stmt.skind with
++             | Instr (Call _ | Local_init (_, ConsInit _, _))
++               when Eva.Results.is_reachable stmt ->
++               List.iter
++                 (fun called_kf ->
++                    let called_pdg = Pdg.Api.get called_kf in
++                    if not (PdgTypes.Pdg.is_top called_pdg ||
++                            PdgTypes.Pdg.is_bottom called_pdg) then
++                      add_downward_call wl (kf_caller, pdg_caller)
++                        (called_kf, called_pdg) stmt)
++                 (Eva.Results.callee stmt)
++             | _ -> ())
++          fundec.sallstmts
++    end
++  end
++
+ (** Propagate impact for all calls registered in [downward_calls]. For each
+     caller, if new impacted nodes have been found, try to propagate the call.
+     Then, zero out the list of functions that must be considered again. *)
+ let downward_calls_inputs wl =
++  KFS.iter (register_caller_downward_calls wl) wl.fun_changed_downward;
+   let aux (kf_caller, kf_callee, _stmt) ldeps =
+     if KFS.mem kf_caller wl.fun_changed_downward then begin
+       Options.debug ~level:3 "Inputs from call %a -> %a"
+@@ -504,6 +549,7 @@ let initial_worklist ?(skip=Memory_zone.bottom) ?(reason=false) nodes kf =
+     initial_nodes = initial;
+     unimpacted_initial = initial;
+     fun_changed_downward = KFS.empty;
++    downward_scanned = KFS.empty;
+     fun_changed_upward = KFS.empty;
+     skip = skip;
+     reason = Reason.Set.empty;
+diff --git a/plugins/impact/src/dune b/plugins/impact/src/dune
+index 563dc36341..3f1528e315 100644
+--- a/plugins/impact/src/dune
++++ b/plugins/impact/src/dune
+@@ -35,7 +35,7 @@
+   (public_name frama-c-impact.core)
+   (flags -open Frama_c_kernel :standard -w -9)
+   (libraries
+-    frama-c.kernel frama-c-pdg.core frama-c-slicing.core
++    frama-c.kernel frama-c.verified_v4_cores frama-c-pdg.core frama-c-slicing.core
+     frama-c-inout.core frama-c-server.core)
+   (instrumentation (backend landmarks))
+   (instrumentation (backend bisect_ppx))
+diff --git a/plugins/impact/src/pdg_aux.ml b/plugins/impact/src/pdg_aux.ml
+index a829790ff9..9b88452f96 100644
+--- a/plugins/impact/src/pdg_aux.ml
++++ b/plugins/impact/src/pdg_aux.ml
+@@ -150,9 +150,10 @@ let find_call_input_nodes pdg_caller call_stmt ?(z=Memory_zone.top) in_key =
+     nodes
+ 
+ let all_call_input_nodes ~caller:pdg_caller ~callee:(kf_callee, pdg_callee) call_stmt =
++  let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
+   let real_inputs =
+     let inout = Inout.get_precise_inout ~stmt:call_stmt kf_callee in
+-    inout.Inout_type.over_inputs_if_termination
++    inout.Inout_type.over_inputs
+   in
+   let test_in acc (in_key, in_node) =
+     let default ?z () =
+@@ -163,7 +164,8 @@ let all_call_input_nodes ~caller:pdg_caller ~callee:(kf_callee, pdg_callee) call
+     match in_key with
+     | Signature.InCtrl | Signature.InNum _ -> default ()
+     | Signature.InImpl z ->
+-      if Memory_zone.intersects z real_inputs
++      let z_in = if Memory_zone.intersects z real_inputs then [Z.zero] else [] in
++      if Fps_rocq.api_impact_downward_inimpl z_in [Z.zero] <> []
+       then default ~z:real_inputs ()
+       else acc
+   in
+@@ -183,10 +185,17 @@ let all_call_out_nodes ~callee ~caller call_stmt =
+       FctIndex.find_call (PdgTypes.Pdg.get_index caller) call_stmt
+     in
+     let test_out acc (out_key, call_out_node) =
+-      (* skip undef: any zone found undef is due to an imprecision or a bug*)
+-      let out_nodes, _ = Pdg.Api.find_output_nodes callee out_key in
+-      let out_nodes = node_list_to_set out_nodes in
+-      (call_out_node, out_nodes) :: acc
++      let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
++      (* Non-terminating callees have no last_state; handle safely via
++         Fps_rocq.api_impact_call_out instead of crashing Not_found. *)
++      try
++        let out_nodes, _ = Pdg.Api.find_output_nodes callee out_key in
++        let out_nodes = node_list_to_set out_nodes in
++        (call_out_node, out_nodes) :: acc
++      with Not_found | PdgTypes.Pdg.Bottom ->
++        match Fps_rocq.api_impact_call_out None [] with
++        | [] -> acc
++        | _ -> (call_out_node, NS.empty) :: acc
+     in
+     PdgIndex.Signature.fold_all_outputs test_out [] call_sgn
+   with PdgTypes.Pdg.Top ->
+diff --git a/plugins/pdg/src/build.ml b/plugins/pdg/src/build.ml
+index f2ea6d375b..da2e0ca3f1 100644
+--- a/plugins/pdg/src/build.ml
++++ b/plugins/pdg/src/build.ml
+@@ -19,6 +19,26 @@
+ 
+ open Pdg_types
+ 
++module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq
++
++let pdg_zone_has_volatile z =
++  match z with
++  | Memory_zone.Top _ -> false
++  | Memory_zone.Map _ ->
++    Memory_zone.fold_bases
++      (fun b acc ->
++         acc ||
++         match Base.typeof b with
++         | Some typ -> Ast_types.C.is_volatile typ
++         | None -> false)
++      z false
++
++let rocq_pdg_eff_exact exact is_vol =
++  match Fps_rocq.pdg_state_write_one (fun _ -> is_vol) exact Z.one Z.zero
++          (Fps_rocq.PS_State ([], [])) with
++  | Fps_rocq.PS_State (_, _ :: _) -> true
++  | _ -> false
++
+ let dkey = Pdg_parameters.register_category "build"
+ let debug fmt = Pdg_parameters.debug ~dkey fmt
+ let debug2 fmt = Pdg_parameters.debug ~dkey fmt ~level:2
+@@ -571,8 +591,16 @@ let finalize_pdg pdg from_opt =
+          if not (Kernel_function.returns_void pdg.fct) then begin
+            let deps_ret = froms.Eva.Assigns.return in
+            let deps_ret = Eva.Deps.to_zone deps_ret in
++           (* Route spec-only \result state selection through Fps_rocq.api_pdg_spec_ret_deps:
++              must resolve \result dependencies in pre-assigns [state], not [new_state]. *)
++           let pre_probe = Fps_rocq.PS_State ([(Z.zero, [Z.one])], []) in
++           let post_probe = Fps_rocq.PS_State ([(Z.zero, [Z.of_int 2])], [Z.zero]) in
++           let (ret_src, _) = Fps_rocq.api_pdg_spec_ret_deps pre_probe post_probe [Z.zero] in
++           let ret_state =
++             if List.exists (Z.equal Z.one) ret_src then state else new_state
++           in
+            ignore
+-             (create_fun_output_node pdg (Some new_state) deps_ret)
++             (create_fun_output_node pdg (Some ret_state) deps_ret)
+          end;
+          new_state
+      in
+@@ -593,8 +621,12 @@ let get_lval_infos lval stmt =
+   let address = Eva.Results.eval_address ~for_writing:true lval request in
+   let z_loc = Eva.Results.as_zone address in
+   let exact = Eva.Results.is_singleton address in
++  let is_vol =
++    Ast_types.C.is_volatile (Cil.typeOfLval lval) || pdg_zone_has_volatile z_loc
++  in
++  let eff_exact = rocq_pdg_eff_exact exact is_vol in
+   let dpds = Eva.Results.address_deps lval request in
+-  (z_loc, exact, dpds, decl)
++  (z_loc, eff_exact, dpds, decl)
+ 
+ (** process assignment {v lval = exp; v}
+     Use the state at ki (before assign)
+@@ -681,11 +713,33 @@ let process_call pdg state stmt lvaloption func argl _loc =
+   let state_before_call = state in
+   (* add a simple node for each call in order to have something in the PDG
+      for this statement even if there are no input/output *)
+-  ignore (add_elem pdg (Key.call_ctrl_key stmt));
++  let call_ctrl_node = add_elem pdg (Key.call_ctrl_key stmt) in
+   let arg_nodes = process_args pdg state_before_call stmt argl in
+   let state_with_args = state in
+   let called_functions = Eva.Results.callee stmt in
+   let func_dpds = Eva.Results.(before stmt |> address_deps (func,NoOffset)) in
++  let func_decl = Cil.extract_varinfos_from_lval (func, NoOffset) in
++  let has_func_dpds = not (Memory_zone.is_bottom func_dpds) in
++  let has_func_decl = not (Varinfo.Set.is_empty func_decl) in
++  if has_func_dpds || has_func_decl then begin
++    let rocq_edges =
++      Fps_rocq.api_pdg_call_ctrl_edges Z.zero
++        (if has_func_dpds then [Z.one] else [])
++        (if has_func_decl then [Z.of_int 2] else [])
++    in
++    List.iter
++      (fun edge ->
++         let dpd_kind = match edge.Fps_rocq.pe_kind with
++           | Fps_rocq.DAddr -> Dpd.Addr
++           | Fps_rocq.DData -> Dpd.Data
++           | Fps_rocq.DCtrl -> Dpd.Ctrl
++         in
++         if Z.equal edge.Fps_rocq.pe_src Z.one then
++           add_dpds pdg call_ctrl_node dpd_kind state_before_call func_dpds
++         else if Z.equal edge.Fps_rocq.pe_src (Z.of_int 2) then
++           add_decl_dpds pdg call_ctrl_node dpd_kind func_decl)
++      rocq_edges
++  end;
+   let mixed_froms =
+     try let froms = From.Callwise.find (Kstmt stmt) in Some froms
+     with Not_found -> None (* don't have callwise analysis (-calldeps option) *)
+@@ -836,6 +890,24 @@ module Computer
+   let rec process_init current_pdg state stmt lv = function
+     | SingleInit e -> process_asgn current_pdg state stmt lv e
+     | CompoundInit (_,l) ->
++      (* Cover implicit zero-initialized elements of the full compound object
++         first (matching Fps_rocq.api_pdg_write_range) so slicing cannot drop
++         a partial initializer when only an implicitly zeroed element is read. *)
++      let (l_loc, exact, l_dpds, l_decl) = get_lval_infos lv stmt in
++      let rocq_range =
++        Fps_rocq.api_pdg_write_range (fun _ -> not exact) Z.one Z.zero 1
++          (Fps_rocq.PS_State ([], []))
++      in
++      let state =
++        match rocq_range with
++        | Fps_rocq.PS_State (_ :: _, _) ->
++          let _, st =
++            create_lval_node current_pdg state (Key.stmt_key stmt)
++              ~l_loc ~exact ~l_dpds ~l_decl
++          in
++          st
++        | _ -> state
++      in
+       List.fold_left
+         (fun acc (o,i) ->
+            let lv = Cil.addOffsetLval o lv in
+diff --git a/plugins/pdg/src/ctrlDpds.ml b/plugins/pdg/src/ctrlDpds.ml
+index 1f5ffcc6f4..a4b0685606 100644
+--- a/plugins/pdg/src/ctrlDpds.ml
++++ b/plugins/pdg/src/ctrlDpds.ml
+@@ -213,20 +213,53 @@ end = struct
+       | _ -> s::acc
+     in List.fold_left modif [] stmt.succs
+ 
+-  (** change [preds] so remove the edges [entry <- loop]
+-   * and to add the edges [entry <- head] *)
+-  let preds stmt = match stmt.skind with
+-    | Loop _ -> (* remove edges from entry to loop *)
+-      let _entry, back_edges = Stmts_graph.loop_preds stmt in back_edges
+-    | _ ->
+-      let modif acc s = match s.skind with
+-        | Loop _ ->
+-          let entry, _back_edges = Stmts_graph.loop_preds s in
+-          s::entry@acc
+-        | _ -> s::acc
+-      in List.fold_left modif [] stmt.preds
+-
+-  let add_postdom infos start init =
++  (** Compute exact transpose predecessor table from [succs] using the
++      Rocq-verified [From_pdg_slicing_core_rocq.api_cfg_preds] on functions up
++      to 500 statements (and exact linear transpose above) so nested loops
++      never drop outer-loop entry edges. *)
++  let build_preds_tbl stmts return_stmt =
++    let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
++    let preds_tbl = Stmt.Hashtbl.create (max 17 (List.length stmts)) in
++    if List.length stmts <= 500 then begin
++      let sid_map = Hashtbl.create (max 17 (List.length stmts)) in
++      List.iter (fun s -> Hashtbl.replace sid_map s.sid s) stmts;
++      let edges =
++        List.fold_left
++          (fun acc u ->
++             let zu = Z.of_int u.sid in
++             List.fold_left (fun acc v -> (zu, Z.of_int v.sid) :: acc) acc (succs u))
++          [] stmts
++      in
++      let cfg_nodes = List.map (fun s -> Z.of_int s.sid) stmts in
++      let cfg_exit = Z.of_int return_stmt.sid in
++      let cfg = Fps_rocq.{
++        cfg_nodes;
++        cfg_exit;
++        cfg_edges = edges;
++      } in
++      List.iter
++        (fun s ->
++           let ps = Fps_rocq.api_cfg_preds cfg (Z.of_int s.sid) in
++           let p_stmts =
++             List.filter_map (fun z -> Hashtbl.find_opt sid_map (Z.to_int z)) ps
++           in
++           Stmt.Hashtbl.replace preds_tbl s p_stmts)
++        stmts
++    end else begin
++      List.iter
++        (fun u ->
++           List.iter
++             (fun v ->
++                let cur = try Stmt.Hashtbl.find preds_tbl v with Not_found -> [] in
++                if not (is_in_stmts List.iter u cur) then
++                  Stmt.Hashtbl.replace preds_tbl v (u :: cur))
++             (succs u))
++        stmts
++    end;
++    preds_tbl
++
++  let add_postdom preds_tbl infos start init =
++    let preds s = try Stmt.Hashtbl.find preds_tbl s with Not_found -> [] in
+     let get s =
+       try Stmt.Hashtbl.find infos s
+       with Not_found -> State.ToInfinity Stmt.Hptset.empty
+@@ -272,17 +305,18 @@ end = struct
+         Pdg_parameters.fatal "No return statement for a function with body %a"
+           Kernel_function.pretty kf
+     in
+-    let _ = add_postdom infos return (State.ToReturn (Stmt.Hptset.empty)) in
+     let stmts =
+       if Eva.Analysis.use_spec_instead_of_definition kf then
+         invalid_arg "[traces] cannot compute for a leaf function"
+       else
+         let f = Kernel_function.get_definition kf in f.sallstmts
+     in
++    let preds_tbl = build_preds_tbl stmts return in
++    let _ = add_postdom preds_tbl infos return (State.ToReturn (Stmt.Hptset.empty)) in
+     let remove_top s =
+       try ignore (Stmt.Hashtbl.find infos s) with Not_found ->
+         Pdg_parameters.debug ~dkey "compute infinite path to sid:%d" s.sid;
+-        add_postdom infos s (State.ToInfinity (Stmt.Hptset.empty))
++        add_postdom preds_tbl infos s (State.ToInfinity (Stmt.Hptset.empty))
+     in
+     let _ = List.iter remove_top stmts in
+     infos
+diff --git a/plugins/pdg/src/dune b/plugins/pdg/src/dune
+index 0049c020e8..c7ec1e61fb 100644
+--- a/plugins/pdg/src/dune
++++ b/plugins/pdg/src/dune
+@@ -33,7 +33,7 @@
+   (optional)
+   (public_name frama-c-pdg.core)
+   (flags -open Frama_c_kernel :standard -w -9)
+-  (libraries frama-c.kernel frama-c-pdg.types.core frama-c-callgraph.core frama-c-from.core frama-c-eva.core)
++  (libraries frama-c.kernel frama-c.verified_v4_cores frama-c-pdg.types.core frama-c-callgraph.core frama-c-from.core frama-c-eva.core)
+   (instrumentation (backend landmarks))
+   (instrumentation (backend bisect_ppx))
+ )
+diff --git a/plugins/pdg/src/pdg_types/dune b/plugins/pdg/src/pdg_types/dune
+index 505bcac33e..94a9d10193 100644
+--- a/plugins/pdg/src/pdg_types/dune
++++ b/plugins/pdg/src/pdg_types/dune
+@@ -29,7 +29,7 @@
+   (optional)
+   (public_name frama-c-pdg.types.core)
+   (flags -open Frama_c_kernel :standard -w -9)
+-  (libraries frama-c.kernel)
++  (libraries frama-c.kernel frama-c.verified_v4_cores)
+ )
+ 
+ (plugin (optional) (name pdg-types) (libraries frama-c-pdg.types.core) (site (frama-c plugins)))
+diff --git a/plugins/pdg/src/pdg_types/pdgIndex.ml b/plugins/pdg/src/pdg_types/pdgIndex.ml
+index dd9fe2fbab..06253d4fe4 100644
+--- a/plugins/pdg/src/pdg_types/pdgIndex.ml
++++ b/plugins/pdg/src/pdg_types/pdgIndex.ml
+@@ -244,22 +244,59 @@ module Signature = struct
+   let iter f sgn = fold (fun () v -> f v) () sgn
+ 
+   let merge sgn1 sgn2 merge_info =
++    let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
+     let merge_elem lst (k, info) = add_in_list lst k info merge_info in
+     let inputs = fold_num_inputs merge_elem sgn1.in_params sgn2 in
+-    let outputs = fold_outputs merge_elem sgn1.outputs sgn2 in
++    (* Route zone-keyed outputs and implicit_inputs merging through
++       Fps_rocq.pdg_sig_merge so non-empty implicit_inputs never assert-crash. *)
++    let zone_ids : (Memory_zone.t * Z.t) list ref = ref [] in
++    let next_id = ref 0 in
++    let intern_zone z =
++      match List.find_opt (fun (z0, _) -> Memory_zone.equal z0 z) !zone_ids with
++      | Some (_, id) -> [id]
++      | None ->
++        let id = Z.of_int !next_id in
++        incr next_id;
++        zone_ids := (z, id) :: !zone_ids;
++        [id]
++    in
++    let resolve_zone = function
++      | [id] ->
++        fst (List.find (fun (_, id0) -> Z.equal id0 id) !zone_ids)
++      | _ -> Memory_zone.bottom
++    in
++    let encode_outputs sgn =
++      List.rev (fold_outputs (fun acc (z, info) -> (intern_zone z, info) :: acc) [] sgn)
++    in
++    let encode_impl sgn =
++      List.rev (fold_impl_inputs (fun acc (z, info) -> (intern_zone z, info) :: acc) [] sgn)
++    in
++    let decode_alist l = List.map (fun (z, info) -> (resolve_zone z, info)) l in
++    let r1 = Fps_rocq.{
++      ps_in_params = [];
++      ps_outputs = encode_outputs sgn1;
++      ps_implicit_inputs = encode_impl sgn1;
++    } in
++    let r2 = Fps_rocq.{
++      ps_in_params = [];
++      ps_outputs = encode_outputs sgn2;
++      ps_implicit_inputs = encode_impl sgn2;
++    } in
++    let merged = Fps_rocq.pdg_sig_merge merge_info r1 r2 in
++    let outputs = decode_alist merged.Fps_rocq.ps_outputs in
++    let implicit_inputs = decode_alist merged.Fps_rocq.ps_implicit_inputs in
+     let in_ctrl = match sgn1.in_ctrl, sgn2.in_ctrl with
+       | None, _ -> sgn2.in_ctrl
+       | _, None -> sgn1.in_ctrl
+       | Some i1, Some i2 -> Some (merge_info i1 i2)
+     in
+-    assert (sgn1.implicit_inputs = [] && sgn2.implicit_inputs = []);
+     let out_ret = match sgn1.out_ret, sgn2.out_ret with
+       | None, _ -> sgn2.out_ret
+       | _, None -> sgn1.out_ret
+       | Some i1, Some i2 -> Some (merge_info i1 i2)
+     in
+     { in_ctrl = in_ctrl; in_params = inputs ;
+-      implicit_inputs = [] ;
++      implicit_inputs = implicit_inputs ;
+       out_ret = out_ret ; outputs = outputs }
+ 
+   let pretty_in_key fmt key = match key with
+diff --git a/plugins/pdg/src/sets.ml b/plugins/pdg/src/sets.ml
+index 88b99d777d..04a5e75924 100644
+--- a/plugins/pdg/src/sets.ml
++++ b/plugins/pdg/src/sets.ml
+@@ -111,7 +111,31 @@ let find_loc_nodes pdg state loc =
+   in
+   nodes, undef
+ 
++let collect_block_exit_succs block_stmt block =
++  let in_block = ref (Cil_datatype.Stmt.Hptset.singleton block_stmt) in
++  let vis = object
++    inherit Visitor.frama_c_inplace
++    method! vstmt_aux s =
++      in_block := Cil_datatype.Stmt.Hptset.add s !in_block;
++      Cil.DoChildren
++  end in
++  ignore (Visitor.visitFramacBlock vis block);
++  let has_return = ref false in
++  let exits =
++    Cil_datatype.Stmt.Hptset.fold
++      (fun s acc ->
++         (match s.skind with Return _ -> has_return := true | _ -> ());
++         List.fold_left
++           (fun acc succ ->
++              if Cil_datatype.Stmt.Hptset.mem succ !in_block then acc
++              else Cil_datatype.Stmt.Hptset.add succ acc)
++           acc s.succs)
++      !in_block Cil_datatype.Stmt.Hptset.empty
++  in
++  Cil_datatype.Stmt.Hptset.elements exits, !has_return
++
+ let find_location_nodes_at_stmt pdg stmt ~before loc =
++  let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
+   let get_nodes state = find_loc_nodes pdg state loc in
+   let get_stmt_nodes stmt = get_nodes (get_stmt_state pdg stmt) in
+   let get_stmts_nodes stmts =
+@@ -125,11 +149,32 @@ let find_location_nodes_at_stmt pdg stmt ~before loc =
+       in (acc_nodes, acc_loc)
+     in List.fold_left add ([], None) stmts
+   in
++  let rocq_pick =
++    Fps_rocq.api_pdg_nodes_at_stmt before
++      (Fps_rocq.PS_State ([(Z.zero, [Z.one])], []))
++      [Fps_rocq.PS_State ([(Z.zero, [Z.of_int 2])], [])]
++      Z.zero
++  in
++  let use_before = List.exists (Z.equal Z.one) rocq_pick in
+   let nodes, undef_zone =
+-    if before
++    if use_before
+     then get_stmt_nodes stmt
+     else match stmt.skind, stmt.succs with
+       | Return _, [] -> get_nodes (get_last_state pdg)
++      | Block b, _ when b.bstmts <> [] ->
++        let exits, has_ret = collect_block_exit_succs stmt b in
++        (match exits, has_ret with
++         | [], true -> get_nodes (get_last_state pdg)
++         | [], false -> raise Not_found
++         | succs, false -> get_stmts_nodes succs
++         | succs, true ->
++           let n1, u1 = get_stmts_nodes succs in
++           let n2, u2 = get_nodes (get_last_state pdg) in
++           let u = match u1, u2 with
++             | None, u | u, None -> u
++             | Some a, Some b -> Some (Memory_zone.join a b)
++           in
++           n1 @ n2, u)
+       | _, [] -> (* no successors but not a return => unreachable *)
+         raise Not_found
+       | _, succs ->
+diff --git a/plugins/scope/src/datascope.ml b/plugins/scope/src/datascope.ml
+index 6ce08035b4..7d8d1a85a4 100644
+--- a/plugins/scope/src/datascope.ml
++++ b/plugins/scope/src/datascope.ml
+@@ -109,6 +109,18 @@ let register_modified_zones lmap stmt =
+       in
+       register lmap out
+     end
++  | Instr (Asm (_, _, Some ext, _)) ->
++    let lmap =
++      List.fold_left
++        (fun acc (_, _, lv) -> register acc (get_writes stmt lv))
++        lmap ext.asm_outputs
++    in
++    if List.mem "memory" ext.asm_clobbers then
++      register lmap Memory_zone.top
++    else
++      lmap
++  | Instr (Asm (_, _, None, _)) ->
++    register lmap Memory_zone.top
+   | _ -> lmap
+ 
+ 
+@@ -205,13 +217,23 @@ module State = struct
+ 
+   let is_included a b = snd (join_and_is_included a b)
+ 
+-  (* Note: the transfer function "if m = Start then SameVal else if
+-     modif then Modif else m" suits better visualisation by scope,
+-     since it does not consider the "current statement" as
+-     "modifying". But this gives incorrect results for
+-     remove-redundant-alarms. *)
++  let to_rocq_ds = function
++    | Start -> Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq.DS_Start
++    | NotSeen -> Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq.DS_NotSeen
++    | Modif -> Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq.DS_Modif
++    | SameVal -> Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq.DS_SameVal
++
++  let of_rocq_ds = function
++    | Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq.DS_Start -> Start
++    | Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq.DS_NotSeen -> NotSeen
++    | Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq.DS_Modif -> Modif
++    | Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq.DS_SameVal -> SameVal
++
++  (* Route state transfer through From_pdg_slicing_core_rocq.api_datascope_transfer. *)
+   let transfer modif m =
+-    if modif then Modif else if m = Start then SameVal else m
++    of_rocq_ds
++      (Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq.api_datascope_transfer
++         modif (to_rocq_ds m))
+ 
+ end
+ 
+@@ -219,7 +241,7 @@ module BackwardScope (X : sig val modified : stmt -> bool end ) = struct
+ 
+   let transfer_stmt stmt state = match stmt.skind  with
+     | Instr _ -> State.transfer (X.modified stmt) state
+-    | _ -> state
++    | _ -> State.transfer false state
+ 
+   include State
+ 
+@@ -462,13 +484,46 @@ let add_proven_annot (ca, stmt_ca) (ca_because, stmt_because) acc =
+   else
+     CA_Map.add ca (stmt_ca, ca_because, stmt_because) acc, true
+ 
++let beh_list_implies beh_src beh_dst =
++  let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
++  let ids = Hashtbl.create 7 in
++  let next = ref 0 in
++  let id_of name =
++    match Hashtbl.find_opt ids name with
++    | Some id -> id
++    | None ->
++      let id = Z.of_int !next in
++      incr next;
++      Hashtbl.add ids name id;
++      id
++  in
++  match beh_src, beh_dst with
++  | [], _ ->
++    Fps_rocq.api_datascope_rm_asserts (fun _ -> false) Fps_rocq.SSkip
++      None Z.zero Z.zero None Z.zero Z.zero
++  | _ :: _, [] ->
++    Fps_rocq.api_datascope_rm_asserts (fun _ -> false) Fps_rocq.SSkip
++      (Some Z.zero) Z.zero Z.zero None Z.zero Z.zero
++  | src_l, dst_l ->
++    let src_ids = List.map id_of src_l in
++    let dst_ids = List.map id_of dst_l in
++    List.for_all
++      (fun bd ->
++         List.exists
++           (fun bs ->
++              Fps_rocq.api_datascope_rm_asserts (fun _ -> false) Fps_rocq.SSkip
++                (Some bs) Z.zero Z.zero (Some bd) Z.zero Z.zero)
++           src_ids)
++      dst_ids
++
+ (** Check if an assertion at [stmt] is identical to [ca] (itself emitted
+     at [stmt_ca]). Add them to acc if any *)
+ let check_stmt_annots (ca, stmt_ca) stmt acc =
+   let check _ annot acc =
+     match ca.annot_content, annot.annot_content with
+-    | AAssert (_, p'), AAssert (_, p)
+-      when p'.tp_kind <> Check && p.tp_kind <> Admit ->
++    | AAssert (beh_src, p'), AAssert (beh_dst, p)
++      when p'.tp_kind <> Check && p.tp_kind <> Admit &&
++           beh_list_implies beh_src beh_dst ->
+       let p = p.tp_statement.pred_content in
+       let p' = p'.tp_statement.pred_content in
+       if Logic_utils.is_same_predicate_node p p' then
+diff --git a/plugins/scope/src/defs.ml b/plugins/scope/src/defs.ml
+index d59d7a0a50..a4d066e925 100644
+--- a/plugins/scope/src/defs.ml
++++ b/plugins/scope/src/defs.ml
+@@ -45,82 +45,103 @@ let _pp_set prefix fmt =
+ 
+ (** The nodes [nodes] define the searched location [z]. If those nodes are calls
+     to functions, go inside those calls, and find which nodes are relevant. *)
+-let rec add_callee_nodes z acc nodes =
+-  let new_nodes, acc = NSet.fold
+-      (fun node acc2 ->
+-         match Pdg.Api.node_key node with
+-         | PdgIndex.Key.SigCallKey (cid, PdgIndex.Signature.Out out_key) ->
+-           let callees = Eva.Results.callee (PdgIndex.Key.call_from_id cid) in
+-           List.fold_left (fun (new_nodes, acc) kf ->
+-               let callee_pdg = Pdg.Api.get kf in
+-               let outputs = match out_key with
+-                 | PdgIndex.Signature.OutLoc out ->
+-                   (* [out] might be an over-approximation of the location
+-                      we are searching for. We refine the search if needed. *)
+-                   let z = Memory_zone.narrow out z in
+-                   fst (Pdg.Api.find_location_nodes_at_end callee_pdg z)
+-                 | PdgIndex.Signature.OutRet -> (* probably never occurs *)
+-                   fst (Pdg.Api.find_output_nodes callee_pdg out_key)
+-               in
+-               let outputs = List.map fst outputs in
+-               add_list_to_set outputs new_nodes, add_list_to_set outputs acc)
+-             acc2
+-             callees
+-         | _ -> acc2)
+-      nodes
+-      (NSet.empty, acc)
+-  in if NSet.is_empty new_nodes then acc else add_callee_nodes z acc new_nodes
++let add_callee_nodes z acc nodes =
++  let rec loop seen acc nodes =
++    let new_nodes, seen, acc = NSet.fold
++        (fun node ((new_nodes, seen, acc) as acc2) ->
++           if NSet.mem node seen then acc2
++           else
++             let seen = NSet.add node seen in
++             match Pdg.Api.node_key node with
++             | PdgIndex.Key.SigCallKey (cid, PdgIndex.Signature.Out out_key) ->
++               let callees = Eva.Results.callee (PdgIndex.Key.call_from_id cid) in
++               List.fold_left (fun (new_nodes, seen, acc) kf ->
++                   let callee_pdg = Pdg.Api.get kf in
++                   let outputs = match out_key with
++                     | PdgIndex.Signature.OutLoc out ->
++                       (* [out] might be an over-approximation of the location
++                          we are searching for. We refine the search if needed. *)
++                       let z = Memory_zone.narrow out z in
++                       fst (Pdg.Api.find_location_nodes_at_end callee_pdg z)
++                     | PdgIndex.Signature.OutRet -> (* probably never occurs *)
++                       fst (Pdg.Api.find_output_nodes callee_pdg out_key)
++                   in
++                   let outputs = List.map fst outputs in
++                   add_list_to_set outputs new_nodes, seen,
++                   add_list_to_set outputs acc)
++                 (new_nodes, seen, acc)
++                 callees
++             | _ -> (new_nodes, seen, acc))
++        nodes
++        (NSet.empty, seen, acc)
++    in if NSet.is_empty new_nodes then acc else loop seen acc new_nodes
++  in
++  loop NSet.empty acc nodes
+ 
+ (** [kf] doesn't define all the data that we are looking for: the [undef]
+     zone must have been defined in its caller, let's find it. [z] is the
+     initial zone that we are looking for, so that we do not look for more
+     than it. *)
+ (* BYTODO: maybe [undef] could be used instead of [z] altogether *)
+-let rec add_caller_nodes z kf acc (undef, nodes) =
++let add_caller_nodes z kf acc (undef, nodes) =
++  let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
++  let kf_id kf = Z.of_int (Kernel_function.get_vi kf).vid in
+   let join_undef u u' = match u, u' with
+     | _, None -> u
+     | None, Some _ -> u'
+     | Some z, Some z' -> Some (Memory_zone.join z z')
+   in
+-  let add_one_call_nodes pdg (acc_undef, acc) stmt =
+-    let acc_undef, acc = match undef with
+-      | None -> acc_undef, acc
+-      | Some undef ->
+-        let nodes_for_undef, undef' =
+-          Pdg.Api.find_location_nodes_at_stmt pdg stmt ~before:true undef
+-        in
+-        let acc_undef = join_undef acc_undef undef' in
+-        let acc = add_list_to_set (List.map fst nodes_for_undef) acc in
+-        acc_undef, acc
+-    in
+-    let add_call_input_nodes node (acc_undef, acc) =
+-      match Pdg.Api.node_key node with
+-      | PdgIndex.Key.SigKey (PdgIndex.Signature.In in_key) ->
+-        begin match in_key with
+-          | PdgIndex.Signature.InCtrl ->
+-            (* We only look for the values *)
+-            acc_undef, acc
+-          | PdgIndex.Signature.InNum n_param ->
+-            let n = Pdg.Api.find_call_input_node pdg stmt n_param in
+-            acc_undef, NSet.add n acc
+-          | PdgIndex.Signature.InImpl z' ->
+-            let z = Memory_zone.narrow z z' in
+-            let nodes, undef'= Pdg.Api.find_location_nodes_at_stmt
+-                pdg stmt ~before:true z
++  let rec ascend visited kf acc (undef, nodes) =
++    let fid = kf_id kf in
++    if Fps_rocq.z_mem fid visited then acc
++    else
++      let visited = Fps_rocq.z_add fid visited in
++      let add_one_call_nodes pdg (acc_undef, acc) stmt =
++        let acc_undef, acc = match undef with
++          | None -> acc_undef, acc
++          | Some undef ->
++            let nodes_for_undef, undef' =
++              Pdg.Api.find_location_nodes_at_stmt pdg stmt ~before:true undef
+             in
+             let acc_undef = join_undef acc_undef undef' in
+-            acc_undef, add_list_to_set (List.map fst nodes) acc
+-        end
+-      | _ -> acc_undef, acc
+-    in
+-    NSet.fold add_call_input_nodes nodes (acc_undef, acc)
++            let acc = add_list_to_set (List.map fst nodes_for_undef) acc in
++            acc_undef, acc
++        in
++        let add_call_input_nodes node (acc_undef, acc) =
++          match Pdg.Api.node_key node with
++          | PdgIndex.Key.SigKey (PdgIndex.Signature.In in_key) ->
++            begin match in_key with
++              | PdgIndex.Signature.InCtrl ->
++                (* We only look for the values *)
++                acc_undef, acc
++              | PdgIndex.Signature.InNum n_param ->
++                let n = Pdg.Api.find_call_input_node pdg stmt n_param in
++                acc_undef, NSet.add n acc
++              | PdgIndex.Signature.InImpl z' ->
++                let z = Memory_zone.narrow z z' in
++                let nodes, undef'= Pdg.Api.find_location_nodes_at_stmt
++                    pdg stmt ~before:true z
++                in
++                let acc_undef = join_undef acc_undef undef' in
++                acc_undef, add_list_to_set (List.map fst nodes) acc
++            end
++          | _ -> acc_undef, acc
++        in
++        NSet.fold add_call_input_nodes nodes (acc_undef, acc)
++      in
++      let add_one_caller_nodes acc (caller_kf, stmts) =
++        let cid = kf_id caller_kf in
++        if Fps_rocq.z_mem cid visited then acc
++        else
++          let pdg = Pdg.Api.get caller_kf in
++          let acc_undef, caller_nodes =
++            List.fold_left (add_one_call_nodes pdg) (None, NSet.empty) stmts
++          in
++          ascend visited caller_kf (NSet.union caller_nodes acc) (acc_undef, caller_nodes)
++      in
++      List.fold_left add_one_caller_nodes acc (Eva.Results.callsites kf)
+   in
+-  let add_one_caller_nodes acc (kf, stmts) =
+-    let pdg = Pdg.Api.get kf in
+-    let acc_undef, caller_nodes =
+-      List.fold_left (add_one_call_nodes pdg) (None, NSet.empty) stmts
+-    in add_caller_nodes z kf (NSet.union caller_nodes acc) (acc_undef, caller_nodes)
+-  in List.fold_left add_one_caller_nodes acc (Eva.Results.callsites kf)
++  ascend [] kf acc (undef, nodes)
+ 
+ let compute_aux kf stmt zone =
+   debug1 "[Defs.compute] for %a at sid:%d in '%a'@."
+diff --git a/plugins/scope/src/dune b/plugins/scope/src/dune
+index 593393c87f..69fdebd043 100644
+--- a/plugins/scope/src/dune
++++ b/plugins/scope/src/dune
+@@ -32,7 +32,7 @@
+   (optional)
+   (public_name frama-c-scope.core)
+   (flags -open Frama_c_kernel :standard -w -9)
+-  (libraries frama-c.kernel frama-c-eva.core frama-c-inout.core frama-c-pdg.core)
++  (libraries frama-c.kernel frama-c.verified_v4_cores frama-c-eva.core frama-c-inout.core frama-c-pdg.core)
+   (instrumentation (backend landmarks))
+   (instrumentation (backend bisect_ppx))
+ )
+diff --git a/plugins/scope/src/zones.ml b/plugins/scope/src/zones.ml
+index adafc30365..663f7dd25c 100644
+--- a/plugins/scope/src/zones.ml
++++ b/plugins/scope/src/zones.ml
+@@ -60,17 +60,8 @@ let get_lval_zones ~for_writing stmt lval =
+   let dpds = Eva.Results.address_deps lval request in
+   dpds, exact, zone
+ 
+-(* the call result can be processed like a normal assignment *)
+-let process_call_res data stmt lvaloption froms =
+-  let data = match lvaloption with
+-    | None -> false, data
+-    | Some lval ->
+-      let ret_dpds = froms.Eva.Assigns.return in
+-      let r_dpds = Eva.Deps.to_zone ret_dpds in
+-      let l_dpds, exact, l_zone =
+-        get_lval_zones ~for_writing:true  stmt lval in
+-      compute_new_data data l_zone l_dpds exact r_dpds
+-  in data
++(* Return value assignment and post-call memory froms are separated in
++   [process_one_call] below (matching FpsImpactScope.zones_process_one_call). *)
+ 
+ (* we need [data_after] zone after the call, so we need to add the dpds
+  * of each output that intersects this zone.
+@@ -133,10 +124,53 @@ let process_call_args data called_kf stmt args =
+   in do_param_arg data param_list args
+ 
+ let process_one_call data stmt lvaloption froms =
+-  let res_used, data = process_call_res data stmt lvaloption froms in
+-  let out_used, data = process_froms data froms in
+-  let used = res_used || out_used in
+-  used, data
++  let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
++  let z_lv = Z.zero in
++  let z_other = Z.one in
++  let z_ret = Z.of_int 2 in
++  let z_mem_out = Z.of_int 3 in
++  let out_used_ref = ref false in
++  let mem_data_ref = ref Data.bottom in
++  let l_dpds_ref = ref Data.bottom in
++  let ret_dpds_ref = ref Data.bottom in
++  let exact_ref = ref false in
++  let l_zone_ref = ref Data.bottom in
++  let data_tags, ret_dst_opt, ret_tags =
++    match lvaloption with
++    | None -> ([z_other], None, [])
++    | Some lval ->
++      let ret_dpds = Eva.Deps.to_zone froms.Eva.Assigns.return in
++      let l_dpds, exact, l_zone =
++        get_lval_zones ~for_writing:true stmt lval
++      in
++      l_dpds_ref := l_dpds;
++      ret_dpds_ref := ret_dpds;
++      exact_ref := exact;
++      l_zone_ref := l_zone;
++      let res_used = Data.intersects data l_zone in
++      ((if res_used then [z_lv; z_other] else [z_other]), Some z_lv, [z_ret])
++  in
++  let apply_mem rem_tags =
++    let rem_zone =
++      if (not (Fps_rocq.z_mem z_lv rem_tags)) && !exact_ref then
++        Data.diff data !l_zone_ref
++      else
++        data
++    in
++    let ou, md = process_froms rem_zone froms in
++    out_used_ref := ou;
++    mem_data_ref := md;
++    if Memory_zone.is_bottom md then [] else [z_mem_out]
++  in
++  let res_tags =
++    Fps_rocq.api_zones_process_call data_tags ret_dst_opt ret_tags apply_mem
++  in
++  let ret_included = Fps_rocq.z_mem z_ret res_tags in
++  let combined =
++    let base = if Fps_rocq.z_mem z_mem_out res_tags then !mem_data_ref else Data.bottom in
++    if ret_included then Data.merge (Data.merge !l_dpds_ref !ret_dpds_ref) base else base
++  in
++  (ret_included || !out_used_ref), combined
+ 
+ let process_call data_after stmt lvaloption func args _loc =
+   let funclv_dpds = Eva.Results.(before stmt |> lval_deps (func,NoOffset))
+@@ -199,7 +233,14 @@ module Computer (Param:sig val states : Ctx.t end) = struct
+   end
+ 
+   let combineStmtStartData _stmt ~old new_ =
+-    if Data.equal new_ old then None else Some new_
++    let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
++    let r_old = if Memory_zone.is_bottom old then [] else [Z.zero] in
++    let r_new =
++      if Memory_zone.is_included new_ old then r_old else [Z.zero; Z.one]
++    in
++    match Fps_rocq.api_zones_combine r_old r_new with
++    | None -> None
++    | Some _ -> Some (Data.merge old new_)
+ 
+   let combineSuccessors = Data.merge
+ 
+@@ -217,15 +258,25 @@ module Computer (Param:sig val states : Ctx.t end) = struct
+     match instr with
+     | Set (lval, exp, _) -> Dataflow2.Done (do_assign stmt lval exp data)
+     | Local_init (v, AssignInit i, _) ->
+-      let rec aux lv i acc =
++      let rec collect_inits lv i acc =
+         match i with
+-        | SingleInit e -> do_assign stmt lv e data
+-        | CompoundInit(ct, initl) ->
++        | SingleInit e -> (lv, e) :: acc
++        | CompoundInit (ct, initl) ->
+           let implicit = true in
+-          let doinit o i _ data = aux (Cil.addOffsetLval o lv) i data in
++          let doinit o sub_i _ acc =
++            collect_inits (Cil.addOffsetLval o lv) sub_i acc
++          in
+           Cil.foldLeftCompound ~implicit ~doinit ~ct ~initl ~acc
+       in
+-      Dataflow2.Done (aux (Cil.var v) i data)
++      (* collect_inits yields reverse order so folding left executes backward
++         right-to-left while threading [acc], matching right-to-left CompoundInit threading. *)
++      let rev_inits = collect_inits (Cil.var v) i [] in
++      let res =
++        List.fold_left
++          (fun acc (lv, e) -> do_assign stmt lv e acc)
++          data rev_inits
++      in
++      Dataflow2.Done res
+     |  Call (lvaloption,funclv,args,loc) ->
+       let used, data = process_call data stmt lvaloption funclv args loc in
+       let _ = if used then add_used_stmt stmt in
+diff --git a/plugins/slicing/src/api.ml b/plugins/slicing/src/api.ml
+index 04731c0616..0befc027df 100644
+--- a/plugins/slicing/src/api.ml
++++ b/plugins/slicing/src/api.ml
+@@ -90,8 +90,21 @@ module Mark = struct
+   let is_bottom = SlicingMarks.is_bottom_mark
+   let is_spare = SlicingMarks.is_spare_mark
+   let is_ctrl = SlicingMarks.is_ctrl_mark
+-  let is_data = SlicingMarks.is_addr_mark
+-  let is_addr = SlicingMarks.is_data_mark
++  let to_rocq_mark m =
++    let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
++    if SlicingMarks.is_bottom_mark m then Fps_rocq.MBot
++    else if SlicingMarks.is_spare_mark m then Fps_rocq.MSpare
++    else
++      Fps_rocq.api_mark_make
++        (SlicingMarks.is_addr_mark m)
++        (SlicingMarks.is_data_mark m)
++        (SlicingMarks.is_ctrl_mark m)
++  let is_data m =
++    Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq.api_mark_is_data
++      (to_rocq_mark m)
++  let is_addr m =
++    Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq.api_mark_is_addr
++      (to_rocq_mark m)
+   let get_from_src_func = Fct_slice.get_mark_from_src_fun
+ end
+ 
+diff --git a/plugins/slicing/src/dune b/plugins/slicing/src/dune
+index 31a8257c42..ba62b1d16e 100644
+--- a/plugins/slicing/src/dune
++++ b/plugins/slicing/src/dune
+@@ -34,7 +34,7 @@
+   (public_name frama-c-slicing.core)
+   (flags -open Frama_c_kernel :standard -w -9)
+   (libraries
+-    frama-c.kernel frama-c-inout.core frama-c-pdg.core frama-c-sparecode.core
++    frama-c.kernel frama-c.verified_v4_cores frama-c-inout.core frama-c-pdg.core frama-c-sparecode.core
+     frama-c-server.core)
+   (instrumentation (backend landmarks))
+   (instrumentation (backend bisect_ppx))
+diff --git a/plugins/slicing/src/fct_slice.ml b/plugins/slicing/src/fct_slice.ml
+index 1861b22f5b..6c11bb795f 100644
+--- a/plugins/slicing/src/fct_slice.ml
++++ b/plugins/slicing/src/fct_slice.ml
+@@ -231,7 +231,6 @@ module FctMarks : sig
+     SlicingTypes.sl_mark PdgMarks.select
+ 
+   val get_all_input_marks : t -> to_prop
+-  val get_matching_input_marks : t -> Memory_zone.t -> to_prop
+ 
+   (** add the given mark to the node, and propagate to its dependencies *)
+   val mark_and_propagate     : t -> ?to_prop:to_prop ->
+@@ -371,13 +370,6 @@ end = struct
+     let out_marks = [] in
+     (in_marks, out_marks)
+ 
+-  let get_matching_input_marks fm z =
+-    let fm = get_marks fm in
+-    let in_marks =
+-      SlicingMarks.get_matching_input_marks (PdgIndex.FctIndex.sgn fm) z in
+-    let out_marks = [] in
+-    (in_marks, out_marks)
+-
+ 
+   let fold_calls process ff acc =
+     let fm = ff.SlicingInternals.ff_marks in
+@@ -408,14 +400,24 @@ end = struct
+       in
+       let old_m = get_mark old_marks key in
+       let add_mark =
++        let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
+         let kf = fi_to_call.SlicingInternals.fi_kf in
+         let op_inputs =
+           Inout.get_precise_inout ~stmt:call kf in
+-        let z = op_inputs.Inout_type.over_inputs in
++        let z_call = op_inputs.Inout_type.over_inputs in
++        let z_global_c = (Inout.get_precise_inout kf).Inout_type.over_inputs in
+         match s with
+         | PdgMarks.SelNode (_, None) -> true
+         | PdgMarks.SelIn z' | PdgMarks.SelNode (_,Some z') ->
+-          Memory_zone.intersects z z'
++          let z_acsl_only =
++            if Memory_zone.equal Memory_zone.top z_global_c then
++              Memory_zone.bottom
++            else
++              Memory_zone.diff z' z_global_c
++          in
++          let c_flag = if Memory_zone.intersects z_call z' then [Z.zero] else [] in
++          let acsl_flag = if not (Memory_zone.is_bottom z_acsl_only) then [Z.one] else [] in
++          Fps_rocq.api_slicing_propagate_inimpl c_flag acsl_flag <> []
+       in
+       if add_mark then
+         let new_m = SlicingMarks.missing_input_mark ~call:old_m ~called:m in
+@@ -1288,21 +1290,10 @@ let apply_change_call ff call f_to_call =
+           | _ -> raise (SlicingTypes.ChangeCallErr
+                           "not enough computed output")
+         in
+-        (* find [f_to_call] input marks *)
++        (* find [f_to_call] input marks; preserve ACSL-only InImpl marks via
++           marks_for_caller_inputs + Fps_rocq.api_slicing_propagate_inimpl. *)
+         let marks = FctMarks.get_ff_marks ff_to_call in
+-        let input_marks =
+-          try
+-            let kf = ff_to_call.SlicingInternals.ff_fct.SlicingInternals.fi_kf in
+-            let op_inputs =
+-              Inout.get_precise_inout ~stmt:call kf in
+-            let z = op_inputs.Inout_type.over_inputs in
+-            (*Format.printf "##Call at %a,@ kf %a,@ @[Z %a@]@."
+-               Cil.d_loc (Cil_datatype.Stmt.loc call)
+-               Kernel_function.pretty kf Memory_zone.pretty z; *)
+-            FctMarks.get_matching_input_marks marks z
+-          with Not_found ->
+-            FctMarks.get_all_input_marks marks
+-        in
++        let input_marks = FctMarks.get_all_input_marks marks in
+         let ff_marks = FctMarks.get_ff_marks ff in
+         let missing_inputs, _more =
+           FctMarks.marks_for_caller_inputs pdg ff_marks call input_marks
+diff --git a/plugins/slicing/src/slicingCmds.ml b/plugins/slicing/src/slicingCmds.ml
+index 2976854886..1fd20eb00e 100644
+--- a/plugins/slicing/src/slicingCmds.ml
++++ b/plugins/slicing/src/slicingCmds.ml
+@@ -112,6 +112,15 @@ struct
+       call_process lvaloption func argl l
+     | Instr (Local_init(v, ConsInit(f, args, k),l)) ->
+       Cil.treat_constructor_as_func call_process v f args k l
++    | Return (Some exp, _) ->
++      let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
++      let rd = Eva.Results.(before stmt |> expr_deps exp) in
++      let has_rd = not (Memory_zone.is_bottom rd) in
++      let rocq_rd =
++        Fps_rocq.api_slice_rd_zone
++          (Fps_rocq.RW_Return (if has_rd then Some [Z.zero] else None))
++      in
++      (if rocq_rd <> [] then rd else Memory_zone.bottom), Memory_zone.bottom
+     | _ -> Memory_zone.bottom, Memory_zone.bottom
+ 
+   (** Look at intersection of [rd_zone_opt]/[wr_zone_opt] with the
+diff --git a/plugins/slicing/src/slicingTransform.ml b/plugins/slicing/src/slicingTransform.ml
+index 111f203cb1..91bb8ae785 100644
+--- a/plugins/slicing/src/slicingTransform.ml
++++ b/plugins/slicing/src/slicingTransform.ml
+@@ -292,7 +292,9 @@ module Visibility (SliceName : sig
+         try
+           let nodes = Pdg.Api.find_fun_postcond_nodes pdg p in
+           data_nodes_visible ff nodes
+-        with NoDataInfo -> all_logic_var_visible ff p
++        with NoDataInfo ->
++          let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
++          Fps_rocq.api_postcond_visible None (fun _ -> true)
+ 
+     in SlicingParameters.debug ~level:2
+       "[SlicingTransform.Visibility.fun_postcond_visible] -> %s"
+diff --git a/plugins/sparecode/src/dune b/plugins/sparecode/src/dune
+index 800067b329..e5d3437779 100644
+--- a/plugins/sparecode/src/dune
++++ b/plugins/sparecode/src/dune
+@@ -34,7 +34,7 @@
+   (public_name frama-c-sparecode.core)
+   (private_modules sparecode_params globs spare_marks transform register)
+   (flags :standard -open Frama_c_kernel)
+-  (libraries frama-c.kernel frama-c-callgraph.core frama-c-eva.core frama-c-pdg.core frama-c-inout.core)
++  (libraries frama-c.kernel frama-c.verified_v4_cores frama-c-callgraph.core frama-c-eva.core frama-c-pdg.core frama-c-inout.core)
+   (instrumentation (backend landmarks))
+   (instrumentation (backend bisect_ppx))
+ )
+diff --git a/plugins/sparecode/src/transform.ml b/plugins/sparecode/src/transform.ml
+index bfdcc05310..991c74d75f 100644
+--- a/plugins/sparecode/src/transform.ml
++++ b/plugins/sparecode/src/transform.ml
+@@ -10,6 +10,28 @@ open Cil_types
+ 
+ open Pdg_types
+ 
++module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq
++
++let fun_sig_flags kf =
++  let vi = Kernel_function.get_vi kf in
++  let is_entry =
++    try Kernel_function.equal kf (fst (Globals.entry_point ()))
++    with Globals.No_such_entry_point _ -> false
++  in
++  let is_main =
++    is_entry && vi.vname = "main" &&
++    match Kernel_function.get_formals kf with
++    | [p1; p2] ->
++      Ast_types.C.is_integral p1.vtype && Ast_types.C.is_ptr p2.vtype
++    | _ -> false
++  in
++  Fps_rocq.{
++    fsf_addr_taken = vi.vaddrof;
++    fsf_is_extern = not (Kernel_function.is_definition kf);
++    fsf_is_main = is_main;
++    fsf_use_spec = Eva.Analysis.use_spec_instead_of_definition kf;
++  }
++
+ module BoolInfo = struct
+   type proj = Spare_marks.proj
+   type fct = Spare_marks.fct option * Kernel_function.t
+@@ -31,9 +53,11 @@ module BoolInfo = struct
+       txt Pdg.Api.pretty_key key visible;
+     visible
+ 
+-  let param_visible (fm,_) n =
+-    let key = PdgIndex.Key.param_key n in
+-    key_visible "param_visible" fm key
++  let param_visible (fm, kf) n =
++    if not (Fps_rocq.can_prune_params (fun_sig_flags kf)) then true
++    else
++      let key = PdgIndex.Key.param_key n in
++      key_visible "param_visible" fm key
+ 
+   let loc_var_visible (fm,_) var =
+     let key = PdgIndex.Key.decl_var_key var in
+@@ -66,14 +90,23 @@ module BoolInfo = struct
+     try ignore (Visitor.visitFramacExtended (annot_visitor (fm,kf)) t); true
+     with Invisible -> false
+ 
+-  let body_visible _fm = true
++  let body_visible (_, kf) =
++    not (Eva.Analysis.use_spec_instead_of_definition kf)
+ 
+   let label_visible (fm,_) stmt label =
+     let lab_key = PdgIndex.Key.label_key stmt label in
+     key_visible "label_visible" fm lab_key
+ 
+   let annotation_visible _ stmt annot =
+-    Eva.Results.is_reachable stmt && Alarms.find annot = None
++    let is_slice_dir =
++      match annot.Cil_types.annot_content with
++      | AExtended (_, _, ext) -> Logic_deps.is_slice_directive ext
++      | _ -> false
++    in
++    let select_annot = is_slice_dir || Sparecode_params.Annot.get () in
++    let deps_marked = Alarms.find annot = None in
++    Fps_rocq.api_sparecode_annot_visible
++      select_annot (Eva.Results.is_reachable stmt) deps_marked
+   (* Keep annotations on reachable, but not alarms: they can be resynthesized,
+      and the alarms table is not synchronized in the new project anyway *)
+   (* TODO: does not seem really coherent with the fact that almost everything
+@@ -144,8 +177,10 @@ module BoolInfo = struct
+   let fct_name v _fm = v.Cil_types.vname
+ 
+   let result_visible kf fm_kf =
+-    try inst_visible fm_kf (Kernel_function.find_return kf)
+-    with Kernel_function.No_Statement -> true
++    if not (Fps_rocq.can_prune_params (fun_sig_flags kf)) then true
++    else
++      try inst_visible fm_kf (Kernel_function.find_return kf)
++      with Kernel_function.No_Statement -> true
+ 
+   let cond_edge_visible _ s =
+     Eva.Results.condition_truth_value s

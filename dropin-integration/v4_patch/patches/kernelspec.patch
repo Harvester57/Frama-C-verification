@@ -1,0 +1,1057 @@
+diff --git a/plugins/reduc/src/dune b/plugins/reduc/src/dune
+index 3b1ef609a7..34a2845005 100644
+--- a/plugins/reduc/src/dune
++++ b/plugins/reduc/src/dune
+@@ -31,7 +31,7 @@
+   (optional)
+   (public_name frama-c-reduc.core)
+   (flags -open Frama_c_kernel :standard -w -9)
+-  (libraries frama-c.kernel frama-c-inout.core frama-c-eva.core)
++  (libraries frama-c.kernel frama-c-inout.core frama-c-eva.core frama-c.verified_v4_cores)
+   (instrumentation (backend landmarks))
+   (instrumentation (backend bisect_ppx))
+ )
+diff --git a/plugins/reduc/src/misc.ml b/plugins/reduc/src/misc.ml
+index a3d5132cb5..83dbb75c55 100644
+--- a/plugins/reduc/src/misc.ml
++++ b/plugins/reduc/src/misc.ml
+@@ -31,9 +31,12 @@ let validate_ip ip =
+   Property_status.emit emitter ~hyps:[] ip Property_status.True
+ 
+ let assert_and_validate ~kf stmt p =
+-  let p =  { tp_kind = Assert ; tp_statement = p } in
+-  let annot = Logic_const.new_code_annotation (AAssert([], p)) in
+-  Annotations.add_code_annot emitter ~kf stmt annot ;
+-  List.iter
+-    validate_ip
+-    (Property.ip_of_code_annot kf stmt annot)
++  match p.pred_content with
++  | Pfalse -> ()
++  | _ ->
++    let p = { tp_kind = Assert ; tp_statement = p } in
++    let annot = Logic_const.new_code_annotation (AAssert([], p)) in
++    Annotations.add_code_annot emitter ~kf stmt annot ;
++    List.iter
++      validate_ip
++      (Property.ip_of_code_annot kf stmt annot)
+diff --git a/plugins/reduc/src/value2acsl.ml b/plugins/reduc/src/value2acsl.ml
+index 8534c6b447..c1b0a10f13 100644
+--- a/plugins/reduc/src/value2acsl.ml
++++ b/plugins/reduc/src/value2acsl.ml
+@@ -11,6 +11,7 @@ open Cil_types
+ open Misc
+ 
+ module Options = Reduc_options
++module KS = Frama_c_verified_v4_cores.Kernel_spec_core_rocq
+ 
+ let not_yet ~what =
+   Options.warning "Not yet: %s" what
+@@ -20,10 +21,114 @@ let int_to_predicate ~loc ~lop te (i: Z.t) =
+   let ti = Logic_const.tint i in
+   Logic_const.prel ~loc (lop, te, ti)
+ 
+-(* [float_to_predicate ~loc lop te f] create a predicate where [te] [lop] [f]. *)
+-let float_to_predicate ~loc ~lop t f =
+-  let tf = Logic_const.treal ~loc f in
+-  Logic_const.prel ~loc (lop, t, tf)
++(* Unsigned 64-bit IEEE-754 representation for Kernel_spec_core_rocq. *)
++let bits_of_float (f : float) : Z.t =
++  let i64 = Int64.bits_of_float f in
++  let lo = Z.of_int64 (Int64.logand i64 0x7fff_ffff_ffff_ffffL) in
++  if Int64.compare i64 0L < 0 then
++    Z.add lo (Z.shift_left Z.one 63)
++  else lo
++
++(* Format an exact dyadic rational from Kernel_spec_core_rocq.api_value2acsl
++   as an exact ACSL/WP decimal real literal (no %.12g inward rounding). *)
++let exact_decimal_of_q (q : KS.q) : string =
++  if Z.equal q.KS.qnum Z.zero then "0."
++  else
++    let neg = Z.lt q.KS.qnum Z.zero in
++    let n = Z.abs q.KS.qnum in
++    let d = q.KS.qden in
++    let k = Z.trailing_zeros d in
++    let scaled = Z.mul n (Z.pow (Z.of_int 5) k) in
++    let ten = Z.of_int 10 in
++    let rec strip z k =
++      if k > 0 then
++        let q', r' = Z.div_rem z ten in
++        if Z.equal r' Z.zero then strip q' (k - 1) else (z, k)
++      else (z, k)
++    in
++    let scaled, k = strip scaled k in
++    let s = Z.to_string scaled in
++    let len = String.length s in
++    let sign = if neg then "-" else "" in
++    if k = 0 then sign ^ s ^ ".0"
++    else if k < len then
++      sign ^ String.sub s 0 (len - k) ^ "." ^ String.sub s (len - k) k
++    else if k - len <= 6 then
++      sign ^ "0." ^ String.make (k - len) '0' ^ s
++    else
++      let exp = len - 1 - k in
++      if len = 1 then sign ^ s ^ ".0e" ^ string_of_int exp
++      else
++        sign ^ String.sub s 0 1 ^ "." ^ String.sub s 1 (len - 1) ^ "e" ^
++        string_of_int exp
++
++let exact_real_of_q ~loc (f : float) (q : KS.q) =
++  let s = exact_decimal_of_q q in
++  let r = { r_literal = s; r_upper = f; r_lower = f; r_nearest = f } in
++  Logic_const.term ~loc (TConst (LReal r)) Lreal
++
++let mk_is_nan_predicate ~loc t =
++  let t_flt =
++    match Ast_types.Acsl.unroll t.term_type with
++    | Ctype ct ->
++      (match Ast_types.C.unroll_node ct with
++       | TFloat _ -> t
++       | _ -> Logic_utils.mk_cast ~loc Cil_const.doubleType t)
++    | _ -> Logic_utils.mk_cast ~loc Cil_const.doubleType t
++  in
++  let all_predicates = Logic_env.find_all_logic_functions "\\is_NaN" in
++  let compatible li =
++    match li.l_profile with
++    | [ lv ] ->
++      Cil_datatype.Logic_type.equal
++        (Ast_types.Acsl.unroll t_flt.term_type)
++        (Ast_types.Acsl.unroll lv.lv_type)
++    | _ -> false
++  in
++  match List.find_opt compatible all_predicates with
++  | Some pi -> Logic_const.unnamed ~loc (Papp (pi, [], [ t_flt ]))
++  | None -> Logic_const.ptrue
++
++let rec apred_to_predicate_opt ~loc ~mn ~mx te (ap : KS.apred) =
++  match ap with
++  | KS.PTrue -> None
++  | KS.PFalse -> Some Logic_const.pfalse
++  | KS.PEqZ k -> Some (int_to_predicate ~loc ~lop:Req te k)
++  | KS.PGeZ k -> Some (int_to_predicate ~loc ~lop:Rge te k)
++  | KS.PLeZ k -> Some (int_to_predicate ~loc ~lop:Rle te k)
++  | KS.PFloorModEq (m, r) ->
++    let tdiff =
++      if Z.equal r Z.zero then te
++      else
++        Logic_const.term ~loc
++          (TBinOp (MinusA, te, Logic_const.tint ~loc r)) Linteger
++    in
++    let tmodop =
++      Logic_const.term ~loc (TBinOp (Mod, tdiff, Logic_const.tint ~loc m)) Linteger
++    in
++    Some (int_to_predicate ~loc ~lop:Req tmodop Z.zero)
++  | KS.PTruncModEq (m, r) ->
++    let tmodop =
++      Logic_const.term ~loc (TBinOp (Mod, te, Logic_const.tint ~loc m)) Linteger
++    in
++    Some (int_to_predicate ~loc ~lop:Req tmodop r)
++  | KS.PGeQ q ->
++    Some (Logic_const.prel ~loc (Rge, te, exact_real_of_q ~loc mn q))
++  | KS.PLeQ q ->
++    Some (Logic_const.prel ~loc (Rle, te, exact_real_of_q ~loc mx q))
++  | KS.PIsNaN -> Some (mk_is_nan_predicate ~loc te)
++  | KS.PAnd (a, b) ->
++    Option.merge
++      (fun pa pb -> Logic_const.pand ~loc (pa, pb))
++      (apred_to_predicate_opt ~loc ~mn ~mx te a)
++      (apred_to_predicate_opt ~loc ~mn ~mx te b)
++  | KS.POr (a, KS.PFalse) -> apred_to_predicate_opt ~loc ~mn ~mx te a
++  | KS.POr (KS.PFalse, b) -> apred_to_predicate_opt ~loc ~mn ~mx te b
++  | KS.POr (a, b) ->
++    (match apred_to_predicate_opt ~loc ~mn ~mx te a,
++           apred_to_predicate_opt ~loc ~mn ~mx te b with
++     | Some pa, Some pb -> Some (Logic_const.por ~loc (pa, pb))
++     | None, _ | _, None -> None)
+ 
+ (* [interval_to_predicate_opt ~loc te min max] may create an interval
+    predicate where [min] <= [te] <= [max]. *)
+@@ -38,43 +143,48 @@ let interval_to_predicate_opt ~loc te min max =
+     (Option.map min_predicate min)
+     (Option.map max_predicate max)
+ 
+-(* [congruence_to_predicate_opt ~loc te rem modulo] may create a congruence
+-   predicate where [te] mod [modulo] equals [rem] *)
++(* [congruence_to_predicate_opt ~loc te rem modulo] delegates floor-congruence
++   encoding to Kernel_spec_core_rocq.api_value2acsl. *)
+ let congruence_to_predicate_opt ~loc te rem modulo =
+   if Z.(equal modulo one) then None
+   else
+-    let tmodulo = Logic_const.tint ~loc modulo in
+-    let tbinop = TBinOp(Mod, te, tmodulo) in
+-    (* since 0 <= rem < mod *)
+-    let tmodop = Logic_const.term ~loc tbinop (Linteger) in
+-    let p = int_to_predicate ~loc ~lop:Req tmodop rem in
+-    Some p
++    match KS.api_value2acsl (KS.IItv (Z.zero, Z.zero, rem, modulo)) with
++    | KS.PAnd (_, KS.PAnd (_, cpred)) ->
++      apred_to_predicate_opt ~loc ~mn:0. ~mx:0. te cpred
++    | ap -> apred_to_predicate_opt ~loc ~mn:0. ~mx:0. te ap
+ 
+-let fval_to_predicate ~loc t f =
++let fval_to_predicate_opt ~loc t f =
+   match Ival.min_and_max_float f with
+-  | None, false -> assert false
+-  | _, true -> Logic_const.pfalse (* todo *)
+-  | Some (fmn, fmx), _ ->
++  | None, false -> None
++  | None, true ->
++    (match KS.api_ext_bits (bits_of_float Float.nan) with
++     | KS.XNaN -> Some (mk_is_nan_predicate ~loc t)
++     | _ -> None)
++  | Some (fmn, fmx), is_nan ->
+     let mn = Fval.F.to_float fmn in
+     let mx = Fval.F.to_float fmx in
+-    let pmn = float_to_predicate ~loc ~lop:Rge t mn in
+-    let pmx = float_to_predicate ~loc ~lop:Rle t mx in
+-    Logic_const.pand ~loc (pmn, pmx)
++    let ap =
++      KS.api_value2acsl (KS.IFloat (bits_of_float mn, bits_of_float mx, is_nan))
++    in
++    apred_to_predicate_opt ~loc ~mn ~mx t ap
+ 
+ (* [ival_to_predicate_opt ~loc t ival] may create a predicate from different
+    domains contained in [ival]. *)
+ let ival_to_predicate_opt ~loc t ival =
+   if Ival.is_float ival
+-  then Some (fval_to_predicate ~loc t ival)
++  then fval_to_predicate_opt ~loc t ival
+   else
+     match Ival.project_small_set ival with
++    | Some [] -> None
+     | Some is ->
+-      let ps = List.map (int_to_predicate ~loc ~lop:Req t) is in
+-      let pors = Logic_const.pors ps in
+-      Some pors
++      let ap = KS.api_value2acsl (KS.ISmall is) in
++      apred_to_predicate_opt ~loc ~mn:0. ~mx:0. t ap
+     | None ->
+       match Ival.min_max_r_mod ival with
+       | (None, None, _, modulo) when Z.is_one modulo ->(*Top*) None
++      | (Some lo, Some hi, rem, modulo) ->
++        let ap = KS.api_value2acsl (KS.IItv (lo, hi, rem, modulo)) in
++        apred_to_predicate_opt ~loc ~mn:0. ~mx:0. t ap
+       | (min, max, rem, modulo) ->
+         let pint = interval_to_predicate_opt ~loc t min max in
+         let pcon = congruence_to_predicate_opt ~loc t rem modulo in
+diff --git a/plugins/report/src/classify.ml b/plugins/report/src/classify.ml
+index ff76034bfc..1731d32c23 100644
+--- a/plugins/report/src/classify.ml
++++ b/plugins/report/src/classify.ml
+@@ -374,20 +374,33 @@ let monitor_log () =
+ module E = Emitter.Usable_emitter
+ module Pset = Property.Set
+ module Status = Property_status.Consolidation
++module KS = Frama_c_verified_v4_cores.Kernel_spec_core_rocq
++
++let ks_cstatus_of_status = function
++  | Status.Never_tried -> KS.CNeverTried
++  | Considered_valid -> KS.CConsideredValid
++  | Valid _ -> KS.CValid
++  | Valid_under_hyp _ -> KS.CValidUnderHyp
++  | Unknown _ -> KS.CUnknown
++  | Invalid _ -> KS.CInvalid
++  | Invalid_under_hyp _ -> KS.CInvalidUnderHyp
++  | Invalid_but_dead _ -> KS.CInvalidButDead
++  | Valid_but_dead _ -> KS.CValidButDead
++  | Unknown_but_dead _ -> KS.CUnknownButDead
++  | Inconsistent _ -> KS.CInconsistent
+ 
+ let status ip =
+-  let open Status in
+-  match Status.get ip with
+-  | Never_tried -> `UNTRIED
+-  | Unknown _ -> `UNKNOWN
+-  | Considered_valid | Valid _
+-  | Valid_but_dead _ | Unknown_but_dead _ | Invalid_but_dead _
+-    -> `PROVED
+-  | Valid_under_hyp pending
+-  | Invalid_under_hyp pending
+-    -> `PENDING pending
+-  | Invalid _ | Inconsistent _
+-    -> `INVALID
++  let s = Status.get ip in
++  match KS.api_classify (ks_cstatus_of_status s) [] with
++  | KS.RSkip -> `UNTRIED
++  | KS.RReview -> `UNKNOWN
++  | KS.RProved -> `PROVED
++  | KS.RInvalid -> `INVALID
++  | KS.RPending ->
++    (match s with
++     | Status.Valid_under_hyp pending
++     | Status.Invalid_under_hyp pending -> `PENDING pending
++     | _ -> `UNKNOWN)
+ 
+ let pending f pending =
+   E.Map.iter
+diff --git a/plugins/report/src/dune b/plugins/report/src/dune
+index ce41e3955d..61912ee156 100644
+--- a/plugins/report/src/dune
++++ b/plugins/report/src/dune
+@@ -30,7 +30,7 @@
+   (public_name frama-c-report.core)
+   (private_modules report_parameters scan dump csv register classify)
+   (flags -open Frama_c_kernel :standard -w -9)
+-  (libraries frama-c.kernel)
++  (libraries frama-c.kernel frama-c.verified_v4_cores)
+   (instrumentation (backend landmarks))
+   (instrumentation (backend bisect_ppx))
+ )
+diff --git a/src/kernel/internals/typing/ghost_accesses.ml b/src/kernel/internals/typing/ghost_accesses.ml
+index a40b3b96d9..3a6a1ce78c 100644
+--- a/src/kernel/internals/typing/ghost_accesses.ml
++++ b/src/kernel/internals/typing/ghost_accesses.ml
+@@ -8,6 +8,8 @@
+ 
+ open Cil_types
+ 
++module KS = Frama_c_verified_v4_cores.Kernel_spec_core_rocq
++
+ module Error = struct
+   let error ?loc ?once ?current =
+     Kernel.warning ~wkey:Kernel.wkey_ghost_bad_use ?loc ?once ?current
+@@ -80,6 +82,58 @@ let is_frama_c_builtin vi =
+      by the way). *)
+   Ast_info.is_frama_c_builtin vi
+ 
++let ks_check_ghost_write ~is_asm ~is_ptr ~is_ghost_target =
++  let gi = {
++    KS.gi_ghost = (fun _ -> is_ghost_target);
++    gi_ptr = (fun _ -> is_ptr);
++    gi_pghost = (fun _ -> is_ghost_target);
++  } in
++  let lv = if is_ptr then KS.LDeref Z.one else KS.LVar Z.one in
++  let instr =
++    if is_asm then KS.IAsm (lv, KS.GConst Z.zero)
++    else KS.IBuiltin (lv, KS.GConst Z.zero)
++  in
++  KS.api_ghost_check gi [] (KS.SGhost (KS.SInstr instr))
++
++let check_builtin_args_in_ghost fct args =
++  if not (Ast_info.start_with_frama_c_builtin fct.vname) then
++    let check_ptr_arg arg =
++      let pointee_ghost =
++        match (Cil.stripCasts arg).enode with
++        | AddrOf lv | StartOf lv ->
++          Some (Ast_types.C.is_ghost (Cil.typeOfLval lv))
++        | _ ->
++          (match Ast_types.C.unroll_node (Cil.typeOf arg) with
++           | TPtr pt | TArray (pt, _) -> Some (Ast_types.C.is_ghost pt)
++           | _ -> None)
++      in
++      match pointee_ghost with
++      | Some is_g ->
++        if not (ks_check_ghost_write ~is_asm:false ~is_ptr:true ~is_ghost_target:is_g) then
++          Error.error ~current:true
++            "Builtin '%s' in ghost code cannot write through non-ghost pointer argument '%a'"
++            fct.vname Cil_printer.pp_exp arg
++      | None -> ()
++    in
++    List.iter check_ptr_arg args
++
++let check_asm_in_ghost ext_opt =
++  match ext_opt with
++  | None ->
++    if not (ks_check_ghost_write ~is_asm:true ~is_ptr:false ~is_ghost_target:false) then
++      Error.error ~current:true "Inline assembly in ghost code is not allowed"
++  | Some ext ->
++    List.iter
++      (fun (_, _, lv) ->
++         let is_g = Ast_types.C.is_ghost (Cil.typeOfLval lv) in
++         if not (ks_check_ghost_write ~is_asm:true ~is_ptr:false ~is_ghost_target:is_g) then
++           Error.assigns_non_ghost_lvalue ~current:true lv)
++      ext.asm_outputs;
++    if List.exists (String.equal "memory") ext.asm_clobbers then
++      if not (ks_check_ghost_write ~is_asm:true ~is_ptr:false ~is_ghost_target:false) then
++        Error.error ~current:true
++          "Inline assembly with memory clobber cannot be used in ghost code"
++
+ class visitor = object(self)
+   inherit Visitor.frama_c_inplace
+ 
+@@ -182,6 +236,19 @@ class visitor = object(self)
+       in
+       if failed then Cil.SkipChildren
+       else begin
++        begin match i with
++          | Call (_, f, args, _) ->
++            (match Kernel_function.(Option.map get_vi @@ get_called f) with
++             | Some fct when is_frama_c_builtin fct && not fct.vghost ->
++               check_builtin_args_in_ghost fct args
++             | _ -> ())
++          | Local_init (_, ConsInit (fct, args, _), _)
++            when is_frama_c_builtin fct && not fct.vghost ->
++            check_builtin_args_in_ghost fct args
++          | Asm (_, _, ext_opt, _) ->
++            check_asm_in_ghost ext_opt
++          | _ -> ()
++        end ;
+         begin match (get_lvalue i) with
+           | Some lv -> begin
+               error_if_not_writable lv ;
+diff --git a/src/kernel/internals/typing/ghost_cfg.ml b/src/kernel/internals/typing/ghost_cfg.ml
+index 3e5b7cbc3d..27e17dcb60 100644
+--- a/src/kernel/internals/typing/ghost_cfg.ml
++++ b/src/kernel/internals/typing/ghost_cfg.ml
+@@ -9,6 +9,7 @@
+ open Cil_types
+ open Visitor_behavior
+ 
++module KS = Frama_c_verified_v4_cores.Kernel_spec_core_rocq
+ module Stmt = Cil_datatype.Stmt
+ module StmtSet = Stmt.Hptset
+ 
+@@ -153,8 +154,74 @@ let checkGhostCFG bhv withGhostStart noGhost =
+   in
+   ignore (do_check StmtSet.empty withGhostStart noGhost)
+ 
+-let checkGhostCFGInFun prj fd =
+-  if fd.svar.vghost then ()
++let check_ghost_function_termination all_ghost_funs fd =
++  let gi = {
++    KS.gi_ghost = (fun _ -> true);
++    gi_ptr = (fun _ -> false);
++    gi_pghost = (fun _ -> true);
++  } in
++  let has_cfg_cycle start_stmt =
++    let done_set = ref StmtSet.empty in
++    let rec dfs visiting stmt =
++      if StmtSet.mem stmt visiting then true
++      else if StmtSet.mem stmt !done_set then false
++      else begin
++        let visiting' = StmtSet.add stmt visiting in
++        let cyc = List.exists (dfs visiting') stmt.succs in
++        done_set := StmtSet.add stmt !done_set;
++        cyc
++      end
++    in
++    dfs StmtSet.empty start_stmt
++  in
++  let rec block_to_gstmt call_stack b =
++    List.fold_left
++      (fun acc s -> KS.SSeq (acc, stmt_to_gstmt call_stack s))
++      KS.SSkip b.bstmts
++  and stmt_to_gstmt call_stack s =
++    match s.skind with
++    | Loop (_, b, _, _, _) ->
++      KS.SWhile (KS.GConst Z.one, block_to_gstmt call_stack b)
++    | If (_, b1, b2, _) ->
++      KS.SIf (KS.GConst Z.zero, block_to_gstmt call_stack b1, block_to_gstmt call_stack b2)
++    | Block b | Switch (_, b, _, _) -> block_to_gstmt call_stack b
++    | UnspecifiedSequence l ->
++      List.fold_left
++        (fun acc (st, _, _, _, _) -> KS.SSeq (acc, stmt_to_gstmt call_stack st))
++        KS.SSkip l
++    | Instr (Call (_, Var vi, _, _))
++    | Instr (Local_init (_, ConsInit (vi, _, _), _)) when vi.vghost ->
++      if List.exists (Cil_datatype.Varinfo.equal vi) call_stack then
++        KS.SInstr (KS.ICall (Z.of_int vi.vid))
++      else
++        (match Cil_datatype.Varinfo.Hashtbl.find_opt all_ghost_funs vi with
++         | Some callee_fd ->
++           (match callee_fd.sbody.bstmts with
++            | [] -> KS.SSkip
++            | callee_first :: _ ->
++              if has_cfg_cycle callee_first then
++                KS.SWhile (KS.GConst Z.one, KS.SSkip)
++              else
++                block_to_gstmt (vi :: call_stack) callee_fd.sbody)
++         | None -> KS.SSkip)
++    | _ -> KS.SSkip
++  in
++  match fd.sbody.bstmts with
++  | [] -> ()
++  | first_stmt :: _ ->
++    let body =
++      if has_cfg_cycle first_stmt then
++        KS.SWhile (KS.GConst Z.one, KS.SSkip)
++      else
++        block_to_gstmt [ fd.svar ] fd.sbody
++    in
++    let fid = Z.of_int fd.svar.vid in
++    let fe = [ (fid, body) ] in
++    if not (KS.api_ghost_check gi fe (KS.SGhost (KS.SInstr (KS.ICall fid)))) then
++      alteredCFG first_stmt
++
++let checkGhostCFGInFun all_ghost_funs prj fd =
++  if fd.svar.vghost then check_ghost_function_termination all_ghost_funs fd
+   else begin
+     let noGhostFD, bhv = noGhostFD prj fd in
+     Cfg.clearCFGinfo ~clear_id:false noGhostFD ;
+@@ -163,9 +230,14 @@ let checkGhostCFGInFun prj fd =
+   end
+ 
+ let checkGhostCFGInFile (f : file) =
++  let all_ghost_funs = Cil_datatype.Varinfo.Hashtbl.create 17 in
++  Cil.iterGlobals f (function
++      | GFun (fd, _) when fd.svar.vghost ->
++        Cil_datatype.Varinfo.Hashtbl.replace all_ghost_funs fd.svar fd
++      | _ -> ());
+   let project = Project.create "NO_GHOST" in
+   Cil.iterGlobals f (function
+-      | GFun (fd, _) -> checkGhostCFGInFun project fd
++      | GFun (fd, _) -> checkGhostCFGInFun all_ghost_funs project fd
+       | _ -> ()) ;
+   Project.remove ~project ()
+ 
+diff --git a/src/kernel/services/ast_data/property_status.ml b/src/kernel/services/ast_data/property_status.ml
+index 2cf26f7ea6..19bbc6201a 100644
+--- a/src/kernel/services/ast_data/property_status.ml
++++ b/src/kernel/services/ast_data/property_status.ml
+@@ -701,6 +701,8 @@ let automatically_computed ppt =
+ 
+ module Consolidation = struct
+ 
++  module KS = Frama_c_verified_v4_cores.Kernel_spec_core_rocq
++
+   type pending =
+     Property.Set.t Usable_emitter.Map.t Usable_emitter.Map.t
+ 
+@@ -821,25 +823,45 @@ module Consolidation = struct
+   let flatten_set init h set =
+     Usable_emitter.Set.fold (fun e map -> merge_property e h map) set init
+ 
+-  let reduce_hypothesis_status ppt = function
+-    | Never_tried | Inconsistent _ ->
+-      let singleton_map v =
+-        Usable_emitter.Map.singleton usable_kernel_emitter v
+-      in
+-      Unknown (singleton_map (singleton_map (Property.Set.singleton ppt)))
+-    | Invalid_under_hyp m -> Unknown m
+-    | Considered_valid
+-    | Valid _ -> Valid Emitter.Usable_emitter.Set.empty
+-    | Invalid_but_dead m
+-    | Valid_but_dead m
+-    | Unknown_but_dead m ->
+-      (* Must keep where are invalidities, thus keep the map.
+-         But anyway, each of these three "dead" status are consolidated in the
+-         same way *)
+-      Valid_but_dead m
+-    | Valid_under_hyp m
+-    | Unknown m -> Unknown m
+-    | Invalid _ as s -> s
++  let ks_cstatus_of_consolidated = function
++    | Never_tried -> KS.CNeverTried
++    | Considered_valid -> KS.CConsideredValid
++    | Valid _ -> KS.CValid
++    | Valid_under_hyp _ -> KS.CValidUnderHyp
++    | Unknown _ -> KS.CUnknown
++    | Invalid _ -> KS.CInvalid
++    | Invalid_under_hyp _ -> KS.CInvalidUnderHyp
++    | Invalid_but_dead _ -> KS.CInvalidButDead
++    | Valid_but_dead _ -> KS.CValidButDead
++    | Unknown_but_dead _ -> KS.CUnknownButDead
++    | Inconsistent _ -> KS.CInconsistent
++
++  let ks_hstat_of_reduced = function
++    | Valid _ -> KS.HValid
++    | Invalid _ -> KS.HInvalid
++    | Valid_but_dead _ -> KS.HDead
++    | Unknown _ -> KS.HUnknown
++    | _ -> assert false
++
++  let singleton_pending ppt =
++    let singleton_map v =
++      Usable_emitter.Map.singleton usable_kernel_emitter v
++    in
++    singleton_map (singleton_map (Property.Set.singleton ppt))
++
++  let reduce_hypothesis_status ppt s =
++    match KS.api_reduce (ks_cstatus_of_consolidated s) with
++    | KS.HValid -> Valid Emitter.Usable_emitter.Set.empty
++    | KS.HInvalid -> s
++    | KS.HDead ->
++      (match s with
++       | Invalid_but_dead m | Valid_but_dead m | Unknown_but_dead m ->
++         Valid_but_dead m
++       | _ -> Unknown (singleton_pending ppt))
++    | KS.HUnknown ->
++      (match s with
++       | Invalid_under_hyp m | Valid_under_hyp m | Unknown m -> Unknown m
++       | _ -> Unknown (singleton_pending ppt))
+ 
+   (* s1 = consolidated status of previous hypotheses;
+      s2 = consolidated status of hypothesis h;
+@@ -848,7 +870,7 @@ module Consolidation = struct
+      compute:
+      - consolidated status of (h1 /\ h2)
+      - where are the issues and who finds them *)
+-  let hypotheses_conjunction issues h s1 s2 = match s1, s2 with
++  let hypotheses_conjunction ?(allow_dead=false) issues h s1 s2 = match s1, s2 with
+     (* order of patterns does matter *)
+     | _, Never_tried
+     | Considered_valid, _ | _, Considered_valid
+@@ -859,33 +881,33 @@ module Consolidation = struct
+     | Unknown_but_dead _, _ | _, Unknown_but_dead _ ->
+       (* handle at callsite *)
+       assert false
+-    | Never_tried, Unknown m ->
+-      (* first status encountered: keep the issues of the first hypothesis *)
+-      assert (Usable_emitter.Map.is_empty issues);
+-      Unknown Usable_emitter.Map.empty, flatten_map issues m
+-    | Never_tried, (Valid _ | Valid_but_dead _) ->
+-      (* first status encountered: no issue with the first hypothesis *)
+-      assert (Usable_emitter.Map.is_empty issues);
+-      Valid Usable_emitter.Set.empty, issues
+-    | Invalid set1, Invalid set2 ->
+-      assert (Usable_emitter.Set.is_empty set1);
+-      Invalid Usable_emitter.Set.empty, flatten_set issues h set2
+-    | _, Invalid set ->
+-      Invalid Usable_emitter.Set.empty,
+-      flatten_set Usable_emitter.Map.empty h set
+-    | Invalid set, _ ->
+-      assert (Usable_emitter.Set.is_empty set);
+-      Invalid Usable_emitter.Set.empty, issues
+-    | Unknown m1, Unknown m2 ->
+-      assert (Usable_emitter.Map.is_empty m1);
+-      Unknown Usable_emitter.Map.empty, flatten_map issues m2
+-    | Unknown m, (Valid _ | Valid_but_dead _)
+-    | (Valid _ | Valid_but_dead _), Unknown m ->
+-      Unknown Usable_emitter.Map.empty,
+-      flatten_map issues m
+-    | (Valid _ | Valid_but_dead _), (Valid _ | Valid_but_dead _) ->
+-      assert (Usable_emitter.Map.is_empty issues);
+-      Valid Usable_emitter.Set.empty, issues
++    | _ ->
++      let h1 =
++        match s1 with
++        | Never_tried -> KS.HValid
++        | _ -> ks_hstat_of_reduced s1
++      in
++      let h2 = ks_hstat_of_reduced s2 in
++      let conj = if allow_dead then KS.hconj_up h1 h2 else KS.hconj_v h1 h2 in
++      match conj with
++      | KS.HValid ->
++        Valid Usable_emitter.Set.empty, issues
++      | KS.HInvalid ->
++        let issues' =
++          match s1, s2 with
++          | Invalid _, Invalid set2 -> flatten_set issues h set2
++          | _, Invalid set2 -> flatten_set Usable_emitter.Map.empty h set2
++          | Invalid _, _ -> issues
++          | _ -> assert false
++        in
++        Invalid Usable_emitter.Set.empty, issues'
++      | KS.HUnknown | KS.HDead ->
++        let issues' =
++          match s2 with
++          | Unknown m | Valid_but_dead m -> flatten_map issues m
++          | _ -> issues
++        in
++        Unknown Usable_emitter.Map.empty, issues'
+ 
+   (* compute the best status [s] and add the emitter [e] if it computes [s] *)
+   let choose_best_emitter old_status e (status, issues) =
+@@ -1017,14 +1039,36 @@ module Consolidation = struct
+       in
+       let valid_map = mk i.valid in
+       let invalid_map = mk i.invalid in
+-      (* something strange locally appears: the only way that there is no
+-         global inconsistency if that this program point is actually dead *)
+-      if Usable_emitter.Map.is_empty valid_map then begin
+-        assert (not (Usable_emitter.Map.is_empty invalid_map));
+-        Invalid_but_dead invalid_map
+-      end else
+-      if Usable_emitter.Map.is_empty invalid_map then Valid_but_dead valid_map
+-      else Inconsistent (Format.asprintf "%a" L.pretty s)
++      let mk_ks_em status idx ep =
++        let em = { KS.em_emitter = Z.of_int idx; em_status = status; em_hyps = [] } in
++        let hs =
++          if Usable_emitter.Set.mem ep.emitter set then KS.HValid else KS.HUnknown
++        in
++        (em, hs)
++      in
++      let v_pairs = List.mapi (fun idx ep -> mk_ks_em KS.ETrue (idx + 1) ep) i.valid in
++      let offset = List.length i.valid + 1 in
++      let i_pairs =
++        List.mapi (fun idx ep -> mk_ks_em KS.EFalseAndReach (offset + idx) ep) i.invalid
++      in
++      let v_ems = List.map fst v_pairs in
++      let i_ems = List.map fst i_pairs in
++      (match KS.api_merge (v_pairs @ i_pairs) (KS.LInconsistent (v_ems, i_ems)) with
++       | KS.CInvalid ->
++         let emitters =
++           Usable_emitter.Map.fold
++             (fun e _ acc -> Usable_emitter.Set.add e acc)
++             invalid_map Usable_emitter.Set.empty
++         in
++         Invalid emitters
++       | KS.CValid ->
++         let emitters =
++           Usable_emitter.Map.fold
++             (fun e _ acc -> Usable_emitter.Set.add e acc)
++             valid_map Usable_emitter.Set.empty
++         in
++         Valid emitters
++       | _ -> Inconsistent (Format.asprintf "%a" L.pretty s))
+ 
+     (* status of hypotheses = invalid (encoded by invalid_but_dead) *)
+     | Invalid_but_dead m,
+@@ -1049,25 +1093,6 @@ module Consolidation = struct
+     (* status of hypotheses = inconsistent *)
+     | Inconsistent _, _ ->  hyps_status
+ 
+-  let visited_ppt = Property.Hashtbl.create 97
+-
+-  (* convert a local status into a consolidated one,
+-     but ignore hypotheses *)
+-  let consolidate_of_local_when_cycle ppt =
+-    match get_status ~must_register:false ppt with
+-    | Local.Never_tried -> Never_tried
+-    | Best(True, _) -> Considered_valid
+-    | Best((False_if_reachable | False_and_reachable), _) ->
+-      (* no cycle is possible *)
+-      Kernel.fatal "invalid cycle for invalid property %a" Property.pretty ppt
+-    | Best(Dont_know, _) | Local.Inconsistent _ ->
+-      Unknown
+-        (Emitter.Usable_emitter.Map.singleton
+-           usable_kernel_emitter
+-           (Emitter.Usable_emitter.Map.singleton
+-              usable_kernel_emitter
+-              (Property.Set.singleton ppt)))
+-
+   let consolidate_reachable ppt =
+     match ppt with
+     | Property.IPReachable _ -> ()
+@@ -1098,6 +1123,72 @@ module Consolidation = struct
+       | Local.Best(False_if_reachable, _) ->
+         assert false
+ 
++  let ks_emitted_of_status = function
++    | Emitted.True -> KS.ETrue
++    | Emitted.Dont_know -> KS.EDontKnow
++    | Emitted.False_if_reachable -> KS.EFalseIfReach
++    | Emitted.False_and_reachable -> KS.EFalseAndReach
++
++  let ks_kind_of_property ppt =
++    match property_kind ppt with
++    | Admitted -> KS.KAdmitted
++    | Unverifiable -> KS.KUnverifiable
++    | Verifiable | Consequence _ | Tautology | Ignored -> KS.KNormal
++
++  let ks_consolidate_small ppt =
++    let max_nodes = 64 in
++    let ids = Property.Hashtbl.create 17 in
++    let next_id = ref 1 in
++    let id_of p =
++      match Property.Hashtbl.find_opt ids p with
++      | Some i -> i
++      | None ->
++        let i = !next_id in
++        incr next_id;
++        Property.Hashtbl.add ids p i;
++        i
++    in
++    let seen = Property.Hashtbl.create 17 in
++    let entries = ref [] in
++    let overflow = ref false in
++    let rec visit p =
++      if not !overflow && not (Property.Hashtbl.mem seen p) then begin
++        if Property.Hashtbl.length seen >= max_nodes then overflow := true
++        else begin
++          Property.Hashtbl.add seen p ();
++          consolidate_reachable p;
++          let pid = Z.of_int (id_of p) in
++          let pkind = ks_kind_of_property p in
++          let local_s = get p in
++          let mk_em status idx ep =
++            { KS.em_emitter = Z.of_int (idx + 1);
++              em_status = status;
++              em_hyps = List.map (fun h -> Z.of_int (id_of h)) ep.properties }
++          in
++          let ems, children =
++            match local_s with
++            | Local.Never_tried -> [], []
++            | Best (st, l) ->
++              let kst = ks_emitted_of_status st in
++              List.mapi (mk_em kst) l, List.concat_map (fun ep -> ep.properties) l
++            | Local.Inconsistent { valid; invalid } ->
++              let v_ems = List.mapi (mk_em KS.ETrue) valid in
++              let off = List.length valid in
++              let i_ems =
++                List.mapi (fun idx ep -> mk_em KS.EFalseAndReach (off + idx) ep) invalid
++              in
++              v_ems @ i_ems,
++              List.concat_map (fun ep -> ep.properties) (valid @ invalid)
++          in
++          entries := { KS.pe_id = pid; pe_kind = pkind; pe_ems = ems } :: !entries;
++          List.iter visit children
++        end
++      end
++    in
++    visit ppt;
++    if !overflow then None
++    else Some (KS.api_consolidate (List.rev !entries) (Z.of_int (id_of ppt)))
++
+   let consolidate ppt compute_deps_status =
+     let dkey = Kernel.dkey_prop_status_merge in
+     consolidate_reachable ppt;
+@@ -1127,57 +1218,29 @@ module Consolidation = struct
+     | Several
+ 
+   let rec memo_consolidated e path ppt =
+-    Consolidated_status.memo
+-      (fun ppt ->
+-         if Property.Hashtbl.mem visited_ppt ppt then begin
+-           consolidate_of_local_when_cycle ppt
+-           (* [JS 2011/11/04] use the following code (to be tested) as soon as WP uses the
+-              new function [legal_dependency_cycle] *)
+-           (* match e with
+-              | Not_yet -> assert false
+-              | Single e ->
+-              if Valid_cycles.mem e path then
+-              consolidate_of_local_when_cycle ppt
+-              else
+-              Kernel.fatal
+-              "illegal dependency cycle for emitter %a"
+-              Usable_emitter.pretty e
+-              | Several ->
+-              (* cycle because the proof of [ppt] with emitter [E1] depends
+-              on another [ppt'] which is proven with another emitter [E2]
+-              by using [ppt] itself: it is not inconsistent by itself, but we
+-              cannot use it as a proof. *)
+-              consolidate ppt
+-              (fun _ ->
+-              Unknown
+-              (Usable_emitter.Map.add
+-              usable_kernel_emitter
+-              (Usable_emitter.Map.add
+-              usable_kernel_emitter
+-              (List.fold_left
+-              (fun acc p -> Property.Set.add p acc)
+-              Property.Set.empty
+-              path)
+-              Usable_emitter.Map.empty)
+-              Usable_emitter.Map.empty))*)
+-         end else begin
+-           Property.Hashtbl.add visited_ppt ppt ();
+-           consolidate ppt (consolidated_emitters ppt e (ppt :: path))
+-           (* [JS 2011/11/04] think about that when uncommenting the code above *)
+-           (* try
+-              (* was previously added during its own calculus
+-              in case of inconsistent mutual dependency *)
+-              Consolidated_status.find ppt
+-              with Not_found ->*)
+-           (* consolidated_status*)
+-         end)
+-      ppt
++    match Consolidated_status.find_opt ppt with
++    | Some s -> s, false
++    | None ->
++      if List.exists (Property.equal ppt) path then
++        Unknown (singleton_pending ppt), true
++      else begin
++        let has_cycle = ref false in
++        let s =
++          consolidate ppt (fun l ->
++            let st, cyc = consolidated_emitters ppt e (ppt :: path) l in
++            if cyc then has_cycle := true;
++            st)
++        in
++        if not !has_cycle then Consolidated_status.add ppt s;
++        s, !has_cycle
++      end
+ 
+   and consolidated_emitters ppt current_e path l =
+     let dkey = Kernel.dkey_prop_status_merge in
+     (* [l] is the list of the best emitters of the local status of [ppt].
+        As they emit the same local status, we only choose the best one according
+        to the status of their hypotheses. *)
++    let any_cycle = ref false in
+     let status =
+       List.fold_left
+         (fun current_status e ->
+@@ -1186,18 +1249,29 @@ module Consolidation = struct
+              | Single e' as x when Usable_emitter.equal e.emitter e' -> x
+              | Single _ | Several -> Several
+            in
++           let is_call_precond_proxy =
++             match ppt with
++             | Property.IPPredicate { ip_kind = PKRequires _; _ } ->
++               String.equal (Usable_emitter.get_name e.emitter) "Call Preconditions"
++             | _ -> false
++           in
+            let (s, issues) =
+              (* compute the status of conjunction of hypotheses of [e],
+                 with related issues *)
+              List.fold_left
+                (fun (status, issues) h ->
+-                  let s = memo_consolidated current_e path h in
++                  let s, cyc = memo_consolidated current_e path h in
++                  if cyc then any_cycle := true;
+                   let s = reduce_hypothesis_status h s in
+                   Kernel.feedback ~dkey "status of hypothesis %a (for %a): %a"
+                     Property.pretty h
+                     Property.pretty ppt
+                     pretty s;
+-                  hypotheses_conjunction issues h status s)
++                  let allow_dead =
++                    is_call_precond_proxy &&
++                    (match h with Property.IPPropertyInstance _ -> true | _ -> false)
++                  in
++                  hypotheses_conjunction ~allow_dead issues h status s)
+                (Never_tried, Usable_emitter.Map.empty)
+                e.properties
+            in
+@@ -1224,16 +1298,33 @@ module Consolidation = struct
+         Never_tried
+         l
+     in
+-    match status with
+-    | Never_tried ->
+-      (* if no hypothesis, status of hypotheses must be valid *)
+-      Valid (Usable_emitter.Set.singleton usable_kernel_emitter)
+-    | _ -> status
++    let final_status =
++      match status with
++      | Never_tried ->
++        (* if no hypothesis, status of hypotheses must be valid *)
++        Valid (Usable_emitter.Set.singleton usable_kernel_emitter)
++      | _ -> status
++    in
++    final_status, !any_cycle
+ 
+   let get ppt =
+-    let s = memo_consolidated Not_yet [] ppt in
+-    Property.Hashtbl.clear visited_ppt;
+-    s
++    let s, cyc = memo_consolidated Not_yet [] ppt in
++    if not cyc then s
++    else
++      match ks_consolidate_small ppt with
++      | Some KS.CValidUnderHyp ->
++        (match s with
++         | Valid_under_hyp _ -> s
++         | _ -> Valid_under_hyp (singleton_pending ppt))
++      | Some KS.CUnknown ->
++        (match s with
++         | Unknown _ -> s
++         | _ -> Unknown (singleton_pending ppt))
++      | Some KS.CInvalidUnderHyp ->
++        (match s with
++         | Invalid_under_hyp _ -> s
++         | _ -> Invalid_under_hyp (singleton_pending ppt))
++      | _ -> s
+ 
+   let get_conjunction ppts =
+     let tmp =
+diff --git a/src/kernel/services/ast_data/statuses_by_call.ml b/src/kernel/services/ast_data/statuses_by_call.ml
+index f51805c66b..7ac93ad891 100644
+--- a/src/kernel/services/ast_data/statuses_by_call.ml
++++ b/src/kernel/services/ast_data/statuses_by_call.ml
+@@ -8,6 +8,8 @@
+ 
+ open Cil_types
+ 
++module KS = Frama_c_verified_v4_cores.Kernel_spec_core_rocq
++
+ let preconditions_emitter =
+   Emitter.create
+     "Call Preconditions"
+@@ -103,6 +105,85 @@ and precondition_at_call kf pid stmt =
+       Cil.treat_constructor_as_func do_call v f args kind loc
+     | _ -> assert false
+ 
++and calls_annot_for_vi called_vi stmt =
++  let found_annot = ref false in
++  let mentions_vi = ref false in
++  List.iter
++    (fun ca ->
++       match ca.annot_content with
++       | AExtended (_, _, { ext_name = "calls"; ext_kind = Ext_terms terms }) ->
++         found_annot := true;
++         List.iter
++           (fun t ->
++              match t.term_node with
++              | TLval (TVar { lv_origin = Some vi; _ }, TNoOffset)
++                when Cil_datatype.Varinfo.equal vi called_vi ->
++                mentions_vi := true
++              | _ -> ())
++           terms
++       | _ -> ())
++    (Annotations.code_annot stmt);
++  if !found_annot then Some !mentions_vi else None
++
++and has_unresolved_indirect_call called_kf precondition =
++  let called_vi = Kernel_function.get_vi called_kf in
++  if not called_vi.vaddrof then false
++  else
++    let unresolved = ref false in
++    let rec check_stmt s =
++      if not !unresolved then begin
++        (match s.skind with
++         | Instr (Call (_, func, _, _)) ->
++           (match func with
++            | Var _ -> ()
++            | Mem _ ->
++              if not (PreCondAt.mem (precondition, s)) then begin
++                if FunctionPointers.mem s then begin
++                  let kfs = FunctionPointers.find s in
++                  if Kernel_function.Hptset.mem called_kf kfs then
++                    unresolved := true
++                end else begin
++                  match calls_annot_for_vi called_vi s with
++                  | Some false -> ()
++                  | None | Some true -> unresolved := true
++                end
++              end)
++         | If (_, b1, b2, _) -> check_block b1; check_block b2
++         | Switch (_, b, _, _) | Loop (_, b, _, _, _) | Block b -> check_block b
++         | UnspecifiedSequence l ->
++           List.iter (fun (st, _, _, _, _) -> check_stmt st) l
++         | TryFinally (b1, b2, _) | TryExcept (b1, _, b2, _) ->
++           check_block b1; check_block b2
++         | TryCatch (b1, catches, _) ->
++           check_block b1;
++           List.iter (fun (_, b) -> check_block b) catches
++         | _ -> ())
++      end
++    and check_block b = List.iter check_stmt b.bstmts in
++    Globals.Functions.iter_on_fundecs
++      (fun fd -> if not !unresolved then check_block fd.sbody);
++    !unresolved
++
++and emit_proxy called_kf precondition call_preconditions =
++  let tracked_sites =
++    List.map
++      (fun _ -> { KS.cs_direct = true; cs_status = KS.CValid })
++      call_preconditions
++  in
++  let sites =
++    if has_unresolved_indirect_call called_kf precondition then
++      tracked_sites @ [ { KS.cs_direct = false; cs_status = KS.CUnknown } ]
++    else tracked_sites
++  in
++  match KS.api_proxy sites with
++  | KS.CValid ->
++    Property_status.logical_consequence
++      preconditions_emitter precondition call_preconditions
++  | _ ->
++    if call_preconditions <> [] then
++      Property_status.emit preconditions_emitter
++        ~hyps:call_preconditions precondition Property_status.Dont_know
++
+ and setup_precondition_proxy called_kf precondition =
+   if not (PreCondProxyGenerated.mem precondition) then begin
+     Kernel.debug "Setting up syntactic call-preconditions for precondition \
+@@ -112,8 +193,7 @@ and setup_precondition_proxy called_kf precondition =
+         (fun (_,stmt) -> precondition_at_call called_kf precondition stmt)
+         (Kernel_function.find_syntactic_callsites called_kf)
+     in
+-    Property_status.logical_consequence
+-      preconditions_emitter precondition call_preconditions;
++    emit_proxy called_kf precondition call_preconditions;
+     PreCondProxyGenerated.add precondition call_preconditions
+   end
+ 
+@@ -121,7 +201,10 @@ and add_call_precondition precondition call_precondition =
+   let prev = try PreCondProxyGenerated.find precondition with Not_found -> [] in
+   let all = call_precondition :: prev in
+   PreCondProxyGenerated.replace precondition all;
+-  Property_status.logical_consequence preconditions_emitter precondition all
++  match Property.get_kf precondition with
++  | Some called_kf -> emit_proxy called_kf precondition all
++  | None ->
++    Property_status.logical_consequence preconditions_emitter precondition all
+ 
+ let fold_requires f kf acc =
+   let bhvs = Annotations.behaviors kf in

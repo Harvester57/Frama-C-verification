@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Unified v3 drop-in validation (Track 2 kernel + Engine hooks + Non-Eva
-# verified subsystems + Track 1 8 overlaid Eva plugins) end to end, offline,
-# inside a fresh framac-dropin-src:local container (Frama-C 35.0~~dev in
-# /home/opam/frama-c):
+# Unified v4 drop-in validation (Track 2 kernel + Engine hooks + Non-Eva
+# verified subsystems + v4 verified subsystems [Parser, KernelSpec, WpBackend,
+# From/PDG/Slicing/Sparecode/Impact/Scope] + Track 1 8 overlaid Eva plugins)
+# end to end, offline, inside a fresh framac-dropin-src:local container
+# (Frama-C 35.0~~dev in /home/opam/frama-c):
 #
 #   run_unified_dropin.sh <Frama-C-Verification root> <output dir>
 #
@@ -53,6 +54,7 @@ HERE="${ROOT}/dropin-integration/unified_patch"
 KERNEL_DIR="${ROOT}/dropin-integration/kernel_patch"
 ENGINE_DIR="${ROOT}/dropin-integration/engine_patch"
 NON_EVA_DIR="${ROOT}/dropin-integration/non_eva_patch"
+V4_DIR="${ROOT}/dropin-integration/v4_patch"
 EVA_DIR="${ROOT}/dropin-integration/eva_plugins"
 SRC="${FRAMAC_SRC:-/home/opam/frama-c}"
 REPORT="${HERE}/unified_report.py"
@@ -75,6 +77,14 @@ ALL_SUITES=(
   plugins/wp/tests/wp_typed
   plugins/wp/tests/wp_tip
   plugins/wp/tests/wp_bts
+  plugins/report/tests/report
+  plugins/pdg/tests/pdg
+  plugins/slicing/tests/slicing
+  plugins/sparecode/tests/sparecode
+  plugins/impact/tests/impact
+  plugins/scope/tests/scope
+  tests/syntax
+  tests/spec
 )
 PTESTS_REPS="${PTESTS_REPS:-3}"
 PTESTS_JOBS="${PTESTS_JOBS:-$(nproc)}"
@@ -84,11 +94,11 @@ BENCH_JOBS="${BENCH_JOBS:-4}"
 fail() { echo "[unified] HARNESS FAILURE: $*" >&2; exit 2; }
 
 # ---------------------------------------------------------------------------
-# 1. Static composition check (3-way strictly disjoint patches & libraries)
+# 1. Static composition check (4-layer patches & 4 distinct OCaml libraries)
 # ---------------------------------------------------------------------------
 python3 "${REPORT}" check-composition "${ROOT}" "${OUT}/composition_check.json" \
   > "${OUT}/composition_check.log" 2>&1 || fail "patch/library composition check failed"
-echo "[unified] 3-way composition check passed"
+echo "[unified] 4-layer composition check passed"
 
 run_ptests() {
   local label="$1" dir="$2"
@@ -147,21 +157,26 @@ python3 "${REPORT}" replay-native "${ROOT}" "${NAT}/plug" "${NAT}/replay_native.
 python3 "${NON_EVA_DIR}/non_eva_report.py" replay "${ROOT}" "${NAT}/non_eva_replay.json" \
   > "${NAT}/non_eva_replay.log" 2>&1 || fail "native non-Eva replay failed"
 
+python3 "${V4_DIR}/v4_report.py" replay "${ROOT}" "${NAT}/v4_replay.json" \
+  > "${NAT}/v4_replay.log" 2>&1 || fail "native v4 replay failed"
+
 run_ptests native "${NAT}"
 
 python3 "${REPORT}" bench-native "${ROOT}" "${NAT}/prof" "${BENCH_RUNS}" "${BENCH_JOBS}" "${NAT}/corpus_bench.json" \
   > "${NAT}/corpus_bench.log" 2>&1 || fail "native corpus bench failed"
 
 # ---------------------------------------------------------------------------
-# 3. Unified 3-patch composition + single rebuild + overlaid 8-plugin build
+# 3. Unified 4-layer patch composition + single rebuild + overlaid 8-plugin build
 # ---------------------------------------------------------------------------
-echo "[unified] applying kernel_patch, engine_patch, and non_eva_patch to ${SRC}"
+echo "[unified] applying kernel_patch, engine_patch, non_eva_patch, and v4_patch to ${SRC}"
 bash "${KERNEL_DIR}/apply_kernel_patch.sh" "${ROOT}" "${SRC}" \
   > "${OUT}/apply_kernel.log" 2>&1 || fail "apply_kernel_patch.sh failed"
 bash "${ENGINE_DIR}/apply_engine_patch.sh" "${ROOT}" "${SRC}" \
   > "${OUT}/apply_engine.log" 2>&1 || fail "apply_engine_patch.sh failed"
 bash "${NON_EVA_DIR}/apply_non_eva_patch.sh" "${ROOT}" "${SRC}" \
   > "${OUT}/apply_non_eva.log" 2>&1 || fail "apply_non_eva_patch.sh failed"
+bash "${V4_DIR}/apply_v4_patch.sh" "${ROOT}" "${SRC}" \
+  > "${OUT}/apply_v4.log" 2>&1 || fail "apply_v4_patch.sh failed"
 
 (cd "${SRC}" \
   && git add -N plugins/eva/src/utils/engine_taint_hooks.ml plugins/eva/src/utils/engine_taint_hooks.mli \
@@ -210,6 +225,9 @@ python3 "${REPORT}" replay-unified "${ROOT}" "${UNI}/oplug" "${UNI}/replay_unifi
 
 python3 "${NON_EVA_DIR}/non_eva_report.py" replay "${ROOT}" "${UNI}/non_eva_replay.json" \
   > "${UNI}/non_eva_replay.log" 2>&1 || fail "unified non-Eva replay failed"
+
+python3 "${V4_DIR}/v4_report.py" replay "${ROOT}" "${UNI}/v4_replay.json" \
+  > "${UNI}/v4_replay.log" 2>&1 || fail "unified v4 replay failed"
 
 python3 "${REPORT}" upstream-domains "${SRC}" "${UNI}/oplug" "${UNI}/upstream_domain_tests.json" \
   > "${UNI}/upstream_domain_tests.log" 2>&1 || fail "upstream domain tests failed"

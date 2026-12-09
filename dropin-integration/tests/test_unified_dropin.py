@@ -1,6 +1,7 @@
-"""Host QA tests for the unified drop-in integration v3 (Track 2 kernel with
-Offsetmap_core + Model_core + Engine hooks + Non-Eva verified subsystems +
-8 Track 1 overlaid Eva domain plugins).
+"""Host QA tests for the unified drop-in integration v4 (Track 2 kernel with
+Offsetmap_core + Model_core + Engine hooks + Non-Eva v3 subsystems + v4
+subsystems [Parser, KernelSpec, WpBackend, From/PDG/Slicing/Sparecode/Impact/
+Scope] + 8 Track 1 overlaid Eva domain plugins).
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ UNIFIED = DROPIN / "unified_patch"
 KERNEL = DROPIN / "kernel_patch"
 ENGINE = DROPIN / "engine_patch"
 NON_EVA = DROPIN / "non_eva_patch"
+V4 = DROPIN / "v4_patch"
 REPORT = DROPIN / "reports" / "unified_dropin_report.json"
 README = UNIFIED / "README.md"
 TCB_AUDIT = UNIFIED / "TCB_AUDIT.md"
@@ -96,6 +98,11 @@ EXPECTED_NON_EVA_ISSUES = [
     282,
     298,
 ]
+EXPECTED_V4_ISSUES = [
+    *range(212, 216),
+    *range(222, 227),
+    *range(299, 342),
+]
 EXPECTED_PROBE_ISSUES = {1, 2, 3, 4, 5, 6, 7, 8, 12, 13, 14, 15, 16, 17, 38, 106}
 EXPECTED_SUITES = {
     "plugins/eva/tests/value",
@@ -109,6 +116,14 @@ EXPECTED_SUITES = {
     "plugins/wp/tests/wp_typed",
     "plugins/wp/tests/wp_tip",
     "plugins/wp/tests/wp_bts",
+    "plugins/report/tests/report",
+    "plugins/pdg/tests/pdg",
+    "plugins/slicing/tests/slicing",
+    "plugins/sparecode/tests/sparecode",
+    "plugins/impact/tests/impact",
+    "plugins/scope/tests/scope",
+    "tests/syntax",
+    "tests/spec",
 }
 EXPECTED_CORPUS_COMPARISONS = {
     "cvalue",
@@ -145,22 +160,39 @@ def test_patches_strictly_disjoint_and_no_library_collision() -> None:
     k_files = _patch_files(KERNEL / "verified-kernel.patch")
     e_files = _patch_files(ENGINE / "verified-engine.patch")
     n_files = _patch_files(NON_EVA / "verified-non-eva.patch")
+    v4_subs = {
+        sub: _patch_files(V4 / "patches" / f"{sub}.patch")
+        for sub in ("lib_reexport", "parser", "kernelspec", "wpbackend", "fps")
+    }
+    v4_files = set().union(*v4_subs.values())
+
     assert len(k_files) == 13
     assert len(e_files) == 8
     assert len(n_files) == 23
+    assert len(v4_files) == 57
     assert k_files.isdisjoint(e_files), f"k & e overlap: {sorted(k_files & e_files)}"
     assert k_files.isdisjoint(n_files), f"k & n overlap: {sorted(k_files & n_files)}"
     assert e_files.isdisjoint(n_files), f"e & n overlap: {sorted(e_files & n_files)}"
+    assert k_files.isdisjoint(v4_files), f"k & v4 overlap: {sorted(k_files & v4_files)}"
+    assert e_files.isdisjoint(v4_files), f"e & v4 overlap: {sorted(e_files & v4_files)}"
+
+    sub_names = list(v4_subs)
+    for i, a in enumerate(sub_names):
+        for b in sub_names[i + 1 :]:
+            assert v4_subs[a].isdisjoint(v4_subs[b]), f"v4 {a} & {b} overlap: {sorted(v4_subs[a] & v4_subs[b])}"
+
     assert all(f.startswith("src/kernel/") for f in k_files)
     assert all(f.startswith("plugins/eva/src/") for f in e_files)
 
     k_lib = _public_name(KERNEL / "verified_cores.dune")
     e_lib = _public_name(ENGINE / "verified_engine_cores.dune")
     n_lib = _public_name(NON_EVA / "verified_non_eva_cores.dune")
+    v4_lib = _public_name(V4 / "verified_v4_cores.dune")
     assert k_lib == "frama-c.verified_cores"
     assert e_lib == "frama-c.verified_engine_cores"
     assert n_lib == "frama-c.verified_non_eva_cores"
-    assert len({k_lib, e_lib, n_lib}) == 3
+    assert v4_lib == "frama-c.verified_v4_cores"
+    assert len({k_lib, e_lib, n_lib, v4_lib}) == 4
 
     rep = _report()
     comp = rep["composition"]
@@ -170,9 +202,11 @@ def test_patches_strictly_disjoint_and_no_library_collision() -> None:
     assert comp["kernel_library"] == k_lib
     assert comp["engine_library"] == e_lib
     assert comp["non_eva_library"] == n_lib
+    assert comp["v4_library"] == v4_lib
     assert set(comp["kernel_patch_files"]) == k_files
     assert set(comp["engine_patch_files"]) == e_files
     assert set(comp["non_eva_patch_files"]) == n_files
+    assert set(comp["v4_patch_files"]) == v4_files
     assert comp["registered_verified_domains"] == [
         "verified-bitwise",
         "verified-equality",
@@ -190,6 +224,10 @@ def test_unified_report_all_live_defects_fixed_and_zero_control_regressions() ->
     rep = _report()
     summ = rep["summary"]
 
+    assert summ["total_verified_cores"] == 25
+    assert summ["total_live_issues_fixed_count"] == 129
+    assert len(summ["total_live_issues_fixed"]) == 129
+
     # Kernel probe (23 probes: #1-#8, #12-#17, #38, #106 + 7 op/crash probes)
     probe = rep["kernel_probe"]
     assert len(probe) == 23
@@ -205,7 +243,7 @@ def test_unified_report_all_live_defects_fixed_and_zero_control_regressions() ->
     assert summ["track2_eva_fixed"] == 2
     assert summ["track2_eva_regressed"] == 0
 
-    # Track 1 (88 cases across 8 domains) + Engine (16 cases) + Non-Eva (34 cases)
+    # Track 1 (88 cases across 8 domains) + Engine (16 cases) + Non-Eva (34 cases) + v4 (144 cases)
     assert summ["track1_cases"] == 88
     assert summ["track1_cases_meeting_expectation"] == 88
     assert summ["track1_control_regressions"] == 0
@@ -226,6 +264,14 @@ def test_unified_report_all_live_defects_fixed_and_zero_control_regressions() ->
     assert summ["non_eva_issues_fixed"] == EXPECTED_NON_EVA_ISSUES
     assert summ["non_eva_defect_unsound_unified"] == 0
     assert summ["non_eva_control_regressions"] == 0
+
+    assert summ["v4_cases"] == 144
+    assert summ["v4_issues_total"] == len(EXPECTED_V4_ISSUES)
+    assert summ["v4_issues_fixed_count"] == len(EXPECTED_V4_ISSUES)
+    assert summ["v4_issues_fixed"] == EXPECTED_V4_ISSUES
+    assert summ["v4_defect_unsound_unified"] == 0
+    assert summ["v4_defect_crashes_unified"] == 0
+    assert summ["v4_control_regressions"] == 0
 
     # Consolidated live Eva defect matrix (34/34 live Eva issues)
     assert summ["live_defects_total_count"] == len(EXPECTED_LIVE_ISSUES)
@@ -249,28 +295,29 @@ def test_unified_report_all_live_defects_fixed_and_zero_control_regressions() ->
 
 
 @pytest.mark.unit
-def test_unified_report_upstream_ptests_eleven_suites_and_domain_tests() -> None:
+def test_unified_report_upstream_ptests_nineteen_suites_and_domain_tests() -> None:
     rep = _report()
     up = rep["upstream_eva_tests"]
     suites = up["suites"]
     assert set(suites) == EXPECTED_SUITES
 
     total_cases = sum(s["test_cases"] for s in suites.values())
-    assert total_cases == 1071
-    assert rep["summary"]["upstream_tests"] == 1071
-    assert rep["summary"]["upstream_tests_identical"] == 1040
+    assert total_cases == 2207
+    assert rep["summary"]["upstream_tests"] == 2207
+    assert rep["summary"]["upstream_tests_identical"] == 2147
     assert up["unexpected_regressions"] == []
     assert rep["summary"]["unexpected_regressions"] == 0
-    assert rep["summary"]["upstream_tests_soundness_fix"] == 27
-    assert rep["summary"]["upstream_tests_precision"] == 4
+    assert rep["summary"]["upstream_tests_soundness_fix"] == 54
+    assert rep["summary"]["upstream_tests_precision"] == 6
     assert len(up["timing"]["native_seconds"]) == 3
     assert len(up["timing"]["unified_seconds"]) == 3
 
     k_cls = json.loads((KERNEL / "ptests_classification.json").read_text(encoding="utf-8"))
     e_cls = json.loads((ENGINE / "reproducers" / "expect.json").read_text(encoding="utf-8"))["ptests_classification"]
     ne_cls = json.loads((NON_EVA / "ptests_classification.json").read_text(encoding="utf-8"))
+    v4_cls = json.loads((V4 / "ptests_classification.json").read_text(encoding="utf-8"))
     u_cls = json.loads((UNIFIED / "ptests_classification.json").read_text(encoding="utf-8"))
-    all_cls = set(k_cls) | set(e_cls) | set(ne_cls) | set(u_cls)
+    all_cls = set(k_cls) | set(e_cls) | set(ne_cls) | set(v4_cls) | set(u_cls)
     differing = {f"{suite}/{case}" for suite, v in suites.items() for case in v["differing"]}
     assert differing == all_cls
 
@@ -334,8 +381,9 @@ def test_unified_readme_headline_numbers_match_report() -> None:
         f"**{summ['live_defects_fixed_count']}/{summ['live_defects_total_count']}** distinct live Eva issues fixed"
         in readme
     )
+    assert f"**{summ['total_live_issues_fixed_count']}/129** distinct GitHub issues eliminated" in readme
     assert (
-        f"| **Total** | **{summ['upstream_tests']}** | **{summ['upstream_tests_identical']}** | **31** | **27** | **4** | **0** |"
+        f"| **Total** | **{summ['upstream_tests']}** | **{summ['upstream_tests_identical']}** | **60** | **54** | **6** | **0** |"
         in readme
     )
 

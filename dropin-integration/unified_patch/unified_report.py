@@ -76,31 +76,57 @@ def cmd_check_composition(root: Path, out: Path) -> int:
     k_files = _extract_patch_files(di / "kernel_patch" / "verified-kernel.patch")
     e_files = _extract_patch_files(di / "engine_patch" / "verified-engine.patch")
     n_files = _extract_patch_files(di / "non_eva_patch" / "verified-non-eva.patch")
+
+    v4_sub_names = ("lib_reexport", "parser", "kernelspec", "wpbackend", "fps")
+    v4_sub_files: dict[str, list[str]] = {
+        sub: _extract_patch_files(di / "v4_patch" / "patches" / f"{sub}.patch") for sub in v4_sub_names
+    }
+    v4_files = sorted({f for flist in v4_sub_files.values() for f in flist})
+
     ov_ke = sorted(set(k_files) & set(e_files))
     ov_kn = sorted(set(k_files) & set(n_files))
     ov_en = sorted(set(e_files) & set(n_files))
-    overlap = sorted(set(ov_ke) | set(ov_kn) | set(ov_en))
+    ov_kv4 = sorted(set(k_files) & set(v4_files))
+    ov_ev4 = sorted(set(e_files) & set(v4_files))
+    v4_sub_overlap: list[str] = []
+    for i, a in enumerate(v4_sub_names):
+        for b in v4_sub_names[i + 1 :]:
+            ov_ab = sorted(set(v4_sub_files[a]) & set(v4_sub_files[b]))
+            for f in ov_ab:
+                v4_sub_overlap.append(f"{a}&{b}:{f}")
+    v4_non_eva_layered = sorted(set(v4_files) & set(n_files))
+
+    overlap = sorted(set(ov_ke) | set(ov_kn) | set(ov_en) | set(ov_kv4) | set(ov_ev4) | set(v4_sub_overlap))
     k_lib = _extract_public_name(di / "kernel_patch" / "verified_cores.dune")
     e_lib = _extract_public_name(di / "engine_patch" / "verified_engine_cores.dune")
     n_lib = _extract_public_name(di / "non_eva_patch" / "verified_non_eva_cores.dune")
-    libs = [k_lib, e_lib, n_lib]
+    v4_lib = _extract_public_name(di / "v4_patch" / "verified_v4_cores.dune")
+    libs = [k_lib, e_lib, n_lib, v4_lib]
     lib_collision = any(not x for x in libs) or (len(set(libs)) != len(libs))
     result = {
         "kernel_patch_files": k_files,
         "engine_patch_files": e_files,
         "non_eva_patch_files": n_files,
+        "v4_patch_files": v4_files,
+        "v4_subpatch_files": v4_sub_files,
         "overlap_kernel_engine": ov_ke,
         "overlap_kernel_non_eva": ov_kn,
         "overlap_engine_non_eva": ov_en,
+        "overlap_kernel_v4": ov_kv4,
+        "overlap_engine_v4": ov_ev4,
+        "overlap_v4_subpatches": v4_sub_overlap,
+        "v4_non_eva_layered_files": v4_non_eva_layered,
         "overlap_files": overlap,
         "patches_disjoint": len(overlap) == 0,
         "kernel_library": k_lib,
         "engine_library": e_lib,
         "non_eva_library": n_lib,
+        "v4_library": v4_lib,
         "library_collision": lib_collision,
         "kernel_cores_dir": "src/verified_cores",
         "engine_cores_dir": "src/verified_engine_cores",
         "non_eva_cores_dir": "src/verified_non_eva_cores",
+        "v4_cores_dir": "src/verified_v4_cores",
     }
     out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(result, indent=2))
@@ -718,9 +744,11 @@ def cmd_report(root: Path, run: Path, out: Path) -> int:
     ne_cls = json.loads(
         (root / "dropin-integration" / "non_eva_patch" / "ptests_classification.json").read_text(encoding="utf-8")
     )
+    v4_cls_path = root / "dropin-integration" / "v4_patch" / "ptests_classification.json"
+    v4_cls = json.loads(v4_cls_path.read_text(encoding="utf-8")) if v4_cls_path.exists() else {}
     u_cls_path = root / "dropin-integration" / "unified_patch" / "ptests_classification.json"
     u_cls = json.loads(u_cls_path.read_text(encoding="utf-8")) if u_cls_path.exists() else {}
-    classification = {**k_cls, **eng_expect["ptests_classification"], **ne_cls, **u_cls}
+    classification = {**k_cls, **eng_expect["ptests_classification"], **ne_cls, **v4_cls, **u_cls}
 
     domains_help = (uni / "domains_help.txt").read_text(encoding="utf-8")
     registered = sorted(d for d in EXPECTED_VERIFIED_DOMAINS if d in domains_help)
@@ -956,7 +984,27 @@ def cmd_report(root: Path, run: Path, out: Path) -> int:
             elif cu["role"] == "control" and not cu["sound"]:
                 ne_control_regressions.append(cu["id"])
 
-    # 7. Upstream ptests (Eva + RTE + WP suites)
+    # 6c. V4 reproducers (Parser, KernelSpec, WpBackend, FromPdgSlicing) on the unified binary
+    v4_nat_p = nat / "v4_replay.json"
+    v4_uni_p = uni / "v4_replay.json"
+    v4_summary: dict[str, Any] = {
+        "cases": [],
+        "by_subsystem": {},
+        "defect_unsound": [],
+        "defect_crashes": [],
+        "control_regressions": [],
+        "issues_total": [],
+        "issues_fixed": [],
+    }
+    if v4_nat_p.exists() and v4_uni_p.exists():
+        sys.path.insert(0, str(root / "dropin-integration" / "v4_patch"))
+        import v4_report  # type: ignore[import-not-found]  # noqa: PLC0415
+
+        v4_nat = json.loads(v4_nat_p.read_text(encoding="utf-8"))["cases"]
+        v4_uni = json.loads(v4_uni_p.read_text(encoding="utf-8"))["cases"]
+        v4_summary = v4_report.summarize_v4_replay(v4_nat, v4_uni)
+
+    # 7. Upstream ptests (Eva + RTE + WP + Report + PDG + Slicing + Sparecode + Impact + Scope + Syntax + Spec)
     fn = _read_tgz(nat / "native-results.tgz")
     fu = _read_tgz(uni / "unified-results.tgz")
     tests: dict[str, dict[str, set[str]]] = {}
@@ -1076,6 +1124,7 @@ def cmd_report(root: Path, run: Path, out: Path) -> int:
             "defect_unsound_unified": ne_defect_unsound,
             "control_regressions": ne_control_regressions,
         },
+        "v4_reproducers": v4_summary,
         "cross_layer_interaction": {
             "cases_checked": len(cl_rows),
             "crashes": cl_crashes,
@@ -1101,8 +1150,17 @@ def cmd_report(root: Path, run: Path, out: Path) -> int:
             if p.get("issue") is not None and int(p["issue"]) not in {d["issue"] for d in live_defects}
         }
     )
+    all_fixed_issues = sorted(
+        {d["issue"] for d in live_defects if d["fixed"]}
+        | set(probe_only_issues)
+        | set(ne_issues_fixed)
+        | set(v4_summary["issues_fixed"])
+    )
 
     report["summary"] = {
+        "total_verified_cores": 25,
+        "total_live_issues_fixed_count": len(all_fixed_issues),
+        "total_live_issues_fixed": all_fixed_issues,
         "patches_disjoint": comp["patches_disjoint"],
         "library_collision": comp["library_collision"],
         "rebuild_and_install_seconds": report["composition"]["rebuild_and_install_seconds"],
@@ -1128,6 +1186,14 @@ def cmd_report(root: Path, run: Path, out: Path) -> int:
         "non_eva_issues_fixed": sorted(ne_issues_fixed),
         "non_eva_defect_unsound_unified": len(ne_defect_unsound),
         "non_eva_control_regressions": len(ne_control_regressions),
+        "v4_cases": len(v4_summary["cases"]),
+        "v4_issues_total": len(v4_summary["issues_total"]),
+        "v4_issues_fixed_count": len(v4_summary["issues_fixed"]),
+        "v4_issues_fixed": v4_summary["issues_fixed"],
+        "v4_defect_unsound_unified": len(v4_summary["defect_unsound"]),
+        "v4_defect_crashes_unified": len(v4_summary["defect_crashes"]),
+        "v4_control_regressions": len(v4_summary["control_regressions"]),
+        "v4_by_subsystem": v4_summary["by_subsystem"],
         "kernel_probe_only_issues": probe_only_issues,
         "cross_layer_cases_checked": len(cl_rows),
         "cross_layer_crashes": len(cl_crashes),
@@ -1163,6 +1229,10 @@ def cmd_report(root: Path, run: Path, out: Path) -> int:
         and not eng_failures_ov
         and not ne_defect_unsound
         and not ne_control_regressions
+        and not v4_summary["defect_unsound"]
+        and not v4_summary["defect_crashes"]
+        and not v4_summary["control_regressions"]
+        and len(v4_summary["issues_fixed"]) == 52
         and not cl_crashes
         and not cl_unexpected_soundness_regs
         and not unexpected
