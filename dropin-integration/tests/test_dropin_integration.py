@@ -117,7 +117,11 @@ def test_no_solver_cache_files() -> None:
 
 
 def adapter_sources() -> list[Path]:
-    srcs = list((DI / "eva_plugins").glob("verified_*/*.ml")) + list((DI / "eva_plugins" / "common").glob("*.ml"))
+    srcs = (
+        list((DI / "eva_plugins").glob("verified_*/*.ml"))
+        + list((DI / "eva_plugins" / "common").glob("*.ml"))
+        + [DI / "eva_plugins" / "test_dropin_bridge.ml"]
+    )
     return [p for p in srcs if p.is_file()]
 
 
@@ -469,3 +473,61 @@ def test_docker_plugins_register_and_replay(tmp_path: Path) -> None:
     for dom in replay["domains"]:
         for c in dom["cases"]:
             assert c["native"]["expectations_met"] and c["verified"]["expectations_met"], c["id"]
+
+
+# ---------------------------------------------------------------------------
+# Shared dropin_bridge & shrunk adapter LoC / delegation budgets
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.unit
+def test_dropin_bridge_and_boundary_suite_wired() -> None:
+    bridge = DI / "eva_plugins" / "common" / "dropin_bridge.ml"
+    test_suite = DI / "eva_plugins" / "test_dropin_bridge.ml"
+    build_sh = DI / "eva_plugins" / "build.sh"
+    assert bridge.is_file()
+    assert test_suite.is_file()
+    bsrc = bridge.read_text(encoding="utf-8")
+    for sym in (
+        "is_pure_float_ival",
+        "ival_to_bounds",
+        "fval_to_bits",
+        "zone_to_core",
+        "cval_to_core_checked",
+    ):
+        assert f"let {sym}" in bsrc, f"dropin_bridge.ml missing {sym}"
+    bsh = build_sh.read_text(encoding="utf-8")
+    assert "dropin_bridge.ml" in bsh
+    assert "dropin_bridge.cmx" in bsh
+
+
+@pytest.mark.unit
+def test_shrunk_adapter_loc_and_rocq_delegation() -> None:
+    budgets = {
+        "verified_octagon": (
+            450,
+            ("Dropin_bridge", "api_oct_assign_cexp", "api_oct_finalize_recursive", "api_oct_eval_cexp"),
+        ),
+        "verified_equality": (
+            550,
+            (
+                "Dropin_bridge",
+                "api_eq_encode_cexp",
+                "api_eq_encode_clval",
+                "api_eq_register_deps",
+                "api_eq_register_deps_hc",
+                "api_mk_eq_hc_hooks",
+            ),
+        ),
+        "verified_gauges": (
+            300,
+            ("Dropin_bridge", "api_gauges_enter_loop_checked", "api_gauges_assign_cexp", "api_gauges_gv_make_checked"),
+        ),
+    }
+    for name, (limit, markers) in budgets.items():
+        path = DI / "eva_plugins" / name / f"{name}.ml"
+        text = path.read_text(encoding="utf-8")
+        loc = len(text.splitlines())
+        assert loc < limit, f"{name}.ml has {loc} LoC (budget < {limit})"
+        for marker in markers:
+            assert marker in text, f"{name}.ml does not delegate to {marker}"

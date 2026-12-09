@@ -40,3 +40,15 @@
 - Develop every new domain or isolated stage on a dedicated branch (`feat/<domain>-verified`) inside a sibling git worktree (`../Frama-C-Verification-<slug>`) branched from `main`.
 - Maintain strict zero file overlap on feature worktree branches: do **not** edit any sibling `*-verified/` directory, root `README.md`, or root `pyproject.toml` on a feature branch; perform root integration only on `main` when merging.
 - When drafting handoff prompts for **Claude/Opus**, do **not** use `/swarm` (unsupported by Opus); instruct it to create and work inside its own git worktree directly. Reserve `/swarm` for Antigravity sessions.
+
+## 6. Verified Frama-C Fork Synchronization (`../frama-c-verified`)
+
+- The live, directly compilable verified Frama-C fork lives at `c:/Users/Florian/OneDrive/Documents/Dev/frama-c-verified` (remote `origin`: `Harvester57/Frama-C-verified-fork`, default branch `verified-main`; remote `upstream`: `https://git.frama-c.com/pub/frama-c.git`; branch `master`: clean upstream tree snapshots).
+- Maintain a strict one-way provenance flow: `Frama-C-Verification` is the sole source of truth for Rocq proofs, extracted `*_core_rocq.ml(i)` files, and audited shims. Never hand-edit extracted OCaml files inside `frama-c-verified`.
+- Whenever an already-wired core, shim, adapter, or `dropin-integration/` layer is modified on `main`, or whenever a newly verified block is wired into Frama-C, synchronize `frama-c-verified` before finishing:
+  1. In `frama-c-verified` (on `verified-main` or a short-lived `wire/<subsystem>` branch), run `python verified/scripts/sync_from_verification.py --verification-repo ../Frama-C-Verification` (updating `sync_from_verification.py` and `run_fork_assessment.py` as well when wiring a new core or subsystem).
+  2. Run `python verified/scripts/audit_manifest.py` to confirm all `VERIFIED_MANIFEST.json` SHA-256 checksums, extraction hygiene (`0` `Obj.magic`/`assert false`/`==`/mutable refs), disjoint patched files, and LF line endings pass.
+  3. Build and validate offline inside `framac-dropin-src:local` (`--network=none` + `docker cp`, never `-v` bind mounts on OneDrive): `opam exec -- dune build @install`, `opam exec -- dune install --release`, and `opam exec -- python3 verified/scripts/run_fork_assessment.py --ptests`.
+  4. Update `frama-c-verified/README.md` if integrated core counts, built-in Eva domains, patched files, or eliminated live issues changed.
+  5. Commit and push `verified-main` to `origin` and verify `Verified Fork CI` (including the `:official` and `:verified`/`:latest` GHCR Docker builds) passes.
+- To advance the fork's clean `master` branch to a newer upstream Frama-C commit without pulling CEA's deleted 2014 301 MB historical blob (which GitHub rejects), always run `python verified/scripts/sync_upstream_master.py --push` inside `frama-c-verified` (and check `.github/workflows/upstream-reassess.yml` for automated 3-way merge and assessment results).

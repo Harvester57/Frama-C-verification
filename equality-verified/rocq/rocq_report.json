@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 64.375,
+  "build_time_seconds": 68.133,
   "equality_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -27,12 +27,12 @@
   "zarith_shim_sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/equality_core_rocq.ml": "4349c6b165524aaa0afcca9074c73d47f6c9cf94041634e6441835ad335959e7",
-    "extracted/equality_core_rocq.mli": "ef2b037d0babde8054e085555643296f32537a49568b7753996465ce93a105b8"
+    "extracted/equality_core_rocq.ml": "ee99036a28f20ccaf3eab8629922a9035b21b1617377b19ee2dfdba000ce7e19",
+    "extracted/equality_core_rocq.mli": "14d23c2b79a207836465405ad9a73ead84fd90eeb6615a517f8318c3a7c098a6"
   },
-  "exported_operations_count": 120,
-  "assumptions_checked": 279,
-  "closed_under_global_context_count": 247,
+  "exported_operations_count": 126,
+  "assumptions_checked": 294,
+  "closed_under_global_context_count": 262,
   "stdlib_reals_only_count": 20,
   "stdlib_reals_and_compcert_count": 12,
   "allowed_stdlib_reals_axioms": [
@@ -50,6 +50,7 @@
     "EqTypes.v": "closed",
     "EqPartition.v": "closed",
     "EqDomain.v": "closed",
+    "EqCexp.v": "closed",
     "EqApi.v": "closed",
     "NegativeWitnesses.v": "closed",
     "EqCompCertBridge.v": "reals_compcert"
@@ -71,12 +72,17 @@
       "reals_compcert": 0
     },
     "EqApi.v": {
-      "closed": 54,
+      "closed": 57,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EqCexp.v": {
+      "closed": 11,
       "reals": 0,
       "reals_compcert": 0
     },
     "EqCompCertBridge.v": {
-      "closed": 9,
+      "closed": 10,
       "reals": 20,
       "reals_compcert": 12
     },
@@ -308,6 +314,20 @@
     "EqApi.api_eqd_finalize_recursive_call_sound",
     "EqApi.api_eqd_finalize_recursive_call_hc_sound",
     "EqApi.api_eqd_relate_sound",
+    "EqApi.api_eq_encode_cexp_sound",
+    "EqApi.api_eq_encode_float_signed_zero_distinct",
+    "EqApi.api_eq_encode_cexp_deps_complete",
+    "EqCexp.eq_sentinel_wf",
+    "EqCexp.eq_sentinel_mem",
+    "EqCexp.eq_sentinel_disjoint_nonneg",
+    "EqCexp.eq_zone_of_vars_wf",
+    "EqCexp.eq_encode_cexp_sound",
+    "EqCexp.eq_encode_float_signed_zero_distinct",
+    "EqCexp.eq_encode_cexp_deps_complete",
+    "EqCexp.eq_register_deps_hc_wf",
+    "EqCexp.eq_register_deps_wf",
+    "EqCexp.eq_encode_cexp_register_hc_covers_all_lvals",
+    "EqCexp.eq_encode_cexp_register_covers_all_lvals",
     "EqCompCertBridge.val_to_cval_of_cval_to_val_ptr",
     "EqCompCertBridge.float_pos_zero_bits",
     "EqCompCertBridge.float_neg_zero_bits",
@@ -317,6 +337,7 @@
     "EqCompCertBridge.float32_neg_zero_bits",
     "EqCompCertBridge.float32_neg_zero_bits_ne_pos_zero_bits",
     "EqCompCertBridge.float32_neg_zero_ne_pos_zero",
+    "EqCompCertBridge.bridge_encode_compcert_signed_zero_distinct",
     "NegativeWitnesses.fixed_stale_addrof_kill_satisfies_spec",
     "NegativeWitnesses.refute_stale_addrof_kill",
     "NegativeWitnesses.fixed_recursive_unscope_diff_satisfies_spec",
@@ -371,15 +392,16 @@
     "EqCompCertBridge.bridge_example1_transitive_eq",
     "EqCompCertBridge.bridge_example2_memory_sassign"
   ],
-  "theorem_count": 279,
-  "lemma_count": 207,
-  "total_proved_statements": 486,
+  "theorem_count": 294,
+  "lemma_count": 220,
+  "total_proved_statements": 514,
   "theorems_by_file": {
     "EqTypes.v": 8,
     "EqPartition.v": 83,
     "EqDomain.v": 76,
-    "EqApi.v": 54,
-    "EqCompCertBridge.v": 41,
+    "EqCexp.v": 11,
+    "EqApi.v": 57,
+    "EqCompCertBridge.v": 42,
     "NegativeWitnesses.v": 17,
     "Extract.v": 0
   },
@@ -387,25 +409,27 @@
     "EqTypes.v": 59,
     "EqPartition.v": 59,
     "EqDomain.v": 50,
+    "EqCexp.v": 13,
     "EqApi.v": 0,
     "EqCompCertBridge.v": 38,
     "NegativeWitnesses.v": 1,
     "Extract.v": 0
   },
-  "rocq_loc_total": 12076,
+  "rocq_loc_total": 13113,
   "rocq_loc_by_file": {
     "EqTypes.v": 1749,
     "EqPartition.v": 2996,
     "EqDomain.v": 3536,
-    "EqApi.v": 786,
-    "EqCompCertBridge.v": 1741,
+    "EqCexp.v": 957,
+    "EqApi.v": 829,
+    "EqCompCertBridge.v": 1755,
     "NegativeWitnesses.v": 668,
-    "Extract.v": 600
+    "Extract.v": 623
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/equality_core_rocq.ml": 3704,
-    "extracted/equality_core_rocq.mli": 1077
+    "extracted/equality_core_rocq.ml": 3943,
+    "extracted/equality_core_rocq.mli": 1138
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",
@@ -560,9 +584,9 @@
   "compcert_bridge": {
     "mode": "upstream_coq_compcert_3_18_clight_bigstep",
     "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memory}, compcert.cfrontend.{Clight,ClightBigstep,Cop,Ctypes})",
-    "bridge_theorem_count": 41,
+    "bridge_theorem_count": 42,
     "bridge_lemma_count": 38,
-    "closed_count": 9,
+    "closed_count": 10,
     "stdlib_reals_only_count": 20,
     "stdlib_reals_and_compcert_count": 12,
     "compcert_parameter_theorems": [

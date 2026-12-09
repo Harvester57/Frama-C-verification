@@ -25,6 +25,7 @@ ROCQ_FILES=(
   EqTypes.v
   EqPartition.v
   EqDomain.v
+  EqCexp.v
   EqApi.v
   EqCompCertBridge.v
   NegativeWitnesses.v
@@ -297,6 +298,7 @@ FILE_MAX_CLASS = {
     "EqTypes": "closed",
     "EqPartition": "closed",
     "EqDomain": "closed",
+    "EqCexp": "closed",
     "EqApi": "closed",
     "NegativeWitnesses": "closed",
     "EqCompCertBridge": "reals_compcert",
@@ -495,6 +497,8 @@ api_eqd_start_call api_eqd_start_call_hc api_eqd_finalize_call api_eqd_finalize_
 api_eqd_start_recursive_call api_eqd_start_recursive_call_hc
 api_eqd_finalize_recursive_call api_eqd_finalize_recursive_call_hc
 api_eqd_relate
+api_eq_sentinel api_eq_zone_of_vars api_eq_encode_cexp api_eq_encode_clval
+api_eq_register_deps api_eq_register_deps_hc
 api_eqd_kill_zone_upstream api_eqd_leave_scope_upstream api_eqd_finalize_call_upstream
 api_eqd_finalize_recursive_call_upstream
 api_eqs_union_upstream api_eqs_choose_upstream
@@ -634,6 +638,21 @@ let () =
   let dm_f = api_dep_add fpos0 z1 (api_dep_add fneg0 z2 api_dep_empty) in
   check "issue #117 signed zeros distinct in dep_map"
     (api_dep_find fpos0 dm_f = Some z1 && api_dep_find fneg0 dm_f = Some z2);
+
+  (* 11. Verified EqCexp #117 signed zero + #21 AddrOf index dependency extraction *)
+  (match api_eq_encode_cexp (ECConstF64 (z 0)),
+         api_eq_encode_cexp (ECConstF64 (api_ieee_neg_zero true)) with
+   | Some (kp, _), Some (kn, _) -> check "eq_cexp #117 +0.0 vs -0.0 distinct" (not (api_sym_expr_eqb kp kn))
+   | _ -> check "eq_cexp #117 encode failed" false);
+  let idx_lv = ECLVar (z 1, ECOffNo, i32, false, z1_32) in
+  let arr_addr = ECAddrOf (ECLVar (z 2, ECOffIndex (ECLval idx_lv, z 32, ECOffNo), i32, false, z2_32)) in
+  (match api_eq_encode_cexp arr_addr with
+   | Some (ka, ds) ->
+     let s_deps = api_eq_register_deps_hc hc ds (api_eq_register_deps ds api_eqd_empty) in
+     let s_eq = api_state_make (api_eqs_unite e0 ka api_eqs_empty) (api_state_deps s_deps) z_bot in
+     let s_killed = api_eqd_kill_zone_hc hc KModified z1_32 s_eq in
+     check "eq_cexp #21 AddrOf index killed" (not (api_eqs_contains ka (api_state_eqs s_killed)))
+   | None -> check "eq_cexp #21 encode failed" false);
 
   print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
   print_endline "OCaml EQUALITY_CORE interface + smoke checks passed."

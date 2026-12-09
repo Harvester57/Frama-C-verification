@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 53.653,
+  "build_time_seconds": 98.455,
   "gauges_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -27,12 +27,12 @@
   "zarith_shim_sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/gauges_core_rocq.ml": "99428f183436ee4b8a429b9645f74fa89438b1425c07649016438afe37a135b1",
-    "extracted/gauges_core_rocq.mli": "35cb9ed12cd2df4b88fd37943da5c2599129d6fa9767824571d201a59f3f90a7"
+    "extracted/gauges_core_rocq.ml": "28ea955ca17f6cf000c8781612c0ddef70ed7ad47712e8f508622bc24d9318ee",
+    "extracted/gauges_core_rocq.mli": "d82f12d812ee6aab8341687a22c629dd7b61c8b9b7aa43ebcb62f3f62ffb6d12"
   },
-  "exported_operations_count": 92,
-  "assumptions_checked": 332,
-  "closed_under_global_context_count": 305,
+  "exported_operations_count": 110,
+  "assumptions_checked": 352,
+  "closed_under_global_context_count": 325,
   "stdlib_reals_only_count": 10,
   "stdlib_reals_and_compcert_count": 17,
   "allowed_stdlib_reals_axioms": [
@@ -51,6 +51,7 @@
     "GaugesBounds.v": "closed",
     "GaugesLattice.v": "closed",
     "GaugesTransfer.v": "closed",
+    "GaugesCexp.v": "closed",
     "GaugesApi.v": "closed",
     "NegativeWitnesses.v": "closed",
     "GaugesCompCertBridge.v": "reals_compcert"
@@ -72,7 +73,12 @@
       "reals_compcert": 0
     },
     "GaugesApi.v": {
-      "closed": 18,
+      "closed": 22,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "GaugesCexp.v": {
+      "closed": 16,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -305,6 +311,26 @@
     "GaugesApi.api_kill_bases_sound",
     "GaugesApi.api_join_upstream_unsound",
     "GaugesApi.api_widen_upstream_unsound",
+    "GaugesApi.api_gauges_enter_loop_checked_sound",
+    "GaugesApi.api_gauges_leave_loop_checked_sound",
+    "GaugesApi.api_gauges_translate_cexp_sound",
+    "GaugesApi.api_gauges_assign_cexp_sound",
+    "GaugesCexp.canon_amap_find",
+    "GaugesCexp.canon_gstate_wf",
+    "GaugesCexp.canon_gstate_sound",
+    "GaugesCexp.lower_gauge_cexp_wf",
+    "GaugesCexp.gauges_enter_loop_checked_wf",
+    "GaugesCexp.gauges_enter_loop_checked_sound",
+    "GaugesCexp.gauges_leave_loop_checked_wf",
+    "GaugesCexp.gauges_leave_loop_checked_sound",
+    "GaugesCexp.gauges_inc_checked_wf",
+    "GaugesCexp.gauges_inc_checked_sound",
+    "GaugesCexp.gauges_join_checked_sound",
+    "GaugesCexp.gauges_widen_checked_sound",
+    "GaugesCexp.gauges_is_included_checked_sound",
+    "GaugesCexp.gauges_translate_cexp_sound",
+    "GaugesCexp.gauges_assign_cexp_sound",
+    "GaugesCexp.gauges_assume_checked_sound",
     "GaugesCompCertBridge.bridge_int_add_wrap",
     "GaugesCompCertBridge.bridge_int_sub_wrap",
     "GaugesCompCertBridge.bridge_int_mul_wrap",
@@ -425,15 +451,16 @@
     "GaugesCompCertBridge.bridge_example_a_sound",
     "GaugesCompCertBridge.bridge_example_b_sound"
   ],
-  "theorem_count": 332,
-  "lemma_count": 240,
-  "total_proved_statements": 572,
+  "theorem_count": 352,
+  "lemma_count": 256,
+  "total_proved_statements": 608,
   "theorems_by_file": {
     "GaugesTypes.v": 0,
     "GaugesBounds.v": 120,
     "GaugesLattice.v": 42,
     "GaugesTransfer.v": 37,
-    "GaugesApi.v": 18,
+    "GaugesCexp.v": 16,
+    "GaugesApi.v": 22,
     "GaugesCompCertBridge.v": 73,
     "NegativeWitnesses.v": 42,
     "Extract.v": 0
@@ -443,26 +470,28 @@
     "GaugesBounds.v": 72,
     "GaugesLattice.v": 51,
     "GaugesTransfer.v": 65,
+    "GaugesCexp.v": 16,
     "GaugesApi.v": 0,
     "GaugesCompCertBridge.v": 40,
     "NegativeWitnesses.v": 5,
     "Extract.v": 0
   },
-  "rocq_loc_total": 10476,
+  "rocq_loc_total": 11238,
   "rocq_loc_by_file": {
     "GaugesTypes.v": 661,
     "GaugesBounds.v": 2083,
     "GaugesLattice.v": 1544,
     "GaugesTransfer.v": 2090,
-    "GaugesApi.v": 440,
+    "GaugesCexp.v": 637,
+    "GaugesApi.v": 525,
     "GaugesCompCertBridge.v": 2204,
     "NegativeWitnesses.v": 833,
-    "Extract.v": 621
+    "Extract.v": 661
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/gauges_core_rocq.ml": 2235,
-    "extracted/gauges_core_rocq.mli": 672
+    "extracted/gauges_core_rocq.ml": 2559,
+    "extracted/gauges_core_rocq.mli": 782
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

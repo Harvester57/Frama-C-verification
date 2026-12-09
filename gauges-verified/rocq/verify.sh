@@ -24,6 +24,7 @@ ROCQ_FILES=(
   GaugesBounds.v
   GaugesLattice.v
   GaugesTransfer.v
+  GaugesCexp.v
   GaugesApi.v
   GaugesCompCertBridge.v
   NegativeWitnesses.v
@@ -308,6 +309,7 @@ FILE_MAX_CLASS = {
     "GaugesBounds": "closed",
     "GaugesLattice": "closed",
     "GaugesTransfer": "closed",
+    "GaugesCexp": "closed",
     "GaugesApi": "closed",
     "NegativeWitnesses": "closed",
     "GaugesCompCertBridge": "reals_compcert",
@@ -516,6 +518,12 @@ api_dest_var api_dest_bases api_dest_top api_assign api_assign_upstream
 api_kill_list api_eval_var api_backward_loop api_assume api_bind_arg api_start_call
 api_enter_loop api_inc api_leave_loop api_join api_join_upstream api_is_included
 api_widen api_widen_upstream api_narrow api_kill_bases
+api_gauges_ext_top api_gauges_ext_empty api_gauges_canon_state
+api_gauges_is_included_checked api_gauges_join_checked api_gauges_widen_checked api_gauges_narrow_checked
+api_gauges_enter_loop_checked api_gauges_leave_loop_checked api_gauges_inc_checked
+api_gauges_kill_bases_checked api_gauges_top_preserve_loops api_gauges_eval_var_checked
+api_gauges_assume_checked api_gauges_start_call_checked api_gauges_gv_make_checked
+api_gauges_translate_cexp api_gauges_assign_cexp
 """.split()
 
 SMOKE = r"""
@@ -688,6 +696,18 @@ let () =
      = None);
   check "mul_ct 0" (api_gb_mul_ct (z 0) (gb (some 5) None) = gb None (some 0));
   check "mul" (api_gb_mul (gb (some 0) (some 1)) (gb (some 3) None) = gb None None);
+
+  (* 9. Checked loop-stack re-entry guard, weak base rejection & gauge_cexp lowering *)
+  let gs1, warn1 = api_gauges_enter_loop_checked loop api_gauges_ext_empty in
+  check "enter_loop_checked fresh" (not warn1 && gs1 <> GSTop);
+  let gs2, warn2 = api_gauges_enter_loop_checked loop gs1 in
+  check "enter_loop_checked non-natural re-entry -> GSTop" (warn2 && gs2 = GSTop);
+  check "leave_loop_checked outside -> GSTop"
+    (api_gauges_leave_loop_checked loop api_gauges_ext_empty = GSTop);
+  check "gv_make_checked rejects weak base"
+    (api_gauges_gv_make_checked true (z 2) (inject_singleton (z 0)) = None);
+  let ce_narrow = GCCast (api_typ_int (z 8) true, None, GCVar (api_typ_ptr, None, x)) in
+  check "gauge_cexp #18 narrow cast refused" (api_gauges_translate_cexp cfg pst ce_narrow = None);
 
   print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
   print_endline "OCaml GAUGES_CORE interface + smoke checks passed."

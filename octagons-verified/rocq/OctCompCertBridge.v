@@ -27,7 +27,7 @@ From IvalVerified Require Import IvalSpec IvalLattice IvalArith IvalCompCertBrid
 From FvalVerified Require Import
   FvalFloat FvalSpec FvalLattice FvalArith FvalBackward FvalApi FvalCompCertBridge.
 From OctagonsVerified Require Import
-  OctTypes OctDiamond OctLattice OctTransfer OctApi.
+  OctTypes OctDiamond OctLattice OctTransfer OctCexp OctApi.
 
 Open Scope Z_scope.
 
@@ -1152,4 +1152,79 @@ Proof.
   change (emax_of Double) with emax64 in Ht, Hf.
   destruct (FvalBackward.forward_comp prec64 emax64 (FvalCompCertBridge.cc_to_rel c) fvx fvy);
     simpl; split; try discriminate; intro; [apply Ht | apply Hf]; reflexivity.
+Qed.
+
+(** ========================================================================= *)
+(** Part 6: CompCert 3.18 [Int]/[Int64] bridge for [OctCexp] overflow guards  *)
+(** (ZERO axioms — [Closed under the global context]).                        *)
+(** ========================================================================= *)
+
+Theorem compcert_int32_signed_may_overflow_no_wrap : forall is_cast ovf dc v z,
+  oct_may_overflow is_cast (OTInt Int.min_signed Int.max_signed ovf dc) v = false ->
+  ov_int_contains v z ->
+  oct_ctyp_no_wrap is_cast (OTInt Int.min_signed Int.max_signed ovf dc) z ->
+  Int.signed (Int.repr z) = z.
+Proof.
+  intros is_cast ovf dc v z Hno Hv Hnw.
+  apply Int.signed_repr.
+  eapply oct_may_overflow_sound; [| exact Hno | exact Hv | exact Hnw].
+  unfold Int.min_signed, Int.max_signed, Int.half_modulus, Int.modulus; simpl; lia.
+Qed.
+
+Theorem compcert_int32_unsigned_may_overflow_no_wrap : forall is_cast ovf dc v z,
+  oct_may_overflow is_cast (OTInt 0 Int.max_unsigned ovf dc) v = false ->
+  ov_int_contains v z ->
+  oct_ctyp_no_wrap is_cast (OTInt 0 Int.max_unsigned ovf dc) z ->
+  Int.unsigned (Int.repr z) = z.
+Proof.
+  intros is_cast ovf dc v z Hno Hv Hnw.
+  apply Int.unsigned_repr.
+  eapply oct_may_overflow_sound; [| exact Hno | exact Hv | exact Hnw].
+  unfold Int.max_unsigned, Int.modulus; simpl; lia.
+Qed.
+
+Theorem compcert_int64_signed_may_overflow_no_wrap : forall is_cast ovf dc v z,
+  oct_may_overflow is_cast (OTInt Int64.min_signed Int64.max_signed ovf dc) v = false ->
+  ov_int_contains v z ->
+  oct_ctyp_no_wrap is_cast (OTInt Int64.min_signed Int64.max_signed ovf dc) z ->
+  Int64.signed (Int64.repr z) = z.
+Proof.
+  intros is_cast ovf dc v z Hno Hv Hnw.
+  apply Int64.signed_repr.
+  eapply oct_may_overflow_sound; [| exact Hno | exact Hv | exact Hnw].
+  unfold Int64.min_signed, Int64.max_signed, Int64.half_modulus, Int64.modulus; simpl; lia.
+Qed.
+
+Theorem compcert_int32_add_cexp_rewrite_sound :
+  forall (e : var_id -> Z) (x y : var_id) (ix iy : Int.int) ovx ovy ovf dc,
+  e x = Int.signed ix ->
+  e y = Int.signed iy ->
+  ov_int_contains ovx (Int.signed ix) ->
+  ov_int_contains ovy (Int.signed iy) ->
+  let ty := OTInt Int.min_signed Int.max_signed ovf dc in
+  let ce := OBinop OBPlusA
+              (OLval x (ov_singleton_int 0) (Some ovx) ty)
+              (OLval y (ov_singleton_int 0) (Some ovy) ty)
+              None ty in
+  oct_ctyp_no_wrap false ty (Int.signed ix + Int.signed iy) ->
+  forall l, In l (api_oct_rewrite_exp ce) ->
+    oct_lin_holds e (Int.signed (Int.add ix iy)) l.
+Proof.
+  intros e x y ix iy ovx ovy ovf dc Hx Hy Hvx Hvy ty ce Hnw l Hin.
+  assert (Hsum_range : Int.min_signed <= Int.signed ix + Int.signed iy <= Int.max_signed).
+  { unfold api_oct_rewrite_exp, ce, oct_rewrite_exp, oct_binop_arith_op, oct_binop_guard,
+           oct_ctyp_is_ptr, oct_cexp_val, ov_apply in Hin.
+    destruct (oct_may_overflow false ty (ov_add ovx ovy)) eqn:Eovf; [contradiction |].
+    eapply oct_may_overflow_sound; [| exact Eovf | apply ov_int_contains_add; eassumption | exact Hnw].
+    unfold Int.min_signed, Int.max_signed, Int.half_modulus, Int.modulus; simpl; lia. }
+  rewrite Int.add_signed, Int.signed_repr by exact Hsum_range.
+  apply (api_oct_rewrite_exp_sound e ce (Int.signed ix + Int.signed iy)); [| exact Hin].
+  eapply EBinopArithInt with (op := OpAdd); try reflexivity; try exact Hnw; try exact I.
+  - left; split; reflexivity.
+  - rewrite <- Hx. replace (e x) with (e x + 0) by lia.
+    apply ELvalInt; [apply ov_int_contains_singleton |].
+    replace (e x + 0) with (Int.signed ix) by lia. exact Hvx.
+  - rewrite <- Hy. replace (e y) with (e y + 0) by lia.
+    apply ELvalInt; [apply ov_int_contains_singleton |].
+    replace (e y + 0) with (Int.signed iy) by lia. exact Hvy.
 Qed.

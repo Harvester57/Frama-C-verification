@@ -1,6 +1,6 @@
 From Stdlib Require Import ZArith Bool List.
 From IvalVerified Require Import IvalSpec.
-From OctagonsVerified Require Import OctTypes OctDiamond OctLattice OctTransfer.
+From OctagonsVerified Require Import OctTypes OctDiamond OctLattice OctTransfer OctCexp.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -210,6 +210,101 @@ Definition api_oct_assign_int_checked (saturate : bool) (bits : Z) (signed : boo
   OctTransfer.oct_assign_int_checked saturate bits signed x y neg_y c st.
 
 (** ========================================================================= *)
+(** 4b. Verified C-expression rewriting, #9/#10/#32 guards & extended state   *)
+(** ========================================================================= *)
+
+Definition api_ov_scale_int (k : Z) (v : oct_val) : oct_val :=
+  OctCexp.ov_scale_int k v.
+
+Definition api_omz_bottom : oct_mzone :=
+  OctCexp.omz_bottom.
+
+Definition api_omz_top : oct_mzone :=
+  OctCexp.omz_top.
+
+Definition api_omz_join (z1 z2 : oct_mzone) : oct_mzone :=
+  OctCexp.omz_join z1 z2.
+
+Definition api_omz_narrow (z1 z2 : oct_mzone) : oct_mzone :=
+  OctCexp.omz_narrow z1 z2.
+
+Definition api_omz_intersects (z1 z2 : oct_mzone) : bool :=
+  OctCexp.omz_intersects z1 z2.
+
+Definition api_omz_is_included (z1 z2 : oct_mzone) : bool :=
+  OctCexp.omz_is_included z1 z2.
+
+Definition api_oct_ext_top : oct_ext_state :=
+  OctCexp.oct_ext_top.
+
+Definition api_oct_ext_empty : oct_ext_state :=
+  OctCexp.oct_ext_empty.
+
+Definition api_oct_ext_is_included (s1 s2 : oct_ext_state) : bool :=
+  OctCexp.oct_ext_is_included s1 s2.
+
+Definition api_oct_ext_join (infer_itvs : bool) (s1 s2 : oct_ext_state) : oct_ext_state :=
+  OctCexp.oct_ext_join infer_itvs s1 s2.
+
+Definition api_oct_ext_widen (infer_itvs : bool) (hints : list Z) (s1 s2 : oct_ext_state)
+  : oct_ext_state :=
+  OctCexp.oct_ext_widen infer_itvs hints s1 s2.
+
+Definition api_oct_ext_narrow (s1 s2 : oct_ext_state) : oct_result oct_ext_state :=
+  OctCexp.oct_ext_narrow s1 s2.
+
+Definition api_oct_ext_remove_var (v : var_id) (s : oct_ext_state) : oct_ext_state :=
+  OctCexp.oct_ext_remove_var v s.
+
+Definition api_oct_ext_register_var (d : oct_vdep) (s : oct_ext_state) : oct_ext_state :=
+  OctCexp.oct_ext_register_var d s.
+
+Definition api_oct_ext_set_interval (infer_itvs : bool) (d : oct_vdep) (ov : oct_val)
+  (s : oct_ext_state) : oct_ext_state :=
+  OctCexp.oct_ext_set_interval infer_itvs d ov s.
+
+Definition api_oct_ext_add_rel (saturate infer_itvs : bool)
+  (dx dy : option oct_vdep) (x y : var_id) (op : operation) (v : oct_val)
+  (s : oct_ext_state) : oct_result oct_ext_state :=
+  OctCexp.oct_ext_add_rel saturate infer_itvs dx dy x y op v s.
+
+Definition api_oct_ext_kill_mzone (z : oct_mzone) (s : oct_ext_state) : oct_ext_state :=
+  OctCexp.oct_ext_kill_mzone z s.
+
+Definition api_oct_ext_kill_varinfos (base_ids : list zone_id) (z : oct_mzone)
+  (s : oct_ext_state) : oct_ext_state :=
+  OctCexp.oct_ext_kill_varinfos base_ids z s.
+
+Definition api_oct_rewrite_exp (ce : oct_cexp) : list oct_lin :=
+  OctCexp.oct_rewrite_exp ce.
+
+Definition api_oct_rewrite_binop (op : operation) (e1 e2 : oct_cexp) : list oct_rewritten :=
+  OctCexp.oct_rewrite_binop op e1 e2.
+
+Definition api_oct_make_octagons (ce : oct_cexp) (ov : oct_val) : list oct_constraint :=
+  OctCexp.oct_make_octagons ce ov.
+
+Definition api_oct_eval_cexp (st : oct_state) (ce : oct_cexp) : option (oct_result oct_val) :=
+  OctCexp.oct_eval_cexp st ce.
+
+Definition api_oct_assign_cexp
+  (saturate infer_itvs : bool)
+  (lhs_var : var_id)
+  (lhs_data lhs_indirect : oct_mzone)
+  (lhs_val : option oct_val)
+  (lhs_cexp rhs_cexp : oct_cexp)
+  (rhs_var_deps : list oct_vdep)
+  (s : oct_ext_state) : oct_result oct_ext_state :=
+  OctCexp.oct_assign_cexp saturate infer_itvs lhs_var lhs_data lhs_indirect
+    lhs_val lhs_cexp rhs_cexp rhs_var_deps s.
+
+Definition api_oct_finalize_recursive
+  (intraprocedural : bool)
+  (subst : list (oct_mzone * oct_mzone))
+  (pre post : oct_ext_state) : oct_ext_state :=
+  OctCexp.oct_finalize_recursive intraprocedural subst pre post.
+
+(** ========================================================================= *)
 (** 5. Top-level API discrete soundness re-export theorems (ZERO axioms)      *)
 (** ========================================================================= *)
 
@@ -285,3 +380,46 @@ Theorem api_oct_assign_int_checked_sound_discrete : forall saturate bits signed 
     api_oct_assign_int_checked saturate bits signed x y neg_y c st = OVal st' /\
     gamma_oct_int st' (env_update_Z e x v_c99).
 Proof. exact oct_assign_int_checked_sound_discrete. Qed.
+
+Theorem api_oct_rewrite_exp_sound : forall e ce z,
+  oct_cexp_eval_int e ce z ->
+  forall l, In l (api_oct_rewrite_exp ce) -> oct_lin_holds e z l.
+Proof. exact oct_rewrite_exp_sound. Qed.
+
+Theorem api_oct_make_octagons_sound : forall e ce z ov,
+  oct_cexp_eval_int e ce z ->
+  ov_int_contains ov z ->
+  forall c, In c (api_oct_make_octagons ce ov) ->
+    c.(oc_x) < c.(oc_y) /\
+    ov_int_contains c.(oc_val)
+      (match c.(oc_op) with
+       | OpAdd => e c.(oc_x) + e c.(oc_y)
+       | OpSub => e c.(oc_x) - e c.(oc_y)
+       end).
+Proof. exact oct_make_octagons_sound. Qed.
+
+Theorem api_oct_eval_cexp_sound : forall st e ce z res,
+  wf_oct st -> int_only_oct st -> gamma_oct_int st e ->
+  oct_cexp_eval_int e ce z ->
+  api_oct_eval_cexp st ce = Some res ->
+  exists ov, res = OVal ov /\ ov_int_contains ov z.
+Proof. exact oct_eval_cexp_sound. Qed.
+
+Theorem api_oct_assign_cexp_self_indirect_sound :
+  forall saturate infer_itvs lhs_var lhs_data lhs_indirect lhs_val lhs_cexp rhs_cexp rhs_deps s e new_v,
+  wf_oct s.(oes_core) ->
+  gamma_oct_int s.(oes_core) e ->
+  omz_intersects lhs_data lhs_indirect = true ->
+  exists s',
+    api_oct_assign_cexp saturate infer_itvs lhs_var lhs_data lhs_indirect lhs_val lhs_cexp rhs_cexp rhs_deps s = OVal s' /\
+    wf_oct s'.(oes_core) /\
+    gamma_oct_int s'.(oes_core) (env_update_Z e lhs_var new_v) /\
+    itv_find lhs_var s'.(oes_core) = None /\
+    (forall p, (vp_fst p = lhs_var \/ vp_snd p = lhs_var) -> oct_find p s'.(oes_core) = None).
+Proof. exact oct_assign_cexp_self_indirect_guard_sound. Qed.
+
+Theorem api_oct_finalize_recursive_sound : forall subst pre post e,
+  wf_oct pre.(oes_core) ->
+  gamma_oct_int pre.(oes_core) e ->
+  gamma_oct_int (api_oct_finalize_recursive true subst pre post).(oes_core) e.
+Proof. exact oct_finalize_recursive_intra_sound. Qed.

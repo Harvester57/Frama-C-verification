@@ -1,31 +1,28 @@
 # Adapter Notes: `verified-gauges` (`Gauges_core`)
 
-This file audits the unverified OCaml adapter [`./verified_gauges.ml`](./verified_gauges.ml) connecting Frama-C Eva to the Rocq-verified core [`../../../gauges-verified/rocq/extracted/gauges_core_rocq.ml`](../../../gauges-verified/rocq/extracted/gauges_core_rocq.ml) (see [`../../../gauges-verified/README.md`](../../../gauges-verified/README.md) and [`../../../gauges-verified/TCB_AUDIT.md`](../../../gauges-verified/TCB_AUDIT.md)).
+This file audits the thin, unverified OCaml adapter [`./verified_gauges.ml`](./verified_gauges.ml) (`274` lines, shrunk from `592` lines) connecting Frama-C Eva to the Rocq-verified core [`../../../gauges-verified/rocq/extracted/gauges_core_rocq.ml`](../../../gauges-verified/rocq/extracted/gauges_core_rocq.ml) (see [`../../../gauges-verified/README.md`](../../../gauges-verified/README.md) and [`../../../gauges-verified/TCB_AUDIT.md`](../../../gauges-verified/TCB_AUDIT.md)) and the shared marshaling bridge [`../common/dropin_bridge.ml`](../common/dropin_bridge.ml).
 
 ## (a) Boundary Table (Core vs. Adapter Glue)
 
 | Responsibility | Computed by | Notes |
 | :--- | :--- | :--- |
-| Value lattice (`is_included`, `join`, `widen`, `narrow`), loop lifecycle (`enter_loop`, `inc`, `leave_loop`) | `Gauges_core` (`api_is_included`, `api_join`, `api_widen`, `api_narrow`, `api_enter_loop`, `api_inc`, `api_leave_loop`) | Absorbing `GTop` wrapper absorbs `None` fallbacks (mismatched loop stacks / empty loop stack) instead of native `assert false` / `MessyJoin` |
-| Expression translation, overflow/cast guards (`fits_in_type`), assignment transfer, variable evaluation, backward loop-counter reduction, call argument binding, base invalidation | `Gauges_core` (`api_assign`, `api_eval_var`, `api_assume`, `api_start_call`, `api_kill_bases`, `api_top`) | Never calls any of the six unverified `*_upstream` variants |
-| Base-id interning (`bid` / `base_of_bid`) | Adapter (`Base.Hashtbl` bijection) | Maps `Base.null` to `0` (`base_null0`) and every other base to a unique positive integer (`>= 1`), avoiding `Base.id` collisions across `Var`/`CLogic_Var`/`Absolute` |
-| `Ival.t` / `Cvalue.V.t` conversions | Adapter (`itv_of_ival`, `gval_of_v`, `v_of_gval`) | Normalizes Frama-C singleton `modu = 0` to `rem = 0, modu = 1`; rejects floats (except zero) and `Base.Variable _` (weak/malloc) bases |
-| Tracked-variable & exact-location predicates (`tracked_variable`, `loc_to_base`) | Adapter (mirrors native `IntraproceduralNonReferenced` mode) | Non-global, non-address-taken, non-volatile integral or pointer variables at offset `0` with full size and matching C type |
-| AST to `gexp` lowering (`gexp_of_exp`) | Adapter | Preserves `gexp_wf` (`GENeg` carries `e1.typ`; `GPlusPI`/`GMinusPI` pass `Cil.bytesSizeOf` or fall back to `GELeaf`) |
-| `update` / `assume` / `assign` valuation fold | Adapter | Folds `valuation.Abstract_domain.fold` over `Created`/`Reduced` initialized non-escaping `Lval` entries and delegates each reduction to `C.api_assume` |
-| `Datatype` canonicalization (`canon_gstate`, `cmp_state`, `hash_state`) | Adapter | First-binding-wins deduplication sorted by `Z.compare` (retaining explicit `gb_zero` entries); explicit structural comparison and hashing with zero polymorphic `Stdlib.compare`/`Hashtbl.hash` |
-| Non-natural loop re-entry guard (`enter_loop`) | Adapter | Detects duplicate `stmt.sid` in `gs_loops` and falls back soundly to `GTop`, preserving `GaugesLattice`'s `NoDup` precondition |
-| Mem_exec hooks (`relate`, `overwrite`, `filter`/`reuse`/`project`) | Adapter (`Domain_builder.Complete` defaults + `relate = empty`, `overwrite = kill_base_list`) | Sound in `IntraproceduralNonReferenced` mode because `start_call` starts from `api_start_call` (arguments only) and `finalize_call` restores `pre` |
-| Optional physical-equality fast path (`DROPIN_FAST_PATH=1`) | Adapter (`is_included`, `join`) | Guarded strictly by `fast_path`; zero other `==`, zero `Obj.magic`, zero `assert false` |
+| Absorbing-top extended state (`gstate_ext = GSTop \| GSVal`), canonicalization (`canon_gstate`: first-binding-wins deduplication sorted by key while preserving explicit `gb_zero`), checked lattice (`is_included`, `join`, `widen`, `narrow`) | `Gauges_core` (`api_gauges_ext_{top,empty}`, `api_gauges_canon_state`, `api_gauges_{is_included,join,widen,narrow}_checked`, `GaugesCexp.v`) | Domain state is directly `C.gstate_ext`; `GSTop` absorbs mismatched loop stacks soundly instead of native `assert false` / `MessyJoin` |
+| Checked loop-stack nesting & non-natural duplicate loop re-entry guard (`enter_loop`, `inc`, `leave_loop`) | `Gauges_core` (`api_gauges_enter_loop_checked`, `api_gauges_inc_checked`, `api_gauges_leave_loop_checked`, `GaugesCexp.v`) | `api_gauges_enter_loop_checked` detects duplicate `loop_id`, falls back soundly to `GSTop` preserving `NoDup`, and returns a `bool` flag for the adapter's `Self.warning ~once:true` |
+| `Base.Variable _` (weak/malloc) rejection | `Gauges_core` (`api_gauges_gv_make_checked`, `GaugesCexp.v`) | Rejects variable-validity bases inside Rocq |
+| C-expression lowering (`gauge_cexp -> gexp` preserving `gexp_wf` on `GCNeg` and `GCPlusPI`/`GCMinusPI`), `fits_in_type` overflow/pointer-narrowing guards (`#18`, `#19`), assignment, variable evaluation, backward loop-counter reduction, call argument binding, base invalidation | `Gauges_core` (`api_gauges_translate_cexp`, `api_gauges_assign_cexp`, `api_gauges_{eval_var,assume,start_call,kill_bases}_checked`, `api_gauges_top_preserve_loops`) | Never calls any of the six unverified `*_upstream` variants |
+| Bijective base-id interning (`Base.null -> 0`, others `>= 1`), `Ival.t` <-> `int_bounds` (with pure-float guard & singleton `modu = 0` normalization), `ptr_elem_bytes`, structural comparison/hashing | Shared [`../common/dropin_bridge.ml`](../common/dropin_bridge.ml) | Audited once and tested on 1,175 live Frama-C 35.0~~dev cases in [`../test_dropin_bridge.ml`](../test_dropin_bridge.ml) |
+| Tracked-variable & exact-location predicates (`IntraproceduralNonReferenced`), thin `Eva_ast.exp -> C.gauge_cexp` projection, valuation fold, Mem_exec hooks, Eva registration | Adapter (`./verified_gauges.ml`) | Thin projection and Eva boilerplate only; zero `Obj.magic`, zero `assert false`, `==` guarded strictly by `fast_path` |
 
 ## (b) Live Defects Eliminated
 
-1. **`bug_gauges_pointer_narrow_cast`** (soundness, `gauges_domain.ml:1031-1051`): `Gauges_core`'s `api_assign` / `fits_in_type` drops a pointer gauge when cast to a narrower integer type instead of keeping the pointer gauge across narrowing casts.
-2. **`bug_gauges_absolute_pointer_wrap`** (soundness w.r.t. Eva's wrapping absolute-address semantics under `-warn-unsigned-overflow`, outside ISO C; `gauges_domain.ml:1035-1039`): `Gauges_core` does not skip range checks for `GTPtr` under `-warn-unsigned-overflow`, preventing unsound bottom/dead-code collapse on wrapping absolute pointer arithmetic.
+Replayed against Frama-C 35.0~~dev (`5/5` cases pass, `0` control regressions, `0` crashes):
+
+1. **[#18](https://github.com/Harvester57/Frama-C-verification/issues/18) (`bug_gauges_pointer_narrow_cast`, soundness, `gauges_domain.ml:1031-1051`):** `api_gauges_assign_cexp` / `fits_in_type` drops a pointer gauge when cast to a narrower integer type.
+2. **[#19](https://github.com/Harvester57/Frama-C-verification/issues/19) (`bug_gauges_absolute_pointer_wrap`, soundness w.r.t. Eva's wrapping absolute-address semantics under `-warn-unsigned-overflow`, outside ISO C; `gauges_domain.ml:1035-1039`):** `Gauges_core` does not skip range checks for `GTPtr` under `-warn-unsigned-overflow`, preventing unsound bottom/dead-code collapse on wrapping absolute pointer arithmetic.
 
 ## (c) Documented Sound Precision Losses
 
-- **Mismatched loop stacks on `join`/`widen`:** `api_join`/`api_widen` return `None`, which the adapter maps to absorbing `GTop` (sound; native raises `MessyJoin` or drops to `empty`).
-- **Variable-validity (`Base.Variable _`) bases:** rejected in `gval_of_v`, matching native `sanitize_v`.
-- **Non-natural duplicate loop entry:** falls back to `GTop` to preserve `NoDup (map fst gs_loops)`.
+- **Mismatched loop stacks on `join`/`widen`:** `api_gauges_join_checked`/`api_gauges_widen_checked` return absorbing `GSTop` (sound; native raises `MessyJoin` or drops to `empty`).
+- **Variable-validity (`Base.Variable _`) bases:** rejected by `api_gauges_gv_make_checked`, matching native `sanitize_v`.
+- **Non-natural duplicate loop entry:** `api_gauges_enter_loop_checked` falls back to `GSTop` to preserve `NoDup (map fst gs_loops)`.
 - **Call mode:** only the shipped `IntraproceduralNonReferenced` mode is implemented (non-global, non-address-taken scalars).

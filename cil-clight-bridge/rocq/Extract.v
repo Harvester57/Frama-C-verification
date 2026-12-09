@@ -1,0 +1,206 @@
+From Stdlib Require Extraction.
+From Stdlib Require Import ExtrOcamlBasic.
+From Stdlib Require Import ZArith.
+From Corelib Require BinNums.PosDef BinNums.NatDef BinNums.IntDef.
+From CilClightBridge Require
+  CilBridgeTypes MachdepLockstep CilClightValidator ClightEmbedding
+  ValidatorSoundness CertifiedEvaChecker NegativeWitnesses CilClightBridgeApi.
+
+(** ========================================================================= *)
+(** Axiom audit: every top-level Theorem of CilClightBridge_core (63 theorems).
+    CilBridgeTypes (9), MachdepLockstep (10), CilClightValidator (7),
+    ClightEmbedding (2), ValidatorSoundness (10), CertifiedEvaChecker (6),
+    NegativeWitnesses (16), CilClightBridgeApi (3). *)
+(** ========================================================================= *)
+
+(* CilBridgeTypes (9 theorems) *)
+Print Assumptions CilBridgeTypes.bsignedness_eqb_eq.
+Print Assumptions CilBridgeTypes.bintsize_eqb_eq.
+Print Assumptions CilBridgeTypes.bfloatsize_eqb_eq.
+Print Assumptions CilBridgeTypes.bunop_eqb_eq.
+Print Assumptions CilBridgeTypes.bbinop_eqb_eq.
+Print Assumptions CilBridgeTypes.init_datum_eqb_eq.
+Print Assumptions CilBridgeTypes.init_list_eqb_eq.
+Print Assumptions CilBridgeTypes.btype_eqb_eq.
+Print Assumptions CilBridgeTypes.btype_list_eqb_eq.
+
+(* MachdepLockstep (10 theorems) *)
+Print Assumptions MachdepLockstep.check_machdep_x86_64_ok.
+Print Assumptions MachdepLockstep.check_machdep_char_signed_agree.
+Print Assumptions MachdepLockstep.check_machdep_ikind_signedness_agree.
+Print Assumptions MachdepLockstep.check_composite_env_sizeof_agree.
+Print Assumptions MachdepLockstep.check_composite_env_alignof_agree.
+Print Assumptions MachdepLockstep.check_composite_env_field_offset_agree.
+Print Assumptions MachdepLockstep.check_machdep_rejects_unsigned_char.
+Print Assumptions MachdepLockstep.check_machdep_rejects_32bit.
+Print Assumptions MachdepLockstep.check_composite_rejects_packed.
+Print Assumptions MachdepLockstep.check_composite_rejects_bitfield.
+
+(* CilClightValidator (7 theorems) *)
+Print Assumptions CilClightValidator.validate_type_eq.
+Print Assumptions CilClightValidator.validate_cast_type_eq.
+Print Assumptions CilClightValidator.validate_type_refl.
+Print Assumptions CilClightValidator.validate_expr_typeof.
+Print Assumptions CilClightValidator.tm_match_spec.
+Print Assumptions CilClightValidator.validate_global_eq.
+Print Assumptions CilClightValidator.validate_var_list_eq.
+
+(* ClightEmbedding (2 theorems) *)
+Print Assumptions ClightEmbedding.to_clight_expr_typeof.
+Print Assumptions ClightEmbedding.cil_to_clight_expr_typeof.
+
+(* ValidatorSoundness (10 theorems) *)
+Print Assumptions ValidatorSoundness.validate_expr_eval_sound.
+Print Assumptions ValidatorSoundness.validate_lval_eval_sound.
+Print Assumptions ValidatorSoundness.validate_simpl_expr_assign_sound.
+Print Assumptions ValidatorSoundness.validate_simpl_expr_return_sound.
+Print Assumptions ValidatorSoundness.validate_stmt_core_sound.
+Print Assumptions ValidatorSoundness.validate_function_body_sound.
+Print Assumptions ValidatorSoundness.c99_binop_i32s_defined.
+Print Assumptions ValidatorSoundness.c99_binop_i32u_defined.
+Print Assumptions ValidatorSoundness.c99_expr_ub_free_sound.
+Print Assumptions ValidatorSoundness.full_stack_ub_freedom_handoff.
+
+(* CertifiedEvaChecker (6 theorems) *)
+Print Assumptions CertifiedEvaChecker.av_le_sound.
+Print Assumptions CertifiedEvaChecker.ae_le_sound.
+Print Assumptions CertifiedEvaChecker.abs_eval_expr_sound.
+Print Assumptions CertifiedEvaChecker.abs_set_step_sound.
+Print Assumptions CertifiedEvaChecker.check_cfg_fixpoint_inductive.
+Print Assumptions CertifiedEvaChecker.check_cfg_fixpoint_no_bounds_alarm.
+
+(* NegativeWitnesses (16 theorems) *)
+Print Assumptions NegativeWitnesses.refute_naive_machdep_char_signedness.
+Print Assumptions NegativeWitnesses.validator_rejects_machdep_char_signedness.
+Print Assumptions NegativeWitnesses.refute_naive_implicit_promotion_ternary.
+Print Assumptions NegativeWitnesses.validator_rejects_implicit_promotion_ternary.
+Print Assumptions NegativeWitnesses.refute_naive_signed_unsigned_div_shr.
+Print Assumptions NegativeWitnesses.validator_rejects_signed_unsigned_div_shr.
+Print Assumptions NegativeWitnesses.refute_naive_packed_struct_bitfield.
+Print Assumptions NegativeWitnesses.validator_rejects_packed_struct_bitfield.
+Print Assumptions NegativeWitnesses.refute_naive_volatile_qualifier_drop.
+Print Assumptions NegativeWitnesses.validator_rejects_volatile_qualifier_drop.
+Print Assumptions NegativeWitnesses.refute_naive_eval_order_side_effect.
+Print Assumptions NegativeWitnesses.validator_rejects_eval_order_side_effect.
+Print Assumptions NegativeWitnesses.refute_naive_float_signed_zero_rounding.
+Print Assumptions NegativeWitnesses.validator_rejects_float_signed_zero_rounding.
+Print Assumptions NegativeWitnesses.refute_naive_inline_asm_gnu_ext_goto.
+Print Assumptions NegativeWitnesses.validator_rejects_inline_asm_gnu_ext_goto.
+
+(* CilClightBridgeApi (3 theorems) *)
+Print Assumptions CilClightBridgeApi.api_check_machdep_x86_64.
+Print Assumptions CilClightBridgeApi.api_validate_type_sound.
+Print Assumptions CilClightBridgeApi.api_validate_program_checks_machdep.
+
+(** ========================================================================= *)
+(** OCaml 5.5 extraction (Zarith_shim only; zero Obj.magic / assert false)    *)
+(** ========================================================================= *)
+
+Extraction Language OCaml.
+Set Extraction Optimize.
+Set Extraction Conservative Types.
+
+Extract Inductive positive => "Zarith_shim.z"
+  [ "Zarith_shim.z_2p1"
+    "Zarith_shim.z_2p"
+    "Zarith_shim.z_one" ]
+  "Zarith_shim.z_pos_case".
+
+Extract Inductive Z => "Zarith_shim.z"
+  [ "Zarith_shim.z_zero" "" "Zarith_shim.z_opp" ]
+  "Zarith_shim.z_case".
+
+Extract Inductive N => "Zarith_shim.z"
+  [ "Zarith_shim.z_zero" "" ]
+  "Zarith_shim.z_n_case".
+
+Extract Inductive nat => "int"
+  [ "0" "Stdlib.succ" ]
+  "(fun fO fS n -> if n = 0 then fO () else fS (n - 1))".
+
+Extract Inductive comparison => "int"
+  [ "0" "(-1)" "1" ]
+  "(fun fEq fLt fGt c -> if c = 0 then fEq () else if c < 0 then fLt () else fGt ())".
+
+Extract Inlined Constant Z.add => "Zarith_shim.z_add".
+Extract Inlined Constant Z.sub => "Zarith_shim.z_sub".
+Extract Inlined Constant Z.mul => "Zarith_shim.z_mul".
+Extract Inlined Constant Z.opp => "Zarith_shim.z_opp".
+Extract Inlined Constant Z.abs => "Zarith_shim.z_abs".
+Extract Inlined Constant Z.succ => "Zarith_shim.z_succ".
+Extract Inlined Constant Z.pred => "Zarith_shim.z_pred".
+Extract Inlined Constant Z.min => "Zarith_shim.z_min".
+Extract Inlined Constant Z.max => "Zarith_shim.z_max".
+Extract Inlined Constant Z.eqb => "Zarith_shim.z_eqb".
+Extract Inlined Constant Z.leb => "Zarith_shim.z_leb".
+Extract Inlined Constant Z.ltb => "Zarith_shim.z_ltb".
+Extract Inlined Constant Z.geb => "Zarith_shim.z_geb".
+Extract Inlined Constant Z.gtb => "Zarith_shim.z_gtb".
+Extract Inlined Constant Z.compare => "Zarith_shim.z_compare".
+Extract Inlined Constant Z.div => "Zarith_shim.z_fdiv".
+Extract Inlined Constant Z.modulo => "Zarith_shim.z_fmod".
+Extract Inlined Constant Z.div_eucl => "Zarith_shim.z_fdiv_rem".
+Extract Inlined Constant Z.pos_div_eucl => "Zarith_shim.z_fdiv_rem".
+Extract Inlined Constant Z.quot => "Zarith_shim.z_quot".
+Extract Inlined Constant Z.rem => "Zarith_shim.z_rem".
+Extract Inlined Constant Z.quotrem => "Zarith_shim.z_quot_rem".
+Extract Inlined Constant Z.gcd => "Zarith_shim.z_gcd".
+Extract Inlined Constant Z.lcm => "Zarith_shim.z_lcm".
+Extract Inlined Constant Z.pow => "Zarith_shim.z_pow".
+Extract Inlined Constant Z.pow_pos => "Zarith_shim.z_pow".
+Extract Inlined Constant Z.land => "Zarith_shim.z_land".
+Extract Inlined Constant Z.lor => "Zarith_shim.z_lor".
+Extract Inlined Constant Z.lxor => "Zarith_shim.z_lxor".
+Extract Inlined Constant Z.lnot => "Zarith_shim.z_lnot".
+Extract Inlined Constant Z.log2 => "Zarith_shim.z_log2".
+Extract Inlined Constant Z.shiftr => "Zarith_shim.z_shiftr".
+Extract Inlined Constant Z.shiftl => "Zarith_shim.z_shiftl".
+Extract Inlined Constant Z.double => "Zarith_shim.z_double".
+Extract Inlined Constant Z.succ_double => "Zarith_shim.z_succ_double".
+Extract Inlined Constant Z.pred_double => "Zarith_shim.z_pred_double".
+Extract Inlined Constant Z.pos_sub => "Zarith_shim.z_sub".
+Extract Inlined Constant Z.div2 => "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)".
+Extract Inlined Constant Z.of_N => "(fun x -> x)".
+Extract Inlined Constant Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
+Extract Inlined Constant Z.to_N => "(fun x -> Zarith_shim.z_max Zarith_shim.z_zero x)".
+Extract Inlined Constant Z.abs_N => "Zarith_shim.z_abs".
+
+Extract Inlined Constant Corelib.BinNums.PosDef.Pos.add => "Zarith_shim.z_add".
+Extract Inlined Constant Corelib.BinNums.PosDef.Pos.succ => "Zarith_shim.z_succ".
+Extract Inlined Constant Corelib.BinNums.PosDef.Pos.mul => "Zarith_shim.z_mul".
+Extract Inlined Constant Corelib.BinNums.PosDef.Pos.eqb => "Zarith_shim.z_eqb".
+Extract Inlined Constant Corelib.BinNums.PosDef.Pos.leb => "Zarith_shim.z_leb".
+Extract Inlined Constant Corelib.BinNums.PosDef.Pos.compare => "Zarith_shim.z_compare".
+Extract Inlined Constant Corelib.BinNums.IntDef.Z.add => "Zarith_shim.z_add".
+Extract Inlined Constant Corelib.BinNums.IntDef.Z.opp => "Zarith_shim.z_opp".
+Extract Inlined Constant Corelib.BinNums.IntDef.Z.sub => "Zarith_shim.z_sub".
+Extract Inlined Constant Corelib.BinNums.IntDef.Z.mul => "Zarith_shim.z_mul".
+Extract Inlined Constant Corelib.BinNums.IntDef.Z.compare => "Zarith_shim.z_compare".
+Extract Inlined Constant Corelib.BinNums.IntDef.Z.leb => "Zarith_shim.z_leb".
+Extract Inlined Constant Corelib.BinNums.IntDef.Z.ltb => "Zarith_shim.z_ltb".
+Extract Inlined Constant Corelib.BinNums.IntDef.Z.eqb => "Zarith_shim.z_eqb".
+Extract Inlined Constant Corelib.BinNums.IntDef.Z.max => "Zarith_shim.z_max".
+Extract Inlined Constant Corelib.BinNums.IntDef.Z.min => "Zarith_shim.z_min".
+Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shiftl".
+Extract Inlined Constant Init.Nat.add => "(+)".
+
+(* CIL_CLIGHT_BRIDGE_CORE: 18 exported verified API operations. *)
+Extraction "cil_clight_bridge_core_rocq.ml"
+  CilClightBridgeApi.api_x86_64_cil_machdep
+  CilClightBridgeApi.api_x86_64_compcert_cfg
+  CilClightBridgeApi.api_error_code
+  CilClightBridgeApi.api_error_detail
+  CilClightBridgeApi.api_check_machdep
+  CilClightBridgeApi.api_check_composite_env
+  CilClightBridgeApi.api_cil_sizeof
+  CilClightBridgeApi.api_cil_alignof
+  CilClightBridgeApi.api_validate_type
+  CilClightBridgeApi.api_validate_lval
+  CilClightBridgeApi.api_validate_expr
+  CilClightBridgeApi.api_validate_stmt
+  CilClightBridgeApi.api_validate_global
+  CilClightBridgeApi.api_validate_function
+  CilClightBridgeApi.api_validate_program
+  CilClightBridgeApi.api_abs_eval_expr
+  CilClightBridgeApi.api_abs_expr_ub_free
+  CilClightBridgeApi.api_check_cfg_fixpoint.

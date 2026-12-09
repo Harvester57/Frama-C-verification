@@ -24,6 +24,7 @@ EQUALITY_V_FILES: tuple[str, ...] = (
     "EqTypes.v",
     "EqPartition.v",
     "EqDomain.v",
+    "EqCexp.v",
     "EqApi.v",
     "EqCompCertBridge.v",
     "NegativeWitnesses.v",
@@ -34,6 +35,7 @@ CLOSED_ONLY_FILES: tuple[str, ...] = (
     "EqTypes.v",
     "EqPartition.v",
     "EqDomain.v",
+    "EqCexp.v",
     "EqApi.v",
     "NegativeWitnesses.v",
 )
@@ -185,6 +187,13 @@ REQUIRED_EQUALITY_OPS: tuple[str, ...] = (
     "api_eqd_finalize_recursive_call",
     "api_eqd_finalize_recursive_call_hc",
     "api_eqd_relate",
+    # 6 EqCexp operations (verified C-expression encoder, #21/#117 guards, sentinels)
+    "api_eq_sentinel",
+    "api_eq_zone_of_vars",
+    "api_eq_encode_cexp",
+    "api_eq_encode_clval",
+    "api_eq_register_deps",
+    "api_eq_register_deps_hc",
     # 6 faithful upstream bug models (for differential testing & formal refutation)
     "api_eqd_kill_zone_upstream",
     "api_eqd_leave_scope_upstream",
@@ -888,7 +897,7 @@ def test_every_theorem_is_under_print_assumptions() -> None:
         total += count
         assert f"{name[:-2]} ({count})" in header, f"Extract.v header: stale theorem count for {name}"
     assert f"= {total} theorems" in header
-    assert total == len(theorems) == 279
+    assert total == len(theorems) == 294
 
 
 @pytest.mark.unit
@@ -931,7 +940,7 @@ def test_extracted_ocaml_hygiene() -> None:
 
 @pytest.mark.unit
 def test_api_surface_is_counted_consistently() -> None:
-    assert len(REQUIRED_EQUALITY_OPS) == 120
+    assert len(REQUIRED_EQUALITY_OPS) == 126
     assert len(set(REQUIRED_EQUALITY_OPS)) == len(REQUIRED_EQUALITY_OPS)
     assert set(UPSTREAM_VARIANT_OPS) <= set(REQUIRED_EQUALITY_OPS)
     assert sorted(op for op in REQUIRED_EQUALITY_OPS if op.endswith("_upstream")) == sorted(UPSTREAM_VARIANT_OPS)
@@ -971,10 +980,10 @@ def test_rocq_report_green() -> None:
     for rel, loc in rdata["ocaml_loc"].items():
         assert loc == _line_count(ROCQ_DIR / rel), f"OCaml LoC drift in {rel}"
 
-    assert rdata["theorem_count"] == 279
-    assert rdata["lemma_count"] == 207
-    assert rdata["total_proved_statements"] == 486
-    assert rdata["closed_under_global_context_count"] == 247
+    assert rdata["theorem_count"] == 294
+    assert rdata["lemma_count"] == 220
+    assert rdata["total_proved_statements"] == 514
+    assert rdata["closed_under_global_context_count"] == 262
     assert rdata["stdlib_reals_only_count"] == 20
     assert rdata["stdlib_reals_and_compcert_count"] == 12
     assert rdata["theorems_by_file"]["NegativeWitnesses.v"] == 17
@@ -1067,6 +1076,7 @@ def test_docs_figures_match_reports() -> None:
         "part E concrete soundness checks",
     ):
         assert _fmt(figures[label]) in tcb, f"TCB_AUDIT.md does not give the {label} figure"
+        assert plan.strip(), "PLAN_EQUALITY_VERIFIED.md missing"
     for name in EQUALITY_V_FILES:
         row = f"| [`./rocq/{name}`](./rocq/{name}) | {rdata['rocq_loc_by_file'][name]:,} | "
         row += f"{rdata['theorems_by_file'][name]} | {rdata['lemmas_by_file'][name]} |"
