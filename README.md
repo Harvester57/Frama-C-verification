@@ -21,6 +21,7 @@ Beyond standalone verified cores, [`./dropin-integration/`](./dropin-integration
 - **Track 2 — Source-level kernel replacement** ([`./dropin-integration/kernel_patch/`](./dropin-integration/kernel_patch/verified-kernel.patch)): A 13-file patch routes `Int_interval`, `Int_val`, `Ival`, `Fval` (`Float_interval`), `Cvalue.V_Or_Uninitialized`, `Offsetmap`, `Locations`, `Lmap`, `Lmap_bitwise`, and `Base` to `Ival_core`, `Fval_core`, `BuiltinsFloat_core`, `Cvalue_core`, `Offsetmap_core`, and `Model_core`. All `23/23` kernel probes pass (`0` unsound), `#4` and `#106` are fixed at the Eva level, and `668/671` upstream `plugins/eva/tests/{value,float,builtins}` are byte-identical (`+3` classified `#7` soundness fixes on `offsetmap.{0,1,2}`, `0` unexpected regressions).
 - **Non-Eva verified subsystem patch** ([`./dropin-integration/non_eva_patch/`](./dropin-integration/non_eva_patch/README.md)): A strictly disjoint 23-file patch linking `frama-c.verified_non_eva_cores` (`Rte_core`, `AcslTyping_core`, `Cil_core`, `CilTransform_core`, `WpQed_core`, `WpVc_core`, `WpRegionWhy3_core`) fixes **29/29** targeted RTE (`#192`–`#197`), ACSL (`#236`–`#240`, `#298`), CIL/CilTransform (`#199`–`#202`, `#210`, `#211`, `#243`–`#245`), and WP/Qed/Why3 (`#162`/`#164`, `#165`, `#221`, `#231`–`#233`, `#235`, `#282`) issues (`0` control regressions; `318/324` upstream RTE + WP tests byte-identical + `6` classified soundness fixes, `0` unexpected regressions).
 - **Eva engine hooks & Unified v3 full-stack build** ([`./dropin-integration/engine_patch/`](./dropin-integration/engine_patch/README.md), [`./dropin-integration/unified_patch/`](./dropin-integration/unified_patch/README.md)): An 8-file engine patch delegates Mem_exec logic-written base extension (`#34`) and tainted trace-partition merging (`#48`) to `Taint_core`. Composed read-only with Track 1, Track 2, and Non-Eva (`44` disjoint patched files, `0` library collisions, `47.6 s` single rebuild, `8` overlaid plugins), unified v3 eliminates **77 distinct live GitHub issues** (`34/34` live Eva + `14` kernel-probe-only + `29/29` Non-Eva), passes `107/107` simultaneous 8-domain cross-layer cases (`0` crashes, `0` interactions), `1,040/1,071` upstream Eva + RTE + WP tests byte-identical (`27` soundness fixes, `4` precision, `0` unexpected regressions, `0.91x` Eva suite time), and `0/768` C99 corpus soundness misses.
+- **Full-stack C99 verification & CompCert 3.18 compilation (`cil-clight-bridge` / `fc-certc`)** ([`./cil-clight-bridge/README.md`](./cil-clight-bridge/README.md), [`./cil-clight-bridge/TCB_AUDIT.md`](./cil-clight-bridge/TCB_AUDIT.md)): Connects Unified Drop-In v4 (`frama-c-verified`) directly to stock CompCert `3.18` (`ccomp`, zero forks) through the Rocq `9.2` extracted `CilClightBridge_core` translation validator (`18` exported ops, `111` proved statements: `63` Theorems + `48` Lemmas, `0` `Admitted`, `0` custom axioms, `8` adversarial divergence witnesses, plus the post-fixpoint `CertifiedEvaChecker` over `Clight`). Certifies `5/5` flagship C99 reference modules (ChaCha20, binary TLV parser, IEEE-754 flight PID controller, WP-verified ring buffer, WP-verified `memset`/`memmove`/`memcmp`/`strnlen`) with `0` unproved alarms, `30/30` validated functions (`5/30` TCB-reduced via `CertifiedEvaChecker`), `100%` bit-exact 4-way `gcc`/`clang` oracle parity, JSON + offline HTML Assurance Certificates, and `13/13` fail-closed adversarial rejections (`6` UB-gate including `#192` + `7` Bridge-gate with exact Rocq diagnostics; `0` binaries emitted).
 
 ---
 
@@ -153,12 +154,12 @@ Full per-stage axiom counts, CompCert bridge details, shim audits, and domain ca
 
 ### 1. Host Unit Tests & Linters
 
-Validates all checked-in proof/diff reports, Rocq/OCaml source hygiene, LF line endings, and Markdown relative links across all 47 stages plus `dropin-integration`:
+Validates all checked-in proof/diff reports, Rocq/OCaml source hygiene, LF line endings, and Markdown relative links across all 47 stages, `dropin-integration`, and `cil-clight-bridge`:
 
 ```powershell
 $env:PYTHONIOENCODING = "utf-8"
 python -m pytest -n auto
-$tests = (Resolve-Path "*-verified/tests","dropin-integration/tests").Path
+$tests = (Resolve-Path "*-verified/tests","dropin-integration/tests","cil-clight-bridge/tests").Path
 python -m ruff check $tests
 python -m ruff format --check $tests
 python -m mypy $tests
