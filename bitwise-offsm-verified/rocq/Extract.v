@@ -8,6 +8,9 @@
 From Stdlib Require Extraction ExtrOcamlBasic ExtrOcamlString.
 From Stdlib Require Import ZArith.
 
+From HptmapVerified Require HptTree.
+From HptmapVerified Require HptTreeOps.
+From HptmapVerified Require HptSet.
 From BitwiseOffsmVerified Require BitwiseTypes.
 From BitwiseOffsmVerified Require OffsmValue.
 From BitwiseOffsmVerified Require OffsmDomain.
@@ -69,24 +72,37 @@ Print Assumptions OffsmValue.ov_float32_bits_to_offsm_sound.
 Print Assumptions OffsmValue.ov_float64_bits_to_offsm_sound.
 Print Assumptions OffsmValue.ov_strengthen_v_sound_int.
 
-(* OffsmDomain.v (39 theorems) *)
+(* OffsmDomain.v (54 theorems) *)
 Print Assumptions OffsmDomain.bw_bottom_wf.
 Print Assumptions OffsmDomain.bw_top_wf.
 Print Assumptions OffsmDomain.bw_empty_wf.
 Print Assumptions OffsmDomain.bw_bottom_sound.
 Print Assumptions OffsmDomain.bw_top_sound.
 Print Assumptions OffsmDomain.bw_empty_sound.
+Print Assumptions OffsmDomain.bw_join_hc_wf.
+Print Assumptions OffsmDomain.bw_join_hc_sound_l.
+Print Assumptions OffsmDomain.bw_join_hc_sound_r.
 Print Assumptions OffsmDomain.bw_join_wf.
 Print Assumptions OffsmDomain.bw_join_sound_l.
 Print Assumptions OffsmDomain.bw_join_sound_r.
+Print Assumptions OffsmDomain.bw_widen_hc_wf.
+Print Assumptions OffsmDomain.bw_widen_hc_sound_l.
+Print Assumptions OffsmDomain.bw_widen_hc_sound_r.
 Print Assumptions OffsmDomain.bw_widen_wf.
 Print Assumptions OffsmDomain.bw_widen_sound_l.
 Print Assumptions OffsmDomain.bw_widen_sound_r.
+Print Assumptions OffsmDomain.bw_is_included_hc_sound.
 Print Assumptions OffsmDomain.bw_is_included_sound.
+Print Assumptions OffsmDomain.bw_narrow_hc_wf.
+Print Assumptions OffsmDomain.bw_narrow_hc_sound.
 Print Assumptions OffsmDomain.bw_narrow_wf.
 Print Assumptions OffsmDomain.bw_narrow_sound.
+Print Assumptions OffsmDomain.bw_kill_hc_wf.
 Print Assumptions OffsmDomain.bw_kill_wf.
+Print Assumptions OffsmDomain.bw_kill_hc_sound.
 Print Assumptions OffsmDomain.bw_kill_sound.
+Print Assumptions OffsmDomain.bw_store_hc_wf.
+Print Assumptions OffsmDomain.bw_store_hc_sound.
 Print Assumptions OffsmDomain.bw_store_wf.
 Print Assumptions OffsmDomain.bw_store_sound.
 Print Assumptions OffsmDomain.bw_assign_wf.
@@ -98,6 +114,8 @@ Print Assumptions OffsmDomain.bw_extract_expr_wf_binop.
 Print Assumptions OffsmDomain.bw_extract_expr_wf_cast.
 Print Assumptions OffsmDomain.bw_filter_base_wf.
 Print Assumptions OffsmDomain.bw_filter_base_sound.
+Print Assumptions OffsmDomain.bw_filter_shape_hc_wf.
+Print Assumptions OffsmDomain.bw_overwrite_hc_wf.
 Print Assumptions OffsmDomain.bw_remove_variables_wf.
 Print Assumptions OffsmDomain.bw_remove_variables_sound.
 Print Assumptions OffsmDomain.bw_enter_scope_wf.
@@ -221,6 +239,17 @@ Extract Inlined Constant Z.lnot => "Zarith_shim.z_lnot".
 Extract Inlined Constant Z.log2 => "Zarith_shim.z_log2".
 Extract Inlined Constant Z.shiftr => "Zarith_shim.z_shiftr".
 Extract Inlined Constant Z.shiftl => "Zarith_shim.z_shiftl".
+Extract Inlined Constant Z.testbit =>
+  "(fun a k -> if Zarith_shim.z_ltb k Zarith_shim.z_zero then false else Zarith_shim.z_eqb (Zarith_shim.z_land (Zarith_shim.z_shiftr a k) Zarith_shim.z_one) Zarith_shim.z_one)".
+Extract Inlined Constant Z.ones =>
+  "(fun n -> Zarith_shim.z_pred (Zarith_shim.z_shiftl Zarith_shim.z_one n))".
+Extract Inlined Constant Z.odd =>
+  "(fun a -> Zarith_shim.z_eqb (Zarith_shim.z_land a Zarith_shim.z_one) Zarith_shim.z_one)".
+Extract Inlined Constant Z.even =>
+  "(fun a -> Zarith_shim.z_eqb (Zarith_shim.z_land a Zarith_shim.z_one) Zarith_shim.z_zero)".
+Extract Inlined Constant Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
+Extract Inlined Constant Z.to_N => "(fun x -> Zarith_shim.z_max Zarith_shim.z_zero x)".
+Extract Inlined Constant Z.abs_N => "Zarith_shim.z_abs".
 
 Extract Inlined Constant Z.double => "Zarith_shim.z_double".
 Extract Inlined Constant Z.succ_double => "Zarith_shim.z_succ_double".
@@ -239,7 +268,11 @@ Extract Inlined Constant BinPos.Pos.size => "(fun _ -> Zarith_shim.z_zero)".
 Extract Inlined Constant BinPos.Pos.size_nat => "(fun _ -> 0)".
 Extract Inlined Constant BinPos.Pos.succ => "Zarith_shim.z_succ".
 Extract Inlined Constant BinPos.Pos.pred_double => "Zarith_shim.z_pred_double".
-Extract Inlined Constant BinPos.Pos.sub => "Zarith_shim.z_sub".
+Extract Inlined Constant BinPos.Pos.sub => "(fun a b -> Zarith_shim.z_max Zarith_shim.z_one (Zarith_shim.z_sub a b))".
+Extract Inlined Constant BinPos.Pos.mul => "Zarith_shim.z_mul".
+Extract Inlined Constant BinPos.Pos.eqb => "Zarith_shim.z_eqb".
+Extract Inlined Constant BinPos.Pos.leb => "Zarith_shim.z_leb".
+Extract Inlined Constant BinPos.Pos.ltb => "Zarith_shim.z_ltb".
 Extract Inlined Constant BinPos.Pos.compare => "Zarith_shim.z_compare".
 Extract Inlined Constant BinPos.Pos.compare_cont => "(fun _ a b -> Zarith_shim.z_compare a b)".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.add => "Zarith_shim.z_add".
@@ -247,6 +280,7 @@ Extract Inlined Constant Corelib.BinNums.PosDef.Pos.add_carry => "(fun a b -> Za
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.succ => "Zarith_shim.z_succ".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.pred_double => "Zarith_shim.z_pred_double".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.pred_N => "Zarith_shim.z_pred".
+Extract Inlined Constant Corelib.BinNums.PosDef.Pos.sub => "(fun a b -> Zarith_shim.z_max Zarith_shim.z_one (Zarith_shim.z_sub a b))".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.div2 => "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.div2_up => "(fun a -> Zarith_shim.z_shiftr (Zarith_shim.z_succ a) Zarith_shim.z_one)".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.Nsucc_double => "Zarith_shim.z_succ_double".
@@ -257,14 +291,16 @@ Extract Inlined Constant Corelib.BinNums.PosDef.Pos.ldiff => "(fun a b -> Zarith
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.lxor => "Zarith_shim.z_lxor".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.mul => "Zarith_shim.z_mul".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.eqb => "Zarith_shim.z_eqb".
+Extract Inlined Constant Corelib.BinNums.PosDef.Pos.leb => "Zarith_shim.z_leb".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.compare => "Zarith_shim.z_compare".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.compare_cont => "(fun _ a b -> Zarith_shim.z_compare a b)".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.iter => "(fun _ x _ -> x)".
-Extract Inlined Constant Corelib.BinNums.NatDef.N.sub => "Zarith_shim.z_sub".
+Extract Inlined Constant Corelib.BinNums.NatDef.N.sub => "(fun a b -> Zarith_shim.z_max Zarith_shim.z_zero (Zarith_shim.z_sub a b))".
 Extract Inlined Constant Corelib.BinNums.NatDef.N.succ_pos => "Zarith_shim.z_succ".
 Extract Inlined Constant Corelib.BinNums.NatDef.N.double => "Zarith_shim.z_double".
 Extract Inlined Constant Corelib.BinNums.NatDef.N.succ_double => "Zarith_shim.z_succ_double".
 Extract Inlined Constant Corelib.BinNums.NatDef.N.lor => "Zarith_shim.z_lor".
+Extract Inlined Constant Corelib.BinNums.NatDef.N.land => "Zarith_shim.z_land".
 Extract Inlined Constant Corelib.BinNums.NatDef.N.ldiff => "(fun a b -> Zarith_shim.z_land a (Zarith_shim.z_lnot b))".
 Extract Inlined Constant Corelib.BinNums.NatDef.N.lxor => "Zarith_shim.z_lxor".
 Extract Inlined Constant Corelib.BinNums.NatDef.N.compare => "Zarith_shim.z_compare".
@@ -334,6 +370,31 @@ Extraction "bitwise_offsm_rocq.ml"
   BitwiseOffsmApi.api_bw_leave_scope
   BitwiseOffsmApi.api_bw_start_call
   BitwiseOffsmApi.api_bw_finalize_call
+  (* Parametric hash-consed Patricia-tree domain operations and helpers *)
+  OffsmDomain.bw_join_hc
+  OffsmDomain.bw_widen_hc
+  OffsmDomain.bw_is_included_hc
+  OffsmDomain.bw_narrow_hc
+  OffsmDomain.bw_kill_bases_hc
+  OffsmDomain.bw_paste_offsetmap_hc
+  OffsmDomain.bw_kill_hc
+  OffsmDomain.bw_store_hc
+  OffsmDomain.bw_assign_hc
+  OffsmDomain.bw_assume_hc
+  OffsmDomain.bw_filter_base_hc
+  OffsmDomain.bw_filter_shape_hc
+  OffsmDomain.bw_overwrite_hc
+  OffsmDomain.bw_remove_variables_hc
+  OffsmDomain.bw_enter_scope_hc
+  OffsmDomain.bw_leave_scope_hc
+  OffsmDomain.bw_start_call_hc
+  OffsmDomain.bw_finalize_call_hc
+  HptTree.pt_empty
+  HptTree.pt_find
+  HptTreeOps.pt_to_list
+  HptSet.ps_empty
+  HptSet.ps_add
+  HptSet.ps_of_list
   (* Upstream bug models: 8 operations *)
   BitwiseOffsmApi.api_ov_merge_split_rem_upstream
   BitwiseOffsmApi.api_ov_read_bit_upstream

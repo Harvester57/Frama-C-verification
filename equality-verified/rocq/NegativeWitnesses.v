@@ -24,12 +24,35 @@
 *)
 
 From Stdlib Require Import ZArith List Bool Lia PeanoNat.
+From HptmapVerified Require Import HptTree HptTreeOps.
 From OffsetmapVerified Require Import IntIntervals.
 From ModelVerified Require Import ModelTypes MemoryZone.
 From EqualityVerified Require Import EqTypes EqPartition EqDomain EqApi.
 
 Import ListNotations.
 Open Scope Z_scope.
+
+Lemma eqs_unite_empty_find_inv : forall e1 e2 e c,
+  eqs_find e (eqs_unite e1 e2 eqs_empty) = Some c ->
+  e = e1 \/ e = e2.
+Proof.
+  intros e1 e2 e c Hf. unfold eqs_unite, eqs_unite_hc in Hf.
+  destruct (eq_pair e1 e2) as [| c0] eqn:Ep.
+  - unfold eqs_find, eqs_empty in Hf. rewrite pt_find_empty in Hf. discriminate.
+  - unfold eqs_add_class_hc in Hf.
+    pose proof (eq_pair_wf e1 e2 c0 Ep) as Hwfc0.
+    destruct (eqs_collect_merged_spec c0 eqs_empty c0 eqs_empty_wf Hwfc0) as [Hwfm Hinm].
+    destruct (eqs_put_class_hc_spec (fun t => t) _ _ eqs_empty (fun _ => eq_refl)
+                (conj (proj1 eqs_empty_wf) (proj1 (proj2 eqs_empty_wf))) Hwfm (fun y H => H))
+      as [_ Hfind'].
+    rewrite Hfind' in Hf.
+    destruct (existsb (sym_expr_eqb e) (eqs_collect_merged c0 eqs_empty c0)) eqn:Ex.
+    + apply existsb_sym_expr_eqb_iff in Ex.
+      apply Hinm in Ex as [Hinc0 | [y [cy [_ [Hfy _]]]]].
+      * exact (proj1 (eq_pair_in e1 e2 c0 e Ep) Hinc0).
+      * unfold eqs_find, eqs_empty in Hfy. rewrite pt_find_empty in Hfy. discriminate.
+    + unfold eqs_find, eqs_empty in Hf. rewrite pt_find_empty in Hf. discriminate.
+Qed.
 
 (** ========================================================================= *)
 (** Entry 1: [stale_addrof_kill] (Bug 1 -- equality.ml:248-252)               *)
@@ -44,7 +67,7 @@ Definition kill_addrof_sound_spec
   forall s z st1 st2,
     wf_eq_domain_state s ->
     wf_zone z ->
-    (forall e, (exists c, In c (eds_eqs s) /\ In e c) ->
+    (forall e, (exists c, eqs_find e (eds_eqs s) = Some c) ->
        zones_disjoint (expr_deps (eds_deps s) e) z ->
        eval_sym_expr st1 e = eval_sym_expr st2 e) ->
     gamma_eq_set (eds_eqs s) st1 ->
@@ -53,22 +76,15 @@ Definition kill_addrof_sound_spec
 Theorem fixed_stale_addrof_kill_satisfies_spec :
   kill_addrof_sound_spec eqd_kill_zone.
 Proof.
-  intros s z st1 st2 [_ [Hwdm _]] Hwz Hframe Hgs1.
-  simpl. unfold eqs_kill_zone.
-  apply Forall_forall. intros c' Hc'.
-  apply eqs_filter_exprs_in in Hc' as [c [Hcs Ef]].
-  unfold gamma_eq_set in Hgs1. rewrite Forall_forall in Hgs1.
-  intros e1 e2 He1 He2.
-  apply (eq_filter_in _ c c' e1 Ef) in He1 as [He1c Hni1].
-  apply (eq_filter_in _ c c' e2 Ef) in He2 as [He2c Hni2].
-  apply negb_true_iff in Hni1, Hni2.
-  assert (Hd1 : zones_disjoint (expr_deps (eds_deps s) e1) z)
-    by exact (z_intersects_false_disj _ _ (expr_deps_wf _ e1 Hwdm) Hwz Hni1).
-  assert (Hd2 : zones_disjoint (expr_deps (eds_deps s) e2) z)
-    by exact (z_intersects_false_disj _ _ (expr_deps_wf _ e2 Hwdm) Hwz Hni2).
-  rewrite <- (Hframe e1 (ex_intro _ c (conj Hcs He1c)) Hd1).
-  rewrite <- (Hframe e2 (ex_intro _ c (conj Hcs He2c)) Hd2).
-  exact (Hgs1 c Hcs e1 e2 He1c He2c).
+  intros s z st1 st2 Hwfs Hwz Hframe Hgs1 e c' Hf e1 e2 He1 He2.
+  destruct (eqd_kill_zone_hc_survive_spec eq_hc_default KModified z s eq_hc_default_wf Hwfs Hwz e c' Hf)
+    as [[c [Hfc Hsub]] Hdisj].
+  destruct Hwfs as [Hwfe _].
+  pose proof (wf_eq_set_coherent _ e c e1 Hwfe Hfc (Hsub e1 He1)) as Hfe1.
+  pose proof (wf_eq_set_coherent _ e c e2 Hwfe Hfc (Hsub e2 He2)) as Hfe2.
+  rewrite <- (Hframe e1 (ex_intro _ c Hfe1) (Hdisj e1 He1)).
+  rewrite <- (Hframe e2 (ex_intro _ c Hfe2) (Hdisj e2 He2)).
+  exact (Hgs1 e c Hfc e1 e2 (Hsub e1 He1) (Hsub e2 He2)).
 Qed.
 
 Definition w1_ptr : sym_expr := ELVar 1 TyPtr false.
@@ -78,7 +94,7 @@ Definition w1_z_ptr : zone := z_inject 1 IItvTop.
 Definition w1_z_p : zone := z_inject 2 IItvTop.
 Definition w1_dm : dep_map := dep_add w1_ptr w1_z_ptr (dep_add w1_p w1_z_p dep_empty).
 Definition w1_state : eq_domain_state :=
-  mk_eq_domain_state (eqs_unite w1_p w1_addr eqs_empty) w1_dm z_bottom.
+  state_make (eqs_unite w1_p w1_addr eqs_empty) w1_dm z_bottom.
 
 Definition w1_st1 : cstate :=
   fun b ofs =>
@@ -95,27 +111,29 @@ Proof.
   intro Hspec.
   assert (Hwz1 : wf_zone w1_z_ptr) by (apply z_inject_wf; [lia | exact I]).
   assert (Hwz2 : wf_zone w1_z_p) by (apply z_inject_wf; [lia | exact I]).
+  assert (Hwe1 : wf_eq_set (eqs_unite w1_p w1_addr eqs_empty))
+    by exact (eqs_unite_wf w1_p w1_addr eqs_empty eqs_empty_wf).
   assert (Hwfs : wf_eq_domain_state w1_state).
-  { split; [exact (eqs_unite_wf w1_p w1_addr eqs_empty eqs_empty_wf) |].
-    split; [apply dep_add_wf; [exact Hwz1 | apply dep_add_wf; [exact Hwz2 | exact dep_empty_wf]]
-           | exact z_bottom_wf]. }
+  { split; [exact Hwe1 |].
+    split; [apply dep_add_wf; [exact Hwz1 | apply dep_add_wf; [exact Hwz2 | exact dep_empty_wf]] |].
+    split; [exact z_bottom_wf | exact (rev_build_hc_wf eq_hc_default _ _ eq_hc_default_wf Hwe1)]. }
   assert (Hgs1 : gamma_eq_set (eds_eqs w1_state) w1_st1).
   { apply eqs_unite_sound; [exact eqs_empty_wf | reflexivity | exact (eqs_empty_sound w1_st1)]. }
   assert (Hframe : forall e,
-    (exists c, In c (eds_eqs w1_state) /\ In e c) ->
+    (exists c, eqs_find e (eds_eqs w1_state) = Some c) ->
     zones_disjoint (expr_deps (eds_deps w1_state) e) w1_z_ptr ->
     eval_sym_expr w1_st1 e = eval_sym_expr w1_st2 e).
-  { intros e [c [Hcs Hec]] Hdisj.
-    simpl in Hcs. destruct Hcs as [Hc | []]; subst c.
-    simpl in Hec. destruct Hec as [He | [He | []]]; subst e.
+  { intros e [c Hfc] Hdisj.
+    destruct (eqs_unite_empty_find_inv w1_p w1_addr e c Hfc) as [He | He]; subst e.
     - reflexivity.
     - exfalso. apply (Hdisj 1 0).
       + simpl. exists IItvTop. split; [reflexivity | exact I].
       + apply z_inject_iff. split; [reflexivity | exact I]. }
   pose proof (Hspec w1_state w1_z_ptr w1_st1 w1_st2 Hwfs Hwz1 Hframe Hgs1) as Hbad.
-  simpl in Hbad.
-  inversion Hbad as [| ? ? Hc _]; subst.
-  pose proof (Hc w1_p w1_addr (or_introl eq_refl) (or_intror (or_introl eq_refl))) as Heq.
+  assert (Hfind : eqs_find w1_p (eds_eqs (eqd_kill_zone_upstream KModified w1_z_ptr w1_state)) = Some [w1_p; w1_addr])
+    by reflexivity.
+  pose proof (Hbad w1_p [w1_p; w1_addr] Hfind w1_p w1_addr
+                (or_introl eq_refl) (or_intror (or_introl eq_refl))) as Heq.
   simpl in Heq. discriminate.
 Qed.
 
@@ -143,7 +161,7 @@ Qed.
 
 Definition w2_z_x : zone := z_inject 1 (IItvList [(0, 31)]).
 Definition w2_post_before_unscope : eq_domain_state :=
-  mk_eq_domain_state eqs_empty dep_empty w2_z_x.
+  state_make eqs_empty dep_empty w2_z_x.
 
 Theorem refute_recursive_unscope_diff :
   ~ leave_scope_modified_mono_spec eqd_leave_scope_upstream.
@@ -152,7 +170,7 @@ Proof.
   assert (Hwzx : wf_zone w2_z_x).
   { apply z_inject_wf; [lia |]. split; [discriminate | simpl; split; [lia | exact I]]. }
   assert (Hwfs : wf_eq_domain_state w2_post_before_unscope).
-  { split; [exact eqs_empty_wf | split; [exact dep_empty_wf | exact Hwzx]]. }
+  { split; [exact eqs_empty_wf | split; [exact dep_empty_wf | split; [exact Hwzx | exact (rev_empty_wf _)]]]. }
   assert (Hmem : gamma_zone (eds_modified w2_post_before_unscope) 1 0).
   { change (gamma_zone w2_z_x 1 0). apply z_inject_iff. split; [reflexivity | simpl; left; lia]. }
   pose proof (Hspec w2_z_x w2_post_before_unscope 1 0 Hwfs Hwzx Hmem) as Hbad.
@@ -169,7 +187,7 @@ Definition w2_x : sym_expr := ELVar 1 (TyInt 32 true) false.
 Definition w2_y : sym_expr := ELVar 2 (TyInt 32 true) false.
 Definition w2_dm : dep_map := dep_add w2_x w2_z_x (dep_add w2_y (z_inject 2 (IItvList [(0, 31)])) dep_empty).
 Definition w2_pre : eq_domain_state :=
-  mk_eq_domain_state (eqs_unite w2_x w2_y eqs_empty) w2_dm z_bottom.
+  state_make (eqs_unite w2_x w2_y eqs_empty) w2_dm z_bottom.
 
 Theorem companion_recursive_unscope_diff_finalize_unsound :
   eqs_contains w2_x
@@ -205,10 +223,13 @@ Proof.
   intro Hspec.
   assert (Hwf1 : wf_eq_set w3_s1) by exact (eqs_unite_wf w3_e1 w3_e2 eqs_empty eqs_empty_wf).
   assert (Hwf2 : wf_eq_set w3_s2) by exact (eqs_unite_wf w3_e0 w3_e1 eqs_empty eqs_empty_wf).
-  pose proof (Hspec w3_s1 w3_s2 Hwf1 Hwf2) as [_ [Hpd _]].
-  pose proof (Hpd 0%nat 1%nat [w3_e0; w3_e1; w3_e2] [w3_e0; w3_e1] w3_e0
-                eq_refl eq_refl (or_introl eq_refl) (or_introl eq_refl)) as Heq.
-  discriminate.
+  pose proof (Hspec w3_s1 w3_s2 Hwf1 Hwf2) as [_ [_ Hcoh]].
+  assert (Hf1 : eqs_find w3_e1 (eqs_union_upstream w3_s1 w3_s2) = Some [w3_e0; w3_e1; w3_e2])
+    by reflexivity.
+  pose proof (Hcoh w3_e1 [w3_e0; w3_e1; w3_e2] Hf1 w3_e0 (or_introl eq_refl)) as Hf0.
+  assert (Hf0_stale : eqs_find w3_e0 (eqs_union_upstream w3_s1 w3_s2) = Some [w3_e0; w3_e1])
+    by reflexivity.
+  rewrite Hf0_stale in Hf0. discriminate.
 Qed.
 
 (** ========================================================================= *)
@@ -230,7 +251,7 @@ Definition w4_a : sym_expr := ELVar 1 (TyInt 32 true) false.
 Definition w4_b : sym_expr := ELVar 2 (TyInt 32 true) false.
 Definition w4_ap1 : sym_expr := EBinOp BAdd w4_a (EConstInt 1 32 true) (TyInt 32 true).
 Definition w4_state : eq_domain_state :=
-  mk_eq_domain_state
+  state_make
     (eqs_unite w4_b w4_ap1 eqs_empty)
     (dep_add w4_a (z_inject 1 IItvTop) dep_empty)
     z_bottom.
@@ -240,9 +261,12 @@ Theorem refute_choose_empty_dep_only :
 Proof.
   intro Hspec.
   assert (Hwz : wf_zone (z_inject 1 IItvTop)) by (apply z_inject_wf; [lia | exact I]).
+  assert (Hwe4 : wf_eq_set (eqs_unite w4_b w4_ap1 eqs_empty))
+    by exact (eqs_unite_wf w4_b w4_ap1 eqs_empty eqs_empty_wf).
   assert (Hwfs : wf_eq_domain_state w4_state).
-  { split; [exact (eqs_unite_wf w4_b w4_ap1 eqs_empty eqs_empty_wf) |].
-    split; [apply dep_add_wf; [exact Hwz | exact dep_empty_wf] | exact z_bottom_wf]. }
+  { split; [exact Hwe4 |].
+    split; [apply dep_add_wf; [exact Hwz | exact dep_empty_wf] |].
+    split; [exact z_bottom_wf | exact (rev_build_hc_wf eq_hc_default _ _ eq_hc_default_wf Hwe4)]. }
   pose proof (Hspec w4_state [] Hwfs eq_refl) as [_ Hlen].
   simpl in Hlen. lia.
 Qed.
@@ -286,7 +310,7 @@ Theorem companion_float_signed_zero_eq_blocked_when_false : forall e1 e2 d s,
   expr_ty e1 = TyFloat d ->
   eqd_assume_eq e1 e2 false s = s.
 Proof.
-  intros e1 e2 d s Hty. unfold eqd_assume_eq.
+  intros e1 e2 d s Hty. unfold eqd_assume_eq, eqd_assume_eq_hc.
   rewrite Hty. simpl. rewrite andb_false_r. reflexivity.
 Qed.
 
@@ -304,7 +328,7 @@ Definition eqd_assign_no_vol_guard (lv e : sym_expr) (write_zone : zone)
      negb (z_intersects (expr_deps dm e) write_zone) &&
      negb (z_intersects (lval_indirect_deps dm lv) write_zone)
   then
-    mk_eq_domain_state
+    state_make
       (eqs_unite lv e (eds_eqs s_killed))
       (eds_deps s_killed)
       (eds_modified s_killed)
@@ -317,7 +341,7 @@ Definition assign_volatile_sound_spec
     wf_eq_domain_state s ->
     wf_zone wz ->
     gamma_eq_set (eds_eqs s) st1 ->
-    (forall x, (exists c, In c (eds_eqs s) /\ In x c) ->
+    (forall x, (exists c, eqs_find x (eds_eqs s) = Some c) ->
        zones_disjoint (expr_deps (eds_deps s) x) wz ->
        eval_sym_expr st1 x = eval_sym_expr st2 x) ->
     (zones_disjoint (expr_deps (eds_deps s) e) wz ->
@@ -336,7 +360,7 @@ Proof.
   intros lv e wz s st1 st2 Hwfs Hwz Hgs1 Hframe Hframe_e Hassign.
   pose proof (eqd_kill_zone_wf KModified wz s Hwfs Hwz) as Hwfk.
   pose proof (fixed_stale_addrof_kill_satisfies_spec s wz st1 st2 Hwfs Hwz Hframe Hgs1) as Hgk.
-  unfold eqd_assign.
+  unfold eqd_assign, eqd_assign_hc.
   destruct (is_lval lv && negb (expr_is_volatile lv) && negb (expr_is_volatile e) &&
             scalar_ty_eqb (expr_ty lv) (expr_ty e) &&
             negb (z_intersects (expr_deps (eds_deps s) e) wz) &&
@@ -347,12 +371,13 @@ Proof.
   apply negb_true_iff in Hvlv, Hve, Hni_e, Hni_lv.
   destruct Hwfs as [_ [Hwdm _]].
   assert (Hdisj_e : zones_disjoint (expr_deps (eds_deps s) e) wz)
-    by exact (z_intersects_false_disj _ _ (expr_deps_wf _ e Hwdm) Hwz Hni_e).
+    by exact (z_intersects_false_disjoint _ _ (expr_deps_wf _ e Hwdm) Hwz Hni_e).
   assert (Hdisj_lv : zones_disjoint (lval_indirect_deps (eds_deps s) lv) wz)
-    by exact (z_intersects_false_disj _ _ (lval_indirect_deps_wf _ lv Hwdm) Hwz Hni_lv).
+    by exact (z_intersects_false_disjoint _ _ (lval_indirect_deps_wf _ lv Hwdm) Hwz Hni_lv).
   assert (Hlv_eq : eval_sym_expr st2 lv = eval_sym_expr st2 e).
   { rewrite <- (Hframe_e Hdisj_e). exact (Hassign Ecan Hvlv Hve Hty Hdisj_lv). }
   destruct Hwfk as [Hwke _].
+  unfold eqd_unite_state_hc. destruct (sym_expr_eqb lv e); [exact Hgk |].
   exact (eqs_unite_sound lv e _ st2 Hwke Hlv_eq Hgk).
 Qed.
 
@@ -367,14 +392,21 @@ Theorem refute_volatile_non_equality :
 Proof.
   intro Hspec.
   assert (Hwz : wf_zone w6_z_vol) by (apply z_inject_wf; [lia | exact I]).
+  assert (Hempty_frame : forall x,
+    (exists c, eqs_find x (eds_eqs eqd_empty) = Some c) ->
+    zones_disjoint (expr_deps (eds_deps eqd_empty) x) w6_z_vol ->
+    eval_sym_expr w6_st1 x = eval_sym_expr w6_st2 x).
+  { intros x [c Hfc] _. unfold eqd_empty, eqs_find, eqs_empty in Hfc.
+    simpl in Hfc. discriminate. }
   pose proof (Hspec w6_vol w6_five w6_z_vol eqd_empty w6_st1 w6_st2
                 eqd_empty_wf Hwz (eqs_empty_sound w6_st1)
-                (fun _ H => match H with ex_intro _ _ (conj Hin _) => False_ind _ Hin end)
+                Hempty_frame
                 (fun _ => eq_refl)
                 (fun _ Hvol _ _ _ => ltac:(simpl in Hvol; discriminate))) as Hbad.
-  simpl in Hbad.
-  inversion Hbad as [| ? ? Hc _]; subst.
-  pose proof (Hc w6_five w6_vol (or_introl eq_refl) (or_intror (or_introl eq_refl))) as Heq.
+  assert (Hfind : eqs_find w6_five (eds_eqs (eqd_assign_no_vol_guard w6_vol w6_five w6_z_vol eqd_empty)) = Some [w6_five; w6_vol])
+    by reflexivity.
+  pose proof (Hbad w6_five [w6_five; w6_vol] Hfind w6_five w6_vol
+                (or_introl eq_refl) (or_intror (or_introl eq_refl))) as Heq.
   simpl in Heq. discriminate.
 Qed.
 
@@ -393,12 +425,12 @@ Definition finalize_recursive_call_sound_spec
     gamma_eq_set (eds_eqs pre) st_pre ->
     gamma_eq_set (eds_eqs post) st_callee_out ->
     (forall e zw,
-       (exists c, In c (eds_eqs pre) /\ In e c) ->
+       (exists c, eqs_find e (eds_eqs pre) = Some c) ->
        zones_disjoint (expr_deps (eds_deps pre) e) zw ->
        cstate_agree_outside zw st_pre st_final ->
        eval_sym_expr st_pre e = eval_sym_expr st_final e) ->
     (forall e zw,
-       (exists c, In c (eds_eqs post) /\ In e c) ->
+       (exists c, eqs_find e (eds_eqs post) = Some c) ->
        zones_disjoint (expr_deps (eds_deps post) e) zw ->
        cstate_agree_outside zw st_callee_out st_final ->
        eval_sym_expr st_callee_out e = eval_sym_expr st_final e) ->
@@ -424,11 +456,12 @@ Theorem fixed_recursive_subst_finalize_satisfies_spec :
   finalize_recursive_call_sound_spec eqd_finalize_recursive_call.
 Proof.
   intros mode subst withdrawal pre post st_pre st_callee_in st_callee_out st_final
-    [Hpe [Hpd _]] [Hqe [Hqd Hqm]] Hgpre Hgpost Hframe_pre Hframe_post Hcallee Hsub Hw
+    Hpre Hpost Hgpre Hgpost Hframe_pre Hframe_post Hcallee Hsub Hw
     Hin_sub Hin_oth Hout_sub Hout_w Hout_oth.
-  unfold eqd_finalize_recursive_call.
+  unfold eqd_finalize_recursive_call, eqd_finalize_recursive_call_hc.
   set (prz := z_add_all_bits (map fst subst ++ map snd subst ++ withdrawal) z_bottom).
   set (mrev := z_add_all_bits (map fst subst) (z_revert_subst subst (eds_modified post))).
+  pose proof (proj1 (proj2 (proj2 Hpost))) as Hqm.
   assert (Hwprz : wf_zone prz) by (apply z_add_all_bits_wf; exact z_bottom_wf).
   assert (Hwmrev0 : wf_zone (z_revert_subst subst (eds_modified post)))
     by (apply z_revert_subst_wf; exact Hqm).
@@ -470,39 +503,33 @@ Proof.
           apply Hcallee. intro Hmod.
           apply Hnmrev. apply z_add_all_bits_mono; [exact Hwmrev0 |].
           exact (z_revert_subst_mono subst (eds_modified post) b p Hqm Hmod). }
-  assert (Hkill_post : gamma_eq_set (eqs_kill_zone (eds_deps post) prz (eds_eqs post)) st_final).
-  { unfold eqs_kill_zone. apply Forall_forall. intros c' Hc'.
-    apply eqs_filter_exprs_in in Hc' as [c [Hcs Ef]].
-    unfold gamma_eq_set in Hgpost. rewrite Forall_forall in Hgpost.
-    intros e1 e2 He1 He2.
-    apply (eq_filter_in _ c c' e1 Ef) in He1 as [He1c Hni1].
-    apply (eq_filter_in _ c c' e2 Ef) in He2 as [He2c Hni2].
-    apply negb_true_iff in Hni1, Hni2.
-    assert (Hd1 : zones_disjoint (expr_deps (eds_deps post) e1) prz)
-      by exact (z_intersects_false_disj _ _ (expr_deps_wf _ e1 Hqd) Hwprz Hni1).
-    assert (Hd2 : zones_disjoint (expr_deps (eds_deps post) e2) prz)
-      by exact (z_intersects_false_disj _ _ (expr_deps_wf _ e2 Hqd) Hwprz Hni2).
-    rewrite <- (Hframe_post e1 prz (ex_intro _ c (conj Hcs He1c)) Hd1 Hpost_agree).
-    rewrite <- (Hframe_post e2 prz (ex_intro _ c (conj Hcs He2c)) Hd2 Hpost_agree).
-    exact (Hgpost c Hcs e1 e2 He1c He2c). }
-  assert (Hkill_pre : gamma_eq_set (eqs_kill_zone (eds_deps pre) mrev (eds_eqs pre)) st_final).
-  { unfold eqs_kill_zone. apply Forall_forall. intros c' Hc'.
-    apply eqs_filter_exprs_in in Hc' as [c [Hcs Ef]].
-    unfold gamma_eq_set in Hgpre. rewrite Forall_forall in Hgpre.
-    intros e1 e2 He1 He2.
-    apply (eq_filter_in _ c c' e1 Ef) in He1 as [He1c Hni1].
-    apply (eq_filter_in _ c c' e2 Ef) in He2 as [He2c Hni2].
-    apply negb_true_iff in Hni1, Hni2.
-    assert (Hd1 : zones_disjoint (expr_deps (eds_deps pre) e1) mrev)
-      by exact (z_intersects_false_disj _ _ (expr_deps_wf _ e1 Hpd) Hwmrev Hni1).
-    assert (Hd2 : zones_disjoint (expr_deps (eds_deps pre) e2) mrev)
-      by exact (z_intersects_false_disj _ _ (expr_deps_wf _ e2 Hpd) Hwmrev Hni2).
-    rewrite <- (Hframe_pre e1 mrev (ex_intro _ c (conj Hcs He1c)) Hd1 Hpre_agree).
-    rewrite <- (Hframe_pre e2 mrev (ex_intro _ c (conj Hcs He2c)) Hd2 Hpre_agree).
-    exact (Hgpre c Hcs e1 e2 He1c He2c). }
+  assert (Hkill_post : gamma_eq_set (eds_eqs (eqd_kill_zone_hc eq_hc_default KDeleted prz post)) st_final).
+  { intros e c' Hf e1 e2 He1 He2.
+    destruct (eqd_kill_zone_hc_survive_spec eq_hc_default KDeleted prz post eq_hc_default_wf Hpost Hwprz e c' Hf)
+      as [[c [Hfc Hsubc]] Hdisj].
+    destruct Hpost as [Hwfe _].
+    pose proof (wf_eq_set_coherent _ e c e1 Hwfe Hfc (Hsubc e1 He1)) as Hfe1.
+    pose proof (wf_eq_set_coherent _ e c e2 Hwfe Hfc (Hsubc e2 He2)) as Hfe2.
+    rewrite <- (Hframe_post e1 prz (ex_intro _ c Hfe1) (Hdisj e1 He1) Hpost_agree).
+    rewrite <- (Hframe_post e2 prz (ex_intro _ c Hfe2) (Hdisj e2 He2) Hpost_agree).
+    exact (Hgpost e c Hfc e1 e2 (Hsubc e1 He1) (Hsubc e2 He2)). }
+  assert (Hkill_pre : gamma_eq_set (eds_eqs (eqd_kill_zone_hc eq_hc_default KDeleted mrev pre)) st_final).
+  { intros e c' Hf e1 e2 He1 He2.
+    destruct (eqd_kill_zone_hc_survive_spec eq_hc_default KDeleted mrev pre eq_hc_default_wf Hpre Hwmrev e c' Hf)
+      as [[c [Hfc Hsubc]] Hdisj].
+    destruct Hpre as [Hwfe _].
+    pose proof (wf_eq_set_coherent _ e c e1 Hwfe Hfc (Hsubc e1 He1)) as Hfe1.
+    pose proof (wf_eq_set_coherent _ e c e2 Hwfe Hfc (Hsubc e2 He2)) as Hfe2.
+    rewrite <- (Hframe_pre e1 mrev (ex_intro _ c Hfe1) (Hdisj e1 He1) Hpre_agree).
+    rewrite <- (Hframe_pre e2 mrev (ex_intro _ c Hfe2) (Hdisj e2 He2) Hpre_agree).
+    exact (Hgpre e c Hfc e1 e2 (Hsubc e1 He1) (Hsubc e2 He2)). }
+  pose proof (proj1 (eqd_kill_zone_hc_wf eq_hc_default KDeleted prz post eq_hc_default_wf Hpost Hwprz)) as Hwf_kp.
+  pose proof (proj1 (eqd_kill_zone_hc_wf eq_hc_default KDeleted mrev pre eq_hc_default_wf Hpre Hwmrev)) as Hwf_kr.
   destruct mode; simpl; [exact Hkill_post | |];
-    apply eqs_union_sound; try exact (eqs_kill_zone_wf _ _ _ Hpe);
-      try exact (eqs_kill_zone_wf _ _ _ Hqe); assumption.
+    unfold eqd_concat_hc;
+    (destruct (eqs_is_empty (eqs_union_hc eq_hc_default _ _));
+     [exact (eqs_empty_sound st_final)
+     | exact (eqs_union_hc_sound eq_hc_default _ _ st_final eq_hc_default_wf Hwf_kr Hwf_kp Hkill_pre Hkill_post)]).
 Qed.
 
 (** Concrete witness for GH #181 ([new_rec_substitution.c]):
@@ -521,9 +548,9 @@ Definition w7_z_b : zone := z_inject 2 (IItvList [(0, 31)]).
 Definition w7_z_copy : zone := z_inject 3 (IItvList [(0, 31)]).
 Definition w7_dm : dep_map := dep_add w7_a w7_z_a (dep_add w7_b w7_z_b dep_empty).
 Definition w7_pre : eq_domain_state :=
-  mk_eq_domain_state (eqs_unite w7_a w7_b eqs_empty) w7_dm z_bottom.
+  state_make (eqs_unite w7_a w7_b eqs_empty) w7_dm z_bottom.
 Definition w7_post : eq_domain_state :=
-  mk_eq_domain_state eqs_empty dep_empty w7_z_copy.
+  state_make eqs_empty dep_empty w7_z_copy.
 
 Definition w7_st_pre : cstate :=
   fun b ofs =>
@@ -557,31 +584,33 @@ Proof.
   { apply z_inject_wf; [lia |]. split; [discriminate | simpl; split; [lia | exact I]]. }
   assert (Hwzc : wf_zone w7_z_copy).
   { apply z_inject_wf; [lia |]. split; [discriminate | simpl; split; [lia | exact I]]. }
+  assert (Hwe7 : wf_eq_set (eqs_unite w7_a w7_b eqs_empty))
+    by exact (eqs_unite_wf w7_a w7_b eqs_empty eqs_empty_wf).
   assert (Hwf_pre : wf_eq_domain_state w7_pre).
-  { split; [exact (eqs_unite_wf w7_a w7_b eqs_empty eqs_empty_wf) |].
-    split; [apply dep_add_wf; [exact Hwza | apply dep_add_wf; [exact Hwzb | exact dep_empty_wf]]
-           | exact z_bottom_wf]. }
+  { split; [exact Hwe7 |].
+    split; [apply dep_add_wf; [exact Hwza | apply dep_add_wf; [exact Hwzb | exact dep_empty_wf]] |].
+    split; [exact z_bottom_wf | exact (rev_build_hc_wf eq_hc_default _ _ eq_hc_default_wf Hwe7)]. }
   assert (Hwf_post : wf_eq_domain_state w7_post).
-  { split; [exact eqs_empty_wf | split; [exact dep_empty_wf | exact Hwzc]]. }
+  { split; [exact eqs_empty_wf | split; [exact dep_empty_wf | split; [exact Hwzc | exact (rev_empty_wf _)]]]. }
   assert (Hgs_pre : gamma_eq_set (eds_eqs w7_pre) w7_st_pre).
   { apply eqs_unite_sound; [exact eqs_empty_wf | reflexivity | exact (eqs_empty_sound w7_st_pre)]. }
   assert (Hframe_pre : forall e zw,
-    (exists c, In c (eds_eqs w7_pre) /\ In e c) ->
+    (exists c, eqs_find e (eds_eqs w7_pre) = Some c) ->
     zones_disjoint (expr_deps (eds_deps w7_pre) e) zw ->
     cstate_agree_outside zw w7_st_pre w7_st_final ->
     eval_sym_expr w7_st_pre e = eval_sym_expr w7_st_final e).
-  { intros e zw [c [Hcs Hec]] Hdisj Hag.
-    simpl in Hcs. destruct Hcs as [Hc | []]; subst c.
-    simpl in Hec. destruct Hec as [He | [He | []]]; subst e.
+  { intros e zw [c Hfc] Hdisj Hag.
+    destruct (eqs_unite_empty_find_inv w7_a w7_b e c Hfc) as [He | He]; subst e.
     - simpl. apply Hag. intro Hz. apply (Hdisj 1 0); [| exact Hz].
       simpl. exists (IItvList [(0, 31)]). split; [reflexivity | simpl; left; lia].
     - reflexivity. }
   assert (Hframe_post : forall e zw,
-    (exists c, In c (eds_eqs w7_post) /\ In e c) ->
+    (exists c, eqs_find e (eds_eqs w7_post) = Some c) ->
     zones_disjoint (expr_deps (eds_deps w7_post) e) zw ->
     cstate_agree_outside zw w7_st_callee_out w7_st_final ->
     eval_sym_expr w7_st_callee_out e = eval_sym_expr w7_st_final e).
-  { intros e zw [c [Hcs _]]. simpl in Hcs. contradiction. }
+  { intros e zw [c Hfc]. unfold w7_post, state_make, eqs_find, eqs_empty in Hfc.
+    simpl in Hfc. discriminate. }
   assert (Hcallee : cstate_agree_outside (eds_modified w7_post) w7_st_callee_in w7_st_callee_out).
   { intros b p Hn. unfold w7_st_callee_in, w7_st_callee_out.
     destruct (Z.eqb_spec b 3) as [Eb | Eb]; [destruct (Z.eqb_spec p 0) as [Ep | Ep] |];
@@ -616,9 +645,10 @@ Proof.
       destruct (Z.eqb_spec b 1); [exfalso; apply Hns; left; congruence |].
       destruct (Z.eqb_spec b 2); [exfalso; apply Hnw; left; congruence |].
       reflexivity. }
-  simpl in Hrun.
-  inversion Hrun as [| ? ? Hc _]; subst.
-  pose proof (Hc w7_a w7_b (or_introl eq_refl) (or_intror (or_introl eq_refl))) as Heq.
+  assert (Hfind : eqs_find w7_a (eds_eqs (eqd_finalize_recursive_call_upstream CallISFormals [(3, 1)] [2] w7_pre w7_post)) = Some [w7_a; w7_b])
+    by reflexivity.
+  pose proof (Hrun w7_a [w7_a; w7_b] Hfind w7_a w7_b
+                (or_introl eq_refl) (or_intror (or_introl eq_refl))) as Heq.
   simpl in Heq. discriminate.
 Qed.
 

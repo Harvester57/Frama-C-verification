@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Offline verification of bitwise-offsm-verified (Rocq 9.2, Track B): Frama-C
 # 34.0~beta Eva -eva-domains bitwise (Offsm_value + Offsm_domain), composed
-# read-only on IvalVerified, FvalVerified, OffsetmapVerified, CvalueVerified,
-# and ModelVerified.
+# read-only on HptmapVerified, IvalVerified, FvalVerified, OffsetmapVerified,
+# CvalueVerified, and ModelVerified.
 # Six gates; any failure exits non-zero. The source tree is only written in
 # extracted/ (gate 4) and rocq_report.json (gate 6).
 set -euo pipefail
@@ -10,13 +10,14 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
+HPTMAP_ROCQ_DIR="${HPTMAP_ROCQ_DIR:-../../hptmap-verified/rocq}"
 IVAL_ROCQ_DIR="${IVAL_ROCQ_DIR:-../../ival-verified/rocq}"
 FVAL_ROCQ_DIR="${FVAL_ROCQ_DIR:-../../fval-verified/rocq}"
 OFFSETMAP_ROCQ_DIR="${OFFSETMAP_ROCQ_DIR:-../../offsetmap-verified/rocq}"
 CVALUE_ROCQ_DIR="${CVALUE_ROCQ_DIR:-../../cvalue-verified/rocq}"
 MODEL_ROCQ_DIR="${MODEL_ROCQ_DIR:-../../model-verified/rocq}"
 
-for dep_dir in "$IVAL_ROCQ_DIR" "$FVAL_ROCQ_DIR" "$OFFSETMAP_ROCQ_DIR" "$CVALUE_ROCQ_DIR" "$MODEL_ROCQ_DIR"; do
+for dep_dir in "$HPTMAP_ROCQ_DIR" "$IVAL_ROCQ_DIR" "$FVAL_ROCQ_DIR" "$OFFSETMAP_ROCQ_DIR" "$CVALUE_ROCQ_DIR" "$MODEL_ROCQ_DIR"; do
   if [ ! -d "$dep_dir" ]; then
     echo "ERROR: Required sibling theory directory not found: $dep_dir" >&2
     exit 1
@@ -110,7 +111,7 @@ PY
 
 echo "[2/6] Running clean offline Rocq 9.2 + Flocq + CompCert 3.18 multi-theory build via dune..."
 cp -f dune-project "$WORK_DIR/dune-project"
-mkdir -p "$WORK_DIR/ival" "$WORK_DIR/fval" "$WORK_DIR/offsetmap" "$WORK_DIR/cvalue" "$WORK_DIR/model" "$WORK_DIR/bitwise"
+mkdir -p "$WORK_DIR/hptmap" "$WORK_DIR/ival" "$WORK_DIR/fval" "$WORK_DIR/offsetmap" "$WORK_DIR/cvalue" "$WORK_DIR/model" "$WORK_DIR/bitwise"
 
 copy_theory_no_extract() {
   local src="$1"
@@ -125,6 +126,7 @@ copy_theory_no_extract() {
   done
 }
 
+copy_theory_no_extract "$HPTMAP_ROCQ_DIR" "$WORK_DIR/hptmap"
 copy_theory_no_extract "$IVAL_ROCQ_DIR" "$WORK_DIR/ival"
 copy_theory_no_extract "$FVAL_ROCQ_DIR" "$WORK_DIR/fval"
 copy_theory_no_extract "$OFFSETMAP_ROCQ_DIR" "$WORK_DIR/offsetmap"
@@ -142,7 +144,7 @@ START_NS="$(date +%s%N)"
 }
 END_NS="$(date +%s%N)"
 BUILD_SECONDS="$(python3 -c "print(round(($END_NS - $START_NS) / 1e9, 3))")"
-CACHE_FILES="$(find . "$IVAL_ROCQ_DIR" "$FVAL_ROCQ_DIR" "$OFFSETMAP_ROCQ_DIR" "$CVALUE_ROCQ_DIR" "$MODEL_ROCQ_DIR" \
+CACHE_FILES="$(find . "$HPTMAP_ROCQ_DIR" "$IVAL_ROCQ_DIR" "$FVAL_ROCQ_DIR" "$OFFSETMAP_ROCQ_DIR" "$CVALUE_ROCQ_DIR" "$MODEL_ROCQ_DIR" \
   \( -name '*.lia.cache' -o -name '*.nia.cache' -o -name '*.nra.cache' \) -print)"
 if [ -n "$CACHE_FILES" ]; then
   echo "ERROR: solver cache files found in the source trees:"
@@ -484,7 +486,7 @@ let () =
     (B.O (Check.api_ov_inject (zi 32) (vou_const 7))) Check.api_bw_empty in
   let loc_stop = { B.loc_addr = B.ABMap [(zi 1, single 0)]; loc_size = B.STop } in
   assert (Check.api_bw_store_top_size_upstream env true true loc_stop B.Top st_init = None);
-  assert (Check.api_bw_store env true true loc_stop B.Top st_init <> B.MBottom);
+  assert (Check.api_bw_store env true true loc_stop B.Top st_init <> B.BWBottom);
   (* 7. shift strengthens cval while upstream leaves it unreduced *)
   let p_val = { B.pv_cval = B.CVMap [(B.base_null, B.ISet [zi 3])]; pv_offsm = B.O (Check.api_ov_inject (zi 32) (vou_const 3)) } in
   let p_sh = { B.pv_cval = B.CVMap [(B.base_null, B.ISet [zi 4])]; pv_offsm = B.O (Check.api_ov_inject (zi 32) (vou_const 4)) } in
@@ -494,8 +496,16 @@ let () =
   assert ((Check.api_ov_reduced_binop true st32 B.BwShiftlt p_val p_sh top_cval).pv_cval <> top_cval);
   (* 8. store with size 0 on garbled dst leaves state unchanged instead of Top *)
   let loc_s0_garb = { B.loc_addr = B.ABTop (B.BSFin [zi 1], Z.zero); loc_size = B.SValue Z.zero } in
-  assert (Check.api_bw_store_size0_garbled_upstream env true true loc_s0_garb B.Top st_init = B.MBottom);
+  assert (Check.api_bw_store_size0_garbled_upstream env true true loc_s0_garb B.Top st_init = B.BWBottom);
   assert (Check.api_bw_store env true true loc_s0_garb B.Top st_init = st_init);
+  (* 8b. parametric hash-consed Patricia-tree ops (bw_join_hc / bw_is_included_hc / bw_overwrite_hc) *)
+  let st_j = B.bw_join_hc (fun t -> t) ( == ) ( == ) env st_init st_init in
+  assert (B.bw_is_included_hc ( == ) ( == ) env st_init st_j);
+  assert (B.bw_is_included_hc ( == ) ( == ) env st_j st_init);
+  let ks = B.ps_add (zi 1) B.ps_empty in
+  let st_f = B.bw_filter_shape_hc (fun t -> t) ks st_init in
+  let st_ov = B.bw_overwrite_hc (fun t -> t) ( == ) ks st_init st_f in
+  assert (B.bw_is_included_hc ( == ) ( == ) env st_ov st_init);
   (* 9. 8-bit cast preserves bit 1 of 2 while 1-bit truncation drops it (C _Bool guard) *)
   let o_two = Check.api_ov_inject (zi 32) (vou_const 2) in
   (match Check.api_ov_bool_cast_fixed true (zi 32) (zi 8) false o_two with

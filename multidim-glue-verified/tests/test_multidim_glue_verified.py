@@ -98,7 +98,7 @@ def test_rocq_report_passed_and_complete() -> None:
     assert report["gates_passed"] == 6
     assert report["gates_total"] == 6
     assert report["admitted_count"] == 0
-    assert report["theorems_total"] == 85
+    assert report["theorems_total"] == 157
     assert report["axiom_audit"]["unexpected_axioms"] == []
     assert (
         report["axiom_audit"]["closed_under_global_context"]

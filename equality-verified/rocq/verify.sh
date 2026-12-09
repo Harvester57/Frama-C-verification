@@ -3,7 +3,7 @@
 # 34.0~beta Eva "equality" abstract domain (equivalence classes, canonical
 # partitions, memory-zone invalidation, assignments, IEEE-754 signed-zero
 # and volatile guards, scope/call transfers) proved against upstream
-# CompCert 3.18 Clight, composed on IvalVerified, FvalVerified,
+# CompCert 3.18 Clight, composed on HptmapVerified, IvalVerified, FvalVerified,
 # OffsetmapVerified, CvalueVerified and ModelVerified.  Six gates; any
 # failure exits non-zero and leaves a rocq_report.json with "status": "failed".
 # The source tree is only written in rocq_report.json (gate 6); extracted/ is
@@ -13,6 +13,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
+HPTMAP_ROCQ_DIR="${HPTMAP_ROCQ_DIR:-../../hptmap-verified/rocq}"
 IVAL_ROCQ_DIR="${IVAL_ROCQ_DIR:-../../ival-verified/rocq}"
 FVAL_ROCQ_DIR="${FVAL_ROCQ_DIR:-../../fval-verified/rocq}"
 OFFSETMAP_ROCQ_DIR="${OFFSETMAP_ROCQ_DIR:-../../offsetmap-verified/rocq}"
@@ -74,7 +75,7 @@ finish() {
 }
 trap finish EXIT
 
-for dep_dir in "$IVAL_ROCQ_DIR" "$FVAL_ROCQ_DIR" "$OFFSETMAP_ROCQ_DIR" "$CVALUE_ROCQ_DIR" "$MODEL_ROCQ_DIR"; do
+for dep_dir in "$HPTMAP_ROCQ_DIR" "$IVAL_ROCQ_DIR" "$FVAL_ROCQ_DIR" "$OFFSETMAP_ROCQ_DIR" "$CVALUE_ROCQ_DIR" "$MODEL_ROCQ_DIR"; do
   if [ ! -d "$dep_dir" ]; then
     echo "ERROR: Required sibling theory directory not found: $dep_dir" >&2
     exit 1
@@ -181,7 +182,7 @@ PY
 CURRENT_GATE=2
 echo "[2/6] Running clean offline Rocq 9.2 + Flocq + CompCert 3.18 multi-theory build via dune..."
 cp -f dune-project "$WORK_DIR/dune-project"
-mkdir -p "$WORK_DIR/ival" "$WORK_DIR/fval" "$WORK_DIR/offsetmap" "$WORK_DIR/cvalue" \
+mkdir -p "$WORK_DIR/hptmap" "$WORK_DIR/ival" "$WORK_DIR/fval" "$WORK_DIR/offsetmap" "$WORK_DIR/cvalue" \
   "$WORK_DIR/model" "$WORK_DIR/equality"
 
 copy_theory_no_extract() {
@@ -197,6 +198,7 @@ copy_theory_no_extract() {
   done
 }
 
+copy_theory_no_extract "$HPTMAP_ROCQ_DIR" "$WORK_DIR/hptmap"
 copy_theory_no_extract "$IVAL_ROCQ_DIR" "$WORK_DIR/ival"
 copy_theory_no_extract "$FVAL_ROCQ_DIR" "$WORK_DIR/fval"
 copy_theory_no_extract "$OFFSETMAP_ROCQ_DIR" "$WORK_DIR/offsetmap"
@@ -214,7 +216,7 @@ START_NS="$(date +%s%N)"
 }
 END_NS="$(date +%s%N)"
 BUILD_SECONDS="$(python3 -c "print(round(($END_NS - $START_NS) / 1e9, 3))")"
-CACHE_FILES="$(find . "$IVAL_ROCQ_DIR" "$FVAL_ROCQ_DIR" "$OFFSETMAP_ROCQ_DIR" "$CVALUE_ROCQ_DIR" "$MODEL_ROCQ_DIR" \
+CACHE_FILES="$(find . "$HPTMAP_ROCQ_DIR" "$IVAL_ROCQ_DIR" "$FVAL_ROCQ_DIR" "$OFFSETMAP_ROCQ_DIR" "$CVALUE_ROCQ_DIR" "$MODEL_ROCQ_DIR" \
   \( -name '*.lia.cache' -o -name '*.nia.cache' -o -name '*.nra.cache' \) -print)"
 if [ -n "$CACHE_FILES" ]; then
   echo "ERROR: solver cache files found in the source trees:"
@@ -466,19 +468,33 @@ api_ty_int api_ty_float api_ty_ptr
 api_econst_int api_econst_float api_elvar api_elmem api_eaddrof api_eunop api_ebinop api_ecast
 api_is_lval api_expr_ty api_expr_height api_expr_is_volatile
 api_scalar_ty_cmp api_scalar_ty_eqb api_sym_expr_cmp api_sym_expr_eqb
+api_sym_expr_hash api_zone_eqb
 api_ieee_neg_zero api_ieee_is_nan api_ieee_is_zero api_cval_c99_eq
-api_dep_empty api_dep_bindings api_dep_find api_dep_add api_dep_remove api_dep_join api_expr_deps
+api_eq_hc_default api_mk_eq_hc_hooks
+api_dep_empty api_dep_bindings api_dep_find
+api_dep_add api_dep_add_hc api_dep_remove api_dep_remove_hc api_dep_join api_dep_join_hc
+api_expr_deps
 api_eq_pair api_eq_mem api_eq_add api_eq_remove api_eq_union api_eq_inter
 api_eq_intersects api_eq_subset api_eq_equal api_eq_filter api_eq_choose api_eq_cardinal
-api_eqs_empty api_eqs_is_empty api_eqs_find api_eqs_contains api_eqs_mem
-api_eqs_unite api_eqs_union api_eqs_inter api_eqs_subset api_eqs_equal
-api_eqs_remove_expr api_eqs_filter_exprs api_eqs_kill_zone api_eqs_cardinal api_eqs_choose
-api_state_make api_state_eqs api_state_deps api_state_modified
-api_eqd_empty api_eqd_top api_eqd_is_included api_eqd_join api_eqd_widen
-api_eqd_narrow api_eqd_concat
-api_eqd_kill_zone api_eqd_assign api_eqd_assume_eq api_eqd_find_equivalents api_eqd_substitute
-api_eqd_enter_scope api_eqd_leave_scope api_eqd_start_call api_eqd_finalize_call
-api_eqd_start_recursive_call api_eqd_finalize_recursive_call api_eqd_relate
+api_eqs_empty api_eqs_is_empty api_eqs_find api_eqs_contains api_eqs_mem api_eqs_classes
+api_eqs_unite api_eqs_unite_hc api_eqs_union api_eqs_union_hc api_eqs_inter api_eqs_inter_hc
+api_eqs_subset api_eqs_subset_fast api_eqs_equal api_eqs_equal_fast
+api_eqs_remove_expr api_eqs_remove_expr_hc
+api_eqs_filter_exprs api_eqs_filter_exprs_hc
+api_eqs_kill_zone api_eqs_kill_zone_hc api_eqs_cardinal api_eqs_choose
+api_state_make api_state_eqs api_state_deps api_state_modified api_state_rev
+api_eqd_empty api_eqd_top api_eqd_prune_empty_deps api_eqd_add_dep api_eqd_add_dep_hc
+api_eqd_is_included api_eqd_is_included_hc
+api_eqd_join api_eqd_join_hc api_eqd_widen api_eqd_widen_hc
+api_eqd_narrow api_eqd_narrow_hc api_eqd_concat api_eqd_concat_hc
+api_eqd_kill_zone api_eqd_kill_zone_hc
+api_eqd_assign api_eqd_assign_hc api_eqd_assume_eq api_eqd_assume_eq_hc
+api_eqd_find_equivalents api_eqd_substitute
+api_eqd_enter_scope api_eqd_enter_scope_hc api_eqd_leave_scope api_eqd_leave_scope_hc
+api_eqd_start_call api_eqd_start_call_hc api_eqd_finalize_call api_eqd_finalize_call_hc
+api_eqd_start_recursive_call api_eqd_start_recursive_call_hc
+api_eqd_finalize_recursive_call api_eqd_finalize_recursive_call_hc
+api_eqd_relate
 api_eqd_kill_zone_upstream api_eqd_leave_scope_upstream api_eqd_finalize_call_upstream
 api_eqd_finalize_recursive_call_upstream
 api_eqs_union_upstream api_eqs_choose_upstream
@@ -592,6 +608,32 @@ let () =
   check "gh181 upstream keeps stale a==b" (api_eqs_contains e1 (api_state_eqs fin_rec_up));
   check "eqd_relate empty" (api_eqd_relate api_eqd_empty = BSFin []);
   check "eqd_relate nonempty" (api_eqd_relate pre2 = BSTop);
+
+  (* 10. HptmapVerified *_hc hooks, reverse-index kill, and signed-zero key distinction *)
+  let hc =
+    api_mk_eq_hc_hooks
+      (fun x -> x) ( == ) ( == )
+      (fun x -> x) ( == ) ( == )
+      (fun x -> x) ( == ) ( == )
+      (fun z -> z) ( == )
+  in
+  let sh0 = api_eqd_add_dep_hc hc e1 z1_32 (api_eqd_add_dep_hc hc e2 z2_32 api_eqd_empty) in
+  let sh1 = api_eqd_assign_hc hc e1 e2 z1_32 sh0 in
+  check "hc assign unites e1 == e2" (api_eqs_contains e1 (api_state_eqs sh1));
+  check "hc is_included reflexive" (api_eqd_is_included_hc hc sh1 sh1);
+  let sh_join = api_eqd_join_hc hc sh1 sh1 in
+  check "hc join idempotent" (api_eqs_equal (api_state_eqs sh_join) (api_state_eqs sh1));
+  let sh_killed = api_eqd_kill_zone_hc hc KModified z1_32 sh1 in
+  check "hc indexed kill drops e1" (not (api_eqs_contains e1 (api_state_eqs sh_killed)));
+  check "eqs_classes empty after kill" (api_eqs_classes (api_state_eqs sh_killed) = []);
+  let fpos0 = api_econst_float (z 0) true in
+  let fneg0 = api_econst_float (api_ieee_neg_zero true) true in
+  check "issue #117 signed zeros distinct eqb" (not (api_sym_expr_eqb fpos0 fneg0));
+  check "issue #117 signed zeros distinct hash"
+    (not (BigZ.equal (api_sym_expr_hash fpos0) (api_sym_expr_hash fneg0)));
+  let dm_f = api_dep_add fpos0 z1 (api_dep_add fneg0 z2 api_dep_empty) in
+  check "issue #117 signed zeros distinct in dep_map"
+    (api_dep_find fpos0 dm_f = Some z1 && api_dep_find fneg0 dm_f = Some z2);
 
   print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
   print_endline "OCaml EQUALITY_CORE interface + smoke checks passed."

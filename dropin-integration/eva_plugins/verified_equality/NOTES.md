@@ -2,7 +2,7 @@
 
 Adapter: [`./verified_equality.ml`](./verified_equality.ml). Core: `Equality_core_rocq` (extracted from [`../../../equality-verified/rocq/EqApi.v`](../../../equality-verified/rocq/EqApi.v)). Reproducers: [`../../reproducers/equality/`](../../reproducers/equality/) ([`cases.json`](../../reproducers/equality/cases.json)).
 
-Registered as `verified-equality` with `Eva.Domain.register_functor`, priority 9, like the native `equality` domain. It is a functor over the value abstraction, as the native one, because it reads the cvalue component of values (singleton checks, pointer comparability, signed zeros, origins). The domain state is the core's `eq_domain_state` (partition `eds_eqs`, dependency map `eds_deps`, modified zone `eds_modified`).
+Registered as `verified-equality` with `Eva.Domain.register_functor`, priority 9, like the native `equality` domain. It is a functor over the value abstraction, as the native one, because it reads the cvalue component of values (singleton checks, pointer comparability, signed zeros, origins). The domain state is the core's `eq_domain_state` (Patricia partition `eds_eqs`, Patricia dependency map `eds_deps`, modified zone `eds_modified`, and derived reverse base-to-expressions index `eds_rev`).
 
 Line numbers below refer to `verified_equality.ml` as written with these notes.
 
@@ -12,25 +12,25 @@ Line numbers below refer to `verified_equality.ml` as written with these notes.
 
 | Eva operation | Core function | Adapter line |
 | :--- | :--- | ---: |
-| `top`, `empty` | `api_eqd_top`, `api_eqd_empty` | 454, 743 |
-| `is_included`, `join`, `widen`, `narrow` | `api_eqd_is_included`, `api_eqd_join`, `api_eqd_widen`, `api_eqd_narrow` | 455-458 |
-| kills (`assign` destination, `logic_assign`, Mem_exec `overwrite`) | `api_eqd_kill_zone KModified` (inside `api_eqd_assign` for assignments) | 628, 736, 757 |
-| `assign` (guard on the dependencies of the right expression and of the address of the left lvalue, union) | `api_eqd_assign` | 628-654 |
-| `assume` on `e1 == e2` / `!(e1 != e2)` (volatile, scalar type and signed-zero guards, union) | `api_eqd_assume_eq` | 676-701 |
-| registration of memory footprints | `api_dep_add`, `api_state_make` | 501-517 |
-| equivalents of an expression (`extract_expr`, `extract_lval`, `reduce_further`) | `api_eqd_find_equivalents` | 535-571 |
-| `show_expr` | `api_eqs_find` | 728 |
-| `enter_scope`, `leave_scope` | `api_eqd_enter_scope`, `api_eqd_leave_scope` (`KDeleted`, the modified zone is kept) | 740-741 |
-| `start_call`, non-recursive (modes `all` / `formals` / `none`) | `api_eqd_start_call` with the formal/actual pairs | 706-718 |
-| `start_call`, recursive | `api_eqd_start_recursive_call` (models `substitution` and `base_withdrawal`, kills frame bases in `CallISCaller`, starts from `eqs_empty` in `formals`/`none`) | 706-711 |
-| `finalize_call`, non-recursive | `api_eqd_finalize_call` (concat for `formals`/`none`) | 720-722 |
-| `finalize_call`, recursive | `api_eqd_finalize_recursive_call` (kills frame bases in `post`, translates `eds_modified post` back through reverted `substitution` via `z_revert_subst`, then delegates to `eqd_finalize_call`; fixes #181) | 720-726 |
-| `relate` (Mem_exec) | `api_eqd_relate` (`BSFin []` when no equalities are tracked, `BSTop` otherwise) | 751-755 |
-| comparison of expression keys | `api_sym_expr_cmp` / `api_sym_expr_eqb` (proved total order, `sym_expr_cmp_eq`, `sym_expr_eqb_eq`) | 90, 146-150 |
+| `top`, `empty` | `api_eqd_top`, `api_eqd_empty` (with `Zone_hc`-interned modified zones), `api_eqd_prune_empty_deps` | `top_state`, `empty_state` |
+| `is_included`, `join`, `widen`, `narrow` | `api_eqd_is_included_hc`, `api_eqd_join_hc`, `api_eqd_widen_hc`, `api_eqd_narrow_hc` | `Internal` |
+| kills (`assign` destination, `logic_assign`, Mem_exec `overwrite`) | `api_eqd_kill_zone_hc KModified` (indexed via `eds_rev`; inside `api_eqd_assign_hc` for assignments) | `kill`, `assign`, `logic_assign`, `overwrite` |
+| `assign` (guard on the dependencies of the right expression and of the address of the left lvalue, union) | `api_eqd_assign_hc` | `assign` |
+| `assume` on `e1 == e2` / `!(e1 != e2)` (volatile, scalar type and signed-zero guards, union) | `api_eqd_assume_eq_hc` | `assume` |
+| incremental registration of memory footprints | `api_eqd_add_dep_hc` | `register_deps` |
+| equivalents of an expression (`extract_expr`, `extract_lval`, `reduce_further`) | `api_eqd_find_equivalents` (guarded by O(1) `api_eqs_is_empty` fast path) | `coop_eval`, `extract_expr`, `extract_lval`, `reduce_further` |
+| `show_expr` | `api_eqs_find` | `show_expr` |
+| `enter_scope`, `leave_scope` | `api_eqd_enter_scope_hc`, `api_eqd_leave_scope_hc` (`KDeleted`, the modified zone is kept) | `enter_scope`, `leave_scope` |
+| `start_call`, non-recursive (modes `all` / `formals` / `none`) | `api_eqd_start_call_hc` (starting from `empty_state` in `formals`/`none` modes so Mem_exec keys stay canonical) | `start_call` |
+| `start_call`, recursive | `api_eqd_start_recursive_call_hc` (models `substitution` and `base_withdrawal`, kills frame bases in `CallISCaller`, starts from `eqs_empty` in `formals`/`none`) | `start_call` |
+| `finalize_call`, non-recursive | `api_eqd_finalize_call_hc` (concat for `formals`/`none`) | `finalize_call` |
+| `finalize_call`, recursive | `api_eqd_finalize_recursive_call_hc` (kills frame bases in `post`, translates `eds_modified post` back through reverted `substitution` via `z_revert_subst`, then delegates to `eqd_finalize_call_hc`; fixes #181) | `finalize_call` |
+| `relate` (Mem_exec) | `api_eqd_relate` (`BSFin []` when no equalities are tracked, `BSTop` otherwise) | `relate` |
+| expression comparison & hash | `api_sym_expr_eqb` / `Sym_hc` (bit-exact `Int64.bits_of_float`, `-0.0 <> +0.0`) | `Sym_hc` |
 
 ### Conversions (adapter TCB)
 
-- **Zones** (`zone_of`, 200): `Memory_zone.Top (Top, _)` -> `ZTop (BSTop, 0)`; `Top (Set s, _)` -> `ZTop (BSFin sorted ids, 0)`; `Map` -> one `ZMap [(base id, itvs)]` per base, merged with the core's `z_join` so the result is well formed. Intervals (`itvs_of`, 194) are inclusive bit ranges folded with the core's `insert_itv`; `Int_Intervals` top -> `IItvTop`. Origins are not modelled (0). Base ids come from `Dropin_glue.zid` (`Base.id`).
+- **Zones** (`zone_of`, `Zone_hc`, `ZoneMemo`): `Memory_zone.Top (Top, _)` -> `z_top_hc`; `Top (Set s, _)` -> `ZTop (BSFin sorted ids, 0)`; `Map` -> sorted `ZMap` with non-empty intervals folded via `insert_itv`, hash-consed in `Zone_hc` (`Weak.Make` + `Ephemeron.K1` tags) and memoized per `Memory_zone.t` via `ZoneMemo` (`Ephemeron.K1`). Origins are not modelled (0). Base ids come from `Dropin_glue.zid` (`Base.id`).
 - **Scope sentinels** (`sentinel`, `zone_of_vars`, 219-235): every variable gets a sentinel bit at offset -1 of its base. No write reaches it (writes are valid bits, offsets >= 0). Scope zones (`enter_scope`, `leave_scope`, recursive `start_call`, the recursion fallback) add the sentinels of their variables. The sentinel is the footprint of the variable's address (below).
 - **Types** (`ity`, `sty_opt`, 245-262): integer kinds -> `TyInt (bits, signed)`, except `_Bool` -> `TyInt (1, false)` (so that `(_Bool)x` and `(unsigned char)x` are different keys); `float` / `double` -> `TyFloat false/true`; pointers -> `TyPtr`. `long double`, `_Float32`/`_Float64`, aggregates and types carrying the bitfield attribute are not translated.
 - **Expressions** (`tr_exp` and friends, 324-423). The adapter does not use the native `Hcexprs` at all (no `HCE`, no `HCESet`, no `syntactic_lvalues`, no `replace`, no `HCEToZone`/`BaseToHCESet`). Each Eva expression is translated to the core's `sym_expr`:
@@ -40,9 +40,9 @@ Line numbers below refer to `verified_equality.ml` as written with these notes.
   - addresses are explicit bit-level arithmetic over a 0-bit integer type `aty` (240) that no C type maps to: the base address of `x` is `ECast (TyPtr, ELVar (id x, aty, false))` (a marker key, never a C expression), `Field f` adds `fieldBitsOffset f`, `Index i` adds `i * bitsSizeOf elt`, `PlusPI`/`MinusPI` add or subtract `i * bitsSizeOf pointee`, and `AddrOf`/`StartOf` give the address cast to `TyPtr` (`as_ptr`, 287) so it has the type of the pointer it is assigned to. The key of an address therefore contains every lvalue the address depends on (index variables, pointers): this is what makes the core kill `&a[i]`, `&ptr->y` and `m[i]` when `i` or `ptr` is written (fix of #21). Bitfield lvalues are not translated.
   - The property the adapter relies on (not proved): two Eva expressions with the same key have the same concrete value. It holds for the translation above because constants are bit-exact, lvalue keys carry the scalar type that determines how the cell is read, and addresses are computed in bits (two lvalues with the same key have the same address and read type). Distinct keys with equal values (for instance `&a[i]` and `a + i`) only lose precision.
 - **Dependency footprints** (`lval_zone`, `register_deps`, 491-517), as the native `add_one_dep`: a plain variable -> `Locations.zone_of_varinfo`; any other read lvalue -> `Eva_ast.PreciseDepsOf.zone_of_exp` of the lvalue in the current valuation. All read lvalues of a translated expression are registered (the native domain registers only the outermost lvalues, but the core's `expr_deps` recomputes the footprint of an expression from the footprints of its lvalue nodes). The base marker of a variable gets the variable's scope sentinel: the address is constant, so any zone is a sound footprint; this one makes scope exit remove the addresses of a dead local, as the native `Deleted` kill does, while no write to the variable (for instance to another field or element) kills them.
-- **Reverse table** (`reverse`, 152): the core stores keys only; to evaluate a class member with the oracle, the adapter keeps, for each key, the first Eva expression translated to it. It replaces `HCE.to_exp`. A member without an entry is skipped (no reduction).
-- **Datatype** (92-145): `compare`, `equal`, `hash` are structural over the core state (classes, dependency map, zone), using the core's `sym_expr_cmp`; the core keeps classes and partitions sorted. The dependency map is a balanced search tree (Stdlib `FMapAVL`) whose shape is not canonical, so it is compared and hashed through `api_dep_bindings`, its bindings in increasing key order. No further canonicalization is needed, and equal states hash equally.
-- **Option** `-eva-equality-through-calls` / `-eva-equality-through-calls-function` read as in the native domain (`call_init_state`, 430); an unknown value (native `assert false`) is read as `formals`.
+- **Reverse table** (`reverse`, `RevSymTbl`): the core stores keys only; to evaluate a class member with the oracle, the adapter keeps, for each live interned key, the first Eva expression translated to it in an `Ephemeron.K1` table so unreachable expressions are GC'd. It replaces `HCE.to_exp`. A member without an entry is skipped (no reduction).
+- **Weak hash-consing & Datatype (`Sym_hc`, `Zone_hc`, `Eqs_hc`, `Dep_hc`, `Rev_hc`, `cmp_state`, `equal_state`, `hash_state`)**: `HptmapVerified` Patricia nodes (`eds_eqs`, `eds_deps`, `eds_rev`) and leaves (`sym_expr`, `zone`) are hash-consed via `Weak.Make` with lazy `Ephemeron.K1` unique integer tags and allocation-free O(1) `node_hash`. `equal_state`, `cmp_state`, and `hash_state` operate in O(1) directly on the canonical tags of `(eds_eqs, eds_deps, eds_modified)` with zero `api_dep_bindings` tree flattening, deliberately ignoring the derived `eds_rev` index so harmless stale index entries never affect Datatype consistency.
+- **Option** `-eva-equality-through-calls` / `-eva-equality-through-calls-function` read as in the native domain (`call_init_state`); an unknown value (native `assert false`) is read as `formals`.
 
 ### Not computed by the core (native Eva logic kept, or sound fallback)
 
@@ -59,7 +59,7 @@ Line numbers below refer to `verified_equality.ml` as written with these notes.
 | native `replace` on `Modified` kills (substituting an equivalent lvalue for the written one inside terms) | not modelled by the core: such terms are removed (precision only) | - |
 | `eqd_is_included` | the core compares partitions and modified zones, not dependency maps (native also checks `Deps.is_included`); probed with a loop whose pointer target set grows while an equality on `*p` persists: same statuses as native and cvalue (all Unknown). Residual gap of the core's lattice, not observed live | 455 |
 
-Fast path: `DROPIN_FAST_PATH=1` enables only `a == b` short-circuits in `join` and `is_included` (455-456). No other physical equality, no `Obj.magic`, no `assert false`.
+Fast path: unconditional physical equality `( == )` is passed to `api_mk_eq_hc_hooks` as the verified `fast_eq` / `val_eq` callbacks and used for `a == b` short-circuits in `Internal.{is_included,join,widen,narrow}` (proved sound in Rocq via `wf_hc_hooks`, no `DROPIN_FAST_PATH` environment gate needed). No `Obj.magic`, no `assert false`.
 
 ## (b) Defect locus and live results
 
