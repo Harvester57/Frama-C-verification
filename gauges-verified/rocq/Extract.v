@@ -4,12 +4,12 @@ From Stdlib Require Import ZArith.
 From Corelib Require BinNums.PosDef BinNums.NatDef BinNums.IntDef.
 From IvalVerified Require Import IvalSpec.
 From GaugesVerified Require Import
-  GaugesTypes GaugesBounds GaugesLattice GaugesTransfer GaugesApi GaugesCompCertBridge.
+  GaugesTypes GaugesBounds GaugesLattice GaugesTransfer GaugesCexp GaugesApi GaugesCompCertBridge.
 
 (** ========================================================================= *)
 (** Axiom audit: 100% of the top-level theorems of the gauges files.         *)
-(** GaugesTypes (0), GaugesBounds (120), GaugesLattice (42), GaugesTransfer (37), GaugesApi (18), GaugesCompCertBridge (73), NegativeWitnesses (42) *)
-(** = 332 theorems.
+(** GaugesTypes (0), GaugesBounds (120), GaugesLattice (42), GaugesTransfer (37), GaugesCexp (16), GaugesApi (22), GaugesCompCertBridge (73), NegativeWitnesses (42) *)
+(** = 352 theorems.
     Classes: every theorem of the types, bounds, lattice, transfer and API
     files and the pure [Integers] theorems of the bridge must print
     "Closed under the global context"; bridge theorems over [Values],
@@ -245,6 +245,28 @@ Print Assumptions GaugesApi.api_narrow_sound.
 Print Assumptions GaugesApi.api_kill_bases_sound.
 Print Assumptions GaugesApi.api_join_upstream_unsound.
 Print Assumptions GaugesApi.api_widen_upstream_unsound.
+Print Assumptions GaugesApi.api_gauges_enter_loop_checked_sound.
+Print Assumptions GaugesApi.api_gauges_leave_loop_checked_sound.
+Print Assumptions GaugesApi.api_gauges_translate_cexp_sound.
+Print Assumptions GaugesApi.api_gauges_assign_cexp_sound.
+
+(* GaugesCexp (16 theorems) *)
+Print Assumptions GaugesCexp.canon_amap_find.
+Print Assumptions GaugesCexp.canon_gstate_wf.
+Print Assumptions GaugesCexp.canon_gstate_sound.
+Print Assumptions GaugesCexp.lower_gauge_cexp_wf.
+Print Assumptions GaugesCexp.gauges_enter_loop_checked_wf.
+Print Assumptions GaugesCexp.gauges_enter_loop_checked_sound.
+Print Assumptions GaugesCexp.gauges_leave_loop_checked_wf.
+Print Assumptions GaugesCexp.gauges_leave_loop_checked_sound.
+Print Assumptions GaugesCexp.gauges_inc_checked_wf.
+Print Assumptions GaugesCexp.gauges_inc_checked_sound.
+Print Assumptions GaugesCexp.gauges_join_checked_sound.
+Print Assumptions GaugesCexp.gauges_widen_checked_sound.
+Print Assumptions GaugesCexp.gauges_is_included_checked_sound.
+Print Assumptions GaugesCexp.gauges_translate_cexp_sound.
+Print Assumptions GaugesCexp.gauges_assign_cexp_sound.
+Print Assumptions GaugesCexp.gauges_assume_checked_sound.
 
 (* GaugesCompCertBridge (73 theorems) *)
 Print Assumptions GaugesCompCertBridge.bridge_int_add_wrap.
@@ -525,7 +547,7 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.sqrtrem => "(fun a -> (a, a))"
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shiftl".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> x)".
 
-(* GAUGES_CORE: 92 operations. *)
+(* GAUGES_CORE: 110 operations. *)
 Extraction "gauges_core_rocq.ml"
   GaugesApi.api_gb_make
   GaugesApi.api_gb_lo
@@ -618,4 +640,22 @@ Extraction "gauges_core_rocq.ml"
   GaugesApi.api_widen
   GaugesApi.api_widen_upstream
   GaugesApi.api_narrow
-  GaugesApi.api_kill_bases.
+  GaugesApi.api_kill_bases
+  GaugesApi.api_gauges_ext_top
+  GaugesApi.api_gauges_ext_empty
+  GaugesApi.api_gauges_canon_state
+  GaugesApi.api_gauges_is_included_checked
+  GaugesApi.api_gauges_join_checked
+  GaugesApi.api_gauges_widen_checked
+  GaugesApi.api_gauges_narrow_checked
+  GaugesApi.api_gauges_enter_loop_checked
+  GaugesApi.api_gauges_leave_loop_checked
+  GaugesApi.api_gauges_inc_checked
+  GaugesApi.api_gauges_kill_bases_checked
+  GaugesApi.api_gauges_top_preserve_loops
+  GaugesApi.api_gauges_eval_var_checked
+  GaugesApi.api_gauges_assume_checked
+  GaugesApi.api_gauges_start_call_checked
+  GaugesApi.api_gauges_gv_make_checked
+  GaugesApi.api_gauges_translate_cexp
+  GaugesApi.api_gauges_assign_cexp.

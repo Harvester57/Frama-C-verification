@@ -1,6 +1,6 @@
 From Stdlib Require Import ZArith Bool List.
 From IvalVerified Require IvalSpec.
-From GaugesVerified Require Import GaugesTypes GaugesBounds GaugesTransfer.
+From GaugesVerified Require Import GaugesTypes GaugesBounds GaugesTransfer GaugesCexp.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -437,4 +437,89 @@ Theorem api_widen_upstream_unsound :
     gamma_gstate s2 cs /\ ~ gamma_gstate s cs.
 Proof.
   exact g_widen_upstream_unsound.
+Qed.
+
+(** ========================================================================= *)
+(** 8. Checked loop-stack guards, absorbing-top state, and [gauge_cexp]       *)
+(** ========================================================================= *)
+
+Definition api_gauges_ext_top : gstate_ext := gauges_ext_top.
+Definition api_gauges_ext_empty : gstate_ext := gauges_ext_empty.
+Definition api_gauges_canon_state (s : gstate) : gstate := canon_gstate s.
+Definition api_gauges_is_included_checked (s1 s2 : gstate_ext) : bool :=
+  gauges_is_included_checked s1 s2.
+Definition api_gauges_join_checked (s1 s2 : gstate_ext) : gstate_ext :=
+  gauges_join_checked s1 s2.
+Definition api_gauges_widen_checked (stmt : loop_id) (s1 s2 : gstate_ext) : gstate_ext :=
+  gauges_widen_checked stmt s1 s2.
+Definition api_gauges_narrow_checked (s1 s2 : gstate_ext) : gstate_ext :=
+  gauges_narrow_checked s1 s2.
+Definition api_gauges_enter_loop_checked (lid : loop_id) (s : gstate_ext)
+  : gstate_ext * bool :=
+  gauges_enter_loop_checked lid s.
+Definition api_gauges_leave_loop_checked (lid : loop_id) (s : gstate_ext) : gstate_ext :=
+  gauges_leave_loop_checked lid s.
+Definition api_gauges_inc_checked (s : gstate_ext) : gstate_ext :=
+  gauges_inc_checked s.
+Definition api_gauges_kill_bases_checked (bs : list base_id) (s : gstate_ext) : gstate_ext :=
+  gauges_kill_bases_checked bs s.
+Definition api_gauges_top_preserve_loops (s : gstate_ext) : gstate_ext :=
+  gauges_top_preserve_loops s.
+Definition api_gauges_eval_var_checked (s : gstate_ext) (b : base_id) : option gval :=
+  gauges_eval_var_checked s b.
+Definition api_gauges_assume_checked (s : gstate_ext) (b : base_id) (v : gval)
+  : option gstate_ext :=
+  gauges_assume_checked s b v.
+Definition api_gauges_start_call_checked (args : list (base_id * option gval)) : gstate_ext :=
+  gauges_start_call_checked args.
+Definition api_gauges_gv_make_checked (is_weak : bool) (b : base_id) (i : IvalSpec.itv)
+  : option gval :=
+  gauges_gv_make_checked is_weak b i.
+Definition api_gauges_translate_cexp (cfg : gconfig) (s : gstate) (ce : gauge_cexp)
+  : option gauge :=
+  gauges_translate_cexp cfg s ce.
+Definition api_gauges_assign_cexp (cfg : gconfig) (s : gstate_ext) (d : gdest)
+  (ce : gauge_cexp) : gstate_ext :=
+  gauges_assign_cexp cfg s d ce.
+
+Theorem api_gauges_enter_loop_checked_sound : forall lid s env lams,
+  wf_gstate_ext s ->
+  gamma_gstate_ext s (mk_gcs env lams) ->
+  wf_gstate_ext (fst (api_gauges_enter_loop_checked lid s)) /\
+  gamma_gstate_ext (fst (api_gauges_enter_loop_checked lid s)) (mk_gcs env (0 :: lams)).
+Proof.
+  intros lid s env lams Hwf Hg. split.
+  - exact (gauges_enter_loop_checked_wf lid s Hwf).
+  - exact (gauges_enter_loop_checked_sound lid s env lams Hg).
+Qed.
+
+Theorem api_gauges_leave_loop_checked_sound : forall lid s env lam lams,
+  wf_gstate_ext s ->
+  gamma_gstate_ext s (mk_gcs env (lam :: lams)) ->
+  wf_gstate_ext (api_gauges_leave_loop_checked lid s) /\
+  gamma_gstate_ext (api_gauges_leave_loop_checked lid s) (mk_gcs env lams).
+Proof.
+  intros lid s env lam lams Hwf Hg. split.
+  - exact (gauges_leave_loop_checked_wf lid s Hwf).
+  - exact (gauges_leave_loop_checked_sound lid s env lam lams Hwf Hg).
+Qed.
+
+Theorem api_gauges_translate_cexp_sound : forall cfg s cs ce g c,
+  cfg_wf cfg -> wf_gstate s -> gauge_cexp_wf ce ->
+  gamma_gstate s cs ->
+  gexp_sem cfg (gc_env cs) (lower_gauge_cexp ce) c ->
+  api_gauges_translate_cexp cfg s ce = Some g ->
+  wf_gauge g /\ gamma_gauge (gc_lams cs) g c.
+Proof.
+  exact gauges_translate_cexp_sound.
+Qed.
+
+Theorem api_gauges_assign_cexp_sound : forall cfg s cs d ce env',
+  cfg_wf cfg -> wf_gstate_ext s -> gauge_cexp_wf ce ->
+  gamma_gstate_ext s cs ->
+  gdest_post cfg d (lower_gauge_cexp ce) (gc_env cs) env' ->
+  wf_gstate_ext (api_gauges_assign_cexp cfg s d ce) /\
+  gamma_gstate_ext (api_gauges_assign_cexp cfg s d ce) (mk_gcs env' (gc_lams cs)).
+Proof.
+  exact gauges_assign_cexp_sound.
 Qed.

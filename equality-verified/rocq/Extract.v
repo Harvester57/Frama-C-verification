@@ -4,11 +4,11 @@ From Stdlib Require Import ZArith.
 From Corelib Require BinNums.PosDef BinNums.NatDef BinNums.IntDef.
 From IvalVerified Require Import IvalSpec.
 From EqualityVerified Require Import
-  EqTypes EqPartition EqDomain EqApi EqCompCertBridge NegativeWitnesses.
+  EqTypes EqPartition EqDomain EqCexp EqApi EqCompCertBridge NegativeWitnesses.
 
 (** ========================================================================= *)
 (** Axiom audit: 100% of the top-level theorems of the equality files.        *)
-(** EqTypes (8), EqPartition (66), EqDomain (46), EqApi (39), EqCompCertBridge (41), NegativeWitnesses (17) = 217 theorems.
+(** EqTypes (8), EqPartition (66), EqDomain (46), EqCexp (9), EqApi (42), EqCompCertBridge (42), NegativeWitnesses (17) = 230 theorems.
     Classes: every theorem outside EqCompCertBridge.v must print
     "Closed under the global context"; EqCompCertBridge.v theorems may
     only use the 4 standard Stdlib.Reals axioms and CompCert Events
@@ -181,8 +181,22 @@ Print Assumptions EqApi.api_eqd_finalize_call_sound.
 Print Assumptions EqApi.api_eqd_start_recursive_call_sound.
 Print Assumptions EqApi.api_eqd_finalize_recursive_call_sound.
 Print Assumptions EqApi.api_eqd_relate_sound.
+Print Assumptions EqApi.api_eq_encode_cexp_sound.
+Print Assumptions EqApi.api_eq_encode_float_signed_zero_distinct.
+Print Assumptions EqApi.api_eq_encode_cexp_deps_complete.
 
-(* EqCompCertBridge (41 theorems) *)
+(* EqCexp (9 theorems) *)
+Print Assumptions EqCexp.eq_sentinel_wf.
+Print Assumptions EqCexp.eq_sentinel_mem.
+Print Assumptions EqCexp.eq_sentinel_disjoint_nonneg.
+Print Assumptions EqCexp.eq_zone_of_vars_wf.
+Print Assumptions EqCexp.eq_encode_cexp_sound.
+Print Assumptions EqCexp.eq_encode_float_signed_zero_distinct.
+Print Assumptions EqCexp.eq_encode_cexp_deps_complete.
+Print Assumptions EqCexp.eq_register_deps_wf.
+Print Assumptions EqCexp.eq_encode_cexp_register_covers_all_lvals.
+
+(* EqCompCertBridge (42 theorems) *)
 Print Assumptions EqCompCertBridge.cval_to_val_of_val_to_cval_int32.
 Print Assumptions EqCompCertBridge.cval_to_val_of_val_to_cval_int64.
 Print Assumptions EqCompCertBridge.cval_to_val_of_val_to_cval_float.
@@ -224,6 +238,7 @@ Print Assumptions EqCompCertBridge.bridge_stmt_sifthenelse_oeq.
 Print Assumptions EqCompCertBridge.bridge_stmt_sloop.
 Print Assumptions EqCompCertBridge.bridge_example1_transitive_eq.
 Print Assumptions EqCompCertBridge.bridge_example2_memory_sassign.
+Print Assumptions EqCompCertBridge.bridge_encode_compcert_signed_zero_distinct.
 
 (* NegativeWitnesses (17 theorems) *)
 Print Assumptions NegativeWitnesses.fixed_stale_addrof_kill_satisfies_spec.
@@ -404,7 +419,7 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> x)".
 Extract Inlined Constant Init.Nat.ltb => "(<)".
 Extract Inlined Constant Init.Nat.max => "Stdlib.max".
 
-(* EQUALITY_CORE: 86 operations. *)
+(* EQUALITY_CORE: 91 operations. *)
 Extraction "equality_core_rocq.ml"
   EqApi.api_ty_int
   EqApi.api_ty_float
@@ -486,6 +501,11 @@ Extraction "equality_core_rocq.ml"
   EqApi.api_eqd_start_recursive_call
   EqApi.api_eqd_finalize_recursive_call
   EqApi.api_eqd_relate
+  EqApi.api_eq_sentinel
+  EqApi.api_eq_zone_of_vars
+  EqApi.api_eq_encode_cexp
+  EqApi.api_eq_encode_clval
+  EqApi.api_eq_register_deps
   EqApi.api_eqd_kill_zone_upstream
   EqApi.api_eqd_leave_scope_upstream
   EqApi.api_eqd_finalize_call_upstream

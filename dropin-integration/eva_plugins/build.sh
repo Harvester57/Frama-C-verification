@@ -54,8 +54,9 @@ for core in ${CORES}; do
   core_cmx+=("${m}.cmx")
 done
 ocamlfind ocamlopt -package "${PKGS}" -w "${WARN}" -c dropin_glue.ml
+ocamlfind ocamlopt -package "${PKGS}" -w "${WARN}" -c dropin_bridge.ml
 ocamlfind ocamlopt -shared -o "${OUT}/dropin_common.cmxs" \
-  zarith_shim.cmx float_shim.cmx "${core_cmx[@]}" dropin_glue.cmx float_shim_stubs.o
+  zarith_shim.cmx float_shim.cmx "${core_cmx[@]}" dropin_glue.cmx dropin_bridge.cmx float_shim_stubs.o
 
 ocamlfind ocamlopt -package "${PKGS}" -c dropin_profile.ml
 ocamlfind ocamlopt -shared -o "${OUT}/dropin_profile.cmxs" dropin_profile.cmx

@@ -77,6 +77,34 @@ REQUIRED_OCTAGONS_OPS: tuple[str, ...] = (
     "oct_assign_int_checked",
 )
 
+REQUIRED_OCTAGONS_ADAPTER_OPS: tuple[str, ...] = (
+    "ov_scale_int",
+    "omz_bottom",
+    "omz_top",
+    "omz_join",
+    "omz_narrow",
+    "omz_intersects",
+    "omz_is_included",
+    "oct_ext_top",
+    "oct_ext_empty",
+    "oct_ext_is_included",
+    "oct_ext_join",
+    "oct_ext_widen",
+    "oct_ext_narrow",
+    "oct_ext_remove_var",
+    "oct_ext_register_var",
+    "oct_ext_set_interval",
+    "oct_ext_add_rel",
+    "oct_ext_kill_mzone",
+    "oct_ext_kill_varinfos",
+    "oct_rewrite_exp",
+    "oct_rewrite_binop",
+    "oct_make_octagons",
+    "oct_eval_cexp",
+    "oct_assign_cexp",
+    "oct_finalize_recursive",
+)
+
 KNOWN_OCTAGONS_BUG_IDS: tuple[str, ...] = (
     "bug_octagon_self_indirect_sub_delta",
     "bug_octagon_minuspp_unscaled",
@@ -208,6 +236,7 @@ def test_prototype_layout_and_required_files() -> None:
         "rocq/OctDiamond.v",
         "rocq/OctLattice.v",
         "rocq/OctTransfer.v",
+        "rocq/OctCexp.v",
         "rocq/OctApi.v",
         "rocq/OctCompCertBridge.v",
         "rocq/NegativeWitnesses.v",
@@ -333,6 +362,10 @@ def test_extracted_ocaml_and_audited_shims() -> None:
     assert "==" not in ml_code, "extracted octagons_core_rocq.ml must not use physical equality (==)"
     assert ":=" not in ml_code, "extracted octagons_core_rocq.ml must not use mutable assignment (:=)"
     assert not re.search(r"\bref\b", ml_code), "extracted octagons_core_rocq.ml must not use mutable refs"
+    for op in REQUIRED_OCTAGONS_ADAPTER_OPS:
+        assert re.search(rf"\bval\s+api_{re.escape(op)}\s*:", mli_code), (
+            f"extracted octagons_core_rocq.mli missing adapter op: api_{op}"
+        )
 
     fval_rocq = REPO_ROOT / "fval-verified" / "rocq"
     for shim_name in AUDITED_SHIM_FILES:
@@ -381,7 +414,7 @@ def test_rocq_report_green_when_present() -> None:
     assert rdata["zero_assert_false"] is True
     assert rdata["zero_physical_equality"] is True
     assert rdata["zero_mutable_refs"] is True
-    assert rdata["exported_operations_count"] == len(REQUIRED_OCTAGONS_OPS)
+    assert rdata["exported_operations_count"] == (len(REQUIRED_OCTAGONS_OPS) + len(REQUIRED_OCTAGONS_ADAPTER_OPS))
     assert rdata["ocaml_compile_ok"] is True
     assert rdata["signature_check_ok"] is True
     assert rdata["assumptions_checked"] >= 205

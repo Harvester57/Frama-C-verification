@@ -14,11 +14,12 @@ The proof and differential figures below come from [`./rocq/rocq_report.json`](.
 | [`./rocq/GaugesBounds.v`](./rocq/GaugesBounds.v) | Soundness of bounds, values, gauges, state accessors and the map operations |
 | [`./rocq/GaugesLattice.v`](./rocq/GaugesLattice.v) | `enter_loop`, `inc`, `leave_loop`, `join`, `is_included`, `widen`, `narrow`, `kill_bases` |
 | [`./rocq/GaugesTransfer.v`](./rocq/GaugesTransfer.v) | Expression translation with overflow and cast guards, assignment, `assume`, `backward_loop`, call entry |
-| [`./rocq/GaugesApi.v`](./rocq/GaugesApi.v) | The 92 exported `api_*` operations and their soundness theorems |
+| [`./rocq/GaugesCexp.v`](./rocq/GaugesCexp.v) | Canonicalized absorbing-top state (`gstate_ext`), checked loop-stack entry/exit/increment guards, `Base.Variable` rejection, and `gauge_cexp` lowering/assignment |
+| [`./rocq/GaugesApi.v`](./rocq/GaugesApi.v) | The 110 exported `api_*` operations and their soundness theorems |
 | [`./rocq/GaugesCompCertBridge.v`](./rocq/GaugesCompCertBridge.v) | Bridge to `compcert.lib.Integers`, `compcert.common.Values`, `compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep}` |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 10 catalogued upstream behaviours with refutation, fixed and companion theorems |
 | [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for every theorem, extraction directives |
-| [`./rocq/extracted/gauges_core_rocq.ml`](./rocq/extracted/gauges_core_rocq.ml), [`./rocq/extracted/gauges_core_rocq.mli`](./rocq/extracted/gauges_core_rocq.mli) | Committed extraction (`2,235` and `672` lines) |
+| [`./rocq/extracted/gauges_core_rocq.ml`](./rocq/extracted/gauges_core_rocq.ml), [`./rocq/extracted/gauges_core_rocq.mli`](./rocq/extracted/gauges_core_rocq.mli) | Committed extraction (`2,559` and `782` lines) |
 | [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) | Zarith shim, byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) |
 | [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json) | Six-gate offline verification and its report |
 | [`./diff/c99_gauges_oracle.c`](./diff/c99_gauges_oracle.c) | C99 oracle: `143` programs |
@@ -27,13 +28,13 @@ The proof and differential figures below come from [`./rocq/rocq_report.json`](.
 | [`./TCB_AUDIT.md`](./TCB_AUDIT.md) | Trusted computing base audit |
 | [`../docs/PLAN_GAUGES_VERIFIED.md`](../docs/PLAN_GAUGES_VERIFIED.md) | Plan as shipped, deviations and results |
 
-There are 8 `.v` files: 7 proof files and `Extract.v`.
+There are 9 `.v` files: 8 proof files and `Extract.v`.
 
 ---
 
-## Scope: 92 Exported Operations
+## Scope: 110 Exported Operations
 
-[`./rocq/GaugesApi.v`](./rocq/GaugesApi.v) exports 92 `api_*` values, all listed in the extraction command of `Extract.v` and present in the extracted `.mli`:
+[`./rocq/GaugesApi.v`](./rocq/GaugesApi.v) exports 110 `api_*` values, all listed in the extraction command of `Extract.v` and present in the extracted `.mli`:
 
 | Group | Count | Content |
 | :--- | ---: | :--- |
@@ -43,8 +44,9 @@ There are 8 `.v` files: 7 proof files and `Extract.v`.
 | States and accessors | 13 | `iter_precise`, `iter_multiple`, `state_make`, `empty`, `top`, `find_value`, `coeffs_of`, `extract_gauge`, `eval_gauge`, `store_gauge`, `kill_base` and accessors |
 | Configuration, expressions, destinations, transfer | 26 | Constructors of the configuration, types, expressions and destinations; `fits_in_type`, `translate_exp`, `assign`, `kill_list`, `eval_var`, `backward_loop`, `assume`, `bind_arg`, `start_call`; four of the six `_upstream` variants |
 | Lattice and loop lifecycle | 10 | `enter_loop`, `inc`, `leave_loop`, `join`, `is_included`, `widen`, `narrow`, `kill_bases`; the two other `_upstream` variants |
+| Checked adapter core (`GaugesCexp`) | 18 | `api_gauges_ext_{top,empty}`, `api_gauges_canon_state`, `api_gauges_{is_included,join,widen,narrow,enter_loop,leave_loop,inc,kill_bases,eval_var,assume,start_call,gv_make}_checked`, `api_gauges_top_preserve_loops`, `api_gauges_{translate,assign}_cexp` |
 
-Six of the 92 are `_upstream` variants (`api_fits_in_type_upstream`, `api_gauge_from_state_upstream`, `api_translate_exp_upstream`, `api_assign_upstream`, `api_join_upstream`, `api_widen_upstream`). They are faithful transcriptions of the upstream code, exported so that the probe can run them next to the verified operations. They are not verified operations: `api_join_upstream_unsound` and `api_widen_upstream_unsound` prove two of them unsound, and the negative witnesses refute the translation, the assignment and the gauge extraction (`api_fits_in_type_upstream` only through the translation that calls it).
+Six of the 110 are `_upstream` variants (`api_fits_in_type_upstream`, `api_gauge_from_state_upstream`, `api_translate_exp_upstream`, `api_assign_upstream`, `api_join_upstream`, `api_widen_upstream`). They are faithful transcriptions of the upstream code, exported so that the probe can run them next to the verified operations. They are not verified operations: `api_join_upstream_unsound` and `api_widen_upstream_unsound` prove two of them unsound, and the negative witnesses refute the translation, the assignment and the gauge extraction (`api_fits_in_type_upstream` only through the translation that calls it).
 
 ---
 
@@ -90,12 +92,12 @@ Six of the 92 are `_upstream` variants (`api_fits_in_type_upstream`, `api_gauge_
 | Item | Value |
 | :--- | :--- |
 | `verify.sh` | 6/6 gates: `source_hygiene`, `clean_build`, `assumption_audit`, `extraction_hygiene`, `ocaml_compile_and_smoke`, `negative_witnesses_and_report` |
-| Proved statements | `572`: `332` Theorems + `240` Lemmas, `0` `Admitted`, `0` axioms of our own |
-| `Print Assumptions` | `332` theorems audited: `305` closed under the global context, `10` with the 4 standard `Stdlib.Reals` axioms only, `17` with those and CompCert's `Events.external_functions_sem` / `Events.inline_assembly_sem`; `unexpected_axioms: []` |
-| Rocq size | `10,476` lines in 8 `.v` files |
+| Proved statements | `608`: `352` Theorems + `256` Lemmas, `0` `Admitted`, `0` axioms of our own |
+| `Print Assumptions` | `352` theorems audited: `325` closed under the global context, `10` with the 4 standard `Stdlib.Reals` axioms only, `17` with those and CompCert's `Events.external_functions_sem` / `Events.inline_assembly_sem`; `unexpected_axioms: []` |
+| Rocq size | `11,238` lines in 9 `.v` files |
 | CompCert bridge | `73` theorems + `40` lemmas (`46` closed, `10` Reals-only, `17` with the two `Events` parameters) |
 | Negative witnesses | 10 entries, `42` theorems, all closed: 2 `bug`, 5 `design`, 3 `precond`, 0 `cand` |
-| Extraction | 92 `api_*` values; `2,235`-line `.ml`, `672`-line `.mli`; no `Obj.magic`, `assert false`, physical equality, mutable reference or float primitive; identical to the committed files |
+| Extraction | 110 `api_*` values; `2,559`-line `.ml`, `782`-line `.mli`; no `Obj.magic`, `assert false`, physical equality, mutable reference or float primitive; identical to the committed files |
 | C99 oracle | `143` programs, `20,433` records, byte-identical across `gcc -O2`, `gcc -O0`, `clang -O2`, `clang -O0` |
 | Live gauges domain, oracle programs | `634` program points; 4 option sets of `6,477` checks each, `25,908` checks, `0` failures |
 | Live gauges domain, snippets | `150` snippets in 16 families, `53,255` concrete records, `2,039` program points; 14 option sets, `149,512` checks with the gauges domain and `149,512` in the control runs without it, `0` failures |
