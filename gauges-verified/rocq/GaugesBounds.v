@@ -1155,7 +1155,7 @@ Qed.
 Lemma coeff_of_wf : forall b ii, wf_iter_info ii -> wf_gb (coeff_of b ii).
 Proof.
   intros b [n | nb coeffs] W; cbn [coeff_of]; [apply gb_zero_wf |].
-  destruct W as [_ W]. destruct (am_find b coeffs) as [c|] eqn:E.
+  destruct W as [_ [_ W]]. destruct (am_find b coeffs) as [c|] eqn:E.
   - exact (W _ _ E).
   - apply gb_zero_wf.
 Qed.
@@ -1183,7 +1183,7 @@ Qed.
 Theorem g_extract_gauge_wf : forall s b g,
   wf_gstate s -> g_extract_gauge s b = Some g -> wf_gauge g.
 Proof.
-  intros s b g [Wm Wl] H. unfold g_extract_gauge in H.
+  intros s b g [[_ Wm] Wl] H. unfold g_extract_gauge in H.
   destruct (am_find b (gs_mv s)) as [v|] eqn:E; [| discriminate].
   inversion H; subst g. split; cbn [g_ct g_coeffs].
   - exact (Wm _ _ E).
@@ -1248,22 +1248,36 @@ Proof.
   eapply g_eval_shift_sound; eassumption.
 Qed.
 
+Lemma am_add_hc_wf : forall (A : Type) (P : A -> Prop) (intern : ptree A -> ptree A) b v m,
+  (forall x, intern x = x) -> am_wf P m -> P v -> am_wf P (am_add_hc intern b v m).
+Proof.
+  intros A P intern b v m Hintern [Hpt W] Pv. split.
+  - apply wf_pt_add_hc; assumption.
+  - intros b' v' H. destruct (Z.eq_dec b' b) as [E | E].
+    + subst b'. rewrite am_find_add_hc_same in H by assumption. inversion H; subst. exact Pv.
+    + rewrite am_find_add_hc_other in H by assumption. exact (W _ _ H).
+Qed.
+
 Lemma am_add_wf : forall (A : Type) (P : A -> Prop) b v m,
   am_wf P m -> P v -> am_wf P (am_add b v m).
 Proof.
-  intros A P b v m W Pv b' v' H.
-  destruct (Z.eq_dec b' b) as [E | E].
-  - subst b'. rewrite am_find_add_same in H. inversion H; subst. exact Pv.
-  - rewrite am_find_add_other in H by exact E. exact (W _ _ H).
+  intros A P b v m W Pv. apply am_add_hc_wf; [auto | exact W | exact Pv].
+Qed.
+
+Lemma am_remove_hc_wf : forall (A : Type) (P : A -> Prop) (intern : ptree A -> ptree A) b m,
+  (forall x, intern x = x) -> am_wf P m -> am_wf P (am_remove_hc intern b m).
+Proof.
+  intros A P intern b m Hintern [Hpt W]. split.
+  - apply wf_pt_remove_hc; assumption.
+  - intros b' v' H. destruct (Z.eq_dec b' b) as [E | E].
+    + subst b'. rewrite am_find_remove_hc_same in H by assumption. discriminate.
+    + rewrite am_find_remove_hc_other in H by assumption. exact (W _ _ H).
 Qed.
 
 Lemma am_remove_wf : forall (A : Type) (P : A -> Prop) b m,
   am_wf P m -> am_wf P (am_remove b m).
 Proof.
-  intros A P b m W b' v' H.
-  destruct (Z.eq_dec b' b) as [E | E].
-  - subst b'. rewrite am_find_remove_same in H. discriminate.
-  - rewrite am_find_remove_other in H by exact E. exact (W _ _ H).
+  intros A P b m W. apply am_remove_hc_wf; [auto | exact W].
 Qed.
 
 Lemma g_store_coeffs_wf : forall b l cs l',
@@ -1271,28 +1285,30 @@ Lemma g_store_coeffs_wf : forall b l cs l',
   g_store_coeffs b l cs = Some l' ->
   Forall (fun sl => wf_iter_info (snd sl)) l'.
 Proof.
-  induction l as [| [id ii] q IH]; intros cs l' Wl Wc H; cbn [g_store_coeffs] in H.
+  induction l as [| [id ii] q IH]; intros cs l' Wl Wc H;
+    unfold g_store_coeffs in H; cbn [g_store_coeffs_hc] in H.
   - inversion H. constructor.
   - inversion Wl as [| x y Wii Wq]; subst.
     assert (Wtl : Forall wf_gb (tl cs)) by (destruct Wc; [constructor | assumption]).
     assert (Whd : wf_gb (hd gb_zero cs)) by (destruct Wc; [apply gb_zero_wf | assumption]).
-    destruct (g_store_coeffs b q (tl cs)) as [q'|] eqn:E; [| discriminate].
+    destruct (g_store_coeffs_hc gauges_hc_hooks_default b q (tl cs)) as [q'|] eqn:E; [| discriminate].
     pose proof (IH _ _ Wq Wtl E) as Wq'.
     destruct ii as [n | nb coeffs].
     + destruct (gb_equal (hd gb_zero cs) gb_zero); [| discriminate].
       inversion H; subst. constructor; assumption.
     + inversion H; subst. constructor; [| assumption].
       cbn [snd] in *. destruct Wii as [Wnb Wco]. split; [exact Wnb |].
-      apply am_add_wf; assumption.
+      apply am_add_hc_wf; [auto | exact Wco | exact Whd].
 Qed.
 
 Lemma g_store_coeffs_loops : forall b l cs l' lams,
   g_store_coeffs b l cs = Some l' -> gamma_loops l lams -> gamma_loops l' lams.
 Proof.
-  induction l as [| [id ii] q IH]; intros cs l' lams H HL; cbn [g_store_coeffs] in H.
+  induction l as [| [id ii] q IH]; intros cs l' lams H HL;
+    unfold g_store_coeffs in H; cbn [g_store_coeffs_hc] in H.
   - inversion H; subst. exact HL.
   - apply gamma_loops_cons_inv in HL. destruct HL as [lam [lq [E [HG HQ]]]]. subst lams.
-    destruct (g_store_coeffs b q (tl cs)) as [q'|] eqn:Eq; [| discriminate].
+    destruct (g_store_coeffs_hc gauges_hc_hooks_default b q (tl cs)) as [q'|] eqn:Eq; [| discriminate].
     pose proof (IH _ _ _ Eq HQ) as HQ'.
     destruct ii as [n | nb coeffs].
     + destruct (gb_equal (hd gb_zero cs) gb_zero); [| discriminate].
@@ -1301,46 +1317,54 @@ Proof.
 Qed.
 
 Lemma g_store_coeffs_other : forall b b' l cs l',
+  Forall (fun sl => wf_iter_info (snd sl)) l ->
   b' <> b -> g_store_coeffs b l cs = Some l' -> coeffs_of b' l' = coeffs_of b' l.
 Proof.
-  induction l as [| [id ii] q IH]; intros cs l' Hne H; cbn [g_store_coeffs] in H.
+  induction l as [| [id ii] q IH]; intros cs l' Wl Hne H;
+    unfold g_store_coeffs in H; cbn [g_store_coeffs_hc] in H.
   - inversion H; subst. reflexivity.
-  - destruct (g_store_coeffs b q (tl cs)) as [q'|] eqn:Eq; [| discriminate].
-    pose proof (IH _ _ Hne Eq) as IHq. unfold coeffs_of in *.
+  - inversion Wl as [| ? ? Wii Wq]; subst.
+    destruct (g_store_coeffs_hc gauges_hc_hooks_default b q (tl cs)) as [q'|] eqn:Eq; [| discriminate].
+    pose proof (IH _ _ Wq Hne Eq) as IHq. unfold coeffs_of in *.
     destruct ii as [n | nb coeffs].
     + destruct (gb_equal (hd gb_zero cs) gb_zero); [| discriminate].
       inversion H; subst. cbn [map]. rewrite IHq. reflexivity.
     + inversion H; subst. cbn [map snd coeff_of]. rewrite IHq.
-      rewrite am_find_add_other by exact Hne. reflexivity.
+      cbn [snd wf_iter_info] in Wii. destruct Wii as [_ [Hpt _]].
+      rewrite am_find_add_hc_other by (auto || assumption). reflexivity.
 Qed.
 
 Lemma g_store_coeffs_same : forall b l cs l' lams ds,
+  Forall (fun sl => wf_iter_info (snd sl)) l ->
   g_store_coeffs b l cs = Some l' -> gamma_loops l lams ->
   disp_ok cs lams ds -> disp_ok (coeffs_of b l') lams ds.
 Proof.
-  induction l as [| [id ii] q IH]; intros cs l' lams ds H HL HD; cbn [g_store_coeffs] in H.
+  induction l as [| [id ii] q IH]; intros cs l' lams ds Wl H HL HD;
+    unfold g_store_coeffs in H; cbn [g_store_coeffs_hc] in H.
   - inversion H; subst. apply gamma_loops_nil_inv in HL. subst lams.
     destruct ds; [exact I | contradiction].
-  - apply gamma_loops_cons_inv in HL. destruct HL as [lam [lq [E [HG HQ]]]]. subst lams.
+  - inversion Wl as [| ? ? Wii Wq]; subst.
+    apply gamma_loops_cons_inv in HL. destruct HL as [lam [lq [E [HG HQ]]]]. subst lams.
     destruct ds as [| d dq]; [contradiction |].
     cbn [disp_ok] in HD. destruct HD as [A B].
-    destruct (g_store_coeffs b q (tl cs)) as [q'|] eqn:Eq; [| discriminate].
-    pose proof (IH _ _ _ _ Eq HQ B) as IHq. unfold coeffs_of in *.
+    destruct (g_store_coeffs_hc gauges_hc_hooks_default b q (tl cs)) as [q'|] eqn:Eq; [| discriminate].
+    pose proof (IH _ _ _ _ Wq Eq HQ B) as IHq. unfold coeffs_of in *.
     destruct ii as [n | nb coeffs].
     + destruct (gb_equal (hd gb_zero cs) gb_zero) eqn:Ez; [| discriminate].
       apply gb_equal_eq in Ez. rewrite Ez in A.
       inversion H; subst. cbn [map disp_ok hd tl snd coeff_of]. split; assumption.
     + inversion H; subst. cbn [map disp_ok hd tl snd coeff_of].
-      rewrite am_find_add_same. split; assumption.
+      cbn [snd wf_iter_info] in Wii. destruct Wii as [_ [Hpt _]].
+      rewrite am_find_add_hc_same by (auto || assumption). split; assumption.
 Qed.
 
 Theorem g_store_gauge_wf : forall b g s s',
   wf_gstate s -> wf_gauge g -> g_store_gauge b g s = Some s' -> wf_gstate s'.
 Proof.
-  intros b g s s' [Wm Wl] [Wv Wc] H. unfold g_store_gauge in H.
-  destruct (g_store_coeffs b (gs_loops s) (g_coeffs g)) as [l|] eqn:E; [| discriminate].
+  intros b g s s' [Wm Wl] [Wv Wc] H. unfold g_store_gauge, g_store_gauge_hc in H.
+  destruct (g_store_coeffs_hc gauges_hc_hooks_default b (gs_loops s) (g_coeffs g)) as [l|] eqn:E; [| discriminate].
   inversion H; subst s'. split; cbn [gs_mv gs_loops].
-  - apply am_add_wf; assumption.
+  - apply am_add_hc_wf; [auto | exact Wm | exact Wv].
   - eapply g_store_coeffs_wf; eassumption.
 Qed.
 
@@ -1349,17 +1373,18 @@ Theorem g_store_gauge_sound : forall b g s s' cs c,
   gamma_gstate s cs -> gamma_gauge (gc_lams cs) g c ->
   gamma_gstate s' (mk_gcs (env_set (gc_env cs) b c) (gc_lams cs)).
 Proof.
-  intros b g s s' cs c _ _ H [HL Hs] [x [ds [G [D S]]]]. unfold g_store_gauge in H.
-  destruct (g_store_coeffs b (gs_loops s) (g_coeffs g)) as [l|] eqn:E; [| discriminate].
+  intros b g s s' cs c [[Hmv _] Wl] _ H [HL Hs] [x [ds [G [D S]]]].
+  unfold g_store_gauge, g_store_gauge_hc in H.
+  destruct (g_store_coeffs_hc gauges_hc_hooks_default b (gs_loops s) (g_coeffs g)) as [l|] eqn:E; [| discriminate].
   inversion H; subst s'; clear H. split; cbn [gs_mv gs_loops gc_lams gc_env].
   - eapply g_store_coeffs_loops; eassumption.
   - intros b' v Hf. unfold env_set.
     destruct (Z.eqb_spec b' b) as [Eb | Eb].
-    + subst b'. rewrite am_find_add_same in Hf. inversion Hf; subst v.
+    + subst b'. rewrite am_find_add_hc_same in Hf by (auto || assumption). inversion Hf; subst v.
       exists x, ds. cbn [g_ct g_coeffs]. split; [exact G | split; [| exact S]].
       eapply g_store_coeffs_same; eassumption.
-    + rewrite am_find_add_other in Hf by exact Eb.
-      rewrite (g_store_coeffs_other _ _ _ _ _ Eb E). apply Hs. exact Hf.
+    + rewrite am_find_add_hc_other in Hf by (auto || assumption).
+      rewrite (g_store_coeffs_other _ _ _ _ _ Wl Eb E). apply Hs. exact Hf.
 Qed.
 
 (** Loop stacks rewritten pointwise. *)
@@ -1373,13 +1398,22 @@ Proof.
     unfold gamma_lam in *. rewrite Hf. exact Hh.
 Qed.
 
+Lemma coeffs_of_map_in : forall b (f : loop_id * iter_info -> loop_id * iter_info) l,
+  (forall sl, In sl l -> coeff_of b (snd (f sl)) = coeff_of b (snd sl)) ->
+  coeffs_of b (map f l) = coeffs_of b l.
+Proof.
+  intros b f l. induction l as [| sl q IH]; intros Hf; cbn [coeffs_of map].
+  - reflexivity.
+  - f_equal.
+    + apply Hf. left. reflexivity.
+    + apply IH. intros x Hin. apply Hf. right. exact Hin.
+Qed.
+
 Lemma coeffs_of_map : forall b (f : loop_id * iter_info -> loop_id * iter_info) l,
   (forall sl, coeff_of b (snd (f sl)) = coeff_of b (snd sl)) ->
   coeffs_of b (map f l) = coeffs_of b l.
 Proof.
-  intros b f l Hf. unfold coeffs_of. induction l as [| sl q IH]; cbn [map].
-  - reflexivity.
-  - rewrite Hf, IH. reflexivity.
+  intros b f l Hf. apply coeffs_of_map_in. intros sl _. exact (Hf sl).
 Qed.
 
 Lemma wf_loops_map : forall (f : loop_id * iter_info -> loop_id * iter_info) l,
@@ -1392,48 +1426,99 @@ Qed.
 
 Theorem g_kill_base_wf : forall b s, wf_gstate s -> wf_gstate (g_kill_base b s).
 Proof.
-  intros b s [Wm Wl]. split; cbn [g_kill_base gs_mv gs_loops].
-  - apply am_remove_wf. exact Wm.
+  intros b s [Wm Wl]. split; cbn [g_kill_base g_kill_base_hc gs_mv gs_loops].
+  - apply am_remove_hc_wf; [auto | exact Wm].
   - apply wf_loops_map; [| exact Wl].
     intros [id [n | nb coeffs]] W; cbn [snd fst] in *; [exact W |].
-    destruct W as [Wn Wc]. split; [exact Wn | apply am_remove_wf; exact Wc].
+    destruct W as [Wn Wc]. split; [exact Wn | apply am_remove_hc_wf; [auto | exact Wc]].
 Qed.
 
 (** Pointwise version: the environment may change arbitrarily on [b]. *)
 Theorem g_kill_base_sound_gen : forall b s cs env',
+  wf_gstate s ->
   gamma_gstate s cs ->
   (forall b', b' <> b -> env' b' = gc_env cs b') ->
   gamma_gstate (g_kill_base b s) (mk_gcs env' (gc_lams cs)).
 Proof.
-  intros b s cs env' [HL Hs] Henv. split; cbn [g_kill_base gs_mv gs_loops gc_lams gc_env].
+  intros b s cs env' [[Hmv _] Wl] [HL Hs] Henv.
+  split; cbn [g_kill_base g_kill_base_hc gs_mv gs_loops gc_lams gc_env].
   - apply gamma_loops_map; [| exact HL].
     intros [id [n | nb coeffs]]; reflexivity.
   - intros b' v Hf.
     destruct (Z.eq_dec b' b) as [E | E].
-    + subst b'. rewrite am_find_remove_same in Hf. discriminate.
-    + rewrite am_find_remove_other in Hf by exact E.
+    + subst b'. rewrite am_find_remove_hc_same in Hf by (auto || assumption). discriminate.
+    + rewrite am_find_remove_hc_other in Hf by (auto || assumption).
       rewrite (Henv _ E).
-      rewrite coeffs_of_map; [apply Hs; exact Hf |].
-      intros [id [n | nb coeffs]]; cbn [snd fst coeff_of]; [reflexivity |].
-      rewrite am_find_remove_other by exact E. reflexivity.
+      rewrite coeffs_of_map_in; [apply Hs; exact Hf |].
+      intros [id [n | nb coeffs]] Hin; cbn [snd fst coeff_of]; [reflexivity |].
+      rewrite Forall_forall in Wl. specialize (Wl (id, MultipleIterations nb coeffs) Hin).
+      cbn [snd wf_iter_info] in Wl. destruct Wl as [_ [Hpt _]].
+      rewrite am_find_remove_hc_other by (auto || assumption). reflexivity.
 Qed.
 
 Theorem g_kill_base_sound : forall b s cs c,
+  wf_gstate s ->
   gamma_gstate s cs ->
   gamma_gstate (g_kill_base b s) (mk_gcs (env_set (gc_env cs) b c) (gc_lams cs)).
 Proof.
-  intros b s cs c H. apply g_kill_base_sound_gen; [exact H |].
+  intros b s cs c Hwf H. apply g_kill_base_sound_gen; [exact Hwf | exact H |].
   intros b' Hne. unfold env_set.
   destruct (Z.eqb_spec b' b); [contradiction | reflexivity].
+Qed.
+
+Theorem g_kill_pset_wf : forall ks s,
+  wf_pset ks -> wf_gstate s -> wf_gstate (g_kill_pset ks s).
+Proof.
+  intros ks s Hks [[Hmv Wmv] Wl].
+  split; cbn [g_kill_pset g_kill_pset_hc gs_mv gs_loops gh_mv_intern gh_mc_intern gauges_hc_hooks_default].
+  - pose proof (pt_diff_with_shape_hc_spec (fun x => x) ks (gs_mv s) (fun _ => eq_refl) Hks Hmv)
+      as [Hpt Hfind].
+    split; [exact Hpt |].
+    intros b v Hf. unfold am_find in Hf. rewrite Hfind in Hf.
+    destruct (pt_find b ks); [discriminate | exact (Wmv b v Hf)].
+  - apply wf_loops_map; [| exact Wl].
+    intros [id [n | nb coeffs]] W; cbn [snd fst] in *; [exact W |].
+    destruct W as [Wn [Hpt Wc]]. split; [exact Wn |].
+    pose proof (pt_diff_with_shape_hc_spec (fun x => x) ks coeffs (fun _ => eq_refl) Hks Hpt)
+      as [Hpt' Hfind].
+    split; [exact Hpt' |].
+    intros b c Hf. unfold am_find in Hf. rewrite Hfind in Hf.
+    destruct (pt_find b ks); [discriminate | exact (Wc b c Hf)].
+Qed.
+
+Theorem g_kill_pset_sound : forall ks s cs env',
+  wf_pset ks -> wf_gstate s ->
+  gamma_gstate s cs ->
+  (forall b', ps_mem b' ks = false -> env' b' = gc_env cs b') ->
+  gamma_gstate (g_kill_pset ks s) (mk_gcs env' (gc_lams cs)).
+Proof.
+  intros ks s cs env' Hks [[Hmv _] Wl] [HL Hs] Henv.
+  split; cbn [g_kill_pset g_kill_pset_hc gs_mv gs_loops gc_lams gc_env
+              gh_mv_intern gh_mc_intern gauges_hc_hooks_default].
+  - apply gamma_loops_map; [| exact HL].
+    intros [id [n | nb coeffs]]; reflexivity.
+  - intros b' v Hf. unfold am_find in Hf.
+    rewrite (proj2 (pt_diff_with_shape_hc_spec (fun x => x) ks (gs_mv s) (fun _ => eq_refl) Hks Hmv)) in Hf.
+    destruct (pt_find b' ks) as [u|] eqn:Ek; [discriminate |].
+    assert (Hmem : ps_mem b' ks = false).
+    { unfold ps_mem, pt_mem. rewrite Ek. reflexivity. }
+    rewrite (Henv b' Hmem).
+    rewrite coeffs_of_map_in; [apply Hs; exact Hf |].
+    intros [id [n | nb coeffs]] Hin; cbn [snd fst coeff_of]; [reflexivity |].
+    rewrite Forall_forall in Wl. specialize (Wl (id, MultipleIterations nb coeffs) Hin).
+    cbn [snd wf_iter_info] in Wl. destruct Wl as [_ [Hpt _]].
+    unfold am_find.
+    rewrite (proj2 (pt_diff_with_shape_hc_spec (fun x => x) ks coeffs (fun _ => eq_refl) Hks Hpt)).
+    rewrite Ek. reflexivity.
 Qed.
 
 Theorem g_top_wf : forall s, wf_gstate s -> wf_gstate (g_top s).
 Proof.
   intros s [Wm Wl]. split; cbn [g_top gs_mv gs_loops].
-  - intros b v H. discriminate H.
+  - apply am_wf_empty.
   - apply wf_loops_map; [| exact Wl].
     intros [id [n | nb coeffs]] W; cbn [snd fst] in *; [exact W |].
-    destruct W as [Wn Wc]. split; [exact Wn |]. intros b v H. discriminate H.
+    destruct W as [Wn Wc]. split; [exact Wn | apply am_wf_empty].
 Qed.
 
 Theorem g_top_sound : forall s cs env,
@@ -1446,144 +1531,74 @@ Proof.
 Qed.
 
 (** ------------------------------------------------------------------------- *)
-(** 6. Association maps: one generic builder                                  *)
+(** 6. Patricia tree helpers for MV and MC                                    *)
 (** ------------------------------------------------------------------------- *)
 
-(** Every binary map operation of upstream ([Hptmap.inter], [generic_join],
-    [fold2_join_heterogeneous], [binary_predicate]) is rebuilt from a function
-    of the key evaluated on a list of candidate keys.  The function always
-    looks its operands up with [am_find], so shadowed bindings of a
-    non-canonical list can never leak into a result. *)
+Fixpoint pt_forall {V : Type} (p : V -> bool) (t : ptree V) : bool :=
+  match t with
+  | Empty => true
+  | Leaf _ v => p v
+  | Branch _ _ l r => pt_forall p l && pt_forall p r
+  end.
 
-Definition am_keys {A : Type} (m : amap A) : list base_id := map fst m.
-
-Definition key_mem (b : base_id) (ks : list base_id) : bool :=
-  existsb (fun k => Z.eqb k b) ks.
-
-Definition am_build {C : Type} (g : base_id -> option C) (ks : list base_id) : amap C :=
-  flat_map (fun k => match g k with Some c => [(k, c)] | None => [] end) ks.
-
-Lemma am_find_build : forall (C : Type) (g : base_id -> option C) ks b,
-  am_find b (am_build g ks) = if key_mem b ks then g b else None.
+Lemma pt_forall_iff : forall {V : Type} (p : V -> bool) (t : ptree V),
+  wf_ptree t ->
+  pt_forall p t = true <-> forall k v, pt_find k t = Some v -> p v = true.
 Proof.
-  intros C g ks b. induction ks as [| k q IH]; [reflexivity |].
-  unfold am_build, key_mem in *. cbn [flat_map existsb].
-  destruct (g k) as [c|] eqn:E; cbn [app am_find].
-  - destruct (Z.eqb_spec k b) as [Ek | Ek]; cbn [orb].
-    + subst k. symmetry. exact E.
-    + exact IH.
-  - destruct (Z.eqb_spec k b) as [Ek | Ek]; cbn [orb].
-    + subst k. rewrite IH, E.
-      match goal with
-      | |- context [existsb ?f q] => destruct (existsb f q)
-      end; reflexivity.
-    + exact IH.
+  intros V p t Hwf. destruct Hwf as [| t Hne].
+  - simpl. split; [intros _ k v H; discriminate | intros _; reflexivity].
+  - induction Hne as [k0 v0 | p0 b l r Hb Hp Hmp Hwl IHl Hwr IHr Hbl Hbr Hpl Hpr Htl Htr].
+    + simpl. split.
+      * intros Hp0 k v Hf. unfold pt_find in Hf. simpl in Hf.
+        destruct (Z.eqb k k0); [inversion Hf; subst; exact Hp0 | discriminate].
+      * intros H. apply (H k0 v0). unfold pt_find. simpl. rewrite Z.eqb_refl. reflexivity.
+    + simpl. rewrite andb_true_iff, IHl, IHr. split.
+      * intros [Hl Hr] k v Hf. unfold pt_find in Hf. simpl in Hf.
+        destruct (Z.testbit (encode_key k) b); [apply (Hr k v Hf) | apply (Hl k v Hf)].
+      * intros H. split; intros k v Hf.
+        -- apply (H k v). unfold pt_find. simpl.
+           assert (Hne' : wf_ne (Branch p0 b l r)) by (constructor; assumption).
+           destruct (wf_ne_find_l p0 b l r Hne' k v Hf) as [_ Hbit].
+           rewrite Hbit. exact Hf.
+        -- apply (H k v). unfold pt_find. simpl.
+           assert (Hne' : wf_ne (Branch p0 b l r)) by (constructor; assumption).
+           destruct (wf_ne_find_r p0 b l r Hne' k v Hf) as [_ Hbit].
+           rewrite Hbit. exact Hf.
 Qed.
 
-Lemma key_mem_keys : forall (A : Type) (m : amap A) b,
-  key_mem b (am_keys m) = am_mem b m.
+Definition gv_eqb (v1 v2 : gval) : bool :=
+  Z.eqb (gv_base v1) (gv_base v2) && IvalSpec.itv_eqb (gv_itv v1) (gv_itv v2).
+
+Lemma gv_eqb_eq : forall v1 v2, gv_eqb v1 v2 = true -> v1 = v2.
 Proof.
-  intros A m b. unfold key_mem, am_keys, am_mem.
-  induction m as [| [k v] q IH]; [reflexivity |].
-  cbn [map existsb fst am_find]. destruct (Z.eqb k b); cbn [orb]; [reflexivity | exact IH].
+  intros [b1 i1] [b2 i2] H. unfold gv_eqb in H. cbn [gv_base gv_itv] in H.
+  apply andb_true_iff in H. destruct H as [H1 H2].
+  apply Z.eqb_eq in H1. apply IvalLattice.itv_eqb_eq in H2. congruence.
 Qed.
 
-Lemma key_mem_app : forall b l1 l2,
-  key_mem b (l1 ++ l2) = key_mem b l1 || key_mem b l2.
+Lemma bound_eqb_refl : forall o, IvalSpec.bound_eqb o o = true.
 Proof.
-  intros b l1 l2. unfold key_mem. apply existsb_app.
+  intros [x|]; simpl; [apply Z.eqb_refl | reflexivity].
 Qed.
 
-Lemma am_find_build_keys : forall (A C : Type) (g : base_id -> option C) (m : amap A) b,
-  (am_find b m = None -> g b = None) ->
-  am_find b (am_build g (am_keys m)) = g b.
+Lemma gv_eqb_refl : forall v, gv_eqb v v = true.
 Proof.
-  intros A C g m b H. rewrite am_find_build, key_mem_keys. unfold am_mem.
-  destruct (am_find b m) eqn:E; [reflexivity |]. symmetry. apply H. reflexivity.
+  intros [b [mn mx r m]]. unfold gv_eqb, IvalSpec.itv_eqb. cbn.
+  rewrite Z.eqb_refl, !bound_eqb_refl, !Z.eqb_refl. reflexivity.
 Qed.
 
-Lemma am_find_build_keys2 : forall (A B C : Type) (g : base_id -> option C)
-    (m1 : amap A) (m2 : amap B) b,
-  (am_find b m1 = None -> am_find b m2 = None -> g b = None) ->
-  am_find b (am_build g (am_keys m1 ++ am_keys m2)) = g b.
+Lemma gv_eqb_iff : forall v1 v2, gv_eqb v1 v2 = true <-> v1 = v2.
 Proof.
-  intros A B C g m1 m2 b H. rewrite am_find_build, key_mem_app, !key_mem_keys.
-  unfold am_mem.
-  destruct (am_find b m1) eqn:E1; [reflexivity |].
-  destruct (am_find b m2) eqn:E2; cbn [orb]; [reflexivity |].
-  symmetry. apply H; reflexivity.
+  intros v1 v2. split; [apply gv_eqb_eq | intro E; subst; apply gv_eqb_refl].
 Qed.
 
-Lemma am_find_in_keys : forall (A : Type) (m : amap A) b v,
-  am_find b m = Some v -> In b (am_keys m).
+Lemma gb_equal_iff : forall b1 b2, gb_equal b1 b2 = true <-> b1 = b2.
 Proof.
-  intros A m b v. unfold am_keys. induction m as [| [k w] q IH]; cbn [am_find map fst].
-  - discriminate.
-  - destruct (Z.eqb_spec k b) as [E | E]; intro H.
-    + left. exact E.
-    + right. apply IH. exact H.
-Qed.
-
-Lemma forallb_keys : forall (A : Type) (p : base_id -> bool) (m : amap A) b v,
-  forallb p (am_keys m) = true -> am_find b m = Some v -> p b = true.
-Proof.
-  intros A p m b v H Hf. rewrite forallb_forall in H. apply H.
-  eapply am_find_in_keys. exact Hf.
-Qed.
-
-Lemma forallb_keys2_l : forall (A B : Type) (p : base_id -> bool)
-    (m1 : amap A) (m2 : amap B) b v,
-  forallb p (am_keys m1 ++ am_keys m2) = true -> am_find b m1 = Some v -> p b = true.
-Proof.
-  intros A B p m1 m2 b v H Hf. rewrite forallb_forall in H. apply H.
-  apply in_or_app. left. eapply am_find_in_keys. exact Hf.
-Qed.
-
-Lemma forallb_keys2_r : forall (A B : Type) (p : base_id -> bool)
-    (m1 : amap A) (m2 : amap B) b v,
-  forallb p (am_keys m1 ++ am_keys m2) = true -> am_find b m2 = Some v -> p b = true.
-Proof.
-  intros A B p m1 m2 b v H Hf. rewrite forallb_forall in H. apply H.
-  apply in_or_app. right. eapply am_find_in_keys. exact Hf.
-Qed.
-
-Lemma am_find_filter_key : forall (A : Type) (p : base_id -> bool) (m : amap A) b,
-  am_find b (filter (fun kv => p (fst kv)) m) = if p b then am_find b m else None.
-Proof.
-  intros A p m b. induction m as [| [k v] q IH]; cbn [filter fst am_find].
-  - destruct (p b); reflexivity.
-  - destruct (p k) eqn:Ep; cbn [am_find].
-    + destruct (Z.eqb_spec k b) as [E | E]; [subst k; rewrite Ep; reflexivity | exact IH].
-    + destruct (Z.eqb_spec k b) as [E | E]; [| exact IH].
-      subst k. rewrite IH, Ep. reflexivity.
-Qed.
-
-(** Map equality ([Hptmap.equal]): the same binding for every key. *)
-Definition am_equal {A : Type} (eqb : A -> A -> bool) (m1 m2 : amap A) : bool :=
-  forallb (fun k =>
-             match am_find k m1, am_find k m2 with
-             | Some a, Some b => eqb a b
-             | None, None => true
-             | _, _ => false
-             end)
-          (am_keys m1 ++ am_keys m2).
-
-Lemma am_equal_spec : forall (A : Type) (eqb : A -> A -> bool) m1 m2,
-  (forall a b, eqb a b = true -> a = b) ->
-  am_equal eqb m1 m2 = true -> forall b, am_find b m1 = am_find b m2.
-Proof.
-  intros A eqb m1 m2 Heq H b. unfold am_equal in H.
-  destruct (am_find b m1) as [a|] eqn:E1.
-  - pose proof (forallb_keys2_l _ _ _ _ _ _ _ H E1) as P. cbn beta in P.
-    rewrite E1 in P. destruct (am_find b m2) as [a'|]; [| discriminate].
-    rewrite (Heq _ _ P). reflexivity.
-  - destruct (am_find b m2) as [a'|] eqn:E2; [| reflexivity].
-    pose proof (forallb_keys2_r _ _ _ _ _ _ _ H E2) as P. cbn beta in P.
-    rewrite E1, E2 in P. discriminate.
+  intros b1 b2. split; [apply gb_equal_eq | intro E; subst; apply gb_equal_refl].
 Qed.
 
 (** ------------------------------------------------------------------------- *)
-(** 7. [MV]: maps from bases to values                                        *)
+(** 7. [MV]: Patricia maps from bases to values                               *)
 (** ------------------------------------------------------------------------- *)
 
 (** [decide] of [join_same_lambda]: the join is kept only when both values
@@ -1592,6 +1607,9 @@ Definition gv_join_same (v1 v2 : gval) : option gval :=
   if Z.eqb (gv_base v1) (gv_base v2)
   then Some (mk_gv (gv_base v1) (IvalLattice.join (gv_itv v1) (gv_itv v2)))
   else None.
+
+Definition gv_join_same_idem (v1 v2 : gval) : option gval :=
+  if gv_eqb v1 v2 then Some v1 else gv_join_same v1 v2.
 
 Theorem gv_join_same_wf : forall v1 v2 v,
   wf_gv v1 -> wf_gv v2 -> gv_join_same v1 v2 = Some v -> wf_gv v.
@@ -1621,43 +1639,100 @@ Proof.
   apply IvalLattice.join_sound_r; assumption.
 Qed.
 
-(** [join_same_lambda]: [MV.inter], keys bound on one side only are dropped. *)
+Lemma gv_join_same_idem_wf : forall v1 v2 v,
+  wf_gv v1 -> wf_gv v2 -> gv_join_same_idem v1 v2 = Some v -> wf_gv v.
+Proof.
+  intros v1 v2 v W1 W2 H. unfold gv_join_same_idem in H.
+  destruct (gv_eqb v1 v2); [inversion H; subst; exact W1 | exact (gv_join_same_wf _ _ _ W1 W2 H)].
+Qed.
+
+Lemma gv_join_same_idem_sound_l : forall v1 v2 v c,
+  wf_gv v1 -> wf_gv v2 -> gv_join_same_idem v1 v2 = Some v ->
+  gamma_gv v1 c -> gamma_gv v c.
+Proof.
+  intros v1 v2 v c W1 W2 H G. unfold gv_join_same_idem in H.
+  destruct (gv_eqb v1 v2); [inversion H; subst; exact G | exact (gv_join_same_sound_l _ _ _ _ W1 W2 H G)].
+Qed.
+
+Lemma gv_join_same_idem_sound_r : forall v1 v2 v c,
+  wf_gv v1 -> wf_gv v2 -> gv_join_same_idem v1 v2 = Some v ->
+  gamma_gv v2 c -> gamma_gv v c.
+Proof.
+  intros v1 v2 v c W1 W2 H G. unfold gv_join_same_idem in H.
+  destruct (gv_eqb v1 v2) eqn:E.
+  - apply gv_eqb_eq in E. inversion H; subst; exact G.
+  - exact (gv_join_same_sound_r _ _ _ _ W1 W2 H G).
+Qed.
+
+(** [join_same_lambda]: [MV.inter], keys bound on one side only are dropped.
+    Uses [pt_inter_hc] so identical subtrees and leaves skip work in O(1). *)
+Definition mv_join_same_hc (h : gauges_hc_hooks) (m1 m2 : amap gval) : amap gval :=
+  pt_inter_hc (gh_mv_intern h) (gh_mv_fast_eq h) (gh_gv_fast_eq h)
+    (fun _ v1 v2 => gv_join_same_idem v1 v2) m1 m2.
+
 Definition mv_join_same (m1 m2 : amap gval) : amap gval :=
-  am_build (fun k =>
-              match am_find k m1, am_find k m2 with
-              | Some v1, Some v2 => gv_join_same v1 v2
-              | _, _ => None
-              end)
-           (am_keys m1).
+  mv_join_same_hc gauges_hc_hooks_default m1 m2.
+
+Lemma mv_join_same_hc_spec : forall h m1 m2,
+  wf_gauges_hc_hooks h -> wf_ptree m1 -> wf_ptree m2 ->
+  wf_ptree (mv_join_same_hc h m1 m2) /\
+  forall b, am_find b (mv_join_same_hc h m1 m2) =
+            match am_find b m1, am_find b m2 with
+            | Some v1, Some v2 => gv_join_same_idem v1 v2
+            | _, _ => None
+            end.
+Proof.
+  intros h m1 m2 [Hi [Hfe [Hvfe _]]] H1 H2.
+  unfold mv_join_same_hc, am_find.
+  apply pt_inter_hc_spec; try assumption.
+  intros _ v. unfold gv_join_same_idem. rewrite gv_eqb_refl. reflexivity.
+Qed.
+
+Lemma mv_join_same_hc_eq : forall h m1 m2,
+  wf_gauges_hc_hooks h -> wf_ptree m1 -> wf_ptree m2 ->
+  mv_join_same_hc h m1 m2 = mv_join_same m1 m2.
+Proof.
+  intros h m1 m2 Hh H1 H2.
+  destruct (mv_join_same_hc_spec h m1 m2 Hh H1 H2) as [Wa Fa].
+  destruct (mv_join_same_hc_spec gauges_hc_hooks_default m1 m2 wf_gauges_hc_hooks_default H1 H2)
+    as [Wb Fb].
+  apply wf_ptree_canonical; [exact Wa | exact Wb | intro k; rewrite Fa, Fb; reflexivity].
+Qed.
 
 Lemma am_find_mv_join_same : forall m1 m2 b,
+  wf_ptree m1 -> wf_ptree m2 ->
   am_find b (mv_join_same m1 m2) =
   match am_find b m1, am_find b m2 with
-  | Some v1, Some v2 => gv_join_same v1 v2
+  | Some v1, Some v2 => gv_join_same_idem v1 v2
   | _, _ => None
   end.
 Proof.
-  intros m1 m2 b. unfold mv_join_same. apply am_find_build_keys.
-  intro E. rewrite E. reflexivity.
+  intros m1 m2 b H1 H2.
+  exact (proj2 (mv_join_same_hc_spec gauges_hc_hooks_default m1 m2
+                  wf_gauges_hc_hooks_default H1 H2) b).
 Qed.
 
 Theorem mv_join_same_wf : forall m1 m2,
   am_wf wf_gv m1 -> am_wf wf_gv m2 -> am_wf wf_gv (mv_join_same m1 m2).
 Proof.
-  intros m1 m2 W1 W2 b v H. rewrite am_find_mv_join_same in H.
+  intros m1 m2 [H1 W1] [H2 W2].
+  destruct (mv_join_same_hc_spec gauges_hc_hooks_default m1 m2
+              wf_gauges_hc_hooks_default H1 H2) as [Hpt Hfind].
+  split; [exact Hpt |].
+  intros b v H. rewrite Hfind in H.
   destruct (am_find b m1) as [v1|] eqn:E1; [| discriminate].
   destruct (am_find b m2) as [v2|] eqn:E2; [| discriminate].
-  exact (gv_join_same_wf _ _ _ (W1 _ _ E1) (W2 _ _ E2) H).
+  exact (gv_join_same_idem_wf _ _ _ (W1 _ _ E1) (W2 _ _ E2) H).
 Qed.
 
-(** [Cvalue.V.widen] on two values of the same base.  Upstream would build a
-    two-base value from different bases; that cannot happen where the domain
-    calls it (the second argument is a join with the first one) and the model
-    drops the binding there. *)
+(** [Cvalue.V.widen] on two values of the same base. *)
 Definition gv_widen (hints : list Z) (v1 v2 : gval) : option gval :=
   if Z.eqb (gv_base v1) (gv_base v2)
   then Some (mk_gv (gv_base v1) (IvalLattice.widen hints (gv_itv v1) (gv_itv v2)))
   else None.
+
+Definition gv_widen_idem (hints : list Z) (v1 v2 : gval) : option gval :=
+  if gv_eqb v1 v2 then Some v1 else gv_widen hints v1 v2.
 
 Theorem gv_widen_wf : forall hints v1 v2 v,
   wf_gv v1 -> wf_gv v2 -> gv_widen hints v1 v2 = Some v -> wf_gv v.
@@ -1687,38 +1762,97 @@ Proof.
   apply IvalLattice.widen_sound; [assumption | assumption | right; exact G].
 Qed.
 
-(** [MV.widen]: [MV.inter] again. *)
+Lemma gv_widen_idem_wf : forall hints v1 v2 v,
+  wf_gv v1 -> wf_gv v2 -> gv_widen_idem hints v1 v2 = Some v -> wf_gv v.
+Proof.
+  intros hints v1 v2 v W1 W2 H. unfold gv_widen_idem in H.
+  destruct (gv_eqb v1 v2); [inversion H; subst; exact W1 | exact (gv_widen_wf _ _ _ _ W1 W2 H)].
+Qed.
+
+Lemma gv_widen_idem_sound_l : forall hints v1 v2 v c,
+  wf_gv v1 -> wf_gv v2 -> gv_widen_idem hints v1 v2 = Some v ->
+  gamma_gv v1 c -> gamma_gv v c.
+Proof.
+  intros hints v1 v2 v c W1 W2 H G. unfold gv_widen_idem in H.
+  destruct (gv_eqb v1 v2); [inversion H; subst; exact G | exact (gv_widen_sound_l _ _ _ _ _ W1 W2 H G)].
+Qed.
+
+Lemma gv_widen_idem_sound_r : forall hints v1 v2 v c,
+  wf_gv v1 -> wf_gv v2 -> gv_widen_idem hints v1 v2 = Some v ->
+  gamma_gv v2 c -> gamma_gv v c.
+Proof.
+  intros hints v1 v2 v c W1 W2 H G. unfold gv_widen_idem in H.
+  destruct (gv_eqb v1 v2) eqn:E.
+  - apply gv_eqb_eq in E. inversion H; subst; exact G.
+  - exact (gv_widen_sound_r _ _ _ _ _ W1 W2 H G).
+Qed.
+
+(** [MV.widen]: [MV.inter] via [pt_inter_hc] with O(1) subtree skip. *)
+Definition mv_widen_hc (h : gauges_hc_hooks) (hints : list Z) (m1 m2 : amap gval) : amap gval :=
+  pt_inter_hc (gh_mv_intern h) (gh_mv_fast_eq h) (gh_gv_fast_eq h)
+    (fun _ v1 v2 => gv_widen_idem hints v1 v2) m1 m2.
+
 Definition mv_widen (hints : list Z) (m1 m2 : amap gval) : amap gval :=
-  am_build (fun k =>
-              match am_find k m1, am_find k m2 with
-              | Some v1, Some v2 => gv_widen hints v1 v2
-              | _, _ => None
-              end)
-           (am_keys m1).
+  mv_widen_hc gauges_hc_hooks_default hints m1 m2.
+
+Lemma mv_widen_hc_spec : forall h hints m1 m2,
+  wf_gauges_hc_hooks h -> wf_ptree m1 -> wf_ptree m2 ->
+  wf_ptree (mv_widen_hc h hints m1 m2) /\
+  forall b, am_find b (mv_widen_hc h hints m1 m2) =
+            match am_find b m1, am_find b m2 with
+            | Some v1, Some v2 => gv_widen_idem hints v1 v2
+            | _, _ => None
+            end.
+Proof.
+  intros h hints m1 m2 [Hi [Hfe [Hvfe _]]] H1 H2.
+  unfold mv_widen_hc, am_find.
+  apply pt_inter_hc_spec; try assumption.
+  intros _ v. unfold gv_widen_idem. rewrite gv_eqb_refl. reflexivity.
+Qed.
+
+Lemma mv_widen_hc_eq : forall h hints m1 m2,
+  wf_gauges_hc_hooks h -> wf_ptree m1 -> wf_ptree m2 ->
+  mv_widen_hc h hints m1 m2 = mv_widen hints m1 m2.
+Proof.
+  intros h hints m1 m2 Hh H1 H2.
+  destruct (mv_widen_hc_spec h hints m1 m2 Hh H1 H2) as [Wa Fa].
+  destruct (mv_widen_hc_spec gauges_hc_hooks_default hints m1 m2 wf_gauges_hc_hooks_default H1 H2)
+    as [Wb Fb].
+  apply wf_ptree_canonical; [exact Wa | exact Wb | intro k; rewrite Fa, Fb; reflexivity].
+Qed.
 
 Lemma am_find_mv_widen : forall hints m1 m2 b,
+  wf_ptree m1 -> wf_ptree m2 ->
   am_find b (mv_widen hints m1 m2) =
   match am_find b m1, am_find b m2 with
-  | Some v1, Some v2 => gv_widen hints v1 v2
+  | Some v1, Some v2 => gv_widen_idem hints v1 v2
   | _, _ => None
   end.
 Proof.
-  intros hints m1 m2 b. unfold mv_widen. apply am_find_build_keys.
-  intro E. rewrite E. reflexivity.
+  intros hints m1 m2 b H1 H2.
+  exact (proj2 (mv_widen_hc_spec gauges_hc_hooks_default hints m1 m2
+                  wf_gauges_hc_hooks_default H1 H2) b).
 Qed.
 
 Theorem mv_widen_wf : forall hints m1 m2,
   am_wf wf_gv m1 -> am_wf wf_gv m2 -> am_wf wf_gv (mv_widen hints m1 m2).
 Proof.
-  intros hints m1 m2 W1 W2 b v H. rewrite am_find_mv_widen in H.
+  intros hints m1 m2 [H1 W1] [H2 W2].
+  destruct (mv_widen_hc_spec gauges_hc_hooks_default hints m1 m2
+              wf_gauges_hc_hooks_default H1 H2) as [Hpt Hfind].
+  split; [exact Hpt |].
+  intros b v H. rewrite Hfind in H.
   destruct (am_find b m1) as [v1|] eqn:E1; [| discriminate].
   destruct (am_find b m2) as [v2|] eqn:E2; [| discriminate].
-  exact (gv_widen_wf _ _ _ _ (W1 _ _ E1) (W2 _ _ E2) H).
+  exact (gv_widen_idem_wf _ _ _ _ (W1 _ _ E1) (W2 _ _ E2) H).
 Qed.
 
 (** [Cvalue.V.is_included] on single-base values. *)
 Definition gv_is_included (v1 v2 : gval) : bool :=
   Z.eqb (gv_base v1) (gv_base v2) && IvalSpec.is_included (gv_itv v1) (gv_itv v2).
+
+Definition gv_is_included_refl_b (v1 v2 : gval) : bool :=
+  if gv_eqb v1 v2 then true else gv_is_included v1 v2.
 
 Theorem gv_is_included_sound : forall v1 v2 c,
   wf_gv v1 -> wf_gv v2 -> gv_is_included v1 v2 = true ->
@@ -1730,51 +1864,96 @@ Proof.
   exact (IvalSpec.is_included_sound _ _ W1 W2 H2 _ G).
 Qed.
 
+Lemma gv_is_included_refl_b_sound : forall v1 v2 c,
+  wf_gv v1 -> wf_gv v2 -> gv_is_included_refl_b v1 v2 = true ->
+  gamma_gv v1 c -> gamma_gv v2 c.
+Proof.
+  intros v1 v2 c W1 W2 H G. unfold gv_is_included_refl_b in H.
+  destruct (gv_eqb v1 v2) eqn:E.
+  - apply gv_eqb_eq in E. subst; exact G.
+  - exact (gv_is_included_sound v1 v2 c W1 W2 H G).
+Qed.
+
 (** [MV.is_included]: a base missing on the right is top there, a base missing
-    on the left only is a failure. *)
+    on the left only is a failure.  Implemented via [pt_is_included] on [(m2, m1)]
+    so equal subtrees and empty right subtrees return [true] in O(1). *)
+Definition mv_is_included_hc (h : gauges_hc_hooks) (m1 m2 : amap gval) : bool :=
+  pt_is_included (gh_mv_fast_eq h) (gh_gv_fast_eq h)
+    (fun v2 v1 => gv_is_included_refl_b v1 v2) m2 m1.
+
 Definition mv_is_included (m1 m2 : amap gval) : bool :=
-  forallb (fun k =>
-             match am_find k m2 with
-             | None => true
-             | Some v2 =>
-                 match am_find k m1 with
-                 | Some v1 => gv_is_included v1 v2
-                 | None => false
-                 end
-             end)
-          (am_keys m2).
+  mv_is_included_hc gauges_hc_hooks_default m1 m2.
+
+Lemma mv_is_included_hc_iff : forall h m1 m2,
+  wf_gauges_hc_hooks h -> wf_ptree m1 -> wf_ptree m2 ->
+  mv_is_included_hc h m1 m2 = true <->
+  forall b v2, am_find b m2 = Some v2 ->
+    exists v1, am_find b m1 = Some v1 /\ gv_is_included_refl_b v1 v2 = true.
+Proof.
+  intros h m1 m2 [_ [Hfe [Hvfe _]]] H1 H2.
+  unfold mv_is_included_hc, am_find.
+  apply pt_is_included_iff; try assumption.
+  intro v. unfold gv_is_included_refl_b. rewrite gv_eqb_refl. reflexivity.
+Qed.
+
+Lemma mv_is_included_hc_eq : forall h m1 m2,
+  wf_gauges_hc_hooks h -> wf_ptree m1 -> wf_ptree m2 ->
+  mv_is_included_hc h m1 m2 = mv_is_included m1 m2.
+Proof.
+  intros h m1 m2 Hh H1 H2.
+  apply eq_true_iff_eq.
+  rewrite (mv_is_included_hc_iff h m1 m2 Hh H1 H2).
+  rewrite (mv_is_included_hc_iff gauges_hc_hooks_default m1 m2 wf_gauges_hc_hooks_default H1 H2).
+  reflexivity.
+Qed.
 
 Theorem mv_is_included_spec : forall m1 m2 b v2,
+  wf_ptree m1 -> wf_ptree m2 ->
   mv_is_included m1 m2 = true -> am_find b m2 = Some v2 ->
-  exists v1, am_find b m1 = Some v1 /\ gv_is_included v1 v2 = true.
+  exists v1, am_find b m1 = Some v1 /\ gv_is_included_refl_b v1 v2 = true.
 Proof.
-  intros m1 m2 b v2 H Hf. unfold mv_is_included in H.
-  pose proof (forallb_keys _ _ _ _ _ H Hf) as P. cbn beta in P. rewrite Hf in P.
-  destruct (am_find b m1) as [v1|]; [| discriminate].
-  exists v1. split; [reflexivity | exact P].
+  intros m1 m2 b v2 H1 H2 H Hf.
+  apply (proj1 (mv_is_included_hc_iff gauges_hc_hooks_default m1 m2
+                  wf_gauges_hc_hooks_default H1 H2) H b v2 Hf).
 Qed.
 
-Definition gv_eqb (v1 v2 : gval) : bool :=
-  Z.eqb (gv_base v1) (gv_base v2) && IvalSpec.itv_eqb (gv_itv v1) (gv_itv v2).
+(** [MV.equal]: O(1) subtree skip via [pt_equal]. *)
+Definition mv_equal_hc (h : gauges_hc_hooks) (m1 m2 : amap gval) : bool :=
+  pt_equal (gh_mv_fast_eq h) (gh_gv_fast_eq h) gv_eqb m1 m2.
 
-Lemma gv_eqb_eq : forall v1 v2, gv_eqb v1 v2 = true -> v1 = v2.
+Definition mv_equal (m1 m2 : amap gval) : bool :=
+  mv_equal_hc gauges_hc_hooks_default m1 m2.
+
+Lemma mv_equal_hc_iff : forall h m1 m2,
+  wf_gauges_hc_hooks h -> wf_ptree m1 -> wf_ptree m2 ->
+  mv_equal_hc h m1 m2 = true <-> m1 = m2.
 Proof.
-  intros [b1 i1] [b2 i2] H. unfold gv_eqb in H. cbn [gv_base gv_itv] in H.
-  apply andb_true_iff in H. destruct H as [H1 H2].
-  apply Z.eqb_eq in H1. apply IvalLattice.itv_eqb_eq in H2. congruence.
+  intros h m1 m2 [_ [Hfe [Hvfe _]]] H1 H2.
+  unfold mv_equal_hc. apply pt_equal_iff; try assumption; exact gv_eqb_iff.
 Qed.
 
-(** [MV.equal]. *)
-Definition mv_equal (m1 m2 : amap gval) : bool := am_equal gv_eqb m1 m2.
+Lemma mv_equal_hc_eq : forall h m1 m2,
+  wf_gauges_hc_hooks h -> wf_ptree m1 -> wf_ptree m2 ->
+  mv_equal_hc h m1 m2 = mv_equal m1 m2.
+Proof.
+  intros h m1 m2 Hh H1 H2. apply eq_true_iff_eq.
+  rewrite (mv_equal_hc_iff h m1 m2 Hh H1 H2).
+  rewrite (mv_equal_hc_iff gauges_hc_hooks_default m1 m2 wf_gauges_hc_hooks_default H1 H2).
+  reflexivity.
+Qed.
 
 Theorem mv_equal_spec : forall m1 m2,
+  wf_ptree m1 -> wf_ptree m2 ->
   mv_equal m1 m2 = true -> forall b, am_find b m1 = am_find b m2.
 Proof.
-  intros m1 m2 H. exact (am_equal_spec _ _ _ _ gv_eqb_eq H).
+  intros m1 m2 H1 H2 H b.
+  apply (proj1 (mv_equal_hc_iff gauges_hc_hooks_default m1 m2
+                  wf_gauges_hc_hooks_default H1 H2)) in H.
+  subst. reflexivity.
 Qed.
 
 (** ------------------------------------------------------------------------- *)
-(** 8. [MC]: maps from bases to coefficients (missing: zero)                  *)
+(** 8. [MC]: Patricia maps from bases to coefficients (missing: zero)         *)
 (** ------------------------------------------------------------------------- *)
 
 Definition mc_default (o : option gbounds) : gbounds :=
@@ -1794,149 +1973,437 @@ Qed.
 
 Lemma mc_get_wf : forall b m, am_wf wf_gb m -> wf_gb (mc_get b m).
 Proof.
-  intros b m W. unfold mc_get, mc_default.
+  intros b m [_ W]. unfold mc_get, mc_default.
   destruct (am_find b m) as [c|] eqn:E; [exact (W _ _ E) | apply gb_zero_wf].
 Qed.
 
-(** [generic_join] with a pointwise function of the two defaults. *)
+(** [generic_join] with a pointwise idempotent function of the two defaults.
+    Uses [pt_merge_hc] with [idempotent = true] so identical subtrees skip
+    work in O(1). *)
+Definition mc_merge_hc (h : gauges_hc_hooks) (f : gbounds -> gbounds -> gbounds)
+    (m1 m2 : amap gbounds) : amap gbounds :=
+  pt_merge_hc (gh_mc_intern h) (gh_mc_fast_eq h) true
+    (fun _ c1 c2 =>
+       Some (if gh_gb_fast_eq h c1 c2 then c1
+             else if gb_equal c1 c2 then c1
+             else f c1 c2))
+    (HEA_Traversing (fun _ c1 => Some (f c1 gb_zero)))
+    (HEA_Traversing (fun _ c2 => Some (f gb_zero c2)))
+    m1 m2.
+
 Definition mc_merge (f : gbounds -> gbounds -> gbounds) (m1 m2 : amap gbounds)
   : amap gbounds :=
-  am_build (fun k =>
-              match am_find k m1, am_find k m2 with
-              | None, None => None
-              | o1, o2 => Some (f (mc_default o1) (mc_default o2))
-              end)
-           (am_keys m1 ++ am_keys m2).
+  mc_merge_hc gauges_hc_hooks_default f m1 m2.
+
+Lemma mc_merge_hc_spec : forall h f m1 m2,
+  wf_gauges_hc_hooks h ->
+  (forall c, f c c = c) ->
+  wf_ptree m1 -> wf_ptree m2 ->
+  wf_ptree (mc_merge_hc h f m1 m2) /\
+  forall b, am_find b (mc_merge_hc h f m1 m2) =
+            match am_find b m1, am_find b m2 with
+            | None, None => None
+            | o1, o2 => Some (f (mc_default o1) (mc_default o2))
+            end.
+Proof.
+  intros h f m1 m2 [_ [_ [_ [Hi [Hfe Hvfe]]]]] Hidem H1 H2.
+  unfold mc_merge_hc.
+  assert (Hres : wf_ptree (pt_merge_hc (gh_mc_intern h) (gh_mc_fast_eq h) true
+                             (fun _ c1 c2 =>
+                                Some (if gh_gb_fast_eq h c1 c2 then c1
+                                      else if gb_equal c1 c2 then c1
+                                      else f c1 c2))
+                             (HEA_Traversing (fun _ c1 => Some (f c1 gb_zero)))
+                             (HEA_Traversing (fun _ c2 => Some (f gb_zero c2)))
+                             m1 m2) /\
+                 forall k, pt_find k (pt_merge_hc (gh_mc_intern h) (gh_mc_fast_eq h) true
+                             (fun _ c1 c2 =>
+                                Some (if gh_gb_fast_eq h c1 c2 then c1
+                                      else if gb_equal c1 c2 then c1
+                                      else f c1 c2))
+                             (HEA_Traversing (fun _ c1 => Some (f c1 gb_zero)))
+                             (HEA_Traversing (fun _ c2 => Some (f gb_zero c2)))
+                             m1 m2) =
+                           merge_spec
+                             (fun _ c1 => Some (f c1 gb_zero))
+                             (fun _ c2 => Some (f gb_zero c2))
+                             (fun _ c1 c2 =>
+                                Some (if gh_gb_fast_eq h c1 c2 then c1
+                                      else if gb_equal c1 c2 then c1
+                                      else f c1 c2))
+                             k (pt_find k m1) (pt_find k m2)).
+  { apply pt_merge_hc_spec; try assumption.
+    intros _ k v. destruct (gh_gb_fast_eq h v v); [reflexivity |].
+    rewrite gb_equal_refl. reflexivity. }
+  destruct Hres as [Hpt Hfind].
+  split; [exact Hpt |].
+  intro b. unfold am_find. rewrite Hfind. unfold merge_spec.
+  destruct (pt_find b m1) as [c1|]; destruct (pt_find b m2) as [c2|]; try reflexivity.
+  cbn [mc_default].
+  destruct (gh_gb_fast_eq h c1 c2) eqn:Ef.
+  - apply Hvfe in Ef. subst c2. rewrite Hidem. reflexivity.
+  - destruct (gb_equal c1 c2) eqn:Ee.
+    + apply gb_equal_eq in Ee. subst c2. rewrite Hidem. reflexivity.
+    + reflexivity.
+Qed.
+
+Lemma mc_merge_hc_eq : forall h f m1 m2,
+  wf_gauges_hc_hooks h -> (forall c, f c c = c) ->
+  wf_ptree m1 -> wf_ptree m2 ->
+  mc_merge_hc h f m1 m2 = mc_merge f m1 m2.
+Proof.
+  intros h f m1 m2 Hh Hidem H1 H2.
+  destruct (mc_merge_hc_spec h f m1 m2 Hh Hidem H1 H2) as [Wa Fa].
+  destruct (mc_merge_hc_spec gauges_hc_hooks_default f m1 m2
+              wf_gauges_hc_hooks_default Hidem H1 H2) as [Wb Fb].
+  apply wf_ptree_canonical; [exact Wa | exact Wb | intro k; rewrite Fa, Fb; reflexivity].
+Qed.
 
 Lemma mc_get_merge : forall f m1 m2 b,
-  f gb_zero gb_zero = gb_zero ->
+  (forall c, f c c = c) ->
+  wf_ptree m1 -> wf_ptree m2 ->
   mc_get b (mc_merge f m1 m2) = f (mc_get b m1) (mc_get b m2).
 Proof.
-  intros f m1 m2 b Hf. unfold mc_get, mc_merge.
-  rewrite am_find_build_keys2.
-  - destruct (am_find b m1); destruct (am_find b m2); cbn [mc_default];
-      try reflexivity. symmetry. exact Hf.
-  - intros E1 E2. rewrite E1, E2. reflexivity.
+  intros f m1 m2 b Hidem H1 H2. unfold mc_get, mc_merge.
+  rewrite (proj2 (mc_merge_hc_spec gauges_hc_hooks_default f m1 m2
+                    wf_gauges_hc_hooks_default Hidem H1 H2) b).
+  destruct (am_find b m1); destruct (am_find b m2); cbn [mc_default];
+    try reflexivity. symmetry. apply Hidem.
 Qed.
 
 Lemma mc_merge_wf : forall f m1 m2,
+  (forall c, f c c = c) ->
   (forall c1 c2, wf_gb c1 -> wf_gb c2 -> wf_gb (f c1 c2)) ->
   am_wf wf_gb m1 -> am_wf wf_gb m2 -> am_wf wf_gb (mc_merge f m1 m2).
 Proof.
-  intros f m1 m2 Hf W1 W2 b c H. unfold mc_merge in H.
-  rewrite am_find_build_keys2 in H.
-  - assert (Wa : wf_gb (mc_default (am_find b m1))) by (apply (mc_get_wf b m1 W1)).
-    assert (Wb : wf_gb (mc_default (am_find b m2))) by (apply (mc_get_wf b m2 W2)).
-    destruct (am_find b m1); destruct (am_find b m2); try discriminate;
-      inversion H; subst c; apply Hf; assumption.
-  - intros E1 E2. rewrite E1, E2. reflexivity.
+  intros f m1 m2 Hidem Hf [H1 W1] [H2 W2].
+  destruct (mc_merge_hc_spec gauges_hc_hooks_default f m1 m2
+              wf_gauges_hc_hooks_default Hidem H1 H2) as [Hpt Hfind].
+  split; [exact Hpt |].
+  intros b c H. rewrite Hfind in H.
+  assert (Wa : wf_gb (mc_default (am_find b m1))) by (apply (mc_get_wf b m1 (conj H1 W1))).
+  assert (Wb : wf_gb (mc_default (am_find b m2))) by (apply (mc_get_wf b m2 (conj H2 W2))).
+  destruct (am_find b m1); destruct (am_find b m2); try discriminate;
+    inversion H; subst c; apply Hf; assumption.
+Qed.
+
+Lemma gb_join_idem : forall c, gb_join c c = c.
+Proof.
+  intros [[l|] [h|]]; unfold gb_join, gb_lift, opt2; cbn [gb_lo gb_hi];
+    try rewrite Z.min_id; try rewrite Z.max_id; reflexivity.
+Qed.
+
+Lemma gb_widen_none_idem : forall c, gb_widen None c c = c.
+Proof.
+  intros [[l|] [h|]]; unfold gb_widen; cbn [gb_lo gb_hi];
+    unfold opt_z_eqb; repeat rewrite Z.eqb_refl; reflexivity.
 Qed.
 
 (** [MC.join] and [MC.widen] (no threshold). *)
-Definition mc_join : amap gbounds -> amap gbounds -> amap gbounds := mc_merge gb_join.
+Definition mc_join_hc (h : gauges_hc_hooks) : amap gbounds -> amap gbounds -> amap gbounds :=
+  mc_merge_hc h gb_join.
+Definition mc_widen_hc (h : gauges_hc_hooks) : amap gbounds -> amap gbounds -> amap gbounds :=
+  mc_merge_hc h (gb_widen None).
+
+Definition mc_join : amap gbounds -> amap gbounds -> amap gbounds :=
+  mc_join_hc gauges_hc_hooks_default.
 Definition mc_widen : amap gbounds -> amap gbounds -> amap gbounds :=
-  mc_merge (gb_widen None).
+  mc_widen_hc gauges_hc_hooks_default.
+
+Lemma mc_join_hc_eq : forall h m1 m2,
+  wf_gauges_hc_hooks h -> wf_ptree m1 -> wf_ptree m2 ->
+  mc_join_hc h m1 m2 = mc_join m1 m2.
+Proof.
+  intros h m1 m2 Hh H1 H2. apply mc_merge_hc_eq; [exact Hh | exact gb_join_idem | exact H1 | exact H2].
+Qed.
+
+Lemma mc_widen_hc_eq : forall h m1 m2,
+  wf_gauges_hc_hooks h -> wf_ptree m1 -> wf_ptree m2 ->
+  mc_widen_hc h m1 m2 = mc_widen m1 m2.
+Proof.
+  intros h m1 m2 Hh H1 H2. apply mc_merge_hc_eq; [exact Hh | exact gb_widen_none_idem | exact H1 | exact H2].
+Qed.
 
 Theorem mc_get_join : forall m1 m2 b,
+  wf_ptree m1 -> wf_ptree m2 ->
   mc_get b (mc_join m1 m2) = gb_join (mc_get b m1) (mc_get b m2).
 Proof.
-  intros m1 m2 b. apply mc_get_merge. reflexivity.
+  intros m1 m2 b H1 H2. apply mc_get_merge; [exact gb_join_idem | exact H1 | exact H2].
 Qed.
 
 Theorem mc_get_widen : forall m1 m2 b,
+  wf_ptree m1 -> wf_ptree m2 ->
   mc_get b (mc_widen m1 m2) = gb_widen None (mc_get b m1) (mc_get b m2).
 Proof.
-  intros m1 m2 b. apply mc_get_merge. reflexivity.
+  intros m1 m2 b H1 H2. apply mc_get_merge; [exact gb_widen_none_idem | exact H1 | exact H2].
 Qed.
 
 Theorem mc_join_wf : forall m1 m2,
   am_wf wf_gb m1 -> am_wf wf_gb m2 -> am_wf wf_gb (mc_join m1 m2).
 Proof.
-  intros m1 m2. apply mc_merge_wf. exact gb_join_wf.
+  intros m1 m2. apply mc_merge_wf; [exact gb_join_idem | exact gb_join_wf].
 Qed.
 
 Theorem mc_widen_wf : forall m1 m2,
   am_wf wf_gb m1 -> am_wf wf_gb m2 -> am_wf wf_gb (mc_widen m1 m2).
 Proof.
-  intros m1 m2. apply mc_merge_wf. exact (gb_widen_wf None).
+  intros m1 m2. apply mc_merge_wf; [exact gb_widen_none_idem | exact (gb_widen_wf None)].
 Qed.
 
 (** [MC.is_included]: [decide_fst] wants a coefficient that is syntactically
-    zero when the right map has none, [decide_snd] wants zero inside. *)
+    zero when the right map has none, [decide_snd] wants zero inside.
+    Uses [pt_binary_predicate Pred_Universal] for O(1) subtree skip. *)
+Definition mc_is_included_hc (h : gauges_hc_hooks) (m1 m2 : amap gbounds) : bool :=
+  pt_binary_predicate Pred_Universal
+    (fun a b => if gh_mc_fast_eq h a b then FD_True else FD_Unknown)
+    (fun _ c1 c2 => if gh_gb_fast_eq h c1 c2 then true else gb_is_included c1 c2)
+    (pt_forall (fun c1 => gb_equal gb_zero c1))
+    (pt_forall (fun c2 => gb_is_included gb_zero c2))
+    m1 m2.
+
 Definition mc_is_included (m1 m2 : amap gbounds) : bool :=
-  forallb (fun k =>
-             match am_find k m1, am_find k m2 with
-             | Some c1, Some c2 => gb_is_included c1 c2
-             | Some c1, None => gb_equal gb_zero c1
-             | None, Some c2 => gb_is_included gb_zero c2
-             | None, None => true
-             end)
-          (am_keys m1 ++ am_keys m2).
+  mc_is_included_hc gauges_hc_hooks_default m1 m2.
+
+Lemma mc_is_included_hc_iff : forall h m1 m2,
+  wf_gauges_hc_hooks h -> wf_ptree m1 -> wf_ptree m2 ->
+  mc_is_included_hc h m1 m2 = true <->
+  forall b,
+    match am_find b m1, am_find b m2 with
+    | Some c1, Some c2 => gb_is_included c1 c2 = true
+    | Some c1, None => gb_equal gb_zero c1 = true
+    | None, Some c2 => gb_is_included gb_zero c2 = true
+    | None, None => True
+    end.
+Proof.
+  intros h m1 m2 [_ [_ [_ [_ [Hfe Hvfe]]]]] H1 H2.
+  unfold mc_is_included_hc, am_find.
+  rewrite (pt_binary_predicate_spec Pred_Universal
+             (fun a b => if gh_mc_fast_eq h a b then FD_True else FD_Unknown)
+             (fun _ c1 c2 => if gh_gb_fast_eq h c1 c2 then true else gb_is_included c1 c2)
+             (pt_forall (fun c1 => gb_equal gb_zero c1))
+             (pt_forall (fun c2 => gb_is_included gb_zero c2))
+             (fun _ c1 => gb_equal gb_zero c1)
+             (fun _ c2 => gb_is_included gb_zero c2)); try assumption.
+  - simpl. split; intros H b; specialize (H b);
+      destruct (pt_find b m1) as [c1|]; destruct (pt_find b m2) as [c2|]; try assumption; try trivial.
+    + destruct (gh_gb_fast_eq h c1 c2) eqn:Ef; [apply Hvfe in Ef; subst; apply gb_is_included_refl | exact H].
+    + destruct (gh_gb_fast_eq h c1 c2); [reflexivity | exact H].
+  - intros t Hwt. apply pt_forall_iff. exact Hwt.
+  - intros t Hwt. apply pt_forall_iff. exact Hwt.
+  - intros a b Hwa Hwb. split.
+    + destruct (gh_mc_fast_eq h a b) eqn:E; [| discriminate].
+      intros _ k. rewrite (Hfe a b E k).
+      destruct (pt_find k b) as [c|]; [| trivial].
+      destruct (gh_gb_fast_eq h c c); [reflexivity | apply gb_is_included_refl].
+    + destruct (gh_mc_fast_eq h a b); discriminate.
+Qed.
+
+Lemma mc_is_included_hc_eq : forall h m1 m2,
+  wf_gauges_hc_hooks h -> wf_ptree m1 -> wf_ptree m2 ->
+  mc_is_included_hc h m1 m2 = mc_is_included m1 m2.
+Proof.
+  intros h m1 m2 Hh H1 H2. apply eq_true_iff_eq.
+  rewrite (mc_is_included_hc_iff h m1 m2 Hh H1 H2).
+  rewrite (mc_is_included_hc_iff gauges_hc_hooks_default m1 m2 wf_gauges_hc_hooks_default H1 H2).
+  reflexivity.
+Qed.
 
 Theorem mc_is_included_spec : forall m1 m2 b,
+  wf_ptree m1 -> wf_ptree m2 ->
   mc_is_included m1 m2 = true ->
   gb_is_included (mc_get b m1) (mc_get b m2) = true.
 Proof.
-  intros m1 m2 b H. unfold mc_is_included in H. unfold mc_get.
-  destruct (am_find b m1) as [c1|] eqn:E1.
-  - pose proof (forallb_keys2_l _ _ _ _ _ _ _ H E1) as P. cbn beta in P.
-    rewrite E1 in P. destruct (am_find b m2) as [c2|]; cbn [mc_default].
-    + exact P.
-    + apply gb_equal_eq in P. subst c1. reflexivity.
-  - destruct (am_find b m2) as [c2|] eqn:E2; cbn [mc_default]; [| reflexivity].
-    pose proof (forallb_keys2_r _ _ _ _ _ _ _ H E2) as P. cbn beta in P.
-    rewrite E1, E2 in P. exact P.
+  intros m1 m2 b H1 H2 H.
+  pose proof (proj1 (mc_is_included_hc_iff gauges_hc_hooks_default m1 m2
+                       wf_gauges_hc_hooks_default H1 H2) H b) as P.
+  unfold mc_get.
+  destruct (am_find b m1) as [c1|]; destruct (am_find b m2) as [c2|]; cbn [mc_default].
+  - exact P.
+  - apply gb_equal_eq in P. subst c1. reflexivity.
+  - exact P.
+  - reflexivity.
 Qed.
 
-(** [MC.equal]. *)
-Definition mc_equal (m1 m2 : amap gbounds) : bool := am_equal gb_equal m1 m2.
+(** [MC.equal]: O(1) subtree skip via [pt_equal]. *)
+Definition mc_equal_hc (h : gauges_hc_hooks) (m1 m2 : amap gbounds) : bool :=
+  pt_equal (gh_mc_fast_eq h) (gh_gb_fast_eq h) gb_equal m1 m2.
+
+Definition mc_equal (m1 m2 : amap gbounds) : bool :=
+  mc_equal_hc gauges_hc_hooks_default m1 m2.
+
+Lemma mc_equal_hc_iff : forall h m1 m2,
+  wf_gauges_hc_hooks h -> wf_ptree m1 -> wf_ptree m2 ->
+  mc_equal_hc h m1 m2 = true <-> m1 = m2.
+Proof.
+  intros h m1 m2 [_ [_ [_ [_ [Hfe Hvfe]]]]] H1 H2.
+  unfold mc_equal_hc. apply pt_equal_iff; try assumption; exact gb_equal_iff.
+Qed.
+
+Lemma mc_equal_hc_eq : forall h m1 m2,
+  wf_gauges_hc_hooks h -> wf_ptree m1 -> wf_ptree m2 ->
+  mc_equal_hc h m1 m2 = mc_equal m1 m2.
+Proof.
+  intros h m1 m2 Hh H1 H2. apply eq_true_iff_eq.
+  rewrite (mc_equal_hc_iff h m1 m2 Hh H1 H2).
+  rewrite (mc_equal_hc_iff gauges_hc_hooks_default m1 m2 wf_gauges_hc_hooks_default H1 H2).
+  reflexivity.
+Qed.
 
 (** [MC.inter_with_shape mv]: keep the coefficients of the bases of [mv]. *)
+Definition mc_restrict_hc {A : Type} (h : gauges_hc_hooks) (mv : amap A)
+    (mc : amap gbounds) : amap gbounds :=
+  pt_inter_with_shape_hc (gh_mc_intern h) mv mc.
+
 Definition mc_restrict {A : Type} (mv : amap A) (mc : amap gbounds) : amap gbounds :=
-  filter (fun kc => am_mem (fst kc) mv) mc.
+  mc_restrict_hc gauges_hc_hooks_default mv mc.
+
+Lemma mc_restrict_hc_spec : forall (A : Type) h (mv : amap A) mc,
+  wf_gauges_hc_hooks h -> wf_ptree mv -> wf_ptree mc ->
+  wf_ptree (mc_restrict_hc h mv mc) /\
+  forall b, am_find b (mc_restrict_hc h mv mc) = if am_mem b mv then am_find b mc else None.
+Proof.
+  intros A h mv mc [_ [_ [_ [Hi _]]]] Hmv Hmc.
+  unfold mc_restrict_hc, am_find, am_mem, pt_mem.
+  destruct (pt_inter_with_shape_hc_spec (gh_mc_intern h) mv mc Hi Hmv Hmc) as [Hpt Hfind].
+  split; [exact Hpt |]. intro b. rewrite Hfind. destruct (pt_find b mv); reflexivity.
+Qed.
+
+Lemma mc_restrict_hc_eq : forall (A : Type) h (mv : amap A) mc,
+  wf_gauges_hc_hooks h -> wf_ptree mv -> wf_ptree mc ->
+  mc_restrict_hc h mv mc = mc_restrict mv mc.
+Proof.
+  intros A h mv mc Hh Hmv Hmc.
+  destruct (mc_restrict_hc_spec A h mv mc Hh Hmv Hmc) as [Wa Fa].
+  destruct (mc_restrict_hc_spec A gauges_hc_hooks_default mv mc wf_gauges_hc_hooks_default Hmv Hmc)
+    as [Wb Fb].
+  apply wf_ptree_canonical; [exact Wa | exact Wb | intro k; rewrite Fa, Fb; reflexivity].
+Qed.
 
 Lemma am_find_mc_restrict : forall (A : Type) (mv : amap A) mc b,
+  wf_ptree mv -> wf_ptree mc ->
   am_find b (mc_restrict mv mc) = if am_mem b mv then am_find b mc else None.
 Proof.
-  intros A mv mc b. unfold mc_restrict.
-  exact (am_find_filter_key _ (fun k => am_mem k mv) mc b).
+  intros A mv mc b Hmv Hmc.
+  exact (proj2 (mc_restrict_hc_spec A gauges_hc_hooks_default mv mc
+                  wf_gauges_hc_hooks_default Hmv Hmc) b).
 Qed.
 
 Theorem mc_get_restrict : forall (A : Type) (mv : amap A) mc b v,
+  wf_ptree mv -> wf_ptree mc ->
   am_find b mv = Some v -> mc_get b (mc_restrict mv mc) = mc_get b mc.
 Proof.
-  intros A mv mc b v H. unfold mc_get. rewrite am_find_mc_restrict.
-  unfold am_mem. rewrite H. reflexivity.
+  intros A mv mc b v Hmv Hmc H. unfold mc_get.
+  rewrite am_find_mc_restrict by assumption.
+  unfold am_mem, pt_mem, am_find in *. rewrite H. reflexivity.
 Qed.
 
 Theorem mc_restrict_wf : forall (A : Type) (mv : amap A) mc,
-  am_wf wf_gb mc -> am_wf wf_gb (mc_restrict mv mc).
+  wf_ptree mv -> am_wf wf_gb mc -> am_wf wf_gb (mc_restrict mv mc).
 Proof.
-  intros A mv mc W b c H. rewrite am_find_mc_restrict in H.
+  intros A mv mc Hmv [Hmc W].
+  destruct (mc_restrict_hc_spec A gauges_hc_hooks_default mv mc
+              wf_gauges_hc_hooks_default Hmv Hmc) as [Hpt Hfind].
+  split; [exact Hpt |].
+  intros b c H. rewrite Hfind in H.
   destruct (am_mem b mv); [exact (W _ _ H) | discriminate].
 Qed.
 
 (** ------------------------------------------------------------------------- *)
-(** 9. The three heterogeneous folds                                          *)
+(** 9. The three heterogeneous folds (Patricia-backed with subtree sharing)   *)
 (** ------------------------------------------------------------------------- *)
 
 (** [delta_mv]: how much each value has moved, for the bases bound on both
     sides to values of the same base. *)
-Definition delta_mv (m1 m2 : amap gval) : amap gbounds :=
-  am_build (fun k =>
-              match am_find k m1, am_find k m2 with
-              | Some v1, Some v2 =>
-                  if Z.eqb (gv_base v1) (gv_base v2)
-                  then Some (gb_delta (gb_from_itv (gv_itv v1)) (gb_from_itv (gv_itv v2)))
-                  else None
-              | _, _ => None
-              end)
-           (am_keys m1).
+Definition delta_mv_hc (h : gauges_hc_hooks) (m1 m2 : amap gval) : amap gbounds :=
+  pt_generic_merge_hc (gh_mc_intern h)
+    (fun _ _ => None)
+    (fun _ => Empty)
+    (fun _ => Empty)
+    (fun _ v1 v2 =>
+       if Z.eqb (gv_base v1) (gv_base v2)
+       then Some (gb_delta (gb_from_itv (gv_itv v1)) (gb_from_itv (gv_itv v2)))
+       else None)
+    m1 m2.
 
-Theorem delta_mv_wf : forall m1 m2, am_wf wf_gb (delta_mv m1 m2).
+Definition delta_mv (m1 m2 : amap gval) : amap gbounds :=
+  delta_mv_hc gauges_hc_hooks_default m1 m2.
+
+Lemma delta_mv_hc_spec : forall h m1 m2,
+  wf_gauges_hc_hooks h -> wf_ptree m1 -> wf_ptree m2 ->
+  wf_ptree (delta_mv_hc h m1 m2) /\
+  forall b, am_find b (delta_mv_hc h m1 m2) =
+            match am_find b m1, am_find b m2 with
+            | Some v1, Some v2 =>
+                if Z.eqb (gv_base v1) (gv_base v2)
+                then Some (gb_delta (gb_from_itv (gv_itv v1)) (gb_from_itv (gv_itv v2)))
+                else None
+            | _, _ => None
+            end.
 Proof.
-  intros m1 m2 b c H. unfold delta_mv in H. rewrite am_find_build in H.
-  destruct (key_mem b (am_keys m1)); [| discriminate].
+  intros h m1 m2 [_ [_ [_ [Hi _]]]] H1 H2. unfold delta_mv_hc, am_find.
+  assert (Hres : wf_ptree (pt_generic_merge_hc (gh_mc_intern h)
+                             (fun _ _ => None) (fun _ => Empty) (fun _ => Empty)
+                             (fun _ v1 v2 =>
+                                if Z.eqb (gv_base v1) (gv_base v2)
+                                then Some (gb_delta (gb_from_itv (gv_itv v1)) (gb_from_itv (gv_itv v2)))
+                                else None)
+                             m1 m2) /\
+                 forall k, pt_find k (pt_generic_merge_hc (gh_mc_intern h)
+                             (fun _ _ => None) (fun _ => Empty) (fun _ => Empty)
+                             (fun _ v1 v2 =>
+                                if Z.eqb (gv_base v1) (gv_base v2)
+                                then Some (gb_delta (gb_from_itv (gv_itv v1)) (gb_from_itv (gv_itv v2)))
+                                else None)
+                             m1 m2) =
+                           merge_spec (fun _ _ => None) (fun _ _ => None)
+                             (fun _ v1 v2 =>
+                                if Z.eqb (gv_base v1) (gv_base v2)
+                                then Some (gb_delta (gb_from_itv (gv_itv v1)) (gb_from_itv (gv_itv v2)))
+                                else None)
+                             k (pt_find k m1) (pt_find k m2)).
+  { apply pt_generic_merge_hc_spec; try assumption; try discriminate.
+    - intros x _. split; [constructor |]. intro k. destruct (pt_find k x); reflexivity.
+    - intros x _. split; [constructor |]. intro k. destruct (pt_find k x); reflexivity. }
+  destruct Hres as [Hpt Hfind].
+  split; [exact Hpt |]. intro b. rewrite Hfind. unfold merge_spec.
+  destruct (pt_find b m1), (pt_find b m2); reflexivity.
+Qed.
+
+Lemma delta_mv_hc_eq : forall h m1 m2,
+  wf_gauges_hc_hooks h -> wf_ptree m1 -> wf_ptree m2 ->
+  delta_mv_hc h m1 m2 = delta_mv m1 m2.
+Proof.
+  intros h m1 m2 Hh H1 H2.
+  destruct (delta_mv_hc_spec h m1 m2 Hh H1 H2) as [Wa Fa].
+  destruct (delta_mv_hc_spec gauges_hc_hooks_default m1 m2 wf_gauges_hc_hooks_default H1 H2)
+    as [Wb Fb].
+  apply wf_ptree_canonical; [exact Wa | exact Wb | intro k; rewrite Fa, Fb; reflexivity].
+Qed.
+
+Lemma am_find_delta_mv : forall m1 m2 b,
+  wf_ptree m1 -> wf_ptree m2 ->
+  am_find b (delta_mv m1 m2) =
+  match am_find b m1, am_find b m2 with
+  | Some v1, Some v2 =>
+      if Z.eqb (gv_base v1) (gv_base v2)
+      then Some (gb_delta (gb_from_itv (gv_itv v1)) (gb_from_itv (gv_itv v2)))
+      else None
+  | _, _ => None
+  end.
+Proof.
+  intros m1 m2 b H1 H2.
+  exact (proj2 (delta_mv_hc_spec gauges_hc_hooks_default m1 m2
+                  wf_gauges_hc_hooks_default H1 H2) b).
+Qed.
+
+Theorem delta_mv_wf : forall m1 m2,
+  wf_ptree m1 -> wf_ptree m2 -> am_wf wf_gb (delta_mv m1 m2).
+Proof.
+  intros m1 m2 H1 H2.
+  destruct (delta_mv_hc_spec gauges_hc_hooks_default m1 m2
+              wf_gauges_hc_hooks_default H1 H2) as [Hpt Hfind].
+  split; [exact Hpt |].
+  intros b c H. rewrite Hfind in H.
   destruct (am_find b m1) as [v1|]; [| discriminate].
   destruct (am_find b m2) as [v2|]; [| discriminate].
   destruct (Z.eqb (gv_base v1) (gv_base v2)); [| discriminate].
@@ -1981,7 +2448,7 @@ Theorem gv_minus1_sound : forall mc b v bb x,
   am_wf wf_gb mc -> gamma_gv v (bb, x) ->
   exists k, gamma_gb (mc_get b mc) k /\ gamma_gv (gv_minus1 mc b v) (bb, x - k).
 Proof.
-  intros mc b v bb x W G. unfold gv_minus1, mc_get.
+  intros mc b v bb x [_ W] G. unfold gv_minus1, mc_get.
   destruct (am_find b mc) as [c|] eqn:E; cbn [mc_default].
   - apply gv_minus_bounds_sound; [exact (W _ _ E) | exact G].
   - exists 0. split; [apply gb_zero_sound |]. rewrite Z.sub_0_r. exact G.
@@ -2003,27 +2470,70 @@ Proof.
   apply in_scaled_succ; assumption.
 Qed.
 
-(** [mv_minus_mc]: bases without a coefficient are left unchanged. *)
+(** [mv_minus_mc]: bases without a coefficient share subtrees in O(1). *)
+Definition mv_minus_mc_hc (h : gauges_hc_hooks) (mv : amap gval) (mc : amap gbounds)
+  : amap gval :=
+  pt_generic_merge_hc (gh_mv_intern h)
+    (fun _ _ => None)
+    (fun t => t)
+    (fun _ => Empty)
+    (fun _ v c => Some (gv_minus_bounds v c))
+    mv mc.
+
 Definition mv_minus_mc (mv : amap gval) (mc : amap gbounds) : amap gval :=
-  am_build (fun k =>
-              match am_find k mv with
-              | Some v => Some (gv_minus1 mc k v)
-              | None => None
-              end)
-           (am_keys mv).
+  mv_minus_mc_hc gauges_hc_hooks_default mv mc.
+
+Lemma mv_minus_mc_hc_spec : forall h mv mc,
+  wf_gauges_hc_hooks h -> wf_ptree mv -> wf_ptree mc ->
+  wf_ptree (mv_minus_mc_hc h mv mc) /\
+  forall b, am_find b (mv_minus_mc_hc h mv mc) = option_map (gv_minus1 mc b) (am_find b mv).
+Proof.
+  intros h mv mc [Hi _] Hmv Hmc. unfold mv_minus_mc_hc, gv_minus1, am_find.
+  assert (Hres : wf_ptree (pt_generic_merge_hc (gh_mv_intern h)
+                             (fun _ _ => None) (fun t => t) (fun _ => Empty)
+                             (fun _ v c => Some (gv_minus_bounds v c)) mv mc) /\
+                 forall k, pt_find k (pt_generic_merge_hc (gh_mv_intern h)
+                             (fun _ _ => None) (fun t => t) (fun _ => Empty)
+                             (fun _ v c => Some (gv_minus_bounds v c)) mv mc) =
+                           merge_spec (fun _ v => Some v) (fun _ _ => None)
+                             (fun _ v c => Some (gv_minus_bounds v c))
+                             k (pt_find k mv) (pt_find k mc)).
+  { apply pt_generic_merge_hc_spec; try assumption; try discriminate.
+    - intros x Hx. split; [exact Hx |]. intro k. destruct (pt_find k x); reflexivity.
+    - intros x _. split; [constructor |]. intro k. destruct (pt_find k x); reflexivity. }
+  destruct Hres as [Hpt Hfind].
+  split; [exact Hpt |]. intro b. rewrite Hfind. unfold merge_spec.
+  destruct (pt_find b mv), (pt_find b mc); reflexivity.
+Qed.
+
+Lemma mv_minus_mc_hc_eq : forall h mv mc,
+  wf_gauges_hc_hooks h -> wf_ptree mv -> wf_ptree mc ->
+  mv_minus_mc_hc h mv mc = mv_minus_mc mv mc.
+Proof.
+  intros h mv mc Hh Hmv Hmc.
+  destruct (mv_minus_mc_hc_spec h mv mc Hh Hmv Hmc) as [Wa Fa].
+  destruct (mv_minus_mc_hc_spec gauges_hc_hooks_default mv mc wf_gauges_hc_hooks_default Hmv Hmc)
+    as [Wb Fb].
+  apply wf_ptree_canonical; [exact Wa | exact Wb | intro k; rewrite Fa, Fb; reflexivity].
+Qed.
 
 Lemma am_find_mv_minus_mc : forall mv mc b,
+  wf_ptree mv -> wf_ptree mc ->
   am_find b (mv_minus_mc mv mc) = option_map (gv_minus1 mc b) (am_find b mv).
 Proof.
-  intros mv mc b. unfold mv_minus_mc. rewrite am_find_build_keys.
-  - destruct (am_find b mv); reflexivity.
-  - intro E. rewrite E. reflexivity.
+  intros mv mc b Hmv Hmc.
+  exact (proj2 (mv_minus_mc_hc_spec gauges_hc_hooks_default mv mc
+                  wf_gauges_hc_hooks_default Hmv Hmc) b).
 Qed.
 
 Theorem mv_minus_mc_wf : forall mv mc,
-  am_wf wf_gv mv -> am_wf wf_gv (mv_minus_mc mv mc).
+  am_wf wf_gv mv -> wf_ptree mc -> am_wf wf_gv (mv_minus_mc mv mc).
 Proof.
-  intros mv mc W b v H. rewrite am_find_mv_minus_mc in H.
+  intros mv mc [Hmv W] Hmc.
+  destruct (mv_minus_mc_hc_spec gauges_hc_hooks_default mv mc
+              wf_gauges_hc_hooks_default Hmv Hmc) as [Hpt Hfind].
+  split; [exact Hpt |].
+  intros b v H. rewrite Hfind in H.
   destruct (am_find b mv) as [v0|] eqn:E; [| discriminate].
   inversion H. apply gv_minus1_wf. exact (W _ _ E).
 Qed.
@@ -2038,7 +2548,7 @@ Definition gv_forget1 (nb : gbounds) (mc : amap gbounds) (b : base_id) (v : gval
 Theorem gv_forget1_wf : forall nb mc b v,
   wf_gb nb -> am_wf wf_gb mc -> wf_gv v -> wf_gv (gv_forget1 nb mc b v).
 Proof.
-  intros nb mc b v Wn Wc W. unfold gv_forget1.
+  intros nb mc b v Wn [_ Wc] W. unfold gv_forget1.
   destruct (am_find b mc) as [c|] eqn:E; [| exact W].
   apply gv_shift_wf; [exact W | apply gb_mul_wf; [exact Wn | exact (Wc _ _ E)]].
 Qed.
@@ -2049,7 +2559,7 @@ Theorem gv_forget1_sound : forall nb mc b v bb x lam d,
   gamma_gv v (bb, x) -> in_scaled lam (mc_get b mc) d ->
   gamma_gv (gv_forget1 nb mc b v) (bb, x + d).
 Proof.
-  intros nb mc b v bb x lam d Wn Wc W Hlam Hnb G Hd. unfold gv_forget1, mc_get in *.
+  intros nb mc b v bb x lam d Wn [_ Wc] W Hlam Hnb G Hd. unfold gv_forget1, mc_get in *.
   destruct (am_find b mc) as [c|] eqn:E; cbn [mc_default] in Hd.
   - apply gv_shift_sound;
       [exact W | apply gb_mul_wf; [exact Wn | exact (Wc _ _ E)] | exact G |].
@@ -2058,26 +2568,69 @@ Proof.
   - apply in_scaled_zero_inv in Hd. subst d. rewrite Z.add_0_r. exact G.
 Qed.
 
+Definition mv_forget_hc (h : gauges_hc_hooks) (nb : gbounds)
+    (mv : amap gval) (mc : amap gbounds) : amap gval :=
+  pt_generic_merge_hc (gh_mv_intern h)
+    (fun _ _ => None)
+    (fun t => t)
+    (fun _ => Empty)
+    (fun _ v c => Some (gv_shift v (gb_mul nb c)))
+    mv mc.
+
 Definition mv_forget (nb : gbounds) (mv : amap gval) (mc : amap gbounds) : amap gval :=
-  am_build (fun k =>
-              match am_find k mv with
-              | Some v => Some (gv_forget1 nb mc k v)
-              | None => None
-              end)
-           (am_keys mv).
+  mv_forget_hc gauges_hc_hooks_default nb mv mc.
+
+Lemma mv_forget_hc_spec : forall h nb mv mc,
+  wf_gauges_hc_hooks h -> wf_ptree mv -> wf_ptree mc ->
+  wf_ptree (mv_forget_hc h nb mv mc) /\
+  forall b, am_find b (mv_forget_hc h nb mv mc) = option_map (gv_forget1 nb mc b) (am_find b mv).
+Proof.
+  intros h nb mv mc [Hi _] Hmv Hmc. unfold mv_forget_hc, gv_forget1, am_find.
+  assert (Hres : wf_ptree (pt_generic_merge_hc (gh_mv_intern h)
+                             (fun _ _ => None) (fun t => t) (fun _ => Empty)
+                             (fun _ v c => Some (gv_shift v (gb_mul nb c))) mv mc) /\
+                 forall k, pt_find k (pt_generic_merge_hc (gh_mv_intern h)
+                             (fun _ _ => None) (fun t => t) (fun _ => Empty)
+                             (fun _ v c => Some (gv_shift v (gb_mul nb c))) mv mc) =
+                           merge_spec (fun _ v => Some v) (fun _ _ => None)
+                             (fun _ v c => Some (gv_shift v (gb_mul nb c)))
+                             k (pt_find k mv) (pt_find k mc)).
+  { apply pt_generic_merge_hc_spec; try assumption; try discriminate.
+    - intros x Hx. split; [exact Hx |]. intro k. destruct (pt_find k x); reflexivity.
+    - intros x _. split; [constructor |]. intro k. destruct (pt_find k x); reflexivity. }
+  destruct Hres as [Hpt Hfind].
+  split; [exact Hpt |]. intro b. rewrite Hfind. unfold merge_spec.
+  destruct (pt_find b mv), (pt_find b mc); reflexivity.
+Qed.
+
+Lemma mv_forget_hc_eq : forall h nb mv mc,
+  wf_gauges_hc_hooks h -> wf_ptree mv -> wf_ptree mc ->
+  mv_forget_hc h nb mv mc = mv_forget nb mv mc.
+Proof.
+  intros h nb mv mc Hh Hmv Hmc.
+  destruct (mv_forget_hc_spec h nb mv mc Hh Hmv Hmc) as [Wa Fa].
+  destruct (mv_forget_hc_spec gauges_hc_hooks_default nb mv mc wf_gauges_hc_hooks_default Hmv Hmc)
+    as [Wb Fb].
+  apply wf_ptree_canonical; [exact Wa | exact Wb | intro k; rewrite Fa, Fb; reflexivity].
+Qed.
 
 Lemma am_find_mv_forget : forall nb mv mc b,
+  wf_ptree mv -> wf_ptree mc ->
   am_find b (mv_forget nb mv mc) = option_map (gv_forget1 nb mc b) (am_find b mv).
 Proof.
-  intros nb mv mc b. unfold mv_forget. rewrite am_find_build_keys.
-  - destruct (am_find b mv); reflexivity.
-  - intro E. rewrite E. reflexivity.
+  intros nb mv mc b Hmv Hmc.
+  exact (proj2 (mv_forget_hc_spec gauges_hc_hooks_default nb mv mc
+                  wf_gauges_hc_hooks_default Hmv Hmc) b).
 Qed.
 
 Theorem mv_forget_wf : forall nb mv mc,
   wf_gb nb -> am_wf wf_gb mc -> am_wf wf_gv mv -> am_wf wf_gv (mv_forget nb mv mc).
 Proof.
-  intros nb mv mc Wn Wc W b v H. rewrite am_find_mv_forget in H.
+  intros nb mv mc Wn [Hmc Wc] [Hmv W].
+  destruct (mv_forget_hc_spec gauges_hc_hooks_default nb mv mc
+              wf_gauges_hc_hooks_default Hmv Hmc) as [Hpt Hfind].
+  split; [exact Hpt |].
+  intros b v H. rewrite Hfind in H.
   destruct (am_find b mv) as [v0|] eqn:E; [| discriminate].
-  inversion H. apply gv_forget1_wf; [exact Wn | exact Wc | exact (W _ _ E)].
+  inversion H. apply gv_forget1_wf; [exact Wn | split; assumption | exact (W _ _ E)].
 Qed.

@@ -3,6 +3,7 @@ From Stdlib Require Import ExtrOcamlBasic.
 From Stdlib Require Import ZArith.
 From Corelib Require BinNums.PosDef BinNums.NatDef BinNums.IntDef.
 From Flocq Require Import IEEE754.BinarySingleNaN.
+From HptmapVerified Require Import HptKeyBits HptTree HptTreeOps HptCombine HptPredicates HptLattice HptSet.
 From IvalVerified Require Import IvalSpec.
 From FvalVerified Require Import FvalFloat FvalSpec.
 From OctagonsVerified Require Import
@@ -262,6 +263,79 @@ Print Assumptions NegativeWitnesses.refute_buggy_eval_ne_missing.
 Print Assumptions NegativeWitnesses.fixed_eval_ne_satisfies_spec.
 Print Assumptions NegativeWitnesses.fixed_eval_ne_witness_minus_one.
 
+(* HptmapVerified parametric *_hc & extended-state soundness theorems *)
+Print Assumptions OctLattice.oct_set_interval_hc_wf.
+Print Assumptions OctLattice.oct_set_interval_hc_sound.
+Print Assumptions OctLattice.oct_narrow_interval_hc_wf.
+Print Assumptions OctLattice.oct_narrow_interval_hc_sound_int.
+Print Assumptions OctLattice.oct_narrow_interval_hc_sound.
+Print Assumptions OctLattice.oct_set_deps_hc_wf.
+Print Assumptions OctLattice.oct_add_diamond_nosat_hc_wf.
+Print Assumptions OctLattice.oct_add_diamond_nosat_hc_sound_int.
+Print Assumptions OctLattice.oct_add_diamond_nosat_hc_sound.
+Print Assumptions OctLattice.oct_add_diamond_hc_wf.
+Print Assumptions OctLattice.oct_add_diamond_hc_sound_int.
+Print Assumptions OctLattice.oct_add_diamond_hc_sound.
+Print Assumptions OctLattice.oct_add_hc_wf.
+Print Assumptions OctLattice.oct_add_hc_sound_int.
+Print Assumptions OctLattice.oct_add_hc_sound.
+Print Assumptions OctLattice.oct_is_included_hc_sound_int.
+Print Assumptions OctLattice.oct_is_included_hc_sound.
+Print Assumptions OctLattice.oct_is_included_hc_sound_discrete.
+Print Assumptions OctLattice.oct_join_hc_wf.
+Print Assumptions OctLattice.oct_join_hc_sound_int.
+Print Assumptions OctLattice.oct_join_hc_sound.
+Print Assumptions OctLattice.oct_widen_hc_wf.
+Print Assumptions OctLattice.oct_widen_hc_sound_int.
+Print Assumptions OctLattice.oct_widen_hc_sound.
+Print Assumptions OctLattice.oct_narrow_hc_wf.
+Print Assumptions OctLattice.oct_narrow_hc_sound_int.
+Print Assumptions OctLattice.oct_narrow_hc_sound.
+Print Assumptions OctLattice.oct_forget_var_hc_wf.
+Print Assumptions OctLattice.oct_forget_var_hc_sound.
+Print Assumptions OctLattice.oct_forget_var_hc_sound_discrete.
+Print Assumptions OctLattice.oct_kill_zone_hc_wf.
+Print Assumptions OctLattice.oct_kill_zone_hc_sound.
+Print Assumptions OctLattice.oct_kill_zone_hc_sound_discrete.
+Print Assumptions OctLattice.oct_kill_zones_hc_wf.
+Print Assumptions OctLattice.oct_kill_zones_hc_sound.
+Print Assumptions OctTransfer.oct_assume_rel_hc_wf.
+Print Assumptions OctTransfer.oct_assume_rel_hc_sound_discrete.
+Print Assumptions OctTransfer.oct_assume_cmp_hc_wf.
+Print Assumptions OctTransfer.oct_assume_cmp_hc_sound_discrete.
+Print Assumptions OctTransfer.oct_reduce_from_intervals_hc_wf.
+Print Assumptions OctTransfer.oct_reduce_from_intervals_hc_sound_discrete.
+Print Assumptions OctTransfer.oct_assign_unknown_hc_wf.
+Print Assumptions OctTransfer.oct_assign_unknown_hc_sound_discrete.
+Print Assumptions OctTransfer.oct_assign_unknown_hc_sound.
+Print Assumptions OctTransfer.oct_assign_const_hc_wf.
+Print Assumptions OctTransfer.oct_assign_const_hc_sound_discrete.
+Print Assumptions OctTransfer.oct_assign_const_hc_sound.
+Print Assumptions OctTransfer.oct_assign_self_shift_hc_wf.
+Print Assumptions OctTransfer.oct_assign_self_shift_hc_sound_discrete.
+Print Assumptions OctTransfer.oct_assign_copy_offset_hc_wf.
+Print Assumptions OctTransfer.oct_assign_copy_offset_hc_sound_discrete.
+Print Assumptions OctTransfer.oct_assign_int_checked_hc_wf.
+Print Assumptions OctTransfer.oct_assign_int_checked_hc_sound_discrete.
+Print Assumptions OctCexp.omz_of_list_hc_wf.
+Print Assumptions OctCexp.omz_join_hc_wf.
+Print Assumptions OctCexp.omz_join_hc_sound.
+Print Assumptions OctCexp.omz_narrow_hc_wf.
+Print Assumptions OctCexp.omz_intersects_hc_sound.
+Print Assumptions OctCexp.oct_ext_top_wf.
+Print Assumptions OctCexp.oct_ext_empty_wf.
+Print Assumptions OctCexp.oct_ext_join_hc_core_wf.
+Print Assumptions OctCexp.oct_ext_widen_hc_core_wf.
+Print Assumptions OctCexp.oct_ext_narrow_hc_core_wf.
+Print Assumptions OctCexp.oct_ext_filter_bases_hc_core_wf.
+Print Assumptions OctCexp.oct_ext_reuse_hc_core_wf.
+Print Assumptions OctCexp.oct_assign_cexp_hc_self_indirect_guard_sound.
+Print Assumptions OctCexp.oct_revert_recursion_mzone_hc_sound.
+Print Assumptions OctCexp.oct_finalize_recursive_hc_wf.
+Print Assumptions OctCexp.oct_finalize_recursive_hc_intra_sound.
+Print Assumptions OctApi.api_oct_assign_cexp_hc_self_indirect_sound.
+Print Assumptions OctApi.api_oct_finalize_recursive_hc_sound.
+
 (** ========================================================================= *)
 (** Native OCaml 5.5.2 + Zarith + Float_shim extraction directives            *)
 (** ========================================================================= *)
@@ -319,10 +393,16 @@ Extract Inlined Constant Z.lnot => "Zarith_shim.z_lnot".
 Extract Inlined Constant Z.log2 => "Zarith_shim.z_log2".
 Extract Inlined Constant Z.shiftr => "Zarith_shim.z_shiftr".
 Extract Inlined Constant Z.shiftl => "Zarith_shim.z_shiftl".
+Extract Inlined Constant Z.testbit =>
+  "(fun a k -> if Zarith_shim.z_ltb k Zarith_shim.z_zero then false else Zarith_shim.z_eqb (Zarith_shim.z_land (Zarith_shim.z_shiftr a k) Zarith_shim.z_one) Zarith_shim.z_one)".
+Extract Inlined Constant Z.ones =>
+  "(fun n -> Zarith_shim.z_pred (Zarith_shim.z_shiftl Zarith_shim.z_one n))".
 Extract Inlined Constant Z.even =>
   "(fun a -> Zarith_shim.z_eqb (Zarith_shim.z_land a Zarith_shim.z_one) Zarith_shim.z_zero)".
 Extract Inlined Constant Z.odd =>
   "(fun a -> Zarith_shim.z_eqb (Zarith_shim.z_land a Zarith_shim.z_one) Zarith_shim.z_one)".
+Extract Inlined Constant Z.to_N => "(fun x -> Zarith_shim.z_max Zarith_shim.z_zero x)".
+Extract Inlined Constant Z.abs_N => "Zarith_shim.z_abs".
 Extract Inlined Constant IvalSpec.ediv_eucl => "Zarith_shim.z_ediv".
 Extract Inlined Constant IvalSpec.erem_eucl => "Zarith_shim.z_erem".
 
@@ -340,14 +420,16 @@ Extract Inlined Constant Z.quotrem => "Zarith_shim.z_quot_rem".
 Extract Inlined Constant Z.div2 => "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)".
 Extract Inlined Constant BinPos.Pos.gcd => "Zarith_shim.z_gcd".
 Extract Inlined Constant BinPos.Pos.gcdn => "(fun _ a b -> Zarith_shim.z_gcd a b)".
-Extract Inlined Constant BinPos.Pos.size => "(fun _ -> Zarith_shim.z_zero)".
+Extract Inlined Constant BinPos.Pos.size => "(fun p -> Zarith_shim.z_succ (Zarith_shim.z_log2 p))".
 Extract Inlined Constant BinPos.Pos.size_nat => "(fun _ -> 0)".
 Extract Inlined Constant BinPos.Pos.succ => "Zarith_shim.z_succ".
 Extract Inlined Constant BinPos.Pos.pred_double => "Zarith_shim.z_pred_double".
-Extract Inlined Constant BinPos.Pos.sub => "Zarith_shim.z_sub".
+Extract Inlined Constant BinPos.Pos.sub => "(fun a b -> Zarith_shim.z_max Zarith_shim.z_one (Zarith_shim.z_sub a b))".
 Extract Inlined Constant BinPos.Pos.sub_mask => "(fun _ _ -> assert false)".
 Extract Inlined Constant BinPos.Pos.sub_mask_carry => "(fun _ _ -> assert false)".
 Extract Inlined Constant BinPos.Pos.compare => "Zarith_shim.z_compare".
+Extract Inlined Constant BinPos.Pos.eqb => "Zarith_shim.z_eqb".
+Extract Inlined Constant BinPos.Pos.ltb => "Zarith_shim.z_ltb".
 Extract Inlined Constant BinPos.Pos.compare_cont => "(fun _ a b -> Zarith_shim.z_compare a b)".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.add => "Zarith_shim.z_add".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.add_carry => "(fun a b -> Zarith_shim.z_succ (Zarith_shim.z_add a b))".
@@ -551,4 +633,59 @@ Extraction "octagons_core_rocq.ml"
   OctApi.api_oct_make_octagons
   OctApi.api_oct_eval_cexp
   OctApi.api_oct_assign_cexp
-  OctApi.api_oct_finalize_recursive.
+  OctApi.api_oct_finalize_recursive
+  OctApi.api_oct_hc_default
+  OctApi.api_mk_oct_hc_hooks
+  OctApi.api_ov_eqb
+  OctApi.api_diamond_eqb
+  OctApi.api_bit_ranges_eqb
+  OctApi.api_omz_eqb_fast
+  OctApi.api_vdep_eqb_fast
+  OctApi.api_oct_entries
+  OctApi.api_itv_entries
+  OctApi.api_ps_empty
+  OctApi.api_ps_add_hc
+  OctApi.api_ps_of_list_hc
+  OctApi.api_ps_elements
+  OctApi.api_omz_of_list_hc
+  OctApi.api_omz_of_list
+  OctApi.api_omz_join_hc
+  OctApi.api_omz_narrow_hc
+  OctApi.api_omz_intersects_hc
+  OctApi.api_omz_is_included_hc
+  OctApi.api_oct_set_interval_hc
+  OctApi.api_oct_narrow_interval_hc
+  OctApi.api_oct_set_deps_hc
+  OctApi.api_oct_add_diamond_hc
+  OctApi.api_oct_add_hc
+  OctApi.api_oct_is_included_hc
+  OctApi.api_oct_join_hc
+  OctApi.api_oct_narrow_hc
+  OctApi.api_oct_widen_hc
+  OctApi.api_oct_forget_var_hc
+  OctApi.api_oct_kill_zone_hc
+  OctApi.api_oct_kill_zones_hc
+  OctApi.api_oct_assume_rel_hc
+  OctApi.api_oct_assume_cmp_hc
+  OctApi.api_oct_reduce_from_intervals_hc
+  OctApi.api_oct_assign_const_hc
+  OctApi.api_oct_assign_copy_offset_hc
+  OctApi.api_oct_assign_self_shift_hc
+  OctApi.api_oct_assign_unknown_hc
+  OctApi.api_oct_assign_int_checked_hc
+  OctApi.api_oct_ext_is_included_hc
+  OctApi.api_oct_ext_join_hc
+  OctApi.api_oct_ext_widen_hc
+  OctApi.api_oct_ext_narrow_hc
+  OctApi.api_oct_ext_remove_var_hc
+  OctApi.api_oct_ext_register_var_hc
+  OctApi.api_oct_ext_set_interval_hc
+  OctApi.api_oct_ext_add_rel_hc
+  OctApi.api_oct_ext_kill_mzone_hc
+  OctApi.api_oct_ext_kill_varinfos_hc
+  OctApi.api_oct_assign_cexp_hc
+  OctApi.api_oct_finalize_recursive_hc
+  OctApi.api_oct_ext_relate_bases_hc
+  OctApi.api_oct_ext_filter_bases_hc
+  OctApi.api_oct_ext_reuse_hc
+  OctApi.api_vdeps_list_find.

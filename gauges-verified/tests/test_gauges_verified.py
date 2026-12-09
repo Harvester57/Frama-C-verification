@@ -45,6 +45,7 @@ CLOSED_ONLY_FILES: tuple[str, ...] = (
 )
 
 SIBLING_DOMAINS: tuple[str, ...] = (
+    "hptmap-verified",
     "ival-verified",
     "fval-verified",
     "offsetmap-verified",
@@ -52,6 +53,7 @@ SIBLING_DOMAINS: tuple[str, ...] = (
 )
 
 SIBLING_THEORIES: tuple[str, ...] = (
+    "HptmapVerified",
     "IvalVerified",
     "FvalVerified",
     "OffsetmapVerified",
@@ -188,10 +190,26 @@ REQUIRED_GAUGES_OPS: tuple[str, ...] = (
     "api_gauges_gv_make_checked",
     "api_gauges_translate_cexp",
     "api_gauges_assign_cexp",
+    # 15 HptmapVerified parametric *_hc hooks and pset helpers
+    "api_mk_gauges_hc_hooks",
+    "api_gv_eqb",
+    "api_mc_cardinal",
+    "api_mc_to_list",
+    "api_ps_empty",
+    "api_ps_of_list_hc",
+    "api_gauges_is_included_checked_hc",
+    "api_gauges_join_checked_hc",
+    "api_gauges_widen_checked_hc",
+    "api_gauges_inc_checked_hc",
+    "api_gauges_leave_loop_checked_hc",
+    "api_gauges_kill_bases_checked_hc",
+    "api_gauges_kill_pset_checked_hc",
+    "api_gauges_start_call_checked_hc",
+    "api_gauges_assign_cexp_hc",
 )
 
 # Faithful transcriptions of the upstream code, exported for differential testing only. They are part of
-# the 110 exported operations but they are not verified operations: api_join_upstream and api_widen_upstream
+# the 125 exported operations but they are not verified operations: api_join_upstream and api_widen_upstream
 # are proved unsound (GaugesApi.api_join_upstream_unsound, GaugesApi.api_widen_upstream_unsound).
 UPSTREAM_VARIANT_OPS: tuple[str, ...] = (
     "api_fits_in_type_upstream",
@@ -314,7 +332,7 @@ ALLOWED_REALS_AXIOMS: tuple[str, ...] = (
     "FunctionalExtensionality.functional_extensionality_dep",
 )
 
-# The Zarith_shim names the extracted code references (the type z and 23 values).
+# The Zarith_shim names the extracted code references (the type z and 31 values).
 EXTRACTED_ZARITH_NAMES: frozenset[str] = frozenset(
     {
         "z",
@@ -322,8 +340,11 @@ EXTRACTED_ZARITH_NAMES: frozenset[str] = frozenset(
         "z_one",
         "z_2p",
         "z_case",
+        "z_n_case",
         "z_pos_case",
         "z_succ",
+        "z_pred_double",
+        "z_double",
         "z_add",
         "z_sub",
         "z_mul",
@@ -341,20 +362,23 @@ EXTRACTED_ZARITH_NAMES: frozenset[str] = frozenset(
         "z_ediv",
         "z_gcd",
         "z_pow",
+        "z_land",
+        "z_lxor",
+        "z_log2",
+        "z_shiftl",
+        "z_shiftr",
     }
 )
 
 # Realization texts of Extract.v that are not exact (pruning stubs for constants outside the extraction
 # closure). None of them may occur in the extracted code. The stub of Pos.size_nat, "(fun _ -> 0)", is not
 # listed: the same text is the exact zero and negative arms of the extracted Z.to_nat, so its absence cannot
-# be checked textually.
+# be checked textually. "(fun x -> x)" is also used by exact Z.of_N and pure HptmapVerified default hooks.
 INEXACT_EXTRACTION_STUBS: tuple[str, ...] = (
     "(fun _ _ -> assert false)",
-    "(fun _ -> Zarith_shim.z_zero)",
     "(fun a -> (a, a))",
     "(fun _ _ p -> p)",
     "(fun _ x _ -> x)",
-    "(fun x -> x)",
 )
 
 PART_B_CONFIGURATIONS: tuple[str, ...] = ("default", "slevel20", "nounroll", "nwso")
@@ -988,8 +1012,8 @@ def test_composition_on_sibling_theories() -> None:
     imported: set[str] = set()
     for name in GAUGES_V_FILES:
         imported.update(re.findall(r"^From\s+(\w+Verified)\s+Require", _rocq_source(name), re.M))
-    # The dune stanza lists four sibling theories; the proofs use IvalVerified and CvalueVerified directly.
-    assert imported == {"GaugesVerified", "IvalVerified", "CvalueVerified"}, sorted(imported)
+    # The dune stanza lists five sibling theories; the proofs use HptmapVerified, IvalVerified and CvalueVerified directly.
+    assert imported == {"GaugesVerified", "HptmapVerified", "IvalVerified", "CvalueVerified"}, sorted(imported)
     types_src = _rocq_source("GaugesTypes.v")
     assert "From IvalVerified Require IvalSpec IvalLattice IvalArith." in types_src
     assert "From CvalueVerified Require CvalTypes." in types_src
@@ -1125,7 +1149,7 @@ def test_every_theorem_is_under_print_assumptions() -> None:
         total += count
         assert f"{name[:-2]} ({count})" in header, f"Extract.v header: stale theorem count for {name}"
     assert f"= {total} theorems" in header
-    assert total == len(theorems) == 352
+    assert total == len(theorems) == 379
 
 
 @pytest.mark.unit
@@ -1169,7 +1193,7 @@ def test_extracted_ocaml_hygiene() -> None:
 
 @pytest.mark.unit
 def test_api_surface_is_counted_consistently() -> None:
-    assert len(REQUIRED_GAUGES_OPS) == 110
+    assert len(REQUIRED_GAUGES_OPS) == 125
     assert len(set(REQUIRED_GAUGES_OPS)) == len(REQUIRED_GAUGES_OPS)
     assert set(UPSTREAM_VARIANT_OPS) <= set(REQUIRED_GAUGES_OPS)
     assert sorted(op for op in REQUIRED_GAUGES_OPS if op.endswith("_upstream")) == sorted(UPSTREAM_VARIANT_OPS)
@@ -1217,8 +1241,8 @@ def test_rocq_report_green() -> None:
         assert loc == _line_count(ROCQ_DIR / rel), f"OCaml LoC drift in {rel}"
 
     # The figures of the brief of this domain, pinned.
-    assert rdata["theorem_count"] == 352
-    assert rdata["closed_under_global_context_count"] == 325
+    assert rdata["theorem_count"] == 379
+    assert rdata["closed_under_global_context_count"] == 352
     assert rdata["stdlib_reals_only_count"] == 10
     assert rdata["stdlib_reals_and_compcert_count"] == 17
     assert rdata["theorems_by_file"]["NegativeWitnesses.v"] == 42

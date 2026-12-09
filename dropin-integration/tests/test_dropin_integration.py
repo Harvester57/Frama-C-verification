@@ -169,6 +169,9 @@ HPTMAP_HC_ADAPTERS = {
     "verified_bitwise.ml",
     "verified_multidim.ml",
     "verified_equality.ml",
+    "verified_sign.ml",
+    "verified_gauges.ml",
+    "verified_octagon.ml",
 }
 
 
@@ -188,7 +191,7 @@ def test_physical_equality_only_in_fast_path() -> None:
                 bad.append(f"{p.name}:{n}: {line.strip()}")
     assert bad == []
     # Extracted cores themselves must never contain physical equality (==).
-    for d in ("bitwise-offsm", "multidim-glue", "equality"):
+    for d in ("bitwise-offsm", "multidim-glue", "equality", "inout-sign", "gauges", "octagons"):
         ml = REPO / f"{d}-verified" / "rocq" / "extracted" / f"{DOMAIN_CORES[d]}.ml"
         assert "==" not in ml.read_text(encoding="utf-8"), ml.name
 
@@ -520,8 +523,16 @@ def test_shrunk_adapter_loc_and_rocq_delegation() -> None:
             ),
         ),
         "verified_gauges": (
-            300,
-            ("Dropin_bridge", "api_gauges_enter_loop_checked", "api_gauges_assign_cexp", "api_gauges_gv_make_checked"),
+            450,
+            (
+                "Dropin_bridge",
+                "api_gauges_enter_loop_checked",
+                "api_gauges_assign_cexp",
+                "api_gauges_gv_make_checked",
+                "api_mk_gauges_hc_hooks",
+                "api_gauges_join_checked_hc",
+                "api_gauges_kill_pset_checked_hc",
+            ),
         ),
     }
     for name, (limit, markers) in budgets.items():

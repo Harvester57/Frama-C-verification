@@ -15,11 +15,11 @@ The proof and differential figures below come from [`./rocq/rocq_report.json`](.
 | [`./rocq/GaugesLattice.v`](./rocq/GaugesLattice.v) | `enter_loop`, `inc`, `leave_loop`, `join`, `is_included`, `widen`, `narrow`, `kill_bases` |
 | [`./rocq/GaugesTransfer.v`](./rocq/GaugesTransfer.v) | Expression translation with overflow and cast guards, assignment, `assume`, `backward_loop`, call entry |
 | [`./rocq/GaugesCexp.v`](./rocq/GaugesCexp.v) | Canonicalized absorbing-top state (`gstate_ext`), checked loop-stack entry/exit/increment guards, `Base.Variable` rejection, and `gauge_cexp` lowering/assignment |
-| [`./rocq/GaugesApi.v`](./rocq/GaugesApi.v) | The 110 exported `api_*` operations and their soundness theorems |
+| [`./rocq/GaugesApi.v`](./rocq/GaugesApi.v) | The 125 exported `api_*` operations (including 15 `HptmapVerified` `*_hc` hooks and `pset` helpers) and their soundness theorems |
 | [`./rocq/GaugesCompCertBridge.v`](./rocq/GaugesCompCertBridge.v) | Bridge to `compcert.lib.Integers`, `compcert.common.Values`, `compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep}` |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 10 catalogued upstream behaviours with refutation, fixed and companion theorems |
 | [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for every theorem, extraction directives |
-| [`./rocq/extracted/gauges_core_rocq.ml`](./rocq/extracted/gauges_core_rocq.ml), [`./rocq/extracted/gauges_core_rocq.mli`](./rocq/extracted/gauges_core_rocq.mli) | Committed extraction (`2,559` and `782` lines) |
+| [`./rocq/extracted/gauges_core_rocq.ml`](./rocq/extracted/gauges_core_rocq.ml), [`./rocq/extracted/gauges_core_rocq.mli`](./rocq/extracted/gauges_core_rocq.mli) | Committed extraction (`3,251` and `1,045` lines) |
 | [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) | Zarith shim, byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) |
 | [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json) | Six-gate offline verification and its report |
 | [`./diff/c99_gauges_oracle.c`](./diff/c99_gauges_oracle.c) | C99 oracle: `143` programs |
@@ -32,9 +32,9 @@ There are 9 `.v` files: 8 proof files and `Extract.v`.
 
 ---
 
-## Scope: 110 Exported Operations
+## Scope: 125 Exported Operations
 
-[`./rocq/GaugesApi.v`](./rocq/GaugesApi.v) exports 110 `api_*` values, all listed in the extraction command of `Extract.v` and present in the extracted `.mli`:
+[`./rocq/GaugesApi.v`](./rocq/GaugesApi.v) exports 125 `api_*` values, all listed in the extraction command of `Extract.v` and present in the extracted `.mli`:
 
 | Group | Count | Content |
 | :--- | ---: | :--- |
@@ -45,8 +45,9 @@ There are 9 `.v` files: 8 proof files and `Extract.v`.
 | Configuration, expressions, destinations, transfer | 26 | Constructors of the configuration, types, expressions and destinations; `fits_in_type`, `translate_exp`, `assign`, `kill_list`, `eval_var`, `backward_loop`, `assume`, `bind_arg`, `start_call`; four of the six `_upstream` variants |
 | Lattice and loop lifecycle | 10 | `enter_loop`, `inc`, `leave_loop`, `join`, `is_included`, `widen`, `narrow`, `kill_bases`; the two other `_upstream` variants |
 | Checked adapter core (`GaugesCexp`) | 18 | `api_gauges_ext_{top,empty}`, `api_gauges_canon_state`, `api_gauges_{is_included,join,widen,narrow,enter_loop,leave_loop,inc,kill_bases,eval_var,assume,start_call,gv_make}_checked`, `api_gauges_top_preserve_loops`, `api_gauges_{translate,assign}_cexp` |
+| `HptmapVerified` parametric `*_hc` & `pset` API | 15 | `api_mk_gauges_hc_hooks`, `api_gv_eqb`, `api_mc_{cardinal,to_list}`, `api_ps_{empty,of_list_hc}`, `api_gauges_{is_included,join,widen,inc,leave_loop,kill_bases,kill_pset,start_call}_checked_hc`, `api_gauges_assign_cexp_hc` |
 
-Six of the 110 are `_upstream` variants (`api_fits_in_type_upstream`, `api_gauge_from_state_upstream`, `api_translate_exp_upstream`, `api_assign_upstream`, `api_join_upstream`, `api_widen_upstream`). They are faithful transcriptions of the upstream code, exported so that the probe can run them next to the verified operations. They are not verified operations: `api_join_upstream_unsound` and `api_widen_upstream_unsound` prove two of them unsound, and the negative witnesses refute the translation, the assignment and the gauge extraction (`api_fits_in_type_upstream` only through the translation that calls it).
+Six of the 125 are `_upstream` variants (`api_fits_in_type_upstream`, `api_gauge_from_state_upstream`, `api_translate_exp_upstream`, `api_assign_upstream`, `api_join_upstream`, `api_widen_upstream`). They are faithful transcriptions of the upstream code, exported so that the probe can run them next to the verified operations. They are not verified operations: `api_join_upstream_unsound` and `api_widen_upstream_unsound` prove two of them unsound, and the negative witnesses refute the translation, the assignment and the gauge extraction (`api_fits_in_type_upstream` only through the translation that calls it).
 
 ---
 
@@ -54,11 +55,11 @@ Six of the 110 are `_upstream` variants (`api_fits_in_type_upstream`, `api_gauge
 
 - **Types follow the source.** A loop of the stack is `PreciseIteration n` or `MultipleIterations nb coeffs`; a state is a map from bases to values plus the loop stack, innermost loop first.
 - **Values.** A `gval` is one `CvalueVerified` base (`0` is NULL, that is, an integer) and one non-empty `IvalVerified` congruence interval. Small integer sets are not kept.
-- **Maps.** Maps are association lists with first-binding-wins lookup and no canonical form.
+- **Maps.** Base-to-value maps (`map_val`) and loop-coefficient maps (`map_coeffs`) are backed by canonical `HptmapVerified` Patricia trees (`ptree`), with `pset` support for `O(1)` subtree-skipping `kill_pset` and parametric `fast_eq`/`intern` hooks (`gauges_hc_hooks`). Canonicality (`wf_ptree_canonical`) ensures observationally equal maps are structurally equal and that every `*_hc` operation under `wf_gauges_hc_hooks` equals its default counterpart.
 - **Concretization.** A concrete state is an environment plus one counter per enclosing loop. A tracked variable is its constant part plus one displacement per loop; the displacement `d` of a loop with counter `lam` and coefficient `[m, M]` satisfies `lam * m <= d <= lam * M` and is zero when `lam = 0` (`in_scaled`). It is not `d = k * lam` for a single `k`.
 - **Totality.** The `assert false` and exception paths of the source return options in the model: `g_store_gauge`, `g_inc`, `g_leave_loop`, `g_join` and `g_widen` return `None`, and `g_is_included` returns `false`, where the source asserts or raises.
 - **Pointer assumptions.** `GaugesTransfer.v` states three assumptions on which the pointer cases rest: (A1) an offset into a variable never overflows; (A2) arithmetic on a pointer built from an absolute address wraps at the width of a pointer and raises no alarm; (A3) a pointer cast to a narrower integer type is an unknown integer.
-- **Composition.** The dune stanza lists the four sibling theories `IvalVerified`, `FvalVerified`, `OffsetmapVerified` and `CvalueVerified`; the `.v` files import `IvalVerified` and `CvalueVerified` only. There is no float shim: the domain is integer-only.
+- **Composition.** The dune stanza lists the five sibling theories `HptmapVerified`, `IvalVerified`, `FvalVerified`, `OffsetmapVerified` and `CvalueVerified`; the `.v` files import `HptmapVerified`, `IvalVerified` and `CvalueVerified` directly. There is no float shim: the domain is integer-only.
 
 ### Sound fallbacks
 
@@ -92,12 +93,12 @@ Six of the 110 are `_upstream` variants (`api_fits_in_type_upstream`, `api_gauge
 | Item | Value |
 | :--- | :--- |
 | `verify.sh` | 6/6 gates: `source_hygiene`, `clean_build`, `assumption_audit`, `extraction_hygiene`, `ocaml_compile_and_smoke`, `negative_witnesses_and_report` |
-| Proved statements | `608`: `352` Theorems + `256` Lemmas, `0` `Admitted`, `0` axioms of our own |
-| `Print Assumptions` | `352` theorems audited: `325` closed under the global context, `10` with the 4 standard `Stdlib.Reals` axioms only, `17` with those and CompCert's `Events.external_functions_sem` / `Events.inline_assembly_sem`; `unexpected_axioms: []` |
-| Rocq size | `11,238` lines in 9 `.v` files |
-| CompCert bridge | `73` theorems + `40` lemmas (`46` closed, `10` Reals-only, `17` with the two `Events` parameters) |
+| Proved statements | `689`: `379` Theorems + `310` Lemmas, `0` `Admitted`, `0` axioms of our own |
+| `Print Assumptions` | `379` theorems audited: `352` closed under the global context, `10` with the 4 standard `Stdlib.Reals` axioms only, `17` with those and CompCert's `Events.external_functions_sem` / `Events.inline_assembly_sem`; `unexpected_axioms: []` |
+| Rocq size | `12,819` lines in 9 `.v` files |
+| CompCert bridge | `73` theorems + `42` lemmas (`46` closed, `10` Reals-only, `17` with the two `Events` parameters) |
 | Negative witnesses | 10 entries, `42` theorems, all closed: 2 `bug`, 5 `design`, 3 `precond`, 0 `cand` |
-| Extraction | 110 `api_*` values; `2,559`-line `.ml`, `782`-line `.mli`; no `Obj.magic`, `assert false`, physical equality, mutable reference or float primitive; identical to the committed files |
+| Extraction | 125 `api_*` values; `3,251`-line `.ml`, `1,045`-line `.mli`; no `Obj.magic`, `assert false`, physical equality, mutable reference or float primitive; identical to the committed files |
 | C99 oracle | `143` programs, `20,433` records, byte-identical across `gcc -O2`, `gcc -O0`, `clang -O2`, `clang -O0` |
 | Live gauges domain, oracle programs | `634` program points; 4 option sets of `6,477` checks each, `25,908` checks, `0` failures |
 | Live gauges domain, snippets | `150` snippets in 16 families, `53,255` concrete records, `2,039` program points; 14 option sets, `149,512` checks with the gauges domain and `149,512` in the control runs without it, `0` failures |
@@ -180,12 +181,12 @@ Run from the repository root. No `-v` bind mount is used ([`../AGENTS.md`](../AG
 # 1. Build the proof image (one time)
 docker build -f gauges-verified/docker/Dockerfile.rocq -t gauges-rocq:local gauges-verified
 
-# 2. Replay the proofs offline: stage the domain next to its four sibling theories
+# 2. Replay the proofs offline: stage the domain next to its five sibling theories
 $stage = Join-Path $env:TEMP "gauges-stage"
 Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $stage | Out-Null
 Copy-Item -Recurse gauges-verified (Join-Path $stage "gauges-verified")
-foreach ($d in "ival-verified", "fval-verified", "offsetmap-verified", "cvalue-verified") {
+foreach ($d in "hptmap-verified", "ival-verified", "fval-verified", "offsetmap-verified", "cvalue-verified") {
   New-Item -ItemType Directory -Force (Join-Path $stage $d) | Out-Null
   Copy-Item -Recurse (Join-Path $d "rocq") (Join-Path $stage "$d/rocq")
 }

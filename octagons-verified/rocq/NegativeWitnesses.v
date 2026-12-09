@@ -30,6 +30,7 @@
     context]) with zero axioms and zero [Admitted]. *)
 
 From Stdlib Require Import ZArith Lia Bool List.
+From HptmapVerified Require Import HptTree HptTreeOps HptSet.
 From IvalVerified Require Import IvalSpec IvalLattice IvalArith.
 From OctagonsVerified Require Import
   OctTypes OctDiamond OctLattice OctTransfer OctApi.
@@ -104,42 +105,50 @@ Definition assign_self_indirect_spec
 (** Concrete witness octagon state recording [var_lv - var_z = 0]. *)
 Definition witness_st_bug1 : oct_state :=
   mk_oct_state
-    [mk_oct_entry (mk_pair var_lv var_z)
-       (mk_diamond (ov_top VKInt) (ov_singleton_int 0))]
-    []
-    [mk_rel_entry var_lv [var_z]; mk_rel_entry var_z [var_lv]]
-    [].
+    (pt_singleton var_lv (pt_singleton var_z (mk_diamond (ov_top VKInt) (ov_singleton_int 0))))
+    pt_empty
+    (pt_add var_lv (ps_singleton var_z) (pt_singleton var_z (ps_singleton var_lv)))
+    pt_empty.
 
 Lemma witness_st_bug1_wf : wf_oct witness_st_bug1.
 Proof.
-  unfold witness_st_bug1, wf_oct, var_lv, var_z; simpl.
-  split; [exact I |].
-  split.
-  - apply Forall_cons; [| apply Forall_nil].
-    split; [unfold wf_pair; simpl; lia |].
-    split; [split; [reflexivity | split; [apply IvalSpec.top_wf | apply IvalSpec.inject_singleton_wf]] |].
-    split; reflexivity.
-  - split; [exact I |].
-    split; [apply Forall_nil |].
-    split; [split; [lia | exact I] |].
-    split; [apply Forall_cons; [exact I | apply Forall_cons; [exact I | apply Forall_nil]] |].
-    split; [exact I | apply Forall_nil].
+  unfold witness_st_bug1, wf_oct, var_lv, var_z.
+  cbn [os_octs os_itvs os_rels os_deps].
+  split; [apply wf_some; constructor | split; [| split; [constructor | split; [intros ? ? Hf; discriminate | split; [apply wf_pt_add, wf_some; constructor | split; [| split; [constructor | intros ? ? Hf; discriminate]]]]]]].
+  - intros a r Hfa. unfold pt_find in Hfa; simpl in Hfa.
+    destruct (Z.eqb_spec a 0) as [-> | ?]; [| discriminate].
+    inversion Hfa; subst r.
+    split; [apply wf_some; constructor | split; [discriminate |]].
+    intros b d Hfb. unfold pt_find in Hfb; simpl in Hfb.
+    destruct (Z.eqb_spec b 1) as [-> | ?]; [| discriminate].
+    inversion Hfb; subst d.
+    split; [lia | split; [split; [reflexivity | split; [apply IvalSpec.top_wf | apply IvalSpec.inject_singleton_wf]] | split; reflexivity]].
+  - intros v s Hfs.
+    rewrite pt_find_add in Hfs by (apply wf_some; constructor).
+    destruct (Z.eqb v 0); [inversion Hfs; subst; apply wf_ps_singleton |].
+    unfold pt_find in Hfs; simpl in Hfs.
+    destruct (Z.eqb v 1); [inversion Hfs; subst; apply wf_ps_singleton | discriminate].
 Qed.
 
 Lemma witness_st_bug1_int_only : int_only_oct witness_st_bug1.
 Proof.
-  unfold witness_st_bug1, int_only_oct; simpl.
-  split; [constructor; [reflexivity | constructor] | constructor].
+  unfold witness_st_bug1, int_only_oct, var_lv, var_z.
+  split.
+  - intros [a b] d Hf. unfold oct_find, pt_find, pt_singleton in Hf; simpl in Hf.
+    destruct (Z.eqb a 0); [simpl in Hf | discriminate].
+    destruct (Z.eqb b 1); [inversion Hf; reflexivity | discriminate].
+  - intros v ov Hf. discriminate.
 Qed.
 
 Lemma witness_st_bug1_gamma :
   gamma_oct_int witness_st_bug1 (env_self_indirect init_arr 0).
 Proof.
   split.
-  - intros p d Hf.
-    apply oct_find_aux_In in Hf.
-    simpl in Hf. destruct Hf as [Heq | []].
-    inversion Heq; subst p d.
+  - intros [a b] d Hf.
+    unfold witness_st_bug1, oct_find, pt_find, pt_singleton, var_lv, var_z in Hf; simpl in Hf.
+    destruct (Z.eqb_spec a 0) as [-> | ?]; [simpl in Hf | discriminate].
+    destruct (Z.eqb_spec b 1) as [-> | ?]; [| discriminate].
+    inversion Hf; subst d.
     unfold gamma_diamond_int; simpl.
     split; [apply IvalSpec.top_sound |].
     apply IvalSpec.inject_singleton_sound. reflexivity.
@@ -254,7 +263,7 @@ Definition env_minuspp_witness : var_id -> Z :=
 
 Lemma oct_top_int_only : int_only_oct oct_top.
 Proof.
-  unfold oct_top, int_only_oct; simpl. split; constructor.
+  split; [intros p d Hf; discriminate | intros v ov Hf; discriminate].
 Qed.
 
 (** Refutation 2: Frama-C 34.0~beta's unscaled [MinusPP] asserts byte-offset
@@ -275,16 +284,11 @@ Proof.
   specialize (Ho (mk_pair var_p var_q)
                  (mk_diamond (OVInt IvalSpec.top) (OVInt (IvalSpec.inject_singleton 1)))).
   assert (Hf : oct_find (mk_pair var_p var_q)
-                 {| os_octs :=
-                      [{| oe_pair := {| vp_fst := 0; vp_snd := 1 |};
-                          oe_diamond :=
-                            {| d_add := OVInt {| min := None; max := None; rem := 0; modu := 1 |};
-                               d_sub := OVInt {| min := Some 1; max := Some 1; rem := 0; modu := 1 |} |} |}];
-                    os_itvs := [];
-                    os_rels := [{| re_var := 0; re_adj := [1] |}; {| re_var := 1; re_adj := [0] |}];
-                    os_deps := [] |} =
+                 (match oct_assume_rel false var_p var_q OpSub REq 1 oct_top with
+                  | OVal s => s | OBot => oct_top end) =
                Some (mk_diamond (OVInt IvalSpec.top) (OVInt (IvalSpec.inject_singleton 1)))).
-  { reflexivity. }
+  { vm_compute. reflexivity. }
+  vm_compute in Hf.
   specialize (Ho Hf).
   destruct Ho as [_ Hsub].
   unfold env_minuspp_witness, var_p, var_q, IvalSpec.inject_singleton,
@@ -355,11 +359,10 @@ Definition eval_cmp_ne_precise_spec
 (** Concrete witness octagon state recording [x - y = -1] ([x = 0, y = 1]). *)
 Definition witness_st_bug3 : oct_state :=
   mk_oct_state
-    [mk_oct_entry (mk_pair 0 1)
-       (mk_diamond (ov_top VKInt) (ov_singleton_int (-1)))]
-    []
-    [mk_rel_entry 0 [1]; mk_rel_entry 1 [0]]
-    [].
+    (pt_singleton 0 (pt_singleton 1 (mk_diamond (ov_top VKInt) (ov_singleton_int (-1)))))
+    pt_empty
+    (pt_add 0 (ps_singleton 1) (pt_singleton 1 (ps_singleton 0)))
+    pt_empty.
 
 (** Refutation 3: Frama-C 34.0~beta's [evaluate_through_octagons] returns
     [OUnknown] on [x != y] even when [x - y = -1]. *)

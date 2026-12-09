@@ -4,9 +4,14 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
+HPTMAP_DIR="${HPTMAP_DIR:-../../hptmap-verified/rocq}"
 IVAL_DIR="${IVAL_DIR:-../../ival-verified/rocq}"
 FVAL_DIR="${FVAL_DIR:-../../fval-verified/rocq}"
 
+if [[ ! -d "$HPTMAP_DIR" ]]; then
+  echo "ERROR: HPTMAP_DIR not found: $HPTMAP_DIR" >&2
+  exit 1
+fi
 if [[ ! -d "$IVAL_DIR" ]]; then
   echo "ERROR: IVAL_DIR not found: $IVAL_DIR" >&2
   exit 1
@@ -70,7 +75,7 @@ if hits:
 print(f"  Verified: 0 forbidden proof holes across {len(sys.argv) - 1} .v files.")
 PY
 
-echo "[2/6] Running clean offline multi-theory Rocq 9.2 + Flocq 4.2.2 + CompCert 3.18 build (IvalVerified + FvalVerified + OctagonsVerified)..."
+echo "[2/6] Running clean offline multi-theory Rocq 9.2 + Flocq 4.2.2 + CompCert 3.18 build (HptmapVerified + IvalVerified + FvalVerified + OctagonsVerified)..."
 WORK_DIR="$(mktemp -d)"
 BUILD_DIR="$(mktemp -d)"
 BUILD_LOG="$(mktemp)"
@@ -82,7 +87,15 @@ cleanup() {
 trap cleanup EXIT
 
 cp -f dune-project "$WORK_DIR/"
-mkdir -p "$WORK_DIR/ival" "$WORK_DIR/fval" "$WORK_DIR/octagons"
+mkdir -p "$WORK_DIR/hptmap" "$WORK_DIR/ival" "$WORK_DIR/fval" "$WORK_DIR/octagons"
+
+cp -f "$HPTMAP_DIR/dune" "$WORK_DIR/hptmap/"
+for f in "$HPTMAP_DIR"/*.v; do
+  base="$(basename "$f")"
+  if [[ "$base" != "Extract.v" ]]; then
+    cp -f "$f" "$WORK_DIR/hptmap/"
+  fi
+done
 
 cp -f "$IVAL_DIR/dune" "$WORK_DIR/ival/"
 for f in "$IVAL_DIR"/*.v; do
@@ -241,7 +254,7 @@ for src_s, dst_s in [
 print("  Verified: 0 Obj.magic, 0 assert false, 0 ==, 0 mutable refs in extracted/octagons_core_rocq.{ml,mli} (LF).")
 PY
 
-echo "[5/6] Compiling C99 float shim + Zarith/Float shims + extracted OCaml + 57-op OCTAGONS_CORE signature & smoke tests..."
+echo "[5/6] Compiling C99 float shim + Zarith/Float shims + extracted OCaml + 137-op OCTAGONS_CORE signature & smoke tests..."
 cp -f zarith_shim.ml "$TMP_COMPILE/zarith_shim.ml"
 cp -f float_shim.ml "$TMP_COMPILE/float_shim.ml"
 cp -f float_shim_stubs.c "$TMP_COMPILE/float_shim_stubs.c"
@@ -252,6 +265,11 @@ python3 - "$TMP_COMPILE/sig_check.ml" <<'PY'
 import pathlib, sys
 
 code = """module type OCTAGONS_CORE = sig
+  type 'v ptree =
+    | Empty
+    | Leaf of Z.t * 'v
+    | Branch of Z.t * Z.t * 'v ptree * 'v ptree
+  type pset = unit ptree
   type itv = {
     min : Z.t option;
     max : Z.t option;
@@ -271,15 +289,44 @@ code = """module type OCTAGONS_CORE = sig
   type var_pair = { vp_fst : var_id; vp_snd : var_id }
   type oct_val = OVInt of itv | OVFloat of fval64
   type diamond = { d_add : oct_val; d_sub : oct_val }
+  type bit_ranges = (Z.t * Z.t) list option
+  type omz_map = bit_ranges ptree
+  type oct_mzone = OMZTop | OMZMap of omz_map
+  type oct_vdep = { vd_var : var_id; vd_data : oct_mzone; vd_indirect : oct_mzone }
+  type oct_row = diamond ptree
+  type oct_map = oct_row ptree
+  type itv_map = oct_val ptree
+  type rel_map = pset ptree
+  type dep_map = pset ptree
+  type vdep_map = oct_vdep ptree
+  type rev_map = pset ptree
   type oct_entry = { oe_pair : var_pair; oe_diamond : diamond }
   type itv_entry = { ie_var : var_id; ie_val : oct_val }
-  type rel_entry = { re_var : var_id; re_adj : var_id list }
-  type dep_entry = { de_var : var_id; de_zones : zone_id list }
   type oct_state = {
-    os_octs : oct_entry list;
-    os_itvs : itv_entry list;
-    os_rels : rel_entry list;
-    os_deps : dep_entry list;
+    os_octs : oct_map;
+    os_itvs : itv_map;
+    os_rels : rel_map;
+    os_deps : dep_map;
+  }
+  type oct_hc_hooks = {
+    hc_intern_row : oct_row -> oct_row;
+    hc_fast_eq_row : oct_row -> oct_row -> bool;
+    hc_val_eq_diam : diamond -> diamond -> bool;
+    hc_intern_oct : oct_map -> oct_map;
+    hc_fast_eq_oct : oct_map -> oct_map -> bool;
+    hc_intern_itv : itv_map -> itv_map;
+    hc_fast_eq_itv : itv_map -> itv_map -> bool;
+    hc_val_eq_ov : oct_val -> oct_val -> bool;
+    hc_intern_pset : pset -> pset;
+    hc_fast_eq_pset : pset -> pset -> bool;
+    hc_intern_pmap : pset ptree -> pset ptree;
+    hc_fast_eq_pmap : pset ptree -> pset ptree -> bool;
+    hc_intern_omz : omz_map -> omz_map;
+    hc_fast_eq_omz : omz_map -> omz_map -> bool;
+    hc_val_eq_br : bit_ranges -> bit_ranges -> bool;
+    hc_intern_vdep : vdep_map -> vdep_map;
+    hc_fast_eq_vdep : vdep_map -> vdep_map -> bool;
+    hc_val_eq_vdep : oct_vdep -> oct_vdep -> bool;
   }
 
   (* 15 Canonical pair & scalar oct_val ops *)
@@ -348,10 +395,13 @@ code = """module type OCTAGONS_CORE = sig
   val api_oct_assign_int_checked : bool -> Z.t -> bool -> var_id -> var_id -> bool -> Z.t -> oct_state -> oct_state oct_result
 
   (* 25 Verified C-expression rewriting, #9/#10/#32 guards & extended state ops *)
-  type bit_ranges = (Z.t * Z.t) list option
-  type oct_mzone = OMZTop | OMZMap of (zone_id * bit_ranges) list
-  type oct_vdep = { vd_var : var_id; vd_data : oct_mzone; vd_indirect : oct_mzone }
-  type oct_ext_state = { oes_core : oct_state; oes_modified : oct_mzone; oes_vdeps : oct_vdep list }
+  type oct_ext_state = {
+    oes_core : oct_state;
+    oes_modified : oct_mzone;
+    oes_vdeps : vdep_map;
+    oes_rev : rev_map;
+    oes_top_deps : pset;
+  }
   type oct_ctyp =
     | OTInt of Z.t * Z.t * bool * bool
     | OTPtr of Z.t * Z.t * bool * bool
@@ -400,6 +450,71 @@ code = """module type OCTAGONS_CORE = sig
   val api_oct_eval_cexp : oct_state -> oct_cexp -> oct_val oct_result option
   val api_oct_assign_cexp : bool -> bool -> var_id -> oct_mzone -> oct_mzone -> oct_val option -> oct_cexp -> oct_cexp -> oct_vdep list -> oct_ext_state -> oct_ext_state oct_result
   val api_oct_finalize_recursive : bool -> (oct_mzone * oct_mzone) list -> oct_ext_state -> oct_ext_state -> oct_ext_state
+
+  (* 55 HptmapVerified parametric *_hc, equality, and adapter helper ops *)
+  val api_oct_hc_default : oct_hc_hooks
+  val api_mk_oct_hc_hooks :
+    (oct_row -> oct_row) -> (oct_row -> oct_row -> bool) -> (diamond -> diamond -> bool) ->
+    (oct_map -> oct_map) -> (oct_map -> oct_map -> bool) ->
+    (itv_map -> itv_map) -> (itv_map -> itv_map -> bool) -> (oct_val -> oct_val -> bool) ->
+    (pset -> pset) -> (pset -> pset -> bool) ->
+    (pset ptree -> pset ptree) -> (pset ptree -> pset ptree -> bool) ->
+    (omz_map -> omz_map) -> (omz_map -> omz_map -> bool) -> (bit_ranges -> bit_ranges -> bool) ->
+    (vdep_map -> vdep_map) -> (vdep_map -> vdep_map -> bool) -> (oct_vdep -> oct_vdep -> bool) ->
+    oct_hc_hooks
+  val api_ov_eqb : oct_val -> oct_val -> bool
+  val api_diamond_eqb : diamond -> diamond -> bool
+  val api_bit_ranges_eqb : bit_ranges -> bit_ranges -> bool
+  val api_omz_eqb_fast : (omz_map -> omz_map -> bool) -> (bit_ranges -> bit_ranges -> bool) -> oct_mzone -> oct_mzone -> bool
+  val api_vdep_eqb_fast : (omz_map -> omz_map -> bool) -> (bit_ranges -> bit_ranges -> bool) -> oct_vdep -> oct_vdep -> bool
+  val api_oct_entries : oct_state -> oct_entry list
+  val api_itv_entries : oct_state -> itv_entry list
+  val api_ps_empty : pset
+  val api_ps_add_hc : (pset -> pset) -> Z.t -> pset -> pset
+  val api_ps_of_list_hc : (pset -> pset) -> Z.t list -> pset
+  val api_ps_elements : pset -> Z.t list
+  val api_omz_of_list_hc : oct_hc_hooks -> (zone_id * bit_ranges) list -> oct_mzone
+  val api_omz_of_list : (zone_id * bit_ranges) list -> oct_mzone
+  val api_omz_join_hc : oct_hc_hooks -> oct_mzone -> oct_mzone -> oct_mzone
+  val api_omz_narrow_hc : oct_hc_hooks -> oct_mzone -> oct_mzone -> oct_mzone
+  val api_omz_intersects_hc : oct_hc_hooks -> oct_mzone -> oct_mzone -> bool
+  val api_omz_is_included_hc : oct_hc_hooks -> oct_mzone -> oct_mzone -> bool
+  val api_oct_set_interval_hc : oct_hc_hooks -> var_id -> oct_val -> oct_state -> oct_state
+  val api_oct_narrow_interval_hc : oct_hc_hooks -> var_id -> oct_val -> oct_state -> oct_state oct_result
+  val api_oct_set_deps_hc : oct_hc_hooks -> var_id -> zone_id list -> oct_state -> oct_state
+  val api_oct_add_diamond_hc : oct_hc_hooks -> bool -> var_id -> var_id -> diamond -> oct_state -> oct_state oct_result
+  val api_oct_add_hc : oct_hc_hooks -> bool -> var_id -> var_id -> operation -> oct_val -> oct_state -> oct_state oct_result
+  val api_oct_is_included_hc : oct_hc_hooks -> oct_state -> oct_state -> bool
+  val api_oct_join_hc : oct_hc_hooks -> bool -> oct_state -> oct_state -> oct_state
+  val api_oct_narrow_hc : oct_hc_hooks -> oct_state -> oct_state -> oct_state oct_result
+  val api_oct_widen_hc : oct_hc_hooks -> bool -> Z.t list -> oct_state -> oct_state -> oct_state
+  val api_oct_forget_var_hc : oct_hc_hooks -> var_id -> oct_state -> oct_state
+  val api_oct_kill_zone_hc : oct_hc_hooks -> zone_id -> oct_state -> oct_state
+  val api_oct_kill_zones_hc : oct_hc_hooks -> zone_id list -> oct_state -> oct_state
+  val api_oct_assume_rel_hc : oct_hc_hooks -> bool -> var_id -> var_id -> operation -> oct_rel_op -> Z.t -> oct_state -> oct_state oct_result
+  val api_oct_assume_cmp_hc : oct_hc_hooks -> bool -> var_id -> var_id -> oct_rel_op -> oct_state -> oct_state oct_result
+  val api_oct_reduce_from_intervals_hc : oct_hc_hooks -> var_id -> var_kind -> oct_state -> oct_state oct_result
+  val api_oct_assign_const_hc : oct_hc_hooks -> var_id -> oct_val -> oct_state -> oct_state
+  val api_oct_assign_copy_offset_hc : oct_hc_hooks -> bool -> var_id -> var_id -> bool -> oct_val -> oct_state -> oct_state oct_result
+  val api_oct_assign_self_shift_hc : oct_hc_hooks -> var_id -> bool -> oct_val -> oct_state -> oct_state
+  val api_oct_assign_unknown_hc : oct_hc_hooks -> var_id -> oct_state -> oct_state
+  val api_oct_assign_int_checked_hc : oct_hc_hooks -> bool -> Z.t -> bool -> var_id -> var_id -> bool -> Z.t -> oct_state -> oct_state oct_result
+  val api_oct_ext_is_included_hc : oct_hc_hooks -> oct_ext_state -> oct_ext_state -> bool
+  val api_oct_ext_join_hc : oct_hc_hooks -> bool -> oct_ext_state -> oct_ext_state -> oct_ext_state
+  val api_oct_ext_widen_hc : oct_hc_hooks -> bool -> Z.t list -> oct_ext_state -> oct_ext_state -> oct_ext_state
+  val api_oct_ext_narrow_hc : oct_hc_hooks -> oct_ext_state -> oct_ext_state -> oct_ext_state oct_result
+  val api_oct_ext_remove_var_hc : oct_hc_hooks -> var_id -> oct_ext_state -> oct_ext_state
+  val api_oct_ext_register_var_hc : oct_hc_hooks -> oct_vdep -> oct_ext_state -> oct_ext_state
+  val api_oct_ext_set_interval_hc : oct_hc_hooks -> bool -> oct_vdep -> oct_val -> oct_ext_state -> oct_ext_state
+  val api_oct_ext_add_rel_hc : oct_hc_hooks -> bool -> bool -> oct_vdep option -> oct_vdep option -> var_id -> var_id -> operation -> oct_val -> oct_ext_state -> oct_ext_state oct_result
+  val api_oct_ext_kill_mzone_hc : oct_hc_hooks -> oct_mzone -> oct_ext_state -> oct_ext_state
+  val api_oct_ext_kill_varinfos_hc : oct_hc_hooks -> zone_id list -> oct_mzone -> oct_ext_state -> oct_ext_state
+  val api_oct_assign_cexp_hc : oct_hc_hooks -> bool -> bool -> var_id -> oct_mzone -> oct_mzone -> oct_val option -> oct_cexp -> oct_cexp -> oct_vdep list -> oct_ext_state -> oct_ext_state oct_result
+  val api_oct_finalize_recursive_hc : oct_hc_hooks -> bool -> (oct_mzone * oct_mzone) list -> oct_ext_state -> oct_ext_state -> oct_ext_state
+  val api_oct_ext_relate_bases_hc : oct_hc_hooks -> pset -> oct_ext_state -> pset option
+  val api_oct_ext_filter_bases_hc : oct_hc_hooks -> pset -> oct_ext_state -> oct_ext_state
+  val api_oct_ext_reuse_hc : oct_hc_hooks -> bool -> oct_ext_state -> oct_ext_state -> oct_ext_state * bool
+  val api_vdeps_list_find : var_id -> oct_vdep list -> oct_vdep option
 end
 
 module Check : OCTAGONS_CORE = Octagons_core_rocq
@@ -409,6 +524,16 @@ let unwrap = function Check.OVal x -> x | Check.OBot -> assert false
 
 let () =
   let x = zi 0 and y = zi 1 and z = zi 2 in
+  let hc_phys =
+    Check.api_mk_oct_hc_hooks
+      (fun t -> t) (==) (==)
+      (fun t -> t) (==)
+      (fun t -> t) (==) (==)
+      (fun t -> t) (==)
+      (fun t -> t) (==)
+      (fun t -> t) (==) (==)
+      (fun t -> t) (==) (==)
+  in
 
   (* 1. Bug 1 fixed: self-indirect lvalue a[a[0]] = a[a[0]] + 1 uses assign_unknown,
         forgetting x - z = 0 so diff = 2 is soundly included *)
@@ -453,12 +578,15 @@ let () =
   let st6 = Check.api_oct_assign_const y (Check.api_ov_singleton_float 2.5) st6 in
   assert (Check.api_oct_eval_cmp Check.RLt x y Check.VKFloat st6 = Check.OTrue);
 
-  (* 7. Verified OctCexp #9 / #10 / #32 smoke checks *)
-  let z1 = Check.OMZMap [(zi 1, Some [(zi 0, zi 31)])] in
-  let z2 = Check.OMZMap [(zi 2, Some [(zi 0, zi 31)])] in
-  let ext0 = unwrap (Check.api_oct_ext_add_rel false true None None x z Check.OpSub (Check.api_ov_singleton_int (zi 0)) Check.api_oct_ext_empty) in
+  (* 7. Verified OctCexp #9 / #10 / #32 + HptmapVerified *_hc smoke checks *)
+  let z1 = Check.api_omz_of_list_hc hc_phys [(zi 1, Some [(zi 0, zi 31)])] in
+  let z2 = Check.api_omz_of_list_hc hc_phys [(zi 2, Some [(zi 0, zi 31)])] in
+  let ext0 = unwrap (Check.api_oct_ext_add_rel_hc hc_phys false true None None x z Check.OpSub (Check.api_ov_singleton_int (zi 0)) Check.api_oct_ext_empty) in
+  assert (Check.api_oct_ext_is_included_hc hc_phys ext0 ext0);
+  let ext_j = Check.api_oct_ext_join_hc hc_phys true ext0 ext0 in
+  assert (Check.api_oct_ext_is_included_hc hc_phys ext0 ext_j);
   let lhs_ce = Check.OLval (x, Check.api_ov_singleton_int (zi 0), None, Check.OTInt (zi (-128), zi 127, true, true)) in
-  let ext_s9 = unwrap (Check.api_oct_assign_cexp false true x z1 z1 None lhs_ce lhs_ce [] ext0) in
+  let ext_s9 = unwrap (Check.api_oct_assign_cexp_hc hc_phys false true x z1 z1 None lhs_ce lhs_ce [] ext0) in
   assert (Check.api_ov_is_top (Check.api_oct_eval_sub x z Check.VKInt ext_s9.Check.oes_core));
   let ptr_ty = Check.OTPtr (zi 0, zi 1000, false, false) in
   let p_ce = Check.OLval (x, Check.api_ov_singleton_int (zi 0), None, ptr_ty) in
@@ -467,12 +595,12 @@ let () =
   (match Check.api_oct_make_octagons mpp (Check.api_ov_singleton_int (zi 1)) with
    | [c] -> assert (Check.api_ov_is_included (Check.api_ov_singleton_int (zi 4)) c.Check.oc_val)
    | _ -> assert false);
-  let pre32 = Check.api_oct_ext_register_var { Check.vd_var = x; vd_data = z2; vd_indirect = Check.api_omz_bottom } ext0 in
+  let pre32 = Check.api_oct_ext_register_var_hc hc_phys { Check.vd_var = x; vd_data = z2; vd_indirect = Check.api_omz_bottom } ext0 in
   let post32 = { Check.api_oct_ext_empty with oes_modified = z1 } in
-  let fin32 = Check.api_oct_finalize_recursive true [(z1, z2)] pre32 post32 in
+  let fin32 = Check.api_oct_finalize_recursive_hc hc_phys true [(z1, z2)] pre32 post32 in
   assert (Check.api_ov_is_top (Check.api_oct_eval_sub x z Check.VKInt fin32.Check.oes_core));
 
-  print_endline "OCaml OCTAGONS_CORE 82-op signature + smoke check passed."
+  print_endline "OCaml OCTAGONS_CORE 137-op signature + smoke check passed."
 """
 
 pathlib.Path(sys.argv[1]).write_text(code, encoding="utf-8", newline=chr(10))
@@ -535,9 +663,9 @@ report = {
     "zero_assert_false": True,
     "zero_physical_equality": True,
     "zero_mutable_refs": True,
-    "exported_operations_count": 82,
+    "exported_operations_count": 137,
     "core_diff_operations_count": 57,
-    "adapter_core_operations_count": 25,
+    "adapter_core_operations_count": 80,
     "assumptions_checked": assump["assumptions_checked"],
     "closed_under_global_context_count": assump["closed_under_global_context_count"],
     "stdlib_reals_only_count": assump["stdlib_reals_only_count"],

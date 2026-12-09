@@ -1655,7 +1655,7 @@ let gc_show (s : GC.gstate) : string =
   in
   let pi = function
     | GC.PreciseIteration n -> "precise " ^ Z.to_string n
-    | GC.MultipleIterations (nb, cs) -> p "multiple %s {%s}" (pb nb) (String.concat "; " (List.map (fun (b, c) -> Z.to_string b ^ ":" ^ pb c) (List.filteri (fun i (b, _) -> not (List.exists (fun (b2, _) -> Z.equal b b2) (List.filteri (fun j _ -> j < i) cs))) cs)))
+    | GC.MultipleIterations (nb, cs) -> p "multiple %s {%s}" (pb nb) (String.concat "; " (List.map (fun (b, c) -> Z.to_string b ^ ":" ^ pb c) (GC.api_mc_to_list cs)))
   in
   p "values {%s} loops [%s]"
     (String.concat "; " (List.map (fun (b, v) -> Z.to_string b ^ "=" ^ pv v) (GC.api_state_values s)))
@@ -1663,21 +1663,9 @@ let gc_show (s : GC.gstate) : string =
 
 let gc_debug = Sys.getenv_opt "GCORE_DEBUG" <> None
 
-(* The association lists of the extraction can hold a key several times (the
-   first binding is the one every lookup returns) and in any order. The glue
-   keeps the first binding of each key and sorts the keys, so that states
-   stay small and equal states are structurally equal. *)
-let gc_canon_map (l : (Z.t * 'a) list) : (Z.t * 'a) list =
-  let seen = Hashtbl.create 17 in
-  let firsts = List.filter (fun (k, _) -> let key = Z.to_string k in if Hashtbl.mem seen key then false else (Hashtbl.replace seen key (); true)) l in
-  List.stable_sort (fun (a, _) (b, _) -> Z.compare a b) firsts
-
-let gc_canon (s : GC.gstate) : GC.gstate =
-  let iter = function
-    | GC.PreciseIteration n -> GC.PreciseIteration n
-    | GC.MultipleIterations (nb, cs) -> GC.MultipleIterations (nb, gc_canon_map cs)
-  in
-  { GC.gs_mv = gc_canon_map s.GC.gs_mv; gs_loops = List.map (fun (l, i) -> (l, iter i)) s.GC.gs_loops }
+(* HptmapVerified Patricia trees are canonical by construction (wf_ptree_canonical),
+   so equal states are structurally equal without list deduplication or sorting. *)
+let gc_canon (s : GC.gstate) : GC.gstate = s
 
 let gs (s : GC.gstate) : gc_state = GS (gc_canon s)
 

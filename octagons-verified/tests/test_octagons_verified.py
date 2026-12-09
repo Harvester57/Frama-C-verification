@@ -78,6 +78,7 @@ REQUIRED_OCTAGONS_OPS: tuple[str, ...] = (
 )
 
 REQUIRED_OCTAGONS_ADAPTER_OPS: tuple[str, ...] = (
+    # 25 extended octagon & C-expression ops
     "ov_scale_int",
     "omz_bottom",
     "omz_top",
@@ -103,6 +104,62 @@ REQUIRED_OCTAGONS_ADAPTER_OPS: tuple[str, ...] = (
     "oct_eval_cexp",
     "oct_assign_cexp",
     "oct_finalize_recursive",
+    # 55 HptmapVerified parametric *_hc, equality, and adapter helper ops
+    "oct_hc_default",
+    "mk_oct_hc_hooks",
+    "ov_eqb",
+    "diamond_eqb",
+    "bit_ranges_eqb",
+    "omz_eqb_fast",
+    "vdep_eqb_fast",
+    "oct_entries",
+    "itv_entries",
+    "ps_empty",
+    "ps_add_hc",
+    "ps_of_list_hc",
+    "ps_elements",
+    "omz_of_list_hc",
+    "omz_of_list",
+    "omz_join_hc",
+    "omz_narrow_hc",
+    "omz_intersects_hc",
+    "omz_is_included_hc",
+    "oct_set_interval_hc",
+    "oct_narrow_interval_hc",
+    "oct_set_deps_hc",
+    "oct_add_diamond_hc",
+    "oct_add_hc",
+    "oct_is_included_hc",
+    "oct_join_hc",
+    "oct_narrow_hc",
+    "oct_widen_hc",
+    "oct_forget_var_hc",
+    "oct_kill_zone_hc",
+    "oct_kill_zones_hc",
+    "oct_assume_rel_hc",
+    "oct_assume_cmp_hc",
+    "oct_reduce_from_intervals_hc",
+    "oct_assign_const_hc",
+    "oct_assign_copy_offset_hc",
+    "oct_assign_self_shift_hc",
+    "oct_assign_unknown_hc",
+    "oct_assign_int_checked_hc",
+    "oct_ext_is_included_hc",
+    "oct_ext_join_hc",
+    "oct_ext_widen_hc",
+    "oct_ext_narrow_hc",
+    "oct_ext_remove_var_hc",
+    "oct_ext_register_var_hc",
+    "oct_ext_set_interval_hc",
+    "oct_ext_add_rel_hc",
+    "oct_ext_kill_mzone_hc",
+    "oct_ext_kill_varinfos_hc",
+    "oct_assign_cexp_hc",
+    "oct_finalize_recursive_hc",
+    "oct_ext_relate_bases_hc",
+    "oct_ext_filter_bases_hc",
+    "oct_ext_reuse_hc",
+    "vdeps_list_find",
 )
 
 KNOWN_OCTAGONS_BUG_IDS: tuple[str, ...] = (
@@ -323,7 +380,7 @@ def test_diff_probe_defines_all_57_ops_and_known_bugs() -> None:
 def test_rocq_sources_have_no_admitted_or_axioms() -> None:
     rocq_dir = PROTO_ROOT / "rocq"
     v_files = sorted(rocq_dir.glob("*.v"))
-    assert len(v_files) >= 8, "Expected 8 .v files in octagons-verified/rocq/"
+    assert len(v_files) >= 9, "Expected 9 .v files in octagons-verified/rocq/"
 
     forbidden_patterns = (
         r"\bAdmitted\s*\.",
@@ -417,13 +474,13 @@ def test_rocq_report_green_when_present() -> None:
     assert rdata["exported_operations_count"] == (len(REQUIRED_OCTAGONS_OPS) + len(REQUIRED_OCTAGONS_ADAPTER_OPS))
     assert rdata["ocaml_compile_ok"] is True
     assert rdata["signature_check_ok"] is True
-    assert rdata["assumptions_checked"] >= 205
-    assert rdata["closed_under_global_context_count"] >= 57
+    assert rdata["assumptions_checked"] >= 299
+    assert rdata["closed_under_global_context_count"] >= 98
     assert rdata["stdlib_reals_only_count"] == (
         rdata["assumptions_checked"] - rdata["closed_under_global_context_count"]
     )
-    assert rdata["theorem_count"] >= 205
-    assert rdata["total_proved_statements"] >= 386
+    assert rdata["theorem_count"] >= 299
+    assert rdata["total_proved_statements"] >= 510
 
     witnesses = rdata["negative_witnesses"]
     for name in EXPECTED_NEGATIVE_WITNESSES:
@@ -433,7 +490,7 @@ def test_rocq_report_green_when_present() -> None:
     assert bridge["mode"] == "upstream_coq_compcert_3_18_integers_floats_values"
     assert "coq-compcert 3.18" in bridge["upstream_reference"]
     assert bridge["types_covered"] == EXPECTED_COMPCERT_TYPES
-    assert bridge["bridge_theorem_count"] >= 50
+    assert bridge["bridge_theorem_count"] >= 54
     assert bridge["bridge_lemma_count"] >= 10
     assert bridge["zero_custom_axioms"] is True
 
@@ -473,7 +530,9 @@ def test_diff_report_green_when_present() -> None:
 def test_docker_rocq_verify(tmp_path: Path) -> None:
     out_file = tmp_path / "rocq_report.json"
     staging_cmd = (
-        "mkdir -p /tmp/work/ival-verified /tmp/work/fval-verified /tmp/work/octagons-verified "
+        "mkdir -p /tmp/work/hptmap-verified /tmp/work/ival-verified "
+        "/tmp/work/fval-verified /tmp/work/octagons-verified "
+        "&& cp -r /tmp/src_hptmap /tmp/work/hptmap-verified/rocq "
         "&& cp -r /tmp/src_ival /tmp/work/ival-verified/rocq "
         "&& cp -r /tmp/src_fval /tmp/work/fval-verified/rocq "
         "&& cp -r /tmp/src_oct /tmp/work/octagons-verified/rocq "
@@ -484,6 +543,7 @@ def test_docker_rocq_verify(tmp_path: Path) -> None:
         entrypoint="bash",
         command=["-lc", staging_cmd],
         copy_inputs=[
+            (REPO_ROOT / "hptmap-verified" / "rocq", "/tmp/src_hptmap"),
             (REPO_ROOT / "ival-verified" / "rocq", "/tmp/src_ival"),
             (REPO_ROOT / "fval-verified" / "rocq", "/tmp/src_fval"),
             (PROTO_ROOT / "rocq", "/tmp/src_oct"),
@@ -503,16 +563,16 @@ def test_docker_rocq_verify(tmp_path: Path) -> None:
     assert rep["zero_assert_false"] is True
     assert rep["zero_physical_equality"] is True
     assert rep["zero_mutable_refs"] is True
-    assert rep["exported_operations_count"] == len(REQUIRED_OCTAGONS_OPS)
+    assert rep["exported_operations_count"] == (len(REQUIRED_OCTAGONS_OPS) + len(REQUIRED_OCTAGONS_ADAPTER_OPS))
     assert rep["ocaml_compile_ok"] is True
     assert rep["signature_check_ok"] is True
-    assert rep["assumptions_checked"] >= 205
-    assert rep["closed_under_global_context_count"] >= 57
+    assert rep["assumptions_checked"] >= 299
+    assert rep["closed_under_global_context_count"] >= 98
     bridge = rep["compcert_bridge"]
     assert bridge["mode"] == "upstream_coq_compcert_3_18_integers_floats_values"
     assert "coq-compcert 3.18" in bridge["upstream_reference"]
     assert bridge["types_covered"] == EXPECTED_COMPCERT_TYPES
-    assert bridge["bridge_theorem_count"] >= 50
+    assert bridge["bridge_theorem_count"] >= 54
     assert bridge["bridge_lemma_count"] >= 10
     assert bridge["zero_custom_axioms"] is True
 

@@ -35,6 +35,7 @@ V_FILES: tuple[str, ...] = (
 )
 BRIDGE_FILE = "InoutSignCompCertBridge.v"
 SIBLING_THEORIES: tuple[str, ...] = (
+    "HptmapVerified",
     "IvalVerified",
     "FvalVerified",
     "OffsetmapVerified",
@@ -391,6 +392,7 @@ def _docker(args: list[str], timeout: int) -> subprocess.CompletedProcess[str]:
 def test_docker_rocq_verify(tmp_path: Path) -> None:
     stage = tmp_path / "stage"
     for d in (
+        "hptmap-verified",
         "ival-verified",
         "fval-verified",
         "offsetmap-verified",

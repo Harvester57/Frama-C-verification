@@ -1,54 +1,61 @@
 # Trusted Computing Base (TCB) Audit & Precision Report (`Octagons_core`)
 
-Independent TCB, extraction, precision, and C99 oracle audit for the formally verified `Octagons_core` relational octagon abstract domain in [`./README.md`](./README.md) (57 exported operations across integer congruence intervals `IvalVerified` and IEEE-754 binary64 intervals `FvalVerified`).
+Independent TCB, extraction, precision, and C99 oracle audit for the formally verified `Octagons_core` relational octagon abstract domain in [`./README.md`](./README.md) (`137` exported operations: `57` core differential + `80` extended C-expression / `HptmapVerified` parametric `*_hc` adapter operations over [`../hptmap-verified/README.md`](../hptmap-verified/README.md), integer congruence intervals `IvalVerified`, and IEEE-754 binary64 intervals `FvalVerified`).
 
 All figures below were independently verified offline (`--network=none`) from clean container executions recorded in [`./rocq/rocq_report.json`](./rocq/rocq_report.json) and [`./diff/diff_report.json`](./diff/diff_report.json).
 
 ---
 
-## 1. Rocq 9.2.0 + Flocq 4.2.2 + Upstream CompCert 3.18 Proof & Axiom Boundary
+## 1. Rocq 9.2.0 + Flocq 4.2.2 + `HptmapVerified` + Upstream CompCert 3.18 Proof & Axiom Boundary
 
 ### Toolchain & Proof Inventory
 
 - **Container image:** `octagons-rocq:local` ([`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq)) pinning `rocq-core.9.2.0`, `coq-core.9.2.0`, `rocq-stdlib.9.2.0`, `coq-flocq.4.2.2`, `coq-compcert.3.18`, `zarith.1.14`, `OCaml 5.5.2`, `dune`, and `ocamlfind` (identical Track B layers before `LABEL` as [`../offsetmap-verified/docker/Dockerfile.rocq`](../offsetmap-verified/docker/Dockerfile.rocq)).
-- **Clean build time:** `82.74s` in an isolated temporary multi-theory dune workspace (`IvalVerified` + `FvalVerified` + `OctagonsVerified`) via [`./rocq/verify.sh`](./rocq/verify.sh) (zero `.lia.cache` / `.nia.cache` / `.nra.cache` files written to the repository tree).
-- **Proof holes & custom declarations:** **`0` `Admitted`**, **`0` `Axiom` / `Axioms`**, **`0` `Parameter` / `Parameters`**, **`0` `Conjecture`**, **`0` `Variable`** across all 8 `.v` source files (mechanically enforced in step `[1/6]` of [`./rocq/verify.sh`](./rocq/verify.sh) and in [`./tests/test_octagons_verified.py`](./tests/test_octagons_verified.py)).
+- **Clean build time:** `105.04s` in an isolated temporary multi-theory dune workspace (`HptmapVerified` + `IvalVerified` + `FvalVerified` + `OctagonsVerified`) via [`./rocq/verify.sh`](./rocq/verify.sh) (zero `.lia.cache` / `.nia.cache` / `.nra.cache` files written to the repository tree).
+- **Proof holes & custom declarations:** **`0` `Admitted`**, **`0` `Axiom` / `Axioms`**, **`0` `Parameter` / `Parameters`**, **`0` `Conjecture`**, **`0` `Variable`** across all 9 `.v` source files (mechanically enforced in step `[1/6]` of [`./rocq/verify.sh`](./rocq/verify.sh) and in [`./tests/test_octagons_verified.py`](./tests/test_octagons_verified.py)).
 
 | Rocq Source File | LoC | Theorems | Lemmas | `Print Assumptions` Checked |
 | :--- | ---: | ---: | ---: | ---: |
-| [`./rocq/OctTypes.v`](./rocq/OctTypes.v) | 658 | 0 | 25 | *(types & invariants library)* |
+| [`./rocq/OctTypes.v`](./rocq/OctTypes.v) | 801 | 0 | 36 | *(types, `HptmapVerified` maps, `oct_hc_hooks` & invariants)* |
 | [`./rocq/OctDiamond.v`](./rocq/OctDiamond.v) | 1,755 | 71 | 40 | 71 |
-| [`./rocq/OctLattice.v`](./rocq/OctLattice.v) | 2,845 | 39 | 69 | 39 |
-| [`./rocq/OctTransfer.v`](./rocq/OctTransfer.v) | 1,878 | 25 | 33 | 25 |
-| [`./rocq/OctApi.v`](./rocq/OctApi.v) | 287 | 12 | 0 | 12 |
-| [`./rocq/OctCompCertBridge.v`](./rocq/OctCompCertBridge.v) | 1,155 | 50 | 10 | 50 |
-| [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 416 | 8 | 4 | 8 |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 504 | 0 | 0 | *(audit & extraction driver)* |
-| **Total** | **9,498** | **205** | **181** | **205** |
+| [`./rocq/OctLattice.v`](./rocq/OctLattice.v) | 3,737 | 74 | 36 | 74 |
+| [`./rocq/OctTransfer.v`](./rocq/OctTransfer.v) | 2,458 | 43 | 46 | 43 |
+| [`./rocq/OctCexp.v`](./rocq/OctCexp.v) | 2,860 | 30 | 39 | 30 |
+| [`./rocq/OctApi.v`](./rocq/OctApi.v) | 685 | 19 | 0 | 19 |
+| [`./rocq/OctCompCertBridge.v`](./rocq/OctCompCertBridge.v) | 1,220 | 54 | 10 | 54 |
+| [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 419 | 8 | 4 | 8 |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 691 | 0 | 0 | *(audit & extraction driver)* |
+| **Total** | **14,626** | **299** | **211** | **299** |
 
-### Exact `Print Assumptions` Audit (205 Top-Level Theorems — 0 Custom Axioms)
+### Exact `Print Assumptions` Audit (299 Top-Level Theorems -- 0 Custom Axioms)
 
-[`./rocq/Extract.v`](./rocq/Extract.v) executes `Print Assumptions` on all `205` top-level well-formedness, soundness, negative-witness, and upstream CompCert `3.18` bridge theorems across all `6` theorem-bearing modules, and step `[3/6]` of [`./rocq/verify.sh`](./rocq/verify.sh) mechanically verifies a strict partition (`zero_custom_axioms: true`, `zero_axioms_core: true`, `unexpected_axioms: []`):
+[`./rocq/Extract.v`](./rocq/Extract.v) executes `Print Assumptions` on all `299` top-level well-formedness, soundness, parametric `*_hc` equivalence, negative-witness, and upstream CompCert `3.18` bridge theorems across all `7` theorem-bearing modules, and step `[3/6]` of [`./rocq/verify.sh`](./rocq/verify.sh) mechanically verifies a strict partition (`zero_custom_axioms: true`, `zero_axioms_core: true`, `unexpected_axioms: []`):
 
-1. **57 Completely Axiom-Free Theorems (`Closed under the global context`):**
+1. **98 Completely Axiom-Free Theorems (`Closed under the global context`):**
    - All `8` theorems in [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v): formal refutations (`refute_buggy_self_indirect_sub_delta`, `refute_buggy_minuspp_unscaled`, `refute_buggy_eval_ne_missing`) and matching fixed-implementation soundness/witness theorems for all 3 live Frama-C `34.0~beta` `octagons.ml` defects.
-   - All discrete integer-only theorems across [`./rocq/OctDiamond.v`](./rocq/OctDiamond.v), [`./rocq/OctLattice.v`](./rocq/OctLattice.v), [`./rocq/OctTransfer.v`](./rocq/OctTransfer.v), [`./rocq/OctApi.v`](./rocq/OctApi.v), and [`./rocq/OctCompCertBridge.v`](./rocq/OctCompCertBridge.v) whose definitions do not traverse Flocq's real-valued floating-point arithmetic (`B2R` / `round radix2`).
-2. **148 `Stdlib.Reals`-Only Theorems (`unexpected_axioms: []`):**
-   - Theorems over unified `oct_val` (`OVInt | OVFloat`), `diamond`, `oct_state`, and CompCert `Float`/`Float32`/`Vfloat`/`Vsingle` operations that reference Flocq `4.2.2`'s `R`-valued IEEE-754 rounding specification (`fval_add_real`, `fval_sub_real`, `gamma_fval_real`, `Floats.Float`, `Floats.Float32`).
-   - Every one of these `148` theorems depends **exclusively** on the 4 standard `Stdlib.Reals` axioms required by Flocq `4.2.2`:
+   - All discrete integer-only, Patricia-map (`HptmapVerified`), bit-level memory-zone (`oct_mzone`), reverse-index (`oes_rev`), and parametric `wf_oct_hc_hooks` equivalence theorems across [`./rocq/OctDiamond.v`](./rocq/OctDiamond.v), [`./rocq/OctLattice.v`](./rocq/OctLattice.v), [`./rocq/OctTransfer.v`](./rocq/OctTransfer.v), [`./rocq/OctCexp.v`](./rocq/OctCexp.v), [`./rocq/OctApi.v`](./rocq/OctApi.v), and [`./rocq/OctCompCertBridge.v`](./rocq/OctCompCertBridge.v) whose definitions do not traverse Flocq's real-valued floating-point arithmetic (`B2R` / `round radix2`).
+2. **201 `Stdlib.Reals`-Only Theorems (`unexpected_axioms: []`):**
+   - Theorems over unified `oct_val` (`OVInt | OVFloat`), `diamond`, `oct_state`, `oct_ext_state`, and CompCert `Float`/`Float32`/`Vfloat`/`Vsingle` operations that reference Flocq `4.2.2`'s `R`-valued IEEE-754 rounding specification (`fval_add_real`, `fval_sub_real`, `gamma_fval_real`, `Floats.Float`, `Floats.Float32`).
+   - Every one of these `201` theorems depends **exclusively** on the 4 standard `Stdlib.Reals` axioms required by Flocq `4.2.2`:
      1. `ClassicalDedekindReals.sig_forall_dec`
      2. `ClassicalDedekindReals.sig_not_dec`
      3. `Classical_Prop.classic`
      4. `FunctionalExtensionality.functional_extensionality_dep`
 
+### Parametric `HptmapVerified` Hash-Consing Soundness (`oct_hc_hooks`)
+
+- Every Patricia-backed state and memory-zone operation in [`./rocq/OctLattice.v`](./rocq/OctLattice.v), [`./rocq/OctTransfer.v`](./rocq/OctTransfer.v), and [`./rocq/OctCexp.v`](./rocq/OctCexp.v) is parameterized by `oct_hc_hooks` carrying `intern` functions (returning semantically equivalent `ptree`s) and sound `fast_eq` / `val_eq` predicates (`fast_eq a b = true -> a = b`).
+- Under `wf_oct_hc_hooks h`, every `*_hc` operation is formally proved to preserve `wf_oct` / `wf_oct_ext` and produce the exact same mathematical meaning as its pure default counterpart (for example, `oct_join_hc_sound`, `oct_widen_hc_sound`, `oct_narrow_hc_sound`, `oct_is_included_hc_sound`, `oct_assign_self_shift_hc_sound`, `oct_ext_join_hc_sound`, `oct_ext_kill_mzone_hc_sound`, `oct_assign_cexp_hc_sound`).
+- Therefore, passing OCaml physical equality `(==)` as `fast_eq` and weak hash-consing `intern` in the unverified adapter (`verified_octagon.ml`) never violates soundness, while the extracted core itself remains 100% pure (`0 ==`, `0` mutable references).
+
 ### Direct Upstream CompCert 3.18 `Integers`, `Floats` & `Values` Bridge
 
-- **Zero manual CompCert mirrors:** [`./rocq/OctCompCertBridge.v`](./rocq/OctCompCertBridge.v) (`1,155` LoC, `50` Theorems, `10` Lemmas, `zero_custom_axioms: true`) imports upstream `coq-compcert.3.18` directly (`compcert.lib.Coqlib`, `compcert.lib.Integers`, `compcert.lib.Floats`, `compcert.common.Values`) alongside `IvalCompCertBridge` and `FvalCompCertBridge`.
-- **Concrete coverage (`50` Theorems, `10` Lemmas):**
+- **Zero manual CompCert mirrors:** [`./rocq/OctCompCertBridge.v`](./rocq/OctCompCertBridge.v) (`1,220` LoC, `54` Theorems, `10` Lemmas, `zero_custom_axioms: true`) imports upstream `coq-compcert.3.18` directly (`compcert.lib.Coqlib`, `compcert.lib.Integers`, `compcert.lib.Floats`, `compcert.common.Values`) alongside `IvalCompCertBridge` and `FvalCompCertBridge`.
+- **Concrete coverage (`54` Theorems, `10` Lemmas):**
   - **32-bit `Integers.Int` (`18` theorems):** signed no-overflow, signed wraparound, and unsigned `add`/`sub`/`neg`; `Int.cmp` and `Int.cmpu` forward evaluation and backward guard assumption; checked signed/unsigned assignment; `sign_ext` and `zero_ext` assignments; copy-offset and self-shift assignments.
   - **64-bit `Integers.Int64` (`16` theorems):** signed no-overflow, signed wraparound, and unsigned `add`/`sub`/`neg`; `Int64.cmp` and `Int64.cmpu` forward evaluation and backward guard assumption; checked signed/unsigned assignment; copy-offset and self-shift assignments.
   - **IEEE-754 `Floats.Float` & `Floats.Float32` (`9` theorems):** `diamond_from_intervals`, `diamond_neg`, `eval_cmp`, interval `add`/`sub`/`neg`, `Float32.to_double` diamond lifting, `oct_add_diamond`, and `oct_assign_const`.
-  - **CompCert `Values.val` environments (`7` theorems):** relational assignment and guard preservation across `Vint`, `Vlong`, `Vfloat`, and `Vsingle`.
+  - **CompCert `Values.val` environments & `oct_cexp` bridge (`11` theorems):** relational assignment, guard preservation, and `MinusPP`/`PlusPI` C-expression soundness across `Vint`, `Vlong`, `Vfloat`, and `Vsingle`.
 
 ---
 
@@ -56,17 +63,17 @@ All figures below were independently verified offline (`--network=none`) from cl
 
 ### Extracted Code Hygiene ([`./rocq/extracted/octagons_core_rocq.ml`](./rocq/extracted/octagons_core_rocq.ml))
 
-- **Size:** `2,576` LoC `.ml` + `655` LoC `.mli`.
-- **Zero unsafe constructs:** **`0` `Obj.magic`** (`zero_obj_magic: true`), **`0` `assert false`** (`zero_assert_false: true`), **`0` physical equality (`==`)** (`zero_physical_equality: true`), **`0` mutable references (`ref`, `:=`, `mutable`)** (`zero_mutable_refs: true`) — achieved by exporting clean non-dependent types in [`./rocq/OctApi.v`](./rocq/OctApi.v) and pruning unreachable Stdlib/Flocq helpers in [`./rocq/Extract.v`](./rocq/Extract.v).
-- **Compile-time signature check:** Compiles cleanly with `ocamlfind ocamlopt -package zarith` on OCaml `5.5.2` linked against `float_shim_stubs.o` (`-lm`), passing the full 57-op `OCTAGONS_CORE` signature & runtime smoke check in [`./rocq/verify.sh`](./rocq/verify.sh) (`ocaml_compile_ok: true`, `signature_check_ok: true`).
+- **Size:** `5,336` LoC `.ml` + `1,497` LoC `.mli`.
+- **Zero unsafe constructs:** **`0` `Obj.magic`** (`zero_obj_magic: true`), **`0` `assert false`** (`zero_assert_false: true`), **`0` physical equality (`==`)** (`zero_physical_equality: true`), **`0` mutable references (`ref`, `:=`, `mutable`)** (`zero_mutable_refs: true`) -- achieved by exporting clean non-dependent types in [`./rocq/OctApi.v`](./rocq/OctApi.v) and pruning unreachable Stdlib/Flocq helpers in [`./rocq/Extract.v`](./rocq/Extract.v).
+- **Compile-time signature check:** Compiles cleanly with `ocamlfind ocamlopt -package zarith` on OCaml `5.5.2` linked against `float_shim_stubs.o` (`-lm`), passing the full 137-op `OCTAGONS_CORE` signature & `*_hc` `(==)` runtime smoke check in [`./rocq/verify.sh`](./rocq/verify.sh) (`ocaml_compile_ok: true`, `signature_check_ok: true`).
 
 ### Audited Shims (Byte-Identical to `fval-verified/rocq/`)
 
 All three shim files are mechanically verified byte-identical to the audited shims in [`../fval-verified/TCB_AUDIT.md`](../fval-verified/TCB_AUDIT.md) (enforced by [`./tests/test_octagons_verified.py`](./tests/test_octagons_verified.py)):
 
-1. **[`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (`121` LoC, `24` referenced symbols):**
-   - Symbols referenced by `octagons_core_rocq.ml`: `z`, `z_zero`, `z_one`, `z_2p`, `z_2p1`, `z_add`, `z_sub`, `z_mul`, `z_opp`, `z_abs`, `z_min`, `z_max`, `z_compare`, `z_eqb`, `z_leb`, `z_ltb`, `z_geb`, `z_gtb`, `z_fdiv`, `z_fmod`, `z_gcd`, `z_lcm`, `z_pow`, `z_land`.
-   - All pure, total arbitrary-precision operations over `Z.t` matching Rocq `Stdlib.ZArith.BinInt.Z` (including total floor division `a / 0 = 0`, `a mod 0 = a`, non-negative `gcd`/`lcm`, and `z_pow` returning `0` for negative exponents).
+1. **[`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (`121` LoC, `31` referenced symbols):**
+   - Symbols referenced by `octagons_core_rocq.ml`: `z`, `z_zero`, `z_one`, `z_2p`, `z_2p1`, `z_pos_case`, `z_n_case`, `z_pred_double`, `z_double`, `z_add`, `z_sub`, `z_mul`, `z_opp`, `z_abs`, `z_min`, `z_max`, `z_compare`, `z_eqb`, `z_leb`, `z_ltb`, `z_geb`, `z_gtb`, `z_fdiv`, `z_fmod`, `z_gcd`, `z_lcm`, `z_pow`, `z_land`, `z_lxor`, `z_log2`, `z_shiftl`, `z_shiftr`.
+   - All pure, total arbitrary-precision operations over `Z.t` matching Rocq `Stdlib.ZArith.BinInt.Z` (including total floor division `a / 0 = 0`, `a mod 0 = a`, non-negative `gcd`/`lcm`, `z_pow` returning `0` for negative exponents, and bitwise operations powering `HptmapVerified` branching-bit computation).
 2. **[`./rocq/float_shim.ml`](./rocq/float_shim.ml) (`361` LoC, `11` referenced symbols):**
    - Symbols referenced by `octagons_core_rocq.ml`: `DN`, `UP`, `f_zero`, `f_inf`, `f_max_fin`, `f_is_nan`, `f_is_finite`, `f_total_compare`, `f_ieee_compare`, `f_neg`, `f_add`.
    - Provides bit-exact IEEE-754 binary64 classification, sign-magnitude total ordering (`NaN < -inf < ... < -0.0 < +0.0 < ... < +inf`), IEEE-754 comparison (`-0.0 == +0.0`, `None` on `NaN`), pure sign-bit negation, and directed-rounding `f_add` (`DN`/`UP`) via `float_shim_stubs.c`.
@@ -77,7 +84,7 @@ All three shim files are mechanically verified byte-identical to the audited shi
 ### TCB Summary & Caveats
 
 The remaining Trusted Computing Base consists of:
-1. The **Rocq `9.2.0` kernel** + OCaml extraction mechanism + Flocq `4.2.2` IEEE-754 definitions + upstream `coq-compcert.3.18` `Integers`/`Floats`/`Values` definitions + the 4 standard `Stdlib.Reals` axioms (used only by the `148` Flocq/float-backed theorems; `0` axioms for the `57` discrete and negative-witness theorems).
+1. The **Rocq `9.2.0` kernel** + OCaml extraction mechanism + `HptmapVerified` Patricia-map theory + Flocq `4.2.2` IEEE-754 definitions + upstream `coq-compcert.3.18` `Integers`/`Floats`/`Values` definitions + the 4 standard `Stdlib.Reals` axioms (used only by the `201` Flocq/float-backed theorems; `0` axioms for the `98` discrete, Patricia-map, and negative-witness theorems).
 2. The **OCaml `5.5.2` compiler**, **Zarith `1.14` / GMP**, **GCC `14.2.0` + glibc `libm`**, and the audited `607`-LoC shim layer (`zarith_shim.ml` + `float_shim.ml` + `float_shim_stubs.c`).
 3. The independent compiled C99 relational oracle (Section 4) executes concrete C99 integer and IEEE-754 relational sequences directly under both `gcc` and `clang` (`-O2` and `-O0`) without invoking `float_shim_stubs.c`, validating that `Octagons_core` matches real compiled C99 semantics end-to-end.
 
@@ -151,7 +158,7 @@ Frama-C `34.0~beta`'s `2` soundness failures correspond directly to the live `fr
   1. **Relational integer assignments (`i8`, `u8`, `i16`, `u16`, `i32`, `u32`, `i64`, `u64`):** `IASSIGN_CONST`, `IASSIGN_COPY_OFF`, `IASSIGN_SELF_SHIFT`, and `IASSIGN_CAST` (both mathematical and wrapped C99 values with explicit overflow flags).
   2. **Transitive chains (`(x, y) + (y, z) -> (x, z)`, all 4 sign combinations `pp`/`pm`/`mp`/`mm`):** `ITRANS` (all 8 integer types) and `FTRANS` (`f32`/`f64`).
   3. **Branch guards (`x +- y cmp c` across `lt`/`le`/`gt`/`ge`/`eq`/`ne`, taken and not-taken):** `IGUARD` and `FGUARD`.
-  4. **IEEE-754 float edge cases (`-0.0`, `+0.0`, subnormals, large finite values, `±inf`, `NaN`, exact vs. rounded round-trips):** `FEDGE`.
+  4. **IEEE-754 float edge cases (`-0.0`, `+0.0`, subnormals, large finite values, `+/-inf`, `NaN`, exact vs. rounded round-trips):** `FEDGE`.
   5. **Join/merge diamond patterns (`parallel_shift`, `anti_shift`, `same_diff`, `same_sum`, `neg_swap`, plus seeded random joins):** `IJOIN` and `FJOIN`.
 - **Verification result ([`./diff/diff_report.json`](./diff/diff_report.json)):**
   - [`./diff/diff_probe.ml`](./diff/diff_probe.ml) replays all `25,254` concrete C99 records against `Octagons_core`: **`34,126` checks in `0.047s`, `0` failures** (`c99_oracle.enabled: true`, `c99_oracle.octagons_core_failures: 0`).

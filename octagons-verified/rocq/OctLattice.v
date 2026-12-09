@@ -1,4 +1,6 @@
 From Stdlib Require Import ZArith Lia Bool List.
+From HptmapVerified Require Import
+  HptKeyBits HptTree HptTreeOps HptCombine HptPredicates HptSet.
 From IvalVerified Require Import IvalSpec IvalLattice IvalArith.
 From OctagonsVerified Require Import OctTypes OctDiamond.
 
@@ -6,678 +8,948 @@ Import ListNotations.
 Open Scope Z_scope.
 
 (** ========================================================================= *)
-(** Sorted list helpers for [Z], [oct_entry], [itv_entry], [rel_entry],       *)
-(** and [dep_entry]                                                           *)
+(** Section 1: Generic Patricia helpers (reflexivity, narrow, relation maps)  *)
 (** ========================================================================= *)
 
-Fixpoint z_insert (x : Z) (l : list Z) : list Z :=
-  match l with
-  | [] => [x]
-  | y :: ys =>
-      match Z.compare x y with
-      | Datatypes.Lt => x :: y :: ys
-      | Datatypes.Eq => y :: ys
-      | Datatypes.Gt => y :: z_insert x ys
-      end
-  end.
-
-Fixpoint z_union (l1 l2 : list Z) : list Z :=
-  match l1 with
-  | [] => l2
-  | x :: xs => z_insert x (z_union xs l2)
-  end.
-
-Definition z_sort_dedup (l : list Z) : list Z :=
-  fold_right z_insert [] l.
-
-Lemma z_sorted_tail : forall x xs, z_sorted (x :: xs) -> z_sorted xs.
-Proof. intros x [| y ys] H; simpl in *; [exact I | destruct H; exact H0]. Qed.
-
-Lemma z_sorted_lt_all : forall x xs,
-  z_sorted (x :: xs) -> forall y, In y xs -> x < y.
+Lemma pt_is_included_refl_any : forall {V : Type}
+    (fast_eq : ptree V -> ptree V -> bool)
+    (val_fast_eq : V -> V -> bool)
+    (val_le : V -> V -> bool),
+  (forall v, val_le v v = true) ->
+  forall t, pt_is_included fast_eq val_fast_eq val_le t t = true.
 Proof.
-  intros x xs. revert x. induction xs as [| z zs IH]; intros x Hs y Hin; [contradiction |].
-  simpl in Hs. destruct Hs as [Hlt Hsz].
-  destruct Hin as [<- | Hin']; [exact Hlt |].
-  pose proof (IH z Hsz y Hin'). lia.
+  intros V feq vfeq vle Hrefl t.
+  induction t as [| k v | p b l IHl r IHr]; unfold pt_is_included, decide_fast_inclusion in *; simpl.
+  - destruct (feq Empty Empty); reflexivity.
+  - destruct (feq (Leaf k v) (Leaf k v)); [reflexivity |].
+    rewrite Z.eqb_refl. destruct (vfeq v v); [reflexivity | apply Hrefl].
+  - destruct (feq (Branch p b l r) (Branch p b l r)); [reflexivity |].
+    rewrite !Z.eqb_refl; simpl. rewrite IHl, IHr. reflexivity.
 Qed.
 
-Lemma z_insert_sorted : forall x l,
-  z_sorted l -> z_sorted (z_insert x l).
+Lemma pt_equal_refl_any : forall {V : Type}
+    (fast_eq : ptree V -> ptree V -> bool)
+    (val_fast_eq : V -> V -> bool)
+    (val_eq : V -> V -> bool),
+  (forall v, val_eq v v = true) ->
+  forall t, pt_equal fast_eq val_fast_eq val_eq t t = true.
 Proof.
-  intros x l. induction l as [| y ys IH]; intros Hs; simpl; [exact I |].
-  destruct (Z.compare_spec x y) as [Heq | Hlt | Hgt].
-  - exact Hs.
-  - simpl. split; [exact Hlt | exact Hs].
-  - destruct ys as [| z zs].
-    + simpl. split; [exact Hgt | exact I].
-    + simpl in Hs. destruct Hs as [Hyz Hsz].
-      specialize (IH Hsz).
-      simpl in *. destruct (Z.compare_spec x z); simpl; split; try lia; exact IH.
+  intros V feq vfeq veq Hrefl t.
+  induction t as [| k v | p b l IHl r IHr]; unfold pt_equal in *; simpl.
+  - destruct (feq Empty Empty); reflexivity.
+  - destruct (feq (Leaf k v) (Leaf k v)); [reflexivity |].
+    rewrite Z.eqb_refl. destruct (vfeq v v); [reflexivity | apply Hrefl].
+  - destruct (feq (Branch p b l r) (Branch p b l r)); [reflexivity |].
+    rewrite !Z.eqb_refl; simpl. rewrite IHl, IHr. reflexivity.
 Qed.
 
-Lemma z_mem_insert : forall x l y,
-  z_sorted l ->
-  z_mem y (z_insert x l) = true <-> y = x \/ z_mem y l = true.
+(** Short-circuiting bottom-propagating pointwise narrow on Patricia trees
+    with O(1) skipping of identical subtrees via [fast_eq] and [val_fast_eq]. *)
+Section PtNarrow.
+  Context {V : Type}.
+  Context (intern : ptree V -> ptree V).
+  Context (fast_eq : ptree V -> ptree V -> bool).
+  Context (val_fast_eq : V -> V -> bool).
+  Context (narrow_val : Z -> V -> V -> oct_result V).
+
+  Fixpoint pt_narrow_hc (t1 : ptree V) : ptree V -> oct_result (ptree V) :=
+    fix go2 (t2 : ptree V) : oct_result (ptree V) :=
+      if fast_eq t1 t2 then OVal t1
+      else
+        match t1, t2 with
+        | Empty, t => OVal t
+        | t, Empty => OVal t
+        | Leaf k1 v1, Leaf k2 v2 =>
+            if Z.eqb k1 k2 then
+              if val_fast_eq v1 v2 then OVal (intern (Leaf k1 v1))
+              else
+                match narrow_val k1 v1 v2 with
+                | OBot => OBot
+                | OVal v => OVal (intern (Leaf k1 v))
+                end
+            else OVal (join_ne_hc intern (encode_key k1) t1 (encode_key k2) t2)
+        | Leaf k1 v1, Branch p2 b2 l2 r2 =>
+            let u1 := encode_key k1 in
+            if match_prefix u1 p2 b2 then
+              if Z.testbit u1 b2 then
+                match go2 r2 with
+                | OBot => OBot
+                | OVal r' => OVal (mk_branch_hc intern p2 b2 l2 r')
+                end
+              else
+                match go2 l2 with
+                | OBot => OBot
+                | OVal l' => OVal (mk_branch_hc intern p2 b2 l' r2)
+                end
+            else OVal (join_ne_hc intern u1 t1 p2 t2)
+        | Branch p1 b1 l1 r1, Leaf k2 v2 =>
+            let u2 := encode_key k2 in
+            if match_prefix u2 p1 b1 then
+              if Z.testbit u2 b1 then
+                match pt_narrow_hc r1 t2 with
+                | OBot => OBot
+                | OVal r' => OVal (mk_branch_hc intern p1 b1 l1 r')
+                end
+              else
+                match pt_narrow_hc l1 t2 with
+                | OBot => OBot
+                | OVal l' => OVal (mk_branch_hc intern p1 b1 l' r1)
+                end
+            else OVal (join_ne_hc intern p1 t1 u2 t2)
+        | Branch p1 b1 l1 r1, Branch p2 b2 l2 r2 =>
+            if Z.eqb b1 b2 && Z.eqb p1 p2 then
+              match pt_narrow_hc l1 l2, pt_narrow_hc r1 r2 with
+              | OVal l', OVal r' => OVal (mk_branch_hc intern p1 b1 l' r')
+              | _, _ => OBot
+              end
+            else if (b2 <? b1) && match_prefix p2 p1 b1 then
+              if Z.testbit p2 b1 then
+                match pt_narrow_hc r1 t2 with
+                | OBot => OBot
+                | OVal r' => OVal (mk_branch_hc intern p1 b1 l1 r')
+                end
+              else
+                match pt_narrow_hc l1 t2 with
+                | OBot => OBot
+                | OVal l' => OVal (mk_branch_hc intern p1 b1 l' r1)
+                end
+            else if (b1 <? b2) && match_prefix p1 p2 b2 then
+              if Z.testbit p1 b2 then
+                match go2 r2 with
+                | OBot => OBot
+                | OVal r' => OVal (mk_branch_hc intern p2 b2 l2 r')
+                end
+              else
+                match go2 l2 with
+                | OBot => OBot
+                | OVal l' => OVal (mk_branch_hc intern p2 b2 l' r2)
+                end
+            else OVal (join_ne_hc intern p1 t1 p2 t2)
+        end.
+
+  Definition narrow_point_spec (t1 t2 res : ptree V) : Prop :=
+    forall k,
+      match pt_find k t1, pt_find k t2 with
+      | None, None => pt_find k res = None
+      | Some v1, None => pt_find k res = Some v1
+      | None, Some v2 => pt_find k res = Some v2
+      | Some v1, Some v2 =>
+          exists v, pt_find k res = Some v /\
+            ((v1 = v2 /\ v = v1) \/ narrow_val k v1 v2 = OVal v)
+      end.
+
+  Definition narrow_bot_witness (t1 t2 : ptree V) : Prop :=
+    exists k v1 v2,
+      pt_find k t1 = Some v1 /\ pt_find k t2 = Some v2 /\ narrow_val k v1 v2 = OBot.
+
+  Definition narrow_result_spec (t1 t2 : ptree V) (r : oct_result (ptree V)) : Prop :=
+    match r with
+    | OVal res => wf_ptree res /\ narrow_point_spec t1 t2 res
+    | OBot => narrow_bot_witness t1 t2
+    end.
+
+  Lemma narrow_join_ne_spec :
+    forall p1 t1 p2 t2,
+      (forall x, intern x = x) ->
+      wf_ne t1 -> wf_ne t2 ->
+      p1 = ne_prefix t1 -> p2 = ne_prefix t2 ->
+      p1 <> p2 ->
+      ne_bit t1 < branch_bit p1 p2 ->
+      ne_bit t2 < branch_bit p1 p2 ->
+      narrow_result_spec t1 t2 (OVal (join_ne_hc intern p1 t1 p2 t2)).
+  Proof.
+    intros p1 t1 p2 t2 Hintern Hne1 Hne2 Hp1 Hp2 Hneq Hb1 Hb2.
+    subst p1 p2.
+    pose proof (wf_ne_prefix_nonneg _ Hne1) as Hp1nn.
+    pose proof (wf_ne_prefix_nonneg _ Hne2) as Hp2nn.
+    pose proof (branch_bit_nonneg (ne_prefix t1) (ne_prefix t2)) as Hbbnn.
+    assert (Hmp1 : match_prefix (ne_prefix t1) (mask_prefix (ne_prefix t1) (branch_bit (ne_prefix t1) (ne_prefix t2)))
+                     (branch_bit (ne_prefix t1) (ne_prefix t2)) = true).
+    { unfold match_prefix. apply Z.eqb_refl. }
+    assert (Hmp2 : match_prefix (ne_prefix t2) (mask_prefix (ne_prefix t1) (branch_bit (ne_prefix t1) (ne_prefix t2)))
+                     (branch_bit (ne_prefix t1) (ne_prefix t2)) = true).
+    { unfold match_prefix. rewrite <- mask_prefix_branch_bit_eq by assumption. apply Z.eqb_refl. }
+    assert (Hwf : wf_ne (join_ne_hc intern (ne_prefix t1) t1 (ne_prefix t2) t2)).
+    { apply wf_join_ne_hc; try assumption; reflexivity. }
+    split; [apply wf_some; exact Hwf |].
+    intro k.
+    rewrite (pt_find_join_ne_hc intern _ t1 _ t2 k Hintern Hwf).
+    assert (Hdisj : forall v1 v2, pt_find k t1 = Some v1 -> pt_find k t2 = Some v2 -> Logic.False).
+    { intros v1 v2 H1 H2.
+      pose proof (mask_prefix_nonneg (ne_prefix t1) (branch_bit (ne_prefix t1) (ne_prefix t2)) Hp1nn Hbbnn) as Hmnn.
+      pose proof (mask_prefix_idempotent (ne_prefix t1) (branch_bit (ne_prefix t1) (ne_prefix t2)) Hbbnn) as Hmid.
+      pose proof (wf_ne_find_match_prefix_above t1 (mask_prefix (ne_prefix t1) (branch_bit (ne_prefix t1) (ne_prefix t2)))
+                    (branch_bit (ne_prefix t1) (ne_prefix t2))
+                    Hne1 Hbbnn Hmnn Hmid Hb1 Hmp1 k v1 H1) as [_ Hbit1].
+      pose proof (wf_ne_find_match_prefix_above t2 (mask_prefix (ne_prefix t1) (branch_bit (ne_prefix t1) (ne_prefix t2)))
+                    (branch_bit (ne_prefix t1) (ne_prefix t2))
+                    Hne2 Hbbnn Hmnn Hmid Hb2 Hmp2 k v2 H2) as [_ Hbit2].
+      pose proof (branch_bit_diff (ne_prefix t1) (ne_prefix t2) Hp1nn Hp2nn Hneq) as Hdiff.
+      congruence. }
+    destruct (pt_find k t1) as [v1|] eqn:E1; destruct (pt_find k t2) as [v2|] eqn:E2.
+    - exfalso; eapply Hdisj; eauto.
+    - reflexivity.
+    - reflexivity.
+    - reflexivity.
+  Qed.
+
+  Lemma narrow_mk_branch_spec :
+    forall p b ml mr t1 t2,
+      (forall x, intern x = x) ->
+      0 <= b -> 0 <= p -> mask_prefix p b = p ->
+      wf_ptree ml -> wf_ptree mr ->
+      (forall k c, pt_find k ml = Some c ->
+         match_prefix (encode_key k) p b = true /\ Z.testbit (encode_key k) b = false) ->
+      (forall k c, pt_find k mr = Some c ->
+         match_prefix (encode_key k) p b = true /\ Z.testbit (encode_key k) b = true) ->
+      (forall k, Z.testbit (encode_key k) b = false ->
+         match pt_find k t1, pt_find k t2 with
+         | None, None => pt_find k ml = None
+         | Some v1, None => pt_find k ml = Some v1
+         | None, Some v2 => pt_find k ml = Some v2
+         | Some v1, Some v2 =>
+             exists v, pt_find k ml = Some v /\
+               ((v1 = v2 /\ v = v1) \/ narrow_val k v1 v2 = OVal v)
+         end) ->
+      (forall k, Z.testbit (encode_key k) b = true ->
+         match pt_find k t1, pt_find k t2 with
+         | None, None => pt_find k mr = None
+         | Some v1, None => pt_find k mr = Some v1
+         | None, Some v2 => pt_find k mr = Some v2
+         | Some v1, Some v2 =>
+             exists v, pt_find k mr = Some v /\
+               ((v1 = v2 /\ v = v1) \/ narrow_val k v1 v2 = OVal v)
+         end) ->
+      narrow_result_spec t1 t2 (OVal (mk_branch_hc intern p b ml mr)).
+  Proof.
+    intros p b ml mr t1 t2 Hintern Hb Hp Hmp Hwfl Hwfr Hkl Hkr Hfl Hfr.
+    split.
+    - apply wf_mk_branch_hc; assumption.
+    - intro k.
+      rewrite pt_find_mk_branch_hc; try assumption.
+      + destruct (Z.testbit (encode_key k) b) eqn:Ek; [apply Hfr | apply Hfl]; exact Ek.
+      + intros k0 c0 H0. exact (proj2 (Hkl k0 c0 H0)).
+      + intros k0 c0 H0. exact (proj2 (Hkr k0 c0 H0)).
+  Qed.
+
+  Lemma pt_narrow_hc_spec :
+    (forall x, intern x = x) ->
+    (forall a b, fast_eq a b = true -> forall k, pt_find k a = pt_find k b) ->
+    (forall v1 v2, val_fast_eq v1 v2 = true -> v1 = v2) ->
+    forall t1 t2, wf_ptree t1 -> wf_ptree t2 ->
+      narrow_result_spec t1 t2 (pt_narrow_hc t1 t2).
+  Proof.
+    intros Hintern Hfeq Hvfeq t1.
+    induction t1 as [| k1 v1 | p1 b1 l1 IHl1 r1 IHr1]; intros t2 Hwf1 Hwf2.
+    - assert (Hunf : pt_narrow_hc Empty t2 = if fast_eq Empty t2 then OVal Empty else OVal t2)
+        by (destruct t2; reflexivity).
+      rewrite Hunf. destruct (fast_eq Empty t2) eqn:E.
+      + split; [constructor |]. intro k. rewrite <- (Hfeq Empty t2 E k). reflexivity.
+      + split; [exact Hwf2 |]. intro k. destruct (pt_find k t2); reflexivity.
+    - induction t2 as [| k2 v2 | p2 b2 l2 IHl2 r2 IHr2].
+      + simpl. destruct (fast_eq (Leaf k1 v1) Empty) eqn:E.
+        * split; [exact Hwf1 |]. intro k. rewrite (Hfeq _ _ E k). reflexivity.
+        * split; [exact Hwf1 |]. intro k. destruct (pt_find k (Leaf k1 v1)); reflexivity.
+      + simpl. destruct (fast_eq (Leaf k1 v1) (Leaf k2 v2)) eqn:E.
+        * split; [exact Hwf1 |]. intro k. rewrite <- (Hfeq _ _ E k).
+          destruct (pt_find k (Leaf k1 v1)) as [v|]; [exists v; auto | reflexivity].
+        * destruct (Z.eqb k1 k2) eqn:Hk.
+          -- apply Z.eqb_eq in Hk. subst k2.
+             destruct (val_fast_eq v1 v2) eqn:Ev.
+             ++ apply Hvfeq in Ev. subst v2. rewrite Hintern.
+                split; [exact Hwf1 |]. intro k. unfold pt_find; simpl.
+                destruct (Z.eqb k k1); [exists v1; auto | reflexivity].
+             ++ destruct (narrow_val k1 v1 v2) as [| v] eqn:Hn.
+                ** exists k1, v1, v2. unfold pt_find; simpl. rewrite Z.eqb_refl. auto.
+                ** rewrite Hintern. split; [apply wf_some; constructor |].
+                   intro k. unfold pt_find; simpl.
+                   destruct (Z.eqb k k1) eqn:Ek; [apply Z.eqb_eq in Ek; subst; exists v; auto | reflexivity].
+          -- apply Z.eqb_neq in Hk.
+             apply narrow_join_ne_spec; try assumption; try constructor; simpl;
+               try (intro Heq; apply Hk, encode_key_inj, Heq);
+               pose proof (branch_bit_nonneg (encode_key k1) (encode_key k2)); lia.
+      + inversion Hwf2 as [| ? Hne2]; subst.
+        inversion Hne2 as [| ? ? ? ? Hb2 Hp2 Hmp2 Hwfl2 Hwfr2 Hbl2 Hbr2 Hpl2 Hpr2 Htl2 Htr2]; subst.
+        simpl. destruct (fast_eq (Leaf k1 v1) (Branch p2 b2 l2 r2)) eqn:E.
+        * split; [exact Hwf1 |]. intro k. rewrite <- (Hfeq _ _ E k).
+          destruct (pt_find k (Leaf k1 v1)) as [v|]; [exists v; auto | reflexivity].
+        * destruct (match_prefix (encode_key k1) p2 b2) eqn:Hmp.
+          -- destruct (Z.testbit (encode_key k1) b2) eqn:Hbit.
+             ++ fold (pt_narrow_hc (Leaf k1 v1)).
+                specialize (IHr2 (wf_some r2 Hwfr2)).
+                destruct (pt_narrow_hc (Leaf k1 v1) r2) as [| r'] eqn:Er.
+                ** destruct IHr2 as [k [a [b [Ha [Hb Hn]]]]].
+                   unfold narrow_result_spec, narrow_bot_witness; exists k, a, b. repeat split; try assumption.
+                   unfold pt_find in *; simpl.
+                   rewrite (proj2 (wf_ne_find_r _ _ _ _ Hne2 k b Hb)). exact Hb.
+                ** destruct IHr2 as [Hwfr' Hfr'].
+                   apply narrow_mk_branch_spec; try assumption; [apply wf_some; exact Hwfl2 | | | |].
+                   --- intros k c Hc. eapply wf_ne_find_l; eauto.
+                   --- intros k c Hc. specialize (Hfr' k).
+                       destruct (pt_find k (Leaf k1 v1)) as [a|] eqn:Ha;
+                       destruct (pt_find k r2) as [b|] eqn:Hb.
+                       +++ eapply wf_ne_find_r; eauto.
+                       +++ unfold pt_find in Ha; simpl in Ha.
+                           destruct (Z.eqb k k1) eqn:Ek; [apply Z.eqb_eq in Ek; subst; auto | discriminate].
+                       +++ eapply wf_ne_find_r; eauto.
+                       +++ congruence.
+                   --- intros k Ek.
+                       assert (Hnone1 : pt_find k (Leaf k1 v1) = None).
+                       { unfold pt_find; simpl. destruct (Z.eqb k k1) eqn:Ekk; [apply Z.eqb_eq in Ekk; subst; congruence | reflexivity]. }
+                       rewrite Hnone1. unfold pt_find; simpl. rewrite Ek.
+                       destruct (pt_find_aux k (encode_key k) l2); reflexivity.
+                   --- intros k Ek. specialize (Hfr' k). unfold pt_find in *; simpl. rewrite Ek. exact Hfr'.
+             ++ fold (pt_narrow_hc (Leaf k1 v1)).
+                specialize (IHl2 (wf_some l2 Hwfl2)).
+                destruct (pt_narrow_hc (Leaf k1 v1) l2) as [| l'] eqn:El.
+                ** destruct IHl2 as [k [a [b [Ha [Hb Hn]]]]].
+                   unfold narrow_result_spec, narrow_bot_witness; exists k, a, b. repeat split; try assumption.
+                   unfold pt_find in *; simpl.
+                   rewrite (proj2 (wf_ne_find_l _ _ _ _ Hne2 k b Hb)). exact Hb.
+                ** destruct IHl2 as [Hwfl' Hfl'].
+                   apply narrow_mk_branch_spec; try assumption; [apply wf_some; exact Hwfr2 | | | |].
+                   --- intros k c Hc. specialize (Hfl' k).
+                       destruct (pt_find k (Leaf k1 v1)) as [a|] eqn:Ha;
+                       destruct (pt_find k l2) as [b|] eqn:Hb.
+                       +++ eapply wf_ne_find_l; eauto.
+                       +++ unfold pt_find in Ha; simpl in Ha.
+                           destruct (Z.eqb k k1) eqn:Ek; [apply Z.eqb_eq in Ek; subst; auto | discriminate].
+                       +++ eapply wf_ne_find_l; eauto.
+                       +++ congruence.
+                   --- intros k c Hc. eapply wf_ne_find_r; eauto.
+                   --- intros k Ek. specialize (Hfl' k). unfold pt_find in *; simpl. rewrite Ek. exact Hfl'.
+                   --- intros k Ek.
+                       assert (Hnone1 : pt_find k (Leaf k1 v1) = None).
+                       { unfold pt_find; simpl. destruct (Z.eqb k k1) eqn:Ekk; [apply Z.eqb_eq in Ekk; subst; congruence | reflexivity]. }
+                       rewrite Hnone1. unfold pt_find; simpl. rewrite Ek.
+                       destruct (pt_find_aux k (encode_key k) r2); reflexivity.
+          -- assert (Hbb : b2 < branch_bit (encode_key k1) p2).
+             { apply branch_bit_gt_of_prefix_mismatch; try assumption; [apply encode_key_nonneg |].
+               unfold match_prefix in Hmp. rewrite Hmp2. apply Z.eqb_neq; exact Hmp. }
+             apply narrow_join_ne_spec; try assumption; try constructor; simpl; try lia.
+             intro Heq. rewrite Heq in Hmp.
+             unfold match_prefix in Hmp. rewrite Hmp2, Z.eqb_refl in Hmp. discriminate.
+    - inversion Hwf1 as [| ? Hne1]; subst.
+      inversion Hne1 as [| ? ? ? ? Hb1 Hp1 Hmp1 Hwfl1 Hwfr1 Hbl1 Hbr1 Hpl1 Hpr1 Htl1 Htr1]; subst.
+      induction t2 as [| k2 v2 | p2 b2 l2 IHl2 r2 IHr2].
+      + simpl. destruct (fast_eq (Branch p1 b1 l1 r1) Empty) eqn:E.
+        * split; [exact Hwf1 |]. intro k. rewrite (Hfeq _ _ E k). reflexivity.
+        * split; [exact Hwf1 |]. intro k. destruct (pt_find k (Branch p1 b1 l1 r1)); reflexivity.
+      + simpl. destruct (fast_eq (Branch p1 b1 l1 r1) (Leaf k2 v2)) eqn:E.
+        * split; [exact Hwf1 |]. intro k. rewrite <- (Hfeq _ _ E k).
+          destruct (pt_find k (Branch p1 b1 l1 r1)) as [v|]; [exists v; auto | reflexivity].
+        * destruct (match_prefix (encode_key k2) p1 b1) eqn:Hmp.
+          -- destruct (Z.testbit (encode_key k2) b1) eqn:Hbit.
+             ++ specialize (IHr1 (Leaf k2 v2) (wf_some r1 Hwfr1) Hwf2).
+                destruct (pt_narrow_hc r1 (Leaf k2 v2)) as [| r'] eqn:Er.
+                ** destruct IHr1 as [k [a [b [Ha [Hb Hn]]]]].
+                   unfold narrow_result_spec, narrow_bot_witness; exists k, a, b. repeat split; try assumption.
+                   unfold pt_find in *; simpl.
+                   rewrite (proj2 (wf_ne_find_r _ _ _ _ Hne1 k a Ha)). exact Ha.
+                ** destruct IHr1 as [Hwfr' Hfr'].
+                   apply narrow_mk_branch_spec; try assumption; [apply wf_some; exact Hwfl1 | | | |].
+                   --- intros k c Hc. eapply wf_ne_find_l; eauto.
+                   --- intros k c Hc. specialize (Hfr' k).
+                       destruct (pt_find k r1) as [a|] eqn:Ha;
+                       destruct (pt_find k (Leaf k2 v2)) as [b|] eqn:Hb.
+                       +++ eapply wf_ne_find_r; eauto.
+                       +++ eapply wf_ne_find_r; eauto.
+                       +++ unfold pt_find in Hb; simpl in Hb.
+                           destruct (Z.eqb k k2) eqn:Ek; [apply Z.eqb_eq in Ek; subst; auto | discriminate].
+                       +++ congruence.
+                   --- intros k Ek.
+                       assert (Hnone2 : pt_find k (Leaf k2 v2) = None).
+                       { unfold pt_find; simpl. destruct (Z.eqb k k2) eqn:Ekk; [apply Z.eqb_eq in Ekk; subst; congruence | reflexivity]. }
+                       rewrite Hnone2. unfold pt_find; simpl. rewrite Ek.
+                       destruct (pt_find_aux k (encode_key k) l1); reflexivity.
+                   --- intros k Ek. specialize (Hfr' k). unfold pt_find in *; simpl. rewrite Ek. exact Hfr'.
+             ++ specialize (IHl1 (Leaf k2 v2) (wf_some l1 Hwfl1) Hwf2).
+                destruct (pt_narrow_hc l1 (Leaf k2 v2)) as [| l'] eqn:El.
+                ** destruct IHl1 as [k [a [b [Ha [Hb Hn]]]]].
+                   unfold narrow_result_spec, narrow_bot_witness; exists k, a, b. repeat split; try assumption.
+                   unfold pt_find in *; simpl.
+                   rewrite (proj2 (wf_ne_find_l _ _ _ _ Hne1 k a Ha)). exact Ha.
+                ** destruct IHl1 as [Hwfl' Hfl'].
+                   apply narrow_mk_branch_spec; try assumption; [apply wf_some; exact Hwfr1 | | | |].
+                   --- intros k c Hc. specialize (Hfl' k).
+                       destruct (pt_find k l1) as [a|] eqn:Ha;
+                       destruct (pt_find k (Leaf k2 v2)) as [b|] eqn:Hb.
+                       +++ eapply wf_ne_find_l; eauto.
+                       +++ eapply wf_ne_find_l; eauto.
+                       +++ unfold pt_find in Hb; simpl in Hb.
+                           destruct (Z.eqb k k2) eqn:Ek; [apply Z.eqb_eq in Ek; subst; auto | discriminate].
+                       +++ congruence.
+                   --- intros k c Hc. eapply wf_ne_find_r; eauto.
+                   --- intros k Ek. specialize (Hfl' k). unfold pt_find in *; simpl. rewrite Ek. exact Hfl'.
+                   --- intros k Ek.
+                       assert (Hnone2 : pt_find k (Leaf k2 v2) = None).
+                       { unfold pt_find; simpl. destruct (Z.eqb k k2) eqn:Ekk; [apply Z.eqb_eq in Ekk; subst; congruence | reflexivity]. }
+                       rewrite Hnone2. unfold pt_find; simpl. rewrite Ek.
+                       destruct (pt_find_aux k (encode_key k) r1); reflexivity.
+          -- assert (Hbb : b1 < branch_bit p1 (encode_key k2)).
+             { rewrite branch_bit_sym by (assumption || apply encode_key_nonneg).
+               apply branch_bit_gt_of_prefix_mismatch; try assumption; [apply encode_key_nonneg |].
+               unfold match_prefix in Hmp. rewrite Hmp1. apply Z.eqb_neq; exact Hmp. }
+             apply narrow_join_ne_spec; try assumption; try constructor; simpl; try lia.
+             intro Heq. rewrite <- Heq in Hmp.
+             unfold match_prefix in Hmp. rewrite Hmp1, Z.eqb_refl in Hmp. discriminate.
+      + inversion Hwf2 as [| ? Hne2]; subst.
+        inversion Hne2 as [| ? ? ? ? Hb2 Hp2 Hmp2 Hwfl2 Hwfr2 Hbl2 Hbr2 Hpl2 Hpr2 Htl2 Htr2]; subst.
+        simpl. destruct (fast_eq (Branch p1 b1 l1 r1) (Branch p2 b2 l2 r2)) eqn:E.
+        * split; [exact Hwf1 |]. intro k. rewrite <- (Hfeq _ _ E k).
+          destruct (pt_find k (Branch p1 b1 l1 r1)) as [v|]; [exists v; auto | reflexivity].
+        * destruct (Z.eqb b1 b2 && Z.eqb p1 p2) eqn:Hsame.
+          -- apply andb_true_iff in Hsame as [Hb Hp].
+             apply Z.eqb_eq in Hb. apply Z.eqb_eq in Hp. subst b2 p2.
+             specialize (IHl1 l2 (wf_some l1 Hwfl1) (wf_some l2 Hwfl2)).
+             specialize (IHr1 r2 (wf_some r1 Hwfr1) (wf_some r2 Hwfr2)).
+             destruct (pt_narrow_hc l1 l2) as [| l'] eqn:El;
+             destruct (pt_narrow_hc r1 r2) as [| r'] eqn:Er.
+             ++ destruct IHl1 as [k [a [b [Ha [Hb Hn]]]]].
+                unfold narrow_result_spec, narrow_bot_witness; exists k, a, b. repeat split; try assumption; unfold pt_find in *; simpl.
+                ** rewrite (proj2 (wf_ne_find_l _ _ _ _ Hne1 k a Ha)). exact Ha.
+                ** rewrite (proj2 (wf_ne_find_l _ _ _ _ Hne2 k b Hb)). exact Hb.
+             ++ destruct IHl1 as [k [a [b [Ha [Hb Hn]]]]].
+                unfold narrow_result_spec, narrow_bot_witness; exists k, a, b. repeat split; try assumption; unfold pt_find in *; simpl.
+                ** rewrite (proj2 (wf_ne_find_l _ _ _ _ Hne1 k a Ha)). exact Ha.
+                ** rewrite (proj2 (wf_ne_find_l _ _ _ _ Hne2 k b Hb)). exact Hb.
+             ++ destruct IHr1 as [k [a [b [Ha [Hb Hn]]]]].
+                unfold narrow_result_spec, narrow_bot_witness; exists k, a, b. repeat split; try assumption; unfold pt_find in *; simpl.
+                ** rewrite (proj2 (wf_ne_find_r _ _ _ _ Hne1 k a Ha)). exact Ha.
+                ** rewrite (proj2 (wf_ne_find_r _ _ _ _ Hne2 k b Hb)). exact Hb.
+             ++ destruct IHl1 as [Hwfl' Hfl']. destruct IHr1 as [Hwfr' Hfr'].
+                apply narrow_mk_branch_spec; try assumption.
+                ** intros k c Hc. specialize (Hfl' k).
+                   destruct (pt_find k l1) as [a|] eqn:Ha; destruct (pt_find k l2) as [b|] eqn:Hb;
+                     try (eapply wf_ne_find_l; [exact Hne1 | exact Ha]);
+                     try (eapply wf_ne_find_l; [exact Hne2 | exact Hb]); congruence.
+                ** intros k c Hc. specialize (Hfr' k).
+                   destruct (pt_find k r1) as [a|] eqn:Ha; destruct (pt_find k r2) as [b|] eqn:Hb;
+                     try (eapply wf_ne_find_r; [exact Hne1 | exact Ha]);
+                     try (eapply wf_ne_find_r; [exact Hne2 | exact Hb]); congruence.
+                ** intros k Ek. specialize (Hfl' k). unfold pt_find in *; simpl. rewrite Ek. exact Hfl'.
+                ** intros k Ek. specialize (Hfr' k). unfold pt_find in *; simpl. rewrite Ek. exact Hfr'.
+          -- destruct ((b2 <? b1) && match_prefix p2 p1 b1) eqn:H1gt2.
+             ++ apply andb_true_iff in H1gt2 as [Hlt Hmp21]. apply Z.ltb_lt in Hlt.
+                destruct (Z.testbit p2 b1) eqn:Hbit2.
+                ** specialize (IHr1 (Branch p2 b2 l2 r2) (wf_some r1 Hwfr1) Hwf2).
+                   destruct (pt_narrow_hc r1 (Branch p2 b2 l2 r2)) as [| r'] eqn:Er.
+                   --- destruct IHr1 as [k [a [b [Ha [Hb Hn]]]]].
+                       unfold narrow_result_spec, narrow_bot_witness; exists k, a, b. repeat split; try assumption.
+                       unfold pt_find in *; simpl.
+                       rewrite (proj2 (wf_ne_find_r _ _ _ _ Hne1 k a Ha)). exact Ha.
+                   --- destruct IHr1 as [Hwfr' Hfr'].
+                       apply narrow_mk_branch_spec; try assumption; [apply wf_some; exact Hwfl1 | | | |].
+                       +++ intros k c Hc. eapply wf_ne_find_l; eauto.
+                       +++ intros k c Hc. specialize (Hfr' k).
+                           destruct (pt_find k r1) as [a|] eqn:Ha;
+                           destruct (pt_find k (Branch p2 b2 l2 r2)) as [b|] eqn:Hb;
+                             try (eapply wf_ne_find_r; [exact Hne1 | exact Ha]); [| congruence].
+                           pose proof (wf_ne_find_match_prefix_above _ p1 b1 Hne2 Hb1 Hp1 Hmp1 Hlt Hmp21 k b Hb) as [Mp Bit].
+                           simpl in Bit. rewrite Hbit2 in Bit. split; assumption.
+                       +++ intros k Ek.
+                           assert (Hnone2 : pt_find k (Branch p2 b2 l2 r2) = None).
+                           { destruct (pt_find k (Branch p2 b2 l2 r2)) as [b|] eqn:Hb; [| reflexivity].
+                             pose proof (wf_ne_find_match_prefix_above _ p1 b1 Hne2 Hb1 Hp1 Hmp1 Hlt Hmp21 k b Hb) as [_ Bit].
+                             simpl in Bit. congruence. }
+                           rewrite Hnone2. unfold pt_find; simpl. rewrite Ek.
+                           destruct (pt_find_aux k (encode_key k) l1); reflexivity.
+                       +++ intros k Ek. specialize (Hfr' k). unfold pt_find in *; simpl. rewrite Ek. exact Hfr'.
+                ** specialize (IHl1 (Branch p2 b2 l2 r2) (wf_some l1 Hwfl1) Hwf2).
+                   destruct (pt_narrow_hc l1 (Branch p2 b2 l2 r2)) as [| l'] eqn:El.
+                   --- destruct IHl1 as [k [a [b [Ha [Hb Hn]]]]].
+                       unfold narrow_result_spec, narrow_bot_witness; exists k, a, b. repeat split; try assumption.
+                       unfold pt_find in *; simpl.
+                       rewrite (proj2 (wf_ne_find_l _ _ _ _ Hne1 k a Ha)). exact Ha.
+                   --- destruct IHl1 as [Hwfl' Hfl'].
+                       apply narrow_mk_branch_spec; try assumption; [apply wf_some; exact Hwfr1 | | | |].
+                       +++ intros k c Hc. specialize (Hfl' k).
+                           destruct (pt_find k l1) as [a|] eqn:Ha;
+                           destruct (pt_find k (Branch p2 b2 l2 r2)) as [b|] eqn:Hb;
+                             try (eapply wf_ne_find_l; [exact Hne1 | exact Ha]); [| congruence].
+                           pose proof (wf_ne_find_match_prefix_above _ p1 b1 Hne2 Hb1 Hp1 Hmp1 Hlt Hmp21 k b Hb) as [Mp Bit].
+                           simpl in Bit. rewrite Hbit2 in Bit. split; assumption.
+                       +++ intros k c Hc. eapply wf_ne_find_r; eauto.
+                       +++ intros k Ek. specialize (Hfl' k). unfold pt_find in *; simpl. rewrite Ek. exact Hfl'.
+                       +++ intros k Ek.
+                           assert (Hnone2 : pt_find k (Branch p2 b2 l2 r2) = None).
+                           { destruct (pt_find k (Branch p2 b2 l2 r2)) as [b|] eqn:Hb; [| reflexivity].
+                             pose proof (wf_ne_find_match_prefix_above _ p1 b1 Hne2 Hb1 Hp1 Hmp1 Hlt Hmp21 k b Hb) as [_ Bit].
+                             simpl in Bit. congruence. }
+                           rewrite Hnone2. unfold pt_find; simpl. rewrite Ek.
+                           destruct (pt_find_aux k (encode_key k) r1); reflexivity.
+             ++ destruct ((b1 <? b2) && match_prefix p1 p2 b2) eqn:H2gt1.
+                ** apply andb_true_iff in H2gt1 as [Hlt Hmp12]. apply Z.ltb_lt in Hlt.
+                   destruct (Z.testbit p1 b2) eqn:Hbit1.
+                   --- change (narrow_result_spec (Branch p1 b1 l1 r1) (Branch p2 b2 l2 r2)
+                                 (match pt_narrow_hc (Branch p1 b1 l1 r1) r2 with
+                                  | OBot => OBot
+                                  | OVal r' => OVal (mk_branch_hc intern p2 b2 l2 r')
+                                  end)).
+                       specialize (IHr2 (wf_some r2 Hwfr2)).
+                       destruct (pt_narrow_hc (Branch p1 b1 l1 r1) r2) as [| r'] eqn:Er.
+                       +++ destruct IHr2 as [k [a [b [Ha [Hb Hn]]]]].
+                           unfold narrow_result_spec, narrow_bot_witness; exists k, a, b. repeat split; try assumption.
+                           unfold pt_find in *; simpl.
+                           rewrite (proj2 (wf_ne_find_r _ _ _ _ Hne2 k b Hb)). exact Hb.
+                       +++ destruct IHr2 as [Hwfr' Hfr'].
+                           apply narrow_mk_branch_spec; try assumption; [apply wf_some; exact Hwfl2 | | | |].
+                           *** intros k c Hc. eapply wf_ne_find_l; eauto.
+                           *** intros k c Hc. specialize (Hfr' k).
+                               destruct (pt_find k (Branch p1 b1 l1 r1)) as [a|] eqn:Ha;
+                               destruct (pt_find k r2) as [b|] eqn:Hb;
+                                 try (eapply wf_ne_find_r; [exact Hne2 | exact Hb]); [| congruence].
+                               pose proof (wf_ne_find_match_prefix_above _ p2 b2 Hne1 Hb2 Hp2 Hmp2 Hlt Hmp12 k a Ha) as [Mp Bit].
+                               simpl in Bit. rewrite Hbit1 in Bit. split; assumption.
+                           *** intros k Ek.
+                               assert (Hnone1 : pt_find k (Branch p1 b1 l1 r1) = None).
+                               { destruct (pt_find k (Branch p1 b1 l1 r1)) as [a|] eqn:Ha; [| reflexivity].
+                                 pose proof (wf_ne_find_match_prefix_above _ p2 b2 Hne1 Hb2 Hp2 Hmp2 Hlt Hmp12 k a Ha) as [_ Bit].
+                                 simpl in Bit. congruence. }
+                               rewrite Hnone1. unfold pt_find; simpl. rewrite Ek.
+                               destruct (pt_find_aux k (encode_key k) l2); reflexivity.
+                           *** intros k Ek. specialize (Hfr' k). unfold pt_find in *; simpl. rewrite Ek. exact Hfr'.
+                   --- change (narrow_result_spec (Branch p1 b1 l1 r1) (Branch p2 b2 l2 r2)
+                                 (match pt_narrow_hc (Branch p1 b1 l1 r1) l2 with
+                                  | OBot => OBot
+                                  | OVal l' => OVal (mk_branch_hc intern p2 b2 l' r2)
+                                  end)).
+                       specialize (IHl2 (wf_some l2 Hwfl2)).
+                       destruct (pt_narrow_hc (Branch p1 b1 l1 r1) l2) as [| l'] eqn:El.
+                       +++ destruct IHl2 as [k [a [b [Ha [Hb Hn]]]]].
+                           unfold narrow_result_spec, narrow_bot_witness; exists k, a, b. repeat split; try assumption.
+                           unfold pt_find in *; simpl.
+                           rewrite (proj2 (wf_ne_find_l _ _ _ _ Hne2 k b Hb)). exact Hb.
+                       +++ destruct IHl2 as [Hwfl' Hfl'].
+                           apply narrow_mk_branch_spec; try assumption; [apply wf_some; exact Hwfr2 | | | |].
+                           *** intros k c Hc. specialize (Hfl' k).
+                               destruct (pt_find k (Branch p1 b1 l1 r1)) as [a|] eqn:Ha;
+                               destruct (pt_find k l2) as [b|] eqn:Hb;
+                                 try (eapply wf_ne_find_l; [exact Hne2 | exact Hb]); [| congruence].
+                               pose proof (wf_ne_find_match_prefix_above _ p2 b2 Hne1 Hb2 Hp2 Hmp2 Hlt Hmp12 k a Ha) as [Mp Bit].
+                               simpl in Bit. rewrite Hbit1 in Bit. split; assumption.
+                           *** intros k c Hc. eapply wf_ne_find_r; eauto.
+                           *** intros k Ek. specialize (Hfl' k). unfold pt_find in *; simpl. rewrite Ek. exact Hfl'.
+                           *** intros k Ek.
+                               assert (Hnone1 : pt_find k (Branch p1 b1 l1 r1) = None).
+                               { destruct (pt_find k (Branch p1 b1 l1 r1)) as [a|] eqn:Ha; [| reflexivity].
+                                 pose proof (wf_ne_find_match_prefix_above _ p2 b2 Hne1 Hb2 Hp2 Hmp2 Hlt Hmp12 k a Ha) as [_ Bit].
+                                 simpl in Bit. congruence. }
+                               rewrite Hnone1. unfold pt_find; simpl. rewrite Ek.
+                               destruct (pt_find_aux k (encode_key k) r2); reflexivity.
+                ** assert (Hdisj_bb : p1 <> p2 /\ b1 < branch_bit p1 p2 /\ b2 < branch_bit p1 p2).
+                   { destruct (Z.compare_spec b1 b2) as [Heq | Hlt | Hgt].
+                     - subst b2. rewrite Z.eqb_refl in Hsame; simpl in Hsame.
+                       apply Z.eqb_neq in Hsame.
+                       assert (Hbb : b1 < branch_bit p1 p2).
+                       { apply branch_bit_gt_of_prefix_mismatch; try assumption.
+                         rewrite Hmp1, Hmp2. exact Hsame. }
+                       repeat split; assumption.
+                     - assert (Hltb : (b1 <? b2) = true) by (apply Z.ltb_lt; exact Hlt).
+                       rewrite Hltb in H2gt1; simpl in H2gt1.
+                       assert (Hbb : b2 < branch_bit p1 p2).
+                       { apply branch_bit_gt_of_prefix_mismatch; try assumption.
+                         unfold match_prefix in H2gt1. rewrite Hmp2. apply Z.eqb_neq; exact H2gt1. }
+                       repeat split; try lia.
+                       intro Heq. rewrite Heq in H2gt1.
+                       unfold match_prefix in H2gt1. rewrite Hmp2, Z.eqb_refl in H2gt1. discriminate.
+                     - assert (Hltb : (b2 <? b1) = true) by (apply Z.ltb_lt; exact Hgt).
+                       rewrite Hltb in H1gt2; simpl in H1gt2.
+                       assert (Hbb : b1 < branch_bit p2 p1).
+                       { apply branch_bit_gt_of_prefix_mismatch; try assumption.
+                         unfold match_prefix in H1gt2. rewrite Hmp1. apply Z.eqb_neq; exact H1gt2. }
+                       rewrite branch_bit_sym in Hbb by assumption.
+                       repeat split; try lia.
+                       intro Heq. rewrite <- Heq in H1gt2.
+                       unfold match_prefix in H1gt2. rewrite Hmp1, Z.eqb_refl in H1gt2. discriminate. }
+                   destruct Hdisj_bb as [Hpneq [Hlt1 Hlt2]].
+                   apply narrow_join_ne_spec; try assumption; simpl; try assumption; reflexivity.
+  Qed.
+End PtNarrow.
+
+(** ========================================================================= *)
+(** Section 2: Patricia map helpers for [os_octs], [os_rels], [os_deps]       *)
+(** ========================================================================= *)
+
+Definition rel_add_edge_hc (h : oct_hc_hooks) (x y : var_id) (rels : rel_map) : rel_map :=
+  pt_replace_hc h.(hc_intern_pmap) (fun opt =>
+    let s := match opt with None => ps_empty | Some s0 => s0 end in
+    Some (ps_add_hc h.(hc_intern_pset) y s)) x rels.
+
+Definition rel_remove_edge_hc (h : oct_hc_hooks) (x y : var_id) (rels : rel_map) : rel_map :=
+  pt_replace_hc h.(hc_intern_pmap) (fun opt =>
+    match opt with
+    | None => None
+    | Some s0 =>
+        let s' := ps_remove_hc h.(hc_intern_pset) y s0 in
+        if ps_is_empty s' then None else Some s'
+    end) x rels.
+
+Definition oct_insert_hc (h : oct_hc_hooks) (p : var_pair) (d : diamond) (m : oct_map) : oct_map :=
+  pt_replace_hc h.(hc_intern_oct) (fun opt =>
+    let row := match opt with None => pt_empty | Some r0 => r0 end in
+    Some (pt_add_hc h.(hc_intern_row) p.(vp_snd) d row)) p.(vp_fst) m.
+
+Definition oct_remove_entry_hc (h : oct_hc_hooks) (x y : var_id) (m : oct_map) : oct_map :=
+  pt_replace_hc h.(hc_intern_oct) (fun opt =>
+    match opt with
+    | None => None
+    | Some r0 =>
+        let r' := pt_remove_hc h.(hc_intern_row) y r0 in
+        if pt_is_empty r' then None else Some r'
+    end) x m.
+
+Definition rels_from_octs_hc (h : oct_hc_hooks) (octs : oct_map) : rel_map :=
+  pt_fold (fun x row acc =>
+    pt_fold (fun y _ acc' =>
+      rel_add_edge_hc h y x (rel_add_edge_hc h x y acc')) row acc)
+    octs pt_empty.
+
+Lemma rel_add_edge_hc_spec : forall h x y rels,
+  wf_oct_hc_hooks h ->
+  wf_ptree rels ->
+  (forall v s, pt_find v rels = Some s -> wf_pset s) ->
+  wf_ptree (rel_add_edge_hc h x y rels) /\
+  (forall v s, pt_find v (rel_add_edge_hc h x y rels) = Some s -> wf_pset s) /\
+  (forall w z,
+    ps_mem z (match pt_find w (rel_add_edge_hc h x y rels) with None => ps_empty | Some s => s end) =
+    if Z.eqb w x then (Z.eqb z y || ps_mem z (match pt_find w rels with None => ps_empty | Some s => s end))
+    else ps_mem z (match pt_find w rels with None => ps_empty | Some s => s end)).
 Proof.
-  intros x l. induction l as [| a l' IH]; intros y Hs; simpl.
-  - destruct (Z.compare_spec y x); split; intro Hm; try lia; try discriminate; try reflexivity;
-      try (left; lia); destruct Hm; try lia; discriminate.
-  - destruct (Z.compare_spec x a) as [Hxa | Hxa | Hxa]; simpl.
-    + destruct (Z.compare_spec y a); split; intro Hm; try lia; try discriminate; try reflexivity;
-        try (left; lia); try (right; exact Hm); destruct Hm as [-> | Hm]; try lia; try exact Hm.
-    + destruct (Z.compare_spec y x); destruct (Z.compare_spec y a);
-        split; intro Hm; try lia; try discriminate; try reflexivity;
-        try (left; lia); try (right; exact Hm); destruct Hm as [-> | Hm]; try lia; exact Hm.
-    + destruct (Z.compare_spec y a) as [Hya | Hya | Hya].
-      * split; [intros _; right; reflexivity | intros _; reflexivity].
-      * split; [discriminate | intros [-> | Hm]; [lia | discriminate]].
-      * apply IH. eapply z_sorted_tail; exact Hs.
-Qed.
-
-Lemma z_union_sorted : forall l1 l2,
-  z_sorted l2 -> z_sorted (z_union l1 l2).
-Proof.
-  induction l1 as [| x xs IH]; intros l2 H2; simpl; [exact H2 |].
-  apply z_insert_sorted. apply IH. exact H2.
-Qed.
-
-Lemma z_sort_dedup_sorted : forall l, z_sorted (z_sort_dedup l).
-Proof.
-  induction l as [| x xs IH]; simpl; [exact I | apply z_insert_sorted; exact IH].
-Qed.
-
-(** Sorted [rel_entry] operations. *)
-
-Fixpoint rel_add_edge (x y : var_id) (rels : list rel_entry) : list rel_entry :=
-  match rels with
-  | [] => [mk_rel_entry x [y]]
-  | e :: es =>
-      match Z.compare x e.(re_var) with
-      | Datatypes.Lt => mk_rel_entry x [y] :: e :: es
-      | Datatypes.Eq => mk_rel_entry e.(re_var) (z_insert y e.(re_adj)) :: es
-      | Datatypes.Gt => e :: rel_add_edge x y es
-      end
-  end.
-
-Lemma rel_entries_sorted_tail : forall e es,
-  rel_entries_sorted (e :: es) -> rel_entries_sorted es.
-Proof. intros e [| e2 es] H; simpl in *; [exact I | destruct H; exact H0]. Qed.
-
-Lemma rel_add_edge_sorted : forall x y rels,
-  rel_entries_sorted rels -> rel_entries_sorted (rel_add_edge x y rels).
-Proof.
-  intros x y rels. induction rels as [| e es IH]; intros Hs; simpl; [exact I |].
-  destruct (Z.compare_spec x e.(re_var)) as [Heq | Hlt | Hgt].
-  - destruct es as [| e2 es']; simpl in *; [exact I | exact Hs].
-  - simpl. split; [exact Hlt | exact Hs].
-  - destruct es as [| e2 es'].
-    + simpl. split; [exact Hgt | exact I].
-    + simpl in Hs. destruct Hs as [He12 Hs2].
-      specialize (IH Hs2).
-      simpl in *. destruct (Z.compare_spec x e2.(re_var)); simpl; split; try lia; exact IH.
-Qed.
-
-Lemma rel_add_edge_adj_sorted : forall x y rels,
-  Forall (fun e => z_sorted e.(re_adj)) rels ->
-  Forall (fun e => z_sorted e.(re_adj)) (rel_add_edge x y rels).
-Proof.
-  intros x y rels. induction rels as [| e es IH]; intros Hf; simpl.
-  - constructor; [exact I | constructor].
-  - inversion Hf as [| ? ? He Hes]; subst.
-    destruct (Z.compare_spec x e.(re_var)).
-    + constructor; [simpl; apply z_insert_sorted; exact He | exact Hes].
-    + constructor; [exact I | exact Hf].
-    + constructor; [exact He | apply IH; exact Hes].
-Qed.
-
-Lemma rel_find_add_edge : forall x y rels w,
-  rel_entries_sorted rels ->
-  rel_find_aux w (rel_add_edge x y rels) =
-  if Z.eqb w x then z_insert y (rel_find_aux w rels) else rel_find_aux w rels.
-Proof.
-  intros x y rels. induction rels as [| e es IH]; intros w Hs; simpl.
-  - destruct (Z.compare_spec w x), (Z.eqb_spec w x); try lia; reflexivity.
-  - destruct (Z.compare_spec x e.(re_var)) as [Hxe | Hxe | Hxe]; simpl.
-    + destruct (Z.compare_spec w e.(re_var)), (Z.eqb_spec w x); try lia; reflexivity.
-    + destruct (Z.compare_spec w x), (Z.eqb_spec w x), (Z.compare_spec w e.(re_var));
-        try lia; reflexivity.
-    + destruct (Z.compare_spec w e.(re_var)), (Z.eqb_spec w x); try lia; try reflexivity.
-      * rewrite IH by (eapply rel_entries_sorted_tail; exact Hs).
-        destruct (Z.eqb_spec w x); [reflexivity | lia].
-      * rewrite IH by (eapply rel_entries_sorted_tail; exact Hs).
-        destruct (Z.eqb_spec w x); [lia | reflexivity].
-Qed.
-
-Fixpoint rels_from_octs_acc (octs : list oct_entry) (acc : list rel_entry) : list rel_entry :=
-  match octs with
-  | [] => acc
-  | e :: es =>
-      let acc1 := rel_add_edge e.(oe_pair).(vp_fst) e.(oe_pair).(vp_snd) acc in
-      let acc2 := rel_add_edge e.(oe_pair).(vp_snd) e.(oe_pair).(vp_fst) acc1 in
-      rels_from_octs_acc es acc2
-  end.
-
-Definition rels_from_octs (octs : list oct_entry) : list rel_entry :=
-  rels_from_octs_acc octs [].
-
-Lemma rels_from_octs_acc_wf : forall octs acc,
-  rel_entries_sorted acc ->
-  Forall (fun e => z_sorted e.(re_adj)) acc ->
-  rel_entries_sorted (rels_from_octs_acc octs acc) /\
-  Forall (fun e => z_sorted e.(re_adj)) (rels_from_octs_acc octs acc).
-Proof.
-  induction octs as [| e es IH]; intros acc Hs Hf; simpl; [split; assumption |].
-  apply IH;
-    [apply rel_add_edge_sorted; apply rel_add_edge_sorted; exact Hs
-    | apply rel_add_edge_adj_sorted; apply rel_add_edge_adj_sorted; exact Hf].
-Qed.
-
-Lemma rel_find_z_sorted : forall w rels,
-  Forall (fun e => z_sorted e.(re_adj)) rels ->
-  z_sorted (rel_find_aux w rels).
-Proof.
-  intros w rels. induction rels as [| e es IH]; intros Hf; simpl; [exact I |].
-  inversion Hf as [| ? ? He Hes]; subst.
-  destruct (Z.compare w e.(re_var)); [exact He | exact I | apply IH; exact Hes].
-Qed.
-
-Lemma rels_from_octs_acc_mono : forall octs acc w z,
-  rel_entries_sorted acc ->
-  Forall (fun e => z_sorted e.(re_adj)) acc ->
-  z_mem z (rel_find_aux w acc) = true ->
-  z_mem z (rel_find_aux w (rels_from_octs_acc octs acc)) = true.
-Proof.
-  induction octs as [| e es IH]; intros acc w z Hs Hf Hmem; simpl; [exact Hmem |].
-  set (acc1 := rel_add_edge e.(oe_pair).(vp_fst) e.(oe_pair).(vp_snd) acc).
-  set (acc2 := rel_add_edge e.(oe_pair).(vp_snd) e.(oe_pair).(vp_fst) acc1).
-  assert (Hs1 : rel_entries_sorted acc1) by (apply rel_add_edge_sorted; exact Hs).
-  assert (Hf1 : Forall (fun r => z_sorted r.(re_adj)) acc1) by (apply rel_add_edge_adj_sorted; exact Hf).
-  assert (Hs2 : rel_entries_sorted acc2) by (apply rel_add_edge_sorted; exact Hs1).
-  assert (Hf2 : Forall (fun r => z_sorted r.(re_adj)) acc2) by (apply rel_add_edge_adj_sorted; exact Hf1).
-  apply IH; [exact Hs2 | exact Hf2 |].
-  subst acc2. rewrite rel_find_add_edge by exact Hs1.
-  assert (Hmem1 : z_mem z (rel_find_aux w acc1) = true).
-  { subst acc1. rewrite rel_find_add_edge by exact Hs.
-    destruct (Z.eqb w e.(oe_pair).(vp_fst)); [| exact Hmem].
-    apply z_mem_insert; [apply rel_find_z_sorted; exact Hf | right; exact Hmem]. }
-  destruct (Z.eqb w e.(oe_pair).(vp_snd)); [| exact Hmem1].
-  apply z_mem_insert; [apply rel_find_z_sorted; exact Hf1 | right; exact Hmem1].
-Qed.
-
-Lemma rels_from_octs_acc_mem : forall octs acc e,
-  rel_entries_sorted acc ->
-  Forall (fun r => z_sorted r.(re_adj)) acc ->
-  In e octs ->
-  z_mem e.(oe_pair).(vp_snd) (rel_find_aux e.(oe_pair).(vp_fst) (rels_from_octs_acc octs acc)) = true /\
-  z_mem e.(oe_pair).(vp_fst) (rel_find_aux e.(oe_pair).(vp_snd) (rels_from_octs_acc octs acc)) = true.
-Proof.
-  induction octs as [| e0 es IH]; intros acc e Hs Hf Hin; [contradiction |].
-  set (acc1 := rel_add_edge e0.(oe_pair).(vp_fst) e0.(oe_pair).(vp_snd) acc).
-  set (acc2 := rel_add_edge e0.(oe_pair).(vp_snd) e0.(oe_pair).(vp_fst) acc1).
-  assert (Hs1 : rel_entries_sorted acc1) by (apply rel_add_edge_sorted; exact Hs).
-  assert (Hf1 : Forall (fun r => z_sorted r.(re_adj)) acc1) by (apply rel_add_edge_adj_sorted; exact Hf).
-  assert (Hs2 : rel_entries_sorted acc2) by (apply rel_add_edge_sorted; exact Hs1).
-  assert (Hf2 : Forall (fun r => z_sorted r.(re_adj)) acc2) by (apply rel_add_edge_adj_sorted; exact Hf1).
-  simpl. fold acc1 acc2.
-  destruct Hin as [-> | Hin'].
-  - split; apply rels_from_octs_acc_mono; try exact Hs2; try exact Hf2.
-    + subst acc2. rewrite rel_find_add_edge by exact Hs1.
-      assert (Hm1 : z_mem e.(oe_pair).(vp_snd) (rel_find_aux e.(oe_pair).(vp_fst) acc1) = true).
-      { subst acc1. rewrite rel_find_add_edge by exact Hs.
-        rewrite Z.eqb_refl. apply z_mem_insert; [apply rel_find_z_sorted; exact Hf | left; reflexivity]. }
-      destruct (Z.eqb e.(oe_pair).(vp_fst) e.(oe_pair).(vp_snd)); [| exact Hm1].
-      apply z_mem_insert; [apply rel_find_z_sorted; exact Hf1 | right; exact Hm1].
-    + subst acc2. rewrite rel_find_add_edge by exact Hs1.
-      rewrite Z.eqb_refl. apply z_mem_insert; [apply rel_find_z_sorted; exact Hf1 | left; reflexivity].
-  - apply IH; assumption.
-Qed.
-
-Lemma rels_from_octs_wf : forall octs,
-  rel_entries_sorted (rels_from_octs octs) /\
-  Forall (fun r => z_sorted r.(re_adj)) (rels_from_octs octs).
-Proof.
-  intros octs. apply rels_from_octs_acc_wf; [exact I | constructor].
-Qed.
-
-Lemma rels_from_octs_mem : forall octs e,
-  In e octs ->
-  z_mem e.(oe_pair).(vp_snd) (rel_find_aux e.(oe_pair).(vp_fst) (rels_from_octs octs)) = true /\
-  z_mem e.(oe_pair).(vp_fst) (rel_find_aux e.(oe_pair).(vp_snd) (rels_from_octs octs)) = true.
-Proof.
-  intros octs e Hin. apply rels_from_octs_acc_mem; [exact I | constructor | exact Hin].
-Qed.
-
-(** Sorted [oct_entry] operations. *)
-
-Fixpoint oct_insert (p : var_pair) (d : diamond) (l : list oct_entry) : list oct_entry :=
-  match l with
-  | [] => [mk_oct_entry p d]
-  | e :: es =>
-      match pair_compare p e.(oe_pair) with
-      | Datatypes.Lt => mk_oct_entry p d :: e :: es
-      | Datatypes.Eq => mk_oct_entry p d :: es
-      | Datatypes.Gt => e :: oct_insert p d es
-      end
-  end.
-
-Lemma oct_entries_sorted_tail : forall e es,
-  oct_entries_sorted (e :: es) -> oct_entries_sorted es.
-Proof. intros e [| e2 es] H; simpl in *; [exact I | destruct H; exact H0]. Qed.
-
-Lemma oct_insert_sorted : forall p d l,
-  oct_entries_sorted l -> oct_entries_sorted (oct_insert p d l).
-Proof.
-  intros p d l. induction l as [| e es IH]; intros Hs; simpl; [exact I |].
-  destruct (pair_compare p e.(oe_pair)) eqn:Hc.
-  - apply pair_compare_eq in Hc. destruct es as [| e2 es']; simpl in *; [exact I |].
-    destruct Hs as [Hlt Hs2]. rewrite Hc. split; assumption.
-  - apply pair_compare_lt in Hc. simpl. split; [exact Hc | exact Hs].
-  - apply pair_compare_gt in Hc. destruct es as [| e2 es'].
-    + simpl. split; [exact Hc | exact I].
-    + simpl in Hs. destruct Hs as [Hlt Hs2]. specialize (IH Hs2).
-      simpl in *. destruct (pair_compare p e2.(oe_pair)) eqn:Hc2; simpl; split; try exact IH.
-      * apply pair_compare_eq in Hc2. rewrite Hc2. exact Hlt.
-      * exact Hc.
-      * exact Hlt.
-Qed.
-
-Lemma oct_insert_In : forall p d l e,
-  In e (oct_insert p d l) -> e = mk_oct_entry p d \/ In e l.
-Proof.
-  intros p d l. induction l as [| e0 es IH]; intros e Hin; simpl in *.
-  - destruct Hin as [<- | []]. left; reflexivity.
-  - destruct (pair_compare p e0.(oe_pair)); simpl in Hin.
-    + destruct Hin as [<- | Hin']; [left; reflexivity | right; right; exact Hin'].
-    + destruct Hin as [<- | Hin']; [left; reflexivity | right; exact Hin'].
-    + destruct Hin as [<- | Hin']; [right; left; reflexivity |].
-      destruct (IH e Hin') as [Heq | Hin'']; [left; exact Heq | right; right; exact Hin''].
-Qed.
-
-Lemma oct_find_insert : forall p d l q,
-  oct_entries_sorted l ->
-  oct_find_aux q (oct_insert p d l) =
-  if pair_eqb q p then Some d else oct_find_aux q l.
-Proof.
-  intros p d l. induction l as [| e es IH]; intros q Hs; simpl.
-  - destruct (pair_compare q p) eqn:Hc; destruct (pair_eqb q p) eqn:He.
+  intros h x y rels Hh Hwf Hs.
+  destruct Hh as (_ & _ & _ & _ & _ & _ & _ & _ & Hips & _ & Hipm & _).
+  unfold rel_add_edge_hc.
+  assert (Hwf' : wf_ptree (rel_add_edge_hc h x y rels))
+    by (apply wf_pt_replace_hc; assumption).
+  assert (Hfind : forall w,
+    pt_find w (rel_add_edge_hc h x y rels) =
+    if Z.eqb w x then Some (ps_add_hc h.(hc_intern_pset) y (match pt_find x rels with None => ps_empty | Some s0 => s0 end))
+    else pt_find w rels).
+  { intro w. unfold rel_add_edge_hc. rewrite pt_find_replace_hc by assumption. reflexivity. }
+  repeat split; [exact Hwf' | |].
+  - intros v s Hf. rewrite Hfind in Hf.
+    destruct (Z.eqb v x).
+    + inversion Hf; subst.
+      destruct (pt_find x rels) as [s0|] eqn:Ex.
+      * apply wf_pt_add_hc; [exact Hips | exact (Hs x s0 Ex)].
+      * apply wf_pt_add_hc; [exact Hips | constructor].
+    + exact (Hs v s Hf).
+  - intros w z. rewrite Hfind. destruct (Z.eqb w x) eqn:Ew.
+    + apply Z.eqb_eq in Ew. subst w.
+      destruct (pt_find x rels) as [s0|] eqn:Ex.
+      * unfold ps_mem, ps_add_hc, pt_mem.
+        rewrite (pt_find_add_hc _ y tt s0 z Hips (Hs x s0 Ex)).
+        destruct (Z.eqb z y); reflexivity.
+      * unfold ps_mem, ps_add_hc, pt_mem.
+        rewrite (pt_find_add_hc _ y tt ps_empty z Hips wf_empty).
+        destruct (Z.eqb z y); reflexivity.
     + reflexivity.
-    + apply pair_compare_eq in Hc. apply (proj2 (pair_eqb_eq q p)) in Hc. congruence.
-    + apply pair_eqb_eq in He. subst. rewrite (proj2 (pair_compare_eq p p) eq_refl) in Hc. discriminate.
+Qed.
+
+Lemma rel_remove_edge_hc_spec : forall h x y rels,
+  wf_oct_hc_hooks h ->
+  wf_ptree rels ->
+  (forall v s, pt_find v rels = Some s -> wf_pset s) ->
+  wf_ptree (rel_remove_edge_hc h x y rels) /\
+  (forall v s, pt_find v (rel_remove_edge_hc h x y rels) = Some s -> wf_pset s) /\
+  (forall w z,
+    ps_mem z (match pt_find w (rel_remove_edge_hc h x y rels) with None => ps_empty | Some s => s end) =
+    if Z.eqb w x && Z.eqb z y then false
+    else ps_mem z (match pt_find w rels with None => ps_empty | Some s => s end)).
+Proof.
+  intros h x y rels Hh Hwf Hs.
+  destruct Hh as (_ & _ & _ & _ & _ & _ & _ & _ & Hips & _ & Hipm & _).
+  unfold rel_remove_edge_hc.
+  set (f := fun opt : option pset =>
+    match opt with
+    | None => None
+    | Some s0 =>
+        let s' := ps_remove_hc h.(hc_intern_pset) y s0 in
+        if ps_is_empty s' then None else Some s'
+    end).
+  assert (Hwf' : wf_ptree (pt_replace_hc h.(hc_intern_pmap) f x rels))
+    by (apply wf_pt_replace_hc; assumption).
+  assert (Hfind : forall w,
+    pt_find w (pt_replace_hc h.(hc_intern_pmap) f x rels) =
+    if Z.eqb w x then f (pt_find x rels) else pt_find w rels).
+  { intro w. unfold rel_add_edge_hc. rewrite pt_find_replace_hc by assumption. reflexivity. }
+  repeat split; [exact Hwf' | |].
+  - intros v s Hf. rewrite Hfind in Hf.
+    destruct (Z.eqb v x).
+    + unfold f in Hf. destruct (pt_find x rels) as [s0|] eqn:Ex; [| discriminate].
+      pose proof (wf_pt_remove_hc _ y s0 Hips (Hs x s0 Ex)) as Hwfs'.
+      destruct (ps_is_empty (ps_remove_hc h.(hc_intern_pset) y s0)); [discriminate |].
+      inversion Hf; subst. exact Hwfs'.
+    + exact (Hs v s Hf).
+  - intros w z. rewrite Hfind. destruct (Z.eqb w x) eqn:Ew; simpl.
+    + apply Z.eqb_eq in Ew. subst w.
+      unfold f. destruct (pt_find x rels) as [s0|] eqn:Ex; [| destruct (Z.eqb z y); reflexivity].
+      pose proof (wf_pt_remove_hc _ y s0 Hips (Hs x s0 Ex)) as Hwfs'.
+      pose proof (fun z0 => pt_find_remove_hc _ y s0 z0 Hips (Hs x s0 Ex)) as Hrm.
+      destruct (ps_is_empty (ps_remove_hc h.(hc_intern_pset) y s0)) eqn:Eemp.
+      * unfold ps_is_empty in Eemp. rewrite pt_is_empty_iff in Eemp by exact Hwfs'.
+        destruct (Z.eqb z y) eqn:Ez; [reflexivity |].
+        unfold ps_mem, pt_mem.
+        specialize (Hrm z). rewrite Eemp in Hrm. rewrite Ez in Hrm.
+        rewrite <- Hrm. reflexivity.
+      * unfold ps_mem, ps_remove_hc, pt_mem. rewrite Hrm.
+        destruct (Z.eqb z y); reflexivity.
     + reflexivity.
-    + apply pair_eqb_eq in He. subst. rewrite (proj2 (pair_compare_eq p p) eq_refl) in Hc. discriminate.
+Qed.
+
+Lemma oct_insert_hc_spec : forall h p d m,
+  wf_oct_hc_hooks h ->
+  wf_ptree m ->
+  (forall x r, pt_find x m = Some r -> wf_ptree r /\ r <> Empty) ->
+  wf_ptree (oct_insert_hc h p d m) /\
+  (forall x r, pt_find x (oct_insert_hc h p d m) = Some r -> wf_ptree r /\ r <> Empty) /\
+  (forall q,
+    (match pt_find q.(vp_fst) (oct_insert_hc h p d m) with
+     | None => None | Some r => pt_find q.(vp_snd) r end) =
+    if pair_eqb q p then Some d
+    else match pt_find q.(vp_fst) m with None => None | Some r => pt_find q.(vp_snd) r end).
+Proof.
+  intros h [x y] d m Hh Hwf Hrows.
+  destruct Hh as (Hir & _ & _ & Hio & _).
+  unfold oct_insert_hc; simpl.
+  set (f := fun opt : option oct_row =>
+    Some (pt_add_hc h.(hc_intern_row) y d (match opt with None => pt_empty | Some r0 => r0 end))).
+  assert (Hwf' : wf_ptree (pt_replace_hc h.(hc_intern_oct) f x m))
+    by (apply wf_pt_replace_hc; assumption).
+  assert (Hfind : forall w,
+    pt_find w (pt_replace_hc h.(hc_intern_oct) f x m) =
+    if Z.eqb w x then f (pt_find x m) else pt_find w m).
+  { intro w. rewrite pt_find_replace_hc by assumption. reflexivity. }
+  split; [exact Hwf' | split].
+  - intros x0 r0 Hf. rewrite Hfind in Hf.
+    destruct (Z.eqb x0 x).
+    + unfold f in Hf. inversion Hf; subst.
+      destruct (pt_find x m) as [r_old|] eqn:Ex.
+      * destruct (Hrows x r_old Ex) as [Hwfr _].
+        split; [apply wf_pt_add_hc; assumption |].
+        intro Hemp. pose proof (pt_find_add_hc _ y d r_old y Hir Hwfr) as Hfr'.
+        rewrite Hemp, Z.eqb_refl in Hfr'. discriminate.
+      * split; [apply wf_pt_add_hc; [exact Hir | constructor] |].
+        intro Hemp. pose proof (pt_find_add_hc _ y d pt_empty y Hir wf_empty) as Hfr'.
+        rewrite Hemp, Z.eqb_refl in Hfr'. discriminate.
+    + exact (Hrows x0 r0 Hf).
+  - intros [qx qy]. unfold pair_eqb; simpl. rewrite Hfind.
+    destruct (Z.eqb qx x) eqn:Ex; simpl.
+    + apply Z.eqb_eq in Ex. subst qx. unfold f.
+      destruct (pt_find x m) as [r_old|] eqn:Em.
+      * destruct (Hrows x r_old Em) as [Hwfr _].
+        exact (pt_find_add_hc _ y d r_old qy Hir Hwfr).
+      * exact (pt_find_add_hc _ y d pt_empty qy Hir wf_empty).
     + reflexivity.
-  - destruct (pair_compare p e.(oe_pair)) eqn:Hpe; simpl.
-    + apply pair_compare_eq in Hpe. subst p.
-      destruct (pair_compare q e.(oe_pair)) eqn:Hqe; destruct (pair_eqb q e.(oe_pair)) eqn:Heq;
-        try reflexivity.
-      * apply pair_compare_eq in Hqe. apply (proj2 (pair_eqb_eq _ _)) in Hqe. congruence.
-      * apply pair_eqb_eq in Heq. subst. rewrite (proj2 (pair_compare_eq _ _) eq_refl) in Hqe. discriminate.
-      * apply pair_eqb_eq in Heq. subst. rewrite (proj2 (pair_compare_eq _ _) eq_refl) in Hqe. discriminate.
-    + apply pair_compare_lt in Hpe.
-      destruct (pair_compare q p) eqn:Hqp; destruct (pair_eqb q p) eqn:Heq.
-      * reflexivity.
-      * apply pair_compare_eq in Hqp. apply (proj2 (pair_eqb_eq _ _)) in Hqp. congruence.
-      * apply pair_eqb_eq in Heq. subst. rewrite (proj2 (pair_compare_eq _ _) eq_refl) in Hqp. discriminate.
-      * apply pair_compare_lt in Hqp.
-        rewrite (proj2 (pair_compare_lt q e.(oe_pair)) (pair_lt_trans _ _ _ Hqp Hpe)). reflexivity.
-      * apply pair_eqb_eq in Heq. subst. rewrite (proj2 (pair_compare_eq _ _) eq_refl) in Hqp. discriminate.
-      * reflexivity.
-    + apply pair_compare_gt in Hpe.
-      destruct (pair_compare q e.(oe_pair)) eqn:Hqe; destruct (pair_eqb q p) eqn:Heq.
-      * apply pair_compare_eq in Hqe. apply pair_eqb_eq in Heq. subst. exfalso. exact (pair_lt_irrefl _ Hpe).
-      * reflexivity.
-      * apply pair_compare_lt in Hqe. apply pair_eqb_eq in Heq. subst. exfalso. exact (pair_lt_asym _ _ Hpe Hqe).
-      * reflexivity.
-      * rewrite IH by (eapply oct_entries_sorted_tail; exact Hs). rewrite Heq. reflexivity.
-      * rewrite IH by (eapply oct_entries_sorted_tail; exact Hs). rewrite Heq. reflexivity.
 Qed.
 
-Lemma oct_filter_sorted : forall f l,
-  oct_entries_sorted l -> oct_entries_sorted (filter f l).
+Lemma oct_remove_entry_hc_spec : forall h x y m,
+  wf_oct_hc_hooks h ->
+  wf_ptree m ->
+  (forall a r, pt_find a m = Some r -> wf_ptree r /\ r <> Empty) ->
+  wf_ptree (oct_remove_entry_hc h x y m) /\
+  (forall a r, pt_find a (oct_remove_entry_hc h x y m) = Some r -> wf_ptree r /\ r <> Empty) /\
+  (forall q,
+    (match pt_find q.(vp_fst) (oct_remove_entry_hc h x y m) with
+     | None => None | Some r => pt_find q.(vp_snd) r end) =
+    if Z.eqb q.(vp_fst) x && Z.eqb q.(vp_snd) y then None
+    else match pt_find q.(vp_fst) m with None => None | Some r => pt_find q.(vp_snd) r end).
 Proof.
-  intros f l. induction l as [| e es IH]; intros Hs; simpl; [exact I |].
-  assert (Htail : oct_entries_sorted es) by (eapply oct_entries_sorted_tail; exact Hs).
-  specialize (IH Htail).
-  destruct (f e); [| exact IH].
-  destruct (filter f es) as [| e2 es'] eqn:Hf; simpl; [exact I |].
-  split; [| exact IH].
-  assert (Hin : In e2 (filter f es)) by (rewrite Hf; left; reflexivity).
-  apply filter_In in Hin. destruct Hin as [Hin _].
-  exact (oct_entries_sorted_lt_all e es Hs e2 Hin).
+  intros h x y m Hh Hwf Hrows.
+  destruct Hh as (Hir & _ & _ & Hio & _).
+  unfold oct_remove_entry_hc.
+  set (f := fun opt : option oct_row =>
+    match opt with
+    | None => None
+    | Some r0 =>
+        let r' := pt_remove_hc h.(hc_intern_row) y r0 in
+        if pt_is_empty r' then None else Some r'
+    end).
+  assert (Hwf' : wf_ptree (pt_replace_hc h.(hc_intern_oct) f x m))
+    by (apply wf_pt_replace_hc; assumption).
+  assert (Hfind : forall w,
+    pt_find w (pt_replace_hc h.(hc_intern_oct) f x m) =
+    if Z.eqb w x then f (pt_find x m) else pt_find w m).
+  { intro w. rewrite pt_find_replace_hc by assumption. reflexivity. }
+  split; [exact Hwf' | split].
+  - intros a r Hf. rewrite Hfind in Hf.
+    destruct (Z.eqb a x).
+    + unfold f in Hf. destruct (pt_find x m) as [r0|] eqn:Ex; [| discriminate].
+      destruct (Hrows x r0 Ex) as [Hwfr _].
+      pose proof (wf_pt_remove_hc _ y r0 Hir Hwfr) as Hwfr'.
+      destruct (pt_is_empty (pt_remove_hc h.(hc_intern_row) y r0)) eqn:Eemp; [discriminate |].
+      inversion Hf; subst. split; [exact Hwfr' |].
+      intro He. rewrite He in Eemp. discriminate.
+    + exact (Hrows a r Hf).
+  - intros [qx qy]; simpl. rewrite Hfind.
+    destruct (Z.eqb qx x) eqn:Ex; simpl; [| reflexivity].
+    apply Z.eqb_eq in Ex. subst qx. unfold f.
+    destruct (pt_find x m) as [r0|] eqn:Em; [| destruct (Z.eqb qy y); reflexivity].
+    destruct (Hrows x r0 Em) as [Hwfr _].
+    pose proof (wf_pt_remove_hc _ y r0 Hir Hwfr) as Hwfr'.
+    pose proof (fun q => pt_find_remove_hc _ y r0 q Hir Hwfr) as Hrm.
+    destruct (pt_is_empty (pt_remove_hc h.(hc_intern_row) y r0)) eqn:Eemp.
+    + rewrite pt_is_empty_iff in Eemp by exact Hwfr'.
+      destruct (Z.eqb qy y) eqn:Ey; [reflexivity |].
+      specialize (Hrm qy). rewrite Eemp, Ey in Hrm. exact Hrm.
+    + rewrite Hrm. destruct (Z.eqb qy y); reflexivity.
 Qed.
 
-(** Sorted [itv_entry] operations. *)
-
-Fixpoint itv_insert (v : var_id) (ov : oct_val) (l : list itv_entry) : list itv_entry :=
-  match l with
-  | [] => [mk_itv_entry v ov]
-  | e :: es =>
-      match Z.compare v e.(ie_var) with
-      | Datatypes.Lt => mk_itv_entry v ov :: e :: es
-      | Datatypes.Eq => mk_itv_entry v ov :: es
-      | Datatypes.Gt => e :: itv_insert v ov es
-      end
-  end.
-
-Fixpoint itv_remove (v : var_id) (l : list itv_entry) : list itv_entry :=
-  match l with
-  | [] => []
-  | e :: es =>
-      match Z.compare v e.(ie_var) with
-      | Datatypes.Lt => e :: es
-      | Datatypes.Eq => es
-      | Datatypes.Gt => e :: itv_remove v es
-      end
-  end.
-
-Lemma itv_entries_sorted_tail : forall e es,
-  itv_entries_sorted (e :: es) -> itv_entries_sorted es.
-Proof. intros e [| e2 es] H; simpl in *; [exact I | destruct H; exact H0]. Qed.
-
-Lemma itv_insert_sorted : forall v ov l,
-  itv_entries_sorted l -> itv_entries_sorted (itv_insert v ov l).
+Lemma rels_from_octs_hc_spec : forall h octs,
+  wf_oct_hc_hooks h ->
+  wf_ptree octs ->
+  (forall x row, pt_find x octs = Some row -> wf_ptree row) ->
+  wf_ptree (rels_from_octs_hc h octs) /\
+  (forall v s, pt_find v (rels_from_octs_hc h octs) = Some s -> wf_pset s) /\
+  (forall x row y d,
+    pt_find x octs = Some row ->
+    pt_find y row = Some d ->
+    ps_mem y (match pt_find x (rels_from_octs_hc h octs) with None => ps_empty | Some s => s end) = true /\
+    ps_mem x (match pt_find y (rels_from_octs_hc h octs) with None => ps_empty | Some s => s end) = true).
 Proof.
-  intros v ov l. induction l as [| e es IH]; intros Hs; simpl; [exact I |].
-  destruct (Z.compare_spec v e.(ie_var)) as [Heq | Hlt | Hgt].
-  - destruct es as [| e2 es']; simpl in *; [exact I |].
-    destruct Hs as [H12 Hs2]. split; [lia | exact Hs2].
-  - simpl. split; [exact Hlt | exact Hs].
-  - destruct es as [| e2 es'].
-    + simpl. split; [exact Hgt | exact I].
-    + simpl in Hs. destruct Hs as [H12 Hs2]. specialize (IH Hs2).
-      simpl in *. destruct (Z.compare_spec v e2.(ie_var)); simpl; split; try lia; exact IH.
-Qed.
-
-Lemma itv_insert_In : forall v ov l e,
-  In e (itv_insert v ov l) -> e = mk_itv_entry v ov \/ In e l.
-Proof.
-  intros v ov l. induction l as [| e0 es IH]; intros e Hin; simpl in *.
-  - destruct Hin as [<- | []]. left; reflexivity.
-  - destruct (Z.compare v e0.(ie_var)); simpl in Hin.
-    + destruct Hin as [<- | Hin']; [left; reflexivity | right; right; exact Hin'].
-    + destruct Hin as [<- | Hin']; [left; reflexivity | right; exact Hin'].
-    + destruct Hin as [<- | Hin']; [right; left; reflexivity |].
-      destruct (IH e Hin') as [Heq | Hin'']; [left; exact Heq | right; right; exact Hin''].
-Qed.
-
-Lemma itv_find_insert : forall v ov l w,
-  itv_entries_sorted l ->
-  itv_find_aux w (itv_insert v ov l) =
-  if Z.eqb w v then Some ov else itv_find_aux w l.
-Proof.
-  intros v ov l. induction l as [| e es IH]; intros w Hs; simpl.
-  - destruct (Z.compare_spec w v), (Z.eqb_spec w v); try lia; reflexivity.
-  - destruct (Z.compare_spec v e.(ie_var)) as [Hve | Hve | Hve]; simpl.
-    + destruct (Z.compare_spec w v), (Z.compare_spec w e.(ie_var)), (Z.eqb_spec w v); try lia; reflexivity.
-    + destruct (Z.compare_spec w v), (Z.compare_spec w e.(ie_var)), (Z.eqb_spec w v); try lia; reflexivity.
-    + destruct (Z.compare_spec w e.(ie_var)), (Z.eqb_spec w v); try lia; try reflexivity.
-      * rewrite IH by (eapply itv_entries_sorted_tail; exact Hs).
-        destruct (Z.eqb_spec w v); [reflexivity | lia].
-      * rewrite IH by (eapply itv_entries_sorted_tail; exact Hs).
-        destruct (Z.eqb_spec w v); [lia | reflexivity].
-Qed.
-
-Lemma itv_remove_sorted : forall v l,
-  itv_entries_sorted l -> itv_entries_sorted (itv_remove v l).
-Proof.
-  intros v l. induction l as [| e es IH]; intros Hs; simpl; [exact I |].
-  destruct (Z.compare_spec v e.(ie_var)) as [Heq | Hlt | Hgt].
-  - eapply itv_entries_sorted_tail; exact Hs.
-  - exact Hs.
-  - assert (Htail : itv_entries_sorted es) by (eapply itv_entries_sorted_tail; exact Hs).
-    specialize (IH Htail).
-    destruct (itv_remove v es) as [| e2 es'] eqn:Hr; simpl; [exact I |].
-    split; [| exact IH].
-    assert (Hin : In e2 es).
-    { clear - Hr. revert e2 es' Hr. induction es as [| a l' IHl]; intros e2 es' Hr; simpl in *; [discriminate |].
-      destruct (Z.compare v a.(ie_var)).
-      - subst. right; left; reflexivity.
-      - inversion Hr; subst. left; reflexivity.
-      - inversion Hr; subst. left; reflexivity. }
-    exact (itv_entries_sorted_lt_all e es Hs e2 Hin).
-Qed.
-
-Lemma itv_remove_In : forall v l e,
-  In e (itv_remove v l) -> In e l.
-Proof.
-  intros v l. induction l as [| e0 es IH]; intros e Hin; simpl in *; [contradiction |].
-  destruct (Z.compare v e0.(ie_var)).
-  - right; exact Hin.
-  - exact Hin.
-  - destruct Hin as [<- | Hin']; [left; reflexivity | right; apply IH; exact Hin'].
-Qed.
-
-Lemma itv_find_remove : forall v l w,
-  itv_entries_sorted l ->
-  itv_find_aux w (itv_remove v l) =
-  if Z.eqb w v then None else itv_find_aux w l.
-Proof.
-  intros v l. induction l as [| e es IH]; intros w Hs; simpl.
-  - destruct (Z.eqb w v); reflexivity.
-  - destruct (Z.compare_spec v e.(ie_var)) as [Hve | Hve | Hve]; simpl.
-    + destruct (Z.compare_spec w e.(ie_var)), (Z.eqb_spec w v); try lia.
-      * destruct es as [| e2 es']; [reflexivity |].
-        simpl in Hs. destruct Hs as [H12 _]. simpl.
-        destruct (Z.compare_spec w e2.(ie_var)); try lia; reflexivity.
-      * destruct es as [| e2 es']; [reflexivity |].
-        simpl in Hs. destruct Hs as [H12 _]. simpl.
-        destruct (Z.compare_spec w e2.(ie_var)); try lia; reflexivity.
-      * reflexivity.
-    + destruct (Z.compare_spec w e.(ie_var)), (Z.eqb_spec w v); try lia; reflexivity.
-    + destruct (Z.compare_spec w e.(ie_var)), (Z.eqb_spec w v); try lia; try reflexivity.
-      * rewrite IH by (eapply itv_entries_sorted_tail; exact Hs).
-        destruct (Z.eqb_spec w v); [reflexivity | lia].
-      * rewrite IH by (eapply itv_entries_sorted_tail; exact Hs).
-        destruct (Z.eqb_spec w v); [lia | reflexivity].
-Qed.
-
-Lemma itv_filter_sorted : forall f l,
-  itv_entries_sorted l -> itv_entries_sorted (filter f l).
-Proof.
-  intros f l. induction l as [| e es IH]; intros Hs; simpl; [exact I |].
-  assert (Htail : itv_entries_sorted es) by (eapply itv_entries_sorted_tail; exact Hs).
-  specialize (IH Htail).
-  destruct (f e); [| exact IH].
-  destruct (filter f es) as [| e2 es'] eqn:Hf; simpl; [exact I |].
-  split; [| exact IH].
-  assert (Hin : In e2 (filter f es)) by (rewrite Hf; left; reflexivity).
-  apply filter_In in Hin. destruct Hin as [Hin _].
-  exact (itv_entries_sorted_lt_all e es Hs e2 Hin).
-Qed.
-
-(** Sorted [dep_entry] operations. *)
-
-Fixpoint dep_insert (v : var_id) (zs : list zone_id) (l : list dep_entry) : list dep_entry :=
-  match l with
-  | [] => [mk_dep_entry v zs]
-  | e :: es =>
-      match Z.compare v e.(de_var) with
-      | Datatypes.Lt => mk_dep_entry v zs :: e :: es
-      | Datatypes.Eq => mk_dep_entry v zs :: es
-      | Datatypes.Gt => e :: dep_insert v zs es
-      end
-  end.
-
-Fixpoint dep_remove (v : var_id) (l : list dep_entry) : list dep_entry :=
-  match l with
-  | [] => []
-  | e :: es =>
-      match Z.compare v e.(de_var) with
-      | Datatypes.Lt => e :: es
-      | Datatypes.Eq => es
-      | Datatypes.Gt => e :: dep_remove v es
-      end
-  end.
-
-Fixpoint dep_union_aux (l1 l2 : list dep_entry) : list dep_entry :=
-  match l1 with
-  | [] => l2
-  | e :: es =>
-      let rest := dep_union_aux es l2 in
-      dep_insert e.(de_var) (z_union e.(de_zones) (dep_find_aux e.(de_var) rest)) rest
-  end.
-
-Lemma dep_entries_sorted_tail : forall e es,
-  dep_entries_sorted (e :: es) -> dep_entries_sorted es.
-Proof. intros e [| e2 es] H; simpl in *; [exact I | destruct H; exact H0]. Qed.
-
-Lemma dep_entries_sorted_lt_all : forall e es,
-  dep_entries_sorted (e :: es) ->
-  forall e', In e' es -> e.(de_var) < e'.(de_var).
-Proof.
-  intros e es. revert e. induction es as [| e1 es' IH]; intros e Hs e' Hin; [contradiction |].
-  simpl in Hs. destruct Hs as [Hlt Hs1].
-  destruct Hin as [<- | Hin']; [exact Hlt |].
-  pose proof (IH e1 Hs1 e' Hin'). lia.
-Qed.
-
-Lemma dep_insert_sorted : forall v zs l,
-  dep_entries_sorted l -> dep_entries_sorted (dep_insert v zs l).
-Proof.
-  intros v zs l. induction l as [| e es IH]; intros Hs; simpl; [exact I |].
-  destruct (Z.compare_spec v e.(de_var)) as [Heq | Hlt | Hgt].
-  - destruct es as [| e2 es']; simpl in *; [exact I |].
-    destruct Hs as [H12 Hs2]. split; [lia | exact Hs2].
-  - simpl. split; [exact Hlt | exact Hs].
-  - destruct es as [| e2 es'].
-    + simpl. split; [exact Hgt | exact I].
-    + simpl in Hs. destruct Hs as [H12 Hs2]. specialize (IH Hs2).
-      simpl in *. destruct (Z.compare_spec v e2.(de_var)); simpl; split; try lia; exact IH.
-Qed.
-
-Lemma dep_insert_zones_sorted : forall v zs l,
-  z_sorted zs ->
-  Forall (fun e => z_sorted e.(de_zones)) l ->
-  Forall (fun e => z_sorted e.(de_zones)) (dep_insert v zs l).
-Proof.
-  intros v zs l Hzs. induction l as [| e es IH]; intros Hf; simpl.
-  - constructor; [exact Hzs | constructor].
-  - inversion Hf as [| ? ? He Hes]; subst.
-    destruct (Z.compare v e.(de_var)).
-    + constructor; [exact Hzs | exact Hes].
-    + constructor; [exact Hzs | exact Hf].
-    + constructor; [exact He | apply IH; exact Hes].
-Qed.
-
-Lemma dep_remove_sorted : forall v l,
-  dep_entries_sorted l -> dep_entries_sorted (dep_remove v l).
-Proof.
-  intros v l. induction l as [| e es IH]; intros Hs; simpl; [exact I |].
-  destruct (Z.compare_spec v e.(de_var)) as [Heq | Hlt | Hgt].
-  - eapply dep_entries_sorted_tail; exact Hs.
-  - exact Hs.
-  - assert (Htail : dep_entries_sorted es) by (eapply dep_entries_sorted_tail; exact Hs).
-    specialize (IH Htail).
-    destruct (dep_remove v es) as [| e2 es'] eqn:Hr; simpl; [exact I |].
-    split; [| exact IH].
-    assert (Hin : In e2 es).
-    { clear - Hr. revert e2 es' Hr. induction es as [| a l' IHl]; intros e2 es' Hr; simpl in *; [discriminate |].
-      destruct (Z.compare v a.(de_var)).
-      - subst. right; left; reflexivity.
-      - inversion Hr; subst. left; reflexivity.
-      - inversion Hr; subst. left; reflexivity. }
-    exact (dep_entries_sorted_lt_all e es Hs e2 Hin).
-Qed.
-
-Lemma dep_remove_zones_sorted : forall v l,
-  Forall (fun e => z_sorted e.(de_zones)) l ->
-  Forall (fun e => z_sorted e.(de_zones)) (dep_remove v l).
-Proof.
-  intros v l. induction l as [| e es IH]; intros Hf; simpl; [constructor |].
-  inversion Hf as [| ? ? He Hes]; subst.
-  destruct (Z.compare v e.(de_var)); [exact Hes | exact Hf | constructor; [exact He | apply IH; exact Hes]].
-Qed.
-
-Lemma dep_filter_sorted : forall f l,
-  dep_entries_sorted l -> dep_entries_sorted (filter f l).
-Proof.
-  intros f l. induction l as [| e es IH]; intros Hs; simpl; [exact I |].
-  assert (Htail : dep_entries_sorted es) by (eapply dep_entries_sorted_tail; exact Hs).
-  specialize (IH Htail).
-  destruct (f e); [| exact IH].
-  destruct (filter f es) as [| e2 es'] eqn:Hf; simpl; [exact I |].
-  split; [| exact IH].
-  assert (Hin : In e2 (filter f es)) by (rewrite Hf; left; reflexivity).
-  apply filter_In in Hin. destruct Hin as [Hin _].
-  exact (dep_entries_sorted_lt_all e es Hs e2 Hin).
-Qed.
-
-Lemma dep_find_z_sorted : forall v l,
-  Forall (fun e => z_sorted e.(de_zones)) l ->
-  z_sorted (dep_find_aux v l).
-Proof.
-  intros v l. induction l as [| e es IH]; intros Hf; simpl; [exact I |].
-  inversion Hf as [| ? ? He Hes]; subst.
-  destruct (Z.compare v e.(de_var)); [exact He | exact I | apply IH; exact Hes].
-Qed.
-
-Lemma dep_union_wf : forall l1 l2,
-  dep_entries_sorted l2 ->
-  Forall (fun e => z_sorted e.(de_zones)) l2 ->
-  dep_entries_sorted (dep_union_aux l1 l2) /\
-  Forall (fun e => z_sorted e.(de_zones)) (dep_union_aux l1 l2).
-Proof.
-  induction l1 as [| e es IH]; intros l2 Hs2 Hf2; simpl; [split; assumption |].
-  destruct (IH l2 Hs2 Hf2) as [Hsr Hfr].
-  split.
-  - apply dep_insert_sorted; exact Hsr.
-  - apply dep_insert_zones_sorted; [apply z_union_sorted; apply dep_find_z_sorted; exact Hfr | exact Hfr].
+  intros h octs Hh Hwo Hwr.
+  unfold rels_from_octs_hc.
+  rewrite pt_fold_to_list.
+  assert (Hinner : forall x (l : list (var_id * diamond)) acc,
+    wf_ptree acc ->
+    (forall v s, pt_find v acc = Some s -> wf_pset s) ->
+    let res := fold_left (fun a kv => rel_add_edge_hc h (fst kv) x (rel_add_edge_hc h x (fst kv) a)) l acc in
+    wf_ptree res /\
+    (forall v s, pt_find v res = Some s -> wf_pset s) /\
+    (forall w z,
+      ps_mem z (match pt_find w acc with None => ps_empty | Some s => s end) = true ->
+      ps_mem z (match pt_find w res with None => ps_empty | Some s => s end) = true) /\
+    (forall y d, In (y, d) l ->
+      ps_mem y (match pt_find x res with None => ps_empty | Some s => s end) = true /\
+      ps_mem x (match pt_find y res with None => ps_empty | Some s => s end) = true)).
+  { intros x l. induction l as [| [y0 d0] tl IH]; intros acc Hwfa Hsa; simpl.
+    - repeat split; try assumption; intros; try assumption; contradiction.
+    - pose proof (rel_add_edge_hc_spec h x y0 acc Hh Hwfa Hsa) as [Hwf1 [Hs1 Hm1]].
+      pose proof (rel_add_edge_hc_spec h y0 x _ Hh Hwf1 Hs1) as [Hwf2 [Hs2 Hm2]].
+      destruct (IH _ Hwf2 Hs2) as [Hwfr [Hsr [Hmono Hmem]]].
+      split; [exact Hwfr | split; [exact Hsr | split]].
+      + intros w z Hm. apply Hmono. rewrite Hm2.
+        assert (H1 : ps_mem z (match pt_find w (rel_add_edge_hc h x y0 acc) with None => ps_empty | Some s => s end) = true).
+        { rewrite Hm1. destruct (Z.eqb w x); [rewrite Hm, orb_true_r; reflexivity | exact Hm]. }
+        destruct (Z.eqb w y0); [rewrite H1, orb_true_r; reflexivity | exact H1].
+      + intros y d [Heq | Hin].
+        * inversion Heq; subst y0 d0. split; apply Hmono.
+          -- rewrite Hm2.
+             assert (H1 : ps_mem y (match pt_find x (rel_add_edge_hc h x y acc) with None => ps_empty | Some s => s end) = true).
+             { rewrite Hm1, !Z.eqb_refl. reflexivity. }
+             destruct (Z.eqb x y); [rewrite H1, orb_true_r; reflexivity | exact H1].
+          -- rewrite Hm2, !Z.eqb_refl. reflexivity.
+        * exact (Hmem y d Hin). }
+  assert (Houter : forall (l : list (var_id * oct_row)) acc,
+    wf_ptree acc ->
+    (forall v s, pt_find v acc = Some s -> wf_pset s) ->
+    let res := fold_left (fun a xr =>
+      pt_fold (fun y _ a' => rel_add_edge_hc h y (fst xr) (rel_add_edge_hc h (fst xr) y a')) (snd xr) a) l acc in
+    wf_ptree res /\
+    (forall v s, pt_find v res = Some s -> wf_pset s) /\
+    (forall w z,
+      ps_mem z (match pt_find w acc with None => ps_empty | Some s => s end) = true ->
+      ps_mem z (match pt_find w res with None => ps_empty | Some s => s end) = true) /\
+    (forall x row y d, In (x, row) l -> In (y, d) (pt_to_list row) ->
+      ps_mem y (match pt_find x res with None => ps_empty | Some s => s end) = true /\
+      ps_mem x (match pt_find y res with None => ps_empty | Some s => s end) = true)).
+  { induction l as [| [x0 r0] tl IH]; intros acc Hwfa Hsa; simpl.
+    - repeat split; try assumption; intros; try assumption; contradiction.
+    - rewrite pt_fold_to_list.
+      destruct (Hinner x0 (pt_to_list r0) acc Hwfa Hsa) as [Hwf1 [Hs1 [Hm1 Hmem1]]].
+      destruct (IH _ Hwf1 Hs1) as [Hwfr [Hsr [Hm2 Hmem2]]].
+      split; [exact Hwfr | split; [exact Hsr | split]].
+      + intros w z Hm. apply Hm2, Hm1, Hm.
+      + intros x row y d [Heq | Hin] Hiny.
+        * inversion Heq; subst x0 r0.
+          destruct (Hmem1 y d Hiny) as [Ha Hb].
+          split; apply Hm2; assumption.
+        * exact (Hmem2 x row y d Hin Hiny). }
+  destruct (Houter (pt_to_list octs) pt_empty wf_empty (fun v s H => ltac:(discriminate)))
+    as [Hwfr [Hsr [_ Hmem]]].
+  split; [exact Hwfr | split; [exact Hsr |]].
+  intros x row y d Hx Hy.
+  apply Hmem with (row := row) (d := d).
+  - rewrite pt_to_list_In_iff by exact Hwo. exact Hx.
+  - rewrite pt_to_list_In_iff by (exact (Hwr x row Hx)). exact Hy.
 Qed.
 
 (** ========================================================================= *)
-(** State operations                                                          *)
+(** Section 3: State operations (parametric [*_hc] + default pure wrappers)   *)
 (** ========================================================================= *)
 
 Definition oct_top : oct_state :=
-  mk_oct_state [] [] [] [].
+  mk_oct_state pt_empty pt_empty pt_empty pt_empty.
 
 Definition oct_is_top (st : oct_state) : bool :=
-  match st.(os_octs), st.(os_itvs) with
-  | [], [] => true
-  | _, _ => false
-  end.
+  pt_is_empty st.(os_octs) && pt_is_empty st.(os_itvs).
 
-Definition oct_set_interval (v : var_id) (ov : oct_val) (st : oct_state) : oct_state :=
+Definition oct_set_interval_hc (h : oct_hc_hooks) (v : var_id) (ov : oct_val) (st : oct_state)
+  : oct_state :=
   let itvs' :=
-    if ov_is_top ov then itv_remove v st.(os_itvs)
-    else itv_insert v ov st.(os_itvs)
+    if ov_is_top ov then pt_remove_hc h.(hc_intern_itv) v st.(os_itvs)
+    else pt_add_hc h.(hc_intern_itv) v ov st.(os_itvs)
   in
   mk_oct_state st.(os_octs) itvs' st.(os_rels) st.(os_deps).
 
-Definition oct_narrow_interval (v : var_id) (ov : oct_val) (st : oct_state) : oct_result oct_state :=
+Definition oct_set_interval (v : var_id) (ov : oct_val) (st : oct_state) : oct_state :=
+  oct_set_interval_hc oct_hc_default v ov st.
+
+Definition oct_narrow_interval_hc (h : oct_hc_hooks) (v : var_id) (ov : oct_val) (st : oct_state)
+  : oct_result oct_state :=
   match itv_find v st with
-  | None => OVal (oct_set_interval v ov st)
+  | None => OVal (oct_set_interval_hc h v ov st)
   | Some ov0 =>
-      match ov_narrow ov0 ov with
-      | OBot => OBot
-      | OVal ov' => OVal (oct_set_interval v ov' st)
-      end
+      if h.(hc_val_eq_ov) ov0 ov then OVal st
+      else
+        match ov_narrow ov0 ov with
+        | OBot => OBot
+        | OVal ov' => OVal (oct_set_interval_hc h v ov' st)
+        end
   end.
 
-Definition oct_set_deps (v : var_id) (zs : list zone_id) (st : oct_state) : oct_state :=
-  mk_oct_state st.(os_octs) st.(os_itvs) st.(os_rels)
-    (dep_insert v (z_sort_dedup zs) st.(os_deps)).
+Definition oct_narrow_interval (v : var_id) (ov : oct_val) (st : oct_state)
+  : oct_result oct_state :=
+  oct_narrow_interval_hc oct_hc_default v ov st.
 
-Definition oct_add_diamond_nosat (p : var_pair) (d : diamond) (st : oct_state) : oct_result oct_state :=
+Definition oct_set_deps_hc (h : oct_hc_hooks) (v : var_id) (zs : list zone_id) (st : oct_state)
+  : oct_state :=
+  let s := ps_of_list_hc h.(hc_intern_pset) zs in
+  let deps' :=
+    if ps_is_empty s then pt_remove_hc h.(hc_intern_pmap) v st.(os_deps)
+    else pt_add_hc h.(hc_intern_pmap) v s st.(os_deps)
+  in
+  mk_oct_state st.(os_octs) st.(os_itvs) st.(os_rels) deps'.
+
+Definition oct_set_deps (v : var_id) (zs : list zone_id) (st : oct_state) : oct_state :=
+  oct_set_deps_hc oct_hc_default v zs st.
+
+Definition oct_add_diamond_nosat_hc (h : oct_hc_hooks) (p : var_pair) (d : diamond)
+  (st : oct_state) : oct_result oct_state :=
   if diamond_is_top d then OVal st
   else
     match oct_find p st with
     | None =>
-        let octs' := oct_insert p d st.(os_octs) in
-        let rels1 := rel_add_edge p.(vp_fst) p.(vp_snd) st.(os_rels) in
-        let rels2 := rel_add_edge p.(vp_snd) p.(vp_fst) rels1 in
+        let octs' := oct_insert_hc h p d st.(os_octs) in
+        let rels1 := rel_add_edge_hc h p.(vp_fst) p.(vp_snd) st.(os_rels) in
+        let rels2 := rel_add_edge_hc h p.(vp_snd) p.(vp_fst) rels1 in
         OVal (mk_oct_state octs' st.(os_itvs) rels2 st.(os_deps))
     | Some d0 =>
-        match diamond_narrow d0 d with
-        | OBot => OBot
-        | OVal d' =>
-            let octs' := oct_insert p d' st.(os_octs) in
-            let rels1 := rel_add_edge p.(vp_fst) p.(vp_snd) st.(os_rels) in
-            let rels2 := rel_add_edge p.(vp_snd) p.(vp_fst) rels1 in
-            OVal (mk_oct_state octs' st.(os_itvs) rels2 st.(os_deps))
-        end
+        if h.(hc_val_eq_diam) d0 d then OVal st
+        else
+          match diamond_narrow d0 d with
+          | OBot => OBot
+          | OVal d' =>
+              let octs' := oct_insert_hc h p d' st.(os_octs) in
+              let rels1 := rel_add_edge_hc h p.(vp_fst) p.(vp_snd) st.(os_rels) in
+              let rels2 := rel_add_edge_hc h p.(vp_snd) p.(vp_fst) rels1 in
+              OVal (mk_oct_state octs' st.(os_itvs) rels2 st.(os_deps))
+          end
     end.
+
+Definition oct_add_diamond_nosat (p : var_pair) (d : diamond) (st : oct_state)
+  : oct_result oct_state :=
+  oct_add_diamond_nosat_hc oct_hc_default p d st.
 
 Fixpoint oct_related_diamonds_aux (x : var_id) (adj : list var_id) (st : oct_state)
   : list (var_id * diamond) :=
@@ -697,79 +969,79 @@ Fixpoint oct_related_diamonds_aux (x : var_id) (adj : list var_id) (st : oct_sta
 Definition oct_related_diamonds (x : var_id) (st : oct_state) : list (var_id * diamond) :=
   oct_related_diamonds_aux x (rel_find x st) st.
 
-Fixpoint oct_saturate_list (src : var_id) (d_src_mid : diamond)
+Fixpoint oct_saturate_list_hc (h : oct_hc_hooks) (src : var_id) (d_src_mid : diamond)
   (adj : list (var_id * diamond)) (st : oct_state) : oct_result oct_state :=
   match adj with
   | [] => OVal st
   | (z, d_mid_z) :: rest =>
       match make_pair src z with
-      | None => oct_saturate_list src d_src_mid rest st
+      | None => oct_saturate_list_hc h src d_src_mid rest st
       | Some (p, sw) =>
           if var_kind_eqb (diamond_kind d_src_mid) (diamond_kind d_mid_z) then
             match diamond_transitive d_src_mid d_mid_z with
             | OBot => OBot
             | OVal d_src_z =>
-                match oct_add_diamond_nosat p (diamond_swap sw d_src_z) st with
+                match oct_add_diamond_nosat_hc h p (diamond_swap sw d_src_z) st with
                 | OBot => OBot
-                | OVal st' => oct_saturate_list src d_src_mid rest st'
+                | OVal st' => oct_saturate_list_hc h src d_src_mid rest st'
                 end
             end
           else
-            oct_saturate_list src d_src_mid rest st
+            oct_saturate_list_hc h src d_src_mid rest st
       end
   end.
 
-Definition oct_add_diamond (saturate : bool) (x y : var_id) (d : diamond) (st : oct_state)
-  : oct_result oct_state :=
+Definition oct_add_diamond_hc (h : oct_hc_hooks) (saturate : bool) (x y : var_id)
+  (d : diamond) (st : oct_state) : oct_result oct_state :=
   match make_pair x y with
   | None => OVal st
   | Some (p, sw) =>
-      match oct_add_diamond_nosat p (diamond_swap sw d) st with
+      match oct_add_diamond_nosat_hc h p (diamond_swap sw d) st with
       | OBot => OBot
       | OVal st1 =>
           if saturate then
             let adj_y := oct_related_diamonds y st1 in
-            match oct_saturate_list x d adj_y st1 with
+            match oct_saturate_list_hc h x d adj_y st1 with
             | OBot => OBot
             | OVal st2 =>
                 let adj_x := oct_related_diamonds x st2 in
-                oct_saturate_list y (diamond_swap true d) adj_x st2
+                oct_saturate_list_hc h y (diamond_swap true d) adj_x st2
             end
           else OVal st1
       end
   end.
 
-Definition oct_add (saturate : bool) (x y : var_id) (op : operation) (v : oct_val) (st : oct_state)
+Definition oct_add_diamond (saturate : bool) (x y : var_id) (d : diamond) (st : oct_state)
   : oct_result oct_state :=
-  oct_add_diamond saturate x y (diamond_make op v) st.
+  oct_add_diamond_hc oct_hc_default saturate x y d st.
+
+Definition oct_add_hc (h : oct_hc_hooks) (saturate : bool) (x y : var_id)
+  (op : operation) (v : oct_val) (st : oct_state) : oct_result oct_state :=
+  oct_add_diamond_hc h saturate x y (diamond_make op v) st.
+
+Definition oct_add (saturate : bool) (x y : var_id) (op : operation) (v : oct_val)
+  (st : oct_state) : oct_result oct_state :=
+  oct_add_hc oct_hc_default saturate x y op v st.
 
 (** ========================================================================= *)
-(** Lattice operations: [oct_is_included], [oct_join], [oct_narrow],          *)
-(** and [oct_widen]                                                           *)
+(** Section 4: Lattice operations ([is_included], [join], [widen], [narrow])  *)
 (** ========================================================================= *)
 
-Fixpoint oct_octs_included (st1 : oct_state) (l2 : list oct_entry) : bool :=
-  match l2 with
-  | [] => true
-  | e :: es =>
-      match oct_find e.(oe_pair) st1 with
-      | None => false
-      | Some d1 => diamond_is_included d1 e.(oe_diamond) && oct_octs_included st1 es
-      end
-  end.
+Definition diamond_le_refl (d2 d1 : diamond) : bool :=
+  diamond_is_included d1 d2 || diamond_eqb d1 d2.
 
-Fixpoint oct_itvs_included (st1 : oct_state) (l2 : list itv_entry) : bool :=
-  match l2 with
-  | [] => true
-  | e :: es =>
-      match itv_find e.(ie_var) st1 with
-      | None => false
-      | Some ov1 => ov_is_included ov1 e.(ie_val) && oct_itvs_included st1 es
-      end
-  end.
+Definition ov_le_refl (v2 v1 : oct_val) : bool :=
+  ov_is_included v1 v2 || ov_eqb v1 v2.
+
+Definition oct_row_included_hc (h : oct_hc_hooks) (row2 row1 : oct_row) : bool :=
+  pt_is_included h.(hc_fast_eq_row) h.(hc_val_eq_diam) diamond_le_refl row2 row1.
+
+Definition oct_is_included_hc (h : oct_hc_hooks) (st1 st2 : oct_state) : bool :=
+  pt_is_included h.(hc_fast_eq_oct) h.(hc_fast_eq_row) (oct_row_included_hc h) st2.(os_octs) st1.(os_octs) &&
+  pt_is_included h.(hc_fast_eq_itv) h.(hc_val_eq_ov) ov_le_refl st2.(os_itvs) st1.(os_itvs).
 
 Definition oct_is_included (st1 st2 : oct_state) : bool :=
-  oct_octs_included st1 st2.(os_octs) && oct_itvs_included st1 st2.(os_itvs).
+  oct_is_included_hc oct_hc_default st1 st2.
 
 Definition infer_diamond_opt (p : var_pair) (st : oct_state) : option diamond :=
   match itv_find p.(vp_fst) st, itv_find p.(vp_snd) st with
@@ -780,201 +1052,187 @@ Definition infer_diamond_opt (p : var_pair) (st : oct_state) : option diamond :=
   | _, _ => None
   end.
 
-Fixpoint merge_octs_join_like (comb : diamond -> diamond -> diamond)
-  (infer_itvs : bool) (st1 st2 : oct_state)
-  (l1 : list oct_entry) : list oct_entry -> list oct_entry :=
-  fix go (l2 : list oct_entry) : list oct_entry :=
-    match l1, l2 with
-    | [], [] => []
-    | [], e2 :: es2 =>
-        if infer_itvs then
-          match infer_diamond_opt e2.(oe_pair) st1 with
-          | Some d1 =>
-              if var_kind_eqb (diamond_kind d1) (diamond_kind e2.(oe_diamond)) then
-                let d := comb d1 e2.(oe_diamond) in
-                if diamond_is_top d then go es2
-                else mk_oct_entry e2.(oe_pair) d :: go es2
-              else go es2
-          | None => go es2
-          end
-        else []
-    | e1 :: es1, [] =>
-        if infer_itvs then
-          match infer_diamond_opt e1.(oe_pair) st2 with
-          | Some d2 =>
-              if var_kind_eqb (diamond_kind e1.(oe_diamond)) (diamond_kind d2) then
-                let d := comb e1.(oe_diamond) d2 in
-                if diamond_is_top d then merge_octs_join_like comb infer_itvs st1 st2 es1 []
-                else mk_oct_entry e1.(oe_pair) d :: merge_octs_join_like comb infer_itvs st1 st2 es1 []
-              else merge_octs_join_like comb infer_itvs st1 st2 es1 []
-          | None => merge_octs_join_like comb infer_itvs st1 st2 es1 []
-          end
-        else []
-    | e1 :: es1, e2 :: es2 =>
-        match pair_compare e1.(oe_pair) e2.(oe_pair) with
-        | Datatypes.Eq =>
-            let rest := merge_octs_join_like comb infer_itvs st1 st2 es1 es2 in
-            if var_kind_eqb (diamond_kind e1.(oe_diamond)) (diamond_kind e2.(oe_diamond)) then
-              let d := comb e1.(oe_diamond) e2.(oe_diamond) in
-              if diamond_is_top d then rest
-              else mk_oct_entry e1.(oe_pair) d :: rest
-            else rest
-        | Datatypes.Lt =>
-            let rest := merge_octs_join_like comb infer_itvs st1 st2 es1 (e2 :: es2) in
-            if infer_itvs then
-              match infer_diamond_opt e1.(oe_pair) st2 with
-              | Some d2 =>
-                  if var_kind_eqb (diamond_kind e1.(oe_diamond)) (diamond_kind d2) then
-                    let d := comb e1.(oe_diamond) d2 in
-                    if diamond_is_top d then rest
-                    else mk_oct_entry e1.(oe_pair) d :: rest
-                  else rest
-              | None => rest
-              end
-            else rest
-        | Datatypes.Gt =>
-            let rest := go es2 in
-            if infer_itvs then
-              match infer_diamond_opt e2.(oe_pair) st1 with
-              | Some d1 =>
-                  if var_kind_eqb (diamond_kind d1) (diamond_kind e2.(oe_diamond)) then
-                    let d := comb d1 e2.(oe_diamond) in
-                    if diamond_is_top d then rest
-                    else mk_oct_entry e2.(oe_pair) d :: rest
-                  else rest
-              | None => rest
-              end
-            else rest
-        end
-    end.
+Definition infer_row_with_other_hc (h : oct_hc_hooks)
+    (comb : diamond -> diamond -> diamond)
+    (from_left : bool) (other : oct_state) (x : var_id) (row : oct_row) : oct_row :=
+  match itv_find x other with
+  | None => pt_empty
+  | Some vx =>
+      pt_filter_map_hc h.(hc_intern_row) (fun y d =>
+        match itv_find y other with
+        | None => None
+        | Some vy =>
+            if var_kind_eqb (ov_kind vx) (ov_kind vy) then
+              let d_inf := diamond_from_intervals vx vy in
+              if var_kind_eqb (diamond_kind d) (diamond_kind d_inf) then
+                let d' := if from_left then comb d d_inf else comb d_inf d in
+                if diamond_is_top d' then None else Some d'
+              else None
+            else None
+        end) row
+  end.
 
-Fixpoint merge_itvs_join_like (comb : oct_val -> oct_val -> oct_val)
-  (l1 : list itv_entry) : list itv_entry -> list itv_entry :=
-  fix go (l2 : list itv_entry) : list itv_entry :=
-    match l1, l2 with
-    | [], _ | _, [] => []
-    | e1 :: es1, e2 :: es2 =>
-        match Z.compare e1.(ie_var) e2.(ie_var) with
-        | Datatypes.Eq =>
-            let rest := merge_itvs_join_like comb es1 es2 in
-            if var_kind_eqb (ov_kind e1.(ie_val)) (ov_kind e2.(ie_val)) then
-              let ov := comb e1.(ie_val) e2.(ie_val) in
-              if ov_is_top ov then rest
-              else mk_itv_entry e1.(ie_var) ov :: rest
-            else rest
-        | Datatypes.Lt => merge_itvs_join_like comb es1 (e2 :: es2)
-        | Datatypes.Gt => go es2
-        end
-    end.
+Definition infer_octs_with_other_hc (h : oct_hc_hooks)
+    (comb : diamond -> diamond -> diamond)
+    (from_left : bool) (other : oct_state) (m : oct_map) : oct_map :=
+  pt_filter_map_hc h.(hc_intern_oct) (fun x row =>
+    let r := infer_row_with_other_hc h comb from_left other x row in
+    if pt_is_empty r then None else Some r) m.
+
+Definition oct_diamond_comb_opt (h : oct_hc_hooks)
+    (comb : diamond -> diamond -> diamond) (d1 d2 : diamond) : option diamond :=
+  if h.(hc_val_eq_diam) d1 d2 then Some d1
+  else if diamond_eqb d1 d2 then Some d1
+  else if var_kind_eqb (diamond_kind d1) (diamond_kind d2) then
+    let d := comb d1 d2 in
+    if diamond_is_top d then None else Some d
+  else None.
+
+Definition merge_row_join_like_hc (h : oct_hc_hooks)
+    (comb : diamond -> diamond -> diamond)
+    (infer_itvs : bool) (st1 st2 : oct_state) (x : var_id)
+    (row1 row2 : oct_row) : option oct_row :=
+  if h.(hc_fast_eq_row) row1 row2 then Some row1
+  else if pt_equal h.(hc_fast_eq_row) h.(hc_val_eq_diam) diamond_eqb row1 row2 then Some row1
+  else
+    let r :=
+      pt_generic_merge_hc h.(hc_intern_row)
+        (fun a b => if h.(hc_fast_eq_row) a b then Some a else None)
+        (fun a => if infer_itvs then infer_row_with_other_hc h comb true st2 x a else Empty)
+        (fun b => if infer_itvs then infer_row_with_other_hc h comb false st1 x b else Empty)
+        (fun _ d1 d2 => oct_diamond_comb_opt h comb d1 d2)
+        row1 row2
+    in
+    if pt_is_empty r then None else Some r.
+
+Definition merge_octs_join_like_hc (h : oct_hc_hooks)
+    (comb : diamond -> diamond -> diamond)
+    (infer_itvs : bool) (st1 st2 : oct_state) : oct_map :=
+  pt_generic_merge_hc h.(hc_intern_oct)
+    (fun a b => if h.(hc_fast_eq_oct) a b then Some a else None)
+    (fun a => if infer_itvs then infer_octs_with_other_hc h comb true st2 a else Empty)
+    (fun b => if infer_itvs then infer_octs_with_other_hc h comb false st1 b else Empty)
+    (fun x row1 row2 => merge_row_join_like_hc h comb infer_itvs st1 st2 x row1 row2)
+    st1.(os_octs) st2.(os_octs).
+
+Definition oct_ov_comb_opt (h : oct_hc_hooks)
+    (comb : oct_val -> oct_val -> oct_val) (v1 v2 : oct_val) : option oct_val :=
+  if h.(hc_val_eq_ov) v1 v2 then Some v1
+  else if ov_eqb v1 v2 then Some v1
+  else if var_kind_eqb (ov_kind v1) (ov_kind v2) then
+    let ov := comb v1 v2 in
+    if ov_is_top ov then None else Some ov
+  else None.
+
+Definition merge_itvs_join_like_hc (h : oct_hc_hooks)
+    (comb : oct_val -> oct_val -> oct_val) (m1 m2 : itv_map) : itv_map :=
+  pt_inter_hc h.(hc_intern_itv) h.(hc_fast_eq_itv) h.(hc_val_eq_ov)
+    (fun _ v1 v2 => oct_ov_comb_opt h comb v1 v2) m1 m2.
+
+Definition dep_union_hc (h : oct_hc_hooks) (d1 d2 : dep_map) : dep_map :=
+  pt_widen_hc h.(hc_intern_pmap) h.(hc_fast_eq_pmap) (fun _ _ => false)
+    (fun _ s1 s2 =>
+       if h.(hc_fast_eq_pset) s1 s2 then s1
+       else ps_union_hc h.(hc_intern_pset) h.(hc_fast_eq_pset) s1 s2)
+    d1 d2.
+
+Definition oct_join_hc (h : oct_hc_hooks) (infer_itvs : bool) (st1 st2 : oct_state) : oct_state :=
+  let octs := merge_octs_join_like_hc h diamond_join infer_itvs st1 st2 in
+  let itvs := merge_itvs_join_like_hc h ov_join st1.(os_itvs) st2.(os_itvs) in
+  let rels :=
+    if h.(hc_fast_eq_oct) octs st1.(os_octs) then st1.(os_rels)
+    else if h.(hc_fast_eq_oct) octs st2.(os_octs) then st2.(os_rels)
+    else rels_from_octs_hc h octs in
+  let deps := dep_union_hc h st1.(os_deps) st2.(os_deps) in
+  mk_oct_state octs itvs rels deps.
 
 Definition oct_join (infer_itvs : bool) (st1 st2 : oct_state) : oct_state :=
-  let octs := merge_octs_join_like diamond_join infer_itvs st1 st2 st1.(os_octs) st2.(os_octs) in
-  let itvs := merge_itvs_join_like ov_join st1.(os_itvs) st2.(os_itvs) in
-  let rels := rels_from_octs octs in
-  let deps := dep_union_aux st1.(os_deps) st2.(os_deps) in
+  oct_join_hc oct_hc_default infer_itvs st1 st2.
+
+Definition oct_widen_hc (h : oct_hc_hooks) (infer_itvs : bool) (hints : list Z)
+  (st1 st2 : oct_state) : oct_state :=
+  let octs := merge_octs_join_like_hc h (diamond_widen hints) infer_itvs st1 st2 in
+  let itvs := merge_itvs_join_like_hc h (ov_widen hints) st1.(os_itvs) st2.(os_itvs) in
+  let rels :=
+    if h.(hc_fast_eq_oct) octs st1.(os_octs) then st1.(os_rels)
+    else if h.(hc_fast_eq_oct) octs st2.(os_octs) then st2.(os_rels)
+    else rels_from_octs_hc h octs in
+  let deps := dep_union_hc h st1.(os_deps) st2.(os_deps) in
   mk_oct_state octs itvs rels deps.
 
 Definition oct_widen (infer_itvs : bool) (hints : list Z) (st1 st2 : oct_state) : oct_state :=
-  let octs := merge_octs_join_like (diamond_widen hints) infer_itvs st1 st2 st1.(os_octs) st2.(os_octs) in
-  let itvs := merge_itvs_join_like (ov_widen hints) st1.(os_itvs) st2.(os_itvs) in
-  let rels := rels_from_octs octs in
-  let deps := dep_union_aux st1.(os_deps) st2.(os_deps) in
-  mk_oct_state octs itvs rels deps.
+  oct_widen_hc oct_hc_default infer_itvs hints st1 st2.
 
-Fixpoint merge_octs_narrow (l1 : list oct_entry) : list oct_entry -> oct_result (list oct_entry) :=
-  fix go (l2 : list oct_entry) : oct_result (list oct_entry) :=
-    match l1, l2 with
-    | [], l => OVal l
-    | l, [] => OVal l
-    | e1 :: es1, e2 :: es2 =>
-        match pair_compare e1.(oe_pair) e2.(oe_pair) with
-        | Datatypes.Eq =>
-            match diamond_narrow e1.(oe_diamond) e2.(oe_diamond),
-                  merge_octs_narrow es1 es2 with
-            | OVal d, OVal rest => OVal (mk_oct_entry e1.(oe_pair) d :: rest)
-            | _, _ => OBot
-            end
-        | Datatypes.Lt =>
-            match merge_octs_narrow es1 (e2 :: es2) with
-            | OBot => OBot
-            | OVal rest => OVal (e1 :: rest)
-            end
-        | Datatypes.Gt =>
-            match go es2 with
-            | OBot => OBot
-            | OVal rest => OVal (e2 :: rest)
-            end
-        end
-    end.
+Definition merge_octs_narrow_hc (h : oct_hc_hooks) (m1 m2 : oct_map) : oct_result oct_map :=
+  pt_narrow_hc h.(hc_intern_oct) h.(hc_fast_eq_oct) (fun _ _ => false)
+    (fun _ r1 r2 =>
+       pt_narrow_hc h.(hc_intern_row) h.(hc_fast_eq_row) h.(hc_val_eq_diam)
+         (fun _ d1 d2 => diamond_narrow d1 d2) r1 r2)
+    m1 m2.
 
-Fixpoint merge_itvs_narrow (l1 : list itv_entry) : list itv_entry -> oct_result (list itv_entry) :=
-  fix go (l2 : list itv_entry) : oct_result (list itv_entry) :=
-    match l1, l2 with
-    | [], l => OVal l
-    | l, [] => OVal l
-    | e1 :: es1, e2 :: es2 =>
-        match Z.compare e1.(ie_var) e2.(ie_var) with
-        | Datatypes.Eq =>
-            match ov_narrow e1.(ie_val) e2.(ie_val),
-                  merge_itvs_narrow es1 es2 with
-            | OVal ov, OVal rest => OVal (mk_itv_entry e1.(ie_var) ov :: rest)
-            | _, _ => OBot
-            end
-        | Datatypes.Lt =>
-            match merge_itvs_narrow es1 (e2 :: es2) with
-            | OBot => OBot
-            | OVal rest => OVal (e1 :: rest)
-            end
-        | Datatypes.Gt =>
-            match go es2 with
-            | OBot => OBot
-            | OVal rest => OVal (e2 :: rest)
-            end
-        end
-    end.
+Definition merge_itvs_narrow_hc (h : oct_hc_hooks) (m1 m2 : itv_map) : oct_result itv_map :=
+  pt_narrow_hc h.(hc_intern_itv) h.(hc_fast_eq_itv) h.(hc_val_eq_ov)
+    (fun _ v1 v2 => ov_narrow v1 v2) m1 m2.
 
-Definition oct_narrow (st1 st2 : oct_state) : oct_result oct_state :=
-  match merge_octs_narrow st1.(os_octs) st2.(os_octs),
-        merge_itvs_narrow st1.(os_itvs) st2.(os_itvs) with
+Definition oct_narrow_hc (h : oct_hc_hooks) (st1 st2 : oct_state) : oct_result oct_state :=
+  match merge_octs_narrow_hc h st1.(os_octs) st2.(os_octs),
+        merge_itvs_narrow_hc h st1.(os_itvs) st2.(os_itvs) with
   | OVal octs, OVal itvs =>
-      OVal (mk_oct_state octs itvs (rels_from_octs octs) (dep_union_aux st1.(os_deps) st2.(os_deps)))
+      let rels :=
+        if h.(hc_fast_eq_oct) octs st1.(os_octs) then st1.(os_rels)
+        else if h.(hc_fast_eq_oct) octs st2.(os_octs) then st2.(os_rels)
+        else rels_from_octs_hc h octs in
+      OVal (mk_oct_state octs itvs rels (dep_union_hc h st1.(os_deps) st2.(os_deps)))
   | _, _ => OBot
   end.
 
+Definition oct_narrow (st1 st2 : oct_state) : oct_result oct_state :=
+  oct_narrow_hc oct_hc_default st1 st2.
+
 (** ========================================================================= *)
-(** Invalidation operations                                                   *)
+(** Section 5: Incremental O(deg(x) log N) invalidation operations            *)
 (** ========================================================================= *)
+
+Definition oct_forget_var_hc (h : oct_hc_hooks) (x : var_id) (st : oct_state) : oct_state :=
+  let adj := rel_find_set x st in
+  let octs0 := pt_remove_hc h.(hc_intern_oct) x st.(os_octs) in
+  let octs' :=
+    ps_fold (fun y acc =>
+      if Z.ltb y x then oct_remove_entry_hc h y x acc else acc) adj octs0 in
+  let rels0 := pt_remove_hc h.(hc_intern_pmap) x st.(os_rels) in
+  let rels' := ps_fold (fun y acc => rel_remove_edge_hc h y x acc) adj rels0 in
+  let itvs' := pt_remove_hc h.(hc_intern_itv) x st.(os_itvs) in
+  let deps' := pt_remove_hc h.(hc_intern_pmap) x st.(os_deps) in
+  mk_oct_state octs' itvs' rels' deps'.
 
 Definition oct_forget_var (x : var_id) (st : oct_state) : oct_state :=
-  let octs' :=
-    filter (fun e => negb (Z.eqb e.(oe_pair).(vp_fst) x) &&
-                     negb (Z.eqb e.(oe_pair).(vp_snd) x)) st.(os_octs) in
-  let itvs' := itv_remove x st.(os_itvs) in
-  let rels' := rels_from_octs octs' in
-  let deps' := dep_remove x st.(os_deps) in
-  mk_oct_state octs' itvs' rels' deps'.
+  oct_forget_var_hc oct_hc_default x st.
+
+Definition oct_kill_zone_hc (h : oct_hc_hooks) (z : zone_id) (st : oct_state) : oct_state :=
+  if pt_is_empty st.(os_deps) then st
+  else
+    let to_kill :=
+      pt_fold (fun v zs acc => if ps_mem z zs then v :: acc else acc) st.(os_deps) [] in
+    fold_left (fun acc v => oct_forget_var_hc h v acc) to_kill st.
 
 Definition oct_kill_zone (z : zone_id) (st : oct_state) : oct_state :=
-  let killed (v : var_id) : bool := z_mem z (dep_find v st) in
-  let octs' :=
-    filter (fun e => negb (killed e.(oe_pair).(vp_fst)) &&
-                     negb (killed e.(oe_pair).(vp_snd))) st.(os_octs) in
-  let itvs' := filter (fun e => negb (killed e.(ie_var))) st.(os_itvs) in
-  let rels' := rels_from_octs octs' in
-  let deps' := filter (fun e => negb (killed e.(de_var))) st.(os_deps) in
-  mk_oct_state octs' itvs' rels' deps'.
+  oct_kill_zone_hc oct_hc_default z st.
+
+Definition oct_kill_zones_hc (h : oct_hc_hooks) (zs : list zone_id) (st : oct_state) : oct_state :=
+  if pt_is_empty st.(os_deps) then st
+  else fold_left (fun s z => oct_kill_zone_hc h z s) zs st.
 
 Definition oct_kill_zones (zs : list zone_id) (st : oct_state) : oct_state :=
-  fold_left (fun s z => oct_kill_zone z s) zs st.
+  oct_kill_zones_hc oct_hc_default zs st.
 
 (** ========================================================================= *)
-(** Well-formedness and soundness theorems: [oct_top], intervals, deps        *)
+(** Section 6: WF & Soundness Proofs: [oct_top], intervals, deps, add         *)
 (** ========================================================================= *)
 
 Theorem oct_top_wf : wf_oct oct_top.
 Proof.
   unfold wf_oct, oct_top; simpl.
-  repeat split; try exact I; constructor.
+  repeat split; try constructor; intros; discriminate.
 Qed.
 
 Theorem oct_top_sound : forall e, gamma_oct oct_top e.
@@ -982,19 +1240,58 @@ Proof.
   intros e. split; intros ? ? H; discriminate.
 Qed.
 
+Lemma itv_find_set_interval_hc : forall h v ov st w,
+  wf_oct_hc_hooks h ->
+  wf_oct st ->
+  itv_find w (oct_set_interval_hc h v ov st) =
+  if Z.eqb w v then (if ov_is_top ov then None else Some ov)
+  else itv_find w st.
+Proof.
+  intros h v ov st w Hh (_ & _ & Hwi & _).
+  destruct Hh as (_ & _ & _ & _ & _ & Hii & _).
+  unfold oct_set_interval_hc, itv_find; simpl.
+  destruct (ov_is_top ov).
+  - exact (pt_find_remove_hc _ v st.(os_itvs) w Hii Hwi).
+  - exact (pt_find_add_hc _ v ov st.(os_itvs) w Hii Hwi).
+Qed.
+
+Theorem oct_set_interval_hc_wf : forall h v ov st,
+  wf_oct_hc_hooks h -> wf_oct st -> wf_oct_val ov ->
+  wf_oct (oct_set_interval_hc h v ov st).
+Proof.
+  intros h v ov st Hh Hwf Hov.
+  destruct Hwf as (Hwo & Ho & Hwi & Hi & Hwr & Hr & Hwd & Hd).
+  destruct Hh as (_ & _ & _ & _ & _ & Hii & _).
+  unfold oct_set_interval_hc, wf_oct, rel_find_set in *; destruct (ov_is_top ov); cbv zeta iota; cbn [os_octs os_itvs os_rels os_deps] in *.
+  - pose proof (wf_pt_remove_hc h.(hc_intern_itv) v st.(os_itvs) Hii Hwi) as Hwi'.
+    repeat (try assumption; split).
+    intros w ow Hf. rewrite (pt_find_remove_hc h.(hc_intern_itv) v st.(os_itvs) w Hii Hwi) in Hf.
+    destruct (Z.eqb w v); [discriminate | exact (Hi w ow Hf)].
+  - pose proof (wf_pt_add_hc h.(hc_intern_itv) v ov st.(os_itvs) Hii Hwi) as Hwi'.
+    repeat (try assumption; split).
+    intros w ow Hf. rewrite (pt_find_add_hc h.(hc_intern_itv) v ov st.(os_itvs) w Hii Hwi) in Hf.
+    destruct (Z.eqb w v); [inversion Hf; subst; exact Hov | exact (Hi w ow Hf)].
+Qed.
+
 Theorem oct_set_interval_wf : forall v ov st,
   wf_oct st -> wf_oct_val ov -> wf_oct (oct_set_interval v ov st).
 Proof.
-  intros v ov st [Hos [Hof [His [Hif [Hrs [Hrf [Hds Hdf]]]]]]] Hov.
-  unfold oct_set_interval, wf_oct; simpl.
-  destruct (ov_is_top ov).
-  - repeat split; try assumption.
-    + apply itv_remove_sorted; exact His.
-    + rewrite Forall_forall in *. intros e Hin. apply Hif. eapply itv_remove_In; exact Hin.
-  - repeat split; try assumption.
-    + apply itv_insert_sorted; exact His.
-    + rewrite Forall_forall in *. intros e Hin.
-      apply itv_insert_In in Hin. destruct Hin as [-> | Hin']; [exact Hov | apply Hif; exact Hin'].
+  intros v ov st. exact (oct_set_interval_hc_wf oct_hc_default v ov st oct_hc_default_wf).
+Qed.
+
+Theorem oct_set_interval_hc_sound : forall h v ov st e,
+  wf_oct_hc_hooks h -> wf_oct st ->
+  gamma_oct st e ->
+  gamma_oct_val ov (e v) ->
+  gamma_oct (oct_set_interval_hc h v ov st) e.
+Proof.
+  intros h v ov st e Hh Hwf [Ho Hi] Hov.
+  split; [exact Ho |].
+  intros w ow Hf.
+  rewrite itv_find_set_interval_hc in Hf by assumption.
+  destruct (Z.eqb_spec w v) as [-> | Hneq].
+  - destruct (ov_is_top ov); [discriminate | inversion Hf; subst; exact Hov].
+  - exact (Hi w ow Hf).
 Qed.
 
 Theorem oct_set_interval_sound : forall v ov st e,
@@ -1003,18 +1300,23 @@ Theorem oct_set_interval_sound : forall v ov st e,
   gamma_oct_val ov (e v) ->
   gamma_oct (oct_set_interval v ov st) e.
 Proof.
-  intros v ov st e Hwf [Ho Hi] Hov.
-  destruct Hwf as [_ [_ [His _]]].
-  unfold oct_set_interval, gamma_oct, oct_find, itv_find in *; simpl.
-  split; [exact Ho |].
-  intros w ow Hf.
-  destruct (ov_is_top ov).
-  - rewrite itv_find_remove in Hf by exact His.
-    destruct (Z.eqb w v); [discriminate | apply Hi; exact Hf].
-  - rewrite itv_find_insert in Hf by exact His.
-    destruct (Z.eqb_spec w v) as [-> | Hneq].
-    + inversion Hf; subst. exact Hov.
-    + apply Hi; exact Hf.
+  intros v ov st e. exact (oct_set_interval_hc_sound oct_hc_default v ov st e oct_hc_default_wf).
+Qed.
+
+Theorem oct_narrow_interval_hc_wf : forall h v ov st st',
+  wf_oct_hc_hooks h -> wf_oct st -> wf_oct_val ov ->
+  oct_narrow_interval_hc h v ov st = OVal st' ->
+  wf_oct st'.
+Proof.
+  intros h v ov st st' Hh Hwf Hov Heq.
+  unfold oct_narrow_interval_hc in Heq.
+  destruct (itv_find v st) as [ov0 |] eqn:Hf.
+  - destruct (h.(hc_val_eq_ov) ov0 ov); [inversion Heq; subst; exact Hwf |].
+    destruct (ov_narrow ov0 ov) as [| ov'] eqn:Hn; [discriminate |].
+    inversion Heq; subst.
+    apply oct_set_interval_hc_wf; [exact Hh | exact Hwf |].
+    eapply ov_narrow_wf; [exact (wf_oct_itv_inv st v ov0 Hwf Hf) | exact Hov | exact Hn].
+  - inversion Heq; subst. apply oct_set_interval_hc_wf; assumption.
 Qed.
 
 Theorem oct_narrow_interval_wf : forall v ov st st',
@@ -1022,17 +1324,31 @@ Theorem oct_narrow_interval_wf : forall v ov st st',
   oct_narrow_interval v ov st = OVal st' ->
   wf_oct st'.
 Proof.
-  intros v ov st st' Hwf Hov Heq.
-  unfold oct_narrow_interval in Heq.
+  intros v ov st st'. exact (oct_narrow_interval_hc_wf oct_hc_default v ov st st' oct_hc_default_wf).
+Qed.
+
+Theorem oct_narrow_interval_hc_sound_int : forall h v t st e x,
+  wf_oct_hc_hooks h -> wf_oct st -> int_only_oct st ->
+  IvalSpec.wf t ->
+  e v = CVInt x ->
+  gamma_oct st e ->
+  gamma_oct_val (OVInt t) (e v) ->
+  exists st', oct_narrow_interval_hc h v (OVInt t) st = OVal st' /\ gamma_oct st' e.
+Proof.
+  intros h v t st e x Hh Hwf [_ Hint_i] Ht Hev Hg Hov.
+  unfold oct_narrow_interval_hc.
   destruct (itv_find v st) as [ov0 |] eqn:Hf.
-  - destruct (ov_narrow ov0 ov) as [| ov'] eqn:Hn; [discriminate |].
-    inversion Heq; subst.
-    apply oct_set_interval_wf; [exact Hwf |].
-    destruct Hwf as [_ [_ [_ [Hif _]]]].
-    apply itv_find_aux_In in Hf. rewrite Forall_forall in Hif.
-    specialize (Hif _ Hf). simpl in Hif.
-    eapply ov_narrow_wf; [exact Hif | exact Hov | exact Hn].
-  - inversion Heq; subst. apply oct_set_interval_wf; assumption.
+  - destruct (h.(hc_val_eq_ov) ov0 (OVInt t)); [exists st; auto |].
+    pose proof (wf_oct_itv_inv st v ov0 Hwf Hf) as Hif.
+    pose proof (Hint_i v ov0 Hf) as Hk0.
+    destruct ov0 as [t0 | f0]; [| discriminate].
+    destruct Hg as [Ho Hi].
+    pose proof (Hi v (OVInt t0) Hf) as Hg0.
+    rewrite Hev in Hg0, Hov.
+    pose proof (ov_narrow_sound_int t0 t Hif Ht x Hg0 Hov) as [ov' [Hn Hgov']].
+    rewrite Hn. eexists; split; [reflexivity |].
+    apply oct_set_interval_hc_sound; [exact Hh | exact Hwf | split; assumption | rewrite Hev; exact Hgov'].
+  - eexists; split; [reflexivity | apply oct_set_interval_hc_sound; assumption].
 Qed.
 
 Theorem oct_narrow_interval_sound_int : forall v t st e x,
@@ -1043,22 +1359,26 @@ Theorem oct_narrow_interval_sound_int : forall v t st e x,
   gamma_oct_val (OVInt t) (e v) ->
   exists st', oct_narrow_interval v (OVInt t) st = OVal st' /\ gamma_oct st' e.
 Proof.
-  intros v t st e x Hwf [_ Hint_i] Ht Hev Hg Hov.
-  unfold oct_narrow_interval.
+  intros v t st e x. exact (oct_narrow_interval_hc_sound_int oct_hc_default v t st e x oct_hc_default_wf).
+Qed.
+
+Theorem oct_narrow_interval_hc_sound : forall h v ov st e,
+  wf_oct_hc_hooks h -> wf_oct st -> wf_oct_val ov ->
+  gamma_oct st e ->
+  gamma_oct_val ov (e v) ->
+  exists st', oct_narrow_interval_hc h v ov st = OVal st' /\ gamma_oct st' e.
+Proof.
+  intros h v ov st e Hh Hwf Hov Hg Hgov.
+  unfold oct_narrow_interval_hc.
   destruct (itv_find v st) as [ov0 |] eqn:Hf.
-  - destruct Hwf as [Hos [Hof [His [Hif [Hrs [Hrf [Hds Hdf]]]]]]].
-    assert (Hwf' : wf_oct st) by (repeat split; assumption).
-    apply itv_find_aux_In in Hf as Hin.
-    rewrite Forall_forall in Hif, Hint_i.
-    specialize (Hif _ Hin). specialize (Hint_i _ Hin). simpl in Hif, Hint_i.
-    destruct ov0 as [t0 | f0]; [| discriminate].
+  - destruct (h.(hc_val_eq_ov) ov0 ov); [exists st; auto |].
+    pose proof (wf_oct_itv_inv st v ov0 Hwf Hf) as Hif.
     destruct Hg as [Ho Hi].
-    pose proof (Hi v (OVInt t0) Hf) as Hg0.
-    rewrite Hev in Hg0, Hov.
-    pose proof (ov_narrow_sound_int t0 t Hif Ht x Hg0 Hov) as [ov' [Hn Hgov']].
+    pose proof (Hi v ov0 Hf) as Hg0.
+    pose proof (ov_narrow_sound ov0 ov Hif Hov (e v) Hg0 Hgov) as [ov' [Hn Hgov']].
     rewrite Hn. eexists; split; [reflexivity |].
-    apply oct_set_interval_sound; [exact Hwf' | split; assumption | rewrite Hev; exact Hgov'].
-  - eexists; split; [reflexivity | apply oct_set_interval_sound; assumption].
+    apply oct_set_interval_hc_sound; [exact Hh | exact Hwf | split; assumption | exact Hgov'].
+  - eexists; split; [reflexivity | apply oct_set_interval_hc_sound; assumption].
 Qed.
 
 Theorem oct_narrow_interval_sound : forall v ov st e,
@@ -1067,89 +1387,103 @@ Theorem oct_narrow_interval_sound : forall v ov st e,
   gamma_oct_val ov (e v) ->
   exists st', oct_narrow_interval v ov st = OVal st' /\ gamma_oct st' e.
 Proof.
-  intros v ov st e Hwf Hov Hg Hgov.
-  unfold oct_narrow_interval.
-  destruct (itv_find v st) as [ov0 |] eqn:Hf.
-  - destruct Hwf as [Hos [Hof [His [Hif [Hrs [Hrf [Hds Hdf]]]]]]].
-    assert (Hwf' : wf_oct st) by (repeat split; assumption).
-    apply itv_find_aux_In in Hf as Hin.
-    rewrite Forall_forall in Hif. specialize (Hif _ Hin). simpl in Hif.
-    destruct Hg as [Ho Hi].
-    pose proof (Hi v ov0 Hf) as Hg0.
-    pose proof (ov_narrow_sound ov0 ov Hif Hov (e v) Hg0 Hgov) as [ov' [Hn Hgov']].
-    rewrite Hn. eexists; split; [reflexivity |].
-    apply oct_set_interval_sound; [exact Hwf' | split; assumption | exact Hgov'].
-  - eexists; split; [reflexivity | apply oct_set_interval_sound; assumption].
+  intros v ov st e. exact (oct_narrow_interval_hc_sound oct_hc_default v ov st e oct_hc_default_wf).
+Qed.
+
+Theorem oct_set_deps_hc_wf : forall h v zs st,
+  wf_oct_hc_hooks h -> wf_oct st -> wf_oct (oct_set_deps_hc h v zs st).
+Proof.
+  intros h v zs st Hh (Hwo & Ho & Hwi & Hi & Hwr & Hr & Hwd & Hd).
+  destruct Hh as (_ & _ & _ & _ & _ & _ & _ & _ & Hips & _ & Hipm & _).
+  unfold oct_set_deps_hc, wf_oct, rel_find_set in *; cbn [os_octs os_itvs os_rels os_deps] in *.
+  assert (Hws : wf_pset (ps_of_list_hc h.(hc_intern_pset) zs)).
+  { induction zs as [| z0 tl IH]; simpl; [constructor | apply wf_pt_add_hc; assumption]. }
+  destruct (ps_is_empty (ps_of_list_hc h.(hc_intern_pset) zs)); cbv zeta iota; cbn [os_octs os_itvs os_rels os_deps] in *.
+  - pose proof (wf_pt_remove_hc h.(hc_intern_pmap) v st.(os_deps) Hipm Hwd) as Hwd'.
+    repeat (try assumption; split).
+    intros w s Hf. rewrite (pt_find_remove_hc h.(hc_intern_pmap) v st.(os_deps) w Hipm Hwd) in Hf.
+    destruct (Z.eqb w v); [discriminate | exact (Hd w s Hf)].
+  - set (s0 := ps_of_list_hc h.(hc_intern_pset) zs) in *.
+    pose proof (wf_pt_add_hc h.(hc_intern_pmap) v s0 st.(os_deps) Hipm Hwd) as Hwd'.
+    repeat (try assumption; split).
+    intros w s Hf. rewrite (pt_find_add_hc h.(hc_intern_pmap) v s0 st.(os_deps) w Hipm Hwd) in Hf.
+    destruct (Z.eqb w v); [inversion Hf; subst; exact Hws | exact (Hd w s Hf)].
 Qed.
 
 Theorem oct_set_deps_wf : forall v zs st,
   wf_oct st -> wf_oct (oct_set_deps v zs st).
 Proof.
-  intros v zs st [Hos [Hof [His [Hif [Hrs [Hrf [Hds Hdf]]]]]]].
-  unfold oct_set_deps, wf_oct; simpl.
-  repeat split; try assumption.
-  - apply dep_insert_sorted; exact Hds.
-  - apply dep_insert_zones_sorted; [apply z_sort_dedup_sorted | exact Hdf].
+  intros v zs st. exact (oct_set_deps_hc_wf oct_hc_default v zs st oct_hc_default_wf).
 Qed.
 
 Theorem oct_set_deps_sound : forall v zs st e,
   gamma_oct (oct_set_deps v zs st) e <-> gamma_oct st e.
 Proof.
-  intros v zs st e. unfold oct_set_deps, gamma_oct, oct_find, itv_find; simpl. reflexivity.
+  intros v zs st e. unfold oct_set_deps, oct_set_deps_hc, gamma_oct, oct_find, itv_find; simpl. reflexivity.
 Qed.
 
-(** ========================================================================= *)
-(** Well-formedness and soundness: [oct_add_diamond_nosat],                   *)
-(** [oct_related_diamonds], [oct_add_diamond], [oct_add]                      *)
-(** ========================================================================= *)
-
-Lemma oct_insert_rel_wf : forall p d st,
-  wf_oct st -> wf_pair p -> wf_diamond d ->
+Lemma oct_insert_rel_hc_wf : forall h p d st,
+  wf_oct_hc_hooks h -> wf_oct st -> wf_pair p -> wf_diamond d ->
   wf_oct (mk_oct_state
-            (oct_insert p d st.(os_octs))
-            st.(os_itvs)
-            (rel_add_edge p.(vp_snd) p.(vp_fst) (rel_add_edge p.(vp_fst) p.(vp_snd) st.(os_rels)))
-            st.(os_deps)).
+    (oct_insert_hc h p d st.(os_octs))
+    st.(os_itvs)
+    (rel_add_edge_hc h p.(vp_snd) p.(vp_fst) (rel_add_edge_hc h p.(vp_fst) p.(vp_snd) st.(os_rels)))
+    st.(os_deps)).
 Proof.
-  intros p d st [Hos [Hof [His [Hif [Hrs [Hrf [Hds Hdf]]]]]]] Hwp Hwd.
-  set (rels1 := rel_add_edge p.(vp_fst) p.(vp_snd) st.(os_rels)).
-  set (rels2 := rel_add_edge p.(vp_snd) p.(vp_fst) rels1).
-  assert (Hrs1 : rel_entries_sorted rels1) by (apply rel_add_edge_sorted; exact Hrs).
-  assert (Hrf1 : Forall (fun r => z_sorted r.(re_adj)) rels1) by (apply rel_add_edge_adj_sorted; exact Hrf).
-  assert (Hrs2 : rel_entries_sorted rels2) by (apply rel_add_edge_sorted; exact Hrs1).
-  assert (Hrf2 : Forall (fun r => z_sorted r.(re_adj)) rels2) by (apply rel_add_edge_adj_sorted; exact Hrf1).
-  unfold wf_oct; simpl. repeat split; try assumption.
-  - apply oct_insert_sorted; exact Hos.
-  - rewrite Forall_forall in Hof. rewrite Forall_forall. intros e Hin.
-    apply oct_insert_In in Hin.
-    destruct Hin as [-> | Hin'].
-    + simpl. split; [exact Hwp | split; [exact Hwd | split]].
-      * unfold rel_find; simpl. unfold rels2.
-        rewrite rel_find_add_edge by exact Hrs1.
-        assert (Hm1 : z_mem p.(vp_snd) (rel_find_aux p.(vp_fst) rels1) = true).
-        { unfold rels1. rewrite rel_find_add_edge by exact Hrs. rewrite Z.eqb_refl.
-          apply z_mem_insert; [apply rel_find_z_sorted; exact Hrf | left; reflexivity]. }
-        destruct (Z.eqb p.(vp_fst) p.(vp_snd)); [| exact Hm1].
-        apply z_mem_insert; [apply rel_find_z_sorted; exact Hrf1 | right; exact Hm1].
-      * unfold rel_find; simpl. unfold rels2.
-        rewrite rel_find_add_edge by exact Hrs1. rewrite Z.eqb_refl.
-        apply z_mem_insert; [apply rel_find_z_sorted; exact Hrf1 | left; reflexivity].
-    + specialize (Hof e Hin'). destruct Hof as [H1 [H2 [H3 H4]]].
-      split; [exact H1 | split; [exact H2 | split]]; unfold rel_find in *; simpl in *.
-      * unfold rels2. rewrite rel_find_add_edge by exact Hrs1.
-        assert (Hm1 : z_mem e.(oe_pair).(vp_snd) (rel_find_aux e.(oe_pair).(vp_fst) rels1) = true).
-        { unfold rels1. rewrite rel_find_add_edge by exact Hrs.
-          destruct (Z.eqb e.(oe_pair).(vp_fst) p.(vp_fst)); [| exact H3].
-          apply z_mem_insert; [apply rel_find_z_sorted; exact Hrf | right; exact H3]. }
-        destruct (Z.eqb e.(oe_pair).(vp_fst) p.(vp_snd)); [| exact Hm1].
-        apply z_mem_insert; [apply rel_find_z_sorted; exact Hrf1 | right; exact Hm1].
-      * unfold rels2. rewrite rel_find_add_edge by exact Hrs1.
-        assert (Hm1 : z_mem e.(oe_pair).(vp_fst) (rel_find_aux e.(oe_pair).(vp_snd) rels1) = true).
-        { unfold rels1. rewrite rel_find_add_edge by exact Hrs.
-          destruct (Z.eqb e.(oe_pair).(vp_snd) p.(vp_fst)); [| exact H4].
-          apply z_mem_insert; [apply rel_find_z_sorted; exact Hrf | right; exact H4]. }
-        destruct (Z.eqb e.(oe_pair).(vp_snd) p.(vp_snd)); [| exact Hm1].
-        apply z_mem_insert; [apply rel_find_z_sorted; exact Hrf1 | right; exact Hm1].
+  intros h [x y] d st Hh Hwf Hp Hwd.
+  destruct Hwf as (Hwo & Ho & Hwi & Hi & Hwr & Hr & Hwdp & Hdp).
+  pose proof (oct_insert_hc_spec h (mk_pair x y) d st.(os_octs) Hh Hwo
+                (fun a r Ea => match Ho a r Ea with conj Ha (conj Hb _) => conj Ha Hb end))
+    as [Hwo' [Hrows' Hfind']].
+  pose proof (rel_add_edge_hc_spec h x y st.(os_rels) Hh Hwr Hr) as [Hwr1 [Hr1 Hm1]].
+  pose proof (rel_add_edge_hc_spec h y x _ Hh Hwr1 Hr1) as [Hwr2 [Hr2 Hm2]].
+  unfold wf_oct, rel_find_set; cbn [os_octs os_itvs os_rels os_deps vp_fst vp_snd].
+  split; [exact Hwo' | split; [| split; [exact Hwi | split; [exact Hi | split; [exact Hwr2 | split; [exact Hr2 | split; [exact Hwdp | exact Hdp]]]]]]].
+  intros a r Ea.
+  destruct (Hrows' a r Ea) as [Hwfr Hne].
+  split; [exact Hwfr | split; [exact Hne |]].
+  intros b db Eb.
+  pose proof (Hfind' (mk_pair a b)) as Hq. cbn [vp_fst vp_snd] in Hq. rewrite Ea, Eb in Hq.
+  destruct (pair_eqb (mk_pair a b) (mk_pair x y)) eqn:Eeq.
+  - apply pair_eqb_eq in Eeq. inversion Eeq; subst a b. inversion Hq; subst db.
+    unfold wf_pair in Hp; simpl in Hp.
+    split; [exact Hp | split; [exact Hwd | split]].
+    + rewrite Hm2.
+      assert (H1 : ps_mem y (match pt_find x (rel_add_edge_hc h x y st.(os_rels)) with None => ps_empty | Some s => s end) = true).
+      { rewrite Hm1, !Z.eqb_refl. reflexivity. }
+      destruct (Z.eqb x y); [rewrite H1, orb_true_r; reflexivity | exact H1].
+    + rewrite Hm2, !Z.eqb_refl. reflexivity.
+  - match type of Hq with _ = match ?e with _ => _ end => destruct e as [r0|] eqn:Ea0 end; [| discriminate].
+    destruct (Ho a r0 Ea0) as (_ & _ & Horig).
+    destruct (Horig b db (eq_sym Hq)) as (Hab & Hdb & Hm_ab & Hm_ba).
+    unfold rel_find_set in Hm_ab, Hm_ba.
+    split; [exact Hab | split; [exact Hdb | split]].
+    + rewrite Hm2.
+      assert (H1 : ps_mem b (match pt_find a (rel_add_edge_hc h x y st.(os_rels)) with None => ps_empty | Some s => s end) = true).
+      { rewrite Hm1. destruct (Z.eqb a x); [rewrite Hm_ab, orb_true_r; reflexivity | exact Hm_ab]. }
+      destruct (Z.eqb a y); [rewrite H1, orb_true_r; reflexivity | exact H1].
+    + rewrite Hm2.
+      assert (H1 : ps_mem a (match pt_find b (rel_add_edge_hc h x y st.(os_rels)) with None => ps_empty | Some s => s end) = true).
+      { rewrite Hm1. destruct (Z.eqb b x); [rewrite Hm_ba, orb_true_r; reflexivity | exact Hm_ba]. }
+      destruct (Z.eqb b y); [rewrite H1, orb_true_r; reflexivity | exact H1].
+Qed.
+
+Theorem oct_add_diamond_nosat_hc_wf : forall h p d st st',
+  wf_oct_hc_hooks h -> wf_oct st -> wf_pair p -> wf_diamond d ->
+  oct_add_diamond_nosat_hc h p d st = OVal st' ->
+  wf_oct st'.
+Proof.
+  intros h p d st st' Hh Hwf Hp Hwd Heq.
+  unfold oct_add_diamond_nosat_hc in Heq.
+  destruct (diamond_is_top d); [inversion Heq; subst; exact Hwf |].
+  destruct (oct_find p st) as [d0 |] eqn:Hf.
+  - destruct (h.(hc_val_eq_diam) d0 d); [inversion Heq; subst; exact Hwf |].
+    destruct (diamond_narrow d0 d) as [| d'] eqn:Hn; [discriminate |].
+    inversion Heq; subst.
+    apply oct_insert_rel_hc_wf; [exact Hh | exact Hwf | exact Hp |].
+    pose proof (wf_oct_find_inv st p d0 Hwf Hf) as (_ & Hwd0 & _).
+    exact (diamond_narrow_wf d0 d d' Hwd0 Hwd Hn).
+  - inversion Heq; subst. apply oct_insert_rel_hc_wf; assumption.
 Qed.
 
 Theorem oct_add_diamond_nosat_wf : forall p d st st',
@@ -1157,40 +1491,85 @@ Theorem oct_add_diamond_nosat_wf : forall p d st st',
   oct_add_diamond_nosat p d st = OVal st' ->
   wf_oct st'.
 Proof.
-  intros p d st st' Hwf Hwp Hwd Heq.
-  unfold oct_add_diamond_nosat in Heq.
-  destruct (diamond_is_top d); [inversion Heq; subst; exact Hwf |].
-  destruct (oct_find p st) as [d0 |] eqn:Hf.
-  - destruct (diamond_narrow d0 d) as [| d'] eqn:Hn; [discriminate |].
-    inversion Heq; subst.
-    apply oct_insert_rel_wf; [exact Hwf | exact Hwp |].
-    destruct Hwf as [_ [Hof _]]. apply oct_find_aux_In in Hf.
-    rewrite Forall_forall in Hof. destruct (Hof _ Hf) as [_ [Hd0 _]].
-    eapply diamond_narrow_wf; [exact Hd0 | exact Hwd | exact Hn].
-  - inversion Heq; subst. apply oct_insert_rel_wf; assumption.
+  intros p d st st'. exact (oct_add_diamond_nosat_hc_wf oct_hc_default p d st st' oct_hc_default_wf).
 Qed.
 
-Lemma oct_add_diamond_nosat_int_only : forall p d st st',
+Lemma oct_add_diamond_nosat_hc_int_only : forall h p d st st',
+  wf_oct_hc_hooks h -> wf_oct st ->
   int_only_oct st -> diamond_kind d = VKInt ->
-  oct_add_diamond_nosat p d st = OVal st' ->
+  oct_add_diamond_nosat_hc h p d st = OVal st' ->
   int_only_oct st'.
 Proof.
-  intros p d st st' [Ho Hi] Hkd Heq.
-  unfold oct_add_diamond_nosat in Heq.
+  intros h p d st st' Hh Hwf [Ho Hi] Hkd Heq.
+  unfold oct_add_diamond_nosat_hc in Heq.
   destruct (diamond_is_top d); [inversion Heq; subst; split; assumption |].
   destruct (oct_find p st) as [d0 |] eqn:Hf.
-  - destruct (diamond_narrow d0 d) as [| d'] eqn:Hn; [discriminate |].
+  - destruct (h.(hc_val_eq_diam) d0 d); [inversion Heq; subst; split; assumption |].
+    destruct (diamond_narrow d0 d) as [| d'] eqn:Hn; [discriminate |].
     inversion Heq; subst. split; [| exact Hi].
-    simpl. rewrite Forall_forall in *. intros e Hin.
-    apply oct_insert_In in Hin. destruct Hin as [-> | Hin']; [| apply Ho; exact Hin'].
-    simpl. unfold diamond_narrow in Hn.
-    destruct (ov_narrow d0.(d_add) d.(d_add)) as [| a] eqn:Ha; [discriminate |].
-    destruct (ov_narrow d0.(d_sub) d.(d_sub)) as [| s] eqn:Hs; [discriminate |].
-    inversion Hn; subst. unfold diamond_kind in *. simpl.
-    pose proof (ov_narrow_kind _ _ _ Ha) as [Hka1 Hka2]. congruence.
+    intros q dq Hfq.
+    destruct Hwf as (Hwo & Hrows & _).
+    pose proof (proj2 (proj2 (oct_insert_hc_spec h p d' st.(os_octs) Hh Hwo
+                  (fun a r Ea => match Hrows a r Ea with conj Ha (conj Hb _) => conj Ha Hb end))) q) as Hq.
+    unfold oct_find in Hfq; cbn [os_octs] in Hfq; unfold oct_row, oct_map in Hfq, Hq. rewrite Hq in Hfq.
+    destruct (pair_eqb q p); [| exact (Ho q dq Hfq)].
+    inversion Hfq; subst dq.
+    unfold diamond_narrow in Hn.
+    destruct d as [[ad | ?] sd]; unfold diamond_kind in Hkd; simpl in Hkd; try discriminate.
+    destruct d0 as [[a0 | ?] s0]; cbn [d_add d_sub] in Hn; [| discriminate].
+    cbn [ov_narrow] in Hn.
+    destruct (IvalLattice.narrow a0 ad) as [| a']; [discriminate |].
+    destruct (ov_narrow s0 sd) as [| s']; [discriminate |].
+    inversion Hn; reflexivity.
   - inversion Heq; subst. split; [| exact Hi].
-    simpl. rewrite Forall_forall in *. intros e Hin.
-    apply oct_insert_In in Hin. destruct Hin as [-> | Hin']; [exact Hkd | apply Ho; exact Hin'].
+    intros q dq Hfq.
+    destruct Hwf as (Hwo & Hrows & _).
+    pose proof (proj2 (proj2 (oct_insert_hc_spec h p d st.(os_octs) Hh Hwo
+                  (fun a r Ea => match Hrows a r Ea with conj Ha (conj Hb _) => conj Ha Hb end))) q) as Hq.
+    unfold oct_find in Hfq; cbn [os_octs] in Hfq; unfold oct_row, oct_map in Hfq, Hq. rewrite Hq in Hfq.
+    destruct (pair_eqb q p); [inversion Hfq; subst; exact Hkd | exact (Ho q dq Hfq)].
+Qed.
+
+Theorem oct_add_diamond_nosat_hc_sound_int : forall h p a s st e x y,
+  wf_oct_hc_hooks h -> wf_oct st -> int_only_oct st ->
+  IvalSpec.wf a -> IvalSpec.wf s ->
+  e p.(vp_fst) = CVInt x -> e p.(vp_snd) = CVInt y ->
+  gamma_oct st e ->
+  gamma_diamond (mk_diamond (OVInt a) (OVInt s)) (e p.(vp_fst)) (e p.(vp_snd)) ->
+  exists st', oct_add_diamond_nosat_hc h p (mk_diamond (OVInt a) (OVInt s)) st = OVal st' /\
+              gamma_oct st' e.
+Proof.
+  intros h p a s st e x y Hh Hwf [Hint_o _] Ha Hs Hx Hy [Ho Hi] Hgd.
+  unfold oct_add_diamond_nosat_hc.
+  destruct (diamond_is_top (mk_diamond (OVInt a) (OVInt s)));
+    [exists st; split; [reflexivity | split; assumption] |].
+  assert (Hins_g : forall d',
+    gamma_diamond d' (e p.(vp_fst)) (e p.(vp_snd)) ->
+    gamma_oct (mk_oct_state (oct_insert_hc h p d' st.(os_octs)) st.(os_itvs)
+      (rel_add_edge_hc h p.(vp_snd) p.(vp_fst) (rel_add_edge_hc h p.(vp_fst) p.(vp_snd) st.(os_rels)))
+      st.(os_deps)) e).
+  { intros d' Hgd'. destruct Hwf as (Hwo & Hrows & _).
+    split; [| exact Hi].
+    intros q dq Hfq.
+    pose proof (proj2 (proj2 (oct_insert_hc_spec h p d' st.(os_octs) Hh Hwo
+                  (fun u r Eu => match Hrows u r Eu with conj Hu1 (conj Hu2 _) => conj Hu1 Hu2 end))) q) as Hq.
+    unfold oct_find in Hfq; cbn [os_octs] in Hfq; unfold oct_row, oct_map in Hfq, Hq. rewrite Hq in Hfq.
+    destruct (pair_eqb q p) eqn:Ep.
+    - apply pair_eqb_eq in Ep. subst q. inversion Hfq; subst dq. exact Hgd'.
+    - exact (Ho q dq Hfq). }
+  destruct (oct_find p st) as [d0 |] eqn:Hf.
+  - destruct (h.(hc_val_eq_diam) d0 (mk_diamond (OVInt a) (OVInt s)));
+      [exists st; split; [reflexivity | split; assumption] |].
+    pose proof (wf_oct_find_inv st p d0 Hwf Hf) as (_ & Hwd0 & _).
+    pose proof (Hint_o p d0 Hf) as Hk0.
+    destruct d0 as [[a0 | ?] [s0 | ?]]; destruct Hwd0 as [? [Ha0 Hs0]];
+      unfold diamond_kind in Hk0; simpl in *; try discriminate.
+    pose proof (Ho p _ Hf) as Hg0.
+    rewrite Hx, Hy in Hg0, Hgd.
+    pose proof (diamond_narrow_sound_int a0 s0 a s Ha0 Hs0 Ha Hs x y Hg0 Hgd) as [d' [Hn Hgd']].
+    rewrite Hn. eexists; split; [reflexivity |].
+    apply Hins_g. rewrite Hx, Hy. exact Hgd'.
+  - eexists; split; [reflexivity | apply Hins_g; exact Hgd].
 Qed.
 
 Theorem oct_add_diamond_nosat_sound_int : forall p a s st e x y,
@@ -1199,37 +1578,42 @@ Theorem oct_add_diamond_nosat_sound_int : forall p a s st e x y,
   e p.(vp_fst) = CVInt x -> e p.(vp_snd) = CVInt y ->
   gamma_oct st e ->
   gamma_diamond (mk_diamond (OVInt a) (OVInt s)) (e p.(vp_fst)) (e p.(vp_snd)) ->
-  exists st', oct_add_diamond_nosat p (mk_diamond (OVInt a) (OVInt s)) st = OVal st' /\ gamma_oct st' e.
+  exists st', oct_add_diamond_nosat p (mk_diamond (OVInt a) (OVInt s)) st = OVal st' /\
+              gamma_oct st' e.
 Proof.
-  intros p a s st e x y Hwf [Hint_o _] Ha Hs Hx Hy Hg Hgd.
-  unfold oct_add_diamond_nosat.
-  destruct (diamond_is_top (mk_diamond (OVInt a) (OVInt s))); [eexists; split; [reflexivity | exact Hg] |].
-  destruct Hwf as [Hos [Hof _]].
-  destruct Hg as [Ho Hi].
+  intros p a s st e x y. exact (oct_add_diamond_nosat_hc_sound_int oct_hc_default p a s st e x y oct_hc_default_wf).
+Qed.
+
+Theorem oct_add_diamond_nosat_hc_sound : forall h p d st e,
+  wf_oct_hc_hooks h -> wf_oct st -> wf_diamond d ->
+  gamma_oct st e ->
+  gamma_diamond d (e p.(vp_fst)) (e p.(vp_snd)) ->
+  exists st', oct_add_diamond_nosat_hc h p d st = OVal st' /\ gamma_oct st' e.
+Proof.
+  intros h p d st e Hh Hwf Hwd [Ho Hi] Hgd.
+  unfold oct_add_diamond_nosat_hc.
+  destruct (diamond_is_top d); [exists st; split; [reflexivity | split; assumption] |].
+  assert (Hins_g : forall d',
+    gamma_diamond d' (e p.(vp_fst)) (e p.(vp_snd)) ->
+    gamma_oct (mk_oct_state (oct_insert_hc h p d' st.(os_octs)) st.(os_itvs)
+      (rel_add_edge_hc h p.(vp_snd) p.(vp_fst) (rel_add_edge_hc h p.(vp_fst) p.(vp_snd) st.(os_rels)))
+      st.(os_deps)) e).
+  { intros d' Hgd'. destruct Hwf as (Hwo & Hrows & _).
+    split; [| exact Hi].
+    intros q dq Hfq.
+    pose proof (proj2 (proj2 (oct_insert_hc_spec h p d' st.(os_octs) Hh Hwo
+                  (fun u r Eu => match Hrows u r Eu with conj Hu1 (conj Hu2 _) => conj Hu1 Hu2 end))) q) as Hq.
+    unfold oct_find in Hfq; cbn [os_octs] in Hfq; unfold oct_row, oct_map in Hfq, Hq. rewrite Hq in Hfq.
+    destruct (pair_eqb q p) eqn:Ep.
+    - apply pair_eqb_eq in Ep. subst q. inversion Hfq; subst dq. exact Hgd'.
+    - exact (Ho q dq Hfq). }
   destruct (oct_find p st) as [d0 |] eqn:Hf.
-  - apply oct_find_aux_In in Hf as Hin.
-    rewrite Forall_forall in Hof, Hint_o.
-    destruct (Hof _ Hin) as [_ [Hwd0 _]]. specialize (Hint_o _ Hin). simpl in Hwd0, Hint_o.
-    destruct d0 as [[a0 | fa0] [s0 | fs0]]; destruct Hwd0 as [Hkd0 [Ha0 Hs0]];
-      unfold diamond_kind in *; simpl in *; try discriminate.
-    pose proof (Ho p _ Hf) as Hgd0.
-    rewrite Hx, Hy in Hgd0, Hgd.
-    pose proof (diamond_narrow_sound_int a0 s0 a s Ha0 Hs0 Ha Hs x y Hgd0 Hgd) as [d' [Hn Hgd']].
-    rewrite Hn. eexists; split; [reflexivity |].
-    split; [| exact Hi].
-    intros q dq Hfq. unfold oct_find in Hfq; simpl in Hfq.
-    rewrite oct_find_insert in Hfq by exact Hos.
-    destruct (pair_eqb q p) eqn:Hqp.
-    + apply pair_eqb_eq in Hqp. subst q. inversion Hfq; subst.
-      rewrite Hx, Hy. exact Hgd'.
-    + apply Ho; exact Hfq.
-  - eexists; split; [reflexivity |].
-    split; [| exact Hi].
-    intros q dq Hfq. unfold oct_find in Hfq; simpl in Hfq.
-    rewrite oct_find_insert in Hfq by exact Hos.
-    destruct (pair_eqb q p) eqn:Hqp.
-    + apply pair_eqb_eq in Hqp. subst q. inversion Hfq; subst. exact Hgd.
-    + apply Ho; exact Hfq.
+  - destruct (h.(hc_val_eq_diam) d0 d); [exists st; split; [reflexivity | split; assumption] |].
+    pose proof (wf_oct_find_inv st p d0 Hwf Hf) as (_ & Hwd0 & _).
+    pose proof (diamond_narrow_sound d0 d Hwd0 Hwd (e p.(vp_fst)) (e p.(vp_snd)) (Ho p d0 Hf) Hgd)
+      as [d' [Hn Hgd']].
+    rewrite Hn. eexists; split; [reflexivity | apply Hins_g; exact Hgd'].
+  - eexists; split; [reflexivity | apply Hins_g; exact Hgd].
 Qed.
 
 Theorem oct_add_diamond_nosat_sound : forall p d st e,
@@ -1238,30 +1622,7 @@ Theorem oct_add_diamond_nosat_sound : forall p d st e,
   gamma_diamond d (e p.(vp_fst)) (e p.(vp_snd)) ->
   exists st', oct_add_diamond_nosat p d st = OVal st' /\ gamma_oct st' e.
 Proof.
-  intros p d st e Hwf Hwd Hg Hgd.
-  unfold oct_add_diamond_nosat.
-  destruct (diamond_is_top d); [eexists; split; [reflexivity | exact Hg] |].
-  destruct Hwf as [Hos [Hof _]].
-  destruct Hg as [Ho Hi].
-  destruct (oct_find p st) as [d0 |] eqn:Hf.
-  - apply oct_find_aux_In in Hf as Hin.
-    rewrite Forall_forall in Hof. destruct (Hof _ Hin) as [_ [Hwd0 _]]. simpl in Hwd0.
-    pose proof (Ho p d0 Hf) as Hgd0.
-    pose proof (diamond_narrow_sound d0 d Hwd0 Hwd _ _ Hgd0 Hgd) as [d' [Hn Hgd']].
-    rewrite Hn. eexists; split; [reflexivity |].
-    split; [| exact Hi].
-    intros q dq Hfq. unfold oct_find in Hfq; simpl in Hfq.
-    rewrite oct_find_insert in Hfq by exact Hos.
-    destruct (pair_eqb q p) eqn:Hqp.
-    + apply pair_eqb_eq in Hqp. subst q. inversion Hfq; subst. exact Hgd'.
-    + apply Ho; exact Hfq.
-  - eexists; split; [reflexivity |].
-    split; [| exact Hi].
-    intros q dq Hfq. unfold oct_find in Hfq; simpl in Hfq.
-    rewrite oct_find_insert in Hfq by exact Hos.
-    destruct (pair_eqb q p) eqn:Hqp.
-    + apply pair_eqb_eq in Hqp. subst q. inversion Hfq; subst. exact Hgd.
-    + apply Ho; exact Hfq.
+  intros p d st e. exact (oct_add_diamond_nosat_hc_sound oct_hc_default p d st e oct_hc_default_wf).
 Qed.
 
 Lemma oct_related_diamonds_aux_spec : forall x adj st z d,
@@ -1271,162 +1632,202 @@ Lemma oct_related_diamonds_aux_spec : forall x adj st z d,
   (int_only_oct st -> diamond_kind d = VKInt) /\
   (forall e, gamma_oct st e -> gamma_diamond d (e x) (e z)).
 Proof.
-  intros x adj st. induction adj as [| a rest IH]; intros z d Hwf Hin; simpl in Hin; [contradiction |].
-  destruct (make_pair x a) as [[p sw] |] eqn:Hmp; [| apply IH; assumption].
+  intros x adj st. induction adj as [| w ws IH]; intros z d Hwf Hin; simpl in *; [contradiction |].
+  destruct (make_pair x w) as [[p sw] |] eqn:Hmp; [| apply IH; assumption].
   destruct (oct_find p st) as [d0 |] eqn:Hf; [| apply IH; assumption].
   destruct Hin as [Heq | Hin']; [| apply IH; assumption].
-  inversion Heq; subst a d.
-  destruct Hwf as [Hos [Hof _]].
-  apply oct_find_aux_In in Hf as Hin0.
-  rewrite Forall_forall in Hof. destruct (Hof _ Hin0) as [_ [Hwd0 _]]. simpl in Hwd0.
-  pose proof (make_pair_spec x z p sw Hmp) as Hps.
+  inversion Heq; subst w d.
+  pose proof (wf_oct_find_inv st p d0 Hwf Hf) as (_ & Hwd0 & _).
   split; [| split].
   - apply diamond_swap_wf; exact Hwd0.
-  - intros [Hint_o _]. rewrite Forall_forall in Hint_o. specialize (Hint_o _ Hin0).
-    destruct sw; unfold diamond_kind, diamond_swap in *; simpl in *; exact Hint_o.
-  - intros e [Ho _]. pose proof (Ho p d0 Hf) as Hgd0.
-    apply diamond_swap_sound; [exact Hwd0 |].
-    destruct Hps as [[-> [-> _]] | [-> [-> _]]]; exact Hgd0.
+  - intros [Ho _]. pose proof (Ho p d0 Hf) as Hk.
+    destruct sw; exact Hk.
+  - intros e [Ho _]. pose proof (Ho p d0 Hf) as Hg0.
+    pose proof (make_pair_spec x z p sw Hmp) as [[-> [-> _]] | [-> [-> _]]]; simpl in *.
+    + exact Hg0.
+    + apply (diamond_swap_sound true); [exact Hwd0 | exact Hg0].
 Qed.
 
 Lemma oct_related_diamonds_aux_sound_int : forall x adj st z d e,
-  wf_oct st -> int_only_oct st ->
-  gamma_oct st e ->
+  wf_oct st -> int_only_oct st -> gamma_oct st e ->
   In (z, d) (oct_related_diamonds_aux x adj st) ->
-  wf_diamond d /\
-  diamond_kind d = VKInt /\
-  gamma_diamond d (e x) (e z).
+  wf_diamond d /\ diamond_kind d = VKInt /\ gamma_diamond d (e x) (e z).
 Proof.
-  intros x adj st. induction adj as [| a rest IH]; intros z d e Hwf Hint Hg Hin; simpl in Hin; [contradiction |].
-  destruct (make_pair x a) as [[p sw] |] eqn:Hmp; [| apply IH; assumption].
+  intros x adj st. induction adj as [| w ws IH]; intros z d e Hwf Hint Hg Hin; simpl in *; [contradiction |].
+  destruct (make_pair x w) as [[p sw] |] eqn:Hmp; [| apply IH; assumption].
   destruct (oct_find p st) as [d0 |] eqn:Hf; [| apply IH; assumption].
   destruct Hin as [Heq | Hin']; [| apply IH; assumption].
-  inversion Heq; subst a d.
-  destruct Hwf as [Hos [Hof _]]. destruct Hint as [Hint_o _].
-  apply oct_find_aux_In in Hf as Hin0.
-  rewrite Forall_forall in Hof, Hint_o.
-  destruct (Hof _ Hin0) as [_ [Hwd0 _]]. specialize (Hint_o _ Hin0). simpl in Hwd0, Hint_o.
-  pose proof (make_pair_spec x z p sw Hmp) as Hps.
-  destruct d0 as [[a0 | f0] [s0 | fs0]]; destruct Hwd0 as [Hkd0 [Ha0 Hs0]];
-    unfold diamond_kind in *; simpl in *; try discriminate.
+  inversion Heq; subst w d.
+  pose proof (wf_oct_find_inv st p d0 Hwf Hf) as (_ & Hwd0 & _).
+  destruct Hint as [Ho_int _]. pose proof (Ho_int p d0 Hf) as Hk0.
   split; [| split].
-  - apply diamond_swap_wf. split; [reflexivity | split; assumption].
-  - destruct sw; reflexivity.
-  - destruct Hg as [Ho _]. pose proof (Ho p _ Hf) as Hgd0.
-    destruct Hps as [[-> [-> _]] | [-> [-> _]]]; simpl in *.
-    + exact Hgd0.
-    + destruct (e x) as [vx | fx]; destruct (e z) as [vz | fz]; simpl in *; try (destruct Hgd0; contradiction).
-      apply (diamond_swap_sound_int true a0 s0 vx vz Ha0 Hs0 Hgd0).
+  - apply diamond_swap_wf; exact Hwd0.
+  - destruct sw; exact Hk0.
+  - destruct Hg as [Ho _]. pose proof (Ho p d0 Hf) as Hg0.
+    destruct d0 as [[a0 | ?] [s0 | ?]]; destruct Hwd0 as [? [Ha0 Hs0]];
+      unfold diamond_kind in Hk0; simpl in *; try discriminate.
+    pose proof (make_pair_spec x z p sw Hmp) as [[-> [-> _]] | [-> [-> _]]]; simpl in *.
+    + exact Hg0.
+    + destruct (e z) as [vz | ?]; destruct (e x) as [vx | ?]; simpl in *; try (destruct Hg0; contradiction).
+      exact (diamond_swap_sound_int true a0 s0 vx vz Ha0 Hs0 Hg0).
 Qed.
 
-Lemma oct_saturate_list_wf : forall src d adj st st',
-  wf_oct st -> wf_diamond d ->
+Lemma oct_saturate_list_hc_wf : forall h src d adj st st',
+  wf_oct_hc_hooks h -> wf_oct st -> wf_diamond d ->
   Forall (fun p => wf_diamond (snd p)) adj ->
-  oct_saturate_list src d adj st = OVal st' ->
+  oct_saturate_list_hc h src d adj st = OVal st' ->
   wf_oct st'.
 Proof.
-  intros src d adj. induction adj as [| [z dz] rest IH]; intros st st' Hwf Hwd Hfa Heq; simpl in Heq.
+  intros h src d adj. induction adj as [| [z dz] rest IH]; intros st st' Hh Hwf Hwd Hfa Heq; simpl in *.
   - inversion Heq; subst; exact Hwf.
-  - inversion Hfa as [| ? ? Hdz Hrest]; subst; simpl in Hdz.
-    destruct (make_pair src z) as [[p sw] |] eqn:Hmp; [| eapply IH; eassumption].
-    destruct (var_kind_eqb (diamond_kind d) (diamond_kind dz)); [| eapply IH; eassumption].
-    destruct (diamond_transitive d dz) as [| d_sz] eqn:Htr; [discriminate |].
-    destruct (oct_add_diamond_nosat p (diamond_swap sw d_sz) st) as [| st1] eqn:Hadd; [discriminate |].
-    eapply IH; [| exact Hwd | exact Hrest | exact Heq].
-    eapply oct_add_diamond_nosat_wf; [exact Hwf | eapply make_pair_wf; exact Hmp | | exact Hadd].
-    apply diamond_swap_wf. eapply diamond_transitive_wf; [exact Hwd | exact Hdz | exact Htr].
+  - inversion Hfa as [| ? ? Hwdz Hrest]; subst.
+    destruct (make_pair src z) as [[p sw] |] eqn:Hmp; [| eapply IH; eauto].
+    destruct (var_kind_eqb (diamond_kind d) (diamond_kind dz)); [| eapply IH; eauto].
+    destruct (diamond_transitive d dz) as [| dsz] eqn:Ht; [discriminate |].
+    destruct (oct_add_diamond_nosat_hc h p (diamond_swap sw dsz) st) as [| st1] eqn:Hadd; [discriminate |].
+    assert (Hwf1 : wf_oct st1).
+    { eapply oct_add_diamond_nosat_hc_wf;
+        [exact Hh | exact Hwf | eapply make_pair_wf; exact Hmp
+        | apply diamond_swap_wf; exact (diamond_transitive_wf d dz dsz Hwd Hwdz Ht) | exact Hadd]. }
+    eapply IH; eauto.
 Qed.
 
-Lemma oct_saturate_list_int_only : forall src d adj st st',
+Lemma oct_saturate_list_hc_int_only : forall h src d adj st st',
+  wf_oct_hc_hooks h -> wf_oct st -> wf_diamond d ->
+  Forall (fun p => wf_diamond (snd p)) adj ->
   int_only_oct st -> diamond_kind d = VKInt ->
-  oct_saturate_list src d adj st = OVal st' ->
+  oct_saturate_list_hc h src d adj st = OVal st' ->
   int_only_oct st'.
 Proof.
-  intros src d adj. induction adj as [| [z dz] rest IH]; intros st st' Hint Hkd Heq; simpl in Heq.
+  intros h src d adj. induction adj as [| [z dz] rest IH];
+    intros st st' Hh Hwf Hwd Hfa Hint Hkd Heq; simpl in *.
   - inversion Heq; subst; exact Hint.
-  - destruct (make_pair src z) as [[p sw] |] eqn:Hmp; [| eapply IH; eassumption].
-    destruct (var_kind_eqb (diamond_kind d) (diamond_kind dz)) eqn:Hk; [| eapply IH; eassumption].
-    destruct (diamond_transitive d dz) as [| d_sz] eqn:Htr; [discriminate |].
-    destruct (oct_add_diamond_nosat p (diamond_swap sw d_sz) st) as [| st1] eqn:Hadd; [discriminate |].
-    eapply IH; [| exact Hkd | exact Heq].
-    eapply oct_add_diamond_nosat_int_only; [exact Hint | | exact Hadd].
-    unfold diamond_transitive in Htr.
-    destruct (ov_narrow (ov_sub d.(d_add) dz.(d_sub)) (ov_add d.(d_sub) dz.(d_add))) as [| a] eqn:Ha; [discriminate |].
-    destruct (ov_narrow (ov_sub d.(d_add) dz.(d_add)) (ov_add d.(d_sub) dz.(d_sub))) as [| s] eqn:Hs; [discriminate |].
-    inversion Htr; subst.
-    pose proof (ov_narrow_kind _ _ _ Ha) as [Hka _].
-    rewrite ov_sub_kind in Hka.
-    destruct sw; unfold diamond_kind, diamond_swap in *; simpl in *; congruence.
+  - inversion Hfa as [| ? ? Hwdz Hrest]; subst.
+    destruct (make_pair src z) as [[p sw] |] eqn:Hmp; [| eapply IH; eauto].
+    destruct (var_kind_eqb (diamond_kind d) (diamond_kind dz)) eqn:Hkeq; [| eapply IH; eauto].
+    destruct (diamond_transitive d dz) as [| dsz] eqn:Ht; [discriminate |].
+    destruct (oct_add_diamond_nosat_hc h p (diamond_swap sw dsz) st) as [| st1] eqn:Hadd; [discriminate |].
+    assert (Hk_sz : diamond_kind (diamond_swap sw dsz) = VKInt).
+    { rewrite Hkd in Hkeq. apply var_kind_eqb_eq in Hkeq.
+      unfold diamond_transitive in Ht.
+      destruct Hwd as [Hkd1 _]. destruct Hwdz as [Hkd2 _].
+      destruct d as [[da | ?] [ds | ?]]; destruct dz as [[za | ?] [zs | ?]];
+        unfold diamond_kind in *; simpl in *; try discriminate.
+      unfold ov_narrow in Ht; simpl in Ht.
+      destruct (IvalLattice.narrow (IvalArith.sub da zs) (IvalArith.add ds za)) as [| a']; [discriminate |].
+      destruct (IvalLattice.narrow (IvalArith.sub da za) (IvalArith.add ds zs)) as [| s']; [discriminate |].
+      inversion Ht; subst. destruct sw; reflexivity. }
+    assert (Hwf1 : wf_oct st1).
+    { eapply oct_add_diamond_nosat_hc_wf;
+        [exact Hh | exact Hwf | eapply make_pair_wf; exact Hmp
+        | apply diamond_swap_wf; exact (diamond_transitive_wf d dz dsz Hwd Hwdz Ht) | exact Hadd]. }
+    assert (Hint1 : int_only_oct st1)
+      by (eapply oct_add_diamond_nosat_hc_int_only; [exact Hh | exact Hwf | exact Hint | exact Hk_sz | exact Hadd]).
+    eapply IH; eauto.
 Qed.
 
-Lemma oct_saturate_list_sound_int : forall src mid d adj st e,
-  wf_oct st -> int_only_oct st ->
-  wf_diamond d -> diamond_kind d = VKInt ->
+Lemma oct_saturate_list_hc_sound_int : forall h src mid d adj st e,
+  wf_oct_hc_hooks h -> wf_oct st -> int_only_oct st -> wf_diamond d -> diamond_kind d = VKInt ->
   gamma_oct st e ->
   gamma_diamond d (e src) (e mid) ->
-  Forall (fun p => wf_diamond (snd p) /\ diamond_kind (snd p) = VKInt /\ gamma_diamond (snd p) (e mid) (e (fst p))) adj ->
-  exists st', oct_saturate_list src d adj st = OVal st' /\ gamma_oct st' e.
+  Forall (fun p => wf_diamond (snd p) /\ diamond_kind (snd p) = VKInt /\
+                   gamma_diamond (snd p) (e mid) (e (fst p))) adj ->
+  exists st', oct_saturate_list_hc h src d adj st = OVal st' /\ gamma_oct st' e.
 Proof.
-  intros src mid d adj.
-  induction adj as [| [z dz] rest IH]; intros st e Hwf Hint Hwd Hkd Hg Hgd Hfa; simpl.
-  - eexists; split; [reflexivity | exact Hg].
-  - inversion Hfa as [| ? ? [Hwdz [Hkdz Hgdz]] Hrest]; subst; simpl in Hwdz, Hkdz, Hgdz.
+  intros h src mid d adj.
+  induction adj as [| [z dz] rest IH]; intros st e Hh Hwf Hint Hwd Hkd Hg Hgd Hfa; simpl.
+  - exists st; split; [reflexivity | exact Hg].
+  - inversion Hfa as [| ? ? [Hwdz [Hkdz Hgdz]] Hrest]; subst. simpl in Hwdz, Hkdz, Hgdz.
     destruct (make_pair src z) as [[p sw] |] eqn:Hmp; [| apply IH; assumption].
     rewrite Hkd, Hkdz; simpl.
-    destruct d as [[a1 | f1] [s1 | fs1]]; destruct Hwd as [Hkd1' [Ha1 Hs1]];
+    destruct d as [[da | ?] [ds | ?]]; destruct dz as [[za | ?] [zs | ?]];
+      destruct Hwd as [? [Hda Hds]]; destruct Hwdz as [? [Hza Hzs]];
       unfold diamond_kind in *; simpl in *; try discriminate.
-    destruct dz as [[a2 | f2] [s2 | fs2]]; destruct Hwdz as [Hkd2' [Ha2 Hs2]];
-      unfold diamond_kind in *; simpl in *; try discriminate.
-    destruct (e src) as [vx | fx] eqn:Hsrc; destruct (e mid) as [vy | fy] eqn:Hmid; destruct (e z) as [vz | fz] eqn:Hz;
-      simpl in *; try (destruct Hgd; contradiction); try (destruct Hgdz; contradiction).
-    pose proof (diamond_transitive_sound_int a1 s1 a2 s2 Ha1 Hs1 Ha2 Hs2 vx vy vz Hgd Hgdz) as [d_sz [Htr Hg_sz]].
-    rewrite Htr.
-    assert (Hwd1 : wf_diamond (mk_diamond (OVInt a1) (OVInt s1))) by (split; [reflexivity | split; assumption]).
-    assert (Hwd2 : wf_diamond (mk_diamond (OVInt a2) (OVInt s2))) by (split; [reflexivity | split; assumption]).
-    pose proof (diamond_transitive_wf _ _ _ Hwd1 Hwd2 Htr) as Hw_sz.
-    destruct d_sz as [[asz | fsz] [ssz | fssz]]; destruct Hw_sz as [Hksz [Hasz Hssz]];
-      simpl in *; try discriminate; try (destruct Hg_sz; contradiction).
+    destruct (e src) as [vx | ?] eqn:Hx; destruct (e mid) as [vy | ?] eqn:Hy;
+      destruct (e z) as [vz | ?] eqn:Hz; simpl in *;
+      try (destruct Hgd; contradiction); try (destruct Hgdz; contradiction).
+    pose proof (diamond_transitive_sound_int da ds za zs Hda Hds Hza Hzs vx vy vz Hgd Hgdz)
+      as [dsz [Ht Hg_sz]].
+    rewrite Ht.
+    assert (Hwd_d : wf_diamond (mk_diamond (OVInt da) (OVInt ds))) by (split; [reflexivity | split; assumption]).
+    assert (Hwd_z : wf_diamond (mk_diamond (OVInt za) (OVInt zs))) by (split; [reflexivity | split; assumption]).
+    pose proof (diamond_transitive_wf _ _ _ Hwd_d Hwd_z Ht) as Hwdsz.
+    assert (Hdsz_int : exists a' s', dsz = mk_diamond (OVInt a') (OVInt s') /\ IvalSpec.wf a' /\ IvalSpec.wf s').
+    { destruct dsz as [[a' | ?] [s' | ?]]; destruct Hwdsz as [? [Ha' Hs']]; simpl in *; try discriminate.
+      - exists a', s'; auto.
+      - destruct Hg_sz as [Hbad _]; contradiction. }
+    destruct Hdsz_int as [a' [s' [-> [Ha' Hs']]]].
     pose proof (make_pair_spec src z p sw Hmp) as Hps.
-    assert (Hadd_ex : exists st1, oct_add_diamond_nosat p (diamond_swap sw (mk_diamond (OVInt asz) (OVInt ssz))) st = OVal st1 /\ gamma_oct st1 e).
+    assert (Hadd_ex : exists st1,
+      oct_add_diamond_nosat_hc h p (diamond_swap sw (mk_diamond (OVInt a') (OVInt s'))) st = OVal st1 /\
+      gamma_oct st1 e).
     { destruct Hps as [[-> [-> _]] | [-> [-> _]]]; simpl in *.
-      - eapply oct_add_diamond_nosat_sound_int; [exact Hwf | exact Hint | exact Hasz | exact Hssz | exact Hsrc | exact Hz | exact Hg | simpl; rewrite Hsrc, Hz; exact Hg_sz].
-      - eapply oct_add_diamond_nosat_sound_int; [exact Hwf | exact Hint | exact Hasz | apply IvalArith.neg_wf; exact Hssz | exact Hz | exact Hsrc | exact Hg | simpl; rewrite Hz, Hsrc; apply (diamond_swap_sound_int true asz ssz vz vx Hasz Hssz Hg_sz)]. }
+      - eapply oct_add_diamond_nosat_hc_sound_int;
+          [exact Hh | exact Hwf | exact Hint | exact Ha' | exact Hs' | exact Hx | exact Hz | exact Hg | simpl; rewrite Hx, Hz; exact Hg_sz].
+      - eapply oct_add_diamond_nosat_hc_sound_int;
+          [exact Hh | exact Hwf | exact Hint | exact Ha' | apply IvalArith.neg_wf; exact Hs' | exact Hz | exact Hx | exact Hg | simpl; rewrite Hz, Hx; apply (diamond_swap_sound_int true a' s' vz vx Ha' Hs' Hg_sz)]. }
     destruct Hadd_ex as [st1 [Hadd Hg1]].
     rewrite Hadd.
-    apply IH; [| | exact Hwd1 | reflexivity | exact Hg1 | rewrite Hsrc, Hmid; exact Hgd | rewrite Hmid; exact Hrest].
-    + exact (oct_add_diamond_nosat_wf p (diamond_swap sw (mk_diamond (OVInt asz) (OVInt ssz))) st st1
-               Hwf (make_pair_wf _ _ _ _ Hmp)
-               (diamond_swap_wf sw (mk_diamond (OVInt asz) (OVInt ssz)) (conj eq_refl (conj Hasz Hssz))) Hadd).
-    + exact (oct_add_diamond_nosat_int_only p (diamond_swap sw (mk_diamond (OVInt asz) (OVInt ssz))) st st1
-               Hint (ltac:(destruct sw; reflexivity)) Hadd).
+    assert (Hwf1 : wf_oct st1).
+    { eapply oct_add_diamond_nosat_hc_wf;
+        [exact Hh | exact Hwf | eapply make_pair_wf; exact Hmp | apply diamond_swap_wf; exact Hwdsz | exact Hadd]. }
+    assert (Hint1 : int_only_oct st1)
+      by exact (oct_add_diamond_nosat_hc_int_only h p (diamond_swap sw (mk_diamond (OVInt a') (OVInt s'))) st st1 Hh Hwf Hint (ltac:(destruct sw; reflexivity)) Hadd).
+    apply IH; [exact Hh | exact Hwf1 | exact Hint1 | exact Hwd_d
+              | reflexivity | exact Hg1 | rewrite Hx, Hy; exact Hgd | rewrite Hy; exact Hrest].
 Qed.
 
-Lemma oct_saturate_list_sound : forall src mid d adj st e,
-  wf_oct st -> wf_diamond d ->
+Lemma oct_saturate_list_hc_sound : forall h src mid d adj st e,
+  wf_oct_hc_hooks h -> wf_oct st -> wf_diamond d ->
   gamma_oct st e ->
   gamma_diamond d (e src) (e mid) ->
   Forall (fun p => wf_diamond (snd p) /\ gamma_diamond (snd p) (e mid) (e (fst p))) adj ->
-  exists st', oct_saturate_list src d adj st = OVal st' /\ gamma_oct st' e.
+  exists st', oct_saturate_list_hc h src d adj st = OVal st' /\ gamma_oct st' e.
 Proof.
-  intros src mid d adj.
-  induction adj as [| [z dz] rest IH]; intros st e Hwf Hwd Hg Hgd Hfa; simpl.
-  - eexists; split; [reflexivity | exact Hg].
-  - inversion Hfa as [| ? ? [Hwdz Hgdz] Hrest]; subst; simpl in Hwdz, Hgdz.
+  intros h src mid d adj.
+  induction adj as [| [z dz] rest IH]; intros st e Hh Hwf Hwd Hg Hgd Hfa; simpl.
+  - exists st; split; [reflexivity | exact Hg].
+  - inversion Hfa as [| ? ? [Hwdz Hgdz] Hrest]; subst. simpl in Hwdz, Hgdz.
     destruct (make_pair src z) as [[p sw] |] eqn:Hmp; [| apply IH; assumption].
-    destruct (var_kind_eqb (diamond_kind d) (diamond_kind dz)) eqn:Hk; [| apply IH; assumption].
-    pose proof (diamond_transitive_sound d dz Hwd Hwdz _ _ _ Hgd Hgdz) as [d_sz [Htr Hg_sz]].
-    rewrite Htr.
-    pose proof (diamond_transitive_wf d dz d_sz Hwd Hwdz Htr) as Hw_sz.
+    destruct (var_kind_eqb (diamond_kind d) (diamond_kind dz)) eqn:Hkeq; [| apply IH; assumption].
+    pose proof (diamond_transitive_sound d dz Hwd Hwdz (e src) (e mid) (e z) Hgd Hgdz)
+      as [dsz [Ht Hg_sz]].
+    rewrite Ht.
+    pose proof (diamond_transitive_wf d dz dsz Hwd Hwdz Ht) as Hwdsz.
     pose proof (make_pair_spec src z p sw Hmp) as Hps.
-    assert (Hg_swap : gamma_diamond (diamond_swap sw d_sz) (e p.(vp_fst)) (e p.(vp_snd))).
-    { apply diamond_swap_sound; [exact Hw_sz |].
+    assert (Hg_swap : gamma_diamond (diamond_swap sw dsz) (e p.(vp_fst)) (e p.(vp_snd))).
+    { apply diamond_swap_sound; [exact Hwdsz |].
       destruct Hps as [[-> [-> _]] | [-> [-> _]]]; exact Hg_sz. }
-    pose proof (oct_add_diamond_nosat_sound p (diamond_swap sw d_sz) st e Hwf (diamond_swap_wf sw d_sz Hw_sz) Hg Hg_swap)
-      as [st1 [Hadd Hg1]].
+    pose proof (oct_add_diamond_nosat_hc_sound h p (diamond_swap sw dsz) st e
+                  Hh Hwf (diamond_swap_wf sw dsz Hwdsz) Hg Hg_swap) as [st1 [Hadd Hg1]].
     rewrite Hadd.
-    apply IH; [| exact Hwd | exact Hg1 | exact Hgd | exact Hrest].
-    eapply oct_add_diamond_nosat_wf;
-      [exact Hwf | eapply make_pair_wf; exact Hmp | apply diamond_swap_wf; exact Hw_sz | exact Hadd].
+    assert (Hwf1 : wf_oct st1).
+    { eapply oct_add_diamond_nosat_hc_wf;
+        [exact Hh | exact Hwf | eapply make_pair_wf; exact Hmp | apply diamond_swap_wf; exact Hwdsz | exact Hadd]. }
+    apply IH; [exact Hh | exact Hwf1 | exact Hwd | exact Hg1 | exact Hgd | exact Hrest].
+Qed.
+
+Theorem oct_add_diamond_hc_wf : forall h saturate x y d st st',
+  wf_oct_hc_hooks h -> wf_oct st -> wf_diamond d ->
+  oct_add_diamond_hc h saturate x y d st = OVal st' ->
+  wf_oct st'.
+Proof.
+  intros h saturate x y d st st' Hh Hwf Hwd Heq.
+  unfold oct_add_diamond_hc in Heq.
+  destruct (make_pair x y) as [[p sw] |] eqn:Hmp; [| inversion Heq; subst; exact Hwf].
+  destruct (oct_add_diamond_nosat_hc h p (diamond_swap sw d) st) as [| st1] eqn:Hadd; [discriminate |].
+  assert (Hwf1 : wf_oct st1).
+  { eapply oct_add_diamond_nosat_hc_wf;
+      [exact Hh | exact Hwf | eapply make_pair_wf; exact Hmp | apply diamond_swap_wf; exact Hwd | exact Hadd]. }
+  destruct saturate; [| inversion Heq; subst; exact Hwf1].
+  destruct (oct_saturate_list_hc h x d (oct_related_diamonds y st1) st1) as [| st2] eqn:Hs1; [discriminate |].
+  assert (Hwf2 : wf_oct st2).
+  { eapply oct_saturate_list_hc_wf; [exact Hh | exact Hwf1 | exact Hwd | | exact Hs1].
+    rewrite Forall_forall. intros [z dz] Hin.
+    exact (proj1 (oct_related_diamonds_aux_spec y (rel_find y st1) st1 z dz Hwf1 Hin)). }
+  eapply oct_saturate_list_hc_wf; [exact Hh | exact Hwf2 | apply diamond_swap_wf; exact Hwd | | exact Heq].
+  rewrite Forall_forall. intros [z dz] Hin.
+  exact (proj1 (oct_related_diamonds_aux_spec x (rel_find x st2) st2 z dz Hwf2 Hin)).
 Qed.
 
 Theorem oct_add_diamond_wf : forall saturate x y d st st',
@@ -1434,22 +1835,57 @@ Theorem oct_add_diamond_wf : forall saturate x y d st st',
   oct_add_diamond saturate x y d st = OVal st' ->
   wf_oct st'.
 Proof.
-  intros saturate x y d st st' Hwf Hwd Heq.
-  unfold oct_add_diamond in Heq.
-  destruct (make_pair x y) as [[p sw] |] eqn:Hmp; [| inversion Heq; subst; exact Hwf].
-  destruct (oct_add_diamond_nosat p (diamond_swap sw d) st) as [| st1] eqn:Hadd; [discriminate |].
+  intros saturate x y d st st'. exact (oct_add_diamond_hc_wf oct_hc_default saturate x y d st st' oct_hc_default_wf).
+Qed.
+
+Theorem oct_add_diamond_hc_sound_int : forall h saturate x y a s st e,
+  wf_oct_hc_hooks h -> wf_oct st -> int_only_oct st ->
+  IvalSpec.wf a -> IvalSpec.wf s ->
+  gamma_oct st e ->
+  gamma_diamond (mk_diamond (OVInt a) (OVInt s)) (e x) (e y) ->
+  exists st', oct_add_diamond_hc h saturate x y (mk_diamond (OVInt a) (OVInt s)) st = OVal st' /\ gamma_oct st' e.
+Proof.
+  intros h saturate x y a s st e Hh Hwf Hint Ha Hs Hg Hgd.
+  unfold oct_add_diamond_hc.
+  destruct (make_pair x y) as [[p sw] |] eqn:Hmp; [| eexists; split; [reflexivity | exact Hg]].
+  destruct (e x) as [vx | fx] eqn:Hx; destruct (e y) as [vy | fy] eqn:Hy; simpl in *;
+    try (destruct Hgd; contradiction).
+  pose proof (make_pair_spec x y p sw Hmp) as Hps.
+  assert (Hadd_ex : exists st1, oct_add_diamond_nosat_hc h p (diamond_swap sw (mk_diamond (OVInt a) (OVInt s))) st = OVal st1 /\ gamma_oct st1 e).
+  { destruct Hps as [[-> [-> _]] | [-> [-> _]]]; simpl in *.
+    - eapply oct_add_diamond_nosat_hc_sound_int; [exact Hh | exact Hwf | exact Hint | exact Ha | exact Hs | exact Hx | exact Hy | exact Hg | simpl; rewrite Hx, Hy; exact Hgd].
+    - eapply oct_add_diamond_nosat_hc_sound_int; [exact Hh | exact Hwf | exact Hint | exact Ha | apply IvalArith.neg_wf; exact Hs | exact Hy | exact Hx | exact Hg | simpl; rewrite Hy, Hx; apply (diamond_swap_sound_int true a s vy vx Ha Hs Hgd)]. }
+  destruct Hadd_ex as [st1 [Hadd Hg1]].
+  rewrite Hadd.
+  destruct saturate; [| eexists; split; [reflexivity | exact Hg1]].
+  assert (Hwd : wf_diamond (mk_diamond (OVInt a) (OVInt s))) by (split; [reflexivity | split; assumption]).
   assert (Hwf1 : wf_oct st1).
-  { eapply oct_add_diamond_nosat_wf;
-      [exact Hwf | eapply make_pair_wf; exact Hmp | apply diamond_swap_wf; exact Hwd | exact Hadd]. }
-  destruct saturate; [| inversion Heq; subst; exact Hwf1].
-  destruct (oct_saturate_list x d (oct_related_diamonds y st1) st1) as [| st2] eqn:Hs1; [discriminate |].
-  assert (Hwf2 : wf_oct st2).
-  { eapply oct_saturate_list_wf; [exact Hwf1 | exact Hwd | | exact Hs1].
-    rewrite Forall_forall. intros [z dz] Hin.
-    exact (proj1 (oct_related_diamonds_aux_spec y (rel_find y st1) st1 z dz Hwf1 Hin)). }
-  eapply oct_saturate_list_wf; [exact Hwf2 | apply diamond_swap_wf; exact Hwd | | exact Heq].
-  rewrite Forall_forall. intros [z dz] Hin.
-  exact (proj1 (oct_related_diamonds_aux_spec x (rel_find x st2) st2 z dz Hwf2 Hin)).
+  { eapply oct_add_diamond_nosat_hc_wf;
+      [exact Hh | exact Hwf | eapply make_pair_wf; exact Hmp | apply diamond_swap_wf; exact Hwd | exact Hadd]. }
+  assert (Hint1 : int_only_oct st1)
+    by exact (oct_add_diamond_nosat_hc_int_only h p (diamond_swap sw (mk_diamond (OVInt a) (OVInt s))) st st1 Hh Hwf Hint (ltac:(destruct sw; reflexivity)) Hadd).
+  assert (Hfa1 : Forall (fun p0 => wf_diamond (snd p0) /\ diamond_kind (snd p0) = VKInt /\
+                           gamma_diamond (snd p0) (e y) (e (fst p0))) (oct_related_diamonds y st1)).
+  { rewrite Forall_forall. intros [z dz] Hin.
+    exact (oct_related_diamonds_aux_sound_int y (rel_find y st1) st1 z dz e Hwf1 Hint1 Hg1 Hin). }
+  pose proof (oct_saturate_list_hc_sound_int h x y (mk_diamond (OVInt a) (OVInt s))
+                (oct_related_diamonds y st1) st1 e Hh Hwf1 Hint1 Hwd eq_refl Hg1
+                (ltac:(rewrite Hx, Hy; exact Hgd)) Hfa1) as [st2 [Hs1 Hg2]].
+  rewrite Hs1.
+  assert (Hfa1_wf : Forall (fun p0 => wf_diamond (snd p0)) (oct_related_diamonds y st1)).
+  { rewrite Forall_forall in *. intros [z dz] Hin. exact (proj1 (Hfa1 _ Hin)). }
+  assert (Hwf2 : wf_oct st2)
+    by (eapply oct_saturate_list_hc_wf; [exact Hh | exact Hwf1 | exact Hwd | exact Hfa1_wf | exact Hs1]).
+  assert (Hint2 : int_only_oct st2)
+    by (eapply oct_saturate_list_hc_int_only; [exact Hh | exact Hwf1 | exact Hwd | exact Hfa1_wf | exact Hint1 | reflexivity | exact Hs1]).
+  assert (Hfa2 : Forall (fun p0 => wf_diamond (snd p0) /\ diamond_kind (snd p0) = VKInt /\
+                           gamma_diamond (snd p0) (e x) (e (fst p0))) (oct_related_diamonds x st2)).
+  { rewrite Forall_forall. intros [z dz] Hin.
+    exact (oct_related_diamonds_aux_sound_int x (rel_find x st2) st2 z dz e Hwf2 Hint2 Hg2 Hin). }
+  apply (oct_saturate_list_hc_sound_int h y x (diamond_swap true (mk_diamond (OVInt a) (OVInt s)))
+           (oct_related_diamonds x st2) st2 e Hh Hwf2 Hint2 (diamond_swap_wf true _ Hwd) eq_refl Hg2).
+  - rewrite Hy, Hx. apply (diamond_swap_sound_int true a s vy vx Ha Hs Hgd).
+  - exact Hfa2.
 Qed.
 
 Theorem oct_add_diamond_sound_int : forall saturate x y a s st e,
@@ -1459,46 +1895,48 @@ Theorem oct_add_diamond_sound_int : forall saturate x y a s st e,
   gamma_diamond (mk_diamond (OVInt a) (OVInt s)) (e x) (e y) ->
   exists st', oct_add_diamond saturate x y (mk_diamond (OVInt a) (OVInt s)) st = OVal st' /\ gamma_oct st' e.
 Proof.
-  intros saturate x y a s st e Hwf Hint Ha Hs Hg Hgd.
-  unfold oct_add_diamond.
+  intros saturate x y a s st e. exact (oct_add_diamond_hc_sound_int oct_hc_default saturate x y a s st e oct_hc_default_wf).
+Qed.
+
+Theorem oct_add_diamond_hc_sound : forall h saturate x y d st e,
+  wf_oct_hc_hooks h -> wf_oct st -> wf_diamond d ->
+  gamma_oct st e ->
+  gamma_diamond d (e x) (e y) ->
+  exists st', oct_add_diamond_hc h saturate x y d st = OVal st' /\ gamma_oct st' e.
+Proof.
+  intros h saturate x y d st e Hh Hwf Hwd Hg Hgd.
+  unfold oct_add_diamond_hc.
   destruct (make_pair x y) as [[p sw] |] eqn:Hmp; [| eexists; split; [reflexivity | exact Hg]].
-  destruct (e x) as [vx | fx] eqn:Hx; destruct (e y) as [vy | fy] eqn:Hy; simpl in *;
-    try (destruct Hgd; contradiction).
   pose proof (make_pair_spec x y p sw Hmp) as Hps.
-  assert (Hadd_ex : exists st1, oct_add_diamond_nosat p (diamond_swap sw (mk_diamond (OVInt a) (OVInt s))) st = OVal st1 /\ gamma_oct st1 e).
-  { destruct Hps as [[-> [-> _]] | [-> [-> _]]]; simpl in *.
-    - eapply oct_add_diamond_nosat_sound_int; [exact Hwf | exact Hint | exact Ha | exact Hs | exact Hx | exact Hy | exact Hg | simpl; rewrite Hx, Hy; exact Hgd].
-    - eapply oct_add_diamond_nosat_sound_int; [exact Hwf | exact Hint | exact Ha | apply IvalArith.neg_wf; exact Hs | exact Hy | exact Hx | exact Hg | simpl; rewrite Hy, Hx; apply (diamond_swap_sound_int true a s vy vx Ha Hs Hgd)]. }
-  destruct Hadd_ex as [st1 [Hadd Hg1]].
+  assert (Hg_swap : gamma_diamond (diamond_swap sw d) (e p.(vp_fst)) (e p.(vp_snd))).
+  { apply diamond_swap_sound; [exact Hwd |].
+    destruct Hps as [[-> [-> _]] | [-> [-> _]]]; exact Hgd. }
+  pose proof (oct_add_diamond_nosat_hc_sound h p (diamond_swap sw d) st e Hh Hwf (diamond_swap_wf sw d Hwd) Hg Hg_swap)
+    as [st1 [Hadd Hg1]].
   rewrite Hadd.
   destruct saturate; [| eexists; split; [reflexivity | exact Hg1]].
-  assert (Hwd : wf_diamond (mk_diamond (OVInt a) (OVInt s))) by (split; [reflexivity | split; assumption]).
   assert (Hwf1 : wf_oct st1).
-  { eapply oct_add_diamond_nosat_wf;
-      [exact Hwf | eapply make_pair_wf; exact Hmp | apply diamond_swap_wf; exact Hwd | exact Hadd]. }
-  assert (Hint1 : int_only_oct st1).
-  { exact (oct_add_diamond_nosat_int_only p (diamond_swap sw (mk_diamond (OVInt a) (OVInt s))) st st1
-             Hint (ltac:(destruct sw; reflexivity)) Hadd). }
-  assert (Hfa1 : Forall (fun p0 => wf_diamond (snd p0) /\ diamond_kind (snd p0) = VKInt /\
-                           gamma_diamond (snd p0) (e y) (e (fst p0))) (oct_related_diamonds y st1)).
+  { eapply oct_add_diamond_nosat_hc_wf;
+      [exact Hh | exact Hwf | eapply make_pair_wf; exact Hmp | apply diamond_swap_wf; exact Hwd | exact Hadd]. }
+  assert (Hfa1 : Forall (fun p0 => wf_diamond (snd p0) /\ gamma_diamond (snd p0) (e y) (e (fst p0)))
+                   (oct_related_diamonds y st1)).
   { rewrite Forall_forall. intros [z dz] Hin.
-    exact (oct_related_diamonds_aux_sound_int y (rel_find y st1) st1 z dz e Hwf1 Hint1 Hg1 Hin). }
-  pose proof (oct_saturate_list_sound_int x y (mk_diamond (OVInt a) (OVInt s))
-                (oct_related_diamonds y st1) st1 e Hwf1 Hint1 Hwd eq_refl Hg1
-                (ltac:(rewrite Hx, Hy; exact Hgd)) Hfa1) as [st2 [Hs1 Hg2]].
+    pose proof (oct_related_diamonds_aux_spec y (rel_find y st1) st1 z dz Hwf1 Hin) as [H1 [_ H2]].
+    split; [exact H1 | apply H2; exact Hg1]. }
+  pose proof (oct_saturate_list_hc_sound h x y d (oct_related_diamonds y st1) st1 e Hh Hwf1 Hwd Hg1 Hgd Hfa1)
+    as [st2 [Hs1 Hg2]].
   rewrite Hs1.
   assert (Hwf2 : wf_oct st2).
-  { eapply oct_saturate_list_wf; [exact Hwf1 | exact Hwd | | exact Hs1].
+  { eapply oct_saturate_list_hc_wf; [exact Hh | exact Hwf1 | exact Hwd | | exact Hs1].
     rewrite Forall_forall in *. intros [z dz] Hin. exact (proj1 (Hfa1 _ Hin)). }
-  assert (Hint2 : int_only_oct st2)
-    by exact (oct_saturate_list_int_only x (mk_diamond (OVInt a) (OVInt s)) _ _ _ Hint1 eq_refl Hs1).
-  assert (Hfa2 : Forall (fun p0 => wf_diamond (snd p0) /\ diamond_kind (snd p0) = VKInt /\
-                           gamma_diamond (snd p0) (e x) (e (fst p0))) (oct_related_diamonds x st2)).
+  assert (Hfa2 : Forall (fun p0 => wf_diamond (snd p0) /\ gamma_diamond (snd p0) (e x) (e (fst p0)))
+                   (oct_related_diamonds x st2)).
   { rewrite Forall_forall. intros [z dz] Hin.
-    exact (oct_related_diamonds_aux_sound_int x (rel_find x st2) st2 z dz e Hwf2 Hint2 Hg2 Hin). }
-  apply (oct_saturate_list_sound_int y x (diamond_swap true (mk_diamond (OVInt a) (OVInt s)))
-           (oct_related_diamonds x st2) st2 e Hwf2 Hint2 (diamond_swap_wf true _ Hwd) eq_refl Hg2).
-  - rewrite Hy, Hx. apply (diamond_swap_sound_int true a s vy vx Ha Hs Hgd).
+    pose proof (oct_related_diamonds_aux_spec x (rel_find x st2) st2 z dz Hwf2 Hin) as [H1 [_ H2]].
+    split; [exact H1 | apply H2; exact Hg2]. }
+  apply (oct_saturate_list_hc_sound h y x (diamond_swap true d) (oct_related_diamonds x st2) st2 e
+           Hh Hwf2 (diamond_swap_wf true d Hwd) Hg2).
+  - apply diamond_swap_sound; [exact Hwd | exact Hgd].
   - exact Hfa2.
 Qed.
 
@@ -1508,40 +1946,16 @@ Theorem oct_add_diamond_sound : forall saturate x y d st e,
   gamma_diamond d (e x) (e y) ->
   exists st', oct_add_diamond saturate x y d st = OVal st' /\ gamma_oct st' e.
 Proof.
-  intros saturate x y d st e Hwf Hwd Hg Hgd.
-  unfold oct_add_diamond.
-  destruct (make_pair x y) as [[p sw] |] eqn:Hmp; [| eexists; split; [reflexivity | exact Hg]].
-  pose proof (make_pair_spec x y p sw Hmp) as Hps.
-  assert (Hg_swap : gamma_diamond (diamond_swap sw d) (e p.(vp_fst)) (e p.(vp_snd))).
-  { apply diamond_swap_sound; [exact Hwd |].
-    destruct Hps as [[-> [-> _]] | [-> [-> _]]]; exact Hgd. }
-  pose proof (oct_add_diamond_nosat_sound p (diamond_swap sw d) st e Hwf (diamond_swap_wf sw d Hwd) Hg Hg_swap)
-    as [st1 [Hadd Hg1]].
-  rewrite Hadd.
-  destruct saturate; [| eexists; split; [reflexivity | exact Hg1]].
-  assert (Hwf1 : wf_oct st1).
-  { eapply oct_add_diamond_nosat_wf;
-      [exact Hwf | eapply make_pair_wf; exact Hmp | apply diamond_swap_wf; exact Hwd | exact Hadd]. }
-  assert (Hfa1 : Forall (fun p0 => wf_diamond (snd p0) /\ gamma_diamond (snd p0) (e y) (e (fst p0)))
-                   (oct_related_diamonds y st1)).
-  { rewrite Forall_forall. intros [z dz] Hin.
-    pose proof (oct_related_diamonds_aux_spec y (rel_find y st1) st1 z dz Hwf1 Hin) as [H1 [_ H2]].
-    split; [exact H1 | apply H2; exact Hg1]. }
-  pose proof (oct_saturate_list_sound x y d (oct_related_diamonds y st1) st1 e Hwf1 Hwd Hg1 Hgd Hfa1)
-    as [st2 [Hs1 Hg2]].
-  rewrite Hs1.
-  assert (Hwf2 : wf_oct st2).
-  { eapply oct_saturate_list_wf; [exact Hwf1 | exact Hwd | | exact Hs1].
-    rewrite Forall_forall in *. intros [z dz] Hin. exact (proj1 (Hfa1 _ Hin)). }
-  assert (Hfa2 : Forall (fun p0 => wf_diamond (snd p0) /\ gamma_diamond (snd p0) (e x) (e (fst p0)))
-                   (oct_related_diamonds x st2)).
-  { rewrite Forall_forall. intros [z dz] Hin.
-    pose proof (oct_related_diamonds_aux_spec x (rel_find x st2) st2 z dz Hwf2 Hin) as [H1 [_ H2]].
-    split; [exact H1 | apply H2; exact Hg2]. }
-  apply (oct_saturate_list_sound y x (diamond_swap true d) (oct_related_diamonds x st2) st2 e
-           Hwf2 (diamond_swap_wf true d Hwd) Hg2).
-  - apply diamond_swap_sound; [exact Hwd | exact Hgd].
-  - exact Hfa2.
+  intros saturate x y d st e. exact (oct_add_diamond_hc_sound oct_hc_default saturate x y d st e oct_hc_default_wf).
+Qed.
+
+Theorem oct_add_hc_wf : forall h saturate x y op v st st',
+  wf_oct_hc_hooks h -> wf_oct st -> wf_oct_val v ->
+  oct_add_hc h saturate x y op v st = OVal st' ->
+  wf_oct st'.
+Proof.
+  intros h saturate x y op v st st' Hh Hwf Hv Heq.
+  eapply oct_add_diamond_hc_wf; [exact Hh | exact Hwf | apply diamond_make_wf; exact Hv | exact Heq].
 Qed.
 
 Theorem oct_add_wf : forall saturate x y op v st st',
@@ -1549,8 +1963,24 @@ Theorem oct_add_wf : forall saturate x y op v st st',
   oct_add saturate x y op v st = OVal st' ->
   wf_oct st'.
 Proof.
-  intros saturate x y op v st st' Hwf Hv Heq.
-  eapply oct_add_diamond_wf; [exact Hwf | apply diamond_make_wf; exact Hv | exact Heq].
+  intros saturate x y op v st st'. exact (oct_add_hc_wf oct_hc_default saturate x y op v st st' oct_hc_default_wf).
+Qed.
+
+Theorem oct_add_hc_sound_int : forall h saturate x y op t st e,
+  wf_oct_hc_hooks h -> wf_oct st -> int_only_oct st ->
+  IvalSpec.wf t ->
+  gamma_oct st e ->
+  gamma_oct_val_rel (OVInt t) op (e x) (e y) ->
+  exists st', oct_add_hc h saturate x y op (OVInt t) st = OVal st' /\ gamma_oct st' e.
+Proof.
+  intros h saturate x y op t st e Hh Hwf Hint Ht Hg Hrel.
+  unfold oct_add_hc.
+  destruct (e x) as [vx | fx] eqn:Hx; destruct (e y) as [vy | fy] eqn:Hy; simpl in Hrel; try contradiction.
+  destruct op; simpl.
+  - apply oct_add_diamond_hc_sound_int; [exact Hh | exact Hwf | exact Hint | exact Ht | apply IvalSpec.top_wf | exact Hg |].
+    rewrite Hx, Hy. exact (diamond_make_sound_int OpAdd t vx vy Hrel).
+  - apply oct_add_diamond_hc_sound_int; [exact Hh | exact Hwf | exact Hint | apply IvalSpec.top_wf | exact Ht | exact Hg |].
+    rewrite Hx, Hy. exact (diamond_make_sound_int OpSub t vx vy Hrel).
 Qed.
 
 Theorem oct_add_sound_int : forall saturate x y op t st e,
@@ -1560,14 +1990,19 @@ Theorem oct_add_sound_int : forall saturate x y op t st e,
   gamma_oct_val_rel (OVInt t) op (e x) (e y) ->
   exists st', oct_add saturate x y op (OVInt t) st = OVal st' /\ gamma_oct st' e.
 Proof.
-  intros saturate x y op t st e Hwf Hint Ht Hg Hrel.
-  unfold oct_add.
-  destruct (e x) as [vx | fx] eqn:Hx; destruct (e y) as [vy | fy] eqn:Hy; simpl in Hrel; try contradiction.
-  destruct op; simpl.
-  - apply oct_add_diamond_sound_int; [exact Hwf | exact Hint | exact Ht | apply IvalSpec.top_wf | exact Hg |].
-    rewrite Hx, Hy. exact (diamond_make_sound_int OpAdd t vx vy Hrel).
-  - apply oct_add_diamond_sound_int; [exact Hwf | exact Hint | apply IvalSpec.top_wf | exact Ht | exact Hg |].
-    rewrite Hx, Hy. exact (diamond_make_sound_int OpSub t vx vy Hrel).
+  intros saturate x y op t st e. exact (oct_add_hc_sound_int oct_hc_default saturate x y op t st e oct_hc_default_wf).
+Qed.
+
+Theorem oct_add_hc_sound : forall h saturate x y op v st e,
+  wf_oct_hc_hooks h -> wf_oct st -> wf_oct_val v ->
+  gamma_oct st e ->
+  gamma_oct_val_rel v op (e x) (e y) ->
+  exists st', oct_add_hc h saturate x y op v st = OVal st' /\ gamma_oct st' e.
+Proof.
+  intros h saturate x y op v st e Hh Hwf Hv Hg Hrel.
+  unfold oct_add_hc.
+  apply oct_add_diamond_hc_sound; [exact Hh | exact Hwf | apply diamond_make_wf; exact Hv | exact Hg |].
+  apply diamond_make_sound. exact Hrel.
 Qed.
 
 Theorem oct_add_sound : forall saturate x y op v st e,
@@ -1576,57 +2011,104 @@ Theorem oct_add_sound : forall saturate x y op v st e,
   gamma_oct_val_rel v op (e x) (e y) ->
   exists st', oct_add saturate x y op v st = OVal st' /\ gamma_oct st' e.
 Proof.
-  intros saturate x y op v st e Hwf Hv Hg Hrel.
-  unfold oct_add.
-  apply oct_add_diamond_sound; [exact Hwf | apply diamond_make_wf; exact Hv | exact Hg |].
-  apply diamond_make_sound. exact Hrel.
+  intros saturate x y op v st e. exact (oct_add_hc_sound oct_hc_default saturate x y op v st e oct_hc_default_wf).
 Qed.
 
 (** ========================================================================= *)
-(** Inclusion soundness                                                       *)
+(** Section 7: Inclusion soundness (parametric [wf_oct_hc_hooks])             *)
 (** ========================================================================= *)
 
-Lemma oct_octs_included_spec : forall st1 l2,
-  oct_octs_included st1 l2 = true ->
-  forall e, In e l2 ->
-    exists d1, oct_find e.(oe_pair) st1 = Some d1 /\ diamond_is_included d1 e.(oe_diamond) = true.
+Lemma diamond_le_refl_refl : forall d, diamond_le_refl d d = true.
+Proof. intro d. unfold diamond_le_refl. rewrite diamond_eqb_refl, orb_true_r. reflexivity. Qed.
+
+Lemma ov_le_refl_refl : forall v, ov_le_refl v v = true.
+Proof. intro v. unfold ov_le_refl. rewrite ov_eqb_refl, orb_true_r. reflexivity. Qed.
+
+Lemma oct_is_included_hc_spec : forall h st1 st2,
+  wf_oct_hc_hooks h -> wf_oct st1 -> wf_oct st2 ->
+  oct_is_included_hc h st1 st2 = true ->
+  (forall p d2, oct_find p st2 = Some d2 ->
+    exists d1, oct_find p st1 = Some d1 /\ (d1 = d2 \/ diamond_is_included d1 d2 = true)) /\
+  (forall v ov2, itv_find v st2 = Some ov2 ->
+    exists ov1, itv_find v st1 = Some ov1 /\ (ov1 = ov2 \/ ov_is_included ov1 ov2 = true)).
 Proof.
-  intros st1 l2. induction l2 as [| e0 es IH]; intros Hinc e Hin; [contradiction |].
-  simpl in Hinc. destruct (oct_find e0.(oe_pair) st1) as [d1 |] eqn:Hf; [| discriminate].
-  rewrite andb_true_iff in Hinc. destruct Hinc as [Hd Hrest].
-  destruct Hin as [<- | Hin']; [exists d1; split; assumption | apply IH; assumption].
+  intros h st1 st2 Hh Hwf1 Hwf2 Hinc.
+  destruct Hh as (_ & Hfr & Hvd & _ & Hfo & _ & Hfi & Hvo & _).
+  destruct Hwf1 as (Hwo1 & Ho1 & Hwi1 & _).
+  destruct Hwf2 as (Hwo2 & Ho2 & Hwi2 & _).
+  unfold oct_is_included_hc in Hinc. rewrite andb_true_iff in Hinc.
+  destruct Hinc as [Hinc_o Hinc_i].
+  assert (Hrow_refl : forall r, oct_row_included_hc h r r = true).
+  { intro r. unfold oct_row_included_hc.
+    apply pt_is_included_refl_any. exact diamond_le_refl_refl. }
+  assert (Hfr_eq : forall r1 r2, h.(hc_fast_eq_row) r1 r2 = true ->
+    wf_ptree r1 -> wf_ptree r2 -> r1 = r2).
+  { intros r1 r2 E Hr1 Hr2. apply wf_ptree_canonical; [exact Hr1 | exact Hr2 | exact (Hfr r1 r2 E)]. }
+  split.
+  - intros [x y] d2 Hf2. unfold oct_find in Hf2; simpl in Hf2.
+    destruct (pt_find x st2.(os_octs)) as [row2|] eqn:Ex2; [| discriminate].
+    assert (Hout : exists row1, pt_find x st1.(os_octs) = Some row1 /\
+      (h.(hc_fast_eq_row) row2 row1 = true \/ oct_row_included_hc h row2 row1 = true)).
+    { (* Use pt_is_included_iff with val_fast_eq := fun _ _ => false? Wait: hc_fast_eq_row is on wf rows! *)
+      pose proof (pt_binary_predicate_spec Pred_Universal
+                    (decide_fast_inclusion h.(hc_fast_eq_oct))
+                    (fun _ r2 r1 => if h.(hc_fast_eq_row) r2 r1 then true else oct_row_included_hc h r2 r1)
+                    pt_is_empty (fun _ => true)
+                    (fun _ _ => false) (fun _ _ => true)) as Hbp.
+      unfold pt_is_included in Hinc_o.
+      rewrite Hbp in Hinc_o; try assumption.
+      - specialize (Hinc_o x). rewrite Ex2 in Hinc_o.
+        destruct (pt_find x st1.(os_octs)) as [row1|] eqn:Ex1; [| discriminate].
+        exists row1. split; [reflexivity |].
+        destruct (h.(hc_fast_eq_row) row2 row1) eqn:Ef; [left; reflexivity | right; exact Hinc_o].
+      - intros t Hwt. rewrite pt_is_empty_iff by exact Hwt.
+        split; [intros Hnil k a Ea; rewrite Hnil in Ea; discriminate
+               | intros H k; destruct (pt_find k t) as [a|] eqn:Ea; [specialize (H k a Ea); discriminate | reflexivity]].
+      - intros t _. split; auto.
+      - intros a b Hwa Hwb. unfold decide_fast_inclusion. split.
+        + destruct (h.(hc_fast_eq_oct) a b) eqn:E.
+          * intros _ k. rewrite (Hfo a b E k).
+            destruct (pt_find k b) as [r|]; [destruct (h.(hc_fast_eq_row) r r); [reflexivity | apply Hrow_refl] | trivial].
+          * destruct a; [intros _ k; unfold pt_find; simpl; destruct (pt_find_aux k (encode_key k) b); trivial | discriminate | discriminate].
+        + destruct (h.(hc_fast_eq_oct) a b); [discriminate | destruct a; discriminate]. }
+    destruct Hout as [row1 [Ex1 [Hfeq_r | Hinc_r]]].
+    + exists d2. unfold oct_find; simpl. rewrite Ex1.
+      rewrite <- (Hfr row2 row1 Hfeq_r y). auto.
+    + destruct (Ho1 x row1 Ex1) as [Hwr1 _].
+      destruct (Ho2 x row2 Ex2) as [Hwr2 _].
+      unfold oct_row_included_hc in Hinc_r.
+      rewrite (pt_is_included_iff h.(hc_fast_eq_row) h.(hc_val_eq_diam) diamond_le_refl
+                 Hfr Hvd diamond_le_refl_refl row2 row1 Hwr2 Hwr1) in Hinc_r.
+      destruct (Hinc_r y d2 Hf2) as [d1 [Ey1 Hle]].
+      exists d1. unfold oct_find; simpl. rewrite Ex1, Ey1.
+      split; [reflexivity |].
+      unfold diamond_le_refl in Hle. apply orb_true_iff in Hle as [Hdi | Heq].
+      * right; exact Hdi.
+      * left; apply diamond_eqb_eq; exact Heq.
+  - intros v ov2 Hf2.
+    rewrite (pt_is_included_iff h.(hc_fast_eq_itv) h.(hc_val_eq_ov) ov_le_refl
+               Hfi Hvo ov_le_refl_refl st2.(os_itvs) st1.(os_itvs) Hwi2 Hwi1) in Hinc_i.
+    destruct (Hinc_i v ov2 Hf2) as [ov1 [Hf1 Hle]].
+    exists ov1. split; [exact Hf1 |].
+    unfold ov_le_refl in Hle. apply orb_true_iff in Hle as [Hov | Heq].
+    + right; exact Hov.
+    + left; apply ov_eqb_eq; exact Heq.
 Qed.
 
-Lemma oct_itvs_included_spec : forall st1 l2,
-  oct_itvs_included st1 l2 = true ->
-  forall e, In e l2 ->
-    exists ov1, itv_find e.(ie_var) st1 = Some ov1 /\ ov_is_included ov1 e.(ie_val) = true.
-Proof.
-  intros st1 l2. induction l2 as [| e0 es IH]; intros Hinc e Hin; [contradiction |].
-  simpl in Hinc. destruct (itv_find e0.(ie_var) st1) as [ov1 |] eqn:Hf; [| discriminate].
-  rewrite andb_true_iff in Hinc. destruct Hinc as [Hov Hrest].
-  destruct Hin as [<- | Hin']; [exists ov1; split; assumption | apply IH; assumption].
-Qed.
-
-Theorem oct_is_included_sound_int : forall st1 st2,
-  wf_oct st1 -> wf_oct st2 ->
+Theorem oct_is_included_hc_sound_int : forall h st1 st2,
+  wf_oct_hc_hooks h -> wf_oct st1 -> wf_oct st2 ->
   int_only_oct st1 -> int_only_oct st2 ->
-  oct_is_included st1 st2 = true ->
+  oct_is_included_hc h st1 st2 = true ->
   forall e, gamma_oct st1 e -> gamma_oct st2 e.
 Proof.
-  intros st1 st2 Hwf1 Hwf2 [Ho1i Hi1i] [Ho2i Hi2i] Hinc e [Ho1 Hi1].
-  unfold oct_is_included in Hinc. rewrite andb_true_iff in Hinc.
-  destruct Hinc as [Hinc_o Hinc_i].
-  destruct Hwf1 as [_ [Hof1 [_ [Hif1 _]]]].
-  destruct Hwf2 as [_ [Hof2 [_ [Hif2 _]]]].
-  rewrite Forall_forall in Hof1, Hif1, Hof2, Hif2, Ho1i, Hi1i, Ho2i, Hi2i.
+  intros h st1 st2 Hh Hwf1 Hwf2 [Ho1i Hi1i] [Ho2i Hi2i] Hinc e [Ho1 Hi1].
+  destruct (oct_is_included_hc_spec h st1 st2 Hh Hwf1 Hwf2 Hinc) as [Hsp_o Hsp_i].
   split.
   - intros p d2 Hf2.
-    apply oct_find_aux_In in Hf2 as Hin2.
-    destruct (oct_octs_included_spec st1 _ Hinc_o _ Hin2) as [d1 [Hf1 Hdi]].
-    apply oct_find_aux_In in Hf1 as Hin1.
-    destruct (Hof1 _ Hin1) as [_ [Hwd1 _]]. destruct (Hof2 _ Hin2) as [_ [Hwd2 _]].
-    specialize (Ho1i _ Hin1). specialize (Ho2i _ Hin2). simpl in *.
+    destruct (Hsp_o p d2 Hf2) as [d1 [Hf1 [<- | Hdi]]]; [exact (Ho1 p d1 Hf1) |].
+    pose proof (wf_oct_find_inv st1 p d1 Hwf1 Hf1) as (_ & Hwd1 & _).
+    pose proof (wf_oct_find_inv st2 p d2 Hwf2 Hf2) as (_ & Hwd2 & _).
+    pose proof (Ho1i p d1 Hf1) as Hk1. pose proof (Ho2i p d2 Hf2) as Hk2.
     destruct d1 as [[a1 | ?] [s1 | ?]]; destruct d2 as [[a2 | ?] [s2 | ?]];
       destruct Hwd1 as [? [Ha1 Hs1]]; destruct Hwd2 as [? [Ha2 Hs2]];
       unfold diamond_kind in *; simpl in *; try discriminate.
@@ -1635,15 +2117,43 @@ Proof.
       simpl in *; try (destruct Hg1; contradiction).
     exact (diamond_is_included_sound_int a1 s1 a2 s2 Ha1 Hs1 Ha2 Hs2 Hdi vx vy Hg1).
   - intros v ov2 Hf2.
-    apply itv_find_aux_In in Hf2 as Hin2.
-    destruct (oct_itvs_included_spec st1 _ Hinc_i _ Hin2) as [ov1 [Hf1 Hovi]].
-    apply itv_find_aux_In in Hf1 as Hin1.
-    specialize (Hif1 _ Hin1). specialize (Hif2 _ Hin2).
-    specialize (Hi1i _ Hin1). specialize (Hi2i _ Hin2). simpl in *.
+    destruct (Hsp_i v ov2 Hf2) as [ov1 [Hf1 [<- | Hovi]]]; [exact (Hi1 v ov1 Hf1) |].
+    pose proof (wf_oct_itv_inv st1 v ov1 Hwf1 Hf1) as Hif1.
+    pose proof (wf_oct_itv_inv st2 v ov2 Hwf2 Hf2) as Hif2.
+    pose proof (Hi1i v ov1 Hf1) as Hk1. pose proof (Hi2i v ov2 Hf2) as Hk2.
     destruct ov1 as [t1 | ?]; destruct ov2 as [t2 | ?]; simpl in *; try discriminate.
     pose proof (Hi1 v _ Hf1) as Hg1.
     destruct (e v) as [vx | ?]; simpl in *; try contradiction.
     exact (ov_is_included_sound_int t1 t2 Hif1 Hif2 Hovi vx Hg1).
+Qed.
+
+Theorem oct_is_included_sound_int : forall st1 st2,
+  wf_oct st1 -> wf_oct st2 ->
+  int_only_oct st1 -> int_only_oct st2 ->
+  oct_is_included st1 st2 = true ->
+  forall e, gamma_oct st1 e -> gamma_oct st2 e.
+Proof.
+  intros st1 st2. exact (oct_is_included_hc_sound_int oct_hc_default st1 st2 oct_hc_default_wf).
+Qed.
+
+Theorem oct_is_included_hc_sound : forall h st1 st2,
+  wf_oct_hc_hooks h -> wf_oct st1 -> wf_oct st2 ->
+  oct_is_included_hc h st1 st2 = true ->
+  forall e, gamma_oct st1 e -> gamma_oct st2 e.
+Proof.
+  intros h st1 st2 Hh Hwf1 Hwf2 Hinc e [Ho1 Hi1].
+  destruct (oct_is_included_hc_spec h st1 st2 Hh Hwf1 Hwf2 Hinc) as [Hsp_o Hsp_i].
+  split.
+  - intros p d2 Hf2.
+    destruct (Hsp_o p d2 Hf2) as [d1 [Hf1 [<- | Hdi]]]; [exact (Ho1 p d1 Hf1) |].
+    pose proof (wf_oct_find_inv st1 p d1 Hwf1 Hf1) as (_ & Hwd1 & _).
+    pose proof (wf_oct_find_inv st2 p d2 Hwf2 Hf2) as (_ & Hwd2 & _).
+    eapply diamond_is_included_sound; [exact Hwd1 | exact Hwd2 | exact Hdi | exact (Ho1 p d1 Hf1)].
+  - intros v ov2 Hf2.
+    destruct (Hsp_i v ov2 Hf2) as [ov1 [Hf1 [<- | Hovi]]]; [exact (Hi1 v ov1 Hf1) |].
+    pose proof (wf_oct_itv_inv st1 v ov1 Hwf1 Hf1) as Hif1.
+    pose proof (wf_oct_itv_inv st2 v ov2 Hwf2 Hf2) as Hif2.
+    eapply ov_is_included_sound; [exact Hif1 | exact Hif2 | exact Hovi | exact (Hi1 v ov1 Hf1)].
 Qed.
 
 Theorem oct_is_included_sound : forall st1 st2,
@@ -1651,366 +2161,608 @@ Theorem oct_is_included_sound : forall st1 st2,
   oct_is_included st1 st2 = true ->
   forall e, gamma_oct st1 e -> gamma_oct st2 e.
 Proof.
-  intros st1 st2 Hwf1 Hwf2 Hinc e [Ho1 Hi1].
-  unfold oct_is_included in Hinc. rewrite andb_true_iff in Hinc.
-  destruct Hinc as [Hinc_o Hinc_i].
-  destruct Hwf1 as [_ [Hof1 [_ [Hif1 _]]]].
-  destruct Hwf2 as [_ [Hof2 [_ [Hif2 _]]]].
-  rewrite Forall_forall in Hof1, Hif1, Hof2, Hif2.
-  split.
-  - intros p d2 Hf2.
-    apply oct_find_aux_In in Hf2 as Hin2.
-    destruct (oct_octs_included_spec st1 _ Hinc_o _ Hin2) as [d1 [Hf1 Hdi]].
-    apply oct_find_aux_In in Hf1 as Hin1.
-    destruct (Hof1 _ Hin1) as [_ [Hwd1 _]]. destruct (Hof2 _ Hin2) as [_ [Hwd2 _]].
-    eapply diamond_is_included_sound; [exact Hwd1 | exact Hwd2 | exact Hdi | apply Ho1; exact Hf1].
-  - intros v ov2 Hf2.
-    apply itv_find_aux_In in Hf2 as Hin2.
-    destruct (oct_itvs_included_spec st1 _ Hinc_i _ Hin2) as [ov1 [Hf1 Hovi]].
-    apply itv_find_aux_In in Hf1 as Hin1.
-    eapply ov_is_included_sound; [exact (Hif1 _ Hin1) | exact (Hif2 _ Hin2) | exact Hovi | apply Hi1; exact Hf1].
+  intros st1 st2. exact (oct_is_included_hc_sound oct_hc_default st1 st2 oct_hc_default_wf).
 Qed.
 
 (** ========================================================================= *)
-(** Generic merge lemmas for [oct_join] and [oct_widen]                       *)
+(** Section 8: Join and Widen WF & Soundness (parametric [wf_oct_hc_hooks])   *)
 (** ========================================================================= *)
 
 Lemma infer_diamond_opt_wf : forall p st d,
   wf_oct st -> infer_diamond_opt p st = Some d -> wf_diamond d.
 Proof.
-  intros p st d Hwf Heq.
-  unfold infer_diamond_opt in Heq.
-  destruct (itv_find p.(vp_fst) st) as [v1 |] eqn:H1; [| discriminate].
-  destruct (itv_find p.(vp_snd) st) as [v2 |] eqn:H2; [| discriminate].
-  destruct (var_kind_eqb (ov_kind v1) (ov_kind v2)); [| discriminate].
-  inversion Heq; subst.
-  destruct Hwf as [_ [_ [_ [Hif _]]]]. rewrite Forall_forall in Hif.
+  intros [x y] st d Hwf Hinf. unfold infer_diamond_opt in Hinf; simpl in Hinf.
+  destruct (itv_find x st) as [v1|] eqn:E1; [| discriminate].
+  destruct (itv_find y st) as [v2|] eqn:E2; [| discriminate].
+  destruct (var_kind_eqb (ov_kind v1) (ov_kind v2)) eqn:Hk; [| discriminate].
+  apply var_kind_eqb_eq in Hk. inversion Hinf; subst.
   apply diamond_from_intervals_wf;
-    [exact (Hif _ (itv_find_aux_In _ _ _ H1)) | exact (Hif _ (itv_find_aux_In _ _ _ H2))].
+    [exact (wf_oct_itv_inv st x v1 Hwf E1) | exact (wf_oct_itv_inv st y v2 Hwf E2)].
 Qed.
 
 Lemma infer_diamond_opt_int_only : forall p st d,
   int_only_oct st -> infer_diamond_opt p st = Some d -> diamond_kind d = VKInt.
 Proof.
-  intros p st d [_ Hi] Heq.
-  unfold infer_diamond_opt in Heq.
-  destruct (itv_find p.(vp_fst) st) as [v1 |] eqn:H1; [| discriminate].
-  destruct (itv_find p.(vp_snd) st) as [v2 |] eqn:H2; [| discriminate].
+  intros [x y] st d [_ Hi] Hinf. unfold infer_diamond_opt in Hinf; simpl in Hinf.
+  destruct (itv_find x st) as [v1|] eqn:E1; [| discriminate].
+  destruct (itv_find y st) as [v2|] eqn:E2; [| discriminate].
   destruct (var_kind_eqb (ov_kind v1) (ov_kind v2)); [| discriminate].
-  inversion Heq; subst.
-  rewrite Forall_forall in Hi.
-  specialize (Hi _ (itv_find_aux_In _ _ _ H1)). simpl in Hi.
-  unfold diamond_kind, diamond_from_intervals; simpl.
-  rewrite ov_add_kind. exact Hi.
+  inversion Hinf; subst. pose proof (Hi x v1 E1) as Hk1. pose proof (Hi y v2 E2) as Hk2.
+  destruct v1, v2; simpl in *; try discriminate; reflexivity.
 Qed.
 
 Lemma infer_diamond_opt_sound_int : forall p st d e,
-  wf_oct st -> int_only_oct st ->
-  gamma_oct st e ->
+  wf_oct st -> int_only_oct st -> gamma_oct st e ->
   infer_diamond_opt p st = Some d ->
   gamma_diamond d (e p.(vp_fst)) (e p.(vp_snd)).
 Proof.
-  intros p st d e Hwf [_ Hii] [_ Hi] Heq.
-  unfold infer_diamond_opt in Heq.
-  destruct (itv_find p.(vp_fst) st) as [v1 |] eqn:H1; [| discriminate].
-  destruct (itv_find p.(vp_snd) st) as [v2 |] eqn:H2; [| discriminate].
+  intros [x y] st d e Hwf [_ Hi_int] [_ Hi] Hinf.
+  unfold infer_diamond_opt in Hinf; simpl in Hinf.
+  destruct (itv_find x st) as [v1|] eqn:E1; [| discriminate].
+  destruct (itv_find y st) as [v2|] eqn:E2; [| discriminate].
   destruct (var_kind_eqb (ov_kind v1) (ov_kind v2)); [| discriminate].
-  inversion Heq; subst.
-  destruct Hwf as [_ [_ [_ [Hif _]]]]. rewrite Forall_forall in Hif, Hii.
-  specialize (Hif _ (itv_find_aux_In _ _ _ H1)) as Hw1.
-  specialize (Hif _ (itv_find_aux_In _ _ _ H2)) as Hw2.
-  specialize (Hii _ (itv_find_aux_In _ _ _ H1)) as Hk1.
-  specialize (Hii _ (itv_find_aux_In _ _ _ H2)) as Hk2.
-  simpl in *.
-  destruct v1 as [t1 | ?]; destruct v2 as [t2 | ?]; simpl in *; try discriminate.
-  pose proof (Hi _ _ H1) as Hg1. pose proof (Hi _ _ H2) as Hg2.
-  destruct (e p.(vp_fst)) as [vx | ?]; destruct (e p.(vp_snd)) as [vy | ?]; simpl in *; try contradiction.
-  apply diamond_from_intervals_sound_int; assumption.
+  inversion Hinf; subst.
+  pose proof (wf_oct_itv_inv st x v1 Hwf E1) as Hw1.
+  pose proof (wf_oct_itv_inv st y v2 Hwf E2) as Hw2.
+  pose proof (Hi_int x v1 E1) as Hk1. pose proof (Hi_int y v2 E2) as Hk2.
+  destruct v1 as [t1|?]; destruct v2 as [t2|?]; simpl in *; try discriminate.
+  pose proof (Hi x _ E1) as Hg1. pose proof (Hi y _ E2) as Hg2.
+  destruct (e x) as [vx|?]; destruct (e y) as [vy|?]; simpl in *; try contradiction.
+  exact (diamond_from_intervals_sound_int t1 t2 Hw1 Hw2 vx vy Hg1 Hg2).
 Qed.
 
 Lemma infer_diamond_opt_sound : forall p st d e,
-  wf_oct st ->
-  gamma_oct st e ->
+  wf_oct st -> gamma_oct st e ->
   infer_diamond_opt p st = Some d ->
   gamma_diamond d (e p.(vp_fst)) (e p.(vp_snd)).
 Proof.
-  intros p st d e Hwf [_ Hi] Heq.
-  unfold infer_diamond_opt in Heq.
-  destruct (itv_find p.(vp_fst) st) as [v1 |] eqn:H1; [| discriminate].
-  destruct (itv_find p.(vp_snd) st) as [v2 |] eqn:H2; [| discriminate].
+  intros [x y] st d e Hwf [_ Hi] Hinf.
+  unfold infer_diamond_opt in Hinf; simpl in Hinf.
+  destruct (itv_find x st) as [v1|] eqn:E1; [| discriminate].
+  destruct (itv_find y st) as [v2|] eqn:E2; [| discriminate].
   destruct (var_kind_eqb (ov_kind v1) (ov_kind v2)) eqn:Hk; [| discriminate].
-  apply var_kind_eqb_eq in Hk.
-  inversion Heq; subst.
-  destruct Hwf as [_ [_ [_ [Hif _]]]]. rewrite Forall_forall in Hif.
+  apply var_kind_eqb_eq in Hk. inversion Hinf; subst.
   apply diamond_from_intervals_sound;
-    [exact (Hif _ (itv_find_aux_In _ _ _ H1))
-    | exact (Hif _ (itv_find_aux_In _ _ _ H2))
-    | exact Hk
-    | apply Hi; exact H1
-    | apply Hi; exact H2].
+    [exact (wf_oct_itv_inv st x v1 Hwf E1) | exact (wf_oct_itv_inv st y v2 Hwf E2)
+    | exact Hk | exact (Hi x v1 E1) | exact (Hi y v2 E2)].
 Qed.
 
-Ltac lift_merge_in H :=
-  destruct H as [[da [db [H1 [H2 [H3 H4]]]]] | [[da [db [H1 [H2 [H3 H4]]]]] | [da [db [H1 [H2 [H3 H4]]]]]]];
-  [left; exists da, db; repeat split; try assumption; try (right; exact H1); try (right; exact H2)
-  | right; left; exists da, db; repeat split; try assumption; try (right; exact H1)
-  | right; right; exists da, db; repeat split; try assumption; try (right; exact H2)].
-
-Lemma merge_octs_join_like_In : forall comb infer_itvs st1 st2 l1 l2 e,
-  In e (merge_octs_join_like comb infer_itvs st1 st2 l1 l2) ->
-  (exists d1 d2, In (mk_oct_entry e.(oe_pair) d1) l1 /\ In (mk_oct_entry e.(oe_pair) d2) l2 /\
-     diamond_kind d1 = diamond_kind d2 /\ e.(oe_diamond) = comb d1 d2) \/
-  (exists d1 d2, In (mk_oct_entry e.(oe_pair) d1) l1 /\ infer_diamond_opt e.(oe_pair) st2 = Some d2 /\
-     diamond_kind d1 = diamond_kind d2 /\ e.(oe_diamond) = comb d1 d2) \/
-  (exists d1 d2, infer_diamond_opt e.(oe_pair) st1 = Some d1 /\ In (mk_oct_entry e.(oe_pair) d2) l2 /\
-     diamond_kind d1 = diamond_kind d2 /\ e.(oe_diamond) = comb d1 d2).
+Lemma infer_row_with_other_hc_spec : forall h comb from_left other x row,
+  wf_oct_hc_hooks h -> wf_ptree row ->
+  wf_ptree (infer_row_with_other_hc h comb from_left other x row) /\
+  forall y,
+    pt_find y (infer_row_with_other_hc h comb from_left other x row) =
+    match pt_find y row with
+    | None => None
+    | Some d =>
+        match infer_diamond_opt (mk_pair x y) other with
+        | None => None
+        | Some d_inf =>
+            if var_kind_eqb (diamond_kind d) (diamond_kind d_inf) then
+              let d' := if from_left then comb d d_inf else comb d_inf d in
+              if diamond_is_top d' then None else Some d'
+            else None
+        end
+    end.
 Proof.
-  intros comb infer_itvs st1 st2 l1.
-  induction l1 as [| [p1 d1] es1 IH1]; intros l2.
-  - induction l2 as [| [p2 d2] es2 IH2]; intros e Hin; simpl in Hin; [contradiction |].
-    destruct infer_itvs; [| contradiction].
-    destruct (infer_diamond_opt p2 st1) as [di1 |] eqn:Hinf; [| specialize (IH2 e Hin); lift_merge_in IH2].
-    destruct (var_kind_eqb (diamond_kind di1) (diamond_kind d2)) eqn:Hk;
-      [| specialize (IH2 e Hin); lift_merge_in IH2].
-    destruct (diamond_is_top (comb di1 d2)).
-    + specialize (IH2 e Hin); lift_merge_in IH2.
-    + destruct Hin as [<- | Hin'].
-      * apply var_kind_eqb_eq in Hk. right; right. exists di1, d2. simpl.
-        split; [exact Hinf | split; [left; reflexivity | split; [exact Hk | reflexivity]]].
-      * specialize (IH2 e Hin'); lift_merge_in IH2.
-  - induction l2 as [| [p2 d2] es2 IH2]; intros e Hin; simpl in Hin.
-    + destruct infer_itvs; [| contradiction].
-      destruct (infer_diamond_opt p1 st2) as [di2 |] eqn:Hinf;
-        [| specialize (IH1 [] e Hin); lift_merge_in IH1].
-      destruct (var_kind_eqb (diamond_kind d1) (diamond_kind di2)) eqn:Hk;
-        [| specialize (IH1 [] e Hin); lift_merge_in IH1].
-      destruct (diamond_is_top (comb d1 di2)).
-      * specialize (IH1 [] e Hin); lift_merge_in IH1.
-      * destruct Hin as [<- | Hin'].
-        -- apply var_kind_eqb_eq in Hk. right; left. exists d1, di2. simpl.
-           split; [left; reflexivity | split; [exact Hinf | split; [exact Hk | reflexivity]]].
-        -- specialize (IH1 [] e Hin'); lift_merge_in IH1.
-    + destruct (pair_compare p1 p2) eqn:Hc.
-      * apply pair_compare_eq in Hc. subst p2.
-        destruct (var_kind_eqb (diamond_kind d1) (diamond_kind d2)) eqn:Hk.
-        -- destruct (diamond_is_top (comb d1 d2)).
-           ++ specialize (IH1 es2 e Hin); lift_merge_in IH1.
-           ++ destruct Hin as [<- | Hin'].
-              ** apply var_kind_eqb_eq in Hk. left. exists d1, d2. simpl.
-                 split; [left; reflexivity | split; [left; reflexivity | split; [exact Hk | reflexivity]]].
-              ** specialize (IH1 es2 e Hin'); lift_merge_in IH1.
-        -- specialize (IH1 es2 e Hin); lift_merge_in IH1.
-      * destruct infer_itvs.
-        -- destruct (infer_diamond_opt p1 st2) as [di2 |] eqn:Hinf;
-             [| specialize (IH1 (mk_oct_entry p2 d2 :: es2) e Hin); lift_merge_in IH1].
-           destruct (var_kind_eqb (diamond_kind d1) (diamond_kind di2)) eqn:Hk;
-             [| specialize (IH1 (mk_oct_entry p2 d2 :: es2) e Hin); lift_merge_in IH1].
-           destruct (diamond_is_top (comb d1 di2)).
-           ++ specialize (IH1 (mk_oct_entry p2 d2 :: es2) e Hin); lift_merge_in IH1.
-           ++ destruct Hin as [<- | Hin'].
-              ** apply var_kind_eqb_eq in Hk. right; left. exists d1, di2. simpl.
-                 split; [left; reflexivity | split; [exact Hinf | split; [exact Hk | reflexivity]]].
-              ** specialize (IH1 (mk_oct_entry p2 d2 :: es2) e Hin'); lift_merge_in IH1.
-        -- specialize (IH1 (mk_oct_entry p2 d2 :: es2) e Hin); lift_merge_in IH1.
-      * destruct infer_itvs.
-        -- destruct (infer_diamond_opt p2 st1) as [di1 |] eqn:Hinf;
-             [| specialize (IH2 e Hin); lift_merge_in IH2].
-           destruct (var_kind_eqb (diamond_kind di1) (diamond_kind d2)) eqn:Hk;
-             [| specialize (IH2 e Hin); lift_merge_in IH2].
-           destruct (diamond_is_top (comb di1 d2)).
-           ++ specialize (IH2 e Hin); lift_merge_in IH2.
-           ++ destruct Hin as [<- | Hin'].
-              ** apply var_kind_eqb_eq in Hk. right; right. exists di1, d2. simpl.
-                 split; [exact Hinf | split; [left; reflexivity | split; [exact Hk | reflexivity]]].
-              ** specialize (IH2 e Hin'); lift_merge_in IH2.
-        -- specialize (IH2 e Hin); lift_merge_in IH2.
+  intros h comb from_left other x row Hh Hwr.
+  destruct Hh as (Hir & _).
+  unfold infer_row_with_other_hc, infer_diamond_opt; simpl.
+  destruct (itv_find x other) as [vx|] eqn:Ex.
+  - pose proof (pt_filter_map_hc_wf_and_find h.(hc_intern_row)
+                  (fun y d =>
+                     match itv_find y other with
+                     | None => None
+                     | Some vy =>
+                         if var_kind_eqb (ov_kind vx) (ov_kind vy) then
+                           let d_inf := diamond_from_intervals vx vy in
+                           if var_kind_eqb (diamond_kind d) (diamond_kind d_inf) then
+                             let d' := if from_left then comb d d_inf else comb d_inf d in
+                             if diamond_is_top d' then None else Some d'
+                           else None
+                         else None
+                     end) row Hir Hwr) as [Hwf' Hfind'].
+    split; [exact Hwf' |].
+    intro y. rewrite Hfind'.
+    destruct (pt_find y row) as [d|]; [| reflexivity].
+    destruct (itv_find y other) as [vy|]; [| reflexivity].
+    destruct (var_kind_eqb (ov_kind vx) (ov_kind vy)); reflexivity.
+  - split; [constructor |].
+    intro y. destruct (pt_find y row); reflexivity.
 Qed.
 
-Lemma merge_octs_join_like_pair_In : forall comb infer_itvs st1 st2 l1 l2 e,
-  In e (merge_octs_join_like comb infer_itvs st1 st2 l1 l2) ->
-  (exists d1, In (mk_oct_entry e.(oe_pair) d1) l1) \/
-  (exists d2, In (mk_oct_entry e.(oe_pair) d2) l2).
+Lemma merge_row_join_like_hc_spec : forall h comb infer_itvs st1 st2 x row1 row2,
+  wf_oct_hc_hooks h -> wf_ptree row1 -> wf_ptree row2 ->
+  match merge_row_join_like_hc h comb infer_itvs st1 st2 x row1 row2 with
+  | None => Logic.True
+  | Some r =>
+      wf_ptree r /\
+      (row1 <> Empty -> row2 <> Empty -> r <> Empty) /\
+      forall y d, pt_find y r = Some d ->
+        (exists d1 d2, pt_find y row1 = Some d1 /\ pt_find y row2 = Some d2 /\
+          ((d1 = d2 /\ d = d1) \/ (diamond_kind d1 = diamond_kind d2 /\ d = comb d1 d2))) \/
+        (infer_itvs = true /\ exists d1 d2, pt_find y row1 = Some d1 /\ pt_find y row2 = None /\
+          infer_diamond_opt (mk_pair x y) st2 = Some d2 /\
+          diamond_kind d1 = diamond_kind d2 /\ d = comb d1 d2) \/
+        (infer_itvs = true /\ exists d1 d2, pt_find y row1 = None /\ pt_find y row2 = Some d2 /\
+          infer_diamond_opt (mk_pair x y) st1 = Some d1 /\
+          diamond_kind d1 = diamond_kind d2 /\ d = comb d1 d2)
+  end.
 Proof.
-  intros comb infer_itvs st1 st2 l1 l2 e Hin.
-  apply merge_octs_join_like_In in Hin.
-  destruct Hin as [[d1 [d2 [H1 _]]] | [[d1 [d2 [H1 _]]] | [d1 [d2 [_ [H2 _]]]]]];
-    [left; exists d1; exact H1 | left; exists d1; exact H1 | right; exists d2; exact H2].
+  intros h comb infer_itvs st1 st2 x row1 row2 Hh Hw1 Hw2.
+  destruct Hh as (Hir & Hfr & Hvd & Hio & Hfo & Hii & Hfi & Hvo & Hips & Hfps & Hipm & Hfpm & Hiom & Hfom & Hvbr & Hivd & Hfvd & Hvvd).
+  assert (Hh_full : wf_oct_hc_hooks h) by (unfold wf_oct_hc_hooks; repeat split; assumption).
+  unfold merge_row_join_like_hc.
+  destruct (h.(hc_fast_eq_row) row1 row2) eqn:Efr.
+  - repeat split; [exact Hw1 | intros Hne _; exact Hne |].
+    intros y d Hf. left. exists d, d.
+    rewrite <- (Hfr row1 row2 Efr y). auto.
+  - destruct (pt_equal h.(hc_fast_eq_row) h.(hc_val_eq_diam) diamond_eqb row1 row2) eqn:Eeq.
+    + rewrite (pt_equal_iff h.(hc_fast_eq_row) h.(hc_val_eq_diam) diamond_eqb Hfr Hvd diamond_eqb_eq row1 row2 Hw1 Hw2) in Eeq.
+      subst row2. repeat split; [exact Hw1 | intros Hne _; exact Hne |].
+      intros y d Hf. left. exists d, d. auto.
+    + set (f_l := fun y d =>
+        if infer_itvs then
+          match infer_diamond_opt (mk_pair x y) st2 with
+          | None => None
+          | Some d2 =>
+              if var_kind_eqb (diamond_kind d) (diamond_kind d2) then
+                let d' := comb d d2 in if diamond_is_top d' then None else Some d'
+              else None
+          end
+        else None).
+      set (f_r := fun y d =>
+        if infer_itvs then
+          match infer_diamond_opt (mk_pair x y) st1 with
+          | None => None
+          | Some d1 =>
+              if var_kind_eqb (diamond_kind d) (diamond_kind d1) then
+                let d' := comb d1 d in if diamond_is_top d' then None else Some d'
+              else None
+          end
+        else None).
+      pose proof (pt_generic_merge_hc_spec h.(hc_intern_row)
+                    (fun a b => if h.(hc_fast_eq_row) a b then Some a else None)
+                    (fun a => if infer_itvs then infer_row_with_other_hc h comb true st2 x a else Empty)
+                    (fun b => if infer_itvs then infer_row_with_other_hc h comb false st1 x b else Empty)
+                    (fun _ d1 d2 => oct_diamond_comb_opt h comb d1 d2)
+                    f_l f_r Hir) as Hspec.
+      assert (Hleft : forall t, wf_ptree t ->
+        wf_ptree (if infer_itvs then infer_row_with_other_hc h comb true st2 x t else Empty) /\
+        forall k, pt_find k (if infer_itvs then infer_row_with_other_hc h comb true st2 x t else Empty) =
+                  match pt_find k t with Some a => f_l k a | None => None end).
+      { intros t Hwt. destruct infer_itvs.
+        - exact (infer_row_with_other_hc_spec h comb true st2 x t Hh_full Hwt).
+        - split; [constructor | intro k; destruct (pt_find k t); reflexivity]. }
+      assert (Hright : forall t, wf_ptree t ->
+        wf_ptree (if infer_itvs then infer_row_with_other_hc h comb false st1 x t else Empty) /\
+        forall k, pt_find k (if infer_itvs then infer_row_with_other_hc h comb false st1 x t else Empty) =
+                  match pt_find k t with Some b => f_r k b | None => None end).
+      { intros t Hwt. destruct infer_itvs.
+        - exact (infer_row_with_other_hc_spec h comb false st1 x t Hh_full Hwt).
+        - split; [constructor | intro k; destruct (pt_find k t); reflexivity]. }
+      assert (Hfast : forall a b res, wf_ptree a -> wf_ptree b ->
+        (if h.(hc_fast_eq_row) a b then Some a else None) = Some res ->
+        wf_ptree res /\
+        forall k, pt_find k res =
+                  merge_spec f_l f_r (fun _ d1 d2 => oct_diamond_comb_opt h comb d1 d2) k (pt_find k a) (pt_find k b)).
+      { intros a b res Hwa Hwb Hfs. destruct (h.(hc_fast_eq_row) a b) eqn:Eab; [| discriminate].
+        inversion Hfs; subst res. split; [exact Hwa |].
+        intro k. rewrite <- (Hfr a b Eab k). unfold merge_spec.
+        destruct (pt_find k a) as [d|]; [| reflexivity].
+        unfold oct_diamond_comb_opt. destruct (h.(hc_val_eq_diam) d d); [reflexivity |].
+        rewrite diamond_eqb_refl. reflexivity. }
+      destruct (Hspec Hleft Hright Hfast row1 row2 Hw1 Hw2) as [Hwfr Hfr_spec].
+      set (r := pt_generic_merge_hc _ _ _ _ _ row1 row2) in *.
+      destruct (pt_is_empty r) eqn:Eemp; [exact Logic.I |].
+      repeat split; [exact Hwfr | intros _ _ He; rewrite He in Eemp; discriminate |].
+      intros y d Hf. rewrite Hfr_spec in Hf. unfold merge_spec in Hf.
+      destruct (pt_find y row1) as [d1|] eqn:E1; destruct (pt_find y row2) as [d2|] eqn:E2; [| | | discriminate].
+      * left. exists d1, d2. repeat split; try reflexivity.
+        unfold oct_diamond_comb_opt in Hf.
+        destruct (h.(hc_val_eq_diam) d1 d2) eqn:Ev.
+        -- left. split; [exact (Hvd d1 d2 Ev) | congruence].
+        -- destruct (diamond_eqb d1 d2) eqn:Ed.
+           ++ left. split; [apply diamond_eqb_eq; exact Ed | congruence].
+           ++ destruct (var_kind_eqb (diamond_kind d1) (diamond_kind d2)) eqn:Hk; [| discriminate].
+              apply var_kind_eqb_eq in Hk.
+              destruct (diamond_is_top (comb d1 d2)); [discriminate | right; split; [exact Hk | congruence]].
+      * right; left. unfold f_l in Hf. destruct infer_itvs; [| discriminate].
+        split; [reflexivity |].
+        destruct (infer_diamond_opt (mk_pair x y) st2) as [d2|] eqn:Hinf; [| discriminate].
+        destruct (var_kind_eqb (diamond_kind d1) (diamond_kind d2)) eqn:Hk; [| discriminate].
+        apply var_kind_eqb_eq in Hk.
+        destruct (diamond_is_top (comb d1 d2)); [discriminate |].
+        exists d1, d2. repeat split; try assumption; congruence.
+      * right; right. unfold f_r in Hf. destruct infer_itvs; [| discriminate].
+        split; [reflexivity |].
+        destruct (infer_diamond_opt (mk_pair x y) st1) as [d1|] eqn:Hinf; [| discriminate].
+        destruct (var_kind_eqb (diamond_kind d2) (diamond_kind d1)) eqn:Hk; [| discriminate].
+        apply var_kind_eqb_eq in Hk.
+        destruct (diamond_is_top (comb d1 d2)); [discriminate |].
+        exists d1, d2. repeat split; try assumption; [symmetry; exact Hk | congruence].
 Qed.
 
-Lemma oct_entries_sorted_cons_lt : forall e l,
-  oct_entries_sorted l ->
-  (forall e', In e' l -> pair_lt e.(oe_pair) e'.(oe_pair)) ->
-  oct_entries_sorted (e :: l).
+Lemma merge_octs_join_like_hc_spec : forall h comb infer_itvs st1 st2,
+  wf_oct_hc_hooks h -> wf_oct st1 -> wf_oct st2 ->
+  let octs := merge_octs_join_like_hc h comb infer_itvs st1 st2 in
+  wf_ptree octs /\
+  (forall x row, pt_find x octs = Some row -> wf_ptree row /\ row <> Empty) /\
+  (forall p d,
+    (match pt_find p.(vp_fst) octs with None => None | Some r => pt_find p.(vp_snd) r end) = Some d ->
+    wf_pair p /\
+    ((exists d1 d2, oct_find p st1 = Some d1 /\ oct_find p st2 = Some d2 /\
+        ((d1 = d2 /\ d = d1) \/ (diamond_kind d1 = diamond_kind d2 /\ d = comb d1 d2))) \/
+     (infer_itvs = true /\ exists d1 d2, oct_find p st1 = Some d1 /\ oct_find p st2 = None /\
+        infer_diamond_opt p st2 = Some d2 /\
+        diamond_kind d1 = diamond_kind d2 /\ d = comb d1 d2) \/
+     (infer_itvs = true /\ exists d1 d2, oct_find p st1 = None /\ oct_find p st2 = Some d2 /\
+        infer_diamond_opt p st1 = Some d1 /\
+        diamond_kind d1 = diamond_kind d2 /\ d = comb d1 d2))).
 Proof.
-  intros e [| e1 es] Hs Hlt; simpl; [exact I |].
-  split; [apply Hlt; left; reflexivity | exact Hs].
+  intros h comb infer_itvs st1 st2 Hh Hwf1 Hwf2.
+  pose proof Hh as Hh_save.
+  destruct Hh as (Hir & Hfr & Hvd & Hio & Hfo & _).
+  destruct Hwf1 as (Hwo1 & Ho1 & _).
+  destruct Hwf2 as (Hwo2 & Ho2 & _).
+  set (f_l := fun x row =>
+    if infer_itvs then
+      let r := infer_row_with_other_hc h comb true st2 x row in
+      if pt_is_empty r then None else Some r
+    else None).
+  set (f_r := fun x row =>
+    if infer_itvs then
+      let r := infer_row_with_other_hc h comb false st1 x row in
+      if pt_is_empty r then None else Some r
+    else None).
+  pose proof (pt_generic_merge_hc_spec h.(hc_intern_oct)
+                (fun a b => if h.(hc_fast_eq_oct) a b then Some a else None)
+                (fun a => if infer_itvs then infer_octs_with_other_hc h comb true st2 a else Empty)
+                (fun b => if infer_itvs then infer_octs_with_other_hc h comb false st1 b else Empty)
+                (fun x r1 r2 => merge_row_join_like_hc h comb infer_itvs st1 st2 x r1 r2)
+                f_l f_r Hio) as Hspec.
+  assert (Hleft : forall t, wf_ptree t ->
+    wf_ptree (if infer_itvs then infer_octs_with_other_hc h comb true st2 t else Empty) /\
+    forall k, pt_find k (if infer_itvs then infer_octs_with_other_hc h comb true st2 t else Empty) =
+              match pt_find k t with Some a => f_l k a | None => None end).
+  { intros t Hwt. destruct infer_itvs.
+    - unfold infer_octs_with_other_hc. apply pt_filter_map_hc_wf_and_find; assumption.
+    - split; [constructor | intro k; destruct (pt_find k t); reflexivity]. }
+  assert (Hright : forall t, wf_ptree t ->
+    wf_ptree (if infer_itvs then infer_octs_with_other_hc h comb false st1 t else Empty) /\
+    forall k, pt_find k (if infer_itvs then infer_octs_with_other_hc h comb false st1 t else Empty) =
+              match pt_find k t with Some b => f_r k b | None => None end).
+  { intros t Hwt. destruct infer_itvs.
+    - unfold infer_octs_with_other_hc. apply pt_filter_map_hc_wf_and_find; assumption.
+    - split; [constructor | intro k; destruct (pt_find k t); reflexivity]. }
+  assert (Hfast : forall a b res, wf_ptree a -> wf_ptree b ->
+    (if h.(hc_fast_eq_oct) a b then Some a else None) = Some res ->
+    wf_ptree res /\
+    forall k, pt_find k res =
+              merge_spec f_l f_r (fun x r1 r2 => merge_row_join_like_hc h comb infer_itvs st1 st2 x r1 r2)
+                k (pt_find k a) (pt_find k b)).
+  { intros a b res Hwa Hwb Hfs. destruct (h.(hc_fast_eq_oct) a b) eqn:Eab; [| discriminate].
+    inversion Hfs; subst res. split; [exact Hwa |].
+    intro k. rewrite <- (Hfo a b Eab k). unfold merge_spec.
+    destruct (pt_find k a) as [r|]; [| reflexivity].
+    unfold merge_row_join_like_hc.
+    destruct (h.(hc_fast_eq_row) r r); [reflexivity |].
+    rewrite (pt_equal_refl_any _ _ _ diamond_eqb_refl r). reflexivity. }
+  destruct (Hspec Hleft Hright Hfast st1.(os_octs) st2.(os_octs) Hwo1 Hwo2) as [Hwf_m Hfind_m].
+  simpl. unfold merge_octs_join_like_hc.
+  split; [exact Hwf_m | split].
+  - intros x row Hx. rewrite Hfind_m in Hx. unfold merge_spec in Hx.
+    destruct (pt_find x st1.(os_octs)) as [r1|] eqn:E1; destruct (pt_find x st2.(os_octs)) as [r2|] eqn:E2;
+      [| | | discriminate].
+    + destruct (Ho1 x r1 E1) as [Hwr1 [Hne1 _]]. destruct (Ho2 x r2 E2) as [Hwr2 [Hne2 _]].
+      pose proof (merge_row_join_like_hc_spec h comb infer_itvs st1 st2 x r1 r2 Hh_save Hwr1 Hwr2) as Hmr.
+      rewrite Hx in Hmr. destruct Hmr as [Hwfr [Hne _]].
+      split; [exact Hwfr | exact (Hne Hne1 Hne2)].
+    + unfold f_l in Hx. destruct infer_itvs; [| discriminate].
+      destruct (Ho1 x r1 E1) as [Hwr1 _].
+      destruct (infer_row_with_other_hc_spec h comb true st2 x r1 Hh_save Hwr1) as [Hwfr _].
+      destruct (pt_is_empty (infer_row_with_other_hc h comb true st2 x r1)) eqn:Eemp; [discriminate |].
+      inversion Hx; subst. split; [exact Hwfr | intro He; rewrite He in Eemp; discriminate].
+    + unfold f_r in Hx. destruct infer_itvs; [| discriminate].
+      destruct (Ho2 x r2 E2) as [Hwr2 _].
+      destruct (infer_row_with_other_hc_spec h comb false st1 x r2 Hh_save Hwr2) as [Hwfr _].
+      destruct (pt_is_empty (infer_row_with_other_hc h comb false st1 x r2)) eqn:Eemp; [discriminate |].
+      inversion Hx; subst. split; [exact Hwfr | intro He; rewrite He in Eemp; discriminate].
+  - intros [x y] d Hxy; simpl in Hxy.
+    destruct (pt_find x (pt_generic_merge_hc _ _ _ _ _ st1.(os_octs) st2.(os_octs))) as [row|] eqn:Ex;
+      [| discriminate].
+    rewrite Hfind_m in Ex. unfold merge_spec in Ex.
+    destruct (pt_find x st1.(os_octs)) as [r1|] eqn:E1; destruct (pt_find x st2.(os_octs)) as [r2|] eqn:E2;
+      [| | | discriminate].
+    + destruct (Ho1 x r1 E1) as [Hwr1 [_ Hr1]]. destruct (Ho2 x r2 E2) as [Hwr2 [_ Hr2]].
+      pose proof (merge_row_join_like_hc_spec h comb infer_itvs st1 st2 x r1 r2 Hh_save Hwr1 Hwr2) as Hmr.
+      rewrite Ex in Hmr. destruct Hmr as [_ [_ Hfind_r]].
+      destruct (Hfind_r y d Hxy) as
+        [[d1 [d2 [Ey1 [Ey2 Hd]]]]
+        | [[Hi [d1 [d2 [Ey1 [Ey2 [Hinf [Hk Hd]]]]]]]
+          | [Hi [d1 [d2 [Ey1 [Ey2 [Hinf [Hk Hd]]]]]]]]].
+      * split; [exact (proj1 (Hr1 y d1 Ey1)) |].
+        left. exists d1, d2. unfold oct_find; simpl. rewrite E1, E2, Ey1, Ey2. auto.
+      * split; [exact (proj1 (Hr1 y d1 Ey1)) |].
+        right; left. split; [exact Hi |]. exists d1, d2. unfold oct_find; simpl. rewrite E1, E2, Ey1, Ey2. auto.
+      * split; [exact (proj1 (Hr2 y d2 Ey2)) |].
+        right; right. split; [exact Hi |]. exists d1, d2. unfold oct_find; simpl. rewrite E1, E2, Ey1, Ey2. auto.
+    + unfold f_l in Ex. destruct infer_itvs; [| discriminate].
+      destruct (Ho1 x r1 E1) as [Hwr1 [_ Hr1]].
+      destruct (infer_row_with_other_hc_spec h comb true st2 x r1 Hh_save Hwr1) as [_ Hfind_r].
+      destruct (pt_is_empty (infer_row_with_other_hc h comb true st2 x r1)); [discriminate |].
+      inversion Ex; subst row. rewrite Hfind_r in Hxy.
+      destruct (pt_find y r1) as [d1|] eqn:Ey1; [| discriminate].
+      destruct (infer_diamond_opt (mk_pair x y) st2) as [d2|] eqn:Hinf; [| discriminate].
+      destruct (var_kind_eqb (diamond_kind d1) (diamond_kind d2)) eqn:Hk; [| discriminate].
+      apply var_kind_eqb_eq in Hk. cbv zeta in Hxy; simpl in Hxy.
+      destruct (diamond_is_top (comb d1 d2)); [discriminate |].
+      inversion Hxy; subst d.
+      split; [exact (proj1 (Hr1 y d1 Ey1)) |].
+      right; left. split; [reflexivity |]. exists d1, d2.
+      unfold oct_find; simpl. rewrite E1, E2, Ey1. auto.
+    + unfold f_r in Ex. destruct infer_itvs; [| discriminate].
+      destruct (Ho2 x r2 E2) as [Hwr2 [_ Hr2]].
+      destruct (infer_row_with_other_hc_spec h comb false st1 x r2 Hh_save Hwr2) as [_ Hfind_r].
+      destruct (pt_is_empty (infer_row_with_other_hc h comb false st1 x r2)); [discriminate |].
+      inversion Ex; subst row. rewrite Hfind_r in Hxy.
+      destruct (pt_find y r2) as [d2|] eqn:Ey2; [| discriminate].
+      destruct (infer_diamond_opt (mk_pair x y) st1) as [d1|] eqn:Hinf; [| discriminate].
+      destruct (var_kind_eqb (diamond_kind d2) (diamond_kind d1)) eqn:Hk; [| discriminate].
+      apply var_kind_eqb_eq in Hk. cbv zeta in Hxy; simpl in Hxy.
+      destruct (diamond_is_top (comb d1 d2)); [discriminate |].
+      inversion Hxy; subst d.
+      split; [exact (proj1 (Hr2 y d2 Ey2)) |].
+      right; right. split; [reflexivity |]. exists d1, d2.
+      unfold oct_find; simpl. rewrite E1, E2, Ey2.
+      repeat split; try assumption; symmetry; exact Hk.
 Qed.
 
-Lemma merge_octs_join_like_sorted : forall comb infer_itvs st1 st2 l1 l2,
-  oct_entries_sorted l1 -> oct_entries_sorted l2 ->
-  oct_entries_sorted (merge_octs_join_like comb infer_itvs st1 st2 l1 l2).
+Lemma merge_itvs_join_like_hc_spec : forall h comb m1 m2,
+  wf_oct_hc_hooks h -> wf_ptree m1 -> wf_ptree m2 ->
+  wf_ptree (merge_itvs_join_like_hc h comb m1 m2) /\
+  forall v ov, pt_find v (merge_itvs_join_like_hc h comb m1 m2) = Some ov ->
+    exists ov1 ov2, pt_find v m1 = Some ov1 /\ pt_find v m2 = Some ov2 /\
+      ((ov1 = ov2 /\ ov = ov1) \/ (ov_kind ov1 = ov_kind ov2 /\ ov = comb ov1 ov2)).
 Proof.
-  intros comb infer_itvs st1 st2 l1.
-  induction l1 as [| [p1 d1] es1 IH1]; intros l2 Hs1 Hs2.
-  - induction l2 as [| [p2 d2] es2 IH2]; simpl; [exact I |].
-    assert (Hs2' : oct_entries_sorted es2) by (eapply oct_entries_sorted_tail; exact Hs2).
-    destruct infer_itvs; [| exact I].
-    destruct (infer_diamond_opt p2 st1) as [di1 |]; [| apply IH2; exact Hs2'].
-    destruct (var_kind_eqb (diamond_kind di1) (diamond_kind d2)); [| apply IH2; exact Hs2'].
-    destruct (diamond_is_top (comb di1 d2)); [apply IH2; exact Hs2' |].
-    apply oct_entries_sorted_cons_lt; [apply IH2; exact Hs2' |].
-    intros e' Hin'. apply (merge_octs_join_like_pair_In comb true st1 st2 [] es2 e') in Hin'.
-    destruct Hin' as [[? []] | [d' Hin'']].
-    exact (oct_entries_sorted_lt_all (mk_oct_entry p2 d2) es2 Hs2 _ Hin'').
-  - induction l2 as [| [p2 d2] es2 IH2]; simpl.
-    + assert (Hs1' : oct_entries_sorted es1) by (eapply oct_entries_sorted_tail; exact Hs1).
-      destruct infer_itvs; [| exact I].
-      destruct (infer_diamond_opt p1 st2) as [di2 |]; [| apply IH1; [exact Hs1' | exact I]].
-      destruct (var_kind_eqb (diamond_kind d1) (diamond_kind di2)); [| apply IH1; [exact Hs1' | exact I]].
-      destruct (diamond_is_top (comb d1 di2)); [apply IH1; [exact Hs1' | exact I] |].
-      apply oct_entries_sorted_cons_lt; [apply IH1; [exact Hs1' | exact I] |].
-      intros e' Hin'. apply merge_octs_join_like_pair_In in Hin'.
-      destruct Hin' as [[d' Hin''] | [? []]].
-      exact (oct_entries_sorted_lt_all (mk_oct_entry p1 d1) es1 Hs1 _ Hin'').
-    + assert (Hs1' : oct_entries_sorted es1) by (eapply oct_entries_sorted_tail; exact Hs1).
-      assert (Hs2' : oct_entries_sorted es2) by (eapply oct_entries_sorted_tail; exact Hs2).
-      destruct (pair_compare p1 p2) eqn:Hc.
-      * apply pair_compare_eq in Hc. subst p2.
-        destruct (var_kind_eqb (diamond_kind d1) (diamond_kind d2)); [| apply IH1; assumption].
-        destruct (diamond_is_top (comb d1 d2)); [apply IH1; assumption |].
-        apply oct_entries_sorted_cons_lt; [apply IH1; assumption |].
-        intros e' Hin'. apply merge_octs_join_like_pair_In in Hin'.
-        destruct Hin' as [[d' Hin''] | [d' Hin'']].
-        -- exact (oct_entries_sorted_lt_all (mk_oct_entry p1 d1) es1 Hs1 _ Hin'').
-        -- exact (oct_entries_sorted_lt_all (mk_oct_entry p1 d2) es2 Hs2 _ Hin'').
-      * apply pair_compare_lt in Hc.
-        destruct infer_itvs; [| apply IH1; assumption].
-        destruct (infer_diamond_opt p1 st2) as [di2 |]; [| apply IH1; assumption].
-        destruct (var_kind_eqb (diamond_kind d1) (diamond_kind di2)); [| apply IH1; assumption].
-        destruct (diamond_is_top (comb d1 di2)); [apply IH1; assumption |].
-        apply oct_entries_sorted_cons_lt; [apply IH1; assumption |].
-        intros e' Hin'. apply merge_octs_join_like_pair_In in Hin'.
-        destruct Hin' as [[d' Hin''] | [d' Hin'']].
-        -- exact (oct_entries_sorted_lt_all (mk_oct_entry p1 d1) es1 Hs1 _ Hin'').
-        -- destruct Hin'' as [Heq | Hin'''].
-           ++ inversion Heq; subst. exact Hc.
-           ++ eapply pair_lt_trans; [exact Hc | exact (oct_entries_sorted_lt_all (mk_oct_entry p2 d2) es2 Hs2 _ Hin''')].
-      * apply pair_compare_gt in Hc.
-        destruct infer_itvs; [| apply IH2; assumption].
-        destruct (infer_diamond_opt p2 st1) as [di1 |]; [| apply IH2; assumption].
-        destruct (var_kind_eqb (diamond_kind di1) (diamond_kind d2)); [| apply IH2; assumption].
-        destruct (diamond_is_top (comb di1 d2)); [apply IH2; assumption |].
-        apply oct_entries_sorted_cons_lt; [apply IH2; assumption |].
-        intros e' Hin'. apply (merge_octs_join_like_pair_In comb true st1 st2 (mk_oct_entry p1 d1 :: es1) es2 e') in Hin'.
-        destruct Hin' as [[d' Hin''] | [d' Hin'']].
-        -- destruct Hin'' as [Heq | Hin'''].
-           ++ inversion Heq; subst. exact Hc.
-           ++ eapply pair_lt_trans; [exact Hc | exact (oct_entries_sorted_lt_all (mk_oct_entry p1 d1) es1 Hs1 _ Hin''')].
-        -- exact (oct_entries_sorted_lt_all (mk_oct_entry p2 d2) es2 Hs2 _ Hin'').
+  intros h comb m1 m2 Hh Hm1 Hm2.
+  destruct Hh as (_ & _ & _ & _ & _ & Hii & Hfi & Hvo & _).
+  unfold merge_itvs_join_like_hc.
+  assert (Hidem : forall (k : Z) v, oct_ov_comb_opt h comb v v = Some v).
+  { intros k v. unfold oct_ov_comb_opt. destruct (h.(hc_val_eq_ov) v v); [reflexivity |].
+    rewrite ov_eqb_refl. reflexivity. }
+  destruct (pt_inter_hc_spec h.(hc_intern_itv) h.(hc_fast_eq_itv) h.(hc_val_eq_ov)
+              (fun _ v1 v2 => oct_ov_comb_opt h comb v1 v2) Hii Hfi Hvo Hidem m1 m2 Hm1 Hm2)
+    as [Hwf Hfind].
+  split; [exact Hwf |].
+  intros v ov Hf. rewrite Hfind in Hf.
+  destruct (pt_find v m1) as [v1|] eqn:E1; destruct (pt_find v m2) as [v2|] eqn:E2; try discriminate.
+  exists v1, v2. repeat split; try reflexivity.
+  unfold oct_ov_comb_opt in Hf.
+  destruct (h.(hc_val_eq_ov) v1 v2) eqn:Ev.
+  - left. split; [exact (Hvo v1 v2 Ev) | congruence].
+  - destruct (ov_eqb v1 v2) eqn:Eo.
+    + left. split; [apply ov_eqb_eq; exact Eo | congruence].
+    + destruct (var_kind_eqb (ov_kind v1) (ov_kind v2)) eqn:Hk; [| discriminate].
+      apply var_kind_eqb_eq in Hk.
+      destruct (ov_is_top (comb v1 v2)); [discriminate | right; split; [exact Hk | congruence]].
 Qed.
 
-Lemma merge_itvs_join_like_In : forall comb l1 l2 e,
-  In e (merge_itvs_join_like comb l1 l2) ->
-  exists ov1 ov2,
-    In (mk_itv_entry e.(ie_var) ov1) l1 /\
-    In (mk_itv_entry e.(ie_var) ov2) l2 /\
-    ov_kind ov1 = ov_kind ov2 /\
-    e.(ie_val) = comb ov1 ov2.
+Lemma dep_union_hc_wf : forall h d1 d2,
+  wf_oct_hc_hooks h ->
+  wf_ptree d1 -> (forall v s, pt_find v d1 = Some s -> wf_pset s) ->
+  wf_ptree d2 -> (forall v s, pt_find v d2 = Some s -> wf_pset s) ->
+  wf_ptree (dep_union_hc h d1 d2) /\
+  (forall v s, pt_find v (dep_union_hc h d1 d2) = Some s -> wf_pset s).
 Proof.
-  intros comb l1. induction l1 as [| [v1 ov1] es1 IH1]; intros l2; [intros e Hin; destruct l2; contradiction |].
-  induction l2 as [| [v2 ov2] es2 IH2]; intros e Hin; simpl in Hin; [contradiction |].
-  destruct (Z.compare_spec v1 v2) as [Heq | Hlt | Hgt].
-  - subst v2. destruct (var_kind_eqb (ov_kind ov1) (ov_kind ov2)) eqn:Hk.
-    + destruct (ov_is_top (comb ov1 ov2)).
-      * destruct (IH1 es2 e Hin) as [a [b [H1 [H2 [Hk' He']]]]].
-        exists a, b; repeat split; [right; exact H1 | right; exact H2 | exact Hk' | exact He'].
-      * destruct Hin as [<- | Hin'].
-        -- apply var_kind_eqb_eq in Hk. exists ov1, ov2; simpl;
-           split; [left; reflexivity | split; [left; reflexivity | split; [exact Hk | reflexivity]]].
-        -- destruct (IH1 es2 e Hin') as [a [b [H1 [H2 [Hk' He']]]]].
-           exists a, b; repeat split; [right; exact H1 | right; exact H2 | exact Hk' | exact He'].
-    + destruct (IH1 es2 e Hin) as [a [b [H1 [H2 [Hk' He']]]]].
-      exists a, b; repeat split; [right; exact H1 | right; exact H2 | exact Hk' | exact He'].
-  - destruct (IH1 (mk_itv_entry v2 ov2 :: es2) e Hin) as [a [b [H1 [H2 [Hk' He']]]]].
-    exists a, b; repeat split; [right; exact H1 | exact H2 | exact Hk' | exact He'].
-  - destruct (IH2 e Hin) as [a [b [H1 [H2 [Hk' He']]]]].
-    exists a, b; repeat split; [exact H1 | right; exact H2 | exact Hk' | exact He'].
+  intros h d1 d2 Hh Hw1 Hs1 Hw2 Hs2.
+  destruct Hh as (_ & _ & _ & _ & _ & _ & _ & _ & Hips & Hfps & Hipm & Hfpm & _).
+  unfold dep_union_hc.
+  pose proof (pt_widen_hc_spec h.(hc_intern_pmap) h.(hc_fast_eq_pmap) (fun _ _ => false)
+                (fun _ s1 s2 => if h.(hc_fast_eq_pset) s1 s2 then s1 else ps_union_hc h.(hc_intern_pset) h.(hc_fast_eq_pset) s1 s2)
+                Hipm Hfpm (fun _ _ H => ltac:(discriminate)) d1 d2 Hw1 Hw2) as [Hwf Hfind].
+  split; [exact Hwf |].
+  intros v s Hf. specialize (Hfind v).
+  destruct (pt_find v d1) as [s1|] eqn:E1; destruct (pt_find v d2) as [s2|] eqn:E2.
+  - destruct Hfind as [H1 | [_ H2]].
+    + rewrite H1 in Hf. inversion Hf; subst s.
+      destruct (h.(hc_fast_eq_pset) s1 s2); [exact (Hs1 v s1 E1) |].
+      unfold ps_union_hc.
+      exact (proj1 (pt_join_hc_spec h.(hc_intern_pset) h.(hc_fast_eq_pset) (fun _ _ => true)
+                      (fun _ _ _ => tt) Hips Hfps
+                      (fun a b _ => match a, b with tt, tt => eq_refl end)
+                      (fun _ a => match a with tt => eq_refl end)
+                      s1 s2 (Hs1 v s1 E1) (Hs2 v s2 E2))).
+    + rewrite H2 in Hf. inversion Hf; subst s. exact (Hs1 v s1 E1).
+  - rewrite Hfind in Hf. inversion Hf; subst s. exact (Hs1 v s1 E1).
+  - rewrite Hfind in Hf. inversion Hf; subst s. exact (Hs2 v s2 E2).
+  - rewrite Hfind in Hf. discriminate.
 Qed.
 
-Lemma itv_entries_sorted_cons_lt : forall e l,
-  itv_entries_sorted l ->
-  (forall e', In e' l -> e.(ie_var) < e'.(ie_var)) ->
-  itv_entries_sorted (e :: l).
+Lemma oct_join_like_hc_wf : forall h comb_d comb_v infer_itvs st1 st2,
+  wf_oct_hc_hooks h -> wf_oct st1 -> wf_oct st2 ->
+  (forall d1 d2, wf_diamond d1 -> wf_diamond d2 -> diamond_kind d1 = diamond_kind d2 -> wf_diamond (comb_d d1 d2)) ->
+  (forall v1 v2, wf_oct_val v1 -> wf_oct_val v2 -> ov_kind v1 = ov_kind v2 -> wf_oct_val (comb_v v1 v2)) ->
+  let octs := merge_octs_join_like_hc h comb_d infer_itvs st1 st2 in
+  let itvs := merge_itvs_join_like_hc h comb_v st1.(os_itvs) st2.(os_itvs) in
+  let rels :=
+    if h.(hc_fast_eq_oct) octs st1.(os_octs) then st1.(os_rels)
+    else if h.(hc_fast_eq_oct) octs st2.(os_octs) then st2.(os_rels)
+    else rels_from_octs_hc h octs in
+  let deps := dep_union_hc h st1.(os_deps) st2.(os_deps) in
+  wf_oct (mk_oct_state octs itvs rels deps).
 Proof.
-  intros e [| e1 es] Hs Hlt; simpl; [exact I |].
-  split; [apply Hlt; left; reflexivity | exact Hs].
+  intros h comb_d comb_v infer_itvs st1 st2 Hh Hwf1 Hwf2 Hcd Hcv.
+  pose proof Hh as Hh_save.
+  destruct Hh as (_ & _ & _ & _ & Hfo & _).
+  pose proof Hwf1 as (Hwo1 & Ho1 & Hwi1 & Hi1 & Hwr1 & Hr1 & Hwd1 & Hd1).
+  pose proof Hwf2 as (Hwo2 & Ho2 & Hwi2 & Hi2 & Hwr2 & Hr2 & Hwd2 & Hd2).
+  destruct (merge_octs_join_like_hc_spec h comb_d infer_itvs st1 st2 Hh_save Hwf1 Hwf2)
+    as (Hwo_m & Hrows_m & Hfind_m).
+  destruct (merge_itvs_join_like_hc_spec h comb_v st1.(os_itvs) st2.(os_itvs) Hh_save Hwi1 Hwi2)
+    as [Hwi_m Hfi_m].
+  destruct (dep_union_hc_wf h st1.(os_deps) st2.(os_deps) Hh_save Hwd1 Hd1 Hwd2 Hd2)
+    as [Hwd_m Hd_m].
+  set (octs := merge_octs_join_like_hc h comb_d infer_itvs st1 st2) in *.
+  assert (Hwr_all : forall x row, pt_find x octs = Some row -> wf_ptree row)
+    by (intros x row Ex; exact (proj1 (Hrows_m x row Ex))).
+  pose proof (rels_from_octs_hc_spec h octs Hh_save Hwo_m Hwr_all) as [Hwr_r [Hr_r Hmem_r]].
+  assert (Hrel_ok :
+    let rels :=
+      if h.(hc_fast_eq_oct) octs st1.(os_octs) then st1.(os_rels)
+      else if h.(hc_fast_eq_oct) octs st2.(os_octs) then st2.(os_rels)
+      else rels_from_octs_hc h octs in
+    wf_ptree rels /\
+    (forall v s, pt_find v rels = Some s -> wf_pset s) /\
+    (forall x row y d, pt_find x octs = Some row -> pt_find y row = Some d ->
+      ps_mem y (match pt_find x rels with None => ps_empty | Some s => s end) = true /\
+      ps_mem x (match pt_find y rels with None => ps_empty | Some s => s end) = true)).
+  { destruct (h.(hc_fast_eq_oct) octs st1.(os_octs)) eqn:E1.
+    - split; [exact Hwr1 | split; [exact Hr1 |]].
+      intros x row y d Hx Hy. rewrite (Hfo _ _ E1 x) in Hx.
+      destruct (Ho1 x row Hx) as (_ & _ & Horig). destruct (Horig y d Hy) as (_ & _ & Hm1 & Hm2).
+      split; assumption.
+    - destruct (h.(hc_fast_eq_oct) octs st2.(os_octs)) eqn:E2.
+      + split; [exact Hwr2 | split; [exact Hr2 |]].
+        intros x row y d Hx Hy. rewrite (Hfo _ _ E2 x) in Hx.
+        destruct (Ho2 x row Hx) as (_ & _ & Horig). destruct (Horig y d Hy) as (_ & _ & Hm1 & Hm2).
+        split; assumption.
+      + split; [exact Hwr_r | split; [exact Hr_r | exact Hmem_r]]. }
+  destruct Hrel_ok as [Hwr_f [Hr_f Hmem_f]].
+  unfold wf_oct, rel_find_set; cbn [os_octs os_itvs os_rels os_deps].
+  split; [exact Hwo_m | split; [| split; [exact Hwi_m | split; [| split; [exact Hwr_f | split; [exact Hr_f | split; [exact Hwd_m | exact Hd_m]]]]]]].
+  - intros x row Ex. destruct (Hrows_m x row Ex) as [Hwfr Hne].
+    split; [exact Hwfr | split; [exact Hne |]].
+    intros y d Ey.
+    assert (Hxy : (match pt_find (mk_pair x y).(vp_fst) octs with None => None | Some r => pt_find (mk_pair x y).(vp_snd) r end) = Some d)
+      by (simpl; rewrite Ex; exact Ey).
+    destruct (Hfind_m (mk_pair x y) d Hxy) as [Hp Hcase].
+    destruct (Hmem_f x row y d Ex Ey) as [Hm1 Hm2].
+    split; [exact Hp | split; [| split; [exact Hm1 | exact Hm2]]].
+    destruct Hcase as
+      [[d1 [d2 [F1 [F2 [[<- ->] | [Hk ->]]]]]]
+      | [[_ [d1 [d2 [F1 [_ [Hinf [Hk ->]]]]]]]
+        | [_ [d1 [d2 [_ [F2 [Hinf [Hk ->]]]]]]]]].
+    + exact (proj1 (proj2 (wf_oct_find_inv st1 _ d1 Hwf1 F1))).
+    + apply Hcd; [exact (proj1 (proj2 (wf_oct_find_inv st1 _ d1 Hwf1 F1)))
+                 | exact (proj1 (proj2 (wf_oct_find_inv st2 _ d2 Hwf2 F2))) | exact Hk].
+    + apply Hcd; [exact (proj1 (proj2 (wf_oct_find_inv st1 _ d1 Hwf1 F1)))
+                 | exact (infer_diamond_opt_wf _ st2 d2 Hwf2 Hinf) | exact Hk].
+    + apply Hcd; [exact (infer_diamond_opt_wf _ st1 d1 Hwf1 Hinf)
+                 | exact (proj1 (proj2 (wf_oct_find_inv st2 _ d2 Hwf2 F2))) | exact Hk].
+  - intros v ov Hf.
+    destruct (Hfi_m v ov Hf) as [v1 [v2 [F1 [F2 [[<- ->] | [Hk ->]]]]]].
+    + exact (Hi1 v v1 F1).
+    + apply Hcv; [exact (Hi1 v v1 F1) | exact (Hi2 v v2 F2) | exact Hk].
 Qed.
 
-Lemma merge_itvs_join_like_sorted : forall comb l1 l2,
-  itv_entries_sorted l1 -> itv_entries_sorted l2 ->
-  itv_entries_sorted (merge_itvs_join_like comb l1 l2).
+Theorem oct_join_hc_wf : forall h infer_itvs st1 st2,
+  wf_oct_hc_hooks h -> wf_oct st1 -> wf_oct st2 ->
+  wf_oct (oct_join_hc h infer_itvs st1 st2).
 Proof.
-  intros comb l1. induction l1 as [| [v1 ov1] es1 IH1]; intros l2 Hs1 Hs2; simpl; [destruct l2; exact I |].
-  induction l2 as [| [v2 ov2] es2 IH2]; simpl; [exact I |].
-  assert (Hs1' : itv_entries_sorted es1) by (eapply itv_entries_sorted_tail; exact Hs1).
-  assert (Hs2' : itv_entries_sorted es2) by (eapply itv_entries_sorted_tail; exact Hs2).
-  destruct (Z.compare_spec v1 v2) as [Heq | Hlt | Hgt].
-  - subst v2. destruct (var_kind_eqb (ov_kind ov1) (ov_kind ov2)); [| apply IH1; assumption].
-    destruct (ov_is_top (comb ov1 ov2)); [apply IH1; assumption |].
-    apply itv_entries_sorted_cons_lt; [apply IH1; assumption |].
-    intros e' Hin'. apply merge_itvs_join_like_In in Hin'.
-    destruct Hin' as [a [_ [Hin'' _]]].
-    exact (itv_entries_sorted_lt_all (mk_itv_entry v1 ov1) es1 Hs1 _ Hin'').
-  - apply IH1; assumption.
-  - apply IH2; exact Hs2'.
-Qed.
-
-Lemma oct_join_like_wf : forall comb_d comb_v infer_itvs st1 st2,
-  wf_oct st1 -> wf_oct st2 ->
-  (forall d1 d2, wf_diamond d1 -> wf_diamond d2 -> wf_diamond (comb_d d1 d2)) ->
-  (forall v1 v2, wf_oct_val v1 -> wf_oct_val v2 -> wf_oct_val (comb_v v1 v2)) ->
-  let octs := merge_octs_join_like comb_d infer_itvs st1 st2 st1.(os_octs) st2.(os_octs) in
-  let itvs := merge_itvs_join_like comb_v st1.(os_itvs) st2.(os_itvs) in
-  wf_oct (mk_oct_state octs itvs (rels_from_octs octs) (dep_union_aux st1.(os_deps) st2.(os_deps))).
-Proof.
-  intros comb_d comb_v infer_itvs st1 st2 Hwf1 Hwf2 Hcd Hcv octs itvs.
-  pose proof Hwf1 as [Hos1 [Hof1 [His1 [Hif1 [Hrs1 [Hrf1 [Hds1 Hdf1]]]]]]].
-  pose proof Hwf2 as [Hos2 [Hof2 [His2 [Hif2 [Hrs2 [Hrf2 [Hds2 Hdf2]]]]]]].
-  destruct (rels_from_octs_wf octs) as [Hrs Hrf].
-  destruct (dep_union_wf st1.(os_deps) st2.(os_deps) Hds2 Hdf2) as [Hds Hdf].
-  unfold wf_oct; simpl. repeat split; try assumption.
-  - apply merge_octs_join_like_sorted; assumption.
-  - rewrite Forall_forall in *. intros e Hin.
-    pose proof (rels_from_octs_mem octs e Hin) as [Hm1 Hm2].
-    apply merge_octs_join_like_In in Hin.
-    destruct Hin as [[d1 [d2 [H1 [H2 [_ Hd]]]]] | [[d1 [d2 [H1 [H2 [_ Hd]]]]] | [d1 [d2 [H1 [H2 [_ Hd]]]]]]].
-    + destruct (Hof1 _ H1) as [Hp [Hwd1 _]]. destruct (Hof2 _ H2) as [_ [Hwd2 _]].
-      simpl in *. rewrite Hd. repeat split; try assumption; apply Hcd; assumption.
-    + destruct (Hof1 _ H1) as [Hp [Hwd1 _]].
-      pose proof (infer_diamond_opt_wf _ _ _ Hwf2 H2) as Hwd2.
-      simpl in *. rewrite Hd. repeat split; try assumption; apply Hcd; assumption.
-    + destruct (Hof2 _ H2) as [Hp [Hwd2 _]].
-      pose proof (infer_diamond_opt_wf _ _ _ Hwf1 H1) as Hwd1.
-      simpl in *. rewrite Hd. repeat split; try assumption; apply Hcd; assumption.
-  - apply merge_itvs_join_like_sorted; assumption.
-  - rewrite Forall_forall in *. intros e Hin.
-    apply merge_itvs_join_like_In in Hin.
-    destruct Hin as [ov1 [ov2 [H1 [H2 [_ Hov]]]]].
-    rewrite Hov. apply Hcv; [exact (Hif1 _ H1) | exact (Hif2 _ H2)].
+  intros h infer_itvs st1 st2 Hh Hwf1 Hwf2.
+  apply oct_join_like_hc_wf; try assumption.
+  - intros d1 d2 H1 H2 Hk. apply diamond_join_wf; assumption.
+  - intros v1 v2 H1 H2 Hk. apply ov_join_wf; assumption.
 Qed.
 
 Theorem oct_join_wf : forall infer_itvs st1 st2,
   wf_oct st1 -> wf_oct st2 -> wf_oct (oct_join infer_itvs st1 st2).
 Proof.
-  intros infer_itvs st1 st2 H1 H2.
-  apply oct_join_like_wf; [exact H1 | exact H2 | apply diamond_join_wf | apply ov_join_wf].
+  intros infer_itvs st1 st2. exact (oct_join_hc_wf oct_hc_default infer_itvs st1 st2 oct_hc_default_wf).
+Qed.
+
+Theorem oct_widen_hc_wf : forall h infer_itvs hints st1 st2,
+  wf_oct_hc_hooks h -> wf_oct st1 -> wf_oct st2 ->
+  wf_oct (oct_widen_hc h infer_itvs hints st1 st2).
+Proof.
+  intros h infer_itvs hints st1 st2 Hh Hwf1 Hwf2.
+  apply oct_join_like_hc_wf; try assumption.
+  - intros d1 d2 H1 H2 Hk. apply diamond_widen_wf; assumption.
+  - intros v1 v2 H1 H2 Hk. apply ov_widen_wf; assumption.
 Qed.
 
 Theorem oct_widen_wf : forall infer_itvs hints st1 st2,
   wf_oct st1 -> wf_oct st2 -> wf_oct (oct_widen infer_itvs hints st1 st2).
 Proof.
-  intros infer_itvs hints st1 st2 H1 H2.
-  apply oct_join_like_wf; [exact H1 | exact H2 | apply diamond_widen_wf | apply ov_widen_wf].
+  intros infer_itvs hints st1 st2. exact (oct_widen_hc_wf oct_hc_default infer_itvs hints st1 st2 oct_hc_default_wf).
+Qed.
+
+Theorem oct_join_hc_sound_int : forall h infer_itvs st1 st2,
+  wf_oct_hc_hooks h -> wf_oct st1 -> wf_oct st2 ->
+  int_only_oct st1 -> int_only_oct st2 ->
+  forall e, (gamma_oct st1 e \/ gamma_oct st2 e) ->
+    gamma_oct (oct_join_hc h infer_itvs st1 st2) e.
+Proof.
+  intros h infer_itvs st1 st2 Hh Hwf1 Hwf2 Hint1 Hint2 e Hge.
+  destruct (merge_octs_join_like_hc_spec h diamond_join infer_itvs st1 st2 Hh Hwf1 Hwf2)
+    as (_ & _ & Hfo).
+  pose proof Hwf1 as (_ & _ & Hwi1 & _). pose proof Hwf2 as (_ & _ & Hwi2 & _).
+  destruct (merge_itvs_join_like_hc_spec h ov_join st1.(os_itvs) st2.(os_itvs) Hh Hwi1 Hwi2)
+    as [_ Hfi].
+  assert (Hwf1' : wf_oct st1) by exact Hwf1.
+  assert (Hwf2' : wf_oct st2) by exact Hwf2.
+  split.
+  - intros p d Hf. unfold oct_join_hc, oct_find in Hf; simpl in Hf.
+    destruct (Hfo p d Hf) as [_ Hcase].
+    destruct Hcase as
+      [[d1 [d2 [F1 [F2 [[<- ->] | [_ ->]]]]]]
+      | [[_ [d1 [d2 [F1 [_ [Hinf [_ ->]]]]]]]
+        | [_ [d1 [d2 [_ [F2 [Hinf [_ ->]]]]]]]]].
+    + destruct Hge as [[Ho1 _] | [Ho2 _]]; [exact (Ho1 p _ F1) | exact (Ho2 p _ F2)].
+    + pose proof (wf_oct_find_inv st1 p d1 Hwf1' F1) as (_ & Hwd1 & _).
+      pose proof (wf_oct_find_inv st2 p d2 Hwf2' F2) as (_ & Hwd2 & _).
+      pose proof (proj1 Hint1 p d1 F1) as Hk1. pose proof (proj1 Hint2 p d2 F2) as Hk2.
+      destruct d1 as [[a1|?] [s1|?]]; destruct d2 as [[a2|?] [s2|?]];
+        destruct Hwd1 as [? [Ha1 Hs1]]; destruct Hwd2 as [? [Ha2 Hs2]];
+        unfold diamond_kind in *; simpl in *; try discriminate.
+      destruct Hge as [[Ho1 _] | [Ho2 _]].
+      * pose proof (Ho1 p _ F1) as Hg1.
+        destruct (e p.(vp_fst)) as [vx|?]; destruct (e p.(vp_snd)) as [vy|?]; simpl in *; try (destruct Hg1; contradiction).
+        exact (diamond_join_sound_int a1 s1 a2 s2 Ha1 Hs1 Ha2 Hs2 vx vy (or_introl Hg1)).
+      * pose proof (Ho2 p _ F2) as Hg2.
+        destruct (e p.(vp_fst)) as [vx|?]; destruct (e p.(vp_snd)) as [vy|?]; simpl in *; try (destruct Hg2; contradiction).
+        exact (diamond_join_sound_int a1 s1 a2 s2 Ha1 Hs1 Ha2 Hs2 vx vy (or_intror Hg2)).
+    + pose proof (wf_oct_find_inv st1 p d1 Hwf1' F1) as (_ & Hwd1 & _).
+      pose proof (infer_diamond_opt_wf p st2 d2 Hwf2' Hinf) as Hwd2.
+      pose proof (proj1 Hint1 p d1 F1) as Hk1. pose proof (infer_diamond_opt_int_only p st2 d2 Hint2 Hinf) as Hk2.
+      destruct d1 as [[a1|?] [s1|?]]; destruct d2 as [[a2|?] [s2|?]];
+        destruct Hwd1 as [? [Ha1 Hs1]]; destruct Hwd2 as [? [Ha2 Hs2]];
+        unfold diamond_kind in *; simpl in *; try discriminate.
+      destruct Hge as [Hg1 | Hg2].
+      * pose proof (proj1 Hg1 p _ F1) as Hgd1.
+        destruct (e p.(vp_fst)) as [vx|?]; destruct (e p.(vp_snd)) as [vy|?]; simpl in *; try (destruct Hgd1; contradiction).
+        exact (diamond_join_sound_int a1 s1 a2 s2 Ha1 Hs1 Ha2 Hs2 vx vy (or_introl Hgd1)).
+      * pose proof (infer_diamond_opt_sound_int p st2 _ e Hwf2' Hint2 Hg2 Hinf) as Hgd2.
+        destruct (e p.(vp_fst)) as [vx|?]; destruct (e p.(vp_snd)) as [vy|?]; simpl in *; try (destruct Hgd2; contradiction).
+        exact (diamond_join_sound_int a1 s1 a2 s2 Ha1 Hs1 Ha2 Hs2 vx vy (or_intror Hgd2)).
+    + pose proof (infer_diamond_opt_wf p st1 d1 Hwf1' Hinf) as Hwd1.
+      pose proof (wf_oct_find_inv st2 p d2 Hwf2' F2) as (_ & Hwd2 & _).
+      pose proof (infer_diamond_opt_int_only p st1 d1 Hint1 Hinf) as Hk1. pose proof (proj1 Hint2 p d2 F2) as Hk2.
+      destruct d1 as [[a1|?] [s1|?]]; destruct d2 as [[a2|?] [s2|?]];
+        destruct Hwd1 as [? [Ha1 Hs1]]; destruct Hwd2 as [? [Ha2 Hs2]];
+        unfold diamond_kind in *; simpl in *; try discriminate.
+      destruct Hge as [Hg1 | Hg2].
+      * pose proof (infer_diamond_opt_sound_int p st1 _ e Hwf1' Hint1 Hg1 Hinf) as Hgd1.
+        destruct (e p.(vp_fst)) as [vx|?]; destruct (e p.(vp_snd)) as [vy|?]; simpl in *; try (destruct Hgd1; contradiction).
+        exact (diamond_join_sound_int a1 s1 a2 s2 Ha1 Hs1 Ha2 Hs2 vx vy (or_introl Hgd1)).
+      * pose proof (proj1 Hg2 p _ F2) as Hgd2.
+        destruct (e p.(vp_fst)) as [vx|?]; destruct (e p.(vp_snd)) as [vy|?]; simpl in *; try (destruct Hgd2; contradiction).
+        exact (diamond_join_sound_int a1 s1 a2 s2 Ha1 Hs1 Ha2 Hs2 vx vy (or_intror Hgd2)).
+  - intros v ov Hf. unfold oct_join_hc, itv_find in Hf; simpl in Hf.
+    destruct (Hfi v ov Hf) as [v1 [v2 [F1 [F2 [[<- ->] | [_ ->]]]]]].
+    + destruct Hge as [[_ Hi1] | [_ Hi2]]; [exact (Hi1 v _ F1) | exact (Hi2 v _ F2)].
+    + pose proof (wf_oct_itv_inv st1 v v1 Hwf1' F1) as Hw1.
+      pose proof (wf_oct_itv_inv st2 v v2 Hwf2' F2) as Hw2.
+      pose proof (proj2 Hint1 v v1 F1) as Hk1. pose proof (proj2 Hint2 v v2 F2) as Hk2.
+      destruct v1 as [t1|?]; destruct v2 as [t2|?]; simpl in *; try discriminate.
+      destruct Hge as [[_ Hi1] | [_ Hi2]].
+      * pose proof (Hi1 v _ F1) as Hg1.
+        destruct (e v) as [vx|?]; simpl in *; try contradiction.
+        exact (ov_join_sound_int t1 t2 Hw1 Hw2 vx (or_introl Hg1)).
+      * pose proof (Hi2 v _ F2) as Hg2.
+        destruct (e v) as [vx|?]; simpl in *; try contradiction.
+        exact (ov_join_sound_int t1 t2 Hw1 Hw2 vx (or_intror Hg2)).
 Qed.
 
 Theorem oct_join_sound_int : forall infer_itvs st1 st2,
@@ -2019,65 +2771,48 @@ Theorem oct_join_sound_int : forall infer_itvs st1 st2,
   forall e, (gamma_oct st1 e \/ gamma_oct st2 e) ->
     gamma_oct (oct_join infer_itvs st1 st2) e.
 Proof.
-  intros infer_itvs st1 st2 Hwf1 Hwf2 Hint1 Hint2 e Hge.
-  pose proof Hwf1 as [Hos1 [Hof1 [His1 [Hif1 _]]]].
-  pose proof Hwf2 as [Hos2 [Hof2 [His2 [Hif2 _]]]].
-  pose proof Hint1 as [Ho1i Hi1i]. pose proof Hint2 as [Ho2i Hi2i].
-  rewrite Forall_forall in Hof1, Hif1, Hof2, Hif2, Ho1i, Hi1i, Ho2i, Hi2i.
+  intros infer_itvs st1 st2. exact (oct_join_hc_sound_int oct_hc_default infer_itvs st1 st2 oct_hc_default_wf).
+Qed.
+
+Theorem oct_join_hc_sound : forall h infer_itvs st1 st2,
+  wf_oct_hc_hooks h -> wf_oct st1 -> wf_oct st2 ->
+  forall e, (gamma_oct st1 e \/ gamma_oct st2 e) ->
+    gamma_oct (oct_join_hc h infer_itvs st1 st2) e.
+Proof.
+  intros h infer_itvs st1 st2 Hh Hwf1 Hwf2 e Hge.
+  destruct (merge_octs_join_like_hc_spec h diamond_join infer_itvs st1 st2 Hh Hwf1 Hwf2)
+    as (_ & _ & Hfo).
+  pose proof Hwf1 as (_ & _ & Hwi1 & _). pose proof Hwf2 as (_ & _ & Hwi2 & _).
+  destruct (merge_itvs_join_like_hc_spec h ov_join st1.(os_itvs) st2.(os_itvs) Hh Hwi1 Hwi2)
+    as [_ Hfi].
   split.
-  - intros p d Hf. apply oct_find_aux_In in Hf. apply merge_octs_join_like_In in Hf.
-    destruct Hf as [[d1 [d2 [H1 [H2 [_ Hd]]]]] | [[d1 [d2 [H1 [H2 [_ Hd]]]]] | [d1 [d2 [H1 [H2 [_ Hd]]]]]]];
-      simpl in *; subst d.
-    + destruct (Hof1 _ H1) as [_ [Hwd1 _]]. destruct (Hof2 _ H2) as [_ [Hwd2 _]].
-      specialize (Ho1i _ H1). specialize (Ho2i _ H2). simpl in *.
-      destruct d1 as [[a1 | ?] [s1 | ?]]; destruct d2 as [[a2 | ?] [s2 | ?]];
-        destruct Hwd1 as [? [Ha1 Hs1]]; destruct Hwd2 as [? [Ha2 Hs2]];
-        unfold diamond_kind in *; simpl in *; try discriminate.
-      destruct Hge as [[Ho1 _] | [Ho2 _]].
-      * pose proof (Ho1 _ _ (oct_find_aux_complete _ _ _ Hos1 H1)) as Hg1.
-        destruct (e p.(vp_fst)) as [vx | ?]; destruct (e p.(vp_snd)) as [vy | ?]; simpl in *; try (destruct Hg1; contradiction).
-        apply diamond_join_sound_int; [exact Ha1 | exact Hs1 | exact Ha2 | exact Hs2 | left; exact Hg1].
-      * pose proof (Ho2 _ _ (oct_find_aux_complete _ _ _ Hos2 H2)) as Hg2.
-        destruct (e p.(vp_fst)) as [vx | ?]; destruct (e p.(vp_snd)) as [vy | ?]; simpl in *; try (destruct Hg2; contradiction).
-        apply diamond_join_sound_int; [exact Ha1 | exact Hs1 | exact Ha2 | exact Hs2 | right; exact Hg2].
-    + destruct (Hof1 _ H1) as [_ [Hwd1 _]]. specialize (Ho1i _ H1).
-      pose proof (infer_diamond_opt_wf _ _ _ Hwf2 H2) as Hwd2.
-      pose proof (infer_diamond_opt_int_only _ _ _ Hint2 H2) as Hk2.
-      destruct d1 as [[a1 | ?] [s1 | ?]]; destruct d2 as [[a2 | ?] [s2 | ?]];
-        destruct Hwd1 as [? [Ha1 Hs1]]; destruct Hwd2 as [? [Ha2 Hs2]];
-        unfold diamond_kind in *; simpl in *; try discriminate.
-      destruct Hge as [[Ho1 _] | Hg2].
-      * pose proof (Ho1 _ _ (oct_find_aux_complete _ _ _ Hos1 H1)) as Hg1.
-        destruct (e p.(vp_fst)) as [vx | ?]; destruct (e p.(vp_snd)) as [vy | ?]; simpl in *; try (destruct Hg1; contradiction).
-        apply diamond_join_sound_int; [exact Ha1 | exact Hs1 | exact Ha2 | exact Hs2 | left; exact Hg1].
-      * pose proof (infer_diamond_opt_sound_int _ _ _ _ Hwf2 Hint2 Hg2 H2) as Hgd2.
-        destruct (e p.(vp_fst)) as [vx | ?]; destruct (e p.(vp_snd)) as [vy | ?]; simpl in *; try (destruct Hgd2; contradiction).
-        apply diamond_join_sound_int; [exact Ha1 | exact Hs1 | exact Ha2 | exact Hs2 | right; exact Hgd2].
-    + destruct (Hof2 _ H2) as [_ [Hwd2 _]]. specialize (Ho2i _ H2).
-      pose proof (infer_diamond_opt_wf _ _ _ Hwf1 H1) as Hwd1.
-      pose proof (infer_diamond_opt_int_only _ _ _ Hint1 H1) as Hk1.
-      destruct d1 as [[a1 | ?] [s1 | ?]]; destruct d2 as [[a2 | ?] [s2 | ?]];
-        destruct Hwd1 as [? [Ha1 Hs1]]; destruct Hwd2 as [? [Ha2 Hs2]];
-        unfold diamond_kind in *; simpl in *; try discriminate.
-      destruct Hge as [Hg1 | [Ho2 _]].
-      * pose proof (infer_diamond_opt_sound_int _ _ _ _ Hwf1 Hint1 Hg1 H1) as Hgd1.
-        destruct (e p.(vp_fst)) as [vx | ?]; destruct (e p.(vp_snd)) as [vy | ?]; simpl in *; try (destruct Hgd1; contradiction).
-        apply diamond_join_sound_int; [exact Ha1 | exact Hs1 | exact Ha2 | exact Hs2 | left; exact Hgd1].
-      * pose proof (Ho2 _ _ (oct_find_aux_complete _ _ _ Hos2 H2)) as Hg2.
-        destruct (e p.(vp_fst)) as [vx | ?]; destruct (e p.(vp_snd)) as [vy | ?]; simpl in *; try (destruct Hg2; contradiction).
-        apply diamond_join_sound_int; [exact Ha1 | exact Hs1 | exact Ha2 | exact Hs2 | right; exact Hg2].
-  - intros v ov Hf. apply itv_find_aux_In in Hf. apply merge_itvs_join_like_In in Hf.
-    destruct Hf as [ov1 [ov2 [H1 [H2 [_ Hov]]]]]; simpl in *; subst ov.
-    specialize (Hif1 _ H1). specialize (Hif2 _ H2).
-    specialize (Hi1i _ H1). specialize (Hi2i _ H2). simpl in *.
-    destruct ov1 as [t1 | ?]; destruct ov2 as [t2 | ?]; simpl in *; try discriminate.
-    destruct Hge as [[_ Hi1] | [_ Hi2]].
-    + pose proof (Hi1 _ _ (itv_find_aux_complete _ _ _ His1 H1)) as Hg1.
-      destruct (e v) as [vx | ?]; simpl in *; try contradiction.
-      apply ov_join_sound_int; [exact Hif1 | exact Hif2 | left; exact Hg1].
-    + pose proof (Hi2 _ _ (itv_find_aux_complete _ _ _ His2 H2)) as Hg2.
-      destruct (e v) as [vx | ?]; simpl in *; try contradiction.
-      apply ov_join_sound_int; [exact Hif1 | exact Hif2 | right; exact Hg2].
+  - intros p d Hf. unfold oct_join_hc, oct_find in Hf; simpl in Hf.
+    destruct (Hfo p d Hf) as [_ Hcase].
+    destruct Hcase as
+      [[d1 [d2 [F1 [F2 [[<- ->] | [Hk ->]]]]]]
+      | [[_ [d1 [d2 [F1 [_ [Hinf [Hk ->]]]]]]]
+        | [_ [d1 [d2 [_ [F2 [Hinf [Hk ->]]]]]]]]].
+    + destruct Hge as [[Ho1 _] | [Ho2 _]]; [exact (Ho1 p _ F1) | exact (Ho2 p _ F2)].
+    + apply diamond_join_sound;
+        [exact (proj1 (proj2 (wf_oct_find_inv st1 p d1 Hwf1 F1)))
+        | exact (proj1 (proj2 (wf_oct_find_inv st2 p d2 Hwf2 F2))) | exact Hk |].
+      destruct Hge as [[Ho1 _] | [Ho2 _]]; [left; exact (Ho1 p _ F1) | right; exact (Ho2 p _ F2)].
+    + apply diamond_join_sound;
+        [exact (proj1 (proj2 (wf_oct_find_inv st1 p d1 Hwf1 F1)))
+        | exact (infer_diamond_opt_wf p st2 d2 Hwf2 Hinf) | exact Hk |].
+      destruct Hge as [Hg1 | Hg2];
+        [left; exact (proj1 Hg1 p _ F1) | right; exact (infer_diamond_opt_sound p st2 d2 e Hwf2 Hg2 Hinf)].
+    + apply diamond_join_sound;
+        [exact (infer_diamond_opt_wf p st1 d1 Hwf1 Hinf)
+        | exact (proj1 (proj2 (wf_oct_find_inv st2 p d2 Hwf2 F2))) | exact Hk |].
+      destruct Hge as [Hg1 | Hg2];
+        [left; exact (infer_diamond_opt_sound p st1 d1 e Hwf1 Hg1 Hinf) | right; exact (proj1 Hg2 p _ F2)].
+  - intros v ov Hf. unfold oct_join_hc, itv_find in Hf; simpl in Hf.
+    destruct (Hfi v ov Hf) as [v1 [v2 [F1 [F2 [[<- ->] | [Hk ->]]]]]].
+    + destruct Hge as [[_ Hi1] | [_ Hi2]]; [exact (Hi1 v _ F1) | exact (Hi2 v _ F2)].
+    + apply ov_join_sound;
+        [exact (wf_oct_itv_inv st1 v v1 Hwf1 F1) | exact (wf_oct_itv_inv st2 v v2 Hwf2 F2) | exact Hk |].
+      destruct Hge as [[_ Hi1] | [_ Hi2]]; [left; exact (Hi1 v _ F1) | right; exact (Hi2 v _ F2)].
 Qed.
 
 Theorem oct_join_sound : forall infer_itvs st1 st2,
@@ -2085,37 +2820,82 @@ Theorem oct_join_sound : forall infer_itvs st1 st2,
   forall e, (gamma_oct st1 e \/ gamma_oct st2 e) ->
     gamma_oct (oct_join infer_itvs st1 st2) e.
 Proof.
-  intros infer_itvs st1 st2 Hwf1 Hwf2 e Hge.
-  pose proof Hwf1 as [Hos1 [Hof1 [His1 [Hif1 _]]]].
-  pose proof Hwf2 as [Hos2 [Hof2 [His2 [Hif2 _]]]].
-  rewrite Forall_forall in Hof1, Hif1, Hof2, Hif2.
+  intros infer_itvs st1 st2. exact (oct_join_hc_sound oct_hc_default infer_itvs st1 st2 oct_hc_default_wf).
+Qed.
+
+Theorem oct_widen_hc_sound_int : forall h infer_itvs hints st1 st2,
+  wf_oct_hc_hooks h -> wf_oct st1 -> wf_oct st2 ->
+  int_only_oct st1 -> int_only_oct st2 ->
+  forall e, (gamma_oct st1 e \/ gamma_oct st2 e) ->
+    gamma_oct (oct_widen_hc h infer_itvs hints st1 st2) e.
+Proof.
+  intros h infer_itvs hints st1 st2 Hh Hwf1 Hwf2 Hint1 Hint2 e Hge.
+  destruct (merge_octs_join_like_hc_spec h (diamond_widen hints) infer_itvs st1 st2 Hh Hwf1 Hwf2)
+    as (_ & _ & Hfo).
+  pose proof Hwf1 as (_ & _ & Hwi1 & _). pose proof Hwf2 as (_ & _ & Hwi2 & _).
+  destruct (merge_itvs_join_like_hc_spec h (ov_widen hints) st1.(os_itvs) st2.(os_itvs) Hh Hwi1 Hwi2)
+    as [_ Hfi].
   split.
-  - intros p d Hf. apply oct_find_aux_In in Hf. apply merge_octs_join_like_In in Hf.
-    destruct Hf as [[d1 [d2 [H1 [H2 [Hk Hd]]]]] | [[d1 [d2 [H1 [H2 [Hk Hd]]]]] | [d1 [d2 [H1 [H2 [Hk Hd]]]]]]];
-      simpl in *; subst d.
-    + destruct (Hof1 _ H1) as [_ [Hwd1 _]]. destruct (Hof2 _ H2) as [_ [Hwd2 _]].
-      apply diamond_join_sound; [exact Hwd1 | exact Hwd2 | exact Hk |].
-      destruct Hge as [[Ho1 _] | [Ho2 _]];
-        [left; apply Ho1; apply oct_find_aux_complete; assumption
-        | right; apply Ho2; apply oct_find_aux_complete; assumption].
-    + destruct (Hof1 _ H1) as [_ [Hwd1 _]].
-      pose proof (infer_diamond_opt_wf _ _ _ Hwf2 H2) as Hwd2.
-      apply diamond_join_sound; [exact Hwd1 | exact Hwd2 | exact Hk |].
-      destruct Hge as [[Ho1 _] | Hg2];
-        [left; apply Ho1; apply oct_find_aux_complete; assumption
-        | right; apply (infer_diamond_opt_sound _ _ _ _ Hwf2 Hg2 H2)].
-    + destruct (Hof2 _ H2) as [_ [Hwd2 _]].
-      pose proof (infer_diamond_opt_wf _ _ _ Hwf1 H1) as Hwd1.
-      apply diamond_join_sound; [exact Hwd1 | exact Hwd2 | exact Hk |].
-      destruct Hge as [Hg1 | [Ho2 _]];
-        [left; apply (infer_diamond_opt_sound _ _ _ _ Hwf1 Hg1 H1)
-        | right; apply Ho2; apply oct_find_aux_complete; assumption].
-  - intros v ov Hf. apply itv_find_aux_In in Hf. apply merge_itvs_join_like_In in Hf.
-    destruct Hf as [ov1 [ov2 [H1 [H2 [Hk Hov]]]]]; simpl in *; subst ov.
-    apply ov_join_sound; [exact (Hif1 _ H1) | exact (Hif2 _ H2) | exact Hk |].
-    destruct Hge as [[_ Hi1] | [_ Hi2]];
-      [left; apply Hi1; apply itv_find_aux_complete; assumption
-      | right; apply Hi2; apply itv_find_aux_complete; assumption].
+  - intros p d Hf. unfold oct_widen_hc, oct_find in Hf; simpl in Hf.
+    destruct (Hfo p d Hf) as [_ Hcase].
+    destruct Hcase as
+      [[d1 [d2 [F1 [F2 [[<- ->] | [_ ->]]]]]]
+      | [[_ [d1 [d2 [F1 [_ [Hinf [_ ->]]]]]]]
+        | [_ [d1 [d2 [_ [F2 [Hinf [_ ->]]]]]]]]].
+    + destruct Hge as [[Ho1 _] | [Ho2 _]]; [exact (Ho1 p _ F1) | exact (Ho2 p _ F2)].
+    + pose proof (wf_oct_find_inv st1 p d1 Hwf1 F1) as (_ & Hwd1 & _).
+      pose proof (wf_oct_find_inv st2 p d2 Hwf2 F2) as (_ & Hwd2 & _).
+      pose proof (proj1 Hint1 p d1 F1) as Hk1. pose proof (proj1 Hint2 p d2 F2) as Hk2.
+      destruct d1 as [[a1|?] [s1|?]]; destruct d2 as [[a2|?] [s2|?]];
+        destruct Hwd1 as [? [Ha1 Hs1]]; destruct Hwd2 as [? [Ha2 Hs2]];
+        unfold diamond_kind in *; simpl in *; try discriminate.
+      destruct Hge as [[Ho1 _] | [Ho2 _]].
+      * pose proof (Ho1 p _ F1) as Hg1.
+        destruct (e p.(vp_fst)) as [vx|?]; destruct (e p.(vp_snd)) as [vy|?]; simpl in *; try (destruct Hg1; contradiction).
+        exact (diamond_widen_sound_int hints a1 s1 a2 s2 Ha1 Hs1 Ha2 Hs2 vx vy (or_introl Hg1)).
+      * pose proof (Ho2 p _ F2) as Hg2.
+        destruct (e p.(vp_fst)) as [vx|?]; destruct (e p.(vp_snd)) as [vy|?]; simpl in *; try (destruct Hg2; contradiction).
+        exact (diamond_widen_sound_int hints a1 s1 a2 s2 Ha1 Hs1 Ha2 Hs2 vx vy (or_intror Hg2)).
+    + pose proof (wf_oct_find_inv st1 p d1 Hwf1 F1) as (_ & Hwd1 & _).
+      pose proof (infer_diamond_opt_wf p st2 d2 Hwf2 Hinf) as Hwd2.
+      pose proof (proj1 Hint1 p d1 F1) as Hk1. pose proof (infer_diamond_opt_int_only p st2 d2 Hint2 Hinf) as Hk2.
+      destruct d1 as [[a1|?] [s1|?]]; destruct d2 as [[a2|?] [s2|?]];
+        destruct Hwd1 as [? [Ha1 Hs1]]; destruct Hwd2 as [? [Ha2 Hs2]];
+        unfold diamond_kind in *; simpl in *; try discriminate.
+      destruct Hge as [Hg1 | Hg2].
+      * pose proof (proj1 Hg1 p _ F1) as Hgd1.
+        destruct (e p.(vp_fst)) as [vx|?]; destruct (e p.(vp_snd)) as [vy|?]; simpl in *; try (destruct Hgd1; contradiction).
+        exact (diamond_widen_sound_int hints a1 s1 a2 s2 Ha1 Hs1 Ha2 Hs2 vx vy (or_introl Hgd1)).
+      * pose proof (infer_diamond_opt_sound_int p st2 _ e Hwf2 Hint2 Hg2 Hinf) as Hgd2.
+        destruct (e p.(vp_fst)) as [vx|?]; destruct (e p.(vp_snd)) as [vy|?]; simpl in *; try (destruct Hgd2; contradiction).
+        exact (diamond_widen_sound_int hints a1 s1 a2 s2 Ha1 Hs1 Ha2 Hs2 vx vy (or_intror Hgd2)).
+    + pose proof (infer_diamond_opt_wf p st1 d1 Hwf1 Hinf) as Hwd1.
+      pose proof (wf_oct_find_inv st2 p d2 Hwf2 F2) as (_ & Hwd2 & _).
+      pose proof (infer_diamond_opt_int_only p st1 d1 Hint1 Hinf) as Hk1. pose proof (proj1 Hint2 p d2 F2) as Hk2.
+      destruct d1 as [[a1|?] [s1|?]]; destruct d2 as [[a2|?] [s2|?]];
+        destruct Hwd1 as [? [Ha1 Hs1]]; destruct Hwd2 as [? [Ha2 Hs2]];
+        unfold diamond_kind in *; simpl in *; try discriminate.
+      destruct Hge as [Hg1 | Hg2].
+      * pose proof (infer_diamond_opt_sound_int p st1 _ e Hwf1 Hint1 Hg1 Hinf) as Hgd1.
+        destruct (e p.(vp_fst)) as [vx|?]; destruct (e p.(vp_snd)) as [vy|?]; simpl in *; try (destruct Hgd1; contradiction).
+        exact (diamond_widen_sound_int hints a1 s1 a2 s2 Ha1 Hs1 Ha2 Hs2 vx vy (or_introl Hgd1)).
+      * pose proof (proj1 Hg2 p _ F2) as Hgd2.
+        destruct (e p.(vp_fst)) as [vx|?]; destruct (e p.(vp_snd)) as [vy|?]; simpl in *; try (destruct Hgd2; contradiction).
+        exact (diamond_widen_sound_int hints a1 s1 a2 s2 Ha1 Hs1 Ha2 Hs2 vx vy (or_intror Hgd2)).
+  - intros v ov Hf. unfold oct_widen_hc, itv_find in Hf; simpl in Hf.
+    destruct (Hfi v ov Hf) as [v1 [v2 [F1 [F2 [[<- ->] | [_ ->]]]]]].
+    + destruct Hge as [[_ Hi1] | [_ Hi2]]; [exact (Hi1 v _ F1) | exact (Hi2 v _ F2)].
+    + pose proof (wf_oct_itv_inv st1 v v1 Hwf1 F1) as Hw1.
+      pose proof (wf_oct_itv_inv st2 v v2 Hwf2 F2) as Hw2.
+      pose proof (proj2 Hint1 v v1 F1) as Hk1. pose proof (proj2 Hint2 v v2 F2) as Hk2.
+      destruct v1 as [t1|?]; destruct v2 as [t2|?]; simpl in *; try discriminate.
+      destruct Hge as [[_ Hi1] | [_ Hi2]].
+      * pose proof (Hi1 v _ F1) as Hg1.
+        destruct (e v) as [vx|?]; simpl in *; try contradiction.
+        exact (ov_widen_sound_int hints t1 t2 Hw1 Hw2 vx (or_introl Hg1)).
+      * pose proof (Hi2 v _ F2) as Hg2.
+        destruct (e v) as [vx|?]; simpl in *; try contradiction.
+        exact (ov_widen_sound_int hints t1 t2 Hw1 Hw2 vx (or_intror Hg2)).
 Qed.
 
 Theorem oct_widen_sound_int : forall infer_itvs hints st1 st2,
@@ -2124,65 +2904,48 @@ Theorem oct_widen_sound_int : forall infer_itvs hints st1 st2,
   forall e, (gamma_oct st1 e \/ gamma_oct st2 e) ->
     gamma_oct (oct_widen infer_itvs hints st1 st2) e.
 Proof.
-  intros infer_itvs hints st1 st2 Hwf1 Hwf2 Hint1 Hint2 e Hge.
-  pose proof Hwf1 as [Hos1 [Hof1 [His1 [Hif1 _]]]].
-  pose proof Hwf2 as [Hos2 [Hof2 [His2 [Hif2 _]]]].
-  pose proof Hint1 as [Ho1i Hi1i]. pose proof Hint2 as [Ho2i Hi2i].
-  rewrite Forall_forall in Hof1, Hif1, Hof2, Hif2, Ho1i, Hi1i, Ho2i, Hi2i.
+  intros infer_itvs hints st1 st2. exact (oct_widen_hc_sound_int oct_hc_default infer_itvs hints st1 st2 oct_hc_default_wf).
+Qed.
+
+Theorem oct_widen_hc_sound : forall h infer_itvs hints st1 st2,
+  wf_oct_hc_hooks h -> wf_oct st1 -> wf_oct st2 ->
+  forall e, (gamma_oct st1 e \/ gamma_oct st2 e) ->
+    gamma_oct (oct_widen_hc h infer_itvs hints st1 st2) e.
+Proof.
+  intros h infer_itvs hints st1 st2 Hh Hwf1 Hwf2 e Hge.
+  destruct (merge_octs_join_like_hc_spec h (diamond_widen hints) infer_itvs st1 st2 Hh Hwf1 Hwf2)
+    as (_ & _ & Hfo).
+  pose proof Hwf1 as (_ & _ & Hwi1 & _). pose proof Hwf2 as (_ & _ & Hwi2 & _).
+  destruct (merge_itvs_join_like_hc_spec h (ov_widen hints) st1.(os_itvs) st2.(os_itvs) Hh Hwi1 Hwi2)
+    as [_ Hfi].
   split.
-  - intros p d Hf. apply oct_find_aux_In in Hf. apply merge_octs_join_like_In in Hf.
-    destruct Hf as [[d1 [d2 [H1 [H2 [_ Hd]]]]] | [[d1 [d2 [H1 [H2 [_ Hd]]]]] | [d1 [d2 [H1 [H2 [_ Hd]]]]]]];
-      simpl in *; subst d.
-    + destruct (Hof1 _ H1) as [_ [Hwd1 _]]. destruct (Hof2 _ H2) as [_ [Hwd2 _]].
-      specialize (Ho1i _ H1). specialize (Ho2i _ H2). simpl in *.
-      destruct d1 as [[a1 | ?] [s1 | ?]]; destruct d2 as [[a2 | ?] [s2 | ?]];
-        destruct Hwd1 as [? [Ha1 Hs1]]; destruct Hwd2 as [? [Ha2 Hs2]];
-        unfold diamond_kind in *; simpl in *; try discriminate.
-      destruct Hge as [[Ho1 _] | [Ho2 _]].
-      * pose proof (Ho1 _ _ (oct_find_aux_complete _ _ _ Hos1 H1)) as Hg1.
-        destruct (e p.(vp_fst)) as [vx | ?]; destruct (e p.(vp_snd)) as [vy | ?]; simpl in *; try (destruct Hg1; contradiction).
-        apply diamond_widen_sound_int; [exact Ha1 | exact Hs1 | exact Ha2 | exact Hs2 | left; exact Hg1].
-      * pose proof (Ho2 _ _ (oct_find_aux_complete _ _ _ Hos2 H2)) as Hg2.
-        destruct (e p.(vp_fst)) as [vx | ?]; destruct (e p.(vp_snd)) as [vy | ?]; simpl in *; try (destruct Hg2; contradiction).
-        apply diamond_widen_sound_int; [exact Ha1 | exact Hs1 | exact Ha2 | exact Hs2 | right; exact Hg2].
-    + destruct (Hof1 _ H1) as [_ [Hwd1 _]]. specialize (Ho1i _ H1).
-      pose proof (infer_diamond_opt_wf _ _ _ Hwf2 H2) as Hwd2.
-      pose proof (infer_diamond_opt_int_only _ _ _ Hint2 H2) as Hk2.
-      destruct d1 as [[a1 | ?] [s1 | ?]]; destruct d2 as [[a2 | ?] [s2 | ?]];
-        destruct Hwd1 as [? [Ha1 Hs1]]; destruct Hwd2 as [? [Ha2 Hs2]];
-        unfold diamond_kind in *; simpl in *; try discriminate.
-      destruct Hge as [[Ho1 _] | Hg2].
-      * pose proof (Ho1 _ _ (oct_find_aux_complete _ _ _ Hos1 H1)) as Hg1.
-        destruct (e p.(vp_fst)) as [vx | ?]; destruct (e p.(vp_snd)) as [vy | ?]; simpl in *; try (destruct Hg1; contradiction).
-        apply diamond_widen_sound_int; [exact Ha1 | exact Hs1 | exact Ha2 | exact Hs2 | left; exact Hg1].
-      * pose proof (infer_diamond_opt_sound_int _ _ _ _ Hwf2 Hint2 Hg2 H2) as Hgd2.
-        destruct (e p.(vp_fst)) as [vx | ?]; destruct (e p.(vp_snd)) as [vy | ?]; simpl in *; try (destruct Hgd2; contradiction).
-        apply diamond_widen_sound_int; [exact Ha1 | exact Hs1 | exact Ha2 | exact Hs2 | right; exact Hgd2].
-    + destruct (Hof2 _ H2) as [_ [Hwd2 _]]. specialize (Ho2i _ H2).
-      pose proof (infer_diamond_opt_wf _ _ _ Hwf1 H1) as Hwd1.
-      pose proof (infer_diamond_opt_int_only _ _ _ Hint1 H1) as Hk1.
-      destruct d1 as [[a1 | ?] [s1 | ?]]; destruct d2 as [[a2 | ?] [s2 | ?]];
-        destruct Hwd1 as [? [Ha1 Hs1]]; destruct Hwd2 as [? [Ha2 Hs2]];
-        unfold diamond_kind in *; simpl in *; try discriminate.
-      destruct Hge as [Hg1 | [Ho2 _]].
-      * pose proof (infer_diamond_opt_sound_int _ _ _ _ Hwf1 Hint1 Hg1 H1) as Hgd1.
-        destruct (e p.(vp_fst)) as [vx | ?]; destruct (e p.(vp_snd)) as [vy | ?]; simpl in *; try (destruct Hgd1; contradiction).
-        apply diamond_widen_sound_int; [exact Ha1 | exact Hs1 | exact Ha2 | exact Hs2 | left; exact Hgd1].
-      * pose proof (Ho2 _ _ (oct_find_aux_complete _ _ _ Hos2 H2)) as Hg2.
-        destruct (e p.(vp_fst)) as [vx | ?]; destruct (e p.(vp_snd)) as [vy | ?]; simpl in *; try (destruct Hg2; contradiction).
-        apply diamond_widen_sound_int; [exact Ha1 | exact Hs1 | exact Ha2 | exact Hs2 | right; exact Hg2].
-  - intros v ov Hf. apply itv_find_aux_In in Hf. apply merge_itvs_join_like_In in Hf.
-    destruct Hf as [ov1 [ov2 [H1 [H2 [_ Hov]]]]]; simpl in *; subst ov.
-    specialize (Hif1 _ H1). specialize (Hif2 _ H2).
-    specialize (Hi1i _ H1). specialize (Hi2i _ H2). simpl in *.
-    destruct ov1 as [t1 | ?]; destruct ov2 as [t2 | ?]; simpl in *; try discriminate.
-    destruct Hge as [[_ Hi1] | [_ Hi2]].
-    + pose proof (Hi1 _ _ (itv_find_aux_complete _ _ _ His1 H1)) as Hg1.
-      destruct (e v) as [vx | ?]; simpl in *; try contradiction.
-      apply ov_widen_sound_int; [exact Hif1 | exact Hif2 | left; exact Hg1].
-    + pose proof (Hi2 _ _ (itv_find_aux_complete _ _ _ His2 H2)) as Hg2.
-      destruct (e v) as [vx | ?]; simpl in *; try contradiction.
-      apply ov_widen_sound_int; [exact Hif1 | exact Hif2 | right; exact Hg2].
+  - intros p d Hf. unfold oct_widen_hc, oct_find in Hf; simpl in Hf.
+    destruct (Hfo p d Hf) as [_ Hcase].
+    destruct Hcase as
+      [[d1 [d2 [F1 [F2 [[<- ->] | [Hk ->]]]]]]
+      | [[_ [d1 [d2 [F1 [_ [Hinf [Hk ->]]]]]]]
+        | [_ [d1 [d2 [_ [F2 [Hinf [Hk ->]]]]]]]]].
+    + destruct Hge as [[Ho1 _] | [Ho2 _]]; [exact (Ho1 p _ F1) | exact (Ho2 p _ F2)].
+    + apply diamond_widen_sound;
+        [exact (proj1 (proj2 (wf_oct_find_inv st1 p d1 Hwf1 F1)))
+        | exact (proj1 (proj2 (wf_oct_find_inv st2 p d2 Hwf2 F2))) | exact Hk |].
+      destruct Hge as [[Ho1 _] | [Ho2 _]]; [left; exact (Ho1 p _ F1) | right; exact (Ho2 p _ F2)].
+    + apply diamond_widen_sound;
+        [exact (proj1 (proj2 (wf_oct_find_inv st1 p d1 Hwf1 F1)))
+        | exact (infer_diamond_opt_wf p st2 d2 Hwf2 Hinf) | exact Hk |].
+      destruct Hge as [Hg1 | Hg2];
+        [left; exact (proj1 Hg1 p _ F1) | right; exact (infer_diamond_opt_sound p st2 d2 e Hwf2 Hg2 Hinf)].
+    + apply diamond_widen_sound;
+        [exact (infer_diamond_opt_wf p st1 d1 Hwf1 Hinf)
+        | exact (proj1 (proj2 (wf_oct_find_inv st2 p d2 Hwf2 F2))) | exact Hk |].
+      destruct Hge as [Hg1 | Hg2];
+        [left; exact (infer_diamond_opt_sound p st1 d1 e Hwf1 Hg1 Hinf) | right; exact (proj1 Hg2 p _ F2)].
+  - intros v ov Hf. unfold oct_widen_hc, itv_find in Hf; simpl in Hf.
+    destruct (Hfi v ov Hf) as [v1 [v2 [F1 [F2 [[<- ->] | [Hk ->]]]]]].
+    + destruct Hge as [[_ Hi1] | [_ Hi2]]; [exact (Hi1 v _ F1) | exact (Hi2 v _ F2)].
+    + apply ov_widen_sound;
+        [exact (wf_oct_itv_inv st1 v v1 Hwf1 F1) | exact (wf_oct_itv_inv st2 v v2 Hwf2 F2) | exact Hk |].
+      destruct Hge as [[_ Hi1] | [_ Hi2]]; [left; exact (Hi1 v _ F1) | right; exact (Hi2 v _ F2)].
 Qed.
 
 Theorem oct_widen_sound : forall infer_itvs hints st1 st2,
@@ -2190,203 +2953,179 @@ Theorem oct_widen_sound : forall infer_itvs hints st1 st2,
   forall e, (gamma_oct st1 e \/ gamma_oct st2 e) ->
     gamma_oct (oct_widen infer_itvs hints st1 st2) e.
 Proof.
-  intros infer_itvs hints st1 st2 Hwf1 Hwf2 e Hge.
-  pose proof Hwf1 as [Hos1 [Hof1 [His1 [Hif1 _]]]].
-  pose proof Hwf2 as [Hos2 [Hof2 [His2 [Hif2 _]]]].
-  rewrite Forall_forall in Hof1, Hif1, Hof2, Hif2.
-  split.
-  - intros p d Hf. apply oct_find_aux_In in Hf. apply merge_octs_join_like_In in Hf.
-    destruct Hf as [[d1 [d2 [H1 [H2 [Hk Hd]]]]] | [[d1 [d2 [H1 [H2 [Hk Hd]]]]] | [d1 [d2 [H1 [H2 [Hk Hd]]]]]]];
-      simpl in *; subst d.
-    + destruct (Hof1 _ H1) as [_ [Hwd1 _]]. destruct (Hof2 _ H2) as [_ [Hwd2 _]].
-      apply diamond_widen_sound; [exact Hwd1 | exact Hwd2 | exact Hk |].
-      destruct Hge as [[Ho1 _] | [Ho2 _]];
-        [left; apply Ho1; apply oct_find_aux_complete; assumption
-        | right; apply Ho2; apply oct_find_aux_complete; assumption].
-    + destruct (Hof1 _ H1) as [_ [Hwd1 _]].
-      pose proof (infer_diamond_opt_wf _ _ _ Hwf2 H2) as Hwd2.
-      apply diamond_widen_sound; [exact Hwd1 | exact Hwd2 | exact Hk |].
-      destruct Hge as [[Ho1 _] | Hg2];
-        [left; apply Ho1; apply oct_find_aux_complete; assumption
-        | right; apply (infer_diamond_opt_sound _ _ _ _ Hwf2 Hg2 H2)].
-    + destruct (Hof2 _ H2) as [_ [Hwd2 _]].
-      pose proof (infer_diamond_opt_wf _ _ _ Hwf1 H1) as Hwd1.
-      apply diamond_widen_sound; [exact Hwd1 | exact Hwd2 | exact Hk |].
-      destruct Hge as [Hg1 | [Ho2 _]];
-        [left; apply (infer_diamond_opt_sound _ _ _ _ Hwf1 Hg1 H1)
-        | right; apply Ho2; apply oct_find_aux_complete; assumption].
-  - intros v ov Hf. apply itv_find_aux_In in Hf. apply merge_itvs_join_like_In in Hf.
-    destruct Hf as [ov1 [ov2 [H1 [H2 [Hk Hov]]]]]; simpl in *; subst ov.
-    apply ov_widen_sound; [exact (Hif1 _ H1) | exact (Hif2 _ H2) | exact Hk |].
-    destruct Hge as [[_ Hi1] | [_ Hi2]];
-      [left; apply Hi1; apply itv_find_aux_complete; assumption
-      | right; apply Hi2; apply itv_find_aux_complete; assumption].
+  intros infer_itvs hints st1 st2. exact (oct_widen_hc_sound oct_hc_default infer_itvs hints st1 st2 oct_hc_default_wf).
 Qed.
 
 (** ========================================================================= *)
-(** Narrowing WF and soundness                                                *)
+(** Section 9: Narrow WF & Soundness (parametric [wf_oct_hc_hooks])           *)
 (** ========================================================================= *)
 
-Lemma merge_octs_narrow_In : forall l1 l2 res e,
-  merge_octs_narrow l1 l2 = OVal res ->
-  In e res ->
-  In e l1 \/ In e l2 \/
-  (exists d1 d2, In (mk_oct_entry e.(oe_pair) d1) l1 /\ In (mk_oct_entry e.(oe_pair) d2) l2 /\
-     diamond_narrow d1 d2 = OVal e.(oe_diamond)).
+Lemma merge_octs_narrow_hc_spec : forall h st1 st2,
+  wf_oct_hc_hooks h -> wf_oct st1 -> wf_oct st2 ->
+  match merge_octs_narrow_hc h st1.(os_octs) st2.(os_octs) with
+  | OBot =>
+      exists p d1 d2, oct_find p st1 = Some d1 /\ oct_find p st2 = Some d2 /\
+        diamond_narrow d1 d2 = OBot
+  | OVal octs =>
+      wf_ptree octs /\
+      (forall x row, pt_find x octs = Some row -> wf_ptree row /\ row <> Empty) /\
+      forall p d,
+        (match pt_find p.(vp_fst) octs with None => None | Some r => pt_find p.(vp_snd) r end) = Some d ->
+        wf_pair p /\
+        ((oct_find p st1 = Some d /\ oct_find p st2 = None) \/
+         (oct_find p st1 = None /\ oct_find p st2 = Some d) \/
+         (exists d1 d2, oct_find p st1 = Some d1 /\ oct_find p st2 = Some d2 /\
+           ((d1 = d2 /\ d = d1) \/ diamond_narrow d1 d2 = OVal d)))
+  end.
 Proof.
-  induction l1 as [| [p1 d1] es1 IH1]; intros l2 res e Heq Hin; simpl in Heq.
-  - destruct l2; inversion Heq; subst; right; left; exact Hin.
-  - revert res e Heq Hin. induction l2 as [| [p2 d2] es2 IH2]; intros res e Heq Hin; simpl in Heq.
-    + inversion Heq; subst. left; exact Hin.
-    + destruct (pair_compare p1 p2) eqn:Hc.
-      * apply pair_compare_eq in Hc. subst p2.
-        destruct (diamond_narrow d1 d2) as [| d] eqn:Hn; [discriminate |].
-        destruct (merge_octs_narrow es1 es2) as [| rest] eqn:Hr; [discriminate |].
-        inversion Heq; subst. destruct Hin as [<- | Hin'].
-        -- right; right; exists d1, d2; simpl; repeat split; [left; reflexivity | left; reflexivity | exact Hn].
-        -- destruct (IH1 es2 rest e Hr Hin') as [H | [H | [a [b [H1 [H2 H3]]]]]];
-             [left; right; exact H | right; left; right; exact H
-             | right; right; exists a, b; repeat split; [right; exact H1 | right; exact H2 | exact H3]].
-      * destruct (merge_octs_narrow es1 (mk_oct_entry p2 d2 :: es2)) as [| rest] eqn:Hr; [discriminate |].
-        inversion Heq; subst. destruct Hin as [<- | Hin'].
-        -- left; left; reflexivity.
-        -- destruct (IH1 _ rest e Hr Hin') as [H | [H | [a [b [H1 [H2 H3]]]]]];
-             [left; right; exact H | right; left; exact H
-             | right; right; exists a, b; repeat split; [right; exact H1 | exact H2 | exact H3]].
-      * match type of Heq with match ?X with _ => _ end = _ =>
-          assert (Hfold : X = merge_octs_narrow (mk_oct_entry p1 d1 :: es1) es2) by reflexivity;
-          rewrite Hfold in Heq; clear Hfold end.
-        destruct (merge_octs_narrow (mk_oct_entry p1 d1 :: es1) es2) as [| rest] eqn:Hr; [discriminate |].
-        inversion Heq; subst. destruct Hin as [<- | Hin'].
-        -- right; left; left; reflexivity.
-        -- destruct (IH2 rest e Hr Hin') as [H | [H | [a [b [H1 [H2 H3]]]]]];
-             [left; exact H | right; left; right; exact H
-             | right; right; exists a, b; repeat split; [exact H1 | right; exact H2 | exact H3]].
+  intros h st1 st2 Hh Hwf1 Hwf2.
+  destruct Hh as (Hir & Hfr & Hvd & Hio & Hfo & _).
+  destruct Hwf1 as (Hwo1 & Ho1 & _).
+  destruct Hwf2 as (Hwo2 & Ho2 & _).
+  unfold merge_octs_narrow_hc.
+  pose proof (pt_narrow_hc_spec h.(hc_intern_oct) h.(hc_fast_eq_oct) (fun _ _ => false)
+                (fun _ r1 r2 =>
+                   pt_narrow_hc h.(hc_intern_row) h.(hc_fast_eq_row) h.(hc_val_eq_diam)
+                     (fun _ d1 d2 => diamond_narrow d1 d2) r1 r2)
+                Hio Hfo (fun _ _ H => ltac:(discriminate)) st1.(os_octs) st2.(os_octs) Hwo1 Hwo2)
+    as Hspec.
+  destruct (pt_narrow_hc _ _ _ _ st1.(os_octs) st2.(os_octs)) as [| octs].
+  - destruct Hspec as [x [r1 [r2 [Ex1 [Ex2 Hbot]]]]].
+    destruct (Ho1 x r1 Ex1) as [Hwr1 _]. destruct (Ho2 x r2 Ex2) as [Hwr2 _].
+    pose proof (pt_narrow_hc_spec h.(hc_intern_row) h.(hc_fast_eq_row) h.(hc_val_eq_diam)
+                  (fun _ d1 d2 => diamond_narrow d1 d2) Hir Hfr Hvd r1 r2 Hwr1 Hwr2) as Hrin.
+    rewrite Hbot in Hrin.
+    destruct Hrin as [y [d1 [d2 [Ey1 [Ey2 Hd]]]]].
+    exists (mk_pair x y), d1, d2. unfold oct_find; simpl. rewrite Ex1, Ex2, Ey1, Ey2. auto.
+  - destruct Hspec as [Hwfo Hfindo].
+    split; [exact Hwfo | split].
+    + intros x row Ex. specialize (Hfindo x).
+      destruct (pt_find x st1.(os_octs)) as [r1|] eqn:E1; destruct (pt_find x st2.(os_octs)) as [r2|] eqn:E2.
+      * destruct Hfindo as [r [Er [[<- ->] | Hnr]]].
+        -- rewrite Ex in Er. inversion Er; subst. destruct (Ho1 x r1 E1) as [Ha [Hb _]]. auto.
+        -- rewrite Ex in Er. inversion Er; subst r.
+           destruct (Ho1 x r1 E1) as [Hwr1 [Hne1 _]]. destruct (Ho2 x r2 E2) as [Hwr2 _].
+           pose proof (pt_narrow_hc_spec h.(hc_intern_row) h.(hc_fast_eq_row) h.(hc_val_eq_diam)
+                         (fun _ d1 d2 => diamond_narrow d1 d2) Hir Hfr Hvd r1 r2 Hwr1 Hwr2) as Hrin.
+           rewrite Hnr in Hrin. destruct Hrin as [Hwfr Hfr_pt].
+           split; [exact Hwfr |].
+           intro Hemp. subst row.
+           inversion Hwr1 as [He1 | ? Hner1]; [exfalso; apply Hne1; symmetry; exact He1 |].
+           destruct (wf_ne_nonempty _ Hner1) as [y0 [d0 Ey0]].
+           specialize (Hfr_pt y0). rewrite Ey0 in Hfr_pt.
+           destruct (pt_find y0 r2) as [d2|].
+           ++ destruct Hfr_pt as [d' [Hbad _]]. discriminate.
+           ++ discriminate.
+      * rewrite Hfindo in Ex. inversion Ex; subst row. destruct (Ho1 x r1 E1) as [Ha [Hb _]]. auto.
+      * rewrite Hfindo in Ex. inversion Ex; subst row. destruct (Ho2 x r2 E2) as [Ha [Hb _]]. auto.
+      * rewrite Hfindo in Ex. discriminate.
+    + intros [x y] d Hxy; simpl in Hxy.
+      destruct (pt_find x octs) as [row|] eqn:Ex; [| discriminate].
+      specialize (Hfindo x).
+      destruct (pt_find x st1.(os_octs)) as [r1|] eqn:E1; destruct (pt_find x st2.(os_octs)) as [r2|] eqn:E2.
+      * destruct Hfindo as [r [Er [[<- ->] | Hnr]]].
+        -- rewrite Ex in Er. inversion Er; subst row.
+           destruct (Ho1 x r1 E1) as (_ & _ & Hr1).
+           split; [exact (proj1 (Hr1 y d Hxy)) |].
+           right; right. exists d, d. unfold oct_find; simpl. rewrite E1, E2, Hxy. auto.
+        -- rewrite Ex in Er. inversion Er; subst r.
+           destruct (Ho1 x r1 E1) as [Hwr1 [_ Hr1]]. destruct (Ho2 x r2 E2) as [Hwr2 [_ Hr2]].
+           pose proof (pt_narrow_hc_spec h.(hc_intern_row) h.(hc_fast_eq_row) h.(hc_val_eq_diam)
+                         (fun _ d1 d2 => diamond_narrow d1 d2) Hir Hfr Hvd r1 r2 Hwr1 Hwr2) as Hrin.
+           rewrite Hnr in Hrin. destruct Hrin as [_ Hfr_pt].
+           specialize (Hfr_pt y).
+           destruct (pt_find y r1) as [d1|] eqn:Ey1; destruct (pt_find y r2) as [d2|] eqn:Ey2.
+           ++ destruct Hfr_pt as [d' [Ed' Hcase]]. rewrite Hxy in Ed'. inversion Ed'; subst d'.
+              split; [exact (proj1 (Hr1 y d1 Ey1)) |].
+              right; right. exists d1, d2. unfold oct_find; simpl. rewrite E1, E2, Ey1, Ey2. auto.
+           ++ rewrite Hfr_pt in Hxy. inversion Hxy; subst d1.
+              split; [exact (proj1 (Hr1 y d Ey1)) |].
+              left. unfold oct_find; simpl. rewrite E1, E2, Ey1, Ey2. auto.
+           ++ rewrite Hfr_pt in Hxy. inversion Hxy; subst d2.
+              split; [exact (proj1 (Hr2 y d Ey2)) |].
+              right; left. unfold oct_find; simpl. rewrite E1, E2, Ey1, Ey2. auto.
+           ++ rewrite Hfr_pt in Hxy. discriminate.
+      * rewrite Hfindo in Ex. inversion Ex; subst row.
+        destruct (Ho1 x r1 E1) as (_ & _ & Hr1).
+        split; [exact (proj1 (Hr1 y d Hxy)) |].
+        left. unfold oct_find; simpl. rewrite E1, E2, Hxy. auto.
+      * rewrite Hfindo in Ex. inversion Ex; subst row.
+        destruct (Ho2 x r2 E2) as (_ & _ & Hr2).
+        split; [exact (proj1 (Hr2 y d Hxy)) |].
+        right; left. unfold oct_find; simpl. rewrite E1, E2, Hxy. auto.
+      * rewrite Hfindo in Ex. discriminate.
 Qed.
 
-Lemma merge_octs_narrow_sorted : forall l1 l2 res,
-  oct_entries_sorted l1 -> oct_entries_sorted l2 ->
-  merge_octs_narrow l1 l2 = OVal res ->
-  oct_entries_sorted res.
+Theorem oct_narrow_hc_wf : forall h st1 st2 st,
+  wf_oct_hc_hooks h -> wf_oct st1 -> wf_oct st2 ->
+  oct_narrow_hc h st1 st2 = OVal st ->
+  wf_oct st.
 Proof.
-  induction l1 as [| [p1 d1] es1 IH1]; intros l2 res Hs1 Hs2 Heq; simpl in Heq.
-  - destruct l2; inversion Heq; subst; exact Hs2.
-  - revert res Hs2 Heq. induction l2 as [| [p2 d2] es2 IH2]; intros res Hs2 Heq; simpl in Heq.
-    + inversion Heq; subst; exact Hs1.
-    + assert (Hs1' : oct_entries_sorted es1) by (eapply oct_entries_sorted_tail; exact Hs1).
-      assert (Hs2' : oct_entries_sorted es2) by (eapply oct_entries_sorted_tail; exact Hs2).
-      destruct (pair_compare p1 p2) eqn:Hc.
-      * apply pair_compare_eq in Hc. subst p2.
-        destruct (diamond_narrow d1 d2) as [| d]; [discriminate |].
-        destruct (merge_octs_narrow es1 es2) as [| rest] eqn:Hr; [discriminate |].
-        inversion Heq; subst.
-        apply oct_entries_sorted_cons_lt; [exact (IH1 es2 rest Hs1' Hs2' Hr) |].
-        intros e' Hin'. apply (merge_octs_narrow_In _ _ _ _ Hr) in Hin'.
-        destruct Hin' as [H | [H | [a [b [H _]]]]].
-        -- exact (oct_entries_sorted_lt_all (mk_oct_entry p1 d1) es1 Hs1 _ H).
-        -- exact (oct_entries_sorted_lt_all (mk_oct_entry p1 d2) es2 Hs2 _ H).
-        -- exact (oct_entries_sorted_lt_all (mk_oct_entry p1 d1) es1 Hs1 _ H).
-      * apply pair_compare_lt in Hc.
-        destruct (merge_octs_narrow es1 (mk_oct_entry p2 d2 :: es2)) as [| rest] eqn:Hr; [discriminate |].
-        inversion Heq; subst.
-        apply oct_entries_sorted_cons_lt; [exact (IH1 _ rest Hs1' Hs2 Hr) |].
-        intros e' Hin'. apply (merge_octs_narrow_In _ _ _ _ Hr) in Hin'.
-        destruct Hin' as [H | [H | [a [b [H _]]]]].
-        -- exact (oct_entries_sorted_lt_all (mk_oct_entry p1 d1) es1 Hs1 _ H).
-        -- destruct H as [<- | H']; [exact Hc | eapply pair_lt_trans; [exact Hc | exact (oct_entries_sorted_lt_all (mk_oct_entry p2 d2) es2 Hs2 _ H')]].
-        -- exact (oct_entries_sorted_lt_all (mk_oct_entry p1 d1) es1 Hs1 _ H).
-      * apply pair_compare_gt in Hc.
-        match type of Heq with match ?X with _ => _ end = _ =>
-          assert (Hfold : X = merge_octs_narrow (mk_oct_entry p1 d1 :: es1) es2) by reflexivity;
-          rewrite Hfold in Heq; clear Hfold end.
-        destruct (merge_octs_narrow (mk_oct_entry p1 d1 :: es1) es2) as [| rest] eqn:Hr; [discriminate |].
-        inversion Heq; subst.
-        apply oct_entries_sorted_cons_lt; [exact (IH2 rest Hs2' Hr) |].
-        intros e' Hin'. apply (merge_octs_narrow_In _ _ _ _ Hr) in Hin'.
-        destruct Hin' as [H | [H | [a [b [_ [H _]]]]]].
-        -- destruct H as [<- | H']; [exact Hc | eapply pair_lt_trans; [exact Hc | exact (oct_entries_sorted_lt_all (mk_oct_entry p1 d1) es1 Hs1 _ H')]].
-        -- exact (oct_entries_sorted_lt_all (mk_oct_entry p2 d2) es2 Hs2 _ H).
-        -- exact (oct_entries_sorted_lt_all (mk_oct_entry p2 d2) es2 Hs2 _ H).
-Qed.
-
-Lemma merge_itvs_narrow_In : forall l1 l2 res e,
-  merge_itvs_narrow l1 l2 = OVal res ->
-  In e res ->
-  In e l1 \/ In e l2 \/
-  (exists ov1 ov2, In (mk_itv_entry e.(ie_var) ov1) l1 /\ In (mk_itv_entry e.(ie_var) ov2) l2 /\
-     ov_narrow ov1 ov2 = OVal e.(ie_val)).
-Proof.
-  induction l1 as [| [v1 ov1] es1 IH1]; intros l2 res e Heq Hin; simpl in Heq.
-  - destruct l2; inversion Heq; subst; right; left; exact Hin.
-  - revert res e Heq Hin. induction l2 as [| [v2 ov2] es2 IH2]; intros res e Heq Hin; simpl in Heq.
-    + inversion Heq; subst. left; exact Hin.
-    + destruct (Z.compare_spec v1 v2) as [Heq' | Hlt | Hgt].
-      * subst v2.
-        destruct (ov_narrow ov1 ov2) as [| ov] eqn:Hn; [discriminate |].
-        destruct (merge_itvs_narrow es1 es2) as [| rest] eqn:Hr; [discriminate |].
-        inversion Heq; subst. destruct Hin as [<- | Hin'].
-        -- right; right; exists ov1, ov2; simpl; repeat split; [left; reflexivity | left; reflexivity | exact Hn].
-        -- destruct (IH1 es2 rest e Hr Hin') as [H | [H | [a [b [H1 [H2 H3]]]]]];
-             [left; right; exact H | right; left; right; exact H
-             | right; right; exists a, b; repeat split; [right; exact H1 | right; exact H2 | exact H3]].
-      * destruct (merge_itvs_narrow es1 (mk_itv_entry v2 ov2 :: es2)) as [| rest] eqn:Hr; [discriminate |].
-        inversion Heq; subst. destruct Hin as [<- | Hin'].
-        -- left; left; reflexivity.
-        -- destruct (IH1 _ rest e Hr Hin') as [H | [H | [a [b [H1 [H2 H3]]]]]];
-             [left; right; exact H | right; left; exact H
-             | right; right; exists a, b; repeat split; [right; exact H1 | exact H2 | exact H3]].
-      * match type of Heq with match ?X with _ => _ end = _ =>
-          assert (Hfold : X = merge_itvs_narrow (mk_itv_entry v1 ov1 :: es1) es2) by reflexivity;
-          rewrite Hfold in Heq; clear Hfold end.
-        destruct (merge_itvs_narrow (mk_itv_entry v1 ov1 :: es1) es2) as [| rest] eqn:Hr; [discriminate |].
-        inversion Heq; subst. destruct Hin as [<- | Hin'].
-        -- right; left; left; reflexivity.
-        -- destruct (IH2 rest e Hr Hin') as [H | [H | [a [b [H1 [H2 H3]]]]]];
-             [left; exact H | right; left; right; exact H
-             | right; right; exists a, b; repeat split; [exact H1 | right; exact H2 | exact H3]].
-Qed.
-
-Lemma merge_itvs_narrow_sorted : forall l1 l2 res,
-  itv_entries_sorted l1 -> itv_entries_sorted l2 ->
-  merge_itvs_narrow l1 l2 = OVal res ->
-  itv_entries_sorted res.
-Proof.
-  induction l1 as [| [v1 ov1] es1 IH1]; intros l2 res Hs1 Hs2 Heq; simpl in Heq.
-  - destruct l2; inversion Heq; subst; exact Hs2.
-  - revert res Hs2 Heq. induction l2 as [| [v2 ov2] es2 IH2]; intros res Hs2 Heq; simpl in Heq.
-    + inversion Heq; subst; exact Hs1.
-    + assert (Hs1' : itv_entries_sorted es1) by (eapply itv_entries_sorted_tail; exact Hs1).
-      assert (Hs2' : itv_entries_sorted es2) by (eapply itv_entries_sorted_tail; exact Hs2).
-      destruct (Z.compare_spec v1 v2) as [Heq' | Hlt | Hgt].
-      * subst v2.
-        destruct (ov_narrow ov1 ov2) as [| ov]; [discriminate |].
-        destruct (merge_itvs_narrow es1 es2) as [| rest] eqn:Hr; [discriminate |].
-        inversion Heq; subst.
-        apply itv_entries_sorted_cons_lt; [exact (IH1 es2 rest Hs1' Hs2' Hr) |].
-        intros e' Hin'. apply (merge_itvs_narrow_In _ _ _ _ Hr) in Hin'.
-        destruct Hin' as [H | [H | [a [b [H _]]]]].
-        -- exact (itv_entries_sorted_lt_all (mk_itv_entry v1 ov1) es1 Hs1 _ H).
-        -- exact (itv_entries_sorted_lt_all (mk_itv_entry v1 ov2) es2 Hs2 _ H).
-        -- exact (itv_entries_sorted_lt_all (mk_itv_entry v1 ov1) es1 Hs1 _ H).
-      * destruct (merge_itvs_narrow es1 (mk_itv_entry v2 ov2 :: es2)) as [| rest] eqn:Hr; [discriminate |].
-        inversion Heq; subst.
-        apply itv_entries_sorted_cons_lt; [exact (IH1 _ rest Hs1' Hs2 Hr) |].
-        intros e' Hin'. apply (merge_itvs_narrow_In _ _ _ _ Hr) in Hin'.
-        destruct Hin' as [H | [H | [a [b [H _]]]]].
-        -- exact (itv_entries_sorted_lt_all (mk_itv_entry v1 ov1) es1 Hs1 _ H).
-        -- destruct H as [<- | H']; [exact Hlt | pose proof (itv_entries_sorted_lt_all (mk_itv_entry v2 ov2) es2 Hs2 _ H'); simpl in *; lia].
-        -- exact (itv_entries_sorted_lt_all (mk_itv_entry v1 ov1) es1 Hs1 _ H).
-      * match type of Heq with match ?X with _ => _ end = _ =>
-          assert (Hfold : X = merge_itvs_narrow (mk_itv_entry v1 ov1 :: es1) es2) by reflexivity;
-          rewrite Hfold in Heq; clear Hfold end.
-        destruct (merge_itvs_narrow (mk_itv_entry v1 ov1 :: es1) es2) as [| rest] eqn:Hr; [discriminate |].
-        inversion Heq; subst.
-        apply itv_entries_sorted_cons_lt; [exact (IH2 rest Hs2' Hr) |].
-        intros e' Hin'. apply (merge_itvs_narrow_In _ _ _ _ Hr) in Hin'.
-        destruct Hin' as [H | [H | [a [b [_ [H _]]]]]].
-        -- destruct H as [<- | H']; [exact Hgt | pose proof (itv_entries_sorted_lt_all (mk_itv_entry v1 ov1) es1 Hs1 _ H'); simpl in *; lia].
-        -- exact (itv_entries_sorted_lt_all (mk_itv_entry v2 ov2) es2 Hs2 _ H).
-        -- exact (itv_entries_sorted_lt_all (mk_itv_entry v2 ov2) es2 Hs2 _ H).
+  intros h st1 st2 st Hh Hwf1 Hwf2 Heq.
+  pose proof Hh as Hh_save.
+  destruct Hh as (_ & _ & _ & _ & Hfo & Hii & Hfi & Hvo & _).
+  pose proof Hwf1 as (Hwo1 & Ho1 & Hwi1 & Hi1 & Hwr1 & Hr1 & Hwd1 & Hd1).
+  pose proof Hwf2 as (Hwo2 & Ho2 & Hwi2 & Hi2 & Hwr2 & Hr2 & Hwd2 & Hd2).
+  unfold oct_narrow_hc in Heq.
+  pose proof (merge_octs_narrow_hc_spec h st1 st2 Hh_save Hwf1 Hwf2) as Hmo.
+  unfold merge_itvs_narrow_hc in Heq.
+  pose proof (pt_narrow_hc_spec h.(hc_intern_itv) h.(hc_fast_eq_itv) h.(hc_val_eq_ov)
+                (fun _ v1 v2 => ov_narrow v1 v2) Hii Hfi Hvo st1.(os_itvs) st2.(os_itvs) Hwi1 Hwi2) as Hmi.
+  destruct (merge_octs_narrow_hc h st1.(os_octs) st2.(os_octs)) as [| octs]; [discriminate |].
+  destruct (pt_narrow_hc _ _ _ _ st1.(os_itvs) st2.(os_itvs)) as [| itvs]; [discriminate |].
+  inversion Heq; subst st.
+  destruct Hmo as (Hwo_m & Hrows_m & Hfind_m).
+  destruct Hmi as [Hwi_m Hfi_m].
+  destruct (dep_union_hc_wf h st1.(os_deps) st2.(os_deps) Hh_save Hwd1 Hd1 Hwd2 Hd2) as [Hwd_m Hd_m].
+  pose proof (rels_from_octs_hc_spec h octs Hh_save Hwo_m (fun x r Ex => proj1 (Hrows_m x r Ex)))
+    as [Hwr_r [Hr_r Hmem_r]].
+  assert (Hrel_ok :
+    let rels :=
+      if h.(hc_fast_eq_oct) octs st1.(os_octs) then st1.(os_rels)
+      else if h.(hc_fast_eq_oct) octs st2.(os_octs) then st2.(os_rels)
+      else rels_from_octs_hc h octs in
+    wf_ptree rels /\
+    (forall v s, pt_find v rels = Some s -> wf_pset s) /\
+    (forall x row y d, pt_find x octs = Some row -> pt_find y row = Some d ->
+      ps_mem y (match pt_find x rels with None => ps_empty | Some s => s end) = true /\
+      ps_mem x (match pt_find y rels with None => ps_empty | Some s => s end) = true)).
+  { destruct (h.(hc_fast_eq_oct) octs st1.(os_octs)) eqn:E1.
+    - split; [exact Hwr1 | split; [exact Hr1 |]].
+      intros x row y d Hx Hy. rewrite (Hfo _ _ E1 x) in Hx.
+      destruct (Ho1 x row Hx) as (_ & _ & Horig). destruct (Horig y d Hy) as (_ & _ & Hm1 & Hm2).
+      split; assumption.
+    - destruct (h.(hc_fast_eq_oct) octs st2.(os_octs)) eqn:E2.
+      + split; [exact Hwr2 | split; [exact Hr2 |]].
+        intros x row y d Hx Hy. rewrite (Hfo _ _ E2 x) in Hx.
+        destruct (Ho2 x row Hx) as (_ & _ & Horig). destruct (Horig y d Hy) as (_ & _ & Hm1 & Hm2).
+        split; assumption.
+      + split; [exact Hwr_r | split; [exact Hr_r | exact Hmem_r]]. }
+  destruct Hrel_ok as [Hwr_f [Hr_f Hmem_f]].
+  unfold wf_oct, rel_find_set; cbn [os_octs os_itvs os_rels os_deps].
+  split; [exact Hwo_m | split; [| split; [exact Hwi_m | split; [| split; [exact Hwr_f | split; [exact Hr_f | split; [exact Hwd_m | exact Hd_m]]]]]]].
+  - intros x row Ex. destruct (Hrows_m x row Ex) as [Hwfr Hne].
+    split; [exact Hwfr | split; [exact Hne |]].
+    intros y d Ey.
+    assert (Hxy : (match pt_find (mk_pair x y).(vp_fst) octs with None => None | Some r => pt_find (mk_pair x y).(vp_snd) r end) = Some d)
+      by (simpl; rewrite Ex; exact Ey).
+    destruct (Hfind_m (mk_pair x y) d Hxy) as [Hp Hcase].
+    destruct (Hmem_f x row y d Ex Ey) as [Hm1 Hm2].
+    split; [exact Hp | split; [| split; [exact Hm1 | exact Hm2]]].
+    destruct Hcase as [[F1 _] | [[_ F2] | [d1 [d2 [F1 [F2 [[<- ->] | Hn]]]]]]].
+    + exact (proj1 (proj2 (wf_oct_find_inv st1 _ d Hwf1 F1))).
+    + exact (proj1 (proj2 (wf_oct_find_inv st2 _ d Hwf2 F2))).
+    + exact (proj1 (proj2 (wf_oct_find_inv st1 _ d1 Hwf1 F1))).
+    + eapply diamond_narrow_wf;
+        [exact (proj1 (proj2 (wf_oct_find_inv st1 _ d1 Hwf1 F1)))
+        | exact (proj1 (proj2 (wf_oct_find_inv st2 _ d2 Hwf2 F2))) | exact Hn].
+  - intros v ov Hf. specialize (Hfi_m v).
+    destruct (pt_find v st1.(os_itvs)) as [v1|] eqn:E1; destruct (pt_find v st2.(os_itvs)) as [v2|] eqn:E2.
+    + destruct Hfi_m as [ov' [Ef' [[<- ->] | Hn]]]; rewrite Hf in Ef'; inversion Ef'; subst.
+      * exact (Hi1 v v1 E1).
+      * eapply ov_narrow_wf; [exact (Hi1 v v1 E1) | exact (Hi2 v v2 E2) | exact Hn].
+    + rewrite Hfi_m in Hf. inversion Hf; subst ov. exact (Hi1 v v1 E1).
+    + rewrite Hfi_m in Hf. inversion Hf; subst ov. exact (Hi2 v v2 E2).
+    + rewrite Hfi_m in Hf. discriminate.
 Qed.
 
 Theorem oct_narrow_wf : forall st1 st2 st,
@@ -2394,93 +3133,80 @@ Theorem oct_narrow_wf : forall st1 st2 st,
   oct_narrow st1 st2 = OVal st ->
   wf_oct st.
 Proof.
-  intros st1 st2 st Hwf1 Hwf2 Heq.
-  unfold oct_narrow in Heq.
-  destruct (merge_octs_narrow st1.(os_octs) st2.(os_octs)) as [| octs] eqn:Ho; [discriminate |].
-  destruct (merge_itvs_narrow st1.(os_itvs) st2.(os_itvs)) as [| itvs] eqn:Hi; [discriminate |].
-  inversion Heq; subst.
-  pose proof Hwf1 as [Hos1 [Hof1 [His1 [Hif1 [Hrs1 [Hrf1 [Hds1 Hdf1]]]]]]].
-  pose proof Hwf2 as [Hos2 [Hof2 [His2 [Hif2 [Hrs2 [Hrf2 [Hds2 Hdf2]]]]]]].
-  destruct (rels_from_octs_wf octs) as [Hrs Hrf].
-  destruct (dep_union_wf st1.(os_deps) st2.(os_deps) Hds2 Hdf2) as [Hds Hdf].
-  unfold wf_oct; simpl. repeat split; try assumption.
-  - exact (merge_octs_narrow_sorted _ _ _ Hos1 Hos2 Ho).
-  - rewrite Forall_forall in *. intros e Hin.
-    pose proof (rels_from_octs_mem octs e Hin) as [Hm1 Hm2].
-    apply (merge_octs_narrow_In _ _ _ _ Ho) in Hin.
-    destruct Hin as [H1 | [H2 | [d1 [d2 [H1 [H2 Hn]]]]]].
-    + destruct (Hof1 _ H1) as [Hp [Hd _]]. split; [exact Hp | split; [exact Hd | split; assumption]].
-    + destruct (Hof2 _ H2) as [Hp [Hd _]]. split; [exact Hp | split; [exact Hd | split; assumption]].
-    + destruct (Hof1 _ H1) as [Hp [Hd1 _]]. destruct (Hof2 _ H2) as [_ [Hd2 _]].
-      split; [exact Hp | split; [eapply diamond_narrow_wf; [exact Hd1 | exact Hd2 | exact Hn] | split; assumption]].
-  - exact (merge_itvs_narrow_sorted _ _ _ His1 His2 Hi).
-  - rewrite Forall_forall in *. intros e Hin.
-    apply (merge_itvs_narrow_In _ _ _ _ Hi) in Hin.
-    destruct Hin as [H1 | [H2 | [ov1 [ov2 [H1 [H2 Hn]]]]]].
-    + exact (Hif1 _ H1).
-    + exact (Hif2 _ H2).
-    + exact (ov_narrow_wf _ _ _ (Hif1 _ H1) (Hif2 _ H2) Hn).
+  intros st1 st2 st. exact (oct_narrow_hc_wf oct_hc_default st1 st2 st oct_hc_default_wf).
 Qed.
 
-Lemma merge_octs_narrow_sound_int : forall l1 l2 e,
-  Forall (fun oe => wf_diamond oe.(oe_diamond) /\ diamond_kind oe.(oe_diamond) = VKInt /\
-                    gamma_diamond oe.(oe_diamond) (e oe.(oe_pair).(vp_fst)) (e oe.(oe_pair).(vp_snd))) l1 ->
-  Forall (fun oe => wf_diamond oe.(oe_diamond) /\ diamond_kind oe.(oe_diamond) = VKInt /\
-                    gamma_diamond oe.(oe_diamond) (e oe.(oe_pair).(vp_fst)) (e oe.(oe_pair).(vp_snd))) l2 ->
-  exists res, merge_octs_narrow l1 l2 = OVal res /\
-    Forall (fun oe => gamma_diamond oe.(oe_diamond) (e oe.(oe_pair).(vp_fst)) (e oe.(oe_pair).(vp_snd))) res.
+Theorem oct_narrow_hc_sound_int : forall h st1 st2,
+  wf_oct_hc_hooks h -> wf_oct st1 -> wf_oct st2 ->
+  int_only_oct st1 -> int_only_oct st2 ->
+  forall e, gamma_oct st1 e -> gamma_oct st2 e ->
+    exists st, oct_narrow_hc h st1 st2 = OVal st /\ gamma_oct st e.
 Proof.
-  induction l1 as [| [p1 d1] es1 IH1]; intros l2 e Hf1 Hf2; simpl.
-  - destruct l2; (eexists; split; [reflexivity |];
-      rewrite Forall_forall in *; intros oe Hin; exact (proj2 (proj2 (Hf2 oe Hin)))).
-  - induction l2 as [| [p2 d2] es2 IH2]; simpl.
-    + eexists; split; [reflexivity |].
-      rewrite Forall_forall in *. intros oe Hin. exact (proj2 (proj2 (Hf1 oe Hin))).
-    + inversion Hf1 as [| ? ? [Hwd1 [Hkd1 Hgd1]] Hrest1]; subst; simpl in Hwd1, Hkd1, Hgd1.
-      inversion Hf2 as [| ? ? [Hwd2 [Hkd2 Hgd2]] Hrest2]; subst; simpl in Hwd2, Hkd2, Hgd2.
-      destruct (pair_compare p1 p2) eqn:Hc.
-      * apply pair_compare_eq in Hc. subst p2.
-        destruct d1 as [[a1 | ?] [s1 | ?]]; destruct d2 as [[a2 | ?] [s2 | ?]];
-          destruct Hwd1 as [? [Ha1 Hs1]]; destruct Hwd2 as [? [Ha2 Hs2]];
-          unfold diamond_kind in *; simpl in *; try discriminate.
-        destruct (e p1.(vp_fst)) as [vx | ?] eqn:Hx; destruct (e p1.(vp_snd)) as [vy | ?] eqn:Hy;
-          simpl in *; try (destruct Hgd1; contradiction).
-        pose proof (diamond_narrow_sound_int a1 s1 a2 s2 Ha1 Hs1 Ha2 Hs2 vx vy Hgd1 Hgd2) as [d [Hn Hgd]].
-        destruct (IH1 es2 e Hrest1 Hrest2) as [rest [Hr Hfr]].
-        rewrite Hn, Hr. eexists; split; [reflexivity | constructor; [simpl; rewrite Hx, Hy; exact Hgd | exact Hfr]].
-      * destruct (IH1 (mk_oct_entry p2 d2 :: es2) e Hrest1 Hf2) as [rest [Hr Hfr]].
-        rewrite Hr. eexists; split; [reflexivity | constructor; [exact Hgd1 | exact Hfr]].
-      * destruct (IH2 Hrest2) as [rest [Hr Hfr]].
-        rewrite Hr. eexists; split; [reflexivity | constructor; [exact Hgd2 | exact Hfr]].
-Qed.
-
-Lemma merge_itvs_narrow_sound_int : forall l1 l2 e,
-  Forall (fun ie => wf_oct_val ie.(ie_val) /\ ov_kind ie.(ie_val) = VKInt /\
-                    gamma_oct_val ie.(ie_val) (e ie.(ie_var))) l1 ->
-  Forall (fun ie => wf_oct_val ie.(ie_val) /\ ov_kind ie.(ie_val) = VKInt /\
-                    gamma_oct_val ie.(ie_val) (e ie.(ie_var))) l2 ->
-  exists res, merge_itvs_narrow l1 l2 = OVal res /\
-    Forall (fun ie => gamma_oct_val ie.(ie_val) (e ie.(ie_var))) res.
-Proof.
-  induction l1 as [| [v1 ov1] es1 IH1]; intros l2 e Hf1 Hf2; simpl.
-  - destruct l2; (eexists; split; [reflexivity |];
-      rewrite Forall_forall in *; intros ie Hin; exact (proj2 (proj2 (Hf2 ie Hin)))).
-  - induction l2 as [| [v2 ov2] es2 IH2]; simpl.
-    + eexists; split; [reflexivity |].
-      rewrite Forall_forall in *. intros ie Hin. exact (proj2 (proj2 (Hf1 ie Hin))).
-    + inversion Hf1 as [| ? ? [Hw1 [Hk1 Hg1]] Hrest1]; subst; simpl in Hw1, Hk1, Hg1.
-      inversion Hf2 as [| ? ? [Hw2 [Hk2 Hg2]] Hrest2]; subst; simpl in Hw2, Hk2, Hg2.
-      destruct (Z.compare_spec v1 v2) as [Heq | Hlt | Hgt].
-      * subst v2.
-        destruct ov1 as [t1 | ?]; destruct ov2 as [t2 | ?]; simpl in Hw1, Hk1, Hg1, Hw2, Hk2, Hg2; try discriminate.
-        destruct (e v1) as [vx | ?] eqn:Hx; simpl in Hg1, Hg2; try contradiction.
-        pose proof (ov_narrow_sound_int t1 t2 Hw1 Hw2 vx Hg1 Hg2) as [ov [Hn Hgov]].
-        destruct (IH1 es2 e Hrest1 Hrest2) as [rest [Hr Hfr]].
-        rewrite Hn, Hr. eexists; split; [reflexivity | constructor; [simpl; rewrite Hx; exact Hgov | exact Hfr]].
-      * destruct (IH1 (mk_itv_entry v2 ov2 :: es2) e Hrest1 Hf2) as [rest [Hr Hfr]].
-        rewrite Hr. eexists; split; [reflexivity | constructor; [exact Hg1 | exact Hfr]].
-      * destruct (IH2 Hrest2) as [rest [Hr Hfr]].
-        rewrite Hr. eexists; split; [reflexivity | constructor; [exact Hg2 | exact Hfr]].
+  intros h st1 st2 Hh Hwf1 Hwf2 Hint1 Hint2 e [Ho1 Hi1] [Ho2 Hi2].
+  pose proof Hh as Hh_save.
+  destruct Hh as (_ & _ & _ & _ & _ & Hii & Hfi & Hvo & _).
+  pose proof (merge_octs_narrow_hc_spec h st1 st2 Hh_save Hwf1 Hwf2) as Hmo.
+  pose proof Hwf1 as (_ & _ & Hwi1 & _). pose proof Hwf2 as (_ & _ & Hwi2 & _).
+  pose proof (pt_narrow_hc_spec h.(hc_intern_itv) h.(hc_fast_eq_itv) h.(hc_val_eq_ov)
+                (fun _ v1 v2 => ov_narrow v1 v2) Hii Hfi Hvo st1.(os_itvs) st2.(os_itvs) Hwi1 Hwi2) as Hmi.
+  unfold oct_narrow_hc, merge_itvs_narrow_hc.
+  destruct (merge_octs_narrow_hc h st1.(os_octs) st2.(os_octs)) as [| octs].
+  - exfalso. destruct Hmo as [p [d1 [d2 [F1 [F2 Hbot]]]]].
+    pose proof (wf_oct_find_inv st1 p d1 Hwf1 F1) as (_ & Hwd1 & _).
+    pose proof (wf_oct_find_inv st2 p d2 Hwf2 F2) as (_ & Hwd2 & _).
+    pose proof (proj1 Hint1 p d1 F1) as Hk1. pose proof (proj1 Hint2 p d2 F2) as Hk2.
+    destruct d1 as [[a1|?] [s1|?]]; destruct d2 as [[a2|?] [s2|?]];
+      destruct Hwd1 as [? [Ha1 Hs1]]; destruct Hwd2 as [? [Ha2 Hs2]];
+      unfold diamond_kind in *; simpl in *; try discriminate.
+    pose proof (Ho1 p _ F1) as Hg1. pose proof (Ho2 p _ F2) as Hg2.
+    destruct (e p.(vp_fst)) as [vx|?]; destruct (e p.(vp_snd)) as [vy|?];
+      simpl in *; try (destruct Hg1; contradiction).
+    destruct (diamond_narrow_sound_int a1 s1 a2 s2 Ha1 Hs1 Ha2 Hs2 vx vy Hg1 Hg2) as [d' [Hn _]].
+    congruence.
+  - destruct (pt_narrow_hc _ _ _ _ st1.(os_itvs) st2.(os_itvs)) as [| itvs].
+    + exfalso. destruct Hmi as [v [v1 [v2 [F1 [F2 Hbot]]]]].
+      pose proof (wf_oct_itv_inv st1 v v1 Hwf1 F1) as Hw1.
+      pose proof (wf_oct_itv_inv st2 v v2 Hwf2 F2) as Hw2.
+      pose proof (proj2 Hint1 v v1 F1) as Hk1. pose proof (proj2 Hint2 v v2 F2) as Hk2.
+      destruct v1 as [t1|?]; destruct v2 as [t2|?]; simpl in Hk1, Hk2; try discriminate.
+      pose proof (Hi1 v _ F1) as Hg1. pose proof (Hi2 v _ F2) as Hg2.
+      destruct (e v) as [vx|?]; simpl in Hg1, Hg2; try contradiction.
+      destruct (ov_narrow_sound_int t1 t2 Hw1 Hw2 vx Hg1 Hg2) as [ov' [Hn _]].
+      congruence.
+    + destruct Hmo as (_ & _ & Hfind_o). destruct Hmi as [_ Hfind_i].
+      eexists; split; [reflexivity |]. split.
+      * intros p d Hf. unfold oct_find in Hf; simpl in Hf.
+        destruct (Hfind_o p d Hf) as [_ [[F1 _] | [[_ F2] | [d1 [d2 [F1 [F2 [[<- ->] | Hn]]]]]]]].
+        -- exact (Ho1 p d F1).
+        -- exact (Ho2 p d F2).
+        -- exact (Ho1 p d1 F1).
+        -- pose proof (wf_oct_find_inv st1 p d1 Hwf1 F1) as (_ & Hwd1 & _).
+           pose proof (wf_oct_find_inv st2 p d2 Hwf2 F2) as (_ & Hwd2 & _).
+           pose proof (proj1 Hint1 p d1 F1) as Hk1. pose proof (proj1 Hint2 p d2 F2) as Hk2.
+           destruct d1 as [[a1|?] [s1|?]]; destruct d2 as [[a2|?] [s2|?]];
+             destruct Hwd1 as [? [Ha1 Hs1]]; destruct Hwd2 as [? [Ha2 Hs2]];
+             unfold diamond_kind in *; simpl in *; try discriminate.
+           pose proof (Ho1 p _ F1) as Hg1. pose proof (Ho2 p _ F2) as Hg2.
+           destruct (e p.(vp_fst)) as [vx|?]; destruct (e p.(vp_snd)) as [vy|?];
+             simpl in *; try (destruct Hg1; contradiction).
+           destruct (diamond_narrow_sound_int a1 s1 a2 s2 Ha1 Hs1 Ha2 Hs2 vx vy Hg1 Hg2) as [d' [Hn' Hgd']].
+           rewrite Hn in Hn'. inversion Hn'; subst d'. exact Hgd'.
+      * intros v ov Hf. unfold itv_find in Hf; simpl in Hf.
+        specialize (Hfind_i v).
+        destruct (pt_find v st1.(os_itvs)) as [v1|] eqn:E1; destruct (pt_find v st2.(os_itvs)) as [v2|] eqn:E2.
+        -- destruct Hfind_i as [ov' [Ef' [[<- ->] | Hn]]]; rewrite Hf in Ef'; inversion Ef'; subst.
+           ++ exact (Hi1 v v1 E1).
+           ++ pose proof (wf_oct_itv_inv st1 v v1 Hwf1 E1) as Hw1.
+              pose proof (wf_oct_itv_inv st2 v v2 Hwf2 E2) as Hw2.
+              pose proof (proj2 Hint1 v v1 E1) as Hk1. pose proof (proj2 Hint2 v v2 E2) as Hk2.
+              destruct v1 as [t1|?]; destruct v2 as [t2|?]; simpl in Hk1, Hk2; try discriminate.
+              pose proof (Hi1 v _ E1) as Hg1. pose proof (Hi2 v _ E2) as Hg2.
+              destruct (e v) as [vx|?]; simpl in Hg1, Hg2; try contradiction.
+              destruct (ov_narrow_sound_int t1 t2 Hw1 Hw2 vx Hg1 Hg2) as [ov'' [Hn' Hgov']].
+              rewrite Hn in Hn'. inversion Hn'; subst. exact Hgov'.
+        -- rewrite Hfind_i in Hf. inversion Hf; subst ov. exact (Hi1 v v1 E1).
+        -- rewrite Hfind_i in Hf. inversion Hf; subst ov. exact (Hi2 v v2 E2).
+        -- rewrite Hfind_i in Hf. discriminate.
 Qed.
 
 Theorem oct_narrow_sound_int : forall st1 st2,
@@ -2489,88 +3215,57 @@ Theorem oct_narrow_sound_int : forall st1 st2,
   forall e, gamma_oct st1 e -> gamma_oct st2 e ->
     exists st, oct_narrow st1 st2 = OVal st /\ gamma_oct st e.
 Proof.
-  intros st1 st2 Hwf1 Hwf2 [Ho1i Hi1i] [Ho2i Hi2i] e Hg1 Hg2.
-  pose proof Hwf1 as [Hos1 [Hof1 [His1 [Hif1 _]]]].
-  pose proof Hwf2 as [Hos2 [Hof2 [His2 [Hif2 _]]]].
-  apply (gamma_oct_iff_Forall st1 e Hwf1) in Hg1 as [Hgo1 Hgi1].
-  apply (gamma_oct_iff_Forall st2 e Hwf2) in Hg2 as [Hgo2 Hgi2].
-  assert (Hfo1 : Forall (fun oe => wf_diamond oe.(oe_diamond) /\ diamond_kind oe.(oe_diamond) = VKInt /\
-                           gamma_diamond oe.(oe_diamond) (e oe.(oe_pair).(vp_fst)) (e oe.(oe_pair).(vp_snd))) st1.(os_octs)).
-  { rewrite Forall_forall in *. intros oe Hin.
-    destruct (Hof1 oe Hin) as [_ [Hwd _]]. split; [exact Hwd | split; [exact (Ho1i oe Hin) | exact (Hgo1 oe Hin)]]. }
-  assert (Hfo2 : Forall (fun oe => wf_diamond oe.(oe_diamond) /\ diamond_kind oe.(oe_diamond) = VKInt /\
-                           gamma_diamond oe.(oe_diamond) (e oe.(oe_pair).(vp_fst)) (e oe.(oe_pair).(vp_snd))) st2.(os_octs)).
-  { rewrite Forall_forall in *. intros oe Hin.
-    destruct (Hof2 oe Hin) as [_ [Hwd _]]. split; [exact Hwd | split; [exact (Ho2i oe Hin) | exact (Hgo2 oe Hin)]]. }
-  assert (Hfi1 : Forall (fun ie => wf_oct_val ie.(ie_val) /\ ov_kind ie.(ie_val) = VKInt /\
-                           gamma_oct_val ie.(ie_val) (e ie.(ie_var))) st1.(os_itvs)).
-  { rewrite Forall_forall in *. intros ie Hin.
-    repeat split; [exact (Hif1 ie Hin) | exact (Hi1i ie Hin) | exact (Hgi1 ie Hin)]. }
-  assert (Hfi2 : Forall (fun ie => wf_oct_val ie.(ie_val) /\ ov_kind ie.(ie_val) = VKInt /\
-                           gamma_oct_val ie.(ie_val) (e ie.(ie_var))) st2.(os_itvs)).
-  { rewrite Forall_forall in *. intros ie Hin.
-    repeat split; [exact (Hif2 ie Hin) | exact (Hi2i ie Hin) | exact (Hgi2 ie Hin)]. }
-  destruct (merge_octs_narrow_sound_int _ _ e Hfo1 Hfo2) as [octs [Hmo Hgo]].
-  destruct (merge_itvs_narrow_sound_int _ _ e Hfi1 Hfi2) as [itvs [Hmi Hgi]].
-  unfold oct_narrow. rewrite Hmo, Hmi.
-  eexists; split; [reflexivity |].
-  split.
-  - intros p d Hf. apply oct_find_aux_In in Hf. rewrite Forall_forall in Hgo. exact (Hgo _ Hf).
-  - intros v ov Hf. apply itv_find_aux_In in Hf. rewrite Forall_forall in Hgi. exact (Hgi _ Hf).
+  intros st1 st2. exact (oct_narrow_hc_sound_int oct_hc_default st1 st2 oct_hc_default_wf).
 Qed.
 
-Lemma merge_octs_narrow_sound : forall l1 l2 e,
-  Forall (fun oe => wf_diamond oe.(oe_diamond) /\
-                    gamma_diamond oe.(oe_diamond) (e oe.(oe_pair).(vp_fst)) (e oe.(oe_pair).(vp_snd))) l1 ->
-  Forall (fun oe => wf_diamond oe.(oe_diamond) /\
-                    gamma_diamond oe.(oe_diamond) (e oe.(oe_pair).(vp_fst)) (e oe.(oe_pair).(vp_snd))) l2 ->
-  exists res, merge_octs_narrow l1 l2 = OVal res /\
-    Forall (fun oe => gamma_diamond oe.(oe_diamond) (e oe.(oe_pair).(vp_fst)) (e oe.(oe_pair).(vp_snd))) res.
+Theorem oct_narrow_hc_sound : forall h st1 st2,
+  wf_oct_hc_hooks h -> wf_oct st1 -> wf_oct st2 ->
+  forall e, gamma_oct st1 e -> gamma_oct st2 e ->
+    exists st, oct_narrow_hc h st1 st2 = OVal st /\ gamma_oct st e.
 Proof.
-  induction l1 as [| [p1 d1] es1 IH1]; intros l2 e Hf1 Hf2; simpl.
-  - destruct l2; (eexists; split; [reflexivity |];
-      rewrite Forall_forall in *; intros oe Hin; exact (proj2 (Hf2 oe Hin))).
-  - induction l2 as [| [p2 d2] es2 IH2]; simpl.
-    + eexists; split; [reflexivity |].
-      rewrite Forall_forall in *. intros oe Hin. exact (proj2 (Hf1 oe Hin)).
-    + inversion Hf1 as [| ? ? [Hwd1 Hgd1] Hrest1]; subst; simpl in Hwd1, Hgd1.
-      inversion Hf2 as [| ? ? [Hwd2 Hgd2] Hrest2]; subst; simpl in Hwd2, Hgd2.
-      destruct (pair_compare p1 p2) eqn:Hc.
-      * apply pair_compare_eq in Hc. subst p2.
-        pose proof (diamond_narrow_sound d1 d2 Hwd1 Hwd2 _ _ Hgd1 Hgd2) as [d [Hn Hgd]].
-        destruct (IH1 es2 e Hrest1 Hrest2) as [rest [Hr Hfr]].
-        rewrite Hn, Hr. eexists; split; [reflexivity | constructor; [exact Hgd | exact Hfr]].
-      * destruct (IH1 (mk_oct_entry p2 d2 :: es2) e Hrest1 Hf2) as [rest [Hr Hfr]].
-        rewrite Hr. eexists; split; [reflexivity | constructor; [exact Hgd1 | exact Hfr]].
-      * destruct (IH2 Hrest2) as [rest [Hr Hfr]].
-        rewrite Hr. eexists; split; [reflexivity | constructor; [exact Hgd2 | exact Hfr]].
-Qed.
-
-Lemma merge_itvs_narrow_sound : forall l1 l2 e,
-  Forall (fun ie => wf_oct_val ie.(ie_val) /\
-                    gamma_oct_val ie.(ie_val) (e ie.(ie_var))) l1 ->
-  Forall (fun ie => wf_oct_val ie.(ie_val) /\
-                    gamma_oct_val ie.(ie_val) (e ie.(ie_var))) l2 ->
-  exists res, merge_itvs_narrow l1 l2 = OVal res /\
-    Forall (fun ie => gamma_oct_val ie.(ie_val) (e ie.(ie_var))) res.
-Proof.
-  induction l1 as [| [v1 ov1] es1 IH1]; intros l2 e Hf1 Hf2; simpl.
-  - destruct l2; (eexists; split; [reflexivity |];
-      rewrite Forall_forall in *; intros ie Hin; exact (proj2 (Hf2 ie Hin))).
-  - induction l2 as [| [v2 ov2] es2 IH2]; simpl.
-    + eexists; split; [reflexivity |].
-      rewrite Forall_forall in *. intros ie Hin. exact (proj2 (Hf1 ie Hin)).
-    + inversion Hf1 as [| ? ? [Hw1 Hg1] Hrest1]; subst; simpl in Hw1, Hg1.
-      inversion Hf2 as [| ? ? [Hw2 Hg2] Hrest2]; subst; simpl in Hw2, Hg2.
-      destruct (Z.compare_spec v1 v2) as [Heq | Hlt | Hgt].
-      * subst v2.
-        pose proof (ov_narrow_sound ov1 ov2 Hw1 Hw2 _ Hg1 Hg2) as [ov [Hn Hgov]].
-        destruct (IH1 es2 e Hrest1 Hrest2) as [rest [Hr Hfr]].
-        rewrite Hn, Hr. eexists; split; [reflexivity | constructor; [exact Hgov | exact Hfr]].
-      * destruct (IH1 (mk_itv_entry v2 ov2 :: es2) e Hrest1 Hf2) as [rest [Hr Hfr]].
-        rewrite Hr. eexists; split; [reflexivity | constructor; [exact Hg1 | exact Hfr]].
-      * destruct (IH2 Hrest2) as [rest [Hr Hfr]].
-        rewrite Hr. eexists; split; [reflexivity | constructor; [exact Hg2 | exact Hfr]].
+  intros h st1 st2 Hh Hwf1 Hwf2 e [Ho1 Hi1] [Ho2 Hi2].
+  pose proof Hh as Hh_save.
+  destruct Hh as (_ & _ & _ & _ & _ & Hii & Hfi & Hvo & _).
+  pose proof (merge_octs_narrow_hc_spec h st1 st2 Hh_save Hwf1 Hwf2) as Hmo.
+  pose proof Hwf1 as (_ & _ & Hwi1 & _). pose proof Hwf2 as (_ & _ & Hwi2 & _).
+  pose proof (pt_narrow_hc_spec h.(hc_intern_itv) h.(hc_fast_eq_itv) h.(hc_val_eq_ov)
+                (fun _ v1 v2 => ov_narrow v1 v2) Hii Hfi Hvo st1.(os_itvs) st2.(os_itvs) Hwi1 Hwi2) as Hmi.
+  unfold oct_narrow_hc, merge_itvs_narrow_hc.
+  destruct (merge_octs_narrow_hc h st1.(os_octs) st2.(os_octs)) as [| octs].
+  - exfalso. destruct Hmo as [p [d1 [d2 [F1 [F2 Hbot]]]]].
+    pose proof (wf_oct_find_inv st1 p d1 Hwf1 F1) as (_ & Hwd1 & _).
+    pose proof (wf_oct_find_inv st2 p d2 Hwf2 F2) as (_ & Hwd2 & _).
+    destruct (diamond_narrow_sound d1 d2 Hwd1 Hwd2 _ _ (Ho1 p d1 F1) (Ho2 p d2 F2)) as [d' [Hn _]].
+    congruence.
+  - destruct (pt_narrow_hc _ _ _ _ st1.(os_itvs) st2.(os_itvs)) as [| itvs].
+    + exfalso. destruct Hmi as [v [v1 [v2 [F1 [F2 Hbot]]]]].
+      pose proof (wf_oct_itv_inv st1 v v1 Hwf1 F1) as Hw1.
+      pose proof (wf_oct_itv_inv st2 v v2 Hwf2 F2) as Hw2.
+      destruct (ov_narrow_sound v1 v2 Hw1 Hw2 (e v) (Hi1 v v1 F1) (Hi2 v v2 F2)) as [ov' [Hn _]].
+      congruence.
+    + destruct Hmo as (_ & _ & Hfind_o). destruct Hmi as [_ Hfind_i].
+      eexists; split; [reflexivity |]. split.
+      * intros p d Hf. unfold oct_find in Hf; simpl in Hf.
+        destruct (Hfind_o p d Hf) as [_ [[F1 _] | [[_ F2] | [d1 [d2 [F1 [F2 [[<- ->] | Hn]]]]]]]].
+        -- exact (Ho1 p d F1).
+        -- exact (Ho2 p d F2).
+        -- exact (Ho1 p d1 F1).
+        -- pose proof (wf_oct_find_inv st1 p d1 Hwf1 F1) as (_ & Hwd1 & _).
+           pose proof (wf_oct_find_inv st2 p d2 Hwf2 F2) as (_ & Hwd2 & _).
+           destruct (diamond_narrow_sound d1 d2 Hwd1 Hwd2 _ _ (Ho1 p d1 F1) (Ho2 p d2 F2)) as [d' [Hn' Hgd']].
+           rewrite Hn in Hn'. inversion Hn'; subst. exact Hgd'.
+      * intros v ov Hf. unfold itv_find in Hf; simpl in Hf.
+        specialize (Hfind_i v).
+        destruct (pt_find v st1.(os_itvs)) as [v1|] eqn:E1; destruct (pt_find v st2.(os_itvs)) as [v2|] eqn:E2.
+        -- destruct Hfind_i as [ov' [Ef' [[<- ->] | Hn]]]; rewrite Hf in Ef'; inversion Ef'; subst.
+           ++ exact (Hi1 v v1 E1).
+           ++ pose proof (wf_oct_itv_inv st1 v v1 Hwf1 E1) as Hw1.
+              pose proof (wf_oct_itv_inv st2 v v2 Hwf2 E2) as Hw2.
+              destruct (ov_narrow_sound v1 v2 Hw1 Hw2 (e v) (Hi1 v v1 E1) (Hi2 v v2 E2)) as [ov'' [Hn' Hgov']].
+              rewrite Hn in Hn'. inversion Hn'; subst. exact Hgov'.
+        -- rewrite Hfind_i in Hf. inversion Hf; subst ov. exact (Hi1 v v1 E1).
+        -- rewrite Hfind_i in Hf. inversion Hf; subst ov. exact (Hi2 v v2 E2).
+        -- rewrite Hfind_i in Hf. discriminate.
 Qed.
 
 Theorem oct_narrow_sound : forall st1 st2,
@@ -2578,179 +3273,359 @@ Theorem oct_narrow_sound : forall st1 st2,
   forall e, gamma_oct st1 e -> gamma_oct st2 e ->
     exists st, oct_narrow st1 st2 = OVal st /\ gamma_oct st e.
 Proof.
-  intros st1 st2 Hwf1 Hwf2 e Hg1 Hg2.
-  pose proof Hwf1 as [_ [Hof1 [_ [Hif1 _]]]].
-  pose proof Hwf2 as [_ [Hof2 [_ [Hif2 _]]]].
-  apply (gamma_oct_iff_Forall st1 e Hwf1) in Hg1 as [Hgo1 Hgi1].
-  apply (gamma_oct_iff_Forall st2 e Hwf2) in Hg2 as [Hgo2 Hgi2].
-  assert (Hfo1 : Forall (fun oe => wf_diamond oe.(oe_diamond) /\
-                           gamma_diamond oe.(oe_diamond) (e oe.(oe_pair).(vp_fst)) (e oe.(oe_pair).(vp_snd))) st1.(os_octs)).
-  { rewrite Forall_forall in *. intros oe Hin.
-    destruct (Hof1 oe Hin) as [_ [Hwd _]]. split; [exact Hwd | exact (Hgo1 oe Hin)]. }
-  assert (Hfo2 : Forall (fun oe => wf_diamond oe.(oe_diamond) /\
-                           gamma_diamond oe.(oe_diamond) (e oe.(oe_pair).(vp_fst)) (e oe.(oe_pair).(vp_snd))) st2.(os_octs)).
-  { rewrite Forall_forall in *. intros oe Hin.
-    destruct (Hof2 oe Hin) as [_ [Hwd _]]. split; [exact Hwd | exact (Hgo2 oe Hin)]. }
-  assert (Hfi1 : Forall (fun ie => wf_oct_val ie.(ie_val) /\
-                           gamma_oct_val ie.(ie_val) (e ie.(ie_var))) st1.(os_itvs)).
-  { rewrite Forall_forall in *. intros ie Hin. split; [exact (Hif1 ie Hin) | exact (Hgi1 ie Hin)]. }
-  assert (Hfi2 : Forall (fun ie => wf_oct_val ie.(ie_val) /\
-                           gamma_oct_val ie.(ie_val) (e ie.(ie_var))) st2.(os_itvs)).
-  { rewrite Forall_forall in *. intros ie Hin. split; [exact (Hif2 ie Hin) | exact (Hgi2 ie Hin)]. }
-  destruct (merge_octs_narrow_sound _ _ e Hfo1 Hfo2) as [octs [Hmo Hgo]].
-  destruct (merge_itvs_narrow_sound _ _ e Hfi1 Hfi2) as [itvs [Hmi Hgi]].
-  unfold oct_narrow. rewrite Hmo, Hmi.
-  eexists; split; [reflexivity |].
-  split.
-  - intros p d Hf. apply oct_find_aux_In in Hf. rewrite Forall_forall in Hgo. exact (Hgo _ Hf).
-  - intros v ov Hf. apply itv_find_aux_In in Hf. rewrite Forall_forall in Hgi. exact (Hgi _ Hf).
+  intros st1 st2. exact (oct_narrow_hc_sound oct_hc_default st1 st2 oct_hc_default_wf).
 Qed.
 
 (** ========================================================================= *)
-(** Invalidation WF and soundness: [oct_forget_var], [oct_kill_zone],         *)
-(** [oct_kill_zones]                                                          *)
+(** Section 10: Incremental invalidation WF & soundness                       *)
 (** ========================================================================= *)
+
+Lemma oct_forget_var_hc_spec : forall h x st,
+  wf_oct_hc_hooks h -> wf_oct st ->
+  wf_oct (oct_forget_var_hc h x st) /\
+  (forall p, oct_find p (oct_forget_var_hc h x st) =
+    if Z.eqb p.(vp_fst) x || Z.eqb p.(vp_snd) x then None else oct_find p st) /\
+  (forall v, itv_find v (oct_forget_var_hc h x st) =
+    if Z.eqb v x then None else itv_find v st) /\
+  (forall v, dep_find_set v (oct_forget_var_hc h x st) =
+    if Z.eqb v x then ps_empty else dep_find_set v st).
+Proof.
+  intros h x st Hh Hwf.
+  pose proof Hh as Hh_save.
+  destruct Hh as (Hir & _ & _ & Hio & _ & Hii & _ & _ & Hips & _ & Hipm & _).
+  pose proof Hwf as (Hwo & Ho & Hwi & Hi & Hwr & Hr & Hwd & Hd).
+  unfold oct_forget_var_hc.
+  set (adj := rel_find_set x st).
+  assert (Hwadj : wf_pset adj) by (exact (wf_oct_rel_find_set_wf st x Hwf)).
+  pose proof (wf_pt_remove_hc h.(hc_intern_oct) x st.(os_octs) Hio Hwo) as Hwo0.
+  pose proof (fun w => pt_find_remove_hc h.(hc_intern_oct) x st.(os_octs) w Hio Hwo) as Hfo0.
+  assert (Hrows0 : forall a r, pt_find a (pt_remove_hc h.(hc_intern_oct) x st.(os_octs)) = Some r ->
+            wf_ptree r /\ r <> Empty).
+  { intros a r Ea. rewrite Hfo0 in Ea. destruct (Z.eqb a x); [discriminate |].
+    destruct (Ho a r Ea) as [H1 [H2 _]]. auto. }
+  assert (Hfold_octs : forall l acc,
+    wf_ptree acc ->
+    (forall a r, pt_find a acc = Some r -> wf_ptree r /\ r <> Empty) ->
+    let res := fold_left (fun m y => if Z.ltb y x then oct_remove_entry_hc h y x m else m) l acc in
+    wf_ptree res /\
+    (forall a r, pt_find a res = Some r -> wf_ptree r /\ r <> Empty) /\
+    (forall q,
+      (match pt_find q.(vp_fst) res with None => None | Some r => pt_find q.(vp_snd) r end) =
+      if Z.eqb q.(vp_snd) x && Z.ltb q.(vp_fst) x && existsb (Z.eqb q.(vp_fst)) l then None
+      else match pt_find q.(vp_fst) acc with None => None | Some r => pt_find q.(vp_snd) r end)).
+  { intros l. induction l as [| y0 tl IH]; intros acc Hwfa Hra; simpl.
+    - split; [exact Hwfa | split; [exact Hra |]]. intro q. rewrite andb_false_r. reflexivity.
+    - assert (Hstep :
+        let acc1 := if Z.ltb y0 x then oct_remove_entry_hc h y0 x acc else acc in
+        wf_ptree acc1 /\
+        (forall a r, pt_find a acc1 = Some r -> wf_ptree r /\ r <> Empty) /\
+        (forall q,
+          (match pt_find q.(vp_fst) acc1 with None => None | Some r => pt_find q.(vp_snd) r end) =
+          if Z.eqb q.(vp_snd) x && Z.ltb q.(vp_fst) x && Z.eqb q.(vp_fst) y0 then None
+          else match pt_find q.(vp_fst) acc with None => None | Some r => pt_find q.(vp_snd) r end)).
+      { destruct (Z.ltb y0 x) eqn:Ey0.
+        - destruct (oct_remove_entry_hc_spec h y0 x acc Hh_save Hwfa Hra) as [Hw1 [Hr1 Hf1]].
+          split; [exact Hw1 | split; [exact Hr1 |]]. intro q. rewrite Hf1.
+          destruct (Z.eqb q.(vp_fst) y0) eqn:Eq1; destruct (Z.eqb q.(vp_snd) x) eqn:Eq2; simpl; rewrite ?andb_false_r; try reflexivity.
+          apply Z.eqb_eq in Eq1. rewrite Eq1, Ey0. reflexivity.
+        - split; [exact Hwfa | split; [exact Hra |]]. intro q.
+          destruct (Z.eqb q.(vp_fst) y0) eqn:Eq1; [| rewrite andb_false_r; reflexivity].
+          apply Z.eqb_eq in Eq1. rewrite Eq1, Ey0. rewrite andb_false_r, andb_true_r. reflexivity. }
+      destruct Hstep as [Hw1 [Hr1 Hf1]].
+      destruct (IH _ Hw1 Hr1) as [Hwf' [Hr' Hf']].
+      split; [exact Hwf' | split; [exact Hr' |]]. intro q. rewrite Hf', Hf1.
+      destruct (Z.eqb q.(vp_snd) x && Z.ltb q.(vp_fst) x); simpl; [| reflexivity].
+      destruct (Z.eqb q.(vp_fst) y0); simpl; [destruct (existsb _ tl); reflexivity | reflexivity]. }
+  pose proof (wf_pt_remove_hc h.(hc_intern_pmap) x st.(os_rels) Hipm Hwr) as Hwr0.
+  pose proof (fun w => pt_find_remove_hc h.(hc_intern_pmap) x st.(os_rels) w Hipm Hwr) as Hfr0.
+  assert (Hs0 : forall v s, pt_find v (pt_remove_hc h.(hc_intern_pmap) x st.(os_rels)) = Some s -> wf_pset s).
+  { intros v s Ev. rewrite Hfr0 in Ev. destruct (Z.eqb v x); [discriminate | exact (Hr v s Ev)]. }
+  assert (Hfold_rels : forall l acc,
+    wf_ptree acc ->
+    (forall v s, pt_find v acc = Some s -> wf_pset s) ->
+    let res := fold_left (fun r y => rel_remove_edge_hc h y x r) l acc in
+    wf_ptree res /\
+    (forall v s, pt_find v res = Some s -> wf_pset s) /\
+    (forall w z,
+      ps_mem z (match pt_find w res with None => ps_empty | Some s => s end) =
+      if Z.eqb z x && existsb (Z.eqb w) l then false
+      else ps_mem z (match pt_find w acc with None => ps_empty | Some s => s end))).
+  { intros l. induction l as [| y0 tl IH]; intros acc Hwfa Hsa; simpl.
+    - repeat split; try assumption. intros w z. rewrite andb_false_r. reflexivity.
+    - destruct (rel_remove_edge_hc_spec h y0 x acc Hh_save Hwfa Hsa) as [Hw1 [Hs1 Hm1]].
+      destruct (IH _ Hw1 Hs1) as [Hwf' [Hs' Hm']].
+      repeat split; try assumption. intros w z. rewrite Hm', Hm1.
+      destruct (Z.eqb z x) eqn:Ez; simpl; [| rewrite andb_false_r; reflexivity].
+      destruct (Z.eqb w y0); simpl; [destruct (existsb (Z.eqb w) tl); reflexivity | reflexivity]. }
+  set (octs' := ps_fold (fun y acc => if Z.ltb y x then oct_remove_entry_hc h y x acc else acc) adj
+                  (pt_remove_hc h.(hc_intern_oct) x st.(os_octs))).
+  set (rels' := ps_fold (fun y acc => rel_remove_edge_hc h y x acc) adj
+                  (pt_remove_hc h.(hc_intern_pmap) x st.(os_rels))).
+  assert (Hocts_eq : octs' = fold_left (fun m y => if Z.ltb y x then oct_remove_entry_hc h y x m else m)
+                               (ps_elements adj) (pt_remove_hc h.(hc_intern_oct) x st.(os_octs))).
+  { unfold octs', ps_fold, ps_elements. rewrite pt_fold_to_list.
+    generalize (pt_remove_hc h.(hc_intern_oct) x st.(os_octs)).
+    induction (pt_to_list adj) as [| [k []] tl IH]; intro acc; simpl; [reflexivity | apply IH]. }
+  assert (Hrels_eq : rels' = fold_left (fun r y => rel_remove_edge_hc h y x r)
+                               (ps_elements adj) (pt_remove_hc h.(hc_intern_pmap) x st.(os_rels))).
+  { unfold rels', ps_fold, ps_elements. rewrite pt_fold_to_list.
+    generalize (pt_remove_hc h.(hc_intern_pmap) x st.(os_rels)).
+    induction (pt_to_list adj) as [| [k []] tl IH]; intro acc; simpl; [reflexivity | apply IH]. }
+  destruct (Hfold_octs (ps_elements adj) _ Hwo0 Hrows0) as [Hwo' [Hrows' Hfo']].
+  destruct (Hfold_rels (ps_elements adj) _ Hwr0 Hs0) as [Hwr' [Hsr' Hmr']].
+  rewrite <- Hocts_eq in Hwo', Hrows', Hfo'.
+  rewrite <- Hrels_eq in Hwr', Hsr', Hmr'.
+  pose proof (wf_pt_remove_hc h.(hc_intern_itv) x st.(os_itvs) Hii Hwi) as Hwi'.
+  pose proof (fun w => pt_find_remove_hc h.(hc_intern_itv) x st.(os_itvs) w Hii Hwi) as Hfi'.
+  pose proof (wf_pt_remove_hc h.(hc_intern_pmap) x st.(os_deps) Hipm Hwd) as Hwd'.
+  pose proof (fun w => pt_find_remove_hc h.(hc_intern_pmap) x st.(os_deps) w Hipm Hwd) as Hfd'.
+  assert (Hoct_find' : forall p,
+    (match pt_find p.(vp_fst) octs' with None => None | Some r => pt_find p.(vp_snd) r end) =
+    if Z.eqb p.(vp_fst) x || Z.eqb p.(vp_snd) x then None else oct_find p st).
+  { intros [a b]. rewrite Hfo'; simpl.
+    destruct (Z.eqb a x) eqn:Ea; simpl.
+    - rewrite Hfo0, Ea. destruct (Z.eqb b x && Z.ltb a x && existsb (Z.eqb a) (ps_elements adj)); reflexivity.
+    - rewrite Hfo0, Ea.
+      destruct (Z.eqb b x) eqn:Eb; simpl.
+      + apply Z.eqb_eq in Eb. subst b.
+        destruct (Z.ltb a x) eqn:Hlt; simpl.
+        * destruct (existsb (Z.eqb a) (ps_elements adj)) eqn:Eex; [reflexivity |].
+          unfold oct_find; simpl.
+          destruct (pt_find a st.(os_octs)) as [r|] eqn:Efa; [| reflexivity].
+          destruct (pt_find x r) as [d|] eqn:Efx; [| reflexivity].
+          exfalso. destruct (Ho a r Efa) as (_ & _ & Horig).
+          destruct (Horig x d Efx) as (_ & _ & _ & Hmem).
+          assert (Hin : In a (ps_elements adj)).
+          { rewrite ps_elements_In_iff by exact Hwadj. exact Hmem. }
+          pose proof (proj2 (existsb_exists (Z.eqb a) (ps_elements adj)) (ex_intro _ a (conj Hin (Z.eqb_refl a)))) as Htr.
+          congruence.
+        * unfold oct_find; simpl.
+          destruct (pt_find a st.(os_octs)) as [r|] eqn:Efa; [| reflexivity].
+          destruct (pt_find x r) as [d|] eqn:Efx; [| reflexivity].
+          exfalso. destruct (Ho a r Efa) as (_ & _ & Horig).
+          destruct (Horig x d Efx) as [Hax _]. apply Z.ltb_ge in Hlt. lia.
+      + reflexivity. }
+  split; [| split; [| split]].
+  - unfold wf_oct; cbn [os_octs os_itvs os_rels os_deps].
+    split; [exact Hwo' | split; [| split; [exact Hwi' | split; [| split; [exact Hwr' | split; [exact Hsr' | split; [exact Hwd' |]]]]]]].
+    + intros a r Ea. destruct (Hrows' a r Ea) as [Hwfr Hne].
+      split; [exact Hwfr | split; [exact Hne |]].
+      intros b d Eb.
+      pose proof (Hoct_find' (mk_pair a b)) as Hq. cbn [vp_fst vp_snd] in Hq. rewrite Ea, Eb in Hq.
+      destruct (Z.eqb a x) eqn:Eax; [discriminate |].
+      destruct (Z.eqb b x) eqn:Ebx; [discriminate |].
+      simpl in Hq. symmetry in Hq.
+      pose proof (wf_oct_find_inv st (mk_pair a b) d Hwf Hq) as (Hab & Hdb & Hm1 & Hm2).
+      unfold wf_pair in Hab; simpl in Hab, Hm1, Hm2.
+      unfold rel_find_set in Hm1, Hm2.
+      split; [exact Hab | split; [exact Hdb | split]].
+      * unfold rel_find_set; cbn [os_rels]. rewrite Hmr', Ebx; simpl. rewrite Hfr0, Eax. exact Hm1.
+      * unfold rel_find_set; cbn [os_rels]. rewrite Hmr', Eax; simpl. rewrite Hfr0, Ebx. exact Hm2.
+    + intros v ov Ev. rewrite Hfi' in Ev. destruct (Z.eqb v x); [discriminate | exact (Hi v ov Ev)].
+    + intros v s Ev. rewrite Hfd' in Ev. destruct (Z.eqb v x); [discriminate | exact (Hd v s Ev)].
+  - intro p. unfold oct_find; cbn [os_octs]. exact (Hoct_find' p).
+  - intro v. unfold itv_find; cbn [os_itvs]. exact (Hfi' v).
+  - intro v. unfold dep_find_set; cbn [os_deps]. rewrite Hfd'. destruct (Z.eqb v x); reflexivity.
+Qed.
+
+Theorem oct_forget_var_hc_wf : forall h x st,
+  wf_oct_hc_hooks h -> wf_oct st -> wf_oct (oct_forget_var_hc h x st).
+Proof. intros h x st Hh Hwf. exact (proj1 (oct_forget_var_hc_spec h x st Hh Hwf)). Qed.
 
 Theorem oct_forget_var_wf : forall x st,
   wf_oct st -> wf_oct (oct_forget_var x st).
+Proof. intros x st. exact (oct_forget_var_hc_wf oct_hc_default x st oct_hc_default_wf). Qed.
+
+Theorem oct_forget_var_hc_sound : forall h x st e c,
+  wf_oct_hc_hooks h -> wf_oct st ->
+  gamma_oct st e ->
+  gamma_oct (oct_forget_var_hc h x st) (fun v => if Z.eqb v x then c else e v).
 Proof.
-  intros x st [Hos [Hof [His [Hif [Hrs [Hrf [Hds Hdf]]]]]]].
-  unfold oct_forget_var.
-  set (octs' := filter (fun e => negb (Z.eqb e.(oe_pair).(vp_fst) x) &&
-                                 negb (Z.eqb e.(oe_pair).(vp_snd) x)) st.(os_octs)).
-  destruct (rels_from_octs_wf octs') as [Hrs' Hrf'].
-  unfold wf_oct; simpl. repeat split; try assumption.
-  - apply oct_filter_sorted; exact Hos.
-  - rewrite Forall_forall in *. intros e Hin.
-    pose proof (rels_from_octs_mem octs' e Hin) as [Hm1 Hm2].
-    apply filter_In in Hin. destruct Hin as [Hin _].
-    destruct (Hof e Hin) as [Hp [Hd _]]. split; [exact Hp | split; [exact Hd | split; assumption]].
-  - apply itv_remove_sorted; exact His.
-  - rewrite Forall_forall in *. intros e Hin. apply Hif. eapply itv_remove_In; exact Hin.
-  - apply dep_remove_sorted; exact Hds.
-  - apply dep_remove_zones_sorted; exact Hdf.
+  intros h x st e c Hh Hwf [Ho Hi].
+  destruct (oct_forget_var_hc_spec h x st Hh Hwf) as (_ & Hfo & Hfi & _).
+  split.
+  - intros p d Hf. rewrite Hfo in Hf.
+    destruct (Z.eqb p.(vp_fst) x) eqn:E1; [discriminate |].
+    destruct (Z.eqb p.(vp_snd) x) eqn:E2; [discriminate |].
+    simpl in Hf. exact (Ho p d Hf).
+  - intros v ov Hf. rewrite Hfi in Hf.
+    destruct (Z.eqb v x); [discriminate | exact (Hi v ov Hf)].
 Qed.
 
 Theorem oct_forget_var_sound : forall x st e c,
   wf_oct st ->
   gamma_oct st e ->
   gamma_oct (oct_forget_var x st) (fun v => if Z.eqb v x then c else e v).
+Proof. intros x st e c. exact (oct_forget_var_hc_sound oct_hc_default x st e c oct_hc_default_wf). Qed.
+
+Lemma oct_kill_zone_hc_spec : forall h z st,
+  wf_oct_hc_hooks h -> wf_oct st ->
+  wf_oct (oct_kill_zone_hc h z st) /\
+  (forall p d, oct_find p (oct_kill_zone_hc h z st) = Some d ->
+    oct_find p st = Some d /\
+    ps_mem z (dep_find_set p.(vp_fst) st) = false /\
+    ps_mem z (dep_find_set p.(vp_snd) st) = false) /\
+  (forall v ov, itv_find v (oct_kill_zone_hc h z st) = Some ov ->
+    itv_find v st = Some ov /\ ps_mem z (dep_find_set v st) = false) /\
+  (forall v, ps_mem z (dep_find_set v st) = false ->
+    dep_find_set v (oct_kill_zone_hc h z st) = dep_find_set v st).
 Proof.
-  intros x st e c [Hos [_ [His _]]] [Ho Hi].
-  unfold oct_forget_var, gamma_oct, oct_find, itv_find in *; simpl.
-  split.
-  - intros p d Hf. apply oct_find_aux_In in Hf. apply filter_In in Hf.
-    destruct Hf as [Hin Hpred].
-    rewrite andb_true_iff, !negb_true_iff in Hpred.
-    destruct Hpred as [H1 H2]. simpl in H1, H2.
-    rewrite H1, H2.
-    apply Ho. apply oct_find_aux_complete; assumption.
-  - intros v ov Hf. rewrite itv_find_remove in Hf by exact His.
-    destruct (Z.eqb v x); [discriminate | apply Hi; exact Hf].
+  intros h z st Hh Hwf.
+  unfold oct_kill_zone_hc.
+  destruct (pt_is_empty st.(os_deps)) eqn:Eemp.
+  - pose proof Hwf as (_ & _ & _ & _ & _ & _ & Hwd & _).
+    rewrite pt_is_empty_iff in Eemp by exact Hwd.
+    assert (Hnd : forall v, ps_mem z (dep_find_set v st) = false).
+    { intro v. unfold dep_find_set. rewrite Eemp. reflexivity. }
+    split; [exact Hwf | split; [| split]]; intros; auto.
+  - assert (Hfold : forall l acc,
+      wf_oct acc ->
+      let res := fold_left (fun s v => oct_forget_var_hc h v s) l acc in
+      wf_oct res /\
+      (forall p, oct_find p res =
+        if existsb (Z.eqb p.(vp_fst)) l || existsb (Z.eqb p.(vp_snd)) l then None else oct_find p acc) /\
+      (forall v, itv_find v res =
+        if existsb (Z.eqb v) l then None else itv_find v acc) /\
+      (forall v, dep_find_set v res =
+        if existsb (Z.eqb v) l then ps_empty else dep_find_set v acc)).
+    { intros l. induction l as [| v0 tl IH]; intros acc Hwfa; simpl.
+      - split; [exact Hwfa | repeat split; intros; reflexivity].
+      - destruct (oct_forget_var_hc_spec h v0 acc Hh Hwfa) as (Hwf1 & Ho1 & Hi1 & Hd1).
+        destruct (IH _ Hwf1) as (Hwf' & Ho' & Hi' & Hd').
+        split; [exact Hwf' | split; [| split]].
+        + intro p. rewrite Ho', Ho1.
+          destruct (Z.eqb p.(vp_fst) v0), (Z.eqb p.(vp_snd) v0),
+                   (existsb (Z.eqb p.(vp_fst)) tl), (existsb (Z.eqb p.(vp_snd)) tl); reflexivity.
+        + intro v. rewrite Hi', Hi1. destruct (Z.eqb v v0), (existsb (Z.eqb v) tl); reflexivity.
+        + intro v. rewrite Hd', Hd1. destruct (Z.eqb v v0), (existsb (Z.eqb v) tl); reflexivity. }
+    set (to_kill := pt_fold (fun v zs acc => if ps_mem z zs then v :: acc else acc) st.(os_deps) []).
+    assert (Htk_iff : forall v, In v to_kill <-> ps_mem z (dep_find_set v st) = true).
+    { intro v. unfold to_kill. rewrite pt_fold_to_list.
+      assert (Haux : forall l acc,
+        In v (fold_left (fun a kv => if ps_mem z (snd kv) then fst kv :: a else a) l acc) <->
+        In v acc \/ exists zs, In (v, zs) l /\ ps_mem z zs = true).
+      { intros l. induction l as [| [k zs] tl IH]; intro acc; simpl.
+        - split; [intro H; left; exact H | intros [H | [? [[] _]]]; exact H].
+        - rewrite IH. destruct (ps_mem z zs) eqn:Em; simpl.
+          + split.
+            * intros [[<- | Hin] | [zs' [Hin' Hm']]]; [right; exists zs; auto | left; exact Hin | right; exists zs'; auto].
+            * intros [Hin | [zs' [[Heq | Hin'] Hm']]].
+              -- left; right; exact Hin.
+              -- inversion Heq; subst k zs'. left; left; reflexivity.
+              -- right; exists zs'; auto.
+          + split.
+            * intros [Hin | [zs' [Hin' Hm']]]; [left; exact Hin | right; exists zs'; auto].
+            * intros [Hin | [zs' [[Heq | Hin'] Hm']]]; [left; exact Hin | | right; exists zs'; auto].
+              inversion Heq; subst k zs'. congruence. }
+      rewrite Haux. pose proof Hwf as (_ & _ & _ & _ & _ & _ & Hwd & _).
+      unfold dep_find_set. split.
+      - intros [[] | [zs [Hin Hm]]].
+        rewrite pt_to_list_In_iff in Hin by exact Hwd. rewrite Hin. exact Hm.
+      - intro Hm. right. destruct (pt_find v st.(os_deps)) as [zs|] eqn:Ev; [| discriminate].
+        exists zs. rewrite pt_to_list_In_iff by exact Hwd. auto. }
+    assert (Hex_iff : forall v, existsb (Z.eqb v) to_kill = ps_mem z (dep_find_set v st)).
+    { intro v. destruct (ps_mem z (dep_find_set v st)) eqn:Em.
+      - apply existsb_exists. exists v. split; [apply Htk_iff; exact Em | apply Z.eqb_refl].
+      - destruct (existsb (Z.eqb v) to_kill) eqn:Eex; [| reflexivity].
+        apply existsb_exists in Eex as [w [Hin Hvw]]. apply Z.eqb_eq in Hvw. subst w.
+        apply Htk_iff in Hin. congruence. }
+    destruct (Hfold to_kill st Hwf) as (Hwf' & Ho' & Hi' & Hd').
+    split; [exact Hwf' | split; [| split]].
+    + intros p d Hf. rewrite Ho', !Hex_iff in Hf.
+      destruct (ps_mem z (dep_find_set p.(vp_fst) st)); [discriminate |].
+      destruct (ps_mem z (dep_find_set p.(vp_snd) st)); [discriminate |].
+      auto.
+    + intros v ov Hf. rewrite Hi', Hex_iff in Hf.
+      destruct (ps_mem z (dep_find_set v st)); [discriminate | auto].
+    + intros v Hm. rewrite Hd', Hex_iff, Hm. reflexivity.
 Qed.
+
+Theorem oct_kill_zone_hc_wf : forall h z st,
+  wf_oct_hc_hooks h -> wf_oct st -> wf_oct (oct_kill_zone_hc h z st).
+Proof. intros h z st Hh Hwf. exact (proj1 (oct_kill_zone_hc_spec h z st Hh Hwf)). Qed.
 
 Theorem oct_kill_zone_wf : forall z st,
   wf_oct st -> wf_oct (oct_kill_zone z st).
+Proof. intros z st. exact (oct_kill_zone_hc_wf oct_hc_default z st oct_hc_default_wf). Qed.
+
+Theorem oct_kill_zone_hc_sound : forall h z st e e',
+  wf_oct_hc_hooks h -> wf_oct st ->
+  gamma_oct st e ->
+  (forall v, ps_mem z (dep_find_set v st) = false -> e' v = e v) ->
+  gamma_oct (oct_kill_zone_hc h z st) e'.
 Proof.
-  intros z st [Hos [Hof [His [Hif [Hrs [Hrf [Hds Hdf]]]]]]].
-  unfold oct_kill_zone.
-  set (killed := fun v => z_mem z (dep_find v st)).
-  set (octs' := filter (fun e => negb (killed e.(oe_pair).(vp_fst)) &&
-                                 negb (killed e.(oe_pair).(vp_snd))) st.(os_octs)).
-  destruct (rels_from_octs_wf octs') as [Hrs' Hrf'].
-  unfold wf_oct; simpl. repeat split; try assumption.
-  - apply oct_filter_sorted; exact Hos.
-  - rewrite Forall_forall in *. intros e Hin.
-    pose proof (rels_from_octs_mem octs' e Hin) as [Hm1 Hm2].
-    apply filter_In in Hin. destruct Hin as [Hin _].
-    destruct (Hof e Hin) as [Hp [Hd _]]. split; [exact Hp | split; [exact Hd | split; assumption]].
-  - apply itv_filter_sorted; exact His.
-  - rewrite Forall_forall in *. intros e Hin. apply filter_In in Hin. destruct Hin as [Hin _]. apply Hif; exact Hin.
-  - apply dep_filter_sorted; exact Hds.
-  - rewrite Forall_forall in *. intros e Hin. apply filter_In in Hin. destruct Hin as [Hin _]. apply Hdf; exact Hin.
+  intros h z st e e' Hh Hwf [Ho Hi] Hagree.
+  destruct (oct_kill_zone_hc_spec h z st Hh Hwf) as (_ & Hko & Hki & _).
+  split.
+  - intros p d Hf. destruct (Hko p d Hf) as (Hf0 & H1 & H2).
+    rewrite (Hagree _ H1), (Hagree _ H2). exact (Ho p d Hf0).
+  - intros v ov Hf. destruct (Hki v ov Hf) as (Hf0 & H1).
+    rewrite (Hagree _ H1). exact (Hi v ov Hf0).
 Qed.
 
 Theorem oct_kill_zone_sound : forall z st e e',
   wf_oct st ->
   gamma_oct st e ->
-  (forall v, z_mem z (dep_find v st) = false -> e' v = e v) ->
+  (forall v, ps_mem z (dep_find_set v st) = false -> e' v = e v) ->
   gamma_oct (oct_kill_zone z st) e'.
+Proof. intros z st e e'. exact (oct_kill_zone_hc_sound oct_hc_default z st e e' oct_hc_default_wf). Qed.
+
+Theorem oct_kill_zones_hc_wf : forall h zs st,
+  wf_oct_hc_hooks h -> wf_oct st -> wf_oct (oct_kill_zones_hc h zs st).
 Proof.
-  intros z st e e' [Hos [_ [His _]]] [Ho Hi] Hagree.
-  unfold oct_kill_zone, gamma_oct, oct_find, itv_find in *; simpl.
-  split.
-  - intros p d Hf. apply oct_find_aux_In in Hf. apply filter_In in Hf.
-    destruct Hf as [Hin Hpred].
-    rewrite andb_true_iff, !negb_true_iff in Hpred.
-    destruct Hpred as [H1 H2]. simpl in H1, H2.
-    rewrite (Hagree _ H1), (Hagree _ H2).
-    apply Ho. apply oct_find_aux_complete; assumption.
-  - intros v ov Hf. apply itv_find_aux_In in Hf. apply filter_In in Hf.
-    destruct Hf as [Hin Hpred]. rewrite negb_true_iff in Hpred. simpl in Hpred.
-    rewrite (Hagree _ Hpred).
-    apply Hi. apply itv_find_aux_complete; assumption.
+  intros h zs st Hh Hwf. unfold oct_kill_zones_hc.
+  destruct (pt_is_empty st.(os_deps)); [exact Hwf |].
+  revert st Hwf. induction zs as [| z zs' IH]; intros st Hwf; simpl; [exact Hwf |].
+  apply IH. apply oct_kill_zone_hc_wf; assumption.
 Qed.
 
 Theorem oct_kill_zones_wf : forall zs st,
   wf_oct st -> wf_oct (oct_kill_zones zs st).
+Proof. intros zs st. exact (oct_kill_zones_hc_wf oct_hc_default zs st oct_hc_default_wf). Qed.
+
+Theorem oct_kill_zones_hc_sound : forall h zs st e e',
+  wf_oct_hc_hooks h -> wf_oct st ->
+  gamma_oct st e ->
+  (forall v, (forall z, In z zs -> ps_mem z (dep_find_set v st) = false) -> e' v = e v) ->
+  gamma_oct (oct_kill_zones_hc h zs st) e'.
 Proof.
-  induction zs as [| z zs' IH]; intros st Hwf; simpl; [exact Hwf |].
-  apply IH. apply oct_kill_zone_wf; exact Hwf.
+  intros h zs st e e' Hh Hwf Hg Hagree.
+  unfold oct_kill_zones_hc.
+  destruct (pt_is_empty st.(os_deps)) eqn:Eemp.
+  - pose proof Hwf as (_ & _ & _ & _ & _ & _ & Hwd & _).
+    rewrite pt_is_empty_iff in Eemp by exact Hwd.
+    assert (Heq : forall v, e' v = e v).
+    { intro v. apply Hagree. intros z _. unfold dep_find_set. rewrite Eemp. reflexivity. }
+    destruct Hg as [Ho Hi]. split.
+    + intros p d Hf. rewrite !Heq. exact (Ho p d Hf).
+    + intros v ov Hf. rewrite Heq. exact (Hi v ov Hf).
+  - clear Eemp. revert st e e' Hwf Hg Hagree.
+    induction zs as [| z zs' IH]; intros st e e' Hwf Hg Hagree; simpl.
+    + assert (Heq : forall v, e' v = e v) by (intro v; apply Hagree; intros ? []).
+      destruct Hg as [Ho Hi]. split.
+      * intros p d Hf. rewrite !Heq. exact (Ho p d Hf).
+      * intros v ov Hf. rewrite Heq. exact (Hi v ov Hf).
+    + set (e_mid := fun v => if ps_mem z (dep_find_set v st) then e' v else e v).
+      assert (Hg1 : gamma_oct (oct_kill_zone_hc h z st) e_mid).
+      { apply (oct_kill_zone_hc_sound h z st e e_mid Hh Hwf Hg).
+        intros v Hz. unfold e_mid. rewrite Hz. reflexivity. }
+      apply (IH (oct_kill_zone_hc h z st) e_mid e' (oct_kill_zone_hc_wf h z st Hh Hwf) Hg1).
+      intros v Hall. unfold e_mid.
+      destruct (ps_mem z (dep_find_set v st)) eqn:Hz; [reflexivity |].
+      apply Hagree. intros z0 [<- | Hin]; [exact Hz |].
+      pose proof (proj2 (proj2 (proj2 (oct_kill_zone_hc_spec h z st Hh Hwf))) v Hz) as Hdep.
+      rewrite <- Hdep. exact (Hall z0 Hin).
 Qed.
 
 Theorem oct_kill_zones_sound : forall zs st e e',
   wf_oct st ->
   gamma_oct st e ->
-  (forall v, (forall z, In z zs -> z_mem z (dep_find v st) = false) -> e' v = e v) ->
+  (forall v, (forall z, In z zs -> ps_mem z (dep_find_set v st) = false) -> e' v = e v) ->
   gamma_oct (oct_kill_zones zs st) e'.
-Proof.
-  induction zs as [| z zs' IH]; intros st e e' Hwf Hg Hagree; simpl.
-  - assert (Heq : forall v, e' v = e v) by (intros v; apply Hagree; intros ? []).
-    destruct Hg as [Ho Hi]. split.
-    + intros p d Hf. rewrite !Heq. apply Ho; exact Hf.
-    + intros v ov Hf. rewrite Heq. apply Hi; exact Hf.
-  - set (e_mid := fun v => if z_mem z (dep_find v st) then e' v else e v).
-    assert (Hg1 : gamma_oct (oct_kill_zone z st) e_mid).
-    { apply (oct_kill_zone_sound z st e e_mid Hwf Hg).
-      intros v Hz. unfold e_mid. rewrite Hz. reflexivity. }
-    apply (IH (oct_kill_zone z st) e_mid e' (oct_kill_zone_wf z st Hwf) Hg1).
-    intros v Hall. unfold e_mid.
-    destruct (z_mem z (dep_find v st)) eqn:Hz; [reflexivity |].
-    apply Hagree. intros z0 [<- | Hin]; [exact Hz |].
-    specialize (Hall z0 Hin).
-    (* Show dep_find v (oct_kill_zone z st) = dep_find v st when z_mem z (dep_find v st) = false *)
-    assert (Hdep : dep_find v (oct_kill_zone z st) = dep_find v st).
-    { unfold oct_kill_zone, dep_find in *; simpl.
-      destruct Hwf as [_ [_ [_ [_ [_ [_ [Hds _]]]]]]].
-      set (P := fun e0 : dep_entry => negb (z_mem z (dep_find_aux e0.(de_var) st.(os_deps)))).
-      assert (HP : forall e0, In e0 st.(os_deps) -> e0.(de_var) = v -> P e0 = true).
-      { intros e0 _ Heq. unfold P. rewrite Heq, Hz. reflexivity. }
-      assert (Hfilt : forall l (Q : dep_entry -> bool),
-        dep_entries_sorted l ->
-        (forall e0, In e0 l -> e0.(de_var) = v -> Q e0 = true) ->
-        dep_find_aux v (filter Q l) = dep_find_aux v l).
-      { intros l Q. induction l as [| e0 es IHl]; intros Hdsl HQ; simpl; [reflexivity |].
-        assert (Htail : dep_entries_sorted es) by (eapply dep_entries_sorted_tail; exact Hdsl).
-        destruct (Z.compare_spec v e0.(de_var)) as [Heq | Hlt | Hgt].
-        - rewrite (HQ e0 (or_introl eq_refl) (eq_sym Heq)). simpl. rewrite Heq, Z.compare_refl. reflexivity.
-        - destruct (Q e0); simpl.
-          + destruct (Z.compare_spec v e0.(de_var)); [lia | reflexivity | lia].
-          + assert (Hlt_all : forall l', (forall a, In a l' -> v < a.(de_var)) -> dep_find_aux v l' = []).
-            { intros l'. induction l' as [| a l'' IHa]; intros Hla; simpl; [reflexivity |].
-              pose proof (Hla a (or_introl eq_refl)).
-              destruct (Z.compare_spec v a.(de_var)); [lia | reflexivity | lia]. }
-            apply Hlt_all. intros a Ha. apply filter_In in Ha. destruct Ha as [Ha _].
-            pose proof (dep_entries_sorted_lt_all e0 es Hdsl a Ha). lia.
-        - destruct (Q e0); simpl.
-          + destruct (Z.compare_spec v e0.(de_var)); [lia | lia |].
-            apply IHl; [exact Htail | intros e1 Hin1; apply HQ; right; exact Hin1].
-          + apply IHl; [exact Htail | intros e1 Hin1; apply HQ; right; exact Hin1]. }
-      exact (Hfilt st.(os_deps) P Hds HP). }
-    rewrite <- Hdep. exact Hall.
-Qed.
+Proof. intros zs st e e'. exact (oct_kill_zones_hc_sound oct_hc_default zs st e e' oct_hc_default_wf). Qed.
 
 (** ========================================================================= *)
-(** Purely discrete integer state concretization (ZERO axioms)                *)
+(** Section 11: Purely discrete integer state concretization (ZERO axioms)    *)
 (** ========================================================================= *)
 
 Definition gamma_oct_int (st : oct_state) (e : var_id -> Z) : Prop :=
@@ -2776,35 +3651,56 @@ Qed.
 Theorem oct_top_sound_discrete : forall e, gamma_oct_int oct_top e.
 Proof. intros e. split; intros ? ? H; discriminate. Qed.
 
+Theorem oct_is_included_hc_sound_discrete : forall h st1 st2,
+  wf_oct_hc_hooks h -> wf_oct st1 -> wf_oct st2 ->
+  int_only_oct st1 -> int_only_oct st2 ->
+  oct_is_included_hc h st1 st2 = true ->
+  forall e, gamma_oct_int st1 e -> gamma_oct_int st2 e.
+Proof.
+  intros h st1 st2 Hh Hwf1 Hwf2 [Ho1i Hi1i] [Ho2i Hi2i] Hinc e [Ho1 Hi1].
+  destruct (oct_is_included_hc_spec h st1 st2 Hh Hwf1 Hwf2 Hinc) as [Hsp_o Hsp_i].
+  split.
+  - intros p d2 Hf2.
+    destruct (Hsp_o p d2 Hf2) as [d1 [Hf1 [<- | Hdi]]]; [exact (Ho1 p d1 Hf1) |].
+    pose proof (wf_oct_find_inv st1 p d1 Hwf1 Hf1) as (_ & Hwd1 & _).
+    pose proof (wf_oct_find_inv st2 p d2 Hwf2 Hf2) as (_ & Hwd2 & _).
+    pose proof (Ho1i p d1 Hf1) as Hk1. pose proof (Ho2i p d2 Hf2) as Hk2.
+    destruct d1 as [[a1 | ?] [s1 | ?]]; destruct d2 as [[a2 | ?] [s2 | ?]];
+      destruct Hwd1 as [? [Ha1 Hs1]]; destruct Hwd2 as [? [Ha2 Hs2]];
+      unfold diamond_kind in *; simpl in *; try discriminate.
+    exact (diamond_is_included_sound_discrete a1 s1 a2 s2 Ha1 Hs1 Ha2 Hs2 Hdi _ _ (Ho1 p _ Hf1)).
+  - intros v ov2 Hf2.
+    destruct (Hsp_i v ov2 Hf2) as [ov1 [Hf1 [<- | Hovi]]]; [exact (Hi1 v ov1 Hf1) |].
+    pose proof (wf_oct_itv_inv st1 v ov1 Hwf1 Hf1) as Hif1.
+    pose proof (wf_oct_itv_inv st2 v ov2 Hwf2 Hf2) as Hif2.
+    pose proof (Hi1i v ov1 Hf1) as Hk1. pose proof (Hi2i v ov2 Hf2) as Hk2.
+    destruct ov1 as [t1 | ?]; destruct ov2 as [t2 | ?]; simpl in *; try discriminate.
+    exact (ov_is_included_sound_int t1 t2 Hif1 Hif2 Hovi _ (Hi1 v _ Hf1)).
+Qed.
+
 Theorem oct_is_included_sound_discrete : forall st1 st2,
   wf_oct st1 -> wf_oct st2 ->
   int_only_oct st1 -> int_only_oct st2 ->
   oct_is_included st1 st2 = true ->
   forall e, gamma_oct_int st1 e -> gamma_oct_int st2 e.
 Proof.
-  intros st1 st2 Hwf1 Hwf2 [Ho1i Hi1i] [Ho2i Hi2i] Hinc e [Ho1 Hi1].
-  unfold oct_is_included in Hinc. rewrite andb_true_iff in Hinc.
-  destruct Hinc as [Hinc_o Hinc_i].
-  destruct Hwf1 as [_ [Hof1 [_ [Hif1 _]]]].
-  destruct Hwf2 as [_ [Hof2 [_ [Hif2 _]]]].
-  rewrite Forall_forall in Hof1, Hif1, Hof2, Hif2, Ho1i, Hi1i, Ho2i, Hi2i.
+  intros st1 st2. exact (oct_is_included_hc_sound_discrete oct_hc_default st1 st2 oct_hc_default_wf).
+Qed.
+
+Theorem oct_forget_var_hc_sound_discrete : forall h x st e z,
+  wf_oct_hc_hooks h -> wf_oct st ->
+  gamma_oct_int st e ->
+  gamma_oct_int (oct_forget_var_hc h x st) (fun v => if Z.eqb v x then z else e v).
+Proof.
+  intros h x st e z Hh Hwf [Ho Hi].
+  destruct (oct_forget_var_hc_spec h x st Hh Hwf) as (_ & Hfo & Hfi & _).
   split.
-  - intros p d2 Hf2. apply oct_find_aux_In in Hf2 as Hin2.
-    destruct (oct_octs_included_spec st1 _ Hinc_o _ Hin2) as [d1 [Hf1 Hdi]].
-    apply oct_find_aux_In in Hf1 as Hin1.
-    destruct (Hof1 _ Hin1) as [_ [Hwd1 _]]. destruct (Hof2 _ Hin2) as [_ [Hwd2 _]].
-    specialize (Ho1i _ Hin1). specialize (Ho2i _ Hin2). simpl in *.
-    destruct d1 as [[a1 | ?] [s1 | ?]]; destruct d2 as [[a2 | ?] [s2 | ?]];
-      destruct Hwd1 as [? [Ha1 Hs1]]; destruct Hwd2 as [? [Ha2 Hs2]];
-      unfold diamond_kind in *; simpl in *; try discriminate.
-    exact (diamond_is_included_sound_discrete a1 s1 a2 s2 Ha1 Hs1 Ha2 Hs2 Hdi _ _ (Ho1 p _ Hf1)).
-  - intros v ov2 Hf2. apply itv_find_aux_In in Hf2 as Hin2.
-    destruct (oct_itvs_included_spec st1 _ Hinc_i _ Hin2) as [ov1 [Hf1 Hovi]].
-    apply itv_find_aux_In in Hf1 as Hin1.
-    specialize (Hif1 _ Hin1). specialize (Hif2 _ Hin2).
-    specialize (Hi1i _ Hin1). specialize (Hi2i _ Hin2). simpl in *.
-    destruct ov1 as [t1 | ?]; destruct ov2 as [t2 | ?]; simpl in *; try discriminate.
-    exact (ov_is_included_sound_int t1 t2 Hif1 Hif2 Hovi _ (Hi1 v _ Hf1)).
+  - intros p d Hf. rewrite Hfo in Hf.
+    destruct (Z.eqb p.(vp_fst) x) eqn:E1; [discriminate |].
+    destruct (Z.eqb p.(vp_snd) x) eqn:E2; [discriminate |].
+    simpl in Hf. exact (Ho p d Hf).
+  - intros v ov Hf. rewrite Hfi in Hf.
+    destruct (Z.eqb v x); [discriminate | exact (Hi v ov Hf)].
 Qed.
 
 Theorem oct_forget_var_sound_discrete : forall x st e z,
@@ -2812,34 +3708,30 @@ Theorem oct_forget_var_sound_discrete : forall x st e z,
   gamma_oct_int st e ->
   gamma_oct_int (oct_forget_var x st) (fun v => if Z.eqb v x then z else e v).
 Proof.
-  intros x st e z [Hos [_ [His _]]] [Ho Hi].
-  unfold oct_forget_var, gamma_oct_int, oct_find, itv_find in *; simpl.
+  intros x st e z. exact (oct_forget_var_hc_sound_discrete oct_hc_default x st e z oct_hc_default_wf).
+Qed.
+
+Theorem oct_kill_zone_hc_sound_discrete : forall h z st e e',
+  wf_oct_hc_hooks h -> wf_oct st ->
+  gamma_oct_int st e ->
+  (forall v, ps_mem z (dep_find_set v st) = false -> e' v = e v) ->
+  gamma_oct_int (oct_kill_zone_hc h z st) e'.
+Proof.
+  intros h z st e e' Hh Hwf [Ho Hi] Hagree.
+  destruct (oct_kill_zone_hc_spec h z st Hh Hwf) as (_ & Hko & Hki & _).
   split.
-  - intros p d Hf. apply oct_find_aux_In in Hf. apply filter_In in Hf.
-    destruct Hf as [Hin Hpred].
-    rewrite andb_true_iff, !negb_true_iff in Hpred.
-    destruct Hpred as [H1 H2]. simpl in H1, H2.
-    rewrite H1, H2. apply Ho. apply oct_find_aux_complete; assumption.
-  - intros v ov Hf. rewrite itv_find_remove in Hf by exact His.
-    destruct (Z.eqb v x); [discriminate | apply Hi; exact Hf].
+  - intros p d Hf. destruct (Hko p d Hf) as (Hf0 & H1 & H2).
+    rewrite (Hagree _ H1), (Hagree _ H2). exact (Ho p d Hf0).
+  - intros v ov Hf. destruct (Hki v ov Hf) as (Hf0 & H1).
+    rewrite (Hagree _ H1). exact (Hi v ov Hf0).
 Qed.
 
 Theorem oct_kill_zone_sound_discrete : forall z st e e',
   wf_oct st ->
   gamma_oct_int st e ->
-  (forall v, z_mem z (dep_find v st) = false -> e' v = e v) ->
+  (forall v, ps_mem z (dep_find_set v st) = false -> e' v = e v) ->
   gamma_oct_int (oct_kill_zone z st) e'.
 Proof.
-  intros z st e e' [Hos [_ [His _]]] [Ho Hi] Hagree.
-  unfold oct_kill_zone, gamma_oct_int, oct_find, itv_find in *; simpl.
-  split.
-  - intros p d Hf. apply oct_find_aux_In in Hf. apply filter_In in Hf.
-    destruct Hf as [Hin Hpred].
-    rewrite andb_true_iff, !negb_true_iff in Hpred.
-    destruct Hpred as [H1 H2]. simpl in H1, H2.
-    rewrite (Hagree _ H1), (Hagree _ H2). apply Ho. apply oct_find_aux_complete; assumption.
-  - intros v ov Hf. apply itv_find_aux_In in Hf. apply filter_In in Hf.
-    destruct Hf as [Hin Hpred]. rewrite negb_true_iff in Hpred. simpl in Hpred.
-    rewrite (Hagree _ Hpred). apply Hi. apply itv_find_aux_complete; assumption.
+  intros z st e e'. exact (oct_kill_zone_hc_sound_discrete oct_hc_default z st e e' oct_hc_default_wf).
 Qed.
 

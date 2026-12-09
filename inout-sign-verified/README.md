@@ -7,7 +7,7 @@
 - the inout domain (`plugins/eva/src/domains/inout_domain.ml`, `-eva-domains inout`): over-approximated outputs and inputs, sure outputs and operational inputs;
 - the hash-consed expressions of `plugins/eva/src/domains/hcexprs.ml`, shared by the `Equality`, `Symbolic_locs` and `Octagons` domains.
 
-The model is composed read-only over five sibling verified theories (`IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`, `ModelVerified`; the inout zones are `ModelVerified.MemoryZone` zones) and bridged directly to upstream CompCert `3.18` with zero manual mirrors.
+The model is composed read-only over six sibling verified theories (`HptmapVerified`, `IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`, `ModelVerified`; the sign memory uses `HptmapVerified` canonical Patricia trees/sets and the inout zones are `ModelVerified.MemoryZone` zones) and bridged directly to upstream CompCert `3.18` with zero manual mirrors.
 
 The figures below come from [`./rocq/rocq_report.json`](./rocq/rocq_report.json) (written by [`./rocq/verify.sh`](./rocq/verify.sh)) and [`./diff/diff_report.json`](./diff/diff_report.json) (written by [`./diff/run_diff.sh`](./diff/run_diff.sh)); [`./tests/test_inout_sign_verified.py`](./tests/test_inout_sign_verified.py) checks them against both reports.
 
@@ -18,14 +18,14 @@ The figures below come from [`./rocq/rocq_report.json`](./rocq/rocq_report.json)
 | File | Role |
 | :--- | :--- |
 | [`./rocq/SignValue.v`](./rocq/SignValue.v) | Three-bit sign lattice (`gamma` on `Z`), every forward operator of `Sign_val` / `Sign_value`, `rewrap_integer`, `forward_cast`, `assume_non_zero`, backward comparisons, and the reduced product with the Cvalue `Ival` (`sign_of_ival`, `reduce_product`) |
-| [`./rocq/SimpleMemory.v`](./rocq/SimpleMemory.v) | Generic `Make_Memory` / `Make_Domain` over a leaf lattice (`vops`, `vsound`), the memory a Stdlib `FMapAVL` balanced search tree keyed by bases (logarithmic `find` / `add` / `remove`, `O(n log n)` `join` / `narrow` / `is_included`): strong and weak `add`, `find`, `remove` (with the uncaught `Error_Top`), lattice, recursion (`replace_key`, withdrawal), Mem_exec `reuse`; instantiated with signs |
+| [`./rocq/SimpleMemory.v`](./rocq/SimpleMemory.v) | Generic `Make_Memory` / `Make_Domain` over a leaf lattice (`vops`, `vsound`), backed by `HptmapVerified` canonical big-endian Patricia trees (`ptree`) and sets (`pset`) with parametric O(1) `fast_eq` / `val_fast_eq` subtree short-circuiting and pure `intern` (`*_hc`) hooks: strong and weak `add`, `find`, `remove` (with the uncaught `Error_Top`), lattice (`join`, `widen`, `is_included`, `narrow`), recursion (`replace_key`, withdrawal), shape-based Mem_exec `filter` / `overwrite` / `reuse`; instantiated with signs |
 | [`./rocq/InoutDomain.v`](./rocq/InoutDomain.v) | Inout states on `MemoryZone` zones, concrete access traces (`gamma_io`, `op_in`), lattice, `catenate`, assignments and conditions, scopes, calls (upstream and fixed), recursion renaming, entry state |
 | [`./rocq/HcexprsSpec.v`](./rocq/HcexprsSpec.v) | Fragment of `Eva_ast` expressions, upstream and fixed structural equality, hash-consing, concrete evaluation (CompCert `Floats.Float.mul` on doubles), dependency frame, `syntactic_lvalues`, `replace` |
-| [`./rocq/InoutSignApi.v`](./rocq/InoutSignApi.v) | `INOUT_SIGN_CORE` API (`88` `api_*` values) and `5` API-level theorems |
+| [`./rocq/InoutSignApi.v`](./rocq/InoutSignApi.v) | `INOUT_SIGN_CORE` API (`103` `api_*` values) and `8` API-level theorems |
 | [`./rocq/InoutSignCompCertBridge.v`](./rocq/InoutSignCompCertBridge.v) | Bridge to CompCert `3.18` (`Integers`, `Values`, `Memory`, `Ctypes`, `Cop`, `Clight`, `ClightBigstep`) |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | `7` catalogued witnesses (`4` live bugs, `1` precondition, `1` latent design defect, `1` rejected candidate) |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for every theorem (`179`/`179`), OCaml extraction directives |
-| [`./rocq/extracted/inout_sign_core_rocq.ml`](./rocq/extracted/inout_sign_core_rocq.ml), [`./rocq/extracted/inout_sign_core_rocq.mli`](./rocq/extracted/inout_sign_core_rocq.mli) | Committed extraction (`3,345` and `2,221` lines) |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for every theorem (`212`/`212`), OCaml extraction directives |
+| [`./rocq/extracted/inout_sign_core_rocq.ml`](./rocq/extracted/inout_sign_core_rocq.ml), [`./rocq/extracted/inout_sign_core_rocq.mli`](./rocq/extracted/inout_sign_core_rocq.mli) | Committed extraction (`3,170` and `1,015` lines) |
 | [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) | Zarith shim, byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) |
 | [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json) | Six-gate offline verification and its report |
 | [`./diff/c99_inout_sign_oracle.c`](./diff/c99_inout_sign_oracle.c) | C99 oracle (`2,777` lines) |
@@ -53,7 +53,7 @@ There are `8` `.v` files: `7` proof files and `Extract.v`.
 - Nothing is proved directly about Frama-C's OCaml implementation; agreement is tested differentially (Part D compares the installed `Sign_val` and `Eva__Sign_value` with the extracted model on every input).
 - The inout traces are traces of bit accesses: their link to Clight is the frame and read theorems above, on `int` variables, not a full trace semantics of `ClightBigstep` (no theorem over `eval_funcall`).
 - No completeness, optimality or termination of widening.
-- **Axioms.** `148` theorems are closed under the global context; `25` use the 4 standard `Stdlib.Reals` axioms that the Flocq-based CompCert floats and integers bring in, `6` bridge theorems also the CompCert `Events` parameters. There is no custom axiom.
+- **Axioms.** `181` theorems are closed under the global context; `25` use the 4 standard `Stdlib.Reals` axioms that the Flocq-based CompCert floats and integers bring in, `6` bridge theorems also the CompCert `Events` parameters. There is no custom axiom.
 
 ---
 
@@ -61,10 +61,10 @@ There are `8` `.v` files: `7` proof files and `Extract.v`.
 
 | Item | Value |
 | :--- | :--- |
-| Theorems / lemmas | `179` / `109` |
-| `Print Assumptions` audited | `179` / `179` (`148` closed, `25` Reals-only, `6` Reals + CompCert `Events`) |
-| Rocq lines | `4,638` |
-| Exported API values | `88` |
+| Theorems / lemmas | `212` / `112` |
+| `Print Assumptions` audited | `212` / `212` (`181` closed, `25` Reals-only, `6` Reals + CompCert `Events`) |
+| Rocq lines | `5,107` |
+| Exported API values | `103` |
 | `Admitted` / custom axioms | `0` / `0` |
 | Extracted OCaml | `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` mutable references; byte-identical to a fresh extraction |
 | Negative witnesses | `7` (`4` confirmed live) |

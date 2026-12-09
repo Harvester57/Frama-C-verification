@@ -171,33 +171,40 @@ let pair_cmp (p1 : O.var_pair) (p2 : O.var_pair) : int =
   let c = Z.compare p1.O.vp_fst p2.O.vp_fst in
   if c <> 0 then c else Z.compare p1.O.vp_snd p2.O.vp_snd
 
+let rec ptree_for_all (f : Z.t -> 'v -> bool) = function
+  | O.Empty -> true
+  | O.Leaf (k, v) -> f k v
+  | O.Branch (_p, b, l, r) ->
+    Z.geq b Z.zero && l <> O.Empty && r <> O.Empty
+    && ptree_for_all f l && ptree_for_all f r
+
 let wf_oct_state (st : O.oct_state) : bool =
+  let oct_entries = O.api_oct_entries st in
+  let itv_entries = O.api_itv_entries st in
   let octs_ok =
-    is_strictly_sorted (fun a b -> pair_cmp a.O.oe_pair b.O.oe_pair) st.O.os_octs
+    ptree_for_all (fun _ row -> row <> O.Empty && ptree_for_all (fun _ _ -> true) row) st.O.os_octs
     && List.for_all (fun e ->
          Z.lt e.O.oe_pair.O.vp_fst e.O.oe_pair.O.vp_snd
          && wf_diamond e.O.oe_diamond
          && not (O.api_diamond_is_top e.O.oe_diamond))
-       st.O.os_octs
+       oct_entries
   in
   let itvs_ok =
-    is_strictly_sorted (fun a b -> Z.compare a.O.ie_var b.O.ie_var) st.O.os_itvs
+    ptree_for_all (fun _ _ -> true) st.O.os_itvs
     && List.for_all (fun e ->
          wf_oct_val e.O.ie_val && not (O.api_ov_is_top e.O.ie_val))
-       st.O.os_itvs
+       itv_entries
   in
   let rels_ok =
-    is_strictly_sorted (fun a b -> Z.compare a.O.re_var b.O.re_var) st.O.os_rels
-    && List.for_all (fun e -> is_strictly_sorted Z.compare e.O.re_adj) st.O.os_rels
+    ptree_for_all (fun _ s -> ptree_for_all (fun _ () -> true) s) st.O.os_rels
     && List.for_all (fun oe ->
          let x = oe.O.oe_pair.O.vp_fst and y = oe.O.oe_pair.O.vp_snd in
          List.exists (Z.equal y) (O.api_rel_find x st)
          && List.exists (Z.equal x) (O.api_rel_find y st))
-       st.O.os_octs
+       oct_entries
   in
   let deps_ok =
-    is_strictly_sorted (fun a b -> Z.compare a.O.de_var b.O.de_var) st.O.os_deps
-    && List.for_all (fun e -> is_strictly_sorted Z.compare e.O.de_zones) st.O.os_deps
+    ptree_for_all (fun _ s -> ptree_for_all (fun _ () -> true) s) st.O.os_deps
   in
   octs_ok && itvs_ok && rels_ok && deps_ok
 
@@ -273,11 +280,11 @@ let gamma_diamond_float (d : O.diamond) (fx : float) (fy : float) : bool =
   && gamma_ov_float_rel d.O.d_sub O.OpSub fx fy
 
 let gamma_state_int (st : O.oct_state) (env : Z.t -> Z.t) : bool =
-  List.for_all (fun e -> gamma_ov_int e.O.ie_val (env e.O.ie_var)) st.O.os_itvs
+  List.for_all (fun e -> gamma_ov_int e.O.ie_val (env e.O.ie_var)) (O.api_itv_entries st)
   && List.for_all (fun e ->
        gamma_diamond_int e.O.oe_diamond
          (env e.O.oe_pair.O.vp_fst) (env e.O.oe_pair.O.vp_snd))
-     st.O.os_octs
+     (O.api_oct_entries st)
 
 let eval_rel_z (op : O.oct_rel_op) (a : Z.t) (b : Z.t) : bool =
   match op with
@@ -1139,7 +1146,7 @@ let run_part1_direct_suite () =
     let st2, env2 = mk_rand_state () in
     let wf1 = wf_oct_state st1 and g1 = gamma_state_int st1 env1 in
 
-    check_verified ~op:"oct_is_top" ~wf:wf1 ~sound:(not (O.api_oct_is_top st1) || (st1.O.os_octs = [] && st1.O.os_itvs = [])) r_oct_istop;
+    check_verified ~op:"oct_is_top" ~wf:wf1 ~sound:(not (O.api_oct_is_top st1) || (st1.O.os_octs = O.Empty && st1.O.os_itvs = O.Empty)) r_oct_istop;
     check_fc ~op:"oct_is_top" ~wf:true ~sound:true r_oct_istop;
     compare_exact_prec r_oct_istop.prec wf1 true true;
 

@@ -8,8 +8,8 @@ From GaugesVerified Require Import
 
 (** ========================================================================= *)
 (** Axiom audit: 100% of the top-level theorems of the gauges files.         *)
-(** GaugesTypes (0), GaugesBounds (120), GaugesLattice (42), GaugesTransfer (37), GaugesCexp (16), GaugesApi (22), GaugesCompCertBridge (73), NegativeWitnesses (42) *)
-(** = 352 theorems.
+(** GaugesTypes (0), GaugesBounds (122), GaugesLattice (48), GaugesTransfer (40), GaugesCexp (25), GaugesApi (29), GaugesCompCertBridge (73), NegativeWitnesses (42) *)
+(** = 379 theorems.
     Classes: every theorem of the types, bounds, lattice, transfer and API
     files and the pure [Integers] theorems of the bridge must print
     "Closed under the global context"; bridge theorems over [Values],
@@ -112,6 +112,8 @@ Print Assumptions GaugesBounds.g_store_gauge_sound.
 Print Assumptions GaugesBounds.g_kill_base_wf.
 Print Assumptions GaugesBounds.g_kill_base_sound_gen.
 Print Assumptions GaugesBounds.g_kill_base_sound.
+Print Assumptions GaugesBounds.g_kill_pset_wf.
+Print Assumptions GaugesBounds.g_kill_pset_sound.
 Print Assumptions GaugesBounds.g_top_wf.
 Print Assumptions GaugesBounds.g_top_sound.
 Print Assumptions GaugesBounds.gv_join_same_wf.
@@ -186,6 +188,12 @@ Print Assumptions GaugesLattice.g_join_nodup.
 Print Assumptions GaugesLattice.g_widen_gen_ids.
 Print Assumptions GaugesLattice.g_widen_ids.
 Print Assumptions GaugesLattice.g_widen_nodup.
+Print Assumptions GaugesLattice.g_inc_hc_eq.
+Print Assumptions GaugesLattice.g_leave_loop_hc_eq.
+Print Assumptions GaugesLattice.g_kill_bases_hc_eq.
+Print Assumptions GaugesLattice.g_join_hc_eq.
+Print Assumptions GaugesLattice.g_is_included_hc_eq.
+Print Assumptions GaugesLattice.g_widen_hc_eq.
 
 (* GaugesTransfer (37 theorems) *)
 Print Assumptions GaugesTransfer.g_translate_exp_wf.
@@ -225,6 +233,9 @@ Print Assumptions GaugesTransfer.g_assign_loop_ids.
 Print Assumptions GaugesTransfer.g_bind_arg_loop_ids.
 Print Assumptions GaugesTransfer.g_bind_args_loop_ids.
 Print Assumptions GaugesTransfer.g_start_call_loops.
+Print Assumptions GaugesTransfer.g_kill_list_hc_eq.
+Print Assumptions GaugesTransfer.g_assign_hc_eq.
+Print Assumptions GaugesTransfer.g_start_call_hc_eq.
 
 (* GaugesApi (18 theorems) *)
 Print Assumptions GaugesApi.api_empty_sound.
@@ -249,8 +260,15 @@ Print Assumptions GaugesApi.api_gauges_enter_loop_checked_sound.
 Print Assumptions GaugesApi.api_gauges_leave_loop_checked_sound.
 Print Assumptions GaugesApi.api_gauges_translate_cexp_sound.
 Print Assumptions GaugesApi.api_gauges_assign_cexp_sound.
+Print Assumptions GaugesApi.api_gauges_is_included_checked_hc_sound.
+Print Assumptions GaugesApi.api_gauges_join_checked_hc_sound.
+Print Assumptions GaugesApi.api_gauges_widen_checked_hc_sound.
+Print Assumptions GaugesApi.api_gauges_inc_checked_hc_sound.
+Print Assumptions GaugesApi.api_gauges_leave_loop_checked_hc_sound.
+Print Assumptions GaugesApi.api_gauges_kill_pset_checked_hc_sound.
+Print Assumptions GaugesApi.api_gauges_assign_cexp_hc_sound.
 
-(* GaugesCexp (16 theorems) *)
+(* GaugesCexp (25 theorems) *)
 Print Assumptions GaugesCexp.canon_amap_find.
 Print Assumptions GaugesCexp.canon_gstate_wf.
 Print Assumptions GaugesCexp.canon_gstate_sound.
@@ -267,6 +285,15 @@ Print Assumptions GaugesCexp.gauges_is_included_checked_sound.
 Print Assumptions GaugesCexp.gauges_translate_cexp_sound.
 Print Assumptions GaugesCexp.gauges_assign_cexp_sound.
 Print Assumptions GaugesCexp.gauges_assume_checked_sound.
+Print Assumptions GaugesCexp.gauges_is_included_checked_hc_eq.
+Print Assumptions GaugesCexp.gauges_join_checked_hc_eq.
+Print Assumptions GaugesCexp.gauges_widen_checked_hc_eq.
+Print Assumptions GaugesCexp.gauges_inc_checked_hc_eq.
+Print Assumptions GaugesCexp.gauges_leave_loop_checked_hc_eq.
+Print Assumptions GaugesCexp.gauges_kill_bases_checked_hc_eq.
+Print Assumptions GaugesCexp.gauges_kill_pset_checked_hc_sound.
+Print Assumptions GaugesCexp.gauges_start_call_checked_hc_eq.
+Print Assumptions GaugesCexp.gauges_assign_cexp_hc_eq.
 
 (* GaugesCompCertBridge (73 theorems) *)
 Print Assumptions GaugesCompCertBridge.bridge_int_add_wrap.
@@ -446,10 +473,16 @@ Extract Inlined Constant Z.lnot => "Zarith_shim.z_lnot".
 Extract Inlined Constant Z.log2 => "Zarith_shim.z_log2".
 Extract Inlined Constant Z.shiftr => "Zarith_shim.z_shiftr".
 Extract Inlined Constant Z.shiftl => "Zarith_shim.z_shiftl".
-Extract Inlined Constant Z.even =>
-  "(fun a -> Zarith_shim.z_eqb (Zarith_shim.z_land a Zarith_shim.z_one) Zarith_shim.z_zero)".
+Extract Inlined Constant Z.testbit =>
+  "(fun a k -> if Zarith_shim.z_ltb k Zarith_shim.z_zero then false else Zarith_shim.z_eqb (Zarith_shim.z_land (Zarith_shim.z_shiftr a k) Zarith_shim.z_one) Zarith_shim.z_one)".
+Extract Inlined Constant Z.ones =>
+  "(fun n -> Zarith_shim.z_pred (Zarith_shim.z_shiftl Zarith_shim.z_one n))".
 Extract Inlined Constant Z.odd =>
   "(fun a -> Zarith_shim.z_eqb (Zarith_shim.z_land a Zarith_shim.z_one) Zarith_shim.z_one)".
+Extract Inlined Constant Z.even =>
+  "(fun a -> Zarith_shim.z_eqb (Zarith_shim.z_land a Zarith_shim.z_one) Zarith_shim.z_zero)".
+Extract Inlined Constant Z.to_N => "(fun x -> Zarith_shim.z_max Zarith_shim.z_zero x)".
+Extract Inlined Constant Z.abs_N => "Zarith_shim.z_abs".
 Extract Inlined Constant IvalSpec.ediv_eucl => "Zarith_shim.z_ediv".
 Extract Inlined Constant IvalSpec.erem_eucl => "Zarith_shim.z_erem".
 
@@ -467,20 +500,23 @@ Extract Inlined Constant Z.quotrem => "Zarith_shim.z_quot_rem".
 Extract Inlined Constant Z.div2 => "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)".
 Extract Inlined Constant BinPos.Pos.gcd => "Zarith_shim.z_gcd".
 Extract Inlined Constant BinPos.Pos.gcdn => "(fun _ a b -> Zarith_shim.z_gcd a b)".
-Extract Inlined Constant BinPos.Pos.size => "(fun _ -> Zarith_shim.z_zero)".
+Extract Inlined Constant BinPos.Pos.size => "(fun p -> Zarith_shim.z_succ (Zarith_shim.z_log2 p))".
 Extract Inlined Constant BinPos.Pos.size_nat => "(fun _ -> 0)".
 Extract Inlined Constant BinPos.Pos.succ => "Zarith_shim.z_succ".
 Extract Inlined Constant BinPos.Pos.pred_double => "Zarith_shim.z_pred_double".
-Extract Inlined Constant BinPos.Pos.sub => "Zarith_shim.z_sub".
+Extract Inlined Constant BinPos.Pos.sub => "(fun a b -> Zarith_shim.z_max Zarith_shim.z_one (Zarith_shim.z_sub a b))".
 Extract Inlined Constant BinPos.Pos.sub_mask => "(fun _ _ -> assert false)".
 Extract Inlined Constant BinPos.Pos.sub_mask_carry => "(fun _ _ -> assert false)".
 Extract Inlined Constant BinPos.Pos.compare => "Zarith_shim.z_compare".
 Extract Inlined Constant BinPos.Pos.compare_cont => "(fun _ a b -> Zarith_shim.z_compare a b)".
+Extract Inlined Constant BinPos.Pos.eqb => "Zarith_shim.z_eqb".
+Extract Inlined Constant BinPos.Pos.ltb => "Zarith_shim.z_ltb".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.add => "Zarith_shim.z_add".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.add_carry => "(fun a b -> Zarith_shim.z_succ (Zarith_shim.z_add a b))".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.succ => "Zarith_shim.z_succ".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.pred_double => "Zarith_shim.z_pred_double".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.pred_N => "Zarith_shim.z_pred".
+Extract Inlined Constant Corelib.BinNums.PosDef.Pos.sub => "(fun a b -> Zarith_shim.z_max Zarith_shim.z_one (Zarith_shim.z_sub a b))".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.sub_mask => "(fun _ _ -> assert false)".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.sub_mask_carry => "(fun _ _ -> assert false)".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.div2 => "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)".
@@ -496,11 +532,12 @@ Extract Inlined Constant Corelib.BinNums.PosDef.Pos.eqb => "Zarith_shim.z_eqb".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.compare => "Zarith_shim.z_compare".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.compare_cont => "(fun _ a b -> Zarith_shim.z_compare a b)".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.iter => "(fun _ x _ -> x)".
-Extract Inlined Constant Corelib.BinNums.NatDef.N.sub => "Zarith_shim.z_sub".
+Extract Inlined Constant Corelib.BinNums.NatDef.N.sub => "(fun a b -> Zarith_shim.z_max Zarith_shim.z_zero (Zarith_shim.z_sub a b))".
 Extract Inlined Constant Corelib.BinNums.NatDef.N.succ_pos => "Zarith_shim.z_succ".
 Extract Inlined Constant Corelib.BinNums.NatDef.N.double => "Zarith_shim.z_double".
 Extract Inlined Constant Corelib.BinNums.NatDef.N.succ_double => "Zarith_shim.z_succ_double".
 Extract Inlined Constant Corelib.BinNums.NatDef.N.lor => "Zarith_shim.z_lor".
+Extract Inlined Constant Corelib.BinNums.NatDef.N.land => "Zarith_shim.z_land".
 Extract Inlined Constant Corelib.BinNums.NatDef.N.ldiff => "(fun a b -> Zarith_shim.z_land a (Zarith_shim.z_lnot b))".
 Extract Inlined Constant Corelib.BinNums.NatDef.N.lxor => "Zarith_shim.z_lxor".
 Extract Inlined Constant Corelib.BinNums.NatDef.N.compare => "Zarith_shim.z_compare".
@@ -522,7 +559,7 @@ Extract Inlined Constant Corelib.BinNums.PosDef.Pos.sqrtrem_step => "(fun _ _ p 
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.succ_double_mask => "(fun x -> x)".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.double_mask => "(fun x -> x)".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.double_pred_mask => "(fun x -> x)".
-Extract Inlined Constant Z.to_pos => "(fun x -> x)".
+Extract Inlined Constant Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
 Extract Inlined Constant Z.sqrtrem => "(fun a -> (a, a))".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.double => "Zarith_shim.z_double".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.succ_double => "Zarith_shim.z_succ_double".
@@ -545,9 +582,9 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.even =>
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.div2 => "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.sqrtrem => "(fun a -> (a, a))".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shiftl".
-Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> x)".
+Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
 
-(* GAUGES_CORE: 110 operations. *)
+(* GAUGES_CORE: 125 operations. *)
 Extraction "gauges_core_rocq.ml"
   GaugesApi.api_gb_make
   GaugesApi.api_gb_lo
@@ -658,4 +695,19 @@ Extraction "gauges_core_rocq.ml"
   GaugesApi.api_gauges_start_call_checked
   GaugesApi.api_gauges_gv_make_checked
   GaugesApi.api_gauges_translate_cexp
-  GaugesApi.api_gauges_assign_cexp.
+  GaugesApi.api_gauges_assign_cexp
+  GaugesApi.api_mk_gauges_hc_hooks
+  GaugesApi.api_gv_eqb
+  GaugesApi.api_mc_cardinal
+  GaugesApi.api_mc_to_list
+  GaugesApi.api_ps_empty
+  GaugesApi.api_ps_of_list_hc
+  GaugesApi.api_gauges_is_included_checked_hc
+  GaugesApi.api_gauges_join_checked_hc
+  GaugesApi.api_gauges_widen_checked_hc
+  GaugesApi.api_gauges_inc_checked_hc
+  GaugesApi.api_gauges_leave_loop_checked_hc
+  GaugesApi.api_gauges_kill_bases_checked_hc
+  GaugesApi.api_gauges_kill_pset_checked_hc
+  GaugesApi.api_gauges_start_call_checked_hc
+  GaugesApi.api_gauges_assign_cexp_hc.

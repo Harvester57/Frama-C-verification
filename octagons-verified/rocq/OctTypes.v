@@ -1,5 +1,6 @@
 From Stdlib Require Import ZArith Reals Lra Lia Bool List.
 From Flocq Require Import Core.Core IEEE754.BinarySingleNaN.
+From HptmapVerified Require Import HptKeyBits HptTree HptTreeOps HptSet HptPredicates.
 From IvalVerified Require Import IvalSpec IvalLattice IvalArith.
 From FvalVerified Require Import FvalFloat FvalSpec FvalLattice FvalArith.
 
@@ -378,8 +379,198 @@ Definition gamma_diamond (d : diamond) (c1 c2 : cval) : Prop :=
   gamma_oct_val_rel d.(d_sub) OpSub c1 c2.
 
 (** ========================================================================= *)
-(** Sorted association lists and Octagon state representation                 *)
+(** Exact decidable structural equalities (discrete, zero axioms)             *)
 (** ========================================================================= *)
+
+Definition opt_Z_eqb (a b : option Z) : bool :=
+  match a, b with
+  | None, None => true
+  | Some x, Some y => Z.eqb x y
+  | _, _ => false
+  end.
+
+Lemma opt_Z_eqb_eq : forall a b, opt_Z_eqb a b = true <-> a = b.
+Proof.
+  intros [x|] [y|]; simpl; split; intro H; try reflexivity; try discriminate.
+  - apply Z.eqb_eq in H. congruence.
+  - inversion H; subst. apply Z.eqb_refl.
+Qed.
+
+Definition itv_eqb (t1 t2 : IvalSpec.itv) : bool :=
+  opt_Z_eqb t1.(IvalSpec.min) t2.(IvalSpec.min) &&
+  opt_Z_eqb t1.(IvalSpec.max) t2.(IvalSpec.max) &&
+  Z.eqb t1.(IvalSpec.rem) t2.(IvalSpec.rem) &&
+  Z.eqb t1.(IvalSpec.modu) t2.(IvalSpec.modu).
+
+Lemma itv_eqb_eq : forall t1 t2, itv_eqb t1 t2 = true <-> t1 = t2.
+Proof.
+  intros [mn1 mx1 r1 m1] [mn2 mx2 r2 m2]. unfold itv_eqb; simpl.
+  rewrite !andb_true_iff, !opt_Z_eqb_eq, !Z.eqb_eq.
+  split.
+  - intros [[[-> ->] ->] ->]. reflexivity.
+  - intro H; inversion H; auto.
+Qed.
+
+Definition fval_eqb (f1 f2 : fval64) : bool :=
+  match f1, f2 with
+  | FNaN, FNaN => true
+  | FItv lo1 hi1 n1, FItv lo2 hi2 n2 =>
+      flt_eqb prec64 emax64 lo1 lo2 &&
+      flt_eqb prec64 emax64 hi1 hi2 &&
+      Bool.eqb n1 n2
+  | _, _ => false
+  end.
+
+Lemma fval_eqb_eq : forall f1 f2, fval_eqb f1 f2 = true <-> f1 = f2.
+Proof.
+  intros [| lo1 hi1 n1] [| lo2 hi2 n2]; simpl; split; intro H;
+    try reflexivity; try discriminate.
+  - rewrite !andb_true_iff, !flt_eqb_eq, Bool.eqb_true_iff in H
+      by (exact prec64_gt_1 || exact prec64_lt_emax64).
+    destruct H as [[-> ->] ->]. reflexivity.
+  - inversion H; subst.
+    rewrite !andb_true_iff, !flt_eqb_eq, Bool.eqb_true_iff
+      by (exact prec64_gt_1 || exact prec64_lt_emax64).
+    auto.
+Qed.
+
+Definition ov_eqb (v1 v2 : oct_val) : bool :=
+  match v1, v2 with
+  | OVInt t1, OVInt t2 => itv_eqb t1 t2
+  | OVFloat f1, OVFloat f2 => fval_eqb f1 f2
+  | _, _ => false
+  end.
+
+Lemma ov_eqb_eq : forall v1 v2, ov_eqb v1 v2 = true <-> v1 = v2.
+Proof.
+  intros [t1 | f1] [t2 | f2]; simpl; split; intro H; try discriminate.
+  - apply itv_eqb_eq in H. congruence.
+  - inversion H; subst. apply itv_eqb_eq; reflexivity.
+  - apply fval_eqb_eq in H. congruence.
+  - inversion H; subst. apply fval_eqb_eq; reflexivity.
+Qed.
+
+Lemma ov_eqb_refl : forall v, ov_eqb v v = true.
+Proof. intro v. apply ov_eqb_eq. reflexivity. Qed.
+
+Definition diamond_eqb (d1 d2 : diamond) : bool :=
+  ov_eqb d1.(d_add) d2.(d_add) && ov_eqb d1.(d_sub) d2.(d_sub).
+
+Lemma diamond_eqb_eq : forall d1 d2, diamond_eqb d1 d2 = true <-> d1 = d2.
+Proof.
+  intros [a1 s1] [a2 s2]. unfold diamond_eqb; simpl.
+  rewrite andb_true_iff, !ov_eqb_eq.
+  split; [intros [-> ->]; reflexivity | intro H; inversion H; auto].
+Qed.
+
+Lemma diamond_eqb_refl : forall d, diamond_eqb d d = true.
+Proof. intro d. apply diamond_eqb_eq. reflexivity. Qed.
+
+(** ========================================================================= *)
+(** Bit-level memory zones ([oct_mzone]) and variable dependencies ([oct_vdep]) *)
+(** ========================================================================= *)
+
+(** A finite sorted list of inclusive bit ranges [(lo, hi)] with [lo <= hi],
+    or [None] representing all bits of a base ([Int_Intervals.top]). *)
+Definition bit_ranges : Type := option (list (Z * Z)).
+
+Fixpoint bit_list_eqb (l1 l2 : list (Z * Z)) : bool :=
+  match l1, l2 with
+  | [], [] => true
+  | (a1, b1) :: t1, (a2, b2) :: t2 =>
+      Z.eqb a1 a2 && Z.eqb b1 b2 && bit_list_eqb t1 t2
+  | _, _ => false
+  end.
+
+Lemma bit_list_eqb_eq : forall l1 l2, bit_list_eqb l1 l2 = true <-> l1 = l2.
+Proof.
+  induction l1 as [| [a1 b1] t1 IH]; intros [| [a2 b2] t2]; simpl;
+    split; intro H; try reflexivity; try discriminate.
+  - rewrite !andb_true_iff, !Z.eqb_eq, IH in H.
+    destruct H as [[-> ->] ->]. reflexivity.
+  - inversion H; subst. rewrite !andb_true_iff, !Z.eqb_eq, IH. auto.
+Qed.
+
+Definition bit_ranges_eqb (br1 br2 : bit_ranges) : bool :=
+  match br1, br2 with
+  | None, None => true
+  | Some l1, Some l2 => bit_list_eqb l1 l2
+  | _, _ => false
+  end.
+
+Lemma bit_ranges_eqb_eq : forall br1 br2, bit_ranges_eqb br1 br2 = true <-> br1 = br2.
+Proof.
+  intros [l1|] [l2|]; simpl; split; intro H; try reflexivity; try discriminate.
+  - apply bit_list_eqb_eq in H. congruence.
+  - inversion H; subst. apply bit_list_eqb_eq; reflexivity.
+Qed.
+
+Lemma bit_ranges_eqb_refl : forall br, bit_ranges_eqb br br = true.
+Proof. intro br. apply bit_ranges_eqb_eq. reflexivity. Qed.
+
+Definition omz_map : Type := ptree bit_ranges.
+
+Inductive oct_mzone : Type :=
+| OMZTop : oct_mzone
+| OMZMap : omz_map -> oct_mzone.
+
+Record oct_vdep : Type := mk_oct_vdep {
+  vd_var : var_id;
+  vd_data : oct_mzone;
+  vd_indirect : oct_mzone;
+}.
+
+Definition omz_eqb_fast
+    (fast_eq_omz : omz_map -> omz_map -> bool)
+    (val_eq_br : bit_ranges -> bit_ranges -> bool)
+    (z1 z2 : oct_mzone) : bool :=
+  match z1, z2 with
+  | OMZTop, OMZTop => true
+  | OMZMap m1, OMZMap m2 => pt_equal fast_eq_omz val_eq_br bit_ranges_eqb m1 m2
+  | _, _ => false
+  end.
+
+Definition omz_eqb (z1 z2 : oct_mzone) : bool :=
+  omz_eqb_fast (fun _ _ => false) (fun _ _ => false) z1 z2.
+
+Lemma omz_eqb_fast_eq : forall fast_eq_omz val_eq_br z1 z2,
+  (forall a b, fast_eq_omz a b = true -> forall k, pt_find k a = pt_find k b) ->
+  (forall a b, val_eq_br a b = true -> a = b) ->
+  (match z1 with OMZTop => Logic.True | OMZMap m => wf_ptree m end) ->
+  (match z2 with OMZTop => Logic.True | OMZMap m => wf_ptree m end) ->
+  omz_eqb_fast fast_eq_omz val_eq_br z1 z2 = true <-> z1 = z2.
+Proof.
+  intros feq vfeq [| m1] [| m2] Hfeq Hvfeq Hw1 Hw2; simpl; split; intro H;
+    try reflexivity; try discriminate.
+  - rewrite (pt_equal_iff feq vfeq bit_ranges_eqb Hfeq Hvfeq bit_ranges_eqb_eq m1 m2 Hw1 Hw2) in H.
+    congruence.
+  - inversion H; subst.
+    rewrite (pt_equal_iff feq vfeq bit_ranges_eqb Hfeq Hvfeq bit_ranges_eqb_eq m2 m2 Hw2 Hw2).
+    reflexivity.
+Qed.
+
+Definition vdep_eqb_fast
+    (fast_eq_omz : omz_map -> omz_map -> bool)
+    (val_eq_br : bit_ranges -> bit_ranges -> bool)
+    (d1 d2 : oct_vdep) : bool :=
+  Z.eqb d1.(vd_var) d2.(vd_var) &&
+  omz_eqb_fast fast_eq_omz val_eq_br d1.(vd_data) d2.(vd_data) &&
+  omz_eqb_fast fast_eq_omz val_eq_br d1.(vd_indirect) d2.(vd_indirect).
+
+Definition vdep_eqb (d1 d2 : oct_vdep) : bool :=
+  vdep_eqb_fast (fun _ _ => false) (fun _ _ => false) d1 d2.
+
+(** ========================================================================= *)
+(** HptmapVerified-backed Octagon state representation and hash-consing hooks *)
+(** ========================================================================= *)
+
+Definition oct_row : Type := ptree diamond.
+Definition oct_map : Type := ptree oct_row.
+Definition itv_map : Type := ptree oct_val.
+Definition rel_map : Type := ptree pset.
+Definition dep_map : Type := ptree pset.
+Definition vdep_map : Type := ptree oct_vdep.
+Definition rev_map : Type := ptree pset.
 
 Record oct_entry : Type := mk_oct_entry {
   oe_pair : var_pair;
@@ -391,242 +582,214 @@ Record itv_entry : Type := mk_itv_entry {
   ie_val : oct_val;
 }.
 
-Record rel_entry : Type := mk_rel_entry {
-  re_var : var_id;
-  re_adj : list var_id;
-}.
-
-Record dep_entry : Type := mk_dep_entry {
-  de_var : var_id;
-  de_zones : list zone_id;
-}.
-
 Record oct_state : Type := mk_oct_state {
-  os_octs : list oct_entry;
-  os_itvs : list itv_entry;
-  os_rels : list rel_entry;
-  os_deps : list dep_entry;
+  os_octs : oct_map;
+  os_itvs : itv_map;
+  os_rels : rel_map;
+  os_deps : dep_map;
 }.
 
-(** Strict sortedness predicates. *)
+(** Parametric hash-consing and O(1) physical-equality hooks for all Patricia
+    maps in [Octagons_core].  The pure default [oct_hc_default] sets every
+    [intern] to [id] and every [fast_eq] to [fun _ _ => false].  In OCaml,
+    the adapter supplies weak hash-consing [intern] functions and unconditional
+    [(==)] for every [fast_eq] / [val_eq] hook. *)
+Record oct_hc_hooks : Type := mk_oct_hc_hooks {
+  hc_intern_row : oct_row -> oct_row;
+  hc_fast_eq_row : oct_row -> oct_row -> bool;
+  hc_val_eq_diam : diamond -> diamond -> bool;
+  hc_intern_oct : oct_map -> oct_map;
+  hc_fast_eq_oct : oct_map -> oct_map -> bool;
+  hc_intern_itv : itv_map -> itv_map;
+  hc_fast_eq_itv : itv_map -> itv_map -> bool;
+  hc_val_eq_ov : oct_val -> oct_val -> bool;
+  hc_intern_pset : pset -> pset;
+  hc_fast_eq_pset : pset -> pset -> bool;
+  hc_intern_pmap : ptree pset -> ptree pset;
+  hc_fast_eq_pmap : ptree pset -> ptree pset -> bool;
+  hc_intern_omz : omz_map -> omz_map;
+  hc_fast_eq_omz : omz_map -> omz_map -> bool;
+  hc_val_eq_br : bit_ranges -> bit_ranges -> bool;
+  hc_intern_vdep : vdep_map -> vdep_map;
+  hc_fast_eq_vdep : vdep_map -> vdep_map -> bool;
+  hc_val_eq_vdep : oct_vdep -> oct_vdep -> bool;
+}.
 
-Fixpoint z_sorted (l : list Z) : Prop :=
-  match l with
-  | [] => Logic.True
-  | x :: xs =>
-      match xs with
-      | [] => Logic.True
-      | y :: _ => x < y /\ z_sorted xs
-      end
-  end.
+Definition oct_hc_default : oct_hc_hooks :=
+  mk_oct_hc_hooks
+    (fun x => x) (fun _ _ => false) (fun _ _ => false)
+    (fun x => x) (fun _ _ => false)
+    (fun x => x) (fun _ _ => false) (fun _ _ => false)
+    (fun x => x) (fun _ _ => false)
+    (fun x => x) (fun _ _ => false)
+    (fun x => x) (fun _ _ => false) (fun _ _ => false)
+    (fun x => x) (fun _ _ => false) (fun _ _ => false).
 
-Fixpoint oct_entries_sorted (l : list oct_entry) : Prop :=
-  match l with
-  | [] => Logic.True
-  | e :: es =>
-      match es with
-      | [] => Logic.True
-      | e2 :: _ => pair_lt e.(oe_pair) e2.(oe_pair) /\ oct_entries_sorted es
-      end
-  end.
+Definition wf_oct_hc_hooks (h : oct_hc_hooks) : Prop :=
+  (forall x, h.(hc_intern_row) x = x) /\
+  (forall a b, h.(hc_fast_eq_row) a b = true -> forall k, pt_find k a = pt_find k b) /\
+  (forall a b, h.(hc_val_eq_diam) a b = true -> a = b) /\
+  (forall x, h.(hc_intern_oct) x = x) /\
+  (forall a b, h.(hc_fast_eq_oct) a b = true -> forall k, pt_find k a = pt_find k b) /\
+  (forall x, h.(hc_intern_itv) x = x) /\
+  (forall a b, h.(hc_fast_eq_itv) a b = true -> forall k, pt_find k a = pt_find k b) /\
+  (forall a b, h.(hc_val_eq_ov) a b = true -> a = b) /\
+  (forall x, h.(hc_intern_pset) x = x) /\
+  (forall a b, h.(hc_fast_eq_pset) a b = true -> forall k, pt_find k a = pt_find k b) /\
+  (forall x, h.(hc_intern_pmap) x = x) /\
+  (forall a b, h.(hc_fast_eq_pmap) a b = true -> forall k, pt_find k a = pt_find k b) /\
+  (forall x, h.(hc_intern_omz) x = x) /\
+  (forall a b, h.(hc_fast_eq_omz) a b = true -> forall k, pt_find k a = pt_find k b) /\
+  (forall a b, h.(hc_val_eq_br) a b = true -> a = b) /\
+  (forall x, h.(hc_intern_vdep) x = x) /\
+  (forall a b, h.(hc_fast_eq_vdep) a b = true -> forall k, pt_find k a = pt_find k b) /\
+  (forall a b, h.(hc_val_eq_vdep) a b = true -> a = b).
 
-Fixpoint itv_entries_sorted (l : list itv_entry) : Prop :=
-  match l with
-  | [] => Logic.True
-  | e :: es =>
-      match es with
-      | [] => Logic.True
-      | e2 :: _ => e.(ie_var) < e2.(ie_var) /\ itv_entries_sorted es
-      end
-  end.
+Lemma oct_hc_default_wf : wf_oct_hc_hooks oct_hc_default.
+Proof.
+  unfold wf_oct_hc_hooks, oct_hc_default; simpl.
+  repeat split; intros; try reflexivity; discriminate.
+Qed.
 
-Fixpoint rel_entries_sorted (l : list rel_entry) : Prop :=
-  match l with
-  | [] => Logic.True
-  | e :: es =>
-      match es with
-      | [] => Logic.True
-      | e2 :: _ => e.(re_var) < e2.(re_var) /\ rel_entries_sorted es
-      end
-  end.
-
-Fixpoint dep_entries_sorted (l : list dep_entry) : Prop :=
-  match l with
-  | [] => Logic.True
-  | e :: es =>
-      match es with
-      | [] => Logic.True
-      | e2 :: _ => e.(de_var) < e2.(de_var) /\ dep_entries_sorted es
-      end
-  end.
-
-(** Pure functional lookups on sorted association lists. *)
-
-Fixpoint z_mem (x : Z) (l : list Z) : bool :=
-  match l with
-  | [] => false
-  | y :: ys =>
-      match Z.compare x y with
-      | Datatypes.Eq => true
-      | Datatypes.Lt => false
-      | Datatypes.Gt => z_mem x ys
-      end
-  end.
-
-Fixpoint oct_find_aux (p : var_pair) (l : list oct_entry) : option diamond :=
-  match l with
-  | [] => None
-  | e :: es =>
-      match pair_compare p e.(oe_pair) with
-      | Datatypes.Eq => Some e.(oe_diamond)
-      | Datatypes.Lt => None
-      | Datatypes.Gt => oct_find_aux p es
-      end
-  end.
+(** Pure functional lookups on Patricia-backed [oct_state]. *)
 
 Definition oct_find (p : var_pair) (st : oct_state) : option diamond :=
-  oct_find_aux p st.(os_octs).
-
-Fixpoint itv_find_aux (v : var_id) (l : list itv_entry) : option oct_val :=
-  match l with
-  | [] => None
-  | e :: es =>
-      match Z.compare v e.(ie_var) with
-      | Datatypes.Eq => Some e.(ie_val)
-      | Datatypes.Lt => None
-      | Datatypes.Gt => itv_find_aux v es
-      end
+  match pt_find p.(vp_fst) st.(os_octs) with
+  | None => None
+  | Some row => pt_find p.(vp_snd) row
   end.
 
 Definition itv_find (v : var_id) (st : oct_state) : option oct_val :=
-  itv_find_aux v st.(os_itvs).
+  pt_find v st.(os_itvs).
 
-Fixpoint rel_find_aux (v : var_id) (l : list rel_entry) : list var_id :=
-  match l with
-  | [] => []
-  | e :: es =>
-      match Z.compare v e.(re_var) with
-      | Datatypes.Eq => e.(re_adj)
-      | Datatypes.Lt => []
-      | Datatypes.Gt => rel_find_aux v es
-      end
+Definition rel_find_set (v : var_id) (st : oct_state) : pset :=
+  match pt_find v st.(os_rels) with
+  | None => ps_empty
+  | Some s => s
   end.
 
 Definition rel_find (v : var_id) (st : oct_state) : list var_id :=
-  rel_find_aux v st.(os_rels).
+  ps_elements (rel_find_set v st).
 
-Fixpoint dep_find_aux (v : var_id) (l : list dep_entry) : list zone_id :=
-  match l with
-  | [] => []
-  | e :: es =>
-      match Z.compare v e.(de_var) with
-      | Datatypes.Eq => e.(de_zones)
-      | Datatypes.Lt => []
-      | Datatypes.Gt => dep_find_aux v es
-      end
+Definition dep_find_set (v : var_id) (st : oct_state) : pset :=
+  match pt_find v st.(os_deps) with
+  | None => ps_empty
+  | Some s => s
   end.
 
 Definition dep_find (v : var_id) (st : oct_state) : list zone_id :=
-  dep_find_aux v st.(os_deps).
+  ps_elements (dep_find_set v st).
 
-(** Lookup specification lemmas. *)
+Definition oct_entries (st : oct_state) : list oct_entry :=
+  flat_map (fun xr =>
+    map (fun yd => mk_oct_entry (mk_pair (fst xr) (fst yd)) (snd yd))
+        (pt_to_list (snd xr)))
+    (pt_to_list st.(os_octs)).
 
-Lemma oct_find_aux_In : forall p l d,
-  oct_find_aux p l = Some d -> In (mk_oct_entry p d) l.
-Proof.
-  intros p l. induction l as [| [p0 d0] es IH]; intros d H; simpl in *; [discriminate |].
-  destruct (pair_compare p p0) eqn:Hc.
-  - apply pair_compare_eq in Hc. inversion H; subst. left; reflexivity.
-  - discriminate.
-  - right. apply IH. exact H.
-Qed.
-
-Lemma itv_find_aux_In : forall v l ov,
-  itv_find_aux v l = Some ov -> In (mk_itv_entry v ov) l.
-Proof.
-  intros v l. induction l as [| [v0 ov0] es IH]; intros ov H; simpl in *; [discriminate |].
-  destruct (Z.compare_spec v v0); try discriminate.
-  - inversion H; subst. left; reflexivity.
-  - right. apply IH. exact H.
-Qed.
-
-Lemma oct_entries_sorted_lt_all : forall e es,
-  oct_entries_sorted (e :: es) ->
-  forall e', In e' es -> pair_lt e.(oe_pair) e'.(oe_pair).
-Proof.
-  intros e es. revert e.
-  induction es as [| e1 es' IH]; intros e Hs e' Hin; [contradiction |].
-  simpl in Hs. destruct Hs as [Hlt Hs1].
-  destruct Hin as [<- | Hin'].
-  - exact Hlt.
-  - eapply pair_lt_trans; [exact Hlt | apply (IH e1 Hs1 e' Hin')].
-Qed.
-
-Lemma itv_entries_sorted_lt_all : forall e es,
-  itv_entries_sorted (e :: es) ->
-  forall e', In e' es -> e.(ie_var) < e'.(ie_var).
-Proof.
-  intros e es. revert e.
-  induction es as [| e1 es' IH]; intros e Hs e' Hin; [contradiction |].
-  simpl in Hs. destruct Hs as [Hlt Hs1].
-  destruct Hin as [<- | Hin'].
-  - exact Hlt.
-  - pose proof (IH e1 Hs1 e' Hin'). lia.
-Qed.
-
-Lemma oct_find_aux_complete : forall p d l,
-  oct_entries_sorted l ->
-  In (mk_oct_entry p d) l ->
-  oct_find_aux p l = Some d.
-Proof.
-  intros p d l. induction l as [| [p0 d0] es IH]; intros Hs Hin; [contradiction |].
-  simpl in *. destruct Hin as [Heq | Hin'].
-  - inversion Heq; subst.
-    rewrite (proj2 (pair_compare_eq p p) eq_refl). reflexivity.
-  - assert (Hlt : pair_lt p0 p).
-    { pose proof (oct_entries_sorted_lt_all (mk_oct_entry p0 d0) es Hs (mk_oct_entry p d) Hin').
-      exact H. }
-    rewrite (proj2 (pair_compare_gt p p0) Hlt).
-    apply IH; [destruct es; [exact I | destruct Hs; assumption] | exact Hin'].
-Qed.
-
-Lemma itv_find_aux_complete : forall v ov l,
-  itv_entries_sorted l ->
-  In (mk_itv_entry v ov) l ->
-  itv_find_aux v l = Some ov.
-Proof.
-  intros v ov l. induction l as [| [v0 ov0] es IH]; intros Hs Hin; [contradiction |].
-  simpl in *. destruct Hin as [Heq | Hin'].
-  - inversion Heq; subst. rewrite Z.compare_refl. reflexivity.
-  - assert (Hlt : v0 < v).
-    { pose proof (itv_entries_sorted_lt_all (mk_itv_entry v0 ov0) es Hs (mk_itv_entry v ov) Hin').
-      exact H. }
-    destruct (Z.compare_spec v v0); try lia.
-    apply IH; [destruct es; [exact I | destruct Hs; assumption] | exact Hin'].
-Qed.
+Definition itv_entries (st : oct_state) : list itv_entry :=
+  map (fun kv => mk_itv_entry (fst kv) (snd kv)) (pt_to_list st.(os_itvs)).
 
 (** ========================================================================= *)
 (** Well-formedness and concretization of [oct_state]                         *)
 (** ========================================================================= *)
 
 Definition wf_oct (st : oct_state) : Prop :=
-  oct_entries_sorted st.(os_octs) /\
-  Forall (fun e =>
-    wf_pair e.(oe_pair) /\
-    wf_diamond e.(oe_diamond) /\
-    z_mem e.(oe_pair).(vp_snd) (rel_find e.(oe_pair).(vp_fst) st) = true /\
-    z_mem e.(oe_pair).(vp_fst) (rel_find e.(oe_pair).(vp_snd) st) = true) st.(os_octs) /\
-  itv_entries_sorted st.(os_itvs) /\
-  Forall (fun e => wf_oct_val e.(ie_val)) st.(os_itvs) /\
-  rel_entries_sorted st.(os_rels) /\
-  Forall (fun e => z_sorted e.(re_adj)) st.(os_rels) /\
-  dep_entries_sorted st.(os_deps) /\
-  Forall (fun e => z_sorted e.(de_zones)) st.(os_deps).
+  wf_ptree st.(os_octs) /\
+  (forall x row, pt_find x st.(os_octs) = Some row ->
+    wf_ptree row /\
+    row <> Empty /\
+    (forall y d, pt_find y row = Some d ->
+      x < y /\
+      wf_diamond d /\
+      ps_mem y (rel_find_set x st) = true /\
+      ps_mem x (rel_find_set y st) = true)) /\
+  wf_ptree st.(os_itvs) /\
+  (forall v ov, pt_find v st.(os_itvs) = Some ov -> wf_oct_val ov) /\
+  wf_ptree st.(os_rels) /\
+  (forall v s, pt_find v st.(os_rels) = Some s -> wf_pset s) /\
+  wf_ptree st.(os_deps) /\
+  (forall v s, pt_find v st.(os_deps) = Some s -> wf_pset s).
+
+Lemma wf_oct_find_inv : forall st p d,
+  wf_oct st ->
+  oct_find p st = Some d ->
+  wf_pair p /\
+  wf_diamond d /\
+  ps_mem p.(vp_snd) (rel_find_set p.(vp_fst) st) = true /\
+  ps_mem p.(vp_fst) (rel_find_set p.(vp_snd) st) = true.
+Proof.
+  intros st [x y] d (_ & Ho & _) Hf.
+  unfold oct_find in Hf; simpl in *.
+  destruct (pt_find x st.(os_octs)) as [row|] eqn:Ex; [| discriminate].
+  destruct (Ho x row Ex) as (_ & _ & Hrow).
+  exact (Hrow y d Hf).
+Qed.
+
+Lemma wf_oct_itv_inv : forall st v ov,
+  wf_oct st ->
+  itv_find v st = Some ov ->
+  wf_oct_val ov.
+Proof.
+  intros st v ov (_ & _ & _ & Hi & _) Hf. exact (Hi v ov Hf).
+Qed.
+
+Lemma wf_oct_rel_find_set_wf : forall st v,
+  wf_oct st -> wf_pset (rel_find_set v st).
+Proof.
+  intros st v (_ & _ & _ & _ & _ & Hr & _).
+  unfold rel_find_set. destruct (pt_find v st.(os_rels)) as [s|] eqn:E.
+  - exact (Hr v s E).
+  - constructor.
+Qed.
+
+Lemma wf_oct_dep_find_set_wf : forall st v,
+  wf_oct st -> wf_pset (dep_find_set v st).
+Proof.
+  intros st v (_ & _ & _ & _ & _ & _ & _ & Hd).
+  unfold dep_find_set. destruct (pt_find v st.(os_deps)) as [s|] eqn:E.
+  - exact (Hd v s E).
+  - constructor.
+Qed.
+
+Lemma oct_entries_In_iff : forall st p d,
+  wf_oct st ->
+  In (mk_oct_entry p d) (oct_entries st) <-> oct_find p st = Some d.
+Proof.
+  intros st [x y] d [Hwo [Ho _]].
+  unfold oct_entries, oct_find; cbn [vp_fst vp_snd].
+  rewrite in_flat_map. split.
+  - intros [[x0 row] [Hinx Hiny]]. cbn [fst snd] in Hiny.
+    rewrite pt_to_list_In_iff in Hinx by exact Hwo.
+    apply in_map_iff in Hiny as [[y0 d0] [Heq Hiny']].
+    cbn [fst snd] in Heq. inversion Heq; subst.
+    destruct (Ho x row Hinx) as [Hwr _].
+    rewrite pt_to_list_In_iff in Hiny' by exact Hwr.
+    unfold oct_row, oct_map in *. rewrite Hinx. exact Hiny'.
+  - intro Hf. destruct (pt_find x st.(os_octs)) as [row|] eqn:Ex; [| discriminate].
+    destruct (Ho x row Ex) as [Hwr _].
+    exists (x, row). split.
+    + rewrite pt_to_list_In_iff by exact Hwo. exact Ex.
+    + cbn [fst snd]. apply in_map_iff. exists (y, d). split; [reflexivity |].
+      rewrite pt_to_list_In_iff by exact Hwr. exact Hf.
+Qed.
+
+Lemma itv_entries_In_iff : forall st v ov,
+  wf_oct st ->
+  In (mk_itv_entry v ov) (itv_entries st) <-> itv_find v st = Some ov.
+Proof.
+  intros st v ov (_ & _ & Hwi & _).
+  unfold itv_entries, itv_find.
+  rewrite in_map_iff. split.
+  - intros [[v0 ov0] [Heq Hin]]. inversion Heq; subst v0 ov0.
+    rewrite pt_to_list_In_iff in Hin by exact Hwi. exact Hin.
+  - intro Hf. exists (v, ov). split; [reflexivity |].
+    rewrite pt_to_list_In_iff by exact Hwi. exact Hf.
+Qed.
 
 (** Predicate stating that an octagon state contains only integer relations and intervals. *)
 Definition int_only_oct (st : oct_state) : Prop :=
-  Forall (fun e => diamond_kind e.(oe_diamond) = VKInt) st.(os_octs) /\
-  Forall (fun e => ov_kind e.(ie_val) = VKInt) st.(os_itvs).
+  (forall p d, oct_find p st = Some d -> diamond_kind d = VKInt) /\
+  (forall v ov, itv_find v st = Some ov -> ov_kind ov = VKInt).
 
 (** Concrete store mapping variable IDs to concrete values. *)
 Definition env : Type := var_id -> cval.
@@ -636,23 +799,3 @@ Definition gamma_oct (st : oct_state) (e : env) : Prop :=
     gamma_diamond d (e p.(vp_fst)) (e p.(vp_snd))) /\
   (forall v ov, itv_find v st = Some ov ->
     gamma_oct_val ov (e v)).
-
-Lemma gamma_oct_iff_Forall : forall st e,
-  wf_oct st ->
-  gamma_oct st e <->
-  (Forall (fun oe => gamma_diamond oe.(oe_diamond) (e oe.(oe_pair).(vp_fst)) (e oe.(oe_pair).(vp_snd))) st.(os_octs) /\
-   Forall (fun ie => gamma_oct_val ie.(ie_val) (e ie.(ie_var))) st.(os_itvs)).
-Proof.
-  intros st e Hwf.
-  destruct Hwf as [Hos [_ [His _]]].
-  unfold gamma_oct, oct_find, itv_find.
-  split.
-  - intros [Ho Hi]. split.
-    + rewrite Forall_forall. intros [p d] Hin.
-      apply Ho. apply oct_find_aux_complete; assumption.
-    + rewrite Forall_forall. intros [v ov] Hin.
-      apply Hi. apply itv_find_aux_complete; assumption.
-  - intros [Ho Hi]. rewrite Forall_forall in Ho, Hi. split.
-    + intros p d Hf. apply oct_find_aux_In in Hf. exact (Ho _ Hf).
-    + intros v ov Hf. apply itv_find_aux_In in Hf. exact (Hi _ Hf).
-Qed.

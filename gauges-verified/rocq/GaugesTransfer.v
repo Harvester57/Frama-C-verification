@@ -857,29 +857,38 @@ Inductive gdest : Type :=
 | GDBases (bs : list base_id)
 | GDTop.
 
+Definition g_kill_list_hc (h : gauges_hc_hooks) (bs : list base_id) (s : gstate) : gstate :=
+  fold_left (fun acc b => g_kill_base_hc h b acc) bs s.
+
 Definition g_kill_list (bs : list base_id) (s : gstate) : gstate :=
-  fold_left (fun acc b => g_kill_base b acc) bs s.
+  g_kill_list_hc gauges_hc_hooks_default bs s.
 
 (** [G.assign].  Upstream's [store_gauge] asserts that a coefficient facing a
     [PreciseIteration] loop is zero; the frozen [g_store_gauge] fails instead,
     and the base is then killed. *)
-Definition g_assign_gen (strict : bool) (cfg : gconfig) (s : gstate) (d : gdest) (e : gexp)
-  : gstate :=
+Definition g_assign_gen_hc (h : gauges_hc_hooks) (strict : bool) (cfg : gconfig)
+    (s : gstate) (d : gdest) (e : gexp) : gstate :=
   match d with
   | GDVar b =>
       match g_translate_gen strict cfg s e with
       | Some g =>
-          match g_store_gauge b g s with
+          match g_store_gauge_hc h b g s with
           | Some s' => s'
-          | None => g_kill_base b s
+          | None => g_kill_base_hc h b s
           end
-      | None => g_kill_base b s
+      | None => g_kill_base_hc h b s
       end
-  | GDBases bs => g_kill_list bs s
+  | GDBases bs => g_kill_list_hc h bs s
   | GDTop => g_top s
   end.
 
+Definition g_assign_gen (strict : bool) (cfg : gconfig) (s : gstate) (d : gdest) (e : gexp)
+  : gstate :=
+  g_assign_gen_hc gauges_hc_hooks_default strict cfg s d e.
+
 Definition g_assign : gconfig -> gstate -> gdest -> gexp -> gstate := g_assign_gen true.
+Definition g_assign_hc (h : gauges_hc_hooks) : gconfig -> gstate -> gdest -> gexp -> gstate :=
+  g_assign_gen_hc h true.
 Definition g_assign_upstream : gconfig -> gstate -> gdest -> gexp -> gstate :=
   g_assign_gen false.
 
@@ -894,22 +903,25 @@ Definition gdest_post (cfg : gconfig) (d : gdest) (e : gexp)
 
 Theorem g_kill_list_wf : forall bs s, wf_gstate s -> wf_gstate (g_kill_list bs s).
 Proof.
-  unfold g_kill_list. induction bs as [| a q IH]; intros s Hwf; cbn [fold_left].
+  unfold g_kill_list, g_kill_list_hc. induction bs as [| a q IH]; intros s Hwf; cbn [fold_left].
   - exact Hwf.
   - apply IH. apply g_kill_base_wf. exact Hwf.
 Qed.
 
 Theorem g_kill_list_sound : forall bs s cs env',
+  wf_gstate s ->
   gamma_gstate s cs ->
   (forall x, ~ In x bs -> env' x = gc_env cs x) ->
   gamma_gstate (g_kill_list bs s) (mk_gcs env' (gc_lams cs)).
 Proof.
-  unfold g_kill_list. induction bs as [| a q IH]; intros s cs env' Hg Henv; cbn [fold_left].
+  unfold g_kill_list, g_kill_list_hc.
+  induction bs as [| a q IH]; intros s cs env' Hwf Hg Henv; cbn [fold_left].
   - destruct cs as [env lams]. cbn [gc_env gc_lams] in *.
     apply (gt_gamma_gstate_env_ext s env env' lams); [| exact Hg].
     intros b v _. apply Henv. intros [].
-  - pose proof (g_kill_base_sound a s cs (env' a) Hg) as Hk.
-    apply (IH (g_kill_base a s) (mk_gcs (env_set (gc_env cs) a (env' a)) (gc_lams cs)) env' Hk).
+  - pose proof (g_kill_base_sound a s cs (env' a) Hwf Hg) as Hk.
+    apply (IH (g_kill_base a s) (mk_gcs (env_set (gc_env cs) a (env' a)) (gc_lams cs)) env'
+             (g_kill_base_wf a s Hwf) Hk).
     intros x Hx. cbn [gc_env]. unfold env_set.
     destruct (Z.eqb_spec x a) as [E | E]; [subst x; reflexivity |].
     apply Henv. intros [H | H]; [congruence | contradiction].
@@ -918,9 +930,9 @@ Qed.
 Theorem g_assign_wf : forall cfg s d e,
   wf_gstate s -> gexp_wf e -> wf_gstate (g_assign cfg s d e).
 Proof.
-  intros cfg s d e Hwfs Hwfe. unfold g_assign, g_assign_gen. destruct d as [b | bs |].
+  intros cfg s d e Hwfs Hwfe. unfold g_assign, g_assign_gen, g_assign_gen_hc. destruct d as [b | bs |].
   - destruct (g_translate_gen true cfg s e) as [g |] eqn:Ht.
-    + destruct (g_store_gauge b g s) as [s' |] eqn:Hs.
+    + destruct (g_store_gauge_hc gauges_hc_hooks_default b g s) as [s' |] eqn:Hs.
       * eapply g_store_gauge_wf; [exact Hwfs | | exact Hs].
         exact (g_translate_exp_wf cfg s e g Hwfs Hwfe Ht).
       * apply g_kill_base_wf. exact Hwfs.
@@ -936,14 +948,14 @@ Theorem g_assign_var_sound : forall cfg s cs b e c,
   gamma_gstate (g_assign cfg s (GDVar b) e)
     (mk_gcs (env_set (gc_env cs) b c) (gc_lams cs)).
 Proof.
-  intros cfg s cs b e c Hcfg Hwfs Hwfe Hg Hsem. unfold g_assign, g_assign_gen.
+  intros cfg s cs b e c Hcfg Hwfs Hwfe Hg Hsem. unfold g_assign, g_assign_gen, g_assign_gen_hc.
   destruct (g_translate_gen true cfg s e) as [g |] eqn:Ht.
-  - destruct (g_store_gauge b g s) as [s' |] eqn:Hs.
+  - destruct (g_store_gauge_hc gauges_hc_hooks_default b g s) as [s' |] eqn:Hs.
     + eapply g_store_gauge_sound; [exact Hwfs | | exact Hs | exact Hg |].
       * exact (g_translate_exp_wf cfg s e g Hwfs Hwfe Ht).
       * exact (g_translate_exp_sound cfg s cs e g c Hcfg Hwfs Hwfe Hg Hsem Ht).
-    + apply g_kill_base_sound. exact Hg.
-  - apply g_kill_base_sound. exact Hg.
+    + apply g_kill_base_sound; assumption.
+  - apply g_kill_base_sound; assumption.
 Qed.
 
 (** Soundness of the assignment for the three kinds of destination. *)
@@ -958,8 +970,8 @@ Proof.
     apply (gt_gamma_gstate_env_ext _ (env_set (gc_env cs) b c)).
     + intros x v _. apply Henv.
     + apply g_assign_var_sound; assumption.
-  - unfold g_assign, g_assign_gen. apply g_kill_list_sound; assumption.
-  - unfold g_assign, g_assign_gen. apply g_top_sound. exact Hg.
+  - unfold g_assign, g_assign_gen, g_assign_gen_hc. apply g_kill_list_sound; assumption.
+  - unfold g_assign, g_assign_gen, g_assign_gen_hc. apply g_top_sound. exact Hg.
 Qed.
 
 (** Self-updates [x := x + k] and [x := x - k]: the constant is a leaf whose
@@ -1062,8 +1074,8 @@ Qed.
 (** Concrete instances: one loop with a counter in [0 .. 10], the variable
     [1] equal to [0 + 1 * lambda]. *)
 Definition gt_ex_state : gstate :=
-  mk_gs [(1, gv_of_int 0)]
-        [(7, MultipleIterations (mk_gb (Some 0) (Some 10)) [(1, mk_gb (Some 1) (Some 1))])].
+  mk_gs (Leaf 1 (gv_of_int 0))
+        [(7, MultipleIterations (mk_gb (Some 0) (Some 10)) (Leaf 1 (mk_gb (Some 1) (Some 1))))].
 
 Example g_assign_incr_example :
   g_extract_gauge
@@ -1354,7 +1366,7 @@ Proof.
   assert (Hdd : IvalSpec.gamma (IvalArith.sub (gv_itv v) (gv_itv ctb)) (sum_list ds)).
   { replace (sum_list ds) with (snd (gc_env cs b) - c0) by lia.
     apply IvalArith.sub_sound;
-      [exact Hwv | exact (Hwmv b ctb Hf) | exact (proj2 Hv) | exact (proj2 Hc0)]. }
+      [exact Hwv | exact (am_wf_val _ _ _ _ _ Hwmv Hf) | exact (proj2 Hv) | exact (proj2 Hc0)]. }
   pose proof (gb_backward_nb_sound c _ lam (sum_list ds) Hpos Hsc
                 (gb_from_itv_sound _ _ Hdd)) as Hbk.
   destruct (gb_narrow_sound _ _ lam Hbk Hnb) as [n [Hnar Hn]]. rewrite Hnar.
@@ -1429,29 +1441,42 @@ Qed.
 (** [aux_arg]: [store_gauge b (Gauge.ct v) state] when the formal is tracked
     and its value representable ([Some v]); the state is left unchanged
     otherwise. *)
-Definition g_bind_arg (b : base_id) (ov : option gval) (s : gstate) : gstate :=
+Definition g_bind_arg_hc (h : gauges_hc_hooks) (b : base_id) (ov : option gval)
+    (s : gstate) : gstate :=
   match ov with
   | Some v =>
-      match g_store_gauge b (gauge_ct v) s with
+      match g_store_gauge_hc h b (gauge_ct v) s with
       | Some s' => s'
       | None => s
       end
   | None => s
   end.
 
+Definition g_bind_arg (b : base_id) (ov : option gval) (s : gstate) : gstate :=
+  g_bind_arg_hc gauges_hc_hooks_default b ov s.
+
+Definition g_bind_args_hc (h : gauges_hc_hooks) (args : list (base_id * option gval))
+    (s : gstate) : gstate :=
+  fold_left (fun acc a => g_bind_arg_hc h (fst a) (snd a) acc) args s.
+
 Definition g_bind_args (args : list (base_id * option gval)) (s : gstate) : gstate :=
-  fold_left (fun acc a => g_bind_arg (fst a) (snd a) acc) args s.
+  g_bind_args_hc gauges_hc_hooks_default args s.
 
 (** The shipped call handling ([IntraproceduralNonReferenced]) starts the
     callee from the empty state. *)
+Definition g_start_call_hc (h : gauges_hc_hooks) (args : list (base_id * option gval)) : gstate :=
+  g_bind_args_hc h args g_empty.
+
 Definition g_start_call (args : list (base_id * option gval)) : gstate :=
-  g_bind_args args g_empty.
+  g_start_call_hc gauges_hc_hooks_default args.
 
 Lemma gt_store_coeffs_nil : forall b l, g_store_coeffs b l [] <> None.
 Proof.
-  intros b l. induction l as [| [sid ii] q IH]; cbn [g_store_coeffs hd tl].
+  intros b l. induction l as [| [sid ii] q IH];
+    unfold g_store_coeffs in *; cbn [g_store_coeffs_hc hd tl].
   - discriminate.
-  - destruct (g_store_coeffs b q []) as [q' |]; [| contradiction IH; reflexivity].
+  - destruct (g_store_coeffs_hc gauges_hc_hooks_default b q []) as [q' |];
+      [| contradiction IH; reflexivity].
     destruct ii as [n | nb coeffs]; [| discriminate].
     change (gb_equal gb_zero gb_zero) with true. discriminate.
 Qed.
@@ -1459,16 +1484,17 @@ Qed.
 (** Storing a constant gauge never fails. *)
 Theorem g_store_gauge_ct_total : forall b v s, g_store_gauge b (gauge_ct v) s <> None.
 Proof.
-  intros b v s. unfold g_store_gauge, gauge_ct. cbn [g_coeffs g_ct].
-  pose proof (gt_store_coeffs_nil b (gs_loops s)) as H.
-  destruct (g_store_coeffs b (gs_loops s) []) as [l |]; [discriminate | contradiction H; reflexivity].
+  intros b v s. unfold g_store_gauge, g_store_gauge_hc, gauge_ct. cbn [g_coeffs g_ct].
+  pose proof (gt_store_coeffs_nil b (gs_loops s)) as H. unfold g_store_coeffs in H.
+  destruct (g_store_coeffs_hc gauges_hc_hooks_default b (gs_loops s) []) as [l |];
+    [discriminate | contradiction H; reflexivity].
 Qed.
 
 Theorem g_bind_arg_wf : forall b ov s,
   wf_gstate s -> gt_oracle_wf ov -> wf_gstate (g_bind_arg b ov s).
 Proof.
-  intros b ov s Hwfs Hwo. unfold g_bind_arg. destruct ov as [v |]; [| exact Hwfs].
-  destruct (g_store_gauge b (gauge_ct v) s) as [s' |] eqn:Hs; [| exact Hwfs].
+  intros b ov s Hwfs Hwo. unfold g_bind_arg, g_bind_arg_hc. destruct ov as [v |]; [| exact Hwfs].
+  destruct (g_store_gauge_hc gauges_hc_hooks_default b (gauge_ct v) s) as [s' |] eqn:Hs; [| exact Hwfs].
   eapply g_store_gauge_wf; [exact Hwfs | apply gauge_ct_wf; exact Hwo | exact Hs].
 Qed.
 
@@ -1478,8 +1504,8 @@ Theorem g_bind_arg_sound : forall b v s cs c,
   gamma_gstate (g_bind_arg b (Some v) s)
     (mk_gcs (env_set (gc_env cs) b c) (gc_lams cs)).
 Proof.
-  intros b v s cs c Hwfs Hwv Hg Hc. unfold g_bind_arg.
-  destruct (g_store_gauge b (gauge_ct v) s) as [s' |] eqn:Hs.
+  intros b v s cs c Hwfs Hwv Hg Hc. unfold g_bind_arg, g_bind_arg_hc.
+  destruct (g_store_gauge_hc gauges_hc_hooks_default b (gauge_ct v) s) as [s' |] eqn:Hs.
   - eapply g_store_gauge_sound;
       [exact Hwfs | apply gauge_ct_wf; exact Hwv | exact Hs | exact Hg |].
     apply gauge_ct_sound. exact Hc.
@@ -1494,7 +1520,7 @@ Theorem g_bind_arg_none_sound : forall b s cs c,
   gamma_gstate (g_bind_arg b None s)
     (mk_gcs (env_set (gc_env cs) b c) (gc_lams cs)).
 Proof.
-  intros b s cs c Hnone Hg. cbn [g_bind_arg].
+  intros b s cs c Hnone Hg. cbn [g_bind_arg g_bind_arg_hc].
   destruct cs as [env lams]. cbn [gc_env gc_lams] in *.
   apply (gt_gamma_gstate_env_ext s env _ lams); [| exact Hg].
   intros x v Hx. unfold env_set.
@@ -1512,7 +1538,7 @@ Theorem g_bind_args_wf : forall args s,
   wf_gstate s -> (forall b v, In (b, Some v) args -> wf_gv v) ->
   wf_gstate (g_bind_args args s).
 Proof.
-  unfold g_bind_args. induction args as [| [b ov] q IH]; intros s Hwfs Hargs;
+  unfold g_bind_args, g_bind_args_hc. induction args as [| [b ov] q IH]; intros s Hwfs Hargs;
     cbn [fold_left fst snd].
   - exact Hwfs.
   - apply IH.
@@ -1529,7 +1555,7 @@ Theorem g_bind_args_sound : forall args s cs,
   (forall b v, In (b, Some v) args -> wf_gv v /\ gamma_gv v (gc_env cs b)) ->
   gamma_gstate (g_bind_args args s) cs.
 Proof.
-  unfold g_bind_args. induction args as [| [b ov] q IH]; intros s cs Hwfs Hg Hargs;
+  unfold g_bind_args, g_bind_args_hc. induction args as [| [b ov] q IH]; intros s cs Hwfs Hg Hargs;
     cbn [fold_left fst snd].
   - exact Hg.
   - assert (Hq : forall b' v', In (b', Some v') q ->
@@ -1555,7 +1581,7 @@ Theorem g_start_call_sound : forall args env,
   (forall b v, In (b, Some v) args -> wf_gv v /\ gamma_gv v (env b)) ->
   gamma_gstate (g_start_call args) (mk_gcs env []).
 Proof.
-  intros args env Hargs. unfold g_start_call.
+  intros args env Hargs. unfold g_start_call, g_start_call_hc.
   apply g_bind_args_sound; [apply g_empty_wf | apply g_empty_sound | exact Hargs].
 Qed.
 
@@ -1573,7 +1599,7 @@ Qed.
     the address of base [2]; the cast gives an integer, the gauge says it is
     still the address. *)
 Definition gt_ce_cast_state : gstate :=
-  mk_gs [(1, mk_gv 2 (IvalSpec.inject_singleton 0))] [].
+  mk_gs (Leaf 1 (mk_gv 2 (IvalSpec.inject_singleton 0))) [].
 Definition gt_ce_cast_exp : gexp := GECast (GTInt 8 true) None (GEVar GTPtr None 1).
 Definition gt_ce_cast_cs : gcstate := mk_gcs (fun _ => (2, 0)) [].
 
@@ -1590,16 +1616,17 @@ Proof.
   split; [unfold cfg_wf; cbn [cfg_ptr_bits gconfig_default]; lia |].
   split.
   { split; [| constructor].
-    intros b v H. unfold gt_ce_cast_state in H. cbn [gs_mv am_find] in H.
-    destruct (Z.eqb 1 b); [| discriminate H].
+    split; [apply wf_some; constructor |].
+    intros b v H. unfold gt_ce_cast_state, am_find, pt_find in H. cbn [gs_mv pt_find_aux] in H.
+    destruct (Z.eqb b 1); [| discriminate H].
     inversion H; subst. exact (IvalSpec.inject_singleton_wf 0). }
   split.
   { unfold gt_ce_cast_exp. cbn [gexp_wf gexp_oracle gexp_typ gt_oracle_wf gtyp_wf].
     repeat match goal with |- _ /\ _ => split end; try exact I. lia. }
   split.
   { split; [constructor |].
-    intros b v H. unfold gt_ce_cast_state in H. cbn [gs_mv am_find] in H.
-    destruct (Z.eqb 1 b); [| discriminate H].
+    intros b v H. unfold gt_ce_cast_state, am_find, pt_find in H. cbn [gs_mv pt_find_aux] in H.
+    destruct (Z.eqb b 1); [| discriminate H].
     inversion H; subst.
     exists 0, []. split; [split; [reflexivity |] | split; [exact I | reflexivity]].
     exact (proj2 (IvalSpec.inject_singleton_sound 0 0) eq_refl). }
@@ -1613,12 +1640,9 @@ Proof.
 Qed.
 
 (** 11.2 Pointer arithmetic on an absolute address with the unsigned overflow
-    alarm on.  [fits_in_type] skips the range check of a pointer-typed
-    operation when [Kernel.UnsignedOverflow] is set, but pointer arithmetic
-    raises no such alarm: the evaluator wraps the address (A2).  The variable
-    [1] is the null pointer; [p - 1] is [2^64 - 1], the gauge says [-1]. *)
+    alarm on. *)
 Definition gt_ce_ptr_cfg : gconfig := mk_gconfig true true 64.
-Definition gt_ce_ptr_state : gstate := mk_gs [(1, gv_of_int 0)] [].
+Definition gt_ce_ptr_state : gstate := mk_gs (Leaf 1 (gv_of_int 0)) [].
 Definition gt_ce_ptr_exp : gexp :=
   GEBin GTPtr None (GMinusPI 1) (GEVar GTPtr None 1)
     (GELeaf (GTInt 32 true) (Some (gv_of_int 1))).
@@ -1638,8 +1662,9 @@ Proof.
   split; [unfold cfg_wf; cbn [cfg_ptr_bits gt_ce_ptr_cfg]; lia |].
   split.
   { split; [| constructor].
-    intros b v H. unfold gt_ce_ptr_state in H. cbn [gs_mv am_find] in H.
-    destruct (Z.eqb 1 b); [| discriminate H].
+    split; [apply wf_some; constructor |].
+    intros b v H. unfold gt_ce_ptr_state, am_find, pt_find in H. cbn [gs_mv pt_find_aux] in H.
+    destruct (Z.eqb b 1); [| discriminate H].
     inversion H; subst. apply gt_gv_of_int_wf. }
   split.
   { unfold gt_ce_ptr_exp. cbn [gexp_wf gexp_oracle gexp_typ gt_oracle_wf gtyp_wf].
@@ -1647,8 +1672,8 @@ Proof.
       try apply gt_gv_of_int_wf. lia. }
   split.
   { split; [constructor |].
-    intros b v H. unfold gt_ce_ptr_state in H. cbn [gs_mv am_find] in H.
-    destruct (Z.eqb 1 b); [| discriminate H].
+    intros b v H. unfold gt_ce_ptr_state, am_find, pt_find in H. cbn [gs_mv pt_find_aux] in H.
+    destruct (Z.eqb b 1); [| discriminate H].
     inversion H; subst.
     exists 0, []. split; [| split; [exact I | reflexivity]].
     apply gt_gv_of_int_gamma. }
@@ -1666,14 +1691,11 @@ Proof.
 Qed.
 
 (** 11.3 [gauge_from_state] truncates the coefficient list at the first
-    [MultipleIterations] loop with no binding for the base.  On a state where
-    an inner loop has no binding and an outer loop has a non-zero coefficient,
-    the outer coefficient is lost.  Inner loop [10] (counter 0), outer loop
-    [20] (counter 3), variable [1] equal to the outer counter. *)
+    [MultipleIterations] loop with no binding for the base. *)
 Definition gt_ce_trunc_state : gstate :=
-  mk_gs [(1, gv_of_int 0)]
-        [(10, MultipleIterations (mk_gb (Some 0) (Some 5)) []);
-         (20, MultipleIterations (mk_gb (Some 0) (Some 5)) [(1, mk_gb (Some 1) (Some 1))])].
+  mk_gs (Leaf 1 (gv_of_int 0))
+        [(10, MultipleIterations (mk_gb (Some 0) (Some 5)) am_empty);
+         (20, MultipleIterations (mk_gb (Some 0) (Some 5)) (Leaf 1 (mk_gb (Some 1) (Some 1))))].
 Definition gt_ce_trunc_cs : gcstate := mk_gcs (fun _ => (base_null, 3)) [0; 3].
 Definition gt_ce_trunc_exp : gexp := GEVar (GTInt 32 true) None 1.
 
@@ -1688,16 +1710,18 @@ Theorem g_translate_exp_upstream_truncation_unsound :
 Proof.
   split.
   { split.
-    - intros b v H. unfold gt_ce_trunc_state in H. cbn [gs_mv am_find] in H.
-      destruct (Z.eqb 1 b); [| discriminate H].
+    - split; [apply wf_some; constructor |].
+      intros b v H. unfold gt_ce_trunc_state, am_find, pt_find in H. cbn [gs_mv pt_find_aux] in H.
+      destruct (Z.eqb b 1); [| discriminate H].
       inversion H; subst. apply gt_gv_of_int_wf.
     - unfold gt_ce_trunc_state. cbn [gs_loops].
       constructor; [| constructor; [| constructor]].
       + split; [split; cbn [snd wf_gb gb_lo gb_hi]; lia |].
-        intros b v H. discriminate H.
+        apply am_wf_empty.
       + split; [split; cbn [snd wf_gb gb_lo gb_hi]; lia |].
-        intros b v H. cbn [am_find] in H.
-        destruct (Z.eqb 1 b); [| discriminate H].
+        split; [apply wf_some; constructor |].
+        intros b v H. unfold am_find, pt_find in H. cbn [pt_find_aux] in H.
+        destruct (Z.eqb b 1); [| discriminate H].
         inversion H; subst. unfold wf_gb. cbn [gb_lo gb_hi]. lia. }
   split.
   { unfold gt_ce_trunc_exp. cbn [gexp_wf gexp_oracle gexp_typ gt_oracle_wf gtyp_wf].
@@ -1709,8 +1733,8 @@ Proof.
         (split; [lia |]);
         unfold gamma_gb, IvalSpec.bound_le, IvalSpec.bound_ge;
         cbn [snd nb_of gb_lo gb_hi]; lia.
-    - intros b v H. unfold gt_ce_trunc_state in H. cbn [gs_mv am_find] in H.
-      destruct (Z.eqb_spec 1 b) as [E | E]; [| discriminate H].
+    - intros b v H. unfold gt_ce_trunc_state, am_find, pt_find in H. cbn [gs_mv pt_find_aux] in H.
+      destruct (Z.eqb_spec b 1) as [E | E]; [| discriminate H].
       subst b. inversion H; subst.
       exists 0, [0; 3]. split; [apply gt_gv_of_int_gamma |].
       split; [| reflexivity].
@@ -1759,9 +1783,9 @@ Qed.
     (counter 5, coefficient zero), outer loop [7] (counter 8, coefficient
     one), variable [1] equal to 8. *)
 Definition gt_ce_dup_state : gstate :=
-  mk_gs [(1, gv_of_int 0)]
-        [(7, MultipleIterations (mk_gb (Some 0) (Some 5)) [(1, gb_zero)]);
-         (7, MultipleIterations (mk_gb (Some 0) (Some 9)) [(1, mk_gb (Some 1) (Some 1))])].
+  mk_gs (Leaf 1 (gv_of_int 0))
+        [(7, MultipleIterations (mk_gb (Some 0) (Some 5)) (Leaf 1 gb_zero));
+         (7, MultipleIterations (mk_gb (Some 0) (Some 9)) (Leaf 1 (mk_gb (Some 1) (Some 1))))].
 Definition gt_ce_dup_cs : gcstate := mk_gcs (fun _ => (base_null, 8)) [5; 8].
 
 Theorem g_backward_loop_duplicate_ids_unsound :
@@ -1774,14 +1798,16 @@ Theorem g_backward_loop_duplicate_ids_unsound :
 Proof.
   split.
   { split.
-    - intros b v H. unfold gt_ce_dup_state in H. cbn [gs_mv am_find] in H.
-      destruct (Z.eqb 1 b); [| discriminate H].
+    - split; [apply wf_some; constructor |].
+      intros b v H. unfold gt_ce_dup_state, am_find, pt_find in H. cbn [gs_mv pt_find_aux] in H.
+      destruct (Z.eqb b 1); [| discriminate H].
       inversion H; subst. apply gt_gv_of_int_wf.
     - unfold gt_ce_dup_state. cbn [gs_loops].
       constructor; [| constructor; [| constructor]];
         (split; [split; cbn [snd wf_gb gb_lo gb_hi]; lia |]);
-        intros b v H; cbn [am_find] in H;
-        (destruct (Z.eqb 1 b); [| discriminate H]);
+        (split; [apply wf_some; constructor |]);
+        intros b v H; unfold am_find, pt_find in H; cbn [pt_find_aux] in H;
+        (destruct (Z.eqb b 1); [| discriminate H]);
         inversion H; subst; unfold wf_gb, gb_zero; cbn [gb_lo gb_hi]; lia. }
   split.
   { split.
@@ -1790,8 +1816,8 @@ Proof.
         (split; [lia |]);
         unfold gamma_gb, IvalSpec.bound_le, IvalSpec.bound_ge;
         cbn [snd nb_of gb_lo gb_hi]; lia.
-    - intros b v H. unfold gt_ce_dup_state in H. cbn [gs_mv am_find] in H.
-      destruct (Z.eqb_spec 1 b) as [E | E]; [| discriminate H].
+    - intros b v H. unfold gt_ce_dup_state, am_find, pt_find in H. cbn [gs_mv pt_find_aux] in H.
+      destruct (Z.eqb_spec b 1) as [E | E]; [| discriminate H].
       subst b. inversion H; subst.
       exists 0, [0; 8]. split; [apply gt_gv_of_int_gamma |].
       split; [| reflexivity].
@@ -1967,11 +1993,12 @@ Qed.
 Lemma gt_store_coeffs_ok : forall b l cs,
   gt_coeffs_ok l cs -> g_store_coeffs b l cs <> None.
 Proof.
-  intros b. induction l as [| [sid ii] q IH]; intros cs H; cbn [g_store_coeffs];
-    [discriminate |].
+  intros b. induction l as [| [sid ii] q IH]; intros cs H;
+    unfold g_store_coeffs in *; cbn [g_store_coeffs_hc]; [discriminate |].
   cbn [gt_coeffs_ok] in H. destruct H as [H1 H2].
   pose proof (IH (tl cs) H2) as Hq.
-  destruct (g_store_coeffs b q (tl cs)) as [q' |]; [| contradiction Hq; reflexivity].
+  destruct (g_store_coeffs_hc gauges_hc_hooks_default b q (tl cs)) as [q' |];
+    [| contradiction Hq; reflexivity].
   destruct ii as [n | nb coeffs]; [| discriminate].
   rewrite H1. change (gb_equal gb_zero gb_zero) with true. discriminate.
 Qed.
@@ -1979,9 +2006,10 @@ Qed.
 Theorem g_translate_exp_store_total : forall cfg s e g b,
   g_translate_exp cfg s e = Some g -> g_store_gauge b g s <> None.
 Proof.
-  intros cfg s e g b Ht. unfold g_store_gauge.
+  intros cfg s e g b Ht. unfold g_store_gauge, g_store_gauge_hc.
   pose proof (gt_store_coeffs_ok b _ _ (gt_translate_coeffs_ok cfg s e g Ht)) as H.
-  destruct (g_store_coeffs b (gs_loops s) (g_coeffs g)) as [l |];
+  unfold g_store_coeffs in H.
+  destruct (g_store_coeffs_hc gauges_hc_hooks_default b (gs_loops s) (g_coeffs g)) as [l |];
     [discriminate | contradiction H; reflexivity].
 Qed.
 
@@ -1991,10 +2019,12 @@ Theorem g_assign_var_store : forall cfg s b e g,
   g_translate_exp cfg s e = Some g ->
   g_store_gauge b g s = Some (g_assign cfg s (GDVar b) e).
 Proof.
-  intros cfg s b e g Ht. unfold g_assign, g_assign_gen.
+  intros cfg s b e g Ht. unfold g_assign, g_assign_gen, g_assign_gen_hc.
   unfold g_translate_exp in Ht. rewrite Ht.
   pose proof (g_translate_exp_store_total cfg s e g b Ht) as H.
-  destruct (g_store_gauge b g s) as [s' |]; [reflexivity | contradiction H; reflexivity].
+  unfold g_store_gauge in *.
+  destruct (g_store_gauge_hc gauges_hc_hooks_default b g s) as [s' |];
+    [reflexivity | contradiction H; reflexivity].
 Qed.
 
 (** ------------------------------------------------------------------------- *)
@@ -2009,7 +2039,7 @@ Qed.
 Lemma gt_kill_base_ids : forall b s,
   map fst (gs_loops (g_kill_base b s)) = map fst (gs_loops s).
 Proof.
-  intros b s. unfold g_kill_base. cbn [gs_loops]. rewrite map_map.
+  intros b s. unfold g_kill_base, g_kill_base_hc. cbn [gs_loops]. rewrite map_map.
   apply map_ext. intros [sid ii]. destruct ii; reflexivity.
 Qed.
 
@@ -2022,9 +2052,11 @@ Qed.
 Lemma gt_store_coeffs_ids : forall b l cs l',
   g_store_coeffs b l cs = Some l' -> map fst l' = map fst l.
 Proof.
-  intros b. induction l as [| [sid ii] q IH]; intros cs l' H; cbn [g_store_coeffs] in H.
+  intros b. induction l as [| [sid ii] q IH]; intros cs l' H;
+    unfold g_store_coeffs in *; cbn [g_store_coeffs_hc] in H.
   - inversion H. reflexivity.
-  - destruct (g_store_coeffs b q (tl cs)) as [q' |] eqn:E; [| discriminate H].
+  - destruct (g_store_coeffs_hc gauges_hc_hooks_default b q (tl cs)) as [q' |] eqn:E;
+      [| discriminate H].
     pose proof (IH _ _ E) as Hq.
     destruct ii as [n | nb coeffs].
     + destruct (gb_equal (hd gb_zero cs) gb_zero); [| discriminate H].
@@ -2035,16 +2067,16 @@ Qed.
 Theorem g_store_gauge_loop_ids : forall b g s s',
   g_store_gauge b g s = Some s' -> map fst (gs_loops s') = map fst (gs_loops s).
 Proof.
-  intros b g s s'. unfold g_store_gauge.
-  destruct (g_store_coeffs b (gs_loops s) (g_coeffs g)) as [l |] eqn:E; intro H;
-    [| discriminate H].
+  intros b g s s'. unfold g_store_gauge, g_store_gauge_hc.
+  destruct (g_store_coeffs_hc gauges_hc_hooks_default b (gs_loops s) (g_coeffs g)) as [l |] eqn:E;
+    intro H; [| discriminate H].
   inversion H; subst. cbn [gs_loops]. exact (gt_store_coeffs_ids b _ _ _ E).
 Qed.
 
 Theorem g_kill_list_loop_ids : forall bs s,
   map fst (gs_loops (g_kill_list bs s)) = map fst (gs_loops s).
 Proof.
-  unfold g_kill_list. induction bs as [| a q IH]; intros s; cbn [fold_left].
+  unfold g_kill_list, g_kill_list_hc. induction bs as [| a q IH]; intros s; cbn [fold_left].
   - reflexivity.
   - rewrite IH. apply gt_kill_base_ids.
 Qed.
@@ -2052,9 +2084,10 @@ Qed.
 Theorem g_assign_gen_loop_ids : forall strict cfg s d e,
   map fst (gs_loops (g_assign_gen strict cfg s d e)) = map fst (gs_loops s).
 Proof.
-  intros strict cfg s d e. unfold g_assign_gen. destruct d as [b | bs |].
+  intros strict cfg s d e. unfold g_assign_gen, g_assign_gen_hc. destruct d as [b | bs |].
   - destruct (g_translate_gen strict cfg s e) as [g |]; [| apply gt_kill_base_ids].
-    destruct (g_store_gauge b g s) as [s' |] eqn:E; [| apply gt_kill_base_ids].
+    destruct (g_store_gauge_hc gauges_hc_hooks_default b g s) as [s' |] eqn:E;
+      [| apply gt_kill_base_ids].
     exact (g_store_gauge_loop_ids b g s s' E).
   - apply g_kill_list_loop_ids.
   - apply gt_top_ids.
@@ -2069,22 +2102,82 @@ Qed.
 Theorem g_bind_arg_loop_ids : forall b ov s,
   map fst (gs_loops (g_bind_arg b ov s)) = map fst (gs_loops s).
 Proof.
-  intros b ov s. unfold g_bind_arg. destruct ov as [v |]; [| reflexivity].
-  destruct (g_store_gauge b (gauge_ct v) s) as [s' |] eqn:E; [| reflexivity].
+  intros b ov s. unfold g_bind_arg, g_bind_arg_hc. destruct ov as [v |]; [| reflexivity].
+  destruct (g_store_gauge_hc gauges_hc_hooks_default b (gauge_ct v) s) as [s' |] eqn:E; [| reflexivity].
   exact (g_store_gauge_loop_ids b _ s s' E).
 Qed.
 
 Theorem g_bind_args_loop_ids : forall args s,
   map fst (gs_loops (g_bind_args args s)) = map fst (gs_loops s).
 Proof.
-  unfold g_bind_args. induction args as [| [b ov] q IH]; intros s; cbn [fold_left fst snd].
+  unfold g_bind_args, g_bind_args_hc. induction args as [| [b ov] q IH]; intros s;
+    cbn [fold_left fst snd].
   - reflexivity.
   - rewrite IH. apply g_bind_arg_loop_ids.
 Qed.
 
 Theorem g_start_call_loops : forall args, gs_loops (g_start_call args) = [].
 Proof.
-  intros args. unfold g_start_call.
+  intros args. unfold g_start_call, g_start_call_hc.
   pose proof (g_bind_args_loop_ids args g_empty) as H.
   cbn [g_empty gs_loops map] in H. apply map_eq_nil in H. exact H.
+Qed.
+
+(** ------------------------------------------------------------------------- *)
+(** 14. Parametric hash-consing observational equivalence for transfers       *)
+(** ------------------------------------------------------------------------- *)
+
+Theorem g_kill_list_hc_eq : forall h bs s,
+  wf_gauges_hc_hooks h -> wf_gstate s -> g_kill_list_hc h bs s = g_kill_list bs s.
+Proof.
+  intros h bs. induction bs as [| b q IH]; intros s Hh Hwf;
+    unfold g_kill_list in *; cbn [g_kill_list_hc fold_left]; [reflexivity |].
+  rewrite (g_kill_base_hc_eq h b s Hh Hwf).
+  apply IH; [exact Hh | apply g_kill_base_wf; exact Hwf].
+Qed.
+
+Theorem g_assign_hc_eq : forall h cfg s d e,
+  wf_gauges_hc_hooks h -> wf_gstate s -> g_assign_hc h cfg s d e = g_assign cfg s d e.
+Proof.
+  intros h cfg s d e Hh Hwf.
+  unfold g_assign_hc, g_assign, g_assign_gen, g_assign_gen_hc.
+  destruct d as [b | bs |].
+  - destruct (g_translate_gen true cfg s e) as [g|].
+    + rewrite (g_store_gauge_hc_eq h b g s Hh Hwf).
+      unfold g_store_gauge.
+      destruct (g_store_gauge_hc gauges_hc_hooks_default b g s);
+        [reflexivity | apply g_kill_base_hc_eq; assumption].
+    + apply g_kill_base_hc_eq; assumption.
+  - apply g_kill_list_hc_eq; assumption.
+  - reflexivity.
+Qed.
+
+Lemma g_bind_arg_hc_eq : forall h b ov s,
+  wf_gauges_hc_hooks h -> wf_gstate s -> g_bind_arg_hc h b ov s = g_bind_arg b ov s.
+Proof.
+  intros h b [v|] s Hh Hwf; unfold g_bind_arg, g_bind_arg_hc; [| reflexivity].
+  rewrite (g_store_gauge_hc_eq h b (gauge_ct v) s Hh Hwf). reflexivity.
+Qed.
+
+Lemma g_bind_args_hc_eq : forall h args s,
+  wf_gauges_hc_hooks h -> wf_gstate s ->
+  (forall b v, In (b, Some v) args -> wf_gv v) ->
+  g_bind_args_hc h args s = g_bind_args args s.
+Proof.
+  intros h args. induction args as [| [b ov] q IH]; intros s Hh Hwf Hargs;
+    unfold g_bind_args in *; cbn [g_bind_args_hc fold_left fst snd]; [reflexivity |].
+  rewrite (g_bind_arg_hc_eq h b ov s Hh Hwf).
+  apply IH; [exact Hh | |].
+  - apply g_bind_arg_wf; [exact Hwf |].
+    destruct ov as [v|]; [apply (Hargs b v); left; reflexivity | exact I].
+  - intros b' v' Hin. apply (Hargs b' v'). right. exact Hin.
+Qed.
+
+Theorem g_start_call_hc_eq : forall h args,
+  wf_gauges_hc_hooks h ->
+  (forall b v, In (b, Some v) args -> wf_gv v) ->
+  g_start_call_hc h args = g_start_call args.
+Proof.
+  intros h args Hh Hargs. unfold g_start_call, g_start_call_hc.
+  apply g_bind_args_hc_eq; [exact Hh | apply g_empty_wf | exact Hargs].
 Qed.

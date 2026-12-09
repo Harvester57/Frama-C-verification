@@ -26,141 +26,40 @@ Import ListNotations.
 Open Scope Z_scope.
 
 (** ========================================================================= *)
-(** Section 1: Verified first-binding-wins canonicalization                   *)
+(** Section 1: Canonical Patricia representation (identity on [wf_ptree])     *)
 (** ========================================================================= *)
 
-Fixpoint canon_amap_insert {A : Type} (k : base_id) (v : A)
-  (l : list (base_id * A)) : list (base_id * A) :=
-  match l with
-  | [] => [(k, v)]
-  | (k', v') :: tl =>
-      if Z.ltb k k' then (k, v) :: (k', v') :: tl
-      else if Z.eqb k k' then (k, v) :: tl
-      else (k', v') :: canon_amap_insert k v tl
-  end.
+(** Under [HptmapVerified], every well-formed Patricia map ([wf_ptree]) is
+    already structurally canonical ([HptTree.wf_ptree_canonical]), so
+    canonicalization is the O(1) identity. *)
+Definition canon_amap {A : Type} (m : amap A) : amap A := m.
 
-(** Fold right so earlier bindings in [l] overwrite later duplicates,
-    preserving [am_find] first-binding-wins semantics while sorting keys in
-    strictly increasing order and retaining explicit [gb_zero] entries. *)
-Fixpoint canon_amap {A : Type} (l : list (base_id * A)) : list (base_id * A) :=
-  match l with
-  | [] => []
-  | (k, v) :: tl => canon_amap_insert k v (canon_amap tl)
-  end.
+Definition canon_iter_info (ii : iter_info) : iter_info := ii.
 
-Definition canon_iter_info (ii : iter_info) : iter_info :=
-  match ii with
-  | PreciseIteration n => PreciseIteration n
-  | MultipleIterations nb cs => MultipleIterations nb (canon_amap cs)
-  end.
+Definition canon_gstate (s : gstate) : gstate := s.
 
-Definition canon_gstate (s : gstate) : gstate :=
-  mk_gs (canon_amap (gs_mv s))
-        (map (fun p => (fst p, canon_iter_info (snd p))) (gs_loops s)).
-
-Lemma canon_amap_insert_find : forall A k v l q,
-  am_find q (canon_amap_insert (A := A) k v l) =
-  if Z.eqb k q then Some v else am_find q l.
+Theorem canon_amap_find : forall A (m : amap A) q,
+  am_find q (canon_amap m) = am_find q m.
 Proof.
-  intros A k v l. induction l as [| [k' v'] tl IH]; intros q; simpl.
-  - destruct (Z.eqb k q); reflexivity.
-  - destruct (Z.ltb_spec k k') as [Hlt | Hge].
-    + simpl. destruct (Z.eqb k q); reflexivity.
-    + destruct (Z.eqb_spec k k') as [Heq | Hne].
-      * subst k'. simpl. destruct (Z.eqb k q); reflexivity.
-      * simpl. destruct (Z.eqb_spec k' q) as [Heq' | Hne'].
-        -- subst q. destruct (Z.eqb_spec k k'); [lia | reflexivity].
-        -- apply IH.
-Qed.
-
-Theorem canon_amap_find : forall A (l : list (base_id * A)) q,
-  am_find q (canon_amap l) = am_find q l.
-Proof.
-  intros A l. induction l as [| [k v] tl IH]; intros q; simpl; [reflexivity |].
-  rewrite canon_amap_insert_find.
-  destruct (Z.eqb k q); [reflexivity | apply IH].
-Qed.
-
-Lemma canon_amap_insert_in : forall A k v l x,
-  In x (canon_amap_insert (A := A) k v l) -> x = (k, v) \/ In x l.
-Proof.
-  intros A k v l. induction l as [| [k' v'] tl IH]; intros x Hin; simpl in Hin.
-  - destruct Hin as [<- | []]; left; reflexivity.
-  - destruct (Z.ltb k k').
-    + destruct Hin as [<- | Hin]; [left; reflexivity | right; exact Hin].
-    + destruct (Z.eqb k k').
-      * destruct Hin as [<- | Hin]; [left; reflexivity | right; right; exact Hin].
-      * destruct Hin as [<- | Hin]; [right; left; reflexivity |].
-        destruct (IH x Hin) as [-> | Hin']; [left; reflexivity | right; right; exact Hin'].
-Qed.
-
-Lemma canon_amap_in : forall A (l : list (base_id * A)) x,
-  In x (canon_amap l) -> In x l.
-Proof.
-  intros A l. induction l as [| [k v] tl IH]; intros x Hin; simpl in Hin; [contradiction |].
-  destruct (canon_amap_insert_in A k v (canon_amap tl) x Hin) as [-> | Hin'].
-  - left; reflexivity.
-  - right; apply IH; exact Hin'.
+  intros A m q. reflexivity.
 Qed.
 
 Lemma canon_gstate_loops_ids : forall s,
   map fst (gs_loops (canon_gstate s)) = map fst (gs_loops s).
 Proof.
-  intro s. unfold canon_gstate; simpl.
-  rewrite map_map. apply map_ext. intros [k ii]; reflexivity.
-Qed.
-
-Lemma canon_amap_wf : forall A (P : A -> Prop) (l : list (base_id * A)),
-  am_wf P l -> am_wf P (canon_amap l).
-Proof.
-  intros A P l Hwf k v Hf. rewrite canon_amap_find in Hf. exact (Hwf k v Hf).
+  intro s. reflexivity.
 Qed.
 
 Theorem canon_gstate_wf : forall s,
   wf_gstate s -> wf_gstate (canon_gstate s).
 Proof.
-  intros s [Hmv Hloops].
-  unfold wf_gstate, canon_gstate; simpl. split.
-  - apply canon_amap_wf; exact Hmv.
-  - rewrite Forall_forall in *. intros [lid ii] Hin.
-    apply in_map_iff in Hin. destruct Hin as [[lid0 ii0] [Heq Hin0]].
-    inversion Heq; subst lid ii.
-    specialize (Hloops (lid0, ii0) Hin0). simpl in *.
-    destruct ii0 as [n | nb cs]; [exact Hloops |].
-    destruct Hloops as [Hnb Hcs]. split; [exact Hnb | apply canon_amap_wf; exact Hcs].
-Qed.
-
-Lemma canon_iter_info_coeffs_of : forall loops b,
-  coeffs_of b (map (fun p => (fst p, canon_iter_info (snd p))) loops) =
-  coeffs_of b loops.
-Proof.
-  induction loops as [| [lid [n | nb cs]] tl IH]; intro b; simpl.
-  - reflexivity.
-  - rewrite IH; reflexivity.
-  - rewrite canon_amap_find, IH; reflexivity.
-Qed.
-
-Lemma canon_loops_gamma : forall loops lams,
-  gamma_loops (map (fun p => (fst p, canon_iter_info (snd p))) loops) lams <->
-  gamma_loops loops lams.
-Proof.
-  induction loops as [| [lid [n | nb cs]] tl IH]; intros lams;
-    destruct lams as [| lam lams']; simpl; unfold gamma_loops in *;
-    split; intro H; inversion H; subst;
-    try constructor; try assumption;
-    try (apply IH; assumption).
+  intros s Hwf. exact Hwf.
 Qed.
 
 Theorem canon_gstate_sound : forall s cs,
   gamma_gstate (canon_gstate s) cs <-> gamma_gstate s cs.
 Proof.
-  intros s cs. unfold gamma_gstate, canon_gstate; simpl.
-  rewrite canon_loops_gamma.
-  split; intros [Hloops Hgauges]; split; try exact Hloops; intros b v Hf.
-  - rewrite <- canon_iter_info_coeffs_of.
-    apply Hgauges. rewrite canon_amap_find; exact Hf.
-  - rewrite canon_iter_info_coeffs_of.
-    apply Hgauges. rewrite canon_amap_find in Hf; exact Hf.
+  intros s cs. reflexivity.
 Qed.
 
 (** ========================================================================= *)
@@ -194,24 +93,34 @@ Definition gauges_wrap_opt (ogs : option gstate) : gstate_ext :=
   | None => GSTop
   end.
 
-Definition gauges_is_included_checked (s1 s2 : gstate_ext) : bool :=
+Definition gauges_is_included_checked_hc (h : gauges_hc_hooks) (s1 s2 : gstate_ext) : bool :=
   match s1, s2 with
   | _, GSTop => true
   | GSTop, GSVal _ => false
-  | GSVal g1, GSVal g2 => g_is_included g1 g2
+  | GSVal g1, GSVal g2 => g_is_included_hc h g1 g2
+  end.
+
+Definition gauges_is_included_checked (s1 s2 : gstate_ext) : bool :=
+  gauges_is_included_checked_hc gauges_hc_hooks_default s1 s2.
+
+Definition gauges_join_checked_hc (h : gauges_hc_hooks) (s1 s2 : gstate_ext) : gstate_ext :=
+  match s1, s2 with
+  | GSTop, _ | _, GSTop => GSTop
+  | GSVal g1, GSVal g2 => gauges_wrap_opt (g_join_hc h g1 g2)
   end.
 
 Definition gauges_join_checked (s1 s2 : gstate_ext) : gstate_ext :=
+  gauges_join_checked_hc gauges_hc_hooks_default s1 s2.
+
+Definition gauges_widen_checked_hc (h : gauges_hc_hooks) (stmt : loop_id)
+    (s1 s2 : gstate_ext) : gstate_ext :=
   match s1, s2 with
   | GSTop, _ | _, GSTop => GSTop
-  | GSVal g1, GSVal g2 => gauges_wrap_opt (g_join g1 g2)
+  | GSVal g1, GSVal g2 => gauges_wrap_opt (g_widen_hc h stmt g1 g2)
   end.
 
 Definition gauges_widen_checked (stmt : loop_id) (s1 s2 : gstate_ext) : gstate_ext :=
-  match s1, s2 with
-  | GSTop, _ | _, GSTop => GSTop
-  | GSVal g1, GSVal g2 => gauges_wrap_opt (g_widen stmt g1 g2)
-  end.
+  gauges_widen_checked_hc gauges_hc_hooks_default stmt s1 s2.
 
 Definition gauges_narrow_checked (s1 s2 : gstate_ext) : gstate_ext :=
   match s1, s2 with
@@ -234,28 +143,51 @@ Definition gauges_enter_loop_checked (lid : loop_id) (s : gstate_ext)
         (gauges_wrap (g_enter_loop lid gs), false)
   end.
 
-Definition gauges_inc_checked (s : gstate_ext) : gstate_ext :=
+Definition gauges_inc_checked_hc (h : gauges_hc_hooks) (s : gstate_ext) : gstate_ext :=
   match s with
   | GSTop => GSTop
-  | GSVal gs => gauges_wrap_opt (g_inc gs)
+  | GSVal gs => gauges_wrap_opt (g_inc_hc h gs)
+  end.
+
+Definition gauges_inc_checked (s : gstate_ext) : gstate_ext :=
+  gauges_inc_checked_hc gauges_hc_hooks_default s.
+
+Definition gauges_leave_loop_checked_hc (h : gauges_hc_hooks) (lid : loop_id)
+    (s : gstate_ext) : gstate_ext :=
+  match s with
+  | GSTop => GSTop
+  | GSVal gs => gauges_wrap_opt (g_leave_loop_hc h lid gs)
   end.
 
 Definition gauges_leave_loop_checked (lid : loop_id) (s : gstate_ext) : gstate_ext :=
-  match s with
-  | GSTop => GSTop
-  | GSVal gs => gauges_wrap_opt (g_leave_loop lid gs)
-  end.
+  gauges_leave_loop_checked_hc gauges_hc_hooks_default lid s.
 
-Definition gauges_kill_bases_checked (bs : list base_id) (s : gstate_ext) : gstate_ext :=
+Definition gauges_kill_bases_checked_hc (h : gauges_hc_hooks) (bs : list base_id)
+    (s : gstate_ext) : gstate_ext :=
   match s with
   | GSTop => GSTop
   | GSVal gs =>
       let non_null := filter (fun b => negb (Z.eqb b base_null)) bs in
       match non_null with
       | [] => GSVal gs
-      | _ :: _ => gauges_wrap (g_kill_list non_null gs)
+      | _ :: _ => gauges_wrap (g_kill_list_hc h non_null gs)
       end
   end.
+
+Definition gauges_kill_bases_checked (bs : list base_id) (s : gstate_ext) : gstate_ext :=
+  gauges_kill_bases_checked_hc gauges_hc_hooks_default bs s.
+
+Definition gauges_kill_pset_checked_hc (h : gauges_hc_hooks) (ks : pset)
+    (s : gstate_ext) : gstate_ext :=
+  match s with
+  | GSTop => GSTop
+  | GSVal gs =>
+      if ps_is_empty ks then GSVal gs
+      else gauges_wrap (g_kill_pset_hc h ks gs)
+  end.
+
+Definition gauges_kill_pset_checked (ks : pset) (s : gstate_ext) : gstate_ext :=
+  gauges_kill_pset_checked_hc gauges_hc_hooks_default ks s.
 
 Definition gauges_top_preserve_loops (s : gstate_ext) : gstate_ext :=
   match s with
@@ -280,8 +212,12 @@ Definition gauges_assume_checked (s : gstate_ext) (b : base_id) (v : gval)
       end
   end.
 
+Definition gauges_start_call_checked_hc (h : gauges_hc_hooks)
+    (args : list (base_id * option gval)) : gstate_ext :=
+  gauges_wrap (g_start_call_hc h args).
+
 Definition gauges_start_call_checked (args : list (base_id * option gval)) : gstate_ext :=
-  gauges_wrap (g_start_call args).
+  gauges_start_call_checked_hc gauges_hc_hooks_default args.
 
 (** Reject weak ([Base.Variable _]) bases inside Rocq. *)
 Definition gauges_gv_make_checked (is_weak : bool) (b : base_id) (i : IvalSpec.itv)
@@ -334,12 +270,16 @@ Definition gauges_translate_cexp (cfg : gconfig) (s : gstate) (ce : gauge_cexp)
   : option gauge :=
   g_translate_exp cfg s (lower_gauge_cexp ce).
 
-Definition gauges_assign_cexp (cfg : gconfig) (s : gstate_ext) (d : gdest)
-  (ce : gauge_cexp) : gstate_ext :=
+Definition gauges_assign_cexp_hc (h : gauges_hc_hooks) (cfg : gconfig) (s : gstate_ext)
+    (d : gdest) (ce : gauge_cexp) : gstate_ext :=
   match s with
   | GSTop => GSTop
-  | GSVal gs => gauges_wrap (g_assign cfg gs d (lower_gauge_cexp ce))
+  | GSVal gs => gauges_wrap (g_assign_hc h cfg gs d (lower_gauge_cexp ce))
   end.
+
+Definition gauges_assign_cexp (cfg : gconfig) (s : gstate_ext) (d : gdest)
+  (ce : gauge_cexp) : gstate_ext :=
+  gauges_assign_cexp_hc gauges_hc_hooks_default cfg s d ce.
 
 Fixpoint gauge_cexp_wf (ce : gauge_cexp) : Prop :=
   match ce with
@@ -374,7 +314,7 @@ Qed.
 Lemma g_kill_base_loops_ids : forall b s,
   map fst (gs_loops (g_kill_base b s)) = map fst (gs_loops s).
 Proof.
-  intros b s. unfold g_kill_base; simpl.
+  intros b s. unfold g_kill_base, g_kill_base_hc; simpl.
   induction (gs_loops s) as [| [lid [n | nb cs]] tl IH]; simpl; try reflexivity;
     rewrite IH; reflexivity.
 Qed.
@@ -382,7 +322,11 @@ Qed.
 Lemma g_kill_list_loops_ids : forall bs s,
   map fst (gs_loops (g_kill_list bs s)) = map fst (gs_loops s).
 Proof.
-  induction bs as [| b tl IH]; intros s; simpl; [reflexivity |].
+  induction bs as [| b tl IH]; intros s;
+    unfold g_kill_list in *; cbn [g_kill_list_hc fold_left]; [reflexivity |].
+  change (fold_left (fun acc b0 => g_kill_base_hc gauges_hc_hooks_default b0 acc) tl
+            (g_kill_base_hc gauges_hc_hooks_default b s))
+    with (g_kill_list_hc gauges_hc_hooks_default tl (g_kill_base b s)).
   rewrite IH, g_kill_base_loops_ids. reflexivity.
 Qed.
 
@@ -390,9 +334,10 @@ Lemma g_store_coeffs_loops_ids : forall b loops cs loops',
   g_store_coeffs b loops cs = Some loops' ->
   map fst loops' = map fst loops.
 Proof.
-  intros b loops. induction loops as [| [lid ii] q IH]; intros cs loops' Esc; simpl in Esc.
+  intros b loops. induction loops as [| [lid ii] q IH]; intros cs loops' Esc;
+    unfold g_store_coeffs in Esc; cbn [g_store_coeffs_hc] in Esc.
   - inversion Esc; reflexivity.
-  - destruct (g_store_coeffs b q (tl cs)) as [q' |] eqn:Eq; [| discriminate].
+  - destruct (g_store_coeffs_hc gauges_hc_hooks_default b q (tl cs)) as [q' |] eqn:Eq; [| discriminate].
     destruct ii as [n | nb m].
     + destruct (gb_equal (hd gb_zero cs) gb_zero); [| discriminate].
       inversion Esc; subst; simpl; f_equal; exact (IH (tl cs) q' Eq).
@@ -403,8 +348,9 @@ Lemma g_store_gauge_loops_ids : forall b g s s',
   g_store_gauge b g s = Some s' ->
   map fst (gs_loops s') = map fst (gs_loops s).
 Proof.
-  intros b g s s' Hst. unfold g_store_gauge in Hst.
-  destruct (g_store_coeffs b (gs_loops s) (g_coeffs g)) as [loops' |] eqn:Esc; [| discriminate].
+  intros b g s s' Hst. unfold g_store_gauge, g_store_gauge_hc in Hst.
+  destruct (g_store_coeffs_hc gauges_hc_hooks_default b (gs_loops s) (g_coeffs g))
+    as [loops' |] eqn:Esc; [| discriminate].
   inversion Hst; subst; simpl.
   eapply g_store_coeffs_loops_ids; exact Esc.
 Qed.
@@ -412,10 +358,10 @@ Qed.
 Lemma g_assign_loops_ids : forall cfg s d e,
   map fst (gs_loops (g_assign cfg s d e)) = map fst (gs_loops s).
 Proof.
-  intros cfg s d e. unfold g_assign, g_assign_gen.
+  intros cfg s d e. unfold g_assign, g_assign_gen, g_assign_gen_hc.
   destruct d as [b | bs |]; simpl.
   - destruct (g_translate_gen true cfg s e) as [g |].
-    + destruct (g_store_gauge b g s) as [s' |] eqn:Est.
+    + destruct (g_store_gauge_hc gauges_hc_hooks_default b g s) as [s' |] eqn:Est.
       * eapply g_store_gauge_loops_ids; exact Est.
       * apply g_kill_base_loops_ids.
     + apply g_kill_base_loops_ids.
@@ -496,8 +442,8 @@ Theorem gauges_leave_loop_checked_wf : forall lid s,
 Proof.
   intros lid [| gs] Hwf; [exact I |].
   destruct Hwf as [Hwfg Hnd].
-  unfold gauges_leave_loop_checked, gauges_wrap_opt.
-  destruct (g_leave_loop lid gs) as [gs' |] eqn:Elv; [| exact I].
+  unfold gauges_leave_loop_checked, gauges_leave_loop_checked_hc, gauges_wrap_opt.
+  destruct (g_leave_loop_hc gauges_hc_hooks_default lid gs) as [gs' |] eqn:Elv; [| exact I].
   apply gauges_wrap_wf.
   - eapply g_leave_loop_wf; eassumption.
   - eapply g_leave_loop_nodup; eassumption.
@@ -510,8 +456,8 @@ Theorem gauges_leave_loop_checked_sound : forall lid s env lam lams,
 Proof.
   intros lid [| gs] env lam lams Hwf Hg; [exact I |].
   destruct Hwf as [Hwfg _].
-  unfold gauges_leave_loop_checked, gauges_wrap_opt.
-  destruct (g_leave_loop lid gs) as [gs' |] eqn:Elv; [| exact I].
+  unfold gauges_leave_loop_checked, gauges_leave_loop_checked_hc, gauges_wrap_opt.
+  destruct (g_leave_loop_hc gauges_hc_hooks_default lid gs) as [gs' |] eqn:Elv; [| exact I].
   apply gauges_wrap_sound. eapply g_leave_loop_sound; eassumption.
 Qed.
 
@@ -521,8 +467,8 @@ Theorem gauges_inc_checked_wf : forall s,
 Proof.
   intros [| gs] Hwf; [exact I |].
   destruct Hwf as [Hwfg Hnd].
-  unfold gauges_inc_checked, gauges_wrap_opt.
-  destruct (g_inc gs) as [gs' |] eqn:Einc; [| exact I].
+  unfold gauges_inc_checked, gauges_inc_checked_hc, gauges_wrap_opt.
+  destruct (g_inc_hc gauges_hc_hooks_default gs) as [gs' |] eqn:Einc; [| exact I].
   apply gauges_wrap_wf.
   - eapply g_inc_wf; eassumption.
   - eapply g_inc_nodup; eassumption.
@@ -535,8 +481,8 @@ Theorem gauges_inc_checked_sound : forall s env lam lams,
 Proof.
   intros [| gs] env lam lams Hwf Hg; [exact I |].
   destruct Hwf as [Hwfg _].
-  unfold gauges_inc_checked, gauges_wrap_opt.
-  destruct (g_inc gs) as [gs' |] eqn:Einc; [| exact I].
+  unfold gauges_inc_checked, gauges_inc_checked_hc, gauges_wrap_opt.
+  destruct (g_inc_hc gauges_hc_hooks_default gs) as [gs' |] eqn:Einc; [| exact I].
   apply gauges_wrap_sound. eapply g_inc_sound; eassumption.
 Qed.
 
@@ -547,8 +493,8 @@ Theorem gauges_join_checked_sound : forall s1 s2 cs,
 Proof.
   intros [| g1] [| g2] cs H1 H2 Hg; try exact I.
   destruct H1 as [Hw1 _]; destruct H2 as [Hw2 _].
-  unfold gauges_join_checked, gauges_wrap_opt.
-  destruct (g_join g1 g2) as [gj |] eqn:Ej; [| exact I].
+  unfold gauges_join_checked, gauges_join_checked_hc, gauges_wrap_opt.
+  destruct (g_join_hc gauges_hc_hooks_default g1 g2) as [gj |] eqn:Ej; [| exact I].
   apply gauges_wrap_sound.
   destruct Hg as [Hg1 | Hg2].
   - exact (g_join_sound_l g1 g2 gj cs Hw1 Hw2 Ej Hg1).
@@ -562,8 +508,8 @@ Theorem gauges_widen_checked_sound : forall stmt s1 s2 cs,
 Proof.
   intros stmt [| g1] [| g2] cs H1 H2 Hg; try exact I.
   destruct H1 as [Hw1 _]; destruct H2 as [Hw2 _].
-  unfold gauges_widen_checked, gauges_wrap_opt.
-  destruct (g_widen stmt g1 g2) as [gw |] eqn:Ew; [| exact I].
+  unfold gauges_widen_checked, gauges_widen_checked_hc, gauges_wrap_opt.
+  destruct (g_widen_hc gauges_hc_hooks_default stmt g1 g2) as [gw |] eqn:Ew; [| exact I].
   apply gauges_wrap_sound.
   destruct Hg as [Hg1 | Hg2].
   - exact (g_widen_sound_l stmt g1 g2 gw cs Hw1 Hw2 Ew Hg1).
@@ -605,7 +551,7 @@ Proof.
   intros cfg [| gs] cs d ce env' Hcfg Hwfs Hwfe Hg Hpost; [split; exact I |].
   destruct Hwfs as [Hwfg Hnd].
   pose proof (lower_gauge_cexp_wf ce Hwfe) as Hwfl.
-  unfold gauges_assign_cexp.
+  unfold gauges_assign_cexp, gauges_assign_cexp_hc.
   split.
   - apply gauges_wrap_wf.
     + exact (g_assign_wf cfg gs d _ Hwfg Hwfl).
@@ -634,4 +580,119 @@ Proof.
       * inversion Has; subst; exact Hnd.
       * inversion Has; subst. rewrite (g_backward_loop_loops_ids _ _ _ _ Ebw). exact Hnd.
     + apply gauges_wrap_sound; exact Hg'.
+Qed.
+
+(** ========================================================================= *)
+(** Section 5: Parametric hash-consing soundness for checked operations       *)
+(** ========================================================================= *)
+
+Lemma g_kill_pset_loops_ids : forall ks s,
+  map fst (gs_loops (g_kill_pset ks s)) = map fst (gs_loops s).
+Proof.
+  intros ks s. unfold g_kill_pset, g_kill_pset_hc; simpl.
+  induction (gs_loops s) as [| [lid [n | nb cs]] tl IH]; simpl; try reflexivity;
+    rewrite IH; reflexivity.
+Qed.
+
+Theorem gauges_is_included_checked_hc_eq : forall h s1 s2,
+  wf_gauges_hc_hooks h -> wf_gstate_ext s1 -> wf_gstate_ext s2 ->
+  gauges_is_included_checked_hc h s1 s2 = gauges_is_included_checked s1 s2.
+Proof.
+  intros h [| g1] [| g2] Hh H1 H2; unfold gauges_is_included_checked, gauges_is_included_checked_hc;
+    try reflexivity.
+  destruct H1 as [Hw1 _]; destruct H2 as [Hw2 _].
+  apply g_is_included_hc_eq; assumption.
+Qed.
+
+Theorem gauges_join_checked_hc_eq : forall h s1 s2,
+  wf_gauges_hc_hooks h -> wf_gstate_ext s1 -> wf_gstate_ext s2 ->
+  gauges_join_checked_hc h s1 s2 = gauges_join_checked s1 s2.
+Proof.
+  intros h [| g1] [| g2] Hh H1 H2; unfold gauges_join_checked, gauges_join_checked_hc;
+    try reflexivity.
+  destruct H1 as [Hw1 _]; destruct H2 as [Hw2 _].
+  rewrite (g_join_hc_eq h g1 g2 Hh Hw1 Hw2). reflexivity.
+Qed.
+
+Theorem gauges_widen_checked_hc_eq : forall h stmt s1 s2,
+  wf_gauges_hc_hooks h -> wf_gstate_ext s1 -> wf_gstate_ext s2 ->
+  gauges_widen_checked_hc h stmt s1 s2 = gauges_widen_checked stmt s1 s2.
+Proof.
+  intros h stmt [| g1] [| g2] Hh H1 H2; unfold gauges_widen_checked, gauges_widen_checked_hc;
+    try reflexivity.
+  destruct H1 as [Hw1 _]; destruct H2 as [Hw2 _].
+  rewrite (g_widen_hc_eq h stmt g1 g2 Hh Hw1 Hw2). reflexivity.
+Qed.
+
+Theorem gauges_inc_checked_hc_eq : forall h s,
+  wf_gauges_hc_hooks h -> wf_gstate_ext s ->
+  gauges_inc_checked_hc h s = gauges_inc_checked s.
+Proof.
+  intros h [| gs] Hh Hwf; unfold gauges_inc_checked, gauges_inc_checked_hc; [reflexivity |].
+  destruct Hwf as [Hwfg _]. rewrite (g_inc_hc_eq h gs Hh Hwfg). reflexivity.
+Qed.
+
+Theorem gauges_leave_loop_checked_hc_eq : forall h lid s,
+  wf_gauges_hc_hooks h -> wf_gstate_ext s ->
+  gauges_leave_loop_checked_hc h lid s = gauges_leave_loop_checked lid s.
+Proof.
+  intros h lid [| gs] Hh Hwf;
+    unfold gauges_leave_loop_checked, gauges_leave_loop_checked_hc; [reflexivity |].
+  destruct Hwf as [Hwfg _]. rewrite (g_leave_loop_hc_eq h lid gs Hh Hwfg). reflexivity.
+Qed.
+
+Theorem gauges_kill_bases_checked_hc_eq : forall h bs s,
+  wf_gauges_hc_hooks h -> wf_gstate_ext s ->
+  gauges_kill_bases_checked_hc h bs s = gauges_kill_bases_checked bs s.
+Proof.
+  intros h bs [| gs] Hh Hwf;
+    unfold gauges_kill_bases_checked, gauges_kill_bases_checked_hc; [reflexivity |].
+  destruct Hwf as [Hwfg _].
+  destruct (filter (fun b => negb (b =? base_null)) bs) as [| b tl]; [reflexivity |].
+  rewrite (g_kill_list_hc_eq h (b :: tl) gs Hh Hwfg). reflexivity.
+Qed.
+
+Theorem gauges_kill_pset_checked_hc_sound : forall h ks s cs env',
+  wf_gauges_hc_hooks h -> wf_pset ks -> wf_gstate_ext s ->
+  gamma_gstate_ext s cs ->
+  (forall b', ps_mem b' ks = false -> env' b' = gc_env cs b') ->
+  wf_gstate_ext (gauges_kill_pset_checked_hc h ks s) /\
+  gamma_gstate_ext (gauges_kill_pset_checked_hc h ks s) (mk_gcs env' (gc_lams cs)).
+Proof.
+  intros h ks [| gs] cs env' Hh Hks Hwf Hg Henv; [split; exact I |].
+  destruct Hwf as [Hwfg Hnd].
+  unfold gauges_kill_pset_checked_hc.
+  destruct (ps_is_empty ks) eqn:Eemp.
+  - split; [split; assumption |].
+    destruct Hg as [HL Hs]. split; [exact HL |].
+    intros b v Hf. cbn [gc_env gc_lams].
+    assert (Hmem : ps_mem b ks = false).
+    { destruct ks; [reflexivity | discriminate Eemp | discriminate Eemp]. }
+    rewrite (Henv b Hmem). apply Hs. exact Hf.
+  - rewrite (g_kill_pset_hc_eq h ks gs Hh Hks Hwfg).
+    split.
+    + apply gauges_wrap_wf.
+      * apply g_kill_pset_wf; assumption.
+      * rewrite g_kill_pset_loops_ids; exact Hnd.
+    + apply gauges_wrap_sound. apply g_kill_pset_sound; assumption.
+Qed.
+
+Theorem gauges_start_call_checked_hc_eq : forall h args,
+  wf_gauges_hc_hooks h ->
+  (forall b v, In (b, Some v) args -> wf_gv v) ->
+  gauges_start_call_checked_hc h args = gauges_start_call_checked args.
+Proof.
+  intros h args Hh Hargs.
+  unfold gauges_start_call_checked, gauges_start_call_checked_hc.
+  rewrite (g_start_call_hc_eq h args Hh Hargs). reflexivity.
+Qed.
+
+Theorem gauges_assign_cexp_hc_eq : forall h cfg s d ce,
+  wf_gauges_hc_hooks h -> wf_gstate_ext s ->
+  gauges_assign_cexp_hc h cfg s d ce = gauges_assign_cexp cfg s d ce.
+Proof.
+  intros h cfg [| gs] d ce Hh Hwf;
+    unfold gauges_assign_cexp, gauges_assign_cexp_hc; [reflexivity |].
+  destruct Hwf as [Hwfg _].
+  rewrite (g_assign_hc_eq h cfg gs d (lower_gauge_cexp ce) Hh Hwfg). reflexivity.
 Qed.
