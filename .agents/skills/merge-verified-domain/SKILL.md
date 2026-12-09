@@ -47,3 +47,14 @@ For each feature worktree (`git worktree list`), verify before merging:
 
 1. Run root `pytest` on `main` and confirm all suites pass.
 2. Check `git status` to ensure zero `.lia.cache`/`.nia.cache`/`.nra.cache` or scratch artifacts were staged.
+
+## 5. Synchronize Verified Frama-C Fork (`../frama-c-verified`)
+
+Whenever the merged change modifies any core, shim, adapter, or patch already integrated into `c:/Users/Florian/OneDrive/Documents/Dev/frama-c-verified` (or introduces a new verified block to wire into the fork):
+
+1. In `../frama-c-verified` (on `verified-main` or a `wire/<subsystem>` branch), sync extracted cores, shims, adapters, regression suites, and `verified/VERIFIED_MANIFEST.json`:
+   - `python verified/scripts/sync_from_verification.py --verification-repo ../Frama-C-Verification`
+   - `python verified/scripts/audit_manifest.py`
+2. If wiring a new block beyond the existing Drop-In v3 set, extend `sync_from_verification.py`, `run_fork_assessment.py`, `ptests_classification.json`, and `frama-c-verified/README.md` accordingly.
+3. Validate offline in `framac-dropin-src:local` (`--network=none` + `docker cp`, never `-v` on OneDrive): `dune build @install`, `dune install --release`, and `python3 verified/scripts/run_fork_assessment.py --ptests`.
+4. Commit and push `verified-main` to `origin` (`Harvester57/Frama-C-verified-fork`) and confirm `Verified Fork CI` (including the `:official` and `:verified`/`:latest` GHCR container builds) passes.
