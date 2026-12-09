@@ -10,10 +10,12 @@
     WITNESS stem=eval_order_side_effect class=divergence
     WITNESS stem=float_signed_zero_rounding class=divergence
     WITNESS stem=inline_asm_gnu_ext_goto class=divergence
+    WITNESS stem=loop_continue_fold class=soundness
 *)
 
 From Stdlib Require Import ZArith Lia Bool List.
-From CilClightBridge Require Import CilBridgeTypes MachdepLockstep CilClightValidator.
+From CilClightBridge Require Import
+  CilBridgeTypes MachdepLockstep CilClightNormalize CilClightValidator.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -316,6 +318,64 @@ Theorem validator_rejects_inline_asm_gnu_ext_goto :
   validate_stmt nil (CSAsm 1) KSSkip = VErr (UnsupportedAsmOrGnuExt 1) /\
   validate_stmt nil (CSGnuExt 2) KSSkip = VErr (UnsupportedAsmOrGnuExt 2) /\
   validate_stmt nil (CSGoto 99) (KSGoto 99) = VErr (ControlFlowMismatch 99).
+Proof.
+  repeat split; reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 9: Unsound unguarded loop increment folding when body has continue *)
+(* ========================================================================= *)
+
+(* Naive unguarded loop normalizer: folds KSLoop b inc -> KSLoop (KSSeq b inc) KSSkip
+   without checking `stmt_has_continue b = false`. *)
+Definition naive_fold_loop (s : clight_stmt) : clight_stmt :=
+  match s with
+  | KSLoop b inc => KSLoop (KSSeq b inc) KSSkip
+  | other => other
+  end.
+
+(* Pure 1-iteration outcome/state model on a single integer counter:
+   - `KSContinue` exits the body with `Continue` (true);
+   - `KSSet 1 (KEConstInt 1 _)` sets counter to 1 and exits normally (false);
+   - `KSSeq a b` short-circuits `b` if `a` exits with `Continue`;
+   - `KSLoop b inc` runs `inc` after `b` even when `b` exits with `Continue`. *)
+Fixpoint eval_1iter_stmt (s : clight_stmt) (st : Z) : Z * bool :=
+  match s with
+  | KSSkip => (st, false)
+  | KSSet _ (KEConstInt v _) => (v, false)
+  | KSContinue => (st, true)
+  | KSSeq a b =>
+      let '(st1, cont1) := eval_1iter_stmt a st in
+      if cont1 then (st1, true) else eval_1iter_stmt b st1
+  | _ => (st, false)
+  end.
+
+Definition eval_1iter_loop (s : clight_stmt) (st : Z) : Z :=
+  match s with
+  | KSLoop b inc =>
+      let '(st1, _) := eval_1iter_stmt b st in
+      fst (eval_1iter_stmt inc st1)
+  | _ => st
+  end.
+
+Definition loop_with_continue : clight_stmt :=
+  KSLoop KSContinue (KSSet 1 (KEConstInt 1 t_i32s)).
+
+Theorem refute_naive_loop_continue_fold :
+  ~ (forall s st, eval_1iter_loop (naive_fold_loop s) st = eval_1iter_loop s st).
+Proof.
+  intro H.
+  specialize (H loop_with_continue 0).
+  vm_compute in H.
+  discriminate.
+Qed.
+
+Theorem validator_rejects_loop_continue_fold :
+  stmt_has_continue KSContinue = true /\
+  norm_loops_clight loop_with_continue = loop_with_continue /\
+  validate_stmt nil
+    (CSLoop CSContinue (CSSetTemp 1 (CEConstInt 1 t_i32s)))
+    (naive_fold_loop loop_with_continue) = VErr (ControlFlowMismatch 10).
 Proof.
   repeat split; reflexivity.
 Qed.

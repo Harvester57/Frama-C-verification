@@ -27,7 +27,7 @@
       Status: <span class="pill ok">CERTIFIED</span>
       &nbsp;|&nbsp; Target: <code>x86_64-linux</code>
       &nbsp;|&nbsp; Machdep: <code>gcc_x86_64</code>
-      &nbsp;|&nbsp; Generated: <code>2026-12-09T10:58:47Z</code>
+      &nbsp;|&nbsp; Generated: <code>2026-12-09T15:16:14Z</code>
     </div>
   </div>
 
@@ -37,10 +37,10 @@
       <tbody>
         <tr><th>Source File</th><td><code>chacha20.c</code></td></tr>
         <tr><th>Source SHA-256</th><td><code>e7c47580758ad8cf79f60d266f8e82472c48d1c0872b2b0a86e4a32585a49277</code></td></tr>
-        <tr><th>Preprocessed SHA-256</th><td><code>57776734e0a99c388ea5972bd2688d4626b7bdd44e1ab9e36b8a1026d91946b5</code></td></tr>
+        <tr><th>Preprocessed SHA-256</th><td><code>0c182218ac2dda5e8b6b0c6d8a6d77559bba6cecbd291e0874f6d67038920316</code></td></tr>
         <tr><th>Failed Gate (if any)</th><td><code>none</code></td></tr>
         <tr><th>Output Binary</th><td><code>01_chacha20_crypto.ccomp.bin</code></td></tr>
-        <tr><th>Binary SHA-256</th><td><code>ec3bde708f9f934af49ff2979793633b795c323a4af62661de39b95480b82125</code></td></tr>
+        <tr><th>Binary SHA-256</th><td><code>df881d0d5da488a801f8f0af55328b077788fa882d150dff1279ed76941194f7</code></td></tr>
       </tbody>
     </table>
   </div>
@@ -64,8 +64,8 @@
     <table>
       <tbody>
         <tr><th>Rocq Core Module</th><td><code>CilClightBridge_core</code> (The Rocq Prover, version 9.2)</td></tr>
-        <tr><th>Proved Statements</th><td>63 Theorems + 48 Lemmas = 111 (Admitted: 0 | Custom axioms: 0)</td></tr>
-        <tr><th>Print Assumptions Audit</th><td>47 Closed, 8 Stdlib.Reals-only, 8 Stdlib.Reals + CompCert Events</td></tr>
+        <tr><th>Proved Statements</th><td>89 Theorems + 194 Lemmas = 283 (Admitted: 0 | Custom axioms: 0)</td></tr>
+        <tr><th>Print Assumptions Audit</th><td>52 Closed, 15 Stdlib.Reals-only, 22 Stdlib.Reals + CompCert Events</td></tr>
         <tr><th>Machdep Lockstep</th><td><span class="pill ok">ok</span></td></tr>
         <tr><th>Composite Layout Check</th><td><span class="pill ok">ok</span> (0 composites)</td></tr>
         <tr><th>Program Translation Validation</th><td><span class="pill ok">ok</span> </td></tr>
@@ -79,7 +79,7 @@
     <h3>CertifiedEvaChecker Post-Fixpoint Verification (TCB Reduction)</h3>
     <table>
       <thead><tr><th>Function</th><th>Status</th><th>CFG Nodes / Note</th></tr></thead>
-      <tbody><tr><td><code>chacha_round_budget</code></td><td><span class='pill ok'>certified</span></td><td>3</td></tr><tr><td><code>rotl32</code></td><td><span class='pill warn'>outside_fragment</span></td><td>function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment</td></tr><tr><td><code>quarter_round</code></td><td><span class='pill warn'>outside_fragment</span></td><td>function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment</td></tr><tr><td><code>chacha20_block</code></td><td><span class='pill warn'>outside_fragment</span></td><td>function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment</td></tr><tr><td><code>emit_hex32</code></td><td><span class='pill warn'>outside_fragment</span></td><td>function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment</td></tr><tr><td><code>main</code></td><td><span class='pill warn'>outside_fragment</span></td><td>function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment</td></tr></tbody>
+      <tbody><tr><td><code>chacha_round_budget</code></td><td><span class='pill ok'>certified</span></td><td>4</td></tr><tr><td><code>rotl32</code></td><td><span class='pill ok'>certified</span></td><td>4</td></tr><tr><td><code>quarter_round</code></td><td><span class='pill ok'>certified</span></td><td>29</td></tr><tr><td><code>chacha20_block</code></td><td><span class='pill ok'>certified</span></td><td>53</td></tr><tr><td><code>emit_hex32</code></td><td><span class='pill ok'>certified</span></td><td>14</td></tr><tr><td><code>main</code></td><td><span class='pill ok'>certified</span></td><td>35</td></tr></tbody>
     </table>
     <h3>Machine-Checked Bridge Theorems</h3>
     <ul><li><code>MachdepLockstep.check_machdep_x86_64_ok</code></li><li><code>MachdepLockstep.check_machdep_char_signed_agree</code></li><li><code>MachdepLockstep.check_composite_env_sizeof_agree</code></li><li><code>MachdepLockstep.check_composite_env_alignof_agree</code></li><li><code>MachdepLockstep.check_composite_env_field_offset_agree</code></li><li><code>ValidatorSoundness.validate_expr_eval_sound</code></li><li><code>ValidatorSoundness.validate_stmt_core_sound</code></li><li><code>ValidatorSoundness.validate_function_body_sound</code></li><li><code>ValidatorSoundness.full_stack_ub_freedom_handoff</code></li><li><code>CertifiedEvaChecker.check_cfg_fixpoint_inductive</code></li><li><code>CertifiedEvaChecker.check_cfg_fixpoint_no_bounds_alarm</code></li></ul>

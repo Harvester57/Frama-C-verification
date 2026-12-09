@@ -1,26 +1,56 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "status": "passed",
   "showcase_total": 5,
   "showcase_passed": 5,
   "oracle_4way_parity_all_ok": true,
   "certified_eva_summary": {
     "total_functions_validated": 30,
-    "certified_eva_functions": 5,
+    "certified_eva_functions": 20,
     "tcb_reduced_function_names": [
       "01_chacha20_crypto::chacha_round_budget",
+      "01_chacha20_crypto::rotl32",
+      "01_chacha20_crypto::quarter_round",
+      "01_chacha20_crypto::chacha20_block",
+      "01_chacha20_crypto::emit_hex32",
+      "01_chacha20_crypto::main",
       "02_tlv_packet_parser::tlv_next_offset",
+      "02_tlv_packet_parser::decode_be16",
+      "02_tlv_packet_parser::decode_le32",
+      "02_tlv_packet_parser::emit_hex32",
       "03_flight_pid_controller::pwm_microseconds",
+      "03_flight_pid_controller::emit_hex32",
       "04_ring_buffer_pool::ring_free_slots",
-      "05_c99_mem_primitives::mem_span_end"
+      "04_ring_buffer_pool::ring_init",
+      "04_ring_buffer_pool::emit_hex32",
+      "05_c99_mem_primitives::mem_span_end",
+      "05_c99_mem_primitives::fc_memmove_region",
+      "05_c99_mem_primitives::fc_memcmp",
+      "05_c99_mem_primitives::fc_strnlen",
+      "05_c99_mem_primitives::emit_hex32"
     ]
   },
-  "adversarial_total": 13,
-  "adversarial_passed": 13,
+  "realworld_provenance_verified": true,
+  "realworld_total": 3,
+  "realworld_passed": 3,
+  "realworld_oracle_4way_parity_all_ok": true,
+  "realworld_certified_eva_summary": {
+    "total_functions_validated": 29,
+    "certified_eva_functions": 5,
+    "tcb_reduced_function_names": [
+      "06_tweetnacl_core::emit_hex32",
+      "07_musl_string::emit_hex32",
+      "08_oscs_powerwindow::powerwindow_debounce_Init",
+      "08_oscs_powerwindow::powerwindow_debounce_Start",
+      "08_oscs_powerwindow::emit_hex32"
+    ]
+  },
+  "adversarial_total": 16,
+  "adversarial_passed": 16,
   "adversarial_ub_gate_total": 6,
   "adversarial_ub_gate_passed": 6,
-  "adversarial_bridge_gate_total": 7,
-  "adversarial_bridge_gate_passed": 7,
+  "adversarial_bridge_gate_total": 10,
+  "adversarial_bridge_gate_passed": 10,
   "showcase_modules": [
     {
       "id": "01_chacha20_crypto",
@@ -29,59 +59,71 @@
       "wp_enabled": false,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 2.701,
+      "pipeline_seconds": 2.952,
       "alarms_valid": 0,
       "alarms_total": 0,
       "acsl_valid": 2,
       "acsl_total": 2,
       "bridge_status": "ok",
       "functions_validated": 6,
-      "certified_eva_functions": 1,
+      "certified_eva_functions": 6,
       "certified_eva_results": [
         {
           "function": "chacha_round_budget",
           "status": "certified",
-          "cfg_nodes": 3,
+          "cfg_nodes": 4,
+          "mem_slots": 0,
+          "module_dag_verified": true,
           "eva_vars_exported": 3
         },
         {
           "function": "rotl32",
-          "status": "outside_fragment",
-          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "status": "certified",
+          "cfg_nodes": 4,
+          "mem_slots": 0,
+          "module_dag_verified": true,
           "eva_vars_exported": 5
         },
         {
           "function": "quarter_round",
-          "status": "outside_fragment",
-          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
-          "eva_vars_exported": 4
+          "status": "certified",
+          "cfg_nodes": 29,
+          "mem_slots": 0,
+          "module_dag_verified": true,
+          "eva_vars_exported": 5
         },
         {
           "function": "chacha20_block",
-          "status": "outside_fragment",
-          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
-          "eva_vars_exported": 2
+          "status": "certified",
+          "cfg_nodes": 53,
+          "mem_slots": 0,
+          "module_dag_verified": true,
+          "eva_vars_exported": 5
         },
         {
           "function": "emit_hex32",
-          "status": "outside_fragment",
-          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "status": "certified",
+          "cfg_nodes": 14,
+          "mem_slots": 0,
+          "module_dag_verified": true,
           "eva_vars_exported": 4
         },
         {
           "function": "main",
-          "status": "outside_fragment",
-          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "status": "certified",
+          "cfg_nodes": 35,
+          "mem_slots": 0,
+          "module_dag_verified": true,
           "eva_vars_exported": 5
         }
       ],
       "ccomp_exit_code": 0,
       "ccomp_digest": "2cc21f6c",
-      "ccomp_median_ms": 3.184,
-      "gcc_o2_median_ms": 1.718,
-      "clang_o2_median_ms": 0.907,
-      "ccomp_vs_gcc_o2_ratio": 1.853,
-      "ccomp_vs_clang_o2_ratio": 3.51,
+      "ccomp_median_ms": 3.791,
+      "gcc_o2_median_ms": 1.756,
+      "clang_o2_median_ms": 1.118,
+      "ccomp_vs_gcc_o2_ratio": 2.159,
+      "ccomp_vs_clang_o2_ratio": 3.391,
       "oracle_4way_parity_ok": true,
       "oracles": {
         "gcc_O0": {
@@ -89,33 +131,33 @@
           "exit_code": 0,
           "digest": "2cc21f6c",
           "parity_ok": true,
-          "median_ms": 8.45
+          "median_ms": 8.663
         },
         "gcc_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "2cc21f6c",
           "parity_ok": true,
-          "median_ms": 1.718
+          "median_ms": 1.756
         },
         "gcc_asan_ubsan": {
           "compiled": true,
           "exit_code": 0,
           "digest": "2cc21f6c",
           "parity_ok": true,
-          "median_ms": 10.827
+          "median_ms": 10.306
         },
         "clang_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "2cc21f6c",
           "parity_ok": true,
-          "median_ms": 0.907
+          "median_ms": 1.118
         }
       },
       "cert_json": "certs/01_chacha20_crypto.cert.json",
       "cert_html": "certs/01_chacha20_crypto.cert.html",
-      "binary_sha256": "ec3bde708f9f934af49ff2979793633b795c323a4af62661de39b95480b82125"
+      "binary_sha256": "df881d0d5da488a801f8f0af55328b077788fa882d150dff1279ed76941194f7"
     },
     {
       "id": "02_tlv_packet_parser",
@@ -124,59 +166,68 @@
       "wp_enabled": false,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 0.588,
+      "pipeline_seconds": 0.605,
       "alarms_valid": 0,
       "alarms_total": 0,
       "acsl_valid": 2,
       "acsl_total": 2,
       "bridge_status": "ok",
       "functions_validated": 6,
-      "certified_eva_functions": 1,
+      "certified_eva_functions": 4,
       "certified_eva_results": [
         {
           "function": "tlv_next_offset",
           "status": "certified",
-          "cfg_nodes": 3,
+          "cfg_nodes": 4,
+          "mem_slots": 0,
+          "module_dag_verified": true,
           "eva_vars_exported": 4
         },
         {
           "function": "decode_be16",
-          "status": "outside_fragment",
-          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
-          "eva_vars_exported": 3
+          "status": "certified",
+          "cfg_nodes": 6,
+          "mem_slots": 0,
+          "module_dag_verified": true,
+          "eva_vars_exported": 4
         },
         {
           "function": "decode_le32",
-          "status": "outside_fragment",
-          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
-          "eva_vars_exported": 5
+          "status": "certified",
+          "cfg_nodes": 10,
+          "mem_slots": 0,
+          "module_dag_verified": true,
+          "eva_vars_exported": 6
         },
         {
           "function": "parse_tlv_stream",
           "status": "outside_fragment",
-          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
-          "eva_vars_exported": 13
+          "reason": "non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=517)",
+          "cfg_nodes": 50,
+          "eva_vars_exported": 16
         },
         {
           "function": "emit_hex32",
-          "status": "outside_fragment",
-          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "status": "certified",
+          "cfg_nodes": 14,
+          "mem_slots": 0,
+          "module_dag_verified": true,
           "eva_vars_exported": 4
         },
         {
           "function": "main",
           "status": "outside_fragment",
-          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "reason": "unverified callee: parse_tlv_stream",
           "eva_vars_exported": 3
         }
       ],
       "ccomp_exit_code": 0,
       "ccomp_digest": "8c0bac32",
-      "ccomp_median_ms": 1.32,
-      "gcc_o2_median_ms": 0.808,
-      "clang_o2_median_ms": 0.554,
-      "ccomp_vs_gcc_o2_ratio": 1.634,
-      "ccomp_vs_clang_o2_ratio": 2.383,
+      "ccomp_median_ms": 1.324,
+      "gcc_o2_median_ms": 0.841,
+      "clang_o2_median_ms": 0.662,
+      "ccomp_vs_gcc_o2_ratio": 1.574,
+      "ccomp_vs_clang_o2_ratio": 2.0,
       "oracle_4way_parity_ok": true,
       "oracles": {
         "gcc_O0": {
@@ -184,33 +235,33 @@
           "exit_code": 0,
           "digest": "8c0bac32",
           "parity_ok": true,
-          "median_ms": 2.157
+          "median_ms": 2.618
         },
         "gcc_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "8c0bac32",
           "parity_ok": true,
-          "median_ms": 0.808
+          "median_ms": 0.841
         },
         "gcc_asan_ubsan": {
           "compiled": true,
           "exit_code": 0,
           "digest": "8c0bac32",
           "parity_ok": true,
-          "median_ms": 6.966
+          "median_ms": 15.279
         },
         "clang_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "8c0bac32",
           "parity_ok": true,
-          "median_ms": 0.554
+          "median_ms": 0.662
         }
       },
       "cert_json": "certs/02_tlv_packet_parser.cert.json",
       "cert_html": "certs/02_tlv_packet_parser.cert.html",
-      "binary_sha256": "898ceaad72b698d79b7722fcba07cff24a17475ae3f43ea68283abbf60515d4f"
+      "binary_sha256": "037ac498a692330c3faeb027a665fcfc60024f68eaf0fc2b3e5ce3da97ebb761"
     },
     {
       "id": "03_flight_pid_controller",
@@ -219,53 +270,58 @@
       "wp_enabled": false,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 0.754,
+      "pipeline_seconds": 0.772,
       "alarms_valid": 0,
       "alarms_total": 0,
       "acsl_valid": 2,
       "acsl_total": 2,
       "bridge_status": "ok",
       "functions_validated": 5,
-      "certified_eva_functions": 1,
+      "certified_eva_functions": 2,
       "certified_eva_results": [
         {
           "function": "pwm_microseconds",
           "status": "certified",
-          "cfg_nodes": 4,
+          "cfg_nodes": 5,
+          "mem_slots": 0,
+          "module_dag_verified": true,
           "eva_vars_exported": 4
         },
         {
           "function": "clamp_real",
           "status": "outside_fragment",
-          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "reason": "non-relational CertifiedEvaChecker check declined (TypeOrSignednessMismatch code=2 detail=510)",
+          "cfg_nodes": 9,
           "eva_vars_exported": 0
         },
         {
           "function": "pid_step",
           "status": "outside_fragment",
-          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
-          "eva_vars_exported": 1
+          "reason": "floating-point binary op",
+          "eva_vars_exported": 2
         },
         {
           "function": "emit_hex32",
-          "status": "outside_fragment",
-          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "status": "certified",
+          "cfg_nodes": 14,
+          "mem_slots": 0,
+          "module_dag_verified": true,
           "eva_vars_exported": 4
         },
         {
           "function": "main",
           "status": "outside_fragment",
-          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "reason": "floating-point constant outside integer/pointer CertifiedEvaChecker fragment",
           "eva_vars_exported": 5
         }
       ],
       "ccomp_exit_code": 0,
       "ccomp_digest": "113c2d40",
-      "ccomp_median_ms": 1.256,
-      "gcc_o2_median_ms": 1.123,
-      "clang_o2_median_ms": 1.016,
-      "ccomp_vs_gcc_o2_ratio": 1.118,
-      "ccomp_vs_clang_o2_ratio": 1.236,
+      "ccomp_median_ms": 1.324,
+      "gcc_o2_median_ms": 1.073,
+      "clang_o2_median_ms": 1.237,
+      "ccomp_vs_gcc_o2_ratio": 1.234,
+      "ccomp_vs_clang_o2_ratio": 1.07,
       "oracle_4way_parity_ok": true,
       "oracles": {
         "gcc_O0": {
@@ -273,28 +329,28 @@
           "exit_code": 0,
           "digest": "113c2d40",
           "parity_ok": true,
-          "median_ms": 2.743
+          "median_ms": 2.954
         },
         "gcc_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "113c2d40",
           "parity_ok": true,
-          "median_ms": 1.123
+          "median_ms": 1.073
         },
         "gcc_asan_ubsan": {
           "compiled": true,
           "exit_code": 0,
           "digest": "113c2d40",
           "parity_ok": true,
-          "median_ms": 11.704
+          "median_ms": 6.663
         },
         "clang_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "113c2d40",
           "parity_ok": true,
-          "median_ms": 1.016
+          "median_ms": 1.237
         }
       },
       "cert_json": "certs/03_flight_pid_controller.cert.json",
@@ -308,59 +364,67 @@
       "wp_enabled": true,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 1.054,
+      "pipeline_seconds": 1.121,
       "alarms_valid": 0,
       "alarms_total": 0,
       "acsl_valid": 62,
       "acsl_total": 62,
       "bridge_status": "ok",
       "functions_validated": 6,
-      "certified_eva_functions": 1,
+      "certified_eva_functions": 3,
       "certified_eva_results": [
         {
           "function": "ring_free_slots",
           "status": "certified",
-          "cfg_nodes": 3,
+          "cfg_nodes": 4,
+          "mem_slots": 0,
+          "module_dag_verified": true,
           "eva_vars_exported": 3
         },
         {
           "function": "ring_init",
-          "status": "outside_fragment",
-          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
-          "eva_vars_exported": 0
+          "status": "certified",
+          "cfg_nodes": 4,
+          "mem_slots": 0,
+          "module_dag_verified": true,
+          "eva_vars_exported": 1
         },
         {
           "function": "ring_push",
           "status": "outside_fragment",
-          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
-          "eva_vars_exported": 4
+          "reason": "non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=518)",
+          "cfg_nodes": 17,
+          "eva_vars_exported": 5
         },
         {
           "function": "ring_pop",
           "status": "outside_fragment",
-          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
-          "eva_vars_exported": 3
+          "reason": "non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=518)",
+          "cfg_nodes": 18,
+          "eva_vars_exported": 5
         },
         {
           "function": "emit_hex32",
-          "status": "outside_fragment",
-          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "status": "certified",
+          "cfg_nodes": 14,
+          "mem_slots": 0,
+          "module_dag_verified": true,
           "eva_vars_exported": 4
         },
         {
           "function": "main",
           "status": "outside_fragment",
-          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "reason": "unverified callee: ring_push",
           "eva_vars_exported": 8
         }
       ],
       "ccomp_exit_code": 0,
       "ccomp_digest": "c34c2ae0",
-      "ccomp_median_ms": 0.684,
-      "gcc_o2_median_ms": 0.563,
-      "clang_o2_median_ms": 0.661,
-      "ccomp_vs_gcc_o2_ratio": 1.215,
-      "ccomp_vs_clang_o2_ratio": 1.035,
+      "ccomp_median_ms": 0.719,
+      "gcc_o2_median_ms": 0.691,
+      "clang_o2_median_ms": 0.816,
+      "ccomp_vs_gcc_o2_ratio": 1.041,
+      "ccomp_vs_clang_o2_ratio": 0.881,
       "oracle_4way_parity_ok": true,
       "oracles": {
         "gcc_O0": {
@@ -368,28 +432,28 @@
           "exit_code": 0,
           "digest": "c34c2ae0",
           "parity_ok": true,
-          "median_ms": 0.919
+          "median_ms": 0.944
         },
         "gcc_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "c34c2ae0",
           "parity_ok": true,
-          "median_ms": 0.563
+          "median_ms": 0.691
         },
         "gcc_asan_ubsan": {
           "compiled": true,
           "exit_code": 0,
           "digest": "c34c2ae0",
           "parity_ok": true,
-          "median_ms": 6.157
+          "median_ms": 7.735
         },
         "clang_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "c34c2ae0",
           "parity_ok": true,
-          "median_ms": 0.661
+          "median_ms": 0.816
         }
       },
       "cert_json": "certs/04_ring_buffer_pool.cert.json",
@@ -403,65 +467,76 @@
       "wp_enabled": true,
       "passed": true,
       "certified": true,
-      "pipeline_seconds": 3.237,
+      "pipeline_seconds": 3.492,
       "alarms_valid": 0,
       "alarms_total": 0,
       "acsl_valid": 83,
       "acsl_total": 83,
       "bridge_status": "ok",
       "functions_validated": 7,
-      "certified_eva_functions": 1,
+      "certified_eva_functions": 5,
       "certified_eva_results": [
         {
           "function": "mem_span_end",
           "status": "certified",
-          "cfg_nodes": 2,
+          "cfg_nodes": 3,
+          "mem_slots": 0,
+          "module_dag_verified": true,
           "eva_vars_exported": 3
         },
         {
           "function": "fc_memset",
           "status": "outside_fragment",
-          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
-          "eva_vars_exported": 3
+          "reason": "non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=518)",
+          "cfg_nodes": 8,
+          "eva_vars_exported": 4
         },
         {
           "function": "fc_memmove_region",
-          "status": "outside_fragment",
-          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
-          "eva_vars_exported": 5
+          "status": "certified",
+          "cfg_nodes": 21,
+          "mem_slots": 0,
+          "module_dag_verified": true,
+          "eva_vars_exported": 6
         },
         {
           "function": "fc_memcmp",
-          "status": "outside_fragment",
-          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
-          "eva_vars_exported": 5
+          "status": "certified",
+          "cfg_nodes": 18,
+          "mem_slots": 0,
+          "module_dag_verified": true,
+          "eva_vars_exported": 7
         },
         {
           "function": "fc_strnlen",
-          "status": "outside_fragment",
-          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
-          "eva_vars_exported": 3
+          "status": "certified",
+          "cfg_nodes": 13,
+          "mem_slots": 0,
+          "module_dag_verified": true,
+          "eva_vars_exported": 4
         },
         {
           "function": "emit_hex32",
-          "status": "outside_fragment",
-          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "status": "certified",
+          "cfg_nodes": 14,
+          "mem_slots": 0,
+          "module_dag_verified": true,
           "eva_vars_exported": 4
         },
         {
           "function": "main",
           "status": "outside_fragment",
-          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "reason": "unverified callee: fc_memset",
           "eva_vars_exported": 8
         }
       ],
       "ccomp_exit_code": 0,
       "ccomp_digest": "a99b1880",
-      "ccomp_median_ms": 1.894,
-      "gcc_o2_median_ms": 0.825,
-      "clang_o2_median_ms": 0.657,
-      "ccomp_vs_gcc_o2_ratio": 2.296,
-      "ccomp_vs_clang_o2_ratio": 2.883,
+      "ccomp_median_ms": 1.911,
+      "gcc_o2_median_ms": 0.853,
+      "clang_o2_median_ms": 0.799,
+      "ccomp_vs_gcc_o2_ratio": 2.24,
+      "ccomp_vs_clang_o2_ratio": 2.392,
       "oracle_4way_parity_ok": true,
       "oracles": {
         "gcc_O0": {
@@ -469,33 +544,409 @@
           "exit_code": 0,
           "digest": "a99b1880",
           "parity_ok": true,
-          "median_ms": 3.389
+          "median_ms": 3.599
         },
         "gcc_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "a99b1880",
           "parity_ok": true,
-          "median_ms": 0.825
+          "median_ms": 0.853
         },
         "gcc_asan_ubsan": {
           "compiled": true,
           "exit_code": 0,
           "digest": "a99b1880",
           "parity_ok": true,
-          "median_ms": 10.833
+          "median_ms": 9.688
         },
         "clang_O2": {
           "compiled": true,
           "exit_code": 0,
           "digest": "a99b1880",
           "parity_ok": true,
-          "median_ms": 0.657
+          "median_ms": 0.799
         }
       },
       "cert_json": "certs/05_c99_mem_primitives.cert.json",
       "cert_html": "certs/05_c99_mem_primitives.cert.html",
       "binary_sha256": "1c7a5b4000d0781a546d50041e79f32ef7191a2ccfb9a5cb680ab8a7ee9d0940"
+    }
+  ],
+  "realworld_modules": [
+    {
+      "id": "06_tweetnacl_core",
+      "source": "realworld/06_tweetnacl_core/tweetnacl_harness.c",
+      "description": "Verbatim TweetNaCl 20140427 Salsa20/HSalsa20/XSalsa20 stream core + constant-time verify",
+      "wp_enabled": false,
+      "passed": true,
+      "certified": true,
+      "pipeline_seconds": 2.854,
+      "alarms_valid": 0,
+      "alarms_total": 0,
+      "acsl_valid": 2,
+      "acsl_total": 2,
+      "bridge_status": "ok",
+      "functions_validated": 17,
+      "certified_eva_functions": 1,
+      "certified_eva_results": [
+        {
+          "function": "L32",
+          "status": "outside_fragment",
+          "reason": "non-relational CertifiedEvaChecker check declined (TypeOrSignednessMismatch code=2 detail=513)",
+          "cfg_nodes": 2,
+          "eva_vars_exported": 3
+        },
+        {
+          "function": "ld32",
+          "status": "outside_fragment",
+          "reason": "non-relational CertifiedEvaChecker check declined (TypeOrSignednessMismatch code=2 detail=510)",
+          "cfg_nodes": 9,
+          "eva_vars_exported": 3
+        },
+        {
+          "function": "dl64",
+          "status": "outside_fragment",
+          "reason": "non-relational CertifiedEvaChecker check declined (TypeOrSignednessMismatch code=2 detail=510)",
+          "cfg_nodes": 11,
+          "eva_vars_exported": 3
+        },
+        {
+          "function": "st32",
+          "status": "outside_fragment",
+          "reason": "non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=518)",
+          "cfg_nodes": 9,
+          "eva_vars_exported": 3
+        },
+        {
+          "function": "ts64",
+          "status": "outside_fragment",
+          "reason": "non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=518)",
+          "cfg_nodes": 9,
+          "eva_vars_exported": 3
+        },
+        {
+          "function": "vn",
+          "status": "outside_fragment",
+          "reason": "non-relational CertifiedEvaChecker check declined (TypeOrSignednessMismatch code=2 detail=510)",
+          "cfg_nodes": 12,
+          "eva_vars_exported": 6
+        },
+        {
+          "function": "crypto_verify_16_tweet",
+          "status": "outside_fragment",
+          "reason": "unverified callee: vn",
+          "eva_vars_exported": 3
+        },
+        {
+          "function": "crypto_verify_32_tweet",
+          "status": "outside_fragment",
+          "reason": "unverified callee: vn",
+          "eva_vars_exported": 3
+        },
+        {
+          "function": "core",
+          "status": "outside_fragment",
+          "reason": "unverified callee: ld32",
+          "eva_vars_exported": 14
+        },
+        {
+          "function": "crypto_core_salsa20_tweet",
+          "status": "outside_fragment",
+          "reason": "unverified callee: core",
+          "eva_vars_exported": 5
+        },
+        {
+          "function": "crypto_core_hsalsa20_tweet",
+          "status": "outside_fragment",
+          "reason": "unverified callee: core",
+          "eva_vars_exported": 5
+        },
+        {
+          "function": "crypto_stream_salsa20_tweet_xor",
+          "status": "outside_fragment",
+          "reason": "unverified callee: crypto_core_salsa20_tweet",
+          "eva_vars_exported": 10
+        },
+        {
+          "function": "crypto_stream_salsa20_tweet",
+          "status": "outside_fragment",
+          "reason": "unverified callee: crypto_stream_salsa20_tweet_xor",
+          "eva_vars_exported": 5
+        },
+        {
+          "function": "crypto_stream_xsalsa20_tweet",
+          "status": "outside_fragment",
+          "reason": "unverified callee: crypto_core_hsalsa20_tweet",
+          "eva_vars_exported": 5
+        },
+        {
+          "function": "crypto_stream_xsalsa20_tweet_xor",
+          "status": "outside_fragment",
+          "reason": "unverified callee: crypto_core_hsalsa20_tweet",
+          "eva_vars_exported": 6
+        },
+        {
+          "function": "emit_hex32",
+          "status": "certified",
+          "cfg_nodes": 14,
+          "mem_slots": 0,
+          "module_dag_verified": true,
+          "eva_vars_exported": 4
+        },
+        {
+          "function": "main",
+          "status": "outside_fragment",
+          "reason": "unverified callee: crypto_core_salsa20_tweet",
+          "eva_vars_exported": 7
+        }
+      ],
+      "ccomp_exit_code": 0,
+      "ccomp_digest": "cb48b9fc",
+      "ccomp_median_ms": 0.648,
+      "gcc_o2_median_ms": 0.67,
+      "clang_o2_median_ms": 0.547,
+      "ccomp_vs_gcc_o2_ratio": 0.967,
+      "ccomp_vs_clang_o2_ratio": 1.185,
+      "oracle_4way_parity_ok": true,
+      "oracles": {
+        "gcc_O0": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "cb48b9fc",
+          "parity_ok": true,
+          "median_ms": 0.559
+        },
+        "gcc_O2": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "cb48b9fc",
+          "parity_ok": true,
+          "median_ms": 0.67
+        },
+        "gcc_asan_ubsan": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "cb48b9fc",
+          "parity_ok": true,
+          "median_ms": 6.863
+        },
+        "clang_O2": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "cb48b9fc",
+          "parity_ok": true,
+          "median_ms": 0.547
+        }
+      },
+      "cert_json": "certs/06_tweetnacl_core.cert.json",
+      "cert_html": "certs/06_tweetnacl_core.cert.html",
+      "binary_sha256": "2975f31b911d26252d0616c520e0ee70db56f5a1616164ff47fc0a63e1d2bbb0",
+      "upstream": "TweetNaCl 20140427"
+    },
+    {
+      "id": "07_musl_string",
+      "source": "realworld/07_musl_string/musl_string_harness.c",
+      "description": "Verbatim musl libc 1.2.5 memcmp, strcmp, and strncmp routines",
+      "wp_enabled": false,
+      "passed": true,
+      "certified": true,
+      "pipeline_seconds": 0.685,
+      "alarms_valid": 0,
+      "alarms_total": 0,
+      "acsl_valid": 2,
+      "acsl_total": 2,
+      "bridge_status": "ok",
+      "functions_validated": 5,
+      "certified_eva_functions": 1,
+      "certified_eva_results": [
+        {
+          "function": "musl_memcmp",
+          "status": "outside_fragment",
+          "reason": "non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=517)",
+          "cfg_nodes": 20,
+          "eva_vars_exported": 6
+        },
+        {
+          "function": "musl_strcmp",
+          "status": "outside_fragment",
+          "reason": "non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=517)",
+          "cfg_nodes": 15,
+          "eva_vars_exported": 3
+        },
+        {
+          "function": "musl_strncmp",
+          "status": "outside_fragment",
+          "reason": "non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=517)",
+          "cfg_nodes": 28,
+          "eva_vars_exported": 7
+        },
+        {
+          "function": "emit_hex32",
+          "status": "certified",
+          "cfg_nodes": 14,
+          "mem_slots": 0,
+          "module_dag_verified": true,
+          "eva_vars_exported": 4
+        },
+        {
+          "function": "main",
+          "status": "outside_fragment",
+          "reason": "unverified callee: musl_strcmp",
+          "eva_vars_exported": 10
+        }
+      ],
+      "ccomp_exit_code": 0,
+      "ccomp_digest": "9cbb87f0",
+      "ccomp_median_ms": 0.763,
+      "gcc_o2_median_ms": 0.586,
+      "clang_o2_median_ms": 0.678,
+      "ccomp_vs_gcc_o2_ratio": 1.302,
+      "ccomp_vs_clang_o2_ratio": 1.125,
+      "oracle_4way_parity_ok": true,
+      "oracles": {
+        "gcc_O0": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "9cbb87f0",
+          "parity_ok": true,
+          "median_ms": 0.674
+        },
+        "gcc_O2": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "9cbb87f0",
+          "parity_ok": true,
+          "median_ms": 0.586
+        },
+        "gcc_asan_ubsan": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "9cbb87f0",
+          "parity_ok": true,
+          "median_ms": 6.291
+        },
+        "clang_O2": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "9cbb87f0",
+          "parity_ok": true,
+          "median_ms": 0.678
+        }
+      },
+      "cert_json": "certs/07_musl_string.cert.json",
+      "cert_html": "certs/07_musl_string.cert.html",
+      "binary_sha256": "ff071b48ca08aa3b3ca6d9fb0d69373a5f4506229a4966bdbcc295869dd78f5e",
+      "upstream": "musl 1.2.5"
+    },
+    {
+      "id": "08_oscs_powerwindow",
+      "source": "realworld/08_oscs_powerwindow/powerwindow_harness.c",
+      "description": "Verbatim OSCS TACLeBench automotive PowerWindow debounce controller + wcclib_memset",
+      "wp_enabled": false,
+      "passed": true,
+      "certified": true,
+      "pipeline_seconds": 0.719,
+      "alarms_valid": 0,
+      "alarms_total": 0,
+      "acsl_valid": 2,
+      "acsl_total": 2,
+      "bridge_status": "ok",
+      "functions_validated": 7,
+      "certified_eva_functions": 3,
+      "certified_eva_results": [
+        {
+          "function": "wcclib_memset",
+          "status": "outside_fragment",
+          "reason": "non-relational CertifiedEvaChecker check declined (TypeOrSignednessMismatch code=2 detail=510)",
+          "cfg_nodes": 12,
+          "eva_vars_exported": 6
+        },
+        {
+          "function": "powerwindow_debounce_Init",
+          "status": "certified",
+          "cfg_nodes": 6,
+          "mem_slots": 6,
+          "module_dag_verified": true,
+          "eva_vars_exported": 2
+        },
+        {
+          "function": "powerwindow_debounce_Start",
+          "status": "certified",
+          "cfg_nodes": 2,
+          "mem_slots": 5,
+          "module_dag_verified": true,
+          "eva_vars_exported": 1
+        },
+        {
+          "function": "powerwindow_debounce_initialize",
+          "status": "outside_fragment",
+          "reason": "unsupported memory store target",
+          "eva_vars_exported": 5
+        },
+        {
+          "function": "powerwindow_debounce_main",
+          "status": "outside_fragment",
+          "reason": "switch statement",
+          "eva_vars_exported": 7
+        },
+        {
+          "function": "emit_hex32",
+          "status": "certified",
+          "cfg_nodes": 14,
+          "mem_slots": 0,
+          "module_dag_verified": true,
+          "eva_vars_exported": 4
+        },
+        {
+          "function": "main",
+          "status": "outside_fragment",
+          "reason": "unsupported memory store target",
+          "eva_vars_exported": 6
+        }
+      ],
+      "ccomp_exit_code": 0,
+      "ccomp_digest": "11fa930a",
+      "ccomp_median_ms": 0.571,
+      "gcc_o2_median_ms": 0.637,
+      "clang_o2_median_ms": 0.532,
+      "ccomp_vs_gcc_o2_ratio": 0.896,
+      "ccomp_vs_clang_o2_ratio": 1.073,
+      "oracle_4way_parity_ok": true,
+      "oracles": {
+        "gcc_O0": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "11fa930a",
+          "parity_ok": true,
+          "median_ms": 0.714
+        },
+        "gcc_O2": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "11fa930a",
+          "parity_ok": true,
+          "median_ms": 0.637
+        },
+        "gcc_asan_ubsan": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "11fa930a",
+          "parity_ok": true,
+          "median_ms": 8.448
+        },
+        "clang_O2": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "11fa930a",
+          "parity_ok": true,
+          "median_ms": 0.532
+        }
+      },
+      "cert_json": "certs/08_oscs_powerwindow.cert.json",
+      "cert_html": "certs/08_oscs_powerwindow.cert.html",
+      "binary_sha256": "7ff53f65e16fed1070aebebc84ec6c0aaac4f70cb9327592c2d7521fa905fb01",
+      "upstream": "OSCS 774c7f6f9cb6"
     }
   ],
   "adversarial_cases": [
@@ -651,6 +1102,42 @@
       "actual_gate": "bridge_gate",
       "expected_diagnostic": "TypeOrSignednessMismatch",
       "actual_diagnostic": "TypeOrSignednessMismatch",
+      "no_binary_produced": true,
+      "exit_code": 21,
+      "passed": true
+    },
+    {
+      "id": "bridge_08_extra_compcert_global",
+      "source": "adversarial/bridge_08_extra_compcert_global.c",
+      "category": "bridge_gate",
+      "expected_gate": "bridge_gate",
+      "actual_gate": "bridge_gate",
+      "expected_diagnostic": "GlobalInitMismatch",
+      "actual_diagnostic": "GlobalInitMismatch",
+      "no_binary_produced": true,
+      "exit_code": 21,
+      "passed": true
+    },
+    {
+      "id": "bridge_09_extra_compcert_func",
+      "source": "adversarial/bridge_09_extra_compcert_func.c",
+      "category": "bridge_gate",
+      "expected_gate": "bridge_gate",
+      "actual_gate": "bridge_gate",
+      "expected_diagnostic": "ControlFlowMismatch",
+      "actual_diagnostic": "ControlFlowMismatch",
+      "no_binary_produced": true,
+      "exit_code": 21,
+      "passed": true
+    },
+    {
+      "id": "bridge_10_extra_compcert_struct",
+      "source": "adversarial/bridge_10_extra_compcert_struct.c",
+      "category": "bridge_gate",
+      "expected_gate": "bridge_gate",
+      "actual_gate": "bridge_gate",
+      "expected_diagnostic": "MachdepMismatch",
+      "actual_diagnostic": "MachdepMismatch",
       "no_binary_produced": true,
       "exit_code": 21,
       "passed": true

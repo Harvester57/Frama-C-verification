@@ -391,22 +391,64 @@ let non_temp_lvals (lvs : lval list) : string list =
     | _ -> None
   ) lvs
 
+let rec exp_temp_names (e : exp) : string list =
+  match e.enode with
+  | Lval (Var vi, NoOffset) when is_cil_temp vi -> [ vi.vname ]
+  | Lval (Mem e1, _) | StartOf (Mem e1, _) | AddrOf (Mem e1, _) -> exp_temp_names e1
+  | UnOp (_, e1, _) | CastE (_, e1) -> exp_temp_names e1
+  | BinOp (_, e1, e2, _) -> exp_temp_names e1 @ exp_temp_names e2
+  | _ -> []
+
+let rec stmt_produced_temps (s : stmt) : string list =
+  match s.skind with
+  | Instr (Set ((Var vi, NoOffset), _, _)) when is_cil_temp vi -> [ vi.vname ]
+  | Instr (Call (Some (Var vi, NoOffset), _, _, _)) when is_cil_temp vi -> [ vi.vname ]
+  | Instr (Local_init (vi, ConsInit _, _)) when is_cil_temp vi -> [ vi.vname ]
+  | If (_, tb, fb, _) ->
+    List.concat_map stmt_produced_temps tb.bstmts @
+    List.concat_map stmt_produced_temps fb.bstmts
+  | Block b -> List.concat_map stmt_produced_temps b.bstmts
+  | _ -> []
+
+let stmt_read_temps (s : stmt) : string list =
+  match s.skind with
+  | Instr (Set (lv, e, _)) ->
+    let lv_t = match lv with (Mem e1, _) -> exp_temp_names e1 | _ -> [] in
+    lv_t @ exp_temp_names e
+  | Instr (Call (_, _, args, _)) -> List.concat_map exp_temp_names args
+  | _ -> []
+
+let is_pure_temp_snapshot (s : stmt) : bool =
+  match s.skind with
+  | Instr (Set ((Var vi, NoOffset),
+                ({ enode = Lval (Var _, NoOffset); _ }
+                | { enode = CastE (_, { enode = Lval (Var _, NoOffset); _ }); _ }), _))
+    when is_cil_temp vi -> true
+  | _ -> false
+
 let has_unsequenced_conflict items : bool =
   let call_count =
     List.length (List.filter (fun (st, _, _, _, _) -> stmt_is_call st) items)
   in
   if call_count >= 2 then true
   else
-    (* Per Frama-C CIL UnspecifiedSequence spec: modifs may be read by another
-       item (e.g. call result temp), whereas writes conflict with any read,
-       write, or modif of the same non-temp lval in another item. *)
-    let indexed = List.mapi (fun idx (_, modifs, writes, reads, _) ->
-      (idx, non_temp_lvals modifs, non_temp_lvals writes, non_temp_lvals reads)
+    (* Per C99 6.5p2 and Frama-C CIL UnspecifiedSequence spec:
+       - Two distinct items writing the same non-temp lval is a write-write hazard.
+       - Item i writing a non-temp lval that Item j reads is a write-read hazard UNLESS
+         Item j is a pure post-inc/dec temp snapshot (tmp = v) OR Item i reads a
+         CIL temp produced by Item j (e.g. `t[1] ^= L32(...)` or `*p++ = c`). *)
+    let indexed = List.mapi (fun idx (st, _modifs, writes, reads, _) ->
+      (idx, st, non_temp_lvals writes, non_temp_lvals reads,
+       stmt_produced_temps st, stmt_read_temps st)
     ) items in
-    List.exists (fun (i, _mi, wi, _ri) ->
-      List.exists (fun (j, mj, wj, rj) ->
+    List.exists (fun (i, _sti, wi, _ri, _tpi, tri) ->
+      List.exists (fun (j, stj, wj, rj, tpj, _trj) ->
         i <> j &&
-        List.exists (fun v -> List.mem v mj || List.mem v wj || List.mem v rj) wi
+        let ww = List.exists (fun v -> List.mem v wj) wi in
+        let wr = List.exists (fun v -> List.mem v rj) wi in
+        let i_depends_on_j = List.exists (fun t -> List.mem t tpj) tri in
+        let j_is_snapshot = is_pure_temp_snapshot stj in
+        ww || (wr && not i_depends_on_j && not j_is_snapshot)
       ) indexed
     ) indexed
 
@@ -424,9 +466,16 @@ and export_stmt (s : stmt) : J.t list =
     let ej = match e_opt with None -> `Null | Some e -> export_exp e in
     [ `Assoc [ ("kind", str "return"); ("expr", ej) ] ]
   | Goto (target_ref, loc) ->
-    let line = Fclib.Fileloc.line loc in
-    let _ = !target_ref in
-    [ `Assoc [ ("kind", str "goto"); ("id", int_j line) ] ]
+    let is_synthetic_return =
+      List.exists (function Label (_, _, false) -> true | _ -> false) (!target_ref).labels
+    in
+    (match (!target_ref).skind with
+     | Return (e_opt, _) when is_synthetic_return ->
+       let ej = match e_opt with None -> `Null | Some e -> export_exp e in
+       [ `Assoc [ ("kind", str "return"); ("expr", ej) ] ]
+     | _ ->
+       let line = Fclib.Fileloc.line loc in
+       [ `Assoc [ ("kind", str "goto"); ("id", int_j line) ] ])
   | Break _ -> [ `Assoc [ ("kind", str "break") ] ]
   | Continue _ -> [ `Assoc [ ("kind", str "continue") ] ]
   | If (cond, tb, eb, _) ->
@@ -535,7 +584,48 @@ let rec export_global_init (ty : typ) (init_opt : init option) : J.t list =
             | None -> ())
          | _ -> ()
        ) items;
-       Array.to_list tbl |> List.concat_map (fun oi -> export_global_init et oi)
+       let rec trim_trailing_none i =
+         if i < 0 then -1
+         else if tbl.(i) <> None then i
+         else trim_trailing_none (i - 1)
+       in
+       let last_some = trim_trailing_none (len - 1) in
+       let prefix =
+         List.init (last_some + 1) (fun i -> export_global_init et tbl.(i))
+         |> List.concat
+       in
+       let trailing_elems = len - (last_some + 1) in
+       let raw =
+         if trailing_elems > 0 then
+           let esz = try Cil.bytesSizeOf et with _ -> 1 in
+           prefix @ [ `Assoc [ ("kind", str "space"); ("size", int_j (trailing_elems * esz)) ] ]
+         else prefix
+       in
+       let zero_item_bytes = function
+         | `Assoc fs ->
+           (match List.assoc_opt "kind" fs with
+            | Some (`String "space") ->
+              (match List.assoc_opt "size" fs with Some (`Int n) -> Some n | _ -> None)
+            | Some (`String "int8") ->
+              (match List.assoc_opt "value" fs with Some (`String "0") -> Some 1 | _ -> None)
+            | Some (`String "int16") ->
+              (match List.assoc_opt "value" fs with Some (`String "0") -> Some 2 | _ -> None)
+            | Some (`String "int32") ->
+              (match List.assoc_opt "value" fs with Some (`String "0") -> Some 4 | _ -> None)
+            | Some (`String "int64") ->
+              (match List.assoc_opt "value" fs with Some (`String "0") -> Some 8 | _ -> None)
+            | _ -> None)
+         | _ -> None
+       in
+       let rec strip_rev acc = function
+         | x :: tl ->
+           (match zero_item_bytes x with
+            | Some k -> strip_rev (acc + k) tl
+            | None -> (List.rev (x :: tl), acc))
+         | [] -> ([], acc)
+       in
+       let (p2, tz) = strip_rev 0 (List.rev raw) in
+       if tz > 0 then p2 @ [ `Assoc [ ("kind", str "space"); ("size", int_j tz) ] ] else p2
      | TComp ci when ci.cstruct ->
        let fields = Option.value ~default:[] ci.cfields in
        List.concat_map (fun fi ->
@@ -608,20 +698,192 @@ let export_properties () : J.t =
   );
   `List (List.rev !props)
 
-let export_eva_ival_for_var req vi : J.t option =
-  match Eva.Results.(req |> eval_var vi |> as_ival) with
-  | Ok ival ->
-    (match Ival.min_and_max ival with
-     | Some mn, Some mx ->
-       Some (`Assoc [
-         ("var", str vi.vname);
-         ("vid", int_j vi.vid);
-         ("kind", str "int");
-         ("min", z_j mn);
-         ("max", z_j mx);
-       ])
-     | _ -> None)
-  | Error _ -> None
+let ikind_signed_bits (ik : ikind) : bool * int =
+  match ik with
+  | IBool -> (false, 8)
+  | IChar -> (not (Machine.char_is_unsigned ()), 8)
+  | ISChar -> (true, 8)
+  | IUChar -> (false, 8)
+  | IShort -> (true, 16)
+  | IUShort -> (false, 16)
+  | IInt -> (true, 32)
+  | IUInt -> (false, 32)
+  | ILong | ILongLong -> (true, 64)
+  | IULong | IULongLong -> (false, 64)
+  | IInt128 -> (true, 128)
+  | IUInt128 -> (false, 128)
+
+let ival_align (ival : Ival.t) (mn : Z.t) (mx : Z.t) : Z.t =
+  if Z.equal mn mx then
+    (* Singleton offset: use greatest power of 2 <= 8 dividing mn *)
+    if Z.equal (Z.erem mn (Z.of_int 8)) Z.zero then Z.of_int 8
+    else if Z.equal (Z.erem mn (Z.of_int 4)) Z.zero then Z.of_int 4
+    else if Z.equal (Z.erem mn (Z.of_int 2)) Z.zero then Z.of_int 2
+    else Z.one
+  else
+    let (_, _, rem, modu) = Ival.min_max_r_mod ival in
+    if Z.gt modu Z.zero && Z.equal rem Z.zero then
+      if Z.equal (Z.erem modu (Z.of_int 8)) Z.zero then Z.of_int 8
+      else if Z.equal (Z.erem modu (Z.of_int 4)) Z.zero then Z.of_int 4
+      else if Z.equal (Z.erem modu (Z.of_int 2)) Z.zero then Z.of_int 2
+      else Z.one
+    else Z.one
+
+let base_byte_size_opt (b : Base.t) : Z.t option =
+  if Base.is_null b then None
+  else
+    try
+      let bits = Z_or_top.project (Base.bits_sizeof b) in
+      if Z.gt bits Z.zero && Z.equal (Z.erem bits (Z.of_int 8)) Z.zero then
+        Some (Z.div bits (Z.of_int 8))
+      else None
+    with _ -> None
+
+let export_eva_ptr_for_var req vi : J.t option =
+  try
+    let cv = Eva.Results.(req |> eval_var vi |> as_cvalue) in
+    if Cvalue.V.is_bottom cv || Cvalue.V.is_topint cv || Cvalue.V.contains_zero cv then None
+    else
+      let entries = ref [] in
+      let valid = ref true in
+      (try
+         Cvalue.V.fold_i (fun b ival () ->
+           match base_byte_size_opt b, Ival.min_and_max ival with
+           | Some bsz, (Some mn, Some mx) when Z.geq mn Z.zero && Z.leq mx bsz ->
+             let al = ival_align ival mn mx in
+             let bname = Format.asprintf "%a" Base.pretty b in
+             entries := (bname, mn, mx, bsz, al) :: !entries
+           | _ -> valid := false
+         ) cv ()
+       with _ -> valid := false);
+      if not !valid then None
+      else
+        match !entries with
+        | [] -> None
+        | [ (bname, mn, mx, bsz, al) ] ->
+          Some (`Assoc [
+            ("var", str vi.vname);
+            ("vid", int_j vi.vid);
+            ("kind", str "ptr");
+            ("base", str bname);
+            ("min_off", z_j mn);
+            ("max_off", z_j mx);
+            ("buf_size", z_j bsz);
+            ("align", z_j al);
+          ])
+        | (_, mn0, mx0, bsz0, al0) :: tl ->
+          let (mn, mx, min_rem, al) =
+            List.fold_left (fun (amn, amx, arem, aal) (_, mn1, mx1, bsz1, al1) ->
+              let rem1 = Z.sub bsz1 mx1 in
+              (Z.min amn mn1, Z.max amx mx1, Z.min arem rem1, Z.gcd aal al1)
+            ) (mn0, mx0, Z.sub bsz0 mx0, al0) tl
+          in
+          if Z.geq min_rem Z.zero && Z.gt al Z.zero then
+            Some (`Assoc [
+              ("var", str vi.vname);
+              ("vid", int_j vi.vid);
+              ("kind", str "ptr_bound");
+              ("min_off", z_j mn);
+              ("max_off", z_j mx);
+              ("min_rem", z_j min_rem);
+              ("align", z_j al);
+            ])
+          else None
+  with _ -> None
+
+let export_eva_val_for_var req vi : J.t option =
+  match (Ast_types.C.unroll vi.vtype).tnode with
+  | TInt ik ->
+    (match Eva.Results.(req |> eval_var vi |> as_ival) with
+     | Ok ival ->
+       (match Ival.min_and_max ival with
+        | Some mn, Some mx ->
+          let (sg, bits) = ikind_signed_bits ik in
+          Some (`Assoc [
+            ("var", str vi.vname);
+            ("vid", int_j vi.vid);
+            ("kind", str "int");
+            ("signed", bool_j sg);
+            ("bits", int_j bits);
+            ("min", z_j mn);
+            ("max", z_j mx);
+          ])
+        | _ -> None)
+     | Error _ -> None)
+  | TPtr _ -> export_eva_ptr_for_var req vi
+  | _ -> None
+
+let export_eva_entry_slots req (formals : varinfo list) : J.t list =
+  List.concat_map (fun vi ->
+    match (Ast_types.C.unroll vi.vtype).tnode with
+    | TPtr pt ->
+      (match (Ast_types.C.unroll pt).tnode with
+       | TComp ci when ci.cstruct ->
+         (match export_eva_ptr_for_var req vi with
+          | Some (`Assoc kvs) when List.assoc_opt "kind" kvs = Some (str "ptr") ->
+            let bname = match List.assoc_opt "base" kvs with Some (`String s) -> s | _ -> "" in
+            let fields = Option.value ~default:[] ci.cfields in
+            let comp_ty = mk_typ (TComp ci) in
+            let ptr_exp = Cil.dummy_exp (Lval (Var vi, NoOffset)) in
+            List.filter_map (fun fi ->
+              match (Ast_types.C.unroll fi.ftype).tnode with
+              | TInt ik when fi.fbitfield = None ->
+                let bit_off = try fst (Cil.bitsOffset comp_ty (Field (fi, NoOffset))) with _ -> -1 in
+                if bit_off < 0 || bit_off mod 8 <> 0 then None
+                else
+                  let lv = (Mem ptr_exp, Field (fi, NoOffset)) in
+                  (match Eva.Results.(req |> eval_lval lv |> as_ival) with
+                   | Ok ival ->
+                     (match Ival.min_and_max ival with
+                      | Some mn, Some mx ->
+                        let (sg, bits) = ikind_signed_bits ik in
+                        Some (`Assoc [
+                          ("ptr_var", str vi.vname);
+                          ("base", str bname);
+                          ("field", str fi.fname);
+                          ("offset", int_j (bit_off / 8));
+                          ("type", export_type fi.ftype);
+                          ("signed", bool_j sg);
+                          ("bits", int_j bits);
+                          ("min", z_j mn);
+                          ("max", z_j mx);
+                        ])
+                      | _ -> None)
+                   | Error _ -> None)
+              | _ -> None
+            ) fields
+          | _ -> [])
+       | _ -> [])
+    | _ -> []
+  ) formals
+
+let export_eva_return_bounds kf (fd : fundec) : J.t =
+  try
+    let ret_st = Kernel_function.find_return kf in
+    if not (Eva.Results.is_reachable ret_st) then `Null
+    else
+      match ret_st.skind with
+      | Return (Some e, _) ->
+        (match (Ast_types.C.unroll (Cil.typeOf e)).tnode with
+         | TInt ik ->
+           let req = Eva.Results.before ret_st in
+           (match Eva.Results.(req |> eval_exp e |> as_ival) with
+            | Ok ival ->
+              (match Ival.min_and_max ival with
+               | Some mn, Some mx ->
+                 let (sg, bits) = ikind_signed_bits ik in
+                 `Assoc [
+                   ("kind", str "int");
+                   ("signed", bool_j sg);
+                   ("bits", int_j bits);
+                   ("min", z_j mn);
+                   ("max", z_j mx);
+                 ]
+               | _ -> `Null)
+            | Error _ -> `Null)
+         | _ -> `Null)
+      | _ -> `Null
+  with _ -> `Null
 
 let export_eva_invariants (user_fns : fundec list) : J.t =
   if not (Eva.Analysis.is_computed ()) then `List []
@@ -631,21 +893,25 @@ let export_eva_invariants (user_fns : fundec list) : J.t =
         let kf = Globals.Functions.get fd.svar in
         if not (Eva.Results.are_available kf) then None
         else
-          let int_vars =
+          let track_vars =
             List.filter (fun vi ->
-              match (Ast_types.C.unroll vi.vtype).tnode with TInt _ -> true | _ -> false
+              match (Ast_types.C.unroll vi.vtype).tnode with
+              | TInt _ | TPtr _ -> true
+              | _ -> false
             ) (fd.sformals @ fd.slocals)
           in
           let start_req = Eva.Results.at_start_of kf in
           let entry_bounds =
-            List.filter_map (export_eva_ival_for_var start_req) fd.sformals
+            List.filter_map (export_eva_val_for_var start_req) fd.sformals
           in
+          let entry_slots = export_eva_entry_slots start_req fd.sformals in
+          let return_bounds = export_eva_return_bounds kf fd in
           let stmt_bounds =
             List.filter_map (fun st ->
               if not (Eva.Results.is_reachable st) then None
               else
                 let req = Eva.Results.before st in
-                let bs = List.filter_map (export_eva_ival_for_var req) int_vars in
+                let bs = List.filter_map (export_eva_val_for_var req) track_vars in
                 Some (`Assoc [
                   ("sid", int_j st.sid);
                   ("reachable", bool_j true);
@@ -660,6 +926,8 @@ let export_eva_invariants (user_fns : fundec list) : J.t =
             ("reached_stmts", int_j reached);
             ("total_stmts", int_j total);
             ("entry_bounds", `List entry_bounds);
+            ("entry_slots", `List entry_slots);
+            ("return_bounds", return_bounds);
             ("stmt_bounds", `List stmt_bounds);
           ])
       ) user_fns
@@ -727,10 +995,36 @@ let export_all (out_path : string) =
     | GVar (vi, init_info, loc) when is_user_loc loc ->
       let readonly = is_type_const vi.vtype in
       let volatile = is_type_volatile vi.vtype in
-      let init_opt =
+      let init_j =
         match init_info.init with
-        | Some (CInit i) -> Some i
-        | _ -> None
+        | Some (CInit i) -> export_global_init vi.vtype (Some i)
+        | Some (StrInit (Str s)) ->
+          let (len, et_opt) =
+            match (Ast_types.C.unroll vi.vtype).tnode with
+            | TArray (et, Some len_e) ->
+              let l = match Cil.constFoldToInt len_e with Some n -> Z.to_int n | None -> String.length s + 1 in
+              (l, Some et)
+            | _ -> (String.length s + 1, None)
+          in
+          let slen = min len (String.length s) in
+          let chars =
+            List.init slen (fun i ->
+              let c = Char.code s.[i] in
+              let v =
+                match et_opt with
+                | Some et ->
+                  (match (Ast_types.C.unroll et).tnode with
+                   | TInt (ISChar | IChar) when not (Machine.char_is_unsigned ()) && c >= 128 -> c - 256
+                   | _ -> c)
+                | None -> c
+              in
+              `Assoc [ ("kind", str "int8"); ("value", z_j (Z.of_int v)) ]
+            )
+          in
+          let rem = len - slen in
+          if rem > 0 then chars @ [ `Assoc [ ("kind", str "space"); ("size", int_j rem) ] ]
+          else chars
+        | _ -> export_global_init vi.vtype None
       in
       globals :=
         (`Assoc [
@@ -738,7 +1032,7 @@ let export_all (out_path : string) =
           ("type", export_type vi.vtype);
           ("readonly", bool_j readonly);
           ("volatile", bool_j volatile);
-          ("init", `List (export_global_init vi.vtype init_opt));
+          ("init", `List init_j);
         ]) :: !globals
     | GFun (fd, loc) when is_user_loc loc ->
       user_fundecs := fd :: !user_fundecs;

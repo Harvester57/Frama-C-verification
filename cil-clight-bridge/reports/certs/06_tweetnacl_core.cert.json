@@ -1,0 +1,273 @@
+{
+  "schema_version": "1.0",
+  "tool": "fc-certc",
+  "status": "certified",
+  "failed_gate": null,
+  "timestamp_utc": "2026-12-09T15:16:24Z",
+  "target": "x86_64-linux",
+  "machdep": "gcc_x86_64",
+  "source": {
+    "path": "tweetnacl_harness.c",
+    "sha256": "0c380f9aefd967518d9ee519af215c4a5c40fdfb13e11d235ec4a41900109acc",
+    "preprocessed_sha256": "3c9c0e81cc8973f94ae4e8cba3de519508f62758a3d6ee4e2c3b7d5779e87bea"
+  },
+  "framac_verification": {
+    "tool": "frama-c-verified",
+    "dropin_version": "Unified Drop-In v4",
+    "version": "35.0~~dev (Bromine)",
+    "wp_enabled": false,
+    "slevel": 256,
+    "ub_and_spec_gate": {
+      "gate_passed": true,
+      "properties_checked": 2,
+      "alarms_total": 0,
+      "alarms_valid": 0,
+      "alarms_unproved": 0,
+      "acsl_total": 2,
+      "acsl_valid": 2,
+      "acsl_unproved": 0,
+      "wp_mutual_induction_cycles": 0,
+      "failing_properties": []
+    }
+  },
+  "rocq_bridge_core": {
+    "module": "CilClightBridge_core",
+    "rocq_report_present": true,
+    "rocq_report_sha256": "6b76d88908fbb537a21e05e0bbb88fd91d3175431714fd2acdae41d34e61cf59",
+    "rocq_version": "The Rocq Prover, version 9.2",
+    "ocaml_version": "5.5.2",
+    "status": "passed",
+    "admitted_count": 0,
+    "zero_custom_axioms": true,
+    "theorem_count": 89,
+    "lemma_count": 194,
+    "total_proved_statements": 283,
+    "assumptions_checked": 89,
+    "closed_under_global_context_count": 52,
+    "stdlib_reals_only_count": 15,
+    "stdlib_reals_and_compcert_count": 22,
+    "extracted_sha256": {
+      "extracted/cil_clight_bridge_core_rocq.ml": "f36653f8a8af7902ab5db8b3b2ca70101a06593cdd1de95d7513a244911f02f2",
+      "extracted/cil_clight_bridge_core_rocq.mli": "e18c44b4e31eba53db1323d0aa00c6db1183d192886aa51279d662dceadf0d25"
+    },
+    "key_theorems": [
+      "MachdepLockstep.check_machdep_x86_64_ok",
+      "MachdepLockstep.check_machdep_char_signed_agree",
+      "MachdepLockstep.check_composite_env_sizeof_agree",
+      "MachdepLockstep.check_composite_env_alignof_agree",
+      "MachdepLockstep.check_composite_env_field_offset_agree",
+      "ValidatorSoundness.validate_expr_eval_sound",
+      "ValidatorSoundness.validate_stmt_core_sound",
+      "ValidatorSoundness.validate_function_body_sound",
+      "ValidatorSoundness.full_stack_ub_freedom_handoff",
+      "CertifiedEvaChecker.check_cfg_fixpoint_inductive",
+      "CertifiedEvaChecker.check_cfg_fixpoint_no_bounds_alarm"
+    ]
+  },
+  "bridge_validation": {
+    "status": "ok",
+    "target": "x86_64-linux",
+    "machdep_check": "ok",
+    "composite_env_check": "ok",
+    "program_validation": "ok",
+    "composites_checked": 0,
+    "globals_checked": 1,
+    "functions_checked": 17,
+    "functions": [
+      {
+        "function": "L32",
+        "status": "ok"
+      },
+      {
+        "function": "ld32",
+        "status": "ok"
+      },
+      {
+        "function": "dl64",
+        "status": "ok"
+      },
+      {
+        "function": "st32",
+        "status": "ok"
+      },
+      {
+        "function": "ts64",
+        "status": "ok"
+      },
+      {
+        "function": "vn",
+        "status": "ok"
+      },
+      {
+        "function": "crypto_verify_16_tweet",
+        "status": "ok"
+      },
+      {
+        "function": "crypto_verify_32_tweet",
+        "status": "ok"
+      },
+      {
+        "function": "core",
+        "status": "ok"
+      },
+      {
+        "function": "crypto_core_salsa20_tweet",
+        "status": "ok"
+      },
+      {
+        "function": "crypto_core_hsalsa20_tweet",
+        "status": "ok"
+      },
+      {
+        "function": "crypto_stream_salsa20_tweet_xor",
+        "status": "ok"
+      },
+      {
+        "function": "crypto_stream_salsa20_tweet",
+        "status": "ok"
+      },
+      {
+        "function": "crypto_stream_xsalsa20_tweet",
+        "status": "ok"
+      },
+      {
+        "function": "crypto_stream_xsalsa20_tweet_xor",
+        "status": "ok"
+      },
+      {
+        "function": "emit_hex32",
+        "status": "ok"
+      },
+      {
+        "function": "main",
+        "status": "ok"
+      }
+    ],
+    "certified_eva_enabled": true,
+    "certified_eva_functions": 1,
+    "certified_eva_results": [
+      {
+        "function": "L32",
+        "status": "outside_fragment",
+        "reason": "non-relational CertifiedEvaChecker check declined (TypeOrSignednessMismatch code=2 detail=513)",
+        "cfg_nodes": 2,
+        "eva_vars_exported": 3
+      },
+      {
+        "function": "ld32",
+        "status": "outside_fragment",
+        "reason": "non-relational CertifiedEvaChecker check declined (TypeOrSignednessMismatch code=2 detail=510)",
+        "cfg_nodes": 9,
+        "eva_vars_exported": 3
+      },
+      {
+        "function": "dl64",
+        "status": "outside_fragment",
+        "reason": "non-relational CertifiedEvaChecker check declined (TypeOrSignednessMismatch code=2 detail=510)",
+        "cfg_nodes": 11,
+        "eva_vars_exported": 3
+      },
+      {
+        "function": "st32",
+        "status": "outside_fragment",
+        "reason": "non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=518)",
+        "cfg_nodes": 9,
+        "eva_vars_exported": 3
+      },
+      {
+        "function": "ts64",
+        "status": "outside_fragment",
+        "reason": "non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=518)",
+        "cfg_nodes": 9,
+        "eva_vars_exported": 3
+      },
+      {
+        "function": "vn",
+        "status": "outside_fragment",
+        "reason": "non-relational CertifiedEvaChecker check declined (TypeOrSignednessMismatch code=2 detail=510)",
+        "cfg_nodes": 12,
+        "eva_vars_exported": 6
+      },
+      {
+        "function": "crypto_verify_16_tweet",
+        "status": "outside_fragment",
+        "reason": "unverified callee: vn",
+        "eva_vars_exported": 3
+      },
+      {
+        "function": "crypto_verify_32_tweet",
+        "status": "outside_fragment",
+        "reason": "unverified callee: vn",
+        "eva_vars_exported": 3
+      },
+      {
+        "function": "core",
+        "status": "outside_fragment",
+        "reason": "unverified callee: ld32",
+        "eva_vars_exported": 14
+      },
+      {
+        "function": "crypto_core_salsa20_tweet",
+        "status": "outside_fragment",
+        "reason": "unverified callee: core",
+        "eva_vars_exported": 5
+      },
+      {
+        "function": "crypto_core_hsalsa20_tweet",
+        "status": "outside_fragment",
+        "reason": "unverified callee: core",
+        "eva_vars_exported": 5
+      },
+      {
+        "function": "crypto_stream_salsa20_tweet_xor",
+        "status": "outside_fragment",
+        "reason": "unverified callee: crypto_core_salsa20_tweet",
+        "eva_vars_exported": 10
+      },
+      {
+        "function": "crypto_stream_salsa20_tweet",
+        "status": "outside_fragment",
+        "reason": "unverified callee: crypto_stream_salsa20_tweet_xor",
+        "eva_vars_exported": 5
+      },
+      {
+        "function": "crypto_stream_xsalsa20_tweet",
+        "status": "outside_fragment",
+        "reason": "unverified callee: crypto_core_hsalsa20_tweet",
+        "eva_vars_exported": 5
+      },
+      {
+        "function": "crypto_stream_xsalsa20_tweet_xor",
+        "status": "outside_fragment",
+        "reason": "unverified callee: crypto_core_hsalsa20_tweet",
+        "eva_vars_exported": 6
+      },
+      {
+        "function": "emit_hex32",
+        "status": "certified",
+        "cfg_nodes": 14,
+        "mem_slots": 0,
+        "module_dag_verified": true,
+        "eva_vars_exported": 4
+      },
+      {
+        "function": "main",
+        "status": "outside_fragment",
+        "reason": "unverified callee: crypto_core_salsa20_tweet",
+        "eva_vars_exported": 7
+      }
+    ]
+  },
+  "compcert_compilation": {
+    "compiler": "ccomp",
+    "opam_package": "coq-compcert.3.18",
+    "banner_version": "The CompCert C verified compiler, version 3.17",
+    "flags": [
+      "-O2"
+    ],
+    "compiled": true,
+    "output_path": "06_tweetnacl_core.ccomp.bin",
+    "binary_sha256": "2975f31b911d26252d0616c520e0ee70db56f5a1616164ff47fc0a63e1d2bbb0",
+    "binary_size_bytes": 16576
+  }
+}

@@ -27,7 +27,7 @@
       Status: <span class="pill ok">CERTIFIED</span>
       &nbsp;|&nbsp; Target: <code>x86_64-linux</code>
       &nbsp;|&nbsp; Machdep: <code>gcc_x86_64</code>
-      &nbsp;|&nbsp; Generated: <code>2026-12-09T10:58:53Z</code>
+      &nbsp;|&nbsp; Generated: <code>2026-12-09T15:16:20Z</code>
     </div>
   </div>
 
@@ -37,7 +37,7 @@
       <tbody>
         <tr><th>Source File</th><td><code>mem_primitives.c</code></td></tr>
         <tr><th>Source SHA-256</th><td><code>dd2ea9a58057e534b3beddcaed2986f9f232f5ff12d97b5fcd0b5e7f9e8b8e43</code></td></tr>
-        <tr><th>Preprocessed SHA-256</th><td><code>3bfec14b9162796b3ec7ccf8459e4d2313ddc41e5a7469a2f8028db42221b3c1</code></td></tr>
+        <tr><th>Preprocessed SHA-256</th><td><code>f82831b0cba4ecfea342a20525293ea7c922fb4345ec7788743b091a9bfaf9b3</code></td></tr>
         <tr><th>Failed Gate (if any)</th><td><code>none</code></td></tr>
         <tr><th>Output Binary</th><td><code>05_c99_mem_primitives.ccomp.bin</code></td></tr>
         <tr><th>Binary SHA-256</th><td><code>1c7a5b4000d0781a546d50041e79f32ef7191a2ccfb9a5cb680ab8a7ee9d0940</code></td></tr>
@@ -64,8 +64,8 @@
     <table>
       <tbody>
         <tr><th>Rocq Core Module</th><td><code>CilClightBridge_core</code> (The Rocq Prover, version 9.2)</td></tr>
-        <tr><th>Proved Statements</th><td>63 Theorems + 48 Lemmas = 111 (Admitted: 0 | Custom axioms: 0)</td></tr>
-        <tr><th>Print Assumptions Audit</th><td>47 Closed, 8 Stdlib.Reals-only, 8 Stdlib.Reals + CompCert Events</td></tr>
+        <tr><th>Proved Statements</th><td>89 Theorems + 194 Lemmas = 283 (Admitted: 0 | Custom axioms: 0)</td></tr>
+        <tr><th>Print Assumptions Audit</th><td>52 Closed, 15 Stdlib.Reals-only, 22 Stdlib.Reals + CompCert Events</td></tr>
         <tr><th>Machdep Lockstep</th><td><span class="pill ok">ok</span></td></tr>
         <tr><th>Composite Layout Check</th><td><span class="pill ok">ok</span> (0 composites)</td></tr>
         <tr><th>Program Translation Validation</th><td><span class="pill ok">ok</span> </td></tr>
@@ -79,7 +79,7 @@
     <h3>CertifiedEvaChecker Post-Fixpoint Verification (TCB Reduction)</h3>
     <table>
       <thead><tr><th>Function</th><th>Status</th><th>CFG Nodes / Note</th></tr></thead>
-      <tbody><tr><td><code>mem_span_end</code></td><td><span class='pill ok'>certified</span></td><td>2</td></tr><tr><td><code>fc_memset</code></td><td><span class='pill warn'>outside_fragment</span></td><td>function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment</td></tr><tr><td><code>fc_memmove_region</code></td><td><span class='pill warn'>outside_fragment</span></td><td>function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment</td></tr><tr><td><code>fc_memcmp</code></td><td><span class='pill warn'>outside_fragment</span></td><td>function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment</td></tr><tr><td><code>fc_strnlen</code></td><td><span class='pill warn'>outside_fragment</span></td><td>function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment</td></tr><tr><td><code>emit_hex32</code></td><td><span class='pill warn'>outside_fragment</span></td><td>function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment</td></tr><tr><td><code>main</code></td><td><span class='pill warn'>outside_fragment</span></td><td>function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment</td></tr></tbody>
+      <tbody><tr><td><code>mem_span_end</code></td><td><span class='pill ok'>certified</span></td><td>3</td></tr><tr><td><code>fc_memset</code></td><td><span class='pill warn'>outside_fragment</span></td><td>non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=518)</td></tr><tr><td><code>fc_memmove_region</code></td><td><span class='pill ok'>certified</span></td><td>21</td></tr><tr><td><code>fc_memcmp</code></td><td><span class='pill ok'>certified</span></td><td>18</td></tr><tr><td><code>fc_strnlen</code></td><td><span class='pill ok'>certified</span></td><td>13</td></tr><tr><td><code>emit_hex32</code></td><td><span class='pill ok'>certified</span></td><td>14</td></tr><tr><td><code>main</code></td><td><span class='pill warn'>outside_fragment</span></td><td>unverified callee: fc_memset</td></tr></tbody>
     </table>
     <h3>Machine-Checked Bridge Theorems</h3>
     <ul><li><code>MachdepLockstep.check_machdep_x86_64_ok</code></li><li><code>MachdepLockstep.check_machdep_char_signed_agree</code></li><li><code>MachdepLockstep.check_composite_env_sizeof_agree</code></li><li><code>MachdepLockstep.check_composite_env_alignof_agree</code></li><li><code>MachdepLockstep.check_composite_env_field_offset_agree</code></li><li><code>ValidatorSoundness.validate_expr_eval_sound</code></li><li><code>ValidatorSoundness.validate_stmt_core_sound</code></li><li><code>ValidatorSoundness.validate_function_body_sound</code></li><li><code>ValidatorSoundness.full_stack_ub_freedom_handoff</code></li><li><code>CertifiedEvaChecker.check_cfg_fixpoint_inductive</code></li><li><code>CertifiedEvaChecker.check_cfg_fixpoint_no_bounds_alarm</code></li></ul>

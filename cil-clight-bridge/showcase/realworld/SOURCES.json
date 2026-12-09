@@ -1,0 +1,138 @@
+{
+  "schema_version": "1.0",
+  "description": "Pinned upstream provenance and SHA-256 checksums for real-world open-source C modules certified offline by fc-certc.",
+  "modules": {
+    "06_tweetnacl_core": {
+      "upstream_project": "TweetNaCl",
+      "upstream_version": "20140427",
+      "upstream_urls": [
+        "https://tweetnacl.cr.yp.to/20140427/tweetnacl.c",
+        "https://tweetnacl.cr.yp.to/20140427/tweetnacl.h"
+      ],
+      "license": "Public Domain",
+      "entry_harness": "06_tweetnacl_core/tweetnacl_harness.c",
+      "files": [
+        {
+          "path": "06_tweetnacl_core/tweetnacl.c",
+          "origin": "verbatim upstream tweetnacl.c (20140427)",
+          "sha256": "02e65bc3013ff2168983365e55906bc783c4c7e0a60d8100f17bb303a17175c4"
+        },
+        {
+          "path": "06_tweetnacl_core/tweetnacl.h",
+          "origin": "verbatim upstream tweetnacl.h (20140427)",
+          "sha256": "43f29ad721d9927b747b0100ab4160c119e7bb180c7c98a66e4bf79d31244287"
+        },
+        {
+          "path": "06_tweetnacl_core/tweetnacl_salsa20_core.c",
+          "origin": "exact lines 1-169 slice of verbatim tweetnacl.c (Salsa20/HSalsa20/XSalsa20 stream core + constant-time verify)",
+          "sha256": "f64a0396c087f91c5216484ec427ed971daab3e49d51835c494456c4b7c5fc17"
+        },
+        {
+          "path": "06_tweetnacl_core/tweetnacl_harness.c",
+          "origin": "deterministic standalone driver exercising Salsa20, HSalsa20, XSalsa20, and crypto_verify_{16,32}",
+          "sha256": "0c380f9aefd967518d9ee519af215c4a5c40fdfb13e11d235ec4a41900109acc"
+        }
+      ]
+    },
+    "07_musl_string": {
+      "upstream_project": "musl libc",
+      "upstream_version": "1.2.5",
+      "upstream_url": "https://deb.debian.org/debian/pool/main/m/musl/musl_1.2.5.orig.tar.gz",
+      "upstream_archive_sha256": "a9a118bbe84d8764da0ea0d28b3ab3fae8477fc7e4085d90102b8596fc7c75e4",
+      "license": "MIT",
+      "entry_harness": "07_musl_string/musl_string_harness.c",
+      "files": [
+        {
+          "path": "07_musl_string/memcmp.c",
+          "origin": "verbatim upstream musl-1.2.5/src/string/memcmp.c",
+          "sha256": "826b1b5e84d3c0fb68be827c051f6dc0d67da17ee3a444e94be0e5360586916f"
+        },
+        {
+          "path": "07_musl_string/strcmp.c",
+          "origin": "verbatim upstream musl-1.2.5/src/string/strcmp.c",
+          "sha256": "3e1793ea2dd358e5c884c4dd232083605d0f6775f7ebe19d03d64fe97068a78f"
+        },
+        {
+          "path": "07_musl_string/strncmp.c",
+          "origin": "verbatim upstream musl-1.2.5/src/string/strncmp.c",
+          "sha256": "df801c43304b27dcda67f219a7a3ca34a8fb06f4e63d21e8a6bcb36b03c3c012"
+        },
+        {
+          "path": "07_musl_string/musl_string_harness.c",
+          "origin": "deterministic standalone driver exercising verbatim musl memcmp, strcmp, and strncmp",
+          "sha256": "37be5ef7f4084793291c67b476f773820b51fc621fc30bee740af3f009b93221"
+        }
+      ]
+    },
+    "08_oscs_powerwindow": {
+      "upstream_project": "Frama-C Open-Source Case Studies (OSCS / TACLeBench PowerWindow)",
+      "upstream_commit": "774c7f6f9cb64cfa70500647c98e2eea14a4be15",
+      "upstream_url": "https://git.frama-c.com/pub/open-source-case-studies/-/archive/774c7f6f9cb64cfa70500647c98e2eea14a4be15/open-source-case-studies-774c7f6f9cb64cfa70500647c98e2eea14a4be15.tar.gz",
+      "upstream_archive_sha256": "bff66a760c0cf327823a6020a1dc7e999ce1cdba53b2b1d7a774fae08057cf7c",
+      "license": "GPL-2.0-or-later (TACLeBench / OSCS)",
+      "entry_harness": "08_oscs_powerwindow/powerwindow_harness.c",
+      "files": [
+        {
+          "path": "08_oscs_powerwindow/powerwindow_debounce.c",
+          "origin": "verbatim upstream oscs/papabench-or-tacle-bench/powerwindow/powerwindow_debounce.c",
+          "sha256": "8866d067913e8075af7f468ded1101293a2366bcc16bd9f27352947431c2c06a"
+        },
+        {
+          "path": "08_oscs_powerwindow/wcclib.c",
+          "origin": "verbatim upstream oscs powerwindow wcclib.c",
+          "sha256": "76cf5c0462338cbbd0e9f8717448e060c74dbc3f28e75f29ce6b0746dc35715c"
+        },
+        {
+          "path": "08_oscs_powerwindow/wcclib.h",
+          "origin": "verbatim upstream oscs powerwindow wcclib.h",
+          "sha256": "9f437b53a4b73f25e721c975d4fb6752e248dd912d7c29337ddaebddf4ba5c21"
+        },
+        {
+          "path": "08_oscs_powerwindow/powerwindow_HeaderFiles/powerwindow_debounce.h",
+          "origin": "verbatim upstream oscs powerwindow header",
+          "sha256": "6f3accfaac909a92ad280c38567ff84c67984cf23d45452dcb2ad3a3a0e985b9"
+        },
+        {
+          "path": "08_oscs_powerwindow/powerwindow_HeaderFiles/powerwindow_debounce_private.h",
+          "origin": "verbatim upstream oscs powerwindow header",
+          "sha256": "e835e33855fa14c27f1ca771d21d48ad914f416357148e13c4c687866cb13096"
+        },
+        {
+          "path": "08_oscs_powerwindow/powerwindow_HeaderFiles/powerwindow_debounce_types.h",
+          "origin": "verbatim upstream oscs powerwindow header",
+          "sha256": "b47395145cb787706710e794d083fead8cec6c2d9f12f14a4594fadc031ec0e7"
+        },
+        {
+          "path": "08_oscs_powerwindow/powerwindow_HeaderFiles/powerwindow_model_reference_types.h",
+          "origin": "verbatim upstream oscs powerwindow header",
+          "sha256": "00dc06de7f921d0c448475a77da28dae21a7a72c72b8004d6ad453ca87e48af3"
+        },
+        {
+          "path": "08_oscs_powerwindow/powerwindow_HeaderFiles/powerwindow_rtw_continuous.h",
+          "origin": "verbatim upstream oscs powerwindow header",
+          "sha256": "3581e5506af0b4a15add4e55ebab24840d1b91c242f4ef0f98c255d6be35f642"
+        },
+        {
+          "path": "08_oscs_powerwindow/powerwindow_HeaderFiles/powerwindow_rtw_solver.h",
+          "origin": "verbatim upstream oscs powerwindow header",
+          "sha256": "8ef7736107430a71108cc9ff432832d334c5cdda1def37e38a46de43097a4c13"
+        },
+        {
+          "path": "08_oscs_powerwindow/powerwindow_HeaderFiles/powerwindow_rtwtypes.h",
+          "origin": "verbatim upstream oscs powerwindow header",
+          "sha256": "dcdedceabef48c876de930f58c98fe8d13c191de976f18b96d82df92aeadcb9d"
+        },
+        {
+          "path": "08_oscs_powerwindow/powerwindow_HeaderFiles/powerwindow_tmwtypes.h",
+          "origin": "verbatim upstream oscs powerwindow header",
+          "sha256": "b50f5e67301d90d4f890e01b36f445ba460f8b69e551869026d8c361544f99aa"
+        },
+        {
+          "path": "08_oscs_powerwindow/powerwindow_harness.c",
+          "origin": "deterministic standalone driver exercising verbatim OSCS powerwindow_debounce and wcclib_memset",
+          "sha256": "ddd92394976d0da076b7e53e22e0c16a1efdc6dc00c952fe80f31ada0ab89668"
+        }
+      ]
+    }
+  }
+}

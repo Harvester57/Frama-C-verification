@@ -227,7 +227,7 @@ Fixpoint check_fields_pair (fs1 fs2 : list field_desc) : validation_result unit 
   | f1 :: t1, f2 :: t2 =>
       if fd_is_bitfield f1 || fd_is_bitfield f2 then
         VErr (BitfieldUnsupported (fd_id f1))
-      else if negb (Z.eqb (fd_id f1) (fd_id f2)) then
+      else if negb (Z.gtb (fd_id f1) 0 && Z.eqb (fd_id f1) (fd_id f2)) then
         VErr (MachdepMismatch 21)
       else if negb (Z.eqb (fd_offset f1) (fd_offset f2)) then
         VErr (MachdepMismatch 22)
@@ -245,7 +245,7 @@ Fixpoint check_fields_pair (fs1 fs2 : list field_desc) : validation_result unit 
 Definition check_composite_pair (c1 c2 : comp_desc) : validation_result unit :=
   if cd_packed c1 || cd_packed c2 then
     VErr (BitfieldUnsupported (cd_id c1))
-  else if negb (Z.eqb (cd_id c1) (cd_id c2)) then
+  else if negb (Z.gtb (cd_id c1) 0 && Z.eqb (cd_id c1) (cd_id c2)) then
     VErr (MachdepMismatch 24)
   else if negb (Bool.eqb (cd_is_struct c1) (cd_is_struct c2)) then
     VErr (MachdepMismatch 25)
@@ -256,13 +256,31 @@ Definition check_composite_pair (c1 c2 : comp_desc) : validation_result unit :=
   else
     check_fields_pair (cd_fields c1) (cd_fields c2).
 
-Fixpoint check_composite_env_list (ce1 ce2 : list comp_desc) : validation_result unit :=
+Fixpoint has_comp_id (cid : Z) (ce : list comp_desc) : bool :=
+  match ce with
+  | nil => false
+  | c :: tl => Z.eqb (cd_id c) cid || has_comp_id cid tl
+  end.
+
+Fixpoint no_dup_comp_ids (ce : list comp_desc) : bool :=
+  match ce with
+  | nil => true
+  | c :: tl => negb (has_comp_id (cd_id c) tl) && no_dup_comp_ids tl
+  end.
+
+Fixpoint check_composite_env_list_pair (ce1 ce2 : list comp_desc) : validation_result unit :=
   match ce1, ce2 with
   | nil, nil => VOk tt
   | c1 :: t1, c2 :: t2 =>
-      vbind (check_composite_pair c1 c2) (fun _ => check_composite_env_list t1 t2)
+      vbind (check_composite_pair c1 c2) (fun _ => check_composite_env_list_pair t1 t2)
   | _, _ => VErr (MachdepMismatch 28)
   end.
+
+Definition check_composite_env_list (ce1 ce2 : list comp_desc) : validation_result unit :=
+  if negb (no_dup_comp_ids ce1) then
+    VErr (MachdepMismatch 29)
+  else
+    check_composite_env_list_pair ce1 ce2.
 
 (* Direct CompCert Ctypes.composite_env checker *)
 Definition su_eqb (b : bool) (su : Ctypes.struct_or_union) : bool :=
@@ -322,6 +340,17 @@ Fixpoint check_composite_env (ce : list comp_desc) (cce : Ctypes.composite_env)
   | c :: tl =>
       vbind (check_one_composite_compcert cce c) (fun _ => check_composite_env tl cce)
   end.
+
+Definition check_composite_env_complete (ce : list comp_desc) (cce : Ctypes.composite_env)
+  : validation_result unit :=
+  if negb (no_dup_comp_ids ce) then
+    VErr (MachdepMismatch 38)
+  else
+    vbind (check_composite_env ce cce) (fun _ =>
+      if forallb (fun p => has_comp_id (Z.pos (fst p)) ce) (Maps.PTree.elements cce) then
+        VOk tt
+      else
+        VErr (MachdepMismatch 39)).
 
 (* Predicate: every struct/union id referenced in t is resolved in ce *)
 Fixpoint btype_composites_closed (ce : list comp_desc) (t : btype) : Prop :=
@@ -607,4 +636,54 @@ Theorem check_composite_rejects_bitfield : forall f1 f2 t1 t2,
   check_fields_pair (f1 :: t1) (f2 :: t2) = VErr (BitfieldUnsupported (fd_id f1)).
 Proof.
   intros f1 f2 t1 t2 H. simpl. rewrite H. reflexivity.
+Qed.
+
+Lemma has_comp_id_lookup : forall cid ce,
+  has_comp_id cid ce = true ->
+  exists c, lookup_comp ce cid = Some c.
+Proof.
+  intros cid ce. induction ce as [|hd tl IH]; simpl; intro H.
+  - discriminate.
+  - destruct (Z.eqb (cd_id hd) cid) eqn:E.
+    + exists hd. reflexivity.
+    + apply IH. exact H.
+Qed.
+
+Theorem check_composite_env_complete_no_extra : forall ce cce pid co,
+  check_composite_env_complete ce cce = VOk tt ->
+  Maps.PTree.get pid cce = Some co ->
+  exists c, lookup_comp ce (Z.pos pid) = Some c.
+Proof.
+  intros ce cce pid co Hchk Hget.
+  unfold check_composite_env_complete in Hchk.
+  destruct (no_dup_comp_ids ce) eqn:Hnd; [|discriminate].
+  simpl in Hchk.
+  destruct (check_composite_env ce cce) as [[]|] eqn:Hce; [|discriminate].
+  simpl in Hchk.
+  destruct (forallb (fun p => has_comp_id (Z.pos (fst p)) ce) (Maps.PTree.elements cce))
+    eqn:Hall; [|discriminate].
+  apply forallb_forall with (x := (pid, co)) in Hall.
+  - simpl in Hall. apply has_comp_id_lookup. exact Hall.
+  - apply Maps.PTree.elements_correct. exact Hget.
+Qed.
+
+Theorem check_composite_env_list_rejects_extra_right : forall ce1 ce2 c_extra,
+  length ce1 = length ce2 ->
+  check_composite_env_list ce1 (ce2 ++ c_extra :: nil) = VErr (MachdepMismatch 28) \/
+  check_composite_env_list ce1 (ce2 ++ c_extra :: nil) = VErr (MachdepMismatch 29) \/
+  exists e, check_composite_env_list ce1 (ce2 ++ c_extra :: nil) = VErr e.
+Proof.
+  intros ce1 ce2 c_extra Hlen.
+  unfold check_composite_env_list.
+  destruct (no_dup_comp_ids ce1) eqn:Hnd.
+  - clear Hnd. simpl. right; right.
+    revert ce2 Hlen.
+    induction ce1 as [|a t1 IH]; intros [|b t2] Hlen; simpl in *.
+    + exists (MachdepMismatch 28). reflexivity.
+    + discriminate.
+    + discriminate.
+    + destruct (check_composite_pair a b) as [[]|e] eqn:Ep.
+      * simpl. apply IH. injection Hlen as Hlen'. exact Hlen'.
+      * exists e. reflexivity.
+  - simpl. right; left. reflexivity.
 Qed.

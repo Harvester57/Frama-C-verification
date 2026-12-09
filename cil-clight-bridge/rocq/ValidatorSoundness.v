@@ -8,7 +8,7 @@ From Stdlib Require Import ZArith Lia Bool List.
 From compcert.lib Require Import Integers Floats Coqlib Maps.
 From compcert.common Require Import Errors Values AST Events Globalenvs Memory.
 From compcert.cfrontend Require Import Ctypes Cop Clight ClightBigstep.
-From CilClightBridge Require Import CilBridgeTypes MachdepLockstep CilClightValidator ClightEmbedding.
+From CilClightBridge Require Import CilBridgeTypes MachdepLockstep ClightEmbedding CilClightNormalize CilClightValidator.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -215,9 +215,10 @@ Proof.
   - destruct (validate_stmt_core tm0 cs1 ks1) as [tm1|] eqn:H1; [|discriminate].
     eapply tm_extends_trans; [eapply IHcs1; exact H1 | eapply IHcs2; exact H].
   - destruct (validate_expr tm0 cond cond0) as [[]|]; [|discriminate].
-    destruct (validate_stmt_core tm0 cs1 ks1); [|discriminate].
-    destruct (validate_stmt_core tm0 cs2 ks2); [|discriminate].
-    inversion H; subst; apply tm_extends_refl.
+    destruct (validate_stmt_core tm0 cs1 ks1) as [tm1|] eqn:Ht1; [|discriminate].
+    destruct (validate_stmt_core tm0 cs2 ks2) as [tm2|] eqn:Ht2; [|discriminate].
+    simpl in H; destruct (tm_eqb tm1 tm2); inversion H; subst;
+      [eapply IHcs1; exact Ht1 | apply tm_extends_refl].
   - destruct (validate_stmt_core tm0 cs1 ks1); [|discriminate].
     destruct (validate_stmt_core tm0 cs2 ks2); [|discriminate].
     inversion H; subst; apply tm_extends_refl.
@@ -962,22 +963,38 @@ Proof.
     destruct (validate_expr tm cond cond0) as [[]|] eqn:Hc; [|discriminate].
     destruct (validate_stmt_core tm cs1 ks1) as [tm1|] eqn:Ht; [|discriminate].
     destruct (validate_stmt_core tm cs2 ks2) as [tm2|] eqn:Hf; [|discriminate].
-    inversion H1; subst tm'. destruct H2 as [Hnht Hnhf].
-    destruct b.
-    + destruct (IHHexec tm cs1 ks1 tm1 le_cl eq_refl (SR_val tm cs1 ks1 tm1 Ht Hnht) Hrel)
-        as [le_cl' [Hex [Hrel' _]]].
-      exists le_cl'. split; [|split]; [| exact Hrel' | intro; exact Hrel'].
-      eapply exec_Sifthenelse.
-      * eapply (proj1 (validate_expr_eval_sound ge e le le_cl m tm _ _ Hc Hrel)); exact H.
-      * rewrite to_clight_expr_typeof, <- (validate_expr_typeof tm cond cond0 Hc), <- cil_to_clight_expr_typeof. exact H0.
-      * exact Hex.
-    + destruct (IHHexec tm cs2 ks2 tm2 le_cl eq_refl (SR_val tm cs2 ks2 tm2 Hf Hnhf) Hrel)
-        as [le_cl' [Hex [Hrel' _]]].
-      exists le_cl'. split; [|split]; [| exact Hrel' | intro; exact Hrel'].
-      eapply exec_Sifthenelse.
-      * eapply (proj1 (validate_expr_eval_sound ge e le le_cl m tm _ _ Hc Hrel)); exact H.
-      * rewrite to_clight_expr_typeof, <- (validate_expr_typeof tm cond cond0 Hc), <- cil_to_clight_expr_typeof. exact H0.
-      * exact Hex.
+    simpl in H1; destruct (tm_eqb tm1 tm2) eqn:Etm; inversion H1; subst tm'; clear H1; destruct H2 as [Hnht Hnhf].
+    + apply tm_eqb_eq in Etm; subst tm2.
+      destruct b.
+      * destruct (IHHexec tm cs1 ks1 tm1 le_cl eq_refl (SR_val tm cs1 ks1 tm1 Ht Hnht) Hrel)
+          as [le_cl' [Hex [Hrel' Hrel1]]].
+        exists le_cl'. split; [|split]; [| exact Hrel' | exact Hrel1].
+        eapply exec_Sifthenelse.
+        -- eapply (proj1 (validate_expr_eval_sound ge e le le_cl m tm _ _ Hc Hrel)); exact H.
+        -- rewrite to_clight_expr_typeof, <- (validate_expr_typeof tm cond cond0 Hc), <- cil_to_clight_expr_typeof. exact H0.
+        -- exact Hex.
+      * destruct (IHHexec tm cs2 ks2 tm1 le_cl eq_refl (SR_val tm cs2 ks2 tm1 Hf Hnhf) Hrel)
+          as [le_cl' [Hex [Hrel' Hrel1]]].
+        exists le_cl'. split; [|split]; [| exact Hrel' | exact Hrel1].
+        eapply exec_Sifthenelse.
+        -- eapply (proj1 (validate_expr_eval_sound ge e le le_cl m tm _ _ Hc Hrel)); exact H.
+        -- rewrite to_clight_expr_typeof, <- (validate_expr_typeof tm cond cond0 Hc), <- cil_to_clight_expr_typeof. exact H0.
+        -- exact Hex.
+    + destruct b.
+      * destruct (IHHexec tm cs1 ks1 tm1 le_cl eq_refl (SR_val tm cs1 ks1 tm1 Ht Hnht) Hrel)
+          as [le_cl' [Hex [Hrel' _]]].
+        exists le_cl'. split; [|split]; [| exact Hrel' | intro; exact Hrel'].
+        eapply exec_Sifthenelse.
+        -- eapply (proj1 (validate_expr_eval_sound ge e le le_cl m tm _ _ Hc Hrel)); exact H.
+        -- rewrite to_clight_expr_typeof, <- (validate_expr_typeof tm cond cond0 Hc), <- cil_to_clight_expr_typeof. exact H0.
+        -- exact Hex.
+      * destruct (IHHexec tm cs2 ks2 tm2 le_cl eq_refl (SR_val tm cs2 ks2 tm2 Hf Hnhf) Hrel)
+          as [le_cl' [Hex [Hrel' _]]].
+        exists le_cl'. split; [|split]; [| exact Hrel' | intro; exact Hrel'].
+        eapply exec_Sifthenelse.
+        -- eapply (proj1 (validate_expr_eval_sound ge e le le_cl m tm _ _ Hc Hrel)); exact H.
+        -- rewrite to_clight_expr_typeof, <- (validate_expr_typeof tm cond cond0 Hc), <- cil_to_clight_expr_typeof. exact H0.
+        -- exact Hex.
   - (* Sreturn None *)
     inversion Href; subst; [|destruct s1 as [|[k1 b1] tl1]; simpl in Hs; discriminate].
     destruct cs; simpl in Hs; try discriminate; destruct e0; try discriminate.
@@ -1105,31 +1122,37 @@ Proof.
   eapply stmt_refines_exec_sound; [exact Hexec | reflexivity | constructor; assumption | exact Hrel].
 Qed.
 
-(* Clean function-level preservation theorem *)
+(* Clean function-level preservation theorem (composing verified AST normalizers) *)
 Theorem validate_function_body_sound : forall fe ge e le_cil le_cl m cf kf tr le_cil' m' out vres,
   validate_function cf kf = VOk tt ->
-  norm_cil_stmt (cf_body cf) = cf_body cf ->
-  norm_clight_stmt (kf_body kf) = kf_body kf ->
-  no_hoisted_set (cf_body cf) (kf_body kf) ->
+  no_hoisted_set (norm_cil_body (cf_return cf) (cf_body cf)) (norm_clight_body (kf_body kf)) ->
   temp_env_rel nil le_cil le_cl ->
   ClightBigstep.exec_stmt fe ge e le_cil m (cil_to_clight_stmt (cf_body cf)) tr le_cil' m' out ->
   ClightBigstep.outcome_result_value out (to_ctype (cf_return cf)) vres m' ->
-  exists le_cl',
-    ClightBigstep.exec_stmt fe ge e le_cl m (to_clight_stmt (kf_body kf)) tr le_cl' m' out /\
-    ClightBigstep.outcome_result_value out (to_ctype (kf_return kf)) vres m'.
+  exists le_cl' out',
+    ClightBigstep.exec_stmt fe ge e le_cl m (to_clight_stmt (kf_body kf)) tr le_cl' m' out' /\
+    ClightBigstep.outcome_result_value out' (to_ctype (kf_return kf)) vres m'.
 Proof.
-  intros fe ge e le_cil le_cl m cf kf tr le_cil' m' out vres Hval Hnc Hnk Hnh Hrel Hexec Hres.
+  intros fe ge e le_cil le_cl m cf kf tr le_cil' m' out vres Hval Hnh Hrel Hexec Hres.
   unfold validate_function in Hval.
   destruct (Z.gtb (cf_id cf) 0 && Z.eqb (cf_id cf) (kf_id kf)); [|discriminate].
   destruct (validate_type (cf_return cf) (kf_return kf)) as [[]|] eqn:Hret; [|discriminate].
   destruct (validate_var_list (cf_params cf) (kf_params kf)) as [[]|]; [|discriminate].
   destruct (validate_var_list (cf_vars cf) (kf_vars kf)) as [[]|]; [|discriminate].
-  unfold validate_stmt in Hval. rewrite Hnc, Hnk in Hval.
-  destruct (validate_stmt_core nil (cf_body cf) (kf_body kf)) as [tm'|] eqn:Hb; [|discriminate].
+  destruct (validate_stmt_core nil
+              (norm_cil_body (cf_return cf) (cf_body cf))
+              (norm_clight_body (kf_body kf))) as [tm'|] eqn:Hb; [|discriminate].
   apply validate_type_eq in Hret.
-  destruct (validate_stmt_core_sound fe ge e le_cil le_cl m nil (cf_body cf) (kf_body kf) tm'
-              tr le_cil' m' out Hb Hnh Hrel Hexec) as [le_cl' [Hex _]].
-  exists le_cl'. split; [exact Hex | rewrite <- Hret; exact Hres].
+  destruct (norm_cil_body_sound fe ge e (cf_return cf) (cf_body cf)
+              le_cil m tr le_cil' m' out Hexec) as [le_cil1 [out' [Hnorm_cil Hres_iff]]].
+  destruct (validate_stmt_core_sound fe ge e le_cil le_cl m nil
+              (norm_cil_body (cf_return cf) (cf_body cf))
+              (norm_clight_body (kf_body kf)) tm'
+              tr le_cil1 m' out' Hb Hnh Hrel Hnorm_cil) as [le_cl' [Hex_norm _]].
+  destruct (norm_clight_body_sound fe ge e (kf_body kf) le_cl m tr le_cl' m' out' Hex_norm)
+    as [le_cl_orig Hex_orig].
+  exists le_cl_orig, out'. split; [exact Hex_orig |].
+  rewrite <- Hret. apply Hres_iff. exact Hres.
 Qed.
 
 (* ========================================================================= *)
@@ -1364,15 +1387,13 @@ Definition c99_stmt_ub_free
 Theorem full_stack_ub_freedom_handoff : forall cp kp cf kf fe ge e le_cil le_cl m,
   validate_program cp kp = VOk tt ->
   In (cf, kf) (combine (cp_functions cp) (kp_functions kp)) ->
-  norm_cil_stmt (cf_body cf) = cf_body cf ->
-  norm_clight_stmt (kf_body kf) = kf_body kf ->
-  no_hoisted_set (cf_body cf) (kf_body kf) ->
+  no_hoisted_set (norm_cil_body (cf_return cf) (cf_body cf)) (norm_clight_body (kf_body kf)) ->
   temp_env_rel nil le_cil le_cl ->
   c99_stmt_ub_free fe ge e le_cil m (cf_body cf) ->
   exists tr le_cl' m' out,
     ClightBigstep.exec_stmt fe ge e le_cl m (to_clight_stmt (kf_body kf)) tr le_cl' m' out.
 Proof.
-  intros cp kp cf kf fe ge e le_cil le_cl m Hprog Hin Hnc Hnk Hnh Hrel Hub.
+  intros cp kp cf kf fe ge e le_cil le_cl m Hprog Hin Hnh Hrel Hub.
   unfold validate_program in Hprog.
   destruct (check_machdep (cp_machdep cp) (kp_target kp)) as [[]|]; [|discriminate].
   destruct (check_composite_env_list (cp_composites cp) (kp_composites kp)) as [[]|]; [|discriminate].
@@ -1394,9 +1415,16 @@ Proof.
   destruct (validate_type (cf_return cf) (kf_return kf)) as [[]|]; [|discriminate].
   destruct (validate_var_list (cf_params cf) (kf_params kf)) as [[]|]; [|discriminate].
   destruct (validate_var_list (cf_vars cf) (kf_vars kf)) as [[]|]; [|discriminate].
-  unfold validate_stmt in Hvf. rewrite Hnc, Hnk in Hvf.
-  destruct (validate_stmt_core nil (cf_body cf) (kf_body kf)) as [tm'|] eqn:Hb; [|discriminate].
-  destruct (validate_stmt_core_sound fe ge e le_cil le_cl m nil (cf_body cf) (kf_body kf) tm'
-              tr le_cil' m' out Hb Hnh Hrel Hexec) as [le_cl' [Hex _]].
-  exists tr, le_cl', m', out. exact Hex.
+  destruct (validate_stmt_core nil
+              (norm_cil_body (cf_return cf) (cf_body cf))
+              (norm_clight_body (kf_body kf))) as [tm'|] eqn:Hb; [|discriminate].
+  destruct (norm_cil_body_sound fe ge e (cf_return cf) (cf_body cf)
+              le_cil m tr le_cil' m' out Hexec) as [le_cil1 [out' [Hnorm_cil _]]].
+  destruct (validate_stmt_core_sound fe ge e le_cil le_cl m nil
+              (norm_cil_body (cf_return cf) (cf_body cf))
+              (norm_clight_body (kf_body kf)) tm'
+              tr le_cil1 m' out' Hb Hnh Hrel Hnorm_cil) as [le_cl' [Hex_norm _]].
+  destruct (norm_clight_body_sound fe ge e (kf_body kf) le_cl m tr le_cl' m' out' Hex_norm)
+    as [le_cl_orig Hex_orig].
+  exists tr, le_cl_orig, m', out'. exact Hex_orig.
 Qed.
