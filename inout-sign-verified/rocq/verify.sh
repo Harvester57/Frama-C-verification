@@ -13,6 +13,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
+HPTMAP_ROCQ_DIR="${HPTMAP_ROCQ_DIR:-../../hptmap-verified/rocq}"
 IVAL_ROCQ_DIR="${IVAL_ROCQ_DIR:-../../ival-verified/rocq}"
 FVAL_ROCQ_DIR="${FVAL_ROCQ_DIR:-../../fval-verified/rocq}"
 OFFSETMAP_ROCQ_DIR="${OFFSETMAP_ROCQ_DIR:-../../offsetmap-verified/rocq}"
@@ -75,7 +76,7 @@ finish() {
 }
 trap finish EXIT
 
-for dep_dir in "$IVAL_ROCQ_DIR" "$FVAL_ROCQ_DIR" "$OFFSETMAP_ROCQ_DIR" "$CVALUE_ROCQ_DIR" "$MODEL_ROCQ_DIR"; do
+for dep_dir in "$HPTMAP_ROCQ_DIR" "$IVAL_ROCQ_DIR" "$FVAL_ROCQ_DIR" "$OFFSETMAP_ROCQ_DIR" "$CVALUE_ROCQ_DIR" "$MODEL_ROCQ_DIR"; do
   if [ ! -d "$dep_dir" ]; then
     echo "ERROR: Required sibling theory directory not found: $dep_dir" >&2
     exit 1
@@ -185,7 +186,7 @@ PY
 CURRENT_GATE=2
 echo "[2/6] Running clean offline Rocq 9.2 + Flocq + CompCert 3.18 multi-theory build via dune..."
 cp -f dune-project "$WORK_DIR/dune-project"
-mkdir -p "$WORK_DIR/ival" "$WORK_DIR/fval" "$WORK_DIR/offsetmap" "$WORK_DIR/cvalue" \
+mkdir -p "$WORK_DIR/hptmap" "$WORK_DIR/ival" "$WORK_DIR/fval" "$WORK_DIR/offsetmap" "$WORK_DIR/cvalue" \
   "$WORK_DIR/model" "$WORK_DIR/inoutsign"
 
 copy_theory_no_extract() {
@@ -201,6 +202,7 @@ copy_theory_no_extract() {
   done
 }
 
+copy_theory_no_extract "$HPTMAP_ROCQ_DIR" "$WORK_DIR/hptmap"
 copy_theory_no_extract "$IVAL_ROCQ_DIR" "$WORK_DIR/ival"
 copy_theory_no_extract "$FVAL_ROCQ_DIR" "$WORK_DIR/fval"
 copy_theory_no_extract "$OFFSETMAP_ROCQ_DIR" "$WORK_DIR/offsetmap"
@@ -218,7 +220,7 @@ START_NS="$(date +%s%N)"
 }
 END_NS="$(date +%s%N)"
 BUILD_SECONDS="$(python3 -c "print(round(($END_NS - $START_NS) / 1e9, 3))")"
-CACHE_FILES="$(find . "$IVAL_ROCQ_DIR" "$FVAL_ROCQ_DIR" "$OFFSETMAP_ROCQ_DIR" "$CVALUE_ROCQ_DIR" "$MODEL_ROCQ_DIR" \
+CACHE_FILES="$(find . "$HPTMAP_ROCQ_DIR" "$IVAL_ROCQ_DIR" "$FVAL_ROCQ_DIR" "$OFFSETMAP_ROCQ_DIR" "$CVALUE_ROCQ_DIR" "$MODEL_ROCQ_DIR" \
   \( -name '*.lia.cache' -o -name '*.nia.cache' -o -name '*.nra.cache' \) -print)"
 if [ -n "$CACHE_FILES" ]; then
   echo "ERROR: solver cache files found in the source trees:"
@@ -474,11 +476,13 @@ api_forward_binop api_math_binop api_rewrap_integer api_wrap
 api_forward_cast api_assume_non_zero api_backward_comp_right api_backward_binop
 api_cmp_value api_sign_of_ints api_reduce_with_ints api_sign_mem
 api_var_info api_loc_map api_loc_garbled api_loc_top
-api_sm_top api_sm_add api_sm_find api_sm_binding
-api_sm_bindings api_sm_of_list
-api_sm_remove_upstream api_sm_remove api_sm_remove_variables api_sm_join
-api_sm_is_included api_sm_narrow api_sm_reuse api_sm_start_recursive_call
-api_sm_finalize_recursive_call api_zone_bottom api_zone_top api_zone_var
+api_sm_top api_ps_empty api_ps_add api_sm_add api_sm_add_hc api_sm_find api_sm_binding
+api_sm_bindings api_sm_of_list api_sm_of_list_hc
+api_sm_remove_upstream api_sm_remove api_sm_remove_hc api_sm_remove_variables api_sm_remove_variables_hc
+api_sm_join api_sm_join_hc api_sm_widen_hc api_sm_is_included api_sm_is_included_hc
+api_sm_narrow api_sm_narrow_hc api_sm_filter_shape_hc api_sm_overwrite_shape_hc
+api_sm_reuse api_sm_reuse_shape_hc api_sm_start_recursive_call api_sm_start_recursive_call_hc
+api_sm_finalize_recursive_call api_sm_finalize_recursive_call_shape_hc api_zone_bottom api_zone_top api_zone_var
 api_zone_join api_zone_mem_base api_zone_is_included api_io
 api_io_view api_io_empty api_io_top api_io_join
 api_io_narrow api_io_is_included api_catenate api_io_assign
@@ -555,6 +559,29 @@ let () =
      = [ (z 1, neg); (z 4, api_sign true false true) ]);
   check "is_included reflexive" (api_sm_is_included many many);
   check "reuse keeps unwritten" (api_sm_binding (z 1) (api_sm_reuse [ z 2 ] s1 api_sm_top) = Some neg);
+  (* 2b. HptmapVerified _hc fast_eq and shape combinators *)
+  let id_intern x = x in
+  let peq a b = a == b in
+  check "join_hc physical short-circuit"
+    (api_sm_join_hc id_intern peq peq many many == many);
+  check "widen_hc physical short-circuit"
+    (api_sm_widen_hc id_intern peq peq many many == many);
+  check "is_included_hc physical short-circuit"
+    (api_sm_is_included_hc peq peq many many);
+  check "narrow_hc physical short-circuit"
+    (match api_sm_narrow_hc id_intern peq peq many many with Some r -> r == many | None -> false);
+  let shape = api_ps_add (z 1) (api_ps_add (z 4) api_ps_empty) in
+  check "filter_shape_hc"
+    (api_sm_bindings (api_sm_filter_shape_hc id_intern shape many) = [ (z 1, neg); (z 4, pos) ]);
+  check "overwrite_shape_hc"
+    (api_sm_binding (z 1) (api_sm_overwrite_shape_hc id_intern peq shape many (api_sm_of_list_hc id_intern [ (z 1, zero) ]))
+     = Some zero);
+  check "overwrite_shape_hc drops unwritten in shape"
+    (api_sm_binding (z 4) (api_sm_overwrite_shape_hc id_intern peq shape many (api_sm_of_list_hc id_intern [ (z 1, zero) ]))
+     = None);
+  check "overwrite_shape_hc preserves outside shape"
+    (api_sm_binding (z 2) (api_sm_overwrite_shape_hc id_intern peq shape many (api_sm_of_list_hc id_intern [ (z 1, zero) ]))
+     = Some pos);
   (* 3. Inout *)
   let za = api_zone_var (z 1) in
   let up = api_io_finalize_call_upstream api_io_empty api_io_empty in

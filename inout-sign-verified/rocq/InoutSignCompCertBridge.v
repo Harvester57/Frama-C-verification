@@ -430,12 +430,13 @@ Lemma var_loc_contains : forall b, loc_contains (var_loc b) b 0.
 Proof. intros b. unfold loc_contains, var_loc; simpl. exists (Some [0]). split; [left; reflexivity | left; reflexivity]. Qed.
 
 Theorem bridge_sign_store : forall e blk m m' st b0 i s typ,
+  wf_state st ->
   blk_injective blk -> gamma_sm gamma st (cm_of m blk) -> gamma s (Int.signed i) ->
   Mem.store Mint32 m (blk b0) 0 (Vint i) = Some m' ->
   gamma_sm gamma (sign_add e (var_loc b0) typ s st) (cm_of m' blk).
 Proof.
-  intros e blk m m' st b0 i s typ Inj G Gs S.
-  apply (sign_add_sound e (var_loc b0) typ s st (cm_of m blk) (cm_of m' blk) b0 0 (Int.signed i) G
+  intros e blk m m' st b0 i s typ Hst Inj G Gs S.
+  apply (sign_add_sound e (var_loc b0) typ s st (cm_of m blk) (cm_of m' blk) b0 0 (Int.signed i) Hst G
            (var_loc_contains b0) Gs).
   apply bridge_store_write_rel; assumption.
 Qed.
@@ -450,10 +451,11 @@ Proof.
 Qed.
 
 Theorem bridge_sign_free : forall blk m m' st b0 lo hi,
+  wf_state st ->
   blk_injective blk -> gamma_sm gamma st (cm_of m blk) -> Mem.free m (blk b0) lo hi = Some m' ->
   gamma_sm gamma (sd_leave_scope [b0] st) (cm_of m' blk).
 Proof.
-  intros blk m m' st b0 lo hi Inj G F. apply (sd_leave_scope_sound sign gamma [b0] st (cm_of m blk)); [exact G |].
+  intros blk m m' st b0 lo hi Hst Inj G F. apply (sd_leave_scope_sound sign gamma [b0] st (cm_of m blk)); [exact Hst | exact G |].
   intros b N. unfold cm_of. rewrite (Mem.load_free _ _ _ _ _ F).
   - reflexivity.
   - left. intros E. apply N. left. symmetry. apply Inj. exact E.
@@ -494,19 +496,20 @@ Qed.
     ([ClightBigstep.exec_Sassign]) keeps the sign memory sound once the
     sign of [n] is stored for [x]. *)
 Theorem bridge_sign_exec_assign_const : forall fe (ge : genv) e le m m' le' x bx n st blk env typ,
+  wf_state st ->
   blk_injective blk -> e ! x = Some (blk bx, tint) ->
   gamma_sm gamma st (cm_of m blk) ->
   exec_stmt fe ge e le m (Sassign (Evar x tint) (Econst_int n tint)) E0 le' m' Out_normal ->
   gamma_sm gamma (sign_add env (var_loc bx) typ (inject_int (Int.signed n)) st) (cm_of m' blk).
 Proof.
-  intros fe ge e le m m' le' x bx n st blk env typ Inj Ex G H.
+  intros fe ge e le m m' le' x bx n st blk env typ Hst Inj Ex G H.
   inversion H; subst.
   match goal with Hl : eval_lvalue _ _ _ _ (Evar _ _) _ _ _ |- _ =>
     destruct (eval_lvalue_local_var _ _ _ _ _ _ _ _ _ _ Ex Hl) as [-> [-> ->]] end.
   match goal with He : eval_expr _ _ _ _ (Econst_int _ _) _ |- _ => apply eval_const_int in He; subst end.
   match goal with Hc : sem_cast _ _ _ _ = Some _ |- _ => simpl typeof in Hc; rewrite sem_cast_tint_tint in Hc; inversion Hc; subst end.
   match goal with Ha : assign_loc _ _ _ _ _ _ _ _ |- _ => simpl typeof in Ha; apply assign_loc_tint in Ha; simpl in Ha end.
-  apply (bridge_sign_store env blk m m' st bx n _ typ Inj G (inject_int_sound _)). assumption.
+  apply (bridge_sign_store env blk m m' st bx n _ typ Hst Inj G (inject_int_sound _)). assumption.
 Qed.
 
 (** ========================================================================= *)

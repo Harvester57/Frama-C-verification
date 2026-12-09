@@ -1,4 +1,5 @@
 From Stdlib Require Import ZArith Lia Bool List.
+From HptmapVerified Require Export HptKeyBits HptTree HptTreeOps HptCombine HptPredicates HptSet.
 From IvalVerified Require IvalSpec IvalLattice IvalArith.
 From CvalueVerified Require CvalTypes.
 
@@ -31,33 +32,47 @@ Definition base_id : Type := CvalTypes.base_id.
 Definition base_null : base_id := CvalTypes.base_null.
 
 (** ------------------------------------------------------------------------- *)
-(** 2. Association maps keyed by bases ([Hptmap.Make (Base)] upstream)        *)
+(** 2. Canonical Patricia maps keyed by bases ([Hptmap.Make (Base)] upstream) *)
 (** ------------------------------------------------------------------------- *)
 
-(** No canonical form is required: the first binding of a key wins.  A missing
-    key means "top" in [MV] and "coefficient zero" in [MC]. *)
-Definition amap (A : Type) : Type := list (base_id * A).
+(** Backed by [HptmapVerified] canonical big-endian Patricia trees ([ptree]).
+    A missing key means "top" in [MV] and "coefficient zero" in [MC]. *)
+Definition amap (A : Type) : Type := ptree A.
 
-Fixpoint am_find {A : Type} (b : base_id) (m : amap A) : option A :=
-  match m with
-  | [] => None
-  | (k, v) :: q => if Z.eqb k b then Some v else am_find b q
-  end.
+Definition am_empty {A : Type} : amap A := pt_empty.
+
+Definition am_find {A : Type} (b : base_id) (m : amap A) : option A :=
+  pt_find b m.
+
+Definition am_remove_hc {A : Type} (intern : ptree A -> ptree A)
+    (b : base_id) (m : amap A) : amap A :=
+  pt_remove_hc intern b m.
 
 Definition am_remove {A : Type} (b : base_id) (m : amap A) : amap A :=
-  filter (fun kv => negb (Z.eqb (fst kv) b)) m.
+  pt_remove b m.
+
+Definition am_add_hc {A : Type} (intern : ptree A -> ptree A)
+    (b : base_id) (v : A) (m : amap A) : amap A :=
+  pt_add_hc intern b v m.
 
 Definition am_add {A : Type} (b : base_id) (v : A) (m : amap A) : amap A :=
-  (b, v) :: am_remove b m.
+  pt_add b v m.
 
 Definition am_mem {A : Type} (b : base_id) (m : amap A) : bool :=
-  match am_find b m with
-  | Some _ => true
-  | None => false
-  end.
+  pt_mem b m.
+
+Definition am_of_list_hc {A : Type} (intern : ptree A -> ptree A)
+    (l : list (base_id * A)) : amap A :=
+  pt_of_list_hc intern l.
+
+Definition am_of_list {A : Type} (l : list (base_id * A)) : amap A :=
+  pt_of_list l.
+
+Definition am_to_list {A : Type} (m : amap A) : list (base_id * A) :=
+  pt_to_list m.
 
 Definition am_wf {A : Type} (P : A -> Prop) (m : amap A) : Prop :=
-  forall b v, am_find b m = Some v -> P v.
+  wf_ptree m /\ forall b v, am_find b m = Some v -> P v.
 
 (** ------------------------------------------------------------------------- *)
 (** 3. Bounds ([G.Bounds]): an interval with optional infinite ends           *)
@@ -353,6 +368,37 @@ Definition gc_neg (c : gconc) : gconc := (fst c, - snd c).
 Definition gc_scale (k : Z) (c : gconc) : gconc := (fst c, k * snd c).
 
 (** ------------------------------------------------------------------------- *)
+(** 4b. Parametric hash-consing and O(1) fast-equality hooks                  *)
+(** ------------------------------------------------------------------------- *)
+
+Record gauges_hc_hooks : Type := mk_gauges_hc_hooks {
+  gh_mv_intern : ptree gval -> ptree gval;
+  gh_mv_fast_eq : ptree gval -> ptree gval -> bool;
+  gh_gv_fast_eq : gval -> gval -> bool;
+  gh_mc_intern : ptree gbounds -> ptree gbounds;
+  gh_mc_fast_eq : ptree gbounds -> ptree gbounds -> bool;
+  gh_gb_fast_eq : gbounds -> gbounds -> bool
+}.
+
+Definition wf_gauges_hc_hooks (h : gauges_hc_hooks) : Prop :=
+  (forall t, gh_mv_intern h t = t) /\
+  (forall a b, gh_mv_fast_eq h a b = true -> forall k, pt_find k a = pt_find k b) /\
+  (forall a b, gh_gv_fast_eq h a b = true -> a = b) /\
+  (forall t, gh_mc_intern h t = t) /\
+  (forall a b, gh_mc_fast_eq h a b = true -> forall k, pt_find k a = pt_find k b) /\
+  (forall a b, gh_gb_fast_eq h a b = true -> a = b).
+
+Definition gauges_hc_hooks_default : gauges_hc_hooks :=
+  mk_gauges_hc_hooks
+    (fun x => x) (fun _ _ => false) (fun _ _ => false)
+    (fun x => x) (fun _ _ => false) (fun _ _ => false).
+
+Lemma wf_gauges_hc_hooks_default : wf_gauges_hc_hooks gauges_hc_hooks_default.
+Proof.
+  repeat split; try reflexivity; intros; discriminate.
+Qed.
+
+(** ------------------------------------------------------------------------- *)
 (** 5. States                                                                 *)
 (** ------------------------------------------------------------------------- *)
 
@@ -528,15 +574,15 @@ Definition gauge_sub (g1 g2 : gauge) : option gauge :=
 (** 9. State accessors                                                        *)
 (** ------------------------------------------------------------------------- *)
 
-Definition g_empty : gstate := mk_gs [] [].
+Definition g_empty : gstate := mk_gs am_empty [].
 
 (** [G.top]: forget every value and slope but keep the loop stack. *)
 Definition g_top (s : gstate) : gstate :=
-  mk_gs []
+  mk_gs am_empty
     (map (fun sl =>
             match snd sl with
             | PreciseIteration _ => sl
-            | MultipleIterations nb _ => (fst sl, MultipleIterations nb [])
+            | MultipleIterations nb _ => (fst sl, MultipleIterations nb am_empty)
             end)
          (gs_loops s)).
 
@@ -563,81 +609,298 @@ Definition g_eval_gauge (s : gstate) (g : gauge) : gval :=
 (** [G.store_gauge]: bind [b] to the gauge.  Upstream asserts that the
     coefficient facing a [PreciseIteration] loop is zero; here a non-zero one
     makes the store fail ([None]). *)
-Fixpoint g_store_coeffs (b : base_id) (l : list (loop_id * iter_info)) (cs : list gbounds)
+Fixpoint g_store_coeffs_hc (h : gauges_hc_hooks) (b : base_id)
+    (l : list (loop_id * iter_info)) (cs : list gbounds)
   : option (list (loop_id * iter_info)) :=
   match l with
   | [] => Some []
   | (s, ii) :: q =>
       let c := hd gb_zero cs in
-      match g_store_coeffs b q (tl cs) with
+      match g_store_coeffs_hc h b q (tl cs) with
       | None => None
       | Some q' =>
           match ii with
           | PreciseIteration _ =>
               if gb_equal c gb_zero then Some ((s, ii) :: q') else None
           | MultipleIterations nb coeffs =>
-              Some ((s, MultipleIterations nb (am_add b c coeffs)) :: q')
+              Some ((s, MultipleIterations nb (am_add_hc (gh_mc_intern h) b c coeffs)) :: q')
           end
       end
   end.
 
-Definition g_store_gauge (b : base_id) (g : gauge) (s : gstate) : option gstate :=
-  match g_store_coeffs b (gs_loops s) (g_coeffs g) with
-  | Some l => Some (mk_gs (am_add b (g_ct g) (gs_mv s)) l)
+Definition g_store_coeffs (b : base_id) (l : list (loop_id * iter_info)) (cs : list gbounds)
+  : option (list (loop_id * iter_info)) :=
+  g_store_coeffs_hc gauges_hc_hooks_default b l cs.
+
+Definition g_store_gauge_hc (h : gauges_hc_hooks) (b : base_id) (g : gauge) (s : gstate)
+  : option gstate :=
+  match g_store_coeffs_hc h b (gs_loops s) (g_coeffs g) with
+  | Some l => Some (mk_gs (am_add_hc (gh_mv_intern h) b (g_ct g) (gs_mv s)) l)
   | None => None
   end.
 
+Definition g_store_gauge (b : base_id) (g : gauge) (s : gstate) : option gstate :=
+  g_store_gauge_hc gauges_hc_hooks_default b g s.
+
 (** [G.kill_base] (the [tracked_variable] test is the caller's business). *)
-Definition g_kill_base (b : base_id) (s : gstate) : gstate :=
-  mk_gs (am_remove b (gs_mv s))
+Definition g_kill_base_hc (h : gauges_hc_hooks) (b : base_id) (s : gstate) : gstate :=
+  mk_gs (am_remove_hc (gh_mv_intern h) b (gs_mv s))
     (map (fun sl =>
             match snd sl with
             | PreciseIteration _ => sl
             | MultipleIterations nb coeffs =>
-                (fst sl, MultipleIterations nb (am_remove b coeffs))
+                (fst sl, MultipleIterations nb (am_remove_hc (gh_mc_intern h) b coeffs))
             end)
          (gs_loops s)).
+
+Definition g_kill_base (b : base_id) (s : gstate) : gstate :=
+  g_kill_base_hc gauges_hc_hooks_default b s.
+
+(** Shape-based bulk removal over a Patricia set of bases (skips unchanged
+    subtrees in O(1) via [pt_diff_with_shape_hc]). *)
+Definition g_kill_pset_hc (h : gauges_hc_hooks) (ks : pset) (s : gstate) : gstate :=
+  mk_gs (pt_diff_with_shape_hc (gh_mv_intern h) ks (gs_mv s))
+    (map (fun sl =>
+            match snd sl with
+            | PreciseIteration _ => sl
+            | MultipleIterations nb coeffs =>
+                (fst sl, MultipleIterations nb
+                   (pt_diff_with_shape_hc (gh_mc_intern h) ks coeffs))
+            end)
+         (gs_loops s)).
+
+Definition g_kill_pset (ks : pset) (s : gstate) : gstate :=
+  g_kill_pset_hc gauges_hc_hooks_default ks s.
 
 (** ------------------------------------------------------------------------- *)
 (** 10. Elementary facts shared by every proof file                           *)
 (** ------------------------------------------------------------------------- *)
 
+Lemma am_wf_ptree : forall (A : Type) (P : A -> Prop) (m : amap A),
+  am_wf P m -> wf_ptree m.
+Proof.
+  intros A P m [H _]. exact H.
+Qed.
+
+Lemma am_wf_val : forall (A : Type) (P : A -> Prop) (m : amap A) b v,
+  am_wf P m -> am_find b m = Some v -> P v.
+Proof.
+  intros A P m b v [_ H]. exact (H b v).
+Qed.
+
+Lemma am_find_empty : forall (A : Type) b, am_find b (@am_empty A) = None.
+Proof.
+  reflexivity.
+Qed.
+
+Lemma am_wf_empty : forall (A : Type) (P : A -> Prop), am_wf P am_empty.
+Proof.
+  intros A P. split; [constructor | intros b v H; discriminate H].
+Qed.
+
+Lemma am_find_add_hc_same : forall (A : Type) (intern : ptree A -> ptree A) b (v : A) m,
+  (forall x, intern x = x) -> wf_ptree m ->
+  am_find b (am_add_hc intern b v m) = Some v.
+Proof.
+  intros A intern b v m Hintern Hwf.
+  unfold am_find, am_add_hc. rewrite pt_find_add_hc; try assumption.
+  rewrite Z.eqb_refl. reflexivity.
+Qed.
+
+Lemma am_find_add_hc_other : forall (A : Type) (intern : ptree A -> ptree A) b b' (v : A) m,
+  (forall x, intern x = x) -> wf_ptree m ->
+  b' <> b -> am_find b' (am_add_hc intern b v m) = am_find b' m.
+Proof.
+  intros A intern b b' v m Hintern Hwf Hne.
+  unfold am_find, am_add_hc. rewrite pt_find_add_hc; try assumption.
+  destruct (Z.eqb_spec b' b); [contradiction | reflexivity].
+Qed.
+
+Lemma am_find_remove_hc_same : forall (A : Type) (intern : ptree A -> ptree A) b (m : amap A),
+  (forall x, intern x = x) -> wf_ptree m ->
+  am_find b (am_remove_hc intern b m) = None.
+Proof.
+  intros A intern b m Hintern Hwf.
+  unfold am_find, am_remove_hc. rewrite pt_find_remove_hc; try assumption.
+  rewrite Z.eqb_refl. reflexivity.
+Qed.
+
+Lemma am_find_remove_hc_other : forall (A : Type) (intern : ptree A -> ptree A) b b' (m : amap A),
+  (forall x, intern x = x) -> wf_ptree m ->
+  b' <> b -> am_find b' (am_remove_hc intern b m) = am_find b' m.
+Proof.
+  intros A intern b b' m Hintern Hwf Hne.
+  unfold am_find, am_remove_hc. rewrite pt_find_remove_hc; try assumption.
+  destruct (Z.eqb_spec b' b); [contradiction | reflexivity].
+Qed.
+
 Lemma am_find_add_same : forall (A : Type) b (v : A) m,
-  am_find b (am_add b v m) = Some v.
+  wf_ptree m -> am_find b (am_add b v m) = Some v.
 Proof.
-  intros A b v m. unfold am_add. simpl. rewrite Z.eqb_refl. reflexivity.
-Qed.
-
-Lemma am_find_remove_same : forall (A : Type) b (m : amap A),
-  am_find b (am_remove b m) = None.
-Proof.
-  intros A b m. induction m as [| [k v] q IH]; simpl.
-  - reflexivity.
-  - destruct (Z.eqb k b) eqn:E; simpl.
-    + exact IH.
-    + rewrite E. exact IH.
-Qed.
-
-Lemma am_find_remove_other : forall (A : Type) b b' (m : amap A),
-  b' <> b -> am_find b' (am_remove b m) = am_find b' m.
-Proof.
-  intros A b b' m Hne. induction m as [| [k v] q IH]; simpl.
-  - reflexivity.
-  - destruct (Z.eqb k b) eqn:E; simpl.
-    + apply Z.eqb_eq in E. subst k.
-      destruct (Z.eqb b b') eqn:E'.
-      * apply Z.eqb_eq in E'. congruence.
-      * exact IH.
-    + destruct (Z.eqb k b'); [reflexivity | exact IH].
+  intros A b v m Hwf. apply am_find_add_hc_same; [auto | exact Hwf].
 Qed.
 
 Lemma am_find_add_other : forall (A : Type) b b' (v : A) m,
-  b' <> b -> am_find b' (am_add b v m) = am_find b' m.
+  wf_ptree m -> b' <> b -> am_find b' (am_add b v m) = am_find b' m.
 Proof.
-  intros A b b' v m Hne. unfold am_add. simpl.
-  destruct (Z.eqb b b') eqn:E.
-  - apply Z.eqb_eq in E. congruence.
-  - apply am_find_remove_other. exact Hne.
+  intros A b b' v m Hwf Hne. apply am_find_add_hc_other; [auto | exact Hwf | exact Hne].
+Qed.
+
+Lemma am_find_remove_same : forall (A : Type) b (m : amap A),
+  wf_ptree m -> am_find b (am_remove b m) = None.
+Proof.
+  intros A b m Hwf. apply am_find_remove_hc_same; [auto | exact Hwf].
+Qed.
+
+Lemma am_find_remove_other : forall (A : Type) b b' (m : amap A),
+  wf_ptree m -> b' <> b -> am_find b' (am_remove b m) = am_find b' m.
+Proof.
+  intros A b b' m Hwf Hne. apply am_find_remove_hc_other; [auto | exact Hwf | exact Hne].
+Qed.
+
+Lemma am_add_hc_eq : forall (A : Type) (intern : ptree A -> ptree A) b (v : A) m,
+  (forall x, intern x = x) -> wf_ptree m ->
+  am_add_hc intern b v m = am_add b v m.
+Proof.
+  intros A intern b v m Hintern Hwf.
+  apply wf_ptree_canonical.
+  - apply wf_pt_add_hc; assumption.
+  - apply wf_pt_add; assumption.
+  - intro k. unfold am_add_hc, am_add.
+    rewrite pt_find_add_hc, pt_find_add; try assumption. reflexivity.
+Qed.
+
+Lemma am_remove_hc_eq : forall (A : Type) (intern : ptree A -> ptree A) b (m : amap A),
+  (forall x, intern x = x) -> wf_ptree m ->
+  am_remove_hc intern b m = am_remove b m.
+Proof.
+  intros A intern b m Hintern Hwf.
+  apply wf_ptree_canonical.
+  - apply wf_pt_remove_hc; assumption.
+  - apply wf_pt_remove; assumption.
+  - intro k. unfold am_remove_hc, am_remove.
+    rewrite pt_find_remove_hc, pt_find_remove; try assumption. reflexivity.
+Qed.
+
+Lemma pt_inter_with_shape_hc_spec : forall {A B : Type} (intern : ptree B -> ptree B)
+    (shape : ptree A) (t : ptree B),
+  (forall x, intern x = x) ->
+  wf_ptree shape -> wf_ptree t ->
+  wf_ptree (pt_inter_with_shape_hc intern shape t) /\
+  forall k, pt_find k (pt_inter_with_shape_hc intern shape t) =
+            match pt_find k shape with Some _ => pt_find k t | None => None end.
+Proof.
+  intros A B intern shape t Hintern Hs Ht. unfold pt_inter_with_shape_hc.
+  assert (Hres : wf_ptree (pt_generic_merge_hc intern (fun _ _ => None)
+                             (fun _ => Empty) (fun _ => Empty) (fun _ _ b => Some b)
+                             shape t) /\
+                 forall k, pt_find k (pt_generic_merge_hc intern (fun _ _ => None)
+                             (fun _ => Empty) (fun _ => Empty) (fun _ _ b => Some b)
+                             shape t) =
+                           merge_spec (fun _ _ => None) (fun _ _ => None) (fun _ _ b => Some b)
+                             k (pt_find k shape) (pt_find k t)).
+  { apply pt_generic_merge_hc_spec; try assumption; try discriminate.
+    - intros x _. split; [constructor |]. intro k. destruct (pt_find k x); reflexivity.
+    - intros x _. split; [constructor |]. intro k. destruct (pt_find k x); reflexivity. }
+  destruct Hres as [Hwf Hfind].
+  split; [exact Hwf |]. intro k. rewrite Hfind. unfold merge_spec.
+  destruct (pt_find k shape), (pt_find k t); reflexivity.
+Qed.
+
+Lemma pt_diff_with_shape_hc_spec : forall {A B : Type} (intern : ptree B -> ptree B)
+    (shape : ptree A) (t : ptree B),
+  (forall x, intern x = x) ->
+  wf_ptree shape -> wf_ptree t ->
+  wf_ptree (pt_diff_with_shape_hc intern shape t) /\
+  forall k, pt_find k (pt_diff_with_shape_hc intern shape t) =
+            match pt_find k shape with Some _ => None | None => pt_find k t end.
+Proof.
+  intros A B intern shape t Hintern Hs Ht. unfold pt_diff_with_shape_hc.
+  assert (Hres : wf_ptree (pt_generic_merge_hc intern (fun _ _ => None)
+                             (fun _ => Empty) (fun x => x) (fun _ _ _ => None)
+                             shape t) /\
+                 forall k, pt_find k (pt_generic_merge_hc intern (fun _ _ => None)
+                             (fun _ => Empty) (fun x => x) (fun _ _ _ => None)
+                             shape t) =
+                           merge_spec (fun _ _ => None) (fun _ v => Some v) (fun _ _ _ => None)
+                             k (pt_find k shape) (pt_find k t)).
+  { apply pt_generic_merge_hc_spec; try assumption; try discriminate.
+    - intros x _. split; [constructor |]. intro k. destruct (pt_find k x); reflexivity.
+    - intros x Hx. split; [exact Hx |]. intro k. destruct (pt_find k x); reflexivity. }
+  destruct Hres as [Hwf Hfind].
+  split; [exact Hwf |]. intro k. rewrite Hfind. unfold merge_spec.
+  destruct (pt_find k shape), (pt_find k t); reflexivity.
+Qed.
+
+Lemma g_store_coeffs_hc_eq : forall h b l cs,
+  wf_gauges_hc_hooks h ->
+  Forall (fun sl => wf_iter_info (snd sl)) l ->
+  g_store_coeffs_hc h b l cs = g_store_coeffs b l cs.
+Proof.
+  intros h b l. induction l as [| [lid ii] q IH]; intros cs Hh Wl;
+    unfold g_store_coeffs in *; cbn [g_store_coeffs_hc]; [reflexivity |].
+  inversion Wl as [| ? ? Wii Wq]; subst.
+  rewrite (IH (tl cs) Hh Wq).
+  destruct (g_store_coeffs_hc gauges_hc_hooks_default b q (tl cs)) as [q'|]; [| reflexivity].
+  destruct ii as [n | nb coeffs]; [reflexivity |].
+  cbn [snd wf_iter_info] in Wii. destruct Wii as [_ [Hwf _]].
+  destruct Hh as [_ [_ [_ [Hmc _]]]].
+  rewrite (am_add_hc_eq _ _ b (hd gb_zero cs) coeffs Hmc Hwf). reflexivity.
+Qed.
+
+Lemma g_store_gauge_hc_eq : forall h b g s,
+  wf_gauges_hc_hooks h -> wf_gstate s ->
+  g_store_gauge_hc h b g s = g_store_gauge b g s.
+Proof.
+  intros h b g s Hh [[Hmv _] Hloops].
+  unfold g_store_gauge, g_store_gauge_hc.
+  rewrite (g_store_coeffs_hc_eq h b (gs_loops s) (g_coeffs g) Hh Hloops).
+  unfold g_store_coeffs.
+  destruct (g_store_coeffs_hc gauges_hc_hooks_default b (gs_loops s) (g_coeffs g)) as [l|]; [| reflexivity].
+  destruct Hh as [Hmv_i _].
+  rewrite (am_add_hc_eq _ _ b (g_ct g) (gs_mv s) Hmv_i Hmv). reflexivity.
+Qed.
+
+Lemma g_kill_base_hc_eq : forall h b s,
+  wf_gauges_hc_hooks h -> wf_gstate s ->
+  g_kill_base_hc h b s = g_kill_base b s.
+Proof.
+  intros h b s Hh [[Hmv _] Hloops].
+  destruct Hh as [Hmv_i [_ [_ [Hmc_i _]]]].
+  unfold g_kill_base, g_kill_base_hc. f_equal.
+  - apply am_remove_hc_eq; assumption.
+  - apply map_ext_in. intros [lid [n | nb coeffs]] Hin; [reflexivity |].
+    rewrite Forall_forall in Hloops. specialize (Hloops (lid, MultipleIterations nb coeffs) Hin).
+    cbn [snd wf_iter_info] in Hloops. destruct Hloops as [_ [Hwf _]].
+    cbn [fst snd]. f_equal. f_equal. apply am_remove_hc_eq; assumption.
+Qed.
+
+Lemma g_kill_pset_hc_eq : forall h ks s,
+  wf_gauges_hc_hooks h -> wf_pset ks -> wf_gstate s ->
+  g_kill_pset_hc h ks s = g_kill_pset ks s.
+Proof.
+  intros h ks s Hh Hks [[Hmv _] Hloops].
+  destruct Hh as [Hmv_i [_ [_ [Hmc_i _]]]].
+  unfold g_kill_pset, g_kill_pset_hc.
+  cbn [gh_mv_intern gh_mc_intern gauges_hc_hooks_default]. f_equal.
+  - apply wf_ptree_canonical.
+    + exact (proj1 (pt_diff_with_shape_hc_spec _ ks (gs_mv s) Hmv_i Hks Hmv)).
+    + exact (proj1 (pt_diff_with_shape_hc_spec (fun x => x) ks (gs_mv s) (fun _ => eq_refl) Hks Hmv)).
+    + intro k.
+      rewrite (proj2 (pt_diff_with_shape_hc_spec _ ks (gs_mv s) Hmv_i Hks Hmv) k).
+      rewrite (proj2 (pt_diff_with_shape_hc_spec (fun x => x) ks (gs_mv s) (fun _ => eq_refl) Hks Hmv) k).
+      reflexivity.
+  - apply map_ext_in. intros [lid [n | nb coeffs]] Hin; [reflexivity |].
+    rewrite Forall_forall in Hloops. specialize (Hloops (lid, MultipleIterations nb coeffs) Hin).
+    cbn [snd wf_iter_info] in Hloops. destruct Hloops as [_ [Hwf _]].
+    cbn [fst snd]. f_equal. f_equal.
+    apply wf_ptree_canonical.
+    + exact (proj1 (pt_diff_with_shape_hc_spec _ ks coeffs Hmc_i Hks Hwf)).
+    + exact (proj1 (pt_diff_with_shape_hc_spec (fun x => x) ks coeffs (fun _ => eq_refl) Hks Hwf)).
+    + intro k.
+      rewrite (proj2 (pt_diff_with_shape_hc_spec _ ks coeffs Hmc_i Hks Hwf) k).
+      rewrite (proj2 (pt_diff_with_shape_hc_spec (fun x => x) ks coeffs (fun _ => eq_refl) Hks Hwf) k).
+      reflexivity.
 Qed.
 
 Lemma gamma_loops_length : forall l lams,
@@ -649,7 +912,7 @@ Qed.
 Lemma g_empty_wf : wf_gstate g_empty.
 Proof.
   split.
-  - intros b v H. discriminate H.
+  - apply am_wf_empty.
   - constructor.
 Qed.
 

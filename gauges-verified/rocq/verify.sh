@@ -3,7 +3,7 @@
 # Eva "gauges" abstract domain (affine relations between variables and loop
 # counters: bounds, gauges, loop lifecycle, join, widening, expression
 # translation, assignment, backward reduction) proved against upstream
-# CompCert 3.18 Clight, composed on IvalVerified, FvalVerified,
+# CompCert 3.18 Clight, composed on HptmapVerified, IvalVerified, FvalVerified,
 # OffsetmapVerified and CvalueVerified.  Six gates; any failure exits non-zero
 # and leaves a rocq_report.json with "status": "failed".  The source tree is
 # only written in rocq_report.json (gate 6); extracted/ is compared, never
@@ -13,6 +13,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
+HPTMAP_ROCQ_DIR="${HPTMAP_ROCQ_DIR:-../../hptmap-verified/rocq}"
 IVAL_ROCQ_DIR="${IVAL_ROCQ_DIR:-../../ival-verified/rocq}"
 FVAL_ROCQ_DIR="${FVAL_ROCQ_DIR:-../../fval-verified/rocq}"
 OFFSETMAP_ROCQ_DIR="${OFFSETMAP_ROCQ_DIR:-../../offsetmap-verified/rocq}"
@@ -76,7 +77,7 @@ finish() {
 }
 trap finish EXIT
 
-for dep_dir in "$IVAL_ROCQ_DIR" "$FVAL_ROCQ_DIR" "$OFFSETMAP_ROCQ_DIR" "$CVALUE_ROCQ_DIR"; do
+for dep_dir in "$HPTMAP_ROCQ_DIR" "$IVAL_ROCQ_DIR" "$FVAL_ROCQ_DIR" "$OFFSETMAP_ROCQ_DIR" "$CVALUE_ROCQ_DIR"; do
   if [ ! -d "$dep_dir" ]; then
     echo "ERROR: Required sibling theory directory not found: $dep_dir" >&2
     exit 1
@@ -185,8 +186,8 @@ PY
 CURRENT_GATE=2
 echo "[2/6] Running clean offline Rocq 9.2 + Flocq + CompCert 3.18 multi-theory build via dune..."
 cp -f dune-project "$WORK_DIR/dune-project"
-mkdir -p "$WORK_DIR/ival" "$WORK_DIR/fval" "$WORK_DIR/offsetmap" "$WORK_DIR/cvalue" \
-  "$WORK_DIR/gauges"
+mkdir -p "$WORK_DIR/hptmap" "$WORK_DIR/ival" "$WORK_DIR/fval" "$WORK_DIR/offsetmap" \
+  "$WORK_DIR/cvalue" "$WORK_DIR/gauges"
 
 copy_theory_no_extract() {
   local src="$1"
@@ -201,6 +202,7 @@ copy_theory_no_extract() {
   done
 }
 
+copy_theory_no_extract "$HPTMAP_ROCQ_DIR" "$WORK_DIR/hptmap"
 copy_theory_no_extract "$IVAL_ROCQ_DIR" "$WORK_DIR/ival"
 copy_theory_no_extract "$FVAL_ROCQ_DIR" "$WORK_DIR/fval"
 copy_theory_no_extract "$OFFSETMAP_ROCQ_DIR" "$WORK_DIR/offsetmap"
@@ -217,7 +219,7 @@ START_NS="$(date +%s%N)"
 }
 END_NS="$(date +%s%N)"
 BUILD_SECONDS="$(python3 -c "print(round(($END_NS - $START_NS) / 1e9, 3))")"
-CACHE_FILES="$(find . "$IVAL_ROCQ_DIR" "$FVAL_ROCQ_DIR" "$OFFSETMAP_ROCQ_DIR" "$CVALUE_ROCQ_DIR" \
+CACHE_FILES="$(find . "$HPTMAP_ROCQ_DIR" "$IVAL_ROCQ_DIR" "$FVAL_ROCQ_DIR" "$OFFSETMAP_ROCQ_DIR" "$CVALUE_ROCQ_DIR" \
   \( -name '*.lia.cache' -o -name '*.nia.cache' -o -name '*.nra.cache' \) -print)"
 if [ -n "$CACHE_FILES" ]; then
   echo "ERROR: solver cache files found in the source trees:"
@@ -524,6 +526,12 @@ api_gauges_enter_loop_checked api_gauges_leave_loop_checked api_gauges_inc_check
 api_gauges_kill_bases_checked api_gauges_top_preserve_loops api_gauges_eval_var_checked
 api_gauges_assume_checked api_gauges_start_call_checked api_gauges_gv_make_checked
 api_gauges_translate_cexp api_gauges_assign_cexp
+api_mk_gauges_hc_hooks api_gv_eqb api_mc_cardinal api_mc_to_list
+api_ps_empty api_ps_of_list_hc
+api_gauges_is_included_checked_hc api_gauges_join_checked_hc api_gauges_widen_checked_hc
+api_gauges_inc_checked_hc api_gauges_leave_loop_checked_hc
+api_gauges_kill_bases_checked_hc api_gauges_kill_pset_checked_hc
+api_gauges_start_call_checked_hc api_gauges_assign_cexp_hc
 """.split()
 
 SMOKE = r"""
@@ -571,8 +579,12 @@ let () =
   check "first iteration" (api_state_loops b1 = [ (loop, PreciseIteration (z 1)) ]);
   let j1 = get "join" (api_join e0 b1) in
   check "join slope"
-    (api_state_loops j1
-     = [ (loop, MultipleIterations (gb (some 0) (some 1), [ (x, gb (some 3) (some 3)) ])) ]);
+    (match api_state_loops j1 with
+     | [ (l, MultipleIterations (nb, cs)) ] ->
+       l = loop && nb = gb (some 0) (some 1)
+       && api_mc_cardinal cs = 1
+       && api_mc_to_list cs = [ (x, gb (some 3) (some 3)) ]
+     | _ -> false);
   check "join value" (is_range (api_eval_var j1 x) 0 (some 0) (some 3));
   check "join includes operands" (api_is_included j1 j1);
   let b2 = get "inc 2" (api_inc (step j1)) in
@@ -601,7 +613,7 @@ let () =
   in
   let cex2 =
     api_state_make [ (x, api_gv_make (z 0) (range 0 10)) ]
-      [ (z 10, MultipleIterations (gb (some 1) (some 1), [ (x, gb (some 100) (some 100)) ]));
+      [ (z 10, api_iter_multiple (gb (some 1) (some 1)) [ (x, gb (some 100) (some 100)) ]);
         (z 20, PreciseIteration (z 0)) ]
   in
   let up = get "join_upstream" (api_join_upstream cex1 cex2) in
@@ -657,8 +669,8 @@ let () =
   (* 6. gauge_from_state_truncation: the outer coefficient is lost. *)
   let tst =
     api_state_make [ (x, ivar 0) ]
-      [ (z 10, MultipleIterations (gb (some 0) (some 5), []));
-        (z 20, MultipleIterations (gb (some 0) (some 5), [ (x, gb (some 1) (some 1)) ])) ]
+      [ (z 10, api_iter_multiple (gb (some 0) (some 5)) []);
+        (z 20, api_iter_multiple (gb (some 0) (some 5)) [ (x, gb (some 1) (some 1)) ]) ]
   in
   check "truncated gauge"
     (match api_gauge_from_state_upstream tst x with
@@ -674,8 +686,8 @@ let () =
         lands on the outer loop. *)
   let dst =
     api_state_make [ (x, ivar 0) ]
-      [ (z 7, MultipleIterations (gb (some 0) (some 5), [ (x, api_gb_zero) ]));
-        (z 8, MultipleIterations (gb (some 0) (some 9), [ (x, gb (some 1) (some 1)) ])) ]
+      [ (z 7, api_iter_multiple (gb (some 0) (some 5)) [ (x, api_gb_zero) ]);
+        (z 8, api_iter_multiple (gb (some 0) (some 9)) [ (x, gb (some 1) (some 1)) ]) ]
   in
   check "backward_loop"
     (match api_backward_loop dst x (ivar 8) with
@@ -708,6 +720,39 @@ let () =
     (api_gauges_gv_make_checked true (z 2) (inject_singleton (z 0)) = None);
   let ce_narrow = GCCast (api_typ_int (z 8) true, None, GCVar (api_typ_ptr, None, x)) in
   check "gauge_cexp #18 narrow cast refused" (api_gauges_translate_cexp cfg pst ce_narrow = None);
+
+  (* 10. HptmapVerified parametric *_hc hooks and pset kill *)
+  let hooks =
+    api_mk_gauges_hc_hooks
+      (fun t -> t) (fun _ _ -> false) (fun _ _ -> false)
+      (fun t -> t) (fun _ _ -> false) (fun _ _ -> false)
+  in
+  let gs_s0 = api_gauges_start_call_checked_hc hooks [ (x, Some (ivar 0)) ] in
+  let gs_e0, w_e0 = api_gauges_enter_loop_checked loop gs_s0 in
+  check "hc enter_loop" (not w_e0);
+  let ce_incr3 =
+    GCBin (i32, None, GCPlusA, GCVar (i32, None, x), GCLeaf (i32, Some (ivar 3)))
+  in
+  let gs_b1 = api_gauges_inc_checked_hc hooks (api_gauges_assign_cexp_hc hooks cfg gs_e0 (api_dest_var x) ce_incr3) in
+  let gs_j1 = api_gauges_join_checked_hc hooks gs_e0 gs_b1 in
+  check "hc join matches checked" (gs_j1 = api_gauges_join_checked gs_e0 gs_b1);
+  check "hc is_included refl" (api_gauges_is_included_checked_hc hooks gs_j1 gs_j1);
+  let gs_b2 = api_gauges_inc_checked_hc hooks (api_gauges_assign_cexp_hc hooks cfg gs_j1 (api_dest_var x) ce_incr3) in
+  let gs_w = api_gauges_widen_checked_hc hooks loop gs_j1 gs_b2 in
+  check "hc is_included widen" (api_gauges_is_included_checked_hc hooks gs_b2 gs_w && not (api_gauges_is_included_checked_hc hooks gs_w gs_j1));
+  check "hc widen matches checked"
+    (gs_w = api_gauges_widen_checked loop gs_j1
+      (api_gauges_inc_checked (api_gauges_assign_cexp cfg gs_j1 (api_dest_var x) ce_incr3)));
+  let ps_x = api_ps_of_list_hc (fun t -> t) [ x ] in
+  check "hc kill_pset matches kill_bases"
+    (api_gauges_kill_pset_checked_hc hooks ps_x gs_j1
+     = api_gauges_kill_bases_checked_hc hooks [ x ] gs_j1);
+  check "hc kill_pset empty is noop"
+    (api_gauges_kill_pset_checked_hc hooks api_ps_empty gs_j1 = gs_j1);
+  check "hc leave_loop matches checked"
+    (api_gauges_leave_loop_checked_hc hooks loop gs_j1
+     = api_gauges_leave_loop_checked loop gs_j1);
+  check "gv_eqb reflexive" (api_gv_eqb (ivar 3) (ivar 3) && not (api_gv_eqb (ivar 3) (ivar 4)));
 
   print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
   print_endline "OCaml GAUGES_CORE interface + smoke checks passed."

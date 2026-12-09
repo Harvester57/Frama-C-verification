@@ -119,13 +119,13 @@ Definition api_gauge_sub (g1 g2 : gauge) : option gauge := gauge_sub g1 g2.
 Definition api_iter_precise (n : Z) : iter_info := PreciseIteration n.
 
 Definition api_iter_multiple (nb : gbounds) (coeffs : list (base_id * gbounds)) : iter_info :=
-  MultipleIterations nb coeffs.
+  MultipleIterations nb (am_of_list coeffs).
 
 Definition api_state_make (mv : list (base_id * gval))
     (loops : list (loop_id * iter_info)) : gstate :=
-  mk_gs mv loops.
+  mk_gs (am_of_list mv) loops.
 
-Definition api_state_values (s : gstate) : list (base_id * gval) := gs_mv s.
+Definition api_state_values (s : gstate) : list (base_id * gval) := am_to_list (gs_mv s).
 
 Definition api_state_loops (s : gstate) : list (loop_id * iter_info) := gs_loops s.
 
@@ -264,7 +264,7 @@ Theorem api_kill_list_sound : forall bs s cs env',
 Proof.
   intros bs s cs env' Hwfs Hg Henv. split.
   - exact (g_kill_list_wf bs s Hwfs).
-  - exact (g_kill_list_sound bs s cs env' Hg Henv).
+  - exact (g_kill_list_sound bs s cs env' Hwfs Hg Henv).
 Qed.
 
 Theorem api_eval_var_sound : forall s cs b v,
@@ -416,7 +416,7 @@ Theorem api_kill_bases_sound : forall bs s env env' lams,
 Proof.
   intros bs s env env' lams Hw Hg Henv. split.
   - exact (g_kill_bases_wf bs s Hw).
-  - exact (g_kill_bases_sound bs s env env' lams Hg Henv).
+  - exact (g_kill_bases_sound bs s env env' lams Hw Hg Henv).
 Qed.
 
 (** The two upstream variants are not sound: the machine-checked
@@ -522,4 +522,148 @@ Theorem api_gauges_assign_cexp_sound : forall cfg s cs d ce env',
   gamma_gstate_ext (api_gauges_assign_cexp cfg s d ce) (mk_gcs env' (gc_lams cs)).
 Proof.
   exact gauges_assign_cexp_sound.
+Qed.
+
+(** ========================================================================= *)
+(** 9. HptmapVerified hash-consing hooks & checked [_hc] entry points         *)
+(** ========================================================================= *)
+
+Definition api_mk_gauges_hc_hooks
+    (mv_intern : ptree gval -> ptree gval)
+    (mv_fast_eq : ptree gval -> ptree gval -> bool)
+    (gv_fast_eq : gval -> gval -> bool)
+    (mc_intern : ptree gbounds -> ptree gbounds)
+    (mc_fast_eq : ptree gbounds -> ptree gbounds -> bool)
+    (gb_fast_eq : gbounds -> gbounds -> bool)
+  : gauges_hc_hooks :=
+  mk_gauges_hc_hooks mv_intern mv_fast_eq gv_fast_eq mc_intern mc_fast_eq gb_fast_eq.
+
+Definition api_gv_eqb (v1 v2 : gval) : bool := gv_eqb v1 v2.
+
+Definition api_mc_cardinal (mc : amap gbounds) : nat := pt_cardinal mc.
+
+Definition api_mc_to_list (mc : amap gbounds) : list (base_id * gbounds) := am_to_list mc.
+
+Definition api_ps_empty : pset := ps_empty.
+
+Definition api_ps_of_list_hc (intern : pset -> pset) (ks : list base_id) : pset :=
+  ps_of_list_hc intern ks.
+
+Definition api_gauges_is_included_checked_hc (h : gauges_hc_hooks)
+    (s1 s2 : gstate_ext) : bool :=
+  gauges_is_included_checked_hc h s1 s2.
+
+Definition api_gauges_join_checked_hc (h : gauges_hc_hooks)
+    (s1 s2 : gstate_ext) : gstate_ext :=
+  gauges_join_checked_hc h s1 s2.
+
+Definition api_gauges_widen_checked_hc (h : gauges_hc_hooks) (stmt : loop_id)
+    (s1 s2 : gstate_ext) : gstate_ext :=
+  gauges_widen_checked_hc h stmt s1 s2.
+
+Definition api_gauges_inc_checked_hc (h : gauges_hc_hooks) (s : gstate_ext) : gstate_ext :=
+  gauges_inc_checked_hc h s.
+
+Definition api_gauges_leave_loop_checked_hc (h : gauges_hc_hooks) (lid : loop_id)
+    (s : gstate_ext) : gstate_ext :=
+  gauges_leave_loop_checked_hc h lid s.
+
+Definition api_gauges_kill_bases_checked_hc (h : gauges_hc_hooks) (bs : list base_id)
+    (s : gstate_ext) : gstate_ext :=
+  gauges_kill_bases_checked_hc h bs s.
+
+Definition api_gauges_kill_pset_checked_hc (h : gauges_hc_hooks) (ks : pset)
+    (s : gstate_ext) : gstate_ext :=
+  gauges_kill_pset_checked_hc h ks s.
+
+Definition api_gauges_start_call_checked_hc (h : gauges_hc_hooks)
+    (args : list (base_id * option gval)) : gstate_ext :=
+  gauges_start_call_checked_hc h args.
+
+Definition api_gauges_assign_cexp_hc (h : gauges_hc_hooks) (cfg : gconfig)
+    (s : gstate_ext) (d : gdest) (ce : gauge_cexp) : gstate_ext :=
+  gauges_assign_cexp_hc h cfg s d ce.
+
+Theorem api_gauges_is_included_checked_hc_sound : forall h s1 s2 cs,
+  wf_gauges_hc_hooks h -> wf_gstate_ext s1 -> wf_gstate_ext s2 ->
+  api_gauges_is_included_checked_hc h s1 s2 = true ->
+  gamma_gstate_ext s1 cs ->
+  gamma_gstate_ext s2 cs.
+Proof.
+  intros h s1 s2 cs Hh H1 H2 Hinc Hg.
+  unfold api_gauges_is_included_checked_hc in Hinc.
+  rewrite (gauges_is_included_checked_hc_eq h s1 s2 Hh H1 H2) in Hinc.
+  exact (gauges_is_included_checked_sound s1 s2 cs H1 H2 Hinc Hg).
+Qed.
+
+Theorem api_gauges_join_checked_hc_sound : forall h s1 s2 cs,
+  wf_gauges_hc_hooks h -> wf_gstate_ext s1 -> wf_gstate_ext s2 ->
+  (gamma_gstate_ext s1 cs \/ gamma_gstate_ext s2 cs) ->
+  gamma_gstate_ext (api_gauges_join_checked_hc h s1 s2) cs.
+Proof.
+  intros h s1 s2 cs Hh H1 H2 Hg.
+  unfold api_gauges_join_checked_hc.
+  rewrite (gauges_join_checked_hc_eq h s1 s2 Hh H1 H2).
+  exact (gauges_join_checked_sound s1 s2 cs H1 H2 Hg).
+Qed.
+
+Theorem api_gauges_widen_checked_hc_sound : forall h stmt s1 s2 cs,
+  wf_gauges_hc_hooks h -> wf_gstate_ext s1 -> wf_gstate_ext s2 ->
+  (gamma_gstate_ext s1 cs \/ gamma_gstate_ext s2 cs) ->
+  gamma_gstate_ext (api_gauges_widen_checked_hc h stmt s1 s2) cs.
+Proof.
+  intros h stmt s1 s2 cs Hh H1 H2 Hg.
+  unfold api_gauges_widen_checked_hc.
+  rewrite (gauges_widen_checked_hc_eq h stmt s1 s2 Hh H1 H2).
+  exact (gauges_widen_checked_sound stmt s1 s2 cs H1 H2 Hg).
+Qed.
+
+Theorem api_gauges_inc_checked_hc_sound : forall h s env lam lams,
+  wf_gauges_hc_hooks h -> wf_gstate_ext s ->
+  gamma_gstate_ext s (mk_gcs env (lam :: lams)) ->
+  wf_gstate_ext (api_gauges_inc_checked_hc h s) /\
+  gamma_gstate_ext (api_gauges_inc_checked_hc h s) (mk_gcs env ((lam + 1) :: lams)).
+Proof.
+  intros h s env lam lams Hh Hwf Hg.
+  unfold api_gauges_inc_checked_hc.
+  rewrite (gauges_inc_checked_hc_eq h s Hh Hwf). split.
+  - exact (gauges_inc_checked_wf s Hwf).
+  - exact (gauges_inc_checked_sound s env lam lams Hwf Hg).
+Qed.
+
+Theorem api_gauges_leave_loop_checked_hc_sound : forall h lid s env lam lams,
+  wf_gauges_hc_hooks h -> wf_gstate_ext s ->
+  gamma_gstate_ext s (mk_gcs env (lam :: lams)) ->
+  wf_gstate_ext (api_gauges_leave_loop_checked_hc h lid s) /\
+  gamma_gstate_ext (api_gauges_leave_loop_checked_hc h lid s) (mk_gcs env lams).
+Proof.
+  intros h lid s env lam lams Hh Hwf Hg.
+  unfold api_gauges_leave_loop_checked_hc.
+  rewrite (gauges_leave_loop_checked_hc_eq h lid s Hh Hwf). split.
+  - exact (gauges_leave_loop_checked_wf lid s Hwf).
+  - exact (gauges_leave_loop_checked_sound lid s env lam lams Hwf Hg).
+Qed.
+
+Theorem api_gauges_kill_pset_checked_hc_sound : forall h ks s cs env',
+  wf_gauges_hc_hooks h -> wf_pset ks -> wf_gstate_ext s ->
+  gamma_gstate_ext s cs ->
+  (forall b', ps_mem b' ks = false -> env' b' = gc_env cs b') ->
+  wf_gstate_ext (api_gauges_kill_pset_checked_hc h ks s) /\
+  gamma_gstate_ext (api_gauges_kill_pset_checked_hc h ks s) (mk_gcs env' (gc_lams cs)).
+Proof.
+  exact gauges_kill_pset_checked_hc_sound.
+Qed.
+
+Theorem api_gauges_assign_cexp_hc_sound : forall h cfg s cs d ce env',
+  wf_gauges_hc_hooks h ->
+  cfg_wf cfg -> wf_gstate_ext s -> gauge_cexp_wf ce ->
+  gamma_gstate_ext s cs ->
+  gdest_post cfg d (lower_gauge_cexp ce) (gc_env cs) env' ->
+  wf_gstate_ext (api_gauges_assign_cexp_hc h cfg s d ce) /\
+  gamma_gstate_ext (api_gauges_assign_cexp_hc h cfg s d ce) (mk_gcs env' (gc_lams cs)).
+Proof.
+  intros h cfg s cs d ce env' Hh Hcfg Hwf Hce Hg Hpost.
+  unfold api_gauges_assign_cexp_hc.
+  rewrite (gauges_assign_cexp_hc_eq h cfg s d ce Hh Hwf).
+  exact (gauges_assign_cexp_sound cfg s cs d ce env' Hcfg Hwf Hce Hg Hpost).
 Qed.

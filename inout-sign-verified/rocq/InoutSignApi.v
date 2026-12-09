@@ -7,6 +7,7 @@
     [HcexprsSpec]. *)
 
 From Stdlib Require Import ZArith List Bool Lia.
+From HptmapVerified Require Import HptTree HptSet.
 From OffsetmapVerified Require Import IntIntervals.
 From ModelVerified Require Import ModelTypes MemoryZone.
 From InoutSignVerified Require Import SignValue SimpleMemory InoutDomain HcexprsSpec.
@@ -97,26 +98,66 @@ Definition api_loc_garbled (bs : list Z) (size : option Z) : sloc := mk_sloc (AT
 Definition api_loc_top (size : option Z) : sloc := mk_sloc ATopAll size.
 
 Definition api_sm_top : state sign := sm_top.
+Definition api_ps_empty : pset := ps_empty.
+Definition api_ps_add (k : Z) (s : pset) : pset := ps_add k s.
 Definition api_sm_add (e : env) (l : sloc) (typ : Z) (v : sign) (st : state sign) : state sign :=
   sm_add sign_vops e l typ v st.
+Definition api_sm_add_hc (intern : state sign -> state sign) (e : env) (l : sloc) (typ : Z) (v : sign)
+    (st : state sign) : state sign :=
+  sm_add_hc intern sign_vops e l typ v st.
 Definition api_sm_find (e : env) (l : sloc) (typ : Z) (st : state sign) : sign :=
   sm_find_loc sign_vops e l typ st.
-Definition api_sm_binding (b : Z) (st : state sign) : option sign := ZM.find b st.
-(** The bindings in increasing base order, and a state from bindings (the
+Definition api_sm_binding (b : Z) (st : state sign) : option sign := pt_find b st.
+(** The bindings in increasing encoded-key order, and a state from bindings (the
     first binding of a base wins). *)
 Definition api_sm_bindings (st : state sign) : list (Z * sign) := sm_bindings st.
 Definition api_sm_of_list (l : list (Z * sign)) : state sign := sm_of_list l.
+Definition api_sm_of_list_hc (intern : state sign -> state sign) (l : list (Z * sign)) : state sign :=
+  sm_of_list_hc intern l.
 Definition api_sm_remove_upstream (l : sloc) (st : state sign) : option (state sign) := sm_remove_loc l st.
 Definition api_sm_remove (l : sloc) (st : state sign) : state sign := sm_remove_loc_fixed l st.
+Definition api_sm_remove_hc (intern : state sign -> state sign) (l : sloc) (st : state sign) : state sign :=
+  sm_remove_loc_fixed_hc intern l st.
 Definition api_sm_remove_variables (vars : list Z) (st : state sign) : state sign := sm_remove_variables vars st.
+Definition api_sm_remove_variables_hc (intern : state sign -> state sign) (vars : list Z)
+    (st : state sign) : state sign :=
+  sm_remove_variables_hc intern vars st.
 Definition api_sm_join (a b : state sign) : state sign := sm_join sign_vops a b.
+Definition api_sm_join_hc (intern : state sign -> state sign) (fast_eq : state sign -> state sign -> bool)
+    (val_fast_eq : sign -> sign -> bool) (a b : state sign) : state sign :=
+  sm_join_hc intern fast_eq val_fast_eq sign_vops a b.
+Definition api_sm_widen_hc (intern : state sign -> state sign) (fast_eq : state sign -> state sign -> bool)
+    (val_fast_eq : sign -> sign -> bool) (a b : state sign) : state sign :=
+  sm_widen_hc intern fast_eq val_fast_eq sign_vops a b.
 Definition api_sm_is_included (a b : state sign) : bool := sm_is_included sign_vops a b.
+Definition api_sm_is_included_hc (fast_eq : state sign -> state sign -> bool)
+    (val_fast_eq : sign -> sign -> bool) (a b : state sign) : bool :=
+  sm_is_included_hc fast_eq val_fast_eq sign_vops a b.
 Definition api_sm_narrow (a b : state sign) : option (state sign) := sm_narrow sign_vops a b.
+Definition api_sm_narrow_hc (intern : state sign -> state sign) (fast_eq : state sign -> state sign -> bool)
+    (val_fast_eq : sign -> sign -> bool) (a b : state sign) : option (state sign) :=
+  sm_narrow_hc intern fast_eq val_fast_eq sign_vops a b.
+Definition api_sm_filter_shape_hc (intern : state sign -> state sign) (shape : pset)
+    (st : state sign) : state sign :=
+  sm_filter_shape_hc intern shape st.
+Definition api_sm_overwrite_shape_hc (intern : state sign -> state sign)
+    (fast_eq : state sign -> state sign -> bool) (shape : pset) (on by_ : state sign) : state sign :=
+  sm_overwrite_shape_hc intern fast_eq shape on by_.
 Definition api_sm_reuse (bases : list Z) (cur prev : state sign) : state sign := sm_reuse bases cur prev.
+Definition api_sm_reuse_shape_hc (intern : state sign -> state sign)
+    (fast_eq : state sign -> state sign -> bool) (shape : pset) (cur prev : state sign) : state sign :=
+  sm_reuse_shape_hc intern fast_eq shape cur prev.
 Definition api_sm_start_recursive_call (withdrawal : list Z) (sub : list (Z * Z)) (st : state sign)
   : option (state sign) := sm_start_recursive_call withdrawal sub st.
+Definition api_sm_start_recursive_call_hc (intern : state sign -> state sign)
+    (withdrawal : list Z) (sub : list (Z * Z)) (st : state sign) : option (state sign) :=
+  sm_start_recursive_call_hc intern withdrawal sub st.
 Definition api_sm_finalize_recursive_call (withdrawal : list Z) (sub : list (Z * Z)) (pre post : state sign)
   : option (state sign) := sm_finalize_recursive_call withdrawal sub pre post.
+Definition api_sm_finalize_recursive_call_shape_hc (intern : state sign -> state sign)
+    (fast_eq : state sign -> state sign -> bool) (withdrawal : pset) (sub : list (Z * Z))
+    (pre post : state sign) : option (state sign) :=
+  sm_finalize_recursive_call_shape_hc intern fast_eq withdrawal sub pre post.
 
 (** ========================================================================= *)
 (** Inout_domain                                                              *)
@@ -205,7 +246,36 @@ Theorem api_catenate_sound : forall c1 c2 t1 t2, wf_io c1 -> wf_io c2 ->
 Proof. intros. apply catenate_sound; assumption. Qed.
 
 Theorem api_sm_add_sound : forall e l typ v st cm cm' b0 o0 x,
+  wf_state st ->
   gamma_sm gamma st cm -> loc_contains l b0 o0 -> gamma v x ->
   write_rel e b0 o0 (sl_size l) typ x cm cm' ->
   gamma_sm gamma (api_sm_add e l typ v st) cm'.
 Proof. intros. eapply sign_add_sound; eauto. Qed.
+
+Theorem api_sm_join_hc_sound : forall intern fast_eq val_fast_eq s1 s2 cm,
+  (forall t, intern t = t) ->
+  (forall a b, fast_eq a b = true -> forall k, pt_find k a = pt_find k b) ->
+  (forall v1 v2, val_fast_eq v1 v2 = true -> v1 = v2) ->
+  wf_state s1 -> wf_state s2 ->
+  gamma_sm gamma s1 cm \/ gamma_sm gamma s2 cm ->
+  gamma_sm gamma (api_sm_join_hc intern fast_eq val_fast_eq s1 s2) cm.
+Proof. intros. apply sign_join_hc_sound; assumption. Qed.
+
+Theorem api_sm_is_included_hc_sound : forall fast_eq val_fast_eq s1 s2 cm,
+  (forall a b, fast_eq a b = true -> forall k, pt_find k a = pt_find k b) ->
+  (forall v1 v2, val_fast_eq v1 v2 = true -> v1 = v2) ->
+  wf_state s1 -> wf_state s2 ->
+  api_sm_is_included_hc fast_eq val_fast_eq s1 s2 = true ->
+  gamma_sm gamma s1 cm -> gamma_sm gamma s2 cm.
+Proof. intros fast_eq val_fast_eq s1 s2 cm Hfeq Hvfeq H1 H2 Hinc G.
+  exact (sign_is_included_hc_sound fast_eq val_fast_eq s1 s2 cm Hfeq Hvfeq H1 H2 Hinc G). Qed.
+
+Theorem api_sm_narrow_hc_sound : forall intern fast_eq val_fast_eq s1 s2 r cm,
+  (forall t, intern t = t) ->
+  (forall a b, fast_eq a b = true -> forall k, pt_find k a = pt_find k b) ->
+  (forall v1 v2, val_fast_eq v1 v2 = true -> v1 = v2) ->
+  wf_state s1 -> wf_state s2 ->
+  api_sm_narrow_hc intern fast_eq val_fast_eq s1 s2 = Some r ->
+  gamma_sm gamma s1 cm -> gamma_sm gamma s2 cm -> gamma_sm gamma r cm.
+Proof. intros intern fast_eq val_fast_eq s1 s2 r cm Hi Hfeq Hvfeq H1 H2 En G1 G2.
+  exact (sign_narrow_hc_sound intern fast_eq val_fast_eq s1 s2 r cm Hi Hfeq Hvfeq H1 H2 En G1 G2). Qed.

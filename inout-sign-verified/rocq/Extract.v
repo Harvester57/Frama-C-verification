@@ -7,7 +7,7 @@ From InoutSignVerified Require
 
 (** ========================================================================= *)
 (** Axiom audit: every top-level Theorem of the InoutSign_core files.         *)
-(** SignValue (47), SimpleMemory (32), InoutDomain (30), HcexprsSpec (13), InoutSignApi (5), InoutSignCompCertBridge (35), NegativeWitnesses (17) = 179 theorems.
+(** SignValue (47), SimpleMemory (62), InoutDomain (30), HcexprsSpec (13), InoutSignApi (8), InoutSignCompCertBridge (35), NegativeWitnesses (17) = 212 theorems.
     Classes: a theorem is closed under the global context, or uses only the
     standard Stdlib.Reals axioms that the Flocq-based CompCert floats bring in;
     InoutSignCompCertBridge.v may also use the CompCert Events parameters. *)
@@ -62,27 +62,54 @@ Print Assumptions SignValue.reduce_product_sound.
 Print Assumptions SignValue.reduce_product_bottom.
 Print Assumptions SignValue.reduce_product_refines.
 
-(* SimpleMemory (32 theorems) *)
+(* SimpleMemory (62 theorems) *)
+Print Assumptions SimpleMemory.sm_top_wf.
+Print Assumptions SimpleMemory.sm_of_list_hc_wf.
 Print Assumptions SimpleMemory.gamma_sm_top.
 Print Assumptions SimpleMemory.sm_find_sound.
 Print Assumptions SimpleMemory.gamma_sm_remove_bases.
+Print Assumptions SimpleMemory.sm_add_hc_wf.
+Print Assumptions SimpleMemory.sm_add_hc_sound.
 Print Assumptions SimpleMemory.sm_add_sound.
 Print Assumptions SimpleMemory.sm_add_read_sound.
 Print Assumptions SimpleMemory.sm_find_loc_sound.
 Print Assumptions SimpleMemory.sm_remove_loc_sound.
 Print Assumptions SimpleMemory.sm_remove_loc_top_raises.
+Print Assumptions SimpleMemory.sm_remove_loc_fixed_hc_wf.
+Print Assumptions SimpleMemory.sm_remove_loc_fixed_hc_sound.
 Print Assumptions SimpleMemory.sm_remove_loc_fixed_sound.
+Print Assumptions SimpleMemory.sm_remove_variables_hc_wf.
+Print Assumptions SimpleMemory.sm_remove_variables_hc_sound.
 Print Assumptions SimpleMemory.sm_remove_variables_sound.
+Print Assumptions SimpleMemory.sm_join_hc_wf.
+Print Assumptions SimpleMemory.sm_join_hc_sound_l.
+Print Assumptions SimpleMemory.sm_join_hc_sound_r.
+Print Assumptions SimpleMemory.sm_widen_hc_wf.
+Print Assumptions SimpleMemory.sm_widen_hc_sound_l.
+Print Assumptions SimpleMemory.sm_widen_hc_sound_r.
 Print Assumptions SimpleMemory.sm_join_sound_l.
 Print Assumptions SimpleMemory.sm_join_sound_r.
 Print Assumptions SimpleMemory.sm_widen_sound_l.
 Print Assumptions SimpleMemory.sm_widen_sound_r.
+Print Assumptions SimpleMemory.sm_is_included_hc_sound.
 Print Assumptions SimpleMemory.sm_is_included_sound.
 Print Assumptions SimpleMemory.sm_is_included_top.
+Print Assumptions SimpleMemory.sm_narrow_hc_wf.
+Print Assumptions SimpleMemory.sm_narrow_hc_sound.
 Print Assumptions SimpleMemory.sm_narrow_sound.
+Print Assumptions SimpleMemory.sm_start_recursive_call_hc_wf.
+Print Assumptions SimpleMemory.sm_start_recursive_call_hc_sound.
 Print Assumptions SimpleMemory.sm_start_recursive_call_sound.
+Print Assumptions SimpleMemory.sm_filter_shape_hc_wf.
+Print Assumptions SimpleMemory.sm_filter_shape_hc_sound.
+Print Assumptions SimpleMemory.sm_finalize_recursive_call_shape_hc_wf.
+Print Assumptions SimpleMemory.sm_finalize_recursive_call_shape_hc_sound.
 Print Assumptions SimpleMemory.sm_finalize_recursive_call_sound.
 Print Assumptions SimpleMemory.sm_finalize_recursive_collision_aborts.
+Print Assumptions SimpleMemory.sm_overwrite_shape_hc_wf.
+Print Assumptions SimpleMemory.sm_overwrite_shape_hc_sound.
+Print Assumptions SimpleMemory.sm_reuse_shape_hc_wf.
+Print Assumptions SimpleMemory.sm_reuse_shape_hc_sound.
 Print Assumptions SimpleMemory.sm_reuse_sound.
 Print Assumptions SimpleMemory.sd_bind_loc_value_sound.
 Print Assumptions SimpleMemory.sd_bind_loc_indeterminate_sound.
@@ -93,7 +120,10 @@ Print Assumptions SimpleMemory.sign_narrow_refines.
 Print Assumptions SimpleMemory.sign_add_sound.
 Print Assumptions SimpleMemory.sign_find_sound.
 Print Assumptions SimpleMemory.sign_join_sound.
+Print Assumptions SimpleMemory.sign_join_hc_sound.
+Print Assumptions SimpleMemory.sign_is_included_hc_sound.
 Print Assumptions SimpleMemory.sign_narrow_sound.
+Print Assumptions SimpleMemory.sign_narrow_hc_sound.
 Print Assumptions SimpleMemory.sign_add_exact.
 
 (* InoutDomain (30 theorems) *)
@@ -143,12 +173,15 @@ Print Assumptions HcexprsSpec.replace_deleted_addrof.
 Print Assumptions HcexprsSpec.replace_keeps_inner_index.
 Print Assumptions HcexprsSpec.hce_replace_height_bound.
 
-(* InoutSignApi (5 theorems) *)
+(* InoutSignApi (8 theorems) *)
 Print Assumptions InoutSignApi.api_forward_binop_sound.
 Print Assumptions InoutSignApi.api_rewrap_integer_sound.
 Print Assumptions InoutSignApi.api_hashcons_sound.
 Print Assumptions InoutSignApi.api_catenate_sound.
 Print Assumptions InoutSignApi.api_sm_add_sound.
+Print Assumptions InoutSignApi.api_sm_join_hc_sound.
+Print Assumptions InoutSignApi.api_sm_is_included_hc_sound.
+Print Assumptions InoutSignApi.api_sm_narrow_hc_sound.
 
 (* InoutSignCompCertBridge (35 theorems) *)
 Print Assumptions InoutSignCompCertBridge.signed_repr_wrap.
@@ -263,13 +296,24 @@ Extract Inlined Constant Z.lnot => "Zarith_shim.z_lnot".
 Extract Inlined Constant Z.log2 => "Zarith_shim.z_log2".
 Extract Inlined Constant Z.shiftr => "Zarith_shim.z_shiftr".
 Extract Inlined Constant Z.shiftl => "Zarith_shim.z_shiftl".
+Extract Inlined Constant Z.testbit =>
+  "(fun a k -> if Zarith_shim.z_ltb k Zarith_shim.z_zero then false else Zarith_shim.z_eqb (Zarith_shim.z_land (Zarith_shim.z_shiftr a k) Zarith_shim.z_one) Zarith_shim.z_one)".
+Extract Inlined Constant Z.ones =>
+  "(fun n -> Zarith_shim.z_pred (Zarith_shim.z_shiftl Zarith_shim.z_one n))".
+Extract Inlined Constant Z.odd =>
+  "(fun a -> Zarith_shim.z_eqb (Zarith_shim.z_land a Zarith_shim.z_one) Zarith_shim.z_one)".
+Extract Inlined Constant Z.even =>
+  "(fun a -> Zarith_shim.z_eqb (Zarith_shim.z_land a Zarith_shim.z_one) Zarith_shim.z_zero)".
+Extract Inlined Constant Z.double => "Zarith_shim.z_double".
+Extract Inlined Constant Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
+Extract Inlined Constant Z.to_N => "(fun x -> Zarith_shim.z_max Zarith_shim.z_zero x)".
+Extract Inlined Constant Z.abs_N => "Zarith_shim.z_abs".
 Extract Inlined Constant Z.of_nat =>
   "(let rec of_int n = if n <= 0 then Zarith_shim.z_zero else if n = 1 then Zarith_shim.z_one else if n land 1 = 0 then Zarith_shim.z_2p (of_int (n lsr 1)) else Zarith_shim.z_2p1 (of_int (n lsr 1)) in of_int)".
 Extract Inlined Constant Z.to_nat =>
   "(fun z -> if Zarith_shim.z_leb z Zarith_shim.z_zero then 0 else let rec to_int p = Zarith_shim.z_pos_case (fun q -> (to_int q lsl 1) lor 1) (fun q -> to_int q lsl 1) (fun () -> 1) p in to_int z)".
 
 (* Prune unreachable Stdlib Z/Pos/N internal helpers. *)
-Extract Inlined Constant Z.double => "Zarith_shim.z_double".
 Extract Inlined Constant Z.succ_double => "Zarith_shim.z_succ_double".
 Extract Inlined Constant Z.pred_double => "Zarith_shim.z_pred_double".
 Extract Inlined Constant Z.pos_sub => "Zarith_shim.z_sub".
@@ -282,18 +326,18 @@ Extract Inlined Constant Z.quotrem => "Zarith_shim.z_quot_rem".
 Extract Inlined Constant Z.div2 => "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)".
 Extract Inlined Constant BinPos.Pos.gcd => "Zarith_shim.z_gcd".
 Extract Inlined Constant BinPos.Pos.gcdn => "(fun _ a b -> Zarith_shim.z_gcd a b)".
-Extract Inlined Constant BinPos.Pos.size => "(fun _ -> Zarith_shim.z_zero)".
+Extract Inlined Constant BinPos.Pos.size => "(fun p -> Zarith_shim.z_succ (Zarith_shim.z_log2 p))".
 Extract Inlined Constant BinPos.Pos.size_nat => "(fun _ -> 0)".
 Extract Inlined Constant BinPos.Pos.succ => "Zarith_shim.z_succ".
 Extract Inlined Constant BinPos.Pos.pred_double => "Zarith_shim.z_pred_double".
-Extract Inlined Constant BinPos.Pos.sub => "Zarith_shim.z_sub".
+Extract Inlined Constant BinPos.Pos.sub => "(fun a b -> Zarith_shim.z_max Zarith_shim.z_one (Zarith_shim.z_sub a b))".
 Extract Inlined Constant BinPos.Pos.compare => "Zarith_shim.z_compare".
 Extract Inlined Constant BinPos.Pos.compare_cont => "(fun _ a b -> Zarith_shim.z_compare a b)".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.add => "Zarith_shim.z_add".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.add_carry => "(fun a b -> Zarith_shim.z_succ (Zarith_shim.z_add a b))".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.succ => "Zarith_shim.z_succ".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.pred_double => "Zarith_shim.z_pred_double".
-Extract Inlined Constant Corelib.BinNums.PosDef.Pos.sub => "Zarith_shim.z_sub".
+Extract Inlined Constant Corelib.BinNums.PosDef.Pos.sub => "(fun a b -> Zarith_shim.z_max Zarith_shim.z_one (Zarith_shim.z_sub a b))".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.pred_N => "Zarith_shim.z_pred".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.div2 => "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.div2_up => "(fun a -> Zarith_shim.z_shiftr (Zarith_shim.z_succ a) Zarith_shim.z_one)".
@@ -308,7 +352,7 @@ Extract Inlined Constant Corelib.BinNums.PosDef.Pos.eqb => "Zarith_shim.z_eqb".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.compare => "Zarith_shim.z_compare".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.compare_cont => "(fun _ a b -> Zarith_shim.z_compare a b)".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.iter => "(fun _ x _ -> x)".
-Extract Inlined Constant Corelib.BinNums.NatDef.N.sub => "Zarith_shim.z_sub".
+Extract Inlined Constant Corelib.BinNums.NatDef.N.sub => "(fun a b -> Zarith_shim.z_max Zarith_shim.z_zero (Zarith_shim.z_sub a b))".
 Extract Inlined Constant Corelib.BinNums.NatDef.N.succ_pos => "Zarith_shim.z_succ".
 Extract Inlined Constant Corelib.BinNums.NatDef.N.double => "Zarith_shim.z_double".
 Extract Inlined Constant Corelib.BinNums.NatDef.N.succ_double => "Zarith_shim.z_succ_double".
@@ -328,8 +372,6 @@ Extract Inlined Constant BinPos.Pos.sqrtrem_step => "(fun _ _ p -> p)".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.leb => "Zarith_shim.z_leb".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.sqrtrem => "(fun a -> (a, a))".
 Extract Inlined Constant Corelib.BinNums.PosDef.Pos.sqrtrem_step => "(fun _ _ p -> p)".
-Extract Inlined Constant Z.to_pos => "(fun x -> x)".
-Extract Inlined Constant Z.even => "(fun _ -> false)".
 Extract Inlined Constant Z.sqrtrem => "(fun a -> (a, a))".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.double => "Zarith_shim.z_double".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.succ_double => "Zarith_shim.z_succ_double".
@@ -347,13 +389,14 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.max => "Zarith_shim.z_max".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.min => "Zarith_shim.z_min".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.pos_div_eucl => "Zarith_shim.z_fdiv_rem".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.div_eucl => "Zarith_shim.z_fdiv_rem".
-Extract Inlined Constant Corelib.BinNums.IntDef.Z.even => "(fun _ -> false)".
+Extract Inlined Constant Corelib.BinNums.IntDef.Z.even =>
+  "(fun a -> Zarith_shim.z_eqb (Zarith_shim.z_land a Zarith_shim.z_one) Zarith_shim.z_zero)".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.div2 => "(fun a -> Zarith_shim.z_shiftr a Zarith_shim.z_one)".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.sqrtrem => "(fun a -> (a, a))".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shiftl".
-Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> x)".
+Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
 
-(* INOUT_SIGN_CORE: 88 operations. *)
+(* INOUT_SIGN_CORE: 103 operations. *)
 Extraction "inout_sign_core_rocq.ml"
   InoutSignApi.api_sign
   InoutSignApi.api_sign_flags
@@ -392,20 +435,35 @@ Extraction "inout_sign_core_rocq.ml"
   InoutSignApi.api_loc_garbled
   InoutSignApi.api_loc_top
   InoutSignApi.api_sm_top
+  InoutSignApi.api_ps_empty
+  InoutSignApi.api_ps_add
   InoutSignApi.api_sm_add
+  InoutSignApi.api_sm_add_hc
   InoutSignApi.api_sm_find
   InoutSignApi.api_sm_binding
   InoutSignApi.api_sm_bindings
   InoutSignApi.api_sm_of_list
+  InoutSignApi.api_sm_of_list_hc
   InoutSignApi.api_sm_remove_upstream
   InoutSignApi.api_sm_remove
+  InoutSignApi.api_sm_remove_hc
   InoutSignApi.api_sm_remove_variables
+  InoutSignApi.api_sm_remove_variables_hc
   InoutSignApi.api_sm_join
+  InoutSignApi.api_sm_join_hc
+  InoutSignApi.api_sm_widen_hc
   InoutSignApi.api_sm_is_included
+  InoutSignApi.api_sm_is_included_hc
   InoutSignApi.api_sm_narrow
+  InoutSignApi.api_sm_narrow_hc
+  InoutSignApi.api_sm_filter_shape_hc
+  InoutSignApi.api_sm_overwrite_shape_hc
   InoutSignApi.api_sm_reuse
+  InoutSignApi.api_sm_reuse_shape_hc
   InoutSignApi.api_sm_start_recursive_call
+  InoutSignApi.api_sm_start_recursive_call_hc
   InoutSignApi.api_sm_finalize_recursive_call
+  InoutSignApi.api_sm_finalize_recursive_call_shape_hc
   InoutSignApi.api_zone_bottom
   InoutSignApi.api_zone_top
   InoutSignApi.api_zone_var

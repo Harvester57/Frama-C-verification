@@ -1,3 +1,3 @@
 (rocq.theory
  (name OctagonsVerified)
- (theories Stdlib Flocq compcert IvalVerified FvalVerified))
+ (theories Stdlib Flocq compcert HptmapVerified IvalVerified FvalVerified))

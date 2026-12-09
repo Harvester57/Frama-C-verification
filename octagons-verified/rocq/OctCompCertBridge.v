@@ -820,10 +820,8 @@ Proof.
   destruct (itv_find y st) as [[ty | fy] |] eqn:Hfy;
     try (split; discriminate).
   rewrite fval_rel_cc_eq.
-  destruct Hwf as [_ [_ [_ [Hif _]]]].
-  rewrite Forall_forall in Hif.
-  pose proof (Hif _ (itv_find_aux_In _ _ _ Hfx)) as Hwfx; simpl in Hwfx.
-  pose proof (Hif _ (itv_find_aux_In _ _ _ Hfy)) as Hwfy; simpl in Hwfy.
+  pose proof (wf_oct_itv_inv st x _ Hwf Hfx) as Hwfx; simpl in Hwfx.
+  pose proof (wf_oct_itv_inv st y _ Hwf Hfy) as Hwfy; simpl in Hwfy.
   destruct Hg as [_ Hi].
   pose proof (Hi _ _ Hfx) as Hgx; simpl in Hgx.
   pose proof (Hi _ _ Hfy) as Hgy; simpl in Hgy.
@@ -843,10 +841,8 @@ Theorem compcert_float_add_interval_sound : forall x y fx fy st e,
   gamma_cc64 (FvalApi.add Double fx fy) (Float.add (e x) (e y)).
 Proof.
   intros x y fx fy st e Hwf Hg Hfx Hfy.
-  destruct Hwf as [_ [_ [_ [Hif _]]]].
-  rewrite Forall_forall in Hif.
-  pose proof (Hif _ (itv_find_aux_In _ _ _ Hfx)) as Hwfx; simpl in Hwfx.
-  pose proof (Hif _ (itv_find_aux_In _ _ _ Hfy)) as Hwfy; simpl in Hwfy.
+  pose proof (wf_oct_itv_inv st x _ Hwf Hfx) as Hwfx; simpl in Hwfx.
+  pose proof (wf_oct_itv_inv st y _ Hwf Hfy) as Hwfy; simpl in Hwfy.
   destruct Hg as [_ Hi].
   pose proof (Hi _ _ Hfx) as Hgx; simpl in Hgx.
   pose proof (Hi _ _ Hfy) as Hgy; simpl in Hgy.
@@ -860,10 +856,8 @@ Theorem compcert_float_sub_interval_sound : forall x y fx fy st e,
   gamma_cc64 (FvalApi.sub Double fx fy) (Float.sub (e x) (e y)).
 Proof.
   intros x y fx fy st e Hwf Hg Hfx Hfy.
-  destruct Hwf as [_ [_ [_ [Hif _]]]].
-  rewrite Forall_forall in Hif.
-  pose proof (Hif _ (itv_find_aux_In _ _ _ Hfx)) as Hwfx; simpl in Hwfx.
-  pose proof (Hif _ (itv_find_aux_In _ _ _ Hfy)) as Hwfy; simpl in Hwfy.
+  pose proof (wf_oct_itv_inv st x _ Hwf Hfx) as Hwfx; simpl in Hwfx.
+  pose proof (wf_oct_itv_inv st y _ Hwf Hfy) as Hwfy; simpl in Hwfy.
   destruct Hg as [_ Hi].
   pose proof (Hi _ _ Hfx) as Hgx; simpl in Hgx.
   pose proof (Hi _ _ Hfy) as Hgy; simpl in Hgy.
@@ -876,9 +870,7 @@ Theorem compcert_float_neg_interval_sound : forall x fx st e,
   gamma_oct_val (api_ov_neg (OVFloat fx)) (cval_of_cc_float (Float.neg (e x))).
 Proof.
   intros x fx st e Hwf Hg Hfx.
-  destruct Hwf as [_ [_ [_ [Hif _]]]].
-  rewrite Forall_forall in Hif.
-  pose proof (Hif _ (itv_find_aux_In _ _ _ Hfx)) as Hwfx; simpl in Hwfx.
+  pose proof (wf_oct_itv_inv st x _ Hwf Hfx) as Hwfx; simpl in Hwfx.
   destruct Hg as [_ Hi].
   pose proof (Hi _ _ Hfx) as Hgx; simpl in Hgx.
   apply compcert_float_neg_sound; assumption.
@@ -1138,10 +1130,8 @@ Proof.
   destruct (itv_find y st) as [[ty | fvy] |] eqn:Hfy;
     try (split; discriminate).
   rewrite fval_rel_cc_eq.
-  destruct Hwf as [_ [_ [_ [Hif _]]]].
-  rewrite Forall_forall in Hif.
-  pose proof (Hif _ (itv_find_aux_In _ _ _ Hfx)) as Hwfx; simpl in Hwfx.
-  pose proof (Hif _ (itv_find_aux_In _ _ _ Hfy)) as Hwfy; simpl in Hwfy.
+  pose proof (wf_oct_itv_inv st x _ Hwf Hfx) as Hwfx; simpl in Hwfx.
+  pose proof (wf_oct_itv_inv st y _ Hwf Hfy) as Hwfy; simpl in Hwfy.
   destruct Hg as [_ Hi].
   pose proof (Hi _ _ Hfx) as Hgx; rewrite Hex in Hgx; simpl in Hgx.
   pose proof (Hi _ _ Hfy) as Hgy; rewrite Hey in Hgy; simpl in Hgy.

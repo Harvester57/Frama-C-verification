@@ -14,6 +14,7 @@
 *)
 
 From Stdlib Require Import ZArith Bool Lia List.
+From HptmapVerified Require Import HptTree HptTreeOps.
 From OffsetmapVerified Require Import IntIntervals.
 From ModelVerified Require Import ModelTypes MemoryZone.
 From InoutSignVerified Require Import SignValue SimpleMemory InoutDomain HcexprsSpec.
@@ -155,15 +156,16 @@ Proof.
   intros H. apply (H [5] [] (sm_of_list [(5, s_posv)]) (sm_of_list [(5, s_negv)])).
   apply (sm_finalize_recursive_collision_aborts sign [5] [] (sm_of_list [(5, s_posv)])
            (sm_of_list [(5, s_negv)]) 5 s_posv s_negv);
-    [left; reflexivity | reflexivity | reflexivity].
+    [apply wf_pt_of_list | apply wf_pt_of_list | left; reflexivity | reflexivity | reflexivity].
 Qed.
 
 Theorem fixed_sm_finalize_collision_satisfies_spec :
   forall withdrawal sub (pre post : state sign) cmp cmq cmF,
+  wf_state pre -> wf_state post ->
   wf_subst sub ->
   (forall a b, In a withdrawal -> In b (map fst sub) \/ In b (map snd sub) -> a <> b) ->
   gamma_sm gamma pre cmp -> gamma_sm gamma post cmq ->
-  (forall b, In b withdrawal \/ In b (map fst sub) -> ZM.find b post = None) ->
+  (forall b, In b withdrawal \/ In b (map fst sub) -> pt_find b post = None) ->
   (forall o c, In (o, c) sub -> cmF o = cmq c) ->
   (forall w, In w withdrawal -> cmF w = cmp w) ->
   (forall b, ~ In b (map fst sub) -> ~ In b (map snd sub) -> ~ In b withdrawal -> cmF b = cmq b) ->
@@ -179,6 +181,7 @@ Theorem refute_sm_remove_top : ~ (forall l (st : state sign), sm_remove_loc l st
 Proof. intros H. apply (H (mk_sloc ATopAll None) sm_top). reflexivity. Qed.
 
 Theorem fixed_sm_remove_top_satisfies_spec : forall l (st : state sign) cm cm',
+  wf_state st ->
   gamma_sm gamma st cm -> (forall b, ~ In b (loc_bases l) -> cm' b = cm b) ->
   gamma_sm gamma (sm_remove_loc_fixed l st) cm'.
 Proof. intros. eapply sm_remove_loc_fixed_sound; eauto. Qed.

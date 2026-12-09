@@ -1357,11 +1357,12 @@ Qed.
     destination ([G.kill_base]); this covers the values the translation does
     not ([Vundef], floats) and the expressions outside the fragment. *)
 Theorem bridge_sset_kill_sound : forall sgn fe ge e le m id a t le' m' out s lams,
+  wf_gstate s ->
   bridge_gamma sgn s lams le ->
   exec_stmt fe ge e le m (Sset id a) t le' m' out ->
   out = Out_normal /\ bridge_gamma sgn (g_kill_base (Z.pos id) s) lams le'.
 Proof.
-  intros sgn fe ge e le m id a t le' m' out s lams (rho & Hm & Hg) Hex.
+  intros sgn fe ge e le m id a t le' m' out s lams Hwf (rho & Hm & Hg) Hex.
   inversion Hex; subst. split; [reflexivity |].
   match goal with
   | He : eval_expr _ _ _ _ a ?v |- _ =>
@@ -1371,10 +1372,10 @@ Proof.
   end.
   - split.
     + apply env_match_set; [exact Hm |]. intros c' Hc'. congruence.
-    + exact (g_kill_base_sound (Z.pos id) s (mk_gcs rho lams) c Hg).
+    + exact (g_kill_base_sound (Z.pos id) s (mk_gcs rho lams) c Hwf Hg).
   - split.
     + apply env_match_set; [exact Hm |]. intros c' Hc'. congruence.
-    + exact (g_kill_base_sound (Z.pos id) s (mk_gcs rho lams) (base_null, 0) Hg).
+    + exact (g_kill_base_sound (Z.pos id) s (mk_gcs rho lams) (base_null, 0) Hwf Hg).
 Qed.
 
 (** *** Abstract outcomes *)
@@ -1475,10 +1476,12 @@ Proof.
 Qed.
 
 Theorem bridge_stmt_sset_kill : forall sgn fe ge e lams id a pre scont sbrk,
+  wf_gstate pre ->
   bridge_stmt_sound sgn fe ge e lams (Sset id a) pre (g_kill_base (Z.pos id) pre) scont sbrk.
 Proof.
-  intros sgn fe ge e lams id a pre scont sbrk le m t le' m' out Hg Hex.
-  destruct (bridge_sset_kill_sound sgn fe ge e le m id a t le' m' out pre lams Hg Hex) as [-> G].
+  intros sgn fe ge e lams id a pre scont sbrk Hwf le m t le' m' out Hg Hex.
+  destruct (bridge_sset_kill_sound sgn fe ge e le m id a t le' m' out pre lams Hwf Hg Hex)
+    as [-> G].
   exact G.
 Qed.
 
@@ -1734,15 +1737,64 @@ Definition wf_nb_b (b : gbounds) : bool :=
   | None => false
   end.
 
+Fixpoint wf_ne_b {V : Type} (t : ptree V) : bool :=
+  match t with
+  | Empty => false
+  | Leaf _ _ => true
+  | Branch p b l r =>
+      Z.leb 0 b &&
+      Z.leb 0 p &&
+      Z.eqb (mask_prefix p b) p &&
+      wf_ne_b l &&
+      wf_ne_b r &&
+      Z.ltb (ne_bit l) b &&
+      Z.ltb (ne_bit r) b &&
+      match_prefix (ne_prefix l) p b &&
+      match_prefix (ne_prefix r) p b &&
+      negb (Z.testbit (ne_prefix l) b) &&
+      Z.testbit (ne_prefix r) b
+  end.
+
+Definition wf_ptree_b {V : Type} (t : ptree V) : bool :=
+  match t with
+  | Empty => true
+  | _ => wf_ne_b t
+  end.
+
+Lemma wf_ne_b_sound : forall {V : Type} (t : ptree V),
+  wf_ne_b t = true -> wf_ne t.
+Proof.
+  intros V t. induction t as [| k v | p b l IHl r IHr]; intro H; simpl in H.
+  - discriminate H.
+  - constructor.
+  - repeat (apply andb_true_iff in H; destruct H as [H ?]).
+    constructor; try assumption.
+    + apply Z.leb_le; assumption.
+    + apply Z.leb_le; assumption.
+    + apply Z.eqb_eq; assumption.
+    + apply IHl; assumption.
+    + apply IHr; assumption.
+    + apply Z.ltb_lt; assumption.
+    + apply Z.ltb_lt; assumption.
+    + apply negb_true_iff; assumption.
+Qed.
+
+Lemma wf_ptree_b_sound : forall {V : Type} (t : ptree V),
+  wf_ptree_b t = true -> wf_ptree t.
+Proof.
+  intros V [| k v | p b l r] H; [constructor | apply wf_some; apply wf_ne_b_sound; exact H | apply wf_some; apply wf_ne_b_sound; exact H].
+Qed.
+
 Definition wf_ii_b (ii : iter_info) : bool :=
   match ii with
   | PreciseIteration n => Z.leb 0 n
   | MultipleIterations nb coeffs =>
-      wf_nb_b nb && forallb (fun kv => wf_gb_b (snd kv)) coeffs
+      wf_nb_b nb && wf_ptree_b coeffs && pt_forall wf_gb_b coeffs
   end.
 
 Definition wf_gstate_b (s : gstate) : bool :=
-  forallb (fun kv => wf_itv_b (gv_itv (snd kv))) (gs_mv s) &&
+  wf_ptree_b (gs_mv s) &&
+  pt_forall (fun v => wf_itv_b (gv_itv v)) (gs_mv s) &&
   forallb (fun sl => wf_ii_b (snd sl)) (gs_loops s).
 
 Lemma wf_itv_b_sound : forall t, wf_itv_b t = true -> IvalSpec.wf t.
@@ -1778,35 +1830,38 @@ Proof.
   destruct (gb_lo b); [apply Z.leb_le; exact H2 | discriminate H2].
 Qed.
 
-Lemma am_wf_forallb : forall (A : Type) (P : A -> Prop) (f : A -> bool) (m : amap A),
+Lemma am_wf_pt_forall : forall (A : Type) (P : A -> Prop) (f : A -> bool) (m : amap A),
   (forall a, f a = true -> P a) ->
-  forallb (fun kv => f (snd kv)) m = true -> am_wf P m.
+  wf_ptree_b m = true ->
+  pt_forall f m = true -> am_wf P m.
 Proof.
-  intros A P f m Hf. induction m as [| [k x] q IH]; intros H b v Hfind.
-  - discriminate Hfind.
-  - cbn [forallb snd] in H. apply andb_true_iff in H. destruct H as [H1 H2].
-    cbn [am_find] in Hfind. destruct (Z.eqb k b).
-    + inversion Hfind; subst. apply Hf. exact H1.
-    + exact (IH H2 b v Hfind).
+  intros A P f m Hf Hpt Hfa.
+  pose proof (wf_ptree_b_sound m Hpt) as Hwf.
+  split; [exact Hwf |].
+  intros b v Hfind. apply Hf.
+  exact (proj1 (pt_forall_iff f m Hwf) Hfa b v Hfind).
 Qed.
 
 Lemma wf_ii_b_sound : forall ii, wf_ii_b ii = true -> wf_iter_info ii.
 Proof.
   intros [n | nb coeffs] H; cbn [wf_ii_b wf_iter_info] in *.
   - apply Z.leb_le. exact H.
-  - apply andb_true_iff in H. destruct H as [H1 H2].
+  - apply andb_true_iff in H. destruct H as [H12 H3].
+    apply andb_true_iff in H12. destruct H12 as [H1 H2].
     split; [apply wf_nb_b_sound; exact H1 |].
-    exact (am_wf_forallb gbounds wf_gb wf_gb_b coeffs wf_gb_b_sound H2).
+    exact (am_wf_pt_forall gbounds wf_gb wf_gb_b coeffs wf_gb_b_sound H2 H3).
 Qed.
 
 Theorem bridge_wf_gstate_b_sound : forall s, wf_gstate_b s = true -> wf_gstate s.
 Proof.
-  intros s H. unfold wf_gstate_b in H. apply andb_true_iff in H. destruct H as [H1 H2].
+  intros s H. unfold wf_gstate_b in H.
+  apply andb_true_iff in H. destruct H as [H12 H3].
+  apply andb_true_iff in H12. destruct H12 as [H1 H2].
   split.
-  - apply (am_wf_forallb gval wf_gv (fun v => wf_itv_b (gv_itv v)) (gs_mv s)); [| exact H1].
-    intros v Hv. apply wf_itv_b_sound. exact Hv.
+  - apply (am_wf_pt_forall gval wf_gv (fun v => wf_itv_b (gv_itv v)) (gs_mv s));
+      [intros v Hv; apply wf_itv_b_sound; exact Hv | exact H1 | exact H2].
   - apply Forall_forall. intros sl Hin. apply wf_ii_b_sound.
-    rewrite forallb_forall in H2. exact (H2 sl Hin).
+    rewrite forallb_forall in H3. exact (H3 sl Hin).
 Qed.
 
 (** ========================================================================= *)
@@ -1916,7 +1971,7 @@ Definition ex_og (o : option gstate) : gstate :=
 Definition ex_coeffs (s : gstate) : amap gbounds :=
   match gs_loops s with
   | (_, MultipleIterations _ c) :: _ => c
-  | _ => []
+  | _ => am_empty
   end.
 
 (** Every temporary of the examples is signed. *)

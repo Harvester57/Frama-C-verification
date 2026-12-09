@@ -1,3 +1,3 @@
 (rocq.theory
  (name GaugesVerified)
- (theories Stdlib Flocq compcert IvalVerified FvalVerified OffsetmapVerified CvalueVerified))
+ (theories Stdlib Flocq compcert HptmapVerified IvalVerified FvalVerified OffsetmapVerified CvalueVerified))

@@ -1,4 +1,5 @@
 From Stdlib Require Import ZArith Bool List.
+From HptmapVerified Require Import HptTree HptSet.
 From IvalVerified Require Import IvalSpec.
 From OctagonsVerified Require Import OctTypes OctDiamond OctLattice OctTransfer OctCexp.
 
@@ -305,6 +306,244 @@ Definition api_oct_finalize_recursive
   OctCexp.oct_finalize_recursive intraprocedural subst pre post.
 
 (** ========================================================================= *)
+(** 4c. Hash-consing hooks, HptmapVerified queries, & parametric *_hc API     *)
+(** ========================================================================= *)
+
+Definition api_oct_hc_default : oct_hc_hooks :=
+  OctTypes.oct_hc_default.
+
+Definition api_mk_oct_hc_hooks
+  (intern_row : oct_row -> oct_row)
+  (fast_eq_row : oct_row -> oct_row -> bool)
+  (val_eq_diam : diamond -> diamond -> bool)
+  (intern_oct : oct_map -> oct_map)
+  (fast_eq_oct : oct_map -> oct_map -> bool)
+  (intern_itv : itv_map -> itv_map)
+  (fast_eq_itv : itv_map -> itv_map -> bool)
+  (val_eq_ov : oct_val -> oct_val -> bool)
+  (intern_pset : pset -> pset)
+  (fast_eq_pset : pset -> pset -> bool)
+  (intern_pmap : ptree pset -> ptree pset)
+  (fast_eq_pmap : ptree pset -> ptree pset -> bool)
+  (intern_omz : omz_map -> omz_map)
+  (fast_eq_omz : omz_map -> omz_map -> bool)
+  (val_eq_br : bit_ranges -> bit_ranges -> bool)
+  (intern_vdep : vdep_map -> vdep_map)
+  (fast_eq_vdep : vdep_map -> vdep_map -> bool)
+  (val_eq_vdep : oct_vdep -> oct_vdep -> bool) : oct_hc_hooks :=
+  mk_oct_hc_hooks
+    intern_row fast_eq_row val_eq_diam
+    intern_oct fast_eq_oct
+    intern_itv fast_eq_itv val_eq_ov
+    intern_pset fast_eq_pset
+    intern_pmap fast_eq_pmap
+    intern_omz fast_eq_omz val_eq_br
+    intern_vdep fast_eq_vdep val_eq_vdep.
+
+Definition api_ov_eqb (v1 v2 : oct_val) : bool :=
+  OctTypes.ov_eqb v1 v2.
+
+Definition api_diamond_eqb (d1 d2 : diamond) : bool :=
+  OctTypes.diamond_eqb d1 d2.
+
+Definition api_bit_ranges_eqb (br1 br2 : bit_ranges) : bool :=
+  OctTypes.bit_ranges_eqb br1 br2.
+
+Definition api_omz_eqb_fast (feq : omz_map -> omz_map -> bool)
+  (veq : bit_ranges -> bit_ranges -> bool) (z1 z2 : oct_mzone) : bool :=
+  OctTypes.omz_eqb_fast feq veq z1 z2.
+
+Definition api_vdep_eqb_fast (feq : omz_map -> omz_map -> bool)
+  (veq : bit_ranges -> bit_ranges -> bool) (d1 d2 : oct_vdep) : bool :=
+  OctTypes.vdep_eqb_fast feq veq d1 d2.
+
+Definition api_oct_entries (st : oct_state) : list oct_entry :=
+  OctTypes.oct_entries st.
+
+Definition api_itv_entries (st : oct_state) : list itv_entry :=
+  OctTypes.itv_entries st.
+
+Definition api_ps_empty : pset :=
+  HptSet.ps_empty.
+
+Definition api_ps_add_hc (intern : pset -> pset) (k : Z) (s : pset) : pset :=
+  HptSet.ps_add_hc intern k s.
+
+Definition api_ps_of_list_hc (intern : pset -> pset) (l : list Z) : pset :=
+  HptSet.ps_of_list_hc intern l.
+
+Definition api_ps_elements (s : pset) : list Z :=
+  HptSet.ps_elements s.
+
+Definition api_omz_of_list_hc (hc : oct_hc_hooks) (l : list (zone_id * bit_ranges)) : oct_mzone :=
+  OctCexp.omz_of_list_hc hc l.
+
+Definition api_omz_of_list (l : list (zone_id * bit_ranges)) : oct_mzone :=
+  OctCexp.omz_of_list l.
+
+Definition api_omz_join_hc (hc : oct_hc_hooks) (z1 z2 : oct_mzone) : oct_mzone :=
+  OctCexp.omz_join_hc hc z1 z2.
+
+Definition api_omz_narrow_hc (hc : oct_hc_hooks) (z1 z2 : oct_mzone) : oct_mzone :=
+  OctCexp.omz_narrow_hc hc z1 z2.
+
+Definition api_omz_intersects_hc (hc : oct_hc_hooks) (z1 z2 : oct_mzone) : bool :=
+  OctCexp.omz_intersects_hc hc z1 z2.
+
+Definition api_omz_is_included_hc (hc : oct_hc_hooks) (z1 z2 : oct_mzone) : bool :=
+  OctCexp.omz_is_included_hc hc z1 z2.
+
+Definition api_oct_set_interval_hc (hc : oct_hc_hooks) (v : var_id) (ov : oct_val)
+  (st : oct_state) : oct_state :=
+  OctLattice.oct_set_interval_hc hc v ov st.
+
+Definition api_oct_narrow_interval_hc (hc : oct_hc_hooks) (v : var_id) (ov : oct_val)
+  (st : oct_state) : oct_result oct_state :=
+  OctLattice.oct_narrow_interval_hc hc v ov st.
+
+Definition api_oct_set_deps_hc (hc : oct_hc_hooks) (v : var_id) (zs : list zone_id)
+  (st : oct_state) : oct_state :=
+  OctLattice.oct_set_deps_hc hc v zs st.
+
+Definition api_oct_add_diamond_hc (hc : oct_hc_hooks) (saturate : bool) (x y : var_id)
+  (d : diamond) (st : oct_state) : oct_result oct_state :=
+  OctLattice.oct_add_diamond_hc hc saturate x y d st.
+
+Definition api_oct_add_hc (hc : oct_hc_hooks) (saturate : bool) (x y : var_id)
+  (op : operation) (v : oct_val) (st : oct_state) : oct_result oct_state :=
+  OctLattice.oct_add_hc hc saturate x y op v st.
+
+Definition api_oct_is_included_hc (hc : oct_hc_hooks) (st1 st2 : oct_state) : bool :=
+  OctLattice.oct_is_included_hc hc st1 st2.
+
+Definition api_oct_join_hc (hc : oct_hc_hooks) (infer_itvs : bool)
+  (st1 st2 : oct_state) : oct_state :=
+  OctLattice.oct_join_hc hc infer_itvs st1 st2.
+
+Definition api_oct_narrow_hc (hc : oct_hc_hooks) (st1 st2 : oct_state) : oct_result oct_state :=
+  OctLattice.oct_narrow_hc hc st1 st2.
+
+Definition api_oct_widen_hc (hc : oct_hc_hooks) (infer_itvs : bool) (hints : list Z)
+  (st1 st2 : oct_state) : oct_state :=
+  OctLattice.oct_widen_hc hc infer_itvs hints st1 st2.
+
+Definition api_oct_forget_var_hc (hc : oct_hc_hooks) (x : var_id) (st : oct_state) : oct_state :=
+  OctLattice.oct_forget_var_hc hc x st.
+
+Definition api_oct_kill_zone_hc (hc : oct_hc_hooks) (z : zone_id) (st : oct_state) : oct_state :=
+  OctLattice.oct_kill_zone_hc hc z st.
+
+Definition api_oct_kill_zones_hc (hc : oct_hc_hooks) (zs : list zone_id) (st : oct_state)
+  : oct_state :=
+  OctLattice.oct_kill_zones_hc hc zs st.
+
+Definition api_oct_assume_rel_hc (hc : oct_hc_hooks) (saturate : bool) (x y : var_id)
+  (op_arith : operation) (cmp : oct_rel_op) (c : Z) (st : oct_state) : oct_result oct_state :=
+  OctTransfer.oct_assume_rel_hc hc saturate x y op_arith cmp c st.
+
+Definition api_oct_assume_cmp_hc (hc : oct_hc_hooks) (saturate : bool) (x y : var_id)
+  (cmp : oct_rel_op) (st : oct_state) : oct_result oct_state :=
+  OctTransfer.oct_assume_cmp_hc hc saturate x y cmp st.
+
+Definition api_oct_reduce_from_intervals_hc (hc : oct_hc_hooks) (x : var_id) (k : var_kind)
+  (st : oct_state) : oct_result oct_state :=
+  OctTransfer.oct_reduce_from_intervals_hc hc x k st.
+
+Definition api_oct_assign_const_hc (hc : oct_hc_hooks) (x : var_id) (c : oct_val)
+  (st : oct_state) : oct_state :=
+  OctTransfer.oct_assign_const_hc hc x c st.
+
+Definition api_oct_assign_copy_offset_hc (hc : oct_hc_hooks) (saturate : bool) (x y : var_id)
+  (neg_y : bool) (c : oct_val) (st : oct_state) : oct_result oct_state :=
+  OctTransfer.oct_assign_copy_offset_hc hc saturate x y neg_y c st.
+
+Definition api_oct_assign_self_shift_hc (hc : oct_hc_hooks) (x : var_id) (neg_x : bool)
+  (delta : oct_val) (st : oct_state) : oct_state :=
+  OctTransfer.oct_assign_self_shift_hc hc x neg_x delta st.
+
+Definition api_oct_assign_unknown_hc (hc : oct_hc_hooks) (x : var_id) (st : oct_state) : oct_state :=
+  OctTransfer.oct_assign_unknown_hc hc x st.
+
+Definition api_oct_assign_int_checked_hc (hc : oct_hc_hooks) (saturate : bool) (bits : Z)
+  (signed : bool) (x y : var_id) (neg_y : bool) (c : Z) (st : oct_state)
+  : oct_result oct_state :=
+  OctTransfer.oct_assign_int_checked_hc hc saturate bits signed x y neg_y c st.
+
+Definition api_oct_ext_is_included_hc (hc : oct_hc_hooks) (s1 s2 : oct_ext_state) : bool :=
+  OctCexp.oct_ext_is_included_hc hc s1 s2.
+
+Definition api_oct_ext_join_hc (hc : oct_hc_hooks) (infer_itvs : bool)
+  (s1 s2 : oct_ext_state) : oct_ext_state :=
+  OctCexp.oct_ext_join_hc hc infer_itvs s1 s2.
+
+Definition api_oct_ext_widen_hc (hc : oct_hc_hooks) (infer_itvs : bool) (hints : list Z)
+  (s1 s2 : oct_ext_state) : oct_ext_state :=
+  OctCexp.oct_ext_widen_hc hc infer_itvs hints s1 s2.
+
+Definition api_oct_ext_narrow_hc (hc : oct_hc_hooks) (s1 s2 : oct_ext_state)
+  : oct_result oct_ext_state :=
+  OctCexp.oct_ext_narrow_hc hc s1 s2.
+
+Definition api_oct_ext_remove_var_hc (hc : oct_hc_hooks) (v : var_id)
+  (s : oct_ext_state) : oct_ext_state :=
+  OctCexp.oct_ext_remove_var_hc hc v s.
+
+Definition api_oct_ext_register_var_hc (hc : oct_hc_hooks) (d : oct_vdep)
+  (s : oct_ext_state) : oct_ext_state :=
+  OctCexp.oct_ext_register_var_hc hc d s.
+
+Definition api_oct_ext_set_interval_hc (hc : oct_hc_hooks) (infer_itvs : bool)
+  (d : oct_vdep) (ov : oct_val) (s : oct_ext_state) : oct_ext_state :=
+  OctCexp.oct_ext_set_interval_hc hc infer_itvs d ov s.
+
+Definition api_oct_ext_add_rel_hc (hc : oct_hc_hooks) (saturate infer_itvs : bool)
+  (dx dy : option oct_vdep) (x y : var_id) (op : operation) (v : oct_val)
+  (s : oct_ext_state) : oct_result oct_ext_state :=
+  OctCexp.oct_ext_add_rel_hc hc saturate infer_itvs dx dy x y op v s.
+
+Definition api_oct_ext_kill_mzone_hc (hc : oct_hc_hooks) (z : oct_mzone)
+  (s : oct_ext_state) : oct_ext_state :=
+  OctCexp.oct_ext_kill_mzone_hc hc z s.
+
+Definition api_oct_ext_kill_varinfos_hc (hc : oct_hc_hooks) (base_ids : list zone_id)
+  (z : oct_mzone) (s : oct_ext_state) : oct_ext_state :=
+  OctCexp.oct_ext_kill_varinfos_hc hc base_ids z s.
+
+Definition api_oct_assign_cexp_hc
+  (hc : oct_hc_hooks)
+  (saturate infer_itvs : bool)
+  (lhs_var : var_id)
+  (lhs_data lhs_indirect : oct_mzone)
+  (lhs_val : option oct_val)
+  (lhs_cexp rhs_cexp : oct_cexp)
+  (rhs_var_deps : list oct_vdep)
+  (s : oct_ext_state) : oct_result oct_ext_state :=
+  OctCexp.oct_assign_cexp_hc hc saturate infer_itvs lhs_var lhs_data lhs_indirect
+    lhs_val lhs_cexp rhs_cexp rhs_var_deps s.
+
+Definition api_oct_finalize_recursive_hc
+  (hc : oct_hc_hooks)
+  (intraprocedural : bool)
+  (subst : list (oct_mzone * oct_mzone))
+  (pre post : oct_ext_state) : oct_ext_state :=
+  OctCexp.oct_finalize_recursive_hc hc intraprocedural subst pre post.
+
+Definition api_oct_ext_relate_bases_hc (hc : oct_hc_hooks) (base_set : pset)
+  (s : oct_ext_state) : option pset :=
+  OctCexp.oct_ext_relate_bases_hc hc base_set s.
+
+Definition api_oct_ext_filter_bases_hc (hc : oct_hc_hooks) (base_set : pset)
+  (s : oct_ext_state) : oct_ext_state :=
+  OctCexp.oct_ext_filter_bases_hc hc base_set s.
+
+Definition api_oct_ext_reuse_hc (hc : oct_hc_hooks) (saturate : bool)
+  (current_input previous_output : oct_ext_state) : oct_ext_state * bool :=
+  OctCexp.oct_ext_reuse_hc hc saturate current_input previous_output.
+
+Definition api_vdeps_list_find (v : var_id) (ds : list oct_vdep) : option oct_vdep :=
+  OctCexp.vdeps_list_find v ds.
+
+(** ========================================================================= *)
 (** 5. Top-level API discrete soundness re-export theorems (ZERO axioms)      *)
 (** ========================================================================= *)
 
@@ -423,3 +662,24 @@ Theorem api_oct_finalize_recursive_sound : forall subst pre post e,
   gamma_oct_int pre.(oes_core) e ->
   gamma_oct_int (api_oct_finalize_recursive true subst pre post).(oes_core) e.
 Proof. exact oct_finalize_recursive_intra_sound. Qed.
+
+Theorem api_oct_assign_cexp_hc_self_indirect_sound :
+  forall hc saturate infer_itvs lhs_var lhs_data lhs_indirect lhs_val lhs_cexp rhs_cexp rhs_deps s e new_v,
+  wf_oct_hc_hooks hc ->
+  wf_oct s.(oes_core) ->
+  gamma_oct_int s.(oes_core) e ->
+  omz_intersects_hc hc lhs_data lhs_indirect = true ->
+  exists s',
+    api_oct_assign_cexp_hc hc saturate infer_itvs lhs_var lhs_data lhs_indirect lhs_val lhs_cexp rhs_cexp rhs_deps s = OVal s' /\
+    wf_oct s'.(oes_core) /\
+    gamma_oct_int s'.(oes_core) (env_update_Z e lhs_var new_v) /\
+    itv_find lhs_var s'.(oes_core) = None /\
+    (forall p, (vp_fst p = lhs_var \/ vp_snd p = lhs_var) -> oct_find p s'.(oes_core) = None).
+Proof. exact oct_assign_cexp_hc_self_indirect_guard_sound. Qed.
+
+Theorem api_oct_finalize_recursive_hc_sound : forall hc subst pre post e,
+  wf_oct_hc_hooks hc ->
+  wf_oct pre.(oes_core) ->
+  gamma_oct_int pre.(oes_core) e ->
+  gamma_oct_int (api_oct_finalize_recursive_hc hc true subst pre post).(oes_core) e.
+Proof. exact oct_finalize_recursive_hc_intra_sound. Qed.

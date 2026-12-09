@@ -15,7 +15,7 @@ Rocq `9.2.0` (the report records "The Rocq Prover, version 9.2"), Flocq `4.2.2`,
 [`./rocq/verify.sh`](./rocq/verify.sh) passes 6/6 gates:
 
 1. `source_hygiene`: no `Admitted`, `Axiom`, `Parameter`, `Conjecture`, `Variable`, `Hypothesis`, `Context` or `Abort` in the comment-stripped `.v` files; ASCII, LF, no tab; no solver cache; shim parity.
-2. `clean_build`: `dune build` of the four sibling theories and of `GaugesVerified` from scratch (about `54` seconds on the development machine; the gauges theory emits one warning).
+2. `clean_build`: `dune build` of the five sibling theories (`HptmapVerified`, `IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`) and of `GaugesVerified` from scratch (about `72` seconds on the development machine; the gauges theory emits one warning).
 3. `assumption_audit`: every theorem is under `Print Assumptions` in `Extract.v` and falls in one of the three allowed classes.
 4. `extraction_hygiene`: no `Obj.magic`, `assert false`, physical equality, mutable reference or float primitive in the extracted code; the extraction is identical to the committed files.
 5. `ocaml_compile_and_smoke`: the extraction compiles against the shim, its signature is checked and a smoke test runs.
@@ -25,25 +25,25 @@ Rocq `9.2.0` (the report records "The Rocq Prover, version 9.2"), Flocq `4.2.2`,
 
 | File | Lines | Theorems | Lemmas | Role |
 | :--- | ---: | ---: | ---: | :--- |
-| [`./rocq/GaugesTypes.v`](./rocq/GaugesTypes.v) | 661 | 0 | 7 | Types, concretization, primitive definitions |
-| [`./rocq/GaugesBounds.v`](./rocq/GaugesBounds.v) | 2,083 | 120 | 72 | Bounds, values, gauges, accessors, maps |
-| [`./rocq/GaugesLattice.v`](./rocq/GaugesLattice.v) | 1,544 | 42 | 51 | Lattice and loop lifecycle |
-| [`./rocq/GaugesTransfer.v`](./rocq/GaugesTransfer.v) | 2,090 | 37 | 65 | Translation, assignment, backward, calls |
-| [`./rocq/GaugesCexp.v`](./rocq/GaugesCexp.v) | 637 | 16 | 16 | Checked loop-stack guards, `Base.Variable` rejection, canonical state, `gauge_cexp` lowering |
-| [`./rocq/GaugesApi.v`](./rocq/GaugesApi.v) | 525 | 22 | 0 | Exported API |
-| [`./rocq/GaugesCompCertBridge.v`](./rocq/GaugesCompCertBridge.v) | 2,204 | 73 | 40 | CompCert bridge |
-| [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 833 | 42 | 5 | Negative witnesses |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 661 | 0 | 0 | Assumption audit and extraction |
+| [`./rocq/GaugesTypes.v`](./rocq/GaugesTypes.v) | 924 | 0 | 24 | Types, `HptmapVerified` `ptree` maps & `gauges_hc_hooks`, concretization |
+| [`./rocq/GaugesBounds.v`](./rocq/GaugesBounds.v) | 2,636 | 122 | 103 | Bounds, values, gauges, accessors, `ptree`/`pset` map ops (`*_hc`) |
+| [`./rocq/GaugesLattice.v`](./rocq/GaugesLattice.v) | 1,899 | 48 | 58 | Lattice and loop lifecycle (`*_hc`) |
+| [`./rocq/GaugesTransfer.v`](./rocq/GaugesTransfer.v) | 2,183 | 40 | 67 | Translation, assignment, backward, calls (`*_hc`) |
+| [`./rocq/GaugesCexp.v`](./rocq/GaugesCexp.v) | 698 | 25 | 11 | Checked loop-stack guards, `Base.Variable` rejection, `gauge_cexp` lowering (`*_hc`) |
+| [`./rocq/GaugesApi.v`](./rocq/GaugesApi.v) | 669 | 29 | 0 | Exported API (`125` ops including `*_hc` and `pset`) |
+| [`./rocq/GaugesCompCertBridge.v`](./rocq/GaugesCompCertBridge.v) | 2,259 | 73 | 42 | CompCert bridge |
+| [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 838 | 42 | 5 | Negative witnesses |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 713 | 0 | 0 | Assumption audit and extraction |
 
-Total: `11,238` lines, `352` Theorems, `256` Lemmas, `608` proved statements, `0` `Admitted`.
+Total: `12,819` lines, `379` Theorems, `310` Lemmas, `689` proved statements, `0` `Admitted`.
 
 ### 1.4 Axiom partition
 
-All `352` theorems are audited; `unexpected_axioms` is empty.
+All `379` theorems are audited; `unexpected_axioms` is empty.
 
 | Class | Count | Where |
 | :--- | ---: | :--- |
-| Closed under the global context | `325` | Every theorem of `GaugesBounds.v`, `GaugesLattice.v`, `GaugesTransfer.v`, `GaugesCexp.v`, `GaugesApi.v`, `NegativeWitnesses.v`, and `46` bridge theorems |
+| Closed under the global context | `352` | Every theorem of `GaugesBounds.v`, `GaugesLattice.v`, `GaugesTransfer.v`, `GaugesCexp.v`, `GaugesApi.v`, `NegativeWitnesses.v`, and `46` bridge theorems |
 | The 4 standard `Stdlib.Reals` axioms only | `10` | Bridge theorems over Clight expression evaluation (`bridge_sem_binop_sound`, `bridge_sem_neg_sound`, `bridge_sem_cast_sound`, `bridge_sem_lt_sound`, `bridge_no_alarm_wrap`, `bridge_eval_expr_gexp_sem`, `bridge_translate_exp_sound`, `bridge_translate_exp_wrap_sound`, `bridge_expr_defined_sound`, `bridge_guard_lt_sound`) |
 | Those 4 axioms plus CompCert's two `Events` parameters | `17` | Bridge theorems about statements and loops (`bridge_sset_*`, `bridge_stmt_*`, `bridge_sloop_*`, `bridge_counted_body_sound`, `bridge_example_a_sound`, `bridge_example_b_sound`) |
 
@@ -51,7 +51,7 @@ The 4 axioms are `ClassicalDedekindReals.sig_forall_dec`, `ClassicalDedekindReal
 
 ### 1.5 CompCert bridge
 
-`73` theorems and `40` lemmas over `compcert.lib.Integers`, `compcert.common.Values` and `compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep}`, imported directly (no manual mirror; checked by the test suite). What has to be trusted here is the modelling choice, stated in the header of [`./rocq/GaugesCompCertBridge.v`](./rocq/GaugesCompCertBridge.v): tracked variables are Clight temporaries, a base is `Z.pos id`, signedness is given per temporary, `Vundef` and floats are unconstrained, `Archi.ptr64 = true`, and overflow is handled either by the premise `bridge_no_alarm` or by the wrapping configuration. Pointer arithmetic, memory-resident variables, calls, `switch`, `goto` and floats are outside the bridge; the theorems are big-step (terminating executions) and say nothing for `Out_return`; the two example theorems conclude under the hypothesis that the temporary holds an integer at exit.
+`73` theorems and `42` lemmas over `compcert.lib.Integers`, `compcert.common.Values` and `compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep}`, imported directly (no manual mirror; checked by the test suite). What has to be trusted here is the modelling choice, stated in the header of [`./rocq/GaugesCompCertBridge.v`](./rocq/GaugesCompCertBridge.v): tracked variables are Clight temporaries, a base is `Z.pos id`, signedness is given per temporary, `Vundef` and floats are unconstrained, `Archi.ptr64 = true`, and overflow is handled either by the premise `bridge_no_alarm` or by the wrapping configuration. Pointer arithmetic, memory-resident variables, calls, `switch`, `goto` and floats are outside the bridge; the theorems are big-step (terminating executions) and say nothing for `Out_return`; the two example theorems conclude under the hypothesis that the temporary holds an integer at exit.
 
 ### 1.6 Negative witnesses
 
@@ -71,16 +71,16 @@ A refutation is a statement about the transcription of the upstream code in the 
 
 ### 2.1 Extraction
 
-[`./rocq/Extract.v`](./rocq/Extract.v) extracts exactly the 110 `GaugesApi.api_*` values to [`./rocq/extracted/gauges_core_rocq.ml`](./rocq/extracted/gauges_core_rocq.ml) (`2,559` lines) and its `.mli` (`782` lines). Gate 4 and the test suite check the hygiene properties and that a fresh extraction is identical to the committed one.
+[`./rocq/Extract.v`](./rocq/Extract.v) extracts exactly the 125 `GaugesApi.api_*` values to [`./rocq/extracted/gauges_core_rocq.ml`](./rocq/extracted/gauges_core_rocq.ml) (`3,251` lines) and its `.mli` (`1,045` lines). Gate 4 and the test suite check the hygiene properties and that a fresh extraction is identical to the committed one.
 
 ### 2.2 Shim
 
-[`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (`121` lines) is byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) (checked by `verify.sh` and by the test suite). The extracted code references 24 names of it: the type `z` and the values `z_zero`, `z_one`, `z_2p`, `z_case`, `z_pos_case`, `z_succ`, `z_add`, `z_sub`, `z_mul`, `z_opp`, `z_abs`, `z_min`, `z_max`, `z_eqb`, `z_leb`, `z_ltb`, `z_geb`, `z_gtb`, `z_fdiv`, `z_fmod`, `z_ediv`, `z_gcd`, `z_pow`. There is no float shim and no C stub. The only direct standard-library reference of the extracted code is `Stdlib.succ`.
+[`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (`121` lines) is byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) (checked by `verify.sh` and by the test suite). The extracted code references 32 names of it: the type `z` and the 31 values `z_zero`, `z_one`, `z_2p`, `z_case`, `z_n_case`, `z_pos_case`, `z_succ`, `z_pred_double`, `z_double`, `z_add`, `z_sub`, `z_mul`, `z_opp`, `z_abs`, `z_min`, `z_max`, `z_eqb`, `z_leb`, `z_ltb`, `z_geb`, `z_gtb`, `z_fdiv`, `z_fmod`, `z_ediv`, `z_gcd`, `z_pow`, `z_land`, `z_lxor`, `z_log2`, `z_shiftl`, `z_shiftr`. There is no float shim and no C stub. The only direct standard-library reference of the extracted code is `Stdlib.succ`.
 
 ### 2.3 Extraction realizations
 
-- `Z` and `positive` are realized by Zarith integers through the shim; `nat` is realized by OCaml `int` (`0`, `Stdlib.succ`). The `nat`-to-`int` realization is exact only below `max_int`; no proof bounds the `nat` values of the model, which is a trusted point of the extraction.
-- `Extract.v` also carries inexact pruning stubs for standard-library functions that the 92 operations do not reach (for example `Pos.sub_mask`, `Pos.size`, `Pos.iter`, `Z.to_pos`). They exist to keep unused code out of the extraction. The test suite checks that none of the stub bodies occurs in the extracted `.ml`, with one exception: the body of the `Pos.size_nat` stub, `(fun _ -> 0)`, is textually the same as the two exact arms of the extracted `Z.to_nat`, so the suite checks instead that these two arms are its only occurrences. A stub that became reachable would have to be replaced by an exact realization.
+- `Z`, `N`, and `positive` are realized by Zarith integers through the shim; `nat` is realized by OCaml `int` (`0`, `Stdlib.succ`). The `nat`-to-`int` realization is exact only below `max_int`; no proof bounds the `nat` values of the model, which is a trusted point of the extraction.
+- `Extract.v` also carries inexact pruning stubs for standard-library functions that the 125 operations do not reach (for example `Pos.sub_mask`, `Pos.sqrtrem`, `Pos.iter`). They exist to keep unused code out of the extraction. The test suite checks that none of the stub bodies occurs in the extracted `.ml`, with one exception: the body of the `Pos.size_nat` stub, `(fun _ -> 0)`, is textually the same as the two exact arms of the extracted `Z.to_nat`, so the suite checks instead that these two arms are its only occurrences. A stub that became reachable would have to be replaced by an exact realization.
 
 ### 2.4 Trusted
 

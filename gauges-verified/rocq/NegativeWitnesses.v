@@ -179,11 +179,11 @@ Qed.
     (one more iteration in the first argument): the swap alone changes
     nothing. *)
 Definition swap_one_s1 : gstate :=
-  mk_gs [(1, mk_gv 0 (IvalSpec.inject_range (Some 3) (Some 4)))]
+  mk_gs (Leaf 1 (mk_gv 0 (IvalSpec.inject_range (Some 3) (Some 4))))
         [(10, PreciseIteration 1)].
 
 Definition swap_one_s2 : gstate :=
-  mk_gs [(1, mk_gv 0 (IvalSpec.inject_range (Some 0) (Some 0)))]
+  mk_gs (Leaf 1 (mk_gv 0 (IvalSpec.inject_range (Some 0) (Some 0))))
         [(10, PreciseIteration 0)].
 
 Theorem companion_join_iterations_swap_single_loop_instance :
@@ -218,15 +218,16 @@ Definition join_messy_upstream (s1 s2 : gstate) : option gstate :=
   end.
 
 (** One loop (statement 7) that has run twice, the variable 1 equal to 5. *)
-Definition messy_s1 : gstate := mk_gs [(1, gv_of_int 5)] [(7, PreciseIteration 2)].
+Definition messy_s1 : gstate := mk_gs (Leaf 1 (gv_of_int 5)) [(7, PreciseIteration 2)].
 
 Definition messy_cs : gcstate := mk_gcs (fun _ => (base_null, 5)) [2].
 
 Lemma messy_s1_wf : wf_gstate messy_s1.
 Proof.
   split.
-  - intros b v H. unfold messy_s1 in H. cbn [gs_mv am_find] in H.
-    destruct (Z.eqb 1 b); [| discriminate H].
+  - split; [apply wf_some; constructor |].
+    intros b v H. unfold messy_s1, am_find, pt_find in H. cbn [gs_mv pt_find_aux] in H.
+    destruct (Z.eqb b 1); [| discriminate H].
     inversion H; subst. apply gt_gv_of_int_wf.
   - unfold messy_s1. cbn [gs_loops].
     constructor; [cbn [snd wf_iter_info]; lia | constructor].
@@ -238,8 +239,8 @@ Proof.
   - unfold gamma_loops, messy_s1, messy_cs. cbn [gs_loops gc_lams].
     constructor; [| constructor].
     cbn [snd]. split; [lia | apply gb_singleton_sound].
-  - intros b v H. unfold messy_s1 in H. cbn [gs_mv am_find] in H.
-    destruct (Z.eqb 1 b); [| discriminate H].
+  - intros b v H. unfold messy_s1, am_find, pt_find in H. cbn [gs_mv pt_find_aux] in H.
+    destruct (Z.eqb b 1); [| discriminate H].
     inversion H; subst.
     exists 5, [0]. cbn [g_ct g_coeffs messy_cs gc_env gc_lams fst snd].
     split; [apply gt_gv_of_int_gamma |].
@@ -293,7 +294,7 @@ Lemma loops_is_included_length : forall l1 l2,
   loops_is_included l1 l2 = true -> length l1 = length l2.
 Proof.
   induction l1 as [| [id1 i1] q1 IH]; intros [| [id2 i2] q2] H;
-    cbn [loops_is_included] in H; try discriminate H.
+    unfold loops_is_included in H; cbn [loops_is_included_hc] in H; try discriminate H.
   - reflexivity.
   - apply andb_true_iff in H. destruct H as [_ H].
     cbn [length]. f_equal. apply IH. exact H.
@@ -304,8 +305,8 @@ Qed.
 Theorem fixed_messy_join_is_included_satisfies_spec : forall s1 s2,
   length (gs_loops s1) <> length (gs_loops s2) -> g_is_included s1 s2 = false.
 Proof.
-  intros s1 s2 Hne. unfold g_is_included.
-  destruct (loops_is_included (gs_loops s1) (gs_loops s2)) eqn:E.
+  intros s1 s2 Hne. unfold g_is_included, g_is_included_hc.
+  destruct (loops_is_included_hc gauges_hc_hooks_default (gs_loops s1) (gs_loops s2)) eqn:E.
   - contradiction Hne. apply loops_is_included_length. exact E.
   - apply andb_false_r.
 Qed.
@@ -530,26 +531,30 @@ Proof.
 Qed.
 
 Lemma store_coeffs_dense : forall b l cs l',
+  wf_loops l ->
   g_store_coeffs b l cs = Some l' -> gt_dense b l'.
 Proof.
-  intros b. induction l as [| [sid ii] q IH]; intros cs l' H;
-    cbn [g_store_coeffs] in H; cbv zeta in H.
+  intros b. induction l as [| [sid ii] q IH]; intros cs l' Wl H;
+    unfold g_store_coeffs in H; cbn [g_store_coeffs_hc] in H; cbv zeta in H.
   - inversion H; subst. constructor.
-  - destruct (g_store_coeffs b q (tl cs)) as [q' |] eqn:Eq; [| discriminate H].
+  - apply wf_loops_cons_inv in Wl. destruct Wl as [Wi Wq].
+    destruct (g_store_coeffs_hc gauges_hc_hooks_default b q (tl cs)) as [q' |] eqn:Eq; [| discriminate H].
     destruct ii as [n | nb coeffs].
     + destruct (gb_equal (hd gb_zero cs) gb_zero); [| discriminate H].
-      inversion H; subst. constructor; [exact I | exact (IH _ _ Eq)].
-    + inversion H; subst. constructor; [| exact (IH _ _ Eq)].
-      cbn [snd]. rewrite am_find_add_same. discriminate.
+      inversion H; subst. constructor; [exact I | exact (IH _ _ Wq Eq)].
+    + inversion H; subst. constructor; [| exact (IH _ _ Wq Eq)].
+      cbn [snd] in *. destruct Wi as [_ [Hpt _]].
+      rewrite am_find_add_hc_same by (auto || exact Hpt). discriminate.
 Qed.
 
 (** [store_gauge] binds the base in every [MultipleIterations] loop. *)
 Theorem companion_gauge_from_state_truncation_store_dense : forall b g s s',
-  g_store_gauge b g s = Some s' -> gt_dense b (gs_loops s').
+  wf_gstate s -> g_store_gauge b g s = Some s' -> gt_dense b (gs_loops s').
 Proof.
-  intros b g s s' H. unfold g_store_gauge in H.
-  destruct (g_store_coeffs b (gs_loops s) (g_coeffs g)) as [l |] eqn:E; [| discriminate H].
-  inversion H; subst. cbn [gs_loops]. exact (store_coeffs_dense b _ _ _ E).
+  intros b g s s' [_ Wl] H. unfold g_store_gauge, g_store_gauge_hc in H.
+  destruct (g_store_coeffs_hc gauges_hc_hooks_default b (gs_loops s) (g_coeffs g)) as [l |] eqn:E;
+    [| discriminate H].
+  inversion H; subst. cbn [gs_loops]. exact (store_coeffs_dense b _ _ _ Wl E).
 Qed.
 
 (** ========================================================================= *)
@@ -686,7 +691,7 @@ Definition store_total_on (P : gauge -> gstate -> Prop) : Prop :=
 
 Definition store_ce_gauge : gauge := mk_gauge (gv_of_int 0) [mk_gb (Some 1) (Some 1)].
 
-Definition store_ce_state : gstate := mk_gs [] [(7, PreciseIteration 0)].
+Definition store_ce_state : gstate := mk_gs am_empty [(7, PreciseIteration 0)].
 
 Theorem refute_store_gauge_precise_coeff : ~ store_total_on (fun _ _ => True).
 Proof.
@@ -697,7 +702,7 @@ Proof.
     constructor; [unfold wf_gb; cbn [gb_lo gb_hi]; lia | constructor]. }
   assert (Ws : wf_gstate store_ce_state).
   { split.
-    - intros b v K. discriminate K.
+    - apply am_wf_empty.
     - unfold store_ce_state. cbn [gs_loops].
       constructor; [cbn [snd wf_iter_info]; lia | constructor]. }
   apply (H 1 store_ce_gauge store_ce_state I Wg Ws).
@@ -753,7 +758,7 @@ Qed.
 Theorem fixed_empty_loop_stack_inc_satisfies_spec :
   inc_total_on (fun s => gs_loops s <> []).
 Proof.
-  intros [mv l] Hne _. cbn [gs_loops] in Hne. unfold g_inc. cbn [gs_loops gs_mv].
+  intros [mv l] Hne _. cbn [gs_loops] in Hne. unfold g_inc, g_inc_hc. cbn [gs_loops gs_mv].
   destruct l as [| [id [n | nb coeffs]] q]; [contradiction Hne; reflexivity | |];
     discriminate.
 Qed.
@@ -762,7 +767,7 @@ Theorem fixed_empty_loop_stack_leave_satisfies_spec :
   leave_total_on (fun l s => exists q, loop_ids s = l :: q).
 Proof.
   intros l [mv ls] [q E] _. unfold loop_ids in E. cbn [gs_loops] in E.
-  unfold g_leave_loop. cbn [gs_loops gs_mv].
+  unfold g_leave_loop, g_leave_loop_hc. cbn [gs_loops gs_mv].
   destruct ls as [| [id ii] r]; [discriminate E |].
   cbn [map fst] in E. injection E as E1 _. subst id.
   rewrite Z.eqb_refl. destruct ii as [n | nb coeffs]; discriminate.
