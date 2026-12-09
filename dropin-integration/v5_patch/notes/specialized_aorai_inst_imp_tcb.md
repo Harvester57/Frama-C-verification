@@ -28,7 +28,7 @@ All 17 defects (`SP-01`--`SP-17`, `#342`--`#358`) route directly through `Frama_
 
 ## 2. TCB Boundaries & Composition Notes
 
-- `aorai/src/aorai_utils.ml` defines `make_binop` for Aorai's own pure transition guards to fold `LAnd`/`LOr` with constant `0`/`1` directly before calling `Cil.mkBinOp_exn ~constfold:true`. This isolates Aorai from a known fallthrough edge case in `non_eva_patch/verified-non-eva.patch` (`constFoldBinOp` on `LAnd(e, 0)` when `e` is a comparison expression) without modifying `non_eva_patch/`.
+- `aorai/src/aorai_utils.ml` defines `make_binop` for Aorai's own pure transition guards to fold `LAnd`/`LOr` with constant `0`/`1` directly before calling `Cil.mkBinOp_exn ~constfold:true`. This lets Aorai prune dead impossible transition branches (`cmp && 0 -> 0`, `cmp || 1 -> 1`) while `non_eva_patch/verified-non-eva.patch` soundly leaves general non-trivial `LAnd(e1, 0)` and `LOr(e1, nonzero)` unfolded to preserve potential UB per `Cil_core` (`#210`).
 - `aorai/src/yaparser.mly` changes `arith_relation` from right-recursive to left-recursive so `a - b - c` parses as `(a - b) - c` per `api_aorai_parse_sub_left` (`#349`).
 - `aorai/src/aorai_dataflow.ml` discovers all enclosing loops from `Kernel_function.find_all_enclosing_blocks` (innermost to outermost) so multi-level early returns compose every exited loop's entry state in order (`#347`).
 - Thin OCaml adapters marshal Frama-C CIL/ACSL terms, types, and automaton transitions to `Specialized_plugins_core_rocq`.

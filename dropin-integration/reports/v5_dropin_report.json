@@ -4,7 +4,7 @@
     "patched_version": "35.0~~dev (Bromine)",
     "commit": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
     "unified_cores_total": 28,
-    "build_seconds": 50.49
+    "build_seconds": 49.127
   },
   "composition": {
     "passed": true,

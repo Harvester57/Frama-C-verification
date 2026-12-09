@@ -21,7 +21,7 @@ This directory contains the standalone, strictly disjoint drop-in patch layer th
 - [`./run_non_eva_dropin.sh`](./run_non_eva_dropin.sh) -- Standalone offline validation runner (native baseline, single rebuild + install, verified replay, and 7 upstream RTE + WP `ptests` suites).
 - [`./non_eva_report.py`](./non_eva_report.py) -- Reproducer/control replay harness and JSON report generator (uses `-wp-cache none` so native and verified phases never share WP prover cache).
 - [`./ptests_classification.json`](./ptests_classification.json) -- Explicit classification of upstream RTE/WP `ptests` oracle differences caused by verified soundness fixes.
-- [`./reproducers/`](./reproducers/) -- Paired defect reproducers and controls across `rte/`, `acsl/`, `cil/`, `wp/`, `wp/tactics/`, and `non_eva_probe.ml`.
+- [`./reproducers/`](./reproducers/) -- Paired defect reproducers and controls across `rte/`, `acsl/`, `cil/`, `wp/`, `wp/tactics/`, `non_eva_probe.ml`, and `cil_constfold_logical_probe.ml`.
 - [`./TCB_AUDIT.md`](./TCB_AUDIT.md) -- Trusted computing base audit and explicit upstream boundaries.
 - [`../reports/non_eva_dropin_report.json`](../reports/non_eva_dropin_report.json) -- Machine-readable validation report.
 
@@ -34,7 +34,7 @@ This directory contains the standalone, strictly disjoint drop-in patch layer th
 | CIL Front End & Transforms | `Cil_core`, `CilTransform_core` | `#199`, `#200`, `#201`, `#202`, `#210`, `#211`, `#243`, `#244`, `#245` | Kernel + RTE + Eva suites |
 | WP / Qed / Why3 | `WpQed_core`, `WpVc_core`, `WpRegionWhy3_core` | `#162` (with `#164` guard), `#165`, `#221`, `#231`, `#232`, `#233`, `#235`, `#282` | `plugins/wp/tests/{wp_acsl,wp_bytes,wp_typed,wp_tip,wp_bts}` |
 
-All `29` targeted GitHub issues (`30` defect reproducer witnesses) reproduce natively and are fixed on the verified build, all `4` paired control suites pass (`0` control regressions), and all `324` upstream RTE + WP `ptests` cases pass with `0` unexpected regressions (`318` byte-for-byte identical + `6` classified soundness fixes in [`./ptests_classification.json`](./ptests_classification.json)).
+All `29` targeted GitHub issues (`31` defect reproducer witnesses) reproduce natively and are fixed on the verified build, all `5` paired control suites pass (`0` control regressions), and all `324` upstream RTE + WP `ptests` cases pass with `0` unexpected regressions (`318` byte-for-byte identical + `6` classified soundness fixes in [`./ptests_classification.json`](./ptests_classification.json)).
 
 ## Running Offline
 

@@ -3,7 +3,7 @@
     "native_version": "35.0~~dev (Bromine)",
     "verified_version": "35.0~~dev (Bromine)",
     "commit": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
-    "rebuild_and_install_seconds": 48.831
+    "rebuild_and_install_seconds": 44.969
   },
   "patch": {
     "files": [
@@ -34,29 +34,29 @@
     "file_count": 23,
     "stat": [
       " plugins/rte/src/dune                            |   2 +-",
-      " plugins/rte/src/rte.ml                          |  28 ++++---",
+      " plugins/rte/src/rte.ml                          |  28 ++++--",
       " plugins/rte/src/visit.ml                        |   3 +-",
       " plugins/wp/share/why3/frama_c_wp/cfloat.mlw     |  12 ++-",
       " plugins/wp/share/why3/frama_c_wp/membytesgen.ml |   7 +-",
-      " plugins/wp/src/Cfloat.ml                        |  25 +++++-",
-      " plugins/wp/src/ProverScript.ml                  |  14 +++-",
+      " plugins/wp/src/Cfloat.ml                        |  25 ++++-",
+      " plugins/wp/src/ProverScript.ml                  |  14 ++-",
       " plugins/wp/src/TacCompute.ml                    |   4 +-",
-      " plugins/wp/src/TacLemma.ml                      |  16 ++++",
+      " plugins/wp/src/TacLemma.ml                      |  16 +++",
       " plugins/wp/src/TacLemma.mli                     |   1 +",
       " plugins/wp/src/TacSplit.ml                      |   5 +-",
       " plugins/wp/src/WpTac.ml                         |   3 +-",
       " plugins/wp/src/cfgWP.ml                         |  12 ++-",
       " plugins/wp/src/dune                             |   1 +",
-      " src/kernel/internals/typing/cabs2cil.ml         |  27 ++++++-",
-      " src/kernel/internals/typing/cfg.ml              |  44 +++++-----",
+      " src/kernel/internals/typing/cabs2cil.ml         |  27 ++++-",
+      " src/kernel/internals/typing/cfg.ml              |  44 ++++----",
       " src/kernel/services/ast_data/alarms.ml          |   5 +-",
-      " src/kernel/services/ast_queries/cil.ml          | 103 +++++++++++++++++-------",
-      " src/kernel/services/ast_queries/logic_const.ml  |  16 +++-",
-      " src/kernel/services/ast_queries/logic_typing.ml |  41 +++++++++-",
-      " src/kernel/services/ast_queries/logic_utils.ml  |  44 ++++++++--",
+      " src/kernel/services/ast_queries/cil.ml          | 128 ++++++++++++++++++------",
+      " src/kernel/services/ast_queries/logic_const.ml  |  16 ++-",
+      " src/kernel/services/ast_queries/logic_typing.ml |  41 +++++++-",
+      " src/kernel/services/ast_queries/logic_utils.ml  |  44 ++++++--",
       " src/lib/dune                                    |   2 +-",
-      " src/lib/floating_point/typed_float.ml           |  74 ++++++++++++++++-",
-      " 23 files changed, 394 insertions(+), 95 deletions(-)"
+      " src/lib/floating_point/typed_float.ml           |  74 +++++++++++++-",
+      " 23 files changed, 416 insertions(+), 98 deletions(-)"
     ]
   },
   "reproducers": [
@@ -481,6 +481,27 @@
       "verdict": "fixed"
     },
     {
+      "id": "cil-210-constfold-land-zero-api",
+      "subsystem": "cil",
+      "issue": 210,
+      "role": "defect",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "failed:land_2_3,land_x_1,land_eq_0,land_div_0,lor_div_1",
+        "sound": false
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "11/11_ok",
+        "sound": true
+      },
+      "verdict": "fixed"
+    },
+    {
       "id": "cil-211-constfold-bool-cast",
       "subsystem": "cil",
       "issue": 211,
@@ -581,6 +602,27 @@
         "crash": false,
         "timeout": false,
         "observed": "Valid",
+        "sound": true
+      },
+      "verdict": "control_ok"
+    },
+    {
+      "id": "ctl-cil-land-zero",
+      "subsystem": "cil",
+      "issue": null,
+      "role": "control",
+      "native": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Valid;extra_ne=False",
+        "sound": true
+      },
+      "verified": {
+        "exit": 0,
+        "crash": false,
+        "timeout": false,
+        "observed": "Valid;extra_ne=False",
         "sound": true
       },
       "verdict": "control_ok"
@@ -854,9 +896,9 @@
     "unexpected_regressions": []
   },
   "summary": {
-    "total_cases": 34,
-    "defect_cases": 30,
-    "control_cases": 4,
+    "total_cases": 36,
+    "defect_cases": 31,
+    "control_cases": 5,
     "defect_issues_total": 29,
     "defect_issues_fixed": [
       162,

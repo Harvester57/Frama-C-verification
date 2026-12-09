@@ -134,7 +134,22 @@ def cmd_replay(root: Path, out_path: Path) -> int:
         c = rdir / "rte" / "194_f2i_rounded_pred.c"
         csv_p = tmp / "194.csv"
         code, out, to = _run(
-            ["frama-c", "-no-unicode", str(c), "-wp", "-wp-cache", "none", "-wp-rte", "-wp-prover", "qed,alt-ergo", "-wp-timeout", "5", "-then", "-report-csv", str(csv_p)],
+            [
+                "frama-c",
+                "-no-unicode",
+                str(c),
+                "-wp",
+                "-wp-cache",
+                "none",
+                "-wp-rte",
+                "-wp-prover",
+                "qed,alt-ergo",
+                "-wp-timeout",
+                "5",
+                "-then",
+                "-report-csv",
+                str(csv_p),
+            ],
             c.parent,
             timeout=45,
         )
@@ -215,7 +230,22 @@ def cmd_replay(root: Path, out_path: Path) -> int:
         c = rdir / "rte" / "ctl_rte_valid.c"
         csv_p = tmp / "ctl_rte.csv"
         code, out, to = _run(
-            ["frama-c", "-no-unicode", str(c), "-wp", "-wp-cache", "none", "-wp-rte", "-wp-prover", "qed,alt-ergo", "-wp-timeout", "5", "-then", "-report-csv", str(csv_p)],
+            [
+                "frama-c",
+                "-no-unicode",
+                str(c),
+                "-wp",
+                "-wp-cache",
+                "none",
+                "-wp-rte",
+                "-wp-prover",
+                "qed,alt-ergo",
+                "-wp-timeout",
+                "5",
+                "-then",
+                "-report-csv",
+                str(csv_p),
+            ],
             c.parent,
             timeout=45,
         )
@@ -242,7 +272,22 @@ def cmd_replay(root: Path, out_path: Path) -> int:
         c = rdir / "acsl" / "236_numeric_coerce_real.c"
         csv_p = tmp / "236.csv"
         code, out, to = _run(
-            ["frama-c", "-no-unicode", str(c), "-wp", "-wp-cache", "none", "-wp-rte", "-wp-prover", "qed,alt-ergo", "-wp-timeout", "5", "-then", "-report-csv", str(csv_p)],
+            [
+                "frama-c",
+                "-no-unicode",
+                str(c),
+                "-wp",
+                "-wp-cache",
+                "none",
+                "-wp-rte",
+                "-wp-prover",
+                "qed,alt-ergo",
+                "-wp-timeout",
+                "5",
+                "-then",
+                "-report-csv",
+                str(csv_p),
+            ],
             c.parent,
             timeout=45,
         )
@@ -266,7 +311,21 @@ def cmd_replay(root: Path, out_path: Path) -> int:
         c = rdir / "acsl" / "237_pxor_true.c"
         csv_p = tmp / "237.csv"
         code, out, to = _run(
-            ["frama-c", "-no-unicode", str(c), "-wp", "-wp-cache", "none", "-wp-prover", "qed,alt-ergo", "-wp-timeout", "5", "-then", "-report-csv", str(csv_p)],
+            [
+                "frama-c",
+                "-no-unicode",
+                str(c),
+                "-wp",
+                "-wp-cache",
+                "none",
+                "-wp-prover",
+                "qed,alt-ergo",
+                "-wp-timeout",
+                "5",
+                "-then",
+                "-report-csv",
+                str(csv_p),
+            ],
             c.parent,
             timeout=45,
         )
@@ -290,7 +349,17 @@ def cmd_replay(root: Path, out_path: Path) -> int:
         c = rdir / "acsl" / "238_constfold_div_mod.c"
         csv_p = tmp / "238a.csv"
         code, out, to = _run(
-            ["frama-c", "-no-unicode", str(c), "-eva", "-eva-auto-loop-unroll", "0", "-then", "-report-csv", str(csv_p)],
+            [
+                "frama-c",
+                "-no-unicode",
+                str(c),
+                "-eva",
+                "-eva-auto-loop-unroll",
+                "0",
+                "-then",
+                "-report-csv",
+                str(csv_p),
+            ],
             c.parent,
         )
         props = _statuses_by_kind(_read_csv(csv_p), c.name)
@@ -349,7 +418,21 @@ def cmd_replay(root: Path, out_path: Path) -> int:
         c = rdir / "acsl" / "240_numeric_coerce_bool.c"
         csv_p = tmp / "240.csv"
         code, out, to = _run(
-            ["frama-c", "-no-unicode", str(c), "-wp", "-wp-cache", "none", "-wp-prover", "qed,alt-ergo", "-wp-timeout", "5", "-then", "-report-csv", str(csv_p)],
+            [
+                "frama-c",
+                "-no-unicode",
+                str(c),
+                "-wp",
+                "-wp-cache",
+                "none",
+                "-wp-prover",
+                "qed,alt-ergo",
+                "-wp-timeout",
+                "5",
+                "-then",
+                "-report-csv",
+                str(csv_p),
+            ],
             c.parent,
             timeout=45,
         )
@@ -381,7 +464,9 @@ def cmd_replay(root: Path, out_path: Path) -> int:
                 "exit": code,
                 "crash": _has_crash(code, out),
                 "timeout": to,
-                "observed": "timeout_hang" if to else ("cyclic_rejected" if "cyclic" in out.lower() else f"exit_{code}"),
+                "observed": "timeout_hang"
+                if to
+                else ("cyclic_rejected" if "cyclic" in out.lower() else f"exit_{code}"),
                 "sound": (not to) and (not _has_crash(code, out)) and (code != 0),
             }
         )
@@ -390,7 +475,21 @@ def cmd_replay(root: Path, out_path: Path) -> int:
         c = rdir / "acsl" / "ctl_acsl_valid.c"
         csv_p = tmp / "ctl_acsl.csv"
         code, out, to = _run(
-            ["frama-c", "-no-unicode", str(c), "-wp", "-wp-cache", "none", "-wp-prover", "qed,alt-ergo", "-wp-timeout", "5", "-then", "-report-csv", str(csv_p)],
+            [
+                "frama-c",
+                "-no-unicode",
+                str(c),
+                "-wp",
+                "-wp-cache",
+                "none",
+                "-wp-prover",
+                "qed,alt-ergo",
+                "-wp-timeout",
+                "5",
+                "-then",
+                "-report-csv",
+                str(csv_p),
+            ],
             c.parent,
             timeout=45,
         )
@@ -416,7 +515,9 @@ def cmd_replay(root: Path, out_path: Path) -> int:
         # #199: -constfold must NOT erase signed UB alarms (6 alarms expected)
         c = rdir / "cil" / "199_constfold_overflow.c"
         csv_p = tmp / "199.csv"
-        code, out, to = _run(["frama-c", "-no-unicode", str(c), "-constfold", "-eva", "-then", "-report-csv", str(csv_p)], c.parent)
+        code, out, to = _run(
+            ["frama-c", "-no-unicode", str(c), "-constfold", "-eva", "-then", "-report-csv", str(csv_p)], c.parent
+        )
         props = _statuses_by_kind(_read_csv(csv_p), c.name)
         eva_alarm_kinds = {"signed_overflow", "division_by_zero", "shift", "index_bound", "mem_access"}
         alarms199 = [p for p in props if p["kind"] in eva_alarm_kinds]
@@ -437,7 +538,9 @@ def cmd_replay(root: Path, out_path: Path) -> int:
         # #200: -constfold must NOT absorb UB in 0*(y/0), 0<<(y-1), 0&(y%0)
         c = rdir / "cil" / "200_constfold_absorb_ub.c"
         csv_p = tmp / "200.csv"
-        code, out, to = _run(["frama-c", "-no-unicode", str(c), "-constfold", "-eva", "-then", "-report-csv", str(csv_p)], c.parent)
+        code, out, to = _run(
+            ["frama-c", "-no-unicode", str(c), "-constfold", "-eva", "-then", "-report-csv", str(csv_p)], c.parent
+        )
         props = _statuses_by_kind(_read_csv(csv_p), c.name)
         alarms200 = [p for p in props if p["kind"] in eva_alarm_kinds]
         cases.append(
@@ -457,7 +560,9 @@ def cmd_replay(root: Path, out_path: Path) -> int:
         # #201: single rounding int->float under -constfold (x == 18014400656965632LL)
         c = rdir / "cil" / "201_int_to_float_round.c"
         csv_p = tmp / "201.csv"
-        code, out, to = _run(["frama-c", "-no-unicode", str(c), "-constfold", "-eva", "-then", "-report-csv", str(csv_p)], c.parent)
+        code, out, to = _run(
+            ["frama-c", "-no-unicode", str(c), "-constfold", "-eva", "-then", "-report-csv", str(csv_p)], c.parent
+        )
         props = _statuses_by_kind(_read_csv(csv_p), c.name)
         st201 = [p["status"] for p in props if "user assertion" in p["kind"].lower()]
         cases.append(
@@ -498,7 +603,17 @@ def cmd_replay(root: Path, out_path: Path) -> int:
         c = rdir / "cil" / "210_constfold_logical.c"
         csv_p = tmp / "210.csv"
         code, out, to = _run(
-            ["frama-c", "-no-unicode", str(c), "-keep-logical-operators", "-constfold", "-eva", "-then", "-report-csv", str(csv_p)],
+            [
+                "frama-c",
+                "-no-unicode",
+                str(c),
+                "-keep-logical-operators",
+                "-constfold",
+                "-eva",
+                "-then",
+                "-report-csv",
+                str(csv_p),
+            ],
             c.parent,
         )
         props = _statuses_by_kind(_read_csv(csv_p), c.name)
@@ -517,13 +632,91 @@ def cmd_replay(root: Path, out_path: Path) -> int:
             }
         )
 
+        # #210 regression: direct API probe Cil.constFoldBinOp on LAnd/LOr
+        # (2 && 3 == 1, x && 1 -> x != 0, (x == 1) && 0 stays LAnd,
+        #  (x == 1) && 1 / 0 || (x == 1) avoid redundant != 0, div LHS UB preserved)
+        pb210_dir = tmp / "neprobe210"
+        pb210_dir.mkdir()
+        shutil.copy(rdir / "cil_constfold_logical_probe.ml", pb210_dir / "cil_constfold_logical_probe.ml")
+        (pb210_dir / "d.c").write_text("int main(void) { return 0; }\n", encoding="utf-8")
+        c_b210, o_b210, _ = _run(
+            [
+                "ocamlfind",
+                "ocamlopt",
+                "-package",
+                "frama-c.kernel",
+                "-shared",
+                "cil_constfold_logical_probe.ml",
+                "-o",
+                "cil_constfold_logical_probe.cmxs",
+            ],
+            pb210_dir,
+        )
+        p210_out = pb210_dir / "probe210.jsonl"
+        if c_b210 == 0:
+            env210 = dict(**__import__("os").environ, NEPROBE_LAND_OUT=str(p210_out))
+            proc210 = subprocess.run(
+                [
+                    "frama-c",
+                    "-load-module",
+                    str(pb210_dir / "cil_constfold_logical_probe.cmxs"),
+                    str(pb210_dir / "d.c"),
+                ],
+                cwd=pb210_dir,
+                env=env210,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            p210_data = (
+                json.loads(p210_out.read_text(encoding="utf-8").strip())
+                if p210_out.exists()
+                else {"observed": "missing", "sound": False}
+            )
+            cases.append(
+                {
+                    "id": "cil-210-constfold-land-zero-api",
+                    "subsystem": "cil",
+                    "issue": 210,
+                    "role": "defect",
+                    "exit": proc210.returncode,
+                    "crash": _has_crash(proc210.returncode, proc210.stdout + proc210.stderr),
+                    "timeout": False,
+                    "observed": p210_data["observed"],
+                    "sound": bool(p210_data["sound"]),
+                }
+            )
+        else:
+            cases.append(
+                {
+                    "id": "cil-210-constfold-land-zero-api",
+                    "subsystem": "cil",
+                    "issue": 210,
+                    "role": "defect",
+                    "exit": c_b210,
+                    "crash": True,
+                    "timeout": False,
+                    "observed": f"probe_build_failed: {o_b210[:120]}",
+                    "sound": False,
+                }
+            )
+
         # #211: direct API probe Cil.constFold CastE(IBool, 256) == 1
         pb_dir = tmp / "neprobe"
         pb_dir.mkdir()
         shutil.copy(rdir / "non_eva_probe.ml", pb_dir / "non_eva_probe.ml")
         (pb_dir / "d.c").write_text("int main(void) { return 0; }\n", encoding="utf-8")
         c_b, o_b, _ = _run(
-            ["ocamlfind", "ocamlopt", "-package", "frama-c.kernel", "-shared", "non_eva_probe.ml", "-o", "non_eva_probe.cmxs"],
+            [
+                "ocamlfind",
+                "ocamlopt",
+                "-package",
+                "frama-c.kernel",
+                "-shared",
+                "non_eva_probe.ml",
+                "-o",
+                "non_eva_probe.cmxs",
+            ],
             pb_dir,
         )
         p_out = pb_dir / "probe.jsonl"
@@ -537,7 +730,11 @@ def cmd_replay(root: Path, out_path: Path) -> int:
                 text=True,
                 timeout=30,
             )
-            p_data = json.loads(p_out.read_text(encoding="utf-8").strip()) if p_out.exists() else {"observed": "missing", "sound": False}
+            p_data = (
+                json.loads(p_out.read_text(encoding="utf-8").strip())
+                if p_out.exists()
+                else {"observed": "missing", "sound": False}
+            )
             cases.append(
                 {
                     "id": "cil-211-constfold-bool-cast",
@@ -609,7 +806,9 @@ def cmd_replay(root: Path, out_path: Path) -> int:
         # #245: -simplify-cfg switch with case 1: default:
         c = rdir / "cil" / "245_simplify_cfg_default.c"
         csv_p = tmp / "245.csv"
-        code, out, to = _run(["frama-c", "-no-unicode", str(c), "-simplify-cfg", "-eva", "-then", "-report-csv", str(csv_p)], c.parent)
+        code, out, to = _run(
+            ["frama-c", "-no-unicode", str(c), "-simplify-cfg", "-eva", "-then", "-report-csv", str(csv_p)], c.parent
+        )
         props = _statuses_by_kind(_read_csv(csv_p), c.name)
         st245 = [p["status"] for p in props if "user assertion" in p["kind"].lower()]
         cases.append(
@@ -629,7 +828,20 @@ def cmd_replay(root: Path, out_path: Path) -> int:
         # Control: safe CIL constfold + simplify-cfg
         c = rdir / "cil" / "ctl_cil_valid.c"
         csv_p = tmp / "ctl_cil.csv"
-        code, out, to = _run(["frama-c", "-no-unicode", str(c), "-constfold", "-simplify-cfg", "-eva", "-then", "-report-csv", str(csv_p)], c.parent)
+        code, out, to = _run(
+            [
+                "frama-c",
+                "-no-unicode",
+                str(c),
+                "-constfold",
+                "-simplify-cfg",
+                "-eva",
+                "-then",
+                "-report-csv",
+                str(csv_p),
+            ],
+            c.parent,
+        )
         props = _statuses_by_kind(_read_csv(csv_p), c.name)
         st_cc = [p["status"] for p in props if "user assertion" in p["kind"].lower()]
         cases.append(
@@ -646,6 +858,42 @@ def cmd_replay(root: Path, out_path: Path) -> int:
             }
         )
 
+        # Control / regression: (x == 1) && 0 must stay 0 (not (x == 1) != 0)
+        # and (x == 1) && 1 / 0 || (x == 1) must not emit redundant != 0 wrapping
+        c = rdir / "cil" / "ctl_cil_land_zero.c"
+        csv_p = tmp / "ctl_cil_land_zero.csv"
+        code, out, to = _run(
+            [
+                "frama-c",
+                "-no-unicode",
+                str(c),
+                "-keep-logical-operators",
+                "-constfold",
+                "-print",
+                "-eva",
+                "-then",
+                "-report-csv",
+                str(csv_p),
+            ],
+            c.parent,
+        )
+        props = _statuses_by_kind(_read_csv(csv_p), c.name)
+        st_lz = [p["status"] for p in props if "user assertion" in p["kind"].lower()]
+        has_extra_ne = "!= 0" in out
+        cases.append(
+            {
+                "id": "ctl-cil-land-zero",
+                "subsystem": "cil",
+                "issue": None,
+                "role": "control",
+                "exit": code,
+                "crash": _has_crash(code, out),
+                "timeout": to,
+                "observed": f"{','.join(st_lz)};extra_ne={has_extra_ne}",
+                "sound": (code == 0) and st_lz == ["Valid"] and (not has_extra_ne),
+            }
+        )
+
         # ------------------------------------------------------------------
         # 4. WP / Qed / Why3 (WpQed_core + WpVc_core + WpRegionWhy3_core)
         # ------------------------------------------------------------------
@@ -653,7 +901,21 @@ def cmd_replay(root: Path, out_path: Path) -> int:
         c = rdir / "wp" / "162_cfloat_neg_zero.c"
         csv_p = tmp / "162.csv"
         code, out, to = _run(
-            ["frama-c", "-no-unicode", str(c), "-wp", "-wp-cache", "none", "-wp-prover", "qed,alt-ergo,z3", "-wp-timeout", "5", "-then", "-report-csv", str(csv_p)],
+            [
+                "frama-c",
+                "-no-unicode",
+                str(c),
+                "-wp",
+                "-wp-cache",
+                "none",
+                "-wp-prover",
+                "qed,alt-ergo,z3",
+                "-wp-timeout",
+                "5",
+                "-then",
+                "-report-csv",
+                str(csv_p),
+            ],
             c.parent,
             timeout=60,
         )
@@ -677,7 +939,21 @@ def cmd_replay(root: Path, out_path: Path) -> int:
         c = rdir / "wp" / "165_cfloat_sign_nan.c"
         csv_p = tmp / "165.csv"
         code, out, to = _run(
-            ["frama-c", "-no-unicode", str(c), "-wp", "-wp-cache", "none", "-wp-prover", "qed,alt-ergo,z3", "-wp-timeout", "5", "-then", "-report-csv", str(csv_p)],
+            [
+                "frama-c",
+                "-no-unicode",
+                str(c),
+                "-wp",
+                "-wp-cache",
+                "none",
+                "-wp-prover",
+                "qed,alt-ergo,z3",
+                "-wp-timeout",
+                "5",
+                "-then",
+                "-report-csv",
+                str(csv_p),
+            ],
             c.parent,
             timeout=60,
         )
@@ -701,7 +977,21 @@ def cmd_replay(root: Path, out_path: Path) -> int:
         c = rdir / "wp" / "221_switch_u64_crash.c"
         csv_p = tmp / "221.csv"
         code, out, to = _run(
-            ["frama-c", "-no-unicode", str(c), "-wp", "-wp-cache", "none", "-wp-prover", "qed,alt-ergo", "-wp-timeout", "5", "-then", "-report-csv", str(csv_p)],
+            [
+                "frama-c",
+                "-no-unicode",
+                str(c),
+                "-wp",
+                "-wp-cache",
+                "none",
+                "-wp-prover",
+                "qed,alt-ergo",
+                "-wp-timeout",
+                "5",
+                "-then",
+                "-report-csv",
+                str(csv_p),
+            ],
             c.parent,
             timeout=60,
         )
@@ -756,7 +1046,25 @@ def cmd_replay(root: Path, out_path: Path) -> int:
         c = rdir / "wp" / "282_membytes_memcpy.c"
         csv_p = tmp / "282.csv"
         code, out, to = _run(
-            ["frama-c", "-no-unicode", str(c), "-wp", "-wp-cache", "none", "-wp-model", "bytes+raw", "-wp-fct", "f", "-wp-prover", "qed,alt-ergo,z3", "-wp-timeout", "5", "-then", "-report-csv", str(csv_p)],
+            [
+                "frama-c",
+                "-no-unicode",
+                str(c),
+                "-wp",
+                "-wp-cache",
+                "none",
+                "-wp-model",
+                "bytes+raw",
+                "-wp-fct",
+                "f",
+                "-wp-prover",
+                "qed,alt-ergo,z3",
+                "-wp-timeout",
+                "5",
+                "-then",
+                "-report-csv",
+                str(csv_p),
+            ],
             c.parent,
             timeout=60,
         )
@@ -780,7 +1088,23 @@ def cmd_replay(root: Path, out_path: Path) -> int:
         c = rdir / "wp" / "ctl_wp_valid.c"
         csv_p = tmp / "ctl_wp.csv"
         code, out, to = _run(
-            ["frama-c", "-no-unicode", str(c), "-wp", "-wp-cache", "none", "-wp-model", "bytes+raw", "-wp-prover", "qed,alt-ergo,z3", "-wp-timeout", "5", "-then", "-report-csv", str(csv_p)],
+            [
+                "frama-c",
+                "-no-unicode",
+                str(c),
+                "-wp",
+                "-wp-cache",
+                "none",
+                "-wp-model",
+                "bytes+raw",
+                "-wp-prover",
+                "qed,alt-ergo,z3",
+                "-wp-timeout",
+                "5",
+                "-then",
+                "-report-csv",
+                str(csv_p),
+            ],
             c.parent,
             timeout=60,
         )

@@ -133,9 +133,9 @@ def test_non_eva_report_all_defects_fixed_and_zero_regressions() -> None:
     assert {"frama_c", "patch", "reproducers", "upstream_tests", "summary"} <= rep.keys()
 
     summ = rep["summary"]
-    assert summ["total_cases"] == 34
-    assert summ["defect_cases"] == 30
-    assert summ["control_cases"] == 4
+    assert summ["total_cases"] == 36
+    assert summ["defect_cases"] == 31
+    assert summ["control_cases"] == 5
     assert summ["defect_issues_total"] == len(EXPECTED_NON_EVA_ISSUES)
     assert summ["defect_issues_fixed_count"] == len(EXPECTED_NON_EVA_ISSUES)
     assert summ["defect_issues_fixed"] == EXPECTED_NON_EVA_ISSUES
