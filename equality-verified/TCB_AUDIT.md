@@ -28,20 +28,21 @@ Rocq `9.2.0` (the report records "The Rocq Prover, version 9.2"), Flocq `4.2.2`,
 | [`./rocq/EqTypes.v`](./rocq/EqTypes.v) | 948 | 8 | 32 | Symbolic expressions, total order, bit-level `cval`, dependency footprints, frame theorem, partition invariants |
 | [`./rocq/EqPartition.v`](./rocq/EqPartition.v) | 2,024 | 66 | 48 | Equivalence classes (`eq_class`) and canonical partitions (`eq_set`), lattice laws, zone invalidation |
 | [`./rocq/EqDomain.v`](./rocq/EqDomain.v) | 1,430 | 46 | 21 | Equality domain operations, transfer functions, call/scope/recursion lifecycle, `relate`, and 5 `_upstream` bug models |
-| [`./rocq/EqApi.v`](./rocq/EqApi.v) | 509 | 39 | 0 | Exported non-dependent `EQUALITY_CORE` API (86 `api_*` values) and soundness theorems |
-| [`./rocq/EqCompCertBridge.v`](./rocq/EqCompCertBridge.v) | 1,741 | 41 | 38 | Direct CompCert `3.18` `Clight` / `ClightBigstep` bridge |
+| [`./rocq/EqCexp.v`](./rocq/EqCexp.v) | 899 | 9 | 11 | Typed `eq_cexp`/`eq_clval` AST, bit-exact float keying (#117), `AddrOf`/`StartOf` deps (#21), and scope sentinels |
+| [`./rocq/EqApi.v`](./rocq/EqApi.v) | 549 | 42 | 0 | Exported non-dependent `EQUALITY_CORE` API (91 `api_*` values) and soundness theorems |
+| [`./rocq/EqCompCertBridge.v`](./rocq/EqCompCertBridge.v) | 1,755 | 42 | 38 | Direct CompCert `3.18` `Clight` / `ClightBigstep` bridge |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 638 | 17 | 0 | 7 catalogued negative witnesses (5 live bugs, 2 preconditions) |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 494 | 0 | 0 | Assumption audit and OCaml extraction directives |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 514 | 0 | 0 | Assumption audit and OCaml extraction directives |
 
-Total: `7,784` lines, `217` Theorems, `139` Lemmas, `356` proved statements, `0` `Admitted`.
+Total: `8,757` lines, `230` Theorems, `150` Lemmas, `380` proved statements, `0` `Admitted`.
 
 ### 1.4 Axiom partition
 
-All `217` theorems are audited; `unexpected_axioms` is empty.
+All `230` theorems are audited; `unexpected_axioms` is empty.
 
 | Class | Count | Where |
 | :--- | ---: | :--- |
-| Closed under the global context | `185` | Every theorem of `EqTypes.v` (`8`), `EqPartition.v` (`66`), `EqDomain.v` (`46`), `EqApi.v` (`39`), `NegativeWitnesses.v` (`17`), and `9` bridge theorems |
+| Closed under the global context | `198` | Every theorem of `EqTypes.v` (`8`), `EqPartition.v` (`66`), `EqDomain.v` (`46`), `EqCexp.v` (`9`), `EqApi.v` (`42`), `NegativeWitnesses.v` (`17`), and `10` bridge theorems |
 | The 4 standard `Stdlib.Reals` axioms only | `20` | Bridge theorems over `Floats`, `Cop.sem_cmp`, `Mem.store` / `Mem.load`, and `Clight.eval_expr` |
 | Those 4 axioms plus CompCert's two `Events` parameters | `12` | Bridge theorems over `ClightBigstep.exec_stmt` (`bridge_sassign_sound`, `bridge_stmt_*`, `bridge_example1_transitive_eq`, `bridge_example2_memory_sassign`) |
 
@@ -49,7 +50,7 @@ The 4 axioms are `ClassicalDedekindReals.sig_forall_dec`, `ClassicalDedekindReal
 
 ### 1.5 CompCert bridge
 
-`41` theorems and `38` lemmas over `compcert.lib.{Coqlib,Maps,Integers,Floats}`, `compcert.common.{AST,Values,Memory,Events,Globalenvs}` and `compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep}`, imported directly (no manual mirror; checked by the test suite). What has to be trusted here is the modelling choice stated in [`./rocq/EqCompCertBridge.v`](./rocq/EqCompCertBridge.v): big-step terminating executions (`ClightBigstep.exec_stmt`), scalar values (`Vint`, `Vlong`, `Vfloat`, `Vsingle`, `Vptr`), explicit IEEE-754 `-0.0` / integer-width / pointer-base preconditions on `Oeq` guards, and non-aliasing / chunk-compatibility preconditions on `Sassign`.
+`42` theorems and `38` lemmas over `compcert.lib.{Coqlib,Maps,Integers,Floats}`, `compcert.common.{AST,Values,Memory,Events,Globalenvs}` and `compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep}`, imported directly (no manual mirror; checked by the test suite). What has to be trusted here is the modelling choice stated in [`./rocq/EqCompCertBridge.v`](./rocq/EqCompCertBridge.v): big-step terminating executions (`ClightBigstep.exec_stmt`), scalar values (`Vint`, `Vlong`, `Vfloat`, `Vsingle`, `Vptr`), explicit IEEE-754 `-0.0` / integer-width / pointer-base preconditions on `Oeq` guards, and non-aliasing / chunk-compatibility preconditions on `Sassign`.
 
 ### 1.6 Negative witnesses
 
@@ -68,7 +69,7 @@ A refutation is a statement about the transcription of the upstream code in the 
 
 ### 2.1 Extraction
 
-[`./rocq/Extract.v`](./rocq/Extract.v) extracts exactly the `86` `EqApi.api_*` values to [`./rocq/extracted/equality_core_rocq.ml`](./rocq/extracted/equality_core_rocq.ml) (`3,034` lines) and its `.mli` (`2,116` lines). Gate 4 and the test suite check the hygiene properties and that a fresh extraction is byte-identical to the committed files.
+[`./rocq/Extract.v`](./rocq/Extract.v) extracts exactly the `91` `EqApi.api_*` values to [`./rocq/extracted/equality_core_rocq.ml`](./rocq/extracted/equality_core_rocq.ml) (`3,261` lines) and its `.mli` (`2,171` lines). Gate 4 and the test suite check the hygiene properties and that a fresh extraction is byte-identical to the committed files.
 
 ### 2.2 Shim
 

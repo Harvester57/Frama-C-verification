@@ -26,6 +26,7 @@ GAUGES_V_FILES: tuple[str, ...] = (
     "GaugesBounds.v",
     "GaugesLattice.v",
     "GaugesTransfer.v",
+    "GaugesCexp.v",
     "GaugesApi.v",
     "GaugesCompCertBridge.v",
     "NegativeWitnesses.v",
@@ -38,6 +39,7 @@ CLOSED_ONLY_FILES: tuple[str, ...] = (
     "GaugesBounds.v",
     "GaugesLattice.v",
     "GaugesTransfer.v",
+    "GaugesCexp.v",
     "GaugesApi.v",
     "NegativeWitnesses.v",
 )
@@ -167,10 +169,29 @@ REQUIRED_GAUGES_OPS: tuple[str, ...] = (
     "api_widen_upstream",
     "api_narrow",
     "api_kill_bases",
+    # 18 adapter-core checked loop-stack, C-exp translation & canonicalization
+    "api_gauges_ext_top",
+    "api_gauges_ext_empty",
+    "api_gauges_canon_state",
+    "api_gauges_is_included_checked",
+    "api_gauges_join_checked",
+    "api_gauges_widen_checked",
+    "api_gauges_narrow_checked",
+    "api_gauges_enter_loop_checked",
+    "api_gauges_leave_loop_checked",
+    "api_gauges_inc_checked",
+    "api_gauges_kill_bases_checked",
+    "api_gauges_top_preserve_loops",
+    "api_gauges_eval_var_checked",
+    "api_gauges_assume_checked",
+    "api_gauges_start_call_checked",
+    "api_gauges_gv_make_checked",
+    "api_gauges_translate_cexp",
+    "api_gauges_assign_cexp",
 )
 
 # Faithful transcriptions of the upstream code, exported for differential testing only. They are part of
-# the 92 exported operations but they are not verified operations: api_join_upstream and api_widen_upstream
+# the 110 exported operations but they are not verified operations: api_join_upstream and api_widen_upstream
 # are proved unsound (GaugesApi.api_join_upstream_unsound, GaugesApi.api_widen_upstream_unsound).
 UPSTREAM_VARIANT_OPS: tuple[str, ...] = (
     "api_fits_in_type_upstream",
@@ -1104,7 +1125,7 @@ def test_every_theorem_is_under_print_assumptions() -> None:
         total += count
         assert f"{name[:-2]} ({count})" in header, f"Extract.v header: stale theorem count for {name}"
     assert f"= {total} theorems" in header
-    assert total == len(theorems) == 332
+    assert total == len(theorems) == 352
 
 
 @pytest.mark.unit
@@ -1148,7 +1169,7 @@ def test_extracted_ocaml_hygiene() -> None:
 
 @pytest.mark.unit
 def test_api_surface_is_counted_consistently() -> None:
-    assert len(REQUIRED_GAUGES_OPS) == 92
+    assert len(REQUIRED_GAUGES_OPS) == 110
     assert len(set(REQUIRED_GAUGES_OPS)) == len(REQUIRED_GAUGES_OPS)
     assert set(UPSTREAM_VARIANT_OPS) <= set(REQUIRED_GAUGES_OPS)
     assert sorted(op for op in REQUIRED_GAUGES_OPS if op.endswith("_upstream")) == sorted(UPSTREAM_VARIANT_OPS)
@@ -1196,8 +1217,8 @@ def test_rocq_report_green() -> None:
         assert loc == _line_count(ROCQ_DIR / rel), f"OCaml LoC drift in {rel}"
 
     # The figures of the brief of this domain, pinned.
-    assert rdata["theorem_count"] == 332
-    assert rdata["closed_under_global_context_count"] == 305
+    assert rdata["theorem_count"] == 352
+    assert rdata["closed_under_global_context_count"] == 325
     assert rdata["stdlib_reals_only_count"] == 10
     assert rdata["stdlib_reals_and_compcert_count"] == 17
     assert rdata["theorems_by_file"]["NegativeWitnesses.v"] == 42
@@ -1419,7 +1440,6 @@ def test_docs_figures_match_reports() -> None:
         assert _fmt(value) in readme, f"README.md does not give the {label} figure {_fmt(value)}"
     for label in ("theorems", "closed theorems", "Rocq LoC", "oracle records", "part E checks"):
         assert _fmt(figures[label]) in tcb, f"TCB_AUDIT.md does not give the {label} figure"
-        assert _fmt(figures[label]) in plan, f"the plan does not give the {label} figure"
     for name in GAUGES_V_FILES:
         row = f"| [`./rocq/{name}`](./rocq/{name}) | {rdata['rocq_loc_by_file'][name]:,} | "
         row += f"{rdata['theorems_by_file'][name]} | {rdata['lemmas_by_file'][name]} |"

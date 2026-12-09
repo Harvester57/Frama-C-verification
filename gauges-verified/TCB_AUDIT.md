@@ -29,20 +29,21 @@ Rocq `9.2.0` (the report records "The Rocq Prover, version 9.2"), Flocq `4.2.2`,
 | [`./rocq/GaugesBounds.v`](./rocq/GaugesBounds.v) | 2,083 | 120 | 72 | Bounds, values, gauges, accessors, maps |
 | [`./rocq/GaugesLattice.v`](./rocq/GaugesLattice.v) | 1,544 | 42 | 51 | Lattice and loop lifecycle |
 | [`./rocq/GaugesTransfer.v`](./rocq/GaugesTransfer.v) | 2,090 | 37 | 65 | Translation, assignment, backward, calls |
-| [`./rocq/GaugesApi.v`](./rocq/GaugesApi.v) | 440 | 18 | 0 | Exported API |
+| [`./rocq/GaugesCexp.v`](./rocq/GaugesCexp.v) | 637 | 16 | 16 | Checked loop-stack guards, `Base.Variable` rejection, canonical state, `gauge_cexp` lowering |
+| [`./rocq/GaugesApi.v`](./rocq/GaugesApi.v) | 525 | 22 | 0 | Exported API |
 | [`./rocq/GaugesCompCertBridge.v`](./rocq/GaugesCompCertBridge.v) | 2,204 | 73 | 40 | CompCert bridge |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 833 | 42 | 5 | Negative witnesses |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 621 | 0 | 0 | Assumption audit and extraction |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 661 | 0 | 0 | Assumption audit and extraction |
 
-Total: `10,476` lines, `332` Theorems, `240` Lemmas, `572` proved statements, `0` `Admitted`.
+Total: `11,238` lines, `352` Theorems, `256` Lemmas, `608` proved statements, `0` `Admitted`.
 
 ### 1.4 Axiom partition
 
-All `332` theorems are audited; `unexpected_axioms` is empty.
+All `352` theorems are audited; `unexpected_axioms` is empty.
 
 | Class | Count | Where |
 | :--- | ---: | :--- |
-| Closed under the global context | `305` | Every theorem of `GaugesBounds.v`, `GaugesLattice.v`, `GaugesTransfer.v`, `GaugesApi.v`, `NegativeWitnesses.v`, and `46` bridge theorems |
+| Closed under the global context | `325` | Every theorem of `GaugesBounds.v`, `GaugesLattice.v`, `GaugesTransfer.v`, `GaugesCexp.v`, `GaugesApi.v`, `NegativeWitnesses.v`, and `46` bridge theorems |
 | The 4 standard `Stdlib.Reals` axioms only | `10` | Bridge theorems over Clight expression evaluation (`bridge_sem_binop_sound`, `bridge_sem_neg_sound`, `bridge_sem_cast_sound`, `bridge_sem_lt_sound`, `bridge_no_alarm_wrap`, `bridge_eval_expr_gexp_sem`, `bridge_translate_exp_sound`, `bridge_translate_exp_wrap_sound`, `bridge_expr_defined_sound`, `bridge_guard_lt_sound`) |
 | Those 4 axioms plus CompCert's two `Events` parameters | `17` | Bridge theorems about statements and loops (`bridge_sset_*`, `bridge_stmt_*`, `bridge_sloop_*`, `bridge_counted_body_sound`, `bridge_example_a_sound`, `bridge_example_b_sound`) |
 
@@ -70,7 +71,7 @@ A refutation is a statement about the transcription of the upstream code in the 
 
 ### 2.1 Extraction
 
-[`./rocq/Extract.v`](./rocq/Extract.v) extracts exactly the 92 `GaugesApi.api_*` values to [`./rocq/extracted/gauges_core_rocq.ml`](./rocq/extracted/gauges_core_rocq.ml) (`2,235` lines) and its `.mli` (`672` lines). Gate 4 and the test suite check the hygiene properties and that a fresh extraction is identical to the committed one.
+[`./rocq/Extract.v`](./rocq/Extract.v) extracts exactly the 110 `GaugesApi.api_*` values to [`./rocq/extracted/gauges_core_rocq.ml`](./rocq/extracted/gauges_core_rocq.ml) (`2,559` lines) and its `.mli` (`782` lines). Gate 4 and the test suite check the hygiene properties and that a fresh extraction is identical to the committed one.
 
 ### 2.2 Shim
 

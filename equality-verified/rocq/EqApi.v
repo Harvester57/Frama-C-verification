@@ -7,7 +7,7 @@
 
 From Stdlib Require Import ZArith List Bool.
 From ModelVerified Require Import ModelTypes MemoryZone.
-From EqualityVerified Require Import EqTypes EqPartition EqDomain.
+From EqualityVerified Require Import EqTypes EqPartition EqDomain EqCexp.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -156,6 +156,23 @@ Definition api_eqd_finalize_recursive_call (mode : call_init_mode)
   eqd_finalize_recursive_call mode subst withdrawal pre post.
 Definition api_eqd_relate (s : eq_domain_state) : base_set :=
   eqd_relate s.
+
+(** ========================================================================= *)
+(** Section 4b: Verified C-expression encoding (#21, #117) & sentinels        *)
+(** ========================================================================= *)
+
+Definition api_eq_sentinel (b : base_id) : zone := eq_sentinel b.
+Definition api_eq_zone_of_vars (vars : list (base_id * zone)) : zone :=
+  eq_zone_of_vars vars.
+Definition api_eq_encode_cexp (e : eq_cexp)
+  : option (sym_expr * list (sym_expr * zone)) :=
+  eq_encode_cexp e.
+Definition api_eq_encode_clval (lv : eq_clval)
+  : option (sym_expr * list (sym_expr * zone)) :=
+  eq_encode_clval lv.
+Definition api_eq_register_deps (ds : list (sym_expr * zone)) (s : eq_domain_state)
+  : eq_domain_state :=
+  eq_register_deps ds s.
 
 (** ========================================================================= *)
 (** Section 5: Upstream Frama-C 34.0~beta buggy models (Bugs 1-4 + GH #181)   *)
@@ -507,3 +524,26 @@ Theorem api_eqd_relate_sound : forall s c e b p,
   gamma_zone (expr_deps (eds_deps s) e) b p ->
   bs_mem b (api_eqd_relate s).
 Proof. exact eqd_relate_sound. Qed.
+
+Theorem api_eq_encode_cexp_sound : forall st e1 e2 k1 k2 d1 d2,
+  cstate_ptr_typed st ->
+  api_eq_encode_cexp e1 = Some (k1, d1) ->
+  api_eq_encode_cexp e2 = Some (k2, d2) ->
+  k1 = k2 ->
+  eval_eq_cexp st e1 = eval_eq_cexp st e2.
+Proof. exact eq_encode_cexp_sound. Qed.
+
+Theorem api_eq_encode_float_signed_zero_distinct :
+  forall k_pos d_pos k_neg d_neg,
+    (api_eq_encode_cexp (ECConstF64 0) = Some (k_pos, d_pos) ->
+     api_eq_encode_cexp (ECConstF64 (ieee_neg_zero true)) = Some (k_neg, d_neg) ->
+     k_pos <> k_neg) /\
+    (api_eq_encode_cexp (ECConstF32 0) = Some (k_pos, d_pos) ->
+     api_eq_encode_cexp (ECConstF32 (ieee_neg_zero false)) = Some (k_neg, d_neg) ->
+     k_pos <> k_neg).
+Proof. exact eq_encode_float_signed_zero_distinct. Qed.
+
+Theorem api_eq_encode_cexp_deps_complete : forall e k ds,
+  api_eq_encode_cexp e = Some (k, ds) ->
+  forall sub, In sub (lval_subexprs k) -> exists z, In (sub, z) ds.
+Proof. exact eq_encode_cexp_deps_complete. Qed.

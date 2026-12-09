@@ -29,7 +29,7 @@ From Flocq Require Import IEEE754.Binary IEEE754.Bits.
 From compcert.lib Require Import Coqlib Maps Integers Floats.
 From compcert.common Require Import AST Values Memory Events Globalenvs.
 From compcert.cfrontend Require Import Ctypes Cop Clight ClightBigstep.
-From EqualityVerified Require Import EqTypes.
+From EqualityVerified Require Import EqTypes EqCexp EqApi.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -1738,4 +1738,18 @@ Proof.
     destruct Hin0 as [He0 | [He0 | []]]; subst; assumption.
   - constructor.
   - constructor.
+Qed.
+
+(** CompCert 3.18 IEEE-754 float bit-exact keying bridge (#117):
+    [Floats.Float.zero] (+0.0) and [Floats.Float.neg Floats.Float.zero] (-0.0)
+    map via [Float.to_bits] to distinct [api_eq_encode_cexp] keys. *)
+Theorem bridge_encode_compcert_signed_zero_distinct :
+  forall k_pos d_pos k_neg d_neg,
+    api_eq_encode_cexp (ECConstF64 (Int64.unsigned (Float.to_bits Float.zero))) = Some (k_pos, d_pos) ->
+    api_eq_encode_cexp (ECConstF64 (Int64.unsigned (Float.to_bits (Float.neg Float.zero)))) = Some (k_neg, d_neg) ->
+    k_pos <> k_neg.
+Proof.
+  intros kp dp kn dn H1 H2 Heq.
+  inversion H1; inversion H2; subst.
+  discriminate.
 Qed.

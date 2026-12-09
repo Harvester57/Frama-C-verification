@@ -23,6 +23,7 @@ ROCQ_FILES=(
   OctDiamond.v
   OctLattice.v
   OctTransfer.v
+  OctCexp.v
   OctApi.v
   OctCompCertBridge.v
   NegativeWitnesses.v
@@ -345,6 +346,60 @@ code = """module type OCTAGONS_CORE = sig
   val api_oct_assign_self_shift : var_id -> bool -> oct_val -> oct_state -> oct_state
   val api_oct_assign_unknown : var_id -> oct_state -> oct_state
   val api_oct_assign_int_checked : bool -> Z.t -> bool -> var_id -> var_id -> bool -> Z.t -> oct_state -> oct_state oct_result
+
+  (* 25 Verified C-expression rewriting, #9/#10/#32 guards & extended state ops *)
+  type bit_ranges = (Z.t * Z.t) list option
+  type oct_mzone = OMZTop | OMZMap of (zone_id * bit_ranges) list
+  type oct_vdep = { vd_var : var_id; vd_data : oct_mzone; vd_indirect : oct_mzone }
+  type oct_ext_state = { oes_core : oct_state; oes_modified : oct_mzone; oes_vdeps : oct_vdep list }
+  type oct_ctyp =
+    | OTInt of Z.t * Z.t * bool * bool
+    | OTPtr of Z.t * Z.t * bool * bool
+    | OTFloat
+    | OTOther
+  type oct_unop = OUNeg
+  type oct_binop =
+    | OBPlusA
+    | OBMinusA
+    | OBPlusPI of Z.t option
+    | OBMinusPI of Z.t option
+    | OBMinusPP of Z.t option
+    | OBCmp of oct_rel_op
+  type oct_cexp =
+    | OConst of oct_val option * oct_ctyp
+    | OLval of var_id * oct_val * oct_val option * oct_ctyp
+    | OUnop of oct_unop * oct_cexp * oct_val option * oct_ctyp
+    | OBinop of oct_binop * oct_cexp * oct_cexp * oct_val option * oct_ctyp
+    | OCast of oct_ctyp * oct_cexp * oct_val option
+  type oct_lin = { ol_var : var_id; ol_sign : bool; ol_coeff : oct_val }
+  type oct_rewritten = { ro_sign : bool; ro_x : var_id; ro_y : var_id; ro_op : operation; ro_val : oct_val }
+  type oct_constraint = { oc_x : var_id; oc_y : var_id; oc_op : operation; oc_val : oct_val }
+
+  val api_ov_scale_int : Z.t -> oct_val -> oct_val
+  val api_omz_bottom : oct_mzone
+  val api_omz_top : oct_mzone
+  val api_omz_join : oct_mzone -> oct_mzone -> oct_mzone
+  val api_omz_narrow : oct_mzone -> oct_mzone -> oct_mzone
+  val api_omz_intersects : oct_mzone -> oct_mzone -> bool
+  val api_omz_is_included : oct_mzone -> oct_mzone -> bool
+  val api_oct_ext_top : oct_ext_state
+  val api_oct_ext_empty : oct_ext_state
+  val api_oct_ext_is_included : oct_ext_state -> oct_ext_state -> bool
+  val api_oct_ext_join : bool -> oct_ext_state -> oct_ext_state -> oct_ext_state
+  val api_oct_ext_widen : bool -> Z.t list -> oct_ext_state -> oct_ext_state -> oct_ext_state
+  val api_oct_ext_narrow : oct_ext_state -> oct_ext_state -> oct_ext_state oct_result
+  val api_oct_ext_remove_var : var_id -> oct_ext_state -> oct_ext_state
+  val api_oct_ext_register_var : oct_vdep -> oct_ext_state -> oct_ext_state
+  val api_oct_ext_set_interval : bool -> oct_vdep -> oct_val -> oct_ext_state -> oct_ext_state
+  val api_oct_ext_add_rel : bool -> bool -> oct_vdep option -> oct_vdep option -> var_id -> var_id -> operation -> oct_val -> oct_ext_state -> oct_ext_state oct_result
+  val api_oct_ext_kill_mzone : oct_mzone -> oct_ext_state -> oct_ext_state
+  val api_oct_ext_kill_varinfos : zone_id list -> oct_mzone -> oct_ext_state -> oct_ext_state
+  val api_oct_rewrite_exp : oct_cexp -> oct_lin list
+  val api_oct_rewrite_binop : operation -> oct_cexp -> oct_cexp -> oct_rewritten list
+  val api_oct_make_octagons : oct_cexp -> oct_val -> oct_constraint list
+  val api_oct_eval_cexp : oct_state -> oct_cexp -> oct_val oct_result option
+  val api_oct_assign_cexp : bool -> bool -> var_id -> oct_mzone -> oct_mzone -> oct_val option -> oct_cexp -> oct_cexp -> oct_vdep list -> oct_ext_state -> oct_ext_state oct_result
+  val api_oct_finalize_recursive : bool -> (oct_mzone * oct_mzone) list -> oct_ext_state -> oct_ext_state -> oct_ext_state
 end
 
 module Check : OCTAGONS_CORE = Octagons_core_rocq
@@ -398,7 +453,26 @@ let () =
   let st6 = Check.api_oct_assign_const y (Check.api_ov_singleton_float 2.5) st6 in
   assert (Check.api_oct_eval_cmp Check.RLt x y Check.VKFloat st6 = Check.OTrue);
 
-  print_endline "OCaml OCTAGONS_CORE 57-op signature + smoke check passed."
+  (* 7. Verified OctCexp #9 / #10 / #32 smoke checks *)
+  let z1 = Check.OMZMap [(zi 1, Some [(zi 0, zi 31)])] in
+  let z2 = Check.OMZMap [(zi 2, Some [(zi 0, zi 31)])] in
+  let ext0 = unwrap (Check.api_oct_ext_add_rel false true None None x z Check.OpSub (Check.api_ov_singleton_int (zi 0)) Check.api_oct_ext_empty) in
+  let lhs_ce = Check.OLval (x, Check.api_ov_singleton_int (zi 0), None, Check.OTInt (zi (-128), zi 127, true, true)) in
+  let ext_s9 = unwrap (Check.api_oct_assign_cexp false true x z1 z1 None lhs_ce lhs_ce [] ext0) in
+  assert (Check.api_ov_is_top (Check.api_oct_eval_sub x z Check.VKInt ext_s9.Check.oes_core));
+  let ptr_ty = Check.OTPtr (zi 0, zi 1000, false, false) in
+  let p_ce = Check.OLval (x, Check.api_ov_singleton_int (zi 0), None, ptr_ty) in
+  let q_ce = Check.OLval (y, Check.api_ov_singleton_int (zi 0), None, ptr_ty) in
+  let mpp = Check.OBinop (Check.OBMinusPP (Some (zi 4)), p_ce, q_ce, None, Check.OTInt (zi (-1000), zi 1000, false, false)) in
+  (match Check.api_oct_make_octagons mpp (Check.api_ov_singleton_int (zi 1)) with
+   | [c] -> assert (Check.api_ov_is_included (Check.api_ov_singleton_int (zi 4)) c.Check.oc_val)
+   | _ -> assert false);
+  let pre32 = Check.api_oct_ext_register_var { Check.vd_var = x; vd_data = z2; vd_indirect = Check.api_omz_bottom } ext0 in
+  let post32 = { Check.api_oct_ext_empty with oes_modified = z1 } in
+  let fin32 = Check.api_oct_finalize_recursive true [(z1, z2)] pre32 post32 in
+  assert (Check.api_ov_is_top (Check.api_oct_eval_sub x z Check.VKInt fin32.Check.oes_core));
+
+  print_endline "OCaml OCTAGONS_CORE 82-op signature + smoke check passed."
 """
 
 pathlib.Path(sys.argv[1]).write_text(code, encoding="utf-8", newline=chr(10))
@@ -461,7 +535,9 @@ report = {
     "zero_assert_false": True,
     "zero_physical_equality": True,
     "zero_mutable_refs": True,
-    "exported_operations_count": 57,
+    "exported_operations_count": 82,
+    "core_diff_operations_count": 57,
+    "adapter_core_operations_count": 25,
     "assumptions_checked": assump["assumptions_checked"],
     "closed_under_global_context_count": assump["closed_under_global_context_count"],
     "stdlib_reals_only_count": assump["stdlib_reals_only_count"],

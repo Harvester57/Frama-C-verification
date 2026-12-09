@@ -3,7 +3,7 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 82.74,
+  "build_time_seconds": 82.272,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_axioms_core": true,
@@ -11,10 +11,12 @@
   "zero_assert_false": true,
   "zero_physical_equality": true,
   "zero_mutable_refs": true,
-  "exported_operations_count": 57,
-  "assumptions_checked": 205,
-  "closed_under_global_context_count": 57,
-  "stdlib_reals_only_count": 148,
+  "exported_operations_count": 82,
+  "core_diff_operations_count": 57,
+  "adapter_core_operations_count": 25,
+  "assumptions_checked": 228,
+  "closed_under_global_context_count": 70,
+  "stdlib_reals_only_count": 158,
   "allowed_stdlib_reals_axioms": [
     "ClassicalDedekindReals.sig_forall_dec",
     "ClassicalDedekindReals.sig_not_dec",
@@ -22,16 +24,17 @@
     "FunctionalExtensionality.functional_extensionality_dep"
   ],
   "unexpected_axioms": [],
-  "theorem_count": 205,
-  "lemma_count": 181,
-  "total_proved_statements": 386,
+  "theorem_count": 228,
+  "lemma_count": 215,
+  "total_proved_statements": 443,
   "theorems_by_file": {
     "OctTypes.v": 0,
     "OctDiamond.v": 71,
     "OctLattice.v": 39,
     "OctTransfer.v": 25,
-    "OctApi.v": 12,
-    "OctCompCertBridge.v": 50,
+    "OctCexp.v": 14,
+    "OctApi.v": 17,
+    "OctCompCertBridge.v": 54,
     "NegativeWitnesses.v": 8,
     "Extract.v": 0
   },
@@ -40,28 +43,30 @@
     "OctDiamond.v": 40,
     "OctLattice.v": 69,
     "OctTransfer.v": 33,
+    "OctCexp.v": 34,
     "OctApi.v": 0,
     "OctCompCertBridge.v": 10,
     "NegativeWitnesses.v": 4,
     "Extract.v": 0
   },
-  "rocq_loc_total": 9498,
+  "rocq_loc_total": 11905,
   "rocq_loc_by_file": {
     "OctTypes.v": 658,
     "OctDiamond.v": 1755,
     "OctLattice.v": 2845,
     "OctTransfer.v": 1878,
-    "OctApi.v": 287,
-    "OctCompCertBridge.v": 1155,
+    "OctCexp.v": 2144,
+    "OctApi.v": 425,
+    "OctCompCertBridge.v": 1230,
     "NegativeWitnesses.v": 416,
-    "Extract.v": 504
+    "Extract.v": 554
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/octagons_core_rocq.ml": 2576,
-    "extracted/octagons_core_rocq.mli": 655
+    "extracted/octagons_core_rocq.ml": 3914,
+    "extracted/octagons_core_rocq.mli": 960
   },
   "negative_witnesses": {
     "refute_buggy_self_indirect_sub_delta": "refuted",
@@ -78,7 +83,7 @@
       "Float (IEEE-754 binary64)",
       "Values.val (Vint/Vlong/Vsingle/Vfloat)"
     ],
-    "bridge_theorem_count": 50,
+    "bridge_theorem_count": 54,
     "bridge_lemma_count": 10,
     "zero_custom_axioms": true
   },

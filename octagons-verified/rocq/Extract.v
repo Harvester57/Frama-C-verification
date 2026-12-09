@@ -6,14 +6,14 @@ From Flocq Require Import IEEE754.BinarySingleNaN.
 From IvalVerified Require Import IvalSpec.
 From FvalVerified Require Import FvalFloat FvalSpec.
 From OctagonsVerified Require Import
-  OctTypes OctDiamond OctLattice OctTransfer OctApi OctCompCertBridge
+  OctTypes OctDiamond OctLattice OctTransfer OctCexp OctApi OctCompCertBridge
   NegativeWitnesses.
 
 (** ========================================================================= *)
 (** Axiom audit: 100% of top-level well-formedness, soundness, and negative   *)
 (** witness theorems across OctDiamond (71), OctLattice (39),                 *)
-(** OctTransfer (25), OctApi (12), OctCompCertBridge (50), and                *)
-(** NegativeWitnesses (8) = 205 theorems total.                               *)
+(** OctTransfer (25), OctCexp (14), OctApi (17), OctCompCertBridge (54), and  *)
+(** NegativeWitnesses (8) = 228 theorems total.                               *)
 (** Discrete Int/Int64/Vint/Vlong and NegativeWitnesses theorems MUST print   *)
 (** "Closed under the global context".                                        *)
 (** Float/Flocq-backed theorems may only use the 4 standard Stdlib.Reals      *)
@@ -161,7 +161,23 @@ Print Assumptions OctTransfer.oct_assign_copy_offset_sound_discrete.
 Print Assumptions OctTransfer.oct_assign_int_checked_wf.
 Print Assumptions OctTransfer.oct_assign_int_checked_sound_discrete.
 
-(* OctApi (12 theorems - all discrete) *)
+(* OctCexp (14 theorems - all discrete, Closed under the global context) *)
+Print Assumptions OctCexp.ov_scale_int_wf.
+Print Assumptions OctCexp.ov_scale_int_sound_int.
+Print Assumptions OctCexp.omz_join_wf.
+Print Assumptions OctCexp.omz_join_sound.
+Print Assumptions OctCexp.omz_intersects_sound.
+Print Assumptions OctCexp.oct_may_overflow_sound.
+Print Assumptions OctCexp.oct_rewrite_exp_sound.
+Print Assumptions OctCexp.oct_rewrite_binop_sound.
+Print Assumptions OctCexp.oct_make_octagons_sound.
+Print Assumptions OctCexp.oct_eval_cexp_sound.
+Print Assumptions OctCexp.oct_assign_cexp_self_indirect_guard_sound.
+Print Assumptions OctCexp.oct_revert_recursion_mzone_sound.
+Print Assumptions OctCexp.oct_finalize_recursive_wf.
+Print Assumptions OctCexp.oct_finalize_recursive_intra_sound.
+
+(* OctApi (17 theorems - all discrete) *)
 Print Assumptions OctApi.api_oct_eval_add_sound_discrete.
 Print Assumptions OctApi.api_oct_eval_sub_sound_discrete.
 Print Assumptions OctApi.api_oct_eval_cmp_sound_discrete.
@@ -174,8 +190,13 @@ Print Assumptions OctApi.api_oct_assign_copy_offset_sound_discrete.
 Print Assumptions OctApi.api_oct_assign_self_shift_sound_discrete.
 Print Assumptions OctApi.api_oct_assign_unknown_sound_discrete.
 Print Assumptions OctApi.api_oct_assign_int_checked_sound_discrete.
+Print Assumptions OctApi.api_oct_rewrite_exp_sound.
+Print Assumptions OctApi.api_oct_make_octagons_sound.
+Print Assumptions OctApi.api_oct_eval_cexp_sound.
+Print Assumptions OctApi.api_oct_assign_cexp_self_indirect_sound.
+Print Assumptions OctApi.api_oct_finalize_recursive_sound.
 
-(* OctCompCertBridge (50 theorems: 38 discrete, 12 Flocq-backed) *)
+(* OctCompCertBridge (54 theorems: 42 discrete, 12 Flocq-backed) *)
 Print Assumptions OctCompCertBridge.compcert_oct_int_add_signed_no_overflow_sound.
 Print Assumptions OctCompCertBridge.compcert_oct_int_add_signed_wrap_sound.
 Print Assumptions OctCompCertBridge.compcert_oct_int_add_unsigned_sound.
@@ -226,6 +247,10 @@ Print Assumptions OctCompCertBridge.compcert_val_env_vlong_guard_signed_sound.
 Print Assumptions OctCompCertBridge.compcert_val_env_vfloat_assign_const_sound.
 Print Assumptions OctCompCertBridge.compcert_val_env_vsingle_assign_const_sound.
 Print Assumptions OctCompCertBridge.compcert_val_env_vfloat_eval_cmp_sound.
+Print Assumptions OctCompCertBridge.compcert_int32_signed_may_overflow_no_wrap.
+Print Assumptions OctCompCertBridge.compcert_int32_unsigned_may_overflow_no_wrap.
+Print Assumptions OctCompCertBridge.compcert_int64_signed_may_overflow_no_wrap.
+Print Assumptions OctCompCertBridge.compcert_int32_add_cexp_rewrite_sound.
 
 (* NegativeWitnesses (8 theorems - all discrete, Closed under the global context) *)
 Print Assumptions NegativeWitnesses.refute_buggy_self_indirect_sub_delta.
@@ -501,4 +526,29 @@ Extraction "octagons_core_rocq.ml"
   OctApi.api_oct_assign_copy_offset
   OctApi.api_oct_assign_self_shift
   OctApi.api_oct_assign_unknown
-  OctApi.api_oct_assign_int_checked.
+  OctApi.api_oct_assign_int_checked
+  OctApi.api_ov_scale_int
+  OctApi.api_omz_bottom
+  OctApi.api_omz_top
+  OctApi.api_omz_join
+  OctApi.api_omz_narrow
+  OctApi.api_omz_intersects
+  OctApi.api_omz_is_included
+  OctApi.api_oct_ext_top
+  OctApi.api_oct_ext_empty
+  OctApi.api_oct_ext_is_included
+  OctApi.api_oct_ext_join
+  OctApi.api_oct_ext_widen
+  OctApi.api_oct_ext_narrow
+  OctApi.api_oct_ext_remove_var
+  OctApi.api_oct_ext_register_var
+  OctApi.api_oct_ext_set_interval
+  OctApi.api_oct_ext_add_rel
+  OctApi.api_oct_ext_kill_mzone
+  OctApi.api_oct_ext_kill_varinfos
+  OctApi.api_oct_rewrite_exp
+  OctApi.api_oct_rewrite_binop
+  OctApi.api_oct_make_octagons
+  OctApi.api_oct_eval_cexp
+  OctApi.api_oct_assign_cexp
+  OctApi.api_oct_finalize_recursive.
