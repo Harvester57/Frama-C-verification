@@ -21,12 +21,12 @@ differential suite.
 
 ## Results
 
-- **Proofs:** 405 Theorems and 102 Lemmas (507 proved statements across 13 Rocq
-  files, 14,417 LoC), with 0 `Admitted`, 0 section-scoped hypotheses, and 0
-  custom axioms. 380 theorems are strictly closed under the global context; 23
-  theorems (10 in [KsaLibcMath.v](./rocq/KsaLibcMath.v) and 13 in
+- **Proofs:** 406 Theorems and 104 Lemmas (510 proved statements across 13 Rocq
+  files, 14,513 LoC), with 0 `Admitted`, 0 section-scoped hypotheses, and 0
+  custom axioms. 380 theorems are strictly closed under the global context; 24
+  theorems (11 in [KsaLibcMath.v](./rocq/KsaLibcMath.v) and 13 in
   [KsaCompCertBridge.v](./rocq/KsaCompCertBridge.v)) depend only on
-  `Stdlib.Reals` axioms imported via Flocq `B2R`/`Rsqrt` and CompCert
+  `Stdlib.Reals` axioms imported via Flocq `B2R`/`Rsqrt`/`exp` and CompCert
   `Float`/`Cop`/`Memory`; 2 theorems in
   [KsaCompCertBridge.v](./rocq/KsaCompCertBridge.v) additionally inherit
   upstream CompCert `Events` parameters via `ClightBigstep.exec_stmt` (see
@@ -35,9 +35,9 @@ differential suite.
   `_upstream` faithful models of defective upstream functions), extracted
   cleanly to
   [kernel_stdlib_aux_core_rocq.ml](./rocq/extracted/kernel_stdlib_aux_core_rocq.ml)
-  (12,385 LoC) and
+  (12,432 LoC) and
   [kernel_stdlib_aux_core_rocq.mli](./rocq/extracted/kernel_stdlib_aux_core_rocq.mli)
-  (2,355 LoC) with 0 `Obj.magic`, 0 `assert false`, 0 `==`, 0 mutable refs, 0
+  (2,357 LoC) with 0 `Obj.magic`, 0 `assert false`, 0 `==`, 0 mutable refs, 0
   `Rdefinitions`, and 0 `Classical`, using
   [zarith_shim.ml](./rocq/zarith_shim.ml) byte-identical to
   [../fval-verified/rocq/zarith_shim.ml](../fval-verified/rocq/zarith_shim.ml).
@@ -83,13 +83,13 @@ differential suite.
 | [KsaPrintingCore.v](./rocq/KsaPrintingCore.v) | `cil_printer.ml` (dangling-else, `TCast` coercion/prec, `If`-goto-next) | 10 | 9 | 1,167 |
 | [KsaPrinting.v](./rocq/KsaPrinting.v) | `cil_printer.ml` (`Asm` escapes, ghost seq, ACSL/attr round-trip) | 18 | 13 | 1,251 |
 | [KsaLibcCore.v](./rocq/KsaLibcCore.v) | `share/libc/` (`string`, `stdio`, `stdlib`, `wchar`, `inttypes`, `ctype`, `argz`) | 20 | 18 | 1,402 |
-| [KsaLibcMath.v](./rocq/KsaLibcMath.v) | `share/libc/` (`math`, `float`, `fenv`, `stdatomic`, `__fc_gcc_builtins`) | 51 | 10 | 1,417 |
+| [KsaLibcMath.v](./rocq/KsaLibcMath.v) | `share/libc/` (`math`, `float`, `fenv`, `stdatomic`, `__fc_gcc_builtins`) | 52 | 12 | 1,493 |
 | [KsaLibcPosix.v](./rocq/KsaLibcPosix.v) | `share/libc/` (`time`, `socket`, `netdb`, `unistd`, `getopt`, `pthread`, `signal`, `sys/*`) | 69 | 8 | 1,319 |
-| [NegativeWitnesses.v](./rocq/NegativeWitnesses.v) | Closed refutation and fix proofs for all 38 defects (#378-#415) | 76 | 0 | 1,468 |
+| [NegativeWitnesses.v](./rocq/NegativeWitnesses.v) | Closed refutation and fix proofs for all 38 defects (#378-#415) | 76 | 0 | 1,487 |
 | [KsaApi.v](./rocq/KsaApi.v) | Unified 201-operation extracted API (114 verified + 87 `_upstream`) | 24 | 0 | 963 |
 | [KsaCompCertBridge.v](./rocq/KsaCompCertBridge.v) | CompCert 3.18 (`Integers`, `Floats`, `Memory`, `Ctypes`, `Cop`, `Clight`) & Flocq 4.2.2 | 29 | 7 | 1,125 |
-| [Extract.v](./rocq/Extract.v) | 405 `Print Assumptions` directives + OCaml extraction | 0 | 0 | 796 |
-| **Total** | **232 upstream files across 3 pillars (43,469 LoC)** | **405** | **102** | **14,417** |
+| [Extract.v](./rocq/Extract.v) | 406 `Print Assumptions` directives + OCaml extraction | 0 | 0 | 797 |
+| **Total** | **232 upstream files across 3 pillars (43,469 LoC)** | **406** | **104** | **14,513** |
 
 ## Confirmed Live Defects
 

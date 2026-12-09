@@ -1596,7 +1596,8 @@ val fmod_behaviors_verified : fp_class -> fp_class -> fmod_behavior list
 val sqrt_exact_eq_upstream :
   Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> bool
 
-val sqrt_rounded_post_verified : bool -> bool -> bool
+val sqrt_rounded_post_verified :
+  Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> bool
 
 val atan2_assigns_upstream : zone
 
@@ -2183,7 +2184,8 @@ val api_math_fmod_behaviors : fp_class -> fp_class -> fmod_behavior list
 val api_math_fmod_behaviors_upstream :
   fp_class -> fp_class -> fmod_behavior list
 
-val api_math_sqrt_rounded_post : bool -> bool -> bool
+val api_math_sqrt_rounded_post :
+  Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> bool
 
 val api_math_sqrt_exact_eq_upstream :
   Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> bool

@@ -7,9 +7,9 @@ From KernelStdlibAuxVerified Require
   KsaLibcCore KsaLibcMath KsaLibcPosix NegativeWitnesses KsaApi KsaCompCertBridge.
 
 (** ========================================================================= *)
-(** Axiom audit: every top-level Theorem of KernelStdlibAux_core (405 theorems).
+(** Axiom audit: every top-level Theorem of KernelStdlibAux_core (406 theorems).
     KsaBase (13), KsaVariadic (66), KsaAnalysisCore (12), KsaAnalysis (17),
-    KsaPrintingCore (10), KsaPrinting (18), KsaLibcCore (20), KsaLibcMath (51),
+    KsaPrintingCore (10), KsaPrinting (18), KsaLibcCore (20), KsaLibcMath (52),
     KsaLibcPosix (69), NegativeWitnesses (76), KsaApi (24), KsaCompCertBridge (29). *)
 (** ========================================================================= *)
 
@@ -209,6 +209,7 @@ Print Assumptions KsaLibcMath.refute_atan2_assigns_upstream.
 Print Assumptions KsaLibcMath.atan2_assigns_verified_sound.
 Print Assumptions KsaLibcMath.refute_expf_no_error_guard_upstream.
 Print Assumptions KsaLibcMath.expf_no_error_guard_verified_subset.
+Print Assumptions KsaLibcMath.refute_expf_lo_up_underflows_flt_min.
 Print Assumptions KsaLibcMath.refute_powf_finite_guard_upstream.
 Print Assumptions KsaLibcMath.powf_finite_guard_verified_sound.
 Print Assumptions KsaLibcMath.refute_powf_ten_40_exceeds_binary32.

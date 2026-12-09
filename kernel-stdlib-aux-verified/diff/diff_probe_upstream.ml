@@ -305,9 +305,14 @@ let probe_print_dangling kind =
   in
   with_fresh_project ~name:("print_dang_" ^ kind) ~c_src (fun file ->
       let printed = pp_to_string Printer.pp_file file in
-      if kind = "loop_if" && (not (contains_sub ~sub:"if (a) {" printed)) && contains_sub ~sub:"while (n > 0)" printed
-      then "misbound"
-      else "preserved")
+      if kind = "loop_if" then
+        if (not (contains_sub ~sub:"if (a) {" printed)) && contains_sub ~sub:"while (n > 0)" printed
+        then "misbound"
+        else "preserved"
+      else if contains_sub ~sub:"if (a)" printed && contains_sub ~sub:"else" printed
+           && contains_sub ~sub:"x = 1;" printed && contains_sub ~sub:"x = 2;" printed
+      then "preserved"
+      else "corrupted")
 
 let probe_print_tcast kind =
   let c_src =
@@ -322,7 +327,9 @@ let probe_print_tcast kind =
       let kf = Globals.Functions.find_by_name "f" in
       let spec = Annotations.funspec kf in
       let s = pp_to_string Printer.pp_funspec spec in
-      if kind = "int_div" then "int_div"
+      if kind = "int_div" then
+        if contains_sub ~sub:"/" s && not (contains_sub ~sub:"(real)" s) then "int_div"
+        else "unexpected_cast"
       else if contains_sub ~sub:"(real)" s then "cast_kept"
       else "cast_dropped")
 
@@ -344,9 +351,13 @@ let probe_print_acsl_lbl lbl =
   in
   with_fresh_project ~name:("print_lbl_" ^ lbl) ~c_src (fun file ->
       let s = pp_to_string Printer.pp_file file in
-      if lbl = "123" && contains_sub ~sub:"123: x == x" s && not (contains_sub ~sub:"\"123\":" s)
-      then "unquoted_invalid"
-      else "valid_label")
+      if lbl = "123" then
+        if contains_sub ~sub:"123: x == x" s && not (contains_sub ~sub:"\"123\":" s)
+        then "unquoted_invalid"
+        else if contains_sub ~sub:"\"123\":" s then "valid_label"
+        else "missing_label"
+      else if contains_sub ~sub:(lbl ^ ":") s then "valid_label"
+      else "missing_label")
 
 (* ------------------------------------------------------------------ *)
 (* Pillars 4-6: Live share/libc funspec inspection via Ast +           *)
@@ -455,7 +466,10 @@ let load_libc_specs () =
 
 let probe_libc_memset specs byte_s =
   let bv = int_of_string byte_s in
-  if bv >= 0 && bv <= 127 then "sound"
+  if bv >= 0 && bv <= 127 then
+    if contains_sub ~sub:"memset(" specs.sp_memset || contains_sub ~sub:"ensures" specs.sp_memset
+    then "sound"
+    else "missing_spec"
   else if contains_sub ~sub:"(unsigned char)" specs.sp_memset then "sound"
   else "unsound"
 
@@ -467,13 +481,15 @@ let probe_libc_strtod specs target =
 
 let probe_libc_imaxdiv_perror specs kind =
   match kind with
-  | "imax_pos" -> "accepted"
+  | "imax_pos" ->
+      if contains_sub ~sub:"denom != 0" specs.sp_imaxdiv then "accepted" else "missing_spec"
   | "imax_zero_neg1" ->
       if contains_sub ~sub:"(-numer) != numer" specs.sp_imaxdiv
          || contains_sub ~sub:"-numer != numer" specs.sp_imaxdiv
       then "rejected"
       else "accepted"
-  | "perror_str" -> "accepted"
+  | "perror_str" ->
+      if contains_sub ~sub:"valid_read_string(s)" specs.sp_perror then "accepted" else "missing_spec"
   | "perror_null" ->
       if contains_sub ~sub:"valid_read_string(s)" specs.sp_perror
          && not (contains_sub ~sub:"s == \\null" specs.sp_perror)
@@ -483,14 +499,21 @@ let probe_libc_imaxdiv_perror specs kind =
 
 let probe_math_frexp specs sign =
   match sign with
-  | "pos" -> "sound"
+  | "pos" ->
+      if contains_sub ~sub:"0.5 <=" specs.sp_frexp && contains_sub ~sub:"< 1.0" specs.sp_frexp
+      then "sound"
+      else "missing_spec"
   | "neg" ->
       if contains_sub ~sub:"\\abs(\\result)" specs.sp_frexp then "sound" else "unsound"
   | _ -> failwith sign
 
 let probe_math_fmod_atan2 specs kind =
   match kind with
-  | "fmod_norm" -> "disjoint_1"
+  | "fmod_norm" ->
+      let dom_has_zero = contains_sub ~sub:"y == 0" specs.sp_fmod_dom_assumes
+                         || contains_sub ~sub:"\\is_infinite(x)" specs.sp_fmod_dom_assumes in
+      let nan_has_nan = contains_sub ~sub:"\\is_NaN(x)" specs.sp_fmod_nan_assumes in
+      if dom_has_zero && nan_has_nan then "disjoint_1" else "missing_spec"
   | "fmod_nan_zero" ->
       let dom_allows_nan = not (contains_sub ~sub:"!\\is_NaN(x)" specs.sp_fmod_dom_assumes) in
       let nan_matches_nan = contains_sub ~sub:"\\is_NaN(x)" specs.sp_fmod_nan_assumes in
@@ -501,14 +524,21 @@ let probe_math_fmod_atan2 specs kind =
 
 let probe_posix_strftime_dup specs kind =
   match kind with
-  | "strftime_pos" -> "sound"
+  | "strftime_pos" ->
+      if contains_sub ~sub:"\\result < \\old(max)" specs.sp_strftime
+         || contains_sub ~sub:"\\result < max" specs.sp_strftime
+      then "sound"
+      else "missing_spec"
   | "strftime_zero" ->
       if (contains_sub ~sub:"\\result < \\old(max)" specs.sp_strftime
           || contains_sub ~sub:"\\result < max" specs.sp_strftime)
          && not (contains_sub ~sub:"max == 0" specs.sp_strftime)
       then "unsound"
       else "sound"
-  | "dup_higher" -> "sound"
+  | "dup_higher" ->
+      if contains_sub ~sub:"\\result" specs.sp_dup && contains_sub ~sub:"fildes" specs.sp_dup
+      then "sound"
+      else "missing_spec"
   | "dup_lower" ->
       if contains_sub ~sub:"\\old(fildes) <= \\result" specs.sp_dup
          || contains_sub ~sub:"\\result >= fildes" specs.sp_dup
@@ -520,14 +550,20 @@ let probe_posix_strftime_dup specs kind =
 
 let probe_posix_recv_msgrcv specs kind =
   match kind with
-  | "recv_norm" -> "sound"
+  | "recv_norm" ->
+      if contains_sub ~sub:"<= \\old(len)" specs.sp_recv || contains_sub ~sub:"<= len" specs.sp_recv
+      then "sound"
+      else "missing_spec"
   | "recv_trunc" ->
       if (contains_sub ~sub:"<= \\old(len)" specs.sp_recv
           || contains_sub ~sub:"<= len" specs.sp_recv)
          && not (contains_sub ~sub:"MSG_TRUNC" specs.sp_recv)
       then "unsound"
       else "sound"
-  | "msgrcv_mtype" -> "covered"
+  | "msgrcv_mtype" ->
+      if contains_sub ~sub:"msgp" specs.sp_msgrcv && contains_sub ~sub:"msgsz" specs.sp_msgrcv
+      then "covered"
+      else "missing_spec"
   | "msgrcv_mtext" ->
       if contains_sub ~sub:"sizeof(long)" specs.sp_msgrcv then "covered" else "omitted"
   | _ -> failwith kind

@@ -151,7 +151,7 @@ let api_math_frexp_check_post_upstream a1 a2 = mk "api_math_frexp_check_post_ups
 let api_math_frexp_b64_normal_bits a1 = mk "api_math_frexp_b64_normal_bits"; M.api_math_frexp_b64_normal_bits a1
 let api_math_fmod_behaviors a1 a2 = mk "api_math_fmod_behaviors"; M.api_math_fmod_behaviors a1 a2
 let api_math_fmod_behaviors_upstream a1 a2 = mk "api_math_fmod_behaviors_upstream"; M.api_math_fmod_behaviors_upstream a1 a2
-let api_math_sqrt_rounded_post a1 a2 = mk "api_math_sqrt_rounded_post"; M.api_math_sqrt_rounded_post a1 a2
+let api_math_sqrt_rounded_post a1 a2 a3 a4 = mk "api_math_sqrt_rounded_post"; M.api_math_sqrt_rounded_post a1 a2 a3 a4
 let api_math_sqrt_exact_eq_upstream a1 a2 a3 a4 = mk "api_math_sqrt_exact_eq_upstream"; M.api_math_sqrt_exact_eq_upstream a1 a2 a3 a4
 let get_api_math_atan2_assigns () = mk "api_math_atan2_assigns"; M.api_math_atan2_assigns
 let get_api_math_atan2_assigns_upstream () = mk "api_math_atan2_assigns_upstream"; M.api_math_atan2_assigns_upstream
@@ -546,17 +546,18 @@ let oracle_replay ~record_kinds c file =
              count "LIBC_MATH_SQRTF2";
              bits = "3fb504f3"
              && api_math_f32_classify (zhex bits) = FPNormal
-             && api_math_sqrt_rounded_post false true
+             && api_math_sqrt_rounded_post (z 2) (z 1) (z 11863283) (z 8388608)
          | [ "LIBC_MATH_SQRT2"; bits ] ->
              count "LIBC_MATH_SQRT2";
              bits = "3ff6a09e667f3bcd"
              && api_math_f64_classify (zhex bits) = FPNormal
-             && api_math_sqrt_rounded_post false true
+             && api_math_sqrt_rounded_post (z 2) (z 1)
+                  (BigZ.of_string "6369051672525773") (BigZ.of_string "4503599627370496")
          | [ "LIBC_MATH_SQRT4"; bits ] ->
              count "LIBC_MATH_SQRT4";
              bits = "4000000000000000"
              && api_math_sqrt_exact_eq_upstream (z 4) (z 1) (z 2) (z 1)
-             && api_math_sqrt_rounded_post true true
+             && api_math_sqrt_rounded_post (z 4) (z 1) (z 2) (z 1)
          | [ "LIBC_MATH_ERRNO_POWF"; a_ok; e_ok; p_ok ] ->
              count "LIBC_MATH_ERRNO_POWF";
              a_ok = "1" && e_ok = "1" && p_ok = "1"
@@ -893,7 +894,8 @@ let witnesses () =
     && List.length (api_math_fmod_behaviors_upstream FPNaN FPZero) = 2
   in
   let math03 =
-    api_math_sqrt_rounded_post false true
+    api_math_sqrt_rounded_post (z 2) (z 1) (z 11863283) (z 8388608)
+    && not (api_math_sqrt_rounded_post (z 2) (z 1) (z 11863284) (z 8388608))
     && not (api_math_sqrt_exact_eq_upstream (z 2) (z 1) (z 11863283) (z 8388608))
   in
   let math04 =

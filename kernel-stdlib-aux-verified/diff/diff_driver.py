@@ -62,6 +62,12 @@ PARTD_FAMILIES: tuple[tuple[str, str], ...] = (
     ("posix_recv_msgrcv", "KSA_POSIX_02"),
 )
 
+# Case-level defect overrides for combined Part D families covering two defects.
+PARTD_CASE_DEFECT: dict[tuple[str, str], str] = {
+    ("math_fmod_atan2", "MATH_FMOD_ATAN2 bug_atan2 atan2_errno"): "KSA_MATH_04",
+    ("posix_strftime_dup", "POSIX_STRFTIME_DUP bug_dup dup_lower"): "KSA_POSIX_03",
+    ("posix_recv_msgrcv", "POSIX_RECV_MSGRCV bug_msg msgrcv_mtext"): "KSA_POSIX_05",
+}
 PARTD_CASE_LINES: tuple[str, ...] = (
     # Pillar 1: Variadic
     "VAR_SCANF_DIR ctl_d d",
@@ -387,6 +393,8 @@ def part_d(pd: dict[str, Any], md: dict[str, Any]) -> dict[str, Any]:
     reproduced: dict[str, int] = {}
     for _, defect_id in PARTD_FAMILIES:
         reproduced.setdefault(defect_id, 0)
+    for defect_id in PARTD_CASE_DEFECT.values():
+        reproduced.setdefault(defect_id, 0)
 
     total_cases = 0
     total_live_eq_up = 0
@@ -417,7 +425,10 @@ def part_d(pd: dict[str, Any], md: dict[str, Any]) -> dict[str, Any]:
             fails.append(f"{fam}: verified differs from live outside defect set on {mism[:3]}")
 
         n_def = sum(defect_flags)
-        reproduced[defect_id] += n_def
+        for k, df in zip(keys_l, defect_flags, strict=True):
+            if df:
+                did = PARTD_CASE_DEFECT.get((fam, k), defect_id)
+                reproduced[did] = reproduced.get(did, 0) + 1
         total_cases += len(keys_l)
         total_live_eq_up += len(keys_l) - len(up_mis)
         total_defects += n_def

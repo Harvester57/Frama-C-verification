@@ -227,7 +227,7 @@ static void emit_analysis(void) {
 
   struct ana_bf_vol bv;
   memset(&bv, 0, sizeof bv);
-  unsigned char *bp = (unsigned char *)&bv;
+  volatile unsigned char *bp = (volatile unsigned char *)&bv;
   *bp = 0;
   unsigned char br = *bp;
   printf("ANA_BITFIELD_VOL %u %u %u\n", (unsigned)br,

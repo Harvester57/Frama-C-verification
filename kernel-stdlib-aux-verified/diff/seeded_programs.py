@@ -403,7 +403,7 @@ def make_printing_case(rng: random.Random, slot: int) -> dict[str, Any]:
             "pattern": "print_dangling_else_loop",
             "assertion": acsl,
             "expected_truth": want_true,
-            "tracked_defect": "KSA_PRINT_01" if want_true else None,
+            "tracked_defect": "KSA_PRINT_01" if not want_true else None,
             "frama_c_mode": "print",
             "compile_flags": ["-std=c99", "-Wall", "-Wextra", "-Werror"],
             "corpus_rhs": f"PRINT_DANGLING {k} {rhs}",

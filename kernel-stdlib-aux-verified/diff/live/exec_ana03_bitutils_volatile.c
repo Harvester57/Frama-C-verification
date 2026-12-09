@@ -10,7 +10,7 @@ struct S {
 static struct S s;
 
 int main(void) {
-  unsigned char *p = (unsigned char *)&s;
+  volatile unsigned char *p = (volatile unsigned char *)&s;
   *p = 0;
   unsigned char r = *p;
   if (r == 0 && offsetof(struct S, extra) == 4 && sizeof(struct S) == 8) {

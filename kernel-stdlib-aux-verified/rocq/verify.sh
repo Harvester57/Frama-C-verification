@@ -668,6 +668,10 @@ let () =
     (api_math_finite_double dbl_max_bits);
   check "LibcMath upstream __finite(DBL_MAX) = false"
     (not (api_math_finite_double_upstream dbl_max_bits));
+  check "LibcMath verified sqrtf(2) half-ulp bracket ok"
+    (api_math_sqrt_rounded_post (z 2) (z 1) (z 11863283) (z 8388608));
+  check "LibcMath verified sqrtf(2)+1ulp rejected"
+    (not (api_math_sqrt_rounded_post (z 2) (z 1) (z 11863284) (z 8388608)));
   check "LibcFenv verified fetestexcept(hw=7, 0) = 0"
     (BigZ.equal (api_fenv_fetestexcept (z 7) (z 0)) (z 0));
   check "LibcFenv upstream fetestexcept(hw=7, 0) <> 0"

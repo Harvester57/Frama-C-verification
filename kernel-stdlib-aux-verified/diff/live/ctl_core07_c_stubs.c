@@ -5,5 +5,5 @@ int main(void) {
   int c = strcmp("a", "b");
   int b = isblank(' ');
   /*@ assert ctl_strcmp_order: c < 0 && b != 0; */
-  return 0;
+  return (c < 0 && b != 0) ? 0 : 1;
 }

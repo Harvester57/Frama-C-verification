@@ -1009,30 +1009,39 @@ Qed.
 
 (* KSA-MATH-03 (#380): sqrt/sqrtf exact real equality vs rounded IEEE-754 *)
 
-Definition math_03_sqrt_post_spec (p : Z -> Z -> Z -> Z -> bool -> bool) : Prop :=
-  forall x_num x_den r_num r_den rounded_ok,
-    0 < x_den -> 0 < r_den ->
-    rounded_ok = true ->
-    p x_num x_den r_num r_den rounded_ok = true.
+Definition math_03_sqrt_post_spec (p : Z -> Z -> Z -> Z -> bool) : Prop :=
+  (forall x_num x_den r_num r_den,
+    0 <= x_num -> 0 < x_den -> 0 < r_num -> 0 < r_den ->
+    (2 * r_num - 1) * (2 * r_num - 1) * x_den <= 4 * x_num * r_den * r_den ->
+    4 * x_num * r_den * r_den <= (2 * r_num + 1) * (2 * r_num + 1) * x_den ->
+    p x_num x_den r_num r_den = true) /\
+  (forall x_num x_den r_num r_den,
+    p x_num x_den r_num r_den = true ->
+    0 <= x_num /\ 0 < x_den /\ 0 <= r_num /\ 0 < r_den /\
+    (r_num = 0 -> x_num = 0) /\
+    (0 < r_num ->
+      (2 * r_num - 1) * (2 * r_num - 1) * x_den <= 4 * x_num * r_den * r_den /\
+      4 * x_num * r_den * r_den <= (2 * r_num + 1) * (2 * r_num + 1) * x_den)).
 
 Theorem refute_buggy_ksa_math_03_sqrt_exact_eq :
-  ~ math_03_sqrt_post_spec
-      (fun xn xd rn rd _ => KsaLibcMath.sqrt_exact_eq_upstream xn xd rn rd).
+  ~ math_03_sqrt_post_spec KsaLibcMath.sqrt_exact_eq_upstream.
 Proof.
-  intro H.
+  intros [Hcomp _].
   pose proof KsaLibcMath.refute_sqrtf_two_exact_upstream_rational as [Hbad _].
-  specialize (H 2 1 11863283 8388608 true ltac:(lia) ltac:(lia) eq_refl).
+  specialize (Hcomp 2 1 11863283 8388608 ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia)
+                ltac:(lia) ltac:(lia)).
   congruence.
 Qed.
 
 Theorem fixed_ksa_math_03_sqrt_exact_eq_satisfies_spec :
-  math_03_sqrt_post_spec
-    (fun xn xd rn rd rok =>
-       KsaLibcMath.sqrt_rounded_post_verified
-         (KsaLibcMath.sqrt_exact_eq_upstream xn xd rn rd) rok).
+  math_03_sqrt_post_spec KsaLibcMath.sqrt_rounded_post_verified.
 Proof.
-  intros xn xd rn rd rok _ _ Hrok.
-  unfold KsaLibcMath.sqrt_rounded_post_verified. exact Hrok.
+  split.
+  - intros xn xd rn rd Hx Hxd Hrn Hrd Hlo Hhi.
+    apply KsaLibcMath.sqrt_rounded_post_verified_iff.
+    repeat split; try lia.
+  - intros xn xd rn rd H.
+    apply KsaLibcMath.sqrt_rounded_post_verified_iff in H. exact H.
 Qed.
 
 (* KSA-MATH-04 (#381): atan2 errno, expf ERANGE, powf binary32 overflow *)
@@ -1043,7 +1052,12 @@ Definition math_04_atan2_expf_powf_spec
   (powf_guard : Z -> bool) : Prop :=
   (forall s e, frame_sound atan2_asg s (KsaLibcMath.mem_write_errno s e)) /\
   (forall x_bits, expf_guard x_bits = true ->
-                  KsaLibcMath.expf_no_error_guard_verified x_bits = true) /\
+    KsaLibcMath.fp_is_finite_cls (KsaLibcMath.f32_classify x_bits) = true /\
+    KsaLibcMath.f32_ordered_key KsaLibcMath.F32_EXPF_LO_VER <=
+      KsaLibcMath.f32_ordered_key x_bits /\
+    KsaLibcMath.f32_ordered_key x_bits <=
+      KsaLibcMath.f32_ordered_key KsaLibcMath.F32_EXPF_HI) /\
+  (expf_guard KsaLibcMath.F32_EXPF_LO_UP = false) /\
   (forall mag_exp, powf_guard mag_exp = true -> mag_exp < 128).
 
 Theorem refute_buggy_ksa_math_04_atan2_expf_powf :
@@ -1052,9 +1066,9 @@ Theorem refute_buggy_ksa_math_04_atan2_expf_powf :
       KsaLibcMath.expf_no_error_guard_upstream
       KsaLibcMath.powf_finite_guard_upstream.
 Proof.
-  intros [_ [_ Hpow]].
-  pose proof KsaLibcMath.refute_powf_finite_guard_upstream as [Hup _].
-  specialize (Hpow 132 Hup). lia.
+  intros [_ [_ [Hexp _]]].
+  pose proof KsaLibcMath.refute_expf_no_error_guard_upstream as [Hup _].
+  congruence.
 Qed.
 
 Theorem fixed_ksa_math_04_atan2_expf_powf_satisfies_spec :
@@ -1063,10 +1077,15 @@ Theorem fixed_ksa_math_04_atan2_expf_powf_satisfies_spec :
     KsaLibcMath.expf_no_error_guard_verified
     KsaLibcMath.powf_finite_guard_verified.
 Proof.
-  split; [| split].
+  split; [| split; [| split]].
   - exact KsaLibcMath.atan2_assigns_verified_sound.
-  - intros x_bits H. exact H.
-  - intros mag_exp H. exact (proj1 (KsaLibcMath.powf_finite_guard_verified_sound mag_exp H)).
+  - intros x_bits H.
+    unfold KsaLibcMath.expf_no_error_guard_verified in H.
+    rewrite !andb_true_iff, !Z.leb_le in H.
+    destruct H as [[Hfin Hlo] Hhi]. repeat split; assumption.
+  - exact (proj2 KsaLibcMath.refute_expf_no_error_guard_upstream).
+  - intros mag_exp H.
+    exact (proj1 (KsaLibcMath.powf_finite_guard_verified_sound mag_exp H)).
 Qed.
 
 (* KSA-MATH-05 (#382): __finite(double) mask, FLT64_MANT_DIG, FLT_* macro type *)

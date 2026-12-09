@@ -406,12 +406,12 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
 
     total_thms = sum(len(_theorems(v)) for v in V_FILES if v != "Extract.v")
     total_lems = sum(len(_lemmas(v)) for v in V_FILES if v != "Extract.v")
-    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 405
-    assert total_lems == rep["lemma_count"] == 102
-    assert rep["total_proved_statements"] == 507
+    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 406
+    assert total_lems == rep["lemma_count"] == 104
+    assert rep["total_proved_statements"] == 510
     assert rep["unexpected_axioms"] == []
     assert rep["closed_under_global_context_count"] == 380
-    assert rep["stdlib_reals_only_count"] == 23
+    assert rep["stdlib_reals_only_count"] == 24
     assert rep["stdlib_reals_and_compcert_count"] == 2
     for t in rep["stdlib_reals_only_theorems"]:
         assert t.startswith(("KsaLibcMath.", "KsaCompCertBridge.")), t

@@ -10260,10 +10260,56 @@ let sqrt_exact_eq_upstream x_num x_den r_num r_den =
   Zarith_shim.z_eqb (Zarith_shim.z_mul (Zarith_shim.z_mul r_num r_num) x_den)
     (Zarith_shim.z_mul (Zarith_shim.z_mul x_num r_den) r_den)
 
-(** val sqrt_rounded_post_verified : bool -> bool -> bool **)
+(** val sqrt_rounded_post_verified :
+    Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> bool **)
 
-let sqrt_rounded_post_verified _ rounded_match =
-  rounded_match
+let sqrt_rounded_post_verified x_num x_den r_num r_den =
+  (&&)
+    ((&&)
+      ((&&)
+        ((&&) (Zarith_shim.z_leb Zarith_shim.z_zero x_num)
+          (Zarith_shim.z_ltb Zarith_shim.z_zero x_den))
+        (Zarith_shim.z_leb Zarith_shim.z_zero r_num))
+      (Zarith_shim.z_ltb Zarith_shim.z_zero r_den))
+    (if Zarith_shim.z_eqb r_num Zarith_shim.z_zero
+     then Zarith_shim.z_eqb x_num Zarith_shim.z_zero
+     else (&&)
+            (Zarith_shim.z_leb
+              (Zarith_shim.z_mul
+                (Zarith_shim.z_mul
+                  (Zarith_shim.z_sub
+                    (Zarith_shim.z_mul (Zarith_shim.z_2p Zarith_shim.z_one)
+                      r_num)
+                    Zarith_shim.z_one)
+                  (Zarith_shim.z_sub
+                    (Zarith_shim.z_mul (Zarith_shim.z_2p Zarith_shim.z_one)
+                      r_num)
+                    Zarith_shim.z_one))
+                x_den)
+              (Zarith_shim.z_mul
+                (Zarith_shim.z_mul
+                  (Zarith_shim.z_mul (Zarith_shim.z_2p (Zarith_shim.z_2p
+                    Zarith_shim.z_one)) x_num)
+                  r_den)
+                r_den))
+            (Zarith_shim.z_leb
+              (Zarith_shim.z_mul
+                (Zarith_shim.z_mul
+                  (Zarith_shim.z_mul (Zarith_shim.z_2p (Zarith_shim.z_2p
+                    Zarith_shim.z_one)) x_num)
+                  r_den)
+                r_den)
+              (Zarith_shim.z_mul
+                (Zarith_shim.z_mul
+                  (Zarith_shim.z_add
+                    (Zarith_shim.z_mul (Zarith_shim.z_2p Zarith_shim.z_one)
+                      r_num)
+                    Zarith_shim.z_one)
+                  (Zarith_shim.z_add
+                    (Zarith_shim.z_mul (Zarith_shim.z_2p Zarith_shim.z_one)
+                      r_num)
+                    Zarith_shim.z_one))
+                x_den)))
 
 (** val atan2_assigns_upstream : zone **)
 
@@ -11970,7 +12016,8 @@ let api_math_fmod_behaviors =
 let api_math_fmod_behaviors_upstream =
   fmod_behaviors_upstream
 
-(** val api_math_sqrt_rounded_post : bool -> bool -> bool **)
+(** val api_math_sqrt_rounded_post :
+    Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> Zarith_shim.z -> bool **)
 
 let api_math_sqrt_rounded_post =
   sqrt_rounded_post_verified

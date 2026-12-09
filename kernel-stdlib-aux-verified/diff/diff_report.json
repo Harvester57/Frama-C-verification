@@ -6,8 +6,8 @@
   "network": "none",
   "seed": 42,
   "extracted_sha256": {
-    "kernel_stdlib_aux_core_rocq.ml": "b89386d6aa81cc7a548bda49244fd27b351271b3e18ede6328d986027a35f032",
-    "kernel_stdlib_aux_core_rocq.mli": "cc3fd90bef8d17009c27170bcbe5cd2b329c8d118b6798702d7dd33fb262521d"
+    "kernel_stdlib_aux_core_rocq.ml": "a2f96a4efc4efc45d2dfd537ec87b11cabbb50b6f4a7843b9bcd6d66b377fe5d",
+    "kernel_stdlib_aux_core_rocq.mli": "f048c4e9c46220932ebc46622f16d62e1564095ba6ded33939177b8beb9e6f5f"
   },
   "status": "passed",
   "parts_passed": 5,
@@ -530,9 +530,12 @@
         "KSA_LIBC_CORE_04": 1,
         "KSA_LIBC_CORE_08": 2,
         "KSA_MATH_01": 1,
-        "KSA_MATH_02": 2,
-        "KSA_POSIX_01": 2,
-        "KSA_POSIX_02": 2
+        "KSA_MATH_02": 1,
+        "KSA_POSIX_01": 1,
+        "KSA_POSIX_02": 1,
+        "KSA_MATH_04": 1,
+        "KSA_POSIX_03": 1,
+        "KSA_POSIX_05": 1
       },
       "failures": []
     },
@@ -872,6 +875,7 @@
       "github_issue": 412,
       "pillar": "variadic",
       "reproducers": [
+        ".: frama-c bug_var03_negprec_alarm.c -eva",
         ".: frama-c bug_var03_negprec_uninit.c -eva -then -report"
       ],
       "controls": [
@@ -1409,7 +1413,7 @@
       "controls_ok": true,
       "exec_ok": true,
       "model_witness_ok": true,
-      "reproduced_in_process": 2,
+      "reproduced_in_process": 1,
       "seeded_disagreements": null
     },
     {
@@ -1451,7 +1455,7 @@
       "controls_ok": true,
       "exec_ok": true,
       "model_witness_ok": true,
-      "reproduced_in_process": null,
+      "reproduced_in_process": 1,
       "seeded_disagreements": null
     },
     {
@@ -1535,7 +1539,7 @@
       "controls_ok": true,
       "exec_ok": true,
       "model_witness_ok": true,
-      "reproduced_in_process": 2,
+      "reproduced_in_process": 1,
       "seeded_disagreements": 2
     },
     {
@@ -1556,7 +1560,7 @@
       "controls_ok": true,
       "exec_ok": true,
       "model_witness_ok": true,
-      "reproduced_in_process": 2,
+      "reproduced_in_process": 1,
       "seeded_disagreements": 3
     },
     {
@@ -1577,7 +1581,7 @@
       "controls_ok": true,
       "exec_ok": true,
       "model_witness_ok": true,
-      "reproduced_in_process": null,
+      "reproduced_in_process": 1,
       "seeded_disagreements": null
     },
     {
@@ -1619,7 +1623,7 @@
       "controls_ok": true,
       "exec_ok": true,
       "model_witness_ok": true,
-      "reproduced_in_process": null,
+      "reproduced_in_process": 1,
       "seeded_disagreements": null
     }
   ],

@@ -577,8 +577,38 @@ Qed.
 Definition sqrt_exact_eq_upstream (x_num x_den r_num r_den : Z) : bool :=
   Z.eqb (r_num * r_num * x_den) (x_num * r_den * r_den).
 
-Definition sqrt_rounded_post_verified (exact_match rounded_match : bool) : bool :=
-  rounded_match.
+Definition sqrt_rounded_post_verified (x_num x_den r_num r_den : Z) : bool :=
+  Z.leb 0 x_num && Z.ltb 0 x_den && Z.leb 0 r_num && Z.ltb 0 r_den &&
+  (if Z.eqb r_num 0 then Z.eqb x_num 0
+   else
+     Z.leb ((2 * r_num - 1) * (2 * r_num - 1) * x_den) (4 * x_num * r_den * r_den) &&
+     Z.leb (4 * x_num * r_den * r_den) ((2 * r_num + 1) * (2 * r_num + 1) * x_den)).
+
+Lemma sqrt_rounded_post_verified_iff : forall x_num x_den r_num r_den,
+  sqrt_rounded_post_verified x_num x_den r_num r_den = true <->
+  (0 <= x_num /\ 0 < x_den /\ 0 <= r_num /\ 0 < r_den /\
+   (r_num = 0 -> x_num = 0) /\
+   (0 < r_num ->
+     (2 * r_num - 1) * (2 * r_num - 1) * x_den <= 4 * x_num * r_den * r_den /\
+     4 * x_num * r_den * r_den <= (2 * r_num + 1) * (2 * r_num + 1) * x_den)).
+Proof.
+  intros x_num x_den r_num r_den.
+  unfold sqrt_rounded_post_verified.
+  rewrite !andb_true_iff, !Z.leb_le, !Z.ltb_lt.
+  destruct (Z.eqb r_num 0) eqn:Hr0.
+  - apply Z.eqb_eq in Hr0. subst r_num.
+    rewrite Z.eqb_eq. split.
+    + intros [[[[Hx Hxd] Hr] Hrd] Hx0]. repeat split; try lia; intro; assumption.
+    + intros [Hx [Hxd [Hr [Hrd [Hz _]]]]]. repeat split; try lia; auto.
+  - apply Z.eqb_neq in Hr0.
+    rewrite andb_true_iff, !Z.leb_le. split.
+    + intros [[[[Hx Hxd] Hr] Hrd] [Hlo Hhi]].
+      repeat split; try lia.
+    + intros [Hx [Hxd [Hr [Hrd [_ Hpos]]]]].
+      assert (Hgt : 0 < r_num) by lia.
+      destruct (Hpos Hgt) as [Hlo Hhi].
+      repeat split; assumption.
+Qed.
 
 (** Elementary number theory (Closed): no integer square equals 2 * 4^k. *)
 Lemma no_int_sq_eq_two_pow_odd : forall k m,
@@ -607,9 +637,10 @@ Qed.
 
 Theorem refute_sqrtf_two_exact_upstream_rational :
   sqrt_exact_eq_upstream 2 1 11863283 8388608 = false /\
-  sqrt_rounded_post_verified false true = true.
+  sqrt_rounded_post_verified 2 1 11863283 8388608 = true /\
+  sqrt_rounded_post_verified 2 1 11863284 8388608 = false.
 Proof.
-  vm_compute. split; reflexivity.
+  vm_compute. repeat split; reflexivity.
 Qed.
 
 (** Flocq 4.2.2 Prop-level IEEE-754 sqrt contract and irrationality refutation. *)
@@ -835,6 +866,51 @@ Proof.
   assert (Hord : f32_ordered_key F32_EXPF_LO_UP <= f32_ordered_key F32_EXPF_LO_VER).
   { vm_compute. discriminate. }
   repeat split; [exact Hfin | lia | exact Hhi].
+Qed.
+
+(** Mathematical IEEE-754 underflow refutation (Stdlib.Reals / Flocq):
+    exp(F32_EXPF_LO_UP) = exp(-0x1.9fe368p6f) < 2^-126 = FLT_MIN, proving that
+    upstream's no-error lower bound lies strictly inside the binary32 subnormal
+    ERANGE underflow region. *)
+Lemma exp_pow_nat : forall (x : R) (n : nat),
+  (exp x ^ n = exp (INR n * x))%R.
+Proof.
+  intros x n. induction n as [| n IH].
+  - simpl. rewrite Rmult_0_l, exp_0. reflexivity.
+  - rewrite S_INR, Rmult_plus_distr_r, Rmult_1_l, exp_plus, <- IH.
+    simpl. ring.
+Qed.
+
+Theorem refute_expf_lo_up_underflows_flt_min :
+  (exp (B2R 24 128 (b32_of_bits F32_EXPF_LO_UP)) < / (2 ^ 126))%R.
+Proof.
+  assert (Hbits : bits_of_b32 (B754_finite 24 128 true 13627828 (-17) eq_refl) = F32_EXPF_LO_UP)
+    by (vm_compute; reflexivity).
+  rewrite <- Hbits.
+  unfold b32_of_bits, bits_of_b32.
+  rewrite binary_float_of_bits_of_binary_float.
+  assert (Hb : (B2R 24 128 (B754_finite 24 128 true 13627828 (-17) eq_refl) < -103)%R).
+  { unfold B2R, Defs.F2R. simpl.
+    unfold bpow, Z.pow_pos. simpl. lra. }
+  assert (Hstep : (5 / 4 < exp (1 / 4))%R) by (pose proof (exp_ineq1 (1 / 4)%R ltac:(lra)); lra).
+  assert (Hpow_lt : forall n (a b : R), (0 < a -> a < b -> a ^ S n < b ^ S n)%R).
+  { induction n as [| n IH]; intros a b Ha Hab; simpl; [lra |].
+    eapply Rlt_trans; [apply Rmult_lt_compat_l; [exact Ha | exact (IH a b Ha Hab)] |].
+    apply Rmult_lt_compat_r; [apply Rmult_lt_0_compat; [lra | apply pow_lt; lra] | exact Hab]. }
+  assert (Hpow : ((5 / 4) ^ 412 < exp 103)%R).
+  { replace 103%R with (INR 412 * (1 / 4))%R by (rewrite INR_IZR_INZ; simpl; lra).
+    rewrite <- exp_pow_nat. exact (Hpow_lt 411%nat (5 / 4)%R (exp (1 / 4)) ltac:(lra) Hstep). }
+  assert (H2126 : (2 ^ 126 < (5 / 4) ^ 412)%R).
+  { unfold Rdiv. rewrite Rpow_mult_distr, pow_inv by lra.
+    apply (Rmult_lt_reg_r (4 ^ 412)%R); [apply pow_lt; lra |].
+    rewrite Rmult_assoc, Rinv_l, Rmult_1_r by (apply Rgt_not_eq, pow_lt; lra).
+    change 2%R with (IZR 2). change 4%R with (IZR 4). change 5%R with (IZR 5).
+    rewrite !pow_IZR, <- mult_IZR. apply IZR_lt, Z.ltb_lt. vm_compute. reflexivity. }
+  assert (Hlt : (exp (B2R 24 128 (B754_finite 24 128 true 13627828 (-17) eq_refl)) < exp (- 103%R))%R)
+    by (apply exp_increasing; lra).
+  rewrite exp_Ropp in Hlt. eapply Rlt_trans; [exact Hlt |].
+  apply Rinv_lt_contravar; [apply Rmult_lt_0_compat; [apply pow_lt; lra | apply exp_pos] |].
+  eapply Rlt_trans; [exact H2126 | exact Hpow].
 Qed.
 
 (** 5c. powf binary32 overflow guard vs binary64 DBL_MAX *)

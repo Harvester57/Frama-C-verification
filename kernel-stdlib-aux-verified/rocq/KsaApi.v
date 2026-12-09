@@ -487,8 +487,8 @@ Definition api_math_fmod_behaviors_upstream (cx cy : KsaLibcMath.fp_class)
   : list KsaLibcMath.fmod_behavior :=
   KsaLibcMath.fmod_behaviors_upstream cx cy.
 
-Definition api_math_sqrt_rounded_post (exact_match rounded_match : bool) : bool :=
-  KsaLibcMath.sqrt_rounded_post_verified exact_match rounded_match.
+Definition api_math_sqrt_rounded_post (x_num x_den r_num r_den : Z) : bool :=
+  KsaLibcMath.sqrt_rounded_post_verified x_num x_den r_num r_den.
 
 Definition api_math_sqrt_exact_eq_upstream (x_num x_den r_num r_den : Z) : bool :=
   KsaLibcMath.sqrt_exact_eq_upstream x_num x_den r_num r_den.

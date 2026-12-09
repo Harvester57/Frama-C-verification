@@ -13,19 +13,21 @@ Total target surface: 43,469 LoC across 232 upstream files.
 ## Track B Formal Stack & Module Layout
 
 - Unified Track B stack: `rocq-core.9.2.0`, `coq-core.9.2.0`, `rocq-stdlib.9.2.0`, `coq-flocq.4.2.2`, `coq-compcert.3.18`, OCaml `5.5.2`, `zarith.1.14`.
-- Byte-identical `Dockerfile.rocq` pre-`LABEL` layers with `parser-verified/docker/Dockerfile.rocq` and byte-identical shims (`zarith_shim.ml`, `float_shim.ml`, `float_shim_stubs.c`) with `fval-verified/rocq/`.
-- Modular Rocq files (every file `<= 1,500` LoC, zero `Admitted`, zero custom axioms, 100% `Print Assumptions` coverage):
+- Byte-identical [Dockerfile.rocq](../kernel-stdlib-aux-verified/docker/Dockerfile.rocq) pre-`LABEL` layers with [parser-verified/docker/Dockerfile.rocq](../parser-verified/docker/Dockerfile.rocq) and byte-identical [zarith_shim.ml](../kernel-stdlib-aux-verified/rocq/zarith_shim.ml) with [fval-verified/rocq/zarith_shim.ml](../fval-verified/rocq/zarith_shim.ml) (no float shims required because all 201 extracted `api_*` operations operate strictly on total algebraic data types, integer bit patterns, and `Zarith_shim.z`).
+- Modular Rocq files (13 `.v` files, every file `<= 1,500` LoC, zero `Admitted`, zero custom axioms, 100% `Print Assumptions` coverage):
   - [KsaBase.v](../kernel-stdlib-aux-verified/rocq/KsaBase.v): Shared error/result types, byte-range zones, frame soundness, C99 type descriptors, ACSL contract soundness framework, and CFG primitives.
   - [KsaVariadic.v](../kernel-stdlib-aux-verified/rocq/KsaVariadic.v): Variadic format parsing, scanf/printf contract synthesis, `va_start` formal resolution, signedness/length modifiers, and function-pointer compatibility.
-  - [KsaAnalysis.v](../kernel-stdlib-aux-verified/rocq/KsaAnalysis.v): `undefined_sequence` aliasing (`vaddrof`/`faddrof`), `destructors` VLA switch-label preservation, `bit_utils` bitfield volatility & struct padding, `service_graph` fixpoint edge invariant, `exn_flow` catch/rethrow scoping, `logic_deps` read-zone completeness, and `dataflow2`/`dominators`/`filecheck` soundness.
-  - [KsaPrinting.v](../kernel-stdlib-aux-verified/rocq/KsaPrinting.v): C and ACSL printer round-trip preservation: dangling-else over loops, `TCast` coercion & precedence, `If`-goto-next contract preservation, inline `Asm` C-escape printing, ghost comment safety, and ACSL term/label/attribute parenthesization.
+  - [KsaAnalysisCore.v](../kernel-stdlib-aux-verified/rocq/KsaAnalysisCore.v): `destructors` VLA switch-label preservation, `undefined_sequence` aliasing (`vaddrof`/`faddrof`), and `bit_utils` bitfield volatility & struct padding.
+  - [KsaAnalysis.v](../kernel-stdlib-aux-verified/rocq/KsaAnalysis.v): `service_graph` fixpoint edge invariant, `exn_flow` catch/rethrow scoping, `logic_deps` read-zone completeness, and `dataflow2`/`dominators`/`filecheck` soundness.
+  - [KsaPrintingCore.v](../kernel-stdlib-aux-verified/rocq/KsaPrintingCore.v): C and ACSL printer round-trip preservation for dangling-else over loops, `TCast` coercion & precedence, and `If`-goto-next contract preservation.
+  - [KsaPrinting.v](../kernel-stdlib-aux-verified/rocq/KsaPrinting.v): Inline `Asm` C-escape printing, ghost comment safety, ACSL term/label/attribute parenthesization, expression precedence round-trip, and literal/scope preservation.
   - [KsaLibcCore.v](../kernel-stdlib-aux-verified/rocq/KsaLibcCore.v): Core C99 `stdio.h`, `stdlib.h`, `string.h`, `wchar.h`, `inttypes.h`, `ctype.c`, `argz.h`, and `__fc_string_axiomatic.h` contract soundness.
   - [KsaLibcMath.v](../kernel-stdlib-aux-verified/rocq/KsaLibcMath.v): Flocq 4.2.2 IEEE-754 binary32/binary64 soundness for `math.h`, `float.h`, `fenv.h`, `stdatomic.h`, and `__fc_gcc_builtins.h`.
   - [KsaLibcPosix.v](../kernel-stdlib-aux-verified/rocq/KsaLibcPosix.v): POSIX `time.h`, `sys/socket.h`, `netdb.h`, `unistd.h`, `getopt.h`, `pthread.h`, `signal.h`, and `sys/{msg,stat,wait,sendfile,resource}.h` + `__fc_select.h` contract soundness.
   - [NegativeWitnesses.v](../kernel-stdlib-aux-verified/rocq/NegativeWitnesses.v): Closed `refute_buggy_*` and universally quantified `fixed_*_satisfies_spec` theorem pairs for all 38 confirmed live defects.
   - [KsaApi.v](../kernel-stdlib-aux-verified/rocq/KsaApi.v): Unified flat `api_*` verified + `_upstream` extraction surface.
   - [KsaCompCertBridge.v](../kernel-stdlib-aux-verified/rocq/KsaCompCertBridge.v): Direct upstream CompCert 3.18 + Flocq 4.2.2 semantic bridges spanning all three pillars.
-  - [Extract.v](../kernel-stdlib-aux-verified/rocq/Extract.v): 100% theorem `Print Assumptions` audit and OCaml extraction to `extracted/kernel_stdlib_aux_core_rocq.{ml,mli}`.
+  - [Extract.v](../kernel-stdlib-aux-verified/rocq/Extract.v): 100% theorem `Print Assumptions` audit and OCaml extraction to [kernel_stdlib_aux_core_rocq.ml](../kernel-stdlib-aux-verified/rocq/extracted/kernel_stdlib_aux_core_rocq.ml) and [kernel_stdlib_aux_core_rocq.mli](../kernel-stdlib-aux-verified/rocq/extracted/kernel_stdlib_aux_core_rocq.mli).
 
 ## Confirmed Live Defect Catalogue (38 Deduplicated GitHub Issues: #378-#415)
 
@@ -72,11 +74,11 @@ Total target surface: 43,469 LoC across 232 upstream files.
 
 ## Offline Verification & Differential Strategy
 
-- **6-Gate Rocq Pipeline (`rocq/verify.sh`)**: Source hygiene, clean offline Dune build, 100% theorem `Print Assumptions` 3-class audit, fresh extraction byte-parity and unsafe-construct audit, OCaml `KERNEL_STDLIB_AUX_CORE` signature & smoke check, and negative-witness catalogue vs `diff_report.json` report generation.
-- **5-Part Differential Pipeline (`diff/run_diff.sh`)**:
-  - Part A: UB-free C99 ground-truth oracle (`c99_ksa_oracle.c`) 4-way byte-identical (`gcc`/`clang` x `-O0`/`-O2` `-std=c99 -Wall -Wextra -Werror`) + GCC ASan/UBSan clean.
-  - Part B: All 38 live defects reproduced with paired controls and C99 execution witnesses in `diff/live/`.
-  - Part C: `>= 60` seeded C99+ACSL programs (`seed=42`) across all 6 families, comparing 4-way C99 ground truth + ASan/UBSan vs live Frama-C vs extracted verified/`_upstream` models.
-  - Part D: In-process OCaml probe loaded into live Frama-C kernel probing `Variadic`, `Undefined_sequence`, `Dataflow2`/`Dominators`/`Bit_utils`/`Logic_deps`/`Filecheck`, `Printer`/`Cil_printer`, and parsed `share/libc` funspecs.
-  - Part E: Native OCaml harness over extracted `Kernel_stdlib_aux_core_rocq`: Part A oracle replay, 100% defect model witnesses, `>= 5,000` seeded property checks (0 verified refutations), `>= 18` injected mutants (100% kill rate), and 100% `api_*` coverage.
+- **6-Gate Rocq Pipeline ([rocq/verify.sh](../kernel-stdlib-aux-verified/rocq/verify.sh))**: Source hygiene, clean offline Dune build, 100% theorem `Print Assumptions` 3-class audit, fresh extraction byte-parity and unsafe-construct audit, OCaml `KERNEL_STDLIB_AUX_CORE` signature & smoke check, and negative-witness catalogue vs [diff/diff_report.json](../kernel-stdlib-aux-verified/diff/diff_report.json) report generation ([rocq/rocq_report.json](../kernel-stdlib-aux-verified/rocq/rocq_report.json)).
+- **5-Part Differential Pipeline ([diff/run_diff.sh](../kernel-stdlib-aux-verified/diff/run_diff.sh))**:
+  - Part A: UB-free C99 ground-truth oracle ([c99_ksa_oracle.c](../kernel-stdlib-aux-verified/diff/c99_ksa_oracle.c)) 4-way byte-identical (`gcc`/`clang` x `-O0`/`-O2`, `-std=c99 -Wall -Wextra -Werror`) + GCC ASan/UBSan clean.
+  - Part B: All 38 live defects reproduced with paired controls and C99 execution witnesses in [diff/live/](../kernel-stdlib-aux-verified/diff/live/manifest.json).
+  - Part C: 60 seeded C99+ACSL programs (`seed=42`, [seeded_programs.py](../kernel-stdlib-aux-verified/diff/seeded_programs.py)) across all 6 families, comparing 4-way C99 ground truth + ASan/UBSan vs live Frama-C vs extracted verified/`_upstream` models.
+  - Part D: In-process OCaml probe ([diff_probe_upstream.ml](../kernel-stdlib-aux-verified/diff/diff_probe_upstream.ml)) loaded into live Frama-C kernel probing `Variadic`, `Undefined_sequence`, `Bit_utils`, `Exn_flow`, `Dominators`, `Filecheck`, `Logic_deps`, `Printer`, and parsed `share/libc` funspecs (54 cases across 18 families).
+  - Part E: Native OCaml harness ([diff_probe_extracted.ml](../kernel-stdlib-aux-verified/diff/diff_probe_extracted.ml)) over extracted `Kernel_stdlib_aux_core_rocq`: Part A oracle replay (49/49), 100% defect model witnesses (38/38), 17,400 seeded property checks (9,050 verified, 0 verified refutations), 24/24 injected mutants (100% kill rate), and 201/201 `api_*` coverage.
 - **Phase 4 Mandatory Red-Team Gate**: Two independent adversarial auditors (`redteam-formal` and `redteam-differential`) must both post explicit `PASS` with 0 unresolved HIGH or MEDIUM findings.

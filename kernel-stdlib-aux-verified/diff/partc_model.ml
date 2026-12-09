@@ -252,8 +252,7 @@ let eval_line fl toks =
       if want_s = "1" then ok_range else not ok_range
   | [ "MATH_SQRT_EXACT"; k_s; rhs_s ] ->
       let kv = zs k_s and rhs = zs rhs_s in
-      let exact = api_math_sqrt_exact_eq_upstream (BigZ.mul kv kv) BigZ.one rhs BigZ.one in
-      api_math_sqrt_rounded_post exact exact
+      api_math_sqrt_rounded_post (BigZ.mul kv kv) BigZ.one rhs BigZ.one
   | [ "POSIX_RECV_TRUNC"; pay_s; buf_s ] ->
       let pay = zs pay_s and bsz = zs buf_s in
       if fl.posix02 then

@@ -40,12 +40,12 @@ Frama-C 35.0~~dev (Bromine), commit `438c6df4c2`, in `framac-dropin-src:local`.
 ## 2. Axiom Audit
 
 [rocq/Extract.v](./rocq/Extract.v) executes `Print Assumptions` on every one of
-the 405 top-level `Theorem` declarations across the 12 proof modules, and gate
+the 406 top-level `Theorem` declarations across the 12 proof modules, and gate
 3 of [rocq/verify.sh](./rocq/verify.sh) parses and enforces a strict per-file
 assumption ceiling (`closed` for 10 core modules, `reals` for
 `KsaLibcMath.v`, and `reals_compcert` exclusively for `KsaCompCertBridge.v`):
 
-- **380 / 405 theorems** are strictly `Closed under the global context`:
+- **380 / 406 theorems** are strictly `Closed under the global context`:
   all theorems of [rocq/KsaBase.v](./rocq/KsaBase.v) (13),
   [rocq/KsaVariadic.v](./rocq/KsaVariadic.v) (66),
   [rocq/KsaAnalysisCore.v](./rocq/KsaAnalysisCore.v) (12),
@@ -55,16 +55,16 @@ assumption ceiling (`closed` for 10 core modules, `reals` for
   [rocq/KsaLibcCore.v](./rocq/KsaLibcCore.v) (20),
   [rocq/KsaLibcPosix.v](./rocq/KsaLibcPosix.v) (69),
   [rocq/NegativeWitnesses.v](./rocq/NegativeWitnesses.v) (76), and
-  [rocq/KsaApi.v](./rocq/KsaApi.v) (24), plus 41 of 51 theorems in
+  [rocq/KsaApi.v](./rocq/KsaApi.v) (24), plus 41 of 52 theorems in
   [rocq/KsaLibcMath.v](./rocq/KsaLibcMath.v) and 14 of 29 theorems in
   [rocq/KsaCompCertBridge.v](./rocq/KsaCompCertBridge.v).
-- **23 / 405 theorems** depend solely on the standard `Stdlib.Reals` allowlist
+- **24 / 406 theorems** depend solely on the standard `Stdlib.Reals` allowlist
   (`ClassicalDedekindReals.sig_not_dec`,
   `ClassicalDedekindReals.sig_forall_dec`,
   `FunctionalExtensionality.functional_extensionality_dep`,
   `Classical_Prop.classic`):
-  - 10 in [rocq/KsaLibcMath.v](./rocq/KsaLibcMath.v) (Flocq `B2R` / `Rsqrt`
-    IEEE-754 proofs):
+  - 11 in [rocq/KsaLibcMath.v](./rocq/KsaLibcMath.v) (Flocq `B2R` / `Rsqrt` /
+    `exp` IEEE-754 proofs):
     - `KsaLibcMath.refute_frexp_post_upstream_b64`
     - `KsaLibcMath.refute_frexp_post_upstream_b32`
     - `KsaLibcMath.frexp_normalized_mantissa_sound`
@@ -74,6 +74,7 @@ assumption ceiling (`closed` for 10 core modules, `reals` for
     - `KsaLibcMath.sqrt_post_verified_b32_sound`
     - `KsaLibcMath.sqrt_post_verified_b64_sound`
     - `KsaLibcMath.refute_sqrtf_two_concrete_b32`
+    - `KsaLibcMath.refute_expf_lo_up_underflows_flt_min`
     - `KsaLibcMath.refute_powf_ten_40_exceeds_binary32`
   - 13 in [rocq/KsaCompCertBridge.v](./rocq/KsaCompCertBridge.v) (CompCert
     `Float` / `Float32` / `Cop` / `Memory` / `Memdata` bridges):
@@ -90,13 +91,13 @@ assumption ceiling (`closed` for 10 core modules, `reals` for
     - `KsaCompCertBridge.bridge_sqrt_compcert_float_sqrt`
     - `KsaCompCertBridge.bridge_finite_double_compcert_to_bits`
     - `KsaCompCertBridge.bridge_be_cas_compcert_memdata`
-- **2 / 405 theorems** (both strictly in
+- **2 / 406 theorems** (both strictly in
   [rocq/KsaCompCertBridge.v](./rocq/KsaCompCertBridge.v)) additionally reference
   upstream CompCert `Events` parameters (`Events.external_functions_sem`,
   `Events.inline_assembly_sem`) inherited from `ClightBigstep.exec_stmt`:
   - `KsaCompCertBridge.bridge_undef_seq_clight_bigstep_assign_frame`
   - `KsaCompCertBridge.bridge_dangling_else_clight_bigstep`
-- **0 / 405 unexpected axioms** across the entire development, and **0** core
+- **0 / 406 unexpected axioms** across the entire development, and **0** core
   theorems outside `KsaCompCertBridge.v` depend on CompCert `Events` parameters.
 
 ## 3. Scope and Modeling Caveats
@@ -152,9 +153,9 @@ assumption ceiling (`closed` for 10 core modules, `reals` for
 
 - Gate 4 of [rocq/verify.sh](./rocq/verify.sh) re-extracts
   [rocq/extracted/kernel_stdlib_aux_core_rocq.ml](./rocq/extracted/kernel_stdlib_aux_core_rocq.ml)
-  (12,385 LoC) and
+  (12,432 LoC) and
   [rocq/extracted/kernel_stdlib_aux_core_rocq.mli](./rocq/extracted/kernel_stdlib_aux_core_rocq.mli)
-  (2,355 LoC) from scratch in a temporary build directory and checks
+  (2,357 LoC) from scratch in a temporary build directory and checks
   byte-for-byte equality with the committed files.
 - Gate 4 confirms zero occurrences of `Obj.magic`, `assert false`, physical
   equality (`==`), mutable references (`ref`, `:=`, `mutable`), `Rdefinitions`,
