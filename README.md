@@ -5,8 +5,8 @@ Machine-checked formal verification of core abstract domains, builtins, interpre
 | Metric | Value | Reference |
 | :--- | :--- | :--- |
 | **Verified stages** | `47` (`32` Eva + `4` WP + `2` E-ACSL + `2` CIL + `1` RTE + `4` Kernel + `2` Analysis/Slicing Plugins) | [Verified Domains](#verified-domains-47-stages) |
-| **Exported operations** | `3,069` (`2,638` verified + `431` `_upstream`/`_buggy` models) | Per-stage `rocq_report.json` |
-| **Machine-checked statements** | `13,148` (`7,032` Theorems + `6,116` Lemmas; `+ 13` Corollaries) | `0` `Admitted`, `0` custom axioms ([TCB](./docs/TCB_AND_BRIDGES.md)) |
+| **Exported operations** | `3,117` (`2,686` verified + `431` `_upstream`/`_buggy` models) | Per-stage `rocq_report.json` |
+| **Machine-checked statements** | `13,265` (`7,088` Theorems + `6,177` Lemmas; `+ 13` Corollaries) | `0` `Admitted`, `0` custom axioms ([TCB](./docs/TCB_AND_BRIDGES.md)) |
 | **Confirmed live defects** | `401` (`304` soundness, `64` crash/UB, `6` hangs, `23` precision/functional, `4` valid C99 rejected) | [Defect Catalog](./docs/DEFECT_CATALOG.md) |
 | **Live drop-in fixes** | `77` distinct live issues eliminated end-to-end on one unified v3 build (`34` Eva + `14` kernel-probe + `29` Non-Eva; `0` regressions) | [Unified v3 report](./dropin-integration/unified_patch/README.md) |
 | **Upstream regression suites** | `668 / 671` Eva kernel tests identical (`+3` soundness fixes); `1,040 / 1,071` across 11 Eva+RTE+WP suites on unified v3 (`0` regressions) | [Unified v3 report](./dropin-integration/reports/unified_dropin_report.json) |
@@ -15,7 +15,7 @@ Machine-checked formal verification of core abstract domains, builtins, interpre
 
 ## Drop-In Integration in Live Frama-C
 
-Beyond standalone verified cores, [`./dropin-integration/`](./dropin-integration/README.md) runs **21 extracted Rocq-verified OCaml cores** (`3,834` top-level theorems) inside live Frama-C `35.0~~dev` (`438c6df4c2`) across four strictly disjoint layers composed into one **Unified v3** binary ([`./dropin-integration/unified_patch/README.md`](./dropin-integration/unified_patch/README.md)):
+Beyond standalone verified cores, [`./dropin-integration/`](./dropin-integration/README.md) runs **21 extracted Rocq-verified OCaml cores** (`3,890` top-level theorems) inside live Frama-C `35.0~~dev` (`438c6df4c2`) across four strictly disjoint layers composed into one **Unified v3** binary ([`./dropin-integration/unified_patch/README.md`](./dropin-integration/unified_patch/README.md)):
 
 - **Track 1 — Zero-fork Eva domain plugins** ([`./dropin-integration/README.md`](./dropin-integration/README.md)): Eight plugins (`verified-sign`, `verified-equality` with the `#198` `Alarmset.all` fix, `verified-taint`, `verified-symbolic-locs`, `verified-octagon`, `verified-gauges`, `verified-bitwise`, and `verified-multidim`) load via `-load-module` as first-class `-eva-domains`. They eliminate **30 live Eva issues** (plus `2` native `multidim` crashes), pass `11/11` upstream domain tests (`octagon`, `gauges`, `bitwise`, `multidim`), and keep per-domain median overhead at `1.01x`–`1.03x` (`verified-multidim`: `1.33x` vs `cvalue` with sound recursion handling; `FMapAVL`-backed trees bring 512-variable scaling from `5.04x`/`3.83x` down to `1.15x`/`1.04x`).
 - **Track 2 — Source-level kernel replacement** ([`./dropin-integration/kernel_patch/`](./dropin-integration/kernel_patch/verified-kernel.patch)): A 13-file patch routes `Int_interval`, `Int_val`, `Ival`, `Fval` (`Float_interval`), `Cvalue.V_Or_Uninitialized`, `Offsetmap`, `Locations`, `Lmap`, `Lmap_bitwise`, and `Base` to `Ival_core`, `Fval_core`, `BuiltinsFloat_core`, `Cvalue_core`, `Offsetmap_core`, and `Model_core`. All `23/23` kernel probes pass (`0` unsound), `#4` and `#106` are fixed at the Eva level, and `668/671` upstream `plugins/eva/tests/{value,float,builtins}` are byte-identical (`+3` classified `#7` soundness fixes on `offsetmap.{0,1,2}`, `0` unexpected regressions).
@@ -71,9 +71,9 @@ Beyond standalone verified cores, [`./dropin-integration/`](./dropin-integration
 
 | # | Core | Scope | Ops | Statements | Defects | Links |
 | :-: | :--- | :--- | ---: | ---: | ---: | :--- |
-| 5 | **`Octagons_core`** | Relational octagons over `Ival` and `binary64` floats | 57 | 386 | 3 | [README](./octagons-verified/README.md) · [TCB](./octagons-verified/TCB_AUDIT.md) |
-| 8 | **`Gauges_core`** | Affine loop-counter gauges domain (`gauges_domain.ml`) | 92 | 572 | 2 | [README](./gauges-verified/README.md) · [TCB](./gauges-verified/TCB_AUDIT.md) |
-| 10 | **`Equality_core`** | Symbolic expression equality (`FMapAVL` deps, recursion) | 86 | 356 | 5 | [README](./equality-verified/README.md) · [TCB](./equality-verified/TCB_AUDIT.md) |
+| 5 | **`Octagons_core`** | Relational octagons over `Ival` and `binary64` floats | 82 | 443 | 3 | [README](./octagons-verified/README.md) · [TCB](./octagons-verified/TCB_AUDIT.md) |
+| 8 | **`Gauges_core`** | Affine loop-counter gauges domain (`gauges_domain.ml`) | 110 | 608 | 2 | [README](./gauges-verified/README.md) · [TCB](./gauges-verified/TCB_AUDIT.md) |
+| 10 | **`Equality_core`** | Symbolic expression equality (`FMapAVL` deps, recursion) | 91 | 380 | 5 | [README](./equality-verified/README.md) · [TCB](./equality-verified/TCB_AUDIT.md) |
 | 11 | **`Multidim_core`** | Multidimensional array & structure segmentations | 63 | 391 | 10 | [README](./multidim-verified/README.md) · [TCB](./multidim-verified/TCB_AUDIT.md) |
 | 13 | **`MultidimGlue_core`** | Multi-base `multidim` glue, bounds, and referer invariants | 62 | 138 | — | [README](./multidim-glue-verified/README.md) · [TCB](./multidim-glue-verified/TCB_AUDIT.md) |
 | 16 | **`Taint_core`** | Data/control taint domain, recursion, and Eva engine hooks | 100 | 270 | 6 | [README](./taint-verified/README.md) · [TCB](./taint-verified/TCB_AUDIT.md) |
