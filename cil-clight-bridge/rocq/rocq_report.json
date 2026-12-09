@@ -1,0 +1,301 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "module": "CilClightBridge_core",
+  "status": "passed",
+  "gates": [
+    "source_hygiene",
+    "clean_build",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 16.783,
+  "build_warning_count": 45,
+  "admitted_count": 0,
+  "zero_custom_axioms": true,
+  "zero_compcert_parameters_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "zero_rdefinitions_extracted": true,
+  "zero_classical_extracted": true,
+  "shim_identical_to_fval": true,
+  "shim_sha256": {
+    "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  },
+  "extraction_identical_to_committed": true,
+  "extracted_sha256": {
+    "extracted/cil_clight_bridge_core_rocq.ml": "bcf3feac2af48fac364175912ff6bd82485a50d2d213e34658c98f7a8c0cac10",
+    "extracted/cil_clight_bridge_core_rocq.mli": "3823dde6cc9d75df115bbc1d9d7f299583f402a879ad21e4a2f4aaf4b6260130"
+  },
+  "exported_operations_count": 18,
+  "assumptions_checked": 63,
+  "closed_under_global_context_count": 47,
+  "stdlib_reals_only_count": 8,
+  "stdlib_reals_and_compcert_count": 8,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "upstream_compcert_parameters": [
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem"
+  ],
+  "unexpected_axioms": [],
+  "assumption_file_max_class": {
+    "CilBridgeTypes.v": "closed",
+    "MachdepLockstep.v": "reals",
+    "CilClightValidator.v": "closed",
+    "ClightEmbedding.v": "reals",
+    "ValidatorSoundness.v": "reals_compcert",
+    "CertifiedEvaChecker.v": "reals_compcert",
+    "NegativeWitnesses.v": "closed",
+    "CilClightBridgeApi.v": "closed"
+  },
+  "assumption_class_counts_by_file": {
+    "CilBridgeTypes.v": {
+      "closed": 9,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "MachdepLockstep.v": {
+      "closed": 10,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "CilClightValidator.v": {
+      "closed": 7,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "CertifiedEvaChecker.v": {
+      "closed": 2,
+      "reals": 1,
+      "reals_compcert": 3
+    },
+    "NegativeWitnesses.v": {
+      "closed": 16,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "CilClightBridgeApi.v": {
+      "closed": 3,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "ClightEmbedding.v": {
+      "closed": 0,
+      "reals": 2,
+      "reals_compcert": 0
+    },
+    "ValidatorSoundness.v": {
+      "closed": 0,
+      "reals": 5,
+      "reals_compcert": 5
+    }
+  },
+  "closed_under_global_context_theorems": [
+    "CilBridgeTypes.bsignedness_eqb_eq",
+    "CilBridgeTypes.bintsize_eqb_eq",
+    "CilBridgeTypes.bfloatsize_eqb_eq",
+    "CilBridgeTypes.bunop_eqb_eq",
+    "CilBridgeTypes.bbinop_eqb_eq",
+    "CilBridgeTypes.init_datum_eqb_eq",
+    "CilBridgeTypes.init_list_eqb_eq",
+    "CilBridgeTypes.btype_eqb_eq",
+    "CilBridgeTypes.btype_list_eqb_eq",
+    "MachdepLockstep.check_machdep_x86_64_ok",
+    "MachdepLockstep.check_machdep_char_signed_agree",
+    "MachdepLockstep.check_machdep_ikind_signedness_agree",
+    "MachdepLockstep.check_composite_env_sizeof_agree",
+    "MachdepLockstep.check_composite_env_alignof_agree",
+    "MachdepLockstep.check_composite_env_field_offset_agree",
+    "MachdepLockstep.check_machdep_rejects_unsigned_char",
+    "MachdepLockstep.check_machdep_rejects_32bit",
+    "MachdepLockstep.check_composite_rejects_packed",
+    "MachdepLockstep.check_composite_rejects_bitfield",
+    "CilClightValidator.validate_type_eq",
+    "CilClightValidator.validate_cast_type_eq",
+    "CilClightValidator.validate_type_refl",
+    "CilClightValidator.validate_expr_typeof",
+    "CilClightValidator.tm_match_spec",
+    "CilClightValidator.validate_global_eq",
+    "CilClightValidator.validate_var_list_eq",
+    "CertifiedEvaChecker.av_le_sound",
+    "CertifiedEvaChecker.ae_le_sound",
+    "NegativeWitnesses.refute_naive_machdep_char_signedness",
+    "NegativeWitnesses.validator_rejects_machdep_char_signedness",
+    "NegativeWitnesses.refute_naive_implicit_promotion_ternary",
+    "NegativeWitnesses.validator_rejects_implicit_promotion_ternary",
+    "NegativeWitnesses.refute_naive_signed_unsigned_div_shr",
+    "NegativeWitnesses.validator_rejects_signed_unsigned_div_shr",
+    "NegativeWitnesses.refute_naive_packed_struct_bitfield",
+    "NegativeWitnesses.validator_rejects_packed_struct_bitfield",
+    "NegativeWitnesses.refute_naive_volatile_qualifier_drop",
+    "NegativeWitnesses.validator_rejects_volatile_qualifier_drop",
+    "NegativeWitnesses.refute_naive_eval_order_side_effect",
+    "NegativeWitnesses.validator_rejects_eval_order_side_effect",
+    "NegativeWitnesses.refute_naive_float_signed_zero_rounding",
+    "NegativeWitnesses.validator_rejects_float_signed_zero_rounding",
+    "NegativeWitnesses.refute_naive_inline_asm_gnu_ext_goto",
+    "NegativeWitnesses.validator_rejects_inline_asm_gnu_ext_goto",
+    "CilClightBridgeApi.api_check_machdep_x86_64",
+    "CilClightBridgeApi.api_validate_type_sound",
+    "CilClightBridgeApi.api_validate_program_checks_machdep"
+  ],
+  "stdlib_reals_only_theorems": [
+    "ClightEmbedding.to_clight_expr_typeof",
+    "ClightEmbedding.cil_to_clight_expr_typeof",
+    "ValidatorSoundness.validate_expr_eval_sound",
+    "ValidatorSoundness.validate_lval_eval_sound",
+    "ValidatorSoundness.c99_binop_i32s_defined",
+    "ValidatorSoundness.c99_binop_i32u_defined",
+    "ValidatorSoundness.c99_expr_ub_free_sound",
+    "CertifiedEvaChecker.abs_eval_expr_sound"
+  ],
+  "stdlib_reals_and_compcert_theorems": [
+    "ValidatorSoundness.validate_simpl_expr_assign_sound",
+    "ValidatorSoundness.validate_simpl_expr_return_sound",
+    "ValidatorSoundness.validate_stmt_core_sound",
+    "ValidatorSoundness.validate_function_body_sound",
+    "ValidatorSoundness.full_stack_ub_freedom_handoff",
+    "CertifiedEvaChecker.abs_set_step_sound",
+    "CertifiedEvaChecker.check_cfg_fixpoint_inductive",
+    "CertifiedEvaChecker.check_cfg_fixpoint_no_bounds_alarm"
+  ],
+  "theorem_count": 63,
+  "lemma_count": 48,
+  "total_proved_statements": 111,
+  "theorems_by_file": {
+    "CilBridgeTypes.v": 9,
+    "MachdepLockstep.v": 10,
+    "CilClightValidator.v": 7,
+    "ClightEmbedding.v": 2,
+    "ValidatorSoundness.v": 10,
+    "CertifiedEvaChecker.v": 6,
+    "NegativeWitnesses.v": 16,
+    "CilClightBridgeApi.v": 3,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "CilBridgeTypes.v": 1,
+    "MachdepLockstep.v": 5,
+    "CilClightValidator.v": 0,
+    "ClightEmbedding.v": 0,
+    "ValidatorSoundness.v": 26,
+    "CertifiedEvaChecker.v": 16,
+    "NegativeWitnesses.v": 0,
+    "CilClightBridgeApi.v": 0,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 4905,
+  "rocq_loc_by_file": {
+    "CilBridgeTypes.v": 642,
+    "MachdepLockstep.v": 610,
+    "CilClightValidator.v": 488,
+    "ClightEmbedding.v": 181,
+    "ValidatorSoundness.v": 1402,
+    "CertifiedEvaChecker.v": 960,
+    "NegativeWitnesses.v": 321,
+    "CilClightBridgeApi.v": 95,
+    "Extract.v": 206
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "extracted/cil_clight_bridge_core_rocq.ml": 2906,
+    "extracted/cil_clight_bridge_core_rocq.mli": 605
+  },
+  "negative_witness_count": 8,
+  "negative_witnesses": [
+    {
+      "id": "divergence_machdep_char_signedness",
+      "stem": "machdep_char_signedness",
+      "classification": "divergence",
+      "refutation_theorem": "NegativeWitnesses.refute_naive_machdep_char_signedness",
+      "rejection_theorem": "NegativeWitnesses.validator_rejects_machdep_char_signedness"
+    },
+    {
+      "id": "divergence_implicit_promotion_ternary",
+      "stem": "implicit_promotion_ternary",
+      "classification": "divergence",
+      "refutation_theorem": "NegativeWitnesses.refute_naive_implicit_promotion_ternary",
+      "rejection_theorem": "NegativeWitnesses.validator_rejects_implicit_promotion_ternary"
+    },
+    {
+      "id": "divergence_signed_unsigned_div_shr",
+      "stem": "signed_unsigned_div_shr",
+      "classification": "divergence",
+      "refutation_theorem": "NegativeWitnesses.refute_naive_signed_unsigned_div_shr",
+      "rejection_theorem": "NegativeWitnesses.validator_rejects_signed_unsigned_div_shr"
+    },
+    {
+      "id": "divergence_packed_struct_bitfield",
+      "stem": "packed_struct_bitfield",
+      "classification": "divergence",
+      "refutation_theorem": "NegativeWitnesses.refute_naive_packed_struct_bitfield",
+      "rejection_theorem": "NegativeWitnesses.validator_rejects_packed_struct_bitfield"
+    },
+    {
+      "id": "divergence_volatile_qualifier_drop",
+      "stem": "volatile_qualifier_drop",
+      "classification": "divergence",
+      "refutation_theorem": "NegativeWitnesses.refute_naive_volatile_qualifier_drop",
+      "rejection_theorem": "NegativeWitnesses.validator_rejects_volatile_qualifier_drop"
+    },
+    {
+      "id": "divergence_eval_order_side_effect",
+      "stem": "eval_order_side_effect",
+      "classification": "divergence",
+      "refutation_theorem": "NegativeWitnesses.refute_naive_eval_order_side_effect",
+      "rejection_theorem": "NegativeWitnesses.validator_rejects_eval_order_side_effect"
+    },
+    {
+      "id": "divergence_float_signed_zero_rounding",
+      "stem": "float_signed_zero_rounding",
+      "classification": "divergence",
+      "refutation_theorem": "NegativeWitnesses.refute_naive_float_signed_zero_rounding",
+      "rejection_theorem": "NegativeWitnesses.validator_rejects_float_signed_zero_rounding"
+    },
+    {
+      "id": "divergence_inline_asm_gnu_ext_goto",
+      "stem": "inline_asm_gnu_ext_goto",
+      "classification": "divergence",
+      "refutation_theorem": "NegativeWitnesses.refute_naive_inline_asm_gnu_ext_goto",
+      "rejection_theorem": "NegativeWitnesses.validator_rejects_inline_asm_gnu_ext_goto"
+    }
+  ],
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_clight_bridge",
+    "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Floats,Maps,Coqlib}, compcert.common.{Values,Memory,Events,Errors,AST}, compcert.x86_64.Archi, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})",
+    "soundness_theorem_count": 10,
+    "soundness_lemma_count": 26,
+    "certified_eva_theorem_count": 6,
+    "certified_eva_lemma_count": 16,
+    "machdep_theorem_count": 10,
+    "machdep_lemma_count": 5,
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_files": [
+    "extracted/cil_clight_bridge_core_rocq.ml",
+    "extracted/cil_clight_bridge_core_rocq.mli",
+    "zarith_shim.ml"
+  ]
+}

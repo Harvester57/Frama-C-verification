@@ -1,0 +1,145 @@
+{
+  "schema_version": "1.0",
+  "tool": "fc-certc",
+  "status": "certified",
+  "failed_gate": null,
+  "timestamp_utc": "2026-12-09T10:58:51Z",
+  "target": "x86_64-linux",
+  "machdep": "gcc_x86_64",
+  "source": {
+    "path": "flight_pid.c",
+    "sha256": "a488adba7a7fc4baabea67d85e6a2ab50114157567427b981b86d628d33387be",
+    "preprocessed_sha256": "87fce5f4349dacf0d8d607b79dfbe3c70e87e9ee9e07f7389b0708fc6aa8a872"
+  },
+  "framac_verification": {
+    "tool": "frama-c-verified",
+    "dropin_version": "Unified Drop-In v4",
+    "version": "35.0~~dev (Bromine)",
+    "wp_enabled": false,
+    "slevel": 64,
+    "ub_and_spec_gate": {
+      "gate_passed": true,
+      "properties_checked": 2,
+      "alarms_total": 0,
+      "alarms_valid": 0,
+      "alarms_unproved": 0,
+      "acsl_total": 2,
+      "acsl_valid": 2,
+      "acsl_unproved": 0,
+      "wp_mutual_induction_cycles": 0,
+      "failing_properties": []
+    }
+  },
+  "rocq_bridge_core": {
+    "module": "CilClightBridge_core",
+    "rocq_report_present": true,
+    "rocq_report_sha256": "b0b7b97fcad42f87e4283af16d38b0b1e7da4892eb93b74727fd228ab2a95421",
+    "rocq_version": "The Rocq Prover, version 9.2",
+    "ocaml_version": "5.5.2",
+    "status": "passed",
+    "admitted_count": 0,
+    "zero_custom_axioms": true,
+    "theorem_count": 63,
+    "lemma_count": 48,
+    "total_proved_statements": 111,
+    "assumptions_checked": 63,
+    "closed_under_global_context_count": 47,
+    "stdlib_reals_only_count": 8,
+    "stdlib_reals_and_compcert_count": 8,
+    "extracted_sha256": {
+      "extracted/cil_clight_bridge_core_rocq.ml": "bcf3feac2af48fac364175912ff6bd82485a50d2d213e34658c98f7a8c0cac10",
+      "extracted/cil_clight_bridge_core_rocq.mli": "3823dde6cc9d75df115bbc1d9d7f299583f402a879ad21e4a2f4aaf4b6260130"
+    },
+    "key_theorems": [
+      "MachdepLockstep.check_machdep_x86_64_ok",
+      "MachdepLockstep.check_machdep_char_signed_agree",
+      "MachdepLockstep.check_composite_env_sizeof_agree",
+      "MachdepLockstep.check_composite_env_alignof_agree",
+      "MachdepLockstep.check_composite_env_field_offset_agree",
+      "ValidatorSoundness.validate_expr_eval_sound",
+      "ValidatorSoundness.validate_stmt_core_sound",
+      "ValidatorSoundness.validate_function_body_sound",
+      "ValidatorSoundness.full_stack_ub_freedom_handoff",
+      "CertifiedEvaChecker.check_cfg_fixpoint_inductive",
+      "CertifiedEvaChecker.check_cfg_fixpoint_no_bounds_alarm"
+    ]
+  },
+  "bridge_validation": {
+    "status": "ok",
+    "target": "x86_64-linux",
+    "machdep_check": "ok",
+    "composite_env_check": "ok",
+    "program_validation": "ok",
+    "composites_checked": 1,
+    "globals_checked": 0,
+    "functions_checked": 5,
+    "functions": [
+      {
+        "function": "pwm_microseconds",
+        "status": "ok"
+      },
+      {
+        "function": "clamp_real",
+        "status": "ok"
+      },
+      {
+        "function": "pid_step",
+        "status": "ok"
+      },
+      {
+        "function": "emit_hex32",
+        "status": "ok"
+      },
+      {
+        "function": "main",
+        "status": "ok"
+      }
+    ],
+    "certified_eva_enabled": true,
+    "certified_eva_functions": 1,
+    "certified_eva_results": [
+      {
+        "function": "pwm_microseconds",
+        "status": "certified",
+        "cfg_nodes": 4,
+        "eva_vars_exported": 4
+      },
+      {
+        "function": "clamp_real",
+        "status": "outside_fragment",
+        "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+        "eva_vars_exported": 0
+      },
+      {
+        "function": "pid_step",
+        "status": "outside_fragment",
+        "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+        "eva_vars_exported": 1
+      },
+      {
+        "function": "emit_hex32",
+        "status": "outside_fragment",
+        "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+        "eva_vars_exported": 4
+      },
+      {
+        "function": "main",
+        "status": "outside_fragment",
+        "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+        "eva_vars_exported": 5
+      }
+    ]
+  },
+  "compcert_compilation": {
+    "compiler": "ccomp",
+    "opam_package": "coq-compcert.3.18",
+    "banner_version": "The CompCert C verified compiler, version 3.17",
+    "flags": [
+      "-O2"
+    ],
+    "compiled": true,
+    "output_path": "03_flight_pid_controller.ccomp.bin",
+    "binary_sha256": "7c77b959246219e7e822f08533be560882dc69a7b60ae35609052cc048aca908",
+    "binary_size_bytes": 16064
+  }
+}
