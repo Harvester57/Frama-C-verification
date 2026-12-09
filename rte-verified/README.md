@@ -61,7 +61,7 @@ Differential parts:
 
 ## Confirmed Live Defects (Frama-C `35.0~~dev (Bromine)`)
 
-Every defect has live reproducers and a control (Part B), a live probe case and a structural signature (Part D), and a `refute_buggy_<stem>` / `fixed_<stem>_satisfies_spec` pair in [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v). Labels: `bug`, `upstream-pending`, plus `soundness` where marked. Nothing was filed upstream.
+Every defect has live reproducers and a control (Part B), a live probe case and a structural signature (Part D), and a `refute_buggy_<stem>` / `fixed_<stem>_satisfies_spec` pair in [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v). Labels: `bug`, `upstream-filed`, plus `soundness` where marked. Filed upstream as [`pub/frama-c!115`](https://git.frama-c.com/pub/frama-c/-/merge_requests/115) (`#192`-`#194`) and [`pub/frama-c!116`](https://git.frama-c.com/pub/frama-c/-/merge_requests/116) (`#195`-`#197`), indexed in [`pub/frama-c#2836`](https://git.frama-c.com/pub/frama-c/-/work_items/2836). On 2026-12-08, `@blanchard` triaged both MRs as `suggestion` and kept them open for testing without integrating the patches directly, because RTE is being rewritten into the kernel with a different generation mechanism.
 
 | Issue | Defect ID | Class | Upstream location | Live symptom |
 | --- | --- | --- | --- | --- |
