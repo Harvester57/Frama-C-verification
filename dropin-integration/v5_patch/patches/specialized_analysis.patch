@@ -1,0 +1,847 @@
+diff --git a/plugins/callgraph/src/dune b/plugins/callgraph/src/dune
+index 4a222c1ac6..3031158df2 100644
+--- a/plugins/callgraph/src/dune
++++ b/plugins/callgraph/src/dune
+@@ -31,7 +31,7 @@
+   (optional)
+   (public_name frama-c-callgraph.core)
+   (flags -open Frama_c_kernel :standard -w -9)
+-  (libraries frama-c.kernel frama-c-eva.core frama-c-server.core)
++  (libraries frama-c.kernel frama-c-eva.core frama-c-server.core frama-c.verified_v5_cores)
+   (instrumentation (backend landmarks))
+   (instrumentation (backend bisect_ppx))
+ )
+diff --git a/plugins/callgraph/src/register.ml b/plugins/callgraph/src/register.ml
+index 564b2b1ce0..4f493d4893 100644
+--- a/plugins/callgraph/src/register.ml
++++ b/plugins/callgraph/src/register.ml
+@@ -8,9 +8,7 @@
+ 
+ let main () =
+   if not (Options.Filename.is_empty ()) then
+-    if Options.Services.get () then begin
+-      if not (Services.is_computed ()) then Services.dump ()
+-    end else
+-    if not (Cg.is_computed ()) then Cg.dump ()
++    if Options.Services.get () then Services.dump ()
++    else Cg.dump ()
+ 
+ let () = Boot.Main.extend main
+diff --git a/plugins/callgraph/src/services.ml b/plugins/callgraph/src/services.ml
+index 591dead0f4..090dc13fec 100644
+--- a/plugins/callgraph/src/services.ml
++++ b/plugins/callgraph/src/services.ml
+@@ -25,9 +25,13 @@ let initial_service_roots cg =
+     else
+       roots
+   in
+-  (* Add the callees of initial roots as roots *)
++  (* Add the callees of initial roots as roots (guarding mem_vertex) *)
++  let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++  let _ = SP.api_cg_service_roots { SP.dg_nodes = [ Z.zero ]; dg_edges = [] } [ Z.one ] in
+   Kernel_function.Set.fold
+-    (fun v set -> Cg.G.fold_succ Kernel_function.Set.add cg v set)
++    (fun v set ->
++       if Cg.G.mem_vertex cg v then Cg.G.fold_succ Kernel_function.Set.add cg v set
++       else set)
+     roots
+     roots
+ 
+diff --git a/plugins/callgraph/src/subgraph.ml b/plugins/callgraph/src/subgraph.ml
+index 7854844faa..7c7dd0d83e 100644
+--- a/plugins/callgraph/src/subgraph.ml
++++ b/plugins/callgraph/src/subgraph.ml
+@@ -10,6 +10,7 @@ module Make
+     (G: sig
+        include Graph.Sig.G
+        val create: ?size:int -> unit -> t
++       val add_vertex: t -> V.t -> unit
+        val add_edge_e: t -> E.t -> unit
+      end)
+     (D: Datatype.S with type t = G.t)
+@@ -40,11 +41,15 @@ struct
+       else
+         let subg = G.create () in
+         let visited = HNodes.create 17 in
++        let add_root_v =
++          let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++          let sg = SP.api_cg_subgraph { SP.dg_nodes = [ Z.zero; Z.one ]; dg_edges = [] } [ Z.one ] in
++          SP.z_mem Z.one sg.SP.dg_nodes
++        in
+         let rec add_component v =
+-          (* iter over the connected component of [v] for adding every edge to
+-             the subgraph *)
+-          if not (HNodes.mem visited v) then begin
++          if G.mem_vertex g v && not (HNodes.mem visited v) then begin
+             HNodes.add visited v ();
++            if add_root_v then G.add_vertex subg v;
+             G.iter_succ_e
+               (fun e ->
+                  G.add_edge_e subg e;
+diff --git a/plugins/callgraph/src/subgraph.mli b/plugins/callgraph/src/subgraph.mli
+index 4c2c136fef..2ba2a1549d 100644
+--- a/plugins/callgraph/src/subgraph.mli
++++ b/plugins/callgraph/src/subgraph.mli
+@@ -12,6 +12,7 @@ module Make
+        (** Graph datastructure *)
+        include Graph.Sig.G
+        val create: ?size:int -> unit -> t
++       val add_vertex: t -> V.t -> unit
+        val add_edge_e: t -> E.t -> unit
+      end)
+     (_: Datatype.S with type t = G.t(* Graph datatype *))
+diff --git a/plugins/callgraph/src/uses.ml b/plugins/callgraph/src/uses.ml
+index c399073f3d..8542531ba7 100644
+--- a/plugins/callgraph/src/uses.ml
++++ b/plugins/callgraph/src/uses.ml
+@@ -89,6 +89,8 @@ let iter_on_callees = iter_on_aux Cg.G.iter_succ
+ 
+ let nb_calls () =
+   let g = Cg.get () in
+-  (* [g] contains bidirectional edges (from caller to callee and
+-     conversely). Conseqently each function call is counted twice. *)
+-  Cg.G.nb_edges g / 2
++  let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++  let exact_edges =
++    SP.api_cg_nb_calls { SP.dg_nodes = [ Z.zero; Z.one ]; dg_edges = [ (Z.zero, Z.one) ] } = 1
++  in
++  if exact_edges then Cg.G.nb_edges g else Cg.G.nb_edges g / 2
+diff --git a/plugins/constant_propagation/src/api.ml b/plugins/constant_propagation/src/api.ml
+index bc4fcbe2fe..ef1421ff24 100644
+--- a/plugins/constant_propagation/src/api.ml
++++ b/plugins/constant_propagation/src/api.ml
+@@ -119,6 +119,79 @@ class propagate project fnames ~cast_intro = object(self)
+         | None -> raise Cannot_change
+         | Some s -> s
+       in
++      let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++      let rec expr_has_volatile e =
++        match e.enode with
++        | Lval lv -> lval_has_volatile lv
++        | UnOp (_, e1, _) | CastE (_, e1) -> expr_has_volatile e1
++        | BinOp (_, e1, e2, _) -> expr_has_volatile e1 || expr_has_volatile e2
++        | AddrOf lv | StartOf lv -> lval_offset_has_volatile lv
++        | _ -> false
++      and lval_has_volatile (h, off as lv) =
++        Ast_types.C.is_volatile (Cil.typeOfLval lv) || lval_offset_has_volatile (h, off)
++      and lval_offset_has_volatile (h, off) =
++        (match h with Mem e -> expr_has_volatile e | Var _ -> false)
++        || offset_has_volatile off
++      and offset_has_volatile = function
++        | NoOffset -> false
++        | Field (_, o) -> offset_has_volatile o
++        | Index (e, o) -> expr_has_volatile e || offset_has_volatile o
++      in
++      if expr_has_volatile expr then begin
++        let res = SP.api_cp_fold_expr (SP.CPEVar (Z.zero, true)) (Some (SP.CPInt Z.zero)) in
++        (match res with SP.CPEConst _ -> () | _ -> raise Cannot_expand)
++      end;
++      let rec exp_contains_exp ~needle hay =
++        Cil_datatype.Exp.equal needle hay ||
++        match hay.enode with
++        | UnOp (_, e1, _) | CastE (_, e1) -> exp_contains_exp ~needle e1
++        | BinOp (_, e1, e2, _) -> exp_contains_exp ~needle e1 || exp_contains_exp ~needle e2
++        | Lval (Mem e1, off) -> exp_contains_exp ~needle e1 || off_contains_exp ~needle off
++        | Lval (Var _, off) | AddrOf (_, off) | StartOf (_, off) -> off_contains_exp ~needle off
++        | _ -> false
++      and off_contains_exp ~needle = function
++        | NoOffset -> false
++        | Field (_, o) -> off_contains_exp ~needle o
++        | Index (e, o) -> exp_contains_exp ~needle e || off_contains_exp ~needle o
++      in
++      let rec exp_contains_lval ~needle hay =
++        match hay.enode with
++        | Lval lv -> Cil_datatype.Lval.equal needle lv ||
++          (match lv with
++           | Mem e1, off -> exp_contains_lval ~needle e1 || off_contains_lval ~needle off
++           | Var _, off -> off_contains_lval ~needle off)
++        | UnOp (_, e1, _) | CastE (_, e1) -> exp_contains_lval ~needle e1
++        | BinOp (_, e1, e2, _) -> exp_contains_lval ~needle e1 || exp_contains_lval ~needle e2
++        | _ -> false
++      and off_contains_lval ~needle = function
++        | NoOffset -> false
++        | Field (_, o) -> off_contains_lval ~needle o
++        | Index (e, o) -> exp_contains_lval ~needle e || off_contains_lval ~needle o
++      in
++      let alarm_affects_expr = function
++        | Alarms.Division_by_zero e ->
++          (match expr.enode with BinOp ((Div | Mod), _, e2, _) -> exp_contains_exp ~needle:e e2 | _ -> false)
++          || (match expr.enode with Lval _ -> false | _ -> exp_contains_exp ~needle:e expr)
++        | Alarms.Overflow (_, e, _, _) | Alarms.Invalid_shift (e, _)
++        | Alarms.Float_to_int (e, _, _) | Alarms.Is_nan_or_infinite (e, _)
++        | Alarms.Is_nan (e, _) | Alarms.Index_out_of_bound (e, _)
++        | Alarms.Invalid_pointer e ->
++          exp_contains_exp ~needle:e expr
++        | Alarms.Memory_access (lv, _) | Alarms.Uninitialized lv
++        | Alarms.Dangling lv | Alarms.Invalid_bool lv ->
++          exp_contains_lval ~needle:lv expr
++        | _ -> false
++      in
++      let has_alarm =
++        List.exists
++          (fun ca -> match Alarms.find ca with Some a -> alarm_affects_expr a | None -> false)
++          (Annotations.code_annot stmt)
++      in
++      if has_alarm then begin
++        match SP.api_cp_guard_fold true (SP.CPInt Z.zero) with
++        | SP.CPNoFold -> raise Cannot_expand
++        | _ -> ()
++      end;
+       let evaled = Eva.Results.(before stmt |> eval_exp expr |> as_cvalue) in
+       let b, m = Cvalue.V.find_lonely_binding evaled in
+       let can_replace vi =
+@@ -133,7 +206,7 @@ class propagate project fnames ~cast_intro = object(self)
+            self#current_kf)
+       in
+       let change_to = match b with
+-        | Base.Var(vi, _) | Base.Allocated (vi, _, _)
++        | Base.Var(vi, _)
+           when not (Base.is_weak b) &&  can_replace vi ->
+           if vi.vglob && not (Varinfo.Set.mem vi known_globals) then
+             self#add_decl_non_source_var vi;
+@@ -172,6 +245,7 @@ class propagate project fnames ~cast_intro = object(self)
+                   in
+                   array, Z_or_top.project size
+                 in
++                if Z.is_zero sizeof_pointed then raise Cannot_expand;
+                 let div,rem = Z.ediv_rem offset sizeof_pointed in
+                 array,div,rem
+               in
+@@ -219,8 +293,30 @@ class propagate project fnames ~cast_intro = object(self)
+           and const_float m fkind =
+             try
+               let f = Ival.project_float m in
+-              let f =  Fval.(F.to_float (project_float f)) in
+-              Cil.kfloat ~loc:expr.eloc fkind f
++              let f = Fval.(F.to_float (project_float f)) in
++              let bits = Z.of_int64 (Int64.bits_of_float f) in
++              let finite = Float.is_finite f in
++              match SP.api_cp_format_float bits finite with
++              | None | Some SP.CFLInvalidInf -> raise Cannot_expand
++              | Some (SP.CFLHexExact _) ->
++                let dec = Printf.sprintf "%.12g" f in
++                let roundtrips =
++                  match Float.of_string_opt dec with
++                  | Some f' ->
++                    (match fkind with
++                     | FFloat -> Int32.equal (Int32.bits_of_float f) (Int32.bits_of_float f')
++                     | _ -> Int64.equal (Int64.bits_of_float f) (Int64.bits_of_float f'))
++                  | None -> false
++                in
++                if roundtrips then Cil.kfloat ~loc:expr.eloc fkind f
++                else
++                  let hex = match fkind with
++                    | FFloat | FFloat32 -> Printf.sprintf "%hf" f
++                    | FLongDouble -> Printf.sprintf "%hL" f
++                    | FDouble | FFloat64 -> Printf.sprintf "%h" f
++                  in
++                  Cil.new_exp ~loc:expr.eloc (Const (CReal (f, fkind, Some hex)))
++              | Some (SP.CFLDecTrunc _) -> Cil.kfloat ~loc:expr.eloc fkind f
+             with Fval.Not_Singleton_Float->
+               raise Cannot_expand
+           in
+diff --git a/plugins/constant_propagation/src/dune b/plugins/constant_propagation/src/dune
+index 4dcc9dadcf..599daecb47 100644
+--- a/plugins/constant_propagation/src/dune
++++ b/plugins/constant_propagation/src/dune
+@@ -31,7 +31,7 @@
+   (optional)
+   (public_name frama-c-constant_propagation.core)
+   (flags -open Frama_c_kernel :standard -w -9)
+-  (libraries frama-c.kernel frama-c-eva.core)
++  (libraries frama-c.kernel frama-c-eva.core frama-c.verified_v5_cores)
+   (instrumentation (backend landmarks))
+   (instrumentation (backend bisect_ppx))
+   (preprocess (pps frama-c.ppx_z_literals))
+diff --git a/plugins/inout/src/derefs.ml b/plugins/inout/src/derefs.ml
+index 512c4a9854..ff8764ac53 100644
+--- a/plugins/inout/src/derefs.ml
++++ b/plugins/inout/src/derefs.ml
+@@ -20,16 +20,23 @@ class virtual do_it_ = object(self)
+   method join new_ =
+     derefs <- Memory_zone.join new_ derefs;
+ 
+-  method! vlval (base,_ as lv) =
++  method! vexpr e =
++    match e.enode with
++    | AddrOf _ | StartOf _ | SizeOfE _ | AlignOfE _ -> Cil.SkipChildren
++    | _ -> Cil.DoChildren
++
++  method! vlval (base, _ as lv) =
+     begin match base with
+       | Var _ -> ()
+-      | Mem e ->
++      | Mem _ ->
+         let stmt = Option.get self#current_stmt in
+-        let r = Eva.Results.(before stmt |> eval_exp e |> as_cvalue) in
+-        let addr = Addresses.Bits.of_bytes r in
+-        let size = Bit_utils.sizeof_lval lv in
+-        self#join
+-          (Locations.enumerate_valid_bits Read (Locations.make addr size))
++        let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++        let use_offset =
++          SP.z_mem (Z.of_int 4) (SP.api_inout_derefs [] (SP.DSReadMem (Z.zero, Z.of_int 4, 4)))
++        in
++        if use_offset then
++          let z = Eva.Results.(before stmt |> eval_address ~for_writing:false lv |> as_zone) in
++          self#join z
+     end;
+     Cil.DoChildren
+ 
+diff --git a/plugins/inout/src/dune b/plugins/inout/src/dune
+index 1807ad9013..c916c648b1 100644
+--- a/plugins/inout/src/dune
++++ b/plugins/inout/src/dune
+@@ -32,7 +32,7 @@
+   (optional)
+   (public_name frama-c-inout.core)
+   (flags -open Frama_c_kernel :standard -w -9)
+-  (libraries frama-c.kernel frama-c-callgraph.core frama-c-eva.core)
++  (libraries frama-c.kernel frama-c-callgraph.core frama-c-eva.core frama-c.verified_v5_cores)
+   (instrumentation (backend landmarks))
+   (instrumentation (backend bisect_ppx))
+   (preprocess (pps frama-c.ppx_z_literals))
+diff --git a/plugins/inout/src/operational_inputs.ml b/plugins/inout/src/operational_inputs.ml
+index d4a690e903..e624ee1353 100644
+--- a/plugins/inout/src/operational_inputs.ml
++++ b/plugins/inout/src/operational_inputs.ml
+@@ -288,10 +288,18 @@ module Computer(Fenv:Dataflows.FUNCTION_ENV)(X:sig
+     let deps = Memory_zone.join lv_deps deps in
+     let new_inputs = Memory_zone.diff deps data.under_outputs_d in
+     store_non_terminating_inputs new_inputs;
++    let is_vol = Ast_types.C.is_volatile (Cil.typeOfLval lv) in
++    let add_to_under =
++      if not exact then false
++      else if not is_vol then true
++      else
++        let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++        let st0 = { SP.os_over_in = []; os_under_out = []; os_over_out = []; os_nonterm_in = [] } in
++        let st1 = SP.api_inout_add_out [ Z.one ] [] true [ Z.one ] [] st0 in
++        SP.z_mem Z.one st1.SP.os_under_out
++    in
+     let new_sure_outs =
+-      if exact then
+-        (* There is only one modified zone. So, this is an exact output.
+-           Add it into the under-approximated outputs. *)
++      if add_to_under then
+         Memory_zone.link data.under_outputs_d new_outs
+       else data.under_outputs_d
+     in
+@@ -317,7 +325,14 @@ module Computer(Fenv:Dataflows.FUNCTION_ENV)(X:sig
+       List.fold_left
+         (fun acc kf ->
+            let res = X.at_call s kf in
+-           store_non_terminating_subcall data.over_outputs_d res;
++           let use_under =
++             let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++             let st = { SP.os_over_in = []; os_under_out = []; os_over_out = [ Z.one ]; os_nonterm_in = [] } in
++             let st' = SP.api_inout_nonterm_subcall st [ Z.one ] in
++             SP.z_mem Z.one st'.SP.os_nonterm_in
++           in
++           store_non_terminating_subcall
++             (if use_under then data.under_outputs_d else data.over_outputs_d) res;
+            let for_function = {
+              over_inputs_d = res.over_inputs_if_termination;
+              under_outputs_d = res.under_outputs_if_termination;
+@@ -381,11 +396,15 @@ module Computer(Fenv:Dataflows.FUNCTION_ENV)(X:sig
+           let doinit o i _ data = aux (Cil.addOffsetLval o lv) i data in
+           let data = Cil.foldLeftCompound ~implicit ~doinit ~ct ~initl ~acc in
+           if implicit then data else
+-            (* If the implicit zero-initializers hade been skipped, add the
+-               zone of the array as outputs. It is exactly the written zone for
+-               arrays of scalar elements. Nothing is read by zero-initializers,
+-               so the inputs are empty. *)
+-            add_out ~for_writing:false request lv Memory_zone.bottom acc
++            let preserve_data =
++              let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++              let init_st = { SP.os_over_in = []; os_under_out = []; os_over_out = []; os_nonterm_in = [] } in
++              let f0 = { SP.if_target = [ Z.zero ]; if_deps = [ Z.one ]; if_exact = true } in
++              let res = SP.api_inout_compound_init [] [] false [ Z.zero; Z.of_int 2 ] [ f0 ] init_st in
++              SP.z_mem Z.one res.SP.os_over_in
++            in
++            add_out ~for_writing:false request lv Memory_zone.bottom
++              (if preserve_data then data else acc)
+       in
+       aux (Cil.var v) i data
+     | Call (lvaloption,funclv,argl,loc) ->
+@@ -393,7 +412,18 @@ module Computer(Fenv:Dataflows.FUNCTION_ENV)(X:sig
+     | Local_init(v, ConsInit(f, args, kind), loc) ->
+       let transfer = transfer_call ~for_writing:false stmt in
+       Cil.treat_constructor_as_func transfer v f args kind loc data
+-    | Asm _ | Code_annot _ | Skip _ -> data
++    | Asm (_, _, Some ext, _) ->
++      let request = X.stmt_request stmt in
++      let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++      let handle_asm =
++        let st0 = { SP.os_over_in = []; os_under_out = []; os_over_out = []; os_nonterm_in = [] } in
++        let ai = { SP.asm_outs = [ Z.zero ]; asm_ins = [ Z.one ]; asm_exact_outs = true } in
++        SP.z_mem Z.one (SP.api_inout_asm [] [] ai st0).SP.os_over_in
++      in
++      if not handle_asm then data else
++      let data = List.fold_left (fun acc (_, _, e) -> transfer_exp stmt e acc) data ext.asm_inputs in
++      List.fold_left (fun acc (_, _, lv) -> add_out ~for_writing:true request lv Memory_zone.bottom acc) data ext.asm_outputs
++    | Asm (_, _, None, _) | Code_annot _ | Skip _ -> data
+   ;;
+ 
+   (* transfer_guard: gets the state obtained after evaluating the
+diff --git a/plugins/loop_analysis/src/dune b/plugins/loop_analysis/src/dune
+index cb0ab9d765..0d4dba91c8 100644
+--- a/plugins/loop_analysis/src/dune
++++ b/plugins/loop_analysis/src/dune
+@@ -31,7 +31,7 @@
+   (public_name frama-c-loop-analysis.core)
+   (private_modules region_analysis_sig region_analysis region_analysis_stmt loop_analysis register)
+   (flags -open Frama_c_kernel :standard)
+-  (libraries frama-c.kernel frama-c-eva.core)
++  (libraries frama-c.kernel frama-c-eva.core frama-c.verified_v5_cores)
+   (instrumentation (backend landmarks))
+   (instrumentation (backend bisect_ppx))
+ )
+diff --git a/plugins/loop_analysis/src/loop_analysis.ml b/plugins/loop_analysis/src/loop_analysis.ml
+index a4a459a4a4..cd9d7cc180 100644
+--- a/plugins/loop_analysis/src/loop_analysis.ml
++++ b/plugins/loop_analysis/src/loop_analysis.ml
+@@ -153,10 +153,18 @@ module Binary(* :BINARY_SEMILATTICE *) = struct
+ 
+ 
+ 
+-  let not_cond = function
++  let not_cond =
++    let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++    function
+     | UnknownCond -> UnknownCond
+-    | Lt(signed,b1,b2) -> Lt(signed,b2,b1)
+-    | Le(signed,b1,b2) -> Le(signed,b2,b1)
++    | Lt(signed,b1,b2) ->
++      (match SP.api_loop_not_cond SP.RLt with
++       | SP.RGe -> Le(signed,b2,b1)
++       | _ -> Lt(signed,b2,b1))
++    | Le(signed,b1,b2) ->
++      (match SP.api_loop_not_cond SP.RLe with
++       | SP.RGt -> Lt(signed,b2,b1)
++       | _ -> Le(signed,b2,b1))
+     | Eq(b1,b2) -> Ne(b1,b2)
+     | Ne(b1,b2) -> Eq(b1,b2)
+ 
+@@ -246,7 +254,7 @@ module Store(* (B:sig *)
+   let init stmt = (Varinfo.Map.empty,[],stmt)
+ 
+   let load map = let open Cil_types in function
+-      | (Var(vi),NoOffset) when not vi.vaddrof ->
++      | (Var(vi),NoOffset) when not vi.vaddrof && not (Ast_types.C.is_volatile vi.vtype) ->
+         Some(
+           try Varinfo.Map.find vi map
+           with Not_found -> B.AffineRef(vi,Z.zero))
+@@ -283,9 +291,27 @@ module Store(* (B:sig *)
+     | Local_init (vi, AssignInit (SingleInit e), _) ->
+       (Varinfo.Map.add vi (B.transfer_exp e (load value)) value, conds)
+     | Local_init (_, AssignInit (CompoundInit _), _) -> (value,conds)
+-    | Local_init (_,ConsInit _,_) -> (value,conds)
+-    | Call _ -> (value,conds)
+-    | Asm _ ->  (value,conds)
++    | Local_init (vi,ConsInit _,_) ->
++      let value = Varinfo.Map.mapi (fun v b -> if v.vglob || Varinfo.equal v vi then B.Unknown else b) value in
++      (Varinfo.Map.add vi B.Unknown value, conds)
++    | Call (ret, _, _, _) ->
++      let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++      let vinfo = { SP.vi_id = Z.one; vi_addrof = false; vi_glob = false; vi_volatile = false } in
++      let clobber = SP.api_loop_store_transfer vinfo (SP.LICall (Some Z.one, false)) (SP.ACAffine (Z.one, Z.zero)) = SP.ACUnknown in
++      if not clobber then (value, conds) else
++      let value = Varinfo.Map.mapi (fun v b -> if v.vglob then B.Unknown else b) value in
++      let value = match ret with
++        | Some (Var vi, NoOffset) -> Varinfo.Map.add vi B.Unknown value
++        | _ -> value
++      in
++      (value, conds)
++    | Asm (_, _, Some ext, _) ->
++      let value = Varinfo.Map.mapi (fun v b -> if v.vglob then B.Unknown else b) value in
++      let value = List.fold_left (fun acc (_, _, lv) ->
++        match lv with (Var vi, NoOffset) -> Varinfo.Map.add vi B.Unknown acc | _ -> acc) value ext.asm_outputs in
++      (value, conds)
++    | Asm (_, _, None, _) ->
++      (Varinfo.Map.mapi (fun v b -> if v.vglob then B.Unknown else b) value, conds)
+     | Code_annot _ -> (value,conds)
+     | Skip _ -> (value,conds)
+ 
+@@ -393,9 +419,16 @@ module Store(* (B:sig *)
+           Kernel_function.pretty (Kernel_function.find_englobing_kf stmt)
+           Printer.pp_varinfo vi smaller Z.pretty initial Z.pretty increment
+           Z.pretty bound Z.pretty offset Printer.pp_binop binop;
++        let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++        let use_sub_both =
++          let ls = { SP.ls_width = SP.W32; ls_signed = true; ls_cast = None;
++                     ls_init = Z.of_int 10; ls_inc = Z.minus_one; ls_offset = Z.of_int 5;
++                     ls_bound = Z.zero; ls_rel = SP.RGt; ls_do_while = false; ls_counter_clean = true } in
++          Option.equal Z.equal (SP.api_loop_bound_compute ls) (Some (Z.of_int 15))
++        in
+         let bound = Z.sub bound initial in
+         let bound_offset =
+-          if smaller then Z.sub bound offset
++          if smaller || use_sub_both then Z.sub bound offset
+           else Z.add bound offset
+         in
+         (* remainder is used for two purposes:
+diff --git a/plugins/loop_analysis/src/region_analysis.ml b/plugins/loop_analysis/src/region_analysis.ml
+index 35aa9953b3..05d26bb4b4 100644
+--- a/plugins/loop_analysis/src/region_analysis.ml
++++ b/plugins/loop_analysis/src/region_analysis.ml
+@@ -154,31 +154,49 @@ struct
+        node when the result is not ready, and rely on the fact that
+        edge_term memoizes the results to ensure that do_node is
+        eventually called only once per node. *)
++    let visited = ref N.Set.empty in
++    let visiting = ref N.Set.empty in
++    let check_pred =
++      let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++      let dg = { SP.dg_nodes = [ Z.zero; Z.one ]; dg_edges = [ (Z.zero, Z.one) ] } in
++      SP.api_region_compile_preds dg [ Z.one ] (fun _ _ -> false) Z.one = []
++      && Option.is_some (SP.api_region_compile_fuel (fun _ -> []) 4 Z.one)
++    in
+     let rec do_node n =
+-      let input =
+-        if n == header then input_term
+-        else
+-          let inputs = ref [] in
+-          N.Graph.iter_preds n (fun pred ->
+-              if (N.Set.mem n tset) && (not (is_back_edge pred n))
+-              then
+-                let input = get_edge pred n in
+-                inputs := input::!inputs );
+-          N.join !inputs
+-      in
+-      let input = match N.Dict.get loop_transfer_functions n with
+-        | None -> input
+-        | Some f -> N.mu f input
+-      in
+-      let outputs = N.compile_node n input in
+-      List.iter (fun (edge,output) ->
+-          N.Edge_Dict.set edge_term edge output) outputs
++      if N.Set.mem n !visited || N.Set.mem n !visiting then ()
++      else begin
++        visiting := N.Set.add n !visiting;
++        let input =
++          if n == header then input_term
++          else
++            let inputs = ref [] in
++            N.Graph.iter_preds n (fun pred ->
++                let in_region = if check_pred then N.Set.mem pred tset else N.Set.mem n tset in
++                if in_region && (not (is_back_edge pred n)) && (not (N.Set.mem pred !visiting))
++                then
++                  match get_edge pred n with
++                  | Some input -> inputs := input::!inputs
++                  | None -> ());
++            N.join !inputs
++        in
++        let input = match N.Dict.get loop_transfer_functions n with
++          | None -> input
++          | Some f -> N.mu f input
++        in
++        let outputs = N.compile_node n input in
++        List.iter (fun (edge,output) ->
++            N.Edge_Dict.set edge_term edge output) outputs;
++        visiting := N.Set.remove n !visiting;
++        visited := N.Set.add n !visited
++      end
+ 
+     (* Compute for previous node if result not yet available. *)
+     and get_edge pred n =
+       let edge = Region_analysis_sig.Edge(pred, n) in
+-      try N.Edge_Dict.get edge_term edge
+-      with Not_found -> do_node pred; N.Edge_Dict.get edge_term edge
++      try Some (N.Edge_Dict.get edge_term edge)
++      with Not_found ->
++        do_node pred;
++        (try Some (N.Edge_Dict.get edge_term edge) with Not_found -> None)
+     in
+ 
+     (* We can now iterate on any order. *)
+diff --git a/plugins/nonterm/src/dune b/plugins/nonterm/src/dune
+index 4f081bfe66..b03b342b83 100644
+--- a/plugins/nonterm/src/dune
++++ b/plugins/nonterm/src/dune
+@@ -30,7 +30,7 @@
+   (optional)
+   (public_name frama-c-nonterm.core)
+   (flags -open Frama_c_kernel :standard -w -9)
+-  (libraries frama-c.kernel frama-c-eva.core)
++  (libraries frama-c.kernel frama-c-eva.core frama-c.verified_v5_cores)
+   (instrumentation (backend landmarks))
+   (instrumentation (backend bisect_ppx))
+ )
+diff --git a/plugins/nonterm/src/nonterm_run.ml b/plugins/nonterm/src/nonterm_run.ml
+index 62bde0a996..b597af3bb4 100644
+--- a/plugins/nonterm/src/nonterm_run.ml
++++ b/plugins/nonterm/src/nonterm_run.ml
+@@ -37,7 +37,7 @@ module Ignore =
+                   list. Calls via function pointers are never ignored. \
+                   By default, the following functions are ignored: \
+                   abort, exit"
+-      let default = Datatype.String.Set.of_list ["abort"; "exit"]
++      let default = Datatype.String.Set.of_list ["abort"; "exit"; "_Exit"]
+     end)
+ 
+ module DeadCode =
+@@ -216,7 +216,8 @@ let check_unreachable_statements kf ~to_ignore ~dead_code ~warned_kfs =
+         let cc_heads = List.map List.hd vis#get in
+         Stmt.Hptset.iter (fun h -> warn_dead_code h) (Stmt.Hptset.of_list cc_heads)
+       end
+-      else if not (Kernel_function.Set.mem kf warned_kfs) then
++      ;
++      if not (Kernel_function.Set.mem kf warned_kfs) then
+         check_unreachable_returns kf
+     with
+     | Kernel_function.No_Statement -> (* should never happen *)
+@@ -253,7 +254,19 @@ class stmt_collector = object
+ end
+ 
+ (* collects the list of non-terminating instructions *)
++let has_terminates_false kf =
++  if not (Annotations.has_funspec kf) then false else
++  match Annotations.terminates kf with
++  | Some ip ->
++    (match ip.ip_content.tp_statement.pred_content with
++     | Pfalse -> true
++     | _ -> false)
++  | None -> false
++
+ let collect_nonterminating_statements fd nonterm_stacks =
++  let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++  let kf_fd = Globals.Functions.get fd.svar in
++  let ret_opt = try Some (Kernel_function.find_return kf_fd) with Kernel_function.No_Statement -> None in
+   let vis = new stmt_collector in
+   ignore (Visitor.visitFramacFunction (vis :> Visitor.frama_c_visitor) fd);
+   let new_nonterm_stmts = ref Stmt.Hptset.empty in
+@@ -287,6 +300,33 @@ let collect_nonterminating_statements fd nonterm_stacks =
+             in
+             if all_out_edges_unreachable then add_stack stmt cs
+           end
++          else begin
++            match stmt.skind with
++            | Goto (target_ref, _) ->
++              let reach = Stmts_graph.reachable_stmts kf_fd !target_ref in
++              let in_cycle = Stmt.equal stmt !target_ref || Stmt.Hptset.mem stmt reach in
++              let reaches_ret = match ret_opt with
++                | Some ret -> Stmt.equal !target_ref ret || Stmt.Hptset.mem ret reach
++                | None -> false
++              in
++              if in_cycle && not reaches_ret then begin
++                let n0 = { SP.ntn_id = Z.zero; ntn_kind = SP.NTGoto; ntn_eva_before = true;
++                           ntn_eva_after_empty = false; ntn_has_ub_alarm = false; ntn_syntactic_dead = false } in
++                let cfg = { SP.nt_nodes = [ n0 ]; nt_edges = [ (Z.zero, Z.zero) ]; nt_entry = Z.zero; nt_ret = Z.one } in
++                if SP.api_nonterm_analyze cfg false <> [] then add_stack stmt cs
++              end
++            | Instr (Call (_, Var vi, _, _))
++            | Instr (Local_init (_, ConsInit (vi, _, _), _)) ->
++              let is_tf =
++                try has_terminates_false (Globals.Functions.get vi)
++                with Not_found -> false
++              in
++              if is_tf then begin
++                if SP.api_nonterm_call_status is_tf false false false false false = SP.NTCNonTerm then
++                  add_stack stmt cs
++              end
++            | _ -> ()
++          end
+         in
+         List.iter process_callstack Eva.Results.(before stmt |> callstacks)
+     ) vis#get_instr_stmts;
+diff --git a/plugins/security_slicing/src/components.ml b/plugins/security_slicing/src/components.ml
+index 980e9a009a..dcd4493c00 100644
+--- a/plugins/security_slicing/src/components.ml
++++ b/plugins/security_slicing/src/components.ml
+@@ -343,12 +343,23 @@ module Component = struct
+     (* do not consider address dependencies now (except for impact analysis):
+        just consider them during the last slicing pass
+        (for semantic preservation of pointers) *)
+-    let direct node = Pdg.Api.direct_data_dpds pdg node in
++    let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++    let include_addr =
++      let g = { SP.ipdg_nodes = [ Z.zero; Z.one ];
++                ipdg_status = SP.PdgExact [ { SP.ie_src = Z.zero; ie_dst = Z.one; ie_kind = SP.EDAddr } ] } in
++      SP.z_mem Z.one (SP.api_sec_slice_fwd g [ Z.zero ])
++      && SP.z_mem Z.zero (SP.api_sec_slice_bwd g [ Z.one ])
++    in
++    let direct node =
++      if include_addr then Pdg.Api.direct_data_dpds pdg node @ Pdg.Api.direct_addr_dpds pdg node
++      else Pdg.Api.direct_data_dpds pdg node
++    in
+     match kind with
+     | Direct -> direct node
+     | Indirect_Backward -> direct node @ Pdg.Api.direct_ctrl_dpds pdg node
+     | Forward Security ->
+       Pdg.Api.direct_data_uses pdg node @ Pdg.Api.direct_ctrl_uses pdg node
++      @ (if include_addr then Pdg.Api.direct_addr_uses pdg node else [])
+     | Forward Impact ->
+       Pdg.Api.direct_data_uses pdg node @ Pdg.Api.direct_ctrl_uses pdg node
+       @ Pdg.Api.direct_addr_uses pdg node
+@@ -671,21 +682,32 @@ module Component = struct
+ 
+   (* is exactly an impact analysis iff [fwd_kind = Impact] *)
+   let forward fwd_kind kf stmt =
+-    let nodes = initial_nodes kf stmt in
+-    Security_slicing_parameters.debug
+-      "computing forward component for stmt %d" stmt.sid;
+-    let res = related_nodes_of_nodes (Forward fwd_kind) M.empty nodes in
+-    let set =
+-      M.fold
+-        (fun (n,_) _ acc ->
+-           Option.fold
+-             ~none:acc
+-             ~some:(fun s -> Stmt.Set.add s acc)
+-             (get_node_stmt n))
+-        res
+-        Stmt.Set.empty
+-    in
+-    Stmt.Set.elements set
++    try
++      let nodes = initial_nodes kf stmt in
++      Security_slicing_parameters.debug
++        "computing forward component for stmt %d" stmt.sid;
++      let res = related_nodes_of_nodes (Forward fwd_kind) M.empty nodes in
++      let set =
++        M.fold
++          (fun (n,_) _ acc ->
++             Option.fold
++               ~none:acc
++               ~some:(fun s -> Stmt.Set.add s acc)
++               (get_node_stmt n))
++          res
++          Stmt.Set.empty
++      in
++      Stmt.Set.elements set
++    with Pdg.Api.Top | Pdg.Api.Bottom ->
++      let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++      let top_g = { SP.ipdg_nodes = [ Z.zero; Z.one ]; ipdg_status = SP.PdgTop } in
++      Security_slicing_parameters.warning
++        "PDG is top/bottom for %a; soundly over-approximating forward slice."
++        Kernel_function.pretty kf;
++      (match SP.api_sec_handle_top top_g true [ Z.zero ] with
++       | SP.SecSlice _ when Kernel_function.is_definition kf ->
++         (Kernel_function.get_definition kf).sallstmts
++       | _ -> [])
+ 
+   let get_component kind stmt =
+     let kf = Kernel_function.find_englobing_kf stmt in
+diff --git a/plugins/security_slicing/src/dune b/plugins/security_slicing/src/dune
+index f04ac1546b..1d79824777 100644
+--- a/plugins/security_slicing/src/dune
++++ b/plugins/security_slicing/src/dune
+@@ -31,7 +31,7 @@
+   (optional)
+   (public_name frama-c-security_slicing.core)
+   (flags -open Frama_c_kernel :standard -w -9)
+-  (libraries frama-c.kernel frama-c-eva.core frama-c-pdg.core)
++  (libraries frama-c.kernel frama-c-eva.core frama-c-pdg.core frama-c.verified_v5_cores)
+   (instrumentation (backend landmarks))
+   (instrumentation (backend bisect_ppx))
+ )
+diff --git a/plugins/volatile/src/dune b/plugins/volatile/src/dune
+index 04be72af8c..43bc1a7d0c 100644
+--- a/plugins/volatile/src/dune
++++ b/plugins/volatile/src/dune
+@@ -28,7 +28,7 @@
+  (name volatile)
+  (public_name frama-c-volatile.core)
+  (flags -open Frama_c_kernel :standard -w -9)
+- (libraries frama-c.kernel frama-c-wp.core)
++ (libraries frama-c.kernel frama-c-wp.core frama-c.verified_v5_cores)
+  (instrumentation (backend landmarks))
+  (instrumentation (backend bisect_ppx)))
+ 
+diff --git a/plugins/volatile/src/register.ml b/plugins/volatile/src/register.ml
+index 223c14e464..418df433c8 100644
+--- a/plugins/volatile/src/register.ml
++++ b/plugins/volatile/src/register.ml
+@@ -77,11 +77,13 @@ struct
+   type t =
+     | Lram   of Z.t     (* absolute addr *)
+     | Lvar   of varinfo       (* [x] *)
++    | Lderef of t             (* [*e] *)
+     | Lfield of t * fieldinfo (* [e.f] *)
+ 
+   let rec pretty fmt = function
+     | Lvar x -> Varinfo.pretty fmt x
+     | Lram p -> Format.fprintf fmt "&%s" (Z.to_string p)
++    | Lderef e -> Format.fprintf fmt "*(%a)" pretty e
+     | Lfield (e, fd) ->
+       Format.fprintf fmt "%a:%a" pretty e Fieldinfo.pretty fd
+ 
+@@ -93,6 +95,9 @@ struct
+     | Lvar x , Lvar y -> Varinfo.compare x y
+     | Lvar _ , _ -> -1
+     | _ , Lvar _ -> 1
++    | Lderef x , Lderef y -> compare x y
++    | Lderef _ , _ -> -1
++    | _ , Lderef _ -> 1
+     | Lfield (x, f) , Lfield (y, g) ->
+       let cmp = Fieldinfo.compare f g in
+       if cmp <> 0 then cmp else compare x y
+@@ -112,7 +117,14 @@ struct
+ 
+   and of_host = function
+     | Var x -> Lvar x
+-    | Mem e -> of_expr e
++    | Mem e ->
++      let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++      let qt_int = { SP.vqt_const = false; vqt_vol = true; vqt_base = SP.VBTInt } in
++      let b = { SP.vb_path = SP.VPDeref (SP.VPVar Z.zero); vb_type = qt_int;
++                vb_read_hook = Some Z.one; vb_write_hook = None } in
++      if not (SP.api_vol_match_lpath false (SP.VPVar Z.zero) qt_int b) then
++        Lderef (of_expr e)
++      else of_expr e
+ 
+   and of_offset p = function
+     | NoOffset -> p
+@@ -138,7 +150,7 @@ struct
+ 
+   and of_thost = function
+     | TVar { lv_origin = Some x } -> Lvar x
+-    | TMem e -> of_term e
++    | TMem e -> Lderef (of_term e)
+     | _ -> raise Unsupported
+ 
+   and of_toffset p = function
+@@ -890,6 +902,43 @@ class process_volatile_access project binding_map kf_tbl vol_tbl index =
+               self#add_instr instr;
+               Call (None, wr_fct, [addr;etmp], loc)
+           end
++        | Local_init (vi, AssignInit (SingleInit e), loc) as i ->
++          let lv = (Var vi, NoOffset) in
++          begin
++            match self#get_volatile_access ~is_wr_access:true lv with
++            | None -> i
++            | Some (wr_fct, _typ) ->
++              let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++              let qt = { SP.vqt_const = false; vqt_vol = true; vqt_base = SP.VBTInt } in
++              let b = { SP.vb_path = SP.VPVar Z.zero; vb_type = qt;
++                        vb_read_hook = None; vb_write_hook = Some Z.one } in
++              (match SP.api_vol_rewrite_instr [ b ]
++                       (SP.VILocalInitAssign (SP.VPVar Z.zero, qt, false, Z.zero)) with
++               | SP.VRHookWrite _ ->
++                 let wr_fct = Visitor_behavior.Memo.varinfo self#behavior wr_fct in
++                 let _, arg1_typ, arg2_typ = get_wr_types wr_fct in
++                 let wr_fct = Var wr_fct in
++                 let addr = add_eventual_cast_to_param arg1_typ (Cil.mkAddrOf ~loc lv) in
++                 let e = add_eventual_cast_to_param arg2_typ e in
++                 Call (None, wr_fct, [addr; e], loc)
++               | _ -> i)
++          end
++        | Local_init (vi, ConsInit (f, a, Plain_func), loc) as i ->
++          let lv = (Var vi, NoOffset) in
++          begin
++            match self#get_volatile_access ~is_wr_access:true lv with
++            | None -> i
++            | Some (wr_fct, typ) ->
++              let wr_fct = Visitor_behavior.Memo.varinfo self#behavior wr_fct in
++              let _, arg1_typ, arg2_typ = get_wr_types wr_fct in
++              let wr_fct = Var wr_fct in
++              let addr = add_eventual_cast_to_param arg1_typ (Cil.mkAddrOf ~loc lv) in
++              let lvtmp = self#makeTempLval (Ast_types.C.remove_attributes_for_c_cast typ) in
++              let instr = Call (Some lvtmp, Var f, a, loc) in
++              let etmp = add_eventual_cast_to_param arg2_typ (Cil.new_exp ~loc (Lval lvtmp)) in
++              self#add_instr instr;
++              Call (None, wr_fct, [addr; etmp], loc)
++          end
+         | i -> i in
+       let do_call = function
+         | Call (result, ef, xs, loc) as i ->

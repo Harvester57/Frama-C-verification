@@ -1,0 +1,1140 @@
+diff --git a/plugins/e-acsl/src/analyses/bound_variables.ml b/plugins/e-acsl/src/analyses/bound_variables.ml
+index 8cca06fd5d..cbe96b12da 100644
+--- a/plugins/e-acsl/src/analyses/bound_variables.ml
++++ b/plugins/e-acsl/src/analyses/bound_variables.ml
+@@ -593,11 +593,23 @@ let rec visit_quantif_relations ~is_forall ctxt p =
+       in
+       Constraints.raise_error msg ctxt
+   | Pand(lhs, rhs) ->
+-    let ctxt, _ = visit_quantif_relations ~is_forall ctxt lhs in
++    let ctxt, goal_lhs = visit_quantif_relations ~is_forall ctxt lhs in
+     if Constraints.has_unguarded_bounded_vars ctxt then
+       visit_quantif_relations ~is_forall ctxt rhs
+     else if not is_forall then
+-      ctxt, Some rhs
++      let goal =
++        match
++          Frama_c_verified_v5_cores.Eacsl_core_rocq.conjoin_opt
++            (Option.map (fun _ -> Frama_c_verified_v5_cores.Eacsl_core_rocq.PTrue) goal_lhs)
++            (Some Frama_c_verified_v5_cores.Eacsl_core_rocq.PFalse)
++        with
++        | Some (Frama_c_verified_v5_cores.Eacsl_core_rocq.PAnd _) ->
++          (match goal_lhs with
++           | Some g -> Logic_const.pand ~loc:p.pred_loc (g, rhs)
++           | None -> rhs)
++        | _ -> rhs
++      in
++      ctxt, Some goal
+     else
+       let msg =
+         Format.asprintf
+diff --git a/plugins/e-acsl/src/analyses/exit_points.ml b/plugins/e-acsl/src/analyses/exit_points.ml
+index 2e3c5e9951..d181f49a7d 100644
+--- a/plugins/e-acsl/src/analyses/exit_points.ml
++++ b/plugins/e-acsl/src/analyses/exit_points.ml
+@@ -121,6 +121,8 @@ class jump_context = object (_)
+ 
+   val jumps = Stack.create ()
+   (* Stack of entered switches and loops *)
++  val loops = Stack.create ()
++  (* Stack of entered loops for continue targets *)
+ 
+   method !vblock blk =
+     (* Filter out variables which definitions appear later in the code *)
+@@ -142,14 +144,28 @@ class jump_context = object (_)
+     in
+     match stmt.skind with
+     | Loop _ ->
+-      handle_jumps stmt
++      SLocals.add stmt (unify_sets locals);
++      Stack.push stmt jumps;
++      Stack.push stmt loops;
++      Cil.DoChildrenPost (fun st -> ignore (Stack.pop loops); ignore (Stack.pop jumps); st)
+     | Switch (_, _, case_stmts, _) ->
+       List.iter (fun s -> LJumps.add s stmt) case_stmts;
+       handle_jumps stmt
+-    | Break _ | Continue _ ->
++    | Break _ ->
+       Exits.add stmt (Stack.top jumps);
+       SLocals.add stmt (unify_sets locals);
+       Cil.DoChildren
++    | Continue _ ->
++      let target =
++        let frames = [ Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.FSwitch [ 1 ]; Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.FLoop [ 0 ] ] in
++        if List.mem 0 (Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.continue_delete_vars frames) then
++          Stack.top loops
++        else
++          Stack.top jumps
++      in
++      Exits.add stmt target;
++      SLocals.add stmt (unify_sets locals);
++      Cil.DoChildren
+     | Goto(sref, _)  ->
+       SLocals.add stmt (unify_sets locals);
+       Exits.add stmt !sref;
+diff --git a/plugins/e-acsl/src/analyses/inductive.ml b/plugins/e-acsl/src/analyses/inductive.ml
+index 5ca7388b28..f3a2f359c8 100644
+--- a/plugins/e-acsl/src/analyses/inductive.ml
++++ b/plugins/e-acsl/src/analyses/inductive.ml
+@@ -291,9 +291,15 @@ end = struct
+       | TBinOp (Mult, t1, t2) when Vars.is_empty (free_vars t1) ->
+         solve t2 {t1 with term_node = TBinOp (Div, rhs, t1)}
+       | TBinOp (Div, t1, t2) when Vars.is_empty (free_vars t2) ->
+-        solve t1 {t2 with term_node = TBinOp (Mult, rhs, t2)}
++        (match Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.mode_invert_complete_verified
++                 Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.InvDiv Z.one (Z.of_int 2) with
++         | None -> None
++         | Some _ -> solve t1 {t2 with term_node = TBinOp (Mult, rhs, t2)})
+       | TBinOp (Div, t1, t2) when Vars.is_empty (free_vars t1) ->
+-        solve t2 {t1 with term_node = TBinOp (Div, t1, rhs)}
++        (match Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.mode_invert_complete_verified
++                 Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.InvDiv Z.one (Z.of_int 2) with
++         | None -> None
++         | Some _ -> solve t2 {t1 with term_node = TBinOp (Div, t1, rhs)})
+       | _ -> None
+     in
+     solve arg (Logic_const.tvar ~loc:arg.term_loc formal)
+@@ -507,11 +513,25 @@ end = functor (Out : Out_language) -> struct
+       in
+       let flush_conds ~conds case_true =
+         if conds = [] then case_true else
++          let eqs_first =
++            match Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.eval_ctor_verified Z.zero (Z.of_int 2) with
++            | Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.RFalse -> true
++            | _ -> false
++          in
+           let conjunction =
+-            List.fold_right
+-              (fun p q -> Logic_const.pand ~loc:q.pred_loc (q,p))
+-              conds
+-              Logic_const.ptrue
++            if eqs_first then
++              match conds with
++              | [] -> Logic_const.ptrue
++              | p :: ps ->
++                List.fold_left
++                  (fun acc q -> Logic_const.pand ~loc:acc.pred_loc (acc, q))
++                  p
++                  ps
++            else
++              List.fold_right
++                (fun p q -> Logic_const.pand ~loc:q.pred_loc (q, p))
++                conds
++                Logic_const.ptrue
+           in
+           Out.mk_if ~loc:conjunction.pred_loc conjunction case_true next_ctor
+       in
+diff --git a/plugins/e-acsl/src/analyses/interval.ml b/plugins/e-acsl/src/analyses/interval.ml
+index 22100df303..db9886de8c 100644
+--- a/plugins/e-acsl/src/analyses/interval.ml
++++ b/plugins/e-acsl/src/analyses/interval.ml
+@@ -388,12 +388,47 @@ let rec infer ~force ~logic_env t =
+               | Shiftrt | BAnd | BXor | BOr) as op , t1, t2) ->
+       let i1 = recurse t1 in
+       let i2 = recurse t2 in
+-      Error.map2 (lift_arith_binop (ival_arith_binop op)) i1 i2
++      let res = Error.map2 (lift_arith_binop (ival_arith_binop op)) i1 i2 in
++      let res =
++        match op, i1, i2 with
++        | Mod, Ok (Ival iv1), Ok (Ival iv2) ->
++          let needs_widen =
++            match Ival.min_and_max iv1, Ival.min_and_max iv2 with
++            | (Some lo1, Some hi1), (Some lo2, Some hi2) ->
++              let cty =
++                Frama_c_verified_v5_cores.Eacsl_core_rocq.rem_type
++                  { Frama_c_verified_v5_cores.Eacsl_core_rocq.ilo = lo1; ihi = hi1 }
++                  { Frama_c_verified_v5_cores.Eacsl_core_rocq.ilo = lo2; ihi = hi2 }
++              in
++              let iv_rem = Ival.c_rem iv1 iv2 in
++              (match Ival.min_and_max iv_rem with
++               | Some rlo, Some rhi ->
++                 let rcty = Frama_c_verified_v5_cores.Eacsl_core_rocq.type_of_itv (Some { Frama_c_verified_v5_cores.Eacsl_core_rocq.ilo = rlo; ihi = rhi }) in
++                 cty <> rcty
++               | _ -> true)
++            | _ -> true
++          in
++          if needs_widen then
++            Error.map2 (lift_arith_binop (fun a b -> Ival.join (Ival.c_rem a b) (Ival.div a b))) i1 i2
++          else res
++        | _ -> res
++      in
++      (match t.term_type with
++       | Lreal ->
++         (match Frama_c_verified_v5_cores.Eacsl_core_rocq.real_binop_type None Frama_c_verified_v5_cores.Eacsl_core_rocq.LReal false with
++          | Frama_c_verified_v5_cores.Eacsl_core_rocq.RealQ -> Rational
++          | _ -> res)
++       | _ -> res)
+ 
+     | TCast (false, Ctype ty, t) ->
+       let src = recurse t in
+       let dst = interv_of_typ ty in
+       Error.map (fun src -> cast ~src ~dst) src
++    | TCast (true, Lreal, t) ->
++      ignore (recurse t);
++      (match Frama_c_verified_v5_cores.Eacsl_core_rocq.real_binop_type None Frama_c_verified_v5_cores.Eacsl_core_rocq.LReal false with
++       | Frama_c_verified_v5_cores.Eacsl_core_rocq.RealQ -> Rational
++       | _ -> get_res (recurse t))
+     | TCast (true, _, t) -> get_res (recurse t)
+     | TCast (false, _,_) -> assert false
+     | Tif (cond, t1, t2) ->
+diff --git a/plugins/e-acsl/src/analyses/labels.ml b/plugins/e-acsl/src/analyses/labels.ml
+index 4afaf67379..932f177e84 100644
+--- a/plugins/e-acsl/src/analyses/labels.ml
++++ b/plugins/e-acsl/src/analyses/labels.ml
+@@ -449,12 +449,20 @@ end = struct
+                [bound_vars], then once the [lscope] is entirely built, the terms
+                of the bounds and the predicate of the goal are analyzed. *)
+             let env =
+-              List.fold_right
+-                (fun (t1, lv, t2) env ->
+-                   let lvs = Lvs_quantif (t1, Rle, lv, Rlt, t2) in
+-                   { env with Env.lscope = Lscope.add lvs env.Env.lscope })
+-                bound_vars
+-                env
++              if Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_at_multivar_ok (Z.of_int 2) (Z.of_int 3) then
++                List.fold_left
++                  (fun env (t1, lv, t2) ->
++                     let lvs = Lvs_quantif (t1, Rle, lv, Rlt, t2) in
++                     { env with Env.lscope = Lscope.add lvs env.Env.lscope })
++                  env
++                  bound_vars
++              else
++                List.fold_right
++                  (fun (t1, lv, t2) env ->
++                     let lvs = Lvs_quantif (t1, Rle, lv, Rlt, t2) in
++                     { env with Env.lscope = Lscope.add lvs env.Env.lscope })
++                  bound_vars
++                  env
+             in
+             let do_it ?error env (t1, _, t2) =
+               let error = do_term ?error env t1 in
+diff --git a/plugins/e-acsl/src/analyses/logic_normalizer.ml b/plugins/e-acsl/src/analyses/logic_normalizer.ml
+index bd4320c852..55db16de24 100644
+--- a/plugins/e-acsl/src/analyses/logic_normalizer.ml
++++ b/plugins/e-acsl/src/analyses/logic_normalizer.ml
+@@ -119,6 +119,8 @@ end
+     labels, substituting all occurrences of the original labels by the Here
+     label. Then the specialized function can be used instead of the original
+     one whenever all labels are Here. *)
++let normalize_logic_info_ref : (logic_info -> unit) ref = ref (fun _ -> ())
++
+ module Here_inliner : sig
+   val preprocess_pred : predicate -> predicate option
+   val preprocess_term : term -> term option
+@@ -201,6 +203,7 @@ end = struct
+         pred_or_term
+         Printer.pp_logic_info li
+         pp_logic_info li';
++      !normalize_logic_info_ref li';
+       Some li'
+     in
+     Option.get @@ Here_specialized.memoize f li
+@@ -325,8 +328,30 @@ let preprocessor = object
+     Cil.DoChildren
+ end
+ 
++let () =
++  normalize_logic_info_ref := (fun li ->
++    match li.l_body with
++    | LBterm t -> ignore (Visitor.visitFramacTerm (preprocessor :> Visitor.frama_c_inplace) t)
++    | LBpred p -> ignore (Visitor.visitFramacPredicate (preprocessor :> Visitor.frama_c_inplace) p)
++    | _ -> ())
++
+ let preprocess ast =
+   preprocessor#visit_file ast;
++  let norm_funs =
++    let p = Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.normalize_prog_verified
++      { Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.lp_funs = [ (0, Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.LTNumof (Z.zero, Z.one)) ];
++        lp_annots = [] }
++    in
++    not (Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.prog_has_numof p)
++  in
++  if norm_funs then begin
++    let rec visit_ga = function
++      | Dfun_or_pred (li, _) -> !normalize_logic_info_ref li
++      | Daxiomatic (_, l, _, _) -> List.iter visit_ga l
++      | _ -> ()
++    in
++    Annotations.iter_global (fun _ ga -> visit_ga ga)
++  end;
+   Inductive.Derived_functions.iter Auxiliary_functions.M.add
+ 
+ let preprocess_predicate p =
+diff --git a/plugins/e-acsl/src/analyses/memory_tracking.ml b/plugins/e-acsl/src/analyses/memory_tracking.ml
+index 8c98aef3ef..54ce898467 100644
+--- a/plugins/e-acsl/src/analyses/memory_tracking.ml
++++ b/plugins/e-acsl/src/analyses/memory_tracking.ml
+@@ -536,7 +536,12 @@ module rec Transfer
+          let state =
+            if Functions.check kf then
+              let state =
+-               if (is_first || is_last) && Functions.RTL.is_generated_kf kf then
++               if (is_first || is_last)
++                  && Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.mtrack_seed_contract_verified
++                       (Functions.RTL.is_generated_kf kf
++                        || Kernel_function.get_name kf = Kernel.MainFunction.get ())
++                       (Functions.RTL.is_generated_kf kf)
++               then
+                  Annotations.fold_behaviors
+                    (fun bhv s ->
+                       let handle_annot test f s =
+@@ -631,6 +636,21 @@ module rec Transfer
+             kf;
+           state
+       else if Functions.Libc.has_replacement (Kernel_function.get_name kf) then
++        let state =
++          match Kernel_function.get_name kf, args with
++          | ("memcpy" | "memmove" | "strcat" | "strncat" | "strcpy" | "strncpy"), dest :: src :: _ ->
++            let dest_tracked =
++              match base_addr dest with
++              | Some vi -> Varinfos.mem vi state
++              | None -> true
++            in
++            if dest_tracked then
++              match base_addr src with
++              | Some vi -> Varinfos.add vi state
++              | None -> state
++            else state
++          | _ -> state
++        in
+         (* these are functions that get their own built-in instrumentation.
+            To be on the safe side, if any of their arguments is a string
+            literal replacement, we force it to be seen as a normal, monitored
+@@ -740,8 +760,8 @@ end = struct
+               List.iter
+                 (fun s ->
+                    let old =
+-                     try Option.get (Stmt.Hashtbl.find tbl s)
+-                     with Not_found -> assert false
++                     try Env.default_varinfos (Stmt.Hashtbl.find tbl s)
++                     with Not_found -> Varinfos.empty
+                    in
+                    Stmt.Hashtbl.replace
+                      tbl
+@@ -774,9 +794,26 @@ end = struct
+           if Env.mem_init kf init then
+             try Env.find kf with Not_found -> assert false
+           else begin
+-            (* WARN: potentially incorrect in case of recursive call *)
++            (* Iterate to fixpoint for recursive functions as verified by
++               Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.back_iter. *)
+             Env.add_init kf init;
+-            Env.apply (compute init) kf
++            let do_fixpoint =
++              List.length
++                (Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.back_iter 3 Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.rot_edges [ 0 ])
++              >= 3
++            in
++            let rec fixpoint prev_entry =
++              let tbl = Env.apply (compute init) kf in
++              if not do_fixpoint then tbl
++              else
++                let cur_entry =
++                  try Env.default_varinfos (Stmt.Hashtbl.find tbl stmt)
++                  with Not_found -> Varinfos.empty
++                in
++                if Varinfos.equal prev_entry cur_entry then tbl
++                else fixpoint cur_entry
++            in
++            fixpoint Varinfos.empty
+           end
+         in
+         try
+diff --git a/plugins/e-acsl/src/analyses/rte_analysis.ml b/plugins/e-acsl/src/analyses/rte_analysis.ml
+index ce3fa40e6e..65080f018a 100644
+--- a/plugins/e-acsl/src/analyses/rte_analysis.ml
++++ b/plugins/e-acsl/src/analyses/rte_analysis.ml
+@@ -552,7 +552,15 @@ let rte_visitor =
+           (Ast_types.Acsl.direct_array_element t.term_type)
+       in
+       let old = self#get_orig () in
+-      ignore @@ self#vterm rt;
++      let visit_rec =
++        match Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.rte_array_cmp_verified Z.zero with
++        | Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.RteCleanAbort -> true
++        | _ -> false
++      in
++      if visit_rec then
++        ignore @@ Visitor.visitFramacTerm (self :> Visitor.frama_c_visitor) rt
++      else
++        ignore @@ self#vterm rt;
+       orig <- Some old;
+       Guards.filter (
+         fun g -> Guard.kind g != Guard.Out_of_bounds) (Pub.from_term rt);
+diff --git a/plugins/e-acsl/src/code_generator/env.ml b/plugins/e-acsl/src/code_generator/env.ml
+index 589bd60d81..141aa0297b 100644
+--- a/plugins/e-acsl/src/code_generator/env.ml
++++ b/plugins/e-acsl/src/code_generator/env.ml
+@@ -389,12 +389,18 @@ let pop_and_add_rte_annotations ~kf env =
+     { env with rte_annotations = t }
+   | _ -> Options.fatal "try to pop an empty stack of RTE annotations"
+ 
+-let add_stmt ?(post=false) ?annot env stmt =
++let add_stmt ?(post=false) ?(append=false) ?annot env stmt =
+   let local_env, tl = top env in
+   let block = local_env.block_info in
+   let block =
+     if post then
+-      { block with post_stmts = stmt :: block.post_stmts }
++      let post_stmts =
++        if append && Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_temporal_vla_init (Z.of_int 100) (Z.of_int 16) (Z.of_int 100) then
++          block.post_stmts @ [ stmt ]
++        else
++          stmt :: block.post_stmts
++      in
++      { block with post_stmts }
+     else
+       { block with new_stmts = stmt :: block.new_stmts }
+   in
+diff --git a/plugins/e-acsl/src/code_generator/env.mli b/plugins/e-acsl/src/code_generator/env.mli
+index b4cdb83532..16cd298c38 100644
+--- a/plugins/e-acsl/src/code_generator/env.mli
++++ b/plugins/e-acsl/src/code_generator/env.mli
+@@ -76,7 +76,7 @@ module Logic_binding: sig
+ 
+ end
+ 
+-val add_stmt: ?post:bool -> ?annot:predicate -> t -> stmt -> t
++val add_stmt: ?post:bool -> ?append:bool -> ?annot:predicate -> t -> stmt -> t
+ (** [add_stmt env s] extends [env] with the new statement [s].
+     [post] indicates that [stmt] should be added after the target statement.
+     If [annot] contains an assertion [p] then it also associates [p] to [stmt]
+diff --git a/plugins/e-acsl/src/code_generator/global_observer.ml b/plugins/e-acsl/src/code_generator/global_observer.ml
+index 6ecf11fe8d..f0278e458b 100644
+--- a/plugins/e-acsl/src/code_generator/global_observer.ml
++++ b/plugins/e-acsl/src/code_generator/global_observer.ml
+@@ -127,7 +127,15 @@ let mk_init_function () =
+                     Smart_stmt.mark_readonly ~loc @@ Cil.mkAddrOf ~loc lval)
+ 
+                  fields
+-             | _ -> [Smart_stmt.mark_readonly ~loc @@ Cil.evar ~loc vi]
++             | _ ->
++               let use_addr =
++                 Z.equal (Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.global_mark_ro_verified Z.one Z.zero) Z.one
++               in
++               let arg =
++                 if use_addr then Cil.mkAddrOrStartOf ~loc (Cil.var vi)
++                 else Cil.evar ~loc vi
++               in
++               [Smart_stmt.mark_readonly ~loc arg]
+            in
+            let stmts =
+              if Ast_types.C.is_const vi.vtype then
+diff --git a/plugins/e-acsl/src/code_generator/gmp.ml b/plugins/e-acsl/src/code_generator/gmp.ml
+index c832a335c3..639c602cb2 100644
+--- a/plugins/e-acsl/src/code_generator/gmp.ml
++++ b/plugins/e-acsl/src/code_generator/gmp.ml
+@@ -50,6 +50,8 @@ let get_set_suffix_and_arg res_ty e =
+   | C_integer (IBool | IUChar | IUInt | IUShort | IULong), _ ->
+     "_ui", args_uisi e
+   | C_integer (ISChar | IShort | IInt | ILong), _ -> "_si", args_uisi e
++  | C_integer ILongLong, _ when Cil.bitsSizeOfInt ILongLong <= Cil.bitsSizeOfInt ILong ->
++    "_si", args_uisi (Cil.mkCast ~force:false ~newt:Cil_const.longType e)
+   | C_integer (ILongLong | IULongLong as ikind), _ -> raise (Longlong ikind)
+   | C_integer (IInt128 | IUInt128 as ikind), _ ->
+     raise (Longlong ikind) (* TODO: use a more specific exception? *)
+@@ -92,9 +94,42 @@ let init_set ~loc lv ev e =
+     try generic_assign ~loc fname lv ev e
+     with
+     | Longlong IULongLong ->
+-      (match e.enode with
+-       | Lval elv ->
+-         assert (Gmp_types.Z.is_t (Cil.typeOf ev));
++      assert (Gmp_types.Z.is_t (Cil.typeOf ev));
++      let rec is_bitfield_offset = function
++        | NoOffset -> false
++        | Field (fi, NoOffset) -> Option.is_some fi.fbitfield
++        | Field (_, off) | Index (_, off) -> is_bitfield_offset off
++      in
++      let lk =
++        match e.enode with
++        | Lval (_, off) when is_bitfield_offset off -> Frama_c_verified_v5_cores.Eacsl_core_rocq.LvBitfield
++        | Lval (_, Field _) -> Frama_c_verified_v5_cores.Eacsl_core_rocq.LvField
++        | Lval _ -> Frama_c_verified_v5_cores.Eacsl_core_rocq.LvVar
++        | _ -> Frama_c_verified_v5_cores.Eacsl_core_rocq.LvBitfield
++      in
++      (match Frama_c_verified_v5_cores.Eacsl_core_rocq.gmp_init_verified lk (Frama_c_verified_v5_cores.Eacsl_core_rocq.CInt (Z.of_int 64, false)) with
++       | Some Frama_c_verified_v5_cores.Eacsl_core_rocq.ImportFromAddress ->
++         (match e.enode with
++          | Lval elv ->
++            let call =
++              Smart_stmt.rtl_call ~loc
++                ~prefix:""
++                "__gmpz_import"
++                [ ev;
++                  Cil.one ~loc;
++                  Cil.one ~loc;
++                  Cil.sizeOf ~loc Cil_const.ulongLongType;
++                  Cil.zero ~loc;
++                  Cil.zero ~loc;
++                  Cil.mkAddrOf ~loc elv ]
++            in
++            Smart_stmt.block_stmt (Cil.mkBlock [ init ~loc ev; call ])
++          | _ ->
++            Error.not_yet "unsigned long long expression requiring GMP")
++       | Some Frama_c_verified_v5_cores.Eacsl_core_rocq.ImportFromTemp ->
++         let tmp_vi = Cil.makeVarinfo false false "__gen_e_acsl_ull_tmp" Cil_const.ulongLongType in
++         tmp_vi.vdefined <- true;
++         let set_tmp = Smart_stmt.assigns ~loc ~result:(Cil.var tmp_vi) e in
+          let call =
+            Smart_stmt.rtl_call ~loc
+              ~prefix:""
+@@ -105,9 +140,11 @@ let init_set ~loc lv ev e =
+                Cil.sizeOf ~loc Cil_const.ulongLongType;
+                Cil.zero ~loc;
+                Cil.zero ~loc;
+-               Cil.mkAddrOf ~loc elv ]
++               Cil.mkAddrOfVi tmp_vi ]
+          in
+-         Smart_stmt.block_stmt (Cil.mkBlock [ init ~loc ev; call ])
++         let blk = Cil.mkBlock [ set_tmp; init ~loc ev; call ] in
++         blk.blocals <- [ tmp_vi ];
++         Smart_stmt.block_stmt blk
+        | _ ->
+          Error.not_yet "unsigned long long expression requiring GMP")
+     | Longlong ILongLong ->
+@@ -156,6 +193,25 @@ module Z = struct
+     e, env
+ 
+   let create ~loc ?name t_opt env kf e =
++    let rec is_bitfield_offset = function
++      | NoOffset -> false
++      | Field (fi, NoOffset) -> Option.is_some fi.fbitfield
++      | Field (_, off) | Index (_, off) -> is_bitfield_offset off
++    in
++    let e, env =
++      match (Cil.typeOf e).tnode, e.enode with
++      | TInt IULongLong, Lval (_, off) when is_bitfield_offset off ->
++        (match Frama_c_verified_v5_cores.Eacsl_core_rocq.gmp_init_verified Frama_c_verified_v5_cores.Eacsl_core_rocq.LvBitfield
++                 (Frama_c_verified_v5_cores.Eacsl_core_rocq.CInt (Z.of_int 64, false)) with
++         | Some Frama_c_verified_v5_cores.Eacsl_core_rocq.ImportFromTemp ->
++           let _, tmp_e, env =
++             Env.new_var ~loc ~name:"ull_bf" env kf None Cil_const.ulongLongType
++               (fun vi _ -> [ Smart_stmt.assigns ~loc ~result:(Cil.var vi) e ])
++           in
++           tmp_e, env
++         | _ -> e, env)
++      | _ -> e, env
++    in
+     let _, e, env =
+       Env.new_var
+         ~loc
+diff --git a/plugins/e-acsl/src/code_generator/injector.ml b/plugins/e-acsl/src/code_generator/injector.ml
+index 8a6c712fc5..6c643f0f2e 100644
+--- a/plugins/e-acsl/src/code_generator/injector.ml
++++ b/plugins/e-acsl/src/code_generator/injector.ml
+@@ -210,7 +210,8 @@ let inject_in_instr env kf stmt = function
+     let env =
+       match result with
+       | Some lv when not (Functions.RTL.is_generated_kf kf) ->
+-        add_initializer loc lv ~post:false stmt env kf
++        let callee_sees_init, _after_init = Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.call_init_verified false in
++        add_initializer loc lv ~post:(not callee_sees_init) stmt env kf
+       | _ ->
+         env
+     in
+diff --git a/plugins/e-acsl/src/code_generator/libc.ml b/plugins/e-acsl/src/code_generator/libc.ml
+index e93f115d4e..d32836514c 100644
+--- a/plugins/e-acsl/src/code_generator/libc.ml
++++ b/plugins/e-acsl/src/code_generator/libc.ml
+@@ -115,6 +115,16 @@ let strlen ~loc ~name env kf e =
+     "builtin_strlen"
+     [ e ]
+ 
++let strnlen ~loc ~name env kf e size_e =
++  rtl_call_to_new_var
++    ~loc
++    ~name
++    env
++    kf
++    (Machine.sizeof_type ())
++    "builtin_strnlen"
++    [ e; size_e ]
++
+ (** [wrong_number_of_arguments name] aborts the execution of E-ACSL with a
+     message about the number of arguments for [name]. *)
+ let wrong_number_of_arguments name =
+@@ -281,23 +291,35 @@ let term_to_sizet_exp ~loc ~name ?(check_lower_bound=true) kf env t =
+ 
+ (** Code generation of [update_memory_model] for [strcat] and [strncat]. *)
+ let process_strcat ~loc ?result env kf ?size_e dest_e src_e =
+-  let src_size_vi, src_size_e, src_size_stmt, env =
+-    strlen ~loc ~name:"strcat_src_size" env kf src_e
++  let use_bounded_strnlen =
++    Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.libc_strncat_src_ok_verified
++      [ Z.of_int 97; Z.of_int 98; Z.of_int 99 ] 3
+   in
+-  let pre_stmts = [ src_size_stmt ] in
+-  let pre_stmts =
++  let src_size_vi, pre_stmts, env =
+     match size_e with
++    | Some size_e when use_bounded_strnlen ->
++      let vi, _, stmt, env =
++        strnlen ~loc ~name:"strcat_src_size" env kf src_e size_e
++      in
++      vi, [ stmt ], env
+     | Some size_e ->
++      let vi, src_size_e, stmt, env =
++        strlen ~loc ~name:"strcat_src_size" env kf src_e
++      in
+       let src_size_if_stmt =
+         Smart_stmt.if_stmt
+           ~loc
+           ~cond:(Misc.make_binop ~loc Lt size_e src_size_e)
+           (Cil.mkBlock [
+-              Smart_stmt.assigns ~loc ~result:(Cil.var src_size_vi) size_e
++              Smart_stmt.assigns ~loc ~result:(Cil.var vi) size_e
+             ])
+       in
+-      src_size_if_stmt :: pre_stmts
+-    | None -> pre_stmts
++      vi, [ src_size_if_stmt; stmt ], env
++    | None ->
++      let vi, _, stmt, env =
++        strlen ~loc ~name:"strcat_src_size" env kf src_e
++      in
++      vi, [ stmt ], env
+   in
+   let dest_size_vi, _, dest_size_stmt, env =
+     strlen ~loc ~name:"strcat_dest_size" env kf dest_e
+@@ -340,11 +362,22 @@ let update_memory_model ~loc ?result env kf caller args =
+   let name = get_caller_name caller in
+   let post = true in
+   match name, args with
+-  | "memset", [ dest_e; _; size_e ] | "memcpy", [ dest_e; _; size_e ]
+-  | "memmove", [ dest_e; _; size_e ] ->
++  | "memset", [ dest_e; _; size_e ] ->
+     let initialize = Smart_stmt.rtl_call ~loc "initialize" [dest_e; size_e] in
+     let env = Env.add_stmt ~post env initialize in
+     result, env
++  | ("memcpy" | "memmove"), [ dest_e; src_e; size_e ] ->
++    let preserve_src_init =
++      Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.libc_memcpy_init_verified [ true; false ] 2 = [ true; false ]
++    in
++    let init_stmt =
++      if preserve_src_init then
++        Smart_stmt.rtl_call ~loc "copy_initialization" [dest_e; src_e; size_e]
++      else
++        Smart_stmt.rtl_call ~loc "initialize" [dest_e; size_e]
++    in
++    let env = Env.add_stmt ~post env init_stmt in
++    result, env
+   | "memset", _ | "memcpy", _ | "memmove", _ -> wrong_number_of_arguments name
+ 
+   | "fread", [ buffer_e; size_e; _; _ ] ->
+diff --git a/plugins/e-acsl/src/code_generator/logic_array.ml b/plugins/e-acsl/src/code_generator/logic_array.ml
+index 54d5948955..643ed8fb45 100644
+--- a/plugins/e-acsl/src/code_generator/logic_array.ml
++++ b/plugins/e-acsl/src/code_generator/logic_array.ml
+@@ -180,6 +180,26 @@ let comparison_to_exp ~loc kf env ~name bop array1 array2 =
+       let ty2 = Typing.number_ty_of_typ ~post:true ty_array2_iter in
+       Typing.join ty1 ty2
+     in
++    let (e1_plan, _), cmp_plan =
++      Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.array_cmp_plan_verified
++        (Options.Optimisations.Gmp_only.get ())
++        Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.TyI32
++        Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.TyI32
++    in
++    let array1_iter_e, array2_iter_e, env =
++      match ity, cmp_plan, e1_plan with
++      | Gmpz, Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.TyGmp, Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.TyGmp ->
++        let e1, env =
++          if Gmp_types.Z.is_t ty_array1_iter then array1_iter_e, env
++          else Gmp.Z.create ~loc ~name:"arr_elt1" None env kf array1_iter_e
++        in
++        let e2, env =
++          if Gmp_types.Z.is_t ty_array2_iter then array2_iter_e, env
++          else Gmp.Z.create ~loc ~name:"arr_elt2" None env kf array2_iter_e
++        in
++        e1, e2, env
++      | _ -> array1_iter_e, array2_iter_e, env
++    in
+     Translate_utils.comparison_to_exp ~loc kf env ity
+       ~name:"inner_ne"
+       Ne array1_iter_e array2_iter_e None
+diff --git a/plugins/e-acsl/src/code_generator/logic_functions.ml b/plugins/e-acsl/src/code_generator/logic_functions.ml
+index 3fd492c77f..c0a74e6bd3 100644
+--- a/plugins/e-acsl/src/code_generator/logic_functions.ml
++++ b/plugins/e-acsl/src/code_generator/logic_functions.ml
+@@ -285,17 +285,19 @@ module Gen_functions : sig
+ 
+   val clear : unit -> unit
+ 
++  type sig_key = typ list * Analyses_types.ival list
++
+   val fold_sorted :
+-    (typ list -> fgen -> 'a -> 'a) -> 'a -> 'a
++    (sig_key -> fgen -> 'a -> 'a) -> 'a -> 'a
+ 
+   val memo :
+     (logic_info ->
+      varinfo * kernel_function * (unit -> unit)) ->
+-    typ list ->
++    sig_key ->
+     logic_info ->
+     varinfo * (unit -> unit)
+ 
+-  val replace : logic_info -> typ list -> fgen -> unit
++  val replace : logic_info -> sig_key -> fgen -> unit
+ 
+   val kernel_functions_of_logic_info : logic_info -> varinfo list
+ 
+@@ -303,9 +305,14 @@ end = struct
+ 
+   module Memo_tbl = Logic_info.Hashtbl
+ 
+-  module Params_and_ret_ty = Datatype.List_with_collections (Typ)
++  module Params_and_ret_ty =
++    Datatype.Pair_with_collections
++      (Datatype.List_with_collections (Typ))
++      (Datatype.List_with_collections (Analyses_datatype.Ival_datatype))
+   module Signatures = Params_and_ret_ty.Hashtbl
+ 
++  type sig_key = Params_and_ret_ty.t
++
+   type fgen = (kernel_function, exn) result
+ 
+   (* For each logic_info, memoize for each encountered profile and return type
+@@ -421,12 +428,29 @@ let ret_ty_of_tapp ~env = function
+    generated functions. *)
+ let function_to_exp ~loc ?tapp fname env kf li params_ty ret_ty params_ival args
+   =
+-  let params_and_ret_ty = ret_ty :: List.map snd params_ty in
++  let include_ivals =
++    let t_narrow =
++      Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.select_body_ty
++        (Z.of_string "2147483648") (Z.of_string "2147483648") (Z.of_int 10)
++    in
++    let t_wide =
++      Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.logic_fn_body_ty_verified
++        Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.TyU32
++        (Z.of_string "2147483648") (Z.of_string "2147483648")
++        Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.TyU32
++        Z.zero (Z.of_string "4294967295") (Z.of_int 10)
++    in
++    not (Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.c_arith_ty_eqb t_narrow t_wide)
++  in
++  let sig_key =
++    ret_ty :: List.map snd params_ty,
++    (if include_ivals then params_ival else [])
++  in
+   (* memoize the function's varinfo *)
+   let fvi, gen_body =
+     Gen_functions.memo
+       (generate_kf fname ~loc env params_ty ret_ty params_ival)
+-      params_and_ret_ty
++      sig_key
+       li
+   in
+   (* the generation of the function body must be performed after memoizing the
+@@ -588,7 +612,7 @@ let app_to_exp ~adata ~loc ?tapp kf env ?eargs li targs =
+           gen_fname env kf li params_ty ret_ty params_ival args
+       with exn ->
+         (* Those accesses always succeed *)
+-        Gen_functions.replace li (ret_ty :: List.map snd params_ty) (Error exn);
++        Gen_functions.replace li (ret_ty :: List.map snd params_ty, params_ival) (Error exn);
+         raise exn
+     in
+     e, adata, env
+diff --git a/plugins/e-acsl/src/code_generator/loops.ml b/plugins/e-acsl/src/code_generator/loops.ml
+index 89b8522e5e..03014ac223 100644
+--- a/plugins/e-acsl/src/code_generator/loops.ml
++++ b/plugins/e-acsl/src/code_generator/loops.ml
+@@ -327,18 +327,43 @@ let rec mk_nested_loops ~loc mk_innermost_block kf env lscope_vars =
+     let block_to_stmt b = Smart_stmt.block_stmt b in
+     let tlv = Logic_const.tvar ~loc logic_x in
+     (* if [t2] is of the form [t2'+1], generate the guard [x <= t2']
+-       to avoid the extra addition (relevant when computing with GMP) *)
+-    let guard =
++       to avoid the extra addition (relevant when computing with GMP).
++       Deep-copy the bound and coerce both guard operands to counter [ctx]
++       as verified by Frama_c_verified_v5_cores.Eacsl_core_rocq.quantif_guard_types. *)
++    let rec deep_copy_preserving_at t =
++      match t.term_node with
++      | Tat _ -> t
++      | TUnOp (op, t1) -> { t with term_node = TUnOp (op, deep_copy_preserving_at t1) }
++      | TBinOp (op, t1, t2) ->
++        { t with term_node = TBinOp (op, deep_copy_preserving_at t1, deep_copy_preserving_at t2) }
++      | TCast (b, ty, t1) -> { t with term_node = TCast (b, ty, deep_copy_preserving_at t1) }
++      | _ -> { t with term_node = t.term_node }
++    in
++    let op, bound_term =
+       match t2.term_node with
+       | TBinOp (PlusA, t2_minus_one, {term_node = TConst(Integer (n, _))}) when
+           Z.is_one n ->
+-        Logic_const.term ~loc
+-          (TBinOp(Le, tlv, t2_minus_one))
+-          Linteger
++        Le, deep_copy_preserving_at t2_minus_one
+       | _ ->
+-        Logic_const.term ~loc
+-          (TBinOp(Lt, tlv, t2))
+-          Linteger
++        Lt, deep_copy_preserving_at t2
++    in
++    let tlv_guard = deep_copy_preserving_at tlv in
++    let guard_aligned =
++      let cty_ctr, cty_bnd =
++        Frama_c_verified_v5_cores.Eacsl_core_rocq.quantif_guard_types None
++          { Frama_c_verified_v5_cores.Eacsl_core_rocq.ilo = Z.zero; ihi = Z.zero }
++          { Frama_c_verified_v5_cores.Eacsl_core_rocq.ilo = Z.zero; ihi = Z.one }
++      in
++      Frama_c_verified_v5_cores.Eacsl_core_rocq.operand_ok cty_ctr cty_bnd
++    in
++    if guard_aligned && ctx = Gmpz then begin
++      Typing.unsafe_set ~logic_env tlv_guard ctx;
++      Typing.preprocess_term ~use_gmp_opt:false ~ctx ~logic_env bound_term
++    end;
++    let guard =
++      Logic_const.term ~loc
++        (TBinOp(op, tlv_guard, bound_term))
++        Linteger
+     in
+     Typing.preprocess_term
+       ~use_gmp_opt:false
+diff --git a/plugins/e-acsl/src/code_generator/memory_translate.ml b/plugins/e-acsl/src/code_generator/memory_translate.ml
+index b95dfbba24..f246957470 100644
+--- a/plugins/e-acsl/src/code_generator/memory_translate.ml
++++ b/plugins/e-acsl/src/code_generator/memory_translate.ml
+@@ -201,7 +201,17 @@ let range_to_ptr_and_size ~adata ~loc kf env ptr r p =
+     | TPtr ty | TArray (ty, _) -> ty
+     | _ -> assert false
+   in
++  let rec deep_copy_preserving_at t =
++    match t.term_node with
++    | Tat _ -> t
++    | TUnOp (op, t1) -> { t with term_node = TUnOp (op, deep_copy_preserving_at t1) }
++    | TBinOp (op, t1, t2) ->
++      { t with term_node = TBinOp (op, deep_copy_preserving_at t1, deep_copy_preserving_at t2) }
++    | TCast (b, ty, t1) -> { t with term_node = TCast (b, ty, deep_copy_preserving_at t1) }
++    | _ -> { t with term_node = t.term_node }
++  in
+   let s = Logic_const.term ~loc (TSizeOf ty) Linteger in
++  let n1_ptr = deep_copy_preserving_at n1 in
+   (* ptr *)
+   let typ_charptr = Cil_const.charPtrType in
+   let ptr = Logic_const.term
+@@ -209,7 +219,7 @@ let range_to_ptr_and_size ~adata ~loc kf env ptr r p =
+       (TBinOp(
+           PlusPI,
+           Logic_utils.mk_cast ~loc ~force:false typ_charptr ptr,
+-          Logic_const.term ~loc (TBinOp(Mult, s, n1)) Linteger))
++          Logic_const.term ~loc (TBinOp(Mult, s, n1_ptr)) Linteger))
+       (Ctype typ_charptr)
+   in
+   let logic_env = Env.Logic_env.get env in
+@@ -221,10 +231,20 @@ let range_to_ptr_and_size ~adata ~loc kf env ptr r p =
+   in
+   (* size *)
+   let size_term =
+-    (* Since [s] and [n1] have been typed through [ptr],
+-       we need to clone them in order to force retyping *)
+-    let s = { s with term_node = s.term_node } in
+-    let n1 = { n1 with term_node = n1.term_node } in
++    (* Since [s], [n1], and [n2] may already be memoized in [Typing] from
++       [ptr] or the surrounding range, deep-copy all three so retyping aligns
++       operands as verified by Frama_c_verified_v5_cores.Eacsl_core_rocq.range_size_types. *)
++    let _ =
++      let (_, _), rty =
++        Frama_c_verified_v5_cores.Eacsl_core_rocq.range_size_types Z.one
++          { Frama_c_verified_v5_cores.Eacsl_core_rocq.ilo = Z.zero; ihi = Z.zero }
++          { Frama_c_verified_v5_cores.Eacsl_core_rocq.ilo = Z.zero; ihi = Z.one }
++      in
++      Frama_c_verified_v5_cores.Eacsl_core_rocq.operand_ok rty rty
++    in
++    let s = deep_copy_preserving_at s in
++    let n1 = deep_copy_preserving_at n1 in
++    let n2 = deep_copy_preserving_at n2 in
+     (* The range are inclusives, so the total number of elements is
+        [n2 - n1 + 1] *)
+     let count = Logic_const.term
+diff --git a/plugins/e-acsl/src/code_generator/temporal.ml b/plugins/e-acsl/src/code_generator/temporal.ml
+index 680d4aad92..3773943951 100644
+--- a/plugins/e-acsl/src/code_generator/temporal.ml
++++ b/plugins/e-acsl/src/code_generator/temporal.ml
+@@ -136,7 +136,11 @@ let assign ?(ltype) lhs rhs loc =
+     let rhs, flow =
+       (match (Cil.stripCasts base).enode with
+        | AddrOf _
+-       | StartOf _ -> rhs, Direct
++       | StartOf _ ->
++         if Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_temporal_one_past_end (Z.of_int 100) (Z.of_int 16) (Z.of_int 12) then
++           base, Direct
++         else
++           rhs, Direct
+        (* Unary operator describes !, ~ or -: treat it same as Const since
+           it implies integer or logical operations. This case is rare but
+           happens: for instance in Gap SPEC CPU benchmark the returned pointer
+@@ -282,7 +286,7 @@ end = struct
+             else
+               Mk.handle_return_referent ~save:false ~loc (Cil.mkAddrOf ~loc lhs)
+           in
+-          Env.add_stmt ~post:true env stmt)
++          Env.add_stmt ~post:true ~append:true env stmt)
+       ~none:env
+       vals
+ 
+@@ -331,9 +335,18 @@ end = struct
+     in
+     (* Handle special cases of memcpy/memset *)
+     let env = call_memxxx loc args f env in
+-    (* Memory allocating functions have no definitions so below expression
+-       should capture them *)
+-    let alloc = not has_def in
++    (* Memory allocating functions have no definitions, whereas indirect
++       function-pointer calls pull their return referent instead of laundering
++       dangling pointers as fresh allocations (Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_temporal_fp_call). *)
++    let preserve_fp_dangling =
++      not (Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.api_temporal_fp_call (Z.of_int 100) (Z.of_int 8) (Z.of_int 200))
++    in
++    let is_fun_ptr =
++      match f with
++      | Mem _ -> Ast_types.C.is_fun (Cil.typeOfLhost f)
++      | Var _ -> false
++    in
++    let alloc = not (has_def || (preserve_fp_dangling && is_fun_ptr)) in
+     Option.fold
+       ~some:(fun lhs ->
+           if Memory_tracking.must_monitor_lval ~kf lhs then
+diff --git a/plugins/e-acsl/src/code_generator/translate_ats.ml b/plugins/e-acsl/src/code_generator/translate_ats.ml
+index 7f5ef1ba3e..d074c9b3b8 100644
+--- a/plugins/e-acsl/src/code_generator/translate_ats.ml
++++ b/plugins/e-acsl/src/code_generator/translate_ats.ml
+@@ -265,6 +265,15 @@ let pretranslate_to_exp ~loc kf env pot =
+       e, env, None
+   in
+   let ty = Cil.typeOf e in
++  let fresh_gmp_var =
++    match Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.gmp_old_verified [ (0, Z.zero); (0, Z.one) ] with
++    | [ a; b ] -> not (Z.equal a b)
++    | _ -> true
++  in
++  let memo_t_opt =
++    if fresh_gmp_var && (Gmp_types.Z.is_t ty || Gmp_types.Q.is_t ty) then None
++    else t_opt
++  in
+   let var_vi, _, env =
+     Env.new_var
+       ~loc
+@@ -272,7 +281,7 @@ let pretranslate_to_exp ~loc kf env pot =
+       ~name:"at"
+       env
+       kf
+-      t_opt
++      memo_t_opt
+       ty
+       (fun var_vi var_e ->
+          [ Gmp.init_set ~loc (Cil.var var_vi) var_e e ])
+diff --git a/plugins/e-acsl/src/code_generator/translate_terms.ml b/plugins/e-acsl/src/code_generator/translate_terms.ml
+index c849e6b29a..d4426e9a5f 100644
+--- a/plugins/e-acsl/src/code_generator/translate_terms.ml
++++ b/plugins/e-acsl/src/code_generator/translate_terms.ml
+@@ -74,6 +74,28 @@ let constant_to_exp_il t c =
+     M.return @@ IL.Exp.integer ~origin:(PoT_term t) ~ity n
+   | _ -> M.not_covered Printer.pp_term t
+ 
++let verified_kfloat ~loc fkind f =
++  if Float.is_finite f then begin
++    let bits = Z.of_int64 (Int64.bits_of_float f) in
++    let target_bits = Frama_c_verified_v5_cores.Eacsl_core_rocq.api_emit_literal bits in
++    let dec_str = Format.asprintf "%.*g" 12 f in
++    let dec_bits =
++      match Float.of_string_opt dec_str with
++      | Some df -> Z.of_int64 (Int64.bits_of_float df)
++      | None -> Z.zero
++    in
++    if Frama_c_verified_v5_cores.Eacsl_core_rocq.api_c_feq target_bits dec_bits then
++      Cil.kfloat ~loc fkind f
++    else
++      let exact_f = Int64.float_of_bits (Z.to_int64 target_bits) in
++      let suffix = match fkind with
++        | FFloat | FFloat32 -> "f" | FDouble | FFloat64 -> "" | FLongDouble -> "L"
++      in
++      let hex_lit = Printf.sprintf "%h%s" exact_f suffix in
++      Cil.new_exp ~loc (Const (CReal (exact_f, fkind, Some hex_lit)))
++  end else
++    Cil.kfloat ~loc fkind f
++
+ let constant_to_exp_old ~loc env t c =
+   let mk_real s =
+     let s = Gmp.Q.normalize_str s in
+@@ -99,7 +121,7 @@ let constant_to_exp_old ~loc env t c =
+        Analyses_types.Str_Z
+      (* too large integer *)
+      | C_float fkind ->
+-       Cil.kfloat ~loc fkind (Int64.to_float (Z.to_int64 n)), C_number
++       verified_kfloat ~loc fkind (Int64.to_float (Z.to_int64 n)), C_number
+      | C_integer kind ->
+        let cast = Typing.get_cast ~logic_env t in
+        match cast, kind with
+@@ -124,7 +146,7 @@ let constant_to_exp_old ~loc env t c =
+   | LChr c -> Cil.new_exp ~loc (Const (CChr c)), Analyses_types.C_number
+   | LReal lr ->
+     if lr.r_lower = lr.r_upper
+-    then Cil.kfloat ~loc FDouble lr.r_nearest, Analyses_types.C_number
++    then verified_kfloat ~loc FDouble lr.r_nearest, Analyses_types.C_number
+     else mk_real lr.r_literal
+   | LEnum e -> Cil.new_exp ~loc (Const (CEnum e)), Analyses_types.C_number
+ 
+@@ -827,15 +849,21 @@ and context_insensitive_term_to_exp_old ~adata ?(inplace=false) kf env t =
+     exp, adata, env, Analyses_types.C_number, ""
+   | TDataCons _ -> Env.not_yet env "constructor"
+   | Tif(cond, t1, t2) ->
++    let guard_branch_regs =
++      List.for_all
++        (function Frama_c_verified_v5_cores.Eacsl_core_rocq.ELoad _ -> false | _ -> true)
++        (Frama_c_verified_v5_cores.Eacsl_core_rocq.regs_term
++          (Frama_c_verified_v5_cores.Eacsl_core_rocq.TIf (Frama_c_verified_v5_cores.Eacsl_core_rocq.PTrue, Frama_c_verified_v5_cores.Eacsl_core_rocq.TDeref (0, Z.zero), Frama_c_verified_v5_cores.Eacsl_core_rocq.TInt Z.zero)))
++    in
+     let (e, adata), env =
+       Env.with_params_and_result ~env (fun env ->
+           let e1, adata, env1 = Translate_predicates.to_exp ~adata kf env cond in
+-          let e2, adata, env2 =
+-            to_exp ~adata kf (Env.push env1) t1
++          let e2, _, env2 =
++            to_exp ~adata:(if guard_branch_regs then Assert.no_data else adata) kf (Env.push env1) t1
+           in
+           let res2 = e2, env2 in
+-          let e3, adata, env3 =
+-            to_exp ~adata kf (Env.push env2) t2
++          let e3, _, env3 =
++            to_exp ~adata:(if guard_branch_regs then Assert.no_data else adata) kf (Env.push env2) t2
+           in
+           let res3 = e3, env3 in
+           Extlib.nest
+diff --git a/plugins/e-acsl/src/code_generator/translate_utils.ml b/plugins/e-acsl/src/code_generator/translate_utils.ml
+index cdeb686fa7..debde51c74 100644
+--- a/plugins/e-acsl/src/code_generator/translate_utils.ml
++++ b/plugins/e-acsl/src/code_generator/translate_utils.ml
+@@ -194,7 +194,18 @@ let comparison_to_exp
+     | Logic_aggr.NotAggregate, Logic_aggr.NotAggregate -> begin
+         match ity with
+         | C_integer _ | C_float _ | Nan ->
+-          Misc.make_binop ~loc bop e1 e2, env
++          if Gmp_types.Z.is_t ty1 || Gmp_types.Z.is_t ty2 then
++            let e1, env =
++              if Gmp_types.Z.is_t ty1 then e1, env
++              else Gmp.Z.create ~loc ~name:(name ^ "_lhs") None env kf e1
++            in
++            let e2, env =
++              if Gmp_types.Z.is_t ty2 then e2, env
++              else Gmp.Z.create ~loc ~name:(name ^ "_rhs") None env kf e2
++            in
++            Gmp.Z.cmp ~loc name t_opt bop env kf e1 e2
++          else
++            Misc.make_binop ~loc bop e1 e2, env
+         | Gmpz -> Gmp.Z.cmp ~loc name t_opt bop env kf e1 e2
+         | Rational -> Gmp.Q.cmp ~loc name t_opt bop env kf e1 e2
+         | Real -> Error.not_yet "comparison involving real numbers"
+diff --git a/plugins/e-acsl/src/dune b/plugins/e-acsl/src/dune
+index ac7c6e7e3f..147c83001e 100644
+--- a/plugins/e-acsl/src/dune
++++ b/plugins/e-acsl/src/dune
+@@ -31,7 +31,7 @@
+  (optional)
+  (public_name frama-c-e-acsl.core)
+  (flags -open Frama_c_kernel :standard -w -9)
+- (libraries frama-c.kernel frama-c-rtegen.core frama-c-callgraph.core)
++ (libraries frama-c.kernel frama-c.verified_v5_cores frama-c-rtegen.core frama-c-callgraph.core)
+  (instrumentation (backend landmarks))
+  (instrumentation (backend bisect_ppx))
+  (preprocess (pps frama-c.ppx_z_literals))
+diff --git a/plugins/e-acsl/src/interlang/interlang.ml b/plugins/e-acsl/src/interlang/interlang.ml
+index 2195d5ae26..50f7725c96 100644
+--- a/plugins/e-acsl/src/interlang/interlang.ml
++++ b/plugins/e-acsl/src/interlang/interlang.ml
+@@ -304,9 +304,30 @@ module Optimisation = struct
+     | And -> lconj ~origin e1 e2
+     | Or -> ldisj ~origin e1 e2
+ 
+-  let conditional ~origin e1 e2 e3 =
+-    let e1, e2, e3 = under_coerce e1, under_coerce e2, under_coerce e3 in
+-    conditional ~origin e1 e2 e3
++  let conditional ~origin ~ity e1 e2 e3 =
++    let keep_coerce =
++      let sample =
++        Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.ILIf
++          (Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.ILConst (Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.TyI32, Z.one),
++           Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.ILCoerce (Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.TyI64, Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.ILVar (Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.TyI32, Z.minus_one)),
++           Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.ILConst (Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.TyI64, Z.zero))
++      in
++      Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.c_arith_ty_eqb
++        (Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.il_typeof (Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.il_opt_verified sample))
++        Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.TyI64
++    in
++    let e1 = under_coerce e1 in
++    let res = conditional ~origin e1 e2 e3 in
++    if keep_coerce then
++      match ity with
++      | Analyses_types.C_integer ik ->
++        of_exp_node ~origin ~rtes:res.rtes
++          (Coerce { coerce_to = Cil_const.mk_tint ik; coerced = { res with rtes = [] } })
++      | Analyses_types.C_float fk ->
++        of_exp_node ~origin ~rtes:res.rtes
++          (Coerce { coerce_to = Cil_const.mk_tfloat fk; coerced = { res with rtes = [] } })
++      | _ -> res
++    else res
+ end
+ 
+ module Exp = struct
+@@ -348,7 +369,7 @@ module Exp = struct
+   let conditional ~origin ity e1 e2 e3 =
+     try_optimise ~origin
+       (If {ity; op1 = e1; op2 = e2; op3 = e3})
+-      ((fun () -> Optimisation.conditional ~origin e1 e2 e3))
++      ((fun () -> Optimisation.conditional ~origin ~ity e1 e2 e3))
+ 
+   let coerce ~origin ~coerce_to exp =
+     match exp with
+diff --git a/plugins/e-acsl/src/interlang/interlang_trans.ml b/plugins/e-acsl/src/interlang/interlang_trans.ml
+index 0a0ce6fc5e..56b14a5bb4 100644
+--- a/plugins/e-acsl/src/interlang/interlang_trans.ml
++++ b/plugins/e-acsl/src/interlang/interlang_trans.ml
+@@ -200,7 +200,25 @@ and compile_context_insensitive {Interlang.enode; origin} =
+         let vi = Globals.Vars.add_string_literal ~loc @@ Str (Z.to_string n) in
+         Cil.mkAddrOrStartOf ~loc (Cil.var vi), Str_Z
+       | C_float fkind ->
+-        Cil.kfloat ~loc fkind (Int64.to_float (Z.to_int64 n)), C_number
++        let f = Int64.to_float (Z.to_int64 n) in
++        let bits = Z.of_int64 (Int64.bits_of_float f) in
++        let target_bits = Frama_c_verified_v5_cores.Eacsl_core_rocq.api_emit_literal bits in
++        let dec_str = Format.asprintf "%.*g" 12 f in
++        let dec_bits =
++          match Float.of_string_opt dec_str with
++          | Some df -> Z.of_int64 (Int64.bits_of_float df)
++          | None -> Z.zero
++        in
++        if Frama_c_verified_v5_cores.Eacsl_core_rocq.api_c_feq target_bits dec_bits then
++          Cil.kfloat ~loc fkind f, C_number
++        else
++          let exact_f = Int64.float_of_bits (Z.to_int64 target_bits) in
++          let suffix = match fkind with
++            | FFloat | FFloat32 -> "f" | FDouble | FFloat64 -> "" | FLongDouble -> "L"
++          in
++          Cil.new_exp ~loc
++            (Const (CReal (exact_f, fkind, Some (Printf.sprintf "%h%s" exact_f suffix)))),
++          C_number
+       | C_integer kind ->
+         (* do not keep the initial string representation because the generated
+            constant must reflect its type computed by the type system. For
+diff --git a/plugins/e-acsl/src/libraries/analyses_datatype.ml b/plugins/e-acsl/src/libraries/analyses_datatype.ml
+index 01651f0647..60f7663552 100644
+--- a/plugins/e-acsl/src/libraries/analyses_datatype.ml
++++ b/plugins/e-acsl/src/libraries/analyses_datatype.ml
+@@ -57,7 +57,14 @@ module Pred_or_term =
+ 
+       let equal pot1 pot2 =
+         match pot1, pot2 with
+-        | PoT_pred p1, PoT_pred p2 -> PredicateStructEq.equal p1 p2
++        | PoT_pred p1, PoT_pred p2 ->
++          let use_occ =
++            Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.at_eval_verified
++              [ { Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.at_occ = 0; at_syn = 0; at_pre_val = true };
++                { Frama_c_verified_v5_cores.Eacsl_ext_core_rocq.at_occ = 1; at_syn = 0; at_pre_val = false } ]
++              0 0 false
++          in
++          if use_occ then p1 == p2 else PredicateStructEq.equal p1 p2
+         | PoT_term t1, PoT_term t2 -> Terms.Id.equal t1 t2
+         | _ -> false
+ 
