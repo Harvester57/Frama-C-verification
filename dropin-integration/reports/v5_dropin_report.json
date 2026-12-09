@@ -1,0 +1,5225 @@
+{
+  "frama_c": {
+    "native_version": "35.0~~dev (Bromine)",
+    "patched_version": "35.0~~dev (Bromine)",
+    "commit": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+    "unified_cores_total": 28,
+    "build_seconds": 50.49
+  },
+  "composition": {
+    "passed": true,
+    "v5_subpatch_file_counts": {
+      "lib_reexport": 1,
+      "eacsl_ocaml": 26,
+      "eacsl_runtime": 12,
+      "specialized_aorai_inst_imp": 21,
+      "specialized_analysis": 20
+    },
+    "v5_total_patched_files": 80,
+    "allowed_sequential_files": [
+      "src/lib/dune"
+    ],
+    "v5_internal_overlaps": [],
+    "cross_layer_overlaps": [],
+    "libraries_by_layer": {
+      "kernel_patch": [
+        "frama-c.verified_cores"
+      ],
+      "non_eva_patch": [
+        "frama-c.verified_non_eva_cores"
+      ],
+      "v4_patch": [
+        "frama-c.verified_v4_cores"
+      ],
+      "v5_patch": [
+        "frama-c.verified_v5_cores"
+      ]
+    },
+    "library_collisions": []
+  },
+  "v5_reproducers": {
+    "cases": [
+      {
+        "id": "bug_exists_conjunct_dropped",
+        "subsystem": "eacsl",
+        "issue": 191,
+        "role": "defect",
+        "native": {
+          "id": "bug_exists_conjunct_dropped",
+          "subsystem": "eacsl",
+          "issue": 191,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "bug_exists_conjunct_dropped",
+          "subsystem": "eacsl",
+          "issue": 191,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_exists_conjunct_dropped_paren",
+        "subsystem": "eacsl",
+        "issue": 191,
+        "role": "defect",
+        "native": {
+          "id": "bug_exists_conjunct_dropped_paren",
+          "subsystem": "eacsl",
+          "issue": 191,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "bug_exists_conjunct_dropped_paren",
+          "subsystem": "eacsl",
+          "issue": 191,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_float_literal_trunc",
+        "subsystem": "eacsl",
+        "issue": 182,
+        "role": "defect",
+        "native": {
+          "id": "bug_float_literal_trunc",
+          "subsystem": "eacsl",
+          "issue": 182,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "bug_float_literal_trunc",
+          "subsystem": "eacsl",
+          "issue": 182,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_float_literal_trunc_alarm",
+        "subsystem": "eacsl",
+        "issue": 182,
+        "role": "defect",
+        "native": {
+          "id": "bug_float_literal_trunc_alarm",
+          "subsystem": "eacsl",
+          "issue": 182,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "bug_float_literal_trunc_alarm",
+          "subsystem": "eacsl",
+          "issue": 182,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_float_literal_trunc_pi",
+        "subsystem": "eacsl",
+        "issue": 182,
+        "role": "defect",
+        "native": {
+          "id": "bug_float_literal_trunc_pi",
+          "subsystem": "eacsl",
+          "issue": 182,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "bug_float_literal_trunc_pi",
+          "subsystem": "eacsl",
+          "issue": 182,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_initialized_empty_range",
+        "subsystem": "eacsl",
+        "issue": 183,
+        "role": "defect",
+        "native": {
+          "id": "bug_initialized_empty_range",
+          "subsystem": "eacsl",
+          "issue": 183,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "bug_initialized_empty_range",
+          "subsystem": "eacsl",
+          "issue": 183,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_initialized_empty_range_null",
+        "subsystem": "eacsl",
+        "issue": 183,
+        "role": "defect",
+        "native": {
+          "id": "bug_initialized_empty_range_null",
+          "subsystem": "eacsl",
+          "issue": 183,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "bug_initialized_empty_range_null",
+          "subsystem": "eacsl",
+          "issue": 183,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_quantif_guard_stale_bound",
+        "subsystem": "eacsl",
+        "issue": 186,
+        "role": "defect",
+        "native": {
+          "id": "bug_quantif_guard_stale_bound",
+          "subsystem": "eacsl",
+          "issue": 186,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=ub run_rc=-11"
+        },
+        "patched": {
+          "id": "bug_quantif_guard_stale_bound",
+          "subsystem": "eacsl",
+          "issue": 186,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_quantif_guard_stale_bound_crash",
+        "subsystem": "eacsl",
+        "issue": 186,
+        "role": "defect",
+        "native": {
+          "id": "bug_quantif_guard_stale_bound_crash",
+          "subsystem": "eacsl",
+          "issue": 186,
+          "role": "defect",
+          "sound": false,
+          "crash": true,
+          "timeout": false,
+          "detail": "outcome=crash gen_rc=1"
+        },
+        "patched": {
+          "id": "bug_quantif_guard_stale_bound_crash",
+          "subsystem": "eacsl",
+          "issue": 186,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_range_size_stale_n2",
+        "subsystem": "eacsl",
+        "issue": 185,
+        "role": "defect",
+        "native": {
+          "id": "bug_range_size_stale_n2",
+          "subsystem": "eacsl",
+          "issue": 185,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=ub run_rc=-11"
+        },
+        "patched": {
+          "id": "bug_range_size_stale_n2",
+          "subsystem": "eacsl",
+          "issue": 185,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_real_cast_arith_crash",
+        "subsystem": "eacsl",
+        "issue": 187,
+        "role": "defect",
+        "native": {
+          "id": "bug_real_cast_arith_crash",
+          "subsystem": "eacsl",
+          "issue": 187,
+          "role": "defect",
+          "sound": false,
+          "crash": true,
+          "timeout": false,
+          "detail": "outcome=crash gen_rc=1"
+        },
+        "patched": {
+          "id": "bug_real_cast_arith_crash",
+          "subsystem": "eacsl",
+          "issue": 187,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_rem_int_min_overflow",
+        "subsystem": "eacsl",
+        "issue": 189,
+        "role": "defect",
+        "native": {
+          "id": "bug_rem_int_min_overflow",
+          "subsystem": "eacsl",
+          "issue": 189,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=ub run_rc=-8"
+        },
+        "patched": {
+          "id": "bug_rem_int_min_overflow",
+          "subsystem": "eacsl",
+          "issue": 189,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_runtime_shadow_misaligned",
+        "subsystem": "eacsl",
+        "issue": 190,
+        "role": "defect",
+        "native": {
+          "id": "bug_runtime_shadow_misaligned",
+          "subsystem": "eacsl",
+          "issue": 190,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=ubsan run_rc=0"
+        },
+        "patched": {
+          "id": "bug_runtime_shadow_misaligned",
+          "subsystem": "eacsl",
+          "issue": 190,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_runtime_shadow_misaligned_aligned_object",
+        "subsystem": "eacsl",
+        "issue": 190,
+        "role": "defect",
+        "native": {
+          "id": "bug_runtime_shadow_misaligned_aligned_object",
+          "subsystem": "eacsl",
+          "issue": 190,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=ubsan run_rc=0"
+        },
+        "patched": {
+          "id": "bug_runtime_shadow_misaligned_aligned_object",
+          "subsystem": "eacsl",
+          "issue": 190,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_tif_register_unguarded",
+        "subsystem": "eacsl",
+        "issue": 184,
+        "role": "defect",
+        "native": {
+          "id": "bug_tif_register_unguarded",
+          "subsystem": "eacsl",
+          "issue": 184,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=ub run_rc=-11"
+        },
+        "patched": {
+          "id": "bug_tif_register_unguarded",
+          "subsystem": "eacsl",
+          "issue": 184,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_tif_register_unguarded_let",
+        "subsystem": "eacsl",
+        "issue": 184,
+        "role": "defect",
+        "native": {
+          "id": "bug_tif_register_unguarded_let",
+          "subsystem": "eacsl",
+          "issue": 184,
+          "role": "defect",
+          "sound": false,
+          "crash": true,
+          "timeout": false,
+          "detail": "outcome=miscompile gen_rc=1"
+        },
+        "patched": {
+          "id": "bug_tif_register_unguarded_let",
+          "subsystem": "eacsl",
+          "issue": 184,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_tif_register_unguarded_oob",
+        "subsystem": "eacsl",
+        "issue": 184,
+        "role": "defect",
+        "native": {
+          "id": "bug_tif_register_unguarded_oob",
+          "subsystem": "eacsl",
+          "issue": 184,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=ub run_rc=-11"
+        },
+        "patched": {
+          "id": "bug_tif_register_unguarded_oob",
+          "subsystem": "eacsl",
+          "issue": 184,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_ull_bitfield_gmp_crash",
+        "subsystem": "eacsl",
+        "issue": 188,
+        "role": "defect",
+        "native": {
+          "id": "bug_ull_bitfield_gmp_crash",
+          "subsystem": "eacsl",
+          "issue": 188,
+          "role": "defect",
+          "sound": false,
+          "crash": true,
+          "timeout": false,
+          "detail": "outcome=crash gen_rc=1"
+        },
+        "patched": {
+          "id": "bug_ull_bitfield_gmp_crash",
+          "subsystem": "eacsl",
+          "issue": 188,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "ctrl_exists_conjunct_dropped",
+        "subsystem": "eacsl",
+        "issue": 191,
+        "role": "control",
+        "native": {
+          "id": "ctrl_exists_conjunct_dropped",
+          "subsystem": "eacsl",
+          "issue": 191,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "ctrl_exists_conjunct_dropped",
+          "subsystem": "eacsl",
+          "issue": 191,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_float_literal_trunc",
+        "subsystem": "eacsl",
+        "issue": 182,
+        "role": "control",
+        "native": {
+          "id": "ctrl_float_literal_trunc",
+          "subsystem": "eacsl",
+          "issue": 182,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "ctrl_float_literal_trunc",
+          "subsystem": "eacsl",
+          "issue": 182,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_initialized_empty_range",
+        "subsystem": "eacsl",
+        "issue": 183,
+        "role": "control",
+        "native": {
+          "id": "ctrl_initialized_empty_range",
+          "subsystem": "eacsl",
+          "issue": 183,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "ctrl_initialized_empty_range",
+          "subsystem": "eacsl",
+          "issue": 183,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_quantif_guard_stale_bound",
+        "subsystem": "eacsl",
+        "issue": 186,
+        "role": "control",
+        "native": {
+          "id": "ctrl_quantif_guard_stale_bound",
+          "subsystem": "eacsl",
+          "issue": 186,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "ctrl_quantif_guard_stale_bound",
+          "subsystem": "eacsl",
+          "issue": 186,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_range_size_stale_n2",
+        "subsystem": "eacsl",
+        "issue": 185,
+        "role": "control",
+        "native": {
+          "id": "ctrl_range_size_stale_n2",
+          "subsystem": "eacsl",
+          "issue": 185,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "ctrl_range_size_stale_n2",
+          "subsystem": "eacsl",
+          "issue": 185,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_real_cast_arith_crash",
+        "subsystem": "eacsl",
+        "issue": 187,
+        "role": "control",
+        "native": {
+          "id": "ctrl_real_cast_arith_crash",
+          "subsystem": "eacsl",
+          "issue": 187,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "ctrl_real_cast_arith_crash",
+          "subsystem": "eacsl",
+          "issue": 187,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_rem_int_min_overflow",
+        "subsystem": "eacsl",
+        "issue": 189,
+        "role": "control",
+        "native": {
+          "id": "ctrl_rem_int_min_overflow",
+          "subsystem": "eacsl",
+          "issue": 189,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "ctrl_rem_int_min_overflow",
+          "subsystem": "eacsl",
+          "issue": 189,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_runtime_shadow_misaligned",
+        "subsystem": "eacsl",
+        "issue": 190,
+        "role": "control",
+        "native": {
+          "id": "ctrl_runtime_shadow_misaligned",
+          "subsystem": "eacsl",
+          "issue": 190,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "ctrl_runtime_shadow_misaligned",
+          "subsystem": "eacsl",
+          "issue": 190,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_tif_register_unguarded",
+        "subsystem": "eacsl",
+        "issue": 184,
+        "role": "control",
+        "native": {
+          "id": "ctrl_tif_register_unguarded",
+          "subsystem": "eacsl",
+          "issue": 184,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "ctrl_tif_register_unguarded",
+          "subsystem": "eacsl",
+          "issue": 184,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_ull_bitfield_gmp_crash",
+        "subsystem": "eacsl",
+        "issue": 188,
+        "role": "control",
+        "native": {
+          "id": "ctrl_ull_bitfield_gmp_crash",
+          "subsystem": "eacsl",
+          "issue": 188,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "ctrl_ull_bitfield_gmp_crash",
+          "subsystem": "eacsl",
+          "issue": 188,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "bug_initialized_empty_range_null_bittree",
+        "subsystem": "eacsl",
+        "issue": 183,
+        "role": "defect",
+        "native": {
+          "id": "bug_initialized_empty_range_null_bittree",
+          "subsystem": "eacsl",
+          "issue": 183,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "bug_initialized_empty_range_null_bittree",
+          "subsystem": "eacsl",
+          "issue": 183,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_initialized_empty_range_null_clang",
+        "subsystem": "eacsl",
+        "issue": 183,
+        "role": "defect",
+        "native": {
+          "id": "bug_initialized_empty_range_null_clang",
+          "subsystem": "eacsl",
+          "issue": 183,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "bug_initialized_empty_range_null_clang",
+          "subsystem": "eacsl",
+          "issue": 183,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "ctrl_runtime_shadow_misaligned_bittree_ubsan",
+        "subsystem": "eacsl",
+        "issue": 190,
+        "role": "control",
+        "native": {
+          "id": "ctrl_runtime_shadow_misaligned_bittree_ubsan",
+          "subsystem": "eacsl",
+          "issue": 190,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "ctrl_runtime_shadow_misaligned_bittree_ubsan",
+          "subsystem": "eacsl",
+          "issue": 190,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_runtime_shadow_misaligned_clang",
+        "subsystem": "eacsl",
+        "issue": 190,
+        "role": "control",
+        "native": {
+          "id": "ctrl_runtime_shadow_misaligned_clang",
+          "subsystem": "eacsl",
+          "issue": 190,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "ctrl_runtime_shadow_misaligned_clang",
+          "subsystem": "eacsl",
+          "issue": 190,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "bug_at_gmp_memo_stale",
+        "subsystem": "eacsl_ext",
+        "issue": 257,
+        "role": "defect",
+        "native": {
+          "id": "bug_at_gmp_memo_stale",
+          "subsystem": "eacsl_ext",
+          "issue": 257,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "bug_at_gmp_memo_stale",
+          "subsystem": "eacsl_ext",
+          "issue": 257,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_at_multivar_transpose",
+        "subsystem": "eacsl_ext",
+        "issue": 256,
+        "role": "defect",
+        "native": {
+          "id": "bug_at_multivar_transpose",
+          "subsystem": "eacsl_ext",
+          "issue": 256,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "bug_at_multivar_transpose",
+          "subsystem": "eacsl_ext",
+          "issue": 256,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_at_pred_struct_eq",
+        "subsystem": "eacsl_ext",
+        "issue": 255,
+        "role": "defect",
+        "native": {
+          "id": "bug_at_pred_struct_eq",
+          "subsystem": "eacsl_ext",
+          "issue": 255,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "bug_at_pred_struct_eq",
+          "subsystem": "eacsl_ext",
+          "issue": 255,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_bittree_init_no_bounds",
+        "subsystem": "eacsl_ext",
+        "issue": 275,
+        "role": "defect",
+        "native": {
+          "id": "bug_bittree_init_no_bounds",
+          "subsystem": "eacsl_ext",
+          "issue": 275,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "bug_bittree_init_no_bounds",
+          "subsystem": "eacsl_ext",
+          "issue": 275,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_bittree_safeloc_missing",
+        "subsystem": "eacsl_ext",
+        "issue": 276,
+        "role": "defect",
+        "native": {
+          "id": "bug_bittree_safeloc_missing",
+          "subsystem": "eacsl_ext",
+          "issue": 276,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "bug_bittree_safeloc_missing",
+          "subsystem": "eacsl_ext",
+          "issue": 276,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_call_full_init_before",
+        "subsystem": "eacsl_ext",
+        "issue": 259,
+        "role": "defect",
+        "native": {
+          "id": "bug_call_full_init_before",
+          "subsystem": "eacsl_ext",
+          "issue": 259,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "bug_call_full_init_before",
+          "subsystem": "eacsl_ext",
+          "issue": 259,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_continue_switch_leak",
+        "subsystem": "eacsl_ext",
+        "issue": 258,
+        "role": "defect",
+        "native": {
+          "id": "bug_continue_switch_leak",
+          "subsystem": "eacsl_ext",
+          "issue": 258,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "bug_continue_switch_leak",
+          "subsystem": "eacsl_ext",
+          "issue": 258,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_contract_partial_count",
+        "subsystem": "eacsl_ext",
+        "issue": 254,
+        "role": "defect",
+        "native": {
+          "id": "bug_contract_partial_count",
+          "subsystem": "eacsl_ext",
+          "issue": 254,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "bug_contract_partial_count",
+          "subsystem": "eacsl_ext",
+          "issue": 254,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_freeable_safeloc",
+        "subsystem": "eacsl_ext",
+        "issue": 273,
+        "role": "defect",
+        "native": {
+          "id": "bug_freeable_safeloc",
+          "subsystem": "eacsl_ext",
+          "issue": 273,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "bug_freeable_safeloc",
+          "subsystem": "eacsl_ext",
+          "issue": 273,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_global_const_mark_ro",
+        "subsystem": "eacsl_ext",
+        "issue": 268,
+        "role": "defect",
+        "native": {
+          "id": "bug_global_const_mark_ro",
+          "subsystem": "eacsl_ext",
+          "issue": 268,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "bug_global_const_mark_ro",
+          "subsystem": "eacsl_ext",
+          "issue": 268,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_inductive_div_invert",
+        "subsystem": "eacsl_ext",
+        "issue": 261,
+        "role": "defect",
+        "native": {
+          "id": "bug_inductive_div_invert",
+          "subsystem": "eacsl_ext",
+          "issue": 261,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "bug_inductive_div_invert",
+          "subsystem": "eacsl_ext",
+          "issue": 261,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=pass run_rc=0 (soundly_ignored_div_inductive)"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_inductive_hyp_order",
+        "subsystem": "eacsl_ext",
+        "issue": 262,
+        "role": "defect",
+        "native": {
+          "id": "bug_inductive_hyp_order",
+          "subsystem": "eacsl_ext",
+          "issue": 262,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "bug_inductive_hyp_order",
+          "subsystem": "eacsl_ext",
+          "issue": 262,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_interlang_strip_coerce",
+        "subsystem": "eacsl_ext",
+        "issue": 265,
+        "role": "defect",
+        "native": {
+          "id": "bug_interlang_strip_coerce",
+          "subsystem": "eacsl_ext",
+          "issue": 265,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "bug_interlang_strip_coerce",
+          "subsystem": "eacsl_ext",
+          "issue": 265,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_libc_memcpy_init",
+        "subsystem": "eacsl_ext",
+        "issue": 278,
+        "role": "defect",
+        "native": {
+          "id": "bug_libc_memcpy_init",
+          "subsystem": "eacsl_ext",
+          "issue": 278,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "bug_libc_memcpy_init",
+          "subsystem": "eacsl_ext",
+          "issue": 278,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_libc_strncat_non_nul",
+        "subsystem": "eacsl_ext",
+        "issue": 279,
+        "role": "defect",
+        "native": {
+          "id": "bug_libc_strncat_non_nul",
+          "subsystem": "eacsl_ext",
+          "issue": 279,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "bug_libc_strncat_non_nul",
+          "subsystem": "eacsl_ext",
+          "issue": 279,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_logic_array_gmp_only",
+        "subsystem": "eacsl_ext",
+        "issue": 264,
+        "role": "defect",
+        "native": {
+          "id": "bug_logic_array_gmp_only",
+          "subsystem": "eacsl_ext",
+          "issue": 264,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=ub run_rc=-11"
+        },
+        "patched": {
+          "id": "bug_logic_array_gmp_only",
+          "subsystem": "eacsl_ext",
+          "issue": 264,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_logic_fn_memo_ival",
+        "subsystem": "eacsl_ext",
+        "issue": 260,
+        "role": "defect",
+        "native": {
+          "id": "bug_logic_fn_memo_ival",
+          "subsystem": "eacsl_ext",
+          "issue": 260,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "bug_logic_fn_memo_ival",
+          "subsystem": "eacsl_ext",
+          "issue": 260,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_logic_norm_skip_fun",
+        "subsystem": "eacsl_ext",
+        "issue": 263,
+        "role": "defect",
+        "native": {
+          "id": "bug_logic_norm_skip_fun",
+          "subsystem": "eacsl_ext",
+          "issue": 263,
+          "role": "defect",
+          "sound": false,
+          "crash": true,
+          "timeout": false,
+          "detail": "outcome=crash gen_rc=1 unsupported_ind=False"
+        },
+        "patched": {
+          "id": "bug_logic_norm_skip_fun",
+          "subsystem": "eacsl_ext",
+          "issue": 263,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_mtracking_main_contract",
+        "subsystem": "eacsl_ext",
+        "issue": 267,
+        "role": "defect",
+        "native": {
+          "id": "bug_mtracking_main_contract",
+          "subsystem": "eacsl_ext",
+          "issue": 267,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "bug_mtracking_main_contract",
+          "subsystem": "eacsl_ext",
+          "issue": 267,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_mtracking_rec_memo",
+        "subsystem": "eacsl_ext",
+        "issue": 266,
+        "role": "defect",
+        "native": {
+          "id": "bug_mtracking_rec_memo",
+          "subsystem": "eacsl_ext",
+          "issue": 266,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "bug_mtracking_rec_memo",
+          "subsystem": "eacsl_ext",
+          "issue": 266,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_object_pointer_spec",
+        "subsystem": "eacsl_ext",
+        "issue": 277,
+        "role": "defect",
+        "native": {
+          "id": "bug_object_pointer_spec",
+          "subsystem": "eacsl_ext",
+          "issue": 277,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "bug_object_pointer_spec",
+          "subsystem": "eacsl_ext",
+          "issue": 277,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_patricia_lookup_uninit",
+        "subsystem": "eacsl_ext",
+        "issue": 274,
+        "role": "defect",
+        "native": {
+          "id": "bug_patricia_lookup_uninit",
+          "subsystem": "eacsl_ext",
+          "issue": 274,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "bug_patricia_lookup_uninit",
+          "subsystem": "eacsl_ext",
+          "issue": 274,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_rte_array_cmp_skip",
+        "subsystem": "eacsl_ext",
+        "issue": 269,
+        "role": "defect",
+        "native": {
+          "id": "bug_rte_array_cmp_skip",
+          "subsystem": "eacsl_ext",
+          "issue": 269,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=ub run_rc=-4"
+        },
+        "patched": {
+          "id": "bug_rte_array_cmp_skip",
+          "subsystem": "eacsl_ext",
+          "issue": 269,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_stdio_zero_flag_argno",
+        "subsystem": "eacsl_ext",
+        "issue": 280,
+        "role": "defect",
+        "native": {
+          "id": "bug_stdio_zero_flag_argno",
+          "subsystem": "eacsl_ext",
+          "issue": 280,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "bug_stdio_zero_flag_argno",
+          "subsystem": "eacsl_ext",
+          "issue": 280,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_string_memcmp_overlap",
+        "subsystem": "eacsl_ext",
+        "issue": 281,
+        "role": "defect",
+        "native": {
+          "id": "bug_string_memcmp_overlap",
+          "subsystem": "eacsl_ext",
+          "issue": 281,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "bug_string_memcmp_overlap",
+          "subsystem": "eacsl_ext",
+          "issue": 281,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_temporal_fp_launder",
+        "subsystem": "eacsl_ext",
+        "issue": 272,
+        "role": "defect",
+        "native": {
+          "id": "bug_temporal_fp_launder",
+          "subsystem": "eacsl_ext",
+          "issue": 272,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "bug_temporal_fp_launder",
+          "subsystem": "eacsl_ext",
+          "issue": 272,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_temporal_lifo_vla",
+        "subsystem": "eacsl_ext",
+        "issue": 271,
+        "role": "defect",
+        "native": {
+          "id": "bug_temporal_lifo_vla",
+          "subsystem": "eacsl_ext",
+          "issue": 271,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "bug_temporal_lifo_vla",
+          "subsystem": "eacsl_ext",
+          "issue": 271,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_temporal_one_past_end",
+        "subsystem": "eacsl_ext",
+        "issue": 270,
+        "role": "defect",
+        "native": {
+          "id": "bug_temporal_one_past_end",
+          "subsystem": "eacsl_ext",
+          "issue": 270,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "bug_temporal_one_past_end",
+          "subsystem": "eacsl_ext",
+          "issue": 270,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "ctrl_at_gmp_memo_stale",
+        "subsystem": "eacsl_ext",
+        "issue": 257,
+        "role": "control",
+        "native": {
+          "id": "ctrl_at_gmp_memo_stale",
+          "subsystem": "eacsl_ext",
+          "issue": 257,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "ctrl_at_gmp_memo_stale",
+          "subsystem": "eacsl_ext",
+          "issue": 257,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_at_multivar_transpose",
+        "subsystem": "eacsl_ext",
+        "issue": 256,
+        "role": "control",
+        "native": {
+          "id": "ctrl_at_multivar_transpose",
+          "subsystem": "eacsl_ext",
+          "issue": 256,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "ctrl_at_multivar_transpose",
+          "subsystem": "eacsl_ext",
+          "issue": 256,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_at_pred_struct_eq",
+        "subsystem": "eacsl_ext",
+        "issue": 255,
+        "role": "control",
+        "native": {
+          "id": "ctrl_at_pred_struct_eq",
+          "subsystem": "eacsl_ext",
+          "issue": 255,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "ctrl_at_pred_struct_eq",
+          "subsystem": "eacsl_ext",
+          "issue": 255,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_bittree_init_no_bounds",
+        "subsystem": "eacsl_ext",
+        "issue": 275,
+        "role": "control",
+        "native": {
+          "id": "ctrl_bittree_init_no_bounds",
+          "subsystem": "eacsl_ext",
+          "issue": 275,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "ctrl_bittree_init_no_bounds",
+          "subsystem": "eacsl_ext",
+          "issue": 275,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_bittree_safeloc_missing",
+        "subsystem": "eacsl_ext",
+        "issue": 276,
+        "role": "control",
+        "native": {
+          "id": "ctrl_bittree_safeloc_missing",
+          "subsystem": "eacsl_ext",
+          "issue": 276,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "ctrl_bittree_safeloc_missing",
+          "subsystem": "eacsl_ext",
+          "issue": 276,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_call_full_init_before",
+        "subsystem": "eacsl_ext",
+        "issue": 259,
+        "role": "control",
+        "native": {
+          "id": "ctrl_call_full_init_before",
+          "subsystem": "eacsl_ext",
+          "issue": 259,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "ctrl_call_full_init_before",
+          "subsystem": "eacsl_ext",
+          "issue": 259,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_continue_switch_leak",
+        "subsystem": "eacsl_ext",
+        "issue": 258,
+        "role": "control",
+        "native": {
+          "id": "ctrl_continue_switch_leak",
+          "subsystem": "eacsl_ext",
+          "issue": 258,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "ctrl_continue_switch_leak",
+          "subsystem": "eacsl_ext",
+          "issue": 258,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_contract_partial_count",
+        "subsystem": "eacsl_ext",
+        "issue": 254,
+        "role": "control",
+        "native": {
+          "id": "ctrl_contract_partial_count",
+          "subsystem": "eacsl_ext",
+          "issue": 254,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "ctrl_contract_partial_count",
+          "subsystem": "eacsl_ext",
+          "issue": 254,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_freeable_safeloc",
+        "subsystem": "eacsl_ext",
+        "issue": 273,
+        "role": "control",
+        "native": {
+          "id": "ctrl_freeable_safeloc",
+          "subsystem": "eacsl_ext",
+          "issue": 273,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "ctrl_freeable_safeloc",
+          "subsystem": "eacsl_ext",
+          "issue": 273,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_global_const_mark_ro",
+        "subsystem": "eacsl_ext",
+        "issue": 268,
+        "role": "control",
+        "native": {
+          "id": "ctrl_global_const_mark_ro",
+          "subsystem": "eacsl_ext",
+          "issue": 268,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "ctrl_global_const_mark_ro",
+          "subsystem": "eacsl_ext",
+          "issue": 268,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_inductive_div_invert",
+        "subsystem": "eacsl_ext",
+        "issue": 261,
+        "role": "control",
+        "native": {
+          "id": "ctrl_inductive_div_invert",
+          "subsystem": "eacsl_ext",
+          "issue": 261,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "ctrl_inductive_div_invert",
+          "subsystem": "eacsl_ext",
+          "issue": 261,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=pass run_rc=0 (soundly_ignored_div_inductive)"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_inductive_hyp_order",
+        "subsystem": "eacsl_ext",
+        "issue": 262,
+        "role": "control",
+        "native": {
+          "id": "ctrl_inductive_hyp_order",
+          "subsystem": "eacsl_ext",
+          "issue": 262,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "ctrl_inductive_hyp_order",
+          "subsystem": "eacsl_ext",
+          "issue": 262,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_interlang_strip_coerce",
+        "subsystem": "eacsl_ext",
+        "issue": 265,
+        "role": "control",
+        "native": {
+          "id": "ctrl_interlang_strip_coerce",
+          "subsystem": "eacsl_ext",
+          "issue": 265,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "ctrl_interlang_strip_coerce",
+          "subsystem": "eacsl_ext",
+          "issue": 265,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_libc_memcpy_init",
+        "subsystem": "eacsl_ext",
+        "issue": 278,
+        "role": "control",
+        "native": {
+          "id": "ctrl_libc_memcpy_init",
+          "subsystem": "eacsl_ext",
+          "issue": 278,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "ctrl_libc_memcpy_init",
+          "subsystem": "eacsl_ext",
+          "issue": 278,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_libc_strncat_non_nul",
+        "subsystem": "eacsl_ext",
+        "issue": 279,
+        "role": "control",
+        "native": {
+          "id": "ctrl_libc_strncat_non_nul",
+          "subsystem": "eacsl_ext",
+          "issue": 279,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "ctrl_libc_strncat_non_nul",
+          "subsystem": "eacsl_ext",
+          "issue": 279,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_logic_array_gmp_only",
+        "subsystem": "eacsl_ext",
+        "issue": 264,
+        "role": "control",
+        "native": {
+          "id": "ctrl_logic_array_gmp_only",
+          "subsystem": "eacsl_ext",
+          "issue": 264,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "ctrl_logic_array_gmp_only",
+          "subsystem": "eacsl_ext",
+          "issue": 264,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_logic_fn_memo_ival",
+        "subsystem": "eacsl_ext",
+        "issue": 260,
+        "role": "control",
+        "native": {
+          "id": "ctrl_logic_fn_memo_ival",
+          "subsystem": "eacsl_ext",
+          "issue": 260,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "ctrl_logic_fn_memo_ival",
+          "subsystem": "eacsl_ext",
+          "issue": 260,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_logic_norm_skip_fun",
+        "subsystem": "eacsl_ext",
+        "issue": 263,
+        "role": "control",
+        "native": {
+          "id": "ctrl_logic_norm_skip_fun",
+          "subsystem": "eacsl_ext",
+          "issue": 263,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "ctrl_logic_norm_skip_fun",
+          "subsystem": "eacsl_ext",
+          "issue": 263,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_mtracking_main_contract",
+        "subsystem": "eacsl_ext",
+        "issue": 267,
+        "role": "control",
+        "native": {
+          "id": "ctrl_mtracking_main_contract",
+          "subsystem": "eacsl_ext",
+          "issue": 267,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "ctrl_mtracking_main_contract",
+          "subsystem": "eacsl_ext",
+          "issue": 267,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_mtracking_rec_memo",
+        "subsystem": "eacsl_ext",
+        "issue": 266,
+        "role": "control",
+        "native": {
+          "id": "ctrl_mtracking_rec_memo",
+          "subsystem": "eacsl_ext",
+          "issue": 266,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "ctrl_mtracking_rec_memo",
+          "subsystem": "eacsl_ext",
+          "issue": 266,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_object_pointer_spec",
+        "subsystem": "eacsl_ext",
+        "issue": 277,
+        "role": "control",
+        "native": {
+          "id": "ctrl_object_pointer_spec",
+          "subsystem": "eacsl_ext",
+          "issue": 277,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "ctrl_object_pointer_spec",
+          "subsystem": "eacsl_ext",
+          "issue": 277,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_patricia_lookup_uninit",
+        "subsystem": "eacsl_ext",
+        "issue": 274,
+        "role": "control",
+        "native": {
+          "id": "ctrl_patricia_lookup_uninit",
+          "subsystem": "eacsl_ext",
+          "issue": 274,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "ctrl_patricia_lookup_uninit",
+          "subsystem": "eacsl_ext",
+          "issue": 274,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_rte_array_cmp_skip",
+        "subsystem": "eacsl_ext",
+        "issue": 269,
+        "role": "control",
+        "native": {
+          "id": "ctrl_rte_array_cmp_skip",
+          "subsystem": "eacsl_ext",
+          "issue": 269,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "ctrl_rte_array_cmp_skip",
+          "subsystem": "eacsl_ext",
+          "issue": 269,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_stdio_zero_flag_argno",
+        "subsystem": "eacsl_ext",
+        "issue": 280,
+        "role": "control",
+        "native": {
+          "id": "ctrl_stdio_zero_flag_argno",
+          "subsystem": "eacsl_ext",
+          "issue": 280,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "ctrl_stdio_zero_flag_argno",
+          "subsystem": "eacsl_ext",
+          "issue": 280,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_string_memcmp_overlap",
+        "subsystem": "eacsl_ext",
+        "issue": 281,
+        "role": "control",
+        "native": {
+          "id": "ctrl_string_memcmp_overlap",
+          "subsystem": "eacsl_ext",
+          "issue": 281,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "ctrl_string_memcmp_overlap",
+          "subsystem": "eacsl_ext",
+          "issue": 281,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_temporal_fp_launder",
+        "subsystem": "eacsl_ext",
+        "issue": 272,
+        "role": "control",
+        "native": {
+          "id": "ctrl_temporal_fp_launder",
+          "subsystem": "eacsl_ext",
+          "issue": 272,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "ctrl_temporal_fp_launder",
+          "subsystem": "eacsl_ext",
+          "issue": 272,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_temporal_lifo_vla",
+        "subsystem": "eacsl_ext",
+        "issue": 271,
+        "role": "control",
+        "native": {
+          "id": "ctrl_temporal_lifo_vla",
+          "subsystem": "eacsl_ext",
+          "issue": 271,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "ctrl_temporal_lifo_vla",
+          "subsystem": "eacsl_ext",
+          "issue": 271,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "ctrl_temporal_one_past_end",
+        "subsystem": "eacsl_ext",
+        "issue": 270,
+        "role": "control",
+        "native": {
+          "id": "ctrl_temporal_one_past_end",
+          "subsystem": "eacsl_ext",
+          "issue": 270,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "ctrl_temporal_one_past_end",
+          "subsystem": "eacsl_ext",
+          "issue": 270,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "bug_contract_partial_count_clang",
+        "subsystem": "eacsl_ext",
+        "issue": 254,
+        "role": "defect",
+        "native": {
+          "id": "bug_contract_partial_count_clang",
+          "subsystem": "eacsl_ext",
+          "issue": 254,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "bug_contract_partial_count_clang",
+          "subsystem": "eacsl_ext",
+          "issue": 254,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_patricia_lookup_uninit_bittree_ubsan",
+        "subsystem": "eacsl_ext",
+        "issue": 274,
+        "role": "defect",
+        "native": {
+          "id": "bug_patricia_lookup_uninit_bittree_ubsan",
+          "subsystem": "eacsl_ext",
+          "issue": 274,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "bug_patricia_lookup_uninit_bittree_ubsan",
+          "subsystem": "eacsl_ext",
+          "issue": 274,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=pass observed=pass run_rc=0"
+        },
+        "fixed": true
+      },
+      {
+        "id": "ctrl_bittree_init_no_bounds_clang",
+        "subsystem": "eacsl_ext",
+        "issue": 275,
+        "role": "control",
+        "native": {
+          "id": "ctrl_bittree_init_no_bounds_clang",
+          "subsystem": "eacsl_ext",
+          "issue": 275,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "patched": {
+          "id": "ctrl_bittree_init_no_bounds_clang",
+          "subsystem": "eacsl_ext",
+          "issue": 275,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": false
+      },
+      {
+        "id": "bug_libc_memcpy_init_bittree",
+        "subsystem": "eacsl_ext",
+        "issue": 278,
+        "role": "defect",
+        "native": {
+          "id": "bug_libc_memcpy_init_bittree",
+          "subsystem": "eacsl_ext",
+          "issue": 278,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "bug_libc_memcpy_init_bittree",
+          "subsystem": "eacsl_ext",
+          "issue": 278,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": true
+      },
+      {
+        "id": "bug_libc_memcpy_init_clang",
+        "subsystem": "eacsl_ext",
+        "issue": 278,
+        "role": "defect",
+        "native": {
+          "id": "bug_libc_memcpy_init_clang",
+          "subsystem": "eacsl_ext",
+          "issue": 278,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=pass run_rc=0"
+        },
+        "patched": {
+          "id": "bug_libc_memcpy_init_clang",
+          "subsystem": "eacsl_ext",
+          "issue": 278,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "expected=fail observed=fail run_rc=-6"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp01_aorai_swap_rel",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 342,
+        "role": "defect",
+        "native": {
+          "id": "sp01_aorai_swap_rel",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 342,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 S2_present=False"
+        },
+        "patched": {
+          "id": "sp01_aorai_swap_rel",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 342,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 S2_present=True"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp01_aorai_swap_rel_ctrl",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 342,
+        "role": "control",
+        "native": {
+          "id": "sp01_aorai_swap_rel_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 342,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp01_aorai_swap_rel_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 342,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp02_aorai_simplify_clauses",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 343,
+        "role": "defect",
+        "native": {
+          "id": "sp02_aorai_simplify_clauses",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 343,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 xnor_preserved=False"
+        },
+        "patched": {
+          "id": "sp02_aorai_simplify_clauses",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 343,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 xnor_preserved=True"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp02_aorai_simplify_clauses_ctrl",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 343,
+        "role": "control",
+        "native": {
+          "id": "sp02_aorai_simplify_clauses_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 343,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp02_aorai_simplify_clauses_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 343,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp03_aorai_positive_call_ret",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 344,
+        "role": "defect",
+        "native": {
+          "id": "sp03_aorai_positive_call_ret",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 344,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 S3_in_ast=False"
+        },
+        "patched": {
+          "id": "sp03_aorai_positive_call_ret",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 344,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 S3_in_ast=True"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp03_aorai_positive_call_ret_ctrl",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 344,
+        "role": "control",
+        "native": {
+          "id": "sp03_aorai_positive_call_ret_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 344,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp03_aorai_positive_call_ret_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 344,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp04_aorai_init_eval",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 345,
+        "role": "defect",
+        "native": {
+          "id": "sp04_aorai_init_eval",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 345,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 no_ensures_false=False"
+        },
+        "patched": {
+          "id": "sp04_aorai_init_eval",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 345,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 no_ensures_false=True"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp04_aorai_init_eval_ctrl",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 345,
+        "role": "control",
+        "native": {
+          "id": "sp04_aorai_init_eval_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 345,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp04_aorai_init_eval_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 345,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp05_aorai_included_range",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 346,
+        "role": "defect",
+        "native": {
+          "id": "sp05_aorai_included_range",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 346,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 sound_lb=True"
+        },
+        "patched": {
+          "id": "sp05_aorai_included_range",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 346,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 sound_lb=True"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp05_aorai_included_range_ctrl",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 346,
+        "role": "control",
+        "native": {
+          "id": "sp05_aorai_included_range_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 346,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp05_aorai_included_range_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 346,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp06_aorai_nested_loop_exit",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 347,
+        "role": "defect",
+        "native": {
+          "id": "sp06_aorai_nested_loop_exit",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 347,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 req_s0=False"
+        },
+        "patched": {
+          "id": "sp06_aorai_nested_loop_exit",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 347,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 req_s0=True"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp06_aorai_nested_loop_exit_ctrl",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 347,
+        "role": "control",
+        "native": {
+          "id": "sp06_aorai_nested_loop_exit_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 347,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp06_aorai_nested_loop_exit_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 347,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp07_aorai_post_and_loop_label",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 348,
+        "role": "defect",
+        "native": {
+          "id": "sp07_aorai_post_and_loop_label",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 348,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 old_wrapped=False"
+        },
+        "patched": {
+          "id": "sp07_aorai_post_and_loop_label",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 348,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 old_wrapped=True"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp07_aorai_post_and_loop_label_ctrl",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 348,
+        "role": "control",
+        "native": {
+          "id": "sp07_aorai_post_and_loop_label_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 348,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp07_aorai_post_and_loop_label_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 348,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp08_aorai_other_and_sub_assoc",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 349,
+        "role": "defect",
+        "native": {
+          "id": "sp08_aorai_other_and_sub_assoc",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 349,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 action_preserved=False"
+        },
+        "patched": {
+          "id": "sp08_aorai_other_and_sub_assoc",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 349,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 action_preserved=True"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp08_aorai_other_and_sub_assoc_ctrl",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 349,
+        "role": "control",
+        "native": {
+          "id": "sp08_aorai_other_and_sub_assoc_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 349,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp08_aorai_other_and_sub_assoc_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 349,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp09_aorai_spec_off_and_assigns",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 350,
+        "role": "defect",
+        "native": {
+          "id": "sp09_aorai_spec_off_and_assigns",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 350,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 s1_trans=False"
+        },
+        "patched": {
+          "id": "sp09_aorai_spec_off_and_assigns",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 350,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 s1_trans=True"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp09_aorai_spec_off_and_assigns_ctrl",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 350,
+        "role": "control",
+        "native": {
+          "id": "sp09_aorai_spec_off_and_assigns_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 350,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp09_aorai_spec_off_and_assigns_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 350,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp10_inst_memmove_old",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 351,
+        "role": "defect",
+        "native": {
+          "id": "sp10_inst_memmove_old",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 351,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "wp=6/6 gcc=2"
+        },
+        "patched": {
+          "id": "sp10_inst_memmove_old",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 351,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "wp=5/6 gcc=2"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp10_inst_memmove_old_ctrl",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 351,
+        "role": "control",
+        "native": {
+          "id": "sp10_inst_memmove_old_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 351,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "wp=6/6 gcc=2"
+        },
+        "patched": {
+          "id": "sp10_inst_memmove_old_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 351,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "wp=6/6 gcc=2"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp11_inst_memset_align_and_bits",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 352,
+        "role": "defect",
+        "native": {
+          "id": "sp11_inst_memset_align_and_bits",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 352,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "wp=5/5 gcc=1"
+        },
+        "patched": {
+          "id": "sp11_inst_memset_align_and_bits",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 352,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "wp=5/6 gcc=1"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp11_inst_memset_align_and_bits_ctrl",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 352,
+        "role": "control",
+        "native": {
+          "id": "sp11_inst_memset_align_and_bits_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 352,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "wp=3/4"
+        },
+        "patched": {
+          "id": "sp11_inst_memset_align_and_bits_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 352,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "wp=3/4"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp12_inst_memcmp_pad_float",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 353,
+        "role": "defect",
+        "native": {
+          "id": "sp12_inst_memcmp_pad_float",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 353,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "wp=6/6 gcc=1"
+        },
+        "patched": {
+          "id": "sp12_inst_memcmp_pad_float",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 353,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "wp=3/9 gcc=1"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp12_inst_memcmp_pad_float_ctrl",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 353,
+        "role": "control",
+        "native": {
+          "id": "sp12_inst_memcmp_pad_float_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 353,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "wp=3/9"
+        },
+        "patched": {
+          "id": "sp12_inst_memcmp_pad_float_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 353,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "wp=3/9"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp13_inst_calloc_and_allocable",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 354,
+        "role": "defect",
+        "native": {
+          "id": "sp13_inst_calloc_and_allocable",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 354,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 or_axiom=False"
+        },
+        "patched": {
+          "id": "sp13_inst_calloc_and_allocable",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 354,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 or_axiom=True"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp13_inst_calloc_and_allocable_ctrl",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 354,
+        "role": "control",
+        "native": {
+          "id": "sp13_inst_calloc_and_allocable_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 354,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp13_inst_calloc_and_allocable_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 354,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp14_inst_user_hijack_and_types",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 355,
+        "role": "defect",
+        "native": {
+          "id": "sp14_inst_user_hijack_and_types",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 355,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "wp=7/7 gcc=1"
+        },
+        "patched": {
+          "id": "sp14_inst_user_hijack_and_types",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 355,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "wp=2/3 gcc=1"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp14_inst_user_hijack_and_types_ctrl",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 355,
+        "role": "control",
+        "native": {
+          "id": "sp14_inst_user_hijack_and_types_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 355,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "wp=2/3 gcc=1"
+        },
+        "patched": {
+          "id": "sp14_inst_user_hijack_and_types_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 355,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "wp=2/3 gcc=1"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp15_acsl_unroll_for_continue",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 356,
+        "role": "defect",
+        "native": {
+          "id": "sp15_acsl_unroll_for_continue",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 356,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 gcc=40"
+        },
+        "patched": {
+          "id": "sp15_acsl_unroll_for_continue",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 356,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 gcc=40"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp15_acsl_unroll_for_continue_ctrl",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 356,
+        "role": "control",
+        "native": {
+          "id": "sp15_acsl_unroll_for_continue_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 356,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp15_acsl_unroll_for_continue_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 356,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp16_acsl_label_and_tu_scope",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 357,
+        "role": "defect",
+        "native": {
+          "id": "sp16_acsl_label_and_tu_scope",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 357,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 bound_formal=False"
+        },
+        "patched": {
+          "id": "sp16_acsl_label_and_tu_scope",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 357,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 bound_formal=True"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp16_acsl_label_and_tu_scope_ctrl",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 357,
+        "role": "control",
+        "native": {
+          "id": "sp16_acsl_label_and_tu_scope_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 357,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=1"
+        },
+        "patched": {
+          "id": "sp16_acsl_label_and_tu_scope_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 357,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=1"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp17_acsl_funspec_and_include",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 358,
+        "role": "defect",
+        "native": {
+          "id": "sp17_acsl_funspec_and_include",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 358,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": true,
+          "detail": "rc=None to=True"
+        },
+        "patched": {
+          "id": "sp17_acsl_funspec_and_include",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 358,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=1 to=False"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp17_acsl_funspec_and_include_ctrl",
+        "subsystem": "specialized_aorai_inst_imp",
+        "issue": 358,
+        "role": "control",
+        "native": {
+          "id": "sp17_acsl_funspec_and_include_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 358,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp17_acsl_funspec_and_include_ctrl",
+          "subsystem": "specialized_aorai_inst_imp",
+          "issue": 358,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp18_inout_nonterm_subcall",
+        "subsystem": "specialized_analysis",
+        "issue": 359,
+        "role": "defect",
+        "native": {
+          "id": "sp18_inout_nonterm_subcall",
+          "subsystem": "specialized_analysis",
+          "issue": 359,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "op_in='Operational inputs:\\n    c'"
+        },
+        "patched": {
+          "id": "sp18_inout_nonterm_subcall",
+          "subsystem": "specialized_analysis",
+          "issue": 359,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "op_in='Operational inputs:\\n    g; c'"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp18_inout_nonterm_subcall_ctrl",
+        "subsystem": "specialized_analysis",
+        "issue": 359,
+        "role": "control",
+        "native": {
+          "id": "sp18_inout_nonterm_subcall_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 359,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp18_inout_nonterm_subcall_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 359,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp19_inout_compound_init",
+        "subsystem": "specialized_analysis",
+        "issue": 360,
+        "role": "defect",
+        "native": {
+          "id": "sp19_inout_compound_init",
+          "subsystem": "specialized_analysis",
+          "issue": 360,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "term='Operational inputs on termination:\\n    \\\\nothing'"
+        },
+        "patched": {
+          "id": "sp19_inout_compound_init",
+          "subsystem": "specialized_analysis",
+          "issue": 360,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "term='Operational inputs on termination:\\n    g'"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp19_inout_compound_init_ctrl",
+        "subsystem": "specialized_analysis",
+        "issue": 360,
+        "role": "control",
+        "native": {
+          "id": "sp19_inout_compound_init_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 360,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp19_inout_compound_init_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 360,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp20_inout_volatile_sure_out",
+        "subsystem": "specialized_analysis",
+        "issue": 361,
+        "role": "defect",
+        "native": {
+          "id": "sp20_inout_volatile_sure_out",
+          "subsystem": "specialized_analysis",
+          "issue": 361,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "op_in='Operational inputs:\\n    \\\\nothing'"
+        },
+        "patched": {
+          "id": "sp20_inout_volatile_sure_out",
+          "subsystem": "specialized_analysis",
+          "issue": 361,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "op_in='Operational inputs:\\n    v'"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp20_inout_volatile_sure_out_ctrl",
+        "subsystem": "specialized_analysis",
+        "issue": 361,
+        "role": "control",
+        "native": {
+          "id": "sp20_inout_volatile_sure_out_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 361,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp20_inout_volatile_sure_out_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 361,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp21_inout_derefs_and_asm",
+        "subsystem": "specialized_analysis",
+        "issue": 362,
+        "role": "defect",
+        "native": {
+          "id": "sp21_inout_derefs_and_asm",
+          "subsystem": "specialized_analysis",
+          "issue": 362,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "deref='Derefs for function main:\\n    s.a'"
+        },
+        "patched": {
+          "id": "sp21_inout_derefs_and_asm",
+          "subsystem": "specialized_analysis",
+          "issue": 362,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "deref='Derefs for function main:\\n    s.b'"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp21_inout_derefs_and_asm_ctrl",
+        "subsystem": "specialized_analysis",
+        "issue": 362,
+        "role": "control",
+        "native": {
+          "id": "sp21_inout_derefs_and_asm_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 362,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp21_inout_derefs_and_asm_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 362,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp22_cg_subgraph_and_roots",
+        "subsystem": "specialized_analysis",
+        "issue": 363,
+        "role": "defect",
+        "native": {
+          "id": "sp22_cg_subgraph_and_roots",
+          "subsystem": "specialized_analysis",
+          "issue": 363,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "leaf_in_dot=False"
+        },
+        "patched": {
+          "id": "sp22_cg_subgraph_and_roots",
+          "subsystem": "specialized_analysis",
+          "issue": 363,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "leaf_in_dot=True"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp22_cg_subgraph_and_roots_ctrl",
+        "subsystem": "specialized_analysis",
+        "issue": 363,
+        "role": "control",
+        "native": {
+          "id": "sp22_cg_subgraph_and_roots_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 363,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp22_cg_subgraph_and_roots_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 363,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp23_cg_pruning_and_nb_calls",
+        "subsystem": "specialized_analysis",
+        "issue": 364,
+        "role": "defect",
+        "native": {
+          "id": "sp23_cg_pruning_and_nb_calls",
+          "subsystem": "specialized_analysis",
+          "issue": 364,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 nb_calls_1=False"
+        },
+        "patched": {
+          "id": "sp23_cg_pruning_and_nb_calls",
+          "subsystem": "specialized_analysis",
+          "issue": 364,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 nb_calls_1=True"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp23_cg_pruning_and_nb_calls_ctrl",
+        "subsystem": "specialized_analysis",
+        "issue": 364,
+        "role": "control",
+        "native": {
+          "id": "sp23_cg_pruning_and_nb_calls_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 364,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp23_cg_pruning_and_nb_calls_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 364,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp24_loop_not_cond",
+        "subsystem": "specialized_analysis",
+        "issue": 365,
+        "role": "defect",
+        "native": {
+          "id": "sp24_loop_not_cond",
+          "subsystem": "specialized_analysis",
+          "issue": 365,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 bound_11=False"
+        },
+        "patched": {
+          "id": "sp24_loop_not_cond",
+          "subsystem": "specialized_analysis",
+          "issue": 365,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 bound_11=True"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp24_loop_not_cond_ctrl",
+        "subsystem": "specialized_analysis",
+        "issue": 365,
+        "role": "control",
+        "native": {
+          "id": "sp24_loop_not_cond_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 365,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp24_loop_not_cond_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 365,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp25_loop_store_and_wraparound",
+        "subsystem": "specialized_analysis",
+        "issue": 366,
+        "role": "defect",
+        "native": {
+          "id": "sp25_loop_store_and_wraparound",
+          "subsystem": "specialized_analysis",
+          "issue": 366,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 no_false_10=False"
+        },
+        "patched": {
+          "id": "sp25_loop_store_and_wraparound",
+          "subsystem": "specialized_analysis",
+          "issue": 366,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 no_false_10=True"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp25_loop_store_and_wraparound_ctrl",
+        "subsystem": "specialized_analysis",
+        "issue": 366,
+        "role": "control",
+        "native": {
+          "id": "sp25_loop_store_and_wraparound_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 366,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp25_loop_store_and_wraparound_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 366,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp26_loop_bound_offset_and_dowhile",
+        "subsystem": "specialized_analysis",
+        "issue": 367,
+        "role": "defect",
+        "native": {
+          "id": "sp26_loop_bound_offset_and_dowhile",
+          "subsystem": "specialized_analysis",
+          "issue": 367,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 bound_15=False"
+        },
+        "patched": {
+          "id": "sp26_loop_bound_offset_and_dowhile",
+          "subsystem": "specialized_analysis",
+          "issue": 367,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 bound_15=True"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp26_loop_bound_offset_and_dowhile_ctrl",
+        "subsystem": "specialized_analysis",
+        "issue": 367,
+        "role": "control",
+        "native": {
+          "id": "sp26_loop_bound_offset_and_dowhile_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 367,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp26_loop_bound_offset_and_dowhile_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 367,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp27_loop_region_unreach_hang",
+        "subsystem": "specialized_analysis",
+        "issue": 368,
+        "role": "defect",
+        "native": {
+          "id": "sp27_loop_region_unreach_hang",
+          "subsystem": "specialized_analysis",
+          "issue": 368,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": true,
+          "detail": "rc=None to=True"
+        },
+        "patched": {
+          "id": "sp27_loop_region_unreach_hang",
+          "subsystem": "specialized_analysis",
+          "issue": 368,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 to=False"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp27_loop_region_unreach_hang_ctrl",
+        "subsystem": "specialized_analysis",
+        "issue": 368,
+        "role": "control",
+        "native": {
+          "id": "sp27_loop_region_unreach_hang_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 368,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp27_loop_region_unreach_hang_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 368,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp28_nonterm_goto_and_dead_code",
+        "subsystem": "specialized_analysis",
+        "issue": 369,
+        "role": "defect",
+        "native": {
+          "id": "sp28_nonterm_goto_and_dead_code",
+          "subsystem": "specialized_analysis",
+          "issue": 369,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 warned=False"
+        },
+        "patched": {
+          "id": "sp28_nonterm_goto_and_dead_code",
+          "subsystem": "specialized_analysis",
+          "issue": 369,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 warned=True"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp28_nonterm_goto_and_dead_code_ctrl",
+        "subsystem": "specialized_analysis",
+        "issue": 369,
+        "role": "control",
+        "native": {
+          "id": "sp28_nonterm_goto_and_dead_code_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 369,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp28_nonterm_goto_and_dead_code_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 369,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp29_nonterm_spec_rec_and_ub",
+        "subsystem": "specialized_analysis",
+        "issue": 370,
+        "role": "defect",
+        "native": {
+          "id": "sp29_nonterm_spec_rec_and_ub",
+          "subsystem": "specialized_analysis",
+          "issue": 370,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 warned=False"
+        },
+        "patched": {
+          "id": "sp29_nonterm_spec_rec_and_ub",
+          "subsystem": "specialized_analysis",
+          "issue": 370,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 warned=True"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp29_nonterm_spec_rec_and_ub_ctrl",
+        "subsystem": "specialized_analysis",
+        "issue": 370,
+        "role": "control",
+        "native": {
+          "id": "sp29_nonterm_spec_rec_and_ub_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 370,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp29_nonterm_spec_rec_and_ub_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 370,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp30_volatile_lpath_conflation",
+        "subsystem": "specialized_analysis",
+        "issue": 371,
+        "role": "defect",
+        "native": {
+          "id": "sp30_volatile_lpath_conflation",
+          "subsystem": "specialized_analysis",
+          "issue": 371,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 no_bad_hook=False"
+        },
+        "patched": {
+          "id": "sp30_volatile_lpath_conflation",
+          "subsystem": "specialized_analysis",
+          "issue": 371,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 no_bad_hook=True"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp30_volatile_lpath_conflation_ctrl",
+        "subsystem": "specialized_analysis",
+        "issue": 371,
+        "role": "control",
+        "native": {
+          "id": "sp30_volatile_lpath_conflation_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 371,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp30_volatile_lpath_conflation_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 371,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp31_volatile_init_const_and_stubs",
+        "subsystem": "specialized_analysis",
+        "issue": 372,
+        "role": "defect",
+        "native": {
+          "id": "sp31_volatile_init_const_and_stubs",
+          "subsystem": "specialized_analysis",
+          "issue": 372,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 hooked_42=False"
+        },
+        "patched": {
+          "id": "sp31_volatile_init_const_and_stubs",
+          "subsystem": "specialized_analysis",
+          "issue": 372,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 hooked_42=True"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp31_volatile_init_const_and_stubs_ctrl",
+        "subsystem": "specialized_analysis",
+        "issue": 372,
+        "role": "control",
+        "native": {
+          "id": "sp31_volatile_init_const_and_stubs_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 372,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp31_volatile_init_const_and_stubs_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 372,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp32_sec_addr_and_inctrl",
+        "subsystem": "specialized_analysis",
+        "issue": 373,
+        "role": "defect",
+        "native": {
+          "id": "sp32_sec_addr_and_inctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 373,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "fwd=0"
+        },
+        "patched": {
+          "id": "sp32_sec_addr_and_inctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 373,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "fwd=3"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp32_sec_addr_and_inctrl_ctrl",
+        "subsystem": "specialized_analysis",
+        "issue": 373,
+        "role": "control",
+        "native": {
+          "id": "sp32_sec_addr_and_inctrl_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 373,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "fwd=2"
+        },
+        "patched": {
+          "id": "sp32_sec_addr_and_inctrl_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 373,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "fwd=2"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp33_sec_pdg_top_and_cli",
+        "subsystem": "specialized_analysis",
+        "issue": 374,
+        "role": "defect",
+        "native": {
+          "id": "sp33_sec_pdg_top_and_cli",
+          "subsystem": "specialized_analysis",
+          "issue": 374,
+          "role": "defect",
+          "sound": false,
+          "crash": true,
+          "timeout": false,
+          "detail": "rc=125 ok=False"
+        },
+        "patched": {
+          "id": "sp33_sec_pdg_top_and_cli",
+          "subsystem": "specialized_analysis",
+          "issue": 374,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 ok=True"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp33_sec_pdg_top_and_cli_ctrl",
+        "subsystem": "specialized_analysis",
+        "issue": 374,
+        "role": "control",
+        "native": {
+          "id": "sp33_sec_pdg_top_and_cli_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 374,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp33_sec_pdg_top_and_cli_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 374,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp34_cp_volatile_fold",
+        "subsystem": "specialized_analysis",
+        "issue": 375,
+        "role": "defect",
+        "native": {
+          "id": "sp34_cp_volatile_fold",
+          "subsystem": "specialized_analysis",
+          "issue": 375,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 kept_v_mul_0=False"
+        },
+        "patched": {
+          "id": "sp34_cp_volatile_fold",
+          "subsystem": "specialized_analysis",
+          "issue": 375,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 kept_v_mul_0=True"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp34_cp_volatile_fold_ctrl",
+        "subsystem": "specialized_analysis",
+        "issue": 375,
+        "role": "control",
+        "native": {
+          "id": "sp34_cp_volatile_fold_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 375,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp34_cp_volatile_fold_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 375,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp35_cp_float_prec_and_inf",
+        "subsystem": "specialized_analysis",
+        "issue": 376,
+        "role": "defect",
+        "native": {
+          "id": "sp35_cp_float_prec_and_inf",
+          "subsystem": "specialized_analysis",
+          "issue": 376,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "orig=1 fold=0"
+        },
+        "patched": {
+          "id": "sp35_cp_float_prec_and_inf",
+          "subsystem": "specialized_analysis",
+          "issue": 376,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "orig=1 fold=1"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp35_cp_float_prec_and_inf_ctrl",
+        "subsystem": "specialized_analysis",
+        "issue": 376,
+        "role": "control",
+        "native": {
+          "id": "sp35_cp_float_prec_and_inf_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 376,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "orig=1 fold=1"
+        },
+        "patched": {
+          "id": "sp35_cp_float_prec_and_inf_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 376,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "orig=1 fold=1"
+        },
+        "fixed": false
+      },
+      {
+        "id": "sp36_cp_ub_heap_and_zst",
+        "subsystem": "specialized_analysis",
+        "issue": 377,
+        "role": "defect",
+        "native": {
+          "id": "sp36_cp_ub_heap_and_zst",
+          "subsystem": "specialized_analysis",
+          "issue": 377,
+          "role": "defect",
+          "sound": false,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 kept_div=False"
+        },
+        "patched": {
+          "id": "sp36_cp_ub_heap_and_zst",
+          "subsystem": "specialized_analysis",
+          "issue": 377,
+          "role": "defect",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0 kept_div=True"
+        },
+        "fixed": true
+      },
+      {
+        "id": "sp36_cp_ub_heap_and_zst_ctrl",
+        "subsystem": "specialized_analysis",
+        "issue": 377,
+        "role": "control",
+        "native": {
+          "id": "sp36_cp_ub_heap_and_zst_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 377,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "patched": {
+          "id": "sp36_cp_ub_heap_and_zst_ctrl",
+          "subsystem": "specialized_analysis",
+          "issue": 377,
+          "role": "control",
+          "sound": true,
+          "crash": false,
+          "timeout": false,
+          "detail": "rc=0"
+        },
+        "fixed": false
+      }
+    ],
+    "by_subsystem": {
+      "eacsl": {
+        "cases": 32,
+        "defects": 20,
+        "defects_native_unsound": 20,
+        "defects_patched_sound": 20,
+        "controls": 12,
+        "controls_native_sound": 12,
+        "controls_patched_sound": 12,
+        "crashes_patched": 0,
+        "timeouts_patched": 0
+      },
+      "eacsl_ext": {
+        "cases": 61,
+        "defects": 32,
+        "defects_native_unsound": 32,
+        "defects_patched_sound": 32,
+        "controls": 29,
+        "controls_native_sound": 29,
+        "controls_patched_sound": 29,
+        "crashes_patched": 0,
+        "timeouts_patched": 0
+      },
+      "specialized_aorai_inst_imp": {
+        "cases": 34,
+        "defects": 17,
+        "defects_native_unsound": 17,
+        "defects_patched_sound": 17,
+        "controls": 17,
+        "controls_native_sound": 17,
+        "controls_patched_sound": 17,
+        "crashes_patched": 0,
+        "timeouts_patched": 0
+      },
+      "specialized_analysis": {
+        "cases": 38,
+        "defects": 19,
+        "defects_native_unsound": 19,
+        "defects_patched_sound": 19,
+        "controls": 19,
+        "controls_native_sound": 19,
+        "controls_patched_sound": 19,
+        "crashes_patched": 0,
+        "timeouts_patched": 0
+      }
+    },
+    "defect_unsound": [],
+    "defect_crashes": [],
+    "defect_timeouts": [],
+    "control_regressions": [],
+    "issues_total": [
+      182,
+      183,
+      184,
+      185,
+      186,
+      187,
+      188,
+      189,
+      190,
+      191,
+      254,
+      255,
+      256,
+      257,
+      258,
+      259,
+      260,
+      261,
+      262,
+      263,
+      264,
+      265,
+      266,
+      267,
+      268,
+      269,
+      270,
+      271,
+      272,
+      273,
+      274,
+      275,
+      276,
+      277,
+      278,
+      279,
+      280,
+      281,
+      342,
+      343,
+      344,
+      345,
+      346,
+      347,
+      348,
+      349,
+      350,
+      351,
+      352,
+      353,
+      354,
+      355,
+      356,
+      357,
+      358,
+      359,
+      360,
+      361,
+      362,
+      363,
+      364,
+      365,
+      366,
+      367,
+      368,
+      369,
+      370,
+      371,
+      372,
+      373,
+      374,
+      375,
+      376,
+      377
+    ],
+    "issues_fixed": [
+      182,
+      183,
+      184,
+      185,
+      186,
+      187,
+      188,
+      189,
+      190,
+      191,
+      254,
+      255,
+      256,
+      257,
+      258,
+      259,
+      260,
+      261,
+      262,
+      263,
+      264,
+      265,
+      266,
+      267,
+      268,
+      269,
+      270,
+      271,
+      272,
+      273,
+      274,
+      275,
+      276,
+      277,
+      278,
+      279,
+      280,
+      281,
+      342,
+      343,
+      344,
+      345,
+      346,
+      347,
+      348,
+      349,
+      350,
+      351,
+      352,
+      353,
+      354,
+      355,
+      356,
+      357,
+      358,
+      359,
+      360,
+      361,
+      362,
+      363,
+      364,
+      365,
+      366,
+      367,
+      368,
+      369,
+      370,
+      371,
+      372,
+      373,
+      374,
+      375,
+      376,
+      377
+    ]
+  },
+  "v4_compatibility": {
+    "passed": true,
+    "subsystems": {
+      "parser": {
+        "cases": 51,
+        "defects": 26,
+        "defects_sound": 26,
+        "controls": 25,
+        "controls_sound": 25,
+        "crashes": 0,
+        "timeouts": 0
+      },
+      "kernelspec": {
+        "cases": 20,
+        "defects": 11,
+        "defects_sound": 11,
+        "controls": 9,
+        "controls_sound": 9,
+        "crashes": 0,
+        "timeouts": 0
+      },
+      "wpbackend": {
+        "cases": 33,
+        "defects": 19,
+        "defects_sound": 19,
+        "controls": 14,
+        "controls_sound": 14,
+        "crashes": 0,
+        "timeouts": 0
+      },
+      "fps": {
+        "cases": 40,
+        "defects": 20,
+        "defects_sound": 20,
+        "controls": 20,
+        "controls_sound": 20,
+        "crashes": 0,
+        "timeouts": 0
+      }
+    }
+  },
+  "upstream_ptests": {
+    "suites": {
+      "plugins/acsl-importer/tests/basic": {
+        "test_cases": 44,
+        "identical_to_native": 44,
+        "differing": []
+      },
+      "plugins/aorai/tests/ya": {
+        "test_cases": 39,
+        "identical_to_native": 36,
+        "differing": [
+          "metavariables-right.0",
+          "stack.0",
+          "test_factorial.0"
+        ]
+      },
+      "plugins/callgraph/tests/callgraph": {
+        "test_cases": 7,
+        "identical_to_native": 5,
+        "differing": [
+          "function_pointer.0",
+          "function_pointer.1"
+        ]
+      },
+      "plugins/constant_propagation/tests/constant_propagation": {
+        "test_cases": 20,
+        "identical_to_native": 20,
+        "differing": []
+      },
+      "plugins/e-acsl/tests/acsl-rte": {
+        "test_cases": 2,
+        "identical_to_native": 1,
+        "differing": [
+          "rte.0"
+        ]
+      },
+      "plugins/e-acsl/tests/arith": {
+        "test_cases": 16,
+        "identical_to_native": 12,
+        "differing": [
+          "array.0",
+          "let.0",
+          "neg_rte_int.0",
+          "rationals.0"
+        ]
+      },
+      "plugins/e-acsl/tests/bts": {
+        "test_cases": 40,
+        "identical_to_native": 37,
+        "differing": [
+          "bts1307.0",
+          "issue-eacsl-172.0",
+          "issue69.0"
+        ]
+      },
+      "plugins/e-acsl/tests/builtin": {
+        "test_cases": 8,
+        "identical_to_native": 8,
+        "differing": []
+      },
+      "plugins/e-acsl/tests/concurrency": {
+        "test_cases": 4,
+        "identical_to_native": 4,
+        "differing": []
+      },
+      "plugins/e-acsl/tests/constructs": {
+        "test_cases": 22,
+        "identical_to_native": 20,
+        "differing": [
+          "functions.0",
+          "let.0"
+        ]
+      },
+      "plugins/e-acsl/tests/examples": {
+        "test_cases": 2,
+        "identical_to_native": 2,
+        "differing": []
+      },
+      "plugins/e-acsl/tests/format": {
+        "test_cases": 3,
+        "identical_to_native": 3,
+        "differing": []
+      },
+      "plugins/e-acsl/tests/full-mtracking": {
+        "test_cases": 1,
+        "identical_to_native": 1,
+        "differing": []
+      },
+      "plugins/e-acsl/tests/inductive": {
+        "test_cases": 18,
+        "identical_to_native": 8,
+        "differing": [
+          "count.0",
+          "gcd.0",
+          "ghosts_for_lists.0",
+          "nfm_2019.0",
+          "pkcs1.0",
+          "power.0",
+          "reachable.0",
+          "sorted.0",
+          "sum.0",
+          "vacid_0_union_find.0"
+        ]
+      },
+      "plugins/e-acsl/tests/libc": {
+        "test_cases": 5,
+        "identical_to_native": 5,
+        "differing": []
+      },
+      "plugins/e-acsl/tests/memory": {
+        "test_cases": 46,
+        "identical_to_native": 45,
+        "differing": [
+          "ranges_in_builtins.0"
+        ]
+      },
+      "plugins/e-acsl/tests/special": {
+        "test_cases": 10,
+        "identical_to_native": 10,
+        "differing": []
+      },
+      "plugins/e-acsl/tests/temporal": {
+        "test_cases": 20,
+        "identical_to_native": 19,
+        "differing": [
+          "t_fptr.0"
+        ]
+      },
+      "plugins/instantiate/tests/api": {
+        "test_cases": 1,
+        "identical_to_native": 1,
+        "differing": []
+      },
+      "plugins/instantiate/tests/options": {
+        "test_cases": 3,
+        "identical_to_native": 3,
+        "differing": []
+      },
+      "plugins/instantiate/tests/plugin": {
+        "test_cases": 3,
+        "identical_to_native": 3,
+        "differing": []
+      },
+      "plugins/instantiate/tests/stdlib": {
+        "test_cases": 4,
+        "identical_to_native": 2,
+        "differing": [
+          "calloc.0",
+          "no_fc_stdlib.0"
+        ]
+      },
+      "plugins/instantiate/tests/string": {
+        "test_cases": 8,
+        "identical_to_native": 4,
+        "differing": [
+          "memmove.0",
+          "memset_0.0",
+          "memset_FF.0",
+          "memset_value.0"
+        ]
+      },
+      "plugins/loop_analysis/tests/loop_analysis": {
+        "test_cases": 7,
+        "identical_to_native": 5,
+        "differing": [
+          "ne.0",
+          "with_value.0"
+        ]
+      },
+      "plugins/nonterm/tests/nonterm": {
+        "test_cases": 15,
+        "identical_to_native": 12,
+        "differing": [
+          "n5.0",
+          "n8.0",
+          "n8.1"
+        ]
+      },
+      "plugins/volatile/tests/basic": {
+        "test_cases": 26,
+        "identical_to_native": 26,
+        "differing": []
+      }
+    },
+    "categories": {
+      "soundness_fix": [
+        {
+          "test": "plugins/aorai/tests/ya/metavariables-right.0",
+          "reason": "Aorai loop-invariant action equations now bind metavariables at loop entry label instead of Pre (SpecializedPlugins_core #348)."
+        },
+        {
+          "test": "plugins/aorai/tests/ya/stack.0",
+          "reason": "Aorai return postcondition guards now wrap mutated metavariables in \\old(...) (SpecializedPlugins_core #348)."
+        },
+        {
+          "test": "plugins/aorai/tests/ya/test_factorial.0",
+          "reason": "Refuses constant-folding undefined signed shift 1 << 31 in Cil_core (non_eva_patch #209)."
+        },
+        {
+          "test": "plugins/callgraph/tests/callgraph/function_pointer.0",
+          "reason": "Callgraph Uses.nb_calls now returns exact directed edge count instead of dividing by 2 (SpecializedPlugins_core #364)."
+        },
+        {
+          "test": "plugins/callgraph/tests/callgraph/function_pointer.1",
+          "reason": "Callgraph Uses.nb_calls now returns exact directed edge count instead of dividing by 2 (SpecializedPlugins_core #364)."
+        },
+        {
+          "test": "plugins/e-acsl/tests/acsl-rte/rte.0",
+          "reason": "E-ACSL RTE analysis now checks array comparison guards (EacslExt_core #269) and exact float/interval typing (Eacsl_core #182)."
+        },
+        {
+          "test": "plugins/e-acsl/tests/arith/array.0",
+          "reason": "E-ACSL RTE analysis no longer skips array comparisons (EacslExt_core #269)."
+        },
+        {
+          "test": "plugins/e-acsl/tests/arith/let.0",
+          "reason": "E-ACSL preserves exact float/GMP typing across let-bound expressions (Eacsl_core #182, #186)."
+        },
+        {
+          "test": "plugins/e-acsl/tests/arith/rationals.0",
+          "reason": "Exact hex float literal formatting eliminates 12-digit float rounding error in E-ACSL rationals (Eacsl_core #182)."
+        },
+        {
+          "test": "plugins/e-acsl/tests/bts/bts1307.0",
+          "reason": "E-ACSL guarded conditional and RTE translation adds missing memory-access check (Eacsl_core #184)."
+        },
+        {
+          "test": "plugins/e-acsl/tests/bts/issue-eacsl-172.0",
+          "reason": "E-ACSL preserves exact float literals and guarded assertions (Eacsl_core #182, #184)."
+        },
+        {
+          "test": "plugins/e-acsl/tests/bts/issue69.0",
+          "reason": "E-ACSL exact GMP typing and interval specialization changes generated mpz temporaries (EacslExt_core #260)."
+        },
+        {
+          "test": "plugins/e-acsl/tests/constructs/functions.0",
+          "reason": "E-ACSL keys logic-function memoization by argument interval/type signature so distinct calls do not alias (EacslExt_core #260)."
+        },
+        {
+          "test": "plugins/e-acsl/tests/constructs/let.0",
+          "reason": "E-ACSL guarded conditional and exact literal translation updates generated check (Eacsl_core #182, #184)."
+        },
+        {
+          "test": "plugins/e-acsl/tests/inductive/count.0",
+          "reason": "E-ACSL evaluates inductive hypotheses in source order and specializes per-callsite signatures (EacslExt_core #260, #262)."
+        },
+        {
+          "test": "plugins/e-acsl/tests/inductive/gcd.0",
+          "reason": "E-ACSL specializes recursive logic/inductive signatures per argument type/interval (EacslExt_core #260)."
+        },
+        {
+          "test": "plugins/e-acsl/tests/inductive/ghosts_for_lists.0",
+          "reason": "E-ACSL evaluates inductive hypotheses in source order (EacslExt_core #262)."
+        },
+        {
+          "test": "plugins/e-acsl/tests/inductive/nfm_2019.0",
+          "reason": "E-ACSL evaluates inductive hypotheses in source order (EacslExt_core #262)."
+        },
+        {
+          "test": "plugins/e-acsl/tests/inductive/pkcs1.0",
+          "reason": "E-ACSL refuses unsound division inversion and evaluates inductive hypotheses in source order (EacslExt_core #261, #262)."
+        },
+        {
+          "test": "plugins/e-acsl/tests/inductive/power.0",
+          "reason": "E-ACSL soundly refuses unsound integer-division inversion in inductive power2 (EacslExt_core #261)."
+        },
+        {
+          "test": "plugins/e-acsl/tests/inductive/reachable.0",
+          "reason": "E-ACSL evaluates inductive hypotheses in source order (EacslExt_core #262)."
+        },
+        {
+          "test": "plugins/e-acsl/tests/inductive/sorted.0",
+          "reason": "E-ACSL evaluates inductive hypotheses in source order (EacslExt_core #262)."
+        },
+        {
+          "test": "plugins/e-acsl/tests/inductive/sum.0",
+          "reason": "E-ACSL specializes recursive logic/inductive signatures per callsite (EacslExt_core #260)."
+        },
+        {
+          "test": "plugins/e-acsl/tests/inductive/vacid_0_union_find.0",
+          "reason": "E-ACSL evaluates inductive hypotheses in source order (EacslExt_core #262)."
+        },
+        {
+          "test": "plugins/e-acsl/tests/memory/ranges_in_builtins.0",
+          "reason": "E-ACSL deep-copies range size bounds while preserving \\at nodes and aligns GMP range operand types (Eacsl_core #185, #186)."
+        },
+        {
+          "test": "plugins/e-acsl/tests/temporal/t_fptr.0",
+          "reason": "E-ACSL emits temporal instrumentation warning on function-pointer calls (EacslExt_core #272)."
+        },
+        {
+          "test": "plugins/instantiate/tests/stdlib/calloc.0",
+          "reason": "Instantiate calloc now quantifies over (num * size) / sizeof(T) elements (SpecializedPlugins_core #354)."
+        },
+        {
+          "test": "plugins/instantiate/tests/stdlib/no_fc_stdlib.0",
+          "reason": "Instantiate never_allocable axiom uses disjunction (i < 0 || i > MAX) and calloc divides by sizeof(T) (SpecializedPlugins_core #354)."
+        },
+        {
+          "test": "plugins/instantiate/tests/string/memmove.0",
+          "reason": "Instantiate memmove postcondition now reads \\old(*(src + j0)) for overlapping regions (SpecializedPlugins_core #351)."
+        },
+        {
+          "test": "plugins/instantiate/tests/string/memset_0.0",
+          "reason": "Instantiate memset now requires aligned_end for multi-byte array-of-char elements (SpecializedPlugins_core #352)."
+        },
+        {
+          "test": "plugins/instantiate/tests/string/memset_FF.0",
+          "reason": "Instantiate memset now requires aligned_end for multi-byte array-of-char elements (SpecializedPlugins_core #352)."
+        },
+        {
+          "test": "plugins/instantiate/tests/string/memset_value.0",
+          "reason": "Instantiate memset now requires aligned_end for multi-byte array-of-char elements (SpecializedPlugins_core #352)."
+        },
+        {
+          "test": "plugins/loop_analysis/tests/loop_analysis/ne.0",
+          "reason": "Loop Analysis fixes descending offset sign (bound - offset): for (i = 100; i + 4 != 50; i--) executes 54 iterations (100..47), not 46 (SpecializedPlugins_core #367)."
+        },
+        {
+          "test": "plugins/loop_analysis/tests/loop_analysis/with_value.0",
+          "reason": "Loop Analysis fixes descending offset sign (bound - offset) yielding exact 54 iterations instead of 46 (SpecializedPlugins_core #367)."
+        },
+        {
+          "test": "plugins/nonterm/tests/nonterm/n5.0",
+          "reason": "Nonterm now warns on calls to functions specified with terminates \\false (SpecializedPlugins_core #370)."
+        },
+        {
+          "test": "plugins/nonterm/tests/nonterm/n8.0",
+          "reason": "Nonterm now detects and warns on closed goto infinite loops (SpecializedPlugins_core #369)."
+        },
+        {
+          "test": "plugins/nonterm/tests/nonterm/n8.1",
+          "reason": "Nonterm now detects and warns on closed goto infinite loops under -nonterm-dead-code (SpecializedPlugins_core #369)."
+        }
+      ],
+      "precision": [
+        {
+          "test": "plugins/e-acsl/tests/arith/neg_rte_int.0",
+          "reason": "Eliminates spurious Eva assertion alarm via verified GMP/integer overflow translation (Eacsl_core #189)."
+        }
+      ]
+    },
+    "unexpected_regressions": []
+  },
+  "summary": {
+    "unified_cores_total": 28,
+    "v5_cases": 165,
+    "v5_issues_total": 74,
+    "v5_issues_fixed_count": 74,
+    "v5_issues_fixed": [
+      182,
+      183,
+      184,
+      185,
+      186,
+      187,
+      188,
+      189,
+      190,
+      191,
+      254,
+      255,
+      256,
+      257,
+      258,
+      259,
+      260,
+      261,
+      262,
+      263,
+      264,
+      265,
+      266,
+      267,
+      268,
+      269,
+      270,
+      271,
+      272,
+      273,
+      274,
+      275,
+      276,
+      277,
+      278,
+      279,
+      280,
+      281,
+      342,
+      343,
+      344,
+      345,
+      346,
+      347,
+      348,
+      349,
+      350,
+      351,
+      352,
+      353,
+      354,
+      355,
+      356,
+      357,
+      358,
+      359,
+      360,
+      361,
+      362,
+      363,
+      364,
+      365,
+      366,
+      367,
+      368,
+      369,
+      370,
+      371,
+      372,
+      373,
+      374,
+      375,
+      376,
+      377
+    ],
+    "v5_defect_unsound_patched": 0,
+    "v5_defect_crashes_patched": 0,
+    "v5_defect_timeouts_patched": 0,
+    "v5_control_regressions": 0,
+    "v5_by_subsystem": {
+      "eacsl": {
+        "cases": 32,
+        "defects": 20,
+        "defects_native_unsound": 20,
+        "defects_patched_sound": 20,
+        "controls": 12,
+        "controls_native_sound": 12,
+        "controls_patched_sound": 12,
+        "crashes_patched": 0,
+        "timeouts_patched": 0
+      },
+      "eacsl_ext": {
+        "cases": 61,
+        "defects": 32,
+        "defects_native_unsound": 32,
+        "defects_patched_sound": 32,
+        "controls": 29,
+        "controls_native_sound": 29,
+        "controls_patched_sound": 29,
+        "crashes_patched": 0,
+        "timeouts_patched": 0
+      },
+      "specialized_aorai_inst_imp": {
+        "cases": 34,
+        "defects": 17,
+        "defects_native_unsound": 17,
+        "defects_patched_sound": 17,
+        "controls": 17,
+        "controls_native_sound": 17,
+        "controls_patched_sound": 17,
+        "crashes_patched": 0,
+        "timeouts_patched": 0
+      },
+      "specialized_analysis": {
+        "cases": 38,
+        "defects": 19,
+        "defects_native_unsound": 19,
+        "defects_patched_sound": 19,
+        "controls": 19,
+        "controls_native_sound": 19,
+        "controls_patched_sound": 19,
+        "crashes_patched": 0,
+        "timeouts_patched": 0
+      }
+    },
+    "v4_compatibility_passed": true,
+    "upstream_suites": 26,
+    "upstream_tests": 374,
+    "upstream_tests_identical": 336,
+    "upstream_tests_soundness_fix": 37,
+    "upstream_tests_precision": 1,
+    "unexpected_regressions": 0
+  }
+}

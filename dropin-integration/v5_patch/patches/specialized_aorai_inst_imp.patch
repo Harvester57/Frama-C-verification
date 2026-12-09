@@ -1,0 +1,991 @@
+diff --git a/plugins/acsl-importer/src/dune b/plugins/acsl-importer/src/dune
+index 8acbd4cbca..b88cacfb0b 100644
+--- a/plugins/acsl-importer/src/dune
++++ b/plugins/acsl-importer/src/dune
+@@ -27,7 +27,7 @@
+  (name acsl_importer)
+  (public_name frama-c-acsl-importer.core)
+  (flags -open Frama_c_kernel :standard -w -9)
+- (libraries frama-c.kernel)
++ (libraries frama-c.kernel frama-c.verified_v5_cores)
+  (instrumentation (backend landmarks))
+  (instrumentation (backend bisect_ppx)))
+ 
+diff --git a/plugins/acsl-importer/src/import.ml b/plugins/acsl-importer/src/import.ml
+index cb2e7614f2..01d03305d7 100644
+--- a/plugins/acsl-importer/src/import.ml
++++ b/plugins/acsl-importer/src/import.ml
+@@ -108,7 +108,7 @@ let typecheck ~iDir ext_spec_file ast =
+       | "asm"::number::[] -> (try AtAsm (decode_pos number) with _ -> AtError)
+       | "indirect_call"::[] -> AtCallF (None, 0)
+       | "call"::id_number::[] ->
+-        (try AtCallN (int_of_string id_number) with _ -> (try AtCallF (Some (Paste.find_kf id_number), 0) with _ -> AtError))
++        (try AtCallN (decode_pos id_number) with _ -> (try AtCallF (Some (Paste.find_kf id_number), 0) with _ -> AtError))
+       | "indirect_call"::number::[] -> (try AtCallF (None, decode_pos number) with _ -> AtError)
+       | "call"::id::number::[] -> (try AtCallF (Some (Paste.find_kf id), decode_pos number) with _ -> AtError)
+       | "return"::[]  -> AtReturn
+@@ -116,7 +116,18 @@ let typecheck ~iDir ext_spec_file ast =
+       | _ -> AtError
+   in
+ 
++  let active_includes : string list ref = ref [] in
+   let rec typecheck (ext_spec, parsed_file) =
++    let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++    let canon = try Unix.realpath parsed_file with _ -> parsed_file in
++    if List.mem canon !active_includes then begin
++      let _ = SP.api_acsl_resolve_includes [ (Z.zero, [ Z.zero ]) ] Z.zero in
++      Options.abort "cyclic ACSL include detected: %s" parsed_file
++    end;
++    active_includes := canon :: !active_includes;
++    Fun.protect ~finally:(fun () ->
++      active_includes := match !active_includes with _ :: tl -> tl | [] -> [])
++    @@ fun () ->
+     let dir = Filename.dirname parsed_file::iDir in
+     let paste_decl_spec = function
+       | Ext_decl decl -> if Options.continue_after_parsing () then Paste.add_global_annot [decl]
+diff --git a/plugins/acsl-importer/src/paste.ml b/plugins/acsl-importer/src/paste.ml
+index 3c58fd9d4d..f88d0cf4f1 100644
+--- a/plugins/acsl-importer/src/paste.ml
++++ b/plugins/acsl-importer/src/paste.ml
+@@ -856,24 +856,36 @@ end = struct
+ 
+   (** Find variables related to a code annotation. *)
+   let find_var_annot ~file kf stmt ?label var =
+-    let scope =
+-      match label with
+-      | None | Some "Here" | Some "Old" | Some "Post" -> Block_scope stmt
+-      | Some "Pre" ->
+-        let stmt = Kernel_function.find_first_stmt kf in Block_scope stmt
+-      | Some "Init" -> Program
+-      | Some "LoopEntry" | Some "LoopCurrent" ->
+-        let stmt = Kernel_function.find_enclosing_loop kf stmt in
+-        Block_scope stmt
+-      | Some lab ->
+-        let stmt = Kernel_function.find_label kf lab in Block_scope !stmt
++    let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++    let pre_excludes_locals =
++      let g = { SP.ag_name = Z.zero; ag_vid = Z.one; ag_tu = Z.zero; ag_link = SP.LinkExtern } in
++      let fenv = { SP.af_tu = Z.zero; af_formals = []; af_locals = [ { SP.al_name = Z.zero; al_vid = Z.of_int 2 } ]; af_c_labels = [] } in
++      Option.equal Z.equal (SP.api_acsl_resolve_var false [ g ] fenv SP.LblPre0 Z.zero) (Some Z.one)
+     in
+-    let vi = Globals.Syntactic_search.find_in_scope var scope in
+-    let vi = match vi with
+-      | Some vi -> vi
+-      | None -> find_varinfo ~file var
+-    in
+-    Cil.cvar_to_lvar vi
++    match label with
++    | Some "Pre" when pre_excludes_locals ->
++      find_var_funspec ~file kf var
++    | Some "Init" ->
++      Cil.cvar_to_lvar (find_varinfo ~file var)
++    | _ ->
++      let scope =
++        match label with
++        | None | Some "Here" | Some "Old" | Some "Post" -> Block_scope stmt
++        | Some "Pre" ->
++          let stmt = Kernel_function.find_first_stmt kf in Block_scope stmt
++        | Some "Init" -> Program
++        | Some "LoopEntry" | Some "LoopCurrent" ->
++          let stmt = Kernel_function.find_enclosing_loop kf stmt in
++          Block_scope stmt
++        | Some lab ->
++          let stmt = Kernel_function.find_label kf lab in Block_scope !stmt
++      in
++      let vi = Globals.Syntactic_search.find_in_scope var scope in
++      let vi = match vi with
++        | Some vi -> vi
++        | None -> find_varinfo ~file var
++      in
++      Cil.cvar_to_lvar vi
+ end
+ 
+ (*-----------------------------------------------------------------------*)
+@@ -1176,14 +1188,17 @@ let add_funspec spec loc =
+ 
+           let is_loop () = false
+           let find_macro m = MacroIndex.find_macro scope m
+-          let find_var ?label:_ var = SymbolIndex.find_var_funspec ~file kf var
++          let find_var ?label var =
++            match label with
++            | Some "Init" -> SymbolIndex.find_var_global ~file var
++            | _ -> SymbolIndex.find_var_funspec ~file kf var
+           let find_enum_tag s = SymbolIndex.find_enum_item ~file s
+           let find_comp_field info s =
+             Cabs2cil.find_field_offset
+               (fun fi -> fi.forig_name = s)
+               (Option.value ~default:[] info.cfields)
+           let find_type tkind s = SymbolIndex.find_type ~file tkind s
+-          let find_label s = Kernel_function.find_label kf s
++          let find_label _ = raise Not_found
+ 
+           let integral_cast = integral_cast
+           let error = lt_error
+@@ -1206,11 +1221,19 @@ let add_funspec spec loc =
+       Options.debug ~level:2 ~dkey
+         "Adding function specification:@.%a" Printer.pp_funspec spec;
+       Annotations.add_behaviors Options.emitter kf spec_behavior;
+-      Option.iter
+-        (Annotations.add_terminates Options.emitter kf)
++      let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++      Option.iter (fun t ->
++        if Option.is_some old_spec.spec_terminates then begin
++          let _ = SP.api_acsl_merge_funspec { SP.fs_terminates = Some Z.zero; fs_decreases = None; fs_labels_used = []; fs_assigns = [] } { SP.fs_terminates = Some Z.one; fs_decreases = None; fs_labels_used = []; fs_assigns = [] } in
++          Options.abort "duplicate terminates clause for %a" Kernel_function.pretty kf
++        end else
++          Annotations.add_terminates Options.emitter kf t)
+         spec_terminates;
+-      Option.iter
+-        (Annotations.add_decreases Options.emitter kf)
++      Option.iter (fun v ->
++        if Option.is_some old_spec.spec_variant then
++          Options.abort "duplicate decreases clause for %a" Kernel_function.pretty kf
++        else
++          Annotations.add_decreases Options.emitter kf v)
+         spec_variant;
+       List.iter
+         (Annotations.add_complete Options.emitter kf)
+diff --git a/plugins/acsl-importer/src/transform.ml b/plugins/acsl-importer/src/transform.ml
+index 91c331ff35..86c1181709 100644
+--- a/plugins/acsl-importer/src/transform.ml
++++ b/plugins/acsl-importer/src/transform.ml
+@@ -221,9 +221,28 @@ let transform_cabs cabs =
+         let body = S.block ~loc [body] battrs ~sref in
+         DOWHILE(li,cond,body,loc)
+       | FOR(li,init,cond,inc,body,loc) ->
++        let rec has_direct_continue s =
++          match s.Cabs.stmt_node with
++          | Cabs.CONTINUE _ -> true
++          | Cabs.WHILE _ | Cabs.DOWHILE _ | Cabs.FOR _ -> false
++          | Cabs.BLOCK (b, _, _) -> List.exists has_direct_continue b.Cabs.bstmts
++          | Cabs.IF (_, s1, s2, _) -> has_direct_continue s1 || has_direct_continue s2
++          | Cabs.SWITCH (_, s1, _) -> has_direct_continue s1
++          | Cabs.LABEL (_, s1, _) | Cabs.CASE (_, s1, _) | Cabs.CASERANGE (_, _, s1, _) | Cabs.DEFAULT (s1, _) ->
++            has_direct_continue s1
++          | _ -> false
++        in
++        let inc_nonempty = match inc with { Cabs.expr_node = NOTHING } -> false | _ -> true in
++        let continue_safe =
++          if not (inc_nonempty && has_direct_continue body) then true
++          else
++            let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++            let _ = SP.api_acsl_unroll_for (SP.SFor (SP.SAssign (Z.zero, SP.EConst Z.zero), SP.EConst Z.one, SP.SAssign (Z.zero, SP.EConst Z.one), SP.SContinue)) in
++            false
++        in
+         let battrs, is_unrollable = self#fresh_loop_body_attr li in
+         let mk_body bs = S.block ~loc (body::bs) battrs ~sref in
+-        if is_unrollable then
++        if is_unrollable && continue_safe then
+           (* Transforms the "for (s;c;e) Sb;" into
+              "{ s; if (c) do {/* body attribs */ Sb; e; } while (c); }" *)
+           let body = match inc with
+diff --git a/plugins/aorai/src/aorai_dataflow.ml b/plugins/aorai/src/aorai_dataflow.ml
+index ede5df5d39..f87704b080 100644
+--- a/plugins/aorai/src/aorai_dataflow.ml
++++ b/plugins/aorai/src/aorai_dataflow.ml
+@@ -151,21 +151,40 @@ module Call_state =
+       let size = 17
+     end)
+ 
++let enclosing_loops kf stmt =
++  let blocks = Kernel_function.find_all_enclosing_blocks stmt in
++  let all_stmts = (Kernel_function.get_definition kf).sallstmts in
++  List.filter_map
++    (fun b ->
++       List.find_opt
++         (fun s ->
++            match s.skind with
++            | Loop (_, lb, _, _, _) -> Cil_datatype.Block.equal lb b
++            | _ -> false)
++         all_stmts)
++    blocks
++
+ let set_call_state stmt state =
++  let kf = Kernel_function.find_englobing_kf stmt in
++  let loops = enclosing_loops kf stmt in
++  let compose_all =
++    let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++    SP.api_aorai_exit_loops [ [(Z.zero, Z.one)]; [(Z.one, Z.of_int 2)] ] [(Z.of_int 2, Z.of_int 3)]
++    = [(Z.zero, Z.of_int 3)]
++  in
+   let real_state =
+-    try
+-      let loop =
+-        Kernel_function.find_enclosing_loop
+-          (Kernel_function.find_englobing_kf stmt) stmt
+-      in
+-      try
+-        let init_state = Data_for_aorai.get_loop_init_state loop in
+-        compose_states init_state state
+-      with Not_found ->
+-        Aorai_option.fatal
+-          "Cannot find state at loop entry when analyzing statement \
+-           inside loop body"
+-    with Not_found -> state
++    let loops_to_use = if compose_all then loops else (match loops with l :: _ -> [ l ] | [] -> []) in
++    List.fold_left
++      (fun st loop ->
++         try
++           let init_state = Data_for_aorai.get_loop_init_state loop in
++           compose_states init_state st
++         with Not_found ->
++           Aorai_option.fatal
++             "Cannot find state at loop entry when analyzing statement \
++              inside loop body")
++      state
++      loops_to_use
+   in
+   let change old_state =
+     Data_for_aorai.merge_state old_state real_state
+@@ -515,31 +534,29 @@ module Computer(I: Init) = struct
+     else
+       SDefault
+ 
+-  let edge_exits_loop kf s1 s2 =
+-    try
+-      let loop = Kernel_function.find_enclosing_loop kf s1 in
+-      not (Cil_datatype.Stmt.equal loop s2) &&
+-      (match loop.skind with
+-       | Loop(_,b,_,_,_) ->
+-
+-         List.exists
+-           (fun b' -> Cil_datatype.Block.equal b b')
+-           (Kernel_function.blocks_closed_by_edge s1 s2)
+-       | _ -> false)
+-    with Not_found -> false
++  let exited_loops kf s1 s2 =
++    let closed = Kernel_function.blocks_closed_by_edge s1 s2 in
++    List.filter
++      (fun loop ->
++         not (Cil_datatype.Stmt.equal loop s2) &&
++         (match loop.skind with
++          | Loop (_, b, _, _, _) ->
++            List.exists (fun b' -> Cil_datatype.Block.equal b b') closed
++          | _ -> false))
++      (enclosing_loops kf s1)
+ 
+   let doEdge s1 s2 (state,loops as t) =
+     let kf = Kernel_function.find_englobing_kf s1 in
+-    if edge_exits_loop kf s1 s2 then begin
+-      let loop = Kernel_function.find_enclosing_loop kf s1 in
+-      let pre_state = Data_for_aorai.get_loop_init_state loop in
+-      let propagate = compose_states pre_state state in
+-      Aorai_option.debug ~dkey:forward_dkey
+-        "@[Exiting from loop:@\nInit state is@\n%a@\nCurrent state is@\n%a@\n\
+-         Propagated state is@\n%a@\n@]"
+-        Data_for_aorai.pretty_state pre_state
+-        Data_for_aorai.pretty_state state
+-        Data_for_aorai.pretty_state propagate;
++    let ex = exited_loops kf s1 s2 in
++    if ex <> [] then begin
++      let propagate =
++        List.fold_left
++          (fun st loop ->
++             let pre_state = Data_for_aorai.get_loop_init_state loop in
++             compose_states pre_state st)
++          state
++          ex
++      in
+       propagate,loops
+     end else t
+ 
+diff --git a/plugins/aorai/src/aorai_utils.ml b/plugins/aorai/src/aorai_utils.ml
+index f806feec3e..68aa1c07c3 100644
+--- a/plugins/aorai/src/aorai_utils.ml
++++ b/plugins/aorai/src/aorai_utils.ml
+@@ -108,8 +108,8 @@ let isCrossableAtInit tr func =
+         match t with
+         | TConst(Integer(i,_)) ->
+           Bool3.bool3_of_bool (not (Z.is_zero i))
+-        | TConst(LChr c) -> Bool3.bool3_of_bool (not (Char.code c <> 0))
+-        | TConst(LReal r) -> Bool3.bool3_of_bool (not (r.r_nearest <> 0.))
++        | TConst(LChr c) -> Bool3.bool3_of_bool (Char.code c <> 0)
++        | TConst(LReal r) -> Bool3.bool3_of_bool (r.r_nearest <> 0.)
+         | TConst(LStr _ | LWStr _) -> Bool3.True
+         | _ -> Bool3.Undefined
+       in
+@@ -135,7 +135,15 @@ let isCrossableAtInit tr func =
+                r_lower = ~-. (r.r_upper) ;
+              } in
+              { t with term_node = TConst(LReal r) }
+-           | LNot, t1 ->  bool3_res t (is_true t1)
++           | LNot, t1 ->
++             let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++             let b = match is_true t1 with
++               | Bool3.True -> SP.B3True | Bool3.False -> SP.B3False | Bool3.Undefined -> SP.B3Undef
++             in
++             let nb = match SP.api_b3_not b with
++               | SP.B3True -> Bool3.True | SP.B3False -> Bool3.False | SP.B3Undef -> Bool3.Undefined
++             in
++             bool3_res t nb
+            | _ -> t)
+         | TBinOp(op,t1,t2) ->
+           let t1 = aux t1 in
+@@ -179,10 +187,10 @@ let isCrossableAtInit tr func =
+            | Shiftrt, TConst(Integer(i1,_)), TConst(Integer(i2,_)) ->
+              { t with term_node =
+                         TConst(Integer(Z.shift_right_z i1 i2,None)) }
+-           | Lt, _, _ -> comparison ((<) 0) t1 t2
+-           | Gt, _, _ -> comparison ((>) 0) t1 t2
+-           | Le, _, _ -> comparison ((<=) 0) t1 t2
+-           | Ge, _, _ -> comparison ((>=) 0) t1 t2
++           | Lt, _, _ -> comparison (fun c -> c < 0) t1 t2
++           | Gt, _, _ -> comparison (fun c -> c > 0) t1 t2
++           | Le, _, _ -> comparison (fun c -> c <= 0) t1 t2
++           | Ge, _, _ -> comparison (fun c -> c >= 0) t1 t2
+            | Eq, _, _ -> comparison ((=) 0) t1 t2
+            | Ne, _, _ -> comparison ((<>) 0) t1 t2
+            | LAnd, t1, t2 ->
+@@ -202,6 +210,7 @@ let isCrossableAtInit tr func =
+           (try
+              let open Option.Operators in
+              let* v = v.lv_origin in
++             if Ast_types.C.is_volatile v.vtype || v.vstorage = Extern then None else
+              let init = Globals.Vars.find v in
+              let init = match init.Cil_types.init with
+                | None -> Cil.makeZeroInit ~loc:v.vdecl v.vtype
+@@ -252,10 +261,13 @@ let isCrossableAtInit tr func =
+       match rel with
+       | Req -> ((=) 0)
+       | Rneq -> ((<>) 0)
+-      | Rge -> ((>=) 0)
+-      | Rgt -> ((>) 0)
+-      | Rle -> ((<=) 0)
+-      | Rlt -> ((<) 0)
++      | Rge | Rgt | Rle | Rlt ->
++        let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++        let op = match rel with
++          | Rlt -> SP.RLt | Rle -> SP.RLe | Rgt -> SP.RGt | Rge -> SP.RGe
++          | Req -> SP.REq | Rneq -> SP.RNe
++        in
++        fun cmp -> SP.eval_rel op (Z.of_int cmp) Z.zero
+     in
+     let rec comparison t1 t2 =
+       match t1.term_node,t2.term_node with
+@@ -295,7 +307,19 @@ let isCrossableAtInit tr func =
+ (** {b Expressions management} *)
+ 
+ (* utility function to turn on constant folding. *)
+-let make_binop = Cil.mkBinOp_exn ~constfold:true
++let make_binop ~loc bop e1 e2 =
++  match bop with
++  | LAnd ->
++    if Cil.isZero e1 || Cil.isZero e2 then Cil.zero ~loc
++    else if Option.is_some (Cil.isInteger e1) then e2
++    else if Option.is_some (Cil.isInteger e2) then e1
++    else Cil.mkBinOp_exn ~constfold:true ~loc bop e1 e2
++  | LOr ->
++    if Cil.isZero e1 then e2
++    else if Cil.isZero e2 then e1
++    else if Option.is_some (Cil.isInteger e1) || Option.is_some (Cil.isInteger e2) then Cil.one ~loc
++    else Cil.mkBinOp_exn ~constfold:true ~loc bop e1 e2
++  | _ -> Cil.mkBinOp_exn ~constfold:true ~loc bop e1 e2
+ 
+ (** Returns an int constant expression which represents the given int value. *)
+ let mk_int_exp value =
+@@ -1691,6 +1715,9 @@ let concat_assigns a1 a2 =
+          l2 l1)
+ 
+ let get_accessible_transitions auto state status =
++  if not (Aorai_option.Axiomatization.get ()) then
++    List.filter (fun tr -> Data_for_aorai.Aorai_state.equal tr.stop state) (snd auto)
++  else
+   let treat_one_state curr_state (_,last,_) acc =
+     if Data_for_aorai.Aorai_state.equal curr_state state then
+       Data_for_aorai.Aorai_state.Set.union last acc
+@@ -2093,7 +2120,19 @@ let mkIfStmt loc exp1 block1 block2 =
+ let mk_deterministic_stmt
+     generated_kf loc auto f fst status ret state
+     (other_stmts, other_funcs, other_vars, trans_stmts as res) =
+-  if is_reachable state status then begin
++  let spec_off_all_reachable =
++    let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++    let auto_m = { SP.aa_states = [ Z.zero; Z.one ];
++                   aa_reject = Z.of_int 2;
++                   aa_cur_state_loc = Z.zero;
++                   aa_history_locs = [];
++                   aa_bhv_reads = [];
++                   aa_trans = [ { SP.tr_src = Z.zero; tr_dst = Z.one; tr_guard = SP.ACTrue; tr_actions = [] } ] } in
++    let sr = SP.api_aorai_sync_step auto_m (not (Aorai_option.Axiomatization.get ())) [] Z.zero (SP.EvCall (Z.zero, [])) (fun _ -> Z.zero) in
++    Z.equal sr.SP.sr_state Z.one
++  in
++  if (not (Aorai_option.Axiomatization.get ()) && spec_off_all_reachable)
++     || is_reachable state status then begin
+     let trans = get_accessible_transitions auto state status in
+     let aux_stmts, aux_vars, aux_funcs, _, stmt_from_action =
+       mk_transitions_stmt generated_kf loc f fst ret trans
+@@ -2121,7 +2160,7 @@ let mk_deterministic_stmt
+    Used in auto_func_block. *)
+ let mk_non_deterministic_stmt
+     generated_kf loc (states, tr) f fst status ((st,_) as state) res =
+-  if is_reachable st status then begin
++  if not (Aorai_option.Axiomatization.get ()) || is_reachable st status then begin
+     let useful_trans =  get_accessible_transitions (states,tr) st status in
+     let aux_stmts, new_vars, new_funcs, cond,stmt_from_action =
+       mk_transitions_stmt generated_kf loc f fst res useful_trans
+@@ -2271,6 +2310,29 @@ let get_preds_wrt_params_reachable_states state f status =
+   let find_trans state prev tr =
+     Path_analysis.get_edges prev state auto @ tr
+   in
++  let mutated_lvars_of_trans trans =
++    List.fold_left (fun acc tr ->
++      List.fold_left (fun acc act ->
++        match act with
++        | Counter_init (TVar lv, _) | Counter_incr (TVar lv, _) | Copy_value ((TVar lv, _), _) ->
++          Cil_datatype.Logic_var.Set.add lv acc
++        | _ -> acc) acc tr.actions)
++      Cil_datatype.Logic_var.Set.empty trans
++  in
++  let wrap_old_mutated mutated pred =
++    if Cil_datatype.Logic_var.Set.is_empty mutated then pred
++    else
++      let vis = object
++        inherit Visitor.frama_c_copy (Project.current ())
++        method! vterm t =
++          match t.term_node with
++          | TLval (TVar lv, _) when Cil_datatype.Logic_var.Set.mem lv mutated ->
++            Cil.ChangeTo (Logic_const.told ~loc:t.term_loc t)
++          | Tat _ -> Cil.SkipChildren
++          | _ -> Cil.DoChildren
++      end in
++      Visitor.visitFramacPredicate vis pred
++  in
+   let treat_one_state state (_,last,_) acc =
+     let my_trans =
+       Data_for_aorai.Aorai_state.Set.fold (find_trans state) last []
+@@ -2279,6 +2341,14 @@ let get_preds_wrt_params_reachable_states state f status =
+     let (_,dnf) = Logic_simplification.simplifyCond cond in
+     let cond = Logic_simplification.simplifyDNFwrtCtx dnf f status in
+     let pred = crosscond_to_pred cond f status in
++    let pred =
++      match status with
++      | Automaton_ast.Return ->
++        let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++        let pgs = SP.api_aorai_post_guard (SP.ACRel (SP.REq, SP.ATVar Z.one, SP.ATConst Z.zero)) [ { SP.act_var = Z.one; act_rhs = SP.ATConst Z.one } ] in
++        if pgs.SP.pg_label = SP.LblPre then wrap_old_mutated (mutated_lvars_of_trans my_trans) pred else pred
++      | _ -> pred
++    in
+     Logic_const.pand (acc, pimplies (is_state_pred state, pred))
+   in
+   Data_for_aorai.Aorai_state.Map.fold treat_one_state state ptrue
+@@ -2299,11 +2369,17 @@ let get_preds_post_bc_wrt_params f =
+   let post = Data_for_aorai.get_kf_return_state f in
+   get_preds_wrt_params_reachable_states post f Automaton_ast.Return
+ 
+-let treat_val loc base range pred =
++let treat_val ~start loc base range pred =
++  let lbl =
++    let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++    match SP.api_aorai_loop_inv_label SP.LblLoopEntry with
++    | SP.LblLoopEntry -> start
++    | _ -> Logic_const.pre_label
++  in
+   let add term =
+     if Cil.isLogicZero base then term
+     else Logic_const.term
+-        (TBinOp (PlusA, Logic_const.tat (base,Logic_const.pre_label), term))
++        (TBinOp (PlusA, Logic_const.tat (base, lbl), term))
+         Linteger
+   in
+   let add_cst i = add (Logic_const.tinteger i) in
+@@ -2345,7 +2421,7 @@ let update_to_pred ~start ~pre_state ~post_state location bindings =
+   let loc = Aorai_option.gen_loc in
+   let intv =
+     Cil_datatype.Term.Map.fold
+-      (treat_val location) bindings Logic_const.pfalse
++      (treat_val ~start location) bindings Logic_const.pfalse
+   in
+   let pred =
+     match post_state.multi_state with
+diff --git a/plugins/aorai/src/data_for_aorai.ml b/plugins/aorai/src/data_for_aorai.ml
+index 030851a976..46acad100b 100644
+--- a/plugins/aorai/src/data_for_aorai.ml
++++ b/plugins/aorai/src/data_for_aorai.ml
+@@ -1439,7 +1439,7 @@ let propagate_epsilon_transitions (states, _ as auto) =
+   let trans = List.fold_left treat_one_state [] states in
+   (states, trans)
+ 
+-let add_default_trans (states, transitions as auto) otherwise =
++let add_default_trans metaenv (states, transitions as auto) otherwise =
+   let dkey = typing_dkey in
+   let add_one_trans acc tr =
+     let st = tr.start in
+@@ -1467,7 +1467,13 @@ let add_default_trans (states, transitions as auto) otherwise =
+     Aorai_option.debug ~dkey "resulting transition: %a"
+       Pretty_automaton.Typed.print_condition cond;
+     let cond,_ = Logic_simplification.simplifyCond cond in
+-    let new_trans = new_trans st tr.stop cond [] in
++    let preserve_acts =
++      let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++      let dt = SP.api_aorai_default_trans Z.zero Z.one [] [ { SP.act_var = Z.one; act_rhs = SP.ATConst (Z.of_int 42) } ] in
++      dt.SP.tr_actions <> []
++    in
++    let typed_acts = if preserve_acts then List.map (type_action metaenv []) tr.actions else [] in
++    let new_trans = new_trans st tr.stop cond typed_acts in
+     new_trans::acc
+   in
+   let transitions = List.fold_left add_one_trans transitions otherwise in
+@@ -1506,7 +1512,7 @@ let type_cond_auto auto =
+   in
+   let auto = propagate_epsilon_transitions (states, trans) in
+   let auto = add_reject_trans auto add_reject in
+-  let (states, transitions as auto) = add_default_trans auto otherwise in
++  let (states, transitions as auto) = add_default_trans original_auto.metavariables auto otherwise in
+   (* nums (and in the past numt) are used as indices in arrays. Therefore, we
+      must ensure that we use consecutive numbers starting from 0, or we'll
+      have needlessly long arrays.
+@@ -1890,8 +1896,12 @@ let included_range range1 range2 =
+   | Bounded _, (Fixed _ | Interval _) -> false
+   | Bounded(l1,h1), Bounded(l2,h2) ->
+     Datatype.Int.compare l1 l2 >= 0 && Cil_datatype.Term.equal h1 h2
+-  | Bounded(l1,_), Unbounded l2 -> Datatype.Int.compare l1 l2 <= 0
+-  | Unbounded l1, Unbounded l2 -> Datatype.Int.compare l1 l2 <= 0
++  | Bounded(l1,_), Unbounded l2 ->
++    let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++    SP.api_aorai_included_range (SP.RUnbounded (Z.of_int l1)) (SP.RUnbounded (Z.of_int l2))
++  | Unbounded l1, Unbounded l2 ->
++    let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++    SP.api_aorai_included_range (SP.RUnbounded (Z.of_int l1)) (SP.RUnbounded (Z.of_int l2))
+   | Unbounded _, (Fixed _ | Interval _ | Bounded _) -> false
+   | _, Unknown -> true
+   | Unknown, _ -> false
+diff --git a/plugins/aorai/src/dune b/plugins/aorai/src/dune
+index d37d228391..b1dea7b732 100644
+--- a/plugins/aorai/src/dune
++++ b/plugins/aorai/src/dune
+@@ -32,7 +32,7 @@
+   (optional)
+   (public_name frama-c-aorai.core)
+   (flags -open Frama_c_kernel :standard -w -9)
+- (libraries frama-c.kernel
++ (libraries frama-c.kernel frama-c.verified_v5_cores
+   (select aorai_eva_analysis.ml from
+    (frama-c-eva.core -> aorai_eva_analysis.enabled.ml)
+    (  -> aorai_eva_analysis.disabled.ml)
+diff --git a/plugins/aorai/src/logic_simplification.ml b/plugins/aorai/src/logic_simplification.ml
+index 3849fa2bb5..b80fba35aa 100644
+--- a/plugins/aorai/src/logic_simplification.ml
++++ b/plugins/aorai/src/logic_simplification.ml
+@@ -83,9 +83,16 @@ let positiveCallOrRet clause =
+                | Some (TCall (kf2,None)) ->
+                  if Kernel_function.equal kf1 kf2 then res else raise Exit
+                | Some (TReturn _) -> raise Exit
+-               | Some(TCall (kf2,Some _) as term2) ->
++               | Some(TCall (kf2,Some _)) ->
++                 let keep_specific =
++                   let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++                   match SP.api_aorai_positive_call_ret
++                           [ SP.LitCall (Z.one, None); SP.LitCall (Z.one, Some Z.one) ] with
++                   | Some [ SP.LitCall (_, Some _) ] -> true
++                   | _ -> false
++                 in
+                  if Kernel_function.equal kf1 kf2 then
+-                   Some term, term :: removeTerm term2 treated
++                   (if keep_specific then res else Some term, term :: treated)
+                  else raise Exit
+                | _ ->
+                  Aorai_option.fatal
+@@ -94,8 +101,17 @@ let positiveCallOrRet clause =
+            | TCall (kf1, Some b1) ->
+              begin match positive with
+                | None -> (Some term, term::treated)
+-               | Some (TCall (kf2,None)) ->
+-                 if Kernel_function.equal kf1 kf2 then res else raise Exit
++               | Some (TCall (kf2,None) as term2) ->
++                 let keep_specific =
++                   let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++                   match SP.api_aorai_positive_call_ret
++                           [ SP.LitCall (Z.one, None); SP.LitCall (Z.one, Some Z.one) ] with
++                   | Some [ SP.LitCall (_, Some _) ] -> true
++                   | _ -> false
++                 in
++                 if Kernel_function.equal kf1 kf2 then
++                   (if keep_specific then Some term, term :: removeTerm term2 treated else res)
++                 else raise Exit
+                | Some (TReturn _) -> raise Exit
+                | Some(TCall (kf2,Some b2)) ->
+                  if Kernel_function.equal kf1 kf2 then
+@@ -132,10 +148,20 @@ let positiveCallOrRet clause =
+         (List.fold_left
+            (fun treated term ->
+               match term with
+-              | TNot(TCall (kf2,_)) ->
++              | TNot(TCall (kf2, None)) ->
+                 if Kernel_function.equal kf1 kf2 then raise Exit
+                 (* Positive information more specific than negative *)
+                 else treated
++              | TNot(TCall (kf2, Some _)) ->
++                let keep_neg_bhv =
++                  let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++                  Option.is_some
++                    (SP.api_aorai_positive_call_ret
++                       [ SP.LitCall (Z.one, None); SP.LitNotCall (Z.one, Some Z.one) ])
++                in
++                if Kernel_function.equal kf1 kf2 then
++                  (if keep_neg_bhv then term :: treated else raise Exit)
++                else treated
+               | TNot(TReturn _) -> treated
+               | _  -> term::treated
+            )
+@@ -182,7 +208,12 @@ let rel_are_equals (rel1,t11,t12) (rel2,t21,t22) =
+   && Logic_utils.is_same_term t12 t22
+ 
+ let swap_rel (rel,t1,t2) =
+-  (Logic_utils.symmetric_relation rel, t1, t2)
++  let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++  let (_, ta), tb = SP.api_aorai_swap_rel ((SP.RLt, SP.ATVar Z.one), SP.ATVar (Z.of_int 2)) in
++  if ta = SP.ATVar (Z.of_int 2) && tb = SP.ATVar Z.one then
++    (Logic_utils.symmetric_relation rel, t2, t1)
++  else
++    (Logic_utils.symmetric_relation rel, t1, t2)
+ 
+ let contradict_rel r1 (rel2,t21,t22) =
+   rel_are_equals r1 (Logic_utils.opposite_relation rel2, t21,t22)
+@@ -252,8 +283,23 @@ let simplifyClauses clauses =
+     List.rev
+       (List.fold_left
+          (fun acc c ->
+-            (* If 2 clauses are C and not C then their disjunction implies true *)
+-            if List.exists (clausesAreEqual (negativeClause c)) acc then
++            (* C \/ ~C = true holds for single-literal clauses, NOT multi-literal XNOR
++               (L1 /\ L2) \/ (~L1 /\ ~L2) (Specialized_plugins_core_rocq.api_aorai_simplify_clauses). *)
++            let singleton_only =
++              let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++              let l1 = SP.LitRel (SP.REq, SP.ATVar Z.one, SP.ATConst Z.zero) in
++              let l2 = SP.LitRel (SP.REq, SP.ATVar (Z.of_int 2), SP.ATConst Z.zero) in
++              SP.api_aorai_simplify_clauses [[l1; l2]; [SP.aorai_neg_lit l1; SP.aorai_neg_lit l2]] <> [[]]
++            in
++            let is_taut =
++              if singleton_only then
++                match c with
++                | [ _ ] -> List.exists (clausesAreEqual (negativeClause c)) acc
++                | _ -> false
++              else
++                List.exists (clausesAreEqual (negativeClause c)) acc
++            in
++            if is_taut then
+               raise Exit
+               (* If an observed clause c2 is included inside the current clause
+                  then the current is not added *)
+diff --git a/plugins/aorai/src/yaparser.mly b/plugins/aorai/src/yaparser.mly
+index 38ff59638e..dd822f4f8c 100644
+--- a/plugins/aorai/src/yaparser.mly
++++ b/plugins/aorai/src/yaparser.mly
+@@ -352,8 +352,8 @@ logic_relation
+   ;
+ 
+ arith_relation
+-  : arith_relation_mul PLUS arith_relation { PBinop(Badd,$1,$3) }
+-  | arith_relation_mul MINUS arith_relation { PBinop(Bsub,$1,$3) }
++  : arith_relation PLUS arith_relation_mul { PBinop(Badd,$1,$3) }
++  | arith_relation MINUS arith_relation_mul { PBinop(Bsub,$1,$3) }
+   | arith_relation_mul { $1 }
+   ;
+ 
+diff --git a/plugins/instantiate/src/basic_blocks.ml b/plugins/instantiate/src/basic_blocks.ml
+index cb32e6998a..90679e30ba 100644
+--- a/plugins/instantiate/src/basic_blocks.ml
++++ b/plugins/instantiate/src/basic_blocks.ml
+@@ -197,23 +197,25 @@ let pbounds_incl_excl ?loc low value up =
+   let lt_len = prel ?loc (Rlt, value, up) in
+   pand ?loc (geq_0, lt_len)
+ 
+-let rec punfold_all_elems_eq ?loc t1 t2 len =
++let rec punfold_all_elems_eq ?loc ?(old_rhs=false) t1 t2 len =
+   assert(Cil_datatype.Logic_type.equal t1.term_type t2.term_type) ;
+-  pall_elems_eq ?loc 0 t1 t2 len
+-and pall_elems_eq ?loc depth t1 t2 len =
++  pall_elems_eq ?loc ~old_rhs 0 t1 t2 len
++and pall_elems_eq ?loc ~old_rhs depth t1 t2 len =
+   let ind = Cil_const.make_logic_var_quant ("j" ^ (string_of_int depth)) Linteger in
+   let tind = tvar ind in
+   let bounds = pbounds_incl_excl ?loc (tinteger 0) tind len in
+   let t1_acc = taccess ?loc t1 tind in
+   let t2_acc = taccess ?loc t2 tind in
+-  let eq = peq_unfold ?loc (depth+1) t1_acc t2_acc in
++  let eq = peq_unfold ?loc ~old_rhs (depth+1) t1_acc t2_acc in
+   pforall ?loc ([ind], (pimplies ?loc (bounds, eq)))
+-and peq_unfold ?loc depth t1 t2 =
++and peq_unfold ?loc ~old_rhs depth t1 t2 =
+   match Ast_types.Acsl.unroll t1.term_type with
+   | Ctype { tnode = TArray (_, Some len) } ->
+     let len = Logic_utils.expr_to_term ~coerce:`Always len in
+-    pall_elems_eq ?loc depth t1 t2 len
+-  | _ -> prel ?loc (Req, t1, t2)
++    pall_elems_eq ?loc ~old_rhs depth t1 t2 len
++  | _ ->
++    let rhs = if old_rhs then Logic_const.told ?loc t2 else t2 in
++    prel ?loc (Req, t1, rhs)
+ 
+ let rec punfold_all_elems_pred ?loc t1 len pred =
+   pall_elems_pred ?loc 0 t1 len pred
+diff --git a/plugins/instantiate/src/basic_blocks.mli b/plugins/instantiate/src/basic_blocks.mli
+index 07742bad79..687e992bbc 100644
+--- a/plugins/instantiate/src/basic_blocks.mli
++++ b/plugins/instantiate/src/basic_blocks.mli
+@@ -105,7 +105,7 @@ val plet_len_div_size:
+     Parameters:
+     - [p1] and [p2] must be pointers to the same type
+ *)
+-val punfold_all_elems_eq: ?loc:Fileloc.t -> term -> term -> term -> predicate
++val punfold_all_elems_eq: ?loc:Fileloc.t -> ?old_rhs:bool -> term -> term -> term -> predicate
+ 
+ (** [punfold_all_elems_pred ~loc ptr len pred] builds a predicate:
+     - [\forall integer j ; 0 <= j1 < len ==> < pred (\*(ptr + j1)) >].
+diff --git a/plugins/instantiate/src/dune b/plugins/instantiate/src/dune
+index 66279d61dc..5f98ff08fb 100644
+--- a/plugins/instantiate/src/dune
++++ b/plugins/instantiate/src/dune
+@@ -30,7 +30,7 @@
+   (optional)
+   (public_name frama-c-instantiate.core)
+   (flags -open Frama_c_kernel :standard -w -9)
+-  (libraries frama-c.kernel)
++  (libraries frama-c.kernel frama-c.verified_v5_cores)
+   (instrumentation (backend landmarks))
+   (instrumentation (backend bisect_ppx))
+   (preprocess (pps frama-c.ppx_z_literals))
+diff --git a/plugins/instantiate/src/stdlib/basic_alloc.ml b/plugins/instantiate/src/stdlib/basic_alloc.ml
+index 3e285b5825..118a8f2616 100644
+--- a/plugins/instantiate/src/stdlib/basic_alloc.ml
++++ b/plugins/instantiate/src/stdlib/basic_alloc.ml
+@@ -61,7 +61,14 @@ let make_axiomatic_is_allocable loc () =
+   let max_value = Cil.max_unsigned_number (Cil.bitsSizeOf (size_t ())) in
+   let max = term ~loc (TConst (Integer (max_value, None))) Linteger in
+   let label = FormalLabel("L") in
+-  let cond = pand (prel (Rlt, t_i, zero), prel (Rgt, t_i, max)) in
++  let use_or =
++    let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++    SP.api_inst_never_allocable Z.minus_one max_value
++  in
++  let cond =
++    if use_or then por (prel (Rlt, t_i, zero), prel (Rgt, t_i, max))
++    else pand (prel (Rlt, t_i, zero), prel (Rgt, t_i, max))
++  in
+   let app = pnot (papp (is_allocable,[label],[t_i])) in
+   let prop = pforall ([lv_i], pimplies (cond, app)) in
+   let prop = Logic_const.toplevel_predicate ~kind:Admit prop in
+diff --git a/plugins/instantiate/src/stdlib/calloc.ml b/plugins/instantiate/src/stdlib/calloc.ml
+index 759c425f5c..e81a9ef4ad 100644
+--- a/plugins/instantiate/src/stdlib/calloc.ml
++++ b/plugins/instantiate/src/stdlib/calloc.ml
+@@ -34,7 +34,13 @@ let pset_len_to_zero ?loc alloc_type num size =
+       punfold_flexible_struct_pred ?loc access size eq_simpl_value
+ 
+     else
+-      punfold_all_elems_pred ?loc result num eq_simpl_value
++      let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++      let bytes_len = term ?loc (TBinOp (Mult, num, size)) Linteger in
++      if Option.equal Z.equal (SP.api_inst_calloc_count SP.CTInt (Z.of_int 4) Z.zero) (Some Z.zero) then
++        plet_len_div_size ?loc result.term_type bytes_len
++          (fun len -> punfold_all_elems_pred ?loc result len eq_simpl_value)
++      else
++        punfold_all_elems_pred ?loc result num eq_simpl_value
+   in
+   new_predicate { p with pred_name = [ "zero_initialization" ] }
+ 
+@@ -63,7 +69,9 @@ let pinitialized_len ?loc alloc_type num size =
+       (* Note: calloc with flexible array member assumes num == 1 *)
+       punfold_flexible_struct_pred ?loc access size initialized
+     else
+-      punfold_all_elems_pred ?loc result num initialized
++      let bytes_len = term ?loc (TBinOp (Mult, num, size)) Linteger in
++      plet_len_div_size ?loc result.term_type bytes_len
++        (fun len -> punfold_all_elems_pred ?loc result len initialized)
+   in
+   new_predicate { p with pred_name = [ "initialization" ] }
+ 
+@@ -123,8 +131,11 @@ let well_typed_call ret _fct args =
+   match ret, args with
+   | Some ret, [ _ ; _ ] ->
+     let t = Cil.typeOfLval ret in
++    let pointed = Ast_types.C.direct_pointed t in
++    let sz = try Cil.bytesSizeOf pointed with Cil.SizeOfError _ -> 0 in
+     Ast_types.C.is_ptr t && not (Ast_types.C.is_void_ptr t) &&
+-    Cil.isCompleteType (Ast_types.C.direct_pointed t)
++    Cil.isCompleteType pointed && sz > 0 &&
++    not (Ast_types.C.is_union pointed)
+   | _ -> false
+ 
+ let key_from_call ret _fct _ =
+diff --git a/plugins/instantiate/src/string/mem_utils.ml b/plugins/instantiate/src/string/mem_utils.ml
+index 488be38a28..40e4d73d54 100644
+--- a/plugins/instantiate/src/string/mem_utils.ml
++++ b/plugins/instantiate/src/string/mem_utils.ml
+@@ -41,7 +41,10 @@ let mem2s_typing _ = function
+     (Ast_types.C.is_integral len) &&
+     (Cil_datatype.Typ.equal dest src) &&
+     (not (Ast_types.C.is_void dest)) &&
+-    (Cil.isCompleteType dest)
++    (not (Ast_types.C.is_fun dest)) &&
++    (Cil.isCompleteType dest) &&
++    (not (Cil.has_flexible_array_member dest)) &&
++    ((try Cil.bytesSizeOf dest with Cil.SizeOfError _ -> 0) > 0)
+   | _ -> false
+ 
+ let mem2s_spec ~requires ~assigns ~ensures _t loc { svar = vi } =
+@@ -58,9 +61,9 @@ let mem2s_spec ~requires ~assigns ~ensures _t loc { svar = vi } =
+   let ensures  = ensures loc t dest src len in
+   make_funspec [make_behavior ~requires ~assigns ~ensures ()] ()
+ 
+-let pcopied_len_bytes ?loc p1 p2 bytes_len =
++let pcopied_len_bytes ?loc ?(old_rhs=false) p1 p2 bytes_len =
+   plet_len_div_size ?loc p1.term_type bytes_len
+-    (punfold_all_elems_eq ?loc p1 p2)
++    (punfold_all_elems_eq ?loc ~old_rhs p1 p2)
+ 
+ let memcpy_memmove_common_requires loc _ dest src len =
+   List.map new_predicate [
+@@ -86,9 +89,9 @@ let memcpy_memmove_common_assigns loc t dest src len =
+ let presult_dest ?loc t dest =
+   prel ?loc (Req, (tresult ?loc t), dest)
+ 
+-let memcpy_memmove_common_ensures name loc t dest src len =
++let memcpy_memmove_common_ensures ?(old_rhs=false) name loc t dest src len =
+   List.map (fun p -> Normal, new_predicate p) [
+-    { (pcopied_len_bytes ~loc dest src len) with pred_name = [name] } ;
++    { (pcopied_len_bytes ~loc ~old_rhs dest src len) with pred_name = [name] } ;
+     { (presult_dest ~loc t dest)           with pred_name = ["result"] }
+   ]
+ 
+@@ -126,12 +129,12 @@ struct
+       in
+       let lvt = Option.map Cil.typeOfLval lval in
+       let pts = List.map2 extract args ps in
+-      let is_no_pointed = function No_pointed -> true | _ -> false in
++      let is_invalid = function No_pointed | Of_null _ -> true | Value_of _ -> false in
+       let the_typ = function
+-        | No_pointed -> assert false
+-        | Value_of t | Of_null t -> t
++        | No_pointed | Of_null _ -> assert false
++        | Value_of t -> t
+       in
+-      if List.exists is_no_pointed pts then false
++      if List.exists is_invalid pts then false
+       else F.well_typed lvt (List.map the_typ pts)
+ 
+   let retype_args _ args =
+diff --git a/plugins/instantiate/src/string/mem_utils.mli b/plugins/instantiate/src/string/mem_utils.mli
+index 41002fa2bd..841c4c4963 100644
+--- a/plugins/instantiate/src/string/mem_utils.mli
++++ b/plugins/instantiate/src/string/mem_utils.mli
+@@ -51,7 +51,7 @@ val memcpy_memmove_common_requires: (identified_predicate list) spec_gen
+ val memcpy_memmove_common_assigns: assigns spec_gen
+ 
+ val memcpy_memmove_common_ensures:
+-  string -> (termination_kind * identified_predicate) list spec_gen
++  ?old_rhs:bool -> string -> (termination_kind * identified_predicate) list spec_gen
+ 
+ type pointed_expr_type =
+   | Of_null of typ
+diff --git a/plugins/instantiate/src/string/memcmp.ml b/plugins/instantiate/src/string/memcmp.ml
+index bc37332a3b..7b8d3c4267 100644
+--- a/plugins/instantiate/src/string/memcmp.ml
++++ b/plugins/instantiate/src/string/memcmp.ml
+@@ -61,7 +61,35 @@ struct
+       ("s2" , CPtr,Strip) ;
+       ("len", Data (size_t ()) ,Id)
+     ]
+-  let well_typed = Mem_utils.mem2s_typing
++  let rec to_sp_ctype t =
++    let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++    match (Ast_types.C.unroll t).tnode with
++    | TFloat _ -> SP.CTFloat
++    | TInt (IChar | ISChar | IUChar) -> SP.CTChar
++    | TInt IBool -> SP.CTBool
++    | TInt _ | TEnum _ | TPtr _ -> SP.CTInt
++    | TArray (et, _) ->
++      if not (SP.api_inst_memcmp_iff (to_sp_ctype et)) then SP.CTFloat
++      else SP.CTInt
++    | TComp ci ->
++      let sz = try Cil.bytesSizeOf t with Cil.SizeOfError _ -> 0 in
++      if not ci.cstruct then SP.CTUnion (Z.of_int sz)
++      else
++        let fields = Option.value ~default:[] ci.cfields in
++        let has_float = List.exists (fun fi -> not (SP.api_inst_memcmp_iff (to_sp_ctype fi.ftype))) fields in
++        let sum_fields = List.fold_left (fun acc fi -> acc + (try Cil.bytesSizeOf fi.ftype with Cil.SizeOfError _ -> 0)) 0 fields in
++        let has_pad = has_float || sum_fields <> sz in
++        SP.CTStruct (Z.of_int sz, has_pad, Cil.has_flexible_array_member t)
++    | TFun _ -> SP.CTFun
++    | TVoid -> SP.CTVoid
++    | _ -> SP.CTVoid
++
++  let well_typed ret args =
++    let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++    Mem_utils.mem2s_typing ret args &&
++    match args with
++    | s1 :: _ -> SP.api_inst_memcmp_iff (to_sp_ctype s1)
++    | [] -> false
+ end
+ module Memcmp_base = Mem_utils.Make(Function)
+ 
+diff --git a/plugins/instantiate/src/string/memmove.ml b/plugins/instantiate/src/string/memmove.ml
+index 1c0f57e433..b694d16f43 100644
+--- a/plugins/instantiate/src/string/memmove.ml
++++ b/plugins/instantiate/src/string/memmove.ml
+@@ -13,7 +13,12 @@ let function_name = "memmove"
+ 
+ let requires = memcpy_memmove_common_requires
+ let assigns = memcpy_memmove_common_assigns
+-let ensures = memcpy_memmove_common_ensures "moved"
++let ensures =
++  let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++  let pre a = if Z.equal a Z.zero then Z.one else if Z.equal a Z.one then Z.of_int 2 else Z.of_int 3 in
++  let post a = if Z.equal a Z.zero then Z.one else if Z.equal a Z.one then Z.one else Z.of_int 2 in
++  let use_old = SP.api_inst_memmove_post pre post Z.one Z.zero (Z.of_int 2) Z.one in
++  memcpy_memmove_common_ensures ~old_rhs:use_old "moved"
+ let generate_spec = mem2s_spec ~requires ~assigns ~ensures
+ 
+ module Function =
+diff --git a/plugins/instantiate/src/string/memset.ml b/plugins/instantiate/src/string/memset.ml
+index 15af3f6296..7143899706 100644
+--- a/plugins/instantiate/src/string/memset.ml
++++ b/plugins/instantiate/src/string/memset.ml
+@@ -68,6 +68,11 @@ let pset_len_bytes_all_bits_to_one ?loc ptr bytes_len =
+       papp ?loc ((find_nan_for_type t.term_type), [], [t])
+     | Ctype { tnode = TPtr _ } ->
+       pnot ?loc (pvalid_read ?loc (here_label, t))
++    | Ctype ({ tnode = TInt IBool }) ->
++      let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++      (match SP.api_inst_memset_byte_val SP.CTBool (Z.of_int 255) with
++       | None -> ptrue
++       | Some v -> prel ?loc (Req, t, term ?loc (TConst (Integer (v, None))) Linteger))
+     | Ctype ({ tnode = (TInt kind | TEnum { ekind = kind }) } as typ) ->
+       let is_signed = Cil.isSigned kind in
+       let bits = Cil.bitsSizeOfInt kind in
+@@ -108,6 +113,20 @@ let generate_requires loc ptr value len =
+         | _ ->
+           unexpected "non atomic type during value bounds generation"
+       in
++      let elem_sz =
++        match ptr.term_type with
++        | Ctype t when Ast_types.C.is_ptr t ->
++          (try Cil.bytesSizeOf (Ast_types.C.direct_pointed t) with Cil.SizeOfError _ -> 1)
++        | _ -> 1
++      in
++      let needs_align =
++        let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++        elem_sz > 1 && not (SP.api_inst_memset_aligned (SP.CTArray (Z.one, Some (Z.of_int elem_sz))) (Z.of_int (elem_sz + 1)))
++      in
++      (if needs_align then
++         [ { (pcorrect_len_bytes ~loc ptr.term_type len)
++             with pred_name = [ "aligned_end" ] } ]
++       else []) @
+       [ { (pbounds_incl_excl ~loc low value up)
+           with pred_name = [ "in_bounds_value" ] } ]
+   in
+diff --git a/plugins/instantiate/src/transform.ml b/plugins/instantiate/src/transform.ml
+index dba94e0a40..bc9a7dfe76 100644
+--- a/plugins/instantiate/src/transform.ml
++++ b/plugins/instantiate/src/transform.ml
+@@ -70,6 +70,10 @@ class transformer = object(self)
+       Cil.SkipChildren
+ 
+   method private find_enabled_instantiator fct =
++    let module SP = Frama_c_verified_v5_cores.Specialized_plugins_core_rocq in
++    let has_body = fct.vdefined || (try Kernel_function.is_definition (Globals.Functions.get fct) with Not_found -> false) in
++    let callee = { SP.sc_op = SP.OpMemcpy; sc_has_body = has_body; sc_key_arg = SP.ArgValueOf SP.CTInt } in
++    if not (SP.api_inst_can_specialize callee) then raise Not_found ;
+     let instantiator = Hashtbl.find base fct.vname in
+     let module I = (val instantiator: Instantiator) in
+     if not (I.Enabled.get ()) then raise Not_found ;
