@@ -1,0 +1,1297 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates": [
+    "source_hygiene",
+    "clean_build",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 44.805,
+  "ksa_build_warning_count": 1,
+  "admitted_count": 0,
+  "section_scoped_declarations": 0,
+  "zero_custom_axioms": true,
+  "zero_compcert_parameters_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "zero_rdefinitions_extracted": true,
+  "zero_classical_extracted": true,
+  "shim_identical_to_fval": true,
+  "shim_sha256": {
+    "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  },
+  "extraction_identical_to_committed": true,
+  "extracted_sha256": {
+    "extracted/kernel_stdlib_aux_core_rocq.ml": "a2f96a4efc4efc45d2dfd537ec87b11cabbb50b6f4a7843b9bcd6d66b377fe5d",
+    "extracted/kernel_stdlib_aux_core_rocq.mli": "f048c4e9c46220932ebc46622f16d62e1564095ba6ded33939177b8beb9e6f5f"
+  },
+  "exported_operations_count": 201,
+  "verified_operations_count": 114,
+  "upstream_operations_count": 87,
+  "assumptions_checked": 406,
+  "closed_under_global_context_count": 380,
+  "stdlib_reals_only_count": 24,
+  "stdlib_reals_and_compcert_count": 2,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "upstream_compcert_parameters": [
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem"
+  ],
+  "unexpected_axioms": [],
+  "assumption_file_max_class": {
+    "KsaBase.v": "closed",
+    "KsaVariadic.v": "closed",
+    "KsaAnalysisCore.v": "closed",
+    "KsaAnalysis.v": "closed",
+    "KsaPrintingCore.v": "closed",
+    "KsaPrinting.v": "closed",
+    "KsaLibcCore.v": "closed",
+    "KsaLibcMath.v": "reals",
+    "KsaLibcPosix.v": "closed",
+    "NegativeWitnesses.v": "closed",
+    "KsaApi.v": "closed",
+    "KsaCompCertBridge.v": "reals_compcert"
+  },
+  "assumption_class_counts_by_file": {
+    "KsaBase.v": {
+      "closed": 13,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "KsaVariadic.v": {
+      "closed": 66,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "KsaAnalysisCore.v": {
+      "closed": 12,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "KsaAnalysis.v": {
+      "closed": 17,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "KsaPrintingCore.v": {
+      "closed": 10,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "KsaPrinting.v": {
+      "closed": 18,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "KsaLibcCore.v": {
+      "closed": 20,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "KsaLibcMath.v": {
+      "closed": 41,
+      "reals": 11,
+      "reals_compcert": 0
+    },
+    "KsaLibcPosix.v": {
+      "closed": 69,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "NegativeWitnesses.v": {
+      "closed": 76,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "KsaApi.v": {
+      "closed": 24,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "KsaCompCertBridge.v": {
+      "closed": 14,
+      "reals": 13,
+      "reals_compcert": 2
+    }
+  },
+  "closed_under_global_context_theorems": [
+    "KsaBase.ksa_err_eqb_iff",
+    "KsaBase.bstring_eqb_iff",
+    "KsaBase.z_subset_iff",
+    "KsaBase.frame_sound_mono",
+    "KsaBase.zone_sub_refl",
+    "KsaBase.zone_sub_trans",
+    "KsaBase.zone_sub_app_l",
+    "KsaBase.zone_sub_app_r",
+    "KsaBase.c_int_in_range_iff",
+    "KsaBase.c_int_promote_size_ge_4",
+    "KsaBase.overlapping_contradictory_behaviors_unsound",
+    "KsaBase.cfg_path_start_in",
+    "KsaBase.cfg_path_end_in",
+    "KsaVariadic.var_ctype_eqb_iff",
+    "KsaVariadic.var_fun_sig_eqb_iff",
+    "KsaVariadic.scanf_arg_dir_covers_c99_writes",
+    "KsaVariadic.type_scanf_format_sound",
+    "KsaVariadic.scanf_arg_dir_frame_sound",
+    "KsaVariadic.scanf_arg_dir_single_c_precise",
+    "KsaVariadic.scanf_arg_dir_non_vacuous",
+    "KsaVariadic.scanf_arg_dir_upstream_unsound_brackets",
+    "KsaVariadic.scanf_arg_dir_upstream_unsound_multichar",
+    "KsaVariadic.infer_scanf_spec_preserves_pointee_type",
+    "KsaVariadic.infer_scanf_spec_char_ptr_array",
+    "KsaVariadic.infer_scanf_spec_f64_size_8",
+    "KsaVariadic.infer_scanf_spec_never_crashes",
+    "KsaVariadic.infer_scanf_spec_upstream_unsound_char_ptr",
+    "KsaVariadic.infer_scanf_spec_upstream_unsound_f64",
+    "KsaVariadic.static_string_iff_immutable",
+    "KsaVariadic.static_string_sound_theorem",
+    "KsaVariadic.static_string_const_control",
+    "KsaVariadic.static_string_upstream_unsound_mutable",
+    "KsaVariadic.static_string_upstream_unsound_volatile",
+    "KsaVariadic.printf_s_precond_sound",
+    "KsaVariadic.parse_precision_literal_nonneg",
+    "KsaVariadic.printf_s_precond_non_vacuous",
+    "KsaVariadic.printf_s_precond_upstream_unsound_null",
+    "KsaVariadic.printf_s_precond_upstream_unsound_non_nul",
+    "KsaVariadic.parse_precision_literal_upstream_unsound",
+    "KsaVariadic.scanf_ensures_init_b_iff",
+    "KsaVariadic.scanf_ensures_init_sound",
+    "KsaVariadic.scanf_ensures_init_contract_sound",
+    "KsaVariadic.scanf_ensures_init_upstream_unsound",
+    "KsaVariadic.buffer_get_strict_progress",
+    "KsaVariadic.buffer_get_oob_nul",
+    "KsaVariadic.buffer_get_terminates",
+    "KsaVariadic.buffer_get_non_vacuous_wide",
+    "KsaVariadic.buffer_get_upstream_stalls_non_ascii",
+    "KsaVariadic.parse_scanset_requires_closing_bracket",
+    "KsaVariadic.parse_scanset_unterminated_errors",
+    "KsaVariadic.parse_scanset_valid_control",
+    "KsaVariadic.parse_scanset_upstream_swallows_error",
+    "KsaVariadic.parse_scanf_spec_width_pos",
+    "KsaVariadic.parse_scanf_spec_non_vacuous",
+    "KsaVariadic.format_of_ikind_never_crashes",
+    "KsaVariadic.format_of_ikind_standard_ok",
+    "KsaVariadic.format_of_ikind_upstream_crashes_int128",
+    "KsaVariadic.va_start_find_vpar_after_add_vpar",
+    "KsaVariadic.va_start_find_vpar_type_sound",
+    "KsaVariadic.va_start_find_vpar_rejects_non_variadic",
+    "KsaVariadic.va_start_find_vpar_upstream_unsound_ghost",
+    "KsaVariadic.va_start_find_vpar_upstream_unsound_non_variadic",
+    "KsaVariadic.type_int_lm_preserves_signedness",
+    "KsaVariadic.type_int_lm_size_64_for_z_t",
+    "KsaVariadic.type_int_lm_non_vacuous",
+    "KsaVariadic.type_int_lm_upstream_unsound_zd",
+    "KsaVariadic.type_int_lm_upstream_unsound_tu",
+    "KsaVariadic.funptr_compat_type_equal",
+    "KsaVariadic.funptr_compat_generic_ok",
+    "KsaVariadic.funptr_compat_upstream_mismatch_format",
+    "KsaVariadic.default_arg_promote_idempotent",
+    "KsaVariadic.default_arg_promote_int_size_ge_4",
+    "KsaVariadic.default_arg_promote_float_size_ge_8",
+    "KsaVariadic.default_arg_promote_no_narrow_float",
+    "KsaVariadic.dispatch_overload_arity_sound",
+    "KsaVariadic.dispatch_overload_non_vacuous",
+    "KsaVariadic.printf_frame_sound",
+    "KsaVariadic.snprintf_frame_sound",
+    "KsaVariadic.snprintf_zero_cap_frame_sound",
+    "KsaAnalysisCore.refute_buggy_destructor_switch_label_move",
+    "KsaAnalysisCore.fixed_destructor_switch_label_move_satisfies_spec",
+    "KsaAnalysisCore.refute_buggy_undef_seq_field_addrof",
+    "KsaAnalysisCore.fixed_undef_seq_field_addrof_satisfies_spec",
+    "KsaAnalysisCore.undef_seq_no_conflict_order_independent",
+    "KsaAnalysisCore.refute_buggy_find_offset_bitfield_width",
+    "KsaAnalysisCore.refute_buggy_find_offset_struct_padding",
+    "KsaAnalysisCore.fixed_find_offset_bitfield_width_satisfies_spec",
+    "KsaAnalysisCore.fixed_find_offset_struct_padding_satisfies_spec",
+    "KsaAnalysisCore.align_up_ge",
+    "KsaAnalysisCore.align_up_divides",
+    "KsaAnalysisCore.struct_size_aligned_sound",
+    "KsaAnalysis.refute_buggy_service_graph_single_pass",
+    "KsaAnalysis.fixed_service_graph_fixpoint_satisfies_spec",
+    "KsaAnalysis.refute_buggy_exn_flow_rethrow_and_catch_all",
+    "KsaAnalysis.fixed_exn_flow_dispatch_satisfies_spec",
+    "KsaAnalysis.refute_buggy_logic_deps_tapp_and_valid",
+    "KsaAnalysis.fixed_logic_deps_tapp_and_valid_satisfies_spec",
+    "KsaAnalysis.refute_buggy_logic_deps_empty_loop_and_labels",
+    "KsaAnalysis.fixed_logic_deps_empty_loop_and_labels_satisfies_spec",
+    "KsaAnalysis.dataflow2_post_fixpoint_sound",
+    "KsaAnalysis.dataflow2_check_post_fixpoint_sound",
+    "KsaAnalysis.dominators_path_containment_sound",
+    "KsaAnalysis.dominates_refl",
+    "KsaAnalysis.dominates_trans",
+    "KsaAnalysis.dom_check_edges_sound",
+    "KsaAnalysis.filecheck_bool_distinct_uchar",
+    "KsaAnalysis.filecheck_expr_sound",
+    "KsaAnalysis.filecheck_stmt_sound",
+    "KsaPrintingCore.c_stmt_dangling_else_roundtrip",
+    "KsaPrintingCore.ksa_print_01_upstream_misbinds_else_in_while",
+    "KsaPrintingCore.ksa_print_01_upstream_runtime_divergence",
+    "KsaPrintingCore.ksa_print_01_upstream_misbinds_for_and_ghost",
+    "KsaPrintingCore.lterm_print_parse_preserves_type_and_eval",
+    "KsaPrintingCore.ksa_print_02_upstream_flips_div_semantics",
+    "KsaPrintingCore.ksa_print_02_upstream_flips_overloads",
+    "KsaPrintingCore.ksa_print_02_upstream_drops_bitor_parens",
+    "KsaPrintingCore.if_goto_elide_preserves_contracts",
+    "KsaPrintingCore.ksa_print_03_upstream_drops_else_and_then_contracts",
+    "KsaPrinting.encode_c_string_roundtrip",
+    "KsaPrinting.encode_asm_fields_roundtrip",
+    "KsaPrinting.ksa_print_04_upstream_corrupts_asm_bytes",
+    "KsaPrinting.ghost_unspec_seq_no_comment_delims",
+    "KsaPrinting.ghost_unspec_seq_preserves_comment_boundary",
+    "KsaPrinting.ksa_print_05_upstream_closes_ghost_comment",
+    "KsaPrinting.acsl_compound_term_always_parseable",
+    "KsaPrinting.ksa_print_06_upstream_compound_prec_fails",
+    "KsaPrinting.acsl_label_print_parse_roundtrip",
+    "KsaPrinting.ksa_print_06_upstream_digit_labels_fail",
+    "KsaPrinting.acsl_names_preserved",
+    "KsaPrinting.ksa_print_06_upstream_drops_acsl_names",
+    "KsaPrinting.attrparam_print_parse_roundtrip",
+    "KsaPrinting.ksa_print_06_upstream_acons_drops_comma",
+    "KsaPrinting.c_expr_print_parse_roundtrip",
+    "KsaPrinting.acsl_pred_print_parse_roundtrip",
+    "KsaPrinting.c_int_literal_suffix_preserves_kind_and_range",
+    "KsaPrinting.scope_disambiguation_preserves_outer_binding",
+    "KsaLibcCore.c99_uchar_of_int_range",
+    "KsaLibcCore.c99_schar_of_int_range",
+    "KsaLibcCore.c99_uchar_of_schar",
+    "KsaLibcCore.refute_buggy_memset_memchr_uncast_c",
+    "KsaLibcCore.fixed_memset_memchr_satisfies_spec",
+    "KsaLibcCore.refute_buggy_stdio_ftell_ungetc_post",
+    "KsaLibcCore.fixed_stdio_ftell_ungetc_satisfies_spec",
+    "KsaLibcCore.refute_buggy_strnlen_neg_nstring",
+    "KsaLibcCore.fixed_strnlen_nstring_satisfies_spec",
+    "KsaLibcCore.refute_buggy_strto_errno_endptr",
+    "KsaLibcCore.fixed_strto_errno_endptr_satisfies_spec",
+    "KsaLibcCore.refute_buggy_stdlib_string_stdio_missing_assigns",
+    "KsaLibcCore.fixed_stdlib_string_stdio_assigns_satisfies_spec",
+    "KsaLibcCore.refute_buggy_wchar_argz_missing_assigns",
+    "KsaLibcCore.fixed_wchar_argz_assigns_satisfies_spec",
+    "KsaLibcCore.refute_buggy_libc_c_stubs",
+    "KsaLibcCore.fixed_libc_c_stubs_satisfies_spec",
+    "KsaLibcCore.refute_buggy_imaxdiv_renameat_perror_pre",
+    "KsaLibcCore.fixed_imaxdiv_renameat_perror_satisfies_spec",
+    "KsaLibcCore.ksa_libc_core_all_8_defects_refuted_and_verified",
+    "KsaLibcMath.fp_class_eqb_iff",
+    "KsaLibcMath.refute_frexp_check_post_upstream_bits",
+    "KsaLibcMath.frexp_b64_normal_bits_neg_two",
+    "KsaLibcMath.frexp_b64_normal_bits_sound",
+    "KsaLibcMath.b64_neg_bits_match",
+    "KsaLibcMath.fmod_behaviors_verified_complete_disjoint",
+    "KsaLibcMath.refute_fmod_behaviors_upstream_nan_zero",
+    "KsaLibcMath.refute_fmod_behaviors_upstream_inf_nan",
+    "KsaLibcMath.fmod_contract_verified_sound",
+    "KsaLibcMath.refute_fmod_contract_upstream_nan_zero",
+    "KsaLibcMath.refute_fmod_contract_upstream_inf_nan",
+    "KsaLibcMath.refute_sqrtf_two_exact_upstream_rational",
+    "KsaLibcMath.refute_atan2_assigns_upstream",
+    "KsaLibcMath.atan2_assigns_verified_sound",
+    "KsaLibcMath.refute_expf_no_error_guard_upstream",
+    "KsaLibcMath.expf_no_error_guard_verified_subset",
+    "KsaLibcMath.refute_powf_finite_guard_upstream",
+    "KsaLibcMath.powf_finite_guard_verified_sound",
+    "KsaLibcMath.finite_double_verified_w3_equiv",
+    "KsaLibcMath.finite_double_verified_iff_flocq",
+    "KsaLibcMath.refute_finite_double_upstream_dbl_max",
+    "KsaLibcMath.finite_double_upstream_false_on_seven_binades",
+    "KsaLibcMath.refute_flt64_mant_dig_upstream",
+    "KsaLibcMath.refute_flt_macro_size_upstream",
+    "KsaLibcMath.refute_fesetenv_upstream_dfl",
+    "KsaLibcMath.refute_feupdateenv_upstream_dfl",
+    "KsaLibcMath.refute_feraiseexcept_assigns_upstream",
+    "KsaLibcMath.feraiseexcept_assigns_verified_sound",
+    "KsaLibcMath.fetestexcept_verified_zero",
+    "KsaLibcMath.fetestexcept_verified_masked",
+    "KsaLibcMath.refute_fetestexcept_upstream_zero",
+    "KsaLibcMath.atomic_load_verified_in_range",
+    "KsaLibcMath.refute_atomic_load_upstream_signed",
+    "KsaLibcMath.refute_atomic_store_size_upstream",
+    "KsaLibcMath.atomic_store_size_verified_no_clobber",
+    "KsaLibcMath.refute_atomic_store_postinc_upstream",
+    "KsaLibcMath.refute_flag_from_upstream",
+    "KsaLibcMath.refute_be_cas_upstream_u32",
+    "KsaLibcMath.be_cas_verified_u32_exact",
+    "KsaLibcMath.be_cas_verified_u8_u16_exact",
+    "KsaLibcMath.refute_atomic_fetch_sub_8_upstream",
+    "KsaLibcPosix.strftime_upstream_unsound_zero_max",
+    "KsaLibcPosix.strftime_verified_zero_max_ok",
+    "KsaLibcPosix.strftime_verified_sound",
+    "KsaLibcPosix.strftime_verified_frame_sound",
+    "KsaLibcPosix.clock_gettime_upstream_unsound_error_return",
+    "KsaLibcPosix.clock_gettime_upstream_unsound_cputime_clock",
+    "KsaLibcPosix.clock_gettime_verified_sound",
+    "KsaLibcPosix.clock_gettime_verified_frame_sound",
+    "KsaLibcPosix.timegm_upstream_unsound_pre1970",
+    "KsaLibcPosix.timegm_localtime_upstream_unsound_errno_frame",
+    "KsaLibcPosix.timegm_verified_sound",
+    "KsaLibcPosix.timegm_verified_frame_sound",
+    "KsaLibcPosix.ctime_r_upstream_unsound_byte1",
+    "KsaLibcPosix.ctime_r_verified_covers_26_bytes",
+    "KsaLibcPosix.ctime_r_verified_frame_sound",
+    "KsaLibcPosix.tzset_upstream_unsound_missing_globals",
+    "KsaLibcPosix.tzset_verified_frame_sound",
+    "KsaLibcPosix.setitimer_upstream_unsound_null_old_value",
+    "KsaLibcPosix.setitimer_verified_sound",
+    "KsaLibcPosix.setitimer_verified_frame_sound",
+    "KsaLibcPosix.recvmsg_upstream_unsound_iovlen_bound",
+    "KsaLibcPosix.recvmsg_verified_sound",
+    "KsaLibcPosix.accept_upstream_unsound_missing_addrlen",
+    "KsaLibcPosix.accept_verified_frame_sound",
+    "KsaLibcPosix.getsockname_upstream_unsound_truncation",
+    "KsaLibcPosix.getsockname_verified_sound",
+    "KsaLibcPosix.recv_upstream_unsound_msg_trunc",
+    "KsaLibcPosix.recv_verified_sound",
+    "KsaLibcPosix.getaddrinfo_upstream_unsound_eai_noname",
+    "KsaLibcPosix.getaddrinfo_verified_superset",
+    "KsaLibcPosix.getaddrinfo_verified_sound",
+    "KsaLibcPosix.dup_upstream_unsound_lower_fd",
+    "KsaLibcPosix.dup_verified_sound",
+    "KsaLibcPosix.dup_verified_frame_sound",
+    "KsaLibcPosix.getgroups_upstream_unsound_missing_grouplist",
+    "KsaLibcPosix.getgroups_verified_covers_elements",
+    "KsaLibcPosix.getgroups_verified_frame_sound",
+    "KsaLibcPosix.getopt_upstream_unsound_optarg_vs_deref",
+    "KsaLibcPosix.getopt_verified_frame_sound",
+    "KsaLibcPosix.getopt_long_upstream_unsound_missing_longind",
+    "KsaLibcPosix.getopt_long_upstream_unsound_const_longopts",
+    "KsaLibcPosix.getopt_long_verified_sound",
+    "KsaLibcPosix.pthread_cond_wait_upstream_unsound_eperm",
+    "KsaLibcPosix.pthread_cond_wait_upstream_unsound_missing_assigns",
+    "KsaLibcPosix.pthread_cond_wait_verified_sound",
+    "KsaLibcPosix.pthread_mutex_lock_upstream_unsound_eownerdead",
+    "KsaLibcPosix.pthread_mutex_lock_verified_superset",
+    "KsaLibcPosix.pthread_mutex_lock_verified_sound",
+    "KsaLibcPosix.pthread_once_upstream_unsound_callback_effects",
+    "KsaLibcPosix.pthread_once_verified_frame_sound",
+    "KsaLibcPosix.pthread_sigmask_upstream_unsound_einval",
+    "KsaLibcPosix.pthread_sigmask_verified_nonneg",
+    "KsaLibcPosix.pthread_sigmask_verified_sound",
+    "KsaLibcPosix.msgrcv_upstream_unsound_mtext_offset",
+    "KsaLibcPosix.msgrcv_verified_covers_mtype_and_mtext",
+    "KsaLibcPosix.msgrcv_verified_frame_sound",
+    "KsaLibcPosix.utimensat_futimens_upstream_unsound_errno",
+    "KsaLibcPosix.utimensat_futimens_verified_frame_sound",
+    "KsaLibcPosix.waitpid_upstream_unsound_wnohang_zero",
+    "KsaLibcPosix.waitpid_verified_sound",
+    "KsaLibcPosix.sendfile_upstream_unsound_null_offset",
+    "KsaLibcPosix.sendfile_verified_sound",
+    "KsaLibcPosix.sendfile_verified_frame_sound",
+    "KsaLibcPosix.pselect_upstream_unsound_const_valid",
+    "KsaLibcPosix.pselect_upstream_unsound_sigmask_assigns",
+    "KsaLibcPosix.pselect_verified_sound",
+    "KsaLibcPosix.setrlimit_upstream_unsound_const_rlp_assigns",
+    "KsaLibcPosix.setrlimit_verified_frame_sound",
+    "KsaLibcPosix.ksa_libc_posix_all_clusters_refute_upstream",
+    "NegativeWitnesses.refute_buggy_ksa_var_01_scanf_assigns",
+    "NegativeWitnesses.fixed_ksa_var_01_scanf_assigns_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_var_02_static_string",
+    "NegativeWitnesses.fixed_ksa_var_02_static_string_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_var_03_neg_prec_scanf_init",
+    "NegativeWitnesses.fixed_ksa_var_03_neg_prec_scanf_init_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_var_04_buffer_scanset_int128",
+    "NegativeWitnesses.fixed_ksa_var_04_buffer_scanset_int128_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_var_05_va_start_ghost",
+    "NegativeWitnesses.fixed_ksa_var_05_va_start_ghost_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_var_06_lm_sign_funptr",
+    "NegativeWitnesses.fixed_ksa_var_06_lm_sign_funptr_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_ana_01_destructor_switch",
+    "NegativeWitnesses.fixed_ksa_ana_01_destructor_switch_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_ana_02_undef_seq_faddrof",
+    "NegativeWitnesses.fixed_ksa_ana_02_undef_seq_faddrof_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_ana_03_bit_utils_offset",
+    "NegativeWitnesses.fixed_ksa_ana_03_bit_utils_offset_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_ana_04_service_graph_fixpoint",
+    "NegativeWitnesses.fixed_ksa_ana_04_service_graph_fixpoint_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_ana_05_exn_flow_dispatch",
+    "NegativeWitnesses.fixed_ksa_ana_05_exn_flow_dispatch_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_ana_06_logic_deps_tapp_valid",
+    "NegativeWitnesses.fixed_ksa_ana_06_logic_deps_tapp_valid_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_print_01_dangling_else_loop",
+    "NegativeWitnesses.fixed_ksa_print_01_dangling_else_loop_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_print_02_tcast_coercion_prec",
+    "NegativeWitnesses.fixed_ksa_print_02_tcast_coercion_prec_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_print_03_if_goto_contract",
+    "NegativeWitnesses.fixed_ksa_print_03_if_goto_contract_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_print_04_asm_c_escape",
+    "NegativeWitnesses.fixed_ksa_print_04_asm_c_escape_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_print_05_ghost_unspec_comment",
+    "NegativeWitnesses.fixed_ksa_print_05_ghost_unspec_comment_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_print_06_acsl_parens_labels_attrs",
+    "NegativeWitnesses.fixed_ksa_print_06_acsl_parens_labels_attrs_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_libc_core_01_memset_memchr",
+    "NegativeWitnesses.fixed_ksa_libc_core_01_memset_memchr_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_libc_core_02_stdio_ftell_ungetc",
+    "NegativeWitnesses.fixed_ksa_libc_core_02_stdio_ftell_ungetc_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_libc_core_03_strnlen_nstring",
+    "NegativeWitnesses.fixed_ksa_libc_core_03_strnlen_nstring_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_libc_core_04_strto_errno_endptr",
+    "NegativeWitnesses.fixed_ksa_libc_core_04_strto_errno_endptr_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_libc_core_05_stdlib_string_assigns",
+    "NegativeWitnesses.fixed_ksa_libc_core_05_stdlib_string_assigns_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_libc_core_06_wchar_argz_assigns",
+    "NegativeWitnesses.fixed_ksa_libc_core_06_wchar_argz_assigns_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_libc_core_07_libc_c_stubs",
+    "NegativeWitnesses.fixed_ksa_libc_core_07_libc_c_stubs_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_libc_core_08_imaxdiv_renameat_perror",
+    "NegativeWitnesses.fixed_ksa_libc_core_08_imaxdiv_renameat_perror_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_math_01_frexp_abs",
+    "NegativeWitnesses.fixed_ksa_math_01_frexp_abs_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_math_02_fmod_behaviors",
+    "NegativeWitnesses.fixed_ksa_math_02_fmod_behaviors_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_math_03_sqrt_exact_eq",
+    "NegativeWitnesses.fixed_ksa_math_03_sqrt_exact_eq_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_math_04_atan2_expf_powf",
+    "NegativeWitnesses.fixed_ksa_math_04_atan2_expf_powf_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_math_05_finite_double_float_h",
+    "NegativeWitnesses.fixed_ksa_math_05_finite_double_float_h_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_fenv_01_fenv_dfl_except",
+    "NegativeWitnesses.fixed_ksa_fenv_01_fenv_dfl_except_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_atomic_01_stdatomic_builtins",
+    "NegativeWitnesses.fixed_ksa_atomic_01_stdatomic_builtins_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_posix_01_time_itimer",
+    "NegativeWitnesses.fixed_ksa_posix_01_time_itimer_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_posix_02_socket_netdb",
+    "NegativeWitnesses.fixed_ksa_posix_02_socket_netdb_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_posix_03_unistd_getopt",
+    "NegativeWitnesses.fixed_ksa_posix_03_unistd_getopt_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_posix_04_pthread_signal",
+    "NegativeWitnesses.fixed_ksa_posix_04_pthread_signal_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_ksa_posix_05_msg_stat_wait_select",
+    "NegativeWitnesses.fixed_ksa_posix_05_msg_stat_wait_select_satisfies_spec",
+    "KsaApi.api_var_scanf_arg_dir_spec",
+    "KsaApi.api_var_static_string_spec",
+    "KsaApi.api_var_printf_s_precond_spec",
+    "KsaApi.api_var_buffer_get_spec",
+    "KsaApi.api_var_va_start_find_vpar_spec",
+    "KsaApi.api_var_type_int_lm_spec",
+    "KsaApi.api_ana_expand_destructors_spec",
+    "KsaApi.api_ana_may_overlap_lval_spec",
+    "KsaApi.api_ana_find_offset_spec",
+    "KsaApi.api_ana_service_graph_compute_spec",
+    "KsaApi.api_ana_exn_dispatch_spec",
+    "KsaApi.api_ana_logic_deps_pred_spec",
+    "KsaApi.api_print_c_stmt_spec",
+    "KsaApi.api_print_lterm_spec",
+    "KsaApi.api_elide_if_goto_spec",
+    "KsaApi.api_encode_c_string_spec",
+    "KsaApi.api_print_acsl_label_spec",
+    "KsaApi.api_print_c_expr_and_pred_spec",
+    "KsaApi.api_libc_memset_memchr_spec",
+    "KsaApi.api_libc_strnlen_spec",
+    "KsaApi.api_libc_imaxdiv_spec",
+    "KsaApi.api_math_frexp_and_fmod_spec",
+    "KsaApi.api_fenv_and_atomic_spec",
+    "KsaApi.api_posix_contracts_spec",
+    "KsaCompCertBridge.bridge_c_int_size_compcert_sizeof",
+    "KsaCompCertBridge.bridge_var_ctype_size_compcert_sizeof",
+    "KsaCompCertBridge.bridge_c_int_promote_compcert_typeconv",
+    "KsaCompCertBridge.bridge_variadic_zd_tu_signedness_int64",
+    "KsaCompCertBridge.bridge_logic_deps_mem_unchanged_on",
+    "KsaCompCertBridge.bridge_align_up_compcert_alignof_valid_access",
+    "KsaCompCertBridge.bridge_c_int_alignof_and_struct_layout",
+    "KsaCompCertBridge.bridge_printing_int_literal_compcert_repr",
+    "KsaCompCertBridge.bridge_printing_c_string_byte_repr",
+    "KsaCompCertBridge.bridge_memset_memcpy_memmove_loadbytes_frame",
+    "KsaCompCertBridge.bridge_atomic_load_compcert_int",
+    "KsaCompCertBridge.bridge_posix_msgrcv_ctime_r_strftime_mem_unchanged_on",
+    "KsaCompCertBridge.bridge_builtin_add_overflow_i32",
+    "KsaCompCertBridge.bridge_builtin_add_overflow_i64"
+  ],
+  "stdlib_reals_only_theorems": [
+    "KsaLibcMath.refute_frexp_post_upstream_b64",
+    "KsaLibcMath.refute_frexp_post_upstream_b32",
+    "KsaLibcMath.frexp_normalized_mantissa_sound",
+    "KsaLibcMath.no_binary_float_sqrt_two",
+    "KsaLibcMath.refute_sqrt_post_upstream_b32",
+    "KsaLibcMath.refute_sqrt_post_upstream_b64",
+    "KsaLibcMath.sqrt_post_verified_b32_sound",
+    "KsaLibcMath.sqrt_post_verified_b64_sound",
+    "KsaLibcMath.refute_sqrtf_two_concrete_b32",
+    "KsaLibcMath.refute_expf_lo_up_underflows_flt_min",
+    "KsaLibcMath.refute_powf_ten_40_exceeds_binary32",
+    "KsaCompCertBridge.bridge_default_arg_promote_sem_cast_float",
+    "KsaCompCertBridge.bridge_default_arg_promote_sem_cast_narrow_int",
+    "KsaCompCertBridge.bridge_default_arg_promote_int_preserves_val",
+    "KsaCompCertBridge.bridge_undef_seq_no_conflict_mem_commute",
+    "KsaCompCertBridge.bridge_undef_seq_clight_eval_var_invariant",
+    "KsaCompCertBridge.bridge_logic_deps_mem_store_noninterference",
+    "KsaCompCertBridge.bridge_printing_float_bits_roundtrip",
+    "KsaCompCertBridge.bridge_memset_memchr_compcert_store_load",
+    "KsaCompCertBridge.bridge_imaxdiv_compcert_int64_divs",
+    "KsaCompCertBridge.bridge_frexp_compcert_float_cmp",
+    "KsaCompCertBridge.bridge_sqrt_compcert_float_sqrt",
+    "KsaCompCertBridge.bridge_finite_double_compcert_to_bits",
+    "KsaCompCertBridge.bridge_be_cas_compcert_memdata"
+  ],
+  "stdlib_reals_and_compcert_theorems": [
+    "KsaCompCertBridge.bridge_undef_seq_clight_bigstep_assign_frame",
+    "KsaCompCertBridge.bridge_dangling_else_clight_bigstep"
+  ],
+  "theorem_count": 406,
+  "lemma_count": 104,
+  "total_proved_statements": 510,
+  "theorems_by_file": {
+    "KsaBase.v": 13,
+    "KsaVariadic.v": 66,
+    "KsaAnalysisCore.v": 12,
+    "KsaAnalysis.v": 17,
+    "KsaPrintingCore.v": 10,
+    "KsaPrinting.v": 18,
+    "KsaLibcCore.v": 20,
+    "KsaLibcMath.v": 52,
+    "KsaLibcPosix.v": 69,
+    "NegativeWitnesses.v": 76,
+    "KsaApi.v": 24,
+    "KsaCompCertBridge.v": 29,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "KsaBase.v": 3,
+    "KsaVariadic.v": 10,
+    "KsaAnalysisCore.v": 7,
+    "KsaAnalysis.v": 17,
+    "KsaPrintingCore.v": 9,
+    "KsaPrinting.v": 13,
+    "KsaLibcCore.v": 18,
+    "KsaLibcMath.v": 12,
+    "KsaLibcPosix.v": 8,
+    "NegativeWitnesses.v": 0,
+    "KsaApi.v": 0,
+    "KsaCompCertBridge.v": 7,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 14513,
+  "rocq_loc_by_file": {
+    "KsaBase.v": 390,
+    "KsaVariadic.v": 1292,
+    "KsaAnalysisCore.v": 775,
+    "KsaAnalysis.v": 1052,
+    "KsaPrintingCore.v": 1167,
+    "KsaPrinting.v": 1251,
+    "KsaLibcCore.v": 1402,
+    "KsaLibcMath.v": 1493,
+    "KsaLibcPosix.v": 1319,
+    "NegativeWitnesses.v": 1487,
+    "KsaApi.v": 963,
+    "KsaCompCertBridge.v": 1125,
+    "Extract.v": 797
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "extracted/kernel_stdlib_aux_core_rocq.ml": 12432,
+    "extracted/kernel_stdlib_aux_core_rocq.mli": 2357
+  },
+  "negative_witness_classes": {
+    "bug": "defect confirmed on live Frama-C by the differential probe",
+    "design": "design assumption or latent defect, proved on the model only, not shown reachable",
+    "precond": "documented precondition (guard of the source), total answer of the model",
+    "cand": "rejected candidate"
+  },
+  "negative_witness_count": 38,
+  "negative_witness_ids_by_class": {
+    "bug": [
+      "bug_ksa_ana_01_destructor_switch",
+      "bug_ksa_ana_02_undef_seq_faddrof",
+      "bug_ksa_ana_03_bit_utils_offset",
+      "bug_ksa_ana_04_service_graph_fixpoint",
+      "bug_ksa_ana_05_exn_flow_dispatch",
+      "bug_ksa_ana_06_logic_deps_tapp_valid",
+      "bug_ksa_atomic_01_stdatomic_builtins",
+      "bug_ksa_fenv_01_fenv_dfl_except",
+      "bug_ksa_libc_core_01_memset_memchr",
+      "bug_ksa_libc_core_02_stdio_ftell_ungetc",
+      "bug_ksa_libc_core_03_strnlen_nstring",
+      "bug_ksa_libc_core_04_strto_errno_endptr",
+      "bug_ksa_libc_core_05_stdlib_string_assigns",
+      "bug_ksa_libc_core_06_wchar_argz_assigns",
+      "bug_ksa_libc_core_07_libc_c_stubs",
+      "bug_ksa_libc_core_08_imaxdiv_renameat_perror",
+      "bug_ksa_math_01_frexp_abs",
+      "bug_ksa_math_02_fmod_behaviors",
+      "bug_ksa_math_03_sqrt_exact_eq",
+      "bug_ksa_math_04_atan2_expf_powf",
+      "bug_ksa_math_05_finite_double_float_h",
+      "bug_ksa_posix_01_time_itimer",
+      "bug_ksa_posix_02_socket_netdb",
+      "bug_ksa_posix_03_unistd_getopt",
+      "bug_ksa_posix_04_pthread_signal",
+      "bug_ksa_posix_05_msg_stat_wait_select",
+      "bug_ksa_print_01_dangling_else_loop",
+      "bug_ksa_print_02_tcast_coercion_prec",
+      "bug_ksa_print_03_if_goto_contract",
+      "bug_ksa_print_04_asm_c_escape",
+      "bug_ksa_print_05_ghost_unspec_comment",
+      "bug_ksa_print_06_acsl_parens_labels_attrs",
+      "bug_ksa_var_01_scanf_assigns",
+      "bug_ksa_var_02_static_string",
+      "bug_ksa_var_03_neg_prec_scanf_init",
+      "bug_ksa_var_04_buffer_scanset_int128",
+      "bug_ksa_var_05_va_start_ghost",
+      "bug_ksa_var_06_lm_sign_funptr"
+    ],
+    "design": [],
+    "precond": [],
+    "cand": []
+  },
+  "negative_witnesses": [
+    {
+      "id": "bug_ksa_var_01_scanf_assigns",
+      "stem": "ksa_var_01_scanf_assigns",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/ast_transformations/variadic/format_typer.ml:84-86,121-135,standard.ml:644-664,711-727",
+      "diff_report_id": "KSA_VAR_01",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_var_01_scanf_assigns"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_var_01_scanf_assigns_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_var_02_static_string",
+      "stem": "ksa_var_02_static_string",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/ast_transformations/variadic/standard.ml:388-396",
+      "diff_report_id": "KSA_VAR_02",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_var_02_static_string"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_var_02_static_string_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_var_03_neg_prec_scanf_init",
+      "stem": "ksa_var_03_neg_prec_scanf_init",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/ast_transformations/variadic/standard.ml:527-540,format_parser.ml:215",
+      "diff_report_id": "KSA_VAR_03",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_var_03_neg_prec_scanf_init"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_var_03_neg_prec_scanf_init_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_var_04_buffer_scanset_int128",
+      "stem": "ksa_var_04_buffer_scanset_int128",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/ast_transformations/variadic/format_parser.ml:134-160,232-242,standard.ml:642",
+      "diff_report_id": "KSA_VAR_04",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_var_04_buffer_scanset_int128"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_var_04_buffer_scanset_int128_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_var_05_va_start_ghost",
+      "stem": "ksa_var_05_va_start_ghost",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/ast_transformations/variadic/generic.ml:42-52,63-73",
+      "diff_report_id": "KSA_VAR_05",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_var_05_va_start_ghost"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_var_05_va_start_ghost_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_var_06_lm_sign_funptr",
+      "stem": "ksa_var_06_lm_sign_funptr",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/ast_transformations/variadic/format_typer.ml:38-96,translate.ml:97-116",
+      "diff_report_id": "KSA_VAR_06",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_var_06_lm_sign_funptr"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_var_06_lm_sign_funptr_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_ana_01_destructor_switch",
+      "stem": "ksa_ana_01_destructor_switch",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/analysis/destructors.ml:111-113,156-171",
+      "diff_report_id": "KSA_ANA_01",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_ana_01_destructor_switch"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_ana_01_destructor_switch_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_ana_02_undef_seq_faddrof",
+      "stem": "ksa_ana_02_undef_seq_faddrof",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/analysis/undefined_sequence.ml:41-49",
+      "diff_report_id": "KSA_ANA_02",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_ana_02_undef_seq_faddrof"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_ana_02_undef_seq_faddrof_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_ana_03_bit_utils_offset",
+      "stem": "ksa_ana_03_bit_utils_offset",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/analysis/bit_utils.ml:478-482,549-572",
+      "diff_report_id": "KSA_ANA_03",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_ana_03_bit_utils_offset"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_ana_03_bit_utils_offset_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_ana_04_service_graph_fixpoint",
+      "stem": "ksa_ana_04_service_graph_fixpoint",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/analysis/service_graph.ml:208-232,272-281",
+      "diff_report_id": "KSA_ANA_04",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_ana_04_service_graph_fixpoint"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_ana_04_service_graph_fixpoint_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_ana_05_exn_flow_dispatch",
+      "stem": "ksa_ana_05_exn_flow_dispatch",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/analysis/exn_flow.ml:535-541,774-781",
+      "diff_report_id": "KSA_ANA_05",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_ana_05_exn_flow_dispatch"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_ana_05_exn_flow_dispatch_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_ana_06_logic_deps_tapp_valid",
+      "stem": "ksa_ana_06_logic_deps_tapp_valid",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/analysis/logic_deps.ml:280-570",
+      "diff_report_id": "KSA_ANA_06",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_ana_06_logic_deps_tapp_valid"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_ana_06_logic_deps_tapp_valid_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_print_01_dangling_else_loop",
+      "stem": "ksa_print_01_dangling_else_loop",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/ast_printing/cil_printer.ml:1337,1356-1365,1625-1655",
+      "diff_report_id": "KSA_PRINT_01",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_print_01_dangling_else_loop"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_print_01_dangling_else_loop_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_print_02_tcast_coercion_prec",
+      "stem": "ksa_print_02_tcast_coercion_prec",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/ast_printing/cil_printer.ml:353,2687-2692",
+      "diff_report_id": "KSA_PRINT_02",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_print_02_tcast_coercion_prec"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_print_02_tcast_coercion_prec_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_print_03_if_goto_contract",
+      "stem": "ksa_print_03_if_goto_contract",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/ast_printing/cil_printer.ml:1547-1570",
+      "diff_report_id": "KSA_PRINT_03",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_print_03_if_goto_contract"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_print_03_if_goto_contract_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_print_04_asm_c_escape",
+      "stem": "ksa_print_04_asm_c_escape",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/ast_printing/cil_printer.ml:1160-1197",
+      "diff_report_id": "KSA_PRINT_04",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_print_04_asm_c_escape"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_print_04_asm_c_escape_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_print_05_ghost_unspec_comment",
+      "stem": "ksa_print_05_ghost_unspec_comment",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/ast_printing/cil_printer.ml:1488-1495",
+      "diff_report_id": "KSA_PRINT_05",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_print_05_ghost_unspec_comment"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_print_05_ghost_unspec_comment_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_print_06_acsl_parens_labels_attrs",
+      "stem": "ksa_print_06_acsl_parens_labels_attrs",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/ast_printing/cil_printer.ml:102-104,2314-2818",
+      "diff_report_id": "KSA_PRINT_06",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_print_06_acsl_parens_labels_attrs"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_print_06_acsl_parens_labels_attrs_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_libc_core_01_memset_memchr",
+      "stem": "ksa_libc_core_01_memset_memchr",
+      "classification": "bug",
+      "upstream_lines": "share/libc/__fc_string_axiomatic.h:43-57,string.h:78-84,164-170",
+      "diff_report_id": "KSA_LIBC_CORE_01",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_libc_core_01_memset_memchr"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_libc_core_01_memset_memchr_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_libc_core_02_stdio_ftell_ungetc",
+      "stem": "ksa_libc_core_02_stdio_ftell_ungetc",
+      "classification": "bug",
+      "upstream_lines": "share/libc/stdio.h:371-377,402-462",
+      "diff_report_id": "KSA_LIBC_CORE_02",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_libc_core_02_stdio_ftell_ungetc"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_libc_core_02_stdio_ftell_ungetc_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_libc_core_03_strnlen_nstring",
+      "stem": "ksa_libc_core_03_strnlen_nstring",
+      "classification": "bug",
+      "upstream_lines": "share/libc/__fc_string_axiomatic.h:70-73,284-305,string.h:446-645",
+      "diff_report_id": "KSA_LIBC_CORE_03",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_libc_core_03_strnlen_nstring"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_libc_core_03_strnlen_nstring_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_libc_core_04_strto_errno_endptr",
+      "stem": "ksa_libc_core_04_strto_errno_endptr",
+      "classification": "bug",
+      "upstream_lines": "share/libc/stdlib.h:83-422,wchar.h:305-778,inttypes.h:271-520",
+      "diff_report_id": "KSA_LIBC_CORE_04",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_libc_core_04_strto_errno_endptr"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_libc_core_04_strto_errno_endptr_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_libc_core_05_stdlib_string_assigns",
+      "stem": "ksa_libc_core_05_stdlib_string_assigns",
+      "classification": "bug",
+      "upstream_lines": "share/libc/stdlib.h:487-1083,string.h:405-666,stdio.h:697-712",
+      "diff_report_id": "KSA_LIBC_CORE_05",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_libc_core_05_stdlib_string_assigns"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_libc_core_05_stdlib_string_assigns_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_libc_core_06_wchar_argz_assigns",
+      "stem": "ksa_libc_core_06_wchar_argz_assigns",
+      "classification": "bug",
+      "upstream_lines": "share/libc/wchar.h:602-796,argz.h:26-109",
+      "diff_report_id": "KSA_LIBC_CORE_06",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_libc_core_06_wchar_argz_assigns"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_libc_core_06_wchar_argz_assigns_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_libc_core_07_libc_c_stubs",
+      "stem": "ksa_libc_core_07_libc_c_stubs",
+      "classification": "bug",
+      "upstream_lines": "share/libc/string.c:164-170,ctype.c:62-64,stdio.c:238-462,wchar.c:108-332",
+      "diff_report_id": "KSA_LIBC_CORE_07",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_libc_core_07_libc_c_stubs"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_libc_core_07_libc_c_stubs_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_libc_core_08_imaxdiv_renameat_perror",
+      "stem": "ksa_libc_core_08_imaxdiv_renameat_perror",
+      "classification": "bug",
+      "upstream_lines": "share/libc/inttypes.h:250-257,stdio.h:87-118,512-516",
+      "diff_report_id": "KSA_LIBC_CORE_08",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_libc_core_08_imaxdiv_renameat_perror"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_libc_core_08_imaxdiv_renameat_perror_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_math_01_frexp_abs",
+      "stem": "ksa_math_01_frexp_abs",
+      "classification": "bug",
+      "upstream_lines": "share/libc/math.h:895,922,949",
+      "diff_report_id": "KSA_MATH_01",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_math_01_frexp_abs"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_math_01_frexp_abs_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_math_02_fmod_behaviors",
+      "stem": "ksa_math_02_fmod_behaviors",
+      "classification": "bug",
+      "upstream_lines": "share/libc/math.h:1950-1981",
+      "diff_report_id": "KSA_MATH_02",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_math_02_fmod_behaviors"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_math_02_fmod_behaviors_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_math_03_sqrt_exact_eq",
+      "stem": "ksa_math_03_sqrt_exact_eq",
+      "classification": "bug",
+      "upstream_lines": "share/libc/math.h:1510,1539",
+      "diff_report_id": "KSA_MATH_03",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_math_03_sqrt_exact_eq"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_math_03_sqrt_exact_eq_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_math_04_atan2_expf_powf",
+      "stem": "ksa_math_04_atan2_expf_powf",
+      "classification": "bug",
+      "upstream_lines": "share/libc/math.h:392-418,820-824,1485-1489",
+      "diff_report_id": "KSA_MATH_04",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_math_04_atan2_expf_powf"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_math_04_atan2_expf_powf_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_math_05_finite_double_float_h",
+      "stem": "ksa_math_05_finite_double_float_h",
+      "classification": "bug",
+      "upstream_lines": "share/libc/math.c:44-55,float.h:26,58-85",
+      "diff_report_id": "KSA_MATH_05",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_math_05_finite_double_float_h"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_math_05_finite_double_float_h_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_fenv_01_fenv_dfl_except",
+      "stem": "ksa_fenv_01_fenv_dfl_except",
+      "classification": "bug",
+      "upstream_lines": "share/libc/fenv.h:78-145,fenv.c:20-56",
+      "diff_report_id": "KSA_FENV_01",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_fenv_01_fenv_dfl_except"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_fenv_01_fenv_dfl_except_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_atomic_01_stdatomic_builtins",
+      "stem": "ksa_atomic_01_stdatomic_builtins",
+      "classification": "bug",
+      "upstream_lines": "share/libc/stdatomic.h:111-359,stdatomic.c:32-108,__fc_gcc_builtins.h:718",
+      "diff_report_id": "KSA_ATOMIC_01",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_atomic_01_stdatomic_builtins"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_atomic_01_stdatomic_builtins_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_posix_01_time_itimer",
+      "stem": "ksa_posix_01_time_itimer",
+      "classification": "bug",
+      "upstream_lines": "share/libc/time.h:168-360,sys/time.h:60-120",
+      "diff_report_id": "KSA_POSIX_01",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_posix_01_time_itimer"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_posix_01_time_itimer_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_posix_02_socket_netdb",
+      "stem": "ksa_posix_02_socket_netdb",
+      "classification": "bug",
+      "upstream_lines": "share/libc/sys/socket.h:210-320,netdb.h:130-190,netdb.c:20-90",
+      "diff_report_id": "KSA_POSIX_02",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_posix_02_socket_netdb"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_posix_02_socket_netdb_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_posix_03_unistd_getopt",
+      "stem": "ksa_posix_03_unistd_getopt",
+      "classification": "bug",
+      "upstream_lines": "share/libc/unistd.h:140-410,unistd.c:40-120,getopt.h:50-140",
+      "diff_report_id": "KSA_POSIX_03",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_posix_03_unistd_getopt"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_posix_03_unistd_getopt_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_posix_04_pthread_signal",
+      "stem": "ksa_posix_04_pthread_signal",
+      "classification": "bug",
+      "upstream_lines": "share/libc/pthread.h:220-390,signal.h:284",
+      "diff_report_id": "KSA_POSIX_04",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_posix_04_pthread_signal"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_posix_04_pthread_signal_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_ksa_posix_05_msg_stat_wait_select",
+      "stem": "ksa_posix_05_msg_stat_wait_select",
+      "classification": "bug",
+      "upstream_lines": "share/libc/sys/msg.h:40-90,sys/stat.h:120-190,sys/wait.h:50-100,sys/sendfile.h:25-60,sys/resource.h:60-110,__fc_select.h:40-100",
+      "diff_report_id": "KSA_POSIX_05",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_ksa_posix_05_msg_stat_wait_select"
+      ],
+      "fixed_theorems": [
+        "fixed_ksa_posix_05_msg_stat_wait_select_satisfies_spec"
+      ],
+      "companions": []
+    }
+  ],
+  "diff_report": {
+    "present": true,
+    "path": "../diff/diff_report.json",
+    "status": "passed",
+    "confirmed_live_ids": [
+      "KSA_ANA_01",
+      "KSA_ANA_02",
+      "KSA_ANA_03",
+      "KSA_ANA_04",
+      "KSA_ANA_05",
+      "KSA_ANA_06",
+      "KSA_ATOMIC_01",
+      "KSA_FENV_01",
+      "KSA_LIBC_CORE_01",
+      "KSA_LIBC_CORE_02",
+      "KSA_LIBC_CORE_03",
+      "KSA_LIBC_CORE_04",
+      "KSA_LIBC_CORE_05",
+      "KSA_LIBC_CORE_06",
+      "KSA_LIBC_CORE_07",
+      "KSA_LIBC_CORE_08",
+      "KSA_MATH_01",
+      "KSA_MATH_02",
+      "KSA_MATH_03",
+      "KSA_MATH_04",
+      "KSA_MATH_05",
+      "KSA_POSIX_01",
+      "KSA_POSIX_02",
+      "KSA_POSIX_03",
+      "KSA_POSIX_04",
+      "KSA_POSIX_05",
+      "KSA_PRINT_01",
+      "KSA_PRINT_02",
+      "KSA_PRINT_03",
+      "KSA_PRINT_04",
+      "KSA_PRINT_05",
+      "KSA_PRINT_06",
+      "KSA_VAR_01",
+      "KSA_VAR_02",
+      "KSA_VAR_03",
+      "KSA_VAR_04",
+      "KSA_VAR_05",
+      "KSA_VAR_06"
+    ]
+  },
+  "notes": [],
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_kernel_stdlib_aux",
+    "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Coqlib,Maps,Integers,Floats}, compcert.common.{AST,Values,Memdata,Memory,Events}, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep}) and Flocq 4.2.2 (Core, IEEE754.Binary, IEEE754.Bits)",
+    "bridge_theorem_count": 29,
+    "bridge_lemma_count": 7,
+    "closed_count": 14,
+    "stdlib_reals_only_count": 13,
+    "stdlib_reals_and_compcert_count": 2,
+    "compcert_parameter_theorems": [
+      "KsaCompCertBridge.bridge_undef_seq_clight_bigstep_assign_frame",
+      "KsaCompCertBridge.bridge_dangling_else_clight_bigstep"
+    ],
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_files": [
+    "extracted/kernel_stdlib_aux_core_rocq.ml",
+    "extracted/kernel_stdlib_aux_core_rocq.mli",
+    "zarith_shim.ml"
+  ]
+}
