@@ -1,0 +1,77 @@
+{
+  "stage": "Hptmap_core",
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates_passed": 5,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_seconds": 21.598,
+  "admitted_count": 0,
+  "zero_custom_axioms": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "zero_rdefinitions_extracted": true,
+  "zero_classical_extracted": true,
+  "extraction_identical_to_committed": true,
+  "shim_identical_to_fval": true,
+  "shim_sha256": {
+    "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  },
+  "extracted_sha256": {
+    "extracted/hptmap_core_rocq.ml": "b88feeda43c103504e762c847c62dd76a6a6603d8236866a66d7af66ef09445b",
+    "extracted/hptmap_core_rocq.mli": "61956a1b761efd05a9eef18bd556a061c034a2d947ec8fabff06b3f91163ad6f"
+  },
+  "extracted_loc": {
+    "extracted/hptmap_core_rocq.ml": 1203,
+    "extracted/hptmap_core_rocq.mli": 382
+  },
+  "rocq_file_count": 10,
+  "rocq_loc_by_file": {
+    "HptKeyBits.v": 390,
+    "HptTree.v": 1076,
+    "HptTreeOps.v": 586,
+    "HptCombine.v": 1122,
+    "HptPredicates.v": 1187,
+    "HptLattice.v": 678,
+    "HptSet.v": 391,
+    "NegativeWitnesses.v": 265,
+    "HptmapApi.v": 113,
+    "Extract.v": 384
+  },
+  "rocq_total_loc": 6192,
+  "theorem_count": 130,
+  "lemma_count": 61,
+  "total_proved_statements": 191,
+  "assumptions_checked": 130,
+  "closed_under_global_context_count": 130,
+  "unexpected_axioms": [],
+  "theorems_by_file": {
+    "HptKeyBits.v": 0,
+    "HptTree.v": 14,
+    "HptTreeOps.v": 27,
+    "HptCombine.v": 13,
+    "HptPredicates.v": 7,
+    "HptLattice.v": 26,
+    "HptSet.v": 31,
+    "NegativeWitnesses.v": 12,
+    "HptmapApi.v": 0,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "HptKeyBits.v": 24,
+    "HptTree.v": 21,
+    "HptTreeOps.v": 7,
+    "HptCombine.v": 3,
+    "HptPredicates.v": 3,
+    "HptLattice.v": 1,
+    "HptSet.v": 2,
+    "NegativeWitnesses.v": 0,
+    "HptmapApi.v": 0,
+    "Extract.v": 0
+  },
+  "ocaml_compile_ok": true,
+  "smoke_test_ok": true
+}
