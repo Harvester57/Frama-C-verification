@@ -1,0 +1,321 @@
+(** * NegativeWitnesses: Formal refutations of 8 naive-bridge bugs and real
+      CIL-vs-CompCert semantic divergences, paired with exact validator
+      rejection theorems (all Closed under the global context, zero axioms).
+
+    WITNESS stem=machdep_char_signedness class=divergence
+    WITNESS stem=implicit_promotion_ternary class=divergence
+    WITNESS stem=signed_unsigned_div_shr class=divergence
+    WITNESS stem=packed_struct_bitfield class=divergence
+    WITNESS stem=volatile_qualifier_drop class=divergence
+    WITNESS stem=eval_order_side_effect class=divergence
+    WITNESS stem=float_signed_zero_rounding class=divergence
+    WITNESS stem=inline_asm_gnu_ext_goto class=divergence
+*)
+
+From Stdlib Require Import ZArith Lia Bool List.
+From CilClightBridge Require Import CilBridgeTypes MachdepLockstep CilClightValidator.
+
+Import ListNotations.
+Open Scope Z_scope.
+
+(* ========================================================================= *)
+(* Naive buggy translation validators (each omitting a critical check)       *)
+(* ========================================================================= *)
+
+(* Naive machdep checker: ignores md_char_signed *)
+Definition naive_check_machdep (md : cil_machdep) (cfg : compcert_target_cfg) : bool :=
+  Z.eqb (md_ptr_size md) (expected_ptr_size cfg) &&
+  Bool.eqb (md_big_endian md) (cc_big_endian cfg).
+
+(* Naive type checker: ignores signedness and volatile qualifier *)
+Definition naive_type_compat (t1 t2 : btype) : bool :=
+  match t1, t2 with
+  | BTint sz1 _ _, BTint sz2 _ _ => bintsize_eqb sz1 sz2
+  | BTlong _ _, BTlong _ _ => true
+  | BTfloat f1 _, BTfloat f2 _ => bfloatsize_eqb f1 f2
+  | BTpointer _ _, BTpointer _ _ => true
+  | _, _ => btype_eqb t1 t2
+  end.
+
+(* Naive float-constant checker: conflates -0.0 and +0.0 (ignores sign bit)
+   or accepts rounding discrepancy within 1 ULP *)
+Definition naive_float64_eqb (b1 b2 : Z) : bool :=
+  let mask := 9223372036854775807 in (* 2^63 - 1, strips sign bit *)
+  Z.eqb (Z.land b1 mask) (Z.land b2 mask).
+
+Definition naive_float32_approx_eqb (b1 b2 : Z) : bool :=
+  Z.leb (Z.abs (b1 - b2)) 1.
+
+(* Naive composite checker: ignores packed flag and bitfields *)
+Definition naive_check_composite (c1 c2 : comp_desc) : bool :=
+  Z.eqb (cd_id c1) (cd_id c2) && Bool.eqb (cd_is_struct c1) (cd_is_struct c2).
+
+(* Naive expression checker: accepts side-effect hazards, casts, and bitfields *)
+Definition naive_validate_expr (ce : cil_expr) (ke : clight_expr) : bool :=
+  match ce, ke with
+  | CECast _ _, _ => true
+  | CECond _ _ _ _, _ => true
+  | CEBitfield _ _ _, _ => true
+  | CESideEffectHazard _ _, _ => true
+  | CEBinop op1 _ _ t1, KEBinop op2 _ _ t2 =>
+      bbinop_eqb op1 op2 && naive_type_compat t1 t2
+  | CEConstFloat64 b1 _, KEConstFloat64 b2 _ => naive_float64_eqb b1 b2
+  | CEConstFloat32 b1 _, KEConstFloat32 b2 _ => naive_float32_approx_eqb b1 b2
+  | _, _ => true
+  end.
+
+(* Naive statement checker: accepts inline asm, GNU extensions, volatile drops, goto *)
+Definition naive_validate_stmt (cs : cil_stmt) (ks : clight_stmt) : bool :=
+  match cs, ks with
+  | CSAsm _, _ | CSGnuExt _, _ | CSGoto _, _ => true
+  | CSVolatileStore _ _ _, KSAssign _ _ => true
+  | CSAssign _ _, KSAssign _ _ => true
+  | _, _ => true
+  end.
+
+(* ========================================================================= *)
+(* Witness 1: char signedness / machdep ABI mismatch                         *)
+(* ========================================================================= *)
+
+Definition md_arm_uchar : cil_machdep :=
+  {| md_ptr_size := 8; md_big_endian := false; md_char_signed := false;
+     md_sizeof_short := 2; md_sizeof_int := 4; md_sizeof_long := 8;
+     md_sizeof_longlong := 8; md_sizeof_float := 4; md_sizeof_double := 8;
+     md_alignof_short := 2; md_alignof_int := 4; md_alignof_long := 8;
+     md_alignof_longlong := 8; md_alignof_float := 4; md_alignof_double := 8;
+     md_alignof_ptr := 8 |}.
+
+Theorem refute_naive_machdep_char_signedness :
+  ~ (forall md,
+       naive_check_machdep md x86_64_linux_compcert_cfg = true ->
+       cil_ikind_signed md CKChar = cc_char_signed x86_64_linux_compcert_cfg).
+Proof.
+  intro H. specialize (H md_arm_uchar eq_refl).
+  compute in H. discriminate.
+Qed.
+
+Theorem validator_rejects_machdep_char_signedness :
+  check_machdep md_arm_uchar x86_64_linux_compcert_cfg = VErr (MachdepMismatch 3).
+Proof.
+  reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 2: Implicit integer promotion / ternary (?:) conversion (#243)    *)
+(* ========================================================================= *)
+
+Definition t_i32s : btype := BTint BI32 BSigned false.
+Definition t_i32u : btype := BTint BI32 BUnsigned false.
+Definition t_i8s  : btype := BTint BI8 BSigned false.
+Definition t_i32s_vol : btype := BTint BI32 BSigned true.
+Definition t_f64  : btype := BTfloat BF64 false.
+Definition t_f32  : btype := BTfloat BF32 false.
+
+Definition cil_ternary_cond : cil_expr :=
+  CECond (CEVar 1 t_i32s) (CEConstInt (-1) t_i32s) (CEConstInt 1 t_i32u) t_i32s.
+
+Definition clight_ternary_unsigned : clight_expr :=
+  KEConstInt 4294967295 t_i32u.
+
+Definition cil_cast_signed : cil_expr :=
+  CECast (CEVar 1 t_i8s) t_i32s.
+
+Definition clight_cast_unsigned : clight_expr :=
+  KECast (KEVar 1 t_i8s) t_i32u.
+
+Theorem refute_naive_implicit_promotion_ternary :
+  ~ (forall ce ke,
+       naive_validate_expr ce ke = true ->
+       cil_typeof ce = clight_typeof ke).
+Proof.
+  intro H. specialize (H cil_ternary_cond clight_ternary_unsigned eq_refl).
+  compute in H. discriminate.
+Qed.
+
+Theorem validator_rejects_implicit_promotion_ternary :
+  validate_expr nil cil_ternary_cond clight_ternary_unsigned = VErr (ImplicitCastMismatch 3) /\
+  validate_expr nil cil_cast_signed clight_cast_unsigned = VErr (ImplicitCastMismatch 1).
+Proof.
+  split; reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 3: Signed vs. unsigned division and right-shift mismatch          *)
+(* ========================================================================= *)
+
+Definition cil_sdiv : cil_expr :=
+  CEBinop BDiv (CEConstInt (-7) t_i32s) (CEConstInt 2 t_i32s) t_i32s.
+
+Definition clight_udiv : clight_expr :=
+  KEBinop BDiv (KEConstInt 4294967289 t_i32u) (KEConstInt 2 t_i32u) t_i32u.
+
+Definition cil_sshr : cil_expr :=
+  CEBinop BShr (CEConstInt (-8) t_i32s) (CEConstInt 1 t_i32s) t_i32s.
+
+Definition clight_ushr : clight_expr :=
+  KEBinop BShr (KEConstInt 4294967288 t_i32u) (KEConstInt 1 t_i32u) t_i32u.
+
+(* Mathematical divergence: signed -7 / 2 = -3 while unsigned 4294967289 / 2 = 2147483644 *)
+Theorem refute_naive_signed_unsigned_div_shr :
+  ~ (forall ce ke,
+       naive_validate_expr ce ke = true ->
+       cil_typeof ce = clight_typeof ke /\ Z.quot (-7) 2 = Z.quot 4294967289 2).
+Proof.
+  intro H. specialize (H cil_sdiv clight_udiv eq_refl).
+  destruct H as [Ht _]. compute in Ht. discriminate.
+Qed.
+
+Theorem validator_rejects_signed_unsigned_div_shr :
+  validate_expr nil cil_sdiv clight_udiv = VErr (TypeOrSignednessMismatch 1) /\
+  validate_expr nil cil_sshr clight_ushr = VErr (TypeOrSignednessMismatch 1).
+Proof.
+  split; reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 4: Packed struct / bit-field layout divergence                    *)
+(* ========================================================================= *)
+
+Definition comp_packed_cil : comp_desc :=
+  mk_comp_desc 10 true true 5 1
+    [ mk_field_desc 1 (BTint BI8 BUnsigned false) 0 false;
+      mk_field_desc 2 t_i32s 1 false ].
+
+Definition comp_unpacked_clight : comp_desc :=
+  mk_comp_desc 10 true false 8 4
+    [ mk_field_desc 1 (BTint BI8 BUnsigned false) 0 false;
+      mk_field_desc 2 t_i32s 4 false ].
+
+Definition cil_bitfield_expr : cil_expr :=
+  CEBitfield (CEVar 2 (BTstruct 10 false)) 3 t_i32s.
+
+Theorem refute_naive_packed_struct_bitfield :
+  ~ (forall c1 c2,
+       naive_check_composite c1 c2 = true ->
+       cd_sizeof c1 = cd_sizeof c2 /\ cd_alignof c1 = cd_alignof c2).
+Proof.
+  intro H. specialize (H comp_packed_cil comp_unpacked_clight eq_refl).
+  destruct H as [Hsz _]. compute in Hsz. discriminate.
+Qed.
+
+Theorem validator_rejects_packed_struct_bitfield :
+  check_composite_pair comp_packed_cil comp_unpacked_clight = VErr (BitfieldUnsupported 10) /\
+  validate_expr nil cil_bitfield_expr (KEField (KEVar 2 (BTstruct 10 false)) 3 t_i32s) =
+    VErr (BitfieldUnsupported 3).
+Proof.
+  split; reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 5: Dropped volatile qualifier or access-width mismatch            *)
+(* ========================================================================= *)
+
+Definition cil_vol_store : cil_stmt :=
+  CSVolatileStore (CEAddrof (CEVar 5 t_i32s_vol) (BTpointer t_i32s_vol false))
+                  (CEConstInt 1 t_i32s) t_i32s_vol.
+
+Definition clight_plain_assign : clight_stmt :=
+  KSAssign (KEVar 5 t_i32s) (KEConstInt 1 t_i32s).
+
+Definition clight_vol_store_wrong_width : clight_stmt :=
+  KSVolatileStore (KEAddrof (KEVar 5 t_i32s_vol) (BTpointer t_i32s_vol false))
+                  (KEConstInt 1 t_i32s) (BTint BI8 BSigned true).
+
+Theorem refute_naive_volatile_qualifier_drop :
+  ~ (forall cs ks,
+       naive_validate_stmt cs ks = true ->
+       (match cs with CSVolatileStore _ _ _ => True | _ => False end ->
+        match ks with KSVolatileStore _ _ _ => True | _ => False end)).
+Proof.
+  intro H. specialize (H cil_vol_store clight_plain_assign eq_refl I).
+  exact H.
+Qed.
+
+Theorem validator_rejects_volatile_qualifier_drop :
+  validate_stmt nil cil_vol_store clight_plain_assign = VErr (VolatileMismatch 4) /\
+  validate_stmt nil cil_vol_store clight_vol_store_wrong_width = VErr (VolatileMismatch 6) /\
+  validate_type t_i32s_vol t_i32s = VErr (VolatileMismatch 1).
+Proof.
+  repeat split; reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 6: Side-effect evaluation-order divergence (f()+g(), a[i++]=i)    *)
+(* ========================================================================= *)
+
+Definition cil_eval_order_hazard : cil_expr :=
+  CESideEffectHazard 42 t_i32s.
+
+Definition clight_reordered : clight_expr :=
+  KEBinop BAdd (KETemp 1 t_i32s) (KETemp 2 t_i32s) t_i32s.
+
+Theorem refute_naive_eval_order_side_effect :
+  ~ (forall ce ke,
+       naive_validate_expr ce ke = true ->
+       match ce with CESideEffectHazard _ _ => False | _ => True end).
+Proof.
+  intro H. specialize (H cil_eval_order_hazard clight_reordered eq_refl).
+  exact H.
+Qed.
+
+Theorem validator_rejects_eval_order_side_effect :
+  validate_expr nil cil_eval_order_hazard clight_reordered =
+    VErr (EvalOrderSideEffectHazard 42).
+Proof.
+  reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 7: Signed zero (-0.0 vs +0.0) & float rounding (#162/#182/#305)   *)
+(* ========================================================================= *)
+
+Definition f64_pos_zero_bits : Z := 0.
+Definition f64_neg_zero_bits : Z := 9223372036854775808. (* 0x8000000000000000 *)
+
+(* Exact float32 bits of (float)18014399583223809LL vs double-rounded bits (#162) *)
+Definition f32_exact_bits : Z := 1518338049.
+Definition f32_double_rounded_bits : Z := 1518338048.
+
+Theorem refute_naive_float_signed_zero_rounding :
+  ~ (forall b1 b2,
+       naive_float64_eqb b1 b2 = true -> b1 = b2) /\
+  ~ (forall b1 b2,
+       naive_float32_approx_eqb b1 b2 = true -> b1 = b2).
+Proof.
+  split.
+  - intro H. specialize (H f64_neg_zero_bits f64_pos_zero_bits eq_refl).
+    discriminate.
+  - intro H. specialize (H f32_exact_bits f32_double_rounded_bits eq_refl).
+    discriminate.
+Qed.
+
+Theorem validator_rejects_float_signed_zero_rounding :
+  validate_expr nil (CEConstFloat64 f64_neg_zero_bits t_f64)
+                    (KEConstFloat64 f64_pos_zero_bits t_f64) =
+    VErr (FloatLiteralMismatch 2) /\
+  validate_expr nil (CEConstFloat32 f32_exact_bits t_f32)
+                    (KEConstFloat32 f32_double_rounded_bits t_f32) =
+    VErr (FloatLiteralMismatch 1).
+Proof.
+  split; reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 8: Unmodeled inline asm, GNU extension, and unverified goto jump  *)
+(* ========================================================================= *)
+
+Theorem refute_naive_inline_asm_gnu_ext_goto :
+  ~ (forall cs ks,
+       naive_validate_stmt cs ks = true ->
+       match cs with CSAsm _ | CSGnuExt _ | CSGoto _ => False | _ => True end).
+Proof.
+  intro H. specialize (H (CSAsm 1) KSSkip eq_refl). exact H.
+Qed.
+
+Theorem validator_rejects_inline_asm_gnu_ext_goto :
+  validate_stmt nil (CSAsm 1) KSSkip = VErr (UnsupportedAsmOrGnuExt 1) /\
+  validate_stmt nil (CSGnuExt 2) KSSkip = VErr (UnsupportedAsmOrGnuExt 2) /\
+  validate_stmt nil (CSGoto 99) (KSGoto 99) = VErr (ControlFlowMismatch 99).
+Proof.
+  repeat split; reflexivity.
+Qed.

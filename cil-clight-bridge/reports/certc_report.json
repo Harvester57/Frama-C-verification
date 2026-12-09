@@ -1,0 +1,659 @@
+{
+  "schema_version": "1.0",
+  "status": "passed",
+  "showcase_total": 5,
+  "showcase_passed": 5,
+  "oracle_4way_parity_all_ok": true,
+  "certified_eva_summary": {
+    "total_functions_validated": 30,
+    "certified_eva_functions": 5,
+    "tcb_reduced_function_names": [
+      "01_chacha20_crypto::chacha_round_budget",
+      "02_tlv_packet_parser::tlv_next_offset",
+      "03_flight_pid_controller::pwm_microseconds",
+      "04_ring_buffer_pool::ring_free_slots",
+      "05_c99_mem_primitives::mem_span_end"
+    ]
+  },
+  "adversarial_total": 13,
+  "adversarial_passed": 13,
+  "adversarial_ub_gate_total": 6,
+  "adversarial_ub_gate_passed": 6,
+  "adversarial_bridge_gate_total": 7,
+  "adversarial_bridge_gate_passed": 7,
+  "showcase_modules": [
+    {
+      "id": "01_chacha20_crypto",
+      "source": "01_chacha20_crypto/chacha20.c",
+      "description": "RFC 8439 ChaCha20 block and quarter-round cryptographic core",
+      "wp_enabled": false,
+      "passed": true,
+      "certified": true,
+      "pipeline_seconds": 2.701,
+      "alarms_valid": 0,
+      "alarms_total": 0,
+      "acsl_valid": 2,
+      "acsl_total": 2,
+      "bridge_status": "ok",
+      "functions_validated": 6,
+      "certified_eva_functions": 1,
+      "certified_eva_results": [
+        {
+          "function": "chacha_round_budget",
+          "status": "certified",
+          "cfg_nodes": 3,
+          "eva_vars_exported": 3
+        },
+        {
+          "function": "rotl32",
+          "status": "outside_fragment",
+          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "eva_vars_exported": 5
+        },
+        {
+          "function": "quarter_round",
+          "status": "outside_fragment",
+          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "eva_vars_exported": 4
+        },
+        {
+          "function": "chacha20_block",
+          "status": "outside_fragment",
+          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "eva_vars_exported": 2
+        },
+        {
+          "function": "emit_hex32",
+          "status": "outside_fragment",
+          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "eva_vars_exported": 4
+        },
+        {
+          "function": "main",
+          "status": "outside_fragment",
+          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "eva_vars_exported": 5
+        }
+      ],
+      "ccomp_exit_code": 0,
+      "ccomp_digest": "2cc21f6c",
+      "ccomp_median_ms": 3.184,
+      "gcc_o2_median_ms": 1.718,
+      "clang_o2_median_ms": 0.907,
+      "ccomp_vs_gcc_o2_ratio": 1.853,
+      "ccomp_vs_clang_o2_ratio": 3.51,
+      "oracle_4way_parity_ok": true,
+      "oracles": {
+        "gcc_O0": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "2cc21f6c",
+          "parity_ok": true,
+          "median_ms": 8.45
+        },
+        "gcc_O2": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "2cc21f6c",
+          "parity_ok": true,
+          "median_ms": 1.718
+        },
+        "gcc_asan_ubsan": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "2cc21f6c",
+          "parity_ok": true,
+          "median_ms": 10.827
+        },
+        "clang_O2": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "2cc21f6c",
+          "parity_ok": true,
+          "median_ms": 0.907
+        }
+      },
+      "cert_json": "certs/01_chacha20_crypto.cert.json",
+      "cert_html": "certs/01_chacha20_crypto.cert.html",
+      "binary_sha256": "ec3bde708f9f934af49ff2979793633b795c323a4af62661de39b95480b82125"
+    },
+    {
+      "id": "02_tlv_packet_parser",
+      "source": "02_tlv_packet_parser/tlv_parser.c",
+      "description": "Binary TLV network packet parser with bounds and endian decoding",
+      "wp_enabled": false,
+      "passed": true,
+      "certified": true,
+      "pipeline_seconds": 0.588,
+      "alarms_valid": 0,
+      "alarms_total": 0,
+      "acsl_valid": 2,
+      "acsl_total": 2,
+      "bridge_status": "ok",
+      "functions_validated": 6,
+      "certified_eva_functions": 1,
+      "certified_eva_results": [
+        {
+          "function": "tlv_next_offset",
+          "status": "certified",
+          "cfg_nodes": 3,
+          "eva_vars_exported": 4
+        },
+        {
+          "function": "decode_be16",
+          "status": "outside_fragment",
+          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "eva_vars_exported": 3
+        },
+        {
+          "function": "decode_le32",
+          "status": "outside_fragment",
+          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "eva_vars_exported": 5
+        },
+        {
+          "function": "parse_tlv_stream",
+          "status": "outside_fragment",
+          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "eva_vars_exported": 13
+        },
+        {
+          "function": "emit_hex32",
+          "status": "outside_fragment",
+          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "eva_vars_exported": 4
+        },
+        {
+          "function": "main",
+          "status": "outside_fragment",
+          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "eva_vars_exported": 3
+        }
+      ],
+      "ccomp_exit_code": 0,
+      "ccomp_digest": "8c0bac32",
+      "ccomp_median_ms": 1.32,
+      "gcc_o2_median_ms": 0.808,
+      "clang_o2_median_ms": 0.554,
+      "ccomp_vs_gcc_o2_ratio": 1.634,
+      "ccomp_vs_clang_o2_ratio": 2.383,
+      "oracle_4way_parity_ok": true,
+      "oracles": {
+        "gcc_O0": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "8c0bac32",
+          "parity_ok": true,
+          "median_ms": 2.157
+        },
+        "gcc_O2": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "8c0bac32",
+          "parity_ok": true,
+          "median_ms": 0.808
+        },
+        "gcc_asan_ubsan": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "8c0bac32",
+          "parity_ok": true,
+          "median_ms": 6.966
+        },
+        "clang_O2": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "8c0bac32",
+          "parity_ok": true,
+          "median_ms": 0.554
+        }
+      },
+      "cert_json": "certs/02_tlv_packet_parser.cert.json",
+      "cert_html": "certs/02_tlv_packet_parser.cert.html",
+      "binary_sha256": "898ceaad72b698d79b7722fcba07cff24a17475ae3f43ea68283abbf60515d4f"
+    },
+    {
+      "id": "03_flight_pid_controller",
+      "source": "03_flight_pid_controller/flight_pid.c",
+      "description": "IEEE-754 flight/PID control loop with typedef float-to-int casts",
+      "wp_enabled": false,
+      "passed": true,
+      "certified": true,
+      "pipeline_seconds": 0.754,
+      "alarms_valid": 0,
+      "alarms_total": 0,
+      "acsl_valid": 2,
+      "acsl_total": 2,
+      "bridge_status": "ok",
+      "functions_validated": 5,
+      "certified_eva_functions": 1,
+      "certified_eva_results": [
+        {
+          "function": "pwm_microseconds",
+          "status": "certified",
+          "cfg_nodes": 4,
+          "eva_vars_exported": 4
+        },
+        {
+          "function": "clamp_real",
+          "status": "outside_fragment",
+          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "eva_vars_exported": 0
+        },
+        {
+          "function": "pid_step",
+          "status": "outside_fragment",
+          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "eva_vars_exported": 1
+        },
+        {
+          "function": "emit_hex32",
+          "status": "outside_fragment",
+          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "eva_vars_exported": 4
+        },
+        {
+          "function": "main",
+          "status": "outside_fragment",
+          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "eva_vars_exported": 5
+        }
+      ],
+      "ccomp_exit_code": 0,
+      "ccomp_digest": "113c2d40",
+      "ccomp_median_ms": 1.256,
+      "gcc_o2_median_ms": 1.123,
+      "clang_o2_median_ms": 1.016,
+      "ccomp_vs_gcc_o2_ratio": 1.118,
+      "ccomp_vs_clang_o2_ratio": 1.236,
+      "oracle_4way_parity_ok": true,
+      "oracles": {
+        "gcc_O0": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "113c2d40",
+          "parity_ok": true,
+          "median_ms": 2.743
+        },
+        "gcc_O2": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "113c2d40",
+          "parity_ok": true,
+          "median_ms": 1.123
+        },
+        "gcc_asan_ubsan": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "113c2d40",
+          "parity_ok": true,
+          "median_ms": 11.704
+        },
+        "clang_O2": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "113c2d40",
+          "parity_ok": true,
+          "median_ms": 1.016
+        }
+      },
+      "cert_json": "certs/03_flight_pid_controller.cert.json",
+      "cert_html": "certs/03_flight_pid_controller.cert.html",
+      "binary_sha256": "7c77b959246219e7e822f08533be560882dc69a7b60ae35609052cc048aca908"
+    },
+    {
+      "id": "04_ring_buffer_pool",
+      "source": "04_ring_buffer_pool/ring_buffer.c",
+      "description": "Bounded ring buffer / fixed-pool allocator with Eva + WP contracts",
+      "wp_enabled": true,
+      "passed": true,
+      "certified": true,
+      "pipeline_seconds": 1.054,
+      "alarms_valid": 0,
+      "alarms_total": 0,
+      "acsl_valid": 62,
+      "acsl_total": 62,
+      "bridge_status": "ok",
+      "functions_validated": 6,
+      "certified_eva_functions": 1,
+      "certified_eva_results": [
+        {
+          "function": "ring_free_slots",
+          "status": "certified",
+          "cfg_nodes": 3,
+          "eva_vars_exported": 3
+        },
+        {
+          "function": "ring_init",
+          "status": "outside_fragment",
+          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "eva_vars_exported": 0
+        },
+        {
+          "function": "ring_push",
+          "status": "outside_fragment",
+          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "eva_vars_exported": 4
+        },
+        {
+          "function": "ring_pop",
+          "status": "outside_fragment",
+          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "eva_vars_exported": 3
+        },
+        {
+          "function": "emit_hex32",
+          "status": "outside_fragment",
+          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "eva_vars_exported": 4
+        },
+        {
+          "function": "main",
+          "status": "outside_fragment",
+          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "eva_vars_exported": 8
+        }
+      ],
+      "ccomp_exit_code": 0,
+      "ccomp_digest": "c34c2ae0",
+      "ccomp_median_ms": 0.684,
+      "gcc_o2_median_ms": 0.563,
+      "clang_o2_median_ms": 0.661,
+      "ccomp_vs_gcc_o2_ratio": 1.215,
+      "ccomp_vs_clang_o2_ratio": 1.035,
+      "oracle_4way_parity_ok": true,
+      "oracles": {
+        "gcc_O0": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "c34c2ae0",
+          "parity_ok": true,
+          "median_ms": 0.919
+        },
+        "gcc_O2": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "c34c2ae0",
+          "parity_ok": true,
+          "median_ms": 0.563
+        },
+        "gcc_asan_ubsan": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "c34c2ae0",
+          "parity_ok": true,
+          "median_ms": 6.157
+        },
+        "clang_O2": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "c34c2ae0",
+          "parity_ok": true,
+          "median_ms": 0.661
+        }
+      },
+      "cert_json": "certs/04_ring_buffer_pool.cert.json",
+      "cert_html": "certs/04_ring_buffer_pool.cert.html",
+      "binary_sha256": "77cdea37b7f2a8e3040b769402f0244036277436a02fc8b50f2ba8173552b396"
+    },
+    {
+      "id": "05_c99_mem_primitives",
+      "source": "05_c99_mem_primitives/mem_primitives.c",
+      "description": "Verified C99 memset/memmove/memcmp/strnlen routines with Eva + WP",
+      "wp_enabled": true,
+      "passed": true,
+      "certified": true,
+      "pipeline_seconds": 3.237,
+      "alarms_valid": 0,
+      "alarms_total": 0,
+      "acsl_valid": 83,
+      "acsl_total": 83,
+      "bridge_status": "ok",
+      "functions_validated": 7,
+      "certified_eva_functions": 1,
+      "certified_eva_results": [
+        {
+          "function": "mem_span_end",
+          "status": "certified",
+          "cfg_nodes": 2,
+          "eva_vars_exported": 3
+        },
+        {
+          "function": "fc_memset",
+          "status": "outside_fragment",
+          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "eva_vars_exported": 3
+        },
+        {
+          "function": "fc_memmove_region",
+          "status": "outside_fragment",
+          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "eva_vars_exported": 5
+        },
+        {
+          "function": "fc_memcmp",
+          "status": "outside_fragment",
+          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "eva_vars_exported": 5
+        },
+        {
+          "function": "fc_strnlen",
+          "status": "outside_fragment",
+          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "eva_vars_exported": 3
+        },
+        {
+          "function": "emit_hex32",
+          "status": "outside_fragment",
+          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "eva_vars_exported": 4
+        },
+        {
+          "function": "main",
+          "status": "outside_fragment",
+          "reason": "function uses pointers, floats, loops, or calls outside the scalar-CFG CertifiedEvaChecker fragment",
+          "eva_vars_exported": 8
+        }
+      ],
+      "ccomp_exit_code": 0,
+      "ccomp_digest": "a99b1880",
+      "ccomp_median_ms": 1.894,
+      "gcc_o2_median_ms": 0.825,
+      "clang_o2_median_ms": 0.657,
+      "ccomp_vs_gcc_o2_ratio": 2.296,
+      "ccomp_vs_clang_o2_ratio": 2.883,
+      "oracle_4way_parity_ok": true,
+      "oracles": {
+        "gcc_O0": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "a99b1880",
+          "parity_ok": true,
+          "median_ms": 3.389
+        },
+        "gcc_O2": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "a99b1880",
+          "parity_ok": true,
+          "median_ms": 0.825
+        },
+        "gcc_asan_ubsan": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "a99b1880",
+          "parity_ok": true,
+          "median_ms": 10.833
+        },
+        "clang_O2": {
+          "compiled": true,
+          "exit_code": 0,
+          "digest": "a99b1880",
+          "parity_ok": true,
+          "median_ms": 0.657
+        }
+      },
+      "cert_json": "certs/05_c99_mem_primitives.cert.json",
+      "cert_html": "certs/05_c99_mem_primitives.cert.html",
+      "binary_sha256": "1c7a5b4000d0781a546d50041e79f32ef7191a2ccfb9a5cb680ab8a7ee9d0940"
+    }
+  ],
+  "adversarial_cases": [
+    {
+      "id": "ub_01_signed_overflow",
+      "source": "adversarial/ub_01_signed_overflow.c",
+      "category": "ub_gate",
+      "expected_gate": "ub_and_spec_gate",
+      "actual_gate": "ub_and_spec_gate",
+      "expected_diagnostic": null,
+      "actual_diagnostic": null,
+      "no_binary_produced": true,
+      "exit_code": 11,
+      "passed": true
+    },
+    {
+      "id": "ub_02_shift_oob",
+      "source": "adversarial/ub_02_shift_oob.c",
+      "category": "ub_gate",
+      "expected_gate": "ub_and_spec_gate",
+      "actual_gate": "ub_and_spec_gate",
+      "expected_diagnostic": null,
+      "actual_diagnostic": null,
+      "no_binary_produced": true,
+      "exit_code": 11,
+      "passed": true
+    },
+    {
+      "id": "ub_03_array_oob",
+      "source": "adversarial/ub_03_array_oob.c",
+      "category": "ub_gate",
+      "expected_gate": "ub_and_spec_gate",
+      "actual_gate": "ub_and_spec_gate",
+      "expected_diagnostic": null,
+      "actual_diagnostic": null,
+      "no_binary_produced": true,
+      "exit_code": 11,
+      "passed": true
+    },
+    {
+      "id": "ub_04_uninit_read",
+      "source": "adversarial/ub_04_uninit_read.c",
+      "category": "ub_gate",
+      "expected_gate": "ub_and_spec_gate",
+      "actual_gate": "ub_and_spec_gate",
+      "expected_diagnostic": null,
+      "actual_diagnostic": null,
+      "no_binary_produced": true,
+      "exit_code": 11,
+      "passed": true
+    },
+    {
+      "id": "ub_05_typedef_float_to_int_192",
+      "source": "adversarial/ub_05_typedef_float_to_int_192.c",
+      "category": "ub_gate",
+      "expected_gate": "ub_and_spec_gate",
+      "actual_gate": "ub_and_spec_gate",
+      "expected_diagnostic": null,
+      "actual_diagnostic": null,
+      "no_binary_produced": true,
+      "exit_code": 11,
+      "passed": true
+    },
+    {
+      "id": "ub_06_invalid_acsl_contract",
+      "source": "adversarial/ub_06_invalid_acsl_contract.c",
+      "category": "ub_gate",
+      "expected_gate": "ub_and_spec_gate",
+      "actual_gate": "ub_and_spec_gate",
+      "expected_diagnostic": null,
+      "actual_diagnostic": null,
+      "no_binary_produced": true,
+      "exit_code": 11,
+      "passed": true
+    },
+    {
+      "id": "bridge_01_machdep_char_signedness",
+      "source": "adversarial/bridge_01_machdep_char_signedness.c",
+      "category": "bridge_gate",
+      "expected_gate": "bridge_gate",
+      "actual_gate": "bridge_gate",
+      "expected_diagnostic": "MachdepMismatch",
+      "actual_diagnostic": "MachdepMismatch",
+      "no_binary_produced": true,
+      "exit_code": 21,
+      "passed": true
+    },
+    {
+      "id": "bridge_02_packed_bitfield",
+      "source": "adversarial/bridge_02_packed_bitfield.c",
+      "category": "bridge_gate",
+      "expected_gate": "bridge_gate",
+      "actual_gate": "bridge_gate",
+      "expected_diagnostic": "BitfieldUnsupported",
+      "actual_diagnostic": "BitfieldUnsupported",
+      "no_binary_produced": true,
+      "exit_code": 21,
+      "passed": true
+    },
+    {
+      "id": "bridge_03_dropped_volatile",
+      "source": "adversarial/bridge_03_dropped_volatile.c",
+      "category": "bridge_gate",
+      "expected_gate": "bridge_gate",
+      "actual_gate": "bridge_gate",
+      "expected_diagnostic": "VolatileMismatch",
+      "actual_diagnostic": "VolatileMismatch",
+      "no_binary_produced": true,
+      "exit_code": 21,
+      "passed": true
+    },
+    {
+      "id": "bridge_04_eval_order_side_effect",
+      "source": "adversarial/bridge_04_eval_order_side_effect.c",
+      "category": "bridge_gate",
+      "expected_gate": "bridge_gate",
+      "actual_gate": "bridge_gate",
+      "expected_diagnostic": "EvalOrderSideEffectHazard",
+      "actual_diagnostic": "EvalOrderSideEffectHazard",
+      "no_binary_produced": true,
+      "exit_code": 21,
+      "passed": true
+    },
+    {
+      "id": "bridge_05_inline_asm",
+      "source": "adversarial/bridge_05_inline_asm.c",
+      "category": "bridge_gate",
+      "expected_gate": "bridge_gate",
+      "actual_gate": "bridge_gate",
+      "expected_diagnostic": "UnsupportedAsmOrGnuExt",
+      "actual_diagnostic": "UnsupportedAsmOrGnuExt",
+      "no_binary_produced": true,
+      "exit_code": 20,
+      "passed": true
+    },
+    {
+      "id": "bridge_06_float_literal_mismatch",
+      "source": "adversarial/bridge_06_float_literal_mismatch.c",
+      "category": "bridge_gate",
+      "expected_gate": "bridge_gate",
+      "actual_gate": "bridge_gate",
+      "expected_diagnostic": "FloatLiteralMismatch",
+      "actual_diagnostic": "FloatLiteralMismatch",
+      "no_binary_produced": true,
+      "exit_code": 21,
+      "passed": true
+    },
+    {
+      "id": "bridge_07_signed_unsigned_mismatch",
+      "source": "adversarial/bridge_07_signed_unsigned_mismatch.c",
+      "category": "bridge_gate",
+      "expected_gate": "bridge_gate",
+      "actual_gate": "bridge_gate",
+      "expected_diagnostic": "TypeOrSignednessMismatch",
+      "actual_diagnostic": "TypeOrSignednessMismatch",
+      "no_binary_produced": true,
+      "exit_code": 21,
+      "passed": true
+    }
+  ]
+}
