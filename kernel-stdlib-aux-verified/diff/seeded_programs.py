@@ -51,8 +51,8 @@ def make_variadic_case(rng: random.Random, slot: int) -> dict[str, Any]:
         src = (
             "#include <stdio.h>\n"
             "int f(void) {\n"
-            f"  char buf[8] = \"{sentinel * 7}\";\n"
-            f"  sscanf(\"{word}\", \"%[a-z]\", buf);\n"
+            f'  char buf[8] = "{sentinel * 7}";\n'
+            f'  sscanf("{word}", "%[a-z]", buf);\n'
             f"  /*@ assert A: {acsl}; */\n"
             f"  return buf[1] == '{sentinel}';\n"
             "}\n"
@@ -690,7 +690,7 @@ def make_libc_math_case(rng: random.Random, slot: int) -> dict[str, Any]:
     if slot < 8:
         # Clean positive frexp(2^k, &e) in [0.5, 1.0)
         k = rng.randint(1, 6)
-        p = 2.0 ** k
+        p = 2.0**k
         want_true = (slot % 2) == 1
         acsl = "r >= 0.5 && r < 1.0" if want_true else "r >= 1.0"
         c_cond = "(r >= 0.5 && r < 1.0)" if want_true else "(r >= 1.0)"
@@ -883,9 +883,7 @@ def make_libc_posix_case(rng: random.Random, slot: int) -> dict[str, Any]:
     payload = "b" * pay_len
     want_true = (slot % 2) == 0
     acsl = f"n == -1 || (0 <= n && n <= {buf_sz})" if want_true else f"n > {buf_sz}"
-    c_cond = (
-        f"(n == -1 || (0 <= n && n <= {buf_sz}))" if want_true else f"(n > {buf_sz})"
-    )
+    c_cond = f"(n == -1 || (0 <= n && n <= {buf_sz}))" if want_true else f"(n > {buf_sz})"
     src = (
         "#define _POSIX_C_SOURCE 200809L\n"
         "#include <sys/socket.h>\n"
@@ -945,9 +943,7 @@ def generate_corpus(out_dir: Path, count: int, seed: int) -> list[dict[str, Any]
         item = builders[fam_idx](rng, slot)
         name = f"prog_{idx:02d}"
         file_name = f"{name}.c"
-        (out_dir / file_name).write_text(
-            item["c_src"], encoding="utf-8", newline="\n"
-        )
+        (out_dir / file_name).write_text(item["c_src"], encoding="utf-8", newline="\n")
         corpus_lines.append(f"{name} {item['corpus_rhs']}")
         meta.append(
             {
@@ -964,9 +960,7 @@ def generate_corpus(out_dir: Path, count: int, seed: int) -> list[dict[str, Any]
             }
         )
 
-    (out_dir / "partc_corpus.txt").write_text(
-        "\n".join(corpus_lines) + "\n", encoding="utf-8", newline="\n"
-    )
+    (out_dir / "partc_corpus.txt").write_text("\n".join(corpus_lines) + "\n", encoding="utf-8", newline="\n")
     (out_dir / "partc_corpus.json").write_text(
         json.dumps(
             {"seed": seed, "count": count, "families": list(FAMILIES), "programs": meta},
@@ -980,9 +974,7 @@ def generate_corpus(out_dir: Path, count: int, seed: int) -> list[dict[str, Any]
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(
-        description="Generate seeded Part C C99+ACSL programs for Stage 47."
-    )
+    ap = argparse.ArgumentParser(description="Generate seeded Part C C99+ACSL programs for Stage 47.")
     ap.add_argument(
         "outdir",
         nargs="?",

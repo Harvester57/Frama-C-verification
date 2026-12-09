@@ -1,0 +1,1684 @@
+{
+  "tool": "frama-c kernel variadic translator, shared analyses, C/ACSL printers, and share/libc contracts (Stage 47 KernelStdlibAux_core)",
+  "framac_version": "35.0~~dev (Bromine)",
+  "framac_source_commit": "438c6df4c2, VERSION 35~dev",
+  "image": "framac-dropin-src:local",
+  "network": "none",
+  "seed": 42,
+  "extracted_sha256": {
+    "kernel_stdlib_aux_core_rocq.ml": "b89386d6aa81cc7a548bda49244fd27b351271b3e18ede6328d986027a35f032",
+    "kernel_stdlib_aux_core_rocq.mli": "cc3fd90bef8d17009c27170bcbe5cd2b329c8d118b6798702d7dd33fb262521d"
+  },
+  "status": "passed",
+  "parts_passed": 5,
+  "parts": {
+    "A": {
+      "passed": true,
+      "description": "C99/POSIX oracle (c99_ksa_oracle.c) gcc/clang x -O0/-O2 byte-identical, gcc ASan+UBSan clean",
+      "oracle_lines": 49,
+      "oracle_kinds": {
+        "analysis": 7,
+        "libc_core": 9,
+        "libc_math": 10,
+        "libc_posix": 8,
+        "printing": 5,
+        "variadic": 10
+      }
+    },
+    "B": {
+      "passed": true,
+      "description": "all 38 live Frama-C reproducers and controls (diff/live/manifest.json), C99/POSIX exec witnesses",
+      "defects": 38,
+      "reproduced_live": 38,
+      "controls_ok": 38,
+      "exec_ok": 38
+    },
+    "C": {
+      "passed": true,
+      "description": "60 seeded C99/POSIX + ACSL programs: gcc ASan+UBSan ground truth vs extracted model vs live frama-c",
+      "programs": 60,
+      "true_assertions": 21,
+      "false_assertions": 39,
+      "model_matches_c": 60,
+      "sanitizers_clean": 60,
+      "live_ran": 60,
+      "live_proved": 44,
+      "live_agrees_with_c": 33,
+      "soundness_disagreements": 25,
+      "explained_disagreements": {
+        "KSA_VAR_01": 3,
+        "KSA_VAR_02": 2,
+        "KSA_ANA_01": 3,
+        "KSA_PRINT_01": 2,
+        "KSA_LIBC_CORE_07": 5,
+        "KSA_MATH_01": 3,
+        "KSA_MATH_05": 2,
+        "KSA_POSIX_01": 2,
+        "KSA_POSIX_02": 3
+      },
+      "unexplained_soundness_disagreements": 0,
+      "live_incomplete": 2,
+      "live_verdict_equals_upstream_model": 60,
+      "disagreements": [
+        {
+          "name": "prog_00",
+          "family": "variadic",
+          "pattern": "var_scanset_underassign",
+          "assertion": "buf[1] == 'A'",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "KSA_VAR_01"
+          ]
+        },
+        {
+          "name": "prog_01",
+          "family": "analysis",
+          "pattern": "ana_vla_switch_default",
+          "assertion": "res == 2",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "KSA_ANA_01"
+          ]
+        },
+        {
+          "name": "prog_03",
+          "family": "libc-core",
+          "pattern": "core_strcasecmp_sign",
+          "assertion": "cmp > 0",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "KSA_LIBC_CORE_07"
+          ]
+        },
+        {
+          "name": "prog_04",
+          "family": "libc-math",
+          "pattern": "math_frexp_neg",
+          "assertion": "r >= 0.5",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "KSA_MATH_01"
+          ]
+        },
+        {
+          "name": "prog_05",
+          "family": "libc-posix",
+          "pattern": "posix_recv_msg_trunc",
+          "assertion": "n == -1 || n <= 4",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "KSA_POSIX_02"
+          ]
+        },
+        {
+          "name": "prog_06",
+          "family": "variadic",
+          "pattern": "var_scanset_underassign",
+          "assertion": "buf[1] == 'B'",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "KSA_VAR_01"
+          ]
+        },
+        {
+          "name": "prog_07",
+          "family": "analysis",
+          "pattern": "ana_vla_switch_default",
+          "assertion": "res == 3",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "KSA_ANA_01"
+          ]
+        },
+        {
+          "name": "prog_08",
+          "family": "printing",
+          "pattern": "print_dangling_else_loop",
+          "assertion": "res == 0",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "KSA_PRINT_01"
+          ]
+        },
+        {
+          "name": "prog_09",
+          "family": "libc-core",
+          "pattern": "core_strcasecmp_sign",
+          "assertion": "cmp > 0",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "KSA_LIBC_CORE_07"
+          ]
+        },
+        {
+          "name": "prog_10",
+          "family": "libc-math",
+          "pattern": "math_frexp_neg",
+          "assertion": "r >= 0.5",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "KSA_MATH_01"
+          ]
+        },
+        {
+          "name": "prog_11",
+          "family": "libc-posix",
+          "pattern": "posix_recv_msg_trunc",
+          "assertion": "n == -1 || n <= 4",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "KSA_POSIX_02"
+          ]
+        },
+        {
+          "name": "prog_12",
+          "family": "variadic",
+          "pattern": "var_scanset_underassign",
+          "assertion": "buf[1] == 'C'",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "KSA_VAR_01"
+          ]
+        },
+        {
+          "name": "prog_13",
+          "family": "analysis",
+          "pattern": "ana_vla_switch_default",
+          "assertion": "res == 7",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "KSA_ANA_01"
+          ]
+        },
+        {
+          "name": "prog_15",
+          "family": "libc-core",
+          "pattern": "core_strcasecmp_sign",
+          "assertion": "cmp > 0",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "KSA_LIBC_CORE_07"
+          ]
+        },
+        {
+          "name": "prog_16",
+          "family": "libc-math",
+          "pattern": "math_frexp_neg",
+          "assertion": "r >= 0.5",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "KSA_MATH_01"
+          ]
+        },
+        {
+          "name": "prog_17",
+          "family": "libc-posix",
+          "pattern": "posix_recv_msg_trunc",
+          "assertion": "n == -1 || n <= 4",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "KSA_POSIX_02"
+          ]
+        },
+        {
+          "name": "prog_18",
+          "family": "variadic",
+          "pattern": "var_mutable_global_fmt",
+          "assertion": "x == 4",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "KSA_VAR_02"
+          ]
+        },
+        {
+          "name": "prog_20",
+          "family": "printing",
+          "pattern": "print_dangling_else_loop",
+          "assertion": "res == 0",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "KSA_PRINT_01"
+          ]
+        },
+        {
+          "name": "prog_21",
+          "family": "libc-core",
+          "pattern": "core_isblank_ws",
+          "assertion": "b != 0",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "KSA_LIBC_CORE_07"
+          ]
+        },
+        {
+          "name": "prog_22",
+          "family": "libc-math",
+          "pattern": "math_finite_dbl_max",
+          "assertion": "ok == 0",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "KSA_MATH_05"
+          ]
+        },
+        {
+          "name": "prog_23",
+          "family": "libc-posix",
+          "pattern": "posix_clock_gettime_err",
+          "assertion": "r == EINVAL",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "KSA_POSIX_01"
+          ]
+        },
+        {
+          "name": "prog_24",
+          "family": "variadic",
+          "pattern": "var_mutable_global_fmt",
+          "assertion": "x == 9",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "KSA_VAR_02"
+          ]
+        },
+        {
+          "name": "prog_27",
+          "family": "libc-core",
+          "pattern": "core_isblank_ws",
+          "assertion": "b != 0",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "KSA_LIBC_CORE_07"
+          ]
+        },
+        {
+          "name": "prog_28",
+          "family": "libc-math",
+          "pattern": "math_finite_dbl_max",
+          "assertion": "ok == 0",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "KSA_MATH_05"
+          ]
+        },
+        {
+          "name": "prog_29",
+          "family": "libc-posix",
+          "pattern": "posix_clock_gettime_err",
+          "assertion": "r == EINVAL",
+          "c_truth": false,
+          "model_verdict": false,
+          "explained_by": [
+            "KSA_POSIX_01"
+          ]
+        }
+      ]
+    },
+    "D": {
+      "description": "in-process probe of live Frama-C kernel modules (Variadic/Format_parser/Format_typer, Undefined_sequence, Bit_utils, Exn_flow, Dominators, Filecheck, Logic_deps, Printer, and parsed share/libc funspecs) vs Kernel_stdlib_aux_core_rocq _upstream and verified models",
+      "passed": true,
+      "total_cases": 54,
+      "live_equals_upstream_total": 54,
+      "defect_cases_total": 25,
+      "families": {
+        "var_scanf_dir": {
+          "cases": 5,
+          "live_equals_upstream_model": 5,
+          "defect_cases": 2,
+          "verified_differs_exactly_on_defects": true,
+          "defect_examples": [
+            "VAR_SCANF_DIR bug_4c 4c",
+            "VAR_SCANF_DIR bug_brackets brackets"
+          ]
+        },
+        "var_lm_type": {
+          "cases": 8,
+          "live_equals_upstream_model": 8,
+          "defect_cases": 3,
+          "verified_differs_exactly_on_defects": true,
+          "defect_examples": [
+            "VAR_LM_TYPE bug_zd z d",
+            "VAR_LM_TYPE bug_zi z i",
+            "VAR_LM_TYPE bug_tu t u"
+          ]
+        },
+        "var_static_str": {
+          "cases": 2,
+          "live_equals_upstream_model": 2,
+          "defect_cases": 1,
+          "verified_differs_exactly_on_defects": true,
+          "defect_examples": [
+            "VAR_STATIC_STR bug_mut 0"
+          ]
+        },
+        "ana_undef_seq": {
+          "cases": 3,
+          "live_equals_upstream_model": 3,
+          "defect_cases": 1,
+          "verified_differs_exactly_on_defects": true,
+          "defect_examples": [
+            "ANA_UNDEF_SEQ bug_faddrof field_addrof"
+          ]
+        },
+        "ana_bitutils": {
+          "cases": 3,
+          "live_equals_upstream_model": 3,
+          "defect_cases": 1,
+          "verified_differs_exactly_on_defects": true,
+          "defect_examples": [
+            "ANA_BITUTILS bug_bfvol bitfield_vol"
+          ]
+        },
+        "ana_exn_disp": {
+          "cases": 2,
+          "live_equals_upstream_model": 2,
+          "defect_cases": 1,
+          "verified_differs_exactly_on_defects": true,
+          "defect_examples": [
+            "ANA_EXN_DISP bug_rethrow nested_rethrow"
+          ]
+        },
+        "ana_logic_deps": {
+          "cases": 2,
+          "live_equals_upstream_model": 2,
+          "defect_cases": 1,
+          "verified_differs_exactly_on_defects": true,
+          "defect_examples": [
+            "ANA_LOGIC_DEPS bug_tapp tapp_global"
+          ]
+        },
+        "print_dangling": {
+          "cases": 2,
+          "live_equals_upstream_model": 2,
+          "defect_cases": 1,
+          "verified_differs_exactly_on_defects": true,
+          "defect_examples": [
+            "PRINT_DANGLING bug_loop loop_if"
+          ]
+        },
+        "print_tcast": {
+          "cases": 2,
+          "live_equals_upstream_model": 2,
+          "defect_cases": 1,
+          "verified_differs_exactly_on_defects": true,
+          "defect_examples": [
+            "PRINT_TCAST bug_real real_div"
+          ]
+        },
+        "print_asm_esc": {
+          "cases": 2,
+          "live_equals_upstream_model": 2,
+          "defect_cases": 1,
+          "verified_differs_exactly_on_defects": true,
+          "defect_examples": [
+            "PRINT_ASM_ESC bug_ctrl ctrl_bytes"
+          ]
+        },
+        "print_acsl_lbl": {
+          "cases": 2,
+          "live_equals_upstream_model": 2,
+          "defect_cases": 1,
+          "verified_differs_exactly_on_defects": true,
+          "defect_examples": [
+            "PRINT_ACSL_LBL bug_digits 123"
+          ]
+        },
+        "libc_memset": {
+          "cases": 2,
+          "live_equals_upstream_model": 2,
+          "defect_cases": 1,
+          "verified_differs_exactly_on_defects": true,
+          "defect_examples": [
+            "LIBC_MEMSET bug_ff 255"
+          ]
+        },
+        "libc_strtod": {
+          "cases": 2,
+          "live_equals_upstream_model": 2,
+          "defect_cases": 1,
+          "verified_differs_exactly_on_defects": true,
+          "defect_examples": [
+            "LIBC_STRTOD bug_errno errno"
+          ]
+        },
+        "libc_imaxdiv_perror": {
+          "cases": 4,
+          "live_equals_upstream_model": 4,
+          "defect_cases": 2,
+          "verified_differs_exactly_on_defects": true,
+          "defect_examples": [
+            "LIBC_IMAXDIV_PERROR bug_imax imax_zero_neg1",
+            "LIBC_IMAXDIV_PERROR bug_perror perror_null"
+          ]
+        },
+        "math_frexp": {
+          "cases": 2,
+          "live_equals_upstream_model": 2,
+          "defect_cases": 1,
+          "verified_differs_exactly_on_defects": true,
+          "defect_examples": [
+            "MATH_FREXP bug_neg neg"
+          ]
+        },
+        "math_fmod_atan2": {
+          "cases": 3,
+          "live_equals_upstream_model": 3,
+          "defect_cases": 2,
+          "verified_differs_exactly_on_defects": true,
+          "defect_examples": [
+            "MATH_FMOD_ATAN2 bug_fmod fmod_nan_zero",
+            "MATH_FMOD_ATAN2 bug_atan2 atan2_errno"
+          ]
+        },
+        "posix_strftime_dup": {
+          "cases": 4,
+          "live_equals_upstream_model": 4,
+          "defect_cases": 2,
+          "verified_differs_exactly_on_defects": true,
+          "defect_examples": [
+            "POSIX_STRFTIME_DUP bug_sf strftime_zero",
+            "POSIX_STRFTIME_DUP bug_dup dup_lower"
+          ]
+        },
+        "posix_recv_msgrcv": {
+          "cases": 4,
+          "live_equals_upstream_model": 4,
+          "defect_cases": 2,
+          "verified_differs_exactly_on_defects": true,
+          "defect_examples": [
+            "POSIX_RECV_MSGRCV bug_recv recv_trunc",
+            "POSIX_RECV_MSGRCV bug_msg msgrcv_mtext"
+          ]
+        }
+      },
+      "defects_reproduced_in_process": {
+        "KSA_VAR_01": 2,
+        "KSA_VAR_06": 3,
+        "KSA_VAR_02": 1,
+        "KSA_ANA_02": 1,
+        "KSA_ANA_03": 1,
+        "KSA_ANA_05": 1,
+        "KSA_ANA_06": 1,
+        "KSA_PRINT_01": 1,
+        "KSA_PRINT_02": 1,
+        "KSA_PRINT_04": 1,
+        "KSA_PRINT_06": 1,
+        "KSA_LIBC_CORE_01": 1,
+        "KSA_LIBC_CORE_04": 1,
+        "KSA_LIBC_CORE_08": 2,
+        "KSA_MATH_01": 1,
+        "KSA_MATH_02": 2,
+        "KSA_POSIX_01": 2,
+        "KSA_POSIX_02": 2
+      },
+      "failures": []
+    },
+    "E": {
+      "passed": true,
+      "description": "extracted Kernel_stdlib_aux_core_rocq harness: 49-line oracle replay, 38 defect witnesses, sweeps, 24 mutants, 201/201 coverage",
+      "oracle_lines": 49,
+      "oracle_disagreements": 0,
+      "witnesses": {
+        "KSA_VAR_01": true,
+        "KSA_VAR_02": true,
+        "KSA_VAR_03": true,
+        "KSA_VAR_04": true,
+        "KSA_VAR_05": true,
+        "KSA_VAR_06": true,
+        "KSA_ANA_01": true,
+        "KSA_ANA_02": true,
+        "KSA_ANA_03": true,
+        "KSA_ANA_04": true,
+        "KSA_ANA_05": true,
+        "KSA_ANA_06": true,
+        "KSA_PRINT_01": true,
+        "KSA_PRINT_02": true,
+        "KSA_PRINT_03": true,
+        "KSA_PRINT_04": true,
+        "KSA_PRINT_05": true,
+        "KSA_PRINT_06": true,
+        "KSA_LIBC_CORE_01": true,
+        "KSA_LIBC_CORE_02": true,
+        "KSA_LIBC_CORE_03": true,
+        "KSA_LIBC_CORE_04": true,
+        "KSA_LIBC_CORE_05": true,
+        "KSA_LIBC_CORE_06": true,
+        "KSA_LIBC_CORE_07": true,
+        "KSA_LIBC_CORE_08": true,
+        "KSA_MATH_01": true,
+        "KSA_MATH_02": true,
+        "KSA_MATH_03": true,
+        "KSA_MATH_04": true,
+        "KSA_MATH_05": true,
+        "KSA_FENV_01": true,
+        "KSA_ATOMIC_01": true,
+        "KSA_POSIX_01": true,
+        "KSA_POSIX_02": true,
+        "KSA_POSIX_03": true,
+        "KSA_POSIX_04": true,
+        "KSA_POSIX_05": true
+      },
+      "witnesses_passed": 38,
+      "witnesses_total": 38,
+      "sweep_checks": 17400,
+      "verified_sweep_checks": 9050,
+      "sweeps": {
+        "var_scanf_arg_dir": {
+          "checks": 350,
+          "refuted": 0
+        },
+        "var_scanf_arg_dir_upstream": {
+          "checks": 350,
+          "refuted": 178
+        },
+        "var_static_string": {
+          "checks": 350,
+          "refuted": 0
+        },
+        "var_static_string_upstream": {
+          "checks": 350,
+          "refuted": 284
+        },
+        "var_printf_s_precond": {
+          "checks": 350,
+          "refuted": 0
+        },
+        "var_printf_s_precond_upstream": {
+          "checks": 350,
+          "refuted": 47
+        },
+        "var_buffer_get_progress": {
+          "checks": 350,
+          "refuted": 0
+        },
+        "var_buffer_get_progress_upstream": {
+          "checks": 350,
+          "refuted": 147
+        },
+        "var_type_int_lm": {
+          "checks": 350,
+          "refuted": 0
+        },
+        "var_type_int_lm_upstream": {
+          "checks": 350,
+          "refuted": 41
+        },
+        "ana_destructor_switch": {
+          "checks": 350,
+          "refuted": 0
+        },
+        "ana_destructor_switch_upstream": {
+          "checks": 350,
+          "refuted": 193
+        },
+        "ana_undef_seq_overlap": {
+          "checks": 350,
+          "refuted": 0
+        },
+        "ana_undef_seq_overlap_upstream": {
+          "checks": 350,
+          "refuted": 81
+        },
+        "ana_find_offset_pad": {
+          "checks": 350,
+          "refuted": 0
+        },
+        "ana_find_offset_pad_upstream": {
+          "checks": 350,
+          "refuted": 350
+        },
+        "ana_service_graph_fixpoint": {
+          "checks": 300,
+          "refuted": 0
+        },
+        "ana_service_graph_fixpoint_upstream": {
+          "checks": 300,
+          "refuted": 88
+        },
+        "ana_exn_dispatch": {
+          "checks": 350,
+          "refuted": 0
+        },
+        "ana_exn_dispatch_upstream": {
+          "checks": 350,
+          "refuted": 350
+        },
+        "print_c_stmt_roundtrip": {
+          "checks": 350,
+          "refuted": 0
+        },
+        "print_c_stmt_roundtrip_upstream": {
+          "checks": 350,
+          "refuted": 165
+        },
+        "print_lterm_roundtrip": {
+          "checks": 350,
+          "refuted": 0
+        },
+        "print_lterm_roundtrip_upstream": {
+          "checks": 350,
+          "refuted": 256
+        },
+        "print_c_string_roundtrip": {
+          "checks": 350,
+          "refuted": 0
+        },
+        "print_c_string_roundtrip_upstream": {
+          "checks": 350,
+          "refuted": 190
+        },
+        "print_c_expr_roundtrip": {
+          "checks": 350,
+          "refuted": 0
+        },
+        "print_acsl_pred_roundtrip": {
+          "checks": 350,
+          "refuted": 0
+        },
+        "print_acsl_label_roundtrip": {
+          "checks": 350,
+          "refuted": 0
+        },
+        "print_acsl_label_roundtrip_upstream": {
+          "checks": 350,
+          "refuted": 186
+        },
+        "print_attrparam_roundtrip": {
+          "checks": 350,
+          "refuted": 0
+        },
+        "print_attrparam_roundtrip_upstream": {
+          "checks": 350,
+          "refuted": 350
+        },
+        "libc_memset_memchr": {
+          "checks": 350,
+          "refuted": 0
+        },
+        "libc_memset_memchr_upstream": {
+          "checks": 350,
+          "refuted": 256
+        },
+        "libc_strcasecmp_isblank": {
+          "checks": 350,
+          "refuted": 0
+        },
+        "libc_strcasecmp_isblank_upstream": {
+          "checks": 350,
+          "refuted": 350
+        },
+        "libc_imaxdiv_exec": {
+          "checks": 350,
+          "refuted": 0
+        },
+        "libc_imaxdiv_exec_upstream": {
+          "checks": 350,
+          "refuted": 22
+        },
+        "math_frexp_normal": {
+          "checks": 350,
+          "refuted": 0
+        },
+        "math_frexp_normal_upstream": {
+          "checks": 350,
+          "refuted": 145
+        },
+        "math_fmod_disjoint": {
+          "checks": 350,
+          "refuted": 0
+        },
+        "math_fmod_disjoint_upstream": {
+          "checks": 350,
+          "refuted": 34
+        },
+        "math_finite_double": {
+          "checks": 350,
+          "refuted": 0
+        },
+        "math_finite_double_upstream": {
+          "checks": 350,
+          "refuted": 87
+        },
+        "atomic_load_be_cas": {
+          "checks": 350,
+          "refuted": 0
+        },
+        "atomic_load_be_cas_upstream": {
+          "checks": 350,
+          "refuted": 350
+        },
+        "posix_strftime_recv": {
+          "checks": 350,
+          "refuted": 0
+        },
+        "posix_strftime_recv_upstream": {
+          "checks": 350,
+          "refuted": 350
+        },
+        "posix_msgrcv_waitpid": {
+          "checks": 350,
+          "refuted": 0
+        },
+        "posix_msgrcv_waitpid_upstream": {
+          "checks": 350,
+          "refuted": 350
+        }
+      },
+      "mutants": {
+        "var_scanf_scanset_scalar_out": true,
+        "var_static_string_ignore_const": true,
+        "var_printf_neg_prec_nstring": true,
+        "var_buffer_get_stall_non_ascii": true,
+        "var_lm_zd_unsigned": true,
+        "ana_destructor_drop_case_label": true,
+        "ana_undef_seq_ignore_faddrof": true,
+        "ana_bitutils_neg_array_index": true,
+        "ana_service_graph_single_pass": true,
+        "ana_exn_bypass_catch_all": true,
+        "print_dangling_else_drop_braces": true,
+        "print_tcast_drop_real_coerce": true,
+        "print_asm_decimal_escape": true,
+        "print_c_expr_drop_mul_parens": true,
+        "print_acsl_pred_drop_parens": true,
+        "print_acsl_label_unquoted_digit": true,
+        "print_attrparam_drop_parens": true,
+        "libc_memset_uncast_byte": true,
+        "libc_strcasecmp_invert_sign": true,
+        "libc_imaxdiv_reject_zero_neg1": true,
+        "math_frexp_omit_abs": true,
+        "math_fmod_overlap_nan_zero": true,
+        "math_finite_dbl_max_mask": true,
+        "posix_strftime_recv_bounds": true
+      },
+      "mutants_caught": 24,
+      "mutants_total": 24,
+      "covered_api_ops": 201,
+      "total_api_ops": 201,
+      "exported_ops_covered": 201,
+      "exported_ops_total": 201,
+      "uncovered_ops": [],
+      "failures": []
+    }
+  },
+  "live_defects": [
+    {
+      "id": "KSA_VAR_01",
+      "issue": 410,
+      "github_issue": 410,
+      "pillar": "variadic",
+      "reproducers": [
+        ".: frama-c bug_var01_scanf_scanset.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_var01_scanf_scanset.c -eva -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_var01_scanf_scanset.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": 2,
+      "seeded_disagreements": 3
+    },
+    {
+      "id": "KSA_VAR_02",
+      "issue": 411,
+      "github_issue": 411,
+      "pillar": "variadic",
+      "reproducers": [
+        ".: frama-c bug_var02_static_string_mut.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_var02_static_string_mut.c -eva -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_var02_static_string_mut.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": 1,
+      "seeded_disagreements": 2
+    },
+    {
+      "id": "KSA_VAR_03",
+      "issue": 412,
+      "github_issue": 412,
+      "pillar": "variadic",
+      "reproducers": [
+        ".: frama-c bug_var03_negprec_uninit.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_var03_negprec_uninit.c -eva -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_var03_negprec_uninit.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": null,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_VAR_04",
+      "issue": 413,
+      "github_issue": 413,
+      "pillar": "variadic",
+      "reproducers": [
+        ".: frama-c bug_var04_wchar_hang.c -print"
+      ],
+      "controls": [
+        ".: frama-c ctl_var04_wchar_hang.c -print"
+      ],
+      "exec_witnesses": [
+        "exec_var04_wchar_hang.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": null,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_VAR_05",
+      "issue": 414,
+      "github_issue": 414,
+      "pillar": "variadic",
+      "reproducers": [
+        ".: frama-c bug_var05_vastart_ghost.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_var05_vastart_ghost.c -eva -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_var05_vastart_ghost.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": null,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_VAR_06",
+      "issue": 415,
+      "github_issue": 415,
+      "pillar": "variadic",
+      "reproducers": [
+        ".: frama-c bug_var06_zd_funptr.c -wp -wp-cache none -wp-prover qed,alt-ergo -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_var06_zd_funptr.c -wp -wp-cache none -wp-prover qed,alt-ergo -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_var06_zd_funptr.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": 3,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_ANA_01",
+      "issue": 390,
+      "github_issue": 390,
+      "pillar": "analysis",
+      "reproducers": [
+        ".: frama-c bug_ana01_destructor_switch.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_ana01_destructor_switch.c -eva -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_ana01_destructor_switch.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": null,
+      "seeded_disagreements": 3
+    },
+    {
+      "id": "KSA_ANA_02",
+      "issue": 391,
+      "github_issue": 391,
+      "pillar": "analysis",
+      "reproducers": [
+        ".: frama-c bug_ana02_undef_seq_faddrof.c -unspecified-access"
+      ],
+      "controls": [
+        ".: frama-c ctl_ana02_undef_seq_faddrof.c -unspecified-access -eva -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_ana02_undef_seq_faddrof.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": 1,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_ANA_03",
+      "issue": 392,
+      "github_issue": 392,
+      "pillar": "analysis",
+      "reproducers": [
+        ".: frama-c bug_ana03_bitutils_volatile.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_ana03_bitutils_volatile.c -eva -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_ana03_bitutils_volatile.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": 1,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_ANA_04",
+      "issue": 393,
+      "github_issue": 393,
+      "pillar": "analysis",
+      "reproducers": [
+        ".: frama-c bug_ana04_service_graph.c -cg-services -cg /tmp/ksa_ana04_bug.dot"
+      ],
+      "controls": [
+        ".: frama-c ctl_ana04_service_graph.c -cg-services -cg /tmp/ksa_ana04_ctl.dot"
+      ],
+      "exec_witnesses": [
+        "exec_ana04_service_graph.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": null,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_ANA_05",
+      "issue": 394,
+      "github_issue": 394,
+      "pillar": "analysis",
+      "reproducers": [
+        ".: bash -c ocamlfind ocamlopt -package frama-c.kernel -shared exn_flow_probe.ml -o exn_flow_probe.cmxs && frama-c bug_ana05_exn_flow.c -no-unicode -load-module ./exn_flow_probe.cmxs"
+      ],
+      "controls": [
+        ".: bash -c ocamlfind ocamlopt -package frama-c.kernel -shared exn_flow_probe.ml -o exn_flow_probe.cmxs && frama-c ctl_ana05_exn_flow.c -no-unicode -load-module ./exn_flow_probe.cmxs"
+      ],
+      "exec_witnesses": [
+        "exec_ana05_exn_flow.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": 1,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_ANA_06",
+      "issue": 395,
+      "github_issue": 395,
+      "pillar": "analysis",
+      "reproducers": [
+        ".: frama-c bug_ana06_logic_deps_slice.c -slice-assert main -then-on Slicing export -print -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_ana06_logic_deps_slice.c -slice-assert main -then-on Slicing export -print -eva -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_ana06_logic_deps_slice.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": 1,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_PRINT_01",
+      "issue": 400,
+      "github_issue": 400,
+      "pillar": "printing",
+      "reproducers": [
+        ".: frama-c bug_print01_dangling_else.c -no-unicode -print"
+      ],
+      "controls": [
+        ".: frama-c ctl_print01_dangling_else.c -no-unicode -print"
+      ],
+      "exec_witnesses": [
+        "exec_print01_dangling_else.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": 1,
+      "seeded_disagreements": 2
+    },
+    {
+      "id": "KSA_PRINT_02",
+      "issue": 402,
+      "github_issue": 402,
+      "pillar": "printing",
+      "reproducers": [
+        ".: frama-c bug_print02_tcast_coerce.c -no-unicode -print"
+      ],
+      "controls": [
+        ".: frama-c ctl_print02_tcast_coerce.c -wp -wp-cache none -wp-prover qed,alt-ergo -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_print02_tcast_coerce.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": 1,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_PRINT_03",
+      "issue": 404,
+      "github_issue": 404,
+      "pillar": "printing",
+      "reproducers": [
+        ".: frama-c bug_print03_if_goto_annot.c -no-unicode -print"
+      ],
+      "controls": [
+        ".: frama-c ctl_print03_if_goto_annot.c -no-unicode -print"
+      ],
+      "exec_witnesses": [
+        "exec_print03_if_goto_annot.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": null,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_PRINT_04",
+      "issue": 406,
+      "github_issue": 406,
+      "pillar": "printing",
+      "reproducers": [
+        ".: frama-c bug_print04_asm_escape.c -no-unicode -print"
+      ],
+      "controls": [
+        ".: frama-c ctl_print04_asm_escape.c -no-unicode -print"
+      ],
+      "exec_witnesses": [
+        "exec_print04_asm_escape.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": 1,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_PRINT_05",
+      "issue": 408,
+      "github_issue": 408,
+      "pillar": "printing",
+      "reproducers": [
+        ".: frama-c bug_print05_ghost_seq.c -no-unicode -print"
+      ],
+      "controls": [
+        ".: frama-c ctl_print05_ghost_seq.c -no-unicode -print"
+      ],
+      "exec_witnesses": [
+        "exec_print05_ghost_seq.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": null,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_PRINT_06",
+      "issue": 409,
+      "github_issue": 409,
+      "pillar": "printing",
+      "reproducers": [
+        ".: frama-c bug_print06_acsl_roundtrip.c -no-unicode -print"
+      ],
+      "controls": [
+        ".: frama-c ctl_print06_acsl_roundtrip.c -no-unicode -print"
+      ],
+      "exec_witnesses": [
+        "exec_print06_acsl_roundtrip.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": 1,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_LIBC_CORE_01",
+      "issue": 396,
+      "github_issue": 396,
+      "pillar": "libc-core",
+      "reproducers": [
+        ".: frama-c bug_core01_memset_memchr.c -wp -wp-cache none -wp-prover alt-ergo,z3 -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_core01_memset_memchr.c -wp -wp-cache none -wp-prover alt-ergo,z3 -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_core01_memset_memchr.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": 1,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_LIBC_CORE_02",
+      "issue": 397,
+      "github_issue": 397,
+      "pillar": "libc-core",
+      "reproducers": [
+        ".: frama-c bug_core02_stdio_ftell_ungetc.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_core02_stdio_ftell_ungetc.c -eva -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_core02_stdio_ftell_ungetc.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": null,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_LIBC_CORE_03",
+      "issue": 398,
+      "github_issue": 398,
+      "pillar": "libc-core",
+      "reproducers": [
+        ".: frama-c bug_core03_stpncpy_strncat.c -wp -wp-cache none -wp-prover alt-ergo,z3 -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_core03_stpncpy_strncat.c -wp -wp-cache none -wp-prover alt-ergo,z3 -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_core03_stpncpy_strncat.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": null,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_LIBC_CORE_04",
+      "issue": 399,
+      "github_issue": 399,
+      "pillar": "libc-core",
+      "reproducers": [
+        ".: frama-c bug_core04_strtod_strtol.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_core04_strtod_strtol.c -eva -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_core04_strtod_strtol.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": 1,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_LIBC_CORE_05",
+      "issue": 401,
+      "github_issue": 401,
+      "pillar": "libc-core",
+      "reproducers": [
+        ".: frama-c bug_core05_stdlib_assigns.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_core05_stdlib_assigns.c -eva -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_core05_stdlib_assigns.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": null,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_LIBC_CORE_06",
+      "issue": 403,
+      "github_issue": 403,
+      "pillar": "libc-core",
+      "reproducers": [
+        ".: frama-c bug_core06_wchar_argz.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_core06_wchar_argz.c -eva -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_core06_wchar_argz.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": null,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_LIBC_CORE_07",
+      "issue": 405,
+      "github_issue": 405,
+      "pillar": "libc-core",
+      "reproducers": [
+        ".: bash -c S=\"$(frama-c -print-share-path)\" && frama-c bug_core07_c_stubs.c \"$S/libc/string.c\" \"$S/libc/ctype.c\" -eva -then -report"
+      ],
+      "controls": [
+        ".: bash -c S=\"$(frama-c -print-share-path)\" && frama-c ctl_core07_c_stubs.c \"$S/libc/string.c\" \"$S/libc/ctype.c\" -eva -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_core07_c_stubs.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": null,
+      "seeded_disagreements": 5
+    },
+    {
+      "id": "KSA_LIBC_CORE_08",
+      "issue": 407,
+      "github_issue": 407,
+      "pillar": "libc-core",
+      "reproducers": [
+        ".: frama-c bug_core08_imaxdiv_precond.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_core08_imaxdiv_precond.c -eva -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_core08_imaxdiv_precond.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": 2,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_MATH_01",
+      "issue": 378,
+      "github_issue": 378,
+      "pillar": "libc-math",
+      "reproducers": [
+        ".: frama-c bug_math01_frexp_sign.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_math01_frexp_sign.c -eva -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_math01_frexp_sign.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": 1,
+      "seeded_disagreements": 3
+    },
+    {
+      "id": "KSA_MATH_02",
+      "issue": 379,
+      "github_issue": 379,
+      "pillar": "libc-math",
+      "reproducers": [
+        ".: frama-c bug_math02_fmod_overlap.c -wp -warn-special-float none -wp-cache none -wp-prover alt-ergo,z3 -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_math02_fmod_overlap.c -wp -warn-special-float none -wp-cache none -wp-prover alt-ergo,z3 -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_math02_fmod_overlap.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": 2,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_MATH_03",
+      "issue": 380,
+      "github_issue": 380,
+      "pillar": "libc-math",
+      "reproducers": [
+        ".: frama-c bug_math03_sqrt_exact_real.c -wp -wp-cache none -wp-prover alt-ergo,z3 -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_math03_sqrt_exact_real.c -wp -wp-cache none -wp-prover alt-ergo,z3 -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_math03_sqrt_exact_real.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": null,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_MATH_04",
+      "issue": 381,
+      "github_issue": 381,
+      "pillar": "libc-math",
+      "reproducers": [
+        ".: frama-c bug_math04_atan2_expf_powf.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_math04_atan2_expf_powf.c -eva -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_math04_atan2_expf_powf.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": null,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_MATH_05",
+      "issue": 382,
+      "github_issue": 382,
+      "pillar": "libc-math",
+      "reproducers": [
+        ".: bash -c S=\"$(frama-c -print-share-path)\" && frama-c bug_math05_finite_float_h.c \"$S/libc/math.c\" -eva -then -report"
+      ],
+      "controls": [
+        ".: bash -c S=\"$(frama-c -print-share-path)\" && frama-c ctl_math05_finite_float_h.c \"$S/libc/math.c\" -eva -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_math05_finite_float_h.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": null,
+      "seeded_disagreements": 2
+    },
+    {
+      "id": "KSA_FENV_01",
+      "issue": 383,
+      "github_issue": 383,
+      "pillar": "libc-math",
+      "reproducers": [
+        ".: frama-c bug_fenv01_dfl_env.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_fenv01_dfl_env.c -eva -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_fenv01_dfl_env.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": null,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_ATOMIC_01",
+      "issue": 384,
+      "github_issue": 384,
+      "pillar": "libc-math",
+      "reproducers": [
+        ".: frama-c bug_atomic01_stdatomic.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_atomic01_stdatomic.c -eva -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_atomic01_stdatomic.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": null,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_POSIX_01",
+      "issue": 385,
+      "github_issue": 385,
+      "pillar": "libc-posix",
+      "reproducers": [
+        ".: frama-c bug_posix01_time_strftime.c -wp -wp-cache none -wp-prover qed,alt-ergo -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_posix01_time_strftime.c -wp -wp-cache none -wp-prover qed,alt-ergo -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_posix01_time_strftime.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": 2,
+      "seeded_disagreements": 2
+    },
+    {
+      "id": "KSA_POSIX_02",
+      "issue": 386,
+      "github_issue": 386,
+      "pillar": "libc-posix",
+      "reproducers": [
+        ".: frama-c bug_posix02_socket_recv.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_posix02_socket_recv.c -eva -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_posix02_socket_recv.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": 2,
+      "seeded_disagreements": 3
+    },
+    {
+      "id": "KSA_POSIX_03",
+      "issue": 387,
+      "github_issue": 387,
+      "pillar": "libc-posix",
+      "reproducers": [
+        ".: frama-c bug_posix03_unistd_dup_getopt.c -wp -wp-cache none -wp-prover qed,alt-ergo -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_posix03_unistd_dup_getopt.c -wp -wp-cache none -wp-prover qed,alt-ergo -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_posix03_unistd_dup_getopt.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": null,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_POSIX_04",
+      "issue": 388,
+      "github_issue": 388,
+      "pillar": "libc-posix",
+      "reproducers": [
+        ".: frama-c bug_posix04_pthread.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_posix04_pthread.c -eva -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_posix04_pthread.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": null,
+      "seeded_disagreements": null
+    },
+    {
+      "id": "KSA_POSIX_05",
+      "issue": 389,
+      "github_issue": 389,
+      "pillar": "libc-posix",
+      "reproducers": [
+        ".: frama-c bug_posix05_sys_msgrcv.c -eva -then -report"
+      ],
+      "controls": [
+        ".: frama-c ctl_posix05_sys_msgrcv.c -eva -then -report"
+      ],
+      "exec_witnesses": [
+        "exec_posix05_sys_msgrcv.c"
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true,
+      "reproduced_in_process": null,
+      "seeded_disagreements": null
+    }
+  ],
+  "covered_api_ops": 201,
+  "total_api_ops": 201,
+  "exported_ops_covered": 201,
+  "exported_ops_total": 201,
+  "summary": {
+    "live_defects": 38,
+    "live_defects_reproduced": 38,
+    "github_issues": [
+      378,
+      379,
+      380,
+      381,
+      382,
+      383,
+      384,
+      385,
+      386,
+      387,
+      388,
+      389,
+      390,
+      391,
+      392,
+      393,
+      394,
+      395,
+      396,
+      397,
+      398,
+      399,
+      400,
+      401,
+      402,
+      403,
+      404,
+      405,
+      406,
+      407,
+      408,
+      409,
+      410,
+      411,
+      412,
+      413,
+      414,
+      415
+    ],
+    "oracle_lines": 49,
+    "seeded_programs": 60,
+    "seeded_unexplained_soundness_disagreements": 0,
+    "partd_cases": 54,
+    "partd_live_equals_upstream": 54,
+    "extracted_checks": 17400,
+    "mutants_caught": 24,
+    "mutants_total": 24,
+    "covered_api_ops": 201,
+    "total_api_ops": 201
+  }
+}
