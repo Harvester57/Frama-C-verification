@@ -572,8 +572,8 @@
       subtitle: "Measured against upstream Frama-C source LoC after merging Stages 39-47 (incl. Stage 46 SpecializedPlugins_core closing all 6 soundness-critical pillars to 100% and Stage 47 Hptmap_core verified O(changed) Patricia trees) and Drop-In v3. Click any module to inspect verified stages, defects, and remaining work.",
       stages: 47,
       stageSplit: "32 Eva · 4 WP · 2 E-ACSL · 2 CIL · 1 RTE · 4 Kernel · 2 Analysis/Slicing Plugins",
-      statements: 13265,
-      ops: 3117,
+      statements: 13549,
+      ops: 3184,
       defects: 401,
       soundnessDefects: 304,
       defectSplit: "64 crash/UB · 6 hangs · 23 precision · 4 valid C99 rejected",
@@ -595,8 +595,8 @@
         remCoreLoc: 0,
         infraLoc: 5854,
         stagesCount: 32,
-        statements: 9671,
-        ops: 2069,
+        statements: 9955,
+        ops: 2136,
         defects: 178,
         dropinSummary: "Unified v3 merged on main: 14 Eva/kernel cores wired live (8 Track 1 plugins incl. verified-bitwise and verified-multidim + 6 Track 2 kernel cores incl. Offsetmap_core and Model_core + Engine taint hooks). 34/34 live Eva issues + 23/23 kernel probes fixed, 107/107 simultaneous 8-domain cases sound, 11/11 upstream domain tests exit 0, 0 regressions.",
         submodules: [
@@ -780,7 +780,7 @@
         loc: 0,
         impact: "Production Impact (All 6 Soundness-Critical Pillars at 100%)",
         files: "dropin-integration/ (21 of 47 cores live in Unified v3; 77 live issues fixed, 0 regressions across 1,071 upstream tests)",
-        why: "All 6 soundness-critical pillars plus Hptmap_core (47 stages, 13,265 statements, 401 confirmed live defects) are formally verified. Stage B migrates multidim, bitwise, and equality drop-in domains onto Hptmap_core for O(changed) real-world scaling, and extends live coverage to Stages 42-47."
+        why: "All 6 soundness-critical pillars plus Hptmap_core (47 stages, 13,549 statements, 401 confirmed live defects) are formally verified, with multidim, bitwise, and equality drop-in domains migrated onto Hptmap_core for O(changed) real-world scaling. Next: extend live coverage to Stages 42-47."
       },
       {
         rank: "Parallel Track",
