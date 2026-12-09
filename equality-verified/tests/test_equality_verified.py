@@ -41,6 +41,7 @@ CLOSED_ONLY_FILES: tuple[str, ...] = (
 )
 
 SIBLING_DOMAINS: tuple[str, ...] = (
+    "hptmap-verified",
     "ival-verified",
     "fval-verified",
     "offsetmap-verified",
@@ -49,6 +50,7 @@ SIBLING_DOMAINS: tuple[str, ...] = (
 )
 
 SIBLING_THEORIES: tuple[str, ...] = (
+    "HptmapVerified",
     "IvalVerified",
     "FvalVerified",
     "OffsetmapVerified",
@@ -68,7 +70,7 @@ GATE_NAMES: tuple[str, ...] = (
 )
 
 REQUIRED_EQUALITY_OPS: tuple[str, ...] = (
-    # 30 EqTypes operations (AST, order, bit-level cval, dep_map)
+    # 37 EqTypes operations (AST, order, hash, hooks, bit-level cval, dep_map)
     "api_ty_int",
     "api_ty_float",
     "api_ty_ptr",
@@ -88,18 +90,25 @@ REQUIRED_EQUALITY_OPS: tuple[str, ...] = (
     "api_scalar_ty_eqb",
     "api_sym_expr_cmp",
     "api_sym_expr_eqb",
+    "api_sym_expr_hash",
+    "api_zone_eqb",
     "api_ieee_neg_zero",
     "api_ieee_is_nan",
     "api_ieee_is_zero",
     "api_cval_c99_eq",
+    "api_eq_hc_default",
+    "api_mk_eq_hc_hooks",
     "api_dep_empty",
     "api_dep_bindings",
     "api_dep_find",
     "api_dep_add",
+    "api_dep_add_hc",
     "api_dep_remove",
+    "api_dep_remove_hc",
     "api_dep_join",
+    "api_dep_join_hc",
     "api_expr_deps",
-    # 27 EqPartition operations (12 eq_class + 15 eq_set)
+    # 36 EqPartition operations (12 eq_class + 24 eq_set / *_hc / *_fast)
     "api_eq_pair",
     "api_eq_mem",
     "api_eq_add",
@@ -117,46 +126,74 @@ REQUIRED_EQUALITY_OPS: tuple[str, ...] = (
     "api_eqs_find",
     "api_eqs_contains",
     "api_eqs_mem",
+    "api_eqs_classes",
     "api_eqs_unite",
+    "api_eqs_unite_hc",
     "api_eqs_union",
+    "api_eqs_union_hc",
     "api_eqs_inter",
+    "api_eqs_inter_hc",
     "api_eqs_subset",
+    "api_eqs_subset_fast",
     "api_eqs_equal",
+    "api_eqs_equal_fast",
     "api_eqs_remove_expr",
+    "api_eqs_remove_expr_hc",
     "api_eqs_filter_exprs",
+    "api_eqs_filter_exprs_hc",
     "api_eqs_kill_zone",
+    "api_eqs_kill_zone_hc",
     "api_eqs_cardinal",
     "api_eqs_choose",
-    # 23 EqDomain operations (state accessors, lattice, transfer, scope/call, relate)
+    # 41 EqDomain operations (state accessors, lattice, transfer, scope/call, relate, *_hc)
     "api_state_make",
     "api_state_eqs",
     "api_state_deps",
     "api_state_modified",
+    "api_state_rev",
     "api_eqd_empty",
     "api_eqd_top",
+    "api_eqd_prune_empty_deps",
+    "api_eqd_add_dep",
+    "api_eqd_add_dep_hc",
     "api_eqd_is_included",
+    "api_eqd_is_included_hc",
     "api_eqd_join",
+    "api_eqd_join_hc",
     "api_eqd_widen",
+    "api_eqd_widen_hc",
     "api_eqd_narrow",
+    "api_eqd_narrow_hc",
     "api_eqd_concat",
+    "api_eqd_concat_hc",
     "api_eqd_kill_zone",
+    "api_eqd_kill_zone_hc",
     "api_eqd_assign",
+    "api_eqd_assign_hc",
     "api_eqd_assume_eq",
+    "api_eqd_assume_eq_hc",
     "api_eqd_find_equivalents",
     "api_eqd_substitute",
     "api_eqd_enter_scope",
+    "api_eqd_enter_scope_hc",
     "api_eqd_leave_scope",
+    "api_eqd_leave_scope_hc",
     "api_eqd_start_call",
+    "api_eqd_start_call_hc",
     "api_eqd_finalize_call",
+    "api_eqd_finalize_call_hc",
     "api_eqd_start_recursive_call",
+    "api_eqd_start_recursive_call_hc",
     "api_eqd_finalize_recursive_call",
+    "api_eqd_finalize_recursive_call_hc",
     "api_eqd_relate",
-    # 5 EqCexp operations (verified C-expression encoder, #21/#117 guards, sentinels)
+    # 6 EqCexp operations (verified C-expression encoder, #21/#117 guards, sentinels)
     "api_eq_sentinel",
     "api_eq_zone_of_vars",
     "api_eq_encode_cexp",
     "api_eq_encode_clval",
     "api_eq_register_deps",
+    "api_eq_register_deps_hc",
     # 6 faithful upstream bug models (for differential testing & formal refutation)
     "api_eqd_kill_zone_upstream",
     "api_eqd_leave_scope_upstream",
@@ -284,18 +321,22 @@ EXTRACTED_ZARITH_NAMES: frozenset[str] = frozenset(
         "z_2p",
         "z_2p1",
         "z_add",
-        "z_case",
         "z_compare",
+        "z_double",
         "z_eqb",
         "z_land",
         "z_leb",
+        "z_log2",
         "z_ltb",
+        "z_lxor",
         "z_max",
         "z_min",
         "z_mul",
+        "z_n_case",
         "z_one",
         "z_opp",
         "z_pos_case",
+        "z_pred_double",
         "z_shiftl",
         "z_shiftr",
         "z_sub",
@@ -305,11 +346,9 @@ EXTRACTED_ZARITH_NAMES: frozenset[str] = frozenset(
 
 INEXACT_EXTRACTION_STUBS: tuple[str, ...] = (
     "(fun _ _ -> assert false)",
-    "(fun _ -> Zarith_shim.z_zero)",
     "(fun a -> (a, a))",
     "(fun _ _ p -> p)",
     "(fun _ x _ -> x)",
-    "(fun x -> x)",
     "(fun _ -> 0)",
 )
 
@@ -728,7 +767,13 @@ def test_composition_on_sibling_theories() -> None:
     imported: set[str] = set()
     for name in EQUALITY_V_FILES:
         imported.update(re.findall(r"^From\s+(\w+Verified)\s+Require", _rocq_source(name), re.M))
-    assert imported == {"EqualityVerified", "IvalVerified", "ModelVerified", "OffsetmapVerified"}, sorted(imported)
+    assert imported == {
+        "EqualityVerified",
+        "HptmapVerified",
+        "IvalVerified",
+        "ModelVerified",
+        "OffsetmapVerified",
+    }, sorted(imported)
     types_src = _rocq_source("EqTypes.v")
     assert "From ModelVerified Require Import ModelTypes MemoryZone." in types_src
 
@@ -852,7 +897,7 @@ def test_every_theorem_is_under_print_assumptions() -> None:
         total += count
         assert f"{name[:-2]} ({count})" in header, f"Extract.v header: stale theorem count for {name}"
     assert f"= {total} theorems" in header
-    assert total == len(theorems) == 230
+    assert total == len(theorems) == 294
 
 
 @pytest.mark.unit
@@ -895,7 +940,7 @@ def test_extracted_ocaml_hygiene() -> None:
 
 @pytest.mark.unit
 def test_api_surface_is_counted_consistently() -> None:
-    assert len(REQUIRED_EQUALITY_OPS) == 91
+    assert len(REQUIRED_EQUALITY_OPS) == 126
     assert len(set(REQUIRED_EQUALITY_OPS)) == len(REQUIRED_EQUALITY_OPS)
     assert set(UPSTREAM_VARIANT_OPS) <= set(REQUIRED_EQUALITY_OPS)
     assert sorted(op for op in REQUIRED_EQUALITY_OPS if op.endswith("_upstream")) == sorted(UPSTREAM_VARIANT_OPS)
@@ -935,10 +980,10 @@ def test_rocq_report_green() -> None:
     for rel, loc in rdata["ocaml_loc"].items():
         assert loc == _line_count(ROCQ_DIR / rel), f"OCaml LoC drift in {rel}"
 
-    assert rdata["theorem_count"] == 230
-    assert rdata["lemma_count"] == 150
-    assert rdata["total_proved_statements"] == 380
-    assert rdata["closed_under_global_context_count"] == 198
+    assert rdata["theorem_count"] == 294
+    assert rdata["lemma_count"] == 220
+    assert rdata["total_proved_statements"] == 514
+    assert rdata["closed_under_global_context_count"] == 262
     assert rdata["stdlib_reals_only_count"] == 20
     assert rdata["stdlib_reals_and_compcert_count"] == 12
     assert rdata["theorems_by_file"]["NegativeWitnesses.v"] == 17

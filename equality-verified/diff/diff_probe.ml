@@ -982,7 +982,7 @@ let run_part_e () =
     let u_ver = EC.api_eqs_union ua ub in
     let u_up = EC.api_eqs_union_upstream ua ub in
     let ver_ok =
-      (not (has_overlap u_ver))
+      (not (has_overlap (EC.api_eqs_classes u_ver)))
       && EC.api_eqs_subset ua u_ver
       && EC.api_eqs_subset ub u_ver
       &&
@@ -990,7 +990,7 @@ let run_part_e () =
       | Some c1, Some c2 -> EC.api_eq_equal c1 c2
       | _ -> false
     in
-    let up_repro = has_overlap u_up in
+    let up_repro = has_overlap (EC.api_eqs_classes u_up) in
     (ver_ok, up_repro)
   in
 
@@ -1068,7 +1068,7 @@ let run_part_e () =
     | _ -> 0
   in
   let check_sound env st =
-    let eqs = EC.api_state_eqs st in
+    let eqs = EC.api_eqs_classes (EC.api_state_eqs st) in
     List.for_all
       (fun cls ->
         match cls with

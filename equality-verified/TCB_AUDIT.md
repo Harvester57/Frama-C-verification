@@ -15,7 +15,7 @@ Rocq `9.2.0` (the report records "The Rocq Prover, version 9.2"), Flocq `4.2.2`,
 [`./rocq/verify.sh`](./rocq/verify.sh) passes 6/6 gates:
 
 1. `source_hygiene`: no `Admitted`, `Axiom`, `Parameter`, `Conjecture`, `Variable`, `Hypothesis`, `Context` or `Abort` in the comment-stripped `.v` files; ASCII, LF, no tab; no solver cache; shim parity.
-2. `clean_build`: `dune build` of the five sibling theories (`IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`, `ModelVerified`) and of `EqualityVerified` from scratch (about `46` seconds on the development machine).
+2. `clean_build`: `dune build` of the six sibling theories (`HptmapVerified`, `IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`, `ModelVerified`) and of `EqualityVerified` from scratch (about `66` seconds on the development machine).
 3. `assumption_audit`: every theorem is under `Print Assumptions` in `Extract.v` and falls in one of the three allowed classes.
 4. `extraction_hygiene`: no `Obj.magic`, `assert false`, physical equality, mutable reference or float primitive in the extracted code; the extraction is identical to the committed files.
 5. `ocaml_compile_and_smoke`: the extraction compiles against the shim, its signature is checked and a smoke test runs across verified operations and all four upstream bug models.
@@ -25,24 +25,24 @@ Rocq `9.2.0` (the report records "The Rocq Prover, version 9.2"), Flocq `4.2.2`,
 
 | File | Lines | Theorems | Lemmas | Role |
 | :--- | ---: | ---: | ---: | :--- |
-| [`./rocq/EqTypes.v`](./rocq/EqTypes.v) | 948 | 8 | 32 | Symbolic expressions, total order, bit-level `cval`, dependency footprints, frame theorem, partition invariants |
-| [`./rocq/EqPartition.v`](./rocq/EqPartition.v) | 2,024 | 66 | 48 | Equivalence classes (`eq_class`) and canonical partitions (`eq_set`), lattice laws, zone invalidation |
-| [`./rocq/EqDomain.v`](./rocq/EqDomain.v) | 1,430 | 46 | 21 | Equality domain operations, transfer functions, call/scope/recursion lifecycle, `relate`, and 5 `_upstream` bug models |
-| [`./rocq/EqCexp.v`](./rocq/EqCexp.v) | 899 | 9 | 11 | Typed `eq_cexp`/`eq_clval` AST, bit-exact float keying (#117), `AddrOf`/`StartOf` deps (#21), and scope sentinels |
-| [`./rocq/EqApi.v`](./rocq/EqApi.v) | 549 | 42 | 0 | Exported non-dependent `EQUALITY_CORE` API (91 `api_*` values) and soundness theorems |
+| [`./rocq/EqTypes.v`](./rocq/EqTypes.v) | 1,749 | 8 | 59 | Symbolic expressions, 30-bit hash, total order, bit-level `cval`, `HptmapVerified` `dep_map`/`eq_set`/`eq_rev_index`, `eq_hc_hooks`, frame theorem |
+| [`./rocq/EqPartition.v`](./rocq/EqPartition.v) | 2,996 | 83 | 59 | Equivalence classes (`eq_class`) and Patricia partitions (`eq_set`), parametric `*_hc`/`*_fast` lattice laws, zone invalidation |
+| [`./rocq/EqDomain.v`](./rocq/EqDomain.v) | 3,536 | 76 | 50 | Equality domain operations, reverse base index, indexed `eqd_kill_zone_hc`, incremental `eqd_add_dep_hc`, `eqd_prune_empty_deps`, call/scope/recursion lifecycle, `relate`, and 6 `_upstream` bug models |
+| [`./rocq/EqCexp.v`](./rocq/EqCexp.v) | 957 | 11 | 13 | Typed `eq_cexp`/`eq_clval` AST, bit-exact float keying (#117), `AddrOf`/`StartOf` deps (#21), incremental `eq_register_deps_hc`, and scope sentinels |
+| [`./rocq/EqApi.v`](./rocq/EqApi.v) | 829 | 57 | 0 | Exported non-dependent `EQUALITY_CORE` API (126 `api_*` values) and soundness theorems |
 | [`./rocq/EqCompCertBridge.v`](./rocq/EqCompCertBridge.v) | 1,755 | 42 | 38 | Direct CompCert `3.18` `Clight` / `ClightBigstep` bridge |
-| [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 638 | 17 | 0 | 7 catalogued negative witnesses (5 live bugs, 2 preconditions) |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 514 | 0 | 0 | Assumption audit and OCaml extraction directives |
+| [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 668 | 17 | 1 | 7 catalogued negative witnesses (5 live bugs, 2 preconditions) |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 623 | 0 | 0 | Assumption audit and OCaml extraction directives |
 
-Total: `8,757` lines, `230` Theorems, `150` Lemmas, `380` proved statements, `0` `Admitted`.
+Total: `13,113` lines, `294` Theorems, `220` Lemmas, `514` proved statements, `0` `Admitted`.
 
 ### 1.4 Axiom partition
 
-All `230` theorems are audited; `unexpected_axioms` is empty.
+All `294` theorems are audited; `unexpected_axioms` is empty.
 
 | Class | Count | Where |
 | :--- | ---: | :--- |
-| Closed under the global context | `198` | Every theorem of `EqTypes.v` (`8`), `EqPartition.v` (`66`), `EqDomain.v` (`46`), `EqCexp.v` (`9`), `EqApi.v` (`42`), `NegativeWitnesses.v` (`17`), and `10` bridge theorems |
+| Closed under the global context | `262` | Every theorem of `EqTypes.v` (`8`), `EqPartition.v` (`83`), `EqDomain.v` (`76`), `EqCexp.v` (`11`), `EqApi.v` (`57`), `NegativeWitnesses.v` (`17`), and `10` bridge theorems |
 | The 4 standard `Stdlib.Reals` axioms only | `20` | Bridge theorems over `Floats`, `Cop.sem_cmp`, `Mem.store` / `Mem.load`, and `Clight.eval_expr` |
 | Those 4 axioms plus CompCert's two `Events` parameters | `12` | Bridge theorems over `ClightBigstep.exec_stmt` (`bridge_sassign_sound`, `bridge_stmt_*`, `bridge_example1_transitive_eq`, `bridge_example2_memory_sassign`) |
 
@@ -69,11 +69,11 @@ A refutation is a statement about the transcription of the upstream code in the 
 
 ### 2.1 Extraction
 
-[`./rocq/Extract.v`](./rocq/Extract.v) extracts exactly the `91` `EqApi.api_*` values to [`./rocq/extracted/equality_core_rocq.ml`](./rocq/extracted/equality_core_rocq.ml) (`3,261` lines) and its `.mli` (`2,171` lines). Gate 4 and the test suite check the hygiene properties and that a fresh extraction is byte-identical to the committed files.
+[`./rocq/Extract.v`](./rocq/Extract.v) extracts exactly the `126` `EqApi.api_*` values to [`./rocq/extracted/equality_core_rocq.ml`](./rocq/extracted/equality_core_rocq.ml) (`3,943` lines) and its `.mli` (`1,138` lines). Gate 4 and the test suite check the hygiene properties and that a fresh extraction is byte-identical to the committed files.
 
 ### 2.2 Shim
 
-[`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (`121` lines) is byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) (checked by `verify.sh` and by the test suite). The extracted code references 20 names of it: `z`, `z_2p`, `z_2p1`, `z_add`, `z_case`, `z_compare`, `z_eqb`, `z_land`, `z_leb`, `z_ltb`, `z_max`, `z_min`, `z_mul`, `z_one`, `z_opp`, `z_pos_case`, `z_shiftl`, `z_shiftr`, `z_sub`, `z_zero`. The dependency maps are the Stdlib `FMapAVL` functor applied to `SymExprOT`, extracted with the core (AVL heights are `Z`). There is no float shim and no C stub; floats are represented as exact IEEE-754 bit patterns (`Z`). The only direct standard-library reference of the extracted code is `Stdlib.succ`.
+[`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (`121` lines) is byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) (checked by `verify.sh` and by the test suite). The extracted code references 24 names of it: `z`, `z_2p`, `z_2p1`, `z_add`, `z_compare`, `z_double`, `z_eqb`, `z_land`, `z_leb`, `z_log2`, `z_ltb`, `z_lxor`, `z_max`, `z_min`, `z_mul`, `z_n_case`, `z_one`, `z_opp`, `z_pos_case`, `z_pred_double`, `z_shiftl`, `z_shiftr`, `z_sub`, `z_zero`. The dependency maps, partitions, and reverse base index are backed by `HptmapVerified` canonical Patricia trees (`ptree`). There is no float shim and no C stub; floats are represented as exact IEEE-754 bit patterns (`Z`). The only direct standard-library reference of the extracted code is `Stdlib.succ`.
 
 ### 2.3 Extraction realizations
 

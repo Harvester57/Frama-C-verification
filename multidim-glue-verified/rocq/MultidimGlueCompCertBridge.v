@@ -200,6 +200,7 @@ Qed.
 
 Theorem bridge_glue_copy_then_mutate : forall c iw o st b_dst b_src x d e e' cs cs' ty,
   oracle_sound o e ->
+  wf_cm_state st ->
   ref_inv st ->
   tracked_top_inv st ->
   gamma_cm e st cs ->
@@ -207,18 +208,21 @@ Theorem bridge_glue_copy_then_mutate : forall c iw o st b_dst b_src x d e e' cs 
   cs' = (fun b0 => if Z.eqb b0 b_dst then cs b_src else cs b0) ->
   let st_copied := cm_replace c iw o st (cloc_of_var b_dst ty) (cloc_of_var b_src ty) in
   let st_after := cm_update_var_references_nodup c o x (Some d) st_copied in
-  ref_inv st_after /\ gamma_cm e' st_after cs'.
+  wf_cm_state st_after /\ ref_inv st_after /\ gamma_cm e' st_after cs'.
 Proof.
-  intros c iw o st b_dst b_src x d e e' cs cs' ty Ho Hinv Htt Hg Henv Hcs'.
+  intros c iw o st b_dst b_src x d e e' cs cs' ty Ho Hwf Hinv Htt Hg Henv Hcs'.
   set (st_copied := cm_replace c iw o st (cloc_of_var b_dst ty) (cloc_of_var b_src ty)).
   set (st_after := cm_update_var_references_nodup c o x (Some d) st_copied).
-  assert (Hinv1 : ref_inv st_copied) by (apply cm_replace_ref_inv; exact Hinv).
-  split.
-  - apply cm_update_var_references_ref_inv. exact Hinv1.
-  - eapply cm_update_var_references_sound; [exact Ho | exact Henv | exact Hinv1 |].
+  assert (Hwf1 : wf_cm_state st_copied)
+    by (unfold st_copied, cm_replace; apply cm_replace_hc_wf; [apply cm_hc_id_spec | exact Hwf]).
+  assert (Hinv1 : ref_inv st_copied) by (apply cm_replace_ref_inv; assumption).
+  split; [| split].
+  - unfold st_after, cm_update_var_references_nodup. apply cm_update_var_references_hc_wf; [apply cm_hc_id_spec | exact Hwf1].
+  - apply cm_update_var_references_ref_inv; assumption.
+  - eapply cm_update_var_references_sound; [exact Hwf1 | exact Ho | exact Henv | exact Hinv1 |].
     subst cs'.
     eapply cm_replace_singleton_sound with (p_dst := []) (p_src := []) (r := cs b_src);
-      [exact Ho | exact Htt | exact Hg | apply ao_of_var_address_sound | constructor
+      [exact Hwf | exact Ho | exact Htt | exact Hg | apply ao_of_var_address_sound | constructor
        | apply ao_of_var_address_sound | apply ecupd_nil; reflexivity].
 Qed.
 
@@ -228,21 +232,25 @@ Qed.
 
 Theorem bridge_glue_scope_then_mutate : forall c o st bases x d e e' cs,
   oracle_sound o e ->
+  wf_cm_state st ->
   ref_inv st ->
   gamma_cm e st cs ->
   env_incr e e' x (Some d) ->
   let st_scoped := dom_eva_domain_scope bases st in
   let st_after := cm_update_var_references_nodup c o x (Some d) st_scoped in
-  ref_inv st_after /\ gamma_cm e' st_after cs.
+  wf_cm_state st_after /\ ref_inv st_after /\ gamma_cm e' st_after cs.
 Proof.
-  intros c o st bases x d e e' cs Ho Hinv Hg Henv.
+  intros c o st bases x d e e' cs Ho Hwf Hinv Hg Henv.
   set (st_scoped := dom_eva_domain_scope bases st).
   set (st_after := cm_update_var_references_nodup c o x (Some d) st_scoped).
-  assert (Hinv1 : ref_inv st_scoped) by (apply dom_eva_domain_scope_ref_inv; exact Hinv).
-  assert (Hg1 : gamma_cm e st_scoped cs) by (apply dom_eva_domain_scope_sound; exact Hg).
-  split.
-  - apply cm_update_var_references_ref_inv. exact Hinv1.
-  - eapply cm_update_var_references_sound; [exact Ho | exact Henv | exact Hinv1 | exact Hg1].
+  assert (Hwf1 : wf_cm_state st_scoped)
+    by (unfold st_scoped, dom_eva_domain_scope; apply dom_eva_domain_scope_hc_wf; [apply cm_hc_id_spec | exact Hwf]).
+  assert (Hinv1 : ref_inv st_scoped) by (apply dom_eva_domain_scope_ref_inv; assumption).
+  assert (Hg1 : gamma_cm e st_scoped cs) by (apply dom_eva_domain_scope_sound; assumption).
+  split; [| split].
+  - unfold st_after, cm_update_var_references_nodup. apply cm_update_var_references_hc_wf; [apply cm_hc_id_spec | exact Hwf1].
+  - apply cm_update_var_references_ref_inv; assumption.
+  - eapply cm_update_var_references_sound; [exact Hwf1 | exact Ho | exact Henv | exact Hinv1 | exact Hg1].
 Qed.
 
 (** ClightBigstep statement preservation: executing a Clight [Sskip] or
@@ -259,6 +267,8 @@ Proof.
 Qed.
 
 Theorem bridge_glue_memexec_replay_sound : forall c modified on_st by_st e e' ce bl m m' cs cs',
+  wf_cm_state on_st ->
+  wf_cm_state by_st ->
   ref_inv on_st ->
   clight_store_rel ce bl m cs ->
   clight_store_rel ce bl m' cs' ->
@@ -267,11 +277,12 @@ Theorem bridge_glue_memexec_replay_sound : forall c modified on_st by_st e e' ce
   (forall b, ~ In b modified -> cs' b = cs b) ->
   (forall b, In b modified -> gamma e' (cm_find_mem by_st b) (cs' b)) ->
   let st' := dom_memexec_reuse c modified on_st by_st in
-  ref_inv st' /\ clight_store_rel ce bl m' cs' /\ gamma_cm e' st' cs'.
+  wf_cm_state st' /\ ref_inv st' /\ clight_store_rel ce bl m' cs' /\ gamma_cm e' st' cs'.
 Proof.
-  intros c modified on_st by_st e e' ce bl m m' cs cs' Hinv Hrel Hrel' Hon Heq Hcs Hby.
-  repeat split.
-  - apply dom_memexec_reuse_ref_inv. exact Hinv.
+  intros c modified on_st by_st e e' ce bl m m' cs cs' Hwf1 Hwf2 Hinv Hrel Hrel' Hon Heq Hcs Hby.
+  split; [| split; [| split]].
+  - unfold dom_memexec_reuse. apply dom_memexec_reuse_hc_wf; [apply cm_hc_id_spec | exact Hwf1 | exact Hwf2].
+  - apply dom_memexec_reuse_ref_inv; assumption.
   - exact Hrel'.
   - eapply dom_memexec_reuse_sound; eassumption.
 Qed.

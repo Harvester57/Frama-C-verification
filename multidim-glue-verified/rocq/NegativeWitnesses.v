@@ -22,6 +22,7 @@
 From Stdlib Require Import ZArith Lia Bool List.
 From IvalVerified Require IvalSpec.
 From MultidimVerified Require Import MultidimTypes AbstractOffset Segmentation TypedMemory.
+From HptmapVerified Require Import HptTree HptTreeOps HptCombine HptSet.
 From MultidimGlueVerified Require Import BoundExp CellLocation CellMemory MultidimDomain
   MultidimGlueApi.
 
@@ -48,8 +49,11 @@ Definition w_arr_mem : mem :=
 Definition w_cm_state : cm_state :=
   cm_write_base cm_top 1 w_arr_mem.
 
+Lemma w_cm_state_wf : wf_cm_state w_cm_state.
+Proof. apply cm_write_base_wf, cm_top_wf. Qed.
+
 Lemma w_cm_state_ref_inv : ref_inv w_cm_state.
-Proof. apply cm_write_base_ref_inv, cm_top_ref_inv. Qed.
+Proof. apply cm_write_base_ref_inv; [apply cm_top_wf | apply cm_top_ref_inv]. Qed.
 
 (** ========================================================================= *)
 (** 1. bound_unsigned_wrap (exported [api_glue_bound_of_exp_guarded])         *)
@@ -161,7 +165,7 @@ Proof. intros o e ty base d o' p. apply add_index_checked_sound. Qed.
 (** ========================================================================= *)
 
 Definition cm_ref_inv_spec (op : cm_state -> cm_state) : Prop :=
-  forall st, ref_inv st -> ref_inv (op st).
+  forall st, wf_cm_state st -> ref_inv st -> ref_inv (op st).
 
 (** Upstream [cell_memory.ml:310-343]: writes the copied memory to [dst]
     without registering [mem_vars] of the copied source in the referer map. *)
@@ -175,7 +179,7 @@ Definition cm_replace_upstream (c : cfg) (iw : base_id -> bool) (o : oracle)
       if cm_covers_base (cm_tracked s) b then
         let m' := bm_replace c o weak v (cm_find_mem s b) off in
         let '(_, refs) := cm_find_entry s b in
-        mk_cm_state (bmap_put b (m', refs) (cm_map s)) (cm_tracked s)
+        mk_cm_state (pt_add b (m', refs) (cm_map s)) (cm_tracked s)
       else s
     in
     fold_left step dst st
@@ -187,18 +191,17 @@ Theorem refute_copy_loses_referers :
         (cloc_of_var 2 w_arr_typ) (cloc_of_var 1 w_arr_typ)).
 Proof.
   intros H.
-  specialize (H w_cm_state w_cm_state_ref_inv 2 0).
+  specialize (H w_cm_state w_cm_state_wf w_cm_state_ref_inv 2 0).
   assert (Hx : In 0 (mem_vars (cm_find_mem
     (cm_replace_upstream w_cfg w_no_weak o_top w_cm_state
       (cloc_of_var 2 w_arr_typ) (cloc_of_var 1 w_arr_typ)) 2))).
   { vm_compute. left. reflexivity. }
-  specialize (H Hx). vm_compute in H.
-  destruct H as [H|H]; [discriminate H | contradiction].
+  specialize (H Hx). vm_compute in H. discriminate H.
 Qed.
 
 Theorem fixed_copy_loses_referers_satisfies_spec : forall c iw o dst src,
   cm_ref_inv_spec (fun st => api_glue_cm_replace c iw o st dst src).
-Proof. intros c iw o dst src st Hinv. apply cm_replace_ref_inv. exact Hinv. Qed.
+Proof. intros c iw o dst src st Hwf Hinv. apply cm_replace_ref_inv; assumption. Qed.
 
 (** ========================================================================= *)
 (** 5. scope_drops_referers (directly on [cm_state] and                       *)
@@ -210,25 +213,25 @@ Proof. intros c iw o dst src st Hinv. apply cm_replace_ref_inv. exact Hinv. Qed.
 Definition cm_set_tracking_upstream (st : cm_state) (bases : list base_id) : cm_state :=
   let tracked' :=
     match cm_tracked st with
-    | None => bases
-    | Some prev => zlist_union prev bases
+    | None => ps_of_list bases
+    | Some prev => ps_union (fun _ _ => false) prev (ps_of_list bases)
     end
   in
-  mk_cm_state (filter (fun '(b, _) => zmem b tracked') (cm_map st)) (Some tracked').
+  mk_cm_state (pt_inter_with_shape tracked' (cm_map st)) (Some tracked').
 
 Theorem refute_scope_drops_referers :
   ~ cm_ref_inv_spec (fun st => cm_set_tracking_upstream st [1]).
 Proof.
   intros H.
-  specialize (H w_cm_state w_cm_state_ref_inv 1 0).
+  specialize (H w_cm_state w_cm_state_wf w_cm_state_ref_inv 1 0).
   assert (Hx : In 0 (mem_vars (cm_find_mem (cm_set_tracking_upstream w_cm_state [1]) 1))).
   { vm_compute. left. reflexivity. }
-  specialize (H Hx). vm_compute in H. contradiction.
+  specialize (H Hx). vm_compute in H. discriminate H.
 Qed.
 
 Theorem fixed_scope_drops_referers_satisfies_spec : forall bases,
   cm_ref_inv_spec (fun st => api_glue_cm_set_tracking st bases).
-Proof. intros bases st Hinv. apply cm_set_tracking_ref_inv. exact Hinv. Qed.
+Proof. intros bases st Hwf Hinv. apply cm_set_tracking_ref_inv; assumption. Qed.
 
 (** ========================================================================= *)
 (** 6. memexec_stale_bounds (directly on [cm_state] and                       *)
@@ -238,6 +241,7 @@ Proof. intros bases st Hinv. apply cm_set_tracking_ref_inv. exact Hinv. Qed.
 Definition cm_overwrite_spec
     (ov : cfg -> list base_id -> cm_state -> cm_state -> cm_state) : Prop :=
   forall c modified on_st by_st e e' cs cs',
+    wf_cm_state on_st ->
     ref_inv on_st ->
     gamma_cm e on_st cs ->
     (forall y, ~ In y modified -> e' y = e y) ->
@@ -249,9 +253,11 @@ Definition cm_overwrite_spec
     from [by_st] onto [on_st] without invalidating caller symbolic bounds. *)
 Definition cm_overwrite_upstream (_ : cfg) (modified : list base_id)
     (on_st by_st : cm_state) : cm_state :=
-  let m1 := filter (fun '(b, _) => negb (zmem b modified)) (cm_map on_st) in
-  let step m b := bmap_put b (cm_find_entry by_st b) m in
-  mk_cm_state (fold_left step modified m1) (merge_tracked (cm_tracked on_st) (cm_tracked by_st)).
+  let mods := ps_of_list modified in
+  let m1 := pt_diff_with_shape mods (cm_map on_st) in
+  let step m b := pt_add b (cm_find_entry by_st b) m in
+  mk_cm_state (fold_left step modified m1)
+    (merge_tracked_hc cm_hc_id (cm_tracked on_st) (cm_tracked by_st)).
 
 Definition w_cstore : cstore :=
   fun b =>
@@ -263,7 +269,7 @@ Lemma w_cm_state_gamma : gamma_cm (fun _ => 3) w_cm_state w_cstore.
 Proof.
   intros b. unfold w_cm_state, w_cstore.
   destruct (Z.eqb_spec b 1) as [Heq|Hne].
-  - subst b. rewrite cm_write_base_mem_eq. unfold w_arr_mem.
+  - subst b. rewrite cm_write_base_mem_eq; [| apply cm_top_wf]. unfold w_arr_mem.
     cbn [gamma as_arr]. unfold seg_sat. simpl. repeat split; try lia; try exact I.
     + intros i Hi. destruct (Z.eqb_spec i 3); [lia | simpl; reflexivity].
     + intros i Hi. destruct (Z.eqb_spec i 3);
@@ -271,7 +277,7 @@ Proof.
          simpl; repeat split; try lia; try reflexivity; try exact I | lia].
     + intros i Hi. destruct (Z.eqb_spec i 3); [lia | simpl; reflexivity].
     + intros i Hi. destruct (Z.eqb_spec i 3); [lia | simpl; reflexivity].
-  - rewrite cm_write_base_mem_neq; [exact (cm_top_sound (fun _ => 3) (fun _ => CLeaf (CInt 0)) b) | exact Hne].
+  - rewrite cm_write_base_mem_neq; [exact (cm_top_sound (fun _ => 3) (fun _ => CLeaf (CInt 0)) b) | apply cm_top_wf | exact Hne].
 Qed.
 
 Theorem refute_memexec_stale_bounds : ~ cm_overwrite_spec cm_overwrite_upstream.
@@ -284,8 +290,10 @@ Proof.
   assert (Hby : forall b, In b [0] -> gamma e' (cm_find_mem cm_top b) (w_cstore b)).
   { intros b _. apply cm_top_sound. }
   specialize (H w_cfg [0] w_cm_state cm_top e e' w_cstore w_cstore
-                w_cm_state_ref_inv w_cm_state_gamma Heq (fun _ _ => eq_refl) Hby 1).
-  simpl in H.
+                w_cm_state_wf w_cm_state_ref_inv w_cm_state_gamma Heq (fun _ _ => eq_refl) Hby 1).
+  assert (Hm : cm_find_mem (cm_overwrite_upstream w_cfg [0] w_cm_state cm_top) 1 = w_arr_mem)
+    by (vm_compute; reflexivity).
+  rewrite Hm in H. simpl in H.
   destruct H as [[_ [Hseg1 _]] _].
   cbv [eval_bound e'] in Hseg1. simpl in Hseg1.
   specialize (Hseg1 3 ltac:(lia)). cbv in Hseg1. discriminate Hseg1.
@@ -377,38 +385,36 @@ Proof. intros o ex. discriminate. Qed.
 (** ========================================================================= *)
 
 Definition cm_narrow_ref_inv_spec (nr : cm_state -> cm_state -> cm_state) : Prop :=
-  forall st1 st2, ref_inv st1 -> ref_inv st2 -> ref_inv (nr st1 st2).
+  forall st1 st2, wf_cm_state st1 -> wf_cm_state st2 -> ref_inv st1 -> ref_inv st2 -> ref_inv (nr st1 st2).
 
 (** Upstream [cell_memory.ml:73,395-401]: [MemoryMap.join] with
     [decide _ v1 v2 = v1] keeps [m2]-only array bases while dropping [r2]
     on shared bound-variable keys. *)
 Definition cm_narrow_upstream (st1 st2 : cm_state) : cm_state :=
-  let keys := zlist_dedup (zlist_union (bmap_keys (cm_map st1)) (bmap_keys (cm_map st2))) in
-  let step m b :=
-    match bmap_find b (cm_map st1), bmap_find b (cm_map st2) with
-    | Some v1, _ => bmap_put b v1 m
-    | None, Some v2 => bmap_put b v2 m
-    | None, None => m
-    end
-  in
-  mk_cm_state (fold_left step keys []) (merge_tracked (cm_tracked st1) (cm_tracked st2)).
+  mk_cm_state
+    (pt_join (fun _ _ => false) (fun _ _ => false) (fun _ v1 _ => v1) (cm_map st1) (cm_map st2))
+    (merge_tracked_hc cm_hc_id (cm_tracked st1) (cm_tracked st2)).
 
 Definition w_cm_state_var_only : cm_state :=
   cm_write_base cm_top 0 (MScalar (mv_of_int 3) w_int).
 
+Lemma w_cm_state_var_only_wf : wf_cm_state w_cm_state_var_only.
+Proof. apply cm_write_base_wf, cm_top_wf. Qed.
+
 Lemma w_cm_state_var_only_ref_inv : ref_inv w_cm_state_var_only.
-Proof. apply cm_write_base_ref_inv, cm_top_ref_inv. Qed.
+Proof. apply cm_write_base_ref_inv; [apply cm_top_wf | apply cm_top_ref_inv]. Qed.
 
 Theorem refute_narrow_drops_referers : ~ cm_narrow_ref_inv_spec cm_narrow_upstream.
 Proof.
   intros H.
   specialize (H w_cm_state_var_only w_cm_state
+                w_cm_state_var_only_wf w_cm_state_wf
                 w_cm_state_var_only_ref_inv w_cm_state_ref_inv 1 0).
   assert (Hx : In 0 (mem_vars (cm_find_mem (cm_narrow_upstream w_cm_state_var_only w_cm_state) 1))).
   { vm_compute. left. reflexivity. }
-  specialize (H Hx). vm_compute in H. contradiction.
+  specialize (H Hx). vm_compute in H. discriminate H.
 Qed.
 
 Theorem fixed_narrow_drops_referers_satisfies_spec :
   cm_narrow_ref_inv_spec api_glue_cm_narrow.
-Proof. intros st1 st2 _ _. apply cm_narrow_ref_inv. Qed.
+Proof. intros st1 st2 Hw1 Hw2 Hi1 Hi2. apply cm_narrow_ref_inv; assumption. Qed.

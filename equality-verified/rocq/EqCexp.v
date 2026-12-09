@@ -257,10 +257,13 @@ with eq_encode_offset (addr : sym_expr) (off : eq_coffset)
       else None
   end.
 
+Definition eq_register_deps_hc (h : eq_hc_hooks) (ds : list (sym_expr * zone))
+  (s : eq_domain_state) : eq_domain_state :=
+  fold_left (fun st p => eqd_add_dep_hc h (fst p) (snd p) st) ds s.
+
 Definition eq_register_deps (ds : list (sym_expr * zone)) (s : eq_domain_state)
   : eq_domain_state :=
-  let dm' := fold_left (fun dm p => dep_add (fst p) (snd p) dm) ds s.(eds_deps) in
-  mk_eq_domain_state s.(eds_eqs) dm' s.(eds_modified).
+  eq_register_deps_hc eq_hc_default ds s.
 
 (** ========================================================================= *)
 (** Section 3: Concrete semantics & key-equality soundness (#117)             *)
@@ -843,17 +846,50 @@ Proof.
   exact (proj1 eq_encode_mut_deps_complete).
 Qed.
 
-Lemma fold_dep_add_wf : forall ds dm,
-  wf_dep_map dm ->
-  Forall (fun p => wf_zone (snd p)) ds ->
-  wf_dep_map (fold_left (fun d p => dep_add (fst p) (snd p) d) ds dm).
+Lemma eqd_add_dep_hc_find_self : forall h lv z s,
+  wf_hc_hooks h ->
+  wf_dep_map (eds_deps s) ->
+  exists z', dep_find lv (eds_deps (eqd_add_dep_hc h lv z s)) = Some z'.
 Proof.
-  induction ds as [| [k z] tl IH]; intros dm Hdm Hds; simpl; [exact Hdm |].
+  intros h lv z s Hh Hdm.
+  pose proof Hh as (_ & _ & _ & Hintern_d & _ & _ & _ & _ & _ & Hiz & _).
+  unfold eqd_add_dep_hc. rewrite Hiz.
+  destruct (dep_find lv (eds_deps s)) as [z_old|] eqn:Ef.
+  - destruct (hc_fast_eq_zone h z_old z || zone_eqb z_old z); [exists z_old; exact Ef |].
+    destruct (z_is_included z z_old); simpl;
+      rewrite (dep_find_add_hc _ lv z (eds_deps s) lv Hintern_d Hdm);
+      rewrite (proj2 (sym_expr_eqb_eq lv lv) eq_refl); exists z; reflexivity.
+  - simpl. rewrite (dep_find_add_hc _ lv z (eds_deps s) lv Hintern_d Hdm).
+    rewrite (proj2 (sym_expr_eqb_eq lv lv) eq_refl). exists z; reflexivity.
+Qed.
+
+Lemma eqd_add_dep_hc_preserves_dom : forall h lv z s sub,
+  wf_hc_hooks h ->
+  wf_dep_map (eds_deps s) ->
+  (exists z0, dep_find sub (eds_deps s) = Some z0) ->
+  exists z', dep_find sub (eds_deps (eqd_add_dep_hc h lv z s)) = Some z'.
+Proof.
+  intros h lv z s sub Hh Hdm [z0 Hfind].
+  pose proof Hh as (_ & _ & _ & Hintern_d & _ & _ & _ & _ & _ & Hiz & _).
+  unfold eqd_add_dep_hc. rewrite Hiz.
+  destruct (dep_find lv (eds_deps s)) as [z_old|] eqn:Ef.
+  - destruct (hc_fast_eq_zone h z_old z || zone_eqb z_old z); [exists z0; exact Hfind |].
+    destruct (z_is_included z z_old); simpl;
+      rewrite (dep_find_add_hc _ lv z (eds_deps s) sub Hintern_d Hdm);
+      (destruct (sym_expr_eqb sub lv); [exists z; reflexivity | exists z0; exact Hfind]).
+  - simpl. rewrite (dep_find_add_hc _ lv z (eds_deps s) sub Hintern_d Hdm).
+    destruct (sym_expr_eqb sub lv); [exists z; reflexivity | exists z0; exact Hfind].
+Qed.
+
+Theorem eq_register_deps_hc_wf : forall h ds s,
+  wf_hc_hooks h ->
+  wf_eq_domain_state s ->
+  Forall (fun p => wf_zone (snd p)) ds ->
+  wf_eq_domain_state (eq_register_deps_hc h ds s).
+Proof.
+  intros h ds. induction ds as [| [k z] tl IH]; intros s Hh Hs Hds; simpl; [exact Hs |].
   inversion Hds as [| ? ? Hz Htl]; subst; simpl in Hz.
-  apply IH; [| exact Htl].
-  unfold wf_dep_map in *. intros e z0 Hfind.
-  rewrite dep_find_add in Hfind.
-  destruct (sym_expr_eqb e k); [inversion Hfind; subst; exact Hz | exact (Hdm e z0 Hfind)].
+  apply IH; [exact Hh | apply eqd_add_dep_hc_wf; assumption | exact Htl].
 Qed.
 
 Theorem eq_register_deps_wf : forall ds s,
@@ -861,39 +897,61 @@ Theorem eq_register_deps_wf : forall ds s,
   Forall (fun p => wf_zone (snd p)) ds ->
   wf_eq_domain_state (eq_register_deps ds s).
 Proof.
-  intros ds s [Heqs [Hdm Hmod]] Hds.
-  unfold eq_register_deps, wf_eq_domain_state; simpl.
-  split; [exact Heqs | split; [apply fold_dep_add_wf; assumption | exact Hmod]].
+  intros ds s. apply eq_register_deps_hc_wf. exact eq_hc_default_wf.
 Qed.
 
-Lemma fold_dep_add_covers : forall ds dm sub,
-  (exists z, In (sub, z) ds) ->
-  exists z', dep_find sub (fold_left (fun d p => dep_add (fst p) (snd p) d) ds dm) = Some z'.
+Lemma eq_register_deps_hc_preserves_dom : forall h ds s sub,
+  wf_hc_hooks h ->
+  wf_eq_domain_state s ->
+  Forall (fun p => wf_zone (snd p)) ds ->
+  (exists z0, dep_find sub (eds_deps s) = Some z0) ->
+  exists z', dep_find sub (eq_register_deps_hc h ds s).(eds_deps) = Some z'.
 Proof.
-  induction ds as [| [k z] tl IH]; intros dm sub [z0 Hin]; simpl in *.
+  intros h ds. induction ds as [| [k z] tl IH]; intros s sub Hh Hs Hds Hdom; simpl; [exact Hdom |].
+  inversion Hds as [| ? ? Hz Htl]; subst; simpl in Hz.
+  apply IH; [exact Hh | apply eqd_add_dep_hc_wf; assumption | exact Htl |].
+  apply eqd_add_dep_hc_preserves_dom; [exact Hh | exact (proj1 (proj2 Hs)) | exact Hdom].
+Qed.
+
+Lemma eq_register_deps_hc_covers : forall h ds s sub,
+  wf_hc_hooks h ->
+  wf_eq_domain_state s ->
+  Forall (fun p => wf_zone (snd p)) ds ->
+  (exists z, In (sub, z) ds) ->
+  exists z', dep_find sub (eq_register_deps_hc h ds s).(eds_deps) = Some z'.
+Proof.
+  intros h ds. induction ds as [| [k z] tl IH]; intros s sub Hh Hs Hds [z0 Hin]; simpl in *.
   - contradiction.
-  - destruct Hin as [Heq | Htl].
+  - inversion Hds as [| ? ? Hz Htl]; subst; simpl in Hz.
+    destruct Hin as [Heq | Hin'].
     + inversion Heq; subst k z0.
-      assert (Hpres : forall l d,
-        (exists z1, dep_find sub d = Some z1) ->
-        exists z', dep_find sub (fold_left (fun acc p => dep_add (fst p) (snd p) acc) l d) = Some z').
-      { induction l as [| [k' z'] rest IHr]; intros d [z1 Hd]; simpl; [exists z1; exact Hd |].
-        apply IHr. rewrite dep_find_add.
-        destruct (sym_expr_eqb sub k'); [exists z'; reflexivity | exists z1; exact Hd]. }
-      apply Hpres. rewrite dep_find_add.
-      destruct (sym_expr_eqb sub sub) eqn:E; [exists z; reflexivity |].
-      exfalso. pose proof (proj2 (sym_expr_eqb_eq sub sub) eq_refl); congruence.
-    + apply IH; exists z0; exact Htl.
+      apply eq_register_deps_hc_preserves_dom;
+        [exact Hh | apply eqd_add_dep_hc_wf; assumption | exact Htl |].
+      apply eqd_add_dep_hc_find_self; [exact Hh | exact (proj1 (proj2 Hs))].
+    + apply IH; [exact Hh | apply eqd_add_dep_hc_wf; assumption | exact Htl | exists z0; exact Hin'].
+Qed.
+
+Theorem eq_encode_cexp_register_hc_covers_all_lvals : forall h e k ds s,
+  wf_hc_hooks h ->
+  wf_eq_domain_state s ->
+  Forall (fun p => wf_zone (snd p)) ds ->
+  eq_encode_cexp e = Some (k, ds) ->
+  forall sub, In sub (lval_subexprs k) ->
+    exists z, dep_find sub (eq_register_deps_hc h ds s).(eds_deps) = Some z.
+Proof.
+  intros h e k ds s Hh Hs Hds Henc sub Hin.
+  apply eq_register_deps_hc_covers; [exact Hh | exact Hs | exact Hds |].
+  eapply eq_encode_cexp_deps_complete; eassumption.
 Qed.
 
 Theorem eq_encode_cexp_register_covers_all_lvals : forall e k ds s,
+  wf_eq_domain_state s ->
+  Forall (fun p => wf_zone (snd p)) ds ->
   eq_encode_cexp e = Some (k, ds) ->
   forall sub, In sub (lval_subexprs k) ->
     exists z, dep_find sub (eq_register_deps ds s).(eds_deps) = Some z.
 Proof.
-  intros e k ds s Henc sub Hin.
-  unfold eq_register_deps; simpl.
-  apply fold_dep_add_covers.
-  eapply eq_encode_cexp_deps_complete; eassumption.
+  intros e k ds s. apply eq_encode_cexp_register_hc_covers_all_lvals.
+  exact eq_hc_default_wf.
 Qed.
 

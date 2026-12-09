@@ -909,10 +909,10 @@ let run_part_e () =
   in
   mark "api_ov_reduced_shift_upstream";
   let loc_stop = { B.loc_addr = (loc1 1 0 32).B.loc_addr; loc_size = B.STop } in
-  let r_w6 = B.api_bw_store_top_size_upstream default_env true true loc_stop B.Top st1 = None && B.api_bw_store default_env true true loc_stop B.Top st1 <> B.MBottom in
+  let r_w6 = B.api_bw_store_top_size_upstream default_env true true loc_stop B.Top st1 = None && B.api_bw_store default_env true true loc_stop B.Top st1 <> B.BWBottom in
   mark "api_bw_store_top_size_upstream";
   let loc_s0_garb = { B.loc_addr = B.ABTop (B.BSFin [ Z.of_int 1 ], Z.zero); loc_size = B.SValue Z.zero } in
-  let r_w8 = B.api_bw_store_size0_garbled_upstream default_env true true loc_s0_garb B.Top st1 = B.MBottom && B.api_bw_store default_env true true loc_s0_garb B.Top st1 = st1 in
+  let r_w8 = B.api_bw_store_size0_garbled_upstream default_env true true loc_s0_garb B.Top st1 = B.BWBottom && B.api_bw_store default_env true true loc_s0_garb B.Top st1 = st1 in
   mark "api_bw_store_size0_garbled_upstream";
   let o_two = B.api_ov_inject (Z.of_int 32) (vou_const (Z.of_int 2)) in
   let r_w9 =

@@ -255,7 +255,7 @@ Theorem refute_buggy_domain_store_size0_garbled_dst : forall env le exact v bs o
   let dst := mk_loc (ABTop bs org) (SValue 0) in
   wf_env env -> cs_static_live env cs ->
   gamma_bw_state env le bw_empty cs /\
-  bw_store_size0_garbled_upstream env le exact dst v bw_empty = MBottom /\
+  bw_store_size0_garbled_upstream env le exact dst v bw_empty = BWBottom /\
   ~ gamma_bw_state env le (bw_store_size0_garbled_upstream env le exact dst v bw_empty) cs.
 Proof.
   intros env le exact v bs org cs dst He Hlive.

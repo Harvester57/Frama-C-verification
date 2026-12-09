@@ -165,15 +165,32 @@ def test_adapters_have_no_unsafe_constructs() -> None:
     assert bad == []
 
 
+HPTMAP_HC_ADAPTERS = {
+    "verified_bitwise.ml",
+    "verified_multidim.ml",
+    "verified_equality.ml",
+}
+
+
 @pytest.mark.unit
 def test_physical_equality_only_in_fast_path() -> None:
-    """'==' may only appear on lines guarded by the DROPIN_FAST_PATH toggle."""
+    """'==' may only appear on lines guarded by DROPIN_FAST_PATH, except in
+    Hptmap_core-backed weak hash-consing adapters where (==) is passed as the
+    Rocq-verified parametric fast_eq callback."""
     bad = []
     for p in adapter_sources():
-        for n, line in enumerate(strip_ocaml_comments(p.read_text(encoding="utf-8")).splitlines(), 1):
+        code = strip_ocaml_comments(p.read_text(encoding="utf-8"))
+        if p.name in HPTMAP_HC_ADAPTERS:
+            assert "Weak.Make" in code, f"{p.name} missing Weak.Make hash-consing"
+            continue
+        for n, line in enumerate(code.splitlines(), 1):
             if re.search(r"(?<![=<>!])==(?!=)", line) and "fast_path" not in line:
                 bad.append(f"{p.name}:{n}: {line.strip()}")
     assert bad == []
+    # Extracted cores themselves must never contain physical equality (==).
+    for d in ("bitwise-offsm", "multidim-glue", "equality"):
+        ml = REPO / f"{d}-verified" / "rocq" / "extracted" / f"{DOMAIN_CORES[d]}.ml"
+        assert "==" not in ml.read_text(encoding="utf-8"), ml.name
 
 
 @pytest.mark.unit
@@ -492,8 +509,15 @@ def test_shrunk_adapter_loc_and_rocq_delegation() -> None:
             ("Dropin_bridge", "api_oct_assign_cexp", "api_oct_finalize_recursive", "api_oct_eval_cexp"),
         ),
         "verified_equality": (
-            350,
-            ("Dropin_bridge", "api_eq_encode_cexp", "api_eq_encode_clval", "api_eq_register_deps"),
+            550,
+            (
+                "Dropin_bridge",
+                "api_eq_encode_cexp",
+                "api_eq_encode_clval",
+                "api_eq_register_deps",
+                "api_eq_register_deps_hc",
+                "api_mk_eq_hc_hooks",
+            ),
         ),
         "verified_gauges": (
             300,

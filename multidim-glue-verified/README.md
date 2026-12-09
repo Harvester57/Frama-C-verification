@@ -1,6 +1,6 @@
 # MultidimGlue_core (`multidim-glue-verified/`)
 
-Formal verification in Rocq 9.2.0 (Track B) of the Eva `multidim` glue layer in Frama-C `34.0~beta`, composing read-only on top of the six sibling verified theories (`IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`, `ModelVerified`, and `MultidimVerified`).
+Formal verification in Rocq 9.2.0 (Track B) of the Eva `multidim` glue layer in Frama-C `34.0~beta` / `35.0~~dev`, composing read-only on top of the seven sibling verified theories (`HptmapVerified`, `IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`, `ModelVerified`, and `MultidimVerified`).
 
 Whereas [multidim-verified](../multidim-verified/README.md) verifies the single-base segmentation algebra (`Multidim_core`), `multidim-glue-verified/` formally verifies the multi-base Eva glue layer that surrounds it (`cell_oracle.ml`, `cell_location.ml`, `cell_memory.ml`, `multidim.ml`, and `Bound.of_exp`/`Bound.linearity` in `segmentation.ml`) and extracts the complete `MultidimGlueApi` to OCaml so that wraparound guards, checked inner-array indexing, referer-set updates, and call/scope/memexec lifecycle transfers execute from verified extracted code rather than unverified plugin glue.
 
@@ -11,11 +11,11 @@ See [PLAN_MULTIDIM_GLUE_VERIFIED.md](../docs/PLAN_MULTIDIM_GLUE_VERIFIED.md) for
 | Metric | Value | Source |
 | :--- | :--- | :--- |
 | Proof stack | Track B (`rocq-core.9.2.0`, `coq-compcert.3.18`, `OCaml 5.5.2`, `zarith.1.14`) | [Dockerfile.rocq](./docker/Dockerfile.rocq) |
-| Verification gates | `6 / 6` passed (`24.325 s` offline build) | [rocq_report.json](./rocq/rocq_report.json) |
-| Audited theorems (`Print Assumptions`) | `85` (`81` closed under global context, `3` Stdlib-4 bridge, `1` Stdlib-4 + CompCert `Events` bridge, `0` unexpected axioms) | [Extract.v](./rocq/Extract.v) |
-| Helper lemmas | `53` (`138` proved statements total, `0` `Admitted`) | [rocq_report.json](./rocq/rocq_report.json) |
-| Total Rocq source | `3,593` lines across 8 `.v` files | [rocq/](./rocq) |
-| Extracted OCaml | `4,147` lines (`.ml`) / `1,167` lines (`.mli`), `0` `Obj.magic`/`assert false`/`==`/`ref`/`:=`/`Float.` | [multidim_glue_rocq.ml](./rocq/extracted/multidim_glue_rocq.ml) |
+| Verification gates | `6 / 6` passed (`49.911 s` offline build) | [rocq_report.json](./rocq/rocq_report.json) |
+| Audited theorems (`Print Assumptions`) | `157` (`153` closed under global context, `3` Stdlib-4 bridge, `1` Stdlib-4 + CompCert `Events` bridge, `0` unexpected axioms) | [Extract.v](./rocq/Extract.v) |
+| Helper lemmas | `108` (`265` proved statements total, `0` `Admitted`) | [rocq_report.json](./rocq/rocq_report.json) |
+| Total Rocq source | `6,217` lines across 8 `.v` files | [rocq/](./rocq) |
+| Extracted OCaml | `5,138` lines (`.ml`) / `1,505` lines (`.mli`), `0` `Obj.magic`/`assert false`/`==`/`ref`/`:=`/`Float.` | [multidim_glue_rocq.ml](./rocq/extracted/multidim_glue_rocq.ml) |
 | Negative witnesses | `9` (`8` `class=bug` live defects + `1` `class=design` latent invariant defect) | [NegativeWitnesses.v](./rocq/NegativeWitnesses.v) |
 | C99 differential oracle | `158` programs, `22,814` concrete records, 4-way `gcc`/`clang` (`-O2`/`-O0`) + ASan/UBSan clean | [diff_report.json](./diff/diff_report.json) |
 | Live Eva `multidim-glue` domain (Part E) | `44,320` checks across 4 configurations, `0` soundness failures | [diff_probe.ml](./diff/diff_probe.ml) |
@@ -26,12 +26,12 @@ See [PLAN_MULTIDIM_GLUE_VERIFIED.md](../docs/PLAN_MULTIDIM_GLUE_VERIFIED.md) for
 
 - [rocq/BoundExp.v](./rocq/BoundExp.v): Linear C index expression AST (including `AddrOf` and signed/unsigned widths), total oracle (`be_eval_oracle`), variable-dependency extraction (`be_vars`), and exported unsigned-wraparound guards (`guard_no_wrap`, `guard_incr_no_wrap`, `bound_of_exp_checked`).
 - [rocq/CellLocation.v](./rocq/CellLocation.v): Lvalue and pointer-offset translation layered on `MultidimVerified.AbstractOffset`, with checked inner-array indexing (`add_index_checked`, `cl_add_offset`).
-- [rocq/CellMemory.v](./rocq/CellMemory.v): Multi-base memory map paired with the bound-variable referer-set invariant (`ref_inv`), proving invariant preservation and concretization soundness across `cm_set`, `cm_replace` (structure copy), `cm_erase`, `cm_reinforce`, `cm_set_tracking` (`eva_domain_scope`), `cm_overwrite_sound_op` (`memexec` replay), `cm_join`, `cm_widen`, `cm_narrow`, `cm_is_included`, and `cm_segmentation_hint`.
-- [rocq/MultidimDomain.v](./rocq/MultidimDomain.v): Domain-level transfer entrypoints (`md_assign`, `md_assume`, `md_start_call`, `md_finalize_call`, `md_enter_scope`, `md_leave_scope`, `md_array_partition`, `md_eva_domain_scope`, `md_memexec_replay`).
-- [rocq/MultidimGlueApi.v](./rocq/MultidimGlueApi.v): Unified OCaml extraction facade re-exporting 51 glue operations plus 11 core constructors/operations.
+- [rocq/CellMemory.v](./rocq/CellMemory.v): Multi-base Patricia-tree memory map (`ptree (mem * pset)`) and Patricia tracked/referer sets (`pset`) backed by `HptmapVerified`, with parametric hash-consing / `fast_eq` hooks (`cm_hc` / `*_hc`) and the bound-variable referer-set invariant (`ref_inv`), proving well-formedness (`wf_cm_state`), invariant preservation, and concretization soundness across `cm_set_hc`, `cm_replace_hc` (structure copy), `cm_erase_hc`, `cm_reinforce_hc`, `cm_set_tracking_hc` (`eva_domain_scope`), `cm_filter_ps_hc`, `cm_overwrite_ps_hc` (`memexec` replay), `cm_join_hc`, `cm_widen_hc`, `cm_narrow_hc`, `cm_is_included_hc`, and `cm_segmentation_hint_hc`.
+- [rocq/MultidimDomain.v](./rocq/MultidimDomain.v): Domain-level transfer entrypoints (`md_assign`, `md_assume`, `md_start_call`, `md_finalize_call`, `md_enter_scope`, `md_leave_scope`, `md_array_partition`, `md_eva_domain_scope`, `md_memexec_replay`) and their parametric `*_hc` counterparts.
+- [rocq/MultidimGlueApi.v](./rocq/MultidimGlueApi.v): Unified OCaml extraction facade re-exporting all glue operations, `*_hc` hash-consed operations, `pset` builders, and core constructors/operations.
 - [rocq/MultidimGlueCompCertBridge.v](./rocq/MultidimGlueCompCertBridge.v): Direct upstream CompCert `3.18` (`compcert.common.*`, `compcert.cfrontend.*`) semantics bridge covering multi-base Clight states, struct copy followed by bound-variable mutation, pointer-indexed inner-array writes, unsigned wraparound guards, and call/replay preservation.
 - [rocq/NegativeWitnesses.v](./rocq/NegativeWitnesses.v): Machine-checked negative witnesses stated directly on the real `MultidimGlue_core` types and exported operations, proving each upstream defect and its verified fix.
-- [rocq/Extract.v](./rocq/Extract.v): 85 `Print Assumptions` audits and OCaml extraction to [rocq/extracted/multidim_glue_rocq.ml](./rocq/extracted/multidim_glue_rocq.ml) and [rocq/extracted/multidim_glue_rocq.mli](./rocq/extracted/multidim_glue_rocq.mli).
+- [rocq/Extract.v](./rocq/Extract.v): 157 `Print Assumptions` audits and OCaml extraction to [rocq/extracted/multidim_glue_rocq.ml](./rocq/extracted/multidim_glue_rocq.ml) and [rocq/extracted/multidim_glue_rocq.mli](./rocq/extracted/multidim_glue_rocq.mli).
 - [rocq/zarith_shim.ml](./rocq/zarith_shim.ml): Byte-identical copy of [fval-verified/rocq/zarith_shim.ml](../fval-verified/rocq/zarith_shim.ml).
 - [rocq/verify.sh](./rocq/verify.sh): 6-gate offline verification script producing [rocq/rocq_report.json](./rocq/rocq_report.json).
 - [diff/c99_multidim_glue_oracle.c](./diff/c99_multidim_glue_oracle.c): 158-program C99 concrete oracle (153 multidim patterns + 5 targeted glue programs `154`-`158`).
@@ -68,7 +68,7 @@ docker build -f multidim-glue-verified/docker/Dockerfile.rocq -t multidim-glue-r
 
 ### 2. Run the 6-gate Rocq verification and extraction
 
-Copy the six read-only sibling `rocq/` directories plus `multidim-glue-verified/` into a container created from `multidim-glue-rocq:local` with `--network=none`, run `/tmp/work/multidim-glue-verified/rocq/verify.sh`, and copy out `rocq_report.json` and `extracted/multidim_glue_rocq.{ml,mli}`.
+Copy the seven read-only sibling `rocq/` directories (`hptmap-verified` plus the six core/multidim siblings) and `multidim-glue-verified/` into a container created from `multidim-glue-rocq:local` with `--network=none`, run `/tmp/work/multidim-glue-verified/rocq/verify.sh`, and copy out `rocq_report.json` and `extracted/multidim_glue_rocq.{ml,mli}`.
 
 ### 3. Run the live Frama-C differential suite
 

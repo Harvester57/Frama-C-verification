@@ -29,6 +29,7 @@ BITWISE_V_FILES: tuple[str, ...] = (
 )
 
 SIBLING_DOMAINS: tuple[str, ...] = (
+    "hptmap-verified",
     "ival-verified",
     "fval-verified",
     "offsetmap-verified",
@@ -244,6 +245,7 @@ def _assert_rocq_report_valid(rdata: dict[str, Any]) -> None:
     assert "Mem.store" in bridge["operations_covered"]
 
     assert rdata["composition"]["sibling_theories"] == [
+        "HptmapVerified",
         "IvalVerified",
         "FvalVerified",
         "OffsetmapVerified",
@@ -334,7 +336,7 @@ def test_stage_layout_and_required_files() -> None:
 
     dune_src = (ROCQ_DIR / "dune").read_text(encoding="utf-8")
     assert "(name BitwiseOffsmVerified)" in dune_src
-    assert "IvalVerified FvalVerified OffsetmapVerified CvalueVerified ModelVerified" in dune_src
+    assert "HptmapVerified IvalVerified FvalVerified OffsetmapVerified CvalueVerified ModelVerified" in dune_src
 
 
 @pytest.mark.unit

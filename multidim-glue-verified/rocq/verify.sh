@@ -16,6 +16,7 @@ OFFSETMAP_ROCQ_DIR="${OFFSETMAP_ROCQ_DIR:-../../offsetmap-verified/rocq}"
 CVALUE_ROCQ_DIR="${CVALUE_ROCQ_DIR:-../../cvalue-verified/rocq}"
 MODEL_ROCQ_DIR="${MODEL_ROCQ_DIR:-../../model-verified/rocq}"
 MULTIDIM_ROCQ_DIR="${MULTIDIM_ROCQ_DIR:-../../multidim-verified/rocq}"
+HPTMAP_ROCQ_DIR="${HPTMAP_ROCQ_DIR:-../../hptmap-verified/rocq}"
 DIFF_REPORT="${MULTIDIM_GLUE_DIFF_REPORT:-../diff/diff_report.json}"
 
 ROCQ_FILES=(
@@ -73,7 +74,7 @@ finish() {
 trap finish EXIT
 
 for dep_dir in "$IVAL_ROCQ_DIR" "$FVAL_ROCQ_DIR" "$OFFSETMAP_ROCQ_DIR" "$CVALUE_ROCQ_DIR" \
-  "$MODEL_ROCQ_DIR" "$MULTIDIM_ROCQ_DIR"; do
+  "$MODEL_ROCQ_DIR" "$MULTIDIM_ROCQ_DIR" "$HPTMAP_ROCQ_DIR"; do
   if [ ! -d "$dep_dir" ]; then
     echo "ERROR: Required sibling theory directory not found: $dep_dir" >&2
     exit 1
@@ -179,10 +180,10 @@ print(f"  Verified: 0 forbidden proof holes/declarations across {len(files)} .v 
 PY
 
 CURRENT_GATE=2
-echo "[2/6] Running clean offline Rocq 9.2 + Flocq + CompCert 3.18 7-theory build via dune..."
+echo "[2/6] Running clean offline Rocq 9.2 + Flocq + CompCert 3.18 8-theory build via dune..."
 cp -f dune-project "$WORK_DIR/dune-project"
 mkdir -p "$WORK_DIR/ival" "$WORK_DIR/fval" "$WORK_DIR/offsetmap" "$WORK_DIR/cvalue" \
-  "$WORK_DIR/model" "$WORK_DIR/multidim" "$WORK_DIR/multidim_glue"
+  "$WORK_DIR/model" "$WORK_DIR/multidim" "$WORK_DIR/hptmap" "$WORK_DIR/multidim_glue"
 
 copy_theory_no_extract() {
   local src="$1"
@@ -203,6 +204,7 @@ copy_theory_no_extract "$OFFSETMAP_ROCQ_DIR" "$WORK_DIR/offsetmap"
 copy_theory_no_extract "$CVALUE_ROCQ_DIR" "$WORK_DIR/cvalue"
 copy_theory_no_extract "$MODEL_ROCQ_DIR" "$WORK_DIR/model"
 copy_theory_no_extract "$MULTIDIM_ROCQ_DIR" "$WORK_DIR/multidim"
+copy_theory_no_extract "$HPTMAP_ROCQ_DIR" "$WORK_DIR/hptmap"
 cp -f dune "${ROCQ_FILES[@]}" "$WORK_DIR/multidim_glue/"
 
 START_NS="$(date +%s%N)"
@@ -216,7 +218,7 @@ START_NS="$(date +%s%N)"
 END_NS="$(date +%s%N)"
 BUILD_SECONDS="$(python3 -c "print(round(($END_NS - $START_NS) / 1e9, 3))")"
 CACHE_FILES="$(find . "$IVAL_ROCQ_DIR" "$FVAL_ROCQ_DIR" "$OFFSETMAP_ROCQ_DIR" "$CVALUE_ROCQ_DIR" \
-  "$MODEL_ROCQ_DIR" "$MULTIDIM_ROCQ_DIR" \( -name '*.lia.cache' -o -name '*.nia.cache' -o -name '*.nra.cache' \) -print)"
+  "$MODEL_ROCQ_DIR" "$MULTIDIM_ROCQ_DIR" "$HPTMAP_ROCQ_DIR" \( -name '*.lia.cache' -o -name '*.nia.cache' -o -name '*.nra.cache' \) -print)"
 if [ -n "$CACHE_FILES" ]; then
   echo "ERROR: solver cache files found: $CACHE_FILES" >&2
   exit 1

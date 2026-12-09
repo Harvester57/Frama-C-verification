@@ -1,11 +1,13 @@
 (** * EqApi: Non-dependent OCaml-extraction API for Equality_core.
 
     Re-exports all operations of [EqTypes], [EqPartition], and [EqDomain]
-    (plus the 4 faithful [_upstream] models of live Frama-C 34.0~beta bugs)
+    (including the Patricia-backed [HptmapVerified] [*_hc] / [*_fast] entry
+    points and the 4 faithful [_upstream] models of live Frama-C 34.0~beta bugs)
     under clean non-dependent [api_*] entry points, together with their
     top-level [api_*_sound] theorems (all [Closed under the global context]). *)
 
 From Stdlib Require Import ZArith List Bool.
+From HptmapVerified Require Import HptTree.
 From ModelVerified Require Import ModelTypes MemoryZone.
 From EqualityVerified Require Import EqTypes EqPartition EqDomain EqCexp.
 
@@ -13,7 +15,7 @@ Import ListNotations.
 Open Scope Z_scope.
 
 (** ========================================================================= *)
-(** Section 1: Scalar types, expressions, and dependency maps                 *)
+(** Section 1: Scalar types, expressions, hooks, and dependency maps          *)
 (** ========================================================================= *)
 
 Definition api_ty_int (bits : Z) (signed : bool) : scalar_ty := TyInt bits signed.
@@ -44,6 +46,8 @@ Definition api_scalar_ty_cmp (t1 t2 : scalar_ty) : comparison := scalar_ty_cmp t
 Definition api_scalar_ty_eqb (t1 t2 : scalar_ty) : bool := scalar_ty_eqb t1 t2.
 Definition api_sym_expr_cmp (e1 e2 : sym_expr) : comparison := sym_expr_cmp e1 e2.
 Definition api_sym_expr_eqb (e1 e2 : sym_expr) : bool := sym_expr_eqb e1 e2.
+Definition api_sym_expr_hash (e : sym_expr) : Z := sym_expr_hash e.
+Definition api_zone_eqb (z1 z2 : zone) : bool := zone_eqb z1 z2.
 
 Definition api_ieee_neg_zero (is_double : bool) : Z := ieee_neg_zero is_double.
 Definition api_ieee_is_nan (bits64 : Z) (is_double : bool) : bool :=
@@ -52,13 +56,38 @@ Definition api_ieee_is_zero (bits64 : Z) (is_double : bool) : bool :=
   ieee_is_zero bits64 is_double.
 Definition api_cval_c99_eq (v1 v2 : cval) : option bool := cval_c99_eq v1 v2.
 
+Definition api_eq_hc_default : eq_hc_hooks := eq_hc_default.
+Definition api_mk_eq_hc_hooks
+  (intern_eqs : eq_set -> eq_set)
+  (fast_eq_eqs : eq_set -> eq_set -> bool)
+  (val_eq_eqs : eq_bucket -> eq_bucket -> bool)
+  (intern_dep : dep_map -> dep_map)
+  (fast_eq_dep : dep_map -> dep_map -> bool)
+  (val_eq_dep : dep_bucket -> dep_bucket -> bool)
+  (intern_rev : rev_map -> rev_map)
+  (fast_eq_rev : rev_map -> rev_map -> bool)
+  (val_eq_rev : list sym_expr -> list sym_expr -> bool)
+  (intern_zone : zone -> zone)
+  (fast_eq_zone : zone -> zone -> bool) : eq_hc_hooks :=
+  mk_eq_hc_hooks
+    intern_eqs fast_eq_eqs val_eq_eqs
+    intern_dep fast_eq_dep val_eq_dep
+    intern_rev fast_eq_rev val_eq_rev
+    intern_zone fast_eq_zone.
+
 Definition api_dep_empty : dep_map := dep_empty.
-(** The bindings in increasing key order. *)
+(** The bindings in increasing [sym_expr_cmp] key order. *)
 Definition api_dep_bindings (dm : dep_map) : list (sym_expr * zone) := dep_bindings dm.
 Definition api_dep_find (e : sym_expr) (dm : dep_map) : option zone := dep_find e dm.
 Definition api_dep_add (e : sym_expr) (z : zone) (dm : dep_map) : dep_map := dep_add e z dm.
+Definition api_dep_add_hc (intern : dep_map -> dep_map) (e : sym_expr) (z : zone)
+  (dm : dep_map) : dep_map := dep_add_hc intern e z dm.
 Definition api_dep_remove (e : sym_expr) (dm : dep_map) : dep_map := dep_remove e dm.
+Definition api_dep_remove_hc (intern : dep_map -> dep_map) (e : sym_expr)
+  (dm : dep_map) : dep_map := dep_remove_hc intern e dm.
 Definition api_dep_join (dm1 dm2 : dep_map) : dep_map := dep_join dm1 dm2.
+Definition api_dep_join_hc (h : eq_hc_hooks) (dm1 dm2 : dep_map) : dep_map :=
+  dep_join_hc h dm1 dm2.
 Definition api_expr_deps (dm : dep_map) (e : sym_expr) : zone := expr_deps dm e.
 
 (** ========================================================================= *)
@@ -88,16 +117,37 @@ Definition api_eqs_is_empty (s : eq_set) : bool := eqs_is_empty s.
 Definition api_eqs_find (e : sym_expr) (s : eq_set) : option eq_class := eqs_find e s.
 Definition api_eqs_contains (e : sym_expr) (s : eq_set) : bool := eqs_contains e s.
 Definition api_eqs_mem (target : eq_class) (s : eq_set) : bool := eqs_mem target s.
+Definition api_eqs_classes (s : eq_set) : list eq_class := eqs_classes s.
 Definition api_eqs_unite (e1 e2 : sym_expr) (s : eq_set) : eq_set := eqs_unite e1 e2 s.
+Definition api_eqs_unite_hc (h : eq_hc_hooks) (e1 e2 : sym_expr) (s : eq_set) : eq_set :=
+  eqs_unite_hc h e1 e2 s.
 Definition api_eqs_union (s1 s2 : eq_set) : eq_set := eqs_union s1 s2.
+Definition api_eqs_union_hc (h : eq_hc_hooks) (s1 s2 : eq_set) : eq_set :=
+  eqs_union_hc h s1 s2.
 Definition api_eqs_inter (s1 s2 : eq_set) : eq_set := eqs_inter s1 s2.
+Definition api_eqs_inter_hc (h : eq_hc_hooks) (s1 s2 : eq_set) : eq_set :=
+  eqs_inter_hc h s1 s2.
 Definition api_eqs_subset (s1 s2 : eq_set) : bool := eqs_subset s1 s2.
+Definition api_eqs_subset_fast (fast_eq : eq_set -> eq_set -> bool)
+  (val_eq : eq_bucket -> eq_bucket -> bool) (s1 s2 : eq_set) : bool :=
+  eqs_subset_fast fast_eq val_eq s1 s2.
 Definition api_eqs_equal (s1 s2 : eq_set) : bool := eqs_equal s1 s2.
+Definition api_eqs_equal_fast (fast_eq : eq_set -> eq_set -> bool)
+  (val_eq : eq_bucket -> eq_bucket -> bool) (s1 s2 : eq_set) : bool :=
+  eqs_equal_fast fast_eq val_eq s1 s2.
 Definition api_eqs_remove_expr (e : sym_expr) (s : eq_set) : eq_set := eqs_remove_expr e s.
+Definition api_eqs_remove_expr_hc (h : eq_hc_hooks) (e : sym_expr) (s : eq_set) : eq_set :=
+  eqs_remove_expr_hc h e s.
 Definition api_eqs_filter_exprs (p : sym_expr -> bool) (s : eq_set) : eq_set :=
   eqs_filter_exprs p s.
+Definition api_eqs_filter_exprs_hc (h : eq_hc_hooks) (p : sym_expr -> bool) (s : eq_set)
+  : eq_set :=
+  eqs_filter_exprs_hc h p s.
 Definition api_eqs_kill_zone (dm : dep_map) (z : zone) (s : eq_set) : eq_set :=
   eqs_kill_zone dm z s.
+Definition api_eqs_kill_zone_hc (h : eq_hc_hooks) (dm : dep_map) (z : zone) (s : eq_set)
+  : eq_set :=
+  eqs_kill_zone_hc h dm z s.
 Definition api_eqs_cardinal (s : eq_set) : nat := eqs_cardinal s.
 Definition api_eqs_choose (s : eq_domain_state) : option eq_class := eqs_choose s.
 
@@ -107,28 +157,58 @@ Definition api_eqs_choose (s : eq_domain_state) : option eq_class := eqs_choose 
 
 Definition api_state_make (eqs : eq_set) (deps : dep_map) (modified : zone)
   : eq_domain_state :=
-  mk_eq_domain_state eqs deps modified.
+  state_make eqs deps modified.
 Definition api_state_eqs (s : eq_domain_state) : eq_set := eds_eqs s.
 Definition api_state_deps (s : eq_domain_state) : dep_map := eds_deps s.
 Definition api_state_modified (s : eq_domain_state) : zone := eds_modified s.
+Definition api_state_rev (s : eq_domain_state) : eq_rev_index := eds_rev s.
 
 Definition api_eqd_empty : eq_domain_state := eqd_empty.
 Definition api_eqd_top : eq_domain_state := eqd_top.
+Definition api_eqd_prune_empty_deps (s : eq_domain_state) : eq_domain_state :=
+  eqd_prune_empty_deps s.
+Definition api_eqd_add_dep (lv : sym_expr) (z : zone) (s : eq_domain_state)
+  : eq_domain_state :=
+  eqd_add_dep lv z s.
+Definition api_eqd_add_dep_hc (h : eq_hc_hooks) (lv : sym_expr) (z : zone)
+  (s : eq_domain_state) : eq_domain_state :=
+  eqd_add_dep_hc h lv z s.
+
 Definition api_eqd_is_included (s1 s2 : eq_domain_state) : bool := eqd_is_included s1 s2.
+Definition api_eqd_is_included_hc (h : eq_hc_hooks) (s1 s2 : eq_domain_state) : bool :=
+  eqd_is_included_hc h s1 s2.
 Definition api_eqd_join (s1 s2 : eq_domain_state) : eq_domain_state := eqd_join s1 s2.
+Definition api_eqd_join_hc (h : eq_hc_hooks) (s1 s2 : eq_domain_state) : eq_domain_state :=
+  eqd_join_hc h s1 s2.
 Definition api_eqd_widen (s1 s2 : eq_domain_state) : eq_domain_state := eqd_widen s1 s2.
+Definition api_eqd_widen_hc (h : eq_hc_hooks) (s1 s2 : eq_domain_state) : eq_domain_state :=
+  eqd_widen_hc h s1 s2.
 Definition api_eqd_narrow (s1 s2 : eq_domain_state) : eq_domain_state := eqd_narrow s1 s2.
+Definition api_eqd_narrow_hc (h : eq_hc_hooks) (s1 s2 : eq_domain_state) : eq_domain_state :=
+  eqd_narrow_hc h s1 s2.
 Definition api_eqd_concat (pre post : eq_domain_state) : eq_domain_state := eqd_concat pre post.
+Definition api_eqd_concat_hc (h : eq_hc_hooks) (pre post : eq_domain_state)
+  : eq_domain_state :=
+  eqd_concat_hc h pre post.
 
 Definition api_eqd_kill_zone (kt : kill_type) (z : zone) (s : eq_domain_state)
   : eq_domain_state :=
   eqd_kill_zone kt z s.
+Definition api_eqd_kill_zone_hc (h : eq_hc_hooks) (kt : kill_type) (z : zone)
+  (s : eq_domain_state) : eq_domain_state :=
+  eqd_kill_zone_hc h kt z s.
 Definition api_eqd_assign (lv e : sym_expr) (write_zone : zone) (s : eq_domain_state)
   : eq_domain_state :=
   eqd_assign lv e write_zone s.
+Definition api_eqd_assign_hc (h : eq_hc_hooks) (lv e : sym_expr) (write_zone : zone)
+  (s : eq_domain_state) : eq_domain_state :=
+  eqd_assign_hc h lv e write_zone s.
 Definition api_eqd_assume_eq (e1 e2 : sym_expr) (no_signed_zero_conflict : bool)
   (s : eq_domain_state) : eq_domain_state :=
   eqd_assume_eq e1 e2 no_signed_zero_conflict s.
+Definition api_eqd_assume_eq_hc (h : eq_hc_hooks) (e1 e2 : sym_expr)
+  (no_signed_zero_conflict : bool) (s : eq_domain_state) : eq_domain_state :=
+  eqd_assume_eq_hc h e1 e2 no_signed_zero_conflict s.
 Definition api_eqd_find_equivalents (e : sym_expr) (s : eq_domain_state)
   : list sym_expr :=
   eqd_find_equivalents e s.
@@ -137,23 +217,44 @@ Definition api_eqd_substitute (e : sym_expr) (s : eq_domain_state) : sym_expr :=
 
 Definition api_eqd_enter_scope (z : zone) (s : eq_domain_state) : eq_domain_state :=
   eqd_enter_scope z s.
+Definition api_eqd_enter_scope_hc (h : eq_hc_hooks) (z : zone) (s : eq_domain_state)
+  : eq_domain_state :=
+  eqd_enter_scope_hc h z s.
 Definition api_eqd_leave_scope (z : zone) (s : eq_domain_state) : eq_domain_state :=
   eqd_leave_scope z s.
+Definition api_eqd_leave_scope_hc (h : eq_hc_hooks) (z : zone) (s : eq_domain_state)
+  : eq_domain_state :=
+  eqd_leave_scope_hc h z s.
 Definition api_eqd_start_call (mode : call_init_mode)
   (formals : list (sym_expr * sym_expr * zone)) (s : eq_domain_state)
   : eq_domain_state :=
   eqd_start_call mode formals s.
+Definition api_eqd_start_call_hc (h : eq_hc_hooks) (mode : call_init_mode)
+  (formals : list (sym_expr * sym_expr * zone)) (s : eq_domain_state)
+  : eq_domain_state :=
+  eqd_start_call_hc h mode formals s.
 Definition api_eqd_finalize_call (mode : call_init_mode)
   (pre post : eq_domain_state) : eq_domain_state :=
   eqd_finalize_call mode pre post.
+Definition api_eqd_finalize_call_hc (h : eq_hc_hooks) (mode : call_init_mode)
+  (pre post : eq_domain_state) : eq_domain_state :=
+  eqd_finalize_call_hc h mode pre post.
 Definition api_eqd_start_recursive_call (mode : call_init_mode)
   (subst : list (base_id * base_id)) (withdrawal : list base_id)
   (s : eq_domain_state) : eq_domain_state :=
   eqd_start_recursive_call mode subst withdrawal s.
+Definition api_eqd_start_recursive_call_hc (h : eq_hc_hooks) (mode : call_init_mode)
+  (subst : list (base_id * base_id)) (withdrawal : list base_id)
+  (s : eq_domain_state) : eq_domain_state :=
+  eqd_start_recursive_call_hc h mode subst withdrawal s.
 Definition api_eqd_finalize_recursive_call (mode : call_init_mode)
   (subst : list (base_id * base_id)) (withdrawal : list base_id)
   (pre post : eq_domain_state) : eq_domain_state :=
   eqd_finalize_recursive_call mode subst withdrawal pre post.
+Definition api_eqd_finalize_recursive_call_hc (h : eq_hc_hooks) (mode : call_init_mode)
+  (subst : list (base_id * base_id)) (withdrawal : list base_id)
+  (pre post : eq_domain_state) : eq_domain_state :=
+  eqd_finalize_recursive_call_hc h mode subst withdrawal pre post.
 Definition api_eqd_relate (s : eq_domain_state) : base_set :=
   eqd_relate s.
 
@@ -173,6 +274,9 @@ Definition api_eq_encode_clval (lv : eq_clval)
 Definition api_eq_register_deps (ds : list (sym_expr * zone)) (s : eq_domain_state)
   : eq_domain_state :=
   eq_register_deps ds s.
+Definition api_eq_register_deps_hc (h : eq_hc_hooks) (ds : list (sym_expr * zone))
+  (s : eq_domain_state) : eq_domain_state :=
+  eq_register_deps_hc h ds s.
 
 (** ========================================================================= *)
 (** Section 5: Upstream Frama-C 34.0~beta buggy models (Bugs 1-4 + GH #181)   *)
@@ -269,6 +373,16 @@ Theorem api_eqs_subset_sound : forall s1 s2 st,
   gamma_eq_set s1 st.
 Proof. exact eqs_subset_sound. Qed.
 
+Theorem api_eqs_subset_fast_sound : forall fast_eq val_eq s1 s2 st,
+  (forall t1 t2, fast_eq t1 t2 = true -> forall k, pt_find k t1 = pt_find k t2) ->
+  (forall v1 v2, val_eq v1 v2 = true -> v1 = v2) ->
+  wf_eq_set s1 ->
+  wf_eq_set s2 ->
+  api_eqs_subset_fast fast_eq val_eq s1 s2 = true ->
+  gamma_eq_set s2 st ->
+  gamma_eq_set s1 st.
+Proof. exact eqs_subset_fast_sound. Qed.
+
 Theorem api_eqs_unite_sound : forall e1 e2 s st,
   wf_eq_set s ->
   eval_sym_expr st e1 = eval_sym_expr st e2 ->
@@ -305,11 +419,13 @@ Theorem api_eqs_remove_expr_sound : forall e s st,
 Proof. exact eqs_remove_expr_sound. Qed.
 
 Theorem api_eqs_filter_exprs_sound : forall p s st,
+  wf_eq_set s ->
   gamma_eq_set s st ->
   gamma_eq_set (api_eqs_filter_exprs p s) st.
 Proof. exact eqs_filter_exprs_sound. Qed.
 
 Theorem api_eqs_kill_zone_sound : forall dm zw st1 st2 s,
+  wf_eq_set s ->
   wf_dep_map dm ->
   wf_zone zw ->
   dep_map_sound dm st1 ->
@@ -319,6 +435,7 @@ Theorem api_eqs_kill_zone_sound : forall dm zw st1 st2 s,
 Proof. exact eqs_kill_zone_sound. Qed.
 
 Theorem api_eqs_choose_sound : forall s c st,
+  wf_eq_domain_state s ->
   gamma_eq_domain s st ->
   api_eqs_choose s = Some c ->
   gamma_eq_class c st.
@@ -334,6 +451,19 @@ Theorem api_eqd_top_sound : forall st,
   gamma_eq_domain api_eqd_top st.
 Proof. exact eqd_top_sound. Qed.
 
+Theorem api_eqd_prune_empty_deps_sound : forall s st,
+  wf_eq_domain_state s ->
+  gamma_eq_domain s st ->
+  gamma_eq_domain (api_eqd_prune_empty_deps s) st.
+Proof. exact eqd_prune_empty_deps_sound. Qed.
+
+Theorem api_eqd_add_dep_hc_sound : forall h lv z s st,
+  wf_hc_hooks h ->
+  gamma_eq_set (eds_eqs s) st ->
+  dep_map_sound (eds_deps (api_eqd_add_dep_hc h lv z s)) st ->
+  gamma_eq_domain (api_eqd_add_dep_hc h lv z s) st.
+Proof. exact eqd_add_dep_hc_sound. Qed.
+
 Theorem api_eqd_is_included_sound : forall s1 s2 st,
   wf_eq_domain_state s1 ->
   wf_eq_domain_state s2 ->
@@ -342,6 +472,16 @@ Theorem api_eqd_is_included_sound : forall s1 s2 st,
   dep_map_sound (eds_deps s2) st ->
   gamma_eq_domain s2 st.
 Proof. exact eqd_is_included_sound. Qed.
+
+Theorem api_eqd_is_included_hc_sound : forall h s1 s2 st,
+  wf_hc_hooks h ->
+  wf_eq_domain_state s1 ->
+  wf_eq_domain_state s2 ->
+  api_eqd_is_included_hc h s1 s2 = true ->
+  gamma_eq_domain s1 st ->
+  dep_map_sound (eds_deps s2) st ->
+  gamma_eq_domain s2 st.
+Proof. exact eqd_is_included_hc_sound. Qed.
 
 Theorem api_eqd_join_sound_l : forall s1 s2 st,
   wf_eq_domain_state s1 ->
@@ -356,6 +496,22 @@ Theorem api_eqd_join_sound_r : forall s1 s2 st,
   gamma_eq_domain s2 st ->
   gamma_eq_domain (api_eqd_join s1 s2) st.
 Proof. exact eqd_join_sound_r. Qed.
+
+Theorem api_eqd_join_hc_sound_l : forall h s1 s2 st,
+  wf_hc_hooks h ->
+  wf_eq_domain_state s1 ->
+  wf_eq_domain_state s2 ->
+  gamma_eq_domain s1 st ->
+  gamma_eq_domain (api_eqd_join_hc h s1 s2) st.
+Proof. exact eqd_join_hc_sound_l. Qed.
+
+Theorem api_eqd_join_hc_sound_r : forall h s1 s2 st,
+  wf_hc_hooks h ->
+  wf_eq_domain_state s1 ->
+  wf_eq_domain_state s2 ->
+  gamma_eq_domain s2 st ->
+  gamma_eq_domain (api_eqd_join_hc h s1 s2) st.
+Proof. exact eqd_join_hc_sound_r. Qed.
 
 Theorem api_eqd_widen_sound_l : forall s1 s2 st,
   wf_eq_domain_state s1 ->
@@ -379,6 +535,15 @@ Theorem api_eqd_narrow_sound : forall s1 s2 st,
   gamma_eq_domain (api_eqd_narrow s1 s2) st.
 Proof. exact eqd_narrow_sound. Qed.
 
+Theorem api_eqd_narrow_hc_sound : forall h s1 s2 st,
+  wf_hc_hooks h ->
+  wf_eq_domain_state s1 ->
+  wf_eq_domain_state s2 ->
+  gamma_eq_domain s1 st ->
+  gamma_eq_domain s2 st ->
+  gamma_eq_domain (api_eqd_narrow_hc h s1 s2) st.
+Proof. exact eqd_narrow_hc_sound. Qed.
+
 Theorem api_eqd_concat_sound : forall pre post st_pre st_post,
   wf_eq_domain_state pre ->
   wf_eq_domain_state post ->
@@ -388,6 +553,16 @@ Theorem api_eqd_concat_sound : forall pre post st_pre st_post,
   gamma_eq_domain (api_eqd_concat pre post) st_post.
 Proof. exact eqd_concat_sound. Qed.
 
+Theorem api_eqd_concat_hc_sound : forall h pre post st_pre st_post,
+  wf_hc_hooks h ->
+  wf_eq_domain_state pre ->
+  wf_eq_domain_state post ->
+  gamma_eq_domain pre st_pre ->
+  gamma_eq_domain post st_post ->
+  cstate_agree_outside (eds_modified post) st_pre st_post ->
+  gamma_eq_domain (api_eqd_concat_hc h pre post) st_post.
+Proof. exact eqd_concat_hc_sound. Qed.
+
 Theorem api_eqd_kill_zone_sound : forall kt z s st1 st2,
   wf_eq_domain_state s ->
   wf_zone z ->
@@ -396,6 +571,16 @@ Theorem api_eqd_kill_zone_sound : forall kt z s st1 st2,
   cstate_agree_outside z st1 st2 ->
   gamma_eq_domain (api_eqd_kill_zone kt z s) st2.
 Proof. exact eqd_kill_zone_sound. Qed.
+
+Theorem api_eqd_kill_zone_hc_sound : forall h kt z s st1 st2,
+  wf_hc_hooks h ->
+  wf_eq_domain_state s ->
+  wf_zone z ->
+  gamma_eq_domain s st1 ->
+  dep_map_sound (eds_deps s) st2 ->
+  cstate_agree_outside z st1 st2 ->
+  gamma_eq_domain (api_eqd_kill_zone_hc h kt z s) st2.
+Proof. exact eqd_kill_zone_hc_sound. Qed.
 
 Theorem api_eqd_assign_sound : forall lv e wz s st1 st2,
   wf_eq_domain_state s ->
@@ -411,6 +596,22 @@ Theorem api_eqd_assign_sound : forall lv e wz s st1 st2,
    eval_sym_expr st2 lv = eval_sym_expr st1 e) ->
   gamma_eq_domain (api_eqd_assign lv e wz s) st2.
 Proof. exact eqd_assign_sound. Qed.
+
+Theorem api_eqd_assign_hc_sound : forall h lv e wz s st1 st2,
+  wf_hc_hooks h ->
+  wf_eq_domain_state s ->
+  wf_zone wz ->
+  gamma_eq_domain s st1 ->
+  dep_map_sound (eds_deps s) st2 ->
+  cstate_agree_outside wz st1 st2 ->
+  (is_lval lv = true ->
+   expr_is_volatile lv = false ->
+   expr_is_volatile e = false ->
+   scalar_ty_eqb (expr_ty lv) (expr_ty e) = true ->
+   zones_disjoint (lval_indirect_deps (eds_deps s) lv) wz ->
+   eval_sym_expr st2 lv = eval_sym_expr st1 e) ->
+  gamma_eq_domain (api_eqd_assign_hc h lv e wz s) st2.
+Proof. exact eqd_assign_hc_sound. Qed.
 
 Theorem api_eqd_assume_eq_sound : forall e1 e2 nsz s st v1 v2,
   wf_eq_domain_state s ->
@@ -428,6 +629,24 @@ Theorem api_eqd_assume_eq_sound : forall e1 e2 nsz s st v1 v2,
    end) ->
   gamma_eq_domain (api_eqd_assume_eq e1 e2 nsz s) st.
 Proof. exact eqd_assume_eq_sound. Qed.
+
+Theorem api_eqd_assume_eq_hc_sound : forall h e1 e2 nsz s st v1 v2,
+  wf_hc_hooks h ->
+  wf_eq_domain_state s ->
+  gamma_eq_domain s st ->
+  eval_sym_expr st e1 = Some v1 ->
+  eval_sym_expr st e2 = Some v2 ->
+  cval_has_ty v1 (expr_ty e1) ->
+  cval_has_ty v2 (expr_ty e2) ->
+  cval_c99_eq v1 v2 = Some true ->
+  (nsz = true ->
+   match v1, v2 with
+   | CVFloat a d1, CVFloat b d2 =>
+       ~ (ieee_is_zero a d1 = true /\ ieee_is_zero b d2 = true /\ a <> b)
+   | _, _ => True
+   end) ->
+  gamma_eq_domain (api_eqd_assume_eq_hc h e1 e2 nsz s) st.
+Proof. exact eqd_assume_eq_hc_sound. Qed.
 
 Theorem api_eqd_find_equivalents_sound : forall e s st e',
   wf_eq_domain_state s ->
@@ -468,6 +687,15 @@ Theorem api_eqd_start_call_sound : forall mode formals s st1 st2,
     (match mode with CallISEmpty => st1 | _ => st2 end).
 Proof. exact eqd_start_call_sound. Qed.
 
+Theorem api_eqd_start_call_hc_sound : forall h mode formals s st1 st2,
+  wf_hc_hooks h ->
+  wf_eq_domain_state s ->
+  gamma_eq_domain s st1 ->
+  exec_bind_formals (eds_deps s) formals st1 st2 ->
+  gamma_eq_domain (api_eqd_start_call_hc h mode formals s)
+    (match mode with CallISEmpty => st1 | _ => st2 end).
+Proof. exact eqd_start_call_hc_sound. Qed.
+
 Theorem api_eqd_finalize_call_sound : forall mode pre post st_pre st_post,
   wf_eq_domain_state pre ->
   wf_eq_domain_state post ->
@@ -476,6 +704,16 @@ Theorem api_eqd_finalize_call_sound : forall mode pre post st_pre st_post,
   cstate_agree_outside (eds_modified post) st_pre st_post ->
   gamma_eq_domain (api_eqd_finalize_call mode pre post) st_post.
 Proof. exact eqd_finalize_call_sound. Qed.
+
+Theorem api_eqd_finalize_call_hc_sound : forall h mode pre post st_pre st_post,
+  wf_hc_hooks h ->
+  wf_eq_domain_state pre ->
+  wf_eq_domain_state post ->
+  gamma_eq_domain pre st_pre ->
+  gamma_eq_domain post st_post ->
+  cstate_agree_outside (eds_modified post) st_pre st_post ->
+  gamma_eq_domain (api_eqd_finalize_call_hc h mode pre post) st_post.
+Proof. exact eqd_finalize_call_hc_sound. Qed.
 
 Theorem api_eqd_start_recursive_call_sound : forall mode subst withdrawal s st_pre st_callee,
   wf_eq_domain_state s ->
@@ -490,6 +728,22 @@ Theorem api_eqd_start_recursive_call_sound : forall mode subst withdrawal s st_p
      st_pre b p = st_callee b p) ->
   gamma_eq_domain (api_eqd_start_recursive_call mode subst withdrawal s) st_callee.
 Proof. exact eqd_start_recursive_call_sound. Qed.
+
+Theorem api_eqd_start_recursive_call_hc_sound :
+  forall h mode subst withdrawal s st_pre st_callee,
+    wf_hc_hooks h ->
+    wf_eq_domain_state s ->
+    gamma_eq_domain s st_pre ->
+    dep_map_sound (eds_deps s) st_callee ->
+    Forall (fun p => 0 <= fst p /\ 0 <= snd p) subst ->
+    Forall (fun w => 0 <= w) withdrawal ->
+    (forall b p,
+       ~ In b (map fst subst) ->
+       ~ In b (map snd subst) ->
+       ~ In b withdrawal ->
+       st_pre b p = st_callee b p) ->
+    gamma_eq_domain (api_eqd_start_recursive_call_hc h mode subst withdrawal s) st_callee.
+Proof. exact eqd_start_recursive_call_hc_sound. Qed.
 
 Theorem api_eqd_finalize_recursive_call_sound :
   forall mode subst withdrawal pre post st_pre st_callee_in st_callee_out st_final,
@@ -517,10 +771,36 @@ Theorem api_eqd_finalize_recursive_call_sound :
     gamma_eq_domain (api_eqd_finalize_recursive_call mode subst withdrawal pre post) st_final.
 Proof. exact eqd_finalize_recursive_call_sound. Qed.
 
+Theorem api_eqd_finalize_recursive_call_hc_sound :
+  forall h mode subst withdrawal pre post st_pre st_callee_in st_callee_out st_final,
+    wf_hc_hooks h ->
+    wf_eq_domain_state pre ->
+    wf_eq_domain_state post ->
+    gamma_eq_domain pre st_pre ->
+    gamma_eq_domain post st_callee_out ->
+    dep_map_sound (eds_deps post) st_final ->
+    cstate_agree_outside (eds_modified post) st_callee_in st_callee_out ->
+    Forall (fun p => 0 <= fst p /\ 0 <= snd p) subst ->
+    Forall (fun w => 0 <= w) withdrawal ->
+    (forall c o p, In (c, o) subst -> st_callee_in c p = st_pre o p) ->
+    (forall b p,
+       ~ In b (map fst subst) ->
+       ~ In b (map snd subst) ->
+       ~ In b withdrawal ->
+       st_callee_in b p = st_pre b p) ->
+    (forall c o p, In (c, o) subst -> st_final o p = st_callee_out c p) ->
+    (forall w p, In w withdrawal -> ~ In w (map snd subst) -> st_final w p = st_pre w p) ->
+    (forall b p,
+       ~ In b (map fst subst) ->
+       ~ In b (map snd subst) ->
+       ~ In b withdrawal ->
+       st_final b p = st_callee_out b p) ->
+    gamma_eq_domain (api_eqd_finalize_recursive_call_hc h mode subst withdrawal pre post) st_final.
+Proof. exact eqd_finalize_recursive_call_hc_sound. Qed.
+
 Theorem api_eqd_relate_sound : forall s c e b p,
   wf_eq_domain_state s ->
-  In c (eds_eqs s) ->
-  In e c ->
+  eqs_find e (eds_eqs s) = Some c ->
   gamma_zone (expr_deps (eds_deps s) e) b p ->
   bs_mem b (api_eqd_relate s).
 Proof. exact eqd_relate_sound. Qed.

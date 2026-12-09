@@ -3,7 +3,7 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 46.58,
+  "build_time_seconds": 54.222,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_obj_magic": true,
@@ -11,8 +11,8 @@
   "zero_physical_equality": true,
   "zero_mutable_refs": true,
   "exported_operations_count": 63,
-  "assumptions_checked": 133,
-  "closed_under_global_context_count": 125,
+  "assumptions_checked": 148,
+  "closed_under_global_context_count": 140,
   "stdlib_reals_only_count": 7,
   "stdlib_reals_and_compcert_count": 1,
   "allowed_stdlib_reals_axioms": [
@@ -49,7 +49,7 @@
       "reals_compcert": 0
     },
     "OffsmDomain.v": {
-      "closed": 39,
+      "closed": 54,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -70,13 +70,13 @@
     }
   },
   "unexpected_axioms": [],
-  "theorem_count": 133,
-  "lemma_count": 69,
-  "total_proved_statements": 202,
+  "theorem_count": 148,
+  "lemma_count": 77,
+  "total_proved_statements": 225,
   "theorems_by_file": {
     "BitwiseTypes.v": 8,
     "OffsmValue.v": 38,
-    "OffsmDomain.v": 39,
+    "OffsmDomain.v": 54,
     "BitwiseOffsmApi.v": 15,
     "BitwiseCompCertBridge.v": 15,
     "NegativeWitnesses.v": 18,
@@ -85,26 +85,26 @@
   "lemmas_by_file": {
     "BitwiseTypes.v": 12,
     "OffsmValue.v": 31,
-    "OffsmDomain.v": 20,
+    "OffsmDomain.v": 28,
     "BitwiseOffsmApi.v": 0,
     "BitwiseCompCertBridge.v": 5,
     "NegativeWitnesses.v": 1,
     "Extract.v": 0
   },
-  "rocq_loc_total": 5621,
+  "rocq_loc_total": 7369,
   "rocq_loc_by_file": {
     "BitwiseTypes.v": 301,
     "OffsmValue.v": 2513,
-    "OffsmDomain.v": 1328,
+    "OffsmDomain.v": 3015,
     "BitwiseOffsmApi.v": 290,
     "BitwiseCompCertBridge.v": 535,
     "NegativeWitnesses.v": 309,
-    "Extract.v": 345
+    "Extract.v": 406
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/bitwise_offsm_rocq.ml": 6752,
-    "extracted/bitwise_offsm_rocq.mli": 1386
+    "extracted/bitwise_offsm_rocq.ml": 7380,
+    "extracted/bitwise_offsm_rocq.mli": 1579
   },
   "negative_witnesses": {
     "bug_offsm_merge_list_negative_rem": "refuted",
@@ -217,6 +217,7 @@
   },
   "composition": {
     "sibling_theories": [
+      "HptmapVerified",
       "IvalVerified",
       "FvalVerified",
       "OffsetmapVerified",
