@@ -68,5 +68,6 @@ Compared native vs. patched (`non_eva_patch` + `parser.patch`) across all **3,16
   2. `bts0283.0.res.log` -- inherited from `non_eva_patch` (`cabs2cil`, `#243`).
   3. `assigns_array.0.res.log` -- benign behavior-clause print order (`for bar` before `for foo`) from `#340` `api_concat_loop_assigns_alloc`.
   4. `precedence.0.res.log` -- intended `#341` unary `+` preservation (`(3 - (0 + 2)) + 2 == 3` instead of erasing `+2` to `2`).
-- **`tests/syntax` (`2,151 / 2,152` identical, `1` changed):**
-  1. `line_number.0.res.log` -- intended `#336` preservation of `//@ assert \result == 0;` (same line 6 syntax error, displaying original `//@` instead of rewritten `/*@ ... */`). `make_annot` also calls `if one_line then E.newline ()` on discarded (`None`) one-line annotations so subsequent line numbers stay exact (verified on `tests/spec/import_errors.c`).
+- **`tests/syntax` (`2,150 / 2,152` identical, `2` changed):**
+  1. `line_number.0.res.log` -- intended `#336` preservation of `//@ assert \result == 0;` at exact line `6` (`make_annot` defers `E.newline ()` until the next `Clexer.initial` call so `line_number.c:6` stays exact while `tests/spec/import_errors.0` remains byte-identical).
+  2. `ghost_else_bad.2.res.log` -- same `User Error: syntax error` before or at token `else`; deferred one-line newline causes diagnostic span to show `lines 48-49` (both `//@ ensures \true ;` and `else`).

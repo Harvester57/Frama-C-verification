@@ -304,11 +304,11 @@ def test_unified_report_upstream_ptests_nineteen_suites_and_domain_tests() -> No
     total_cases = sum(s["test_cases"] for s in suites.values())
     assert total_cases == 2207
     assert rep["summary"]["upstream_tests"] == 2207
-    assert rep["summary"]["upstream_tests_identical"] == 2148
+    assert rep["summary"]["upstream_tests_identical"] == 2147
     assert up["unexpected_regressions"] == []
     assert rep["summary"]["unexpected_regressions"] == 0
     assert rep["summary"]["upstream_tests_soundness_fix"] == 54
-    assert rep["summary"]["upstream_tests_precision"] == 5
+    assert rep["summary"]["upstream_tests_precision"] == 6
     assert len(up["timing"]["native_seconds"]) == 3
     assert len(up["timing"]["unified_seconds"]) == 3
 
@@ -383,7 +383,7 @@ def test_unified_readme_headline_numbers_match_report() -> None:
     )
     assert f"**{summ['total_live_issues_fixed_count']}/129** distinct GitHub issues eliminated" in readme
     assert (
-        f"| **Total** | **{summ['upstream_tests']}** | **{summ['upstream_tests_identical']}** | **59** | **54** | **5** | **0** |"
+        f"| **Total** | **{summ['upstream_tests']}** | **{summ['upstream_tests_identical']}** | **60** | **54** | **6** | **0** |"
         in readme
     )
 

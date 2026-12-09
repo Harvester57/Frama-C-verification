@@ -1,5 +1,5 @@
 diff --git a/src/kernel/internals/parsing/clexer.mll b/src/kernel/internals/parsing/clexer.mll
-index f7d9107db0..75af2ac50f 100644
+index f7d9107db0..83194a9c71 100644
 --- a/src/kernel/internals/parsing/clexer.mll
 +++ b/src/kernel/internals/parsing/clexer.mll
 @@ -22,6 +22,38 @@
@@ -137,15 +137,19 @@ index f7d9107db0..75af2ac50f 100644
  
  
  
-@@ -256,6 +296,7 @@ let reset_typedef () = typedef_decl := false
+@@ -255,7 +295,11 @@ let reset_typedef () = typedef_decl := false
+ ** Buffer processor
  *)
  
++let pending_oneline_newline = ref false
++
  let init ~filename lexer =
++  pending_oneline_newline := false ;
 +  context := [ [] ] ;
    init_lexicon () ; E.startParsing filename lexer
  
  let finish () =
-@@ -282,21 +323,23 @@ let scan_escape = function
+@@ -282,21 +326,23 @@ let scan_escape = function
    | '\\' -> int64_of_char '\\'
    | other -> parse_error "Unrecognized escape sequence: \\%c" other
  
@@ -180,7 +184,7 @@ index f7d9107db0..75af2ac50f 100644
    for i = 1 to (String.length str) - 1 do
      let thisDigit = Cabshelper.valueOfDigit (String.get str i) in
      (* the_value := !the_value * 8 + thisDigit *)
-@@ -304,8 +347,8 @@ let scan_oct_escape str =
+@@ -304,8 +350,8 @@ let scan_oct_escape str =
    done ;
    !the_value
  
@@ -191,7 +195,7 @@ index f7d9107db0..75af2ac50f 100644
    prefix :: remainder lexbuf
  
  let lex_oct_escape remainder lexbuf =
-@@ -334,16 +377,23 @@ let rec iter_comments ends_with_n f = function
+@@ -334,16 +380,23 @@ let rec iter_comments ends_with_n f = function
    | [ _ ] when not ends_with_n -> ()
    | x :: l -> f x ; iter_comments ends_with_n f l
  
@@ -223,7 +227,7 @@ index f7d9107db0..75af2ac50f 100644
  
  let do_lex_comment ?(first_string="") remainder lexbuf =
    if Kernel.PrintComments.get () then
-@@ -392,7 +442,7 @@ let make_annot ~one_line default lexbuf s =
+@@ -392,10 +445,10 @@ let make_annot ~one_line default lexbuf s =
    let start = Fileloc.end_pos !annot_start_pos in
    match Logic_lexer.annot (start, s) with
    (* error occurred and annotation is discarded. Find a normal token. *)
@@ -231,8 +235,12 @@ index f7d9107db0..75af2ac50f 100644
 +  | None -> if one_line then E.newline () ; default lexbuf
    | Some (stop, token) ->
      lexbuf.Lexing.lex_curr_p <- Filepos.to_lexing_pos stop ;
-     if one_line then E.newline () ;
-@@ -412,7 +462,8 @@ let () =
+-    if one_line then E.newline () ;
++    if one_line then pending_oneline_newline := true ;
+     match token with
+     | Logic_ptree.Adecl d -> DECL d
+     | Logic_ptree.Aspec -> SPEC (start, s)
+@@ -412,7 +465,8 @@ let () =
    Lexerhack.add_identifier := add_identifier ;
    Lexerhack.is_typedef := is_typedef ;
    Lexerhack.set_typedef := set_typedef ;
@@ -242,7 +250,7 @@ index f7d9107db0..75af2ac50f 100644
  }
  
  
-@@ -478,6 +529,19 @@ let ghost_comments = "//\n" | ("//" [^'\n''@'] ([^'\n']*("\\\n")?)* '\n')
+@@ -478,6 +532,19 @@ let ghost_comments = "//\n" | ("//" [^'\n''@'] ([^'\n']*("\\\n")?)* '\n')
  
  rule initial = parse
  
@@ -262,7 +270,7 @@ index f7d9107db0..75af2ac50f 100644
    (* Skip special doxygen comments or similar cases, e.g. /*@**...*/.
        Use of '@' instead of '!annot_char' is intentional *)
    | "/*" ("" | "@{" | "@}" | "@*" as suf)
-@@ -544,7 +608,7 @@ rule initial = parse
+@@ -544,7 +611,7 @@ rule initial = parse
    | "L'"
      {
      let start = Lexing.lexeme_start_p lexbuf in
@@ -271,7 +279,7 @@ index f7d9107db0..75af2ac50f 100644
      let last = Lexing.lexeme_end_p lexbuf in
      CST_WCHAR (content, E.convert_loc (start,last))
      }
-@@ -560,7 +624,7 @@ rule initial = parse
+@@ -560,7 +627,7 @@ rule initial = parse
    | "L\""
      {
      let start = Lexing.lexeme_start_p lexbuf in
@@ -280,7 +288,7 @@ index f7d9107db0..75af2ac50f 100644
      let last = Lexing.lexeme_end_p lexbuf in
      CST_WSTRING(content, E.convert_loc (start,last))
      }
-@@ -763,21 +827,19 @@ and file = parse
+@@ -763,21 +830,19 @@ and file = parse
    | '\n'  { E.newline (); None }
    | blank { file lexbuf }
  
@@ -313,7 +321,7 @@ index f7d9107db0..75af2ac50f 100644
      }
  
    | _ { ignore_line_end lexbuf; None }
-@@ -797,7 +859,7 @@ and pragma = parse
+@@ -797,7 +862,7 @@ and pragma = parse
  and str = parse
    (* no nul termination in CST_STRING '"' *)
    | '"'         { [] }
@@ -322,7 +330,7 @@ index f7d9107db0..75af2ac50f 100644
    | oct_escape  { lex_oct_escape str lexbuf }
    | escape      { lex_simple_escape str lexbuf }
    | eof         { parse_error "unterminated string" }
-@@ -806,22 +868,81 @@ and str = parse
+@@ -806,22 +871,81 @@ and str = parse
  
  and chr =  parse
    | '\''        { [] }
@@ -409,7 +417,7 @@ index f7d9107db0..75af2ac50f 100644
      }
  
    | "ghost"
-@@ -869,12 +990,32 @@ and might_end_ghost_annot = parse
+@@ -869,12 +993,32 @@ and might_end_ghost_annot = parse
  
  
  and annot_one_line = parse
@@ -445,7 +453,7 @@ index f7d9107db0..75af2ac50f 100644
      }
  
    | "ghost"
-@@ -889,7 +1030,16 @@ and annot_one_line = parse
+@@ -889,7 +1033,16 @@ and annot_one_line = parse
  
  
  and annot_one_line_logic = parse
@@ -463,6 +471,17 @@ index f7d9107db0..75af2ac50f 100644
    | eof     { parse_error "Invalid C file: should end with a newline" }
    | _ as c  { Buffer.add_char buf c ; annot_one_line_logic lexbuf }
  
+@@ -898,6 +1051,10 @@ and annot_one_line_logic = parse
+ {
+   (* Catch the exceptions raised by the lexer itself *)
+   let initial lexbuf =
++    if !pending_oneline_newline then begin
++      pending_oneline_newline := false ;
++      E.newline ()
++    end ;
+     try initial lexbuf
+     with Failure _ -> raise Parsing.Parse_error
+ }
 diff --git a/src/kernel/internals/parsing/cparser.mly b/src/kernel/internals/parsing/cparser.mly
 index e3b13397cd..210a750afb 100644
 --- a/src/kernel/internals/parsing/cparser.mly
@@ -1134,7 +1153,7 @@ index 8b198bcbbc..36b09fe563 100644
 +    string_of_bstring (chr_vals false [] lexbuf)
  }
 diff --git a/src/kernel/internals/parsing/logic_parser.mly b/src/kernel/internals/parsing/logic_parser.mly
-index c0cd0c6c5c..6abb2e7894 100644
+index c0cd0c6c5c..678f1b1b62 100644
 --- a/src/kernel/internals/parsing/logic_parser.mly
 +++ b/src/kernel/internals/parsing/logic_parser.mly
 @@ -14,6 +14,19 @@
@@ -1353,7 +1372,7 @@ index c0cd0c6c5c..6abb2e7894 100644
  ;
  
  contract_or_code_annotation:
-@@ -1827,9 +1882,20 @@ logic_def:
+@@ -1827,9 +1882,26 @@ logic_def:
      }
  /* inductive predicate definition */
  | INDUCTIVE pred = poly_id params = parameters
@@ -1362,12 +1381,18 @@ index c0cd0c6c5c..6abb2e7894 100644
      { let (id,labels,tvars) = pred in
 +      exit_type_variables_scope ();
 +      let tvar_ids = List.mapi (fun i _ -> Z.of_int i) tvars in
-+      ignore (PC.api_parse_inductive_cases tvar_ids [tvar_ids]);
++      let cases_used = List.map (fun _ -> tvar_ids) cases in
++      let checked_tvars =
++        match PC.api_parse_inductive_cases tvar_ids cases_used with
++        | PC.Ok ok_ids ->
++          List.filter_map (fun z -> List.nth_opt tvars (Z.to_int z)) ok_ids
++        | PC.Err _ -> []
++      in
 +      let cases =
 +        List.map
 +          (fun (cid, clabels, ctvars, cexpr) ->
 +             let inherited =
-+               List.filter (fun v -> not (List.mem v ctvars)) tvars
++               List.filter (fun v -> not (List.mem v ctvars)) checked_tvars
 +             in
 +             (cid, clabels, inherited @ ctvars, cexpr))
 +          cases
@@ -1375,7 +1400,7 @@ index c0cd0c6c5c..6abb2e7894 100644
        LDinductive_def(id, labels, tvars, params, cases)
      }
  | LEMMA poly_id COLON lexpr SEMICOLON
-@@ -1965,9 +2031,14 @@ indcases:
+@@ -1965,9 +2037,14 @@ indcases:
  ;
  
  

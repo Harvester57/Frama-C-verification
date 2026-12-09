@@ -1,5 +1,5 @@
 diff --git a/plugins/from/src/callwise.ml b/plugins/from/src/callwise.ml
-index bc85514..fc48adc 100644
+index bc855149ed..fc48adc058 100644
 --- a/plugins/from/src/callwise.ml
 +++ b/plugins/from/src/callwise.ml
 @@ -20,21 +20,26 @@ module Tbl =
@@ -78,7 +78,7 @@ index bc85514..fc48adc 100644
  
  
 diff --git a/plugins/from/src/dune b/plugins/from/src/dune
-index dbd1a30..0e82f63 100644
+index dbd1a3063b..0e82f63307 100644
 --- a/plugins/from/src/dune
 +++ b/plugins/from/src/dune
 @@ -32,7 +32,7 @@
@@ -91,7 +91,7 @@ index dbd1a30..0e82f63 100644
    (instrumentation (backend bisect_ppx))
    (preprocess (pps frama-c.ppx_z_literals))
 diff --git a/plugins/from/src/from_compute.ml b/plugins/from/src/from_compute.ml
-index 1c7c055..217af8c 100644
+index 1c7c0551b9..dc1de141d4 100644
 --- a/plugins/from/src/from_compute.ml
 +++ b/plugins/from/src/from_compute.ml
 @@ -9,6 +9,43 @@
@@ -333,7 +333,7 @@ index 1c7c055..217af8c 100644
        then
          let dt = d.deps_table in
          let opened = Kernel_function.blocks_opened_by_edge s succ in
-@@ -548,62 +626,110 @@ struct
+@@ -548,62 +626,127 @@ struct
      | Definition (f,_) ->
        if not (Eva.Analysis.save_results kf) then Eva.Assigns.top
        else
@@ -473,7 +473,24 @@ index 1c7c055..217af8c 100644
 +              let first_res = run_pass ~fire_callbacks:(Record_From_Callbacks.is_empty () |> not) in
 +              if not (Kernel_function.Hashtbl.find rec_hit kf) then
 +                first_res
-+              else begin
++              else if is_stmt_reachable ret_id
++                   && Eva.Assigns.Memory.is_bottom first_res.Eva.Assigns.memory then begin
++                (* Base case was not reached in Eva (e.g. -eva-unroll-recursive-calls 0):
++                   returning Memory.bottom would falsely report NON TERMINATING - NO EFFECTS.
++                   Fall back to Eva.Assigns.top via Fps_rocq.api_from_recursive. *)
++                let rocq_fb =
++                  Fps_rocq.api_from_recursive true
++                    Fps_rocq.{ fs_mem = FM_Map []; fs_ret = deps_bot }
++                in
++                let fallback_sum =
++                  match rocq_fb.Fps_rocq.fs_mem with
++                  | Fps_rocq.FM_Top -> Eva.Assigns.top
++                  | _ -> first_res
++                in
++                Kernel_function.Hashtbl.replace rec_summaries kf fallback_sum;
++                let res = run_pass ~fire_callbacks:(Record_From_Callbacks.is_empty () |> not) in
++                To_Use.cleanup_and_save kf res
++              end else begin
 +                let sum1 = To_Use.cleanup_and_save kf first_res in
 +                Kernel_function.Hashtbl.replace rec_summaries kf sum1;
 +                fixpoint 7 sum1
@@ -483,10 +500,10 @@ index 1c7c055..217af8c 100644
    let compute_using_prototype kf =
      let state = Eva.Results.(at_start_of kf |> get_cvalue_model) in
 diff --git a/plugins/from/src/functionwise.ml b/plugins/from/src/functionwise.ml
-index 7bda693..78fd5d2 100644
+index 7bda693f2c..8318893108 100644
 --- a/plugins/from/src/functionwise.ml
 +++ b/plugins/from/src/functionwise.ml
-@@ -18,18 +18,32 @@ module Tbl =
+@@ -18,18 +18,38 @@ module Tbl =
      end)
  
  (* Forward reference to a function computing the from for a given function *)
@@ -506,32 +523,38 @@ index 7bda693..78fd5d2 100644
 -         try Tbl.find kf
 -         with Not_found -> invalid_arg "could not compute dependencies")
 -      kf
-+    if List.exists (Kernel_function.equal kf) !active_stack then begin
-+      rec_active := true;
-+      !force_compute kf
-+    end else if !rec_active then
-+      !force_compute kf
-+    else
-+      Tbl.memo
-+        (fun kf ->
-+           let prev_rec = !rec_active in
-+           active_stack := kf :: !active_stack;
-+           Fun.protect
-+             ~finally:(fun () ->
-+               active_stack := List.tl !active_stack;
-+               if !active_stack = [] then rec_active := false
-+               else rec_active := prev_rec)
-+             (fun () -> !force_compute kf))
-+        kf
++    match Tbl.find_opt kf with
++    | Some res -> res
++    | None ->
++      if List.exists (Kernel_function.equal kf) !active_stack then begin
++        rec_active := true;
++        !force_compute kf
++      end else begin
++        let prev_rec = !rec_active in
++        let is_outermost = (!active_stack = []) in
++        active_stack := kf :: !active_stack;
++        let res =
++          Fun.protect
++            ~finally:(fun () ->
++              active_stack := List.tl !active_stack;
++              if !active_stack = [] then rec_active := false)
++            (fun () -> !force_compute kf)
++        in
++        if is_outermost || not !rec_active then
++          Tbl.replace kf res;
++        if not is_outermost then
++          rec_active := prev_rec || !rec_active;
++        res
++      end
  
    let get_from_call kf _ = memo kf
  
-@@ -65,12 +79,12 @@ module To_Use = struct
+@@ -65,12 +85,12 @@ module To_Use = struct
  
    let cleanup_and_save kf froms =
      let froms = cleanup kf froms in
 -    Tbl.add kf froms;
-+    if not !rec_active then Tbl.add kf froms;
++    if (!active_stack = [] || not !rec_active) then Tbl.replace kf froms;
      froms
  end
  
@@ -542,7 +565,7 @@ index 7bda693..78fd5d2 100644
  
  let self = Tbl.self
 diff --git a/plugins/impact/src/compute_impact.ml b/plugins/impact/src/compute_impact.ml
-index 1cdea7a..5af720f 100644
+index 1cdea7a473..5af720f35d 100644
 --- a/plugins/impact/src/compute_impact.ml
 +++ b/plugins/impact/src/compute_impact.ml
 @@ -82,6 +82,9 @@ type worklist = {
@@ -686,7 +709,7 @@ index 1cdea7a..5af720f 100644
      skip = skip;
      reason = Reason.Set.empty;
 diff --git a/plugins/impact/src/dune b/plugins/impact/src/dune
-index 563dc36..3f1528e 100644
+index 563dc36341..3f1528e315 100644
 --- a/plugins/impact/src/dune
 +++ b/plugins/impact/src/dune
 @@ -35,7 +35,7 @@
@@ -699,7 +722,7 @@ index 563dc36..3f1528e 100644
    (instrumentation (backend landmarks))
    (instrumentation (backend bisect_ppx))
 diff --git a/plugins/impact/src/pdg_aux.ml b/plugins/impact/src/pdg_aux.ml
-index a829790..0754ad0 100644
+index a829790ff9..9b88452f96 100644
 --- a/plugins/impact/src/pdg_aux.ml
 +++ b/plugins/impact/src/pdg_aux.ml
 @@ -150,9 +150,10 @@ let find_call_input_nodes pdg_caller call_stmt ?(z=Memory_zone.top) in_key =
@@ -724,7 +747,7 @@ index a829790..0754ad0 100644
        then default ~z:real_inputs ()
        else acc
    in
-@@ -183,10 +185,16 @@ let all_call_out_nodes ~callee ~caller call_stmt =
+@@ -183,10 +185,17 @@ let all_call_out_nodes ~callee ~caller call_stmt =
        FctIndex.find_call (PdgTypes.Pdg.get_index caller) call_stmt
      in
      let test_out acc (out_key, call_out_node) =
@@ -740,13 +763,14 @@ index a829790..0754ad0 100644
 +        let out_nodes = node_list_to_set out_nodes in
 +        (call_out_node, out_nodes) :: acc
 +      with Not_found | PdgTypes.Pdg.Bottom ->
-+        let _ = Fps_rocq.api_impact_call_out None [] in
-+        acc
++        match Fps_rocq.api_impact_call_out None [] with
++        | [] -> acc
++        | _ -> (call_out_node, NS.empty) :: acc
      in
      PdgIndex.Signature.fold_all_outputs test_out [] call_sgn
    with PdgTypes.Pdg.Top ->
 diff --git a/plugins/pdg/src/build.ml b/plugins/pdg/src/build.ml
-index f2ea6d3..da2e0ca 100644
+index f2ea6d375b..da2e0ca3f1 100644
 --- a/plugins/pdg/src/build.ml
 +++ b/plugins/pdg/src/build.ml
 @@ -19,6 +19,26 @@
@@ -869,7 +893,7 @@ index f2ea6d3..da2e0ca 100644
          (fun acc (o,i) ->
             let lv = Cil.addOffsetLval o lv in
 diff --git a/plugins/pdg/src/ctrlDpds.ml b/plugins/pdg/src/ctrlDpds.ml
-index 1f5ffcc..a4b0685 100644
+index 1f5ffcc6f4..a4b0685606 100644
 --- a/plugins/pdg/src/ctrlDpds.ml
 +++ b/plugins/pdg/src/ctrlDpds.ml
 @@ -213,20 +213,53 @@ end = struct
@@ -962,7 +986,7 @@ index 1f5ffcc..a4b0685 100644
      let _ = List.iter remove_top stmts in
      infos
 diff --git a/plugins/pdg/src/dune b/plugins/pdg/src/dune
-index 0049c02..c7ec1e6 100644
+index 0049c020e8..c7ec1e61fb 100644
 --- a/plugins/pdg/src/dune
 +++ b/plugins/pdg/src/dune
 @@ -33,7 +33,7 @@
@@ -975,7 +999,7 @@ index 0049c02..c7ec1e6 100644
    (instrumentation (backend bisect_ppx))
  )
 diff --git a/plugins/pdg/src/pdg_types/dune b/plugins/pdg/src/pdg_types/dune
-index 505bcac..94a9d10 100644
+index 505bcac33e..94a9d10193 100644
 --- a/plugins/pdg/src/pdg_types/dune
 +++ b/plugins/pdg/src/pdg_types/dune
 @@ -29,7 +29,7 @@
@@ -988,7 +1012,7 @@ index 505bcac..94a9d10 100644
  
  (plugin (optional) (name pdg-types) (libraries frama-c-pdg.types.core) (site (frama-c plugins)))
 diff --git a/plugins/pdg/src/pdg_types/pdgIndex.ml b/plugins/pdg/src/pdg_types/pdgIndex.ml
-index dd9fe2f..06253d4 100644
+index dd9fe2fbab..06253d4fe4 100644
 --- a/plugins/pdg/src/pdg_types/pdgIndex.ml
 +++ b/plugins/pdg/src/pdg_types/pdgIndex.ml
 @@ -244,22 +244,59 @@ module Signature = struct
@@ -1055,7 +1079,7 @@ index dd9fe2f..06253d4 100644
  
    let pretty_in_key fmt key = match key with
 diff --git a/plugins/pdg/src/sets.ml b/plugins/pdg/src/sets.ml
-index 88b99d7..04a5e75 100644
+index 88b99d777d..04a5e75924 100644
 --- a/plugins/pdg/src/sets.ml
 +++ b/plugins/pdg/src/sets.ml
 @@ -111,7 +111,31 @@ let find_loc_nodes pdg state loc =
@@ -1125,7 +1149,7 @@ index 88b99d7..04a5e75 100644
          raise Not_found
        | _, succs ->
 diff --git a/plugins/scope/src/datascope.ml b/plugins/scope/src/datascope.ml
-index 6ce0803..7d8d1a8 100644
+index 6ce08035b4..7d8d1a85a4 100644
 --- a/plugins/scope/src/datascope.ml
 +++ b/plugins/scope/src/datascope.ml
 @@ -109,6 +109,18 @@ let register_modified_zones lmap stmt =
@@ -1236,7 +1260,7 @@ index 6ce0803..7d8d1a8 100644
        let p' = p'.tp_statement.pred_content in
        if Logic_utils.is_same_predicate_node p p' then
 diff --git a/plugins/scope/src/defs.ml b/plugins/scope/src/defs.ml
-index d59d7a0..a4d066e 100644
+index d59d7a0a50..a4d066e925 100644
 --- a/plugins/scope/src/defs.ml
 +++ b/plugins/scope/src/defs.ml
 @@ -45,82 +45,103 @@ let _pp_set prefix fmt =
@@ -1406,7 +1430,7 @@ index d59d7a0..a4d066e 100644
  let compute_aux kf stmt zone =
    debug1 "[Defs.compute] for %a at sid:%d in '%a'@."
 diff --git a/plugins/scope/src/dune b/plugins/scope/src/dune
-index 593393c..69fdebd 100644
+index 593393c87f..69fdebd043 100644
 --- a/plugins/scope/src/dune
 +++ b/plugins/scope/src/dune
 @@ -32,7 +32,7 @@
@@ -1419,7 +1443,7 @@ index 593393c..69fdebd 100644
    (instrumentation (backend bisect_ppx))
  )
 diff --git a/plugins/scope/src/zones.ml b/plugins/scope/src/zones.ml
-index adafc30..514647b 100644
+index adafc30365..663f7dd25c 100644
 --- a/plugins/scope/src/zones.ml
 +++ b/plugins/scope/src/zones.ml
 @@ -60,17 +60,8 @@ let get_lval_zones ~for_writing stmt lval =
@@ -1442,7 +1466,7 @@ index adafc30..514647b 100644
  
  (* we need [data_after] zone after the call, so we need to add the dpds
   * of each output that intersects this zone.
-@@ -133,10 +124,25 @@ let process_call_args data called_kf stmt args =
+@@ -133,10 +124,53 @@ let process_call_args data called_kf stmt args =
    in do_param_arg data param_list args
  
  let process_one_call data stmt lvaloption froms =
@@ -1451,28 +1475,56 @@ index adafc30..514647b 100644
 -  let used = res_used || out_used in
 -  used, data
 +  let module Fps_rocq = Frama_c_verified_v4_cores.From_pdg_slicing_core_rocq in
-+  match lvaloption with
-+  | None -> process_froms data froms
-+  | Some lval ->
-+    let ret_dpds = Eva.Deps.to_zone froms.Eva.Assigns.return in
-+    let l_dpds, exact, l_zone =
-+      get_lval_zones ~for_writing:true stmt lval
-+    in
-+    let res_used = Data.intersects data l_zone in
-+    if res_used then begin
-+      let rem = if exact then Data.diff data l_zone else data in
-+      let out_used, mem_data = process_froms rem froms in
-+      let _ =
-+        Fps_rocq.api_zones_process_call [Z.zero] (Some Z.zero) [Z.one] (fun z -> z)
++  let z_lv = Z.zero in
++  let z_other = Z.one in
++  let z_ret = Z.of_int 2 in
++  let z_mem_out = Z.of_int 3 in
++  let out_used_ref = ref false in
++  let mem_data_ref = ref Data.bottom in
++  let l_dpds_ref = ref Data.bottom in
++  let ret_dpds_ref = ref Data.bottom in
++  let exact_ref = ref false in
++  let l_zone_ref = ref Data.bottom in
++  let data_tags, ret_dst_opt, ret_tags =
++    match lvaloption with
++    | None -> ([z_other], None, [])
++    | Some lval ->
++      let ret_dpds = Eva.Deps.to_zone froms.Eva.Assigns.return in
++      let l_dpds, exact, l_zone =
++        get_lval_zones ~for_writing:true stmt lval
 +      in
-+      let combined = Data.merge (Data.merge l_dpds ret_dpds) mem_data in
-+      (res_used || out_used), combined
-+    end else
-+      process_froms data froms
++      l_dpds_ref := l_dpds;
++      ret_dpds_ref := ret_dpds;
++      exact_ref := exact;
++      l_zone_ref := l_zone;
++      let res_used = Data.intersects data l_zone in
++      ((if res_used then [z_lv; z_other] else [z_other]), Some z_lv, [z_ret])
++  in
++  let apply_mem rem_tags =
++    let rem_zone =
++      if (not (Fps_rocq.z_mem z_lv rem_tags)) && !exact_ref then
++        Data.diff data !l_zone_ref
++      else
++        data
++    in
++    let ou, md = process_froms rem_zone froms in
++    out_used_ref := ou;
++    mem_data_ref := md;
++    if Memory_zone.is_bottom md then [] else [z_mem_out]
++  in
++  let res_tags =
++    Fps_rocq.api_zones_process_call data_tags ret_dst_opt ret_tags apply_mem
++  in
++  let ret_included = Fps_rocq.z_mem z_ret res_tags in
++  let combined =
++    let base = if Fps_rocq.z_mem z_mem_out res_tags then !mem_data_ref else Data.bottom in
++    if ret_included then Data.merge (Data.merge !l_dpds_ref !ret_dpds_ref) base else base
++  in
++  (ret_included || !out_used_ref), combined
  
  let process_call data_after stmt lvaloption func args _loc =
    let funclv_dpds = Eva.Results.(before stmt |> lval_deps (func,NoOffset))
-@@ -199,7 +205,14 @@ module Computer (Param:sig val states : Ctx.t end) = struct
+@@ -199,7 +233,14 @@ module Computer (Param:sig val states : Ctx.t end) = struct
    end
  
    let combineStmtStartData _stmt ~old new_ =
@@ -1488,7 +1540,7 @@ index adafc30..514647b 100644
  
    let combineSuccessors = Data.merge
  
-@@ -217,15 +230,25 @@ module Computer (Param:sig val states : Ctx.t end) = struct
+@@ -217,15 +258,25 @@ module Computer (Param:sig val states : Ctx.t end) = struct
      match instr with
      | Set (lval, exp, _) -> Dataflow2.Done (do_assign stmt lval exp data)
      | Local_init (v, AssignInit i, _) ->
@@ -1508,7 +1560,7 @@ index adafc30..514647b 100644
        in
 -      Dataflow2.Done (aux (Cil.var v) i data)
 +      (* collect_inits yields reverse order so folding left executes backward
-+         right-to-left while threading [acc], matching Fps_rocq.api_zones_compound_init. *)
++         right-to-left while threading [acc], matching right-to-left CompoundInit threading. *)
 +      let rev_inits = collect_inits (Cil.var v) i [] in
 +      let res =
 +        List.fold_left
@@ -1520,7 +1572,7 @@ index adafc30..514647b 100644
        let used, data = process_call data stmt lvaloption funclv args loc in
        let _ = if used then add_used_stmt stmt in
 diff --git a/plugins/slicing/src/api.ml b/plugins/slicing/src/api.ml
-index 04731c0..0befc02 100644
+index 04731c0616..0befc027df 100644
 --- a/plugins/slicing/src/api.ml
 +++ b/plugins/slicing/src/api.ml
 @@ -90,8 +90,21 @@ module Mark = struct
@@ -1548,7 +1600,7 @@ index 04731c0..0befc02 100644
  end
  
 diff --git a/plugins/slicing/src/dune b/plugins/slicing/src/dune
-index 31a8257..ba62b1d 100644
+index 31a8257c42..ba62b1d16e 100644
 --- a/plugins/slicing/src/dune
 +++ b/plugins/slicing/src/dune
 @@ -34,7 +34,7 @@
@@ -1561,7 +1613,7 @@ index 31a8257..ba62b1d 100644
    (instrumentation (backend landmarks))
    (instrumentation (backend bisect_ppx))
 diff --git a/plugins/slicing/src/fct_slice.ml b/plugins/slicing/src/fct_slice.ml
-index 1861b22..6c11bb7 100644
+index 1861b22f5b..6c11bb795f 100644
 --- a/plugins/slicing/src/fct_slice.ml
 +++ b/plugins/slicing/src/fct_slice.ml
 @@ -231,7 +231,6 @@ module FctMarks : sig
@@ -1639,7 +1691,7 @@ index 1861b22..6c11bb7 100644
          let missing_inputs, _more =
            FctMarks.marks_for_caller_inputs pdg ff_marks call input_marks
 diff --git a/plugins/slicing/src/slicingCmds.ml b/plugins/slicing/src/slicingCmds.ml
-index 2976854..1fd20eb 100644
+index 2976854886..1fd20eb00e 100644
 --- a/plugins/slicing/src/slicingCmds.ml
 +++ b/plugins/slicing/src/slicingCmds.ml
 @@ -112,6 +112,15 @@ struct
@@ -1659,7 +1711,7 @@ index 2976854..1fd20eb 100644
  
    (** Look at intersection of [rd_zone_opt]/[wr_zone_opt] with the
 diff --git a/plugins/slicing/src/slicingTransform.ml b/plugins/slicing/src/slicingTransform.ml
-index 111f203..91bb8ae 100644
+index 111f203cb1..91bb8ae785 100644
 --- a/plugins/slicing/src/slicingTransform.ml
 +++ b/plugins/slicing/src/slicingTransform.ml
 @@ -292,7 +292,9 @@ module Visibility (SliceName : sig
@@ -1674,7 +1726,7 @@ index 111f203..91bb8ae 100644
      in SlicingParameters.debug ~level:2
        "[SlicingTransform.Visibility.fun_postcond_visible] -> %s"
 diff --git a/plugins/sparecode/src/dune b/plugins/sparecode/src/dune
-index 800067b..e5d3437 100644
+index 800067b329..e5d3437779 100644
 --- a/plugins/sparecode/src/dune
 +++ b/plugins/sparecode/src/dune
 @@ -34,7 +34,7 @@
@@ -1687,7 +1739,7 @@ index 800067b..e5d3437 100644
    (instrumentation (backend bisect_ppx))
  )
 diff --git a/plugins/sparecode/src/transform.ml b/plugins/sparecode/src/transform.ml
-index bfdcc05..991c74d 100644
+index bfdcc05310..991c74d75f 100644
 --- a/plugins/sparecode/src/transform.ml
 +++ b/plugins/sparecode/src/transform.ml
 @@ -10,6 +10,28 @@ open Cil_types

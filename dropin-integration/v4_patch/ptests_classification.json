@@ -17,7 +17,11 @@
   },
   "tests/syntax/line_number.0": {
     "category": "soundness_fix",
-    "reason": "Parser_core #336 fix (logic_preprocess.mll api_pp_emit_oneline): preserves single-line //@ annotations verbatim instead of rewriting them to /*@ ... */ (same line 6 syntax error)."
+    "reason": "Parser_core #336 fix (logic_preprocess.mll api_pp_emit_oneline): preserves single-line //@ annotations verbatim instead of rewriting them to /*@ ... */ (exact line 6 syntax error preserved)."
+  },
+  "tests/syntax/ghost_else_bad.2": {
+    "category": "precision",
+    "reason": "Parser_core #336 fix (clexer.mll deferred one-line newline): same User Error syntax error before or at token else; diagnostic span covers lines 48-49 (showing both //@ ensures \\true ; and else) while preserving exact line 6 on line_number.0."
   },
   "plugins/eva/tests/builtins/memcpy.0": {
     "category": "soundness_fix",
@@ -33,15 +37,15 @@
   },
   "plugins/eva/tests/value/recursion.0": {
     "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #313 fix (from/from_compute.ml api_from_recursive): bounded Kleene fixpoint over recursive call cycles instead of premature cache shortcut."
+    "reason": "FromPdgSlicing_core #313 fix (from/from_compute.ml api_from_recursive): under -eva-unroll-recursive-calls 0 where Eva does not reach recursive base cases, falls back soundly to FROMTOP via api_from_recursive rather than dropping recursive dependencies or falsely claiming NON TERMINATING."
   },
   "plugins/eva/tests/value/recursion.1": {
     "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #313 fix (from/from_compute.ml api_from_recursive): bounded Kleene fixpoint over recursive call cycles instead of premature cache shortcut."
+    "reason": "FromPdgSlicing_core #313 fix (from/from_compute.ml + functionwise.ml api_from_recursive): bounded Kleene fixpoint without premature cycle caching preserves all mutual-recursion writes (even_ptr/odd_ptr on a and b) and adds missed recursive dependencies in precond and binary_search."
   },
   "plugins/eva/tests/value/recursion.2": {
     "category": "soundness_fix",
-    "reason": "FromPdgSlicing_core #313 fix (from/from_compute.ml api_from_recursive): bounded Kleene fixpoint over recursive call cycles instead of premature cache shortcut."
+    "reason": "FromPdgSlicing_core #313 fix (from/from_compute.ml + functionwise.ml api_from_recursive): bounded Kleene fixpoint over recursive call cycles instead of premature cache shortcut."
   },
   "plugins/eva/tests/value/video_detect.0": {
     "category": "soundness_fix",

@@ -5,7 +5,7 @@ This directory composes all five drop-in layers read-only into a single unified 
 - **Track 2 kernel patch** ([`../kernel_patch/verified-kernel.patch`](../kernel_patch/verified-kernel.patch)): 13 files in `src/kernel/` (`+574/-32`), linking `frama-c.verified_cores` (`Ival_core`, `Fval_core`, `BuiltinsFloat_core`, `Cvalue_core`, `Offsetmap_core`, and `Model_core`).
 - **Engine taint hooks** ([`../engine_patch/verified-engine.patch`](../engine_patch/verified-engine.patch)): 8 files in `plugins/eva/src/` (`+190/-1`), linking `frama-c.verified_engine_cores` (`Taint_core` engine hooks).
 - **Non-Eva verified subsystem patch** ([`../non_eva_patch/verified-non-eva.patch`](../non_eva_patch/verified-non-eva.patch)): 23 files across `src/lib/`, `src/kernel/`, `plugins/rte/`, and `plugins/wp/` (`+394/-95`), linking `frama-c.verified_non_eva_cores` (`Rte_core`, `AcslTyping_core`, `Cil_core`, `CilTransform_core`, `WpQed_core`, `WpVc_core`, and `WpRegionWhy3_core`).
-- **Unified v4 verified subsystem layer** ([`../v4_patch/README.md`](../v4_patch/README.md)): 57 files across 5 pairwise file-disjoint sub-patches (`lib_reexport`, `parser`, `kernelspec`, `wpbackend`, `fps`, `+2,787/-869`), linking `frama-c.verified_v4_cores` (`Parser_core`, `KernelSpec_core`, `WpBackend_core`, and `FromPdgSlicing_core`).
+- **Unified v4 verified subsystem layer** ([`../v4_patch/README.md`](../v4_patch/README.md)): 57 files across 5 pairwise file-disjoint sub-patches (`lib_reexport`, `parser`, `kernelspec`, `wpbackend`, `fps`, `+2,858/-870`), linking `frama-c.verified_v4_cores` (`Parser_core`, `KernelSpec_core`, `WpBackend_core`, and `FromPdgSlicing_core`).
 - **Track 1 Eva domain plugins** ([`../eva_plugins/build.sh`](../eva_plugins/build.sh)) plus the 9-line taint overlay ([`../engine_patch/verified-taint-overlay.patch`](../engine_patch/verified-taint-overlay.patch), built via [`../engine_patch/build_overlay_plugin.sh`](../engine_patch/build_overlay_plugin.sh)): `verified-sign`, `verified-equality`, `verified-symbolic-locs`, `verified-octagon`, `verified-gauges`, `verified-bitwise`, `verified-multidim`, and overlaid `verified-taint`.
 
 All numbers below come directly from [`../reports/unified_dropin_report.json`](../reports/unified_dropin_report.json), produced offline on `framac-dropin-src:local` by [`./run_unified_dropin.sh`](./run_unified_dropin.sh) and [`./unified_report.py`](./unified_report.py). The combined trusted computing base is audited in [`./TCB_AUDIT.md`](./TCB_AUDIT.md).
@@ -26,7 +26,7 @@ All numbers below come directly from [`../reports/unified_dropin_report.json`](.
 
 - **Strict patch isolation:** `kernel_patch` (13 files under `src/kernel/`), `engine_patch` (8 files under `plugins/eva/src/`), `non_eva_patch` (23 files), and the 5 `v4_patch` sub-patches (`lib_reexport`: 1 file, `parser`: 8 files, `kernelspec`: 9 files, `wpbackend`: 15 files, `fps`: 24 files) have **0 overlap with `kernel_patch` and `engine_patch`** and **0 pairwise overlap among the 5 `v4_patch` sub-patches** (`96` distinct upstream files total; 5 files cleanly layered between `v4_patch` and `non_eva_patch`).
 - **Zero library collision:** `frama-c.verified_cores` (`src/verified_cores/`), `frama-c.verified_engine_cores` (`src/verified_engine_cores/`), `frama-c.verified_non_eva_cores` (`src/verified_non_eva_cores/`), and `frama-c.verified_v4_cores` (`src/verified_v4_cores/`, re-exported alongside `frama-c.verified_non_eva_cores` via `src/lib/dune`) coexist in one tree without conflict.
-- **Single rebuild and install:** `50.893 s` (`dune build @install` + `dune install --release`).
+- **Single rebuild and install:** `49.716 s` (`dune build @install` + `dune install --release`).
 - **Frama-C `35.0~~dev` plugin compatibility:** All eight Track 1 adapters (`verified_sign`, `verified_equality`, `verified_symbolic_locs`, `verified_octagon`, `verified_gauges`, `verified_bitwise`, `verified_multidim`, and overlaid `verified_taint`) compile cleanly with **0 API deltas**, dynlink together in one `-load-module` invocation, and register `verified-bitwise`, `verified-equality`, `verified-gauges`, `verified-multidim`, `verified-octagon`, `verified-sign`, `verified-symbolic-locs`, and `verified-taint`.
 
 ## End-to-End Live Defect Verification
@@ -92,16 +92,16 @@ All nineteen upstream suites (`2,207` test cases total: all 11 v3 Eva/RTE/WP sui
 | `plugins/wp/tests/wp_tip` | 10 | 9 | 1 | 1 | 0 | 0 |
 | `plugins/wp/tests/wp_typed` | 64 | 64 | 0 | 0 | 0 | 0 |
 | `tests/spec` | 230 | 226 | 4 | 3 | 1 | 0 |
-| `tests/syntax` | 563 | 562 | 1 | 1 | 0 | 0 |
-| **Total** | **2207** | **2148** | **59** | **54** | **5** | **0** |
+| `tests/syntax` | 563 | 561 | 2 | 1 | 1 | 0 |
+| **Total** | **2207** | **2147** | **60** | **54** | **6** | **0** |
 
-- **Exact breakdown of the `59` classified differences (`0` unexpected regressions):**
+- **Exact breakdown of the `60` classified differences (`0` unexpected regressions):**
   - `31` inherited v3 differences (`3` `Offsetmap_core` `#7`, `5` engine taint hooks, `6` standalone Non-Eva `#194`/`#232`/`#300`, `1` cross-layer `#194`, `16` cross-layer `#243`),
   - `2` inherited v3 Non-Eva differences exposed by adding `tests/spec` (`abrupt.0` `#245`, `bts0283.0` `#243`),
-  - `3` `Parser_core` differences (`tests/spec/assigns_array.0` benign print order `#340`, `tests/spec/precedence.0` unary `+` preservation `#341`, `tests/syntax/line_number.0` `//@` preservation `#336`),
+  - `4` `Parser_core` differences (`tests/spec/assigns_array.0` benign print order `#340`, `tests/spec/precedence.0` unary `+` preservation `#341`, `tests/syntax/line_number.0` `//@` preservation at exact line `6` `#336`, `tests/syntax/ghost_else_bad.2` exact multi-line span `lines 48-49` on `#336`),
   - `2` `KernelSpec_core` soundness fixes (`plugins/report/tests/report/hyp.{0,1}` dead-hypothesis consolidation `#212`/`#215`),
   - `21` `FromPdgSlicing_core` soundness fixes (`10` across `plugins/eva/tests/{builtins,secure_flow,value}` for `#313`/`#314`/`#315`/`#329`, plus `11` across `impact`, `pdg`, `slicing`, `sparecode` for `#315`/`#318`/`#325`/`#326`/`#327`).
-- **Eva suite timing (3 forced runs across all 4 Eva suites):** native median `22.474 s` (`22.788`, `22.474`, `22.338`), unified median `24.798 s` (`24.798`, `25.043`, `24.45`), ratio `1.1034x`.
+- **Eva suite timing (3 forced runs across all 4 Eva suites):** native median `22.446 s` (`22.592`, `22.446`, `22.432`), unified median `22.984 s` (`22.984`, `22.979`, `23.152`), ratio `1.0240x`.
 - **Upstream domain tests (`11/11` exit `0`):**
   - `octagon` (`4/4` exact parity), `gauges` (`1/1` exact parity), `bitwise` (`4/4` exact parity), and `multidim` (`2/2` exit `0`, exact assertion and statement parity).
 
@@ -111,14 +111,14 @@ Every program is timed across 5 runs after 1 warm-up with `Gc.quick_stat` counte
 
 | Comparison | Programs | Median time ratio | Geomean time ratio | Max time ratio | Minor words median | Major words median | Same statuses | Same alarms | Soundness misses (nat / uni) | Unchecked oracles (nat / uni) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: | :---: |
-| `cvalue` (native vs unified 25-core) | 20 | 1.0219 | 1.0179 | 1.1057 | 1.0653 | 0.9999 | 20/20 | 20/20 | 0 / 0 | 0 / 0 |
-| `cvalue,taint` (native vs unified native `taint`) | 20 | 1.0244 | 1.0204 | 1.0784 | 1.0646 | 1.0002 | 20/20 | 20/20 | 0 / 0 | 0 / 0 |
-| `cvalue,taint` (native vs unified overlaid `verified-taint`) | 20 | 1.0486 | 1.0414 | 1.1102 | 1.0730 | 1.0116 | 20/20 | 20/20 | 0 / 0 | 0 / 0 |
-| `cvalue,octagon` (native vs unified `verified-octagon`) | 20 | 1.0358 | 1.0324 | 1.0868 | 1.0853 | 1.0265 | 20/20 | 20/20 | 0 / 0 | 0 / 0 |
-| `cvalue,gauges` (native vs unified `verified-gauges`) | 20 | 1.0421 | 1.0417 | 1.1544 | 1.0812 | 1.0157 | 20/20 | 20/20 | 0 / 0 | 0 / 0 |
-| `cvalue,bitwise` (native vs unified `verified-bitwise`) | 20 | 1.0696 | 1.0837 | 1.3256 | 1.0965 | 1.0530 | 20/20 | 20/20 | 0 / 0 | 0 / 0 |
-| `cvalue` vs unified `cvalue,verified-multidim` | 20 | 1.3802 | 1.4218 | 2.9019 | 1.4582 | 1.2056 | 19/20 | 15/20 | 0 / 0 | 0 / 0 |
-| Full stack (7-domain native vs 8-domain unified + overlaid) | 20 | 1.5526 | 1.6137 | 2.8163 | 1.7367 | 1.3598 | 19/20 | 16/20 | 0 / 0 | 0 / 0 |
+| `cvalue` (native vs unified 25-core) | 20 | 1.0258 | 1.0274 | 1.0893 | 1.0653 | 0.9998 | 20/20 | 20/20 | 0 / 0 | 0 / 0 |
+| `cvalue,taint` (native vs unified native `taint`) | 20 | 1.0263 | 1.0275 | 1.0703 | 1.0646 | 0.9986 | 20/20 | 20/20 | 0 / 0 | 0 / 0 |
+| `cvalue,taint` (native vs unified overlaid `verified-taint`) | 20 | 1.0506 | 1.0528 | 1.1351 | 1.0727 | 1.0116 | 20/20 | 20/20 | 0 / 0 | 0 / 0 |
+| `cvalue,octagon` (native vs unified `verified-octagon`) | 20 | 1.0412 | 1.0475 | 1.1156 | 1.0853 | 1.0265 | 20/20 | 20/20 | 0 / 0 | 0 / 0 |
+| `cvalue,gauges` (native vs unified `verified-gauges`) | 20 | 1.0474 | 1.0575 | 1.2302 | 1.0812 | 1.0157 | 20/20 | 20/20 | 0 / 0 | 0 / 0 |
+| `cvalue,bitwise` (native vs unified `verified-bitwise`) | 20 | 1.0648 | 1.0824 | 1.3502 | 1.0965 | 1.0529 | 20/20 | 20/20 | 0 / 0 | 0 / 0 |
+| `cvalue` vs unified `cvalue,verified-multidim` | 20 | 1.3872 | 1.4277 | 3.0082 | 1.4582 | 1.2056 | 19/20 | 15/20 | 0 / 0 | 0 / 0 |
+| Full stack (7-domain native vs 8-domain unified + overlaid) | 20 | 1.5926 | 1.6290 | 2.7975 | 1.7367 | 1.3598 | 19/20 | 16/20 | 0 / 0 | 0 / 0 |
 
 Native `multidim` aborts on recursive corpus programs (`b11`, `b12`, `b13`), so `cvalue,verified-multidim` is timed against native `cvalue` and the full 8-domain verified stack is timed against the 7-domain native stack (all native domains except `multidim`). All `160` unified program-config runs exit `0` with `0` soundness misses and `0` unchecked oracle values (`768/768` contained).
 

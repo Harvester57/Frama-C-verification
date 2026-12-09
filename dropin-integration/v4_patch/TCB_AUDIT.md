@@ -29,11 +29,11 @@ All four extracted cores are audited in their stage directories for zero `Admitt
 | Sub-patch | Upstream surface | Files | Delta | Routed Rocq symbols |
 | :--- | :--- | ---: | :--- | ---: |
 | [`./patches/lib_reexport.patch`](./patches/lib_reexport.patch) | `src/lib/dune` | 1 | `+1/-1` | Re-exports `frama-c.verified_v4_cores` |
-| [`./patches/parser.patch`](./patches/parser.patch) | `src/kernel/internals/parsing/*` | 8 | `+828/-322` | 34 `Parser_core_rocq` symbols |
+| [`./patches/parser.patch`](./patches/parser.patch) | `src/kernel/internals/parsing/*` | 8 | `+842/-323` | 34 `Parser_core_rocq` symbols |
 | [`./patches/kernelspec.patch`](./patches/kernelspec.patch) | `src/kernel/{services/ast_data,internals/typing}/*`, `plugins/{report,reduc}/src/*` | 9 | `+617/-178` | 10 `Kernel_spec_core_rocq` symbols |
-| [`./patches/wpbackend.patch`](./patches/wpbackend.patch) | `src/lib/qed/*`, `plugins/wp/src/*` | 15 | `+516/-81` | 19 `Wp_backend_core_rocq` symbols |
-| [`./patches/fps.patch`](./patches/fps.patch) | `plugins/{from,pdg,slicing,sparecode,impact,scope}/src/*` | 24 | `+825/-287` | 30 `From_pdg_slicing_core_rocq` symbols |
-| **Total** | **5 pairwise disjoint sub-patches** | **57** | **`+2,787/-869`** | **93 distinct Rocq core symbols** |
+| [`./patches/wpbackend.patch`](./patches/wpbackend.patch) | `src/lib/qed/*`, `plugins/wp/src/*` | 15 | `+521/-81` | 19 `Wp_backend_core_rocq` symbols |
+| [`./patches/fps.patch`](./patches/fps.patch) | `plugins/{from,pdg,slicing,sparecode,impact,scope}/src/*` | 24 | `+877/-287` | 30 `From_pdg_slicing_core_rocq` symbols |
+| **Total** | **5 pairwise disjoint sub-patches** | **57** | **`+2,858/-870`** | **93 distinct Rocq core symbols** |
 
 Five of the 57 files (`src/lib/dune`, `plugins/wp/src/{dune,Cfloat.ml,ProverScript.ml,TacSplit.ml}`) cleanly layer on top of [`../non_eva_patch/verified-non-eva.patch`](../non_eva_patch/verified-non-eva.patch), preserving all 29 v3 Non-Eva fixes intact; the remaining 52 files are untouched by any earlier patch layer. Neither `src/kernel/dune` nor `src/kernel/services/ast_queries/logic_const.ml` nor `src/kernel/internals/typing/cfg.ml` is modified by `v4_patch`.
 
