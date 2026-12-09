@@ -1,0 +1,57 @@
+{
+  "stage": "Hptmap_core",
+  "status": "passed",
+  "workload": "1pct_mutated_join",
+  "o_changed_scaling_confirmed": true,
+  "summary_n4096": {
+    "speedup_pure_phys_vs_ocaml_avl": 14.38,
+    "speedup_hc_vs_ocaml_avl": 2.58,
+    "speedup_pure_phys_vs_no_fast_eq": 26.15,
+    "alloc_reduction_pure_phys_vs_ocaml_avl": 7.46,
+    "alloc_reduction_hc_vs_ocaml_avl": 5.18,
+    "revert_workload_hc_speedup_vs_pure": 3.32,
+    "revert_workload_hc_alloc_reduction_vs_pure": 10.74
+  },
+  "rows": [
+    {
+      "n": 64,
+      "mutated": 1,
+      "hptmap_core_pure_phys": {"us_per_op": 0.144, "minor_words_per_op": 196.6, "major_words_per_op": 15.6, "total_words_per_op": 212.2, "iters": 4000},
+      "hptmap_core_hc": {"us_per_op": 0.781, "minor_words_per_op": 262.1, "major_words_per_op": 0.1, "total_words_per_op": 262.2, "iters": 4000},
+      "hptmap_core_no_fast_eq": {"us_per_op": 1.720, "minor_words_per_op": 1835.0, "major_words_per_op": 2.3, "total_words_per_op": 1837.3, "iters": 2000},
+      "framac_hptmap_nocache": {"us_per_op": 0.347, "minor_words_per_op": 327.7, "major_words_per_op": 0.1, "total_words_per_op": 327.8, "iters": 4000},
+      "ocaml_map_avl": {"us_per_op": 1.155, "minor_words_per_op": 786.4, "major_words_per_op": 0.6, "total_words_per_op": 787.0, "iters": 2000}
+    },
+    {
+      "n": 256,
+      "mutated": 2,
+      "hptmap_core_pure_phys": {"us_per_op": 0.344, "minor_words_per_op": 393.2, "major_words_per_op": 0.2, "total_words_per_op": 393.4, "iters": 2000},
+      "hptmap_core_hc": {"us_per_op": 2.289, "minor_words_per_op": 524.3, "major_words_per_op": 0.2, "total_words_per_op": 524.5, "iters": 2000},
+      "hptmap_core_no_fast_eq": {"us_per_op": 6.912, "minor_words_per_op": 7602.1, "major_words_per_op": 28.6, "total_words_per_op": 7630.7, "iters": 1000},
+      "framac_hptmap_nocache": {"us_per_op": 0.771, "minor_words_per_op": 655.4, "major_words_per_op": 0.1, "total_words_per_op": 655.5, "iters": 2000},
+      "ocaml_map_avl": {"us_per_op": 4.614, "minor_words_per_op": 3407.9, "major_words_per_op": 2.9, "total_words_per_op": 3410.7, "iters": 1000}
+    },
+    {
+      "n": 1024,
+      "mutated": 10,
+      "hptmap_core_pure_phys": {"us_per_op": 1.601, "minor_words_per_op": 1966.0, "major_words_per_op": 3.0, "total_words_per_op": 1969.1, "iters": 800},
+      "hptmap_core_hc": {"us_per_op": 7.578, "minor_words_per_op": 2949.1, "major_words_per_op": 0.9, "total_words_per_op": 2950.0, "iters": 800},
+      "hptmap_core_no_fast_eq": {"us_per_op": 32.467, "minor_words_per_op": 30146.3, "major_words_per_op": 514.6, "total_words_per_op": 30660.9, "iters": 400},
+      "framac_hptmap_nocache": {"us_per_op": 3.534, "minor_words_per_op": 2949.1, "major_words_per_op": 0.7, "total_words_per_op": 2949.8, "iters": 800},
+      "ocaml_map_avl": {"us_per_op": 20.132, "minor_words_per_op": 14090.1, "major_words_per_op": 157.1, "total_words_per_op": 14247.2, "iters": 400}
+    },
+    {
+      "n": 4096,
+      "mutated": 40,
+      "hptmap_core_pure_phys": {"us_per_op": 6.516, "minor_words_per_op": 7864.1, "major_words_per_op": 26.6, "total_words_per_op": 7890.8, "iters": 300},
+      "hptmap_core_hc": {"us_per_op": 36.343, "minor_words_per_op": 11359.4, "major_words_per_op": 4.4, "total_words_per_op": 11363.8, "iters": 300},
+      "hptmap_core_no_fast_eq": {"us_per_op": 170.401, "minor_words_per_op": 122332.4, "major_words_per_op": 7561.0, "total_words_per_op": 129893.3, "iters": 150},
+      "framac_hptmap_nocache": {"us_per_op": 18.730, "minor_words_per_op": 12233.1, "major_words_per_op": 2.6, "total_words_per_op": 12235.7, "iters": 300},
+      "ocaml_map_avl": {"us_per_op": 93.721, "minor_words_per_op": 55923.7, "major_words_per_op": 2951.0, "total_words_per_op": 58874.7, "iters": 150}
+    }
+  ],
+  "revert_workload_n4096": {
+    "pure_phys_broken_sharing": {"us_per_op": 139.220, "minor_words_per_op": 115997.0, "major_words_per_op": 6054.9, "total_words_per_op": 122051.9, "iters": 200},
+    "hc_recovered_sharing": {"us_per_op": 41.943, "minor_words_per_op": 11359.4, "major_words_per_op": 4.5, "total_words_per_op": 11364.0, "iters": 300}
+  }
+}

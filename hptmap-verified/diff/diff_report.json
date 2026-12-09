@@ -1,0 +1,22 @@
+{
+  "stage": "Hptmap_core",
+  "status": "passed",
+  "frama_c_version": "35.0~~dev (Bromine)",
+  "docker_image": "framac-dropin-src:local",
+  "network": "none",
+  "seed": 42,
+  "total_checks": 21312,
+  "unexpected_mismatches": 0,
+  "mismatches": [],
+  "live_defects": [
+    {"id": "HPT-01", "github_issue": 416, "upstream_location": "src/lib/utils/hptmap.ml:868-899", "reproduced_live": true, "control_passed": true, "rocq_buggy_model_matched": true, "verified_fixed_ok": true, "summary": "Hptmap.replace fails to collapse Empty Branch children on None deletion"},
+    {"id": "HPT-02", "github_issue": 417, "upstream_location": "src/lib/utils/hptmap.ml:1321-1337", "reproduced_live": true, "control_passed": true, "rocq_buggy_model_matched": true, "verified_fixed_ok": true, "summary": "Hptmap.replace_key hardcodes ~symmetric:true ~idempotent:true on internal join"},
+    {"id": "HPT-03", "github_issue": 418, "upstream_location": "src/lib/utils/hptmap.ml:648-666", "reproduced_live": true, "control_passed": true, "rocq_buggy_model_matched": true, "verified_fixed_ok": true, "summary": "Hptmap.Make initial_values crashes with assert false on lists of length >= 2"},
+    {"id": "HPT-04", "github_issue": 419, "upstream_location": "src/lib/utils/hptmap.ml:1340-1361", "reproduced_live": true, "control_passed": true, "rocq_buggy_model_matched": true, "verified_fixed_ok": true, "summary": "Hptmap.pretty_prefix evaluates match_prefix on leaf mask -1, printing [[]]"}
+  ],
+  "part_1_live_defects": {"total": 4, "reproduced": 4, "controls_passed": 4},
+  "part_2_framac_diff": {"map_pairs": 120, "set_pairs": 100, "stateful_map_ops": 4900, "binary_combinator_ops": 1080, "set_ops": 2100, "cache_modes_tested": ["NoCache", "TemporaryCache", "PersistentCache"]},
+  "part_3_signed_z_diff": {"pairs": 120, "stateful_ops": 2400, "includes_negative_and_gt_2p128": true},
+  "part_4_hash_consing": {"canonical_phys_eq_ok": true, "map_intern_calls": 1111, "map_intern_hits": 304, "map_fast_eq_calls": 68, "map_fast_eq_hits": 29, "set_fast_eq_hits": 2},
+  "part_5_mutants": {"total": 8, "caught": 8, "cases": [{"name": "mut_1_unsound_fast_eq_true", "caught": true}, {"name": "mut_2_replace_no_collapse", "caught": true}, {"name": "mut_3_join_min_instead_of_max", "caught": true}, {"name": "mut_4_remove_noop", "caught": true}, {"name": "mut_5_is_included_inverted", "caught": true}, {"name": "mut_6_inter_keeps_unshared", "caught": true}, {"name": "mut_7_pset_diff_swapped", "caught": true}, {"name": "mut_8_replace_key_idempotent_bug", "caught": true}]}
+}
