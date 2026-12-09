@@ -568,18 +568,18 @@
   <script>
     /* === BEGIN SYNCED DATA (keep aligned with README.md on every merge) === */
     const SUMMARY = {
-      upstreamRef: "Frama-C 35.0~~dev (438c6df4c2) · Track B Rocq 9.2 + CompCert 3.18 · 46 Stages Merged",
-      subtitle: "Measured against upstream Frama-C source LoC after merging Stages 39-46 (incl. Stage 46 SpecializedPlugins_core closing all 6 soundness-critical pillars to 100%) and Drop-In v3. Click any module to inspect verified stages, defects, and remaining work.",
-      stages: 46,
-      stageSplit: "32 Eva · 4 WP · 2 E-ACSL · 2 CIL · 1 RTE · 3 Kernel · 2 Analysis/Slicing Plugins",
-      statements: 12957,
-      ops: 2975,
-      defects: 397,
-      soundnessDefects: 302,
-      defectSplit: "63 crash/UB · 6 hangs · 22 precision · 4 valid C99 rejected",
+      upstreamRef: "Frama-C 35.0~~dev (438c6df4c2) · Track B Rocq 9.2 + CompCert 3.18 · 47 Stages Merged",
+      subtitle: "Measured against upstream Frama-C source LoC after merging Stages 39-47 (incl. Stage 46 SpecializedPlugins_core closing all 6 soundness-critical pillars to 100% and Stage 47 Hptmap_core verified O(changed) Patricia trees) and Drop-In v3. Click any module to inspect verified stages, defects, and remaining work.",
+      stages: 47,
+      stageSplit: "32 Eva · 4 WP · 2 E-ACSL · 2 CIL · 1 RTE · 4 Kernel · 2 Analysis/Slicing Plugins",
+      statements: 13148,
+      ops: 3069,
+      defects: 401,
+      soundnessDefects: 304,
+      defectSplit: "64 crash/UB · 6 hangs · 23 precision · 4 valid C99 rejected",
       liveCores: 21,
       liveFixesSummary: "77 live issues fixed (34 Eva + 14 kernel + 29 Non-Eva; 1,040/1,071 tests identical)",
-      liveNote: "Unified v3 merged on main (44 disjoint files, 8 Eva plugins) · 25 standalone prototypes",
+      liveNote: "Unified v3 merged on main (44 disjoint files, 8 Eva plugins) · 26 standalone prototypes",
       roadmapBadge: "6 of 6 core pillars at 100%"
     };
 
@@ -695,23 +695,24 @@
       },
       {
         id: "trust",
-        name: "Kernel Trust Glue & RTE",
-        subtitle: "plugins/rte + kernel/ast_data (Alarms, Property_status) + ghost/spec typing + plugins/{report,reduc}",
-        totalLoc: 15578,
-        coreLoc: 11355,
+        name: "Kernel Trust Glue, Core Maps & RTE",
+        subtitle: "plugins/rte + kernel/ast_data (Alarms, Property_status) + ghost/spec typing + lib/utils/{hptmap,hptset} + plugins/{report,reduc}",
+        totalLoc: 17243,
+        coreLoc: 13020,
         liveLoc: 2422,
-        modelLoc: 8933,
+        modelLoc: 10598,
         remCoreLoc: 0,
         infraLoc: 4223,
-        stagesCount: 2,
-        statements: 407,
-        ops: 79,
-        defects: 15,
-        dropinSummary: "100% of soundness-critical surface verified (Stage 35 Rte_core + Stage 37 KernelSpec_core); Rte_core is wired live in Unified v3 non_eva_patch fixing all 6 RTE issues #192-#197 (82/87 upstream RTE tests identical + 5 soundness fixes, 0 regressions).",
+        stagesCount: 3,
+        statements: 598,
+        ops: 173,
+        defects: 19,
+        dropinSummary: "100% of soundness-critical surface verified (Stage 35 Rte_core + Stage 37 KernelSpec_core + Stage 47 Hptmap_core); Rte_core is wired live in Unified v3 non_eva_patch fixing all 6 RTE issues #192-#197 (82/87 upstream RTE tests identical + 5 soundness fixes, 0 regressions).",
         submodules: [
           { name: "RTE Alarm Generator & Kernel Alarms Predicates (Stage 35 Rte_core)", loc: 2422, status: "live", note: "plugins/rte (1,582) + alarms.ml (840) — all 6 live defects (#192-#197) fixed live in Unified v3" },
           { name: "Property Consolidation, Report & Reduc (Stage 37 KernelSpec_core)", loc: 6733, status: "model", note: "property_status (#212 cycle cache), statuses_by_call, annotations/property, report, reduc (#224 NaN->false, #225 %.12g, #226 % congruence)" },
           { name: "Ghost Non-Interference & Generated Contracts (Stage 37 KernelSpec_core)", loc: 2200, status: "model", note: "ghost_accesses (#222 builtins/asm), ghost_cfg (#223 nonterm ghost call), populate_spec, infer_assigns, allocates, asm_contracts" },
+          { name: "Hash-Consed Patricia Maps & Sets (Stage 47 Hptmap_core)", loc: 1665, status: "model", note: "src/lib/utils/{hptmap,hptset}.ml (1,665 LoC) — canonical big-endian Patricia trees with parametric fast_eq O(changed) sharing, weak-table HC adapter, 130/130 Closed theorems, 4 live defects (#416-#419)" },
           { name: "AST Container Data Structures", loc: 4223, status: "infra", note: "cil_types (1,965), globals (1,026), kernel_function (677), machine (349), ast (206)" }
         ],
         nextActions: [
@@ -749,12 +750,12 @@
         id: "infra",
         name: "Non-Soundness Kernel Infra & UI Plugins",
         subtitle: "ast_printing, cmdline, visitors, lib/utils, server, dive, metrics, markdown-report, ...",
-        totalLoc: 65234,
+        totalLoc: 63569,
         coreLoc: 0,
         liveLoc: 0,
         modelLoc: 0,
         remCoreLoc: 0,
-        infraLoc: 65234,
+        infraLoc: 63569,
         stagesCount: 0,
         statements: 0,
         ops: 0,
@@ -762,7 +763,7 @@
         dropinSummary: "Excluded from soundness-critical verification target (1 kernel crash #180 surfaced during drop-in testing).",
         submodules: [
           { name: "Kernel Services (printing, cmdline, visitors, entry points, parsetree, analysis)", loc: 29657, status: "infra", note: "ast_printing (6,299), analysis (6,621), cmdline (4,580), plugin_entry_points (4,106), visitors (2,662), parsetree (989)" },
-          { name: "Core OCaml Libraries (datatype, project, utils, stdlib, monads)", loc: 17827, status: "infra", note: "utils (10,337), datatype (3,714), project (2,470), stdlib (1,056), monads (250)" },
+          { name: "Core OCaml Libraries (datatype, project, utils excl. hptmap/hptset, stdlib, monads)", loc: 16162, status: "infra", note: "utils excl. hptmap/hptset (8,672), datatype (3,714), project (2,470), stdlib (1,056), monads (250)" },
           { name: "UI, Server & Reporting Plugins", loc: 17750, status: "infra", note: "server (7,392), metrics (3,408), markdown-report (2,837), dive (2,218), obfuscator (606), api-gen (567), studia (433), occurrence (289)" }
         ],
         nextActions: [
@@ -778,16 +779,16 @@
         module: "SpecializedPlugins, Parser, From/PDG/Slicing, E-ACSL, KernelSpec, WP Backend, Eva Engine",
         loc: 0,
         impact: "Production Impact (All 6 Soundness-Critical Pillars at 100%)",
-        files: "dropin-integration/ (21 of 46 cores live in Unified v3; 77 live issues fixed, 0 regressions across 1,071 upstream tests)",
-        why: "All 6 soundness-critical pillars (46 stages, 12,957 statements, 397 confirmed live defects) are now formally verified. Future drop-in work can extend live coverage to Stages 42-46 (WpBackend, From/PDG/Slicing, EacslExt, Parser, SpecializedPlugins), KernelSpec, remaining WP memory/region models, and Eva engine cores."
+        files: "dropin-integration/ (21 of 47 cores live in Unified v3; 77 live issues fixed, 0 regressions across 1,071 upstream tests)",
+        why: "All 6 soundness-critical pillars plus Hptmap_core (47 stages, 13,148 statements, 401 confirmed live defects) are formally verified. Stage B migrates multidim, bitwise, and equality drop-in domains onto Hptmap_core for O(changed) real-world scaling, and extends live coverage to Stages 42-47."
       },
       {
         rank: "Parallel Track",
         stage: "Upstream Frama-C Packaging & Filing",
-        module: "All 46 Verified Stages (397 Confirmed Live Defects)",
+        module: "All 47 Verified Stages (401 Confirmed Live Defects)",
         loc: 0,
         impact: "Upstream Community Hardening",
-        files: "docs/DEFECT_CATALOG.md (302 soundness, 63 crash/UB, 6 hangs, 22 precision, 4 valid C99 rejected)",
+        files: "docs/DEFECT_CATALOG.md (304 soundness, 64 crash/UB, 6 hangs, 23 precision, 4 valid C99 rejected)",
         why: "Package confirmed defects grouped by shared upstream module/root cause into cohesive upstream Frama-C reports with minimal C99 reproducers and verified patches."
       }
     ];
