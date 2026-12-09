@@ -1,0 +1,54 @@
+FROM framac-dropin-src:local
+
+ARG OSCS_COMMIT=774c7f6f9cb64cfa70500647c98e2eea14a4be15
+ARG MBEDTLS_TAG=v3.6.2
+ARG FREERTOS_TAG=V11.1.0
+ARG MUSL_VER=1.2.5
+ARG SQLITE_ZIP=sqlite-amalgamation-3470200.zip
+ARG TWEETNACL_DATE=20140427
+
+RUN set -eu \
+ && mkdir -p /home/opam/corpus/archives /home/opam/corpus/tweetnacl \
+ && curl -fsSL --retry 3 \
+      "https://git.frama-c.com/pub/open-source-case-studies/-/archive/${OSCS_COMMIT}/open-source-case-studies-${OSCS_COMMIT}.tar.gz" \
+      -o /home/opam/corpus/archives/oscs.tar.gz \
+ && curl -fsSL --retry 3 \
+      "https://github.com/Mbed-TLS/mbedtls/archive/refs/tags/${MBEDTLS_TAG}.tar.gz" \
+      -o /home/opam/corpus/archives/mbedtls.tar.gz \
+ && curl -fsSL --retry 3 \
+      "https://github.com/FreeRTOS/FreeRTOS-Kernel/archive/refs/tags/${FREERTOS_TAG}.tar.gz" \
+      -o /home/opam/corpus/archives/freertos.tar.gz \
+ && curl -fsSL --retry 3 \
+      "https://deb.debian.org/debian/pool/main/m/musl/musl_${MUSL_VER}.orig.tar.gz" \
+      -o /home/opam/corpus/archives/musl.tar.gz \
+ && curl -fsSL --retry 3 \
+      "https://www.sqlite.org/2024/${SQLITE_ZIP}" \
+      -o /home/opam/corpus/archives/sqlite.zip \
+ && curl -fsSL --retry 3 \
+      "https://tweetnacl.cr.yp.to/${TWEETNACL_DATE}/tweetnacl.c" \
+      -o /home/opam/corpus/tweetnacl/tweetnacl.c \
+ && curl -fsSL --retry 3 \
+      "https://tweetnacl.cr.yp.to/${TWEETNACL_DATE}/tweetnacl.h" \
+      -o /home/opam/corpus/tweetnacl/tweetnacl.h \
+ && printf '%s\n' \
+      'bff66a760c0cf327823a6020a1dc7e999ce1cdba53b2b1d7a774fae08057cf7c  /home/opam/corpus/archives/oscs.tar.gz' \
+      'f4a876b1f6921ad0aefb445f974ef62414d33928640b2c45555c5e64a196a1a8  /home/opam/corpus/archives/mbedtls.tar.gz' \
+      '0e21928b3bcc4f9bcaf7333fb1c8c0299d97e2ec9e13e3faa2c5a7ac8a3bc573  /home/opam/corpus/archives/freertos.tar.gz' \
+      'a9a118bbe84d8764da0ea0d28b3ab3fae477fc7e4085d90102b8596fc7c75e4  /home/opam/corpus/archives/musl.tar.gz' \
+      'aa73d8748095808471deaa8e6f34aa700e37f2f787f4425744f53fdd15a89c40  /home/opam/corpus/archives/sqlite.zip' \
+      '02e65bc3013ff2168983365e55906bc783c4c7e0a60d8100f17bb303a17175c4  /home/opam/corpus/tweetnacl/tweetnacl.c' \
+      '43f29ad721d9927b747b0100ab4160c119e7bb180c7c98a66e4bf79d31244287  /home/opam/corpus/tweetnacl/tweetnacl.h' \
+      > /home/opam/corpus/SHA256SUMS \
+ && sha256sum -c /home/opam/corpus/SHA256SUMS \
+ && mkdir -p /home/opam/corpus/oscs /home/opam/corpus/mbedtls \
+             /home/opam/corpus/freertos /home/opam/corpus/musl \
+             /home/opam/corpus/sqlite \
+ && tar -xzf /home/opam/corpus/archives/oscs.tar.gz --strip-components=1 -C /home/opam/corpus/oscs \
+ && tar -xzf /home/opam/corpus/archives/mbedtls.tar.gz --strip-components=1 -C /home/opam/corpus/mbedtls \
+ && tar -xzf /home/opam/corpus/archives/freertos.tar.gz --strip-components=1 -C /home/opam/corpus/freertos \
+ && tar -xzf /home/opam/corpus/archives/musl.tar.gz --strip-components=1 -C /home/opam/corpus/musl \
+ && python3 -c "import zipfile, pathlib; z = zipfile.ZipFile('/home/opam/corpus/archives/sqlite.zip'); [pathlib.Path('/home/opam/corpus/sqlite/' + pathlib.Path(m.filename).name).write_bytes(z.read(m)) for m in z.infolist() if not m.is_dir()]" \
+ && rm -rf /home/opam/corpus/archives
+
+LABEL org.opencontainers.image.title="framac-realworld-corpus" \
+      org.opencontainers.image.description="Pinned real-world C benchmark corpus on top of Frama-C 35.0~~dev"

@@ -1,0 +1,1077 @@
+{
+  "schema_version": "1.0",
+  "docker_image": "framac-realworld-corpus:local",
+  "base_image": "framac-dropin-src:local",
+  "framac_version": "35.0~~dev (Bromine)",
+  "framac_commit": "438c6df4c2",
+  "verified_dropin": "Unified Drop-in v4 (25 Rocq-verified cores + 8 overlaid Eva plugins)",
+  "sources": {
+    "oscs": {
+      "name": "Frama-C Open Source Case Studies",
+      "url": "https://git.frama-c.com/pub/open-source-case-studies",
+      "version": "git-774c7f6f",
+      "commit": "774c7f6f9cb64cfa70500647c98e2eea14a4be15",
+      "license": "Mixed (MIT/BSD/GPL/LGPL/Apache-2.0 per case study)",
+      "archive_sha256": "bff66a760c0cf327823a6020a1dc7e999ce1cdba53b2b1d7a774fae08057cf7c"
+    },
+    "tweetnacl": {
+      "name": "TweetNaCl",
+      "url": "https://tweetnacl.cr.yp.to/20140427/",
+      "version": "20140427",
+      "commit": "20140427",
+      "license": "Public Domain",
+      "file_sha256": {
+        "tweetnacl.c": "02e65bc3013ff2168983365e55906bc783c4c7e0a60d8100f17bb303a17175c4",
+        "tweetnacl.h": "43f29ad721d9927b747b0100ab4160c119e7bb180c7c98a66e4bf79d31244287"
+      }
+    },
+    "mbedtls": {
+      "name": "Mbed TLS",
+      "url": "https://github.com/Mbed-TLS/mbedtls",
+      "version": "v3.6.2",
+      "commit": "0c7704b4f231fc62ad261e18d32677165a8d14d5",
+      "license": "Apache-2.0 OR GPL-2.0-or-later",
+      "archive_sha256": "f4a876b1f6921ad0aefb445f974ef62414d33928640b2c45555c5e64a196a1a8"
+    },
+    "freertos": {
+      "name": "FreeRTOS-Kernel",
+      "url": "https://github.com/FreeRTOS/FreeRTOS-Kernel",
+      "version": "V11.1.0",
+      "commit": "f388a5c8078e152913e4eb3c5d75bf89561392df",
+      "license": "MIT",
+      "archive_sha256": "0e21928b3bcc4f9bcaf7333fb1c8c0299d97e2ec9e13e3faa2c5a7ac8a3bc573"
+    },
+    "musl": {
+      "name": "musl libc",
+      "url": "https://musl.libc.org/",
+      "version": "1.2.5",
+      "commit": "0784374d561435f7c787a555aeab8ede699ed298",
+      "license": "MIT",
+      "archive_sha256": "a9a118bbe84d8764da0ea0d28b3ab3fae477fc7e4085d90102b8596fc7c75e4"
+    },
+    "sqlite": {
+      "name": "SQLite",
+      "url": "https://www.sqlite.org/",
+      "version": "3.47.2",
+      "commit": "262de1bebb0647eb6fa6a2b0434111c7d831a14d",
+      "license": "Public Domain",
+      "archive_sha256": "aa73d8748095808471deaa8e6f34aa700e37f2f787f4425744f53fdd15a89c40"
+    }
+  },
+  "targets": [
+    {
+      "id": "oscs_2048",
+      "family": "oscs",
+      "source": "oscs",
+      "loc_bucket": "<5k",
+      "raw_loc": 440,
+      "cil_statements": 399,
+      "cil_functions": 18,
+      "cil_globals": 5,
+      "description": "2048 console game (arrays, loops, integer arithmetic)",
+      "features": [
+        "integers",
+        "arrays",
+        "loops"
+      ],
+      "workdir": "/home/opam/corpus/oscs/2048/.frama-c",
+      "machdep": "x86_32",
+      "cpp_extra_args": "-CC",
+      "fc_flags": [
+        "-add-symbolic-path=..:.",
+        "-kernel-warn-key",
+        "annot:missing-spec=abort",
+        "-kernel-warn-key",
+        "typing:implicit-function-declaration=abort"
+      ],
+      "sources_files": [
+        "../2048.c"
+      ],
+      "timeout_seconds": 300,
+      "profiles": {
+        "core-eva-rte": {
+          "enabled": true
+        },
+        "full-domains-eva": {
+          "enabled": true
+        },
+        "full-domains-eva-no-multidim": {
+          "enabled": true
+        },
+        "wp-and-slicing": {
+          "enabled": true,
+          "wp_fct": "findTarget",
+          "slice_fn": "main"
+        }
+      }
+    },
+    {
+      "id": "oscs_khash",
+      "family": "oscs",
+      "source": "oscs",
+      "loc_bucket": "<5k",
+      "raw_loc": 650,
+      "cil_statements": 205,
+      "cil_functions": 7,
+      "cil_globals": 1,
+      "description": "klib generic hash table (macro-generated pointers, bitwise hashing)",
+      "features": [
+        "pointers",
+        "bitwise",
+        "dynamic_alloc"
+      ],
+      "workdir": "/home/opam/corpus/oscs/khash/.frama-c",
+      "machdep": "x86_32",
+      "cpp_extra_args": "",
+      "fc_flags": [
+        "-add-symbolic-path=..:.",
+        "-kernel-warn-key",
+        "annot:missing-spec=abort",
+        "-kernel-warn-key",
+        "typing:implicit-function-declaration=abort"
+      ],
+      "sources_files": [
+        "../khash.c"
+      ],
+      "timeout_seconds": 300,
+      "profiles": {
+        "core-eva-rte": {
+          "enabled": true
+        },
+        "full-domains-eva": {
+          "enabled": true
+        },
+        "full-domains-eva-no-multidim": {
+          "enabled": true
+        },
+        "wp-and-slicing": {
+          "enabled": true,
+          "wp_fct": "main",
+          "slice_fn": "main"
+        }
+      }
+    },
+    {
+      "id": "oscs_jsmn",
+      "family": "oscs",
+      "source": "oscs",
+      "loc_bucket": "<5k",
+      "raw_loc": 1016,
+      "cil_statements": 1220,
+      "cil_functions": 26,
+      "cil_globals": 2,
+      "description": "jsmn minimalist JSON parser (state machine, pointers, string slicing)",
+      "features": [
+        "pointers",
+        "arrays",
+        "strings"
+      ],
+      "workdir": "/home/opam/corpus/oscs/jsmn/.frama-c",
+      "machdep": "x86_32",
+      "cpp_extra_args": "",
+      "fc_flags": [
+        "-add-symbolic-path=..:.",
+        "-kernel-warn-key",
+        "annot:missing-spec=abort",
+        "-kernel-warn-key",
+        "typing:implicit-function-declaration=abort"
+      ],
+      "sources_files": [
+        "../test/tests.c"
+      ],
+      "timeout_seconds": 300,
+      "profiles": {
+        "core-eva-rte": {
+          "enabled": true
+        },
+        "full-domains-eva": {
+          "enabled": true
+        },
+        "full-domains-eva-no-multidim": {
+          "enabled": true
+        },
+        "wp-and-slicing": {
+          "enabled": true,
+          "wp_fct": "jsmn_init",
+          "slice_fn": "main"
+        }
+      }
+    },
+    {
+      "id": "tweetnacl_crypto",
+      "family": "mbedtls_tweetnacl",
+      "source": "tweetnacl",
+      "loc_bucket": "<5k",
+      "raw_loc": 1168,
+      "cil_statements": 1114,
+      "cil_functions": 65,
+      "cil_globals": 15,
+      "description": "TweetNaCl full cryptographic library (SHA-512, Poly1305, Salsa20, secretbox + ACSL)",
+      "features": [
+        "crypto",
+        "bitwise",
+        "integers",
+        "pointers",
+        "acsl"
+      ],
+      "workdir": "{WORK_DIR}",
+      "machdep": "x86_64",
+      "cpp_extra_args": "-I/home/opam/corpus/tweetnacl",
+      "fc_flags": [],
+      "sources_files": [
+        "/home/opam/corpus/tweetnacl/tweetnacl.c",
+        "{WORK_DIR}/harnesses/tweetnacl_driver.c"
+      ],
+      "timeout_seconds": 300,
+      "profiles": {
+        "core-eva-rte": {
+          "enabled": true
+        },
+        "full-domains-eva": {
+          "enabled": true
+        },
+        "full-domains-eva-no-multidim": {
+          "enabled": true
+        },
+        "wp-and-slicing": {
+          "enabled": true,
+          "wp_fct": "ct_verify_buf,xor_mask32",
+          "slice_fn": "main"
+        }
+      }
+    },
+    {
+      "id": "oscs_qlz",
+      "family": "oscs",
+      "source": "oscs",
+      "loc_bucket": "<5k",
+      "raw_loc": 1168,
+      "cil_statements": 369,
+      "cil_functions": 20,
+      "cil_globals": 1,
+      "description": "QuickLZ fast compression library (bitwise packing, pointer arithmetic)",
+      "features": [
+        "bitwise",
+        "pointers",
+        "arrays"
+      ],
+      "workdir": "/home/opam/corpus/oscs/qlz/.frama-c",
+      "machdep": "x86_32",
+      "cpp_extra_args": "",
+      "fc_flags": [
+        "-add-symbolic-path=..:.",
+        "-kernel-warn-key",
+        "annot:missing-spec=abort",
+        "-kernel-warn-key",
+        "typing:implicit-function-declaration=abort",
+        "-main",
+        "eva_main"
+      ],
+      "sources_files": [
+        "../compress_file.c",
+        "../quicklz.c",
+        "fc_stubs.c"
+      ],
+      "timeout_seconds": 300,
+      "profiles": {
+        "core-eva-rte": {
+          "enabled": true
+        },
+        "full-domains-eva": {
+          "enabled": true
+        },
+        "full-domains-eva-no-multidim": {
+          "enabled": true
+        },
+        "wp-and-slicing": {
+          "enabled": false,
+          "skip_reason": "no ACSL contracts; covered by OSCS WP/slicing subset"
+        }
+      }
+    },
+    {
+      "id": "oscs_genann",
+      "family": "oscs",
+      "source": "oscs",
+      "loc_bucket": "<5k",
+      "raw_loc": 1186,
+      "cil_statements": 1052,
+      "cil_functions": 25,
+      "cil_globals": 6,
+      "description": "genann feed-forward neural network (IEEE-754 doubles, exp, backpropagation)",
+      "features": [
+        "floats",
+        "arrays",
+        "pointers"
+      ],
+      "workdir": "/home/opam/corpus/oscs/genann/.frama-c",
+      "machdep": "gcc_x86_64",
+      "cpp_extra_args": "-ffile-prefix-map=/home/opam/corpus/oscs/genann=.",
+      "fc_flags": [
+        "-add-symbolic-path=..:.",
+        "-kernel-warn-key",
+        "annot:missing-spec=abort",
+        "-kernel-warn-key",
+        "typing:implicit-function-declaration=abort"
+      ],
+      "sources_files": [
+        "../genann.c",
+        "../test.c"
+      ],
+      "timeout_seconds": 300,
+      "profiles": {
+        "core-eva-rte": {
+          "enabled": true
+        },
+        "full-domains-eva": {
+          "enabled": true
+        },
+        "full-domains-eva-no-multidim": {
+          "enabled": true
+        },
+        "wp-and-slicing": {
+          "enabled": false,
+          "skip_reason": "transcendental floating-point loops without WP contracts"
+        }
+      }
+    },
+    {
+      "id": "musl_string",
+      "family": "musl",
+      "source": "musl",
+      "loc_bucket": "<5k",
+      "raw_loc": 795,
+      "cil_statements": 540,
+      "cil_functions": 24,
+      "cil_globals": 0,
+      "description": "musl 1.2.5 string/memory library (16 core routines: memcpy, memmove, memset, memcmp, strlen, strchr, strstr, strncat + ACSL)",
+      "features": [
+        "pointers",
+        "bitwise",
+        "strings",
+        "acsl"
+      ],
+      "workdir": "{WORK_DIR}",
+      "machdep": "x86_64",
+      "cpp_extra_args": "-I{WORK_DIR}/harnesses/musl/compat -I/home/opam/corpus/musl -I/home/opam/corpus/musl/src/internal",
+      "fc_flags": [],
+      "sources_files": [
+        "{WORK_DIR}/harnesses/musl/musl_string_driver.c"
+      ],
+      "timeout_seconds": 300,
+      "profiles": {
+        "core-eva-rte": {
+          "enabled": true
+        },
+        "full-domains-eva": {
+          "enabled": true
+        },
+        "full-domains-eva-no-multidim": {
+          "enabled": true
+        },
+        "wp-and-slicing": {
+          "enabled": true,
+          "wp_fct": "verified_copy_bytes",
+          "slice_fn": "main"
+        }
+      }
+    },
+    {
+      "id": "oscs_libspng",
+      "family": "oscs",
+      "source": "oscs",
+      "loc_bucket": "<5k",
+      "raw_loc": 4455,
+      "cil_statements": 3779,
+      "cil_functions": 94,
+      "cil_globals": 22,
+      "description": "libspng PNG decoder (chunk parsing, CRC, integer overflow checks, pointers)",
+      "features": [
+        "integers",
+        "pointers",
+        "bitwise",
+        "arrays"
+      ],
+      "workdir": "/home/opam/corpus/oscs/libspng/.frama-c",
+      "machdep": "x86_32",
+      "cpp_extra_args": "-I..",
+      "fc_flags": [
+        "-add-symbolic-path=..:.",
+        "-kernel-warn-key",
+        "annot:missing-spec=abort",
+        "-kernel-warn-key",
+        "typing:implicit-function-declaration=abort"
+      ],
+      "sources_files": [
+        "fc_stubs.c",
+        "../examples/example.c",
+        "../spng.c",
+        "/home/opam/.opam/5.5/share/frama-c/share/libc/stdio.c"
+      ],
+      "timeout_seconds": 300,
+      "profiles": {
+        "core-eva-rte": {
+          "enabled": true
+        },
+        "full-domains-eva": {
+          "enabled": true
+        },
+        "full-domains-eva-no-multidim": {
+          "enabled": true
+        },
+        "wp-and-slicing": {
+          "enabled": false,
+          "skip_reason": "no ACSL contracts; large dynamic PNG parser"
+        }
+      }
+    },
+    {
+      "id": "musl_math",
+      "family": "musl",
+      "source": "musl",
+      "loc_bucket": "<5k",
+      "raw_loc": 3090,
+      "cil_statements": 1808,
+      "cil_functions": 66,
+      "cil_globals": 34,
+      "description": "musl 1.2.5 IEEE-754 math library (31 TUs: sin, cos, exp, log, pow, fma, remquo, ldexp, sqrt, rint, atan2, subnormals, -0.0, NaN)",
+      "features": [
+        "floats",
+        "bitwise",
+        "ieee754",
+        "acsl"
+      ],
+      "workdir": "{WORK_DIR}",
+      "machdep": "x86_64",
+      "cpp_extra_args": "-include {WORK_DIR}/harnesses/musl/compat/musl_math_prefix.h -I{WORK_DIR}/harnesses/musl/compat -I/home/opam/corpus/musl -I/home/opam/corpus/musl/src/internal -I/home/opam/corpus/musl/src/math",
+      "fc_flags": [
+        "-warn-special-float",
+        "none"
+      ],
+      "sources_files": [
+        "/home/opam/corpus/musl/src/math/__math_xflow.c",
+        "/home/opam/corpus/musl/src/math/__math_oflow.c",
+        "/home/opam/corpus/musl/src/math/__math_uflow.c",
+        "/home/opam/corpus/musl/src/math/__math_divzero.c",
+        "/home/opam/corpus/musl/src/math/__math_invalid.c",
+        "/home/opam/corpus/musl/src/math/exp_data.c",
+        "/home/opam/corpus/musl/src/math/log_data.c",
+        "/home/opam/corpus/musl/src/math/pow_data.c",
+        "/home/opam/corpus/musl/src/math/sqrt_data.c",
+        "/home/opam/corpus/musl/src/math/__sin.c",
+        "/home/opam/corpus/musl/src/math/__cos.c",
+        "/home/opam/corpus/musl/src/math/__rem_pio2_large.c",
+        "/home/opam/corpus/musl/src/math/__rem_pio2.c",
+        "/home/opam/corpus/musl/src/math/fabs.c",
+        "/home/opam/corpus/musl/src/math/copysign.c",
+        "/home/opam/corpus/musl/src/math/scalbn.c",
+        "/home/opam/corpus/musl/src/math/ldexp.c",
+        "/home/opam/corpus/musl/src/math/frexp.c",
+        "/home/opam/corpus/musl/src/math/floor.c",
+        "/home/opam/corpus/musl/src/math/ceil.c",
+        "/home/opam/corpus/musl/src/math/rint.c",
+        "/home/opam/corpus/musl/src/math/fmod.c",
+        "/home/opam/corpus/musl/src/math/remquo.c",
+        "/home/opam/corpus/musl/src/math/sqrt.c",
+        "/home/opam/corpus/musl/src/math/sin.c",
+        "/home/opam/corpus/musl/src/math/cos.c",
+        "/home/opam/corpus/musl/src/math/exp.c",
+        "/home/opam/corpus/musl/src/math/log.c",
+        "/home/opam/corpus/musl/src/math/pow.c",
+        "/home/opam/corpus/musl/src/math/fma.c",
+        "/home/opam/corpus/musl/src/math/atan2.c",
+        "{WORK_DIR}/harnesses/musl/musl_math_driver.c"
+      ],
+      "timeout_seconds": 300,
+      "profiles": {
+        "core-eva-rte": {
+          "enabled": true
+        },
+        "full-domains-eva": {
+          "enabled": true
+        },
+        "full-domains-eva-no-multidim": {
+          "enabled": true
+        },
+        "wp-and-slicing": {
+          "enabled": true,
+          "wp_fct": "abs_bounded",
+          "slice_fn": "main"
+        }
+      }
+    },
+    {
+      "id": "oscs_x509_parser",
+      "family": "oscs",
+      "source": "oscs",
+      "loc_bucket": "5k-15k",
+      "raw_loc": 9457,
+      "cil_statements": 3125,
+      "cil_functions": 99,
+      "cil_globals": 190,
+      "description": "ANSSI x509-parser (heavily ACSL-annotated X.509 DER certificate parser with WP contracts)",
+      "features": [
+        "acsl",
+        "pointers",
+        "integers",
+        "asn1",
+        "wp"
+      ],
+      "workdir": "/home/opam/corpus/oscs/x509-parser/.frama-c",
+      "machdep": "x86_64",
+      "cpp_extra_args": "-CC",
+      "fc_flags": [
+        "-add-symbolic-path=..:.",
+        "-kernel-warn-key",
+        "annot:missing-spec=abort",
+        "-kernel-warn-key",
+        "typing:implicit-function-declaration=abort",
+        "-warn-left-shift-negative",
+        "-warn-right-shift-negative",
+        "-warn-signed-downcast",
+        "-warn-signed-overflow",
+        "-warn-unsigned-downcast",
+        "-warn-unsigned-overflow"
+      ],
+      "sources_files": [
+        "../src/x509-parser.c"
+      ],
+      "timeout_seconds": 300,
+      "profiles": {
+        "core-eva-rte": {
+          "enabled": true
+        },
+        "full-domains-eva": {
+          "enabled": true
+        },
+        "full-domains-eva-no-multidim": {
+          "enabled": true
+        },
+        "wp-and-slicing": {
+          "enabled": true,
+          "wp_fct": "bufs_differ,check_ia5_string,parse_id_len,parse_null,parse_boolean",
+          "slice_fn": "parse_x509_cert_relaxed"
+        }
+      }
+    },
+    {
+      "id": "oscs_miniz",
+      "family": "oscs",
+      "source": "oscs",
+      "loc_bucket": "5k-15k",
+      "raw_loc": 10846,
+      "cil_statements": 4081,
+      "cil_functions": 64,
+      "cil_globals": 20,
+      "description": "miniz DEFLATE compression/decompression library (bitstreams, Huffman, CRC32)",
+      "features": [
+        "bitwise",
+        "pointers",
+        "arrays",
+        "integers"
+      ],
+      "workdir": "/home/opam/corpus/oscs/miniz/.frama-c",
+      "machdep": "x86_64",
+      "cpp_extra_args": "-I..",
+      "fc_flags": [
+        "-main",
+        "eva_main",
+        "-add-symbolic-path=..:.",
+        "-kernel-warn-key",
+        "annot:missing-spec=abort",
+        "-kernel-warn-key",
+        "typing:implicit-function-declaration=abort"
+      ],
+      "sources_files": [
+        "stubs.c",
+        "../examples/example1.c",
+        "../miniz.c",
+        "../miniz_tdef.c",
+        "../miniz_tinfl.c"
+      ],
+      "timeout_seconds": 300,
+      "profiles": {
+        "core-eva-rte": {
+          "enabled": true
+        },
+        "full-domains-eva": {
+          "enabled": true
+        },
+        "full-domains-eva-no-multidim": {
+          "enabled": true
+        },
+        "wp-and-slicing": {
+          "enabled": false,
+          "skip_reason": "no ACSL contracts; DEFLATE compression benchmark"
+        }
+      }
+    },
+    {
+      "id": "oscs_mini_gmp",
+      "family": "oscs",
+      "source": "oscs",
+      "loc_bucket": "5k-15k",
+      "raw_loc": 11706,
+      "cil_statements": 3876,
+      "cil_functions": 257,
+      "cil_globals": 8,
+      "description": "GNU mini-gmp arbitrary-precision integer arithmetic library",
+      "features": [
+        "integers",
+        "bitwise",
+        "pointers",
+        "dynamic_alloc"
+      ],
+      "workdir": "/home/opam/corpus/oscs/mini-gmp/.frama-c",
+      "machdep": "gcc_x86_32",
+      "cpp_extra_args": "-std=c11 -I.. -D__gmp_asprintf=asprintf",
+      "fc_flags": [
+        "-add-symbolic-path=..:.",
+        "-kernel-warn-key",
+        "annot:missing-spec=abort",
+        "-kernel-warn-key",
+        "typing:implicit-function-declaration=abort",
+        "-main",
+        "testmain"
+      ],
+      "sources_files": [
+        "/home/opam/.opam/5.5/share/frama-c/share/libc/stdio.c",
+        "../tests/testutils.c",
+        "../tests/t-add.c",
+        "../tests/hex-random.c",
+        "../tests/mini-random.c",
+        "fc_stubs.h"
+      ],
+      "timeout_seconds": 300,
+      "profiles": {
+        "core-eva-rte": {
+          "enabled": true
+        },
+        "full-domains-eva": {
+          "enabled": true
+        },
+        "full-domains-eva-no-multidim": {
+          "enabled": true
+        },
+        "wp-and-slicing": {
+          "enabled": true,
+          "wp_fct": "mpn_add_1",
+          "slice_fn": "testmain"
+        }
+      }
+    },
+    {
+      "id": "oscs_papabench",
+      "family": "oscs",
+      "source": "oscs",
+      "loc_bucket": "5k-15k",
+      "raw_loc": 12250,
+      "cil_statements": 3908,
+      "cil_functions": 84,
+      "cil_globals": 181,
+      "description": "PapaBench UAV autopilot embedded C benchmark (PID control, GPS, heavy IEEE-754 floats)",
+      "features": [
+        "floats",
+        "embedded",
+        "volatile",
+        "globals",
+        "arrays"
+      ],
+      "workdir": "/home/opam/corpus/oscs/papabench/.frama-c",
+      "machdep": "x86_32",
+      "cpp_extra_args": "-DUBX -D__FAKE_FOR_IA32__ -D_XOPEN_SOURCE=700 -I../sw/airborne/fly_by_wire -I../sw/var/include -I../sw/airborne/autopilot -I../avr/include -I../sw/include",
+      "fc_flags": [
+        "-add-symbolic-path=..:.",
+        "-kernel-warn-key",
+        "annot:missing-spec=abort",
+        "-kernel-warn-key",
+        "typing:implicit-function-declaration=abort",
+        "-absolute-valid-range",
+        "0-0xFF",
+        "-warn-special-float",
+        "nan"
+      ],
+      "sources_files": [
+        "../sw/airborne/autopilot/ad7714.c",
+        "../sw/airborne/autopilot/adc.c",
+        "../sw/airborne/autopilot/estimator.c",
+        "../sw/airborne/autopilot/gps_ubx.c",
+        "../sw/airborne/autopilot/if_calib.c",
+        "../sw/airborne/autopilot/infrared.c",
+        "../sw/airborne/autopilot/link_fbw.c",
+        "../sw/airborne/autopilot/main.c",
+        "../sw/airborne/autopilot/mainloop.c",
+        "../sw/airborne/autopilot/modem.c",
+        "../sw/airborne/autopilot/nav.c",
+        "../sw/airborne/autopilot/pid.c",
+        "../sw/airborne/autopilot/spi.c",
+        "../sw/airborne/autopilot/uart.c",
+        "../sw/lib/c/pp_math.c",
+        "/home/opam/.opam/5.5/share/frama-c/share/libc/math.c"
+      ],
+      "timeout_seconds": 300,
+      "profiles": {
+        "core-eva-rte": {
+          "enabled": true
+        },
+        "full-domains-eva": {
+          "enabled": true
+        },
+        "full-domains-eva-no-multidim": {
+          "enabled": true
+        },
+        "wp-and-slicing": {
+          "enabled": true,
+          "wp_fct": "roll_pitch_pid_run",
+          "slice_fn": "main"
+        }
+      }
+    },
+    {
+      "id": "oscs_libyaml",
+      "family": "oscs",
+      "source": "oscs",
+      "loc_bucket": "15k-30k",
+      "raw_loc": 16983,
+      "cil_statements": 16592,
+      "cil_functions": 199,
+      "cil_globals": 3,
+      "description": "libyaml YAML 1.1 parser/emitter (scanner, UTF-8 decoding, pointer buffers)",
+      "features": [
+        "pointers",
+        "strings",
+        "structs",
+        "dynamic_alloc"
+      ],
+      "workdir": "/home/opam/corpus/oscs/libyaml/.frama-c",
+      "machdep": "x86_64",
+      "cpp_extra_args": "-I../include -DHAVE_CONFIG_H -DYAML_DECLARE_STATIC",
+      "fc_flags": [
+        "-add-symbolic-path=..:.",
+        "-kernel-warn-key",
+        "annot:missing-spec=abort",
+        "-kernel-warn-key",
+        "typing:implicit-function-declaration=abort"
+      ],
+      "sources_files": [
+        "../src/api.c",
+        "../src/dumper.c",
+        "../src/emitter.c",
+        "../src/loader.c",
+        "../src/parser.c",
+        "../src/reader.c",
+        "../src/scanner.c",
+        "../src/writer.c",
+        "../tests/test-reader.c"
+      ],
+      "timeout_seconds": 300,
+      "profiles": {
+        "core-eva-rte": {
+          "enabled": true
+        },
+        "full-domains-eva": {
+          "enabled": true
+        },
+        "full-domains-eva-no-multidim": {
+          "enabled": true
+        },
+        "wp-and-slicing": {
+          "enabled": false,
+          "skip_reason": "no ACSL contracts; large heap-heavy YAML parser"
+        }
+      }
+    },
+    {
+      "id": "mbedtls_core",
+      "family": "mbedtls_tweetnacl",
+      "source": "mbedtls",
+      "loc_bucket": "15k-30k",
+      "raw_loc": 22049,
+      "cil_statements": 5604,
+      "cil_functions": 301,
+      "cil_globals": 40,
+      "description": "Mbed TLS v3.6.2 core crypto + ASN.1 + bignum modules (AES, SHA-256/512, ChaCha20-Poly1305, constant-time, MPI + ACSL)",
+      "features": [
+        "crypto",
+        "bitwise",
+        "pointers",
+        "constant_time",
+        "asn1",
+        "acsl"
+      ],
+      "workdir": "{WORK_DIR}",
+      "machdep": "x86_64",
+      "cpp_extra_args": "-I{WORK_DIR}/harnesses/mbedtls -I/home/opam/corpus/mbedtls/include -I/home/opam/corpus/mbedtls/library",
+      "fc_flags": [],
+      "sources_files": [
+        "/home/opam/corpus/mbedtls/library/aes.c",
+        "/home/opam/corpus/mbedtls/library/sha256.c",
+        "/home/opam/corpus/mbedtls/library/sha512.c",
+        "/home/opam/corpus/mbedtls/library/chacha20.c",
+        "/home/opam/corpus/mbedtls/library/poly1305.c",
+        "/home/opam/corpus/mbedtls/library/chachapoly.c",
+        "/home/opam/corpus/mbedtls/library/constant_time.c",
+        "/home/opam/corpus/mbedtls/library/platform_util.c",
+        "/home/opam/corpus/mbedtls/library/platform.c",
+        "/home/opam/corpus/mbedtls/library/asn1parse.c",
+        "/home/opam/corpus/mbedtls/library/bignum_core.c",
+        "/home/opam/corpus/mbedtls/library/bignum.c",
+        "/home/opam/corpus/mbedtls/library/md.c",
+        "/home/opam/corpus/mbedtls/library/cipher.c",
+        "/home/opam/corpus/mbedtls/library/cipher_wrap.c",
+        "{WORK_DIR}/harnesses/mbedtls/mbedtls_driver.c"
+      ],
+      "timeout_seconds": 300,
+      "profiles": {
+        "core-eva-rte": {
+          "enabled": true
+        },
+        "full-domains-eva": {
+          "enabled": true
+        },
+        "full-domains-eva-no-multidim": {
+          "enabled": true
+        },
+        "wp-and-slicing": {
+          "enabled": true,
+          "wp_fct": "wrapper_ct_eq",
+          "slice_fn": "main"
+        }
+      }
+    },
+    {
+      "id": "freertos_kernel",
+      "family": "freertos",
+      "source": "freertos",
+      "loc_bucket": "15k-30k",
+      "raw_loc": 29830,
+      "cil_statements": 2960,
+      "cil_functions": 175,
+      "cil_globals": 46,
+      "description": "FreeRTOS-Kernel V11.1.0 core scheduler & IPC (list, queue, tasks, timers, event_groups, stream_buffer + portable stub)",
+      "features": [
+        "pointers",
+        "linked_lists",
+        "volatile",
+        "structs",
+        "embedded",
+        "acsl"
+      ],
+      "workdir": "{WORK_DIR}",
+      "machdep": "x86_64",
+      "cpp_extra_args": "-I{WORK_DIR}/harnesses/freertos -I/home/opam/corpus/freertos/include",
+      "fc_flags": [],
+      "sources_files": [
+        "/home/opam/corpus/freertos/list.c",
+        "/home/opam/corpus/freertos/queue.c",
+        "/home/opam/corpus/freertos/tasks.c",
+        "/home/opam/corpus/freertos/timers.c",
+        "/home/opam/corpus/freertos/event_groups.c",
+        "/home/opam/corpus/freertos/stream_buffer.c",
+        "{WORK_DIR}/harnesses/freertos/port.c",
+        "{WORK_DIR}/harnesses/freertos/freertos_driver.c"
+      ],
+      "timeout_seconds": 300,
+      "profiles": {
+        "core-eva-rte": {
+          "enabled": true
+        },
+        "full-domains-eva": {
+          "enabled": true
+        },
+        "full-domains-eva-no-multidim": {
+          "enabled": true
+        },
+        "wp-and-slicing": {
+          "enabled": true,
+          "wp_fct": "bounded_tick_sum",
+          "slice_fn": "main"
+        }
+      }
+    },
+    {
+      "id": "oscs_chrony",
+      "family": "oscs",
+      "source": "oscs",
+      "loc_bucket": "30k-50k+",
+      "raw_loc": 39501,
+      "cil_statements": 8291,
+      "cil_functions": 474,
+      "cil_globals": 241,
+      "description": "chrony NTP daemon regression harness (floating-point linear regression, network structs, time arithmetic)",
+      "features": [
+        "floats",
+        "structs",
+        "pointers",
+        "globals"
+      ],
+      "workdir": "/home/opam/corpus/oscs/chrony/.frama-c",
+      "machdep": "x86_64",
+      "cpp_extra_args": "-D_XOPEN_SOURCE=200112L -DNB_TESTS=3",
+      "fc_flags": [
+        "-cpp-command",
+        "gcc -E -C -I..",
+        "-cpp-frama-c-compliant",
+        "-add-symbolic-path=..:.",
+        "-kernel-warn-key",
+        "typing:implicit-function-declaration=abort",
+        "-warn-special-float",
+        "none",
+        "-main",
+        "eva_main"
+      ],
+      "sources_files": [
+        "../test/unit/test.c",
+        "/home/opam/.opam/5.5/share/frama-c/share/libc/string.c",
+        "/home/opam/.opam/5.5/share/frama-c/share/libc/stdlib.c",
+        "/home/opam/.opam/5.5/share/frama-c/share/libc/stdio.c",
+        "/home/opam/.opam/5.5/share/frama-c/share/libc/glob.c",
+        "/home/opam/.opam/5.5/share/frama-c/share/libc/netdb.c",
+        "../addrfilt.c",
+        "../array.c",
+        "../clientlog.c",
+        "../cmdparse.c",
+        "../conf.c",
+        "../hash_intmd5.c",
+        "../keys.c",
+        "../local.c",
+        "../memory.c",
+        "../nameserv.c",
+        "../ntp_io.c",
+        "../reference.c",
+        "../sched.c",
+        "../smooth.c",
+        "../sources.c",
+        "../sourcestats.c",
+        "../util.c",
+        "../stubs.c",
+        "fc_stubs.c",
+        "../test/unit/regress.c"
+      ],
+      "timeout_seconds": 600,
+      "profiles": {
+        "core-eva-rte": {
+          "enabled": true
+        },
+        "full-domains-eva": {
+          "enabled": true
+        },
+        "full-domains-eva-no-multidim": {
+          "enabled": true
+        },
+        "wp-and-slicing": {
+          "enabled": false,
+          "skip_reason": "39.5k LoC NTP daemon without WP contracts; scaling target for Eva"
+        }
+      }
+    },
+    {
+      "id": "oscs_microstrain",
+      "family": "oscs",
+      "source": "oscs",
+      "loc_bucket": "30k-50k+",
+      "raw_loc": 51020,
+      "cil_statements": 4939,
+      "cil_functions": 204,
+      "cil_globals": 21,
+      "description": "MicroStrain GX4-45 IMU/GNSS firmware protocol SDK (binary packets, ring buffer, floats, packed structs)",
+      "features": [
+        "floats",
+        "bitwise",
+        "pointers",
+        "packed_structs",
+        "embedded"
+      ],
+      "workdir": "/home/opam/corpus/oscs/microstrain/.frama-c",
+      "machdep": "x86_32",
+      "cpp_extra_args": "-I../MIPSDK/C/Library/Include -I../include/microstrain_mips -I../MIPSDK/C/Utilities/Include -DFIONREAD=0x541B",
+      "fc_flags": [
+        "-add-symbolic-path=..:.",
+        "-kernel-warn-key",
+        "annot:missing-spec=abort",
+        "-kernel-warn-key",
+        "typing:implicit-function-declaration=abort",
+        "-kernel-warn-key",
+        "typing:addr-of-packed-field=inactive",
+        "-main",
+        "eva_main"
+      ],
+      "sources_files": [
+        "fc_stubs.c",
+        "../MIPSDK/C/Library/Source/mip.c",
+        "../MIPSDK/C/Library/Source/mip_sdk_3dm.c",
+        "../MIPSDK/C/Library/Source/mip_sdk_ahrs.c",
+        "../MIPSDK/C/Library/Source/mip_sdk_base.c",
+        "../MIPSDK/C/Library/Source/mip_sdk_filter.c",
+        "../MIPSDK/C/Library/Source/mip_sdk_gps.c",
+        "../MIPSDK/C/Library/Source/mip_sdk_inteface.c",
+        "../MIPSDK/C/Library/Source/mip_sdk_system.c",
+        "../MIPSDK/C/Library/Source/ring_buffer.c",
+        "../MIPSDK/C/Utilities/Source/byteswap_utilities.c",
+        "../src/mip_sdk_user_functions.c",
+        "../MIPSDK/C/Examples/Linux/GX4-45/GX4_45_Test/GX4-45_Test.c"
+      ],
+      "timeout_seconds": 600,
+      "profiles": {
+        "core-eva-rte": {
+          "enabled": true
+        },
+        "full-domains-eva": {
+          "enabled": true
+        },
+        "full-domains-eva-no-multidim": {
+          "enabled": true
+        },
+        "wp-and-slicing": {
+          "enabled": false,
+          "skip_reason": "51.0k LoC firmware SDK without WP contracts; scaling target for Eva"
+        }
+      }
+    },
+    {
+      "id": "sqlite_core_50k",
+      "family": "sqlite",
+      "source": "sqlite",
+      "loc_bucket": "30k-50k+",
+      "raw_loc": 52650,
+      "cil_statements": 12162,
+      "cil_functions": 600,
+      "cil_globals": 51,
+      "description": "SQLite 3.47.2 core amalgamation slice (printf, utf, util, hash, bitvec, pcache, rowset, btree, tokenize, keywordhash)",
+      "features": [
+        "pointers",
+        "strings",
+        "bitwise",
+        "structs",
+        "floats",
+        "large_tu"
+      ],
+      "workdir": "{WORK_DIR}",
+      "machdep": "x86_64",
+      "cpp_extra_args": "-I/tmp/sqlite_gen -I/home/opam/corpus/sqlite",
+      "fc_flags": [
+        "-warn-special-float",
+        "none"
+      ],
+      "sources_files": [
+        "{WORK_DIR}/harnesses/sqlite/sqlite_driver.c"
+      ],
+      "timeout_seconds": 600,
+      "profiles": {
+        "core-eva-rte": {
+          "enabled": true
+        },
+        "full-domains-eva": {
+          "enabled": true
+        },
+        "full-domains-eva-no-multidim": {
+          "enabled": true
+        },
+        "wp-and-slicing": {
+          "enabled": false,
+          "skip_reason": "52.6k LoC SQLite amalgamation slice without WP contracts; scaling stress target"
+        }
+      }
+    }
+  ]
+}
