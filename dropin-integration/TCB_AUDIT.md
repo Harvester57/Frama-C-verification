@@ -22,7 +22,7 @@ It converts identifiers only and makes no abstract decision.
   - `Top (Set s, _)` becomes "every offset of the bases in `s`";
   - `Map` becomes `(base id, offsets)` pairs, with offsets `Some l` exactly when `Ival.project_small_set` gives the finite set `l`, and `None` otherwise.
   No location information is lost: every case of the type is mapped, and `None` offsets make the cores treat the location as imprecise.
-- **Mutable state.** The glue uses two hash tables and a counter (identifier interning). They are adapter state, not abstract state. The "no mutable references" rule of [`../AGENTS.md`](../AGENTS.md) applies to extracted code, which is untouched.
+- **Project-scoped interning state.** Identifier interning tables and counters (`Dropin_glue.Base_table`/`Typ_table`/`Typ_counter`, `Dropin_bridge.Bij_tbl`/`Bij_rev`/`Bij_counter`, and per-adapter interning tables) use Frama-C `State_builder` monotonic states on `Ast.self`, ensuring strict isolation across `-then-on`, `Project.copy`, `Project.clear`, and `Project.save`/`Project.load` (verified by [`./eva_plugins/run_multiproject_test.sh`](./eva_plugins/run_multiproject_test.sh) across all 8 domains). Pure value-structural `Weak.Make` + `Ephemeron.K1` Patricia-tree caches operate strictly on Zarith-only Rocq terms and are re-interned bottom-up via `rehash` on `Project.load`. The "no mutable references" rule of [`../AGENTS.md`](../AGENTS.md) applies to extracted code, which is untouched.
 
 ## 3. Per-adapter boundary
 

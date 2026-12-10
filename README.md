@@ -5,8 +5,8 @@ Machine-checked formal verification of [Frama-C](https://frama-c.com/) (`34.0~be
 | Metric | Value | Reference |
 | :--- | :--- | :--- |
 | **Verified stages** | `50` (`33` Eva, `8` Kernel/CIL/Parser/ACSL/RTE, `5` WP/Qed/Region, `2` E-ACSL, `2` Slicing & Plugins) | [Verified Stages](#verified-stages-50) |
-| **Exported operations** | `3,768` (`3,222` verified + `546` upstream/buggy models) | Per-stage `rocq_report.json` |
-| **Machine-checked statements** | `15,330` (`8,460` Theorems + `6,870` Lemmas; `+ 13` Corollaries) | `0` `Admitted`, `0` custom axioms ([TCB](./docs/TCB_AND_BRIDGES.md)) |
+| **Exported operations** | `3,773` (`3,227` verified + `546` upstream/buggy models) | Per-stage `rocq_report.json` |
+| **Machine-checked statements** | `15,362` (`8,476` Theorems + `6,886` Lemmas; `+ 13` Corollaries) | `0` `Admitted`, `0` custom axioms ([TCB](./docs/TCB_AND_BRIDGES.md)) |
 | **Confirmed live defects** | `459` (`353` soundness, `69` crash/UB, `7` hangs, `26` precision, `4` valid C99 rejected) | [Defect Catalog](./docs/DEFECT_CATALOG.md) |
 | **Live Frama-C integration** | `48` extracted cores wired live across `15` layers, eliminating `433` GitHub issues (`0` regressions) | [Drop-In Integration](./dropin-integration/README.md) · [Verified Fork](https://github.com/Harvester57/Frama-C-verified-fork) |
 | **Upstream regression suites** | `3,040 / 3,313` upstream `ptests` byte-identical across `73` suites (`+221` soundness fixes, `+52` precision) | [Coverage Map](./docs/verification_map.html) |
@@ -82,7 +82,7 @@ Machine-checked formal verification of [Frama-C](https://frama-c.com/) (`34.0~be
 | :-: | :--- | :--- | ---: | ---: | ---: | :--- |
 | 5 | **`Octagons_core`** | Relational octagons (`Hptmap_core`) over `Ival` and `binary64` | 137 | 510 | 3 | [README](./octagons-verified/README.md) · [TCB](./octagons-verified/TCB_AUDIT.md) |
 | 8 | **`Gauges_core`** | Affine loop-counter gauges domain (`Hptmap_core`) | 125 | 689 | 2 | [README](./gauges-verified/README.md) · [TCB](./gauges-verified/TCB_AUDIT.md) |
-| 10 | **`Equality_core`** | Symbolic expression equality (`Hptmap_core` + recursion) | 126 | 514 | 5 | [README](./equality-verified/README.md) · [TCB](./equality-verified/TCB_AUDIT.md) |
+| 10 | **`Equality_core`** | Symbolic expression equality (`Hptmap_core` reverse index + recursion) | 131 | 542 | 5 | [README](./equality-verified/README.md) · [TCB](./equality-verified/TCB_AUDIT.md) |
 | 11 | **`Multidim_core`** | Multidimensional array & structure segmentations | 63 | 391 | 10 | [README](./multidim-verified/README.md) · [TCB](./multidim-verified/TCB_AUDIT.md) |
 | 13 | **`MultidimGlue_core`** | `Hptmap_core` multi-base `multidim` glue & bounds invariants | 108 | 283 | — | [README](./multidim-glue-verified/README.md) · [TCB](./multidim-glue-verified/TCB_AUDIT.md) |
 | 16 | **`Taint_core`** | `Hptmap_core` data/control taint domain & engine hooks | 140 | 416 | 6 | [README](./taint-verified/README.md) · [TCB](./taint-verified/TCB_AUDIT.md) |
@@ -95,7 +95,7 @@ Machine-checked formal verification of [Frama-C](https://frama-c.com/) (`34.0~be
 
 | # | Core | Scope | Ops | Statements | Defects | Links |
 | :-: | :--- | :--- | ---: | ---: | ---: | :--- |
-| 7 | **`Engine_core`** | `Alarmset`, evaluation, transfer, and loop fixpoint solver | 64 | 628 | 2 | [README](./engine-verified/README.md) · [TCB](./engine-verified/TCB_AUDIT.md) |
+| 7 | **`Engine_core`** | `Alarmset`, evaluation, transfer, and loop fixpoint solver | 64 | 632 | 2 | [README](./engine-verified/README.md) · [TCB](./engine-verified/TCB_AUDIT.md) |
 | 9 | **`RichEngine_core`** | Proof-only interpreter/bridge model (pointers, floats, calls) | 12 | 338 | 0 | [README](./rich-engine-verified/README.md) · [TCB](./rich-engine-verified/TCB_AUDIT.md) |
 | 12 | **`MemExec_core`** | Interprocedural call cache (`mem_exec.ml`) and recursion | 34 | 121 | 3 | [README](./memexec-verified/README.md) · [TCB](./memexec-verified/TCB_AUDIT.md) |
 | 15 | **`SubdividedEval_core`** | Non-linear expression subdivision and enumeration guards | 34 | 145 | 1 | [README](./subdivided-eval-verified/README.md) · [TCB](./subdivided-eval-verified/TCB_AUDIT.md) |
