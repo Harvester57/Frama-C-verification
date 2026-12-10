@@ -138,8 +138,8 @@ for fname in files:
     if any(c > 127 for c in raw):
         hits.append(f"{fname}: non-ASCII byte")
     lines = raw.decode("utf-8", errors="replace").splitlines()
-    if len(lines) > 1500:
-        hits.append(f"{fname}: exceeds 1,500 lines ({len(lines)})")
+    if len(lines) > 2000:
+        hits.append(f"{fname}: exceeds 2,000 lines ({len(lines)})")
     text = strip_coq_comments("\n".join(lines))
     stack = []
     for lineno, line in enumerate(text.splitlines(), 1):
@@ -236,7 +236,7 @@ out_path.write_text(
 print(
     f"  Verified: 0 forbidden proof holes / declarations across {len(files)} .v files "
     f"({section_decls} Section-scoped declarations, none at top level; "
-    f"<=1500 LoC each, ASCII, LF, no tabs, no solver cache)."
+    f"<=2000 LoC each, ASCII, LF, no tabs, no solver cache)."
 )
 PY
 

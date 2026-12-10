@@ -39,6 +39,46 @@ V_FILES: tuple[str, ...] = (
     "Extract.v",
 )
 
+LIVE_DEFECT_ISSUES: dict[str, int] = {
+    "bug_base_alignof_abs_bits": 430,
+    "bug_final_empty_struct_nested_and_union": 431,
+    "bug_convert_abs_adjacent_oob": 432,
+    "bug_int_set_complement_under_unclamped": 433,
+    "bug_mthread_trylock_and_join": 434,
+    "bug_recursion_check_spec_skips_unknown_requires": 435,
+    "bug_inout_domain_volatile_and_overwrite": 436,
+    "bug_simple_memory_remove_top_crash": 437,
+    "bug_domain_mode_missing_pretty_crash": 438,
+    "bug_rational_of_string_hex_and_zero_exp": 439,
+}
+
+GLUE_FIX_ISSUES: tuple[int, ...] = (
+    49,
+    55,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    77,
+    78,
+    79,
+    83,
+    87,
+    88,
+    90,
+    94,
+    95,
+    96,
+    100,
+    101,
+    103,
+    124,
+)
+
 SEEDED_FAMILIES: set[str] = {"ptr_bit", "split_unroll", "scope_inout", "float_field"}
 EMOJI_RE = re.compile("[\U0001f300-\U0001faff\U00002600-\U000027bf\U0001f1e0-\U0001f1ff\U0000fe0f]")
 MD_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
@@ -95,6 +135,7 @@ def test_scaffolding_and_required_files_exist() -> None:
         DIFF_DIR / "run_diff.sh",
         DIFF_DIR / "diff_report.json",
         LIVE_DIR / "manifest.json",
+        LIVE_DIR / "eg_api_repro.ml",
     ]
     for path in required:
         assert path.is_file(), f"Missing required file: {path}"
@@ -110,6 +151,7 @@ def test_dockerfile_and_shim_parity() -> None:
     my_shim = ROCQ_DIR / "zarith_shim.ml"
     ref_shim = REPO_ROOT / "taint-verified" / "rocq" / "zarith_shim.ml"
     assert _sha256(my_shim) == _sha256(ref_shim), "zarith_shim.ml differs from taint-verified"
+    assert not (ROCQ_DIR / "float_shim.ml").exists(), "No float shim expected when floats are not extracted"
 
 
 @pytest.mark.unit
@@ -139,7 +181,7 @@ def test_lf_line_endings_ascii_and_no_emojis() -> None:
 
 
 @pytest.mark.unit
-def test_markdown_relative_links() -> None:
+def test_markdown_relative_links_and_citations() -> None:
     docs = [PROTO_ROOT / "README.md", PROTO_ROOT / "TCB_AUDIT.md"]
     if PLAN_DOC.is_file():
         docs.append(PLAN_DOC)
@@ -151,8 +193,26 @@ def test_markdown_relative_links() -> None:
             if target.startswith(("http://", "https://", "#")):
                 continue
             assert target.startswith(("./", "../")), f"Non-explicit relative link '{target}' in {doc}"
-            resolved = (doc.parent / target.split("#", 1)[0]).resolve()
+            rel = target.split("#", 1)[0]
+            resolved = (doc.parent / rel).resolve()
+            if rel == "../docs/PLAN_EVA_GAP_VERIFIED.md" and not PLAN_DOC.is_file():
+                continue
             assert resolved.exists(), f"Broken relative link '{target}' in {doc} -> {resolved}"
+
+    readme = (PROTO_ROOT / "README.md").read_text(encoding="utf-8")
+    tcb = (PROTO_ROOT / "TCB_AUDIT.md").read_text(encoding="utf-8")
+    rrep = _load_json(ROCQ_DIR / "rocq_report.json")
+    drep = _load_json(DIFF_DIR / "diff_report.json")
+    assert f"{rrep['theorem_count']} theorems, {rrep['lemma_count']} lemmas" in readme
+    assert f"{rrep['total_proved_statements']} proved statements" in readme
+    assert f"{rrep['total_proved_statements']} proved statements" in tcb
+    assert f"{drep['parts']['E']['mutants_caught']}/{drep['parts']['E']['mutants_total']}" in readme
+    for issue in LIVE_DEFECT_ISSUES.values():
+        assert f"#{issue}" in readme, f"README.md missing issue #{issue}"
+    for glue_id in GLUE_FIX_ISSUES:
+        assert f"api_glue_fix_{glue_id}" in readme, f"README.md missing api_glue_fix_{glue_id}"
+    for v_name in V_FILES:
+        assert v_name in readme, f"README.md missing module {v_name}"
 
 
 @pytest.mark.unit
@@ -165,6 +225,9 @@ def test_rocq_source_and_extracted_hygiene() -> None:
         m = forbidden.search(stripped)
         assert m is None, f"Forbidden token {m.group(0)!r} in {v_name}"
 
+    bridge = _strip_rocq_comments((ROCQ_DIR / "EvaGapCompCertBridge.v").read_text(encoding="utf-8"))
+    assert re.search(r"From\s+compcert\.", bridge), "EvaGapCompCertBridge.v must import upstream compcert directly"
+
     ml = _strip_rocq_comments(EXTRACTED_ML.read_text(encoding="utf-8"))
     mli = EXTRACTED_MLI.read_text(encoding="utf-8")
     for bad in ("Obj.magic", "Rdefinitions", "Classical"):
@@ -172,6 +235,11 @@ def test_rocq_source_and_extracted_hygiene() -> None:
     assert "assert false" not in ml
     assert "==" not in ml
     assert not re.search(r"\bref\b|:=|\bmutable\b", ml)
+
+    mli_ops = re.findall(r"^val\s+(api_[A-Za-z0-9_']+)\s*:", mli, re.M)
+    assert len(mli_ops) == 148
+    for glue_id in GLUE_FIX_ISSUES:
+        assert f"api_glue_fix_{glue_id}" in mli_ops, f"Missing api_glue_fix_{glue_id} in .mli"
 
 
 @pytest.mark.unit
@@ -181,16 +249,30 @@ def test_rocq_report_passes_six_gates() -> None:
     assert rep["tool"] == "rocq"
     assert rep["status"] == "passed"
     assert rep["gates_passed"] == 6
+    assert rep["eva_gap_build_warning_count"] == 0
     assert rep["admitted_count"] == 0
     assert rep["zero_custom_axioms"] is True
+    assert rep["zero_compcert_parameters_core"] is True
     assert rep["zero_obj_magic"] is True
     assert rep["zero_assert_false"] is True
     assert rep["zero_physical_equality"] is True
     assert rep["zero_mutable_refs"] is True
+    assert rep["zero_rdefinitions_extracted"] is True
+    assert rep["zero_classical_extracted"] is True
+    assert rep["extraction_identical_to_committed"] is True
     assert rep["unexpected_axioms"] == []
-    assert rep["assumptions_checked"] == rep["theorem_count"]
+    assert rep["assumptions_checked"] == rep["theorem_count"] == 295
+    assert rep["closed_under_global_context_count"] == 291
+    assert rep["stdlib_reals_only_count"] == 4
+    assert rep["stdlib_reals_and_compcert_count"] == 0
+    assert rep["exported_operations_count"] == 148
+    assert rep["verified_operations_count"] == 135
+    assert rep["upstream_operations_count"] == 13
+    assert rep["negative_witness_count"] == len(LIVE_DEFECT_ISSUES)
+    assert all(w["live_status"] == "confirmed_live" for w in rep["negative_witnesses"])
     assert rep["extracted_sha256"]["extracted/eva_gap_core_rocq.ml"] == _sha256(EXTRACTED_ML)
     assert rep["extracted_sha256"]["extracted/eva_gap_core_rocq.mli"] == _sha256(EXTRACTED_MLI)
+    assert rep["shim_sha256"]["zarith_shim.ml"] == _sha256(ROCQ_DIR / "zarith_shim.ml")
 
 
 @pytest.mark.unit
@@ -204,11 +286,47 @@ def test_diff_report_five_parts_passed() -> None:
     assert all(parts[p]["passed"] for p in "ABCDE")
     assert parts["A"]["four_way_identical"] is True
     assert parts["A"]["asan_ubsan_clean"] is True
+    assert parts["A"]["oracle_lines"] == 167
+    assert parts["B"]["defects"] == len(LIVE_DEFECT_ISSUES)
+    assert parts["B"]["reproduced_count"] == len(LIVE_DEFECT_ISSUES)
+    assert parts["C"]["programs"] == 32
+    assert parts["C"]["four_way_identical"] is True
+    assert parts["C"]["asan_ubsan_clean"] is True
     assert parts["C"]["soundness_disagreements"] == 0
     assert parts["C"]["harness_failures"] == 0
+    assert parts["D"]["checks"] >= 25
     assert parts["D"]["failures"] == []
     assert parts["E"]["failures"] == []
+    assert parts["E"]["oracle_disagreements"] == 0
+    assert parts["E"]["api_ops_exercised"] == parts["E"]["api_ops_total"] == 148
     assert parts["E"]["api_ops_missing"] == []
+    assert parts["E"]["mutants_caught"] == parts["E"]["mutants_total"] == 13
+    assert parts["E"]["property_checks"] >= 3500
+
+    live_map = {d["id"]: d for d in diff["live_defects"]}
+    assert set(live_map) == set(LIVE_DEFECT_ISSUES)
+    for did, issue in LIVE_DEFECT_ISSUES.items():
+        d = live_map[did]
+        assert d["github_issue"] == issue
+        assert d["reproduced_live"] is True
+        assert d["controls_ok"] is True
+        assert d["exec_ok"] is True
+        assert d["model_witness_ok"] is True
+
+
+@pytest.mark.unit
+def test_live_manifest_files_exist() -> None:
+    man = _load_json(LIVE_DIR / "manifest.json")
+    assert {d["id"] for d in man["defects"]} == set(LIVE_DEFECT_ISSUES)
+    for d in man["defects"]:
+        assert d["github_issue"] == LIVE_DEFECT_ISSUES[d["id"]]
+        assert d["reproducers"] and d["controls"]
+        for run in d["reproducers"] + d["controls"]:
+            sources = re.findall(r"[A-Za-z0-9_]+\.c\b", " ".join(run["cmd"]))
+            for s in sources:
+                assert (LIVE_DIR / run["cwd"] / s).is_file(), f"Missing live source {s}"
+        for ex in d["exec"]:
+            assert (LIVE_DIR / ex["file"]).is_file(), f"Missing exec file {ex['file']}"
 
 
 @pytest.mark.unit

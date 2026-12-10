@@ -1,0 +1,400 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates": [
+    "source_hygiene",
+    "clean_build",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 41.017,
+  "eva_gap_build_warning_count": 0,
+  "admitted_count": 0,
+  "section_scoped_declarations": 0,
+  "zero_custom_axioms": true,
+  "zero_compcert_parameters_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "zero_rdefinitions_extracted": true,
+  "zero_classical_extracted": true,
+  "shim_identical_to_fval": true,
+  "float_shims_extracted": false,
+  "shim_sha256": {
+    "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  },
+  "extraction_identical_to_committed": true,
+  "extracted_sha256": {
+    "extracted/eva_gap_core_rocq.ml": "6b4a092006f0094ac9b5d929d46159b48d93a920bbfdb541c8c38c8d452f952b",
+    "extracted/eva_gap_core_rocq.mli": "70c6fa8ad6ef750b86ceb0cc5fb56f8088ea51a076dcc9e416c2d1fe6e5fa22c"
+  },
+  "exported_operations_count": 148,
+  "verified_operations_count": 135,
+  "upstream_operations_count": 13,
+  "assumptions_checked": 295,
+  "closed_under_global_context_count": 291,
+  "stdlib_reals_only_count": 4,
+  "stdlib_reals_and_compcert_count": 0,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "upstream_compcert_parameters": [
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem"
+  ],
+  "unexpected_axioms": [],
+  "assumption_file_max_class": {
+    "EvaGapPointerMem.v": "closed",
+    "EvaGapOffsmValue.v": "closed",
+    "EvaGapMthreadExt.v": "closed",
+    "EvaGapEngineDomains.v": "closed",
+    "EvaGapPartitionWto.v": "closed",
+    "EvaGapGlueReplacements.v": "closed",
+    "EvaGapAdapterInvariants.v": "closed",
+    "EvaGapFloatField.v": "reals",
+    "EvaGapApi.v": "reals",
+    "NegativeWitnesses.v": "reals",
+    "EvaGapCompCertBridge.v": "reals_compcert"
+  },
+  "assumption_class_counts_by_file": {
+    "EvaGapPointerMem.v": {
+      "closed": 43,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EvaGapOffsmValue.v": {
+      "closed": 24,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EvaGapMthreadExt.v": {
+      "closed": 26,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EvaGapEngineDomains.v": {
+      "closed": 34,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EvaGapPartitionWto.v": {
+      "closed": 33,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EvaGapGlueReplacements.v": {
+      "closed": 44,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EvaGapAdapterInvariants.v": {
+      "closed": 16,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EvaGapFloatField.v": {
+      "closed": 33,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "EvaGapCompCertBridge.v": {
+      "closed": 16,
+      "reals": 4,
+      "reals_compcert": 0
+    },
+    "NegativeWitnesses.v": {
+      "closed": 22,
+      "reals": 0,
+      "reals_compcert": 0
+    }
+  },
+  "theorem_count": 295,
+  "lemma_count": 118,
+  "total_proved_statements": 413,
+  "theorems_by_file": {
+    "EvaGapPointerMem.v": 43,
+    "EvaGapOffsmValue.v": 24,
+    "EvaGapMthreadExt.v": 26,
+    "EvaGapEngineDomains.v": 34,
+    "EvaGapPartitionWto.v": 33,
+    "EvaGapGlueReplacements.v": 44,
+    "EvaGapAdapterInvariants.v": 16,
+    "EvaGapFloatField.v": 33,
+    "EvaGapApi.v": 0,
+    "EvaGapCompCertBridge.v": 20,
+    "NegativeWitnesses.v": 22,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "EvaGapPointerMem.v": 22,
+    "EvaGapOffsmValue.v": 18,
+    "EvaGapMthreadExt.v": 5,
+    "EvaGapEngineDomains.v": 7,
+    "EvaGapPartitionWto.v": 26,
+    "EvaGapGlueReplacements.v": 5,
+    "EvaGapAdapterInvariants.v": 8,
+    "EvaGapFloatField.v": 26,
+    "EvaGapApi.v": 0,
+    "EvaGapCompCertBridge.v": 1,
+    "NegativeWitnesses.v": 0,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 10227,
+  "rocq_loc_by_file": {
+    "EvaGapPointerMem.v": 1947,
+    "EvaGapOffsmValue.v": 1047,
+    "EvaGapMthreadExt.v": 849,
+    "EvaGapEngineDomains.v": 1036,
+    "EvaGapPartitionWto.v": 1234,
+    "EvaGapGlueReplacements.v": 678,
+    "EvaGapAdapterInvariants.v": 566,
+    "EvaGapFloatField.v": 1088,
+    "EvaGapApi.v": 506,
+    "EvaGapCompCertBridge.v": 331,
+    "NegativeWitnesses.v": 353,
+    "Extract.v": 592
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "extracted/eva_gap_core_rocq.ml": 6202,
+    "extracted/eva_gap_core_rocq.mli": 1540
+  },
+  "negative_witness_classes": {
+    "bug": "defect confirmed on live Frama-C by the differential probe",
+    "design": "design assumption or latent defect, proved on the model only",
+    "precond": "documented precondition, total answer of the model",
+    "cand": "rejected candidate"
+  },
+  "negative_witness_count": 10,
+  "negative_witness_ids_by_class": {
+    "bug": [
+      "bug_base_alignof_abs",
+      "bug_convert_abs",
+      "bug_domain_mode",
+      "bug_final_empty_struct",
+      "bug_inout_domain",
+      "bug_int_set",
+      "bug_mthread_trylock_and_join",
+      "bug_rational_of_string",
+      "bug_recursion_check_spec",
+      "bug_simple_memory_remove"
+    ],
+    "design": [],
+    "precond": [],
+    "cand": []
+  },
+  "negative_witnesses": [
+    {
+      "id": "bug_base_alignof_abs",
+      "stem": "base_alignof_abs",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/abstract_interp/base.ml:160-171",
+      "diff_report_id": "bug_base_alignof_abs_bits",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_base_alignof_abs_bits"
+      ],
+      "fixed_theorems": [
+        "fixed_base_alignof_abs_bytes_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_final_empty_struct",
+      "stem": "final_empty_struct",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/abstract_interp/base.ml:303-322",
+      "diff_report_id": "bug_final_empty_struct_nested_and_union",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_final_empty_struct_nested_and_union"
+      ],
+      "fixed_theorems": [
+        "fixed_final_empty_struct_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_convert_abs",
+      "stem": "convert_abs",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/abstract_interp/addresses.ml:377-401",
+      "diff_report_id": "bug_convert_abs_adjacent_oob",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_convert_abs_adjacent_oob"
+      ],
+      "fixed_theorems": [
+        "fixed_convert_abs_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_int_set",
+      "stem": "int_set",
+      "classification": "bug",
+      "upstream_lines": "src/kernel/services/abstract_interp/int_set.ml:594-615,647-655",
+      "diff_report_id": "bug_int_set_complement_under_unclamped",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_int_set_complement_under_unclamped",
+        "refute_buggy_int_set_scale_zero_dup"
+      ],
+      "fixed_theorems": [
+        "fixed_int_set_complement_under_satisfies_spec",
+        "fixed_int_set_scale_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_mthread_trylock_and_join",
+      "stem": "mthread_trylock_and_join",
+      "classification": "bug",
+      "upstream_lines": "plugins/eva/share/eva/mthread_pthread.c:50-53,66-72",
+      "diff_report_id": "bug_mthread_trylock_and_join",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_mthread_trylock_and_join"
+      ],
+      "fixed_theorems": [
+        "fixed_mthread_trylock_and_join_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_recursion_check_spec",
+      "stem": "recursion_check_spec",
+      "classification": "bug",
+      "upstream_lines": "plugins/eva/src/engine/recursion.ml:33-55",
+      "diff_report_id": "bug_recursion_check_spec_skips_unknown_requires",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_recursion_check_spec_skips_unknown_requires"
+      ],
+      "fixed_theorems": [
+        "fixed_recursion_check_spec_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_inout_domain",
+      "stem": "inout_domain",
+      "classification": "bug",
+      "upstream_lines": "plugins/eva/src/domains/inout_domain.ml:163-178,256-259",
+      "diff_report_id": "bug_inout_domain_volatile_and_overwrite",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_inout_domain_volatile_and_overwrite"
+      ],
+      "fixed_theorems": [
+        "fixed_inout_domain_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_simple_memory_remove",
+      "stem": "simple_memory_remove",
+      "classification": "bug",
+      "upstream_lines": "plugins/eva/src/domains/simple_memory.ml:144-147",
+      "diff_report_id": "bug_simple_memory_remove_top_crash",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_simple_memory_remove_top_crash"
+      ],
+      "fixed_theorems": [
+        "fixed_simple_memory_remove_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_domain_mode",
+      "stem": "domain_mode",
+      "classification": "bug",
+      "upstream_lines": "plugins/eva/src/domains/domain_mode.ml:20-29",
+      "diff_report_id": "bug_domain_mode_missing_pretty_crash",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_domain_mode_missing_pretty_crash"
+      ],
+      "fixed_theorems": [
+        "fixed_domain_mode_pretty_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_rational_of_string",
+      "stem": "rational_of_string",
+      "classification": "bug",
+      "upstream_lines": "src/lib/arithmetic/rational.ml:36-78",
+      "diff_report_id": "bug_rational_of_string_hex_and_zero_exp",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_rational_of_string_hex_and_zero_exp"
+      ],
+      "fixed_theorems": [
+        "fixed_rational_of_string_satisfies_spec"
+      ],
+      "companions": []
+    }
+  ],
+  "diff_report": {
+    "present": true,
+    "path": "../diff/diff_report.json",
+    "status": "passed",
+    "confirmed_live_ids": [
+      "bug_base_alignof_abs_bits",
+      "bug_convert_abs_adjacent_oob",
+      "bug_domain_mode_missing_pretty_crash",
+      "bug_final_empty_struct_nested_and_union",
+      "bug_inout_domain_volatile_and_overwrite",
+      "bug_int_set_complement_under_unclamped",
+      "bug_mthread_trylock_and_join",
+      "bug_rational_of_string_hex_and_zero_exp",
+      "bug_recursion_check_spec_skips_unknown_requires",
+      "bug_simple_memory_remove_top_crash"
+    ]
+  },
+  "notes": [],
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_eva_gap",
+    "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Floats}, compcert.common.{Values,Memdata,Memory,Events})",
+    "bridge_theorem_count": 20,
+    "bridge_lemma_count": 1,
+    "closed_count": 16,
+    "stdlib_reals_only_count": 4,
+    "stdlib_reals_and_compcert_count": 0,
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [
+      "IvalVerified",
+      "FvalVerified",
+      "OffsetmapVerified",
+      "CvalueVerified",
+      "ModelVerified"
+    ],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_files": [
+    "zarith_shim.ml",
+    "extracted/eva_gap_core_rocq.ml",
+    "extracted/eva_gap_core_rocq.mli"
+  ]
+}
