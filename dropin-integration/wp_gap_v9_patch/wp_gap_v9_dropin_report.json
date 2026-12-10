@@ -1,0 +1,431 @@
+{
+  "passed": true,
+  "core": "WpGap_core",
+  "library": "frama-c.verified_wp_gap_cores",
+  "stack_layers": 12,
+  "v9a_defects_wired": 9,
+  "build_seconds": 51.903,
+  "composition": {
+    "passed": true,
+    "subpatch_count": 4,
+    "total_patched_files": 12,
+    "subpatch_files": {
+      "wp_gap_dune": [
+        "plugins/wp/src/dune"
+      ],
+      "wp_gap_memory": [
+        "plugins/wp/src/Factory.ml",
+        "plugins/wp/src/MemVar.ml",
+        "plugins/wp/src/MemoryContext.ml",
+        "plugins/wp/src/RefUsage.ml",
+        "plugins/wp/src/RefUsage.mli"
+      ],
+      "wp_gap_logic": [
+        "plugins/wp/src/Cvalues.ml",
+        "plugins/wp/src/LogicSemantics.ml",
+        "plugins/wp/src/TacBitrange.ml",
+        "plugins/wp/src/wpRTE.ml"
+      ],
+      "wp_gap_import_driver": [
+        "plugins/wp/src/Why3Import.ml",
+        "plugins/wp/src/driver.ml"
+      ]
+    },
+    "layer_overlaps": {
+      "kernel_patch": [],
+      "engine_patch": [],
+      "non_eva_patch": [
+        "plugins/wp/src/dune"
+      ],
+      "v4_patch": [
+        "plugins/wp/src/dune"
+      ],
+      "v5_patch": [],
+      "hptmap_kernel_patch": [],
+      "v6_patch": [],
+      "eva_ext_patch": [],
+      "eva_core_v7_patch": [],
+      "wp_full_v8_patch": [
+        "plugins/wp/src/Factory.ml",
+        "plugins/wp/src/MemVar.ml"
+      ],
+      "cil_acsl_full_v8_patch": []
+    },
+    "errors": []
+  },
+  "native_replay": {
+    "total_cases": 9,
+    "reproduced": 9,
+    "controls_passed": 9,
+    "all_passed": true
+  },
+  "patched_replay": {
+    "total_cases": 9,
+    "fixed": 9,
+    "controls_passed": 9,
+    "crashes": 0,
+    "all_passed": true
+  },
+  "wp_full_v8_nonregression": {
+    "total": 45,
+    "fixed": 45,
+    "controls_passed": 45,
+    "crashes": 0,
+    "all_passed": true
+  },
+  "non_eva_wp_nonregression": {
+    "total": 9,
+    "passed": 9,
+    "failures": [],
+    "all_passed": true
+  },
+  "ptests": {
+    "total": 440,
+    "identical": 414,
+    "differing": 26,
+    "soundness_fixes": [
+      {
+        "test": "plugins/region/tests/code/assigns.0",
+        "reason": "Issues #284 and #288 (WpRegionWhy3_core): unseparated formal pointers may alias and assigns \\from \\nothing links address-taken globals."
+      },
+      {
+        "test": "plugins/region/tests/code/garbled.0",
+        "reason": "Issue #284 (WpRegionWhy3_core): unseparated formal pointers p and q may alias."
+      },
+      {
+        "test": "plugins/region/tests/guards/separated.0",
+        "reason": "Issue #284 (WpRegionWhy3_core): caller formals without \\separated precondition may alias, so Guards soundly emits the missing call-site \\separated checks."
+      },
+      {
+        "test": "plugins/wp/tests/wp_acsl/opaque_struct.0",
+        "reason": "Issue #170 (WpQed_core): opaque struct footprint includes distinct sint128/uint128 chunks instead of colliding with f32/f64."
+      },
+      {
+        "test": "plugins/wp/tests/wp_acsl/pointer_comparable.0",
+        "reason": "Issue #424 (WpGap_core): LogicSemantics.Ppointer_comparable enforces valid_obj-or-null and null-or-same-base via Wp_gap_core_rocq.api_ptr_comparable instead of bare base(a)==base(b)."
+      },
+      {
+        "test": "plugins/wp/tests/wp_hoare/alias_escapes_hypotheses.0",
+        "reason": "Issue #288 (WpGap_core): global a whose address is taken in the translation unit is placed in HEAP via Wp_gap_core_rocq.refusage_fixed/tu_global_addrof/place_of_access instead of private scalar CVAL."
+      },
+      {
+        "test": "plugins/wp/tests/wp_hoare/alias_escapes_hypotheses.1",
+        "reason": "Issue #288 (WpGap_core): global a whose address is taken in the translation unit is placed in HEAP via Wp_gap_core_rocq.refusage_fixed/tu_global_addrof/place_of_access instead of private scalar CVAL."
+      },
+      {
+        "test": "plugins/wp/tests/wp_hoare/dispatch_var2.0",
+        "reason": "Issue #174 (WpQed_core): MemVar CREF pointees are no longer hardcoded always initialized (Init_q_0 -> Init_q_1)."
+      },
+      {
+        "test": "plugins/wp/tests/wp_hoare/memory_hypotheses_checking.0",
+        "reason": "Issue #288 (WpGap_core): global g whose address is taken by call_add_return_bad is placed in HEAP in add_return_ok, soundly eliminating the CVAL-only separation requirement on legal call add_return_ok(&g)."
+      },
+      {
+        "test": "plugins/wp/tests/wp_plugin/compound_assigns.1",
+        "reason": "Issues #283, #287, and #420 (WpRegionWhy3_core): MemRegion.frame omits unsound region(local) <= 0 on local pointers and places compound local tmp cleanly in MemRegion."
+      },
+      {
+        "test": "plugins/wp/tests/wp_plugin/compound_assigns.4",
+        "reason": "Issues #283, #287, and #420 (WpRegionWhy3_core): MemRegion.frame omits unsound region(local) <= 0 on local pointers and places compound local tmp cleanly in MemRegion."
+      },
+      {
+        "test": "plugins/wp/tests/wp_plugin/nullable.0",
+        "reason": "Issue #422 (WpGap_core): MemoryContext.main_separation emits unguarded \\separated(s, t) alongside nullable-guarded separation clauses via Wp_gap_core_rocq.api_caveat_main_sep."
+      },
+      {
+        "test": "plugins/wp/tests/wp_plugin/nullable_ext.0",
+        "reason": "Issue #422 (WpGap_core): MemoryContext.main_separation emits unguarded \\separated(s, t) alongside nullable-guarded separation clauses via Wp_gap_core_rocq.api_caveat_main_sep."
+      },
+      {
+        "test": "plugins/wp/tests/wp_tip/split.0",
+        "reason": "Issue #299 (WpBackend_core, v4_patch) and #227 (WpVc_core): sound quantifier/disjunction split and filtering preserves universal scope and complete goal cases."
+      },
+      {
+        "test": "plugins/wp/tests/wp_typed/bug_9.0",
+        "reason": "Issue #177 (WpQed_core): MemTyped Layout.fits rejects incompatible pointee chunks (unsigned int*[1]* -> int** and unsigned char*[1]* -> char**)."
+      },
+      {
+        "test": "plugins/wp/tests/wp_typed/bug_9.1",
+        "reason": "Issue #177 (WpQed_core): MemTyped Layout.fits rejects incompatible pointee chunks (unsigned int*[1]* -> int** and unsigned char*[1]* -> char**)."
+      },
+      {
+        "test": "plugins/wp/tests/wp_typed/cast_fits.0",
+        "reason": "Issues #177 and #421 (WpQed_core): cfgWP.assign/init havocs split-heap memory on rejected incompatible pointer casts instead of retaining stale sconst(Mchar_0)."
+      },
+      {
+        "test": "plugins/wp/tests/wp_typed/cast_fits.1",
+        "reason": "Issues #177 and #421 (WpQed_core): cfgWP.assign/init havocs split-heap memory on rejected incompatible pointer casts instead of retaining stale sconst(Mchar_0)."
+      },
+      {
+        "test": "plugins/wp/tests/wp_typed/loader.0",
+        "reason": "Issues #168 and #169 (WpQed_core): MemLoader requires in-bounds guards before reducing Array_sint32(...)[k] and Array_sint32_d2(...)[i][j]."
+      },
+      {
+        "test": "plugins/wp/tests/wp_typed/user_init.0",
+        "reason": "Issue #288 (WpGap_core): address-taken global 2D array t2 is placed in HEAP (Mint_0) across all functions in the TU via Wp_gap_core_rocq.tu_global_addrof/place_of_access."
+      },
+      {
+        "test": "plugins/wp/tests/wp_typed/user_init.1",
+        "reason": "Issue #288 (WpGap_core): address-taken global 2D array t2 is placed in HEAP (Mint_0) across all functions in the TU via Wp_gap_core_rocq.tu_global_addrof/place_of_access."
+      },
+      {
+        "test": "plugins/wp/tests/wp_usage/code_spec.0",
+        "reason": "Issue #427 (WpGap_core): RefUsage.param propagates ByAddr actual argument (no_access_addr0) via Wp_gap_core_rocq.wg_refusage_param_fixed instead of dropping it to E.bot."
+      }
+    ],
+    "precision_diffs": [
+      {
+        "test": "plugins/wp/tests/wp_acsl/terminates_call_options.0",
+        "reason": "Preceding v6_patch share/libc/stdlib.h line-number shift (928 -> 993) in missing-spec diagnostic for div."
+      },
+      {
+        "test": "plugins/wp/tests/wp_acsl/terminates_call_options.1",
+        "reason": "Preceding v6_patch share/libc/stdlib.h line-number shift (928 -> 993) in missing-spec diagnostic for div."
+      },
+      {
+        "test": "plugins/wp/tests/wp_typed/array_initialized.1",
+        "reason": "Issue #288 (WpGap_core): address-taken const global arrays h1/h2 are placed in HEAP (Mint_0), emitting their Init axioms alongside g."
+      },
+      {
+        "test": "plugins/wp/tests/wp_typed/unit_string.0",
+        "reason": "Issue #288 (WpGap_core): address-taken string literal global K___fc_lit_string5 is placed in HEAP (Mchar_0), emitting its Init axioms."
+      }
+    ],
+    "unexpected": [],
+    "by_suite": {
+      "plugins/region/tests/code": {
+        "total": 11,
+        "identical": 9,
+        "soundness_fix": 2,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/region/tests/datamodels": {
+        "total": 3,
+        "identical": 3,
+        "soundness_fix": 0,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/region/tests/guards": {
+        "total": 19,
+        "identical": 18,
+        "soundness_fix": 1,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/region/tests/region": {
+        "total": 4,
+        "identical": 4,
+        "soundness_fix": 0,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/wp/tests/wp_acsl": {
+        "total": 105,
+        "identical": 101,
+        "soundness_fix": 2,
+        "precision": 2,
+        "unexpected": 0
+      },
+      "plugins/wp/tests/wp_bts": {
+        "total": 46,
+        "identical": 46,
+        "soundness_fix": 0,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/wp/tests/wp_bytes": {
+        "total": 12,
+        "identical": 12,
+        "soundness_fix": 0,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/wp/tests/wp_gallery": {
+        "total": 11,
+        "identical": 11,
+        "soundness_fix": 0,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/wp/tests/wp_hoare": {
+        "total": 20,
+        "identical": 16,
+        "soundness_fix": 4,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/wp/tests/wp_plugin": {
+        "total": 104,
+        "identical": 100,
+        "soundness_fix": 4,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/wp/tests/wp_region": {
+        "total": 7,
+        "identical": 7,
+        "soundness_fix": 0,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/wp/tests/wp_store": {
+        "total": 4,
+        "identical": 4,
+        "soundness_fix": 0,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/wp/tests/wp_tip": {
+        "total": 10,
+        "identical": 9,
+        "soundness_fix": 1,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/wp/tests/wp_typed": {
+        "total": 64,
+        "identical": 55,
+        "soundness_fix": 7,
+        "precision": 2,
+        "unexpected": 0
+      },
+      "plugins/wp/tests/wp_usage": {
+        "total": 20,
+        "identical": 19,
+        "soundness_fix": 1,
+        "precision": 0,
+        "unexpected": 0
+      }
+    }
+  },
+  "cases": [
+    {
+      "issue": 422,
+      "id": "bug_caveat_nullable_missing_sep",
+      "core": "WpGap_core",
+      "subpatch": "wp_gap_memory",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 status_A=Valid sep_rejected=True",
+      "control_detail": "exit=0 sep_rejected=True"
+    },
+    {
+      "issue": 423,
+      "id": "bug_wp_subset_union",
+      "core": "WpGap_core",
+      "subpatch": "wp_gap_logic",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 status_F=-",
+      "control_detail": "exit=0 status_F=-"
+    },
+    {
+      "issue": 424,
+      "id": "bug_wp_pointer_comparable",
+      "core": "WpGap_core",
+      "subpatch": "wp_gap_logic",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 status_F=- status_OOB=-",
+      "control_detail": "exit=0 status_F=-"
+    },
+    {
+      "issue": 425,
+      "id": "bug_tac_bitrange_land_any",
+      "core": "WpGap_core",
+      "subpatch": "wp_gap_logic",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "zero_A=- neg_B=-",
+      "control_detail": "ctl_zero_A=- ctl_neg_B=-"
+    },
+    {
+      "issue": 426,
+      "id": "bug_wprte_special_float_status",
+      "core": "WpGap_core",
+      "subpatch": "wp_gap_logic",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "has_guard=True has_warn=True",
+      "control_detail": "exit=0 has_guard=True"
+    },
+    {
+      "issue": 427,
+      "id": "bug_refusage_param_byaddr",
+      "core": "WpGap_core",
+      "subpatch": "wp_gap_memory",
+      "failure_class": "crash",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 abort=False status_A=-",
+      "control_detail": "exit=0 status_A=-"
+    },
+    {
+      "issue": 428,
+      "id": "bug_why3import_recursive_ddata",
+      "core": "WpGap_core",
+      "subpatch": "wp_gap_import_driver",
+      "failure_class": "crash",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 dup=False status_A=Valid",
+      "control_detail": "exit=0 status_A=Valid"
+    },
+    {
+      "issue": 429,
+      "id": "bug_driver_boolean_kind",
+      "core": "WpGap_core",
+      "subpatch": "wp_gap_import_driver",
+      "failure_class": "bug",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 undef=False status_A=Valid",
+      "control_detail": "exit=0 status_A=Valid"
+    },
+    {
+      "issue": 288,
+      "id": "bug_wp_from_nothing_typed",
+      "core": "WpGap_core",
+      "subpatch": "wp_gap_memory",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 status_A=-",
+      "control_detail": "exit=0 status_A=-"
+    }
+  ]
+}
