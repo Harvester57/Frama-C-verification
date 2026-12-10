@@ -64,6 +64,18 @@ REQUIRED_FVAL_OPS: tuple[str, ...] = (
     "cast_float_to_int",
 )
 
+REQUIRED_WAVE1_EXTRACTED_OPS: tuple[str, ...] = (
+    "is_singleton",
+    "has_greater_min_bound",
+    "has_smaller_max_bound",
+    "next_float_frama",
+    "prev_float_frama",
+    "widen_hints",
+    "subdivide",
+    "bits_of_float32_list",
+    "bits_of_float64_list",
+)
+
 KNOWN_FVAL_BUG_IDS: tuple[str, ...] = (
     "bug_fval_backward_cast",
     "bug_fval_backward_add",
@@ -75,6 +87,7 @@ EXPECTED_NEGATIVE_WITNESSES: tuple[str, ...] = (
     "refute_buggy_backward_cast_d2s_pos_inf",
     "refute_buggy_backward_add",
     "refute_buggy_backward_sub",
+    "refute_buggy_double_round_int_to_single",
 )
 
 EMOJI_RE = re.compile("[\U0001f300-\U0001faff\U00002600-\U000027bf\U0001f1e0-\U0001f1ff\ufe0f]")
@@ -183,6 +196,8 @@ def test_prototype_layout_and_required_files() -> None:
         "rocq/FvalArith.v",
         "rocq/FvalBackward.v",
         "rocq/FvalCast.v",
+        "rocq/FvalExt.v",
+        "rocq/FvalBits.v",
         "rocq/NegativeWitnesses.v",
         "rocq/FvalApi.v",
         "rocq/FvalCompCertBridge.v",
@@ -246,7 +261,7 @@ def test_diff_probe_defines_all_45_ops_and_known_bugs() -> None:
 def test_rocq_sources_have_no_admitted_or_axioms() -> None:
     rocq_dir = PROTO_ROOT / "rocq"
     v_files = sorted(rocq_dir.glob("*.v"))
-    assert len(v_files) >= 10, "Expected 10 .v files in fval-verified/rocq/"
+    assert len(v_files) >= 12, "Expected 12 .v files in fval-verified/rocq/"
 
     forbidden_patterns = (
         r"\bAdmitted\s*\.",
@@ -286,6 +301,11 @@ def test_extracted_ocaml_has_no_obj_magic_or_assert_false() -> None:
     assert ":=" not in ml_code, "extracted fval_core_rocq.ml must not use mutable assignment (:=)"
     assert not re.search(r"\bref\b", ml_code), "extracted fval_core_rocq.ml must not use mutable refs"
 
+    for op in REQUIRED_FVAL_OPS + REQUIRED_WAVE1_EXTRACTED_OPS:
+        assert re.search(rf"\bval\s+{re.escape(op)}\s*:", mli_code), (
+            f"extracted fval_core_rocq.mli missing exported op: {op}"
+        )
+
 
 @pytest.mark.unit
 def test_markdown_docs_use_valid_relative_links() -> None:
@@ -317,8 +337,8 @@ def test_rocq_report_green_when_present() -> None:
     assert rdata["zero_obj_magic"] is True
     assert rdata["ocaml_compile_ok"] is True
     assert rdata["signature_check_ok"] is True
-    assert rdata["assumptions_checked"] >= 162
-    assert rdata["closed_under_global_context_count"] >= 92
+    assert rdata["assumptions_checked"] >= 203
+    assert rdata["closed_under_global_context_count"] >= 113
     assert rdata["stdlib_reals_only_count"] == (
         rdata["assumptions_checked"] - rdata["closed_under_global_context_count"]
     )
@@ -330,8 +350,8 @@ def test_rocq_report_green_when_present() -> None:
     assert bridge["mode"] == "upstream_coq_compcert_3_18_floats"
     assert "coq-compcert 3.18" in bridge["upstream_reference"]
     assert bridge["formats_covered"] == ["Float32 (binary32)", "Float (binary64)"]
-    assert bridge["bridge_theorem_count"] >= 48
-    assert bridge["bridge_lemma_count"] >= 49
+    assert bridge["bridge_theorem_count"] >= 54
+    assert bridge["bridge_lemma_count"] >= 51
     assert bridge["zero_custom_axioms"] is True
 
 
@@ -389,14 +409,14 @@ def test_docker_rocq_verify(tmp_path: Path) -> None:
     assert rep["zero_obj_magic"] is True
     assert rep["ocaml_compile_ok"] is True
     assert rep["signature_check_ok"] is True
-    assert rep["assumptions_checked"] >= 162
-    assert rep["closed_under_global_context_count"] >= 92
+    assert rep["assumptions_checked"] >= 203
+    assert rep["closed_under_global_context_count"] >= 113
     bridge = rep["compcert_bridge"]
     assert bridge["mode"] == "upstream_coq_compcert_3_18_floats"
     assert "coq-compcert 3.18" in bridge["upstream_reference"]
     assert bridge["formats_covered"] == ["Float32 (binary32)", "Float (binary64)"]
-    assert bridge["bridge_theorem_count"] >= 48
-    assert bridge["bridge_lemma_count"] >= 49
+    assert bridge["bridge_theorem_count"] >= 54
+    assert bridge["bridge_lemma_count"] >= 51
     assert bridge["zero_custom_axioms"] is True
 
 

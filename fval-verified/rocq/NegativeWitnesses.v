@@ -569,3 +569,94 @@ Proof.
   - intros left right result x y Hwl Hwr Hwres Hgx Hgy Hgz.
     apply backward_sub_sound; assumption.
 Qed.
+
+(** ========================================================================= *)
+(** Part 5: Bug 4 - Frama-C fc_float.ml:54-56                                 *)
+(**   Fc_float.of_integer rounds Z -> binary64 -> binary32 (double rounding), *)
+(**   making Float_interval.cast_int_to_float Single unsound on int64 values! *)
+(**   Concrete witness: z = 9007200865353727 = 2^53 + 3 * 2^29 - 1.           *)
+(**   Exact single-rounded (float)z = (2^23 + 1) * 2^30 = 9007200328482816.   *)
+(**   Double-rounded (float)(double)z = (2^23 + 2) * 2^30 = 9007201402224640. *)
+(** ========================================================================= *)
+
+Definition z_double_round_witness : Z := 9007200865353727.
+
+Definition buggy_of_integer_single (z : Z) : flt (prec_of Single) (emax_of Single) :=
+  flt_conv (prec_of Double) (emax_of Double)
+    (prec_of Single) (emax_of Single)
+    (prec_of_gt_1 Single) (prec_of_lt_emax Single) mode_NE
+    (flt_of_Z (prec_of Double) (emax_of Double)
+       (prec_of_gt_1 Double) (prec_of_lt_emax Double) mode_NE z).
+
+Definition buggy_cast_int_to_float_single (lo_opt hi_opt : option Z)
+  : fval (prec_of Single) (emax_of Single) :=
+  let lo :=
+    match lo_opt with
+    | None => flt_neg_inf (prec_of Single) (emax_of Single)
+    | Some z => buggy_of_integer_single z
+    end in
+  let hi :=
+    match hi_opt with
+    | None => flt_pos_inf (prec_of Single) (emax_of Single)
+    | Some z => buggy_of_integer_single z
+    end in
+  FItv lo hi false.
+
+Definition cast_int_to_float_single_spec
+  (fn : option Z -> option Z -> fval (prec_of Single) (emax_of Single)) : Prop :=
+  (forall lo_opt hi_opt,
+     (match lo_opt, hi_opt with
+      | Some lo, Some hi => lo <= hi
+      | _, _ => Logic.True
+      end) ->
+     wf (fn lo_opt hi_opt)) /\
+  (forall lo_opt hi_opt (z : Z),
+     (match lo_opt with None => Logic.True | Some lo => lo <= z end) ->
+     (match hi_opt with None => Logic.True | Some hi => z <= hi end) ->
+     gamma (fn lo_opt hi_opt)
+           (flt_of_Z (prec_of Single) (emax_of Single)
+              (prec_of_gt_1 Single) (prec_of_lt_emax Single) mode_NE z)).
+
+Lemma double_round_witness_ranks :
+  flt_is_nan (prec_of Single) (emax_of Single)
+    (flt_of_Z (prec_of Single) (emax_of Single)
+       (prec_of_gt_1 Single) (prec_of_lt_emax Single) mode_NE z_double_round_witness) = false /\
+  flt_is_nan (prec_of Single) (emax_of Single)
+    (buggy_of_integer_single z_double_round_witness) = false /\
+  flt_rank (prec_of Single) (emax_of Single)
+    (flt_of_Z (prec_of Single) (emax_of Single)
+       (prec_of_gt_1 Single) (prec_of_lt_emax Single) mode_NE z_double_round_witness) <
+  flt_rank (prec_of Single) (emax_of Single)
+    (buggy_of_integer_single z_double_round_witness).
+Proof.
+  repeat split; vm_compute; reflexivity.
+Qed.
+
+(** Refutation 4 (100% purely computational / axiom-free: Closed under the global context!):
+    Witness: lo = hi = z = 9007200865353727 (fits in C99 int64_t). *)
+Theorem refute_buggy_double_round_int_to_single :
+  ~ cast_int_to_float_single_spec buggy_cast_int_to_float_single.
+Proof.
+  intros [_ Hsound].
+  specialize (Hsound (Some z_double_round_witness) (Some z_double_round_witness)
+                     z_double_round_witness (Z.le_refl _) (Z.le_refl _)).
+  unfold buggy_cast_int_to_float_single, gamma in Hsound.
+  destruct double_round_witness_ranks as [Hn_ex [Hn_bg Hlt]].
+  rewrite Hn_ex in Hsound.
+  destruct Hsound as [Hle _].
+  apply (proj1 (flt_le_rank_iff (prec_of Single) (emax_of Single) _ _
+                  (prec_of_gt_1 Single) (prec_of_lt_emax Single))) in Hle.
+  destruct Hle as [_ [_ Hrk]].
+  lia.
+Qed.
+
+(** Our verified [cast_int_to_float Single] satisfies the exact single-rounding specification. *)
+Theorem fixed_cast_int_to_float_single_exact :
+  cast_int_to_float_single_spec
+    (cast_int_to_float (prec_of Single) (emax_of Single)
+       (prec_of_gt_1 Single) (prec_of_lt_emax Single)).
+Proof.
+  split.
+  - intros lo_opt hi_opt Hle. apply cast_int_to_float_wf. exact Hle.
+  - intros lo_opt hi_opt z Hlo Hhi. apply cast_int_to_float_sound; assumption.
+Qed.

@@ -5,7 +5,7 @@ From Corelib Require BinNums.PosDef BinNums.NatDef BinNums.IntDef.
 From Flocq Require Import IEEE754.BinarySingleNaN.
 From FvalVerified Require Import
   FvalFloat FvalSpec FvalLattice FvalArith FvalBackward FvalCast
-  NegativeWitnesses FvalApi FvalCompCertBridge.
+  FvalExt FvalBits NegativeWitnesses FvalApi FvalCompCertBridge.
 
 (** ========================================================================= *)
 (** Axiom audit: every top-level well-formedness, soundness, and refutation   *)
@@ -136,6 +136,45 @@ Print Assumptions NegativeWitnesses.refute_buggy_backward_add_flocq.
 Print Assumptions NegativeWitnesses.fixed_backward_add_satisfies_spec.
 Print Assumptions NegativeWitnesses.refute_buggy_backward_sub_flocq.
 Print Assumptions NegativeWitnesses.fixed_backward_sub_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_double_round_int_to_single.
+Print Assumptions NegativeWitnesses.fixed_cast_int_to_float_single_exact.
+
+(* FvalExt (27 theorems: 22 discrete, 5 Flocq-backed) *)
+Print Assumptions FvalExt.is_singleton_sound.
+Print Assumptions FvalExt.has_greater_min_bound_spec.
+Print Assumptions FvalExt.has_greater_min_bound_antisym.
+Print Assumptions FvalExt.has_smaller_max_bound_spec.
+Print Assumptions FvalExt.has_smaller_max_bound_antisym.
+Print Assumptions FvalExt.flt_next_frama_pos_inf.
+Print Assumptions FvalExt.flt_next_frama_neg_inf.
+Print Assumptions FvalExt.flt_prev_frama_pos_inf.
+Print Assumptions FvalExt.flt_prev_frama_neg_inf.
+Print Assumptions FvalExt.flt_next_frama_neg_zero.
+Print Assumptions FvalExt.flt_next_frama_pos_zero.
+Print Assumptions FvalExt.flt_prev_frama_pos_zero.
+Print Assumptions FvalExt.flt_prev_frama_neg_zero.
+Print Assumptions FvalExt.flt_next_frama_finite_gt.
+Print Assumptions FvalExt.flt_next_frama_adjacent.
+Print Assumptions FvalExt.flt_prev_frama_finite_lt.
+Print Assumptions FvalExt.flt_prev_frama_adjacent.
+Print Assumptions FvalExt.widen_hints_single_wf.
+Print Assumptions FvalExt.widen_hints_single_sound.
+Print Assumptions FvalExt.widen_hints_wf.
+Print Assumptions FvalExt.widen_hints_sound.
+Print Assumptions FvalExt.widen_hints_included.
+Print Assumptions FvalExt.fval_subdivide_wf.
+Print Assumptions FvalExt.fval_subdivide_sound.
+Print Assumptions FvalExt.fval_subdivide_disjoint.
+Print Assumptions FvalExt.fval_subdivide_progress.
+Print Assumptions FvalExt.fval_subdivide_none_iff.
+
+(* FvalBits (6 theorems - all discrete) *)
+Print Assumptions FvalBits.bits_of_float32_list_wf.
+Print Assumptions FvalBits.bits_of_float32_list_disjoint.
+Print Assumptions FvalBits.bits_of_float32_list_sound.
+Print Assumptions FvalBits.bits_of_float64_list_wf.
+Print Assumptions FvalBits.bits_of_float64_list_disjoint.
+Print Assumptions FvalBits.bits_of_float64_list_sound.
 
 (* FvalApi (4 dispatched cast theorems - Flocq-backed) *)
 Print Assumptions FvalApi.forward_cast_wf.
@@ -192,6 +231,12 @@ Print Assumptions FvalCompCertBridge.compcert_float32_to_int_sound.
 Print Assumptions FvalCompCertBridge.compcert_float32_to_intu_sound.
 Print Assumptions FvalCompCertBridge.compcert_float32_to_long_sound.
 Print Assumptions FvalCompCertBridge.compcert_float32_to_longu_sound.
+Print Assumptions FvalCompCertBridge.compcert_float32_bits_of_float32_list_exact.
+Print Assumptions FvalCompCertBridge.compcert_float32_bits_of_float32_list_sound.
+Print Assumptions FvalCompCertBridge.compcert_float_bits_of_float64_list_exact.
+Print Assumptions FvalCompCertBridge.compcert_float_bits_of_float64_list_sound.
+Print Assumptions FvalCompCertBridge.compcert_float32_subdivide_exact.
+Print Assumptions FvalCompCertBridge.compcert_float_subdivide_exact.
 
 (** ========================================================================= *)
 (** Native OCaml + Zarith + Float_shim extraction directives                  *)
@@ -394,6 +439,12 @@ Extract Inlined Constant FvalFloat.flt_round => "(fun _ _ -> Float_shim.f_round)
 Extract Inlined Constant FvalFloat.flt_conv => "Float_shim.f_conv".
 Extract Inlined Constant FvalFloat.flt_of_Z => "Float_shim.f_of_Z".
 Extract Inlined Constant FvalFloat.flt_trunc_to_Z => "(fun _ _ -> Float_shim.f_trunc_to_Z)".
+(* Inline overflow-free IEEE-754 bit-level conversions without modifying
+   zarith_shim.ml or float_shim.ml. *)
+Extract Inlined Constant FvalBits.fb_flt32_to_bits =>
+  "(fun f -> let b = Int32.bits_of_float f in let rec go i acc = if i < 0 then acc else let bit = Int32.logand (Int32.shift_right_logical b i) 1l in go (i - 1) (if bit = 0l then Zarith_shim.z_double acc else Zarith_shim.z_succ_double acc) in go 31 Zarith_shim.z_zero)".
+Extract Inlined Constant FvalBits.fb_flt64_to_bits =>
+  "(fun f -> let b = Int64.bits_of_float f in let rec go i acc = if i < 0 then acc else let bit = Int64.logand (Int64.shift_right_logical b i) 1L in go (i - 1) (if bit = 0L then Zarith_shim.z_double acc else Zarith_shim.z_succ_double acc) in go 63 Zarith_shim.z_zero)".
 
 (* Inline internal precision-parameterized definitions so FvalApi exports
    keep exact un-renamed FVAL_CORE identifiers. *)
@@ -440,7 +491,16 @@ Extraction Inline
   FvalBackward.backward_add
   FvalBackward.backward_sub
   FvalCast.cast_int_to_float
-  FvalCast.cast_float_to_int.
+  FvalCast.cast_float_to_int
+  FvalExt.is_singleton
+  FvalExt.has_greater_min_bound
+  FvalExt.has_smaller_max_bound
+  FvalExt.flt_next_frama
+  FvalExt.flt_prev_frama
+  FvalExt.widen_hints
+  FvalExt.fval_subdivide
+  FvalBits.bits_of_float32_list
+  FvalBits.bits_of_float64_list.
 
 Extraction "fval_core_rocq.ml"
   FvalApi.nan
@@ -487,4 +547,13 @@ Extraction "fval_core_rocq.ml"
   FvalApi.forward_cast
   FvalApi.backward_cast
   FvalApi.cast_int_to_float
-  FvalApi.cast_float_to_int.
+  FvalApi.cast_float_to_int
+  FvalApi.is_singleton
+  FvalApi.has_greater_min_bound
+  FvalApi.has_smaller_max_bound
+  FvalApi.next_float_frama
+  FvalApi.prev_float_frama
+  FvalApi.widen_hints
+  FvalApi.subdivide
+  FvalApi.bits_of_float32_list
+  FvalApi.bits_of_float64_list.

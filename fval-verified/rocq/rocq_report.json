@@ -3,13 +3,13 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 51.298,
+  "build_time_seconds": 62.125,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_obj_magic": true,
-  "assumptions_checked": 162,
-  "closed_under_global_context_count": 92,
-  "stdlib_reals_only_count": 70,
+  "assumptions_checked": 203,
+  "closed_under_global_context_count": 113,
+  "stdlib_reals_only_count": 90,
   "allowed_stdlib_reals_axioms": [
     "ClassicalDedekindReals.sig_forall_dec",
     "ClassicalDedekindReals.sig_not_dec",
@@ -17,9 +17,9 @@
     "FunctionalExtensionality.functional_extensionality_dep"
   ],
   "unexpected_axioms": [],
-  "theorem_count": 201,
-  "lemma_count": 232,
-  "total_proved_statements": 433,
+  "theorem_count": 242,
+  "lemma_count": 249,
+  "total_proved_statements": 491,
   "theorems_by_file": {
     "FvalFloat.v": 39,
     "FvalSpec.v": 32,
@@ -27,9 +27,11 @@
     "FvalArith.v": 22,
     "FvalBackward.v": 15,
     "FvalCast.v": 22,
-    "NegativeWitnesses.v": 10,
+    "FvalExt.v": 27,
+    "FvalBits.v": 6,
+    "NegativeWitnesses.v": 12,
     "FvalApi.v": 4,
-    "FvalCompCertBridge.v": 48,
+    "FvalCompCertBridge.v": 54,
     "Extract.v": 0
   },
   "lemmas_by_file": {
@@ -39,12 +41,14 @@
     "FvalArith.v": 19,
     "FvalBackward.v": 43,
     "FvalCast.v": 6,
-    "NegativeWitnesses.v": 10,
+    "FvalExt.v": 4,
+    "FvalBits.v": 10,
+    "NegativeWitnesses.v": 11,
     "FvalApi.v": 0,
-    "FvalCompCertBridge.v": 49,
+    "FvalCompCertBridge.v": 51,
     "Extract.v": 0
   },
-  "rocq_loc_total": 10438,
+  "rocq_loc_total": 12493,
   "rocq_loc_by_file": {
     "FvalFloat.v": 2823,
     "FvalSpec.v": 638,
@@ -52,23 +56,26 @@
     "FvalArith.v": 1420,
     "FvalBackward.v": 1951,
     "FvalCast.v": 768,
-    "NegativeWitnesses.v": 571,
-    "FvalApi.v": 285,
-    "FvalCompCertBridge.v": 1047,
-    "Extract.v": 490
+    "FvalExt.v": 830,
+    "FvalBits.v": 906,
+    "NegativeWitnesses.v": 662,
+    "FvalApi.v": 336,
+    "FvalCompCertBridge.v": 1155,
+    "Extract.v": 559
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/fval_core_rocq.ml": 1605,
-    "extracted/fval_core_rocq.mli": 325
+    "extracted/fval_core_rocq.ml": 2120,
+    "extracted/fval_core_rocq.mli": 392
   },
   "negative_witnesses": {
     "refute_buggy_backward_cast_d2s": "refuted",
     "refute_buggy_backward_cast_d2s_pos_inf": "refuted",
     "refute_buggy_backward_add": "refuted",
-    "refute_buggy_backward_sub": "refuted"
+    "refute_buggy_backward_sub": "refuted",
+    "refute_buggy_double_round_int_to_single": "refuted"
   },
   "compcert_bridge": {
     "mode": "upstream_coq_compcert_3_18_floats",
@@ -77,8 +84,8 @@
       "Float32 (binary32)",
       "Float (binary64)"
     ],
-    "bridge_theorem_count": 48,
-    "bridge_lemma_count": 49,
+    "bridge_theorem_count": 54,
+    "bridge_lemma_count": 51,
     "zero_custom_axioms": true
   },
   "ocaml_compile_ok": true,

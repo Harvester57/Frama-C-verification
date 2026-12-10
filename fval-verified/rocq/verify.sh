@@ -13,6 +13,8 @@ ROCQ_FILES=(
   FvalArith.v
   FvalBackward.v
   FvalCast.v
+  FvalExt.v
+  FvalBits.v
   NegativeWitnesses.v
   FvalApi.v
   FvalCompCertBridge.v
@@ -149,6 +151,29 @@ MUST_BE_CLOSED = {
     "NegativeWitnesses.refute_buggy_backward_cast_d2s_pos_inf",
     "NegativeWitnesses.refute_buggy_backward_add",
     "NegativeWitnesses.refute_buggy_backward_sub",
+    # 17 discrete FvalExt theorems (predicates + flt_next_frama / flt_prev_frama)
+    "FvalExt.is_singleton_sound",
+    "FvalExt.has_greater_min_bound_spec",
+    "FvalExt.has_greater_min_bound_antisym",
+    "FvalExt.has_smaller_max_bound_spec",
+    "FvalExt.has_smaller_max_bound_antisym",
+    "FvalExt.flt_next_frama_pos_inf",
+    "FvalExt.flt_next_frama_neg_inf",
+    "FvalExt.flt_prev_frama_pos_inf",
+    "FvalExt.flt_prev_frama_neg_inf",
+    "FvalExt.flt_next_frama_neg_zero",
+    "FvalExt.flt_next_frama_pos_zero",
+    "FvalExt.flt_prev_frama_pos_zero",
+    "FvalExt.flt_prev_frama_neg_zero",
+    "FvalExt.flt_next_frama_finite_gt",
+    "FvalExt.flt_next_frama_adjacent",
+    "FvalExt.flt_prev_frama_finite_lt",
+    "FvalExt.flt_prev_frama_adjacent",
+    # 4 discrete FvalBits theorems (wf + disjointness)
+    "FvalBits.bits_of_float32_list_wf",
+    "FvalBits.bits_of_float32_list_disjoint",
+    "FvalBits.bits_of_float64_list_wf",
+    "FvalBits.bits_of_float64_list_disjoint",
     # 18 discrete FvalCompCertBridge theorems (neg, abs, comparisons, float-to-int)
     "FvalCompCertBridge.compcert_float_neg_sound",
     "FvalCompCertBridge.compcert_float_abs_sound",
@@ -334,6 +359,17 @@ code = """module type FVAL_CORE = sig
   val backward_cast : fprec -> fprec -> fval -> fval or_bottom
   val cast_int_to_float : fprec -> Z.t option -> Z.t option -> fval
   val cast_float_to_int : fprec -> bool -> Z.t -> fval -> (Z.t * Z.t) or_bottom
+
+  (* 9 Wave 1 Track 2 closure ops -> 54 total *)
+  val is_singleton : fval -> bool
+  val has_greater_min_bound : fval -> fval -> int
+  val has_smaller_max_bound : fval -> fval -> int
+  val next_float_frama : fprec -> float -> float
+  val prev_float_frama : fprec -> float -> float
+  val widen_hints : fprec -> float list -> fval -> fval -> fval
+  val subdivide : fprec -> fval -> (fval * fval) option
+  val bits_of_float32_list : fval -> (Z.t * Z.t) list
+  val bits_of_float64_list : fval -> (Z.t * Z.t) list
 end
 
 module Check : FVAL_CORE = Fval_core_rocq
@@ -418,7 +454,94 @@ let () =
    | Check.Bottom -> ()
    | Check.Value _ -> assert false);
 
-  print_endline "OCaml FVAL_CORE 45-op signature + smoke check passed."
+  (* 8. Bug 4: cast_int_to_float Single avoids binary64->binary32 double rounding *)
+  let z_dr = Z.of_string "9007200865353727" in
+  (match Check.cast_int_to_float Check.Single (Some z_dr) (Some z_dr) with
+   | Check.FItv (lo, hi, false) ->
+     assert (Int32.bits_of_float lo = 0x5a000001l);
+     assert (Int32.bits_of_float hi = 0x5a000001l)
+   | _ -> assert false);
+
+  (* 9. Predicates: is_singleton, has_greater_min_bound, has_smaller_max_bound *)
+  assert (Check.is_singleton Check.nan = true);
+  assert (Check.is_singleton (Check.singleton Check.Double neg_zero) = true);
+  assert (Check.is_singleton (Check.FItv (neg_zero, 0.0, false)) = false);
+  assert (Check.is_singleton (Check.FItv (1.0, 1.0, true)) = false);
+  assert (Check.has_greater_min_bound Check.nan (Check.FItv (1.0, 2.0, false)) = 1);
+  assert (Check.has_greater_min_bound (Check.FItv (0.0, 1.0, false)) (Check.FItv (neg_zero, 1.0, false)) = 1);
+  assert (Check.has_smaller_max_bound (Check.FItv (0.0, 1.0, false)) (Check.FItv (0.0, 2.0, false)) = 1);
+  assert (Check.has_smaller_max_bound Check.nan (Check.FItv (0.0, 1.0, false)) = 1);
+
+  (* 10. Frama-C-exact next_float_frama / prev_float_frama *)
+  assert (Check.next_float_frama Check.Double neg_infinity = neg_infinity);
+  assert (Check.next_float_frama Check.Double infinity = infinity);
+  assert (Check.prev_float_frama Check.Double neg_infinity = neg_infinity);
+  assert (Check.prev_float_frama Check.Double infinity = infinity);
+  assert (Check.next_float_frama Check.Single neg_infinity = neg_infinity);
+  assert (Check.prev_float_frama Check.Single infinity = infinity);
+  assert (Check.next_float_frama Check.Double neg_zero = Int64.float_of_bits 1L);
+  assert (Check.next_float_frama Check.Double 0.0 = Int64.float_of_bits 1L);
+  assert (Check.prev_float_frama Check.Double 0.0 = Int64.float_of_bits 0x8000000000000001L);
+  assert (Check.next_float_frama Check.Single neg_zero = Int32.float_of_bits 1l);
+  assert (Check.prev_float_frama Check.Single 0.0 = Int32.float_of_bits 0x80000001l);
+
+  (* 11. widen_hints Single with non-Single binary64 hints *)
+  let hint_non_single = 1.0 +. 1e-12 in
+  (match Check.widen_hints Check.Single [hint_non_single]
+           (Check.FItv (0.0, 0.5, false)) (Check.FItv (0.0, 1.0, false)) with
+   | Check.FItv (lo, hi, false) ->
+     assert (lo = 0.0);
+     assert (hi = Int32.float_of_bits (Int32.succ (Int32.bits_of_float 1.0)));
+     assert (Int32.float_of_bits (Int32.bits_of_float hi) = hi)
+   | _ -> assert false);
+
+  (* 12. subdivide: NaN, infinities, adjacent, sign-crossing, overflow-safe large bounds *)
+  assert (Check.subdivide Check.Double Check.nan = None);
+  assert (Check.subdivide Check.Double (Check.singleton Check.Double 1.0) = None);
+  (match Check.subdivide Check.Double (Check.FItv (0.0, 1.0, true)) with
+   | Some (Check.FItv (0.0, 1.0, false), Check.FNaN) -> ()
+   | _ -> assert false);
+  (match Check.subdivide Check.Double (Check.FItv (neg_infinity, infinity, false)) with
+   | Some (Check.FItv (a, b, false), Check.FItv (c, d, false)) ->
+     assert (a = neg_infinity && b = neg_infinity && c = -.dbl_max && d = infinity)
+   | _ -> assert false);
+  (match Check.subdivide Check.Double (Check.FItv (-1.0, 1.0, false)) with
+   | Some (Check.FItv (a, b, false), Check.FItv (c, d, false)) ->
+     assert (a = -1.0 && is_neg_zero b && is_pos_zero c && d = 1.0)
+   | _ -> assert false);
+  (match Check.subdivide Check.Double (Check.FItv (0.7 *. dbl_max, 0.9 *. dbl_max, false)) with
+   | Some (Check.FItv (a, b, false), Check.FItv (c, d, false)) ->
+     assert (a = 0.7 *. dbl_max && b < d && c > a && d = 0.9 *. dbl_max)
+   | _ -> assert false);
+
+  (* 13. bits_of_float32_list & bits_of_float64_list *)
+  let b32_nan = Check.bits_of_float32_list Check.nan in
+  assert (List.length b32_nan = 2);
+  (match b32_nan with
+   | [(a, b); (c, d)] ->
+     assert (Z.equal a (Z.of_int (-8388607)) && Z.equal b Z.minus_one);
+     assert (Z.equal c (Z.of_int32 0x7f800001l) && Z.equal d (Z.of_int32 Int32.max_int))
+   | _ -> assert false);
+  let b32_top = Check.bits_of_float32_list (Check.top Check.Single) in
+  assert (List.length b32_top = 4);
+  (match b32_top with
+   | [(p0, p1); (n0, n1); (nn0, nn1); (pn0, pn1)] ->
+     assert (Z.equal p0 Z.zero && Z.equal p1 (Z.of_int32 0x7f800000l));
+     assert (Z.equal n0 (Z.of_int32 Int32.min_int) && Z.equal n1 (Z.of_int (-8388608)));
+     assert (Z.equal nn0 (Z.of_int (-8388607)) && Z.equal nn1 Z.minus_one);
+     assert (Z.equal pn0 (Z.of_int32 0x7f800001l) && Z.equal pn1 (Z.of_int32 Int32.max_int))
+   | _ -> assert false);
+  let b64_top = Check.bits_of_float64_list (Check.top Check.Double) in
+  assert (List.length b64_top = 4);
+  (match b64_top with
+   | [(p0, p1); (n0, n1); (nn0, nn1); (pn0, pn1)] ->
+     assert (Z.equal p0 Z.zero && Z.equal p1 (Z.of_int64 0x7ff0000000000000L));
+     assert (Z.equal n0 (Z.of_int64 Int64.min_int) && Z.equal n1 (Z.of_int64 0xfff0000000000000L));
+     assert (Z.equal nn0 (Z.succ (Z.of_int64 0xfff0000000000000L)) && Z.equal nn1 Z.minus_one);
+     assert (Z.equal pn0 (Z.succ (Z.of_int64 0x7ff0000000000000L)) && Z.equal pn1 (Z.of_int64 Int64.max_int))
+   | _ -> assert false);
+
+  print_endline "OCaml FVAL_CORE 54-op signature + smoke check passed."
 """
 
 pathlib.Path(sys.argv[1]).write_text(code, encoding="utf-8", newline=chr(10))
@@ -495,6 +618,7 @@ report = {
         "refute_buggy_backward_cast_d2s_pos_inf": "refuted",
         "refute_buggy_backward_add": "refuted",
         "refute_buggy_backward_sub": "refuted",
+        "refute_buggy_double_round_int_to_single": "refuted",
     },
     "compcert_bridge": {
         "mode": "upstream_coq_compcert_3_18_floats",
