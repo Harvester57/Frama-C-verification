@@ -1,0 +1,154 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "library": "WpWhy3IntMem",
+  "status": "passed",
+  "compile_time_seconds": 4.19,
+  "total_files": 12,
+  "total_theorems_audited": 1213,
+  "all_closed_under_global_context": true,
+  "non_closed_theorems": [],
+  "missing_from_audit_output": [],
+  "source_hygiene": {
+    "admitted_count": 0,
+    "axiom_count": 0,
+    "crlf_files": [],
+    "cache_files": [],
+    "errors": []
+  },
+  "files": {
+    "IntMemPrelude.v": {
+      "modules": [
+        "ComputerDivision",
+        "EuclideanDivision",
+        "Map",
+        "Const",
+        "WhyList",
+        "PSet"
+      ],
+      "total_theorems_and_lemmas": 12,
+      "named_theorem_count": 0,
+      "lemma_count": 12,
+      "all_closed": true
+    },
+    "CdivRealization.v": {
+      "modules": [
+        "Cdiv"
+      ],
+      "total_theorems_and_lemmas": 5,
+      "named_theorem_count": 5,
+      "lemma_count": 0,
+      "all_closed": true
+    },
+    "CintRealization.v": {
+      "modules": [
+        "CintHelpers",
+        "Cint"
+      ],
+      "total_theorems_and_lemmas": 47,
+      "named_theorem_count": 37,
+      "lemma_count": 10,
+      "all_closed": true
+    },
+    "CbitsRealization.v": {
+      "modules": [
+        "CbitsHelpers",
+        "Cbits"
+      ],
+      "total_theorems_and_lemmas": 191,
+      "named_theorem_count": 161,
+      "lemma_count": 30,
+      "all_closed": true
+    },
+    "MemAddrRealization.v": {
+      "modules": [
+        "MemAddrHelpers",
+        "MemAddr"
+      ],
+      "total_theorems_and_lemmas": 19,
+      "named_theorem_count": 16,
+      "lemma_count": 3,
+      "all_closed": true
+    },
+    "MemoryRealization.v": {
+      "modules": [
+        "Memory"
+      ],
+      "total_theorems_and_lemmas": 5,
+      "named_theorem_count": 5,
+      "lemma_count": 0,
+      "all_closed": true
+    },
+    "SequenceRealization.v": {
+      "modules": [
+        "Seq",
+        "Codomain"
+      ],
+      "total_theorems_and_lemmas": 16,
+      "named_theorem_count": 7,
+      "lemma_count": 9,
+      "all_closed": true
+    },
+    "VlistRealization.v": {
+      "modules": [
+        "VlistHelpers",
+        "Vlist"
+      ],
+      "total_theorems_and_lemmas": 46,
+      "named_theorem_count": 41,
+      "lemma_count": 5,
+      "all_closed": true
+    },
+    "VsetRealization.v": {
+      "modules": [
+        "Vset"
+      ],
+      "total_theorems_and_lemmas": 5,
+      "named_theorem_count": 5,
+      "lemma_count": 0,
+      "all_closed": true
+    },
+    "MemBytesParam.v": {
+      "modules": [
+        "MemBytesParam",
+        "MemBytesUnrolled",
+        "MemBytesUnrolled.LE",
+        "MemBytesUnrolled.BE"
+      ],
+      "total_theorems_and_lemmas": 87,
+      "named_theorem_count": 11,
+      "lemma_count": 76,
+      "all_closed": true
+    },
+    "MemBytesLERealization.v": {
+      "modules": [
+        "ValueCodec",
+        "InitCodec",
+        "Offset",
+        "RWBytes",
+        "ValueBlockRW",
+        "InitBlockRW",
+        "MemBytes"
+      ],
+      "total_theorems_and_lemmas": 390,
+      "named_theorem_count": 390,
+      "lemma_count": 0,
+      "all_closed": true
+    },
+    "MemBytesBERealization.v": {
+      "modules": [
+        "ValueCodec",
+        "InitCodec",
+        "Offset",
+        "RWBytes",
+        "ValueBlockRW",
+        "InitBlockRW",
+        "MemBytes"
+      ],
+      "total_theorems_and_lemmas": 390,
+      "named_theorem_count": 390,
+      "lemma_count": 0,
+      "all_closed": true
+    }
+  }
+}
