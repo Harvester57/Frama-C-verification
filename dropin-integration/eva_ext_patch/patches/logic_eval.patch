@@ -620,7 +620,7 @@ new file mode 100644
 index 0000000..33ddf2a
 --- /dev/null
 +++ b/plugins/eva/src/utils/eva_ext_logic_eval.ml
-@@ -0,0 +1,375 @@
+@@ -0,0 +1,369 @@
 +(**************************************************************************)
 +(*                                                                        *)
 +(*  SPDX-License-Identifier LGPL-2.1                                      *)
@@ -937,35 +937,29 @@ index 0000000..33ddf2a
 +        Cvalue.V.M.fold
 +          (fun b iv acc ->
 +             let bid = Z.of_int (Base.id b) in
-+             if Base.is_null b && Ival.is_zero iv then begin
++             let is_dyn_malloc =
++               match base_status b with
++               | Alarmset.True -> true
++               | Alarmset.False | Alarmset.Unknown -> false
++             in
++             if is_dyn_malloc then begin
 +               alloc_ids := bid :: !alloc_ids;
 +               Hashtbl.replace kind_tbl bid LX.KHeap;
-+               Hashtbl.replace life_tbl bid { LX.may_alive = true; may_dead = false }
-+             end else begin
-+               let is_dyn_malloc =
-+                 match base_status b with
-+                 | Alarmset.True -> true
-+                 | Alarmset.False | Alarmset.Unknown -> false
++               let alive =
++                 match Cvalue.Model.find_base b state with
++                 | `Value _ | `Top -> true
++                 | `Bottom -> false
++                 | exception Not_found -> false
 +               in
-+               if is_dyn_malloc then begin
-+                 alloc_ids := bid :: !alloc_ids;
-+                 Hashtbl.replace kind_tbl bid LX.KHeap;
-+                 let alive =
-+                   match Cvalue.Model.find_base b state with
-+                   | `Value _ | `Top -> true
-+                   | `Bottom -> false
-+                   | exception Not_found -> false
-+                 in
-+                 let life =
-+                   if not alive then { LX.may_alive = false; may_dead = true }
-+                   else if Base.is_weak b then { LX.may_alive = true; may_dead = true }
-+                   else { LX.may_alive = true; may_dead = false }
-+                 in
-+                 Hashtbl.replace life_tbl bid life
-+               end else begin
-+                 Hashtbl.replace kind_tbl bid LX.KGlobal;
-+                 Hashtbl.replace life_tbl bid { LX.may_alive = true; may_dead = false }
-+               end
++               let life =
++                 if not alive then { LX.may_alive = false; may_dead = true }
++                 else if Base.is_weak b then { LX.may_alive = true; may_dead = true }
++                 else { LX.may_alive = true; may_dead = false }
++               in
++               Hashtbl.replace life_tbl bid life
++             end else begin
++               Hashtbl.replace kind_tbl bid LX.KGlobal;
++               Hashtbl.replace life_tbl bid { LX.may_alive = true; may_dead = false }
 +             end;
 +             let lo, hi = Ival.min_and_max iv in
 +             (bid, LX.api_itv_range lo hi) :: acc)
