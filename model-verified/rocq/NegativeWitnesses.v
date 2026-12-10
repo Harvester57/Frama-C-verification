@@ -26,6 +26,7 @@
     WITNESS bug_lmap_bitwise_add_binding_loc_exact_imprecise diff=bug_lmap_bitwise_add_binding_loc_exact_imprecise
     WITNESS bug_base_offset_for_validity_bitfield_false diff=bug_base_offset_for_validity_bitfield_false
     WITNESS bug_lmap_write_empty_base diff=bug_lmap_write_empty_base
+    WITNESS bug_lmap_paste_offsetmap_oob_non_bottom diff=bug_lmap_paste_all_invalid_unchanged
 
     Defects (all confirmed live against Frama-C 34.0~beta):
       1. [bug_memory_zone_of_bases_extra_bit] (memory_zone.ml:72, precision):
@@ -75,7 +76,7 @@ From OffsetmapVerified Require Import BitVal IntIntervals TrOffset VOrUninit
   OffsetmapSpec OffsetmapLattice OffsetmapRead OffsetmapWrite OffsetmapSlice.
 From CvalueVerified Require CvalTypes.
 From ModelVerified Require Import
-  ModelTypes MemoryZone LocationsSpec LmapBitwise LmapModel.
+  ModelTypes MemoryZone LocationsSpec LmapBitwise LmapModel LmapParam.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -1079,4 +1080,85 @@ Proof.
   replace (m_add_binding eenv true true (MMap []) e_loc (vou_singleton 3))
     with MBottom in Hg by (vm_compute; reflexivity).
   exact Hg.
+Qed.
+
+(** ========================================================================= *)
+(** Defect 12 (Wave 2 parametric Lmap.Make_LOffset):                          *)
+(** [bug_lmap_paste_offsetmap_oob_non_bottom] (lmap.ml:471-502, line 491)     *)
+(** ========================================================================= *)
+
+(** Direct parametric model of [lmap.ml:481-497] ([M.paste_offsetmap.treat_dst]):
+    Frama-C sets [had_non_bottom := true] at [lmap.ml:491] BEFORE matching
+    [new_offsetmap] ([| `Bottom -> acc | `Value new_offsetmap -> ...]).
+    When every destination offset for a valid base is out-of-bounds,
+    [Offsetmap.paste_slice] returns [`Bottom], yet [treat_dst] still returns
+    [(true, LMKeep)], causing [Lmap.paste_offsetmap] to return unmodified
+    [Map m] instead of [Bottom]. *)
+Definition buggy_lm_paste_offsetmap_step {OM : Type}
+  (exact : bool) (loc_card01 : bool) (size : Z)
+  (om_equal : OM -> OM -> bool)
+  (paste_slice : bool -> OM -> or_bottom OM)
+  (base_om : or_bottom OM)
+  (had_nb : bool) : bool * lm_update_action OM :=
+  if size <=? 0 then (true, LMKeep)
+  else
+    let exact_eff := exact && loc_card01 in
+    match base_om with
+    | Bottom => (had_nb, LMKeep)
+    | Value om_dst =>
+        (* BUG (lmap.ml:491): had_non_bottom := true set unconditionally! *)
+        match paste_slice exact_eff om_dst with
+        | Bottom => (true, LMKeep)
+        | Value om_new => (true, if om_equal om_dst om_new then LMKeep else LMSet om_new)
+        end
+    end.
+
+(** Specification: when [size > 0] and [paste_slice] returns [Bottom] on a valid
+    base (all destination offsets out of bounds), starting from [had_nb = false],
+    the paste step MUST preserve [had_nb = false] so [lm_finalize_binding] yields
+    [LMBottom] (unreachable). *)
+Definition lm_paste_oob_bottom_spec
+  (step : forall OM : Type, bool -> bool -> Z -> (OM -> OM -> bool) ->
+            (bool -> OM -> or_bottom OM) -> or_bottom OM -> bool -> bool * lm_update_action OM)
+  : Prop :=
+  forall OM exact loc_card01 size om_equal paste_slice (om_dst : OM),
+    0 < size ->
+    paste_slice (exact && loc_card01) om_dst = Bottom ->
+    fst (step OM exact loc_card01 size om_equal paste_slice (Value om_dst) false) = false.
+
+(** Concrete witness matching Frama-C 34.0~beta [lmap.ml:491]:
+    8-bit valid global base 1 ([VKnown 0 7]), pasting an 8-bit slice at
+    out-of-bounds bit offset [16] ([om_paste_slice] returns [Bottom]). *)
+Definition oob_paste_slice (ex : bool) (om_dst : offsetmap) : or_bottom offsetmap :=
+  om_paste_slice (env_validity wenv 1) ex (om_val 3) 8 (ival_in_singleton 16) om_dst.
+
+Lemma oob_paste_slice_is_bottom : forall ex,
+  oob_paste_slice ex (om_val 1) = Bottom.
+Proof. intros [|]; vm_compute; reflexivity. Qed.
+
+Theorem refute_buggy_lmap_paste_offsetmap_oob_non_bottom :
+  ~ lm_paste_oob_bottom_spec (@buggy_lm_paste_offsetmap_step).
+Proof.
+  intros H.
+  specialize (H offsetmap true true 8 (fun _ _ => false) oob_paste_slice (om_val 1)
+                ltac:(lia) (oob_paste_slice_is_bottom true)).
+  vm_compute in H. discriminate.
+Qed.
+
+Theorem fixed_lmap_paste_offsetmap_oob_non_bottom_satisfies_spec :
+  lm_paste_oob_bottom_spec (@lm_paste_offsetmap_step).
+Proof.
+  intros OM exact loc_card01 size om_equal paste_slice om_dst Hsz Hp.
+  rewrite (lm_paste_offsetmap_step_oob_preserves_bottom OM exact loc_card01 size om_equal
+             paste_slice om_dst Hsz Hp).
+  reflexivity.
+Qed.
+
+Theorem fixed_lmap_paste_offsetmap_oob_bottom :
+  let '(had_nb, act) :=
+    lm_paste_offsetmap_step true true 8 (fun _ _ => false) oob_paste_slice (Value (om_val 1)) false in
+  had_nb = false /\ act = LMKeep /\
+  lm_finalize_binding had_nb ([(1, om_val 1)] : list (base_id * offsetmap)) = LMBottom.
+Proof.
+  vm_compute. repeat split; reflexivity.
 Qed.
