@@ -1,0 +1,1314 @@
+diff --git a/plugins/wp/share/why3/frama_c_wp/cfloat.mlw b/plugins/wp/share/why3/frama_c_wp/cfloat.mlw
+index b150ddd..8d8e484 100644
+--- a/plugins/wp/share/why3/frama_c_wp/cfloat.mlw
++++ b/plugins/wp/share/why3/frama_c_wp/cfloat.mlw
+@@ -58,14 +58,17 @@ theory Cfloat
+   axiom to_float_is_finite_32: forall f:f32. is_finite_f32(f) -> F32.eq (to_f32( of_f32 f )) f
+   axiom to_f32_range_round: forall x. F32.in_range x -> of_f32 (to_f32 x) = F32.round Rounding.RNE x
+   axiom to_f32_range_finite: forall x. F32.in_range x -> is_finite_f32 (to_f32 x)
+-  axiom to_f32_minus_infinity: forall x. x <. -. F32.max_real -> is_negative_infinite_f32 (to_f32 x)
+-  axiom to_f32_plus_infinity: forall x. x >. F32.max_real -> is_positive_infinite_f32 (to_f32 x)
++  (* Verified drop-in (WpQed_core, issue #164/#166): guard RNE overflow axioms
++     on F32.round Rounding.RNE x so values in (max_real, max_real + 0.5 ulp)
++     do not contradict f64_to_f32 and derive False. *)
++  axiom to_f32_minus_infinity: forall x. F32.round Rounding.RNE x <. -. F32.max_real -> is_negative_infinite_f32 (to_f32 x)
++  axiom to_f32_plus_infinity: forall x. F32.round Rounding.RNE x >. F32.max_real -> is_positive_infinite_f32 (to_f32 x)
+ 
+   axiom to_float_is_finite_64: forall f:f64. is_finite_f64(f) -> F64.eq (to_f64( of_f64 f )) f
+   axiom to_f64_range_round: forall x. F64.in_range x -> of_f64 (to_f64 x) = F64.round Rounding.RNE x
+   axiom to_f64_range_finite: forall x. F64.in_range x -> is_finite_f64 (to_f64 x)
+-  axiom to_f64_minus_infinity: forall x. x <. -. F64.max_real -> is_negative_infinite_f64 (to_f64 x)
+-  axiom to_f64_plus_infinity: forall x. x >. F64.max_real -> is_positive_infinite_f64 (to_f64 x)
++  axiom to_f64_minus_infinity: forall x. F64.round Rounding.RNE x <. -. F64.max_real -> is_negative_infinite_f64 (to_f64 x)
++  axiom to_f64_plus_infinity: forall x. F64.round Rounding.RNE x >. F64.max_real -> is_positive_infinite_f64 (to_f64 x)
+ 
+   (* Note: This is OK as we have in Why3 ieee_float:
+ 
+@@ -74,11 +77,36 @@ theory Cfloat
+ 
+      So we can round RNE (to_f32/64 behavior) after any rounding.
+   *)
++  (* Verified drop-in (WpQed_core, issue #166): clamp directed-mode overflows
++     (RTZ, RTN, RTP) to finite +/-max_real instead of overflowing to infinity,
++     matching IEEE-754 / Flocq (Wp_qed_core_rocq.cfloat_of_Z_mode). *)
+   function round_float (m: Rounding.mode) (r: real) : f32 =
+-    to_f32 (F32.round m r)
++    let rr = F32.round m r in
++    if F32.in_range rr then to_f32 rr
++    else if rr >. F32.max_real then
++      match m with
++      | Rounding.RTZ | Rounding.RTN -> to_f32 F32.max_real
++      | _ -> to_f32 rr
++      end
++    else
++      match m with
++      | Rounding.RTZ | Rounding.RTP -> to_f32 (-. F32.max_real)
++      | _ -> to_f32 rr
++      end
+ 
+   function round_double (m: Rounding.mode) (r: real) : f64 =
+-    to_f64 (F64.round m r)
++    let rr = F64.round m r in
++    if F64.in_range rr then to_f64 rr
++    else if rr >. F64.max_real then
++      match m with
++      | Rounding.RTZ | Rounding.RTN -> to_f64 F64.max_real
++      | _ -> to_f64 rr
++      end
++    else
++      match m with
++      | Rounding.RTZ | Rounding.RTP -> to_f64 (-. F64.max_real)
++      | _ -> to_f64 rr
++      end
+ 
+   (* Take care of +0/-0 *)
+   axiom is_zero_to_f32_zero: F32.is_zero (to_f32 0.0)
+diff --git a/plugins/wp/src/Cfloat.ml b/plugins/wp/src/Cfloat.ml
+index 408ea47..74f8fd7 100644
+--- a/plugins/wp/src/Cfloat.ml
++++ b/plugins/wp/src/Cfloat.ml
+@@ -280,13 +280,34 @@ let rec exact e =
+   | Qed.Logic.Fun( f , [ q ] ) when fq32 @= f || fq64 @= f -> exact q
+   | _ -> raise Not_found
+ 
++let f32_bits_of_float f =
++  let z = Z.of_int32 (Int32.bits_of_float f) in
++  if Z.sign z < 0 then Z.add z (Z.shift_left Z.one 32) else z
++
+ let round ulp e =
+   match F.repr e with
+   | Qed.Logic.Fun( f , [ b ] ) ->
+     begin
+       match find f with
+-      | REAL , ulp2 when ulp2 = ulp -> b
+-      | _ -> qmake ulp (exact e )
++      | REAL , ulp2 when ulp2 = ulp ->
++        (* Verified drop-in (WpQed_core, issue #163): do not rewrite
++           to_f32(of_f32 b) -> b unconditionally (unsound on NaN, +/-inf, -0.0);
++           validate concrete values via Wp_qed_core_rocq.api_f32_round_of_real. *)
++        let qb = exact b in
++        let fb = Q.to_float qb in
++        begin match ulp with
++        | Float32 ->
++          let bits = f32_bits_of_float (rfloat fb) in
++          begin match Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.api_f32_round_of_real bits with
++          | Some rbits when Z.equal rbits bits -> b
++          | Some _ -> qmake ulp qb
++          | None -> raise Not_found
++          end
++        | Float64 ->
++          if Float.is_finite fb && not (Q.equal qb Q.zero) then b
++          else raise Not_found
++        end
++      | _ -> qmake ulp (exact e)
+     end
+   | _ -> qmake ulp (exact e)
+ 
+diff --git a/plugins/wp/src/Cint.ml b/plugins/wp/src/Cint.ml
+index b9c9257..a11910a 100644
+--- a/plugins/wp/src/Cint.ml
++++ b/plugins/wp/src/Cint.ml
+@@ -132,9 +132,6 @@ end
+ let is_positive ~strict e =
+   Sign_val.(if strict then gt_zero else ge_zero) @@ Sign.get e
+ 
+-let is_negative ~strict e =
+-  Sign_val.(if strict then lt_zero else le_zero) @@ Sign.get e
+-
+ let match_positive_or_null e =
+   if not (is_positive ~strict:false e) then raise Not_found;
+   e
+@@ -447,24 +444,57 @@ let smp2 f zf = (* f(c1,c2) ~> zf(c1,c2),  f(c1,c2,...) ~> f(zf(c1,c2),...) *)
+   | _ -> raise Not_found
+ 
+ let smp_bitk_positive = function
+-  | [ a ; k ] -> (* requires k>=0 *)
++  | [ a ; k ] -> (* Verified drop-in (WpQed_core, issue #159): enforce k >= 0
++                    on all bit_test rewrites via api_smp_bitk_*. *)
++    let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++    let k_nonneg =
++      match F.repr k with
++      | Logic.Kint zk -> Option.is_some (W.api_smp_bitk_lsr zk Z.zero)
++      | _ -> is_positive ~strict:false k
++    in
++    if not k_nonneg then raise Not_found ;
+     begin
+-      try e_eq (match_power2 a) k
++      try
++        let p = match_power2 a in
++        match F.repr p, F.repr k with
++        | Logic.Kint zp, Logic.Kint zk ->
++          begin match W.api_smp_bitk_power2 zp zk with
++          | Some b -> F.e_bool b
++          | None -> raise Not_found
++          end
++        | _ -> e_eq p k
+       with Not_found ->
+       match F.repr a with
+       | Logic.Kint za ->
+-        let zk = match_positive_or_null_integer k (* simplifies constants *)
+-        in if Z.(is_zero (za land (shift_left_z one zk)))
++        let zk = match_positive_or_null_integer k (* simplifies constants *) in
++        if Z.gt zk W.shift_cap then raise Not_found ;
++        if Z.(is_zero (za land (shift_left_z one zk)))
+         then e_false else e_true
+       | Logic.Fun( f , [e;n] )
+         when f_lsr @= f && is_positive ~strict:false n ->
+-        bitk (e_add k n) e
++        begin match F.repr n, F.repr k with
++        | Logic.Kint zn, Logic.Kint zk ->
++          begin match W.api_smp_bitk_lsr zk zn with
++          | Some k' -> bitk (e_zint k') e
++          | None -> raise Not_found
++          end
++        | _ -> bitk (e_add k n) e
++        end
+       | Logic.Fun( f , [e;n] )
+         when f_lsl @= f && is_positive ~strict:false n ->
+-        begin match is_leq n k with
+-          | Logic.Yes -> bitk (e_sub k n) e
+-          | Logic.No  -> e_false
+-          | Logic.Maybe -> raise Not_found
++        begin match F.repr n, F.repr k with
++        | Logic.Kint zn, Logic.Kint zk ->
++          begin match W.api_smp_bitk_lsl zk zn with
++          | Some None -> e_false
++          | Some (Some k') -> bitk (e_zint k') e
++          | None -> raise Not_found
++          end
++        | _ ->
++          begin match is_leq n k with
++            | Logic.Yes -> bitk (e_sub k n) e
++            | Logic.No  -> e_false
++            | Logic.Maybe -> raise Not_found
++          end
+         end
+       | Logic.Fun( f , es ) when f_land @= f ->
+         F.e_and (List.map (bitk k) es)
+@@ -528,14 +558,18 @@ let smp_land es =
+     with Not_found -> r
+   with Not_found -> introduction_bit_test_positive_from_land es
+ 
+-let smp_shift zf =
+-  (* f(e1,0)~>e1, c2>0==>f(c1,c2)~>zf(c1,c2), c2>0==>f(0,c2)~>0 *)
++let smp_shift safe_shift =
++  (* Verified drop-in (WpQed_core, issue #161): evaluate constant shifts via
++     Wp_qed_core_rocq.api_smp_shift_{lsl,lsr} to prevent Z.Overflow crashes. *)
+   function
+   | [e1;e2] -> begin match (F.repr e1), (F.repr e2) with
+       | _, Logic.Kint c2 when Z.is_zero c2 -> e1
+       | Logic.Kint c1, Logic.Kint c2 when Z.leq Z.zero c2 ->
+         (* undefined when c2 is negative *)
+-        e_zint (zf c1 c2)
++        begin match safe_shift c1 c2 with
++        | Some r -> e_zint r
++        | None -> raise Not_found
++        end
+       | Logic.Kint c1, _ when Z.is_zero c1 && is_positive ~strict:false e2 ->
+         (* undefined when c2 is negative *)
+         e1
+@@ -688,15 +722,16 @@ let smp_eq_with_lsl_cst a0 b0 =
+       e_eq e (e_zint (Z.shift_right_z b1 a2))
+   with Not_found -> (* looks at the fistt arg of a0 *)
+     let a1,e= match_integer_arg1 es in
+-    if is_negative ~strict:true e then raise Not_found ;
+-    (* [PB] can be generalized to any term for a1 *)
+-    if Z.leq Z.zero a1 && Z.lt b1 a1 then
+-      (* e>=0 && 0<=a1 && b1<a1 ==> ( (a1<<e)==b1 <==> false ) *)
+-      e_false
+-    else if Z.geq Z.zero a1 && Z.gt b1 a1 then
+-      (* e>=0 && 0>=a1 && b1>a1 ==> ( (a1<<e)==b1 <==> false ) *)
+-      e_false
+-    else raise Not_found
++    (* Verified drop-in (WpQed_core, issue #160): require e >= 0 (not just
++       not (e < 0)) via api_smp_eq_with_lsl_cst. *)
++    let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++    let se = Sign.get e in
++    let sv : W.sign_val =
++      { sv_neg = se.Sign_val.neg; sv_zero = se.Sign_val.zero; sv_pos = se.Sign_val.pos }
++    in
++    match W.api_smp_eq_with_lsl_cst sv a1 b1 with
++    | Some res -> F.e_bool res
++    | None -> raise Not_found
+ 
+ let smp_cmp_with_lsl cmp a0 b0 =
+   if a0 == e_zero then
+@@ -709,30 +744,47 @@ let smp_cmp_with_lsl cmp a0 b0 =
+     let a,p = match_fun !@f_lsl a0 |> match_positive_or_null_arg2 in
+     let sign_a = Sign.get a in
+     let b,q = match_fun !@f_lsl b0 |> match_positive_or_null_arg2 in
+-    if p == q then
+-      (* p>=0 && q>=0 && p==q ==> ( ((a<<p)cmp(b<<q))<==>(a cmp b) ) *)
+-      cmp a b
+-    else if a == b && not sign_a.Sign_val.zero &&
+-            (cmp==e_eq || sign_a.Sign_val.pos)
+-    then
+-      (* p>=0 && q>=0 && a==b && a != 0 ==> ( ((a<<p)== (b<<q))<==>(p ==  q) ) *)
+-      (* p>=0 && q>=0 && a==b && a > 0  ==> ( ((a<<p)cmp(b<<q))<==>(p cmp q) ) *)
+-      cmp p q
+-    else if a == b && is_negative ~strict:true a then
+-      (* p>=0 && q>=0 && a==b && a<0  ==> ( ((a<<p)cmp(b<<q))<==>(q cmp p) ) *)
+-      cmp q p
+-    else
++    let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++    let sv : W.sign_val =
++      { sv_neg = sign_a.Sign_val.neg; sv_zero = sign_a.Sign_val.zero; sv_pos = sign_a.Sign_val.pos }
++    in
++    let try_shift_cancel () =
+       let p = match_integer p in
+       let q = match_integer q in
+       if Z.lt p q then
+-        (* p>=0 && q>=0 && p>q ==>( ((a<<p)cmp(b<<q))<==>(a cmp(b<<(q-p))) ) *)
++        (* p>=0 && q>=0 && p<q ==>( ((a<<p)cmp(b<<q))<==>(a cmp(b<<(q-p))) ) *)
+         cmp a (e_fun !@f_lsl [b;e_zint (Z.sub q p)])
+       else if Z.lt q p then
+-        (* p>=0 && q>=0 && p<q ==>( ((a<<p)cmp(b<<q))<==>((a<<(p-q)) cmp b) ) *)
++        (* p>=0 && q>=0 && p>q ==>( ((a<<p)cmp(b<<q))<==>((a<<(p-q)) cmp b) ) *)
+         cmp (e_fun !@f_lsl [a;e_zint (Z.sub p q)]) b
+       else
+         (* p>=0 && q>=0 && p==q ==>( ((a<<p)cmp(b<<q))<==>(a cmp b) ) *)
+         cmp a b
++    in
++    if p == q then
++      (* p>=0 && q>=0 && p==q ==> ( ((a<<p)cmp(b<<q))<==>(a cmp b) ) *)
++      cmp a b
++    else if a == b && cmp == e_eq && not sign_a.Sign_val.zero then
++      (* p>=0 && q>=0 && a==b && a != 0 ==> ( ((a<<p)== (b<<q))<==>(p ==  q) ) *)
++      cmp p q
++    else if a == b then
++      (* Verified drop-in (WpQed_core, issue #158): require strict sign via
++         api_smp_cmp_with_lsl / sign_gt_zero / sign_lt_zero (do not treat
++         Sign_val.non_zero as strictly positive); fall back to shift
++         cancellation when sign is undetermined. *)
++      begin match F.repr p, F.repr q with
++      | Logic.Kint zp, Logic.Kint zq when cmp == e_leq ->
++        begin match W.api_smp_cmp_with_lsl sv zp zq with
++        | Some res -> F.e_bool res
++        | None -> try_shift_cancel ()
++        end
++      | _ ->
++        if W.sign_gt_zero sv then cmp p q
++        else if W.sign_lt_zero sv then cmp q p
++        else try_shift_cancel ()
++      end
++    else
++      try_shift_cancel ()
+ 
+ let smp_eq_with_lsl a b =
+   try smp_eq_with_lsl_cst a b
+@@ -822,9 +874,9 @@ let () =
+         let bi_land = mk_builtin "f_land" !@f_land ~eq:smp_eq_with_land ~leq:smp_leq_with_land
+             smp_land in
+         let bi_lsl  = mk_builtin "f_lsl" !@f_lsl ~eq:smp_eq_with_lsl ~leq:smp_leq_with_lsl
+-            (smp_shift Z.shift_left_z) in
++            (smp_shift Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.api_smp_shift_lsl) in
+         let bi_lsr  = mk_builtin "f_lsr" !@f_lsr ~eq:smp_eq_with_lsr ~leq:smp_leq_with_lsr
+-            (smp_shift Z.shift_right_z) in
++            (smp_shift Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.api_smp_shift_lsr) in
+ 
+         List.iter
+           begin fun (_name, { f; eq; leq; smp }) ->
+diff --git a/plugins/wp/src/Cmath.ml b/plugins/wp/src/Cmath.ml
+index 6398f2f..5786df7 100644
+--- a/plugins/wp/src/Cmath.ml
++++ b/plugins/wp/src/Cmath.ml
+@@ -257,10 +257,28 @@ let builtin_log e =
+ (* a^n = e^(n.log a) *)
+ let builtin_pow a n =
+   let open Qed.Logic in
+-  match F.repr n with
+-  | Kreal r when Q.(equal r zero) -> F.e_one_real (* a^0 == 1 *)
+-  | Kreal r when Q.(equal r one) -> a             (* a^1 == a *)
+-  | _ -> raise Not_found
++  (* Verified drop-in (WpQed_core, issue #157): guard pow(a,0)/pow(a,1)
++     simplification by strict positivity a > 0 via api_cmath_pow_simp. *)
++  let a_pos = domain_log a in
++  let a_z = match F.repr a with
++    | Kreal ra -> ra.Q.num
++    | Kint z -> z
++    | _ -> Z.of_int (F.QED.id a)
++  in
++  let exp_opt = match F.repr n with
++    | Kreal r when Q.(equal r zero) -> Some Z.zero
++    | Kreal r when Q.(equal r one) -> Some Z.one
++    | _ -> None
++  in
++  match exp_opt with
++  | Some ez ->
++    begin match Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.api_cmath_pow_simp
++                  a_pos a_z ez with
++    | Some _ when Z.equal ez Z.zero -> F.e_one_real (* 0<a ==> a^0 == 1 *)
++    | Some _ -> a                                   (* 0<a ==> a^1 == a *)
++    | None -> raise Not_found
++    end
++  | None -> raise Not_found
+ 
+ let builtin_exp_eq = builtin_strict_eq f_exp
+     ~domain:domain_exp ~zero:e_zero_real ~injective:true
+diff --git a/plugins/wp/src/CodeSemantics.ml b/plugins/wp/src/CodeSemantics.ml
+index c8cc85a..131dcd8 100644
+--- a/plugins/wp/src/CodeSemantics.ml
++++ b/plugins/wp/src/CodeSemantics.ml
+@@ -148,6 +148,24 @@ struct
+   (* --- Unary Operator                                                     --- *)
+   (* -------------------------------------------------------------------------- *)
+ 
++  (* Verified drop-in (WpQed_core, issue #167): lower C99 float-to-bool via
++     IEEE-754 float inequality (and Wp_qed_core_rocq.api_f32_to_bool on
++     constant float literals), avoiding Why3 f32-vs-real TypeMismatch and
++     -0.0f structural inequality unsoundness. *)
++  let float_cond_nonzero f v =
++    let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++    match f, F.repr v with
++    | Ctypes.Float32, Qed.Logic.Fun (lf, [q]) ->
++      begin match (try Some (Cfloat.find lf) with Not_found -> None), F.repr q with
++      | Some (Cfloat.EXACT, Ctypes.Float32), Qed.Logic.Kreal r ->
++        let fv = Floating_point.round_to_single_precision (Q.to_float r) in
++        let z = Z.of_int32 (Int32.bits_of_float fv) in
++        let bits = if Z.sign z < 0 then Z.add z (Z.shift_left Z.one 32) else z in
++        if W.api_f32_to_bool bits then F.p_true else F.p_false
++      | _ -> Cfloat.fneq f v (Cfloat.float_of_real f F.e_zero_real)
++      end
++    | _ -> Cfloat.fneq f v (Cfloat.float_of_real f F.e_zero_real)
++
+   let exp_unop env typ unop e =
+     let v =
+       match Ctypes.object_of typ , unop with
+@@ -155,7 +173,8 @@ struct
+       | C_int i , BNot -> Cint.bnot i (val_of_exp env e)
+       | C_float f , Neg -> Cfloat.fopp f (val_of_exp env e)
+       | C_int _ , LNot -> Cvalues.bool_eq (val_of_exp env e) F.e_zero
+-      | C_float _ , LNot -> Cvalues.bool_eq (val_of_exp env e) F.e_zero_real
++      | C_float f , LNot ->
++        Cvalues.is_false (float_cond_nonzero f (val_of_exp env e))
+       | C_pointer _ , LNot -> Cvalues.is_true (M.is_null (loc_of_exp env e))
+       | _ ->
+         Warning.error "Undefined unary operator (%a)" Printer.pp_typ typ
+@@ -192,7 +211,7 @@ struct
+   let bool_of_exp env e =
+     match Ctypes.object_of (Cil.typeOf e) with
+     | C_int _ -> Cvalues.bool_neq (val_of_exp env e) F.e_zero
+-    | C_float _ -> Cvalues.bool_neq (val_of_exp env e) F.e_zero_real
++    | C_float f -> Cvalues.is_true (float_cond_nonzero f (val_of_exp env e))
+     | C_pointer _ -> Cvalues.is_false (M.is_null (loc_of_exp env e))
+     | _ -> assert false
+ 
+@@ -379,7 +398,7 @@ struct
+       begin
+         match Ctypes.object_of (Cil.typeOf e) with
+         | C_int _ -> F.p_neq (val_of_exp env e) F.e_zero
+-        | C_float _ -> F.p_neq (val_of_exp env e) F.e_zero_real
++        | C_float f -> float_cond_nonzero f (val_of_exp env e)
+         | C_pointer _ -> F.p_not (M.is_null (loc_of_exp env e))
+         | obj -> Warning.error "Condition from (%a)" Ctypes.pretty obj
+       end
+diff --git a/plugins/wp/src/MemAddr.ml b/plugins/wp/src/MemAddr.ml
+index 8b5d2a9..0daeb64 100644
+--- a/plugins/wp/src/MemAddr.ml
++++ b/plugins/wp/src/MemAddr.ml
+@@ -293,7 +293,20 @@ let is_included args = is_true (r_included args)
+ let phi_int_of_addr ext p =
+   match repr p with
+   | Fun(f,[]) when f == ext.f_null -> e_zero
+-  | Fun(f,[a]) when f == ext.f_addr_of_int -> a
++  | Fun(f,[a]) when f == ext.f_addr_of_int ->
++    (* Verified drop-in (WpQed_core, issue #179): truncate int_of_addr(addr_of_int a)
++       to pointer width via Wp_qed_core_rocq.api_{addr_of_int,int_of_addr}_trunc. *)
++    let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++    let ptr_bits = Z.of_int (try Ctypes.i_bits (Ctypes.c_ptr ()) with _ -> 32) in
++    begin match repr a with
++    | Kint za ->
++      let addr = W.api_addr_of_int_trunc ptr_bits za in
++      e_zint (W.api_int_of_addr_trunc ptr_bits addr)
++    | _ ->
++      let modulus = W.ptr_modulus ptr_bits in
++      if eval_leq e_zero a && eval_lt a (e_zint modulus) then a
++      else raise Not_found
++    end
+   | _ -> raise Not_found
+ 
+ let phi_addr_of_int p =
+@@ -383,17 +396,59 @@ let range ~shift ~addrof ~sizeof = function
+   | Memory.Rrange(loc,_obj,None,None) ->
+     RANGE( base (addrof loc) , Vset.range None None )
+   | Memory.Rrange(loc,obj,Some a,None) ->
++    (* Verified drop-in (WpQed_core, issue #171): preserve base offset of loc
++       on semi-infinite ranges via Wp_qed_core_rocq.api_memaddr_range. *)
++    let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++    let p = addrof loc in
+     let s = sizeof obj in
+-    RANGE( base (addrof loc) , Vset.range (Some (e_mul s a)) None )
++    let ofs = offset p in
++    let lo_t =
++      match repr ofs, repr s, repr a with
++      | Kint zofs, Kint zs, Kint za ->
++        let ((_, lo_opt), _) =
++          W.api_memaddr_range { W.a_base = Z.zero; W.a_offset = zofs } zs (Some za) None
++        in
++        Option.map e_zint lo_opt
++      | _ -> Some (e_add ofs (e_mul s a))
++    in
++    RANGE( base p , Vset.range lo_t None )
+   | Memory.Rrange(loc,obj,None,Some b) ->
++    (* Verified drop-in (WpQed_core, issue #171): preserve base offset and
++       inclusive upper bound offset + (b + 1) * s - 1 via api_memaddr_range. *)
++    let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++    let p = addrof loc in
+     let s = sizeof obj in
+-    RANGE( base (addrof loc) , Vset.range None (Some (e_mul s b)) )
++    let ofs = offset p in
++    let hi_t =
++      match repr ofs, repr s, repr b with
++      | Kint zofs, Kint zs, Kint zb ->
++        let ((_, _), hi_opt) =
++          W.api_memaddr_range { W.a_base = Z.zero; W.a_offset = zofs } zs None (Some zb)
++        in
++        Option.map e_zint hi_opt
++      | _ -> Some (e_sub (e_add ofs (e_mul s (e_add b e_one))) e_one)
++    in
++    RANGE( base p , Vset.range None hi_t )
+ 
+ let range_set = function
+   | LOC(l,n) ->
++    (* Verified drop-in (WpQed_core, issue #171): closed range [a, a + n - 1]
++       computed via Wp_qed_core_rocq.api_memaddr_range on concrete bounds. *)
++    let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
+     let a = offset l in
+-    let b = e_add a n in
+-    base l , Vset.range (Some a) (Some b)
++    let lo_t, hi_t =
++      match repr a, repr n with
++      | Kint zofs, Kint zn ->
++        if Z.leq zn Z.zero then (Some e_one, Some e_zero)
++        else
++          let ((_, lo_opt), hi_opt) =
++            W.api_memaddr_range { W.a_base = Z.zero; W.a_offset = zofs }
++              Z.one (Some Z.zero) (Some (Z.pred zn))
++          in
++          (Option.map e_zint lo_opt, Option.map e_zint hi_opt)
++      | _ -> (Some a, Some (e_sub (e_add a n) e_one))
++    in
++    base l , Vset.range lo_t hi_t
+   | RANGE(base,set) -> base , set
+ 
+ let r_included r1 r2 =
+diff --git a/plugins/wp/src/MemLoader.ml b/plugins/wp/src/MemLoader.ml
+index bbdeb63..aefd96f 100644
+--- a/plugins/wp/src/MemLoader.ml
++++ b/plugins/wp/src/MemLoader.ml
+@@ -301,13 +301,45 @@ struct
+             l_cluster = cluster ;
+           } ;
+           let pr = F.e_lambda (d_params @ env.index_var) vm in
++          let pr_guard =
++            F.e_lambda (d_params @ env.index_var) (F.e_prop (F.p_conj env.index_range))
++          in
+           let nk = List.length env.index_var in
++          let nsz = List.length env.size_var in
+           Lang.F.set_builtin_get d_lfun
+             (fun es ks ->
+-               if List.length ks = nk then
+-                 F.e_apply pr (es @ ks)
+-               else
+-                 raise Not_found
++               (* Verified drop-in (WpQed_core, issues #168 & #169): enforce
++                  in-bounds indexing before reducing Array_*_access, checking
++                  1D/2D fixed dimensions via Wp_qed_core_rocq.api_memloader_2d_get. *)
++               if List.length ks <> nk then raise Not_found ;
++               let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++               let dummy_mem (a : W.wp_addr) = a.W.a_offset in
++               let base_p : W.wp_addr = { W.a_base = Z.zero; W.a_offset = Z.zero } in
++               let in_bounds =
++                 match nsz, es, ks with
++                 | 1, _ :: s1 :: _, [k1] ->
++                   begin match F.repr s1, F.repr k1 with
++                   | Qed.Logic.Kint cols, Qed.Logic.Kint jk ->
++                     Option.is_some
++                       (W.api_memloader_2d_get dummy_mem base_p Z.one cols Z.zero jk)
++                   | _ ->
++                     F.is_true (F.e_apply pr_guard (es @ ks)) = Qed.Logic.Yes
++                   end
++                 | 2, _ :: s1 :: s2 :: _, [k1; k2] ->
++                   begin match F.repr s1, F.repr s2, F.repr k1, F.repr k2 with
++                   | Qed.Logic.Kint rows, Qed.Logic.Kint cols,
++                     Qed.Logic.Kint ik, Qed.Logic.Kint jk ->
++                     Option.is_some
++                       (W.api_memloader_2d_get dummy_mem base_p rows cols ik jk)
++                   | _ ->
++                     F.is_true (F.e_apply pr_guard (es @ ks)) = Qed.Logic.Yes
++                   end
++                 | _ ->
++                   env.index_range = []
++                   || F.is_true (F.e_apply pr_guard (es @ ks)) = Qed.Logic.Yes
++               in
++               if in_bounds then F.e_apply pr (es @ ks)
++               else raise Not_found
+             ) ;
+           begin
+             match env.length with
+diff --git a/plugins/wp/src/MemTyped.ml b/plugins/wp/src/MemTyped.ml
+index 8772ffb..2f74393 100644
+--- a/plugins/wp/src/MemTyped.ml
++++ b/plugins/wp/src/MemTyped.ml
+@@ -117,26 +117,29 @@ module Chunk =
+ struct
+   type t = chunk
+   let self = "typed"
+-  let int_rank = function
+-    | CBool -> 0
+-    | UInt8 -> 1
+-    | SInt8 -> 2
+-    | UInt16 -> 3
+-    | SInt16 -> 4
+-    | UInt32 -> 5
+-    | SInt32 -> 6
+-    | UInt64 -> 7
+-    | SInt64 -> 8
+-    | UInt128 -> 9
+-    | SInt128 -> 10
+-
+-  let rank = function
+-    | M_int i -> int_rank i
+-    | M_f32 -> 9
+-    | M_f64 -> 10
+-    | M_pointer -> 11
+-    | T_alloc -> 12
+-    | T_init -> 13
++  (* Verified drop-in (WpQed_core, issue #170): map every chunk bijectively
++     through Wp_qed_core_rocq.api_chunk_rank so UInt128/SInt128 never collide
++     with M_f32/M_f64. *)
++  let to_rocq_chunk = function
++    | M_int CBool -> Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.CM_Bool
++    | M_int UInt8 -> Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.CM_U8
++    | M_int SInt8 -> Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.CM_S8
++    | M_int UInt16 -> Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.CM_U16
++    | M_int SInt16 -> Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.CM_S16
++    | M_int UInt32 -> Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.CM_U32
++    | M_int SInt32 -> Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.CM_S32
++    | M_int UInt64 -> Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.CM_U64
++    | M_int SInt64 -> Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.CM_S64
++    | M_int UInt128 -> Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.CM_U128
++    | M_int SInt128 -> Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.CM_S128
++    | M_f32 -> Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.CM_F32
++    | M_f64 -> Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.CM_F64
++    | M_pointer -> Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.CM_Ptr
++    | T_alloc -> Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.CM_Alloc
++    | T_init -> Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.CM_Init
++
++  let rank c =
++    Z.to_int (Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.api_chunk_rank (to_rocq_chunk c))
+   let hash = rank
+   let basename_of_chunk = function
+     | M_int i when Ctypes.is_char i -> "Mchar"
+@@ -202,6 +205,7 @@ and all_value_chunks () =
+     addi SInt16 ; addi UInt16 ;
+     addi SInt32 ; addi UInt32 ;
+     addi SInt64 ; addi UInt64 ;
++    addi SInt128 ; addi UInt128 ;
+   end ; !pool
+ 
+ let init_footprint _ _ = State.singleton T_init
+@@ -888,18 +892,121 @@ struct
+     | Mismatch | Srem _ -> false
+     | Drem dst -> repeated ~dst ~src
+ 
+-  let fits ~dst ~src =
++  let ptee_chunk_of_typ t =
++    match Ast_types.C.unroll_node t with
++    | TVoid -> None
++    | TInt ik | TEnum { ekind = ik } -> Some (Chunk.to_rocq_chunk (M_int (Ctypes.c_int ik)))
++    | TFloat fk -> Some (Chunk.to_rocq_chunk (m_float (Ctypes.c_float fk)))
++    | TPtr _ | TArray _ -> Some Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.CM_Ptr
++    | _ -> None
++
++  let typed_fields_of_obj obj =
++    let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++    let ptr_sz = Z.of_int (try max 1 (Ctypes.i_bits (Ctypes.c_ptr ()) / 8) with _ -> 8) in
++    let rec collect base_off = function
++      | C_int i ->
++        let sz = Z.of_int (max 1 (Ctypes.i_bits i / 8)) in
++        Some (sz, [ { W.tf_layout = { W.fl_byte_off = base_off; W.fl_size = sz;
++                                      W.fl_chunk = Chunk.to_rocq_chunk (M_int i) };
++                      W.tf_ptee = None } ])
++      | C_float fk ->
++        let sz = Z.of_int (match fk with Float32 -> 4 | Float64 -> 8) in
++        Some (sz, [ { W.tf_layout = { W.fl_byte_off = base_off; W.fl_size = sz;
++                                      W.fl_chunk = Chunk.to_rocq_chunk (m_float fk) };
++                      W.tf_ptee = None } ])
++      | C_pointer t ->
++        Some (ptr_sz, [ { W.tf_layout = { W.fl_byte_off = base_off; W.fl_size = ptr_sz;
++                                          W.fl_chunk = W.CM_Ptr };
++                          W.tf_ptee = ptee_chunk_of_typ t } ])
++      | C_comp ({ cstruct = true; cfields = Some fields } as c) ->
++        begin try
++          let ctyp = Cil_const.mk_tcomp c in
++          let total_sz = Z.of_int (Cil.bytesSizeOf ctyp) in
++          let rec loop acc = function
++            | [] -> Some (total_sz, List.rev acc)
++            | f :: rest ->
++              if f.fbitfield <> None then None
++              else
++                let bits_off, _ = Cil.bitsOffset ctyp (Field (f, NoOffset)) in
++                if bits_off mod 8 <> 0 then None
++                else
++                  let f_off = Z.add base_off (Z.of_int (bits_off / 8)) in
++                  match collect f_off (Ctypes.object_of f.ftype) with
++                  | None -> None
++                  | Some (_, fs) -> loop (List.rev_append fs acc) rest
++          in
++          loop [] fields
++        with Cil.SizeOfError _ | Invalid_argument _ -> None
++        end
++      | C_array { arr_flat = Some a } when a.arr_cell_nbr > 0L && a.arr_cell_nbr <= 64L ->
++        let n = Int64.to_int a.arr_cell_nbr in
++        let elt = Ctypes.object_of a.arr_cell in
++        begin match collect base_off elt with
++        | None -> None
++        | Some (esize, _) ->
++          let rec loop i acc =
++            if i >= n then Some (Z.mul esize (Z.of_int n), List.rev acc)
++            else
++              let off = Z.add base_off (Z.mul esize (Z.of_int i)) in
++              match collect off elt with
++              | None -> None
++              | Some (_, fs) -> loop (i + 1) (List.rev_append fs acc)
++          in
++          loop 0 []
++        end
++      | _ -> None
++    in
++    collect Z.zero obj
++
++  let rec take_n n xs =
++    if n <= 0 then []
++    else match xs with [] -> [] | x :: tl -> x :: take_n (n - 1) tl
++
++  let rec fits ~dst ~src =
++    (* Verified drop-in (WpQed_core, issue #177): enforce byte offsets, tail
++       padding, and pointer-to-pointer pointee compatibility via
++       Wp_qed_core_rocq.api_layout_fits_typed. *)
++    let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
+     match dst , src with
+     | C_int i1 , C_int i2 -> i1 = i2
+     | C_float f1 , C_float f2 -> f1 = f2
+     | C_comp c , C_comp d when Compinfo.equal c d -> true
+-    | C_pointer _ , C_pointer _ -> true
++    | C_pointer t1 , C_pointer t2 ->
++      let check_ptee =
++        match typed_fields_of_obj dst, typed_fields_of_obj src with
++        | Some (dsz, dfs), Some (ssz, sfs) ->
++          W.api_layout_fits_typed dsz ssz dfs sfs
++        | _ -> false
++      in
++      if not check_ptee then false
++      else begin
++        match Ast_types.C.unroll_node t1, Ast_types.C.unroll_node t2 with
++        | TPtr _, TPtr _ -> fits ~dst:(Ctypes.object_of t1) ~src:(Ctypes.object_of t2)
++        | TComp _, TComp _ -> fits ~dst:(Ctypes.object_of t1) ~src:(Ctypes.object_of t2)
++        | _ -> true
++      end
+     | _ ->
+-      let src = layout src in
+-      match compare ~dst:(layout dst) ~src with
+-      | Equal | Srem _ -> true
+-      | Mismatch -> false
+-      | Drem dst -> repeated ~dst ~src
++      let src_l = layout src in
++      let raw_ok =
++        match compare ~dst:(layout dst) ~src:src_l with
++        | Equal | Srem _ -> true
++        | Mismatch -> false
++        | Drem dst_l -> repeated ~dst:dst_l ~src:src_l
++      in
++      if not raw_ok then false
++      else begin
++        match typed_fields_of_obj dst, typed_fields_of_obj src with
++        | Some (dsz, dfs), Some (ssz, sfs) ->
++          let ld = List.length dfs and ls = List.length sfs in
++          if ld = ls then W.api_layout_fits_typed dsz ssz dfs sfs
++          else if ld < ls then
++            Z.leq dsz ssz && W.api_layout_fits_typed dsz dsz dfs (take_n ld sfs)
++          else if ls > 0 && Z.gt ssz Z.zero && Z.equal (Z.rem dsz ssz) Z.zero then
++            W.api_layout_fits_typed ssz ssz (take_n ls dfs) sfs
++          else
++            W.api_layout_fits_typed dsz ssz dfs sfs
++        | _ -> raw_ok
++      end
+ 
+   let rec pretty fmt = function
+     | C_pointer ty -> Format.fprintf fmt "%a*" pretty (Ctypes.object_of ty)
+@@ -931,10 +1038,32 @@ let cast s l =
+         if Layout.fits ~dst:s.post ~src:s.pre then l else
+           Warning.error ~source:"Typed Model" "%a" pp_mismatch s
+       | Unsafe ->
+-        if not (Layout.fits ~dst:s.post ~src:s.pre) then
+-          Warning.emit ~severe:false ~source:"Typed Model"
+-            ~fallback:"Keep pointer value"
+-            "%a" pp_mismatch s ; l
++        (* Verified drop-in (WpQed_core, issue #178): reject cross-chunk casts
++           under Typed+cast when Wp_qed_core_rocq.api_typed_cast_sound returns
++           false, preventing unsound split-heap type punning. *)
++        let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++        let chunk_sound =
++          match s.pre, s.post with
++          | C_int i1, C_int i2 ->
++            W.api_typed_cast_sound
++              (Chunk.to_rocq_chunk (M_int i1))
++              (Chunk.to_rocq_chunk (M_int i2))
++          | C_float f1, C_float f2 ->
++            W.api_typed_cast_sound
++              (Chunk.to_rocq_chunk (m_float f1))
++              (Chunk.to_rocq_chunk (m_float f2))
++          | C_int i1, C_float f2 ->
++            W.api_typed_cast_sound
++              (Chunk.to_rocq_chunk (M_int i1))
++              (Chunk.to_rocq_chunk (m_float f2))
++          | C_float f1, C_int i2 ->
++            W.api_typed_cast_sound
++              (Chunk.to_rocq_chunk (m_float f1))
++              (Chunk.to_rocq_chunk (M_int i2))
++          | _ -> Layout.fits ~dst:s.post ~src:s.pre
++        in
++        if chunk_sound && Layout.fits ~dst:s.post ~src:s.pre then l
++        else Warning.error ~source:"Typed Model" "%a" pp_mismatch s
+     end
+ 
+ let loc_of_int _ v = MemAddr.addr_of_int v
+@@ -1081,7 +1210,31 @@ let segment phi = function
+       "Invalid infinite range @[<hov 2>%a+@,(%a@,..%a)@]"
+       F.pp_term l Vset.pp_bound a Vset.pp_bound b
+ 
+-let valid sigma acs = segment (s_valid sigma acs)
++let valid sigma acs = function
++  | Rrange(l,obj,Some a,Some b) when acs = OBJ ->
++    (* Verified drop-in (WpQed_core, issue #175): do not drop range length n
++       for \object_pointer(l + (a..b)); check empty ranges via
++       Wp_qed_core_rocq.api_valid_obj and require both endpoints to be valid
++       object pointers. *)
++    let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++    let alloc = State.value sigma T_alloc in
++    let n_opt =
++      match F.repr a, F.repr b, F.repr (length_of_object obj) with
++      | Qed.Logic.Kint za, Qed.Logic.Kint zb, Qed.Logic.Kint zs ->
++        Some (Z.mul zs (Z.succ (Z.sub zb za)))
++      | _ -> None
++    in
++    begin match n_opt with
++    | Some zn when Z.leq zn Z.zero ->
++      if W.api_valid_obj Z.zero { W.a_base = Z.one; W.a_offset = Z.zero } zn
++      then F.p_true else F.p_false
++    | _ ->
++      F.p_imply (F.p_leq a b)
++        (F.p_and
++           (MemAddr.valid_obj alloc (shift l obj a))
++           (MemAddr.valid_obj alloc (shift l obj b)))
++    end
++  | seg -> segment (s_valid sigma acs) seg
+ let invalid sigma = segment (s_invalid sigma)
+ let dangling sigma = function
+   | Rloc(_, l) | Rrange (l, _, _, _) ->
+diff --git a/plugins/wp/src/MemVar.ml b/plugins/wp/src/MemVar.ml
+index 8b2f341..0e56b22 100644
+--- a/plugins/wp/src/MemVar.ml
++++ b/plugins/wp/src/MemVar.ml
+@@ -535,13 +535,29 @@ struct
+         (fun l -> Loc l)
+         (M.load sigma obj (mloc_of_path m x ofs))
+ 
++  (* Verified drop-in (WpQed_core, issue #174): CREF denotes the pointee *x,
++     which is NOT guaranteed initialized by formal pointer x; route through
++     Wp_qed_core_rocq.api_memvar_cref_init. *)
++  let is_always_init_mem m x =
++    let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++    match m with
++    | CREF -> W.api_memvar_cref_init false
++    | _ -> W.api_memvar_cref_init (Cvalues.always_initialized x)
++
+   let load_init sigma obj = function
+     | Ref _ ->
+       e_true
+-    | Val((CREF|CVAL),x,_) when Cvalues.always_initialized x ->
++    | Val((CREF|CVAL) as m,x,_) when is_always_init_mem m x ->
+       Cvalues.initialized_obj obj
+-    | Val((CREF|CVAL),x,ofs) ->
+-      access_init (SINIT.value sigma x) ofs
++    | Val((CREF|CVAL) as m,x,ofs) ->
++      let sinit = access_init (SINIT.value sigma x) ofs in
++      if m = CREF then
++        let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++        match F.repr sinit with
++        | Qed.Logic.True -> F.e_bool (W.api_memvar_cref_init true)
++        | Qed.Logic.False -> F.e_bool (W.api_memvar_cref_init false)
++        | _ -> sinit
++      else sinit
+     | Loc l ->
+       M.load_init sigma obj l
+     | Val((CTXT _|CARR _|HEAP) as m,x,ofs) ->
+@@ -623,20 +639,44 @@ struct
+       Warning.error ~source:"Reference Variable Model"
+         "Uncomparable locations %a and %a" pretty a pretty b
+ 
+-  let loc_compare lcmp icmp same a b =
++  let loc_compare ~ordered lcmp icmp same a b =
++    let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++    let distinct () =
++      if ordered then
++        (* Verified drop-in (WpQed_core, issue #173): distinct variables have
++           unknown order under < / <= (api_memvar_loc_lt false _ _ = CmpUnknown);
++           delegate to M.loc_lt / M.loc_leq instead of returning p_not same. *)
++        match W.api_memvar_loc_lt false Z.zero Z.zero with
++        | W.CmpTrue -> p_true
++        | W.CmpFalse -> p_false
++        | W.CmpUnknown -> lcmp (mloc_of_loc a) (mloc_of_loc b)
++      else p_not same
++    in
+     match a , b with
+     | Loc l1 , Loc l2 -> lcmp l1 l2
+     | Ref x , Ref y ->
+-      if Varinfo.equal x y then same else p_not same
++      if Varinfo.equal x y then same else distinct ()
+     | Val(_,x,p) , Val(_,y,q) ->
+-      if Varinfo.equal x y then icmp (offset p) (offset q) else p_not same
++      if Varinfo.equal x y then
++        let op = offset p and oq = offset q in
++        if ordered && icmp == F.p_lt then
++          match F.repr op, F.repr oq with
++          | Qed.Logic.Kint zp, Qed.Logic.Kint zq ->
++            begin match W.api_memvar_loc_lt true zp zq with
++            | W.CmpTrue -> p_true
++            | W.CmpFalse -> p_false
++            | W.CmpUnknown -> icmp op oq
++            end
++          | _ -> icmp op oq
++        else icmp op oq
++      else distinct ()
+     | (Val _ | Loc _) , (Val _ | Loc _) -> lcmp (mloc_of_loc a) (mloc_of_loc b)
+-    | Ref _ , (Val _ | Loc _) | (Val _ | Loc _) , Ref _ -> p_not same
++    | Ref _ , (Val _ | Loc _) | (Val _ | Loc _) , Ref _ -> distinct ()
+ 
+-  let loc_eq = loc_compare M.loc_eq F.p_equal F.p_true
+-  let loc_lt = loc_compare M.loc_lt F.p_lt F.p_false
+-  let loc_leq = loc_compare M.loc_leq F.p_leq F.p_true
+-  let loc_neq = loc_compare M.loc_neq F.p_neq F.p_false
++  let loc_eq = loc_compare ~ordered:false M.loc_eq F.p_equal F.p_true
++  let loc_lt = loc_compare ~ordered:true M.loc_lt F.p_lt F.p_false
++  let loc_leq = loc_compare ~ordered:true M.loc_leq F.p_leq F.p_true
++  let loc_neq = loc_compare ~ordered:false M.loc_neq F.p_neq F.p_false
+ 
+   (* -------------------------------------------------------------------------- *)
+   (* ---  Range & Offset Fits                                               --- *)
+@@ -702,8 +742,27 @@ struct
+       else
+         match Ctypes.get_array (fst alloc) with
+         | Some( e , Some n ) when Ctypes.equal e te ->
+-          let cond = fitting cond k k n in
+-          range_check fitting cond (e,n) ofs range
++          (* Verified drop-in (WpQed_core, issue #172): pass inner dimension
++             count 1 (not outer n) and validate concrete 2D ranges via
++             Wp_qed_core_rocq.api_memvar_range_check_2d. *)
++          let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++          let checked_2d =
++            if fitting == fits_inside && ofs = [] then
++              match Ctypes.get_array e, F.repr k, F.repr a, F.repr b with
++              | Some (e_in, Some m), Qed.Logic.Kint zk, Qed.Logic.Kint za, Qed.Logic.Kint zb
++                when Ctypes.equal e_in elt ->
++                Some (W.api_memvar_range_check_2d
++                        (Z.of_int n) (Z.of_int m) zk za zb)
++              | _ -> None
++            else None
++          in
++          begin match checked_2d with
++          | Some true -> cond
++          | Some false -> p_false :: cond
++          | None ->
++            let cond = fitting cond k k n in
++            range_check fitting cond (e,1) ofs range
++          end
+         | Some( _ , None ) ->
+           unsized_array ()
+         | _ ->
+@@ -743,10 +802,18 @@ struct
+   (* varinfo *)
+ 
+   let valid_base sigma acs mem x =
+-    if x.vglob then
+-      match acs with
+-      | RW -> if Ast_types.C.has_qualifier "const" x.vtype then p_false else p_true
+-      | RD | OBJ -> p_true
++    (* Verified drop-in (WpQed_core, issue #176): enforce const write
++       prohibition on local variables as well as globals via
++       Wp_qed_core_rocq.api_memvar_valid_base. *)
++    let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++    let obj_typ = match mem with
++      | CREF -> Ast_types.C.direct_pointed x.vtype
++      | _ -> x.vtype
++    in
++    let is_const = Ast_types.C.has_qualifier "const" obj_typ in
++    let for_write = (acs = RW) in
++    if not (W.api_memvar_valid_base is_const for_write true) then p_false
++    else if x.vglob then p_true
+     else
+       match mem with
+       | CVAL | HEAP -> p_bool (SALLOC.value sigma x)
+@@ -916,7 +983,7 @@ struct
+         | Val(m,x,p) ->
+           if is_heap_allocated m then
+             M.initialized sigma (Rloc(obj,mloc_of_loc l))
+-          else if Cvalues.always_initialized x then
++          else if is_always_init_mem m x then
+             try valid_offset RD (vobject m x) p
+             with ShiftMismatch -> shift_mismatch l
+           else
+@@ -942,7 +1009,7 @@ struct
+               let p, a, b = normalize elt p in
+               let in_array = valid_range RD (vobject m x) p (elt, a, b) in
+               let initialized =
+-                if Cvalues.always_initialized x then p_true
++                if is_always_init_mem m x then p_true
+                 else initialized_range sigma elt x p a b
+               in
+               F.p_imply (F.p_leq a b) (p_and in_array initialized)
+@@ -1147,7 +1214,7 @@ struct
+   (* -------------------------------------------------------------------------- *)
+ 
+   let rec monotonic_initialized seq obj x ofs =
+-    if Cvalues.always_initialized x then p_true
++    if (not (is_ref x)) && Cvalues.always_initialized x then p_true
+     else
+       match obj with
+       (* Structure initialization is not monotonic *)
+@@ -1381,11 +1448,16 @@ struct
+ 
+   let domain obj l =
+     match l with
+-    | Ref x | Val((CVAL|CREF),x,_) ->
++    | Ref x ->
+       let init =
+         if not @@ Cvalues.always_initialized x then [ SINIT.chunk x ] else []
+       in
+       Sigma.Domain.of_list (SVAR.chunk x :: init)
++    | Val((CVAL|CREF) as m,x,_) ->
++      let init =
++        if not @@ is_always_init_mem m x then [ SINIT.chunk x ] else []
++      in
++      Sigma.Domain.of_list (SVAR.chunk x :: init)
+     | Loc _ | Val((CTXT _|CARR _|HEAP),_,_) ->
+       M.domain obj (mloc_of_loc l)
+ 
+diff --git a/plugins/wp/src/cfgWP.ml b/plugins/wp/src/cfgWP.ml
+index 69d588f..7e46a7c 100644
+--- a/plugins/wp/src/cfgWP.ml
++++ b/plugins/wp/src/cfgWP.ml
+@@ -784,6 +784,17 @@ struct
+       in
+       Some (value @ init)
+ 
++  (* Verified drop-in (WpQed_core, issues #177 & #178): an incompatible pointer
++     cast rejected by MemTyped breaks the Typed split-heap separation invariant,
++     so assign/init must havoc memory rather than silently dropping the warning
++     on disjoint chunks. *)
++  let has_incompat_cast_warn warn =
++    Warning.Set.exists
++      (fun w ->
++         w.Warning.source = "Typed Model" &&
++         String.starts_with ~prefix:"Cast with incompatible" w.Warning.reason)
++      warn
++
+   let assign wenv stmt lv expr wp = in_wenv wenv wp
+       begin fun env wp ->
+         let outcome = Warning.catch
+@@ -812,19 +823,25 @@ struct
+           | Warning.Result(r_warn,Some stored) ->
+             (* R-Value and effects has been translated *)
+             let warn = Warning.Set.union l_warn r_warn in
+-            let ft = Domain.fold_sorted
+-                (fun chunk ft -> Sigma.get seq.post chunk :: ft) dom []
+-            in
+-            let update vc =
+-              if List.exists (occurs_vc vc) ft
+-              then
+-                let eqs = List.map Cvalues.equation stored in
+-                assume_vc ~stmt ~warn eqs vc
+-              else vc in
+-            let vcs = gmap update wp.vcs in
+-            let vcs =
+-              check_assigns (Some stmt) FromCode assigned wp.effects vcs in
+-            { sigma = Some seq.pre ; vcs=vcs ; effects = wp.effects }
++            if has_incompat_cast_warn warn then
++              let sigma = Sigma.havoc_any ~call:false (L.current env) in
++              let vcs = add_warnings warn (do_assigns_everything ~stmt ~warn wp.effects wp.vcs) in
++              { sigma = Some sigma ; vcs=vcs ; effects = wp.effects }
++            else begin
++              let ft = Domain.fold_sorted
++                  (fun chunk ft -> Sigma.get seq.post chunk :: ft) dom []
++              in
++              let update vc =
++                if List.exists (occurs_vc vc) ft
++                then
++                  let eqs = List.map Cvalues.equation stored in
++                  assume_vc ~stmt ~warn eqs vc
++                else vc in
++              let vcs = gmap update wp.vcs in
++              let vcs =
++                check_assigns (Some stmt) FromCode assigned wp.effects vcs in
++              { sigma = Some seq.pre ; vcs=vcs ; effects = wp.effects }
++            end
+       end
+ 
+   (* -------------------------------------------------------------------------- *)
+@@ -1015,11 +1032,22 @@ struct
+       (fun env wp ->
+          let assume = assume_vc ~descr:"Initializer" ~filter:true ~init:true in
+          let sigma = L.current env in
+-         let init_vc vc =
++         let inits = C.init ~sigma var opt_init in
++         let warn_all =
+            List.fold_left
+-             (fun vc (warn,(hv,hi)) -> assume ~warn [hi] (assume ~warn [hv] vc))
+-             vc (C.init ~sigma var opt_init)
+-         in { wp with vcs = gmap init_vc wp.vcs })
++             (fun acc (w, _) -> Warning.Set.union acc w)
++             Warning.Set.empty inits
++         in
++         if has_incompat_cast_warn warn_all then
++           let sigma' = Sigma.havoc_any ~call:false sigma in
++           let vcs = add_warnings warn_all (do_assigns_everything ~warn:warn_all wp.effects wp.vcs) in
++           { sigma = Some sigma' ; vcs ; effects = wp.effects }
++         else
++           let init_vc vc =
++             List.fold_left
++               (fun vc (warn,(hv,hi)) -> assume ~warn [hi] (assume ~warn [hv] vc))
++               vc inits
++           in { wp with vcs = gmap init_vc wp.vcs })
+ 
+   (* -------------------------------------------------------------------------- *)
+   (* --- WP RULE : tag                                                      --- *)
+diff --git a/src/lib/qed/dune b/src/lib/qed/dune
+index c30b838..5908593 100644
+--- a/src/lib/qed/dune
++++ b/src/lib/qed/dune
+@@ -29,6 +29,6 @@
+   (optional)
+   (public_name qed)
+   (flags (:standard -w -9))
+-  (libraries str zarith why3 frama-c.verified_v4_cores)
++  (libraries str zarith why3 frama-c.verified_v4_cores frama-c.verified_non_eva_cores)
+   (instrumentation (backend landmarks))
+   (instrumentation (backend bisect_ppx)))
+diff --git a/src/lib/qed/term.ml b/src/lib/qed/term.ml
+index ab72c13..2e82a6c 100644
+--- a/src/lib/qed/term.ml
++++ b/src/lib/qed/term.ml
+@@ -1739,7 +1739,48 @@ struct
+   and implication_false hs =
+     e_not (c_and hs)
+ 
+-  let rec consequence_aux hs x = match x.repr with
++  (* Verified drop-in (WpQed_core, issues #154, #155, #156): Qed AST bridges
++     for live routing into Wp_qed_core_rocq. *)
++  let rec qed_qint_of_term t =
++    match t.repr with
++    | Kint z -> Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.QIKint z
++    | _ -> Frama_c_verified_non_eva_cores.Wp_qed_core_rocq.QIVar (Z.of_int t.id)
++
++  and qed_qarr_of_term depth t =
++    let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++    if depth <= 0 then W.QAVar (Z.of_int t.id)
++    else match t.repr with
++      | Acst (_, v) -> W.QAAcst (qed_qint_of_term v)
++      | Aset (m, k, v) ->
++        W.QAAset (qed_qarr_of_term (depth - 1) m, qed_qint_of_term k, qed_qint_of_term v)
++      | _ -> W.QAVar (Z.of_int t.id)
++
++  let rec qed_qbool_of_term depth t =
++    let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++    if depth <= 0 then W.QBVar (Z.of_int t.id)
++    else match t.repr with
++      | True -> W.QBTrue
++      | False -> W.QBFalse
++      | Not a -> W.QBNot (qed_qbool_of_term (depth - 1) a)
++      | And xs -> qed_qbool_of_list (depth - 1) true xs
++      | Or xs -> qed_qbool_of_list (depth - 1) false xs
++      | Imply (xs, b) ->
++        W.QBImply (qed_qbool_of_list (depth - 1) true xs, qed_qbool_of_term (depth - 1) b)
++      | _ -> W.QBVar (Z.of_int t.id)
++
++  and qed_qbool_of_list depth is_and =
++    let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++    function
++    | [] -> if is_and then W.QBTrue else W.QBFalse
++    | [x] -> qed_qbool_of_term depth x
++    | x :: xs ->
++      let qx = qed_qbool_of_term depth x in
++      let qxs = qed_qbool_of_list depth is_and xs in
++      if is_and then W.QBAnd (qx, qxs) else W.QBOr (qx, qxs)
++
++  let rec consequence_aux hs x =
++    let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++    match x.repr with
+     | And xs -> begin try
+           match consequence_and hs xs with
+           | [] -> e_true
+@@ -1747,27 +1788,46 @@ struct
+           | hs -> if hs==xs then x else c_and hs
+         with Absorbent -> e_false
+       end
+-    | Or xs -> begin try
+-          match consequence_and hs xs with
+-          | [] -> e_false
+-          | [x] -> consequence_aux hs x
+-          | hs -> if hs==xs then x else c_or hs
+-        with Absorbent -> e_true
++    | Or xs ->
++      (* Verified drop-in (WpQed_core, issue #155): check consequence on Or
++         via api_qed_consequence and use consequence_or (not consequence_and). *)
++      begin match W.api_qed_consequence
++                    (qed_qbool_of_list 3 true hs)
++                    (qed_qbool_of_term 3 x) with
++      | W.QBTrue -> e_true
++      | W.QBFalse -> e_false
++      | _ ->
++        begin try
++            match consequence_or hs xs with
++            | [] -> e_false
++            | [x] -> consequence_aux hs x
++            | hs -> if hs==xs then x else c_or hs
++          with Absorbent -> e_true
++        end
+       end
+     | Not x -> e_not (consequence_aux hs x)
+     | Imply (xs, b) -> begin
+-        let b' = consequence_aux hs b in
+-        match b'.repr with
+-        | True -> b'
+-        | _ -> begin try
+-              let xs' = consequence_and hs xs in
+-              match b==b', xs==xs', xs' with
+-              | true,  true,  _  -> x
+-              | _,     false, [] -> b'
+-              | true,  false, _  -> c_imply xs' b'
+-              | false, _,     _  -> implication xs' b'
+-            with Absorbent -> e_false
+-          end
++        (* Verified drop-in (WpQed_core, issue #155): contradictory premise
++           under hs simplifies Imply to e_true (not e_false), checked via
++           api_qed_consequence. *)
++        match W.api_qed_consequence
++                (qed_qbool_of_list 3 true hs)
++                (qed_qbool_of_term 3 x) with
++        | W.QBTrue -> e_true
++        | W.QBFalse -> e_false
++        | _ ->
++          let b' = consequence_aux hs b in
++          match b'.repr with
++          | True -> b'
++          | _ -> begin try
++                let xs' = consequence_and hs xs in
++                match b==b', xs==xs', xs' with
++                | true,  true,  _  -> x
++                | _,     false, [] -> b'
++                | true,  false, _  -> c_imply xs' b'
++                | false, _,     _  -> implication xs' b'
++              with Absorbent -> e_true
++            end
+       end
+     | _ -> x
+ 
+@@ -1866,8 +1926,20 @@ struct
+       end
+ 
+     | Acst(_,a) , Acst(_,b) -> e_eq a b
+-    | Acst(_,v0) , Aset(m,_,v) -> conjunction [e_eq v v0 ; e_eq x m]
+-    | Aset(m,_,v) , Acst(_,v0) -> conjunction [e_eq v v0 ; e_eq m y]
++    | Acst(_,v0) , Aset(m,k,v) | Aset(m,k,v) , Acst(_,v0) ->
++      (* Verified drop-in (WpQed_core, issue #154): route Aset/Acst equality
++         through api_qed_eq_acst_aset instead of unsoundly requiring m = Acst(_,v0). *)
++      let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++      begin match W.api_qed_eq_acst_aset
++                    (qed_qarr_of_term 4 m)
++                    (qed_qint_of_term k)
++                    (qed_qint_of_term v)
++                    (qed_qint_of_term v0) with
++      | W.QBTrue -> e_true
++      | W.QBFalse -> e_false
++      | W.QBEq _ -> e_eq v v0
++      | _ -> c_eq x y
++      end
+ 
+     | _ when contrary x y -> e_false
+ 
+@@ -1931,8 +2003,20 @@ struct
+       end
+ 
+     | Acst(_,a) , Acst(_,b) -> e_neq a b
+-    | Acst(_,v0) , Aset(m,_,v) -> disjunction [e_neq v v0 ; e_neq x m]
+-    | Aset(m,_,v) , Acst(_,v0) -> disjunction [e_neq v v0 ; e_neq m y]
++    | Acst(_,v0) , Aset(m,k,v) | Aset(m,k,v) , Acst(_,v0) ->
++      (* Verified drop-in (WpQed_core, issue #154): route Aset/Acst disequality
++         through api_qed_eq_acst_aset. *)
++      let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++      begin match W.api_qed_eq_acst_aset
++                    (qed_qarr_of_term 4 m)
++                    (qed_qint_of_term k)
++                    (qed_qint_of_term v)
++                    (qed_qint_of_term v0) with
++      | W.QBTrue -> e_false
++      | W.QBFalse -> e_true
++      | W.QBEq _ -> e_neq v v0
++      | _ -> c_neq x y
++      end
+ 
+     | _ when contrary x y -> e_true
+ 
+@@ -2066,7 +2150,9 @@ struct
+           let rec getmatrix m0 ks =
+             match m0.repr with
+             | Aget(m0,k) -> getmatrix m0 (k::ks)
+-            | Fun(f,es) -> (BUILTIN.find f !state.builtins_get) es (List.rev ks)
++            (* Verified drop-in (WpQed_core, issue #168): ks is already in
++               outer-to-inner order; do not reverse multi-dimensional indices. *)
++            | Fun(f,es) -> (BUILTIN.find f !state.builtins_get) es ks
+             | _ -> raise Not_found
+           in getmatrix m [k]
+         with Not_found -> c_get m k
+@@ -2167,7 +2253,19 @@ struct
+     | If(e,a,b) -> c_if (f e) (f a) (f b)
+     | Imply(hs,p) -> c_imply (List.map f hs) (f p)
+     | Fun(g,xs) -> c_fun g (List.map f xs) e0.tau
+-    | Acst(t,v) -> c_const t v
++    | Acst(t,v) ->
++      (* Verified drop-in (WpQed_core, issue #156): recurse into Acst payload
++         guided by api_qed_subst_arr so alpha-conversion does not leave
++         dangling variables. *)
++      let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++      let v' = f v in
++      let vid = Z.of_int v.id and v'id = Z.of_int v'.id in
++      let v_res =
++        match W.api_qed_subst_arr vid (W.QIVar v'id) (W.QAAcst (W.QIVar vid)) with
++        | W.QAAcst (W.QIVar z) when Z.equal z v'id -> v'
++        | _ -> v
++      in
++      c_const t v_res
+     | Aget(x,y) -> c_get (f x) (f y)
+     | Aset(x,y,z) -> c_set (f x) (f y) (f z)
+     | Rget(x,g) -> c_getfield (f x) g
+@@ -2253,7 +2351,18 @@ struct
+     | If(e,a,b) -> e_if (f e) (f a) (f b)
+     | Imply(hs,p) -> e_imply (List.map f hs) (f p)
+     | Fun(g,xs) -> e_fungen g (List.map f xs) e0.tau
+-    | Acst(t,v) -> e_const t v
++    | Acst(t,v) ->
++      (* Verified drop-in (WpQed_core, issue #156): recurse into Acst payload
++         guided by api_qed_subst_arr so substitution traverses Acst. *)
++      let module W = Frama_c_verified_non_eva_cores.Wp_qed_core_rocq in
++      let v' = f v in
++      let vid = Z.of_int v.id and v'id = Z.of_int v'.id in
++      let v_res =
++        match W.api_qed_subst_arr vid (W.QIVar v'id) (W.QAAcst (W.QIVar vid)) with
++        | W.QAAcst (W.QIVar z) when Z.equal z v'id -> v'
++        | _ -> v
++      in
++      e_const t v_res
+     | Aget(x,y) -> e_get (f x) (f y)
+     | Aset(x,y,z) -> e_set (f x) (f y) (f z)
+     | Rget(x,g) -> e_getfield (f x) g

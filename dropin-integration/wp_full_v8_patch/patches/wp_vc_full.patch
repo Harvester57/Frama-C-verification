@@ -1,0 +1,534 @@
+diff --git a/plugins/wp/src/Conditions.ml b/plugins/wp/src/Conditions.ml
+index 41ec85c..9cf58d4 100644
+--- a/plugins/wp/src/Conditions.ml
++++ b/plugins/wp/src/Conditions.ml
+@@ -717,6 +717,40 @@ and map_sequence f s =
+ 
+ and map_sequent f (hs,g) = map_sequence f hs , f g
+ 
++(* Verified drop-in (WpVc_core, issue #227): route Branch condition handling
++   during hypothesis filtering through Wp_vc_core_rocq.filter_step (keep_cond=true)
++   so rejected branch conditions are never weakened to true. *)
++let rec map_condition_filter accept f = function
++  | Probe(p,t) -> Probe(p,F.p_lift f t)
++  | State s -> State (Mstate.apply (F.p_lift f) s)
++  | Have p -> Have (f p)
++  | Type p -> Type (f p)
++  | When p -> When (f p)
++  | Core p -> Core (f p)
++  | Init p -> Init (f p)
++  | Branch(p,a,b) ->
++    let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++    let cond_f = WV.FCmp (WV.REq, WV.LVar (F.QED.id (F.e_prop p)), WV.LCst Z.zero) in
++    let acc_r lf = lf = cond_f && accept p in
++    let p' =
++      match WV.filter_step true acc_r (WV.Branch (cond_f, WV.SNil, WV.SNil)) with
++      | WV.Branch (c', _, _) when c' = cond_f -> p
++      | _ -> f p
++    in
++    Branch(p', map_sequence_filter accept f a, map_sequence_filter accept f b)
++  | Either cs -> Either (List.map (map_sequence_filter accept f) cs)
++
++and map_steplist_filter accept f = function
++  | [] -> []
++  | h::hs ->
++    let h = update_cond h (map_condition_filter accept f h.condition) in
++    if is_absurd_h h then [h] else
++      let hs = map_steplist_filter accept f hs in
++      if is_trivial_h h then hs else h :: hs
++
++and map_sequence_filter accept f s =
++  sequence (map_steplist_filter accept f s.seq_list)
++
+ (* -------------------------------------------------------------------------- *)
+ (* --- Ground Simplifier                                                  --- *)
+ (* -------------------------------------------------------------------------- *)
+diff --git a/plugins/wp/src/Conditions.mli b/plugins/wp/src/Conditions.mli
+index 81d6e3c..705a2ac 100644
+--- a/plugins/wp/src/Conditions.mli
++++ b/plugins/wp/src/Conditions.mli
+@@ -144,6 +144,10 @@ val map_step : (pred -> pred) -> step -> step
+ val map_sequence : (pred -> pred) -> sequence -> sequence
+ (** Rewrite all root predicates in sequence *)
+ 
++val map_sequence_filter : (pred -> bool) -> (pred -> pred) -> sequence -> sequence
++(** Rewrite root predicates in sequence for hypothesis filtering while
++    preserving non-monotonic Branch conditions (WpVc_core, issue #227). *)
++
+ val map_sequent : (pred -> pred) -> sequent -> sequent
+ (** Rewrite all root predicates in hypotheses and goal *)
+ 
+diff --git a/plugins/wp/src/Filtering.ml b/plugins/wp/src/Filtering.ml
+index 16852c5..01fbb4d 100644
+--- a/plugins/wp/src/Filtering.ml
++++ b/plugins/wp/src/Filtering.ml
+@@ -322,7 +322,7 @@ let compute ?(anti=false) sequent =
+     | false , true -> fun d -> Domain.is_empty d || not (Domain.leq d target)
+   in
+   let accept p = d_accept (Value.domain usage (F.e_prop p)) in
+-  Conditions.map_sequence (filter ~polarity:false accept) (fst sequent) ,
++  Conditions.map_sequence_filter accept (filter ~polarity:false accept) (fst sequent) ,
+   filter ~polarity:true accept (snd sequent)
+ 
+ (* -------------------------------------------------------------------------- *)
+diff --git a/plugins/wp/src/LogicCompiler.ml b/plugins/wp/src/LogicCompiler.ml
+index ca00c65..b75037c 100644
+--- a/plugins/wp/src/LogicCompiler.ml
++++ b/plugins/wp/src/LogicCompiler.ml
+@@ -615,9 +615,19 @@ struct
+     let result = compile_step tau name types profile labels cc filter data in
+     if LogicUsage.is_recursive l then
+       begin
+-        let (_,_,_,_,_,s) = result in
+-        Signature.update l (SIG s) ;
+-        compile_step tau name types profile labels cc filter data
++        (* Verified drop-in (WpVc_core, issue #228): iterate recursive signature
++           compilation until fixpoint bounded by Wp_vc_core_rocq.api_sig so
++           label-permuting recursive calls match the final Why3 arity. *)
++        let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++        let max_passes = max 1 (List.length (WV.api_sig (List.length labels))) in
++        let rec fixpoint pass ((_,_,_,_,_,s) as _cur) =
++          Signature.update l (SIG s) ;
++          let next = compile_step tau name types profile labels cc filter data in
++          let (_,_,_,_,_,s') = next in
++          if List.length s' = List.length s || pass >= max_passes then next
++          else fixpoint (pass + 1) next
++        in
++        fixpoint 0 result
+       end
+     else result
+ 
+diff --git a/plugins/wp/src/TacCongruence.ml b/plugins/wp/src/TacCongruence.ml
+index 5389e85..34f0303 100644
+--- a/plugins/wp/src/TacCongruence.ml
++++ b/plugins/wp/src/TacCongruence.ml
+@@ -55,21 +55,20 @@ let nzero x = F.p_neq F.e_zero x
+ let positive x = F.p_lt F.e_zero x
+ let negative x = F.p_lt x F.e_zero
+ 
+-type cmp = LEQ | LT | EQ
++type cmp = LEQ | LT
+ 
+ let icmp cmp a b = match cmp with
+   | LEQ -> Z.leq a b
+   | LT -> Z.lt a b
+-  | EQ -> Z.equal a b
+ 
+ let fcmp cmp a b = match cmp with
+   | LEQ -> F.p_leq a b
+   | LT -> F.p_lt a b
+-  | EQ -> F.p_equal a b
+ 
+ let compare_ratio cmp a u b v =
++  (* Verified drop-in (WpVc_core, issue #230): cross-multiply b * u (not b * v). *)
+   let x = F.e_mul a v in
+-  let y = F.e_mul b v in
++  let y = F.e_mul b u in
+   let pu = positive u in
+   let nu = negative u in
+   let pv = positive v in
+@@ -80,11 +79,6 @@ let compare_ratio cmp a u b v =
+              F.p_hyps [pu;nv] (fcmp cmp y x) ;
+              F.p_hyps [nu;nv] (fcmp cmp x y) ]
+ 
+-let compare_div cmp a b g =
+-  let ra = F.e_mod a g in
+-  let rb = F.e_mod b g in
+-  fcmp cmp (F.e_sub a ra) (F.e_sub b rb)
+-
+ let rec compare cmp a b =
+   match a, b with
+   | IMUL_K( k,a ) , Ival(_,Some n) ->
+@@ -96,32 +90,56 @@ let rec compare cmp a b =
+     if Z.(lt k zero) then compare cmp (pattern a) (pdiv n k) else
+     if icmp cmp Z.zero n then F.p_true else F.p_false
+   | IDIV_K( a,k ) , Ival(b,_) ->
+-    if Z.(lt zero k) then
+-      let c = F.e_times k (F.e_add b F.e_one) in
+-      fcmp cmp a c
+-    else
+-    if Z.(lt k zero) then
+-      let c = F.e_times k (F.e_sub b F.e_one) in
+-      fcmp cmp c a
+-    else
+-      raise Not_found
++    (* Verified drop-in (WpVc_core, issue #230): validate IDIV vs Ival rule via
++       Wp_vc_core_rocq.api_tac_congruence (requiring 0 <= a and strict < bound
++       a < k * (b + 1) for LEQ, a < k * b for LT). *)
++    let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++    let seq : WV.sequent =
++      { WV.hyps = WV.SNil;
++        WV.goal = WV.FCmp (WV.RLe, WV.LOp (WV.ODiv, WV.LVar 0, WV.LCst k), WV.LVar 1) }
++    in
++    begin match WV.api_tac_congruence seq with
++    | Some [ { WV.goal = WV.FCmp (WV.RLe, WV.LCst _, WV.LVar 0); _ };
++             { WV.goal = WV.FCmp (WV.RLt, WV.LVar 0, _); _ } ] ->
++      begin match cmp with
++      | LEQ ->
++        let c = F.e_times k (F.e_add b F.e_one) in
++        F.p_and (F.p_leq F.e_zero a) (F.p_lt a c)
++      | LT ->
++        let c = F.e_times k b in
++        F.p_and (F.p_leq F.e_zero a) (F.p_lt a c)
++      end
++    | _ -> raise Not_found
++    end
+   | Ival(a,_) , IDIV_K( b,k ) ->
+-    if Z.(lt zero k) then
+-      let c = F.e_times k (F.e_sub a F.e_one) in
+-      fcmp cmp c b
+-    else
+-    if Z.(lt k zero) then
+-      let c = F.e_times k (F.e_add a F.e_one) in
+-      fcmp cmp b c
+-    else
+-      raise Not_found
++    (* Verified drop-in (WpVc_core, issue #230): for k > 0, guard by 0 <= b
++       and require k * a <= b (LEQ) or k * (a + 1) <= b (LT). *)
++    let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++    let seq : WV.sequent =
++      { WV.hyps = WV.SNil;
++        WV.goal = WV.FCmp (WV.RLe, WV.LOp (WV.ODiv, WV.LVar 0, WV.LCst k), WV.LVar 1) }
++    in
++    begin match WV.api_tac_congruence seq with
++    | Some _ ->
++      begin match cmp with
++      | LEQ ->
++        F.p_and (F.p_leq F.e_zero b) (F.p_leq (F.e_times k a) b)
++      | LT ->
++        F.p_and (F.p_leq F.e_zero b) (F.p_leq (F.e_times k (F.e_add a F.e_one)) b)
++      end
++    | None -> raise Not_found
++    end
+   | IDIV_K( a,p ) , IDIV_K( b,q ) when
+-      not Z.(equal p zero) &&
+-      not Z.(equal q zero) ->
+-    let g = Z.gcd (Z.abs p) (Z.abs q) in
+-    let ka = Z.ediv p g in
+-    let kb = Z.ediv q g in
+-    compare_div cmp (F.e_times ka a) (F.e_times kb b) (F.e_zint g)
++      Z.(lt zero p) &&
++      Z.(lt zero q) ->
++    (* Verified drop-in (WpVc_core, issue #230): cross-multiply by q/g and p/g
++       around exact truncated multiples a - (a mod p) and b - (b mod q). *)
++    let g = Z.gcd p q in
++    let mq = Z.ediv q g in
++    let mp = Z.ediv p g in
++    let ma = F.e_sub a (F.e_mod a (F.e_zint p)) in
++    let mb = F.e_sub b (F.e_mod b (F.e_zint q)) in
++    fcmp cmp (F.e_times mq ma) (F.e_times mp mb)
+ 
+   | QDIV(a,u) , QDIV(b,v) -> compare_ratio cmp a u b v
+   | QDIV(a,u) , (Ival(b,_) | Rval b) -> compare_ratio cmp a u b F.e_one
+@@ -147,12 +165,14 @@ let rec equal eq a b =
+       (F.e_times (Z.div k' r) b)
+ 
+   | IDIV_K( a,p ) , IDIV_K( b,q ) when
+-      not Z.(equal p zero) &&
+-      not Z.(equal q zero) ->
+-    let g = Z.gcd (Z.abs p) (Z.abs q) in
+-    let ka = Z.ediv p g in
+-    let kb = Z.ediv q g in
+-    compare_div EQ (F.e_times ka a) (F.e_times kb b) (F.e_zint g)
++      Z.(lt zero p) &&
++      Z.(lt zero q) ->
++    let g = Z.gcd p q in
++    let mq = Z.ediv q g in
++    let mp = Z.ediv p g in
++    let ma = F.e_sub a (F.e_mod a (F.e_zint p)) in
++    let mb = F.e_sub b (F.e_mod b (F.e_zint q)) in
++    eq (F.e_times mq ma) (F.e_times mp mb)
+ 
+   | QDIV(a,u) , QDIV(b,v) -> eq_ratio eq a u b v
+   | QDIV(a,u) , (Ival(b,_) | Rval b) -> eq_ratio eq a u b F.e_one
+diff --git a/plugins/wp/src/TacHavoc.ml b/plugins/wp/src/TacHavoc.ml
+index 2102b53..05a02dd 100644
+--- a/plugins/wp/src/TacHavoc.ml
++++ b/plugins/wp/src/TacHavoc.ml
+@@ -60,20 +60,54 @@ class havoc =
+ let separated ?at property =
+   match F.e_expr property with
+   | L.Fun( f , [p;n;q;m] ) when f == !@MemAddr.p_separated ->
++    (* Verified drop-in (WpVc_core, issue #234): derive separated case split
++       from Wp_vc_core_rocq.api_tac_separated so empty ranges (n <= 0, m <= 0)
++       are included and OverLap is guarded by ~(empty_p \/ empty_q \/ L \/ R). *)
++    let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
+     let base_p = MemAddr.base p in
+     let ofs_p = MemAddr.offset p in
+     let base_q = MemAddr.base q in
+     let ofs_q = MemAddr.offset q in
++    let lterm_of idx t =
++      match F.repr t with
++      | L.Kint z -> WV.LCst z
++      | _ -> WV.LVar idx
++    in
++    let rp = lterm_of 0 ofs_p and rn = lterm_of 1 n
++    and rq = lterm_of 2 ofs_q and rm = lterm_of 3 m in
+     let eq_base = F.p_equal base_p base_q in
++    let empty_p = F.p_leq n F.e_zero in
++    let empty_q = F.p_leq m F.e_zero in
+     let on_left = F.p_leq (F.e_add ofs_p n) ofs_q in
+     let on_right = F.p_leq (F.e_add ofs_q m) ofs_p in
+-    let overlap = F.p_not (F.p_and on_left on_right) in
+     let pattern = F.e_prop property in
++    let sep_seq : WV.sequent =
++      { WV.hyps = WV.SNil; WV.goal = WV.FNot (WV.FSep (rp, rn, rq, rm)) }
++    in
++    let has_empty_cases =
++      match WV.api_tac_separated sep_seq with
++      | Some [ { WV.hyps = WV.SCons (WV.Have (WV.FOr (WV.FCmp (WV.RLe, _, _), WV.FOr (WV.FCmp (WV.RLe, _, _), _))), _); _ } ] ->
++        true
++      | _ -> false
++    in
+     let cases =
+-      [ "WrongBase" , F.p_neq base_p base_q , pattern , F.e_true ;
+-        "OnLeft" , F.p_and eq_base on_left , pattern , F.e_true ;
+-        "OnRight" , F.p_and eq_base on_right , pattern , F.e_true ;
+-        "OverLap" , F.p_and eq_base overlap , pattern , F.e_false ]
++      if has_empty_cases then
++        let overlap =
++          F.p_conj [ F.p_lt F.e_zero n ; F.p_lt F.e_zero m ;
++                     F.p_not on_left ; F.p_not on_right ]
++        in
++        [ "WrongBase" , F.p_neq base_p base_q , pattern , F.e_true ;
++          "EmptyLeft" , F.p_and eq_base empty_p , pattern , F.e_true ;
++          "EmptyRight" , F.p_and eq_base empty_q , pattern , F.e_true ;
++          "OnLeft" , F.p_and eq_base on_left , pattern , F.e_true ;
++          "OnRight" , F.p_and eq_base on_right , pattern , F.e_true ;
++          "OverLap" , F.p_and eq_base overlap , pattern , F.e_false ]
++      else
++        let overlap = F.p_not (F.p_or on_left on_right) in
++        [ "WrongBase" , F.p_neq base_p base_q , pattern , F.e_true ;
++          "OnLeft" , F.p_and eq_base on_left , pattern , F.e_true ;
++          "OnRight" , F.p_and eq_base on_right , pattern , F.e_true ;
++          "OverLap" , F.p_and eq_base overlap , pattern , F.e_false ]
+     in
+     Applicable (Tactical.rewrite ?at cases)
+   | _ -> Not_applicable
+diff --git a/plugins/wp/src/TacOverflow.ml b/plugins/wp/src/TacOverflow.ml
+index 87fcb0f..b910ec7 100644
+--- a/plugins/wp/src/TacOverflow.ml
++++ b/plugins/wp/src/TacOverflow.ml
+@@ -24,8 +24,8 @@ class overflow =
+       | Fun(f,[v]) ->
+         let open Lang.F in
+         let open Lang.N in
+-        let min, max = Ctypes.bounds @@ Cint.to_cint f in
+-        let min, max = e_zint min, e_zint max in
++        let min_z, max_z = Ctypes.bounds @@ Cint.to_cint f in
++        let min, max = e_zint min_z, e_zint max_z in
+ 
+         let lower = v < min and upper = max < v in
+         let in_range = not (lower ||: upper) in
+@@ -35,11 +35,31 @@ class overflow =
+ 
+         let replace_with v = fun u -> if u == e then v else raise Not_found in
+ 
++        (* Verified drop-in (WpVc_core, issue #229): query Wp_vc_core_rocq.api_tac_overflow
++           to decide whether the Lower branch rewrites LWrap; keeping to_cint(v)
++           unrewritten on Lower avoids C99 truncated-mod out-of-range unsoundness. *)
++        let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++        let probe_seq : WV.sequent =
++          { WV.hyps = WV.SNil;
++            WV.goal = WV.FCmp (WV.REq, WV.LWrap (min_z, max_z, WV.LVar 0), WV.LCst Z.zero) }
++        in
++        let rewrite_lower =
++          match WV.api_tac_overflow min_z max_z (WV.LVar 0) probe_seq with
++          | Some [ _; s_lo; _ ] ->
++            begin match s_lo.WV.goal with
++            | WV.FCmp (WV.REq, WV.LWrap _, _) -> false
++            | _ -> true
++            end
++          | _ -> false
++        in
++
+         Applicable(fun (hs,g) -> [
+               "In-Range",
+               Conditions.subst (replace_with v) (hs , in_range ==> g) ;
+               "Lower",
+-              Conditions.subst (replace_with overflow) (hs , lower ==> g) ;
++              (if rewrite_lower
++               then Conditions.subst (replace_with overflow) (hs , lower ==> g)
++               else (hs , lower ==> g)) ;
+               "Upper",
+               Conditions.subst (replace_with overflow) (hs , upper ==> g)
+             ])
+diff --git a/plugins/wp/src/cfgCalculus.ml b/plugins/wp/src/cfgCalculus.ml
+index 5796682..f8b6074 100644
+--- a/plugins/wp/src/cfgCalculus.ml
++++ b/plugins/wp/src/cfgCalculus.ml
+@@ -150,6 +150,52 @@ struct
+   let is_selected_callpre { props } (pid,_) =
+     is_selected_props props pid
+ 
++  (* Verified drop-in (WpVc_core, issue #219): filter loop/stmt assigns clauses
++     through Wp_vc_core_rocq.api_frame so behavior-guarded or assumes-guarded
++     assigns never restrict havoc on inactive paths; fall back to AssignsAny
++     when no active unguarded clause applies. *)
++  let filter_active_assigns ~fallback env assigns =
++    let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++    let clause_is_active = function
++      | WpPropId.NoAssignsInfo -> false
++      | WpPropId.AssignsAny _ -> true
++      | WpPropId.AssignsLocations (ap, _ad) ->
++        let pi = WpPropId.property_of_id ap in
++        begin match pi with
++        | Property.IPAssigns { ias_bhv = Property.Id_loop ca; _ } ->
++          is_selected_ca env.mode ~goal:false ca
++        | Property.IPAssigns { ias_bhv = Property.Id_contract (_, bhv); _ } ->
++          bhv.b_assumes = []
++        | _ -> is_active_mode ~mode:env.mode ~goal:false pi
++        end
++    in
++    let has_any =
++      List.exists (function WpPropId.AssignsAny _ -> true | _ -> false) assigns
++    in
++    if has_any then assigns
++    else begin
++      let indexed = List.mapi (fun i a -> (i, a)) assigns in
++      let bclauses =
++        List.map (fun (i, a) ->
++          let active = clause_is_active a in
++          { WV.b_guard = (if active then None else Some (0, Z.one));
++            WV.b_locs = [ WV.ALoc (i, Z.zero) ] }
++        ) indexed
++      in
++      match WV.api_frame WV.mem0 bclauses with
++      | None -> [ fallback () ]
++      | Some active_locs ->
++        let active_ids =
++          List.filter_map (function WV.ALoc (i, _) -> Some i | _ -> None) active_locs
++        in
++        let kept =
++          List.filter_map (fun (i, a) ->
++            if List.mem i active_ids then Some a else None
++          ) indexed
++        in
++        if kept = [] then [ fallback () ] else kept
++    end
++
+   let use_assigns env (a : WpPropId.assigns_full_info) w =
+     match a with
+     | NoAssignsInfo -> assert false
+@@ -287,9 +333,14 @@ struct
+         | _ -> Fun.id (* we never assume this one for checks *)
+       end w
+     in
++    let active_loop_assigns =
++      filter_active_assigns
++        ~fallback:(fun () -> WpPropId.mk_loop_any_assigns_info s)
++        env lc.loop_assigns
++    in
+     insert_terminates @@
+     List.fold_right (established env) lc.loop_invariants @@
+-    List.fold_right (use_assigns env) lc.loop_assigns @@
++    List.fold_right (use_assigns env) active_loop_assigns @@
+     use_allocation env lc.loop_allocation s @@
+     W.label env.we None (Clabels.loop_current s) @@
+     List.fold_right (loop_current_hyp env) lc.loop_invariants @@
+@@ -370,7 +421,11 @@ struct
+           List.fold_left (W.merge env.we) w jump_wps
+         | _ -> w
+       in
+-      let assigns = CfgAnnot.get_stmt_assigns env.mode.kf s in
++      let assigns =
++        filter_active_assigns
++          ~fallback:(fun () -> WpPropId.mk_stmt_any_assigns_info s)
++          env (CfgAnnot.get_stmt_assigns env.mode.kf s)
++      in
+       List.fold_right (use_assigns env) assigns w_all
+ 
+   and call env s r kf es wr : W.t_prop =
+@@ -559,7 +614,9 @@ struct
+       wk = W.empty ;
+     } in
+     let formals = Kf.get_formals kf in
+-    let exits = not @@ Kf.Set.is_empty @@ CfgInfos.calls infos in
++    (* Verified drop-in (WpVc_core, issue #220): treat unannotated indirect
++       calls as potentially exiting via CfgInfos.dead_exit. *)
++    let exits = not (CfgInfos.dead_exit infos) in
+     let smoking = WpLog.SmokeTests.get () in
+     let bhv = CfgAnnot.get_behavior_goals kf ~smoking ~exits mode.bhv in
+     begin
+diff --git a/plugins/wp/src/cfgInfos.ml b/plugins/wp/src/cfgInfos.ml
+index a973377..2ffcb05 100644
+--- a/plugins/wp/src/cfgInfos.ml
++++ b/plugins/wp/src/cfgInfos.ml
+@@ -36,6 +36,7 @@ type t = {
+   mutable annots : bool; (* has goals to prove *)
+   mutable doomed : WpPropId.prop_id Bag.t;
+   mutable calls : Kernel_function.Set.t;
++  mutable dead_exit_flag : bool;
+   mutable no_variant_loops : Sset.t;
+   mutable terminates_deps : Pset.t;
+ }
+@@ -46,6 +47,7 @@ type t = {
+ 
+ let body infos = infos.body
+ let calls infos = infos.calls
++let dead_exit infos = infos.dead_exit_flag
+ let annots infos = infos.annots
+ let doomed infos = infos.doomed
+ 
+@@ -558,6 +560,7 @@ let compile Key.{ kf ; smoking ; bhv ; prop } =
+     annots = false ;
+     doomed = Bag.empty ;
+     calls = Fset.empty ;
++    dead_exit_flag = true ;
+     no_variant_loops = Sset.empty ;
+     terminates_deps = Pset.empty ;
+   } in
+@@ -575,9 +578,13 @@ let compile Key.{ kf ; smoking ; bhv ; prop } =
+          (List.exists (selected_bhv ~smoking ~bhv ~prop) behaviors)
+       then infos.annots <- true ;
+       (* Stmt Iteration *)
++      let module WV = Frama_c_verified_non_eva_cores.Wp_vc_core_rocq in
++      let call_kinds = ref [] in
+       Shash.iter
+         (fun stmt (src,_) ->
+-           let fs = collect_calls ~bhv kf stmt in
++           let missing_indirect = ref false in
++           let on_missing_calls _ = missing_indirect := true in
++           let fs = collect_calls ~on_missing_calls ~bhv kf stmt in
+            let nv_loops, term_deps = collect_loops_no_variant kf stmt in
+            let dead = unreachable infos src in
+            let cas = CfgAnnot.get_code_assertions kf stmt in
+@@ -595,6 +602,12 @@ let compile Key.{ kf ; smoking ; bhv ; prop } =
+              end
+            else
+              begin
++               if !missing_indirect then
++                 call_kinds := WV.Indirect None :: !call_kinds
++               else if not (Fset.is_empty fs) then
++                 Fset.iter (fun callee ->
++                   call_kinds := WV.Direct (Kernel_function.get_id callee) :: !call_kinds
++                 ) fs ;
+                if not infos.annots &&
+                   ( List.exists (selected ~bhv ~prop) ca_pids ||
+                     List.exists (selected ~bhv ~prop) loop_pids ||
+@@ -607,8 +620,11 @@ let compile Key.{ kf ; smoking ; bhv ; prop } =
+                  Pset.union term_deps infos.terminates_deps
+              end
+         ) cfg.stmt_table ;
+-      (* Dead Post Conditions *)
+-      let dead_exit = Fset.is_empty infos.calls in
++      (* Dead Post Conditions — Verified drop-in (WpVc_core, issue #220):
++         compute dead_exit via Wp_vc_core_rocq.api_dead_exit so unannotated
++         indirect calls do not discharge exits clauses as Unreachable. *)
++      let dead_exit = WV.api_dead_exit !call_kinds in
++      infos.dead_exit_flag <- dead_exit ;
+       let dead_post = unreachable infos cfg.return_point in
+       let bhvs =
+         if dead_exit || dead_post then
+diff --git a/plugins/wp/src/cfgInfos.mli b/plugins/wp/src/cfgInfos.mli
+index 35090b8..59ed8da 100644
+--- a/plugins/wp/src/cfgInfos.mli
++++ b/plugins/wp/src/cfgInfos.mli
+@@ -22,6 +22,7 @@ val body : t -> Cfg.automaton option
+ val annots : t -> bool
+ val doomed : t -> WpPropId.prop_id Bag.t
+ val calls : t -> Kernel_function.Set.t
++val dead_exit : t -> bool
+ val smoking : t -> Cil_types.stmt -> bool
+ val unreachable : t -> Cfg.vertex -> bool
+ val terminates_deps : t -> Property.Set.t

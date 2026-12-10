@@ -1,0 +1,25 @@
+{
+  "description": "Classification of all upstream WP, Region, and Alias ptests diffs under the 10-layer verified stack (46-core + wp_full_v8_patch) vs. vanilla Frama-C 35.0~~dev.",
+  "soundness_fixes": {
+    "plugins/alias/tests/basic/loop.0": "Issue #296 (WpRegionWhy3_core): full-depth is_included loop fixpoint converges soundly without spurious extra iteration.",
+    "plugins/alias/tests/real_world/example1.0": "Issue #296 (WpRegionWhy3_core): full-depth is_included loop fixpoint runs an additional iteration to reach the sound depth-2+ fixpoint.",
+    "plugins/alias/tests/real_world/example2.0": "Issue #296 (WpRegionWhy3_core): full-depth is_included loop fixpoint runs an additional iteration to reach the sound depth-2+ fixpoint.",
+    "plugins/region/tests/code/assigns.0": "Issues #284 and #288 (WpRegionWhy3_core): unseparated formal pointers may alias and assigns \\from \\nothing links address-taken globals.",
+    "plugins/region/tests/code/garbled.0": "Issue #284 (WpRegionWhy3_core): unseparated formal pointers p and q may alias.",
+    "plugins/region/tests/guards/separated.0": "Issue #284 (WpRegionWhy3_core): caller formals without \\separated precondition may alias, so Guards soundly emits the missing call-site \\separated checks.",
+    "plugins/wp/tests/wp_acsl/opaque_struct.0": "Issue #170 (WpQed_core): opaque struct footprint includes distinct sint128/uint128 chunks instead of colliding with f32/f64.",
+    "plugins/wp/tests/wp_hoare/dispatch_var2.0": "Issue #174 (WpQed_core): MemVar CREF pointees are no longer hardcoded always initialized (Init_q_0 -> Init_q_1).",
+    "plugins/wp/tests/wp_plugin/compound_assigns.1": "Issues #283, #287, and #420 (WpRegionWhy3_core): MemRegion.frame omits unsound region(local) <= 0 on local pointers and places compound local tmp cleanly in MemRegion.",
+    "plugins/wp/tests/wp_plugin/compound_assigns.4": "Issues #283, #287, and #420 (WpRegionWhy3_core): MemRegion.frame omits unsound region(local) <= 0 on local pointers and places compound local tmp cleanly in MemRegion.",
+    "plugins/wp/tests/wp_tip/split.0": "Issue #299 (WpBackend_core, v4_patch) and #227 (WpVc_core): sound quantifier/disjunction split and filtering preserves universal scope and complete goal cases.",
+    "plugins/wp/tests/wp_typed/bug_9.0": "Issue #177 (WpQed_core): MemTyped Layout.fits rejects incompatible pointee chunks (unsigned int*[1]* -> int** and unsigned char*[1]* -> char**).",
+    "plugins/wp/tests/wp_typed/bug_9.1": "Issue #177 (WpQed_core): MemTyped Layout.fits rejects incompatible pointee chunks (unsigned int*[1]* -> int** and unsigned char*[1]* -> char**).",
+    "plugins/wp/tests/wp_typed/cast_fits.0": "Issues #177 and #421 (WpQed_core): cfgWP.assign/init havocs split-heap memory on rejected incompatible pointer casts instead of retaining stale sconst(Mchar_0).",
+    "plugins/wp/tests/wp_typed/cast_fits.1": "Issues #177 and #421 (WpQed_core): cfgWP.assign/init havocs split-heap memory on rejected incompatible pointer casts instead of retaining stale sconst(Mchar_0).",
+    "plugins/wp/tests/wp_typed/loader.0": "Issues #168 and #169 (WpQed_core): MemLoader requires in-bounds guards before reducing Array_sint32(...)[k] and Array_sint32_d2(...)[i][j]."
+  },
+  "precision_diffs": {
+    "plugins/wp/tests/wp_acsl/terminates_call_options.0": "Preceding v6_patch share/libc/stdlib.h line-number shift (928 -> 993) in missing-spec diagnostic for div.",
+    "plugins/wp/tests/wp_acsl/terminates_call_options.1": "Preceding v6_patch share/libc/stdlib.h line-number shift (928 -> 993) in missing-spec diagnostic for div."
+  }
+}
