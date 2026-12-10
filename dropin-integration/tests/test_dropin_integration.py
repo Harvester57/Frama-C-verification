@@ -120,7 +120,7 @@ def adapter_sources() -> list[Path]:
     srcs = (
         list((DI / "eva_plugins").glob("verified_*/*.ml"))
         + list((DI / "eva_plugins" / "common").glob("*.ml"))
-        + [DI / "eva_plugins" / "test_dropin_bridge.ml"]
+        + [DI / "eva_plugins" / "test_dropin_bridge.ml", DI / "eva_plugins" / "test_multiproject.ml"]
     )
     return [p for p in srcs if p.is_file()]
 
@@ -511,11 +511,87 @@ def test_dropin_bridge_and_boundary_suite_wired() -> None:
         "fval_to_bits",
         "zone_to_core",
         "cval_to_core_checked",
+        "intern_rec",
     ):
-        assert f"let {sym}" in bsrc, f"dropin_bridge.ml missing {sym}"
+        assert f"let {sym}" in bsrc or f"let rec {sym}" in bsrc, f"dropin_bridge.ml missing {sym}"
+    for mod in (
+        "Make_serializable_data",
+        "Make_project_interner",
+        "Make_project_int_tbl",
+        "Make_project_ephemeron_cache",
+    ):
+        assert f"module {mod}" in bsrc, f"dropin_bridge.ml missing {mod}"
     bsh = build_sh.read_text(encoding="utf-8")
     assert "dropin_bridge.ml" in bsh
     assert "dropin_bridge.cmx" in bsh
+
+
+@pytest.mark.unit
+def test_project_safe_interning_and_rehash() -> None:
+    """All project-dependent interning tables use Frama-C State_builder (no plain
+    top-level Hashtbl.create or ref 0 interning counters), and every domain State
+    implements explicit copy and non-identity rehash for Project.copy/save/load."""
+    glue_src = strip_ocaml_comments((DI / "eva_plugins" / "common" / "dropin_glue.ml").read_text(encoding="utf-8"))
+    bridge_src = strip_ocaml_comments((DI / "eva_plugins" / "common" / "dropin_bridge.ml").read_text(encoding="utf-8"))
+    for label, src in (("dropin_glue.ml", glue_src), ("dropin_bridge.ml", bridge_src)):
+        assert "Hashtbl.create" not in src, f"{label} still has plain Hashtbl.create"
+        assert "ref 0" not in src, f"{label} still has plain ref 0 counter"
+        assert "State_builder." in src, f"{label} missing State_builder"
+        assert "Ast.add_monotonic_state" in src, f"{label} missing Ast.add_monotonic_state"
+
+    top_level_hashtbl = re.compile(r"^let\s+\w+.*Hashtbl\.create", re.M)
+    top_level_zero_ref = re.compile(r"^let\s+\w+\s*=\s*ref\s+(0|2)\b", re.M)
+    for name in ADAPTERS:
+        src = strip_ocaml_comments((DI / "eva_plugins" / name / f"{name}.ml").read_text(encoding="utf-8"))
+        assert not top_level_hashtbl.search(src), f"{name}.ml has top-level Hashtbl.create"
+        assert not top_level_zero_ref.search(src), f"{name}.ml has top-level ref counter"
+        assert "copy =" in src or "copy x = x" in src, f"{name}.ml missing Datatype.copy"
+        assert "rehash =" in src or "rehash s =" in src, f"{name}.ml missing Datatype.rehash"
+        assert "rehash = Datatype.identity" not in src, f"{name}.ml uses identity rehash on hash-consed state"
+
+    mp_ml = DI / "eva_plugins" / "test_multiproject.ml"
+    mp_sh = DI / "eva_plugins" / "run_multiproject_test.sh"
+    assert mp_ml.is_file() and mp_sh.is_file()
+    mp_text = mp_ml.read_text(encoding="utf-8")
+    for dom in (
+        "verified-sign",
+        "verified-equality",
+        "verified-taint",
+        "verified-symbolic-locs",
+        "verified-octagon",
+        "verified-gauges",
+        "verified-bitwise",
+        "verified-multidim",
+    ):
+        assert dom in mp_text, f"test_multiproject.ml missing {dom}"
+
+
+@pytest.mark.integration
+@pytest.mark.slow
+@pytest.mark.skipif(not DOCKER, reason="set FRAMAC_DOCKER_TESTS=1")
+def test_docker_multiproject_and_saveload(tmp_path: Path) -> None:
+    name = f"dropin-mp-{uuid.uuid4().hex[:8]}"
+    script = (
+        "set -euo pipefail; mkdir -p /tmp/work; cp -r /tmp/in/. /tmp/work/; cd /tmp/work; "
+        "find dropin-integration/eva_plugins -name '*.sh' -exec sed -i 's/\\r$//' {} +; "
+        "opam exec -- bash dropin-integration/eva_plugins/build.sh /tmp/work /tmp/out; "
+        "opam exec -- bash dropin-integration/eva_plugins/run_multiproject_test.sh /tmp/work /tmp/out"
+    )
+    docker("create", "--name", name, "--network=none", "framac-dropin-src:local", "bash", "-lc", script)
+    try:
+        stage = tmp_path / "in"
+        shutil.copytree(
+            DI / "eva_plugins",
+            stage / "dropin-integration" / "eva_plugins",
+            ignore=shutil.ignore_patterns("__pycache__"),
+        )
+        for k in [*DOMAIN_CORES, "fval"]:
+            shutil.copytree(REPO / f"{k}-verified" / "rocq", stage / f"{k}-verified" / "rocq")
+        docker("cp", str(stage), f"{name}:/tmp/in")
+        res = docker("start", "-a", name, timeout=1800)
+        assert "ALL MULTI-PROJECT & SAVE/LOAD REGRESSION CHECKS PASSED" in res.stdout
+    finally:
+        docker("rm", "-f", name, check=False)
 
 
 @pytest.mark.unit

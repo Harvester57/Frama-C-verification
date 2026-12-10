@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 68.133,
+  "build_time_seconds": 111.053,
   "equality_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -27,12 +27,12 @@
   "zarith_shim_sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/equality_core_rocq.ml": "ee99036a28f20ccaf3eab8629922a9035b21b1617377b19ee2dfdba000ce7e19",
-    "extracted/equality_core_rocq.mli": "14d23c2b79a207836465405ad9a73ead84fd90eeb6615a517f8318c3a7c098a6"
+    "extracted/equality_core_rocq.ml": "e5f6fd3d1300175e548b1277fb0005926228be3181b777b3e68217b2f5bf5d61",
+    "extracted/equality_core_rocq.mli": "2251dd3d2be4350d8307f6515bcfba221c26037387020356160b1e9529d933f4"
   },
-  "exported_operations_count": 126,
-  "assumptions_checked": 294,
-  "closed_under_global_context_count": 262,
+  "exported_operations_count": 131,
+  "assumptions_checked": 306,
+  "closed_under_global_context_count": 274,
   "stdlib_reals_only_count": 20,
   "stdlib_reals_and_compcert_count": 12,
   "allowed_stdlib_reals_axioms": [
@@ -62,7 +62,7 @@
       "reals_compcert": 0
     },
     "EqPartition.v": {
-      "closed": 83,
+      "closed": 91,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -72,7 +72,7 @@
       "reals_compcert": 0
     },
     "EqApi.v": {
-      "closed": 57,
+      "closed": 61,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -184,6 +184,14 @@
     "EqPartition.eqs_kill_zone_wf",
     "EqPartition.eqs_kill_zone_hc_sound",
     "EqPartition.eqs_kill_zone_sound",
+    "EqPartition.rev_build_hc_wf",
+    "EqPartition.rev_build_wf",
+    "EqPartition.eqs_kill_zone_indexed_hc_wf",
+    "EqPartition.eqs_kill_zone_indexed_wf",
+    "EqPartition.eqs_kill_zone_indexed_hc_eq",
+    "EqPartition.eqs_kill_zone_indexed_eq",
+    "EqPartition.eqs_kill_zone_indexed_hc_sound",
+    "EqPartition.eqs_kill_zone_indexed_sound",
     "EqDomain.dep_join_hc_wf",
     "EqDomain.dep_join_wf",
     "EqDomain.dep_join_hc_sound_l",
@@ -278,6 +286,10 @@
     "EqApi.api_eqs_remove_expr_sound",
     "EqApi.api_eqs_filter_exprs_sound",
     "EqApi.api_eqs_kill_zone_sound",
+    "EqApi.api_eqs_kill_zone_indexed_eq",
+    "EqApi.api_eqs_kill_zone_indexed_hc_eq",
+    "EqApi.api_eqs_kill_zone_indexed_sound",
+    "EqApi.api_eqs_kill_zone_indexed_hc_sound",
     "EqApi.api_eqs_choose_sound",
     "EqApi.api_eqd_empty_sound",
     "EqApi.api_eqd_top_sound",
@@ -392,44 +404,44 @@
     "EqCompCertBridge.bridge_example1_transitive_eq",
     "EqCompCertBridge.bridge_example2_memory_sassign"
   ],
-  "theorem_count": 294,
-  "lemma_count": 220,
-  "total_proved_statements": 514,
+  "theorem_count": 306,
+  "lemma_count": 236,
+  "total_proved_statements": 542,
   "theorems_by_file": {
     "EqTypes.v": 8,
-    "EqPartition.v": 83,
+    "EqPartition.v": 91,
     "EqDomain.v": 76,
     "EqCexp.v": 11,
-    "EqApi.v": 57,
+    "EqApi.v": 61,
     "EqCompCertBridge.v": 42,
     "NegativeWitnesses.v": 17,
     "Extract.v": 0
   },
   "lemmas_by_file": {
     "EqTypes.v": 59,
-    "EqPartition.v": 59,
-    "EqDomain.v": 50,
+    "EqPartition.v": 77,
+    "EqDomain.v": 48,
     "EqCexp.v": 13,
     "EqApi.v": 0,
     "EqCompCertBridge.v": 38,
     "NegativeWitnesses.v": 1,
     "Extract.v": 0
   },
-  "rocq_loc_total": 13113,
+  "rocq_loc_total": 13863,
   "rocq_loc_by_file": {
     "EqTypes.v": 1749,
-    "EqPartition.v": 2996,
-    "EqDomain.v": 3536,
-    "EqCexp.v": 957,
-    "EqApi.v": 829,
+    "EqPartition.v": 3958,
+    "EqDomain.v": 3258,
+    "EqCexp.v": 955,
+    "EqApi.v": 880,
     "EqCompCertBridge.v": 1755,
     "NegativeWitnesses.v": 668,
-    "Extract.v": 623
+    "Extract.v": 640
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/equality_core_rocq.ml": 3943,
-    "extracted/equality_core_rocq.mli": 1138
+    "extracted/equality_core_rocq.ml": 4039,
+    "extracted/equality_core_rocq.mli": 1163
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

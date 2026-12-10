@@ -148,6 +148,17 @@ Definition api_eqs_kill_zone (dm : dep_map) (z : zone) (s : eq_set) : eq_set :=
 Definition api_eqs_kill_zone_hc (h : eq_hc_hooks) (dm : dep_map) (z : zone) (s : eq_set)
   : eq_set :=
   eqs_kill_zone_hc h dm z s.
+Definition api_rev_empty : eq_rev_index := rev_empty.
+Definition api_rev_build (eqs : eq_set) (dm : dep_map) : eq_rev_index :=
+  rev_build eqs dm.
+Definition api_rev_build_hc (h : eq_hc_hooks) (eqs : eq_set) (dm : dep_map) : eq_rev_index :=
+  rev_build_hc h eqs dm.
+Definition api_eqs_kill_zone_indexed (dm : dep_map) (z : zone) (s : eq_set) (rev : eq_rev_index)
+  : eq_set * eq_rev_index :=
+  eqs_kill_zone_indexed dm z s rev.
+Definition api_eqs_kill_zone_indexed_hc (h : eq_hc_hooks) (dm : dep_map) (z : zone)
+  (s : eq_set) (rev : eq_rev_index) : eq_set * eq_rev_index :=
+  eqs_kill_zone_indexed_hc h dm z s rev.
 Definition api_eqs_cardinal (s : eq_set) : nat := eqs_cardinal s.
 Definition api_eqs_choose (s : eq_domain_state) : option eq_class := eqs_choose s.
 
@@ -433,6 +444,46 @@ Theorem api_eqs_kill_zone_sound : forall dm zw st1 st2 s,
   gamma_eq_set s st1 ->
   gamma_eq_set (api_eqs_kill_zone dm zw s) st2.
 Proof. exact eqs_kill_zone_sound. Qed.
+
+Theorem api_eqs_kill_zone_indexed_eq : forall dm z s rev,
+  wf_eq_set s ->
+  wf_dep_map dm ->
+  wf_zone z ->
+  wf_rev_index s dm rev ->
+  fst (api_eqs_kill_zone_indexed dm z s rev) = api_eqs_kill_zone dm z s.
+Proof. exact eqs_kill_zone_indexed_eq. Qed.
+
+Theorem api_eqs_kill_zone_indexed_hc_eq : forall h dm z s rev,
+  wf_hc_hooks h ->
+  wf_eq_set s ->
+  wf_dep_map dm ->
+  wf_zone z ->
+  wf_rev_index s dm rev ->
+  fst (api_eqs_kill_zone_indexed_hc h dm z s rev) = api_eqs_kill_zone_hc h dm z s.
+Proof. exact eqs_kill_zone_indexed_hc_eq. Qed.
+
+Theorem api_eqs_kill_zone_indexed_sound : forall dm zw st1 st2 s rev,
+  wf_eq_set s ->
+  wf_dep_map dm ->
+  wf_zone zw ->
+  wf_rev_index s dm rev ->
+  dep_map_sound dm st1 ->
+  cstate_agree_outside zw st1 st2 ->
+  gamma_eq_set s st1 ->
+  gamma_eq_set (fst (api_eqs_kill_zone_indexed dm zw s rev)) st2.
+Proof. exact eqs_kill_zone_indexed_sound. Qed.
+
+Theorem api_eqs_kill_zone_indexed_hc_sound : forall h dm zw st1 st2 s rev,
+  wf_hc_hooks h ->
+  wf_eq_set s ->
+  wf_dep_map dm ->
+  wf_zone zw ->
+  wf_rev_index s dm rev ->
+  dep_map_sound dm st1 ->
+  cstate_agree_outside zw st1 st2 ->
+  gamma_eq_set s st1 ->
+  gamma_eq_set (fst (api_eqs_kill_zone_indexed_hc h dm zw s rev)) st2.
+Proof. exact eqs_kill_zone_indexed_hc_sound. Qed.
 
 Theorem api_eqs_choose_sound : forall s c st,
   wf_eq_domain_state s ->

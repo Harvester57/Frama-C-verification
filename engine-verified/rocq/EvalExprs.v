@@ -12,14 +12,15 @@ From Stdlib Require Import ZArith List Bool Lia.
 From compcert.lib Require Import Coqlib Maps Integers Floats.
 From compcert.common Require Import AST Values Memory Memdata Globalenvs.
 From compcert.cfrontend Require Import Ctypes Cop Clight.
-From Flocq Require Binary.
+From Flocq Require Binary IEEE754.Bits.
 From IvalVerified Require IvalSpec IvalCompCertBridge.
 From FvalVerified Require FvalFloat FvalSpec FvalArith FvalCast FvalApi
   FvalCompCertBridge.
 From OffsetmapVerified Require Import BitVal VOrUninit.
 From OffsetmapVerified Require OffsetmapCompCertBridge.
-From CvalueVerified Require CvalTypes CvalSpec CvalLattice CvalPointerArith
-  CvalForwardBackward CvalApi CvalCompCertBridge CvalOffsetmapBridge.
+From CvalueVerified Require IvalUnified CvalTypes CvalSpec CvalLattice
+  CvalPointerArith CvalForwardBackward CvalApi CvalCompCertBridge
+  CvalOffsetmapBridge.
 From ModelVerified Require Import ModelTypes.
 From ModelVerified Require LocationsSpec LmapModel ModelCompCertBridge.
 From EngineVerified Require Import EngineTypes AlarmsetSpec.
@@ -431,12 +432,67 @@ Proof.
   intros sg fv x H. apply (proj2 (CvalSpec.cv_inject_float32_sound fv _)). exact H.
 Qed.
 
+(** Exact bit-level conversion from CompCert [float]/[float32] to
+    [FvalFloat.flt], replacing direct [Binary.B2BSN] calls in extracted
+    code so [BinarySingleNaN.B754_finite] is unreachable in OCaml extraction. *)
+Definition b64_to_flt (f : float) : FvalFloat.flt 53 1024 :=
+  IvalUnified.flt64_of_bits (Bits.bits_of_b64 f).
+
+Definition b32_to_flt (f : float32) : FvalFloat.flt 24 128 :=
+  IvalUnified.flt32_of_bits (Bits.bits_of_b32 f).
+
+Theorem b64_to_flt_eq_B2BSN : forall f : float,
+  b64_to_flt f = Binary.B2BSN 53 1024 f.
+Proof.
+  intros f. unfold b64_to_flt, IvalUnified.flt64_of_bits.
+  f_equal.
+  exact (Bits.binary_float_of_bits_of_binary_float 52 11 eq_refl eq_refl eq_refl f).
+Qed.
+
+Theorem b32_to_flt_eq_B2BSN : forall f : float32,
+  b32_to_flt f = Binary.B2BSN 24 128 f.
+Proof.
+  intros f. unfold b32_to_flt, IvalUnified.flt32_of_bits.
+  f_equal.
+  exact (Bits.binary_float_of_bits_of_binary_float 23 8 eq_refl eq_refl eq_refl f).
+Qed.
+
+Theorem b64_to_flt_of_bits : forall b : Z,
+  0 <= b < IvalUnified.f64_mod_bits ->
+  b64_to_flt (Float.of_bits (Int64.repr b)) = IvalUnified.flt64_of_bits b.
+Proof.
+  intros b Hb.
+  rewrite b64_to_flt_eq_B2BSN.
+  unfold IvalUnified.flt64_of_bits.
+  assert (H : Float.of_bits (Int64.repr b) =
+              Bits.b64_of_bits (Int64.unsigned (Int64.repr b))) by reflexivity.
+  rewrite H, Int64.unsigned_repr.
+  - reflexivity.
+  - unfold Int64.max_unsigned, Int64.modulus, IvalUnified.f64_mod_bits in *.
+    change (two_power_nat Int64.wordsize) with 18446744073709551616. lia.
+Qed.
+
+Theorem b32_to_flt_of_bits : forall b : Z,
+  0 <= b < IvalUnified.f32_mod_bits ->
+  b32_to_flt (Float32.of_bits (Int.repr b)) = IvalUnified.flt32_of_bits b.
+Proof.
+  intros b Hb.
+  rewrite b32_to_flt_eq_B2BSN.
+  unfold IvalUnified.flt32_of_bits.
+  assert (H : Float32.of_bits (Int.repr b) =
+              Bits.b32_of_bits (Int.unsigned (Int.repr b))) by reflexivity.
+  rewrite H, Int.unsigned_repr.
+  - reflexivity.
+  - unfold Int.max_unsigned, Int.modulus, IvalUnified.f32_mod_bits in *.
+    change (two_power_nat Int.wordsize) with 4294967296. lia.
+Qed.
+
 (** Constants. *)
 Definition fconst64 (f : float) : acv :=
-  fj64 (FvalSpec.singleton 53 1024 (Binary.B2BSN 53 1024 f)).
+  fj64 (FvalSpec.singleton 53 1024 (b64_to_flt f)).
 
 Definition fconst32 (f : float32) : acv :=
-  fj32 (FvalSpec.singleton 24 128 (Binary.B2BSN 24 128 f)).
+  fj32 (FvalSpec.singleton 24 128 (b32_to_flt f)).
 
 Lemma fconst64_wf : forall f, wfc (fconst64 f).
 Proof. intros f. apply fj64_wf. apply FvalSpec.singleton_wf; lia. Qed.
@@ -447,6 +503,8 @@ Proof. intros f. apply fj32_wf. apply FvalSpec.singleton_wf; lia. Qed.
 Lemma fconst64_g : forall sg f, gcc sg (fconst64 f) (Vfloat f).
 Proof.
   intros sg f. apply fj64_g.
+  unfold FvalCompCertBridge.gamma_cc64.
+  rewrite <- b64_to_flt_eq_B2BSN.
   apply (proj2 (FvalSpec.singleton_sound 53 1024 _ _ (proj1 p64) (proj2 p64))).
   reflexivity.
 Qed.
@@ -454,6 +512,8 @@ Qed.
 Lemma fconst32_g : forall sg f, gcc sg (fconst32 f) (Vsingle f).
 Proof.
   intros sg f. apply fj32_g.
+  unfold FvalCompCertBridge.gamma_cc32.
+  rewrite <- b32_to_flt_eq_B2BSN.
   apply (proj2 (FvalSpec.singleton_sound 24 128 _ _ (proj1 p32) (proj2 p32))).
   reflexivity.
 Qed.

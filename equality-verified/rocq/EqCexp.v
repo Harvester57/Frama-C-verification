@@ -856,9 +856,8 @@ Proof.
   unfold eqd_add_dep_hc. rewrite Hiz.
   destruct (dep_find lv (eds_deps s)) as [z_old|] eqn:Ef.
   - destruct (hc_fast_eq_zone h z_old z || zone_eqb z_old z); [exists z_old; exact Ef |].
-    destruct (z_is_included z z_old); simpl;
-      rewrite (dep_find_add_hc _ lv z (eds_deps s) lv Hintern_d Hdm);
-      rewrite (proj2 (sym_expr_eqb_eq lv lv) eq_refl); exists z; reflexivity.
+    simpl. rewrite (dep_find_add_hc _ lv z (eds_deps s) lv Hintern_d Hdm).
+    rewrite (proj2 (sym_expr_eqb_eq lv lv) eq_refl). exists z. reflexivity.
   - simpl. rewrite (dep_find_add_hc _ lv z (eds_deps s) lv Hintern_d Hdm).
     rewrite (proj2 (sym_expr_eqb_eq lv lv) eq_refl). exists z; reflexivity.
 Qed.
@@ -874,9 +873,8 @@ Proof.
   unfold eqd_add_dep_hc. rewrite Hiz.
   destruct (dep_find lv (eds_deps s)) as [z_old|] eqn:Ef.
   - destruct (hc_fast_eq_zone h z_old z || zone_eqb z_old z); [exists z0; exact Hfind |].
-    destruct (z_is_included z z_old); simpl;
-      rewrite (dep_find_add_hc _ lv z (eds_deps s) sub Hintern_d Hdm);
-      (destruct (sym_expr_eqb sub lv); [exists z; reflexivity | exists z0; exact Hfind]).
+    simpl. rewrite (dep_find_add_hc _ lv z (eds_deps s) sub Hintern_d Hdm).
+    destruct (sym_expr_eqb sub lv); [exists z; reflexivity | exists z0; exact Hfind].
   - simpl. rewrite (dep_find_add_hc _ lv z (eds_deps s) sub Hintern_d Hdm).
     destruct (sym_expr_eqb sub lv); [exists z; reflexivity | exists z0; exact Hfind].
 Qed.

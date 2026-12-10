@@ -108,7 +108,7 @@ REQUIRED_EQUALITY_OPS: tuple[str, ...] = (
     "api_dep_join",
     "api_dep_join_hc",
     "api_expr_deps",
-    # 36 EqPartition operations (12 eq_class + 24 eq_set / *_hc / *_fast)
+    # 41 EqPartition operations (12 eq_class + 29 eq_set / rev_index / *_hc / *_fast)
     "api_eq_pair",
     "api_eq_mem",
     "api_eq_add",
@@ -143,6 +143,11 @@ REQUIRED_EQUALITY_OPS: tuple[str, ...] = (
     "api_eqs_filter_exprs_hc",
     "api_eqs_kill_zone",
     "api_eqs_kill_zone_hc",
+    "api_rev_empty",
+    "api_rev_build",
+    "api_rev_build_hc",
+    "api_eqs_kill_zone_indexed",
+    "api_eqs_kill_zone_indexed_hc",
     "api_eqs_cardinal",
     "api_eqs_choose",
     # 41 EqDomain operations (state accessors, lattice, transfer, scope/call, relate, *_hc)
@@ -289,6 +294,8 @@ HEADLINE_THEOREMS: frozenset[str] = frozenset(
         "EqPartition.eqs_inter_sound_l",
         "EqPartition.eqs_inter_sound_r",
         "EqPartition.eqs_kill_zone_sound",
+        "EqPartition.eqs_kill_zone_indexed_hc_eq",
+        "EqPartition.eqs_kill_zone_indexed_hc_sound",
         "EqDomain.eqd_kill_zone_sound",
         "EqDomain.eqd_assign_sound",
         "EqDomain.eqd_assume_eq_sound",
@@ -897,7 +904,7 @@ def test_every_theorem_is_under_print_assumptions() -> None:
         total += count
         assert f"{name[:-2]} ({count})" in header, f"Extract.v header: stale theorem count for {name}"
     assert f"= {total} theorems" in header
-    assert total == len(theorems) == 294
+    assert total == len(theorems) == 306
 
 
 @pytest.mark.unit
@@ -940,7 +947,7 @@ def test_extracted_ocaml_hygiene() -> None:
 
 @pytest.mark.unit
 def test_api_surface_is_counted_consistently() -> None:
-    assert len(REQUIRED_EQUALITY_OPS) == 126
+    assert len(REQUIRED_EQUALITY_OPS) == 131
     assert len(set(REQUIRED_EQUALITY_OPS)) == len(REQUIRED_EQUALITY_OPS)
     assert set(UPSTREAM_VARIANT_OPS) <= set(REQUIRED_EQUALITY_OPS)
     assert sorted(op for op in REQUIRED_EQUALITY_OPS if op.endswith("_upstream")) == sorted(UPSTREAM_VARIANT_OPS)
@@ -980,10 +987,10 @@ def test_rocq_report_green() -> None:
     for rel, loc in rdata["ocaml_loc"].items():
         assert loc == _line_count(ROCQ_DIR / rel), f"OCaml LoC drift in {rel}"
 
-    assert rdata["theorem_count"] == 294
-    assert rdata["lemma_count"] == 220
-    assert rdata["total_proved_statements"] == 514
-    assert rdata["closed_under_global_context_count"] == 262
+    assert rdata["theorem_count"] == 306
+    assert rdata["lemma_count"] == 236
+    assert rdata["total_proved_statements"] == 542
+    assert rdata["closed_under_global_context_count"] == 274
     assert rdata["stdlib_reals_only_count"] == 20
     assert rdata["stdlib_reals_and_compcert_count"] == 12
     assert rdata["theorems_by_file"]["NegativeWitnesses.v"] == 17

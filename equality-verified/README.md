@@ -11,14 +11,14 @@ The proof and differential figures below come from [`./rocq/rocq_report.json`](.
 | File | Role |
 | :--- | :--- |
 | [`./rocq/EqTypes.v`](./rocq/EqTypes.v) | Symbolic expressions (`sym_expr`), bit-exact 30-bit hash (`sym_expr_hash`), total order (`sym_expr_cmp`), bit-level `cval`, C99 `==`, `HptmapVerified` Patricia-backed `dep_map` / `eq_set` / `eq_rev_index`, parametric `eq_hc_hooks`, frame theorem (`eval_sym_expr_frame`), partition invariants and concretization |
-| [`./rocq/EqPartition.v`](./rocq/EqPartition.v) | Equivalence classes (`eq_class`) and canonical Patricia-backed partitions (`eq_set`), parametric `*_hc` / `*_fast` lattice laws (`eqs_union_hc`, `eqs_inter_hc`, `eqs_subset_fast`), and zone invalidation (`eqs_kill_zone_hc`) |
-| [`./rocq/EqDomain.v`](./rocq/EqDomain.v) | Equality domain state (`eq_domain_state`) with reverse base-to-expression index (`eq_rev_index`), `O(|affected| log N)` indexed `eqd_kill_zone_hc`, incremental `eqd_add_dep_hc`, parametric `*_hc` lattice/transfer/scope/call lifecycle (`eqd_join_hc`, `eqd_narrow_hc`, `eqd_assign_hc`, `eqd_assume_eq_hc`, `eqd_start_call_hc`, `eqd_finalize_call_hc`, `eqd_start_recursive_call_hc`, `eqd_finalize_recursive_call_hc`, `eqd_relate`), plus 6 `_upstream` bug models |
+| [`./rocq/EqPartition.v`](./rocq/EqPartition.v) | Equivalence classes (`eq_class`) and canonical Patricia-backed partitions (`eq_set`), reverse base-to-expression index (`eq_rev_index`), `O(|affected| log N)` indexed zone invalidation (`eqs_kill_zone_indexed_hc`, proved equal to `eqs_kill_zone_hc`), and parametric `*_hc` / `*_fast` lattice laws (`eqs_union_hc`, `eqs_inter_hc`, `eqs_subset_fast`) |
+| [`./rocq/EqDomain.v`](./rocq/EqDomain.v) | Equality domain state (`eq_domain_state`) with single-pass `pt_generic_merge_hc` `rev_join_hc`, indexed `eqd_kill_zone_hc`, incremental `eqd_add_dep_hc` (re-indexing only affected base candidates on zone growth), `post`-dep-preserving `eqd_concat_hc`, parametric `*_hc` lattice/transfer/scope/call lifecycle (`eqd_join_hc`, `eqd_narrow_hc`, `eqd_assign_hc`, `eqd_assume_eq_hc`, `eqd_start_call_hc`, `eqd_finalize_call_hc`, `eqd_start_recursive_call_hc`, `eqd_finalize_recursive_call_hc`, `eqd_relate`), plus 6 `_upstream` bug models |
 | [`./rocq/EqCexp.v`](./rocq/EqCexp.v) | Typed C-expression AST (`eq_cexp`, `eq_clval`, `eq_coffset`), verified key canonicalization (`eq_encode_cexp`, `eq_encode_clval`), IEEE-754 bit-exact float keying (#117), `AddrOf`/`StartOf` address/dependency extraction (#21), incremental `eq_register_deps_hc`, and scope sentinels (`eq_sentinel`, `eq_zone_of_vars`) |
-| [`./rocq/EqApi.v`](./rocq/EqApi.v) | Non-dependent `EQUALITY_CORE` API (`126` exported `api_*` values) and `57` soundness theorems |
+| [`./rocq/EqApi.v`](./rocq/EqApi.v) | Non-dependent `EQUALITY_CORE` API (`131` exported `api_*` values) and `61` soundness/equivalence theorems |
 | [`./rocq/EqCompCertBridge.v`](./rocq/EqCompCertBridge.v) | Direct bridge to upstream CompCert `3.18` (`Integers`, `Floats`, `Values`, `Memory`, `Ctypes`, `Cop`, `Clight`, `ClightBigstep`) |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | `7` catalogued negative witnesses (`17` closed theorems: `5` confirmed live bugs, `2` soundness preconditions) |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for every theorem (`294`/`294`), OCaml extraction directives |
-| [`./rocq/extracted/equality_core_rocq.ml`](./rocq/extracted/equality_core_rocq.ml), [`./rocq/extracted/equality_core_rocq.mli`](./rocq/extracted/equality_core_rocq.mli) | Committed extraction (`3,943` and `1,138` lines) |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for every theorem (`306`/`306`), OCaml extraction directives |
+| [`./rocq/extracted/equality_core_rocq.ml`](./rocq/extracted/equality_core_rocq.ml), [`./rocq/extracted/equality_core_rocq.mli`](./rocq/extracted/equality_core_rocq.mli) | Committed extraction (`4,039` and `1,163` lines) |
 | [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) | Zarith shim, byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) |
 | [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json) | Six-gate offline verification and its report |
 | [`./diff/c99_equality_oracle.c`](./diff/c99_equality_oracle.c) | C99 oracle: `84` UB-free programs (`5,355` lines, `8,009` value checks) |
@@ -31,14 +31,14 @@ There are `8` `.v` files: `7` proof files and `Extract.v`.
 
 ---
 
-## Scope: 126 Exported Operations
+## Scope: 131 Exported Operations
 
-[`./rocq/EqApi.v`](./rocq/EqApi.v) exports `126` `api_*` values, all listed in [`./rocq/Extract.v`](./rocq/Extract.v) and present in [`./rocq/extracted/equality_core_rocq.mli`](./rocq/extracted/equality_core_rocq.mli):
+[`./rocq/EqApi.v`](./rocq/EqApi.v) exports `131` `api_*` values, all listed in [`./rocq/Extract.v`](./rocq/Extract.v) and present in [`./rocq/extracted/equality_core_rocq.mli`](./rocq/extracted/equality_core_rocq.mli):
 
 | Group | Count | Content |
 | :--- | ---: | :--- |
 | `EqTypes` (AST, order, hash, hooks, `cval`, `dep_map`) | 37 | `api_ty_{int,float,ptr}`, `api_{econst_int,econst_float,elvar,elmem,eaddrof,eunop,ebinop,ecast}`, `api_{is_lval,expr_ty,expr_height,expr_is_volatile}`, `api_{scalar_ty_cmp,scalar_ty_eqb,sym_expr_cmp,sym_expr_eqb,sym_expr_hash,zone_eqb}`, `api_{ieee_neg_zero,ieee_is_nan,ieee_is_zero,cval_c99_eq}`, `api_{eq_hc_default,mk_eq_hc_hooks}`, `api_{dep_empty,dep_bindings,dep_find,dep_add,dep_add_hc,dep_remove,dep_remove_hc,dep_join,dep_join_hc,expr_deps}` |
-| `EqPartition` (`eq_class` + `eq_set` + `*_hc`/`*_fast`) | 36 | `api_eq_{pair,mem,add,remove,union,inter,intersects,subset,equal,filter,choose,cardinal}`, `api_eqs_{empty,is_empty,find,contains,mem,classes,unite,unite_hc,union,union_hc,inter,inter_hc,subset,subset_fast,equal,equal_fast,remove_expr,remove_expr_hc,filter_exprs,filter_exprs_hc,kill_zone,kill_zone_hc,cardinal,choose}` |
+| `EqPartition` (`eq_class` + `eq_set` + `eq_rev_index` + `*_hc`/`*_fast`) | 41 | `api_eq_{pair,mem,add,remove,union,inter,intersects,subset,equal,filter,choose,cardinal}`, `api_eqs_{empty,is_empty,find,contains,mem,classes,unite,unite_hc,union,union_hc,inter,inter_hc,subset,subset_fast,equal,equal_fast,remove_expr,remove_expr_hc,filter_exprs,filter_exprs_hc,kill_zone,kill_zone_hc,kill_zone_indexed,kill_zone_indexed_hc,cardinal,choose}`, `api_rev_{empty,build,build_hc}` |
 | `EqDomain` (state, lattice, transfer, calls, relate, `*_hc`) | 41 | `api_state_{make,eqs,deps,modified,rev}`, `api_eqd_{empty,top,prune_empty_deps,add_dep,add_dep_hc,is_included,is_included_hc,join,join_hc,widen,widen_hc,narrow,narrow_hc,concat,concat_hc,kill_zone,kill_zone_hc,assign,assign_hc,assume_eq,assume_eq_hc,find_equivalents,substitute,enter_scope,enter_scope_hc,leave_scope,leave_scope_hc,start_call,start_call_hc,finalize_call,finalize_call_hc,start_recursive_call,start_recursive_call_hc,finalize_recursive_call,finalize_recursive_call_hc,relate}` |
 | `EqCexp` (C-expression key encoding, deps, & sentinels) | 6 | `api_eq_sentinel`, `api_eq_zone_of_vars`, `api_eq_encode_cexp`, `api_eq_encode_clval`, `api_eq_register_deps`, `api_eq_register_deps_hc` |
 | Upstream bug models (differential / refutation only) | 6 | `api_eqd_kill_zone_upstream`, `api_eqd_leave_scope_upstream`, `api_eqd_finalize_call_upstream`, `api_eqd_finalize_recursive_call_upstream`, `api_eqs_union_upstream`, `api_eqs_choose_upstream` |
@@ -62,7 +62,7 @@ The `6` `_upstream` values are faithful transcriptions of the five confirmed Fra
 **Claimed.**
 
 - Well-formedness preservation (`*_wf`) and exact membership / lattice laws for every `eq_class` and `eq_set` operation (`eqs_subset_refl`, `eqs_subset_trans`, `eqs_subset_antisym`, `eqs_union_sup_l`, `eqs_union_sup_r`, `eqs_inter_subset_l`, `eqs_inter_subset_r`, `eqs_kill_zone_sound`).
-- Concretization soundness (`gamma_eq_domain`) for every verified domain operation (`eqd_empty_sound`, `eqd_top_sound`, `eqd_prune_empty_deps_sound`, `eqd_is_included_sound`, `eqd_join_sound_l` / `r`, `eqd_widen_sound_l` / `r`, `eqd_narrow_sound`, `eqd_concat_sound`, `eqd_kill_zone_sound`, `eqd_assign_sound`, `eqd_assume_eq_sound`, `eqd_find_equivalents_sound`, `eqd_substitute_sound`, `eqd_enter_scope_sound`, `eqd_leave_scope_sound`, `eqd_start_call_sound`, `eqd_finalize_call_sound`, `eqd_start_recursive_call_sound`, `eqd_finalize_recursive_call_sound`, `eqd_relate_sound`), their parametric `*_hc` counterparts under `wf_hc_hooks`, C-expression encoding and dependency completeness (`EqCexp.v`), and all `57` `api_*_sound` theorems.
+- Concretization soundness (`gamma_eq_domain`) for every verified domain operation (`eqd_empty_sound`, `eqd_top_sound`, `eqd_prune_empty_deps_sound`, `eqd_is_included_sound`, `eqd_join_sound_l` / `r`, `eqd_widen_sound_l` / `r`, `eqd_narrow_sound`, `eqd_concat_sound`, `eqd_kill_zone_sound`, `eqd_assign_sound`, `eqd_assume_eq_sound`, `eqd_find_equivalents_sound`, `eqd_substitute_sound`, `eqd_enter_scope_sound`, `eqd_leave_scope_sound`, `eqd_start_call_sound`, `eqd_finalize_call_sound`, `eqd_start_recursive_call_sound`, `eqd_finalize_recursive_call_sound`, `eqd_relate_sound`), their parametric `*_hc` counterparts under `wf_hc_hooks`, indexed partition kill equivalence/soundness (`eqs_kill_zone_indexed_hc_eq`, `eqs_kill_zone_indexed_hc_sound`), C-expression encoding and dependency completeness (`EqCexp.v`), and all `61` `api_*` theorems.
 - On the CompCert `3.18` side (`EqCompCertBridge.v`): bit-level value round-trips (`cval` <-> `Values.val`); IEEE-754 `-0.0` vs `+0.0` bit separation in `Floats.Float` / `Floats.Float32` alongside `Cop.sem_cmp Ceq` guard soundness (`bridge_sem_cmp_eq_sound`, `bridge_eval_oeq_true_sound`); `Mem.store` frame separation (`mem_load_store_disjoint`, `eval_expr_store_iff`, `bridge_sassign_sound`); big-step `ClightBigstep.exec_stmt` soundness across `Sskip`, `Sbreak`, `Scontinue`, `Sset`, `Sassign`, `Ssequence`, `Sifthenelse` (with `Oeq` guard), and `Sloop`; plus two end-to-end worked Clight examples (`bridge_example1_transitive_eq`, `bridge_example2_memory_sassign`).
 
 **Not claimed.**
@@ -78,12 +78,12 @@ The `6` `_upstream` values are faithful transcriptions of the five confirmed Fra
 | Item | Value |
 | :--- | :--- |
 | `verify.sh` | 6/6 gates: `source_hygiene`, `clean_build`, `assumption_audit`, `extraction_hygiene`, `ocaml_compile_and_smoke`, `negative_witnesses_and_report` |
-| Proved statements | `514`: `294` Theorems + `220` Lemmas, `0` `Admitted`, `0` custom axioms |
-| `Print Assumptions` | `294` theorems audited: `262` closed under the global context, `20` with the 4 standard `Stdlib.Reals` axioms only, `12` with those and CompCert's `Events.external_functions_sem` / `Events.inline_assembly_sem`; `unexpected_axioms: []` |
-| Rocq size | `13,113` lines in `8` `.v` files |
+| Proved statements | `542`: `306` Theorems + `236` Lemmas, `0` `Admitted`, `0` custom axioms |
+| `Print Assumptions` | `306` theorems audited: `274` closed under the global context, `20` with the 4 standard `Stdlib.Reals` axioms only, `12` with those and CompCert's `Events.external_functions_sem` / `Events.inline_assembly_sem`; `unexpected_axioms: []` |
+| Rocq size | `13,863` lines in `8` `.v` files |
 | CompCert bridge | `42` theorems + `38` lemmas (`10` closed, `20` Reals-only, `12` with the two `Events` parameters) |
 | Negative witnesses | `7` entries, `17` theorems, all closed: `5` `bug` (confirmed live), `2` `precond` |
-| Extraction | `126` `api_*` values; `3,943`-line `.ml`, `1,138`-line `.mli`; no `Obj.magic`, `assert false`, physical equality, mutable reference or float primitive; byte-identical to committed files |
+| Extraction | `131` `api_*` values; `4,039`-line `.ml`, `1,163`-line `.mli`; no `Obj.magic`, `assert false`, physical equality, mutable reference or float primitive; byte-identical to committed files |
 | C99 oracle (Part A) | `84` programs, `5,355` lines (`8,009` value checks), 4-way byte-identical (`gcc`/`clang`, `-O2`/`-O0`) and ASan/UBSan clean |
 | Live Frama-C oracle (Part B) | `oracle_cvalue` control: `8,009`/`8,009` sound (`0` misses); `oracle_eq_formals` and `oracle_eq_none`: `7` buggy programs (Bugs 1 and 2); `oracle_eq_all`: `5` buggy programs (Bug 1) |
 | Seeded C99 snippets (Part C) | `100` snippets, `10,000` records, `0` dropped by ASan/UBSan, `0` misses across cvalue and equality `{formals,all,none}` |

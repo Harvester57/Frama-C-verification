@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 80.553,
+  "build_time_seconds": 163.427,
   "engine_build_warning_count": 2,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -24,13 +24,13 @@
   "zero_mutable_refs": true,
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/engine_core_rocq.ml": "5daf93cf507d81a7af578a286b50476b14938ee411aac387bde9847af83d366f",
-    "extracted/engine_core_rocq.mli": "c5131f13a82e0bc608e9317b52022142a438c185de2b2a5791a18294ed7eae57"
+    "extracted/engine_core_rocq.ml": "4b40da53bb005b87a1d80d37d50e65422cdb72b46a15bb83321e5f532848cd60",
+    "extracted/engine_core_rocq.mli": "69da2219620e8a33201d904f90d670a65108510e103d35865e4233c6652cd606"
   },
   "exported_operations_count": 64,
-  "assumptions_checked": 171,
+  "assumptions_checked": 175,
   "closed_under_global_context_count": 111,
-  "stdlib_reals_only_count": 46,
+  "stdlib_reals_only_count": 50,
   "stdlib_reals_and_compcert_count": 14,
   "allowed_stdlib_reals_axioms": [
     "ClassicalDedekindReals.sig_forall_dec",
@@ -80,7 +80,7 @@
     },
     "EvalExprs.v": {
       "closed": 0,
-      "reals": 14,
+      "reals": 18,
       "reals_compcert": 0
     }
   },
@@ -198,6 +198,10 @@
     "NegativeWitnesses.fixed_stale_status_after_tuning_revert_witness"
   ],
   "stdlib_reals_only_theorems": [
+    "EvalExprs.b64_to_flt_eq_B2BSN",
+    "EvalExprs.b32_to_flt_eq_B2BSN",
+    "EvalExprs.b64_to_flt_of_bits",
+    "EvalExprs.b32_to_flt_of_bits",
     "EvalExprs.engine_ev_expr_sound",
     "EvalExprs.engine_ev_expr_defined",
     "EvalExprs.engine_ev_lvalue_sound",
@@ -261,13 +265,13 @@
     "ClightBridge.analyze_stmt_zero_alarm_safe",
     "ClightBridge.analyze_stmt_zero_alarm_safe_none"
   ],
-  "theorem_count": 171,
+  "theorem_count": 175,
   "lemma_count": 457,
-  "total_proved_statements": 628,
+  "total_proved_statements": 632,
   "theorems_by_file": {
     "EngineTypes.v": 0,
     "AlarmsetSpec.v": 61,
-    "EvalExprs.v": 14,
+    "EvalExprs.v": 18,
     "TransferStmt.v": 21,
     "EngineApi.v": 31,
     "ClightBridge.v": 32,
@@ -284,23 +288,23 @@
     "NegativeWitnesses.v": 14,
     "Extract.v": 0
   },
-  "rocq_loc_total": 12587,
+  "rocq_loc_total": 12645,
   "rocq_loc_by_file": {
     "EngineTypes.v": 424,
     "AlarmsetSpec.v": 895,
-    "EvalExprs.v": 5102,
+    "EvalExprs.v": 5162,
     "TransferStmt.v": 2726,
     "EngineApi.v": 1078,
     "ClightBridge.v": 1258,
     "NegativeWitnesses.v": 590,
-    "Extract.v": 514
+    "Extract.v": 512
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
     "float_shim.ml": 361,
     "float_shim_stubs.c": 125,
-    "extracted/engine_core_rocq.ml": 12896,
-    "extracted/engine_core_rocq.mli": 3013
+    "extracted/engine_core_rocq.ml": 12952,
+    "extracted/engine_core_rocq.mli": 3026
   },
   "negative_witnesses": {
     "bug_alarmset_combine_noncanonical": "refuted",

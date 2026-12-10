@@ -8,7 +8,7 @@ From EqualityVerified Require Import
 
 (** ========================================================================= *)
 (** Axiom audit: 100% of the top-level theorems of the equality files.        *)
-(** EqTypes (8), EqPartition (83), EqDomain (76), EqCexp (11), EqApi (57), EqCompCertBridge (42), NegativeWitnesses (17) = 294 theorems.
+(** EqTypes (8), EqPartition (91), EqDomain (76), EqCexp (11), EqApi (61), EqCompCertBridge (42), NegativeWitnesses (17) = 306 theorems.
     Classes: every theorem outside EqCompCertBridge.v must print
     "Closed under the global context"; EqCompCertBridge.v theorems may
     only use the 4 standard Stdlib.Reals axioms and CompCert Events
@@ -25,7 +25,7 @@ Print Assumptions EqTypes.sym_expr_cmp_trans.
 Print Assumptions EqTypes.cval_c99_eq_bit_eq_safe.
 Print Assumptions EqTypes.eval_sym_expr_frame.
 
-(* EqPartition (83 theorems) *)
+(* EqPartition (91 theorems) *)
 Print Assumptions EqPartition.eq_pair_trivial_iff.
 Print Assumptions EqPartition.eq_pair_wf.
 Print Assumptions EqPartition.eq_pair_in.
@@ -109,6 +109,14 @@ Print Assumptions EqPartition.eqs_kill_zone_hc_wf.
 Print Assumptions EqPartition.eqs_kill_zone_wf.
 Print Assumptions EqPartition.eqs_kill_zone_hc_sound.
 Print Assumptions EqPartition.eqs_kill_zone_sound.
+Print Assumptions EqPartition.rev_build_hc_wf.
+Print Assumptions EqPartition.rev_build_wf.
+Print Assumptions EqPartition.eqs_kill_zone_indexed_hc_wf.
+Print Assumptions EqPartition.eqs_kill_zone_indexed_wf.
+Print Assumptions EqPartition.eqs_kill_zone_indexed_hc_eq.
+Print Assumptions EqPartition.eqs_kill_zone_indexed_eq.
+Print Assumptions EqPartition.eqs_kill_zone_indexed_hc_sound.
+Print Assumptions EqPartition.eqs_kill_zone_indexed_sound.
 
 (* EqDomain (76 theorems) *)
 Print Assumptions EqDomain.dep_join_hc_wf.
@@ -188,7 +196,7 @@ Print Assumptions EqDomain.eqd_finalize_recursive_call_sound.
 Print Assumptions EqDomain.eqd_relate_wf.
 Print Assumptions EqDomain.eqd_relate_sound.
 
-(* EqApi (57 theorems) *)
+(* EqApi (61 theorems) *)
 Print Assumptions EqApi.api_eq_pair_sound.
 Print Assumptions EqApi.api_eq_add_sound.
 Print Assumptions EqApi.api_eq_remove_sound.
@@ -207,6 +215,10 @@ Print Assumptions EqApi.api_eqs_inter_sound_r.
 Print Assumptions EqApi.api_eqs_remove_expr_sound.
 Print Assumptions EqApi.api_eqs_filter_exprs_sound.
 Print Assumptions EqApi.api_eqs_kill_zone_sound.
+Print Assumptions EqApi.api_eqs_kill_zone_indexed_eq.
+Print Assumptions EqApi.api_eqs_kill_zone_indexed_hc_eq.
+Print Assumptions EqApi.api_eqs_kill_zone_indexed_sound.
+Print Assumptions EqApi.api_eqs_kill_zone_indexed_hc_sound.
 Print Assumptions EqApi.api_eqs_choose_sound.
 Print Assumptions EqApi.api_eqd_empty_sound.
 Print Assumptions EqApi.api_eqd_top_sound.
@@ -493,7 +505,7 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_sh
 Extract Inlined Constant Init.Nat.ltb => "(<)".
 Extract Inlined Constant Init.Nat.max => "Stdlib.max".
 
-(* EQUALITY_CORE: 126 operations. *)
+(* EQUALITY_CORE: 131 operations. *)
 Extraction "equality_core_rocq.ml"
   EqApi.api_ty_int
   EqApi.api_ty_float
@@ -566,6 +578,11 @@ Extraction "equality_core_rocq.ml"
   EqApi.api_eqs_filter_exprs_hc
   EqApi.api_eqs_kill_zone
   EqApi.api_eqs_kill_zone_hc
+  EqApi.api_rev_empty
+  EqApi.api_rev_build
+  EqApi.api_rev_build_hc
+  EqApi.api_eqs_kill_zone_indexed
+  EqApi.api_eqs_kill_zone_indexed_hc
   EqApi.api_eqs_cardinal
   EqApi.api_eqs_choose
   EqApi.api_state_make

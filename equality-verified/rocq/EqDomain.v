@@ -705,58 +705,8 @@ Proof.
 Qed.
 
 (** ========================================================================= *)
-(** Section 1b: Reverse base-to-expressions index ([eq_rev_index])            *)
+(** Section 1b: Reverse-index merge combinators ([rev_join_hc], [rev_union_hc]) *)
 (** ========================================================================= *)
-
-Definition rev_empty : eq_rev_index :=
-  mk_eq_rev_index pt_empty [].
-
-Definition rev_add_base_hc (h : eq_hc_hooks) (e : sym_expr) (b : base_id)
-  (m : rev_map) : rev_map :=
-  pt_replace_hc (hc_intern_rev h)
-    (fun ol => Some (match ol with None => [e] | Some l => eq_add e l end))
-    b m.
-
-Definition rev_add_expr_hc (h : eq_hc_hooks) (dm : dep_map) (e : sym_expr)
-  (rev : eq_rev_index) : eq_rev_index :=
-  match z_get_bases (expr_deps dm e) with
-  | CvalTypes.BSTop =>
-      mk_eq_rev_index (eri_by_base rev) (eq_add e (eri_top rev))
-  | CvalTypes.BSFin bs =>
-      mk_eq_rev_index
-        (fold_left (fun acc b => rev_add_base_hc h e b acc) bs (eri_by_base rev))
-        (eri_top rev)
-  end.
-
-Definition rev_remove_base_hc (h : eq_hc_hooks) (e : sym_expr) (b : base_id)
-  (m : rev_map) : rev_map :=
-  pt_replace_hc (hc_intern_rev h)
-    (fun ol =>
-       match ol with
-       | None => None
-       | Some l =>
-           match eq_remove_raw e l with
-           | [] => None
-           | l' => Some l'
-           end
-       end)
-    b m.
-
-Definition rev_remove_expr_hc (h : eq_hc_hooks) (dm : dep_map) (e : sym_expr)
-  (rev : eq_rev_index) : eq_rev_index :=
-  let top' := match eri_top rev with [] => [] | t => eq_remove_raw e t end in
-  let by_base' :=
-    match z_get_bases (expr_deps dm e) with
-    | CvalTypes.BSTop => eri_by_base rev
-    | CvalTypes.BSFin bs =>
-        fold_left (fun acc b => rev_remove_base_hc h e b acc) bs (eri_by_base rev)
-    end in
-  mk_eq_rev_index by_base' top'.
-
-Definition rev_build_hc (h : eq_hc_hooks) (eqs : eq_set) (dm : dep_map) : eq_rev_index :=
-  pt_fold
-    (fun _ b acc => fold_left (fun a ec => rev_add_expr_hc h dm (fst ec) a) b acc)
-    eqs rev_empty.
 
 Definition rev_bucket_union_idem (l1 l2 : list sym_expr) : list sym_expr :=
   if eq_equal l1 l2 then l1 else eq_union l1 l2.
@@ -770,31 +720,29 @@ Definition rev_filter_live (eqs : eq_set) (l : list sym_expr) : option (list sym
   | l' => Some l'
   end.
 
+(** Single-pass [pt_generic_merge_hc] reverse-index join: skips physically
+    identical subtrees and buckets in O(1), filtering only differing entries
+    against [eqs']. *)
 Definition rev_join_hc (h : eq_hc_hooks) (eqs' : eq_set) (r1 r2 : eq_rev_index) : eq_rev_index :=
   if eqs_is_empty eqs' then rev_empty
   else
     let top' :=
-      eq_union
-        (filter (fun e => eqs_contains e eqs') (eri_top r1))
-        (filter (fun e => eqs_contains e eqs') (eri_top r2)) in
-    let shared :=
-      pt_inter_hc (hc_intern_rev h) (hc_fast_eq_rev h) (hc_val_eq_rev h)
+      match eri_top r1, eri_top r2 with
+      | [], [] => []
+      | t1, t2 =>
+          eq_union
+            (filter (fun e => eqs_contains e eqs') t1)
+            (filter (fun e => eqs_contains e eqs') t2)
+      end in
+    let by_base' :=
+      pt_generic_merge_hc (hc_intern_rev h)
+        (fun a b => if hc_fast_eq_rev h a b then Some a else None)
+        (pt_filter_map_hc (hc_intern_rev h) (fun _ l => rev_filter_live eqs' l))
+        (pt_filter_map_hc (hc_intern_rev h) (fun _ l => rev_filter_live eqs' l))
         (fun _ l1 l2 =>
-           if eq_equal l1 l2 then Some l1
+           if hc_val_eq_rev h l1 l2 || eq_equal l1 l2 then Some l1
            else rev_filter_live eqs' (eq_union l1 l2))
         (eri_by_base r1) (eri_by_base r2) in
-    let only_l :=
-      pt_filter_map_hc (hc_intern_rev h) (fun _ l => rev_filter_live eqs' l)
-        (pt_diff_hc (hc_intern_rev h) (hc_fast_eq_rev h) (eri_by_base r1) (eri_by_base r2)) in
-    let only_r :=
-      pt_filter_map_hc (hc_intern_rev h) (fun _ l => rev_filter_live eqs' l)
-        (pt_diff_hc (hc_intern_rev h) (hc_fast_eq_rev h) (eri_by_base r2) (eri_by_base r1)) in
-    let diff_u :=
-      pt_join_hc (hc_intern_rev h) (hc_fast_eq_rev h) (hc_val_eq_rev h)
-        (fun _ l1 l2 => rev_bucket_union_idem l1 l2) only_l only_r in
-    let by_base' :=
-      pt_join_hc (hc_intern_rev h) (hc_fast_eq_rev h) (hc_val_eq_rev h)
-        (fun _ l1 l2 => rev_bucket_union_idem l1 l2) shared diff_u in
     mk_eq_rev_index by_base' top'.
 
 Definition rev_union_hc (h : eq_hc_hooks) (r1 r2 : eq_rev_index) : eq_rev_index :=
@@ -808,261 +756,6 @@ Definition rev_add_from_eqs_hc (h : eq_hc_hooks) (dm : dep_map) (diff_eqs : eq_s
   pt_fold
     (fun _ b acc => fold_left (fun a ec => rev_add_expr_hc h dm (fst ec) a) b acc)
     diff_eqs rev.
-
-Definition wf_rev_struct (rev : eq_rev_index) : Prop :=
-  wf_ptree (eri_by_base rev) /\
-  strictly_sorted_exprs (eri_top rev) /\
-  (forall b l, pt_find b (eri_by_base rev) = Some l -> strictly_sorted_exprs l /\ l <> []).
-
-Lemma rev_empty_wf : forall dm, wf_rev_index eqs_empty dm rev_empty.
-Proof.
-  intro dm. split; [exact wf_pt_empty |].
-  split; [exact I |].
-  split; [intros b l Hf; simpl in Hf; rewrite pt_find_empty in Hf; discriminate |].
-  intros e c Hf. unfold eqs_find, eqs_empty in Hf. rewrite pt_find_empty in Hf. discriminate.
-Qed.
-
-Lemma rev_add_base_hc_spec : forall h e b m,
-  wf_hc_hooks h ->
-  wf_ptree m ->
-  (forall k l, pt_find k m = Some l -> strictly_sorted_exprs l /\ l <> []) ->
-  wf_ptree (rev_add_base_hc h e b m) /\
-  (forall k l, pt_find k (rev_add_base_hc h e b m) = Some l -> strictly_sorted_exprs l /\ l <> []) /\
-  (forall k l, pt_find k m = Some l -> exists l', pt_find k (rev_add_base_hc h e b m) = Some l' /\ forall x, In x l -> In x l') /\
-  (exists l', pt_find b (rev_add_base_hc h e b m) = Some l' /\ In e l').
-Proof.
-  intros h e b m (_ & _ & _ & _ & _ & _ & Hintern & _) Hwf Hall.
-  unfold rev_add_base_hc.
-  split; [apply wf_pt_replace_hc; assumption |].
-  split.
-  - intros k l Hf. rewrite pt_find_replace_hc in Hf by assumption.
-    destruct (Z.eqb k b) eqn:Ek; [| exact (Hall k l Hf)].
-    inversion Hf; subst l.
-    destruct (pt_find b m) as [l0|] eqn:Ep.
-    + destruct (Hall b l0 Ep) as [Hsl0 Hnel0].
-      split; [exact (eq_add_sorted e l0 Hsl0) |].
-      intro Hnil. pose proof (eq_add_length e l0) as Hlen.
-      rewrite Hnil in Hlen. destruct l0; [contradiction | simpl in Hlen; lia].
-    + split; [exact I | discriminate].
-  - split.
-    + intros k l Hf. rewrite pt_find_replace_hc by assumption.
-      destruct (Z.eqb k b) eqn:Ek; [| exists l; split; [exact Hf | intros x H; exact H]].
-      apply Z.eqb_eq in Ek. subst k. rewrite Hf.
-      exists (eq_add e l). split; [reflexivity |].
-      intros x Hx. apply (eq_add_in e l x (proj1 (Hall b l Hf))). right. exact Hx.
-    + rewrite pt_find_replace_hc by assumption. rewrite Z.eqb_refl.
-      destruct (pt_find b m) as [l0|] eqn:Ep.
-      * exists (eq_add e l0). split; [reflexivity |].
-        apply (eq_add_in e l0 e (proj1 (Hall b l0 Ep))). left. reflexivity.
-      * exists [e]. split; [reflexivity | left; reflexivity].
-Qed.
-
-Lemma rev_add_bases_fold_spec : forall h e bs m,
-  wf_hc_hooks h ->
-  wf_ptree m ->
-  (forall k l, pt_find k m = Some l -> strictly_sorted_exprs l /\ l <> []) ->
-  wf_ptree (fold_left (fun acc b => rev_add_base_hc h e b acc) bs m) /\
-  (forall k l, pt_find k (fold_left (fun acc b => rev_add_base_hc h e b acc) bs m) = Some l ->
-     strictly_sorted_exprs l /\ l <> []) /\
-  (forall k l, pt_find k m = Some l ->
-     exists l', pt_find k (fold_left (fun acc b => rev_add_base_hc h e b acc) bs m) = Some l' /\
-                forall x, In x l -> In x l') /\
-  (forall b, In b bs ->
-     exists l', pt_find b (fold_left (fun acc b0 => rev_add_base_hc h e b0 acc) bs m) = Some l' /\
-                In e l').
-Proof.
-  intros h e bs. induction bs as [| b0 r IH]; intros m Hh Hwf Hall; simpl.
-  - split; [exact Hwf | split; [exact Hall | split; [intros k l Hf; exists l; auto | intros b []]]].
-  - destruct (rev_add_base_hc_spec h e b0 m Hh Hwf Hall) as [Hwf1 [Hall1 [Hmono1 [l0 [Hl0 He0]]]]].
-    destruct (IH (rev_add_base_hc h e b0 m) Hh Hwf1 Hall1) as [Hwf2 [Hall2 [Hmono2 Hin2]]].
-    split; [exact Hwf2 | split; [exact Hall2 | split]].
-    + intros k l Hf. destruct (Hmono1 k l Hf) as [l1 [Hf1 Hsub1]].
-      destruct (Hmono2 k l1 Hf1) as [l2 [Hf2 Hsub2]].
-      exists l2. split; [exact Hf2 | intros x Hx; exact (Hsub2 x (Hsub1 x Hx))].
-    + intros b [Heq | Hr]; [| exact (Hin2 b Hr)].
-      subst b0. destruct (Hmono2 b l0 Hl0) as [l2 [Hf2 Hsub2]].
-      exists l2. split; [exact Hf2 | exact (Hsub2 e He0)].
-Qed.
-
-Lemma rev_add_expr_hc_spec : forall h dm e rev,
-  wf_hc_hooks h ->
-  wf_rev_struct rev ->
-  wf_rev_struct (rev_add_expr_hc h dm e rev) /\
-  (forall x, In x (eri_top rev) -> In x (eri_top (rev_add_expr_hc h dm e rev))) /\
-  (forall b l, pt_find b (eri_by_base rev) = Some l ->
-     exists l', pt_find b (eri_by_base (rev_add_expr_hc h dm e rev)) = Some l' /\
-                forall x, In x l -> In x l') /\
-  (In e (eri_top (rev_add_expr_hc h dm e rev)) \/
-   match z_get_bases (expr_deps dm e) with
-   | CvalTypes.BSTop => False
-   | CvalTypes.BSFin bs =>
-       forall b, In b bs ->
-         exists l, pt_find b (eri_by_base (rev_add_expr_hc h dm e rev)) = Some l /\ In e l
-   end).
-Proof.
-  intros h dm e rev Hh [Hwf [Hstop Hall]]. unfold rev_add_expr_hc.
-  destruct (z_get_bases (expr_deps dm e)) as [| bs] eqn:Ebs; simpl.
-  - split; [split; [exact Hwf | split; [exact (eq_add_sorted e (eri_top rev) Hstop) | exact Hall]] |].
-    split; [intros x Hx; apply (eq_add_in e _ x Hstop); right; exact Hx |].
-    split; [intros b l Hf; exists l; auto |].
-    left. apply (eq_add_in e _ e Hstop). left. reflexivity.
-  - destruct (rev_add_bases_fold_spec h e bs (eri_by_base rev) Hh Hwf Hall)
-      as [Hwf' [Hall' [Hmono' Hin']]].
-    split; [split; [exact Hwf' | split; [exact Hstop | exact Hall']] |].
-    split; [intros x Hx; exact Hx |].
-    split; [exact Hmono' | right; exact Hin'].
-Qed.
-
-Lemma rev_remove_base_hc_spec : forall h e b m,
-  wf_hc_hooks h ->
-  wf_ptree m ->
-  (forall k l, pt_find k m = Some l -> strictly_sorted_exprs l /\ l <> []) ->
-  wf_ptree (rev_remove_base_hc h e b m) /\
-  (forall k l, pt_find k (rev_remove_base_hc h e b m) = Some l -> strictly_sorted_exprs l /\ l <> []) /\
-  (forall k l x, x <> e -> pt_find k m = Some l -> In x l ->
-     exists l', pt_find k (rev_remove_base_hc h e b m) = Some l' /\ In x l').
-Proof.
-  intros h e b m (_ & _ & _ & _ & _ & _ & Hintern & _) Hwf Hall.
-  unfold rev_remove_base_hc.
-  split; [apply wf_pt_replace_hc; assumption |].
-  split.
-  - intros k l Hf. rewrite pt_find_replace_hc in Hf by assumption.
-    destruct (Z.eqb k b) eqn:Ek; [| exact (Hall k l Hf)].
-    apply Z.eqb_eq in Ek. subst k.
-    destruct (pt_find b m) as [l0|] eqn:Ep; [| discriminate].
-    destruct (Hall b l0 Ep) as [Hsl0 _].
-    destruct (eq_remove_raw e l0) as [| y r] eqn:Er; [discriminate |].
-    inversion Hf; subst l.
-    split; [rewrite <- Er; exact (eq_remove_raw_sorted e l0 Hsl0) | discriminate].
-  - intros k l x Hne Hf Hxl. rewrite pt_find_replace_hc by assumption.
-    destruct (Z.eqb k b) eqn:Ek; [| exists l; split; assumption].
-    apply Z.eqb_eq in Ek. subst k. rewrite Hf.
-    destruct (Hall b l Hf) as [Hsl _].
-    assert (Hin' : In x (eq_remove_raw e l)) by (apply (eq_remove_raw_in e l x Hsl); split; assumption).
-    destruct (eq_remove_raw e l) as [| y r] eqn:Er; [contradiction |].
-    exists (y :: r). split; [reflexivity | exact Hin'].
-Qed.
-
-Lemma rev_remove_expr_hc_spec : forall h dm e rev,
-  wf_hc_hooks h ->
-  wf_rev_struct rev ->
-  wf_rev_struct (rev_remove_expr_hc h dm e rev) /\
-  (forall x, x <> e -> In x (eri_top rev) -> In x (eri_top (rev_remove_expr_hc h dm e rev))) /\
-  (forall b l x, x <> e -> pt_find b (eri_by_base rev) = Some l -> In x l ->
-     exists l', pt_find b (eri_by_base (rev_remove_expr_hc h dm e rev)) = Some l' /\ In x l').
-Proof.
-  intros h dm e rev Hh [Hwf [Hstop Hall]]. unfold rev_remove_expr_hc.
-  assert (Htop : strictly_sorted_exprs (match eri_top rev with [] => [] | t => eq_remove_raw e t end) /\
-                 forall x, x <> e -> In x (eri_top rev) ->
-                   In x (match eri_top rev with [] => [] | t => eq_remove_raw e t end)).
-  { destruct (eri_top rev) as [| y r] eqn:Et; [split; [exact I | intros x _ []] |].
-    split; [exact (eq_remove_raw_sorted e (y :: r) Hstop) |].
-    intros x Hne Hin. apply (eq_remove_raw_in e (y :: r) x Hstop). split; assumption. }
-  destruct Htop as [Htop_s Htop_in].
-  destruct (z_get_bases (expr_deps dm e)) as [| bs]; simpl.
-  - split; [split; [exact Hwf | split; [exact Htop_s | exact Hall]] |].
-    split; [exact Htop_in | intros b l x _ Hf Hx; exists l; split; assumption].
-  - assert (Hfold : forall bs0 m,
-      wf_ptree m ->
-      (forall k l, pt_find k m = Some l -> strictly_sorted_exprs l /\ l <> []) ->
-      wf_ptree (fold_left (fun acc b => rev_remove_base_hc h e b acc) bs0 m) /\
-      (forall k l, pt_find k (fold_left (fun acc b => rev_remove_base_hc h e b acc) bs0 m) = Some l ->
-         strictly_sorted_exprs l /\ l <> []) /\
-      (forall k l x, x <> e -> pt_find k m = Some l -> In x l ->
-         exists l', pt_find k (fold_left (fun acc b => rev_remove_base_hc h e b acc) bs0 m) = Some l' /\
-                    In x l')).
-    { induction bs0 as [| b0 r IH]; intros m Hwfm Hallm; simpl.
-      - split; [exact Hwfm | split; [exact Hallm | intros k l x _ Hf Hx; exists l; split; assumption]].
-      - destruct (rev_remove_base_hc_spec h e b0 m Hh Hwfm Hallm) as [Hwf1 [Hall1 Hpres1]].
-        destruct (IH _ Hwf1 Hall1) as [Hwf2 [Hall2 Hpres2]].
-        split; [exact Hwf2 | split; [exact Hall2 |]].
-        intros k l x Hne Hf Hx. destruct (Hpres1 k l x Hne Hf Hx) as [l1 [Hf1 Hx1]].
-        exact (Hpres2 k l1 x Hne Hf1 Hx1). }
-    destruct (Hfold bs (eri_by_base rev) Hwf Hall) as [Hwf' [Hall' Hpres']].
-    split; [split; [exact Hwf' | split; [exact Htop_s | exact Hall']] | split; [exact Htop_in | exact Hpres']].
-Qed.
-
-Lemma rev_build_hc_wf : forall h eqs dm,
-  wf_hc_hooks h -> wf_eq_set eqs -> wf_rev_index eqs dm (rev_build_hc h eqs dm).
-Proof.
-  intros h eqs dm Hh [Hpt [Hbk _]]. unfold rev_build_hc. rewrite pt_fold_to_list.
-  assert (Hbucket : forall (b : eq_bucket) rev,
-    wf_rev_struct rev ->
-    wf_rev_struct (fold_left (fun a ec => rev_add_expr_hc h dm (fst ec) a) b rev) /\
-    (forall x, In x (eri_top rev) ->
-       In x (eri_top (fold_left (fun a ec => rev_add_expr_hc h dm (fst ec) a) b rev))) /\
-    (forall k l, pt_find k (eri_by_base rev) = Some l ->
-       exists l', pt_find k (eri_by_base (fold_left (fun a ec => rev_add_expr_hc h dm (fst ec) a) b rev)) = Some l' /\
-                  forall x, In x l -> In x l') /\
-    (forall e c, In (e, c) b ->
-       In e (eri_top (fold_left (fun a ec => rev_add_expr_hc h dm (fst ec) a) b rev)) \/
-       match z_get_bases (expr_deps dm e) with
-       | CvalTypes.BSTop => False
-       | CvalTypes.BSFin bs =>
-           forall k, In k bs ->
-             exists l, pt_find k (eri_by_base (fold_left (fun a ec => rev_add_expr_hc h dm (fst ec) a) b rev)) = Some l /\
-                       In e l
-       end)).
-  { induction b as [| [e0 c0] r IH]; intros rev Hwfr; simpl.
-    - split; [exact Hwfr | split; [intros x H; exact H | split; [intros k l H; exists l; auto | intros e c []]]].
-    - destruct (rev_add_expr_hc_spec h dm e0 rev Hh Hwfr) as [Hwf1 [Htop1 [Hbase1 Hcov1]]].
-      destruct (IH _ Hwf1) as [Hwf2 [Htop2 [Hbase2 Hcov2]]].
-      split; [exact Hwf2 | split; [| split]].
-      + intros x Hx. exact (Htop2 x (Htop1 x Hx)).
-      + intros k l Hf. destruct (Hbase1 k l Hf) as [l1 [Hf1 Hsub1]].
-        destruct (Hbase2 k l1 Hf1) as [l2 [Hf2 Hsub2]].
-        exists l2. split; [exact Hf2 | intros x Hx; exact (Hsub2 x (Hsub1 x Hx))].
-      + intros e c [Heq | Hr]; [| exact (Hcov2 e c Hr)].
-        inversion Heq; subst e0 c0.
-        destruct Hcov1 as [Ht | Hb]; [left; exact (Htop2 e Ht) |].
-        right. destruct (z_get_bases (expr_deps dm e)) as [| bs]; [contradiction |].
-        intros k Hk. destruct (Hb k Hk) as [l1 [Hf1 He1]].
-        destruct (Hbase2 k l1 Hf1) as [l2 [Hf2 Hsub2]].
-        exists l2. split; [exact Hf2 | exact (Hsub2 e He1)]. }
-  assert (Hlist : forall (l : list (Z * eq_bucket)) rev,
-    wf_rev_struct rev ->
-    wf_rev_struct (fold_left (fun a kv => fold_left (fun a0 ec => rev_add_expr_hc h dm (fst ec) a0) (snd kv) a) l rev) /\
-    (forall x, In x (eri_top rev) ->
-       In x (eri_top (fold_left (fun a kv => fold_left (fun a0 ec => rev_add_expr_hc h dm (fst ec) a0) (snd kv) a) l rev))) /\
-    (forall k l0, pt_find k (eri_by_base rev) = Some l0 ->
-       exists l', pt_find k (eri_by_base (fold_left (fun a kv => fold_left (fun a0 ec => rev_add_expr_hc h dm (fst ec) a0) (snd kv) a) l rev)) = Some l' /\
-                  forall x, In x l0 -> In x l') /\
-    (forall hk b e c, In (hk, b) l -> In (e, c) b ->
-       In e (eri_top (fold_left (fun a kv => fold_left (fun a0 ec => rev_add_expr_hc h dm (fst ec) a0) (snd kv) a) l rev)) \/
-       match z_get_bases (expr_deps dm e) with
-       | CvalTypes.BSTop => False
-       | CvalTypes.BSFin bs =>
-           forall k, In k bs ->
-             exists l0, pt_find k (eri_by_base (fold_left (fun a kv => fold_left (fun a0 ec => rev_add_expr_hc h dm (fst ec) a0) (snd kv) a) l rev)) = Some l0 /\
-                        In e l0
-       end)).
-  { induction l as [| [hk0 b0] r IH]; intros rev Hwfr; simpl.
-    - split; [exact Hwfr | split; [intros x H; exact H | split; [intros k l0 H; exists l0; auto | intros hk b e c []]]].
-    - destruct (Hbucket b0 rev Hwfr) as [Hwf1 [Htop1 [Hbase1 Hcov1]]].
-      destruct (IH _ Hwf1) as [Hwf2 [Htop2 [Hbase2 Hcov2]]].
-      split; [exact Hwf2 | split; [| split]].
-      + intros x Hx. exact (Htop2 x (Htop1 x Hx)).
-      + intros k l0 Hf. destruct (Hbase1 k l0 Hf) as [l1 [Hf1 Hsub1]].
-        destruct (Hbase2 k l1 Hf1) as [l2 [Hf2 Hsub2]].
-        exists l2. split; [exact Hf2 | intros x Hx; exact (Hsub2 x (Hsub1 x Hx))].
-      + intros hk b e c [Heq | Hr] Hec; [| exact (Hcov2 hk b e c Hr Hec)].
-        inversion Heq; subst hk0 b0.
-        destruct (Hcov1 e c Hec) as [Ht | Hb]; [left; exact (Htop2 e Ht) |].
-        right. destruct (z_get_bases (expr_deps dm e)) as [| bs]; [contradiction |].
-        intros k Hk. destruct (Hb k Hk) as [l1 [Hf1 He1]].
-        destruct (Hbase2 k l1 Hf1) as [l2 [Hf2 Hsub2]].
-        exists l2. split; [exact Hf2 | exact (Hsub2 e He1)]. }
-  assert (Hwf0 : wf_rev_struct rev_empty).
-  { split; [exact wf_pt_empty | split; [exact I | intros b l Hf; simpl in Hf; rewrite pt_find_empty in Hf; discriminate]]. }
-  destruct (Hlist (pt_to_list eqs) rev_empty Hwf0) as [[Hwf' [Htop' Hall']] [_ [_ Hcov']]].
-  split; [exact Hwf' | split; [exact Htop' | split; [exact Hall' |]]].
-  intros e c Hf. unfold eqs_find in Hf.
-  destruct (pt_find (sym_expr_hash e) eqs) as [b|] eqn:Ep; [| discriminate].
-  destruct (Hbk _ b Ep) as [_ [Hsb _]].
-  apply (alist_find_In_iff b e c Hsb) in Hf.
-  apply (pt_to_list_In_iff eqs Hpt) in Ep.
-  exact (Hcov' (sym_expr_hash e) b e c Ep Hf).
-Qed.
 
 Lemma rev_join_hc_wf : forall h eqs1 eqs2 dm1 dm2 rev1 rev2,
   wf_hc_hooks h ->
@@ -1084,158 +777,107 @@ Proof.
   destruct (eqs_is_empty eqs') eqn:Eemp.
   - apply eqs_is_empty_iff in Eemp. rewrite Eemp. exact (rev_empty_wf dm').
   - pose proof Hh as (_ & _ & _ & _ & _ & _ & Hintern & Hfeq & Hvfeq & _).
-    set (dec_shared := fun (_ : Z) (l1 l2 : list sym_expr) =>
-           if eq_equal l1 l2 then Some l1 else rev_filter_live eqs' (eq_union l1 l2)).
-    assert (Hdec_idem : forall k l, dec_shared k l l = Some l).
-    { intros k l. unfold dec_shared. rewrite (proj2 (eq_equal_eq l l) eq_refl). reflexivity. }
-    set (sh := pt_inter_hc (hc_intern_rev h) (hc_fast_eq_rev h) (hc_val_eq_rev h)
-                 dec_shared (eri_by_base rev1) (eri_by_base rev2)).
-    set (dl := pt_diff_hc (hc_intern_rev h) (hc_fast_eq_rev h) (eri_by_base rev1) (eri_by_base rev2)).
-    set (dr := pt_diff_hc (hc_intern_rev h) (hc_fast_eq_rev h) (eri_by_base rev2) (eri_by_base rev1)).
-    set (ol := pt_filter_map_hc (hc_intern_rev h) (fun _ l => rev_filter_live eqs' l) dl).
-    set (or_t := pt_filter_map_hc (hc_intern_rev h) (fun _ l => rev_filter_live eqs' l) dr).
-    set (du := pt_join_hc (hc_intern_rev h) (hc_fast_eq_rev h) (hc_val_eq_rev h)
-                 (fun _ l1 l2 => rev_bucket_union_idem l1 l2) ol or_t).
-    destruct (pt_inter_hc_spec (hc_intern_rev h) (hc_fast_eq_rev h) (hc_val_eq_rev h)
-                dec_shared Hintern Hfeq Hvfeq Hdec_idem (eri_by_base rev1) (eri_by_base rev2) Hpt1 Hpt2)
-      as [Hwf_sh Hfind_sh]. fold sh in Hwf_sh, Hfind_sh.
-    destruct (pt_diff_hc_spec (hc_intern_rev h) (hc_fast_eq_rev h) Hintern Hfeq
-                (eri_by_base rev1) (eri_by_base rev2) Hpt1 Hpt2) as [Hwf_dl Hfind_dl]. fold dl in Hwf_dl, Hfind_dl.
-    destruct (pt_diff_hc_spec (hc_intern_rev h) (hc_fast_eq_rev h) Hintern Hfeq
-                (eri_by_base rev2) (eri_by_base rev1) Hpt2 Hpt1) as [Hwf_dr Hfind_dr]. fold dr in Hwf_dr, Hfind_dr.
-    destruct (pt_filter_map_hc_wf_and_find (hc_intern_rev h)
-                (fun _ l => rev_filter_live eqs' l) dl Hintern Hwf_dl) as [Hwf_ol Hfind_ol]. fold ol in Hwf_ol, Hfind_ol.
-    destruct (pt_filter_map_hc_wf_and_find (hc_intern_rev h)
-                (fun _ l => rev_filter_live eqs' l) dr Hintern Hwf_dr) as [Hwf_or Hfind_or]. fold or_t in Hwf_or, Hfind_or.
-    destruct (pt_join_hc_spec (hc_intern_rev h) (hc_fast_eq_rev h) (hc_val_eq_rev h)
-                (fun _ l1 l2 => rev_bucket_union_idem l1 l2)
-                Hintern Hfeq Hvfeq (fun _ l => rev_bucket_union_idem_refl l)
-                ol or_t Hwf_ol Hwf_or) as [Hwf_du Hfind_du]. fold du in Hwf_du, Hfind_du.
-    destruct (pt_join_hc_spec (hc_intern_rev h) (hc_fast_eq_rev h) (hc_val_eq_rev h)
-                (fun _ l1 l2 => rev_bucket_union_idem l1 l2)
-                Hintern Hfeq Hvfeq (fun _ l => rev_bucket_union_idem_refl l)
-                sh du Hwf_sh Hwf_du) as [Hwf_res Hfind_res].
+    set (dec_both := fun (_ : Z) (l1 l2 : list sym_expr) =>
+           if hc_val_eq_rev h l1 l2 || eq_equal l1 l2 then Some l1
+           else rev_filter_live eqs' (eq_union l1 l2)).
+    set (on_one := pt_filter_map_hc (hc_intern_rev h) (fun _ l => rev_filter_live eqs' l)).
+    assert (Hmerge : wf_ptree (pt_generic_merge_hc (hc_intern_rev h)
+                                 (fun a b => if hc_fast_eq_rev h a b then Some a else None)
+                                 on_one on_one dec_both
+                                 (eri_by_base rev1) (eri_by_base rev2)) /\
+                     forall k, pt_find k (pt_generic_merge_hc (hc_intern_rev h)
+                                 (fun a b => if hc_fast_eq_rev h a b then Some a else None)
+                                 on_one on_one dec_both
+                                 (eri_by_base rev1) (eri_by_base rev2)) =
+                               merge_spec (fun _ l => rev_filter_live eqs' l)
+                                          (fun _ l => rev_filter_live eqs' l)
+                                          dec_both k
+                                          (pt_find k (eri_by_base rev1))
+                                          (pt_find k (eri_by_base rev2))).
+    { apply pt_generic_merge_hc_spec; try assumption.
+      - intros t Hwt. exact (pt_filter_map_hc_wf_and_find (hc_intern_rev h) (fun _ l => rev_filter_live eqs' l) t Hintern Hwt).
+      - intros t Hwt. exact (pt_filter_map_hc_wf_and_find (hc_intern_rev h) (fun _ l => rev_filter_live eqs' l) t Hintern Hwt).
+      - intros a b res Hwa Hwb Hfs.
+        destruct (hc_fast_eq_rev h a b) eqn:Ef; [| discriminate].
+        inversion Hfs; subst res.
+        split; [exact Hwa |].
+        intro k. unfold merge_spec. rewrite (Hfeq a b Ef k).
+        destruct (pt_find k b) as [v|]; [| reflexivity].
+        unfold dec_both. rewrite (proj2 (eq_equal_eq v v) eq_refl), orb_true_r. reflexivity. }
+    destruct Hmerge as [Hwf_res Hfind_res].
     assert (Hfl_wf : forall l l', strictly_sorted_exprs l -> rev_filter_live eqs' l = Some l' ->
               strictly_sorted_exprs l' /\ l' <> []).
     { intros l l' Hsl Hf. unfold rev_filter_live in Hf.
       destruct (filter (fun e => eqs_contains e eqs') l) as [| x r] eqn:Ef; [discriminate |].
       inversion Hf; subst l'. split; [rewrite <- Ef; exact (filter_sorted _ l Hsl) | discriminate]. }
-    assert (Hall_sh : forall k l, pt_find k sh = Some l ->
-              strictly_sorted_exprs l /\ l <> []).
-    { intros k l Hf. rewrite Hfind_sh in Hf.
-      destruct (pt_find k (eri_by_base rev1)) as [l1|] eqn:E1; [| discriminate].
-      destruct (pt_find k (eri_by_base rev2)) as [l2|] eqn:E2; [| discriminate].
-      unfold dec_shared in Hf. destruct (eq_equal l1 l2); [inversion Hf; subst; exact (Hall1 k l E1) |].
-      exact (Hfl_wf _ l (eq_union_sorted l1 l2 (proj1 (Hall1 k l1 E1)) (proj1 (Hall2 k l2 E2))) Hf). }
-    assert (Hall_ol : forall k l, pt_find k ol = Some l ->
-              strictly_sorted_exprs l /\ l <> []).
-    { intros k l Hf. rewrite Hfind_ol, Hfind_dl in Hf.
-      destruct (pt_find k (eri_by_base rev1)) as [l1|] eqn:E1;
-      destruct (pt_find k (eri_by_base rev2)) as [l2|] eqn:E2; try discriminate.
-      exact (Hfl_wf l1 l (proj1 (Hall1 k l1 E1)) Hf). }
-    assert (Hall_or : forall k l, pt_find k or_t = Some l ->
-              strictly_sorted_exprs l /\ l <> []).
-    { intros k l Hf. rewrite Hfind_or, Hfind_dr in Hf.
-      destruct (pt_find k (eri_by_base rev2)) as [l2|] eqn:E2;
-      destruct (pt_find k (eri_by_base rev1)) as [l1|] eqn:E1; try discriminate.
-      exact (Hfl_wf l2 l (proj1 (Hall2 k l2 E2)) Hf). }
-    assert (Hbu_wf : forall l1 l2,
-      strictly_sorted_exprs l1 /\ l1 <> [] -> strictly_sorted_exprs l2 /\ l2 <> [] ->
-      strictly_sorted_exprs (rev_bucket_union_idem l1 l2) /\ rev_bucket_union_idem l1 l2 <> []).
-    { intros l1 l2 [Hs1 Hne1] [Hs2 _]. unfold rev_bucket_union_idem.
-      destruct (eq_equal l1 l2); [split; assumption |].
-      split; [exact (eq_union_sorted l1 l2 Hs1 Hs2) |].
-      intro Hnil. pose proof (eq_union_length_l l1 l2) as Hlen.
-      rewrite Hnil in Hlen. destruct l1; [contradiction | simpl in Hlen; lia]. }
-    assert (Hall_du : forall k l, pt_find k du = Some l ->
-              strictly_sorted_exprs l /\ l <> []).
-    { intros k l Hf. rewrite Hfind_du in Hf.
-      destruct (pt_find k ol) as [l1|] eqn:E1;
-      destruct (pt_find k or_t) as [l2|] eqn:E2;
-        try discriminate; inversion Hf; subst l.
-      - exact (Hbu_wf l1 l2 (Hall_ol k l1 E1) (Hall_or k l2 E2)).
-      - exact (Hall_ol k l1 E1).
-      - exact (Hall_or k l2 E2). }
+    assert (Htop_eq :
+      eri_top (mk_eq_rev_index
+        (pt_generic_merge_hc (hc_intern_rev h)
+           (fun a b => if hc_fast_eq_rev h a b then Some a else None)
+           on_one on_one dec_both (eri_by_base rev1) (eri_by_base rev2))
+        (match eri_top rev1, eri_top rev2 with
+         | [], [] => []
+         | t1, t2 => eq_union (filter (fun e => eqs_contains e eqs') t1)
+                              (filter (fun e => eqs_contains e eqs') t2)
+         end)) =
+      eq_union (filter (fun e => eqs_contains e eqs') (eri_top rev1))
+               (filter (fun e => eqs_contains e eqs') (eri_top rev2))).
+    { destruct (eri_top rev1); destruct (eri_top rev2); reflexivity. }
     split; [exact Hwf_res |].
-    split; [simpl; exact (eq_union_sorted _ _ (filter_sorted _ _ Htop1) (filter_sorted _ _ Htop2)) |].
+    split; [fold dec_both on_one; rewrite Htop_eq; exact (eq_union_sorted _ _ (filter_sorted _ _ Htop1) (filter_sorted _ _ Htop2)) |].
     split.
-    + intros b l Hf. simpl in Hf. fold dec_shared sh dl dr ol or_t du in Hf. rewrite Hfind_res in Hf.
-      destruct (pt_find b sh) as [l1|] eqn:E1;
-      destruct (pt_find b du) as [l2|] eqn:E2;
-        try discriminate; inversion Hf; subst l.
-      * exact (Hbu_wf l1 l2 (Hall_sh b l1 E1) (Hall_du b l2 E2)).
-      * exact (Hall_sh b l1 E1).
-      * exact (Hall_du b l2 E2).
+    + intros b l Hf. simpl in Hf. fold dec_both on_one in Hf. rewrite Hfind_res in Hf.
+      unfold merge_spec in Hf.
+      destruct (pt_find b (eri_by_base rev1)) as [l1|] eqn:E1;
+      destruct (pt_find b (eri_by_base rev2)) as [l2|] eqn:E2; try discriminate.
+      * unfold dec_both in Hf.
+        destruct (hc_val_eq_rev h l1 l2 || eq_equal l1 l2); [inversion Hf; subst; exact (Hall1 b l E1) |].
+        exact (Hfl_wf _ l (eq_union_sorted l1 l2 (proj1 (Hall1 b l1 E1)) (proj1 (Hall2 b l2 E2))) Hf).
+      * exact (Hfl_wf l1 l (proj1 (Hall1 b l1 E1)) Hf).
+      * exact (Hfl_wf l2 l (proj1 (Hall2 b l2 E2)) Hf).
     + intros e c Hf.
       assert (Hcont : eqs_contains e eqs' = true) by (unfold eqs_contains; rewrite Hf; reflexivity).
       apply (eqs_inter_hc_find h eqs1 eqs2 e c Hh Hwe1 Hwe2) in Hf as [c1 [c2 [Hf1 [Hf2 _]]]].
       destruct (Hcov1 e c1 Hf1) as [Ht1 | Hb1].
-      { left. simpl. apply eq_union_in. left. apply filter_In. split; assumption. }
+      { left. fold dec_both on_one. rewrite Htop_eq. apply eq_union_in. left. apply filter_In. split; assumption. }
       destruct (Hcov2 e c2 Hf2) as [Ht2 | Hb2].
-      { left. simpl. apply eq_union_in. right. apply filter_In. split; assumption. }
+      { left. fold dec_both on_one. rewrite Htop_eq. apply eq_union_in. right. apply filter_In. split; assumption. }
       right.
       destruct (z_get_bases (expr_deps dm1 e)) as [| bs1] eqn:Eb1; [contradiction |].
       destruct (z_get_bases (expr_deps dm2 e)) as [| bs2] eqn:Eb2; [contradiction |].
       destruct (expr_deps_dep_join_bases h dm1 dm2 e Hh Hwd1 Hwd2 bs1 bs2 Eb1 Eb2) as [bs' [Eb' Hsub']].
       fold dm' in Eb'. rewrite Eb'.
-      intros b Hinb. simpl. fold dec_shared sh dl dr ol or_t du. rewrite Hfind_res.
-      assert (Hbu_in : forall l1 l2 x, In x l1 \/ In x l2 -> In x (rev_bucket_union_idem l1 l2)).
-      { intros l1 l2 x Hx. unfold rev_bucket_union_idem.
-        destruct (eq_equal l1 l2) eqn:Eeq.
-        - apply eq_equal_eq in Eeq. subst l2. destruct Hx; assumption.
-        - apply eq_union_in. exact Hx. }
-      assert (Hcase : exists l, (pt_find b sh = Some l \/ pt_find b du = Some l) /\ In e l).
-      { destruct (Hsub' b Hinb) as [Hin1 | Hin2].
-        - destruct (Hb1 b Hin1) as [l1 [Ep1 Hel1]].
-          destruct (pt_find b (eri_by_base rev2)) as [l2|] eqn:Ep2.
-          + assert (Hsh : exists l, pt_find b sh = Some l /\ In e l).
-            { rewrite Hfind_sh, Ep1, Ep2. unfold dec_shared.
-              destruct (eq_equal l1 l2); [exists l1; split; [reflexivity | exact Hel1] |].
-              unfold rev_filter_live.
-              assert (Hin_f : In e (filter (fun x => eqs_contains x eqs') (eq_union l1 l2))).
-              { apply filter_In. split; [apply eq_union_in; left; exact Hel1 | exact Hcont]. }
-              destruct (filter (fun x => eqs_contains x eqs') (eq_union l1 l2)) as [| y r]; [contradiction |].
-              exists (y :: r). split; [reflexivity | exact Hin_f]. }
-            destruct Hsh as [l [Hfl Hel]]. exists l. split; [left; exact Hfl | exact Hel].
-          + assert (Hol : exists l, pt_find b ol = Some l /\ In e l).
-            { rewrite Hfind_ol, Hfind_dl, Ep1, Ep2. unfold rev_filter_live.
-              assert (Hin_f : In e (filter (fun x => eqs_contains x eqs') l1)) by (apply filter_In; auto).
-              destruct (filter (fun x => eqs_contains x eqs') l1) as [| y r]; [contradiction |].
-              exists (y :: r). split; [reflexivity | exact Hin_f]. }
-            destruct Hol as [l [Hfl Hel]].
-            rewrite Hfind_du, Hfl.
-            destruct (pt_find b or_t) as [lr|].
-            * exists (rev_bucket_union_idem l lr). split; [right; reflexivity | exact (Hbu_in l lr e (or_introl Hel))].
-            * exists l. split; [right; reflexivity | exact Hel].
-        - destruct (Hb2 b Hin2) as [l2 [Ep2 Hel2]].
-          destruct (pt_find b (eri_by_base rev1)) as [l1|] eqn:Ep1.
-          + assert (Hsh : exists l, pt_find b sh = Some l /\ In e l).
-            { rewrite Hfind_sh, Ep1, Ep2. unfold dec_shared.
-              destruct (eq_equal l1 l2) eqn:Eeq;
-                [apply eq_equal_eq in Eeq; subst l2; exists l1; split; [reflexivity | exact Hel2] |].
-              unfold rev_filter_live.
+      intros b Hinb. simpl. fold dec_both on_one. rewrite Hfind_res. unfold merge_spec.
+      destruct (Hsub' b Hinb) as [Hin1 | Hin2].
+      * destruct (Hb1 b Hin1) as [l1 [Ep1 Hel1]]. rewrite Ep1.
+        destruct (pt_find b (eri_by_base rev2)) as [l2|] eqn:Ep2.
+        -- unfold dec_both.
+           destruct (hc_val_eq_rev h l1 l2 || eq_equal l1 l2); [exists l1; split; [reflexivity | exact Hel1] |].
+           unfold rev_filter_live.
+           assert (Hin_f : In e (filter (fun x => eqs_contains x eqs') (eq_union l1 l2))).
+           { apply filter_In. split; [apply eq_union_in; left; exact Hel1 | exact Hcont]. }
+           destruct (filter (fun x => eqs_contains x eqs') (eq_union l1 l2)) as [| y r]; [contradiction |].
+           exists (y :: r). split; [reflexivity | exact Hin_f].
+        -- unfold rev_filter_live.
+           assert (Hin_f : In e (filter (fun x => eqs_contains x eqs') l1)) by (apply filter_In; auto).
+           destruct (filter (fun x => eqs_contains x eqs') l1) as [| y r]; [contradiction |].
+           exists (y :: r). split; [reflexivity | exact Hin_f].
+      * destruct (Hb2 b Hin2) as [l2 [Ep2 Hel2]]. rewrite Ep2.
+        destruct (pt_find b (eri_by_base rev1)) as [l1|] eqn:Ep1.
+        -- unfold dec_both.
+           destruct (hc_val_eq_rev h l1 l2 || eq_equal l1 l2) eqn:Eeq.
+           ++ apply orb_true_iff in Eeq as [Hv | Heq];
+                [apply Hvfeq in Hv; subst l2; exists l1; split; [reflexivity | exact Hel2]
+                | apply eq_equal_eq in Heq; subst l2; exists l1; split; [reflexivity | exact Hel2]].
+           ++ unfold rev_filter_live.
               assert (Hin_f : In e (filter (fun x => eqs_contains x eqs') (eq_union l1 l2))).
               { apply filter_In. split; [apply eq_union_in; right; exact Hel2 | exact Hcont]. }
               destruct (filter (fun x => eqs_contains x eqs') (eq_union l1 l2)) as [| y r]; [contradiction |].
-              exists (y :: r). split; [reflexivity | exact Hin_f]. }
-            destruct Hsh as [l [Hfl Hel]]. exists l. split; [left; exact Hfl | exact Hel].
-          + assert (Hor : exists l, pt_find b or_t = Some l /\ In e l).
-            { rewrite Hfind_or, Hfind_dr, Ep2, Ep1. unfold rev_filter_live.
-              assert (Hin_f : In e (filter (fun x => eqs_contains x eqs') l2)) by (apply filter_In; auto).
-              destruct (filter (fun x => eqs_contains x eqs') l2) as [| y r]; [contradiction |].
-              exists (y :: r). split; [reflexivity | exact Hin_f]. }
-            destruct Hor as [l [Hfl Hel]].
-            rewrite Hfind_du, Hfl.
-            destruct (pt_find b ol) as [ll|].
-            * exists (rev_bucket_union_idem ll l). split; [right; reflexivity | exact (Hbu_in ll l e (or_intror Hel))].
-            * exists l. split; [right; reflexivity | exact Hel]. }
-      destruct Hcase as [l [[Hsh | Hdu] Hel]].
-      * rewrite Hsh. destruct (pt_find b du) as [l2|].
-        -- exists (rev_bucket_union_idem l l2). split; [reflexivity | exact (Hbu_in l l2 e (or_introl Hel))].
-        -- exists l. split; [reflexivity | exact Hel].
-      * rewrite Hdu. destruct (pt_find b sh) as [l1|].
-        -- exists (rev_bucket_union_idem l1 l). split; [reflexivity | exact (Hbu_in l1 l e (or_intror Hel))].
-        -- exists l. split; [reflexivity | exact Hel].
+              exists (y :: r). split; [reflexivity | exact Hin_f].
+        -- unfold rev_filter_live.
+           assert (Hin_f : In e (filter (fun x => eqs_contains x eqs') l2)) by (apply filter_In; auto).
+           destruct (filter (fun x => eqs_contains x eqs') l2) as [| y r]; [contradiction |].
+           exists (y :: r). split; [reflexivity | exact Hin_f].
 Qed.
 
 Lemma rev_union_hc_spec : forall h r1 r2,
@@ -1392,39 +1034,8 @@ Definition eqd_empty : eq_domain_state :=
 Definition eqd_top : eq_domain_state :=
   mk_eq_domain_state eqs_empty dep_empty z_top rev_empty.
 
-(** Kill candidates from [cands] whose [expr_deps dm e] intersects [z]. *)
-Fixpoint kill_cands_hc (h : eq_hc_hooks) (dm : dep_map) (z : zone)
-  (cands : list sym_expr) (st : eq_set * eq_rev_index) : eq_set * eq_rev_index :=
-  match cands with
-  | [] => st
-  | e :: rest =>
-      let '(eqs, rev) := st in
-      if z_intersects (expr_deps dm e) z then
-        let '(eqs1, dropped) := eqs_remove_expr_tracked_hc h e eqs in
-        let rev1 := fold_left (fun r x => rev_remove_expr_hc h dm x r) dropped rev in
-        kill_cands_hc h dm z rest (eqs1, rev1)
-      else
-        kill_cands_hc h dm z rest st
-  end.
-
-Fixpoint kill_bases_hc (h : eq_hc_hooks) (dm : dep_map) (z : zone)
-  (by_base0 : rev_map) (bs : list base_id) (st : eq_set * eq_rev_index)
-  : eq_set * eq_rev_index :=
-  match bs with
-  | [] => st
-  | b :: rest =>
-      match pt_find b by_base0 with
-      | None => kill_bases_hc h dm z by_base0 rest st
-      | Some cands => kill_bases_hc h dm z by_base0 rest (kill_cands_hc h dm z cands st)
-      end
-  end.
-
-(** Indexed O(affected) zone invalidation:
-    - When [eqs] is empty, returns immediately in O(1).
-    - When [z] has finite bases ([ZMap m] or [ZTop (BSFin bs) _]), looks up
-      only [eri_top] and each base in [eri_by_base]; untouched classes and
-      bases are never scanned or reallocated!
-    - When [z] is [ZTop BSTop _], falls back to [eqs_kill_zone_hc]. *)
+(** Indexed O(|affected| log N) domain zone invalidation delegating directly
+    to [eqs_kill_zone_indexed_hc]. *)
 Definition eqd_kill_zone_hc (h : eq_hc_hooks) (kt : kill_type) (z : zone)
   (s : eq_domain_state) : eq_domain_state :=
   let mod' :=
@@ -1434,124 +1045,11 @@ Definition eqd_kill_zone_hc (h : eq_hc_hooks) (kt : kill_type) (z : zone)
         else hc_intern_zone h (z_join (eds_modified s) z)
     | KDeleted => eds_modified s
     end in
-  if eqs_is_empty (eds_eqs s) then
-    mk_eq_domain_state eqs_empty (eds_deps s) mod' rev_empty
-  else
-    match z with
-    | ZTop CvalTypes.BSTop _ =>
-        let eqs' := eqs_kill_zone_hc h (eds_deps s) z (eds_eqs s) in
-        let rev' := if eqs_is_empty eqs' then rev_empty else rev_build_hc h eqs' (eds_deps s) in
-        mk_eq_domain_state eqs' (eds_deps s) mod' rev'
-    | ZTop (CvalTypes.BSFin bs) _ =>
-        let st0 := kill_cands_hc h (eds_deps s) z (eri_top (eds_rev s)) (eds_eqs s, eds_rev s) in
-        let '(eqs', rev') := kill_bases_hc h (eds_deps s) z (eri_by_base (eds_rev s)) bs st0 in
-        mk_eq_domain_state eqs' (eds_deps s) mod' rev'
-    | ZMap m =>
-        let st0 := kill_cands_hc h (eds_deps s) z (eri_top (eds_rev s)) (eds_eqs s, eds_rev s) in
-        let '(eqs', rev') := kill_bases_hc h (eds_deps s) z (eri_by_base (eds_rev s)) (map fst m) st0 in
-        mk_eq_domain_state eqs' (eds_deps s) mod' rev'
-    end.
+  let '(eqs', rev') := eqs_kill_zone_indexed_hc h (eds_deps s) z (eds_eqs s) (eds_rev s) in
+  mk_eq_domain_state eqs' (eds_deps s) mod' rev'.
 
 Definition eqd_kill_zone (kt : kill_type) (z : zone) (s : eq_domain_state) : eq_domain_state :=
   eqd_kill_zone_hc eq_hc_default kt z s.
-
-Lemma rev_remove_list_hc_spec : forall h dm dropped eqs rev,
-  wf_hc_hooks h ->
-  wf_rev_index eqs dm rev ->
-  (forall x, In x dropped -> eqs_find x eqs = None) ->
-  wf_rev_index eqs dm (fold_left (fun r x => rev_remove_expr_hc h dm x r) dropped rev).
-Proof.
-  intros h dm dropped. induction dropped as [| d r IH]; intros eqs rev Hh Hwfr Hnone; simpl; [exact Hwfr |].
-  destruct Hwfr as [Hpt [Htop [Hall Hcov]]].
-  destruct (rev_remove_expr_hc_spec h dm d rev Hh (conj Hpt (conj Htop Hall)))
-    as [[Hpt1 [Htop1 Hall1]] [Hptop1 Hpbase1]].
-  apply IH; [exact Hh | | intros x Hx; exact (Hnone x (or_intror Hx))].
-  split; [exact Hpt1 | split; [exact Htop1 | split; [exact Hall1 |]]].
-  intros e c Hfe.
-  assert (Hne : e <> d).
-  { intro Heq. subst d. pose proof (Hnone e (or_introl eq_refl)) as Hn. congruence. }
-  destruct (Hcov e c Hfe) as [Ht | Hb]; [left; exact (Hptop1 e Hne Ht) |].
-  right. destruct (z_get_bases (expr_deps dm e)) as [| bs]; [contradiction |].
-  intros b Hinb. destruct (Hb b Hinb) as [l [Hfl Hel]].
-  exact (Hpbase1 b l e Hne Hfl Hel).
-Qed.
-
-Lemma kill_cands_hc_spec : forall h dm z cands eqs rev,
-  wf_hc_hooks h ->
-  wf_eq_set eqs ->
-  wf_rev_index eqs dm rev ->
-  let '(eqs', rev') := kill_cands_hc h dm z cands (eqs, rev) in
-  wf_eq_set eqs' /\
-  wf_rev_index eqs' dm rev' /\
-  (forall x cx, eqs_find x eqs' = Some cx ->
-     exists c0, eqs_find x eqs = Some c0 /\ forall y, In y cx -> In y c0) /\
-  (forall e, In e cands -> z_intersects (expr_deps dm e) z = true -> eqs_find e eqs' = None).
-Proof.
-  intros h dm z cands. induction cands as [| e r IH]; intros eqs rev Hh Hwfe Hwfr; simpl.
-  - split; [exact Hwfe | split; [exact Hwfr | split; [intros x cx Hfx; exists cx; auto | intros e []]]].
-  - destruct (z_intersects (expr_deps dm e) z) eqn:Eint.
-    + pose proof (eqs_remove_expr_tracked_hc_spec h e eqs Hh Hwfe) as Hrem.
-      destruct (eqs_remove_expr_tracked_hc h e eqs) as [eqs1 dropped].
-      destruct Hrem as [Hwfe1 [Hnone_e [Hnone_d Hsub1]]].
-      assert (Hwfr1_pre : wf_rev_index eqs1 dm rev).
-      { destruct Hwfr as [Hpt [Htop [Hall Hcov]]].
-        split; [exact Hpt | split; [exact Htop | split; [exact Hall |]]].
-        intros x cx Hfx. destruct (Hsub1 x cx Hfx) as [_ [c0 [Hfc0 _]]].
-        exact (Hcov x c0 Hfc0). }
-      pose proof (rev_remove_list_hc_spec h dm dropped eqs1 rev Hh Hwfr1_pre Hnone_d) as Hwfr1.
-      pose proof (IH eqs1 _ Hh Hwfe1 Hwfr1) as Hih.
-      destruct (kill_cands_hc h dm z r (eqs1, _)) as [eqs' rev'].
-      destruct Hih as [Hwfe' [Hwfr' [Hsub2 Hkilled2]]].
-      split; [exact Hwfe' | split; [exact Hwfr' | split]].
-      * intros x cx Hfx. destruct (Hsub2 x cx Hfx) as [c1 [Hfc1 Hinc1]].
-        destruct (Hsub1 x c1 Hfc1) as [_ [c0 [Hfc0 Hinc0]]].
-        exists c0. split; [exact Hfc0 | intros y Hy; exact (proj2 (Hinc0 y (Hinc1 y Hy)))].
-      * intros x [Heq | Hr] Hint; [| exact (Hkilled2 x Hr Hint)].
-        subst x. destruct (eqs_find e eqs') as [ce|] eqn:Efe; [| reflexivity].
-        destruct (Hsub2 e ce Efe) as [c1 [Hfc1 _]]. congruence.
-    + pose proof (IH eqs rev Hh Hwfe Hwfr) as Hih.
-      destruct (kill_cands_hc h dm z r (eqs, rev)) as [eqs' rev'].
-      destruct Hih as [Hwfe' [Hwfr' [Hsub2 Hkilled2]]].
-      split; [exact Hwfe' | split; [exact Hwfr' | split; [exact Hsub2 |]]].
-      intros x [Heq | Hr] Hint; [subst x; congruence | exact (Hkilled2 x Hr Hint)].
-Qed.
-
-Lemma kill_bases_hc_spec : forall h dm z by_base0 bs eqs rev,
-  wf_hc_hooks h ->
-  wf_eq_set eqs ->
-  wf_rev_index eqs dm rev ->
-  let '(eqs', rev') := kill_bases_hc h dm z by_base0 bs (eqs, rev) in
-  wf_eq_set eqs' /\
-  wf_rev_index eqs' dm rev' /\
-  (forall x cx, eqs_find x eqs' = Some cx ->
-     exists c0, eqs_find x eqs = Some c0 /\ forall y, In y cx -> In y c0) /\
-  (forall b l e, In b bs -> pt_find b by_base0 = Some l -> In e l ->
-     z_intersects (expr_deps dm e) z = true -> eqs_find e eqs' = None).
-Proof.
-  intros h dm z by_base0 bs. induction bs as [| b0 r IH]; intros eqs rev Hh Hwfe Hwfr; simpl.
-  - split; [exact Hwfe | split; [exact Hwfr | split; [intros x cx Hfx; exists cx; auto | intros b l e []]]].
-  - destruct (pt_find b0 by_base0) as [cands|] eqn:Eb0.
-    + pose proof (kill_cands_hc_spec h dm z cands eqs rev Hh Hwfe Hwfr) as Hk1.
-      destruct (kill_cands_hc h dm z cands (eqs, rev)) as [eqs1 rev1].
-      destruct Hk1 as [Hwfe1 [Hwfr1 [Hsub1 Hkilled1]]].
-      pose proof (IH eqs1 rev1 Hh Hwfe1 Hwfr1) as Hk2.
-      destruct (kill_bases_hc h dm z by_base0 r (eqs1, rev1)) as [eqs' rev'].
-      destruct Hk2 as [Hwfe' [Hwfr' [Hsub2 Hkilled2]]].
-      split; [exact Hwfe' | split; [exact Hwfr' | split]].
-      * intros x cx Hfx. destruct (Hsub2 x cx Hfx) as [c1 [Hfc1 Hinc1]].
-        destruct (Hsub1 x c1 Hfc1) as [c0 [Hfc0 Hinc0]].
-        exists c0. split; [exact Hfc0 | intros y Hy; exact (Hinc0 y (Hinc1 y Hy))].
-      * intros b l e [Heq | Hr] Hfl Hel Hint; [| exact (Hkilled2 b l e Hr Hfl Hel Hint)].
-        subst b0. rewrite Eb0 in Hfl. inversion Hfl; subst cands.
-        pose proof (Hkilled1 e Hel Hint) as Hn1.
-        destruct (eqs_find e eqs') as [ce|] eqn:Efe; [| reflexivity].
-        destruct (Hsub2 e ce Efe) as [c1 [Hfc1 _]]. congruence.
-    + pose proof (IH eqs rev Hh Hwfe Hwfr) as Hk2.
-      destruct (kill_bases_hc h dm z by_base0 r (eqs, rev)) as [eqs' rev'].
-      destruct Hk2 as [Hwfe' [Hwfr' [Hsub2 Hkilled2]]].
-      split; [exact Hwfe' | split; [exact Hwfr' | split; [exact Hsub2 |]]].
-      intros b l e [Heq | Hr] Hfl Hel Hint; [subst b0; congruence | exact (Hkilled2 b l e Hr Hfl Hel Hint)].
-Qed.
 
 Theorem eqd_kill_zone_hc_wf : forall h kt z s,
   wf_hc_hooks h -> wf_eq_domain_state s -> wf_zone z ->
@@ -1567,26 +1065,10 @@ Proof.
   { destruct kt; [| exact Hm].
     destruct (hc_fast_eq_zone h (eds_modified s) z); [exact Hm | rewrite Hiz; exact (z_join_wf _ _ Hm Hwz)]. }
   unfold eqd_kill_zone_hc.
-  destruct (eqs_is_empty (eds_eqs s));
-    [split; [exact eqs_empty_wf | split; [exact Hd | split; [exact Hmod | exact (rev_empty_wf _)]]] |].
-  destruct z as [[| bs] o | m].
-  - pose proof (eqs_kill_zone_hc_wf h (eds_deps s) (ZTop CvalTypes.BSTop o) (eds_eqs s) Hh He) as Hwfk.
-    split; [exact Hwfk | split; [exact Hd | split; [exact Hmod |]]].
-    destruct (eqs_is_empty (eqs_kill_zone_hc h (eds_deps s) (ZTop CvalTypes.BSTop o) (eds_eqs s))) eqn:Eemp.
-    + apply eqs_is_empty_iff in Eemp. rewrite Eemp. exact (rev_empty_wf _).
-    + exact (rev_build_hc_wf h _ _ Hh Hwfk).
-  - pose proof (kill_cands_hc_spec h (eds_deps s) (ZTop (CvalTypes.BSFin bs) o) (eri_top (eds_rev s)) (eds_eqs s) (eds_rev s) Hh He Hr) as Hk0.
-    destruct (kill_cands_hc h (eds_deps s) (ZTop (CvalTypes.BSFin bs) o) (eri_top (eds_rev s)) (eds_eqs s, eds_rev s)) as [eqs0 rev0].
-    destruct Hk0 as [He0 [Hr0 _]].
-    pose proof (kill_bases_hc_spec h (eds_deps s) (ZTop (CvalTypes.BSFin bs) o) (eri_by_base (eds_rev s)) bs eqs0 rev0 Hh He0 Hr0) as Hk1.
-    destruct (kill_bases_hc h (eds_deps s) (ZTop (CvalTypes.BSFin bs) o) (eri_by_base (eds_rev s)) bs (eqs0, rev0)) as [eqs' rev'].
-    destruct Hk1 as [He' [Hr' _]]. split; [exact He' | split; [exact Hd | split; [exact Hmod | exact Hr']]].
-  - pose proof (kill_cands_hc_spec h (eds_deps s) (ZMap m) (eri_top (eds_rev s)) (eds_eqs s) (eds_rev s) Hh He Hr) as Hk0.
-    destruct (kill_cands_hc h (eds_deps s) (ZMap m) (eri_top (eds_rev s)) (eds_eqs s, eds_rev s)) as [eqs0 rev0].
-    destruct Hk0 as [He0 [Hr0 _]].
-    pose proof (kill_bases_hc_spec h (eds_deps s) (ZMap m) (eri_by_base (eds_rev s)) (map fst m) eqs0 rev0 Hh He0 Hr0) as Hk1.
-    destruct (kill_bases_hc h (eds_deps s) (ZMap m) (eri_by_base (eds_rev s)) (map fst m) (eqs0, rev0)) as [eqs' rev'].
-    destruct Hk1 as [He' [Hr' _]]. split; [exact He' | split; [exact Hd | split; [exact Hmod | exact Hr']]].
+  pose proof (eqs_kill_zone_indexed_hc_wf h (eds_deps s) z (eds_eqs s) (eds_rev s) Hh He Hr) as Hk.
+  destruct (eqs_kill_zone_indexed_hc h (eds_deps s) z (eds_eqs s) (eds_rev s)) as [eqs' rev'].
+  destruct Hk as [He' Hr'].
+  split; [exact He' | split; [exact Hd | split; [exact Hmod | exact Hr']]].
 Qed.
 
 Theorem eqd_kill_zone_wf : forall kt z s,
@@ -1606,70 +1088,17 @@ Lemma eqd_kill_zone_hc_survive_spec : forall h kt z s,
 Proof.
   intros h kt z s Hh [He [Hd [Hm Hr]]] Hwz e c' Hf.
   unfold eqd_kill_zone_hc in Hf.
-  destruct (eqs_is_empty (eds_eqs s)) eqn:Eemp;
-    [simpl in Hf; unfold eqs_find, eqs_empty in Hf; rewrite pt_find_empty in Hf; discriminate |].
-  destruct z as [[| bs] o | m].
-  - simpl in Hf. unfold eqs_kill_zone_hc in Hf.
-    apply (eqs_filter_exprs_hc_find h _ (eds_eqs s) e c' Hh He) in Hf as [c [Hfc [_ Ef]]].
-    split.
-    + exists c. split; [exact Hfc | intros y Hy; exact (proj1 (proj1 (eq_filter_in _ c c' y Ef) Hy))].
-    + intros y Hy.
-      apply (eq_filter_in _ c c' y Ef) in Hy as [_ Hni].
-      apply negb_true_iff in Hni.
-      exact (z_intersects_false_disjoint _ _ (expr_deps_wf _ y Hd) Hwz Hni).
-  - pose proof (kill_cands_hc_spec h (eds_deps s) (ZTop (CvalTypes.BSFin bs) o) (eri_top (eds_rev s)) (eds_eqs s) (eds_rev s) Hh He Hr) as Hk0.
-    destruct (kill_cands_hc h (eds_deps s) (ZTop (CvalTypes.BSFin bs) o) (eri_top (eds_rev s)) (eds_eqs s, eds_rev s)) as [eqs0 rev0].
-    destruct Hk0 as [He0 [Hr0 [Hsub0 Hkill0]]].
-    pose proof (kill_bases_hc_spec h (eds_deps s) (ZTop (CvalTypes.BSFin bs) o) (eri_by_base (eds_rev s)) bs eqs0 rev0 Hh He0 Hr0) as Hk1.
-    destruct (kill_bases_hc h (eds_deps s) (ZTop (CvalTypes.BSFin bs) o) (eri_by_base (eds_rev s)) bs (eqs0, rev0)) as [eqs' rev'].
-    destruct Hk1 as [He' [Hr' [Hsub1 Hkill1]]].
-    simpl in Hf.
-    split.
-    + destruct (Hsub1 e c' Hf) as [c0 [Hfc0 Hinc0]].
-      destruct (Hsub0 e c0 Hfc0) as [c [Hfc Hinc]].
-      exists c. split; [exact Hfc | intros y Hy; exact (Hinc y (Hinc0 y Hy))].
-    + intros y Hy b p Hgy Hgz.
-      pose proof (wf_eq_set_coherent eqs' e c' y He' Hf Hy) as Hfy'.
-      destruct (Hsub1 y c' Hfy') as [cy0 [Hfy0 _]].
-      destruct (Hsub0 y cy0 Hfy0) as [cy [Hfy _]].
-      assert (Hint : z_intersects (expr_deps (eds_deps s) y) (ZTop (CvalTypes.BSFin bs) o) = true).
-      { apply (z_intersects_sound _ _ (expr_deps_wf _ y Hd) Hwz). exists b, p. auto. }
-      destruct Hr as [_ [_ [_ Hcov]]].
-      destruct (Hcov y cy Hfy) as [Htop | Hby].
-      * pose proof (Hkill0 y Htop Hint) as Hn0. congruence.
-      * destruct (z_get_bases (expr_deps (eds_deps s) y)) as [| bsy] eqn:Ebsy; [contradiction |].
-        pose proof (z_get_bases_sound _ b p (expr_deps_wf _ y Hd) Hgy) as Hmb.
-        rewrite Ebsy in Hmb.
-        destruct (Hby b Hmb) as [l [Hfl Hyl]].
-        assert (Hbz : In b bs) by exact Hgz.
-        pose proof (Hkill1 b l y Hbz Hfl Hyl Hint) as Hn1. congruence.
-  - pose proof (kill_cands_hc_spec h (eds_deps s) (ZMap m) (eri_top (eds_rev s)) (eds_eqs s) (eds_rev s) Hh He Hr) as Hk0.
-    destruct (kill_cands_hc h (eds_deps s) (ZMap m) (eri_top (eds_rev s)) (eds_eqs s, eds_rev s)) as [eqs0 rev0].
-    destruct Hk0 as [He0 [Hr0 [Hsub0 Hkill0]]].
-    pose proof (kill_bases_hc_spec h (eds_deps s) (ZMap m) (eri_by_base (eds_rev s)) (map fst m) eqs0 rev0 Hh He0 Hr0) as Hk1.
-    destruct (kill_bases_hc h (eds_deps s) (ZMap m) (eri_by_base (eds_rev s)) (map fst m) (eqs0, rev0)) as [eqs' rev'].
-    destruct Hk1 as [He' [Hr' [Hsub1 Hkill1]]].
-    simpl in Hf.
-    split.
-    + destruct (Hsub1 e c' Hf) as [c0 [Hfc0 Hinc0]].
-      destruct (Hsub0 e c0 Hfc0) as [c [Hfc Hinc]].
-      exists c. split; [exact Hfc | intros y Hy; exact (Hinc y (Hinc0 y Hy))].
-    + intros y Hy b p Hgy Hgz.
-      pose proof (wf_eq_set_coherent eqs' e c' y He' Hf Hy) as Hfy'.
-      destruct (Hsub1 y c' Hfy') as [cy0 [Hfy0 _]].
-      destruct (Hsub0 y cy0 Hfy0) as [cy [Hfy _]].
-      assert (Hint : z_intersects (expr_deps (eds_deps s) y) (ZMap m) = true).
-      { apply (z_intersects_sound _ _ (expr_deps_wf _ y Hd) Hwz). exists b, p. auto. }
-      destruct Hr as [_ [_ [_ Hcov]]].
-      destruct (Hcov y cy Hfy) as [Htop | Hby].
-      * pose proof (Hkill0 y Htop Hint) as Hn0. congruence.
-      * destruct (z_get_bases (expr_deps (eds_deps s) y)) as [| bsy] eqn:Ebsy; [contradiction |].
-        pose proof (z_get_bases_sound _ b p (expr_deps_wf _ y Hd) Hgy) as Hmb.
-        rewrite Ebsy in Hmb.
-        destruct (Hby b Hmb) as [l [Hfl Hyl]].
-        pose proof (z_get_bases_sound (ZMap m) b p Hwz Hgz) as Hbz.
-        simpl in Hbz.
-        pose proof (Hkill1 b l y Hbz Hfl Hyl Hint) as Hn1. congruence.
+  assert (Heq : eds_eqs (let '(eqs', rev') := eqs_kill_zone_indexed_hc h (eds_deps s) z (eds_eqs s) (eds_rev s) in
+                         mk_eq_domain_state eqs' (eds_deps s)
+                           (match kt with
+                            | KModified => if hc_fast_eq_zone h (eds_modified s) z then eds_modified s
+                                           else hc_intern_zone h (z_join (eds_modified s) z)
+                            | KDeleted => eds_modified s
+                            end) rev') =
+                fst (eqs_kill_zone_indexed_hc h (eds_deps s) z (eds_eqs s) (eds_rev s))).
+  { destruct (eqs_kill_zone_indexed_hc h (eds_deps s) z (eds_eqs s) (eds_rev s)); reflexivity. }
+  rewrite Heq in Hf.
+  exact (eqs_kill_zone_indexed_hc_survive_spec h (eds_deps s) z (eds_eqs s) (eds_rev s) Hh He Hd Hwz Hr e c' Hf).
 Qed.
 
 Theorem eqd_kill_zone_hc_sound : forall h kt z s st1 st2,
@@ -1683,9 +1112,7 @@ Theorem eqd_kill_zone_hc_sound : forall h kt z s st1 st2,
 Proof.
   intros h kt z s st1 st2 Hh Hwfs Hwz [Hge Hds1] Hds2 Hagree.
   assert (Hdeps : eds_deps (eqd_kill_zone_hc h kt z s) = eds_deps s).
-  { unfold eqd_kill_zone_hc. destruct (eqs_is_empty (eds_eqs s)); [reflexivity |].
-    destruct z as [[| bs] o | m]; [reflexivity | |];
-      destruct (kill_bases_hc _ _ _ _ _ _); reflexivity. }
+  { unfold eqd_kill_zone_hc. destruct (eqs_kill_zone_indexed_hc _ _ _ _ _); reflexivity. }
   split; [| rewrite Hdeps; exact Hds2].
   intros e c' Hf e1 e2 He1 He2.
   destruct (eqd_kill_zone_hc_survive_spec h kt z s Hh Hwfs Hwz e c' Hf) as [[c [Hfc Hsub]] Hdisj].
@@ -1714,9 +1141,7 @@ Lemma eqd_kill_zone_modified_eq : forall kt z s,
   end.
 Proof.
   intros kt z s. unfold eqd_kill_zone, eqd_kill_zone_hc. simpl.
-  destruct (eqs_is_empty (eds_eqs s)); [reflexivity |].
-  destruct z as [[| bs] o | m]; [reflexivity | |];
-    destruct (kill_bases_hc _ _ _ _ _ _); reflexivity.
+  destruct (eqs_kill_zone_indexed_hc _ _ _ _ _); reflexivity.
 Qed.
 
 Theorem eqd_kill_zone_modified_mono : forall kt z s b p,
@@ -1831,21 +1256,33 @@ Definition eqd_narrow_hc (h : eq_hc_hooks) (s1 s2 : eq_domain_state) : eq_domain
 Definition eqd_narrow (s1 s2 : eq_domain_state) : eq_domain_state :=
   eqd_narrow_hc eq_hc_default s1 s2.
 
+(** Concatenation of pre-call and post-call states:
+    - Keeps [eds_deps post] directly (which is already sound in [st_post] and
+      strictly more precise than [dep_join_hc (eds_deps pre) (eds_deps post)],
+      preventing [dep_empty] / [eri_top] degradation on [CallISFormals]).
+    - O(1) fast path when [eds_eqs pre_k] is empty.
+    - Incremental reverse-index update ([rev_union_hc] or [rev_add_from_eqs_hc]
+      over [pre_k \ post]) with zero full [rev_build_hc] scans. *)
 Definition eqd_concat_hc (h : eq_hc_hooks) (pre post : eq_domain_state) : eq_domain_state :=
   let pre_k := eqd_kill_zone_hc h KDeleted (eds_modified post) pre in
-  let eqs' := eqs_union_hc h (eds_eqs pre_k) (eds_eqs post) in
   let mod' :=
     if hc_fast_eq_zone h (eds_modified pre) (eds_modified post) then eds_modified pre
     else hc_intern_zone h (z_join (eds_modified pre) (eds_modified post)) in
-  if eqs_is_empty eqs' then
-    mk_eq_domain_state eqs_empty dep_empty mod' rev_empty
+  if eqs_is_empty (eds_eqs pre_k) then
+    if eqs_is_empty (eds_eqs post) then
+      mk_eq_domain_state eqs_empty dep_empty mod' rev_empty
+    else
+      mk_eq_domain_state (eds_eqs post) (eds_deps post) mod' (eds_rev post)
   else
-    let dm' := dep_join_hc h (eds_deps pre) (eds_deps post) in
+    let eqs' := eqs_union_hc h (eds_eqs pre_k) (eds_eqs post) in
+    let dm' := eds_deps post in
     let rev' :=
-      if hc_fast_eq_dep h (eds_deps pre) (eds_deps post) then
+      if hc_fast_eq_eqs h (eds_eqs pre_k) (eds_eqs post) then eds_rev post
+      else if hc_fast_eq_dep h (eds_deps pre) (eds_deps post) then
         rev_union_hc h (eds_rev pre_k) (eds_rev post)
       else
-        rev_build_hc h eqs' dm' in
+        rev_add_from_eqs_hc h dm'
+          (eqs_diff_for_union_hc h (eds_eqs pre_k) (eds_eqs post)) (eds_rev post) in
     mk_eq_domain_state eqs' dm' mod' rev'.
 
 Definition eqd_concat (pre post : eq_domain_state) : eq_domain_state :=
@@ -2217,48 +1654,86 @@ Theorem eqd_concat_hc_wf : forall h pre post,
   wf_eq_domain_state (eqd_concat_hc h pre post).
 Proof.
   intros h pre post Hh Hpre Hpost.
-  pose proof Hh as (_ & _ & _ & _ & Hfeq_d & _ & _ & _ & _ & Hiz & _).
+  pose proof Hh as (_ & Hfeq_e & _ & _ & Hfeq_d & _ & _ & _ & _ & Hiz & _).
   destruct Hpre as [Hpe [Hpd [Hpm Hpr]]].
   destruct Hpost as [Hqe [Hqd [Hqm Hqr]]].
   pose proof (eqd_kill_zone_hc_wf h KDeleted (eds_modified post) pre Hh
                 (conj Hpe (conj Hpd (conj Hpm Hpr))) Hqm) as [Hke [Hkd [_ Hkr]]].
   assert (Hdeq : eds_deps (eqd_kill_zone_hc h KDeleted (eds_modified post) pre) = eds_deps pre).
-  { unfold eqd_kill_zone_hc. destruct (eqs_is_empty (eds_eqs pre)); [reflexivity |].
-    destruct (eds_modified post) as [[| bs] o | m]; [reflexivity | |];
-      destruct (kill_bases_hc _ _ _ _ _ _); reflexivity. }
+  { unfold eqd_kill_zone_hc. destruct (eqs_kill_zone_indexed_hc _ _ _ _ _); reflexivity. }
   assert (Hmod : wf_zone (if hc_fast_eq_zone h (eds_modified pre) (eds_modified post)
                           then eds_modified pre
                           else hc_intern_zone h (z_join (eds_modified pre) (eds_modified post)))).
   { destruct (hc_fast_eq_zone h (eds_modified pre) (eds_modified post));
       [exact Hpm | rewrite Hiz; exact (z_join_wf _ _ Hpm Hqm)]. }
   unfold eqd_concat_hc.
-  destruct (eqs_is_empty (eqs_union_hc h _ (eds_eqs post))) eqn:Eemp; simpl.
-  - split; [exact eqs_empty_wf | split; [exact dep_empty_wf | split; [exact Hmod | exact (rev_empty_wf _)]]].
+  destruct (eqs_is_empty (eds_eqs (eqd_kill_zone_hc h KDeleted (eds_modified post) pre))) eqn:Epk.
+  - destruct (eqs_is_empty (eds_eqs post)) eqn:Epq; simpl.
+    + split; [exact eqs_empty_wf | split; [exact dep_empty_wf | split; [exact Hmod | exact (rev_empty_wf _)]]].
+    + split; [exact Hqe | split; [exact Hqd | split; [exact Hmod | exact Hqr]]].
   - pose proof (eqs_union_hc_wf h _ _ Hh Hke Hqe) as Hwu.
-    pose proof (dep_join_hc_wf h _ _ Hh Hpd Hqd) as Hwd.
-    split; [exact Hwu | split; [exact Hwd | split; [exact Hmod |]]].
-    destruct (hc_fast_eq_dep h (eds_deps pre) (eds_deps post)) eqn:Ed.
-    + assert (Hed : eds_deps pre = eds_deps post)
-        by (apply dep_map_eq_of_pt_find; [exact Hpd | exact Hqd | exact (Hfeq_d _ _ Ed)]).
-      rewrite <- Hed, (dep_join_hc_self h _ Hh Hpd).
-      rewrite Hdeq in Hkr. rewrite <- Hed in Hqr.
-      destruct Hkr as [Hpt1 [Htop1 [Hall1 Hcov1]]].
+    split; [exact Hwu | split; [exact Hqd | split; [exact Hmod |]]].
+    simpl.
+    destruct (hc_fast_eq_eqs h (eds_eqs (eqd_kill_zone_hc h KDeleted (eds_modified post) pre)) (eds_eqs post)) eqn:Eeq.
+    + assert (Heqe : eds_eqs (eqd_kill_zone_hc h KDeleted (eds_modified post) pre) = eds_eqs post)
+        by (apply wf_ptree_canonical; [exact (proj1 Hke) | exact (proj1 Hqe) | exact (Hfeq_e _ _ Eeq)]).
       destruct Hqr as [Hpt2 [Htop2 [Hall2 Hcov2]]].
-      destruct (rev_union_hc_spec h _ (eds_rev post) Hh
-                  (conj Hpt1 (conj Htop1 Hall1)) (conj Hpt2 (conj Htop2 Hall2)))
-        as [[Hpt' [Htop' Hall']] [Hptop' Hpbase']].
-      split; [exact Hpt' | split; [exact Htop' | split; [exact Hall' |]]].
-      intros e c Hf. simpl.
-      destruct (eqs_union_hc_in_either h _ _ e c Hh Hke Hqe Hf) as [[c1 Hf1] | [c2 Hf2]].
-      * destruct (Hcov1 e c1 Hf1) as [Ht | Hb]; [left; exact (Hptop' e (or_introl Ht)) |].
-        right. destruct (z_get_bases (expr_deps (eds_deps pre) e)) as [| bs]; [contradiction |].
-        intros b Hinb. destruct (Hb b Hinb) as [l [Hfl Hel]].
-        exact (Hpbase' b l e (or_introl Hfl) Hel).
-      * destruct (Hcov2 e c2 Hf2) as [Ht | Hb]; [left; exact (Hptop' e (or_intror Ht)) |].
-        right. destruct (z_get_bases (expr_deps (eds_deps pre) e)) as [| bs]; [contradiction |].
-        intros b Hinb. destruct (Hb b Hinb) as [l [Hfl Hel]].
-        exact (Hpbase' b l e (or_intror Hfl) Hel).
-    + exact (rev_build_hc_wf h _ _ Hh Hwu).
+      split; [exact Hpt2 | split; [exact Htop2 | split; [exact Hall2 |]]].
+      intros e c Hf.
+      destruct (eqs_union_hc_in_either h _ _ e c Hh Hke Hqe Hf) as [[c1 Hf1] | [c2 Hf2]];
+        [rewrite Heqe in Hf1; exact (Hcov2 e c1 Hf1) | exact (Hcov2 e c2 Hf2)].
+    + destruct (hc_fast_eq_dep h (eds_deps pre) (eds_deps post)) eqn:Ed.
+      * assert (Hed : eds_deps pre = eds_deps post)
+          by (apply dep_map_eq_of_pt_find; [exact Hpd | exact Hqd | exact (Hfeq_d _ _ Ed)]).
+        rewrite Hdeq, Hed in Hkr.
+        destruct Hkr as [Hpt1 [Htop1 [Hall1 Hcov1]]].
+        destruct Hqr as [Hpt2 [Htop2 [Hall2 Hcov2]]].
+        destruct (rev_union_hc_spec h _ (eds_rev post) Hh
+                    (conj Hpt1 (conj Htop1 Hall1)) (conj Hpt2 (conj Htop2 Hall2)))
+          as [[Hpt' [Htop' Hall']] [Hptop' Hpbase']].
+        split; [exact Hpt' | split; [exact Htop' | split; [exact Hall' |]]].
+        intros e c Hf. simpl.
+        destruct (eqs_union_hc_in_either h _ _ e c Hh Hke Hqe Hf) as [[c1 Hf1] | [c2 Hf2]].
+        -- destruct (Hcov1 e c1 Hf1) as [Ht | Hb]; [left; exact (Hptop' e (or_introl Ht)) |].
+           right. destruct (z_get_bases (expr_deps (eds_deps post) e)) as [| bs]; [contradiction |].
+           intros b Hinb. destruct (Hb b Hinb) as [l [Hfl Hel]].
+           exact (Hpbase' b l e (or_introl Hfl) Hel).
+        -- destruct (Hcov2 e c2 Hf2) as [Ht | Hb]; [left; exact (Hptop' e (or_intror Ht)) |].
+           right. destruct (z_get_bases (expr_deps (eds_deps post) e)) as [| bs]; [contradiction |].
+           intros b Hinb. destruct (Hb b Hinb) as [l [Hfl Hel]].
+           exact (Hpbase' b l e (or_intror Hfl) Hel).
+      * set (pk_eqs := eds_eqs (eqd_kill_zone_hc h KDeleted (eds_modified post) pre)) in *.
+        destruct (eqs_diff_for_union_hc_spec h pk_eqs (eds_eqs post) Hh Hke Hqe) as [Hwfd Hfindd].
+        destruct Hqr as [Hpt2 [Htop2 [Hall2 Hcov2]]].
+        destruct (rev_add_from_eqs_hc_spec h (eds_deps post) _ (eds_rev post) Hh Hwfd
+                    (conj Hpt2 (conj Htop2 Hall2)))
+          as [[Hpt' [Htop' Hall']] [Hptop' [Hpbase' Hcov_d]]].
+        split; [exact Hpt' | split; [exact Htop' | split; [exact Hall' |]]].
+        intros e c Hf. simpl.
+        destruct (eqs_union_hc_in_either h _ _ e c Hh Hke Hqe Hf) as [[c1 Hf1] | [c2 Hf2]].
+        -- unfold eqs_find in Hf1.
+           destruct (pt_find (sym_expr_hash e) pk_eqs) as [b1|] eqn:Ep1; [| discriminate].
+           pose proof (Hfindd (sym_expr_hash e)) as Hd. rewrite Ep1 in Hd.
+           destruct (pt_find (sym_expr_hash e) (eds_eqs post)) as [b2|] eqn:Ep2.
+           ++ destruct (eq_bucket_eqb b1 b2) eqn:Eb.
+              ** apply eq_bucket_eqb_eq in Eb. subst b2.
+                 assert (Hf2 : eqs_find e (eds_eqs post) = Some c1) by (unfold eqs_find; rewrite Ep2; exact Hf1).
+                 destruct (Hcov2 e c1 Hf2) as [Ht | Hb]; [left; exact (Hptop' e Ht) |].
+                 right. destruct (z_get_bases (expr_deps (eds_deps post) e)) as [| bs]; [contradiction |].
+                 intros b Hinb. destruct (Hb b Hinb) as [l [Hfl Hel]].
+                 destruct (Hpbase' b l Hfl) as [l' [Hfl' Hsub]].
+                 exists l'. split; [exact Hfl' | exact (Hsub e Hel)].
+              ** destruct Hke as [_ [Hbk1 _]]. destruct (Hbk1 _ b1 Ep1) as [_ [Hsb1 _]].
+                 apply (alist_find_In_iff b1 e c1 Hsb1) in Hf1.
+                 exact (Hcov_d (sym_expr_hash e) b1 e c1 Hd Hf1).
+           ++ destruct Hke as [_ [Hbk1 _]]. destruct (Hbk1 _ b1 Ep1) as [_ [Hsb1 _]].
+              apply (alist_find_In_iff b1 e c1 Hsb1) in Hf1.
+              exact (Hcov_d (sym_expr_hash e) b1 e c1 Hd Hf1).
+        -- destruct (Hcov2 e c2 Hf2) as [Ht | Hb]; [left; exact (Hptop' e Ht) |].
+           right. destruct (z_get_bases (expr_deps (eds_deps post) e)) as [| bs]; [contradiction |].
+           intros b Hinb. destruct (Hb b Hinb) as [l [Hfl Hel]].
+           destruct (Hpbase' b l Hfl) as [l' [Hfl' Hsub]].
+           exists l'. split; [exact Hfl' | exact (Hsub e Hel)].
 Qed.
 
 Theorem eqd_concat_wf : forall pre post,
@@ -2287,12 +1762,12 @@ Proof.
     rewrite <- (eval_sym_expr_frame _ st_pre st_post (eds_modified post) e1 Hpd Hdpre Hagree (Hdisj e1 He1)).
     rewrite <- (eval_sym_expr_frame _ st_pre st_post (eds_modified post) e2 Hpd Hdpre Hagree (Hdisj e2 He2)).
     exact (Hgpre e c Hfc e1 e2 (Hsub e1 He1) (Hsub e2 He2)). }
-  destruct Hpre as [_ [Hpd _]].
-  unfold eqd_concat_hc. destruct (eqs_is_empty (eqs_union_hc h _ (eds_eqs post))).
-  - split; [exact (eqs_empty_sound st_post) | exact (dep_empty_sound_of _ st_post Hqd Hdpost)].
-  - split.
-    + exact (eqs_union_hc_sound h _ _ st_post Hh Hke Hqe Hkg Hgpost).
-    + exact (dep_join_hc_sound_r h _ _ st_post Hh Hpd Hqd Hdpost).
+  unfold eqd_concat_hc.
+  destruct (eqs_is_empty (eds_eqs (eqd_kill_zone_hc h KDeleted (eds_modified post) pre))).
+  - destruct (eqs_is_empty (eds_eqs post)).
+    + split; [exact (eqs_empty_sound st_post) | exact (dep_empty_sound_of _ st_post Hqd Hdpost)].
+    + split; [exact Hgpost | exact Hdpost].
+  - split; [exact (eqs_union_hc_sound h _ _ st_post Hh Hke Hqe Hkg Hgpost) | exact Hdpost].
 Qed.
 
 Theorem eqd_concat_sound : forall pre post st_pre st_post,
@@ -2310,8 +1785,143 @@ Qed.
 (** Section 3: Transfer and query operations                                  *)
 (** ========================================================================= *)
 
+(** Helper lemmas for incremental reverse-index updates when a dependency
+    zone grows in [eqd_add_dep_hc]. *)
+
+Lemma z_get_bases_join_sub_l : forall z1 z2 b,
+  wf_zone z1 -> wf_zone z2 ->
+  bs_mem b (z_get_bases z1) ->
+  bs_mem b (z_get_bases (z_join z1 z2)).
+Proof.
+  intros z1 z2 b Hw1 Hw2 Hm1.
+  destruct (z_get_bases_inhabited z1 b Hw1 Hm1) as [p Hp].
+  apply (z_get_bases_sound _ b p (z_join_wf z1 z2 Hw1 Hw2)).
+  apply (z_join_sound z1 z2 b p Hw1 Hw2). left. exact Hp.
+Qed.
+
+Lemma z_get_bases_join_sub_r : forall z1 z2 b,
+  wf_zone z1 -> wf_zone z2 ->
+  bs_mem b (z_get_bases z2) ->
+  bs_mem b (z_get_bases (z_join z1 z2)).
+Proof.
+  intros z1 z2 b Hw1 Hw2 Hm2.
+  destruct (z_get_bases_inhabited z2 b Hw2 Hm2) as [p Hp].
+  apply (z_get_bases_sound _ b p (z_join_wf z1 z2 Hw1 Hw2)).
+  apply (z_join_sound z1 z2 b p Hw1 Hw2). right. exact Hp.
+Qed.
+
+Lemma z_get_bases_join_top_l : forall z1 z2,
+  z_get_bases z1 = CvalTypes.BSTop ->
+  z_get_bases (z_join z1 z2) = CvalTypes.BSTop.
+Proof.
+  intros [[| l1] o1 | m1] [[| l2] o2 | m2] H; simpl in *; try discriminate; reflexivity.
+Qed.
+
+Lemma z_get_bases_join_top_r : forall z1 z2,
+  z_get_bases z2 = CvalTypes.BSTop ->
+  z_get_bases (z_join z1 z2) = CvalTypes.BSTop.
+Proof.
+  intros [[| l1] o1 | m1] [[| l2] o2 | m2] H; simpl in *; try discriminate; reflexivity.
+Qed.
+
+Lemma expr_deps_update_or_uses_old : forall intern dm lv z_old z' e,
+  (forall x, intern x = x) ->
+  wf_dep_map dm ->
+  dep_find lv dm = Some z_old ->
+  expr_deps (dep_add_hc intern lv z' dm) e = expr_deps dm e \/
+  ((z_get_bases z_old = CvalTypes.BSTop -> z_get_bases (expr_deps dm e) = CvalTypes.BSTop) /\
+   (forall b, bs_mem b (z_get_bases z_old) -> bs_mem b (z_get_bases (expr_deps dm e)))).
+Proof.
+  intros intern dm lv z_old z' e Hintern Hwd Hfold.
+  pose proof (dep_find_wf dm lv z_old Hwd Hfold) as Hwzo.
+  cut ((expr_deps (dep_add_hc intern lv z' dm) e = expr_deps dm e \/
+        ((z_get_bases z_old = CvalTypes.BSTop -> z_get_bases (expr_deps dm e) = CvalTypes.BSTop) /\
+         (forall b, bs_mem b (z_get_bases z_old) -> bs_mem b (z_get_bases (expr_deps dm e))))) /\
+       match e with
+       | ELMem p _ _ =>
+           expr_deps (dep_add_hc intern lv z' dm) p = expr_deps dm p \/
+           ((z_get_bases z_old = CvalTypes.BSTop -> z_get_bases (expr_deps dm p) = CvalTypes.BSTop) /\
+            (forall b, bs_mem b (z_get_bases z_old) -> bs_mem b (z_get_bases (expr_deps dm p))))
+       | _ => True
+       end).
+  { intros [H _]. exact H. }
+  induction e; simpl; split; try exact I; try (left; reflexivity).
+  - rewrite (dep_find_add_hc intern lv z' dm (ELVar vid ty vol) Hintern Hwd).
+    destruct (sym_expr_eqb (ELVar vid ty vol) lv) eqn:Ek.
+    + apply sym_expr_eqb_eq in Ek. subst lv. rewrite Hfold.
+      right. split; [intro Ht; exact Ht | intros b Hb; exact Hb].
+    + left. reflexivity.
+  - rewrite (dep_find_add_hc intern lv z' dm (ELMem e ty vol) Hintern Hwd).
+    destruct (sym_expr_eqb (ELMem e ty vol) lv) eqn:Ek.
+    + apply sym_expr_eqb_eq in Ek. subst lv. rewrite Hfold.
+      right. split.
+      * intro Ht. exact (z_get_bases_join_top_l z_old (expr_deps dm e) Ht).
+      * intros b Hb. exact (z_get_bases_join_sub_l z_old (expr_deps dm e) b Hwzo (expr_deps_wf dm e Hwd) Hb).
+    + destruct (proj1 IHe) as [Hp_eq | [Hp_top Hp_mem]].
+      * left. rewrite Hp_eq. reflexivity.
+      * right.
+        assert (Hwc : wf_zone (match dep_find (ELMem e ty vol) dm with Some z => z | None => z_top end)).
+        { destruct (dep_find (ELMem e ty vol) dm) eqn:Ef; [exact (dep_find_wf _ _ _ Hwd Ef) | exact z_top_wf]. }
+        split.
+        -- intro Ht. exact (z_get_bases_join_top_r _ (expr_deps dm e) (Hp_top Ht)).
+        -- intros b Hb. exact (z_get_bases_join_sub_r _ (expr_deps dm e) b Hwc (expr_deps_wf dm e Hwd) (Hp_mem b Hb)).
+  - exact (proj1 IHe).
+  - destruct e; try (left; reflexivity). exact (proj2 IHe).
+  - exact (proj1 IHe).
+  - destruct (proj1 IHe1) as [H1_eq | [H1_top H1_mem]].
+    + destruct (proj1 IHe2) as [H2_eq | [H2_top H2_mem]].
+      * left. rewrite H1_eq, H2_eq. reflexivity.
+      * right. split.
+        -- intro Ht. exact (z_get_bases_join_top_r _ _ (H2_top Ht)).
+        -- intros b Hb.
+           exact (z_get_bases_join_sub_r _ _ b (expr_deps_wf dm e1 Hwd) (expr_deps_wf dm e2 Hwd) (H2_mem b Hb)).
+    + right. split.
+      * intro Ht. exact (z_get_bases_join_top_l _ _ (H1_top Ht)).
+      * intros b Hb.
+        exact (z_get_bases_join_sub_l _ _ b (expr_deps_wf dm e1 Hwd) (expr_deps_wf dm e2 Hwd) (H1_mem b Hb)).
+  - exact (proj1 IHe).
+Qed.
+
+Lemma rev_add_list_hc_spec : forall h dm cands rev,
+  wf_hc_hooks h ->
+  wf_rev_struct rev ->
+  wf_rev_struct (fold_left (fun r x => rev_add_expr_hc h dm x r) cands rev) /\
+  (forall x, In x (eri_top rev) ->
+     In x (eri_top (fold_left (fun r y => rev_add_expr_hc h dm y r) cands rev))) /\
+  (forall b l, pt_find b (eri_by_base rev) = Some l ->
+     exists l', pt_find b (eri_by_base (fold_left (fun r y => rev_add_expr_hc h dm y r) cands rev)) = Some l' /\
+                forall x, In x l -> In x l') /\
+  (forall e, In e cands ->
+     In e (eri_top (fold_left (fun r y => rev_add_expr_hc h dm y r) cands rev)) \/
+     match z_get_bases (expr_deps dm e) with
+     | CvalTypes.BSTop => False
+     | CvalTypes.BSFin bs =>
+         forall b, In b bs ->
+           exists l, pt_find b (eri_by_base (fold_left (fun r y => rev_add_expr_hc h dm y r) cands rev)) = Some l /\
+                     In e l
+     end).
+Proof.
+  intros h dm cands. induction cands as [| c0 r IH]; intros rev Hh Hwfr; simpl.
+  - split; [exact Hwfr | split; [intros x H; exact H | split; [intros b l H; exists l; auto | intros e []]]].
+  - destruct (rev_add_expr_hc_spec h dm c0 rev Hh Hwfr) as [Hwf1 [Htop1 [Hbase1 Hcov1]]].
+    destruct (IH _ Hh Hwf1) as [Hwf2 [Htop2 [Hbase2 Hcov2]]].
+    split; [exact Hwf2 | split; [| split]].
+    + intros x Hx. exact (Htop2 x (Htop1 x Hx)).
+    + intros b l Hf. destruct (Hbase1 b l Hf) as [l1 [Hf1 Hsub1]].
+      destruct (Hbase2 b l1 Hf1) as [l2 [Hf2 Hsub2]].
+      exists l2. split; [exact Hf2 | intros x Hx; exact (Hsub2 x (Hsub1 x Hx))].
+    + intros e [Heq | Hr]; [| exact (Hcov2 e Hr)].
+      subst c0. destruct Hcov1 as [Ht | Hb]; [left; exact (Htop2 e Ht) |].
+      right. destruct (z_get_bases (expr_deps dm e)) as [| bs]; [contradiction |].
+      intros b Hinb. destruct (Hb b Hinb) as [l1 [Hf1 He1]].
+      destruct (Hbase2 b l1 Hf1) as [l2 [Hf2 Hsub2]].
+      exists l2. split; [exact Hf2 | exact (Hsub2 e He1)].
+Qed.
+
 (** Incremental dependency registration with O(log N) fast path when the
-    lvalue's footprint is unchanged, newly added, or shrinks. *)
+    lvalue's footprint is unchanged, newly added, shrinks, or grows from a
+    non-empty base set (re-indexing only the expressions referencing one
+    existing base [b0] of [z_old], never scanning the whole partition). *)
 Definition eqd_add_dep_hc (h : eq_hc_hooks) (lv : sym_expr) (z : zone)
   (s : eq_domain_state) : eq_domain_state :=
   let z' := hc_intern_zone h z in
@@ -2320,11 +1930,21 @@ Definition eqd_add_dep_hc (h : eq_hc_hooks) (lv : sym_expr) (z : zone)
       if hc_fast_eq_zone h z_old z' || zone_eqb z_old z' then s
       else
         let dm' := dep_add_hc (hc_intern_dep h) lv z' (eds_deps s) in
-        if z_is_included z' z_old then
-          mk_eq_domain_state (eds_eqs s) dm' (eds_modified s) (eds_rev s)
-        else
-          let rev' := if eqs_is_empty (eds_eqs s) then rev_empty else rev_build_hc h (eds_eqs s) dm' in
-          mk_eq_domain_state (eds_eqs s) dm' (eds_modified s) rev'
+        let rev' :=
+          if z_is_included z' z_old then eds_rev s
+          else if eqs_is_empty (eds_eqs s) then rev_empty
+          else
+            match z_get_bases z_old with
+            | CvalTypes.BSTop => eds_rev s
+            | CvalTypes.BSFin (b0 :: _) =>
+                match pt_find b0 (eri_by_base (eds_rev s)) with
+                | None => eds_rev s
+                | Some cands =>
+                    fold_left (fun r e => rev_add_expr_hc h dm' e r) cands (eds_rev s)
+                end
+            | CvalTypes.BSFin [] => rev_build_hc h (eds_eqs s) dm'
+            end in
+        mk_eq_domain_state (eds_eqs s) dm' (eds_modified s) rev'
   | None =>
       let dm' := dep_add_hc (hc_intern_dep h) lv z' (eds_deps s) in
       mk_eq_domain_state (eds_eqs s) dm' (eds_modified s) (eds_rev s)
@@ -2344,27 +1964,69 @@ Proof.
   - destruct (hc_fast_eq_zone h z_old z || zone_eqb z_old z);
       [split; [exact He | split; [exact Hd | split; [exact Hm | exact Hr]]] |].
     pose proof (dep_add_hc_wf (hc_intern_dep h) lv z (eds_deps s) Hintern_d Hwz Hd) as Hd'.
+    split; [exact He | split; [exact Hd' | split; [exact Hm |]]].
+    simpl.
     destruct (z_is_included z z_old) eqn:Einc.
-    + split; [exact He | split; [exact Hd' | split; [exact Hm |]]].
-      split; [exact (proj1 Hr) | split; [exact (proj1 (proj2 Hr)) | split; [exact (proj1 (proj2 (proj2 Hr))) |]]].
-      intros e c Hfe. simpl in Hfe |- *. destruct Hr as [_ [_ [_ Hcov]]].
-        destruct (Hcov e c Hfe) as [Ht | Hb]; [left; exact Ht |].
-        right. destruct (z_get_bases (expr_deps (eds_deps s) e)) as [| bs] eqn:Ebs; [contradiction |].
-        assert (Hsh : forall k zk, dep_find k (eds_deps s) = Some zk ->
-                  exists zk', dep_find k (dep_add_hc (hc_intern_dep h) lv z (eds_deps s)) = Some zk' /\
-                              forall b p, gamma_zone zk' b p -> gamma_zone zk b p).
-        { intros k zk Hfk. rewrite (dep_find_add_hc _ lv z (eds_deps s) k Hintern_d Hd).
-          destruct (sym_expr_eqb k lv) eqn:Ek.
-          - apply sym_expr_eqb_eq in Ek. subst k. rewrite Ef in Hfk. inversion Hfk; subst zk.
-            exists z. split; [reflexivity |].
-            exact (z_is_included_sound z z_old Hwz (dep_find_wf _ _ _ Hd Ef) Einc).
-          - exists zk. split; [exact Hfk | intros b p Hg; exact Hg]. }
-        destruct (expr_deps_shrink_bases (eds_deps s) _ e Hd Hd' Hsh bs Ebs) as [bs' [Ebs' Hsub']].
-        rewrite Ebs'. intros b Hinb. exact (Hb b (Hsub' b Hinb)).
-    + split; [exact He | split; [exact Hd' | split; [exact Hm |]]].
-      destruct (eqs_is_empty (eds_eqs s)) eqn:Eemp;
-        [apply eqs_is_empty_iff in Eemp; rewrite Eemp; exact (rev_empty_wf _)
-        | exact (rev_build_hc_wf h _ _ Hh He)].
+    + split; [exact (proj1 Hr) | split; [exact (proj1 (proj2 Hr)) | split; [exact (proj1 (proj2 (proj2 Hr))) |]]].
+      intros e c Hfe. destruct Hr as [_ [_ [_ Hcov]]].
+      destruct (Hcov e c Hfe) as [Ht | Hb]; [left; exact Ht |].
+      right. destruct (z_get_bases (expr_deps (eds_deps s) e)) as [| bs] eqn:Ebs; [contradiction |].
+      assert (Hsh : forall k zk, dep_find k (eds_deps s) = Some zk ->
+                exists zk', dep_find k (dep_add_hc (hc_intern_dep h) lv z (eds_deps s)) = Some zk' /\
+                            forall b p, gamma_zone zk' b p -> gamma_zone zk b p).
+      { intros k zk Hfk. rewrite (dep_find_add_hc _ lv z (eds_deps s) k Hintern_d Hd).
+        destruct (sym_expr_eqb k lv) eqn:Ek.
+        - apply sym_expr_eqb_eq in Ek. subst k. rewrite Ef in Hfk. inversion Hfk; subst zk.
+          exists z. split; [reflexivity |].
+          exact (z_is_included_sound z z_old Hwz (dep_find_wf _ _ _ Hd Ef) Einc).
+        - exists zk. split; [exact Hfk | intros b p Hg; exact Hg]. }
+      destruct (expr_deps_shrink_bases (eds_deps s) _ e Hd Hd' Hsh bs Ebs) as [bs' [Ebs' Hsub']].
+      rewrite Ebs'. intros b Hinb. exact (Hb b (Hsub' b Hinb)).
+    + destruct (eqs_is_empty (eds_eqs s)) eqn:Eemp;
+        [apply eqs_is_empty_iff in Eemp; rewrite Eemp; exact (rev_empty_wf _) |].
+      destruct (z_get_bases z_old) as [| [| b0 bsr]] eqn:Ezo.
+      * destruct Hr as [Hpt [Htop [Hall Hcov]]].
+        split; [exact Hpt | split; [exact Htop | split; [exact Hall |]]].
+        intros e c Hfe.
+        destruct (expr_deps_update_or_uses_old (hc_intern_dep h) (eds_deps s) lv z_old z e Hintern_d Hd Ef)
+          as [Hsame | [Htop_use _]].
+        -- rewrite Hsame. exact (Hcov e c Hfe).
+        -- pose proof (Htop_use Ezo) as He_top.
+           destruct (Hcov e c Hfe) as [Ht | Hb]; [left; exact Ht |].
+           rewrite He_top in Hb. contradiction.
+      * exact (rev_build_hc_wf h _ _ Hh He).
+      * destruct Hr as [Hpt [Htop [Hall Hcov]]].
+        destruct (pt_find b0 (eri_by_base (eds_rev s))) as [cands|] eqn:Efind0.
+        -- destruct (rev_add_list_hc_spec h (dep_add_hc (hc_intern_dep h) lv z (eds_deps s)) cands (eds_rev s)
+                       Hh (conj Hpt (conj Htop Hall)))
+             as [[Hpt' [Htop' Hall']] [Hptop' [Hpbase' Hcov_c]]].
+           split; [exact Hpt' | split; [exact Htop' | split; [exact Hall' |]]].
+           intros e c Hfe.
+           destruct (expr_deps_update_or_uses_old (hc_intern_dep h) (eds_deps s) lv z_old z e Hintern_d Hd Ef)
+             as [Hsame | [_ Hmem_use]].
+           ++ rewrite Hsame.
+              destruct (Hcov e c Hfe) as [Ht | Hb]; [left; exact (Hptop' e Ht) |].
+              right. destruct (z_get_bases (expr_deps (eds_deps s) e)) as [| bs]; [contradiction |].
+              intros b Hinb. destruct (Hb b Hinb) as [l [Hfl Hel]].
+              destruct (Hpbase' b l Hfl) as [l' [Hfl' Hsub]].
+              exists l'. split; [exact Hfl' | exact (Hsub e Hel)].
+           ++ destruct (Hcov e c Hfe) as [Ht | Hb]; [left; exact (Hptop' e Ht) |].
+              assert (Hb0 : bs_mem b0 (z_get_bases (expr_deps (eds_deps s) e))).
+              { apply Hmem_use. rewrite Ezo. left. reflexivity. }
+              destruct (z_get_bases (expr_deps (eds_deps s) e)) as [| bs]; [contradiction |].
+              destruct (Hb b0 Hb0) as [l [Hfl Hel]].
+              rewrite Efind0 in Hfl. inversion Hfl; subst l.
+              exact (Hcov_c e Hel).
+        -- split; [exact Hpt | split; [exact Htop | split; [exact Hall |]]].
+           intros e c Hfe.
+           destruct (expr_deps_update_or_uses_old (hc_intern_dep h) (eds_deps s) lv z_old z e Hintern_d Hd Ef)
+             as [Hsame | [_ Hmem_use]].
+           ++ rewrite Hsame. exact (Hcov e c Hfe).
+           ++ destruct (Hcov e c Hfe) as [Ht | Hb]; [left; exact Ht |].
+              assert (Hb0 : bs_mem b0 (z_get_bases (expr_deps (eds_deps s) e))).
+              { apply Hmem_use. rewrite Ezo. left. reflexivity. }
+              destruct (z_get_bases (expr_deps (eds_deps s) e)) as [| bs]; [contradiction |].
+              destruct (Hb b0 Hb0) as [l [Hfl _]]. congruence.
   - pose proof (dep_add_hc_wf (hc_intern_dep h) lv z (eds_deps s) Hintern_d Hwz Hd) as Hd'.
     split; [exact He | split; [exact Hd' | split; [exact Hm |]]].
     split; [exact (proj1 Hr) | split; [exact (proj1 (proj2 Hr)) | split; [exact (proj1 (proj2 (proj2 Hr))) |]]].
@@ -2390,70 +2052,133 @@ Proof.
   intros h lv z s st _ Hge Hdm'.
   assert (Heq : eds_eqs (eqd_add_dep_hc h lv z s) = eds_eqs s).
   { unfold eqd_add_dep_hc. destruct (dep_find lv (eds_deps s)); [| reflexivity].
-    destruct (hc_fast_eq_zone h z0 (hc_intern_zone h z) || zone_eqb z0 (hc_intern_zone h z)); [reflexivity |].
-    destruct (z_is_included (hc_intern_zone h z) z0); reflexivity. }
+    destruct (hc_fast_eq_zone h z0 (hc_intern_zone h z) || zone_eqb z0 (hc_intern_zone h z)); reflexivity. }
   split; [rewrite Heq; exact Hge | exact Hdm'].
 Qed.
 
-(** Helper: unite [e1] and [e2] into [eqs] and incrementally index them in [rev]. *)
+(** Helper: unite [e1] and [e2] into [eqs] and incrementally index only newly
+    inserted expressions in [rev] (skipping [rev_add_expr_hc] for expressions
+    already present in [eds_eqs s] or when [e1] and [e2] are already equal). *)
 Definition eqd_unite_state_hc (h : eq_hc_hooks) (e1 e2 : sym_expr) (s : eq_domain_state)
   : eq_domain_state :=
-  if sym_expr_eqb e1 e2 then s
-  else
-    let eqs' := eqs_unite_hc h e1 e2 (eds_eqs s) in
-    let rev' := rev_add_expr_hc h (eds_deps s) e1 (rev_add_expr_hc h (eds_deps s) e2 (eds_rev s)) in
-    mk_eq_domain_state eqs' (eds_deps s) (eds_modified s) rev'.
+  match eq_pair e1 e2 with
+  | Trivial => s
+  | NonTrivial c =>
+      match eqs_find e1 (eds_eqs s) with
+      | Some c1 =>
+          if eq_mem e2 c1 then s
+          else
+            let eqs' := eqs_add_class_hc h c (eds_eqs s) in
+            let rev' :=
+              match eqs_find e2 (eds_eqs s) with
+              | Some _ => eds_rev s
+              | None => rev_add_expr_hc h (eds_deps s) e2 (eds_rev s)
+              end in
+            mk_eq_domain_state eqs' (eds_deps s) (eds_modified s) rev'
+      | None =>
+          let eqs' := eqs_add_class_hc h c (eds_eqs s) in
+          let rev1 :=
+            match eqs_find e2 (eds_eqs s) with
+            | Some _ => eds_rev s
+            | None => rev_add_expr_hc h (eds_deps s) e2 (eds_rev s)
+            end in
+          let rev' := rev_add_expr_hc h (eds_deps s) e1 rev1 in
+          mk_eq_domain_state eqs' (eds_deps s) (eds_modified s) rev'
+      end
+  end.
+
+Lemma eqd_unite_state_hc_eqs : forall h e1 e2 s,
+  eds_eqs (eqd_unite_state_hc h e1 e2 s) = eqs_unite_hc h e1 e2 (eds_eqs s).
+Proof.
+  intros h e1 e2 s. unfold eqd_unite_state_hc, eqs_unite_hc.
+  destruct (eq_pair e1 e2) as [| c]; [reflexivity |].
+  destruct (eqs_find e1 (eds_eqs s)) as [c1|]; [destruct (eq_mem e2 c1); reflexivity | reflexivity].
+Qed.
+
+Lemma eqd_unite_state_hc_deps : forall h e1 e2 s,
+  eds_deps (eqd_unite_state_hc h e1 e2 s) = eds_deps s.
+Proof.
+  intros h e1 e2 s. unfold eqd_unite_state_hc.
+  destruct (eq_pair e1 e2) as [| c]; [reflexivity |].
+  destruct (eqs_find e1 (eds_eqs s)) as [c1|]; [destruct (eq_mem e2 c1); reflexivity | reflexivity].
+Qed.
 
 Lemma eqd_unite_state_hc_wf : forall h e1 e2 s,
   wf_hc_hooks h -> wf_eq_domain_state s -> wf_eq_domain_state (eqd_unite_state_hc h e1 e2 s).
 Proof.
   intros h e1 e2 s Hh [He [Hd [Hm Hr]]]. unfold eqd_unite_state_hc.
-  destruct (sym_expr_eqb e1 e2);
+  destruct (eq_pair e1 e2) as [| c] eqn:Ep;
     [split; [exact He | split; [exact Hd | split; [exact Hm | exact Hr]]] |].
-  split; [exact (eqs_unite_hc_wf h e1 e2 _ Hh He) | split; [exact Hd | split; [exact Hm |]]].
-  destruct Hr as [Hpt [Htop [Hall Hcov]]].
-  destruct (rev_add_expr_hc_spec h (eds_deps s) e2 (eds_rev s) Hh (conj Hpt (conj Htop Hall)))
-    as [Hwf1 [Htop1 [Hbase1 Hcov_e2]]].
-  destruct (rev_add_expr_hc_spec h (eds_deps s) e1 _ Hh Hwf1)
-    as [[Hpt2 [Htop2 Hall2]] [Htop2' [Hbase2 Hcov_e1]]].
-  split; [exact Hpt2 | split; [exact Htop2 | split; [exact Hall2 |]]].
-  intros x cx Hfx. simpl. unfold eqs_unite_hc in Hfx.
-  destruct (eq_pair e1 e2) as [| c] eqn:Ep.
-  - destruct (Hcov x cx Hfx) as [Ht | Hb]; [left; exact (Htop2' x (Htop1 x Ht)) |].
-    right. destruct (z_get_bases (expr_deps (eds_deps s) x)) as [| bs]; [contradiction |].
-    intros b Hinb. destruct (Hb b Hinb) as [l [Hfl Hxl]].
-    destruct (Hbase1 b l Hfl) as [l1 [Hf1 Hsub1]].
-    destruct (Hbase2 b l1 Hf1) as [l2 [Hf2 Hsub2]].
-    exists l2. split; [exact Hf2 | exact (Hsub2 x (Hsub1 x Hxl))].
-  - assert (Hcases : x = e1 \/ x = e2 \/ exists c0, eqs_find x (eds_eqs s) = Some c0).
-    { assert (Hadd : eqs_find x (eqs_add_class_hc h c (eds_eqs s)) = Some cx ->
-                x = e1 \/ x = e2 \/ exists c0, eqs_find x (eds_eqs s) = Some c0).
-      { intro Hfa. unfold eqs_add_class_hc in Hfa.
-        destruct (eqs_collect_merged_spec c (eds_eqs s) c He (eq_pair_wf e1 e2 c Ep)) as [Hwfm Hinm].
-        destruct (eqs_put_class_hc_spec (hc_intern_eqs h) _ _ (eds_eqs s) (proj1 Hh)
-                    (conj (proj1 He) (proj1 (proj2 He))) Hwfm (fun y H => H)) as [_ Hfind'].
-        rewrite Hfind' in Hfa.
-        destruct (existsb (sym_expr_eqb x) (eqs_collect_merged c (eds_eqs s) c)) eqn:Ex.
-        - apply existsb_sym_expr_eqb_iff in Ex. apply Hinm in Ex as [Hxc | [y [cy [_ [Hfy Hxcy]]]]].
-          + apply (eq_pair_in e1 e2 c x Ep) in Hxc as [H | H]; auto.
-          + right. right. exists cy. exact (wf_eq_set_coherent (eds_eqs s) y cy x He Hfy Hxcy).
-        - right. right. exists cx. exact Hfa. }
-      destruct (eqs_find e1 (eds_eqs s)) as [c1|];
-        [destruct (eq_mem e2 c1); [right; right; exists cx; exact Hfx | exact (Hadd Hfx)]
-        | exact (Hadd Hfx)]. }
-    destruct Hcases as [Hx1 | [Hx2 | [c0 Hfx0]]].
-    + subst x. exact Hcov_e1.
-    + subst x. destruct Hcov_e2 as [Ht | Hb]; [left; exact (Htop2' e2 Ht) |].
-      right. destruct (z_get_bases (expr_deps (eds_deps s) e2)) as [| bs]; [contradiction |].
-      intros b Hinb. destruct (Hb b Hinb) as [l1 [Hf1 He2]].
-      destruct (Hbase2 b l1 Hf1) as [l2 [Hf2 Hsub2]].
-      exists l2. split; [exact Hf2 | exact (Hsub2 e2 He2)].
-    + destruct (Hcov x c0 Hfx0) as [Ht | Hb]; [left; exact (Htop2' x (Htop1 x Ht)) |].
-      right. destruct (z_get_bases (expr_deps (eds_deps s) x)) as [| bs]; [contradiction |].
-      intros b Hinb. destruct (Hb b Hinb) as [l [Hfl Hxl]].
-      destruct (Hbase1 b l Hfl) as [l1 [Hf1 Hsub1]].
-      destruct (Hbase2 b l1 Hf1) as [l2 [Hf2 Hsub2]].
-      exists l2. split; [exact Hf2 | exact (Hsub2 x (Hsub1 x Hxl))].
+  assert (Hcases : forall x cx,
+    eqs_find x (eqs_add_class_hc h c (eds_eqs s)) = Some cx ->
+    x = e1 \/ x = e2 \/ exists c0, eqs_find x (eds_eqs s) = Some c0).
+  { intros x cx Hfa. unfold eqs_add_class_hc in Hfa.
+    destruct (eqs_collect_merged_spec c (eds_eqs s) c He (eq_pair_wf e1 e2 c Ep)) as [Hwfm Hinm].
+    destruct (eqs_put_class_hc_spec (hc_intern_eqs h) _ _ (eds_eqs s) (proj1 Hh)
+                (conj (proj1 He) (proj1 (proj2 He))) Hwfm (fun y H => H)) as [_ Hfind'].
+    rewrite Hfind' in Hfa.
+    destruct (existsb (sym_expr_eqb x) (eqs_collect_merged c (eds_eqs s) c)) eqn:Ex.
+    - apply existsb_sym_expr_eqb_iff in Ex. apply Hinm in Ex as [Hxc | [y [cy [_ [Hfy Hxcy]]]]].
+      + apply (eq_pair_in e1 e2 c x Ep) in Hxc as [H | H]; auto.
+      + right. right. exists cy. exact (wf_eq_set_coherent (eds_eqs s) y cy x He Hfy Hxcy).
+    - right. right. exists cx. exact Hfa. }
+  destruct (eqs_find e1 (eds_eqs s)) as [c1|] eqn:Ef1.
+  - destruct (eq_mem e2 c1);
+      [split; [exact He | split; [exact Hd | split; [exact Hm | exact Hr]]] |].
+    split; [exact (eqs_add_class_hc_wf h c _ Hh (eq_pair_wf e1 e2 c Ep) He)
+           | split; [exact Hd | split; [exact Hm |]]].
+    simpl. destruct Hr as [Hpt [Htop [Hall Hcov]]].
+    destruct (eqs_find e2 (eds_eqs s)) as [c2|] eqn:Ef2.
+    + split; [exact Hpt | split; [exact Htop | split; [exact Hall |]]].
+      intros x cx Hfx. destruct (Hcases x cx Hfx) as [-> | [-> | [c0 Hfx0]]];
+        [exact (Hcov e1 c1 Ef1) | exact (Hcov e2 c2 Ef2) | exact (Hcov x c0 Hfx0)].
+    + destruct (rev_add_expr_hc_spec h (eds_deps s) e2 (eds_rev s) Hh (conj Hpt (conj Htop Hall)))
+        as [[Hpt1 [Htop1 Hall1]] [Htop1' [Hbase1 Hcov_e2]]].
+      split; [exact Hpt1 | split; [exact Htop1 | split; [exact Hall1 |]]].
+      intros x cx Hfx. destruct (Hcases x cx Hfx) as [-> | [-> | [c0 Hfx0]]].
+      * destruct (Hcov e1 c1 Ef1) as [Ht | Hb]; [left; exact (Htop1' e1 Ht) |].
+        right. destruct (z_get_bases (expr_deps (eds_deps s) e1)) as [| bs]; [contradiction |].
+        intros b Hinb. destruct (Hb b Hinb) as [l [Hfl Hel]].
+        destruct (Hbase1 b l Hfl) as [l1 [Hf1' Hsub1]]. exists l1. split; [exact Hf1' | exact (Hsub1 e1 Hel)].
+      * exact Hcov_e2.
+      * destruct (Hcov x c0 Hfx0) as [Ht | Hb]; [left; exact (Htop1' x Ht) |].
+        right. destruct (z_get_bases (expr_deps (eds_deps s) x)) as [| bs]; [contradiction |].
+        intros b Hinb. destruct (Hb b Hinb) as [l [Hfl Hxl]].
+        destruct (Hbase1 b l Hfl) as [l1 [Hf1' Hsub1]]. exists l1. split; [exact Hf1' | exact (Hsub1 x Hxl)].
+  - split; [exact (eqs_add_class_hc_wf h c _ Hh (eq_pair_wf e1 e2 c Ep) He)
+           | split; [exact Hd | split; [exact Hm |]]].
+    simpl. destruct Hr as [Hpt [Htop [Hall Hcov]]].
+    destruct (eqs_find e2 (eds_eqs s)) as [c2|] eqn:Ef2.
+    + destruct (rev_add_expr_hc_spec h (eds_deps s) e1 (eds_rev s) Hh (conj Hpt (conj Htop Hall)))
+        as [[Hpt1 [Htop1 Hall1]] [Htop1' [Hbase1 Hcov_e1]]].
+      split; [exact Hpt1 | split; [exact Htop1 | split; [exact Hall1 |]]].
+      intros x cx Hfx. destruct (Hcases x cx Hfx) as [-> | [-> | [c0 Hfx0]]].
+      * exact Hcov_e1.
+      * destruct (Hcov e2 c2 Ef2) as [Ht | Hb]; [left; exact (Htop1' e2 Ht) |].
+        right. destruct (z_get_bases (expr_deps (eds_deps s) e2)) as [| bs]; [contradiction |].
+        intros b Hinb. destruct (Hb b Hinb) as [l [Hfl Hel]].
+        destruct (Hbase1 b l Hfl) as [l1 [Hf1' Hsub1]]. exists l1. split; [exact Hf1' | exact (Hsub1 e2 Hel)].
+      * destruct (Hcov x c0 Hfx0) as [Ht | Hb]; [left; exact (Htop1' x Ht) |].
+        right. destruct (z_get_bases (expr_deps (eds_deps s) x)) as [| bs]; [contradiction |].
+        intros b Hinb. destruct (Hb b Hinb) as [l [Hfl Hxl]].
+        destruct (Hbase1 b l Hfl) as [l1 [Hf1' Hsub1]]. exists l1. split; [exact Hf1' | exact (Hsub1 x Hxl)].
+    + destruct (rev_add_expr_hc_spec h (eds_deps s) e2 (eds_rev s) Hh (conj Hpt (conj Htop Hall)))
+        as [Hwf1 [Htop1 [Hbase1 Hcov_e2]]].
+      destruct (rev_add_expr_hc_spec h (eds_deps s) e1 _ Hh Hwf1)
+        as [[Hpt2 [Htop2 Hall2]] [Htop2' [Hbase2 Hcov_e1]]].
+      split; [exact Hpt2 | split; [exact Htop2 | split; [exact Hall2 |]]].
+      intros x cx Hfx. destruct (Hcases x cx Hfx) as [-> | [-> | [c0 Hfx0]]].
+      * exact Hcov_e1.
+      * destruct Hcov_e2 as [Ht | Hb]; [left; exact (Htop2' e2 Ht) |].
+        right. destruct (z_get_bases (expr_deps (eds_deps s) e2)) as [| bs]; [contradiction |].
+        intros b Hinb. destruct (Hb b Hinb) as [l1 [Hf1' He2]].
+        destruct (Hbase2 b l1 Hf1') as [l2 [Hf2' Hsub2]]. exists l2. split; [exact Hf2' | exact (Hsub2 e2 He2)].
+      * destruct (Hcov x c0 Hfx0) as [Ht | Hb]; [left; exact (Htop2' x (Htop1 x Ht)) |].
+        right. destruct (z_get_bases (expr_deps (eds_deps s) x)) as [| bs]; [contradiction |].
+        intros b Hinb. destruct (Hb b Hinb) as [l [Hfl Hxl]].
+        destruct (Hbase1 b l Hfl) as [l1 [Hf1' Hsub1]].
+        destruct (Hbase2 b l1 Hf1') as [l2 [Hf2' Hsub2]].
+        exists l2. split; [exact Hf2' | exact (Hsub2 x (Hsub1 x Hxl))].
 Qed.
 
 (** Indirect dependencies of an lvalue (pointer footprint for [ELMem]). *)
@@ -2550,9 +2275,9 @@ Proof.
     by exact (eval_sym_expr_frame _ st1 st2 wz e Hwdm Hds1 Hagree Hdisj_e).
   assert (Hlv_eq : eval_sym_expr st2 lv = eval_sym_expr st2 e).
   { rewrite <- He_eq. exact (Hassign Ecan Hvlv Hve Hty Hdisj_lv). }
-  unfold eqd_unite_state_hc. destruct (sym_expr_eqb lv e); [exact Hgk |].
   destruct Hwfk as [Hwke _]. destruct Hgk as [Hgke Hdk].
-  split; [exact (eqs_unite_hc_sound h lv e _ st2 Hh Hwke Hlv_eq Hgke) | exact Hdk].
+  split; [rewrite eqd_unite_state_hc_eqs; exact (eqs_unite_hc_sound h lv e _ st2 Hh Hwke Hlv_eq Hgke)
+         | rewrite eqd_unite_state_hc_deps; exact Hdk].
 Qed.
 
 Theorem eqd_assign_sound : forall lv e wz s st1 st2,
@@ -2650,9 +2375,8 @@ Proof.
     destruct (expr_ty e1) as [? ? | d |]; simpl in Ht1; try contradiction.
     simpl in Hfl. exact (Hnsz Hfl). }
   subst v2.
-  unfold eqd_unite_state_hc. destruct (sym_expr_eqb e1 e2); [split; assumption |].
-  split; [| exact Hd].
-  apply (eqs_unite_hc_sound h e1 e2 _ st Hh He); [congruence | exact Hge].
+  split; [rewrite eqd_unite_state_hc_eqs; apply (eqs_unite_hc_sound h e1 e2 _ st Hh He); [congruence | exact Hge]
+         | rewrite eqd_unite_state_hc_deps; exact Hd].
 Qed.
 
 Theorem eqd_assume_eq_sound : forall e1 e2 nsz s st v1 v2,
@@ -2930,11 +2654,9 @@ Lemma eqd_assign_hc_deps : forall h lv e wz s,
 Proof.
   intros h lv e wz s.
   assert (Hkill : eds_deps (eqd_kill_zone_hc h KModified wz s) = eds_deps s).
-  { unfold eqd_kill_zone_hc. destruct (eqs_is_empty (eds_eqs s)); [reflexivity |].
-    destruct wz as [[| bs] o | m]; [reflexivity | |];
-      destruct (kill_bases_hc _ _ _ _ _ _); reflexivity. }
+  { unfold eqd_kill_zone_hc. destruct (eqs_kill_zone_indexed_hc _ _ _ _ _); reflexivity. }
   unfold eqd_assign_hc. destruct (_ && _ && _ && _ && _ && _); [| exact Hkill].
-  unfold eqd_unite_state_hc. destruct (sym_expr_eqb lv e); exact Hkill.
+  rewrite eqd_unite_state_hc_deps. exact Hkill.
 Qed.
 
 Lemma eqd_bind_formals_hc_sound_aux : forall h dm formals st1 st2,

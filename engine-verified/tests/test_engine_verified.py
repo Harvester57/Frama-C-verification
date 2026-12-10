@@ -136,6 +136,10 @@ GATING_CATEGORIES: frozenset[str] = frozenset({"soundness", "crash", "precision_
 # CompCert floats or Mem.load depend on the 4 Stdlib.Reals axioms and nothing else.
 REALS_ONLY_THEOREMS: frozenset[str] = frozenset(
     {
+        "EvalExprs.b64_to_flt_eq_B2BSN",
+        "EvalExprs.b32_to_flt_eq_B2BSN",
+        "EvalExprs.b64_to_flt_of_bits",
+        "EvalExprs.b32_to_flt_of_bits",
         "EvalExprs.engine_ev_expr_sound",
         "EvalExprs.engine_ev_expr_defined",
         "EvalExprs.engine_ev_lvalue_sound",
@@ -226,9 +230,18 @@ ALLOWED_REALS_AXIOMS: tuple[str, ...] = (
 )
 
 # Direct references of the extracted code to OCaml / Zarith library values outside the shims: the
-# realization of nat (Stdlib.succ) and the hand-written realization of B754_finite in Extract.v.
+# realization of nat (Stdlib.succ) and the inherited cvalue-verified bit-level float conversions
+# (IvalUnified.flt32_of_bits / flt64_of_bits via Stdlib.Int32 / Stdlib.Int64).  Zero Stdlib.ldexp or Q.*.
 ALLOWED_DIRECT_RUNTIME_REFS: frozenset[str] = frozenset(
-    {"Stdlib.succ", "Stdlib.ldexp", "Stdlib.Float.neg", "Q.of_bigint", "Q.to_float", "Q.to_int"}
+    {
+        "Stdlib.succ",
+        "Stdlib.Int32.shift_left",
+        "Stdlib.Int32.logor",
+        "Stdlib.Int32.float_of_bits",
+        "Stdlib.Int64.shift_left",
+        "Stdlib.Int64.logor",
+        "Stdlib.Int64.float_of_bits",
+    }
 )
 
 MARKDOWN_DOCS: tuple[Path, ...] = (PROTO_ROOT / "README.md", PROTO_ROOT / "TCB_AUDIT.md", PLAN_DOC)
@@ -803,13 +816,20 @@ def test_extracted_ocaml_hygiene() -> None:
     assert not unsafe, f"Extracted code references runtime modules outside the pure core: {unsafe}"
     assert "Zarith_shim." in ml_code
     assert "Float_shim." in ml_code
-    direct = set(re.findall(r"\b(?:Stdlib|Q)\.[A-Za-z_.]+", ml_code))
+    direct = set(re.findall(r"\b(?:Stdlib|Q)\.[A-Za-z0-9_.]+", ml_code))
     assert direct == ALLOWED_DIRECT_RUNTIME_REFS, f"Unexpected direct runtime references: {sorted(direct)}"
-    # The hand-written realization of B754_finite is used at exactly one place (Binary.B2BSN).
-    assert ml_code.count("Stdlib.ldexp") == 1
-    # The bit-level float realizations inherited from cvalue-verified are not part of this closure.
-    inherited = sorted(set(re.findall(r"\bInt(?:32|64)\.(?:bits_of_float|float_of_bits)\b", ml_code)))
-    assert not inherited, f"Unexpected OCaml bit-level float primitives: {inherited}"
+    # Zero legacy Stdlib.ldexp / Q.* / B2BSN finite-float conversion or float pruning stubs.
+    assert "Stdlib.ldexp" not in ml_code, "engine_core_rocq.ml must not use Stdlib.ldexp"
+    assert "Q.to_float" not in ml_code, "engine_core_rocq.ml must not use Q.to_float"
+    assert "Q.of_bigint" not in ml_code, "engine_core_rocq.ml must not use Q.of_bigint"
+    assert "Q.to_int" not in ml_code, "engine_core_rocq.ml must not use Q.to_int"
+    assert "Stdlib.Float.neg" not in ml_code, "engine_core_rocq.ml must not use Stdlib.Float.neg"
+    assert "b2BSN" not in ml_code, "Binary.B2BSN must be unreachable in engine_core_rocq.ml"
+    assert "(fun _ _ _ -> Float_shim.f_nan)" not in ml_code, "B754_finite stub must not appear"
+    assert "(fun _ _ _ _ _ -> Float_shim.f_nan)" not in ml_code, "binary_float match stub must not appear"
+    assert "bits_of_b64" in ml_code and "bits_of_b32" in ml_code, (
+        "Expected Rocq-extracted Flocq Bits.bits_of_b64 / bits_of_b32 in engine_core_rocq.ml"
+    )
 
 
 @pytest.mark.unit

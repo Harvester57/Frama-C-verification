@@ -243,6 +243,7 @@ let run_all () =
         | L (k, v) -> `Leaf (k, v)
         | Br (p, b, l, r) -> `Branch (p, b, l, r)
       let mk_leaf k v = L (k, v)
+      let mk_branch p b l r = Br (p, b, l, r)
       let intern_val v = v
       let hash_val v = v
       let val_phys_eq = Int.equal
@@ -254,8 +255,12 @@ let run_all () =
   let l2 = Toy.Hc.intern (Toy.L (Z.of_int 2, 99)) in
   let b1 = Toy.Hc.intern (Toy.Br (Z.zero, Z.one, l1a, l2)) in
   let b2 = Toy.Hc.intern (Toy.Br (Z.zero, Z.one, l1b, l2)) in
+  let b1_fresh = Toy.Br (Z.zero, Z.one, Toy.L (Z.of_int 1, 42), Toy.L (Z.of_int 2, 99)) in
+  let b1_rehashed = Toy.Hc.intern_rec b1_fresh in
   check "Make_ptree_hc: equal leaves share physical identity" (Toy.Hc.phys_eq l1a l1b);
   check "Make_ptree_hc: equal branches share physical identity" (Toy.Hc.phys_eq b1 b2);
+  check "Make_ptree_hc: intern_rec re-interns unshared tree to canonical node"
+    (not (Toy.Hc.phys_eq b1 b1_fresh) && Toy.Hc.phys_eq b1 b1_rehashed);
   check "Make_ptree_hc: Empty tag = 0, non-empty tag > 0 and equal"
     (Toy.Hc.tag_of Toy.E = 0 && Toy.Hc.tag_of b1 > 0 && Toy.Hc.tag_of b1 = Toy.Hc.tag_of b2);
   check "opt_to_bottom / bottom_to_opt roundtrip"
@@ -400,6 +405,121 @@ let run_all () =
     in
     check_zone (Printf.sprintf "gen_zone_%d" i) z
   done;
+
+  (* 5. Multi-project isolation, Project.copy, Project.clear, and Project.save/load *)
+  let module TestCache = B.Make_project_ephemeron_cache (struct
+    type key = Base.Hptset.t
+    type value = string
+    let name = "Test_dropin_bridge.TestCache"
+    let equal = Base.Hptset.equal
+    let hash = Base.Hptset.hash
+    let initial_size = 16
+  end) in
+  let proj_orig = Project.current () in
+  let proj_a = Project.create "bridge_proj_a" in
+  let proj_b = Project.create "bridge_proj_b" in
+  let base_a0 = ref Base.null and base_a1 = ref Base.null in
+  let s0_a = ref Base.Hptset.empty in
+  let bid_a0 = ref Z.zero and bid_a1 = ref Z.zero in
+  let zid_a0 = ref Z.zero and tid_a_int = ref Z.zero and tid_a_dbl = ref Z.zero in
+  Project.on proj_a (fun () ->
+    Ast.compute ();
+    let bs = make_dummy_bases 2 in
+    base_a0 := bs.(0); base_a1 := bs.(1);
+    bid_a0 := B.bijective_bid bs.(0);
+    bid_a1 := B.bijective_bid bs.(1);
+    zid_a0 := Dropin_glue.zid bs.(0);
+    tid_a_int := Dropin_glue.typ_id Cil_const.intType;
+    tid_a_dbl := Dropin_glue.typ_id Cil_const.doubleType;
+    s0_a := Base.Hptset.singleton bs.(0);
+    TestCache.replace !s0_a "from_proj_a") ();
+  check "multiproject: proj_a interned ids start at 1"
+    (Z.equal !bid_a0 Z.one && Z.equal !bid_a1 (Z.of_int 2)
+     && Z.equal !tid_a_int Z.one && Z.equal !tid_a_dbl (Z.of_int 2));
+
+  let base_opt_eq = Option.equal Base.equal in
+  Project.on proj_b (fun () ->
+    Ast.compute ();
+    let bs = make_dummy_bases 2 in
+    (* Project B must not see Project A's bases or types *)
+    check "multiproject: proj_b has empty base_of_bijective_bid before interning"
+      (B.base_of_bijective_bid !bid_a0 = None);
+    check "multiproject: proj_b has empty base_of_zid before interning"
+      (Dropin_glue.base_of_zid !zid_a0 = None);
+    let bid_b0 = B.bijective_bid bs.(0) in
+    let tid_b_dbl = Dropin_glue.typ_id Cil_const.doubleType in
+    check "multiproject: proj_b bijective_bid starts fresh at 1"
+      (Z.equal bid_b0 Z.one && base_opt_eq (B.base_of_bijective_bid Z.one) (Some bs.(0)));
+    check "multiproject: proj_b typ_id starts fresh at 1 (double -> 1, not 2)"
+      (Z.equal tid_b_dbl Z.one);
+    let sb0 = Base.Hptset.singleton bs.(0) in
+    check "multiproject: proj_b ephemeron cache does not leak proj_a"
+      (TestCache.find_opt sb0 = None)) ();
+
+  (* Switching back to proj_a must preserve proj_a's exact mappings *)
+  Project.on proj_a (fun () ->
+    check "multiproject: proj_a bijective_bid intact after proj_b"
+      (base_opt_eq (B.base_of_bijective_bid !bid_a0) (Some !base_a0)
+       && base_opt_eq (B.base_of_bijective_bid !bid_a1) (Some !base_a1));
+    check "multiproject: proj_a base_of_zid intact after proj_b"
+      (base_opt_eq (Dropin_glue.base_of_zid !zid_a0) (Some !base_a0));
+    check "multiproject: proj_a typ_id intact after proj_b"
+      (Z.equal (Dropin_glue.typ_id Cil_const.doubleType) (Z.of_int 2));
+    check "multiproject: proj_a ephemeron cache intact after proj_b"
+      (TestCache.find_opt !s0_a = Some "from_proj_a")) ();
+
+  (* Project.copy of all Dropin_glue/Dropin_bridge interning states *)
+  let proj_c = Project.create "bridge_proj_c" in
+  let sel = State_selection.of_list [
+    Dropin_glue.Base_table.self; Dropin_glue.Typ_table.self; Dropin_glue.Typ_counter.self;
+    B.Bij_tbl.self; B.Bij_rev.self; B.Bij_counter.self; TestCache.State.self;
+  ] in
+  check_no_exn "multiproject: Project.copy succeeds on interning + cache states" (fun () ->
+    Project.copy ~selection:sel ~src:proj_a proj_c; true);
+  Project.on proj_c (fun () ->
+    check "multiproject: proj_c received proj_a interned ids"
+      (base_opt_eq (B.base_of_bijective_bid !bid_a0) (Some !base_a0)
+       && base_opt_eq (Dropin_glue.base_of_zid !zid_a0) (Some !base_a0)
+       && Z.equal (Dropin_glue.typ_id Cil_const.doubleType) (Z.of_int 2));
+    check "multiproject: proj_c starts with fresh empty ephemeron cache"
+      (TestCache.find_opt (Base.Hptset.singleton !base_a0) = None)) ();
+
+  (* Project.clear on proj_c resets proj_c without touching proj_a *)
+  Project.clear ~project:proj_c ();
+  Project.on proj_c (fun () ->
+    check "multiproject: Project.clear resets proj_c interning tables"
+      (B.base_of_bijective_bid !bid_a0 = None
+       && Dropin_glue.base_of_zid !zid_a0 = None
+       && Z.equal (Dropin_glue.typ_id Cil_const.doubleType) Z.one)) ();
+  Project.on proj_a (fun () ->
+    check "multiproject: clearing proj_c did not affect proj_a"
+      (base_opt_eq (B.base_of_bijective_bid !bid_a0) (Some !base_a0)
+       && Z.equal (Dropin_glue.typ_id Cil_const.doubleType) (Z.of_int 2))) ();
+
+  (* Project.create_by_copy and Project.save / Project.load round-trip *)
+  let proj_d = Project.create_by_copy ~last:false ~src:proj_a "bridge_proj_d" in
+  Project.on proj_d (fun () ->
+    check "multiproject: Project.create_by_copy preserves interned ids"
+      (base_opt_eq (B.base_of_bijective_bid !bid_a0) (Some !base_a0)
+       && base_opt_eq (Dropin_glue.base_of_zid !zid_a0) (Some !base_a0)
+       && Z.equal (Dropin_glue.typ_id Cil_const.doubleType) (Z.of_int 2))) ();
+
+  let sav_path = Filename.temp_file "test_dropin_bridge_" ".sav" in
+  check_no_exn "multiproject: Project.save + Project.load roundtrip" (fun () ->
+    Project.save ~project:proj_a (Filepath.of_string sav_path);
+    let proj_loaded = Project.load ~name:"bridge_proj_loaded" (Filepath.of_string sav_path) in
+    let ok = Project.on proj_loaded (fun () ->
+      let b0_ok = base_opt_eq (B.base_of_bijective_bid !bid_a0) (Some !base_a0) in
+      let z0_ok = base_opt_eq (Dropin_glue.base_of_zid !zid_a0) (Some !base_a0) in
+      let t_ok = Z.equal (Dropin_glue.typ_id Cil_const.doubleType) (Z.of_int 2) in
+      let next_t = Dropin_glue.typ_id Cil_const.floatType in
+      b0_ok && z0_ok && t_ok && Z.equal next_t (Z.of_int 3)) () in
+    Project.remove ~project:proj_loaded ();
+    (try Sys.remove sav_path with Sys_error _ -> ());
+    ok);
+
+  Project.set_current proj_orig;
+  List.iter (fun p -> Project.remove ~project:p ()) [ proj_a; proj_b; proj_c; proj_d ];
 
   Printf.printf "[test_dropin_bridge] total=%d passed=%d failed=%d\n%!"
     !total (!total - !failures) !failures;

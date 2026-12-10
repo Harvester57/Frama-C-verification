@@ -377,7 +377,7 @@ Proof.
   assert (Hlv_eq : eval_sym_expr st2 lv = eval_sym_expr st2 e).
   { rewrite <- (Hframe_e Hdisj_e). exact (Hassign Ecan Hvlv Hve Hty Hdisj_lv). }
   destruct Hwfk as [Hwke _].
-  unfold eqd_unite_state_hc. destruct (sym_expr_eqb lv e); [exact Hgk |].
+  rewrite eqd_unite_state_hc_eqs.
   exact (eqs_unite_sound lv e _ st2 Hwke Hlv_eq Hgk).
 Qed.
 
@@ -526,10 +526,10 @@ Proof.
   pose proof (proj1 (eqd_kill_zone_hc_wf eq_hc_default KDeleted prz post eq_hc_default_wf Hpost Hwprz)) as Hwf_kp.
   pose proof (proj1 (eqd_kill_zone_hc_wf eq_hc_default KDeleted mrev pre eq_hc_default_wf Hpre Hwmrev)) as Hwf_kr.
   destruct mode; simpl; [exact Hkill_post | |];
-    unfold eqd_concat_hc;
-    (destruct (eqs_is_empty (eqs_union_hc eq_hc_default _ _));
-     [exact (eqs_empty_sound st_final)
-     | exact (eqs_union_hc_sound eq_hc_default _ _ st_final eq_hc_default_wf Hwf_kr Hwf_kp Hkill_pre Hkill_post)]).
+    unfold eqd_concat_hc; simpl eds_modified; simpl eds_eqs;
+    (destruct (eqs_is_empty _);
+     [destruct (eqs_is_empty _); simpl; [exact (eqs_empty_sound st_final) | exact Hkill_post]
+     | simpl; exact (eqs_union_hc_sound eq_hc_default _ _ st_final eq_hc_default_wf Hwf_kr Hwf_kp Hkill_pre Hkill_post)]).
 Qed.
 
 (** Concrete witness for GH #181 ([new_rec_substitution.c]):

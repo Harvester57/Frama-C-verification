@@ -19,21 +19,21 @@ Independent axiom, shim, extraction and oracle audit for the formally verified `
 | :--- | ---: | ---: | ---: | :--- |
 | [`./rocq/EngineTypes.v`](./rocq/EngineTypes.v) | 424 | 0 | 9 | Frozen types, alarm keys and sets, `gamma` against Clight states, `eval_ops` contract |
 | [`./rocq/AlarmsetSpec.v`](./rocq/AlarmsetSpec.v) | 895 | 61 | 21 | `Alarmset` statuses and sets, lattice laws, soundness |
-| [`./rocq/EvalExprs.v`](./rocq/EvalExprs.v) | 5,102 | 14 | 270 | Abstract evaluation of `Clight.expr`, alarms, backward reduction, progress |
+| [`./rocq/EvalExprs.v`](./rocq/EvalExprs.v) | 5,162 | 18 | 270 | Abstract evaluation of `Clight.expr`, verified `b64_to_flt`/`b32_to_flt`, alarms, backward reduction, progress |
 | [`./rocq/TransferStmt.v`](./rocq/TransferStmt.v) | 2,726 | 21 | 118 | State lattice, `fixpoint_loop`, statement transfer over `Clight.statement` |
 | [`./rocq/EngineApi.v`](./rocq/EngineApi.v) | 1,078 | 31 | 10 | 64-operation extraction API over the mini-AST and its re-exported theorems |
 | [`./rocq/ClightBridge.v`](./rocq/ClightBridge.v) | 1,258 | 32 | 15 | End-to-end theorems against `Clight` / `ClightBigstep` |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 514 | 0 | 0 | `Print Assumptions` and extraction directives |
-| **Total of these seven files** | **11,997** | **159** | **443** | **`602` proved statements** |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 512 | 0 | 0 | `Print Assumptions` and extraction directives |
+| **Total of these seven files** | **12,055** | **163** | **443** | **`606` proved statements** |
 
-[`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) is the eighth file (`588` LoC, `12` Theorems, all `Closed under the global context`, `14` Lemmas), which brings the grand totals to `12,585` LoC and `628` proved statements (`171` Theorems + `457` Lemmas, of which `111` theorems closed). The authoritative figures are those of [`./rocq/rocq_report.json`](./rocq/rocq_report.json) (`theorems_by_file`, `lemmas_by_file`, `rocq_loc_by_file`), which the host tests compare with the sources.
+[`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) is the eighth file (`590` LoC, `12` Theorems, all `Closed under the global context`, `14` Lemmas), which brings the grand totals to `12,645` LoC and `632` proved statements (`175` Theorems + `457` Lemmas, of which `111` theorems closed). The authoritative figures are those of [`./rocq/rocq_report.json`](./rocq/rocq_report.json) (`theorems_by_file`, `lemmas_by_file`, `rocq_loc_by_file`), which the host tests compare with the sources.
 
 ### Axiom Partition (`Print Assumptions` Audit)
 
-[`./rocq/Extract.v`](./rocq/Extract.v) runs `Print Assumptions` on every top-level `Theorem` of every engine file; the host tests and gate 3 fail unless the directive set equals the `Theorem` set exactly. `EngineVerified` declares no axiom and no parameter of its own. The audit has three classes; the figures below are for the `159` theorems of the seven files in the table, measured on the offline build:
+[`./rocq/Extract.v`](./rocq/Extract.v) runs `Print Assumptions` on every top-level `Theorem` of every engine file; the host tests and gate 3 fail unless the directive set equals the `Theorem` set exactly. `EngineVerified` declares no axiom and no parameter of its own. The audit has three classes; the figures below are for the `163` theorems of the seven files in the table, measured on the offline build:
 
 1. **`99` theorems print `Closed under the global context`**: all `61` of `AlarmsetSpec.v`, `12` of `TransferStmt.v` (fixpoint solver and state-lattice results), `19` of `EngineApi.v` and `7` of `ClightBridge.v` (alarm accounting and the concretization of the plain-data initial states, including the non-vacuity witness `gamma_state_inhabited_example`).
-2. **`46` theorems depend only on the 4 standard `Stdlib.Reals` axioms**: all `14` of `EvalExprs.v`, `7` of `TransferStmt.v`, `10` of `EngineApi.v` and `15` of `ClightBridge.v`. They are stated over `Clight.eval_expr`, CompCert floats or `Mem.load`, whose definitions reach Flocq's real-number model. The 4 axioms, and nothing else, may appear:
+2. **`50` theorems depend only on the 4 standard `Stdlib.Reals` axioms**: all `18` of `EvalExprs.v`, `7` of `TransferStmt.v`, `10` of `EngineApi.v` and `15` of `ClightBridge.v`. They are stated over `Clight.eval_expr`, CompCert floats or `Mem.load`, whose definitions reach Flocq's real-number model. The 4 axioms, and nothing else, may appear:
    1. `ClassicalDedekindReals.sig_forall_dec`
    2. `ClassicalDedekindReals.sig_not_dec`
    3. `Classical_Prop.classic`
@@ -75,21 +75,21 @@ The file also carries a theorem for the documented precondition `precond_alarmse
 
 ### Extracted Code Hygiene
 
-- **Size:** [`./rocq/extracted/engine_core_rocq.ml`](./rocq/extracted/engine_core_rocq.ml) `12,896` LoC + [`./rocq/extracted/engine_core_rocq.mli`](./rocq/extracted/engine_core_rocq.mli) `3,013` LoC. The extraction closure contains CompCert code (`Integers`, `Floats`, `Maps`, `Ctypes`, `Cop`, `Clight` data types), because the mini-AST is translated to Clight inside the extracted module.
-- **Zero unsafe constructs:** `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` `ref` / `:=` / `mutable`; enforced by [`./rocq/verify.sh`](./rocq/verify.sh) and again by the host tests on the comment-stripped code.
+- **Size:** [`./rocq/extracted/engine_core_rocq.ml`](./rocq/extracted/engine_core_rocq.ml) `12,952` LoC + [`./rocq/extracted/engine_core_rocq.mli`](./rocq/extracted/engine_core_rocq.mli) `3,026` LoC. The extraction closure contains CompCert code (`Integers`, `Floats`, `Maps`, `Ctypes`, `Cop`, `Clight` data types), because the mini-AST is translated to Clight inside the extracted module.
+- **Zero unsafe constructs:** `0` `Obj.magic`, `0` `assert false`, `0` `==`, `0` `ref` / `:=` / `mutable`, `0` `Stdlib.ldexp`, `0` `Q.to_float` / `Q.of_bigint` / `Q.to_int`, `0` float pruning stubs; enforced by [`./rocq/verify.sh`](./rocq/verify.sh) and again by the host tests on the comment-stripped code.
 - **Operation count:** `api_exported_ops` is extracted as the binary literal `z_2p (z_2p (z_2p (z_2p (z_2p (z_2p z_one)))))` = `64`; the host tests decode it and check that it equals the number of `EngineApi.api_*` values in the `Extraction` command of [`./rocq/Extract.v`](./rocq/Extract.v) (excluding the constant itself), the `Definition` in [`./rocq/EngineApi.v`](./rocq/EngineApi.v), `exported_operations_count` in the Rocq report and `config.engine_core.api_exported_ops` in the diff report. The `.mli` declares `66` `api_*` values besides the constant: the `64` operations and the two `CvalueVerified.CvalApi` values `api_iv_inject_range` and `api_cv_inject_ival`, which enter the closure through `api_cv_range`.
-- **No runtime module outside the pure core:** no reference to `Obj`, `Unix`, `Sys`, `Marshal`, `Printf`, `Format`, `Hashtbl`, `Array` or `Bytes`. The only direct references to OCaml or Zarith library values outside the shims are `Stdlib.succ` (realization of `nat`), and `Stdlib.ldexp`, `Stdlib.Float.neg`, `Q.of_bigint`, `Q.to_float`, `Q.to_int` (the realization of `B754_finite` below); the host tests pin this set.
+- **No runtime module outside the pure core:** no reference to `Obj`, `Unix`, `Sys`, `Marshal`, `Printf`, `Format`, `Hashtbl`, `Array` or `Bytes`. The only direct references to OCaml library values outside the shims are `Stdlib.succ` (realization of `nat`) and `Stdlib.Int32.{shift_left,logor,float_of_bits}` / `Stdlib.Int64.{shift_left,logor,float_of_bits}` (the inherited `cvalue-verified` bit-level realizations of `IvalUnified.flt32_of_bits` / `IvalUnified.flt64_of_bits`, qualified with `Stdlib.` so CompCert's extracted `Int64` module cannot shadow them); the host tests pin this exact set and forbid `Stdlib.ldexp` and `Q.*`.
 
 ### Shims (byte-identical copies)
 
 [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) (`121` LoC), [`./rocq/float_shim.ml`](./rocq/float_shim.ml) (`361` LoC) and [`./rocq/float_shim_stubs.c`](./rocq/float_shim_stubs.c) (`125` LoC) are byte-identical to the files of [`../fval-verified/rocq/`](../fval-verified/README.md) (host test `test_shim_parity_with_fval_verified`); their symbol-by-symbol audit is in [`../fval-verified/TCB_AUDIT.md`](../fval-verified/TCB_AUDIT.md) and [`../cvalue-verified/TCB_AUDIT.md`](../cvalue-verified/TCB_AUDIT.md). The extracted `.ml` references (counted with `grep -o`):
 
 - **`41` `Zarith_shim.*` names** (the type `z` and `40` values): `z_zero`, `z_one`, `z_2p`, `z_2p1`, `z_case`, `z_pos_case`, `z_n_case`, `z_double`, `z_succ_double`, `z_pred_double`, `z_succ`, `z_pred`, `z_add`, `z_sub`, `z_mul`, `z_opp`, `z_abs`, `z_min`, `z_max`, `z_compare`, `z_eqb`, `z_leb`, `z_ltb`, `z_geb`, `z_gtb`, `z_fdiv`, `z_fmod`, `z_fdiv_rem`, `z_quot`, `z_rem`, `z_quot_rem`, `z_gcd`, `z_lcm`, `z_pow`, `z_log2`, `z_land`, `z_lor`, `z_lxor`, `z_shiftl`, `z_shiftr`.
-- **`19` `Float_shim.*` names** (the rounding mode `NE` and `18` values): `f_zero`, `f_inf`, `f_nan`, `f_max_fin`, `f_is_nan`, `f_sign`, `f_neg`, `f_abs`, `f_next`, `f_prev`, `f_add`, `f_mul`, `f_div`, `f_conv`, `f_of_Z`, `f_trunc_to_Z`, `f_total_compare`, `f_ieee_compare`.
+- **`18` `Float_shim.*` names** (the rounding mode `NE` and `17` values): `f_zero`, `f_inf`, `f_max_fin`, `f_is_nan`, `f_sign`, `f_neg`, `f_abs`, `f_next`, `f_prev`, `f_add`, `f_mul`, `f_div`, `f_conv`, `f_of_Z`, `f_trunc_to_Z`, `f_total_compare`, `f_ieee_compare`.
 
 ### Extraction Realizations Written for This Domain ([`./rocq/Extract.v`](./rocq/Extract.v))
 
-The directive block of [`./rocq/Extract.v`](./rocq/Extract.v) starts with the block of [`../cvalue-verified/rocq/Extract.v`](../cvalue-verified/rocq/Extract.v) and adds the following hand-written realizations, which are trusted (they are OCaml text, not extracted from proofs):
+The directive block of [`./rocq/Extract.v`](./rocq/Extract.v) starts with the block of [`../cvalue-verified/rocq/Extract.v`](../cvalue-verified/rocq/Extract.v) and adds the following five pure integer realizations, which are trusted (they are OCaml text, not extracted from proofs):
 
 | Rocq Constant | Realization | Why it is needed here |
 | :--- | :--- | :--- |
@@ -98,15 +98,13 @@ The directive block of [`./rocq/Extract.v`](./rocq/Extract.v) starts with the bl
 | `Pos.div2` | `a` if `a = 1`, else `a lsr 1` | Exact meaning |
 | `Pos.iter` | recursion on the binary digits with `z_pos_case` | Exact meaning (`f` applied `n` times) |
 | `Pos.size` | `z_succ (z_log2 p)` | Number of binary digits |
-| `BinarySingleNaN.binary_float` constructor `B754_finite` | `(fun (s, m, e) -> let x = Stdlib.ldexp (Q.to_float (Q.of_bigint m)) (Q.to_int (Q.of_bigint e)) in if s then Stdlib.Float.neg x else x)` | `Binary.B2BSN` converts a CompCert floating-point constant to the single-NaN float type realized by an OCaml `float` |
 
-About the `B754_finite` realization:
+About floating-point constant conversion (`fconst64` / `fconst32`):
 
-- The second `Extract Inductive BinarySingleNaN.binary_float` directive of the file replaces the first one (inherited from `cvalue-verified`, where the constructor is the stub `(fun _ _ _ -> Float_shim.f_nan)`). The other three constructors stay `Float_shim.f_zero`, `Float_shim.f_inf` and `Float_shim.f_nan`.
-- `B754_finite s m e` denotes `(-1)^s * m * 2^e`. The realization computes it with Zarith's `Q` and `Stdlib.ldexp`. It is exact when the mantissa is below `2^53` and the value is representable, which is what the erased `bounded` proof of a `binary_float` guarantees; that invariant is not rechecked at run time.
-- It is used at exactly one place of the extracted code, the body of `b2BSN` (checked by the host tests), for both `binary64` and `binary32` constants.
-- The pattern-matching function of the directive stays the stub `(fun _ _ _ _ _ -> Float_shim.f_nan)`. It would be unsound if an extracted function matched on a float; the stub text does not occur in [`./rocq/extracted/engine_core_rocq.ml`](./rocq/extracted/engine_core_rocq.ml) (`0` occurrences), so no such match exists in this extraction. The check must be repeated after any change of the extraction closure.
-- The inline bit-level realizations inherited from `cvalue-verified` (`flt32_to_bits`, `flt64_of_bits`, ... through `Int32.bits_of_float` / `Int64.float_of_bits`) and several pruning stubs (`Pos.sqrtrem`, `Pos.size_nat`) are declared in `Extract.v` but are not part of this extraction closure (`0` occurrences in the extracted `.ml`; the host tests check the bit-level ones).
+- `EvalExprs.b64_to_flt` and `EvalExprs.b32_to_flt` convert CompCert `float` / `float32` constants via Flocq's Rocq-extracted `Bits.bits_of_b64` / `Bits.bits_of_b32` composed with `IvalUnified.flt64_of_bits` / `IvalUnified.flt32_of_bits`. Four audited theorems in [`./rocq/EvalExprs.v`](./rocq/EvalExprs.v) (`b64_to_flt_eq_B2BSN`, `b32_to_flt_eq_B2BSN`, `b64_to_flt_of_bits`, `b32_to_flt_of_bits`) prove exact equality with `Binary.B2BSN` and round-trip preservation on every IEEE-754 binary64 and binary32 bit pattern (zeros, subnormals, normals, infinities, and NaNs).
+- Consequently, `Binary.B2BSN` and the `BinarySingleNaN.B754_finite` constructor are completely unreachable in [`./rocq/extracted/engine_core_rocq.ml`](./rocq/extracted/engine_core_rocq.ml) (`0` occurrences of `b2BSN`, `Stdlib.ldexp`, `Q.to_float`, `Q.of_bigint`, `Q.to_int`, and `Stdlib.Float.neg`).
+- Both the `B754_finite` constructor stub `(fun _ _ _ -> Float_shim.f_nan)` and the pattern-matching stub `(fun _ _ _ _ _ -> Float_shim.f_nan)` of the single `Extract Inductive BinarySingleNaN.binary_float` directive (inherited from `cvalue-verified`) have `0` occurrences in [`./rocq/extracted/engine_core_rocq.ml`](./rocq/extracted/engine_core_rocq.ml), enforced by gate 4 of [`./rocq/verify.sh`](./rocq/verify.sh) and by the host tests.
+- The bit-level realizations of `IvalUnified.flt32_of_bits` and `IvalUnified.flt64_of_bits` (inherited from `cvalue-verified` and qualified with `Stdlib.Int32` / `Stdlib.Int64`) assemble exact 32-bit / 64-bit IEEE-754 patterns purely from `Zarith_shim` bits and convert them via `Stdlib.Int32.float_of_bits` / `Stdlib.Int64.float_of_bits` without modifying `zarith_shim.ml` or `float_shim.ml`. Gate 5 of [`./rocq/verify.sh`](./rocq/verify.sh) smoke-tests `api_eval_expr` on 26 binary64 and binary32 constant edge cases (`+/-0.0`, min/max subnormals, min/max normals, exact rationals, `+/-inf`, and `qNaN`).
 
 ### Trusted Toolchain
 
