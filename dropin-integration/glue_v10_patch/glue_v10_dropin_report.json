@@ -1,0 +1,766 @@
+{
+  "passed": true,
+  "layer": "glue_v10_patch",
+  "stack_layer": "v10b",
+  "core_count": 50,
+  "new_library_cores": [],
+  "upgraded_non_eva_issues": [
+    192,
+    193,
+    194,
+    195,
+    199,
+    200,
+    210,
+    231,
+    232,
+    233,
+    236,
+    239,
+    243
+  ],
+  "build_seconds": 55.319,
+  "composition": {
+    "passed": true,
+    "errors": [],
+    "subpatch_count": 8,
+    "total_touched_files": 15,
+    "subpatch_files": {
+      "rte_glue_v10": [
+        "plugins/rte/src/rte.ml",
+        "plugins/rte/src/visit.ml",
+        "src/kernel/services/ast_data/alarms.ml"
+      ],
+      "wp_tac_glue_v10": [
+        "plugins/wp/src/TacCompute.ml",
+        "plugins/wp/src/TacSplit.ml",
+        "plugins/wp/src/WpTac.ml"
+      ],
+      "cil_acsl_glue_v10": [
+        "src/kernel/internals/typing/cabs2cil.ml",
+        "src/kernel/services/ast_queries/cil.ml",
+        "src/kernel/services/ast_queries/logic_utils.ml"
+      ],
+      "kernel_180_fix": [
+        "src/kernel/internals/typing/translate_lightweight.ml"
+      ],
+      "parser_v4_glue_v10": [
+        "src/kernel/internals/parsing/logic_lexer.mll"
+      ],
+      "kernelspec_fps_v4_glue_v10": [
+        "plugins/pdg/src/ctrlDpds.ml",
+        "src/kernel/services/ast_data/property_status.ml"
+      ],
+      "ksa_v6_glue_v10": [
+        "src/kernel/services/ast_transformations/variadic/standard.ml"
+      ],
+      "taint_engine_glue_v10": [
+        "plugins/eva/src/utils/engine_taint_hooks.ml"
+      ]
+    },
+    "eva_tail_v10_disjoint_checked": 8,
+    "expected_symbols_verified": 38,
+    "expected_symbols_total": 38,
+    "extracted_hygiene": {
+      "Rte_core": {
+        "obj_magic": 0,
+        "assert_false": 0,
+        "phys_eq": 0,
+        "mutable_ref": 0,
+        "ml_lines": 6231,
+        "mli_lines": 1438
+      },
+      "WpVc_core": {
+        "obj_magic": 0,
+        "assert_false": 0,
+        "phys_eq": 0,
+        "mutable_ref": 0,
+        "ml_lines": 2459,
+        "mli_lines": 711
+      },
+      "Cil_core": {
+        "obj_magic": 0,
+        "assert_false": 0,
+        "phys_eq": 0,
+        "mutable_ref": 0,
+        "ml_lines": 4080,
+        "mli_lines": 1218
+      },
+      "AcslTyping_core": {
+        "obj_magic": 0,
+        "assert_false": 0,
+        "phys_eq": 0,
+        "mutable_ref": 0,
+        "ml_lines": 2631,
+        "mli_lines": 732
+      },
+      "CilTransform_core": {
+        "obj_magic": 0,
+        "assert_false": 0,
+        "phys_eq": 0,
+        "mutable_ref": 0,
+        "ml_lines": 2067,
+        "mli_lines": 630
+      },
+      "Parser_core": {
+        "obj_magic": 0,
+        "assert_false": 0,
+        "phys_eq": 0,
+        "mutable_ref": 0,
+        "ml_lines": 4965,
+        "mli_lines": 1170
+      },
+      "KernelSpec_core": {
+        "obj_magic": 0,
+        "assert_false": 0,
+        "phys_eq": 0,
+        "mutable_ref": 0,
+        "ml_lines": 2004,
+        "mli_lines": 581
+      },
+      "FromPdgSlicing_core": {
+        "obj_magic": 0,
+        "assert_false": 0,
+        "phys_eq": 0,
+        "mutable_ref": 0,
+        "ml_lines": 2157,
+        "mli_lines": 678
+      },
+      "KernelStdlibAux_core": {
+        "obj_magic": 0,
+        "assert_false": 0,
+        "phys_eq": 0,
+        "mutable_ref": 0,
+        "ml_lines": 12480,
+        "mli_lines": 2381
+      },
+      "Taint_core": {
+        "obj_magic": 0,
+        "assert_false": 0,
+        "phys_eq": 0,
+        "mutable_ref": 0,
+        "ml_lines": 4829,
+        "mli_lines": 1672
+      }
+    }
+  },
+  "native_replay": {
+    "total_cases": 4,
+    "reproduced": 4,
+    "controls_passed": 4,
+    "standalone_probes_total": 2,
+    "standalone_probes_pass": 2,
+    "cli_smoke_total": 3,
+    "cli_smoke_pass": 3,
+    "all_passed": true
+  },
+  "patched_replay": {
+    "total_cases": 6,
+    "fixed": 6,
+    "controls_passed": 6,
+    "standalone_probes_total": 2,
+    "standalone_probes_pass": 2,
+    "standalone_probes": [
+      {
+        "name": "rte_wp_glue_probe",
+        "file": "rte_wp/rte_wp_glue_probe.ml",
+        "subpatch": "rte_glue_v10,wp_tac_glue_v10",
+        "pass": true,
+        "rc": 0,
+        "reasons": [],
+        "tail": "RTE_WP_GLUE_7_OF_7=OK"
+      },
+      {
+        "name": "v4_v6_engine_glue_probe",
+        "file": "v4_v6_engine/v4_v6_engine_glue_probe.ml",
+        "subpatch": "parser_v4_glue_v10,kernelspec_fps_v4_glue_v10,ksa_v6_glue_v10,taint_engine_glue_v10",
+        "pass": true,
+        "rc": 0,
+        "reasons": [],
+        "tail": "v4_v6_engine_glue_probe: ALL 16 CHECKS PASSED"
+      }
+    ],
+    "cli_smoke_total": 3,
+    "cli_smoke_pass": 3,
+    "crashes": 0,
+    "all_passed": true
+  },
+  "non_regression": {
+    "non_eva_patch": {
+      "total_cases": 36,
+      "defect_issues_sound": 29,
+      "defect_issues_expected": 29,
+      "upgraded_13_issues_sound": 13,
+      "unsound_defects": [],
+      "failed_controls": [],
+      "crashes": 0,
+      "timeouts": 0,
+      "all_passed": true
+    },
+    "v4_patch": {
+      "total_cases": 144,
+      "defect_issues_sound": 52,
+      "defect_issues_expected": 52,
+      "unsound_defects": [],
+      "failed_controls": [],
+      "crashes": 0,
+      "timeouts": 0,
+      "all_passed": true
+    },
+    "v6_patch": {
+      "total_cases": 76,
+      "defect_issues_sound": 38,
+      "defect_issues_expected": 38,
+      "printer_roundtrips_passed": 6,
+      "printer_roundtrips_total": 6,
+      "scanf_percent_n_passed": true,
+      "unsound_defects": [],
+      "failed_controls": [],
+      "crashes": 0,
+      "timeouts": 0,
+      "all_passed": true
+    },
+    "engine_patch": {
+      "total_cases": 47,
+      "crashes": 0,
+      "unsound_34_48": [],
+      "mismatches": [],
+      "all_passed": true
+    },
+    "eva_tail_v10_patch": {
+      "total_cases": 12,
+      "fixed": 12,
+      "controls_passed": 12,
+      "cli_smoke_pass": 1,
+      "cli_smoke_total": 1,
+      "crashes": 0,
+      "all_passed": true
+    }
+  },
+  "ptests": {
+    "total": 1358,
+    "identical": 1297,
+    "differing": 61,
+    "soundness_fixes": [
+      {
+        "test": "plugins/eva/tests/secure_flow/branch7.0",
+        "reason": "FromPdgSlicing_core #329 fix (scope/datascope.ml register_modified_zones): unextended inline asm (__asm__ \"nop\") conservatively marks memory modified so -eva-remove-redundant-alarms does not drop an assertion across it."
+      },
+      {
+        "test": "plugins/eva/tests/secure_flow/loop3.0",
+        "reason": "Inherited from Unified v5 engine_patch (Taint_core #48): merges partitions at closed tainted control scopes so tainted loop assertions emit unknown instead of unsound valid."
+      },
+      {
+        "test": "plugins/eva/tests/secure_flow/loop4.0",
+        "reason": "Inherited from Unified v5 engine_patch (Taint_core #48): merges partitions at closed tainted control scopes on loop iterations."
+      },
+      {
+        "test": "plugins/eva/tests/secure_flow/loop5.0",
+        "reason": "Inherited from Unified v5 engine_patch (Taint_core #48): merges partitions at closed tainted control scopes on loop iterations."
+      },
+      {
+        "test": "plugins/eva/tests/secure_flow/malloc3.0",
+        "reason": "Inherited from Unified v5 engine_patch (Taint_core #48) + LogicEvalExt_core #127: merges tainted control scopes and emits sound unknown/alarm checks."
+      },
+      {
+        "test": "plugins/pdg/tests/pdg/bts1194.0",
+        "reason": "FromPdgSlicing_core #315 fix (callwise.ml api_callwise_return): reports non-terminating function g via per-callsite reachability."
+      },
+      {
+        "test": "plugins/pdg/tests/pdg/multiple_calls.0",
+        "reason": "FromPdgSlicing_core #318 fix (pdg/build.ml api_pdg_call_ctrl_edges): attaches missing DData/DAddr func_dpds/VarDecl edges onto indirect-call CallCtrl nodes."
+      },
+      {
+        "test": "plugins/pdg/tests/pdg/multiple_calls.1",
+        "reason": "FromPdgSlicing_core #318 fix (pdg/build.ml api_pdg_call_ctrl_edges): attaches missing DData/DAddr func_dpds/VarDecl edges onto indirect-call CallCtrl nodes."
+      },
+      {
+        "test": "plugins/pdg/tests/pdg/top_pdg_input.0",
+        "reason": "Inherited from eva_tail_v10_patch / eva_gap_v9_patch (InoutSign_core #115 / EvaGap_core #436): imprecise no_results function reports sound ANYTHING(origin:Unknown) Inout summary instead of empty Inputs/Out; PDG graph output is unchanged."
+      },
+      {
+        "test": "plugins/report/tests/report/hyp.0",
+        "reason": "KernelSpec_core #212/#215 fix (property_status.ml Kernel_spec_core_rocq.hconj_v): dead hypotheses downgrade non-dead dependents from Valid to Partial."
+      },
+      {
+        "test": "plugins/report/tests/report/hyp.1",
+        "reason": "KernelSpec_core #212/#215 fix (property_status.ml Kernel_spec_core_rocq.hconj_v): dead hypotheses downgrade non-dead dependents from Valid to Partial."
+      },
+      {
+        "test": "plugins/rte/tests/basic/addsub.0",
+        "reason": "Cil_core #199 fix (cil.ml constFold signed overflow guard): constant signed overflow expressions are no longer folded to wrapped integers, so RTE now emits the missing signed_overflow alarm."
+      },
+      {
+        "test": "plugins/rte/tests/basic/addsub_typedef.0",
+        "reason": "Cil_core #199 fix (cil.ml constFold signed overflow guard): constant signed overflow expressions are no longer folded to wrapped integers, so RTE now emits the missing signed_overflow alarm."
+      },
+      {
+        "test": "plugins/rte/tests/basic/float_to_int.0",
+        "reason": "Rte_core #194 + glue_v10 api_f2i fix: alarms.ml Float_to_int bounds the rounded IEEE-754 float expression and Rte_core_rocq.api_f2i exact Flocq ZofB tags out-of-range constants (e.g. 1.5e255) as guaranteed RTE."
+      },
+      {
+        "test": "plugins/rte/tests/basic/minus.0",
+        "reason": "Cil_core #199 fix (cil.ml constFold -INT_MIN signed overflow guard): unary negation of INT_MIN is no longer folded to INT_MIN, so RTE now emits the missing signed_overflow alarm."
+      },
+      {
+        "test": "plugins/rte/tests/basic/precond.0",
+        "reason": "Inherited from v6_patch (KernelStdlibAux_core #402 cil_printer.ml explicit TCast(true, Lreal, ...) printing) on Rte_core #194 Float_to_int assertions: emits explicit (R) coercion on Lreal-coerced integer bounds."
+      },
+      {
+        "test": "plugins/rte/tests/manual/float.0",
+        "reason": "Rte_core #194 fix (alarms.ml Float_to_int rounded-float predicate): float_to_int alarms now bound the rounded IEEE-754 float expression instead of exact real arithmetic."
+      },
+      {
+        "test": "plugins/wp/tests/wp_acsl/opaque_struct.0",
+        "reason": "Issue #170 (WpQed_core): opaque struct footprint includes distinct sint128/uint128 chunks instead of colliding with f32/f64."
+      },
+      {
+        "test": "plugins/wp/tests/wp_acsl/pointer_comparable.0",
+        "reason": "Issue #424 (WpGap_core): LogicSemantics.Ppointer_comparable enforces valid_obj-or-null and null-or-same-base via Wp_gap_core_rocq.api_ptr_comparable instead of bare base(a)==base(b)."
+      },
+      {
+        "test": "plugins/wp/tests/wp_tip/split.0",
+        "reason": "WpVc_core #232 fix (TacSplit.ml XOR split): splitting an equality of booleans/XOR now emits the sound biconditional negation subgoals rather than unsound implication."
+      },
+      {
+        "test": "plugins/wp/tests/wp_typed/bug_9.0",
+        "reason": "Issue #177 (WpQed_core): MemTyped Layout.fits rejects incompatible pointee chunks (unsigned int*[1]* -> int** and unsigned char*[1]* -> char**)."
+      },
+      {
+        "test": "plugins/wp/tests/wp_typed/bug_9.1",
+        "reason": "Issue #177 (WpQed_core): MemTyped Layout.fits rejects incompatible pointee chunks (unsigned int*[1]* -> int** and unsigned char*[1]* -> char**)."
+      },
+      {
+        "test": "plugins/wp/tests/wp_typed/cast_fits.0",
+        "reason": "Issues #177 and #421 (WpQed_core): cfgWP.assign/init havocs split-heap memory on rejected incompatible pointer casts instead of retaining stale sconst(Mchar_0)."
+      },
+      {
+        "test": "plugins/wp/tests/wp_typed/cast_fits.1",
+        "reason": "Issues #177 and #421 (WpQed_core): cfgWP.assign/init havocs split-heap memory on rejected incompatible pointer casts instead of retaining stale sconst(Mchar_0)."
+      },
+      {
+        "test": "plugins/wp/tests/wp_typed/loader.0",
+        "reason": "Issues #168 and #169 (WpQed_core): MemLoader requires in-bounds guards before reducing Array_sint32(...)[k] and Array_sint32_d2(...)[i][j]."
+      },
+      {
+        "test": "plugins/wp/tests/wp_typed/user_init.0",
+        "reason": "Issue #288 (WpGap_core): address-taken global 2D array t2 is placed in HEAP (Mint_0) across all functions in the TU via Wp_gap_core_rocq.tu_global_addrof/place_of_access."
+      },
+      {
+        "test": "plugins/wp/tests/wp_typed/user_init.1",
+        "reason": "Issue #288 (WpGap_core): address-taken global 2D array t2 is placed in HEAP (Mint_0) across all functions in the TU via Wp_gap_core_rocq.tu_global_addrof/place_of_access."
+      },
+      {
+        "test": "tests/spec/abrupt.0",
+        "reason": "CilTransform_core #245 fix (cfg.ml simplify_cfg switch default): preserves switch/default semantics on abrupt control flow."
+      },
+      {
+        "test": "tests/spec/behavior_assert.0",
+        "reason": "LogicEval_core #93 / LogicEvalExt_core #125 fix (eva_ext_patch eval_annots.ml): assertions scoped to possibly-inactive behaviors report unknown instead of unsoundly reporting invalid."
+      },
+      {
+        "test": "tests/spec/bts0283.0",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes C99 6.5.15p5 tresult temporary."
+      },
+      {
+        "test": "tests/spec/conversion.0",
+        "reason": "KernelStdlibAux_core #402 fix (cil_printer.ml api_print_lterm): emits explicit (real) coercion casts on implicit integer-to-real conversions."
+      },
+      {
+        "test": "tests/spec/float-acsl.0",
+        "reason": "KernelStdlibAux_core #402 fix (cil_printer.ml api_print_lterm): parenthesizes unary negation of real coercion cast -((real)f)."
+      },
+      {
+        "test": "tests/spec/loop_labels_unroll.0",
+        "reason": "CilTransform_core #246 and #250 fix (cil_acsl_full_v8_patch unfold_loops.ml): rebinds \\at(x, LoopEntry) in the residual loop to the pre-unroll entry label and emits checked loop-invariant assertions on each unrolled copy."
+      },
+      {
+        "test": "tests/spec/precedence.0",
+        "reason": "Parser_core #341 fix (logic_parser.mly mk_unary_plus): preserves unary plus as (0 + x) instead of erasing it (fixing sizeof(+c))."
+      },
+      {
+        "test": "tests/spec/statement_behavior.0",
+        "reason": "SpecializedPlugins_core #361 fix (v5_patch inout): accurately computes statement-contract operational inputs (x) and sure outputs (five_times)."
+      },
+      {
+        "test": "tests/spec/update_acsl.0",
+        "reason": "KernelStdlibAux_core #409 fix (cil_printer.ml api_needs_lexpr_inner_parens): parenthesizes \\let expressions inside functional updates for clean reparse."
+      },
+      {
+        "test": "tests/spec/updater.0",
+        "reason": "KernelStdlibAux_core #409 fix (cil_printer.ml api_needs_lexpr_inner_parens): parenthesizes \\let expressions inside functional updates for clean reparse."
+      },
+      {
+        "test": "tests/syntax/line_number.0",
+        "reason": "Parser_core #336 fix (logic_preprocess.mll api_pp_emit_oneline): preserves single-line //@ annotations verbatim."
+      },
+      {
+        "test": "tests/variadic/known/printf.0",
+        "reason": "KernelStdlibAux_core #415 fix (variadic/format_typer.ml api_var_type_int_lm): %zd/%zn expect signed ssize_t and %tu expects unsigned ptrdiff_t."
+      },
+      {
+        "test": "tests/variadic/known/printf_redefined.0",
+        "reason": "KernelStdlibAux_core #415 fix (variadic/format_typer.ml api_var_type_int_lm): %zd now expects signed ssize_t (long), eliminating spurious size_t cast warning."
+      },
+      {
+        "test": "tests/variadic/known/scanf.0",
+        "reason": "KernelStdlibAux_core #410/#412 fixes (variadic): scanf uses full buffer assigns *(param + (0 ..)) and return-guarded \\initialized postconditions."
+      },
+      {
+        "test": "tests/variadic/known/scanf.1",
+        "reason": "KernelStdlibAux_core #410/#412 fixes (variadic): scanf uses full buffer assigns *(param + (0 ..)) and return-guarded \\initialized postconditions."
+      },
+      {
+        "test": "tests/variadic/known/scanf_loop.0",
+        "reason": "KernelStdlibAux_core #412 fix (variadic/standard.ml api_var_scanf_ensures_init): exposes missing initialization alarm on unchecked scanf return value."
+      },
+      {
+        "test": "tests/variadic/known/scanf_wrong.0",
+        "reason": "KernelStdlibAux_core #410/#412 fixes (variadic): scanf uses full buffer assigns *(param + (0 ..)) and return-guarded \\initialized postconditions."
+      },
+      {
+        "test": "tests/variadic/known/stdio_scan.0",
+        "reason": "KernelStdlibAux_core #410/#412 fixes (variadic): scanf/fscanf/sscanf use full buffer assigns *(param + (0 ..)) and return-guarded \\initialized postconditions."
+      },
+      {
+        "test": "tests/variadic/known/wchar.0",
+        "reason": "KernelStdlibAux_core #410/#412 fixes (variadic): wscanf/swscanf use full buffer assigns and return-guarded \\initialized postconditions."
+      }
+    ],
+    "precision_diffs": [
+      {
+        "test": "plugins/wp/tests/wp_acsl/terminates_call_options.0",
+        "reason": "Line-number shift in FRAMAC_SHARE/libc/stdlib.h warning for div (KernelStdlibAux_core #399)."
+      },
+      {
+        "test": "plugins/wp/tests/wp_acsl/terminates_call_options.1",
+        "reason": "Line-number shift in FRAMAC_SHARE/libc/stdlib.h warning for div (KernelStdlibAux_core #399)."
+      },
+      {
+        "test": "plugins/wp/tests/wp_typed/array_initialized.1",
+        "reason": "Issue #288 (WpGap_core): address-taken const global arrays h1/h2 are placed in HEAP (Mint_0), emitting their Init axioms alongside g."
+      },
+      {
+        "test": "plugins/wp/tests/wp_typed/unit_string.0",
+        "reason": "Issue #288 (WpGap_core): address-taken string literal global K___fc_lit_string5 is placed in HEAP (Mchar_0), emitting its Init axioms."
+      },
+      {
+        "test": "tests/spec/assigns_array.0",
+        "reason": "Parser_core #340 fix (logic_parser.mly api_concat_loop_assigns_alloc): benign behavior-clause print order with identical semantics."
+      },
+      {
+        "test": "tests/syntax/built.0",
+        "reason": "Cil_core #208 fix (cil_acsl_full_v8_patch cabs2cil.ml doCondExp via Cil_core_rocq.cond_const): folds constant logical negation !(!0) to 0 in integer constant array size expression."
+      },
+      {
+        "test": "tests/syntax/ghost_else_bad.2",
+        "reason": "Parser_core #336 fix (clexer.mll deferred one-line newline): same syntax error before or at token else with diagnostic span covering lines 48-49."
+      },
+      {
+        "test": "tests/variadic/erroneous/printf.0",
+        "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+      },
+      {
+        "test": "tests/variadic/known/printf_garbled_mix.0",
+        "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+      },
+      {
+        "test": "tests/variadic/known/printf_wrong_arity.0",
+        "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+      },
+      {
+        "test": "tests/variadic/known/printf_wrong_pointers.0",
+        "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+      },
+      {
+        "test": "tests/variadic/known/printf_wrong_types.0",
+        "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+      },
+      {
+        "test": "tests/variadic/known/snprintf.0",
+        "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+      },
+      {
+        "test": "tests/variadic/known/stdio_print.0",
+        "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+      },
+      {
+        "test": "tests/variadic/known/swprintf.0",
+        "reason": "Line-number shift in FRAMAC_SHARE/libc/wchar.h and stdio.h variadic declaration logs (KernelStdlibAux_core #397, #403)."
+      }
+    ],
+    "unexpected": [],
+    "by_suite": {
+      "plugins/eva/tests/secure_flow": {
+        "total": 76,
+        "identical": 71,
+        "soundness_fix": 5,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/pdg/tests/pdg": {
+        "total": 53,
+        "identical": 49,
+        "soundness_fix": 4,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/report/tests/report": {
+        "total": 12,
+        "identical": 10,
+        "soundness_fix": 2,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/rte/tests/basic": {
+        "total": 73,
+        "identical": 68,
+        "soundness_fix": 5,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/rte/tests/manual": {
+        "total": 14,
+        "identical": 13,
+        "soundness_fix": 1,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/wp/tests/wp_acsl": {
+        "total": 105,
+        "identical": 101,
+        "soundness_fix": 2,
+        "precision": 2,
+        "unexpected": 0
+      },
+      "plugins/wp/tests/wp_bts": {
+        "total": 46,
+        "identical": 46,
+        "soundness_fix": 0,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/wp/tests/wp_bytes": {
+        "total": 12,
+        "identical": 12,
+        "soundness_fix": 0,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/wp/tests/wp_tip": {
+        "total": 10,
+        "identical": 9,
+        "soundness_fix": 1,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/wp/tests/wp_typed": {
+        "total": 64,
+        "identical": 55,
+        "soundness_fix": 7,
+        "precision": 2,
+        "unexpected": 0
+      },
+      "tests/cil": {
+        "total": 31,
+        "identical": 31,
+        "soundness_fix": 0,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "tests/spec": {
+        "total": 230,
+        "identical": 219,
+        "soundness_fix": 10,
+        "precision": 1,
+        "unexpected": 0
+      },
+      "tests/syntax": {
+        "total": 563,
+        "identical": 560,
+        "soundness_fix": 1,
+        "precision": 2,
+        "unexpected": 0
+      },
+      "tests/variadic/declared": {
+        "total": 16,
+        "identical": 16,
+        "soundness_fix": 0,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "tests/variadic/defined": {
+        "total": 17,
+        "identical": 17,
+        "soundness_fix": 0,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "tests/variadic/erroneous": {
+        "total": 12,
+        "identical": 11,
+        "soundness_fix": 0,
+        "precision": 1,
+        "unexpected": 0
+      },
+      "tests/variadic/known": {
+        "total": 24,
+        "identical": 9,
+        "soundness_fix": 8,
+        "precision": 7,
+        "unexpected": 0
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "kernel-180-formal-private",
+      "issue": 180,
+      "core": "Kernel_translate_lightweight",
+      "subpatch": "kernel_180_fix",
+      "kind": "cli",
+      "failure_class": "crash",
+      "rocq_symbols": [],
+      "defect_pass": true,
+      "control_pass": true,
+      "defect_runs": [
+        {
+          "file": "cil_acsl_180/180_formal_private_crash.c",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    2 warnings\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     1 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  0% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+        }
+      ],
+      "control_runs": [
+        {
+          "file": "cil_acsl_180/ctl_180_global_local_declspec.c",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     2 unknown     0 invalid      3 total\n    Preconditions     1 valid     1 unknown     0 invalid      2 total\n  40% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+        }
+      ]
+    },
+    {
+      "id": "kernel-180-formal-public",
+      "issue": 180,
+      "core": "Kernel_translate_lightweight",
+      "subpatch": "kernel_180_fix",
+      "kind": "cli",
+      "failure_class": "crash",
+      "rocq_symbols": [],
+      "defect_pass": true,
+      "control_pass": true,
+      "defect_runs": [
+        {
+          "file": "cil_acsl_180/180_formal_public_crash.c",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "  return __retres;\n}\n\nint main(void)\n{\n  int tmp;\n  char buf = (char)'a';\n  tmp = forward_with_declspec(& buf,1);\n  return tmp;\n}\n\n"
+        }
+      ],
+      "control_runs": [
+        {
+          "file": "cil_acsl_180/ctl_180_global_local_declspec.c",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "}\n\nint main(void)\n{\n  int v = 3;\n  check_declspec(& v);\n  return g_pub;\n}\n\n"
+        }
+      ]
+    },
+    {
+      "id": "kernelspec-stale-status-after-tuning-revert",
+      "issue": "bug_stale_status_after_tuning_revert",
+      "core": "KernelSpec_core",
+      "subpatch": "kernelspec_fps_v4_glue_v10",
+      "kind": "cli",
+      "failure_class": "soundness",
+      "rocq_symbols": [
+        "Usable_emitter.hash"
+      ],
+      "defect_pass": true,
+      "control_pass": true,
+      "defect_runs": [
+        {
+          "file": "v4_v6_engine/repro_stale_status.c",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "--- Properties of Function 'f'\n--------------------------------------------------------------------------------\n\n[    -    ] Assertion (\"/tmp/work/dropin-integration/glue_v10_patch/reproducers/v4_v6_engine/repro_stale_status.c\", line 19)\n            tried with Eva (v3).\n\n--------------------------------------------------------------------------------\n--- Status Report Summary\n--------------------------------------------------------------------------------\n     1 To be validated\n     1 Total\n--------------------------------------------------------------------------------"
+        }
+      ],
+      "control_runs": [
+        {
+          "file": "v4_v6_engine/repro_stale_status.c",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "\n[    -    ] Assertion (\"/tmp/work/dropin-integration/glue_v10_patch/reproducers/v4_v6_engine/repro_stale_status.c\", line 19)\n            tried with Eva.\n\n--------------------------------------------------------------------------------\n--- Status Report Summary\n--------------------------------------------------------------------------------\n     1 To be validated\n     1 Total\n--------------------------------------------------------------------------------"
+        }
+      ]
+    },
+    {
+      "id": "ksa-412-symbolic-variadic-plans",
+      "issue": 412,
+      "core": "KernelStdlibAux_core",
+      "subpatch": "ksa_v6_glue_v10",
+      "kind": "cli",
+      "failure_class": "soundness",
+      "rocq_symbols": [
+        "Kernel_stdlib_aux_core_rocq.api_var_printf_s_precond_plan",
+        "Kernel_stdlib_aux_core_rocq.api_var_scanf_init_plan"
+      ],
+      "defect_pass": true,
+      "control_pass": true,
+      "defect_runs": [
+        {
+          "file": "v4_v6_engine/412_printf_prec_and_scanf_init.c",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "  int __retres;\n  int x = 0;\n  int cnt = 0;\n  int y = 0;\n  printf(\"%.*s\",n,(char *)s); /* printf_va_1 */\n  printf(\"%.3s\",(char *)s); /* printf_va_2 */\n  int r = scanf(\"%d %n %d\",& x,& cnt,& y); /* scanf_va_1 */\n  __retres = ((r + x) + cnt) + y;\n  return __retres;\n}\n\n"
+        }
+      ],
+      "control_runs": [
+        {
+          "file": "v4_v6_engine/339_nested_parens_ternary.c",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "  /*@ assert (c != 0 ? a + 1 : b + 2) == (c != 0 ? a + 1 : b + 2); */ ;\n  if (c) {\n    __retres = a + 1;\n    goto return_label;\n  }\n  __retres = b + 2;\n  return_label: return __retres;\n}\n\n"
+        }
+      ]
+    },
+    {
+      "id": "v10_cil_acsl_glue_probe",
+      "issue": "cil_acsl_glue_probe",
+      "core": "Cil_core+AcslTyping_core+CilTransform_core",
+      "subpatch": "cil_acsl_glue_v10",
+      "kind": "ocaml_cmxs_probe",
+      "failure_class": "soundness",
+      "rocq_symbols": [],
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "defect_detail": "6/6_ok",
+      "control_detail": "6/6_ok"
+    },
+    {
+      "id": "v4_v6_engine_framac_probe",
+      "issue": "v4_v6_engine_framac_probe",
+      "core": "KernelSpec_core+Taint_core",
+      "subpatch": "kernelspec_fps_v4_glue_v10,taint_engine_glue_v10",
+      "kind": "ocaml_cmxs_probe",
+      "failure_class": "soundness",
+      "rocq_symbols": [],
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "defect_detail": "OK",
+      "control_detail": "OK"
+    }
+  ]
+}

@@ -599,6 +599,112 @@ Proof.
   repeat split; try lia; try reflexivity; discriminate.
 Qed.
 
+(** Symbolic ACSL formula plans for Variadic contract generation (#412). *)
+Inductive var_acsl_plan : Type :=
+| VPlanTrue
+| VPlanValidReadString
+| VPlanValidReadNStringConst (n : Z)
+| VPlanValidReadNStringDyn
+| VPlanPrecLtZero
+| VPlanPrecGeZero
+| VPlanResLe (k : Z)
+| VPlanInitialized
+| VPlanAnd (p1 p2 : var_acsl_plan)
+| VPlanOr (p1 p2 : var_acsl_plan).
+
+Definition printf_s_precond_plan (prec : precision_spec) : var_acsl_plan :=
+  match prec with
+  | PNone => VPlanValidReadString
+  | PInt n =>
+    if Z.ltb n 0 then VPlanValidReadString
+    else VPlanValidReadNStringConst n
+  | PStar =>
+    VPlanAnd
+      (VPlanOr VPlanPrecLtZero VPlanValidReadNStringDyn)
+      (VPlanOr VPlanPrecGeZero VPlanValidReadString)
+  end.
+
+Fixpoint eval_printf_s_plan (b : c_str_buf) (dyn_prec : Z) (p : var_acsl_plan) : bool :=
+  match p with
+  | VPlanTrue => true
+  | VPlanValidReadString => valid_read_string_b b
+  | VPlanValidReadNStringConst n => valid_read_nstring_acsl b n
+  | VPlanValidReadNStringDyn => valid_read_nstring_acsl b dyn_prec
+  | VPlanPrecLtZero => Z.ltb dyn_prec 0
+  | VPlanPrecGeZero => Z.leb 0 dyn_prec
+  | VPlanAnd p1 p2 => eval_printf_s_plan b dyn_prec p1 && eval_printf_s_plan b dyn_prec p2
+  | VPlanOr p1 p2 => eval_printf_s_plan b dyn_prec p1 || eval_printf_s_plan b dyn_prec p2
+  | VPlanResLe _ | VPlanInitialized => false
+  end.
+
+Theorem printf_s_precond_plan_sound : forall b dyn_prec prec,
+  eval_printf_s_plan b dyn_prec (printf_s_precond_plan prec) =
+  printf_s_precond b
+    (match prec with
+     | PNone => None
+     | PInt n => Some n
+     | PStar => Some dyn_prec
+     end).
+Proof.
+  intros b d [| n |]; simpl.
+  - reflexivity.
+  - destruct (Z.ltb n 0); reflexivity.
+  - destruct (Z.ltb d 0) eqn:Hlt.
+    + apply Z.ltb_lt in Hlt.
+      assert (Hge : Z.leb 0 d = false) by (apply Z.leb_gt; lia).
+      rewrite Hge. simpl. reflexivity.
+    + apply Z.ltb_ge in Hlt.
+      assert (Hge : Z.leb 0 d = true) by (apply Z.leb_le; lia).
+      rewrite Hge. simpl. rewrite andb_true_r. reflexivity.
+Qed.
+
+(** Symbolic postcondition plan for scanf/non-scanf ArgOut parameters (#412):
+    returns (optional ACSL postcondition plan, updated scanf output index).
+    Per C99 7.19.6.2p12, %n does not increment the assignment count and is
+    excluded from return-guarded \initialized. *)
+Definition scanf_init_plan (is_scanf ret_is_void is_n : bool) (out_idx : Z)
+  : option var_acsl_plan * Z :=
+  if is_scanf && negb ret_is_void then
+    if is_n then (None, out_idx)
+    else (Some (VPlanOr (VPlanResLe out_idx) VPlanInitialized), out_idx + 1)
+  else
+    (Some VPlanInitialized, out_idx).
+
+Fixpoint eval_scanf_init_plan (ret_val : Z) (is_init : bool) (p : var_acsl_plan) : bool :=
+  match p with
+  | VPlanTrue => true
+  | VPlanResLe k => Z.leb ret_val k
+  | VPlanInitialized => is_init
+  | VPlanAnd p1 p2 => eval_scanf_init_plan ret_val is_init p1 && eval_scanf_init_plan ret_val is_init p2
+  | VPlanOr p1 p2 => eval_scanf_init_plan ret_val is_init p1 || eval_scanf_init_plan ret_val is_init p2
+  | _ => false
+  end.
+
+Theorem scanf_init_plan_sound : forall out_idx ret_val is_init,
+  exists plan,
+    scanf_init_plan true false false out_idx = (Some plan, out_idx + 1) /\
+    eval_scanf_init_plan ret_val is_init plan = scanf_ensures_init_b out_idx ret_val is_init.
+Proof.
+  intros out_idx ret_val is_init.
+  eexists. split; [reflexivity |].
+  simpl. unfold scanf_ensures_init_b. f_equal.
+  destruct (Z.ltb out_idx ret_val) eqn:Hlt.
+  - apply Z.ltb_lt in Hlt. apply Z.leb_gt. lia.
+  - apply Z.ltb_ge in Hlt. apply Z.leb_le. lia.
+Qed.
+
+Theorem scanf_init_plan_pct_n_omits : forall out_idx,
+  scanf_init_plan true false true out_idx = (None, out_idx).
+Proof. intro out_idx. reflexivity. Qed.
+
+Theorem scanf_init_plan_non_scanf_unconditional : forall is_scanf ret_is_void is_n out_idx,
+  (is_scanf = false \/ ret_is_void = true) ->
+  scanf_init_plan is_scanf ret_is_void is_n out_idx = (Some VPlanInitialized, out_idx).
+Proof.
+  intros is_scanf ret_is_void is_n out_idx [H | H]; subst; unfold scanf_init_plan;
+    [reflexivity | rewrite andb_false_r; reflexivity].
+Qed.
+
 (** ** 5. KSA-VAR-04 (#413): Wide Format Buffer Progress, getall/Format Parsing, and __int128 *)
 
 Definition CHAR_NUL : Z := 0.

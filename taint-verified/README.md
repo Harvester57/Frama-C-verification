@@ -19,7 +19,7 @@ The differential and oracle figures below come from [`./diff/diff_report.json`](
 | [`./rocq/TaintApi.v`](./rocq/TaintApi.v) | Non-dependent OCaml extraction API exporting `140` `api_*` operations plus `api_exported_ops` (`141` values total) |
 | [`./rocq/TaintCompCertBridge.v`](./rocq/TaintCompCertBridge.v) | Two-execution Clight non-interference bridge over upstream CompCert `3.18` `ClightBigstep.exec_stmt` (`Sskip`, `Sset`, `Sassign`, `Ssequence`, `Sifthenelse`, `Sloop`, `Scall` / `eval_funcall`) |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | Closed refutation (`refute_buggy_*`) and fixed-spec (`fixed_*_satisfies_spec`) theorems for all `8` confirmed Frama-C `34.0~beta` `Taint_domain` soundness defects (`#33`, `#34`, `#43`..`#48`), plus `#33` recursion-substitution and argument-swap companions |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` audit for all `277` Theorems and OCaml extraction directives |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` audit for all `287` Theorems and OCaml extraction directives |
 | [`./rocq/extracted/taint_core_rocq.ml`](./rocq/extracted/taint_core_rocq.ml), [`./rocq/extracted/taint_core_rocq.mli`](./rocq/extracted/taint_core_rocq.mli) | Committed OCaml extraction (`4,829` and `1,672` lines; zero `Obj.magic`, zero `assert false`, zero `==`, zero mutable references) |
 | [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) | Zarith shim, byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) |
 | [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json) | Six-gate offline Rocq verification script and machine-readable proof report (`405` proved statements, `0` `Admitted`, `0` custom axioms) |
@@ -56,7 +56,7 @@ From [`./rocq/rocq_report.json`](./rocq/rocq_report.json) (offline 6-gate `verif
 
 | Stage / Part | Check | Result |
 | :--- | :--- | :--- |
-| **Rocq 6-gate verification** | `10` `.v` files (`10,578` LoC), `277` Theorems + `128` Lemmas (`405` proved statements) | `6/6` gates passed; `0` `Admitted`; `277/277` `Print Assumptions` audited (`259` closed, `18` CompCert/`Stdlib.Reals`-only, `0` unexpected axioms); `8/8` defects refuted and proved fixed |
+| **Rocq 6-gate verification** | `10` `.v` files (`10,847` LoC), `287` Theorems + `129` Lemmas (`416` proved statements) | `6/6` gates passed; `0` `Admitted`; `287/287` `Print Assumptions` audited (`269` closed, `18` CompCert/`Stdlib.Reals`-only, `0` unexpected axioms); `8/8` defects refuted and proved fixed |
 | **Stage D `Hptmap_core` micro-benchmark** | `api_mt_join_hc` + `api_mt_is_included_hc` (2,000 iters, 1 changed base) | `N=64`: `6.37ms -> 0.96ms` (`6.6x`), `N=256`: `30.18ms -> 0.96ms` (`31.4x`), `N=512`: `63.27ms -> 0.97ms` (`65.4x`) -- flat O(1) subtree sharing |
 | **Part A (C99 paired-input oracle)** | `60` UB-free C99 programs, `811` output lines, `132` paired-input verdicts (`75` concretely tainted, `57` untainted) | Byte-identical across `gcc -O2`, `gcc -O0`, `clang -O2`, `clang -O0` (`-std=c99 -Wall -Wextra -Werror`) and `clang -O1 -fsanitize=address,undefined` (0 sanitizer errors) |
 | **Part B (Live Frama-C on oracle)** | 3 configs (`default`, `-eva-slevel 16`, `-eva-no-memexec`), `396` checks total | `0` misses on `default` and `-eva-no-memexec`; `1` miss on `-eva-slevel 16` (`prog_31:p31_0_x`), attributed to newly discovered defect `#48`, `0` unexplained misses |

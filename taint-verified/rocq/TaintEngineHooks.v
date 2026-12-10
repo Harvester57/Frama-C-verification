@@ -27,10 +27,12 @@
 
 From Stdlib Require Import ZArith List Bool Lia.
 From HptmapVerified Require Import HptTree HptTreeOps HptSet.
+From OffsetmapVerified Require Import BitVal IntIntervals TrOffset.
 From ModelVerified Require Import ModelTypes MemoryZone LmapBitwise.
 From TaintVerified Require Import TaintTypes TaintState TaintDomain.
 
 Import ListNotations.
+Open Scope Z_scope.
 
 (** ========================================================================= *)
 (** Section 1 (#34): Mem_exec bases extended with logic-written bases        *)
@@ -110,6 +112,191 @@ Proof.
   intros b p Hb Hr Hn. apply Hframe; try assumption.
   - intros Hc. apply Hn. apply memexec_extend_bases_keeps_c_bases. exact Hc.
   - intros Hl. apply Hn. apply memexec_extend_bases_keeps_logic_written. exact Hl.
+Qed.
+
+Lemma tz_filter_base_iff : forall fb z b p,
+  wf_tzone z -> fb b = true ->
+  (gamma_tzone (tz_filter_base fb z) b p <-> gamma_tzone z b p).
+Proof.
+  intros fb z b p Hwf Hfb. split.
+  - destruct z as [[| l] o | m]; simpl in *; [intro Hg; exact Hg | |].
+    + apply wf_bs_fin_iff in Hwf as [S _]. intro Hg.
+      apply ls_filter_in in Hg; [exact (proj2 Hg) | exact S].
+    + destruct Hwf as [Hm _].
+      rewrite pt_find_filter_hc by ((intro; reflexivity) || exact Hm).
+      destruct (pt_find b m) as [s |] eqn:E; [rewrite Hfb |]; intro Hg; exact Hg.
+  - apply tz_filter_base_sound; assumption.
+Qed.
+
+(** Cache-key extension invariant (#34): if two caller input states agree
+    after filtering on [memexec_extend_bases c_in logic_written], then they
+    agree bit-for-bit on data and control taint for every base in [c_in] or
+    [logic_written]. *)
+Theorem ts_filter_memexec_extended_key_agree : forall c_in logic_written cur_in prev_in b p,
+  wf_single cur_in -> wf_single prev_in ->
+  ts_filter_memexec (memexec_extend_bases c_in logic_written) cur_in =
+  ts_filter_memexec (memexec_extend_bases c_in logic_written) prev_in ->
+  (In b c_in \/ In b logic_written) ->
+  (gamma_tzone (ts_data cur_in) b p <-> gamma_tzone (ts_data prev_in) b p) /\
+  (gamma_tzone (ts_control cur_in) b p <-> gamma_tzone (ts_control prev_in) b p).
+Proof.
+  intros c w cur prev b p (Hd1 & Hc1 & _) (Hd2 & Hc2 & _) Heq Hin.
+  assert (Hk : base_in_list (memexec_extend_bases c w) b = true).
+  { unfold base_in_list. apply existsb_eqb_iff.
+    apply memexec_extend_bases_spec. exact Hin. }
+  assert (Heq_d : ts_data (ts_filter_memexec (memexec_extend_bases c w) cur) =
+                  ts_data (ts_filter_memexec (memexec_extend_bases c w) prev)).
+  { rewrite Heq. reflexivity. }
+  assert (Heq_c : ts_control (ts_filter_memexec (memexec_extend_bases c w) cur) =
+                  ts_control (ts_filter_memexec (memexec_extend_bases c w) prev)).
+  { rewrite Heq. reflexivity. }
+  simpl in Heq_d, Heq_c.
+  split.
+  - rewrite <- (tz_filter_base_iff (fun b0 => base_in_list (memexec_extend_bases c w) b0) (ts_data cur) b p Hd1 Hk).
+    rewrite <- (tz_filter_base_iff (fun b0 => base_in_list (memexec_extend_bases c w) b0) (ts_data prev) b p Hd2 Hk).
+    rewrite Heq_d. reflexivity.
+  - rewrite <- (tz_filter_base_iff (fun b0 => base_in_list (memexec_extend_bases c w) b0) (ts_control cur) b p Hc1 Hk).
+    rewrite <- (tz_filter_base_iff (fun b0 => base_in_list (memexec_extend_bases c w) b0) (ts_control prev) b p Hc2 Hk).
+    rewrite Heq_c. reflexivity.
+Qed.
+
+(** Partial-write preservation on logic-written bases (e34_partial_array shape):
+    when [cur_in] and [prev_in] agree on the extended cache key
+    [memexec_extend_bases c_in logic_written] and [prev_out] preserves
+    [prev_in]'s taint on non-overwritten bit [(b, p)] of [b \in logic_written],
+    [ts_reuse_memexec] on the extended output bases preserves [cur_in]'s taint
+    on [(b, p)]. *)
+Theorem ts_reuse_extended_key_preserves_partial_taint :
+  forall c_in c_out logic_written cur_in prev_in prev_out b p,
+  wf_single cur_in -> wf_single prev_in -> wf_single prev_out ->
+  ts_filter_memexec (memexec_extend_bases c_in logic_written) cur_in =
+  ts_filter_memexec (memexec_extend_bases c_in logic_written) prev_in ->
+  In b logic_written ->
+  (gamma_tzone (ts_data prev_in) b p -> gamma_tzone (ts_data prev_out) b p) ->
+  (gamma_tzone (ts_control prev_in) b p -> gamma_tzone (ts_control prev_out) b p) ->
+  (gamma_tzone (ts_data cur_in) b p ->
+   gamma_tzone (ts_data (ts_reuse_memexec (memexec_extend_bases c_out logic_written) cur_in prev_out)) b p) /\
+  (gamma_tzone (ts_control cur_in) b p ->
+   gamma_tzone (ts_control (ts_reuse_memexec (memexec_extend_bases c_out logic_written) cur_in prev_out)) b p).
+Proof.
+  intros c_in c_out w cur_in prev_in prev_out b p Hc Hp Ho Hkey Hw Hpres_d Hpres_c.
+  destruct (ts_filter_memexec_extended_key_agree c_in w cur_in prev_in b p Hc Hp Hkey (or_intror Hw))
+    as [Hgd Hgc].
+  pose proof (ts_remove_bases_wf (memexec_extend_bases c_out w) cur_in Hc) as (Hkd & Hkc & _).
+  destruct Ho as (Hod & Hoc & _).
+  split; intros G; simpl; apply tz_join_sound; try assumption; right.
+  - apply Hpres_d. apply Hgd. exact G.
+  - apply Hpres_c. apply Hgc. exact G.
+Qed.
+
+(** Relational concretization restricted to a set of cache-key bases. *)
+Definition gamma_single_rel_on {Val : Type} (env : model_env) (bases : list base_id)
+  (st : single_taint_state) (m1 m2 : base_id -> Z -> Val) (ctrl_diff : bool) : Prop :=
+  (forall b p, 0 <= b -> in_range env b p -> In b bases ->
+     ~ gamma_tzone (ts_data st) b p ->
+     ~ gamma_tzone (ts_control st) b p ->
+     m1 b p = m2 b p) /\
+  (ctrl_diff = true -> ts_is_in_tainted_scope st = true).
+
+Definition gamma_multi_rel_on {Val : Type} (env : model_env) (ns : taint_ns) (bases : list base_id)
+  (st : multi_taint_state) (m1 m2 : base_id -> Z -> Val) (ctrl_diff : bool) : Prop :=
+  match st with
+  | MTTop => True
+  | MTMap m => gamma_single_rel_on env bases (mt_find_or_empty ns m) m1 m2 ctrl_diff
+  end.
+
+(** Full relational soundness of Mem_exec cache-key extension (#34):
+    if [cur_in] and [prev_in] match on [memexec_extend_bases c_in logic_written],
+    and the cached callee summary [prev_out] is sound for every input pair
+    conforming to [prev_in] on [c_in \/ logic_written], then reusing [prev_out]
+    with [memexec_extend_bases c_out logic_written] is sound for [cur_in]. *)
+Theorem mt_reuse_extended_key_sound :
+  forall Val env ns c_in c_out logic_written cur_in prev_in prev_out
+    (m1_in m2_in m1_out m2_out : base_id -> Z -> Val) cd,
+  wf_multi cur_in -> wf_multi prev_in -> wf_multi prev_out ->
+  mt_filter (memexec_extend_bases c_in logic_written) cur_in =
+  mt_filter (memexec_extend_bases c_in logic_written) prev_in ->
+  gamma_multi_rel env ns cur_in m1_in m2_in cd ->
+  (gamma_multi_rel_on env ns (memexec_extend_bases c_in logic_written) prev_in m1_in m2_in cd ->
+   gamma_multi_rel env ns prev_out m1_out m2_out false) ->
+  (forall b p, 0 <= b -> in_range env b p ->
+     ~ In b c_out -> ~ In b logic_written ->
+     m1_out b p = m1_in b p /\ m2_out b p = m2_in b p) ->
+  gamma_multi_rel env ns
+    (mt_reuse (memexec_extend_bases c_out logic_written) cur_in prev_out)
+    m1_out m2_out cd.
+Proof.
+  intros Val env ns c_in c_out w cur_in prev_in prev_out m1_in m2_in m1_out m2_out cd
+    Hcur Hprev Hout Hkey Hin Hcallee Hframe.
+  eapply mt_reuse_extended_sound; [exact Hcur | exact Hout | exact Hin | | exact Hframe].
+  apply Hcallee.
+  destruct cur_in as [| m_c], prev_in as [| m_p]; simpl in *; try discriminate; try exact I.
+  injection Hkey as Hm.
+  assert (Hf : pt_find ns (pt_map (ts_filter_memexec (memexec_extend_bases c_in w)) m_c) =
+               pt_find ns (pt_map (ts_filter_memexec (memexec_extend_bases c_in w)) m_p)).
+  { rewrite Hm. reflexivity. }
+  rewrite !pt_find_map in Hf.
+  unfold mt_find_or_empty in *.
+  destruct Hcur as [_ Hwf_c], Hprev as [_ Hwf_p].
+  destruct (pt_find ns m_c) as [st_c |] eqn:Ec, (pt_find ns m_p) as [st_p |] eqn:Ep;
+    try (simpl in Hf; discriminate).
+  - assert (Hst : ts_filter_memexec (memexec_extend_bases c_in w) st_c =
+                  ts_filter_memexec (memexec_extend_bases c_in w) st_p).
+    { exact (f_equal (fun o => match o with Some x => x | None => ts_empty end) Hf). }
+    destruct Hin as [Hmem Hcd]. split.
+    + intros b p Hb Hr Hinb Hnd Hnc.
+      apply memexec_extend_bases_spec in Hinb.
+      destruct (ts_filter_memexec_extended_key_agree c_in w st_c st_p b p
+                  (proj2 (Hwf_c ns st_c Ec)) (proj2 (Hwf_p ns st_p Ep)) Hst Hinb) as [Hgd Hgc].
+      apply Hmem; try assumption; intro H; [apply Hnd; apply Hgd | apply Hnc; apply Hgc]; exact H.
+    + intro Hc. specialize (Hcd Hc).
+      assert (Ha : ts_assumes (ts_filter_memexec (memexec_extend_bases c_in w) st_c) =
+                   ts_assumes (ts_filter_memexec (memexec_extend_bases c_in w) st_p))
+        by (rewrite Hst; reflexivity).
+      assert (Ht : ts_tainted_call (ts_filter_memexec (memexec_extend_bases c_in w) st_c) =
+                   ts_tainted_call (ts_filter_memexec (memexec_extend_bases c_in w) st_p))
+        by (rewrite Hst; reflexivity).
+      simpl in Ha, Ht. unfold ts_is_in_tainted_scope in *.
+      rewrite <- Ha, <- Ht. exact Hcd.
+  - destruct Hin as [Hmem Hcd]. split; [intros b p Hb Hr _ Hnd Hnc; apply Hmem; assumption | exact Hcd].
+Qed.
+
+(** Negative witness (#34, e34_partial_array shape): an unextended cache key
+    [c_in = []] falsely matches a caller with [a[0]] tainted against a cached
+    call where [a] was untainted and the callee only tainted [a[1]] via ACSL.
+    Reusing [prev_out] then wipes [a[0]]'s taint, whereas the extended cache
+    key [memexec_extend_bases [] [1]] rejects the false match. *)
+Theorem memexec_unextended_key_partial_array_unsound :
+  let env : model_env := fun b =>
+    if b =? 1 then mk_base_info BKGlobal (VKnown 0 63) false
+    else mk_base_info BKGlobal VInvalid false in
+  let prev_in := ts_empty in
+  let prev_out := mk_single_taint (tz_inject 1 (IItvList [(32, 63)])) tz_bottom ss_empty false in
+  let cur_in := mk_single_taint (tz_inject 1 (IItvList [(0, 31)])) tz_bottom ss_empty false in
+  let reused := ts_reuse_memexec (memexec_extend_bases [] [1]) cur_in prev_out in
+  let m1 : base_id -> Z -> Z := fun _ _ => 0 in
+  let m2 : base_id -> Z -> Z := fun b p => if (b =? 1) && (p =? 0) then 1 else 0 in
+  ts_filter_memexec [] cur_in = ts_filter_memexec [] prev_in /\
+  tzone_memb (ts_data reused) 1 0 = false /\
+  ~ gamma_single_rel env reused m1 m2 false /\
+  ts_filter_memexec (memexec_extend_bases [] [1]) cur_in <>
+  ts_filter_memexec (memexec_extend_bases [] [1]) prev_in.
+Proof.
+  intros env prev_in prev_out cur_in reused m1 m2.
+  split; [| split; [| split]].
+  - vm_compute. reflexivity.
+  - vm_compute. reflexivity.
+  - intros [Hmem _].
+    assert (Heq : m1 1 0 = m2 1 0).
+    { apply (Hmem 1 0);
+        [lia
+        | exists 64; split; [vm_compute; reflexivity | lia]
+        | intro Hg; vm_compute in Hg; destruct Hg as [[Hgt _] | []]; exact (Hgt eq_refl)
+        | intro Hg; vm_compute in Hg; exact Hg]. }
+    vm_compute in Heq. discriminate.
+  - intro H.
+    apply (f_equal (fun st => tzone_memb (ts_data st) 1 0)) in H.
+    vm_compute in H. discriminate.
 Qed.
 
 (** ========================================================================= *)
@@ -294,6 +481,16 @@ Proof.
   eapply ts_assign_aux_strong_sound;
     [apply ts_filter_assumes_wf; exact Hwm | exact Hlv | exact Hwd | exact Hsing | | exact Hsem].
   apply ts_filter_assumes_sound; [exact Hwm | exact Hg | exact Hact].
+Qed.
+
+Theorem partitions_must_merge_conservative_true : forall postdom cur partitions p s,
+  In p partitions -> In s p -> postdom cur s = true ->
+  partitions_must_merge postdom cur partitions = true.
+Proof.
+  intros postdom cur partitions p s Hp Hs Ht.
+  unfold partitions_must_merge, ss_scope_closes_at_list.
+  apply existsb_exists. exists p. split; [exact Hp |].
+  apply existsb_exists. exists s. split; [exact Hs | exact Ht].
 Qed.
 
 Theorem ts_slevel_postdom_fixed_is_merge : forall postdom cur lv_f lv_t exp_deps st_f st_t,

@@ -22,8 +22,8 @@ differential suite.
 
 ## Results
 
-- **Proofs:** 211 Theorems and 53 Lemmas (264 proved statements across 11 Rocq
-  files, 7,614 LoC), with 0 `Admitted` and 0 custom axioms. 204 theorems are
+- **Proofs:** 213 Theorems and 53 Lemmas (266 proved statements across 11 Rocq
+  files, 7,633 LoC), with 0 `Admitted` and 0 custom axioms. 206 theorems are
   closed under the global context; 7 theorems in
   [ParserCompCertBridge.v](./rocq/ParserCompCertBridge.v) depend only on
   `Stdlib.Reals` axioms imported via CompCert `Float.from_parsed`, Flocq `B2R`,
@@ -70,13 +70,13 @@ differential suite.
 | [LexerhackEnv.v](./rocq/LexerhackEnv.v) | `lexerhack.ml`, `clexer.mll`, `parse_env.ml` | 6 | 2 | 407 |
 | [CParserCore.v](./rocq/CParserCore.v) | `cparser.mly` | 11 | 0 | 401 |
 | [LogicPreprocess.v](./rocq/LogicPreprocess.v) | `logic_preprocess.mll` (`-pp-annot`) | 16 | 14 | 881 |
-| [LogicLexerCore.v](./rocq/LogicLexerCore.v) | `logic_lexer.mll` | 20 | 2 | 648 |
+| [LogicLexerCore.v](./rocq/LogicLexerCore.v) | `logic_lexer.mll` | 22 | 2 | 665 |
 | [LogicParserCore.v](./rocq/LogicParserCore.v) | `logic_parser.mly` | 35 | 13 | 1,493 |
 | [NegativeWitnesses.v](./rocq/NegativeWitnesses.v) | Refutation/fix proofs for all 11 defects (#331-#341) | 68 | 0 | 777 |
 | [ParserApi.v](./rocq/ParserApi.v) | Unified 93-operation extracted API | 12 | 0 | 473 |
 | [ParserCompCertBridge.v](./rocq/ParserCompCertBridge.v) | CompCert 3.18 (`Integers`, `Floats`, `Ctypes`, `Cop`) & Flocq 4.2.2 | 29 | 7 | 709 |
-| [Extract.v](./rocq/Extract.v) | 211 `Print Assumptions` directives + OCaml extraction | 0 | 0 | 487 |
-| **Total** | **All 8 upstream parser modules (6,882 LoC)** | **211** | **53** | **7,614** |
+| [Extract.v](./rocq/Extract.v) | 213 `Print Assumptions` directives + OCaml extraction | 0 | 0 | 489 |
+| **Total** | **All 8 upstream parser modules (6,882 LoC)** | **213** | **53** | **7,633** |
 
 ## Confirmed Live Defects
 

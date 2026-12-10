@@ -370,7 +370,7 @@ def test_extracted_ocaml_hygiene_and_exports() -> None:
     )
     mli_vals = re.findall(r"^val\s+(api_[A-Za-z0-9_']+)\s*:", mli_bytes.decode("utf-8"), re.M)
     assert set(api_defs) == set(mli_vals)
-    assert len(mli_vals) == len(set(mli_vals)) == 201
+    assert len(mli_vals) == len(set(mli_vals)) == 203
     upstream = [op for op in mli_vals if op.endswith("_upstream")]
     assert len(upstream) == 87
     harness = (DIFF_DIR / "diff_probe_extracted.ml").read_text(encoding="utf-8")
@@ -406,11 +406,11 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
 
     total_thms = sum(len(_theorems(v)) for v in V_FILES if v != "Extract.v")
     total_lems = sum(len(_lemmas(v)) for v in V_FILES if v != "Extract.v")
-    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 406
+    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 412
     assert total_lems == rep["lemma_count"] == 104
-    assert rep["total_proved_statements"] == 510
+    assert rep["total_proved_statements"] == 516
     assert rep["unexpected_axioms"] == []
-    assert rep["closed_under_global_context_count"] == 380
+    assert rep["closed_under_global_context_count"] == 386
     assert rep["stdlib_reals_only_count"] == 24
     assert rep["stdlib_reals_and_compcert_count"] == 2
     for t in rep["stdlib_reals_only_theorems"]:
@@ -418,8 +418,8 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
     for t in rep["stdlib_reals_and_compcert_theorems"]:
         assert t.startswith("KsaCompCertBridge."), t
 
-    assert rep["exported_operations_count"] == 201
-    assert rep["verified_operations_count"] == 114
+    assert rep["exported_operations_count"] == 203
+    assert rep["verified_operations_count"] == 116
     assert rep["upstream_operations_count"] == 87
 
     assert rep["extracted_sha256"]["extracted/kernel_stdlib_aux_core_rocq.ml"] == _sha256(EXTRACTED_ML)
@@ -508,8 +508,8 @@ def test_diff_report_five_parts_passed() -> None:
     assert e["failures"] == [] and e["oracle_disagreements"] == 0 and e["oracle_lines"] == oracle_lines
     assert e["mutants_caught"] == e["mutants_total"] == len(e["mutants"]) >= 18
     assert all(e["mutants"].values())
-    assert e["exported_ops_covered"] == e["exported_ops_total"] == 201 and e["uncovered_ops"] == []
-    assert diff["exported_ops_covered"] == diff["exported_ops_total"] == 201
+    assert e["exported_ops_covered"] == e["exported_ops_total"] == 203 and e["uncovered_ops"] == []
+    assert diff["exported_ops_covered"] == diff["exported_ops_total"] == 203
     assert e["sweep_checks"] >= 5000
     for name, st in e["sweeps"].items():
         assert st["checks"] > 0, name

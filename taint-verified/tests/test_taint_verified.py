@@ -450,7 +450,7 @@ def test_rocq_report_passes_six_gates() -> None:
     assert rep["theorems_by_file"]["TaintEngineHooks.v"] == ENGINE_HOOK_THEOREMS
 
 
-ENGINE_HOOK_THEOREMS = 13
+ENGINE_HOOK_THEOREMS = 18
 
 
 @pytest.mark.unit
@@ -466,6 +466,11 @@ def test_engine_hooks_exported_with_soundness_theorems() -> None:
     for thm in (
         "api_mt_reuse_extended_sound",
         "api_memexec_extend_bases_spec",
+        "api_ts_filter_memexec_extended_key_agree",
+        "api_ts_reuse_extended_key_preserves_partial_taint",
+        "api_mt_reuse_extended_key_sound",
+        "api_memexec_unextended_key_partial_array_unsound",
+        "api_partitions_must_merge_conservative_true",
         "api_partitions_must_merge_if_scope_closed",
         "api_ts_partition_merge_assign_sound",
     ):

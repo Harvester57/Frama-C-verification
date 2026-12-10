@@ -83,6 +83,10 @@ Definition api_var_printf_s_precond (b : KsaVariadic.c_str_buf) (prec : option Z
 Definition api_var_printf_s_precond_upstream (b : KsaVariadic.c_str_buf) (prec : option Z) : bool :=
   KsaVariadic.printf_s_precond_upstream b prec.
 
+Definition api_var_printf_s_precond_plan (prec : KsaVariadic.precision_spec)
+  : KsaVariadic.var_acsl_plan :=
+  KsaVariadic.printf_s_precond_plan prec.
+
 Definition api_var_parse_precision_literal (n : Z) : ksa_res KsaVariadic.precision_spec :=
   KsaVariadic.parse_precision_literal n.
 
@@ -94,6 +98,10 @@ Definition api_var_scanf_ensures_init (idx ret_val : Z) (is_init : bool) : bool 
 
 Definition api_var_scanf_ensures_init_upstream (is_init : bool) : bool :=
   KsaVariadic.scanf_ensures_init_upstream_b is_init.
+
+Definition api_var_scanf_init_plan (is_scanf ret_is_void is_n : bool) (out_idx : Z)
+  : option KsaVariadic.var_acsl_plan * Z :=
+  KsaVariadic.scanf_init_plan is_scanf ret_is_void is_n out_idx.
 
 Definition api_var_buffer_get (ws : bstring) (i : nat) : Z * nat :=
   KsaVariadic.buffer_get ws i.
@@ -772,6 +780,27 @@ Theorem api_var_type_int_lm_spec : forall lm c k sgn,
                    end.
 Proof.
   exact KsaVariadic.type_int_lm_preserves_signedness.
+Qed.
+
+Theorem api_var_printf_s_precond_plan_spec : forall b dyn_prec prec,
+  KsaVariadic.eval_printf_s_plan b dyn_prec (api_var_printf_s_precond_plan prec) =
+  api_var_printf_s_precond b
+    (match prec with
+     | KsaVariadic.PNone => None
+     | KsaVariadic.PInt n => Some n
+     | KsaVariadic.PStar => Some dyn_prec
+     end).
+Proof.
+  exact KsaVariadic.printf_s_precond_plan_sound.
+Qed.
+
+Theorem api_var_scanf_init_plan_spec : forall out_idx ret_val is_init,
+  exists plan,
+    api_var_scanf_init_plan true false false out_idx = (Some plan, out_idx + 1) /\
+    KsaVariadic.eval_scanf_init_plan ret_val is_init plan =
+    api_var_scanf_ensures_init out_idx ret_val is_init.
+Proof.
+  exact KsaVariadic.scanf_init_plan_sound.
 Qed.
 
 Theorem api_ana_expand_destructors_spec :

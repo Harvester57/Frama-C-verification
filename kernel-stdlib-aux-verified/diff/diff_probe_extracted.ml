@@ -38,10 +38,12 @@ let api_var_static_string a1 = mk "api_var_static_string"; M.api_var_static_stri
 let api_var_static_string_upstream a1 = mk "api_var_static_string_upstream"; M.api_var_static_string_upstream a1
 let api_var_printf_s_precond a1 a2 = mk "api_var_printf_s_precond"; M.api_var_printf_s_precond a1 a2
 let api_var_printf_s_precond_upstream a1 a2 = mk "api_var_printf_s_precond_upstream"; M.api_var_printf_s_precond_upstream a1 a2
+let api_var_printf_s_precond_plan a1 = mk "api_var_printf_s_precond_plan"; M.api_var_printf_s_precond_plan a1
 let api_var_parse_precision_literal a1 = mk "api_var_parse_precision_literal"; M.api_var_parse_precision_literal a1
 let api_var_parse_precision_literal_upstream a1 = mk "api_var_parse_precision_literal_upstream"; M.api_var_parse_precision_literal_upstream a1
 let api_var_scanf_ensures_init a1 a2 a3 = mk "api_var_scanf_ensures_init"; M.api_var_scanf_ensures_init a1 a2 a3
 let api_var_scanf_ensures_init_upstream a1 = mk "api_var_scanf_ensures_init_upstream"; M.api_var_scanf_ensures_init_upstream a1
+let api_var_scanf_init_plan a1 a2 a3 a4 = mk "api_var_scanf_init_plan"; M.api_var_scanf_init_plan a1 a2 a3 a4
 let api_var_buffer_get a1 a2 = mk "api_var_buffer_get"; M.api_var_buffer_get a1 a2
 let api_var_buffer_get_upstream a1 a2 = mk "api_var_buffer_get_upstream"; M.api_var_buffer_get_upstream a1 a2
 let api_var_parse_scanset a1 a2 = mk "api_var_parse_scanset"; M.api_var_parse_scanset a1 a2
@@ -655,6 +657,14 @@ let witnesses () =
     && api_var_parse_precision_literal_upstream (z (-1)) <> KErr KErrInvalidFormat
     && api_var_scanf_ensures_init (z 0) (z 0) false = true
     && api_var_scanf_ensures_init_upstream false = false
+    && api_var_printf_s_precond_plan (PInt (z (-1))) = VPlanValidReadString
+    && api_var_printf_s_precond_plan (PInt (z 3)) = VPlanValidReadNStringConst (z 3)
+    && api_var_printf_s_precond_plan PStar =
+         VPlanAnd (VPlanOr (VPlanPrecLtZero, VPlanValidReadNStringDyn),
+                   VPlanOr (VPlanPrecGeZero, VPlanValidReadString))
+    && api_var_scanf_init_plan true false true (z 0) = (None, z 0)
+    && api_var_scanf_init_plan true false false (z 0) =
+         (Some (VPlanOr (VPlanResLe (z 0), VPlanInitialized)), z 1)
   in
   let var04 =
     snd (api_var_buffer_get [ z 256 ] 0) = 1
@@ -1732,7 +1742,7 @@ let () =
     model_d
     (String.concat "," (List.map js (List.rev !fails)));
   close_out oc;
-  Printf.printf "[diff-E] %d sweep checks (%d verified), %d/%d mutants caught, %d/201 operations called, %d failures\n"
+  Printf.printf "[diff-E] %d sweep checks (%d verified), %d/%d mutants caught, %d/203 operations called, %d failures\n"
     total_checks verified_checks (List.length (List.filter snd muts)) (List.length muts) (List.length ops) (List.length !fails);
   if !fails <> [] then (
     List.iter (fun f -> Printf.printf "[diff-E] FAIL %s\n" f) (List.rev !fails);
