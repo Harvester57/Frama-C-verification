@@ -291,6 +291,7 @@ def cmd_report(root: Path, run_dir: Path, out_path: Path) -> int:
         pat_replay["cases"],
         pat_replay.get("printer_roundtrips", []),
     )
+    scanf_n_reg = pat_replay.get("scanf_percent_n_regression", {"passed": False})
     libc_sanity = json.loads((pat / "libc_sanity.json").read_text(encoding="utf-8"))
     comp_check = json.loads((run_dir / "composition_check.json").read_text(encoding="utf-8"))
 
@@ -340,6 +341,7 @@ def cmd_report(root: Path, run_dir: Path, out_path: Path) -> int:
         },
         "composition": comp_check,
         "v6_reproducers": v6_sum,
+        "scanf_percent_n_regression": scanf_n_reg,
         "libc_sanity": libc_sanity,
         "upstream_ptests": {
             "suites": suites_out,
@@ -359,6 +361,7 @@ def cmd_report(root: Path, run_dir: Path, out_path: Path) -> int:
             "v6_by_subsystem": v6_sum["by_subsystem"],
             "printer_roundtrips_total": v6_sum["printer_roundtrips_total"],
             "printer_roundtrips_passed": v6_sum["printer_roundtrips_passed"],
+            "scanf_percent_n_regression_passed": bool(scanf_n_reg.get("passed")),
             "libc_sanity_passed": bool(libc_sanity.get("passed")),
             "upstream_suites": len(suites_out),
             "upstream_tests": sum(s["test_cases"] for s in suites_out.values()),
@@ -386,6 +389,7 @@ def cmd_report(root: Path, run_dir: Path, out_path: Path) -> int:
         and not v6_sum["control_regressions"]
         and v6_sum["printer_roundtrips_total"] == 6
         and v6_sum["printer_roundtrips_passed"] == 6
+        and bool(scanf_n_reg.get("passed"))
         and bool(libc_sanity.get("passed"))
         and not unexpected
     )

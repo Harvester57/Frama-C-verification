@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -102,17 +104,19 @@ def test_v6_subpatch_disjointness_boundaries_and_core_routing() -> None:
     assert len(all_libs) == len(set(all_libs))
     assert "frama-c.verified_v6_cores" in all_libs
 
-    # Genuine Rocq core routing check in every OCaml sub-patch (no fake OCaml-only fixes)
+    # Genuine Rocq core routing check in every OCaml sub-patch (no fake OCaml-only fixes or dummy probes)
     expected_symbols: dict[str, tuple[str, ...]] = {
         "variadic": (
             "Kernel_stdlib_aux_core_rocq",
             "api_var_scanf_arg_dir",
+            "api_var_infer_scanf_spec",
             "api_var_static_string",
-            "api_var_printf_s_precond",
-            "api_var_scanf_ensures_init",
+            "api_var_parse_precision_literal",
             "api_var_buffer_get",
             "api_var_parse_scanset",
+            "api_var_format_of_ikind",
             "api_var_va_start_find_vpar",
+            "vPAR_ID",
             "api_var_type_int_lm",
             "api_var_funptr_compat",
         ),
@@ -146,6 +150,50 @@ def test_v6_subpatch_disjointness_boundaries_and_core_routing() -> None:
         for sym in syms:
             assert sym in patch_text, f"{sub}.patch missing routed symbol {sym}"
             assert sym in tcb_text, f"TCB_AUDIT.md missing routed symbol {sym}"
+
+    # Anti-fake-wiring / anti-regression static guards on patches
+    variadic_patch = (V6 / "patches" / "variadic.patch").read_text(encoding="utf-8")
+    assert "probe_buf" not in variadic_patch, "dummy probe_buf must not remain in variadic.patch"
+    assert "Z.of_int 9999" not in variadic_patch, "hardcoded 9999 vid collision must not remain"
+    printing_patch = (V6 / "patches" / "printing.patch").read_text(encoding="utf-8")
+    assert "APInt Z.one" not in printing_patch, "hardcoded dummy ACons sample must not remain"
+    analysis_patch = (V6 / "patches" / "analysis.patch").read_text(encoding="utf-8")
+    assert "| Some _ -> raise NoMatchingOffset" not in analysis_patch, "dead-coded api_ana_find_offset must not remain"
+    assert "apply_lib_reexport" in (V6 / "apply_v6_patch.sh").read_text(encoding="utf-8")
+
+
+@pytest.mark.unit
+def test_v6_lib_reexport_order_independent(tmp_path: Path) -> None:
+    """Verify apply_v6_patch.sh's src/lib/dune fallback composes cleanly when
+    a sibling layer (e.g. hptmap_kernel_patch) was already applied first."""
+    script_text = (V6 / "apply_v6_patch.sh").read_text(encoding="utf-8")
+    m = re.search(r"<<'PY'\n(.*?)\nPY", script_text, flags=re.DOTALL)
+    assert m is not None, "missing embedded Python fallback in apply_v6_patch.sh"
+    py_code = m.group(1)
+
+    dune = tmp_path / "dune"
+    dune.write_text(
+        "(library\n"
+        "  (public_name frama-c.fclib)\n"
+        "  (libraries\n"
+        "    (re_export frama-c.verified_v4_cores)\n"
+        "    (re_export frama-c.verified_v5_cores)\n"
+        "    (re_export frama-c.verified_hptmap_kernel)))\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    proc = subprocess.run([sys.executable, "-c", py_code, str(dune)], capture_output=True, text=True, check=False)
+    assert proc.returncode == 0, proc.stderr
+    out = dune.read_text(encoding="utf-8")
+    assert "(re_export frama-c.verified_hptmap_kernel)" in out
+    assert "(re_export frama-c.verified_v6_cores)" in out
+    assert out.count("frama-c.verified_v6_cores") == 1
+    assert out.count("(") == out.count(")")
+
+    # Idempotent on second invocation
+    proc2 = subprocess.run([sys.executable, "-c", py_code, str(dune)], capture_output=True, text=True, check=False)
+    assert proc2.returncode == 0, proc2.stderr
+    assert dune.read_text(encoding="utf-8") == out
 
 
 @pytest.mark.unit
@@ -191,6 +239,12 @@ def test_v6_report_completeness_and_readme_consistency() -> None:
     assert summary["v6_control_regressions"] == 0
     assert summary["printer_roundtrips_total"] == 6
     assert summary["printer_roundtrips_passed"] == 6
+    assert summary["scanf_percent_n_regression_passed"] is True
+    assert rep["scanf_percent_n_regression"]["has_idx0_guard"] is True
+    assert rep["scanf_percent_n_regression"]["has_idx1_guard"] is True
+    assert rep["scanf_percent_n_regression"]["no_off_by_one"] is True
+    assert rep["scanf_percent_n_regression"]["no_unsound_n_init"] is True
+    assert rep["scanf_percent_n_regression"]["eva_sound_unchecked"] is True
     assert summary["libc_sanity_passed"] is True
     assert rep["libc_sanity"]["eva"]["passed"] is True
     assert rep["libc_sanity"]["wp"]["passed"] is True

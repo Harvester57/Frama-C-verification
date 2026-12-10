@@ -320,6 +320,64 @@ def run_printer_gcc_roundtrips(live_dir: Path, work_dir: Path) -> list[dict[str,
     return results
 
 
+def run_scanf_percent_n_regression(work_dir: Path) -> dict[str, Any]:
+    """Verify C99 7.19.6.2p12: %n in scanf/sscanf does not increment the
+    returned conversion count (sscanf(\"10 20\", \"%d %n %d\", &a, &n, &b)
+    must guard param0 with \\result <= 0 and param2 with \\result <= 1, not
+    \\result <= 2, and must not emit an unconditional \\initialized(param1))."""
+    src = work_dir / "reg_scanf_percent_n.c"
+    src.write_text(
+        "#include <stdio.h>\n"
+        "int main(void) {\n"
+        "  int a, n, b;\n"
+        '  int r = sscanf("10 20", "%d %n %d", &a, &n, &b);\n'
+        "  /*@ assert unchecked_b: \\initialized(&b); */\n"
+        "  return r;\n"
+        "}\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    p_print = subprocess.run(
+        ["frama-c", str(src), "-no-unicode", "-print"],
+        cwd=str(work_dir),
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    print_out = (p_print.stdout or "") + "\n" + (p_print.stderr or "")
+    p_eva = subprocess.run(
+        ["frama-c", str(src), "-eva", "-then", "-report"],
+        cwd=str(work_dir),
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    eva_out = (p_eva.stdout or "") + "\n" + (p_eva.stderr or "")
+    has_idx0_guard = "ensures \\result <= 0 || \\initialized(param0);" in print_out
+    has_idx1_guard = "ensures \\result <= 1 || \\initialized(param2);" in print_out
+    no_off_by_one = "ensures \\result <= 2 || \\initialized(param2);" not in print_out
+    no_unsound_n_init = "ensures \\initialized(param1);" not in print_out
+    eva_sound_unchecked = "[  Valid  ] Assertion 'unchecked_b'" not in eva_out
+    return {
+        "passed": (
+            p_print.returncode == 0
+            and p_eva.returncode == 0
+            and has_idx0_guard
+            and has_idx1_guard
+            and no_off_by_one
+            and no_unsound_n_init
+            and eva_sound_unchecked
+        ),
+        "has_idx0_guard": has_idx0_guard,
+        "has_idx1_guard": has_idx1_guard,
+        "no_off_by_one": no_off_by_one,
+        "no_unsound_n_init": no_unsound_n_init,
+        "eva_sound_unchecked": eva_sound_unchecked,
+    }
+
+
 def main() -> int:
     if len(sys.argv) != 3:
         sys.stderr.write("Usage: check_v6_ksa.py <Frama-C-Verification root> <out.json>\n")
@@ -357,9 +415,13 @@ def main() -> int:
                 flush=True,
             )
 
+        scanf_n_reg = run_scanf_percent_n_regression(work_dir)
+        print(f"[v6_ksa] scanf_percent_n_regression: {scanf_n_reg}", flush=True)
+
     payload = {
         "cases": cases,
         "printer_roundtrips": roundtrips,
+        "scanf_percent_n_regression": scanf_n_reg,
     }
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")

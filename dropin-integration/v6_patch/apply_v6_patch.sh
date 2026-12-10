@@ -54,7 +54,54 @@ apply_one() {
   echo "[v6_patch] applied patches/${name}.patch"
 }
 
-apply_one "lib_reexport"
+apply_lib_reexport() {
+  local dune_file="${SRC}/src/lib/dune"
+  if grep -q 'frama-c\.verified_v6_cores' "${dune_file}"; then
+    echo "[v6_patch] frama-c.verified_v6_cores already present in src/lib/dune"
+    return 0
+  fi
+  local patch_file="${HERE}/patches/lib_reexport.patch"
+  local tmp_patch="/tmp/v6_lib_reexport.patch"
+  tr -d '\r' < "${patch_file}" > "${tmp_patch}"
+  if git -C "${SRC}" apply --check "${tmp_patch}" 2>/dev/null; then
+    git -C "${SRC}" apply "${tmp_patch}"
+    rm -f "${tmp_patch}"
+    echo "[v6_patch] applied patches/lib_reexport.patch"
+    return 0
+  fi
+  rm -f "${tmp_patch}"
+  # Order-independent composed fallback (e.g. when hptmap_kernel_patch was
+  # applied to src/lib/dune before v6_patch).
+  python3 - "${dune_file}" <<'PY'
+import re
+import sys
+from pathlib import Path
+
+p = Path(sys.argv[1])
+txt = p.read_text(encoding="utf-8")
+if "frama-c.verified_v6_cores" in txt:
+    sys.exit(0)
+# Prefer inserting immediately after the last existing verified core re_export line.
+matches = list(re.finditer(r"^([ \t]*)\(re_export frama-c\.verified_[^\n)]+\)[ \t]*$", txt, flags=re.MULTILINE))
+if matches:
+    m = matches[-1]
+    indent = m.group(1)
+    insert = f"\n{indent}(re_export frama-c.verified_v6_cores)"
+    pos = m.end()
+    new_txt = txt[:pos] + insert + txt[pos:]
+else:
+    # Fallback: insert inside the (libraries ...) stanza of frama-c.fclib.
+    m2 = re.search(r"(\(libraries\b[^)]*?)(\))", txt, flags=re.DOTALL)
+    if not m2:
+        sys.stderr.write("[v6_patch] cannot locate (libraries ...) stanza in src/lib/dune\n")
+        sys.exit(1)
+    new_txt = txt[: m2.start(2)] + " (re_export frama-c.verified_v6_cores)" + txt[m2.start(2) :]
+p.write_text(new_txt, encoding="utf-8", newline="\n")
+PY
+  echo "[v6_patch] composed frama-c.verified_v6_cores into src/lib/dune (order-independent fallback)"
+}
+
+apply_lib_reexport
 if [ -n "${ONLY}" ]; then
   if [ "${ONLY}" != "lib_reexport" ]; then
     apply_one "${ONLY}"

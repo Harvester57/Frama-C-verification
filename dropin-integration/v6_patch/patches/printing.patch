@@ -1,5 +1,5 @@
 diff --git a/src/kernel/services/ast_printing/cil_printer.ml b/src/kernel/services/ast_printing/cil_printer.ml
-index 1fa68a0..5de0a41 100644
+index 1fa68a0..e8a3867 100644
 --- a/src/kernel/services/ast_printing/cil_printer.ml
 +++ b/src/kernel/services/ast_printing/cil_printer.ml
 @@ -12,6 +12,44 @@ open Cil_types
@@ -267,21 +267,23 @@ index 1fa68a0..5de0a41 100644
        fprintf fmt "@[<hv>%a@[<v 2>%a (%a) %a@]@]"
          (fun fmt -> self#line_directive ~forcefile:false fmt) l
          self#pp_keyword "if"
-@@ -2312,9 +2433,21 @@ class cil_printer () = object (self)
+@@ -2312,9 +2433,23 @@ class cil_printer () = object (self)
          (self#attribute_prec level) a2
      | ACons("__fc_float", [AStr s]) -> pp_print_string fmt s
      | ACons(s,al) ->
-+      let use_comma =
-+        match al with
-+        | _ :: _ :: _ ->
-+          let sample =
-+            Ksa.APCons (Z.zero, Ksa.APLCons (Ksa.APInt Z.zero, Ksa.APLCons (Ksa.APInt Z.one, Ksa.APLNil)))
-+          in
-+          List.mem Ksa.APTComma (Ksa.api_print_attrparam sample)
-+        | _ -> false
++      let rec ksa_ap_of = function
++        | AInt n -> Ksa.APInt n
++        | ACons (_, args) -> Ksa.APCons (Z.zero, ksa_ap_list_of args)
++        | _ -> Ksa.APId Z.zero
++      and ksa_ap_list_of = function
++        | [] -> Ksa.APLNil
++        | h :: t -> Ksa.APLCons (ksa_ap_of h, ksa_ap_list_of t)
++      in
++      let toks =
++        Ksa.api_print_attrparam (Ksa.APCons (Z.zero, ksa_ap_list_of al))
 +      in
 +      let sep : (unit, Format.formatter, unit) format =
-+        if use_comma then ",@ " else ""
++        if List.mem Ksa.APTComma toks then ",@ " else ""
 +      in
        fprintf fmt "%s(%a)"
          s
@@ -290,7 +292,7 @@ index 1fa68a0..5de0a41 100644
      | ASizeOfE a ->
        fprintf fmt "%a(%a)"
          self#pp_keyword "sizeof"
-@@ -2442,8 +2575,15 @@ class cil_printer () = object (self)
+@@ -2442,8 +2577,15 @@ class cil_printer () = object (self)
      | Lvar s -> fprintf fmt "%s%t" s pname
  
    method private name fmt s =
@@ -308,7 +310,7 @@ index 1fa68a0..5de0a41 100644
  
    method private term_prec contextprec fmt e =
      let thisLevel = Precedence.getParenthLevelLogic e.term_node in
-@@ -2555,7 +2695,7 @@ class cil_printer () = object (self)
+@@ -2555,7 +2697,7 @@ class cil_printer () = object (self)
         | Some l when not state.print_cil_as_is ->
           fprintf fmt "@,[|@;%a|]"
             (Pretty_utils.pp_list
@@ -317,7 +319,7 @@ index 1fa68a0..5de0a41 100644
         | _ ->
           fprintf fmt "%a%a" self#logic_name ci.ctor_name
             (Pretty_utils.pp_list ~pre:"(@[" ~suf:"@])" ~sep:",@ " self#term)
-@@ -2628,10 +2768,10 @@ class cil_printer () = object (self)
+@@ -2628,10 +2770,10 @@ class cil_printer () = object (self)
      | Tnull -> self#pp_acsl_keyword fmt "\\null"
      | TUpdate (t,toff,v) ->
        fprintf fmt "{%a %a %a = %a}"
@@ -330,7 +332,7 @@ index 1fa68a0..5de0a41 100644
      | Tlambda(prms,expr) ->
        fprintf fmt "@[<2>%a@ %a;@ %a@]"
          self#pp_acsl_keyword "\\lambda"
-@@ -2642,7 +2782,7 @@ class cil_printer () = object (self)
+@@ -2642,7 +2784,7 @@ class cil_printer () = object (self)
        fprintf fmt "%a(%a)" self#pp_acsl_keyword "\\type" (self#typ None) ty
      | Tunion l
        when (List.for_all is_singleton l) && (not state.print_cil_as_is) ->
@@ -339,7 +341,7 @@ index 1fa68a0..5de0a41 100644
      | Tunion locs ->
        fprintf fmt "@[<hov 2>%a(@,%a)@]"
          self#pp_acsl_keyword "\\union"
-@@ -2685,11 +2825,11 @@ class cil_printer () = object (self)
+@@ -2685,11 +2827,11 @@ class cil_printer () = object (self)
          pp_defn
          term body
      | TCast (true, ty,t) ->
@@ -355,7 +357,7 @@ index 1fa68a0..5de0a41 100644
  
    method private term_lval_prec contextprec fmt lv =
      if Precedence.getParenthLevelLogic (TLval lv) > contextprec then
-@@ -2801,12 +2941,22 @@ class cil_printer () = object (self)
+@@ -2801,12 +2943,22 @@ class cil_printer () = object (self)
    method private pand_list fmt l =
      let term = self#term_prec Precedence.comparativeLevel in
      let pred fmt p = self#pred_prec_named fmt (Precedence.and_level,p) in
@@ -381,7 +383,7 @@ index 1fa68a0..5de0a41 100644
             equal_mod_coercion mid1 mid2 ->
        fprintf fmt "@[%a@ %a@ %a@ %a@ %a"
          term low self#relation rel1 term mid1 self#relation rel2 term up;
-@@ -2814,8 +2964,8 @@ class cil_printer () = object (self)
+@@ -2814,8 +2966,8 @@ class cil_printer () = object (self)
        let rec rel_list dir t =
          function
          | [] -> fprintf fmt "@]"

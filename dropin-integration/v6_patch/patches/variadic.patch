@@ -108,7 +108,7 @@ index 9fe5e13..5522614 100644
  let parse_f_cs b =
    match Buffer.get b with
 diff --git a/src/kernel/services/ast_transformations/variadic/format_typer.ml b/src/kernel/services/ast_transformations/variadic/format_typer.ml
-index 39166d0..40172e4 100644
+index 39166d0..fa28377 100644
 --- a/src/kernel/services/ast_transformations/variadic/format_typer.ml
 +++ b/src/kernel/services/ast_transformations/variadic/format_typer.ml
 @@ -7,6 +7,7 @@
@@ -119,7 +119,7 @@ index 39166d0..40172e4 100644
  
  exception Type_not_found of string
  exception Invalid_specifier
-@@ -25,26 +26,105 @@ let get_typedef ?(find_typedef = Globals.Types.find_type) s =
+@@ -25,26 +26,114 @@ let get_typedef ?(find_typedef = Globals.Types.find_type) s =
    with Not_found ->
      raise (Type_not_found s)
  
@@ -202,17 +202,26 @@ index 39166d0..40172e4 100644
 +  | Cil_types.TInt ik -> Cil_const.mk_tint (unsigned_ikind ik)
 +  | _ -> pt
 +
++let ksa_ikind_is_signed = function
++  | Ksa.CIKSChar | Ksa.CIKShort | Ksa.CIKInt
++  | Ksa.CIKLong | Ksa.CIKLongLong | Ksa.CIKInt128 -> true
++  | Ksa.CIKBool | Ksa.CIKChar | Ksa.CIKUChar | Ksa.CIKUShort
++  | Ksa.CIKUInt | Ksa.CIKULong | Ksa.CIKULongLong | Ksa.CIKUInt128 -> false
++
 +let type_int_specifier ?find_typedef lm conv =
 +  match Ksa.api_var_type_int_lm (ksa_lm_of lm) (ksa_int_conv_of conv) with
 +  | None -> raise Invalid_specifier
 +  | Some ik ->
-+    match lm, conv with
-+    | Some `j, (`d | `i | `n) -> get_typedef ?find_typedef "intmax_t"
-+    | Some `j, (`u | `o | `x | `b) -> get_typedef ?find_typedef "uintmax_t"
-+    | Some `z, (`d | `i | `n) -> signed_size_t ?find_typedef ()
-+    | Some `z, (`u | `o | `x | `b) -> get_typedef ?find_typedef "size_t"
-+    | Some `t, (`d | `i | `n) -> get_typedef ?find_typedef "ptrdiff_t"
-+    | Some `t, (`u | `o | `x | `b) -> unsigned_ptrdiff_t ?find_typedef ()
++    let is_signed = ksa_ikind_is_signed ik in
++    match lm with
++    | Some `j ->
++      get_typedef ?find_typedef (if is_signed then "intmax_t" else "uintmax_t")
++    | Some `z ->
++      if is_signed then signed_size_t ?find_typedef ()
++      else get_typedef ?find_typedef "size_t"
++    | Some `t ->
++      if is_signed then get_typedef ?find_typedef "ptrdiff_t"
++      else unsigned_ptrdiff_t ?find_typedef ()
 +    | _ -> ksa_ikind_to_typ ik
 +
  let ptr = Cil_const.mk_tptr
@@ -241,7 +250,7 @@ index 39166d0..40172e4 100644
    | #float_specifier, None    -> Cil_const.doubleType
    | #float_specifier, Some `l -> Cil_const.doubleType
    | #float_specifier, Some `L -> Cil_const.longDoubleType
-@@ -53,48 +133,21 @@ let type_f_specifier ?find_typedef spec =
+@@ -53,48 +142,21 @@ let type_f_specifier ?find_typedef spec =
    | `s, None    -> Cil_const.charPtrType
    | `s, Some `l -> ptr (get_typedef ?find_typedef "wchar_t")
    | `p, None    -> Cil_const.voidPtrType
@@ -295,7 +304,7 @@ index 39166d0..40172e4 100644
    | _, _ -> raise Invalid_specifier
  
  
-@@ -124,8 +177,20 @@ let type_s_format ?find_typedef format =
+@@ -124,8 +186,20 @@ let type_s_format ?find_typedef format =
      match spec with
      | Char _ -> ()
      | Specification s ->
@@ -319,7 +328,7 @@ index 39166d0..40172e4 100644
        in
        if not s.s_assignment_suppression then
 diff --git a/src/kernel/services/ast_transformations/variadic/generic.ml b/src/kernel/services/ast_transformations/variadic/generic.ml
-index 8319d93..941f6c3 100644
+index 8319d93..b34820c 100644
 --- a/src/kernel/services/ast_transformations/variadic/generic.ml
 +++ b/src/kernel/services/ast_transformations/variadic/generic.ml
 @@ -9,6 +9,7 @@
@@ -330,36 +339,45 @@ index 8319d93..941f6c3 100644
  
  
  (* Types of variadic parameter and argument *)
-@@ -65,8 +66,25 @@ let translate_va_builtin caller inst =
+@@ -65,8 +66,34 @@ let translate_va_builtin caller inst =
        | [{enode=Lval va_list}] -> va_list
        | _ -> Kernel.abort "Unexpected arguments to va_start"
      and varg =
 -      try List.last (Cil.getFormalsDecl caller.svar)
 -      with Invalid_argument _ ->
 +      let formals = Cil.getFormalsDecl caller.svar in
++      let formals_arr = Array.of_list formals in
++      let rec encode_idx n =
++        if n <= 0 then Ksa.VTVoid else Ksa.VTPtr (encode_idx (n - 1))
++      in
++      let rec decode_idx = function
++        | Ksa.VTPtr inner -> 1 + decode_idx inner
++        | _ -> 0
++      in
 +      let ksa_formals =
-+        List.map (fun (v : varinfo) ->
++        List.mapi (fun idx (v : varinfo) ->
 +          {
 +            Ksa.vf_id =
-+              if String.equal v.vname vpar_name then Z.of_int 9999
-+              else Z.of_int v.vid;
++              if String.equal v.vname vpar_name then Ksa.vPAR_ID
++              else Z.of_int (-1 - idx);
 +            Ksa.vf_is_ghost = v.vghost;
-+            Ksa.vf_ty = Ksa.VTVoid;
++            Ksa.vf_ty = encode_idx idx;
 +          })
 +          formals
 +      in
 +      match Ksa.api_var_va_start_find_vpar ksa_formals with
-+      | Ksa.KOk _ ->
-+        (match List.find_opt (fun v -> not v.vghost && String.equal v.vname vpar_name) formals with
-+         | Some v -> v
-+         | None ->
-+           Kernel.abort "Using va_start macro in a function which is not variadic.")
++      | Ksa.KOk found ->
++        let idx = decode_idx found.Ksa.vf_ty in
++        if idx >= 0 && idx < Array.length formals_arr then
++          formals_arr.(idx)
++        else
++          Kernel.abort "Using va_start macro in a function which is not variadic."
 +      | Ksa.KErr _ ->
          Kernel.abort "Using va_start macro in a function which is not variadic."
      in
      [ Set (va_list, Cil.evar ~loc varg, loc) ]
 diff --git a/src/kernel/services/ast_transformations/variadic/standard.ml b/src/kernel/services/ast_transformations/variadic/standard.ml
-index 59f1750..e3bcec4 100644
+index 59f1750..02d2765 100644
 --- a/src/kernel/services/ast_transformations/variadic/standard.ml
 +++ b/src/kernel/services/ast_transformations/variadic/standard.ml
 @@ -9,6 +9,7 @@
@@ -419,6 +437,15 @@ index 59f1750..e3bcec4 100644
       | Some (CInit _) | exception Not_found -> None)
    | CastE (_, e) -> static_string env e
    | _ -> None
+@@ -451,7 +490,7 @@ let valid_read_nstring typ =
+ let format_length typ =
+   find_predicate_by_width typ "format_length" "wformat_length"
+ 
+-let build_specialized_fun ~builder env vf format_fun tvparams =
++let build_specialized_fun ~builder env vf format_fun ~scanf_is_n tvparams =
+   let open Format_types in
+   let module Build = (val builder : Builder.S) in
+ 
 @@ -510,6 +549,7 @@ let build_specialized_fun ~builder env vf format_fun tvparams =
      | (`ArgOut | `ArgOutArray) -> add_dest lval
      | `ArgInOut -> add_source ~indirect lval; add_dest lval
@@ -427,7 +454,7 @@ index 59f1750..e3bcec4 100644
    let add_var ?pos ~indirect (v : Build.var) dir =
      let ty = Build.cil_typeof v in
      (* Use the appropriate logical lval *)
-@@ -525,18 +565,39 @@ let build_specialized_fun ~builder env vf format_fun tvparams =
+@@ -525,18 +565,44 @@ let build_specialized_fun ~builder env vf format_fun tvparams =
          Build.(requires (app (valid_read_string ty) [here] [v]))
  
        | `ArgInArray (Some precision) ->
@@ -437,22 +464,20 @@ index 59f1750..e3bcec4 100644
 -            Build.(cast integer size_arg)
 -          | PInt n ->
 -            Build.of_int n
-+        let probe_buf : Ksa.c_str_buf =
-+          { Ksa.csb_non_null = false; Ksa.csb_readable_len = Z.zero; Ksa.csb_nul_pos = None }
-         in
+-        in
 -        Build.(requires (app (valid_read_nstring ty) [here] [(v :> Build.exp) ; nterm]))
++        (* Realize verified printf_s_precond semantics (#412): negative dynamic
++           precision behaves as omitted precision (valid_read_string), while
++           non-negative precision requires valid_read_nstring. *)
 +        (match precision with
 +         | PStar ->
 +           let size_arg = List.nth vformals (Option.get pos - 1) in
 +           let nterm = Build.(cast integer size_arg) in
 +           let nstr = Build.(app (valid_read_nstring ty) [here] [(v :> Build.exp); nterm]) in
-+           if not (Ksa.api_var_printf_s_precond probe_buf (Some (Z.of_int (-1)))) then
-+             let str = Build.(app (valid_read_string ty) [here] [v]) in
-+             Build.(requires (logand (logor (lt nterm zero) nstr) (logor (ge nterm zero) str)))
-+           else
-+             Build.(requires nstr)
++           let str = Build.(app (valid_read_string ty) [here] [v]) in
++           Build.(requires (logand (logor (lt nterm zero) nstr) (logor (ge nterm zero) str)))
 +         | PInt n ->
-+           if n < 0 && not (Ksa.api_var_printf_s_precond probe_buf (Some (Z.of_int n))) then
++           if n < 0 then
 +             Build.(requires (app (valid_read_string ty) [here] [v]))
 +           else
 +             Build.(requires (app (valid_read_nstring ty) [here] [(v :> Build.exp); of_int n])))
@@ -461,12 +486,20 @@ index 59f1750..e3bcec4 100644
          Build.(requires (valid v));
 -        Build.(ensures (initialized v))
 +        if format_fun.f_kind = ScanfLike && not (Ast_types.C.is_void ret_typ) then begin
-+          let out_idx = !scanf_out_idx in
-+          incr scanf_out_idx;
-+          if Ksa.api_var_scanf_ensures_init (Z.of_int out_idx) Z.zero false then
++          let is_n =
++            match pos with
++            | Some p when p >= 0 && p < Array.length scanf_is_n -> scanf_is_n.(p)
++            | _ -> false
++          in
++          (* Per C99 7.19.6.2p12, %n does not increment the returned assignment
++             count and may not be reached if an earlier match fails. *)
++          if not is_n then begin
++            let out_idx = !scanf_out_idx in
++            incr scanf_out_idx;
++            (* Realize verified scanf_ensures_init_b semantics (#412): output k
++               is guaranteed initialized only when \result > k. *)
 +            Build.(ensures (logor (le (cast integer result) (of_int out_idx)) (initialized v)))
-+          else
-+            Build.(ensures (initialized v))
++          end
 +        end else
 +          Build.(ensures (initialized v))
 +
@@ -475,7 +508,7 @@ index 59f1750..e3bcec4 100644
  
        | _ -> ()
      with Not_found -> () (* Predicate not found *)
-@@ -626,20 +687,65 @@ let build_specialized_fun ~builder env vf format_fun tvparams =
+@@ -626,20 +692,65 @@ let build_specialized_fun ~builder env vf format_fun tvparams =
  
  (* --- Call translation --- *)
  
@@ -555,7 +588,7 @@ index 59f1750..e3bcec4 100644
  
  let format_of_fkind k = function
    | FFloat   -> None, `f
-@@ -653,7 +759,7 @@ let format_of_fkind k = function
+@@ -653,7 +764,7 @@ let format_of_fkind k = function
  
  let rec format_of_type vf k t =
    match t.tnode with
@@ -564,7 +597,7 @@ index 59f1750..e3bcec4 100644
    | TFloat fkind -> format_of_fkind k fkind
    | TPtr _ ->
      (* technically, we might still want to write/read the actual pointer,
-@@ -710,20 +816,23 @@ let infer_format_from_args vf format_fun args =
+@@ -710,20 +821,23 @@ let infer_format_from_args vf format_fun args =
    in
    let treat_one_arg arg =
      let t = Cil.typeOf arg in
@@ -602,6 +635,37 @@ index 59f1750..e3bcec4 100644
    in
    let format = List.map treat_one_arg args in
    match format_fun.f_kind with
+@@ -764,8 +878,29 @@ let format_fun_call ~builder env format_fun vf args =
+       raise (Translate_call_exn vf.vf_decl)
+   in
+ 
++  (* Track which scanf output arguments correspond to %n (which does not
++     increment the conversion count per C99 7.19.6.2p12). *)
++  let scanf_is_n =
++    let open Format_types in
++    match format with
++    | SFormat s ->
++      let flags =
++        List.filter_map
++          (function
++            | Char _ -> None
++            | Specification sp ->
++              if sp.s_assignment_suppression then None
++              else Some (sp.s_conversion_specifier = `n))
++          s
++      in
++      Array.of_list flags
++    | FFormat _ -> [||]
++  in
++
+   (* Create the new callee *)
+-  let new_callee = build_specialized_fun ~builder env vf format_fun tvparams in
++  let new_callee =
++    build_specialized_fun ~builder env vf format_fun ~scanf_is_n tvparams
++  in
+ 
+   (* Store the translation *)
+   Replacements.add new_callee vf.vf_decl;
 diff --git a/src/kernel/services/ast_transformations/variadic/translate.ml b/src/kernel/services/ast_transformations/variadic/translate.ml
 index 13bd640..2ad7a06 100644
 --- a/src/kernel/services/ast_transformations/variadic/translate.ml

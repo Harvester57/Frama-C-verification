@@ -11,7 +11,7 @@ All earlier drop-in layers ([`../kernel_patch/`](../kernel_patch/verified-kernel
 | [`./verified_v6_cores.dune`](./verified_v6_cores.dune) | Dune library `(public_name frama-c.verified_v6_cores)` compiling read-only `kernel_stdlib_aux_core_rocq.ml{,i}` plus shared `zarith_shim.ml` in `src/verified_v6_cores/` (zero C stubs, zero symbol collisions) |
 | [`./apply_v6_patch.sh`](./apply_v6_patch.sh) | Copies `kernel_stdlib_aux_core_rocq.ml{,i}` and `zarith_shim.ml` read-only into `src/verified_v6_cores/` and applies `patches/lib_reexport.patch` plus the 4 domain sub-patches (supports `--only <subpatch>`) |
 | [`./patches/lib_reexport.patch`](./patches/lib_reexport.patch) | Re-exports `frama-c.verified_v6_cores` from `frama-c.fclib` (`src/lib/dune`), exposing `Frama_c_verified_v6_cores.Kernel_stdlib_aux_core_rocq` to all kernel modules with zero edits to `src/kernel/dune` |
-| [`./patches/variadic.patch`](./patches/variadic.patch) | `Kernel_stdlib_aux_core_rocq` OCaml wiring across 5 files in `src/kernel/services/ast_transformations/variadic/` (`#410`--`#415`; 12 routed `api_var_*` entrypoints) |
+| [`./patches/variadic.patch`](./patches/variadic.patch) | `Kernel_stdlib_aux_core_rocq` OCaml wiring across 5 files in `src/kernel/services/ast_transformations/variadic/` (`#410`--`#415`; 10 routed `api_var_*` entrypoints + `vPAR_ID` and C99 `%n` conversion-count exclusion) |
 | [`./patches/analysis.patch`](./patches/analysis.patch) | `Kernel_stdlib_aux_core_rocq` OCaml wiring across 6 files in `src/kernel/services/analysis/` (`#390`--`#395`; 8 routed `api_ana_*` / `service_graph_compute_verified` entrypoints) |
 | [`./patches/printing.patch`](./patches/printing.patch) | `Kernel_stdlib_aux_core_rocq` OCaml wiring in `src/kernel/services/ast_printing/cil_printer.ml` (`#400`, `#402`, `#404`, `#406`, `#408`, `#409`; 9 routed `api_*` entrypoints) |
 | [`./patches/libc.patch`](./patches/libc.patch) | Verified ACSL header contracts and C stubs across 35 files in `share/libc/` (`#378`--`#389`, `#396`--`#399`, `#401`, `#403`, `#405`, `#407`; 20 defect groups mapped 1-to-1 to Rocq theorem pairs) |
@@ -25,7 +25,7 @@ All earlier drop-in layers ([`../kernel_patch/`](../kernel_patch/verified-kernel
 
 ## Live Defect Verification Summary (29-Core Unified v6 Binary)
 
-All `76` live v6 cases (`38` defect witnesses covering all `38/38` distinct issues `#378`--`#415` plus `38` paired controls) were verified offline in [`./v6_dropin_report.json`](./v6_dropin_report.json) on the single 29-core unified Frama-C binary (rebuild + install in `53.899s`):
+All `76` live v6 cases (`38` defect witnesses covering all `38/38` distinct issues `#378`--`#415` plus `38` paired controls) were verified offline in [`./v6_dropin_report.json`](./v6_dropin_report.json) on the single 29-core unified Frama-C binary (rebuild + install in `61.202s`):
 
 | Subsystem | Issues | Defect Cases (Native -> Unified) | Controls (Native -> Unified) | Crashes / Timeouts |
 | :--- | :--- | :---: | :---: | :---: |
@@ -41,6 +41,7 @@ All `76` live v6 cases (`38` defect witnesses covering all `38/38` distinct issu
 
 - **Upstream `ptests` (`13` suites, `1,227` test cases total across `tests/libc`, `tests/variadic/{declared,defined,erroneous,known}`, `tests/pretty_printing`, `tests/syntax`, `tests/spec`, `plugins/eva/tests/{builtins,float}`, `plugins/wp/tests/wp_acsl`, and `plugins/e-acsl/tests/{libc,format}`):** `1,133` byte-for-byte identical to native, `70` classified `soundness_fix`, `24` classified `precision`, and **`0` unexpected regressions**.
 - **Pretty-printer round-trips (`6/6` passing):** all 6 `KSA_PRINT_01`--`KSA_PRINT_06` witnesses pretty-print with exit code `0`, reparse cleanly in Frama-C, and compile cleanly with `gcc -std=c99 -Wall -Werror`.
+- **`scanf` `%n` C99 7.19.6.2p12 regression (`passed`):** `sscanf("10 20", "%d %n %d", &a, &n, &b)` generates `ensures \result <= 0 || \initialized(param0);` and `ensures \result <= 1 || \initialized(param2);` (never shifting `param2` to `<= 2` and never emitting unconditional `\initialized(param1)` on `%n`), and Eva soundly refuses to validate unchecked `\initialized(&b)`.
 - **`share/libc/` Eva + WP + E-ACSL sanity (`3/3` passing):** [`./reproducers/check_libc_sanity.py`](./reproducers/check_libc_sanity.py) passes under Eva (`123` completely validated), WP (`qed,alt-ergo`, `121` completely validated), and E-ACSL instrumentation with zero annotation parse errors and zero false-Valid `\false` contradictions.
 
 ## Reproducing Offline

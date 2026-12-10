@@ -4,7 +4,7 @@
     "patched_version": "35.0~~dev (Bromine)",
     "commit": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
     "unified_cores_total": 29,
-    "build_seconds": 53.899
+    "build_seconds": 61.202
   },
   "composition": {
     "passed": true,
@@ -1161,6 +1161,14 @@
     "printer_roundtrips_total": 6,
     "printer_roundtrips_passed": 6
   },
+  "scanf_percent_n_regression": {
+    "passed": true,
+    "has_idx0_guard": true,
+    "has_idx1_guard": true,
+    "no_off_by_one": true,
+    "no_unsound_n_init": true,
+    "eva_sound_unchecked": true
+  },
   "libc_sanity": {
     "passed": true,
     "eva": {
@@ -1857,6 +1865,7 @@
     },
     "printer_roundtrips_total": 6,
     "printer_roundtrips_passed": 6,
+    "scanf_percent_n_regression_passed": true,
     "libc_sanity_passed": true,
     "upstream_suites": 13,
     "upstream_tests": 1227,

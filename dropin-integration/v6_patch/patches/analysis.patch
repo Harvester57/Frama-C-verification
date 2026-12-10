@@ -1,5 +1,5 @@
 diff --git a/src/kernel/services/analysis/bit_utils.ml b/src/kernel/services/analysis/bit_utils.ml
-index ac9f179..8fc289d 100644
+index ac9f179..ff3f176 100644
 --- a/src/kernel/services/analysis/bit_utils.ml
 +++ b/src/kernel/services/analysis/bit_utils.ml
 @@ -11,6 +11,7 @@
@@ -10,63 +10,101 @@ index ac9f179..8fc289d 100644
  
  (** [sizeof(char)] in bits *)
  let sizeofchar () = Z.of_int (Cil.bitsSizeOf Cil_const.charType)
-@@ -547,21 +548,55 @@ let rec find_offset typ ~offset om =
+@@ -547,28 +548,74 @@ let rec find_offset typ ~offset om =
          end
  
      | TComp ci ->
+-      let rec find_field = function
 +      let req_size_of_om len_fi =
 +        match om with
 +        | MatchSize size -> Some size
 +        | MatchType typ' -> Some (Z.of_int (Cil.bitsSizeOf typ'))
 +        | MatchFirst | MatchLast -> Some len_fi
 +      in
-       let rec find_field = function
++      let fields = Option.value ~default:[] ci.cfields in
++      let fields_arr = Array.of_list fields in
++      let mk_desc_opt idx fi =
++        try
++          let off_fi, len_fi = Cil.bitsOffset typ (Field (fi, NoOffset)) in
++          let off_fi, len_fi = Z.of_int off_fi, Z.of_int len_fi in
++          let base_desc : Ksa.bit_field_desc =
++            {
++              Ksa.bf_id = Z.of_int idx;
++              bf_off = off_fi;
++              bf_width = len_fi;
++              bf_typ_bits = Z.of_int (Cil.bitsSizeOf fi.ftype);
++              bf_is_bitfield = Option.is_some fi.fbitfield;
++              bf_volatile = Ast_types.C.is_volatile fi.ftype;
++              bf_elem_bits = Z.one;
++              bf_array_len = len_fi;
++            }
++          in
++          Some (idx, (base_desc, len_fi))
++        with Cil.SizeOfError _ | Cil.Not_representable -> None
++      in
++      let indexed_descs =
++        List.filter_map (fun x -> x) (List.mapi mk_desc_opt fields)
++      in
++      let rec search_descs = function
          | [] -> raise NoMatchingOffset
-         | fi :: q ->
-           try
-             let off_fi, len_fi = Cil.bitsOffset typ (Field (fi, NoOffset)) in
-             let off_fi, len_fi = Z.of_int off_fi, Z.of_int len_fi in
-+            let desc : Ksa.bit_field_desc =
-+              {
-+                Ksa.bf_id = Z.zero;
-+                bf_off = off_fi;
-+                bf_width = len_fi;
-+                bf_typ_bits = Z.of_int (Cil.bitsSizeOf fi.ftype);
-+                bf_is_bitfield = Option.is_some fi.fbitfield;
-+                bf_volatile = Ast_types.C.is_volatile fi.ftype;
-+                bf_elem_bits = Z.zero;
-+                bf_array_len = Z.zero;
-+              }
-+            in
-             if Z.(geq offset (add off_fi len_fi)) then
-               (* [offset] is not in the interval occupied by [fi]. Try the next
-                  one (including for union: maybe the next fields are larger). *)
-               find_field q
+-        | fi :: q ->
+-          try
+-            let off_fi, len_fi = Cil.bitsOffset typ (Field (fi, NoOffset)) in
+-            let off_fi, len_fi = Z.of_int off_fi, Z.of_int len_fi in
+-            if Z.(geq offset (add off_fi len_fi)) then
+-              (* [offset] is not in the interval occupied by [fi]. Try the next
+-                 one (including for union: maybe the next fields are larger). *)
+-              find_field q
 -            else
-+            else if Z.lt offset off_fi then begin
-+              (* [offset] falls in padding before [fi]: confirm via verified
-+                 find_offset that no field matches here (#392). *)
-+              match Ksa.api_ana_find_offset [desc] offset Z.one with
-+              | None -> raise NoMatchingOffset
-+              | Some _ -> raise NoMatchingOffset
-+            end else begin
-+              (* For bitfields or exact-width queries, verify via
-+                 Kernel_stdlib_aux_core_rocq.api_ana_find_offset that the
-+                 requested access fits within [fi]'s actual bit width (#392). *)
+-              let off, typ =
+-                find_offset fi.ftype ~offset:(Z.sub offset off_fi) om
+-              in
+-              Field (fi, off), typ
+-          with NoMatchingOffset when not ci.cstruct ->
+-            (* Mismatch between [offset] and the structure of [fi.ftype]. In the
+-               union case, we try the other fields. In the struct case, the
+-               other fields are too far and we abort. *)
+-            find_field q
++        | candidates ->
++          let ksa_descs = List.map (fun (_, (d, _)) -> d) candidates in
++          (* Route struct/union field interval lookup through verified
++             Kernel_stdlib_aux_core_rocq.api_ana_find_offset (#392):
++             rejects padding gaps (offset < bf_off) and out-of-range offsets. *)
++          match Ksa.api_ana_find_offset ksa_descs offset Z.one with
++          | None -> raise NoMatchingOffset
++          | Some (Ksa.MField (fid, _)) | Some (Ksa.MFieldIndex (fid, _, _)) ->
++            let matched_idx = Z.to_int fid in
++            let fi = fields_arr.(matched_idx) in
++            let desc, len_fi = List.assoc matched_idx candidates in
++            let rem = Z.sub offset desc.Ksa.bf_off in
++            let rec drop_through = function
++              | [] -> []
++              | (i, _) :: rest when i = matched_idx -> rest
++              | _ :: rest -> drop_through rest
++            in
++            try
++              (* For bitfields, verify via api_ana_find_offset that the
++                 requested access matches [fi]'s actual bit width (#392). *)
 +              (match fi.fbitfield, req_size_of_om len_fi with
 +               | Some _, Some req_sz ->
-+                 (match Ksa.api_ana_find_offset [desc] offset req_sz with
++                 let scalar_desc =
++                   { desc with Ksa.bf_elem_bits = Z.zero; bf_array_len = Z.zero }
++                 in
++                 (match Ksa.api_ana_find_offset [scalar_desc] offset req_sz with
 +                  | None -> raise NoMatchingOffset
 +                  | Some _ -> ())
 +               | _ -> ());
-               let off, typ =
-                 find_offset fi.ftype ~offset:(Z.sub offset off_fi) om
-               in
-               Field (fi, off), typ
-+            end
-           with NoMatchingOffset when not ci.cstruct ->
-             (* Mismatch between [offset] and the structure of [fi.ftype]. In the
-                union case, we try the other fields. In the struct case, the
++              let off, ftyp = find_offset fi.ftype ~offset:rem om in
++              Field (fi, off), ftyp
++            with NoMatchingOffset when not ci.cstruct ->
++              (* In the union case, retry remaining fields. *)
++              search_descs (drop_through candidates)
+       in
+-      find_field (Option.value ~default:[] ci.cfields)
++      search_descs indexed_descs
+ 
+     | _ -> raise NoMatchingOffset
+ 
 diff --git a/src/kernel/services/analysis/destructors.ml b/src/kernel/services/analysis/destructors.ml
 index 9ef4db9..16c29d3 100644
 --- a/src/kernel/services/analysis/destructors.ml
@@ -393,7 +431,7 @@ index bb1c27f..2e14d43 100644
            (function
              | (Catch_exn (v,[]), _) ->
 diff --git a/src/kernel/services/analysis/logic_deps.ml b/src/kernel/services/analysis/logic_deps.ml
-index 333da34..c2786ce 100644
+index 333da34..4fa79b0 100644
 --- a/src/kernel/services/analysis/logic_deps.ml
 +++ b/src/kernel/services/analysis/logic_deps.ml
 @@ -8,6 +8,7 @@
@@ -478,7 +516,7 @@ index 333da34..c2786ce 100644
        | Pat (_, StmtLabel st) -> self#change_label_to_stmt !st p
        | Pfalse | Ptrue | Prel _ | Pand _ | Por _ | Pxor _ | Pimplies _
        | Piff _ | Pnot _ | Pif _ | Plet _ | Pforall _ | Pexists _
-@@ -403,7 +419,69 @@ let populate_zone ctx visit cil_node current_zones =
+@@ -403,7 +419,91 @@ let populate_zone ctx visit cil_node current_zones =
          self#change_label_aux AbsLabel_loop_entry t
        | Tat (_, StmtLabel st) -> self#change_label_to_stmt !st t
        | Tat (_, FormalLabel s) ->
@@ -486,11 +524,33 @@ index 333da34..c2786ce 100644
 +        (match List.assoc_opt s formal_labels with
 +         | Some lbl -> self#change_label lbl t
 +         | None -> failwith ("unknown logic label" ^ s))
-+      | Tapp (li, (_ :: _ as lbls), args) ->
-+        let ksa_lbls = List.map (fun _ -> Ksa.LHere) lbls in
++      | Tapp (li, lbls, args) ->
++        let ksa_label_of = function
++          | BuiltinLabel Here -> Ksa.LHere
++          | BuiltinLabel Pre -> Ksa.LPre
++          | BuiltinLabel Post -> Ksa.LPost
++          | BuiltinLabel Old -> Ksa.LOld
++          | BuiltinLabel (Init | LoopCurrent | LoopEntry) -> Ksa.LPre
++          | StmtLabel st -> Ksa.LStmt (Z.of_int !st.sid)
++          | FormalLabel _ -> Ksa.LHere
++        in
++        let rec ksa_term_of tm =
++          match tm.term_node with
++          | TConst _ -> Ksa.ATConst Z.zero
++          | TLval (TVar lv, _) -> Ksa.ATLval (Z.of_int lv.lv_id, Z.zero)
++          | TLval _ -> Ksa.ATLval (Z.zero, Z.zero)
++          | TBinOp (_, t1, t2) -> Ksa.ATAdd (ksa_term_of t1, ksa_term_of t2)
++          | Tapp (_, ls, a) -> Ksa.ATApp (List.map ksa_label_of ls, ksa_terms_of a)
++          | _ -> Ksa.ATConst Z.zero
++        and ksa_terms_of = function
++          | [] -> Ksa.ATNil
++          | h :: r -> Ksa.ATCons (ksa_term_of h, ksa_terms_of r)
++        in
++        let ksa_lbls = List.map ksa_label_of lbls in
++        let ksa_args = ksa_terms_of args in
 +        let ds =
 +          Ksa.api_ana_logic_deps_pred
-+            (Ksa.APEq (Ksa.ATApp (ksa_lbls, Ksa.ATNil), Ksa.ATConst Z.zero))
++            (Ksa.APEq (Ksa.ATApp (ksa_lbls, ksa_args), Ksa.ATConst Z.zero))
 +        in
 +        (match ds.Ksa.ds_zone with
 +         | Ksa.DepTop ->
@@ -549,7 +609,7 @@ index 333da34..c2786ce 100644
        | TSizeOf _ | TSizeOfE _ | TAlignOf _ | TAlignOfE _ ->
          (* These are static constructors, there are no dependencies here *)
          Cil.SkipChildren
-@@ -559,15 +637,24 @@ let get_zone_from_annot a (ki,kf) loop_body_opt results =
+@@ -559,15 +659,24 @@ let get_zone_from_annot a (ki,kf) loop_body_opt results =
      end
  
  
@@ -578,7 +638,7 @@ index 333da34..c2786ce 100644
          Annotations.fold_code_annot
            (fun _ a results ->
               if caf a
-@@ -578,10 +665,7 @@ let get_from_stmt_annots code_annot_filter ((ki, _kf) as stmt) results =
+@@ -578,10 +687,7 @@ let get_from_stmt_annots code_annot_filter ((ki, _kf) as stmt) results =
  
  (** Used by annotations entry points. *)
  let from_ki_annot annot ((ki, _kf) as stmt) =
