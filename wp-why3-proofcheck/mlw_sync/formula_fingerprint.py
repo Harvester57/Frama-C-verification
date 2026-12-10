@@ -29,8 +29,8 @@ _TOKEN_RE = re.compile(
     | (?P<FLOAT>\d+\.\d*(?![a-zA-Z_]))
     | (?P<INT>\d+)
     | (?P<SCOPE>%[a-zA-Z_][a-zA-Z0-9_]*)
-    | (?P<OP3><->|<-)
-    | (?P<OP2><=|>=|<>|!=|/\x5c|\x5c/|->|=>|&&|\|\||==|\+\+|<\.|<=.|>\.|>=.|\+\.|-\.|\*\.|/\.|\.\+|::|\.\.)
+    | (?P<OP3><->|<=\.|>=\.|<-)
+    | (?P<OP2><=|>=|<>|!=|/\x5c|\x5c/|->|=>|&&|\|\||==|\+\+|<\.|>\.|\+\.|-\.|\*\.|/\.|\.\+|::|\.\.)
     | (?P<QUAL>[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)+)
     | (?P<TVAR>'[a-zA-Z_][a-zA-Z0-9_]*)
     | (?P<IDENT>[A-Za-z_][A-Za-z0-9_']*)
@@ -102,6 +102,14 @@ _PREFIX_COMP_OPS: dict[str, str] = {
     "z.le": "<=",
     "z.gt": ">",
     "z.ge": ">=",
+    "z_ge_dec": ">=",
+    "z.ge_dec": ">=",
+    "z_le_dec": "<=",
+    "z.le_dec": "<=",
+    "z.eqb": "=",
+    "eqb": "=",
+    "z.leb": "<=",
+    "z.ltb": "<",
     "rlt": "<",
     "rle": "<=",
     "rgt": ">",
@@ -199,18 +207,18 @@ def strip_whyml_triggers(tokens: list[Tok], start: int) -> int:
 def _infer_whyml_unannotated_type(var_name: str, body_text: str) -> str:
     """Best-effort local type inference for unannotated WhyML quantifier binders."""
     v = re.escape(var_name)
-    # Float32 / Float64 indicators
-    if re.search(rf"\b(?:of_f32|is_finite_f32|F32\.\w+|sign_f32)\s*\(?\s*{v}\b", body_text):
-        return "f32"
-    if re.search(rf"\b(?:of_f64|is_finite_f64|F64\.\w+|sign_f64)\s*\(?\s*{v}\b", body_text):
-        return "f64"
-    # Real indicators
+    # Real indicators (checked BEFORE F32./F64. because F32.in_range/F32.round/to_f32 take real!)
     if re.search(
         rf"\b(?:F32\.in_range|F64\.in_range|F32\.round|F64\.round|to_f32|to_f64|"
         rf"exp|log|log2|log10|sqrt|pow|sin|cos|atan|asin|acos|sqr)\b[^.;]*\b{v}\b",
         body_text,
     ):
         return "real"
+    # Float32 / Float64 indicators
+    if re.search(rf"\b(?:of_f32|is_finite_f32|F32\.\w+|sign_f32)\s*\(?\s*{v}\b", body_text):
+        return "f32"
+    if re.search(rf"\b(?:of_f64|is_finite_f64|F64\.\w+|sign_f64)\s*\(?\s*{v}\b", body_text):
+        return "f64"
     if re.search(rf"\b{v}\b\s*(?:<\.|<=\.|>\.|>=\.|\+\.|-\.|\*\.|/\.|[<>]=?\s*\d+\.)", body_text):
         return "real"
     if re.search(rf"\d+\.\d*\s*(?:[<>]=?|<\.|<=\.|>\.|>=\.)\s*{v}\b", body_text):
@@ -305,10 +313,16 @@ def _parse_rocq_quantifier(tokens: list[Tok], pos: int) -> tuple[int, list[tuple
     i = pos
     n = len(tokens)
 
-    def _add_group(names: list[str], raw_type: str) -> None:
+    def _add_group(names: list[str], raw_type: str, is_implicit: bool = False) -> None:
         t_clean = raw_type.strip()
         if t_clean in ("Type", "Set", "SProp"):
             type_params.extend(names)
+            return
+        # Skip Rocq implicit typeclass constraints like `{_ : Inhabited A}` or `` `{Inhabited A} ``
+        typeclass_heads = ("Inhabited", "DecEq", "EqDec", "Class")
+        if t_clean.split(" ")[0] in typeclass_heads:
+            return
+        if is_implicit and t_clean == "unknown" and names and names[0] in typeclass_heads:
             return
         norm_t = normalize_type(t_clean)
         for nm in names:
@@ -349,7 +363,11 @@ def _parse_rocq_quantifier(tokens: list[Tok], pos: int) -> tuple[int, list[tuple
                     group_names.append(t.value)
                 i += 1
             if group_names:
-                _add_group(group_names, " ".join(group_type) if in_type else "unknown")
+                _add_group(
+                    group_names,
+                    " ".join(group_type) if in_type else "unknown",
+                    is_implicit=(tok.value == "{"),
+                )
             continue
         if tok.value == ":":
             i += 1
@@ -429,7 +447,11 @@ def _extract_byte_offsets(text: str, lang: str) -> tuple[int, ...]:
     return ()
 
 
-def _classify_operand(toks: list[Tok], bound_vars: set[str]) -> str:
+def _classify_operand(
+    toks: list[Tok],
+    bound_vars: set[str],
+    seq_vars: set[str] | None = None,
+) -> str:
     """Coarse operand classification for comparison direction signatures."""
     if not toks:
         return "e"
@@ -451,6 +473,9 @@ def _classify_operand(toks: list[Tok], bound_vars: set[str]) -> str:
                 return "n:1"
             if t.value in ("Nil", "nil"):
                 return "nil"
+            if seq_vars and t.value in seq_vars:
+                # WhyML `meta coercion function length`: comparing against a seq var means `length s` (expr).
+                return "e"
             if t.value in bound_vars:
                 return "v"
     if len(inner) == 2 and inner[0].value in ("-", "-.") and inner[1].kind in ("INT", "FLOAT", "HEX"):
@@ -463,6 +488,7 @@ def _classify_operand(toks: list[Tok], bound_vars: set[str]) -> str:
 def _analyze_comparisons(
     tokens: list[Tok],
     bound_vars: set[str],
+    seq_vars: set[str] | None = None,
 ) -> tuple[Counter[str], list[str], int, list[str]]:
     """Scan tokens for infix & prefix comparisons, including chained inequalities.
 
@@ -473,7 +499,7 @@ def _analyze_comparisons(
     extra_conj = 0
     derived_guards: list[str] = []
 
-    # 1. Handle prefix comparisons like `Int.(<) 0 x`, `Z.lt 0 x`, `Rlt a b`
+    # 1. Handle prefix comparisons like `Int.(<) 0 x`, `Z.lt 0 x`, `Rlt a b`, `Z_ge_dec x 0`, `Z.eqb k 0`
     n = len(tokens)
     i = 0
     while i < n:
@@ -483,8 +509,8 @@ def _analyze_comparisons(
             # Grab next two simple operands if available
             lhs_tok = tokens[i + 1 : i + 2] if i + 1 < n else []
             rhs_tok = tokens[i + 2 : i + 3] if i + 2 < n else []
-            lhs_cls = _classify_operand(lhs_tok, bound_vars)
-            rhs_cls = _classify_operand(rhs_tok, bound_vars)
+            lhs_cls = _classify_operand(lhs_tok, bound_vars, seq_vars)
+            rhs_cls = _classify_operand(rhs_tok, bound_vars, seq_vars)
             _record_comp(op, lhs_cls, rhs_cls, comp_counts, comp_dirs, derived_guards)
         i += 1
 
@@ -492,7 +518,7 @@ def _analyze_comparisons(
     #    then detect single or chained infix comparisons inside each segment.
     #    We do this at every parenthesis depth so `(0 <= i < 8)` and top-level `0 <= i < 8`
     #    are both analyzed accurately.
-    _scan_infix_comparisons(tokens, bound_vars, comp_counts, comp_dirs, derived_guards)
+    _scan_infix_comparisons(tokens, bound_vars, comp_counts, comp_dirs, derived_guards, seq_vars)
 
     # Count chains (two or more ordering ops in same atomic expression without logical connective)
     extra_conj = _count_chained_comparisons(tokens)
@@ -541,6 +567,7 @@ def _scan_infix_comparisons(
     comp_counts: Counter[str],
     comp_dirs: list[str],
     derived_guards: list[str],
+    seq_vars: set[str] | None = None,
 ) -> None:
     """Scan all infix comparison operators, respecting parens and detecting chains."""
     n = len(tokens)
@@ -555,8 +582,9 @@ def _scan_infix_comparisons(
         for k, (op_idx, raw_op) in enumerate(current_ops):
             l_start = segment_start if k == 0 else current_ops[k - 1][0] + 1
             r_end = seg_end if k + 1 == len(current_ops) else current_ops[k + 1][0]
-            lhs_cls = _classify_operand(tokens[l_start:op_idx], bound_vars)
-            rhs_cls = _classify_operand(tokens[op_idx + 1 : r_end], bound_vars)
+            ord_seq = seq_vars if raw_op in ("<", "<=", ">", ">=") else None
+            lhs_cls = _classify_operand(tokens[l_start:op_idx], bound_vars, ord_seq)
+            rhs_cls = _classify_operand(tokens[op_idx + 1 : r_end], bound_vars, ord_seq)
             _record_comp(raw_op, lhs_cls, rhs_cls, comp_counts, comp_dirs, derived_guards)
 
     while idx < n:
@@ -571,7 +599,9 @@ def _scan_infix_comparisons(
                 elif tokens[j].value == ")":
                     depth -= 1
                 j += 1
-            _scan_infix_comparisons(tokens[idx + 1 : j - 1], bound_vars, comp_counts, comp_dirs, derived_guards)
+            _scan_infix_comparisons(
+                tokens[idx + 1 : j - 1], bound_vars, comp_counts, comp_dirs, derived_guards, seq_vars
+            )
             idx = j
             continue
         if v in _LOGICAL_SPLITTERS:
@@ -642,6 +672,7 @@ def fingerprint_formula(
     """
     tokens = tokenize(text)
     bound_vars: set[str] = set()
+    seq_vars: set[str] = set()
     binder_types: list[str] = []
     quantifier_count = 0
     exists_count = 0
@@ -649,6 +680,8 @@ def fingerprint_formula(
     if extra_binders:
         for nm, typ in extra_binders:
             bound_vars.add(nm)
+            if typ == "seq":
+                seq_vars.add(nm)
             binder_types.append(typ)
             quantifier_count += 1
 
@@ -684,6 +717,8 @@ def fingerprint_formula(
                 next_i, qbinders = _parse_whyml_quantifier(tokens, i + 1, text)
                 for nm, typ in qbinders:
                     bound_vars.add(nm)
+                    if typ == "seq":
+                        seq_vars.add(nm)
                     binder_types.append(typ)
                     quantifier_count += 1
                 i = next_i
@@ -694,6 +729,8 @@ def fingerprint_formula(
                     bound_vars.add(tp)
                 for nm, typ in qbinders:
                     bound_vars.add(nm)
+                    if typ == "seq":
+                        seq_vars.add(nm)
                     binder_types.append(typ)
                     quantifier_count += 1
                 i = next_i
@@ -768,6 +805,24 @@ def fingerprint_formula(
                 if sym not in _KEYWORDS:
                     symbols[sym] += 1
             i += 1
+            continue
+
+        # Strip WhyML parenthesized type ascriptions like `(nil : list 'a)` from body_tokens
+        if lang == "whyml" and v == ":":
+            j = i + 1
+            pdepth = 0
+            while j < n:
+                tv = tokens[j].value
+                if tv == "(":
+                    pdepth += 1
+                elif tv == ")":
+                    if pdepth == 0:
+                        break
+                    pdepth -= 1
+                elif pdepth == 0 and tv in (",", ";", "->", "<->", "/\\", "\\/", "=", "<>", "<", "<=", ">", ">="):
+                    break
+                j += 1
+            i = j
             continue
 
         # Connectives
@@ -856,6 +911,108 @@ def fingerprint_formula(
             j += 1
             continue
 
+        # WhyML indexing & slicing `[...]` -> canonical map_get / map_set / prefix / suffix / slice
+        if lang == "whyml" and v == "[":
+            # Scan to matching `]`
+            bdepth = 1
+            k = j + 1
+            has_update = False
+            dotdot_pos = -1
+            while k < m and bdepth > 0:
+                kv = body_tokens[k].value
+                if kv == "[":
+                    bdepth += 1
+                elif kv == "]":
+                    bdepth -= 1
+                    if bdepth == 0:
+                        break
+                elif bdepth == 1:
+                    if kv == "<-":
+                        has_update = True
+                    elif kv == "..":
+                        dotdot_pos = k
+                k += 1
+            if has_update:
+                symbols["map_set"] += 1
+            elif dotdot_pos != -1:
+                if dotdot_pos == j + 1:
+                    symbols["prefix"] += 1
+                elif dotdot_pos == k - 1:
+                    symbols["suffix"] += 1
+                else:
+                    symbols["slice"] += 1
+            else:
+                symbols["map_get"] += 1
+            j += 1
+            continue
+
+        # WhyML record literal `{ base = ...; offset = ... }` and update `{ a1 with offset = ... }`
+        if lang == "whyml" and v == "{":
+            # Look ahead to matching `}`
+            rdepth = 1
+            k = j + 1
+            has_with = False
+            has_base_lbl = False
+            has_offset_lbl = False
+            while k < m and rdepth > 0:
+                kv = body_tokens[k].value
+                if kv == "{":
+                    rdepth += 1
+                elif kv == "}":
+                    rdepth -= 1
+                elif rdepth == 1:
+                    if kv == "with":
+                        has_with = True
+                    elif kv == "base" and k + 1 < m and body_tokens[k + 1].value == "=":
+                        has_base_lbl = True
+                    elif kv == "offset" and k + 1 < m and body_tokens[k + 1].value == "=":
+                        has_offset_lbl = True
+                k += 1
+            if has_with and has_offset_lbl:
+                # `{ a1 with offset = ... }` implicitly copies `a1.base` (same as `mkaddr (base a1) off`)
+                field_accesses.append("base")
+                symbols["base"] += 1
+                symbols["mkaddr"] += 1
+            elif has_base_lbl and has_offset_lbl:
+                # `{ base = b; offset = o }` is `mkaddr b o`
+                symbols["mkaddr"] += 1
+            j += 1
+            continue
+
+        # Skip WhyML record field labels (`base =`, `offset =`) inside `{ ... }`
+        if lang == "whyml" and v in ("base", "offset") and j + 1 < m and body_tokens[j + 1].value == "=":
+            prev_v = body_tokens[j - 1].value if j > 0 else ""
+            if prev_v in ("{", ";", "with"):
+                j += 2
+                continue
+
+        # Rocq unary `/` (Rinv) -> canonical `inv`
+        if lang == "rocq" and v == "/":
+            prev_v = body_tokens[j - 1].value if j > 0 else ""
+            if j == 0 or prev_v in (
+                "(",
+                "=",
+                "<>",
+                "<",
+                "<=",
+                ">",
+                ">=",
+                "->",
+                "<->",
+                "/\\",
+                "\\/",
+                ",",
+                "+",
+                "-",
+                "*",
+                "/",
+                "then",
+                "else",
+            ):
+                symbols["inv"] += 1
+                j += 1
+                continue
+
         if tok.kind == "QUALOP":
             vl = v.lower()
             if vl in _ARITH_OPS:
@@ -868,8 +1025,13 @@ def fingerprint_formula(
             j += 1
             continue
 
-        if v in ("++", "=="):
-            symbols[v] += 1
+        if v == "++":
+            symbols["concat"] += 1
+            j += 1
+            continue
+
+        if v == "==":
+            symbols["seq_eq"] += 1
             j += 1
             continue
 
@@ -880,6 +1042,9 @@ def fingerprint_formula(
 
         # Record field access `p.base`, `p.offset`, `s.length` in QUAL tokens
         if tok.kind == "QUAL":
+            if v.lower() in _PREFIX_COMP_OPS:
+                j += 1
+                continue
             parts = v.split(".")
             if len(parts) == 2 and parts[0] in bound_vars:
                 fld = normalize_symbol(parts[1])
@@ -896,6 +1061,9 @@ def fingerprint_formula(
             continue
 
         if tok.kind == "IDENT":
+            if v.lower() in _PREFIX_COMP_OPS:
+                j += 1
+                continue
             # Skip WhyML local module open syntax like `M.(...)` or `S.(...)`
             if j + 2 < m and body_tokens[j + 1].value == "." and body_tokens[j + 2].value == "(":
                 j += 2
@@ -914,6 +1082,12 @@ def fingerprint_formula(
                 j += 1
                 continue
             if v in bound_vars or v == "_":
+                # WhyML `meta coercion function length` on seq vars in ordering comparisons (`i <= s`)
+                if lang == "whyml" and v in seq_vars:
+                    prev_v = body_tokens[j - 1].value if j > 0 else ""
+                    next_v = body_tokens[j + 1].value if j + 1 < m else ""
+                    if prev_v in ("<", "<=", ">", ">=") or next_v in ("<", "<=", ">", ">="):
+                        symbols["length"] += 1
                 j += 1
                 continue
             vl = v.lower()
@@ -932,7 +1106,9 @@ def fingerprint_formula(
         j += 1
 
     # Pass 3: comparisons & chained inequalities
-    comp_counts, comp_dirs, extra_conj, derived_guards = _analyze_comparisons(body_tokens, bound_vars)
+    comp_counts, comp_dirs, extra_conj, derived_guards = _analyze_comparisons(
+        body_tokens, bound_vars, seq_vars if lang == "whyml" else None
+    )
     conj_count += extra_conj
     guards.extend(derived_guards)
 

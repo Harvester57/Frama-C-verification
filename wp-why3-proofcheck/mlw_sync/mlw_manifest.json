@@ -8126,12 +8126,12 @@
           "name": "to_f32_range_round",
           "line": 59,
           "is_obligation": true,
-          "fingerprint_digest": "75227f63c52712b9",
+          "fingerprint_digest": "eecd797815f56c5b",
           "fingerprint": {
             "quantifier_count": 1,
             "exists_count": 0,
             "binder_types": [
-              "f32"
+              "real"
             ],
             "implication_count": 1,
             "iff_count": 0,
@@ -8172,12 +8172,12 @@
           "name": "to_f32_range_finite",
           "line": 60,
           "is_obligation": true,
-          "fingerprint_digest": "3611488feec46af6",
+          "fingerprint_digest": "31d46c801b92e5a0",
           "fingerprint": {
             "quantifier_count": 1,
             "exists_count": 0,
             "binder_types": [
-              "f32"
+              "real"
             ],
             "implication_count": 1,
             "iff_count": 0,
@@ -8349,12 +8349,12 @@
           "name": "to_f64_range_round",
           "line": 68,
           "is_obligation": true,
-          "fingerprint_digest": "241213b05426841f",
+          "fingerprint_digest": "afaf48e36407f1ee",
           "fingerprint": {
             "quantifier_count": 1,
             "exists_count": 0,
             "binder_types": [
-              "f64"
+              "real"
             ],
             "implication_count": 1,
             "iff_count": 0,
@@ -8395,12 +8395,12 @@
           "name": "to_f64_range_finite",
           "line": 69,
           "is_obligation": true,
-          "fingerprint_digest": "27392754b3628009",
+          "fingerprint_digest": "93d01cedacc6a411",
           "fingerprint": {
             "quantifier_count": 1,
             "exists_count": 0,
             "binder_types": [
-              "f64"
+              "real"
             ],
             "implication_count": 1,
             "iff_count": 0,
@@ -15626,7 +15626,7 @@
           "name": "Sin_asin",
           "line": 125,
           "is_obligation": true,
-          "fingerprint_digest": "bb83914bf231a63b",
+          "fingerprint_digest": "e77a77c3bdf532f0",
           "fingerprint": {
             "quantifier_count": 1,
             "exists_count": 0,
@@ -15635,7 +15635,7 @@
             ],
             "implication_count": 1,
             "iff_count": 0,
-            "conj_count": 0,
+            "conj_count": 1,
             "disj_count": 0,
             "neg_count": 0,
             "if_count": 0,
@@ -15646,8 +15646,8 @@
               "=": 1
             },
             "comparison_directions": [
-              "n:-1<=e",
-              "v<=e",
+              "n:-1<=v",
+              "v<=n:1",
               "e=v"
             ],
             "guards": [],
@@ -15673,7 +15673,7 @@
           "name": "Cos_acos",
           "line": 126,
           "is_obligation": true,
-          "fingerprint_digest": "73717f9ed449a12f",
+          "fingerprint_digest": "c3fac7d58f5222fd",
           "fingerprint": {
             "quantifier_count": 1,
             "exists_count": 0,
@@ -15682,7 +15682,7 @@
             ],
             "implication_count": 1,
             "iff_count": 0,
-            "conj_count": 0,
+            "conj_count": 1,
             "disj_count": 0,
             "neg_count": 0,
             "if_count": 0,
@@ -15693,8 +15693,8 @@
               "=": 1
             },
             "comparison_directions": [
-              "n:-1<=e",
-              "v<=e",
+              "n:-1<=v",
+              "v<=n:1",
               "e=v"
             ],
             "guards": [],
@@ -16287,7 +16287,7 @@
           "name": "valid_string",
           "line": 69,
           "is_obligation": true,
-          "fingerprint_digest": "63e83e949c5a4b17",
+          "fingerprint_digest": "b1f2dab1f8ff3bc2",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -16319,6 +16319,7 @@
             ],
             "symbols": {
               "base": 2,
+              "map_get": 1,
               "offset": 1,
               "valid_rd": 1,
               "valid_rw": 1
@@ -16347,7 +16348,7 @@
           "name": "separated_1",
           "line": 87,
           "is_obligation": true,
-          "fingerprint_digest": "ca0a1125da92a208",
+          "fingerprint_digest": "74b68e7397de01da",
           "fingerprint": {
             "quantifier_count": 6,
             "exists_count": 0,
@@ -16384,8 +16385,9 @@
             ],
             "symbols": {
               "+": 2,
-              "base": 4,
-              "offset": 6,
+              "base": 2,
+              "mkaddr": 2,
+              "offset": 4,
               "separated": 1
             },
             "numeric_constants": [],
@@ -16397,11 +16399,7 @@
               "offset",
               "offset",
               "base",
-              "base",
-              "offset",
-              "base",
-              "base",
-              "offset"
+              "base"
             ],
             "has_false_literal": false
           }
@@ -16828,7 +16826,7 @@
           "name": "addr",
           "line": 15,
           "is_obligation": false,
-          "fingerprint_digest": "dfcbf39cbf908d93",
+          "fingerprint_digest": "239aa8ff9f04a439",
           "fingerprint": {
             "quantifier_count": 0,
             "exists_count": 0,
@@ -16846,7 +16844,6 @@
             "guards": [],
             "symbols": {
               "base": 1,
-              "int": 2,
               "offset": 1
             },
             "numeric_constants": [],
@@ -16905,7 +16902,7 @@
           "name": "null",
           "line": 20,
           "is_obligation": false,
-          "fingerprint_digest": "0bd7e8ea874a187c",
+          "fingerprint_digest": "a35591228d610faf",
           "fingerprint": {
             "quantifier_count": 0,
             "exists_count": 0,
@@ -16922,8 +16919,7 @@
             "comparison_directions": [],
             "guards": [],
             "symbols": {
-              "base": 1,
-              "offset": 1
+              "mkaddr": 1
             },
             "numeric_constants": [
               "0",
@@ -16931,10 +16927,7 @@
             ],
             "byte_offsets": [],
             "constructors": [],
-            "field_accesses": [
-              "base",
-              "offset"
-            ],
+            "field_accesses": [],
             "has_false_literal": false
           }
         },
@@ -16946,7 +16939,7 @@
           "name": "global",
           "line": 21,
           "is_obligation": false,
-          "fingerprint_digest": "2f23186adb2958c4",
+          "fingerprint_digest": "d54a5b8182ca007b",
           "fingerprint": {
             "quantifier_count": 1,
             "exists_count": 0,
@@ -16965,18 +16958,14 @@
             "comparison_directions": [],
             "guards": [],
             "symbols": {
-              "base": 1,
-              "offset": 1
+              "mkaddr": 1
             },
             "numeric_constants": [
               "0"
             ],
             "byte_offsets": [],
             "constructors": [],
-            "field_accesses": [
-              "base",
-              "offset"
-            ],
+            "field_accesses": [],
             "has_false_literal": false
           }
         },
@@ -17116,7 +17105,7 @@
           "name": "shift",
           "line": 49,
           "is_obligation": false,
-          "fingerprint_digest": "8d1d58fa4a0fce90",
+          "fingerprint_digest": "5108dc5c538cc0ea",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -17137,13 +17126,15 @@
             "guards": [],
             "symbols": {
               "+": 1,
-              "offset": 2
+              "base": 1,
+              "mkaddr": 1,
+              "offset": 1
             },
             "numeric_constants": [],
             "byte_offsets": [],
             "constructors": [],
             "field_accesses": [
-              "offset",
+              "base",
               "offset"
             ],
             "has_false_literal": false
@@ -17157,7 +17148,7 @@
           "name": "valid_rw",
           "line": 53,
           "is_obligation": false,
-          "fingerprint_digest": "524a52d01a581f95",
+          "fingerprint_digest": "f7b90070c29a51fd",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -17192,6 +17183,7 @@
             "symbols": {
               "+": 1,
               "base": 2,
+              "map_get": 1,
               "offset": 2
             },
             "numeric_constants": [
@@ -17218,7 +17210,7 @@
           "name": "valid_rd",
           "line": 56,
           "is_obligation": false,
-          "fingerprint_digest": "8446b309e9ee2a1d",
+          "fingerprint_digest": "5023ccaaf0c519c9",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -17254,6 +17246,7 @@
             "symbols": {
               "+": 1,
               "base": 2,
+              "map_get": 1,
               "offset": 2
             },
             "numeric_constants": [
@@ -17280,7 +17273,7 @@
           "name": "valid_obj",
           "line": 59,
           "is_obligation": false,
-          "fingerprint_digest": "752848ed1be30a0a",
+          "fingerprint_digest": "49b20f679903cb8c",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -17314,6 +17307,7 @@
             ],
             "symbols": {
               "base": 3,
+              "map_get": 2,
               "offset": 2
             },
             "numeric_constants": [
@@ -17341,7 +17335,7 @@
           "name": "invalid",
           "line": 62,
           "is_obligation": false,
-          "fingerprint_digest": "8fc868ba48758d48",
+          "fingerprint_digest": "07676ab01ac95703",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -17372,6 +17366,7 @@
             "symbols": {
               "+": 1,
               "base": 2,
+              "map_get": 1,
               "offset": 2
             },
             "numeric_constants": [
@@ -38512,7 +38507,7 @@
           "name": "bread_8bits",
           "line": 315,
           "is_obligation": false,
-          "fingerprint_digest": "c509bf3f0a3dcfe5",
+          "fingerprint_digest": "f4cea517659c8186",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -38533,6 +38528,7 @@
             "guards": [],
             "symbols": {
               "cons": 1,
+              "map_get": 1,
               "nil": 1
             },
             "numeric_constants": [],
@@ -38552,7 +38548,7 @@
           "name": "bread_16bits",
           "line": 318,
           "is_obligation": false,
-          "fingerprint_digest": "387a2bf334a5ddc1",
+          "fingerprint_digest": "519fab52077dd282",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -38574,6 +38570,7 @@
             "symbols": {
               "+": 1,
               "cons": 2,
+              "map_get": 2,
               "nil": 1
             },
             "numeric_constants": [
@@ -38596,7 +38593,7 @@
           "name": "bread_32bits",
           "line": 322,
           "is_obligation": false,
-          "fingerprint_digest": "e5fd400a1974677a",
+          "fingerprint_digest": "efa2f9e730b50d21",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -38618,6 +38615,7 @@
             "symbols": {
               "+": 3,
               "cons": 4,
+              "map_get": 4,
               "nil": 1
             },
             "numeric_constants": [
@@ -38644,7 +38642,7 @@
           "name": "bread_64bits",
           "line": 328,
           "is_obligation": false,
-          "fingerprint_digest": "a8fb5fb13c092564",
+          "fingerprint_digest": "12863cc055fe786b",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -38666,6 +38664,7 @@
             "symbols": {
               "+": 7,
               "cons": 8,
+              "map_get": 8,
               "nil": 1
             },
             "numeric_constants": [
@@ -38700,7 +38699,7 @@
           "name": "bread_128bits",
           "line": 338,
           "is_obligation": false,
-          "fingerprint_digest": "3d09d08290feed56",
+          "fingerprint_digest": "f86ac38fb39928a9",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -38722,6 +38721,7 @@
             "symbols": {
               "+": 15,
               "cons": 16,
+              "map_get": 16,
               "nil": 1
             },
             "numeric_constants": [
@@ -40421,7 +40421,7 @@
           "name": "to_seq",
           "line": 1539,
           "is_obligation": false,
-          "fingerprint_digest": "a46e2b739d93d538",
+          "fingerprint_digest": "b72ad4235695c6a1",
           "fingerprint": {
             "quantifier_count": 4,
             "exists_count": 0,
@@ -40460,7 +40460,7 @@
               "-": 3,
               "cons": 1,
               "length": 1,
-              "map_get": 2,
+              "map_get": 3,
               "nil": 1,
               "to_seq": 1
             },
@@ -40518,7 +40518,7 @@
           "name": "memcpy",
           "line": 1548,
           "is_obligation": false,
-          "fingerprint_digest": "96c16dcd0ff1b853",
+          "fingerprint_digest": "6f5714cc3cd6b495",
           "fingerprint": {
             "quantifier_count": 5,
             "exists_count": 0,
@@ -40544,7 +40544,7 @@
               "+": 1,
               "base": 3,
               "bwrite_seq": 1,
-              "map_get": 1,
+              "map_get": 2,
               "map_set": 1,
               "offset": 3,
               "to_seq": 1
@@ -40619,7 +40619,7 @@
           "name": "read_uint8",
           "line": 1559,
           "is_obligation": false,
-          "fingerprint_digest": "df19ff61fee733d6",
+          "fingerprint_digest": "4bf9a1a816116d6e",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -40641,6 +40641,7 @@
             "symbols": {
               "base": 1,
               "bread_uint8": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -40661,7 +40662,7 @@
           "name": "read_uint16",
           "line": 1562,
           "is_obligation": false,
-          "fingerprint_digest": "127c6c0d5065508f",
+          "fingerprint_digest": "6f21c2972749c0f4",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -40683,6 +40684,7 @@
             "symbols": {
               "base": 1,
               "bread_uint16": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -40703,7 +40705,7 @@
           "name": "read_uint32",
           "line": 1565,
           "is_obligation": false,
-          "fingerprint_digest": "4e1ce432413f7e0a",
+          "fingerprint_digest": "7dee5ba5abba7a38",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -40725,6 +40727,7 @@
             "symbols": {
               "base": 1,
               "bread_uint32": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -40745,7 +40748,7 @@
           "name": "read_uint64",
           "line": 1568,
           "is_obligation": false,
-          "fingerprint_digest": "da3360efbd752deb",
+          "fingerprint_digest": "27db798517a6325c",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -40767,6 +40770,7 @@
             "symbols": {
               "base": 1,
               "bread_uint64": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -40787,7 +40791,7 @@
           "name": "read_uint128",
           "line": 1571,
           "is_obligation": false,
-          "fingerprint_digest": "b7d19e51f3065b8c",
+          "fingerprint_digest": "ba67ffe30fbe52e1",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -40809,6 +40813,7 @@
             "symbols": {
               "base": 1,
               "bread_uint128": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -40829,7 +40834,7 @@
           "name": "read_sint8",
           "line": 1574,
           "is_obligation": false,
-          "fingerprint_digest": "e603ca63be1e76a0",
+          "fingerprint_digest": "8668ce63d332b29d",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -40851,6 +40856,7 @@
             "symbols": {
               "base": 1,
               "bread_sint8": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -40871,7 +40877,7 @@
           "name": "read_sint16",
           "line": 1577,
           "is_obligation": false,
-          "fingerprint_digest": "7f8bc805b353d710",
+          "fingerprint_digest": "21e41cd638760b78",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -40893,6 +40899,7 @@
             "symbols": {
               "base": 1,
               "bread_sint16": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -40913,7 +40920,7 @@
           "name": "read_sint32",
           "line": 1580,
           "is_obligation": false,
-          "fingerprint_digest": "02aafe8b2542c95e",
+          "fingerprint_digest": "3575db601f6f22ea",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -40935,6 +40942,7 @@
             "symbols": {
               "base": 1,
               "bread_sint32": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -40955,7 +40963,7 @@
           "name": "read_sint64",
           "line": 1583,
           "is_obligation": false,
-          "fingerprint_digest": "e77b3002994104dc",
+          "fingerprint_digest": "3b8bc8218cce433c",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -40977,6 +40985,7 @@
             "symbols": {
               "base": 1,
               "bread_sint64": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -40997,7 +41006,7 @@
           "name": "read_sint128",
           "line": 1586,
           "is_obligation": false,
-          "fingerprint_digest": "4ad7797d35d02c45",
+          "fingerprint_digest": "59b83bd3720d10ea",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -41019,6 +41028,7 @@
             "symbols": {
               "base": 1,
               "bread_sint128": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -41039,7 +41049,7 @@
           "name": "write_uint8",
           "line": 1589,
           "is_obligation": false,
-          "fingerprint_digest": "89e996571109fee8",
+          "fingerprint_digest": "ad68d269ffb08c53",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -41062,6 +41072,7 @@
             "symbols": {
               "base": 2,
               "bwrite_uint8": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -41084,7 +41095,7 @@
           "name": "write_uint16",
           "line": 1592,
           "is_obligation": false,
-          "fingerprint_digest": "903c51c0b5802cb1",
+          "fingerprint_digest": "d35422b7e8efe275",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -41107,6 +41118,7 @@
             "symbols": {
               "base": 2,
               "bwrite_uint16": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -41129,7 +41141,7 @@
           "name": "write_uint32",
           "line": 1595,
           "is_obligation": false,
-          "fingerprint_digest": "32b9e55d4416a06b",
+          "fingerprint_digest": "e16646da8df5120b",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -41152,6 +41164,7 @@
             "symbols": {
               "base": 2,
               "bwrite_uint32": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -41174,7 +41187,7 @@
           "name": "write_uint64",
           "line": 1598,
           "is_obligation": false,
-          "fingerprint_digest": "ad87f7c155ef2285",
+          "fingerprint_digest": "d9491a1703ad9e4a",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -41197,6 +41210,7 @@
             "symbols": {
               "base": 2,
               "bwrite_uint64": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -41219,7 +41233,7 @@
           "name": "write_uint128",
           "line": 1601,
           "is_obligation": false,
-          "fingerprint_digest": "c36ea0085401235f",
+          "fingerprint_digest": "7e5f6b318861e830",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -41242,6 +41256,7 @@
             "symbols": {
               "base": 2,
               "bwrite_uint128": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -41264,7 +41279,7 @@
           "name": "write_sint8",
           "line": 1604,
           "is_obligation": false,
-          "fingerprint_digest": "2bc4fc647fbad7aa",
+          "fingerprint_digest": "78196699812b01f7",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -41287,6 +41302,7 @@
             "symbols": {
               "base": 2,
               "bwrite_sint8": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -41309,7 +41325,7 @@
           "name": "write_sint16",
           "line": 1607,
           "is_obligation": false,
-          "fingerprint_digest": "d9d729257794a6a6",
+          "fingerprint_digest": "816a6df8517db2bd",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -41332,6 +41348,7 @@
             "symbols": {
               "base": 2,
               "bwrite_sint16": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -41354,7 +41371,7 @@
           "name": "write_sint32",
           "line": 1610,
           "is_obligation": false,
-          "fingerprint_digest": "a1181960cb7c3fb5",
+          "fingerprint_digest": "0a3b13d32eca15cb",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -41377,6 +41394,7 @@
             "symbols": {
               "base": 2,
               "bwrite_sint32": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -41399,7 +41417,7 @@
           "name": "write_sint64",
           "line": 1613,
           "is_obligation": false,
-          "fingerprint_digest": "2f7ce33f60763923",
+          "fingerprint_digest": "bd58fdbd9d6f03c1",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -41422,6 +41440,7 @@
             "symbols": {
               "base": 2,
               "bwrite_sint64": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -41444,7 +41463,7 @@
           "name": "write_sint128",
           "line": 1616,
           "is_obligation": false,
-          "fingerprint_digest": "5dfdd4efc725ff3d",
+          "fingerprint_digest": "1e71980ce53a8df3",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -41467,6 +41486,7 @@
             "symbols": {
               "base": 2,
               "bwrite_sint128": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -41489,7 +41509,7 @@
           "name": "read_init8",
           "line": 2309,
           "is_obligation": false,
-          "fingerprint_digest": "54dafcf4ea1cc5f7",
+          "fingerprint_digest": "cb22cd77849f7d2e",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -41511,6 +41531,7 @@
             "symbols": {
               "base": 1,
               "bread_init8": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -41531,7 +41552,7 @@
           "name": "read_init16",
           "line": 2312,
           "is_obligation": false,
-          "fingerprint_digest": "5baa77a8819e90ad",
+          "fingerprint_digest": "3d4483ad60b82671",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -41553,6 +41574,7 @@
             "symbols": {
               "base": 1,
               "bread_init16": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -41573,7 +41595,7 @@
           "name": "read_init32",
           "line": 2315,
           "is_obligation": false,
-          "fingerprint_digest": "a8b22d5912c74664",
+          "fingerprint_digest": "00b6eea3ba4a1979",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -41595,6 +41617,7 @@
             "symbols": {
               "base": 1,
               "bread_init32": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -41615,7 +41638,7 @@
           "name": "read_init64",
           "line": 2318,
           "is_obligation": false,
-          "fingerprint_digest": "9409b7ea13e6226d",
+          "fingerprint_digest": "1fbfd406a3ed26eb",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -41637,6 +41660,7 @@
             "symbols": {
               "base": 1,
               "bread_init64": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -41657,7 +41681,7 @@
           "name": "read_init128",
           "line": 2321,
           "is_obligation": false,
-          "fingerprint_digest": "524cbc20c905c4c8",
+          "fingerprint_digest": "5ea8972ff7bd3b7b",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -41679,6 +41703,7 @@
             "symbols": {
               "base": 1,
               "bread_init128": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -41699,7 +41724,7 @@
           "name": "write_init8",
           "line": 2324,
           "is_obligation": false,
-          "fingerprint_digest": "c65b012a05a7dab6",
+          "fingerprint_digest": "105f3e8cb34b4c1d",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -41722,6 +41747,7 @@
             "symbols": {
               "base": 2,
               "bwrite_init8": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -41744,7 +41770,7 @@
           "name": "write_init16",
           "line": 2327,
           "is_obligation": false,
-          "fingerprint_digest": "fe3542e88e1f04c0",
+          "fingerprint_digest": "859978bddc6e2aa5",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -41767,6 +41793,7 @@
             "symbols": {
               "base": 2,
               "bwrite_init16": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -41789,7 +41816,7 @@
           "name": "write_init32",
           "line": 2330,
           "is_obligation": false,
-          "fingerprint_digest": "3207a3c7768e74e8",
+          "fingerprint_digest": "b4b4df1d74dd1b0c",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -41812,6 +41839,7 @@
             "symbols": {
               "base": 2,
               "bwrite_init32": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -41834,7 +41862,7 @@
           "name": "write_init64",
           "line": 2333,
           "is_obligation": false,
-          "fingerprint_digest": "d8d52b81b2a78710",
+          "fingerprint_digest": "03554b300e9eb7eb",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -41857,6 +41885,7 @@
             "symbols": {
               "base": 2,
               "bwrite_init64": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -41879,7 +41908,7 @@
           "name": "write_init128",
           "line": 2336,
           "is_obligation": false,
-          "fingerprint_digest": "bfaa03c07ae4809a",
+          "fingerprint_digest": "45d33ec5feb13716",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -41902,6 +41931,7 @@
             "symbols": {
               "base": 2,
               "bwrite_init128": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -62704,7 +62734,7 @@
           "name": "bread_8bits",
           "line": 315,
           "is_obligation": false,
-          "fingerprint_digest": "c509bf3f0a3dcfe5",
+          "fingerprint_digest": "f4cea517659c8186",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -62725,6 +62755,7 @@
             "guards": [],
             "symbols": {
               "cons": 1,
+              "map_get": 1,
               "nil": 1
             },
             "numeric_constants": [],
@@ -62744,7 +62775,7 @@
           "name": "bread_16bits",
           "line": 318,
           "is_obligation": false,
-          "fingerprint_digest": "1d6bf5449bb8ea38",
+          "fingerprint_digest": "654fddf63df98308",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -62766,6 +62797,7 @@
             "symbols": {
               "+": 1,
               "cons": 2,
+              "map_get": 2,
               "nil": 1
             },
             "numeric_constants": [
@@ -62788,7 +62820,7 @@
           "name": "bread_32bits",
           "line": 322,
           "is_obligation": false,
-          "fingerprint_digest": "d602be4509c8d44c",
+          "fingerprint_digest": "3b01ed5160297106",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -62810,6 +62842,7 @@
             "symbols": {
               "+": 3,
               "cons": 4,
+              "map_get": 4,
               "nil": 1
             },
             "numeric_constants": [
@@ -62836,7 +62869,7 @@
           "name": "bread_64bits",
           "line": 328,
           "is_obligation": false,
-          "fingerprint_digest": "317139d44f233dc3",
+          "fingerprint_digest": "99234d948d383aeb",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -62858,6 +62891,7 @@
             "symbols": {
               "+": 7,
               "cons": 8,
+              "map_get": 8,
               "nil": 1
             },
             "numeric_constants": [
@@ -62892,7 +62926,7 @@
           "name": "bread_128bits",
           "line": 338,
           "is_obligation": false,
-          "fingerprint_digest": "7abccef9760f7d68",
+          "fingerprint_digest": "23c00042d644d6f9",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -62914,6 +62948,7 @@
             "symbols": {
               "+": 15,
               "cons": 16,
+              "map_get": 16,
               "nil": 1
             },
             "numeric_constants": [
@@ -64613,7 +64648,7 @@
           "name": "to_seq",
           "line": 1539,
           "is_obligation": false,
-          "fingerprint_digest": "a46e2b739d93d538",
+          "fingerprint_digest": "b72ad4235695c6a1",
           "fingerprint": {
             "quantifier_count": 4,
             "exists_count": 0,
@@ -64652,7 +64687,7 @@
               "-": 3,
               "cons": 1,
               "length": 1,
-              "map_get": 2,
+              "map_get": 3,
               "nil": 1,
               "to_seq": 1
             },
@@ -64710,7 +64745,7 @@
           "name": "memcpy",
           "line": 1548,
           "is_obligation": false,
-          "fingerprint_digest": "96c16dcd0ff1b853",
+          "fingerprint_digest": "6f5714cc3cd6b495",
           "fingerprint": {
             "quantifier_count": 5,
             "exists_count": 0,
@@ -64736,7 +64771,7 @@
               "+": 1,
               "base": 3,
               "bwrite_seq": 1,
-              "map_get": 1,
+              "map_get": 2,
               "map_set": 1,
               "offset": 3,
               "to_seq": 1
@@ -64811,7 +64846,7 @@
           "name": "read_uint8",
           "line": 1559,
           "is_obligation": false,
-          "fingerprint_digest": "df19ff61fee733d6",
+          "fingerprint_digest": "4bf9a1a816116d6e",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -64833,6 +64868,7 @@
             "symbols": {
               "base": 1,
               "bread_uint8": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -64853,7 +64889,7 @@
           "name": "read_uint16",
           "line": 1562,
           "is_obligation": false,
-          "fingerprint_digest": "127c6c0d5065508f",
+          "fingerprint_digest": "6f21c2972749c0f4",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -64875,6 +64911,7 @@
             "symbols": {
               "base": 1,
               "bread_uint16": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -64895,7 +64932,7 @@
           "name": "read_uint32",
           "line": 1565,
           "is_obligation": false,
-          "fingerprint_digest": "4e1ce432413f7e0a",
+          "fingerprint_digest": "7dee5ba5abba7a38",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -64917,6 +64954,7 @@
             "symbols": {
               "base": 1,
               "bread_uint32": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -64937,7 +64975,7 @@
           "name": "read_uint64",
           "line": 1568,
           "is_obligation": false,
-          "fingerprint_digest": "da3360efbd752deb",
+          "fingerprint_digest": "27db798517a6325c",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -64959,6 +64997,7 @@
             "symbols": {
               "base": 1,
               "bread_uint64": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -64979,7 +65018,7 @@
           "name": "read_uint128",
           "line": 1571,
           "is_obligation": false,
-          "fingerprint_digest": "b7d19e51f3065b8c",
+          "fingerprint_digest": "ba67ffe30fbe52e1",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -65001,6 +65040,7 @@
             "symbols": {
               "base": 1,
               "bread_uint128": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -65021,7 +65061,7 @@
           "name": "read_sint8",
           "line": 1574,
           "is_obligation": false,
-          "fingerprint_digest": "e603ca63be1e76a0",
+          "fingerprint_digest": "8668ce63d332b29d",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -65043,6 +65083,7 @@
             "symbols": {
               "base": 1,
               "bread_sint8": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -65063,7 +65104,7 @@
           "name": "read_sint16",
           "line": 1577,
           "is_obligation": false,
-          "fingerprint_digest": "7f8bc805b353d710",
+          "fingerprint_digest": "21e41cd638760b78",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -65085,6 +65126,7 @@
             "symbols": {
               "base": 1,
               "bread_sint16": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -65105,7 +65147,7 @@
           "name": "read_sint32",
           "line": 1580,
           "is_obligation": false,
-          "fingerprint_digest": "02aafe8b2542c95e",
+          "fingerprint_digest": "3575db601f6f22ea",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -65127,6 +65169,7 @@
             "symbols": {
               "base": 1,
               "bread_sint32": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -65147,7 +65190,7 @@
           "name": "read_sint64",
           "line": 1583,
           "is_obligation": false,
-          "fingerprint_digest": "e77b3002994104dc",
+          "fingerprint_digest": "3b8bc8218cce433c",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -65169,6 +65212,7 @@
             "symbols": {
               "base": 1,
               "bread_sint64": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -65189,7 +65233,7 @@
           "name": "read_sint128",
           "line": 1586,
           "is_obligation": false,
-          "fingerprint_digest": "4ad7797d35d02c45",
+          "fingerprint_digest": "59b83bd3720d10ea",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -65211,6 +65255,7 @@
             "symbols": {
               "base": 1,
               "bread_sint128": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -65231,7 +65276,7 @@
           "name": "write_uint8",
           "line": 1589,
           "is_obligation": false,
-          "fingerprint_digest": "89e996571109fee8",
+          "fingerprint_digest": "ad68d269ffb08c53",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -65254,6 +65299,7 @@
             "symbols": {
               "base": 2,
               "bwrite_uint8": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -65276,7 +65322,7 @@
           "name": "write_uint16",
           "line": 1592,
           "is_obligation": false,
-          "fingerprint_digest": "903c51c0b5802cb1",
+          "fingerprint_digest": "d35422b7e8efe275",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -65299,6 +65345,7 @@
             "symbols": {
               "base": 2,
               "bwrite_uint16": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -65321,7 +65368,7 @@
           "name": "write_uint32",
           "line": 1595,
           "is_obligation": false,
-          "fingerprint_digest": "32b9e55d4416a06b",
+          "fingerprint_digest": "e16646da8df5120b",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -65344,6 +65391,7 @@
             "symbols": {
               "base": 2,
               "bwrite_uint32": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -65366,7 +65414,7 @@
           "name": "write_uint64",
           "line": 1598,
           "is_obligation": false,
-          "fingerprint_digest": "ad87f7c155ef2285",
+          "fingerprint_digest": "d9491a1703ad9e4a",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -65389,6 +65437,7 @@
             "symbols": {
               "base": 2,
               "bwrite_uint64": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -65411,7 +65460,7 @@
           "name": "write_uint128",
           "line": 1601,
           "is_obligation": false,
-          "fingerprint_digest": "c36ea0085401235f",
+          "fingerprint_digest": "7e5f6b318861e830",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -65434,6 +65483,7 @@
             "symbols": {
               "base": 2,
               "bwrite_uint128": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -65456,7 +65506,7 @@
           "name": "write_sint8",
           "line": 1604,
           "is_obligation": false,
-          "fingerprint_digest": "2bc4fc647fbad7aa",
+          "fingerprint_digest": "78196699812b01f7",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -65479,6 +65529,7 @@
             "symbols": {
               "base": 2,
               "bwrite_sint8": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -65501,7 +65552,7 @@
           "name": "write_sint16",
           "line": 1607,
           "is_obligation": false,
-          "fingerprint_digest": "d9d729257794a6a6",
+          "fingerprint_digest": "816a6df8517db2bd",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -65524,6 +65575,7 @@
             "symbols": {
               "base": 2,
               "bwrite_sint16": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -65546,7 +65598,7 @@
           "name": "write_sint32",
           "line": 1610,
           "is_obligation": false,
-          "fingerprint_digest": "a1181960cb7c3fb5",
+          "fingerprint_digest": "0a3b13d32eca15cb",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -65569,6 +65621,7 @@
             "symbols": {
               "base": 2,
               "bwrite_sint32": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -65591,7 +65644,7 @@
           "name": "write_sint64",
           "line": 1613,
           "is_obligation": false,
-          "fingerprint_digest": "2f7ce33f60763923",
+          "fingerprint_digest": "bd58fdbd9d6f03c1",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -65614,6 +65667,7 @@
             "symbols": {
               "base": 2,
               "bwrite_sint64": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -65636,7 +65690,7 @@
           "name": "write_sint128",
           "line": 1616,
           "is_obligation": false,
-          "fingerprint_digest": "5dfdd4efc725ff3d",
+          "fingerprint_digest": "1e71980ce53a8df3",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -65659,6 +65713,7 @@
             "symbols": {
               "base": 2,
               "bwrite_sint128": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -65681,7 +65736,7 @@
           "name": "read_init8",
           "line": 2309,
           "is_obligation": false,
-          "fingerprint_digest": "54dafcf4ea1cc5f7",
+          "fingerprint_digest": "cb22cd77849f7d2e",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -65703,6 +65758,7 @@
             "symbols": {
               "base": 1,
               "bread_init8": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -65723,7 +65779,7 @@
           "name": "read_init16",
           "line": 2312,
           "is_obligation": false,
-          "fingerprint_digest": "5baa77a8819e90ad",
+          "fingerprint_digest": "3d4483ad60b82671",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -65745,6 +65801,7 @@
             "symbols": {
               "base": 1,
               "bread_init16": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -65765,7 +65822,7 @@
           "name": "read_init32",
           "line": 2315,
           "is_obligation": false,
-          "fingerprint_digest": "a8b22d5912c74664",
+          "fingerprint_digest": "00b6eea3ba4a1979",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -65787,6 +65844,7 @@
             "symbols": {
               "base": 1,
               "bread_init32": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -65807,7 +65865,7 @@
           "name": "read_init64",
           "line": 2318,
           "is_obligation": false,
-          "fingerprint_digest": "9409b7ea13e6226d",
+          "fingerprint_digest": "1fbfd406a3ed26eb",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -65829,6 +65887,7 @@
             "symbols": {
               "base": 1,
               "bread_init64": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -65849,7 +65908,7 @@
           "name": "read_init128",
           "line": 2321,
           "is_obligation": false,
-          "fingerprint_digest": "524cbc20c905c4c8",
+          "fingerprint_digest": "5ea8972ff7bd3b7b",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -65871,6 +65930,7 @@
             "symbols": {
               "base": 1,
               "bread_init128": 1,
+              "map_get": 1,
               "offset": 1
             },
             "numeric_constants": [],
@@ -65891,7 +65951,7 @@
           "name": "write_init8",
           "line": 2324,
           "is_obligation": false,
-          "fingerprint_digest": "c65b012a05a7dab6",
+          "fingerprint_digest": "105f3e8cb34b4c1d",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -65914,6 +65974,7 @@
             "symbols": {
               "base": 2,
               "bwrite_init8": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -65936,7 +65997,7 @@
           "name": "write_init16",
           "line": 2327,
           "is_obligation": false,
-          "fingerprint_digest": "fe3542e88e1f04c0",
+          "fingerprint_digest": "859978bddc6e2aa5",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -65959,6 +66020,7 @@
             "symbols": {
               "base": 2,
               "bwrite_init16": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -65981,7 +66043,7 @@
           "name": "write_init32",
           "line": 2330,
           "is_obligation": false,
-          "fingerprint_digest": "3207a3c7768e74e8",
+          "fingerprint_digest": "b4b4df1d74dd1b0c",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -66004,6 +66066,7 @@
             "symbols": {
               "base": 2,
               "bwrite_init32": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -66026,7 +66089,7 @@
           "name": "write_init64",
           "line": 2333,
           "is_obligation": false,
-          "fingerprint_digest": "d8d52b81b2a78710",
+          "fingerprint_digest": "03554b300e9eb7eb",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -66049,6 +66112,7 @@
             "symbols": {
               "base": 2,
               "bwrite_init64": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -66071,7 +66135,7 @@
           "name": "write_init128",
           "line": 2336,
           "is_obligation": false,
-          "fingerprint_digest": "bfaa03c07ae4809a",
+          "fingerprint_digest": "45d33ec5feb13716",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -66094,6 +66158,7 @@
             "symbols": {
               "base": 2,
               "bwrite_init128": 1,
+              "map_get": 1,
               "map_set": 1,
               "offset": 1
             },
@@ -66272,7 +66337,7 @@
           "name": "eqmem_single",
           "line": 38,
           "is_obligation": true,
-          "fingerprint_digest": "4c3f6969971f5b67",
+          "fingerprint_digest": "acfa244da5688c7a",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -66299,7 +66364,8 @@
               "eqmem"
             ],
             "symbols": {
-              "eqmem": 1
+              "eqmem": 1,
+              "map_get": 2
             },
             "numeric_constants": [
               "1"
@@ -66406,7 +66472,7 @@
           "name": "eqmem_update",
           "line": 56,
           "is_obligation": true,
-          "fingerprint_digest": "4ebffb5d2355e8b4",
+          "fingerprint_digest": "81dd554a22892ce4",
           "fingerprint": {
             "quantifier_count": 5,
             "exists_count": 0,
@@ -66433,6 +66499,7 @@
             ],
             "symbols": {
               "eqmem": 1,
+              "map_set": 1,
               "separated": 1
             },
             "numeric_constants": [
@@ -66537,7 +66604,7 @@
           "name": "framed",
           "line": 19,
           "is_obligation": false,
-          "fingerprint_digest": "c490eb56ad122565",
+          "fingerprint_digest": "d8d420f83d765009",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -66566,6 +66633,7 @@
             ],
             "symbols": {
               "base": 2,
+              "map_get": 1,
               "region": 2
             },
             "numeric_constants": [
@@ -66589,7 +66657,7 @@
           "name": "scinit",
           "line": 22,
           "is_obligation": false,
-          "fingerprint_digest": "b27ad5d701bc2976",
+          "fingerprint_digest": "ff796c1169058151",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -66617,7 +66685,8 @@
             ],
             "symbols": {
               "base": 1,
-              "binit": 1
+              "binit": 1,
+              "map_get": 1
             },
             "numeric_constants": [],
             "byte_offsets": [],
@@ -66636,7 +66705,7 @@
           "name": "eqmem",
           "line": 26,
           "is_obligation": false,
-          "fingerprint_digest": "3150ebd6a9da717f",
+          "fingerprint_digest": "4dad0169a564cd67",
           "fingerprint": {
             "quantifier_count": 5,
             "exists_count": 0,
@@ -66665,7 +66734,8 @@
               "included"
             ],
             "symbols": {
-              "included": 1
+              "included": 1,
+              "map_get": 2
             },
             "numeric_constants": [
               "1"
@@ -66684,7 +66754,7 @@
           "name": "memcpy",
           "line": 30,
           "is_obligation": false,
-          "fingerprint_digest": "e05796688037b603",
+          "fingerprint_digest": "3c885d40eb190568",
           "fingerprint": {
             "quantifier_count": 5,
             "exists_count": 0,
@@ -66711,6 +66781,8 @@
             "symbols": {
               "+": 1,
               "-": 1,
+              "base": 1,
+              "mkaddr": 1,
               "offset": 3,
               "separated": 1
             },
@@ -66722,7 +66794,8 @@
             "field_accesses": [
               "offset",
               "offset",
-              "offset"
+              "offset",
+              "base"
             ],
             "has_false_literal": false
           }
@@ -66765,7 +66838,7 @@
           "name": "head",
           "line": 46,
           "is_obligation": true,
-          "fingerprint_digest": "6b854252bca45c6f",
+          "fingerprint_digest": "158a9298a6e121ab",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -66789,7 +66862,8 @@
             ],
             "guards": [],
             "symbols": {
-              "cons": 1
+              "cons": 1,
+              "map_get": 1
             },
             "numeric_constants": [
               "0"
@@ -66808,7 +66882,7 @@
           "name": "tail",
           "line": 47,
           "is_obligation": true,
-          "fingerprint_digest": "6d22f5f87942a4d2",
+          "fingerprint_digest": "2862359f7de28cbf",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -66841,7 +66915,8 @@
             "symbols": {
               "-": 1,
               "cons": 1,
-              "length": 1
+              "length": 1,
+              "map_get": 2
             },
             "numeric_constants": [
               "0",
@@ -66861,7 +66936,7 @@
           "name": "reflexivity",
           "line": 55,
           "is_obligation": true,
-          "fingerprint_digest": "764dd83f81e13837",
+          "fingerprint_digest": "d655b4ce32eeb018",
           "fingerprint": {
             "quantifier_count": 1,
             "exists_count": 0,
@@ -66880,7 +66955,7 @@
             "comparison_directions": [],
             "guards": [],
             "symbols": {
-              "==": 1
+              "seq_eq": 1
             },
             "numeric_constants": [],
             "byte_offsets": [],
@@ -66897,7 +66972,7 @@
           "name": "extensivity",
           "line": 58,
           "is_obligation": true,
-          "fingerprint_digest": "0207f7034a396986",
+          "fingerprint_digest": "3af42546f073383b",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -66921,7 +66996,7 @@
             ],
             "guards": [],
             "symbols": {
-              "==": 1
+              "seq_eq": 1
             },
             "numeric_constants": [],
             "byte_offsets": [],
@@ -66938,7 +67013,7 @@
           "name": "split",
           "line": 194,
           "is_obligation": true,
-          "fingerprint_digest": "4f1f4632ef1e3a81",
+          "fingerprint_digest": "5d052c56f53a08f1",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -66960,14 +67035,17 @@
             },
             "comparison_directions": [
               "0<=v",
-              "v<=v",
+              "v<=e",
               "e=v"
             ],
             "guards": [
               "nonneg_guard"
             ],
             "symbols": {
-              "++": 1
+              "concat": 1,
+              "length": 1,
+              "prefix": 1,
+              "suffix": 1
             },
             "numeric_constants": [
               "0"
@@ -66986,7 +67064,7 @@
           "name": "fullsplit",
           "line": 202,
           "is_obligation": true,
-          "fingerprint_digest": "e3e99a92eac2e9a2",
+          "fingerprint_digest": "047d2b278903eaa6",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -67010,14 +67088,18 @@
             "comparison_directions": [
               "0<=v",
               "v<=v",
-              "v<=v",
+              "v<=e",
               "e=v"
             ],
             "guards": [
               "nonneg_guard"
             ],
             "symbols": {
-              "++": 2
+              "concat": 2,
+              "length": 1,
+              "prefix": 1,
+              "slice": 1,
+              "suffix": 1
             },
             "numeric_constants": [
               "0"
@@ -67108,7 +67190,7 @@
           "name": "([])",
           "line": 38,
           "is_obligation": false,
-          "fingerprint_digest": "0a1d050e64202ad6",
+          "fingerprint_digest": "057e0d3f0ef1dfd8",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -67141,6 +67223,8 @@
             "symbols": {
               "-": 1,
               "cons": 1,
+              "length": 1,
+              "map_get": 1,
               "nth": 1,
               "some": 1,
               "w": 2,
@@ -67165,7 +67249,7 @@
           "name": "(==)",
           "line": 51,
           "is_obligation": false,
-          "fingerprint_digest": "f610af6c73cea5cb",
+          "fingerprint_digest": "952c3a775d294b54",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -67190,14 +67274,15 @@
             "comparison_directions": [
               "e=e",
               "0<=v",
-              "v<v",
+              "v<e",
               "e=e"
             ],
             "guards": [
               "nonneg_guard"
             ],
             "symbols": {
-              "length": 2
+              "length": 3,
+              "map_get": 2
             },
             "numeric_constants": [
               "0"
@@ -67338,7 +67423,7 @@
           "name": "hd",
           "line": 94,
           "is_obligation": false,
-          "fingerprint_digest": "1359ac45655bf967",
+          "fingerprint_digest": "50905f1dfb91b9e9",
           "fingerprint": {
             "quantifier_count": 1,
             "exists_count": 0,
@@ -67367,6 +67452,7 @@
             "symbols": {
               "cons": 1,
               "length": 1,
+              "map_get": 1,
               "x": 2
             },
             "numeric_constants": [
@@ -67389,7 +67475,7 @@
           "name": "tl",
           "line": 100,
           "is_obligation": false,
-          "fingerprint_digest": "3d418203468471f1",
+          "fingerprint_digest": "e54fac48853e26f4",
           "fingerprint": {
             "quantifier_count": 1,
             "exists_count": 0,
@@ -67417,7 +67503,8 @@
             ],
             "symbols": {
               "-": 2,
-              "length": 3
+              "length": 3,
+              "map_get": 2
             },
             "numeric_constants": [
               "0",
@@ -67442,7 +67529,7 @@
           "name": "create",
           "line": 106,
           "is_obligation": false,
-          "fingerprint_digest": "cd62c0f27b2d6157",
+          "fingerprint_digest": "5c330592a5fa844a",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -67481,6 +67568,7 @@
               "cons": 1,
               "create": 1,
               "length": 1,
+              "map_get": 1,
               "nil": 1
             },
             "numeric_constants": [
@@ -67545,7 +67633,7 @@
           "name": "init",
           "line": 119,
           "is_obligation": false,
-          "fingerprint_digest": "e99a4f196a400182",
+          "fingerprint_digest": "e063b7d9939aff08",
           "fingerprint": {
             "quantifier_count": 4,
             "exists_count": 0,
@@ -67583,6 +67671,7 @@
               "cons": 1,
               "init": 1,
               "length": 1,
+              "map_get": 1,
               "nil": 1
             },
             "numeric_constants": [
@@ -67605,7 +67694,7 @@
           "name": "map",
           "line": 129,
           "is_obligation": false,
-          "fingerprint_digest": "151854faab60dba9",
+          "fingerprint_digest": "9d1495fc9c223447",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -67638,6 +67727,7 @@
               "cons": 2,
               "length": 2,
               "map": 1,
+              "map_get": 2,
               "nil": 2
             },
             "numeric_constants": [
@@ -67660,7 +67750,7 @@
           "name": "(++)",
           "line": 153,
           "is_obligation": false,
-          "fingerprint_digest": "39d76b55e3a916ef",
+          "fingerprint_digest": "ee2f25f3ea3539b9",
           "fingerprint": {
             "quantifier_count": 4,
             "exists_count": 0,
@@ -67686,7 +67776,7 @@
             "comparison_directions": [
               "e=e",
               "e<=v",
-              "v<v",
+              "v<e",
               "e=e",
               "e<=v",
               "v<e",
@@ -67695,10 +67785,11 @@
             "guards": [],
             "symbols": {
               "+": 1,
-              "++": 1,
               "-": 1,
+              "concat": 1,
               "cons": 2,
-              "length": 3,
+              "length": 5,
+              "map_get": 4,
               "nil": 1
             },
             "numeric_constants": [
@@ -67722,7 +67813,7 @@
           "name": "([..])",
           "line": 164,
           "is_obligation": false,
-          "fingerprint_digest": "8b2de193bc846f65",
+          "fingerprint_digest": "b90351843d26413a",
           "fingerprint": {
             "quantifier_count": 4,
             "exists_count": 0,
@@ -67765,7 +67856,8 @@
               "+": 1,
               "-": 4,
               "cons": 2,
-              "length": 1,
+              "length": 2,
+              "map_get": 4,
               "nil": 3
             },
             "numeric_constants": [
@@ -67794,7 +67886,7 @@
           "name": "([.._])",
           "line": 180,
           "is_obligation": false,
-          "fingerprint_digest": "360cb517f5e3f2e5",
+          "fingerprint_digest": "5949719c57b92cf9",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -67828,7 +67920,8 @@
               "nonneg_guard"
             ],
             "symbols": {
-              "length": 1
+              "length": 2,
+              "map_get": 3
             },
             "numeric_constants": [
               "0",
@@ -67852,7 +67945,7 @@
           "name": "([_..])",
           "line": 187,
           "is_obligation": false,
-          "fingerprint_digest": "353f02570ad25284",
+          "fingerprint_digest": "e61dbe255757360b",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -67888,7 +67981,9 @@
             "symbols": {
               "+": 1,
               "-": 1,
-              "length": 1
+              "length": 2,
+              "map_get": 2,
+              "slice": 1
             },
             "numeric_constants": [
               "0",
@@ -67910,7 +68005,7 @@
           "name": "(+.)",
           "line": 210,
           "is_obligation": false,
-          "fingerprint_digest": "f26b00791274d01d",
+          "fingerprint_digest": "c1e89b8b92d2a5d4",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -67935,16 +68030,17 @@
             "comparison_directions": [
               "e=e",
               "e<=v",
-              "v<v",
+              "v<e",
               "e=e",
               "e=e"
             ],
             "guards": [],
             "symbols": {
               "+": 1,
-              "++": 1,
+              "concat": 1,
               "elt": 1,
-              "length": 2
+              "length": 3,
+              "map_get": 3
             },
             "numeric_constants": [
               "1",
@@ -67967,7 +68063,7 @@
           "name": "(.+)",
           "line": 217,
           "is_obligation": false,
-          "fingerprint_digest": "521b6803d8a0f759",
+          "fingerprint_digest": "2dd1bb883cf32a23",
           "fingerprint": {
             "quantifier_count": 3,
             "exists_count": 0,
@@ -67992,16 +68088,17 @@
             "comparison_directions": [
               "e=e",
               "e<=v",
-              "v<v",
+              "v<e",
               "e=e",
               "e=e"
             ],
             "guards": [],
             "symbols": {
               "+": 2,
-              "++": 1,
+              "concat": 1,
               "elt": 1,
-              "length": 2
+              "length": 3,
+              "map_get": 3
             },
             "numeric_constants": [
               "1",
@@ -68025,7 +68122,7 @@
           "name": "([<-])",
           "line": 227,
           "is_obligation": false,
-          "fingerprint_digest": "c4aab7b54dbc76aa",
+          "fingerprint_digest": "c96fdd6fe120365b",
           "fingerprint": {
             "quantifier_count": 4,
             "exists_count": 0,
@@ -68064,7 +68161,9 @@
             "symbols": {
               "-": 1,
               "cons": 3,
-              "length": 2,
+              "length": 3,
+              "map_get": 2,
+              "map_set": 1,
               "w": 3,
               "x0": 2
             },
@@ -68091,7 +68190,7 @@
           "name": "memcpy",
           "line": 240,
           "is_obligation": false,
-          "fingerprint_digest": "17a4cbc7a3d4c4b5",
+          "fingerprint_digest": "08081cdba60cfc05",
           "fingerprint": {
             "quantifier_count": 8,
             "exists_count": 0,
@@ -68133,7 +68232,7 @@
               "v<e",
               "e=e",
               "e<=v",
-              "v<v",
+              "v<e",
               "e=e"
             ],
             "guards": [
@@ -68141,9 +68240,13 @@
             ],
             "symbols": {
               "+": 7,
-              "++": 2,
               "-": 1,
-              "length": 2
+              "concat": 2,
+              "length": 5,
+              "map_get": 6,
+              "prefix": 1,
+              "slice": 1,
+              "suffix": 1
             },
             "numeric_constants": [
               "0",
@@ -68170,7 +68273,7 @@
           "name": "havoc",
           "line": 251,
           "is_obligation": false,
-          "fingerprint_digest": "7bb84b00869a50b9",
+          "fingerprint_digest": "f3aa5ee8c85c4dc1",
           "fingerprint": {
             "quantifier_count": 6,
             "exists_count": 0,
@@ -68201,7 +68304,7 @@
               "v<v",
               "e=e",
               "e<=v",
-              "v<v",
+              "v<e",
               "e=e"
             ],
             "guards": [
@@ -68209,7 +68312,8 @@
             ],
             "symbols": {
               "+": 1,
-              "length": 2
+              "length": 3,
+              "map_get": 4
             },
             "numeric_constants": [
               "0"
@@ -68236,7 +68340,7 @@
           "name": "codomain",
           "line": 266,
           "is_obligation": false,
-          "fingerprint_digest": "7c4a90b74afb9cc8",
+          "fingerprint_digest": "b47afa304de120ac",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 1,
@@ -68259,7 +68363,7 @@
             },
             "comparison_directions": [
               "0<=v",
-              "v<v",
+              "v<e",
               "e=v",
               "e=0"
             ],
@@ -68269,7 +68373,8 @@
             "symbols": {
               "-": 1,
               "codomain": 1,
-              "length": 2,
+              "length": 3,
+              "map_get": 3,
               "set_add": 1,
               "set_empty": 1,
               "set_mem": 1
@@ -68372,7 +68477,7 @@
           "name": "repeat_pos",
           "line": 56,
           "is_obligation": true,
-          "fingerprint_digest": "38275c2c882ea4e4",
+          "fingerprint_digest": "da3e905fd6831a62",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -68400,8 +68505,8 @@
               "pos_guard"
             ],
             "symbols": {
-              "++": 1,
               "-": 1,
+              "concat": 1,
               "repeat": 2
             },
             "numeric_constants": [
@@ -68703,7 +68808,7 @@
           "name": "length_nil",
           "line": 94,
           "is_obligation": true,
-          "fingerprint_digest": "02589a8af9d73fb9",
+          "fingerprint_digest": "8b7025646290863e",
           "fingerprint": {
             "quantifier_count": 0,
             "exists_count": 0,
@@ -68725,7 +68830,6 @@
             "guards": [],
             "symbols": {
               "length": 1,
-              "list": 1,
               "nil": 1
             },
             "numeric_constants": [
@@ -69614,7 +69718,7 @@
           "name": "rw_nil_repeat",
           "line": 201,
           "is_obligation": true,
-          "fingerprint_digest": "155137656d9432e1",
+          "fingerprint_digest": "15f3a1dab8da3fc2",
           "fingerprint": {
             "quantifier_count": 1,
             "exists_count": 0,
@@ -69635,13 +69739,12 @@
             },
             "comparison_directions": [
               "0<=v",
-              "e=e"
+              "e=nil"
             ],
             "guards": [
               "nonneg_guard"
             ],
             "symbols": {
-              "list": 2,
               "nil": 2,
               "repeat": 1
             },
@@ -70415,7 +70518,7 @@
           "name": "concat",
           "line": 43,
           "is_obligation": false,
-          "fingerprint_digest": "b57d4e307e50c955",
+          "fingerprint_digest": "9b64fdb62b1a71aa",
           "fingerprint": {
             "quantifier_count": 2,
             "exists_count": 0,
@@ -70435,7 +70538,7 @@
             "comparison_directions": [],
             "guards": [],
             "symbols": {
-              "++": 1
+              "concat": 1
             },
             "numeric_constants": [],
             "byte_offsets": [],

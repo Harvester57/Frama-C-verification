@@ -21,6 +21,7 @@ from mlw_sync.drift_auditor import (  # noqa: E402
     DEFAULT_MANIFEST_PATH,
     audit_live_host_mlw,
     audit_mlw_against_manifest,
+    audit_mlw_against_rocq,
     audit_pair_mlw_vs_rocq,
     compare_fingerprints,
     load_manifest,
@@ -333,17 +334,29 @@ End RWBytes.
     rocq_seq = parse_rocq_text(
         r"""
 Module Seq.
-  Theorem extensivity : forall (A : Type) (a b : seq A), a == b -> a = b.
+  Theorem extensivity : forall (A : Type) (a b : seq A), seq_eq a b -> a = b.
   Proof. auto. Qed.
 
   Theorem split_why3 : forall (A : Type) (u : seq A) (i : Z),
-    (0 <= i /\ i <= u)%Z -> u[..i] ++ u[i..] = u.
+    (0 <= i /\ i <= length u)%Z -> concat (prefix u i) (suffix u i) = u.
   Proof. auto. Qed.
 End Seq.
 """,
         "SequenceRealization.v",
     )
     assert audit_pair_mlw_vs_rocq(mlw_seq, rocq_seq) == []
+
+
+@pytest.mark.unit
+def test_real_rocq_realizations_match_all_12_canonical_mlw() -> None:
+    """Verify 100% 1:1 structural match against the real Wave 1 Rocq 9.2 realizations."""
+    rocq_root = Path(__file__).resolve().parents[1] / "rocq"
+    report = audit_mlw_against_rocq(CANONICAL_MLW_DIR, rocq_root)
+    assert report.ok, f"Unexpected real Rocq drift findings: {report.findings}"
+    assert report.files_checked == 12
+    assert report.obligations_checked == 1102
+    assert report.definitions_checked == 419
+    assert report.error_count == 0
 
 
 # ---------------------------------------------------------------------------

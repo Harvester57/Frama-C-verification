@@ -1,0 +1,153 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "rocq_version": "9.2.0",
+  "flocq_version": "4.2.2",
+  "compcert_version": "3.18",
+  "status": "passed",
+  "mlw_files_covered": 12,
+  "mlw_files_total": 12,
+  "mlw_coverage_percent": 100.0,
+  "why3_obligations": {
+    "axioms_including_6_ac": 170,
+    "lemmas": 930,
+    "goals": 2,
+    "total": 1102
+  },
+  "audited_theorems_total": 1280,
+  "closed_under_global_context": 1218,
+  "stdlib_reals_only": 62,
+  "admitted_count": 0,
+  "unexpected_axioms": [],
+  "allowed_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "compile_time_seconds": 27.719,
+  "soundness_findings": [
+    {
+      "issue": 441,
+      "defect_id": "bug_cfloat_mlw_real_0_is_zero_unguarded",
+      "location": "plugins/wp/share/why3/frama_c_wp/cfloat.mlw:115-116",
+      "summary": "Unproved lemmas real_0_is_zero_f32 and real_0_is_zero_f64 omit is_finite guard, proving (real)NaN != 0 and (real)(+/-inf) != 0 in WP and deriving False under Flocq B2R.",
+      "fix": "Guard with is_finite_f32 f -> / is_finite_f64 f ->"
+    }
+  ],
+  "per_mlw_file": {
+    "cbits.mlw": {
+      "rocq_file": "realizations_int_mem/CbitsRealization.v",
+      "axioms": 125,
+      "lemmas": 36,
+      "goals": 0,
+      "obligations": 161,
+      "assumption_class": "closed"
+    },
+    "cdiv.mlw": {
+      "rocq_file": "realizations_int_mem/CdivRealization.v",
+      "axioms": 0,
+      "lemmas": 5,
+      "goals": 0,
+      "obligations": 5,
+      "assumption_class": "closed"
+    },
+    "cfloat.mlw": {
+      "rocq_file": "realizations_float_math/CfloatRealization.v",
+      "axioms": 18,
+      "lemmas": 2,
+      "goals": 0,
+      "obligations": 20,
+      "assumption_class": "stdlib_reals"
+    },
+    "cint.mlw": {
+      "rocq_file": "realizations_int_mem/CintRealization.v",
+      "axioms": 0,
+      "lemmas": 37,
+      "goals": 0,
+      "obligations": 37,
+      "assumption_class": "closed"
+    },
+    "cmath.mlw": {
+      "rocq_file": "realizations_float_math/CmathRealization.v",
+      "axioms": 12,
+      "lemmas": 19,
+      "goals": 0,
+      "obligations": 31,
+      "assumption_class": "stdlib_reals"
+    },
+    "memaddr.mlw": {
+      "rocq_file": "realizations_int_mem/MemAddrRealization.v",
+      "axioms": 8,
+      "lemmas": 8,
+      "goals": 0,
+      "obligations": 16,
+      "assumption_class": "closed"
+    },
+    "membytes_be.mlw": {
+      "rocq_file": "realizations_int_mem/MemBytesBERealization.v",
+      "axioms": 0,
+      "lemmas": 390,
+      "goals": 0,
+      "obligations": 390,
+      "assumption_class": "closed"
+    },
+    "membytes_le.mlw": {
+      "rocq_file": "realizations_int_mem/MemBytesLERealization.v",
+      "axioms": 0,
+      "lemmas": 390,
+      "goals": 0,
+      "obligations": 390,
+      "assumption_class": "closed"
+    },
+    "memory.mlw": {
+      "rocq_file": "realizations_int_mem/MemoryRealization.v",
+      "axioms": 0,
+      "lemmas": 5,
+      "goals": 0,
+      "obligations": 5,
+      "assumption_class": "closed"
+    },
+    "sequence.mlw": {
+      "rocq_file": "realizations_int_mem/SequenceRealization.v",
+      "axioms": 0,
+      "lemmas": 4,
+      "goals": 2,
+      "obligations": 6,
+      "assumption_class": "closed"
+    },
+    "vlist.mlw": {
+      "rocq_file": "realizations_int_mem/VlistRealization.v",
+      "axioms": 7,
+      "lemmas": 34,
+      "goals": 0,
+      "obligations": 41,
+      "assumption_class": "closed"
+    },
+    "vset.mlw": {
+      "rocq_file": "realizations_int_mem/VsetRealization.v",
+      "axioms": 0,
+      "lemmas": 0,
+      "goals": 0,
+      "obligations": 0,
+      "assumption_class": "closed"
+    }
+  },
+  "sub_reports": {
+    "int_mem": {
+      "library": "WpWhy3IntMem",
+      "status": "passed",
+      "total_theorems_audited": 1213,
+      "all_closed_under_global_context": true,
+      "compile_time_seconds": 4.361
+    },
+    "float_math": {
+      "library": "WpWhy3FloatMath",
+      "status": "passed",
+      "audited_total": 67,
+      "closed_count": 5,
+      "reals_axioms_count": 62,
+      "build_seconds": 23.358
+    }
+  }
+}
