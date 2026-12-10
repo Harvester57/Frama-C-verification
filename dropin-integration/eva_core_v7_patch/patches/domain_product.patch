@@ -1,0 +1,374 @@
+diff --git a/plugins/eva/src/domains/domain_mode.ml b/plugins/eva/src/domains/domain_mode.ml
+index b8b9cee744..c2f71194bb 100644
+--- a/plugins/eva/src/domains/domain_mode.ml
++++ b/plugins/eva/src/domains/domain_mode.ml
+@@ -72,7 +72,13 @@ module Function_Mode = struct
+       | _ -> raise (Invalid_argument ("invalid argument " ^ str))
+ 
+   let to_string (kf, mode) =
+-    Kernel_function.get_name kf ^ "+" ^ Mode.to_string mode
++    Eva_v7_domain_product.format_function_mode
++      (Kernel_function.get_name kf)
++      ~mode_str:(Mode.to_string mode)
++      ~read:mode.current.read
++      ~write:mode.current.write
++      ~call_read:mode.calls.read
++      ~call_write:mode.calls.write
+ end
+ 
+ include Datatype.List (Function_Mode)
+diff --git a/plugins/eva/src/domains/taint_domain.ml b/plugins/eva/src/domains/taint_domain.ml
+index b77f51a8f4..ac28bacc40 100644
+--- a/plugins/eva/src/domains/taint_domain.ml
++++ b/plugins/eva/src/domains/taint_domain.ml
+@@ -473,11 +473,28 @@ module TransferSingleTaint = struct
+       then { state with assume_stmts = Stmt.Set.add stmt state.assume_stmts; }
+       else state
+ 
+-  let start_call ~namespace ~pos call _recursion valuation state =
++  let start_call ~namespace ~pos call recursion valuation state =
+     let stmt = Position.Local.stmt pos in
+     let state = filter_active_tainted_assumes stmt state in
+     let tainted_call = is_in_tainted_scope state in
+     let state = { state with assume_stmts = Stmt.Set.empty; tainted_call } in
++    (* #33 (MemExec_core): preserve caller local taint across recursive calls. *)
++    let state =
++      match recursion with
++      | None -> state
++      | Some r ->
++        { state with
++          locs_data =
++            Eva_v7_domain_product.rec_start_taint_zone
++              ~depth:r.Eval.depth ~subst:r.Eval.substitution
++              ~withdrawal:r.Eval.withdrawal ~base_withdrawal:r.Eval.base_withdrawal
++              state.locs_data;
++          locs_control =
++            Eva_v7_domain_product.rec_start_taint_zone
++              ~depth:r.Eval.depth ~subst:r.Eval.substitution
++              ~withdrawal:r.Eval.withdrawal ~base_withdrawal:r.Eval.base_withdrawal
++              state.locs_control; }
++    in
+     (* Add tainted actual parameters in [state]. *)
+     let to_loc = loc_of_lval valuation in
+     List.fold_left
+@@ -541,11 +558,28 @@ module TransferSingleTaint = struct
+       Locations.enumerate_valid_bits Write loc
+     | _ -> Memory_zone.bottom
+ 
+-  let finalize_call ~pos:_ _call _recursion ~pre ~post =
++  let finalize_call ~pos:_ _call recursion ~pre ~post =
++    (* #33 (MemExec_core): revert recursive substitution and restore withdrawn
++       caller locals' taint from [pre]. *)
++    let locs_data, locs_control =
++      match recursion with
++      | None -> post.locs_data, post.locs_control
++      | Some r ->
++        Eva_v7_domain_product.rec_finalize_taint_zone
++          ~depth:r.Eval.depth ~subst:r.Eval.substitution
++          ~withdrawal:r.Eval.withdrawal ~base_withdrawal:r.Eval.base_withdrawal
++          ~pre:pre.locs_data ~post:post.locs_data,
++        Eva_v7_domain_product.rec_finalize_taint_zone
++          ~depth:r.Eval.depth ~subst:r.Eval.substitution
++          ~withdrawal:r.Eval.withdrawal ~base_withdrawal:r.Eval.base_withdrawal
++          ~pre:pre.locs_control ~post:post.locs_control
++    in
+     (* Recover assume statements from the [pre] abstract state: we assume the
+        control-dependency does not extended beyond the function scope. *)
+-    { post with assume_stmts = pre.assume_stmts;
+-                tainted_call = pre.tainted_call; }
++    { locs_data;
++      locs_control;
++      assume_stmts = pre.assume_stmts;
++      tainted_call = pre.tainted_call; }
+ 
+   (* Adds automatic taint from [call] to [state] for some libc functions.
+      Should be called after [finalize_call] only if -eva-taint-auto is set. *)
+@@ -731,7 +765,23 @@ module Domain = struct
+ 
+   let logic_assign assign location state =
+     match assign with
+-    | None -> state
++    | None ->
++      (* #104 (DomainProduct_core): under Restrict without write permission,
++         logic_assign None is a sound havoc; taint the written location so
++         stale untainted facts cannot survive. *)
++      let loc_zone = Precise_locs.enumerate_valid_bits Write location in
++      let bases =
++        match Memory_zone.get_bases loc_zone with
++        | Base.SetLattice.Top -> []
++        | Base.SetLattice.Set s -> Base.Hptset.elements s
++      in
++      if Eva_v7_domain_product.taint_havoc_should_taint bases then
++        let open Lattice_bounds.Top.Operators in
++        let+ state_map = state in
++        LatticeMultiTaint.map
++          (fun s -> { s with locs_data = Memory_zone.join s.locs_data loc_zone })
++          state_map
++      else state
+     | Some (loc_assign, taint) ->
+       let open Lattice_bounds.Top.Operators in
+       let+ state_map = state and+ taint_map = taint in
+diff --git a/plugins/eva/src/engine/abstractions.ml b/plugins/eva/src/engine/abstractions.ml
+index fac2b9f27e..bf8c57eeee 100644
+--- a/plugins/eva/src/engine/abstractions.ml
++++ b/plugins/eva/src/engine/abstractions.ml
+@@ -796,6 +796,28 @@ module Config = struct
+       | None -> if enabled then add (registered, None) config else config
+       | Some modes -> add (registered, Some (enable modes)) config
+     in
++    let cfg_entries =
++      List.mapi
++        (fun i (registered : Domain.registered) ->
++           let name = registered.info.name in
++           let enabled = Parameters.Domains.mem name || registered.auto_enable () in
++           let has_modes = Option.is_some (find name) in
++           let absent_top = not (String.equal name "cvalue") in
++           (name, i, enabled, has_modes, absent_top))
++        !Domain.domains_list
++    in
++    let main_id =
++      if Ast.is_computed () && List.exists (fun (_, _, _, hm, _) -> hm) cfg_entries then
++        try Kernel_function.get_id (main ())
++        with Globals.No_such_entry_point _ -> 0
++      else 0
++    in
++    (match Eva_v7_domain_product.validate_domain_function_config ~main_id cfg_entries with
++     | None -> ()
++     | Some bad_name ->
++       Self.abort
++         "Domain '%s' cannot be restricted per function via -eva-domains-function."
++         bad_name);
+     List.fold_left add empty !Domain.domains_list
+ end
+ 
+diff --git a/plugins/eva/src/utils/eva_v7_domain_product.ml b/plugins/eva/src/utils/eva_v7_domain_product.ml
+new file mode 100644
+index 0000000000..464191c925
+--- /dev/null
++++ b/plugins/eva/src/utils/eva_v7_domain_product.ml
+@@ -0,0 +1,182 @@
++(**************************************************************************)
++(*                                                                        *)
++(*  SPDX-License-Identifier LGPL-2.1                                      *)
++(*  Copyright (C)                                                         *)
++(*  CEA (Commissariat a l'energie atomique et aux energies alternatives)  *)
++(*                                                                        *)
++(**************************************************************************)
++
++module DP = Frama_c_verified_eva_v7_cores.Domain_product_core_rocq
++module ME = Frama_c_verified_eva_v7_cores.Memexec_core_rocq
++
++(* #104: Taint_domain.logic_assign None havoc routed through DomainProduct_core *)
++let taint_havoc_should_taint (bases : Base.t list) : bool =
++  let b_id = match bases with
++    | b :: _ -> Z.of_int (Base.id b)
++    | [] -> Z.zero
++  in
++  let st = { DP.t_all = false; DP.t_set = [] } in
++  let st' = DP.api_taint_havoc_fixed b_id st in
++  DP.taint_mem st' b_id
++
++(* #105: -eva-domains-function cvalue guard routed through DomainProduct_core *)
++let validate_domain_function_config ~main_id
++    (entries : (string * int * bool * bool * bool) list) : string option =
++  let regs =
++    List.map
++      (fun (_name, id, enabled, has_modes, absent_top) ->
++         {
++           DP.r_name = Z.of_int id;
++           DP.r_enabled = enabled;
++           DP.r_modes = if has_modes then Some [ (Z.of_int main_id, DP.mode_all) ] else None;
++           DP.r_absent_top = absent_top;
++         })
++      entries
++  in
++  match DP.api_cfg_fixed (Z.of_int main_id) regs with
++  | Some _ -> None
++  | None ->
++    List.find_map
++      (fun (name, _, _, has_modes, absent_top) ->
++         if has_modes && not absent_top then Some name else None)
++      entries
++
++(* Domain_mode.Function_Mode.to_string via DomainProduct_core.api_fmode_print_fixed *)
++let format_function_mode (kf_name : string) ~mode_str
++    ~read ~write ~call_read ~call_write : string =
++  let mode = {
++    DP.m_current = { DP.p_read = read; DP.p_write = write };
++    DP.m_calls = { DP.p_read = call_read; DP.p_write = call_write };
++  } in
++  match DP.api_fmode_print_fixed mode with
++  | DP.FSBare -> kf_name
++  | DP.FSMinus -> kf_name ^ "-"
++  | DP.FSPlus _ -> kf_name ^ "+" ^ mode_str
++
++(* #33: Taint_domain recursive call lifecycle via MemExec_core *)
++let enc_intervals (itvs : Int_Intervals.t) : ME.int_intervals =
++  if Int_Intervals.is_top itvs then ME.IItvTop
++  else if Int_Intervals.equal itvs Int_Intervals.bottom then ME.IItvBot
++  else
++    ME.IItvList
++      (List.rev (Int_Intervals.fold (fun (lo, hi) l -> (lo, hi) :: l) itvs []))
++
++let dec_intervals = function
++  | ME.IItvTop -> Int_Intervals.top
++  | ME.IItvBot -> Int_Intervals.bottom
++  | ME.IItvList pairs ->
++    List.fold_left
++      (fun acc (lo, hi) -> Int_Intervals.join acc (Int_Intervals.inject_bounds lo hi))
++      Int_Intervals.bottom pairs
++
++let encode_zone id_to_base (z : Memory_zone.t) : ME.zone =
++  match z with
++  | Memory_zone.Top (Base.SetLattice.Top, _) -> ME.ZTop (ME.BSTop, Z.zero)
++  | Memory_zone.Top (Base.SetLattice.Set s, _) ->
++    Base.Hptset.iter (fun b -> Hashtbl.replace id_to_base (Base.id b) b) s;
++    let ids =
++      Base.Hptset.fold (fun b acc -> Z.of_int (Base.id b) :: acc) s []
++      |> List.sort Z.compare
++    in
++    ME.ZTop (ME.BSFin ids, Z.zero)
++  | Memory_zone.Map _ ->
++    let zmap =
++      Memory_zone.fold_topset_ok
++        (fun b itvs acc ->
++           Hashtbl.replace id_to_base (Base.id b) b;
++           (Z.of_int (Base.id b), enc_intervals itvs) :: acc)
++        z []
++      |> List.sort (fun (a, _) (b, _) -> Z.compare a b)
++    in
++    ME.ZMap zmap
++
++let decode_zone id_to_base (fallback_top : Memory_zone.t) = function
++  | ME.ZTop _ -> fallback_top
++  | ME.ZMap entries ->
++    List.fold_left
++      (fun acc (bid, itv) ->
++         match Hashtbl.find_opt id_to_base (Z.to_int bid) with
++         | None -> acc
++         | Some b -> Memory_zone.join acc (Memory_zone.inject b (dec_intervals itv)))
++      Memory_zone.bottom entries
++
++let register_rec_bases id_to_base ~subst ~withdrawal ~base_withdrawal =
++  List.iter
++    (fun (a, b) ->
++       let ba = Base.of_varinfo a and bb = Base.of_varinfo b in
++       Hashtbl.replace id_to_base (Base.id ba) ba;
++       Hashtbl.replace id_to_base (Base.id bb) bb)
++    subst;
++  List.iter
++    (fun vi ->
++       let b = Base.of_varinfo vi in
++       Hashtbl.replace id_to_base (Base.id b) b)
++    withdrawal;
++  Base.Hptset.iter (fun b -> Hashtbl.replace id_to_base (Base.id b) b) base_withdrawal
++
++let rec_start_taint_zone ~depth ~subst ~withdrawal ~base_withdrawal (z : Memory_zone.t) : Memory_zone.t =
++  let id_to_base = Hashtbl.create 16 in
++  register_rec_bases id_to_base ~subst ~withdrawal ~base_withdrawal;
++  let enc_z = encode_zone id_to_base z in
++  let wd_ids =
++    Base.Hptset.fold (fun b acc -> Z.of_int (Base.id b) :: acc) base_withdrawal []
++  in
++  (* Substitute orig -> copy via ME.api_rec_finalize_taint_fixed (rev_sub = orig -> copy),
++     then withdraw non-substituted caller locals via ME.api_rec_start_taint_fixed. *)
++  let ri_subst = {
++    ME.rec_depth = Z.of_int depth;
++    ME.rec_subst =
++      List.map
++        (fun (orig, copy) ->
++           Z.of_int (Base.id (Base.of_varinfo copy)),
++           Z.of_int (Base.id (Base.of_varinfo orig)))
++        subst;
++    ME.rec_withdrawal = [];
++  } in
++  let empty_ts = {
++    ME.ts_data = ME.ZMap [];
++    ME.ts_ctrl = ME.ZMap [];
++    ME.ts_tainted_call = false;
++    ME.ts_acsl_written = [];
++  } in
++  let z_ts = { empty_ts with ME.ts_data = enc_z } in
++  let ts_subst = ME.api_rec_finalize_taint_fixed ri_subst empty_ts z_ts in
++  let ri_wd = {
++    ME.rec_depth = Z.of_int depth;
++    ME.rec_subst = [];
++    ME.rec_withdrawal = wd_ids;
++  } in
++  let ts_out = ME.api_rec_start_taint_fixed ri_wd ts_subst in
++  decode_zone id_to_base z ts_out.ME.ts_data
++
++let rec_finalize_taint_zone ~depth ~subst ~withdrawal ~base_withdrawal
++    ~(pre : Memory_zone.t) ~(post : Memory_zone.t) : Memory_zone.t =
++  let id_to_base = Hashtbl.create 16 in
++  register_rec_bases id_to_base ~subst ~withdrawal ~base_withdrawal;
++  let enc_pre = encode_zone id_to_base pre in
++  let enc_post = encode_zone id_to_base post in
++  let wd_ids =
++    Base.Hptset.fold (fun b acc -> Z.of_int (Base.id b) :: acc) base_withdrawal []
++  in
++  (* Transfer_stmt already applied Recursion.revert before finalize_call, so
++     subst maps (copy -> orig). Pass (orig, copy) as rec_subst so Rocq's
++     taint_finalize_recursive_fixed applies rev_sub (copy -> orig) and
++     restores withdrawal bases from pre. *)
++  let ri = {
++    ME.rec_depth = Z.of_int depth;
++    ME.rec_subst =
++      List.map
++        (fun (copy, orig) ->
++           Z.of_int (Base.id (Base.of_varinfo orig)),
++           Z.of_int (Base.id (Base.of_varinfo copy)))
++        subst;
++    ME.rec_withdrawal = wd_ids;
++  } in
++  let mk_ts tz = {
++    ME.ts_data = tz;
++    ME.ts_ctrl = ME.ZMap [];
++    ME.ts_tainted_call = false;
++    ME.ts_acsl_written = [];
++  } in
++  let ts_out = ME.api_rec_finalize_taint_fixed ri (mk_ts enc_pre) (mk_ts enc_post) in
++  decode_zone id_to_base (Memory_zone.join post pre) ts_out.ME.ts_data
+diff --git a/plugins/eva/src/utils/eva_v7_domain_product.mli b/plugins/eva/src/utils/eva_v7_domain_product.mli
+new file mode 100644
+index 0000000000..3dae5d7671
+--- /dev/null
++++ b/plugins/eva/src/utils/eva_v7_domain_product.mli
+@@ -0,0 +1,37 @@
++(**************************************************************************)
++(*                                                                        *)
++(*  SPDX-License-Identifier LGPL-2.1                                      *)
++(*  Copyright (C)                                                         *)
++(*  CEA (Commissariat a l'energie atomique et aux energies alternatives)  *)
++(*                                                                        *)
++(**************************************************************************)
++
++(** Live-data bridge to [Domain_product_core_rocq] (#104, #105,
++    [fmode_print_fixed]) and [Memexec_core_rocq] (#33 recursive taint). *)
++
++val taint_havoc_should_taint : Base.t list -> bool
++
++val validate_domain_function_config :
++  main_id:int ->
++  (string * int * bool * bool * bool) list ->
++  string option
++
++val format_function_mode :
++  string ->
++  mode_str:string ->
++  read:bool -> write:bool -> call_read:bool -> call_write:bool ->
++  string
++
++val rec_start_taint_zone :
++  depth:int ->
++  subst:(Cil_types.varinfo * Cil_types.varinfo) list ->
++  withdrawal:Cil_types.varinfo list ->
++  base_withdrawal:Base.Hptset.t ->
++  Memory_zone.t -> Memory_zone.t
++
++val rec_finalize_taint_zone :
++  depth:int ->
++  subst:(Cil_types.varinfo * Cil_types.varinfo) list ->
++  withdrawal:Cil_types.varinfo list ->
++  base_withdrawal:Base.Hptset.t ->
++  pre:Memory_zone.t -> post:Memory_zone.t -> Memory_zone.t

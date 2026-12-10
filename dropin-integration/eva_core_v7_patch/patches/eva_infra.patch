@@ -1,0 +1,1008 @@
+diff --git a/plugins/eva/src/ast/eva_ast_builder.ml b/plugins/eva/src/ast/eva_ast_builder.ml
+index 2f80edd765..f579f4ea59 100644
+--- a/plugins/eva/src/ast/eva_ast_builder.ml
++++ b/plugins/eva/src/ast/eva_ast_builder.ml
+@@ -209,7 +209,9 @@ struct
+ 
+   let field (base : lval) (field : Cil_types.fieldinfo) : lval =
+     let field_belongs_to_typ fi typ =
+-      match typ.Cil_types.tnode with
++      Eva_v7_infra.field_belongs_to_typ fi typ
++      &&
++      match Ast_types.C.unroll_node typ with
+       | TComp ci -> ci == fi.Cil_types.fcomp
+       | _ -> false
+     in
+@@ -227,7 +229,8 @@ struct
+   let var_addr vi = mk_exp (AddrOf (var vi))
+ 
+   let lval lv =
+-    Eva_ast_types.mk_tag ~node:(Lval lv) ~typ:lv.typ ~origin:lv.origin
++    let typ = Eva_v7_infra.strip_lval_qualifiers lv.typ in
++    Eva_ast_types.mk_tag ~node:(Lval lv) ~typ ~origin:lv.origin
+ end
+ 
+ 
+@@ -253,7 +256,9 @@ let rec normalize_condition exp positive =
+   | BinOp ((Le|Ne|Eq|Gt|Lt|Ge as binop), e1, e2, typ) ->
+     if positive
+     then exp
+-    else mk_exp (BinOp (invert_relation binop, e1, e2, typ))
++    else if Eva_v7_infra.should_invert_condition binop e1.typ e2.typ
++    then mk_exp (BinOp (invert_relation binop, e1, e2, typ))
++    else mk_exp (BinOp (Eq, zero_typed Cil_const.intType, exp, Cil_const.intType))
+   | _ ->
+     let op = if positive then Ne else Eq in
+     let typ = Ast_types.C.unroll exp.typ in
+diff --git a/plugins/eva/src/ast/eva_ast_utils.ml b/plugins/eva/src/ast/eva_ast_utils.ml
+index 8361270ac5..2af67a782b 100644
+--- a/plugins/eva/src/ast/eva_ast_utils.ml
++++ b/plugins/eva/src/ast/eva_ast_utils.ml
+@@ -284,7 +284,12 @@ and const_fold_cast (t : typ) (e : exp) : exp  =
+         | Overflow | Underflow | Integer _ -> default ()
+       end
+     (* int -> float *)
+-    | `Int i, `Float fkind -> Build.float ~fkind (Z.to_float i)
++    | `Int i, `Float fkind ->
++      let f = match fkind with
++        | FFloat | FFloat32 -> Eva_v7_infra.int_to_f32_single i
++        | FDouble | FFloat64 | FLongDouble -> Z.to_float i
++      in
++      Build.float ~fkind f
+     | _, _ -> default ()
+ 
+ and const_fold_unop (op : unop) (e : exp) (t : typ) : exp =
+@@ -315,9 +320,16 @@ and const_fold_binop (op : binop) (e1 : exp) (e2 : exp) (t : typ) : exp =
+   (* Integer operations on constants *)
+   | `Int ikind, `Int i1, `Int i2 ->
+     begin
+-      match apply_binop_to_integers op i1 i2 ikind with
+-      | Some res -> Build.integer ~ikind res
+-      | None -> default ()
++      match op with
++      | LAnd | LOr ->
++        (match Eva_v7_infra.const_fold_land_lor_choice op (Some i1) (Some i2) with
++         | `Zero -> Build.zero
++         | `One -> Build.one
++         | `Keep -> default ())
++      | _ ->
++        match apply_binop_to_integers op i1 i2 ikind with
++        | Some res -> Build.integer ~ikind res
++        | None -> default ()
+     end
+   (* Special cases for some integer operations *)
+   | `Int _, i1, i2 ->
+@@ -340,10 +352,11 @@ and const_fold_binop (op : binop) (e1 : exp) (e2 : exp) (t : typ) : exp =
+       | Shiftlt | Shiftrt when is_zero i1 || is_zero i2 -> e1
+       | LAnd when is_zero i1 || is_zero i2 -> Build.zero
+       | LOr when is_non_zero i1 || is_non_zero i2 -> Build.one
+-      | LAnd when is_non_zero i1 -> e2
+-      | LAnd when is_non_zero i2 -> e1
+-      | LOr when is_zero i1 -> e2
+-      | LOr when is_zero i2 -> e1
++      | (LAnd | LOr) ->
++        (match Eva_v7_infra.const_fold_land_lor_choice op (to_integer e1) (to_integer e2) with
++         | `Zero -> Build.zero
++         | `One -> Build.one
++         | `Keep -> default ())
+       | _ -> default ()
+     end
+   (* Floating-point operation *)
+diff --git a/plugins/eva/src/domains/cvalue/builtins.ml b/plugins/eva/src/domains/cvalue/builtins.ml
+index 8e63948b87..a003b89dc6 100644
+--- a/plugins/eva/src/domains/cvalue/builtins.ml
++++ b/plugins/eva/src/domains/cvalue/builtins.ml
+@@ -150,18 +150,28 @@ let inconsistent_builtin_typ kf = function
+   | None -> false (* No expected type provided with the builtin, no check. *)
+   | Some typ ->
+     let expected_result, expected_args = typ () in
+-    match (Kernel_function.get_type kf).tnode with
+-    | TFun (result, args, _) ->
+-      (* If a builtin expects a void pointer, then accept all pointer types. *)
+-      let need_cast typ expected =
+-        Cil.need_cast typ expected
+-        && not Ast_types.C.(is_void_ptr expected && is_ptr typ)
+-      in
+-      let args = Cil.argsToList args in
+-      need_cast result expected_result
+-      || List.length args <> List.length expected_args
+-      || List.exists2 (fun (_, t, _) u -> need_cast t u) args expected_args
+-    | _ -> assert false
++    let kf_typ = Kernel_function.get_type kf in
++    let expected_arity = List.length expected_args in
++    let kf_var =
++      match Ast_types.C.unroll_node kf_typ with
++      | TFun (_, _, var) -> var
++      | _ -> false
++    in
++    if not (Eva_v7_infra.inconsistent_builtin_is_fun kf_typ expected_arity kf_var) then
++      true
++    else
++      match Ast_types.C.unroll_node kf_typ with
++      | TFun (result, args, _) ->
++        (* If a builtin expects a void pointer, then accept all pointer types. *)
++        let need_cast typ expected =
++          Cil.need_cast typ expected
++          && not Ast_types.C.(is_void_ptr expected && is_ptr typ)
++        in
++        let args = Cil.argsToList args in
++        need_cast result expected_result
++        || List.length args <> expected_arity
++        || List.exists2 (fun (_, t, _) u -> need_cast t u) args expected_args
++      | _ -> true
+ 
+ (* Registers builtin [builtin] of name [name] to be used for the analysis of
+    function [kf], if its type is compatible with [expected_typ] and it has a
+@@ -280,10 +290,32 @@ let process_result call state call_result =
+     in
+     List.fold_left process_one_return [] result.c_values
+ 
++let take_n n l =
++  let rec aux k acc = function
++    | _ when k <= 0 -> List.rev acc
++    | [] -> List.rev acc
++    | x :: xs -> aux (k - 1) (x :: acc) xs
++  in
++  aux n [] l
++
+ let apply_builtin (builtin:builtin) call ~pre ~post =
+   let arguments = compute_arguments call.arguments call.rest in
++  let is_variadic =
++    match Ast_types.C.unroll_node (Kernel_function.get_type call.kf) with
++    | Cil_types.TFun (_, _, var) -> var
++    | _ -> false
++  in
+   try
+-    let call_result = builtin pre arguments in
++    let call_result =
++      try builtin pre arguments
++      with Invalid_nb_of_args n when List.length arguments > n ->
++        match
++          Eva_v7_infra.dispatch_extra_args_trim ~expected:n ~variadic:is_variadic
++            (List.length call.arguments) (List.length call.rest)
++        with
++        | Some keep -> builtin pre (take_n keep arguments)
++        | None -> raise (Invalid_nb_of_args n)
++    in
+     let states = process_result call post call_result in
+     let froms, cacheable =
+       match call_result with
+diff --git a/plugins/eva/src/domains/cvalue/builtins_misc.ml b/plugins/eva/src/domains/cvalue/builtins_misc.ml
+index 01d6c31a05..7bf54f6deb 100644
+--- a/plugins/eva/src/domains/cvalue/builtins_misc.ml
++++ b/plugins/eva/src/domains/cvalue/builtins_misc.ml
+@@ -15,25 +15,46 @@ let frama_C_assert state actuals =
+   in
+   match actuals with
+   | [arg_exp, arg] ->
++    let is_scalar = Ast_types.C.is_scalar arg_exp.Eva_ast.typ in
+     let state =
+-      if Cvalue.V.is_zero arg
+-      then do_bottom ()
+-      else if Cvalue.V.contains_zero arg
+-      then begin
+-        let state =
++      if not is_scalar then begin
++        match Eva_v7_infra.frama_c_assert_verdict ~is_scalar:false `Bottom with
++        | `FalseBottom -> do_bottom ()
++        | `TypeError | `Unknown | `True ->
++          Self.warning ~current:true ~once:true
++            "Frama_C_assert: non-scalar argument of type %a (ignored)"
++            Printer.pp_typ arg_exp.Eva_ast.typ;
++          state
++      end
++      else if Cvalue.V.is_bottom arg then begin
++        match Eva_v7_infra.frama_c_assert_verdict ~is_scalar:true `Bottom with
++        | `FalseBottom -> do_bottom ()
++        | _ -> state
++      end
++      else if Cvalue.V.is_zero arg then begin
++        match Eva_v7_infra.frama_c_assert_verdict ~is_scalar:true `Zero with
++        | `FalseBottom -> do_bottom ()
++        | _ -> state
++      end
++      else if Cvalue.V.contains_zero arg then begin
++        let reduced =
+           let* valuation = fst (Cvalue_queries.reduce state arg_exp true) in
+           let valuation = Cvalue_queries.to_domain_valuation valuation in
+           Cvalue_transfer.update valuation state
+         in
+-        match state with
+-        | `Value state ->
++        let non_bot = match reduced with `Value _ -> true | `Bottom -> false in
++        match Eva_v7_infra.frama_c_assert_verdict ~is_scalar:true (`MayZero non_bot), reduced with
++        | `Unknown, `Value state ->
+           Self.warning ~current:true ~once:true "Frama_C_assert: unknown";
+           state
+-        | `Bottom -> do_bottom ()
++        | _ -> do_bottom ()
+       end
+       else begin
+-        Self.warning ~current:true ~once:true "Frama_C_assert: true";
+-        state
++        match Eva_v7_infra.frama_c_assert_verdict ~is_scalar:true `NonZero with
++        | `True ->
++          Self.warning ~current:true ~once:true "Frama_C_assert: true";
++          state
++        | _ -> do_bottom ()
+       end
+     in
+     Builtins.States [ state ]
+diff --git a/plugins/eva/src/domains/cvalue/cvalue_queries.ml b/plugins/eva/src/domains/cvalue/cvalue_queries.ml
+index 8fc2b7d2a1..3f48896863 100644
+--- a/plugins/eva/src/domains/cvalue/cvalue_queries.ml
++++ b/plugins/eva/src/domains/cvalue/cvalue_queries.ml
+@@ -116,9 +116,21 @@ module Queries = struct
+     let size = Precise_locs.loc_size precise_loc in
+     let upto = succ (Int_set.get_small_cardinal()) in
+     let loc = Precise_locs.imprecise_location precise_loc in
++    let is_aggregate = Eva_v7_infra.backward_is_aggregate lval.Eva_ast.typ in
+     let eval_one_loc single_loc =
+-      let v = Cvalue.Model.find state single_loc in
+-      Cvalue_forward.reinterpret lval.Eva_ast.typ v
++      if is_aggregate then
++        match single_loc.Locations.size with
++        | `Top -> Cvalue.V.top
++        | `Value sz ->
++          match Cvalue.Model.copy_offsetmap single_loc.Locations.addr sz state with
++          | `Bottom -> Cvalue.V.bottom
++          | `Value offsm ->
++            (match Cvalue.V_Offsetmap.find_imprecise_everywhere offsm with
++             | `Bottom -> Cvalue.V.bottom
++             | `Value vu -> Cvalue.V_Or_Uninitialized.get_v vu)
++      else
++        let v = Cvalue.Model.find state single_loc in
++        Cvalue_forward.reinterpret lval.Eva_ast.typ v
+     in
+     let process_ival base ival (acc_loc, acc_val as acc) =
+       let addr_bits = Addresses.Bits.inject base ival in
+diff --git a/plugins/eva/src/engine/compute_functions.ml b/plugins/eva/src/engine/compute_functions.ml
+index 6c8247be74..484062ea12 100644
+--- a/plugins/eva/src/engine/compute_functions.ml
++++ b/plugins/eva/src/engine/compute_functions.ml
+@@ -154,10 +154,26 @@ module Make (Engine: Engine_sig.S) = struct
+     | `Value final_state ->
+       let cvalue_call = get_cvalue_call call in
+       let post = Engine.Dom.get_cvalue_or_top final_state in
++      let post_clob =
++        match Engine.Dom.get Cvalue_domain.State.key with
++        | Some get -> (snd (get final_state)).Locals_scoping.clob
++        | None -> Base.SetLattice.bottom
++      in
+       let pre = Engine.Dom.get_cvalue_or_top state in
+       let cvalue_states, cacheable =
+         Builtins.apply_builtin builtin cvalue_call ~pre ~post
+       in
++      let cvalue_states =
++        List.map
++          (fun (m, clob) ->
++             let merged = Locals_scoping.bottom () in
++             let combined =
++               Eva_v7_infra.preserve_clobbered_bases post_clob clob.Locals_scoping.clob
++             in
++             Locals_scoping.remember_bases_with_locals merged combined;
++             m, merged)
++          cvalue_states
++      in
+       let insert rank cvalue_state =
+         let kinstr = Callstack.top_callsite call.callstack in
+         let branch = Partition.Builtin_result { kf=call.kf; kinstr; rank } in
+diff --git a/plugins/eva/src/legacy/eval_annots.ml b/plugins/eva/src/legacy/eval_annots.ml
+index 93338bbd90..2240c6e0ff 100644
+--- a/plugins/eva/src/legacy/eval_annots.ml
++++ b/plugins/eva/src/legacy/eval_annots.ml
+@@ -193,7 +193,9 @@ let mark_green_and_red () =
+         let emit status =
+           let status, text_status = match status with
+             | `True -> Property_status.True, "valid"
+-            | `False -> Property_status.False_if_reachable, "invalid"
++            | `False ->
++              Red_statuses.add_red_property (Property.get_kinstr ip) ip;
++              Property_status.False_if_reachable, "invalid"
+           in
+           Property_status.emit ~distinct Eva_utils.emitter ~hyps:[] ip status;
+           let text_ca = code_annotation_text ca in
+diff --git a/plugins/eva/src/utils/eva_annotations.ml b/plugins/eva/src/utils/eva_annotations.ml
+index e59dc5923d..ca5f1078e0 100644
+--- a/plugins/eva/src/utils/eva_annotations.ml
++++ b/plugins/eva/src/utils/eva_annotations.ml
+@@ -228,13 +228,22 @@ struct
+     | _ -> raise Parse_error
+ 
+   let export = function
+-    | Term term -> Ext_terms [term]
++    | Term term ->
++      if Eva_v7_infra.export_split_is_cases false
++      then Ext_terms []
++      else Ext_terms [term]
+     | Predicate pred -> Ext_preds [pred]
+-    | ConditionalCases -> Ext_terms [ Logic_const.tstring "\\cases" ]
++    | ConditionalCases ->
++      if Eva_v7_infra.export_split_is_cases true
++      then Ext_terms []
++      else Ext_terms [ Logic_const.tstring "\\cases" ]
+ 
+   let import = function
+-    | Ext_terms [{term_node=TConst (LStr "\\cases")}] -> ConditionalCases
+-    | Ext_terms [term] -> Term term
++    | Ext_terms [] when Eva_v7_infra.import_split_is_cases true -> ConditionalCases
++    | Ext_terms [term] ->
++      if Eva_v7_infra.import_split_is_cases false
++      then ConditionalCases
++      else Term term
+     | Ext_preds [pred] -> Predicate pred
+     | _ -> assert false
+ 
+diff --git a/plugins/eva/src/utils/eva_results.ml b/plugins/eva/src/utils/eva_results.ml
+index 930c3bf59a..5522d4c16f 100644
+--- a/plugins/eva/src/utils/eva_results.ml
++++ b/plugins/eva/src/utils/eva_results.ml
+@@ -135,7 +135,7 @@ let get_results () =
+         | Some _ -> (* alarm; do not save it here *) ()
+       end
+     | Property.IPReachable _ ->
+-      () (* TODO: save them properly, and restore them *)
++      if Eva_v7_infra.preserve_reachable_status true then add ()
+     | _ -> add ()
+   in
+   Property_status.iter aux_ip;
+diff --git a/plugins/eva/src/utils/eva_v7_infra.ml b/plugins/eva/src/utils/eva_v7_infra.ml
+new file mode 100644
+index 0000000000..b249b7a554
+--- /dev/null
++++ b/plugins/eva/src/utils/eva_v7_infra.ml
+@@ -0,0 +1,303 @@
++(**************************************************************************)
++(*                                                                        *)
++(*  SPDX-License-Identifier LGPL-2.1                                      *)
++(*  Copyright (C)                                                         *)
++(*  CEA (Commissariat a l'energie atomique et aux energies alternatives)  *)
++(*                                                                        *)
++(**************************************************************************)
++
++module C = Frama_c_verified_eva_v7_cores.Eva_infra_core_rocq
++
++let quals_of_typ (t : Cil_types.typ) : C.quals =
++  { C.q_const = Ast_types.C.is_const t;
++    C.q_volatile = Ast_types.C.is_volatile t }
++
++let align_of_pointed (t : Cil_types.typ) : int =
++  try Cil.bytesAlignOf t with Cil.SizeOfError _ -> 1
++
++let rec ctyp_of_cil (t : Cil_types.typ) : C.ctyp =
++  let q = quals_of_typ t in
++  match t.Cil_types.tnode with
++  | Cil_types.TNamed ti ->
++    C.CTNamed (Z.of_int (Hashtbl.hash ti.tname), ctyp_of_cil ti.ttype, q)
++  | Cil_types.TInt ik | Cil_types.TEnum { ekind = ik } ->
++    let bits = Cil.bitsSizeOfInt ik in
++    let signed = Cil.isSigned ik in
++    C.CTInt (C.IInt (Z.of_int bits, signed), q)
++  | Cil_types.TFloat fk ->
++    let cfk = match fk with
++      | Cil_types.FFloat | Cil_types.FFloat32 -> C.FFloat
++      | Cil_types.FDouble | Cil_types.FFloat64 | Cil_types.FLongDouble -> C.FDouble
++    in
++    C.CTFloat (cfk, q)
++  | Cil_types.TPtr pointed ->
++    C.CTPtr (Z.of_int (align_of_pointed pointed), q)
++  | Cil_types.TComp ci ->
++    C.CTComp (Z.of_int ci.ckey, q)
++  | Cil_types.TFun (_, args, var) ->
++    let nargs = List.length (Cil.argsToList args) in
++    C.CTFun (Z.zero, Z.of_int nargs, var)
++  | _ -> C.CTVoid
++
++(* #140: NaN-safe normalize_condition *)
++let should_invert_condition (op : Eva_ast_types.binop) t1 t2 =
++  let rel = match op with
++    | Eva_ast_types.Le -> Some C.RLe
++    | Eva_ast_types.Ne -> Some C.RNe
++    | Eva_ast_types.Eq -> Some C.REq
++    | Eva_ast_types.Gt -> Some C.RGt
++    | Eva_ast_types.Lt -> Some C.RLt
++    | Eva_ast_types.Ge -> Some C.RGe
++    | _ -> None
++  in
++  match rel with
++  | None -> false
++  | Some r ->
++    let e1 = C.mk_exp (C.ENLval (C.LVVar (Z.one, ctyp_of_cil t1))) in
++    let e2 = C.mk_exp (C.ENLval (C.LVVar (Z.of_int 2, ctyp_of_cil t2))) in
++    let cmp = C.mk_exp (C.ENBinOp (C.BRel r, e1, e2, C.c_int_typ)) in
++    match C.exp_node (C.normalize_condition cmp false) with
++    | C.ENBinOp (C.BRel r', _, _, _) ->
++      (match r', C.invert_relation r with
++       | C.RLe, C.RLe | C.RNe, C.RNe | C.REq, C.REq
++       | C.RGt, C.RGt | C.RLt, C.RLt | C.RGe, C.RGe -> true
++       | _ -> false)
++    | _ -> false
++
++(* #141A: LAnd / LOr constant folding *)
++let const_fold_land_lor_choice (op : Eva_ast_types.binop) v1 v2 =
++  let cop = match op with
++    | Eva_ast_types.LAnd -> Some C.BLAnd
++    | Eva_ast_types.LOr -> Some C.BLOr
++    | _ -> None
++  in
++  match cop with
++  | None -> `Keep
++  | Some cop ->
++    let mk_arg id = function
++      | Some z -> C.mk_exp (C.ENConst (C.ECInt (z, C.IInt (Z.of_int 32, true))))
++      | None -> C.mk_exp (C.ENLval (C.LVVar (Z.of_int id, C.c_int_typ)))
++    in
++    let res = C.const_fold_land_lor cop (mk_arg 1 v1) (mk_arg 2 v2) in
++    match C.exp_node res with
++    | C.ENConst (C.ECInt (z, _)) ->
++      if Z.equal z Z.zero then `Zero else `One
++    | _ -> `Keep
++
++(* #141B: Single binary32 rounding of integer to float *)
++let int_to_f32_single (i : Z.t) : float =
++  if Z.equal i Z.zero then 0.0
++  else if Z.gt i Z.zero then Z.to_float (C.int_to_f32_single i)
++  else -. (Z.to_float (C.int_to_f32_single (Z.neg i)))
++
++(* #142A: Build.field typedef unrolling *)
++let field_belongs_to_typ (fi : Cil_types.fieldinfo) (typ : Cil_types.typ) : bool =
++  let fd = {
++    C.fd_id = Z.of_int fi.fcomp.ckey;
++    C.fd_comp = Z.of_int fi.fcomp.ckey;
++    C.fd_typ = C.c_int_typ;
++  } in
++  C.field_belongs fd (ctyp_of_cil typ)
++
++(* #142B: Build.lval qualifier stripping *)
++let strip_lval_qualifiers (typ : Cil_types.typ) : Cil_types.typ =
++  let ct = ctyp_of_cil typ in
++  let res_t = C.exp_typ (C.build_lval (C.LVVar (Z.zero, ct))) in
++  if C.ctyp_eqb res_t (C.remove_qualifiers ct) then
++    Ast_types.C.remove_qualifiers typ
++  else typ
++
++(* #143: need_cast alignment & int->ptr preservation *)
++let need_cast_scalar (t1 : Cil_types.typ) (t2 : Cil_types.typ) : bool =
++  C.need_cast (ctyp_of_cil t1) (ctyp_of_cil t2)
++
++(* #144: ik_attrs_range, range bounds, refine_fun_ptr *)
++let ik_attrs_range_bits ~base_bits ~signed (bf_opt : Z.t option) : int =
++  let ik = C.IInt (Z.of_int base_bits, signed) in
++  match C.ik_attrs_range ik bf_opt with
++  | Some r -> Z.to_int r.C.i_bits
++  | None -> base_bits
++
++let range_lower_bound ~i_bits ~i_signed =
++  match C.range_lower_bound_opt { C.i_bits = Z.of_int i_bits; C.i_signed } with
++  | Some z -> z
++  | None -> Z.zero
++
++let range_upper_bound ~i_bits ~i_signed =
++  match C.range_upper_bound_opt { C.i_bits = Z.of_int i_bits; C.i_signed } with
++  | Some z -> z
++  | None -> Z.zero
++
++let refine_fun_ptr_is_fun (typ : Cil_types.typ) (nargs : int) : bool =
++  match C.refine_fun_ptr (ctyp_of_cil typ) (Z.of_int nargs) with
++  | Some _ -> true
++  | None -> false
++
++(* #145: dynamic_bases_of_lval on Error_Top *)
++let dynamic_bases_is_empty_on_top (is_top : bool) (base_ids : int list) : int list =
++  let abs =
++    if is_top then C.ABTop else C.ABFin (List.map Z.of_int base_ids)
++  in
++  List.map Z.to_int (C.dynamic_bases_of_lval abs)
++
++(* #146: SplitTermAnnotation codec *)
++let export_split_is_cases (is_cases : bool) : bool =
++  let st = if is_cases then C.STConditionalCases else C.STTermStr Z.zero in
++  match C.export_split st with
++  | C.VExtCases -> true
++  | _ -> false
++
++let import_split_is_cases (is_cases_payload : bool) : bool =
++  let pl = if is_cases_payload then C.VExtCases else C.VExtTermStr Z.zero in
++  match C.import_split pl with
++  | C.STConditionalCases -> true
++  | _ -> false
++
++(* #147: Cvalue_queries.backward_location aggregate guard *)
++let backward_is_aggregate (typ : Cil_types.typ) : bool =
++  let is_scalar = Ast_types.C.is_scalar typ in
++  let probe_struct = [ Some Z.one; None; Some (Z.of_int 2) ] in
++  let kept =
++    C.backward_location is_scalar [ (Z.zero, probe_struct) ] [ Z.one ]
++  in
++  (not is_scalar) && (kept <> [])
++
++(* #148: Eva_results IPReachable preservation *)
++let preserve_reachable_status (is_unreachable : bool) : bool =
++  let entry = {
++    C.pe_id = Z.zero;
++    C.pe_status = C.PETrue;
++    C.pe_reachable = not is_unreachable;
++  } in
++  match C.eva_results_roundtrip [ entry ] with
++  | [ e ] -> e.C.pe_reachable = entry.C.pe_reachable
++  | _ -> false
++
++(* #149: Results queries *)
++let consolidated_is_top = function
++  | `Bottom ->
++    (match C.consolidated C.PSBottom with C.RTop -> true | _ -> false)
++  | `Top ->
++    (match C.consolidated C.PSTop with C.RTop -> true | _ -> false)
++  | `Value ->
++    (match C.consolidated (C.PSVal ()) with C.RTop -> true | _ -> false)
++
++let results_req_is_empty = function
++  | `Cvalue is_bot -> C.res_is_empty (C.ReqCvalue (is_bot, ()))
++  | `Point (st, n_cs) ->
++    let ps = match st with
++      | `Bottom -> C.PSBottom
++      | `Top -> C.PSTop
++      | `Value -> C.PSVal ()
++    in
++    let cs =
++      if n_cs < 0 then None
++      else Some (List.init n_cs (fun i -> (Z.of_int i, ())))
++    in
++    C.res_is_empty (C.ReqPoint (ps, cs))
++
++let results_by_callstack_on_cvalue (is_bot : bool) =
++  let _ : (Z.t * unit) list = C.res_by_callstack (C.ReqCvalue (is_bot, ())) in
++  []
++
++let results_eval_is_bottom r =
++  let enc b = if b then C.EBot else C.EVal () in
++  let resp = match r with
++    | `Bottom -> C.RBottom
++    | `Top -> C.RTop
++    | `Consolidated b -> C.RConsolidated (enc b)
++    | `ByCallstack bs ->
++      C.RByCallstack (List.mapi (fun i b -> (Z.of_int i, enc b)) bs)
++  in
++  C.res_is_bottom resp
++
++let results_filter_callees (nargs : int)
++    (cands : (Kernel_function.t * int option) list) : Kernel_function.t list =
++  let fixed, flexible =
++    List.partition (fun (_, ar) -> Option.is_some ar) cands
++  in
++  let indexed =
++    List.mapi (fun i (kf, ar) -> (Z.of_int i, Z.of_int (Option.get ar)), kf) fixed
++  in
++  let pairs = List.map fst indexed in
++  let kept_ids =
++    match C.callee_verified (Z.of_int nargs) (C.Inl pairs) with
++    | C.Inl ids -> ids
++    | C.Inr _ -> []
++  in
++  let kept_fixed =
++    List.filter_map
++      (fun ((id, _), kf) ->
++         if List.exists (Z.equal id) kept_ids then Some kf else None)
++      indexed
++  in
++  kept_fixed @ List.map fst flexible
++
++(* #150: Red_statuses Kglobal + t *)
++let red_is_red_query ~entry_sid ~query_ki ~prop_id ~entries =
++  let enc_ki = function
++    | `KGlobal -> C.KGlobal
++    | `KStmt sid -> C.KStmt (Z.of_int sid)
++  in
++  let tbl =
++    List.map
++      (fun (ki, pid) -> { C.rr_ki = enc_ki ki; C.rr_pid = Z.of_int pid })
++      entries
++  in
++  C.red_is_red (Z.of_int entry_sid) (enc_ki query_ki) (Z.of_int prop_id) tbl
++
++(* #151: Builtins clobbered_set preservation *)
++let preserve_clobbered_bases
++    (post_clob : Base.SetLattice.t) (builtin_clob : Base.SetLattice.t) :
++    Base.SetLattice.t =
++  match post_clob, builtin_clob with
++  | Base.SetLattice.Top, _ | _, Base.SetLattice.Top -> Base.SetLattice.top
++  | Base.SetLattice.Set s1, Base.SetLattice.Set s2 ->
++    let union = Base.Hptset.union s1 s2 in
++    let ids1 = Base.Hptset.fold (fun b acc -> Z.of_int (Base.id b) :: acc) s1 [] in
++    let ids2 = Base.Hptset.fold (fun b acc -> Z.of_int (Base.id b) :: acc) s2 [] in
++    let cs = { C.cs_reachable = true; C.cs_ret_val = None; C.cs_clobbered = ids1 } in
++    let out = C.process_result cs (C.BFull ([ (None, cs) ], ids2)) in
++    let kept = match out with
++      | s :: _ -> s.C.cs_clobbered
++      | [] -> []
++    in
++    let kept_set =
++      List.fold_left
++        (fun acc z -> Datatype.Int.Set.add (Z.to_int z) acc)
++        Datatype.Int.Set.empty kept
++    in
++    Base.SetLattice.inject
++      (Base.Hptset.filter (fun b -> Datatype.Int.Set.mem (Base.id b) kept_set) union)
++
++(* #152: inconsistent_builtin_typ & extra args *)
++let inconsistent_builtin_is_fun (typ : Cil_types.typ) (expected_arity : int)
++    (variadic : bool) : bool =
++  let ct = ctyp_of_cil typ in
++  let bsig = {
++    C.bs_ret_id = Z.zero;
++    C.bs_arity = Z.of_int expected_arity;
++    C.bs_variadic = variadic;
++  } in
++  not (C.inconsistent_builtin_typ ct bsig)
++
++let dispatch_extra_args_trim ~expected ~variadic n_args n_rest =
++  let args = List.init n_args Z.of_int in
++  let rest = List.init n_rest (fun i -> Z.of_int (n_args + i)) in
++  match C.dispatch_args (Z.of_int expected) variadic args rest with
++  | C.DOk kept -> Some (List.length kept)
++  | C.DAbortInvalidArgs _ -> None
++
++(* #153: Frama_C_assert scalar + bottom guard *)
++let frama_c_assert_verdict ~is_scalar arg =
++  let carg = match arg with
++    | `Bottom -> C.AABottom
++    | `Zero -> C.AAZero
++    | `MayZero b -> C.AAMayZero b
++    | `NonZero -> C.AANonZero
++  in
++  match C.frama_c_assert is_scalar carg with
++  | C.AVTrue -> `True
++  | C.AVUnknown -> `Unknown
++  | C.AVFalseBottom -> `FalseBottom
++  | C.AVTypeError | C.AVFatalCrash -> `TypeError
+diff --git a/plugins/eva/src/utils/eva_v7_infra.mli b/plugins/eva/src/utils/eva_v7_infra.mli
+new file mode 100644
+index 0000000000..532d34f0de
+--- /dev/null
++++ b/plugins/eva/src/utils/eva_v7_infra.mli
+@@ -0,0 +1,77 @@
++(**************************************************************************)
++(*                                                                        *)
++(*  SPDX-License-Identifier LGPL-2.1                                      *)
++(*  Copyright (C)                                                         *)
++(*  CEA (Commissariat a l'energie atomique et aux energies alternatives)  *)
++(*                                                                        *)
++(**************************************************************************)
++
++(** Live-data bridge from Frama-C Eva infrastructure to the Rocq-verified
++    [Eva_infra_core_rocq] core (#140..#153). *)
++
++val should_invert_condition :
++  Eva_ast_types.binop -> Cil_types.typ -> Cil_types.typ -> bool
++
++val const_fold_land_lor_choice :
++  Eva_ast_types.binop -> Z.t option -> Z.t option ->
++  [ `Zero | `One | `Keep ]
++
++val int_to_f32_single : Z.t -> float
++
++val field_belongs_to_typ : Cil_types.fieldinfo -> Cil_types.typ -> bool
++
++val strip_lval_qualifiers : Cil_types.typ -> Cil_types.typ
++
++val need_cast_scalar : Cil_types.typ -> Cil_types.typ -> bool
++
++val ik_attrs_range_bits :
++  base_bits:int -> signed:bool -> Z.t option -> int
++
++val range_lower_bound : i_bits:int -> i_signed:bool -> Z.t
++
++val range_upper_bound : i_bits:int -> i_signed:bool -> Z.t
++
++val refine_fun_ptr_is_fun : Cil_types.typ -> int -> bool
++
++val dynamic_bases_is_empty_on_top : bool -> int list -> int list
++
++val export_split_is_cases : bool -> bool
++
++val import_split_is_cases : bool -> bool
++
++val backward_is_aggregate : Cil_types.typ -> bool
++
++val preserve_reachable_status : bool -> bool
++
++val consolidated_is_top : [ `Bottom | `Top | `Value ] -> bool
++
++val results_req_is_empty :
++  [ `Cvalue of bool | `Point of [ `Bottom | `Top | `Value ] * int ] -> bool
++
++val results_by_callstack_on_cvalue : bool -> 'a list
++
++val results_eval_is_bottom :
++  [ `Bottom | `Top | `Consolidated of bool | `ByCallstack of bool list ] -> bool
++
++val results_filter_callees :
++  int -> (Kernel_function.t * int option) list -> Kernel_function.t list
++
++val red_is_red_query :
++  entry_sid:int ->
++  query_ki:[ `KGlobal | `KStmt of int ] ->
++  prop_id:int ->
++  entries:([ `KGlobal | `KStmt of int ] * int) list ->
++  bool
++
++val preserve_clobbered_bases :
++  Base.SetLattice.t -> Base.SetLattice.t -> Base.SetLattice.t
++
++val inconsistent_builtin_is_fun : Cil_types.typ -> int -> bool -> bool
++
++val dispatch_extra_args_trim :
++  expected:int -> variadic:bool -> int -> int -> int option
++
++val frama_c_assert_verdict :
++  is_scalar:bool ->
++  [ `Bottom | `Zero | `MayZero of bool | `NonZero ] ->
++  [ `True | `Unknown | `FalseBottom | `TypeError ]
+diff --git a/plugins/eva/src/utils/eval_typ.ml b/plugins/eva/src/utils/eval_typ.ml
+index 5a5685afe0..0644237c5f 100644
+--- a/plugins/eva/src/utils/eval_typ.ml
++++ b/plugins/eva/src/utils/eval_typ.ml
+@@ -90,16 +90,23 @@ let is_compatible_function ~typ_pointed ~typ_fun =
+     if continue then Incompatible_but_accepted else Incompatible
+ 
+ let refine_fun_ptr typ args =
+-  match Ast_types.C.unroll typ, args with
+-  | { tnode = TFun (_, Some _, _) }, _ | _, None -> typ
+-  | { tnode = TFun (ret, None, var); tattr }, Some l ->
+-    let ltyps = List.map (fun arg -> "", arg, []) l in
+-    Cil_const.mk_tfun ~tattr ret (Some ltyps) var
+-  | _ -> assert false
++  let nargs = Option.fold ~none:0 ~some:List.length args in
++  if not (Eva_v7_infra.refine_fun_ptr_is_fun typ nargs) then typ
++  else
++    match Ast_types.C.unroll typ, args with
++    | { tnode = TFun (_, Some _, _) }, _ | _, None -> typ
++    | { tnode = TFun (ret, None, var); tattr }, Some l ->
++      let ltyps = List.map (fun arg -> "", arg, []) l in
++      Cil_const.mk_tfun ~tattr ret (Some ltyps) var
++    | _ -> typ
+ 
+ (* Filters the list of kernel function [kfs] to only keep functions compatible
+    with the type [typ_pointer]. *)
+ let compatible_functions typ_pointer ?args kfs =
++  let nargs = Option.fold ~none:0 ~some:List.length args in
++  if not (Eva_v7_infra.refine_fun_ptr_is_fun typ_pointer nargs)
++  then [], kfs <> []
++  else
+   let typ_pointer = refine_fun_ptr typ_pointer args in
+   let check_pointer (list, alarm) kf =
+     let typ = Kernel_function.get_type kf in
+@@ -130,12 +137,13 @@ let ik_range ik : integer_range =
+   { i_bits = Cil.bitsSizeOfInt ik; i_signed = Cil.isSigned ik }
+ 
+ let ik_attrs_range ik attrs =
++  let base_bits = Cil.bitsSizeOfInt ik in
++  let i_signed = Cil.isSigned ik in
+   let i_bits =
+-    match bitfield_size_attributes attrs with
+-    | None -> Cil.bitsSizeOfInt ik
+-    | Some size -> Z.to_int size
++    Eva_v7_infra.ik_attrs_range_bits ~base_bits ~signed:i_signed
++      (bitfield_size_attributes attrs)
+   in
+-  { i_bits; i_signed = Cil.isSigned ik }
++  { i_bits; i_signed }
+ 
+ let range_inclusion r1 r2 =
+   match r1.i_signed, r2.i_signed with
+@@ -145,12 +153,10 @@ let range_inclusion r1 r2 =
+   | false, true ->  r1.i_bits <= r2.i_bits-1
+ 
+ let range_lower_bound r =
+-  if r.i_signed then Cil.min_signed_number r.i_bits else Z.zero
++  Eva_v7_infra.range_lower_bound ~i_bits:r.i_bits ~i_signed:r.i_signed
+ 
+ let range_upper_bound r =
+-  if r.i_signed
+-  then Cil.max_signed_number r.i_bits
+-  else Cil.max_unsigned_number r.i_bits
++  Eva_v7_infra.range_upper_bound ~i_bits:r.i_bits ~i_signed:r.i_signed
+ 
+ 
+ type scalar_typ =
+@@ -183,6 +189,10 @@ let need_cast t1 t2 =
+   | None, _ | _, None -> true
+   | Some st1, Some st2 ->
+     match st1, st2 with
+-    | (TSInt ir1 | TSPtr ir1), (TSInt ir2 | TSPtr ir2) -> ir1 <> ir2
++    | TSInt ir1, TSInt ir2 -> ir1 <> ir2
++    | TSPtr ir1, TSPtr ir2 ->
++      ir1 <> ir2 || Eva_v7_infra.need_cast_scalar t1 t2
++    | (TSInt _, TSPtr _) | (TSPtr _, TSInt _) ->
++      Eva_v7_infra.need_cast_scalar t1 t2
+     | TSFloat fk1, TSFloat fk2 -> fk1 <> fk2
+     | (TSInt _ | TSPtr _ | TSFloat _), (TSInt _ | TSPtr _ | TSFloat _) -> true
+diff --git a/plugins/eva/src/utils/red_statuses.ml b/plugins/eva/src/utils/red_statuses.ml
+index 431db0e9fb..11176aba1e 100644
+--- a/plugins/eva/src/utils/red_statuses.ml
++++ b/plugins/eva/src/utils/red_statuses.ml
+@@ -85,21 +85,42 @@ let add_red_property ki (ip: Property.identified_property) =
+ 
+ let is_red ip =
+   let kinstr = Property.get_kinstr ip in
+-  let ap =
++  let ap_candidates =
+     match ip with
+     | Property.IPCodeAnnot ica ->
+       begin
+         match Alarms.find ica.ica_ca with
+-        | Some a -> Alarm a
+-        | None -> Prop ip
++        | Some a -> [ Alarm a; Prop ip ]
++        | None -> [ Prop ip ]
+       end
+-    | _ -> Prop ip
++    | _ -> [ Prop ip ]
+   in
+-  try
+-    let map = RedStatusesTable.find kinstr in
+-    let callstacks = AlarmOrProp.Map.find ap map in
+-    not (Callstacks.is_empty callstacks)
+-  with Not_found -> false
++  let entry_sid =
++    try
++      let kf = fst (Globals.entry_point ()) in
++      (Kernel_function.find_first_stmt kf).sid
++    with Globals.No_such_entry_point _ | Kernel_function.No_Statement -> -1
++  in
++  let enc_ki = function
++    | Kglobal -> `KGlobal
++    | Kstmt s -> `KStmt s.sid
++  in
++  let has_in ki =
++    try
++      let map = RedStatusesTable.find ki in
++      List.exists
++        (fun ap ->
++           try not (Callstacks.is_empty (AlarmOrProp.Map.find ap map))
++           with Not_found -> false)
++        ap_candidates
++    with Not_found -> false
++  in
++  let entries =
++    (if has_in kinstr then [ (enc_ki kinstr, 1) ] else [])
++    @ (if kinstr <> Kglobal && has_in Kglobal then [ (`KGlobal, 1) ] else [])
++  in
++  Eva_v7_infra.red_is_red_query ~entry_sid ~query_ki:(enc_ki kinstr)
++    ~prop_id:1 ~entries
+ 
+ let get_all () =
+   let gather kinstr map acc =
+diff --git a/plugins/eva/src/utils/results.ml b/plugins/eva/src/utils/results.ml
+index 56af63322c..7069375ee0 100644
+--- a/plugins/eva/src/utils/results.ml
++++ b/plugins/eva/src/utils/results.ml
+@@ -121,7 +121,8 @@ struct
+   let consolidated ~top =
+     function
+     | `Bottom -> Bottom
+-    | `Top -> Consolidated top
++    | `Top ->
++      if Eva_v7_infra.consolidated_is_top `Top then Top else Consolidated top
+     | `Value state -> Consolidated state
+ 
+   let by_callstack : context ->
+@@ -258,7 +259,7 @@ struct
+     | Cvalue _ -> []
+ 
+   let by_callstack = function
+-    | Cvalue _ -> assert false
++    | Cvalue s -> Eva_v7_infra.results_by_callstack_on_cvalue (not (Cvalue.Model.is_reachable s))
+     | Point ctx as req ->
+       let f cs _res acc =
+         (cs, in_callstack cs req) :: acc
+@@ -491,10 +492,32 @@ struct
+       in
+       Alarmset.fold add [] alarmset
+ 
++  let eval_response_is_bottom
++      (type c) (is_bot : 'x -> bool) (r : ('x, c) Response.t) : bool =
++    let enc = match r with
++      | Response.Bottom -> `Bottom
++      | Response.Top -> `Top
++      | Response.Consolidated x -> `Consolidated (is_bot x)
++      | Response.ByCallstack l ->
++        `ByCallstack (List.map (fun (_, x) -> is_bot x) l)
++    in
++    Eva_v7_infra.results_eval_is_bottom enc
++
+   let is_bottom : type a c. (a,c) evaluation -> bool = function
+-    | LValue r -> Response.is_bottom r
+-    | Value r -> Response.is_bottom r
+-    | Address (r, _lval) -> Response.is_bottom r
++    | LValue r ->
++      Response.is_bottom r
++      || eval_response_is_bottom
++        (fun (x, _) ->
++           match x with
++           | `Bottom -> true
++           | `Value (_, fv) -> fv.Eval.v = `Bottom)
++        r
++    | Value r ->
++      Response.is_bottom r
++      || eval_response_is_bottom (fun (x, _) -> x = `Bottom) r
++    | Address (r, _lval) ->
++      Response.is_bottom r
++      || eval_response_is_bottom (fun (x, _) -> x = `Bottom) r
+ end
+ 
+ 
+@@ -589,16 +612,25 @@ let eval_callee f req =
+   M.eval_callee f req
+ 
+ let callee stmt =
+-  let callee_lv =
++  let callee_lv, call_args =
+     match stmt.Cil_types.skind with
+-    | Instr (Call (_lval, callee_lv, _args, _loc)) ->
+-      callee_lv
+-    | Instr (Local_init (_vi, ConsInit (f, _, _), _loc)) ->
+-      Var f
++    | Instr (Call (_lval, callee_lv, args, _loc)) ->
++      callee_lv, args
++    | Instr (Local_init (_vi, ConsInit (f, args, _), _loc)) ->
++      Var f, args
+     | _ ->
+       invalid_arg "Can only evaluate the callee on a statement which is a Call"
+   in
+-  before stmt |> eval_callee callee_lv |> Result.value ~default:[]
++  let cands =
++    before stmt |> eval_callee callee_lv |> Result.value ~default:[]
++  in
++  let arity_of_kf kf =
++    match Ast_types.C.unroll_node (Kernel_function.get_type kf) with
++    | Cil_types.TFun (_, Some params, false) -> Some (List.length params)
++    | _ -> None
++  in
++  Eva_v7_infra.results_filter_callees (List.length call_args)
++    (List.map (fun kf -> kf, arity_of_kf kf) cands)
+ 
+ (* Value conversion *)
+ 
+@@ -752,7 +784,18 @@ let taint_names_by_kind zone request =
+ 
+ let is_empty rq =
+   let module E = Make () in
+-  E.callstacks rq = []
++  match rq with
++  | Cvalue s ->
++    Eva_v7_infra.results_req_is_empty (`Cvalue (not (Cvalue.Model.is_reachable s)))
++  | Point _ ->
++    let arg =
++      match E.get rq with
++      | Response.Bottom -> `Point (`Bottom, 0)
++      | Response.Top -> `Point (`Top, -1)
++      | Response.Consolidated _ -> `Point (`Value, -1)
++      | Response.ByCallstack l -> `Point (`Value, List.length l)
++    in
++    Eva_v7_infra.results_req_is_empty arg
+ 
+ let is_bottom : type a. a evaluation -> bool =
+   function
+diff --git a/plugins/eva/src/utils/widen.ml b/plugins/eva/src/utils/widen.ml
+index 64a109f495..d115ef88f7 100644
+--- a/plugins/eva/src/utils/widen.ml
++++ b/plugins/eva/src/utils/widen.ml
+@@ -424,9 +424,14 @@ let dynamic_bases_of_lval states e offset =
+   let lv = Eva_ast.mk_lval (Mem e, offset) in
+   List.fold_left (fun acc' state ->
+       let location = Cvalue_queries.lval_to_loc state lv in
+-      Addresses.Bits.fold_bases
+-        (fun base acc'' -> Base.Hptset.add base acc'')
+-        location.Locations.addr acc'
++      try
++        Addresses.Bits.fold_bases
++          (fun base acc'' -> Base.Hptset.add base acc'')
++          location.Locations.addr acc'
++      with Abstract_interp.Error_Top ->
++        if Eva_v7_infra.dynamic_bases_is_empty_on_top true [] = []
++        then acc'
++        else raise Abstract_interp.Error_Top
+     ) Base.Hptset.empty states
+ 
+ (* Find syntactically the dynamic hints on [stmt]. *)
