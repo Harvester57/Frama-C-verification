@@ -569,7 +569,7 @@
     /* === BEGIN SYNCED DATA (keep aligned with README.md on every merge) === */
     const SUMMARY = {
       upstreamRef: "Frama-C 35.0~~dev (438c6df4c2 / e9c3c961da) · Track B Rocq 9.2 + CompCert 3.18 · 50 Stages Merged · Unified Drop-In v10b (15-Layer Stack)",
-      subtitle: "Measured against upstream Frama-C source LoC after merging all 50 verified stages and wiring Drop-In v9a/v9b + v10/v10b (48 active cores live across 15 layers, 433 live GitHub issues + bug_stale_status_after_tuning_revert + 2 Cvalue forward/backward defects fixed, 24/24 Section 3B + 13/13 non_eva structural glue fixes upgraded to live Rocq, 0 unexpected upstream ptests regressions) plus fc-certc v2 Multi-TU and ARM64/RISC-V certification. Click any module to inspect verified stages, defects, and remaining work.",
+      subtitle: "Measured against upstream Frama-C source LoC after merging all 50 verified stages and wiring Drop-In v9a/v9b + v10/v10b (48 active cores live across 15 layers, 433 live GitHub issues + bug_stale_status_after_tuning_revert + 2 Cvalue forward/backward defects fixed, 24/24 Section 3B + 13/13 non_eva structural glue fixes upgraded to live Rocq, 0 unexpected upstream ptests regressions) plus fc-certc v3 Multi-TU, flow-sensitive CertifiedEvaChecker (56/84), and ARM64/RISC-V certification. Click any module to inspect verified stages, defects, and remaining work.",
       stages: 50,
       stageSplit: "33 Eva · 5 WP · 2 E-ACSL · 2 CIL · 1 RTE · 5 Kernel · 2 Analysis/Slicing Plugins",
       statements: 15362,
@@ -778,7 +778,7 @@
         module: "Fork Synchronization & Upstream Defect Packaging",
         loc: 0,
         impact: "Production Impact (All 6 Soundness-Critical Pillars 100% Live + 0 Residual Structural Glue)",
-        files: "dropin-integration/ (48 of 50 cores live across 15 layers; 433 live GitHub issues + bug_stale_status_after_tuning_revert + 2 Cvalue fwd/bwd fixed, 24/24 Section 3B + 13/13 non_eva glue upgraded to live Rocq, 0 unexpected upstream ptests regressions; fc-certc v2 Multi-TU + ARM64/RISC-V)",
+        files: "dropin-integration/ (48 of 50 cores live across 15 layers; 433 live GitHub issues + bug_stale_status_after_tuning_revert + 2 Cvalue fwd/bwd fixed, 24/24 Section 3B + 13/13 non_eva glue upgraded to live Rocq, 0 unexpected upstream ptests regressions; fc-certc v3 Multi-TU + 56/84 CertifiedEvaChecker + ARM64/RISC-V)",
         why: "All 48 active verified cores (including Stage 49 WpGap_core, Stage 50 EvaGap_core + 24/24 Section 3B upgrades, Drop-In v10 native Eva tail wiring, and Drop-In v10b Glue Upgrade eliminating all 13/13 non_eva structural glue + fixing #180 and stale_status) are live with 0 crashes and 0 unexpected ptests regressions."
       },
       {
