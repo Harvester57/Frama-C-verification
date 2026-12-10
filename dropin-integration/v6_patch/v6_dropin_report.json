@@ -1,0 +1,1877 @@
+{
+  "frama_c": {
+    "native_version": "35.0~~dev (Bromine)",
+    "patched_version": "35.0~~dev (Bromine)",
+    "commit": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+    "unified_cores_total": 29,
+    "build_seconds": 61.202
+  },
+  "composition": {
+    "passed": true,
+    "v6_subpatch_file_counts": {
+      "lib_reexport": 1,
+      "variadic": 5,
+      "analysis": 6,
+      "printing": 1,
+      "libc": 35
+    },
+    "v6_total_patched_files": 48,
+    "allowed_sequential_files": [
+      "src/lib/dune"
+    ],
+    "v6_internal_overlaps": [],
+    "cross_layer_overlaps": [],
+    "forbidden_surface_hits": [],
+    "libraries_by_layer": {
+      "kernel_patch": [
+        "frama-c.verified_cores"
+      ],
+      "non_eva_patch": [
+        "frama-c.verified_non_eva_cores"
+      ],
+      "v4_patch": [
+        "frama-c.verified_v4_cores"
+      ],
+      "v5_patch": [
+        "frama-c.verified_v5_cores"
+      ],
+      "v6_patch": [
+        "frama-c.verified_v6_cores"
+      ]
+    },
+    "library_collisions": []
+  },
+  "v6_reproducers": {
+    "cases": [
+      {
+        "id": "KSA_VAR_01_bug",
+        "defect_id": "KSA_VAR_01",
+        "subsystem": "variadic",
+        "issue": 410,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_VAR_01_ctl",
+        "defect_id": "KSA_VAR_01",
+        "subsystem": "variadic",
+        "issue": 410,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_VAR_02_bug",
+        "defect_id": "KSA_VAR_02",
+        "subsystem": "variadic",
+        "issue": 411,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_VAR_02_ctl",
+        "defect_id": "KSA_VAR_02",
+        "subsystem": "variadic",
+        "issue": 411,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_VAR_03_bug",
+        "defect_id": "KSA_VAR_03",
+        "subsystem": "variadic",
+        "issue": 412,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_VAR_03_ctl",
+        "defect_id": "KSA_VAR_03",
+        "subsystem": "variadic",
+        "issue": 412,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_VAR_04_bug",
+        "defect_id": "KSA_VAR_04",
+        "subsystem": "variadic",
+        "issue": 413,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_VAR_04_ctl",
+        "defect_id": "KSA_VAR_04",
+        "subsystem": "variadic",
+        "issue": 413,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_VAR_05_bug",
+        "defect_id": "KSA_VAR_05",
+        "subsystem": "variadic",
+        "issue": 414,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_VAR_05_ctl",
+        "defect_id": "KSA_VAR_05",
+        "subsystem": "variadic",
+        "issue": 414,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_VAR_06_bug",
+        "defect_id": "KSA_VAR_06",
+        "subsystem": "variadic",
+        "issue": 415,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_VAR_06_ctl",
+        "defect_id": "KSA_VAR_06",
+        "subsystem": "variadic",
+        "issue": 415,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_ANA_01_bug",
+        "defect_id": "KSA_ANA_01",
+        "subsystem": "analysis",
+        "issue": 390,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_ANA_01_ctl",
+        "defect_id": "KSA_ANA_01",
+        "subsystem": "analysis",
+        "issue": 390,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_ANA_02_bug",
+        "defect_id": "KSA_ANA_02",
+        "subsystem": "analysis",
+        "issue": 391,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_ANA_02_ctl",
+        "defect_id": "KSA_ANA_02",
+        "subsystem": "analysis",
+        "issue": 391,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_ANA_03_bug",
+        "defect_id": "KSA_ANA_03",
+        "subsystem": "analysis",
+        "issue": 392,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_ANA_03_ctl",
+        "defect_id": "KSA_ANA_03",
+        "subsystem": "analysis",
+        "issue": 392,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_ANA_04_bug",
+        "defect_id": "KSA_ANA_04",
+        "subsystem": "analysis",
+        "issue": 393,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_ANA_04_ctl",
+        "defect_id": "KSA_ANA_04",
+        "subsystem": "analysis",
+        "issue": 393,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_ANA_05_bug",
+        "defect_id": "KSA_ANA_05",
+        "subsystem": "analysis",
+        "issue": 394,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_ANA_05_ctl",
+        "defect_id": "KSA_ANA_05",
+        "subsystem": "analysis",
+        "issue": 394,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_ANA_06_bug",
+        "defect_id": "KSA_ANA_06",
+        "subsystem": "analysis",
+        "issue": 395,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_ANA_06_ctl",
+        "defect_id": "KSA_ANA_06",
+        "subsystem": "analysis",
+        "issue": 395,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_PRINT_01_bug",
+        "defect_id": "KSA_PRINT_01",
+        "subsystem": "printing",
+        "issue": 400,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_PRINT_01_ctl",
+        "defect_id": "KSA_PRINT_01",
+        "subsystem": "printing",
+        "issue": 400,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_PRINT_02_bug",
+        "defect_id": "KSA_PRINT_02",
+        "subsystem": "printing",
+        "issue": 402,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_PRINT_02_ctl",
+        "defect_id": "KSA_PRINT_02",
+        "subsystem": "printing",
+        "issue": 402,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_PRINT_03_bug",
+        "defect_id": "KSA_PRINT_03",
+        "subsystem": "printing",
+        "issue": 404,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_PRINT_03_ctl",
+        "defect_id": "KSA_PRINT_03",
+        "subsystem": "printing",
+        "issue": 404,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_PRINT_04_bug",
+        "defect_id": "KSA_PRINT_04",
+        "subsystem": "printing",
+        "issue": 406,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_PRINT_04_ctl",
+        "defect_id": "KSA_PRINT_04",
+        "subsystem": "printing",
+        "issue": 406,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_PRINT_05_bug",
+        "defect_id": "KSA_PRINT_05",
+        "subsystem": "printing",
+        "issue": 408,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_PRINT_05_ctl",
+        "defect_id": "KSA_PRINT_05",
+        "subsystem": "printing",
+        "issue": 408,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_PRINT_06_bug",
+        "defect_id": "KSA_PRINT_06",
+        "subsystem": "printing",
+        "issue": 409,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_PRINT_06_ctl",
+        "defect_id": "KSA_PRINT_06",
+        "subsystem": "printing",
+        "issue": 409,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_LIBC_CORE_01_bug",
+        "defect_id": "KSA_LIBC_CORE_01",
+        "subsystem": "libc_core",
+        "issue": 396,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_LIBC_CORE_01_ctl",
+        "defect_id": "KSA_LIBC_CORE_01",
+        "subsystem": "libc_core",
+        "issue": 396,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_LIBC_CORE_02_bug",
+        "defect_id": "KSA_LIBC_CORE_02",
+        "subsystem": "libc_core",
+        "issue": 397,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_LIBC_CORE_02_ctl",
+        "defect_id": "KSA_LIBC_CORE_02",
+        "subsystem": "libc_core",
+        "issue": 397,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_LIBC_CORE_03_bug",
+        "defect_id": "KSA_LIBC_CORE_03",
+        "subsystem": "libc_core",
+        "issue": 398,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_LIBC_CORE_03_ctl",
+        "defect_id": "KSA_LIBC_CORE_03",
+        "subsystem": "libc_core",
+        "issue": 398,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_LIBC_CORE_04_bug",
+        "defect_id": "KSA_LIBC_CORE_04",
+        "subsystem": "libc_core",
+        "issue": 399,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_LIBC_CORE_04_ctl",
+        "defect_id": "KSA_LIBC_CORE_04",
+        "subsystem": "libc_core",
+        "issue": 399,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_LIBC_CORE_05_bug",
+        "defect_id": "KSA_LIBC_CORE_05",
+        "subsystem": "libc_core",
+        "issue": 401,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_LIBC_CORE_05_ctl",
+        "defect_id": "KSA_LIBC_CORE_05",
+        "subsystem": "libc_core",
+        "issue": 401,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_LIBC_CORE_06_bug",
+        "defect_id": "KSA_LIBC_CORE_06",
+        "subsystem": "libc_core",
+        "issue": 403,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_LIBC_CORE_06_ctl",
+        "defect_id": "KSA_LIBC_CORE_06",
+        "subsystem": "libc_core",
+        "issue": 403,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_LIBC_CORE_07_bug",
+        "defect_id": "KSA_LIBC_CORE_07",
+        "subsystem": "libc_core",
+        "issue": 405,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_LIBC_CORE_07_ctl",
+        "defect_id": "KSA_LIBC_CORE_07",
+        "subsystem": "libc_core",
+        "issue": 405,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_LIBC_CORE_08_bug",
+        "defect_id": "KSA_LIBC_CORE_08",
+        "subsystem": "libc_core",
+        "issue": 407,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_LIBC_CORE_08_ctl",
+        "defect_id": "KSA_LIBC_CORE_08",
+        "subsystem": "libc_core",
+        "issue": 407,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_MATH_01_bug",
+        "defect_id": "KSA_MATH_01",
+        "subsystem": "libc_math",
+        "issue": 378,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_MATH_01_ctl",
+        "defect_id": "KSA_MATH_01",
+        "subsystem": "libc_math",
+        "issue": 378,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_MATH_02_bug",
+        "defect_id": "KSA_MATH_02",
+        "subsystem": "libc_math",
+        "issue": 379,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_MATH_02_ctl",
+        "defect_id": "KSA_MATH_02",
+        "subsystem": "libc_math",
+        "issue": 379,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_MATH_03_bug",
+        "defect_id": "KSA_MATH_03",
+        "subsystem": "libc_math",
+        "issue": 380,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_MATH_03_ctl",
+        "defect_id": "KSA_MATH_03",
+        "subsystem": "libc_math",
+        "issue": 380,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_MATH_04_bug",
+        "defect_id": "KSA_MATH_04",
+        "subsystem": "libc_math",
+        "issue": 381,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_MATH_04_ctl",
+        "defect_id": "KSA_MATH_04",
+        "subsystem": "libc_math",
+        "issue": 381,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_MATH_05_bug",
+        "defect_id": "KSA_MATH_05",
+        "subsystem": "libc_math",
+        "issue": 382,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_MATH_05_ctl",
+        "defect_id": "KSA_MATH_05",
+        "subsystem": "libc_math",
+        "issue": 382,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_FENV_01_bug",
+        "defect_id": "KSA_FENV_01",
+        "subsystem": "libc_math",
+        "issue": 383,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_FENV_01_ctl",
+        "defect_id": "KSA_FENV_01",
+        "subsystem": "libc_math",
+        "issue": 383,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_ATOMIC_01_bug",
+        "defect_id": "KSA_ATOMIC_01",
+        "subsystem": "libc_math",
+        "issue": 384,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_ATOMIC_01_ctl",
+        "defect_id": "KSA_ATOMIC_01",
+        "subsystem": "libc_math",
+        "issue": 384,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_POSIX_01_bug",
+        "defect_id": "KSA_POSIX_01",
+        "subsystem": "libc_posix",
+        "issue": 385,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_POSIX_01_ctl",
+        "defect_id": "KSA_POSIX_01",
+        "subsystem": "libc_posix",
+        "issue": 385,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_POSIX_02_bug",
+        "defect_id": "KSA_POSIX_02",
+        "subsystem": "libc_posix",
+        "issue": 386,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_POSIX_02_ctl",
+        "defect_id": "KSA_POSIX_02",
+        "subsystem": "libc_posix",
+        "issue": 386,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_POSIX_03_bug",
+        "defect_id": "KSA_POSIX_03",
+        "subsystem": "libc_posix",
+        "issue": 387,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_POSIX_03_ctl",
+        "defect_id": "KSA_POSIX_03",
+        "subsystem": "libc_posix",
+        "issue": 387,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_POSIX_04_bug",
+        "defect_id": "KSA_POSIX_04",
+        "subsystem": "libc_posix",
+        "issue": 388,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_POSIX_04_ctl",
+        "defect_id": "KSA_POSIX_04",
+        "subsystem": "libc_posix",
+        "issue": 388,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      },
+      {
+        "id": "KSA_POSIX_05_bug",
+        "defect_id": "KSA_POSIX_05",
+        "subsystem": "libc_posix",
+        "issue": 389,
+        "role": "defect",
+        "native_sound": false,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": true
+      },
+      {
+        "id": "KSA_POSIX_05_ctl",
+        "defect_id": "KSA_POSIX_05",
+        "subsystem": "libc_posix",
+        "issue": 389,
+        "role": "control",
+        "native_sound": true,
+        "patched_sound": true,
+        "patched_crash": false,
+        "patched_timeout": false,
+        "fixed": false
+      }
+    ],
+    "by_subsystem": {
+      "variadic": {
+        "cases": 12,
+        "defects": 6,
+        "defects_native_unsound": 6,
+        "defects_patched_sound": 6,
+        "controls": 6,
+        "controls_native_sound": 6,
+        "controls_patched_sound": 6,
+        "crashes_patched": 0,
+        "timeouts_patched": 0
+      },
+      "analysis": {
+        "cases": 12,
+        "defects": 6,
+        "defects_native_unsound": 6,
+        "defects_patched_sound": 6,
+        "controls": 6,
+        "controls_native_sound": 6,
+        "controls_patched_sound": 6,
+        "crashes_patched": 0,
+        "timeouts_patched": 0
+      },
+      "printing": {
+        "cases": 12,
+        "defects": 6,
+        "defects_native_unsound": 6,
+        "defects_patched_sound": 6,
+        "controls": 6,
+        "controls_native_sound": 6,
+        "controls_patched_sound": 6,
+        "crashes_patched": 0,
+        "timeouts_patched": 0
+      },
+      "libc_core": {
+        "cases": 16,
+        "defects": 8,
+        "defects_native_unsound": 8,
+        "defects_patched_sound": 8,
+        "controls": 8,
+        "controls_native_sound": 8,
+        "controls_patched_sound": 8,
+        "crashes_patched": 0,
+        "timeouts_patched": 0
+      },
+      "libc_math": {
+        "cases": 14,
+        "defects": 7,
+        "defects_native_unsound": 7,
+        "defects_patched_sound": 7,
+        "controls": 7,
+        "controls_native_sound": 7,
+        "controls_patched_sound": 7,
+        "crashes_patched": 0,
+        "timeouts_patched": 0
+      },
+      "libc_posix": {
+        "cases": 10,
+        "defects": 5,
+        "defects_native_unsound": 5,
+        "defects_patched_sound": 5,
+        "controls": 5,
+        "controls_native_sound": 5,
+        "controls_patched_sound": 5,
+        "crashes_patched": 0,
+        "timeouts_patched": 0
+      }
+    },
+    "defect_unsound": [],
+    "defect_crashes": [],
+    "defect_timeouts": [],
+    "control_regressions": [],
+    "issues_total": [
+      378,
+      379,
+      380,
+      381,
+      382,
+      383,
+      384,
+      385,
+      386,
+      387,
+      388,
+      389,
+      390,
+      391,
+      392,
+      393,
+      394,
+      395,
+      396,
+      397,
+      398,
+      399,
+      400,
+      401,
+      402,
+      403,
+      404,
+      405,
+      406,
+      407,
+      408,
+      409,
+      410,
+      411,
+      412,
+      413,
+      414,
+      415
+    ],
+    "issues_fixed": [
+      378,
+      379,
+      380,
+      381,
+      382,
+      383,
+      384,
+      385,
+      386,
+      387,
+      388,
+      389,
+      390,
+      391,
+      392,
+      393,
+      394,
+      395,
+      396,
+      397,
+      398,
+      399,
+      400,
+      401,
+      402,
+      403,
+      404,
+      405,
+      406,
+      407,
+      408,
+      409,
+      410,
+      411,
+      412,
+      413,
+      414,
+      415
+    ],
+    "printer_roundtrips": [
+      {
+        "defect_id": "KSA_PRINT_01",
+        "file": "bug_print01_dangling_else.c",
+        "print_rc": 0,
+        "reparse_ok": true,
+        "gcc_ok": true,
+        "gcc_err": ""
+      },
+      {
+        "defect_id": "KSA_PRINT_02",
+        "file": "bug_print02_tcast_coerce.c",
+        "print_rc": 0,
+        "reparse_ok": true,
+        "gcc_ok": true,
+        "gcc_err": ""
+      },
+      {
+        "defect_id": "KSA_PRINT_03",
+        "file": "bug_print03_if_goto_annot.c",
+        "print_rc": 0,
+        "reparse_ok": true,
+        "gcc_ok": true,
+        "gcc_err": ""
+      },
+      {
+        "defect_id": "KSA_PRINT_04",
+        "file": "bug_print04_asm_escape.c",
+        "print_rc": 0,
+        "reparse_ok": true,
+        "gcc_ok": true,
+        "gcc_err": ""
+      },
+      {
+        "defect_id": "KSA_PRINT_05",
+        "file": "bug_print05_ghost_seq.c",
+        "print_rc": 0,
+        "reparse_ok": true,
+        "gcc_ok": true,
+        "gcc_err": ""
+      },
+      {
+        "defect_id": "KSA_PRINT_06",
+        "file": "bug_print06_acsl_roundtrip.c",
+        "print_rc": 0,
+        "reparse_ok": true,
+        "gcc_ok": true,
+        "gcc_err": ""
+      }
+    ],
+    "printer_roundtrips_total": 6,
+    "printer_roundtrips_passed": 6
+  },
+  "scanf_percent_n_regression": {
+    "passed": true,
+    "has_idx0_guard": true,
+    "has_idx1_guard": true,
+    "no_off_by_one": true,
+    "no_unsound_n_init": true,
+    "eva_sound_unchecked": true
+  },
+  "libc_sanity": {
+    "passed": true,
+    "eva": {
+      "passed": true,
+      "rc": 0,
+      "no_false_valid": true,
+      "excerpt": "            by Eva.\n[  Valid  ] Instance of 'Pre-condition 'separation'' at initialization of 'sm' (\"libc_sanity.c\", line 71)\n            by Eva.\n[  Valid  ] Instance of 'Pre-condition 'valid_rlp'' at initialization of 'sr' (\"libc_sanity.c\", line 74)\n            by Eva.\n[  Valid  ] Instance of 'Pre-condition for 'stat_loc_non_null' 'valid_stat_loc'' at initialization of 'wp' (\"libc_sanity.c\", line 77)\n            by Eva.\n--------------------------------------------------------------------------------\n--- Status Report Summary\n--------------------------------------------------------------------------------\n   123 Completely validated\n   197 Considered valid\n     2 Alarms emitted\n   322 Total\n--------------------------------------------------------------------------------"
+    },
+    "wp": {
+      "passed": true,
+      "rc": 0,
+      "no_false_valid": true,
+      "excerpt": "            by Wp.typed (v1).\n[  Valid  ] Instance of 'Pre-condition 'separation'' at initialization of 'sm' (\"libc_sanity.c\", line 71)\n            by Wp.typed (v1).\n[  Valid  ] Instance of 'Pre-condition 'valid_rlp'' at initialization of 'sr' (\"libc_sanity.c\", line 74)\n            by Wp.typed (v1).\n[  Valid  ] Instance of 'Pre-condition for 'stat_loc_non_null' 'valid_stat_loc'' at initialization of 'wp' (\"libc_sanity.c\", line 77)\n            by Wp.typed (v1).\n--------------------------------------------------------------------------------\n--- Status Report Summary\n--------------------------------------------------------------------------------\n   121 Completely validated\n   197 Considered valid\n    52 To be validated\n   370 Total\n--------------------------------------------------------------------------------"
+    },
+    "eacsl": {
+      "passed": true,
+      "rc": 0,
+      "excerpt": "  is not yet supported.\n  Ignoring annotation.\n[e-acsl] FRAMAC_SHARE/libc/math.h:902: Warning: \n  E-ACSL construct `reals: Neg | BNot' is not yet supported.\n  Ignoring annotation.\n[e-acsl] FRAMAC_SHARE/libc/math.h:893: Warning: \n  E-ACSL construct `assigns clause' is not yet supported. Ignoring annotation.\n[e-acsl] FRAMAC_SHARE/libc/math.h:910: Warning: \n  E-ACSL construct\n  `logic functions or predicates with no definition nor reads clause'\n  is not yet supported.\n  Ignoring annotation.\n[e-acsl] FRAMAC_SHARE/libc/inttypes.h:250: Warning: \n  E-ACSL construct `assigns clause' is not yet supported. Ignoring annotation.\n[e-acsl] translation done in project \"e-acsl\"."
+    }
+  },
+  "upstream_ptests": {
+    "suites": {
+      "plugins/e-acsl/tests/format": {
+        "test_cases": 3,
+        "identical_to_native": 1,
+        "differing": [
+          "fprintf.0",
+          "printf.0"
+        ]
+      },
+      "plugins/e-acsl/tests/libc": {
+        "test_cases": 5,
+        "identical_to_native": 3,
+        "differing": [
+          "file.0",
+          "str.0"
+        ]
+      },
+      "plugins/eva/tests/builtins": {
+        "test_cases": 62,
+        "identical_to_native": 52,
+        "differing": [
+          "linked_list.0",
+          "linked_list.1",
+          "linked_list.2",
+          "memchr.0",
+          "memcpy.0",
+          "memset.0",
+          "strchr.0",
+          "strlen.0",
+          "strnlen2.0",
+          "wcslen.0"
+        ]
+      },
+      "plugins/eva/tests/float": {
+        "test_cases": 55,
+        "identical_to_native": 45,
+        "differing": [
+          "alarms.0",
+          "alarms.1",
+          "alarms.2",
+          "const.0",
+          "conv.0",
+          "div.0",
+          "math_builtins.0",
+          "parse.0",
+          "sqrt.0",
+          "sqrt.1"
+        ]
+      },
+      "plugins/wp/tests/wp_acsl": {
+        "test_cases": 105,
+        "identical_to_native": 103,
+        "differing": [
+          "terminates_call_options.0",
+          "terminates_call_options.1"
+        ]
+      },
+      "tests/libc": {
+        "test_cases": 127,
+        "identical_to_native": 88,
+        "differing": [
+          "fc_libc.4",
+          "float_gcc_builtins.3",
+          "float_gcc_builtins.4",
+          "getopt_h.0",
+          "inttypes_h.0",
+          "inttypes_h.1",
+          "inttypes_h.2",
+          "inttypes_h.3",
+          "inttypes_h.4",
+          "inttypes_h.5",
+          "inttypes_h.6",
+          "inttypes_h.7",
+          "inttypes_h2.0",
+          "memchr_off.0",
+          "netdb_c.0",
+          "poll.0",
+          "pwd_c.0",
+          "search_h.0",
+          "socket.0",
+          "socket.1",
+          "socket_h.0",
+          "spawn_h.0",
+          "stdatomic_c.0",
+          "stdio_h.0",
+          "stdlib_c_env.0",
+          "stdlib_h.0",
+          "stdlib_h.1",
+          "string_c.0",
+          "string_c_generic.0",
+          "string_h.0",
+          "sys_sem_h.0",
+          "sys_sendfile_h.0",
+          "sys_wait_h.0",
+          "unistd_c.0",
+          "unistd_c.1",
+          "unistd_c.2",
+          "utmp_h.0",
+          "vscanf.0",
+          "vwscanf.0"
+        ]
+      },
+      "tests/pretty_printing": {
+        "test_cases": 8,
+        "identical_to_native": 6,
+        "differing": [
+          "annotations.0",
+          "binary_logic_op.0"
+        ]
+      },
+      "tests/spec": {
+        "test_cases": 230,
+        "identical_to_native": 221,
+        "differing": [
+          "abrupt.0",
+          "assigns_array.0",
+          "bts0283.0",
+          "conversion.0",
+          "float-acsl.0",
+          "precedence.0",
+          "statement_behavior.0",
+          "update_acsl.0",
+          "updater.0"
+        ]
+      },
+      "tests/syntax": {
+        "test_cases": 563,
+        "identical_to_native": 561,
+        "differing": [
+          "ghost_else_bad.2",
+          "line_number.0"
+        ]
+      },
+      "tests/variadic/declared": {
+        "test_cases": 16,
+        "identical_to_native": 16,
+        "differing": []
+      },
+      "tests/variadic/defined": {
+        "test_cases": 17,
+        "identical_to_native": 17,
+        "differing": []
+      },
+      "tests/variadic/erroneous": {
+        "test_cases": 12,
+        "identical_to_native": 11,
+        "differing": [
+          "printf.0"
+        ]
+      },
+      "tests/variadic/known": {
+        "test_cases": 24,
+        "identical_to_native": 9,
+        "differing": [
+          "printf.0",
+          "printf_garbled_mix.0",
+          "printf_redefined.0",
+          "printf_wrong_arity.0",
+          "printf_wrong_pointers.0",
+          "printf_wrong_types.0",
+          "scanf.0",
+          "scanf.1",
+          "scanf_loop.0",
+          "scanf_wrong.0",
+          "snprintf.0",
+          "stdio_print.0",
+          "stdio_scan.0",
+          "swprintf.0",
+          "wchar.0"
+        ]
+      }
+    },
+    "categories": {
+      "soundness_fix": [
+        {
+          "test": "plugins/eva/tests/builtins/memchr.0",
+          "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes C99 6.5.15p5 tresult temporary."
+        },
+        {
+          "test": "plugins/eva/tests/builtins/memcpy.0",
+          "reason": "FromPdgSlicing_core #315 fix (from/callwise.ml api_callwise_return): reports non-terminating main via per-callsite reachability."
+        },
+        {
+          "test": "plugins/eva/tests/builtins/memset.0",
+          "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes C99 6.5.15p5 tresult temporary."
+        },
+        {
+          "test": "plugins/eva/tests/builtins/strchr.0",
+          "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes C99 6.5.15p5 tresult temporary."
+        },
+        {
+          "test": "plugins/eva/tests/builtins/strlen.0",
+          "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes C99 6.5.15p5 tresult temporary."
+        },
+        {
+          "test": "plugins/eva/tests/builtins/strnlen2.0",
+          "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes C99 6.5.15p5 tresult temporary."
+        },
+        {
+          "test": "plugins/eva/tests/builtins/wcslen.0",
+          "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes C99 6.5.15p5 tresult temporary."
+        },
+        {
+          "test": "plugins/eva/tests/float/alarms.0",
+          "reason": "KernelStdlibAux_core #402 fix (cil_printer.ml api_print_lterm): emits explicit (real) coercion cast on integer-to-real TCast in ACSL alarms."
+        },
+        {
+          "test": "plugins/eva/tests/float/alarms.1",
+          "reason": "KernelStdlibAux_core #402 fix (cil_printer.ml api_print_lterm): emits explicit (real) coercion cast on integer-to-real TCast in ACSL alarms."
+        },
+        {
+          "test": "plugins/eva/tests/float/alarms.2",
+          "reason": "KernelStdlibAux_core #402 fix (cil_printer.ml api_print_lterm): emits explicit (real) coercion cast on integer-to-real TCast in ACSL alarms."
+        },
+        {
+          "test": "plugins/eva/tests/float/const.0",
+          "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes C99 6.5.15p5 tresult temporary."
+        },
+        {
+          "test": "plugins/eva/tests/float/conv.0",
+          "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes C99 6.5.15p5 tresult temporary."
+        },
+        {
+          "test": "plugins/eva/tests/float/div.0",
+          "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes C99 6.5.15p5 tresult temporary."
+        },
+        {
+          "test": "plugins/eva/tests/float/math_builtins.0",
+          "reason": "KernelStdlibAux_core #380/#381 fixes (math.h): sqrt/sqrtf use \\round_double/\\round_float instead of exact real equality, and atan2/expf assign errno."
+        },
+        {
+          "test": "plugins/eva/tests/float/parse.0",
+          "reason": "KernelStdlibAux_core #402 fix (cil_printer.ml api_print_lterm): emits explicit (real) coercion cast on integer-to-real TCast in ACSL alarms."
+        },
+        {
+          "test": "plugins/eva/tests/float/sqrt.0",
+          "reason": "KernelStdlibAux_core #380 fix (math.h): sqrt postcondition uses \\round_double(\\NearestEven, \\sqrt(x)) instead of exact real equality."
+        },
+        {
+          "test": "plugins/eva/tests/float/sqrt.1",
+          "reason": "KernelStdlibAux_core #380 fix (math.h): sqrt postcondition uses \\round_double(\\NearestEven, \\sqrt(x)) instead of exact real equality."
+        },
+        {
+          "test": "tests/libc/fc_libc.4",
+          "reason": "KernelStdlibAux_core #388 fix (pthread.h): pthread_once no longer fabricates an unsound assigns clause hiding arbitrary init_routine callback side effects."
+        },
+        {
+          "test": "tests/libc/float_gcc_builtins.3",
+          "reason": "KernelStdlibAux_core #402 fix (cil_printer.ml api_print_lterm): emits explicit (real) coercion cast in float-to-integer conversion alarms."
+        },
+        {
+          "test": "tests/libc/float_gcc_builtins.4",
+          "reason": "KernelStdlibAux_core #402 fix (cil_printer.ml api_print_lterm): emits explicit (real) coercion cast in float-to-integer conversion alarms."
+        },
+        {
+          "test": "tests/libc/getopt_h.0",
+          "reason": "KernelStdlibAux_core #387 fix (getopt.h): replaces contradictory \\valid(longopts + *longind) on const struct option* with \\valid_read and assigns *longind, making case 0 reachable."
+        },
+        {
+          "test": "tests/libc/inttypes_h.0",
+          "reason": "KernelStdlibAux_core #412 fix (variadic/standard.ml api_var_scanf_ensures_init): scanf postcondition guards \\initialized(param0) with \\result <= 0 ||."
+        },
+        {
+          "test": "tests/libc/inttypes_h.1",
+          "reason": "KernelStdlibAux_core #412 fix (variadic/standard.ml api_var_scanf_ensures_init): scanf postcondition guards \\initialized(param0) with \\result <= 0 ||."
+        },
+        {
+          "test": "tests/libc/inttypes_h.2",
+          "reason": "KernelStdlibAux_core #412 fix (variadic/standard.ml api_var_scanf_ensures_init): scanf postcondition guards \\initialized(param0) with \\result <= 0 ||."
+        },
+        {
+          "test": "tests/libc/inttypes_h.3",
+          "reason": "KernelStdlibAux_core #412 fix (variadic/standard.ml api_var_scanf_ensures_init): scanf postcondition guards \\initialized(param0) with \\result <= 0 ||."
+        },
+        {
+          "test": "tests/libc/inttypes_h.4",
+          "reason": "KernelStdlibAux_core #412 fix (variadic/standard.ml api_var_scanf_ensures_init): scanf postcondition guards \\initialized(param0) with \\result <= 0 ||."
+        },
+        {
+          "test": "tests/libc/inttypes_h.5",
+          "reason": "KernelStdlibAux_core #412 fix (variadic/standard.ml api_var_scanf_ensures_init): scanf postcondition guards \\initialized(param0) with \\result <= 0 ||."
+        },
+        {
+          "test": "tests/libc/inttypes_h.6",
+          "reason": "KernelStdlibAux_core #412 fix (variadic/standard.ml api_var_scanf_ensures_init): scanf postcondition guards \\initialized(param0) with \\result <= 0 ||."
+        },
+        {
+          "test": "tests/libc/inttypes_h.7",
+          "reason": "KernelStdlibAux_core #412 fix (variadic/standard.ml api_var_scanf_ensures_init): scanf postcondition guards \\initialized(param0) with \\result <= 0 ||."
+        },
+        {
+          "test": "tests/libc/inttypes_h2.0",
+          "reason": "KernelStdlibAux_core #399 fix (inttypes.h): strtoimax/strtoumax/wcstoimax/wcstoumax add cannot_convert_nonnull_endptr behavior and errno handling."
+        },
+        {
+          "test": "tests/libc/memchr_off.0",
+          "reason": "KernelStdlibAux_core #396 fix (__fc_string_axiomatic.h): memchr/memset axioms cast byte values through (unsigned char)."
+        },
+        {
+          "test": "tests/libc/netdb_c.0",
+          "reason": "KernelStdlibAux_core #386 fix (netdb.c): fixes getaddrinfo C stub address initialization and length bounds."
+        },
+        {
+          "test": "tests/libc/poll.0",
+          "reason": "KernelStdlibAux_core #407 fix (stdio.h): perror assigns *__fc_stderr instead of *__fc_stdout."
+        },
+        {
+          "test": "tests/libc/socket.0",
+          "reason": "KernelStdlibAux_core #386 fix (sys/socket.h): accept/recvfrom no longer over-constrain *addrlen <= \\old(*addrlen) when truncated."
+        },
+        {
+          "test": "tests/libc/socket.1",
+          "reason": "KernelStdlibAux_core #386 fix (sys/socket.h): accept/recvfrom no longer over-constrain *addrlen <= \\old(*addrlen) when truncated."
+        },
+        {
+          "test": "tests/libc/socket_h.0",
+          "reason": "KernelStdlibAux_core #386 fix (sys/socket.h): recvfrom no longer unconditionally guarantees full addr initialization or *addrlen <= \\old(*addrlen)."
+        },
+        {
+          "test": "tests/libc/spawn_h.0",
+          "reason": "KernelStdlibAux_core #407/#387 fixes (stdio.h/getopt.h): perror assigns *__fc_stderr and getopt_long tracks optarg/longind soundly."
+        },
+        {
+          "test": "tests/libc/stdatomic_c.0",
+          "reason": "KernelStdlibAux_core #384 fix (stdatomic.c): fixes __fc_atomic_compare_exchange_strong double-memcpy defect."
+        },
+        {
+          "test": "tests/libc/stdio_h.0",
+          "reason": "KernelStdlibAux_core #397 fix (stdio.h): fgetpos guards \\initialized(pos) with \\result == 0, exposing unchecked fsetpos initialization alarm."
+        },
+        {
+          "test": "tests/libc/stdlib_c_env.0",
+          "reason": "KernelStdlibAux_core #398/#401 fixes (__fc_string_axiomatic.h/string.h): strnlen/valid_read_nstring axiom updates and line-number shift."
+        },
+        {
+          "test": "tests/libc/stdlib_h.0",
+          "reason": "KernelStdlibAux_core #399 fix (stdlib.h): strtol/strtoll/strtoul/strtoull add cannot_convert_nonnull_endptr behavior and errno handling."
+        },
+        {
+          "test": "tests/libc/stdlib_h.1",
+          "reason": "KernelStdlibAux_core #399 fix (stdlib.h): strtol/strtoll/strtoul/strtoull add cannot_convert_nonnull_endptr behavior and errno handling."
+        },
+        {
+          "test": "tests/libc/string_h.0",
+          "reason": "KernelStdlibAux_core #401 fix (string.h): strsep now soundly assigns *stringp (which may become NULL on final token) and drops spurious NULL assigns warning."
+        },
+        {
+          "test": "tests/libc/sys_sem_h.0",
+          "reason": "KernelStdlibAux_core #407 fix (stdio.h): perror assigns *__fc_stderr instead of *__fc_stdout."
+        },
+        {
+          "test": "tests/libc/sys_sendfile_h.0",
+          "reason": "KernelStdlibAux_core #389 fix (sys/sendfile.h): separates offset_null and offset_non_null behaviors, eliminating spurious invalid-location assigns warning."
+        },
+        {
+          "test": "tests/libc/sys_wait_h.0",
+          "reason": "KernelStdlibAux_core #389 fix (sys/wait.h): wait guards *stat_loc initialization on success rather than unconditionally."
+        },
+        {
+          "test": "tests/libc/unistd_c.0",
+          "reason": "KernelStdlibAux_core #387 fix (unistd.c): replaces contradictory \\valid(&longopts[ind]) on const struct option* with \\valid_read, un-deadening getopt_long long-option branch."
+        },
+        {
+          "test": "tests/libc/unistd_c.1",
+          "reason": "KernelStdlibAux_core #387 fix (unistd.c): replaces contradictory \\valid(&longopts[ind]) on const struct option* with \\valid_read, un-deadening getopt_long long-option branch."
+        },
+        {
+          "test": "tests/libc/unistd_c.2",
+          "reason": "KernelStdlibAux_core #387 fix (unistd.c): replaces contradictory \\valid(&longopts[ind]) on const struct option* with \\valid_read, un-deadening getopt_long long-option branch."
+        },
+        {
+          "test": "tests/libc/vscanf.0",
+          "reason": "KernelStdlibAux_core #405 fix (stdio.c): fixes __fc_v_scanf C stub return-count and conversion-specifier handling."
+        },
+        {
+          "test": "tests/libc/vwscanf.0",
+          "reason": "KernelStdlibAux_core #405 fix (wchar.c): fixes __fc_v_wscanf C stub return-count and conversion-specifier handling."
+        },
+        {
+          "test": "tests/pretty_printing/annotations.0",
+          "reason": "KernelSpec_core #222 fix (v4_patch ghost_cfg.ml): checks ghost function termination on ghost_function containing a while loop."
+        },
+        {
+          "test": "tests/pretty_printing/binary_logic_op.0",
+          "reason": "KernelStdlibAux_core #402 fix (cil_printer.ml api_print_lterm): emits explicit (real) coercion cast in pi / (real)2."
+        },
+        {
+          "test": "tests/spec/abrupt.0",
+          "reason": "CilTransform_core #245 fix (cfg.ml simplify_cfg switch default): preserves switch/default semantics on abrupt control flow."
+        },
+        {
+          "test": "tests/spec/bts0283.0",
+          "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes C99 6.5.15p5 tresult temporary."
+        },
+        {
+          "test": "tests/spec/conversion.0",
+          "reason": "KernelStdlibAux_core #402 fix (cil_printer.ml api_print_lterm): emits explicit (real) coercion casts on implicit integer-to-real conversions."
+        },
+        {
+          "test": "tests/spec/float-acsl.0",
+          "reason": "KernelStdlibAux_core #402 fix (cil_printer.ml api_print_lterm): parenthesizes unary negation of real coercion cast -((real)f)."
+        },
+        {
+          "test": "tests/spec/precedence.0",
+          "reason": "Parser_core #341 fix (logic_parser.mly mk_unary_plus): preserves unary plus as (0 + x) instead of erasing it (fixing sizeof(+c))."
+        },
+        {
+          "test": "tests/spec/statement_behavior.0",
+          "reason": "SpecializedPlugins_core #361 fix (v5_patch inout): accurately computes statement-contract operational inputs (x) and sure outputs (five_times)."
+        },
+        {
+          "test": "tests/spec/update_acsl.0",
+          "reason": "KernelStdlibAux_core #409 fix (cil_printer.ml api_needs_lexpr_inner_parens): parenthesizes \\let expressions inside functional updates for clean reparse."
+        },
+        {
+          "test": "tests/spec/updater.0",
+          "reason": "KernelStdlibAux_core #409 fix (cil_printer.ml api_needs_lexpr_inner_parens): parenthesizes \\let expressions inside functional updates for clean reparse."
+        },
+        {
+          "test": "tests/syntax/line_number.0",
+          "reason": "Parser_core #336 fix (logic_preprocess.mll api_pp_emit_oneline): preserves single-line //@ annotations verbatim."
+        },
+        {
+          "test": "tests/variadic/known/printf.0",
+          "reason": "KernelStdlibAux_core #415 fix (variadic/format_typer.ml api_var_type_int_lm): %zd/%zn expect signed ssize_t and %tu expects unsigned ptrdiff_t."
+        },
+        {
+          "test": "tests/variadic/known/printf_redefined.0",
+          "reason": "KernelStdlibAux_core #415 fix (variadic/format_typer.ml api_var_type_int_lm): %zd now expects signed ssize_t (long), eliminating spurious size_t cast warning."
+        },
+        {
+          "test": "tests/variadic/known/scanf.0",
+          "reason": "KernelStdlibAux_core #410/#412 fixes (variadic): scanf uses full buffer assigns *(param + (0 ..)) and return-guarded \\initialized postconditions."
+        },
+        {
+          "test": "tests/variadic/known/scanf.1",
+          "reason": "KernelStdlibAux_core #410/#412 fixes (variadic): scanf uses full buffer assigns *(param + (0 ..)) and return-guarded \\initialized postconditions."
+        },
+        {
+          "test": "tests/variadic/known/scanf_loop.0",
+          "reason": "KernelStdlibAux_core #412 fix (variadic/standard.ml api_var_scanf_ensures_init): exposes missing initialization alarm on unchecked scanf return value."
+        },
+        {
+          "test": "tests/variadic/known/scanf_wrong.0",
+          "reason": "KernelStdlibAux_core #410/#412 fixes (variadic): scanf uses full buffer assigns *(param + (0 ..)) and return-guarded \\initialized postconditions."
+        },
+        {
+          "test": "tests/variadic/known/stdio_scan.0",
+          "reason": "KernelStdlibAux_core #410/#412 fixes (variadic): scanf/fscanf/sscanf use full buffer assigns *(param + (0 ..)) and return-guarded \\initialized postconditions."
+        },
+        {
+          "test": "tests/variadic/known/wchar.0",
+          "reason": "KernelStdlibAux_core #410/#412 fixes (variadic): wscanf/swscanf use full buffer assigns and return-guarded \\initialized postconditions."
+        }
+      ],
+      "precision": [
+        {
+          "test": "plugins/e-acsl/tests/format/fprintf.0",
+          "reason": "Line-number shift in FRAMAC_SHARE/libc/stdlib.h warnings from strto* behavior fixes (KernelStdlibAux_core #399)."
+        },
+        {
+          "test": "plugins/e-acsl/tests/format/printf.0",
+          "reason": "Line-number shift in FRAMAC_SHARE/libc/string.h and __fc_string_axiomatic.h warnings from libc contract fixes (KernelStdlibAux_core #398, #401)."
+        },
+        {
+          "test": "plugins/e-acsl/tests/libc/file.0",
+          "reason": "Line-number shift in FRAMAC_SHARE/libc/__fc_string_axiomatic.h warnings (KernelStdlibAux_core #398)."
+        },
+        {
+          "test": "plugins/e-acsl/tests/libc/str.0",
+          "reason": "Line-number shift in FRAMAC_SHARE/libc/string.h and __fc_string_axiomatic.h warnings (KernelStdlibAux_core #398, #401)."
+        },
+        {
+          "test": "plugins/eva/tests/builtins/linked_list.0",
+          "reason": "Line-number shift in FRAMAC_SHARE/libc/stdlib.h malloc postcondition diagnostics (KernelStdlibAux_core #399)."
+        },
+        {
+          "test": "plugins/eva/tests/builtins/linked_list.1",
+          "reason": "Line-number shift in FRAMAC_SHARE/libc/stdlib.h malloc postcondition diagnostics (KernelStdlibAux_core #399)."
+        },
+        {
+          "test": "plugins/eva/tests/builtins/linked_list.2",
+          "reason": "Line-number shift in FRAMAC_SHARE/libc/stdlib.h malloc postcondition diagnostics (KernelStdlibAux_core #399)."
+        },
+        {
+          "test": "plugins/wp/tests/wp_acsl/terminates_call_options.0",
+          "reason": "Line-number shift in FRAMAC_SHARE/libc/stdlib.h warning for div (KernelStdlibAux_core #399)."
+        },
+        {
+          "test": "plugins/wp/tests/wp_acsl/terminates_call_options.1",
+          "reason": "Line-number shift in FRAMAC_SHARE/libc/stdlib.h warning for div (KernelStdlibAux_core #399)."
+        },
+        {
+          "test": "tests/libc/pwd_c.0",
+          "reason": "Line-number shift in FRAMAC_SHARE/libc/string.h diagnostics after strsep contract update (KernelStdlibAux_core #401)."
+        },
+        {
+          "test": "tests/libc/search_h.0",
+          "reason": "Line-number shift in FRAMAC_SHARE/libc/string.h diagnostics after strsep contract update (KernelStdlibAux_core #401)."
+        },
+        {
+          "test": "tests/libc/string_c.0",
+          "reason": "Line-number shift in FRAMAC_SHARE/libc/string.h postcondition diagnostics after strsep contract update (KernelStdlibAux_core #401)."
+        },
+        {
+          "test": "tests/libc/string_c_generic.0",
+          "reason": "Line-number shift in FRAMAC_SHARE/libc/string.h postcondition diagnostics after strsep contract update (KernelStdlibAux_core #401)."
+        },
+        {
+          "test": "tests/libc/utmp_h.0",
+          "reason": "Line-number shift in FRAMAC_SHARE/libc/string.h diagnostics after strsep contract update (KernelStdlibAux_core #401)."
+        },
+        {
+          "test": "tests/spec/assigns_array.0",
+          "reason": "Parser_core #340 fix (logic_parser.mly api_concat_loop_assigns_alloc): benign behavior-clause print order with identical semantics."
+        },
+        {
+          "test": "tests/syntax/ghost_else_bad.2",
+          "reason": "Parser_core #336 fix (clexer.mll deferred one-line newline): same syntax error before or at token else with diagnostic span covering lines 48-49."
+        },
+        {
+          "test": "tests/variadic/erroneous/printf.0",
+          "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+        },
+        {
+          "test": "tests/variadic/known/printf_garbled_mix.0",
+          "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+        },
+        {
+          "test": "tests/variadic/known/printf_wrong_arity.0",
+          "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+        },
+        {
+          "test": "tests/variadic/known/printf_wrong_pointers.0",
+          "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+        },
+        {
+          "test": "tests/variadic/known/printf_wrong_types.0",
+          "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+        },
+        {
+          "test": "tests/variadic/known/snprintf.0",
+          "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+        },
+        {
+          "test": "tests/variadic/known/stdio_print.0",
+          "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+        },
+        {
+          "test": "tests/variadic/known/swprintf.0",
+          "reason": "Line-number shift in FRAMAC_SHARE/libc/wchar.h and stdio.h variadic declaration logs (KernelStdlibAux_core #397, #403)."
+        }
+      ]
+    },
+    "unexpected_regressions": []
+  },
+  "summary": {
+    "unified_cores_total": 29,
+    "v6_cases": 76,
+    "v6_issues_total": 38,
+    "v6_issues_fixed_count": 38,
+    "v6_issues_fixed": [
+      378,
+      379,
+      380,
+      381,
+      382,
+      383,
+      384,
+      385,
+      386,
+      387,
+      388,
+      389,
+      390,
+      391,
+      392,
+      393,
+      394,
+      395,
+      396,
+      397,
+      398,
+      399,
+      400,
+      401,
+      402,
+      403,
+      404,
+      405,
+      406,
+      407,
+      408,
+      409,
+      410,
+      411,
+      412,
+      413,
+      414,
+      415
+    ],
+    "v6_defect_unsound_patched": 0,
+    "v6_defect_crashes_patched": 0,
+    "v6_defect_timeouts_patched": 0,
+    "v6_control_regressions": 0,
+    "v6_by_subsystem": {
+      "variadic": {
+        "cases": 12,
+        "defects": 6,
+        "defects_native_unsound": 6,
+        "defects_patched_sound": 6,
+        "controls": 6,
+        "controls_native_sound": 6,
+        "controls_patched_sound": 6,
+        "crashes_patched": 0,
+        "timeouts_patched": 0
+      },
+      "analysis": {
+        "cases": 12,
+        "defects": 6,
+        "defects_native_unsound": 6,
+        "defects_patched_sound": 6,
+        "controls": 6,
+        "controls_native_sound": 6,
+        "controls_patched_sound": 6,
+        "crashes_patched": 0,
+        "timeouts_patched": 0
+      },
+      "printing": {
+        "cases": 12,
+        "defects": 6,
+        "defects_native_unsound": 6,
+        "defects_patched_sound": 6,
+        "controls": 6,
+        "controls_native_sound": 6,
+        "controls_patched_sound": 6,
+        "crashes_patched": 0,
+        "timeouts_patched": 0
+      },
+      "libc_core": {
+        "cases": 16,
+        "defects": 8,
+        "defects_native_unsound": 8,
+        "defects_patched_sound": 8,
+        "controls": 8,
+        "controls_native_sound": 8,
+        "controls_patched_sound": 8,
+        "crashes_patched": 0,
+        "timeouts_patched": 0
+      },
+      "libc_math": {
+        "cases": 14,
+        "defects": 7,
+        "defects_native_unsound": 7,
+        "defects_patched_sound": 7,
+        "controls": 7,
+        "controls_native_sound": 7,
+        "controls_patched_sound": 7,
+        "crashes_patched": 0,
+        "timeouts_patched": 0
+      },
+      "libc_posix": {
+        "cases": 10,
+        "defects": 5,
+        "defects_native_unsound": 5,
+        "defects_patched_sound": 5,
+        "controls": 5,
+        "controls_native_sound": 5,
+        "controls_patched_sound": 5,
+        "crashes_patched": 0,
+        "timeouts_patched": 0
+      }
+    },
+    "printer_roundtrips_total": 6,
+    "printer_roundtrips_passed": 6,
+    "scanf_percent_n_regression_passed": true,
+    "libc_sanity_passed": true,
+    "upstream_suites": 13,
+    "upstream_tests": 1227,
+    "upstream_tests_identical": 1133,
+    "upstream_tests_soundness_fix": 70,
+    "upstream_tests_precision": 24,
+    "unexpected_regressions": 0
+  }
+}
