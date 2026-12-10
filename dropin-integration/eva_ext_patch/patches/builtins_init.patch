@@ -1,5 +1,5 @@
 diff --git a/plugins/eva/src/domains/cvalue/builtins_malloc.ml b/plugins/eva/src/domains/cvalue/builtins_malloc.ml
-index f93c051..f7ee9a8 100644
+index f93c051..e3225c9 100644
 --- a/plugins/eva/src/domains/cvalue/builtins_malloc.ml
 +++ b/plugins/eva/src/domains/cvalue/builtins_malloc.ml
 @@ -499,17 +499,13 @@ let () =
@@ -63,7 +63,7 @@ index f93c051..f7ee9a8 100644
 -  ret, state, cacheable
 +  (* BuiltinsMem_core (#55): preserve prior bytes from reallocated bases. *)
 +  let dst_state =
-+    if Eva_ext_builtins_init.realloc_imprecise_should_copy bases then
++    if not (Base.Hptset.is_empty bases) then
 +      let _size_valid, size_max = extract_size sizev in
 +      let addr_bits = Addresses.Bits.of_bytes ret in
 +      Base.Hptset.fold
@@ -77,10 +77,10 @@ index f93c051..f7ee9a8 100644
  let choose_bases_reallocation () =
    match Eva_annotations.get_allocation (current_call_site ()) with
 diff --git a/plugins/eva/src/domains/cvalue/builtins_memory.ml b/plugins/eva/src/domains/cvalue/builtins_memory.ml
-index 235e7ac..b8fa2e1 100644
+index 235e7ac..92f9bd5 100644
 --- a/plugins/eva/src/domains/cvalue/builtins_memory.ml
 +++ b/plugins/eva/src/domains/cvalue/builtins_memory.ml
-@@ -291,9 +291,14 @@ let frama_c_memset_imprecise state dst_expr dst v size =
+@@ -291,9 +291,13 @@ let frama_c_memset_imprecise state dst_expr dst v size =
      if Z.gt size_max size_min then
        let loc = char_location dst ~min_size:size_min size_max in
        warn_imprecise_write ~name:"memset" dst_expr loc v;
@@ -88,17 +88,16 @@ index 235e7ac..b8fa2e1 100644
 -      let written_zone = Locations.enumerate_valid_bits Write loc in
 -      state, written_zone
 +      let state' = Cvalue.Model.add_binding ~exact:false state loc v in
-+      (* BuiltinsMem_core (#49): guard optional tail against Bottom collapse. *)
-+      if Eva_ext_builtins_init.memset_imprecise_keep_tail
-+           ~tail_reachable:(Cvalue.Model.is_reachable state')
-+      then
++      (* BuiltinsMem_core (#49): optional tail write beyond size_min must not
++         collapse the reachable base state to Bottom. *)
++      if Cvalue.Model.is_reachable state' then
 +        let written_zone = Locations.enumerate_valid_bits Write loc in
 +        state', written_zone
 +      else state, Memory_zone.bottom
      else state, Memory_zone.bottom
    in
    let over_zone = Memory_zone.join min_zone extra_zone in
-@@ -567,9 +572,11 @@ let frama_c_memset state actuals =
+@@ -567,9 +571,11 @@ let frama_c_memset state actuals =
          let return = deps_nth_arg 0 in
          Assigns.{ memory; return }
        in
@@ -111,7 +110,7 @@ index 235e7ac..b8fa2e1 100644
            c_assigns = Some (assigns, sure_output);
            cacheable = Cacheable; }
      end
-@@ -581,23 +588,10 @@ let () = register_builtin ~replace:"memset" "Frama_C_memset" frama_c_memset
+@@ -581,23 +587,10 @@ let () = register_builtin ~replace:"memset" "Frama_C_memset" frama_c_memset
  (*                  is_base_aligned, offset, split, ungarbled                 *)
  (* -------------------------------------------------------------------------- *)
  
@@ -232,7 +231,7 @@ index 1bb3b87..ddab1dc 100644
  
      | TFun _ -> state
 diff --git a/plugins/eva/src/engine/initialization.ml b/plugins/eva/src/engine/initialization.ml
-index 2e6a870..0e7bf59 100644
+index 2e6a870..6fde7f3 100644
 --- a/plugins/eva/src/engine/initialization.ml
 +++ b/plugins/eva/src/engine/initialization.ml
 @@ -204,10 +204,15 @@ module Make (Engine: Engine_Subset) = struct
@@ -277,7 +276,7 @@ index 2e6a870..0e7bf59 100644
        then state (* initializer is not useful *)
        else
          let doinit offset init _typ state =
-@@ -295,16 +307,28 @@ module Make (Engine: Engine_Subset) = struct
+@@ -295,16 +307,30 @@ module Make (Engine: Engine_Subset) = struct
         not fully const, as const variables are initialized differently. *)
      if Ast_types.C.is_const vi.vtype && not (vi.vstorage = Extern)
      then
@@ -299,7 +298,9 @@ index 2e6a870..0e7bf59 100644
 +          Ast_types.C.has_attribute_memory_block
 +            Ast_attributes.frama_c_mutable vi.vtype
 +        in
-+        if Eva_ext_builtins_init.lib_entry_strinit_is_mutable ~fc_mutable then
++        if Eva_ext_builtins_init.lib_entry_strinit_is_mutable
++             ~typ:vi.vtype ~fc_mutable
++        then
 +          state
 +        else
 +          let loc = vi.vdecl in
@@ -318,10 +319,10 @@ index 2e6a870..0e7bf59 100644
  
 diff --git a/plugins/eva/src/utils/eva_ext_builtins_init.ml b/plugins/eva/src/utils/eva_ext_builtins_init.ml
 new file mode 100644
-index 0000000..b278b17
+index 0000000..45c1ad5
 --- /dev/null
 +++ b/plugins/eva/src/utils/eva_ext_builtins_init.ml
-@@ -0,0 +1,424 @@
+@@ -0,0 +1,395 @@
 +(**************************************************************************)
 +(*                                                                        *)
 +(*  SPDX-License-Identifier LGPL-2.1                                      *)
@@ -407,12 +408,8 @@ index 0000000..b278b17
 +      Cvalue.V.bottom pairs
 +
 +(* -------------------------------------------------------------------------- *)
-+(* BuiltinsMem_core hooks (#49 - #56)                                         *)
++(* BuiltinsMem_core hooks (#50 - #54, #56)                                    *)
 +(* -------------------------------------------------------------------------- *)
-+
-+let memset_imprecise_keep_tail ~tail_reachable =
-+  let tail_model = if tail_reachable then BM.MMap [] else BM.MBottom in
-+  BM.m_is_reachable tail_model
 +
 +let is_base_aligned ptr align_val =
 +  let ab_ptr, tbl = addr_bytes_of_v ptr in
@@ -494,41 +491,6 @@ index 0000000..b278b17
 +  let rf = BM.api_resolve_bases_to_free he ab in
 +  let card = try Z.to_int rf.BM.rf_card with Z.Overflow -> 2 in
 +  card, Z.leq rf.BM.rf_card Z.one
-+
-+let realloc_imprecise_should_copy bases =
-+  if Base.Hptset.is_empty bases then false
-+  else
-+    let b0 = Base.Hptset.choose bases in
-+    let bid = id_of_base b0 in
-+    let meta =
-+      { BM.am_region = BM.AR_Malloc;
-+        am_weak = Base.is_weak b0;
-+        am_min_alloc = Z.zero;
-+        am_max_alloc = Z.of_int 7;
-+        am_stack_id = Z.zero }
-+    in
-+    let default_env _ =
-+      { BM.bi_kind = BM.BKGlobal;
-+        bi_validity = BM.VInvalid;
-+        bi_read_only = false }
-+    in
-+    let he =
-+      { BM.he_base = default_env;
-+        he_dyn = [ bid, meta ];
-+        he_next_base = Z.succ bid;
-+        he_weakest_malloc = None;
-+        he_weakest_vla = None;
-+        he_weakest_alloca = None;
-+        he_max_byte_size = Z.of_int 65536;
-+        he_mlevel = Z.zero;
-+        he_alloc_returns_null = false;
-+        he_alignof = (fun _ -> Z.one) }
-+    in
-+    let st = { BM.as_heap = he; as_model = BM.MMap [] } in
-+    let ptr = BM.ABMap [ bid, BM.ival_in_singleton Z.zero ] in
-+    let sz = BM.ABMap [ BM.base_null0, BM.ival_in_singleton (Z.of_int 8) ] in
-+    let res = BM.api_builtin_realloc false BM.AM_Imprecise Z.zero ptr sz st in
-+    res.BM.abr_outcomes <> []
 +
 +let zero_to_max_bytes max_byte_size =
 +  ival_of_ival_in (BM.api_zero_to_max_bytes max_byte_size)
@@ -636,17 +598,21 @@ index 0000000..b278b17
 +  let st = IS.api_lib_entry_global IS.api_default_cfg gd IS.api_empty_state in
 +  not (IS.api_cell_is_top_byte (IS.api_read_raw st Z.one Z.zero))
 +
-+let lib_entry_strinit_is_mutable ~fc_mutable =
-+  let ct = IS.CTQual (true, false, IS.CTArray (IS.CTScalar (Z.one, true), Z.one)) in
++let lib_entry_strinit_is_mutable ~typ ~fc_mutable =
++  let ct = c_type_of_cil_typ typ in
++  let sz =
++    try Z.of_int (max 1 (Cil.bytesSizeOf typ))
++    with Cil.SizeOfError _ -> Z.one
++  in
 +  let gd =
 +    { IS.gd_base = Z.one;
-+      gd_size = Z.one;
++      gd_size = sz;
 +      gd_type = ct;
-+      gd_readonly = true;
-+      gd_volatile = false;
++      gd_readonly = Ast_types.C.has_qualifier "const" typ;
++      gd_volatile = Ast_types.C.has_qualifier "volatile" typ;
 +      gd_extern = false;
 +      gd_fc_mutable = fc_mutable;
-+      gd_init = Some (IS.CIString ([ Z.of_int 97 ], Z.one));
++      gd_init = Some (IS.CIString ([ Z.of_int 97 ], sz));
 +      gd_has_explicit_init = true }
 +  in
 +  let st = IS.api_lib_entry_global IS.api_default_cfg gd IS.api_empty_state in
@@ -719,39 +685,45 @@ index 0000000..b278b17
 +    | Base.SetLattice.Set dst_bases ->
 +      if Base.Hptset.is_empty dst_bases then Base.SetLattice.bottom
 +      else
-+        let dst_id = Z.one in
-+        let gd =
-+          { IS.gd_base = dst_id;
-+            gd_size = Z.one;
-+            gd_type = IS.CTScalar (Z.one, false);
-+            gd_readonly = false;
-+            gd_volatile = false;
-+            gd_extern = false;
-+            gd_fc_mutable = false;
-+            gd_init = None;
-+            gd_has_explicit_init = false }
++        let dst_ids, st0 =
++          Base.Hptset.fold
++            (fun b (ids, st) ->
++               let bid = Z.of_int (Base.id b) in
++               let gd =
++                 { IS.gd_base = bid;
++                   gd_size = Z.one;
++                   gd_type = IS.CTScalar (Z.one, false);
++                   gd_readonly = Base.is_read_only b;
++                   gd_volatile = false;
++                   gd_extern = false;
++                   gd_fc_mutable = false;
++                   gd_init = None;
++                   gd_has_explicit_init = false }
++               in
++               bid :: ids, IS.api_init_global IS.api_default_cfg gd st)
++            dst_bases ([], IS.api_empty_state)
 +        in
-+        let st0 = IS.api_init_global IS.api_default_cfg gd IS.api_empty_state in
 +        let locals, st_loc = IS.api_enter_block IS.api_default_cfg [ Z.one ] st0 in
-+        let local_id =
-+          match locals with
-+          | (lid, _) :: _ -> lid
-+          | [] -> Z.of_int 2
-+        in
-+        let cell = IS.api_cell_garbled (IS.api_bs_singleton local_id) in
++        let local_ids = List.map fst locals in
++        let cell = IS.api_cell_garbled (IS.api_bs_of_list local_ids) in
 +        let st1 =
-+          IS.api_memset_bytes (IS.api_bs_singleton dst_id) Z.zero Z.one cell true st_loc
++          IS.api_memset_bytes (IS.api_bs_of_list dst_ids) Z.zero Z.one cell true st_loc
 +        in
-+        if IS.api_is_clobbered st1 dst_id then
-+          Base.SetLattice.inject dst_bases
-+        else
-+          Base.SetLattice.bottom
++        let clob =
++          Base.Hptset.fold
++            (fun b acc ->
++               if IS.api_is_clobbered st1 (Z.of_int (Base.id b)) then
++                 Base.Hptset.add b acc
++               else acc)
++            dst_bases Base.Hptset.empty
++        in
++        Base.SetLattice.inject clob
 diff --git a/plugins/eva/src/utils/eva_ext_builtins_init.mli b/plugins/eva/src/utils/eva_ext_builtins_init.mli
 new file mode 100644
-index 0000000..48fd628
+index 0000000..aac0004
 --- /dev/null
 +++ b/plugins/eva/src/utils/eva_ext_builtins_init.mli
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,52 @@
 +(**************************************************************************)
 +(*                                                                        *)
 +(*  SPDX-License-Identifier LGPL-2.1                                      *)
@@ -762,9 +734,6 @@ index 0000000..48fd628
 +
 +(** Audited hooks delegating Eva Cvalue builtins and initialization/scoping
 +    decisions to Rocq-verified BuiltinsMem_core and InitScoping_core. *)
-+
-+(** BuiltinsMem_core (#49): guard optional [size_min..size_max-1] memset tail. *)
-+val memset_imprecise_keep_tail : tail_reachable:bool -> bool
 +
 +(** BuiltinsMem_core (#50): verified [Frama_C_is_base_aligned] builtin. *)
 +val is_base_aligned : Cvalue.V.t -> Cvalue.V.t -> Cvalue.V.t
@@ -783,9 +752,6 @@ index 0000000..48fd628
 +val vla_free_is_strong :
 +  is_dyn:(Base.t -> bool) -> Cvalue.V.t -> int * bool
 +
-+(** BuiltinsMem_core (#55): verified [realloc_imprecise_weakest] data preservation check. *)
-+val realloc_imprecise_should_copy : Base.Hptset.t -> bool
-+
 +(** BuiltinsMem_core (#56): verified [zero_to_max_bytes] and [alloc_size_ok]. *)
 +val zero_to_max_bytes : Z.t -> Ival.t
 +val alloc_size_ok : Z.t -> Cvalue.V.t -> Alarmset.status
@@ -797,7 +763,7 @@ index 0000000..48fd628
 +val union_const_init_allowed : Cil_types.typ -> bool
 +
 +(** InitScoping_core (#64): checks whether a StrInit global with fc_mutable stays mutable under -lib-entry. *)
-+val lib_entry_strinit_is_mutable : fc_mutable:bool -> bool
++val lib_entry_strinit_is_mutable : typ:Cil_types.typ -> fc_mutable:bool -> bool
 +
 +(** InitScoping_core (#65): verified float domain under -lib-entry / main formals. *)
 +val lib_entry_float : Fval.kind -> string -> Fval.t

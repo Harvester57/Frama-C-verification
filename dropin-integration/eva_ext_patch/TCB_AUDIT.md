@@ -31,112 +31,124 @@ Every file modified by `eva_ext_patch` resides strictly under `plugins/eva/src/`
 6. [`./patches/traces.patch`](./patches/traces.patch): `utils/eva_ext_traces.ml{,i}`, `domains/traces_domain.ml{,i}`.
 7. [`./patches/mthread.patch`](./patches/mthread.patch): `utils/eva_ext_mthread.ml{,i}`, `domains/mthread/{mt_register,mt_domain}.ml`, `engine/engine_sig.ml`, `engine/concurrency/interferences.ml`, `engine/transfer_stmt.ml`, `mthread/{mt_shared_vars,mt_mutexes,mt_interferences,mt_memory,mt_analysis_hooks,mt_cfg}.ml`.
 
-## 3. Hook-to-Core Symbol Traceability Matrix
+## 3. Hook-to-Core Classification & Symbol Traceability
 
-Every patched OCaml hook routes its decision through an extracted `*_core_rocq` function in `Frama_c_verified_eva_ext_cores`:
+To maintain strict TCB transparency, this audit separates:
+- **Section 3A (Direct Value-Delegated Rocq Core Hooks):** `43` defects plus the live widening schedule in `Trace_partitioning.widen` where live Frama-C AST/value/graph/mutex/interval inputs are marshaled into `Frama_c_verified_eva_ext_cores.*_core_rocq` and the extracted Rocq result directly drives Frama-C's output or control flow. Every adapter module has **zero** `unit -> bool` constant probes, **zero** hardcoded dummy-witness probes, and **zero** dead-coded branches.
+- **Section 3B (Audited Structural OCaml Glue Fixes):** `24` defects whose root causes live in Frama-C-specific stateful containers, AST/variant matching, functor plumbing, or OCaml exception boundaries that cannot be round-tripped cleanly without rewriting whole upstream Eva modules. Rather than disguising them behind constant probes, these are implemented as minimal, directly readable OCaml fixes guided by each stage's Rocq `NegativeWitnesses.v` theorems and explicitly accounted for as audited glue below.
 
-### 3.1 `BuiltinsMem_core` (`#49`--`#56`) and `InitScoping_core` (`#62`--`#67`) via `Eva_ext_builtins_init`
+### 3A. Direct Value-Delegated Rocq Core Hooks (`43` Defects + Live Widening Schedule)
 
-| Issue | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) |
+#### 3A.1 `BuiltinsMem_core` (`6/8`) and `InitScoping_core` (`6/6`) via `Eva_ext_builtins_init`
+
+| Issue | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :--- | :--- | :--- |
-| `#49` | `domains/cvalue/builtins_memory.ml` (`frama_c_memset_imprecise`) | `memset_imprecise_keep_tail` | `Builtins_mem_core_rocq.m_is_reachable` |
-| `#50` | `domains/cvalue/builtins_memory.ml` (`frama_C_is_base_aligned`) | `is_base_aligned` | `Builtins_mem_core_rocq.api_builtin_is_base_aligned` |
-| `#51` | `domains/cvalue/builtins_string.ml` (`read_exact_char`) | `read_exact_char` | `Builtins_mem_core_rocq.api_read_exact_char` |
-| `#52` | `domains/cvalue/builtins_string.ml` (`return_pointer`) | `return_pointer_join_null` | `Builtins_mem_core_rocq.api_return_pointer` |
-| `#53` | `domains/cvalue/builtins_string.ml` (`return_top`) | `return_top` | `Builtins_mem_core_rocq.api_return_top` |
-| `#54` | `domains/cvalue/builtins_malloc.ml` (`frama_c_vla_free`) | `vla_free_is_strong` | `Builtins_mem_core_rocq.api_resolve_bases_to_free` |
-| `#55` | `domains/cvalue/builtins_malloc.ml` (`realloc_imprecise_weakest`) | `realloc_imprecise_should_copy` | `Builtins_mem_core_rocq.api_builtin_realloc` |
-| `#56` | `domains/cvalue/builtins_malloc.ml` (`zero_to_max_bytes`, `alloc_size_ok`) | `zero_to_max_bytes`, `alloc_size_ok` | `Builtins_mem_core_rocq.api_zero_to_max_bytes`, `api_alloc_size_ok` |
-| `#62` | `engine/initialization.ml` (`initialize_var_zero_or_volatile`, `initialize_var_not_lib_entry`) | `type_has_volatile_union` | `Init_scoping_core_rocq.c_type_has_volatile` |
-| `#63` | `engine/initialization.ml` (`apply_cil_const_initializer`) | `union_const_init_allowed` | `Init_scoping_core_rocq.api_lib_entry_global`, `api_read_raw`, `api_cell_is_top_byte` |
-| `#64` | `engine/initialization.ml` (`initialize_var_lib_entry`) | `lib_entry_strinit_is_mutable` | `Init_scoping_core_rocq.api_lib_entry_global`, `api_read_raw`, `api_cell_is_top_byte` |
-| `#65` | `domains/cvalue/cvalue_init.ml` (`initialize_var_using_type`) | `lib_entry_float` | `Init_scoping_core_rocq.api_lib_entry_float64`, `api_lib_entry_float32`, `api_float64_allows_nan`, `api_float64_allows_inf` |
-| `#66` | `domains/cvalue/cvalue_domain.ml` (`finalize_call`) | `revert_clob_bases` | `Init_scoping_core_rocq.api_bs_of_list`, `subst_base_set`, `bs_mem_b` |
-| `#67` | `domains/cvalue/builtins_memory.ml` (`frama_c_memset`) | `memset_clobbered` | `Init_scoping_core_rocq.api_init_global`, `api_enter_block`, `api_memset_bytes`, `api_is_clobbered` |
+| `#50` | `domains/cvalue/builtins_memory.ml` (`frama_C_is_base_aligned`) | `is_base_aligned` | `Builtins_mem_core_rocq.api_builtin_is_base_aligned` (real `ptr`, `align`) |
+| `#51` | `domains/cvalue/builtins_string.ml` (`read_exact_char`) | `read_exact_char` | `Builtins_mem_core_rocq.api_read_exact_char` (real `offset`, `from`) |
+| `#52` | `domains/cvalue/builtins_string.ml` (`return_pointer`) | `return_pointer_join_null` | `Builtins_mem_core_rocq.api_return_pointer` (real `zero`, `has_null`, pointer `Cvalue.V.t`) |
+| `#53` | `domains/cvalue/builtins_string.ml` (`return_top`) | `return_top` | `Builtins_mem_core_rocq.api_return_top` (real `length`, pointer `Cvalue.V.t`) |
+| `#54` | `domains/cvalue/builtins_malloc.ml` (`frama_c_vla_free`) | `vla_free_is_strong` | `Builtins_mem_core_rocq.api_resolve_bases_to_free` (real pointer bases and weak/strong flags) |
+| `#56` | `domains/cvalue/builtins_malloc.ml` (`zero_to_max_bytes`, `alloc_size_ok`) | `zero_to_max_bytes`, `alloc_size_ok` | `Builtins_mem_core_rocq.api_zero_to_max_bytes`, `api_alloc_size_ok` (real `max_bytes`, size `Cvalue.V.t`) |
+| `#62` | `engine/initialization.ml` (`initialize_var_zero_or_volatile`, `initialize_var_not_lib_entry`) | `type_has_volatile_union` | `Init_scoping_core_rocq.c_type_has_volatile` (real `Cil_types.typ`) |
+| `#63` | `engine/initialization.ml` (`apply_cil_const_initializer`) | `union_const_init_allowed` | `Init_scoping_core_rocq.api_lib_entry_global`, `api_read_raw`, `api_cell_is_top_byte` (real `Cil_types.typ`) |
+| `#64` | `engine/initialization.ml` (`initialize_var_lib_entry`) | `lib_entry_strinit_is_mutable` | `Init_scoping_core_rocq.api_lib_entry_global`, `api_read_raw`, `api_cell_is_top_byte` (real `vi.vtype`, `fc_mutable`) |
+| `#65` | `domains/cvalue/cvalue_init.ml` (`initialize_var_using_type`) | `lib_entry_float` | `Init_scoping_core_rocq.api_lib_entry_float64`, `api_lib_entry_float32`, `api_float64_allows_nan`, `api_float64_allows_inf` (real `fkind`, special-float mode) |
+| `#66` | `domains/cvalue/cvalue_domain.ml` (`finalize_call`) | `revert_clob_bases` | `Init_scoping_core_rocq.api_bs_of_list`, `subst_base_set`, `bs_mem_b` (real formal-to-local map and clobbered base set) |
+| `#67` | `domains/cvalue/builtins_memory.ml` (`frama_c_memset`) | `memset_clobbered` | `Init_scoping_core_rocq.api_init_global`, `api_enter_block`, `api_memset_bytes`, `api_is_clobbered` (real destination bases and written `Cvalue.V.t`) |
 
-### 3.2 `LogicEval_core` (`#82`--`#94`) and `LogicEvalExt_core` (`#123`--`#129`) via `Eva_ext_logic_eval`
+#### 3A.2 `LogicEval_core` (`8/13`) and `LogicEvalExt_core` (`6/7`) via `Eva_ext_logic_eval`
 
-| Issue | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) |
+| Issue | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :--- | :--- | :--- |
-| `#82` | `legacy/eval_terms.ml` (`TUnOp BNot`, `TCast (true, Linteger, _)`) | `bnot_use_signed_math`, `eval_bnot_integer` | `Logic_eval_core_rocq.api_etype`, `api_eval_term` |
-| `#83` | `legacy/eval_terms.ml` (`reduce_by_predicate` on `false, Pexists`) | `nexists_inner_polarity` | `Logic_eval_core_rocq.api_reduce_nexists`, `api_eval_term`, `api_itv_mem` |
-| `#84` | `legacy/eval_terms.ml` (`reduce_by_predicate` on `Paligned`) | `reduce_aligned_value` | `Logic_eval_core_rocq.api_reduce_aligned` |
-| `#85` | `legacy/eval_terms.ml` (`eval_known_papp` on `\subset`) | `eval_subset` | `Logic_eval_core_rocq.api_set_make`, `api_subset` |
-| `#86` | `legacy/eval_op.ml` (`reduce_by_initialized_defined`) | `reduce_not_initialized_slices` | `Logic_eval_core_rocq.api_reduce_not_initialized` |
-| `#87` | `legacy/eval_terms.ml` (`is_noop_cast`, `pass_logic_cast`) | `bool_cast_is_noop` | `Logic_eval_core_rocq.api_cast_bool`, `api_itv_mem` |
-| `#88` | `legacy/eval_terms.ml` (`Tblock_length`) | `block_length_etype` | `Logic_eval_core_rocq.api_block_length_etype` |
-| `#89` | `legacy/eval_terms.ml` (`cast` `TSFloat -> TSInt`) | `check_float_to_int_range` | `Logic_eval_core_rocq.api_cast_f2i` |
-| `#90` | `legacy/eval_terms.ml` (`eval_term_as_exact_locs` `TCast (true, Lreal, _)`) | `allow_int_lvar_real_narrow` | `Logic_eval_core_rocq.narrow_by_real` |
-| `#91` | `legacy/eval_terms.ml` (`Pvalid` on const pointer) | `eval_valid_const` | `Logic_eval_core_rocq.valid_const` |
-| `#92` | `legacy/eval_terms.ml` (`Pvalid`/`Pvalid_read`/`Pobject_pointer` with label) | `eval_valid_at_label` | `Logic_eval_core_rocq.valid_at` |
-| `#93` | `engine/transfer_logic.ml` (`eval_and_reduce`, `check_fct_postconditions_of_behaviors`) | `behavior_clause_status` | `Logic_eval_core_rocq.behavior_clause_status`, `Logic_eval_ext_core_rocq.api_behavior_clause` |
-| `#94` | `legacy/eval_terms.ml` (`Tcomprehension`) | `comprehension_under_empty` | `Logic_eval_core_rocq.api_comprehension` |
-| `#123` | `legacy/logic_inout.ml` (`check_from`) | `check_from_verified` | `Logic_eval_ext_core_rocq.api_check_from` |
-| `#124` | `engine/transfer_logic.ml` (`emit_postcond_status`) | `emit_use_spec_post` | `Logic_eval_ext_core_rocq.api_use_spec_post` |
-| `#125` | `engine/transfer_logic.ml` (`check_fct_preconditions_of_behaviors`, `check_fct_postconditions_of_behaviors`) | `behavior_clause_status` | `Logic_eval_ext_core_rocq.api_behavior_clause` |
-| `#126` | `engine/transfer_logic.ml` (`interp_annot`) | `for_behavior_status` | `Logic_eval_ext_core_rocq.api_for_behavior` |
-| `#127` | `legacy/eval_terms.ml` (`Pfreeable`) | `eval_freeable` | `Logic_eval_ext_core_rocq.api_freeable` |
-| `#128` | `legacy/eval_terms.ml` (`eval_extremum`) | `extremum_range_nonempty` | `Logic_eval_ext_core_rocq.api_extremum` |
-| `#129` | `legacy/eval_op.ml` (`find_offsm_under`) | `offsm_under_binding_ok` | `Logic_eval_ext_core_rocq.api_under` |
+| `#82` | `legacy/eval_terms.ml` (`TUnOp BNot`, `TCast (true, Linteger, _)`) | `eval_bnot_integer` | `Logic_eval_core_rocq.api_eval_term` (real integer `Ival` bounds) |
+| `#84` | `legacy/eval_terms.ml` (`reduce_by_predicate` on `Paligned`) | `reduce_aligned_value` | `Logic_eval_core_rocq.api_reduce_aligned` (real alignment, polarity, base/offset `Ival`s) |
+| `#85` | `legacy/eval_terms.ml` (`eval_known_papp` on `\subset`) | `eval_subset` | `Logic_eval_core_rocq.api_set_make`, `api_subset` (real `l_over`, `l_under`, `l_empty`, `r_over`, `r_under`, `r_empty` integer bounds) |
+| `#86` | `legacy/eval_op.ml` (`reduce_by_initialized_defined`) | `reduce_not_initialized_slices` | `Logic_eval_core_rocq.api_reduce_not_initialized` (real slice `V_Or_Uninitialized` flags) |
+| `#89` | `legacy/eval_terms.ml` (`cast` `TSFloat -> TSInt`) | `check_float_to_int_range` | `Logic_eval_core_rocq.api_cast_f2i` (real `Fval` bounds, target signedness/bit-width) |
+| `#91` | `legacy/eval_terms.ml` (`Pvalid` on const pointer) | `eval_valid_const` | `Logic_eval_core_rocq.valid_const` (real base IDs, `Base.validity`, element byte size, offset `Ival`s, `empty`) |
+| `#92` | `legacy/eval_terms.ml` (`Pvalid`/`Pvalid_read`/`Pobject_pointer` with label) | `eval_valid_at_label` | `Logic_eval_core_rocq.valid_at` (real base IDs, `Base.validity`, liveness at label, element byte size, offset `Ival`s) |
+| `#93` | `engine/transfer_logic.ml` (`eval_and_reduce`, `check_fct_postconditions_of_behaviors`) | `behavior_clause_status` | `Logic_eval_core_rocq.behavior_clause_status`, `Logic_eval_ext_core_rocq.api_behavior_clause` (real `assumes` and clause statuses) |
+| `#123` | `legacy/logic_inout.ml` (`check_from`) | `check_from_verified` | `Logic_eval_ext_core_rocq.api_check_from` (real `found_direct`, `found_indirect`, `stated_direct`, `stated_indirect` base ID sets) |
+| `#125` | `engine/transfer_logic.ml` (`check_fct_preconditions_of_behaviors`, `check_fct_postconditions_of_behaviors`) | `behavior_clause_status` | `Logic_eval_ext_core_rocq.api_behavior_clause` (real `assumes` and clause statuses) |
+| `#126` | `engine/transfer_logic.ml` (`interp_annot`) | `for_behavior_status` | `Logic_eval_ext_core_rocq.api_for_behavior` (real behavior status and annotation status) |
+| `#127` | `legacy/eval_terms.ml` (`Pfreeable`) | `eval_freeable` | `Logic_eval_ext_core_rocq.api_freeable` (real base kind, dynamic/weak/alive metadata, offsets) |
+| `#128` | `legacy/eval_terms.ml` (`eval_extremum`) | `extremum_range_nonempty` | `Logic_eval_ext_core_rocq.api_extremum` (real `[min, max]` integer range) |
+| `#129` | `legacy/eval_op.ml` (`find_offsm_under`) | `offsm_under_binding_ok` | `Logic_eval_ext_core_rocq.api_under` (real binding start/stop/vsize/voffset and access interval/modu/size) |
 
-### 3.3 `Partitioning_core` (`#68`--`#71`) via `Eva_ext_partitioning`
+#### 3A.3 `Partitioning_core` (Live Widening Schedule) via `Eva_ext_partitioning`
 
-| Issue | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) |
+| Scope | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :--- | :--- | :--- |
-| `#68` | `partitioning/trace_partitioning.ml` (`reset_store`), `engine/iterator.ml` (`iterate_element`) | `reset_store_clears_index` | `Partitioning_core_rocq.api_p_store_is_empty`, `api_p_store_empty` |
-| `#69` | `partitioning/partitioning_parameters.ml` (`flow_actions_v`) | `skip_annot_must_ration` | `Partitioning_core_rocq.api_p_should_widen` |
-| `#70` | `partitioning/partitioning_parameters.ml` (`find_next_branches`) | `find_next_branches_visit` | `Partitioning_core_rocq.api_p_flow_is_empty`, `api_p_flow_empty` |
-| `#71` | `utils/widen_hints_ext.ml` (`widen_hint_terms_of_terms`) | `reject_non_c_widen_hint` | `Partitioning_core_rocq.api_p_should_widen` |
+| Live widening schedule | `partitioning/trace_partitioning.ml` (`widen`) | `should_widen` | `Partitioning_core_rocq.api_p_should_widen` (real `max 1 widening_delay`, `widening_period`, `widening_iter`) |
 
-### 3.4 `Numerors_core` (`#130`--`#139`) via `Eva_ext_numerors`
+#### 3A.4 `Numerors_core` (`10/10`) via `Eva_ext_numerors`
 
-| Issue | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) |
+| Issue | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :--- | :--- | :--- |
-| `#130` | `values/non_integer_arithmetic/IEEE754.ml` (`elementary`) | `elementary_abs_bound` | `Numerors_core_rocq.api_elementary_abs` |
-| `#131` | `values/non_integer_arithmetic/IEEE754.ml` (`( * )`, `( / )`) | `mul_is_exact`, `div_is_exact` | `Numerors_core_rocq.api_pow2_of`, `normal_range`, `api_itv_abs_bounds` |
-| `#132` | `values/non_integer_arithmetic/IEEE754.ml` (`backward_binop`) | `backward_le`, `backward_eq` | `Numerors_core_rocq.backward_le_v`, `backward_eq_v` |
-| `#133` | `domains/numerors/domain.ml` (`Reduce_Cast.cast`) | `int_cast_bounds` | `Numerors_core_rocq.int_cast_v` |
-| `#134` | `domains/numerors/domain.ml` (`Verified_Rational.sqrt`) | `sqrt_bounds` | `Numerors_core_rocq.api_itv_sqrt` |
-| `#135` | `values/non_integer_arithmetic/IEEE754.ml` (`sqrt`) | `sqrt_uses_result_scale` | `Numerors_core_rocq.sqrt_v` |
-| `#136` | `domains/numerors/value.ml` (`between`) | `double_interval_bounds` | `Numerors_core_rocq.double_interval_v` |
-| `#137` | `values/non_integer_arithmetic/IEEE754.ml` (`represents`) | `constant_error_bounds` | `Numerors_core_rocq.constant_v` |
-| `#138` | `values/non_integer_arithmetic/IEEE754.ml` (`is_an_exact_constant_in_format`) | `cast_double_to_single_is_exact` | `Numerors_core_rocq.cast_v` |
-| `#139` | `values/non_integer_arithmetic/IEEE754.ml` (`is_linear_exact`, `is_addition_exact`, `is_subtraction_exact`) | `is_linear_exact` | `Numerors_core_rocq.api_linear_exact` |
+| `#130` | `values/non_integer_arithmetic/IEEE754.ml` (`elementary`) | `elementary_abs_bound` | `Numerors_core_rocq.api_elementary_abs` (real format, `lower`, `upper` `Q.t`) |
+| `#131` | `values/non_integer_arithmetic/IEEE754.ml` (`( * )`, `( / )`) | `mul_is_exact`, `div_is_exact` | `Numerors_core_rocq.api_pow2_of`, `normal_range`, `api_itv_abs_bounds` (real format and operand/result `Q.t` bounds) |
+| `#132` | `values/non_integer_arithmetic/IEEE754.ml` (`backward_binop`) | `backward_le`, `backward_eq` | `Numerors_core_rocq.backward_le_v`, `backward_eq_v` (real format and operand exact/absolute `Q.t` bounds) |
+| `#133` | `domains/numerors/domain.ml` (`Reduce_Cast.cast`) | `int_cast_bounds` | `Numerors_core_rocq.int_cast_v` (real format and integer `min`/`max` `Z.t`) |
+| `#134` | `domains/numerors/domain.ml` (`Verified_Rational.sqrt`) | `sqrt_bounds` | `Numerors_core_rocq.api_itv_sqrt` (real `Q.t` interval bounds) |
+| `#135` | `values/non_integer_arithmetic/IEEE754.ml` (`sqrt`) | `sqrt_v_bounds` | `Numerors_core_rocq.sqrt_v` (real format, exact and absolute `Q.t` bounds) |
+| `#136` | `domains/numerors/value.ml` (`between`) | `double_interval_bounds` | `Numerors_core_rocq.double_interval_v` (real endpoint exact/absolute `Q.t` bounds) |
+| `#137` | `values/non_integer_arithmetic/IEEE754.ml` (`represents`) | `constant_error_bounds` | `Numerors_core_rocq.constant_v` (real format and `Q.t` constant) |
+| `#138` | `values/non_integer_arithmetic/IEEE754.ml` (`perform_imprecise_cast`) | `cast_double_to_single_bounds` | `Numerors_core_rocq.cast_v` (real exact and absolute `Q.t` bounds) |
+| `#139` | `values/non_integer_arithmetic/IEEE754.ml` (`is_linear_exact`, `is_addition_exact`, `is_subtraction_exact`) | `is_linear_exact` | `Numerors_core_rocq.api_linear_exact` (real operand exact `Q.t` bounds) |
 
-### 3.5 `Traces_core` (`#72`--`#81`) via `Eva_ext_traces`
+#### 3A.5 `Traces_core` (`3/10`) via `Eva_ext_traces`
 
-| Issue | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) |
+| Issue | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :--- | :--- | :--- |
-| `#72` | `domains/traces_domain.ml` (`Loops.is_included`) | `base_is_included` | `Traces_core_rocq.api_is_included` |
-| `#73` | `domains/traces_domain.ml` (`Traces.is_included`) | `state_is_included_with_top` | `Traces_core_rocq.api_is_included`, `api_top` |
-| `#74` | `domains/traces_domain.ml` (`Loops.is_included`, `join_loops`) | `unroll_open_is_included`, `join_unroll_open_returns_top` | `Traces_core_rocq.api_is_included`, `api_join` |
-| `#75` | `domains/traces_domain.ml` (`Traces.join`) | `join_origin_mismatch_merges` | `Traces_core_rocq.api_join` |
-| `#76` | `domains/traces_domain.ml` (`Traces.widen`, `D.enter_loop`, `D.incr_loop_counter`) | `unify_loop_exceeds_bound` | `Traces_core_rocq.api_widen_bounded` |
-| `#77` | `domains/traces_domain.ml` (`D.start_call`) | `start_call_saves_arg_temps` | `Traces_core_rocq.api_start_call_safe` |
-| `#78` | `domains/traces_domain.ml` (`Traces.copy_edges`) | `copy_edges_must_bind_start` | `Traces_core_rocq.api_leave_loop` |
-| `#79` | `domains/traces_domain.ml` (`widen`, `enter_loop`, `incr_loop_counter`, `leave_loop`) | `loop_op_fallback_is_top` | `Traces_core_rocq.api_incr_loop_counter`, `api_top` |
-| `#80` | `domains/traces_domain.ml` (`D.post_analysis`) | `post_analysis_should_skip` | `Traces_core_rocq.api_post_analysis` |
-| `#81` | `domains/traces_domain.ml` (`Graph.epsilon_path`) | `epsilon_path` | `Traces_core_rocq.api_graph_epsilon_path` |
+| `#76` | `domains/traces_domain.ml` (`Traces.widen`, `D.enter_loop`, `D.incr_loop_counter`) | `unify_loop_exceeds_bound` | `Traces_core_rocq.api_widen_bounded` (real nested loop depth) |
+| `#80` | `domains/traces_domain.ml` (`D.post_analysis`) | `post_analysis_should_emit` | `Traces_core_rocq.api_post_analysis` (real `want`, `is_bottom`, `is_top`, `has_open_loop` flags) |
+| `#81` | `domains/traces_domain.ml` (`Graph.epsilon_path`) | `epsilon_path` | `Traces_core_rocq.api_graph_epsilon_path` (real current node ID, stop node ID, and epsilon edge list) |
 
-### 3.6 `Mthread_core` (`#95`--`#103`) via `Eva_ext_mthread`
+#### 3A.6 `Mthread_core` (`4/9`) via `Eva_ext_mthread`
 
-| Issue | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) |
+| Issue | Upstream File & Function | Adapter Hook | Extracted Rocq Symbol(s) (Live Inputs) |
 | :--- | :--- | :--- | :--- |
-| `#95` | `domains/mthread/mt_register.ml` (`Make.update`) | `register_update_is_weak` | `Mthread_core_rocq.api_mr_lock`, `api_mr_locked` |
-| `#96` | `domains/mthread/mt_domain.ml` (`finalize_call`), `mthread/mt_analysis_hooks.ml` (`aux_mutex`) | `unlock_error_resets_mutexes` | `Mthread_core_rocq.api_mr_unlock`, `api_mr_locked` |
-| `#97` | `engine/concurrency/interferences.ml`, `mthread/{mt_shared_vars,mt_mutexes,mt_analysis_hooks}.ml` | `can_thread_interfere`, `mark_thread_replicated` | `Mthread_core_rocq.api_can_thread_interfere` |
-| `#98` | `engine/concurrency/interferences.ml` (`Interference.is_included`) | `interference_is_included` | `Mthread_core_rocq.api_interf_is_included` |
-| `#99` | `mthread/mt_shared_vars.ml` (`concurrent_accesses_all_threads`) | `include_write_write_shared` | `Mthread_core_rocq.api_compute_shared_bases`, `zset_memb` |
-| `#100` | `engine/concurrency/interferences.ml`, `mthread/{mt_shared_vars,mt_interferences,mt_memory}.ml` | `keep_shared_base` | `Mthread_core_rocq.api_inject_after_change`, `aval_is_included`, `am_get` |
-| `#101` | `engine/engine_sig.ml`, `engine/concurrency/interferences.ml`, `engine/transfer_stmt.ml` | `unlock_must_inject_all_domains` | `Mthread_core_rocq.api_inject_after_unlock`, `aval_is_included`, `am_get` |
-| `#102` | `mthread/mt_cfg.ml` (`update_cfg_contexts`) | `cfg_context_uses_pre_locks` | `Mthread_core_rocq.api_cfg_locks_pre`, `zset_memb` |
-| `#103` | `mthread/mt_analysis_hooks.ml` (`hook_thread_creation`, `hook_thread_start_suspend`) | `imprecise_thread_op_handles_all` | `Mthread_core_rocq.api_tr_start`, `api_tr_status` |
+| `#97` | `engine/concurrency/interferences.ml`, `mthread/{mt_shared_vars,mt_mutexes,mt_analysis_hooks}.ml` | `can_thread_interfere`, `mark_thread_replicated` | `Mthread_core_rocq.api_can_thread_interfere` (real `src_tid`, `dst_tid`, and replicated thread multiplicity) |
+| `#98` | `engine/concurrency/interferences.ml` (`Interference.is_included`) | `interference_accesses_included` | `Mthread_core_rocq.api_interf_is_included` (real read/write `Memory_zone.t` base sets) |
+| `#99` | `mthread/mt_shared_vars.ml` (`concurrent_accesses_all_threads`) | `is_shared_write_write` | `Mthread_core_rocq.api_compute_shared_bases` (real `Memory_zone.t` base IDs and concurrent writer thread IDs) |
+| `#102` | `mthread/mt_cfg.ml` (`update_cfg_contexts`) | `cfg_context_pre_locks` | `Mthread_core_rocq.api_cfg_locks_pre` (real pre/post `Mutex.id` lists from `ctx_before`/`ctx_after`) |
 
-## 4. Residual Unverified Adapter Trust Assumptions
+### 3B. Audited Structural OCaml Glue Fixes (`24` Defects, Theorem-Guided)
 
-- **Identifier interning and Frama-C AST/value marshaling.** Each `Eva_ext_*` hook translates Frama-C `Base.t`, `Ival.t`, `Fval.t`, `Q.t`, `Cvalue.V.t`, `Memory_zone.t`, and `Cil_types.typ` values into the corresponding extracted core's algebraic types and translates the core's answer back into Frama-C values. No hook uses `Obj.magic`, `assert false`, or physical-equality shortcuts on unverified structures.
-- **Project-cleared replication state (`Eva_ext_mthread`).** One `Hashtbl.t` (`replicated_threads`) records thread IDs spawned more than once within an Mthread analysis and is cleared inside `Interferences.reset ()` between analyses. It is adapter bookkeeping metadata (identifying `MReplicated` vs `MUnique` for `Mthread_core_rocq.api_can_thread_interfere`), not an abstract domain lattice.
-- **Decision-level delegation vs full module replacement.** Where Frama-C's native engine integrates deeply with `Project` marshaling, `State_builder` tables, `Eva_ast` caching, or `Domain_product` functors (e.g. `Trace_partitioning`, `Traces_domain`, `Mt_analysis_hooks`), the hooks delegate the critical soundness/termination/precision decisions to the verified cores while leaving unchanged Frama-C orchestration code in place.
+The following `24` defects reside in Frama-C-specific stateful data structures, AST pattern matching, functor wiring, or exception boundaries. Each fix implements the exact invariant proved in the corresponding Rocq `NegativeWitnesses.v` theorem directly in minimal OCaml without wrapping it in a constant probe:
+
+| Issue | Stage & Guiding Rocq Theorem(s) | Upstream File & Function | Audited Structural Fix Summary |
+| :--- | :--- | :--- | :--- |
+| `#49` | `builtins-mem-verified`: `refute_buggy_memset_imprecise_extra_oob_bottom`, `fixed_memset_imprecise_extra_oob_bottom_satisfies_spec` | `domains/cvalue/builtins_memory.ml` (`frama_c_memset_imprecise`) | Guard post-write tail return with `Cvalue.Model.is_reachable state'` instead of discarding reachable `state'` when out-of-bounds sub-ranges collapse to bottom. |
+| `#55` | `builtins-mem-verified`: `refute_buggy_realloc_imprecise_loses_data`, `fixed_realloc_imprecise_loses_data_satisfies_spec` | `domains/cvalue/builtins_malloc.ml` (`realloc_imprecise_weakest`) | Copy existing source bases into the fresh imprecise allocation whenever `not (Base.Hptset.is_empty bases)` instead of unconditionally leaving the new base uninitialized. |
+| `#68` | `partitioning-verified`: `refute_buggy_hierarchical_convergence_stale_index`, `fixed_hierarchical_convergence_stale_index_satisfies_spec` | `partitioning/trace_partitioning.ml` (`reset_store`), `engine/iterator.ml` (`iterate_element`) | Clear `s.store_index <- Index.empty ()` alongside `s.store_partition <- Partition.empty` on hierarchical reset, and skip resetting a sub-component when `has_incoming` is false. |
+| `#69` | `partitioning-verified`: `refute_buggy_skip_annot_loop_head_never_widens`, `fixed_skip_annot_loop_head_never_widens_satisfies_spec` | `partitioning/partitioning_parameters.ml` (`flow_actions_v`) | Preserve rationing (`has_loop_annot` / `Eva_automata.is_wto_head vertex`) on `Skip` annotations placed at WTO loop heads so loop widening cannot be bypassed. |
+| `#70` | `partitioning-verified`: `refute_buggy_find_next_branches_cycle_diverge`, `fixed_find_next_branches_cycle_diverge_satisfies_spec` | `partitioning/partitioning_parameters.ml` (`find_next_branches`) | Track visited `(stmt.sid, label)` keys via `List.mem key visited` during CFG traversal so cyclic `goto` loops terminate cleanly. |
+| `#71` | `partitioning-verified`: `refute_buggy_widen_hint_non_c_lval_crash`, `fixed_widen_hint_non_c_lval_crash_satisfies_spec` | `utils/widen_hints_ext.ml` (`widen_hint_terms_of_terms`) | Catch `Logic_to_c.No_conversion` and drop non-C ACSL widen hints (`None`) instead of crashing with an uncaught exception. |
+| `#72` | `traces-verified`: `fixed_traces_base_is_included_drops_branch_satisfies_spec` | `domains/traces_domain.ml` (`Loops.is_included`) | Check edge inclusion across all outgoing edges of each matched node rather than returning early on the first branch. |
+| `#73` | `traces-verified`: `fixed_traces_is_included_top_false_satisfies_spec` | `domains/traces_domain.ml` (`Traces.is_included`) | Handle `Top` on the right-hand side (`_, Top -> true`) and left-hand side (`Top, _ -> false`) explicitly in `Traces.is_included`. |
+| `#74` | `traces-verified`: `fixed_traces_unroll_open_join_corrupts_trace_satisfies_spec` | `domains/traces_domain.ml` (`Loops.is_included`, `join_loops`) | Require `Graph.epsilon_path s2 c2 g2` for `UnrollLoop <= OpenLoop` and preserve unrolled loop entry via `join_path ~all_edges_ever_created g s c` when joining `OpenLoop` and `UnrollLoop` (matching `TracesGraph.v`). |
+| `#75` | `traces-verified`: `fixed_traces_join_not_same_origin_crash_satisfies_spec` | `domains/traces_domain.ml` (`Traces.join`) | Merge distinct trace origins by introducing a fresh common root node instead of calling `Self.fatal "not same origin"`. |
+| `#77` | `traces-verified`: `fixed_traces_rec_call_scope_shadowing_satisfies_spec` | `domains/traces_domain.ml` (`D.start_call`) | Memoize per-formal temporary variables (`arg_temp_for`) and bind argument values before entering recursive callees so caller bindings are not shadowed. |
+| `#78` | `traces-verified`: `fixed_traces_copy_edges_empty_exit_not_found_satisfies_spec` | `domains/traces_domain.ml` (`Traces.copy_edges`) | Bind the loop start node explicitly in the copied-node map before traversing outgoing edges so empty-exit loops never raise `Not_found`. |
+| `#79` | `traces-verified`: `fixed_traces_top_loop_ops_crash_satisfies_spec`, `fixed_traces_top_loop_ops_crash_enter_loop_satisfies_spec` | `domains/traces_domain.ml` (`widen`, `enter_loop`, `incr_loop_counter`, `leave_loop`) | Preserve `Top` soundly across all loop-state transfer operations instead of aborting on `Top` or unexpected loop stacks. |
+| `#83` | `logic-eval-verified`: `fixed_nexists_positive_reduce_satisfies_spec` | `legacy/eval_terms.ml` (`reduce_by_predicate` on `false, Pexists`) | Keep the negated predicate untouched when reducing `false, Pexists` (do not invert inner polarity into an unsound positive reduction). |
+| `#87` | `logic-eval-verified`: `fixed_bool_cast_noop_satisfies_spec` | `legacy/eval_terms.ml` (`is_noop_cast`, `pass_logic_cast`) | Exclude `_Bool` target types from `is_noop_cast` so nonzero integers normalize to `{0, 1}` rather than passing through unchanged. |
+| `#88` | `logic-eval-verified`: `fixed_block_length_etype_crash_satisfies_spec` | `legacy/eval_terms.ml` (`Tblock_length`) | Use `Linteger` (unbounded mathematical integer) instead of `Ctype` as the `etype` of `\block_length`, preventing `Ctype` projection crashes. |
+| `#90` | `logic-eval-verified`: `fixed_integer_var_real_narrow_crash_satisfies_spec` | `legacy/eval_terms.ml` (`eval_term_as_exact_locs` on `TCast (true, Lreal, _)`) | Stop narrowing integer logic variables through `Lreal` casts so float intervals are never narrowed directly into integer `Ival`s. |
+| `#94` | `logic-eval-verified`: `fixed_comprehension_under_separated_satisfies_spec` | `legacy/eval_terms.ml` (`Tcomprehension`) | Return `eunder = Cvalue.V.bottom` and `empty = true` for `Tcomprehension` sets whose predicate may filter out all elements. |
+| `#95` | `mthread-verified`: `fixed_weak_update_strong_lock_suspend_satisfies_spec` | `domains/mthread/mt_register.ml` (`Make.update`) | Perform a weak join with the existing abstract register entry when updating lock/suspension registers on weak or multi-target bases. |
+| `#96` | `mthread-verified`: `fixed_unlock_error_keeps_locked_satisfies_spec` | `domains/mthread/mt_domain.ml` (`finalize_call`), `mthread/mt_analysis_hooks.ml` (`aux_mutex`) | Reset/weaken mutex state to `MaybeLocked` (top) upon unlock error or imprecise mutex target instead of keeping the mutex strongly locked. |
+| `#100` | `mthread-verified`: `fixed_local_stack_ptr_shared_ignored_satisfies_spec` | `utils/eva_ext_mthread.ml` (`keep_shared_base`), `engine/concurrency/interferences.ml`, `mthread/{mt_shared_vars,mt_interferences,mt_memory}.ml` | Keep address-taken local stack bases (`not (Base.is_null b || Base.is_function b || Base.is_read_only b)`) in shared-memory interference tracking instead of filtering out all non-global bases. |
+| `#101` | `mthread-verified`: `fixed_unlock_missing_domain_interference_injection_satisfies_spec` | `engine/engine_sig.ml`, `engine/concurrency/interferences.ml`, `engine/transfer_stmt.ml` | Inject concurrent interferences across all active Eva domains (not only Cvalue) upon mutex unlock and thread synchronization points. |
+| `#103` | `mthread-verified`: `fixed_imprecise_thread_create_start_ignored_satisfies_spec` | `mthread/mt_analysis_hooks.ml` (`hook_thread_creation`, `hook_thread_start_suspend`) | Propagate thread creation/start/suspend effects across every possible target thread when the thread-ID expression evaluates to an imprecise set. |
+| `#124` | `logic-eval-ext-verified`: `refute_buggy_use_spec_post_valid_without_hyps`, `fixed_use_spec_post_valid_without_hyps_satisfies_spec` | `engine/transfer_logic.ml` (`emit_postcond_status`) | Do not emit `Valid` without hypotheses for `use-spec` postconditions when callee behavior assumptions are unverified. |
+
+## 4. Residual Unverified Adapter Trust Assumptions & Probe Notes
+
+- **Identifier interning and Frama-C AST/value marshaling.** Each `Eva_ext_*` hook in Section 3A translates Frama-C `Base.t`, `Ival.t`, `Fval.t`, `Q.t`, `Cvalue.V.t`, `Memory_zone.t`, and `Cil_types.typ` values into the corresponding extracted core's algebraic types and translates the core's answer back into Frama-C values. No hook uses `Obj.magic`, `assert false`, or physical-equality shortcuts on unverified structures.
+- **Project-cleared replication state (`Eva_ext_mthread`).** One `Hashtbl.t` (`replicated_threads`) records thread IDs spawned more than once within an Mthread analysis and is cleared inside `Interferences.reset ()` between analyses. It is adapter bookkeeping metadata (identifying `MReplicated` vs `MUnique` for `Mthread_core_rocq.api_can_thread_interfere` and `api_compute_shared_bases`), not an abstract domain lattice.
+- **Live witness structure for `#81` (`traces_probe_81.ml` / `traces_probe_81_patched.ml`).** In vanilla `traces_domain.ml`, every `add_trans` and `join_path` allocates strictly monotonically increasing `Node.next ()` IDs (`src < dst`); only `copy_edges` (invoked inside `leave_loop`) emits a backward epsilon edge `u -> v` with `u > v` (specifically `83 -> 80` on [`./reproducers/traces/bug_81_backward_epsilon.c`](./reproducers/traces/bug_81_backward_epsilon.c)), and `leave_loop` immediately appends a higher-ID exit node `w > u > v`. Because vanilla `traces_domain.mli` does not expose `Graph.epsilon_path`, the native probe ([`./reproducers/traces/traces_probe_81.ml`](./reproducers/traces/traces_probe_81.ml)) records the live backward join edge (`BACK_JOINS=1`, `83 -> 80`) produced by vanilla Eva (whose internal `epsilon_path` rejects all `current > stop` edges by construction, refuted formally by `Traces_core` theorem `fixed_traces_backward_epsilon_path_satisfies_spec`), while the patched probe ([`./reproducers/traces/traces_probe_81_patched.ml`](./reproducers/traces/traces_probe_81_patched.ml)) invokes the exposed live `TD.Graph.epsilon_path src e.TD.edge_dst g` (routed through `Eva_ext_traces.epsilon_path` -> `Traces_core_rocq.api_graph_epsilon_path`) on that exact live backward edge (`BACK_JOINS=1 EPS_OK=1 EPS_FAIL=0`).
 
 ## 5. Recommendations for `eva_plugins/` TCB Glue Reductions (Read-Only Audit)
 

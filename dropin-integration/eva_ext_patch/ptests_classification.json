@@ -127,6 +127,14 @@
     "category": "soundness_fix",
     "reason": "Inherited from Unified v5 engine_patch (Taint_core #48) + LogicEvalExt_core #127: merges tainted control scopes and emits sound unknown/alarm checks."
   },
+  "plugins/eva/tests/traces/test4.0": {
+    "category": "soundness_fix",
+    "reason": "Traces_core #74 fix (traces_domain.ml join_loops): joining OpenLoop with UnrollLoop invokes join_path to preserve the unrolled loop-entry epsilon edge (matching TracesGraph.v) instead of silently dropping it; final values and alarms are identical."
+  },
+  "plugins/eva/tests/traces/test5.0": {
+    "category": "soundness_fix",
+    "reason": "Traces_core #74 fix (traces_domain.ml join_loops): joining OpenLoop with UnrollLoop invokes join_path to preserve the unrolled loop-entry epsilon edge (matching TracesGraph.v) instead of silently dropping it; final values and alarms are identical."
+  },
   "plugins/eva/tests/value/absolute_addresses.0": {
     "category": "soundness_fix",
     "reason": "FromPdgSlicing_core #314 fix (from/from_compute.ml api_from_bind): volatile absolute-address writes preserve SELF dependency instead of strong-overwriting."
@@ -206,10 +214,6 @@
   "plugins/eva/tests/value/small_conditionals.0": {
     "category": "soundness_fix",
     "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
-  },
-  "plugins/eva/tests/value/subset.0": {
-    "category": "soundness_fix",
-    "reason": "LogicEval_core #85 fix (eva_ext_logic_eval.ml eval_subset): non-singleton LHS in \\subset now soundly evaluates to unknown instead of valid."
   },
   "plugins/eva/tests/value/taint.0": {
     "category": "soundness_fix",

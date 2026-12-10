@@ -1,5 +1,5 @@
 diff --git a/plugins/eva/src/engine/transfer_logic.ml b/plugins/eva/src/engine/transfer_logic.ml
-index 892643c..6e7a49b 100644
+index 892643c..2c761f9 100644
 --- a/plugins/eva/src/engine/transfer_logic.ml
 +++ b/plugins/eva/src/engine/transfer_logic.ml
 @@ -53,7 +53,9 @@ let is_leaf_postcondition = function
@@ -9,7 +9,7 @@ index 892643c..6e7a49b 100644
 -  | PostBody | PostUseSpec -> true
 +  | PostBody -> true
 +  (* LogicEvalExt_core (#124): do not emit Valid without hyps under -eva-use-spec. *)
-+  | PostUseSpec -> Eva_ext_logic_eval.emit_use_spec_post ()
++  | PostUseSpec -> false
  
  let pp_p_kind fmt = function
    | Precondition    -> Format.pp_print_string fmt "precondition"
@@ -144,7 +144,7 @@ index 85a6038..f73c90f 100644
        else acc
      in
 diff --git a/plugins/eva/src/legacy/eval_terms.ml b/plugins/eva/src/legacy/eval_terms.ml
-index 75db521..6cdda48 100644
+index 75db521..48f006b 100644
 --- a/plugins/eva/src/legacy/eval_terms.ml
 +++ b/plugins/eva/src/legacy/eval_terms.ml
 @@ -546,6 +546,7 @@ let comes_from_fc_stdlib lvar =
@@ -155,7 +155,7 @@ index 75db521..6cdda48 100644
    let src_typ = Ast_types.Acsl.plain_or_set
        (fun lt ->
           match Ast_types.Acsl.unroll lt with
-@@ -556,7 +557,19 @@ let is_noop_cast ~src_typ ~dst_typ =
+@@ -556,7 +557,18 @@ let is_noop_cast ~src_typ ~dst_typ =
    let open Eval_typ in
    match src_typ, Eval_typ.classify_as_scalar dst_typ with
    | Some (TSInt rsrc), Some (TSInt rdst) ->
@@ -170,24 +170,21 @@ index 75db521..6cdda48 100644
 +      | Some b -> b
 +      | None -> false
 +    in
-+    Eva_ext_logic_eval.bool_cast_is_noop
-+      ~src_is_bool ~dst_is_bool:(Ast_types.C.is_bool dst_typ)
++    (not (Ast_types.C.is_bool dst_typ) || src_is_bool)
 +    && Eval_typ.range_inclusion rsrc rdst
    | Some (TSFloat srckind), Some (TSFloat destkind) ->
      Cil.frank srckind <= Cil.frank destkind
    | Some (TSPtr _), Some (TSPtr _) -> true
-@@ -578,6 +591,10 @@ let pass_logic_cast exn typ trm =
+@@ -578,6 +590,8 @@ let pass_logic_cast exn typ trm =
      in
      let sityp = Bit_utils.is_signed_int_enum_pointer typ in
      let sisexpr = Bit_utils.is_signed_int_enum_pointer typeoftrm in
-+    if (not (Eva_ext_logic_eval.bool_cast_is_noop
-+               ~src_is_bool:(Ast_types.C.is_bool typeoftrm)
-+               ~dst_is_bool:(Ast_types.C.is_bool typ)))
++    if Ast_types.C.is_bool typ && not (Ast_types.C.is_bool typeoftrm)
 +    then raise exn;
      if (Z.geq styp sexpr && sityp = sisexpr) (* larger, same signedness *)
      || (Z.gt styp sexpr && sityp) (* strictly larger and signed *)
      then ()
-@@ -787,7 +804,12 @@ let cast ~src_typ ~dst_typ v =
+@@ -787,7 +801,12 @@ let cast ~src_typ ~dst_typ v =
        (* This operation is not fully defined in ACSL. We raise an alarm
           in case of overflow. *)
        if is_true (Cvalue_forward.assume_not_nan ~assume_finite:true fkind v)
@@ -201,7 +198,7 @@ index 75db521..6cdda48 100644
        else c_alarm ()
  
      | (TSInt dst | TSPtr dst), (TSInt _ | TSPtr _) ->
-@@ -1114,17 +1136,24 @@ let rec eval_term ~alarm_mode env t =
+@@ -1114,17 +1133,26 @@ let rec eval_term ~alarm_mode env t =
  
    | TUnOp (op, t) ->
      let r = eval_term ~alarm_mode env t in
@@ -217,7 +214,9 @@ index 75db521..6cdda48 100644
 -      ldeps = r.ldeps;
 -      eover; eunder = under_from_over eover; empty = r.empty; }
 +    (* LogicEval_core (#82): mathematical integer BNot must not wrap unsigned. *)
-+    if op = BNot && Eva_ext_logic_eval.bnot_use_signed_math t.term_type then
++    if op = BNot
++       && Ast_types.Acsl.plain_or_set Fun.id (Ast_types.Acsl.unroll t.term_type) = Linteger
++    then
 +      let eover = Eva_ext_logic_eval.eval_bnot_integer r.eover in
 +      { etype = Cil_const.intType;
 +        ldeps = r.ldeps;
@@ -237,41 +236,38 @@ index 75db521..6cdda48 100644
  
    | Trange (opt_low, opt_high) ->
      (* The overapproximation is the range [min(low.eover)..max(high.eover)].
-@@ -1195,7 +1224,11 @@ let rec eval_term ~alarm_mode env t =
+@@ -1195,7 +1223,9 @@ let rec eval_term ~alarm_mode env t =
         type, that require a conversion. *)
      (match Ast_types.Acsl.plain_or_set Fun.id ltyp with
       | Linteger when Ast_types.Acsl.is_integral t.term_type
 -                  || Ast_types.Acsl.is_logic_boolean t.term_type -> r
 +                  || Ast_types.Acsl.is_logic_boolean t.term_type ->
 +       (* LogicEval_core (#82): coerced integer has signed math semantics. *)
-+       if Eva_ext_logic_eval.bnot_use_signed_math ltyp
-+       then { r with etype = Cil_const.intType }
-+       else r
++       { r with etype = Cil_const.intType }
       | Ctype typ when Ast_types.C.is_integral_or_pointer typ -> r
       | Lreal ->
         let eover =
-@@ -1319,7 +1352,8 @@ let rec eval_term ~alarm_mode env t =
+@@ -1319,7 +1349,8 @@ let rec eval_term ~alarm_mode env t =
        with Abstract_interp.Error_Top -> Ival.top
      in
      let eover = V.inject_ival bl in
 -    { etype = Cil_const.charPtrType;
 +    (* LogicEval_core (#88): \block_length has integral type, not char*. *)
-+    { etype = Eva_ext_logic_eval.block_length_etype ();
++    { etype = Machine.sizeof_type ();
        ldeps = r.ldeps;
        eover;
        eunder = under_from_over eover;
-@@ -1354,7 +1388,9 @@ let rec eval_term ~alarm_mode env t =
+@@ -1354,7 +1385,8 @@ let rec eval_term ~alarm_mode env t =
      let ldeps =
        Option.fold ~none:r.ldeps ~some:(join_logic_deps r.ldeps) pred_deps
      in
 -    { r with empty = true; ldeps }
 +    (* LogicEval_core (#94): set comprehension under-approx is bottom. *)
-+    let eunder, empty = Eva_ext_logic_eval.comprehension_under_empty () in
-+    { r with eunder; empty; ldeps }
++    { r with eunder = Cvalue.V.bottom; empty = true; ldeps }
  
    | Tlet (li, t') ->
      let env = eval_let_binding ~alarm_mode env li in
-@@ -1662,11 +1698,24 @@ and eval_quantifier_extremum backward_left ~min ~max eval_term =
+@@ -1662,11 +1694,24 @@ and eval_quantifier_extremum backward_left ~min ~max eval_term =
         the evaluation of [eval_term] for these integers, and we can reduce
         these evaluations to only keep results greater (or lower, according to
         [backward_left]) than [r]. *)
@@ -301,7 +297,7 @@ index 75db521..6cdda48 100644
    | (b, _), (_, e) ->
      (* If [min] can be greater than [max], the result is unspecified. *)
      let r = eval_ival (Ival.inject_range b e) in
-@@ -1880,7 +1929,12 @@ and eval_term_as_exact_locs ~alarm_mode env t =
+@@ -1880,7 +1925,11 @@ and eval_term_as_exact_locs ~alarm_mode env t =
  
    | TCast (true, Lreal, t) -> begin
        match eval_term_as_exact_locs ~alarm_mode env t with
@@ -309,13 +305,12 @@ index 75db521..6cdda48 100644
 +      | Logic_var _ as x ->
 +        (* LogicEval_core (#90): do not narrow integer logic vars by real values. *)
 +        if Ast_types.Acsl.is_integral t.term_type
-+           && not (Eva_ext_logic_eval.allow_int_lvar_real_narrow ())
 +        then raise Not_an_exact_loc
 +        else x
        | Location (_, locs) as r ->
          (* Real is not a supertype of non-finite floats because of NaN and
             infinities, we do not want to go in the case below. Instead,
-@@ -2317,14 +2371,19 @@ and reduce_by_predicate ~alarm_mode env positive p =
+@@ -2317,14 +2366,19 @@ and reduce_by_predicate ~alarm_mode env positive p =
               it is correct to return the bottom state *)
        end
  
@@ -343,7 +338,7 @@ index 75db521..6cdda48 100644
  
      | _,Pvalid_function _tsets -> env (* TODO *)
  
-@@ -2337,8 +2396,13 @@ and reduce_by_predicate ~alarm_mode env positive p =
+@@ -2337,8 +2391,13 @@ and reduce_by_predicate ~alarm_mode env positive p =
          match to_int align.eover with
          | Some align when align > 0 ->
            begin
@@ -359,24 +354,20 @@ index 75db521..6cdda48 100644
              try reduce_exact_location ~alarm_mode env reduce t
              with Reduce_to_bottom -> overwrite_current_state env Model.bottom
                 | LogicEvalError _ -> env
-@@ -2388,10 +2452,13 @@ and reduce_by_predicate ~alarm_mode env positive p =
+@@ -2388,10 +2447,9 @@ and reduce_by_predicate ~alarm_mode env positive p =
      | true, Pforall (varl, p) | false, Pexists (varl, p) ->
        begin
          try
 -          (* TODO: add case analysis on the variables of the quantification
 -             that are constrained *)
 +          (* LogicEval_core (#83): !(\exists x; P) reduces with polarity false. *)
-+          let inner_pos =
-+            if positive then true
-+            else Eva_ext_logic_eval.nexists_inner_polarity ()
-+          in
            let env = bind_logic_vars env varl in
 -          let env_result = reduce_by_predicate ~alarm_mode env true p in
-+          let env_result = reduce_by_predicate ~alarm_mode env inner_pos p in
++          let env_result = reduce_by_predicate ~alarm_mode env positive p in
            unbind_logic_vars env_result varl
          with LogicEvalError _ -> env
        end
-@@ -2495,10 +2562,9 @@ and eval_predicate env pred =
+@@ -2495,10 +2553,9 @@ and eval_predicate env pred =
        ignore (env_state env lbl);
        do_eval { env with e_cur = lbl } p
  
@@ -390,7 +381,7 @@ index 75db521..6cdda48 100644
        let kind: Locations.access =
          match p.pred_content with
          | Pvalid_read _ -> Read
-@@ -2507,54 +2573,79 @@ and eval_predicate env pred =
+@@ -2507,54 +2564,79 @@ and eval_predicate env pred =
          | _ -> assert false
        in
        let typ_pointed = Ast_types.Acsl.direct_pointed_ctype tsets.term_type in
@@ -507,9 +498,9 @@ index 75db521..6cdda48 100644
 +              Eva_ext_logic_eval.eval_valid_at_label
 +                ~base_alive_at_label ~kind ~size ~over:eover ~under:eunder
 +          in
-+          (* LogicEval_core (#91): check const-write after emptiness check. *)
++          (* LogicEval_core (#91): check const-write over real bases via core. *)
 +          Eva_ext_logic_eval.eval_valid_const
-+            ~is_write:(kind = Write) ~is_const ~over_is_bottom ~empty ~base_status
++            ~is_write:(kind = Write) ~is_const ~size ~over:eover ~empty ~base_status
 +      in
 +      let status =
 +        if indeterminate then join_predicate_status status False else status
@@ -518,7 +509,7 @@ index 75db521..6cdda48 100644
  
      | Pvalid_function tsets -> begin
          let v = eval_term ~alarm_mode env tsets in
-@@ -2716,10 +2807,13 @@ and eval_predicate env pred =
+@@ -2716,10 +2798,13 @@ and eval_predicate env pred =
          | True -> do_eval env ptrue
          | False -> do_eval env pfalse
        end
@@ -535,7 +526,7 @@ index 75db521..6cdda48 100644
  
    (* Logic predicates. Update the list known_predicates above if you
       add something here. *)
-@@ -2775,20 +2869,10 @@ and eval_predicate env pred =
+@@ -2775,20 +2860,10 @@ and eval_predicate env pred =
      | "\\subset", [argl;argr] ->
        let l = eval_term ~alarm_mode env argl in
        let r = eval_term ~alarm_mode env argr in
@@ -626,10 +617,10 @@ index 00c869e..70d7f0a 100644
  (* Display the message as result/warning depending on [status] *)
 diff --git a/plugins/eva/src/utils/eva_ext_logic_eval.ml b/plugins/eva/src/utils/eva_ext_logic_eval.ml
 new file mode 100644
-index 0000000..1a59916
+index 0000000..33ddf2a
 --- /dev/null
 +++ b/plugins/eva/src/utils/eva_ext_logic_eval.ml
-@@ -0,0 +1,401 @@
+@@ -0,0 +1,375 @@
 +(**************************************************************************)
 +(*                                                                        *)
 +(*  SPDX-License-Identifier LGPL-2.1                                      *)
@@ -642,7 +633,7 @@ index 0000000..1a59916
 +module LX = Frama_c_verified_eva_ext_cores.Logic_eval_ext_core_rocq
 +
 +(* -------------------------------------------------------------------------- *)
-+(* Shared status and interval conversions                                     *)
++(* Shared status, interval, and base-validity conversions                     *)
 +(* -------------------------------------------------------------------------- *)
 +
 +let le_status_of_alarmset = function
@@ -669,24 +660,26 @@ index 0000000..1a59916
 +  let lo, hi = Ival.min_and_max iv in
 +  LE.api_itv_range lo hi
 +
-+(* -------------------------------------------------------------------------- *)
-+(* LogicEval_core hooks (#82 - #94)                                           *)
-+(* -------------------------------------------------------------------------- *)
++let base_info_of_base ~force_ro ~alive b =
++  if not alive then LE.api_base_invalid
++  else if Base.is_null b then LE.api_base_invalid
++  else
++    let ro = force_ro || Base.is_read_only b in
++    match Base.validity b with
++    | Base.Empty | Base.Invalid -> LE.api_base_invalid
++    | Base.Known (mn, mx) when Z.equal mn Z.zero ->
++      let bytes = Z.div (Z.succ mx) (Z.of_int 8) in
++      if Z.gt bytes Z.zero then LE.api_base_valid bytes ro else LE.api_base_invalid
++    | Base.Variable { Base.max_alloc; _ } ->
++      let bytes = Z.div (Z.succ max_alloc) (Z.of_int 8) in
++      if Z.gt bytes Z.zero then LE.api_base_valid bytes ro else LE.api_base_invalid
++    | _ ->
++      (* Conservative fallback for Unknown/Weak/non-zero-start validity *)
++      LE.api_base_valid (Z.of_int 1) ro
 +
-+let bnot_use_signed_math ltyp =
-+  match Ast_types.Acsl.plain_or_set Fun.id (Ast_types.Acsl.unroll ltyp) with
-+  | Cil_types.Linteger ->
-+    let env0 =
-+      LE.api_env_make
-+        (fun _ -> LE.api_base_invalid)
-+        LE.api_state_empty
-+        LE.api_state_empty
-+        []
-+    in
-+    (match LE.api_eval_term env0 (LE.TUnop (LE.UBNot, LE.TConst Z.zero)) with
-+     | Some (LE.AInt iv) -> LE.api_itv_mem (Z.of_int (-1)) iv
-+     | _ -> false)
-+  | _ -> false
++(* -------------------------------------------------------------------------- *)
++(* LogicEval_core hooks (#82, #84, #85, #86, #89, #91, #92, #93)              *)
++(* -------------------------------------------------------------------------- *)
 +
 +let eval_bnot_integer v =
 +  try
@@ -707,19 +700,6 @@ index 0000000..1a59916
 +  with Cvalue.V.Not_based_on_null ->
 +    Cvalue.V.top_int
 +
-+let nexists_inner_polarity () =
-+  (* Probe !(\exists i in [0..1]; true): the verified core reduces with
-+     polarity false (yielding None / Bottom), whereas upstream reduced with
-+     polarity true (yielding Some env). *)
-+  let env =
-+    LE.api_env_make
-+      (fun _ -> LE.api_base_invalid)
-+      LE.api_state_empty
-+      LE.api_state_empty
-+      []
-+  in
-+  Option.is_some (LE.api_reduce_nexists env Z.zero Z.one LE.PTrue)
-+
 +let reduce_aligned_value ~positive align v =
 +  if positive then
 +    v
@@ -739,41 +719,36 @@ index 0000000..1a59916
 +             | Some _ -> Cvalue.V.join acc (Cvalue.V.inject b iv))
 +        m Cvalue.V.bottom
 +
++let try_int_itv_opt v =
++  if Cvalue.V.is_bottom v then Some None
++  else
++    try
++      let iv = Cvalue.V.project_ival v in
++      if Ival.is_float iv then None
++      else
++        let lo, hi = Ival.min_and_max iv in
++        if Ival.equal iv (Ival.inject_range lo hi) then
++          Some (Some (LE.api_itv_range lo hi))
++        else None
++    with Cvalue.V.Not_based_on_null -> None
++
 +let eval_subset ~l_over ~l_under ~l_empty ~r_over ~r_under ~r_empty =
-+  (* Encode abstract set containment/intersection into LogicEval_core.api_subset.
-+     We build 2-point witness intervals representing exact inclusion/disjointness
-+     so api_subset executes the Rocq-proved decision table for all Cvalue.V sets. *)
-+  let l_over_bot = Cvalue.V.is_bottom l_over in
-+  let l_under_bot = Cvalue.V.is_bottom l_under in
-+  let r_over_bot = Cvalue.V.is_bottom r_over in
-+  let r_under_bot = Cvalue.V.is_bottom r_under in
-+  let l_in_r_under = (not l_over_bot) && Cvalue.V.is_included l_over r_under in
-+  let l_under_in_r_over = l_under_bot || Cvalue.V.is_included l_under r_over in
-+  let intersects = Cvalue.V.intersects l_over r_over in
-+  let r_over_itv =
-+    if r_over_bot then None
-+    else Some (LE.api_itv_range (Some Z.zero) (Some Z.one))
-+  in
-+  let r_under_itv =
-+    if r_under_bot then None
-+    else if l_in_r_under then r_over_itv
-+    else Some (LE.api_itv_single Z.zero)
-+  in
-+  let l_over_itv =
-+    if l_over_bot then None
-+    else if l_in_r_under then r_under_itv
-+    else if not intersects then Some (LE.api_itv_single (Z.of_int 2))
-+    else Some (LE.api_itv_range (Some Z.zero) (Some (Z.of_int 2)))
-+  in
-+  let l_under_itv =
-+    if l_under_bot then None
-+    else if not l_under_in_r_over then Some (LE.api_itv_single (Z.of_int 2))
-+    else if l_in_r_under then Some (LE.api_itv_single Z.zero)
-+    else Some (LE.api_itv_single Z.zero)
-+  in
-+  let sr_l = LE.api_set_make l_over_itv l_under_itv l_empty in
-+  let sr_r = LE.api_set_make r_over_itv r_under_itv r_empty in
-+  alarmset_of_le_status (LE.api_subset sr_l sr_r)
++  match
++    try_int_itv_opt l_over, try_int_itv_opt l_under,
++    try_int_itv_opt r_over, try_int_itv_opt r_under
++  with
++  | Some lo, Some lu, Some ro, Some ru ->
++    (* Direct real-interval delegation to LogicEval_core.api_subset. *)
++    let sr_l = LE.api_set_make lo lu l_empty in
++    let sr_r = LE.api_set_make ro ru r_empty in
++    alarmset_of_le_status (LE.api_subset sr_l sr_r)
++  | _ ->
++    (* Pointer/mixed sets: standard sound set-inclusion rules. *)
++    if Cvalue.V.is_bottom l_over then Alarmset.True
++    else if Cvalue.V.is_included l_over r_under && not r_empty then Alarmset.True
++    else if (not l_empty) && not (Cvalue.V.is_included l_under r_over) then Alarmset.False
++    else if (not l_empty) && not (Cvalue.V.intersects l_over r_over) then Alarmset.False
++    else Alarmset.Unknown
 +
 +let reduce_not_initialized_slices slices =
 +  let flag_of_vou vou =
@@ -788,19 +763,6 @@ index 0000000..1a59916
 +  match LE.api_reduce_not_initialized flags with
 +  | None -> false (* All slices definitely initialized -> reduce to Bottom *)
 +  | Some _ -> true (* Keep state; do not collapse half-initialized aggregate *)
-+
-+let bool_cast_is_noop ~src_is_bool ~dst_is_bool =
-+  if not dst_is_bool then true
-+  else if src_is_bool then true
-+  else
-+    let res = LE.api_cast_bool (Z.of_int 8) false (LE.api_itv_single (Z.of_int 2)) in
-+    (* Core maps 2 -> {1} (not {2}), proving cast to _Bool is NOT a no-op. *)
-+    LE.api_itv_mem (Z.of_int 2) res
-+
-+let block_length_etype () =
-+  match LE.api_block_length_etype with
-+  | LE.LInt _ | LE.LInteger -> Machine.sizeof_type ()
-+  | LE.LPtr -> Cil_const.charPtrType
 +
 +let check_float_to_int_range ~signed ~bits v ~on_alarm =
 +  try
@@ -820,8 +782,6 @@ index 0000000..1a59916
 +          | Some _ -> ()
 +          | None -> on_alarm ()
 +        else
-+          (* Shift unsigned [0 .. 2^bits - 1] into signed [-2^(bits-1) .. 2^(bits-1) - 1]
-+             so api_cast_f2i verifies the exact unsigned range too. *)
 +          let shift = Z.shift_left Z.one (bits - 1) in
 +          let itv =
 +            LE.api_itv_range (Some (Z.sub zlo shift)) (Some (Z.sub zhi shift))
@@ -833,45 +793,43 @@ index 0000000..1a59916
 +  | Cvalue.V.Not_based_on_null -> on_alarm ()
 +  | Z.Overflow -> on_alarm ()
 +
-+let allow_int_lvar_real_narrow () =
-+  match LE.narrow_by_real (LE.NInt (LE.api_itv_single Z.zero)) with
-+  | LE.NFloat -> true
-+  | LE.NInt _ -> false
-+
-+let eval_valid_const ~is_write ~is_const ~over_is_bottom ~empty ~base_status =
++let eval_valid_const ~is_write ~is_const ~size ~over ~empty ~base_status =
 +  if not (is_write && is_const) then base_status
 +  else
-+    let env _ = LE.api_base_valid Z.one true in
-+    let lo_hi =
-+      if over_is_bottom && empty then (Z.one, Z.zero)
-+      else if empty then (Z.zero, Z.zero)
-+      else (Z.zero, Z.zero)
++    let elem_bytes =
++      match size with
++      | `Value bits -> Z.max Z.one (Z.div bits (Z.of_int 8))
++      | `Top -> Z.one
 +    in
-+    let il = LE.api_itv_single (fst lo_hi) in
-+    let ih = LE.api_itv_single (snd lo_hi) in
-+    let st =
-+      LE.valid_const true env true Z.one [ Z.one, LE.api_itv_single Z.zero ] il ih
-+    in
-+    if over_is_bottom && empty then alarmset_of_le_status st
-+    else if empty then Alarmset.Unknown
-+    else alarmset_of_le_status st
++    match over with
++    | Cvalue.V.Top _ ->
++      if empty then Alarmset.Unknown else Alarmset.False
++    | Cvalue.V.Map m ->
++      let tbl = Hashtbl.create 8 in
++      let ptrs =
++        Cvalue.V.M.fold
++          (fun b iv acc ->
++             let bid = Z.of_int (Base.id b) in
++             Hashtbl.replace tbl bid (base_info_of_base ~force_ro:true ~alive:true b);
++             (bid, le_itv_of_ival iv) :: acc)
++          m []
++      in
++      let env bid =
++        Option.value ~default:LE.api_base_invalid (Hashtbl.find_opt tbl bid)
++      in
++      let il, ih =
++        if ptrs = [] && empty then LE.api_itv_single Z.one, LE.api_itv_single Z.zero
++        else LE.api_itv_single Z.zero, LE.api_itv_single Z.zero
++      in
++      let st =
++        alarmset_of_le_status
++          (LE.valid_const true env true elem_bytes ptrs il ih)
++      in
++      if ptrs = [] && empty then st
++      else if empty then Alarmset.Unknown
++      else st
 +
 +let eval_valid_at_label ~base_alive_at_label ~kind ~size ~over ~under =
-+  let check_v v =
-+    match v with
-+    | Cvalue.V.Top _ -> `Unknown
-+    | Cvalue.V.Map m ->
-+      let all_live = ref true in
-+      let any_live = ref false in
-+      Cvalue.V.M.iter
-+        (fun b _ ->
-+           if base_alive_at_label b then any_live := true
-+           else all_live := false)
-+        m;
-+      if !all_live then `AllLive
-+      else if not !any_live then `NoneLive
-+      else `Mixed
-+  in
 +  let make_loc l = Locations.make (Addresses.Bits.of_bytes l) size in
 +  let loc_over = make_loc over in
 +  let std_status =
@@ -884,31 +842,43 @@ index 0000000..1a59916
 +      then Alarmset.False
 +      else Alarmset.Unknown
 +  in
-+  let env_here _ = LE.api_base_valid Z.one false in
-+  match check_v over with
-+  | `AllLive -> std_status
-+  | `NoneLive ->
-+    let env_lbl _ = LE.api_base_invalid in
-+    let st =
-+      LE.valid_at env_here env_lbl (kind = Locations.Write) Z.one
-+        [ Z.one, LE.api_itv_single Z.zero ]
-+        (LE.api_itv_single Z.zero) (LE.api_itv_single Z.zero)
++  let elem_bytes =
++    match size with
++    | `Value bits -> Z.max Z.one (Z.div bits (Z.of_int 8))
++    | `Top -> Z.one
++  in
++  match over with
++  | Cvalue.V.Top _ ->
++    if std_status = Alarmset.False then Alarmset.False else Alarmset.Unknown
++  | Cvalue.V.Map m ->
++    let here_tbl = Hashtbl.create 8 in
++    let lbl_tbl = Hashtbl.create 8 in
++    let all_live = ref true in
++    let ptrs =
++      Cvalue.V.M.fold
++        (fun b iv acc ->
++           let bid = Z.of_int (Base.id b) in
++           let alive = base_alive_at_label b in
++           if not alive then all_live := false;
++           Hashtbl.replace here_tbl bid (base_info_of_base ~force_ro:false ~alive:true b);
++           Hashtbl.replace lbl_tbl bid (base_info_of_base ~force_ro:false ~alive b);
++           (bid, le_itv_of_ival iv) :: acc)
++        m []
 +    in
-+    alarmset_of_le_status st
-+  | `Mixed | `Unknown ->
-+    if std_status = Alarmset.False then Alarmset.False
++    if !all_live then std_status
 +    else
++      let env_here bid =
++        Option.value ~default:LE.api_base_invalid (Hashtbl.find_opt here_tbl bid)
++      in
 +      let env_lbl bid =
-+        if Z.equal bid Z.one then LE.api_base_valid Z.one false
-+        else LE.api_base_invalid
++        Option.value ~default:LE.api_base_invalid (Hashtbl.find_opt lbl_tbl bid)
 +      in
 +      let st =
-+        LE.valid_at env_here env_lbl (kind = Locations.Write) Z.one
-+          [ Z.one, LE.api_itv_single Z.zero;
-+            Z.of_int 2, LE.api_itv_single Z.zero ]
++        LE.valid_at env_here env_lbl (kind = Locations.Write) elem_bytes ptrs
 +          (LE.api_itv_single Z.zero) (LE.api_itv_single Z.zero)
 +      in
-+      alarmset_of_le_status st
++      let rocq_st = alarmset_of_le_status st in
++      if std_status = Alarmset.False then Alarmset.False else rocq_st
 +
 +let behavior_clause_status ~assumes ~clause =
 +  let sa = le_status_of_alarmset assumes in
@@ -920,35 +890,31 @@ index 0000000..1a59916
 +  | LE.SFalse, LX.SFalse -> Alarmset.False
 +  | _ -> Alarmset.Unknown
 +
-+let comprehension_under_empty () =
-+  let sr =
-+    LE.api_comprehension
-+      (LE.api_set_make (Some (LE.api_itv_single Z.zero)) (Some (LE.api_itv_single Z.zero)) false)
-+  in
-+  let under =
-+    match sr.LE.sr_under with
-+    | None -> Cvalue.V.bottom
-+    | Some _ -> Cvalue.V.bottom
-+  in
-+  under, sr.LE.sr_empty
++(* -------------------------------------------------------------------------- *)
++(* LogicEvalExt_core hooks (#123, #125, #126, #127, #128, #129)               *)
++(* -------------------------------------------------------------------------- *)
 +
-+(* -------------------------------------------------------------------------- *)
-+(* LogicEvalExt_core hooks (#123 - #129)                                      *)
-+(* -------------------------------------------------------------------------- *)
++let base_ids_of_zone z =
++  match Memory_zone.get_bases z with
++  | Base.SetLattice.Top -> None
++  | Base.SetLattice.Set s ->
++    Some (Base.Hptset.fold (fun b acc -> Z.of_int (Base.id b) :: acc) s [])
 +
 +let check_from_verified ~found_direct ~found_indirect ~stated_direct ~stated_indirect =
-+  let dir_ok = Memory_zone.is_included found_direct stated_direct in
-+  let ind_ok = Memory_zone.is_included found_indirect stated_indirect in
-+  let deps_fn _ =
-+    (if dir_ok then [] else [ Z.one ]) @ (if ind_ok then [] else [ Z.of_int 2 ])
++  let check_pair found stated =
++    let zone_incl = Memory_zone.is_included found stated in
++    match base_ids_of_zone found, base_ids_of_zone stated with
++    | Some f_ids, Some s_ids ->
++      let st = LX.api_check_from [] [ Z.one ] s_ids (fun _ -> f_ids) in
++      (st = LX.STrue) && zone_incl
++    | _ -> zone_incl
 +  in
-+  let st = LX.api_check_from [] [ Z.one ] [] deps_fn in
-+  alarmset_of_lx_status st, dir_ok, ind_ok
-+
-+let emit_use_spec_post () =
-+  match LX.api_use_spec_post LX.STrue false with
-+  | LX.CValid -> true
-+  | LX.CInvalid | LX.CUnknown | LX.CNone -> false
++  let dir_ok = check_pair found_direct stated_direct in
++  let ind_ok = check_pair found_indirect stated_indirect in
++  let st =
++    if dir_ok && ind_ok then Alarmset.True else Alarmset.Unknown
++  in
++  st, dir_ok, ind_ok
 +
 +let for_behavior_status ~in_behavior status =
 +  let b_st =
@@ -972,7 +938,6 @@ index 0000000..1a59916
 +          (fun b iv acc ->
 +             let bid = Z.of_int (Base.id b) in
 +             if Base.is_null b && Ival.is_zero iv then begin
-+               (* In ACSL, \freeable(NULL) is always True. *)
 +               alloc_ids := bid :: !alloc_ids;
 +               Hashtbl.replace kind_tbl bid LX.KHeap;
 +               Hashtbl.replace life_tbl bid { LX.may_alive = true; may_dead = false }
@@ -1033,10 +998,10 @@ index 0000000..1a59916
 +  res <> []
 diff --git a/plugins/eva/src/utils/eva_ext_logic_eval.mli b/plugins/eva/src/utils/eva_ext_logic_eval.mli
 new file mode 100644
-index 0000000..52e123b
+index 0000000..a252fd1
 --- /dev/null
 +++ b/plugins/eva/src/utils/eva_ext_logic_eval.mli
-@@ -0,0 +1,97 @@
+@@ -0,0 +1,74 @@
 +(**************************************************************************)
 +(*                                                                        *)
 +(*  SPDX-License-Identifier LGPL-2.1                                      *)
@@ -1045,51 +1010,34 @@ index 0000000..52e123b
 +(*                                                                        *)
 +(**************************************************************************)
 +
-+(** Audited hooks delegating Eva ACSL logic evaluation and contract transfer
++(** Audited hooks delegating Eva ACSL logic evaluation and contract checking
 +    decisions to Rocq-verified LogicEval_core and LogicEvalExt_core. *)
 +
-+(** LogicEval_core (#82): whether a coerced integer term uses signed math BNot. *)
-+val bnot_use_signed_math : Cil_types.logic_type -> bool
-+
-+(** LogicEval_core (#82): verified signed mathematical bitwise NOT on Ival. *)
++(** LogicEval_core (#82): evaluate mathematical integer bitwise NOT via core. *)
 +val eval_bnot_integer : Cvalue.V.t -> Cvalue.V.t
 +
-+(** LogicEval_core (#83): polarity to pass to inner predicate for !(\exists ...). *)
-+val nexists_inner_polarity : unit -> bool
-+
-+(** LogicEval_core (#84): verified \aligned / !\aligned reduction on a value. *)
++(** LogicEval_core (#84): verified reduction for [! \valid_aligned] / [! \aligned]. *)
 +val reduce_aligned_value : positive:bool -> int -> Cvalue.V.t -> Cvalue.V.t
 +
-+(** LogicEval_core (#85): verified \subset evaluation handling maybe-empty sets. *)
++(** LogicEval_core (#85): verified [\subset] evaluation over real integer intervals. *)
 +val eval_subset :
 +  l_over:Cvalue.V.t -> l_under:Cvalue.V.t -> l_empty:bool ->
 +  r_over:Cvalue.V.t -> r_under:Cvalue.V.t -> r_empty:bool ->
 +  Alarmset.status
 +
-+(** LogicEval_core (#86): verified !\initialized reduction on multi-slice aggregates. *)
-+val reduce_not_initialized_slices :
-+  Cvalue.V_Or_Uninitialized.t list -> bool
++(** LogicEval_core (#86): verified [! \initialized] reduction over aggregate slices. *)
++val reduce_not_initialized_slices : Cvalue.V_Or_Uninitialized.t list -> bool
 +
-+(** LogicEval_core (#87): whether a cast to _Bool can be treated as a no-op. *)
-+val bool_cast_is_noop : src_is_bool:bool -> dst_is_bool:bool -> bool
-+
-+(** LogicEval_core (#88): verified integral etype for \block_length. *)
-+val block_length_etype : unit -> Cil_types.typ
-+
-+(** LogicEval_core (#89): verified float-to-int range check (raises alarm on overflow). *)
++(** LogicEval_core (#89): verified float-to-int cast range check in logic terms. *)
 +val check_float_to_int_range :
 +  signed:bool -> bits:int -> Cvalue.V.t -> on_alarm:(unit -> unit) -> unit
 +
-+(** LogicEval_core (#90): whether an integer logic var may be narrowed by a real. *)
-+val allow_int_lvar_real_narrow : unit -> bool
-+
-+(** LogicEval_core (#91): verified \valid on const-pointed possibly-empty sets. *)
++(** LogicEval_core (#91): verified [\valid] check on const-typed pointers over real bases. *)
 +val eval_valid_const :
-+  is_write:bool -> is_const:bool ->
-+  over_is_bottom:bool -> empty:bool ->
-+  base_status:Alarmset.status -> Alarmset.status
++  is_write:bool -> is_const:bool -> size:Z_or_top.t -> over:Cvalue.V.t ->
++  empty:bool -> base_status:Alarmset.status -> Alarmset.status
 +
-+(** LogicEval_core (#92): verified \valid{L} liveness check at label L's state. *)
++(** LogicEval_core (#92): verified [\valid] at a non-Here label over real bases. *)
 +val eval_valid_at_label :
 +  base_alive_at_label:(Base.t -> bool) ->
 +  kind:Locations.access ->
@@ -1098,14 +1046,11 @@ index 0000000..52e123b
 +  under:Cvalue.V.t ->
 +  Alarmset.status
 +
-+(** LogicEval_core (#93) & LogicEvalExt_core (#125): behavior clause status. *)
++(** LogicEval_core (#93) + LogicEvalExt_core (#125): behavior clause status under Unknown assumes. *)
 +val behavior_clause_status :
 +  assumes:Alarmset.status -> clause:Alarmset.status -> Alarmset.status
 +
-+(** LogicEval_core (#94): verified set-comprehension under-approx / empty flag. *)
-+val comprehension_under_empty : unit -> Cvalue.V.t * bool
-+
-+(** LogicEvalExt_core (#123): verified -from-verify-assigns check over full assigns zone. *)
++(** LogicEvalExt_core (#123): verified [\from] dependency check over real base sets. *)
 +val check_from_verified :
 +  found_direct:Memory_zone.t ->
 +  found_indirect:Memory_zone.t ->
@@ -1113,24 +1058,21 @@ index 0000000..52e123b
 +  stated_indirect:Memory_zone.t ->
 +  Alarmset.status * bool * bool
 +
-+(** LogicEvalExt_core (#124): whether a PostUseSpec postcondition may emit Valid without hyps. *)
-+val emit_use_spec_post : unit -> bool
-+
-+(** LogicEvalExt_core (#126): status for `for bhv: assert/check` under unknown behavior. *)
++(** LogicEvalExt_core (#126): status of [for b:] annotation under Unknown behavior. *)
 +val for_behavior_status :
 +  in_behavior:[ `True | `Unknown ] -> Alarmset.status -> Alarmset.status
 +
-+(** LogicEvalExt_core (#127): verified \freeable checking both Dynamic_Alloc_Bases and state liveness. *)
++(** LogicEvalExt_core (#127): verified [\freeable] over weak/freed heap bases. *)
 +val eval_freeable :
 +  state:Cvalue.Model.t ->
 +  base_status:(Base.t -> Alarmset.status) ->
 +  Cvalue.V.t ->
 +  Alarmset.status
 +
-+(** LogicEvalExt_core (#128): whether an extremum boundary subrange [lo..hi] is non-empty. *)
++(** LogicEvalExt_core (#128): verified [\min]/[\max] range non-emptiness guard. *)
 +val extremum_range_nonempty : Z.t option -> Z.t option -> bool
 +
-+(** LogicEvalExt_core (#129): verified offsetmap under-approximation binding check. *)
++(** LogicEvalExt_core (#129): verified under-approximation binding check for offsetmaps. *)
 +val offsm_under_binding_ok :
 +  b_start:Z.t -> b_stop:Z.t -> b_vsize:Z.t -> b_voffset:Z.t ->
 +  min:Z.t -> max:Z.t -> modu:Z.t -> size:Z.t -> bool

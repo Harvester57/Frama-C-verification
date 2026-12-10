@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "build_seconds": 55.682,
+  "build_seconds": 50.853,
   "composition": {
     "passed": true,
     "errors": [],
@@ -202,8 +202,8 @@
   },
   "ptests": {
     "total": 794,
-    "identical": 736,
-    "differing": 58,
+    "identical": 735,
+    "differing": 59,
     "soundness_fixes": [
       {
         "test": "plugins/eva/tests/builtins/allocated.0",
@@ -334,6 +334,14 @@
         "reason": "Inherited from Unified v5 engine_patch (Taint_core #48) + LogicEvalExt_core #127: merges tainted control scopes and emits sound unknown/alarm checks."
       },
       {
+        "test": "plugins/eva/tests/traces/test4.0",
+        "reason": "Traces_core #74 fix (traces_domain.ml join_loops): joining OpenLoop with UnrollLoop invokes join_path to preserve the unrolled loop-entry epsilon edge (matching TracesGraph.v) instead of silently dropping it; final values and alarms are identical."
+      },
+      {
+        "test": "plugins/eva/tests/traces/test5.0",
+        "reason": "Traces_core #74 fix (traces_domain.ml join_loops): joining OpenLoop with UnrollLoop invokes join_path to preserve the unrolled loop-entry epsilon edge (matching TracesGraph.v) instead of silently dropping it; final values and alarms are identical."
+      },
+      {
         "test": "plugins/eva/tests/value/absolute_addresses.0",
         "reason": "FromPdgSlicing_core #314 fix (from/from_compute.ml api_from_bind): volatile absolute-address writes preserve SELF dependency instead of strong-overwriting."
       },
@@ -414,10 +422,6 @@
         "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
       },
       {
-        "test": "plugins/eva/tests/value/subset.0",
-        "reason": "LogicEval_core #85 fix (eva_ext_logic_eval.ml eval_subset): non-singleton LHS in \\subset now soundly evaluates to unknown instead of valid."
-      },
-      {
         "test": "plugins/eva/tests/value/taint.0",
         "reason": "Inherited from Unified v5 engine_patch (Taint_core #48): merges partitions at closed tainted control scopes and avoids unsound memexec reuse."
       },
@@ -478,15 +482,15 @@
       },
       "plugins/eva/tests/traces": {
         "total": 5,
-        "identical": 5,
-        "soundness_fix": 0,
+        "identical": 3,
+        "soundness_fix": 2,
         "precision": 0,
         "unexpected": 0
       },
       "plugins/eva/tests/value": {
         "total": 554,
-        "identical": 528,
-        "soundness_fix": 26,
+        "identical": 529,
+        "soundness_fix": 25,
         "precision": 0,
         "unexpected": 0
       }

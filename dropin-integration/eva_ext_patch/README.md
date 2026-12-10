@@ -1,6 +1,6 @@
 # Additive Verified Eva Extension Layer (`eva_ext_patch`, 8 Standalone Eva Cores)
 
-This directory extends Unified Drop-In v5 ([`../v5_patch/README.md`](../v5_patch/README.md)) by wiring **8 additional standalone Rocq-verified Eva cores** (`BuiltinsMem_core`, `InitScoping_core`, `Partitioning_core`, `Traces_core`, `LogicEval_core`, `Mthread_core`, `LogicEvalExt_core`, and `Numerors_core`; `0` `Admitted`, `0` custom axioms, `0` `Obj.magic`/`assert false`/`==`/mutable refs) strictly into `plugins/eva/src/` (`46` files across `7` pairwise-disjoint sub-patches) to build a single **36-core unified Frama-C binary** (`35.0~~dev`, `framac-dropin-src:local`, commit `438c6df4c2`), eliminating **67/67 confirmed live Frama-C Eva defects** (`#49`--`#56`, `#62`--`#103`, `#123`--`#139`) with `0` crashes, `0` timeouts, `0` control regressions (`67/67` controls passing), `0` unexpected upstream `ptests` regressions (`736/794` byte-identical + `58` classified `soundness_fix`), and `109/109` passing simultaneous 8-domain full-stack tests.
+This directory extends Unified Drop-In v5 ([`../v5_patch/README.md`](../v5_patch/README.md)) by wiring **8 additional standalone Rocq-verified Eva cores** (`BuiltinsMem_core`, `InitScoping_core`, `Partitioning_core`, `Traces_core`, `LogicEval_core`, `Mthread_core`, `LogicEvalExt_core`, and `Numerors_core`; `0` `Admitted`, `0` custom axioms, `0` `Obj.magic`/`assert false`/`==`/mutable refs) strictly into `plugins/eva/src/` (`46` files across `7` pairwise-disjoint sub-patches) to build a single **36-core unified Frama-C binary** (`35.0~~dev`, `framac-dropin-src:local`, commit `438c6df4c2`), eliminating **67/67 confirmed live Frama-C Eva defects** (`#49`--`#56`, `#62`--`#103`, `#123`--`#139`) with `0` crashes, `0` timeouts, `0` control regressions (`67/67` controls passing), `0` unexpected upstream `ptests` regressions (`735/794` byte-identical + `59` classified `soundness_fix`), and `109/109` passing simultaneous 8-domain full-stack tests.
 
 All earlier drop-in layers ([`../kernel_patch/verified-kernel.patch`](../kernel_patch/verified-kernel.patch), [`../engine_patch/README.md`](../engine_patch/README.md), [`../non_eva_patch/README.md`](../non_eva_patch/README.md), [`../v4_patch/README.md`](../v4_patch/README.md), [`../v5_patch/README.md`](../v5_patch/README.md), and [`../eva_plugins/build.sh`](../eva_plugins/build.sh)) remain 100% read-only and untouched; `src/kernel/`, `src/lib/`, and `share/libc/` are untouched.
 
@@ -19,14 +19,14 @@ All earlier drop-in layers ([`../kernel_patch/verified-kernel.patch`](../kernel_
 | [`./patches/mthread.patch`](./patches/mthread.patch) | Wires `Mthread_core_rocq` (`#95`--`#103`) into Eva Mthread registers, interference injection, shared-base detection, and CFG contexts (`13` files) |
 | [`./eva_ext_report.py`](./eva_ext_report.py) | Verifies composition/disjointness/hygiene, replays all 67 defect/control pairs, compares upstream `ptests` byte-for-byte, aggregates 8-domain results, and writes [`./eva_ext_dropin_report.json`](./eva_ext_dropin_report.json) |
 | [`./run_eva_ext_dropin.sh`](./run_eva_ext_dropin.sh) | Strictly offline end-to-end 36-core validation runner inside `framac-dropin-src:local` |
-| [`./ptests_classification.json`](./ptests_classification.json) | Explicit root-cause classification of all `58` upstream `ptests` differences (`58` `soundness_fix`, `0` `precision`, `0` unexpected regressions) |
+| [`./ptests_classification.json`](./ptests_classification.json) | Explicit root-cause classification of all `59` upstream `ptests` differences (`59` `soundness_fix`, `0` `precision`, `0` unexpected regressions) |
 | [`./reproducers/cases.json`](./reproducers/cases.json) | Manifest of all `67` live defect reproducers, OCaml probes, and paired sound controls |
-| [`./eva_ext_dropin_report.json`](./eva_ext_dropin_report.json) | Full offline verification report (`passed: true`, build + install `55.682s`) |
-| [`./TCB_AUDIT.md`](./TCB_AUDIT.md) | Hook-to-symbol traceability matrix for all 8 wired cores plus read-only `eva_plugins/` TCB glue reduction recommendations |
+| [`./eva_ext_dropin_report.json`](./eva_ext_dropin_report.json) | Full offline verification report (`passed: true`, build + install `50.853s`) |
+| [`./TCB_AUDIT.md`](./TCB_AUDIT.md) | Direct value-delegated hook matrix (`43` defects + live widening schedule) and audited theorem-guided structural glue table (`24` defects) plus read-only `eva_plugins/` TCB glue reduction recommendations |
 
 ## Live Defect Verification Summary (36-Core Unified Binary)
 
-All `67` live defect witnesses (`#49`--`#56`, `#62`--`#103`, `#123`--`#139`) and `67` paired controls were verified offline inside `framac-dropin-src:local` (`--network=none`) in [`./eva_ext_dropin_report.json`](./eva_ext_dropin_report.json) (36-core rebuild + install in `55.682s`):
+All `67` live defect witnesses (`#49`--`#56`, `#62`--`#103`, `#123`--`#139`) and `67` paired controls were verified offline inside `framac-dropin-src:local` (`--network=none`) in [`./eva_ext_dropin_report.json`](./eva_ext_dropin_report.json) (36-core rebuild + install in `50.853s`):
 
 | Core | Stage | Issues | Native Repro | Patched Fixed | Paired Controls | Crashes |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
@@ -42,13 +42,13 @@ All `67` live defect witnesses (`#49`--`#56`, `#62`--`#103`, `#123`--`#139`) and
 
 ## Upstream `ptests` & 8-Domain Simultaneous Validation
 
-- **Upstream Eva `ptests` (`7` suites, `794` tests total):** `736` byte-for-byte identical to native Frama-C, `58` classified `soundness_fix` (`30` inherited from Unified v5 `kernel_patch`/`engine_patch`/`unified_patch`/`v4_patch` plus `28` from the 8 wired Eva cores), `0` `precision` diffs, and **`0` unexpected regressions**:
-  - `plugins/eva/tests/value`: `528/554` identical, `26` `soundness_fix`, `0` unexpected
+- **Upstream Eva `ptests` (`7` suites, `794` tests total):** `735` byte-for-byte identical to native Frama-C, `59` classified `soundness_fix` (`30` inherited from Unified v5 `kernel_patch`/`engine_patch`/`unified_patch`/`v4_patch` plus `29` from the 8 wired Eva cores), `0` `precision` diffs, and **`0` unexpected regressions**:
+  - `plugins/eva/tests/value`: `529/554` identical, `25` `soundness_fix`, `0` unexpected
   - `plugins/eva/tests/float`: `52/55` identical, `3` `soundness_fix`, `0` unexpected
   - `plugins/eva/tests/builtins`: `48/62` identical, `14` `soundness_fix`, `0` unexpected
   - `plugins/eva/tests/secure_flow`: `71/76` identical, `5` `soundness_fix`, `0` unexpected
   - `plugins/eva/tests/numerors`: `1/2` identical, `1` `soundness_fix`, `0` unexpected
-  - `plugins/eva/tests/traces`: `5/5` identical, `0` `soundness_fix`, `0` unexpected
+  - `plugins/eva/tests/traces`: `3/5` identical, `2` `soundness_fix`, `0` unexpected
   - `plugins/eva/tests/mthread`: `31/40` identical, `9` `soundness_fix`, `0` unexpected
 - **Simultaneous 8-domain full-stack suite (`-eva-domains cvalue,verified-sign,verified-equality,verified-symbolic-locs,verified-taint,verified-octagon,verified-gauges,verified-bitwise,verified-multidim`):** **`109/109` passed** (`0` failures, `0` crashes).
 

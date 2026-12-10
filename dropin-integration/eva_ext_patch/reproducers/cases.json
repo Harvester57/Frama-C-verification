@@ -2084,9 +2084,8 @@
       "native_check": {
         "rc": 0,
         "must_contain": [
-          "BACK_JOINS=1",
-          "EPS_OK=0",
-          "EPS_FAIL=1"
+          "PROBE_81_NATIVE BACK_JOINS=1",
+          "PROBE_81_BACK_EDGE"
         ]
       },
       "patched_check": {

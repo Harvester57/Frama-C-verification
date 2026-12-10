@@ -13,7 +13,6 @@ let () =
     let kf, _ = Globals.entry_point () in
     let ret = Kernel_function.find_return kf in
     let back_joins = ref 0 in
-    let upstream_ok = ref 0 in
     (match D.Store.get_state (Eva__Domain_store.Before ret) with
      | `Value st ->
        let (_, g) = cur_node_and_graph (TD.current st) in
@@ -22,12 +21,10 @@ let () =
            match e.TD.edge_trans with
            | TD.Msg "join" when TD.Node.compare src e.TD.edge_dst > 0 ->
              incr back_joins;
-             (* Upstream Graph.epsilon_path guards recursion on Node.compare current stop <= 0,
-                so any backward join edge (src > dst) fails upstream reachability. *)
-             if TD.Node.compare src e.TD.edge_dst <= 0 then incr upstream_ok
+             Format.printf "PROBE_81_BACK_EDGE %a -> %a@."
+               TD.Node.pretty src TD.Node.pretty e.TD.edge_dst
            | _ -> ()
          ) edges
        ) g
      | _ -> ());
-    Printf.printf "PROBE_81 BACK_JOINS=%d EPS_OK=%d EPS_FAIL=%d\n%!"
-      !back_joins !upstream_ok (!back_joins - !upstream_ok))
+    Printf.printf "PROBE_81_NATIVE BACK_JOINS=%d\n%!" !back_joins)

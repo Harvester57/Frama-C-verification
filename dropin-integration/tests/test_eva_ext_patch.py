@@ -123,6 +123,23 @@ def test_eva_ext_subpatch_disjointness_boundaries_and_core_routing() -> None:
         patch_text = (EVA_EXT / "patches" / f"{sub}.patch").read_text(encoding="utf-8")
         for mod in mods:
             assert mod in patch_text, f"{sub}.patch missing {mod} routing"
+        added_lines = "\n".join(
+            line[1:] for line in patch_text.splitlines() if line.startswith("+") and not line.startswith("+++")
+        )
+        # Anti-fake-wiring: zero zero-argument `unit -> bool` constant probes
+        assert not re.search(r"val\s+[a-z0-9_]+\s*:\s*unit\s*->\s*bool\b", added_lines), (
+            f"{sub}.patch declares a unit -> bool constant probe"
+        )
+        # Anti-dead-code: zero identical-branch `if ... then X else X` or `None -> X | Some _ -> X`
+        for m in re.finditer(r"\bthen\s+(\S+)\s+else\s+(\S+)", added_lines):
+            assert m.group(1) != m.group(2), f"{sub}.patch has dead-coded branch: {m.group(0)}"
+        for m in re.finditer(r"None\s*->\s*([^\n|]+)\|\s*Some\s+_\s*->\s*([^\n|]+)", added_lines):
+            assert m.group(1).strip() != m.group(2).strip(), f"{sub}.patch has dead-coded match: {m.group(0)}"
+
+    # Non-tautological #81 native probe check
+    probe81 = (EVA_EXT / "reproducers" / "traces" / "traces_probe_81.ml").read_text(encoding="utf-8")
+    assert "PROBE_81_NATIVE BACK_JOINS=" in probe81
+    assert "if TD.Node.compare src e.TD.edge_dst <= 0" not in probe81
 
     # Zero vendored extracted OCaml files inside dropin-integration/eva_ext_patch
     vendored = list(EVA_EXT.rglob("*_core_rocq.ml*"))

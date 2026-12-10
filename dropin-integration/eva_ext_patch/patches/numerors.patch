@@ -122,10 +122,10 @@ index 9e991cb..0d6e01e 100644
  end
 diff --git a/plugins/eva/src/utils/eva_ext_numerors.ml b/plugins/eva/src/utils/eva_ext_numerors.ml
 new file mode 100644
-index 0000000..8aa369d
+index 0000000..aa879bc
 --- /dev/null
 +++ b/plugins/eva/src/utils/eva_ext_numerors.ml
-@@ -0,0 +1,175 @@
+@@ -0,0 +1,156 @@
 +(**************************************************************************)
 +(*                                                                        *)
 +(*  SPDX-License-Identifier LGPL-2.1                                      *)
@@ -244,27 +244,15 @@ index 0000000..8aa369d
 +  let iv = nc_itv_of_bounds (lo, hi) in
 +  bounds_of_nc_itv (NC.api_itv_sqrt iv)
 +
-+let sqrt_uses_result_scale () =
-+  (* Probe sqrt(1e-6) with absolute error 1e-16: core scales by sqrt(x) (~1e-3),
-+     not x (~1e-6), yielding |abs| > 1e-15. *)
-+  let x = { NC.qnum = Z.one; qden = Z.of_int 1000000 } in
-+  let err = { NC.qnum = Z.one; qden = Z.of_string "10000000000000000" } in
-+  let v =
-+    NC.VRepr
-+      { NC.exact = NC.api_itv_singleton x;
-+        absolute = { NC.lo = Some { NC.qnum = Z.neg err.NC.qnum; qden = err.NC.qden };
-+                     hi = Some err };
-+        relative = NC.api_itv_top;
-+        format = NC.F64 }
-+  in
++let sqrt_v_bounds fm ~exact ~absolute =
++  let v = nc_repr fm exact absolute in
 +  match NC.sqrt_v v with
 +  | NC.VRepr r ->
-+    (match r.NC.absolute.NC.hi with
-+     | Some hi ->
-+       let thresh = Q.make Z.one (Z.of_string "1000000000000000") in
-+       Q.gt (q_of_nc_q hi) thresh
-+     | None -> true)
-+  | _ -> true
++    Some
++      (bounds_of_nc_itv r.NC.exact,
++       bounds_of_nc_itv r.NC.absolute,
++       bounds_of_nc_itv r.NC.relative)
++  | NC.VFalse | NC.VTop -> None
 +
 +let double_interval_bounds ~l_exact ~l_abs ~r_exact ~r_abs =
 +  let lv = nc_repr F64 l_exact l_abs in
@@ -284,29 +272,22 @@ index 0000000..8aa369d
 +    | NC.VFalse -> (Q.zero, Q.zero), (Q.zero, Q.zero)
 +    | NC.VTop -> (Q.minus_inf, Q.inf), (Q.minus_inf, Q.inf)
 +
-+let cast_double_to_single_is_exact ~abs_lo ~abs_hi ~rel_lo ~rel_hi =
-+  let is_zero_ab = Q.equal abs_lo Q.zero && Q.equal abs_hi Q.zero in
-+  let is_zero_rel = Q.equal rel_lo Q.zero && Q.equal rel_hi Q.zero in
-+  if not (is_zero_ab && is_zero_rel) then false
-+  else
-+    (* Also verify via cast_v that a non-zero error is never dropped. *)
-+    let probe =
-+      nc_repr F64 (Q.one, Q.one) (Q.make Z.one (Z.of_int 1000), Q.make Z.one (Z.of_int 1000))
-+    in
-+    match NC.cast_v NC.F32 probe with
-+    | NC.VRepr r ->
-+      let alo, ahi = bounds_of_nc_itv r.NC.absolute in
-+      not (Q.equal alo Q.zero && Q.equal ahi Q.zero)
-+    | _ -> true
++let cast_double_to_single_bounds ~exact ~absolute =
++  let v = nc_repr F64 exact absolute in
++  match NC.cast_v NC.F32 v with
++  | NC.VRepr r ->
++    Some (bounds_of_nc_itv r.NC.absolute, bounds_of_nc_itv r.NC.relative)
++  | NC.VFalse -> Some ((Q.zero, Q.zero), (Q.zero, Q.zero))
++  | NC.VTop -> None
 +
 +let is_linear_exact l r =
 +  NC.api_linear_exact (nc_itv_of_bounds l) (nc_itv_of_bounds r)
 diff --git a/plugins/eva/src/utils/eva_ext_numerors.mli b/plugins/eva/src/utils/eva_ext_numerors.mli
 new file mode 100644
-index 0000000..b65a4af
+index 0000000..e281dfb
 --- /dev/null
 +++ b/plugins/eva/src/utils/eva_ext_numerors.mli
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,61 @@
 +(**************************************************************************)
 +(*                                                                        *)
 +(*  SPDX-License-Identifier LGPL-2.1                                      *)
@@ -348,8 +329,10 @@ index 0000000..b65a4af
 +(** Numerors_core (#134): verified rational square-root interval avoiding +inf hang. *)
 +val sqrt_bounds : Q.t -> Q.t -> Q.t * Q.t
 +
-+(** Numerors_core (#135): verified sqrt absolute error scale (result * imprecise). *)
-+val sqrt_uses_result_scale : unit -> bool
++(** Numerors_core (#135): verified sqrt exact/absolute/relative bounds via sqrt_v. *)
++val sqrt_v_bounds :
++  fmt -> exact:Q.t * Q.t -> absolute:Q.t * Q.t ->
++  ((Q.t * Q.t) * (Q.t * Q.t) * (Q.t * Q.t)) option
 +
 +(** Numerors_core (#136): verified Frama_C_double_interval over approx bounds. *)
 +val double_interval_bounds :
@@ -360,14 +343,14 @@ index 0000000..b65a4af
 +(** Numerors_core (#137): verified constant rounding error bounds (no double rounding). *)
 +val constant_error_bounds : fmt -> Q.t -> (Q.t * Q.t) * (Q.t * Q.t)
 +
-+(** Numerors_core (#138): verified singleton cast exactness check and cast_v bounds. *)
-+val cast_double_to_single_is_exact :
-+  abs_lo:Q.t -> abs_hi:Q.t -> rel_lo:Q.t -> rel_hi:Q.t -> bool
++(** Numerors_core (#138): verified double-to-single cast (abs, rel) error via cast_v. *)
++val cast_double_to_single_bounds :
++  exact:Q.t * Q.t -> absolute:Q.t * Q.t -> ((Q.t * Q.t) * (Q.t * Q.t)) option
 +
 +(** Numerors_core (#139): verified Sterbenz linear exactness predicate. *)
 +val is_linear_exact : (Q.t * Q.t) -> (Q.t * Q.t) -> bool
 diff --git a/plugins/eva/src/values/non_integer_arithmetic/IEEE754.ml b/plugins/eva/src/values/non_integer_arithmetic/IEEE754.ml
-index bab5bbf..e579247 100644
+index bab5bbf..8bd2724 100644
 --- a/plugins/eva/src/values/non_integer_arithmetic/IEEE754.ml
 +++ b/plugins/eva/src/values/non_integer_arithmetic/IEEE754.ml
 @@ -214,24 +214,45 @@ module Make (Model : Modeling) = struct
@@ -429,23 +412,41 @@ index bab5bbf..e579247 100644
    let is_zero r =
      let { lower ; upper } = Exact.bounds r in
      Scalar.(lower = zero && upper = zero)
-@@ -348,7 +370,14 @@ module Make (Model : Modeling) = struct
-       else
-         let imprecise = Absolute.(absolute x / exact x) in
-         let imprecise = Absolute.(sqrt (lift one + imprecise) - lift one) in
--        let absolute  = Absolute.(exact x * imprecise) in
-+        (* Numerors_core (#135): scale sqrt propagated absolute error by sqrt(x)
-+           (result), not x. *)
-+        let scale =
-+          if Eva_ext_numerors.sqrt_uses_result_scale ()
-+          then lift result
-+          else exact x
-+        in
-+        let absolute = Absolute.(scale * imprecise) in
+@@ -346,10 +368,29 @@ module Make (Model : Modeling) = struct
+         let absolute = recompute_absolute ~exact:result ~relative:relative' in
          add_elementary expr result approx absolute relative format
+       else
+-        let imprecise = Absolute.(absolute x / exact x) in
+-        let imprecise = Absolute.(sqrt (lift one + imprecise) - lift one) in
+-        let absolute  = Absolute.(exact x * imprecise) in
+-        add_elementary expr result approx absolute relative format
++        (* Numerors_core (#135): compute verified sqrt bounds via NC.sqrt_v
++           (scales propagated absolute error by sqrt(x), not x). *)
++        let* ex_b = map Exact.bounds (exact x) in
++        let* ab_b = map Absolute.bounds (absolute x) in
++        match
++          Eva_ext_numerors.sqrt_v_bounds (nc_fmt_of_format format)
++            ~exact:(q_bounds ex_b) ~absolute:(q_bounds ab_b)
++        with
++        | Some (_ex_q, (alo, ahi), (rlo, rhi)) ->
++          let abs_v = Absolute.between (Model.of_q alo) (Model.of_q ahi) in
++          let* rel_v = relative in
++          let nc_rel = Relative.between (Model.of_q rlo) (Model.of_q rhi) in
++          let rel_v =
++            match Relative.narrow rel_v nc_rel with
++            | `Value r -> r
++            | `Bottom -> nc_rel
++          in
++          make result abs_v rel_v format
++        | None ->
++          let imprecise = Absolute.(absolute x / exact x) in
++          let imprecise = Absolute.(sqrt (lift one + imprecise) - lift one) in
++          let absolute = Absolute.(lift result * imprecise) in
++          add_elementary expr result approx absolute relative format
      else Computation.return Top
  
-@@ -391,14 +420,14 @@ module Make (Model : Modeling) = struct
+ 
+@@ -391,14 +432,14 @@ module Make (Model : Modeling) = struct
      let open Computation.Operators in
      let* l = Exact.(map bounds l) in
      let+ r = Exact.(map bounds r) in
@@ -464,7 +465,7 @@ index bab5bbf..e579247 100644
  
    let ( + ) l r =
      let open Computation.Operators in
-@@ -448,12 +477,19 @@ module Make (Model : Modeling) = struct
+@@ -448,12 +489,19 @@ module Make (Model : Modeling) = struct
        let from_errors = Absolute.(absolute l * absolute r) in
        let absolute = Absolute.(from_l + from_r + from_errors) in
        let relative = Relative.((lift one + relative l) * (lift one + relative r)) in
@@ -489,7 +490,7 @@ index bab5bbf..e579247 100644
        else no_elementary result absolute relative format
      else Computation.return Top
  
-@@ -474,12 +510,19 @@ module Make (Model : Modeling) = struct
+@@ -474,12 +522,19 @@ module Make (Model : Modeling) = struct
        let absolute = Absolute.(numerator / denominator) in
        let shifted_relative x = Relative.(lift one + relative x) in
        let relative = Relative.(shifted_relative l / shifted_relative r) in
@@ -514,7 +515,7 @@ index bab5bbf..e579247 100644
        else no_elementary result absolute relative format
      else Computation.return Top
  
-@@ -562,14 +605,29 @@ module Make (Model : Modeling) = struct
+@@ -562,14 +617,29 @@ module Make (Model : Modeling) = struct
  
  
  
@@ -551,20 +552,45 @@ index bab5bbf..e579247 100644
  
    let constant _ _ = function
      | CInt64 _ | CTopInt _ | CChr _ | CEnum _ -> Top
-@@ -613,7 +671,11 @@ module Make (Model : Modeling) = struct
+@@ -613,17 +683,35 @@ module Make (Model : Modeling) = struct
      let limit = Typed_float.to_float limit |> Scalar.of_float in
      let is_const b = Scalar.(b.lower = b.upper) in
      let in_format b = Scalar.(neg limit <= b.lower && b.upper <= limit) in
 -    if is_const exact && in_format exact && is_const abs && is_const rel
 +    (* Numerors_core (#138): only exact when accumulated abs and rel errors are 0. *)
-+    if is_const exact && in_format exact
-+       && Eva_ext_numerors.cast_double_to_single_is_exact
-+            ~abs_lo:(Model.to_q abs.lower) ~abs_hi:(Model.to_q abs.upper)
-+            ~rel_lo:(Model.to_q rel.lower) ~rel_hi:(Model.to_q rel.upper)
++    let zero_err =
++      Q.equal (Model.to_q abs.lower) Q.zero
++      && Q.equal (Model.to_q abs.upper) Q.zero
++      && Q.equal (Model.to_q rel.lower) Q.zero
++      && Q.equal (Model.to_q rel.upper) Q.zero
++    in
++    if is_const exact && in_format exact && zero_err
      then Some (exact.lower)
      else None
  
-@@ -656,25 +718,50 @@ module Make (Model : Modeling) = struct
+   let perform_imprecise_cast ~dest r =
+     let open Computation.Operators in
++    let ex_b = Exact.bounds r.exact in
++    let ab_b = Absolute.bounds r.absolute in
+     let expr = Cast r.exact and r = lift r in
+     let* exact = exact r and* approx = approx r in
+     let relative = Relative.(relative r + lift one) in
+     let absolute = absolute r in
+-    add_elementary expr exact approx absolute relative dest
++    match
++      Eva_ext_numerors.cast_double_to_single_bounds
++        ~exact:(q_bounds ex_b) ~absolute:(q_bounds ab_b)
++    with
++    | Some ((alo, ahi), (rlo, rhi)) ->
++      let abs_v = Absolute.between (Model.of_q alo) (Model.of_q ahi) in
++      let rel_v = Relative.between (Model.of_q rlo) (Model.of_q rhi) in
++      make exact abs_v rel_v dest
++    | None ->
++      add_elementary expr exact approx absolute relative dest
+ 
+   let forward_cast context ~src_type ~dst_type value =
+     let open Eval_typ in
+@@ -656,25 +744,50 @@ module Make (Model : Modeling) = struct
      | No -> `Bottom
  
    let backward_binop context ~input_type:_ ~resulting_type:_ op ~left ~right ~result =

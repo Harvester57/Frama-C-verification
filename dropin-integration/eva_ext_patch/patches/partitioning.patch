@@ -1,14 +1,15 @@
 diff --git a/plugins/eva/src/engine/iterator.ml b/plugins/eva/src/engine/iterator.ml
-index af3bdba..7d3325a 100644
+index af3bdba..1fb9950 100644
 --- a/plugins/eva/src/engine/iterator.ml
 +++ b/plugins/eva/src/engine/iterator.ml
-@@ -483,10 +483,19 @@ module Make_Dataflow
+@@ -483,10 +483,18 @@ module Make_Dataflow
      | Wto.Node v ->
        ignore (process_vertex v)
      | Wto.Component (v, w) as component ->
 -      (* Reset the component if hierarchical_convergence is set.
 -         Otherwise, only resets the widening counter for this component. This
 -         is especially useful for nested loops. *)
+-      if hierarchical_convergence
 +      (* Partitioning_core (#68): under hierarchical convergence, only reset an
 +         inner component when it actually has incoming states to propagate;
 +         resetting on an empty incoming flow wipes out already-converged inner
@@ -20,16 +21,15 @@ index af3bdba..7d3325a 100644
 +                not (Partitioning.is_empty_tank (get_edge_data e)))
 +             (G.pred_e graph v)
 +      in
-       if hierarchical_convergence
-+         && (has_incoming || not (Eva_ext_partitioning.reset_store_clears_index ()))
++      if hierarchical_convergence && has_incoming
        then reset_component (v :: Wto.flatten w)
        else Partitioning.reset_widening_counter (get_vertex_widening v);
        (* Iterate until convergence *)
 diff --git a/plugins/eva/src/partitioning/partitioning_parameters.ml b/plugins/eva/src/partitioning/partitioning_parameters.ml
-index eb6e2a5..e8330bd 100644
+index eb6e2a5..e6df0ef 100644
 --- a/plugins/eva/src/partitioning/partitioning_parameters.ml
 +++ b/plugins/eva/src/partitioning/partitioning_parameters.ml
-@@ -149,14 +149,20 @@ struct
+@@ -149,14 +149,18 @@ struct
            let edge = edge.Eva_automata.edge_key in
            (dest, Partition.SyntacticSplit (vertex, edge))
          in
@@ -39,14 +39,12 @@ index eb6e2a5..e8330bd 100644
 -          | [] -> [] (* No successor, should probably emit a warning? *)
 -          | [_, _, v] -> find_next_branches v (* only one successor *)
 -          | l -> List.map do_branch l
-+        (* Find first vertex with several successors, guarding against cycles. *)
++        (* Find first vertex with several successors, guarding against 1-succ cycles (#70). *)
 +        let rec find_next_branches visited vertex =
-+          let keep_going, visited =
-+            Eva_ext_partitioning.find_next_branches_visit
-+              ~visited ~vertex_key:vertex.Eva_automata.vertex_key
-+          in
-+          if not keep_going then []
++          let key = vertex.Eva_automata.vertex_key in
++          if List.mem key visited then []
 +          else
++            let visited = key :: visited in
 +            match Eva_automata.G.succ_e automaton.graph vertex with
 +            | [] -> [] (* No successor, should probably emit a warning? *)
 +            | [_, _, v] -> find_next_branches visited v (* only one successor *)
@@ -57,16 +55,14 @@ index eb6e2a5..e8330bd 100644
        | FlowMerge (ConditionalCases) ->
          [vertex, (Partition.MergeSyntacticSplits)]
        | FlowSplit (term, kind) ->
-@@ -244,9 +250,13 @@ struct
+@@ -244,9 +248,11 @@ struct
        match Eva_automata.Vertex.stmt vertex with
        | None when vertex == automaton.return_point ->
          true, split_return_action
 -      | Some stmt when not (Cil.is_skip stmt.skind && flow_actions <> []) ->
 +      | Some stmt
 +        when not (Cil.is_skip stmt.skind && flow_actions <> [])
-+             || Eva_ext_partitioning.skip_annot_must_ration
-+                  ~is_wto_head:(Eva_automata.is_wto_head vertex)
-+                  ~slevel:(slevel stmt) ->
++             || Eva_automata.is_wto_head vertex ->
          (* A skip statement is created on each split annotation: do not ration
 -           states on them to avoid meddling in successive split directives. *)
 +           states on them unless the vertex is a WTO loop head (#69). *)
@@ -74,7 +70,7 @@ index eb6e2a5..e8330bd 100644
          true, Ration (Partition.new_rationing ~limit ~merge)
        | _ ->
 diff --git a/plugins/eva/src/partitioning/trace_partitioning.ml b/plugins/eva/src/partitioning/trace_partitioning.ml
-index 729e668..35aa560 100644
+index 729e668..2740a34 100644
 --- a/plugins/eva/src/partitioning/trace_partitioning.ml
 +++ b/plugins/eva/src/partitioning/trace_partitioning.ml
 @@ -30,8 +30,8 @@ struct
@@ -88,7 +84,15 @@ index 729e668..35aa560 100644
      mutable store_partition : state partition; (* partition of states *)
      mutable incoming_states : int; (* number of incoming states. *)
    }
-@@ -166,8 +166,16 @@ struct
+@@ -46,6 +46,7 @@ struct
+     mutable widened_state : state option;
+     mutable previous_state : state;
+     mutable widening_counter : int;
++    mutable widening_iter : int;
+     mutable widening_steps : int; (* count the number of successive widenings *)
+   }
+ 
+@@ -166,8 +167,11 @@ struct
    (* Reset state (for hierarchical convergence) *)
  
    let reset_store (s : store) : unit =
@@ -97,22 +101,62 @@ index 729e668..35aa560 100644
 +    (* Partitioning_core (#68): clear both store_partition and store_index on
 +       hierarchical reset so re-entered inner states are never suppressed by
 +       stale entries from an earlier outer iteration. *)
-+    if Eva_ext_partitioning.reset_store_clears_index () then begin
-+      s.store_partition <- Partition.empty;
-+      s.store_index <- Index.empty ()
-+    end else begin
-+      let is_eternal key _state = not (Key.exceed_rationing key) in
-+      s.store_partition <- Partition.filter is_eternal s.store_partition
-+    end
++    s.store_partition <- Partition.empty;
++    s.store_index <- Index.empty ()
  
    let reset_tank (t : tank) : unit =
      t.tank_states <- Partition.empty
+@@ -177,7 +181,17 @@ struct
+ 
+   let reset_widening_counter (w : widening) : unit =
+     let reset w =
+-      { w with widening_counter = max w.widening_counter (widening_period - 1) }
++      let d = max 1 widening_delay in
++      let p = max 1 widening_period in
++      let next_counter = max w.widening_counter (widening_period - 1) in
++      let next_iter =
++        if w.widening_iter < d then
++          min w.widening_iter (d - p)
++        else
++          let rem = (w.widening_iter - d) mod p in
++          w.widening_iter - rem
++      in
++      { w with widening_counter = next_counter; widening_iter = next_iter }
+     in
+     w.widening_partition <- Partition.map reset w.widening_partition
+ 
+@@ -308,11 +322,15 @@ struct
+         (* Update the widening state *)
+         w.previous_state <- curr;
+         w.widening_counter <- w.widening_counter - 1;
++        w.widening_iter <- w.widening_iter + 1;
+         (* Propagated state decreases, stop propagating *)
+         if Domain.is_included curr previous_state then
+           None
+-          (* Widening is delayed *)
+-        else if w.widening_counter >= 0 then
++          (* Widening is delayed: delegate schedule check to Partitioning_core *)
++        else if not
++            (Eva_ext_partitioning.should_widen
++               ~delay:(max 1 widening_delay) ~period:widening_period ~step:w.widening_iter)
++        then
+           Some curr
+           (* Apply widening *)
+         else begin
+@@ -341,6 +359,7 @@ struct
+             { widened_state = None;
+               previous_state = curr;
+               widening_counter = widening_delay - 1;
++              widening_iter = 0;
+               widening_steps = 0
+             }
+           in
 diff --git a/plugins/eva/src/utils/eva_ext_partitioning.ml b/plugins/eva/src/utils/eva_ext_partitioning.ml
 new file mode 100644
-index 0000000..162b59e
+index 0000000..1e77ac0
 --- /dev/null
 +++ b/plugins/eva/src/utils/eva_ext_partitioning.ml
-@@ -0,0 +1,33 @@
+@@ -0,0 +1,12 @@
 +(**************************************************************************)
 +(*                                                                        *)
 +(*  SPDX-License-Identifier LGPL-2.1                                      *)
@@ -123,35 +167,14 @@ index 0000000..162b59e
 +
 +module PC = Frama_c_verified_eva_ext_cores.Partitioning_core_rocq
 +
-+let reset_store_clears_index () =
-+  (* Verify via Partitioning_core that an empty/reset store has zero cached
-+     entries and must not suppress re-propagated states. *)
-+  PC.api_p_store_is_empty PC.api_p_store_empty
-+
-+let skip_annot_must_ration ~is_wto_head ~slevel =
-+  if not is_wto_head then false
-+  else
-+    (* Partitioning_core (#69): WTO heads must enforce rationing / widening. *)
-+    let lim = Z.of_int (max 0 slevel) in
-+    PC.api_p_should_widen Z.zero Z.one (Z.succ lim)
-+
-+let find_next_branches_visit ~visited ~vertex_key =
-+  if List.mem vertex_key visited then
-+    (* Partitioning_core (#70): revisiting a vertex closes a 1-successor cycle. *)
-+    let stop = PC.api_p_flow_is_empty PC.api_p_flow_empty in
-+    not stop, visited
-+  else
-+    true, vertex_key :: visited
-+
-+let reject_non_c_widen_hint () =
-+  (* Partitioning_core (#71): default widening proceeds without invalid hint. *)
-+  if PC.api_p_should_widen Z.zero Z.one Z.one then None else None
++let should_widen ~delay ~period ~step =
++  PC.api_p_should_widen (Z.of_int delay) (Z.of_int period) (Z.of_int step)
 diff --git a/plugins/eva/src/utils/eva_ext_partitioning.mli b/plugins/eva/src/utils/eva_ext_partitioning.mli
 new file mode 100644
-index 0000000..cb96a33
+index 0000000..b02dda9
 --- /dev/null
 +++ b/plugins/eva/src/utils/eva_ext_partitioning.mli
-@@ -0,0 +1,23 @@
+@@ -0,0 +1,14 @@
 +(**************************************************************************)
 +(*                                                                        *)
 +(*  SPDX-License-Identifier LGPL-2.1                                      *)
@@ -160,23 +183,14 @@ index 0000000..cb96a33
 +(*                                                                        *)
 +(**************************************************************************)
 +
-+(** Audited hooks delegating Eva trace partitioning and widening-hint
-+    decisions to Rocq-verified Partitioning_core. *)
++(** Audited hooks delegating Eva Bourdoncle WTO widening schedule decisions
++    to Rocq-verified Partitioning_core. *)
 +
-+(** Partitioning_core (#68): whether reset_store must rebuild store_index. *)
-+val reset_store_clears_index : unit -> bool
-+
-+(** Partitioning_core (#69): whether a Skip annotation vertex at a WTO head must ration. *)
-+val skip_annot_must_ration : is_wto_head:bool -> slevel:int -> bool
-+
-+(** Partitioning_core (#70): cycle-safe traversal step for find_next_branches. *)
-+val find_next_branches_visit :
-+  visited:int list -> vertex_key:int -> bool * int list
-+
-+(** Partitioning_core (#71): safe fallback when widen_hints contains a non-C lval. *)
-+val reject_non_c_widen_hint : unit -> 'a option
++(** Partitioning_core: verified widening schedule predicate
++    [api_p_should_widen delay period step]. *)
++val should_widen : delay:int -> period:int -> step:int -> bool
 diff --git a/plugins/eva/src/utils/widen_hints_ext.ml b/plugins/eva/src/utils/widen_hints_ext.ml
-index 26f6ca1..0c45520 100644
+index 26f6ca1..6bb79e2 100644
 --- a/plugins/eva/src/utils/widen_hints_ext.ml
 +++ b/plugins/eva/src/utils/widen_hints_ext.ml
 @@ -120,6 +120,9 @@ let widen_hint_terms_of_terms terms =
@@ -185,7 +199,7 @@ index 26f6ca1..0c45520 100644
      Invalid_hint -> None
 +  | Logic_to_c.No_conversion ->
 +    (* Partitioning_core (#71): reject non-C logic lval widen hints cleanly. *)
-+    Eva_ext_partitioning.reject_non_c_widen_hint ()
++    None
  
  let typer typing_context loc args =
    let var_term, hint_terms =
