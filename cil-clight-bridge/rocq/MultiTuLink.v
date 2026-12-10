@@ -12,66 +12,25 @@ From compcert.cfrontend Require Import Ctypes Clight ClightBigstep.
 From CilClightBridge Require Import
   CilBridgeTypes MachdepLockstep ClightEmbedding CilClightValidator
   ValidatorSoundness.
+From CilClightBridge Require Export MultiTuIdExtern.
 
 Import ListNotations.
 Open Scope Z_scope.
 
 (* ========================================================================= *)
-(* 1. Extractable Multi-TU AST & Interface Types                             *)
+(* 1. Multi-TU Interface Types (defined in and re-exported from              *)
+(*    MultiTuIdExtern; sym_sig_eqb_eq kept as a top-level theorem here)      *)
 (* ========================================================================= *)
-
-Record sym_sig : Type := mk_sym_sig {
-  ss_id : Z;
-  ss_is_func : bool;
-  ss_type : btype;
-  ss_readonly : bool;
-  ss_volatile : bool
-}.
-
-Definition sym_sig_eqb (s1 s2 : sym_sig) : bool :=
-  Z.eqb (ss_id s1) (ss_id s2) &&
-  Bool.eqb (ss_is_func s1) (ss_is_func s2) &&
-  btype_eqb (ss_type s1) (ss_type s2) &&
-  Bool.eqb (ss_readonly s1) (ss_readonly s2) &&
-  Bool.eqb (ss_volatile s1) (ss_volatile s2).
 
 Theorem sym_sig_eqb_eq : forall s1 s2,
   sym_sig_eqb s1 s2 = true <-> s1 = s2.
 Proof.
-  intros [id1 fn1 ty1 ro1 vo1] [id2 fn2 ty2 ro2 vo2].
-  unfold sym_sig_eqb; simpl.
-  split; intro H.
-  - repeat match goal with
-    | H' : (_ && _) = true |- _ => apply andb_true_iff in H'; destruct H'
-    end.
-    repeat match goal with
-    | H' : Z.eqb _ _ = true |- _ => apply Z.eqb_eq in H'
-    | H' : Bool.eqb _ _ = true |- _ => apply Bool.eqb_prop in H'
-    | H' : btype_eqb _ _ = true |- _ => apply btype_eqb_eq in H'
-    end.
-    subst. reflexivity.
-  - inversion H; subst.
-    repeat rewrite andb_true_iff; repeat split;
-      try apply Z.eqb_refl; try apply Bool.eqb_reflx; try apply btype_eqb_refl.
+  exact sym_sig_eqb_eq_aux.
 Qed.
-
-Record tu_unit : Type := mk_tu_unit {
-  tu_id : Z;
-  tu_cil : cil_program;
-  tu_clight : clight_program;
-  tu_exports : list sym_sig;
-  tu_imports : list sym_sig
-}.
 
 (* ========================================================================= *)
 (* 2. Decidable Multi-TU Validation Checks                                   *)
 (* ========================================================================= *)
-
-Fixpoint lookup_sym (ss : list sym_sig) (sid : Z) : option sym_sig :=
-  match ss with
-  | nil => None
-  | s :: tl => if Z.eqb (ss_id s) sid then Some s else lookup_sym tl sid
-  end.
 
 Fixpoint lookup_cil_func (fs : list cil_function) (fid : Z) : option cil_function :=
   match fs with
@@ -1198,4 +1157,117 @@ Proof.
   - intros u cf kf fe ge e le_cil le_cl m Hu Hin Hnh Hrel Hub.
     pose proof (validate_multi_tu_checks_each_tu wl tus u Hval Hu) as Hvp.
     eapply full_stack_ub_freedom_handoff; eassumption.
+Qed.
+
+(* ========================================================================= *)
+(* 5. Checked Multi-TU Validator with Verified ID Bijection & Extern Table   *)
+(* ========================================================================= *)
+
+Definition validate_multi_tu_checked
+  (global_syms global_comps : list id_binding)
+  (tu_sym_tbls tu_comp_tbls : list (list id_binding))
+  (extern_specs : list extern_spec_entry)
+  (tus : list tu_unit)
+  : validation_result unit :=
+  vbind (check_id_bijection CrossTuInterfaceMismatch global_syms) (fun _ =>
+  vbind (check_id_bijection CrossTuCompositeMismatch global_comps) (fun _ =>
+  vbind (check_tu_id_tables CrossTuInterfaceMismatch global_syms tu_sym_tbls tus) (fun _ =>
+  vbind (check_tu_id_tables CrossTuCompositeMismatch global_comps tu_comp_tbls tus) (fun _ =>
+  vbind (check_tu_ids_covered global_syms global_comps tus) (fun _ =>
+  vbind (validate_extern_spec_table global_syms extern_specs) (fun wl =>
+    validate_multi_tu wl tus)))))).
+
+Theorem validate_multi_tu_checked_sound :
+  forall ext_name ext_sig global_syms global_comps tu_sym_tbls tu_comp_tbls
+         extern_specs tus ps,
+  validate_multi_tu_checked global_syms global_comps tu_sym_tbls tu_comp_tbls
+    extern_specs tus = VOk tt ->
+  nlist_tu_align ext_name ext_sig tus ps ->
+  (forall e1 e2, In e1 global_syms -> In e2 global_syms ->
+     ib_name e1 = ib_name e2 <-> ib_id e1 = ib_id e2) /\
+  (forall e1 e2, In e1 global_comps -> In e2 global_comps ->
+     ib_name e1 = ib_name e2 <-> ib_id e1 = ib_id e2) /\
+  (forall tbl1 tbl2 b1 b2,
+     In tbl1 tu_sym_tbls -> In tbl2 tu_sym_tbls ->
+     In b1 tbl1 -> In b2 tbl2 ->
+     In b1 global_syms /\ In b2 global_syms /\
+     (ib_name b1 = ib_name b2 <-> ib_id b1 = ib_id b2)) /\
+  (forall tbl1 tbl2 b1 b2,
+     In tbl1 tu_comp_tbls -> In tbl2 tu_comp_tbls ->
+     In b1 tbl1 -> In b2 tbl2 ->
+     In b1 global_comps /\ In b2 global_comps /\
+     (ib_name b1 = ib_name b2 <-> ib_id b1 = ib_id b2)) /\
+  (forall u imp,
+     In u tus -> In imp (tu_imports u) ->
+     (exists u_def, In u_def tus /\ In imp (tu_exports u_def)) \/
+     (exists e, In e extern_specs /\ es_sig e = imp /\ es_audited e = true /\
+                In (mk_id_binding (es_name e) (ss_id imp)) global_syms)) /\
+  (exists p_linked typs_linked,
+     Linking.link_list (map_nlist (@Ctypes.program_of_program Clight.function) ps) = Some p_linked /\
+     Linking.link_list (map_nlist (@Ctypes.prog_types Clight.function) ps) = Some typs_linked /\
+     (forall p, nIn p ps -> Linking.linkorder (Ctypes.program_of_program p) p_linked) /\
+     (forall p, nIn p ps -> List.incl (Ctypes.prog_types p) typs_linked)) /\
+  (forall u cf kf fe ge e le_cil le_cl m,
+     In u tus ->
+     In (cf, kf) (combine (cp_functions (tu_cil u)) (kp_functions (tu_clight u))) ->
+     no_hoisted_set
+       (CilClightNormalize.norm_cil_body (cf_return cf) (cf_body cf))
+       (CilClightNormalize.norm_clight_body (kf_body kf)) ->
+     temp_env_rel nil le_cil le_cl ->
+     c99_stmt_ub_free fe ge e le_cil m (cf_body cf) ->
+     exists tr le_cl' m' out,
+       ClightBigstep.exec_stmt fe ge e le_cl m (to_clight_stmt (kf_body kf)) tr le_cl' m' out).
+Proof.
+  intros ext_name ext_sig global_syms global_comps tu_sym_tbls tu_comp_tbls
+         extern_specs tus ps Hchk Halign.
+  unfold validate_multi_tu_checked, vbind in Hchk.
+  destruct (check_id_bijection CrossTuInterfaceMismatch global_syms) as [[]|] eqn:Hbs;
+    [|discriminate].
+  destruct (check_id_bijection CrossTuCompositeMismatch global_comps) as [[]|] eqn:Hbc;
+    [|discriminate].
+  destruct (check_tu_id_tables CrossTuInterfaceMismatch global_syms tu_sym_tbls tus) as [[]|] eqn:Hts;
+    [|discriminate].
+  destruct (check_tu_id_tables CrossTuCompositeMismatch global_comps tu_comp_tbls tus) as [[]|] eqn:Htc;
+    [|discriminate].
+  destruct (check_tu_ids_covered global_syms global_comps tus) as [[]|] eqn:Hcov;
+    [|discriminate].
+  destruct (validate_extern_spec_table global_syms extern_specs) as [wl|] eqn:Hext;
+    [|discriminate].
+  pose proof (validate_extern_spec_table_sound global_syms extern_specs wl Hext)
+    as [Hwl [Hext_ok _]].
+  pose proof (validate_multi_tu_compcert_link_list_sound ext_name ext_sig wl tus ps Hchk Halign)
+    as Hlink.
+  pose proof (validate_multi_tu_whole_program_ub_freedom ext_name ext_sig wl tus ps Hchk Halign)
+    as [_ Hub].
+  split.
+  - intros e1 e2 H1 H2; split; intro Heq.
+    + eapply check_id_bijection_functional; [exact Hbs | exact H1 | exact H2 | exact Heq].
+    + eapply check_id_bijection_injective; [exact Hbs | exact H1 | exact H2 | exact Heq].
+  - split.
+    + intros e1 e2 H1 H2; split; intro Heq.
+      * eapply check_id_bijection_functional; [exact Hbc | exact H1 | exact H2 | exact Heq].
+      * eapply check_id_bijection_injective; [exact Hbc | exact H1 | exact H2 | exact Heq].
+    + split.
+      * intros tbl1 tbl2 b1 b2 Ht1 Ht2 Hb1 Hb2.
+        destruct (check_tu_id_tables_in _ _ _ _ tbl1 Hts Ht1) as [_ Ha1].
+        destruct (check_tu_id_tables_in _ _ _ _ tbl2 Hts Ht2) as [_ Ha2].
+        destruct (check_tu_id_agreement_sound _ _ _ _ Hbs Ha1 Ha2) as [Hg1 [Hg2 Hbij]].
+        split; [apply Hg1; exact Hb1 | split; [apply Hg2; exact Hb2 | apply Hbij; assumption]].
+      * split.
+        -- intros tbl1 tbl2 b1 b2 Ht1 Ht2 Hb1 Hb2.
+           destruct (check_tu_id_tables_in _ _ _ _ tbl1 Htc Ht1) as [_ Ha1].
+           destruct (check_tu_id_tables_in _ _ _ _ tbl2 Htc Ht2) as [_ Ha2].
+           destruct (check_tu_id_agreement_sound _ _ _ _ Hbc Ha1 Ha2) as [Hg1 [Hg2 Hbij]].
+           split; [apply Hg1; exact Hb1 | split; [apply Hg2; exact Hb2 | apply Hbij; assumption]].
+        -- split.
+           ++ intros u imp Hu Himp.
+              destruct (validate_multi_tu_resolves_imports wl tus u imp Hchk Hu Himp)
+                as [Hdef | Hin_wl].
+              ** left. exact Hdef.
+              ** right. rewrite Hwl in Hin_wl.
+                 apply in_map_iff in Hin_wl.
+                 destruct Hin_wl as [e [Hsig He_in]].
+                 destruct (Hext_ok e He_in) as [Haud [_ [_ [_ [_ [_ [_ Hbind]]]]]]].
+                 exists e. subst imp. repeat split; assumption.
+           ++ split; [exact Hlink | exact Hub].
 Qed.

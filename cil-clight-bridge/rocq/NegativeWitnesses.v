@@ -1,4 +1,4 @@
-(** * NegativeWitnesses: Formal refutations of 8 naive-bridge bugs and real
+(** * NegativeWitnesses: Formal refutations of 19 naive-bridge bugs and real
       CIL-vs-CompCert semantic divergences, paired with exact validator
       rejection theorems (all Closed under the global context, zero axioms).
 
@@ -16,6 +16,11 @@
     WITNESS stem=multitu_struct_layout class=divergence
     WITNESS stem=multitu_dup_strong_symbol class=divergence
     WITNESS stem=multitu_unresolved_extern class=divergence
+    WITNESS stem=forged_id_collision class=soundness
+    WITNESS stem=forged_cross_tu_id_drift class=soundness
+    WITNESS stem=forged_extern_contract_mismatch class=divergence
+    WITNESS stem=unaudited_extern_contract class=soundness
+    WITNESS stem=unrecorded_forged_symbol_id class=soundness
 *)
 
 From Stdlib Require Import ZArith Lia Bool List.
@@ -586,6 +591,185 @@ Qed.
 Theorem validator_rejects_multitu_unresolved_extern :
   validate_multi_tu nil [tu_unres] =
     VErr (UnresolvedExtern 99).
+Proof.
+  reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 15: Forged symbol ID collision (two names mapped to same ID)      *)
+(* ========================================================================= *)
+
+(* ASCII byte lists: "main", "foo", "bar", "putchar", "system" *)
+Definition nm_main    : list Z := [109; 97; 105; 110].
+Definition nm_foo     : list Z := [102; 111; 111].
+Definition nm_bar     : list Z := [98; 97; 114].
+Definition nm_putchar : list Z := [112; 117; 116; 99; 104; 97; 114].
+Definition nm_system  : list Z := [115; 121; 115; 116; 101; 109].
+
+Definition tu_ok_def_10 : tu_unit :=
+  mk_simple_tu 1 nil nil
+    [mk_simple_fn_cil 10 t_i32s]
+    [mk_simple_fn_cl 10 t_i32s]
+    [mk_sym_sig 10 true (BTfunction [t_i32s] t_i32s) false false]
+    nil.
+
+Definition tu_ok_use_10 : tu_unit :=
+  mk_simple_tu 2 nil nil
+    [mk_simple_fn_cil 1 t_i32s]
+    [mk_simple_fn_cl 1 t_i32s]
+    [mk_sym_sig 1 true (BTfunction [t_i32s] t_i32s) false false]
+    [mk_sym_sig 10 true (BTfunction [t_i32s] t_i32s) false false].
+
+Definition forged_collision_syms : list id_binding :=
+  [mk_id_binding nm_main 1;
+   mk_id_binding nm_foo 10;
+   mk_id_binding nm_bar 10].
+
+Theorem refute_naive_forged_id_collision :
+  naive_validate_multi_tu [tu_ok_def_10; tu_ok_use_10] = true /\
+  validate_multi_tu nil [tu_ok_def_10; tu_ok_use_10] = VOk tt /\
+  nm_foo <> nm_bar.
+Proof.
+  repeat split; try reflexivity; discriminate.
+Qed.
+
+Theorem validator_rejects_forged_id_collision :
+  validate_multi_tu_checked forged_collision_syms nil
+    [forged_collision_syms; forged_collision_syms] [nil; nil]
+    nil [tu_ok_def_10; tu_ok_use_10] =
+    VErr (CrossTuInterfaceMismatch 10).
+Proof.
+  reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 16: Forged cross-TU ID drift (same name mapped to different IDs)  *)
+(* ========================================================================= *)
+
+Definition valid_syms_10 : list id_binding :=
+  [mk_id_binding nm_main 1; mk_id_binding nm_foo 10].
+
+Definition drifted_syms_tu2 : list id_binding :=
+  [mk_id_binding nm_main 1; mk_id_binding nm_foo 11].
+
+Theorem refute_naive_forged_cross_tu_id_drift :
+  naive_validate_multi_tu [tu_ok_def_10; tu_ok_use_10] = true /\
+  validate_multi_tu nil [tu_ok_def_10; tu_ok_use_10] = VOk tt /\
+  (10 : Z) <> 11.
+Proof.
+  repeat split; try reflexivity; discriminate.
+Qed.
+
+Theorem validator_rejects_forged_cross_tu_id_drift :
+  validate_multi_tu_checked valid_syms_10 nil
+    [valid_syms_10; drifted_syms_tu2] [nil; nil]
+    nil [tu_ok_def_10; tu_ok_use_10] =
+    VErr (CrossTuInterfaceMismatch 11).
+Proof.
+  reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 17: Extern contract mismatch against verified typed extern table  *)
+(* ========================================================================= *)
+
+Definition extern_putchar_syms : list id_binding :=
+  [mk_id_binding nm_main 1; mk_id_binding nm_putchar 20].
+
+Definition audited_putchar_specs : list extern_spec_entry :=
+  [mk_extern_spec nm_putchar
+     (mk_sym_sig 20 true (BTfunction [t_i32s] t_i32s) false false)
+     ExtIoPure true].
+
+Definition tu_bad_putchar_sign : tu_unit :=
+  mk_simple_tu 1 nil nil
+    [mk_simple_fn_cil 1 t_i32s]
+    [mk_simple_fn_cl 1 t_i32s]
+    [mk_sym_sig 1 true (BTfunction [t_i32s] t_i32s) false false]
+    [mk_sym_sig 20 true (BTfunction [t_i32u] t_i32s) false false].
+
+Definition tu_bad_putchar_arity : tu_unit :=
+  mk_simple_tu 1 nil nil
+    [mk_simple_fn_cil 1 t_i32s]
+    [mk_simple_fn_cl 1 t_i32s]
+    [mk_sym_sig 1 true (BTfunction [t_i32s] t_i32s) false false]
+    [mk_sym_sig 20 true (BTfunction [t_i32s; t_i32s] t_i32s) false false].
+
+Theorem refute_naive_forged_extern_contract_mismatch :
+  naive_validate_multi_tu [tu_bad_putchar_sign] = true /\
+  naive_validate_multi_tu [tu_bad_putchar_arity] = true /\
+  btype_eqb (BTfunction [t_i32s] t_i32s) (BTfunction [t_i32u] t_i32s) = false /\
+  btype_eqb (BTfunction [t_i32s] t_i32s) (BTfunction [t_i32s; t_i32s] t_i32s) = false.
+Proof.
+  repeat split; reflexivity.
+Qed.
+
+Theorem validator_rejects_forged_extern_contract_mismatch :
+  validate_multi_tu_checked extern_putchar_syms nil
+    [extern_putchar_syms] [nil]
+    audited_putchar_specs [tu_bad_putchar_sign] =
+    VErr (CrossTuInterfaceMismatch 20) /\
+  validate_multi_tu_checked extern_putchar_syms nil
+    [extern_putchar_syms] [nil]
+    audited_putchar_specs [tu_bad_putchar_arity] =
+    VErr (CrossTuInterfaceMismatch 20).
+Proof.
+  split; reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 18: Unaudited extern contract injected into extern-spec table     *)
+(* ========================================================================= *)
+
+Definition unaudited_system_syms : list id_binding :=
+  [mk_id_binding nm_main 1; mk_id_binding nm_system 30].
+
+Definition unaudited_system_specs : list extern_spec_entry :=
+  [mk_extern_spec nm_system
+     (mk_sym_sig 30 true (BTfunction [BTpointer t_i8s false] t_i32s) false false)
+     ExtIoPure false].
+
+Definition tu_calls_unaudited_system : tu_unit :=
+  mk_simple_tu 1 nil nil
+    [mk_simple_fn_cil 1 t_i32s]
+    [mk_simple_fn_cl 1 t_i32s]
+    [mk_sym_sig 1 true (BTfunction [t_i32s] t_i32s) false false]
+    [mk_sym_sig 30 true (BTfunction [BTpointer t_i8s false] t_i32s) false false].
+
+Theorem refute_naive_unaudited_extern_contract :
+  naive_validate_multi_tu [tu_calls_unaudited_system] = true.
+Proof.
+  reflexivity.
+Qed.
+
+Theorem validator_rejects_unaudited_extern_contract :
+  validate_multi_tu_checked unaudited_system_syms nil
+    [unaudited_system_syms] [nil]
+    unaudited_system_specs [tu_calls_unaudited_system] =
+    VErr (UnresolvedExtern 30).
+Proof.
+  reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 19: Unrecorded / forged symbol ID absent from global symbol table *)
+(* ========================================================================= *)
+
+Definition main_only_syms : list id_binding :=
+  [mk_id_binding nm_main 1].
+
+Theorem refute_naive_unrecorded_forged_symbol_id :
+  naive_validate_multi_tu [tu_ok_def_10; tu_ok_use_10] = true /\
+  validate_multi_tu nil [tu_ok_def_10; tu_ok_use_10] = VOk tt.
+Proof.
+  split; reflexivity.
+Qed.
+
+Theorem validator_rejects_unrecorded_forged_symbol_id :
+  validate_multi_tu_checked main_only_syms nil
+    [main_only_syms; main_only_syms] [nil; nil]
+    nil [tu_ok_def_10; tu_ok_use_10] =
+    VErr (CrossTuInterfaceMismatch 10).
 Proof.
   reflexivity.
 Qed.

@@ -22,12 +22,15 @@ ROCQ_FILES=(
   CilClightNormalize.v
   CilClightValidator.v
   ValidatorSoundness.v
+  MultiTuIdExtern.v
   MultiTuLink.v
   CertifiedEvaDomain.v
   CertifiedEvaBinopSound.v
+  CertifiedEvaShiftSound.v
   CertifiedEvaExprSound.v
   CertifiedEvaMemSound.v
   CertifiedEvaChecker.v
+  CertifiedEvaFlowChecker.v
   NegativeWitnesses.v
   CilClightBridgeApi.v
   Extract.v
@@ -208,7 +211,7 @@ cp -f dune dune-project "${ROCQ_FILES[@]}" "$WORK_DIR/"
 START_NS="$(date +%s%N)"
 (
   cd "$WORK_DIR"
-  timeout 180 dune build --build-dir "$BUILD_DIR"
+  timeout 240 dune build --build-dir "$BUILD_DIR"
 ) >"$BUILD_LOG" 2>&1 || {
   cat "$BUILD_LOG"
   exit 1
@@ -300,12 +303,15 @@ FILE_MAX_CLASS = {
     "CilClightNormalize": "reals_compcert",
     "CilClightValidator": "closed",
     "ValidatorSoundness": "reals_compcert",
+    "MultiTuIdExtern": "closed",
     "MultiTuLink": "reals_compcert",
     "CertifiedEvaDomain": "reals",
     "CertifiedEvaBinopSound": "reals",
+    "CertifiedEvaShiftSound": "reals",
     "CertifiedEvaExprSound": "reals",
     "CertifiedEvaMemSound": "reals",
     "CertifiedEvaChecker": "reals_compcert",
+    "CertifiedEvaFlowChecker": "reals_compcert",
     "NegativeWitnesses": "closed",
     "CilClightBridgeApi": "closed",
 }
@@ -396,6 +402,7 @@ core_not_closed = [
         or t.startswith("ValidatorSoundness.")
         or t.startswith("MultiTuLink.")
         or t.startswith("CertifiedEvaChecker.")
+        or t.startswith("CertifiedEvaFlowChecker.")
     )
 ]
 
@@ -494,9 +501,12 @@ api_cil_sizeof api_cil_alignof
 api_validate_type api_validate_lval api_validate_expr
 api_validate_stmt api_validate_global api_validate_function
 api_validate_program api_validate_multi_tu
+api_check_id_bijection api_check_tu_id_agreement api_check_tu_ids_covered
+api_validate_extern_spec_table api_validate_multi_tu_checked
 api_norm_cil_body api_norm_clight_body
 api_abs_eval_expr api_abs_expr_ub_free api_check_cfg_fixpoint
 api_check_cfg_fixpoint_ext api_check_cfg_module
+api_check_cfg_fixpoint_flow api_check_cfg_module_flow
 """.split()
 
 SMOKE = r"""
@@ -603,8 +613,55 @@ let () =
   check "multi-tu rejects duplicate strong symbol"
     (match api_validate_multi_tu [] [tu1; tu1] with
      | VErr (DuplicateStrongSymbol _) -> true | _ -> false);
-  (* 5. CertifiedEvaChecker post-fixpoint check *)
-  let env0 = [(z 1, AVInt (z 0, z 10))] in
+  (* 4c. Verified ID bijection & typed extern-spec table *)
+  let zname s = List.init (String.length s) (fun i -> z (Char.code s.[i])) in
+  let gsyms = [
+    Mk_id_binding (zname "main", z 1);
+    Mk_id_binding (zname "helper", z 10);
+    Mk_id_binding (zname "putchar", z 50);
+    Mk_id_binding (zname "g", z 100);
+  ] in
+  let gcomps = [ Mk_id_binding (zname "S", z 10) ] in
+  let especs = [ Mk_extern_spec (zname "putchar", sig_putchar, ExtIoPure, true) ] in
+  check "multi-tu checked ok"
+    (api_validate_multi_tu_checked gsyms gcomps [gsyms; gsyms] [gcomps; gcomps] especs [tu1; tu2_ok] = VOk ());
+  let forged_syms = [
+    Mk_id_binding (zname "main", z 1);
+    Mk_id_binding (zname "evil", z 1);
+  ] in
+  check "id bijection rejects collision"
+    (match api_check_id_bijection (fun d -> CrossTuInterfaceMismatch d) forged_syms with
+     | VErr (CrossTuInterfaceMismatch _) -> true | _ -> false);
+  let unaudited = [ Mk_extern_spec (zname "putchar", sig_putchar, ExtIoPure, false) ] in
+  check "extern spec table rejects unaudited"
+    (match api_validate_extern_spec_table gsyms unaudited with
+     | VErr (UnresolvedExtern _) -> true | _ -> false);
+  (* 5. CertifiedEvaChecker post-fixpoint check (incl. mixed shift & CISwitch) *)
+  let env0 = [(z 1, AVInt (z 0, z 10)); (z 2, AVUInt (z 0, z 255))] in
+  let mix_shl = KEBinop (BShl, KETemp (z 2, t_i32u), KEConstInt (z 8, t_i32s), t_i32u) in
+  check "mixed u32<<i32 ub-free" (api_abs_expr_ub_free env0 mix_shl);
+  let sw_cfg = Mk_cfg_func (z 0, [(z 1, AVInt (z 0, z 2))], [
+    Mk_cfg_node (z 0, CISwitch (KETemp (z 1, t_i32s), [(z 0, z 1); (z 1, z 2)], z 2));
+    Mk_cfg_node (z 1, CIReturn (KEConstInt (z 10, t_i32s)));
+    Mk_cfg_node (z 2, CIReturn (KEConstInt (z 20, t_i32s)));
+  ]) in
+  let sw_inv = [
+    (z 0, [(z 1, AVInt (z 0, z 2))]);
+    (z 1, [(z 1, AVInt (z 0, z 0))]);
+    (z 2, [(z 1, AVInt (z 0, z 2))]);
+  ] in
+  check "cfg switch accepted" (api_check_cfg_fixpoint sw_cfg sw_inv = VOk ());
+  let f64_cmp = KEBinop (BLt, KETemp (z 3, t_f64), KETemp (z 4, t_f64), t_i32s) in
+  let env_f64 = [(z 3, AVFloat64); (z 4, AVFloat64)] in
+  check "float64 cmp ub-free" (api_abs_expr_ub_free env_f64 f64_cmp);
+  let mod_e = KEBinop (BMod, KETemp (z 1, t_i32s), KEConstInt (z 16, t_i32s), t_i32s) in
+  check "nonneg BMod precise" (api_abs_eval_expr env0 mod_e = AVInt (z 0, z 10));
+  let flow_inv = [
+    (z 0, ([(z 1, AVInt (z 0, z 2))], []));
+    (z 1, ([(z 1, AVInt (z 0, z 0))], []));
+    (z 2, ([(z 1, AVInt (z 0, z 2))], []));
+  ] in
+  check "cfg flow fixpoint accepted" (api_check_cfg_fixpoint_flow sw_cfg [] [] flow_inv = VOk ());
   let add1 = KEBinop (BAdd, KETemp (z 1, t_i32s), KEConstInt (z 1, t_i32s), t_i32s) in
   check "abs_eval_expr" (api_abs_eval_expr env0 add1 = AVInt (z 1, z 11));
   check "abs_expr_ub_free" (api_abs_expr_ub_free env0 add1);
@@ -739,8 +796,8 @@ if not_closed_nw:
     sys.exit(f"ERROR: NegativeWitnesses theorems not Closed under global context: {not_closed_nw}")
 
 entries = re.findall(r"^\s*WITNESS\s+stem=([a-z0-9_]+)\s+class=([a-z]+)\s*$", nw_raw, re.M)
-if len(entries) < 14:
-    sys.exit(f"ERROR: Expected at least 14 WITNESS entries in NegativeWitnesses.v, found {len(entries)}")
+if len(entries) < 19:
+    sys.exit(f"ERROR: Expected at least 19 WITNESS entries in NegativeWitnesses.v, found {len(entries)}")
 
 witnesses = []
 for stem, cls in entries:
