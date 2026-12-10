@@ -61,15 +61,32 @@ DOCKER_TESTS_ENABLED = os.environ.get("FRAMAC_DOCKER_TESTS") == "1"
 
 def _load(name: str) -> ModuleType:
     """import a diff/ module by path (the diff/ directory is not a package)"""
+    target = (DIFF_DIR / f"{name}.py").resolve()
+    mod_name = f"_cil_transform_diff_{name}"
+    if mod_name in sys.modules:
+        return sys.modules[mod_name]
     if str(DIFF_DIR) not in sys.path:
         sys.path.insert(0, str(DIFF_DIR))
-    if name in sys.modules and Path(str(sys.modules[name].__file__)).resolve() == (DIFF_DIR / f"{name}.py").resolve():
-        return sys.modules[name]
-    spec = importlib.util.spec_from_file_location(name, DIFF_DIR / f"{name}.py")
+    saved: dict[str, ModuleType | None] = {}
+    if name == "diff_driver":
+        for dep in ("gen_c99_oracle", "seeded_programs"):
+            saved[dep] = sys.modules.get(dep)
+            sys.modules[dep] = _load(dep)
+    spec = importlib.util.spec_from_file_location(mod_name, target)
     assert spec is not None and spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
-    sys.modules[name] = mod
-    spec.loader.exec_module(mod)
+    sys.modules[mod_name] = mod
+    try:
+        spec.loader.exec_module(mod)
+    except BaseException:
+        sys.modules.pop(mod_name, None)
+        raise
+    finally:
+        for dep, prev in saved.items():
+            if prev is None:
+                sys.modules.pop(dep, None)
+            else:
+                sys.modules[dep] = prev
     return mod
 
 

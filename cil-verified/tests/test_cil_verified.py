@@ -384,14 +384,17 @@ def test_live_reproducer_headers() -> None:
 
 
 def _load_diff_module(name: str) -> ModuleType:
-    spec = importlib.util.spec_from_file_location(name, DIFF_DIR / f"{name}.py")
+    mod_name = f"_cil_verified_diff_{name}"
+    if mod_name in sys.modules:
+        return sys.modules[mod_name]
+    spec = importlib.util.spec_from_file_location(mod_name, DIFF_DIR / f"{name}.py")
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
+    sys.modules[mod_name] = module
     try:
         spec.loader.exec_module(module)
     except BaseException:
-        sys.modules.pop(name, None)
+        sys.modules.pop(mod_name, None)
         raise
     return module
 
