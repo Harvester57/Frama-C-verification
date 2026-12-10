@@ -5,17 +5,17 @@ Machine-checked formal verification of [Frama-C](https://frama-c.com/) (`34.0~be
 | Metric | Value | Reference |
 | :--- | :--- | :--- |
 | **Verified stages** | `50` (`33` Eva, `8` Kernel/CIL/Parser/ACSL/RTE, `5` WP/Qed/Region, `2` E-ACSL, `2` Slicing & Plugins) | [Verified Stages](#verified-stages-50) |
-| **Exported operations** | `3,766` (`3,220` verified + `546` upstream/buggy models) | Per-stage `rocq_report.json` |
-| **Machine-checked statements** | `15,311` (`8,442` Theorems + `6,869` Lemmas; `+ 13` Corollaries) | `0` `Admitted`, `0` custom axioms ([TCB](./docs/TCB_AND_BRIDGES.md)) |
+| **Exported operations** | `3,768` (`3,222` verified + `546` upstream/buggy models) | Per-stage `rocq_report.json` |
+| **Machine-checked statements** | `15,330` (`8,460` Theorems + `6,870` Lemmas; `+ 13` Corollaries) | `0` `Admitted`, `0` custom axioms ([TCB](./docs/TCB_AND_BRIDGES.md)) |
 | **Confirmed live defects** | `459` (`353` soundness, `69` crash/UB, `7` hangs, `26` precision, `4` valid C99 rejected) | [Defect Catalog](./docs/DEFECT_CATALOG.md) |
-| **Live Frama-C integration** | `48` extracted cores wired live, eliminating `432` GitHub issues (`0` regressions) | [Drop-In Integration](./dropin-integration/README.md) · [Verified Fork](https://github.com/Harvester57/Frama-C-verified-fork) |
+| **Live Frama-C integration** | `48` extracted cores wired live across `15` layers, eliminating `433` GitHub issues (`0` regressions) | [Drop-In Integration](./dropin-integration/README.md) · [Verified Fork](https://github.com/Harvester57/Frama-C-verified-fork) |
 | **Upstream regression suites** | `3,040 / 3,313` upstream `ptests` byte-identical across `73` suites (`+221` soundness fixes, `+52` precision) | [Coverage Map](./docs/verification_map.html) |
 
 ---
 
 ## Live Integration, Compiler Bridge & Benchmarks
 
-- **Live Drop-In Integration & Verified Fork** ([`./dropin-integration/README.md`](./dropin-integration/README.md)): Wires **48 extracted Rocq cores** into live Frama-C `35.0~~dev`, eliminating **432 confirmed live issues** with `0` crashes and `0` unexpected regressions across `73` upstream suites. Published as a directly compilable fork with Docker images at [Harvester57/Frama-C-verified-fork](https://github.com/Harvester57/Frama-C-verified-fork).
+- **Live Drop-In Integration & Verified Fork** ([`./dropin-integration/README.md`](./dropin-integration/README.md)): Wires **48 extracted Rocq cores** across **15 layers** into live Frama-C `35.0~~dev`, eliminating **433 confirmed live issues** (plus `bug_stale_status_after_tuning_revert` and `2` `Cvalue_core` forward/backward probe defects, with `0` residual structural glue across `eva_ext_patch` and `non_eva_patch`, `0` crashes, and `0` unexpected regressions across `73` upstream suites). Published as a directly compilable fork with Docker images at [Harvester57/Frama-C-verified-fork](https://github.com/Harvester57/Frama-C-verified-fork).
 - **Built-in Verified Eva Domains** ([`./dropin-integration/README.md`](./dropin-integration/README.md)): Eight `Hptmap_core`-backed Eva domains (`sign`, `equality`, `taint`, `symbolic-locs`, `octagon`, `gauges`, `bitwise`, `multidim`) backed by verified `*Cexp.v` modules and thin adapters, running at `1.01x`–`1.03x` median per-domain overhead.
 - **CompCert `3.18` Translation Validator (`fc-certc`)** ([`./cil-clight-bridge/README.md`](./cil-clight-bridge/README.md)): Connects `frama-c-verified` to stock CompCert `3.18` (`x86_64`, `aarch64`, `riscv64`) via `CilClightBridge_core` (`347` proved statements, Multi-TU linking, post-fixpoint `CertifiedEvaChecker`), with `22/22` fail-closed adversarial rejections.
 - **Real-World C Benchmark** ([`./realworld-benchmark/README.md`](./realworld-benchmark/README.md)): Offline comparison of vanilla vs. verified Frama-C across **19 open-source C codebases** (`270k` LoC). Canonical `Hptmap_core` trees eliminated all OOMs (`oscs_microstrain`: `32.8 GiB` OOM -> `569 MiB`), sped up `sqlite_core_50k` by `15.6x`, and brought `full-domains-eva` median overhead to `1.95x` (`1.12x` RSS) with `0` soundness regressions.
@@ -85,7 +85,7 @@ Machine-checked formal verification of [Frama-C](https://frama-c.com/) (`34.0~be
 | 10 | **`Equality_core`** | Symbolic expression equality (`Hptmap_core` + recursion) | 126 | 514 | 5 | [README](./equality-verified/README.md) · [TCB](./equality-verified/TCB_AUDIT.md) |
 | 11 | **`Multidim_core`** | Multidimensional array & structure segmentations | 63 | 391 | 10 | [README](./multidim-verified/README.md) · [TCB](./multidim-verified/TCB_AUDIT.md) |
 | 13 | **`MultidimGlue_core`** | `Hptmap_core` multi-base `multidim` glue & bounds invariants | 108 | 283 | — | [README](./multidim-glue-verified/README.md) · [TCB](./multidim-glue-verified/TCB_AUDIT.md) |
-| 16 | **`Taint_core`** | `Hptmap_core` data/control taint domain & engine hooks | 140 | 405 | 6 | [README](./taint-verified/README.md) · [TCB](./taint-verified/TCB_AUDIT.md) |
+| 16 | **`Taint_core`** | `Hptmap_core` data/control taint domain & engine hooks | 140 | 416 | 6 | [README](./taint-verified/README.md) · [TCB](./taint-verified/TCB_AUDIT.md) |
 | 18 | **`SymbolicLocs_core`** | `Hptmap_core` symbolic locations domain (`symbolic-locations`) | 121 | 424 | 5 | [README](./symbolic-locs-verified/README.md) · [TCB](./symbolic-locs-verified/TCB_AUDIT.md) |
 | 22 | **`Traces_core`** | Trace graph & loop-stack domain (`traces`) | 111 | 197 | 10 | [README](./traces-verified/README.md) · [TCB](./traces-verified/TCB_AUDIT.md) |
 | 23 | **`Mthread_core`** | Concurrent `-mthread` interference engine and domain | 111 | 211 | 9 | [README](./mthread-verified/README.md) · [TCB](./mthread-verified/TCB_AUDIT.md) |
@@ -124,10 +124,10 @@ Machine-checked formal verification of [Frama-C](https://frama-c.com/) (`34.0~be
 | 42 | **`WpBackend_core`** | WP nested-sequent tacticals, Why3 export, sessions, CFG facts | 47 | 281 | 12 | [README](./wp-backend-verified/README.md) · [TCB](./wp-backend-verified/TCB_AUDIT.md) |
 | 43 | **`FromPdgSlicing_core`** | `From`, `Pdg`, `Slicing`, `Sparecode`, `Impact`, and `Scope` | 75 | 195 | 20 | [README](./from-pdg-slicing-verified/README.md) · [TCB](./from-pdg-slicing-verified/TCB_AUDIT.md) |
 | 44 | **`EacslExt_core`** | Extended E-ACSL contracts, labels, temporal validity, C runtimes | 72 | 146 | 28 | [README](./eacsl-ext-verified/README.md) · [TCB](./eacsl-ext-verified/TCB_AUDIT.md) |
-| 45 | **`Parser_core`** | C & ACSL lexers, parsers, `-pp-annot`, `lexerhack` | 93 | 264 | 11 | [README](./parser-verified/README.md) · [TCB](./parser-verified/TCB_AUDIT.md) |
+| 45 | **`Parser_core`** | C & ACSL lexers, parsers, `-pp-annot`, `lexerhack` | 93 | 266 | 11 | [README](./parser-verified/README.md) · [TCB](./parser-verified/TCB_AUDIT.md) |
 | 46 | **`SpecializedPlugins_core`** | `Aorai`, `ACSL-Importer`, `Instantiate`, `Inout`, `Volatile`, `Loop`, `SecSlicing`, `Callgraph`, `ConstProp`, `Nonterm` | 116 | 416 | 36 | [README](./specialized-plugins-verified/README.md) · [TCB](./specialized-plugins-verified/TCB_AUDIT.md) |
 | 47 | **`Hptmap_core`** | Canonical Patricia tree maps/sets (`Hptmap`/`Hptset`) with `O(1)` sharing | 94 | 191 | 4 | [README](./hptmap-verified/README.md) · [TCB](./hptmap-verified/TCB_AUDIT.md) |
-| 48 | **`KernelStdlibAux_core`** | Kernel `variadic/`, `analysis/`, `cil_printer`, and `share/libc/` | 201 | 510 | 38 | [README](./kernel-stdlib-aux-verified/README.md) · [TCB](./kernel-stdlib-aux-verified/TCB_AUDIT.md) |
+| 48 | **`KernelStdlibAux_core`** | Kernel `variadic/`, `analysis/`, `cil_printer`, and `share/libc/` | 203 | 516 | 38 | [README](./kernel-stdlib-aux-verified/README.md) · [TCB](./kernel-stdlib-aux-verified/TCB_AUDIT.md) |
 | 49 | **`WpGap_core`** | Remaining WP/Why3/Region/tactical/`Sigma`/`Caveat` frontiers | 48 | 330 | 8 | [README](./wp-gap-verified/README.md) · [TCB](./wp-gap-verified/TCB_AUDIT.md) |
 
 *Note: `MultidimGlue_core` upgrades 8 of `Multidim_core`'s defects without double-counting. Four integration-level defects (`#180`, `#298`, `#420`, `#421`) are included in the 459-defect total in [`./docs/DEFECT_CATALOG.md`](./docs/DEFECT_CATALOG.md).*
