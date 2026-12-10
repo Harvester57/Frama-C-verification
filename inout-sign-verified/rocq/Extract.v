@@ -3,7 +3,7 @@ From Stdlib Require Import ExtrOcamlBasic.
 From Stdlib Require Import ZArith.
 From Corelib Require BinNums.PosDef BinNums.NatDef BinNums.IntDef.
 From InoutSignVerified Require
-  SignValue SimpleMemory InoutDomain HcexprsSpec InoutSignApi InoutSignCompCertBridge NegativeWitnesses.
+  SignValue SimpleMemory SignCexp InoutDomain HcexprsSpec InoutSignApi InoutSignCompCertBridge NegativeWitnesses.
 
 (** ========================================================================= *)
 (** Axiom audit: every top-level Theorem of the InoutSign_core files.         *)
@@ -125,6 +125,24 @@ Print Assumptions SimpleMemory.sign_is_included_hc_sound.
 Print Assumptions SimpleMemory.sign_narrow_sound.
 Print Assumptions SimpleMemory.sign_narrow_hc_sound.
 Print Assumptions SimpleMemory.sign_add_exact.
+
+(* SignCexp (15 theorems) *)
+Print Assumptions SignCexp.sc_sign_code_bound.
+Print Assumptions SignCexp.sc_sign_code_inj.
+Print Assumptions SignCexp.sc_sign_cmp_refl.
+Print Assumptions SignCexp.sc_sign_cmp_eq.
+Print Assumptions SignCexp.sc_constant_sound.
+Print Assumptions SignCexp.sc_forward_unop_neg_sound.
+Print Assumptions SignCexp.sc_forward_unop_lnot_sound.
+Print Assumptions SignCexp.sc_forward_unop_bnot_signed_sound.
+Print Assumptions SignCexp.sc_find_hc_sound.
+Print Assumptions SignCexp.sc_bind_loc_hc_wf.
+Print Assumptions SignCexp.sc_bind_loc_hc_value_sound.
+Print Assumptions SignCexp.sc_bind_loc_hc_bottom_sound.
+Print Assumptions SignCexp.sc_bind_entries_hc_wf.
+Print Assumptions SignCexp.sc_assign_hc_wf.
+Print Assumptions SignCexp.sc_start_call_hc_wf.
+Print Assumptions SignCexp.sc_finalize_call_hc_wf.
 
 (* InoutDomain (30 theorems) *)
 Print Assumptions InoutDomain.io_empty_wf.
@@ -500,4 +518,14 @@ Extraction "inout_sign_core_rocq.ml"
   InoutSignApi.api_replace_upstream
   InoutSignApi.api_replace
   InoutSignApi.api_syntactic_read_count
-  InoutSignApi.api_syntactic_addr_count.
+  InoutSignApi.api_syntactic_addr_count
+  InoutSignApi.api_sc_sign_code
+  InoutSignApi.api_sc_sign_cmp
+  InoutSignApi.api_sc_constant
+  InoutSignApi.api_sc_forward_unop
+  InoutSignApi.api_sc_find_hc
+  InoutSignApi.api_sc_bind_loc_hc
+  InoutSignApi.api_sc_bind_entries_hc
+  InoutSignApi.api_sc_assign_hc
+  InoutSignApi.api_sc_start_call_hc
+  InoutSignApi.api_sc_finalize_call_hc.

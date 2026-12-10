@@ -8,7 +8,7 @@ From MultidimVerified Require Import
 From HptmapVerified Require Import
   HptKeyBits HptTree HptTreeOps HptCombine HptPredicates HptLattice HptSet.
 From MultidimGlueVerified Require Import
-  BoundExp CellLocation CellMemory MultidimDomain MultidimGlueApi
+  BoundExp CellLocation CellMemory MultidimDomain MultidimGlueCexp MultidimGlueApi
   MultidimGlueCompCertBridge NegativeWitnesses.
 
 (** ========================================================================= *)
@@ -154,6 +154,26 @@ Print Assumptions MultidimDomain.dom_memexec_reuse_hc_ref_inv.
 Print Assumptions MultidimDomain.dom_memexec_reuse_ref_inv.
 Print Assumptions MultidimDomain.dom_memexec_reuse_hc_sound.
 Print Assumptions MultidimDomain.dom_memexec_reuse_sound.
+
+(* MultidimGlueCexp (18 theorems) *)
+Print Assumptions MultidimGlueCexp.md_cexp_bound_bounds_guarded_exact.
+Print Assumptions MultidimGlueCexp.md_cexp_bound_bounds_cval_bounds.
+Print Assumptions MultidimGlueCexp.md_cexp_aoffset_volatile_rejected.
+Print Assumptions MultidimGlueCexp.md_cexp_aoffset_nonarray_rejected.
+Print Assumptions MultidimGlueCexp.md_cexp_aoffset_index_in_bounds.
+Print Assumptions MultidimGlueCexp.md_cexp_bits_pts_nonempty.
+Print Assumptions MultidimGlueCexp.md_cexp_bits_pts_no_null.
+Print Assumptions MultidimGlueCexp.md_cexp_extract_lval_volatile_top.
+Print Assumptions MultidimGlueCexp.md_cexp_extract_lval_nonscalar_top.
+Print Assumptions MultidimGlueCexp.md_cexp_assume_step_hc_wf.
+Print Assumptions MultidimGlueCexp.md_cexp_assume_step_hc_ref_inv.
+Print Assumptions MultidimGlueCexp.md_cexp_assign_hc_wf.
+Print Assumptions MultidimGlueCexp.md_cexp_assign_hc_ref_inv.
+Print Assumptions MultidimGlueCexp.md_cexp_start_call_hc_wf.
+Print Assumptions MultidimGlueCexp.md_cexp_start_call_hc_ref_inv.
+Print Assumptions MultidimGlueCexp.md_cexp_finalize_call_hc_wf.
+Print Assumptions MultidimGlueCexp.md_cexp_logic_assign_hc_wf.
+Print Assumptions MultidimGlueCexp.md_cexp_init_var_hc_wf.
 
 (* MultidimGlueCompCertBridge (10 theorems) *)
 Print Assumptions MultidimGlueCompCertBridge.bridge_glue_store_other_base.
@@ -445,4 +465,18 @@ Extraction "multidim_glue_rocq.ml"
   MultidimGlueApi.api_glue_dom_eva_domain_scope
   MultidimGlueApi.api_glue_dom_eva_domain_scope_hc
   MultidimGlueApi.api_glue_dom_memexec_reuse
-  MultidimGlueApi.api_glue_dom_memexec_reuse_hc.
+  MultidimGlueApi.api_glue_dom_memexec_reuse_hc
+  MultidimGlueApi.api_glue_cexp_bound_bounds
+  MultidimGlueApi.api_glue_cexp_aoffset_of_raw
+  MultidimGlueApi.api_glue_cexp_bits_pts
+  MultidimGlueApi.api_glue_cexp_cloc_of_var_raw
+  MultidimGlueApi.api_glue_cexp_cloc_of_mem_raw
+  MultidimGlueApi.api_glue_cexp_cloc_of_bases
+  MultidimGlueApi.api_glue_cexp_extract_lval
+  MultidimGlueApi.api_glue_cexp_assume_step_hc
+  MultidimGlueApi.api_glue_cexp_assign_hc
+  MultidimGlueApi.api_glue_cexp_start_call_hc
+  MultidimGlueApi.api_glue_cexp_finalize_call_hc
+  MultidimGlueApi.api_glue_cexp_logic_assign_hc
+  MultidimGlueApi.api_glue_cexp_init_var_hc
+  MultidimGlueApi.api_glue_cexp_init_var_type_hc.

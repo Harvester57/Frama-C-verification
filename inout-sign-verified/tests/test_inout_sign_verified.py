@@ -26,6 +26,7 @@ EXTRACTED_MLI = ROCQ_DIR / "extracted" / "inout_sign_core_rocq.mli"
 V_FILES: tuple[str, ...] = (
     "SignValue.v",
     "SimpleMemory.v",
+    "SignCexp.v",
     "InoutDomain.v",
     "HcexprsSpec.v",
     "InoutSignApi.v",

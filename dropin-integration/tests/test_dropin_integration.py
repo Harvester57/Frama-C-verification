@@ -166,12 +166,15 @@ def test_adapters_have_no_unsafe_constructs() -> None:
 
 
 HPTMAP_HC_ADAPTERS = {
+    "dropin_bridge.ml",
     "verified_bitwise.ml",
     "verified_multidim.ml",
     "verified_equality.ml",
     "verified_sign.ml",
     "verified_gauges.ml",
     "verified_octagon.ml",
+    "verified_taint.ml",
+    "verified_symbolic_locs.ml",
 }
 
 
@@ -184,14 +187,25 @@ def test_physical_equality_only_in_fast_path() -> None:
     for p in adapter_sources():
         code = strip_ocaml_comments(p.read_text(encoding="utf-8"))
         if p.name in HPTMAP_HC_ADAPTERS:
-            assert "Weak.Make" in code, f"{p.name} missing Weak.Make hash-consing"
+            assert "Weak.Make" in code or "Make_ptree_hc" in code, (
+                f"{p.name} missing Weak.Make / Make_ptree_hc hash-consing"
+            )
             continue
         for n, line in enumerate(code.splitlines(), 1):
             if re.search(r"(?<![=<>!])==(?!=)", line) and "fast_path" not in line:
                 bad.append(f"{p.name}:{n}: {line.strip()}")
     assert bad == []
     # Extracted cores themselves must never contain physical equality (==).
-    for d in ("bitwise-offsm", "multidim-glue", "equality", "inout-sign", "gauges", "octagons"):
+    for d in (
+        "bitwise-offsm",
+        "multidim-glue",
+        "equality",
+        "inout-sign",
+        "gauges",
+        "octagons",
+        "taint",
+        "symbolic-locs",
+    ):
         ml = REPO / f"{d}-verified" / "rocq" / "extracted" / f"{DOMAIN_CORES[d]}.ml"
         assert "==" not in ml.read_text(encoding="utf-8"), ml.name
 
@@ -532,6 +546,78 @@ def test_shrunk_adapter_loc_and_rocq_delegation() -> None:
                 "api_mk_gauges_hc_hooks",
                 "api_gauges_join_checked_hc",
                 "api_gauges_kill_pset_checked_hc",
+            ),
+        ),
+        "verified_bitwise": (
+            520,
+            (
+                "Dropin_bridge",
+                "Make_ptree_hc",
+                "bw_cexp_forward_cast",
+                "bw_cexp_reduced_unop_plan",
+                "bw_cexp_reduced_binop_prep",
+                "bw_cexp_reduced_binop_finish",
+                "bw_cexp_rewrap_integer",
+                "bw_cexp_store_loc_hc",
+                "bw_cexp_extract_lval_fold",
+                "bw_cexp_overwrite_hc",
+            ),
+        ),
+        "verified_taint": (
+            520,
+            (
+                "Dropin_bridge",
+                "Make_ptree_hc",
+                "api_mt_join_hc",
+                "api_mt_is_included_hc",
+                "api_mt_assign_interference_hc",
+                "api_mt_logic_assign_deps_hc",
+                "api_mt_apply_auto_taint_hc",
+                "api_eval_taint_pred_hc",
+                "api_reduce_taint_pred_hc",
+            ),
+        ),
+        "verified_multidim": (
+            550,
+            (
+                "Dropin_bridge",
+                "Make_ptree_hc",
+                "api_glue_cexp_cloc_of_var_raw",
+                "api_glue_cexp_cloc_of_mem_raw",
+                "api_glue_cexp_extract_lval",
+                "api_glue_cexp_assume_step_hc",
+                "api_glue_cexp_assign_hc",
+                "api_glue_cexp_start_call_hc",
+                "api_glue_cexp_finalize_call_hc",
+                "api_glue_cexp_logic_assign_hc",
+            ),
+        ),
+        "verified_symbolic_locs": (
+            420,
+            (
+                "Dropin_bridge",
+                "Make_ptree_hc",
+                "api_join_hc",
+                "api_is_included_hc",
+                "api_lower_cexp_tagged",
+                "api_lower_clval",
+                "api_zone_of_bit_entries",
+                "api_assign_lval_hc",
+                "api_logic_assign_dispatch_hc",
+            ),
+        ),
+        "verified_sign": (
+            350,
+            (
+                "Dropin_bridge",
+                "Make_ptree_hc",
+                "api_sc_sign_code",
+                "api_sc_constant",
+                "api_sc_forward_unop",
+                "api_sc_find_hc",
+                "api_sc_assign_hc",
+                "api_sc_start_call_hc",
+                "api_sc_finalize_call_hc",
             ),
         ),
     }

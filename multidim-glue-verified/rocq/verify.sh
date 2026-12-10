@@ -24,6 +24,7 @@ ROCQ_FILES=(
   CellLocation.v
   CellMemory.v
   MultidimDomain.v
+  MultidimGlueCexp.v
   MultidimGlueApi.v
   MultidimGlueCompCertBridge.v
   NegativeWitnesses.v

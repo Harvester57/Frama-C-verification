@@ -192,6 +192,75 @@ let run_all () =
     (Array.for_all (fun b ->
        let id = B.bijective_bid b in
        Z.sign id > 0 && B.base_of_bijective_bid id = Some b) bases);
+  check "varinfo_of_bijective_bid: roundtrip on registered var base"
+    (match bases.(0) with
+     | Base.Var (vi, _) ->
+       let id = B.bijective_bid_vi vi in
+       B.varinfo_of_bijective_bid id = Some vi
+       && B.classify_base_kind bases.(0) = B.BKGlobal
+       && B.classify_base_validity (Base.validity bases.(0)) = B.BVKnown (Z.zero, Z.of_int 255)
+     | _ -> false);
+  check "classify_base_kind: Base.null -> BKNull"
+    (B.classify_base_kind Base.null = B.BKNull);
+
+  (* IEEE-754 unsigned f32/f64 bit roundtrip & single_exact *)
+  let check_f32_rt name f =
+    let bits = B.f32_bits_of_float f in
+    let rt = B.float_of_f32_bits bits in
+    check name
+      (Z.sign bits >= 0
+       && Int32.equal (Int32.bits_of_float f) (Int32.bits_of_float rt))
+  in
+  check_f32_rt "f32_bits_rt: +0.0" 0.0;
+  check_f32_rt "f32_bits_rt: -0.0" (-0.0);
+  check_f32_rt "f32_bits_rt: -1.5" (-1.5);
+  check_f32_rt "f32_bits_rt: +inf" infinity;
+  check_f32_rt "f32_bits_rt: -inf" neg_infinity;
+  let check_f64_rt name f =
+    let bits = B.f64_bits_of_float_u f in
+    let rt = B.float_of_f64_bits_u bits in
+    check name
+      (Z.sign bits >= 0
+       && Int64.equal (Int64.bits_of_float f) (Int64.bits_of_float rt))
+  in
+  check_f64_rt "f64_bits_rt: +0.0" 0.0;
+  check_f64_rt "f64_bits_rt: -0.0" (-0.0);
+  check_f64_rt "f64_bits_rt: pi" 3.141592653589793;
+  check_f64_rt "f64_bits_rt: -inf" neg_infinity;
+  check "single_exact: 1.5 is exact" (B.single_exact 1.5);
+  check "single_exact: -0.0 is exact" (B.single_exact (-0.0));
+  check "single_exact: pi is not single-exact" (not (B.single_exact 3.141592653589793));
+
+  (* Generic Make_ptree_hc canonical sharing and tagging *)
+  let module Toy = struct
+    type t = E | L of Z.t * int | Br of Z.t * Z.t * t * t
+    module Hc = B.Make_ptree_hc (struct
+      type node = t
+      type value = int
+      let empty = E
+      let destr = function
+        | E -> `Empty
+        | L (k, v) -> `Leaf (k, v)
+        | Br (p, b, l, r) -> `Branch (p, b, l, r)
+      let mk_leaf k v = L (k, v)
+      let intern_val v = v
+      let hash_val v = v
+      let val_phys_eq = Int.equal
+      let initial_size = 32
+    end)
+  end in
+  let l1a = Toy.Hc.intern (Toy.L (Z.of_int 1, 42)) in
+  let l1b = Toy.Hc.intern (Toy.L (Z.of_int 1, 42)) in
+  let l2 = Toy.Hc.intern (Toy.L (Z.of_int 2, 99)) in
+  let b1 = Toy.Hc.intern (Toy.Br (Z.zero, Z.one, l1a, l2)) in
+  let b2 = Toy.Hc.intern (Toy.Br (Z.zero, Z.one, l1b, l2)) in
+  check "Make_ptree_hc: equal leaves share physical identity" (Toy.Hc.phys_eq l1a l1b);
+  check "Make_ptree_hc: equal branches share physical identity" (Toy.Hc.phys_eq b1 b2);
+  check "Make_ptree_hc: Empty tag = 0, non-empty tag > 0 and equal"
+    (Toy.Hc.tag_of Toy.E = 0 && Toy.Hc.tag_of b1 > 0 && Toy.Hc.tag_of b1 = Toy.Hc.tag_of b2);
+  check "opt_to_bottom / bottom_to_opt roundtrip"
+    (B.bottom_to_opt (B.opt_to_bottom (Some 7)) = Some 7
+     && B.bottom_to_opt (B.opt_to_bottom None) = None);
 
   (* Zone edge cases including bitfield/non-byte-aligned zones *)
   let bf_itvs =

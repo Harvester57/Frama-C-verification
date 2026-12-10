@@ -9,7 +9,8 @@ From Stdlib Require Import ZArith List Bool Lia.
 From CvalueVerified Require CvalTypes CvalSpec CvalLattice.
 From OffsetmapVerified Require Import IntIntervals.
 From ModelVerified Require Import ModelTypes MemoryZone.
-From SymbolicLocsVerified Require Import SymLocTypes SymLocState SymLocDomain.
+From HptmapVerified Require Import HptTree HptTreeOps.
+From SymbolicLocsVerified Require Import SymLocTypes SymLocState SymLocDomain SymLocsCexp.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -42,6 +43,7 @@ Definition api_expr_ty (e : sym_expr) : scalar_ty := expr_ty e.
 Definition api_expr_is_volatile (e : sym_expr) : bool := expr_is_volatile e.
 Definition api_sym_expr_cmp (e1 e2 : sym_expr) : comparison := sym_expr_cmp e1 e2.
 Definition api_sym_expr_eqb (e1 e2 : sym_expr) : bool := sym_expr_eqb e1 e2.
+Definition api_sym_expr_hash (e : sym_expr) : Z := sym_expr_hash e.
 Definition api_key_vars (e : sym_expr) : list Z := key_vars e.
 
 (** ========================================================================= *)
@@ -115,8 +117,8 @@ Definition api_top : sl_state := sl_top.
 Definition api_empty : sl_state := sl_empty.
 Definition api_find (k : sym_expr) (s : sl_state) : option aval := sl_find k s.
 Definition api_find_zone (k : sym_expr) (s : sl_state) : option zone := kfind k (sl_zones s).
-Definition api_keys (s : sl_state) : list sym_expr := map fst (sl_values s).
-Definition api_cardinal (s : sl_state) : Z := Z.of_nat (length (sl_values s)).
+Definition api_keys (s : sl_state) : list sym_expr := map fst (kto_list (sl_values s)).
+Definition api_cardinal (s : sl_state) : Z := Z.of_nat (kcardinal (sl_values s)).
 Definition api_deps_of (b : Z) (s : sl_state) : list sym_expr := bfind b (sl_deps s).
 Definition api_syn_of (b : Z) (s : sl_state) : list sym_expr := bfind b (sl_syn s).
 
@@ -184,6 +186,84 @@ Definition api_widen_upstream (sc : Z) (hints : list Z) (s1 s2 : sl_state) : sl_
   sl_widen_upstream sc hints s1 s2.
 
 (** ========================================================================= *)
+(** Stage D hash-consed Hptmap_core operations and SymLocsCexp lowering       *)
+(** ========================================================================= *)
+
+Definition api_hc_default : sl_hc_hooks := sl_hc_default.
+Definition api_add_key_hc (h : sl_hc_hooks) (k : sym_expr) (v : aval) (z : zone)
+    (s : sl_state) : sl_state := sl_add_key_hc h k v z s.
+Definition api_remove_key_hc (h : sl_hc_hooks) (k : sym_expr) (s : sl_state) : sl_state :=
+  sl_remove_key_hc h k s.
+Definition api_kill_hc (h : sl_hc_hooks) (z : zone) (s : sl_state) : sl_state :=
+  sl_kill_hc h z s.
+Definition api_remove_bases_hc (h : sl_hc_hooks) (bs : list Z) (s : sl_state) : sl_state :=
+  sl_remove_bases_hc h bs s.
+Definition api_prune_hc (h : sl_hc_hooks) (keep : sym_expr -> bool) (s : sl_state) : sl_state :=
+  sl_prune_hc h keep s.
+Definition api_join_hc (h : sl_hc_hooks) (sc : Z) (s1 s2 : sl_state) : sl_state :=
+  sl_join_hc h sc s1 s2.
+Definition api_widen_hc (h : sl_hc_hooks) (sc : Z) (hints : list Z) (s1 s2 : sl_state)
+    : sl_state := sl_widen_hc h sc hints s1 s2.
+Definition api_is_included_hc (h : sl_hc_hooks) (s1 s2 : sl_state) : bool :=
+  sl_is_included_hc h s1 s2.
+Definition api_update_hc (h : sl_hc_hooks) (ents : list val_entry) (s : sl_state) : sl_state :=
+  sl_update_hc h ents s.
+Definition api_assume_hc (h : sl_hc_hooks) (ents : list val_entry) (s : sl_state) : sl_state :=
+  sl_assume_hc h ents s.
+Definition api_store_value_hc (h : sl_hc_hooks) (lv : sym_expr) (z_lv z_ind : zone)
+    (v : aval) (exact : bool) (s : sl_state) : sl_state :=
+  sl_store_value_hc h lv z_lv z_ind v exact s.
+Definition api_store_indeterminate_hc (h : sl_hc_hooks) (z_lv : zone) (s : sl_state)
+    : sl_state := sl_store_indeterminate_hc h z_lv s.
+Definition api_assign_hc (h : sl_hc_hooks) (ents : list val_entry) (lv : sym_expr)
+    (z_lv z_ind : zone) (ov : option aval) (exact volatile scalar : bool)
+    (s : sl_state) : sl_state :=
+  sl_assign_hc h ents lv z_lv z_ind ov exact volatile scalar s.
+Definition api_assign_lval_hc (h : sl_hc_hooks) (ents : list val_entry)
+    (olv : option sym_expr) (z_lv z_ind : zone) (ov : option aval)
+    (exact volatile scalar : bool) (s : sl_state) : sl_state :=
+  sl_assign_lval_hc h ents olv z_lv z_ind ov exact volatile scalar s.
+Definition api_logic_assign_hc (h : sl_hc_hooks) (z : zone) (s : sl_state) : sl_state :=
+  sl_logic_assign_hc h z s.
+Definition api_logic_assign_dispatch_hc (h : sl_hc_hooks) (is_free : bool)
+    (free_bases : option (list Z)) (z : zone) (s : sl_state) : sl_state :=
+  sl_logic_assign_dispatch_hc h is_free free_bases z s.
+Definition api_enter_scope_hc (h : sl_hc_hooks) (vars : list Z) (s : sl_state) : sl_state :=
+  sl_enter_scope_hc h vars s.
+Definition api_leave_scope_hc (h : sl_hc_hooks) (vars : list Z) (s : sl_state) : sl_state :=
+  sl_leave_scope_hc h vars s.
+Definition api_free_hc (h : sl_hc_hooks) (bs : list Z) (s : sl_state) : sl_state :=
+  sl_free_hc h bs s.
+Definition api_overwrite_hc (h : sl_hc_hooks) (bs : list Z) (s : sl_state) : sl_state :=
+  sl_overwrite_hc h bs s.
+Definition api_start_call_hc (h : sl_hc_hooks) (ents : list val_entry)
+    (rec_bases : option (list Z)) (s : sl_state) : sl_state :=
+  sl_start_call_hc h ents rec_bases s.
+Definition api_finalize_call_hc (h : sl_hc_hooks) (rec_bases : option (list Z))
+    (post : sl_state) : sl_state :=
+  sl_finalize_call_hc h rec_bases post.
+Definition api_filter_hc (h : sl_hc_hooks) (bs : list Z) (s : sl_state) : sl_state :=
+  sl_filter_hc h bs s.
+Definition api_rebuild_hc (h : sl_hc_hooks) (s : sl_state) : sl_state :=
+  sl_rebuild_hc h s.
+Definition api_reuse_hc (h : sl_hc_hooks) (bs : list Z)
+    (current_input previous_output : sl_state) : sl_state :=
+  sl_reuse_hc h bs current_input previous_output.
+
+Definition api_lower_cexp_tagged (e : sl_cexp) : option (sym_expr * list (sym_expr * Z)) :=
+  lower_cexp_tagged e.
+Definition api_lower_cexp (e : sl_cexp) : option sym_expr := lower_cexp e.
+Definition api_lower_clval_tagged (lv : sl_clval) : option (sym_expr * list (sym_expr * Z)) :=
+  lower_clval_tagged lv.
+Definition api_lower_clval (lv : sl_clval) : option sym_expr := lower_clval lv.
+Definition api_zone_of_bit_entries (entries : list (Z * option (list (Z * Z)))) : zone :=
+  zone_of_bit_entries entries.
+Definition api_state_cmp (s1 s2 : sl_state) : comparison := sl_state_cmp s1 s2.
+Definition api_state_eqb (s1 s2 : sl_state) : bool := sl_state_eqb s1 s2.
+Definition api_state_hash (s : sl_state) : Z := sl_state_hash s.
+Definition api_values_sorted (s : sl_state) : list (sym_expr * aval) := sl_values_sorted s.
+
+(** ========================================================================= *)
 (** API-level theorems                                                        *)
 (** ========================================================================= *)
 
@@ -208,6 +288,7 @@ Theorem api_extract_sound : forall sc s st k v,
 Proof. exact sl_extract_sound. Qed.
 
 Theorem api_add_key_sound : forall k v z s st,
+  wf_kmap (sl_values s) -> wf_kmap (sl_zones s) ->
   gamma_state s st -> key_valid st k v z -> gamma_state (api_add_key k v z s) st.
 Proof. exact sl_add_key_sound. Qed.
 
@@ -244,6 +325,7 @@ Theorem api_is_included_sound : forall sc s1 s2 st,
 Proof. exact sl_is_included_sound. Qed.
 
 Theorem api_update_sound : forall ents s st,
+  sl_sorted s ->
   Forall (entry_sound st) ents -> gamma_state s st -> gamma_state (api_update ents s) st.
 Proof. exact sl_update_sound. Qed.
 
@@ -290,3 +372,32 @@ Theorem api_reuse_sound : forall sc B cur prev st_in st_out0 st_out,
   base_frame B st_in st_out -> bases_agree B st_out0 st_out ->
   gamma_state (api_reuse B cur prev) st_out.
 Proof. exact sl_reuse_sound. Qed.
+
+Theorem api_join_hc_sound_l : forall h sc s1 s2 st,
+  wf_sl_hc_hooks h -> wf_state sc s1 -> wf_state sc s2 ->
+  gamma_state s1 st -> gamma_state (api_join_hc h sc s1 s2) st.
+Proof. exact sl_join_hc_sound_l. Qed.
+
+Theorem api_is_included_hc_sound : forall h sc s1 s2 st,
+  wf_sl_hc_hooks h -> wf_state sc s1 -> wf_state sc s2 ->
+  api_is_included_hc h s1 s2 = true ->
+  gamma_state s1 st -> gamma_state s2 st.
+Proof. exact sl_is_included_hc_sound. Qed.
+
+Theorem api_assign_lval_hc_value_sound : forall h sc ents lv z_lv z_ind v exact s st b p c,
+  wf_sl_hc_hooks h -> wf_state sc s -> Forall (entry_wf sc) ents ->
+  wf_zone z_lv -> wf_zone z_ind ->
+  gamma_state s st -> Forall (entry_sound st) ents ->
+  api_eval_addr st lv = Some (b, p) -> cm_live st b = true ->
+  gamma_zone z_lv b p ->
+  addr_footprint z_ind lv st ->
+  gamma_aval v c -> nd st c ->
+  gamma_state (api_assign_lval_hc h ents (Some lv) z_lv z_ind (Some v) exact false true s)
+    (api_mem_write st b p c).
+Proof. exact sl_assign_lval_hc_value_sound. Qed.
+
+Theorem api_logic_assign_dispatch_free_hc_sound : forall h sc free_bases bs z s st,
+  wf_sl_hc_hooks h -> wf_state sc s -> gamma_state s st ->
+  (forall bs', free_bases = Some bs' -> forall b, In b bs -> In b bs') ->
+  gamma_state (api_logic_assign_dispatch_hc h true free_bases z s) (api_mem_kill bs st).
+Proof. exact sl_logic_assign_dispatch_free_hc_sound. Qed.

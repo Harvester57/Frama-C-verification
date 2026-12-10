@@ -19,7 +19,7 @@ From Stdlib Require Import ZArith Bool List.
 From IvalVerified Require IvalSpec.
 From MultidimVerified Require Import MultidimTypes AbstractOffset Segmentation TypedMemory.
 From HptmapVerified Require Import HptTree HptSet.
-From MultidimGlueVerified Require Import BoundExp CellLocation CellMemory MultidimDomain.
+From MultidimGlueVerified Require Import BoundExp CellLocation CellMemory MultidimDomain MultidimGlueCexp.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -208,3 +208,41 @@ Definition api_glue_dom_memexec_reuse :
   cfg -> list base_id -> cm_state -> cm_state -> cm_state := dom_memexec_reuse.
 Definition api_glue_dom_memexec_reuse_hc :
   cm_hc -> cfg -> list base_id -> cm_state -> cm_state -> cm_state := dom_memexec_reuse_hc.
+
+(** ------------------------------------------------------------------------- *)
+(** 5. MultidimGlueCexp verified lowering and transfer dispatch               *)
+(** ------------------------------------------------------------------------- *)
+
+Definition api_glue_cexp_bound_bounds :
+  oracle -> bexp -> option IvalSpec.itv -> option (mbound * mbound) := md_cexp_bound_bounds.
+Definition api_glue_cexp_aoffset_of_raw :
+  oracle -> md_raw_offset -> option aoffset := md_cexp_aoffset_of_raw.
+Definition api_glue_cexp_bits_pts :
+  list (base_id * option IvalSpec.itv) -> option (list (base_id * IvalSpec.itv)) := md_cexp_bits_pts.
+Definition api_glue_cexp_cloc_of_var_raw :
+  oracle -> base_id -> md_raw_offset -> cloc := md_cexp_cloc_of_var_raw.
+Definition api_glue_cexp_cloc_of_mem_raw :
+  comp_env -> (base_id -> option mtyp) -> oracle -> mtyp -> option mbound ->
+  md_raw_offset -> list (base_id * option IvalSpec.itv) -> option cloc := md_cexp_cloc_of_mem_raw.
+Definition api_glue_cexp_cloc_of_bases : list base_id -> option cloc := md_cexp_cloc_of_bases.
+Definition api_glue_cexp_extract_lval :
+  bool -> bool -> oracle -> cm_state -> option cloc -> md_extract_res := md_cexp_extract_lval.
+Definition api_glue_cexp_assume_step_hc :
+  cm_hc -> cfg -> (base_id -> bool) -> oracle -> option cloc -> mval -> bool ->
+  cm_state -> option cm_state := md_cexp_assume_step_hc.
+Definition api_glue_cexp_assign_hc :
+  cm_hc -> cfg -> (base_id -> bool) -> (base_id -> option mtyp) -> oracle -> bool ->
+  option cloc -> option bexp -> dom_assigned_val -> cm_state -> cm_state := md_cexp_assign_hc.
+Definition api_glue_cexp_start_call_hc :
+  cm_hc -> cfg -> (base_id -> bool) -> (base_id -> option mtyp) -> oracle -> bool ->
+  list dom_arg -> cm_state -> cm_state := md_cexp_start_call_hc.
+Definition api_glue_cexp_finalize_call_hc : bool -> cm_state -> cm_state := md_cexp_finalize_call_hc.
+Definition api_glue_cexp_logic_assign_hc :
+  cm_hc -> cfg -> (base_id -> bool) -> (base_id -> option mtyp) -> oracle ->
+  option cloc -> bool -> cm_state -> cm_state := md_cexp_logic_assign_hc.
+Definition api_glue_cexp_init_var_hc :
+  cm_hc -> cfg -> (base_id -> bool) -> (base_id -> option mtyp) -> oracle ->
+  option cloc -> bool -> cm_state -> cm_state := md_cexp_init_var_hc.
+Definition api_glue_cexp_init_var_type_hc :
+  cm_hc -> cfg -> (base_id -> bool) -> (base_id -> option mtyp) -> oracle ->
+  base_id -> mtyp -> cm_state -> cm_state := md_cexp_init_var_type_hc.

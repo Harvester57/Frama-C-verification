@@ -16,17 +16,18 @@ This document audits the proof inventory, axiom footprint, CompCert bridge assum
 | [rocq/CellLocation.v](./rocq/CellLocation.v) | 279 | 8 | 0 | Lvalue/pointer-offset translation on `AbstractOffset`, checked inner-array indexing |
 | [rocq/CellMemory.v](./rocq/CellMemory.v) | 3511 | 83 | 87 | Patricia-tree multi-base map (`ptree`/`pset`), `cm_hc` hash-cons/`fast_eq` hooks, `wf_cm_state`, `ref_inv`, struct copy, scope, memexec replay, single-pass lattice ops |
 | [rocq/MultidimDomain.v](./rocq/MultidimDomain.v) | 367 | 31 | 0 | Domain transfer entrypoints and `*_hc` variants (`assign`, `assume`, calls, scopes, `array_partition`, `memexec`) |
-| [rocq/MultidimGlueApi.v](./rocq/MultidimGlueApi.v) | 210 | 0 | 0 | Extraction facade (base + `*_hc` glue exports, `pset` builders, core constructors/ops) |
+| [rocq/MultidimGlueCexp.v](./rocq/MultidimGlueCexp.v) | 367 | 18 | 0 | Verified adapter-side offset lowering, pure bit scaling, `cloc` construction, extract/assume/assign/call/init dispatch (`verified_multidim.ml`: `998 -> 451` LoC) |
+| [rocq/MultidimGlueApi.v](./rocq/MultidimGlueApi.v) | 253 | 0 | 0 | Extraction facade (base + `*_hc` + `api_glue_cexp_*` glue exports, `pset` builders, core constructors/ops) |
 | [rocq/MultidimGlueCompCertBridge.v](./rocq/MultidimGlueCompCertBridge.v) | 288 | 10 | 3 | Upstream CompCert `3.18` Clight/Memory bridge |
 | [rocq/NegativeWitnesses.v](./rocq/NegativeWitnesses.v) | 420 | 18 | 5 | 9 machine-checked defect/fix witness pairs on real `MultidimGlue_core` types |
-| [rocq/Extract.v](./rocq/Extract.v) | 448 | 0 | 0 | 157 `Print Assumptions` audits and OCaml extraction directives |
-| **Total** | **6,217** | **157** | **108** | **265 proved statements, 0 `Admitted`** |
+| [rocq/Extract.v](./rocq/Extract.v) | 477 | 0 | 0 | 175 `Print Assumptions` audits and OCaml extraction directives |
+| **Total** | **6,656** | **175** | **108** | **283 proved statements, 0 `Admitted`** |
 
 ## 3. Axiom Audit (`Print Assumptions`)
 
-Every one of the `157` top-level `Theorem` statements is audited via `Print Assumptions` in [rocq/Extract.v](./rocq/Extract.v) and checked automatically by Gate 3 of [rocq/verify.sh](./rocq/verify.sh):
+Every one of the `175` top-level `Theorem` statements is audited via `Print Assumptions` in [rocq/Extract.v](./rocq/Extract.v) and checked automatically by Gate 3 of [rocq/verify.sh](./rocq/verify.sh):
 
-- **Closed under the global context (0 axioms):** `153` theorems (all theorems in `BoundExp.v`, `CellLocation.v`, `CellMemory.v`, `MultidimDomain.v`, `NegativeWitnesses.v`, plus `6` theorems in `MultidimGlueCompCertBridge.v`).
+- **Closed under the global context (0 axioms):** `171` theorems (all theorems in `BoundExp.v`, `CellLocation.v`, `CellMemory.v`, `MultidimDomain.v`, `MultidimGlueCexp.v`, `NegativeWitnesses.v`, plus `6` theorems in `MultidimGlueCompCertBridge.v`).
 - **Stdlib-4 axioms only:** `3` theorems in `MultidimGlueCompCertBridge.v` (`functional_extensionality_dep`, `proof_irrelevance`, `Classical_Prop.classic`, `ClassicalChoice.choice` via CompCert `Memory`/`Ctypes`).
 - **Stdlib-4 + CompCert `Events` axioms:** `1` theorem in `MultidimGlueCompCertBridge.v` (Clight big-step execution via CompCert `ClightBigstep` / `Events.external_functions_sem`).
 - **Unexpected or custom axioms:** `0`.
@@ -49,7 +50,7 @@ There are zero manual CompCert mirrors. The bridge covers:
 
 ## 5. Extraction Boundary and `zarith_shim.ml`
 
-- **Extracted artifacts:** [rocq/extracted/multidim_glue_rocq.ml](./rocq/extracted/multidim_glue_rocq.ml) (`5,138` lines, `153,436` bytes) and [rocq/extracted/multidim_glue_rocq.mli](./rocq/extracted/multidim_glue_rocq.mli) (`1,505` lines, `42,085` bytes).
+- **Extracted artifacts:** [rocq/extracted/multidim_glue_rocq.ml](./rocq/extracted/multidim_glue_rocq.ml) (`5,447` lines) and [rocq/extracted/multidim_glue_rocq.mli](./rocq/extracted/multidim_glue_rocq.mli) (`1,618` lines).
 - **Extraction hygiene:** Verified zero occurrences of `Obj.magic`, `assert false`, `==`, `ref`, `:=`, and `Float.` in both `.ml` and `.mli` (Gate 4 of `verify.sh` and `test_zarith_shim_parity_and_extraction_hygiene`).
 - **Arithmetic shim:** [rocq/zarith_shim.ml](./rocq/zarith_shim.ml) (SHA-256 `63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724`) is byte-identical to [fval-verified/rocq/zarith_shim.ml](../fval-verified/rocq/zarith_shim.ml). No `float_shim.ml` is present.
 - **Compile & smoke test (Gate 5):** Compiled with `ocamlopt` (`OCaml 5.5.2` + `zarith.1.14`) and executed against direct smoke tests exercising `guard_no_wrap`, `add_index_checked`, `cm_replace`, `cm_set_tracking`, `cm_overwrite_sound_op`, `be_vars`, `be_eval_oracle`, and `cm_narrow`.

@@ -20,8 +20,12 @@
       and concretization [gamma_state]. *)
 
 From Stdlib Require Import ZArith List Bool Lia PeanoNat.
+From IvalVerified Require IvalSpec.
+From FvalVerified Require FvalFloat FvalSpec.
+From OffsetmapVerified Require Import IntIntervals.
 From CvalueVerified Require CvalTypes CvalSpec CvalLattice IvalUnified.
 From ModelVerified Require Import ModelTypes MemoryZone.
+From HptmapVerified Require Import HptTree HptTreeOps HptCombine HptPredicates.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -956,142 +960,863 @@ Proof.
   apply sym_expr_eqb_eq in E. contradiction.
 Qed.
 
-(** Maps from keys to data ([Hptmap.Make (HCE)]), kept in ascending key
-    order by [kadd]. *)
-Definition kmap (A : Type) : Type := list (sym_expr * A).
+(** ========================================================================= *)
+(** Section 6: Canonical Patricia-tree key maps [kmap] and reverse indexes    *)
+(**            [bmap] (Hptmap_core) + structural equality + hash-cons hooks   *)
+(** ========================================================================= *)
 
-Fixpoint kfind {A : Type} (k : sym_expr) (m : kmap A) : option A :=
-  match m with
-  | [] => None
-  | (k', a) :: r => if sym_expr_eqb k k' then Some a else kfind k r
+(** Pure 30-bit non-negative structural hash of [sym_expr].
+    All intermediate arithmetic fits in unboxed 63-bit OCaml Zarith ints;
+    high bits of [EConstFloat] are mixed so [+0.0] and [-0.0] hash distinctly,
+    and buckets are collision-safe via exact [sym_expr_cmp]. *)
+Definition hash_mask : Z := 1073741823.
+
+Definition hash_mix (h x : Z) : Z :=
+  Z.land (Z.lxor (h * 65599) (Z.land x hash_mask)) hash_mask.
+
+Definition hash_z64 (h v : Z) : Z :=
+  let h1 := hash_mix h v in
+  let h2 := hash_mix h1 (Z.shiftr v 30) in
+  hash_mix h2 (Z.shiftr v 60).
+
+Definition hash_bool (b : bool) : Z := if b then 1 else 0.
+
+Definition hash_scalar_ty (t : scalar_ty) : Z :=
+  match t with
+  | TyInt bits s => hash_mix (hash_mix 1 bits) (hash_bool s)
+  | TyFloat d => hash_mix 2 (hash_bool d)
+  | TyPtr => 3
   end.
 
-Fixpoint kadd {A : Type} (k : sym_expr) (a : A) (m : kmap A) : kmap A :=
-  match m with
+Fixpoint sym_expr_hash (e : sym_expr) : Z :=
+  match e with
+  | EConstInt v bits s =>
+      hash_mix (hash_mix (hash_z64 11 v) bits) (hash_bool s)
+  | EConstFloat bits64 d =>
+      hash_mix (hash_z64 12 bits64) (hash_bool d)
+  | ELVar vid ty vol =>
+      hash_mix (hash_mix (hash_mix 13 vid) (hash_scalar_ty ty)) (hash_bool vol)
+  | ELMem ptr ty vol =>
+      hash_mix (hash_mix (hash_mix 14 (sym_expr_hash ptr)) (hash_scalar_ty ty)) (hash_bool vol)
+  | EAddrOf lv =>
+      hash_mix 15 (sym_expr_hash lv)
+  | EUnOp op a ty =>
+      hash_mix (hash_mix (hash_mix 16 (unop_tag op)) (sym_expr_hash a)) (hash_scalar_ty ty)
+  | EBinOp op a b ty =>
+      hash_mix (hash_mix (hash_mix (hash_mix 17 (binop_tag op)) (sym_expr_hash a))
+                  (sym_expr_hash b)) (hash_scalar_ty ty)
+  | ECast ty a =>
+      hash_mix (hash_mix 18 (hash_scalar_ty ty)) (sym_expr_hash a)
+  end.
+
+(** Exact structural equality predicates for unconditionally idempotent
+    Patricia-tree merge/join/inclusion combinators. *)
+Fixpoint list_eqb {A : Type} (eqA : A -> A -> bool) (l1 l2 : list A) : bool :=
+  match l1, l2 with
+  | [], [] => true
+  | x :: r1, y :: r2 => eqA x y && list_eqb eqA r1 r2
+  | _, _ => false
+  end.
+
+Lemma list_eqb_eq : forall A (eqA : A -> A -> bool),
+  (forall x y, eqA x y = true <-> x = y) ->
+  forall l1 l2, list_eqb eqA l1 l2 = true <-> l1 = l2.
+Proof.
+  intros A eqA Heq l1. induction l1 as [| x r1 IH]; intros [| y r2]; simpl; split; intro H;
+    try reflexivity; try discriminate.
+  - apply andb_true_iff in H as [H1 H2]. apply Heq in H1. apply IH in H2. congruence.
+  - inversion H; subst. apply andb_true_iff. split; [apply Heq; reflexivity | apply IH; reflexivity].
+Qed.
+
+Definition opt_Z_eqb (o1 o2 : option Z) : bool :=
+  match o1, o2 with
+  | None, None => true
+  | Some a, Some b => Z.eqb a b
+  | _, _ => false
+  end.
+
+Lemma opt_Z_eqb_eq : forall o1 o2, opt_Z_eqb o1 o2 = true <-> o1 = o2.
+Proof.
+  intros [a |] [b |]; simpl; split; intro H; try reflexivity; try discriminate.
+  - apply Z.eqb_eq in H. congruence.
+  - inversion H; subst. apply Z.eqb_refl.
+Qed.
+
+Definition fval_eqb {prec emax : Z} (f1 f2 : FvalSpec.fval prec emax) : bool :=
+  match f1, f2 with
+  | FvalSpec.FNaN, FvalSpec.FNaN => true
+  | FvalSpec.FItv lo1 hi1 n1, FvalSpec.FItv lo2 hi2 n2 =>
+      FvalFloat.flt_eqb prec emax lo1 lo2 && FvalFloat.flt_eqb prec emax hi1 hi2 && Bool.eqb n1 n2
+  | _, _ => false
+  end.
+
+Lemma fval_eqb_eq : forall prec emax (f1 f2 : FvalSpec.fval prec emax),
+  1 < prec -> prec < emax ->
+  fval_eqb f1 f2 = true <-> f1 = f2.
+Proof.
+  intros prec emax [| lo1 hi1 n1] [| lo2 hi2 n2] Hp Hm; simpl; split; intro H;
+    try reflexivity; try discriminate.
+  - apply andb_true_iff in H as [H1 H2]. apply andb_true_iff in H1 as [Hlo Hhi].
+    apply (FvalFloat.flt_eqb_eq prec emax lo1 lo2 Hp Hm) in Hlo.
+    apply (FvalFloat.flt_eqb_eq prec emax hi1 hi2 Hp Hm) in Hhi.
+    apply Bool.eqb_prop in H2. congruence.
+  - inversion H; subst. rewrite !andb_true_iff. repeat split.
+    + apply (FvalFloat.flt_eqb_eq prec emax); [exact Hp | exact Hm | reflexivity].
+    + apply (FvalFloat.flt_eqb_eq prec emax); [exact Hp | exact Hm | reflexivity].
+    + apply Bool.eqb_reflx.
+Qed.
+
+Definition ival_eqb (v1 v2 : CvalTypes.ival) : bool :=
+  match v1, v2 with
+  | CvalTypes.ISet s1, CvalTypes.ISet s2 => list_eqb Z.eqb s1 s2
+  | CvalTypes.IFloat32 f1, CvalTypes.IFloat32 f2 => fval_eqb f1 f2
+  | CvalTypes.IFloat64 f1, CvalTypes.IFloat64 f2 => fval_eqb f1 f2
+  | CvalTypes.ITop iv1, CvalTypes.ITop iv2 =>
+      opt_Z_eqb (IvalSpec.min iv1) (IvalSpec.min iv2) &&
+      opt_Z_eqb (IvalSpec.max iv1) (IvalSpec.max iv2) &&
+      Z.eqb (IvalSpec.rem iv1) (IvalSpec.rem iv2) &&
+      Z.eqb (IvalSpec.modu iv1) (IvalSpec.modu iv2)
+  | _, _ => false
+  end.
+
+Lemma ival_eqb_eq : forall v1 v2, ival_eqb v1 v2 = true <-> v1 = v2.
+Proof.
+  intros [s1 | f1 | f1 | [mn1 mx1 r1 m1]] [s2 | f2 | f2 | [mn2 mx2 r2 m2]];
+    simpl; split; intro H; try discriminate.
+  - apply (list_eqb_eq Z Z.eqb Z.eqb_eq) in H. congruence.
+  - inversion H; subst. apply (list_eqb_eq Z Z.eqb Z.eqb_eq). reflexivity.
+  - apply (fval_eqb_eq 24 128 f1 f2 ltac:(lia) ltac:(lia)) in H. congruence.
+  - inversion H; subst. apply (fval_eqb_eq 24 128); try lia; reflexivity.
+  - apply (fval_eqb_eq 53 1024 f1 f2 ltac:(lia) ltac:(lia)) in H. congruence.
+  - inversion H; subst. apply (fval_eqb_eq 53 1024); try lia; reflexivity.
+  - rewrite !andb_true_iff in H. destruct H as [[[H1 H2] H3] H4].
+    apply opt_Z_eqb_eq in H1. apply opt_Z_eqb_eq in H2.
+    apply Z.eqb_eq in H3. apply Z.eqb_eq in H4. congruence.
+  - inversion H; subst. rewrite !andb_true_iff. repeat split;
+      try (apply opt_Z_eqb_eq; reflexivity); apply Z.eqb_refl.
+Qed.
+
+Definition base_set_eqb (b1 b2 : CvalTypes.base_set) : bool :=
+  match b1, b2 with
+  | CvalTypes.BSTop, CvalTypes.BSTop => true
+  | CvalTypes.BSFin l1, CvalTypes.BSFin l2 => list_eqb Z.eqb l1 l2
+  | _, _ => false
+  end.
+
+Lemma base_set_eqb_eq : forall b1 b2, base_set_eqb b1 b2 = true <-> b1 = b2.
+Proof.
+  intros [| l1] [| l2]; simpl; split; intro H; try reflexivity; try discriminate.
+  - apply (list_eqb_eq Z Z.eqb Z.eqb_eq) in H. congruence.
+  - inversion H; subst. apply (list_eqb_eq Z Z.eqb Z.eqb_eq). reflexivity.
+Qed.
+
+Definition pair_eqb {A B : Type} (eqA : A -> A -> bool) (eqB : B -> B -> bool)
+    (p1 p2 : A * B) : bool :=
+  eqA (fst p1) (fst p2) && eqB (snd p1) (snd p2).
+
+Lemma pair_eqb_eq : forall A B (eqA : A -> A -> bool) (eqB : B -> B -> bool),
+  (forall x y, eqA x y = true <-> x = y) ->
+  (forall x y, eqB x y = true <-> x = y) ->
+  forall p1 p2, pair_eqb eqA eqB p1 p2 = true <-> p1 = p2.
+Proof.
+  intros A B eqA eqB HA HB [a1 b1] [a2 b2]. unfold pair_eqb; simpl.
+  rewrite andb_true_iff, HA, HB. split; [intros [-> ->]; reflexivity | intro H; inversion H; auto].
+Qed.
+
+Definition aval_eqb (v1 v2 : aval) : bool :=
+  match v1, v2 with
+  | CvalTypes.CVTop bs1 o1, CvalTypes.CVTop bs2 o2 =>
+      base_set_eqb bs1 bs2 && Z.eqb o1 o2
+  | CvalTypes.CVMap m1, CvalTypes.CVMap m2 =>
+      list_eqb (pair_eqb Z.eqb ival_eqb) m1 m2
+  | _, _ => false
+  end.
+
+Lemma aval_eqb_eq : forall v1 v2, aval_eqb v1 v2 = true <-> v1 = v2.
+Proof.
+  intros [bs1 o1 | m1] [bs2 o2 | m2]; simpl; split; intro H; try discriminate.
+  - apply andb_true_iff in H as [H1 H2]. apply base_set_eqb_eq in H1. apply Z.eqb_eq in H2. congruence.
+  - inversion H; subst. apply andb_true_iff. split; [apply base_set_eqb_eq; reflexivity | apply Z.eqb_refl].
+  - apply (list_eqb_eq _ _ (pair_eqb_eq _ _ Z.eqb ival_eqb Z.eqb_eq ival_eqb_eq)) in H. congruence.
+  - inversion H; subst. apply (list_eqb_eq _ _ (pair_eqb_eq _ _ Z.eqb ival_eqb Z.eqb_eq ival_eqb_eq)). reflexivity.
+Qed.
+
+Definition itvs_eqb (i1 i2 : int_intervals) : bool :=
+  match i1, i2 with
+  | IItvBot, IItvBot => true
+  | IItvTop, IItvTop => true
+  | IItvList l1, IItvList l2 => list_eqb (pair_eqb Z.eqb Z.eqb) l1 l2
+  | _, _ => false
+  end.
+
+Lemma itvs_eqb_eq : forall i1 i2, itvs_eqb i1 i2 = true <-> i1 = i2.
+Proof.
+  intros [| | l1] [| | l2]; simpl; split; intro H; try reflexivity; try discriminate.
+  - apply (list_eqb_eq _ _ (pair_eqb_eq _ _ Z.eqb Z.eqb Z.eqb_eq Z.eqb_eq)) in H. congruence.
+  - inversion H; subst. apply (list_eqb_eq _ _ (pair_eqb_eq _ _ Z.eqb Z.eqb Z.eqb_eq Z.eqb_eq)). reflexivity.
+Qed.
+
+Definition zone_eqb (z1 z2 : zone) : bool :=
+  match z1, z2 with
+  | ZTop bs1 o1, ZTop bs2 o2 => base_set_eqb bs1 bs2 && Z.eqb o1 o2
+  | ZMap m1, ZMap m2 => list_eqb (pair_eqb Z.eqb itvs_eqb) m1 m2
+  | _, _ => false
+  end.
+
+Lemma zone_eqb_eq : forall z1 z2, zone_eqb z1 z2 = true <-> z1 = z2.
+Proof.
+  intros [bs1 o1 | m1] [bs2 o2 | m2]; simpl; split; intro H; try discriminate.
+  - apply andb_true_iff in H as [H1 H2]. apply base_set_eqb_eq in H1. apply Z.eqb_eq in H2. congruence.
+  - inversion H; subst. apply andb_true_iff. split; [apply base_set_eqb_eq; reflexivity | apply Z.eqb_refl].
+  - apply (list_eqb_eq _ _ (pair_eqb_eq _ _ Z.eqb itvs_eqb Z.eqb_eq itvs_eqb_eq)) in H. congruence.
+  - inversion H; subst. apply (list_eqb_eq _ _ (pair_eqb_eq _ _ Z.eqb itvs_eqb Z.eqb_eq itvs_eqb_eq)). reflexivity.
+Qed.
+
+Definition klist_eqb (l1 l2 : list sym_expr) : bool := list_eqb sym_expr_eqb l1 l2.
+
+Lemma klist_eqb_eq : forall l1 l2, klist_eqb l1 l2 = true <-> l1 = l2.
+Proof. exact (list_eqb_eq sym_expr sym_expr_eqb sym_expr_eqb_eq). Qed.
+
+(** Collision-safe sorted buckets for [kmap A]. *)
+Fixpoint bkt_find {A : Type} (k : sym_expr) (b : list (sym_expr * A)) : option A :=
+  match b with
+  | [] => None
+  | (k', a) :: r =>
+      match sym_expr_cmp k k' with
+      | Eq => Some a
+      | Lt => None
+      | Gt => bkt_find k r
+      end
+  end.
+
+Fixpoint bkt_add {A : Type} (k : sym_expr) (a : A) (b : list (sym_expr * A))
+    : list (sym_expr * A) :=
+  match b with
   | [] => [(k, a)]
   | (k', a') :: r =>
       match sym_expr_cmp k k' with
       | Eq => (k, a) :: r
       | Lt => (k, a) :: (k', a') :: r
-      | Gt => (k', a') :: kadd k a r
+      | Gt => (k', a') :: bkt_add k a r
       end
   end.
 
-Definition kremove {A : Type} (k : sym_expr) (m : kmap A) : kmap A :=
-  filter (fun e => negb (sym_expr_eqb k (fst e))) m.
+Definition bkt_remove {A : Type} (k : sym_expr) (b : list (sym_expr * A))
+    : option (list (sym_expr * A)) :=
+  match filter (fun e => negb (sym_expr_eqb k (fst e))) b with
+  | [] => None
+  | res => Some res
+  end.
 
-Lemma kfind_add_eq : forall A k (a : A) m, kfind k (kadd k a m) = Some a.
-Proof.
-  intros A k a m. induction m as [| [k' a'] r IH]; simpl.
-  - rewrite sym_expr_eqb_refl. reflexivity.
-  - destruct (sym_expr_cmp k k') eqn:E; simpl.
-    + rewrite sym_expr_eqb_refl. reflexivity.
-    + rewrite sym_expr_eqb_refl. reflexivity.
-    + assert (Hne : sym_expr_eqb k k' = false).
-      { unfold sym_expr_eqb. rewrite E. reflexivity. }
-      rewrite Hne. exact IH.
-Qed.
+Definition bkt_filter {A : Type} (f : sym_expr -> bool) (b : list (sym_expr * A))
+    : option (list (sym_expr * A)) :=
+  match filter (fun e => f (fst e)) b with
+  | [] => None
+  | res => Some res
+  end.
 
-Lemma kfind_add_neq : forall A k k2 (a : A) m,
-  k2 <> k -> kfind k2 (kadd k a m) = kfind k2 m.
-Proof.
-  intros A k k2 a m Hne. induction m as [| [k' a'] r IH]; simpl.
-  - rewrite (sym_expr_eqb_neq _ _ Hne). reflexivity.
-  - destruct (sym_expr_cmp k k') eqn:E; simpl.
-    + apply sym_expr_cmp_eq in E. subst k'.
-      rewrite (sym_expr_eqb_neq _ _ Hne). reflexivity.
-    + rewrite (sym_expr_eqb_neq _ _ Hne). reflexivity.
-    + destruct (sym_expr_eqb k2 k'); [reflexivity | exact IH].
-Qed.
-
-Lemma kfind_remove_eq : forall A k (m : kmap A), kfind k (kremove k m) = None.
-Proof.
-  intros A k m. unfold kremove. induction m as [| [k' a'] r IH]; simpl.
-  - reflexivity.
-  - destruct (sym_expr_eqb k k') eqn:E; simpl.
-    + exact IH.
-    + rewrite E. exact IH.
-Qed.
-
-Lemma kfind_remove_neq : forall A k k2 (m : kmap A),
-  k2 <> k -> kfind k2 (kremove k m) = kfind k2 m.
-Proof.
-  intros A k k2 m Hne. unfold kremove. induction m as [| [k' a'] r IH]; simpl.
-  - reflexivity.
-  - destruct (sym_expr_eqb k k') eqn:E; simpl.
-    + apply sym_expr_eqb_eq in E. subst k'.
-      rewrite (sym_expr_eqb_neq _ _ Hne). exact IH.
-    + destruct (sym_expr_eqb k2 k'); [reflexivity | exact IH].
-Qed.
-
-Lemma kfind_In : forall A k (a : A) m, kfind k m = Some a -> In (k, a) m.
-Proof.
-  intros A k a m. induction m as [| [k' a'] r IH]; simpl; intro H.
-  - discriminate.
-  - destruct (sym_expr_eqb k k') eqn:E.
-    + apply sym_expr_eqb_eq in E. subst k'. inversion H; subst. left. reflexivity.
-    + right. exact (IH H).
-Qed.
-
-(** Canonical form: strictly ascending keys. *)
-Fixpoint ksorted {A : Type} (m : kmap A) : Prop :=
-  match m with
+Fixpoint bkt_sorted {A : Type} (b : list (sym_expr * A)) : Prop :=
+  match b with
   | [] => True
   | (k, _) :: r =>
       match r with
       | [] => True
-      | (k2, _) :: _ => sym_expr_cmp k k2 = Lt /\ ksorted r
+      | (k2, _) :: _ => sym_expr_cmp k k2 = Lt /\ bkt_sorted r
       end
   end.
 
-Lemma ksorted_tail : forall A (e : sym_expr * A) m, ksorted (e :: m) -> ksorted m.
+Lemma bkt_sorted_tail : forall A (e : sym_expr * A) b, bkt_sorted (e :: b) -> bkt_sorted b.
 Proof.
-  intros A [k a] m H. destruct m as [| [k2 a2] r]; simpl in *; [exact I | exact (proj2 H)].
+  intros A [k a] b H. destruct b as [| [k2 a2] r]; simpl in *; [exact I | exact (proj2 H)].
 Qed.
 
-Theorem kadd_sorted : forall A k (a : A) m, ksorted m -> ksorted (kadd k a m).
+Lemma bkt_sorted_lt_all : forall A k0 (a0 : A) b,
+  bkt_sorted ((k0, a0) :: b) ->
+  forall k a, In (k, a) b -> sym_expr_cmp k0 k = Lt.
 Proof.
-  intros A k a m. induction m as [| [k' a'] r IH]; intro Hs.
-  - simpl. exact I.
+  intros A k0 a0 b. revert k0 a0. induction b as [| [k1 a1] r IH]; intros k0 a0 Hs k a Hin.
+  - contradiction.
+  - simpl in Hs. destruct Hs as [H01 Hr].
+    destruct Hin as [Heq | Hin].
+    + inversion Heq; subst. exact H01.
+    + apply (sym_expr_cmp_trans k0 k1 k H01). exact (IH k1 a1 Hr k a Hin).
+Qed.
+
+Lemma bkt_find_In : forall A k (a : A) b, bkt_find k b = Some a -> In (k, a) b.
+Proof.
+  intros A k a b. induction b as [| [k' a'] r IH]; simpl; intro H.
+  - discriminate.
+  - destruct (sym_expr_cmp k k') eqn:E; try discriminate.
+    + apply sym_expr_cmp_eq in E. subst k'. inversion H; subst. left. reflexivity.
+    + right. exact (IH H).
+Qed.
+
+Lemma bkt_In_find : forall A k (a : A) b,
+  bkt_sorted b -> In (k, a) b -> bkt_find k b = Some a.
+Proof.
+  intros A k a b. induction b as [| [k' a'] r IH]; intros Hs Hin; simpl in *.
+  - contradiction.
+  - destruct Hin as [Heq | Hin].
+    + inversion Heq; subst. rewrite sym_expr_cmp_refl. reflexivity.
+    + pose proof (bkt_sorted_lt_all A k' a' r Hs k a Hin) as Hlt.
+      assert (Hgt : sym_expr_cmp k k' = Gt).
+      { rewrite sym_expr_cmp_antisym, Hlt. reflexivity. }
+      rewrite Hgt. exact (IH (bkt_sorted_tail A (k', a') r Hs) Hin).
+Qed.
+
+Lemma bkt_find_add_eq : forall A k (a : A) b, bkt_find k (bkt_add k a b) = Some a.
+Proof.
+  intros A k a b. induction b as [| [k' a'] r IH]; simpl.
+  - rewrite sym_expr_cmp_refl. reflexivity.
+  - destruct (sym_expr_cmp k k') eqn:E; simpl.
+    + rewrite sym_expr_cmp_refl. reflexivity.
+    + rewrite sym_expr_cmp_refl. reflexivity.
+    + rewrite E. exact IH.
+Qed.
+
+Lemma bkt_find_add_neq : forall A k k2 (a : A) b,
+  bkt_sorted b -> k2 <> k -> bkt_find k2 (bkt_add k a b) = bkt_find k2 b.
+Proof.
+  intros A k k2 a b. induction b as [| [k' a'] r IH]; intros Hs Hne; simpl.
+  - destruct (sym_expr_cmp k2 k) eqn:E; [apply sym_expr_cmp_eq in E; contradiction | reflexivity | reflexivity].
+  - destruct (sym_expr_cmp k k') eqn:E; simpl.
+    + apply sym_expr_cmp_eq in E. subst k'.
+      destruct (sym_expr_cmp k2 k) eqn:E2; [apply sym_expr_cmp_eq in E2; contradiction | reflexivity | reflexivity].
+    + destruct (sym_expr_cmp k2 k) eqn:E2.
+      * apply sym_expr_cmp_eq in E2; contradiction.
+      * assert (Hlt : sym_expr_cmp k2 k' = Lt) by (eapply sym_expr_cmp_trans; eassumption).
+        rewrite Hlt. reflexivity.
+      * reflexivity.
+    + destruct (sym_expr_cmp k2 k') eqn:E2; try reflexivity.
+      exact (IH (bkt_sorted_tail A (k', a') r Hs) Hne).
+Qed.
+
+Lemma bkt_add_nonempty : forall A k (a : A) b, bkt_add k a b <> [].
+Proof.
+  intros A k a [| [k' a'] r]; simpl; [discriminate |].
+  destruct (sym_expr_cmp k k'); discriminate.
+Qed.
+
+Lemma bkt_add_sorted : forall A k (a : A) b, bkt_sorted b -> bkt_sorted (bkt_add k a b).
+Proof.
+  intros A k a b. induction b as [| [k' a'] r IH]; intro Hs.
+  - exact I.
   - simpl. destruct (sym_expr_cmp k k') eqn:E.
     + apply sym_expr_cmp_eq in E. subst k'. exact Hs.
     + split; [exact E | exact Hs].
     + assert (Hlt : sym_expr_cmp k' k = Lt).
       { rewrite sym_expr_cmp_antisym, E. reflexivity. }
-      specialize (IH (ksorted_tail A (k', a') r Hs)).
+      specialize (IH (bkt_sorted_tail A (k', a') r Hs)).
       destruct r as [| [k2 a2] r2].
       * simpl. split; [exact Hlt | exact I].
-      * simpl in Hs. destruct Hs as [H12 Hr].
-        simpl in IH. simpl.
-        destruct (sym_expr_cmp k k2) eqn:E2.
-        -- split; [exact Hlt | exact IH].
-        -- split; [exact Hlt | exact IH].
-        -- split; [exact H12 | exact IH].
+      * simpl in Hs. destruct Hs as [H12 Hr]. simpl in IH. simpl.
+        destruct (sym_expr_cmp k k2) eqn:E2; split; assumption.
 Qed.
 
-Theorem kremove_sorted : forall A k (m : kmap A), ksorted m -> ksorted (kremove k m).
+Lemma bkt_add_In : forall A k (a : A) b k0 a0,
+  In (k0, a0) (bkt_add k a b) -> (k0 = k /\ a0 = a) \/ In (k0, a0) b.
 Proof.
-  intros A k m. unfold kremove.
-  assert (Hgen : forall (m : kmap A), ksorted m ->
-            ksorted (filter (fun e => negb (sym_expr_eqb k (fst e))) m) /\
-            forall k0 a0, ksorted ((k0, a0) :: m) ->
-              ksorted ((k0, a0) :: filter (fun e => negb (sym_expr_eqb k (fst e))) m)).
-  { induction m0 as [| [k' a'] r IH]; intro Hs.
+  intros A k a b k0 a0. induction b as [| [k' a'] r IH]; simpl; intro Hin.
+  - destruct Hin as [Heq | []]. inversion Heq; left; auto.
+  - destruct (sym_expr_cmp k k') eqn:E; simpl in Hin.
+    + destruct Hin as [Heq | Hr]; [inversion Heq; left; auto | right; right; exact Hr].
+    + destruct Hin as [Heq | Hr]; [inversion Heq; left; auto | right; exact Hr].
+    + destruct Hin as [Heq | Hr]; [right; left; exact Heq |].
+      destruct (IH Hr) as [H | H]; [left; exact H | right; right; exact H].
+Qed.
+
+Lemma bkt_filter_sorted : forall A (f : sym_expr -> bool) (b : list (sym_expr * A)),
+  bkt_sorted b -> bkt_sorted (filter (fun e => f (fst e)) b).
+Proof.
+  intros A f b.
+  assert (Hgen : forall (b0 : list (sym_expr * A)), bkt_sorted b0 ->
+            bkt_sorted (filter (fun e => f (fst e)) b0) /\
+            forall k0 a0, bkt_sorted ((k0, a0) :: b0) ->
+              bkt_sorted ((k0, a0) :: filter (fun e => f (fst e)) b0)).
+  { induction b0 as [| [k' a'] r IH]; intro Hs.
     - simpl. split; [exact I | intros k0 a0 _; exact I].
-    - destruct (IH (ksorted_tail A (k', a') r Hs)) as [IH1 IH2].
-      simpl. destruct (sym_expr_eqb k k') eqn:E; simpl.
+    - destruct (IH (bkt_sorted_tail A (k', a') r Hs)) as [IH1 IH2].
+      simpl. destruct (f k') eqn:Ef; simpl.
+      + split; [exact (IH2 k' a' Hs) |].
+        intros k0 a0 H0. simpl in H0. destruct H0 as [H01 _].
+        split; [exact H01 | exact (IH2 k' a' Hs)].
       + split; [exact IH1 |].
         intros k0 a0 H0. apply (IH2 k0 a0).
         destruct r as [| [k2 a2] r2]; [exact I |].
         simpl in H0. destruct H0 as [H01 [H12 Hr]].
-        simpl. split; [exact (sym_expr_cmp_trans _ _ _ H01 H12) | exact Hr].
-      + split; [exact (IH2 k' a' Hs) |].
-        intros k0 a0 H0. simpl in H0. destruct H0 as [H01 _].
-        split; [exact H01 | exact (IH2 k' a' Hs)]. }
-  intro Hs. exact (proj1 (Hgen m Hs)).
+        simpl. split; [exact (sym_expr_cmp_trans _ _ _ H01 H12) | exact Hr]. }
+  intro Hs. exact (proj1 (Hgen b Hs)).
 Qed.
 
-(** Key sets ([Hcexprs.HCESet]). *)
+Lemma bkt_find_filter : forall A (f : sym_expr -> bool) (b : list (sym_expr * A)) k,
+  bkt_sorted b ->
+  bkt_find k (filter (fun e => f (fst e)) b) = if f k then bkt_find k b else None.
+Proof.
+  intros A f b k Hs.
+  pose proof (bkt_filter_sorted A f b Hs) as Hfs.
+  destruct (f k) eqn:Efk.
+  - destruct (bkt_find k b) as [a |] eqn:Efind.
+    + apply bkt_In_find; [exact Hfs |].
+      apply filter_In. split; [exact (bkt_find_In _ _ _ _ Efind) | exact Efk].
+    + destruct (bkt_find k (filter (fun e => f (fst e)) b)) as [a |] eqn:Ef2; [| reflexivity].
+      apply bkt_find_In in Ef2. apply filter_In in Ef2 as [Hin _].
+      rewrite (bkt_In_find _ _ _ _ Hs Hin) in Efind. discriminate.
+  - destruct (bkt_find k (filter (fun e => f (fst e)) b)) as [a |] eqn:Ef2; [| reflexivity].
+    apply bkt_find_In in Ef2. apply filter_In in Ef2 as [_ Hfk']. simpl in Hfk'.
+    rewrite Efk in Hfk'. discriminate.
+Qed.
+
+Definition bkt_eqb {A : Type} (eqA : A -> A -> bool) (b1 b2 : list (sym_expr * A)) : bool :=
+  list_eqb (pair_eqb sym_expr_eqb eqA) b1 b2.
+
+Lemma bkt_eqb_eq : forall A (eqA : A -> A -> bool),
+  (forall x y, eqA x y = true <-> x = y) ->
+  forall b1 b2, bkt_eqb eqA b1 b2 = true <-> b1 = b2.
+Proof.
+  intros A eqA Heq.
+  exact (list_eqb_eq _ _ (pair_eqb_eq _ _ sym_expr_eqb eqA sym_expr_eqb_eq Heq)).
+Qed.
+
+(** Sorted bucket intersection with unconditionally idempotent short-circuit. *)
+Fixpoint bkt_inter_raw {A : Type} (comb : sym_expr -> A -> A -> option A)
+    (b1 : list (sym_expr * A)) : list (sym_expr * A) -> list (sym_expr * A) :=
+  match b1 with
+  | [] => fun _ => []
+  | (k1, v1) :: r1 =>
+      fix go (b2 : list (sym_expr * A)) : list (sym_expr * A) :=
+        match b2 with
+        | [] => []
+        | (k2, v2) :: r2 =>
+            match sym_expr_cmp k1 k2 with
+            | Eq =>
+                match comb k1 v1 v2 with
+                | Some v => (k1, v) :: bkt_inter_raw comb r1 r2
+                | None => bkt_inter_raw comb r1 r2
+                end
+            | Lt => bkt_inter_raw comb r1 b2
+            | Gt => go r2
+            end
+        end
+  end.
+
+Definition bkt_inter_opt {A : Type} (eqA : A -> A -> bool)
+    (comb : sym_expr -> A -> A -> option A)
+    (b1 b2 : list (sym_expr * A)) : option (list (sym_expr * A)) :=
+  if bkt_eqb eqA b1 b2 then Some b1
+  else match bkt_inter_raw comb b1 b2 with
+       | [] => None
+       | res => Some res
+       end.
+
+Lemma bkt_inter_opt_idem : forall A (eqA : A -> A -> bool)
+    (comb : sym_expr -> A -> A -> option A),
+  (forall x y, eqA x y = true <-> x = y) ->
+  forall b, bkt_inter_opt eqA comb b b = Some b.
+Proof.
+  intros A eqA comb Heq b. unfold bkt_inter_opt.
+  rewrite (proj2 (bkt_eqb_eq A eqA Heq b b) eq_refl). reflexivity.
+Qed.
+
+Lemma bkt_inter_raw_In : forall A (comb : sym_expr -> A -> A -> option A) b1 b2 k v,
+  bkt_sorted b1 -> bkt_sorted b2 ->
+  (In (k, v) (bkt_inter_raw comb b1 b2) <->
+   exists v1 v2, bkt_find k b1 = Some v1 /\ bkt_find k b2 = Some v2 /\ comb k v1 v2 = Some v).
+Proof.
+  intros A comb b1. induction b1 as [| [k1 v1] r1 IH1]; intros b2 k v Hs1 Hs2.
+  - simpl. split; [contradiction | intros [v1 [v2 [H _]]]; discriminate].
+  - induction b2 as [| [k2 v2] r2 IH2].
+    + simpl. split; [contradiction | intros [v1' [v2' [_ [H _]]]]; discriminate].
+    + simpl. destruct (sym_expr_cmp k1 k2) eqn:Ecmp.
+      * apply sym_expr_cmp_eq in Ecmp. subst k2.
+        destruct (comb k1 v1 v2) as [vc |] eqn:Ecomb.
+        -- simpl. rewrite (IH1 r2 k v (bkt_sorted_tail _ _ _ Hs1) (bkt_sorted_tail _ _ _ Hs2)).
+           split.
+           ++ intros [Heq | [va [vb [Ha [Hb Hc]]]]].
+              ** inversion Heq; subst. exists v1, v2.
+                 rewrite !sym_expr_cmp_refl. auto.
+              ** exists va, vb.
+                 pose proof (bkt_sorted_lt_all _ k1 v1 r1 Hs1 k va (bkt_find_In _ _ _ _ Ha)) as Hlt.
+                 assert (Hgt : sym_expr_cmp k k1 = Gt) by (rewrite sym_expr_cmp_antisym, Hlt; reflexivity).
+                 rewrite Hgt. auto.
+           ++ intros [va [vb [Ha [Hb Hc]]]].
+              destruct (sym_expr_cmp k k1) eqn:Ek1; try discriminate.
+              ** apply sym_expr_cmp_eq in Ek1. subst k.
+                 inversion Ha; inversion Hb; subst. rewrite Ecomb in Hc. inversion Hc; subst.
+                 left; reflexivity.
+              ** right. exists va, vb. auto.
+        -- rewrite (IH1 r2 k v (bkt_sorted_tail _ _ _ Hs1) (bkt_sorted_tail _ _ _ Hs2)).
+           split.
+           ++ intros [va [vb [Ha [Hb Hc]]]]. exists va, vb.
+              pose proof (bkt_sorted_lt_all _ k1 v1 r1 Hs1 k va (bkt_find_In _ _ _ _ Ha)) as Hlt.
+              assert (Hgt : sym_expr_cmp k k1 = Gt) by (rewrite sym_expr_cmp_antisym, Hlt; reflexivity).
+              rewrite Hgt. auto.
+           ++ intros [va [vb [Ha [Hb Hc]]]].
+              destruct (sym_expr_cmp k k1) eqn:Ek1; try discriminate.
+              ** apply sym_expr_cmp_eq in Ek1. subst k.
+                 inversion Ha; inversion Hb; subst. rewrite Ecomb in Hc. discriminate.
+              ** exists va, vb. auto.
+      * rewrite (IH1 ((k2, v2) :: r2) k v (bkt_sorted_tail _ _ _ Hs1) Hs2).
+        split.
+        -- intros [va [vb [Ha [Hb Hc]]]]. exists va, vb.
+           pose proof (bkt_sorted_lt_all _ k1 v1 r1 Hs1 k va (bkt_find_In _ _ _ _ Ha)) as Hlt.
+           assert (Hgt : sym_expr_cmp k k1 = Gt) by (rewrite sym_expr_cmp_antisym, Hlt; reflexivity).
+           rewrite Hgt. auto.
+        -- intros [va [vb [Ha [Hb Hc]]]].
+           destruct (sym_expr_cmp k k1) eqn:Ek1; try discriminate.
+           ++ apply sym_expr_cmp_eq in Ek1. subst k.
+              rewrite Ecmp in Hb. discriminate.
+           ++ exists va, vb. auto.
+      * rewrite (IH2 (bkt_sorted_tail _ _ _ Hs2)).
+        assert (H21 : sym_expr_cmp k2 k1 = Lt) by (rewrite sym_expr_cmp_antisym, Ecmp; reflexivity).
+        split.
+        -- intros [va [vb [Ha [Hb Hc]]]]. exists va, vb.
+           pose proof (bkt_sorted_lt_all _ k2 v2 r2 Hs2 k vb (bkt_find_In _ _ _ _ Hb)) as Hlt.
+           assert (Hgt : sym_expr_cmp k k2 = Gt) by (rewrite sym_expr_cmp_antisym, Hlt; reflexivity).
+           rewrite Hgt. auto.
+        -- intros [va [vb [Ha [Hb Hc]]]].
+           destruct (sym_expr_cmp k k2) eqn:Ek2; try discriminate.
+           ++ apply sym_expr_cmp_eq in Ek2. subst k.
+              rewrite H21 in Ha. discriminate.
+           ++ exists va, vb. auto.
+Qed.
+
+Lemma bkt_inter_raw_sorted : forall A (comb : sym_expr -> A -> A -> option A) b1 b2,
+  bkt_sorted b1 -> bkt_sorted b2 -> bkt_sorted (bkt_inter_raw comb b1 b2).
+Proof.
+  intros A comb.
+  assert (Hgen : forall b1 b2, bkt_sorted b1 -> bkt_sorted b2 ->
+            bkt_sorted (bkt_inter_raw comb b1 b2) /\
+            forall k0 v0,
+              (forall k a, In (k, a) b1 -> sym_expr_cmp k0 k = Lt) ->
+              bkt_sorted ((k0, v0) :: bkt_inter_raw comb b1 b2)).
+  { intros b1. induction b1 as [| [k1 v1] r1 IH1]; intros b2 Hs1 Hs2.
+    - simpl. split; [exact I | intros; exact I].
+    - induction b2 as [| [k2 v2] r2 IH2].
+      + simpl. split; [exact I | intros; exact I].
+      + simpl. destruct (sym_expr_cmp k1 k2) eqn:Ecmp.
+        * apply sym_expr_cmp_eq in Ecmp. subst k2.
+          destruct (IH1 r2 (bkt_sorted_tail _ _ _ Hs1) (bkt_sorted_tail _ _ _ Hs2)) as [IHa IHb].
+          destruct (comb k1 v1 v2) as [vc |].
+          -- split.
+             ++ apply (IHb k1 vc). exact (bkt_sorted_lt_all _ k1 v1 r1 Hs1).
+             ++ intros k0 v0 Hlt. simpl. split.
+                ** exact (Hlt k1 v1 (or_introl eq_refl)).
+                ** apply (IHb k1 vc). exact (bkt_sorted_lt_all _ k1 v1 r1 Hs1).
+          -- split; [exact IHa |].
+             intros k0 v0 Hlt. apply (IHb k0 v0).
+             intros k a Hin. exact (Hlt k a (or_intror Hin)).
+        * destruct (IH1 ((k2, v2) :: r2) (bkt_sorted_tail _ _ _ Hs1) Hs2) as [IHa IHb].
+          split; [exact IHa |].
+          intros k0 v0 Hlt. apply (IHb k0 v0).
+          intros k a Hin. exact (Hlt k a (or_intror Hin)).
+        * exact (IH2 (bkt_sorted_tail _ _ _ Hs2)). }
+  intros b1 b2 H1 H2. exact (proj1 (Hgen b1 b2 H1 H2)).
+Qed.
+
+(** Bucket inclusion: [bkt_included eqA fle b_small b_big] holds iff every key
+    in [b_small] is bound in [b_big] to a smaller value (according to [eqA || fle]). *)
+Definition bkt_included {A : Type} (eqA : A -> A -> bool) (fle : A -> A -> bool)
+    (b_small b_big : list (sym_expr * A)) : bool :=
+  if bkt_eqb eqA b_small b_big then true
+  else forallb (fun e =>
+         match bkt_find (fst e) b_big with
+         | Some v_big => eqA v_big (snd e) || fle v_big (snd e)
+         | None => false
+         end) b_small.
+
+Lemma bkt_included_refl : forall A (eqA fle : A -> A -> bool),
+  (forall x y, eqA x y = true <-> x = y) ->
+  forall b, bkt_included eqA fle b b = true.
+Proof.
+  intros A eqA fle Heq b. unfold bkt_included.
+  rewrite (proj2 (bkt_eqb_eq A eqA Heq b b) eq_refl). reflexivity.
+Qed.
+
+Lemma bkt_included_spec : forall A (eqA fle : A -> A -> bool),
+  (forall x y, eqA x y = true <-> x = y) ->
+  forall b_small b_big,
+    bkt_sorted b_small -> bkt_sorted b_big ->
+    bkt_included eqA fle b_small b_big = true ->
+    forall k vs, bkt_find k b_small = Some vs ->
+      exists vb, bkt_find k b_big = Some vb /\ (vb = vs \/ fle vb vs = true).
+Proof.
+  intros A eqA fle Heq b_small b_big Hss Hsb Hinc k vs Hfs.
+  unfold bkt_included in Hinc.
+  destruct (bkt_eqb eqA b_small b_big) eqn:Eeq.
+  - apply (bkt_eqb_eq A eqA Heq) in Eeq. subst b_big.
+    exists vs. split; [exact Hfs | left; reflexivity].
+  - rewrite forallb_forall in Hinc.
+    specialize (Hinc (k, vs) (bkt_find_In _ _ _ _ Hfs)). simpl in Hinc.
+    destruct (bkt_find k b_big) as [vb |] eqn:Efb; [| discriminate].
+    exists vb. split; [reflexivity |].
+    apply orb_true_iff in Hinc as [He | Hl]; [left; apply Heq; exact He | right; exact Hl].
+Qed.
+
+(** Canonical Patricia-tree key map [kmap A]: maps [sym_expr_hash k] to a
+    non-empty strictly-sorted collision bucket. *)
+Definition kmap (A : Type) : Type := ptree (list (sym_expr * A)).
+
+Definition kempty {A : Type} : kmap A := pt_empty.
+
+Definition kfind {A : Type} (k : sym_expr) (m : kmap A) : option A :=
+  match pt_find (sym_expr_hash k) m with
+  | None => None
+  | Some b => bkt_find k b
+  end.
+
+Definition kadd_hc {A : Type} (intern : kmap A -> kmap A)
+    (k : sym_expr) (a : A) (m : kmap A) : kmap A :=
+  let h := sym_expr_hash k in
+  let b := match pt_find h m with None => [(k, a)] | Some b0 => bkt_add k a b0 end in
+  pt_add_hc intern h b m.
+
+Definition kadd {A : Type} (k : sym_expr) (a : A) (m : kmap A) : kmap A :=
+  kadd_hc (fun x => x) k a m.
+
+Definition kremove_hc {A : Type} (intern : kmap A -> kmap A)
+    (k : sym_expr) (m : kmap A) : kmap A :=
+  let h := sym_expr_hash k in
+  match pt_find h m with
+  | None => m
+  | Some b0 =>
+      match bkt_remove k b0 with
+      | None => pt_remove_hc intern h m
+      | Some b1 => pt_add_hc intern h b1 m
+      end
+  end.
+
+Definition kremove {A : Type} (k : sym_expr) (m : kmap A) : kmap A :=
+  kremove_hc (fun x => x) k m.
+
+Definition kfilter_hc {A : Type} (intern : kmap A -> kmap A)
+    (f : sym_expr -> bool) (m : kmap A) : kmap A :=
+  pt_filter_map_hc intern (fun _ b => bkt_filter f b) m.
+
+Definition kfilter {A : Type} (f : sym_expr -> bool) (m : kmap A) : kmap A :=
+  kfilter_hc (fun x => x) f m.
+
+Definition kto_list {A : Type} (m : kmap A) : list (sym_expr * A) :=
+  flat_map snd (pt_to_list m).
+
+Definition kcardinal {A : Type} (m : kmap A) : nat :=
+  pt_fold (fun _ b acc => (length b + acc)%nat) m 0%nat.
+
+(** Canonical form for [kmap A]: well-formed Patricia tree with non-empty
+    strictly-sorted hash-consistent buckets. *)
+Definition wf_kmap {A : Type} (m : kmap A) : Prop :=
+  wf_ptree m /\
+  forall h b, pt_find h m = Some b ->
+    b <> [] /\ bkt_sorted b /\ forall k a, In (k, a) b -> sym_expr_hash k = h.
+
+Definition ksorted {A : Type} (m : kmap A) : Prop := wf_kmap m.
+
+Lemma kempty_wf : forall A, wf_kmap (@kempty A).
+Proof.
+  intro A. unfold kempty. split; [constructor | intros h b H; rewrite pt_find_empty in H; discriminate].
+Qed.
+
+Lemma kfind_empty : forall A k, kfind k (@kempty A) = None.
+Proof. intros A k. unfold kfind, kempty. rewrite pt_find_empty. reflexivity. Qed.
+
+Lemma pt_add_hc_wf_and_find : forall {V : Type} (intern : ptree V -> ptree V) k v (t : ptree V),
+  (forall x, intern x = x) -> wf_ptree t ->
+  wf_ptree (pt_add_hc intern k v t) /\
+  forall k', pt_find k' (pt_add_hc intern k v t) = if Z.eqb k' k then Some v else pt_find k' t.
+Proof.
+  intros V intern k v t Hint Hw. split.
+  - apply wf_pt_add_hc; assumption.
+  - intro k'. apply pt_find_add_hc; assumption.
+Qed.
+
+Lemma pt_remove_hc_wf_and_find : forall {V : Type} (intern : ptree V -> ptree V) k (t : ptree V),
+  (forall x, intern x = x) -> wf_ptree t ->
+  wf_ptree (pt_remove_hc intern k t) /\
+  forall k', pt_find k' (pt_remove_hc intern k t) = if Z.eqb k' k then None else pt_find k' t.
+Proof.
+  intros V intern k t Hint Hw. split.
+  - apply wf_pt_remove_hc; assumption.
+  - intro k'. apply pt_find_remove_hc; assumption.
+Qed.
+
+Lemma kadd_hc_wf : forall A (intern : kmap A -> kmap A) k (a : A) m,
+  (forall t, intern t = t) ->
+  wf_kmap m -> wf_kmap (kadd_hc intern k a m).
+Proof.
+  intros A intern k a m Hint [Hpt Hb]. unfold kadd_hc.
+  split.
+  - exact (proj1 (pt_add_hc_wf_and_find intern (sym_expr_hash k) _ m Hint Hpt)).
+  - intros h b Hf.
+    rewrite (proj2 (pt_add_hc_wf_and_find intern (sym_expr_hash k) _ m Hint Hpt) h) in Hf.
+    destruct (Z.eqb h (sym_expr_hash k)) eqn:Eh.
+    + apply Z.eqb_eq in Eh. subst h. inversion Hf; subst b.
+      destruct (pt_find (sym_expr_hash k) m) as [b0 |] eqn:Eb0.
+      * destruct (Hb _ _ Eb0) as [_ [Hs0 Hh0]].
+        split; [apply bkt_add_nonempty |].
+        split; [apply bkt_add_sorted; exact Hs0 |].
+        intros k0 a0 Hin. apply bkt_add_In in Hin as [[-> _] | Hin]; [reflexivity | exact (Hh0 k0 a0 Hin)].
+      * split; [discriminate |]. split; [exact I |].
+        intros k0 a0 [Heq | []]. inversion Heq; subst; reflexivity.
+    + exact (Hb h b Hf).
+Qed.
+
+Lemma kfind_add_hc_eq : forall A (intern : kmap A -> kmap A) k (a : A) m,
+  (forall t, intern t = t) -> wf_kmap m ->
+  kfind k (kadd_hc intern k a m) = Some a.
+Proof.
+  intros A intern k a m Hint [Hpt _]. unfold kfind, kadd_hc.
+  rewrite (proj2 (pt_add_hc_wf_and_find intern (sym_expr_hash k) _ m Hint Hpt) (sym_expr_hash k)).
+  rewrite Z.eqb_refl.
+  destruct (pt_find (sym_expr_hash k) m) as [b0 |].
+  - apply bkt_find_add_eq.
+  - simpl. rewrite sym_expr_cmp_refl. reflexivity.
+Qed.
+
+Lemma kfind_add_hc_neq : forall A (intern : kmap A -> kmap A) k k2 (a : A) m,
+  (forall t, intern t = t) -> wf_kmap m -> k2 <> k ->
+  kfind k2 (kadd_hc intern k a m) = kfind k2 m.
+Proof.
+  intros A intern k k2 a m Hint [Hpt Hb] Hne. unfold kfind, kadd_hc.
+  rewrite (proj2 (pt_add_hc_wf_and_find intern (sym_expr_hash k) _ m Hint Hpt) (sym_expr_hash k2)).
+  destruct (Z.eqb (sym_expr_hash k2) (sym_expr_hash k)) eqn:Eh.
+  - apply Z.eqb_eq in Eh. rewrite Eh.
+    destruct (pt_find (sym_expr_hash k) m) as [b0 |] eqn:Eb0.
+    + apply bkt_find_add_neq; [exact (proj1 (proj2 (Hb _ _ Eb0))) | exact Hne].
+    + simpl. destruct (sym_expr_cmp k2 k) eqn:Ec; [apply sym_expr_cmp_eq in Ec; contradiction | reflexivity | reflexivity].
+  - reflexivity.
+Qed.
+
+Lemma kfind_add_eq : forall A k (a : A) m, wf_kmap m -> kfind k (kadd k a m) = Some a.
+Proof. intros A k a m Hw. apply kfind_add_hc_eq; [intro; reflexivity | exact Hw]. Qed.
+
+Lemma kfind_add_neq : forall A k k2 (a : A) m,
+  wf_kmap m -> k2 <> k -> kfind k2 (kadd k a m) = kfind k2 m.
+Proof. intros A k k2 a m Hw Hne. apply kfind_add_hc_neq; [intro; reflexivity | exact Hw | exact Hne]. Qed.
+
+Theorem kadd_sorted : forall A k (a : A) m, ksorted m -> ksorted (kadd k a m).
+Proof. intros A k a m Hw. apply kadd_hc_wf; [intro; reflexivity | exact Hw]. Qed.
+
+Lemma kremove_hc_wf : forall A (intern : kmap A -> kmap A) k (m : kmap A),
+  (forall t, intern t = t) ->
+  wf_kmap m -> wf_kmap (kremove_hc intern k m).
+Proof.
+  intros A intern k m Hint [Hpt Hb]. unfold kremove_hc.
+  destruct (pt_find (sym_expr_hash k) m) as [b0 |] eqn:Eb0; [| split; assumption].
+  destruct (Hb _ _ Eb0) as [_ [Hs0 Hh0]].
+  unfold bkt_remove.
+  destruct (filter (fun e => negb (sym_expr_eqb k (fst e))) b0) as [| e1 r1] eqn:Eflt.
+  - split.
+    + exact (proj1 (pt_remove_hc_wf_and_find intern (sym_expr_hash k) m Hint Hpt)).
+    + intros h b Hf.
+      rewrite (proj2 (pt_remove_hc_wf_and_find intern (sym_expr_hash k) m Hint Hpt) h) in Hf.
+      destruct (Z.eqb h (sym_expr_hash k)); [discriminate | exact (Hb h b Hf)].
+  - split.
+    + exact (proj1 (pt_add_hc_wf_and_find intern (sym_expr_hash k) (e1 :: r1) m Hint Hpt)).
+    + intros h b Hf.
+      rewrite (proj2 (pt_add_hc_wf_and_find intern (sym_expr_hash k) (e1 :: r1) m Hint Hpt) h) in Hf.
+      destruct (Z.eqb h (sym_expr_hash k)) eqn:Eh.
+      * apply Z.eqb_eq in Eh. subst h. inversion Hf; subst b.
+        split; [discriminate |].
+        split.
+        -- rewrite <- Eflt. exact (bkt_filter_sorted A (fun k' => negb (sym_expr_eqb k k')) b0 Hs0).
+        -- intros k0 a0 Hin. rewrite <- Eflt in Hin. apply filter_In in Hin as [Hin _].
+           exact (Hh0 k0 a0 Hin).
+      * exact (Hb h b Hf).
+Qed.
+
+Lemma kfind_remove_hc_eq : forall A (intern : kmap A -> kmap A) k (m : kmap A),
+  (forall t, intern t = t) -> wf_kmap m ->
+  kfind k (kremove_hc intern k m) = None.
+Proof.
+  intros A intern k m Hint [Hpt Hb]. unfold kfind, kremove_hc.
+  destruct (pt_find (sym_expr_hash k) m) as [b0 |] eqn:Eb0.
+  - destruct (Hb _ _ Eb0) as [_ [Hs0 _]].
+    unfold bkt_remove.
+    destruct (filter (fun e => negb (sym_expr_eqb k (fst e))) b0) as [| e1 r1] eqn:Eflt.
+    + rewrite (proj2 (pt_remove_hc_wf_and_find intern (sym_expr_hash k) m Hint Hpt) (sym_expr_hash k)).
+      rewrite Z.eqb_refl. reflexivity.
+    + rewrite (proj2 (pt_add_hc_wf_and_find intern (sym_expr_hash k) (e1 :: r1) m Hint Hpt) (sym_expr_hash k)).
+      rewrite Z.eqb_refl, <- Eflt.
+      rewrite (bkt_find_filter A (fun k' => negb (sym_expr_eqb k k')) b0 k Hs0).
+      rewrite sym_expr_eqb_refl. reflexivity.
+  - rewrite Eb0. reflexivity.
+Qed.
+
+Lemma kfind_remove_hc_neq : forall A (intern : kmap A -> kmap A) k k2 (m : kmap A),
+  (forall t, intern t = t) -> wf_kmap m -> k2 <> k ->
+  kfind k2 (kremove_hc intern k m) = kfind k2 m.
+Proof.
+  intros A intern k k2 m Hint [Hpt Hb] Hne. unfold kfind, kremove_hc.
+  destruct (pt_find (sym_expr_hash k) m) as [b0 |] eqn:Eb0; [| reflexivity].
+  destruct (Hb _ _ Eb0) as [_ [Hs0 _]].
+  unfold bkt_remove.
+  destruct (filter (fun e => negb (sym_expr_eqb k (fst e))) b0) as [| e1 r1] eqn:Eflt.
+  - rewrite (proj2 (pt_remove_hc_wf_and_find intern (sym_expr_hash k) m Hint Hpt) (sym_expr_hash k2)).
+    destruct (Z.eqb (sym_expr_hash k2) (sym_expr_hash k)) eqn:Eh; [| reflexivity].
+    apply Z.eqb_eq in Eh. rewrite Eh, Eb0.
+    pose proof (bkt_find_filter A (fun k' => negb (sym_expr_eqb k k')) b0 k2 Hs0) as Hbf.
+    cbn beta in Hbf. rewrite Eflt in Hbf. simpl in Hbf.
+    rewrite (sym_expr_eqb_neq k k2 (fun H => Hne (eq_sym H))) in Hbf. simpl in Hbf.
+    exact Hbf.
+  - rewrite (proj2 (pt_add_hc_wf_and_find intern (sym_expr_hash k) (e1 :: r1) m Hint Hpt) (sym_expr_hash k2)).
+    destruct (Z.eqb (sym_expr_hash k2) (sym_expr_hash k)) eqn:Eh; [| reflexivity].
+    apply Z.eqb_eq in Eh. rewrite Eh, Eb0, <- Eflt.
+    pose proof (bkt_find_filter A (fun k' => negb (sym_expr_eqb k k')) b0 k2 Hs0) as Hbf.
+    cbn beta in Hbf. rewrite Hbf.
+    rewrite (sym_expr_eqb_neq k k2 (fun H => Hne (eq_sym H))). reflexivity.
+Qed.
+
+Lemma kfind_remove_eq : forall A k (m : kmap A), wf_kmap m -> kfind k (kremove k m) = None.
+Proof. intros A k m Hw. apply kfind_remove_hc_eq; [intro; reflexivity | exact Hw]. Qed.
+
+Lemma kfind_remove_neq : forall A k k2 (m : kmap A),
+  wf_kmap m -> k2 <> k -> kfind k2 (kremove k m) = kfind k2 m.
+Proof. intros A k k2 m Hw Hne. apply kfind_remove_hc_neq; [intro; reflexivity | exact Hw | exact Hne]. Qed.
+
+Theorem kremove_sorted : forall A k (m : kmap A), ksorted m -> ksorted (kremove k m).
+Proof. intros A k m Hw. apply kremove_hc_wf; [intro; reflexivity | exact Hw]. Qed.
+
+Lemma kfilter_hc_wf : forall A (intern : kmap A -> kmap A) (f : sym_expr -> bool) (m : kmap A),
+  (forall t, intern t = t) -> wf_kmap m -> wf_kmap (kfilter_hc intern f m).
+Proof.
+  intros A intern f m Hint [Hpt Hb]. unfold kfilter_hc.
+  destruct (pt_filter_map_hc_wf_and_find intern (fun _ b => bkt_filter f b) m Hint Hpt) as [Hpt' Hfind'].
+  split; [exact Hpt' |].
+  intros h b Hf. rewrite Hfind' in Hf.
+  destruct (pt_find h m) as [b0 |] eqn:Eb0; [| discriminate].
+  destruct (Hb _ _ Eb0) as [_ [Hs0 Hh0]].
+  unfold bkt_filter in Hf.
+  destruct (filter (fun e => f (fst e)) b0) as [| e1 r1] eqn:Eflt; [discriminate |].
+  inversion Hf; subst b.
+  split; [discriminate |].
+  split; [rewrite <- Eflt; apply bkt_filter_sorted; exact Hs0 |].
+  intros k0 a0 Hin. rewrite <- Eflt in Hin. apply filter_In in Hin as [Hin _].
+  exact (Hh0 k0 a0 Hin).
+Qed.
+
+Lemma kfind_filter_hc : forall A (intern : kmap A -> kmap A) (f : sym_expr -> bool) (m : kmap A) k,
+  (forall t, intern t = t) -> wf_kmap m ->
+  kfind k (kfilter_hc intern f m) = if f k then kfind k m else None.
+Proof.
+  intros A intern f m k Hint [Hpt Hb]. unfold kfind, kfilter_hc.
+  rewrite (proj2 (pt_filter_map_hc_wf_and_find intern (fun _ b => bkt_filter f b) m Hint Hpt) (sym_expr_hash k)).
+  destruct (pt_find (sym_expr_hash k) m) as [b0 |] eqn:Eb0; [| destruct (f k); reflexivity].
+  destruct (Hb _ _ Eb0) as [_ [Hs0 _]].
+  unfold bkt_filter.
+  pose proof (bkt_find_filter A f b0 k Hs0) as Hbf.
+  destruct (filter (fun e => f (fst e)) b0) as [| e1 r1] eqn:Eflt; simpl in *; [exact Hbf | exact Hbf].
+Qed.
+
+Lemma kfind_In : forall A k (a : A) (m : kmap A),
+  wf_kmap m -> kfind k m = Some a -> In (k, a) (kto_list m).
+Proof.
+  intros A k a m [Hpt Hb] Hf. unfold kfind in Hf.
+  destruct (pt_find (sym_expr_hash k) m) as [b |] eqn:Eb; [| discriminate].
+  unfold kto_list. apply in_flat_map. exists (sym_expr_hash k, b). split.
+  - apply (proj2 (pt_to_list_In_iff m Hpt (sym_expr_hash k) b)). exact Eb.
+  - simpl. exact (bkt_find_In _ _ _ _ Hf).
+Qed.
+
+(** Key sets ([Hcexprs.HCESet]): canonical strictly sorted lists of keys. *)
 Definition kmem (k : sym_expr) (l : list sym_expr) : bool :=
   existsb (sym_expr_eqb k) l.
 
@@ -1109,86 +1834,472 @@ Proof.
     try (intro H'; discriminate).
 Qed.
 
-(** Reverse indexes from bases to key sets ([Hcexprs.BaseToHCESet]).  The
-    set bound to a base is the union of all its entries. *)
-Definition bmap : Type := list (base_id * list sym_expr).
+Fixpoint klist_sorted (l : list sym_expr) : Prop :=
+  match l with
+  | [] => True
+  | k :: r =>
+      match r with
+      | [] => True
+      | k2 :: _ => sym_expr_cmp k k2 = Lt /\ klist_sorted r
+      end
+  end.
+
+Lemma klist_sorted_tail : forall k l, klist_sorted (k :: l) -> klist_sorted l.
+Proof.
+  intros k [| k2 r] H; [exact I | exact (proj2 H)].
+Qed.
+
+Fixpoint klist_insert (k : sym_expr) (l : list sym_expr) : list sym_expr :=
+  match l with
+  | [] => [k]
+  | k' :: r =>
+      match sym_expr_cmp k k' with
+      | Eq => k' :: r
+      | Lt => k :: k' :: r
+      | Gt => k' :: klist_insert k r
+      end
+  end.
+
+Lemma klist_insert_nonempty : forall k l, klist_insert k l <> [].
+Proof.
+  intros k [| k' r]; simpl; [discriminate |].
+  destruct (sym_expr_cmp k k'); discriminate.
+Qed.
+
+Lemma klist_insert_sorted : forall k l, klist_sorted l -> klist_sorted (klist_insert k l).
+Proof.
+  intros k l. induction l as [| k' r IH]; intro Hs; [exact I |].
+  simpl. destruct (sym_expr_cmp k k') eqn:E.
+  - exact Hs.
+  - split; [exact E | exact Hs].
+  - assert (Hlt : sym_expr_cmp k' k = Lt) by (rewrite sym_expr_cmp_antisym, E; reflexivity).
+    specialize (IH (klist_sorted_tail k' r Hs)).
+    destruct r as [| k2 r2]; simpl in *; [split; [exact Hlt | exact I] |].
+    destruct Hs as [H12 Hr].
+    destruct (sym_expr_cmp k k2) eqn:E2; split; assumption.
+Qed.
+
+Lemma klist_insert_In : forall k l k',
+  In k' (klist_insert k l) <-> k' = k \/ In k' l.
+Proof.
+  intros k l k'. induction l as [| k0 r IH]; simpl.
+  - intuition congruence.
+  - destruct (sym_expr_cmp k k0) eqn:E; simpl.
+    + apply sym_expr_cmp_eq in E. subst k0. intuition congruence.
+    + intuition congruence.
+    + rewrite IH. intuition congruence.
+Qed.
+
+Definition klist_remove (k : sym_expr) (l : list sym_expr) : option (list sym_expr) :=
+  match filter (fun k' => negb (sym_expr_eqb k k')) l with
+  | [] => None
+  | res => Some res
+  end.
+
+Lemma klist_remove_sorted : forall k l,
+  klist_sorted l ->
+  klist_sorted (filter (fun k' => negb (sym_expr_eqb k k')) l).
+Proof.
+  intros k l.
+  assert (Hgen : forall l0, klist_sorted l0 ->
+            klist_sorted (filter (fun k' => negb (sym_expr_eqb k k')) l0) /\
+            forall k0, klist_sorted (k0 :: l0) ->
+              klist_sorted (k0 :: filter (fun k' => negb (sym_expr_eqb k k')) l0)).
+  { induction l0 as [| k' r IH]; intro Hs; simpl; [split; [exact I | intros; exact I] |].
+    destruct (IH (klist_sorted_tail k' r Hs)) as [IH1 IH2].
+    destruct (sym_expr_eqb k k') eqn:Ee; simpl.
+    - split; [exact IH1 |].
+      intros k0 H0. apply IH2. destruct r as [| k2 r2]; [exact I |].
+      simpl in H0. destruct H0 as [H01 [H12 Hr]].
+      split; [exact (sym_expr_cmp_trans _ _ _ H01 H12) | exact Hr].
+    - split; [exact (IH2 k' Hs) |].
+      intros k0 H0. simpl in H0. destruct H0 as [H01 _].
+      split; [exact H01 | exact (IH2 k' Hs)]. }
+  intro Hs. exact (proj1 (Hgen l Hs)).
+Qed.
+
+Fixpoint klist_union_raw (l1 : list sym_expr) : list sym_expr -> list sym_expr :=
+  match l1 with
+  | [] => fun l2 => l2
+  | x :: r1 =>
+      fix go (l2 : list sym_expr) : list sym_expr :=
+        match l2 with
+        | [] => x :: r1
+        | y :: r2 =>
+            match sym_expr_cmp x y with
+            | Eq => x :: klist_union_raw r1 r2
+            | Lt => x :: klist_union_raw r1 (y :: r2)
+            | Gt => y :: go r2
+            end
+        end
+  end.
+
+Definition klist_union (l1 l2 : list sym_expr) : list sym_expr :=
+  if klist_eqb l1 l2 then l1 else klist_union_raw l1 l2.
+
+Lemma klist_union_idem : forall l, klist_union l l = l.
+Proof.
+  intro l. unfold klist_union. rewrite (proj2 (klist_eqb_eq l l) eq_refl). reflexivity.
+Qed.
+
+Lemma klist_union_raw_In : forall l1 l2 k,
+  In k (klist_union_raw l1 l2) <-> In k l1 \/ In k l2.
+Proof.
+  induction l1 as [| x r1 IH1]; intros l2 k; simpl; [tauto |].
+  induction l2 as [| y r2 IH2]; simpl; [tauto |].
+  destruct (sym_expr_cmp x y) eqn:E; simpl.
+  - apply sym_expr_cmp_eq in E. subst y. rewrite IH1. tauto.
+  - rewrite IH1. simpl. tauto.
+  - rewrite IH2. tauto.
+Qed.
+
+Lemma klist_union_In : forall l1 l2 k,
+  In k (klist_union l1 l2) <-> In k l1 \/ In k l2.
+Proof.
+  intros l1 l2 k. unfold klist_union.
+  destruct (klist_eqb l1 l2) eqn:Ee.
+  - apply klist_eqb_eq in Ee. subst l2. tauto.
+  - apply klist_union_raw_In.
+Qed.
+
+Lemma klist_union_raw_sorted : forall l1 l2,
+  klist_sorted l1 -> klist_sorted l2 -> klist_sorted (klist_union_raw l1 l2).
+Proof.
+  assert (Hgen : forall l1 l2, klist_sorted l1 -> klist_sorted l2 ->
+            klist_sorted (klist_union_raw l1 l2) /\
+            forall k0, klist_sorted (k0 :: l1) -> klist_sorted (k0 :: l2) ->
+              klist_sorted (k0 :: klist_union_raw l1 l2)).
+  { induction l1 as [| x r1 IH1]; intros l2 Hs1 Hs2.
+    - simpl. split; [exact Hs2 | intros k0 _ H02; exact H02].
+    - induction l2 as [| y r2 IH2].
+      + simpl. split; [exact Hs1 | intros k0 H01 _; exact H01].
+      + simpl. destruct (sym_expr_cmp x y) eqn:E.
+        * apply sym_expr_cmp_eq in E. subst y.
+          destruct (IH1 r2 (klist_sorted_tail _ _ Hs1) (klist_sorted_tail _ _ Hs2)) as [_ IHb].
+          split; [exact (IHb x Hs1 Hs2) |].
+          intros k0 H01 _. simpl in H01. destruct H01 as [H0x _].
+          split; [exact H0x | exact (IHb x Hs1 Hs2)].
+        * destruct (IH1 (y :: r2) (klist_sorted_tail _ _ Hs1) Hs2) as [_ IHb].
+          assert (Hxy : klist_sorted (x :: y :: r2)) by (split; [exact E | exact Hs2]).
+          split; [exact (IHb x Hs1 Hxy) |].
+          intros k0 H01 _. simpl in H01. destruct H01 as [H0x _].
+          split; [exact H0x | exact (IHb x Hs1 Hxy)].
+        * assert (Hyx : sym_expr_cmp y x = Lt) by (rewrite sym_expr_cmp_antisym, E; reflexivity).
+          destruct (IH2 (klist_sorted_tail _ _ Hs2)) as [_ IHb].
+          assert (Hy1 : klist_sorted (y :: x :: r1)) by (split; [exact Hyx | exact Hs1]).
+          split; [exact (IHb y Hy1 Hs2) |].
+          intros k0 _ H02. simpl in H02. destruct H02 as [H0y _].
+          split; [exact H0y | exact (IHb y Hy1 Hs2)]. }
+  intros l1 l2 H1 H2. exact (proj1 (Hgen l1 l2 H1 H2)).
+Qed.
+
+Lemma klist_union_sorted : forall l1 l2,
+  klist_sorted l1 -> klist_sorted l2 -> klist_sorted (klist_union l1 l2).
+Proof.
+  intros l1 l2 H1 H2. unfold klist_union.
+  destruct (klist_eqb l1 l2); [exact H1 | apply klist_union_raw_sorted; assumption].
+Qed.
+
+Lemma klist_union_nonempty : forall l1 l2,
+  l1 <> [] -> l2 <> [] -> klist_union l1 l2 <> [].
+Proof.
+  intros [| x r1] [| y r2] H1 H2; try contradiction.
+  unfold klist_union. destruct (klist_eqb (x :: r1) (y :: r2)); [discriminate |].
+  simpl. destruct (sym_expr_cmp x y); discriminate.
+Qed.
+
+(** Canonical Patricia-tree reverse index from bases to key sets
+    ([Hcexprs.BaseToHCESet]). *)
+Definition bmap : Type := ptree (list sym_expr).
+
+Definition bempty : bmap := pt_empty.
 
 Definition bfind (b : base_id) (m : bmap) : list sym_expr :=
-  flat_map (fun e => if Z.eqb b (fst e) then snd e else []) m.
+  match pt_find b m with
+  | None => []
+  | Some l => l
+  end.
+
+Definition badd_hc (intern : bmap -> bmap) (b : base_id) (k : sym_expr) (m : bmap) : bmap :=
+  match pt_find b m with
+  | None => pt_add_hc intern b [k] m
+  | Some l =>
+      if kmem k l then m
+      else pt_add_hc intern b (klist_insert k l) m
+  end.
 
 Definition badd (b : base_id) (k : sym_expr) (m : bmap) : bmap :=
-  if kmem k (bfind b m) then m else (b, [k]) :: m.
+  badd_hc (fun x => x) b k m.
+
+Definition badd_all_hc (intern : bmap -> bmap) (bs : list base_id) (k : sym_expr) (m : bmap) : bmap :=
+  fold_left (fun acc b => badd_hc intern b k acc) bs m.
 
 Definition badd_all (bs : list base_id) (k : sym_expr) (m : bmap) : bmap :=
-  fold_left (fun acc b => badd b k acc) bs m.
+  badd_all_hc (fun x => x) bs k m.
+
+Definition bremove_at_hc (intern : bmap -> bmap) (b : base_id) (k : sym_expr) (m : bmap) : bmap :=
+  match pt_find b m with
+  | None => m
+  | Some l =>
+      match klist_remove k l with
+      | None => pt_remove_hc intern b m
+      | Some l' => pt_add_hc intern b l' m
+      end
+  end.
+
+Definition bremove_bases_hc (intern : bmap -> bmap) (bs : list base_id)
+    (k : sym_expr) (m : bmap) : bmap :=
+  fold_left (fun acc b => bremove_at_hc intern b k acc) bs m.
+
+Definition bremove_hc (intern : bmap -> bmap) (k : sym_expr) (m : bmap) : bmap :=
+  pt_filter_map_hc intern (fun _ l => klist_remove k l) m.
 
 Definition bremove (k : sym_expr) (m : bmap) : bmap :=
-  map (fun e => (fst e, filter (fun k' => negb (sym_expr_eqb k k')) (snd e))) m.
+  bremove_hc (fun x => x) k m.
 
-Lemma bfind_badd_same : forall b k m, In k (bfind b (badd b k m)).
+Definition wf_bmap (m : bmap) : Prop :=
+  wf_ptree m /\
+  forall b l, pt_find b m = Some l -> l <> [] /\ klist_sorted l.
+
+Lemma bempty_wf : wf_bmap bempty.
 Proof.
-  intros b k m. unfold badd. destruct (kmem k (bfind b m)) eqn:E.
-  - apply kmem_In. exact E.
-  - simpl. rewrite Z.eqb_refl. simpl. left. reflexivity.
+  unfold bempty. split; [constructor | intros b l H; rewrite pt_find_empty in H; discriminate].
 Qed.
 
-Lemma bfind_badd_mono : forall b k m b' k',
-  In k' (bfind b' m) -> In k' (bfind b' (badd b k m)).
+Lemma badd_hc_wf : forall intern b k m,
+  (forall t, intern t = t) -> wf_bmap m -> wf_bmap (badd_hc intern b k m).
 Proof.
-  intros b k m b' k' H. unfold badd. destruct (kmem k (bfind b m)); [exact H |].
-  simpl. apply in_or_app. right. exact H.
+  intros intern b k m Hint [Hpt Hb]. unfold badd_hc.
+  destruct (pt_find b m) as [l |] eqn:Eb.
+  - destruct (kmem k l); [split; assumption |].
+    destruct (Hb _ _ Eb) as [_ Hsl].
+    split; [exact (proj1 (pt_add_hc_wf_and_find intern b _ m Hint Hpt)) |].
+    intros b0 l0 Hf.
+    rewrite (proj2 (pt_add_hc_wf_and_find intern b _ m Hint Hpt) b0) in Hf.
+    destruct (Z.eqb b0 b).
+    + inversion Hf; subst l0. split; [apply klist_insert_nonempty | apply klist_insert_sorted; exact Hsl].
+    + exact (Hb b0 l0 Hf).
+  - split; [exact (proj1 (pt_add_hc_wf_and_find intern b [k] m Hint Hpt)) |].
+    intros b0 l0 Hf.
+    rewrite (proj2 (pt_add_hc_wf_and_find intern b [k] m Hint Hpt) b0) in Hf.
+    destruct (Z.eqb b0 b).
+    + inversion Hf; subst l0. split; [discriminate | exact I].
+    + exact (Hb b0 l0 Hf).
 Qed.
 
-Lemma bfind_badd_all_mono : forall bs k m b' k',
-  In k' (bfind b' m) -> In k' (bfind b' (badd_all bs k m)).
+Lemma badd_all_hc_wf : forall intern bs k m,
+  (forall t, intern t = t) -> wf_bmap m -> wf_bmap (badd_all_hc intern bs k m).
 Proof.
-  induction bs as [| b r IH]; intros k m b' k' H; simpl.
-  - exact H.
-  - apply IH. apply bfind_badd_mono. exact H.
+  intros intern bs. induction bs as [| b r IH]; intros k m Hint Hw; simpl.
+  - exact Hw.
+  - apply IH; [exact Hint | apply badd_hc_wf; assumption].
 Qed.
 
-Lemma bfind_badd_all_same : forall bs k m b,
-  In b bs -> In k (bfind b (badd_all bs k m)).
+Lemma bfind_badd_hc_same : forall intern b k m,
+  (forall t, intern t = t) -> wf_bmap m -> In k (bfind b (badd_hc intern b k m)).
 Proof.
-  induction bs as [| b0 r IH]; intros k m b Hin; simpl.
+  intros intern b k m Hint [Hpt _]. unfold bfind, badd_hc.
+  destruct (pt_find b m) as [l |] eqn:Eb.
+  - destruct (kmem k l) eqn:Em.
+    + rewrite Eb. apply kmem_In. exact Em.
+    + rewrite (proj2 (pt_add_hc_wf_and_find intern b _ m Hint Hpt) b), Z.eqb_refl.
+      apply klist_insert_In. left. reflexivity.
+  - rewrite (proj2 (pt_add_hc_wf_and_find intern b [k] m Hint Hpt) b), Z.eqb_refl.
+    left. reflexivity.
+Qed.
+
+Lemma bfind_badd_hc_mono : forall intern b k m b' k',
+  (forall t, intern t = t) -> wf_bmap m ->
+  In k' (bfind b' m) -> In k' (bfind b' (badd_hc intern b k m)).
+Proof.
+  intros intern b k m b' k' Hint [Hpt _] Hin. unfold bfind, badd_hc in *.
+  destruct (pt_find b m) as [l |] eqn:Eb.
+  - destruct (kmem k l); [exact Hin |].
+    rewrite (proj2 (pt_add_hc_wf_and_find intern b _ m Hint Hpt) b').
+    destruct (Z.eqb b' b) eqn:Eeq.
+    + apply Z.eqb_eq in Eeq. subst b'. rewrite Eb in Hin.
+      apply klist_insert_In. right. exact Hin.
+    + exact Hin.
+  - rewrite (proj2 (pt_add_hc_wf_and_find intern b [k] m Hint Hpt) b').
+    destruct (Z.eqb b' b) eqn:Eeq.
+    + apply Z.eqb_eq in Eeq. subst b'. rewrite Eb in Hin. contradiction.
+    + exact Hin.
+Qed.
+
+Lemma bfind_badd_all_hc_mono : forall intern bs k m b' k',
+  (forall t, intern t = t) -> wf_bmap m ->
+  In k' (bfind b' m) -> In k' (bfind b' (badd_all_hc intern bs k m)).
+Proof.
+  intros intern bs. induction bs as [| b r IH]; intros k m b' k' Hint Hw Hin; simpl.
+  - exact Hin.
+  - apply IH; [exact Hint | apply badd_hc_wf; assumption | apply bfind_badd_hc_mono; assumption].
+Qed.
+
+Lemma bfind_badd_all_hc_same : forall intern bs k m b,
+  (forall t, intern t = t) -> wf_bmap m ->
+  In b bs -> In k (bfind b (badd_all_hc intern bs k m)).
+Proof.
+  intros intern bs. induction bs as [| b0 r IH]; intros k m b Hint Hw Hin; simpl.
   - contradiction.
   - destruct Hin as [Heq | Hin].
-    + subst b0. apply bfind_badd_all_mono. apply bfind_badd_same.
-    + apply IH. exact Hin.
+    + subst b0. apply bfind_badd_all_hc_mono;
+        [exact Hint | apply badd_hc_wf; assumption | apply bfind_badd_hc_same; assumption].
+    + apply IH; [exact Hint | apply badd_hc_wf; assumption | exact Hin].
 Qed.
+
+Lemma bremove_at_hc_wf : forall intern b k m,
+  (forall t, intern t = t) -> wf_bmap m -> wf_bmap (bremove_at_hc intern b k m).
+Proof.
+  intros intern b k m Hint [Hpt Hb]. unfold bremove_at_hc.
+  destruct (pt_find b m) as [l |] eqn:Eb; [| split; assumption].
+  destruct (Hb _ _ Eb) as [_ Hsl].
+  unfold klist_remove.
+  destruct (filter (fun k' => negb (sym_expr_eqb k k')) l) as [| x r] eqn:Eflt.
+  - split; [exact (proj1 (pt_remove_hc_wf_and_find intern b m Hint Hpt)) |].
+    intros b0 l0 Hf.
+    rewrite (proj2 (pt_remove_hc_wf_and_find intern b m Hint Hpt) b0) in Hf.
+    destruct (Z.eqb b0 b); [discriminate | exact (Hb b0 l0 Hf)].
+  - split; [exact (proj1 (pt_add_hc_wf_and_find intern b (x :: r) m Hint Hpt)) |].
+    intros b0 l0 Hf.
+    rewrite (proj2 (pt_add_hc_wf_and_find intern b (x :: r) m Hint Hpt) b0) in Hf.
+    destruct (Z.eqb b0 b).
+    + inversion Hf; subst l0. split; [discriminate | rewrite <- Eflt; apply klist_remove_sorted; exact Hsl].
+    + exact (Hb b0 l0 Hf).
+Qed.
+
+Lemma bremove_bases_hc_wf : forall intern bs k m,
+  (forall t, intern t = t) -> wf_bmap m -> wf_bmap (bremove_bases_hc intern bs k m).
+Proof.
+  intros intern bs. induction bs as [| b r IH]; intros k m Hint Hw; simpl.
+  - exact Hw.
+  - apply IH; [exact Hint | apply bremove_at_hc_wf; assumption].
+Qed.
+
+Lemma bfind_bremove_at_hc_neq : forall intern b0 k m b k',
+  (forall t, intern t = t) -> wf_bmap m -> k' <> k ->
+  In k' (bfind b (bremove_at_hc intern b0 k m)) <-> In k' (bfind b m).
+Proof.
+  intros intern b0 k m b k' Hint [Hpt _] Hne. unfold bfind, bremove_at_hc.
+  destruct (pt_find b0 m) as [l |] eqn:Eb0; [| tauto].
+  unfold klist_remove.
+  destruct (filter (fun x => negb (sym_expr_eqb k x)) l) as [| x r] eqn:Eflt.
+  - rewrite (proj2 (pt_remove_hc_wf_and_find intern b0 m Hint Hpt) b).
+    destruct (Z.eqb b b0) eqn:Eeq; [| tauto].
+    apply Z.eqb_eq in Eeq. subst b. rewrite Eb0.
+    split; [contradiction |].
+    intro Hin.
+    assert (Hf : In k' (filter (fun x0 => negb (sym_expr_eqb k x0)) l)).
+    { apply filter_In. split; [exact Hin | rewrite (sym_expr_eqb_neq k k' (fun H => Hne (eq_sym H))); reflexivity]. }
+    rewrite Eflt in Hf. exact Hf.
+  - rewrite (proj2 (pt_add_hc_wf_and_find intern b0 (x :: r) m Hint Hpt) b).
+    destruct (Z.eqb b b0) eqn:Eeq; [| tauto].
+    apply Z.eqb_eq in Eeq. subst b. rewrite Eb0, <- Eflt, filter_In.
+    rewrite (sym_expr_eqb_neq k k' (fun H => Hne (eq_sym H))). simpl. tauto.
+Qed.
+
+Lemma bfind_bremove_bases_hc_neq : forall intern bs k m b k',
+  (forall t, intern t = t) -> wf_bmap m -> k' <> k ->
+  In k' (bfind b (bremove_bases_hc intern bs k m)) <-> In k' (bfind b m).
+Proof.
+  intros intern bs. induction bs as [| b0 r IH]; intros k m b k' Hint Hw Hne; simpl; [tauto |].
+  rewrite (IH k _ b k' Hint (bremove_at_hc_wf intern b0 k m Hint Hw) Hne).
+  exact (bfind_bremove_at_hc_neq intern b0 k m b k' Hint Hw Hne).
+Qed.
+
+Lemma bremove_hc_wf : forall intern k m,
+  (forall t, intern t = t) -> wf_bmap m -> wf_bmap (bremove_hc intern k m).
+Proof.
+  intros intern k m Hint [Hpt Hb]. unfold bremove_hc.
+  destruct (pt_filter_map_hc_wf_and_find intern (fun _ l => klist_remove k l) m Hint Hpt) as [Hpt' Hf'].
+  split; [exact Hpt' |].
+  intros b l Hf. rewrite Hf' in Hf.
+  destruct (pt_find b m) as [l0 |] eqn:Eb0; [| discriminate].
+  destruct (Hb _ _ Eb0) as [_ Hsl0]. unfold klist_remove in Hf.
+  destruct (filter (fun k' => negb (sym_expr_eqb k k')) l0) as [| x r] eqn:Eflt; [discriminate |].
+  inversion Hf; subst l. split; [discriminate | rewrite <- Eflt; apply klist_remove_sorted; exact Hsl0].
+Qed.
+
+Lemma bfind_bremove_hc : forall intern k m b k',
+  (forall t, intern t = t) -> wf_bmap m ->
+  In k' (bfind b (bremove_hc intern k m)) <-> In k' (bfind b m) /\ k' <> k.
+Proof.
+  intros intern k m b k' Hint [Hpt _]. unfold bfind, bremove_hc.
+  rewrite (proj2 (pt_filter_map_hc_wf_and_find intern (fun _ l => klist_remove k l) m Hint Hpt) b).
+  destruct (pt_find b m) as [l |] eqn:Eb; [| simpl; tauto].
+  unfold klist_remove.
+  destruct (filter (fun x => negb (sym_expr_eqb k x)) l) as [| x r] eqn:Eflt.
+  - split; [contradiction |].
+    intros [Hin Hne].
+    assert (Hf : In k' (filter (fun x0 => negb (sym_expr_eqb k x0)) l)).
+    { apply filter_In. split; [exact Hin | rewrite (sym_expr_eqb_neq k k' (fun H => Hne (eq_sym H))); reflexivity]. }
+    rewrite Eflt in Hf. exact Hf.
+  - rewrite <- Eflt, filter_In, negb_true_iff. split.
+    + intros [Hin Hne]. split; [exact Hin | intro He; subst k'; rewrite sym_expr_eqb_refl in Hne; discriminate].
+    + intros [Hin Hne]. split; [exact Hin | apply sym_expr_eqb_neq; intro He; apply Hne; symmetry; exact He].
+Qed.
+
+Lemma bfind_badd_same : forall b k m, wf_bmap m -> In k (bfind b (badd b k m)).
+Proof. intros b k m Hw. apply bfind_badd_hc_same; [intro; reflexivity | exact Hw]. Qed.
+
+Lemma bfind_badd_mono : forall b k m b' k',
+  wf_bmap m -> In k' (bfind b' m) -> In k' (bfind b' (badd b k m)).
+Proof. intros b k m b' k' Hw. apply bfind_badd_hc_mono; [intro; reflexivity | exact Hw]. Qed.
+
+Lemma bfind_badd_all_mono : forall bs k m b' k',
+  wf_bmap m -> In k' (bfind b' m) -> In k' (bfind b' (badd_all bs k m)).
+Proof. intros bs k m b' k' Hw. apply bfind_badd_all_hc_mono; [intro; reflexivity | exact Hw]. Qed.
+
+Lemma bfind_badd_all_same : forall bs k m b,
+  wf_bmap m -> In b bs -> In k (bfind b (badd_all bs k m)).
+Proof. intros bs k m b Hw. apply bfind_badd_all_hc_same; [intro; reflexivity | exact Hw]. Qed.
 
 Lemma bfind_bremove : forall k m b k',
+  wf_bmap m ->
   In k' (bfind b (bremove k m)) <-> In k' (bfind b m) /\ k' <> k.
-Proof.
-  intros k m b k'. unfold bfind, bremove.
-  induction m as [| [b0 s] r IH]; simpl.
-  - split; [contradiction | intros [H _]; exact H].
-  - rewrite !in_app_iff, IH. destruct (Z.eqb b b0); simpl.
-    + rewrite filter_In, negb_true_iff. split.
-      * intros [[H1 H2] | [H1 H2]].
-        -- split; [left; exact H1 |].
-           intro Heq. subst k'. rewrite sym_expr_eqb_refl in H2. discriminate.
-        -- split; [right; exact H1 | exact H2].
-      * intros [[H1 | H1] H2].
-        -- left. split; [exact H1 |].
-           apply sym_expr_eqb_neq. intro Heq. apply H2. symmetry. exact Heq.
-        -- right. split; assumption.
-    + split.
-      * intros [H | [H1 H2]]; [contradiction | split; [right; exact H1 | exact H2]].
-      * intros [[H | H1] H2]; [contradiction | right; split; assumption].
-Qed.
+Proof. intros k m b k' Hw. apply bfind_bremove_hc; [intro; reflexivity | exact Hw]. Qed.
 
-Lemma bfind_app : forall b m1 m2 k,
-  In k (bfind b (m1 ++ m2)) <-> In k (bfind b m1) \/ In k (bfind b m2).
+(** Parametric pure hash-consing and O(1) fast-equality hooks supplied by an
+    OCaml adapter (with [sl_hc_default] as the pure identity specialization). *)
+Record sl_hc_hooks : Type := mk_sl_hc_hooks {
+  slhc_intern_val : kmap aval -> kmap aval;
+  slhc_fast_eq_val : kmap aval -> kmap aval -> bool;
+  slhc_val_eq_val : list (sym_expr * aval) -> list (sym_expr * aval) -> bool;
+  slhc_intern_zone : kmap zone -> kmap zone;
+  slhc_fast_eq_zone : kmap zone -> kmap zone -> bool;
+  slhc_val_eq_zone : list (sym_expr * zone) -> list (sym_expr * zone) -> bool;
+  slhc_intern_bmap : bmap -> bmap;
+  slhc_fast_eq_bmap : bmap -> bmap -> bool;
+  slhc_val_eq_bmap : list sym_expr -> list sym_expr -> bool;
+}.
+
+Definition wf_sl_hc_hooks (h : sl_hc_hooks) : Prop :=
+  (forall t, slhc_intern_val h t = t) /\
+  (forall t1 t2, slhc_fast_eq_val h t1 t2 = true -> forall k, pt_find k t1 = pt_find k t2) /\
+  (forall v1 v2, slhc_val_eq_val h v1 v2 = true -> v1 = v2) /\
+  (forall t, slhc_intern_zone h t = t) /\
+  (forall t1 t2, slhc_fast_eq_zone h t1 t2 = true -> forall k, pt_find k t1 = pt_find k t2) /\
+  (forall v1 v2, slhc_val_eq_zone h v1 v2 = true -> v1 = v2) /\
+  (forall t, slhc_intern_bmap h t = t) /\
+  (forall t1 t2, slhc_fast_eq_bmap h t1 t2 = true -> forall k, pt_find k t1 = pt_find k t2) /\
+  (forall v1 v2, slhc_val_eq_bmap h v1 v2 = true -> v1 = v2).
+
+Definition sl_hc_default : sl_hc_hooks :=
+  mk_sl_hc_hooks
+    (fun t => t) (fun _ _ => false) (fun _ _ => false)
+    (fun t => t) (fun _ _ => false) (fun _ _ => false)
+    (fun t => t) (fun _ _ => false) (fun _ _ => false).
+
+Lemma sl_hc_default_wf : wf_sl_hc_hooks sl_hc_default.
 Proof.
-  intros b m1 m2 k. unfold bfind. rewrite flat_map_app, in_app_iff. reflexivity.
+  repeat split; simpl; intros; try reflexivity; discriminate.
 Qed.
 
 (** ========================================================================= *)
 (** Section 7: Abstract state, well-formedness, and concretization            *)
 (** ========================================================================= *)
 
-(** The four fields of [Symbolic_locs.Memory.memory]. *)
+(** The four fields of [Symbolic_locs.Memory.memory], all canonical Patricia
+    trees backed by [HptmapVerified]. *)
 Record sl_state : Type := mk_sl_state {
   sl_values : kmap aval;
   sl_zones : kmap zone;
@@ -1200,6 +2311,10 @@ Record sl_state : Type := mk_sl_state {
     [sl_zones] and of the syntactic dependencies; they may contain more
     (Frama-C leaves non-minimal dependencies after [reuse] / [overwrite]). *)
 Definition wf_state (sc : Z) (s : sl_state) : Prop :=
+  wf_kmap (sl_values s) /\
+  wf_kmap (sl_zones s) /\
+  wf_bmap (sl_deps s) /\
+  wf_bmap (sl_syn s) /\
   (forall k v, kfind k (sl_values s) = Some v ->
      wf_aval sc v /\ is_cvmap v = true /\ expr_is_volatile k = false /\
      exists z, kfind k (sl_zones s) = Some z) /\

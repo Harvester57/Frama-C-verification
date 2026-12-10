@@ -8,9 +8,9 @@ For the full stage plan see [PLAN_BITWISE_OFFSM_VERIFIED.md](../docs/PLAN_BITWIS
 
 - **Stack**: Track B (`The Rocq Prover, version 9.2`, `OCaml 5.5.2`, `Flocq 4.2.2`, `coq-compcert 3.18`, `Zarith 1.14`), Dockerfile pre-`LABEL` layers identical to sibling [Dockerfile.rocq](../model-verified/docker/Dockerfile.rocq).
 - **Sibling composition (read-only)**: `HptmapVerified`, `IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`, `ModelVerified`.
-- **Proved statements**: `225` (`148` `Theorem`s, `77` `Lemma`s) across `7,369` Rocq LoC, `0` `Admitted`, clean offline build in `54.22s`.
-- **Assumptions audit (`148/148` checked)**: `140` strictly `Closed under the global context`, `7` `Stdlib.Reals`-only (float bit-punning and `FvalVerified`/`CvalueVerified`/`Cop.sem_cast` interop), `1` `Stdlib.Reals` + CompCert `Events` parameters (`BitwiseCompCertBridge.bridge_clight_bitwise_and_assign_sound`), `0` unexpected axioms.
-- **Exported OCaml API**: `63` `api_*` operations plus parametric `HptmapVerified` hash-consing combinators (`bw_*_hc`, `pt_*`, `ps_*`) extracted to [bitwise_offsm_rocq.ml](./rocq/extracted/bitwise_offsm_rocq.ml) and [bitwise_offsm_rocq.mli](./rocq/extracted/bitwise_offsm_rocq.mli) with `0` `Obj.magic`, `0` `assert false`, `0` `==`, and `0` mutable refs.
+- **Proved statements**: `246` (`167` `Theorem`s, `79` `Lemma`s, including `19` theorems in [BitwiseCexp.v](./rocq/BitwiseCexp.v) backing the shrunk `verified_bitwise.ml` adapter: `1,050 -> 462` LoC) across `7,920` Rocq LoC, `0` `Admitted`.
+- **Assumptions audit (`167/167` checked)**: `153` strictly `Closed under the global context`, `13` `Stdlib.Reals`-only (float bit-punning and `FvalVerified`/`CvalueVerified`/`Cop.sem_cast`/`BitwiseCexp` interop), `1` `Stdlib.Reals` + CompCert `Events` parameters (`BitwiseCompCertBridge.bridge_clight_bitwise_and_assign_sound`), `0` unexpected axioms.
+- **Exported OCaml API**: `63` `api_*` operations plus `BitwiseCexp.bw_cexp_*` / `bw_cmp_*` / `bw_hash_*` and parametric `HptmapVerified` hash-consing combinators (`bw_*_hc`, `pt_*`, `ps_*`) extracted to [bitwise_offsm_rocq.ml](./rocq/extracted/bitwise_offsm_rocq.ml) and [bitwise_offsm_rocq.mli](./rocq/extracted/bitwise_offsm_rocq.mli) with `0` `Obj.magic`, `0` `assert false`, `0` `==`, and `0` mutable refs.
 
 ## Differential Verification Summary ([diff_report.json](./diff/diff_report.json))
 

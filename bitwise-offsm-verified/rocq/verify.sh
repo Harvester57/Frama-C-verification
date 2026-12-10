@@ -30,6 +30,7 @@ ROCQ_FILES=(
   BitwiseTypes.v
   OffsmValue.v
   OffsmDomain.v
+  BitwiseCexp.v
   BitwiseOffsmApi.v
   BitwiseCompCertBridge.v
   NegativeWitnesses.v
@@ -225,6 +226,12 @@ ALLOWED_REALS_THMS = {
     "OffsmValue.ov_float32_bits_to_offsm_sound",
     "OffsmValue.ov_float64_bits_to_offsm_sound",
     "OffsmValue.ov_strengthen_v_sound_int",
+    "BitwiseCexp.bw_cexp_reduced_unop_plan_float_uses_core",
+    "BitwiseCexp.bw_cexp_reduced_unop_plan_int_narrows",
+    "BitwiseCexp.bw_cexp_binop_finish_shiftlt_keeps_native",
+    "BitwiseCexp.bw_cexp_rewrap_integer_mismatch_none",
+    "BitwiseCexp.bw_cexp_rewrap_integer_sound_int",
+    "BitwiseCexp.bw_cexp_reduced_cast_top_keeps_native",
     "BitwiseOffsmApi.api_ov_strengthen_v_sound_int",
     "NegativeWitnesses.fixed_shift_strengthen_satisfies_spec",
     "BitwiseCompCertBridge.bridge_sem_cast_i8_i32_unsigned",

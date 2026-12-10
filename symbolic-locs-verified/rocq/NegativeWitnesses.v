@@ -102,7 +102,7 @@ Definition nw_st_t_x : cmem :=
 
 Lemma nw_t_x_sound : gamma_state nw_t_x nw_st_t_x.
 Proof.
-  apply sl_add_key_sound; [apply sl_top_sound |].
+  apply sl_add_key_sound; [apply kempty_wf | apply kempty_wf | apply sl_top_sound |].
   apply (nw_var_key_valid nw_st_t_x 3 (CCPtr 1 0));
     [reflexivity | apply nw_ptr_gamma; lia | reflexivity].
 Qed.
@@ -149,7 +149,9 @@ Lemma nw1_prev_wf : wf_bindings 8 nw1_prev.
 Proof. apply sl_filter_bindings. apply wf_state_bindings. exact nw_t_x_wf. Qed.
 
 Lemma nw1_prev_sound : gamma_state nw1_prev nw_st_t_x.
-Proof. apply sl_filter_sound. exact nw_t_x_sound. Qed.
+Proof.
+  apply sl_filter_sound; [exact (proj1 nw_t_x_wf) | exact (proj1 (proj2 nw_t_x_wf)) | exact nw_t_x_sound].
+Qed.
 
 Lemma nw1_frame : base_frame [1] nw1_in nw1_in.
 Proof. intros b _. split; [reflexivity | intro p; reflexivity]. Qed.
@@ -271,7 +273,7 @@ Definition nw_st_deref : cmem :=
 
 Lemma nw_deref_7_sound : gamma_state nw_deref_7 nw_st_deref.
 Proof.
-  apply sl_add_key_sound; [apply sl_top_sound |]. split.
+  apply sl_add_key_sound; [apply kempty_wf | apply kempty_wf | apply sl_top_sound |]. split.
   - exists (CCInt 7). split; [reflexivity |]. split; [| exact I].
     simpl. left. reflexivity.
   - intros st' Ha.
