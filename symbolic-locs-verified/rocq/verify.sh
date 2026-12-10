@@ -13,6 +13,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
+HPTMAP_ROCQ_DIR="${HPTMAP_ROCQ_DIR:-../../hptmap-verified/rocq}"
 IVAL_ROCQ_DIR="${IVAL_ROCQ_DIR:-../../ival-verified/rocq}"
 FVAL_ROCQ_DIR="${FVAL_ROCQ_DIR:-../../fval-verified/rocq}"
 OFFSETMAP_ROCQ_DIR="${OFFSETMAP_ROCQ_DIR:-../../offsetmap-verified/rocq}"
@@ -24,6 +25,7 @@ ROCQ_FILES=(
   SymLocTypes.v
   SymLocState.v
   SymLocDomain.v
+  SymLocsCexp.v
   SymLocApi.v
   SymLocCompCertBridge.v
   NegativeWitnesses.v
@@ -74,7 +76,7 @@ finish() {
 }
 trap finish EXIT
 
-for dep_dir in "$IVAL_ROCQ_DIR" "$FVAL_ROCQ_DIR" "$OFFSETMAP_ROCQ_DIR" "$CVALUE_ROCQ_DIR" "$MODEL_ROCQ_DIR"; do
+for dep_dir in "$HPTMAP_ROCQ_DIR" "$IVAL_ROCQ_DIR" "$FVAL_ROCQ_DIR" "$OFFSETMAP_ROCQ_DIR" "$CVALUE_ROCQ_DIR" "$MODEL_ROCQ_DIR"; do
   if [ ! -d "$dep_dir" ]; then
     echo "ERROR: Required sibling theory directory not found: $dep_dir" >&2
     exit 1
@@ -184,7 +186,7 @@ PY
 CURRENT_GATE=2
 echo "[2/6] Running clean offline Rocq 9.2 + Flocq + CompCert 3.18 multi-theory build via dune..."
 cp -f dune-project "$WORK_DIR/dune-project"
-mkdir -p "$WORK_DIR/ival" "$WORK_DIR/fval" "$WORK_DIR/offsetmap" "$WORK_DIR/cvalue" \
+mkdir -p "$WORK_DIR/hptmap" "$WORK_DIR/ival" "$WORK_DIR/fval" "$WORK_DIR/offsetmap" "$WORK_DIR/cvalue" \
   "$WORK_DIR/model" "$WORK_DIR/symlocs"
 
 copy_theory_no_extract() {
@@ -200,6 +202,7 @@ copy_theory_no_extract() {
   done
 }
 
+copy_theory_no_extract "$HPTMAP_ROCQ_DIR" "$WORK_DIR/hptmap"
 copy_theory_no_extract "$IVAL_ROCQ_DIR" "$WORK_DIR/ival"
 copy_theory_no_extract "$FVAL_ROCQ_DIR" "$WORK_DIR/fval"
 copy_theory_no_extract "$OFFSETMAP_ROCQ_DIR" "$WORK_DIR/offsetmap"
@@ -217,7 +220,7 @@ START_NS="$(date +%s%N)"
 }
 END_NS="$(date +%s%N)"
 BUILD_SECONDS="$(python3 -c "print(round(($END_NS - $START_NS) / 1e9, 3))")"
-CACHE_FILES="$(find . "$IVAL_ROCQ_DIR" "$FVAL_ROCQ_DIR" "$OFFSETMAP_ROCQ_DIR" "$CVALUE_ROCQ_DIR" "$MODEL_ROCQ_DIR" \
+CACHE_FILES="$(find . "$HPTMAP_ROCQ_DIR" "$IVAL_ROCQ_DIR" "$FVAL_ROCQ_DIR" "$OFFSETMAP_ROCQ_DIR" "$CVALUE_ROCQ_DIR" "$MODEL_ROCQ_DIR" \
   \( -name '*.lia.cache' -o -name '*.nia.cache' -o -name '*.nra.cache' \) -print)"
 if [ -n "$CACHE_FILES" ]; then
   echo "ERROR: solver cache files found in the source trees:"
@@ -298,6 +301,7 @@ FILE_MAX_CLASS = {
     "SymLocTypes": "reals",
     "SymLocState": "reals",
     "SymLocDomain": "reals",
+    "SymLocsCexp": "reals",
     "SymLocApi": "reals",
     "NegativeWitnesses": "reals",
     "SymLocCompCertBridge": "reals_compcert",
@@ -469,7 +473,7 @@ api_ty_int api_ty_float api_ty_ptr api_econst_int
 api_econst_float api_elvar api_elmem api_eaddrof
 api_eunop api_ebinop api_ecast api_is_lval
 api_expr_ty api_expr_is_volatile api_sym_expr_cmp api_sym_expr_eqb
-api_key_vars api_conc_int api_conc_ptr api_conc_float
+api_sym_expr_hash api_key_vars api_conc_int api_conc_ptr api_conc_float
 api_conc_view api_wrap_int api_eval_unop api_eval_binop
 api_eval_cast api_conc_eq api_mem_make api_mem_write
 api_mem_kill api_mem_cell api_raw_eval api_eval_addr
@@ -487,6 +491,15 @@ api_free api_overwrite api_start_call api_finalize_call
 api_filter api_rebuild api_reuse api_leave_scope_upstream
 api_free_upstream api_start_call_upstream api_finalize_call_upstream api_reuse_upstream
 api_widen_upstream
+api_hc_default api_add_key_hc api_remove_key_hc api_kill_hc
+api_remove_bases_hc api_prune_hc api_join_hc api_widen_hc
+api_is_included_hc api_update_hc api_assume_hc api_store_value_hc
+api_store_indeterminate_hc api_assign_hc api_assign_lval_hc api_logic_assign_hc
+api_logic_assign_dispatch_hc api_enter_scope_hc api_leave_scope_hc api_free_hc
+api_overwrite_hc api_start_call_hc api_finalize_call_hc api_filter_hc
+api_rebuild_hc api_reuse_hc api_lower_cexp_tagged api_lower_cexp
+api_lower_clval_tagged api_lower_clval api_zone_of_bit_entries api_state_cmp
+api_state_eqb api_state_hash api_values_sorted
 """.split()
 
 SMOKE = r"""

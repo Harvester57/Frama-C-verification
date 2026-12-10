@@ -10,7 +10,7 @@ From Stdlib Require Import ZArith List Bool Lia.
 From HptmapVerified Require Import HptTree HptSet.
 From OffsetmapVerified Require Import IntIntervals.
 From ModelVerified Require Import ModelTypes MemoryZone.
-From InoutSignVerified Require Import SignValue SimpleMemory InoutDomain HcexprsSpec.
+From InoutSignVerified Require Import SignValue SimpleMemory SignCexp InoutDomain HcexprsSpec.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -210,6 +210,36 @@ Definition api_replace (deleted : bool) (late_var : Z) (heir e : exp) : option e
   replace_fixed (if deleted then Deleted else Modified) (LVar late_var) heir e.
 Definition api_syntactic_read_count (e : exp) : nat := length (fst (syntactic_lvalues e)).
 Definition api_syntactic_addr_count (e : exp) : nat := length (snd (syntactic_lvalues e)).
+
+(** ========================================================================= *)
+(** SignCexp verified value & transfer orchestration                          *)
+(** ========================================================================= *)
+
+Definition api_sc_sign_code (a : sign) : nat := sc_sign_code a.
+Definition api_sc_sign_cmp (a b : sign) : comparison := sc_sign_cmp a b.
+Definition api_sc_constant (oi : option Z) : sign := sc_constant oi.
+Definition api_sc_forward_unop (ty : option irange) (op : SignValue.unop) (v : sign) : sign :=
+  sc_forward_unop ty op v.
+Definition api_sc_find_hc (e : env) (l : sloc) (typ : Z) (st : state sign) : sign :=
+  sc_find_hc e l typ st.
+Definition api_sc_bind_loc_hc (intern : state sign -> state sign)
+    (e : env) (l : sloc) (typ : Z) (ov : option sign) (st : state sign) : state sign :=
+  sc_bind_loc_hc intern e l typ ov st.
+Definition api_sc_bind_entries_hc (intern : state sign -> state sign)
+    (ents : list sc_loc_entry) (st : state sign) : state sign :=
+  sc_bind_entries_hc intern ents st.
+Definition api_sc_assign_hc (intern : state sign -> state sign)
+    (ents : list sc_loc_entry) (e : env) (l : sloc) (typ : Z) (ov : option sign)
+    (st : state sign) : state sign :=
+  sc_assign_hc intern ents e l typ ov st.
+Definition api_sc_start_call_hc (intern : state sign -> state sign)
+    (rec : option (list Z * list (Z * Z))) (args : list sc_loc_entry)
+    (st : state sign) : state sign * bool :=
+  sc_start_call_hc intern rec args st.
+Definition api_sc_finalize_call_hc (intern : state sign -> state sign)
+    (fast_eq : state sign -> state sign -> bool)
+    (rec : option (pset * list (Z * Z))) (pre post : state sign) : state sign * bool :=
+  sc_finalize_call_hc intern fast_eq rec pre post.
 
 (** ========================================================================= *)
 (** Soundness on the API names                                                *)

@@ -34,6 +34,7 @@ From compcert.x86_64 Require Archi.
 From compcert.cfrontend Require Import Ctypes Cop Clight ClightBigstep.
 From OffsetmapVerified Require Import BitVal IntIntervals TrOffset.
 From ModelVerified Require Import ModelTypes MemoryZone LmapBitwise.
+From HptmapVerified Require Import HptTree HptTreeOps HptSet.
 From TaintVerified Require Import TaintTypes TaintState TaintDomain.
 
 Import ListNotations.
@@ -577,8 +578,8 @@ Theorem bridge_ts_eval_deps_byte_agree : forall env cts le1 m1 le2 m2 cd d blk q
   et_data (ts_eval_deps (ct_mem cts) d) = false ->
   et_ctrl (ts_eval_deps (ct_mem cts) d) = false ->
   in_range env (Z.pos blk) (8 * q) ->
-  (gamma_zone (deps_data d) (Z.pos blk) (8 * q) \/
-   gamma_zone (deps_indirect d) (Z.pos blk) (8 * q)) ->
+  (gamma_tzone (deps_data d) (Z.pos blk) (8 * q) \/
+   gamma_tzone (deps_indirect d) (Z.pos blk) (8 * q)) ->
   ZMap.get q (PMap.get blk (Mem.mem_contents m1)) =
   ZMap.get q (PMap.get blk (Mem.mem_contents m2)).
 Proof.
@@ -603,8 +604,8 @@ Qed.
 Definition clight_state_confined (env : model_env) (cts : clight_taint_state)
   (le : temp_env) (m : Mem.mem) (le' : temp_env) (m' : Mem.mem) : Prop :=
   (forall b p, 0 <= b -> in_range env b p ->
-     ~ gamma_zone (ts_data (ct_mem cts)) b p ->
-     ~ gamma_zone (ts_control (ct_mem cts)) b p ->
+     ~ gamma_tzone (ts_data (ct_mem cts)) b p ->
+     ~ gamma_tzone (ts_control (ct_mem cts)) b p ->
      mem_byte_view m' b p = mem_byte_view m b p) /\
   (forall id, ct_temp cts id = Untainted -> le' ! id = le ! id) /\
   mem_same_perm m' m.
@@ -648,8 +649,8 @@ Proof.
   apply andb_true_iff in Hinc as [Hdi Hci].
   split; [| split; [| exact Hp]].
   - intros b p Hb Hr Hnd Hnc. apply Hm; try assumption.
-    + intros H. apply Hnd. exact (z_is_included_sound _ _ Hd1 Hd2 Hdi b p H).
-    + intros H. apply Hnc. exact (z_is_included_sound _ _ Hc1 Hc2 Hci b p H).
+    + intros H. apply Hnd. exact (tz_is_included_sound _ _ Hd1 Hd2 Hdi b p H).
+    + intros H. apply Hnc. exact (tz_is_included_sound _ _ Hc1 Hc2 Hci b p H).
   - intros id Hu. apply Ht.
     specialize (Htle id). rewrite Hu in Htle.
     unfold taint_le, taint_rank in Htle.
@@ -664,8 +665,8 @@ Proof.
   intros env c1 c2 le m le' m' (Hd1 & Hc1 & _) (Hd2 & Hc2 & _) (Hm & Ht & Hp).
   split; [| split; [| exact Hp]].
   - intros b p Hb Hr Hnd Hnc. apply Hm; try assumption.
-    + intros H. apply Hnd. apply z_join_sound; [exact Hd1 | exact Hd2 | left; exact H].
-    + intros H. apply Hnc. apply z_join_sound; [exact Hc1 | exact Hc2 | left; exact H].
+    + intros H. apply Hnd. apply tz_join_sound; [exact Hd1 | exact Hd2 | left; exact H].
+    + intros H. apply Hnc. apply tz_join_sound; [exact Hc1 | exact Hc2 | left; exact H].
   - intros id Hu. apply Ht. eapply taint_join_untainted_l. exact Hu.
 Qed.
 
@@ -677,8 +678,8 @@ Proof.
   intros env c1 c2 le m le' m' (Hd1 & Hc1 & _) (Hd2 & Hc2 & _) (Hm & Ht & Hp).
   split; [| split; [| exact Hp]].
   - intros b p Hb Hr Hnd Hnc. apply Hm; try assumption.
-    + intros H. apply Hnd. apply z_join_sound; [exact Hd1 | exact Hd2 | right; exact H].
-    + intros H. apply Hnc. apply z_join_sound; [exact Hc1 | exact Hc2 | right; exact H].
+    + intros H. apply Hnd. apply tz_join_sound; [exact Hd1 | exact Hd2 | right; exact H].
+    + intros H. apply Hnc. apply tz_join_sound; [exact Hc1 | exact Hc2 | right; exact H].
   - intros id Hu. apply Ht. eapply taint_join_untainted_r. exact Hu.
 Qed.
 
@@ -859,7 +860,7 @@ Qed.
 
 (** Strong [Sassign] non-interference: when [lv_is_singleton lv_info = true],
     every byte written by [Mem.store] lies inside [lv_data lv_info] (with
-    [zone_memb = true]), and when [cd = false] and all bits of [lv_indirect],
+    [tzone_memb = true]), and when [cd = false] and all bits of [lv_indirect],
     [deps_data], [deps_indirect] agree, both executions write the same value
     to the same [(loc, ofs)].  Directly invokes [TaintDomain.ts_assign_aux_strong_sound],
     so a clean strong write can untaint [lv_data lv_info]! *)
@@ -878,8 +879,8 @@ Theorem bridge_ni_sassign_strong : forall fe env ge e lv rhs lvi ed pre
      bf1 = Full /\
      forall b p, 0 <= b -> in_range env b p ->
        (b = Z.pos loc1 /\ Ptrofs.unsigned ofs1 <= p / 8 < Ptrofs.unsigned ofs1 + size_chunk chunk ->
-        zone_memb (lv_data lvi) b p = true) /\
-       (zone_memb (lv_data lvi) b p = true ->
+        tzone_memb (lv_data lvi) b p = true) /\
+       (tzone_memb (lv_data lvi) b p = true ->
         b = Z.pos loc1 /\ Ptrofs.unsigned ofs1 <= p / 8 < Ptrofs.unsigned ofs1 + size_chunk chunk)) ->
   (forall loc2 ofs2 bf2 v2_2 v2 chunk,
      eval_lvalue ge e le2 m2 lv loc2 ofs2 bf2 ->
@@ -889,12 +890,12 @@ Theorem bridge_ni_sassign_strong : forall fe env ge e lv rhs lvi ed pre
      bf2 = Full /\
      forall b p, 0 <= b -> in_range env b p ->
        (b = Z.pos loc2 /\ Ptrofs.unsigned ofs2 <= p / 8 < Ptrofs.unsigned ofs2 + size_chunk chunk ->
-        zone_memb (lv_data lvi) b p = true)) ->
+        tzone_memb (lv_data lvi) b p = true)) ->
   (cd = false ->
    (forall b' p', 0 <= b' -> in_range env b' p' ->
-      (gamma_zone (lv_indirect lvi) b' p' \/
-       gamma_zone (deps_data ed) b' p' \/
-       gamma_zone (deps_indirect ed) b' p') ->
+      (gamma_tzone (lv_indirect lvi) b' p' \/
+       gamma_tzone (deps_data ed) b' p' \/
+       gamma_tzone (deps_indirect ed) b' p') ->
       mem_byte_view m1 b' p' = mem_byte_view m2 b' p') ->
    lval_untainted env ge e le1 m1 pre lv /\
    expr_untainted env ge e le1 m1 pre rhs) ->
@@ -920,7 +921,7 @@ Proof.
   split; [| split; [exact Htemp |]].
   - eapply ts_assign_aux_strong_sound; [exact Hwf | exact Hlvi | exact Hed | exact Hsing | exact Hg |].
     intros b p Hb Hr.
-    destruct (zone_memb (lv_data lvi) b p) eqn:Ezm.
+    destruct (tzone_memb (lv_data lvi) b p) eqn:Ezm.
     + intros Hcd0 Hagree.
       destruct (Hdeps Hcd0 Hagree) as [Hlu Hru].
       destruct (bridge_eval_lvalue_noninterference env ge e _ m1 _ m2 pre cd lv
@@ -940,7 +941,7 @@ Proof.
         destruct (Z_le_gt_dec (Ptrofs.unsigned ofs1 + size_chunk chunk) (p / 8)) as [Hge2 | Hlt2];
           [right; right; exact Hge2 |].
         exfalso.
-        assert (Hzm : zone_memb (lv_data lvi) b p = true)
+        assert (Hzm : tzone_memb (lv_data lvi) b p = true)
           by (apply (proj1 (Hzone1 b p Hb Hr)); split; [exact Heqb | lia]).
         congruence.
       * eapply mem_store_byte_view_outside; [exact Hst2 |].
@@ -949,7 +950,7 @@ Proof.
         destruct (Z_le_gt_dec (Ptrofs.unsigned ofs2 + size_chunk chunk) (p / 8)) as [Hge2 | Hlt2];
           [right; right; exact Hge2 |].
         exfalso.
-        assert (Hzm : zone_memb (lv_data lvi) b p = true)
+        assert (Hzm : tzone_memb (lv_data lvi) b p = true)
           by (apply (Hzone2 b p Hb Hr); split; [exact Heqb | lia]).
         congruence.
   - eapply mem_same_perm_store; [| exact Hst1].
@@ -978,7 +979,7 @@ Theorem bridge_ni_sassign_weak : forall fe env ge e lv rhs lvi ed pre
      forall b p, 0 <= b -> in_range env b p ->
        b = Z.pos loc1 ->
        Ptrofs.unsigned ofs1 <= p / 8 < Ptrofs.unsigned ofs1 + size_chunk chunk ->
-       gamma_zone (lv_data lvi) b p) ->
+       gamma_tzone (lv_data lvi) b p) ->
   (forall loc2 ofs2 bf2 v2_2 v2 chunk,
      eval_lvalue ge e le2 m2 lv loc2 ofs2 bf2 ->
      eval_expr ge e le2 m2 rhs v2_2 ->
@@ -988,12 +989,12 @@ Theorem bridge_ni_sassign_weak : forall fe env ge e lv rhs lvi ed pre
      forall b p, 0 <= b -> in_range env b p ->
        b = Z.pos loc2 ->
        Ptrofs.unsigned ofs2 <= p / 8 < Ptrofs.unsigned ofs2 + size_chunk chunk ->
-       gamma_zone (lv_data lvi) b p) ->
+       gamma_tzone (lv_data lvi) b p) ->
   (cd = false ->
    (forall b' p', 0 <= b' -> in_range env b' p' ->
-      (gamma_zone (lv_indirect lvi) b' p' \/
-       gamma_zone (deps_data ed) b' p' \/
-       gamma_zone (deps_indirect ed) b' p') ->
+      (gamma_tzone (lv_indirect lvi) b' p' \/
+       gamma_tzone (deps_data ed) b' p' \/
+       gamma_tzone (deps_indirect ed) b' p') ->
       mem_byte_view m1 b' p' = mem_byte_view m2 b' p') ->
    lval_untainted env ge e le1 m1 pre lv /\
    expr_untainted env ge e le1 m1 pre rhs) ->
@@ -1148,7 +1149,7 @@ Qed.
     location! *)
 Theorem bridge_ni_sifthenelse_tainted : forall fe env ge e postdom cur_stmt cond_z cond s1 s2
     pre post1 post2 le1 m1 t1 le1' m1' out1 le2 m2 t2 le2' m2' out2 cd,
-  wf_clight_taint pre -> wf_zone cond_z ->
+  wf_clight_taint pre -> wf_tzone cond_z ->
   wf_clight_taint post1 -> wf_clight_taint post2 ->
   let pre_ass := mk_clight_taint (ts_assume postdom cur_stmt cond_z (ct_mem pre)) (ct_temp pre) in
   ct_le pre_ass post1 ->
@@ -1451,7 +1452,7 @@ Qed.
 Theorem bridge_ni_scall_tainted_callee : forall fe env ge e optid fn al
     postdom call_stmt callee_z args pre post_call
     le1 m1 t1 le1' m1' out1 le2 m2 t2 le2' m2' out2 cd,
-  wf_clight_taint pre -> wf_zone callee_z -> wf_single post_call ->
+  wf_clight_taint pre -> wf_tzone callee_z -> wf_single post_call ->
   ts_is_included (ts_start_call postdom call_stmt callee_z args (ct_mem pre)) post_call = true ->
   ts_is_included (ct_mem pre) post_call = true ->
   clight_taint_rel env pre le1 m1 le2 m2 cd ->
@@ -1460,8 +1461,8 @@ Theorem bridge_ni_scall_tainted_callee : forall fe env ge e optid fn al
   (forall f m vargs t' mf vr,
      eval_funcall fe ge m f vargs t' mf vr ->
      (forall b p, 0 <= b -> in_range env b p ->
-        ~ gamma_zone (ts_data post_call) b p ->
-        ~ gamma_zone (ts_control post_call) b p ->
+        ~ gamma_tzone (ts_data post_call) b p ->
+        ~ gamma_tzone (ts_control post_call) b p ->
         mem_byte_view mf b p = mem_byte_view m b p) /\
      mem_same_perm mf m) ->
   out1 = Out_normal /\ out2 = Out_normal /\
@@ -1586,12 +1587,12 @@ Definition ex2_prog : statement :=
 
 Definition ex2_pre : clight_taint_state :=
   mk_clight_taint
-    (mk_single_taint z_top z_bottom ss_empty false)
+    (mk_single_taint tz_top tz_bottom ss_empty false)
     ex1_pre_temp.
 
 Definition ex2_post : clight_taint_state :=
   mk_clight_taint
-    (mk_single_taint z_top z_bottom [1] false)
+    (mk_single_taint tz_top tz_bottom (ps_singleton 1) false)
     (fun id => if Pos.eqb id ex1_secret then Direct
                else if Pos.eqb id ex1_y then Indirect
                else Untainted).
@@ -1605,12 +1606,12 @@ Theorem bridge_example2_tainted_branch_ni : forall fe env ge e
 Proof.
   intros fe env ge e le1 m1 t1 le1' m1' out1 le2 m2 t2 le2' m2' out2 Hrel Hex1 Hex2.
   assert (Hwpre : wf_clight_taint ex2_pre).
-  { split; [apply z_top_wf | split; [apply z_bottom_wf | apply ss_empty_wf]]. }
+  { split; [apply tz_top_wf | split; [apply tz_bottom_wf | apply ss_empty_wf]]. }
   assert (Hwpost : wf_clight_taint ex2_post).
-  { split; [apply z_top_wf | split; [apply z_bottom_wf | exact I]]. }
+  { split; [apply tz_top_wf | split; [apply tz_bottom_wf | apply wf_ps_singleton]]. }
   assert (Hle : ct_le
                   (mk_clight_taint
-                     (ts_assume (fun _ _ => false) 1 z_top (ct_mem ex2_pre))
+                     (ts_assume (fun _ _ => false) 1 tz_top (ct_mem ex2_pre))
                      (ct_temp ex2_pre))
                   ex2_post).
   { split.
@@ -1631,15 +1632,15 @@ Proof.
     intro Heq. subst id. simpl in Hu. discriminate. }
   unfold ex2_prog in Hex1, Hex2.
   assert (Hsc : ts_is_in_tainted_scope
-                  (ct_mem (mk_clight_taint (ts_assume (fun _ _ => false) 1 z_top (ct_mem ex2_pre))
+                  (ct_mem (mk_clight_taint (ts_assume (fun _ _ => false) 1 tz_top (ct_mem ex2_pre))
                              (ct_temp ex2_pre))) = true) by (vm_compute; reflexivity).
-  pose proof (bridge_ni_sifthenelse_tainted fe env ge e (fun _ _ => false) 1 z_top
+  pose proof (bridge_ni_sifthenelse_tainted fe env ge e (fun _ _ => false) 1 tz_top
                 (Etempvar ex1_secret ex1_ty)
                 (Sset ex1_y (Econst_int (Int.repr 1) ex1_ty))
                 (Sset ex1_y (Econst_int (Int.repr 2) ex1_ty))
                 ex2_pre ex2_post ex2_post
                 le1 m1 t1 le1' m1' out1 le2 m2 t2 le2' m2' out2 false
-                Hwpre z_top_wf Hwpost Hwpost Hle Hle Hsc Hrel Hc1 Hc2 Hex1 Hex2) as Hpost_rel.
+                Hwpre tz_top_wf Hwpost Hwpost Hle Hle Hsc Hrel Hc1 Hc2 Hex1 Hex2) as Hpost_rel.
   eapply clight_taint_rel_untainted_temp_agree; [exact Hpost_rel | reflexivity].
 Qed.
 

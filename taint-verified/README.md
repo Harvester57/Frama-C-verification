@@ -10,17 +10,19 @@ The differential and oracle figures below come from [`./diff/diff_report.json`](
 
 | File | Role |
 | :--- | :--- |
-| [`./rocq/TaintTypes.v`](./rocq/TaintTypes.v) | Taint lattice (`Untainted < Indirect < Direct`), `LmapBitwise` taint maps (`taint_lmb`), `single_taint_state`, `multi_taint_state`, and two-execution relational non-interference concretization `gamma_single_rel` / `gamma_multi_rel` |
-| [`./rocq/TaintState.v`](./rocq/TaintState.v) | Well-formedness and soundness of `empty`, `top`, `join`, `widen`, `narrow`, `is_included`, `is_tainted`, `taint_names_by_kind`, strong/weak writes (weak writes never untaint), `remove_bases`, and `Mem_exec` `relate`/`filter`/`reuse` |
+| [`./rocq/TaintZone.v`](./rocq/TaintZone.v) | `HptmapVerified`-backed canonical Patricia-tree bit-zones (`tzone := TZTop | TZMap (ptree int_intervals)`) and statement sets (`stmt_set := pset`) with parametric O(1) `(==)` subtree sharing (`*_hc`) (`42` closed theorems) |
+| [`./rocq/TaintTypes.v`](./rocq/TaintTypes.v) | Taint lattice (`Untainted < Indirect < Direct`), `LmapBitwise` taint maps (`taint_lmb`), `single_taint_state`, `multi_taint_state` (`MTTop | MTMap (ptree single_taint_state)`), parametric `taint_hc_hooks`, and two-execution relational non-interference concretization `gamma_single_rel` / `gamma_multi_rel` |
+| [`./rocq/TaintState.v`](./rocq/TaintState.v) | Well-formedness and soundness of `empty`, `top`, `join`, `widen`, `narrow`, `is_included`, `is_tainted`, `taint_names_by_kind`, strong/weak writes (weak writes never untaint), `remove_bases`, `Mem_exec` `relate`/`filter`/`reuse`, and their O(1)-sharing `*_hc` counterparts |
 | [`./rocq/TaintDomain.v`](./rocq/TaintDomain.v) | Transfer soundness for expression/lvalue dependencies, `assume`, `assign` / `assign_loc`, `start_call` / `finalize_call`, recursive `start_call` / `finalize_call` (`z_rename_bases`), `enter_scope` / `leave_scope`, ACSL taint/untaint, `logic_assign`, `auto_taint_buf` (`ts` & `mt`), and faithful `_upstream` bug models |
 | [`./rocq/TaintEngineHooks.v`](./rocq/TaintEngineHooks.v) | Eva engine drop-in decisions for `#34` (Mem_exec cache-key/output bases extended with ACSL-written bases, `mt_reuse_extended_sound`) and `#48` (merge partitions exactly where a tainted scope closes, merged post-dominator assignment sound for weak and strong updates), used by [`../dropin-integration/engine_patch/`](../dropin-integration/engine_patch/) |
-| [`./rocq/TaintApi.v`](./rocq/TaintApi.v) | Non-dependent OCaml extraction API exporting `100` `api_*` operations plus `api_exported_ops` |
+| [`./rocq/TaintCexp.v`](./rocq/TaintCexp.v) | Hash-consed `_hc` transfer suite, engine-overlay accessor (`mt_all_assumes`), secure-flow interference decisions, logic-assign dependency fold, auto-taint target lattice, and Kleene 3-valued ACSL `\tainted*` evaluator/reducer (`31` closed theorems) powering the shrunk `verified_taint.ml` adapter (`1,014 -> 499` LoC) |
+| [`./rocq/TaintApi.v`](./rocq/TaintApi.v) | Non-dependent OCaml extraction API exporting `140` `api_*` operations plus `api_exported_ops` (`141` values total) |
 | [`./rocq/TaintCompCertBridge.v`](./rocq/TaintCompCertBridge.v) | Two-execution Clight non-interference bridge over upstream CompCert `3.18` `ClightBigstep.exec_stmt` (`Sskip`, `Sset`, `Sassign`, `Ssequence`, `Sifthenelse`, `Sloop`, `Scall` / `eval_funcall`) |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | Closed refutation (`refute_buggy_*`) and fixed-spec (`fixed_*_satisfies_spec`) theorems for all `8` confirmed Frama-C `34.0~beta` `Taint_domain` soundness defects (`#33`, `#34`, `#43`..`#48`), plus `#33` recursion-substitution and argument-swap companions |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` audit for all `187` Theorems and OCaml extraction directives |
-| [`./rocq/extracted/taint_core_rocq.ml`](./rocq/extracted/taint_core_rocq.ml), [`./rocq/extracted/taint_core_rocq.mli`](./rocq/extracted/taint_core_rocq.mli) | Committed OCaml extraction (`2,856` and `1,015` lines; zero `Obj.magic`, zero `assert false`, zero `==`, zero mutable references) |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` audit for all `277` Theorems and OCaml extraction directives |
+| [`./rocq/extracted/taint_core_rocq.ml`](./rocq/extracted/taint_core_rocq.ml), [`./rocq/extracted/taint_core_rocq.mli`](./rocq/extracted/taint_core_rocq.mli) | Committed OCaml extraction (`4,829` and `1,672` lines; zero `Obj.magic`, zero `assert false`, zero `==`, zero mutable references) |
 | [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml) | Zarith shim, byte-identical to [`../fval-verified/rocq/zarith_shim.ml`](../fval-verified/rocq/zarith_shim.ml) |
-| [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json) | Six-gate offline Rocq verification script and machine-readable proof report (`270` proved statements, `0` `Admitted`, `0` custom axioms) |
+| [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json) | Six-gate offline Rocq verification script and machine-readable proof report (`405` proved statements, `0` `Admitted`, `0` custom axioms) |
 | [`./diff/c99_taint_oracle.c`](./diff/c99_taint_oracle.c) | 4-way (`gcc`/`clang`, `-O2`/`-O0`) + ASan/UBSan paired-input non-interference C99 oracle (`60` programs, `132` paired-input verdicts) |
 | [`./diff/diff_probe.ml`](./diff/diff_probe.ml), [`./diff/run_diff.sh`](./diff/run_diff.sh), [`./diff/diff_report.json`](./diff/diff_report.json) | 5-part (Parts A-E) differential test suite and machine-readable report |
 | [`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq) | Image `taint-rocq:local` (byte-identical `RUN` layers before `LABEL` for Docker layer-cache sharing) |
@@ -30,9 +32,9 @@ The differential and oracle figures below come from [`./diff/diff_report.json`](
 
 ---
 
-## Scope: 100 Exported Operations
+## Scope: 140 Exported Operations
 
-[`./rocq/TaintApi.v`](./rocq/TaintApi.v) exports `100` `api_*` operations (plus `api_exported_ops = 100`):
+[`./rocq/TaintApi.v`](./rocq/TaintApi.v) exports `140` `api_*` operations (plus `api_exported_ops = 140`):
 
 | Group | Count | Operations |
 | :--- | ---: | :--- |
@@ -44,6 +46,7 @@ The differential and oracle figures below come from [`./diff/diff_report.json`](
 | Transfer functions | 28 | `api_ts_{eval_deps,filter_assumes,assume,assign_aux,assign,assign_loc,start_call,finalize_call,rename_bases,start_recursive_call,finalize_recursive_call,acsl_taint,acsl_untaint,logic_assign,auto_taint_buf}`, `api_et_kind`, `api_mt_{assign,assume,start_call,finalize_call,start_recursive_call,finalize_recursive_call,enter_scope,leave_scope,acsl_taint,acsl_untaint,logic_assign,auto_taint_buf}` |
 | Faithful `_upstream` models (Part E) | 6 | `api_mt_leave_scope_upstream`, `api_ts_filter_upstream`, `api_ts_is_included_upstream`, `api_ts_start_call_upstream`, `api_ts_logic_assign_upstream`, `api_ts_auto_taint_buf_upstream` |
 | Eva engine drop-in hooks (`#34`, `#48`) | 8 | `api_memexec_extend_bases`, `api_{ss,ts,mt}_scope_closes_at`, `api_partitions_must_merge`, `api_ts_merge_partitions`, `api_ts_partition_merge_assign`, `api_ts_slevel_postdom_fixed` |
+| Stage D `HptmapVerified` + `TaintCexp` | 40 | `api_mk_taint_hc_hooks`, `api_tzone_of_map_hc`, `api_tz_{add,join,narrow,diff,is_included,intersects}_hc`, `api_tz_to_list`, `api_ss_elements`, `api_mt_{all_assumes,bindings,find_ns}`, `api_mt_*_hc`, `api_mt_{assign,assume}_interference_hc`, `api_mt_logic_assign_deps_hc`, `api_join_auto_target`, `api_mt_apply_auto_taint_hc`, `api_{eval,reduce}_taint_pred_hc` |
 
 ---
 
@@ -53,7 +56,8 @@ From [`./rocq/rocq_report.json`](./rocq/rocq_report.json) (offline 6-gate `verif
 
 | Stage / Part | Check | Result |
 | :--- | :--- | :--- |
-| **Rocq 6-gate verification** | `8` `.v` files (`6,785` LoC), `187` Theorems + `83` Lemmas (`270` proved statements) | `6/6` gates passed; `0` `Admitted`; `187/187` `Print Assumptions` audited (`169` closed, `18` CompCert/`Stdlib.Reals`-only, `0` unexpected axioms); `8/8` defects refuted and proved fixed |
+| **Rocq 6-gate verification** | `10` `.v` files (`10,578` LoC), `277` Theorems + `128` Lemmas (`405` proved statements) | `6/6` gates passed; `0` `Admitted`; `277/277` `Print Assumptions` audited (`259` closed, `18` CompCert/`Stdlib.Reals`-only, `0` unexpected axioms); `8/8` defects refuted and proved fixed |
+| **Stage D `Hptmap_core` micro-benchmark** | `api_mt_join_hc` + `api_mt_is_included_hc` (2,000 iters, 1 changed base) | `N=64`: `6.37ms -> 0.96ms` (`6.6x`), `N=256`: `30.18ms -> 0.96ms` (`31.4x`), `N=512`: `63.27ms -> 0.97ms` (`65.4x`) -- flat O(1) subtree sharing |
 | **Part A (C99 paired-input oracle)** | `60` UB-free C99 programs, `811` output lines, `132` paired-input verdicts (`75` concretely tainted, `57` untainted) | Byte-identical across `gcc -O2`, `gcc -O0`, `clang -O2`, `clang -O0` (`-std=c99 -Wall -Wextra -Werror`) and `clang -O1 -fsanitize=address,undefined` (0 sanitizer errors) |
 | **Part B (Live Frama-C on oracle)** | 3 configs (`default`, `-eva-slevel 16`, `-eva-no-memexec`), `396` checks total | `0` misses on `default` and `-eva-no-memexec`; `1` miss on `-eva-slevel 16` (`prog_31:p31_0_x`), attributed to newly discovered defect `#48`, `0` unexplained misses |
 | **Part C (Generated snippets)** | `80` seeded C99 paired-input snippets, `160` verdicts, 4-way + ASan/UBSan clean, 3 Eva configs (`480` checks) | `0` soundness misses |

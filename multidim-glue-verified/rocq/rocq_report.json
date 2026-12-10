@@ -6,18 +6,19 @@
   "status": "passed",
   "gates_passed": 6,
   "gates_total": 6,
-  "build_seconds": 49.911,
+  "build_seconds": 57.456,
   "admitted_count": 0,
   "zarith_shim_sha256": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724",
-  "theorems_total": 157,
+  "theorems_total": 175,
   "lemmas_total": 108,
-  "proved_statements_total": 265,
-  "lines_total": 6217,
+  "proved_statements_total": 283,
+  "lines_total": 6656,
   "theorems_by_file": {
     "BoundExp.v": 7,
     "CellLocation.v": 8,
     "CellMemory.v": 83,
     "MultidimDomain.v": 31,
+    "MultidimGlueCexp.v": 18,
     "MultidimGlueApi.v": 0,
     "MultidimGlueCompCertBridge.v": 10,
     "NegativeWitnesses.v": 18,
@@ -28,6 +29,7 @@
     "CellLocation.v": 0,
     "CellMemory.v": 87,
     "MultidimDomain.v": 0,
+    "MultidimGlueCexp.v": 0,
     "MultidimGlueApi.v": 0,
     "MultidimGlueCompCertBridge.v": 3,
     "NegativeWitnesses.v": 5,
@@ -38,27 +40,28 @@
     "CellLocation.v": 279,
     "CellMemory.v": 3511,
     "MultidimDomain.v": 367,
-    "MultidimGlueApi.v": 210,
+    "MultidimGlueCexp.v": 367,
+    "MultidimGlueApi.v": 248,
     "MultidimGlueCompCertBridge.v": 288,
     "NegativeWitnesses.v": 420,
-    "Extract.v": 448
+    "Extract.v": 482
   },
   "axiom_audit": {
-    "closed_under_global_context": 153,
+    "closed_under_global_context": 171,
     "stdlib_4_axioms_only": 3,
     "stdlib_4_plus_compcert_events": 1,
     "unexpected_axioms": []
   },
   "extraction": {
     "multidim_glue_rocq.ml": {
-      "lines": 5138,
-      "bytes": 153436,
-      "sha256": "09bd84bfe958720d8933573d2d5227cef139956c5c45f030c16a2aa30c7abcf1"
+      "lines": 5447,
+      "bytes": 163410,
+      "sha256": "81070ab243d1afb37f29401cac5b61005f4d50669657356819da707c5987d871"
     },
     "multidim_glue_rocq.mli": {
-      "lines": 1505,
-      "bytes": 42085,
-      "sha256": "af160fba298ad13c0f4cfcbaef4c678231961723165e14a9a4fcb6af5c491919"
+      "lines": 1618,
+      "bytes": 46003,
+      "sha256": "609d618cccce2fb5bde90024053ff1c2a0784ab92729a3ed52e9b1cfec18e38b"
     }
   },
   "negative_witnesses": [

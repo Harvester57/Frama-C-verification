@@ -11,7 +11,7 @@ This audit lists what must be trusted for the results of [`./README.md`](./READM
 
 ## 2. Axioms
 
-Gate 3 of [`./rocq/verify.sh`](./rocq/verify.sh) parses `Print Assumptions` for every `Theorem` (`212`/`212`). The only assumptions are:
+Gate 3 of [`./rocq/verify.sh`](./rocq/verify.sh) parses `Print Assumptions` for every `Theorem` (`228`/`228`, including `16` closed theorems in [`./rocq/SignCexp.v`](./rocq/SignCexp.v) backing the shrunk `verified_sign.ml` adapter: `489 -> 248` LoC). The only assumptions are:
 
 - `ClassicalDedekindReals.sig_not_dec`, `ClassicalDedekindReals.sig_forall_dec`, `FunctionalExtensionality.functional_extensionality_dep`, `Classical_Prop.classic` (standard library real numbers, brought by Flocq through CompCert's `Integers` and `Floats`): `31` theorems.
 - `Events.external_functions_sem`, `Events.inline_assembly_sem` (CompCert parameters, through `ClightBigstep`): `6` theorems, all in [`./rocq/InoutSignCompCertBridge.v`](./rocq/InoutSignCompCertBridge.v).

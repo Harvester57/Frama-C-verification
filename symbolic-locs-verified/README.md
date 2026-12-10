@@ -1,6 +1,6 @@
 # `SymbolicLocs_core`: Formally Verified Model of the Eva Symbolic Locations Domain
 
-`SymbolicLocs_core` is a Rocq `9.2.0` model and verified implementation of Frama-C `34.0~beta`'s symbolic locations abstract domain (`src/plugins/eva/domains/symbolic_locs.{mli,ml}`, `629` lines of `.ml`, `-eva-domains symbolic-locations`). The domain remembers the value of imprecise lvalues such as `t[i]` or `*p` when the possible values of `i` or `p` are imprecise. The model is composed read-only over five sibling verified theories (`IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`, `ModelVerified`) and bridged directly to upstream CompCert `3.18` with zero manual mirrors.
+`SymbolicLocs_core` is a Rocq `9.2.0` model and verified implementation of Frama-C `34.0~beta`'s symbolic locations abstract domain (`src/plugins/eva/domains/symbolic_locs.{mli,ml}`, `629` lines of `.ml`, `-eva-domains symbolic-locations`). The domain remembers the value of imprecise lvalues such as `t[i]` or `*p` when the possible values of `i` or `p` are imprecise. The model is composed read-only over six sibling verified theories (`HptmapVerified`, `IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`, `ModelVerified`) using `HptmapVerified` canonical Patricia trees with parametric O(1) `(==)` subtree sharing, and bridged directly to upstream CompCert `3.18` with zero manual mirrors.
 
 The proof and differential figures below come from [`./rocq/rocq_report.json`](./rocq/rocq_report.json) (written by [`./rocq/verify.sh`](./rocq/verify.sh)) and [`./diff/diff_report.json`](./diff/diff_report.json) (written by [`./diff/run_diff.sh`](./diff/run_diff.sh)); [`./tests/test_symbolic_locs_verified.py`](./tests/test_symbolic_locs_verified.py) checks the headline figures against both reports.
 
@@ -13,11 +13,12 @@ The proof and differential figures below come from [`./rocq/rocq_report.json`](.
 | [`./rocq/SymLocTypes.v`](./rocq/SymLocTypes.v) | Symbolic expressions (`sym_expr`) and their total order, concrete values and memory (`cmem`), evaluation (`raw_eval`, `eval_addr`), zones and footprints, key validity (`key_valid`), state record and concretization (`gamma_state`), frame theorems |
 | [`./rocq/SymLocState.v`](./rocq/SymLocState.v) | The four maps of a state (values, zones, dependencies, syntactic dependencies) with their invariant `wf_state`; `sl_add_key`, `sl_remove_key`, `sl_kill`, `sl_remove_bases`, `sl_prune`; lattice (`sl_join`, `sl_widen`, `sl_narrow`, `sl_is_included`) |
 | [`./rocq/SymLocDomain.v`](./rocq/SymLocDomain.v) | Transfer functions: `sl_update`, `sl_assume`, `sl_extract`, `sl_assign`, `sl_logic_assign`, scopes and `free`, recursive `sl_start_call` / `sl_finalize_call`, Mem_exec `sl_filter` / `sl_rebuild` / `sl_reuse`, plus the `_upstream` models of the live defects |
-| [`./rocq/SymLocApi.v`](./rocq/SymLocApi.v) | Non-dependent `SYMBOLIC_LOCS_CORE` API (`85` exported `api_*` values) and `18` API-level theorems |
+| [`./rocq/SymLocsCexp.v`](./rocq/SymLocsCexp.v) | Stage D hash-consed `_hc` transfer suite, tagged CIL/Eva expression/lval lowering (`lower_cexp_tagged`, `lower_clval_tagged`), sound bit-to-byte floor coarsening (`zone_of_bit_entries`), and canonical state comparison/hashing (`25` theorems) powering the shrunk `verified_symbolic_locs.ml` adapter (`744 -> 392` LoC) |
+| [`./rocq/SymLocApi.v`](./rocq/SymLocApi.v) | Non-dependent `SYMBOLIC_LOCS_CORE` API (`121` exported `api_*` values) and `22` API-level theorems |
 | [`./rocq/SymLocCompCertBridge.v`](./rocq/SymLocCompCertBridge.v) | Direct bridge to upstream CompCert `3.18` (`Integers`, `Floats`, `Values`, `Memory`, `Ctypes`, `Cop`, `Clight`, `ClightBigstep`) |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | `8` catalogued negative witnesses (`24` theorems: `5` confirmed live bugs, `2` soundness preconditions, `1` candidate) |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for every theorem (`166`/`166`), OCaml extraction directives |
-| [`./rocq/extracted/symbolic_locs_core_rocq.ml`](./rocq/extracted/symbolic_locs_core_rocq.ml), [`./rocq/extracted/symbolic_locs_core_rocq.mli`](./rocq/extracted/symbolic_locs_core_rocq.mli) | Committed extraction (`2,964` and `779` lines) |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | `Print Assumptions` for every theorem (`222`/`222`), OCaml extraction directives |
+| [`./rocq/extracted/symbolic_locs_core_rocq.ml`](./rocq/extracted/symbolic_locs_core_rocq.ml), [`./rocq/extracted/symbolic_locs_core_rocq.mli`](./rocq/extracted/symbolic_locs_core_rocq.mli) | Committed extraction (`4,937` and `1,297` lines) |
 | [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml), [`./rocq/float_shim.ml`](./rocq/float_shim.ml), [`./rocq/float_shim_stubs.c`](./rocq/float_shim_stubs.c) | Zarith and float shims, byte-identical to [`../fval-verified/rocq/`](../fval-verified/rocq/zarith_shim.ml) |
 | [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json) | Six-gate offline verification and its report |
 | [`./diff/c99_symbolic_locs_oracle.c`](./diff/c99_symbolic_locs_oracle.c) | C99 oracle: `26,268` output lines, including `300` memory scenarios executed in real C |
@@ -26,13 +27,13 @@ The proof and differential figures below come from [`./rocq/rocq_report.json`](.
 | [`./TCB_AUDIT.md`](./TCB_AUDIT.md) | Trusted computing base audit |
 | [`../docs/PLAN_SYMBOLIC_LOCS_VERIFIED.md`](../docs/PLAN_SYMBOLIC_LOCS_VERIFIED.md) | Architecture and verification plan (completed) |
 
-There are `7` `.v` files: `6` proof files and `Extract.v`.
+There are `8` `.v` files: `7` proof files and `Extract.v`.
 
 ---
 
-## Scope: 85 Exported Operations
+## Scope: 121 Exported Operations
 
-[`./rocq/SymLocApi.v`](./rocq/SymLocApi.v) exports `85` `api_*` values, all listed in [`./rocq/Extract.v`](./rocq/Extract.v) and present in [`./rocq/extracted/symbolic_locs_core_rocq.mli`](./rocq/extracted/symbolic_locs_core_rocq.mli):
+[`./rocq/SymLocApi.v`](./rocq/SymLocApi.v) exports `121` `api_*` values, all listed in [`./rocq/Extract.v`](./rocq/Extract.v) and present in [`./rocq/extracted/symbolic_locs_core_rocq.mli`](./rocq/extracted/symbolic_locs_core_rocq.mli):
 
 | Group | Content |
 | :--- | :--- |
@@ -80,12 +81,13 @@ The `6` `_upstream` values transcribe the upstream code paths, exported so Part 
 | Item | Value |
 | :--- | :--- |
 | `verify.sh` | 6/6 gates: `source_hygiene`, `clean_build`, `assumption_audit`, `extraction_hygiene`, `ocaml_compile_and_smoke`, `negative_witnesses_and_report` |
-| Proved statements | `289`: `166` Theorems + `123` Lemmas, `0` `Admitted`, `0` custom axioms |
-| `Print Assumptions` | `166` theorems audited: `67` closed under the global context, `84` with the 4 standard `Stdlib.Reals` axioms only, `15` with those and CompCert's `Events.external_functions_sem` / `Events.inline_assembly_sem` (all `15` in the bridge); `unexpected_axioms: []` |
-| Rocq size | `5,300` lines in `7` `.v` files |
+| Proved statements | `424`: `222` Theorems + `202` Lemmas, `0` `Admitted`, `0` custom axioms |
+| `Print Assumptions` | `222` theorems audited: `97` closed under the global context, `110` with the 4 standard `Stdlib.Reals` axioms only, `15` with those and CompCert's `Events.external_functions_sem` / `Events.inline_assembly_sem` (all `15` in the bridge); `unexpected_axioms: []` |
+| Rocq size | `8,167` lines in `8` `.v` files |
 | CompCert bridge | `33` theorems + `30` lemmas (`8` closed, `10` Reals-only, `15` with the two `Events` parameters) |
 | Negative witnesses | `8` entries, `24` theorems: `5` `bug` (confirmed live), `2` `precond`, `1` `cand` |
-| Extraction | `85` `api_*` values; `2,964`-line `.ml`, `779`-line `.mli`; no `Obj.magic`, `assert false`, physical equality or mutable reference; byte-identical to committed files |
+| Extraction | `121` `api_*` values; `4,937`-line `.ml`, `1,297`-line `.mli`; no `Obj.magic`, `assert false`, physical equality or mutable reference; byte-identical to committed files |
+| Stage D `Hptmap_core` micro-benchmark (`join` + `is_included`, 2,000 iters) | `N=64`: `743.8ms -> 74.3ms` (`10.0x`), `N=256`: `11,085.6ms -> 273.8ms` (`40.5x`), `N=512`: `44,920.0ms -> 542.8ms` (`82.8x`) |
 | C99 oracle (Part A) | `26,268` lines, 4-way byte-identical (`gcc`/`clang`, `-O2`/`-O0`) and ASan/UBSan clean |
 | Live reproducers (Part B) | `5` programs, each reproduced with `-eva-domains symbolic-locations` and sound with the cvalue-only control; the two Mem_exec defects are sound with `-eva-no-memexec` |
 | Seeded C99 snippets (Part C) | `60` snippets, four compilers and ASan/UBSan per snippet, `180` Frama-C runs (domain, domain without Mem_exec, cvalue control): `0` unsound, `0` timeouts |

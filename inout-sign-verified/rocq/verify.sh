@@ -24,6 +24,7 @@ DIFF_REPORT="${INOUT_SIGN_DIFF_REPORT:-../diff/diff_report.json}"
 ROCQ_FILES=(
   SignValue.v
   SimpleMemory.v
+  SignCexp.v
   InoutDomain.v
   HcexprsSpec.v
   InoutSignApi.v
@@ -300,6 +301,7 @@ UPSTREAM_COMPCERT_PARAMETERS = {
 FILE_MAX_CLASS = {
     "SignValue": "reals",
     "SimpleMemory": "reals",
+    "SignCexp": "closed",
     "InoutDomain": "reals",
     "HcexprsSpec": "reals",
     "InoutSignApi": "reals",
@@ -492,6 +494,9 @@ api_evar api_emul api_eplus api_eaddrof_var
 api_eindex_var api_float_eq_upstream api_exp_eqb_upstream api_exp_eqb
 api_hashcons_upstream api_hashcons api_replace_upstream api_replace
 api_syntactic_read_count api_syntactic_addr_count
+api_sc_sign_code api_sc_sign_cmp api_sc_constant api_sc_forward_unop
+api_sc_find_hc api_sc_bind_loc_hc api_sc_bind_entries_hc api_sc_assign_hc
+api_sc_start_call_hc api_sc_finalize_call_hc
 """.split()
 
 SMOKE = r"""

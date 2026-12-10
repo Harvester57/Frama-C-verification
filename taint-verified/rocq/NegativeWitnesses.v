@@ -50,6 +50,7 @@ From Stdlib Require Import ZArith List Bool Lia.
 From OffsetmapVerified Require Import BitVal IntIntervals TrOffset.
 From CvalueVerified Require CvalTypes.
 From ModelVerified Require Import ModelTypes MemoryZone LmapBitwise.
+From HptmapVerified Require Import HptTree HptTreeOps HptSet.
 From TaintVerified Require Import TaintTypes TaintState TaintDomain.
 
 Import ListNotations.
@@ -70,11 +71,11 @@ Definition tenv (b : base_id) : base_info :=
   else if b =? 4 then mk_base_info BKGlobal (VKnown 0 127) false
   else mk_base_info BKGlobal VInvalid false.
 
-Definition z_var (b : base_id) : zone := z_inject b (IItvList [(0, 31)]).
+Definition z_var (b : base_id) : tzone := tz_inject b (IItvList [(0, 31)]).
 
-Lemma z_var_wf : forall b, 0 <= b -> wf_zone (z_var b).
+Lemma z_var_wf : forall b, 0 <= b -> wf_tzone (z_var b).
 Proof.
-  intros b Hb. apply z_inject_wf; [exact Hb |].
+  intros b Hb. apply tz_inject_wf; [exact Hb |].
   split; [discriminate | simpl; split; [lia | exact I]].
 Qed.
 
@@ -100,7 +101,7 @@ Definition m_diff_at (b0 p0 : Z) : base_id -> Z -> Z :=
 (** ========================================================================= *)
 
 Definition w33_st : multi_taint_state :=
-  MTMap [(ns_default, mk_single_taint (z_var 1) z_bottom ss_empty false)].
+  MTMap (pt_singleton ns_default (mk_single_taint (z_var 1) tz_bottom ss_empty false)).
 
 Theorem refute_buggy_taint_recursive_unscope_drops_caller_taint :
   ~ gamma_multi_rel tenv ns_default (mt_leave_scope_upstream [1] w33_st)
@@ -111,8 +112,8 @@ Proof.
   { apply Hmem.
     - lia.
     - apply in_range_tenv_var; [left; reflexivity | lia].
-    - simpl. intros (s & Hs & _). discriminate.
-    - simpl. intros (s & Hs & _). discriminate. }
+    - vm_compute; auto.
+    - vm_compute; auto. }
   unfold m_zero, m_diff_at in Heq. simpl in Heq. discriminate.
 Qed.
 
@@ -126,7 +127,7 @@ Proof.
   destruct (Z.eqb_spec b 1) as [Eb | Eb]; [destruct (Z.eqb_spec p 0) as [Ep | Ep] |];
     simpl; try reflexivity.
   subst b p. exfalso. apply Hnd.
-  simpl. exists (IItvList [(0, 31)]). split; [reflexivity | simpl; left; lia].
+  vm_compute; left; split; discriminate.
 Qed.
 
 (** Companion witnesses for the remaining #33 recursion mechanisms:
@@ -137,14 +138,14 @@ Qed.
     - withdrawn non-address-taken caller local (base 1 strongly untainted in
       callee, restored from [pre] at finalize_call). *)
 Definition w33_swap_st : single_taint_state :=
-  mk_single_taint (z_var 1) z_bottom ss_empty false.
-Definition w33_swap_args : list (zone * deps) :=
-  [(z_var 1, mk_deps (z_var 2) z_bottom);
-   (z_var 2, mk_deps (z_var 1) z_bottom)].
+  mk_single_taint (z_var 1) tz_bottom ss_empty false.
+Definition w33_swap_args : list (tzone * deps) :=
+  [(z_var 1, mk_deps (z_var 2) tz_bottom);
+   (z_var 2, mk_deps (z_var 1) tz_bottom)].
 
 Theorem refute_buggy_taint_recursive_args_swap_clobbers :
   ~ gamma_single_rel tenv
-      (ts_start_call (fun _ _ => false) 1 z_bottom w33_swap_args w33_swap_st)
+      (ts_start_call (fun _ _ => false) 1 tz_bottom w33_swap_args w33_swap_st)
       m_zero (m_diff_at 2 0) false.
 Proof.
   intros [Hmem _].
@@ -152,14 +153,14 @@ Proof.
   { apply Hmem.
     - lia.
     - apply in_range_tenv_var; [right; left; reflexivity | lia].
-    - simpl. intros (s & Hs & _). discriminate.
-    - simpl. intros (s & Hs & _). discriminate. }
+    - vm_compute; auto.
+    - vm_compute; auto. }
   unfold m_zero, m_diff_at in Heq. simpl in Heq. discriminate.
 Qed.
 
 Theorem fixed_taint_recursive_args_swap_sound :
   gamma_single_rel tenv
-    (ts_start_recursive_call (fun _ _ => false) 1 z_bottom [(1, 3)] w33_swap_args w33_swap_st)
+    (ts_start_recursive_call (fun _ _ => false) 1 tz_bottom [(1, 3)] w33_swap_args w33_swap_st)
     m_zero (m_diff_at 2 0) false.
 Proof.
   split; [| discriminate].
@@ -167,12 +168,12 @@ Proof.
   destruct (Z.eqb_spec b 2) as [Eb | Eb]; [destruct (Z.eqb_spec p 0) as [Ep | Ep] |];
     simpl; try reflexivity.
   subst b p. exfalso. apply Hnd.
-  simpl. exists (IItvList [(0, 31)]). split; [reflexivity | simpl; left; lia].
+  vm_compute; left; split; discriminate.
 Qed.
 
 Theorem refute_buggy_taint_recursive_addr_taken_drops_copy :
   ~ gamma_single_rel tenv
-      (ts_finalize_call ts_empty (mk_single_taint (z_var 3) z_bottom ss_empty false))
+      (ts_finalize_call ts_empty (mk_single_taint (z_var 3) tz_bottom ss_empty false))
       m_zero (m_diff_at 1 0) false.
 Proof.
   intros [Hmem _].
@@ -180,15 +181,15 @@ Proof.
   { apply Hmem.
     - lia.
     - apply in_range_tenv_var; [left; reflexivity | lia].
-    - simpl. intros (s & Hs & _). discriminate.
-    - simpl. intros (s & Hs & _). discriminate. }
+    - vm_compute; auto.
+    - vm_compute; auto. }
   unfold m_zero, m_diff_at in Heq. simpl in Heq. discriminate.
 Qed.
 
 Theorem fixed_taint_recursive_addr_taken_restores_copy :
   gamma_single_rel tenv
     (ts_finalize_recursive_call [(3, 1)] [2] ts_empty
-       (mk_single_taint (z_var 3) z_bottom ss_empty false))
+       (mk_single_taint (z_var 3) tz_bottom ss_empty false))
     m_zero (m_diff_at 1 0) false.
 Proof.
   split; [| discriminate].
@@ -196,13 +197,13 @@ Proof.
   destruct (Z.eqb_spec b 1) as [Eb | Eb]; [destruct (Z.eqb_spec p 0) as [Ep | Ep] |];
     simpl; try reflexivity.
   subst b p. exfalso. apply Hnd.
-  simpl. exists (IItvList [(0, 31)]). split; [reflexivity | simpl; left; lia].
+  vm_compute; left; split; discriminate.
 Qed.
 
 Theorem fixed_taint_recursive_withdrawal_restores_pre :
   gamma_single_rel tenv
     (ts_finalize_recursive_call [] [1]
-       (mk_single_taint (z_var 1) z_bottom ss_empty false) ts_empty)
+       (mk_single_taint (z_var 1) tz_bottom ss_empty false) ts_empty)
     m_zero (m_diff_at 1 0) false.
 Proof.
   split; [| discriminate].
@@ -210,7 +211,7 @@ Proof.
   destruct (Z.eqb_spec b 1) as [Eb | Eb]; [destruct (Z.eqb_spec p 0) as [Ep | Ep] |];
     simpl; try reflexivity.
   subst b p. exfalso. apply Hnd.
-  simpl. exists (IItvList [(0, 31)]). split; [reflexivity | simpl; left; lia].
+  vm_compute; left; split; discriminate.
 Qed.
 
 (** ========================================================================= *)
@@ -218,7 +219,7 @@ Qed.
 (** ========================================================================= *)
 
 Definition w34_st : single_taint_state :=
-  mk_single_taint (z_var 1) z_bottom [10] false.
+  mk_single_taint (z_var 1) tz_bottom (ps_singleton 10) false.
 
 (** Filtering with C Inout bases = [2] (omitting ACSL-tainted base 1) and
     clearing [assume_stmts] loses the active control scope on [w34_st]. *)
@@ -239,9 +240,9 @@ Qed.
 (** ========================================================================= *)
 
 Definition w43_t1 : single_taint_state :=
-  mk_single_taint z_bottom z_bottom [42] false.
+  mk_single_taint tz_bottom tz_bottom (ps_singleton 42) false.
 Definition w43_t2 : single_taint_state :=
-  mk_single_taint z_bottom z_bottom ss_empty false.
+  mk_single_taint tz_bottom tz_bottom ss_empty false.
 
 Theorem refute_buggy_taint_is_included_ignores_assume_stmts :
   ts_is_included_upstream w43_t1 w43_t2 = true /\
@@ -270,7 +271,7 @@ Qed.
 (** ========================================================================= *)
 
 Definition w44_st : single_taint_state :=
-  mk_single_taint (z_var 1) z_bottom ss_empty false.
+  mk_single_taint (z_var 1) tz_bottom ss_empty false.
 Definition postdom_none : stmt_id -> stmt_id -> bool := fun _ _ => false.
 
 Theorem refute_buggy_taint_start_call_ignores_callee_fnptr :
@@ -286,9 +287,9 @@ Proof. reflexivity. Qed.
 (** ========================================================================= *)
 
 Definition w45_pre : single_taint_state :=
-  mk_single_taint (z_var 1) z_bottom [10] true.
+  mk_single_taint (z_var 1) tz_bottom (ps_singleton 10) true.
 Definition w45_cur : single_taint_state :=
-  mk_single_taint (z_var 1) z_bottom [10] true.
+  mk_single_taint (z_var 1) tz_bottom (ps_singleton 10) true.
 
 (** Under a tainted call ([tainted_call = true]) or tainted LHS index ([z_var 1]),
     [assigns out \from clean] (base 2 from base 3) must taint base 2. *)
@@ -302,8 +303,8 @@ Proof.
   { apply Hmem.
     - lia.
     - apply in_range_tenv_var; [right; left; reflexivity | lia].
-    - simpl. intros (s & Hs & _). discriminate.
-    - simpl. intros (s & Hs & _). discriminate. }
+    - vm_compute; auto.
+    - vm_compute; auto. }
   unfold m_zero, m_diff_at in Heq. simpl in Heq. discriminate.
 Qed.
 
@@ -317,7 +318,7 @@ Proof.
   destruct (Z.eqb_spec b 2) as [Eb | Eb]; [destruct (Z.eqb_spec p 0) as [Ep | Ep] |];
     simpl; try reflexivity.
   subst b p. exfalso. apply Hnc.
-  simpl. exists (IItvList [(0, 31)]). split; [reflexivity | simpl; left; lia].
+  vm_compute; left; split; discriminate.
 Qed.
 
 (** ========================================================================= *)
@@ -325,22 +326,22 @@ Qed.
 (** ========================================================================= *)
 
 Definition w46_pre : single_taint_state :=
-  mk_single_taint z_bottom (z_var 1) ss_empty false.
+  mk_single_taint tz_bottom (z_var 1) ss_empty false.
 Definition w46_cur : single_taint_state :=
-  mk_single_taint z_bottom (z_var 1) ss_empty false.
+  mk_single_taint tz_bottom (z_var 1) ss_empty false.
 
 (** [assigns out \from mid] where [mid] (base 1) is ONLY indirectly tainted:
     upstream puts [out] (base 2) into [locs_data] and leaves [locs_control]
     empty for [out], so [out] is falsely reported as not indirectly tainted! *)
 Theorem refute_buggy_taint_logic_assign_misclassifies_indirect_as_direct :
-  z_intersects (ts_control (ts_logic_assign_upstream [z_var 1] (z_var 2) w46_pre w46_cur))
+  tz_intersects (ts_control (ts_logic_assign_upstream [z_var 1] (z_var 2) w46_pre w46_cur))
                (z_var 2) = false.
 Proof. reflexivity. Qed.
 
 Theorem fixed_taint_logic_assign_misclassifies_indirect_as_direct_satisfies_spec :
-  z_intersects (ts_control (ts_logic_assign [z_var 1] z_bottom (z_var 2) w46_pre w46_cur))
+  tz_intersects (ts_control (ts_logic_assign [z_var 1] tz_bottom (z_var 2) w46_pre w46_cur))
                (z_var 2) = true /\
-  z_intersects (ts_data (ts_logic_assign [z_var 1] z_bottom (z_var 2) w46_pre w46_cur))
+  tz_intersects (ts_data (ts_logic_assign [z_var 1] tz_bottom (z_var 2) w46_pre w46_cur))
                (z_var 2) = false.
 Proof. split; reflexivity. Qed.
 
@@ -359,8 +360,8 @@ Proof.
   { apply Hmem.
     - lia.
     - apply in_range_tenv_buf; lia.
-    - simpl. intros (s & Hs & Hitv). inversion Hs; subst s. simpl in Hitv. lia.
-    - simpl. intros (s & Hs & _). discriminate. }
+    - vm_compute; intros [[_ H2] | []]; apply H2; reflexivity.
+    - vm_compute; auto. }
   unfold m_zero, m_diff_at in Heq. simpl in Heq. discriminate.
 Qed.
 
@@ -386,11 +387,11 @@ Qed.
     - true trace [w48_st_t]: [p] control-tainted, active assume [10].
     At post-dominator statement [20] ([*p = 42]): [postdom 20 10 = true]. *)
 Definition w48_postdom (cur s : stmt_id) : bool := (cur =? 20) && (s =? 10).
-Definition w48_st_f : single_taint_state := mk_single_taint z_bottom z_bottom [10] false.
-Definition w48_st_t : single_taint_state := mk_single_taint z_bottom (z_var 1) [10] false.
+Definition w48_st_f : single_taint_state := mk_single_taint tz_bottom tz_bottom (ps_singleton 10) false.
+Definition w48_st_t : single_taint_state := mk_single_taint tz_bottom (z_var 1) (ps_singleton 10) false.
 Definition w48_lv_f : lval_info := mk_lval_info (z_var 2) (z_var 1) true.
 Definition w48_lv_t : lval_info := mk_lval_info (z_var 3) (z_var 1) true.
-Definition w48_rhs : deps := mk_deps z_bottom z_bottom.
+Definition w48_rhs : deps := mk_deps tz_bottom tz_bottom.
 
 Theorem refute_buggy_taint_slevel_one_sided_branch_drops_taint :
   ~ gamma_single_rel tenv
@@ -402,8 +403,8 @@ Proof.
   { apply Hmem.
     - lia.
     - apply in_range_tenv_var; [right; left; reflexivity | lia].
-    - simpl. intros (s & Hs & _). discriminate.
-    - simpl. intros (s & Hs & _). discriminate. }
+    - vm_compute; auto.
+    - vm_compute; auto. }
   unfold m_zero, m_diff_at in Heq. simpl in Heq. discriminate.
 Qed.
 
@@ -417,5 +418,5 @@ Proof.
   destruct (Z.eqb_spec b 2) as [Eb | Eb]; [destruct (Z.eqb_spec p 0) as [Ep | Ep] |];
     simpl; try reflexivity.
   subst b p. exfalso. apply Hnc.
-  simpl. exists (IItvList [(0, 31)]). split; [reflexivity | simpl; left; lia].
+  vm_compute; left; split; discriminate.
 Qed.

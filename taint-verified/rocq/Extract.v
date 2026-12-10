@@ -3,11 +3,54 @@ From Stdlib Require Import ExtrOcamlBasic.
 From Stdlib Require Import ZArith.
 From Corelib Require BinNums.PosDef BinNums.NatDef.
 From TaintVerified Require Import
-  TaintTypes TaintState TaintDomain TaintApi.
+  TaintZone TaintTypes TaintState TaintDomain TaintCexp TaintApi.
 From TaintVerified Require TaintEngineHooks.
 From TaintVerified Require TaintCompCertBridge.
 From TaintVerified Require NegativeWitnesses.
 
+(* TaintZone.v (42 theorems) *)
+Print Assumptions TaintZone.tzone_to_zone_wf.
+Print Assumptions TaintZone.tzone_to_zone_gamma.
+Print Assumptions TaintZone.zone_to_tzone_hc_spec.
+Print Assumptions TaintZone.zone_to_tzone_wf.
+Print Assumptions TaintZone.zone_to_tzone_gamma.
+Print Assumptions TaintZone.tz_bottom_wf.
+Print Assumptions TaintZone.tz_top_wf.
+Print Assumptions TaintZone.tz_bottom_empty.
+Print Assumptions TaintZone.tz_top_full.
+Print Assumptions TaintZone.tz_is_bottom_sound.
+Print Assumptions TaintZone.tz_inject_hc_eq.
+Print Assumptions TaintZone.tz_inject_wf.
+Print Assumptions TaintZone.tz_inject_iff.
+Print Assumptions TaintZone.tz_add_hc_eq.
+Print Assumptions TaintZone.tz_add_wf.
+Print Assumptions TaintZone.tz_add_map_iff.
+Print Assumptions TaintZone.tz_find_wf.
+Print Assumptions TaintZone.tz_find_sound.
+Print Assumptions TaintZone.tz_join_hc_eq.
+Print Assumptions TaintZone.tz_join_wf.
+Print Assumptions TaintZone.tz_join_sound.
+Print Assumptions TaintZone.tz_narrow_hc_eq.
+Print Assumptions TaintZone.tz_narrow_wf.
+Print Assumptions TaintZone.tz_narrow_sound.
+Print Assumptions TaintZone.tz_diff_hc_eq.
+Print Assumptions TaintZone.tz_diff_wf.
+Print Assumptions TaintZone.tz_diff_sound.
+Print Assumptions TaintZone.tz_diff_map.
+Print Assumptions TaintZone.tz_is_included_hc_eq.
+Print Assumptions TaintZone.tz_is_included_refl.
+Print Assumptions TaintZone.tz_is_included_sound.
+Print Assumptions TaintZone.tz_intersects_hc_eq.
+Print Assumptions TaintZone.tz_intersects_sound.
+Print Assumptions TaintZone.tz_filter_base_hc_eq.
+Print Assumptions TaintZone.tz_filter_base_wf.
+Print Assumptions TaintZone.tz_filter_base_sound.
+Print Assumptions TaintZone.tz_filter_pset_hc_eq.
+Print Assumptions TaintZone.tz_remove_pset_hc_eq.
+Print Assumptions TaintZone.tz_of_bases_hc_eq.
+Print Assumptions TaintZone.tz_of_bases_wf.
+Print Assumptions TaintZone.tz_of_bases_iff.
+Print Assumptions TaintZone.tz_of_bases_covering.
 (* TaintTypes.v (31 theorems) *)
 Print Assumptions TaintTypes.taint_leb_spec.
 Print Assumptions TaintTypes.taint_leb_refl.
@@ -40,7 +83,10 @@ Print Assumptions TaintTypes.gamma_single_prov_taint_le.
 Print Assumptions TaintTypes.gamma_multi_prov_implies_rel.
 Print Assumptions TaintTypes.ts_to_lmb_wf.
 Print Assumptions TaintTypes.ts_to_lmb_sound.
-(* TaintState.v (45 theorems) *)
+(* TaintState.v (59 theorems) *)
+Print Assumptions TaintState.ts_join_hc_eq.
+Print Assumptions TaintState.ts_narrow_hc_eq.
+Print Assumptions TaintState.ts_intersects_hc_eq.
 Print Assumptions TaintState.ts_empty_wf.
 Print Assumptions TaintState.ts_top_wf.
 Print Assumptions TaintState.ts_join_wf.
@@ -59,29 +105,40 @@ Print Assumptions TaintState.ts_narrow_sound.
 Print Assumptions TaintState.ts_is_included_sound.
 Print Assumptions TaintState.ts_is_included_prov_sound.
 Print Assumptions TaintState.ts_is_included_refl.
+Print Assumptions TaintState.ts_is_included_hc_eq.
 Print Assumptions TaintState.ts_is_included_top.
 Print Assumptions TaintState.ts_intersects_sound.
+Print Assumptions TaintState.ts_write_hc_eq.
 Print Assumptions TaintState.ts_update_zone_wf.
 Print Assumptions TaintState.ts_write_wf.
 Print Assumptions TaintState.ts_write_weak_never_untaints.
 Print Assumptions TaintState.ts_write_weak_sound.
 Print Assumptions TaintState.ts_write_strong_sound.
 Print Assumptions TaintState.ts_write_prov_sound.
+Print Assumptions TaintState.ts_remove_bases_hc_eq.
+Print Assumptions TaintState.ts_filter_memexec_hc_eq.
 Print Assumptions TaintState.ts_remove_bases_wf.
 Print Assumptions TaintState.ts_filter_memexec_wf.
+Print Assumptions TaintState.ts_reuse_memexec_hc_eq.
 Print Assumptions TaintState.ts_reuse_memexec_wf.
 Print Assumptions TaintState.ts_remove_bases_sound.
 Print Assumptions TaintState.ts_reuse_memexec_sound.
 Print Assumptions TaintState.mt_empty_wf.
 Print Assumptions TaintState.mt_top_wf.
+Print Assumptions TaintState.mt_join_hc_eq.
+Print Assumptions TaintState.mt_narrow_hc_eq.
 Print Assumptions TaintState.mt_join_wf.
 Print Assumptions TaintState.mt_widen_wf.
 Print Assumptions TaintState.mt_narrow_wf.
 Print Assumptions TaintState.mt_join_sound_l.
 Print Assumptions TaintState.mt_join_sound_r.
+Print Assumptions TaintState.mt_is_included_hc_eq.
 Print Assumptions TaintState.mt_is_included_sound.
 Print Assumptions TaintState.mt_is_included_refl.
+Print Assumptions TaintState.mt_remove_bases_hc_eq.
+Print Assumptions TaintState.mt_filter_hc_eq.
 Print Assumptions TaintState.mt_filter_wf.
+Print Assumptions TaintState.mt_reuse_hc_eq.
 Print Assumptions TaintState.mt_reuse_wf.
 Print Assumptions TaintState.mt_reuse_sound.
 Print Assumptions TaintState.mt_is_tainted_sound.
@@ -109,17 +166,17 @@ Print Assumptions TaintDomain.ts_start_recursive_call_sound.
 Print Assumptions TaintDomain.ts_finalize_recursive_call_wf.
 Print Assumptions TaintDomain.ts_finalize_recursive_call_sound.
 Print Assumptions TaintDomain.mt_start_recursive_call_wf.
-Print Assumptions TaintDomain.mt_start_recursive_call_sound.
 Print Assumptions TaintDomain.mt_finalize_recursive_call_wf.
+Print Assumptions TaintDomain.mt_start_recursive_call_sound.
 Print Assumptions TaintDomain.mt_finalize_recursive_call_sound.
 Print Assumptions TaintDomain.mt_leave_scope_wf.
 Print Assumptions TaintDomain.mt_leave_scope_recursive_sound.
 Print Assumptions TaintDomain.mt_leave_scope_nonrec_sound.
 Print Assumptions TaintDomain.ts_auto_taint_buf_wf.
 Print Assumptions TaintDomain.ts_auto_taint_buf_covers.
+Print Assumptions TaintDomain.ts_acsl_taint_wf.
 Print Assumptions TaintDomain.mt_auto_taint_buf_wf.
 Print Assumptions TaintDomain.mt_auto_taint_buf_covers.
-Print Assumptions TaintDomain.ts_acsl_taint_wf.
 Print Assumptions TaintDomain.ts_acsl_untaint_wf.
 Print Assumptions TaintDomain.ts_acsl_taint_sound.
 Print Assumptions TaintDomain.ts_logic_assign_wf.
@@ -138,7 +195,39 @@ Print Assumptions TaintEngineHooks.ts_merge_partitions_sound.
 Print Assumptions TaintEngineHooks.ts_partition_merge_assign_sound.
 Print Assumptions TaintEngineHooks.ts_partition_merge_assign_strong_sound.
 Print Assumptions TaintEngineHooks.ts_slevel_postdom_fixed_is_merge.
-(* TaintApi.v (15 theorems) *)
+(* TaintCexp.v (31 theorems) *)
+Print Assumptions TaintCexp.ts_eval_deps_hc_eq.
+Print Assumptions TaintCexp.ts_filter_assumes_hc_eq.
+Print Assumptions TaintCexp.ts_assume_hc_eq.
+Print Assumptions TaintCexp.ts_assign_aux_hc_eq.
+Print Assumptions TaintCexp.ts_assign_hc_eq.
+Print Assumptions TaintCexp.ts_start_call_hc_eq.
+Print Assumptions TaintCexp.z_rename_bases_hc_eq.
+Print Assumptions TaintCexp.ts_rename_bases_hc_eq.
+Print Assumptions TaintCexp.ts_start_recursive_call_hc_eq.
+Print Assumptions TaintCexp.ts_finalize_recursive_call_hc_eq.
+Print Assumptions TaintCexp.ts_acsl_taint_hc_eq.
+Print Assumptions TaintCexp.ts_acsl_untaint_hc_eq.
+Print Assumptions TaintCexp.ts_logic_assign_hc_eq.
+Print Assumptions TaintCexp.mt_assign_hc_eq.
+Print Assumptions TaintCexp.mt_assume_hc_eq.
+Print Assumptions TaintCexp.mt_start_call_hc_eq.
+Print Assumptions TaintCexp.mt_finalize_call_hc_eq.
+Print Assumptions TaintCexp.mt_start_recursive_call_hc_eq.
+Print Assumptions TaintCexp.mt_finalize_recursive_call_hc_eq.
+Print Assumptions TaintCexp.mt_acsl_taint_hc_eq.
+Print Assumptions TaintCexp.mt_acsl_untaint_hc_eq.
+Print Assumptions TaintCexp.mt_logic_assign_hc_eq.
+Print Assumptions TaintCexp.mt_leave_scope_hc_eq.
+Print Assumptions TaintCexp.mt_auto_taint_buf_hc_eq.
+Print Assumptions TaintCexp.mt_assign_interference_sound.
+Print Assumptions TaintCexp.mt_logic_assign_deps_hc_wf.
+Print Assumptions TaintCexp.join_auto_target_assoc.
+Print Assumptions TaintCexp.mt_apply_auto_taint_hc_wf.
+Print Assumptions TaintCexp.eval_taint_leaf_sound.
+Print Assumptions TaintCexp.reduce_taint_pred_hc_wf.
+Print Assumptions TaintCexp.tzone_of_map_hc_wf.
+(* TaintApi.v (18 theorems) *)
 Print Assumptions TaintApi.api_ts_join_sound.
 Print Assumptions TaintApi.api_ts_is_included_sound.
 Print Assumptions TaintApi.api_mt_is_tainted_sound.
@@ -154,6 +243,9 @@ Print Assumptions TaintApi.api_mt_reuse_extended_sound.
 Print Assumptions TaintApi.api_memexec_extend_bases_spec.
 Print Assumptions TaintApi.api_partitions_must_merge_if_scope_closed.
 Print Assumptions TaintApi.api_ts_partition_merge_assign_sound.
+Print Assumptions TaintApi.api_mt_join_hc_eq.
+Print Assumptions TaintApi.api_mt_is_included_hc_eq.
+Print Assumptions TaintApi.api_reduce_taint_pred_hc_wf.
 (* TaintCompCertBridge.v (25 theorems) *)
 Print Assumptions TaintCompCertBridge.clight_taint_rel_untainted_byte_agree.
 Print Assumptions TaintCompCertBridge.clight_taint_rel_untainted_temp_agree.
@@ -409,4 +501,44 @@ Extraction "taint_core_rocq.ml"
   TaintApi.api_ts_merge_partitions
   TaintApi.api_ts_partition_merge_assign
   TaintApi.api_ts_slevel_postdom_fixed
+  TaintApi.api_mk_taint_hc_hooks
+  TaintApi.api_tzone_of_map_hc
+  TaintApi.api_tz_add_hc
+  TaintApi.api_tz_join_hc
+  TaintApi.api_tz_narrow_hc
+  TaintApi.api_tz_diff_hc
+  TaintApi.api_tz_is_included_hc
+  TaintApi.api_tz_intersects_hc
+  TaintApi.api_tz_to_list
+  TaintApi.api_ss_elements
+  TaintApi.api_mt_all_assumes
+  TaintApi.api_mt_bindings
+  TaintApi.api_mt_find_ns
+  TaintApi.api_mt_join_hc
+  TaintApi.api_mt_widen_hc
+  TaintApi.api_mt_narrow_hc
+  TaintApi.api_mt_is_included_hc
+  TaintApi.api_mt_is_tainted_hc
+  TaintApi.api_mt_remove_bases_hc
+  TaintApi.api_mt_filter_hc
+  TaintApi.api_mt_reuse_hc
+  TaintApi.api_mt_assign_hc
+  TaintApi.api_mt_assume_hc
+  TaintApi.api_mt_start_call_hc
+  TaintApi.api_mt_finalize_call_hc
+  TaintApi.api_mt_start_recursive_call_hc
+  TaintApi.api_mt_finalize_recursive_call_hc
+  TaintApi.api_mt_enter_scope_hc
+  TaintApi.api_mt_leave_scope_hc
+  TaintApi.api_mt_acsl_taint_hc
+  TaintApi.api_mt_acsl_untaint_hc
+  TaintApi.api_mt_logic_assign_hc
+  TaintApi.api_mt_auto_taint_buf_hc
+  TaintApi.api_mt_assign_interference_hc
+  TaintApi.api_mt_assume_interference_hc
+  TaintApi.api_mt_logic_assign_deps_hc
+  TaintApi.api_join_auto_target
+  TaintApi.api_mt_apply_auto_taint_hc
+  TaintApi.api_eval_taint_pred_hc
+  TaintApi.api_reduce_taint_pred_hc
   TaintApi.api_exported_ops.

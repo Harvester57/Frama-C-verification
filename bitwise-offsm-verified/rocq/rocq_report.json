@@ -3,7 +3,7 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 54.222,
+  "build_time_seconds": 80.889,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_obj_magic": true,
@@ -11,9 +11,9 @@
   "zero_physical_equality": true,
   "zero_mutable_refs": true,
   "exported_operations_count": 63,
-  "assumptions_checked": 148,
-  "closed_under_global_context_count": 140,
-  "stdlib_reals_only_count": 7,
+  "assumptions_checked": 167,
+  "closed_under_global_context_count": 153,
+  "stdlib_reals_only_count": 13,
   "stdlib_reals_and_compcert_count": 1,
   "allowed_stdlib_reals_axioms": [
     "ClassicalDedekindReals.sig_forall_dec",
@@ -26,6 +26,12 @@
     "Events.inline_assembly_sem"
   ],
   "allowed_reals_theorems": [
+    "BitwiseCexp.bw_cexp_binop_finish_shiftlt_keeps_native",
+    "BitwiseCexp.bw_cexp_reduced_cast_top_keeps_native",
+    "BitwiseCexp.bw_cexp_reduced_unop_plan_float_uses_core",
+    "BitwiseCexp.bw_cexp_reduced_unop_plan_int_narrows",
+    "BitwiseCexp.bw_cexp_rewrap_integer_mismatch_none",
+    "BitwiseCexp.bw_cexp_rewrap_integer_sound_int",
     "BitwiseCompCertBridge.bridge_float32_qnan_bits_sound",
     "BitwiseCompCertBridge.bridge_sem_cast_i8_i32_unsigned",
     "BitwiseOffsmApi.api_ov_strengthen_v_sound_int",
@@ -53,6 +59,11 @@
       "reals": 0,
       "reals_compcert": 0
     },
+    "BitwiseCexp.v": {
+      "closed": 13,
+      "reals": 6,
+      "reals_compcert": 0
+    },
     "BitwiseOffsmApi.v": {
       "closed": 14,
       "reals": 1,
@@ -70,13 +81,14 @@
     }
   },
   "unexpected_axioms": [],
-  "theorem_count": 148,
-  "lemma_count": 77,
-  "total_proved_statements": 225,
+  "theorem_count": 167,
+  "lemma_count": 79,
+  "total_proved_statements": 246,
   "theorems_by_file": {
     "BitwiseTypes.v": 8,
     "OffsmValue.v": 38,
     "OffsmDomain.v": 54,
+    "BitwiseCexp.v": 19,
     "BitwiseOffsmApi.v": 15,
     "BitwiseCompCertBridge.v": 15,
     "NegativeWitnesses.v": 18,
@@ -86,25 +98,27 @@
     "BitwiseTypes.v": 12,
     "OffsmValue.v": 31,
     "OffsmDomain.v": 28,
+    "BitwiseCexp.v": 2,
     "BitwiseOffsmApi.v": 0,
     "BitwiseCompCertBridge.v": 5,
     "NegativeWitnesses.v": 1,
     "Extract.v": 0
   },
-  "rocq_loc_total": 7369,
+  "rocq_loc_total": 7920,
   "rocq_loc_by_file": {
     "BitwiseTypes.v": 301,
     "OffsmValue.v": 2513,
     "OffsmDomain.v": 3015,
+    "BitwiseCexp.v": 511,
     "BitwiseOffsmApi.v": 290,
     "BitwiseCompCertBridge.v": 535,
     "NegativeWitnesses.v": 309,
-    "Extract.v": 406
+    "Extract.v": 446
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/bitwise_offsm_rocq.ml": 7380,
-    "extracted/bitwise_offsm_rocq.mli": 1579
+    "extracted/bitwise_offsm_rocq.ml": 7781,
+    "extracted/bitwise_offsm_rocq.mli": 1674
   },
   "negative_witnesses": {
     "bug_offsm_merge_list_negative_rem": "refuted",

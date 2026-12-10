@@ -6,12 +6,13 @@ From Flocq Require Import IEEE754.BinarySingleNaN.
 From IvalVerified Require Import IvalSpec.
 From FvalVerified Require Import FvalFloat FvalSpec.
 From CvalueVerified Require Import CvalTypes IntSet IvalUnified CvalSpec CvalLattice.
+From HptmapVerified Require Import HptTree HptTreeOps HptCombine HptPredicates.
 From SymbolicLocsVerified Require
-  SymLocTypes SymLocState SymLocDomain SymLocApi SymLocCompCertBridge NegativeWitnesses.
+  SymLocTypes SymLocState SymLocDomain SymLocsCexp SymLocApi SymLocCompCertBridge NegativeWitnesses.
 
 (** ========================================================================= *)
 (** Axiom audit: every top-level Theorem of the symbolic-locations files.     *)
-(** SymLocTypes (20), SymLocState (34), SymLocDomain (37), SymLocApi (18), SymLocCompCertBridge (33), NegativeWitnesses (24) = 166 theorems.
+(** SymLocTypes (20), SymLocState (55), SymLocDomain (43), SymLocsCexp (25), SymLocApi (22), SymLocCompCertBridge (33), NegativeWitnesses (24) = 222 theorems.
     Classes: a theorem is closed under the global context, or uses only the
     4 standard Stdlib.Reals axioms that the Flocq-based concretization of
     abstract values brings in; SymLocCompCertBridge.v may also use the
@@ -40,34 +41,55 @@ Print Assumptions SymLocTypes.kadd_sorted.
 Print Assumptions SymLocTypes.kremove_sorted.
 Print Assumptions SymLocTypes.gamma_state_volatile_stable.
 
-(* SymLocState (34 theorems) *)
+(* SymLocState (55 theorems) *)
 Print Assumptions SymLocState.sl_top_wf.
 Print Assumptions SymLocState.sl_top_sound.
 Print Assumptions SymLocState.sl_find_sound.
+Print Assumptions SymLocState.sl_remove_key_hc_wf.
 Print Assumptions SymLocState.sl_remove_key_wf.
+Print Assumptions SymLocState.sl_remove_key_hc_sound.
 Print Assumptions SymLocState.sl_remove_key_sound.
+Print Assumptions SymLocState.sl_remove_keys_hc_wf.
 Print Assumptions SymLocState.sl_remove_keys_wf.
+Print Assumptions SymLocState.sl_remove_keys_hc_sound.
 Print Assumptions SymLocState.sl_remove_keys_sound.
+Print Assumptions SymLocState.sl_add_key_hc_wf.
 Print Assumptions SymLocState.sl_add_key_wf.
+Print Assumptions SymLocState.sl_add_key_hc_sound.
 Print Assumptions SymLocState.sl_add_key_sound.
+Print Assumptions SymLocState.sl_kill_hc_wf.
 Print Assumptions SymLocState.sl_kill_wf.
+Print Assumptions SymLocState.sl_kill_hc_sound.
 Print Assumptions SymLocState.sl_kill_sound.
+Print Assumptions SymLocState.sl_remove_bases_hc_wf.
 Print Assumptions SymLocState.sl_remove_bases_wf.
+Print Assumptions SymLocState.sl_remove_bases_hc_sound.
 Print Assumptions SymLocState.sl_remove_bases_sound.
+Print Assumptions SymLocState.sl_remove_by_deps_hc_wf.
 Print Assumptions SymLocState.sl_remove_by_deps_wf.
+Print Assumptions SymLocState.sl_remove_by_deps_hc_sound.
 Print Assumptions SymLocState.sl_remove_by_deps_sound.
 Print Assumptions SymLocState.sl_remove_by_syn_wf.
+Print Assumptions SymLocState.sl_prune_hc_wf.
 Print Assumptions SymLocState.sl_prune_wf.
+Print Assumptions SymLocState.sl_prune_hc_sound.
 Print Assumptions SymLocState.sl_prune_sound.
 Print Assumptions SymLocState.sl_prune_keeps_only.
+Print Assumptions SymLocState.sl_join_hc_wf.
 Print Assumptions SymLocState.sl_join_wf.
+Print Assumptions SymLocState.sl_join_hc_sound_l.
 Print Assumptions SymLocState.sl_join_sound_l.
+Print Assumptions SymLocState.sl_join_hc_sound_r.
 Print Assumptions SymLocState.sl_join_sound_r.
+Print Assumptions SymLocState.sl_widen_hc_wf.
 Print Assumptions SymLocState.sl_widen_wf.
+Print Assumptions SymLocState.sl_widen_hc_sound_l.
 Print Assumptions SymLocState.sl_widen_sound_l.
+Print Assumptions SymLocState.sl_widen_hc_sound_r.
 Print Assumptions SymLocState.sl_widen_sound_r.
 Print Assumptions SymLocState.sl_narrow_wf.
 Print Assumptions SymLocState.sl_narrow_sound.
+Print Assumptions SymLocState.sl_is_included_hc_sound.
 Print Assumptions SymLocState.sl_is_included_sound.
 Print Assumptions SymLocState.sl_is_included_top.
 Print Assumptions SymLocState.sl_top_sorted.
@@ -76,7 +98,7 @@ Print Assumptions SymLocState.sl_remove_keys_sorted.
 Print Assumptions SymLocState.sl_add_key_sorted.
 Print Assumptions SymLocState.sl_combine_sorted.
 
-(* SymLocDomain (37 theorems) *)
+(* SymLocDomain (43 theorems) *)
 Print Assumptions SymLocDomain.interesting_exp_not_comparison.
 Print Assumptions SymLocDomain.interesting_exp_not_address.
 Print Assumptions SymLocDomain.sl_update_wf.
@@ -108,14 +130,47 @@ Print Assumptions SymLocDomain.sl_start_recursive_call_sound.
 Print Assumptions SymLocDomain.sl_finalize_call_wf.
 Print Assumptions SymLocDomain.sl_finalize_call_sound.
 Print Assumptions SymLocDomain.sl_finalize_recursive_call_sound.
+Print Assumptions SymLocDomain.sl_filter_hc_bindings.
 Print Assumptions SymLocDomain.sl_filter_bindings.
+Print Assumptions SymLocDomain.sl_filter_hc_sound.
 Print Assumptions SymLocDomain.sl_filter_sound.
+Print Assumptions SymLocDomain.sl_rebuild_hc_wf.
 Print Assumptions SymLocDomain.sl_rebuild_wf.
+Print Assumptions SymLocDomain.sl_rebuild_hc_sound.
 Print Assumptions SymLocDomain.sl_rebuild_sound.
+Print Assumptions SymLocDomain.sl_reuse_hc_wf.
 Print Assumptions SymLocDomain.sl_reuse_wf.
+Print Assumptions SymLocDomain.sl_reuse_hc_sound.
 Print Assumptions SymLocDomain.sl_reuse_sound.
 
-(* SymLocApi (18 theorems) *)
+(* SymLocsCexp (25 theorems) *)
+Print Assumptions SymLocsCexp.sl_update_hc_wf.
+Print Assumptions SymLocsCexp.sl_update_hc_sound.
+Print Assumptions SymLocsCexp.sl_store_value_hc_wf.
+Print Assumptions SymLocsCexp.sl_assign_lval_hc_wf.
+Print Assumptions SymLocsCexp.sl_store_value_hc_sound.
+Print Assumptions SymLocsCexp.sl_assign_lval_hc_value_sound.
+Print Assumptions SymLocsCexp.sl_assign_lval_hc_invalidate_sound.
+Print Assumptions SymLocsCexp.sl_logic_assign_dispatch_hc_wf.
+Print Assumptions SymLocsCexp.sl_logic_assign_dispatch_free_hc_sound.
+Print Assumptions SymLocsCexp.sl_start_call_hc_wf.
+Print Assumptions SymLocsCexp.sl_start_recursive_call_hc_sound.
+Print Assumptions SymLocsCexp.sl_finalize_call_hc_wf.
+Print Assumptions SymLocsCexp.sl_finalize_recursive_call_hc_sound.
+Print Assumptions SymLocsCexp.lower_clval_is_lval.
+Print Assumptions SymLocsCexp.lower_cexp_bool_cast_rejected.
+Print Assumptions SymLocsCexp.lower_cexp_inexact_float32_rejected.
+Print Assumptions SymLocsCexp.lower_coffset_bitfield_rejected.
+Print Assumptions SymLocsCexp.lower_coffset_unaligned_rejected.
+Print Assumptions SymLocsCexp.lower_coffset_preserves_ptr.
+Print Assumptions SymLocsCexp.lower_caddr_is_ptr.
+Print Assumptions SymLocsCexp.zone_of_bit_entries_wf.
+Print Assumptions SymLocsCexp.byte_of_bit_mono.
+Print Assumptions SymLocsCexp.zone_of_bit_entry_sound.
+Print Assumptions SymLocsCexp.sl_state_cmp_refl.
+Print Assumptions SymLocsCexp.sl_state_eqb_refl.
+
+(* SymLocApi (22 theorems) *)
 Print Assumptions SymLocApi.api_mem_make_cell.
 Print Assumptions SymLocApi.api_top_wf.
 Print Assumptions SymLocApi.api_top_sound.
@@ -134,6 +189,10 @@ Print Assumptions SymLocApi.api_free_sound.
 Print Assumptions SymLocApi.api_finalize_recursive_call_sound.
 Print Assumptions SymLocApi.api_start_recursive_call_sound.
 Print Assumptions SymLocApi.api_reuse_sound.
+Print Assumptions SymLocApi.api_join_hc_sound_l.
+Print Assumptions SymLocApi.api_is_included_hc_sound.
+Print Assumptions SymLocApi.api_assign_lval_hc_value_sound.
+Print Assumptions SymLocApi.api_logic_assign_dispatch_free_hc_sound.
 
 (* SymLocCompCertBridge (33 theorems) *)
 Print Assumptions SymLocCompCertBridge.conc_of_val_int_signed.
@@ -253,6 +312,7 @@ Extract Inlined Constant Z.lnot => "Zarith_shim.z_lnot".
 Extract Inlined Constant Z.log2 => "Zarith_shim.z_log2".
 Extract Inlined Constant Z.shiftr => "Zarith_shim.z_shiftr".
 Extract Inlined Constant Z.shiftl => "Zarith_shim.z_shiftl".
+Extract Inlined Constant Z.testbit => "(fun z n -> if Zarith_shim.z_ltb n Zarith_shim.z_zero then false else Zarith_shim.z_eqb (Zarith_shim.z_land (Zarith_shim.z_shiftr z n) Zarith_shim.z_one) Zarith_shim.z_one)".
 Extract Inlined Constant Z.of_nat =>
   "(let rec of_int n = if n <= 0 then Zarith_shim.z_zero else if n = 1 then Zarith_shim.z_one else if n land 1 = 0 then Zarith_shim.z_2p (of_int (n lsr 1)) else Zarith_shim.z_2p1 (of_int (n lsr 1)) in of_int)".
 Extract Inlined Constant Z.to_nat =>
@@ -407,7 +467,7 @@ Extract Inlined Constant IvalUnified.flt_floor_to_Z =>
 Extract Inlined Constant IvalUnified.flt_ceil_to_Z =>
   "(fun _ _ x -> Float_shim.f_trunc_to_Z (Float_shim.f_ceil x))".
 
-(* SYMBOLIC_LOCS_CORE: 85 operations. *)
+(* SYMBOLIC_LOCS_CORE: 121 operations. *)
 Extraction "symbolic_locs_core_rocq.ml"
   SymLocApi.api_ty_int
   SymLocApi.api_ty_float
@@ -425,6 +485,7 @@ Extraction "symbolic_locs_core_rocq.ml"
   SymLocApi.api_expr_is_volatile
   SymLocApi.api_sym_expr_cmp
   SymLocApi.api_sym_expr_eqb
+  SymLocApi.api_sym_expr_hash
   SymLocApi.api_key_vars
   SymLocApi.api_conc_int
   SymLocApi.api_conc_ptr
@@ -493,4 +554,39 @@ Extraction "symbolic_locs_core_rocq.ml"
   SymLocApi.api_start_call_upstream
   SymLocApi.api_finalize_call_upstream
   SymLocApi.api_reuse_upstream
-  SymLocApi.api_widen_upstream.
+  SymLocApi.api_widen_upstream
+  SymLocApi.api_hc_default
+  SymLocApi.api_add_key_hc
+  SymLocApi.api_remove_key_hc
+  SymLocApi.api_kill_hc
+  SymLocApi.api_remove_bases_hc
+  SymLocApi.api_prune_hc
+  SymLocApi.api_join_hc
+  SymLocApi.api_widen_hc
+  SymLocApi.api_is_included_hc
+  SymLocApi.api_update_hc
+  SymLocApi.api_assume_hc
+  SymLocApi.api_store_value_hc
+  SymLocApi.api_store_indeterminate_hc
+  SymLocApi.api_assign_hc
+  SymLocApi.api_assign_lval_hc
+  SymLocApi.api_logic_assign_hc
+  SymLocApi.api_logic_assign_dispatch_hc
+  SymLocApi.api_enter_scope_hc
+  SymLocApi.api_leave_scope_hc
+  SymLocApi.api_free_hc
+  SymLocApi.api_overwrite_hc
+  SymLocApi.api_start_call_hc
+  SymLocApi.api_finalize_call_hc
+  SymLocApi.api_filter_hc
+  SymLocApi.api_rebuild_hc
+  SymLocApi.api_reuse_hc
+  SymLocApi.api_lower_cexp_tagged
+  SymLocApi.api_lower_cexp
+  SymLocApi.api_lower_clval_tagged
+  SymLocApi.api_lower_clval
+  SymLocApi.api_zone_of_bit_entries
+  SymLocApi.api_state_cmp
+  SymLocApi.api_state_eqb
+  SymLocApi.api_state_hash
+  SymLocApi.api_values_sorted.

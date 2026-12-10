@@ -15,34 +15,35 @@ Rocq `9.2.0` (the report records "The Rocq Prover, version 9.2"), Flocq `4.2.2`,
 [`./rocq/verify.sh`](./rocq/verify.sh) passes 6/6 gates:
 
 1. `source_hygiene`: no `Admitted`, `Axiom`, `Parameter`, `Conjecture`, `Variable`, `Hypothesis`, `Context` or `Abort` in the comment-stripped `.v` files; ASCII, LF, no tab; no solver cache; shim parity with `fval-verified`.
-2. `clean_build`: `dune build` of the five sibling theories (`IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`, `ModelVerified`) and of `SymbolicLocsVerified` from scratch (about `70` seconds on the development machine).
+2. `clean_build`: `dune build` of the six sibling theories (`HptmapVerified`, `IvalVerified`, `FvalVerified`, `OffsetmapVerified`, `CvalueVerified`, `ModelVerified`) and of `SymbolicLocsVerified` from scratch.
 3. `assumption_audit`: every theorem is under `Print Assumptions` in `Extract.v` and falls in one of the three allowed classes; the CompCert parameters may appear in the bridge only.
 4. `extraction_hygiene`: no `Obj.magic`, `assert false`, physical equality or mutable reference in the extracted code; the extraction is identical to the committed files.
-5. `ocaml_compile_and_smoke`: the extraction compiles against the shims, its signature is checked against the `85` exported values and a smoke test runs the verified operations and the upstream models of all five live defects.
+5. `ocaml_compile_and_smoke`: the extraction compiles against the shims, its signature is checked against the `121` exported values and a smoke test runs the verified operations and the upstream models of all five live defects.
 6. `negative_witnesses_and_report`: the `WITNESS` catalogue of `NegativeWitnesses.v` is checked against the theorem names and against [`./diff/diff_report.json`](./diff/diff_report.json) (every entry of class `bug` must be confirmed live in the diff report), and [`./rocq/rocq_report.json`](./rocq/rocq_report.json) is written.
 
 ### 1.3 Files
 
 | File | Lines | Theorems | Lemmas | Role |
 | :--- | ---: | ---: | ---: | :--- |
-| [`./rocq/SymLocTypes.v`](./rocq/SymLocTypes.v) | 1,237 | 20 | 47 | Symbolic expressions, total order, concrete memory and evaluation, zones, key validity, concretization, frame theorems |
-| [`./rocq/SymLocState.v`](./rocq/SymLocState.v) | 622 | 34 | 5 | State maps and invariant, key insertion and removal, zone invalidation, lattice |
-| [`./rocq/SymLocDomain.v`](./rocq/SymLocDomain.v) | 956 | 37 | 21 | Transfer functions, scopes, `free`, recursion, Mem_exec, and the `_upstream` models |
-| [`./rocq/SymLocApi.v`](./rocq/SymLocApi.v) | 292 | 18 | 0 | Exported non-dependent `SYMBOLIC_LOCS_CORE` API (85 `api_*` values) and API-level theorems |
+| [`./rocq/SymLocTypes.v`](./rocq/SymLocTypes.v) | 2,352 | 20 | 109 | Symbolic expressions, 30-bit hash, `HptmapVerified` `kmap`/`bmap`, concrete memory and evaluation, zones, key validity, concretization, frame theorems |
+| [`./rocq/SymLocState.v`](./rocq/SymLocState.v) | 1,178 | 55 | 15 | State Patricia-tree maps and invariant, key insertion and O(log N) removal, zone invalidation, O(1)-sharing `_hc` lattice |
+| [`./rocq/SymLocDomain.v`](./rocq/SymLocDomain.v) | 1,037 | 43 | 22 | Transfer functions, scopes, `free`, recursion, Mem_exec, and the `_upstream` models |
+| [`./rocq/SymLocsCexp.v`](./rocq/SymLocsCexp.v) | 906 | 25 | 6 | Hash-consed `_hc` transfer suite, tagged CIL/Eva expression/lval lowering, bit-to-byte floor coarsening, canonical state comparison/hashing |
+| [`./rocq/SymLocApi.v`](./rocq/SymLocApi.v) | 403 | 22 | 0 | Exported non-dependent `SYMBOLIC_LOCS_CORE` API (121 `api_*` values) and API-level theorems |
 | [`./rocq/SymLocCompCertBridge.v`](./rocq/SymLocCompCertBridge.v) | 1,202 | 33 | 30 | Direct CompCert `3.18` `Clight` / `ClightBigstep` bridge |
-| [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 495 | 24 | 20 | 8 catalogued negative witnesses (5 live bugs, 2 preconditions, 1 candidate) |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 496 | 0 | 0 | Assumption audit and OCaml extraction directives |
+| [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 497 | 24 | 20 | 8 catalogued negative witnesses (5 live bugs, 2 preconditions, 1 candidate) |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 592 | 0 | 0 | Assumption audit and OCaml extraction directives |
 
-Total: `5,300` lines, `166` Theorems, `123` Lemmas, `289` proved statements, `0` `Admitted`.
+Total: `8,167` lines, `222` Theorems, `202` Lemmas, `424` proved statements, `0` `Admitted`.
 
 ### 1.4 Axiom partition
 
-All `166` theorems are audited; `unexpected_axioms` is empty.
+All `222` theorems are audited; `unexpected_axioms` is empty.
 
 | Class | Count | Where |
 | :--- | ---: | :--- |
-| Closed under the global context | `67` | `SymLocTypes.v` (`10`), `SymLocState.v` (`19`), `SymLocDomain.v` (`16`), `SymLocApi.v` (`2`), `NegativeWitnesses.v` (`12`), bridge (`8`) |
-| The 4 standard `Stdlib.Reals` axioms only | `84` | `SymLocTypes.v` (`10`), `SymLocState.v` (`15`), `SymLocDomain.v` (`21`), `SymLocApi.v` (`16`), `NegativeWitnesses.v` (`12`), bridge (`10`) |
+| Closed under the global context | `97` | `SymLocTypes.v` (`10`), `SymLocState.v` (`31`), `SymLocDomain.v` (`17`), `SymLocsCexp.v` (`14`), `SymLocApi.v` (`5`), `NegativeWitnesses.v` (`12`), bridge (`8`) |
+| The 4 standard `Stdlib.Reals` axioms only | `110` | `SymLocTypes.v` (`10`), `SymLocState.v` (`24`), `SymLocDomain.v` (`26`), `SymLocsCexp.v` (`11`), `SymLocApi.v` (`17`), `NegativeWitnesses.v` (`12`), bridge (`10`) |
 | Those 4 axioms plus CompCert's two `Events` parameters | `15` | Bridge theorems over `ClightBigstep.exec_stmt` (`bridge_stmt_*`, `bridge_sassign_frame`, the worked examples) |
 
 The 4 axioms are `ClassicalDedekindReals.sig_forall_dec`, `ClassicalDedekindReals.sig_not_dec`, `Classical_Prop.classic` and `FunctionalExtensionality.functional_extensionality_dep`. This stage differs from `Equality_core` on one point: its core files are not axiom-free. A state binds keys to abstract values of `CvalueVerified`, whose concretization `CvalTypes.gamma_cval` goes through Flocq and the real numbers of the standard library; every theorem that mentions `gamma_state` inherits the 4 axioms from there. The theorems that are purely structural (order on expressions, sortedness, well-formedness of the maps, computed instances) are closed. The two parameters are `Events.external_functions_sem` and `Events.inline_assembly_sem`, declared by CompCert itself; the bridge uses no property of them. No axiom is declared in this directory.
@@ -69,7 +70,7 @@ A refutation is a statement about the transcription of the upstream code in the 
 
 ### 2.1 Extraction
 
-[`./rocq/Extract.v`](./rocq/Extract.v) extracts exactly the `85` `SymLocApi.api_*` values to [`./rocq/extracted/symbolic_locs_core_rocq.ml`](./rocq/extracted/symbolic_locs_core_rocq.ml) (`2,964` lines) and its `.mli` (`779` lines). Gate 4 and the test suite check the hygiene properties and that a fresh extraction is byte-identical to the committed files.
+[`./rocq/Extract.v`](./rocq/Extract.v) extracts exactly the `121` `SymLocApi.api_*` values to [`./rocq/extracted/symbolic_locs_core_rocq.ml`](./rocq/extracted/symbolic_locs_core_rocq.ml) (`4,937` lines) and its `.mli` (`1,297` lines). Gate 4 and the test suite check the hygiene properties and that a fresh extraction is byte-identical to the committed files.
 
 ### 2.2 Shims
 

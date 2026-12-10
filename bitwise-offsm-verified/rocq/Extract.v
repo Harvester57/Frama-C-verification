@@ -14,6 +14,7 @@ From HptmapVerified Require HptSet.
 From BitwiseOffsmVerified Require BitwiseTypes.
 From BitwiseOffsmVerified Require OffsmValue.
 From BitwiseOffsmVerified Require OffsmDomain.
+From BitwiseOffsmVerified Require BitwiseCexp.
 From BitwiseOffsmVerified Require BitwiseOffsmApi.
 From BitwiseOffsmVerified Require BitwiseCompCertBridge.
 From BitwiseOffsmVerified Require NegativeWitnesses.
@@ -118,6 +119,27 @@ Print Assumptions OffsmDomain.bw_filter_shape_hc_wf.
 Print Assumptions OffsmDomain.bw_overwrite_hc_wf.
 Print Assumptions OffsmDomain.bw_remove_variables_wf.
 Print Assumptions OffsmDomain.bw_remove_variables_sound.
+
+(* BitwiseCexp.v (16 theorems) *)
+Print Assumptions BitwiseCexp.bw_cexp_norm_val_wf.
+Print Assumptions BitwiseCexp.bw_cexp_norm_val_sound.
+Print Assumptions BitwiseCexp.bw_cexp_inject_int_wf.
+Print Assumptions BitwiseCexp.bw_cexp_inject_int_nonpos_top.
+Print Assumptions BitwiseCexp.bw_cexp_forward_cast_int_wf.
+Print Assumptions BitwiseCexp.bw_cexp_forward_cast_int_sound.
+Print Assumptions BitwiseCexp.bw_cexp_reduced_unop_plan_float_uses_core.
+Print Assumptions BitwiseCexp.bw_cexp_reduced_unop_plan_int_narrows.
+Print Assumptions BitwiseCexp.bw_cexp_binop_prep_shift_preserves_rhs.
+Print Assumptions BitwiseCexp.bw_cexp_binop_finish_shiftlt_keeps_native.
+Print Assumptions BitwiseCexp.bw_cexp_rewrap_integer_mismatch_none.
+Print Assumptions BitwiseCexp.bw_cexp_rewrap_integer_sound_int.
+Print Assumptions BitwiseCexp.bw_cexp_reduced_cast_top_keeps_native.
+Print Assumptions BitwiseCexp.bw_cexp_store_loc_hc_wf.
+Print Assumptions BitwiseCexp.bw_cexp_store_loc_hc_sound.
+Print Assumptions BitwiseCexp.bw_cexp_extract_lval_volatile_top.
+Print Assumptions BitwiseCexp.bw_cexp_extract_lval_nonscalar_top.
+Print Assumptions BitwiseCexp.bw_cmp_offsm_refl.
+Print Assumptions BitwiseCexp.bw_cmp_offsm_or_top_refl.
 Print Assumptions OffsmDomain.bw_enter_scope_wf.
 Print Assumptions OffsmDomain.bw_enter_scope_sound.
 Print Assumptions OffsmDomain.bw_leave_scope_wf.
@@ -395,6 +417,24 @@ Extraction "bitwise_offsm_rocq.ml"
   HptSet.ps_empty
   HptSet.ps_add
   HptSet.ps_of_list
+  (* BitwiseCexp: verified expression/cast/reduced-product & comparison/hash helpers *)
+  BitwiseCexp.bw_cexp_is_single_slice
+  BitwiseCexp.bw_cexp_norm_val
+  BitwiseCexp.bw_cexp_inject_int
+  BitwiseCexp.bw_cexp_forward_cast
+  BitwiseCexp.bw_cexp_to_offsm
+  BitwiseCexp.bw_cexp_reduced_unop_plan
+  BitwiseCexp.bw_cexp_reduced_binop_prep
+  BitwiseCexp.bw_cexp_reduced_binop_finish
+  BitwiseCexp.bw_cexp_rewrap_integer
+  BitwiseCexp.bw_cexp_reduced_cast_finish
+  BitwiseCexp.bw_cexp_store_loc_hc
+  BitwiseCexp.bw_cexp_extract_lval_fold
+  BitwiseCexp.bw_cexp_overwrite_hc
+  BitwiseCexp.bw_cmp_offsm
+  BitwiseCexp.bw_cmp_offsm_or_top
+  BitwiseCexp.bw_hash_offsm
+  BitwiseCexp.bw_hash_offsm_or_top
   (* Upstream bug models: 8 operations *)
   BitwiseOffsmApi.api_ov_merge_split_rem_upstream
   BitwiseOffsmApi.api_ov_read_bit_upstream

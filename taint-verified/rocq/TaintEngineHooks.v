@@ -26,6 +26,7 @@
       ([ts_partition_merge_assign_sound]). *)
 
 From Stdlib Require Import ZArith List Bool Lia.
+From HptmapVerified Require Import HptTree HptTreeOps HptSet.
 From ModelVerified Require Import ModelTypes MemoryZone LmapBitwise.
 From TaintVerified Require Import TaintTypes TaintState TaintDomain.
 
@@ -75,16 +76,16 @@ Qed.
     taint (data and control) of every logic-written base. *)
 Theorem ts_filter_memexec_extended_keeps_taint : forall c_bases logic_written st b p,
   wf_single st -> In b logic_written ->
-  (gamma_zone (ts_data st) b p ->
-   gamma_zone (ts_data (ts_filter_memexec (memexec_extend_bases c_bases logic_written) st)) b p) /\
-  (gamma_zone (ts_control st) b p ->
-   gamma_zone (ts_control (ts_filter_memexec (memexec_extend_bases c_bases logic_written) st)) b p).
+  (gamma_tzone (ts_data st) b p ->
+   gamma_tzone (ts_data (ts_filter_memexec (memexec_extend_bases c_bases logic_written) st)) b p) /\
+  (gamma_tzone (ts_control st) b p ->
+   gamma_tzone (ts_control (ts_filter_memexec (memexec_extend_bases c_bases logic_written) st)) b p).
 Proof.
   intros c w st b p (Hd & Hc & _) Hw.
   assert (Hk : base_in_list (memexec_extend_bases c w) b = true).
   { unfold base_in_list. apply existsb_eqb_iff.
     apply memexec_extend_bases_keeps_logic_written. exact Hw. }
-  split; intros G; simpl; apply z_filter_base_sound; assumption.
+  split; intros G; simpl; apply tz_filter_base_sound; assumption.
 Qed.
 
 (** Soundness of a Mem_exec cache hit with the extended output bases: if
@@ -117,9 +118,13 @@ Qed.
 
 (** [cur] closes a tainted scope of [assumes] when it post-dominates one of
     its active tainted assume statements: [ts_filter_assumes] drops it. *)
+Definition ss_scope_closes_at_list (postdom : stmt_id -> stmt_id -> bool)
+  (cur : stmt_id) (assumes : list stmt_id) : bool :=
+  existsb (fun s => postdom cur s) assumes.
+
 Definition ss_scope_closes_at (postdom : stmt_id -> stmt_id -> bool)
   (cur : stmt_id) (assumes : stmt_set) : bool :=
-  existsb (fun s => postdom cur s) assumes.
+  ss_scope_closes_at_list postdom cur (ss_elements assumes).
 
 Definition ts_scope_closes_at (postdom : stmt_id -> stmt_id -> bool)
   (cur : stmt_id) (st : single_taint_state) : bool :=
@@ -129,14 +134,15 @@ Definition mt_scope_closes_at (postdom : stmt_id -> stmt_id -> bool)
   (cur : stmt_id) (st : multi_taint_state) : bool :=
   match st with
   | MTTop => false
-  | MTMap m => existsb (fun kv => ts_scope_closes_at postdom cur (snd kv)) m
+  | MTMap m => existsb (fun kv => ts_scope_closes_at postdom cur (snd kv)) (pt_to_list m)
   end.
 
 (** Engine decision: the partitions reaching [cur] must be joined before the
-    transfer of [cur] iff [cur] closes a tainted scope in one of them. *)
+    transfer of [cur] iff [cur] closes a tainted scope in one of them.
+    Takes [list (list stmt_id)] so the Frama-C engine hook ABI is unchanged. *)
 Definition partitions_must_merge (postdom : stmt_id -> stmt_id -> bool)
-  (cur : stmt_id) (partitions : list stmt_set) : bool :=
-  existsb (ss_scope_closes_at postdom cur) partitions.
+  (cur : stmt_id) (partitions : list (list stmt_id)) : bool :=
+  existsb (ss_scope_closes_at_list postdom cur) partitions.
 
 (** Join of all partitions, and the assignment of the post-dominator on it. *)
 Definition ts_merge_partitions (partitions : list single_taint_state) : single_taint_state :=
@@ -148,21 +154,20 @@ Definition ts_partition_merge_assign (postdom : stmt_id -> stmt_id -> bool)
   ts_assign postdom cur lv exp_deps (ts_merge_partitions partitions).
 
 Theorem ss_scope_closes_at_false_iff : forall postdom cur assumes,
-  ss_scope_closes_at postdom cur assumes = false <->
-  (forall s, In s assumes -> postdom cur s = false).
+  wf_stmt_set assumes ->
+  (ss_scope_closes_at postdom cur assumes = false <->
+   (forall s, ss_mem s assumes = true -> postdom cur s = false)).
 Proof.
-  intros postdom cur a. unfold ss_scope_closes_at. split.
+  intros postdom cur a Hwa. unfold ss_scope_closes_at, ss_scope_closes_at_list. split.
   - intros H s Hs. destruct (postdom cur s) eqn:E; [| reflexivity].
-    assert (Ht : existsb (fun s0 => postdom cur s0) a = true)
-      by (apply existsb_exists; exists s; split; assumption).
+    assert (Ht : existsb (fun s0 => postdom cur s0) (ss_elements a) = true).
+    { apply existsb_exists. exists s. split; [apply (ss_mem_spec s a Hwa); exact Hs | exact E]. }
     congruence.
-  - intros H. destruct (existsb (fun s => postdom cur s) a) eqn:E; [| reflexivity].
-    apply existsb_exists in E. destruct E as [s [Hs Hp]].
-    rewrite (H s Hs) in Hp. discriminate.
+  - intros H. destruct (existsb (fun s => postdom cur s) (ss_elements a)) eqn:E; [| reflexivity].
+    apply existsb_exists in E as [s [Hs Hp]].
+    apply (ss_mem_spec s a Hwa) in Hs. rewrite (H s Hs) in Hp. discriminate.
 Qed.
 
-(** Where [cur] closes no tainted scope, filtering keeps the state in a
-    tainted scope: partitions need no merge there. *)
 Theorem ts_scope_kept_if_not_closing : forall postdom cur st,
   wf_single st ->
   ts_scope_closes_at postdom cur st = false ->
@@ -173,25 +178,24 @@ Proof.
   apply ts_filter_assumes_active; [exact Hwf |].
   unfold ts_is_in_tainted_scope in Hsc. apply orb_true_iff in Hsc.
   destruct Hsc as [Htc | Hne]; [left; exact Htc | right].
-  destruct (ts_assumes st) as [| s rest] eqn:Ea; [discriminate |].
-  exists s. split; [left; reflexivity |].
-  unfold ts_scope_closes_at in Hnc. rewrite Ea in Hnc.
-  apply (proj1 (ss_scope_closes_at_false_iff postdom cur (s :: rest)) Hnc).
-  left. reflexivity.
+  apply negb_true_iff in Hne.
+  destruct Hwf as (_ & _ & Ha).
+  apply (ss_nonempty_inhabited _ Ha) in Hne as [s Hs].
+  exists s. split; [exact Hs |].
+  unfold ts_scope_closes_at in Hnc.
+  exact (proj1 (ss_scope_closes_at_false_iff postdom cur _ Ha) Hnc s Hs).
 Qed.
 
-(** Conversely, a statement where some partition leaves its tainted scope is
-    a statement where the engine merges. *)
 Theorem partitions_must_merge_if_scope_closed : forall postdom cur sts st,
   In st sts -> wf_single st ->
   ts_is_in_tainted_scope st = true ->
   ts_is_in_tainted_scope (ts_filter_assumes postdom cur st) = false ->
-  partitions_must_merge postdom cur (map ts_assumes sts) = true.
+  partitions_must_merge postdom cur (map (fun t => ss_elements (ts_assumes t)) sts) = true.
 Proof.
   intros postdom cur sts st Hin Hwf Hsc Hclosed.
   destruct (ts_scope_closes_at postdom cur st) eqn:E.
   - unfold partitions_must_merge. apply existsb_exists.
-    exists (ts_assumes st). split; [apply in_map; exact Hin | exact E].
+    exists (ss_elements (ts_assumes st)). split; [apply (in_map (fun t => ss_elements (ts_assumes t))); exact Hin | exact E].
   - rewrite (ts_scope_kept_if_not_closing postdom cur st Hwf E Hsc) in Hclosed.
     discriminate.
 Qed.
@@ -225,7 +229,7 @@ Lemma ts_filter_assumes_sound : forall Val env postdom cur st (m1 m2 : base_id -
   gamma_single_rel env st m1 m2 cd ->
   (cd = true ->
    ts_tainted_call st = true \/
-   exists s, In s (ts_assumes st) /\ postdom cur s = false) ->
+   exists s, ss_mem s (ts_assumes st) = true /\ postdom cur s = false) ->
   gamma_single_rel env (ts_filter_assumes postdom cur st) m1 m2 cd.
 Proof.
   intros Val env postdom cur st m1 m2 cd Hwf [Hmem _] Hact.
@@ -233,10 +237,6 @@ Proof.
   intros Hc. apply ts_filter_assumes_active; [exact Hwf | exact (Hact Hc)].
 Qed.
 
-(** Soundness of the merged post-dominator assignment (weak update, as in
-    [ts_slevel_postdom_fixed]): every pair of executions related by the join
-    of the partitions, in particular by any single partition, is related
-    after the assignment. *)
 Theorem ts_partition_merge_assign_sound : forall Val env postdom cur lv exp_deps sts
   (m1 m2 m1' m2' : base_id -> Z -> Val) cd,
   Forall wf_single sts -> wf_lval_info lv -> wf_deps exp_deps ->
@@ -244,15 +244,15 @@ Theorem ts_partition_merge_assign_sound : forall Val env postdom cur lv exp_deps
   gamma_single_rel env (ts_merge_partitions sts) m1 m2 cd ->
   (cd = true ->
    ts_tainted_call (ts_merge_partitions sts) = true \/
-   exists s, In s (ts_assumes (ts_merge_partitions sts)) /\ postdom cur s = false) ->
+   exists s, ss_mem s (ts_assumes (ts_merge_partitions sts)) = true /\ postdom cur s = false) ->
   (forall b p, 0 <= b -> in_range env b p ->
      (m1' b p = m1 b p /\ m2' b p = m2 b p) \/
-     (gamma_zone (lv_data lv) b p /\
+     (gamma_tzone (lv_data lv) b p /\
       (cd = false ->
        (forall b' p', 0 <= b' -> in_range env b' p' ->
-          (gamma_zone (lv_indirect lv) b' p' \/
-           gamma_zone (deps_data exp_deps) b' p' \/
-           gamma_zone (deps_indirect exp_deps) b' p') ->
+          (gamma_tzone (lv_indirect lv) b' p' \/
+           gamma_tzone (deps_data exp_deps) b' p' \/
+           gamma_tzone (deps_indirect exp_deps) b' p') ->
           m1 b' p' = m2 b' p') ->
        m1' b p = m2' b p))) ->
   gamma_single_rel env (ts_partition_merge_assign postdom cur lv exp_deps sts) m1' m2' cd.
@@ -266,8 +266,6 @@ Proof.
   apply ts_filter_assumes_sound; [exact Hwm | exact Hg | exact Hact].
 Qed.
 
-(** Strong-update counterpart: a merged state may still write a singleton
-    lvalue (same target in every partition). *)
 Theorem ts_partition_merge_assign_strong_sound : forall Val env postdom cur lv exp_deps sts
   (m1 m2 m1' m2' : base_id -> Z -> Val) cd,
   Forall wf_single sts -> wf_lval_info lv -> wf_deps exp_deps ->
@@ -275,14 +273,14 @@ Theorem ts_partition_merge_assign_strong_sound : forall Val env postdom cur lv e
   gamma_single_rel env (ts_merge_partitions sts) m1 m2 cd ->
   (cd = true ->
    ts_tainted_call (ts_merge_partitions sts) = true \/
-   exists s, In s (ts_assumes (ts_merge_partitions sts)) /\ postdom cur s = false) ->
+   exists s, ss_mem s (ts_assumes (ts_merge_partitions sts)) = true /\ postdom cur s = false) ->
   (forall b p, 0 <= b -> in_range env b p ->
-     if zone_memb (lv_data lv) b p then
+     if tzone_memb (lv_data lv) b p then
        (cd = false ->
         (forall b' p', 0 <= b' -> in_range env b' p' ->
-           (gamma_zone (lv_indirect lv) b' p' \/
-            gamma_zone (deps_data exp_deps) b' p' \/
-            gamma_zone (deps_indirect exp_deps) b' p') ->
+           (gamma_tzone (lv_indirect lv) b' p' \/
+            gamma_tzone (deps_data exp_deps) b' p' \/
+            gamma_tzone (deps_indirect exp_deps) b' p') ->
            m1 b' p' = m2 b' p') ->
         m1' b p = m2' b p)
      else
@@ -298,12 +296,10 @@ Proof.
   apply ts_filter_assumes_sound; [exact Hwm | exact Hg | exact Hact].
 Qed.
 
-(** The fixed #48 model [ts_slevel_postdom_fixed] is the merged assignment of
-    the two partitions with the joined target. *)
 Theorem ts_slevel_postdom_fixed_is_merge : forall postdom cur lv_f lv_t exp_deps st_f st_t,
   ts_slevel_postdom_fixed postdom cur lv_f lv_t exp_deps st_f st_t =
   ts_assign postdom cur
-    (mk_lval_info (z_join (lv_data lv_f) (lv_data lv_t))
-                  (z_join (lv_indirect lv_f) (lv_indirect lv_t)) false)
+    (mk_lval_info (tz_join (lv_data lv_f) (lv_data lv_t))
+                  (tz_join (lv_indirect lv_f) (lv_indirect lv_t)) false)
     exp_deps (ts_join st_f st_t).
 Proof. reflexivity. Qed.

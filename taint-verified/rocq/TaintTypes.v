@@ -1,17 +1,23 @@
 (** * TaintTypes: foundation of [Taint_core].
 
     Shared types, lattice operations, bit-granular taint maps over
-    [ModelVerified.LmapBitwise] and [ModelVerified.MemoryZone], and the
-    relational two-execution non-interference concretization for Frama-C
-    34.0~beta Eva's [Taint_domain].
+    [ModelVerified.LmapBitwise], canonical [HptmapVerified] Patricia-tree
+    memory zones ([TaintZone.tzone]), statement sets ([HptSet.pset]),
+    multi-namespace maps ([HptTree.ptree single_taint_state]), parametric
+    O(1) hash-consing hooks ([taint_hc_hooks]), and the relational
+    two-execution non-interference concretization for Frama-C 34.0~beta Eva's
+    [Taint_domain].
 
     All types are non-dependent so OCaml extraction produces zero
     [Obj.magic] and zero [assert false]. *)
 
 From Stdlib Require Import ZArith List Bool Lia.
+From HptmapVerified Require Import
+  HptKeyBits HptTree HptTreeOps HptCombine HptPredicates HptSet.
 From OffsetmapVerified Require Import BitVal IntIntervals TrOffset.
 From CvalueVerified Require CvalTypes.
 From ModelVerified Require Import ModelTypes MemoryZone LmapBitwise.
+From TaintVerified Require Export TaintZone.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -126,15 +132,15 @@ Definition tlmb_empty : taint_lmb := lmb_empty.
 Definition tlmb_top : taint_lmb := lmb_top.
 Definition tlmb_bottom : taint_lmb := lmb_bottom.
 
-Definition tlmb_find (env : model_env) (m : taint_lmb) (z : zone) : taint_kind :=
-  match lmb_find taint_lat_ops env m z with
+Definition tlmb_find (env : model_env) (m : taint_lmb) (z : tzone) : taint_kind :=
+  match lmb_find taint_lat_ops env m (tzone_to_zone z) with
   | Some t => t
   | None => Untainted
   end.
 
 Definition tlmb_add_binding (env : model_env) (exact : bool)
-  (m : taint_lmb) (z : zone) (t : taint_kind) : taint_lmb :=
-  lmb_add_binding taint_lat_ops env exact m z t.
+  (m : taint_lmb) (z : tzone) (t : taint_kind) : taint_lmb :=
+  lmb_add_binding taint_lat_ops env exact m (tzone_to_zone z) t.
 
 Definition tlmb_add_binding_loc (env : model_env) (exact : bool)
   (m : taint_lmb) (loc : location) (t : taint_kind) : taint_lmb :=
@@ -188,39 +194,54 @@ Proof.
 Qed.
 
 Theorem tlmb_find_sound : forall env m z f b p,
-  gamma_taint_lmb env m f -> gamma_zone z b p ->
+  wf_tzone z ->
+  gamma_taint_lmb env m f -> gamma_tzone z b p ->
   0 <= b -> in_range env b p ->
   taint_le (f b p) (tlmb_find env m z).
 Proof.
-  intros env m z f b p Hg Hz Hb Hr. unfold tlmb_find.
+  intros env m z f b p Hwz Hg Hz Hb Hr. unfold tlmb_find.
+  apply (proj2 (tzone_to_zone_gamma z b p Hwz)) in Hz.
   destruct (lmb_find_sound _ _ _ _ _ _ _ _ _ taint_lat_laws Hg Hz Hb Hr) as (x & Hx & Hle).
   rewrite Hx. exact Hle.
 Qed.
 
 Theorem tlmb_add_binding_wf : forall env exact m z t,
-  wf_taint_lmb env m -> wf_zone z -> wf_taint_lmb env (tlmb_add_binding env exact m z t).
-Proof. intros env exact m z t Hm Hz. apply lmb_add_binding_wf; assumption. Qed.
+  wf_taint_lmb env m -> wf_tzone z -> wf_taint_lmb env (tlmb_add_binding env exact m z t).
+Proof.
+  intros env exact m z t Hm Hz. unfold tlmb_add_binding.
+  apply lmb_add_binding_wf; [exact Hm | apply tzone_to_zone_wf; exact Hz].
+Qed.
 
 Theorem tlmb_add_binding_weak_sound : forall env m z t f f',
-  wf_taint_lmb env m -> wf_zone z ->
+  wf_taint_lmb env m -> wf_tzone z ->
   gamma_taint_lmb env m f ->
   (forall b p, 0 <= b -> in_range env b p ->
-     taint_le (f' b p) (f b p) \/ (gamma_zone z b p /\ taint_le (f' b p) t)) ->
+     taint_le (f' b p) (f b p) \/ (gamma_tzone z b p /\ taint_le (f' b p) t)) ->
   gamma_taint_lmb env (tlmb_add_binding env false m z t) f'.
 Proof.
-  intros env m z t f f' Hm Hz Hg Hf.
-  exact (lmb_add_binding_weak_sound _ _ _ _ _ _ _ _ _ taint_lat_laws Hm Hz Hg Hf).
+  intros env m z t f f' Hm Hz Hg Hf. unfold tlmb_add_binding.
+  eapply lmb_add_binding_weak_sound;
+    [exact taint_lat_laws | exact Hm | apply tzone_to_zone_wf; exact Hz | exact Hg |].
+  intros b p Hb Hr. destruct (Hf b p Hb Hr) as [H | [Hgz Hle]]; [left; exact H |].
+  right. split; [apply (proj2 (tzone_to_zone_gamma z b p Hz)); exact Hgz | exact Hle].
 Qed.
 
 Theorem tlmb_add_binding_exact_sound : forall env m z t f f',
-  wf_taint_lmb env m -> wf_zone z ->
+  wf_taint_lmb env m -> wf_tzone z ->
   gamma_taint_lmb env m f ->
   (forall b p, 0 <= b -> in_range env b p ->
-     if zone_memb z b p then taint_le (f' b p) t else taint_le (f' b p) (f b p)) ->
+     if tzone_memb z b p then taint_le (f' b p) t else taint_le (f' b p) (f b p)) ->
   gamma_taint_lmb env (tlmb_add_binding env true m z t) f'.
 Proof.
-  intros env m z t f f' Hm Hz Hg Hf.
-  exact (lmb_add_binding_exact_sound _ _ _ _ _ _ _ _ _ taint_lat_laws Hm Hz Hg Hf).
+  intros env m z t f f' Hm Hz Hg Hf. unfold tlmb_add_binding.
+  eapply lmb_add_binding_exact_sound;
+    [exact taint_lat_laws | exact Hm | apply tzone_to_zone_wf; exact Hz | exact Hg |].
+  intros b p Hb Hr. specialize (Hf b p Hb Hr).
+  destruct (zone_memb (tzone_to_zone z) b p) eqn:Ez, (tzone_memb z b p) eqn:Etz; try exact Hf.
+  - apply zone_memb_spec in Ez. apply (proj1 (tzone_to_zone_gamma z b p Hz)) in Ez.
+    apply tzone_memb_spec in Ez. congruence.
+  - apply tzone_memb_spec in Etz. apply (proj2 (tzone_to_zone_gamma z b p Hz)) in Etz.
+    apply zone_memb_spec in Etz. congruence.
 Qed.
 
 Theorem tlmb_add_binding_loc_wf : forall env exact m loc t,
@@ -250,7 +271,7 @@ Proof.
 Qed.
 
 (** ========================================================================= *)
-(** Section 3: Statement sets, taint namespaces, and domain states            *)
+(** Section 3: Patricia statement sets, taint namespaces, and domain states   *)
 (** ========================================================================= *)
 
 (** Statement identifiers and taint namespace identifiers (non-negative Z).
@@ -262,124 +283,248 @@ Definition ns_default : taint_ns := 0.
 Definition ns_private : taint_ns := 1.
 Definition ns_public : taint_ns := 2.
 
-(** Sorted set of active tainted assume statements in the current function. *)
-Definition stmt_set : Type := list stmt_id.
+(** Canonical Patricia set of active tainted assume statements. *)
+Definition stmt_set : Type := pset.
 
-Definition wf_stmt_set (s : stmt_set) : Prop :=
-  CvalTypes.sorted_strict s.
+Definition wf_stmt_set (s : stmt_set) : Prop := wf_pset s.
 
-Definition ss_empty : stmt_set := [].
+Definition ss_empty : stmt_set := ps_empty.
+Definition ss_is_empty (s : stmt_set) : bool := ps_is_empty s.
+Definition ss_mem (id : stmt_id) (s : stmt_set) : bool := ps_mem id s.
+Definition ss_elements (s : stmt_set) : list stmt_id := ps_elements s.
 
-Definition ss_is_empty (s : stmt_set) : bool :=
-  match s with [] => true | _ => false end.
+Definition ss_add_hc (intern : stmt_set -> stmt_set) (id : stmt_id) (s : stmt_set) : stmt_set :=
+  ps_add_hc intern id s.
+Definition ss_add (id : stmt_id) (s : stmt_set) : stmt_set := ps_add id s.
 
-Definition ss_mem (id : stmt_id) (s : stmt_set) : bool :=
-  existsb (Z.eqb id) s.
+Definition ss_remove_hc (intern : stmt_set -> stmt_set) (id : stmt_id) (s : stmt_set) : stmt_set :=
+  ps_remove_hc intern id s.
+Definition ss_remove (id : stmt_id) (s : stmt_set) : stmt_set := ps_remove id s.
 
-Definition ss_add (id : stmt_id) (s : stmt_set) : stmt_set :=
-  ls_add id s.
-
-Definition ss_remove (id : stmt_id) (s : stmt_set) : stmt_set :=
-  ls_remove id s.
-
+Definition ss_union_hc (intern : stmt_set -> stmt_set) (feq : stmt_set -> stmt_set -> bool)
+  (s1 s2 : stmt_set) : stmt_set :=
+  ps_union_hc intern feq s1 s2.
 Definition ss_union (s1 s2 : stmt_set) : stmt_set :=
-  ls_union s1 s2.
+  ps_union (fun _ _ => false) s1 s2.
 
+Definition ss_inter_hc (intern : stmt_set -> stmt_set) (feq : stmt_set -> stmt_set -> bool)
+  (s1 s2 : stmt_set) : stmt_set :=
+  ps_inter_hc intern feq s1 s2.
 Definition ss_inter (s1 s2 : stmt_set) : stmt_set :=
-  ls_inter s1 s2.
+  ps_inter (fun _ _ => false) s1 s2.
 
+Definition ss_filter_hc (intern : stmt_set -> stmt_set) (f : stmt_id -> bool) (s : stmt_set)
+  : stmt_set :=
+  ps_filter_hc intern f s.
 Definition ss_filter (f : stmt_id -> bool) (s : stmt_set) : stmt_set :=
-  ls_filter f s.
+  ps_filter f s.
 
+Definition ss_included_hc (feq : stmt_set -> stmt_set -> bool) (s1 s2 : stmt_set) : bool :=
+  ps_subset feq s1 s2.
 Definition ss_included (s1 s2 : stmt_set) : bool :=
-  forallb (fun x => ss_mem x s2) s1.
+  ps_subset (fun _ _ => false) s1 s2.
 
 Lemma ss_empty_wf : wf_stmt_set ss_empty.
-Proof. exact I. Qed.
+Proof. exact wf_ps_empty. Qed.
 
-Lemma ss_mem_spec : forall id s, ss_mem id s = true <-> In id s.
-Proof. intros id s. apply existsb_eqb_iff. Qed.
+Lemma ss_mem_spec : forall id s,
+  wf_stmt_set s -> (ss_mem id s = true <-> In id (ss_elements s)).
+Proof.
+  intros id s Hwf. unfold ss_mem, ss_elements, ps_elements.
+  rewrite in_map_iff, ps_mem_find_iff. split.
+  - intro Hf. exists (id, tt). split; [reflexivity | apply (pt_to_list_In_iff s Hwf); exact Hf].
+  - intros [[k []] [Heq Hin]]. simpl in Heq. subst k.
+    apply (pt_to_list_In_iff s Hwf). exact Hin.
+Qed.
+
+Lemma ss_add_hc_eq : forall intern id s,
+  (forall x, intern x = x) -> wf_stmt_set s ->
+  ss_add_hc intern id s = ss_add id s.
+Proof.
+  intros intern id s Hi Hwf. unfold ss_add_hc, ss_add, ps_add_hc, ps_add.
+  apply wf_ptree_canonical;
+    [apply wf_pt_add_hc; assumption | apply wf_pt_add; exact Hwf |].
+  intro k. rewrite pt_find_add_hc, pt_find_add by assumption. reflexivity.
+Qed.
 
 Lemma ss_add_wf : forall id s, wf_stmt_set s -> wf_stmt_set (ss_add id s).
-Proof. intros id s H. apply ls_add_sorted. exact H. Qed.
+Proof. intros id s H. apply wf_ps_add. exact H. Qed.
 
 Lemma ss_add_in : forall id s k,
-  wf_stmt_set s -> (In k (ss_add id s) <-> k = id \/ In k s).
-Proof. intros id s k H. apply ls_add_in. exact H. Qed.
+  wf_stmt_set s -> (ss_mem k (ss_add id s) = true <-> k = id \/ ss_mem k s = true).
+Proof.
+  intros id s k H. unfold ss_mem, ss_add. rewrite ps_mem_add by exact H.
+  rewrite orb_true_iff, Z.eqb_eq. tauto.
+Qed.
+
+Lemma ss_remove_hc_eq : forall intern id s,
+  (forall x, intern x = x) -> wf_stmt_set s ->
+  ss_remove_hc intern id s = ss_remove id s.
+Proof.
+  intros intern id s Hi Hwf. unfold ss_remove_hc, ss_remove, ps_remove_hc, ps_remove.
+  apply wf_ptree_canonical;
+    [apply wf_pt_remove_hc; assumption | apply wf_pt_remove; exact Hwf |].
+  intro k. rewrite pt_find_remove_hc, pt_find_remove by assumption. reflexivity.
+Qed.
 
 Lemma ss_remove_wf : forall id s, wf_stmt_set s -> wf_stmt_set (ss_remove id s).
-Proof. intros id s H. apply ls_remove_sorted. exact H. Qed.
+Proof. intros id s H. apply wf_ps_remove. exact H. Qed.
 
 Lemma ss_remove_in : forall id s k,
-  wf_stmt_set s -> (In k (ss_remove id s) <-> k <> id /\ In k s).
-Proof. intros id s k H. apply ls_remove_in. exact H. Qed.
+  wf_stmt_set s -> (ss_mem k (ss_remove id s) = true <-> k <> id /\ ss_mem k s = true).
+Proof.
+  intros id s k H. unfold ss_mem, ss_remove. rewrite ps_mem_remove by exact H.
+  rewrite andb_true_iff, negb_true_iff, Z.eqb_neq. tauto.
+Qed.
+
+Lemma ss_union_hc_eq : forall intern feq s1 s2,
+  (forall x, intern x = x) ->
+  (forall a b, feq a b = true -> forall k, pt_find k a = pt_find k b) ->
+  wf_stmt_set s1 -> wf_stmt_set s2 ->
+  ss_union_hc intern feq s1 s2 = ss_union s1 s2.
+Proof.
+  intros intern feq s1 s2 Hi Hfeq H1 H2. unfold ss_union_hc, ss_union, ps_union, ps_union_hc.
+  destruct (pt_join_hc_spec intern feq (fun _ _ => true) (fun _ _ _ => tt)
+              Hi Hfeq (fun u1 u2 _ => match u1, u2 with tt, tt => eq_refl end)
+              (fun _ u => match u with tt => eq_refl end) s1 s2 H1 H2) as [Hwa Hfa].
+  destruct (pt_join_hc_spec (fun x => x) (fun _ _ => false) (fun _ _ => true) (fun _ _ _ => tt)
+              (fun _ => eq_refl) (fun _ _ H => ltac:(discriminate))
+              (fun u1 u2 _ => match u1, u2 with tt, tt => eq_refl end)
+              (fun _ u => match u with tt => eq_refl end) s1 s2 H1 H2) as [Hwb Hfb].
+  apply wf_ptree_canonical; [exact Hwa | exact Hwb |].
+  intro k. rewrite Hfa, Hfb. reflexivity.
+Qed.
 
 Lemma ss_union_wf : forall s1 s2,
   wf_stmt_set s1 -> wf_stmt_set s2 -> wf_stmt_set (ss_union s1 s2).
-Proof. intros s1 s2 H1 H2. apply ls_union_sorted; assumption. Qed.
+Proof.
+  intros s1 s2 H1 H2. apply wf_ps_union; [intros ? ? H; discriminate | exact H1 | exact H2].
+Qed.
 
 Lemma ss_union_in : forall s1 s2 k,
   wf_stmt_set s1 -> wf_stmt_set s2 ->
-  (In k (ss_union s1 s2) <-> In k s1 \/ In k s2).
-Proof. intros s1 s2 k H1 H2. apply ls_union_in; assumption. Qed.
+  (ss_mem k (ss_union s1 s2) = true <-> ss_mem k s1 = true \/ ss_mem k s2 = true).
+Proof.
+  intros s1 s2 k H1 H2. unfold ss_mem, ss_union.
+  rewrite ps_mem_union by (assumption || (intros ? ? H; discriminate)).
+  apply orb_true_iff.
+Qed.
+
+Lemma ss_inter_hc_eq : forall intern feq s1 s2,
+  (forall x, intern x = x) ->
+  (forall a b, feq a b = true -> forall k, pt_find k a = pt_find k b) ->
+  wf_stmt_set s1 -> wf_stmt_set s2 ->
+  ss_inter_hc intern feq s1 s2 = ss_inter s1 s2.
+Proof.
+  intros intern feq s1 s2 Hi Hfeq H1 H2. unfold ss_inter_hc, ss_inter, ps_inter, ps_inter_hc.
+  destruct (pt_inter_hc_spec intern feq (fun _ _ => true) (fun _ _ _ => Some tt)
+              Hi Hfeq (fun u1 u2 _ => match u1, u2 with tt, tt => eq_refl end)
+              (fun _ u => match u with tt => eq_refl end) s1 s2 H1 H2) as [Hwa Hfa].
+  destruct (pt_inter_hc_spec (fun x => x) (fun _ _ => false) (fun _ _ => true) (fun _ _ _ => Some tt)
+              (fun _ => eq_refl) (fun _ _ H => ltac:(discriminate))
+              (fun u1 u2 _ => match u1, u2 with tt, tt => eq_refl end)
+              (fun _ u => match u with tt => eq_refl end) s1 s2 H1 H2) as [Hwb Hfb].
+  apply wf_ptree_canonical; [exact Hwa | exact Hwb |].
+  intro k. rewrite Hfa, Hfb. reflexivity.
+Qed.
 
 Lemma ss_inter_wf : forall s1 s2,
   wf_stmt_set s1 -> wf_stmt_set s2 -> wf_stmt_set (ss_inter s1 s2).
-Proof. intros s1 s2 H1 H2. apply ls_inter_sorted; assumption. Qed.
+Proof.
+  intros s1 s2 H1 H2. apply wf_ps_inter; [intros ? ? H; discriminate | exact H1 | exact H2].
+Qed.
 
 Lemma ss_inter_in : forall s1 s2 k,
   wf_stmt_set s1 -> wf_stmt_set s2 ->
-  (In k (ss_inter s1 s2) <-> In k s1 /\ In k s2).
-Proof. intros s1 s2 k H1 H2. apply ls_inter_in; assumption. Qed.
-
-Lemma ss_filter_wf : forall f s, wf_stmt_set s -> wf_stmt_set (ss_filter f s).
-Proof. intros f s H. apply ls_filter_sorted. exact H. Qed.
-
-Lemma ss_filter_in : forall f s k,
-  wf_stmt_set s -> (In k (ss_filter f s) <-> f k = true /\ In k s).
-Proof. intros f s k H. apply ls_filter_in. exact H. Qed.
-
-Lemma ss_included_spec : forall s1 s2,
-  ss_included s1 s2 = true <-> (forall x, In x s1 -> In x s2).
+  (ss_mem k (ss_inter s1 s2) = true <-> ss_mem k s1 = true /\ ss_mem k s2 = true).
 Proof.
-  intros s1 s2. unfold ss_included. rewrite forallb_forall.
-  split; intros H x Hx; [apply ss_mem_spec; apply H; exact Hx | apply ss_mem_spec; apply H; exact Hx].
+  intros s1 s2 k H1 H2. unfold ss_mem, ss_inter.
+  rewrite ps_mem_inter by (assumption || (intros ? ? H; discriminate)).
+  apply andb_true_iff.
 Qed.
 
-Lemma ss_included_refl : forall s, ss_included s s = true.
-Proof. intros s. apply ss_included_spec. tauto. Qed.
-
-Lemma ss_is_empty_spec : forall s, ss_is_empty s = true <-> s = [].
+Lemma ss_filter_hc_eq : forall intern f s,
+  (forall x, intern x = x) -> wf_stmt_set s ->
+  ss_filter_hc intern f s = ss_filter f s.
 Proof.
-  intros [| x r]; simpl; split; intros H; try reflexivity; try discriminate.
+  intros intern f s Hi Hwf. unfold ss_filter_hc, ss_filter, ps_filter, ps_filter_hc.
+  apply wf_ptree_canonical;
+    [apply wf_pt_filter_hc; assumption | apply wf_pt_filter_hc; [intro; reflexivity | exact Hwf] |].
+  intro k. rewrite !pt_find_filter_hc by ((intro; reflexivity) || assumption). reflexivity.
+Qed.
+
+Lemma ss_filter_wf : forall f s, wf_stmt_set s -> wf_stmt_set (ss_filter f s).
+Proof. intros f s H. apply wf_ps_filter. exact H. Qed.
+
+Lemma ss_filter_in : forall f s k,
+  wf_stmt_set s -> (ss_mem k (ss_filter f s) = true <-> f k = true /\ ss_mem k s = true).
+Proof.
+  intros f s k H. unfold ss_mem, ss_filter. rewrite ps_mem_filter by exact H.
+  rewrite andb_true_iff. tauto.
+Qed.
+
+Lemma ss_included_hc_eq : forall feq s1 s2,
+  (forall a b, feq a b = true -> forall k, pt_find k a = pt_find k b) ->
+  wf_stmt_set s1 -> wf_stmt_set s2 ->
+  ss_included_hc feq s1 s2 = ss_included s1 s2.
+Proof.
+  intros feq s1 s2 Hfeq H1 H2. unfold ss_included_hc, ss_included.
+  apply eq_true_iff_eq.
+  rewrite ps_subset_iff by assumption.
+  rewrite ps_subset_iff by (assumption || (intros ? ? H; discriminate)).
+  reflexivity.
+Qed.
+
+Lemma ss_included_spec : forall s1 s2,
+  wf_stmt_set s1 -> wf_stmt_set s2 ->
+  (ss_included s1 s2 = true <-> (forall x, ss_mem x s1 = true -> ss_mem x s2 = true)).
+Proof.
+  intros s1 s2 H1 H2. unfold ss_included, ss_mem.
+  apply ps_subset_iff; [intros ? ? H; discriminate | exact H1 | exact H2].
+Qed.
+
+Lemma ss_included_refl : forall s, wf_stmt_set s -> ss_included s s = true.
+Proof. intros s H. apply ss_included_spec; [exact H | exact H | auto]. Qed.
+
+Lemma ss_is_empty_spec : forall s, ss_is_empty s = true <-> s = ss_empty.
+Proof.
+  intros [| k v | p b l r]; simpl; split; intros H; try reflexivity; discriminate.
 Qed.
 
 Lemma ss_nonempty_inhabited : forall s,
-  ss_is_empty s = false <-> exists x, In x s.
+  wf_stmt_set s -> (ss_is_empty s = false <-> exists x, ss_mem x s = true).
 Proof.
-  intros [| x r]; simpl; split; intros H; try discriminate.
-  - destruct H as [y []].
-  - exists x. left. reflexivity.
-  - reflexivity.
+  intros s Hwf. split.
+  - intro Hne. destruct (pt_to_list s) as [| [k []] r] eqn:El.
+    + exfalso. assert (Hemp : s = Empty).
+      { apply wf_ptree_canonical; [exact Hwf | exact wf_pt_empty |].
+        intro k0. destruct (pt_find k0 s) as [v0 |] eqn:Ek0; [| reflexivity].
+        pose proof (proj2 (pt_to_list_In_iff s Hwf k0 v0) Ek0) as Hin.
+        rewrite El in Hin. contradiction. }
+      subst s. discriminate.
+    + exists k. unfold ss_mem. rewrite ps_mem_find_iff.
+      apply (pt_to_list_In_iff s Hwf). rewrite El. left. reflexivity.
+  - intros [x Hx]. destruct s; [| reflexivity | reflexivity].
+    unfold ss_mem, ps_mem, pt_mem in Hx; discriminate.
 Qed.
 
 (** Single-taint abstract state, mirroring Frama-C [Taint_domain.taint_state].
-    - [ts_data]: over-approximation of bits tainted by direct data flow;
-    - [ts_control]: over-approximation of bits tainted by indirect/control flow;
-    - [ts_assumes]: sorted set of active tainted assume statements in the
+    - [ts_data]: Patricia-backed zone of bits tainted by direct data flow;
+    - [ts_control]: Patricia-backed zone of bits tainted by indirect/control flow;
+    - [ts_assumes]: Patricia set of active tainted assume statements in the
       current function;
     - [ts_tainted_call]: whether the current call executes under a tainted
       control condition from a caller (or top control scope). *)
 Record single_taint_state : Type := mk_single_taint {
-  ts_data : zone;
-  ts_control : zone;
+  ts_data : tzone;
+  ts_control : tzone;
   ts_assumes : stmt_set;
   ts_tainted_call : bool
 }.
 
 Definition wf_single (st : single_taint_state) : Prop :=
-  wf_zone (ts_data st) /\
-  wf_zone (ts_control st) /\
+  wf_tzone (ts_data st) /\
+  wf_tzone (ts_control st) /\
   wf_stmt_set (ts_assumes st).
 
 Definition ts_is_in_tainted_scope (st : single_taint_state) : bool :=
@@ -388,23 +533,24 @@ Definition ts_is_in_tainted_scope (st : single_taint_state) : bool :=
 (** Bit-level taint classification of a single-taint state:
     [Direct] if in [ts_data], else [Indirect] if in [ts_control], else [Untainted]. *)
 Definition ts_bit_taint (st : single_taint_state) (b : base_id) (p : Z) : taint_kind :=
-  if zone_memb (ts_data st) b p then Direct
-  else if zone_memb (ts_control st) b p then Indirect
+  if tzone_memb (ts_data st) b p then Direct
+  else if tzone_memb (ts_control st) b p then Indirect
   else Untainted.
 
 (** Multi-taint abstract state, mirroring Frama-C [LatticeMultiTaint.t]:
-    either [MTTop] or a sorted map from non-negative namespace IDs to
-    [single_taint_state]. Unbound namespaces default to the empty state. *)
+    either [MTTop] or a canonical [HptmapVerified] Patricia map from
+    non-negative namespace IDs to [single_taint_state]. Unbound namespaces
+    default to the empty state. *)
 Inductive multi_taint_state : Type :=
 | MTTop
-| MTMap (m : list (taint_ns * single_taint_state)).
+| MTMap (m : ptree single_taint_state).
 
 Definition wf_multi (st : multi_taint_state) : Prop :=
   match st with
   | MTTop => True
   | MTMap m =>
-      sorted_keys m /\
-      Forall (fun kv => 0 <= fst kv /\ wf_single (snd kv)) m
+      wf_ptree m /\
+      forall ns ts, pt_find ns m = Some ts -> 0 <= ns /\ wf_single ts
   end.
 
 Inductive or_top (A : Type) : Type :=
@@ -419,48 +565,62 @@ Record taint_names_by_kind : Type := mk_taint_names_by_kind {
   indirect_taint_names : list taint_ns
 }.
 
+(** Parametric pure hash-consing and O(1) subtree-sharing hooks supplied by
+    an OCaml adapter (with [taint_hc_default] as the pure identity default). *)
+Record taint_hc_hooks : Type := mk_taint_hc_hooks {
+  thc_intern_tz : ptree int_intervals -> ptree int_intervals;
+  thc_fast_eq_tz : ptree int_intervals -> ptree int_intervals -> bool;
+  thc_val_eq_itv : int_intervals -> int_intervals -> bool;
+  thc_intern_ss : stmt_set -> stmt_set;
+  thc_fast_eq_ss : stmt_set -> stmt_set -> bool;
+  thc_intern_mt : ptree single_taint_state -> ptree single_taint_state;
+  thc_fast_eq_mt : ptree single_taint_state -> ptree single_taint_state -> bool;
+  thc_val_eq_ts : single_taint_state -> single_taint_state -> bool
+}.
+
+Definition wf_taint_hc_hooks (h : taint_hc_hooks) : Prop :=
+  (forall t, thc_intern_tz h t = t) /\
+  (forall a b, thc_fast_eq_tz h a b = true -> forall k, pt_find k a = pt_find k b) /\
+  (forall v1 v2, thc_val_eq_itv h v1 v2 = true -> v1 = v2) /\
+  (forall t, thc_intern_ss h t = t) /\
+  (forall a b, thc_fast_eq_ss h a b = true -> forall k, pt_find k a = pt_find k b) /\
+  (forall t, thc_intern_mt h t = t) /\
+  (forall a b, thc_fast_eq_mt h a b = true -> forall k, pt_find k a = pt_find k b) /\
+  (forall v1 v2, thc_val_eq_ts h v1 v2 = true -> v1 = v2).
+
+Definition taint_hc_default : taint_hc_hooks :=
+  mk_taint_hc_hooks
+    (fun t => t) (fun _ _ => false) (fun _ _ => false)
+    (fun t => t) (fun _ _ => false)
+    (fun t => t) (fun _ _ => false) (fun _ _ => false).
+
+Lemma taint_hc_default_wf : wf_taint_hc_hooks taint_hc_default.
+Proof. repeat split; simpl; intros; try reflexivity; discriminate. Qed.
+
 (** ========================================================================= *)
 (** Section 4: Relational two-execution non-interference concretization       *)
 (** ========================================================================= *)
 
-(** Two-execution non-interference concretization for a single taint state,
-    polymorphic over the concrete bit/byte value type [Val].
-
-    A concrete execution pair [(m1, m2)] with control-divergence flag
-    [ctrl_diff] is concretized by [st] when:
-    1. Every valid bit [(b, p)] where [m1 b p <> m2 b p] belongs to
-       [ts_data st] or [ts_control st];
-    2. Whenever the two executions are on a divergent control path
-       ([ctrl_diff = true]), the abstract state records an active tainted
-       control scope ([ts_is_in_tainted_scope st = true]). *)
 Definition gamma_single_rel {Val : Type} (env : model_env)
   (st : single_taint_state) (m1 m2 : base_id -> Z -> Val) (ctrl_diff : bool) : Prop :=
   (forall b p, 0 <= b -> in_range env b p ->
-     ~ gamma_zone (ts_data st) b p ->
-     ~ gamma_zone (ts_control st) b p ->
+     ~ gamma_tzone (ts_data st) b p ->
+     ~ gamma_tzone (ts_control st) b p ->
      m1 b p = m2 b p) /\
   (ctrl_diff = true -> ts_is_in_tainted_scope st = true).
 
-(** Provenance consistency: every valid bit whose provenance is [Untainted]
-    agrees between [m1] and [m2]. *)
 Definition prov_consistent {Val : Type} (env : model_env)
   (m1 m2 : base_id -> Z -> Val) (prov : base_id -> Z -> taint_kind) : Prop :=
   forall b p, 0 <= b -> in_range env b p ->
     prov b p = Untainted -> m1 b p = m2 b p.
 
-(** Provenance-refined relational concretization distinguishing direct
-    (data-flow) vs indirect (control-flow) taint cleanly:
-    - [prov b p = Direct] implies [(b, p)] is in [ts_data st];
-    - [prov b p = Indirect] implies [(b, p)] is in [ts_data st] or
-      [ts_control st];
-    - [ctrl_diff = true] implies [ts_is_in_tainted_scope st = true]. *)
 Definition gamma_single_prov {Val : Type} (env : model_env)
   (st : single_taint_state) (m1 m2 : base_id -> Z -> Val)
   (prov : base_id -> Z -> taint_kind) (ctrl_diff : bool) : Prop :=
   prov_consistent env m1 m2 prov /\
   (forall b p, 0 <= b -> in_range env b p ->
-     (prov b p = Direct -> gamma_zone (ts_data st) b p) /\
-     (prov b p = Indirect -> gamma_zone (ts_data st) b p \/ gamma_zone (ts_control st) b p)) /\
+     (prov b p = Direct -> gamma_tzone (ts_data st) b p) /\
+     (prov b p = Indirect -> gamma_tzone (ts_data st) b p \/ gamma_tzone (ts_control st) b p)) /\
   (ctrl_diff = true -> ts_is_in_tainted_scope st = true).
 
 Theorem gamma_single_prov_implies_rel : forall Val env st (m1 m2 : base_id -> Z -> Val) prov cd,
@@ -484,10 +644,10 @@ Theorem gamma_single_rel_untainted_agree : forall Val env st (m1 m2 : base_id ->
 Proof.
   intros Val env st m1 m2 cd b p [Hmem _] Hb Hr Hunt.
   unfold ts_bit_taint in Hunt.
-  destruct (zone_memb (ts_data st) b p) eqn:Ed; [discriminate |].
-  destruct (zone_memb (ts_control st) b p) eqn:Ec; [discriminate |].
+  destruct (tzone_memb (ts_data st) b p) eqn:Ed; [discriminate |].
+  destruct (tzone_memb (ts_control st) b p) eqn:Ec; [discriminate |].
   apply Hmem; try assumption; intros Hz;
-    apply zone_memb_spec in Hz; congruence.
+    apply tzone_memb_spec in Hz; congruence.
 Qed.
 
 Theorem gamma_single_prov_taint_le : forall Val env st (m1 m2 : base_id -> Z -> Val) prov cd b p,
@@ -499,28 +659,25 @@ Proof.
   destruct (Hprov b p Hb Hr) as [Hd Hi].
   unfold ts_bit_taint, taint_le, taint_rank.
   destruct (prov b p) eqn:Ep.
-  - destruct (zone_memb (ts_data st) b p), (zone_memb (ts_control st) b p); simpl; lia.
-  - destruct (Hi eq_refl) as [Hz | Hz]; apply zone_memb_spec in Hz; rewrite Hz.
+  - destruct (tzone_memb (ts_data st) b p), (tzone_memb (ts_control st) b p); simpl; lia.
+  - destruct (Hi eq_refl) as [Hz | Hz]; apply tzone_memb_spec in Hz; rewrite Hz.
     + simpl. lia.
-    + destruct (zone_memb (ts_data st) b p); simpl; lia.
-  - pose proof (Hd eq_refl) as Hz. apply zone_memb_spec in Hz. rewrite Hz. simpl. lia.
+    + destruct (tzone_memb (ts_data st) b p); simpl; lia.
+  - pose proof (Hd eq_refl) as Hz. apply tzone_memb_spec in Hz. rewrite Hz. simpl. lia.
 Qed.
 
 (** Default empty single-taint state for unbound namespaces. *)
 Definition ts_empty : single_taint_state :=
-  mk_single_taint z_bottom z_bottom ss_empty false.
+  mk_single_taint tz_bottom tz_bottom ss_empty false.
 
-(** Lookup of a namespace in a multi-taint map (unbound -> [ts_empty]). *)
-Definition mt_find_or_empty (ns : taint_ns) (m : list (taint_ns * single_taint_state))
+(** Lookup of a namespace in a multi-taint Patricia map (unbound -> [ts_empty]). *)
+Definition mt_find_or_empty (ns : taint_ns) (m : ptree single_taint_state)
   : single_taint_state :=
-  match am_find ns m with
+  match pt_find ns m with
   | Some st => st
   | None => ts_empty
   end.
 
-(** Multi-taint relational concretization: parameterized by a namespace [ns],
-    [MTTop] concretizes every execution pair; [MTMap m] concretizes pairs
-    according to [mt_find_or_empty ns m]. *)
 Definition gamma_multi_rel {Val : Type} (env : model_env) (ns : taint_ns)
   (st : multi_taint_state) (m1 m2 : base_id -> Z -> Val) (ctrl_diff : bool) : Prop :=
   match st with
@@ -567,7 +724,7 @@ Theorem ts_to_lmb_sound : forall Val env st (m1 m2 : base_id -> Z -> Val) prov c
 Proof.
   intros Val env st m1 m2 prov cd (Hd & Hc & _) (_ & Hprov & _).
   unfold ts_to_lmb.
-  set (f_ctrl := fun b p => if zone_memb (ts_control st) b p then Indirect else Untainted).
+  set (f_ctrl := fun b p => if tzone_memb (ts_control st) b p then Indirect else Untainted).
   assert (Hstep1 : gamma_taint_lmb env
                      (tlmb_add_binding env false tlmb_empty (ts_control st) Indirect) f_ctrl).
   { eapply tlmb_add_binding_weak_sound with (f := fun _ _ => Untainted).
@@ -575,8 +732,8 @@ Proof.
     - exact Hc.
     - apply gamma_lmb_empty. intros b p Hb Hr. unfold taint_le, taint_rank; simpl; lia.
     - intros b p Hb Hr. unfold f_ctrl.
-      destruct (zone_memb (ts_control st) b p) eqn:Ec.
-      + right. split; [apply zone_memb_spec; exact Ec | unfold taint_le, taint_rank; simpl; lia].
+      destruct (tzone_memb (ts_control st) b p) eqn:Ec.
+      + right. split; [apply tzone_memb_spec; exact Ec | unfold taint_le, taint_rank; simpl; lia].
       + left. unfold taint_le, taint_rank; simpl; lia. }
   eapply tlmb_add_binding_weak_sound with (f := f_ctrl).
   - apply tlmb_add_binding_wf; [apply tlmb_empty_wf | exact Hc].
@@ -585,11 +742,10 @@ Proof.
   - intros b p Hb Hr. destruct (Hprov b p Hb Hr) as [Hdir Hind].
     destruct (prov b p) eqn:Ep.
     + left. unfold taint_le, taint_rank, f_ctrl.
-      destruct (zone_memb (ts_control st) b p); simpl; lia.
+      destruct (tzone_memb (ts_control st) b p); simpl; lia.
     + destruct (Hind eq_refl) as [Hzd | Hzc].
       * right. split; [exact Hzd | unfold taint_le, taint_rank; simpl; lia].
-      * left. unfold f_ctrl. apply zone_memb_spec in Hzc. rewrite Hzc.
+      * left. unfold f_ctrl. apply tzone_memb_spec in Hzc. rewrite Hzc.
         unfold taint_le, taint_rank; simpl; lia.
     + right. split; [apply Hdir; reflexivity | unfold taint_le, taint_rank; simpl; lia].
 Qed.
-

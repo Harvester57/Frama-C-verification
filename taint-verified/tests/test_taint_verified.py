@@ -19,10 +19,12 @@ DIFF_DIR = PROTO_ROOT / "diff"
 PLAN_DOC = REPO_ROOT / "docs" / "PLAN_TAINT_VERIFIED.md"
 
 CORE_V_FILES: tuple[str, ...] = (
+    "TaintZone.v",
     "TaintTypes.v",
     "TaintState.v",
     "TaintDomain.v",
     "TaintEngineHooks.v",
+    "TaintCexp.v",
     "TaintApi.v",
     "TaintCompCertBridge.v",
     "NegativeWitnesses.v",
@@ -138,6 +140,47 @@ REQUIRED_TAINT_OPS: tuple[str, ...] = (
     "api_ts_merge_partitions",
     "api_ts_partition_merge_assign",
     "api_ts_slevel_postdom_fixed",
+    # Stage D HptmapVerified + TaintCexp (40)
+    "api_mk_taint_hc_hooks",
+    "api_tzone_of_map_hc",
+    "api_tz_add_hc",
+    "api_tz_join_hc",
+    "api_tz_narrow_hc",
+    "api_tz_diff_hc",
+    "api_tz_is_included_hc",
+    "api_tz_intersects_hc",
+    "api_tz_to_list",
+    "api_ss_elements",
+    "api_mt_all_assumes",
+    "api_mt_bindings",
+    "api_mt_find_ns",
+    "api_mt_join_hc",
+    "api_mt_widen_hc",
+    "api_mt_narrow_hc",
+    "api_mt_is_included_hc",
+    "api_mt_is_tainted_hc",
+    "api_mt_remove_bases_hc",
+    "api_mt_filter_hc",
+    "api_mt_reuse_hc",
+    "api_mt_assign_hc",
+    "api_mt_assume_hc",
+    "api_mt_start_call_hc",
+    "api_mt_finalize_call_hc",
+    "api_mt_start_recursive_call_hc",
+    "api_mt_finalize_recursive_call_hc",
+    "api_mt_enter_scope_hc",
+    "api_mt_leave_scope_hc",
+    "api_mt_acsl_taint_hc",
+    "api_mt_acsl_untaint_hc",
+    "api_mt_logic_assign_hc",
+    "api_mt_auto_taint_buf_hc",
+    "api_mt_assign_interference_hc",
+    "api_mt_assume_interference_hc",
+    "api_mt_logic_assign_deps_hc",
+    "api_join_auto_target",
+    "api_mt_apply_auto_taint_hc",
+    "api_eval_taint_pred_hc",
+    "api_reduce_taint_pred_hc",
 )
 
 CONFIRMED_DEFECT_ISSUES: tuple[int, ...] = (33, 34, 43, 44, 45, 46, 47, 48)
@@ -428,7 +471,7 @@ def test_engine_hooks_exported_with_soundness_theorems() -> None:
     ):
         assert re.search(rf"^Theorem {thm} ", api, flags=re.MULTILINE)
         assert f"Print Assumptions TaintApi.{thm}." in extract
-    assert "Definition api_exported_ops : Z := 100." in api
+    assert "Definition api_exported_ops : Z := 140." in api
     assert "Admitted" not in hooks
 
 

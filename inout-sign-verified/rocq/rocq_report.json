@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 49.076,
+  "build_time_seconds": 58.166,
   "inout_sign_build_warning_count": 1,
   "admitted_count": 0,
   "zero_custom_axioms": true,
@@ -28,12 +28,12 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/inout_sign_core_rocq.ml": "bf1e7595166c8f8ef9d9a923e9885a1b2f781924208a9ef73615e4bca8f83549",
-    "extracted/inout_sign_core_rocq.mli": "b17db0a45d533dfc5d575d008106a1179c85e72a6e3dbfe56e3b9d95c1775527"
+    "extracted/inout_sign_core_rocq.ml": "c6b7338e3a1eeb09aa27095ef8ee946e0f455cecb622a8d6f6f28f16d313c20f",
+    "extracted/inout_sign_core_rocq.mli": "b087eebe936ea8659945c5c20b290662fd09d7105e275d76af0367165ab8ee2a"
   },
-  "exported_operations_count": 103,
-  "assumptions_checked": 212,
-  "closed_under_global_context_count": 181,
+  "exported_operations_count": 113,
+  "assumptions_checked": 228,
+  "closed_under_global_context_count": 197,
   "stdlib_reals_only_count": 25,
   "stdlib_reals_and_compcert_count": 6,
   "allowed_stdlib_reals_axioms": [
@@ -50,6 +50,7 @@
   "assumption_file_max_class": {
     "SignValue.v": "reals",
     "SimpleMemory.v": "reals",
+    "SignCexp.v": "closed",
     "InoutDomain.v": "reals",
     "HcexprsSpec.v": "reals",
     "InoutSignApi.v": "reals",
@@ -64,6 +65,11 @@
     },
     "SimpleMemory.v": {
       "closed": 62,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "SignCexp.v": {
+      "closed": 16,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -203,6 +209,22 @@
     "SimpleMemory.sign_narrow_sound",
     "SimpleMemory.sign_narrow_hc_sound",
     "SimpleMemory.sign_add_exact",
+    "SignCexp.sc_sign_code_bound",
+    "SignCexp.sc_sign_code_inj",
+    "SignCexp.sc_sign_cmp_refl",
+    "SignCexp.sc_sign_cmp_eq",
+    "SignCexp.sc_constant_sound",
+    "SignCexp.sc_forward_unop_neg_sound",
+    "SignCexp.sc_forward_unop_lnot_sound",
+    "SignCexp.sc_forward_unop_bnot_signed_sound",
+    "SignCexp.sc_find_hc_sound",
+    "SignCexp.sc_bind_loc_hc_wf",
+    "SignCexp.sc_bind_loc_hc_value_sound",
+    "SignCexp.sc_bind_loc_hc_bottom_sound",
+    "SignCexp.sc_bind_entries_hc_wf",
+    "SignCexp.sc_assign_hc_wf",
+    "SignCexp.sc_start_call_hc_wf",
+    "SignCexp.sc_finalize_call_hc_wf",
     "InoutDomain.io_empty_wf",
     "InoutDomain.io_top_wf",
     "InoutDomain.io_empty_sound",
@@ -311,12 +333,13 @@
     "InoutSignCompCertBridge.bridge_exec_stmt_frame",
     "InoutSignCompCertBridge.bridge_exec_stmt_outputs"
   ],
-  "theorem_count": 212,
+  "theorem_count": 228,
   "lemma_count": 112,
-  "total_proved_statements": 324,
+  "total_proved_statements": 340,
   "theorems_by_file": {
     "SignValue.v": 47,
     "SimpleMemory.v": 62,
+    "SignCexp.v": 16,
     "InoutDomain.v": 30,
     "HcexprsSpec.v": 13,
     "InoutSignApi.v": 8,
@@ -327,6 +350,7 @@
   "lemmas_by_file": {
     "SignValue.v": 17,
     "SimpleMemory.v": 39,
+    "SignCexp.v": 0,
     "InoutDomain.v": 18,
     "HcexprsSpec.v": 6,
     "InoutSignApi.v": 1,
@@ -334,21 +358,22 @@
     "NegativeWitnesses.v": 2,
     "Extract.v": 0
   },
-  "rocq_loc_total": 5107,
+  "rocq_loc_total": 5436,
   "rocq_loc_by_file": {
     "SignValue.v": 866,
     "SimpleMemory.v": 1417,
+    "SignCexp.v": 271,
     "InoutDomain.v": 650,
     "HcexprsSpec.v": 506,
-    "InoutSignApi.v": 281,
+    "InoutSignApi.v": 311,
     "InoutSignCompCertBridge.v": 684,
     "NegativeWitnesses.v": 200,
-    "Extract.v": 503
+    "Extract.v": 531
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/inout_sign_core_rocq.ml": 3170,
-    "extracted/inout_sign_core_rocq.mli": 1015
+    "extracted/inout_sign_core_rocq.ml": 3375,
+    "extracted/inout_sign_core_rocq.mli": 1090
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",
