@@ -210,11 +210,11 @@ def cmd_eva_bench(label: str, root: Path, out_path: Path) -> int:
         rc = 0
         alarms = 0
         for _ in range(reps):
-            r0 = resource.getrusage(resource.RUSAGE_CHILDREN)
+            r0 = resource.getrusage(resource.RUSAGE_CHILDREN)  # type: ignore[attr-defined]
             t0 = time.perf_counter()
             proc = subprocess.run(cmd, capture_output=True, text=True)
             dt = time.perf_counter() - t0
-            r1 = resource.getrusage(resource.RUSAGE_CHILDREN)
+            r1 = resource.getrusage(resource.RUSAGE_CHILDREN)  # type: ignore[attr-defined]
             dcpu = (r1.ru_utime - r0.ru_utime) + (r1.ru_stime - r0.ru_stime)
             rc = proc.returncode
             alarms = sum(1 for ln in proc.stdout.splitlines() if "alarm" in ln.lower() or "assert" in ln.lower())
