@@ -1,0 +1,360 @@
+diff --git a/plugins/wp/src/Cvalues.ml b/plugins/wp/src/Cvalues.ml
+index 571045eac2..286e1222a6 100644
+--- a/plugins/wp/src/Cvalues.ml
++++ b/plugins/wp/src/Cvalues.ml
+@@ -974,10 +974,121 @@ struct
+     | Vset a , Vset b -> Vset.subset a b
+     | Vloc _ , _ | _ , Vloc _
+     | Lset _ , _ | _ , Lset _ ->
++      (* Verified drop-in (WpGap_core, issue #423): check concrete bounded
++         pointer-set inclusion via Wp_gap_core_rocq.api_ptr_subset and encode
++         symbolic unions pointwise (forall x in s, exists t in rb, x in t)
++         instead of unsound exists-branch inclusion. *)
+       let ta = Ctypes.object_of_logic_pointed ta in
+       let tb = Ctypes.object_of_logic_pointed tb in
+       let ra = List.map (fun s -> ta,s) (sloc la) in
+       let rb = List.map (fun s -> tb,s) (sloc lb) in
+-      p_all (fun s -> p_any (included s) rb) ra
++      let max_span = Z.of_int 256 in
++      let extract_base_off l =
++        try
++          let addr = M.pointer_val l in
++          let b = MemAddr.base addr in
++          let o = MemAddr.offset addr in
++          match F.repr o with
++          | Qed.Logic.Kint oz -> Some (b, oz)
++          | _ -> None
++        with _ -> None
++      in
++      let stride_of l obj =
++        try
++          let o0 = MemAddr.offset (M.pointer_val l) in
++          let o1 = MemAddr.offset (M.pointer_val (M.shift l obj F.e_one)) in
++          match F.repr o0, F.repr o1 with
++          | Qed.Logic.Kint z0, Qed.Logic.Kint z1 when Z.lt z0 z1 -> Some (Z.sub z1 z0)
++          | _ -> None
++        with _ -> None
++      in
++      let extract_seg (obj, s) =
++        match s with
++        | Sloc l ->
++          begin match extract_base_off l, stride_of l obj with
++            | Some (b, oz), Some st when Z.leq st max_span ->
++              Some (b, oz, Z.pred (Z.add oz st))
++            | _ -> None
++          end
++        | Sarray (l, obj', n) when n >= 0 ->
++          begin match extract_base_off l, stride_of l obj' with
++            | Some (b, oz), Some st ->
++              if n = 0 then Some (b, oz, Z.pred oz)
++              else
++                let span = Z.mul (Z.of_int n) st in
++                if Z.leq span max_span
++                then Some (b, oz, Z.pred (Z.add oz span))
++                else None
++            | _ -> None
++          end
++        | Srange (l, obj', Some a, Some b_hi) ->
++          begin match F.repr a, F.repr b_hi, extract_base_off l, stride_of l obj' with
++            | Qed.Logic.Kint lo, Qed.Logic.Kint hi, Some (b, oz), Some st ->
++              if Z.lt hi lo then Some (b, oz, Z.pred oz)
++              else
++                let count = Z.succ (Z.sub hi lo) in
++                let span = Z.mul count st in
++                if Z.leq span max_span then
++                  let plo = Z.add oz (Z.mul lo st) in
++                  let phi = Z.pred (Z.add oz (Z.mul (Z.succ hi) st)) in
++                  Some (b, plo, phi)
++                else None
++            | _ -> None
++          end
++        | Srange _ | Sarray _ | Sdescr _ -> None
++      in
++      let extract_all rs =
++        let rec go acc = function
++          | [] -> Some (List.rev acc)
++          | x :: xs ->
++            match extract_seg x with
++            | None -> None
++            | Some seg -> go (seg :: acc) xs
++        in
++        go [] rs
++      in
++      let concrete_res =
++        match extract_all ra, extract_all rb with
++        | Some sa, Some sb ->
++          let bases = ref [] in
++          let next_id = ref 1 in
++          let id_of b =
++            match List.find_opt (fun (b0, _) -> F.equal b0 b) !bases with
++            | Some (_, id) -> id
++            | None ->
++              let id = Z.of_int !next_id in
++              incr next_id ;
++              bases := (b, id) :: !bases ;
++              id
++          in
++          let to_triples = List.map (fun (b, lo, hi) -> ((id_of b, lo), hi)) in
++          let ta_t = to_triples sa in
++          let tb_t = to_triples sb in
++          let ok = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq.api_ptr_subset ta_t tb_t in
++          if ok then Some F.p_true
++          else if !next_id <= 2 then Some F.p_false
++          else None
++        | _ -> None
++      in
++      begin match concrete_res with
++        | Some p -> p
++        | None ->
++          let included_in_union (obj1, s1) rb =
++            match rb with
++            | [t] -> included (obj1, s1) t
++            | _ ->
++              let xs, l1, p1 = rdescr s1 in
++              let se1 = Rloc (obj1, l1) in
++              let in_target (obj2, s2) =
++                try M.included se1 (rloc obj2 s2)
++                with Exit ->
++                  let ys, l2, p2 = rdescr s2 in
++                  let se2 = Rloc (obj2, l2) in
++                  p_exists ys (p_and p2 (M.included se1 se2))
++              in
++              p_forall xs (p_imply p1 (p_any in_target rb))
++          in
++          p_all (fun s -> included_in_union s rb) ra
++      end
+ 
+ end
+diff --git a/plugins/wp/src/LogicSemantics.ml b/plugins/wp/src/LogicSemantics.ml
+index 93ff14e161..ec9e26763b 100644
+--- a/plugins/wp/src/LogicSemantics.ml
++++ b/plugins/wp/src/LogicSemantics.ml
+@@ -222,8 +222,17 @@ struct
+       begin
+         match logic_var env lv with
+         | VAL v ->
+-          Wp_parameters.abort ~current:true
+-            "Address of logic value (%a)@." (Cvalues.pp_logic M.pretty) v
++          begin match lv.lv_origin with
++            | Some x when x.vformal ->
++              (* Verified drop-in (WpGap_core, issue #427): when a callee spec
++                 takes &p on a formal parameter p, resolve &p at call sites to
++                 the formal's C stack location M.cvar x instead of aborting on
++                 the substituted argument value. *)
++              logic_offset env x.vtype (Vloc (M.cvar x)) loffset
++            | _ ->
++              Wp_parameters.abort ~current:true
++                "Address of logic value (%a)@." (Cvalues.pp_logic M.pretty) v
++          end
+         | VAR x ->
+           logic_offset env x.vtype (Vloc (M.cvar x)) loffset
+       end
+@@ -882,14 +891,64 @@ struct
+     | Pvalid_read(label,t) -> valid env RD label t
+     | Pobject_pointer(label,t) -> valid env OBJ label t
+ 
+-    | Ppointer_comparable (_label, a, b) ->
++    | Ppointer_comparable (label, a, b) ->
++      (* Verified drop-in (WpGap_core, issue #424): enforce C99/ACSL pointer
++         comparability (both pointers valid object pointers or NULL, and either
++         one is NULL or same base), delegating concrete decisions directly to
++         Wp_gap_core_rocq.api_ptr_comparable. *)
++      let module W = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq in
+       let rec strip t =
+         match t.term_node with (* we want to keep a pointer type in the end *)
+         | TCast(_, _, t) when Ast_types.Acsl.is_ptr t.term_type -> strip t
+         | _ -> t
+       in
+-      let base t = M.base_addr @@ loc_of_term env @@ strip t in
+-      M.loc_eq (base a) (base b)
++      let a' = strip a in
++      let b' = strip b in
++      let sigma = C.mem_at env (Clabels.of_logic label) in
++      let la = loc_of_term env a' in
++      let lb = loc_of_term env b' in
++      let null_a = M.is_null la in
++      let null_b = M.is_null lb in
++      let same_base = M.loc_eq (M.base_addr la) (M.base_addr lb) in
++      let obj_a = Ctypes.object_of_logic_pointed a'.term_type in
++      let obj_b = Ctypes.object_of_logic_pointed b'.term_type in
++      let valid_a = M.valid sigma OBJ (Rloc (obj_a, la)) in
++      let valid_b = M.valid sigma OBJ (Rloc (obj_b, lb)) in
++      let bool_of_pred p =
++        if p == F.p_true then Some true
++        else if p == F.p_false then Some false
++        else None
++      in
++      begin match
++        bool_of_pred null_a, bool_of_pred valid_a,
++        bool_of_pred null_b, bool_of_pred valid_b,
++        bool_of_pred same_base
++      with
++      | Some na, Some va, Some nb, Some vb, Some sb ->
++        let ba = if na then Z.zero else Z.one in
++        let bb =
++          if nb then Z.zero
++          else if sb && not na then Z.one
++          else Z.of_int 2
++        in
++        let oa = if na || va then Z.zero else Z.of_int 2 in
++        let ob = if nb || vb then Z.zero else Z.of_int 2 in
++        let alloc =
++          (if na then [] else [(ba, Z.one)]) @
++          (if nb || Z.equal bb ba then [] else [(bb, Z.one)])
++        in
++        if W.api_ptr_comparable alloc ba oa bb ob then F.p_true else F.p_false
++      | Some false, _, Some false, _, Some false ->
++        let alloc = [(Z.one, Z.one); (Z.of_int 2, Z.one)] in
++        if W.api_ptr_comparable alloc Z.one Z.zero (Z.of_int 2) Z.zero
++        then F.p_true else F.p_false
++      | _ ->
++        p_conj [
++          p_or null_a valid_a ;
++          p_or null_b valid_b ;
++          p_disj [ null_a ; null_b ; same_base ] ;
++        ]
++      end
+ 
+     | Pinitialized(label, t) -> initialized env label t
+     | Pdangling (label, t) -> dangling env label t
+diff --git a/plugins/wp/src/TacBitrange.ml b/plugins/wp/src/TacBitrange.ml
+index 085c3bfbb9..a851335607 100644
+--- a/plugins/wp/src/TacBitrange.ml
++++ b/plugins/wp/src/TacBitrange.ml
+@@ -44,26 +44,60 @@ and log2d i j n =
+ *)
+ 
+ let land_leq ~positive es n = (* land(e_1,...,e_n) <= n *)
+-  if Z.(leq zero n) then
+-    (* From theorem LAND-1 when 0<=n:
+-       (exist i, 0 <= e_i <= n) |- 0 <= land(e_1,...,e_n) <= n *)
+-    let a = F.e_zint n in
+-    let case1 = F.p_any (fun e -> F.p_and (is_positive e) (F.p_leq e a)) es in
+-    if positive then case1 else
+-      (* From theorem LAND-2: when 0 <= n
+-         (forall i, e_i < 0) && -1 <= 0 <= n |- land(e_1,...e_n) <= -1 <= 0 <= n *)
+-      let case2 = F.p_any is_negative es in
+-      F.p_or case1 case2
+-  else if positive then raise Not_found else
+-    (* From theorem LAND-2 when n<0:
+-       (forall i, e_i <= n < 0) |- land(e_1,...,e_n) <= n < 0*)
+-    let a = F.e_zint n in
+-    let case1 = F.p_any (fun e -> F.p_leq e a) es in
+-    if Z.(lt n minus_one) then case1 else
+-      (* From theorem LAND-2: when -1 == n
+-         (forall i, e_i < 0) && -1 <= 0 <= n |- land(e_1,...e_n) <= -1 <= 0 <= n *)
+-      let case2 = F.p_any is_negative es in
+-      F.p_or case1 case2
++  (* Verified drop-in (WpGap_core, issue #425): delegate constant evaluation
++     and negative-operand quantifier selection to
++     Wp_gap_core_rocq.api_bitrange_land_leq_cond so negative bounds require
++     F.p_all is_negative rather than F.p_any. *)
++  let module W = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq in
++  let const_opts =
++    List.map (fun e -> match F.repr e with Kint z -> Some z | _ -> None) es
++  in
++  let all_const = List.for_all Option.is_some const_opts in
++  if all_const && es <> [] then begin
++    let zs = List.filter_map (fun x -> x) const_opts in
++    if positive && Z.lt n Z.zero then raise Not_found
++    else if W.api_bitrange_land_leq_cond positive zs n then F.p_true else F.p_false
++  end else begin
++    let const_zs = List.filter_map (fun x -> x) const_opts in
++    if Z.leq Z.zero n && const_zs <> [] && W.api_bitrange_land_leq_cond true const_zs n then
++      F.p_true
++    else if Z.lt n Z.zero && positive then
++      if not (W.api_bitrange_land_leq_cond positive (List.map (fun _ -> Z.pred n) es) n)
++      then raise Not_found
++      else F.p_false
++    else
++      let has_neg_const = List.exists (fun z -> Z.lt z Z.zero) const_zs in
++      let pos_hi = Z.succ (Z.max Z.zero n) in
++      let neg_lo = Z.min Z.minus_one n in
++      let used_neg = ref has_neg_const in
++      let mixed_es =
++        List.map (function
++          | Some z -> z
++          | None ->
++            if not !used_neg then (used_neg := true; neg_lo)
++            else pos_hi)
++          const_opts
++      in
++      let require_all_neg =
++        List.length es < 2 ||
++        not (W.api_bitrange_land_leq_cond positive mixed_es n)
++      in
++      let neg_guard =
++        if require_all_neg then F.p_all is_negative es
++        else F.p_any is_negative es
++      in
++      let a = F.e_zint n in
++      if Z.(leq zero n) then
++        (* From theorem LAND-1 when 0<=n:
++           (exist i, 0 <= e_i <= n) |- 0 <= land(e_1,...,e_n) <= n *)
++        let case1 = F.p_any (fun e -> F.p_and (is_positive e) (F.p_leq e a)) es in
++        if positive then case1 else F.p_or case1 neg_guard
++      else
++        (* From theorem LAND-2 when n<0:
++           (forall i, e_i < 0) && (exists i, e_i <= n) |- land(e_1,...,e_n) <= n < 0 *)
++        let case1 = F.p_any (fun e -> F.p_leq e a) es in
++        F.p_and neg_guard case1
++  end
+ 
+ let leq_land ~positive n es = (* n <= land(e_1,...,e_n) *)
+   if Z.(leq n zero) then
+diff --git a/plugins/wp/src/wpRTE.ml b/plugins/wp/src/wpRTE.ml
+index 4a876f05f4..86f2d3a00a 100644
+--- a/plugins/wp/src/wpRTE.ml
++++ b/plugins/wp/src/wpRTE.ml
+@@ -94,7 +94,7 @@ let generator =
+       status = (module RteGen.Generator.Float_to_int) } ;
+     { name = "special float" ; cint = false ;
+       option = (module WrapFiniteFloat) ;
+-      status = (module RteGen.Generator.Float_to_int) } ;
++      status = (module RteGen.Generator.Finite_float) } ;
+   ]
+ 
+ (* Initialized is a specific case: it is associated to a set of functions *)
+@@ -121,12 +121,33 @@ let print_unsupported ~asked message =
+     Wp_parameters.warning ~once:true ~current:false
+       "Skipped RTE guards: %s" message
+ 
++(* Verified drop-in (WpGap_core, issue #426): check live RTE option and
++   per-kind Generator.is_computed status via Wp_gap_core_rocq.wprte_missing_fixed
++   so special float queries RteGen.Generator.Finite_float rather than Float_to_int. *)
++let rocq_missing_core_rtes kf =
++  let module W = Frama_c_verified_wp_gap_cores.Wp_gap_core_rocq in
++  let opt_on = function
++    | W.RTE_MemAccess -> RteGen.Options.DoMemAccess.get ()
++    | W.RTE_DivMod -> RteGen.Options.DoDivMod.get ()
++    | W.RTE_SignedOverflow -> Kernel.SignedOverflow.get ()
++    | W.RTE_FloatToInt -> RteGen.Options.DoFloatToInt.get ()
++    | W.RTE_SpecialFloat -> WrapFiniteFloat.get ()
++  in
++  let computed = function
++    | W.RTE_MemAccess -> RteGen.Generator.Mem_access.is_computed kf
++    | W.RTE_DivMod -> RteGen.Generator.Div_mod.is_computed kf
++    | W.RTE_SignedOverflow -> RteGen.Generator.Signed_overflow.is_computed kf
++    | W.RTE_FloatToInt -> RteGen.Generator.Float_to_int.is_computed kf
++    | W.RTE_SpecialFloat -> RteGen.Generator.Finite_float.is_computed kf
++  in
++  W.wprte_missing_fixed opt_on computed
++
+ let generate model kf =
+   let update = ref false in
+   let cint = WpContext.on_context (model,WpContext.Kf kf) Cint.current () in
+   List.iter (configure ~update ~generate:true kf cint) generator ;
+   configure_initialized ~update ~generate:true kf ;
+-  if !update then begin
++  if !update || rocq_missing_core_rtes kf then begin
+     print_unsupported ~asked:(Kernel.UnalignedPointer.get ())
+       "unaligned pointers (\\aligned not supported)" ;
+     print_unsupported ~asked:(RteGen.Options.DoPointerCall.get ())
+@@ -148,6 +169,6 @@ let missing_guards model kf =
+   let cint = WpContext.on_context (model,WpContext.Kf kf) Cint.current () in
+   List.iter (configure ~update ~generate:false kf cint) generator ;
+   configure_initialized ~update ~generate:false kf ;
+-  !update
++  !update || rocq_missing_core_rtes kf
+ 
+ (* -------------------------------------------------------------------------- *)
