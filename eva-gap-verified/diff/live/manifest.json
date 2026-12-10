@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "stage": 50,
+  "domain": "EvaGap_core",
+  "framac_version": "35.0~~dev (Bromine)",
+  "common_eva_flags": ["-no-unicode", "-kernel-verbose", "0", "-eva"],
+  "defects": [],
+  "rejected_candidates": []
+}
