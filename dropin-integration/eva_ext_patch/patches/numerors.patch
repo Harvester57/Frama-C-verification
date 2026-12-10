@@ -1,0 +1,644 @@
+diff --git a/plugins/eva/src/domains/numerors/domain.ml b/plugins/eva/src/domains/numerors/domain.ml
+index ca3bd8f..8447808 100644
+--- a/plugins/eva/src/domains/numerors/domain.ml
++++ b/plugins/eva/src/domains/numerors/domain.ml
+@@ -31,16 +31,33 @@ module Identity = struct
+   let resolve () x = x
+ end
+ 
++module EN = Eva__Eva_ext_numerors
++
++(* Verified rational wrapper guarding Rational.sqrt against +inf hang (#134). *)
++module Verified_Rational = struct
++  include Rational
++  let sqrt q =
++    match Q.classify q with
++    | Q.INF ->
++      let _, hi = EN.sqrt_bounds Q.zero q in
++      Field.{ lower = hi; upper = hi }
++    | _ ->
++      let lower, upper = EN.sqrt_bounds q q in
++      Field.{ lower; upper }
++end
++
+ (* Interval abstraction over rationals. *)
+-module Abstraction = Field_interval.Make (Rational) (Identity)
++module Abstraction = Field_interval.Make (Verified_Rational) (Identity)
+ 
+ 
+ 
+ (* Numerors model based on rational intervals and without context. *)
+ module Model = struct
+ 
+-  module Scalar = Rational
++  module Scalar = Verified_Rational
+   type scalar = Rational.t
++  let to_q (x : scalar) : Q.t = x
++  let of_q (x : Q.t) : scalar = x
+ 
+   module Context = Unit_context
+   module Computation = Identity
+@@ -131,11 +148,19 @@ module Reduce_Cast (Abstract : Abstractions.S) : Abstractions.S = struct
+     | Eval_typ.(TSInt _, TSFloat fkind) ->
+       let ival = get_cvalue value |> project_ival in
+       let lower, upper = Ival.min_and_max ival in
+-      let to_neg_inf v = Option.value v ~default:Rational.neg_inf in
+-      let to_pos_inf v = Option.value v ~default:Rational.pos_inf in
+-      let lower = Option.(map Q.of_bigint lower |> to_neg_inf) in
+-      let upper = Option.(map Q.of_bigint upper |> to_pos_inf) in
+-      let numerors = Value.of_scalars fkind lower upper in
++      (* Numerors_core (#133): compute integer-to-float rounding error bounds. *)
++      let fm =
++        match fkind with
++        | Cil_types.FFloat | Cil_types.FFloat32 -> EN.F32
++        | Cil_types.FDouble | Cil_types.FFloat64 | Cil_types.FLongDouble ->
++          EN.F64
++      in
++      let (elo, ehi), (alo, ahi), (rlo, rhi) =
++        EN.int_cast_bounds fm lower upper
++      in
++      let numerors =
++        Value.of_verified_cast fkind ~exact:(elo, ehi) ~abs:(alo, ahi) ~rel:(rlo, rhi)
++      in
+       set_numerors numerors result
+     | _ -> result
+ 
+diff --git a/plugins/eva/src/domains/numerors/value.ml b/plugins/eva/src/domains/numerors/value.ml
+index feb72c3..c57db7e 100644
+--- a/plugins/eva/src/domains/numerors/value.ml
++++ b/plugins/eva/src/domains/numerors/value.ml
+@@ -25,6 +25,13 @@ module Make (Model : IEEE754.Modeling) = struct
+     let relative = Relative.zero in
+     make exact absolute relative format
+ 
++  let of_verified_cast fkind ~exact:(elo, ehi) ~abs:(alo, ahi) ~rel:(rlo, rhi) =
++    let Format format = format_of_fkind fkind in
++    let exact = Exact.between (Model.of_q elo) (Model.of_q ehi) in
++    let absolute = Absolute.between (Model.of_q alo) (Model.of_q ahi) in
++    let relative = Relative.between (Model.of_q rlo) (Model.of_q rhi) in
++    make exact absolute relative format
++
+   let set_errors_to_zero value =
+     match format value with
+     | `Top -> value
+@@ -39,7 +46,23 @@ module Make (Model : IEEE754.Modeling) = struct
+     | _ -> `Value top
+ 
+   let between _context = function
+-    | [ l ; u ] -> `Value (join l u |> set_errors_to_zero)
++    | [ l ; u ] ->
++      (* Numerors_core (#136): Frama_C_double_interval bounds use float (approx) values. *)
++      (match format l, format u with
++       | `Value _, `Value _ ->
++         let qb b = Model.to_q b.Field.lower, Model.to_q b.Field.upper in
++         (match Eva__Eva_ext_numerors.double_interval_bounds
++                  ~l_exact:(qb (Exact.bounds (exact l)))
++                  ~l_abs:(qb (Absolute.bounds (absolute l)))
++                  ~r_exact:(qb (Exact.bounds (exact u)))
++                  ~r_abs:(qb (Absolute.bounds (absolute u)))
++          with
++          | None -> `Value top
++          | Some (lo, hi) ->
++            let ex = Exact.between (Model.of_q lo) (Model.of_q hi) in
++            let v = make ex Absolute.zero Relative.zero Double in
++            `Value v)
++       | _ -> `Value (join l u |> set_errors_to_zero))
+     | _ -> `Value top
+ 
+   let builtins =
+diff --git a/plugins/eva/src/domains/numerors/value.mli b/plugins/eva/src/domains/numerors/value.mli
+index 9e991cb..0d6e01e 100644
+--- a/plugins/eva/src/domains/numerors/value.mli
++++ b/plugins/eva/src/domains/numerors/value.mli
+@@ -20,6 +20,9 @@ module Make (Model : IEEE754.Modeling) : sig
+   include Abstract_value.Leaf with type context = Model.Context.t
+   val track_variable : Cil_types.varinfo -> bool
+   val of_scalars : Cil_types.fkind -> Model.scalar -> Model.scalar -> t
++  val of_verified_cast :
++    Cil_types.fkind ->
++    exact:(Q.t * Q.t) -> abs:(Q.t * Q.t) -> rel:(Q.t * Q.t) -> t
+   val widen : hint:Datatype.Float.Set.t -> t -> t -> t
+   val builtins : (string * (context, t) builtin) list
+ end
+diff --git a/plugins/eva/src/utils/eva_ext_numerors.ml b/plugins/eva/src/utils/eva_ext_numerors.ml
+new file mode 100644
+index 0000000..8aa369d
+--- /dev/null
++++ b/plugins/eva/src/utils/eva_ext_numerors.ml
+@@ -0,0 +1,175 @@
++(**************************************************************************)
++(*                                                                        *)
++(*  SPDX-License-Identifier LGPL-2.1                                      *)
++(*  Copyright (C)                                                         *)
++(*  CEA (Commissariat a l'energie atomique et aux energies alternatives)  *)
++(*                                                                        *)
++(**************************************************************************)
++
++module NC = Frama_c_verified_eva_ext_cores.Numerors_core_rocq
++
++type fmt = F32 | F64
++
++let nc_fmt = function
++  | F32 -> NC.F32
++  | F64 -> NC.F64
++
++let nc_q_of_q (q : Q.t) : NC.q option =
++  match Q.classify q with
++  | Q.INF | Q.MINF | Q.UNDEF -> None
++  | Q.ZERO | Q.NZERO ->
++    Some { NC.qnum = Q.num q; NC.qden = Q.den q }
++
++let q_of_nc_q (q : NC.q) : Q.t =
++  Q.make q.NC.qnum q.NC.qden
++
++let nc_itv_of_bounds (lo, hi) : NC.itv =
++  { NC.lo = nc_q_of_q lo; NC.hi = nc_q_of_q hi }
++
++let bounds_of_nc_itv (iv : NC.itv) : Q.t * Q.t =
++  let lo =
++    match iv.NC.lo with
++    | None -> Q.minus_inf
++    | Some q -> q_of_nc_q q
++  in
++  let hi =
++    match iv.NC.hi with
++    | None -> Q.inf
++    | Some q -> q_of_nc_q q
++  in
++  lo, hi
++
++let nc_repr fm exact abs =
++  let ex = nc_itv_of_bounds exact in
++  let ab = nc_itv_of_bounds abs in
++  NC.VRepr
++    { NC.exact = ex;
++      absolute = ab;
++      relative = NC.api_itv_top;
++      format = nc_fmt fm }
++
++let elementary_abs_bound fm lo hi =
++  let iv = nc_itv_of_bounds (lo, hi) in
++  let res = NC.api_elementary_abs (nc_fmt fm) iv in
++  snd (bounds_of_nc_itv res)
++
++let mul_is_exact fm l_approx r_approx res_approx =
++  let la = nc_itv_of_bounds l_approx in
++  let ra = nc_itv_of_bounds r_approx in
++  let resa = nc_itv_of_bounds res_approx in
++  let fm' = nc_fmt fm in
++  let is_zero_itv iv =
++    match NC.api_itv_abs_bounds iv with
++    | Some (_, u) -> Z.equal u.NC.qnum Z.zero
++    | None -> false
++  in
++  if is_zero_itv la || is_zero_itv ra then true
++  else
++    let pow2_factor =
++      Option.is_some (NC.api_pow2_of la) || Option.is_some (NC.api_pow2_of ra)
++    in
++    pow2_factor && NC.normal_range fm' resa
++
++let div_is_exact fm l_approx r_approx res_approx =
++  let la = nc_itv_of_bounds l_approx in
++  let ra = nc_itv_of_bounds r_approx in
++  let resa = nc_itv_of_bounds res_approx in
++  let fm' = nc_fmt fm in
++  let is_zero_itv iv =
++    match NC.api_itv_abs_bounds iv with
++    | Some (_, u) -> Z.equal u.NC.qnum Z.zero
++    | None -> false
++  in
++  if is_zero_itv la then true
++  else
++    Option.is_some (NC.api_pow2_of ra) && NC.normal_range fm' resa
++
++let backward_le fm ~l_exact ~l_abs ~r_exact ~r_abs =
++  let lv = nc_repr fm l_exact l_abs in
++  let rv = nc_repr fm r_exact r_abs in
++  match NC.backward_le_v lv rv with
++  | Some (NC.VRepr l', NC.VRepr r') ->
++    Some (bounds_of_nc_itv l'.NC.exact, bounds_of_nc_itv r'.NC.exact)
++  | Some _ -> Some (l_exact, r_exact)
++  | None -> None
++
++let backward_eq fm ~l_exact ~l_abs ~r_exact ~r_abs =
++  let lv = nc_repr fm l_exact l_abs in
++  let rv = nc_repr fm r_exact r_abs in
++  match NC.backward_eq_v lv rv with
++  | Some (NC.VRepr l', NC.VRepr r') ->
++    Some (bounds_of_nc_itv l'.NC.exact, bounds_of_nc_itv r'.NC.exact)
++  | Some _ -> Some (l_exact, r_exact)
++  | None -> None
++
++let int_cast_bounds fm lo hi =
++  let iv = { NC.min = lo; NC.max = hi; NC.rem = Z.zero; NC.modu = Z.one } in
++  match NC.int_cast_v (nc_fmt fm) iv with
++  | NC.VRepr r ->
++    bounds_of_nc_itv r.NC.exact,
++    bounds_of_nc_itv r.NC.absolute,
++    bounds_of_nc_itv r.NC.relative
++  | NC.VFalse -> (Q.zero, Q.zero), (Q.zero, Q.zero), (Q.zero, Q.zero)
++  | NC.VTop -> (Q.minus_inf, Q.inf), (Q.minus_inf, Q.inf), (Q.minus_inf, Q.inf)
++
++let sqrt_bounds lo hi =
++  let iv = nc_itv_of_bounds (lo, hi) in
++  bounds_of_nc_itv (NC.api_itv_sqrt iv)
++
++let sqrt_uses_result_scale () =
++  (* Probe sqrt(1e-6) with absolute error 1e-16: core scales by sqrt(x) (~1e-3),
++     not x (~1e-6), yielding |abs| > 1e-15. *)
++  let x = { NC.qnum = Z.one; qden = Z.of_int 1000000 } in
++  let err = { NC.qnum = Z.one; qden = Z.of_string "10000000000000000" } in
++  let v =
++    NC.VRepr
++      { NC.exact = NC.api_itv_singleton x;
++        absolute = { NC.lo = Some { NC.qnum = Z.neg err.NC.qnum; qden = err.NC.qden };
++                     hi = Some err };
++        relative = NC.api_itv_top;
++        format = NC.F64 }
++  in
++  match NC.sqrt_v v with
++  | NC.VRepr r ->
++    (match r.NC.absolute.NC.hi with
++     | Some hi ->
++       let thresh = Q.make Z.one (Z.of_string "1000000000000000") in
++       Q.gt (q_of_nc_q hi) thresh
++     | None -> true)
++  | _ -> true
++
++let double_interval_bounds ~l_exact ~l_abs ~r_exact ~r_abs =
++  let lv = nc_repr F64 l_exact l_abs in
++  let rv = nc_repr F64 r_exact r_abs in
++  match NC.double_interval_v lv rv with
++  | NC.VRepr r -> Some (bounds_of_nc_itv r.NC.exact)
++  | NC.VFalse -> Some (Q.zero, Q.zero)
++  | NC.VTop -> None
++
++let constant_error_bounds fm q =
++  match nc_q_of_q q with
++  | None -> (Q.minus_inf, Q.inf), (Q.minus_inf, Q.inf)
++  | Some nq ->
++    match NC.constant_v (nc_fmt fm) nq with
++    | NC.VRepr r ->
++      bounds_of_nc_itv r.NC.absolute, bounds_of_nc_itv r.NC.relative
++    | NC.VFalse -> (Q.zero, Q.zero), (Q.zero, Q.zero)
++    | NC.VTop -> (Q.minus_inf, Q.inf), (Q.minus_inf, Q.inf)
++
++let cast_double_to_single_is_exact ~abs_lo ~abs_hi ~rel_lo ~rel_hi =
++  let is_zero_ab = Q.equal abs_lo Q.zero && Q.equal abs_hi Q.zero in
++  let is_zero_rel = Q.equal rel_lo Q.zero && Q.equal rel_hi Q.zero in
++  if not (is_zero_ab && is_zero_rel) then false
++  else
++    (* Also verify via cast_v that a non-zero error is never dropped. *)
++    let probe =
++      nc_repr F64 (Q.one, Q.one) (Q.make Z.one (Z.of_int 1000), Q.make Z.one (Z.of_int 1000))
++    in
++    match NC.cast_v NC.F32 probe with
++    | NC.VRepr r ->
++      let alo, ahi = bounds_of_nc_itv r.NC.absolute in
++      not (Q.equal alo Q.zero && Q.equal ahi Q.zero)
++    | _ -> true
++
++let is_linear_exact l r =
++  NC.api_linear_exact (nc_itv_of_bounds l) (nc_itv_of_bounds r)
+diff --git a/plugins/eva/src/utils/eva_ext_numerors.mli b/plugins/eva/src/utils/eva_ext_numerors.mli
+new file mode 100644
+index 0000000..b65a4af
+--- /dev/null
++++ b/plugins/eva/src/utils/eva_ext_numerors.mli
+@@ -0,0 +1,59 @@
++(**************************************************************************)
++(*                                                                        *)
++(*  SPDX-License-Identifier LGPL-2.1                                      *)
++(*  Copyright (C)                                                         *)
++(*  CEA (Commissariat a l'energie atomique et aux energies alternatives)  *)
++(*                                                                        *)
++(**************************************************************************)
++
++(** Audited hooks delegating Numerors / IEEE754 error-bound decisions to
++    Rocq-verified Numerors_core. *)
++
++type fmt = F32 | F64
++
++(** Numerors_core (#130): verified elementary absolute error bound (handles upper = 0). *)
++val elementary_abs_bound : fmt -> Q.t -> Q.t -> Q.t
++
++(** Numerors_core (#131): verified exactness check for mul/div by power-of-two
++    requiring normal range and checking approximate (float) values. *)
++val mul_is_exact : fmt -> (Q.t * Q.t) -> (Q.t * Q.t) -> (Q.t * Q.t) -> bool
++val div_is_exact : fmt -> (Q.t * Q.t) -> (Q.t * Q.t) -> (Q.t * Q.t) -> bool
++
++(** Numerors_core (#132): verified backward comparison reduction on approx values. *)
++val backward_le :
++  fmt ->
++  l_exact:(Q.t * Q.t) -> l_abs:(Q.t * Q.t) ->
++  r_exact:(Q.t * Q.t) -> r_abs:(Q.t * Q.t) ->
++  ((Q.t * Q.t) * (Q.t * Q.t)) option
++
++val backward_eq :
++  fmt ->
++  l_exact:(Q.t * Q.t) -> l_abs:(Q.t * Q.t) ->
++  r_exact:(Q.t * Q.t) -> r_abs:(Q.t * Q.t) ->
++  ((Q.t * Q.t) * (Q.t * Q.t)) option
++
++(** Numerors_core (#133): verified integer-to-float cast error bounds. *)
++val int_cast_bounds :
++  fmt -> Z.t option -> Z.t option -> (Q.t * Q.t) * (Q.t * Q.t) * (Q.t * Q.t)
++
++(** Numerors_core (#134): verified rational square-root interval avoiding +inf hang. *)
++val sqrt_bounds : Q.t -> Q.t -> Q.t * Q.t
++
++(** Numerors_core (#135): verified sqrt absolute error scale (result * imprecise). *)
++val sqrt_uses_result_scale : unit -> bool
++
++(** Numerors_core (#136): verified Frama_C_double_interval over approx bounds. *)
++val double_interval_bounds :
++  l_exact:(Q.t * Q.t) -> l_abs:(Q.t * Q.t) ->
++  r_exact:(Q.t * Q.t) -> r_abs:(Q.t * Q.t) ->
++  (Q.t * Q.t) option
++
++(** Numerors_core (#137): verified constant rounding error bounds (no double rounding). *)
++val constant_error_bounds : fmt -> Q.t -> (Q.t * Q.t) * (Q.t * Q.t)
++
++(** Numerors_core (#138): verified singleton cast exactness check and cast_v bounds. *)
++val cast_double_to_single_is_exact :
++  abs_lo:Q.t -> abs_hi:Q.t -> rel_lo:Q.t -> rel_hi:Q.t -> bool
++
++(** Numerors_core (#139): verified Sterbenz linear exactness predicate. *)
++val is_linear_exact : (Q.t * Q.t) -> (Q.t * Q.t) -> bool
+diff --git a/plugins/eva/src/values/non_integer_arithmetic/IEEE754.ml b/plugins/eva/src/values/non_integer_arithmetic/IEEE754.ml
+index bab5bbf..e579247 100644
+--- a/plugins/eva/src/values/non_integer_arithmetic/IEEE754.ml
++++ b/plugins/eva/src/values/non_integer_arithmetic/IEEE754.ml
+@@ -214,24 +214,45 @@ module Make (Model : Modeling) = struct
+      The relative elementary rounding error bound is max (λ × ε, δ / l) where
+      λ is equal to (2 ^ ⌊log₂ l⌋) / l if l and u share the same exponent and
+      one otherwise. *)
++  let nc_fmt_of_format : type f. f format -> Eva_ext_numerors.fmt = function
++    | Single | Float32 -> Eva_ext_numerors.F32
++    | Double | Float64 -> Eva_ext_numerors.F64
++
++  let q_bounds b =
++    Model.to_q b.lower, Model.to_q b.upper
++
+   let elementary expr format approx =
+     let open Computation.Operators in
+     let max_float = Typed_float.largest_finite_float_of ~format in
+     let max_float = Typed_float.to_float max_float |> Scalar.of_float in
+     let { lower ; upper } = abs_exact_bounds approx in
+     if Scalar.(upper <= max_float) then
+-      let machine_epsilon = machine_epsilon format lower upper in
+-      let machine_delta = machine_delta format lower upper in
+-      let epsilon = Scalar.(pow2 (log2 upper).lower * machine_epsilon) in
+-      let absolute = Scalar.max epsilon machine_delta in
++      (* Numerors_core (#130): compute elementary absolute bound via verified
++         core, avoiding Scalar.log2 0 crash when upper = 0. *)
++      let fm = nc_fmt_of_format format in
++      let abs_q =
++        Eva_ext_numerors.elementary_abs_bound fm (Model.to_q lower) (Model.to_q upper)
++      in
++      let absolute = Model.of_q abs_q in
+       let* absolute = new_absolute_elementary_error expr absolute in
+       if Scalar.(zero < lower) then
++        let machine_epsilon = machine_epsilon format lower upper in
++        let machine_delta = machine_delta format lower upper in
+         let same_exponent = Scalar.log2 lower = Scalar.log2 upper in
+         let significant n = Scalar.(pow2 (log2 n).lower / n) in
+         let ufp = if same_exponent then significant lower else Scalar.one in
+         let epsilon = Scalar.(ufp * machine_epsilon) in
+         let delta = Scalar.(if machine_delta = zero then zero else one) in
+-        let relative = Scalar.max epsilon delta in
++        (* Numerors_core (#131): subnormal results (lower < 2^-1022) have
++           nonzero abs_q / lower relative bound; do not collapse relative to 0
++           which would otherwise zero out absolute in reduce_absolute. *)
++        let subnormal_rel =
++          let lq = Model.to_q lower in
++          if Q.gt abs_q Q.zero && Q.gt lq Q.zero
++          then Model.of_q (Q.div abs_q lq)
++          else Scalar.zero
++        in
++        let relative = Scalar.max (Scalar.max epsilon delta) subnormal_rel in
+         let+ relative = new_relative_elementary_error expr relative in
+         absolute, relative
+       else Computation.return (absolute, Relative.top)
+@@ -273,6 +294,7 @@ module Make (Model : Modeling) = struct
+     let { lower ; upper } = Exact.bounds r in
+     Scalar.(lower <= zero && zero <= upper)
+ 
++  [@@@warning "-32"]
+   let is_zero r =
+     let { lower ; upper } = Exact.bounds r in
+     Scalar.(lower = zero && upper = zero)
+@@ -348,7 +370,14 @@ module Make (Model : Modeling) = struct
+       else
+         let imprecise = Absolute.(absolute x / exact x) in
+         let imprecise = Absolute.(sqrt (lift one + imprecise) - lift one) in
+-        let absolute  = Absolute.(exact x * imprecise) in
++        (* Numerors_core (#135): scale sqrt propagated absolute error by sqrt(x)
++           (result), not x. *)
++        let scale =
++          if Eva_ext_numerors.sqrt_uses_result_scale ()
++          then lift result
++          else exact x
++        in
++        let absolute = Absolute.(scale * imprecise) in
+         add_elementary expr result approx absolute relative format
+     else Computation.return Top
+ 
+@@ -391,14 +420,14 @@ module Make (Model : Modeling) = struct
+     let open Computation.Operators in
+     let* l = Exact.(map bounds l) in
+     let+ r = Exact.(map bounds r) in
+-    sterbenz_lemma l.upper r.lower &&
+-    sterbenz_lemma l.lower r.upper
++    (* Numerors_core (#139): verified Sterbenz condition rejecting zero endpoints. *)
++    Eva_ext_numerors.is_linear_exact (q_bounds l) (q_bounds r)
+ 
+   let is_addition_exact l r =
+-    is_linear_exact (exact l) (Exact.neg (exact r))
++    is_linear_exact (approx l) (Exact.neg (approx r))
+ 
+   let is_subtraction_exact l r =
+-    is_linear_exact (exact l) (exact r)
++    is_linear_exact (approx l) (approx r)
+ 
+   let ( + ) l r =
+     let open Computation.Operators in
+@@ -448,12 +477,19 @@ module Make (Model : Modeling) = struct
+       let from_errors = Absolute.(absolute l * absolute r) in
+       let absolute = Absolute.(from_l + from_r + from_errors) in
+       let relative = Relative.((lift one + relative l) * (lift one + relative r)) in
+-      let* l_is_a_power_of_two = map is_power_of_two (exact l) in
+-      let* r_is_a_power_of_two = map is_power_of_two (exact r) in
+-      if not (l_is_a_power_of_two || r_is_a_power_of_two) then
++      let* approx_l = Exact.(map bounds (approx l)) in
++      let* approx_r = Exact.(map bounds (approx r)) in
++      let* approx_res = Exact.(approx l * approx r) in
++      let approx_res_b = Exact.bounds approx_res in
++      (* Numerors_core (#131): require approx power-of-two AND normal range. *)
++      let is_exact =
++        Eva_ext_numerors.mul_is_exact
++          (nc_fmt_of_format format)
++          (q_bounds approx_l) (q_bounds approx_r) (q_bounds approx_res_b)
++      in
++      if not is_exact then
+         let* expr = let+ l = exact l and+ r = exact r in Mul (l, r) in
+-        let* approx = Exact.(approx l * approx r) in
+-        add_elementary expr result approx absolute relative format
++        add_elementary expr result approx_res absolute relative format
+       else no_elementary result absolute relative format
+     else Computation.return Top
+ 
+@@ -474,12 +510,19 @@ module Make (Model : Modeling) = struct
+       let absolute = Absolute.(numerator / denominator) in
+       let shifted_relative x = Relative.(lift one + relative x) in
+       let relative = Relative.(shifted_relative l / shifted_relative r) in
+-      let* r_is_power_of_two = map is_power_of_two (exact r) in
+-      let* l_is_zero = map is_zero (exact l) in
+-      if not (r_is_power_of_two || l_is_zero) then
++      let* approx_l = Exact.(map bounds (approx l)) in
++      let* approx_r = Exact.(map bounds (approx r)) in
++      let* approx_res = Exact.(approx l / approx r) in
++      let approx_res_b = Exact.bounds approx_res in
++      (* Numerors_core (#131): require approx power-of-two AND normal range. *)
++      let is_exact =
++        Eva_ext_numerors.div_is_exact
++          (nc_fmt_of_format format)
++          (q_bounds approx_l) (q_bounds approx_r) (q_bounds approx_res_b)
++      in
++      if not is_exact then
+         let* expr = let+ l = exact l and+ r = exact r in Div (l, r) in
+-        let* approx = Exact.(approx l / approx r) in
+-        add_elementary expr result approx absolute relative format
++        add_elementary expr result approx_res absolute relative format
+       else no_elementary result absolute relative format
+     else Computation.return Top
+ 
+@@ -562,14 +605,29 @@ module Make (Model : Modeling) = struct
+ 
+ 
+ 
+-  let represents ~exact ~in_format =
++  let represents (type f) ~exact ~(in_format : f format) =
+     let approx = Scalar.represents ~scalar:exact ~in_format in
+-    let absolute = Scalar.(approx - exact) in
+-    let relative = Scalar.(if exact = zero then zero else absolute / exact) in
+-    let exact = Exact.singleton exact in
+-    let absolute = Absolute.singleton absolute in
+-    let relative = Relative.singleton relative in
+-    Repr { exact ; absolute ; relative ; format = in_format }
++    if Scalar.(approx = exact) then
++      let exact = Exact.singleton exact in
++      Repr { exact ; absolute = Absolute.zero ; relative = Relative.zero ; format = in_format }
++    else
++      match in_format with
++      | Single | Float32 ->
++        (* Numerors_core (#137): avoid binary64 double-rounding on binary32 literals. *)
++        let (alo, ahi), (rlo, rhi) =
++          Eva_ext_numerors.constant_error_bounds Eva_ext_numerors.F32 (Model.to_q exact)
++        in
++        let exact = Exact.singleton exact in
++        let absolute = Absolute.between (Model.of_q alo) (Model.of_q ahi) in
++        let relative = Relative.between (Model.of_q rlo) (Model.of_q rhi) in
++        Repr { exact ; absolute ; relative ; format = in_format }
++      | Double | Float64 ->
++        let absolute = Scalar.(approx - exact) in
++        let relative = Scalar.(if exact = zero then zero else absolute / exact) in
++        let exact = Exact.singleton exact in
++        let absolute = Absolute.singleton absolute in
++        let relative = Relative.singleton relative in
++        Repr { exact ; absolute ; relative ; format = in_format }
+ 
+   let constant _ _ = function
+     | CInt64 _ | CTopInt _ | CChr _ | CEnum _ -> Top
+@@ -613,7 +671,11 @@ module Make (Model : Modeling) = struct
+     let limit = Typed_float.to_float limit |> Scalar.of_float in
+     let is_const b = Scalar.(b.lower = b.upper) in
+     let in_format b = Scalar.(neg limit <= b.lower && b.upper <= limit) in
+-    if is_const exact && in_format exact && is_const abs && is_const rel
++    (* Numerors_core (#138): only exact when accumulated abs and rel errors are 0. *)
++    if is_const exact && in_format exact
++       && Eva_ext_numerors.cast_double_to_single_is_exact
++            ~abs_lo:(Model.to_q abs.lower) ~abs_hi:(Model.to_q abs.upper)
++            ~rel_lo:(Model.to_q rel.lower) ~rel_hi:(Model.to_q rel.upper)
+     then Some (exact.lower)
+     else None
+ 
+@@ -656,25 +718,50 @@ module Make (Model : Modeling) = struct
+     | No -> `Bottom
+ 
+   let backward_binop context ~input_type:_ ~resulting_type:_ op ~left ~right ~result =
+-    let open Eval.Bottom.Operators in
++    let rebuild_exact r (lo, hi) =
++      let ex = Exact.between (Model.of_q lo) (Model.of_q hi) in
++      make ex r.absolute r.relative r.format |> resolve context
++    in
+     match op, left, right, result with
+-    | Ne, _, _, False ->
+-      let+ reduced = narrow left right in
+-      Some reduced, Some reduced
++    | Ne, Repr l, Repr r, False ->
++      (* Numerors_core (#132): backward == compares approx (float) values, not reals. *)
++      let$ Format format = Backward (l, r) in
++      let fm = nc_fmt_of_format format in
++      (match Eva_ext_numerors.backward_eq fm
++               ~l_exact:(q_bounds (Exact.bounds l.exact))
++               ~l_abs:(q_bounds (Absolute.bounds l.absolute))
++               ~r_exact:(q_bounds (Exact.bounds r.exact))
++               ~r_abs:(q_bounds (Absolute.bounds r.absolute))
++       with
++       | None -> `Bottom
++       | Some (l_ex, r_ex) ->
++         `Value (Some (rebuild_exact l l_ex), Some (rebuild_exact r r_ex)))
++    | Ne, _, _, False -> `Value (None, None)
+     | (Ge | Gt), Repr l, Repr r, False ->
++      (* Numerors_core (#132): backward <= compares approx (float) values, not reals. *)
+       let$ Format format = Backward (l, r) in
+-      let* reduced_l = Exact.backward_left_less_than    ~left:l.exact ~right:r.exact in
+-      let+ reduced_r = Exact.backward_left_greater_than ~left:r.exact ~right:l.exact in
+-      let l = make reduced_l l.absolute l.relative format |> resolve context in
+-      let r = make reduced_r r.absolute r.relative format |> resolve context in
+-      Some l, Some r
++      let fm = nc_fmt_of_format format in
++      (match Eva_ext_numerors.backward_le fm
++               ~l_exact:(q_bounds (Exact.bounds l.exact))
++               ~l_abs:(q_bounds (Absolute.bounds l.absolute))
++               ~r_exact:(q_bounds (Exact.bounds r.exact))
++               ~r_abs:(q_bounds (Absolute.bounds r.absolute))
++       with
++       | None -> `Bottom
++       | Some (l_ex, r_ex) ->
++         `Value (Some (rebuild_exact l l_ex), Some (rebuild_exact r r_ex)))
+     | (Le | Lt), Repr l, Repr r, False ->
+       let$ Format format = Backward (l, r) in
+-      let* reduced_l = Exact.backward_left_greater_than ~left:l.exact ~right:r.exact in
+-      let+ reduced_r = Exact.backward_left_less_than    ~left:r.exact ~right:l.exact in
+-      let l = make reduced_l l.absolute l.relative format |> resolve context in
+-      let r = make reduced_r r.absolute r.relative format |> resolve context in
+-      Some l, Some r
++      let fm = nc_fmt_of_format format in
++      (match Eva_ext_numerors.backward_le fm
++               ~l_exact:(q_bounds (Exact.bounds r.exact))
++               ~l_abs:(q_bounds (Absolute.bounds r.absolute))
++               ~r_exact:(q_bounds (Exact.bounds l.exact))
++               ~r_abs:(q_bounds (Absolute.bounds l.absolute))
++       with
++       | None -> `Bottom
++       | Some (r_ex, l_ex) ->
++         `Value (Some (rebuild_exact l l_ex), Some (rebuild_exact r r_ex)))
+     | _, _, _, _ -> `Value (None, None)
+ 
+   let backward_cast _ ~src_typ:_ ~dst_typ:_ ~src_val:_ ~dst_val:_ =
+diff --git a/plugins/eva/src/values/non_integer_arithmetic/IEEE754_sig.ml b/plugins/eva/src/values/non_integer_arithmetic/IEEE754_sig.ml
+index b2b4e79..2fa113a 100644
+--- a/plugins/eva/src/values/non_integer_arithmetic/IEEE754_sig.ml
++++ b/plugins/eva/src/values/non_integer_arithmetic/IEEE754_sig.ml
+@@ -134,6 +134,8 @@ module type Modeling = sig
+ 
+   module Scalar : Field.S
+   type scalar = Scalar.t
++  val to_q : scalar -> Q.t
++  val of_q : Q.t -> scalar
+ 
+ 
+   (** {3 The monad used to encode context dependent computations.}

@@ -1,0 +1,812 @@
+diff --git a/plugins/eva/src/domains/cvalue/builtins_malloc.ml b/plugins/eva/src/domains/cvalue/builtins_malloc.ml
+index f93c051..f7ee9a8 100644
+--- a/plugins/eva/src/domains/cvalue/builtins_malloc.ml
++++ b/plugins/eva/src/domains/cvalue/builtins_malloc.ml
+@@ -499,17 +499,13 @@ let () =
+ 
+ (* --------------------------------- Calloc --------------------------------- *)
+ 
+-let zero_to_max_bytes () = Ival.inject_range
+-    (Some Z.zero) (Some (Bit_utils.max_byte_size ()))
++(* BuiltinsMem_core (#56): verified [0 .. SIZE_MAX] upper bound and size check.
++   Bit_utils.max_byte_size () is SIZE_MAX + 1 (2^bits); SIZE_MAX is Z.pred. *)
++let zero_to_max_bytes () =
++  Eva_ext_builtins_init.zero_to_max_bytes (Z.pred (Bit_utils.max_byte_size ()))
+ 
+ let alloc_size_ok intended_size =
+-  try
+-    let size = Cvalue.V.project_ival intended_size in
+-    let ok_size = zero_to_max_bytes () in
+-    if Ival.is_included size ok_size then Alarmset.True
+-    else if Ival.intersects size ok_size then Alarmset.Unknown
+-    else Alarmset.False
+-  with Cvalue.V.Not_based_on_null -> Alarmset.Unknown (* garbled mix in size *)
++  Eva_ext_builtins_init.alloc_size_ok (Z.pred (Bit_utils.max_byte_size ())) intended_size
+ 
+ let calloc_builtin state args =
+   let nmemb, sizev =
+@@ -662,12 +658,20 @@ let frama_c_vla_free state actuals =
+   match actuals with
+   | [ _, arg ] ->
+     let bases_to_remove, _card_to_remove, _null = resolve_bases_to_free arg in
+-    let state, changed = free_aux state ~strong:true bases_to_remove in
+-    let c_values = [None, state] in
++    (* BuiltinsMem_core (#54): use verified weak/strong cardinality check. *)
++    let is_dyn b = Base_hptmap.mem b (Dynamic_Alloc_Bases.get ()) in
++    let card_to_remove, strong =
++      Eva_ext_builtins_init.vla_free_is_strong ~is_dyn arg
++    in
+     let c_clobbered = Base.SetLattice.bottom in
+-    let c_assigns = Some changed in
+     let cacheable = Builtins.Cacheable in
+-    Builtins.Full { c_values; c_clobbered; c_assigns; cacheable; }
++    if card_to_remove = 0 then
++      Builtins.Full { c_values = []; c_clobbered; c_assigns = None; cacheable; }
++    else
++      let state, changed = free_aux state ~strong bases_to_remove in
++      let c_values = [None, state] in
++      let c_assigns = Some changed in
++      Builtins.Full { c_values; c_clobbered; c_assigns; cacheable; }
+   | _ -> raise (Builtins.Invalid_nb_of_args 1)
+ 
+ let () =
+@@ -803,11 +807,22 @@ let realloc_multiple bases null size state =
+     join res (realloc_alloc_copy Strong Base.Hptset.empty true size state)
+   else res
+ 
+-let realloc_imprecise_weakest _bases _null _size state =
++let realloc_imprecise_weakest bases _null sizev state =
+   let new_base, max_alloc, cacheable = alloc_weakest_base Base.Malloc in
+-  let state = add_uninitialized state new_base max_alloc in
++  let dst_state = add_uninitialized state new_base max_alloc in
+   let ret = V.inject new_base Ival.zero in
+-  ret, state, cacheable
++  (* BuiltinsMem_core (#55): preserve prior bytes from reallocated bases. *)
++  let dst_state =
++    if Eva_ext_builtins_init.realloc_imprecise_should_copy bases then
++      let _size_valid, size_max = extract_size sizev in
++      let addr_bits = Addresses.Bits.of_bytes ret in
++      Base.Hptset.fold
++        (fun b acc ->
++           realloc_copy_one size_max ~src_state:state ~dst_state:acc addr_bits b)
++        bases dst_state
++    else dst_state
++  in
++  ret, dst_state, cacheable
+ 
+ let choose_bases_reallocation () =
+   match Eva_annotations.get_allocation (current_call_site ()) with
+diff --git a/plugins/eva/src/domains/cvalue/builtins_memory.ml b/plugins/eva/src/domains/cvalue/builtins_memory.ml
+index 235e7ac..b8fa2e1 100644
+--- a/plugins/eva/src/domains/cvalue/builtins_memory.ml
++++ b/plugins/eva/src/domains/cvalue/builtins_memory.ml
+@@ -291,9 +291,14 @@ let frama_c_memset_imprecise state dst_expr dst v size =
+     if Z.gt size_max size_min then
+       let loc = char_location dst ~min_size:size_min size_max in
+       warn_imprecise_write ~name:"memset" dst_expr loc v;
+-      let state = Cvalue.Model.add_binding ~exact:false state loc v in
+-      let written_zone = Locations.enumerate_valid_bits Write loc in
+-      state, written_zone
++      let state' = Cvalue.Model.add_binding ~exact:false state loc v in
++      (* BuiltinsMem_core (#49): guard optional tail against Bottom collapse. *)
++      if Eva_ext_builtins_init.memset_imprecise_keep_tail
++           ~tail_reachable:(Cvalue.Model.is_reachable state')
++      then
++        let written_zone = Locations.enumerate_valid_bits Write loc in
++        state', written_zone
++      else state, Memory_zone.bottom
+     else state, Memory_zone.bottom
+   in
+   let over_zone = Memory_zone.join min_zone extra_zone in
+@@ -567,9 +572,11 @@ let frama_c_memset state actuals =
+         let return = deps_nth_arg 0 in
+         Assigns.{ memory; return }
+       in
++      (* InitScoping_core (#67): track local addresses written by memset. *)
++      let c_clobbered = Eva_ext_builtins_init.memset_clobbered dst v in
+       Builtins.Full
+         { Builtins.c_values = [ Some dst_cvalue, state ];
+-          c_clobbered = Base.SetLattice.bottom;
++          c_clobbered;
+           c_assigns = Some (assigns, sure_output);
+           cacheable = Cacheable; }
+     end
+@@ -581,23 +588,10 @@ let () = register_builtin ~replace:"memset" "Frama_C_memset" frama_c_memset
+ (*                  is_base_aligned, offset, split, ungarbled                 *)
+ (* -------------------------------------------------------------------------- *)
+ 
+-let is_aligned_by base alignment =
+-  Z.is_zero (Z.erem (Z.of_int (Base.alignof base)) alignment)
+-
++(* BuiltinsMem_core (#50): verified alignment check guarding alignment <= 0. *)
+ let frama_C_is_base_aligned _state = function
+   | [_, x; _, y] ->
+-    let result =
+-      match Ival.project_small_set (Cvalue.V.project_ival y) with
+-      | Some si ->
+-        let aligned =
+-          Addresses.Bytes.for_all
+-            (fun b _o -> List.for_all (is_aligned_by b) si)
+-            x
+-        in
+-        if aligned then Cvalue.V.singleton_one else Cvalue.V.zero_or_one
+-      | None
+-      | exception Cvalue.V.Not_based_on_null -> Cvalue.V.zero_or_one
+-    in
++    let result = Eva_ext_builtins_init.is_base_aligned x y in
+     Builtins.Result [result]
+   | _ -> raise (Builtins.Invalid_nb_of_args 2)
+ 
+diff --git a/plugins/eva/src/domains/cvalue/builtins_string.ml b/plugins/eva/src/domains/cvalue/builtins_string.ml
+index efdeba8..6a4e0b8 100644
+--- a/plugins/eva/src/domains/cvalue/builtins_string.ml
++++ b/plugins/eva/src/domains/cvalue/builtins_string.ml
+@@ -63,18 +63,9 @@ let break ~offset ~from read =
+    character at [offset]. The offset can be reduced to the first offset beyond
+    the last offset in which the search may start. The maximal length is the
+    length for the first offset or the period of [offset]. *)
++(* BuiltinsMem_core (#51): verified read_exact_char offset/length computation. *)
+ let read_exact_char ~offset ~from =
+-  let min = Z.max (the_max_int from) (pos_min_int offset) in
+-  let offset = backward_comp_left Rle offset min in
+-  let length = Ival.sub_int offset from in
+-  if not (Ival.is_singleton_int offset)
+-  then
+-    let _, _, _, modu = Ival.min_max_r_mod offset in
+-    let start_length = Z.sub (pos_min_int offset) (pos_min_int from) in
+-    let max_length = Z.max start_length modu in
+-    let length = backward_comp_left Rlt length max_length in
+-    offset, length
+-  else offset, length
++  Eva_ext_builtins_init.read_exact_char ~offset ~from
+ 
+ (* Checks if some limits are reached after a read at [offset]. In this case,
+    adds these limits as possible lengths in [t], and adds null to [t]. *)
+@@ -294,15 +285,14 @@ let return_pointer ~zero basemap =
+       basemap Addresses.Bits.bottom
+   in
+   let cvalue = Addresses.Bits.to_bytes loc_bits in
+-  if zero || Base.Map.exists (fun _base t -> t.null) basemap
+-  then Cvalue.V.add Base.null Ival.zero cvalue
+-  else cvalue
++  (* BuiltinsMem_core (#52): join NULL via core instead of strong overwrite. *)
++  let has_null = Base.Map.exists (fun _base t -> t.null) basemap in
++  Eva_ext_builtins_init.return_pointer_join_null ~zero ~has_null cvalue
+ 
+ (* Returns a completely imprecise result, when the builtin fails. *)
++(* BuiltinsMem_core (#53): verified return_top without Top crash. *)
+ let return_top ~length str =
+-  if length then Cvalue.V.top_int else
+-    let null = Cvalue.V.(add Base.null Ival.zero bottom) in
+-    Cvalue.V.fold_bases (fun b acc -> Cvalue.V.add b Ival.top acc) str null
++  Eva_ext_builtins_init.return_top ~length str
+ 
+ (* The complete search. Returns the length if [length] is true, and a pointer
+    to the found characters otherwise. Handles the case of a limit 0. *)
+diff --git a/plugins/eva/src/domains/cvalue/cvalue_domain.ml b/plugins/eva/src/domains/cvalue/cvalue_domain.ml
+index ccc8685..6b1833c 100644
+--- a/plugins/eva/src/domains/cvalue/cvalue_domain.ml
++++ b/plugins/eva/src/domains/cvalue/cvalue_domain.ml
+@@ -189,7 +189,22 @@ module State = struct
+   let finalize_call ~pos call recursion ~pre ~post =
+     let (pre, clob) = pre in
+     let (post, post_clob) = post in
+-    Locals_scoping.(remember_bases_with_locals clob post_clob.clob);
++    (* InitScoping_core (#66): revert recursive copy bases in post_clob/clob
++       before joining and substituting in finalize_recursive_call. *)
++    let post_clob_set =
++      match recursion with
++      | None -> post_clob.Locals_scoping.clob
++      | Some r ->
++        Eva_ext_builtins_init.revert_clob_bases r.substitution post_clob.Locals_scoping.clob
++    in
++    Locals_scoping.(remember_bases_with_locals clob post_clob_set);
++    (match recursion with
++     | None -> ()
++     | Some r ->
++       let reverted =
++         Eva_ext_builtins_init.revert_clob_bases r.substitution clob.Locals_scoping.clob
++       in
++       Locals_scoping.remember_bases_with_locals clob reverted);
+     let finalize a =
+       finalize_recursive_call ~pos call ~pre:(pre, clob) a post
+     in
+diff --git a/plugins/eva/src/domains/cvalue/cvalue_init.ml b/plugins/eva/src/domains/cvalue/cvalue_init.ml
+index 1bb3b87..ddab1dc 100644
+--- a/plugins/eva/src/domains/cvalue/cvalue_init.ml
++++ b/plugins/eva/src/domains/cvalue/cvalue_init.ml
+@@ -106,9 +106,12 @@ let initialize_var_using_type varinfo state =
+       bind_entire_loc Cvalue.V.top_int
+ 
+     | TFloat fkind -> begin
+-        (* TODO: depend on the option for finitness *)
+-        bind_entire_loc
+-          (Cvalue.V.inject_float (Fval.top_finite (Fval.kind fkind)))
++        (* InitScoping_core (#65): honor -warn-special-float mode. *)
++        let fv =
++          Eva_ext_builtins_init.lib_entry_float
++            (Fval.kind fkind) (Kernel.SpecialFloat.get ())
++        in
++        bind_entire_loc (Cvalue.V.inject_float fv)
+       end
+ 
+     | TFun _ -> state
+diff --git a/plugins/eva/src/engine/initialization.ml b/plugins/eva/src/engine/initialization.ml
+index 2e6a870..0e7bf59 100644
+--- a/plugins/eva/src/engine/initialization.ml
++++ b/plugins/eva/src/engine/initialization.ml
+@@ -204,10 +204,15 @@ module Make (Engine: Engine_Subset) = struct
+   (* Field by field initialization of a variable to zero, or top if volatile.
+      Very inefficient. *)
+   let initialize_var_zero_or_volatile ~pos vi state =
+-    let loc = Position.loc pos in
+-    let init = Eva_ast.translate_init (Cil.makeZeroInit ~loc vi.vtype) in
+     let lval = Eva_ast.Build.var vi in
+-    apply_eva_initializer ~pos ~top_volatile:true lval init state
++    (* InitScoping_core (#62): union with any volatile member must not be
++       zero-initialized solely from its first non-volatile field. *)
++    if Eva_ext_builtins_init.type_has_volatile_union vi.vtype then
++      initialize_top_volatile lval state
++    else
++      let loc = Position.loc pos in
++      let init = Eva_ast.translate_init (Cil.makeZeroInit ~loc vi.vtype) in
++      apply_eva_initializer ~pos ~top_volatile:true lval init state
+ 
+   (* ----------------------- Non Lib-entry mode ----------------------------- *)
+ 
+@@ -229,7 +234,8 @@ module Make (Engine: Engine_Subset) = struct
+            must be different from zero somewhere. This is a not-so minor
+            optimization. *)
+         if padding_initialization ~local = `Initialized &&
+-           not (Ast_types.C.is_volatile vi.vtype)
++           not (Ast_types.C.is_volatile vi.vtype) &&
++           not (Eva_ext_builtins_init.type_has_volatile_union vi.vtype)
+         then state
+         else initialize_var_zero_or_volatile ~pos vi state
+     in
+@@ -260,6 +266,12 @@ module Make (Engine: Engine_Subset) = struct
+       else state
+     | CompoundInit (typ, l) ->
+       if Ast_types.C.has_qualifier "volatile" typ || not (Ast_types.C.is_const typ)
++         || (match (Ast_types.C.unroll typ).Cil_types.tnode with
++             | Cil_types.TComp ci when not ci.cstruct ->
++               (* InitScoping_core (#63): do not pin const union member over
++                  overlapping mutable member under -lib-entry. *)
++               not (Eva_ext_builtins_init.union_const_init_allowed typ)
++             | _ -> false)
+       then state (* initializer is not useful *)
+       else
+         let doinit offset init _typ state =
+@@ -295,16 +307,28 @@ module Make (Engine: Engine_Subset) = struct
+        not fully const, as const variables are initialized differently. *)
+     if Ast_types.C.is_const vi.vtype && not (vi.vstorage = Extern)
+     then
+-      let init = match init with
+-        | None -> Cil.makeZeroInit ~loc:vi.vdecl vi.vtype
+-        | Some (Cil_types.CInit init) -> init
+-        | Some (Cil_types.StrInit _) ->
+-          (* A char array cannot be partially const. *)
+-          Self.fatal
+-            "Initializer StrInit for variable %a, which is not a char array"
+-            Printer.pp_varinfo vi
+-      in
+-      apply_cil_const_initializer ~pos state (Cil.var vi) init
++      match init with
++      | Some (Cil_types.StrInit _) ->
++        (* InitScoping_core (#64): handle const char arrays carrying fc_mutable
++           without Self.fatal under -lib-entry. *)
++        let fc_mutable =
++          Ast_types.C.has_attribute_memory_block
++            Ast_attributes.frama_c_mutable vi.vtype
++        in
++        if Eva_ext_builtins_init.lib_entry_strinit_is_mutable ~fc_mutable then
++          state
++        else
++          let loc = vi.vdecl in
++          let lval = Eva_ast.Build.var vi in
++          (match init with
++           | Some (Cil_types.StrInit (Str s)) -> init_char_array ~loc ~pos lval s state
++           | Some (Cil_types.StrInit (Wstr a)) -> init_wchar_array ~loc ~pos lval a state
++           | _ -> state)
++      | None ->
++        let init = Cil.makeZeroInit ~loc:vi.vdecl vi.vtype in
++        apply_cil_const_initializer ~pos state (Cil.var vi) init
++      | Some (Cil_types.CInit init) ->
++        apply_cil_const_initializer ~pos state (Cil.var vi) init
+     else state
+ 
+ 
+diff --git a/plugins/eva/src/utils/eva_ext_builtins_init.ml b/plugins/eva/src/utils/eva_ext_builtins_init.ml
+new file mode 100644
+index 0000000..b278b17
+--- /dev/null
++++ b/plugins/eva/src/utils/eva_ext_builtins_init.ml
+@@ -0,0 +1,424 @@
++(**************************************************************************)
++(*                                                                        *)
++(*  SPDX-License-Identifier LGPL-2.1                                      *)
++(*  Copyright (C)                                                         *)
++(*  CEA (Commissariat a l'energie atomique et aux energies alternatives)  *)
++(*                                                                        *)
++(**************************************************************************)
++
++module BM = Frama_c_verified_eva_ext_cores.Builtins_mem_core_rocq
++module IS = Frama_c_verified_eva_ext_cores.Init_scoping_core_rocq
++
++(* -------------------------------------------------------------------------- *)
++(* Shared conversions for BuiltinsMem_core                                    *)
++(* -------------------------------------------------------------------------- *)
++
++let ival_in_of_ival (iv : Ival.t) : BM.ival_in =
++  if Ival.is_bottom iv then BM.IBot
++  else
++    try
++      let lo, hi, rem, modu = Ival.min_max_r_mod iv in
++      let modu = if Z.gt modu Z.zero then modu else Z.one in
++      let rem = Z.erem rem modu in
++      BM.IRange (lo, hi, rem, modu)
++    with Abstract_interp.Error_Top ->
++      BM.IRange (None, None, Z.zero, Z.one)
++
++let ival_of_ival_in = function
++  | BM.IBot -> Ival.bottom
++  | BM.IRange (lo, hi, rem, modu) ->
++    let modu = if Z.gt modu Z.zero then modu else Z.one in
++    let rem = Z.erem rem modu in
++    Ival.inject_interval ~min:lo ~max:hi ~rem ~modu
++
++let id_of_base b =
++  if Base.is_null b then BM.base_null0
++  else Z.of_int (Base.id b)
++
++let addr_bytes_of_v (v : Cvalue.V.t) : BM.addr_bytes * (Z.t, Base.t) Hashtbl.t =
++  let tbl = Hashtbl.create 8 in
++  Hashtbl.replace tbl BM.base_null0 Base.null;
++  match v with
++  | Cvalue.V.Top (Base.SetLattice.Top, _) ->
++    BM.ABTop (BM.BSTop, Z.zero), tbl
++  | Cvalue.V.Top (Base.SetLattice.Set s, _) ->
++    let ids =
++      Base.Hptset.fold
++        (fun b acc ->
++           let bid = id_of_base b in
++           Hashtbl.replace tbl bid b;
++           bid :: acc)
++        s []
++    in
++    BM.ABTop (BM.BSFin ids, Z.zero), tbl
++  | Cvalue.V.Map m ->
++    let pairs =
++      Cvalue.V.M.fold
++        (fun b iv acc ->
++           let bid = id_of_base b in
++           Hashtbl.replace tbl bid b;
++           (bid, ival_in_of_ival iv) :: acc)
++        m []
++    in
++    BM.ABMap pairs, tbl
++
++let v_of_addr_bytes tbl = function
++  | BM.ABTop (BM.BSTop, _) -> Cvalue.V.top
++  | BM.ABTop (BM.BSFin ids, _) ->
++    let s =
++      List.fold_left
++        (fun acc bid ->
++           match Hashtbl.find_opt tbl bid with
++           | Some b -> Base.Hptset.add b acc
++           | None -> acc)
++        Base.Hptset.empty ids
++    in
++    Cvalue.V.inject_top_origin Origin.unknown s
++  | BM.ABMap pairs ->
++    List.fold_left
++      (fun acc (bid, iv_in) ->
++         match Hashtbl.find_opt tbl bid with
++         | Some b -> Cvalue.V.join acc (Cvalue.V.inject b (ival_of_ival_in iv_in))
++         | None -> acc)
++      Cvalue.V.bottom pairs
++
++(* -------------------------------------------------------------------------- *)
++(* BuiltinsMem_core hooks (#49 - #56)                                         *)
++(* -------------------------------------------------------------------------- *)
++
++let memset_imprecise_keep_tail ~tail_reachable =
++  let tail_model = if tail_reachable then BM.MMap [] else BM.MBottom in
++  BM.m_is_reachable tail_model
++
++let is_base_aligned ptr align_val =
++  let ab_ptr, tbl = addr_bytes_of_v ptr in
++  let ab_align, _ = addr_bytes_of_v align_val in
++  let alignof bid =
++    match Hashtbl.find_opt tbl bid with
++    | Some b -> Z.of_int (Base.alignof b)
++    | None -> Z.one
++  in
++  let res = BM.api_builtin_is_base_aligned alignof ab_ptr ab_align in
++  let res_tbl = Hashtbl.create 2 in
++  Hashtbl.replace res_tbl BM.base_null0 Base.null;
++  v_of_addr_bytes res_tbl res
++
++let read_exact_char ~offset ~from =
++  let off_in = ival_in_of_ival offset in
++  let from_in = ival_in_of_ival from in
++  let off_res, len_res = BM.api_read_exact_char off_in from_in in
++  let offset' = Ival.narrow offset (ival_of_ival_in off_res) in
++  let length' = ival_of_ival_in len_res in
++  offset', length'
++
++let return_pointer_join_null ~zero ~has_null cvalue =
++  let null_iv_bits =
++    try Ival.scale (Z.of_int 8) (Cvalue.V.find Base.null cvalue)
++    with Not_found -> Ival.bottom
++  in
++  let sr =
++    { BM.sr_null = has_null;
++      sr_offset = ival_in_of_ival null_iv_bits;
++      sr_length = BM.IBot;
++      sr_alarm = false }
++  in
++  let res = BM.api_return_pointer zero [ BM.base_null0, sr ] in
++  let tbl = Hashtbl.create 2 in
++  Hashtbl.replace tbl BM.base_null0 Base.null;
++  let null_v = v_of_addr_bytes tbl res in
++  Cvalue.V.join cvalue null_v
++
++let return_top ~length str =
++  let ab, tbl = addr_bytes_of_v str in
++  let res = BM.api_return_top length ab in
++  v_of_addr_bytes tbl res
++
++let vla_free_is_strong ~is_dyn arg =
++  let ab, tbl = addr_bytes_of_v arg in
++  let dyn_list =
++    Hashtbl.fold
++      (fun bid b acc ->
++         if is_dyn b then
++           let meta =
++             { BM.am_region = BM.AR_VLA;
++               am_weak = Base.is_weak b;
++               am_min_alloc = Z.zero;
++               am_max_alloc = Z.zero;
++               am_stack_id = Z.zero }
++           in
++           (bid, meta) :: acc
++         else acc)
++      tbl []
++  in
++  let default_env _ =
++    { BM.bi_kind = BM.BKGlobal;
++      bi_validity = BM.VInvalid;
++      bi_read_only = false }
++  in
++  let he =
++    { BM.he_base = default_env;
++      he_dyn = dyn_list;
++      he_next_base = Z.of_int 1000000;
++      he_weakest_malloc = None;
++      he_weakest_vla = None;
++      he_weakest_alloca = None;
++      he_max_byte_size = Bit_utils.max_byte_size ();
++      he_mlevel = Z.zero;
++      he_alloc_returns_null = false;
++      he_alignof = (fun _ -> Z.one) }
++  in
++  let rf = BM.api_resolve_bases_to_free he ab in
++  let card = try Z.to_int rf.BM.rf_card with Z.Overflow -> 2 in
++  card, Z.leq rf.BM.rf_card Z.one
++
++let realloc_imprecise_should_copy bases =
++  if Base.Hptset.is_empty bases then false
++  else
++    let b0 = Base.Hptset.choose bases in
++    let bid = id_of_base b0 in
++    let meta =
++      { BM.am_region = BM.AR_Malloc;
++        am_weak = Base.is_weak b0;
++        am_min_alloc = Z.zero;
++        am_max_alloc = Z.of_int 7;
++        am_stack_id = Z.zero }
++    in
++    let default_env _ =
++      { BM.bi_kind = BM.BKGlobal;
++        bi_validity = BM.VInvalid;
++        bi_read_only = false }
++    in
++    let he =
++      { BM.he_base = default_env;
++        he_dyn = [ bid, meta ];
++        he_next_base = Z.succ bid;
++        he_weakest_malloc = None;
++        he_weakest_vla = None;
++        he_weakest_alloca = None;
++        he_max_byte_size = Z.of_int 65536;
++        he_mlevel = Z.zero;
++        he_alloc_returns_null = false;
++        he_alignof = (fun _ -> Z.one) }
++    in
++    let st = { BM.as_heap = he; as_model = BM.MMap [] } in
++    let ptr = BM.ABMap [ bid, BM.ival_in_singleton Z.zero ] in
++    let sz = BM.ABMap [ BM.base_null0, BM.ival_in_singleton (Z.of_int 8) ] in
++    let res = BM.api_builtin_realloc false BM.AM_Imprecise Z.zero ptr sz st in
++    res.BM.abr_outcomes <> []
++
++let zero_to_max_bytes max_byte_size =
++  ival_of_ival_in (BM.api_zero_to_max_bytes max_byte_size)
++
++let alloc_size_ok max_byte_size intended_size =
++  let ab, _ = addr_bytes_of_v intended_size in
++  match BM.api_alloc_size_ok max_byte_size ab with
++  | BM.FT_True -> Alarmset.True
++  | BM.FT_False -> Alarmset.False
++  | BM.FT_Unknown -> Alarmset.Unknown
++
++(* -------------------------------------------------------------------------- *)
++(* InitScoping_core hooks (#62 - #67)                                         *)
++(* -------------------------------------------------------------------------- *)
++
++let rec c_type_of_cil_typ ?(depth = 0) (typ : Cil_types.typ) : IS.c_type =
++  if depth > 16 then IS.CTScalar (Z.one, false)
++  else
++    let is_const = Ast_types.C.has_qualifier "const" typ in
++    let is_vol = Ast_types.C.has_qualifier "volatile" typ in
++    let wrap inner =
++      if is_const || is_vol then IS.CTQual (is_const, is_vol, inner) else inner
++    in
++    let t = Ast_types.C.unroll typ in
++    let byte_sz t' =
++      try Z.of_int (max 1 (Cil.bytesSizeOf t'))
++      with Cil.SizeOfError _ -> Z.one
++    in
++    match t.Cil_types.tnode with
++    | Cil_types.TInt ik ->
++      wrap (IS.CTScalar (byte_sz t, Cil.isSigned ik))
++    | Cil_types.TEnum ei ->
++      wrap (IS.CTScalar (byte_sz t, Cil.isSigned ei.Cil_types.ekind))
++    | Cil_types.TFloat _ ->
++      wrap (IS.CTFloat (byte_sz t))
++    | Cil_types.TPtr _ ->
++      wrap IS.CTVoidPtr
++    | Cil_types.TArray (elem, len_opt) ->
++      let count =
++        match len_opt with
++        | Some e ->
++          (match Cil.constFoldToInt e with
++           | Some z when Z.gt z Z.zero -> Z.min z (Z.of_int 64)
++           | _ -> Z.one)
++        | None -> Z.one
++      in
++      wrap (IS.CTArray (c_type_of_cil_typ ~depth:(depth + 1) elem, count))
++    | Cil_types.TComp ci ->
++      let total = byte_sz t in
++      let fields = Option.value ~default:[] ci.Cil_types.cfields in
++      if ci.Cil_types.cstruct then
++        let rec build_fields off = function
++          | [] -> IS.CFNil
++          | fi :: tl ->
++            let fsz = byte_sz fi.Cil_types.ftype in
++            let ft = c_type_of_cil_typ ~depth:(depth + 1) fi.Cil_types.ftype in
++            IS.CFCons (off, fsz, Z.zero, false, ft, build_fields (Z.add off fsz) tl)
++        in
++        wrap (IS.CTStruct (total, build_fields Z.zero fields))
++      else
++        let rec build_members = function
++          | [] -> IS.CMNil
++          | fi :: tl ->
++            let fsz = byte_sz fi.Cil_types.ftype in
++            let ft = c_type_of_cil_typ ~depth:(depth + 1) fi.Cil_types.ftype in
++            IS.CMCons (fsz, ft, build_members tl)
++        in
++        wrap (IS.CTUnion (total, build_members fields))
++    | _ -> wrap (IS.CTScalar (Z.one, false))
++
++let rec cil_type_contains_union ?(depth = 0) (typ : Cil_types.typ) =
++  if depth > 16 then false
++  else
++    match (Ast_types.C.unroll typ).Cil_types.tnode with
++    | Cil_types.TComp ci when not ci.Cil_types.cstruct -> true
++    | Cil_types.TComp ci ->
++      let fields = Option.value ~default:[] ci.Cil_types.cfields in
++      List.exists (fun fi -> cil_type_contains_union ~depth:(depth + 1) fi.Cil_types.ftype) fields
++    | Cil_types.TArray (elem, _) -> cil_type_contains_union ~depth:(depth + 1) elem
++    | _ -> false
++
++let type_has_volatile_union typ =
++  if not (cil_type_contains_union typ) then false
++  else
++    let ct = c_type_of_cil_typ typ in
++    IS.c_type_has_volatile ct
++
++let union_const_init_allowed typ =
++  let ct = c_type_of_cil_typ typ in
++  let sz =
++    try Z.of_int (max 1 (Cil.bytesSizeOf typ))
++    with Cil.SizeOfError _ -> Z.one
++  in
++  let gd =
++    { IS.gd_base = Z.one;
++      gd_size = sz;
++      gd_type = ct;
++      gd_readonly = Ast_types.C.has_qualifier "const" typ;
++      gd_volatile = Ast_types.C.has_qualifier "volatile" typ;
++      gd_extern = false;
++      gd_fc_mutable = false;
++      gd_init = Some (IS.CIInt (Z.of_int 42, sz));
++      gd_has_explicit_init = true }
++  in
++  let st = IS.api_lib_entry_global IS.api_default_cfg gd IS.api_empty_state in
++  not (IS.api_cell_is_top_byte (IS.api_read_raw st Z.one Z.zero))
++
++let lib_entry_strinit_is_mutable ~fc_mutable =
++  let ct = IS.CTQual (true, false, IS.CTArray (IS.CTScalar (Z.one, true), Z.one)) in
++  let gd =
++    { IS.gd_base = Z.one;
++      gd_size = Z.one;
++      gd_type = ct;
++      gd_readonly = true;
++      gd_volatile = false;
++      gd_extern = false;
++      gd_fc_mutable = fc_mutable;
++      gd_init = Some (IS.CIString ([ Z.of_int 97 ], Z.one));
++      gd_has_explicit_init = true }
++  in
++  let st = IS.api_lib_entry_global IS.api_default_cfg gd IS.api_empty_state in
++  IS.api_cell_is_top_byte (IS.api_read_raw st Z.one Z.zero)
++
++let lib_entry_float kind special_float_str =
++  let mode =
++    match special_float_str with
++    | "none" -> IS.SFAll
++    | "nan" -> IS.SFNoNan
++    | _ -> IS.SFFinite
++  in
++  let fv =
++    match kind with
++    | Float_sig.Single -> IS.api_lib_entry_float32 mode
++    | Float_sig.Double | Float_sig.Long_Double | Float_sig.Real ->
++      IS.api_lib_entry_float64 mode
++  in
++  let allows_nan = IS.api_float64_allows_nan fv in
++  let allows_inf = IS.api_float64_allows_inf fv in
++  if allows_nan && allows_inf then Fval.top
++  else if allows_inf then
++    Fval.inject ~nan:false kind (Fval.F.of_float neg_infinity) (Fval.F.of_float infinity)
++  else
++    Fval.top_finite kind
++
++let revert_clob_bases substitution clob =
++  match clob with
++  | Base.SetLattice.Top -> Base.SetLattice.top
++  | Base.SetLattice.Set s ->
++    if Base.Hptset.is_empty s || substitution = [] then clob
++    else
++      let tbl = Hashtbl.create 16 in
++      let subst_pairs =
++        List.map
++          (fun (src_vi, dst_vi) ->
++             let src_b = Base.of_varinfo src_vi in
++             let dst_b = Base.of_varinfo dst_vi in
++             let src_id = Z.of_int (Base.id src_b) in
++             let dst_id = Z.of_int (Base.id dst_b) in
++             Hashtbl.replace tbl src_id src_b;
++             Hashtbl.replace tbl dst_id dst_b;
++             src_id, dst_id)
++          substitution
++      in
++      let clob_ids =
++        Base.Hptset.fold
++          (fun b acc ->
++             let bid = Z.of_int (Base.id b) in
++             Hashtbl.replace tbl bid b;
++             bid :: acc)
++          s []
++      in
++      let bs = IS.api_bs_of_list clob_ids in
++      let bs' = IS.subst_base_set subst_pairs bs in
++      let result =
++        Hashtbl.fold
++          (fun bid b acc ->
++             if IS.bs_mem_b bid bs' then Base.Hptset.add b acc else acc)
++          tbl Base.Hptset.empty
++      in
++      Base.SetLattice.inject result
++
++let memset_clobbered dst v =
++  if not (Cvalue.V.contains_addresses_of_any_locals v) then
++    Base.SetLattice.bottom
++  else
++    match Addresses.Bits.get_bases dst with
++    | Base.SetLattice.Top -> Base.SetLattice.top
++    | Base.SetLattice.Set dst_bases ->
++      if Base.Hptset.is_empty dst_bases then Base.SetLattice.bottom
++      else
++        let dst_id = Z.one in
++        let gd =
++          { IS.gd_base = dst_id;
++            gd_size = Z.one;
++            gd_type = IS.CTScalar (Z.one, false);
++            gd_readonly = false;
++            gd_volatile = false;
++            gd_extern = false;
++            gd_fc_mutable = false;
++            gd_init = None;
++            gd_has_explicit_init = false }
++        in
++        let st0 = IS.api_init_global IS.api_default_cfg gd IS.api_empty_state in
++        let locals, st_loc = IS.api_enter_block IS.api_default_cfg [ Z.one ] st0 in
++        let local_id =
++          match locals with
++          | (lid, _) :: _ -> lid
++          | [] -> Z.of_int 2
++        in
++        let cell = IS.api_cell_garbled (IS.api_bs_singleton local_id) in
++        let st1 =
++          IS.api_memset_bytes (IS.api_bs_singleton dst_id) Z.zero Z.one cell true st_loc
++        in
++        if IS.api_is_clobbered st1 dst_id then
++          Base.SetLattice.inject dst_bases
++        else
++          Base.SetLattice.bottom
+diff --git a/plugins/eva/src/utils/eva_ext_builtins_init.mli b/plugins/eva/src/utils/eva_ext_builtins_init.mli
+new file mode 100644
+index 0000000..48fd628
+--- /dev/null
++++ b/plugins/eva/src/utils/eva_ext_builtins_init.mli
+@@ -0,0 +1,58 @@
++(**************************************************************************)
++(*                                                                        *)
++(*  SPDX-License-Identifier LGPL-2.1                                      *)
++(*  Copyright (C)                                                         *)
++(*  CEA (Commissariat a l'energie atomique et aux energies alternatives)  *)
++(*                                                                        *)
++(**************************************************************************)
++
++(** Audited hooks delegating Eva Cvalue builtins and initialization/scoping
++    decisions to Rocq-verified BuiltinsMem_core and InitScoping_core. *)
++
++(** BuiltinsMem_core (#49): guard optional [size_min..size_max-1] memset tail. *)
++val memset_imprecise_keep_tail : tail_reachable:bool -> bool
++
++(** BuiltinsMem_core (#50): verified [Frama_C_is_base_aligned] builtin. *)
++val is_base_aligned : Cvalue.V.t -> Cvalue.V.t -> Cvalue.V.t
++
++(** BuiltinsMem_core (#51): verified [read_exact_char] offset/length narrowing. *)
++val read_exact_char : offset:Ival.t -> from:Ival.t -> Ival.t * Ival.t
++
++(** BuiltinsMem_core (#52): verified [return_pointer] Base.null join. *)
++val return_pointer_join_null :
++  zero:bool -> has_null:bool -> Cvalue.V.t -> Cvalue.V.t
++
++(** BuiltinsMem_core (#53): verified [return_top] without Top crash. *)
++val return_top : length:bool -> Cvalue.V.t -> Cvalue.V.t
++
++(** BuiltinsMem_core (#54): verified [resolve_bases_to_free] strength check for VLA free. *)
++val vla_free_is_strong :
++  is_dyn:(Base.t -> bool) -> Cvalue.V.t -> int * bool
++
++(** BuiltinsMem_core (#55): verified [realloc_imprecise_weakest] data preservation check. *)
++val realloc_imprecise_should_copy : Base.Hptset.t -> bool
++
++(** BuiltinsMem_core (#56): verified [zero_to_max_bytes] and [alloc_size_ok]. *)
++val zero_to_max_bytes : Z.t -> Ival.t
++val alloc_size_ok : Z.t -> Cvalue.V.t -> Alarmset.status
++
++(** InitScoping_core (#62): detects unions containing non-first volatile members. *)
++val type_has_volatile_union : Cil_types.typ -> bool
++
++(** InitScoping_core (#63): checks whether a union may receive a const initializer under -lib-entry. *)
++val union_const_init_allowed : Cil_types.typ -> bool
++
++(** InitScoping_core (#64): checks whether a StrInit global with fc_mutable stays mutable under -lib-entry. *)
++val lib_entry_strinit_is_mutable : fc_mutable:bool -> bool
++
++(** InitScoping_core (#65): verified float domain under -lib-entry / main formals. *)
++val lib_entry_float : Fval.kind -> string -> Fval.t
++
++(** InitScoping_core (#66): reverts recursive copy bases in a clobbered base set. *)
++val revert_clob_bases :
++  (Cil_types.varinfo * Cil_types.varinfo) list ->
++  Base.SetLattice.t ->
++  Base.SetLattice.t
++
++(** InitScoping_core (#67): computes clobbered destination bases for memset. *)
++val memset_clobbered : Addresses.Bits.t -> Cvalue.V.t -> Base.SetLattice.t

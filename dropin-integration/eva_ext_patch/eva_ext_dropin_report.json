@@ -1,0 +1,1373 @@
+{
+  "passed": true,
+  "build_seconds": 55.682,
+  "composition": {
+    "passed": true,
+    "errors": [],
+    "subpatch_count": 7,
+    "total_touched_files": 46,
+    "subpatch_files": {
+      "eva_dune": [
+        "plugins/eva/src/domains/numerors/dune",
+        "plugins/eva/src/dune"
+      ],
+      "builtins_init": [
+        "plugins/eva/src/domains/cvalue/builtins_malloc.ml",
+        "plugins/eva/src/domains/cvalue/builtins_memory.ml",
+        "plugins/eva/src/domains/cvalue/builtins_string.ml",
+        "plugins/eva/src/domains/cvalue/cvalue_domain.ml",
+        "plugins/eva/src/domains/cvalue/cvalue_init.ml",
+        "plugins/eva/src/engine/initialization.ml",
+        "plugins/eva/src/utils/eva_ext_builtins_init.ml",
+        "plugins/eva/src/utils/eva_ext_builtins_init.mli"
+      ],
+      "logic_eval": [
+        "plugins/eva/src/engine/transfer_logic.ml",
+        "plugins/eva/src/legacy/eval_op.ml",
+        "plugins/eva/src/legacy/eval_terms.ml",
+        "plugins/eva/src/legacy/logic_inout.ml",
+        "plugins/eva/src/utils/eva_ext_logic_eval.ml",
+        "plugins/eva/src/utils/eva_ext_logic_eval.mli"
+      ],
+      "partitioning": [
+        "plugins/eva/src/engine/iterator.ml",
+        "plugins/eva/src/partitioning/partitioning_parameters.ml",
+        "plugins/eva/src/partitioning/trace_partitioning.ml",
+        "plugins/eva/src/utils/eva_ext_partitioning.ml",
+        "plugins/eva/src/utils/eva_ext_partitioning.mli",
+        "plugins/eva/src/utils/widen_hints_ext.ml"
+      ],
+      "numerors": [
+        "plugins/eva/src/domains/numerors/domain.ml",
+        "plugins/eva/src/domains/numerors/value.ml",
+        "plugins/eva/src/domains/numerors/value.mli",
+        "plugins/eva/src/utils/eva_ext_numerors.ml",
+        "plugins/eva/src/utils/eva_ext_numerors.mli",
+        "plugins/eva/src/values/non_integer_arithmetic/IEEE754.ml",
+        "plugins/eva/src/values/non_integer_arithmetic/IEEE754_sig.ml"
+      ],
+      "traces": [
+        "plugins/eva/src/domains/traces_domain.ml",
+        "plugins/eva/src/domains/traces_domain.mli",
+        "plugins/eva/src/utils/eva_ext_traces.ml",
+        "plugins/eva/src/utils/eva_ext_traces.mli"
+      ],
+      "mthread": [
+        "plugins/eva/src/domains/mthread/mt_domain.ml",
+        "plugins/eva/src/domains/mthread/mt_register.ml",
+        "plugins/eva/src/engine/concurrency/interferences.ml",
+        "plugins/eva/src/engine/engine_sig.ml",
+        "plugins/eva/src/engine/transfer_stmt.ml",
+        "plugins/eva/src/mthread/mt_analysis_hooks.ml",
+        "plugins/eva/src/mthread/mt_cfg.ml",
+        "plugins/eva/src/mthread/mt_interferences.ml",
+        "plugins/eva/src/mthread/mt_memory.ml",
+        "plugins/eva/src/mthread/mt_mutexes.ml",
+        "plugins/eva/src/mthread/mt_shared_vars.ml",
+        "plugins/eva/src/utils/eva_ext_mthread.ml",
+        "plugins/eva/src/utils/eva_ext_mthread.mli"
+      ]
+    },
+    "layer_overlaps": {
+      "kernel_patch": [],
+      "engine_patch": [
+        "plugins/eva/src/dune",
+        "plugins/eva/src/partitioning/trace_partitioning.ml"
+      ],
+      "non_eva_patch": [],
+      "v4_patch": [],
+      "v5_patch": []
+    },
+    "extracted_hygiene": {
+      "BuiltinsMem_core": {
+        "obj_magic": 0,
+        "assert_false": 0,
+        "phys_eq": 0,
+        "mutable_ref": 0,
+        "ml_lines": 5157,
+        "mli_lines": 1253
+      },
+      "InitScoping_core": {
+        "obj_magic": 0,
+        "assert_false": 0,
+        "phys_eq": 0,
+        "mutable_ref": 0,
+        "ml_lines": 2718,
+        "mli_lines": 706
+      },
+      "Partitioning_core": {
+        "obj_magic": 0,
+        "assert_false": 0,
+        "phys_eq": 0,
+        "mutable_ref": 0,
+        "ml_lines": 14345,
+        "mli_lines": 3364
+      },
+      "LogicEval_core": {
+        "obj_magic": 0,
+        "assert_false": 0,
+        "phys_eq": 0,
+        "mutable_ref": 0,
+        "ml_lines": 3059,
+        "mli_lines": 778
+      },
+      "LogicEvalExt_core": {
+        "obj_magic": 0,
+        "assert_false": 0,
+        "phys_eq": 0,
+        "mutable_ref": 0,
+        "ml_lines": 1874,
+        "mli_lines": 591
+      },
+      "Numerors_core": {
+        "obj_magic": 0,
+        "assert_false": 0,
+        "phys_eq": 0,
+        "mutable_ref": 0,
+        "ml_lines": 1512,
+        "mli_lines": 380
+      },
+      "Traces_core": {
+        "obj_magic": 0,
+        "assert_false": 0,
+        "phys_eq": 0,
+        "mutable_ref": 0,
+        "ml_lines": 2187,
+        "mli_lines": 602
+      },
+      "Mthread_core": {
+        "obj_magic": 0,
+        "assert_false": 0,
+        "phys_eq": 0,
+        "mutable_ref": 0,
+        "ml_lines": 1911,
+        "mli_lines": 677
+      }
+    }
+  },
+  "per_core": {
+    "BuiltinsMem_core": {
+      "total": 8,
+      "fixed": 8,
+      "controls_ok": 8
+    },
+    "InitScoping_core": {
+      "total": 6,
+      "fixed": 6,
+      "controls_ok": 6
+    },
+    "Partitioning_core": {
+      "total": 4,
+      "fixed": 4,
+      "controls_ok": 4
+    },
+    "LogicEval_core": {
+      "total": 13,
+      "fixed": 13,
+      "controls_ok": 13
+    },
+    "LogicEvalExt_core": {
+      "total": 7,
+      "fixed": 7,
+      "controls_ok": 7
+    },
+    "Numerors_core": {
+      "total": 10,
+      "fixed": 10,
+      "controls_ok": 10
+    },
+    "Traces_core": {
+      "total": 10,
+      "fixed": 10,
+      "controls_ok": 10
+    },
+    "Mthread_core": {
+      "total": 9,
+      "fixed": 9,
+      "controls_ok": 9
+    }
+  },
+  "native_replay": {
+    "total_cases": 67,
+    "reproduced": 67,
+    "controls_passed": 67,
+    "all_passed": true
+  },
+  "patched_replay": {
+    "total_cases": 67,
+    "fixed": 67,
+    "controls_passed": 67,
+    "crashes": 0,
+    "all_passed": true
+  },
+  "ptests": {
+    "total": 794,
+    "identical": 736,
+    "differing": 58,
+    "soundness_fixes": [
+      {
+        "test": "plugins/eva/tests/builtins/allocated.0",
+        "reason": "LogicEvalExt_core #127 fix (eva_ext_logic_eval.ml eval_freeable): weak/possibly-freed heap bases now soundly emit unknown for \\freeable instead of valid."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/malloc-size-zero.0",
+        "reason": "LogicEvalExt_core #127 fix (eva_ext_logic_eval.ml eval_freeable): weak/possibly-freed heap bases now soundly emit unknown for \\freeable instead of valid."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/malloc-size-zero.1",
+        "reason": "LogicEvalExt_core #127 fix (eva_ext_logic_eval.ml eval_freeable): weak/possibly-freed heap bases now soundly emit unknown for \\freeable instead of valid."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/malloc_multiple.0",
+        "reason": "LogicEvalExt_core #127 fix (eva_ext_logic_eval.ml eval_freeable): weak/possibly-freed heap bases now soundly emit unknown for \\freeable instead of valid."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/memchr.0",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/memcpy.0",
+        "reason": "FromPdgSlicing_core #315 fix (from/callwise.ml api_callwise_return): reports non-terminating main via per-callsite reachability."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/memset.0",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/realloc.0",
+        "reason": "LogicEvalExt_core #127 fix (eva_ext_logic_eval.ml eval_freeable): weak/possibly-freed heap bases now soundly emit unknown for \\freeable instead of valid."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/realloc2.0",
+        "reason": "LogicEvalExt_core #127 fix (eva_ext_logic_eval.ml eval_freeable): weak/possibly-freed heap bases now soundly emit unknown for \\freeable instead of valid."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/realloc_imprecise.0",
+        "reason": "LogicEvalExt_core #127 fix (eva_ext_logic_eval.ml eval_freeable): weak/possibly-freed heap bases now soundly emit unknown for \\freeable instead of valid."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/strchr.0",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/strlen.0",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/strnlen2.0",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/wcslen.0",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/float/const.0",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/float/conv.0",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/float/div.0",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/mthread/ccfg.0",
+        "reason": "Mthread_core #100 fix (eva_ext_mthread.ml keep_shared_base): tracks address-taken stack locals (arr, job_f1, job_f2, event) passed across threads."
+      },
+      {
+        "test": "plugins/eva/tests/mthread/interferences.0",
+        "reason": "Mthread_core #100 fix (eva_ext_mthread.ml keep_shared_base): tracks address-taken stack locals (job1, job2, job3) passed to pthread_create."
+      },
+      {
+        "test": "plugins/eva/tests/mthread/interferences.1",
+        "reason": "Mthread_core #100 fix (eva_ext_mthread.ml keep_shared_base): tracks address-taken stack locals (jobptr1, jobptr2) passed to pthread_create."
+      },
+      {
+        "test": "plugins/eva/tests/mthread/interferences.2",
+        "reason": "Mthread_core #97 fix (interferences.ml / mt_analysis_hooks.ml can_thread_interfere): self-replicated thread fjoblooped now includes self-interference on shared_b."
+      },
+      {
+        "test": "plugins/eva/tests/mthread/memcpy.0",
+        "reason": "Mthread_core #100 fix (eva_ext_mthread.ml keep_shared_base): tracks address-taken stack local x in concurrent access analysis."
+      },
+      {
+        "test": "plugins/eva/tests/mthread/one_var_multiple_threads.0",
+        "reason": "Mthread_core #97 fix (mt_mutexes.ml check_protection): self-replicated thread jobs now reports self read/write protection pairs."
+      },
+      {
+        "test": "plugins/eva/tests/mthread/philo.0",
+        "reason": "Mthread_core #99 fix (mt_shared_vars.ml compute_shared_bases): imprecise concurrent accesses now detect end2 as shared and run fixpoint iteration 2."
+      },
+      {
+        "test": "plugins/eva/tests/mthread/sharedarray.0",
+        "reason": "Mthread_core #99 fix (mt_shared_vars.ml compute_shared_bases): imprecise concurrent accesses now detect t[1..2] and tt[0..25] as shared and run fixpoint iteration 2."
+      },
+      {
+        "test": "plugins/eva/tests/mthread/utf8_names.0",
+        "reason": "Mthread_core #100 fix (eva_ext_mthread.ml keep_shared_base): detects concurrent writes to address-taken stack buffer buf across threads."
+      },
+      {
+        "test": "plugins/eva/tests/numerors/numerors.0",
+        "reason": "Numerors_core #130/#136/#138 fix (IEEE754.ml / numerors_value.ml): sound widening of rounding-error bounds prevents under-approximated absolute/relative errors."
+      },
+      {
+        "test": "plugins/eva/tests/secure_flow/branch7.0",
+        "reason": "FromPdgSlicing_core #329 fix (scope/datascope.ml register_modified_zones): unextended inline asm (__asm__ \"nop\") conservatively marks memory modified so -eva-remove-redundant-alarms does not drop an assertion across it."
+      },
+      {
+        "test": "plugins/eva/tests/secure_flow/loop3.0",
+        "reason": "Inherited from Unified v5 engine_patch (Taint_core #48): merges partitions at closed tainted control scopes so tainted loop assertions emit unknown instead of unsound valid."
+      },
+      {
+        "test": "plugins/eva/tests/secure_flow/loop4.0",
+        "reason": "Inherited from Unified v5 engine_patch (Taint_core #48): merges partitions at closed tainted control scopes on loop iterations."
+      },
+      {
+        "test": "plugins/eva/tests/secure_flow/loop5.0",
+        "reason": "Inherited from Unified v5 engine_patch (Taint_core #48): merges partitions at closed tainted control scopes on loop iterations."
+      },
+      {
+        "test": "plugins/eva/tests/secure_flow/malloc3.0",
+        "reason": "Inherited from Unified v5 engine_patch (Taint_core #48) + LogicEvalExt_core #127: merges tainted control scopes and emits sound unknown/alarm checks."
+      },
+      {
+        "test": "plugins/eva/tests/value/absolute_addresses.0",
+        "reason": "FromPdgSlicing_core #314 fix (from/from_compute.ml api_from_bind): volatile absolute-address writes preserve SELF dependency instead of strong-overwriting."
+      },
+      {
+        "test": "plugins/eva/tests/value/alias.5",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/value/annot_valid.0",
+        "reason": "LogicEval_core #92 fix (eval_terms.ml eval_valid_at_label): \\valid(\\at(&x, L)) is now evaluated using the enclosing block scope at label L instead of unsoundly returning invalid."
+      },
+      {
+        "test": "plugins/eva/tests/value/assigns_from.0",
+        "reason": "LogicEvalExt_core #123 fix (function_calls.ml): soundly marks unvalidated \\from direct dependencies unknown when assigns is unknown."
+      },
+      {
+        "test": "plugins/eva/tests/value/behaviors1.0",
+        "reason": "LogicEval_core #93 / LogicEvalExt_core #125 fix (eval_annots.ml): preconditions of possibly-inactive behaviors now emit unknown instead of unsound invalid."
+      },
+      {
+        "test": "plugins/eva/tests/value/cast.0",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/value/deep_conditionals.0",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/value/hierarchical_convergence.0",
+        "reason": "Partitioning_core #68 fix (trace_partitioning.ml reset_store + iterator.ml empty-flow guard): resets store_index with store_partition and avoids wiping converged inner loop stores on empty incoming flow under -eva-hierarchical-convergence."
+      },
+      {
+        "test": "plugins/eva/tests/value/local.0",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/value/offsetmap.0",
+        "reason": "Offsetmap_core #7 fix (offsetmap.ml:1666 new_node_size = Z.succ (write_max -~ new_offset)): weak misaligned 32-bit isotropic writes onto 32-bit nodes in offsetmap.i now topify mixed byte patterns instead of keeping unmixed slices."
+      },
+      {
+        "test": "plugins/eva/tests/value/offsetmap.1",
+        "reason": "Offsetmap_core #7 fix (offsetmap.ml:1666 new_node_size = Z.succ (write_max -~ new_offset)): weak misaligned 32-bit isotropic writes onto 32-bit nodes in offsetmap.i now topify mixed byte patterns instead of keeping unmixed slices."
+      },
+      {
+        "test": "plugins/eva/tests/value/offsetmap.2",
+        "reason": "Offsetmap_core #7 fix (offsetmap.ml:1666 new_node_size = Z.succ (write_max -~ new_offset)): weak misaligned 32-bit isotropic writes onto 32-bit nodes in offsetmap.i now topify mixed byte patterns instead of keeping unmixed slices."
+      },
+      {
+        "test": "plugins/eva/tests/value/overflow_cast_float_int.0",
+        "reason": "Rte_core #194 fix (alarms.ml Float_to_int rounded-float predicate): Eva float_to_int alarm now preserves IEEE-754 floating-point negation (\\neg_double) instead of folding in exact real arithmetic."
+      },
+      {
+        "test": "plugins/eva/tests/value/postcond_leaf.0",
+        "reason": "LogicEvalExt_core #124 fix (eval_annots.ml): postconditions of possibly-inactive behaviors emit unknown and unreachable leaf functions do not emit spurious Alarm status."
+      },
+      {
+        "test": "plugins/eva/tests/value/ptr_relation.1",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/value/ptr_relation.2",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/value/recursion.0",
+        "reason": "FromPdgSlicing_core #313 fix (from/from_compute.ml api_from_recursive): under -eva-unroll-recursive-calls 0 where Eva does not reach recursive base cases, falls back soundly to FROMTOP via api_from_recursive rather than dropping recursive dependencies or falsely claiming NON TERMINATING."
+      },
+      {
+        "test": "plugins/eva/tests/value/recursion.1",
+        "reason": "FromPdgSlicing_core #313 fix (from/from_compute.ml + functionwise.ml api_from_recursive): bounded Kleene fixpoint without premature cycle caching preserves all mutual-recursion writes (even_ptr/odd_ptr on a and b) and adds missed recursive dependencies in precond and binary_search."
+      },
+      {
+        "test": "plugins/eva/tests/value/recursion.2",
+        "reason": "FromPdgSlicing_core #313 fix (from/from_compute.ml + functionwise.ml api_from_recursive): bounded Kleene fixpoint over recursive call cycles instead of premature cache shortcut."
+      },
+      {
+        "test": "plugins/eva/tests/value/small_conditionals.0",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/value/subset.0",
+        "reason": "LogicEval_core #85 fix (eva_ext_logic_eval.ml eval_subset): non-singleton LHS in \\subset now soundly evaluates to unknown instead of valid."
+      },
+      {
+        "test": "plugins/eva/tests/value/taint.0",
+        "reason": "Inherited from Unified v5 engine_patch (Taint_core #48): merges partitions at closed tainted control scopes and avoids unsound memexec reuse."
+      },
+      {
+        "test": "plugins/eva/tests/value/video_detect.0",
+        "reason": "FromPdgSlicing_core #314 fix (from/from_compute.ml api_from_bind): volatile absolute-address writes preserve SELF dependency and include volatile memory reads in \\result."
+      },
+      {
+        "test": "plugins/eva/tests/value/volatilestruct.0",
+        "reason": "FromPdgSlicing_core #314 fix (from/from_compute.ml api_from_bind): volatile struct-field writes preserve SELF dependency instead of strong-overwriting."
+      },
+      {
+        "test": "plugins/eva/tests/value/volatilestruct.1",
+        "reason": "FromPdgSlicing_core #314 fix (from/from_compute.ml api_from_bind): volatile struct-field writes preserve SELF dependency instead of strong-overwriting."
+      },
+      {
+        "test": "plugins/eva/tests/value/volatilestruct.3",
+        "reason": "FromPdgSlicing_core #314 fix (from/from_compute.ml api_from_bind): volatile struct-field writes preserve SELF dependency instead of strong-overwriting."
+      }
+    ],
+    "precision_diffs": [],
+    "unexpected": [],
+    "by_suite": {
+      "plugins/eva/tests/builtins": {
+        "total": 62,
+        "identical": 48,
+        "soundness_fix": 14,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/eva/tests/float": {
+        "total": 55,
+        "identical": 52,
+        "soundness_fix": 3,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/eva/tests/mthread": {
+        "total": 40,
+        "identical": 31,
+        "soundness_fix": 9,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/eva/tests/numerors": {
+        "total": 2,
+        "identical": 1,
+        "soundness_fix": 1,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/eva/tests/secure_flow": {
+        "total": 76,
+        "identical": 71,
+        "soundness_fix": 5,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/eva/tests/traces": {
+        "total": 5,
+        "identical": 5,
+        "soundness_fix": 0,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/eva/tests/value": {
+        "total": 554,
+        "identical": 528,
+        "soundness_fix": 26,
+        "precision": 0,
+        "unexpected": 0
+      }
+    }
+  },
+  "eight_domain_simultaneous": {
+    "total": 109,
+    "sound_and_no_crash": 109,
+    "failures": 0
+  },
+  "cases": [
+    {
+      "id": "bmem_49_memset_imprecise_oob",
+      "issue": 49,
+      "core": "BuiltinsMem_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  __retres IN {1}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 6 statements reached (out of 6): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     0 unknown     0 invalid      0 total\n    Preconditions     1 valid     1 unknown     0 invalid      2 total\n  50% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     2 valid     0 unknown     0 invalid      2 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "bmem_50_is_base_aligned_div0",
+      "issue": 50,
+      "core": "BuiltinsMem_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "[eva:final-states] Values at end of function main:\n  x IN {1}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 3 statements reached (out of 3): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    0 warnings\n    by the Frama-C kernel:    0 errors    1 warning\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "    by the Eva analyzer:      0 errors    0 warnings\n    by the Frama-C kernel:    0 errors    1 warning\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "bmem_51_read_exact_char_truncate",
+      "issue": 51,
+      "core": "BuiltinsMem_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  __retres IN [0..3]\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 8 statements reached (out of 8): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     0 unknown     0 invalid      0 total\n    Preconditions     7 valid     0 unknown     0 invalid      7 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     1 valid     0 unknown     0 invalid      1 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "bmem_52_return_pointer_null_overwrite",
+      "issue": 52,
+      "core": "BuiltinsMem_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  __retres IN {0; 1}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 9 statements reached (out of 9): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     0 unknown     0 invalid      0 total\n    Preconditions     5 valid     0 unknown     0 invalid      5 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     1 valid     0 unknown     0 invalid      1 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "bmem_53_return_top_crash",
+      "issue": 53,
+      "core": "BuiltinsMem_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "[kernel] Parsing empty_dummy.c (with preprocessing)\nstrchr_v_top: OK {{ ANYTHING }} alarm=true\nwcschr_v_top: OK {{ ANYTHING }} alarm=true\nstrlen_v_top: OK [--..--] alarm=true",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     1 valid     0 unknown     0 invalid      1 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "bmem_54_vla_free_strong_on_weak",
+      "issue": 54,
+      "core": "BuiltinsMem_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  7 alarms generated by the analysis:\n       4 invalid memory accesses\n       2 accesses to uninitialized left-values\n       1 escaping address\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        2 valid     0 unknown     0 invalid      2 total\n    Preconditions     1 valid     0 unknown     0 invalid      1 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        3 valid     0 unknown     0 invalid      3 total\n    Preconditions     1 valid     0 unknown     0 invalid      1 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "bmem_55_realloc_imprecise_loses_data",
+      "issue": 55,
+      "core": "BuiltinsMem_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  In this function, 15 statements reached (out of 15): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  2 alarms generated by the analysis:\n       1 invalid memory access\n       1 access to uninitialized left-values\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     0 unknown     0 invalid      0 total\n    Preconditions     1 valid     0 unknown     0 invalid      1 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     2 valid     0 unknown     0 invalid      2 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "bmem_56_calloc_max_bytes_off_by_one",
+      "issue": 56,
+      "core": "BuiltinsMem_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  p IN {0}\n  is_null IN {1}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 3 statements reached (out of 3): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     1 valid     0 unknown     0 invalid      1 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "init_62_union_volatile",
+      "issue": 62,
+      "core": "InitScoping_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  r IN {0}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 3 statements reached (out of 3): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     1 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  0% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "init_63_lib_entry_union_const_overwrite",
+      "issue": 63,
+      "core": "InitScoping_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  r IN {42}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 3 statements reached (out of 3): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     1 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  0% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "init_64_lib_entry_fc_mutable_strinit_crash",
+      "issue": 64,
+      "core": "InitScoping_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "[eva:progress] Done for function main\n[eva] ====== VALUES COMPUTED ======\n[eva:final-states] Values at end of function main:\n  __retres IN [-128..127]\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 2 statements reached (out of 2): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "init_65_cvalue_init_float_special_float",
+      "issue": 65,
+      "core": "InitScoping_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  __retres IN {0}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 12 statements reached (out of 12): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     3 unknown     0 invalid      3 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  0% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "init_66_recursion_clob_base_rename",
+      "issue": 66,
+      "core": "InitScoping_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  res IN {2}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  2 functions analyzed (out of 2): 100% coverage.\n  In these functions, 11 statements reached (out of 11): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "init_67_memset_drops_clobbered_locals",
+      "issue": 67,
+      "core": "InitScoping_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 7 statements reached (out of 7): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     1 unknown     0 invalid      1 total\n    Preconditions     1 valid     0 unknown     0 invalid      1 total\n  50% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     1 valid     0 unknown     0 invalid      1 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "part_68_hierarchical_convergence_stale_index",
+      "issue": 68,
+      "core": "Partitioning_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  __retres IN {0}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  2 functions analyzed (out of 2): 100% coverage.\n  In these functions, 21 statements reached (out of 21): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     1 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  0% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     1 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  0% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "part_69_skip_annot_loop_head_never_widens",
+      "issue": 69,
+      "core": "Partitioning_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "[eva] ====== VALUES COMPUTED ======\n[eva:final-states] Values at end of function main:\n  x IN [1..2147483647]\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 6 statements reached (out of 6): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  1 alarm generated by the analysis:\n       1 integer overflow\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  1 function analyzed (out of 1): 100% coverage.\n  In this function, 5 statements reached (out of 5): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  1 alarm generated by the analysis:\n       1 integer overflow\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "part_70_find_next_branches_cycle_diverge",
+      "issue": 70,
+      "core": "Partitioning_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "[eva:progress] Done for function main\n[eva] ====== VALUES COMPUTED ======\n[eva:final-states] Values at end of function main:\n  NON TERMINATING FUNCTION\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 2 statements reached (out of 3): 67% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 1 statements reached (out of 2): 50% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "part_71_widen_hint_non_c_lval_crash",
+      "issue": 71,
+      "core": "Partitioning_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "[eva] ====== VALUES COMPUTED ======\n[eva:final-states] Values at end of function main:\n  a[0..9] IN [0..9]\n  __retres IN [0..9]\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 11 statements reached (out of 11): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 11 statements reached (out of 11): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "le_82_bnot_unsigned_etype",
+      "issue": 82,
+      "core": "LogicEval_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  u IN [--..--]\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 4 statements reached (out of 4): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "le_83_nexists_positive_reduce",
+      "issue": 83,
+      "core": "LogicEval_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  x IN {0}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 9 statements reached (out of 9): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     1 unknown     0 invalid      2 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  50% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     1 unknown     0 invalid      2 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  50% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "le_84_not_aligned_reduce",
+      "issue": 84,
+      "core": "LogicEval_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  __retres IN {0; 1}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 10 statements reached (out of 10): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     2 unknown     0 invalid      2 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  0% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     1 unknown     0 invalid      2 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  50% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "le_85_subset_maybe_empty",
+      "issue": 85,
+      "core": "LogicEval_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  x IN {0}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 16 statements reached (out of 16): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     2 unknown     0 invalid      2 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  0% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "le_86_not_initialized_aggregate",
+      "issue": 86,
+      "core": "LogicEval_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  reached IN {1}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 7 statements reached (out of 7): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     1 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  0% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "le_87_bool_cast_noop",
+      "issue": 87,
+      "core": "LogicEval_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  __retres IN {1}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 4 statements reached (out of 4): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "le_88_block_length_etype_crash",
+      "issue": 88,
+      "core": "LogicEval_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  __retres IN {0}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 4 statements reached (out of 4): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "le_89_float_to_int_cast_range",
+      "issue": 89,
+      "core": "LogicEval_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  __retres IN {0; 1}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 9 statements reached (out of 9): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     1 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  0% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "le_90_integer_var_real_narrow_crash",
+      "issue": 90,
+      "core": "LogicEval_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  __retres IN {0}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 3 statements reached (out of 3): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     1 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  0% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "le_91_valid_const_empty",
+      "issue": 91,
+      "core": "LogicEval_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  __retres IN {0}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 5 statements reached (out of 5): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        2 valid     0 unknown     0 invalid      2 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "le_92_valid_label_ignored",
+      "issue": 92,
+      "core": "LogicEval_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  n IN {1}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 13 statements reached (out of 14): 93% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     0 unknown     1 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  0% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "le_93_inactive_behavior_invalid",
+      "issue": 93,
+      "core": "LogicEval_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  __retres IN {0}\n[eva:final-states] Values at end of function main:\n  a IN [--..--]\n  b IN [--..--]\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  2 functions analyzed (out of 2): 100% coverage.\n  In these functions, 6 statements reached (out of 6): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  2 functions analyzed (out of 2): 100% coverage.\n  In these functions, 4 statements reached (out of 4): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "le_94_comprehension_under_separated",
+      "issue": 94,
+      "core": "LogicEval_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  c IN [--..--]\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 3 statements reached (out of 3): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     1 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  0% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "lex_123_from_verify_under_assigns",
+      "issue": 123,
+      "core": "LogicEvalExt_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------\n[from] ====== DISPLAYING CALLWISE DEPENDENCIES ======\n[from] call to f at /tmp/work/repo/dropin-integration/eva_ext_patch/reproducers/logic_eval_ext/bug_123_from_verify.c:12 (by main):\n  a FROM g; p (and SELF)\n  b FROM g; p (and SELF)\n[from] entry point:\n  a FROM nondet (and SELF)\n  b FROM nondet (and SELF)\n  g FROM nondet\n  \\result FROM \\nothing\n[from] ====== END OF CALLWISE DEPENDENCIES ======",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------\n[from] ====== DISPLAYING CALLWISE DEPENDENCIES ======\n[from] call to f at /tmp/work/repo/dropin-integration/eva_ext_patch/reproducers/logic_eval_ext/ctrl_123_from_verify.c:12 (by main):\n  a FROM g; p\n[from] entry point:\n  a FROM nondet\n  g FROM nondet\n  \\result FROM \\nothing\n[from] ====== END OF CALLWISE DEPENDENCIES ======"
+    },
+    {
+      "id": "lex_124_use_spec_post_no_hyps",
+      "issue": 124,
+      "core": "LogicEvalExt_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 2): 50% coverage.\n  In this function, 3 statements reached (out of 3): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------\n[report] Computing properties status...\n--------------------------------------------------------------------------------\n--- No status to report\n--------------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "[    -    ] Default behavior\n            tried with Frama-C kernel.\n\n--------------------------------------------------------------------------------\n--- Status Report Summary\n--------------------------------------------------------------------------------\n     1 Completely validated\n     1 To be validated\n     2 Total\n--------------------------------------------------------------------------------"
+    },
+    {
+      "id": "lex_125_per_behavior_unknown_assumes",
+      "issue": 125,
+      "core": "LogicEvalExt_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  b IN {-1; 0; 1}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 4 statements reached (out of 4): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     0 unknown     0 invalid      0 total\n    Preconditions     0 valid     1 unknown     0 invalid      1 total\n  0% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     0 unknown     0 invalid      0 total\n    Preconditions     1 valid     0 unknown     0 invalid      1 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "lex_126_for_behavior_annot_raw_status",
+      "issue": 126,
+      "core": "LogicEvalExt_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  b IN {-1; 0; 1}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  2 functions analyzed (out of 2): 100% coverage.\n  In these functions, 7 statements reached (out of 7): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     1 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  0% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     1 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  0% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "lex_127_freeable_ignores_free",
+      "issue": 127,
+      "core": "LogicEvalExt_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  __retres IN {0; 1}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  2 functions analyzed (out of 2): 100% coverage.\n  In these functions, 10 statements reached (out of 10): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     0 unknown     0 invalid      0 total\n    Preconditions     1 valid     0 unknown     0 invalid      1 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     0 unknown     0 invalid      0 total\n    Preconditions     1 valid     0 unknown     0 invalid      1 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "lex_128_extremum_real_empty_range",
+      "issue": 128,
+      "core": "LogicEvalExt_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  __retres IN {0}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 3 statements reached (out of 3): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        2 valid     0 unknown     0 invalid      2 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "lex_129_offsm_under_interval_misaligned",
+      "issue": 129,
+      "core": "LogicEvalExt_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  __retres IN {0}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 5 statements reached (out of 5): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     1 invalid      2 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  50% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     0 unknown     1 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  0% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "num_130_elementary_log2_zero",
+      "issue": 130,
+      "core": "Numerors_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  y IN {0}\n  __retres IN {0}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 5 statements reached (out of 5): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    1 warning\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  In this function, 5 statements reached (out of 5): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "num_131_pow2_scaling_underflow",
+      "issue": 131,
+      "core": "Numerors_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  c IN {1.5}\n  __retres IN {0}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 42 statements reached (out of 42): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  In this function, 5 statements reached (out of 5): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "num_132_backward_compare_reals",
+      "issue": 132,
+      "core": "Numerors_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  a IN {1e+16}\n  r IN {2}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 9 statements reached (out of 10): 90% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  In this function, 7 statements reached (out of 8): 88% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "num_133_int_to_float_cast_exact",
+      "issue": 133,
+      "core": "Numerors_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  g IN {16777216.}\n  __retres IN {0}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 10 statements reached (out of 10): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  In this function, 5 statements reached (out of 5): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "num_134_sqrt_infinite_bound_hang",
+      "issue": 134,
+      "core": "Numerors_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 7 statements reached (out of 7): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     0 unknown     0 invalid      0 total\n    Preconditions     4 valid     0 unknown     0 invalid      4 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     0 unknown     0 invalid      0 total\n    Preconditions     2 valid     0 unknown     0 invalid      2 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "num_135_sqrt_absolute_scale",
+      "issue": 135,
+      "core": "Numerors_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 8 statements reached (out of 8): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    1 warning\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     0 unknown     0 invalid      0 total\n    Preconditions     2 valid     0 unknown     0 invalid      2 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     0 unknown     0 invalid      0 total\n    Preconditions     2 valid     0 unknown     0 invalid      2 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "num_136_double_interval_real_bounds",
+      "issue": 136,
+      "core": "Numerors_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 7 statements reached (out of 7): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    1 warning\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     0 unknown     0 invalid      0 total\n    Preconditions     4 valid     0 unknown     0 invalid      4 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     0 unknown     0 invalid      0 total\n    Preconditions     2 valid     0 unknown     0 invalid      2 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "num_137_represents_double_rounding",
+      "issue": 137,
+      "core": "Numerors_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  c IN {1.5}\n  __retres IN {0}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 7 statements reached (out of 7): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    1 warning\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  In this function, 4 statements reached (out of 4): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "num_138_cast_singleton_real_rounding",
+      "issue": 138,
+      "core": "Numerors_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  c IN {0.5}\n  __retres IN {0}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 10 statements reached (out of 10): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    1 warning\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  In this function, 5 statements reached (out of 5): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "num_139_sterbenz_zero_endpoint",
+      "issue": 139,
+      "core": "Numerors_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 6 statements reached (out of 6): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     0 unknown     0 invalid      0 total\n    Preconditions     4 valid     0 unknown     0 invalid      4 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     0 unknown     0 invalid      0 total\n    Preconditions     4 valid     0 unknown     0 invalid      4 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "tr_72_base_is_included",
+      "issue": 72,
+      "core": "Traces_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "[eva:progress] Done for function main\n[eva] ====== VALUES COMPUTED ======\n[eva:final-states] Values at end of function main:\n  g_x IN {0; 1; 2; 3}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 18 statements reached (out of 18): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  In this function, 17 statements reached (out of 18): 94% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "tr_73_is_included_top",
+      "issue": 73,
+      "core": "Traces_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "[kernel] Parsing /tmp/work/repo/dropin-integration/eva_ext_patch/reproducers/traces/dummy_ast.c (with preprocessing)\nPROBE_73_IS_INCL_TOP=true\nPROBE_74_UNROLL_OPEN_INCL=false\nPROBE_78_EMPTY_EXIT=OK\nPROBE_79_TOP_LOOP_OPS=OK",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  In this function, 6 statements reached (out of 6): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "tr_74_unroll_open_join",
+      "issue": 74,
+      "core": "Traces_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "[kernel] Parsing /tmp/work/repo/dropin-integration/eva_ext_patch/reproducers/traces/dummy_ast.c (with preprocessing)\nPROBE_73_IS_INCL_TOP=true\nPROBE_74_UNROLL_OPEN_INCL=false\nPROBE_78_EMPTY_EXIT=OK\nPROBE_79_TOP_LOOP_OPS=OK",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  1 alarm generated by the analysis:\n       1 integer overflow\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "tr_75_not_same_origin_crash",
+      "issue": 75,
+      "core": "Traces_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "[eva:final-states] Values at end of function main:\n  \n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  2 functions analyzed (out of 2): 100% coverage.\n  In these functions, 8 statements reached (out of 8): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  In these functions, 8 statements reached (out of 8): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "tr_76_unify_loop_rec_divergence",
+      "issue": 76,
+      "core": "Traces_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  r IN [--..--]\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  2 functions analyzed (out of 2): 100% coverage.\n  In these functions, 17 statements reached (out of 17): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    2 warnings\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  3 alarms generated by the analysis:\n       3 integer overflows\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    2 warnings\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  3 alarms generated by the analysis:\n       3 integer overflows\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "tr_77_rec_call_scope_shadowing",
+      "issue": 77,
+      "core": "Traces_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "[eva:progress] Done for function main\n[eva] ====== VALUES COMPUTED ======\n[eva:final-states] Values at end of function main:\n  g_res IN {1}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 49 statements reached (out of 49): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 8 statements reached (out of 8): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "tr_78_copy_edges_empty_exit",
+      "issue": 78,
+      "core": "Traces_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "[kernel] Parsing /tmp/work/repo/dropin-integration/eva_ext_patch/reproducers/traces/dummy_ast.c (with preprocessing)\nPROBE_73_IS_INCL_TOP=true\nPROBE_74_UNROLL_OPEN_INCL=false\nPROBE_78_EMPTY_EXIT=OK\nPROBE_79_TOP_LOOP_OPS=OK",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  In this function, 6 statements reached (out of 6): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "tr_79_top_loop_ops_crash",
+      "issue": 79,
+      "core": "Traces_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "[kernel] Parsing /tmp/work/repo/dropin-integration/eva_ext_patch/reproducers/traces/dummy_ast.c (with preprocessing)\nPROBE_73_IS_INCL_TOP=true\nPROBE_74_UNROLL_OPEN_INCL=false\nPROBE_78_EMPTY_EXIT=OK\nPROBE_79_TOP_LOOP_OPS=OK",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  In this function, 6 statements reached (out of 6): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "tr_80_post_analysis_bottom_crash",
+      "issue": 80,
+      "core": "Traces_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  NON TERMINATING FUNCTION\n[eva] Warning: The trace is Bottom; skipping code/dot generation\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 1 statements reached (out of 2): 50% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    2 warnings\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  In this function, 3 statements reached (out of 3): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "tr_81_backward_epsilon_path",
+      "issue": 81,
+      "core": "Traces_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 17 statements reached (out of 17): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  1 alarm generated by the analysis:\n       1 integer overflow\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------\nPROBE_81 BACK_JOINS=1 EPS_OK=1 EPS_FAIL=0",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "  In this function, 6 statements reached (out of 6): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "mt_95_weak_update_strong_lock",
+      "issue": 95,
+      "core": "Mthread_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  ----------------------------------------------------------------------------\n  2 functions analyzed (out of 2): 100% coverage.\n  In these functions, 21 statements reached (out of 21): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    4 warnings\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     1 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  0% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "    by the Eva analyzer:      0 errors    2 warnings\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "mt_96_unlock_error_keeps_locked",
+      "issue": 96,
+      "core": "Mthread_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  ----------------------------------------------------------------------------\n  2 functions analyzed (out of 2): 100% coverage.\n  In these functions, 20 statements reached (out of 20): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    3 warnings\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     1 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  0% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "    by the Eva analyzer:      0 errors    2 warnings\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "mt_97_self_replicated_thread",
+      "issue": 97,
+      "core": "Mthread_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  ----------------------------------------------------------------------------\n  2 functions analyzed (out of 2): 100% coverage.\n  In these functions, 18 statements reached (out of 18): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    2 warnings\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     1 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  0% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "    by the Eva analyzer:      0 errors    2 warnings\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "mt_98_interference_is_included_access",
+      "issue": 98,
+      "core": "Mthread_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  ----------------------------------------------------------------------------\n  3 functions analyzed (out of 3): 100% coverage.\n  In these functions, 22 statements reached (out of 22): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    2 warnings\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     1 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  0% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "    by the Eva analyzer:      0 errors    2 warnings\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "mt_99_write_only_shared_var",
+      "issue": 99,
+      "core": "Mthread_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  ----------------------------------------------------------------------------\n  2 functions analyzed (out of 2): 100% coverage.\n  In these functions, 9 statements reached (out of 9): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    2 warnings\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     1 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  0% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "    by the Eva analyzer:      0 errors    2 warnings\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     1 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  0% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "mt_100_local_stack_ptr_shared",
+      "issue": 100,
+      "core": "Mthread_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  ----------------------------------------------------------------------------\n  2 functions analyzed (out of 2): 100% coverage.\n  In these functions, 10 statements reached (out of 10): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    2 warnings\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     1 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  0% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "    by the Eva analyzer:      0 errors    2 warnings\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "mt_101_unlock_missing_domain_inject",
+      "issue": 101,
+      "core": "Mthread_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  ----------------------------------------------------------------------------\n  2 functions analyzed (out of 2): 100% coverage.\n  In these functions, 21 statements reached (out of 21): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    2 warnings\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     1 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  0% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "    by the Eva analyzer:      0 errors    2 warnings\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     1 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  0% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "mt_102_cfg_context_call_arg_race",
+      "issue": 102,
+      "core": "Mthread_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "         at /tmp/work/repo/dropin-integration/eva_ext_patch/reproducers/mthread/bug_102_cfg_call_arg.c:7,\n         protected by m1\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  3 functions analyzed (out of 3): 100% coverage.\n  In these functions, 13 statements reached (out of 13): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    2 warnings\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "    by the Eva analyzer:      0 errors    2 warnings\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    },
+    {
+      "id": "mt_103_imprecise_thread_start",
+      "issue": 103,
+      "core": "Mthread_core",
+      "defect_rc": 0,
+      "defect_pass": true,
+      "defect_reasons": [],
+      "defect_tail": "  ----------------------------------------------------------------------------\n  3 functions analyzed (out of 3): 100% coverage.\n  In these functions, 17 statements reached (out of 17): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    2 warnings\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        0 valid     1 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  0% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------",
+      "control_rc": 0,
+      "control_pass": true,
+      "control_reasons": [],
+      "control_tail": "    by the Eva analyzer:      0 errors    2 warnings\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+    }
+  ]
+}
