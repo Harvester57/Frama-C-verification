@@ -483,7 +483,10 @@ api_eqs_unite api_eqs_unite_hc api_eqs_union api_eqs_union_hc api_eqs_inter api_
 api_eqs_subset api_eqs_subset_fast api_eqs_equal api_eqs_equal_fast
 api_eqs_remove_expr api_eqs_remove_expr_hc
 api_eqs_filter_exprs api_eqs_filter_exprs_hc
-api_eqs_kill_zone api_eqs_kill_zone_hc api_eqs_cardinal api_eqs_choose
+api_eqs_kill_zone api_eqs_kill_zone_hc
+api_rev_empty api_rev_build api_rev_build_hc
+api_eqs_kill_zone_indexed api_eqs_kill_zone_indexed_hc
+api_eqs_cardinal api_eqs_choose
 api_state_make api_state_eqs api_state_deps api_state_modified api_state_rev
 api_eqd_empty api_eqd_top api_eqd_prune_empty_deps api_eqd_add_dep api_eqd_add_dep_hc
 api_eqd_is_included api_eqd_is_included_hc
@@ -653,6 +656,37 @@ let () =
      let s_killed = api_eqd_kill_zone_hc hc KModified z1_32 s_eq in
      check "eq_cexp #21 AddrOf index killed" (not (api_eqs_contains ka (api_state_eqs s_killed)))
    | None -> check "eq_cexp #21 encode failed" false);
+
+  (* 12. Verified indexed partition kill, incremental dep growth, and concat dep preservation *)
+  let z0_32 = ZMap [ (z 0, IItvList [ (z 0, z 31) ]) ] in
+  let dm_idx = api_dep_add e0 z0_32 (api_dep_add e1 z1_32 (api_dep_add e2 z2_32 api_dep_empty)) in
+  let eqs_3 = api_eqs_unite e1 e2 (api_eqs_unite e0 e1 api_eqs_empty) in
+  let rev_3 = api_rev_build_hc hc eqs_3 dm_idx in
+  let eqs_3_idx, rev_3' = api_eqs_kill_zone_indexed_hc hc dm_idx z0_32 eqs_3 rev_3 in
+  let eqs_3_ref = api_eqs_kill_zone_hc hc dm_idx z0_32 eqs_3 in
+  check "indexed kill matches linear kill (3->2)" (api_eqs_equal eqs_3_idx eqs_3_ref);
+  check "indexed kill keeps e1==e2" (api_eqs_contains e1 eqs_3_idx && api_eqs_contains e2 eqs_3_idx);
+  let eqs_3_nil, _ = api_eqs_kill_zone_indexed_hc hc dm_idx z_bot eqs_3_idx rev_3' in
+  check "indexed kill z_bottom is no-op" (api_eqs_equal eqs_3_nil eqs_3_idx);
+  let eqs_3_fin, _ = api_eqs_kill_zone_indexed dm_idx (ZTop (BSFin [ z 1 ], z 0)) eqs_3_idx rev_3' in
+  check "indexed kill ZTop BSFin collapses class" (api_eqs_is_empty eqs_3_fin);
+  let eqs_3_top, _ = api_eqs_kill_zone_indexed dm_idx (ZTop (BSTop, z 0)) eqs_3 rev_3 in
+  check "indexed kill ZTop BSTop kills var equalities" (api_eqs_is_empty eqs_3_top);
+  (* Incremental dep growth: e1 footprint grows from {1} to {1, 2}; killing {2} must kill e0==e1 *)
+  let sg0 = api_eqd_add_dep_hc hc e0 z0_32 (api_eqd_add_dep_hc hc e1 z1_32 api_eqd_empty) in
+  let sg1 = api_eqd_assume_eq_hc hc e0 e1 true sg0 in
+  let z12_32 = ZMap [ (z 1, IItvList [ (z 0, z 31) ]); (z 2, IItvList [ (z 0, z 31) ]) ] in
+  let sg2 = api_eqd_add_dep_hc hc e1 z12_32 sg1 in
+  let sg3 = api_eqd_kill_zone_hc hc KModified z2_32 sg2 in
+  check "incremental dep growth triggers indexed kill on new base"
+    (not (api_eqs_contains e1 (api_state_eqs sg3)));
+  (* Concat with empty pre preserves post deps & rev without spilling to eri_top *)
+  let sp0 = api_eqd_add_dep_hc hc e0 z0_32 (api_eqd_add_dep_hc hc e1 z1_32 api_eqd_empty) in
+  let sp1 = api_eqd_assign_hc hc e0 e1 z0_32 sp0 in
+  let sc = api_eqd_concat_hc hc api_eqd_empty sp1 in
+  check "concat empty pre preserves post deps" (api_dep_find e0 (api_state_deps sc) = Some z0_32);
+  let sc_k = api_eqd_kill_zone_hc hc KModified z2_32 sc in
+  check "concat post equalities survive unrelated kill" (api_eqs_contains e0 (api_state_eqs sc_k));
 
   print_endline ("API_EXPORTED_OPS=" ^ string_of_int __API_VALS__);
   print_endline "OCaml EQUALITY_CORE interface + smoke checks passed."

@@ -82,7 +82,11 @@ Print Assumptions AlarmsetSpec.as_combine_sound.
 Print Assumptions AlarmsetSpec.as_only_true_sound.
 Print Assumptions AlarmsetSpec.as_holds_true.
 
-(* EvalExprs.v (14 theorems) *)
+(* EvalExprs.v (18 theorems) *)
+Print Assumptions EvalExprs.b64_to_flt_eq_B2BSN.
+Print Assumptions EvalExprs.b32_to_flt_eq_B2BSN.
+Print Assumptions EvalExprs.b64_to_flt_of_bits.
+Print Assumptions EvalExprs.b32_to_flt_of_bits.
 Print Assumptions EvalExprs.engine_ev_expr_sound.
 Print Assumptions EvalExprs.engine_ev_expr_defined.
 Print Assumptions EvalExprs.engine_ev_lvalue_sound.
@@ -393,15 +397,17 @@ Extract Inlined Constant FvalFloat.flt_of_Z => "Float_shim.f_of_Z".
 Extract Inlined Constant FvalFloat.flt_trunc_to_Z => "(fun _ _ -> Float_shim.f_trunc_to_Z)".
 
 (* Inline overflow-free IEEE-754 bit-level conversions & floor/ceil-to-Z
-   without modifying zarith_shim.ml or float_shim.ml. *)
+   without modifying zarith_shim.ml or float_shim.ml.  Qualified with
+   [Stdlib.Int32] / [Stdlib.Int64] so CompCert's extracted [Int64] module
+   cannot shadow OCaml's standard bit-conversion primitives. *)
 Extract Inlined Constant IvalUnified.flt32_to_bits =>
-  "(fun f -> let b = Int32.bits_of_float f in let rec go i acc = if i < 0 then acc else let bit = Int32.logand (Int32.shift_right_logical b i) 1l in go (i - 1) (if bit = 0l then Zarith_shim.z_double acc else Zarith_shim.z_succ_double acc) in go 31 Zarith_shim.z_zero)".
+  "(fun f -> let b = Stdlib.Int32.bits_of_float f in let rec go i acc = if i < 0 then acc else let bit = Stdlib.Int32.logand (Stdlib.Int32.shift_right_logical b i) 1l in go (i - 1) (if bit = 0l then Zarith_shim.z_double acc else Zarith_shim.z_succ_double acc) in go 31 Zarith_shim.z_zero)".
 Extract Inlined Constant IvalUnified.flt32_of_bits =>
-  "(fun b -> let rec go i cur acc = if i = 32 then acc else let bit = if Zarith_shim.z_eqb (Zarith_shim.z_land cur Zarith_shim.z_one) Zarith_shim.z_one then Int32.shift_left 1l i else 0l in go (i + 1) (Zarith_shim.z_shiftr cur Zarith_shim.z_one) (Int32.logor acc bit) in Int32.float_of_bits (go 0 b 0l))".
+  "(fun b -> let rec go i cur acc = if i = 32 then acc else let bit = if Zarith_shim.z_eqb (Zarith_shim.z_land cur Zarith_shim.z_one) Zarith_shim.z_one then Stdlib.Int32.shift_left 1l i else 0l in go (i + 1) (Zarith_shim.z_shiftr cur Zarith_shim.z_one) (Stdlib.Int32.logor acc bit) in Stdlib.Int32.float_of_bits (go 0 b 0l))".
 Extract Inlined Constant IvalUnified.flt64_to_bits =>
-  "(fun f -> let b = Int64.bits_of_float f in let rec go i acc = if i < 0 then acc else let bit = Int64.logand (Int64.shift_right_logical b i) 1L in go (i - 1) (if bit = 0L then Zarith_shim.z_double acc else Zarith_shim.z_succ_double acc) in go 63 Zarith_shim.z_zero)".
+  "(fun f -> let b = Stdlib.Int64.bits_of_float f in let rec go i acc = if i < 0 then acc else let bit = Stdlib.Int64.logand (Stdlib.Int64.shift_right_logical b i) 1L in go (i - 1) (if bit = 0L then Zarith_shim.z_double acc else Zarith_shim.z_succ_double acc) in go 63 Zarith_shim.z_zero)".
 Extract Inlined Constant IvalUnified.flt64_of_bits =>
-  "(fun b -> let rec go i cur acc = if i = 64 then acc else let bit = if Zarith_shim.z_eqb (Zarith_shim.z_land cur Zarith_shim.z_one) Zarith_shim.z_one then Int64.shift_left 1L i else 0L in go (i + 1) (Zarith_shim.z_shiftr cur Zarith_shim.z_one) (Int64.logor acc bit) in Int64.float_of_bits (go 0 b 0L))".
+  "(fun b -> let rec go i cur acc = if i = 64 then acc else let bit = if Zarith_shim.z_eqb (Zarith_shim.z_land cur Zarith_shim.z_one) Zarith_shim.z_one then Stdlib.Int64.shift_left 1L i else 0L in go (i + 1) (Zarith_shim.z_shiftr cur Zarith_shim.z_one) (Stdlib.Int64.logor acc bit) in Stdlib.Int64.float_of_bits (go 0 b 0L))".
 Extract Inlined Constant IvalUnified.flt_floor_to_Z =>
   "(fun _ _ x -> Float_shim.f_trunc_to_Z (Float_shim.f_floor x))".
 Extract Inlined Constant IvalUnified.flt_ceil_to_Z =>
@@ -426,20 +432,12 @@ Extract Inlined Constant Corelib.BinNums.PosDef.Pos.iter =>
 Extract Inlined Constant BinPos.Pos.size =>
   "(fun p -> Zarith_shim.z_succ (Zarith_shim.z_log2 p))".
 
-(* [Binary.B2BSN] converts a CompCert floating-point constant to the
-   single-NaN float type realized by an OCaml [float], so the constructor
-   of a finite float is reachable here: [B754_finite s m e] is the float
-   [(-1)^s * m * 2^e], exact for every bounded mantissa and exponent (the
-   mantissa is below [2^53] and the value is representable, so both the
-   integer conversion and [ldexp] are exact).  The match function stays a
-   stub: no extracted function matches on a float (checked after each
-   extraction). *)
-Extract Inductive BinarySingleNaN.binary_float => "float"
-  [ "Float_shim.f_zero"
-    "Float_shim.f_inf"
-    "Float_shim.f_nan"
-    "(fun (s, m, e) -> let x = Stdlib.ldexp (Q.to_float (Q.of_bigint m)) (Q.to_int (Q.of_bigint e)) in if s then Stdlib.Float.neg x else x)" ]
-  "(fun _ _ _ _ _ -> Float_shim.f_nan)".
+(* Floating-point constants are converted via Rocq-proved [Bits.bits_of_b64] /
+   [Bits.bits_of_b32] composed with [IvalUnified.flt64_of_bits] /
+   [IvalUnified.flt32_of_bits], so [Binary.B2BSN] and [B754_finite] are
+   unreachable in the extracted OCaml closure (verified by gate 4 of
+   [verify.sh], which rejects any float pruning stub, [Stdlib.ldexp], or
+   [Q.to_float]). *)
 
 Extraction "engine_core_rocq.ml"
   (* mini-AST translators *)

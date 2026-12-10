@@ -26,23 +26,23 @@ Rocq `9.2.0` (the report records "The Rocq Prover, version 9.2"), Flocq `4.2.2`,
 | File | Lines | Theorems | Lemmas | Role |
 | :--- | ---: | ---: | ---: | :--- |
 | [`./rocq/EqTypes.v`](./rocq/EqTypes.v) | 1,749 | 8 | 59 | Symbolic expressions, 30-bit hash, total order, bit-level `cval`, `HptmapVerified` `dep_map`/`eq_set`/`eq_rev_index`, `eq_hc_hooks`, frame theorem |
-| [`./rocq/EqPartition.v`](./rocq/EqPartition.v) | 2,996 | 83 | 59 | Equivalence classes (`eq_class`) and Patricia partitions (`eq_set`), parametric `*_hc`/`*_fast` lattice laws, zone invalidation |
-| [`./rocq/EqDomain.v`](./rocq/EqDomain.v) | 3,536 | 76 | 50 | Equality domain operations, reverse base index, indexed `eqd_kill_zone_hc`, incremental `eqd_add_dep_hc`, `eqd_prune_empty_deps`, call/scope/recursion lifecycle, `relate`, and 6 `_upstream` bug models |
-| [`./rocq/EqCexp.v`](./rocq/EqCexp.v) | 957 | 11 | 13 | Typed `eq_cexp`/`eq_clval` AST, bit-exact float keying (#117), `AddrOf`/`StartOf` deps (#21), incremental `eq_register_deps_hc`, and scope sentinels |
-| [`./rocq/EqApi.v`](./rocq/EqApi.v) | 829 | 57 | 0 | Exported non-dependent `EQUALITY_CORE` API (126 `api_*` values) and soundness theorems |
+| [`./rocq/EqPartition.v`](./rocq/EqPartition.v) | 3,958 | 91 | 77 | Equivalence classes (`eq_class`), Patricia partitions (`eq_set`), reverse base-to-expression index (`eq_rev_index`), `O(|affected| log N)` indexed partition kill (`eqs_kill_zone_indexed_hc` proved equal to `eqs_kill_zone_hc`), parametric `*_hc`/`*_fast` lattice laws |
+| [`./rocq/EqDomain.v`](./rocq/EqDomain.v) | 3,258 | 76 | 48 | Equality domain operations, single-pass `pt_generic_merge_hc` `rev_join_hc`, indexed `eqd_kill_zone_hc`, incremental `eqd_add_dep_hc` (re-indexing only affected base candidates on zone growth), `O(1)`/`post`-dep-preserving `eqd_concat_hc`, `eqd_prune_empty_deps`, call/scope/recursion lifecycle, `relate`, and 6 `_upstream` bug models |
+| [`./rocq/EqCexp.v`](./rocq/EqCexp.v) | 955 | 11 | 13 | Typed `eq_cexp`/`eq_clval` AST, bit-exact float keying (#117), `AddrOf`/`StartOf` deps (#21), incremental `eq_register_deps_hc`, and scope sentinels |
+| [`./rocq/EqApi.v`](./rocq/EqApi.v) | 880 | 61 | 0 | Exported non-dependent `EQUALITY_CORE` API (131 `api_*` values) and soundness/equivalence theorems |
 | [`./rocq/EqCompCertBridge.v`](./rocq/EqCompCertBridge.v) | 1,755 | 42 | 38 | Direct CompCert `3.18` `Clight` / `ClightBigstep` bridge |
 | [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v) | 668 | 17 | 1 | 7 catalogued negative witnesses (5 live bugs, 2 preconditions) |
-| [`./rocq/Extract.v`](./rocq/Extract.v) | 623 | 0 | 0 | Assumption audit and OCaml extraction directives |
+| [`./rocq/Extract.v`](./rocq/Extract.v) | 640 | 0 | 0 | Assumption audit and OCaml extraction directives |
 
-Total: `13,113` lines, `294` Theorems, `220` Lemmas, `514` proved statements, `0` `Admitted`.
+Total: `13,863` lines, `306` Theorems, `236` Lemmas, `542` proved statements, `0` `Admitted`.
 
 ### 1.4 Axiom partition
 
-All `294` theorems are audited; `unexpected_axioms` is empty.
+All `306` theorems are audited; `unexpected_axioms` is empty.
 
 | Class | Count | Where |
 | :--- | ---: | :--- |
-| Closed under the global context | `262` | Every theorem of `EqTypes.v` (`8`), `EqPartition.v` (`83`), `EqDomain.v` (`76`), `EqCexp.v` (`11`), `EqApi.v` (`57`), `NegativeWitnesses.v` (`17`), and `10` bridge theorems |
+| Closed under the global context | `274` | Every theorem of `EqTypes.v` (`8`), `EqPartition.v` (`91`), `EqDomain.v` (`76`), `EqCexp.v` (`11`), `EqApi.v` (`61`), `NegativeWitnesses.v` (`17`), and `10` bridge theorems |
 | The 4 standard `Stdlib.Reals` axioms only | `20` | Bridge theorems over `Floats`, `Cop.sem_cmp`, `Mem.store` / `Mem.load`, and `Clight.eval_expr` |
 | Those 4 axioms plus CompCert's two `Events` parameters | `12` | Bridge theorems over `ClightBigstep.exec_stmt` (`bridge_sassign_sound`, `bridge_stmt_*`, `bridge_example1_transitive_eq`, `bridge_example2_memory_sassign`) |
 
@@ -69,7 +69,7 @@ A refutation is a statement about the transcription of the upstream code in the 
 
 ### 2.1 Extraction
 
-[`./rocq/Extract.v`](./rocq/Extract.v) extracts exactly the `126` `EqApi.api_*` values to [`./rocq/extracted/equality_core_rocq.ml`](./rocq/extracted/equality_core_rocq.ml) (`3,943` lines) and its `.mli` (`1,138` lines). Gate 4 and the test suite check the hygiene properties and that a fresh extraction is byte-identical to the committed files.
+[`./rocq/Extract.v`](./rocq/Extract.v) extracts exactly the `131` `EqApi.api_*` values to [`./rocq/extracted/equality_core_rocq.ml`](./rocq/extracted/equality_core_rocq.ml) (`4,039` lines) and its `.mli` (`1,163` lines). Gate 4 and the test suite check the hygiene properties and that a fresh extraction is byte-identical to the committed files.
 
 ### 2.2 Shim
 

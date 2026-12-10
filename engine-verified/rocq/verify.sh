@@ -414,9 +414,11 @@ for src_s, dst_s in [
             sys.exit(f"ERROR: Found physical equality (==) in {dst_s}")
         if re.search(r"\bref\b|:=|\bmutable\b", text):
             sys.exit(f"ERROR: Found mutable state in {dst_s}")
-        # Pruning stubs of the float inductive must not occur in extracted code.
+        # Pruning stubs of the float inductive and legacy ldexp/Q conversions must not occur.
         if "(fun _ _ _ _ _ -> Float_shim.f_nan)" in text or "(fun _ _ _ -> Float_shim.f_nan)" in text:
             sys.exit(f"ERROR: Found a float pruning stub in {dst_s}")
+        if "Stdlib.ldexp" in text or "Q.to_float" in text or "Q.of_bigint" in text:
+            sys.exit(f"ERROR: Found forbidden Stdlib.ldexp / Q.* float conversion in {dst_s}")
     sha[dst_s] = hashlib.sha256(fresh).hexdigest()
 pathlib.Path(sys.argv[1]).write_text(json.dumps(sha) + chr(10), encoding="utf-8", newline=chr(10))
 print("  Verified: 0 Obj.magic, 0 assert false, 0 ==, 0 mutable refs; fresh extraction byte-identical "
@@ -562,6 +564,71 @@ let () =
   (* precond_alarmset_combine_inconsistent: total, Unknown for the alarm. *)
   let r = api_as_combine (api_as_set k STFalse api_as_none) (api_as_set k STTrue api_as_all) in
   check "combine total" (r = ASJust [ (k, STUnknown) ] && not (api_alarm_is_all_but r));
+
+  (* 9. Bit-exact IEEE-754 binary64 & binary32 float constants via
+        Bits.bits_of_b64/b32 + flt64/32_of_bits (subnormals, normals, +/-0,
+        +/-inf, NaN, max finite). *)
+  let st0 = api_init_state c0 [] [] in
+  let z_u64 (x : int64) : BigZ.t =
+    if Stdlib.Int64.compare x 0L >= 0 then BigZ.of_int64 x
+    else BigZ.add (BigZ.of_int64 x) (BigZ.shift_left BigZ.one 64)
+  in
+  let z_u32 (x : int32) : BigZ.t =
+    if Stdlib.Int32.compare x 0l >= 0 then BigZ.of_int32 x
+    else BigZ.add (BigZ.of_int32 x) (BigZ.shift_left BigZ.one 32)
+  in
+  let check_f64_const name (bits : int64) (expect_nan : bool) =
+    let cv, al = api_eval_expr c0 (z 1) (MEfloat (z_u64 bits, MF64)) st0 in
+    check (name ^ " no alarm") (no_alarm al);
+    match cv with
+    | CVMap [ (_, IFloat64 FNaN) ] -> check (name ^ " nan") expect_nan
+    | CVMap [ (_, IFloat64 (FItv (lo, hi, hn))) ] ->
+        check (name ^ " bits")
+          ((not expect_nan)
+           && (not hn)
+           && Stdlib.Int64.bits_of_float lo = bits
+           && Stdlib.Int64.bits_of_float hi = bits)
+    | _ -> check (name ^ " f64 shape") false
+  in
+  let check_f32_const name (bits : int32) (expect_nan : bool) =
+    let cv, al = api_eval_expr c0 (z 1) (MEfloat (z_u32 bits, MF32)) st0 in
+    check (name ^ " no alarm") (no_alarm al);
+    match cv with
+    | CVMap [ (_, IFloat32 FNaN) ] -> check (name ^ " nan") expect_nan
+    | CVMap [ (_, IFloat32 (FItv (lo, hi, hn))) ] ->
+        check (name ^ " bits")
+          ((not expect_nan)
+           && (not hn)
+           && Stdlib.Int32.bits_of_float lo = bits
+           && Stdlib.Int32.bits_of_float hi = bits)
+    | _ -> check (name ^ " f32 shape") false
+  in
+  check_f64_const "f64 +0.0" 0x0000000000000000L false;
+  check_f64_const "f64 -0.0" 0x8000000000000000L false;
+  check_f64_const "f64 min_sub" 0x0000000000000001L false;
+  check_f64_const "f64 -min_sub" 0x8000000000000001L false;
+  check_f64_const "f64 max_sub" 0x000fffffffffffffL false;
+  check_f64_const "f64 min_norm" 0x0010000000000000L false;
+  check_f64_const "f64 1.5" (Stdlib.Int64.bits_of_float 1.5) false;
+  check_f64_const "f64 -3.25" (Stdlib.Int64.bits_of_float (-3.25)) false;
+  check_f64_const "f64 max_fin" 0x7fefffffffffffffL false;
+  check_f64_const "f64 -max_fin" 0xffefffffffffffffL false;
+  check_f64_const "f64 +inf" 0x7ff0000000000000L false;
+  check_f64_const "f64 -inf" 0xfff0000000000000L false;
+  check_f64_const "f64 qNaN" 0x7ff8000000000000L true;
+  check_f32_const "f32 +0.0" 0x00000000l false;
+  check_f32_const "f32 -0.0" 0x80000000l false;
+  check_f32_const "f32 min_sub" 0x00000001l false;
+  check_f32_const "f32 -min_sub" 0x80000001l false;
+  check_f32_const "f32 max_sub" 0x007fffffl false;
+  check_f32_const "f32 min_norm" 0x00800000l false;
+  check_f32_const "f32 1.5" (Stdlib.Int32.bits_of_float 1.5) false;
+  check_f32_const "f32 -3.25" (Stdlib.Int32.bits_of_float (-3.25)) false;
+  check_f32_const "f32 max_fin" 0x7f7fffffl false;
+  check_f32_const "f32 -max_fin" 0xff7fffffl false;
+  check_f32_const "f32 +inf" 0x7f800000l false;
+  check_f32_const "f32 -inf" 0xff800000l false;
+  check_f32_const "f32 qNaN" 0x7fc00000l true;
 
   Printf.printf "API_EXPORTED_OPS=%d\n" n;
   print_endline "OCaml ENGINE_CORE interface + smoke checks passed."

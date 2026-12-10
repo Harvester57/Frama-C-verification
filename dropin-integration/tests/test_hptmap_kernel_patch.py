@@ -112,7 +112,8 @@ def test_hptmap_kernel_footprint_disjointness_and_routing() -> None:
     assert len(all_libs) == len(set(all_libs))
     assert "frama-c.verified_hptmap_kernel" in all_libs
 
-    # Genuine Rocq core routing and zero Obj.magic / assert false / ephemeral wrappers in patch
+    # Genuine Rocq core routing, typed has_compositional_bool, reduced Obj.repr cap,
+    # and zero Obj.magic / assert false / ephemeral wrappers in patch
     patch_text = (HPT_DIR / "patches" / "hptmap_kernel.patch").read_text(encoding="utf-8")
     added = "\n".join(
         line[1:] for line in patch_text.splitlines() if line.startswith("+") and not line.startswith("+++")
@@ -120,6 +121,15 @@ def test_hptmap_kernel_footprint_disjointness_and_routing() -> None:
     assert "Obj.magic" not in added
     assert "assert false" not in added
     assert "wrap_ephemeral_sub" not in added
+    assert "Obj.repr Compositional_bool" not in added
+    assert "Obj.repr decide_fast_intersection" not in added
+    assert len(re.findall(r"\bObj\.repr\b", added)) <= 4
+    assert "has_compositional_bool" in added
+    assert "Make_internal" in added
+    assert "Comp_enabled" in added
+    assert "Comp_disabled" in added
+    assert "H.decide_fast_inclusion ( == )" in added
+    assert "H.decide_fast_intersection ( == )" in added
     for sym in REQUIRED_CORE_SYMBOLS:
         assert sym in added, f"missing expected verified core symbol {sym}"
     assert "M.mem x s" in added

@@ -1,3 +1,5 @@
+diff --git a/src/lib/utils/hptmap.ml b/src/lib/utils/hptmap.ml
+index 138d44d813..a61ec0390a 100644
 --- a/src/lib/utils/hptmap.ml
 +++ b/src/lib/utils/hptmap.ml
 @@ -11,6 +11,20 @@
@@ -21,7 +23,7 @@
  let debug = ref false
  
  let set_debug b = debug := b
-@@ -19,122 +33,180 @@
+@@ -19,122 +33,183 @@ let debug_msg msg =
    if !debug then Format.printf msg
    else Pretty_utils.nullprintf msg
  
@@ -174,31 +176,34 @@
 +let combine_hash (hl : int) (hr : int) : int =
 +  ((hl * 65599) lxor hr) lxor 0x243f6a88
 +
-+let z_hash (z : Core_z.t) : int = Core_z.hash z
-+
 +let testbit_z (u : Core_z.t) (b : Core_z.t) : bool =
 +  if Core_z.sign b < 0 then false
 +  else if Core_z.fits_int b then Core_z.testbit u (Core_z.to_int b)
 +  else false
 +
-+(* Allocation-free, 100% immutable bounded leaf-tag hash over raw_tree structure
-+   and immutable leaf Tag_comp ids only (never inspects Key.t or V.t).
-+   Used exclusively by the Ephemeron.K1 RawToTree reverse map (equal = (==)). *)
-+let rec sample_core_hash budget acc = function
-+  | H.Empty -> acc
-+  | H.Leaf (_, ld) -> (acc * 65599) lxor (Tag_comp.get_tag ld.lt)
-+  | H.Branch (p, b, l, r) ->
-+    if budget <= 1 then ((acc * 65599) lxor (z_hash p)) lxor (z_hash b)
-+    else
-+      let half = budget lsr 1 in
-+      let acc1 = sample_core_hash half acc l in
-+      sample_core_hash (budget - half) acc1 r
++(* Allocation-free, tail-recursive, 100% immutable 4-leaf Tag_comp hash over
++   raw_tree (never inspects Key.t or V.t and never calls Z.hash). Always reaches
++   actual leaves even on large trees with identical key shapes, preventing
++   Weak.Make bucket collisions in CoreLookupTbl (equal = (core_of a == core_of b)). *)
++let rec leftmost_leaf_tag = function
++  | H.Empty -> 37
++  | H.Leaf (_, ld) -> Tag_comp.get_tag ld.lt
++  | H.Branch (_, _, l, _) -> leftmost_leaf_tag l
++
++let rec rightmost_leaf_tag = function
++  | H.Empty -> 37
++  | H.Leaf (_, ld) -> Tag_comp.get_tag ld.lt
++  | H.Branch (_, _, _, r) -> rightmost_leaf_tag r
 +
 +let hash_raw_poly = function
 +  | H.Empty -> 37
 +  | H.Leaf (_, ld) -> Tag_comp.get_tag ld.lt
 +  | H.Branch (_, _, l, r) ->
-+    sample_core_hash 8 (sample_core_hash 8 0x243f6a88 l) r
++    let h1 = leftmost_leaf_tag l in
++    let h2 = rightmost_leaf_tag l in
++    let h3 = leftmost_leaf_tag r in
++    let h4 = rightmost_leaf_tag r in
++    (((((h1 * 65599) lxor h2) * 65599) lxor h3) * 65599) lxor h4
 +
 +(* Global monotonic positive tag generator (0 is reserved for Empty). *)
 +let tag_mask = (1 lsl (Sys.int_size - 2)) - 1
@@ -300,7 +305,7 @@
  
  module type Id_Datatype = sig
    include Datatype.S
-@@ -146,35 +218,21 @@
+@@ -146,35 +221,21 @@ module Shape(Key: Id_Datatype) = struct
    type 'b map = (Key.t, 'b) tree
    type 'a t = 'a map
  
@@ -346,7 +351,7 @@
  
    let compare =
      if Key.compare == Datatype.undefined
-@@ -189,209 +247,141 @@
+@@ -189,209 +250,141 @@ module Shape(Key: Id_Datatype) = struct
        ~format:"@[<v 3>{[ %t ]}@]" ~sep:"@ " ~item:"%a -> @[%a@]"
        Key.pretty pretty_value fmt (to_seq tree)
  
@@ -413,12 +418,11 @@
 -        find (if (id land mask) = 0 then tree0 else tree1)
 -    in
 -    find htr
--
--  (* Similar to [find], but checks the prefix found at the current node *)
 +    match H.pt_find (key_z key) (core_of htr) with
 +    | Some ld -> ld.lv
 +    | None -> raise Not_found
-+
+ 
+-  (* Similar to [find], but checks the prefix found at the current node *)
    let find_check_missing key htr =
 -    let id = Key.id key in
 -    let rec find htr =
@@ -475,25 +479,23 @@
 -        else false
 -    in
 -    find htr
--
++    H.pt_mem (key_z key) (core_of htr)
+ 
 -  let rec min_binding t =
 -    match t with
 -    | Empty -> raise Not_found
 -    | Branch (_,_,left,_,_) -> min_binding left
 -    | Leaf (key, data, _) -> key, data
--
++  let min_binding t =
++    match H.pt_min_binding (core_of t) with
++    | Some (_, ld) -> (ld.lk, ld.lv)
++    | None -> raise Not_found
+ 
 -  let rec max_binding t =
 -    match t with
 -    | Empty -> raise Not_found
 -    | Branch (_,_,_,right,_) -> max_binding right
 -    | Leaf (key, data, _) -> key, data
-+    H.pt_mem (key_z key) (core_of htr)
-+
-+  let min_binding t =
-+    match H.pt_min_binding (core_of t) with
-+    | Some (_, ld) -> (ld.lk, ld.lv)
-+    | None -> raise Not_found
-+
 +  let max_binding t =
 +    match H.pt_max_binding (core_of t) with
 +    | Some (_, ld) -> (ld.lk, ld.lv)
@@ -502,38 +504,22 @@
    let iter = iter
  
 -  let rec for_all f m =
+-    match m with
+-    | Empty -> true
+-    | Leaf (key, data, _) -> f key data
+-    | Branch (_, _, tree0, tree1, _) -> for_all f tree0 && for_all f tree1
 +  let rec for_all_raw f = function
 +    | H.Empty -> true
 +    | H.Leaf (_, ld) -> f ld.lk ld.lv
 +    | H.Branch (_, _, tree0, tree1) -> for_all_raw f tree0 && for_all_raw f tree1
-+
-+  let for_all f m = for_all_raw f (core_of m)
-+
-+  let rec exists_raw f = function
-+    | H.Empty -> false
-+    | H.Leaf (_, ld) -> f ld.lk ld.lv
-+    | H.Branch (_, _, tree0, tree1) -> exists_raw f tree0 || exists_raw f tree1
-+
-+  let exists f m = exists_raw f (core_of m)
-+
-+  let fold f m accu =
-+    H.pt_fold (fun _ ld acc -> f ld.lk ld.lv acc) (core_of m) accu
-+
-+  let fold_rev f m accu =
-+    H.pt_fold_rev (fun _ ld acc -> f ld.lk ld.lv acc) (core_of m) accu
-+
-+  let rec to_seq_core m () =
-     match m with
--    | Empty -> true
--    | Leaf (key, data, _) -> f key data
--    | Branch (_, _, tree0, tree1, _) -> for_all f tree0 && for_all f tree1
--
+ 
 -  let rec exists f m =
 -    match m with
 -    | Empty -> false
 -    | Leaf (key, data, _) -> f key data
 -    | Branch (_, _, tree0, tree1, _) -> exists f tree0 || exists f tree1
--
++  let for_all f m = for_all_raw f (core_of m)
+ 
 -  let rec fold f m accu =
 -    match m with
 -    | Empty ->
@@ -553,7 +539,21 @@
 -      fold_rev f tree0 (fold_rev f tree1 accu)
 -
 -  let rec to_seq m () =
--    match m with
++  let rec exists_raw f = function
++    | H.Empty -> false
++    | H.Leaf (_, ld) -> f ld.lk ld.lv
++    | H.Branch (_, _, tree0, tree1) -> exists_raw f tree0 || exists_raw f tree1
++
++  let exists f m = exists_raw f (core_of m)
++
++  let fold f m accu =
++    H.pt_fold (fun _ ld acc -> f ld.lk ld.lv acc) (core_of m) accu
++
++  let fold_rev f m accu =
++    H.pt_fold_rev (fun _ ld acc -> f ld.lk ld.lv acc) (core_of m) accu
++
++  let rec to_seq_core m () =
+     match m with
 -    | Empty -> Seq.Nil
 -    | Leaf (key, data, _) -> Seq.Cons ((key, data), Seq.empty)
 -    | Branch (_, _, tree0, tree1, _) ->
@@ -586,11 +586,10 @@
    let is_persistent_cache = function
 -    | Hptmap_sig.PersistentCache _ -> true
 -    | _ -> false
--
--  let make_unary_cache (type v result) empty name cache =
 +    | PersistentCache _ -> true
 +    | TemporaryCache _ | NoCache -> false
-+
+ 
+-  let make_unary_cache (type v result) empty name cache =
 +  let get_cache_name = function
 +    | PersistentCache name | TemporaryCache name -> name
 +    | NoCache -> ""
@@ -630,15 +629,14 @@
 -    | Predicate: ('v1, 'v2, bool) cache_type
 -    | Symmetric: ('v, 'v, 'result) cache_type
 -    | SymmetricPredicate: ('v, 'v, bool) cache_type
--
--  let make_binary_cache (type v1 v2 result)
--      ?(kind: (v1, v2, result) cache_type = Any) empty name cache =
 +  type ('v1, 'v2, 'result) binary_cache_kind =
 +    | Any : ('v1, 'v2, 'result) binary_cache_kind
 +    | Predicate : ('v1, 'v2, bool) binary_cache_kind
 +    | Symmetric : ('v, 'v, 'result) binary_cache_kind
 +    | SymmetricPredicate : ('v, 'v, bool) binary_cache_kind
-+
+ 
+-  let make_binary_cache (type v1 v2 result)
+-      ?(kind: (v1, v2, result) cache_type = Any) empty name cache =
 +  let make_binary_cache (type a b r) ?(kind : (a, b, r) binary_cache_kind = Any) (sentinel : r) op cache =
      match cache with
 -    | Hptmap_sig.NoCache -> (fun f x y -> f x y)
@@ -670,7 +668,7 @@
        end in
        let clear_cache, merge_cache =
          match kind with
-@@ -414,176 +404,159 @@
+@@ -414,190 +407,234 @@ module Shape(Key: Id_Datatype) = struct
    let cached_fold ~cache ~f ~joiner ~empty =
      let cache_merge = make_unary_cache empty "cached_fold" cache in
      let rec compute t = cache_merge traverse t
@@ -696,14 +694,13 @@
 -      | Empty, Empty -> empty
 -      | Empty, t -> empty_left t
 -      | s, Empty -> empty_right s
--
--      | Leaf (ks, vs, _), Leaf (kt, vt, _) ->
--        if Key.equal ks kt then
--          both ks vs vt
 +      | TEmpty _, TEmpty _ -> empty
 +      | TEmpty _, _ -> empty_left t
 +      | _, TEmpty _ -> empty_right s
-+
+ 
+-      | Leaf (ks, vs, _), Leaf (kt, vt, _) ->
+-        if Key.equal ks kt then
+-          both ks vs vt
 +      | TLeaf (_, ks, lds, _, _), TLeaf (_, kt, ldt, _, _) ->
 +        if Core_z.equal ks kt then
 +          both lds.lk lds.lv ldt.lv
@@ -714,15 +711,15 @@
 -        let k_id = Key.id kt in
 -        if match_prefix k_id p m then
 -          if (k_id land m) = 0 then
+-            join (compute s0 t) (empty_right s1)
+-          else
 +      | TBranch (_, p, b, s0, s1, _, _), TLeaf (_, kt, _, _, _) ->
 +        let ut = H.encode_key kt in
 +        if H.match_prefix ut p b then
 +          if testbit_z ut b then
-+            join (compute s1 t) (empty_right s0)
+             join (compute s1 t) (empty_right s0)
 +          else
-             join (compute s0 t) (empty_right s1)
--          else
--            join (compute s1 t) (empty_right s0)
++            join (compute s0 t) (empty_right s1)
          else
            join (empty_right s) (empty_left t)
  
@@ -730,15 +727,15 @@
 -        let k_id = Key.id ks in
 -        if match_prefix k_id q n then
 -          if (k_id land n) = 0 then
+-            join (compute s t0) (empty_left t1)
+-          else
 +      | TLeaf (_, ks, _, _, _), TBranch (_, q, b2, t0, t1, _, _) ->
 +        let us = H.encode_key ks in
 +        if H.match_prefix us q b2 then
 +          if testbit_z us b2 then
-+            join (compute s t1) (empty_left t0)
+             join (compute s t1) (empty_left t0)
 +          else
-             join (compute s t0) (empty_left t1)
--          else
--            join (compute s t1) (empty_left t0)
++            join (compute s t0) (empty_left t1)
          else
            join (empty_right s) (empty_left t)
  
@@ -751,22 +748,22 @@
 -        else if (Big_Endian.shorter m n) && (match_prefix q p m) then
 -          (* [q] contains [p]. Merge [t] with a sub-tree of [s]. *)
 -          if (q land m) = 0 then
+-            join (compute s0 t) (empty_right s1)
+-          else
 +        else if Core_z.lt b2 b1 && H.match_prefix q p b1 then
 +          if testbit_z q b1 then
-+            join (compute s1 t) (empty_right s0)
-+          else
-             join (compute s0 t) (empty_right s1)
-+        else if Core_z.lt b1 b2 && H.match_prefix p q b2 then
-+          if testbit_z p b2 then
-+            join (compute s t1) (empty_left t0)
-           else
--            join (compute s1 t) (empty_right s0)
+             join (compute s1 t) (empty_right s0)
 -        else if (Big_Endian.shorter n m) && (match_prefix p q n) then
 -          (* [p] contains [q]. Merge [s] with a sub-tree of [t]. *)
 -          if (p land n) = 0 then
-             join (compute s t0) (empty_left t1)
--          else
--            join (compute s t1) (empty_left t0)
+-            join (compute s t0) (empty_left t1)
+           else
++            join (compute s0 t) (empty_right s1)
++        else if Core_z.lt b1 b2 && H.match_prefix p q b2 then
++          if testbit_z p b2 then
+             join (compute s t1) (empty_left t0)
++          else
++            join (compute s t0) (empty_left t1)
          else
 -          (* The prefixes disagree. *)
            join (empty_right s) (empty_left t)
@@ -800,12 +797,20 @@
 +    | H.FD_False -> PFalse
 +    | H.FD_Unknown -> PUnknown
 +
-+  let make_binary_predicate top_cache pt ~decide_fast ~decide_fst ~decide_snd ~decide_both =
++  type ('a, 'b) fast_core_mode =
++    | FC_Custom
++    | FC_Inclusion of ((Key.t, 'a) raw_tree -> (Key.t, 'b) raw_tree -> H.fast_decision)
++    | FC_Intersection of ((Key.t, 'a) raw_tree -> (Key.t, 'b) raw_tree -> H.fast_decision)
++
++  let make_binary_predicate
++      fast_mode top_cache pt ~decide_fast ~decide_fst ~decide_snd ~decide_both =
 +    let mode, empty_res, is_univ =
        match pt with
 -      | UniversalPredicate ->   let f b f v1 v2 = b && f v1 v2 in f, f
 -      | ExistentialPredicate -> let f b f v1 v2 = b || f v1 v2 in f, f
--    in
++      | UniversalPredicate -> H.Pred_Universal, true, true
++      | ExistentialPredicate -> H.Pred_Existential, false, false
+     in
 -    let rec aux s t =
 -      match s, t with
 -      | Empty, Empty ->
@@ -859,69 +864,73 @@
 -        else (* The prefixes disagree. *)
 -          comb1 (aux' s Empty) aux' Empty t
 -    and aux' s t =
-+      | UniversalPredicate -> H.Pred_Universal, true, true
-+      | ExistentialPredicate -> H.Pred_Existential, false, false
-+    in
-+    let is_std_inc = (Obj.repr decide_fast == Obj.repr decide_fast_inclusion) in
-+    let is_std_inter = (Obj.repr decide_fast == Obj.repr decide_fast_intersection) in
 +    let decide_both_core _ lds ldt = decide_both lds.lk lds.lv ldt.lv in
-+    let eval_top s t =
-+      let decide_fast_core =
-+        if is_std_inc then
-+          (fun a b ->
-+             if Obj.repr a == Obj.repr b then H.FD_True
-+             else match a with H.Empty -> H.FD_True | _ -> H.FD_Unknown)
-+        else if is_std_inter then
-+          (fun a b ->
-+             match a, b with
-+             | H.Empty, _ | _, H.Empty -> H.FD_False
-+             | _, _ -> if Obj.repr a == Obj.repr b then H.FD_True else H.FD_Unknown)
-+        else
++    let rec eval_left_plain = function
++      | H.Empty -> empty_res
++      | H.Leaf (_, ld) -> decide_fst ld.lk ld.lv
++      | H.Branch (_, _, l, r) ->
++        if is_univ then eval_left_plain l && eval_left_plain r
++        else eval_left_plain l || eval_left_plain r
++    in
++    let eval_top =
++      match fast_mode with
++      | FC_Inclusion dfc ->
++        let eval_right_true _ = true in
++        fun s t ->
++          H.pt_binary_predicate mode dfc decide_both_core
++            eval_left_plain eval_right_true (core_of s) (core_of t)
++      | FC_Intersection dfc ->
++        let eval_false _ = false in
++        fun s t ->
++          H.pt_binary_predicate mode dfc decide_both_core
++            eval_false eval_false (core_of s) (core_of t)
++      | FC_Custom ->
++        fun s t ->
 +          let stack_s = ref [ s ] in
 +          let stack_t = ref [ t ] in
-+          (fun a b ->
-+             let sa = lookup_with_stack s stack_s a in
-+             let tb = lookup_with_stack t stack_t b in
-+             match decide_fast sa tb with
-+             | PTrue -> H.FD_True
-+             | PFalse -> H.FD_False
-+             | PUnknown -> H.FD_Unknown)
-+      in
-+      let rec eval_left a =
-+        match decide_fast_core a H.Empty with
-+        | H.FD_True -> true
-+        | H.FD_False -> false
-+        | H.FD_Unknown ->
-+          (match a with
-+           | H.Empty -> empty_res
-+           | H.Leaf (_, ld) -> decide_fst ld.lk ld.lv
-+           | H.Branch (_, _, l, r) ->
-+             if is_univ then eval_left l && eval_left r
-+             else eval_left l || eval_left r)
-+      in
-+      let rec eval_right b =
-+        match decide_fast_core H.Empty b with
-+        | H.FD_True -> true
-+        | H.FD_False -> false
-+        | H.FD_Unknown ->
-+          (match b with
-+           | H.Empty -> empty_res
-+           | H.Leaf (_, ld) -> decide_snd ld.lk ld.lv
-+           | H.Branch (_, _, l, r) ->
-+             if is_univ then eval_right l && eval_right r
-+             else eval_right l || eval_right r)
-+      in
-+      H.pt_binary_predicate mode decide_fast_core decide_both_core
-+        eval_left eval_right (core_of s) (core_of t)
++          let decide_fast_core a b =
++            let sa = lookup_with_stack s stack_s a in
++            let tb = lookup_with_stack t stack_t b in
++            match decide_fast sa tb with
++            | PTrue -> H.FD_True
++            | PFalse -> H.FD_False
++            | PUnknown -> H.FD_Unknown
++          in
++          let rec eval_left a =
++            match decide_fast_core a H.Empty with
++            | H.FD_True -> true
++            | H.FD_False -> false
++            | H.FD_Unknown ->
++              (match a with
++               | H.Empty -> empty_res
++               | H.Leaf (_, ld) -> decide_fst ld.lk ld.lv
++               | H.Branch (_, _, l, r) ->
++                 if is_univ then eval_left l && eval_left r
++                 else eval_left l || eval_left r)
++          in
++          let rec eval_right b =
++            match decide_fast_core H.Empty b with
++            | H.FD_True -> true
++            | H.FD_False -> false
++            | H.FD_Unknown ->
++              (match b with
++               | H.Empty -> empty_res
++               | H.Leaf (_, ld) -> decide_snd ld.lk ld.lv
++               | H.Branch (_, _, l, r) ->
++                 if is_univ then eval_right l && eval_right r
++                 else eval_right l || eval_right r)
++          in
++          H.pt_binary_predicate mode decide_fast_core decide_both_core
++            eval_left eval_right (core_of s) (core_of t)
 +    in
 +    fun s t ->
        match decide_fast s t with
-+      | PTrue -> true
-       | PFalse -> false
--      | PTrue -> true
+-      | PFalse -> false
+       | PTrue -> true
 -      | PUnknown -> cache_merge aux s t
 -    in
 -    aux'
++      | PFalse -> false
 +      | PUnknown -> top_cache eval_top s t
  
    let binary_predicate ct pt ~decide_fast ~decide_fst ~decide_snd ~decide_both =
@@ -930,7 +939,20 @@
        make_binary_cache ~kind:Predicate true "binary_predicate" ct
      in
 -    make_binary_predicate cache_merge pt
-+    make_binary_predicate top_cache pt
++    (* Hptmap_sig.Shape types binary_predicate heterogeneously ('a map -> 'b map)
++       while decide_fast_inclusion is homogeneous ('v map -> 'v map). Comparing
++       physical identities preserves the polymorphic signature without ~10-15%
++       Eva overhead from ancestor-stack reconstruction on the hot inclusion
++       path; if false, execution conservatively falls through to FC_Custom. *)
++    let fast_mode =
++      if Obj.repr decide_fast == Obj.repr decide_fast_inclusion then
++        FC_Inclusion
++          (fun a b ->
++             if Obj.repr a == Obj.repr b then H.FD_True
++             else match a with H.Empty -> H.FD_True | _ -> H.FD_Unknown)
++      else FC_Custom
++    in
++    make_binary_predicate fast_mode top_cache pt
        ~decide_fast ~decide_fst ~decide_snd ~decide_both
  
    let symmetric_binary_predicate ct pt ~decide_fast ~decide_one ~decide_both =
@@ -940,40 +962,62 @@
          "symmetric_binary_predicate" ct
      in
 -    make_binary_predicate cache_merge pt
-+    make_binary_predicate top_cache pt
++    (* Homogeneous 'v map -> 'v map: direct typed dispatch to verified fast-paths. *)
++    let fast_mode =
++      if decide_fast == decide_fast_inclusion then
++        FC_Inclusion (H.decide_fast_inclusion ( == ))
++      else if decide_fast == decide_fast_intersection then
++        FC_Intersection (H.decide_fast_intersection ( == ))
++      else FC_Custom
++    in
++    make_binary_predicate fast_mode top_cache pt
        ~decide_fast ~decide_fst:decide_one ~decide_snd:decide_one ~decide_both
--end
--
--
--module type Compositional_bool = sig
--  type key
--  type v
--
--  val empty : bool
--  val leaf : key -> v -> bool
--  val compose : bool -> bool -> bool
  end
  
- module type Info = sig
-@@ -593,11 +566,25 @@
-   val dependencies : State.t list
- end
- 
-+module type Compositional_bool = sig
++module type Info = sig
 +  type key
 +  type v
++  val initial_values : (key * v) list list
++  val dependencies : State.t list
++end
+ 
+ module type Compositional_bool = sig
+   type key
+   type v
 +  val empty: bool
 +  val leaf: key -> v -> bool
 +  val compose: bool -> bool -> bool
 +end
-+
+ 
+-  val empty : bool
+-  val leaf : key -> v -> bool
+-  val compose : bool -> bool -> bool
 +module Comp_unused = struct
 +  let empty = false
 +  let leaf _ _ = false
 +  let compose _ _ = false
+ end
+ 
+-module type Info = sig
+-  type key
+-  type v
+-  val initial_values : (key * v) list list
+-  val dependencies : State.t list
++module type Comp_flag = sig
++  val has_compositional_bool : bool
+ end
+ 
+-module Make_with_compositional_bool
++module Comp_enabled : Comp_flag = struct
++  let has_compositional_bool = true
 +end
 +
- module Make_with_compositional_bool
++module Comp_disabled : Comp_flag = struct
++  let has_compositional_bool = false
++end
++
++module Make_internal
++    (Has_comp: Comp_flag)
      (Key: Id_Datatype)
      (V : Datatype.S)
 -    (Compositional_bool : Compositional_bool with type key := Key.t
@@ -983,7 +1027,7 @@
      (Info: Info with type key := Key.t
                   and type v := V.t)
  =
-@@ -605,24 +592,43 @@
+@@ -605,24 +642,41 @@ struct
  
    include Shape (Key)
    type v = V.t
@@ -992,22 +1036,19 @@
  
    type t = (Key.t, V.t) tree
    type hptmap = t (* Alias needed later *)
--
++  type raw_t = (Key.t, V.t) raw_tree
+ 
 -  let rec pretty_debug fmt = function
 -    | Empty -> Format.fprintf fmt "Empty"
 -    | Leaf (k, v, comp) as t ->
-+  type raw_t = (Key.t, V.t) raw_tree
-+
 +  let empty_comp = Compositional_bool.empty
 +
-+  let has_comp_bool =
-+    not (Obj.repr Compositional_bool.compose == Obj.repr Comp_unused.compose
-+         && empty_comp = false)
++  let has_compositional_bool = Has_comp.has_compositional_bool
 +
 +  let empty = if empty_comp then empty_tree_true else empty_tree_false
 +
 +  let mk_leaf_val k v =
-+    let b = if has_comp_bool then Compositional_bool.leaf k v else false in
++    let b = if has_compositional_bool then Compositional_bool.leaf k v else false in
 +    let lt = Tag_comp.encode (alloc_tag ()) b empty_comp in
 +    { lk = k; lv = v; lt }
 +
@@ -1039,7 +1080,7 @@
  
    let compare =
      if V.compare == Datatype.undefined
-@@ -635,37 +641,119 @@
+@@ -635,37 +689,119 @@ struct
  
    let pretty = pretty V.pretty
  
@@ -1142,7 +1183,7 @@
 +            | H.Branch (p, b, l, r) ->
 +              let tl = lookup_init l and tr = lookup_init r in
 +              let comp =
-+                if has_comp_bool then
++                if has_compositional_bool then
 +                  Compositional_bool.compose
 +                    (Tag_comp.get_comp (tag_of tl))
 +                    (Tag_comp.get_comp (tag_of tr))
@@ -1160,7 +1201,7 @@
 +      | H.Branch (p, b, l, r) ->
 +        let tl = lookup_init l and tr = lookup_init r in
 +        let comp =
-+          if has_comp_bool then
++          if has_compositional_bool then
 +            Compositional_bool.compose
 +              (Tag_comp.get_comp (tag_of tl))
 +              (Tag_comp.get_comp (tag_of tr))
@@ -1186,42 +1227,41 @@
  
    module D =
      Datatype.Make_with_collections
-@@ -673,22 +761,36 @@
+@@ -673,22 +809,36 @@ struct
          type t = hptmap
          let name = "(" ^ Key.datatype_name ^ ", " ^ V.datatype_name ^ ") ptmap"
          open Structural_descr
 -        let r = Recursive.create ()
+-        let structural_descr =
 +        let r_raw = Recursive.create ()
 +        let r_tree = Recursive.create ()
 +        let leaf_val_descr =
 +          pack (t_record [| Key.packed_descr; V.packed_descr; p_abstract |])
 +        let raw_descr =
-+          if Descr.is_unmarshable Key.datatype_descr ||
-+             Descr.is_unmarshable V.datatype_descr
-+          then t_unknown
-+          else
-+            t_sum
-+              [| [| p_abstract; leaf_val_descr |];
-+                 [| p_abstract;
-+                    p_abstract;
-+                    recursive_pack r_raw;
-+                    recursive_pack r_raw |] |]
-+        let () = Recursive.update r_raw raw_descr
-         let structural_descr =
            if Descr.is_unmarshable Key.datatype_descr ||
               Descr.is_unmarshable V.datatype_descr
            then t_unknown
            else
              t_sum
 -              [| [| Key.packed_descr; V.packed_descr; p_abstract |];
--                 [| p_abstract;
--                    p_abstract;
++              [| [| p_abstract; leaf_val_descr |];
+                  [| p_abstract;
+                     p_abstract;
 -                    recursive_pack r;
 -                    recursive_pack r;
 -                    p_abstract |] |]
 -        let () = Recursive.update r structural_descr
 -        let reprs = [ Empty ]
 -        let equal = ( == )
++                    recursive_pack r_raw;
++                    recursive_pack r_raw |] |]
++        let () = Recursive.update r_raw raw_descr
++        let structural_descr =
++          if Descr.is_unmarshable Key.datatype_descr ||
++             Descr.is_unmarshable V.datatype_descr
++          then t_unknown
++          else
++            t_sum
 +              [| [| p_abstract |];
 +                 [| pack raw_descr; p_abstract; leaf_val_descr; p_abstract; p_int |];
 +                 [| pack raw_descr; p_abstract; p_abstract;
@@ -1233,7 +1273,7 @@
          let compare = compare
          let hash = hash_generic
          let rehash =
-@@ -707,29 +809,10 @@
+@@ -707,29 +857,10 @@ struct
      State_builder.Hashconsing_tbl
        (struct
          include D
@@ -1267,7 +1307,7 @@
        end)
        (struct
          let name = Type.name ty ^ " hashconsing table"
-@@ -739,700 +822,483 @@
+@@ -739,705 +870,497 @@ struct
  
    let self = PatriciaHashconsTbl.self
  
@@ -1286,34 +1326,8 @@
 -  let wrap_Branch p m l r =
 -    let b =
 -      Compositional_bool.compose (compositional_bool l) (compositional_bool r)
--    in
--    let tag = !current_tag in
--    let new_tr = Branch (p, m, l, r, Tag_comp.encode tag b) in
--    let result = PatriciaHashconsTbl.merge new_tr in
--    if result == new_tr
--    then current_tag := (succ tag) land max_int ;
--    result
--
--  (* The auxiliary function [join] merges two trees in the simple case where
--     their prefixes disagree.
--
--     Assume $t_0$ and $t_1$ are non-empty trees, with longest common prefixes
--     $p_0$ and $p_1$, respectively. Further, suppose that $p_0$ and $p_1$
--     disagree, that is, neither prefix is contained in the other. Then, no
--     matter how large $t_0$ and $t_1$ are, we can merge them simply by
--     creating a new [Branch] node that has $t_0$ and $t_1$ as children! *)
--  let join p0 t0 p1 t1 =
--    (* Computes a mask for the highest bit differing between [p0] and [p1]. *)
--    let m = Big_Endian.branching_bit p0 p1 in
--    let p = Big_Endian.mask p0 (* for instance *) m in
--    if (p0 land m) = 0 then
--      wrap_Branch p m t0 t1
--    else
--      wrap_Branch p m t1 t0
--
--  let empty = Empty
 +  (* Two-slot LRU cache for the most recently interned (raw_t, t) pairs:
-+     - Hits on the root returned by every H.pt_*_hc call (0 RawToTree lookups).
++     - Hits on the root returned by every H.pt_*_hc call (0 CoreLookupTbl lookups).
 +     - Hits on the just-interned child(ren) during bottom-up branch creation. *)
 +  let last_c1 : raw_t ref = ref H.Empty
 +  let last_t1 : t ref = ref empty
@@ -1338,12 +1352,35 @@
 +
 +  let intern_branch_node (node : raw_t) (p : Core_z.t) (b : Core_z.t) (tl : t) (tr : t) : t =
 +    let comp =
-+      if has_comp_bool then
++      if has_compositional_bool then
 +        Compositional_bool.compose
 +          (Tag_comp.get_comp (tag_of tl))
 +          (Tag_comp.get_comp (tag_of tr))
 +      else false
-+    in
+     in
+-    let tag = !current_tag in
+-    let new_tr = Branch (p, m, l, r, Tag_comp.encode tag b) in
+-    let result = PatriciaHashconsTbl.merge new_tr in
+-    if result == new_tr
+-    then current_tag := (succ tag) land max_int ;
+-    result
+-
+-  (* The auxiliary function [join] merges two trees in the simple case where
+-     their prefixes disagree.
+-
+-     Assume $t_0$ and $t_1$ are non-empty trees, with longest common prefixes
+-     $p_0$ and $p_1$, respectively. Further, suppose that $p_0$ and $p_1$
+-     disagree, that is, neither prefix is contained in the other. Then, no
+-     matter how large $t_0$ and $t_1$ are, we can merge them simply by
+-     creating a new [Branch] node that has $t_0$ and $t_1$ as children! *)
+-  let join p0 t0 p1 t1 =
+-    (* Computes a mask for the highest bit differing between [p0] and [p1]. *)
+-    let m = Big_Endian.branching_bit p0 p1 in
+-    let p = Big_Endian.mask p0 (* for instance *) m in
+-    if (p0 land m) = 0 then
+-      wrap_Branch p m t0 t1
+-    else
+-      wrap_Branch p m t1 t0
 +    let tag = Tag_comp.encode (alloc_tag ()) comp empty_comp in
 +    let h = combine_hash (th_of tl) (th_of tr) in
 +    let cand = TBranch (node, p, b, tl, tr, tag, h) in
@@ -1390,7 +1427,8 @@
 +        else H.Branch (p, b, core_of tl, core_of tr)
 +      in
 +      core_of (intern_branch_node node' p b tl tr)
-+
+ 
+-  let empty = Empty
 +  let phys_equal (a : raw_t) (b : raw_t) : bool = a == b
 +  let no_fast_eq (_ : raw_t) (_ : raw_t) : bool = false
 +  let leaf_val_phys_eq (a : (Key.t, V.t) leaf_val) (b : (Key.t, V.t) leaf_val) : bool =
@@ -1460,10 +1498,9 @@
 -        (* The ids may have been modified, the trees can overlap. Rebuild
 -           everything from scratch. *)
 -        fold add l r
--
--  let () = rehash_ref := rehash_node
 +        H.pt_fold (fun _ ld acc -> add ld.lk ld.lv acc) (core_of tr) empty
-+
+ 
+-  let () = rehash_ref := rehash_node
 +  let () = rehash_ref := rehash_tree
  
    let remove key m =
@@ -1505,18 +1542,28 @@
 -      remove m
 -    with Not_found ->
 -      m
--
 +    let mc = core_of m in
 +    let c' = H.pt_remove_hc intern_core (key_z key) mc in
 +    if c' == mc then m else wrap_core c'
-+
+ 
 +  (* Routed directly through Rocq-verified H.pt_replace_hc (fixes HPT-01 / #416). *)
    let replace f k m =
 -    let id = Key.id k in
 -    let replace_empty () = match f None with
 -      | None -> raise Unchanged
 -      | Some d -> wrap_Leaf k d
--    in
++    let f' = function
++      | None ->
++        (match f None with
++         | None -> None
++         | Some v -> Some (mk_leaf_val k v))
++      | Some ld ->
++        (match f (Some ld.lv) with
++         | None -> None
++         | Some v ->
++           if v == ld.lv then Some ld
++           else Some (mk_leaf_val ld.lk v))
+     in
 -    let rec add t =
 -      match t with
 -      | Empty -> replace_empty ()
@@ -1539,7 +1586,24 @@
 -        else
 -          let new_leaf = replace_empty () in
 -          join id new_leaf p t
--    in
++    let mc = core_of m in
++    let c' = H.pt_replace_hc intern_core f' (key_z k) mc in
++    if c' == mc then m else wrap_core c'
++
++  let filter f htr =
++    let hc = core_of htr in
++    let c' = H.pt_filter_hc intern_core (fun _ ld -> f ld.lk) hc in
++    if c' == hc then htr else wrap_core c'
++
++  let map f htr =
++    let hc = core_of htr in
++    let c' =
++      H.pt_map_hc intern_core
++        (fun ld ->
++           let v' = f ld.lv in
++           if v' == ld.lv then ld else mk_leaf_val ld.lk v')
++        hc
+     in
 -    try add m
 -    with Unchanged -> m
 -
@@ -1572,125 +1636,7 @@
 -    data, tree0
 -      | data, tree1 ->
 -    data, (wrap_Branch prefix mask tree0 tree1)
-+    let f' = function
-+      | None ->
-+        (match f None with
-+         | None -> None
-+         | Some v -> Some (mk_leaf_val k v))
-+      | Some ld ->
-+        (match f (Some ld.lv) with
-+         | None -> None
-+         | Some v ->
-+           if v == ld.lv then Some ld
-+           else Some (mk_leaf_val ld.lk v))
-+    in
-+    let mc = core_of m in
-+    let c' = H.pt_replace_hc intern_core f' (key_z k) mc in
-+    if c' == mc then m else wrap_core c'
-+
-+  let filter f htr =
-+    let hc = core_of htr in
-+    let c' = H.pt_filter_hc intern_core (fun _ ld -> f ld.lk) hc in
-+    if c' == hc then htr else wrap_core c'
-+
-+  let map f htr =
-+    let hc = core_of htr in
-+    let c' =
-+      H.pt_map_hc intern_core
-+        (fun ld ->
-+           let v' = f ld.lv in
-+           if v' == ld.lv then ld else mk_leaf_val ld.lk v')
-+        hc
-+    in
-+    if c' == hc then htr else wrap_core c'
-+
-+  let filter_map f htr =
-+    let hc = core_of htr in
-+    let c' =
-+      H.pt_filter_map_hc intern_core
-+        (fun _ ld ->
-+           match f ld.lk ld.lv with
-+           | Some v' -> if v' == ld.lv then Some ld else Some (mk_leaf_val ld.lk v')
-+           | None -> None)
-+        hc
-+    in
-+    if c' == hc then htr else wrap_core c'
-+
-+  let cached_map ~cache ~temporary ~f =
-+    let name, cache_size = cache in
-+    let table = D.Hashtbl.create cache_size in
-+    if not temporary then
-+      register_clear_cache (fun () -> D.Hashtbl.clear table);
-+    let counter = ref 0 in
-+    let rec traverse_raw = function
-+      | H.Empty -> H.Empty
-+      | H.Leaf (_, ld) as node ->
-+        let v' = f ld.lk ld.lv in
-+        if v' == ld.lv then node
-+        else H.pt_singleton_hc intern_core (key_z ld.lk) (mk_leaf_val ld.lk v')
-+      | H.Branch (p, b, s0, s1) as node ->
-+        let r0 = traverse_raw s0 in
-+        let r1 = traverse_raw s1 in
-+        if r0 == s0 && r1 == s1 then node
-+        else H.mk_branch_hc intern_core p b r0 r1
-+    in
-+    fun m ->
-+      try
-+        let result = D.Hashtbl.find table m in
-+        debug_msg "find in %s %d@." name !counter;
-+        result
-+      with Not_found ->
-+        let mc = core_of m in
-+        let c' = traverse_raw mc in
-+        let result = if c' == mc then m else wrap_core c' in
-+        incr counter;
-+        if !counter >= cache_size then begin
-+          debug_msg "Clearing %s fold table@." name;
-+          D.Hashtbl.clear table;
-+          counter := 0;
-+        end;
-+        debug_msg "add  %s %d@." name !counter;
-+        D.Hashtbl.add table m result;
-+        result
-+
-+  let from_shape f shape =
-+    wrap_core
-+      (H.pt_map_hc intern_core
-+         (fun ld -> mk_leaf_val ld.lk (f ld.lk ld.lv))
-+         (core_of shape))
-+
-+  type empty_action = Neutral | Absorbing | Traversing of (key -> v -> v option)
-+
-+  let translate_ea = function
-+    | Neutral -> H.HEA_Neutral
-+    | Absorbing -> H.HEA_Absorbing
-+    | Traversing f ->
-+      H.HEA_Traversing
-+        (fun _ ld ->
-+           match f ld.lk ld.lv with
-+           | None -> None
-+           | Some v' ->
-+             if v' == ld.lv then Some ld else Some (mk_leaf_val ld.lk v'))
-+
-+  let merge ~cache ~symmetric ~idempotent ~decide_both ~decide_left ~decide_right =
-+    let kind = if symmetric then Symmetric else Any in
-+    let top_cache = make_binary_cache ~kind empty "merge" cache in
-+    let ea_left = translate_ea decide_left in
-+    let ea_right = translate_ea decide_right in
-+    let decide_both' _ ld1 ld2 =
-+      match decide_both ld1.lk ld1.lv ld2.lv with
-+      | None -> None
-+      | Some v ->
-+        if v == ld1.lv then Some ld1
-+        else if v == ld2.lv then Some ld2
-+        else Some (mk_leaf_val ld1.lk v)
-+    in
-+    let compute s t =
-+      let sc = core_of s and tc = core_of t in
-+      let c' =
-+        H.pt_merge_hc intern_core phys_equal idempotent decide_both'
-+          ea_left ea_right sc tc
-       in
+-      in
 -      find_and_remove htr
 -      *)
 -
@@ -1757,13 +1703,29 @@
 -        tree
 -      else
 -        wrap_Branch p m tree0' tree1'
--
--  let cached_map ~cache ~temporary ~f =
++    if c' == hc then htr else wrap_core c'
++
++  let filter_map f htr =
++    let hc = core_of htr in
++    let c' =
++      H.pt_filter_map_hc intern_core
++        (fun _ ld ->
++           match f ld.lk ld.lv with
++           | Some v' -> if v' == ld.lv then Some ld else Some (mk_leaf_val ld.lk v')
++           | None -> None)
++        hc
++    in
++    if c' == hc then htr else wrap_core c'
+ 
+   let cached_map ~cache ~temporary ~f =
 -    let name, cache = cache in
 -    let table = Hashtbl.create cache in
--    if not temporary then
++    let name, cache_size = cache in
++    let table = D.Hashtbl.create cache_size in
+     if not temporary then
 -      register_clear_cache (fun () -> Hashtbl.clear table);
--    let counter = ref 0 in
++      register_clear_cache (fun () -> D.Hashtbl.clear table);
+     let counter = ref 0 in
 -    fun m ->
 -      let rec traverse t =
 -        match t with
@@ -1789,35 +1751,7 @@
 -            debug_msg "add  %s %d@." name !counter;
 -            Hashtbl.add table t result;
 -            result
-+      if c' == sc then s else if c' == tc then t else wrap_core c'
-+    in
-+    fun s t ->
-+      if idempotent && (s == t || core_of s == core_of t) then s
-+      else top_cache compute s t
-+
-+  let generic_join ~cache ~symmetric ~idempotent ~decide =
-+    let kind = if symmetric then Symmetric else Any in
-+    let top_cache = make_binary_cache ~kind empty "generic_join" cache in
-+    let decide' _ o1 o2 =
-+      match o1, o2 with
-+      | Some ld1, Some ld2 ->
-+        let v = decide ld1.lk (Some ld1.lv) (Some ld2.lv) in
-+        Some (if v == ld1.lv then ld1
-+              else if v == ld2.lv then ld2
-+              else mk_leaf_val ld1.lk v)
-+      | Some ld1, None ->
-+        let v = decide ld1.lk (Some ld1.lv) None in
-+        Some (if v == ld1.lv then ld1 else mk_leaf_val ld1.lk v)
-+      | None, Some ld2 ->
-+        let v = decide ld2.lk None (Some ld2.lv) in
-+        Some (if v == ld2.lv then ld2 else mk_leaf_val ld2.lk v)
-+      | None, None -> None
-+    in
-+    let compute s t =
-+      let sc = core_of s and tc = core_of t in
-+      let c' =
-+        H.pt_generic_join_hc intern_core phys_equal idempotent decide' sc tc
-       in
+-      in
 -      traverse m
 -
 -  let rec from_shape f = function
@@ -1837,14 +1771,7 @@
 -      ~(decide_right: t -> t)
 -    =
 -    (* Cache of the merges, depending on [cache] and [symmetric].*)
-+      if c' == sc then s else if c' == tc then t else wrap_core c'
-+    in
-+    fun s t ->
-+      if idempotent && (s == t || core_of s == core_of t) then s
-+      else top_cache compute s t
-+
-+  let join ~cache ~symmetric ~idempotent ~decide =
-     let kind = if symmetric then Symmetric else Any in
+-    let kind = if symmetric then Symmetric else Any in
 -    let cache_merge = make_binary_cache ~kind Empty "merge" cache in
 -    (* Rewrap of branches.
 -       The initials branches and tree are provided in order to avoid the wrapping
@@ -1888,90 +1815,7 @@
 -        if right && not symmetric
 -        then fun f s t -> cache_merge (fun t s -> f s t) t s
 -        else cache_merge
-+    let top_cache = make_binary_cache ~kind empty "join" cache in
-+    let fast_eq = if idempotent then phys_equal else no_fast_eq in
-+    let val_fast_eq = if idempotent then leaf_val_phys_eq else no_val_fast_eq in
-+    let decide' _ ld1 ld2 =
-+      let v = decide ld1.lk ld1.lv ld2.lv in
-+      if v == ld1.lv then ld1
-+      else if v == ld2.lv then ld2
-+      else mk_leaf_val ld1.lk v
-+    in
-+    let compute s t =
-+      let sc = core_of s and tc = core_of t in
-+      let c' = H.pt_join_hc intern_core fast_eq val_fast_eq decide' sc tc in
-+      if c' == sc then s else if c' == tc then t else wrap_core c'
-+    in
-+    fun s t ->
-+      if idempotent && (s == t || core_of s == core_of t) then s
-+      else top_cache compute s t
-+
-+  let inter ~cache ~symmetric ~idempotent ~decide =
-+    let kind = if symmetric then Symmetric else Any in
-+    let top_cache = make_binary_cache ~kind empty "inter" cache in
-+    let fast_eq = if idempotent then phys_equal else no_fast_eq in
-+    let val_fast_eq = if idempotent then leaf_val_phys_eq else no_val_fast_eq in
-+    let decide' _ ld1 ld2 =
-+      match decide ld1.lk ld1.lv ld2.lv with
-+      | None -> None
-+      | Some v ->
-+        if v == ld1.lv then Some ld1
-+        else if v == ld2.lv then Some ld2
-+        else Some (mk_leaf_val ld1.lk v)
-+    in
-+    let compute s t =
-+      let sc = core_of s and tc = core_of t in
-+      let c' = H.pt_inter_hc intern_core fast_eq val_fast_eq decide' sc tc in
-+      if c' == sc then s else if c' == tc then t else wrap_core c'
-+    in
-+    fun s t ->
-+      if idempotent && (s == t || core_of s == core_of t) then s
-+      else top_cache compute s t
-+
-+  let inter_with_shape shape map =
-+    let mc = core_of map in
-+    let c' = H.pt_inter_with_shape_hc intern_core (core_of shape) mc in
-+    if c' == mc then map else wrap_core c'
-+
-+  let diff_with_shape shape map =
-+    let mc = core_of map in
-+    let c' = H.pt_diff_with_shape_hc intern_core (core_of shape) mc in
-+    if c' == mc then map else wrap_core c'
-+
-+  let partition_with_shape shape map =
-+    let mc = core_of map in
-+    let c_in, c_out = H.pt_partition_with_shape_hc intern_core (core_of shape) mc in
-+    let t_in = if c_in == mc then map else wrap_core c_in in
-+    let t_out = if c_out == mc then map else wrap_core c_out in
-+    (t_in, t_out)
-+
-+  (* Routed directly through Rocq-verified H.pt_replace_key_hc (fixes HPT-02 /
-+     #417: never short-circuits decide on equal values and never flips operand
-+     order on non-symmetric combiners). *)
-+  let replace_key ~decide shape map =
-+    let sc = core_of shape and mc = core_of map in
-+    let has_overlap =
-+      H.pt_binary_predicate H.Pred_Existential
-+        (fun a b ->
-+           match a, b with
-+           | H.Empty, _ | _, H.Empty -> H.FD_False
-+           | _, _ -> H.FD_Unknown)
-+        (fun _ _ _ -> true)
-+        (fun _ -> false)
-+        (fun _ -> false)
-+        sc mc
-+    in
-+    if not has_overlap then (false, map)
-+    else begin
-+      let zshape = H.pt_map (fun ld -> key_z ld.lv) sc in
-+      let map_rekeyed =
-+        H.pt_mapi
-+          (fun kz ld ->
-+             match H.pt_find kz sc with
-+             | Some ld_s -> mk_leaf_val ld_s.lv ld.lv
-+             | None -> ld)
-+          mc
-       in
+-      in
 -      (* Reminder: [leaf] bind [key] to [data]. *)
 -      fun key data leaf tree ->
 -        let k_id = Key.id key in
@@ -2004,7 +1848,18 @@
 -              rejoin k_id leaf' p tree'
 -        in
 -        merge_leaf tree
--    in
++    let rec traverse_raw = function
++      | H.Empty -> H.Empty
++      | H.Leaf (_, ld) as node ->
++        let v' = f ld.lk ld.lv in
++        if v' == ld.lv then node
++        else H.pt_singleton_hc intern_core (key_z ld.lk) (mk_leaf_val ld.lk v')
++      | H.Branch (p, b, s0, s1) as node ->
++        let r0 = traverse_raw s0 in
++        let r1 = traverse_raw s1 in
++        if r0 == s0 && r1 == s1 then node
++        else H.mk_branch_hc intern_core p b r0 r1
+     in
 -    let merge_right_leaf = merge_leaf true
 -    and merge_left_leaf = merge_leaf false in
 -    let rec merge s t =
@@ -2053,16 +1908,63 @@
 -        rejoin p u0 q u1
 -    in
 -    merge
--
--  type empty_action = Neutral | Absorbing | Traversing of (key -> v -> v option)
--
++    fun m ->
++      try
++        let result = D.Hashtbl.find table m in
++        debug_msg "find in %s %d@." name !counter;
++        result
++      with Not_found ->
++        let mc = core_of m in
++        let c' = traverse_raw mc in
++        let result = if c' == mc then m else wrap_core c' in
++        incr counter;
++        if !counter >= cache_size then begin
++          debug_msg "Clearing %s fold table@." name;
++          D.Hashtbl.clear table;
++          counter := 0;
++        end;
++        debug_msg "add  %s %d@." name !counter;
++        D.Hashtbl.add table m result;
++        result
++
++  let from_shape f shape =
++    wrap_core
++      (H.pt_map_hc intern_core
++         (fun ld -> mk_leaf_val ld.lk (f ld.lk ld.lv))
++         (core_of shape))
+ 
+   type empty_action = Neutral | Absorbing | Traversing of (key -> v -> v option)
+ 
 -  let merge =
 -    (* Called when one of the tree is empty *)
 -    let decide_none = function
 -      | Neutral      -> fun t -> t
 -      | Absorbing    -> fun _ -> Empty
 -      | Traversing f -> fun t -> filter_map f t (* TODO: add a cache? *)
--    in
++  let translate_ea = function
++    | Neutral -> H.HEA_Neutral
++    | Absorbing -> H.HEA_Absorbing
++    | Traversing f ->
++      H.HEA_Traversing
++        (fun _ ld ->
++           match f ld.lk ld.lv with
++           | None -> None
++           | Some v' ->
++             if v' == ld.lv then Some ld else Some (mk_leaf_val ld.lk v'))
++
++  let merge ~cache ~symmetric ~idempotent ~decide_both ~decide_left ~decide_right =
++    let kind = if symmetric then Symmetric else Any in
++    let top_cache = make_binary_cache ~kind empty "merge" cache in
++    let ea_left = translate_ea decide_left in
++    let ea_right = translate_ea decide_right in
++    let decide_both' _ ld1 ld2 =
++      match decide_both ld1.lk ld1.lv ld2.lv with
++      | None -> None
++      | Some v ->
++        if v == ld1.lv then Some ld1
++        else if v == ld2.lv then Some ld2
++        else Some (mk_leaf_val ld1.lk v)
+     in
 -    fun ~cache ~symmetric ~idempotent ~decide_both ~decide_left ~decide_right ->
 -      let decide_both key value leaf value' leaf' =
 -        match decide_both key value value' with
@@ -2070,40 +1972,97 @@
 -          if v == value then leaf else if v == value' then leaf'
 -          else wrap_Leaf key v
 -        | None -> Empty
-+      let decide' _ ld1 ld2 =
-+        let v = decide ld1.lk ld1.lv ld2.lv in
-+        mk_leaf_val ld1.lk v
++    let compute s t =
++      let sc = core_of s and tc = core_of t in
++      let c' =
++        H.pt_merge_hc intern_core phys_equal idempotent decide_both'
++          ea_left ea_right sc tc
        in
 -      generic_merge ~cache ~symmetric ~idempotent ~increasing:false
 -        ~decide_both
 -        ~decide_left:(decide_none decide_left)
 -        ~decide_right:(decide_none decide_right)
--
--  let generic_join ~cache ~symmetric ~idempotent ~decide =
++      if c' == sc then s else if c' == tc then t else wrap_core c'
++    in
++    fun s t ->
++      if idempotent && (s == t || core_of s == core_of t) then s
++      else top_cache compute s t
+ 
+   let generic_join ~cache ~symmetric ~idempotent ~decide =
 -    let decide_both key value leaf value' leaf' =
 -      let v = decide key (Some value) (Some value') in
 -      if v == value then leaf else if v == value' then leaf'
 -      else wrap_Leaf key v
 -    and decide_right = endo_map (fun k v -> decide k None (Some v))
 -    and decide_left = endo_map  (fun k v -> decide k (Some v) None)
--    in
++    let kind = if symmetric then Symmetric else Any in
++    let top_cache = make_binary_cache ~kind empty "generic_join" cache in
++    let decide' _ o1 o2 =
++      match o1, o2 with
++      | Some ld1, Some ld2 ->
++        let v = decide ld1.lk (Some ld1.lv) (Some ld2.lv) in
++        Some (if v == ld1.lv then ld1
++              else if v == ld2.lv then ld2
++              else mk_leaf_val ld1.lk v)
++      | Some ld1, None ->
++        let v = decide ld1.lk (Some ld1.lv) None in
++        Some (if v == ld1.lv then ld1 else mk_leaf_val ld1.lk v)
++      | None, Some ld2 ->
++        let v = decide ld2.lk None (Some ld2.lv) in
++        Some (if v == ld2.lv then ld2 else mk_leaf_val ld2.lk v)
++      | None, None -> None
+     in
 -    generic_merge ~cache ~symmetric ~idempotent ~increasing:true
 -      ~decide_both ~decide_left ~decide_right
--
--  let join ~cache ~symmetric ~idempotent ~decide =
++    let compute s t =
++      let sc = core_of s and tc = core_of t in
++      let c' =
++        H.pt_generic_join_hc intern_core phys_equal idempotent decide' sc tc
++      in
++      if c' == sc then s else if c' == tc then t else wrap_core c'
++    in
++    fun s t ->
++      if idempotent && (s == t || core_of s == core_of t) then s
++      else top_cache compute s t
+ 
+   let join ~cache ~symmetric ~idempotent ~decide =
 -    let decide_both key value leaf value' leaf' =
 -      let v = decide key value value' in
 -      if v == value then leaf else if v == value' then leaf'
 -      else wrap_Leaf key v
 -    and decide_none = fun t -> t
--    in
++    let kind = if symmetric then Symmetric else Any in
++    let top_cache = make_binary_cache ~kind empty "join" cache in
++    let fast_eq = if idempotent then phys_equal else no_fast_eq in
++    let val_fast_eq = if idempotent then leaf_val_phys_eq else no_val_fast_eq in
++    let decide' _ ld1 ld2 =
++      let v = decide ld1.lk ld1.lv ld2.lv in
++      if v == ld1.lv then ld1
++      else if v == ld2.lv then ld2
++      else mk_leaf_val ld1.lk v
++    in
++    let compute s t =
++      let sc = core_of s and tc = core_of t in
++      let c' = H.pt_join_hc intern_core fast_eq val_fast_eq decide' sc tc in
++      if c' == sc then s else if c' == tc then t else wrap_core c'
+     in
 -    generic_merge ~cache ~symmetric ~idempotent ~increasing:true
 -      ~decide_both ~decide_left:decide_none ~decide_right:decide_none
--
--  let inter ~cache ~symmetric ~idempotent ~decide =
++    fun s t ->
++      if idempotent && (s == t || core_of s == core_of t) then s
++      else top_cache compute s t
+ 
+   let inter ~cache ~symmetric ~idempotent ~decide =
 -    let decide_both key value leaf value' leaf' =
 -      match decide key value value' with
--      | Some v ->
++    let kind = if symmetric then Symmetric else Any in
++    let top_cache = make_binary_cache ~kind empty "inter" cache in
++    let fast_eq = if idempotent then phys_equal else no_fast_eq in
++    let val_fast_eq = if idempotent then leaf_val_phys_eq else no_val_fast_eq in
++    let decide' _ ld1 ld2 =
++      match decide ld1.lk ld1.lv ld2.lv with
++      | None -> None
+       | Some v ->
 -        if v == value then leaf else if v == value' then leaf'
 -        else wrap_Leaf key v
 -      | None -> Empty
@@ -2155,7 +2114,10 @@
 -        else
 -          (* The prefixes disagree: [map] matches an empty shape. *)
 -          decide_empty_shape map
--    in
++        if v == ld1.lv then Some ld1
++        else if v == ld2.lv then Some ld2
++        else Some (mk_leaf_val ld1.lk v)
+     in
 -    merge
 -
 -  let inter_with_shape shape map = merge_with_shape ~inter:true shape map
@@ -2200,10 +2162,38 @@
 -        else
 -          (* The prefixes disagree: [map] matches an empty shape. *)
 -          Empty, map
--    in
++    let compute s t =
++      let sc = core_of s and tc = core_of t in
++      let c' = H.pt_inter_hc intern_core fast_eq val_fast_eq decide' sc tc in
++      if c' == sc then s else if c' == tc then t else wrap_core c'
+     in
 -    merge
 -
--  let replace_key ~decide shape map =
++    fun s t ->
++      if idempotent && (s == t || core_of s == core_of t) then s
++      else top_cache compute s t
++
++  let inter_with_shape shape map =
++    let mc = core_of map in
++    let c' = H.pt_inter_with_shape_hc intern_core (core_of shape) mc in
++    if c' == mc then map else wrap_core c'
++
++  let diff_with_shape shape map =
++    let mc = core_of map in
++    let c' = H.pt_diff_with_shape_hc intern_core (core_of shape) mc in
++    if c' == mc then map else wrap_core c'
++
++  let partition_with_shape shape map =
++    let mc = core_of map in
++    let c_in, c_out = H.pt_partition_with_shape_hc intern_core (core_of shape) mc in
++    let t_in = if c_in == mc then map else wrap_core c_in in
++    let t_out = if c_out == mc then map else wrap_core c_out in
++    (t_in, t_out)
++
++  (* Routed directly through Rocq-verified H.pt_replace_key_hc (fixes HPT-02 /
++     #417: never short-circuits decide on equal values and never flips operand
++     order on non-symmetric combiners). *)
+   let replace_key ~decide shape map =
 -    let cache = Hptmap_sig.NoCache in
 -    let inter, diff = partition_with_shape shape map in
 -    if is_empty inter
@@ -2218,14 +2208,39 @@
 -          ~empty_right:(fun _ -> assert false)
 -          ~empty
 -          ~both ~join inter shape
--      in
++    let sc = core_of shape and mc = core_of map in
++    let has_overlap =
++      H.pt_binary_predicate H.Pred_Existential
++        (fun a b ->
++           match a, b with
++           | H.Empty, _ | _, H.Empty -> H.FD_False
++           | _, _ -> H.FD_Unknown)
++        (fun _ _ _ -> true)
++        (fun _ -> false)
++        (fun _ -> false)
++        sc mc
++    in
++    if not has_overlap then (false, map)
++    else begin
++      let zshape = H.pt_map (fun ld -> key_z ld.lv) sc in
++      let map_rekeyed =
++        H.pt_mapi
++          (fun kz ld ->
++             match H.pt_find kz sc with
++             | Some ld_s -> mk_leaf_val ld_s.lv ld.lv
++             | None -> ld)
++          mc
+       in
 -      true, join new_inter diff
 -
--
--  let pretty_prefix (p,m) fmt tree =
++      let decide' _ ld1 ld2 =
++        let v = decide ld1.lk ld1.lv ld2.lv in
++        mk_leaf_val ld1.lk v
++      in
 +      (true, wrap_core (H.pt_replace_key_hc intern_core decide' zshape map_rekeyed))
 +    end
-+
+ 
+-  let pretty_prefix (p,m) fmt tree =
 +  (* Prefix printing and prefix comparison routed through H.pt_prefix_match
 +     and H.pt_comp_prefixes (fixes HPT-04 / #419). *)
 +  let pretty_prefix (pref : prefix) fmt tree =
@@ -2408,18 +2423,34 @@
    let hash_subtree = hash
  
    let equal_subtree = equal
--end
--
+ end
+ 
 -module Comp_unused = struct
 -  let empty = false
 -  let leaf _ _ = false
 -  let compose _ _ = false
- end
+-end
++module Make_with_compositional_bool
++    (Key: Id_Datatype)
++    (V : Datatype.S)
++    (Compositional_bool: Compositional_bool with type key := Key.t
++                                             and type v := V.t)
++    (Info: Info with type key := Key.t
++                 and type v := V.t)
++  = Make_internal (Comp_enabled) (Key) (V) (Compositional_bool) (Info)
  
  module Make
+     (Key: Id_Datatype)
+     (V : Datatype.S)
+     (Info: Info with type key := Key.t
+                  and type v := V.t)
+-  = Make_with_compositional_bool (Key) (V) (Comp_unused) (Info)
++  = Make_internal (Comp_disabled) (Key) (V) (Comp_unused) (Info)
+diff --git a/src/lib/utils/hptset.ml b/src/lib/utils/hptset.ml
+index 2def8cfc81..e660c47dd3 100644
 --- a/src/lib/utils/hptset.ml
 +++ b/src/lib/utils/hptset.ml
-@@ -121,7 +121,8 @@
+@@ -121,7 +121,8 @@ module Make
      fold
        (fun x (w, wo) -> if f x then add x w, wo else w, add x wo) s (empty, empty)
  
@@ -2429,7 +2460,7 @@
  
    let find x s = find_key x s
  
-@@ -138,7 +139,7 @@
+@@ -138,7 +139,7 @@ module Make
      join ~cache:(Hptmap_sig.PersistentCache name) ~decide:(fun _ () () -> ())
        ~symmetric:true ~idempotent:true
  
