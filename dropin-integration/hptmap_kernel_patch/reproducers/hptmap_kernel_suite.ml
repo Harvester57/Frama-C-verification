@@ -41,11 +41,25 @@ module IdIntSet = MakeIdInt (struct let name = "Hptmap_suite.IdIntSet" end)
 module IdIntInit = MakeIdInt (struct let name = "Hptmap_suite.IdIntInit" end)
 module IdIntInitSet = MakeIdInt (struct let name = "Hptmap_suite.IdIntInitSet" end)
 module IdIntSmall = MakeIdInt (struct let name = "Hptmap_suite.IdIntSmall" end)
+module IdIntXor = MakeIdInt (struct let name = "Hptmap_suite.IdIntXor" end)
+module IdIntAnd = MakeIdInt (struct let name = "Hptmap_suite.IdIntAnd" end)
 
 module CompEven = struct
   let empty = false
   let leaf _k v = (v mod 2) = 0
   let compose a b = a || b
+end
+
+module CompXor = struct
+  let empty = false
+  let leaf _k v = (v mod 2) = 0
+  let compose a b = a <> b
+end
+
+module CompAnd = struct
+  let empty = true
+  let leaf _k v = v > 0
+  let compose a b = a && b
 end
 
 module EmptyInfo = struct
@@ -55,6 +69,8 @@ end
 
 module M = Hptmap.Make (IdInt) (Datatype.Int) (EmptyInfo)
 module MC = Hptmap.Make_with_compositional_bool (IdIntComp) (Datatype.Int) (CompEven) (EmptyInfo)
+module MXor = Hptmap.Make_with_compositional_bool (IdIntXor) (Datatype.Int) (CompXor) (EmptyInfo)
+module MAnd = Hptmap.Make_with_compositional_bool (IdIntAnd) (Datatype.Int) (CompAnd) (EmptyInfo)
 module S = Hptset.Make (IdIntSet) (struct let initial_values = [ [] ] let dependencies = [] end)
 
 (* Non-abstract Id_Datatype whose key id shifts on unmarshalling to exercise
@@ -106,6 +122,18 @@ module SavedShiftState = State_builder.Ref (MShift) (struct
   let name = "Hptmap_kernel_suite.SavedShiftState"
   let dependencies = []
   let default () = MShift.empty
+end)
+
+module SavedXorState = State_builder.Ref (MXor) (struct
+  let name = "Hptmap_kernel_suite.SavedXorState"
+  let dependencies = []
+  let default () = MXor.empty
+end)
+
+module SavedAndState = State_builder.Ref (MAnd) (struct
+  let name = "Hptmap_kernel_suite.SavedAndState"
+  let dependencies = []
+  let default () = MAnd.empty
 end)
 
 type check_result = {
@@ -292,6 +320,8 @@ let test_project_copy_and_marshal () =
   in
   let m0 = List.fold_left (fun acc i -> M.add (i * 3) (i * 11 + 1) acc) M.empty (List.init 40 Fun.id) in
   let mc0 = List.fold_left (fun acc i -> MC.add i (if i = 17 then 42 else 3) acc) MC.empty (List.init 25 Fun.id) in
+  let mx0 = List.fold_left (fun acc i -> MXor.add i (if i = 5 || i = 11 || i = 19 then 2 else 3) acc) MXor.empty (List.init 25 Fun.id) in
+  let ma0 = List.fold_left (fun acc i -> MAnd.add i (i + 1) acc) MAnd.empty (List.init 20 Fun.id) in
   let s0 = S.of_list (List.init 35 (fun i -> i * 2 + 1)) in
   let ms0 =
     List.fold_left
@@ -300,6 +330,8 @@ let test_project_copy_and_marshal () =
   in
   SavedMapState.set m0;
   SavedCompState.set mc0;
+  SavedXorState.set mx0;
+  SavedAndState.set ma0;
   SavedSetState.set s0;
   SavedShiftState.set ms0;
 
@@ -309,11 +341,16 @@ let test_project_copy_and_marshal () =
     Project.on p_copy (fun () ->
       let m_c = SavedMapState.get () in
       let mc_c = SavedCompState.get () in
+      let mx_c = SavedXorState.get () in
+      let ma_c = SavedAndState.get () in
       let s_c = SavedSetState.get () in
       let ms_c = SavedShiftState.get () in
       M.cardinal m_c = 40
       && M.find 27 m_c = 100
       && MC.compositional_bool mc_c = true
+      && MXor.compositional_bool mx_c = true
+      && MAnd.compositional_bool ma_c = true
+      && MAnd.compositional_bool MAnd.empty = true
       && S.cardinal s_c = 35
       && S.mem 19 s_c
       && MShift.cardinal ms_c = 20
@@ -331,14 +368,22 @@ let test_project_copy_and_marshal () =
     Project.on p_loaded (fun () ->
       let m_l = SavedMapState.get () in
       let mc_l = SavedCompState.get () in
+      let mx_l = SavedXorState.get () in
+      let ma_l = SavedAndState.get () in
       let s_l = SavedSetState.get () in
       let ms_l = SavedShiftState.get () in
       let m_rebuilt = List.fold_left (fun acc i -> M.add (i * 3) (i * 11 + 1) acc) M.empty (List.init 40 Fun.id) in
+      let mx_rebuilt = List.fold_left (fun acc i -> MXor.add i (if i = 5 || i = 11 || i = 19 then 2 else 3) acc) MXor.empty (List.init 25 Fun.id) in
+      let ma_rebuilt = List.fold_left (fun acc i -> MAnd.add i (i + 1) acc) MAnd.empty (List.init 20 Fun.id) in
       let s_rebuilt = S.of_list (List.init 35 (fun i -> i * 2 + 1)) in
       (* After rehash: unmarshalled abstract-key maps share physical identity with rebuilt maps! *)
-      let phys_m = (m_l == m_rebuilt) in
+      let phys_m = (m_l == m_rebuilt) && (mx_l == mx_rebuilt) && (ma_l == ma_rebuilt) in
       let phys_s = (s_l == s_rebuilt) in
-      let comp_ok = MC.compositional_bool mc_l = true && MC.id mc_l > 0 in
+      let comp_ok =
+        MC.compositional_bool mc_l = true && MC.id mc_l > 0
+        && MXor.compositional_bool mx_l = true && MXor.id mx_l = MXor.id mx_rebuilt
+        && MAnd.compositional_bool ma_l = true && MAnd.id ma_l = MAnd.id ma_rebuilt
+      in
       (* Non-abstract ShiftingKey had all keys shifted by +1000 during unmarshal & rehashed cleanly! *)
       let shift_ok =
         MShift.cardinal ms_l = 20
@@ -446,7 +491,7 @@ let test_datatype_laws () =
 (* ------------------------------------------------------------------------ *)
 
 let test_gc_ephemeron_stress () =
-  (* Build 64 pinned anchor maps with known ids and compositional bools *)
+  (* Build 64 pinned anchor maps for BOTH CompEven (OR) and CompXor (general XOR) *)
   let anchors =
     Array.init 64 (fun i ->
       let m = ref MC.empty in
@@ -456,20 +501,36 @@ let test_gc_ephemeron_stress () =
       done;
       !m)
   in
+  let xor_anchors =
+    Array.init 64 (fun i ->
+      let m = ref MXor.empty in
+      for j = 0 to 31 do
+        let v = if j < (i mod 5) then 2 else 3 + j * 2 in
+        m := MXor.add ((i * 41) + (j * 3)) v !m
+      done;
+      !m)
+  in
   let anchor_ids = Array.map MC.id anchors in
   let anchor_comps = Array.map MC.compositional_bool anchors in
   let anchor_cards = Array.map MC.cardinal anchors in
+  let xor_ids = Array.map MXor.id xor_anchors in
+  let xor_comps = Array.map MXor.compositional_bool xor_anchors in
+  let xor_cards = Array.map MXor.cardinal xor_anchors in
 
   let live_after_round = Array.make 5 0 in
   for round = 0 to 4 do
-    for t = 0 to 4999 do
+    for t = 0 to 2499 do
       let base = (round * 1_000_000) + (t * 100) in
       let m = ref MC.empty in
+      let mx = ref MXor.empty in
       for j = 0 to 31 do
-        m := MC.add (base + j * 2) (t + j) !m
+        m := MC.add (base + j * 2) (t + j) !m;
+        mx := MXor.add (base + j * 2 + 1) (t + j) !mx
       done;
       ignore (Sys.opaque_identity (MC.id !m));
-      ignore (Sys.opaque_identity (MC.compositional_bool !m))
+      ignore (Sys.opaque_identity (MC.compositional_bool !m));
+      ignore (Sys.opaque_identity (MXor.id !mx));
+      ignore (Sys.opaque_identity (MXor.compositional_bool !mx))
     done;
     Gc.full_major ();
     Gc.compact ();
@@ -481,6 +542,9 @@ let test_gc_ephemeron_stress () =
     if MC.id anchors.(i) <> anchor_ids.(i)
        || MC.compositional_bool anchors.(i) <> anchor_comps.(i)
        || MC.cardinal anchors.(i) <> anchor_cards.(i)
+       || MXor.id xor_anchors.(i) <> xor_ids.(i)
+       || MXor.compositional_bool xor_anchors.(i) <> xor_comps.(i)
+       || MXor.cardinal xor_anchors.(i) <> xor_cards.(i)
     then anchors_intact := false
   done;
 
@@ -490,8 +554,180 @@ let test_gc_ephemeron_stress () =
   let delta = w4 - w0 in
   let no_leak = delta < 500_000 && float_of_int w4 <= float_of_int (max 1 w0) *. 1.35 in
   let ok = !anchors_intact && no_leak in
-  (ok, Printf.sprintf "anchors_intact=%b w0=%d w4=%d delta=%d"
+  (ok, Printf.sprintf "anchors_intact=%b xor_tested=true w0=%d w4=%d delta=%d"
      !anchors_intact w0 w4 delta)
+
+(* ------------------------------------------------------------------------ *)
+(* 4b. Canonical subtrees in fold2/binary_predicate + O(log N) comp scaling *)
+(* ------------------------------------------------------------------------ *)
+
+let test_canonical_subtrees_and_comp_scaling () =
+  let exact_or m = MC.fold (fun _ v acc -> acc || ((v mod 2) = 0)) m false in
+  let rebuild_mc m = MC.fold (fun k v acc -> MC.add k v acc) m MC.empty in
+  let exact_xor m = MXor.fold (fun _ v acc -> acc <> ((v mod 2) = 0)) m false in
+  let rebuild_xor m = MXor.fold (fun k v acc -> MXor.add k v acc) m MXor.empty in
+
+  (* Build maps with multiple branches and shared subtrees *)
+  let mc1 =
+    List.fold_left (fun acc (k, v) -> MC.add k v acc) MC.empty
+      [ (0, 1); (1, 2); (2, 3); (3, 5); (8, 7); (9, 4); (10, 9); (11, 11); (16, 13); (17, 6) ]
+  in
+  let mc2 =
+    List.fold_left (fun acc (k, v) -> MC.add k v acc) MC.empty
+      [ (0, 1); (1, 2); (2, 3); (3, 5); (32, 8); (33, 9); (34, 11) ]
+  in
+
+  (* 1. fold2_join_heterogeneous: verify canonical ==, id, hash, compositional_bool
+        on every subtree passed to ~empty_left / ~empty_right, plus Mem_exec-style
+        subtree escape (~empty_right:(fun v -> v)). *)
+  let f2_sub_ok = ref true in
+  let f2_calls = ref 0 in
+  let check_mc_sub sub =
+    incr f2_calls;
+    let canon = rebuild_mc sub in
+    if not (sub == canon
+            && MC.equal sub canon
+            && MC.id sub = MC.id canon
+            && MC.hash sub = MC.hash canon
+            && MC.compositional_bool sub = exact_or sub)
+    then f2_sub_ok := false
+  in
+  let f2_check =
+    MC.fold2_join_heterogeneous ~cache:Hptmap_sig.NoCache
+      ~empty_left:(fun t -> check_mc_sub t; MC.cardinal t)
+      ~empty_right:(fun s -> check_mc_sub s; MC.cardinal s)
+      ~both:(fun _ _ _ -> 1)
+      ~join:( + ) ~empty:0
+  in
+  ignore (f2_check mc1 mc2);
+  ignore (f2_check mc2 mc1);
+
+  (* Mem_exec.diff_base_full_zone pattern: ~empty_right:(fun v -> v) escapes subtree! *)
+  let mc_join =
+    MC.join ~cache:(Hptmap_sig.PersistentCache "suite_escape_join")
+      ~symmetric:true ~idempotent:true ~decide:(fun _ a b -> max a b)
+  in
+  let escape_diff =
+    MC.fold2_join_heterogeneous ~cache:Hptmap_sig.NoCache
+      ~empty_left:(fun _ -> MC.empty)
+      ~empty_right:(fun v -> v)
+      ~both:(fun _ _ _ -> MC.empty)
+      ~join:mc_join ~empty:MC.empty
+  in
+  let escaped = escape_diff mc1 mc2 in
+  let escaped_canon = rebuild_mc escaped in
+  let escape_ok =
+    escaped == escaped_canon
+    && MC.id escaped = MC.id escaped_canon
+    && MC.hash escaped = MC.hash escaped_canon
+    && MC.compositional_bool escaped = exact_or escaped
+    && MC.cardinal escaped = 6
+  in
+
+  (* Same check for MXor (Comp_general) *)
+  let mx1 =
+    List.fold_left (fun acc (k, v) -> MXor.add k v acc) MXor.empty
+      [ (0, 2); (1, 3); (2, 2); (3, 2); (8, 4); (9, 5); (10, 6) ]
+  in
+  let mx2 =
+    List.fold_left (fun acc (k, v) -> MXor.add k v acc) MXor.empty
+      [ (0, 2); (1, 3); (32, 8); (33, 9) ]
+  in
+  let xor_sub_ok = ref true in
+  let f2_xor =
+    MXor.fold2_join_heterogeneous ~cache:Hptmap_sig.NoCache
+      ~empty_left:(fun t ->
+        let c = rebuild_xor t in
+        if not (t == c && MXor.compositional_bool t = exact_xor t) then xor_sub_ok := false;
+        MXor.cardinal t)
+      ~empty_right:(fun s ->
+        let c = rebuild_xor s in
+        if not (s == c && MXor.compositional_bool s = exact_xor s) then xor_sub_ok := false;
+        MXor.cardinal s)
+      ~both:(fun _ _ _ -> 1)
+      ~join:( + ) ~empty:0
+  in
+  ignore (f2_xor mx1 mx2);
+
+  (* 2. binary_predicate custom ~decide_fast (Lmap.is_included pattern):
+        verify shared subtrees satisfy a == b, and EVERY callback receives exact
+        compositional_bool, id, hash, and canonical ==! *)
+  let bp_sub_ok = ref true in
+  let bp_shared_phys_hits = ref 0 in
+  let bp_calls = ref 0 in
+  let bp_custom =
+    MC.binary_predicate Hptmap_sig.NoCache MC.UniversalPredicate
+      ~decide_fast:(fun a b ->
+        incr bp_calls;
+        let ca = rebuild_mc a and cb = rebuild_mc b in
+        if not (a == ca && b == cb
+                && MC.id a = MC.id ca && MC.hash a = MC.hash ca
+                && MC.id b = MC.id cb && MC.hash b = MC.hash cb
+                && MC.compositional_bool a = exact_or a
+                && MC.compositional_bool b = exact_or b)
+        then bp_sub_ok := false;
+        if MC.equal a b then begin
+          if a == b then incr bp_shared_phys_hits else bp_sub_ok := false;
+          MC.PTrue
+        end else MC.PUnknown)
+      ~decide_fst:(fun _ _ -> true)
+      ~decide_snd:(fun _ _ -> true)
+      ~decide_both:(fun _ x y -> x <= y)
+  in
+  ignore (bp_custom mc1 mc2);
+  ignore (bp_custom mc2 mc1);
+
+  (* Also verify CompAnd (empty = true) passes exact MAnd.empty (==) in binary_predicate *)
+  let and_empty_ok = ref true in
+  let ma1 = List.fold_left (fun acc (k, v) -> MAnd.add k v acc) MAnd.empty [ (1, 1); (2, 2); (8, 3); (9, 4) ] in
+  let ma2 = List.fold_left (fun acc (k, v) -> MAnd.add k v acc) MAnd.empty [ (1, 1); (2, 2) ] in
+  let bp_and =
+    MAnd.binary_predicate Hptmap_sig.NoCache MAnd.UniversalPredicate
+      ~decide_fast:(fun a b ->
+        if MAnd.is_empty a && not (a == MAnd.empty && MAnd.compositional_bool a = true) then
+          and_empty_ok := false;
+        if MAnd.is_empty b && not (b == MAnd.empty && MAnd.compositional_bool b = true) then
+          and_empty_ok := false;
+        if a == b then MAnd.PTrue else MAnd.PUnknown)
+      ~decide_fst:(fun _ _ -> true)
+      ~decide_snd:(fun _ _ -> true)
+      ~decide_both:(fun _ x y -> x = y)
+  in
+  ignore (bp_and ma1 ma2);
+  ignore (bp_and ma2 ma1);
+
+  (* 3. O(log N) scaling check for Make_with_compositional_bool (all-false CompEven)
+        at N = 4096 vs M.add (must NOT degrade quadratically!) *)
+  let n_scale = 4096 in
+  let keys = Array.init n_scale (fun i -> (i * 13) + 1) in
+  let t0 = Unix.gettimeofday () in
+  let m_plain = ref M.empty in
+  for i = 0 to n_scale - 1 do
+    m_plain := M.add keys.(i) (2 * i + 1) !m_plain
+  done;
+  let dt_plain = max 0.0001 (Unix.gettimeofday () -. t0) in
+  let t1 = Unix.gettimeofday () in
+  let m_comp = ref MC.empty in
+  for i = 0 to n_scale - 1 do
+    m_comp := MC.add keys.(i) (2 * i + 1) !m_comp
+  done;
+  let dt_comp = Unix.gettimeofday () -. t1 in
+  let comp_ratio = dt_comp /. dt_plain in
+  let scale_ok =
+    MC.cardinal !m_comp = n_scale
+    && MC.compositional_bool !m_comp = false
+    && comp_ratio < 1.80
+  in
+
+  let ok =
+    !f2_sub_ok && !f2_calls > 0 && escape_ok && !xor_sub_ok
+    && !bp_sub_ok && !bp_calls > 0 && !bp_shared_phys_hits > 0
+    && !and_empty_ok && scale_ok
+  in
+  (ok, Printf.sprintf
+     "f2_sub=%b(calls=%d) escape=%b xor_sub=%b bp_sub=%b(calls=%d,phys_hits=%d) and_empty=%b scale_4096=%.3fx"
+     !f2_sub_ok !f2_calls escape_ok !xor_sub_ok !bp_sub_ok !bp_calls !bp_shared_phys_hits
+     !and_empty_ok comp_ratio)
 
 (* ------------------------------------------------------------------------ *)
 (* 5. Non-trivial Hptmap & Hptset callbacks & caches                        *)
@@ -668,9 +904,11 @@ let run_microbench () =
     in
     let keys = Array.init n (fun i -> (i * 13) + 1) in
     let m0 = ref M.empty in
+    let mc0 = ref MC.empty in
     let s0 = ref S.empty in
     for i = 0 to n - 1 do
       m0 := M.add keys.(i) ((i * 7) mod 1000) !m0;
+      mc0 := MC.add keys.(i) ((i * 2) + 1) !mc0;
       s0 := S.add keys.(i) !s0
     done;
     let stride = max 1 (n / mutated) in
@@ -681,7 +919,7 @@ let run_microbench () =
       m1 := M.add keys.(idx) (10000 + k) !m1;
       s1 := S.add (keys.(idx) + 1) !s1
     done;
-    let a = !m0 and b = !m1 in
+    let a = !m0 and b = !m1 and ac = !mc0 in
     let sa = !s0 and sb = !s1 in
     let join_nocache =
       M.join ~cache:Hptmap_sig.NoCache ~symmetric:true ~idempotent:true
@@ -700,8 +938,9 @@ let run_microbench () =
         !acc)
     in
     let b_add = measure iters (fun () -> M.add keys.(n / 2) 999999 a) in
+    let b_add_comp_false = measure iters (fun () -> MC.add keys.(n / 2) 999999 ac) in
     let b_set_union = measure (iters * 2) (fun () -> S.union sa sb) in
-    (n, mutated, b_join_nc, b_join_c, b_find, b_add, b_set_union)
+    (n, mutated, b_join_nc, b_join_c, b_find, b_add, b_add_comp_false, b_set_union)
   ) sizes
 
 let () =
@@ -725,6 +964,7 @@ let () =
     check "project_copy_and_marshal" test_project_copy_and_marshal;
     check "datatype_laws" test_datatype_laws;
     check "gc_ephemeron_stress" test_gc_ephemeron_stress;
+    check "canonical_subtrees_and_comp_scaling" test_canonical_subtrees_and_comp_scaling;
     check "nontrivial_callbacks" test_nontrivial_callbacks;
   ] in
   let bench_rows = run_microbench () in
@@ -737,10 +977,10 @@ let () =
     Printf.sprintf "{\"us_per_op\": %.3f, \"words_per_op\": %.1f, \"iters\": %d}"
       m.us_per_op m.words_per_op m.iters
   in
-  let fmt_bench (n, mut, jnc, jc, fnd, addm, su) =
+  let fmt_bench (n, mut, jnc, jc, fnd, addm, addcf, su) =
     Printf.sprintf
-      "{\"n\": %d, \"mutated\": %d, \"join_nocache\": %s, \"join_cached\": %s, \"find_16\": %s, \"add\": %s, \"set_union\": %s}"
-      n mut (fmt_meas jnc) (fmt_meas jc) (fmt_meas fnd) (fmt_meas addm) (fmt_meas su)
+      "{\"n\": %d, \"mutated\": %d, \"join_nocache\": %s, \"join_cached\": %s, \"find_16\": %s, \"add\": %s, \"add_comp_false\": %s, \"set_union\": %s}"
+      n mut (fmt_meas jnc) (fmt_meas jc) (fmt_meas fnd) (fmt_meas addm) (fmt_meas addcf) (fmt_meas su)
   in
 
   let out_path = Sys.getenv_opt "HPTMAP_SUITE_OUT" in

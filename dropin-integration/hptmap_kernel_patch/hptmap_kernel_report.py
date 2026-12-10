@@ -34,6 +34,7 @@ EXPECTED_STRESS_IDS: tuple[str, ...] = (
     "project_copy_and_marshal",
     "datatype_laws",
     "gc_ephemeron_stress",
+    "canonical_subtrees_and_comp_scaling",
     "nontrivial_callbacks",
 )
 
@@ -362,7 +363,7 @@ def cmd_report(root: Path, run_dir: Path, out_path: Path) -> int:
     micro_rows: list[dict[str, Any]] = []
     for vr, pr in zip(van_suite["microbench"], pat_suite["microbench"], strict=True):
         ops: dict[str, Any] = {}
-        for op in ("join_nocache", "join_cached", "find_16", "add", "set_union"):
+        for op in ("join_nocache", "join_cached", "find_16", "add", "add_comp_false", "set_union"):
             vu = vr[op]["us_per_op"]
             pu = pr[op]["us_per_op"]
             ops[op] = {
@@ -497,7 +498,7 @@ def cmd_report(root: Path, run_dir: Path, out_path: Path) -> int:
     out_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(
         f"[hptmap_kernel_report] status={report['status']} defects={defects_fixed}/4 "
-        f"v5_defects={v5_defects_fixed}/4 stresses={report['stresses']['passed_patched']}/4 "
+        f"v5_defects={v5_defects_fixed}/4 stresses={report['stresses']['passed_patched']}/{len(EXPECTED_STRESS_IDS)} "
         f"ptests={pt_diff['identical']}/{pt_diff['total_tests']} (unexpected={pt_diff['unexpected_count']}) "
         f"eva_up_wall={upstream_geomean:.3f}x eva_up_min={upstream_min_geomean:.3f}x "
         f"eva_up_cpu={upstream_cpu_geomean:.3f}x all_wall={all_geomean:.3f}x"

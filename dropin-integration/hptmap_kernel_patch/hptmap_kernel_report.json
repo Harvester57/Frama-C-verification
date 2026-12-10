@@ -4,8 +4,8 @@
   "framac_version": "35.0~~dev (Bromine)",
   "framac_commit": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
   "build": {
-    "standalone_seconds": 54.749,
-    "v5_composed_seconds": 95.178,
+    "standalone_seconds": 47.626,
+    "v5_composed_seconds": 56.322,
     "fclib_inline_tests_standalone": "passed",
     "fclib_inline_tests_v5_composed": "passed"
   },
@@ -156,9 +156,9 @@
     ]
   },
   "stresses": {
-    "passed_patched": 4,
-    "passed_v5_composed": 4,
-    "total": 4,
+    "passed_patched": 5,
+    "passed_v5_composed": 5,
+    "total": 5,
     "details_vanilla": [
       {
         "id": "project_copy_and_marshal",
@@ -173,7 +173,12 @@
       {
         "id": "gc_ephemeron_stress",
         "passed": true,
-        "detail": "anchors_intact=true w0=865261 w4=865733 delta=472"
+        "detail": "anchors_intact=true xor_tested=true w0=1004035 w4=1005829 delta=1794"
+      },
+      {
+        "id": "canonical_subtrees_and_comp_scaling",
+        "passed": true,
+        "detail": "f2_sub=true(calls=6) escape=true xor_sub=true bp_sub=true(calls=38,phys_hits=2) and_empty=true scale_4096=1.233x"
       },
       {
         "id": "nontrivial_callbacks",
@@ -195,7 +200,12 @@
       {
         "id": "gc_ephemeron_stress",
         "passed": true,
-        "detail": "anchors_intact=true w0=908400 w4=908694 delta=294"
+        "detail": "anchors_intact=true xor_tested=true w0=1286531 w4=1289971 delta=3440"
+      },
+      {
+        "id": "canonical_subtrees_and_comp_scaling",
+        "passed": true,
+        "detail": "f2_sub=true(calls=6) escape=true xor_sub=true bp_sub=true(calls=40,phys_hits=2) and_empty=true scale_4096=1.061x"
       },
       {
         "id": "nontrivial_callbacks",
@@ -217,7 +227,12 @@
       {
         "id": "gc_ephemeron_stress",
         "passed": true,
-        "detail": "anchors_intact=true w0=910885 w4=911311 delta=426"
+        "detail": "anchors_intact=true xor_tested=true w0=1288930 w4=1292256 delta=3326"
+      },
+      {
+        "id": "canonical_subtrees_and_comp_scaling",
+        "passed": true,
+        "detail": "f2_sub=true(calls=6) escape=true xor_sub=true bp_sub=true(calls=40,phys_hits=2) and_empty=true scale_4096=1.020x"
       },
       {
         "id": "nontrivial_callbacks",
@@ -227,8 +242,8 @@
     ]
   },
   "ptests": {
-    "native_seconds": 87.432,
-    "patched_seconds": 57.069,
+    "native_seconds": 56.161,
+    "patched_seconds": 51.138,
     "native_exit": 0,
     "patched_exit": 0,
     "total_tests": 1888,
@@ -243,37 +258,44 @@
       "mutated": 1,
       "ops": {
         "join_nocache": {
-          "vanilla_us": 0.333,
-          "patched_us": 1.017,
-          "ratio": 3.054,
-          "vanilla_words": 263.1,
-          "patched_words": 262.2
+          "vanilla_us": 0.303,
+          "patched_us": 1.028,
+          "ratio": 3.393,
+          "vanilla_words": 264.5,
+          "patched_words": 393.3
         },
         "join_cached": {
-          "vanilla_us": 0.017,
-          "patched_us": 0.017,
-          "ratio": 1.0,
+          "vanilla_us": 0.019,
+          "patched_us": 0.018,
+          "ratio": 0.947,
           "vanilla_words": 0.0,
           "patched_words": 0.0
         },
         "find_16": {
-          "vanilla_us": 0.242,
-          "patched_us": 1.961,
-          "ratio": 8.103,
+          "vanilla_us": 0.209,
+          "patched_us": 1.969,
+          "ratio": 9.421,
           "vanilla_words": 81.9,
           "patched_words": 16.4
         },
         "add": {
-          "vanilla_us": 0.286,
-          "patched_us": 1.15,
-          "ratio": 4.021,
+          "vanilla_us": 0.272,
+          "patched_us": 1.13,
+          "ratio": 4.154,
           "vanilla_words": 65.6,
-          "patched_words": 131.1
+          "patched_words": 196.7
+        },
+        "add_comp_false": {
+          "vanilla_us": 0.278,
+          "patched_us": 1.082,
+          "ratio": 3.892,
+          "vanilla_words": 65.6,
+          "patched_words": 196.7
         },
         "set_union": {
           "vanilla_us": 0.019,
-          "patched_us": 0.017,
-          "ratio": 0.895,
+          "patched_us": 0.018,
+          "ratio": 0.947,
           "vanilla_words": 0.0,
           "patched_words": 0.0
         }
@@ -284,37 +306,44 @@
       "mutated": 2,
       "ops": {
         "join_nocache": {
-          "vanilla_us": 0.832,
-          "patched_us": 3.215,
-          "ratio": 3.864,
-          "vanilla_words": 535.2,
-          "patched_words": 524.5
+          "vanilla_us": 0.733,
+          "patched_us": 3.008,
+          "ratio": 4.104,
+          "vanilla_words": 532.2,
+          "patched_words": 930.9
         },
         "join_cached": {
-          "vanilla_us": 0.017,
-          "patched_us": 0.017,
+          "vanilla_us": 0.018,
+          "patched_us": 0.018,
           "ratio": 1.0,
           "vanilla_words": 0.0,
           "patched_words": 0.0
         },
         "find_16": {
-          "vanilla_us": 0.301,
-          "patched_us": 2.52,
-          "ratio": 8.372,
+          "vanilla_us": 0.232,
+          "patched_us": 2.539,
+          "ratio": 10.944,
           "vanilla_words": 65.5,
           "patched_words": 0.0
         },
         "add": {
-          "vanilla_us": 0.353,
-          "patched_us": 2.18,
-          "ratio": 6.176,
+          "vanilla_us": 0.338,
+          "patched_us": 1.815,
+          "ratio": 5.37,
           "vanilla_words": 131.1,
-          "patched_words": 131.1
+          "patched_words": 262.3
+        },
+        "add_comp_false": {
+          "vanilla_us": 0.352,
+          "patched_us": 1.755,
+          "ratio": 4.986,
+          "vanilla_words": 131.1,
+          "patched_words": 262.2
         },
         "set_union": {
-          "vanilla_us": 0.017,
+          "vanilla_us": 0.019,
           "patched_us": 0.018,
-          "ratio": 1.059,
+          "ratio": 0.947,
           "vanilla_words": 0.0,
           "patched_words": 0.0
         }
@@ -325,37 +354,44 @@
       "mutated": 10,
       "ops": {
         "join_nocache": {
-          "vanilla_us": 4.851,
-          "patched_us": 18.492,
-          "ratio": 3.812,
-          "vanilla_words": 2976.9,
-          "patched_words": 2950.0
+          "vanilla_us": 3.721,
+          "patched_us": 18.109,
+          "ratio": 4.867,
+          "vanilla_words": 2987.8,
+          "patched_words": 4261.1
         },
         "join_cached": {
-          "vanilla_us": 0.021,
-          "patched_us": 0.018,
-          "ratio": 0.857,
+          "vanilla_us": 0.018,
+          "patched_us": 0.017,
+          "ratio": 0.944,
           "vanilla_words": 0.0,
           "patched_words": 0.0
         },
         "find_16": {
-          "vanilla_us": 0.331,
-          "patched_us": 3.148,
-          "ratio": 9.511,
+          "vanilla_us": 0.27,
+          "patched_us": 3.183,
+          "ratio": 11.789,
           "vanilla_words": 81.9,
           "patched_words": 0.0
         },
         "add": {
-          "vanilla_us": 0.423,
-          "patched_us": 3.392,
-          "ratio": 8.019,
+          "vanilla_us": 0.431,
+          "patched_us": 2.934,
+          "ratio": 6.807,
           "vanilla_words": 0.0,
-          "patched_words": 0.0
+          "patched_words": 327.7
+        },
+        "add_comp_false": {
+          "vanilla_us": 0.426,
+          "patched_us": 2.724,
+          "ratio": 6.394,
+          "vanilla_words": 0.0,
+          "patched_words": 327.7
         },
         "set_union": {
-          "vanilla_us": 0.018,
-          "patched_us": 0.017,
-          "ratio": 0.944,
+          "vanilla_us": 0.019,
+          "patched_us": 0.018,
+          "ratio": 0.947,
           "vanilla_words": 0.0,
           "patched_words": 0.0
         }
@@ -366,11 +402,11 @@
       "mutated": 40,
       "ops": {
         "join_nocache": {
-          "vanilla_us": 18.45,
-          "patched_us": 81.716,
-          "ratio": 4.429,
-          "vanilla_words": 12309.4,
-          "patched_words": 11363.8
+          "vanilla_us": 17.733,
+          "patched_us": 87.946,
+          "ratio": 4.959,
+          "vanilla_words": 12247.6,
+          "patched_words": 16608.8
         },
         "join_cached": {
           "vanilla_us": 0.017,
@@ -380,23 +416,30 @@
           "patched_words": 0.0
         },
         "find_16": {
-          "vanilla_us": 0.343,
-          "patched_us": 3.911,
-          "ratio": 11.402,
+          "vanilla_us": 0.303,
+          "patched_us": 3.792,
+          "ratio": 12.515,
           "vanilla_words": 0.0,
           "patched_words": 0.0
         },
         "add": {
-          "vanilla_us": 0.477,
-          "patched_us": 4.613,
-          "ratio": 9.671,
+          "vanilla_us": 0.583,
+          "patched_us": 3.63,
+          "ratio": 6.226,
+          "vanilla_words": 0.0,
+          "patched_words": 0.0
+        },
+        "add_comp_false": {
+          "vanilla_us": 0.56,
+          "patched_us": 3.956,
+          "ratio": 7.064,
           "vanilla_words": 0.0,
           "patched_words": 0.0
         },
         "set_union": {
           "vanilla_us": 0.018,
-          "patched_us": 0.017,
-          "ratio": 0.944,
+          "patched_us": 0.018,
+          "ratio": 1.0,
           "vanilla_words": 0.0,
           "patched_words": 0.0
         }
@@ -404,25 +447,25 @@
     }
   ],
   "eva_workloads": {
-    "upstream_geomean_wall_ratio": 1.059,
-    "upstream_geomean_wall_min_ratio": 1.068,
-    "upstream_geomean_cpu_ratio": 1.059,
-    "all_geomean_wall_ratio": 1.14,
-    "all_geomean_cpu_ratio": 1.139,
+    "upstream_geomean_wall_ratio": 1.01,
+    "upstream_geomean_wall_min_ratio": 1.01,
+    "upstream_geomean_cpu_ratio": 1.009,
+    "all_geomean_wall_ratio": 1.113,
+    "all_geomean_cpu_ratio": 1.113,
     "alarm_mismatches": [],
     "workloads": [
       {
         "name": "CruiseControl",
         "kind": "upstream",
-        "vanilla_median_s": 0.8616,
-        "patched_median_s": 0.9816,
-        "wall_ratio": 1.139,
-        "vanilla_min_s": 0.8527,
-        "patched_min_s": 0.9712,
-        "wall_min_ratio": 1.139,
-        "vanilla_cpu_s": 0.861,
-        "patched_cpu_s": 0.981,
-        "cpu_ratio": 1.139,
+        "vanilla_median_s": 0.799,
+        "patched_median_s": 0.9138,
+        "wall_ratio": 1.144,
+        "vanilla_min_s": 0.7827,
+        "patched_min_s": 0.8997,
+        "wall_min_ratio": 1.149,
+        "vanilla_cpu_s": 0.7983,
+        "patched_cpu_s": 0.9127,
+        "cpu_ratio": 1.143,
         "vanilla_rc": 0,
         "patched_rc": 0,
         "vanilla_alarm_lines": 17,
@@ -431,15 +474,15 @@
       {
         "name": "recursion",
         "kind": "upstream",
-        "vanilla_median_s": 0.3163,
-        "patched_median_s": 0.3281,
-        "wall_ratio": 1.037,
-        "vanilla_min_s": 0.3104,
-        "patched_min_s": 0.3242,
-        "wall_min_ratio": 1.044,
-        "vanilla_cpu_s": 0.316,
-        "patched_cpu_s": 0.3279,
-        "cpu_ratio": 1.038,
+        "vanilla_median_s": 0.2864,
+        "patched_median_s": 0.2845,
+        "wall_ratio": 0.993,
+        "vanilla_min_s": 0.2782,
+        "patched_min_s": 0.282,
+        "wall_min_ratio": 1.014,
+        "vanilla_cpu_s": 0.2862,
+        "patched_cpu_s": 0.284,
+        "cpu_ratio": 0.992,
         "vanilla_rc": 0,
         "patched_rc": 0,
         "vanilla_alarm_lines": 50,
@@ -448,15 +491,15 @@
       {
         "name": "octagons_domains",
         "kind": "upstream",
-        "vanilla_median_s": 0.3266,
-        "patched_median_s": 0.3535,
-        "wall_ratio": 1.082,
-        "vanilla_min_s": 0.3221,
-        "patched_min_s": 0.3481,
-        "wall_min_ratio": 1.081,
-        "vanilla_cpu_s": 0.3264,
-        "patched_cpu_s": 0.3533,
-        "cpu_ratio": 1.082,
+        "vanilla_median_s": 0.2969,
+        "patched_median_s": 0.3239,
+        "wall_ratio": 1.091,
+        "vanilla_min_s": 0.2948,
+        "patched_min_s": 0.307,
+        "wall_min_ratio": 1.041,
+        "vanilla_cpu_s": 0.2968,
+        "patched_cpu_s": 0.3237,
+        "cpu_ratio": 1.091,
         "vanilla_rc": 0,
         "patched_rc": 0,
         "vanilla_alarm_lines": 24,
@@ -465,15 +508,15 @@
       {
         "name": "auto_loop_unroll",
         "kind": "upstream",
-        "vanilla_median_s": 0.5962,
-        "patched_median_s": 0.6656,
-        "wall_ratio": 1.116,
-        "vanilla_min_s": 0.5815,
-        "patched_min_s": 0.6644,
-        "wall_min_ratio": 1.143,
-        "vanilla_cpu_s": 0.5958,
-        "patched_cpu_s": 0.6652,
-        "cpu_ratio": 1.116,
+        "vanilla_median_s": 0.5337,
+        "patched_median_s": 0.6062,
+        "wall_ratio": 1.136,
+        "vanilla_min_s": 0.5321,
+        "patched_min_s": 0.5967,
+        "wall_min_ratio": 1.121,
+        "vanilla_cpu_s": 0.533,
+        "patched_cpu_s": 0.6054,
+        "cpu_ratio": 1.136,
         "vanilla_rc": 0,
         "patched_rc": 0,
         "vanilla_alarm_lines": 36,
@@ -482,15 +525,15 @@
       {
         "name": "logic",
         "kind": "upstream",
-        "vanilla_median_s": 0.3044,
-        "patched_median_s": 0.3092,
-        "wall_ratio": 1.016,
-        "vanilla_min_s": 0.298,
-        "patched_min_s": 0.2993,
-        "wall_min_ratio": 1.004,
-        "vanilla_cpu_s": 0.3036,
-        "patched_cpu_s": 0.3084,
-        "cpu_ratio": 1.016,
+        "vanilla_median_s": 0.2749,
+        "patched_median_s": 0.2712,
+        "wall_ratio": 0.987,
+        "vanilla_min_s": 0.2737,
+        "patched_min_s": 0.2691,
+        "wall_min_ratio": 0.983,
+        "vanilla_cpu_s": 0.2748,
+        "patched_cpu_s": 0.2705,
+        "cpu_ratio": 0.984,
         "vanilla_rc": 0,
         "patched_rc": 0,
         "vanilla_alarm_lines": 79,
@@ -499,15 +542,15 @@
       {
         "name": "taint",
         "kind": "upstream",
-        "vanilla_median_s": 0.2851,
-        "patched_median_s": 0.2772,
+        "vanilla_median_s": 0.2519,
+        "patched_median_s": 0.2449,
         "wall_ratio": 0.972,
-        "vanilla_min_s": 0.2735,
-        "patched_min_s": 0.2744,
-        "wall_min_ratio": 1.003,
-        "vanilla_cpu_s": 0.2848,
-        "patched_cpu_s": 0.277,
-        "cpu_ratio": 0.973,
+        "vanilla_min_s": 0.2506,
+        "patched_min_s": 0.2423,
+        "wall_min_ratio": 0.967,
+        "vanilla_cpu_s": 0.2517,
+        "patched_cpu_s": 0.2447,
+        "cpu_ratio": 0.972,
         "vanilla_rc": 0,
         "patched_rc": 0,
         "vanilla_alarm_lines": 23,
@@ -516,15 +559,15 @@
       {
         "name": "gauges",
         "kind": "upstream",
-        "vanilla_median_s": 0.3903,
-        "patched_median_s": 0.4161,
-        "wall_ratio": 1.066,
-        "vanilla_min_s": 0.381,
-        "patched_min_s": 0.4087,
-        "wall_min_ratio": 1.073,
-        "vanilla_cpu_s": 0.3901,
-        "patched_cpu_s": 0.4159,
-        "cpu_ratio": 1.066,
+        "vanilla_median_s": 0.4086,
+        "patched_median_s": 0.3662,
+        "wall_ratio": 0.896,
+        "vanilla_min_s": 0.3877,
+        "patched_min_s": 0.363,
+        "wall_min_ratio": 0.936,
+        "vanilla_cpu_s": 0.4084,
+        "patched_cpu_s": 0.3654,
+        "cpu_ratio": 0.895,
         "vanilla_rc": 0,
         "patched_rc": 0,
         "vanilla_alarm_lines": 37,
@@ -533,15 +576,15 @@
       {
         "name": "behaviors2",
         "kind": "upstream",
-        "vanilla_median_s": 0.2921,
-        "patched_median_s": 0.3076,
-        "wall_ratio": 1.053,
-        "vanilla_min_s": 0.2856,
-        "patched_min_s": 0.3038,
-        "wall_min_ratio": 1.064,
-        "vanilla_cpu_s": 0.292,
-        "patched_cpu_s": 0.307,
-        "cpu_ratio": 1.051,
+        "vanilla_median_s": 0.317,
+        "patched_median_s": 0.2832,
+        "wall_ratio": 0.893,
+        "vanilla_min_s": 0.3108,
+        "patched_min_s": 0.2782,
+        "wall_min_ratio": 0.895,
+        "vanilla_cpu_s": 0.3163,
+        "patched_cpu_s": 0.283,
+        "cpu_ratio": 0.895,
         "vanilla_rc": 0,
         "patched_rc": 0,
         "vanilla_alarm_lines": 7,
@@ -550,15 +593,15 @@
       {
         "name": "eva_workload_bench_slevel40",
         "kind": "synthetic_stress",
-        "vanilla_median_s": 3.4803,
-        "patched_median_s": 4.7699,
-        "wall_ratio": 1.371,
-        "vanilla_min_s": 3.3951,
-        "patched_min_s": 4.5881,
-        "wall_min_ratio": 1.351,
-        "vanilla_cpu_s": 3.4794,
-        "patched_cpu_s": 4.7668,
-        "cpu_ratio": 1.37,
+        "vanilla_median_s": 3.2922,
+        "patched_median_s": 4.954,
+        "wall_ratio": 1.505,
+        "vanilla_min_s": 3.0734,
+        "patched_min_s": 4.9517,
+        "wall_min_ratio": 1.611,
+        "vanilla_cpu_s": 3.2788,
+        "patched_cpu_s": 4.9506,
+        "cpu_ratio": 1.51,
         "vanilla_rc": 0,
         "patched_rc": 0,
         "vanilla_alarm_lines": 7,
@@ -567,15 +610,15 @@
       {
         "name": "eva_workload_bench_p3",
         "kind": "synthetic_stress",
-        "vanilla_median_s": 10.7725,
-        "patched_median_s": 18.3356,
-        "wall_ratio": 1.702,
-        "vanilla_min_s": 10.6205,
-        "patched_min_s": 15.7717,
-        "wall_min_ratio": 1.485,
-        "vanilla_cpu_s": 10.7716,
-        "patched_cpu_s": 18.3285,
-        "cpu_ratio": 1.702,
+        "vanilla_median_s": 8.7602,
+        "patched_median_s": 15.7112,
+        "wall_ratio": 1.793,
+        "vanilla_min_s": 8.5771,
+        "patched_min_s": 15.4773,
+        "wall_min_ratio": 1.804,
+        "vanilla_cpu_s": 8.7577,
+        "patched_cpu_s": 15.6554,
+        "cpu_ratio": 1.788,
         "vanilla_rc": 0,
         "patched_rc": 0,
         "vanilla_alarm_lines": 2,

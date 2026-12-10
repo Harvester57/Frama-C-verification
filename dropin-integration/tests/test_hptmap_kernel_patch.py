@@ -38,6 +38,7 @@ EXPECTED_STRESS_IDS = (
     "project_copy_and_marshal",
     "datatype_laws",
     "gc_ephemeron_stress",
+    "canonical_subtrees_and_comp_scaling",
     "nontrivial_callbacks",
 )
 
@@ -111,12 +112,14 @@ def test_hptmap_kernel_footprint_disjointness_and_routing() -> None:
     assert len(all_libs) == len(set(all_libs))
     assert "frama-c.verified_hptmap_kernel" in all_libs
 
-    # Genuine Rocq core routing and zero Obj.magic in patch
+    # Genuine Rocq core routing and zero Obj.magic / assert false / ephemeral wrappers in patch
     patch_text = (HPT_DIR / "patches" / "hptmap_kernel.patch").read_text(encoding="utf-8")
     added = "\n".join(
         line[1:] for line in patch_text.splitlines() if line.startswith("+") and not line.startswith("+++")
     )
     assert "Obj.magic" not in added
+    assert "assert false" not in added
+    assert "wrap_ephemeral_sub" not in added
     for sym in REQUIRED_CORE_SYMBOLS:
         assert sym in added, f"missing expected verified core symbol {sym}"
     assert "M.mem x s" in added
@@ -176,9 +179,9 @@ def test_hptmap_kernel_report_and_readme_consistency() -> None:
 
     # Stress suites (standalone + Unified v5 composed)
     stresses = rep["stresses"]
-    assert stresses["total"] == 4
-    assert stresses["passed_patched"] == 4
-    assert stresses["passed_v5_composed"] == 4
+    assert stresses["total"] == 5
+    assert stresses["passed_patched"] == 5
+    assert stresses["passed_v5_composed"] == 5
     assert tuple(s["id"] for s in stresses["details_patched"]) == EXPECTED_STRESS_IDS
     assert all(s["passed"] is True for s in stresses["details_patched"])
     assert all(s["passed"] is True for s in stresses["details_v5_composed"])
@@ -190,9 +193,11 @@ def test_hptmap_kernel_report_and_readme_consistency() -> None:
     assert pt["patched_exit"] == 0
     assert pt["identical"] + len(pt["classified_diffs"]) == pt["total_tests"]
 
-    # Microbenchmark coverage
+    # Microbenchmark coverage (including Make_with_compositional_bool all-false add)
     micro = rep["microbenchmark"]
     assert [row["n"] for row in micro] == [64, 256, 1024, 4096]
+    for row in micro:
+        assert "add_comp_false" in row["ops"]
 
     # Real Eva workloads overhead <= 1.10x and zero alarm mismatches
     eva = rep["eva_workloads"]

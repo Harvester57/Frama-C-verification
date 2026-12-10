@@ -12,13 +12,13 @@ The extracted OCaml module and its shared Zarith shim are copied read-only from 
 | `zarith_shim.ml` | [`../../hptmap-verified/rocq/zarith_shim.ml`](../../hptmap-verified/rocq/zarith_shim.ml) | `121` LoC; byte-identical (`SHA-256`) to `fval-verified/rocq/zarith_shim.ml` |
 | `dune` | [`./verified_hptmap_kernel.dune`](./verified_hptmap_kernel.dune) | `(include_subdirs no)`, `(flags :standard -w -a)`, `(libraries zarith)` -- zero C stubs, zero linker symbol collisions, isolated from `fclib`'s `Z` module shadowing |
 
-`frama-c.verified_hptmap_kernel` is added to `(libraries ...)` in `src/lib/dune` (before `frama-c.fc_internal_z`) via [`./patches/lib_dune_vanilla.patch`](./patches/lib_dune_vanilla.patch) on vanilla Frama-C or [`./patches/lib_dune_v5.patch`](./patches/lib_dune_v5.patch) on top of Unified Drop-In v5.
+`frama-c.verified_hptmap_kernel` is added to `(libraries ...)` in `src/lib/dune` (before `frama-c.fc_internal_z`) via [`./patches/lib_dune_vanilla.patch`](./patches/lib_dune_vanilla.patch) on vanilla Frama-C, [`./patches/lib_dune_v5.patch`](./patches/lib_dune_v5.patch) on top of Unified Drop-In v5, or an order-independent insertion fallback on composed stacks.
 
 ## 2. Upstream Patch Footprint & Disjointness
 
 | Patch file | Upstream file(s) | Delta | Role |
 | :--- | :--- | :--- | :--- |
-| [`./patches/hptmap_kernel.patch`](./patches/hptmap_kernel.patch) | `src/lib/utils/hptmap.ml` | `+916 / -1,125` | Routes `Hptmap.Make` / `Make_with_compositional_bool` through `Hptmap_core_rocq` (`53` distinct symbols) |
+| [`./patches/hptmap_kernel.patch`](./patches/hptmap_kernel.patch) | `src/lib/utils/hptmap.ml` | `+1,035 / -1,169` | Routes `Hptmap.Make` / `Make_with_compositional_bool` through `Hptmap_core_rocq` (`53` distinct symbols; `0` `Obj.magic`, `0` `assert false`, `0` ephemeral wrappers) |
 | [`./patches/hptmap_kernel.patch`](./patches/hptmap_kernel.patch) | `src/lib/utils/hptset.ml` | `+3 / -2` | Routes `Hptset.mem` directly to `M.mem` (`pt_mem`, exception-free) and `Hptset.singleton` directly to `M.singleton` (`pt_singleton_hc`) |
 | [`./patches/lib_dune_vanilla.patch`](./patches/lib_dune_vanilla.patch) / [`./patches/lib_dune_v5.patch`](./patches/lib_dune_v5.patch) | `src/lib/dune` | `+1 / -1` | Adds `frama-c.verified_hptmap_kernel` to `frama-c.fclib` library dependencies |
 
@@ -41,35 +41,33 @@ Every structural Patricia tree operation in `src/lib/utils/hptmap.ml` (and trans
 | `inter_with_shape`, `diff_with_shape`, `partition_with_shape` | `pt_inter_with_shape_hc`, `pt_diff_with_shape_hc`, `pt_partition_with_shape_hc` | Shape-indexed projection/difference/partition |
 | `filter`, `filter_map`, `map`, `mapi` | `pt_filter_hc`, `pt_filter_map_hc`, `pt_map`, `pt_map_hc`, `pt_mapi` | Canonical structure-preserving transforms |
 | `fold`, `fold_rev`, `cardinal`, `min_binding`, `max_binding` | `pt_fold`, `pt_fold_rev`, `pt_cardinal`, `pt_min_binding`, `pt_max_binding` | Deterministic ascending/descending traversal and bounds |
-| `binary_predicate`, `decide_fast_inclusion`, `decide_fast_intersection` | `pt_binary_predicate` (`Pred_Universal`, `Pred_Existential`, `FD_True`, `FD_False`, `FD_Unknown`), `decide_fast_inclusion`, `decide_fast_intersection` | Sound universal/existential predicates with verified fast-path shortcuts |
+| `binary_predicate`, `decide_fast_inclusion`, `decide_fast_intersection` | `pt_binary_predicate` (`Pred_Universal`, `Pred_Existential`, `FD_True`, `FD_False`, `FD_Unknown`), `decide_fast_inclusion`, `decide_fast_intersection` | Sound universal/existential predicates with verified fast-path shortcuts and canonical subtree delivery |
 | `compare` | `pt_compare` | Strict total order over keys and values |
 
 ## 4. Candid Unverified OCaml Adapter & TCB Boundaries
 
 Everything outside `hptmap_core_rocq.ml{,i}` remains in the unverified OCaml/Frama-C TCB and is audited item-by-item below:
 
-1. **Canonical Root Wrapper & Two-Tier Per-Project Hash-Consing (`src/lib/utils/hptmap.ml`)**:
-   - Leaves store `{ lk : Key.t; lv : V.t; lt : Tag_comp.t }` inside `H.ptree`; roots are wrapped in `{ core : leaf_val H.ptree; tag : Tag_comp.t; th : int }`.
-   - Internal `H.ptree` nodes are hash-consed in `CoreHashconsTbl` (`State_builder.Hashconsing_tbl`, with `dependencies = PatriciaHashconsTbl.self :: Info.dependencies`) and root wrappers are hash-consed in `PatriciaHashconsTbl`.
-   - Making `CoreHashconsTbl` project-scoped via `State_builder.Hashconsing_tbl` (rather than a module-global `Weak.Make`) is required for Frama-C project isolation because datatypes such as `Cil_datatype.Kf.equal` abort if values from two distinct projects with the same integer id are compared.
-   - A 1-slot mutable cache (`last_hash_node`, `last_hash_val`) transfers the structural hash just computed during `CoreHashconsTbl.merge` into the root `th` field so `PatriciaHashconsTbl` never re-traverses `core`. Because `th` is purely a hash hint (table lookup still checks exact `equal` on `core`), any stale/missed slot falls back cleanly to `hash_core`.
-2. **Bounded Immutable Leaf-Tag Hashing (`sample_core_hash`)**:
-   - `hash_core` samples up to `48` leaf tags (`24` left + `24` right) via immutable `Tag_comp.get_tag ld.lt` integers, avoiding OCaml polymorphic `Hashtbl.hash` on `Key.t`/`V.t` (which may contain mutable fields like `varinfo`/`stmt`) and avoiding `Z.hash` C FFI calls on small/medium trees. Equality in `CoreHashconsTbl` remains exact (`raw_eq_shallow`: physical `==` on children + `Key.equal`/`V.equal` on leaves).
+1. **Canonical Node Tree (`TEmpty | TLeaf | TBranch`) & Per-Project `PatriciaHashconsTbl` (`src/lib/utils/hptmap.ml`)**:
+   - Every map node (`TEmpty`, `TLeaf`, `TBranch`) wraps its verified `H.ptree` (`core`), its canonical child `tree` pointers (`left`, `right` on `TBranch`), its `O(1)` packed `Tag_comp.t` (`id`, `compositional_bool`, `empty_comp`), and its `O(1)` bottom-up structural hash `th = combine_hash (th_of tl) (th_of tr)`.
+   - All nodes are hash-consed in a single per-project `State_builder.Hashconsing_tbl` (`PatriciaHashconsTbl`), ensuring strict project isolation (keys from distinct projects such as `Cil_datatype.Kf` are never compared across project boundaries) and canonical physical identity (`==`) at every subtree.
+   - `compositional_bool` is computed bottom-up in strictly `O(1)` time on every `TBranch` for ALL `Compositional_bool` functors (OR, AND, XOR, or arbitrary user functions), eliminating any `O(N)` traversal or auxiliary ephemeron table.
+   - Zero ephemeral wrappers exist: `fold2_join_heterogeneous`, `cached_fold`, `comp_prefixes`, and `find_prefix` pass canonical `TBranch` children directly, and `binary_predicate` uses an `O(1)`-amortized DFS ancestor stack (`lookup_with_stack`, with `O(depth)` Patricia-guided fallback `descend_from_root`) so custom `~decide_fast` callbacks (such as `Lmap.is_included`) always receive exact canonical `tree` nodes preserving `==`, `id`, `hash`, and `compositional_bool` (including exact `M.empty` with `Compositional_bool.empty`).
+2. **Leak-Free Reverse Lookup (`CoreLookupTbl : Weak.Make`) & 2-Slot Recent Cache**:
+   - During bottom-up `H.pt_*_hc intern_core` calls, `intern_core` maps each child `raw_t` back to its canonical `tree` via a 2-slot recent cache (`last_c1`/`last_t1`, `last_c2`/`last_t2`) falling back to `CoreLookupTbl` (`Weak.Make` holding canonical `tree` nodes directly, keyed strictly by physical pointer identity `core_of a == core_of b` and immutable leaf-tag hash `sample_core_hash` with budget `16`).
+   - Because `CoreLookupTbl` uses `Weak.Make` (not `Ephemeron.K1.Make`) and never calls `Key.equal`/`V.equal`, dead buckets shrink automatically on GC (`0` leaks) and cross-project isolation is absolute.
 3. **`fast_eq` and `intern` Parametric Assumptions**:
-   - As documented in [`../../hptmap-verified/TCB_AUDIT.md`](../../hptmap-verified/TCB_AUDIT.md), Rocq theorems for `*_hc` operations hold parametrically under `fast_eq t1 t2 = true -> t1 = t2` and `intern t = t`. The adapter passes physical equality `(==)` for `fast_eq` (sound in OCaml on immutable algebraic values) and `intern_raw` (`CoreHashconsTbl.merge`) for `intern` (preserves semantic equality modulo `Key.equal`/`V.equal` and canonical sharing).
-4. **Minimal `Obj.repr` Usage (`0` `Obj.magic`)**:
-   - The patch contains **zero** `Obj.magic` calls.
+   - As documented in [`../../hptmap-verified/TCB_AUDIT.md`](../../hptmap-verified/TCB_AUDIT.md), Rocq theorems for `*_hc` operations hold parametrically under `fast_eq t1 t2 = true -> t1 = t2` and `intern t = t`. The adapter passes physical equality `(==)` for `fast_eq` (sound in OCaml on immutable algebraic values) and `intern_core` (`PatriciaHashconsTbl.merge`) for `intern` (preserves semantic equality modulo `Key.equal`/`V.equal` and canonical sharing).
+4. **Minimal `Obj.repr` Usage (`0` `Obj.magic`, `0` `assert false`)**:
+   - The patch contains **zero** `Obj.magic` and **zero** `assert false` calls.
    - Five `Obj.repr ... == Obj.repr ...` physical-identity checks appear in `src/lib/utils/hptmap.ml`:
-     - Lines 452--453: detect when a caller passes the standard `decide_fast_inclusion` or `decide_fast_intersection` callbacks to `binary_predicate` so `H.decide_fast_inclusion` / `H.decide_fast_intersection` can be invoked directly without allocating wrapper closures.
-     - Lines 457 & 463: polymorphic physical equality check `Obj.repr a == Obj.repr b` inside the standard `decide_fast_inclusion` / `decide_fast_intersection` fast-path adapters (safe across `'a`/`'b` when both trees share the exact same underlying `H.ptree` node).
-     - Line 574: detect `Compositional_bool.compose == Comp_unused.compose` to skip `compositional_bool` computation when `Hptmap.Make` (no compositional boolean) is instantiated.
+     - Lines 488--489: detect when a caller passes the standard `decide_fast_inclusion` or `decide_fast_intersection` callbacks to `binary_predicate` so `H.decide_fast_inclusion` / `H.decide_fast_intersection` can be invoked directly without ancestor-stack overhead.
+     - Lines 495 & 501: polymorphic physical equality check `Obj.repr a == Obj.repr b` inside the standard `decide_fast_inclusion` / `decide_fast_intersection` fast-path adapters (safe across `'a`/`'b` when both trees share the exact same underlying `H.ptree` node).
+     - Line 604: detect `Compositional_bool.compose == Comp_unused.compose` to skip calling `Compositional_bool.leaf`/`compose` when `Hptmap.Make` (no compositional boolean) is instantiated.
    - All five uses are sound conservative optimizations: if physical identity returns `false`, execution falls through to the general verified path.
-5. **Compositional Boolean Dispatch (`Comp_or` / `Comp_and` / `CompTbl`)**:
-   - At functor instantiation time, `Compositional_bool.compose` is probed on the 4 boolean pairs `(false/true, false/true)`. Standard OR/AND functors (covering `Lmap` and `Addresses`, i.e., 100% of upstream `Make_with_compositional_bool` instances) use short-circuiting `raw_comp_or` / `raw_comp_and` with zero ephemeron table allocation. Arbitrary custom boolean functors fall back to `Ephemeron.K1.Make` (`CompTbl`) so keys are reclaimed cleanly by OCaml's GC.
-   - Assumption: custom `Compositional_bool.compose` functions must be pure functions of their two boolean arguments (matches Frama-C's `Hptmap_sig.Compositional_bool` contract).
-6. **Marshalling, `Structural_descr`, and `rehash_ref`**:
-   - `Structural_descr` describes `tree` as `t_record [| pack raw_descr; p_abstract; p_int |]` with `raw_descr` matching `H.Leaf` and `H.Branch` (`p_abstract` for `Z.t` relies on Frama-C's `Unmarshal_z` custom block registration `"_z"`).
-   - A single functor-local `rehash_ref = ref (fun _ -> assert false)` (line 728) breaks the recursive module initialization knot between `Datatype` (which supplies `rehash`) and `PatriciaHashconsTbl` / `CoreHashconsTbl` (which require `Datatype`); it is unconditionally assigned `rehash_tree` at functor instantiation time (line 876) before any value of type `t` can be constructed or unmarshalled.
-   - `rehash_tree` re-encodes keys via `Key.id` and re-interns every leaf and branch through `CoreHashconsTbl` / `PatriciaHashconsTbl`, validating non-abstract key re-indexing after `Project.load`.
-7. **Caches, Exception-Bridged Callbacks, and Toolchain**:
-   - `Binary_cache` (persistent/temporary memoization caches in Frama-C), `Hptmap` callbacks that signal control flow via user exceptions (`Exit`, `Not_found`, etc. in `iter`/`fold`/`merge`/`find_min_binding`), `zarith_shim.ml`, OCaml `5.5.2`, Zarith `1.14`, Dune, and all unpatched Frama-C code remain in the TCB.
+5. **Marshalling, `Structural_descr`, and `rehash_ref`**:
+   - `Structural_descr` describes `tree` via recursive `t_sum` over `TEmpty`, `TLeaf`, and `TBranch`, with `raw_descr` matching `H.Leaf` and `H.Branch` (`p_abstract` for `Z.t` relies on Frama-C's `Unmarshal_z` custom block registration `"_z"`).
+   - A single functor-local `rehash_ref = ref (fun _ -> empty)` (line 756) breaks the recursive initialization knot between `Datatype` (which supplies `rehash`) and `PatriciaHashconsTbl` (which requires `Datatype`); it is unconditionally assigned `rehash_tree` at functor instantiation time (line 939) before any value of type `t` can be constructed or unmarshalled.
+   - `rehash_tree` re-interns abstract-key trees bottom-up via `reintern_tree` and rebuilds non-abstract-key trees via `H.pt_fold ... add ... empty`, repopulating both `PatriciaHashconsTbl` and `CoreLookupTbl` with canonical `==`, `id`, `hash`, and `compositional_bool`.
+6. **Caches, Exception-Bridged Callbacks, and Toolchain**:
+   - `Binary_cache` (with a physically distinct `cache_sentinel` block for uninitialized cache slots), `Hptmap` callbacks that signal control flow via user exceptions, `zarith_shim.ml`, OCaml `5.5.2`, Zarith `1.14`, Dune, and all unpatched Frama-C code remain in the TCB.
