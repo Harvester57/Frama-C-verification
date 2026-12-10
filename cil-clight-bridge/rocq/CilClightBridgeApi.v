@@ -6,7 +6,7 @@
 From Stdlib Require Import ZArith Bool List.
 From CilClightBridge Require Import
   CilBridgeTypes MachdepLockstep CilClightNormalize CilClightValidator
-  CertifiedEvaDomain CertifiedEvaMemSound CertifiedEvaChecker.
+  MultiTuLink CertifiedEvaDomain CertifiedEvaMemSound CertifiedEvaChecker.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -16,6 +16,18 @@ Definition api_x86_64_cil_machdep : cil_machdep :=
 
 Definition api_x86_64_compcert_cfg : compcert_target_cfg :=
   x86_64_linux_compcert_cfg.
+
+Definition api_aarch64_cil_machdep : cil_machdep :=
+  aarch64_linux_cil_machdep.
+
+Definition api_aarch64_compcert_cfg : compcert_target_cfg :=
+  aarch64_linux_compcert_cfg.
+
+Definition api_riscv64_cil_machdep : cil_machdep :=
+  riscv64_linux_cil_machdep.
+
+Definition api_riscv64_compcert_cfg : compcert_target_cfg :=
+  riscv64_linux_compcert_cfg.
 
 Definition api_error_code (e : bridge_error) : Z :=
   bridge_error_code e.
@@ -63,6 +75,10 @@ Definition api_validate_program (cp : cil_program) (kp : clight_program)
   : validation_result unit :=
   validate_program cp kp.
 
+Definition api_validate_multi_tu (whitelist : list sym_sig) (tus : list tu_unit)
+  : validation_result unit :=
+  validate_multi_tu whitelist tus.
+
 Definition api_norm_cil_body (ret_ty : btype) (s : cil_stmt) : cil_stmt :=
   norm_cil_body ret_ty s.
 
@@ -93,6 +109,26 @@ Theorem api_check_machdep_x86_64 :
   api_check_machdep api_x86_64_cil_machdep api_x86_64_compcert_cfg = VOk tt.
 Proof.
   reflexivity.
+Qed.
+
+Theorem api_check_machdep_aarch64 :
+  api_check_machdep api_aarch64_cil_machdep api_aarch64_compcert_cfg = VOk tt.
+Proof.
+  reflexivity.
+Qed.
+
+Theorem api_check_machdep_riscv64 :
+  api_check_machdep api_riscv64_cil_machdep api_riscv64_compcert_cfg = VOk tt.
+Proof.
+  reflexivity.
+Qed.
+
+Theorem api_validate_multi_tu_checks_each_tu : forall wl tus u,
+  api_validate_multi_tu wl tus = VOk tt ->
+  In u tus ->
+  api_validate_program (tu_cil u) (tu_clight u) = VOk tt.
+Proof.
+  exact validate_multi_tu_checks_each_tu.
 Qed.
 
 Theorem api_validate_type_sound : forall t1 t2,

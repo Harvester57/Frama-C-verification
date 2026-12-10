@@ -11,11 +11,17 @@
     WITNESS stem=float_signed_zero_rounding class=divergence
     WITNESS stem=inline_asm_gnu_ext_goto class=divergence
     WITNESS stem=loop_continue_fold class=soundness
+    WITNESS stem=cross_arch_signed_char_mismatch class=divergence
+    WITNESS stem=multitu_extern_signedness class=divergence
+    WITNESS stem=multitu_struct_layout class=divergence
+    WITNESS stem=multitu_dup_strong_symbol class=divergence
+    WITNESS stem=multitu_unresolved_extern class=divergence
 *)
 
 From Stdlib Require Import ZArith Lia Bool List.
 From CilClightBridge Require Import
-  CilBridgeTypes MachdepLockstep CilClightNormalize CilClightValidator.
+  CilBridgeTypes MachdepLockstep CilClightNormalize CilClightValidator
+  MultiTuLink.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -378,4 +384,208 @@ Theorem validator_rejects_loop_continue_fold :
     (naive_fold_loop loop_with_continue) = VErr (ControlFlowMismatch 10).
 Proof.
   repeat split; reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 10: Cross-arch machdep drift (x86_64 signed char vs ARM64/RISC-V) *)
+(* ========================================================================= *)
+
+Definition md_lp64_be : cil_machdep :=
+  {| md_ptr_size := 8; md_big_endian := true; md_char_signed := false;
+     md_sizeof_short := 2; md_sizeof_int := 4; md_sizeof_long := 8;
+     md_sizeof_longlong := 8; md_sizeof_float := 4; md_sizeof_double := 8;
+     md_alignof_short := 2; md_alignof_int := 4; md_alignof_long := 8;
+     md_alignof_longlong := 8; md_alignof_float := 4; md_alignof_double := 8;
+     md_alignof_ptr := 8 |}.
+
+Definition md_ilp32_le : cil_machdep :=
+  {| md_ptr_size := 4; md_big_endian := false; md_char_signed := false;
+     md_sizeof_short := 2; md_sizeof_int := 4; md_sizeof_long := 4;
+     md_sizeof_longlong := 8; md_sizeof_float := 4; md_sizeof_double := 8;
+     md_alignof_short := 2; md_alignof_int := 4; md_alignof_long := 4;
+     md_alignof_longlong := 4; md_alignof_float := 4; md_alignof_double := 4;
+     md_alignof_ptr := 4 |}.
+
+Theorem refute_naive_cross_arch_signed_char_mismatch :
+  naive_check_machdep x86_64_linux_cil_machdep aarch64_linux_compcert_cfg = true /\
+  naive_check_machdep x86_64_linux_cil_machdep riscv64_linux_compcert_cfg = true /\
+  cil_ikind_signed x86_64_linux_cil_machdep CKChar <>
+    cil_ikind_signed aarch64_linux_cil_machdep CKChar /\
+  cil_ikind_signed x86_64_linux_cil_machdep CKChar <>
+    cil_ikind_signed riscv64_linux_cil_machdep CKChar.
+Proof.
+  repeat split; try reflexivity; discriminate.
+Qed.
+
+Theorem validator_rejects_cross_arch_signed_char_mismatch :
+  check_machdep x86_64_linux_cil_machdep aarch64_linux_compcert_cfg =
+    VErr (MachdepMismatch 3) /\
+  check_machdep x86_64_linux_cil_machdep riscv64_linux_compcert_cfg =
+    VErr (MachdepMismatch 3) /\
+  check_machdep md_ilp32_le aarch64_linux_compcert_cfg =
+    VErr (MachdepMismatch 1) /\
+  check_machdep md_lp64_be riscv64_linux_compcert_cfg =
+    VErr (MachdepMismatch 2).
+Proof.
+  repeat split; reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Multi-TU helpers and naive buggy multi-TU linker                          *)
+(* ========================================================================= *)
+
+(* Naive multi-TU linker: checks only per-TU validate_program and ignores
+   cross-TU extern signature matching, struct layout compatibility, duplicate
+   strong symbols, and unresolved externs. *)
+Definition naive_validate_multi_tu (tus : list tu_unit) : bool :=
+  match tus with
+  | nil => false
+  | _ =>
+      forallb (fun u =>
+        match validate_program (tu_cil u) (tu_clight u) with
+        | VOk tt => true
+        | VErr _ => false
+        end) tus
+  end.
+
+Definition mk_simple_fn_cil (fid : Z) (pty : btype) : cil_function :=
+  mk_cil_function fid t_i32s [(2, pty)] nil (CSReturn (Some (CEConstInt 0 t_i32s))).
+
+Definition mk_simple_fn_cl (fid : Z) (pty : btype) : clight_function :=
+  mk_clight_function fid t_i32s [(2, pty)] nil nil (KSReturn (Some (KEConstInt 0 t_i32s))).
+
+Definition mk_simple_tu (tid : Z) (comps : list comp_desc)
+  (globs : list global_var_desc) (cfns : list cil_function)
+  (kfns : list clight_function) (exps imps : list sym_sig) : tu_unit :=
+  mk_tu_unit tid
+    (mk_cil_program x86_64_linux_cil_machdep comps globs cfns 1)
+    (mk_clight_program x86_64_linux_compcert_cfg comps globs kfns 1)
+    exps imps.
+
+(* ========================================================================= *)
+(* Witness 11: Cross-TU extern parameter signedness mismatch (int vs uint)   *)
+(* ========================================================================= *)
+
+Definition tu_def_signed : tu_unit :=
+  mk_simple_tu 1 nil nil
+    [mk_simple_fn_cil 10 t_i32s]
+    [mk_simple_fn_cl 10 t_i32s]
+    [mk_sym_sig 10 true (BTfunction [t_i32s] t_i32s) false false]
+    nil.
+
+Definition tu_use_unsigned : tu_unit :=
+  mk_simple_tu 2 nil nil
+    [mk_simple_fn_cil 1 t_i32s]
+    [mk_simple_fn_cl 1 t_i32s]
+    [mk_sym_sig 1 true (BTfunction [t_i32s] t_i32s) false false]
+    [mk_sym_sig 10 true (BTfunction [t_i32u] t_i32s) false false].
+
+Theorem refute_naive_multitu_extern_signedness :
+  naive_validate_multi_tu [tu_def_signed; tu_use_unsigned] = true /\
+  btype_eqb (BTfunction [t_i32s] t_i32s) (BTfunction [t_i32u] t_i32s) = false.
+Proof.
+  split; reflexivity.
+Qed.
+
+Theorem validator_rejects_multitu_extern_signedness :
+  validate_multi_tu nil [tu_def_signed; tu_use_unsigned] =
+    VErr (CrossTuInterfaceMismatch 10).
+Proof.
+  reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 12: Cross-TU struct field layout / padding divergence             *)
+(* ========================================================================= *)
+
+Definition comp_layout_a : comp_desc :=
+  mk_comp_desc 5 true false 8 4
+    [mk_field_desc 1 (BTint BI8 BUnsigned false) 0 false; mk_field_desc 2 t_i32s 4 false].
+
+Definition comp_layout_b : comp_desc :=
+  mk_comp_desc 5 true false 8 4
+    [mk_field_desc 2 t_i32s 0 false; mk_field_desc 1 (BTint BI8 BUnsigned false) 4 false].
+
+Definition tu_struct_a : tu_unit :=
+  mk_simple_tu 1 [comp_layout_a] nil
+    [mk_simple_fn_cil 10 t_i32s]
+    [mk_simple_fn_cl 10 t_i32s]
+    [mk_sym_sig 10 true (BTfunction [t_i32s] t_i32s) false false]
+    nil.
+
+Definition tu_struct_b : tu_unit :=
+  mk_simple_tu 2 [comp_layout_b] nil
+    [mk_simple_fn_cil 1 t_i32s]
+    [mk_simple_fn_cl 1 t_i32s]
+    [mk_sym_sig 1 true (BTfunction [t_i32s] t_i32s) false false]
+    [mk_sym_sig 10 true (BTfunction [t_i32s] t_i32s) false false].
+
+Theorem refute_naive_multitu_struct_layout :
+  naive_validate_multi_tu [tu_struct_a; tu_struct_b] = true /\
+  comp_layout_a <> comp_layout_b.
+Proof.
+  split; [reflexivity | discriminate].
+Qed.
+
+Theorem validator_rejects_multitu_struct_layout :
+  validate_multi_tu nil [tu_struct_a; tu_struct_b] =
+    VErr (CrossTuCompositeMismatch 5).
+Proof.
+  reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 13: Duplicate strong definition across two TUs                    *)
+(* ========================================================================= *)
+
+Definition tu_dup_1 : tu_unit :=
+  mk_simple_tu 1 nil nil
+    [mk_simple_fn_cil 10 t_i32s]
+    [mk_simple_fn_cl 10 t_i32s]
+    [mk_sym_sig 10 true (BTfunction [t_i32s] t_i32s) false false]
+    nil.
+
+Definition tu_dup_2 : tu_unit :=
+  mk_simple_tu 2 nil nil
+    [mk_simple_fn_cil 10 t_i32s; mk_simple_fn_cil 1 t_i32s]
+    [mk_simple_fn_cl 10 t_i32s; mk_simple_fn_cl 1 t_i32s]
+    [mk_sym_sig 10 true (BTfunction [t_i32s] t_i32s) false false;
+     mk_sym_sig 1 true (BTfunction [t_i32s] t_i32s) false false]
+    nil.
+
+Theorem refute_naive_multitu_dup_strong_symbol :
+  naive_validate_multi_tu [tu_dup_1; tu_dup_2] = true.
+Proof.
+  reflexivity.
+Qed.
+
+Theorem validator_rejects_multitu_dup_strong_symbol :
+  validate_multi_tu nil [tu_dup_1; tu_dup_2] =
+    VErr (DuplicateStrongSymbol 10).
+Proof.
+  reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* Witness 14: Unresolved unwhitelisted extern function call                 *)
+(* ========================================================================= *)
+
+Definition tu_unres : tu_unit :=
+  mk_simple_tu 1 nil nil
+    [mk_simple_fn_cil 1 t_i32s]
+    [mk_simple_fn_cl 1 t_i32s]
+    [mk_sym_sig 1 true (BTfunction [t_i32s] t_i32s) false false]
+    [mk_sym_sig 99 true (BTfunction [t_i32s] t_i32s) false false].
+
+Theorem refute_naive_multitu_unresolved_extern :
+  naive_validate_multi_tu [tu_unres] = true.
+Proof.
+  reflexivity.
+Qed.
+
+Theorem validator_rejects_multitu_unresolved_extern :
+  validate_multi_tu nil [tu_unres] =
+    VErr (UnresolvedExtern 99).
+Proof.
+  reflexivity.
 Qed.

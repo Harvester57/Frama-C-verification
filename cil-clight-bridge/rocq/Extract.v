@@ -4,21 +4,21 @@ From Stdlib Require Import ZArith.
 From Corelib Require BinNums.PosDef BinNums.NatDef BinNums.IntDef.
 From CilClightBridge Require
   CilBridgeTypes MachdepLockstep ClightEmbedding CilClightShortCircuit CilClightPostInc
-  CilClightNormalize CilClightValidator ValidatorSoundness
+  CilClightNormalize CilClightValidator ValidatorSoundness MultiTuLink
   CertifiedEvaDomain CertifiedEvaBinopSound CertifiedEvaExprSound
   CertifiedEvaMemSound CertifiedEvaChecker NegativeWitnesses CilClightBridgeApi.
 
 (** ========================================================================= *)
-(** Axiom audit: every top-level Theorem of CilClightBridge_core (89 theorems).
-    CilBridgeTypes (9), MachdepLockstep (12), ClightEmbedding (2),
+(** Axiom audit: every top-level Theorem of CilClightBridge_core (123 theorems).
+    CilBridgeTypes (11), MachdepLockstep (25), ClightEmbedding (2),
     CilClightShortCircuit (2), CilClightPostInc (1), CilClightNormalize (8),
-    CilClightValidator (7), ValidatorSoundness (10), CertifiedEvaDomain (2),
-    CertifiedEvaBinopSound (4), CertifiedEvaExprSound (1),
+    CilClightValidator (7), ValidatorSoundness (10), MultiTuLink (6),
+    CertifiedEvaDomain (2), CertifiedEvaBinopSound (4), CertifiedEvaExprSound (1),
     CertifiedEvaMemSound (3), CertifiedEvaChecker (7),
-    NegativeWitnesses (18), CilClightBridgeApi (3). *)
+    NegativeWitnesses (28), CilClightBridgeApi (6). *)
 (** ========================================================================= *)
 
-(* CilBridgeTypes (9 theorems) *)
+(* CilBridgeTypes (11 theorems) *)
 Print Assumptions CilBridgeTypes.bsignedness_eqb_eq.
 Print Assumptions CilBridgeTypes.bintsize_eqb_eq.
 Print Assumptions CilBridgeTypes.bfloatsize_eqb_eq.
@@ -28,8 +28,10 @@ Print Assumptions CilBridgeTypes.init_datum_eqb_eq.
 Print Assumptions CilBridgeTypes.init_list_eqb_eq.
 Print Assumptions CilBridgeTypes.btype_eqb_eq.
 Print Assumptions CilBridgeTypes.btype_list_eqb_eq.
+Print Assumptions CilBridgeTypes.cil_machdep_eqb_eq.
+Print Assumptions CilBridgeTypes.compcert_target_cfg_eqb_eq.
 
-(* MachdepLockstep (12 theorems) *)
+(* MachdepLockstep (25 theorems) *)
 Print Assumptions MachdepLockstep.check_machdep_x86_64_ok.
 Print Assumptions MachdepLockstep.check_machdep_char_signed_agree.
 Print Assumptions MachdepLockstep.check_machdep_ikind_signedness_agree.
@@ -42,6 +44,19 @@ Print Assumptions MachdepLockstep.check_composite_rejects_packed.
 Print Assumptions MachdepLockstep.check_composite_rejects_bitfield.
 Print Assumptions MachdepLockstep.check_composite_env_complete_no_extra.
 Print Assumptions MachdepLockstep.check_composite_env_list_rejects_extra_right.
+Print Assumptions MachdepLockstep.check_machdep_aarch64_ok.
+Print Assumptions MachdepLockstep.check_machdep_riscv64_ok.
+Print Assumptions MachdepLockstep.check_machdep_aarch64_char_unsigned_agree.
+Print Assumptions MachdepLockstep.check_machdep_riscv64_char_unsigned_agree.
+Print Assumptions MachdepLockstep.check_machdep_aarch64_ikind_signedness_agree.
+Print Assumptions MachdepLockstep.check_machdep_riscv64_ikind_signedness_agree.
+Print Assumptions MachdepLockstep.check_composite_env_sizeof_agree_aarch64.
+Print Assumptions MachdepLockstep.check_composite_env_alignof_agree_aarch64.
+Print Assumptions MachdepLockstep.check_composite_env_sizeof_agree_riscv64.
+Print Assumptions MachdepLockstep.check_composite_env_alignof_agree_riscv64.
+Print Assumptions MachdepLockstep.check_machdep_aarch64_rejects_signed_char.
+Print Assumptions MachdepLockstep.check_machdep_riscv64_rejects_signed_char.
+Print Assumptions MachdepLockstep.check_machdep_rejects_big_endian.
 
 (* CilClightShortCircuit (2 theorems) *)
 Print Assumptions CilClightShortCircuit.norm_sc_pass_sound.
@@ -84,6 +99,14 @@ Print Assumptions ValidatorSoundness.c99_binop_i32s_defined.
 Print Assumptions ValidatorSoundness.c99_binop_i32u_defined.
 Print Assumptions ValidatorSoundness.c99_expr_ub_free_sound.
 Print Assumptions ValidatorSoundness.full_stack_ub_freedom_handoff.
+
+(* MultiTuLink (6 theorems) *)
+Print Assumptions MultiTuLink.sym_sig_eqb_eq.
+Print Assumptions MultiTuLink.validate_multi_tu_checks_each_tu.
+Print Assumptions MultiTuLink.validate_multi_tu_no_dup_exports.
+Print Assumptions MultiTuLink.validate_multi_tu_resolves_imports.
+Print Assumptions MultiTuLink.validate_multi_tu_compcert_link_list_sound.
+Print Assumptions MultiTuLink.validate_multi_tu_whole_program_ub_freedom.
 
 (* CertifiedEvaDomain (2 theorems) *)
 Print Assumptions CertifiedEvaDomain.av_le_sound.
@@ -131,9 +154,22 @@ Print Assumptions NegativeWitnesses.refute_naive_inline_asm_gnu_ext_goto.
 Print Assumptions NegativeWitnesses.validator_rejects_inline_asm_gnu_ext_goto.
 Print Assumptions NegativeWitnesses.refute_naive_loop_continue_fold.
 Print Assumptions NegativeWitnesses.validator_rejects_loop_continue_fold.
+Print Assumptions NegativeWitnesses.refute_naive_cross_arch_signed_char_mismatch.
+Print Assumptions NegativeWitnesses.validator_rejects_cross_arch_signed_char_mismatch.
+Print Assumptions NegativeWitnesses.refute_naive_multitu_extern_signedness.
+Print Assumptions NegativeWitnesses.validator_rejects_multitu_extern_signedness.
+Print Assumptions NegativeWitnesses.refute_naive_multitu_struct_layout.
+Print Assumptions NegativeWitnesses.validator_rejects_multitu_struct_layout.
+Print Assumptions NegativeWitnesses.refute_naive_multitu_dup_strong_symbol.
+Print Assumptions NegativeWitnesses.validator_rejects_multitu_dup_strong_symbol.
+Print Assumptions NegativeWitnesses.refute_naive_multitu_unresolved_extern.
+Print Assumptions NegativeWitnesses.validator_rejects_multitu_unresolved_extern.
 
-(* CilClightBridgeApi (3 theorems) *)
+(* CilClightBridgeApi (6 theorems) *)
 Print Assumptions CilClightBridgeApi.api_check_machdep_x86_64.
+Print Assumptions CilClightBridgeApi.api_check_machdep_aarch64.
+Print Assumptions CilClightBridgeApi.api_check_machdep_riscv64.
+Print Assumptions CilClightBridgeApi.api_validate_multi_tu_checks_each_tu.
 Print Assumptions CilClightBridgeApi.api_validate_type_sound.
 Print Assumptions CilClightBridgeApi.api_validate_program_checks_machdep.
 
@@ -229,10 +265,14 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.min => "Zarith_shim.z_min".
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shiftl".
 Extract Inlined Constant Init.Nat.add => "(+)".
 
-(* CIL_CLIGHT_BRIDGE_CORE: 22 exported verified API operations. *)
+(* CIL_CLIGHT_BRIDGE_CORE: 27 exported verified API operations. *)
 Extraction "cil_clight_bridge_core_rocq.ml"
   CilClightBridgeApi.api_x86_64_cil_machdep
   CilClightBridgeApi.api_x86_64_compcert_cfg
+  CilClightBridgeApi.api_aarch64_cil_machdep
+  CilClightBridgeApi.api_aarch64_compcert_cfg
+  CilClightBridgeApi.api_riscv64_cil_machdep
+  CilClightBridgeApi.api_riscv64_compcert_cfg
   CilClightBridgeApi.api_error_code
   CilClightBridgeApi.api_error_detail
   CilClightBridgeApi.api_check_machdep
@@ -246,6 +286,7 @@ Extraction "cil_clight_bridge_core_rocq.ml"
   CilClightBridgeApi.api_validate_global
   CilClightBridgeApi.api_validate_function
   CilClightBridgeApi.api_validate_program
+  CilClightBridgeApi.api_validate_multi_tu
   CilClightBridgeApi.api_norm_cil_body
   CilClightBridgeApi.api_norm_clight_body
   CilClightBridgeApi.api_abs_eval_expr

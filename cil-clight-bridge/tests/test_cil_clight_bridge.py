@@ -1,17 +1,20 @@
-"""Host QA test suite for cil-clight-bridge and fc-certc.
+"""Host QA test suite for cil-clight-bridge and fc-certc v2.
 
 Validates:
 - rocq_report.json (0 Admitted, 0 unexpected axioms, 0 unsafe OCaml constructs,
   fresh extraction reproducibility, zarith_shim parity with fval-verified,
-  89/89 audited theorems, 9 negative witnesses, 22 exported ops)
-- certc_report.json (5/5 showcase binaries + 3/3 real-world open-source C modules
-  certified with 4-way oracle parity, >= 20/30 showcase CertifiedEvaChecker TCB
-  reduction, 16/16 adversarial rejections at exact gate with 0 binaries emitted)
+  123/123 audited theorems, 14 negative witnesses, 27 exported ops)
+- certc_report.json (5/5 flagship showcase + 3/3 real-world open-source C modules
+  + 2/2 Multi-TU projects + 12/12 3-architecture cross-compilation matrix with
+  ELF header verification and QEMU/cross-GCC bit-exact parity + 22/22 adversarial
+  rejections at exact gate with 0 binaries emitted)
 - Pinned SHA-256 provenance of all real-world sources in showcase/realworld/SOURCES.json
-- All 8 generated JSON and self-contained offline HTML Assurance Certificates
-- README.md and TCB_AUDIT.md numerical consistency with JSON reports
-- Repository hygiene: LF line endings, explicit ./ or ../ Markdown relative
-  links, zero emojis, zero solver caches or stray build outputs.
+- All generated JSON and self-contained offline HTML Assurance Certificates
+  (single-TU, Multi-TU, aarch64-linux, riscv64-linux)
+- README.md, TCB_AUDIT.md, and FORK_SYNC_NOTES.md numerical consistency and
+  explicit ./ or ../ relative Markdown links
+- Repository hygiene: LF line endings, zero emojis, zero solver caches or stray
+  build outputs.
 """
 
 from __future__ import annotations
@@ -31,6 +34,7 @@ REALWORLD_DIR = SHOWCASE_DIR / "realworld"
 FC_CERTC_DIR = BRIDGE_ROOT / "fc_certc"
 README_PATH = BRIDGE_ROOT / "README.md"
 TCB_AUDIT_PATH = BRIDGE_ROOT / "TCB_AUDIT.md"
+FORK_SYNC_PATH = FC_CERTC_DIR / "FORK_SYNC_NOTES.md"
 
 EMOJI_RE = re.compile("[\U0001f300-\U0001f9ff\U0001fa00-\U0001faff\U00002600-\U000027bf\U00002300-\U000023ff]")
 
@@ -75,12 +79,15 @@ def test_rocq_report_integrity() -> None:
     reals_n = int(report["stdlib_reals_only_count"])
     compcert_n = int(report["stdlib_reals_and_compcert_count"])
 
-    assert theorems >= 88
+    assert theorems >= 123
     assert total == theorems + lemmas
     assert checked == theorems
     assert closed_n + reals_n + compcert_n == theorems
-    assert int(report["negative_witness_count"]) >= 9
-    assert int(report["exported_operations_count"]) == 22
+    assert int(report["negative_witness_count"]) >= 14
+    assert int(report["exported_operations_count"]) == 27
+    assert "MultiTuLink.v" in report["theorems_by_file"]
+    assert int(report["theorems_by_file"]["MultiTuLink.v"]) >= 6
+    assert int(report["theorems_by_file"]["MachdepLockstep.v"]) >= 25
 
 
 def test_extracted_ocaml_hygiene() -> None:
@@ -90,15 +97,23 @@ def test_extracted_ocaml_hygiene() -> None:
     assert ml_path.is_file() and mli_path.is_file() and shim_path.is_file()
 
     ml_text = ml_path.read_text(encoding="utf-8")
+    mli_text = mli_path.read_text(encoding="utf-8")
     for forbidden in ("Obj.magic", "assert false", "==", "Rdefinitions", "Classical"):
         assert forbidden not in ml_text, f"Forbidden construct {forbidden!r} in extracted ML"
     assert not re.search(r"\bref\b|:=|\bmutable\b", ml_text)
+
+    for required_api in (
+        "val api_aarch64_compcert_cfg :",
+        "val api_riscv64_compcert_cfg :",
+        "val api_validate_multi_tu :",
+    ):
+        assert required_api in mli_text, f"Missing extracted API {required_api!r}"
 
     fval_shim = BRIDGE_ROOT.parent / "fval-verified" / "rocq" / "zarith_shim.ml"
     if fval_shim.is_file():
         assert shim_path.read_bytes() == fval_shim.read_bytes()
 
-    # Confirm unverified OCaml AST normalizers were eliminated from cil_clight_validator.ml
+    # Confirm unverified OCaml AST normalizers remain eliminated from cil_clight_validator.ml
     validator_ml = (FC_CERTC_DIR / "cil_clight_validator.ml").read_text(encoding="utf-8")
     for deleted_fn in (
         "let rec reassoc_cil",
@@ -132,6 +147,7 @@ def _check_certified_module(mod: dict[str, Any]) -> None:
     assert mod["bridge_status"] == "ok"
     assert mod["ccomp_exit_code"] == 0
     assert mod["oracle_4way_parity_ok"] is True
+    assert mod["elf_arch_verified"] is True
     assert mod["alarms_valid"] == mod["alarms_total"]
     assert mod["acsl_valid"] == mod["acsl_total"]
     assert int(mod["certified_eva_functions"]) >= 1
@@ -145,9 +161,11 @@ def _check_certified_module(mod: dict[str, Any]) -> None:
         assert oracles[oname]["digest"] == mod["ccomp_digest"]
 
 
-def test_certc_report_showcase_realworld_and_adversarial() -> None:
+def test_certc_report_showcase_realworld_multitu_cross_and_adversarial() -> None:
     report = _load_json(REPORTS_DIR / "certc_report.json")
     assert report["status"] == "passed"
+    assert report["schema_version"] == "2.0"
+    assert int(report["verified_cores"]) == 38
     assert report["showcase_total"] == 5
     assert report["showcase_passed"] == 5
     assert report["oracle_4way_parity_all_ok"] is True
@@ -176,11 +194,64 @@ def test_certc_report_showcase_realworld_and_adversarial() -> None:
         assert isinstance(mod, dict)
         _check_certified_module(mod)
 
-    # Adversarial suite (6 UB gate + 10 bridge gate including extra CompCert symbol seams)
-    assert int(report["adversarial_total"]) >= 16
+    # Multi-TU / Multi-File C99 projects
+    assert report["multitu_total"] == 2
+    assert report["multitu_passed"] == 2
+    assert report["multitu_oracle_4way_parity_all_ok"] is True
+    mt_modules = report["multitu_modules"]
+    assert isinstance(mt_modules, list) and len(mt_modules) == 2
+    mt_ids = {str(m["id"]) for m in mt_modules}
+    assert mt_ids == {"09_multitu_freertos_queue", "10_multitu_crypto_pipeline"}
+    for mod in mt_modules:
+        assert isinstance(mod, dict)
+        _check_certified_module(mod)
+        assert int(mod["tu_count"]) >= 2
+        assert mod["multi_tu_link_validation"] == "ok"
+
+    # 3-Architecture Embedded Certification Matrix (4 modules x 3 targets = 12)
+    assert report["cross_arch_targets"] == ["x86_64-linux", "aarch64-linux", "riscv64-linux"]
+    assert report["cross_arch_matrix_total"] == 12
+    assert report["cross_arch_matrix_passed"] == 12
+    assert report["cross_arch_parity_all_ok"] is True
+    matrix = report["cross_arch_matrix"]
+    assert isinstance(matrix, list) and len(matrix) == 12
+    digests_by_mod: dict[str, set[str]] = {}
+    targets_by_mod: dict[str, set[str]] = {}
+    for row in matrix:
+        assert isinstance(row, dict)
+        assert row["passed"] is True
+        assert row["certified"] is True
+        assert row["elf_arch_verified"] is True
+        assert row["x86_64_parity_ok"] is True
+        assert row["cross_gcc_parity_ok"] is True
+        mid = str(row["module_id"])
+        tgt = str(row["target"])
+        digests_by_mod.setdefault(mid, set()).add(str(row["ccomp_digest"]))
+        targets_by_mod.setdefault(mid, set()).add(tgt)
+        if tgt == "x86_64-linux":
+            assert row["elf_machine_expected"] == "EM_X86_64"
+        elif tgt == "aarch64-linux":
+            assert row["elf_machine_expected"] == "EM_AARCH64"
+            assert row["machdep"] == "aarch64"
+            assert row["compiler"] == "ccomp-aarch64"
+            assert row["qemu_emulator"] == "qemu-aarch64"
+        elif tgt == "riscv64-linux":
+            assert row["elf_machine_expected"] == "EM_RISCV"
+            assert row["machdep"] == "riscv64"
+            assert row["compiler"] == "ccomp-riscv64"
+            assert row["qemu_emulator"] == "qemu-riscv64"
+    assert len(digests_by_mod) == 4
+    for mid, digs in digests_by_mod.items():
+        assert len(digs) == 1, f"Cross-arch digest drift on {mid}: {digs}"
+        assert targets_by_mod[mid] == {"x86_64-linux", "aarch64-linux", "riscv64-linux"}
+
+    # Adversarial suite (>= 21 cases: 6 UB + 10 single-TU bridge + 4 Multi-TU + 2 cross-arch)
+    assert int(report["adversarial_total"]) >= 22
     assert report["adversarial_passed"] == report["adversarial_total"]
     assert int(report["adversarial_ub_gate_passed"]) >= 6
     assert int(report["adversarial_bridge_gate_passed"]) >= 10
+    assert int(report["adversarial_multitu_gate_passed"]) >= 4
+    assert int(report["adversarial_cross_arch_gate_passed"]) >= 2
 
     cases = report["adversarial_cases"]
     assert isinstance(cases, list)
@@ -189,8 +260,14 @@ def test_certc_report_showcase_realworld_and_adversarial() -> None:
         ("bridge_08_extra_compcert_global", "GlobalInitMismatch"),
         ("bridge_09_extra_compcert_func", "ControlFlowMismatch"),
         ("bridge_10_extra_compcert_struct", "MachdepMismatch"),
+        ("multitu_01_extern_signedness", "CrossTuInterfaceMismatch"),
+        ("multitu_02_struct_layout", "CrossTuCompositeMismatch"),
+        ("multitu_03_dup_strong_symbol", "DuplicateStrongSymbol"),
+        ("multitu_04_unresolved_extern", "UnresolvedExtern"),
+        ("cross_01_aarch64_wrong_machdep", "MachdepMismatch"),
+        ("cross_02_riscv64_wrong_machdep", "MachdepMismatch"),
     ):
-        assert req_id in case_map, f"Missing fail-closed adversarial case {req_id}"
+        assert req_id in case_map, f"Missing adversarial case {req_id}"
         assert case_map[req_id]["actual_diagnostic"] == req_diag
         assert case_map[req_id]["no_binary_produced"] is True
 
@@ -203,57 +280,99 @@ def test_certc_report_showcase_realworld_and_adversarial() -> None:
             assert case["actual_diagnostic"] == case["expected_diagnostic"]
 
 
+def _check_certificate_pair(
+    cert_json_path: pathlib.Path,
+    cert_html_path: pathlib.Path,
+    *,
+    expected_target: str,
+    expected_machdep: str,
+    expected_sha: str,
+    expected_tu_count: int,
+) -> None:
+    assert cert_json_path.is_file(), f"Missing cert JSON: {cert_json_path}"
+    assert cert_html_path.is_file(), f"Missing cert HTML: {cert_html_path}"
+
+    cert = _load_json(cert_json_path)
+    assert cert["schema_version"] == "2.0"
+    assert cert["status"] == "certified"
+    assert cert["failed_gate"] is None
+    assert cert["target"] == expected_target
+    assert cert["machdep"] == expected_machdep
+
+    src = cert["source"]
+    assert isinstance(src, dict)
+    assert int(src["tu_count"]) == expected_tu_count
+    assert len(src["translation_units"]) == expected_tu_count
+    assert isinstance(src["sha256"], str) and len(src["sha256"]) == 64
+    assert isinstance(src["preprocessed_sha256"], str) and len(src["preprocessed_sha256"]) == 64
+
+    fc = cert["framac_verification"]
+    assert isinstance(fc, dict)
+    assert fc["dropin_version"] == "38-Core Verified Frama-C Stack"
+    assert int(fc["verified_cores"]) == 38
+    assert fc["ub_and_spec_gate"]["gate_passed"] is True
+
+    rocq = cert["rocq_bridge_core"]
+    assert isinstance(rocq, dict)
+    assert rocq["module"] == "CilClightBridge_core"
+    assert rocq["admitted_count"] == 0
+    assert rocq["zero_custom_axioms"] is True
+
+    br = cert["bridge_validation"]
+    assert isinstance(br, dict)
+    assert br["status"] == "ok"
+    assert br["machdep_check"] == "ok"
+    assert br["composite_env_check"] == "ok"
+    assert br["program_validation"] == "ok"
+    if expected_tu_count > 1:
+        assert br["mode"] == "multi_tu"
+        assert br["multi_tu_link_validation"] == "ok"
+
+    cc = cert["compcert_compilation"]
+    assert isinstance(cc, dict)
+    assert cc["compiled"] is True
+    assert cc["elf_arch_verified"] is True
+    assert cc["binary_sha256"] == expected_sha
+    if expected_target != "x86_64-linux":
+        qemu = cc["qemu_execution"]
+        assert isinstance(qemu, dict) and qemu["executed"] is True and qemu["exit_code"] == 0
+
+    html_text = cert_html_path.read_text(encoding="utf-8")
+    assert "<!DOCTYPE html>" in html_text
+    assert "fc-certc v2 Full-Stack C99 Assurance Certificate" in html_text
+    assert str(src["sha256"]) in html_text
+    assert str(cc["binary_sha256"]) in html_text
+    assert "http://" not in html_text and "https://" not in html_text
+
+
 def test_assurance_certificates_schema_and_html() -> None:
     report = _load_json(REPORTS_DIR / "certc_report.json")
-    all_modules = list(report["showcase_modules"]) + list(report["realworld_modules"])
-    assert len(all_modules) == 8
-    for mod in all_modules:
+    all_x86 = list(report["showcase_modules"]) + list(report["realworld_modules"]) + list(report["multitu_modules"])
+    assert len(all_x86) == 10
+    for mod in all_x86:
         assert isinstance(mod, dict)
-        cert_json_path = REPORTS_DIR / str(mod["cert_json"])
-        cert_html_path = REPORTS_DIR / str(mod["cert_html"])
-        assert cert_json_path.is_file(), f"Missing cert JSON: {cert_json_path}"
-        assert cert_html_path.is_file(), f"Missing cert HTML: {cert_html_path}"
+        _check_certificate_pair(
+            REPORTS_DIR / str(mod["cert_json"]),
+            REPORTS_DIR / str(mod["cert_html"]),
+            expected_target="x86_64-linux",
+            expected_machdep="gcc_x86_64",
+            expected_sha=str(mod["binary_sha256"]),
+            expected_tu_count=int(mod["tu_count"]),
+        )
 
-        cert = _load_json(cert_json_path)
-        assert cert["status"] == "certified"
-        assert cert["failed_gate"] is None
-        assert cert["target"] == "x86_64-linux"
-        assert cert["machdep"] == "gcc_x86_64"
-
-        src = cert["source"]
-        assert isinstance(src, dict)
-        assert isinstance(src["sha256"], str) and len(src["sha256"]) == 64
-        assert isinstance(src["preprocessed_sha256"], str) and len(src["preprocessed_sha256"]) == 64
-
-        fc = cert["framac_verification"]
-        assert isinstance(fc, dict)
-        assert fc["dropin_version"] == "Unified Drop-In v4"
-        assert fc["ub_and_spec_gate"]["gate_passed"] is True
-
-        rocq = cert["rocq_bridge_core"]
-        assert isinstance(rocq, dict)
-        assert rocq["module"] == "CilClightBridge_core"
-        assert rocq["admitted_count"] == 0
-        assert rocq["zero_custom_axioms"] is True
-
-        br = cert["bridge_validation"]
-        assert isinstance(br, dict)
-        assert br["status"] == "ok"
-        assert br["machdep_check"] == "ok"
-        assert br["composite_env_check"] == "ok"
-        assert br["program_validation"] == "ok"
-
-        cc = cert["compcert_compilation"]
-        assert isinstance(cc, dict)
-        assert cc["compiled"] is True
-        assert cc["binary_sha256"] == mod["binary_sha256"]
-
-        html_text = cert_html_path.read_text(encoding="utf-8")
-        assert "<!DOCTYPE html>" in html_text
-        assert "fc-certc Full-Stack C99 Assurance Certificate" in html_text
-        assert str(src["sha256"]) in html_text
-        assert str(cc["binary_sha256"]) in html_text
-        assert "http://" not in html_text and "https://" not in html_text
+    # Cross-architecture (aarch64-linux & riscv64-linux) Assurance Certificates
+    cross_rows = [r for r in report["cross_arch_matrix"] if r["target"] != "x86_64-linux"]
+    assert len(cross_rows) == 8
+    for row in cross_rows:
+        assert isinstance(row, dict)
+        _check_certificate_pair(
+            REPORTS_DIR / str(row["cert_json"]),
+            REPORTS_DIR / str(row["cert_html"]),
+            expected_target=str(row["target"]),
+            expected_machdep=str(row["machdep"]),
+            expected_sha=str(row["binary_sha256"]),
+            expected_tu_count=int(row["tu_count"]),
+        )
 
 
 def test_docs_consistency_and_markdown_links() -> None:
@@ -262,6 +381,7 @@ def test_docs_consistency_and_markdown_links() -> None:
 
     readme = README_PATH.read_text(encoding="utf-8")
     tcb = TCB_AUDIT_PATH.read_text(encoding="utf-8")
+    assert FORK_SYNC_PATH.is_file()
 
     # Verify numerical consistency between reports and README
     assert f"**{rocq['theorem_count']}**" in readme
@@ -275,9 +395,11 @@ def test_docs_consistency_and_markdown_links() -> None:
     assert f"({certc['adversarial_passed']}/{certc['adversarial_total']} Rejected" in readme
     assert f"({certc['showcase_passed']}/{certc['showcase_total']} Certified" in readme
     assert f"({certc['realworld_passed']}/{certc['realworld_total']} Certified" in readme
+    assert f"({certc['multitu_passed']}/{certc['multitu_total']} Certified" in readme
+    assert f"({certc['cross_arch_matrix_passed']}/{certc['cross_arch_matrix_total']} Certified" in readme
 
     # Explicit ./ or ../ relative Markdown links and target existence
-    for md_path in (README_PATH, TCB_AUDIT_PATH):
+    for md_path in (README_PATH, TCB_AUDIT_PATH, FORK_SYNC_PATH):
         text = md_path.read_text(encoding="utf-8")
         links = MD_LINK_RE.findall(text)
         assert links, f"Expected Markdown links in {md_path}"
@@ -292,7 +414,17 @@ def test_docs_consistency_and_markdown_links() -> None:
             assert resolved.exists(), f"Broken relative link {target!r} in {md_path.name} -> {resolved}"
 
     # Ensure honest TCB sections are present
-    for required_topic in ("export_cil_sexp.ml", "parse_clight.ml", "ocamlopt", "Alt-Ergo", "ccomp"):
+    for required_topic in (
+        "export_cil_sexp.ml",
+        "parse_clight.ml",
+        "ocamlopt",
+        "Alt-Ergo",
+        "ccomp",
+        "ccomp-aarch64",
+        "ccomp-riscv64",
+        "MultiTuLink.v",
+        "qemu-aarch64",
+    ):
         assert required_topic in tcb
 
 

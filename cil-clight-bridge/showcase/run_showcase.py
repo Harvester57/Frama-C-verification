@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Offline runner for the fc-certc showcase, real-world corpus, and adversarial suite.
+"""Offline runner for the fc-certc v2 showcase, real-world corpus, Multi-TU projects,
+3-architecture cross-compilation matrix, and 22-case adversarial suite.
 
-Runs all 5 certified flagship C99 modules and 3 pinned real-world open-source C
-modules (TweetNaCl, musl string, OSCS PowerWindow) through fc-certc, checks
-4-way bit-exact oracle parity (gcc -O0, gcc -O2,
-gcc -O1 -fsanitize=address,undefined, clang -O2), measures CompCert vs gcc -O2 /
-clang -O2 execution speed, collects CertifiedEvaChecker TCB-reduction metrics,
-verifies realworld/SOURCES.json SHA-256 provenance, runs all 16 adversarial
-rejection cases, and writes reports/certc_report.json.
+Runs strictly offline inside framac-certc:local (--network=none):
+  - 5 flagship single-TU C99 modules (x86_64-linux, 4-way oracle parity)
+  - 3 verbatim real-world open-source C modules (TweetNaCl, musl, OSCS)
+  - 2 real Multi-TU C99 projects (FreeRTOS list+queue, ChaCha20+TLV pipeline)
+  - 3-architecture embedded certification matrix (x86_64-linux, aarch64-linux,
+    riscv64-linux) across 4 modules with ELF verification, QEMU user-mode
+    execution, and bit-exact cross-architecture parity against native 4-way
+    and cross-GCC oracles
+  - 22 adversarial rejection cases (0 binaries emitted)
+Writes cil-clight-bridge/reports/certc_report.json and Assurance Certificates.
 """
 
 from __future__ import annotations
@@ -25,35 +29,35 @@ from typing import Any
 SHOWCASE_MODULES: list[dict[str, Any]] = [
     {
         "id": "01_chacha20_crypto",
-        "source": "01_chacha20_crypto/chacha20.c",
+        "sources": ["01_chacha20_crypto/chacha20.c"],
         "description": "RFC 8439 ChaCha20 block and quarter-round cryptographic core",
         "wp": False,
         "slevel": 64,
     },
     {
         "id": "02_tlv_packet_parser",
-        "source": "02_tlv_packet_parser/tlv_parser.c",
+        "sources": ["02_tlv_packet_parser/tlv_parser.c"],
         "description": "Binary TLV network packet parser with bounds and endian decoding",
         "wp": False,
         "slevel": 64,
     },
     {
         "id": "03_flight_pid_controller",
-        "source": "03_flight_pid_controller/flight_pid.c",
+        "sources": ["03_flight_pid_controller/flight_pid.c"],
         "description": "IEEE-754 flight/PID control loop with typedef float-to-int casts",
         "wp": False,
         "slevel": 64,
     },
     {
         "id": "04_ring_buffer_pool",
-        "source": "04_ring_buffer_pool/ring_buffer.c",
+        "sources": ["04_ring_buffer_pool/ring_buffer.c"],
         "description": "Bounded ring buffer / fixed-pool allocator with Eva + WP contracts",
         "wp": True,
         "slevel": 64,
     },
     {
         "id": "05_c99_mem_primitives",
-        "source": "05_c99_mem_primitives/mem_primitives.c",
+        "sources": ["05_c99_mem_primitives/mem_primitives.c"],
         "description": "Verified C99 memset/memmove/memcmp/strnlen routines with Eva + WP",
         "wp": True,
         "slevel": 64,
@@ -63,7 +67,7 @@ SHOWCASE_MODULES: list[dict[str, Any]] = [
 REALWORLD_MODULES: list[dict[str, Any]] = [
     {
         "id": "06_tweetnacl_core",
-        "source": "realworld/06_tweetnacl_core/tweetnacl_harness.c",
+        "sources": ["realworld/06_tweetnacl_core/tweetnacl_harness.c"],
         "description": "Verbatim TweetNaCl 20140427 Salsa20/HSalsa20/XSalsa20 stream core + constant-time verify",
         "upstream": "TweetNaCl 20140427",
         "wp": False,
@@ -71,7 +75,7 @@ REALWORLD_MODULES: list[dict[str, Any]] = [
     },
     {
         "id": "07_musl_string",
-        "source": "realworld/07_musl_string/musl_string_harness.c",
+        "sources": ["realworld/07_musl_string/musl_string_harness.c"],
         "description": "Verbatim musl libc 1.2.5 memcmp, strcmp, and strncmp routines",
         "upstream": "musl 1.2.5",
         "wp": False,
@@ -79,7 +83,7 @@ REALWORLD_MODULES: list[dict[str, Any]] = [
     },
     {
         "id": "08_oscs_powerwindow",
-        "source": "realworld/08_oscs_powerwindow/powerwindow_harness.c",
+        "sources": ["realworld/08_oscs_powerwindow/powerwindow_harness.c"],
         "description": "Verbatim OSCS TACLeBench automotive PowerWindow debounce controller + wcclib_memset",
         "upstream": "OSCS 774c7f6f9cb6",
         "wp": False,
@@ -87,10 +91,57 @@ REALWORLD_MODULES: list[dict[str, Any]] = [
     },
 ]
 
+MULTITU_MODULES: list[dict[str, Any]] = [
+    {
+        "id": "09_multitu_freertos_queue",
+        "sources": [
+            "09_multitu_freertos_queue/list.c",
+            "09_multitu_freertos_queue/queue.c",
+            "09_multitu_freertos_queue/main.c",
+        ],
+        "header": "09_multitu_freertos_queue/freertos_queue.h",
+        "description": "Multi-TU FreeRTOS-style circular doubly-linked list + bounded FIFO queue (3 TUs + shared header)",
+        "wp": False,
+        "slevel": 128,
+    },
+    {
+        "id": "10_multitu_crypto_pipeline",
+        "sources": [
+            "10_multitu_crypto_pipeline/chacha20_core.c",
+            "10_multitu_crypto_pipeline/tlv_framing.c",
+            "10_multitu_crypto_pipeline/main.c",
+        ],
+        "header": "10_multitu_crypto_pipeline/crypto_pipeline.h",
+        "description": "Multi-TU RFC 8439 ChaCha20 + authenticated binary TLV framing pipeline (3 TUs + shared header)",
+        "wp": False,
+        "slevel": 128,
+    },
+]
+
+CROSS_ARCH_TARGETS: list[str] = ["x86_64-linux", "aarch64-linux", "riscv64-linux"]
+
+CROSS_ARCH_MODULE_IDS: list[str] = [
+    "01_chacha20_crypto",
+    "03_flight_pid_controller",
+    "06_tweetnacl_core",
+    "10_multitu_crypto_pipeline",
+]
+
+CROSS_GCC_ORACLES: dict[str, tuple[list[str], list[str]]] = {
+    "aarch64-linux": (
+        ["aarch64-linux-gnu-gcc", "-std=c99", "-O2"],
+        ["qemu-aarch64", "-L", "/usr/aarch64-linux-gnu"],
+    ),
+    "riscv64-linux": (
+        ["riscv64-linux-gnu-gcc", "-std=c99", "-O2"],
+        ["qemu-riscv64", "-L", "/usr/riscv64-linux-gnu"],
+    ),
+}
+
 ADVERSARIAL_CASES: list[dict[str, Any]] = [
     {
         "id": "ub_01_signed_overflow",
-        "source": "adversarial/ub_01_signed_overflow.c",
+        "sources": ["adversarial/ub_01_signed_overflow.c"],
         "category": "ub_gate",
         "expected_gate": "ub_and_spec_gate",
         "expected_diagnostic": None,
@@ -100,7 +151,7 @@ ADVERSARIAL_CASES: list[dict[str, Any]] = [
     },
     {
         "id": "ub_02_shift_oob",
-        "source": "adversarial/ub_02_shift_oob.c",
+        "sources": ["adversarial/ub_02_shift_oob.c"],
         "category": "ub_gate",
         "expected_gate": "ub_and_spec_gate",
         "expected_diagnostic": None,
@@ -110,7 +161,7 @@ ADVERSARIAL_CASES: list[dict[str, Any]] = [
     },
     {
         "id": "ub_03_array_oob",
-        "source": "adversarial/ub_03_array_oob.c",
+        "sources": ["adversarial/ub_03_array_oob.c"],
         "category": "ub_gate",
         "expected_gate": "ub_and_spec_gate",
         "expected_diagnostic": None,
@@ -120,7 +171,7 @@ ADVERSARIAL_CASES: list[dict[str, Any]] = [
     },
     {
         "id": "ub_04_uninit_read",
-        "source": "adversarial/ub_04_uninit_read.c",
+        "sources": ["adversarial/ub_04_uninit_read.c"],
         "category": "ub_gate",
         "expected_gate": "ub_and_spec_gate",
         "expected_diagnostic": None,
@@ -130,7 +181,7 @@ ADVERSARIAL_CASES: list[dict[str, Any]] = [
     },
     {
         "id": "ub_05_typedef_float_to_int_192",
-        "source": "adversarial/ub_05_typedef_float_to_int_192.c",
+        "sources": ["adversarial/ub_05_typedef_float_to_int_192.c"],
         "category": "ub_gate",
         "expected_gate": "ub_and_spec_gate",
         "expected_diagnostic": None,
@@ -140,7 +191,7 @@ ADVERSARIAL_CASES: list[dict[str, Any]] = [
     },
     {
         "id": "ub_06_invalid_acsl_contract",
-        "source": "adversarial/ub_06_invalid_acsl_contract.c",
+        "sources": ["adversarial/ub_06_invalid_acsl_contract.c"],
         "category": "ub_gate",
         "expected_gate": "ub_and_spec_gate",
         "expected_diagnostic": None,
@@ -150,7 +201,7 @@ ADVERSARIAL_CASES: list[dict[str, Any]] = [
     },
     {
         "id": "bridge_01_machdep_char_signedness",
-        "source": "adversarial/bridge_01_machdep_char_signedness.c",
+        "sources": ["adversarial/bridge_01_machdep_char_signedness.c"],
         "category": "bridge_gate",
         "expected_gate": "bridge_gate",
         "expected_diagnostic": "MachdepMismatch",
@@ -160,7 +211,7 @@ ADVERSARIAL_CASES: list[dict[str, Any]] = [
     },
     {
         "id": "bridge_02_packed_bitfield",
-        "source": "adversarial/bridge_02_packed_bitfield.c",
+        "sources": ["adversarial/bridge_02_packed_bitfield.c"],
         "category": "bridge_gate",
         "expected_gate": "bridge_gate",
         "expected_diagnostic": "BitfieldUnsupported",
@@ -170,7 +221,7 @@ ADVERSARIAL_CASES: list[dict[str, Any]] = [
     },
     {
         "id": "bridge_03_dropped_volatile",
-        "source": "adversarial/bridge_03_dropped_volatile.c",
+        "sources": ["adversarial/bridge_03_dropped_volatile.c"],
         "category": "bridge_gate",
         "expected_gate": "bridge_gate",
         "expected_diagnostic": "VolatileMismatch",
@@ -180,7 +231,7 @@ ADVERSARIAL_CASES: list[dict[str, Any]] = [
     },
     {
         "id": "bridge_04_eval_order_side_effect",
-        "source": "adversarial/bridge_04_eval_order_side_effect.c",
+        "sources": ["adversarial/bridge_04_eval_order_side_effect.c"],
         "category": "bridge_gate",
         "expected_gate": "bridge_gate",
         "expected_diagnostic": "EvalOrderSideEffectHazard",
@@ -190,7 +241,7 @@ ADVERSARIAL_CASES: list[dict[str, Any]] = [
     },
     {
         "id": "bridge_05_inline_asm",
-        "source": "adversarial/bridge_05_inline_asm.c",
+        "sources": ["adversarial/bridge_05_inline_asm.c"],
         "category": "bridge_gate",
         "expected_gate": "bridge_gate",
         "expected_diagnostic": "UnsupportedAsmOrGnuExt",
@@ -200,7 +251,7 @@ ADVERSARIAL_CASES: list[dict[str, Any]] = [
     },
     {
         "id": "bridge_06_float_literal_mismatch",
-        "source": "adversarial/bridge_06_float_literal_mismatch.c",
+        "sources": ["adversarial/bridge_06_float_literal_mismatch.c"],
         "category": "bridge_gate",
         "expected_gate": "bridge_gate",
         "expected_diagnostic": "FloatLiteralMismatch",
@@ -210,7 +261,7 @@ ADVERSARIAL_CASES: list[dict[str, Any]] = [
     },
     {
         "id": "bridge_07_signed_unsigned_mismatch",
-        "source": "adversarial/bridge_07_signed_unsigned_mismatch.c",
+        "sources": ["adversarial/bridge_07_signed_unsigned_mismatch.c"],
         "category": "bridge_gate",
         "expected_gate": "bridge_gate",
         "expected_diagnostic": "TypeOrSignednessMismatch",
@@ -220,7 +271,7 @@ ADVERSARIAL_CASES: list[dict[str, Any]] = [
     },
     {
         "id": "bridge_08_extra_compcert_global",
-        "source": "adversarial/bridge_08_extra_compcert_global.c",
+        "sources": ["adversarial/bridge_08_extra_compcert_global.c"],
         "category": "bridge_gate",
         "expected_gate": "bridge_gate",
         "expected_diagnostic": "GlobalInitMismatch",
@@ -230,7 +281,7 @@ ADVERSARIAL_CASES: list[dict[str, Any]] = [
     },
     {
         "id": "bridge_09_extra_compcert_func",
-        "source": "adversarial/bridge_09_extra_compcert_func.c",
+        "sources": ["adversarial/bridge_09_extra_compcert_func.c"],
         "category": "bridge_gate",
         "expected_gate": "bridge_gate",
         "expected_diagnostic": "ControlFlowMismatch",
@@ -240,12 +291,84 @@ ADVERSARIAL_CASES: list[dict[str, Any]] = [
     },
     {
         "id": "bridge_10_extra_compcert_struct",
-        "source": "adversarial/bridge_10_extra_compcert_struct.c",
+        "sources": ["adversarial/bridge_10_extra_compcert_struct.c"],
         "category": "bridge_gate",
         "expected_gate": "bridge_gate",
         "expected_diagnostic": "MachdepMismatch",
         "target": "x86_64-linux",
         "machdep": None,
+        "wp": False,
+    },
+    {
+        "id": "multitu_01_extern_signedness",
+        "sources": [
+            "adversarial/multitu_01_extern_signedness/tu_def.c",
+            "adversarial/multitu_01_extern_signedness/tu_use.c",
+        ],
+        "category": "multitu_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "CrossTuInterfaceMismatch",
+        "target": "x86_64-linux",
+        "machdep": None,
+        "wp": False,
+    },
+    {
+        "id": "multitu_02_struct_layout",
+        "sources": [
+            "adversarial/multitu_02_struct_layout/tu_a.c",
+            "adversarial/multitu_02_struct_layout/tu_b.c",
+        ],
+        "category": "multitu_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "CrossTuCompositeMismatch",
+        "target": "x86_64-linux",
+        "machdep": None,
+        "wp": False,
+    },
+    {
+        "id": "multitu_03_dup_strong_symbol",
+        "sources": [
+            "adversarial/multitu_03_dup_strong_symbol/tu_a.c",
+            "adversarial/multitu_03_dup_strong_symbol/tu_b.c",
+        ],
+        "category": "multitu_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "DuplicateStrongSymbol",
+        "target": "x86_64-linux",
+        "machdep": None,
+        "wp": False,
+    },
+    {
+        "id": "multitu_04_unresolved_extern",
+        "sources": [
+            "adversarial/multitu_04_unresolved_extern/tu_a.c",
+            "adversarial/multitu_04_unresolved_extern/tu_b.c",
+        ],
+        "category": "multitu_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "UnresolvedExtern",
+        "target": "x86_64-linux",
+        "machdep": None,
+        "wp": False,
+    },
+    {
+        "id": "cross_01_aarch64_wrong_machdep",
+        "sources": ["adversarial/cross_01_aarch64_wrong_machdep.c"],
+        "category": "cross_arch_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "MachdepMismatch",
+        "target": "aarch64-linux",
+        "machdep": "gcc_x86_64",
+        "wp": False,
+    },
+    {
+        "id": "cross_02_riscv64_wrong_machdep",
+        "sources": ["adversarial/cross_02_riscv64_wrong_machdep.c"],
+        "category": "cross_arch_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "MachdepMismatch",
+        "target": "riscv64-linux",
+        "machdep": "gcc_x86_64",
         "wp": False,
     },
 ]
@@ -261,13 +384,13 @@ ORACLES: list[tuple[str, list[str]]] = [
 ]
 
 
-def run_timed(binary: pathlib.Path, repeats: int = 3) -> tuple[int, str, float]:
+def run_timed(cmd: list[str], repeats: int = 3) -> tuple[int, str, float]:
     times_ms: list[float] = []
     rc = 0
     stdout = ""
     for _ in range(repeats):
         t0 = time.perf_counter()
-        res = subprocess.run([str(binary)], capture_output=True, text=True, timeout=60, check=False)
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=60, check=False)
         t1 = time.perf_counter()
         rc = res.returncode
         stdout = res.stdout.strip()
@@ -309,7 +432,7 @@ def run_certified_module(
     tmp: pathlib.Path,
 ) -> tuple[bool, dict[str, Any]]:
     mod_id = str(mod["id"])
-    src = showcase_dir / str(mod["source"])
+    srcs = [showcase_dir / str(s) for s in mod["sources"]]
     out_bin = tmp / f"{mod_id}.ccomp.bin"
     cert_json = certs_dir / f"{mod_id}.cert.json"
     cert_html = certs_dir / f"{mod_id}.cert.html"
@@ -335,7 +458,7 @@ def run_certified_module(
     ]
     if mod["wp"]:
         cmd.append("--wp")
-    cmd.append(str(src))
+    cmd.extend(str(s) for s in srcs)
 
     t0 = time.perf_counter()
     res = subprocess.run(cmd, capture_output=True, text=True, timeout=180, check=False)
@@ -351,12 +474,12 @@ def run_certified_module(
     parity_ok = False
 
     if certified:
-        ccomp_rc, ccomp_digest, ccomp_ms = run_timed(out_bin, repeats=3)
+        ccomp_rc, ccomp_digest, ccomp_ms = run_timed([str(out_bin)], repeats=3)
         parity_ok = ccomp_rc == 0 and len(ccomp_digest) > 0
         for oname, ocmd in ORACLES:
             obin = tmp / f"{mod_id}.{oname}.bin"
             comp = subprocess.run(
-                [*ocmd, str(src), "-o", str(obin)],
+                [*ocmd, *(str(s) for s in srcs), "-o", str(obin)],
                 capture_output=True,
                 text=True,
                 timeout=60,
@@ -370,7 +493,7 @@ def run_certified_module(
                 }
                 parity_ok = False
                 continue
-            orc, odigest, oms = run_timed(obin, repeats=3)
+            orc, odigest, oms = run_timed([str(obin)], repeats=3)
             match = orc == 0 and odigest == ccomp_digest
             if not match:
                 parity_ok = False
@@ -384,14 +507,15 @@ def run_certified_module(
 
     ub_gate = cert_data.get("framac_verification", {}).get("ub_and_spec_gate", {})
     br = cert_data.get("bridge_validation", {})
+    cc = cert_data.get("compcert_compilation", {})
     gcc_ms = oracle_outcomes.get("gcc_O2", {}).get("median_ms", 0.0)
     clang_ms = oracle_outcomes.get("clang_O2", {}).get("median_ms", 0.0)
-    mod_passed = certified and parity_ok
+    mod_passed = certified and parity_ok and bool(cc.get("elf_arch_verified", False))
     if not mod_passed:
         print(f"  [FAIL] {mod_id}: rc={res.returncode} stderr={res.stderr.strip()}")
     else:
         print(
-            f"  [PASS] {mod_id}: digest={ccomp_digest} "
+            f"  [PASS] {mod_id}: tus={len(srcs)} digest={ccomp_digest} "
             f"ccomp={ccomp_ms}ms gcc-O2={gcc_ms}ms clang-O2={clang_ms}ms "
             f"fns={br.get('functions_checked', 0)} "
             f"cert_eva={br.get('certified_eva_functions', 0)}/{br.get('functions_checked', 0)}"
@@ -399,7 +523,9 @@ def run_certified_module(
 
     entry: dict[str, Any] = {
         "id": mod_id,
-        "source": str(mod["source"]),
+        "source": str(mod["sources"][0]),
+        "sources": list(mod["sources"]),
+        "tu_count": len(srcs),
         "description": str(mod["description"]),
         "wp_enabled": bool(mod["wp"]),
         "passed": mod_passed,
@@ -410,6 +536,7 @@ def run_certified_module(
         "acsl_valid": ub_gate.get("acsl_valid", 0),
         "acsl_total": ub_gate.get("acsl_total", 0),
         "bridge_status": br.get("status", "error"),
+        "multi_tu_link_validation": br.get("multi_tu_link_validation"),
         "functions_validated": br.get("functions_checked", 0),
         "certified_eva_functions": br.get("certified_eva_functions", 0),
         "certified_eva_results": br.get("certified_eva_results", []),
@@ -422,13 +549,137 @@ def run_certified_module(
         "ccomp_vs_clang_o2_ratio": round(ccomp_ms / clang_ms, 3) if clang_ms > 0 else None,
         "oracle_4way_parity_ok": parity_ok,
         "oracles": oracle_outcomes,
+        "elf_machine_expected": cc.get("elf_machine_expected"),
+        "elf_machine_observed": cc.get("elf_machine_observed"),
+        "elf_arch_verified": cc.get("elf_arch_verified", False),
         "cert_json": f"certs/{mod_id}.cert.json",
         "cert_html": f"certs/{mod_id}.cert.html",
-        "binary_sha256": cert_data.get("compcert_compilation", {}).get("binary_sha256"),
+        "binary_sha256": cc.get("binary_sha256"),
     }
     if "upstream" in mod:
         entry["upstream"] = str(mod["upstream"])
+    if "header" in mod:
+        entry["header"] = str(mod["header"])
     return mod_passed, entry
+
+
+def run_cross_arch_entry(
+    mod: dict[str, Any],
+    *,
+    target: str,
+    x86_ref_digest: str,
+    showcase_dir: pathlib.Path,
+    fc_certc_py: pathlib.Path,
+    tools_dir: pathlib.Path,
+    rocq_report: pathlib.Path,
+    certs_dir: pathlib.Path,
+    tmp: pathlib.Path,
+) -> tuple[bool, dict[str, Any]]:
+    mod_id = str(mod["id"])
+    srcs = [showcase_dir / str(s) for s in mod["sources"]]
+    out_bin = tmp / f"{mod_id}.{target}.ccomp.bin"
+    cert_json = certs_dir / f"{mod_id}.{target}.cert.json"
+    cert_html = certs_dir / f"{mod_id}.{target}.cert.html"
+
+    cmd = [
+        sys.executable,
+        str(fc_certc_py),
+        "--target",
+        target,
+        "--cert-eva",
+        "--qemu-digest",
+        "--slevel",
+        str(mod["slevel"]),
+        "--tools-dir",
+        str(tools_dir),
+        "--rocq-report",
+        str(rocq_report),
+        "-o",
+        str(out_bin),
+        "--cert",
+        str(cert_json),
+        "--html",
+        str(cert_html),
+    ]
+    if mod["wp"]:
+        cmd.append("--wp")
+    cmd.extend(str(s) for s in srcs)
+
+    t0 = time.perf_counter()
+    res = subprocess.run(cmd, capture_output=True, text=True, timeout=180, check=False)
+    elapsed_s = round(time.perf_counter() - t0, 3)
+
+    cert_data = json.loads(cert_json.read_text(encoding="utf-8")) if cert_json.is_file() else {}
+    cc = cert_data.get("compcert_compilation", {})
+    br = cert_data.get("bridge_validation", {})
+    certified = res.returncode == 0 and out_bin.is_file() and cert_data.get("status") == "certified"
+    elf_ok = bool(cc.get("elf_arch_verified", False))
+
+    gcc_cmd, qemu_cmd = CROSS_GCC_ORACLES[target]
+    ccomp_rc = -1
+    ccomp_digest = ""
+    ccomp_ms = 0.0
+    cross_gcc_ok = False
+    cross_gcc_digest = ""
+    cross_gcc_ms = 0.0
+
+    if certified:
+        ccomp_rc, ccomp_digest, ccomp_ms = run_timed([*qemu_cmd, str(out_bin)], repeats=3)
+        gcc_bin = tmp / f"{mod_id}.{target}.gcc.bin"
+        gcomp = subprocess.run(
+            [*gcc_cmd, *(str(s) for s in srcs), "-o", str(gcc_bin)],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+        if gcomp.returncode == 0 and gcc_bin.is_file():
+            grc, cross_gcc_digest, cross_gcc_ms = run_timed([*qemu_cmd, str(gcc_bin)], repeats=3)
+            cross_gcc_ok = grc == 0 and cross_gcc_digest == ccomp_digest
+
+    x86_parity_ok = certified and ccomp_rc == 0 and ccomp_digest == x86_ref_digest and len(ccomp_digest) > 0
+    entry_ok = certified and elf_ok and x86_parity_ok and cross_gcc_ok
+
+    if not entry_ok:
+        print(
+            f"  [FAIL] {mod_id} [{target}]: rc={res.returncode} elf={elf_ok} "
+            f"ccomp={ccomp_digest} cross_gcc={cross_gcc_digest} ref_x86={x86_ref_digest} "
+            f"stderr={res.stderr.strip()}"
+        )
+    else:
+        print(
+            f"  [PASS] {mod_id} [{target}]: elf={cc.get('elf_machine_expected')} "
+            f"digest={ccomp_digest} (== cross-gcc == x86_64) "
+            f"qemu_ccomp={ccomp_ms}ms qemu_gcc={cross_gcc_ms}ms"
+        )
+
+    return entry_ok, {
+        "module_id": mod_id,
+        "target": target,
+        "machdep": cert_data.get("machdep"),
+        "tu_count": len(srcs),
+        "passed": entry_ok,
+        "certified": certified,
+        "pipeline_seconds": elapsed_s,
+        "bridge_status": br.get("status", "error"),
+        "compiler": cc.get("compiler"),
+        "elf_machine_expected": cc.get("elf_machine_expected"),
+        "elf_machine_observed": cc.get("elf_machine_observed"),
+        "elf_arch_verified": elf_ok,
+        "file_description": cc.get("file_description"),
+        "qemu_emulator": qemu_cmd[0],
+        "ccomp_exit_code": ccomp_rc,
+        "ccomp_digest": ccomp_digest,
+        "ccomp_qemu_median_ms": ccomp_ms,
+        "cross_gcc_compiler": gcc_cmd[0],
+        "cross_gcc_digest": cross_gcc_digest,
+        "cross_gcc_qemu_median_ms": cross_gcc_ms,
+        "cross_gcc_parity_ok": cross_gcc_ok,
+        "x86_64_parity_ok": x86_parity_ok,
+        "cert_json": f"certs/{mod_id}.{target}.cert.json",
+        "cert_html": f"certs/{mod_id}.{target}.cert.html",
+        "binary_sha256": cc.get("binary_sha256"),
+    }
 
 
 def main() -> int:
@@ -443,6 +694,8 @@ def main() -> int:
 
     showcase_results: list[dict[str, Any]] = []
     realworld_results: list[dict[str, Any]] = []
+    multitu_results: list[dict[str, Any]] = []
+    cross_arch_results: list[dict[str, Any]] = []
     adversarial_results: list[dict[str, Any]] = []
     all_ok = True
 
@@ -451,10 +704,12 @@ def main() -> int:
         all_ok = False
         print(f"[FAIL] realworld/SOURCES.json provenance errors: {prov_errors}")
 
+    by_id: dict[str, tuple[dict[str, Any], dict[str, Any]]] = {}
+
     with tempfile.TemporaryDirectory(prefix="certc_showcase_") as tmp_s:
         tmp = pathlib.Path(tmp_s)
 
-        print(f"=== Running {len(SHOWCASE_MODULES)} Certified Showcase Modules ===")
+        print(f"=== Running {len(SHOWCASE_MODULES)} Certified Flagship Modules (38-Core Stack) ===")
         for mod in SHOWCASE_MODULES:
             mod_passed, entry = run_certified_module(
                 mod,
@@ -468,6 +723,7 @@ def main() -> int:
             if not mod_passed:
                 all_ok = False
             showcase_results.append(entry)
+            by_id[str(mod["id"])] = (mod, entry)
 
         print(f"\n=== Running {len(REALWORLD_MODULES)} Real-World Open-Source C Modules ===")
         for mod in REALWORLD_MODULES:
@@ -483,11 +739,78 @@ def main() -> int:
             if not mod_passed:
                 all_ok = False
             realworld_results.append(entry)
+            by_id[str(mod["id"])] = (mod, entry)
+
+        print(f"\n=== Running {len(MULTITU_MODULES)} Multi-TU / Multi-File C99 Projects ===")
+        for mod in MULTITU_MODULES:
+            mod_passed, entry = run_certified_module(
+                mod,
+                showcase_dir=showcase_dir,
+                fc_certc_py=fc_certc_py,
+                tools_dir=tools_dir,
+                rocq_report=rocq_report,
+                certs_dir=certs_dir,
+                tmp=tmp,
+            )
+            if not mod_passed:
+                all_ok = False
+            multitu_results.append(entry)
+            by_id[str(mod["id"])] = (mod, entry)
+
+        print(
+            f"\n=== Running 3-Architecture Embedded Matrix ({len(CROSS_ARCH_MODULE_IDS)} modules x "
+            f"{len(CROSS_ARCH_TARGETS)} targets) ==="
+        )
+        for mid in CROSS_ARCH_MODULE_IDS:
+            mod, x86_entry = by_id[mid]
+            x86_digest = str(x86_entry["ccomp_digest"])
+            # Record x86_64-linux baseline entry in the matrix
+            cross_arch_results.append(
+                {
+                    "module_id": mid,
+                    "target": "x86_64-linux",
+                    "machdep": "gcc_x86_64",
+                    "tu_count": x86_entry["tu_count"],
+                    "passed": bool(x86_entry["passed"]),
+                    "certified": bool(x86_entry["certified"]),
+                    "pipeline_seconds": x86_entry["pipeline_seconds"],
+                    "bridge_status": x86_entry["bridge_status"],
+                    "compiler": "ccomp",
+                    "elf_machine_expected": x86_entry["elf_machine_expected"],
+                    "elf_machine_observed": x86_entry["elf_machine_observed"],
+                    "elf_arch_verified": bool(x86_entry["elf_arch_verified"]),
+                    "qemu_emulator": None,
+                    "ccomp_exit_code": x86_entry["ccomp_exit_code"],
+                    "ccomp_digest": x86_digest,
+                    "ccomp_median_ms": x86_entry["ccomp_median_ms"],
+                    "oracle_4way_parity_ok": bool(x86_entry["oracle_4way_parity_ok"]),
+                    "x86_64_parity_ok": bool(x86_entry["oracle_4way_parity_ok"]),
+                    "cross_gcc_parity_ok": bool(x86_entry["oracle_4way_parity_ok"]),
+                    "cert_json": x86_entry["cert_json"],
+                    "cert_html": x86_entry["cert_html"],
+                    "binary_sha256": x86_entry["binary_sha256"],
+                }
+            )
+            for target in ("aarch64-linux", "riscv64-linux"):
+                c_ok, c_entry = run_cross_arch_entry(
+                    mod,
+                    target=target,
+                    x86_ref_digest=x86_digest,
+                    showcase_dir=showcase_dir,
+                    fc_certc_py=fc_certc_py,
+                    tools_dir=tools_dir,
+                    rocq_report=rocq_report,
+                    certs_dir=certs_dir,
+                    tmp=tmp,
+                )
+                if not c_ok:
+                    all_ok = False
+                cross_arch_results.append(c_entry)
 
         print(f"\n=== Running {len(ADVERSARIAL_CASES)} Adversarial Rejection Cases ===")
         for case in ADVERSARIAL_CASES:
             cid = str(case["id"])
-            src = showcase_dir / str(case["source"])
+            srcs = [showcase_dir / str(s) for s in case["sources"]]
             out_bin = tmp / f"{cid}.bin"
             cert_json = tmp / f"{cid}.cert.json"
 
@@ -509,7 +832,7 @@ def main() -> int:
                 cmd += ["--machdep", str(case["machdep"])]
             if case["wp"]:
                 cmd.append("--wp")
-            cmd.append(str(src))
+            cmd.extend(str(s) for s in srcs)
 
             res = subprocess.run(cmd, capture_output=True, text=True, timeout=120, check=False)
             cert_data = json.loads(cert_json.read_text(encoding="utf-8")) if cert_json.is_file() else {}
@@ -524,7 +847,8 @@ def main() -> int:
                 print(
                     f"  [FAIL] {cid}: rc={res.returncode} no_bin={no_binary} "
                     f"gate={actual_gate} (exp {case['expected_gate']}) "
-                    f"diag={actual_diag} (exp {case['expected_diagnostic']})"
+                    f"diag={actual_diag} (exp {case['expected_diagnostic']}) "
+                    f"stderr={res.stderr.strip()}"
                 )
             else:
                 print(f"  [REJECTED OK] {cid}: gate={actual_gate} diag={actual_diag or 'ub_alarm'} no_binary=True")
@@ -532,7 +856,8 @@ def main() -> int:
             adversarial_results.append(
                 {
                     "id": cid,
-                    "source": str(case["source"]),
+                    "source": str(case["sources"][0]),
+                    "sources": list(case["sources"]),
                     "category": str(case["category"]),
                     "expected_gate": case["expected_gate"],
                     "actual_gate": actual_gate,
@@ -548,11 +873,17 @@ def main() -> int:
     total_cert_eva = sum(int(m["certified_eva_functions"]) for m in showcase_results)
     rw_total_fns = sum(int(m["functions_validated"]) for m in realworld_results)
     rw_total_cert_eva = sum(int(m["certified_eva_functions"]) for m in realworld_results)
+    mt_total_fns = sum(int(m["functions_validated"]) for m in multitu_results)
+    mt_total_cert_eva = sum(int(m["certified_eva_functions"]) for m in multitu_results)
     ub_cases = [c for c in adversarial_results if c["category"] == "ub_gate"]
     br_cases = [c for c in adversarial_results if c["category"] == "bridge_gate"]
+    mt_cases = [c for c in adversarial_results if c["category"] == "multitu_gate"]
+    xa_cases = [c for c in adversarial_results if c["category"] == "cross_arch_gate"]
 
     report: dict[str, Any] = {
-        "schema_version": "1.1",
+        "schema_version": "2.0",
+        "framac_stack": "38-Core Verified Frama-C Stack",
+        "verified_cores": 38,
         "status": "passed" if all_ok else "failed",
         "showcase_total": len(showcase_results),
         "showcase_passed": sum(1 for m in showcase_results if m["passed"]),
@@ -581,14 +912,41 @@ def main() -> int:
                 if e.get("status") == "certified"
             ],
         },
+        "multitu_total": len(multitu_results),
+        "multitu_passed": sum(1 for m in multitu_results if m["passed"]),
+        "multitu_oracle_4way_parity_all_ok": all(m["oracle_4way_parity_ok"] for m in multitu_results),
+        "multitu_certified_eva_summary": {
+            "total_functions_validated": mt_total_fns,
+            "certified_eva_functions": mt_total_cert_eva,
+            "tcb_reduced_function_names": [
+                f"{m['id']}::{e['function']}"
+                for m in multitu_results
+                for e in m["certified_eva_results"]
+                if e.get("status") == "certified"
+            ],
+        },
+        "cross_arch_targets": CROSS_ARCH_TARGETS,
+        "cross_arch_module_ids": CROSS_ARCH_MODULE_IDS,
+        "cross_arch_matrix_total": len(cross_arch_results),
+        "cross_arch_matrix_passed": sum(1 for r in cross_arch_results if r["passed"]),
+        "cross_arch_parity_all_ok": all(
+            r["passed"] and r["elf_arch_verified"] and r["x86_64_parity_ok"] and r["cross_gcc_parity_ok"]
+            for r in cross_arch_results
+        ),
         "adversarial_total": len(adversarial_results),
         "adversarial_passed": sum(1 for c in adversarial_results if c["passed"]),
         "adversarial_ub_gate_total": len(ub_cases),
         "adversarial_ub_gate_passed": sum(1 for c in ub_cases if c["passed"]),
         "adversarial_bridge_gate_total": len(br_cases),
         "adversarial_bridge_gate_passed": sum(1 for c in br_cases if c["passed"]),
+        "adversarial_multitu_gate_total": len(mt_cases),
+        "adversarial_multitu_gate_passed": sum(1 for c in mt_cases if c["passed"]),
+        "adversarial_cross_arch_gate_total": len(xa_cases),
+        "adversarial_cross_arch_gate_passed": sum(1 for c in xa_cases if c["passed"]),
         "showcase_modules": showcase_results,
         "realworld_modules": realworld_results,
+        "multitu_modules": multitu_results,
+        "cross_arch_matrix": cross_arch_results,
         "adversarial_cases": adversarial_results,
     }
 

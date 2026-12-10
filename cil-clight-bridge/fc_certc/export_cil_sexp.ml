@@ -961,6 +961,41 @@ let export_all (out_path : string) =
   let globals = ref [] in
   let functions = ref [] in
   let user_fundecs = ref [] in
+  let exports = ref [] in
+  let defined_syms : (string, unit) Hashtbl.t = Hashtbl.create 32 in
+  let import_tbl : (string, J.t) Hashtbl.t = Hashtbl.create 16 in
+  let import_order = ref [] in
+  let is_internal_extern_name nm =
+    String.starts_with ~prefix:"__fc_" nm ||
+    String.starts_with ~prefix:"__builtin_" nm ||
+    String.starts_with ~prefix:"__compcert_" nm ||
+    String.starts_with ~prefix:"Frama_C_" nm
+  in
+  let export_param_type (t : typ) : J.t =
+    match (Ast_types.C.unroll t).tnode with
+    | TArray (et, _) ->
+      export_type (mk_typ (TPtr et))
+    | _ -> export_type t
+  in
+  let export_fn_sig_type (vty : typ) : J.t =
+    match (Ast_types.C.unroll vty).tnode with
+    | TFun (ret, args_opt, _) ->
+      let args =
+        match args_opt with
+        | None -> []
+        | Some lst -> List.map (fun (_, at, _) -> export_param_type at) lst
+      in
+      `Assoc [ ("kind", str "function"); ("ret", export_type ret); ("args", `List args) ]
+    | _ -> export_type vty
+  in
+  List.iter (fun g ->
+    match g with
+    | GFun (fd, loc) when is_user_loc loc ->
+      Hashtbl.replace defined_syms fd.svar.vname ()
+    | GVar (vi, _, loc) when is_user_loc loc ->
+      Hashtbl.replace defined_syms vi.vname ()
+    | _ -> ()
+  ) file.globals;
   List.iter (fun g ->
     match g with
     | GCompTag (ci, loc) when is_user_loc loc ->
@@ -1033,7 +1068,16 @@ let export_all (out_path : string) =
           ("readonly", bool_j readonly);
           ("volatile", bool_j volatile);
           ("init", `List init_j);
-        ]) :: !globals
+        ]) :: !globals;
+      if vi.vstorage <> Static then
+        exports :=
+          (`Assoc [
+            ("name", str vi.vname);
+            ("is_func", bool_j false);
+            ("type", export_type vi.vtype);
+            ("readonly", bool_j readonly);
+            ("volatile", bool_j volatile);
+          ]) :: !exports
     | GFun (fd, loc) when is_user_loc loc ->
       user_fundecs := fd :: !user_fundecs;
       let ret_ty =
@@ -1056,15 +1100,69 @@ let export_all (out_path : string) =
           ("params", `List (List.map export_var fd.sformals));
           ("locals", `List (List.map export_var fd.slocals));
           ("body", export_stmt_list fd.sbody.bstmts);
-        ]) :: !functions
+        ]) :: !functions;
+      if fd.svar.vstorage <> Static then begin
+        let param_tys = List.map (fun vi -> export_type vi.vtype) fd.sformals in
+        let fn_ty = `Assoc [
+          ("kind", str "function");
+          ("ret", export_type ret_ty);
+          ("args", `List param_tys);
+        ] in
+        exports :=
+          (`Assoc [
+            ("name", str fd.svar.vname);
+            ("is_func", bool_j true);
+            ("type", fn_ty);
+            ("readonly", bool_j false);
+            ("volatile", bool_j false);
+          ]) :: !exports
+      end
+    | GFunDecl (_, vi, loc) when is_user_loc loc ->
+      if not (Hashtbl.mem defined_syms vi.vname) &&
+         not (is_internal_extern_name vi.vname) &&
+         not (Hashtbl.mem import_tbl vi.vname) then begin
+        let entry = `Assoc [
+          ("name", str vi.vname);
+          ("is_func", bool_j true);
+          ("type", export_fn_sig_type vi.vtype);
+          ("readonly", bool_j false);
+          ("volatile", bool_j false);
+        ] in
+        Hashtbl.replace import_tbl vi.vname entry;
+        import_order := vi.vname :: !import_order
+      end
+    | GVarDecl (vi, loc) when is_user_loc loc ->
+      if not (Hashtbl.mem defined_syms vi.vname) &&
+         not (is_internal_extern_name vi.vname) &&
+         not (Hashtbl.mem import_tbl vi.vname) then begin
+        let is_fn =
+          match (Ast_types.C.unroll vi.vtype).tnode with
+          | TFun _ -> true
+          | _ -> false
+        in
+        let entry = `Assoc [
+          ("name", str vi.vname);
+          ("is_func", bool_j is_fn);
+          ("type", if is_fn then export_fn_sig_type vi.vtype else export_type vi.vtype);
+          ("readonly", bool_j (if is_fn then false else is_type_const vi.vtype));
+          ("volatile", bool_j (if is_fn then false else is_type_volatile vi.vtype));
+        ] in
+        Hashtbl.replace import_tbl vi.vname entry;
+        import_order := vi.vname :: !import_order
+      end
     | _ -> ()
   ) file.globals;
+  let imports =
+    List.filter_map (fun nm -> Hashtbl.find_opt import_tbl nm) (List.rev !import_order)
+  in
   let root =
     `Assoc [
       ("machdep", machdep_j);
       ("composites", `List (List.rev !composites));
       ("globals", `List (List.rev !globals));
       ("functions", `List (List.rev !functions));
+      ("exports", `List (List.rev !exports));
+      ("imports", `List imports);
       ("properties", export_properties ());
       ("eva_invariants", export_eva_invariants (List.rev !user_fundecs));
     ]

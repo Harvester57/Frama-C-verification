@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>fc-certc v2 Assurance Certificate - list.c, queue.c, main.c</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         max-width: 1020px; margin: 24px auto; padding: 0 20px; color: #1b2430; background: #f7f9fc; }
+  h1 { font-size: 1.6rem; margin-bottom: 4px; }
+  h2 { font-size: 1.15rem; margin-top: 24px; border-bottom: 1px solid #d0d7de; padding-bottom: 4px; }
+  .card { background: #ffffff; border: 1px solid #d0d7de; border-radius: 6px; padding: 16px 20px; margin: 14px 0; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 12px; font-weight: 600; font-size: 0.85rem; }
+  .ok { background: #dafbe1; color: #116329; }
+  .err { background: #ffebe9; color: #cf222e; }
+  .warn { background: #fff8c5; color: #9a6700; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #e6ebf1; vertical-align: top; }
+  th { background: #f3f6fa; font-weight: 600; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.86rem; word-break: break-all; }
+  .meta { color: #57606a; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>fc-certc v2 Full-Stack C99 Assurance Certificate</h1>
+    <div class="meta">
+      Status: <span class="pill ok">CERTIFIED</span>
+      &nbsp;|&nbsp; Target: <code>x86_64-linux</code>
+      &nbsp;|&nbsp; Machdep: <code>gcc_x86_64</code>
+      &nbsp;|&nbsp; TUs: <code>3</code>
+      &nbsp;|&nbsp; Generated: <code>2026-12-10T08:00:53Z</code>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>1. Traceability Chain (Source to Binary)</h2>
+    <table>
+      <tbody>
+        <tr><th>Source Entry</th><td><code>list.c, queue.c, main.c</code></td></tr>
+        <tr><th>Combined Source SHA-256</th><td><code>abd8b00266ed305918ca407f484b3de65c724ce0b334e7247755180f29319777</code></td></tr>
+        <tr><th>Preprocessed SHA-256</th><td><code>251da91f0b24d5b51ae56e65e25bb216aa8cb1afaa989d5b3d34e85757a49211</code></td></tr>
+        <tr><th>Failed Gate (if any)</th><td><code>none</code></td></tr>
+        <tr><th>Output Binary</th><td><code>09_multitu_freertos_queue.ccomp.bin</code></td></tr>
+        <tr><th>Binary SHA-256</th><td><code>f28c2b676343dace26c321e8e4462374b0e40dc775c277033a4185f9c7d6f5af</code></td></tr>
+        <tr><th>Target ELF Machine</th><td><code>Advanced Micro Devices X86-64</code> (expected <code>EM_X86_64</code>; verified: <code>True</code>)</td></tr>
+        
+      </tbody>
+    </table>
+    <h3>Multi-TU Source Provenance</h3><table><thead><tr><th>Translation Unit</th><th>Source SHA-256</th><th>Preprocessed SHA-256</th></tr></thead><tbody><tr><td><code>list.c</code></td><td><code>942809b7689624187450f266ef7778df216ef854949507ed30151467ba6ff20d</code></td><td><code>f11d24f004f0aff7bab5da0f4260b9392e1711db3d18b7d209e3d155d874bb0a</code></td></tr><tr><td><code>queue.c</code></td><td><code>77b34a0070ca7aae886bba8ebb754f2bb408347b47aa6326ebf8ed0cff9af6db</code></td><td><code>b01cf3ec970e3b60da8edf605d53c54fdc577e0ca802a60f38d65a9c94b92458</code></td></tr><tr><td><code>main.c</code></td><td><code>17c2b4aaf46e47462ff9ede2a5d370f4bd5ed89ad9ba248cc9a5cf539c37e719</code></td><td><code>79b20fda7f443f188c5cace0b13d593a36d7f7fa775f6029bf4d777937493626</code></td></tr></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>2. Verified Frama-C Gate (38-Core Verified Stack)</h2>
+    <table>
+      <tbody>
+        <tr><th>Analyzer</th><td><code>frama-c-verified</code> (35.0~~dev (Bromine); 38 Rocq-verified cores)</td></tr>
+        <tr><th>WP Enabled</th><td><code>False</code></td></tr>
+        <tr><th>UB &amp; Spec Gate</th><td><span class="pill ok">PASSED</span></td></tr>
+        <tr><th>RTE / Eva Alarms</th><td>0 / 0 Valid</td></tr>
+        <tr><th>ACSL Contracts &amp; Assertions</th><td>2 / 2 Valid</td></tr>
+      </tbody>
+    </table>
+    
+  </div>
+
+  <div class="card">
+    <h2>3. Machine-Checked CIL &lt;-&gt; CompCert Clight &amp; Multi-TU Bridge (Rocq 9.2)</h2>
+    <table>
+      <tbody>
+        <tr><th>Rocq Core Module</th><td><code>CilClightBridge_core</code> (The Rocq Prover, version 9.2)</td></tr>
+        <tr><th>Proved Statements</th><td>123 Theorems + 224 Lemmas = 347 (Admitted: 0 | Custom axioms: 0)</td></tr>
+        <tr><th>Print Assumptions Audit</th><td>85 Closed, 15 Stdlib.Reals-only, 23 Stdlib.Reals + CompCert Events</td></tr>
+        <tr><th>Machdep Lockstep</th><td><span class="pill ok">ok</span></td></tr>
+        <tr><th>Composite Layout Check</th><td><span class="pill ok">ok</span> (8 composites)</td></tr>
+        <tr><th>Program Translation Validation</th><td><span class="pill ok">ok</span> </td></tr>
+        <tr><th>Multi-TU Link Validation</th><td><span class='pill ok'>ok</span> (3 TUs; whitelisted externs: <code>putchar(int) -&gt; int</code>)</td></tr>
+      </tbody>
+    </table>
+    <h3>Per-Function Validation Verdicts</h3>
+    <table>
+      <thead><tr><th>Function</th><th>Verdict</th><th>Diagnostic</th></tr></thead>
+      <tbody><tr><td><code>vListInitialise</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>vListInitialiseItem</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>vListInsertEnd</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>vListInsertSorted</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>uxListRemove</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>xQueueInit</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>xQueueSendToBack</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>xQueueReceive</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>xQueuePeek</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>uxQueueMessagesWaiting</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>xQueueRegisterWaiter</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>xQueueWakeNextWaiter</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>fnv1a_step</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>print_hex32</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>main</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr></tbody>
+    </table>
+    <h3>CertifiedEvaChecker Post-Fixpoint Verification (TCB Reduction)</h3>
+    <table>
+      <thead><tr><th>Function</th><th>Status</th><th>CFG Nodes / Note</th></tr></thead>
+      <tbody><tr><td><code>vListInitialise</code></td><td><span class='pill warn'>outside_fragment</span></td><td>unsupported memory store target</td></tr><tr><td><code>vListInitialiseItem</code></td><td><span class='pill warn'>outside_fragment</span></td><td>unsupported memory store target</td></tr><tr><td><code>vListInsertEnd</code></td><td><span class='pill warn'>outside_fragment</span></td><td>unsupported struct field load</td></tr><tr><td><code>vListInsertSorted</code></td><td><span class='pill warn'>outside_fragment</span></td><td>unsupported struct field load</td></tr><tr><td><code>uxListRemove</code></td><td><span class='pill warn'>outside_fragment</span></td><td>unsupported struct field load</td></tr><tr><td><code>xQueueInit</code></td><td><span class='pill warn'>outside_fragment</span></td><td>unverified callee: vListInitialise</td></tr><tr><td><code>xQueueSendToBack</code></td><td><span class='pill warn'>outside_fragment</span></td><td>non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=518)</td></tr><tr><td><code>xQueueReceive</code></td><td><span class='pill warn'>outside_fragment</span></td><td>non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=518)</td></tr><tr><td><code>xQueuePeek</code></td><td><span class='pill warn'>outside_fragment</span></td><td>non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=518)</td></tr><tr><td><code>uxQueueMessagesWaiting</code></td><td><span class='pill ok'>certified</span></td><td>3</td></tr><tr><td><code>xQueueRegisterWaiter</code></td><td><span class='pill warn'>outside_fragment</span></td><td>unverified callee: vListInsertSorted</td></tr><tr><td><code>xQueueWakeNextWaiter</code></td><td><span class='pill warn'>outside_fragment</span></td><td>unsupported struct field load</td></tr><tr><td><code>fnv1a_step</code></td><td><span class='pill ok'>certified</span></td><td>10</td></tr><tr><td><code>print_hex32</code></td><td><span class='pill ok'>certified</span></td><td>13</td></tr><tr><td><code>main</code></td><td><span class='pill warn'>outside_fragment</span></td><td>unverified callee: xQueueInit</td></tr></tbody>
+    </table>
+    <h3>Machine-Checked Bridge Theorems</h3>
+    <ul><li><code>MachdepLockstep.check_machdep_x86_64_ok</code></li><li><code>MachdepLockstep.check_machdep_aarch64_ok</code></li><li><code>MachdepLockstep.check_machdep_riscv64_ok</code></li><li><code>MachdepLockstep.check_machdep_char_signed_agree</code></li><li><code>MachdepLockstep.check_machdep_aarch64_char_unsigned_agree</code></li><li><code>MachdepLockstep.check_machdep_riscv64_char_unsigned_agree</code></li><li><code>MachdepLockstep.check_composite_env_sizeof_agree</code></li><li><code>MachdepLockstep.check_composite_env_alignof_agree</code></li><li><code>MachdepLockstep.check_composite_env_field_offset_agree</code></li><li><code>ValidatorSoundness.validate_expr_eval_sound</code></li><li><code>ValidatorSoundness.validate_stmt_core_sound</code></li><li><code>ValidatorSoundness.validate_function_body_sound</code></li><li><code>ValidatorSoundness.full_stack_ub_freedom_handoff</code></li><li><code>MultiTuLink.validate_multi_tu_checks_each_tu</code></li><li><code>MultiTuLink.validate_multi_tu_no_dup_exports</code></li><li><code>MultiTuLink.validate_multi_tu_resolves_imports</code></li><li><code>MultiTuLink.validate_multi_tu_compcert_link_list_sound</code></li><li><code>MultiTuLink.validate_multi_tu_whole_program_ub_freedom</code></li><li><code>CertifiedEvaChecker.check_cfg_fixpoint_inductive</code></li><li><code>CertifiedEvaChecker.check_cfg_fixpoint_no_bounds_alarm</code></li></ul>
+  </div>
+
+  <div class="card">
+    <h2>4. Stock CompCert 3.18 Compilation</h2>
+    <table>
+      <tbody>
+        <tr><th>Compiler</th><td><code>ccomp</code> (coq-compcert.3.18; banner: The CompCert C verified compiler, version 3.17)</td></tr>
+        <tr><th>Flags</th><td><code>-O2</code></td></tr>
+        <tr><th>Compilation Status</th><td><span class="pill ok">COMPILED</span></td></tr>
+        <tr><th>ELF Description</th><td><code>ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=2feee8eaa4b875e8e5f095504262f3de70b75824, for GNU/Linux 3.2.0, not stripped</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

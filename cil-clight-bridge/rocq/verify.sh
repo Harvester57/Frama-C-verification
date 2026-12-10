@@ -22,6 +22,7 @@ ROCQ_FILES=(
   CilClightNormalize.v
   CilClightValidator.v
   ValidatorSoundness.v
+  MultiTuLink.v
   CertifiedEvaDomain.v
   CertifiedEvaBinopSound.v
   CertifiedEvaExprSound.v
@@ -299,6 +300,7 @@ FILE_MAX_CLASS = {
     "CilClightNormalize": "reals_compcert",
     "CilClightValidator": "closed",
     "ValidatorSoundness": "reals_compcert",
+    "MultiTuLink": "reals_compcert",
     "CertifiedEvaDomain": "reals",
     "CertifiedEvaBinopSound": "reals",
     "CertifiedEvaExprSound": "reals",
@@ -392,6 +394,7 @@ core_not_closed = [
         or t.startswith("CilClightPostInc.")
         or t.startswith("CilClightNormalize.")
         or t.startswith("ValidatorSoundness.")
+        or t.startswith("MultiTuLink.")
         or t.startswith("CertifiedEvaChecker.")
     )
 ]
@@ -483,12 +486,14 @@ import pathlib, re, sys
 
 BRIDGE_CORE = """
 api_x86_64_cil_machdep api_x86_64_compcert_cfg
+api_aarch64_cil_machdep api_aarch64_compcert_cfg
+api_riscv64_cil_machdep api_riscv64_compcert_cfg
 api_error_code api_error_detail
 api_check_machdep api_check_composite_env
 api_cil_sizeof api_cil_alignof
 api_validate_type api_validate_lval api_validate_expr
 api_validate_stmt api_validate_global api_validate_function
-api_validate_program
+api_validate_program api_validate_multi_tu
 api_norm_cil_body api_norm_clight_body
 api_abs_eval_expr api_abs_expr_ub_free api_check_cfg_fixpoint
 api_check_cfg_fixpoint_ext api_check_cfg_module
@@ -511,6 +516,16 @@ let () =
   (* 1. Machdep lockstep *)
   check "x86_64 machdep ok"
     (api_check_machdep api_x86_64_cil_machdep api_x86_64_compcert_cfg = VOk ());
+  check "aarch64 machdep ok"
+    (api_check_machdep api_aarch64_cil_machdep api_aarch64_compcert_cfg = VOk ());
+  check "riscv64 machdep ok"
+    (api_check_machdep api_riscv64_cil_machdep api_riscv64_compcert_cfg = VOk ());
+  check "x86_64 on aarch64 rejected"
+    (match api_check_machdep api_x86_64_cil_machdep api_aarch64_compcert_cfg with
+     | VErr (MachdepMismatch _) -> true | _ -> false);
+  check "x86_64 on riscv64 rejected"
+    (match api_check_machdep api_x86_64_cil_machdep api_riscv64_compcert_cfg with
+     | VErr (MachdepMismatch _) -> true | _ -> false);
   let bad_md = Mk_cil_machdep
     (z 8, false, false, z 2, z 4, z 8, z 8, z 4, z 8,
      z 2, z 4, z 8, z 8, z 4, z 8, z 8) in
@@ -565,6 +580,29 @@ let () =
   let cprog = Mk_cil_program (api_x86_64_cil_machdep, [comp_ok], [g], [cfn], z 1) in
   let kprog = Mk_clight_program (api_x86_64_compcert_cfg, [comp_ok], [g], [kfn], z 1) in
   check "program ok" (api_validate_program cprog kprog = VOk ());
+  (* 4b. Multi-TU link validation *)
+  let sig_main = Mk_sym_sig (z 1, true, BTfunction ([t_i32s], t_i32s), false, false) in
+  let sig_helper = Mk_sym_sig (z 10, true, BTfunction ([t_i32s], t_i32s), false, false) in
+  let sig_helper_bad = Mk_sym_sig (z 10, true, BTfunction ([t_i32u], t_i32s), false, false) in
+  let sig_putchar = Mk_sym_sig (z 50, true, BTfunction ([t_i32s], t_i32s), false, false) in
+  let cfn_h = Mk_cil_function (z 10, t_i32s, [(z 2, t_i32s)], [], CSReturn (Some (CEVar (z 2, t_i32s)))) in
+  let kfn_h = Mk_clight_function (z 10, t_i32s, [(z 2, t_i32s)], [], [], KSReturn (Some (KEVar (z 2, t_i32s)))) in
+  let cp_h = Mk_cil_program (api_x86_64_cil_machdep, [comp_ok], [], [cfn_h], z 1) in
+  let kp_h = Mk_clight_program (api_x86_64_compcert_cfg, [comp_ok], [], [kfn_h], z 1) in
+  let tu1 = Mk_tu_unit (z 1, cp_h, kp_h, [sig_helper], []) in
+  let tu2_ok = Mk_tu_unit (z 2, cprog, kprog, [sig_main], [sig_helper; sig_putchar]) in
+  let tu2_bad_sig = Mk_tu_unit (z 2, cprog, kprog, [sig_main], [sig_helper_bad]) in
+  check "multi-tu ok with whitelist"
+    (api_validate_multi_tu [sig_putchar] [tu1; tu2_ok] = VOk ());
+  check "multi-tu rejects unresolved extern"
+    (match api_validate_multi_tu [] [tu1; tu2_ok] with
+     | VErr (UnresolvedExtern _) -> true | _ -> false);
+  check "multi-tu rejects cross-tu signature mismatch"
+    (match api_validate_multi_tu [] [tu1; tu2_bad_sig] with
+     | VErr (CrossTuInterfaceMismatch _) -> true | _ -> false);
+  check "multi-tu rejects duplicate strong symbol"
+    (match api_validate_multi_tu [] [tu1; tu1] with
+     | VErr (DuplicateStrongSymbol _) -> true | _ -> false);
   (* 5. CertifiedEvaChecker post-fixpoint check *)
   let env0 = [(z 1, AVInt (z 0, z 10))] in
   let add1 = KEBinop (BAdd, KETemp (z 1, t_i32s), KEConstInt (z 1, t_i32s), t_i32s) in
@@ -701,8 +739,8 @@ if not_closed_nw:
     sys.exit(f"ERROR: NegativeWitnesses theorems not Closed under global context: {not_closed_nw}")
 
 entries = re.findall(r"^\s*WITNESS\s+stem=([a-z0-9_]+)\s+class=([a-z]+)\s*$", nw_raw, re.M)
-if len(entries) < 9:
-    sys.exit(f"ERROR: Expected at least 9 WITNESS entries in NegativeWitnesses.v, found {len(entries)}")
+if len(entries) < 14:
+    sys.exit(f"ERROR: Expected at least 14 WITNESS entries in NegativeWitnesses.v, found {len(entries)}")
 
 witnesses = []
 for stem, cls in entries:
@@ -786,11 +824,13 @@ report = {
         "mode": "upstream_coq_compcert_3_18_clight_bridge",
         "upstream_reference": (
             "coq-compcert 3.18 (compcert.lib.{Integers,Floats,Maps,Coqlib}, "
-            "compcert.common.{Values,Memory,Events,Errors,AST}, "
+            "compcert.common.{Values,Memory,Events,Errors,AST,Linking}, "
             "compcert.x86_64.Archi, compcert.cfrontend.{Ctypes,Cop,Clight,ClightBigstep})"
         ),
         "soundness_theorem_count": theorems_by_file["ValidatorSoundness.v"],
         "soundness_lemma_count": lemmas_by_file["ValidatorSoundness.v"],
+        "multitu_theorem_count": theorems_by_file["MultiTuLink.v"],
+        "multitu_lemma_count": lemmas_by_file["MultiTuLink.v"],
         "certified_eva_theorem_count": theorems_by_file["CertifiedEvaChecker.v"],
         "certified_eva_lemma_count": lemmas_by_file["CertifiedEvaChecker.v"],
         "machdep_theorem_count": theorems_by_file["MachdepLockstep.v"],

@@ -1,0 +1,276 @@
+{
+  "schema_version": "2.0",
+  "tool": "fc-certc",
+  "status": "certified",
+  "failed_gate": null,
+  "timestamp_utc": "2026-12-10T08:00:55Z",
+  "target": "x86_64-linux",
+  "machdep": "gcc_x86_64",
+  "source": {
+    "path": "chacha20_core.c, tlv_framing.c, main.c",
+    "sha256": "c7cad9198244ae6be65c10f00df60c5028d0cd2561f09097b2edf8e7e057357f",
+    "preprocessed_sha256": "e97190cf1927da25ac6926df761a7aa38fe339e06a4fc1480162d65168412471",
+    "multi_tu": true,
+    "tu_count": 3,
+    "translation_units": [
+      {
+        "path": "chacha20_core.c",
+        "sha256": "5684d676c5fb3c9e3e9f527a32b4464429479f28b6aba2b19bf9acf7bdb2c6a1",
+        "preprocessed_sha256": "945bba239ce511b24335c6ed033e3f60a09a3ea918acb89ac4598f2574e9dcbb"
+      },
+      {
+        "path": "tlv_framing.c",
+        "sha256": "bb88d0c676b596533eb5a8adee7810956e06b2c9dd185ad8f8b11b2e14609bef",
+        "preprocessed_sha256": "b7b82fe76e23cf5a9bc4d0935ace22dcc075cf7d4b3fd12b777e02720030a1c6"
+      },
+      {
+        "path": "main.c",
+        "sha256": "b3690a40e5bab41df2d2d69ab965e1a2005333976554d08b8ad906ffb920fe2f",
+        "preprocessed_sha256": "92aa8b99507955609d1ce4ac3db96c11a66d936d20f54b32ac481445efe63648"
+      }
+    ]
+  },
+  "framac_verification": {
+    "tool": "frama-c-verified",
+    "dropin_version": "38-Core Verified Frama-C Stack",
+    "verified_cores": 38,
+    "version": "35.0~~dev (Bromine)",
+    "wp_enabled": false,
+    "slevel": 128,
+    "ub_and_spec_gate": {
+      "gate_passed": true,
+      "properties_checked": 2,
+      "alarms_total": 0,
+      "alarms_valid": 0,
+      "alarms_unproved": 0,
+      "acsl_total": 2,
+      "acsl_valid": 2,
+      "acsl_unproved": 0,
+      "wp_mutual_induction_cycles": 0,
+      "failing_properties": []
+    }
+  },
+  "rocq_bridge_core": {
+    "module": "CilClightBridge_core",
+    "rocq_report_present": true,
+    "rocq_report_sha256": "3a2f39fa37fe382630552ec0f96d17e432b0dfa7c621ff7d4fa55dc542426483",
+    "rocq_version": "The Rocq Prover, version 9.2",
+    "ocaml_version": "5.5.2",
+    "status": "passed",
+    "admitted_count": 0,
+    "zero_custom_axioms": true,
+    "theorem_count": 123,
+    "lemma_count": 224,
+    "total_proved_statements": 347,
+    "assumptions_checked": 123,
+    "closed_under_global_context_count": 85,
+    "stdlib_reals_only_count": 15,
+    "stdlib_reals_and_compcert_count": 23,
+    "extracted_sha256": {
+      "extracted/cil_clight_bridge_core_rocq.ml": "f6c7840f166f45129cdb282b5a514ee9914eb486b1eb20b943575c8a49b4f618",
+      "extracted/cil_clight_bridge_core_rocq.mli": "e54dc541815c65f0e213d37e4d80c81cb9abb761561b91b94338d1ac59d212dd"
+    },
+    "key_theorems": [
+      "MachdepLockstep.check_machdep_x86_64_ok",
+      "MachdepLockstep.check_machdep_aarch64_ok",
+      "MachdepLockstep.check_machdep_riscv64_ok",
+      "MachdepLockstep.check_machdep_char_signed_agree",
+      "MachdepLockstep.check_machdep_aarch64_char_unsigned_agree",
+      "MachdepLockstep.check_machdep_riscv64_char_unsigned_agree",
+      "MachdepLockstep.check_composite_env_sizeof_agree",
+      "MachdepLockstep.check_composite_env_alignof_agree",
+      "MachdepLockstep.check_composite_env_field_offset_agree",
+      "ValidatorSoundness.validate_expr_eval_sound",
+      "ValidatorSoundness.validate_stmt_core_sound",
+      "ValidatorSoundness.validate_function_body_sound",
+      "ValidatorSoundness.full_stack_ub_freedom_handoff",
+      "MultiTuLink.validate_multi_tu_checks_each_tu",
+      "MultiTuLink.validate_multi_tu_no_dup_exports",
+      "MultiTuLink.validate_multi_tu_resolves_imports",
+      "MultiTuLink.validate_multi_tu_compcert_link_list_sound",
+      "MultiTuLink.validate_multi_tu_whole_program_ub_freedom",
+      "CertifiedEvaChecker.check_cfg_fixpoint_inductive",
+      "CertifiedEvaChecker.check_cfg_fixpoint_no_bounds_alarm"
+    ]
+  },
+  "bridge_validation": {
+    "status": "ok",
+    "mode": "multi_tu",
+    "target": "x86_64-linux",
+    "machdep_check": "ok",
+    "composite_env_check": "ok",
+    "program_validation": "ok",
+    "multi_tu_link_validation": "ok",
+    "tu_count": 3,
+    "tus": [
+      {
+        "tu_index": 1,
+        "tu_name": "chacha20_core.light.c",
+        "per_tu_status": "ok",
+        "composites_checked": 1,
+        "globals_checked": 1,
+        "functions_checked": 4,
+        "exports_count": 5,
+        "imports_count": 0
+      },
+      {
+        "tu_index": 2,
+        "tu_name": "tlv_framing.light.c",
+        "per_tu_status": "ok",
+        "composites_checked": 2,
+        "globals_checked": 1,
+        "functions_checked": 3,
+        "exports_count": 4,
+        "imports_count": 1
+      },
+      {
+        "tu_index": 3,
+        "tu_name": "main.light.c",
+        "per_tu_status": "ok",
+        "composites_checked": 2,
+        "globals_checked": 0,
+        "functions_checked": 3,
+        "exports_count": 1,
+        "imports_count": 5
+      }
+    ],
+    "whitelisted_externs": [
+      "putchar(int) -> int"
+    ],
+    "composites_checked": 5,
+    "globals_checked": 2,
+    "functions_checked": 10,
+    "functions": [
+      {
+        "function": "cc_rotl32",
+        "status": "ok"
+      },
+      {
+        "function": "cc_quarter_round",
+        "status": "ok"
+      },
+      {
+        "function": "cc_block",
+        "status": "ok"
+      },
+      {
+        "function": "cc_xor_bytes",
+        "status": "ok"
+      },
+      {
+        "function": "tlv_compute_tag",
+        "status": "ok"
+      },
+      {
+        "function": "tlv_encode_encrypted",
+        "status": "ok"
+      },
+      {
+        "function": "tlv_decode_encrypted",
+        "status": "ok"
+      },
+      {
+        "function": "fnv1a_u32",
+        "status": "ok"
+      },
+      {
+        "function": "print_hex32",
+        "status": "ok"
+      },
+      {
+        "function": "main",
+        "status": "ok"
+      }
+    ],
+    "certified_eva_enabled": true,
+    "certified_eva_functions": 4,
+    "certified_eva_results": [
+      {
+        "function": "cc_rotl32",
+        "status": "certified",
+        "cfg_nodes": 4,
+        "mem_slots": 0,
+        "module_dag_verified": true,
+        "eva_vars_exported": 5
+      },
+      {
+        "function": "cc_quarter_round",
+        "status": "outside_fragment",
+        "reason": "non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=524)",
+        "cfg_nodes": 29,
+        "eva_vars_exported": 5
+      },
+      {
+        "function": "cc_block",
+        "status": "outside_fragment",
+        "reason": "unverified callee: cc_quarter_round",
+        "eva_vars_exported": 3
+      },
+      {
+        "function": "cc_xor_bytes",
+        "status": "outside_fragment",
+        "reason": "unverified callee: cc_block",
+        "eva_vars_exported": 9
+      },
+      {
+        "function": "tlv_compute_tag",
+        "status": "certified",
+        "cfg_nodes": 16,
+        "mem_slots": 0,
+        "module_dag_verified": true,
+        "eva_vars_exported": 6
+      },
+      {
+        "function": "tlv_encode_encrypted",
+        "status": "outside_fragment",
+        "reason": "unverified callee: cc_xor_bytes",
+        "eva_vars_exported": 8
+      },
+      {
+        "function": "tlv_decode_encrypted",
+        "status": "outside_fragment",
+        "reason": "unverified callee: cc_xor_bytes",
+        "eva_vars_exported": 11
+      },
+      {
+        "function": "fnv1a_u32",
+        "status": "certified",
+        "cfg_nodes": 10,
+        "mem_slots": 0,
+        "module_dag_verified": true,
+        "eva_vars_exported": 4
+      },
+      {
+        "function": "print_hex32",
+        "status": "certified",
+        "cfg_nodes": 13,
+        "mem_slots": 0,
+        "module_dag_verified": true,
+        "eva_vars_exported": 4
+      },
+      {
+        "function": "main",
+        "status": "outside_fragment",
+        "reason": "unverified callee: tlv_encode_encrypted",
+        "eva_vars_exported": 8
+      }
+    ]
+  },
+  "compcert_compilation": {
+    "compiler": "ccomp",
+    "opam_package": "coq-compcert.3.18",
+    "banner_version": "The CompCert C verified compiler, version 3.17",
+    "flags": [
+      "-O2"
+    ],
+    "compiled": true,
+    "output_path": "10_multitu_crypto_pipeline.ccomp.bin",
+    "binary_sha256": "28a0563f9ec16fed0c8508c5d4d6388628aaa9bf2659067a6f2e51edf8a80183",
+    "binary_size_bytes": 16352,
+    "elf_machine_expected": "EM_X86_64",
+    "elf_machine_observed": "Advanced Micro Devices X86-64",
+    "elf_arch_verified": true,
+    "file_description": "ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=8e187afb0542db676cab10c50b773ca76db9c5af, for GNU/Linux 3.2.0, not stripped",
+    "qemu_execution": null
+  }
+}
