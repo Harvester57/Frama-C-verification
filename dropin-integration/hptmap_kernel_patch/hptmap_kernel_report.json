@@ -1,0 +1,586 @@
+{
+  "layer": "hptmap_kernel_patch",
+  "status": "passed",
+  "framac_version": "35.0~~dev (Bromine)",
+  "framac_commit": "438c6df4c2ad8f2de022cf866ed56a30e685117a",
+  "build": {
+    "standalone_seconds": 54.749,
+    "v5_composed_seconds": 95.178,
+    "fclib_inline_tests_standalone": "passed",
+    "fclib_inline_tests_v5_composed": "passed"
+  },
+  "composition": {
+    "passed": true,
+    "hptmap_patch_files": [
+      "src/lib/utils/hptmap.ml",
+      "src/lib/utils/hptset.ml"
+    ],
+    "dune_patch_files": [
+      "src/lib/dune"
+    ],
+    "allowed_sequential_files": [
+      "src/lib/dune"
+    ],
+    "cross_layer_overlaps": [],
+    "libraries_by_layer": {
+      "kernel_patch": [
+        "frama-c.verified_cores"
+      ],
+      "non_eva_patch": [
+        "frama-c.verified_non_eva_cores"
+      ],
+      "v4_patch": [
+        "frama-c.verified_v4_cores"
+      ],
+      "v5_patch": [
+        "frama-c.verified_v5_cores"
+      ],
+      "hptmap_kernel_patch": [
+        "frama-c.verified_hptmap_kernel"
+      ]
+    },
+    "library_collisions": [],
+    "extracted_hygiene": {
+      "hptmap-verified/rocq/extracted/hptmap_core_rocq.ml": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      },
+      "hptmap-verified/rocq/extracted/hptmap_core_rocq.mli": {
+        "Obj.magic": 0,
+        "assert false": 0,
+        "physical_eq": 0,
+        "mutable_ref": 0
+      }
+    }
+  },
+  "defects": {
+    "expected": 4,
+    "reproduced_vanilla": 4,
+    "fixed_standalone": 4,
+    "fixed_v5_composed": 4,
+    "details_vanilla": [
+      {
+        "id": "HPT-01",
+        "passed": false,
+        "detail": "sing=false min=false eq_sing=false empty=false no_inter=false"
+      },
+      {
+        "id": "HPT-02",
+        "passed": false,
+        "detail": "mod1=true v_idem=10 mod2=true v_nonsym=-70"
+      },
+      {
+        "id": "HPT-03",
+        "passed": false,
+        "detail": "exception: File \"src/lib/utils/hptmap.ml\", line 665, characters 21-27: Assertion failed"
+      },
+      {
+        "id": "HPT-04",
+        "passed": false,
+        "detail": "p1=\"[[]]\" p2=\"[[]]\" fp1=true fp2=true"
+      }
+    ],
+    "details_patched": [
+      {
+        "id": "HPT-01",
+        "passed": true,
+        "detail": "sing=true min=true eq_sing=true empty=true no_inter=true"
+      },
+      {
+        "id": "HPT-02",
+        "passed": true,
+        "detail": "mod1=true v_idem=20 mod2=true v_nonsym=70"
+      },
+      {
+        "id": "HPT-03",
+        "passed": true,
+        "detail": "map_phys_eq=true set_phys_eq=true"
+      },
+      {
+        "id": "HPT-04",
+        "passed": true,
+        "detail": "p1=\"[[[1 -> 10\\n]]\" p2=\"[[[1 -> 20\\n]]\" fp1=true fp2=true"
+      }
+    ],
+    "details_v5_composed": [
+      {
+        "id": "HPT-01",
+        "passed": true,
+        "detail": "sing=true min=true eq_sing=true empty=true no_inter=true"
+      },
+      {
+        "id": "HPT-02",
+        "passed": true,
+        "detail": "mod1=true v_idem=20 mod2=true v_nonsym=70"
+      },
+      {
+        "id": "HPT-03",
+        "passed": true,
+        "detail": "map_phys_eq=true set_phys_eq=true"
+      },
+      {
+        "id": "HPT-04",
+        "passed": true,
+        "detail": "p1=\"[[[1 -> 10\\n]]\" p2=\"[[[1 -> 20\\n]]\" fp1=true fp2=true"
+      }
+    ]
+  },
+  "controls": {
+    "passed_vanilla": 4,
+    "passed_patched": 4,
+    "passed_v5_composed": 4,
+    "total": 4,
+    "details_patched": [
+      {
+        "id": "HPT-01-ctrl",
+        "passed": true,
+        "detail": "card=3"
+      },
+      {
+        "id": "HPT-02-ctrl",
+        "passed": true,
+        "detail": "disj_unchanged=true move_ok=true"
+      },
+      {
+        "id": "HPT-03-ctrl",
+        "passed": true,
+        "detail": "card=1"
+      },
+      {
+        "id": "HPT-04-ctrl",
+        "passed": true,
+        "detail": "branch_printed=\"[[[0 -> 10 [1 -> 20\\n]]\" fp=true"
+      }
+    ]
+  },
+  "stresses": {
+    "passed_patched": 4,
+    "passed_v5_composed": 4,
+    "total": 4,
+    "details_vanilla": [
+      {
+        "id": "project_copy_and_marshal",
+        "passed": true,
+        "detail": "copy_ok=true load_marshal_rehash_ok=true cross_project_iso=true"
+      },
+      {
+        "id": "datatype_laws",
+        "passed": true,
+        "detail": "refl=true antisym=true trans=true id_ok=true pretty=true"
+      },
+      {
+        "id": "gc_ephemeron_stress",
+        "passed": true,
+        "detail": "anchors_intact=true w0=865261 w4=865733 delta=472"
+      },
+      {
+        "id": "nontrivial_callbacks",
+        "passed": true,
+        "detail": "j=true non_idem=true merge=true gj=true inter=true shape=true cfold=true cmap=true f2=true bp=true set=true clear=true"
+      }
+    ],
+    "details_patched": [
+      {
+        "id": "project_copy_and_marshal",
+        "passed": true,
+        "detail": "copy_ok=true load_marshal_rehash_ok=true cross_project_iso=true"
+      },
+      {
+        "id": "datatype_laws",
+        "passed": true,
+        "detail": "refl=true antisym=true trans=true id_ok=true pretty=true"
+      },
+      {
+        "id": "gc_ephemeron_stress",
+        "passed": true,
+        "detail": "anchors_intact=true w0=908400 w4=908694 delta=294"
+      },
+      {
+        "id": "nontrivial_callbacks",
+        "passed": true,
+        "detail": "j=true non_idem=true merge=true gj=true inter=true shape=true cfold=true cmap=true f2=true bp=true set=true clear=true"
+      }
+    ],
+    "details_v5_composed": [
+      {
+        "id": "project_copy_and_marshal",
+        "passed": true,
+        "detail": "copy_ok=true load_marshal_rehash_ok=true cross_project_iso=true"
+      },
+      {
+        "id": "datatype_laws",
+        "passed": true,
+        "detail": "refl=true antisym=true trans=true id_ok=true pretty=true"
+      },
+      {
+        "id": "gc_ephemeron_stress",
+        "passed": true,
+        "detail": "anchors_intact=true w0=910885 w4=911311 delta=426"
+      },
+      {
+        "id": "nontrivial_callbacks",
+        "passed": true,
+        "detail": "j=true non_idem=true merge=true gj=true inter=true shape=true cfold=true cmap=true f2=true bp=true set=true clear=true"
+      }
+    ]
+  },
+  "ptests": {
+    "native_seconds": 87.432,
+    "patched_seconds": 57.069,
+    "native_exit": 0,
+    "patched_exit": 0,
+    "total_tests": 1888,
+    "identical": 1888,
+    "classified_diffs": [],
+    "unexpected_regressions": [],
+    "unexpected_count": 0
+  },
+  "microbenchmark": [
+    {
+      "n": 64,
+      "mutated": 1,
+      "ops": {
+        "join_nocache": {
+          "vanilla_us": 0.333,
+          "patched_us": 1.017,
+          "ratio": 3.054,
+          "vanilla_words": 263.1,
+          "patched_words": 262.2
+        },
+        "join_cached": {
+          "vanilla_us": 0.017,
+          "patched_us": 0.017,
+          "ratio": 1.0,
+          "vanilla_words": 0.0,
+          "patched_words": 0.0
+        },
+        "find_16": {
+          "vanilla_us": 0.242,
+          "patched_us": 1.961,
+          "ratio": 8.103,
+          "vanilla_words": 81.9,
+          "patched_words": 16.4
+        },
+        "add": {
+          "vanilla_us": 0.286,
+          "patched_us": 1.15,
+          "ratio": 4.021,
+          "vanilla_words": 65.6,
+          "patched_words": 131.1
+        },
+        "set_union": {
+          "vanilla_us": 0.019,
+          "patched_us": 0.017,
+          "ratio": 0.895,
+          "vanilla_words": 0.0,
+          "patched_words": 0.0
+        }
+      }
+    },
+    {
+      "n": 256,
+      "mutated": 2,
+      "ops": {
+        "join_nocache": {
+          "vanilla_us": 0.832,
+          "patched_us": 3.215,
+          "ratio": 3.864,
+          "vanilla_words": 535.2,
+          "patched_words": 524.5
+        },
+        "join_cached": {
+          "vanilla_us": 0.017,
+          "patched_us": 0.017,
+          "ratio": 1.0,
+          "vanilla_words": 0.0,
+          "patched_words": 0.0
+        },
+        "find_16": {
+          "vanilla_us": 0.301,
+          "patched_us": 2.52,
+          "ratio": 8.372,
+          "vanilla_words": 65.5,
+          "patched_words": 0.0
+        },
+        "add": {
+          "vanilla_us": 0.353,
+          "patched_us": 2.18,
+          "ratio": 6.176,
+          "vanilla_words": 131.1,
+          "patched_words": 131.1
+        },
+        "set_union": {
+          "vanilla_us": 0.017,
+          "patched_us": 0.018,
+          "ratio": 1.059,
+          "vanilla_words": 0.0,
+          "patched_words": 0.0
+        }
+      }
+    },
+    {
+      "n": 1024,
+      "mutated": 10,
+      "ops": {
+        "join_nocache": {
+          "vanilla_us": 4.851,
+          "patched_us": 18.492,
+          "ratio": 3.812,
+          "vanilla_words": 2976.9,
+          "patched_words": 2950.0
+        },
+        "join_cached": {
+          "vanilla_us": 0.021,
+          "patched_us": 0.018,
+          "ratio": 0.857,
+          "vanilla_words": 0.0,
+          "patched_words": 0.0
+        },
+        "find_16": {
+          "vanilla_us": 0.331,
+          "patched_us": 3.148,
+          "ratio": 9.511,
+          "vanilla_words": 81.9,
+          "patched_words": 0.0
+        },
+        "add": {
+          "vanilla_us": 0.423,
+          "patched_us": 3.392,
+          "ratio": 8.019,
+          "vanilla_words": 0.0,
+          "patched_words": 0.0
+        },
+        "set_union": {
+          "vanilla_us": 0.018,
+          "patched_us": 0.017,
+          "ratio": 0.944,
+          "vanilla_words": 0.0,
+          "patched_words": 0.0
+        }
+      }
+    },
+    {
+      "n": 4096,
+      "mutated": 40,
+      "ops": {
+        "join_nocache": {
+          "vanilla_us": 18.45,
+          "patched_us": 81.716,
+          "ratio": 4.429,
+          "vanilla_words": 12309.4,
+          "patched_words": 11363.8
+        },
+        "join_cached": {
+          "vanilla_us": 0.017,
+          "patched_us": 0.017,
+          "ratio": 1.0,
+          "vanilla_words": 0.0,
+          "patched_words": 0.0
+        },
+        "find_16": {
+          "vanilla_us": 0.343,
+          "patched_us": 3.911,
+          "ratio": 11.402,
+          "vanilla_words": 0.0,
+          "patched_words": 0.0
+        },
+        "add": {
+          "vanilla_us": 0.477,
+          "patched_us": 4.613,
+          "ratio": 9.671,
+          "vanilla_words": 0.0,
+          "patched_words": 0.0
+        },
+        "set_union": {
+          "vanilla_us": 0.018,
+          "patched_us": 0.017,
+          "ratio": 0.944,
+          "vanilla_words": 0.0,
+          "patched_words": 0.0
+        }
+      }
+    }
+  ],
+  "eva_workloads": {
+    "upstream_geomean_wall_ratio": 1.059,
+    "upstream_geomean_wall_min_ratio": 1.068,
+    "upstream_geomean_cpu_ratio": 1.059,
+    "all_geomean_wall_ratio": 1.14,
+    "all_geomean_cpu_ratio": 1.139,
+    "alarm_mismatches": [],
+    "workloads": [
+      {
+        "name": "CruiseControl",
+        "kind": "upstream",
+        "vanilla_median_s": 0.8616,
+        "patched_median_s": 0.9816,
+        "wall_ratio": 1.139,
+        "vanilla_min_s": 0.8527,
+        "patched_min_s": 0.9712,
+        "wall_min_ratio": 1.139,
+        "vanilla_cpu_s": 0.861,
+        "patched_cpu_s": 0.981,
+        "cpu_ratio": 1.139,
+        "vanilla_rc": 0,
+        "patched_rc": 0,
+        "vanilla_alarm_lines": 17,
+        "patched_alarm_lines": 17
+      },
+      {
+        "name": "recursion",
+        "kind": "upstream",
+        "vanilla_median_s": 0.3163,
+        "patched_median_s": 0.3281,
+        "wall_ratio": 1.037,
+        "vanilla_min_s": 0.3104,
+        "patched_min_s": 0.3242,
+        "wall_min_ratio": 1.044,
+        "vanilla_cpu_s": 0.316,
+        "patched_cpu_s": 0.3279,
+        "cpu_ratio": 1.038,
+        "vanilla_rc": 0,
+        "patched_rc": 0,
+        "vanilla_alarm_lines": 50,
+        "patched_alarm_lines": 50
+      },
+      {
+        "name": "octagons_domains",
+        "kind": "upstream",
+        "vanilla_median_s": 0.3266,
+        "patched_median_s": 0.3535,
+        "wall_ratio": 1.082,
+        "vanilla_min_s": 0.3221,
+        "patched_min_s": 0.3481,
+        "wall_min_ratio": 1.081,
+        "vanilla_cpu_s": 0.3264,
+        "patched_cpu_s": 0.3533,
+        "cpu_ratio": 1.082,
+        "vanilla_rc": 0,
+        "patched_rc": 0,
+        "vanilla_alarm_lines": 24,
+        "patched_alarm_lines": 24
+      },
+      {
+        "name": "auto_loop_unroll",
+        "kind": "upstream",
+        "vanilla_median_s": 0.5962,
+        "patched_median_s": 0.6656,
+        "wall_ratio": 1.116,
+        "vanilla_min_s": 0.5815,
+        "patched_min_s": 0.6644,
+        "wall_min_ratio": 1.143,
+        "vanilla_cpu_s": 0.5958,
+        "patched_cpu_s": 0.6652,
+        "cpu_ratio": 1.116,
+        "vanilla_rc": 0,
+        "patched_rc": 0,
+        "vanilla_alarm_lines": 36,
+        "patched_alarm_lines": 36
+      },
+      {
+        "name": "logic",
+        "kind": "upstream",
+        "vanilla_median_s": 0.3044,
+        "patched_median_s": 0.3092,
+        "wall_ratio": 1.016,
+        "vanilla_min_s": 0.298,
+        "patched_min_s": 0.2993,
+        "wall_min_ratio": 1.004,
+        "vanilla_cpu_s": 0.3036,
+        "patched_cpu_s": 0.3084,
+        "cpu_ratio": 1.016,
+        "vanilla_rc": 0,
+        "patched_rc": 0,
+        "vanilla_alarm_lines": 79,
+        "patched_alarm_lines": 79
+      },
+      {
+        "name": "taint",
+        "kind": "upstream",
+        "vanilla_median_s": 0.2851,
+        "patched_median_s": 0.2772,
+        "wall_ratio": 0.972,
+        "vanilla_min_s": 0.2735,
+        "patched_min_s": 0.2744,
+        "wall_min_ratio": 1.003,
+        "vanilla_cpu_s": 0.2848,
+        "patched_cpu_s": 0.277,
+        "cpu_ratio": 0.973,
+        "vanilla_rc": 0,
+        "patched_rc": 0,
+        "vanilla_alarm_lines": 23,
+        "patched_alarm_lines": 23
+      },
+      {
+        "name": "gauges",
+        "kind": "upstream",
+        "vanilla_median_s": 0.3903,
+        "patched_median_s": 0.4161,
+        "wall_ratio": 1.066,
+        "vanilla_min_s": 0.381,
+        "patched_min_s": 0.4087,
+        "wall_min_ratio": 1.073,
+        "vanilla_cpu_s": 0.3901,
+        "patched_cpu_s": 0.4159,
+        "cpu_ratio": 1.066,
+        "vanilla_rc": 0,
+        "patched_rc": 0,
+        "vanilla_alarm_lines": 37,
+        "patched_alarm_lines": 37
+      },
+      {
+        "name": "behaviors2",
+        "kind": "upstream",
+        "vanilla_median_s": 0.2921,
+        "patched_median_s": 0.3076,
+        "wall_ratio": 1.053,
+        "vanilla_min_s": 0.2856,
+        "patched_min_s": 0.3038,
+        "wall_min_ratio": 1.064,
+        "vanilla_cpu_s": 0.292,
+        "patched_cpu_s": 0.307,
+        "cpu_ratio": 1.051,
+        "vanilla_rc": 0,
+        "patched_rc": 0,
+        "vanilla_alarm_lines": 7,
+        "patched_alarm_lines": 7
+      },
+      {
+        "name": "eva_workload_bench_slevel40",
+        "kind": "synthetic_stress",
+        "vanilla_median_s": 3.4803,
+        "patched_median_s": 4.7699,
+        "wall_ratio": 1.371,
+        "vanilla_min_s": 3.3951,
+        "patched_min_s": 4.5881,
+        "wall_min_ratio": 1.351,
+        "vanilla_cpu_s": 3.4794,
+        "patched_cpu_s": 4.7668,
+        "cpu_ratio": 1.37,
+        "vanilla_rc": 0,
+        "patched_rc": 0,
+        "vanilla_alarm_lines": 7,
+        "patched_alarm_lines": 7
+      },
+      {
+        "name": "eva_workload_bench_p3",
+        "kind": "synthetic_stress",
+        "vanilla_median_s": 10.7725,
+        "patched_median_s": 18.3356,
+        "wall_ratio": 1.702,
+        "vanilla_min_s": 10.6205,
+        "patched_min_s": 15.7717,
+        "wall_min_ratio": 1.485,
+        "vanilla_cpu_s": 10.7716,
+        "patched_cpu_s": 18.3285,
+        "cpu_ratio": 1.702,
+        "vanilla_rc": 0,
+        "patched_rc": 0,
+        "vanilla_alarm_lines": 2,
+        "patched_alarm_lines": 2
+      }
+    ]
+  }
+}
