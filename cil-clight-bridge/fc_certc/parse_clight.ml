@@ -103,10 +103,19 @@ type cl_func = {
   fn_body : cl_stmt;
 }
 
+type cl_extern = {
+  ce_name : string;
+  ce_is_func : bool;
+  ce_type : cl_type;
+  ce_readonly : bool;
+  ce_volatile : bool;
+}
+
 type cl_prog = {
   pr_composites : cl_comp list;
   pr_globals : cl_global list;
   pr_functions : cl_func list;
+  pr_externs : cl_extern list;
 }
 
 (* ========================================================================= *)
@@ -290,6 +299,7 @@ type pstate = {
   global_list : cl_global list ref;
   fn_sigs : (string, cl_type) Hashtbl.t;
   fn_list : cl_func list ref;
+  extern_list : cl_extern list ref;
   mutable vars : (string, cl_type) Hashtbl.t;
   mutable temps : (int, cl_type) Hashtbl.t;
   mutable cur_ret_ty : cl_type;
@@ -1374,6 +1384,7 @@ let parse_file ?(ptr64 = true) ?(char_signed = true) (src : string) : cl_prog =
     global_list = ref [];
     fn_sigs = Hashtbl.create 32;
     fn_list = ref [];
+    extern_list = ref [];
     vars = Hashtbl.create 16;
     temps = Hashtbl.create 16;
     cur_ret_ty = TVoid;
@@ -1402,10 +1413,35 @@ let parse_file ?(ptr64 = true) ?(char_signed = true) (src : string) : cl_prog =
         Hashtbl.replace st.fn_sigs nm full_ty;
         if is_sym st "{" then
           parse_function_body st nm ret_ty params
-        else
-          eat_sym st ";"
+        else begin
+          eat_sym st ";";
+          if nm <> "" && not (is_compcert_builtin_name nm) then
+            st.extern_list := {
+              ce_name = nm;
+              ce_is_func = true;
+              ce_type = full_ty;
+              ce_readonly = false;
+              ce_volatile = false;
+            } :: !(st.extern_list)
+        end
       | None ->
         if is_ext || is_compcert_builtin_name nm then begin
+          if is_ext && nm <> "" && not (is_compcert_builtin_name nm) then begin
+            let is_vol =
+              match full_ty with
+              | TInt (_, _, v) | TLong (_, v) | TFloat (_, v) | TPtr (_, v)
+              | TArray (_, _, v) | TStruct (_, v) | TUnion (_, v) -> v
+              | TVoid | TFunc _ -> false
+            in
+            Hashtbl.replace st.globals nm full_ty;
+            st.extern_list := {
+              ce_name = nm;
+              ce_is_func = false;
+              ce_type = full_ty;
+              ce_readonly = is_const;
+              ce_volatile = is_vol;
+            } :: !(st.extern_list)
+          end;
           while not (is_sym st ";") && peek st <> TEof do ignore (next st) done;
           ignore (try_sym st ";")
         end else begin
@@ -1431,8 +1467,23 @@ let parse_file ?(ptr64 = true) ?(char_signed = true) (src : string) : cl_prog =
         end
     end
   done;
+  let defined_names = Hashtbl.create 32 in
+  List.iter (fun f -> Hashtbl.replace defined_names f.fn_name ()) !(st.fn_list);
+  List.iter (fun g -> Hashtbl.replace defined_names g.cg_name ()) !(st.global_list);
+  let seen_ext = Hashtbl.create 16 in
+  let externs =
+    List.filter (fun ex ->
+      if Hashtbl.mem defined_names ex.ce_name || Hashtbl.mem seen_ext ex.ce_name then
+        false
+      else begin
+        Hashtbl.replace seen_ext ex.ce_name ();
+        true
+      end
+    ) (List.rev !(st.extern_list))
+  in
   {
     pr_composites = List.rev !(st.comp_order);
     pr_globals = List.rev !(st.global_list);
     pr_functions = List.rev !(st.fn_list);
+    pr_externs = externs;
   }

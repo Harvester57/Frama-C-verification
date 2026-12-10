@@ -22,7 +22,11 @@ Inductive bridge_error : Type :=
   | FloatLiteralMismatch (code : Z)
   | UnsupportedAsmOrGnuExt (code : Z)
   | ControlFlowMismatch (code : Z)
-  | GlobalInitMismatch (code : Z).
+  | GlobalInitMismatch (code : Z)
+  | DuplicateStrongSymbol (code : Z)
+  | CrossTuInterfaceMismatch (code : Z)
+  | UnresolvedExtern (code : Z)
+  | CrossTuCompositeMismatch (code : Z).
 
 Inductive validation_result (A : Type) : Type :=
   | VOk (a : A)
@@ -50,6 +54,10 @@ Definition bridge_error_code (e : bridge_error) : Z :=
   | UnsupportedAsmOrGnuExt _ => 8
   | ControlFlowMismatch _ => 9
   | GlobalInitMismatch _ => 10
+  | DuplicateStrongSymbol _ => 11
+  | CrossTuInterfaceMismatch _ => 12
+  | UnresolvedExtern _ => 13
+  | CrossTuCompositeMismatch _ => 14
   end.
 
 Definition bridge_error_detail (e : bridge_error) : Z :=
@@ -63,7 +71,11 @@ Definition bridge_error_detail (e : bridge_error) : Z :=
   | FloatLiteralMismatch c
   | UnsupportedAsmOrGnuExt c
   | ControlFlowMismatch c
-  | GlobalInitMismatch c => c
+  | GlobalInitMismatch c
+  | DuplicateStrongSymbol c
+  | CrossTuInterfaceMismatch c
+  | UnresolvedExtern c
+  | CrossTuCompositeMismatch c => c
   end.
 
 Definition bridge_error_eqb (e1 e2 : bridge_error) : bool :=
@@ -222,6 +234,31 @@ Record compcert_target_cfg : Type := mk_compcert_target_cfg {
   cc_align_int64 : Z;
   cc_align_float64 : Z
 }.
+
+Definition cil_machdep_eqb (m1 m2 : cil_machdep) : bool :=
+  Z.eqb (md_ptr_size m1) (md_ptr_size m2) &&
+  Bool.eqb (md_big_endian m1) (md_big_endian m2) &&
+  Bool.eqb (md_char_signed m1) (md_char_signed m2) &&
+  Z.eqb (md_sizeof_short m1) (md_sizeof_short m2) &&
+  Z.eqb (md_sizeof_int m1) (md_sizeof_int m2) &&
+  Z.eqb (md_sizeof_long m1) (md_sizeof_long m2) &&
+  Z.eqb (md_sizeof_longlong m1) (md_sizeof_longlong m2) &&
+  Z.eqb (md_sizeof_float m1) (md_sizeof_float m2) &&
+  Z.eqb (md_sizeof_double m1) (md_sizeof_double m2) &&
+  Z.eqb (md_alignof_short m1) (md_alignof_short m2) &&
+  Z.eqb (md_alignof_int m1) (md_alignof_int m2) &&
+  Z.eqb (md_alignof_long m1) (md_alignof_long m2) &&
+  Z.eqb (md_alignof_longlong m1) (md_alignof_longlong m2) &&
+  Z.eqb (md_alignof_float m1) (md_alignof_float m2) &&
+  Z.eqb (md_alignof_double m1) (md_alignof_double m2) &&
+  Z.eqb (md_alignof_ptr m1) (md_alignof_ptr m2).
+
+Definition compcert_target_cfg_eqb (c1 c2 : compcert_target_cfg) : bool :=
+  Bool.eqb (cc_ptr64 c1) (cc_ptr64 c2) &&
+  Bool.eqb (cc_big_endian c1) (cc_big_endian c2) &&
+  Bool.eqb (cc_char_signed c1) (cc_char_signed c2) &&
+  Z.eqb (cc_align_int64 c1) (cc_align_int64 c2) &&
+  Z.eqb (cc_align_float64 c1) (cc_align_float64 c2).
 
 Record field_desc : Type := mk_field_desc {
   fd_id : Z;
@@ -639,4 +676,43 @@ Proof.
   - apply andb_true_iff in H. destruct H as [Hx Ht].
     apply btype_eqb_eq in Hx. apply IH in Ht. subst. reflexivity.
   - inversion H; subst. rewrite andb_true_iff. split; [apply btype_eqb_refl | apply IH; reflexivity].
+Qed.
+
+Theorem cil_machdep_eqb_eq : forall m1 m2,
+  cil_machdep_eqb m1 m2 = true <-> m1 = m2.
+Proof.
+  intros [p1 be1 cs1 ss1 si1 sl1 sll1 sf1 sd1 as1 ai1 al1 all1 af1 ad1 ap1]
+         [p2 be2 cs2 ss2 si2 sl2 sll2 sf2 sd2 as2 ai2 al2 all2 af2 ad2 ap2].
+  unfold cil_machdep_eqb; simpl.
+  split; intro H.
+  - repeat match goal with
+    | H' : (_ && _) = true |- _ => apply andb_true_iff in H'; destruct H'
+    end.
+    repeat match goal with
+    | H : Z.eqb _ _ = true |- _ => apply Z.eqb_eq in H
+    | H : Bool.eqb _ _ = true |- _ => apply Bool.eqb_prop in H
+    end.
+    subst. reflexivity.
+  - inversion H; subst.
+    repeat rewrite andb_true_iff; repeat split;
+      try apply Z.eqb_refl; try apply Bool.eqb_reflx.
+Qed.
+
+Theorem compcert_target_cfg_eqb_eq : forall c1 c2,
+  compcert_target_cfg_eqb c1 c2 = true <-> c1 = c2.
+Proof.
+  intros [p1 be1 cs1 ai1 af1] [p2 be2 cs2 ai2 af2].
+  unfold compcert_target_cfg_eqb; simpl.
+  split; intro H.
+  - repeat match goal with
+    | H' : (_ && _) = true |- _ => apply andb_true_iff in H'; destruct H'
+    end.
+    repeat match goal with
+    | H : Z.eqb _ _ = true |- _ => apply Z.eqb_eq in H
+    | H : Bool.eqb _ _ = true |- _ => apply Bool.eqb_prop in H
+    end.
+    subst. reflexivity.
+  - inversion H; subst.
+    repeat rewrite andb_true_iff; repeat split;
+      try apply Z.eqb_refl; try apply Bool.eqb_reflx.
 Qed.

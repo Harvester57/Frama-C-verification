@@ -13,6 +13,11 @@ let negb = function
 let fst _ _ = function
 | (x, _) -> x
 
+(** val snd : __ -> __ -> ('a1 * 'a2) -> 'a2 **)
+
+let snd _ _ = function
+| (_, y) -> y
+
 (** val app : __ -> 'a1 list -> 'a1 list -> 'a1 list **)
 
 let rec app a l m =
@@ -298,6 +303,18 @@ module Z =
  struct
  end
 
+(** val map : __ -> __ -> ('a1 -> 'a2) -> 'a1 list -> 'a2 list **)
+
+let rec map a b f = function
+| [] -> []
+| a0 :: l0 -> (f a0) :: (map a b f l0)
+
+(** val flat_map : __ -> __ -> ('a1 -> 'a2 list) -> 'a1 list -> 'a2 list **)
+
+let rec flat_map a b f = function
+| [] -> []
+| x :: l0 -> app __ (f x) (flat_map a b f l0)
+
 (** val forallb : __ -> ('a1 -> bool) -> 'a1 list -> bool **)
 
 let rec forallb a f = function
@@ -315,6 +332,10 @@ type bridge_error =
 | UnsupportedAsmOrGnuExt of Zarith_shim.z
 | ControlFlowMismatch of Zarith_shim.z
 | GlobalInitMismatch of Zarith_shim.z
+| DuplicateStrongSymbol of Zarith_shim.z
+| CrossTuInterfaceMismatch of Zarith_shim.z
+| UnresolvedExtern of Zarith_shim.z
+| CrossTuCompositeMismatch of Zarith_shim.z
 
 type 'a validation_result =
 | VOk of 'a
@@ -349,6 +370,14 @@ let bridge_error_code = function
   (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p Zarith_shim.z_one)))
 | GlobalInitMismatch _ ->
   (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p Zarith_shim.z_one)))
+| DuplicateStrongSymbol _ ->
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p Zarith_shim.z_one)))
+| CrossTuInterfaceMismatch _ ->
+  (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p1 Zarith_shim.z_one)))
+| UnresolvedExtern _ ->
+  (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1 Zarith_shim.z_one)))
+| CrossTuCompositeMismatch _ ->
+  (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 Zarith_shim.z_one)))
 
 (** val bridge_error_detail : bridge_error -> Zarith_shim.z **)
 
@@ -363,6 +392,10 @@ let bridge_error_detail = function
 | UnsupportedAsmOrGnuExt c -> c
 | ControlFlowMismatch c -> c
 | GlobalInitMismatch c -> c
+| DuplicateStrongSymbol c -> c
+| CrossTuInterfaceMismatch c -> c
+| UnresolvedExtern c -> c
+| CrossTuCompositeMismatch c -> c
 
 type bsignedness =
 | BSigned
@@ -645,6 +678,63 @@ let cc_align_int64 = function
 
 let cc_align_float64 = function
 | Mk_compcert_target_cfg (_, _, _, _, cc_align_float65) -> cc_align_float65
+
+(** val cil_machdep_eqb : cil_machdep -> cil_machdep -> bool **)
+
+let cil_machdep_eqb m1 m2 =
+  (&&)
+    ((&&)
+      ((&&)
+        ((&&)
+          ((&&)
+            ((&&)
+              ((&&)
+                ((&&)
+                  ((&&)
+                    ((&&)
+                      ((&&)
+                        ((&&)
+                          ((&&)
+                            ((&&)
+                              ((&&)
+                                (Zarith_shim.z_eqb (md_ptr_size m1)
+                                  (md_ptr_size m2))
+                                (eqb (md_big_endian m1) (md_big_endian m2)))
+                              (eqb (md_char_signed m1) (md_char_signed m2)))
+                            (Zarith_shim.z_eqb (md_sizeof_short m1)
+                              (md_sizeof_short m2)))
+                          (Zarith_shim.z_eqb (md_sizeof_int m1)
+                            (md_sizeof_int m2)))
+                        (Zarith_shim.z_eqb (md_sizeof_long m1)
+                          (md_sizeof_long m2)))
+                      (Zarith_shim.z_eqb (md_sizeof_longlong m1)
+                        (md_sizeof_longlong m2)))
+                    (Zarith_shim.z_eqb (md_sizeof_float m1)
+                      (md_sizeof_float m2)))
+                  (Zarith_shim.z_eqb (md_sizeof_double m1)
+                    (md_sizeof_double m2)))
+                (Zarith_shim.z_eqb (md_alignof_short m1)
+                  (md_alignof_short m2)))
+              (Zarith_shim.z_eqb (md_alignof_int m1) (md_alignof_int m2)))
+            (Zarith_shim.z_eqb (md_alignof_long m1) (md_alignof_long m2)))
+          (Zarith_shim.z_eqb (md_alignof_longlong m1)
+            (md_alignof_longlong m2)))
+        (Zarith_shim.z_eqb (md_alignof_float m1) (md_alignof_float m2)))
+      (Zarith_shim.z_eqb (md_alignof_double m1) (md_alignof_double m2)))
+    (Zarith_shim.z_eqb (md_alignof_ptr m1) (md_alignof_ptr m2))
+
+(** val compcert_target_cfg_eqb :
+    compcert_target_cfg -> compcert_target_cfg -> bool **)
+
+let compcert_target_cfg_eqb c1 c2 =
+  (&&)
+    ((&&)
+      ((&&)
+        ((&&) (eqb (cc_ptr64 c1) (cc_ptr64 c2))
+          (eqb (cc_big_endian c1) (cc_big_endian c2)))
+        (eqb (cc_char_signed c1) (cc_char_signed c2)))
+      (Zarith_shim.z_eqb (cc_align_int64 c1) (cc_align_int64 c2)))
+    (Zarith_shim.z_eqb (cc_align_float64 c1) (cc_align_float64 c2))
 
 type field_desc =
 | Mk_field_desc of Zarith_shim.z * btype * Zarith_shim.z * bool
@@ -1172,6 +1262,56 @@ let x86_64_linux_compcert_cfg =
 let x86_64_linux_cil_machdep =
   Mk_cil_machdep ((Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
     Zarith_shim.z_one))), false, true, (Zarith_shim.z_2p Zarith_shim.z_one),
+    (Zarith_shim.z_2p (Zarith_shim.z_2p Zarith_shim.z_one)), (Zarith_shim.z_2p
+    (Zarith_shim.z_2p (Zarith_shim.z_2p Zarith_shim.z_one))),
+    (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+    Zarith_shim.z_one))), (Zarith_shim.z_2p (Zarith_shim.z_2p
+    Zarith_shim.z_one)), (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+    Zarith_shim.z_one))), (Zarith_shim.z_2p Zarith_shim.z_one),
+    (Zarith_shim.z_2p (Zarith_shim.z_2p Zarith_shim.z_one)), (Zarith_shim.z_2p
+    (Zarith_shim.z_2p (Zarith_shim.z_2p Zarith_shim.z_one))),
+    (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+    Zarith_shim.z_one))), (Zarith_shim.z_2p (Zarith_shim.z_2p
+    Zarith_shim.z_one)), (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+    Zarith_shim.z_one))), (Zarith_shim.z_2p (Zarith_shim.z_2p
+    (Zarith_shim.z_2p Zarith_shim.z_one))))
+
+(** val aarch64_linux_compcert_cfg : compcert_target_cfg **)
+
+let aarch64_linux_compcert_cfg =
+  Mk_compcert_target_cfg (ptr64, big_endian, false, align_int64,
+    align_float64)
+
+(** val aarch64_linux_cil_machdep : cil_machdep **)
+
+let aarch64_linux_cil_machdep =
+  Mk_cil_machdep ((Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+    Zarith_shim.z_one))), false, false, (Zarith_shim.z_2p Zarith_shim.z_one),
+    (Zarith_shim.z_2p (Zarith_shim.z_2p Zarith_shim.z_one)), (Zarith_shim.z_2p
+    (Zarith_shim.z_2p (Zarith_shim.z_2p Zarith_shim.z_one))),
+    (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+    Zarith_shim.z_one))), (Zarith_shim.z_2p (Zarith_shim.z_2p
+    Zarith_shim.z_one)), (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+    Zarith_shim.z_one))), (Zarith_shim.z_2p Zarith_shim.z_one),
+    (Zarith_shim.z_2p (Zarith_shim.z_2p Zarith_shim.z_one)), (Zarith_shim.z_2p
+    (Zarith_shim.z_2p (Zarith_shim.z_2p Zarith_shim.z_one))),
+    (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+    Zarith_shim.z_one))), (Zarith_shim.z_2p (Zarith_shim.z_2p
+    Zarith_shim.z_one)), (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+    Zarith_shim.z_one))), (Zarith_shim.z_2p (Zarith_shim.z_2p
+    (Zarith_shim.z_2p Zarith_shim.z_one))))
+
+(** val riscv64_linux_compcert_cfg : compcert_target_cfg **)
+
+let riscv64_linux_compcert_cfg =
+  Mk_compcert_target_cfg (ptr64, big_endian, false, align_int64,
+    align_float64)
+
+(** val riscv64_linux_cil_machdep : cil_machdep **)
+
+let riscv64_linux_cil_machdep =
+  Mk_cil_machdep ((Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
+    Zarith_shim.z_one))), false, false, (Zarith_shim.z_2p Zarith_shim.z_one),
     (Zarith_shim.z_2p (Zarith_shim.z_2p Zarith_shim.z_one)), (Zarith_shim.z_2p
     (Zarith_shim.z_2p (Zarith_shim.z_2p Zarith_shim.z_one))),
     (Zarith_shim.z_2p (Zarith_shim.z_2p (Zarith_shim.z_2p
@@ -3032,6 +3172,260 @@ let validate_program cp kp =
           then VOk ()
           else VErr (ControlFlowMismatch (Zarith_shim.z_2p1 (Zarith_shim.z_2p
                  (Zarith_shim.z_2p1 Zarith_shim.z_one))))))))
+
+type sym_sig =
+| Mk_sym_sig of Zarith_shim.z * bool * btype * bool * bool
+
+(** val ss_id : sym_sig -> Zarith_shim.z **)
+
+let ss_id = function
+| Mk_sym_sig (ss_id0, _, _, _, _) -> ss_id0
+
+(** val ss_is_func : sym_sig -> bool **)
+
+let ss_is_func = function
+| Mk_sym_sig (_, ss_is_func0, _, _, _) -> ss_is_func0
+
+(** val ss_type : sym_sig -> btype **)
+
+let ss_type = function
+| Mk_sym_sig (_, _, ss_type0, _, _) -> ss_type0
+
+(** val ss_readonly : sym_sig -> bool **)
+
+let ss_readonly = function
+| Mk_sym_sig (_, _, _, ss_readonly0, _) -> ss_readonly0
+
+(** val ss_volatile : sym_sig -> bool **)
+
+let ss_volatile = function
+| Mk_sym_sig (_, _, _, _, ss_volatile0) -> ss_volatile0
+
+(** val sym_sig_eqb : sym_sig -> sym_sig -> bool **)
+
+let sym_sig_eqb s1 s2 =
+  (&&)
+    ((&&)
+      ((&&)
+        ((&&) (Zarith_shim.z_eqb (ss_id s1) (ss_id s2))
+          (eqb (ss_is_func s1) (ss_is_func s2)))
+        (btype_eqb (ss_type s1) (ss_type s2)))
+      (eqb (ss_readonly s1) (ss_readonly s2)))
+    (eqb (ss_volatile s1) (ss_volatile s2))
+
+type tu_unit =
+| Mk_tu_unit of Zarith_shim.z * cil_program * clight_program * sym_sig list
+   * sym_sig list
+
+(** val tu_cil : tu_unit -> cil_program **)
+
+let tu_cil = function
+| Mk_tu_unit (_, tu_cil0, _, _, _) -> tu_cil0
+
+(** val tu_clight : tu_unit -> clight_program **)
+
+let tu_clight = function
+| Mk_tu_unit (_, _, tu_clight0, _, _) -> tu_clight0
+
+(** val tu_exports : tu_unit -> sym_sig list **)
+
+let tu_exports = function
+| Mk_tu_unit (_, _, _, tu_exports0, _) -> tu_exports0
+
+(** val tu_imports : tu_unit -> sym_sig list **)
+
+let tu_imports = function
+| Mk_tu_unit (_, _, _, _, tu_imports0) -> tu_imports0
+
+(** val lookup_sym : sym_sig list -> Zarith_shim.z -> sym_sig option **)
+
+let rec lookup_sym ss sid =
+  match ss with
+  | [] -> None
+  | s :: tl ->
+    if Zarith_shim.z_eqb (ss_id s) sid then Some s else lookup_sym tl sid
+
+(** val lookup_cil_func :
+    cil_function list -> Zarith_shim.z -> cil_function option **)
+
+let rec lookup_cil_func fs fid =
+  match fs with
+  | [] -> None
+  | f :: tl ->
+    if Zarith_shim.z_eqb (cf_id f) fid then Some f else lookup_cil_func tl fid
+
+(** val lookup_cil_global :
+    global_var_desc list -> Zarith_shim.z -> global_var_desc option **)
+
+let rec lookup_cil_global gs gid =
+  match gs with
+  | [] -> None
+  | g :: tl ->
+    if Zarith_shim.z_eqb (gv_id g) gid
+    then Some g
+    else lookup_cil_global tl gid
+
+(** val check_export_matches_tu :
+    cil_program -> sym_sig -> unit validation_result **)
+
+let check_export_matches_tu cp s =
+  if negb (Zarith_shim.z_gtb (ss_id s) Zarith_shim.z_zero)
+  then VErr (CrossTuInterfaceMismatch (ss_id s))
+  else if ss_is_func s
+       then (match lookup_cil_func (cp_functions cp) (ss_id s) with
+             | Some cf ->
+               let fn_ty = BTfunction ((map __ __ (snd __ __) (cf_params cf)),
+                 (cf_return cf))
+               in
+               if (&&)
+                    ((&&) (btype_eqb (ss_type s) fn_ty)
+                      (negb (ss_readonly s)))
+                    (negb (ss_volatile s))
+               then VOk ()
+               else VErr (CrossTuInterfaceMismatch (ss_id s))
+             | None -> VErr (CrossTuInterfaceMismatch (ss_id s)))
+       else (match lookup_cil_global (cp_globals cp) (ss_id s) with
+             | Some g ->
+               if (&&)
+                    ((&&) (btype_eqb (ss_type s) (gv_type g))
+                      (eqb (ss_readonly s) (gv_readonly g)))
+                    (eqb (ss_volatile s) (gv_volatile g))
+               then VOk ()
+               else VErr (CrossTuInterfaceMismatch (ss_id s))
+             | None -> VErr (CrossTuInterfaceMismatch (ss_id s)))
+
+(** val check_exports_match_tu :
+    cil_program -> sym_sig list -> unit validation_result **)
+
+let rec check_exports_match_tu cp = function
+| [] -> VOk ()
+| s :: tl ->
+  vbind __ __ (check_export_matches_tu cp s) (fun _ ->
+    check_exports_match_tu cp tl)
+
+(** val check_no_dup_exports : sym_sig list -> unit validation_result **)
+
+let rec check_no_dup_exports = function
+| [] -> VOk ()
+| s :: tl ->
+  if negb (Zarith_shim.z_gtb (ss_id s) Zarith_shim.z_zero)
+  then VErr (DuplicateStrongSymbol (ss_id s))
+  else (match lookup_sym tl (ss_id s) with
+        | Some _ -> VErr (DuplicateStrongSymbol (ss_id s))
+        | None -> check_no_dup_exports tl)
+
+(** val check_composites_pair_compat :
+    comp_desc list -> comp_desc list -> unit validation_result **)
+
+let rec check_composites_pair_compat ce1 ce2 =
+  match ce1 with
+  | [] -> VOk ()
+  | c1 :: tl ->
+    (match lookup_comp ce2 (cd_id c1) with
+     | Some c2 ->
+       (match check_composite_pair c1 c2 with
+        | VOk _ -> check_composites_pair_compat tl ce2
+        | VErr _ -> VErr (CrossTuCompositeMismatch (cd_id c1)))
+     | None -> check_composites_pair_compat tl ce2)
+
+(** val check_composites_against_rest :
+    comp_desc list -> tu_unit list -> unit validation_result **)
+
+let rec check_composites_against_rest ce = function
+| [] -> VOk ()
+| u :: tl ->
+  vbind __ __ (check_composites_pair_compat ce (cp_composites (tu_cil u)))
+    (fun _ -> check_composites_against_rest ce tl)
+
+(** val check_all_composites_compat :
+    tu_unit list -> unit validation_result **)
+
+let rec check_all_composites_compat = function
+| [] -> VOk ()
+| u :: tl ->
+  vbind __ __ (check_composites_against_rest (cp_composites (tu_cil u)) tl)
+    (fun _ -> check_all_composites_compat tl)
+
+(** val check_all_tus_valid :
+    cil_machdep -> compcert_target_cfg -> Zarith_shim.z -> tu_unit list ->
+    unit validation_result **)
+
+let rec check_all_tus_valid md0 cfg0 main0 = function
+| [] -> VOk ()
+| u :: tl ->
+  if negb (cil_machdep_eqb (cp_machdep (tu_cil u)) md0)
+  then VErr (MachdepMismatch (Zarith_shim.z_2p (Zarith_shim.z_2p
+         (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+         Zarith_shim.z_one))))))
+  else if negb (compcert_target_cfg_eqb (kp_target (tu_clight u)) cfg0)
+       then VErr (MachdepMismatch (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+              (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+              Zarith_shim.z_one))))))
+       else if negb (Zarith_shim.z_eqb (cp_main (tu_cil u)) main0)
+            then VErr (ControlFlowMismatch (Zarith_shim.z_2p1
+                   (Zarith_shim.z_2p1 (Zarith_shim.z_2p (Zarith_shim.z_2p1
+                   (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+                   Zarith_shim.z_one)))))))
+            else vbind __ __ (validate_program (tu_cil u) (tu_clight u))
+                   (fun _ ->
+                   vbind __ __
+                     (check_exports_match_tu (tu_cil u) (tu_exports u))
+                     (fun _ -> check_all_tus_valid md0 cfg0 main0 tl))
+
+(** val check_import_resolved :
+    sym_sig list -> sym_sig list -> sym_sig -> unit validation_result **)
+
+let check_import_resolved all_exps whitelist imp =
+  if negb (Zarith_shim.z_gtb (ss_id imp) Zarith_shim.z_zero)
+  then VErr (UnresolvedExtern (ss_id imp))
+  else (match lookup_sym all_exps (ss_id imp) with
+        | Some exp ->
+          if sym_sig_eqb imp exp
+          then VOk ()
+          else VErr (CrossTuInterfaceMismatch (ss_id imp))
+        | None ->
+          (match lookup_sym whitelist (ss_id imp) with
+           | Some wl ->
+             if sym_sig_eqb imp wl
+             then VOk ()
+             else VErr (CrossTuInterfaceMismatch (ss_id imp))
+           | None -> VErr (UnresolvedExtern (ss_id imp))))
+
+(** val check_imports_list :
+    sym_sig list -> sym_sig list -> sym_sig list -> unit validation_result **)
+
+let rec check_imports_list all_exps whitelist = function
+| [] -> VOk ()
+| imp :: tl ->
+  vbind __ __ (check_import_resolved all_exps whitelist imp) (fun _ ->
+    check_imports_list all_exps whitelist tl)
+
+(** val check_all_imports_resolved :
+    sym_sig list -> sym_sig list -> tu_unit list -> unit validation_result **)
+
+let rec check_all_imports_resolved all_exps whitelist = function
+| [] -> VOk ()
+| u :: tl ->
+  vbind __ __ (check_imports_list all_exps whitelist (tu_imports u)) (fun _ ->
+    check_all_imports_resolved all_exps whitelist tl)
+
+(** val validate_multi_tu :
+    sym_sig list -> tu_unit list -> unit validation_result **)
+
+let validate_multi_tu whitelist tus = match tus with
+| [] ->
+  VErr (ControlFlowMismatch (Zarith_shim.z_2p (Zarith_shim.z_2p1
+    (Zarith_shim.z_2p (Zarith_shim.z_2p1 (Zarith_shim.z_2p1 (Zarith_shim.z_2p
+    Zarith_shim.z_one)))))))
+| u0 :: _ ->
+  let md0 = cp_machdep (tu_cil u0) in
+  let cfg0 = kp_target (tu_clight u0) in
+  let main0 = cp_main (tu_cil u0) in
+  let all_exps = flat_map __ __ tu_exports tus in
+  vbind __ __ (check_all_tus_valid md0 cfg0 main0 tus) (fun _ ->
+    vbind __ __ (check_all_composites_compat tus) (fun _ ->
+      vbind __ __ (check_no_dup_exports all_exps) (fun _ ->
+        check_all_imports_resolved all_exps whitelist tus)))
 
 (** val i8_min : Zarith_shim.z **)
 
@@ -6647,6 +7041,26 @@ let api_x86_64_cil_machdep =
 let api_x86_64_compcert_cfg =
   x86_64_linux_compcert_cfg
 
+(** val api_aarch64_cil_machdep : cil_machdep **)
+
+let api_aarch64_cil_machdep =
+  aarch64_linux_cil_machdep
+
+(** val api_aarch64_compcert_cfg : compcert_target_cfg **)
+
+let api_aarch64_compcert_cfg =
+  aarch64_linux_compcert_cfg
+
+(** val api_riscv64_cil_machdep : cil_machdep **)
+
+let api_riscv64_cil_machdep =
+  riscv64_linux_cil_machdep
+
+(** val api_riscv64_compcert_cfg : compcert_target_cfg **)
+
+let api_riscv64_compcert_cfg =
+  riscv64_linux_compcert_cfg
+
 (** val api_error_code : bridge_error -> Zarith_shim.z **)
 
 let api_error_code =
@@ -6721,6 +7135,12 @@ let api_validate_function =
 
 let api_validate_program =
   validate_program
+
+(** val api_validate_multi_tu :
+    sym_sig list -> tu_unit list -> unit validation_result **)
+
+let api_validate_multi_tu =
+  validate_multi_tu
 
 (** val api_norm_cil_body : btype -> cil_stmt -> cil_stmt **)
 

@@ -97,6 +97,10 @@ let error_name = function
   | UnsupportedAsmOrGnuExt _ -> "UnsupportedAsmOrGnuExt"
   | ControlFlowMismatch _ -> "ControlFlowMismatch"
   | GlobalInitMismatch _ -> "GlobalInitMismatch"
+  | DuplicateStrongSymbol _ -> "DuplicateStrongSymbol"
+  | CrossTuInterfaceMismatch _ -> "CrossTuInterfaceMismatch"
+  | UnresolvedExtern _ -> "UnresolvedExtern"
+  | CrossTuCompositeMismatch _ -> "CrossTuCompositeMismatch"
 
 (* ========================================================================= *)
 (* Target configuration                                                      *)
@@ -104,8 +108,8 @@ let error_name = function
 
 let target_cfg_of_name = function
   | "x86_64-linux" -> (api_x86_64_compcert_cfg, true, true)
-  | "aarch64-linux" ->
-    (Mk_compcert_target_cfg (true, false, false, z 8, z 8), true, false)
+  | "aarch64-linux" -> (api_aarch64_compcert_cfg, true, false)
+  | "riscv64-linux" -> (api_riscv64_compcert_cfg, true, false)
   | "x86_32-linux" ->
     (Mk_compcert_target_cfg (false, false, true, z 4, z 4), false, true)
   | "powerpc-linux" ->
@@ -1557,42 +1561,49 @@ let read_all path =
   close_in ic;
   s
 
-let () =
-  let cil_path = ref "" in
-  let clight_path = ref "" in
-  let target = ref "x86_64-linux" in
-  let out_path = ref "" in
-  let cert_eva = ref false in
-  let args = Sys.argv in
-  let i = ref 1 in
-  while !i < Array.length args do
-    (match args.(!i) with
-     | "--cil" -> incr i; cil_path := args.(!i)
-     | "--clight" -> incr i; clight_path := args.(!i)
-     | "--target" -> incr i; target := args.(!i)
-     | "--out" -> incr i; out_path := args.(!i)
-     | "--cert-eva" -> cert_eva := true
-     | other -> failwith ("Unknown argument: " ^ other));
-    incr i
-  done;
-  if !cil_path = "" || !clight_path = "" then begin
-    prerr_endline "Usage: cil_clight_validator --cil <cil.json> --clight <file.light.c> [--target x86_64-linux] [--cert-eva] [--out verdict.json]";
-    exit 2
-  end;
-  let tbl = create_tables () in
-  let cil_json = J.from_file !cil_path in
-  let (target_cfg, ptr64, char_signed) = target_cfg_of_name !target in
+let sym_sig_of_json tbl (j : J.t) : sym_sig =
+  let name = JU.(j |> member "name" |> to_string) in
+  let is_fn = JU.(j |> member "is_func" |> to_bool) in
+  let ty = btype_of_json tbl JU.(j |> member "type") in
+  let ro = try JU.(j |> member "readonly" |> to_bool) with _ -> false in
+  let vol = try JU.(j |> member "volatile" |> to_bool) with _ -> false in
+  Mk_sym_sig (sym_id tbl name, is_fn, ty, ro, vol)
+
+let sym_sig_of_cl_extern tbl (ex : P.cl_extern) : sym_sig =
+  Mk_sym_sig (sym_id tbl ex.P.ce_name, ex.P.ce_is_func,
+              btype_of_cl tbl ex.P.ce_type, ex.P.ce_readonly, ex.P.ce_volatile)
+
+let align_vars cil_vs cl_vs =
+  let tbl_v = Hashtbl.create 16 in
+  List.iter (fun (id, ty) -> Hashtbl.replace tbl_v id ty) cl_vs;
+  let matched =
+    List.filter_map (fun (id, _) ->
+      match Hashtbl.find_opt tbl_v id with
+      | Some ty -> Hashtbl.remove tbl_v id; Some (id, ty)
+      | None -> None
+    ) cil_vs
+  in
+  let extras = Hashtbl.fold (fun id ty acc -> (id, ty) :: acc) tbl_v [] in
+  matched @ extras
+
+type prepared_tu = {
+  pt_cil_md : cil_machdep;
+  pt_cil_comps : comp_desc list;
+  pt_cl_comps_aligned : comp_desc list;
+  pt_cil_globals : global_var_desc list;
+  pt_cil_fn_pairs : (string * cil_function) list;
+  pt_cl_fn_map : (string, clight_function) Hashtbl.t;
+  pt_extra_cl_fn_names : string list;
+  pt_cil_prog : cil_program;
+  pt_cl_prog : clight_program;
+  pt_exports : sym_sig list;
+  pt_imports : sym_sig list;
+  pt_hazard_opt : cil_expr option;
+}
+
+let prepare_tu tbl target_cfg ptr64 char_signed (cil_json : J.t) (clight_src : string) : prepared_tu =
   let cil_md = machdep_of_json JU.(cil_json |> member "machdep") in
-  let cl_prog_raw = P.parse_file ~ptr64 ~char_signed (read_all !clight_path) in
-
-  (* Gate 1: Machdep lockstep check (extracted Rocq) *)
-  let md_res = api_check_machdep cil_md target_cfg in
-
-  (* Convert composites, globals, functions on both sides.
-     Pre-match anonymous typedef structs (__anonstruct_* in CIL <-> _[0-9]+ in CompCert)
-     by unique exact structural signature (is_struct, packed, sizeof, alignof, fields)
-     so both sides share the same comp_id while remaining strictly fail-closed on
-     any extra, missing, or layout-divergent composite. *)
+  let cl_prog_raw = P.parse_file ~ptr64 ~char_signed clight_src in
   let is_cil_anon nm =
     String.starts_with ~prefix:"__anonstruct_" nm || String.starts_with ~prefix:"__anonunion_" nm
   in
@@ -1642,7 +1653,6 @@ let () =
     end
   ) cl_prog_raw.P.pr_composites;
   let cl_comps = List.map (comp_of_cl tbl) cl_prog_raw.P.pr_composites in
-  (* Align composite list order fail-closed: append any unmatched CompCert composites *)
   let cl_comp_map = Hashtbl.create 16 in
   List.iter (fun c -> Hashtbl.replace cl_comp_map (cd_id c) c) cl_comps;
   let matched_comps =
@@ -1657,11 +1667,8 @@ let () =
     List.filter (fun c -> Hashtbl.mem cl_comp_map (cd_id c)) cl_comps
   in
   let cl_comps_aligned = matched_comps @ extra_comps in
-  let comp_res = api_check_composite_env cil_comps cl_comps_aligned in
-
   let cil_globals = List.map (global_of_json tbl) JU.(cil_json |> member "globals" |> to_list) in
   let cl_globals = List.map (global_of_cl tbl) cl_prog_raw.P.pr_globals in
-
   let cil_fn_pairs =
     List.map (fun fj ->
       let name = JU.(fj |> member "name" |> to_string) in
@@ -1685,7 +1692,6 @@ let () =
       (name, Mk_cil_function (sym_id tbl name, ret, params, user_locals, body))
     ) JU.(cil_json |> member "functions" |> to_list)
   in
-
   let cl_fn_map = Hashtbl.create 16 in
   let cl_fn_order = ref [] in
   List.iter (fun f ->
@@ -1699,23 +1705,6 @@ let () =
     cl_fn_order := f.P.fn_name :: !cl_fn_order
   ) cl_prog_raw.P.pr_functions;
   let cl_fn_names = List.rev !cl_fn_order in
-
-  (* Align function list order and local variable declaration order with CIL,
-     fail-closed: append any unmatched non-extern CompCert functions so
-     api_validate_program rejects extra CompCert definitions. *)
-  let align_vars cil_vs cl_vs =
-    let tbl_v = Hashtbl.create 16 in
-    List.iter (fun (id, ty) -> Hashtbl.replace tbl_v id ty) cl_vs;
-    let matched =
-      List.filter_map (fun (id, _) ->
-        match Hashtbl.find_opt tbl_v id with
-        | Some ty -> Hashtbl.remove tbl_v id; Some (id, ty)
-        | None -> None
-      ) cil_vs
-    in
-    let extras = Hashtbl.fold (fun id ty acc -> (id, ty) :: acc) tbl_v [] in
-    matched @ extras
-  in
   let matched_fn_names = Hashtbl.create 16 in
   let cl_fns_matched =
     List.filter_map (fun (nm, cf) ->
@@ -1741,9 +1730,6 @@ let () =
   in
   let cl_fns_aligned = cl_fns_matched @ extra_cl_fns in
   let cil_fns = List.map Stdlib.snd cil_fn_pairs in
-
-  (* Align global list order fail-closed: append any unmatched CompCert globals
-     so api_validate_program rejects extra CompCert global definitions. *)
   let cl_glob_map = Hashtbl.create 16 in
   List.iter (fun g -> Hashtbl.replace cl_glob_map (gv_id g) g) cl_globals;
   let cl_globals_matched =
@@ -1758,102 +1744,299 @@ let () =
     List.filter (fun g -> Hashtbl.mem cl_glob_map (gv_id g)) cl_globals
   in
   let cl_globals_aligned = cl_globals_matched @ cl_globals_extra in
-
   let main_id = sym_id tbl "main" in
   let cil_prog = Mk_cil_program (cil_md, cil_comps, cil_globals, cil_fns, main_id) in
   let cl_prog = Mk_clight_program (target_cfg, cl_comps_aligned, cl_globals_aligned, cl_fns_aligned, main_id) in
-
-  (* Gate 2: Full Rocq program validation (check side-effect hazards first via
-     extracted Rocq api_validate_expr so EvalOrderSideEffectHazard is never
-     masked as a structural ControlFlowMismatch) *)
+  let cil_exports =
+    match JU.(cil_json |> member "exports") with
+    | `List xs -> List.map (sym_sig_of_json tbl) xs
+    | _ -> []
+  in
+  let cil_imports =
+    match JU.(cil_json |> member "imports") with
+    | `List xs -> List.map (sym_sig_of_json tbl) xs
+    | _ -> []
+  in
+  let defined_ids = Hashtbl.create 32 in
+  List.iter (fun (_, cf) -> Hashtbl.replace defined_ids (BigZ.to_string (cf_id cf)) ()) cil_fn_pairs;
+  List.iter (fun g -> Hashtbl.replace defined_ids (BigZ.to_string (gv_id g)) ()) cil_globals;
+  let cil_imp_ids = Hashtbl.create 16 in
+  List.iter (fun s -> Hashtbl.replace cil_imp_ids (BigZ.to_string (ss_id s)) ()) cil_imports;
+  let cl_extra_imports =
+    List.filter_map (fun ex ->
+      let s = sym_sig_of_cl_extern tbl ex in
+      let ks = BigZ.to_string (ss_id s) in
+      if Hashtbl.mem defined_ids ks || Hashtbl.mem cil_imp_ids ks then None
+      else Some s
+    ) cl_prog_raw.P.pr_externs
+  in
   let hazard_opt =
     List.find_map (fun (_, cf) -> find_side_effect_hazard (cf_body cf)) cil_fn_pairs
   in
-  let prog_res =
-    match hazard_opt with
-    | Some hz ->
-      let dummy_ke = KEConstInt (z 0, BTint (BI32, BSigned, false)) in
-      api_validate_expr [] hz dummy_ke
-    | None -> api_validate_program cil_prog cl_prog
-  in
+  {
+    pt_cil_md = cil_md;
+    pt_cil_comps = cil_comps;
+    pt_cl_comps_aligned = cl_comps_aligned;
+    pt_cil_globals = cil_globals;
+    pt_cil_fn_pairs = cil_fn_pairs;
+    pt_cl_fn_map = cl_fn_map;
+    pt_extra_cl_fn_names = extra_cl_fn_names;
+    pt_cil_prog = cil_prog;
+    pt_cl_prog = cl_prog;
+    pt_exports = cil_exports;
+    pt_imports = cil_imports @ cl_extra_imports;
+    pt_hazard_opt = hazard_opt;
+  }
 
-  (* Also record per-function validation verdicts for detailed diagnostics *)
-  let per_fn_verdicts =
-    (List.map (fun (nm, cf) ->
-      match Hashtbl.find_opt cl_fn_map nm with
-      | None ->
-        `Assoc [
-          ("function", `String nm);
-          ("status", `String "error");
-          ("error_kind", `String "ControlFlowMismatch");
-        ]
-      | Some kf ->
-        (match api_validate_function cf kf with
-         | VOk () ->
-           `Assoc [ ("function", `String nm); ("status", `String "ok") ]
-         | VErr err ->
-           `Assoc [
-             ("function", `String nm);
-             ("status", `String "error");
-             ("error_kind", `String (error_name err));
-             ("error_code", `Int (BigZ.to_int (api_error_code err)));
-             ("error_detail", `Int (BigZ.to_int (api_error_detail err)));
-           ])
-    ) cil_fn_pairs)
-    @
-    (List.map (fun nm ->
+let build_fn_verdicts ?(tu_prefix = "") (pt : prepared_tu) : J.t list =
+  let label nm = if tu_prefix = "" then nm else tu_prefix ^ "::" ^ nm in
+  (List.map (fun (nm, cf) ->
+    match Hashtbl.find_opt pt.pt_cl_fn_map nm with
+    | None ->
       `Assoc [
-        ("function", `String nm);
+        ("function", `String (label nm));
         ("status", `String "error");
         ("error_kind", `String "ControlFlowMismatch");
       ]
-    ) extra_cl_fn_names)
-  in
+    | Some kf ->
+      (match api_validate_function cf kf with
+       | VOk () ->
+         `Assoc [ ("function", `String (label nm)); ("status", `String "ok") ]
+       | VErr err ->
+         `Assoc [
+           ("function", `String (label nm));
+           ("status", `String "error");
+           ("error_kind", `String (error_name err));
+           ("error_code", `Int (BigZ.to_int (api_error_code err)));
+           ("error_detail", `Int (BigZ.to_int (api_error_detail err)));
+         ])
+  ) pt.pt_cil_fn_pairs)
+  @
+  (List.map (fun nm ->
+    `Assoc [
+      ("function", `String (label nm));
+      ("status", `String "error");
+      ("error_kind", `String "ControlFlowMismatch");
+    ]
+  ) pt.pt_extra_cl_fn_names)
 
-  (* Optional Gate 3: CertifiedEvaChecker post-fixpoint & interprocedural DAG verification *)
-  let cert_eva_results =
-    if not !cert_eva then []
-    else
-      let eva_invs = JU.(cil_json |> member "eva_invariants" |> to_list) in
-      run_certified_eva_module tbl cil_md cil_comps cil_globals eva_invs cl_fn_map
-  in
-  let certified_fn_count =
-    List.length (List.filter (fun j -> JU.(j |> member "status" |> to_string) = "certified") cert_eva_results)
-  in
+let split_tu_pair (spec : string) : string * string =
+  match String.index_opt spec ':' with
+  | None -> failwith ("--tu expects <cil.json>:<file.light.c>, got: " ^ spec)
+  | Some idx ->
+    (String.sub spec 0 idx, String.sub spec (idx + 1) (String.length spec - idx - 1))
 
-  let (status_s, err_fields) =
-    match prog_res with
-    | VOk () -> ("ok", [])
-    | VErr err ->
-      ("error", [
-        ("error_kind", `String (error_name err));
-        ("error_code", `Int (BigZ.to_int (api_error_code err)));
-        ("error_detail", `Int (BigZ.to_int (api_error_detail err)));
-      ])
+let () =
+  let cil_path = ref "" in
+  let clight_path = ref "" in
+  let multi_tu = ref false in
+  let tu_specs_rev = ref [] in
+  let combined_cil_path = ref "" in
+  let target = ref "x86_64-linux" in
+  let out_path = ref "" in
+  let cert_eva = ref false in
+  let args = Sys.argv in
+  let i = ref 1 in
+  while !i < Array.length args do
+    (match args.(!i) with
+     | "--cil" -> incr i; cil_path := args.(!i)
+     | "--clight" -> incr i; clight_path := args.(!i)
+     | "--multi-tu" -> multi_tu := true
+     | "--tu" -> incr i; tu_specs_rev := args.(!i) :: !tu_specs_rev
+     | "--combined-cil" -> incr i; combined_cil_path := args.(!i)
+     | "--target" -> incr i; target := args.(!i)
+     | "--out" -> incr i; out_path := args.(!i)
+     | "--cert-eva" -> cert_eva := true
+     | other -> failwith ("Unknown argument: " ^ other));
+    incr i
+  done;
+  let tbl = create_tables () in
+  let (target_cfg, ptr64, char_signed) = target_cfg_of_name !target in
+  let emit_verdict verdict status_s =
+    let out_str = J.pretty_to_string verdict ^ "\n" in
+    if !out_path <> "" then begin
+      let oc = open_out_bin !out_path in
+      output_string oc out_str;
+      close_out oc
+    end else
+      print_string out_str;
+    if status_s = "ok" then exit 0 else exit 1
   in
-  let md_status = match md_res with VOk () -> "ok" | VErr _ -> "error" in
-  let comp_status = match comp_res with VOk () -> "ok" | VErr _ -> "error" in
-  let verdict =
-    `Assoc ([
-      ("status", `String status_s);
-      ("target", `String !target);
-      ("machdep_check", `String md_status);
-      ("composite_env_check", `String comp_status);
-      ("program_validation", `String status_s);
-      ("composites_checked", `Int (List.length cil_comps));
-      ("globals_checked", `Int (List.length cil_globals));
-      ("functions_checked", `Int (List.length cil_fn_pairs));
-      ("functions", `List per_fn_verdicts);
-      ("certified_eva_enabled", `Bool !cert_eva);
-      ("certified_eva_functions", `Int certified_fn_count);
-      ("certified_eva_results", `List cert_eva_results);
-    ] @ err_fields)
-  in
-  let out_str = J.pretty_to_string verdict ^ "\n" in
-  if !out_path <> "" then begin
-    let oc = open_out_bin !out_path in
-    output_string oc out_str;
-    close_out oc
-  end else
-    print_string out_str;
-  if status_s = "ok" then exit 0 else exit 1
+  if !multi_tu then begin
+    let tu_specs = List.rev !tu_specs_rev in
+    if tu_specs = [] then begin
+      prerr_endline "Usage: cil_clight_validator --multi-tu --tu <cil1.json>:<tu1.light.c> ... [--combined-cil <all.json>] [--target ...] [--cert-eva] [--out verdict.json]";
+      exit 2
+    end;
+    let prepared =
+      List.mapi (fun idx spec ->
+        let (cpath, kpath) = split_tu_pair spec in
+        let cjson = J.from_file cpath in
+        let ksrc = read_all kpath in
+        let pt = prepare_tu tbl target_cfg ptr64 char_signed cjson ksrc in
+        let tid = z (idx + 1) in
+        let tu_name = Filename.basename kpath in
+        let unit = Mk_tu_unit (tid, pt.pt_cil_prog, pt.pt_cl_prog, pt.pt_exports, pt.pt_imports) in
+        (idx + 1, tu_name, pt, unit)
+      ) tu_specs
+    in
+    let t_i32s = BTint (BI32, BSigned, false) in
+    let whitelist = [
+      Mk_sym_sig (sym_id tbl "putchar", true, BTfunction ([t_i32s], t_i32s), false, false);
+    ] in
+    let tu_units = List.map (fun (_, _, _, u) -> u) prepared in
+    let hazard_opt =
+      List.find_map (fun (_, _, pt, _) -> pt.pt_hazard_opt) prepared
+    in
+    let md_ok =
+      List.for_all (fun (_, _, pt, _) ->
+        match api_check_machdep pt.pt_cil_md target_cfg with VOk () -> true | VErr _ -> false
+      ) prepared
+    in
+    let comp_ok =
+      List.for_all (fun (_, _, pt, _) ->
+        match api_check_composite_env pt.pt_cil_comps pt.pt_cl_comps_aligned with VOk () -> true | VErr _ -> false
+      ) prepared
+    in
+    let multi_res =
+      match hazard_opt with
+      | Some hz ->
+        let dummy_ke = KEConstInt (z 0, t_i32s) in
+        api_validate_expr [] hz dummy_ke
+      | None -> api_validate_multi_tu whitelist tu_units
+    in
+    let per_tu_json =
+      List.map (fun (idx, tu_name, pt, _) ->
+        let tu_prog_ok =
+          match api_validate_program pt.pt_cil_prog pt.pt_cl_prog with
+          | VOk () -> "ok"
+          | VErr _ -> "error"
+        in
+        `Assoc [
+          ("tu_index", `Int idx);
+          ("tu_name", `String tu_name);
+          ("per_tu_status", `String tu_prog_ok);
+          ("composites_checked", `Int (List.length pt.pt_cil_comps));
+          ("globals_checked", `Int (List.length pt.pt_cil_globals));
+          ("functions_checked", `Int (List.length pt.pt_cil_fn_pairs));
+          ("exports_count", `Int (List.length pt.pt_exports));
+          ("imports_count", `Int (List.length pt.pt_imports));
+        ]
+      ) prepared
+    in
+    let per_fn_verdicts =
+      List.concat_map (fun (_, _, pt, _) -> build_fn_verdicts pt) prepared
+    in
+    let total_comps = List.fold_left (fun a (_, _, pt, _) -> a + List.length pt.pt_cil_comps) 0 prepared in
+    let total_globs = List.fold_left (fun a (_, _, pt, _) -> a + List.length pt.pt_cil_globals) 0 prepared in
+    let total_fns = List.fold_left (fun a (_, _, pt, _) -> a + List.length pt.pt_cil_fn_pairs) 0 prepared in
+    let cert_eva_results =
+      if not !cert_eva || !combined_cil_path = "" then []
+      else
+        let comb_json = J.from_file !combined_cil_path in
+        let comb_md = machdep_of_json JU.(comb_json |> member "machdep") in
+        let comb_comps = List.map (comp_of_json tbl) JU.(comb_json |> member "composites" |> to_list) in
+        let comb_globals = List.map (global_of_json tbl) JU.(comb_json |> member "globals" |> to_list) in
+        let merged_cl_fn_map = Hashtbl.create 32 in
+        List.iter (fun (_, _, pt, _) ->
+          Hashtbl.iter (fun nm kf -> Hashtbl.replace merged_cl_fn_map nm kf) pt.pt_cl_fn_map
+        ) prepared;
+        let eva_invs = JU.(comb_json |> member "eva_invariants" |> to_list) in
+        run_certified_eva_module tbl comb_md comb_comps comb_globals eva_invs merged_cl_fn_map
+    in
+    let certified_fn_count =
+      List.length (List.filter (fun j -> JU.(j |> member "status" |> to_string) = "certified") cert_eva_results)
+    in
+    let (status_s, err_fields) =
+      match multi_res with
+      | VOk () -> ("ok", [])
+      | VErr err ->
+        ("error", [
+          ("error_kind", `String (error_name err));
+          ("error_code", `Int (BigZ.to_int (api_error_code err)));
+          ("error_detail", `Int (BigZ.to_int (api_error_detail err)));
+        ])
+    in
+    let comp_final_ok =
+      comp_ok &&
+      (match multi_res with VErr (CrossTuCompositeMismatch _) -> false | _ -> true)
+    in
+    let verdict =
+      `Assoc ([
+        ("status", `String status_s);
+        ("mode", `String "multi_tu");
+        ("target", `String !target);
+        ("machdep_check", `String (if md_ok then "ok" else "error"));
+        ("composite_env_check", `String (if comp_final_ok then "ok" else "error"));
+        ("program_validation", `String status_s);
+        ("multi_tu_link_validation", `String status_s);
+        ("tu_count", `Int (List.length prepared));
+        ("tus", `List per_tu_json);
+        ("whitelisted_externs", `List [ `String "putchar(int) -> int" ]);
+        ("composites_checked", `Int total_comps);
+        ("globals_checked", `Int total_globs);
+        ("functions_checked", `Int total_fns);
+        ("functions", `List per_fn_verdicts);
+        ("certified_eva_enabled", `Bool !cert_eva);
+        ("certified_eva_functions", `Int certified_fn_count);
+        ("certified_eva_results", `List cert_eva_results);
+      ] @ err_fields)
+    in
+    emit_verdict verdict status_s
+  end else begin
+    if !cil_path = "" || !clight_path = "" then begin
+      prerr_endline "Usage: cil_clight_validator --cil <cil.json> --clight <file.light.c> [--target x86_64-linux] [--cert-eva] [--out verdict.json]";
+      exit 2
+    end;
+    let cil_json = J.from_file !cil_path in
+    let pt = prepare_tu tbl target_cfg ptr64 char_signed cil_json (read_all !clight_path) in
+    let md_res = api_check_machdep pt.pt_cil_md target_cfg in
+    let comp_res = api_check_composite_env pt.pt_cil_comps pt.pt_cl_comps_aligned in
+    let prog_res =
+      match pt.pt_hazard_opt with
+      | Some hz ->
+        let dummy_ke = KEConstInt (z 0, BTint (BI32, BSigned, false)) in
+        api_validate_expr [] hz dummy_ke
+      | None -> api_validate_program pt.pt_cil_prog pt.pt_cl_prog
+    in
+    let per_fn_verdicts = build_fn_verdicts pt in
+    let cert_eva_results =
+      if not !cert_eva then []
+      else
+        let eva_invs = JU.(cil_json |> member "eva_invariants" |> to_list) in
+        run_certified_eva_module tbl pt.pt_cil_md pt.pt_cil_comps pt.pt_cil_globals eva_invs pt.pt_cl_fn_map
+    in
+    let certified_fn_count =
+      List.length (List.filter (fun j -> JU.(j |> member "status" |> to_string) = "certified") cert_eva_results)
+    in
+    let (status_s, err_fields) =
+      match prog_res with
+      | VOk () -> ("ok", [])
+      | VErr err ->
+        ("error", [
+          ("error_kind", `String (error_name err));
+          ("error_code", `Int (BigZ.to_int (api_error_code err)));
+          ("error_detail", `Int (BigZ.to_int (api_error_detail err)));
+        ])
+    in
+    let md_status = match md_res with VOk () -> "ok" | VErr _ -> "error" in
+    let comp_status = match comp_res with VOk () -> "ok" | VErr _ -> "error" in
+    let verdict =
+      `Assoc ([
+        ("status", `String status_s);
+        ("mode", `String "single_tu");
+        ("target", `String !target);
+        ("machdep_check", `String md_status);
+        ("composite_env_check", `String comp_status);
+        ("program_validation", `String status_s);
+        ("composites_checked", `Int (List.length pt.pt_cil_comps));
+        ("globals_checked", `Int (List.length pt.pt_cil_globals));
+        ("functions_checked", `Int (List.length pt.pt_cil_fn_pairs));
+        ("functions", `List per_fn_verdicts);
+        ("certified_eva_enabled", `Bool !cert_eva);
+        ("certified_eva_functions", `Int certified_fn_count);
+        ("certified_eva_results", `List cert_eva_results);
+      ] @ err_fields)
+    in
+    emit_verdict verdict status_s
+  end

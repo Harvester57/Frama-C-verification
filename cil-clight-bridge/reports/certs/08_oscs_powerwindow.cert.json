@@ -1,19 +1,29 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
   "tool": "fc-certc",
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-09T15:16:28Z",
+  "timestamp_utc": "2026-12-10T08:00:52Z",
   "target": "x86_64-linux",
   "machdep": "gcc_x86_64",
   "source": {
     "path": "powerwindow_harness.c",
     "sha256": "ddd92394976d0da076b7e53e22e0c16a1efdc6dc00c952fe80f31ada0ab89668",
-    "preprocessed_sha256": "af111aacaa2ff3043279d02668ae9b56c9c194e63aa3bb0856be912ca5abfaba"
+    "preprocessed_sha256": "af111aacaa2ff3043279d02668ae9b56c9c194e63aa3bb0856be912ca5abfaba",
+    "multi_tu": false,
+    "tu_count": 1,
+    "translation_units": [
+      {
+        "path": "powerwindow_harness.c",
+        "sha256": "ddd92394976d0da076b7e53e22e0c16a1efdc6dc00c952fe80f31ada0ab89668",
+        "preprocessed_sha256": "af111aacaa2ff3043279d02668ae9b56c9c194e63aa3bb0856be912ca5abfaba"
+      }
+    ]
   },
   "framac_verification": {
     "tool": "frama-c-verified",
-    "dropin_version": "Unified Drop-In v4",
+    "dropin_version": "38-Core Verified Frama-C Stack",
+    "verified_cores": 38,
     "version": "35.0~~dev (Bromine)",
     "wp_enabled": false,
     "slevel": 64,
@@ -33,26 +43,30 @@
   "rocq_bridge_core": {
     "module": "CilClightBridge_core",
     "rocq_report_present": true,
-    "rocq_report_sha256": "6b76d88908fbb537a21e05e0bbb88fd91d3175431714fd2acdae41d34e61cf59",
+    "rocq_report_sha256": "3a2f39fa37fe382630552ec0f96d17e432b0dfa7c621ff7d4fa55dc542426483",
     "rocq_version": "The Rocq Prover, version 9.2",
     "ocaml_version": "5.5.2",
     "status": "passed",
     "admitted_count": 0,
     "zero_custom_axioms": true,
-    "theorem_count": 89,
-    "lemma_count": 194,
-    "total_proved_statements": 283,
-    "assumptions_checked": 89,
-    "closed_under_global_context_count": 52,
+    "theorem_count": 123,
+    "lemma_count": 224,
+    "total_proved_statements": 347,
+    "assumptions_checked": 123,
+    "closed_under_global_context_count": 85,
     "stdlib_reals_only_count": 15,
-    "stdlib_reals_and_compcert_count": 22,
+    "stdlib_reals_and_compcert_count": 23,
     "extracted_sha256": {
-      "extracted/cil_clight_bridge_core_rocq.ml": "f36653f8a8af7902ab5db8b3b2ca70101a06593cdd1de95d7513a244911f02f2",
-      "extracted/cil_clight_bridge_core_rocq.mli": "e18c44b4e31eba53db1323d0aa00c6db1183d192886aa51279d662dceadf0d25"
+      "extracted/cil_clight_bridge_core_rocq.ml": "f6c7840f166f45129cdb282b5a514ee9914eb486b1eb20b943575c8a49b4f618",
+      "extracted/cil_clight_bridge_core_rocq.mli": "e54dc541815c65f0e213d37e4d80c81cb9abb761561b91b94338d1ac59d212dd"
     },
     "key_theorems": [
       "MachdepLockstep.check_machdep_x86_64_ok",
+      "MachdepLockstep.check_machdep_aarch64_ok",
+      "MachdepLockstep.check_machdep_riscv64_ok",
       "MachdepLockstep.check_machdep_char_signed_agree",
+      "MachdepLockstep.check_machdep_aarch64_char_unsigned_agree",
+      "MachdepLockstep.check_machdep_riscv64_char_unsigned_agree",
       "MachdepLockstep.check_composite_env_sizeof_agree",
       "MachdepLockstep.check_composite_env_alignof_agree",
       "MachdepLockstep.check_composite_env_field_offset_agree",
@@ -60,12 +74,18 @@
       "ValidatorSoundness.validate_stmt_core_sound",
       "ValidatorSoundness.validate_function_body_sound",
       "ValidatorSoundness.full_stack_ub_freedom_handoff",
+      "MultiTuLink.validate_multi_tu_checks_each_tu",
+      "MultiTuLink.validate_multi_tu_no_dup_exports",
+      "MultiTuLink.validate_multi_tu_resolves_imports",
+      "MultiTuLink.validate_multi_tu_compcert_link_list_sound",
+      "MultiTuLink.validate_multi_tu_whole_program_ub_freedom",
       "CertifiedEvaChecker.check_cfg_fixpoint_inductive",
       "CertifiedEvaChecker.check_cfg_fixpoint_no_bounds_alarm"
     ]
   },
   "bridge_validation": {
     "status": "ok",
+    "mode": "single_tu",
     "target": "x86_64-linux",
     "machdep_check": "ok",
     "composite_env_check": "ok",
@@ -167,6 +187,11 @@
     "compiled": true,
     "output_path": "08_oscs_powerwindow.ccomp.bin",
     "binary_sha256": "7ff53f65e16fed1070aebebc84ec6c0aaac4f70cb9327592c2d7521fa905fb01",
-    "binary_size_bytes": 16160
+    "binary_size_bytes": 16160,
+    "elf_machine_expected": "EM_X86_64",
+    "elf_machine_observed": "Advanced Micro Devices X86-64",
+    "elf_arch_verified": true,
+    "file_description": "ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=0ca28881502d5397bae99ed2650160d381e995ac, for GNU/Linux 3.2.0, not stripped",
+    "qemu_execution": null
   }
 }

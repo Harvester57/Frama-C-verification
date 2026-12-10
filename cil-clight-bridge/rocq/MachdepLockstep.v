@@ -94,6 +94,61 @@ Definition x86_64_linux_cil_machdep : cil_machdep :=
      md_alignof_double := 8;
      md_alignof_ptr := 8 |}.
 
+(* CompCert 3.18 LP64 little-endian cross targets with unsigned plain char:
+   aarch64-linux (ARM64) and riscv64-linux (RISC-V 64). Both share the exact
+   LP64 8-byte pointer/long and 64-bit alignment constants of CompCert Archi
+   while setting cc_char_signed = false (plain char is unsigned per AAPCS64
+   and the RISC-V psABI). *)
+Definition aarch64_linux_compcert_cfg : compcert_target_cfg :=
+  {| cc_ptr64 := Archi.ptr64;
+     cc_big_endian := Archi.big_endian;
+     cc_char_signed := false;
+     cc_align_int64 := Archi.align_int64;
+     cc_align_float64 := Archi.align_float64 |}.
+
+Definition aarch64_linux_cil_machdep : cil_machdep :=
+  {| md_ptr_size := 8;
+     md_big_endian := false;
+     md_char_signed := false;
+     md_sizeof_short := 2;
+     md_sizeof_int := 4;
+     md_sizeof_long := 8;
+     md_sizeof_longlong := 8;
+     md_sizeof_float := 4;
+     md_sizeof_double := 8;
+     md_alignof_short := 2;
+     md_alignof_int := 4;
+     md_alignof_long := 8;
+     md_alignof_longlong := 8;
+     md_alignof_float := 4;
+     md_alignof_double := 8;
+     md_alignof_ptr := 8 |}.
+
+Definition riscv64_linux_compcert_cfg : compcert_target_cfg :=
+  {| cc_ptr64 := Archi.ptr64;
+     cc_big_endian := Archi.big_endian;
+     cc_char_signed := false;
+     cc_align_int64 := Archi.align_int64;
+     cc_align_float64 := Archi.align_float64 |}.
+
+Definition riscv64_linux_cil_machdep : cil_machdep :=
+  {| md_ptr_size := 8;
+     md_big_endian := false;
+     md_char_signed := false;
+     md_sizeof_short := 2;
+     md_sizeof_int := 4;
+     md_sizeof_long := 8;
+     md_sizeof_longlong := 8;
+     md_sizeof_float := 4;
+     md_sizeof_double := 8;
+     md_alignof_short := 2;
+     md_alignof_int := 4;
+     md_alignof_long := 8;
+     md_alignof_longlong := 8;
+     md_alignof_float := 4;
+     md_alignof_double := 8;
+     md_alignof_ptr := 8 |}.
+
 Definition cil_ikind_to_btype (md : cil_machdep) (k : cil_ikind) (vol : bool) : btype :=
   match k with
   | CKBool => BTint BIBool BUnsigned vol
@@ -686,4 +741,302 @@ Proof.
       * simpl. apply IH. injection Hlen as Hlen'. exact Hlen'.
       * exists e. reflexivity.
   - simpl. right; left. reflexivity.
+Qed.
+
+(* ========================================================================= *)
+(* 5. Cross-architecture LP64 lockstep (aarch64-linux and riscv64-linux)     *)
+(* ========================================================================= *)
+
+Lemma check_machdep_lp64_le_inv : forall md cs,
+  check_machdep md
+    {| cc_ptr64 := Archi.ptr64;
+       cc_big_endian := Archi.big_endian;
+       cc_char_signed := cs;
+       cc_align_int64 := Archi.align_int64;
+       cc_align_float64 := Archi.align_float64 |} = VOk tt ->
+  md_ptr_size md = 8 /\
+  md_big_endian md = false /\
+  md_char_signed md = cs /\
+  md_sizeof_short md = 2 /\ md_alignof_short md = 2 /\
+  md_sizeof_int md = 4 /\ md_alignof_int md = 4 /\
+  md_sizeof_long md = 8 /\ md_alignof_long md = 8 /\
+  md_sizeof_longlong md = 8 /\ md_alignof_longlong md = 8 /\
+  md_sizeof_float md = 4 /\ md_alignof_float md = 4 /\
+  md_sizeof_double md = 8 /\ md_alignof_double md = 8 /\
+  md_alignof_ptr md = 8.
+Proof.
+  intros md cs H.
+  unfold check_machdep, expected_ptr_size in H.
+  cbn [cc_ptr64 cc_big_endian cc_char_signed cc_align_int64 cc_align_float64] in H.
+  change Archi.ptr64 with true in H.
+  change Archi.big_endian with false in H.
+  change Archi.align_int64 with 8 in H.
+  change Archi.align_float64 with 8 in H.
+  cbv iota beta in H.
+  destruct (Z.eqb (md_ptr_size md) 8) eqn:E1; [|discriminate].
+  destruct (Bool.eqb (md_big_endian md) false) eqn:E2; [|discriminate].
+  destruct (Bool.eqb (md_char_signed md) cs) eqn:E3; [|discriminate].
+  destruct (Z.eqb (md_sizeof_short md) 2 && Z.eqb (md_alignof_short md) 2) eqn:E4; [|discriminate].
+  destruct (Z.eqb (md_sizeof_int md) 4 && Z.eqb (md_alignof_int md) 4) eqn:E5; [|discriminate].
+  destruct (Z.eqb (md_sizeof_long md) 8 && Z.eqb (md_alignof_long md) 8) eqn:E6; [|discriminate].
+  destruct (Z.eqb (md_sizeof_longlong md) 8 && Z.eqb (md_alignof_longlong md) 8) eqn:E7; [|discriminate].
+  destruct (Z.eqb (md_sizeof_float md) 4 && Z.eqb (md_alignof_float md) 4) eqn:E8; [|discriminate].
+  destruct (Z.eqb (md_sizeof_double md) 8 && Z.eqb (md_alignof_double md) 8) eqn:E9; [|discriminate].
+  destruct (Z.eqb (md_alignof_ptr md) 8) eqn:E10; [|discriminate].
+  apply Z.eqb_eq in E1. apply Bool.eqb_prop in E2. apply Bool.eqb_prop in E3.
+  apply andb_true_iff in E4; destruct E4 as [E4a E4b]; apply Z.eqb_eq in E4a; apply Z.eqb_eq in E4b.
+  apply andb_true_iff in E5; destruct E5 as [E5a E5b]; apply Z.eqb_eq in E5a; apply Z.eqb_eq in E5b.
+  apply andb_true_iff in E6; destruct E6 as [E6a E6b]; apply Z.eqb_eq in E6a; apply Z.eqb_eq in E6b.
+  apply andb_true_iff in E7; destruct E7 as [E7a E7b]; apply Z.eqb_eq in E7a; apply Z.eqb_eq in E7b.
+  apply andb_true_iff in E8; destruct E8 as [E8a E8b]; apply Z.eqb_eq in E8a; apply Z.eqb_eq in E8b.
+  apply andb_true_iff in E9; destruct E9 as [E9a E9b]; apply Z.eqb_eq in E9a; apply Z.eqb_eq in E9b.
+  apply Z.eqb_eq in E10.
+  repeat split; assumption.
+Qed.
+
+Lemma check_composite_env_sizeof_agree_lp64 : forall md cs ce cce t,
+  check_machdep md
+    {| cc_ptr64 := Archi.ptr64;
+       cc_big_endian := Archi.big_endian;
+       cc_char_signed := cs;
+       cc_align_int64 := Archi.align_int64;
+       cc_align_float64 := Archi.align_float64 |} = VOk tt ->
+  check_composite_env ce cce = VOk tt ->
+  btype_composites_closed ce t ->
+  cil_sizeof_type md ce t = Ctypes.sizeof cce (to_ctype t).
+Proof.
+  intros md cs ce cce t Hmd Hce.
+  apply check_machdep_lp64_le_inv in Hmd.
+  destruct Hmd as [Hp [_ [_ [Hs [_ [Hi [_ [_ [_ [Hll [_ [Hf [_ [Hd _]]]]]]]]]]]]]].
+  induction t; intro Hcl; simpl; try reflexivity.
+  - destruct sz; simpl; congruence.
+  - exact Hll.
+  - destruct fsz; simpl; congruence.
+  - change Archi.ptr64 with true. simpl. exact Hp.
+  - simpl in Hcl. rewrite (IHt Hcl). reflexivity.
+  - simpl in Hcl. destruct Hcl as [c Hlu].
+    rewrite Hlu.
+    pose proof (lookup_comp_check_ok ce cce cid c Hce Hlu) as Hone.
+    apply check_one_composite_compcert_inv in Hone.
+    destruct Hone as [co [Hget [_ [_ [_ [Hsz _]]]]]].
+    assert (Hcid : cd_id c = cid).
+    { clear - Hlu. induction ce as [|hd tl IH]; simpl in Hlu; [discriminate|].
+      destruct (Z.eqb (cd_id hd) cid) eqn:E.
+      - inversion Hlu; subst. apply Z.eqb_eq in E. exact E.
+      - apply IH; exact Hlu. }
+    rewrite Hcid in Hget. rewrite Hget. exact Hsz.
+  - simpl in Hcl. destruct Hcl as [c Hlu].
+    rewrite Hlu.
+    pose proof (lookup_comp_check_ok ce cce cid c Hce Hlu) as Hone.
+    apply check_one_composite_compcert_inv in Hone.
+    destruct Hone as [co [Hget [_ [_ [_ [Hsz _]]]]]].
+    assert (Hcid : cd_id c = cid).
+    { clear - Hlu. induction ce as [|hd tl IH]; simpl in Hlu; [discriminate|].
+      destruct (Z.eqb (cd_id hd) cid) eqn:E.
+      - inversion Hlu; subst. apply Z.eqb_eq in E. exact E.
+      - apply IH; exact Hlu. }
+    rewrite Hcid in Hget. rewrite Hget. exact Hsz.
+Qed.
+
+Lemma check_composite_env_alignof_agree_lp64 : forall md cs ce cce t,
+  check_machdep md
+    {| cc_ptr64 := Archi.ptr64;
+       cc_big_endian := Archi.big_endian;
+       cc_char_signed := cs;
+       cc_align_int64 := Archi.align_int64;
+       cc_align_float64 := Archi.align_float64 |} = VOk tt ->
+  check_composite_env ce cce = VOk tt ->
+  btype_composites_closed ce t ->
+  cil_alignof_type md ce t = Ctypes.alignof cce (to_ctype t).
+Proof.
+  intros md cs ce cce t Hmd Hce.
+  apply check_machdep_lp64_le_inv in Hmd.
+  destruct Hmd as [_ [_ [_ [_ [Has [_ [Hai [_ [_ [_ [Hall [_ [Haf [_ [Had Hap]]]]]]]]]]]]]]].
+  induction t; intro Hcl; simpl; unfold Ctypes.align_attr; simpl; try reflexivity.
+  - destruct sz; simpl; congruence.
+  - change Archi.align_int64 with 8. exact Hall.
+  - destruct fsz; simpl; change Archi.align_float64 with 8; congruence.
+  - change Archi.ptr64 with true. simpl. exact Hap.
+  - simpl in Hcl. rewrite (IHt Hcl). reflexivity.
+  - simpl in Hcl. destruct Hcl as [c Hlu].
+    rewrite Hlu.
+    pose proof (lookup_comp_check_ok ce cce cid c Hce Hlu) as Hone.
+    apply check_one_composite_compcert_inv in Hone.
+    destruct Hone as [co [Hget [_ [_ [_ [_ [Hal _]]]]]]].
+    assert (Hcid : cd_id c = cid).
+    { clear - Hlu. induction ce as [|hd tl IH]; simpl in Hlu; [discriminate|].
+      destruct (Z.eqb (cd_id hd) cid) eqn:E.
+      - inversion Hlu; subst. apply Z.eqb_eq in E. exact E.
+      - apply IH; exact Hlu. }
+    rewrite Hcid in Hget. rewrite Hget. exact Hal.
+  - simpl in Hcl. destruct Hcl as [c Hlu].
+    rewrite Hlu.
+    pose proof (lookup_comp_check_ok ce cce cid c Hce Hlu) as Hone.
+    apply check_one_composite_compcert_inv in Hone.
+    destruct Hone as [co [Hget [_ [_ [_ [_ [Hal _]]]]]]].
+    assert (Hcid : cd_id c = cid).
+    { clear - Hlu. induction ce as [|hd tl IH]; simpl in Hlu; [discriminate|].
+      destruct (Z.eqb (cd_id hd) cid) eqn:E.
+      - inversion Hlu; subst. apply Z.eqb_eq in E. exact E.
+      - apply IH; exact Hlu. }
+    rewrite Hcid in Hget. rewrite Hget. exact Hal.
+Qed.
+
+Theorem check_machdep_aarch64_ok :
+  check_machdep aarch64_linux_cil_machdep aarch64_linux_compcert_cfg = VOk tt.
+Proof.
+  reflexivity.
+Qed.
+
+Theorem check_machdep_riscv64_ok :
+  check_machdep riscv64_linux_cil_machdep riscv64_linux_compcert_cfg = VOk tt.
+Proof.
+  reflexivity.
+Qed.
+
+Theorem check_machdep_aarch64_char_unsigned_agree : forall md vol,
+  check_machdep md aarch64_linux_compcert_cfg = VOk tt ->
+  md_char_signed md = false /\
+  to_ctype (cil_ikind_to_btype md CKChar vol) =
+    Ctypes.Tint Ctypes.I8 Ctypes.Unsigned (to_attr vol).
+Proof.
+  intros md vol H.
+  apply check_machdep_lp64_le_inv in H.
+  destruct H as [_ [_ [Hcs _]]].
+  split; [exact Hcs|].
+  unfold cil_ikind_to_btype. rewrite Hcs. reflexivity.
+Qed.
+
+Theorem check_machdep_riscv64_char_unsigned_agree : forall md vol,
+  check_machdep md riscv64_linux_compcert_cfg = VOk tt ->
+  md_char_signed md = false /\
+  to_ctype (cil_ikind_to_btype md CKChar vol) =
+    Ctypes.Tint Ctypes.I8 Ctypes.Unsigned (to_attr vol).
+Proof.
+  intros md vol H.
+  apply check_machdep_lp64_le_inv in H.
+  destruct H as [_ [_ [Hcs _]]].
+  split; [exact Hcs|].
+  unfold cil_ikind_to_btype. rewrite Hcs. reflexivity.
+Qed.
+
+Theorem check_machdep_aarch64_ikind_signedness_agree : forall md k vol,
+  check_machdep md aarch64_linux_compcert_cfg = VOk tt ->
+  ctype_signed (to_ctype (cil_ikind_to_btype md k vol)) = Some (cil_ikind_signed md k).
+Proof.
+  intros md k vol H.
+  apply check_machdep_lp64_le_inv in H.
+  destruct H as [_ [_ [Hcs [_ [_ [_ [_ [Hsl _]]]]]]]].
+  destruct k; simpl; try rewrite Hcs; try rewrite Hsl; reflexivity.
+Qed.
+
+Theorem check_machdep_riscv64_ikind_signedness_agree : forall md k vol,
+  check_machdep md riscv64_linux_compcert_cfg = VOk tt ->
+  ctype_signed (to_ctype (cil_ikind_to_btype md k vol)) = Some (cil_ikind_signed md k).
+Proof.
+  intros md k vol H.
+  apply check_machdep_lp64_le_inv in H.
+  destruct H as [_ [_ [Hcs [_ [_ [_ [_ [Hsl _]]]]]]]].
+  destruct k; simpl; try rewrite Hcs; try rewrite Hsl; reflexivity.
+Qed.
+
+Theorem check_composite_env_sizeof_agree_aarch64 : forall md ce cce t,
+  check_machdep md aarch64_linux_compcert_cfg = VOk tt ->
+  check_composite_env ce cce = VOk tt ->
+  btype_composites_closed ce t ->
+  cil_sizeof_type md ce t = Ctypes.sizeof cce (to_ctype t).
+Proof.
+  intros md ce cce t Hmd Hce Hcl.
+  eapply check_composite_env_sizeof_agree_lp64; eassumption.
+Qed.
+
+Theorem check_composite_env_alignof_agree_aarch64 : forall md ce cce t,
+  check_machdep md aarch64_linux_compcert_cfg = VOk tt ->
+  check_composite_env ce cce = VOk tt ->
+  btype_composites_closed ce t ->
+  cil_alignof_type md ce t = Ctypes.alignof cce (to_ctype t).
+Proof.
+  intros md ce cce t Hmd Hce Hcl.
+  eapply check_composite_env_alignof_agree_lp64; eassumption.
+Qed.
+
+Theorem check_composite_env_sizeof_agree_riscv64 : forall md ce cce t,
+  check_machdep md riscv64_linux_compcert_cfg = VOk tt ->
+  check_composite_env ce cce = VOk tt ->
+  btype_composites_closed ce t ->
+  cil_sizeof_type md ce t = Ctypes.sizeof cce (to_ctype t).
+Proof.
+  intros md ce cce t Hmd Hce Hcl.
+  eapply check_composite_env_sizeof_agree_lp64; eassumption.
+Qed.
+
+Theorem check_composite_env_alignof_agree_riscv64 : forall md ce cce t,
+  check_machdep md riscv64_linux_compcert_cfg = VOk tt ->
+  check_composite_env ce cce = VOk tt ->
+  btype_composites_closed ce t ->
+  cil_alignof_type md ce t = Ctypes.alignof cce (to_ctype t).
+Proof.
+  intros md ce cce t Hmd Hce Hcl.
+  eapply check_composite_env_alignof_agree_lp64; eassumption.
+Qed.
+
+Theorem check_machdep_aarch64_rejects_signed_char :
+  check_machdep x86_64_linux_cil_machdep aarch64_linux_compcert_cfg = VErr (MachdepMismatch 3).
+Proof.
+  reflexivity.
+Qed.
+
+Theorem check_machdep_riscv64_rejects_signed_char :
+  check_machdep x86_64_linux_cil_machdep riscv64_linux_compcert_cfg = VErr (MachdepMismatch 3).
+Proof.
+  reflexivity.
+Qed.
+
+Theorem check_machdep_rejects_big_endian :
+  let md_be := {|
+    md_ptr_size := 8; md_big_endian := true; md_char_signed := false;
+    md_sizeof_short := 2; md_sizeof_int := 4; md_sizeof_long := 8;
+    md_sizeof_longlong := 8; md_sizeof_float := 4; md_sizeof_double := 8;
+    md_alignof_short := 2; md_alignof_int := 4; md_alignof_long := 8;
+    md_alignof_longlong := 8; md_alignof_float := 4; md_alignof_double := 8;
+    md_alignof_ptr := 8 |} in
+  check_machdep md_be aarch64_linux_compcert_cfg = VErr (MachdepMismatch 2) /\
+  check_machdep md_be riscv64_linux_compcert_cfg = VErr (MachdepMismatch 2).
+Proof.
+  split; reflexivity.
+Qed.
+
+Lemma check_fields_pair_eq : forall fs1 fs2,
+  check_fields_pair fs1 fs2 = VOk tt -> fs1 = fs2.
+Proof.
+  induction fs1 as [|f1 t1 IH]; destruct fs2 as [|f2 t2]; simpl; intro H;
+    try reflexivity; try discriminate.
+  destruct f1 as [id1 ty1 off1 bf1], f2 as [id2 ty2 off2 bf2]; simpl in *.
+  destruct bf1; [discriminate|].
+  destruct bf2; [discriminate|].
+  destruct (Z.gtb id1 0 && Z.eqb id1 id2) eqn:Eid; [|discriminate].
+  destruct (Z.eqb off1 off2) eqn:Eoff; [|discriminate].
+  destruct (btype_eqb ty1 ty2) eqn:Ety;
+    [|destruct (btype_eqb (btype_strip_volatile ty1) (btype_strip_volatile ty2)); discriminate].
+  apply andb_true_iff in Eid; destruct Eid as [_ Eid].
+  apply Z.eqb_eq in Eid. apply Z.eqb_eq in Eoff. apply btype_eqb_eq in Ety.
+  subst. f_equal. apply IH. exact H.
+Qed.
+
+Lemma check_composite_pair_eq : forall c1 c2,
+  check_composite_pair c1 c2 = VOk tt -> c1 = c2.
+Proof.
+  intros [id1 s1 pk1 sz1 al1 fs1] [id2 s2 pk2 sz2 al2 fs2] H.
+  unfold check_composite_pair in H; simpl in *.
+  destruct pk1; [discriminate|].
+  destruct pk2; [discriminate|].
+  destruct (Z.gtb id1 0 && Z.eqb id1 id2) eqn:Eid; [|discriminate].
+  destruct (Bool.eqb s1 s2) eqn:Es; [|discriminate].
+  destruct (Z.eqb sz1 sz2) eqn:Esz; [|discriminate].
+  destruct (Z.eqb al1 al2) eqn:Eal; [|discriminate].
+  apply andb_true_iff in Eid; destruct Eid as [_ Eid].
+  apply Z.eqb_eq in Eid. apply Bool.eqb_prop in Es.
+  apply Z.eqb_eq in Esz. apply Z.eqb_eq in Eal.
+  apply check_fields_pair_eq in H.
+  subst. reflexivity.
 Qed.

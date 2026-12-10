@@ -1,0 +1,326 @@
+{
+  "schema_version": "2.0",
+  "tool": "fc-certc",
+  "status": "certified",
+  "failed_gate": null,
+  "timestamp_utc": "2026-12-10T08:00:53Z",
+  "target": "x86_64-linux",
+  "machdep": "gcc_x86_64",
+  "source": {
+    "path": "list.c, queue.c, main.c",
+    "sha256": "abd8b00266ed305918ca407f484b3de65c724ce0b334e7247755180f29319777",
+    "preprocessed_sha256": "251da91f0b24d5b51ae56e65e25bb216aa8cb1afaa989d5b3d34e85757a49211",
+    "multi_tu": true,
+    "tu_count": 3,
+    "translation_units": [
+      {
+        "path": "list.c",
+        "sha256": "942809b7689624187450f266ef7778df216ef854949507ed30151467ba6ff20d",
+        "preprocessed_sha256": "f11d24f004f0aff7bab5da0f4260b9392e1711db3d18b7d209e3d155d874bb0a"
+      },
+      {
+        "path": "queue.c",
+        "sha256": "77b34a0070ca7aae886bba8ebb754f2bb408347b47aa6326ebf8ed0cff9af6db",
+        "preprocessed_sha256": "b01cf3ec970e3b60da8edf605d53c54fdc577e0ca802a60f38d65a9c94b92458"
+      },
+      {
+        "path": "main.c",
+        "sha256": "17c2b4aaf46e47462ff9ede2a5d370f4bd5ed89ad9ba248cc9a5cf539c37e719",
+        "preprocessed_sha256": "79b20fda7f443f188c5cace0b13d593a36d7f7fa775f6029bf4d777937493626"
+      }
+    ]
+  },
+  "framac_verification": {
+    "tool": "frama-c-verified",
+    "dropin_version": "38-Core Verified Frama-C Stack",
+    "verified_cores": 38,
+    "version": "35.0~~dev (Bromine)",
+    "wp_enabled": false,
+    "slevel": 128,
+    "ub_and_spec_gate": {
+      "gate_passed": true,
+      "properties_checked": 2,
+      "alarms_total": 0,
+      "alarms_valid": 0,
+      "alarms_unproved": 0,
+      "acsl_total": 2,
+      "acsl_valid": 2,
+      "acsl_unproved": 0,
+      "wp_mutual_induction_cycles": 0,
+      "failing_properties": []
+    }
+  },
+  "rocq_bridge_core": {
+    "module": "CilClightBridge_core",
+    "rocq_report_present": true,
+    "rocq_report_sha256": "3a2f39fa37fe382630552ec0f96d17e432b0dfa7c621ff7d4fa55dc542426483",
+    "rocq_version": "The Rocq Prover, version 9.2",
+    "ocaml_version": "5.5.2",
+    "status": "passed",
+    "admitted_count": 0,
+    "zero_custom_axioms": true,
+    "theorem_count": 123,
+    "lemma_count": 224,
+    "total_proved_statements": 347,
+    "assumptions_checked": 123,
+    "closed_under_global_context_count": 85,
+    "stdlib_reals_only_count": 15,
+    "stdlib_reals_and_compcert_count": 23,
+    "extracted_sha256": {
+      "extracted/cil_clight_bridge_core_rocq.ml": "f6c7840f166f45129cdb282b5a514ee9914eb486b1eb20b943575c8a49b4f618",
+      "extracted/cil_clight_bridge_core_rocq.mli": "e54dc541815c65f0e213d37e4d80c81cb9abb761561b91b94338d1ac59d212dd"
+    },
+    "key_theorems": [
+      "MachdepLockstep.check_machdep_x86_64_ok",
+      "MachdepLockstep.check_machdep_aarch64_ok",
+      "MachdepLockstep.check_machdep_riscv64_ok",
+      "MachdepLockstep.check_machdep_char_signed_agree",
+      "MachdepLockstep.check_machdep_aarch64_char_unsigned_agree",
+      "MachdepLockstep.check_machdep_riscv64_char_unsigned_agree",
+      "MachdepLockstep.check_composite_env_sizeof_agree",
+      "MachdepLockstep.check_composite_env_alignof_agree",
+      "MachdepLockstep.check_composite_env_field_offset_agree",
+      "ValidatorSoundness.validate_expr_eval_sound",
+      "ValidatorSoundness.validate_stmt_core_sound",
+      "ValidatorSoundness.validate_function_body_sound",
+      "ValidatorSoundness.full_stack_ub_freedom_handoff",
+      "MultiTuLink.validate_multi_tu_checks_each_tu",
+      "MultiTuLink.validate_multi_tu_no_dup_exports",
+      "MultiTuLink.validate_multi_tu_resolves_imports",
+      "MultiTuLink.validate_multi_tu_compcert_link_list_sound",
+      "MultiTuLink.validate_multi_tu_whole_program_ub_freedom",
+      "CertifiedEvaChecker.check_cfg_fixpoint_inductive",
+      "CertifiedEvaChecker.check_cfg_fixpoint_no_bounds_alarm"
+    ]
+  },
+  "bridge_validation": {
+    "status": "ok",
+    "mode": "multi_tu",
+    "target": "x86_64-linux",
+    "machdep_check": "ok",
+    "composite_env_check": "ok",
+    "program_validation": "ok",
+    "multi_tu_link_validation": "ok",
+    "tu_count": 3,
+    "tus": [
+      {
+        "tu_index": 1,
+        "tu_name": "list.light.c",
+        "per_tu_status": "ok",
+        "composites_checked": 2,
+        "globals_checked": 0,
+        "functions_checked": 5,
+        "exports_count": 5,
+        "imports_count": 0
+      },
+      {
+        "tu_index": 2,
+        "tu_name": "queue.light.c",
+        "per_tu_status": "ok",
+        "composites_checked": 3,
+        "globals_checked": 1,
+        "functions_checked": 7,
+        "exports_count": 8,
+        "imports_count": 4
+      },
+      {
+        "tu_index": 3,
+        "tu_name": "main.light.c",
+        "per_tu_status": "ok",
+        "composites_checked": 3,
+        "globals_checked": 0,
+        "functions_checked": 3,
+        "exports_count": 1,
+        "imports_count": 10
+      }
+    ],
+    "whitelisted_externs": [
+      "putchar(int) -> int"
+    ],
+    "composites_checked": 8,
+    "globals_checked": 1,
+    "functions_checked": 15,
+    "functions": [
+      {
+        "function": "vListInitialise",
+        "status": "ok"
+      },
+      {
+        "function": "vListInitialiseItem",
+        "status": "ok"
+      },
+      {
+        "function": "vListInsertEnd",
+        "status": "ok"
+      },
+      {
+        "function": "vListInsertSorted",
+        "status": "ok"
+      },
+      {
+        "function": "uxListRemove",
+        "status": "ok"
+      },
+      {
+        "function": "xQueueInit",
+        "status": "ok"
+      },
+      {
+        "function": "xQueueSendToBack",
+        "status": "ok"
+      },
+      {
+        "function": "xQueueReceive",
+        "status": "ok"
+      },
+      {
+        "function": "xQueuePeek",
+        "status": "ok"
+      },
+      {
+        "function": "uxQueueMessagesWaiting",
+        "status": "ok"
+      },
+      {
+        "function": "xQueueRegisterWaiter",
+        "status": "ok"
+      },
+      {
+        "function": "xQueueWakeNextWaiter",
+        "status": "ok"
+      },
+      {
+        "function": "fnv1a_step",
+        "status": "ok"
+      },
+      {
+        "function": "print_hex32",
+        "status": "ok"
+      },
+      {
+        "function": "main",
+        "status": "ok"
+      }
+    ],
+    "certified_eva_enabled": true,
+    "certified_eva_functions": 3,
+    "certified_eva_results": [
+      {
+        "function": "vListInitialise",
+        "status": "outside_fragment",
+        "reason": "unsupported memory store target",
+        "eva_vars_exported": 1
+      },
+      {
+        "function": "vListInitialiseItem",
+        "status": "outside_fragment",
+        "reason": "unsupported memory store target",
+        "eva_vars_exported": 3
+      },
+      {
+        "function": "vListInsertEnd",
+        "status": "outside_fragment",
+        "reason": "unsupported struct field load",
+        "eva_vars_exported": 3
+      },
+      {
+        "function": "vListInsertSorted",
+        "status": "outside_fragment",
+        "reason": "unsupported struct field load",
+        "eva_vars_exported": 6
+      },
+      {
+        "function": "uxListRemove",
+        "status": "outside_fragment",
+        "reason": "unsupported struct field load",
+        "eva_vars_exported": 3
+      },
+      {
+        "function": "xQueueInit",
+        "status": "outside_fragment",
+        "reason": "unverified callee: vListInitialise",
+        "eva_vars_exported": 4
+      },
+      {
+        "function": "xQueueSendToBack",
+        "status": "outside_fragment",
+        "reason": "non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=518)",
+        "cfg_nodes": 19,
+        "eva_vars_exported": 3
+      },
+      {
+        "function": "xQueueReceive",
+        "status": "outside_fragment",
+        "reason": "non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=518)",
+        "cfg_nodes": 19,
+        "eva_vars_exported": 3
+      },
+      {
+        "function": "xQueuePeek",
+        "status": "outside_fragment",
+        "reason": "non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=518)",
+        "cfg_nodes": 9,
+        "eva_vars_exported": 3
+      },
+      {
+        "function": "uxQueueMessagesWaiting",
+        "status": "certified",
+        "cfg_nodes": 3,
+        "mem_slots": 4,
+        "module_dag_verified": true,
+        "eva_vars_exported": 2
+      },
+      {
+        "function": "xQueueRegisterWaiter",
+        "status": "outside_fragment",
+        "reason": "unverified callee: vListInsertSorted",
+        "eva_vars_exported": 3
+      },
+      {
+        "function": "xQueueWakeNextWaiter",
+        "status": "outside_fragment",
+        "reason": "unsupported struct field load",
+        "eva_vars_exported": 6
+      },
+      {
+        "function": "fnv1a_step",
+        "status": "certified",
+        "cfg_nodes": 10,
+        "mem_slots": 0,
+        "module_dag_verified": true,
+        "eva_vars_exported": 4
+      },
+      {
+        "function": "print_hex32",
+        "status": "certified",
+        "cfg_nodes": 13,
+        "mem_slots": 0,
+        "module_dag_verified": true,
+        "eva_vars_exported": 4
+      },
+      {
+        "function": "main",
+        "status": "outside_fragment",
+        "reason": "unverified callee: xQueueInit",
+        "eva_vars_exported": 7
+      }
+    ]
+  },
+  "compcert_compilation": {
+    "compiler": "ccomp",
+    "opam_package": "coq-compcert.3.18",
+    "banner_version": "The CompCert C verified compiler, version 3.17",
+    "flags": [
+      "-O2"
+    ],
+    "compiled": true,
+    "output_path": "09_multitu_freertos_queue.ccomp.bin",
+    "binary_sha256": "f28c2b676343dace26c321e8e4462374b0e40dc775c277033a4185f9c7d6f5af",
+    "binary_size_bytes": 16520,
+    "elf_machine_expected": "EM_X86_64",
+    "elf_machine_observed": "Advanced Micro Devices X86-64",
+    "elf_arch_verified": true,
+    "file_description": "ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=2feee8eaa4b875e8e5f095504262f3de70b75824, for GNU/Linux 3.2.0, not stripped",
+    "qemu_execution": null
+  }
+}

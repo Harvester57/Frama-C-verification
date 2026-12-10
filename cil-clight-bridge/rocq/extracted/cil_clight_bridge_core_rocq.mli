@@ -5,6 +5,8 @@ val negb : bool -> bool
 
 val fst : __ -> __ -> ('a1 * 'a2) -> 'a1
 
+val snd : __ -> __ -> ('a1 * 'a2) -> 'a2
+
 val app : __ -> 'a1 list -> 'a1 list -> 'a1 list
 
 
@@ -66,6 +68,10 @@ module Z :
  sig
  end
 
+val map : __ -> __ -> ('a1 -> 'a2) -> 'a1 list -> 'a2 list
+
+val flat_map : __ -> __ -> ('a1 -> 'a2 list) -> 'a1 list -> 'a2 list
+
 val forallb : __ -> ('a1 -> bool) -> 'a1 list -> bool
 
 type bridge_error =
@@ -79,6 +85,10 @@ type bridge_error =
 | UnsupportedAsmOrGnuExt of Zarith_shim.z
 | ControlFlowMismatch of Zarith_shim.z
 | GlobalInitMismatch of Zarith_shim.z
+| DuplicateStrongSymbol of Zarith_shim.z
+| CrossTuInterfaceMismatch of Zarith_shim.z
+| UnresolvedExtern of Zarith_shim.z
+| CrossTuCompositeMismatch of Zarith_shim.z
 
 type 'a validation_result =
 | VOk of 'a
@@ -179,6 +189,11 @@ val cc_char_signed : compcert_target_cfg -> bool
 val cc_align_int64 : compcert_target_cfg -> Zarith_shim.z
 
 val cc_align_float64 : compcert_target_cfg -> Zarith_shim.z
+
+val cil_machdep_eqb : cil_machdep -> cil_machdep -> bool
+
+val compcert_target_cfg_eqb :
+  compcert_target_cfg -> compcert_target_cfg -> bool
 
 type field_desc =
 | Mk_field_desc of Zarith_shim.z * btype * Zarith_shim.z * bool
@@ -418,6 +433,14 @@ val x86_64_linux_compcert_cfg : compcert_target_cfg
 
 val x86_64_linux_cil_machdep : cil_machdep
 
+val aarch64_linux_compcert_cfg : compcert_target_cfg
+
+val aarch64_linux_cil_machdep : cil_machdep
+
+val riscv64_linux_compcert_cfg : compcert_target_cfg
+
+val riscv64_linux_cil_machdep : cil_machdep
+
 val expected_ptr_size : compcert_target_cfg -> Zarith_shim.z
 
 val check_machdep :
@@ -568,6 +591,71 @@ val validate_functions :
   cil_function list -> clight_function list -> unit validation_result
 
 val validate_program : cil_program -> clight_program -> unit validation_result
+
+type sym_sig =
+| Mk_sym_sig of Zarith_shim.z * bool * btype * bool * bool
+
+val ss_id : sym_sig -> Zarith_shim.z
+
+val ss_is_func : sym_sig -> bool
+
+val ss_type : sym_sig -> btype
+
+val ss_readonly : sym_sig -> bool
+
+val ss_volatile : sym_sig -> bool
+
+val sym_sig_eqb : sym_sig -> sym_sig -> bool
+
+type tu_unit =
+| Mk_tu_unit of Zarith_shim.z * cil_program * clight_program * sym_sig list
+   * sym_sig list
+
+val tu_cil : tu_unit -> cil_program
+
+val tu_clight : tu_unit -> clight_program
+
+val tu_exports : tu_unit -> sym_sig list
+
+val tu_imports : tu_unit -> sym_sig list
+
+val lookup_sym : sym_sig list -> Zarith_shim.z -> sym_sig option
+
+val lookup_cil_func :
+  cil_function list -> Zarith_shim.z -> cil_function option
+
+val lookup_cil_global :
+  global_var_desc list -> Zarith_shim.z -> global_var_desc option
+
+val check_export_matches_tu : cil_program -> sym_sig -> unit validation_result
+
+val check_exports_match_tu :
+  cil_program -> sym_sig list -> unit validation_result
+
+val check_no_dup_exports : sym_sig list -> unit validation_result
+
+val check_composites_pair_compat :
+  comp_desc list -> comp_desc list -> unit validation_result
+
+val check_composites_against_rest :
+  comp_desc list -> tu_unit list -> unit validation_result
+
+val check_all_composites_compat : tu_unit list -> unit validation_result
+
+val check_all_tus_valid :
+  cil_machdep -> compcert_target_cfg -> Zarith_shim.z -> tu_unit list -> unit
+  validation_result
+
+val check_import_resolved :
+  sym_sig list -> sym_sig list -> sym_sig -> unit validation_result
+
+val check_imports_list :
+  sym_sig list -> sym_sig list -> sym_sig list -> unit validation_result
+
+val check_all_imports_resolved :
+  sym_sig list -> sym_sig list -> tu_unit list -> unit validation_result
+
+val validate_multi_tu : sym_sig list -> tu_unit list -> unit validation_result
 
 val i8_min : Zarith_shim.z
 
@@ -832,6 +920,14 @@ val api_x86_64_cil_machdep : cil_machdep
 
 val api_x86_64_compcert_cfg : compcert_target_cfg
 
+val api_aarch64_cil_machdep : cil_machdep
+
+val api_aarch64_compcert_cfg : compcert_target_cfg
+
+val api_riscv64_cil_machdep : cil_machdep
+
+val api_riscv64_compcert_cfg : compcert_target_cfg
+
 val api_error_code : bridge_error -> Zarith_shim.z
 
 val api_error_detail : bridge_error -> Zarith_shim.z
@@ -865,6 +961,9 @@ val api_validate_function :
 
 val api_validate_program :
   cil_program -> clight_program -> unit validation_result
+
+val api_validate_multi_tu :
+  sym_sig list -> tu_unit list -> unit validation_result
 
 val api_norm_cil_body : btype -> cil_stmt -> cil_stmt
 
