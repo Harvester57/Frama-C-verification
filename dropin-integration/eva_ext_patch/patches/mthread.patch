@@ -1,0 +1,723 @@
+diff --git a/plugins/eva/src/domains/mthread/mt_domain.ml b/plugins/eva/src/domains/mthread/mt_domain.ml
+index 93a422a..b358f3f 100644
+--- a/plugins/eva/src/domains/mthread/mt_domain.ml
++++ b/plugins/eva/src/domains/mthread/mt_domain.ml
+@@ -266,7 +266,14 @@ module Transfer = struct
+       let arguments = List.map extract_arg call.arguments @ call.rest in
+       let extract (exp, v) = Eval.value_assigned v >>-: fun v -> v, exp in
+       let* params = map_non_bottom extract arguments in
+-      let error = (post, Value.top) in
++      (* Mthread_core (#96): on error/imprecise mutex_unlock, drop locked mutexes
++         instead of keeping stale Locked entries in post. *)
++      let error_state =
++        if String.equal name "Frama_C_mutex_unlock"
++        then { post with mutexes = Mt_register.Mutex.top }
++        else post
++      in
++      let error = (error_state, Value.top) in
+       let (state, ret) = f ~pos post params |> Result.log ~error in
+       let results = BuiltinsResults.write call.return ret state.results in
+       `Value { state with results }
+diff --git a/plugins/eva/src/domains/mthread/mt_register.ml b/plugins/eva/src/domains/mthread/mt_register.ml
+index 0c48834..31ab964 100644
+--- a/plugins/eva/src/domains/mthread/mt_register.ml
++++ b/plugins/eva/src/domains/mthread/mt_register.ml
+@@ -82,19 +82,29 @@ module Make (Key : Key_sig) (Status : Status_sig) = struct
+ 
+   let update new_status check keys_value register =
+     let open Result.Operators in
++    let* keys = Key.of_value keys_value in
++    (* Mthread_core (#95): imprecise multi-key update must be weak (join with old status). *)
++    let weak = List.compare_length_with keys 1 > 0 in
+     let update_one key register =
+       match find key register with
+       | None ->
+         let+ (register, result) = warning key register NotRegistered in
+-        let register = add key (new_status Status.default) register in
++        let next =
++          if weak then Status.join Status.default (new_status Status.default)
++          else new_status Status.default
++        in
++        let register = add key next register in
+         register, result
+       | Some status ->
+-        let register = add key (new_status status) register in
++        let next =
++          if weak then Status.join status (new_status status)
++          else new_status status
++        in
++        let register = add key next register in
+         match check status with
+         | Ok -> Result.ok (register, Value.zero)
+         | Invalid reason -> warning key register (MayBeInState reason)
+     in
+-    let* keys = Key.of_value keys_value in
+     fold_keys update_one keys register
+ 
+   (* If a key is not in the register, we consider that it may be unregistered
+diff --git a/plugins/eva/src/engine/concurrency/interferences.ml b/plugins/eva/src/engine/concurrency/interferences.ml
+index 6d529ca..4b26492 100644
+--- a/plugins/eva/src/engine/concurrency/interferences.ml
++++ b/plugins/eva/src/engine/concurrency/interferences.ml
+@@ -40,7 +40,11 @@ struct
+       included in the interference state of [r].
+       By construction, the accesses are included if the states are included. *)
+   let is_included l r =
++    (* Mthread_core (#98): check both state AND access inclusion via Mthread_core. *)
+     Top.is_included Dom.is_included l.state r.state
++    && Eva_ext_mthread.interference_accesses_included
++         ~l_read:l.access.read ~l_write:l.access.write
++         ~r_read:r.access.read ~r_write:r.access.write
+ 
+   (** [join l r] joins the interfence. *)
+   let join l r =
+@@ -201,7 +205,8 @@ struct
+   let reset () =
+     ThreadTable.reset current.interferences_by_pos;
+     ThreadTable.reset current.interferences_by_mutexes;
+-    current.shared_bases <- Base.Hptset.empty
++    current.shared_bases <- Base.Hptset.empty;
++    Eva_ext_mthread.reset_replicated_threads ()
+ 
+   let is_empty () =
+     ThreadTable.length current.interferences_by_pos = 0
+@@ -304,7 +309,6 @@ struct
+         acc_interference
+     in
+     let add_thread thread interferences_map acc_interference =
+-      let is_current_thread = Thread.(equal thread current_thread) in
+       let maybe_running =
+         match Mt_register.Thread.find thread threads with
+         (* Thread status is unknown, consider that the thread might be running*)
+@@ -312,7 +316,13 @@ struct
+         (* Thread status is known *)
+         | Some status -> Mt_utils.Trilean.maybe_true status.running
+       in
+-      let can_thread_interfere = maybe_running && not is_current_thread in
++      (* Mthread_core (#97): self-replicated threads can interfere with themselves. *)
++      let can_thread_interfere =
++        maybe_running
++        && Eva_ext_mthread.can_thread_interfere
++             ~src_tid:(Thread.id thread)
++             ~dst_tid:(Thread.id current_thread)
++      in
+       if can_thread_interfere
+       then MutexesMap.fold add interferences_map acc_interference
+       else acc_interference
+@@ -355,7 +365,9 @@ struct
+ 
+   let inject_after_change ~pos access state =
+     let need_injection () =
+-      let access = Inout_access.keep_globals_only access in
++      (* Mthread_core (#100): include escaped address-taken locals alongside globals. *)
++      let filter = Inout_access.mk_filter ~filter_base:Eva_ext_mthread.keep_shared_base in
++      let access = filter access in
+       let zone = Memory_zone.join access.read access.write in
+       match Memory_zone.get_bases zone with
+       | Top ->
+@@ -380,4 +392,10 @@ struct
+       inject current_thread state
+     end
+ 
++  let inject_after_unlock ~pos state =
++    if is_empty () then state
++    else
++      let current_thread = Thread.from_position pos in
++      inject current_thread state
++
+ end
+diff --git a/plugins/eva/src/engine/engine_sig.ml b/plugins/eva/src/engine/engine_sig.ml
+index 443e595..4584f1a 100644
+--- a/plugins/eva/src/engine/engine_sig.ml
++++ b/plugins/eva/src/engine/engine_sig.ml
+@@ -240,6 +240,9 @@ sig
+       is the identity if the Mthread domain can infer that no shared memory
+       has been read or written during the last transfer function. *)
+   val inject_after_change : pos:Position.t ->  Inout_access.t -> state -> state
++
++  (** Mthread_core (#101): inject interferences into all domains after mutex unlock. *)
++  val inject_after_unlock : pos:Position.t -> state -> state
+ end
+ 
+ 
+diff --git a/plugins/eva/src/engine/transfer_stmt.ml b/plugins/eva/src/engine/transfer_stmt.ml
+index f7c6fde..1e3769d 100644
+--- a/plugins/eva/src/engine/transfer_stmt.ml
++++ b/plugins/eva/src/engine/transfer_stmt.ml
+@@ -741,6 +741,20 @@ module Make (Engine: Engine_Subset) = struct
+           in
+           let finally = InOutCallback.clear in
+           let call_result = Fun.protect ~finally do_one_call in
++          (* Mthread_core (#101): inject concurrent interferences into ALL Eva
++             domains (not just Cvalue) after Frama_C_mutex_unlock. *)
++          let call_result =
++            if String.equal (Kernel_function.get_name kf) "Frama_C_mutex_unlock"
++            then
++              let p = Position.of_local pos in
++              let states =
++                List.map
++                  (fun (k, s) -> k, Interferences.inject_after_unlock ~pos:p s)
++                  call_result.Engine_sig.states
++              in
++              Engine_sig.{ call_result with states }
++            else call_result
++          in
+           let cacheable =
+             if call_result.cacheable = NoCacheCallers then NoCacheCallers
+             else Cacheable
+diff --git a/plugins/eva/src/mthread/mt_analysis_hooks.ml b/plugins/eva/src/mthread/mt_analysis_hooks.ml
+index cf56099..c92c5d0 100644
+--- a/plugins/eva/src/mthread/mt_analysis_hooks.ml
++++ b/plugins/eva/src/mthread/mt_analysis_hooks.ml
+@@ -257,7 +257,11 @@ let sync_values analysis state =
+          | Cvalue.Model.Bottom -> state
+          | Cvalue.Model.Top -> Cvalue.Model.top
+          | Cvalue.Model.Map written ->
+-           if not (ThreadState.equal analysis.curr_thread th) then
++           (* Mthread_core (#97): self-replicated threads synchronize with themselves. *)
++           if Eva_ext_mthread.can_thread_interfere
++                ~src_tid:(Thread.id th.th_eva_thread)
++                ~dst_tid:(Thread.id analysis.curr_thread.th_eva_thread)
++           then
+              join ~written ~state
+            else state
+       )
+@@ -379,39 +383,63 @@ let thread_is_running state =
+ let hook_thread_creation analysis state : hook_sig = function
+   | (_, name) :: (_, f) :: params ->
+     let conv = catch_conversion analysis ~prefix:"During thread creation" in
+-    (* We clean the state that will be used by the created thread *)
+-    let kf = conv (Mt_memory.extract_fun f) "invalid thread function" in
+-    let formals = Kernel_function.get_formals kf in
+-    let rec trunc_params = function
+-      | [], [] -> []
+-      | _formal :: qf, param :: qp -> param :: trunc_params (qf, qp)
+-      | [], (_ :: _ as params) ->
+-        warning analysis
+-          "During thread creation, mismatch between function \
+-           '%s' signature and actual arguments. Ignoring last \
+-           %d argument(s) and continuing."
+-          (Kernel_function.get_name kf) (List.length params);
+-        []
+-      | _ :: _, [] ->
+-        error analysis
+-          "When creating thread from function %s: too few \
+-           arguments, %d expected but %d given. Ignoring.]"
+-          (Kernel_function.get_name kf)
+-          (List.length formals) (List.length params);
+-        hook_fail ()
+-    in
+-    let params = List.map snd (trunc_params (formals, params)) in
+-    let eva_thread =
+-      let name = Concurrency.Name.of_cvalue name in
+-      let pos = current_position analysis in
+-      Thread.spawn pos name kf params
++    let create_for_kf kf st =
++      let formals = Kernel_function.get_formals kf in
++      let rec trunc_params = function
++        | [], [] -> []
++        | _formal :: qf, param :: qp -> param :: trunc_params (qf, qp)
++        | [], (_ :: _ as params) ->
++          warning analysis
++            "During thread creation, mismatch between function \
++             '%s' signature and actual arguments. Ignoring last \
++             %d argument(s) and continuing."
++            (Kernel_function.get_name kf) (List.length params);
++          []
++        | _ :: _, [] ->
++          error analysis
++            "When creating thread from function %s: too few \
++             arguments, %d expected but %d given. Ignoring.]"
++            (Kernel_function.get_name kf)
++            (List.length formals) (List.length params);
++          hook_fail ()
++      in
++      let params = List.map snd (trunc_params (formals, params)) in
++      let eva_thread =
++        let name = Concurrency.Name.of_cvalue name in
++        let pos = current_position analysis in
++        Thread.spawn pos name kf params
++      in
++      (* Mthread_core (#97): detect self-replicated threads created more than once. *)
++      if not (Cvalue.V.is_zero (Thread.read_state st eva_thread)) then
++        Eva_ext_mthread.mark_thread_replicated (Thread.id eva_thread);
++      ignore (spawn_thread analysis eva_thread analysis.curr_stack kf
++                Cvalue.Model.bottom params (Some analysis.curr_thread));
++      register_event analysis (CreateThread eva_thread);
++      (* Thread is started as suspended *)
++      Thread.write_state st eva_thread 2,
++      Cvalue.V.inject_int (Z.of_int (Thread.id eva_thread))
+     in
+-    ignore (spawn_thread analysis eva_thread analysis.curr_stack kf
+-              Cvalue.Model.bottom params (Some analysis.curr_thread));
+-    register_event analysis (CreateThread eva_thread);
+-    (* Thread is started as suspended *)
+-    Thread.write_state state eva_thread 2,
+-    wrap_res (Thread.id eva_thread)
++    begin match Mt_memory.extract_fun f with
++    | Ok kf ->
++      let st, res_v = create_for_kf kf state in
++      st, Some res_v
++    | Error _ ->
++      (* Mthread_core (#103): spawn all candidate functions for imprecise fptr. *)
++      (match fst (Main_values.CVal.resolve_functions f) with
++       | `Value (_ :: _ as kfs) ->
++         let st_acc, v_acc =
++           List.fold_left
++             (fun (st_a, v_a) kf ->
++                let st_k, v_k = create_for_kf kf state in
++                Cvalue.Model.join st_a st_k, Cvalue.V.join v_a v_k)
++             (Cvalue.Model.bottom, Cvalue.V.bottom) kfs
++         in
++         st_acc, Some v_acc
++       | _ ->
++         let kf = conv (Mt_memory.extract_fun f) "invalid thread function" in
++         let st, res_v = create_for_kf kf state in
++         st, Some res_v)
++    end
+ 
+   | _ ->
+     (* By typing, Frama_C_thread_create must receive at least those arguments *)
+@@ -442,18 +470,53 @@ let hook_thread_start_suspend operation aux_state evt analysis state : hook_sig
+   | [_, offset]  ->
+     let prefix = "During thread " ^ operation.name in
+     let conv v = catch_conversion analysis ~prefix v in
+-    let offset = conv (Mt_memory.extract_int offset) "invalid thread id" in
+-    if offset <> 0 then
+-      let th = conv (find_thread offset) "unknown thread" in
+-      let state = ThreadOp.check_and_write analysis state th operation in
+-      let evt = evt th in
+-      thread_feedback analysis "@[%a@]" Event.pretty evt;
+-      register_event analysis evt;
+-      let state = aux_state analysis th (state:state) in
+-      state, wrap_res 0
+-    else (
+-      warning analysis "Trying to %s unknown thread. Ignoring." operation.name;
+-      hook_fail ~code:(-1) ())
++    let apply_one st off =
++      if off <> 0 then
++        match find_thread off with
++        | Ok th ->
++          let st = ThreadOp.check_and_write analysis st th operation in
++          let e = evt th in
++          thread_feedback analysis "@[%a@]" Event.pretty e;
++          register_event analysis e;
++          aux_state analysis th (st:state), Some (wrap_res 0)
++        | Error _ -> st, None
++      else st, None
++    in
++    begin match Mt_memory.extract_int offset with
++    | Ok offset ->
++      if offset <> 0 then
++        let th = conv (find_thread offset) "unknown thread" in
++        let state = ThreadOp.check_and_write analysis state th operation in
++        let evt = evt th in
++        thread_feedback analysis "@[%a@]" Event.pretty evt;
++        register_event analysis evt;
++        let state = aux_state analysis th (state:state) in
++        state, wrap_res 0
++      else (
++        warning analysis "Trying to %s unknown thread. Ignoring." operation.name;
++        hook_fail ~code:(-1) ())
++    | Error _ ->
++      (* Mthread_core (#103): handle multi-target thread start/suspend weakly. *)
++      let ids =
++        try
++          match Ival.project_small_set (Cvalue.V.project_ival offset) with
++          | Some zs -> List.filter_map Z.to_int_opt zs
++          | None -> []
++        with Cvalue.V.Not_based_on_null -> []
++      in
++      let st_acc, any =
++        List.fold_left
++          (fun (st_a, ok) id ->
++             match apply_one state id with
++             | st', Some _ -> Cvalue.Model.join st_a st', true
++             | _, None -> st_a, ok)
++          (Cvalue.Model.bottom, false) ids
++      in
++      if any then st_acc, wrap_res 0
++      else
++        let _ = conv (Mt_memory.extract_int offset) "invalid thread id" in
++        state, wrap_res (-1)
++    end
+ 
+   | _ ->
+     Self.fatal ~current:true
+@@ -678,22 +741,49 @@ let aux_mutex ~operation:op ~event analysis state : hook_sig = function
+     let prefix = "During mutex " ^ op.name in
+     let conv v = catch_conversion analysis ~prefix v in
+     let offset_conversion = Mt_memory.extract_int_possibly_zero offset in
+-    let offset, exact = conv offset_conversion "invalid mutex id" in
+-    if exact = `WithZero then
+-      warning analysis "Trying to %s a possibly uninitialized mutex." op.name;
+-    if offset <> 0 then
+-      let m = conv (find_mutex offset) "unknown mutex" in
+-      let state = MutexOp.check_and_write analysis state m op in
+-      let evt : event = event m in
+-      mutex_feedback analysis "%a" Event.pretty evt;
+-      register_event analysis evt;
+-      (* XXX: take which mutex is locked into account, and update only
+-         those values *)
++    begin match offset_conversion with
++    | Ok (offset, exact) ->
++      if exact = `WithZero then
++        warning analysis "Trying to %s a possibly uninitialized mutex." op.name;
++      if offset <> 0 then
++        let m = conv (find_mutex offset) "unknown mutex" in
++        let state = MutexOp.check_and_write analysis state m op in
++        let evt : event = event m in
++        mutex_feedback analysis "%a" Event.pretty evt;
++        register_event analysis evt;
++        let with_external = sync_values analysis state in
++        with_external, wrap_res 0
++      else (
++        warning analysis "Trying to %s uninitialized mutex. Ignoring" op.name;
++        state, wrap_res (-1))
++    | Error _ when String.equal op.name "unlock" ->
++      (* Mthread_core (#96): imprecise mutex_unlock must weakly unlock candidate
++         mutexes and synchronize values instead of keeping stale locks. *)
++      let ids =
++        try
++          match Ival.project_small_set (Cvalue.V.project_ival offset) with
++          | Some zs -> List.filter_map Z.to_int_opt zs
++          | None -> []
++        with Cvalue.V.Not_based_on_null -> []
++      in
++      let unlock_one st id =
++        match find_mutex id with
++        | Ok m -> Cvalue.Model.join st (Mutex.write_state st m MutexOp.unlocked)
++        | Error _ -> st
++      in
++      let state =
++        if ids <> [] then List.fold_left unlock_one state ids
++        else
++          Mutex.Set.fold
++            (fun m st -> Cvalue.Model.join st (Mutex.write_state st m MutexOp.unlocked))
++            analysis.all_mutexes state
++      in
+       let with_external = sync_values analysis state in
+-      with_external, wrap_res  0
+-    else (
+-      warning analysis "Trying to %s uninitialized mutex. Ignoring" op.name;
+-      state, wrap_res (-1))
++      with_external, wrap_res 0
++    | err ->
++      let _ = conv err "invalid mutex id" in
++      state, wrap_res (-1)
++    end
+ 
+   | _ -> (* really unlikely unless the code and/or the C binding
+             are really strange *)
+diff --git a/plugins/eva/src/mthread/mt_cfg.ml b/plugins/eva/src/mthread/mt_cfg.ml
+index 62c9b6a..b302e41 100644
+--- a/plugins/eva/src/mthread/mt_cfg.ml
++++ b/plugins/eva/src/mthread/mt_cfg.ml
+@@ -836,13 +836,46 @@ let update_cfg_contexts analysis th =
+   let compute_context = compute_node_context th.th_eva_thread mutexes iter in
+   CfgNode.iter ~f_before:
+     (fun node ->
++       let state_before = node.cfgn_value_state.state_before in
+        let state_after = node.cfgn_value_state.state_after in
+-       if Cvalue.Model.is_reachable state_after then
++       (* Mthread_core (#102): compute locked mutexes from state_before via
++          Mthread_core.api_cfg_locks_pre so unprotected reads in call arguments
++          before callee lock are not hidden. *)
++       if Cvalue.Model.is_reachable state_before then
++         let ctx_before = compute_context state_before in
++         if Cvalue.Model.is_reachable state_after then
++           let ctx_after = compute_context state_after in
++           let collect_present mp =
++             Mutex.Set.fold
++               (fun m acc ->
++                  match MutexPresence.find mp m with
++                  | Present -> Mutex.id m :: acc
++                  | MaybePresent | NotPresent -> acc)
++               mutexes []
++           in
++           let kept_ids =
++             Eva_ext_mthread.cfg_context_pre_locks
++               ~pre_ids:(collect_present ctx_before.locked_mutexes)
++               ~post_ids:(collect_present ctx_after.locked_mutexes)
++           in
++           let locked_mutexes =
++             Mutex.Set.fold
++               (fun m acc ->
++                  let p =
++                    if List.mem (Mutex.id m) kept_ids then Present
++                    else
++                      match MutexPresence.find ctx_before.locked_mutexes m with
++                      | Present -> NotPresent
++                      | p -> p
++                  in
++                  MutexPresence.add m p acc)
++               mutexes MutexPresence.empty
++           in
++           node.cfgn_context <-
++             { started_threads = ctx_after.started_threads;
++               locked_mutexes }
++         else
++           node.cfgn_context <- ctx_before
++       else if Cvalue.Model.is_reachable state_after then
+          node.cfgn_context <- compute_context state_after
+-       else
+-         (* Useful to deal with memory accesses that fail and cause the
+-            value analysis to crash, but that occur on shared zones *)
+-         let state_before = node.cfgn_value_state.state_before in
+-         if Cvalue.Model.is_reachable state_before then
+-           node.cfgn_context <- compute_context state_before
+     ) th.th_cfg
+diff --git a/plugins/eva/src/mthread/mt_interferences.ml b/plugins/eva/src/mthread/mt_interferences.ml
+index 237c740..fe66b17 100644
+--- a/plugins/eva/src/mthread/mt_interferences.ml
++++ b/plugins/eva/src/mthread/mt_interferences.ml
+@@ -15,7 +15,8 @@ let concurrent_writes thread shared_bases =
+       let pos = Position.local stmt cs in
+       (* TODO: Maybe take the memory read/written for all callstacks of the
+          given statement? (can be done directly by Inout_access). *)
+-      let filter = Inout_access.keep_globals_only in
++      (* Mthread_core (#100): include escaped address-taken locals alongside globals. *)
++      let filter = Inout_access.mk_filter ~filter_base:Eva_ext_mthread.keep_shared_base in
+       let accesses = Inout_access.at ~filter pos in
+       let written_bases = Memory_zone.get_bases accesses.write in
+       if Base.SetLattice.(intersects (inject shared_bases) written_bases)
+diff --git a/plugins/eva/src/mthread/mt_memory.ml b/plugins/eva/src/mthread/mt_memory.ml
+index 551e569..3b6be98 100644
+--- a/plugins/eva/src/mthread/mt_memory.ml
++++ b/plugins/eva/src/mthread/mt_memory.ml
+@@ -213,7 +213,8 @@ let extract_constant_string value =
+ (* *)
+ 
+ let clear_non_globals =
+-  Cvalue.Model.filter_base (fun v -> not (Base.is_any_formal_or_local v))
++  (* Mthread_core (#100): retain escaped address-taken locals for cross-thread pointers. *)
++  Cvalue.Model.filter_base Eva_ext_mthread.keep_shared_base
+ 
+ 
+ (* *)
+diff --git a/plugins/eva/src/mthread/mt_mutexes.ml b/plugins/eva/src/mthread/mt_mutexes.ml
+index 3b73151..ad97cf9 100644
+--- a/plugins/eva/src/mthread/mt_mutexes.ml
++++ b/plugins/eva/src/mthread/mt_mutexes.ml
+@@ -102,7 +102,10 @@ let check_protection analysis (l: Mt_shared_vars.Precise.list_accesses) : zone_p
+     in
+     SetNodeIdAccess.iter aux_nodes s;
+     let classify_access th_read read th_write write classified =
+-      if not (Thread.equal th_read th_write) then begin
++      (* Mthread_core (#97): self-replicated threads can race with themselves. *)
++      if Eva_ext_mthread.can_thread_interfere
++           ~src_tid:(Thread.id th_read) ~dst_tid:(Thread.id th_write)
++      then begin
+         let th_read_state = Mt_thread.thread_state analysis th_read in
+         let th_write_state = Mt_thread.thread_state analysis th_write in
+         let protection =
+diff --git a/plugins/eva/src/mthread/mt_shared_vars.ml b/plugins/eva/src/mthread/mt_shared_vars.ml
+index d51f718..3b2dfa2 100644
+--- a/plugins/eva/src/mthread/mt_shared_vars.ml
++++ b/plugins/eva/src/mthread/mt_shared_vars.ml
+@@ -43,11 +43,10 @@ let is_frama_c_base = function
+   | _ -> false
+ 
+ let keep_base b =
+-  not (Base.is_any_formal_or_local b ||
+-       is_frama_c_base b ||
++  not (is_frama_c_base b ||
+        is_model_base b ||
+-       (Mt_options.IgnoreNull.get () && Base.(equal b null))
+-      )
++       (Mt_options.IgnoreNull.get () && Base.(equal b null)))
++  && Eva_ext_mthread.keep_shared_base b
+ 
+ 
+ (* We are only interested in globals, and remove locals, formals, and special
+@@ -74,7 +73,7 @@ let filter_inout_access =
+       false
+   in
+   let filter_base base =
+-    Base.is_global base && not (is_mthread_shared base)
++    Eva_ext_mthread.keep_shared_base base && not (is_mthread_shared base)
+   in
+   Inout_access.mk_filter ~filter_base
+ 
+@@ -559,6 +558,16 @@ struct
+     let rec aux acc = function
+       | [] -> acc
+       | th :: thq ->
++        (* Mthread_core (#97): include self-pair (th, th) for replicated threads. *)
++        let acc =
++          if Eva_ext_mthread.can_thread_interfere
++               ~src_tid:(Thread.id th.th_eva_thread)
++               ~dst_tid:(Thread.id th.th_eva_thread)
++          then
++            let m = concurrent_accesses_two_threads th th in
++            basic_merge_events m acc
++          else acc
++        in
+         let rec aux' acc = function
+           | [] -> acc
+           | th' :: thq' ->
+@@ -585,8 +594,20 @@ struct
+          | false, false -> acc (* no access at all, [s] is empty *)
+          | true, false -> (* not a race condition *) acc
+          | false, true ->
+-           (* write/write race *)
++           (* write/write race: delegate shared-base detection on real writer
++              threads to Mthread_core.api_compute_shared_bases (#99). *)
++           let writer_tids =
++             X.Set.fold
++               (fun (op, _, th) acc ->
++                  match op with
++                  | Write _ | WritePos _ ->
++                    let tid = Thread.id th in
++                    if List.mem tid acc then acc else tid :: acc
++                  | Read | ReadPos _ -> acc)
++               s []
++           in
+            if Mt_options.WriteWriteRaces.get ()
++              || Eva_ext_mthread.is_shared_write_write ~zone:z ~writer_tids
+            then (z, s) :: write_write_races, read_write_races
+            else acc
+          | true, true -> (* read/write race *)
+diff --git a/plugins/eva/src/utils/eva_ext_mthread.ml b/plugins/eva/src/utils/eva_ext_mthread.ml
+new file mode 100644
+index 0000000..e3223dc
+--- /dev/null
++++ b/plugins/eva/src/utils/eva_ext_mthread.ml
+@@ -0,0 +1,98 @@
++(**************************************************************************)
++(*                                                                        *)
++(*  SPDX-License-Identifier LGPL-2.1                                      *)
++(*  Copyright (C)                                                         *)
++(*  CEA (Commissariat a l'energie atomique et aux energies alternatives)  *)
++(*                                                                        *)
++(**************************************************************************)
++
++module MT = Frama_c_verified_eva_ext_cores.Mthread_core_rocq
++
++(* Track thread IDs spawned more than once (self-replicated threads, #97). *)
++let replicated_threads : (int, unit) Hashtbl.t = Hashtbl.create 16
++
++let reset_replicated_threads () =
++  Hashtbl.clear replicated_threads
++
++let mark_thread_replicated tid =
++  Hashtbl.replace replicated_threads tid ()
++
++let is_thread_replicated tid =
++  Hashtbl.mem replicated_threads tid
++
++let can_thread_interfere ~src_tid ~dst_tid =
++  let mult =
++    if is_thread_replicated src_tid then MT.MReplicated else MT.MUnique
++  in
++  let ts =
++    { MT.ts_running = MT.TTrue;
++      ts_canceled = MT.TFalse;
++      ts_mult = mult }
++  in
++  let tr = [ Z.of_int src_tid, ts ] in
++  MT.api_can_thread_interfere (Z.of_int src_tid) (Z.of_int dst_tid) tr
++
++let mt_zone_of_memory_zone z =
++  match Memory_zone.get_bases z with
++  | Base.SetLattice.Top -> MT.api_zone_top
++  | Base.SetLattice.Set s ->
++    Base.Hptset.fold
++      (fun b acc -> MT.api_zone_join (MT.api_zone_base (Z.of_int (Base.id b))) acc)
++      s MT.api_zone_bottom
++
++let interference_accesses_included ~l_read ~l_write ~r_read ~r_write =
++  let acc1 =
++    { MT.acc_read = mt_zone_of_memory_zone l_read;
++      acc_write = mt_zone_of_memory_zone l_write }
++  in
++  let acc2 =
++    { MT.acc_read = mt_zone_of_memory_zone r_read;
++      acc_write = mt_zone_of_memory_zone r_write }
++  in
++  let i1 = MT.api_interf_make (MT.MMap []) [] acc1 in
++  let i2 = MT.api_interf_make (MT.MMap []) [] acc2 in
++  MT.api_interf_is_included i1 i2
++  && Memory_zone.is_included l_write r_write
++  && Memory_zone.is_included l_read r_read
++
++let is_shared_write_write ~zone ~writer_tids =
++  match Memory_zone.get_bases zone with
++  | Base.SetLattice.Top -> writer_tids <> []
++  | Base.SetLattice.Set bases ->
++    let base_ids =
++      Base.Hptset.fold (fun b acc -> Z.of_int (Base.id b) :: acc) bases []
++    in
++    if base_ids = [] || writer_tids = [] then false
++    else
++      let tr =
++        List.map
++          (fun tid ->
++             let mult =
++               if is_thread_replicated tid then MT.MReplicated else MT.MUnique
++             in
++             Z.of_int tid,
++             { MT.ts_running = MT.TTrue;
++               ts_canceled = MT.TFalse;
++               ts_mult = mult })
++          writer_tids
++      in
++      let tbas =
++        List.map
++          (fun tid -> MT.api_tba_make (Z.of_int tid) [] base_ids)
++          writer_tids
++      in
++      let shared = MT.api_compute_shared_bases tr tbas in
++      List.exists (fun bid -> MT.zset_memb bid shared) base_ids
++
++let keep_shared_base b =
++  if not (Base.is_any_formal_or_local b) then true
++  else
++    match b with
++    | Base.Var (vi, _) -> vi.Cil_types.vaddrof
++    | _ -> false
++
++let cfg_context_pre_locks ~pre_ids ~post_ids =
++  let pre_z = List.map Z.of_int pre_ids in
++  let post_z = List.map Z.of_int post_ids in
++  let kept = MT.api_cfg_locks_pre pre_z post_z in
++  List.filter (fun id -> MT.zset_memb (Z.of_int id) kept) pre_ids
+diff --git a/plugins/eva/src/utils/eva_ext_mthread.mli b/plugins/eva/src/utils/eva_ext_mthread.mli
+new file mode 100644
+index 0000000..6d58feb
+--- /dev/null
++++ b/plugins/eva/src/utils/eva_ext_mthread.mli
+@@ -0,0 +1,33 @@
++(**************************************************************************)
++(*                                                                        *)
++(*  SPDX-License-Identifier LGPL-2.1                                      *)
++(*  Copyright (C)                                                         *)
++(*  CEA (Commissariat a l'energie atomique et aux energies alternatives)  *)
++(*                                                                        *)
++(**************************************************************************)
++
++(** Audited hooks delegating Eva Mthread interference, shared-base, and
++    pre-state CFG lockset decisions to Rocq-verified Mthread_core. *)
++
++(** Reset per-analysis replicated thread tracking table. *)
++val reset_replicated_threads : unit -> unit
++
++(** Record that a thread id has been spawned more than once (#97). *)
++val mark_thread_replicated : int -> unit
++
++(** Mthread_core (#97): verified thread interference eligibility (handles self-replication). *)
++val can_thread_interfere : src_tid:int -> dst_tid:int -> bool
++
++(** Mthread_core (#98): verified interference access inclusion over real Memory_zone.t. *)
++val interference_accesses_included :
++  l_read:Memory_zone.t -> l_write:Memory_zone.t ->
++  r_read:Memory_zone.t -> r_write:Memory_zone.t -> bool
++
++(** Mthread_core (#99): verified shared-base detection on real concurrent writer threads. *)
++val is_shared_write_write : zone:Memory_zone.t -> writer_tids:int list -> bool
++
++(** Mthread_core (#100): audited base filter retaining globals and escaped address-taken locals. *)
++val keep_shared_base : Base.t -> bool
++
++(** Mthread_core (#102): verified pre-state lockset projection via api_cfg_locks_pre. *)
++val cfg_context_pre_locks : pre_ids:int list -> post_ids:int list -> int list
