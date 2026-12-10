@@ -1,0 +1,2135 @@
+diff --git a/share/libc/__fc_gcc_builtins.h b/share/libc/__fc_gcc_builtins.h
+index 1711875..6da8139 100644
+--- a/share/libc/__fc_gcc_builtins.h
++++ b/share/libc/__fc_gcc_builtins.h
+@@ -715,7 +715,7 @@ __UINT64_T __atomic_fetch_add_8(__UINT64_T* ptr, __UINT64_T val, int model);
+     requires initialization: \initialized(ptr);
+     assigns \result, *ptr \from *ptr, val, indirect: model;
+ */
+-__UINT64_T __atomic_fetch_sub__8(__UINT64_T* ptr, __UINT64_T val, int model);
++__UINT64_T __atomic_fetch_sub_8(__UINT64_T* ptr, __UINT64_T val, int model);
+ 
+ /*@ requires validity: \valid(ptr);
+     requires initialization: \initialized(ptr);
+diff --git a/share/libc/__fc_select.h b/share/libc/__fc_select.h
+index 7d040f0..d2352f4 100644
+--- a/share/libc/__fc_select.h
++++ b/share/libc/__fc_select.h
+@@ -26,10 +26,10 @@ __BEGIN_DECLS
+   requires readfs: readfds == \null || \valid(readfds);
+   requires writefds: writefds == \null || \valid(writefds);
+   requires errorfds: errorfds == \null || \valid(errorfds);
+-  requires timeout: timeout == \null || \valid(timeout);
+-  requires sigmask: sigmask == \null || \valid(sigmask);
++  requires timeout: timeout == \null || \valid_read(timeout);
++  requires sigmask: sigmask == \null || \valid_read(sigmask);
+   assigns __fc_fds_state \from __fc_fds_state;
+-  assigns *readfds, *writefds, *errorfds, *sigmask, \result
++  assigns *readfds, *writefds, *errorfds, \result
+     \from indirect:nfds,
+           indirect:readfds, indirect:*readfds,
+           indirect:writefds, indirect:*writefds,
+@@ -46,9 +46,6 @@ __BEGIN_DECLS
+   behavior error_notnull:
+     assumes errorfds_is_not_null: errorfds != \null;
+     ensures initialization:errorfds: \initialized(errorfds);
+-  behavior timeout_notnull:
+-    assumes timeout_is_not_null: timeout != \null;
+-    ensures initialization:timeout: \initialized(timeout);
+  */
+ extern int pselect(int nfds, fd_set *readfds, fd_set *writefds,
+                    fd_set *errorfds, const struct timespec *timeout,
+diff --git a/share/libc/__fc_string_axiomatic.h b/share/libc/__fc_string_axiomatic.h
+index 04d302d..3720ea9 100644
+--- a/share/libc/__fc_string_axiomatic.h
++++ b/share/libc/__fc_string_axiomatic.h
+@@ -42,7 +42,8 @@ __BEGIN_DECLS
+   @
+   @ axiom memchr_def{L}:
+   @   \forall char *s; \forall ℤ c; \forall ℤ n;
+-  @      memchr(s,c,n) <==> \exists int i; 0 <= i < n && s[i] == c;
++  @      memchr(s,c,n) <==>
++  @        \exists ℤ i; 0 <= i < n && (unsigned char)s[i] == (unsigned char)c;
+   @ }
+   @*/
+ 
+@@ -53,7 +54,8 @@ __BEGIN_DECLS
+   @
+   @ axiom memset_def{L}:
+   @   \forall char *s; \forall ℤ c; \forall ℤ n;
+-  @      memset(s,c,n) <==> \forall ℤ i; 0 <= i < n ==> s[i] == c;
++  @      memset(s,c,n) <==>
++  @        \forall ℤ i; 0 <= i < n ==> (unsigned char)s[i] == (unsigned char)c;
+   @ }
+   @*/
+ 
+@@ -302,7 +304,7 @@ __BEGIN_DECLS
+   @   s == \null || valid_wstring(s);
+   @
+   @ logic ℤ strnlen(char *s, ℤ n) =
+-  @   \min(strlen(s), n);
++  @   (0 <= strlen(s) && strlen(s) < n) ? strlen(s) : n;
+   @*/
+ 
+ __END_DECLS
+diff --git a/share/libc/argz.h b/share/libc/argz.h
+index 52cc8c0..b5836cd 100644
+--- a/share/libc/argz.h
++++ b/share/libc/argz.h
+@@ -25,23 +25,28 @@ typedef int error_t;
+ 
+ /*@
+   allocates *argz;
+-  assigns (*argz)[0..], *len, \result \from argv[0..][0..];
++  assigns __fc_heap_status \from __fc_heap_status, indirect:argv[0..][0..];
++  assigns *argz, (*argz)[0..], *len, \result \from argv[0..][0..],
++                                                    indirect:__fc_heap_status;
+ */
+ extern error_t argz_create (char *const argv[], char **restrict argz,
+                             size_t *restrict len);
+ 
+ /*@
+   allocates *argz;
+-  assigns (*argz)[0..], *len, \result \from string[0..], sep, (*argz)[0..], *len;
++  assigns __fc_heap_status \from __fc_heap_status, indirect:string[0..], sep;
++  assigns *argz, (*argz)[0..], *len, \result \from string[0..], sep, *argz,
++                                                    (*argz)[0..], *len,
++                                                    indirect:__fc_heap_status;
+ */
+ extern error_t argz_create_sep (const char *restrict string,
+                                 int sep, char **restrict argz,
+                                 size_t *restrict len);
+ 
+-/*@ assigns \result \from indirect:argz[0 .. strlen(argz)], indirect:len; */
++/*@ assigns \result \from indirect:argz[0 .. len - 1], indirect:len; */
+ extern size_t argz_count (const char *argz, size_t len);
+ 
+-/*@ assigns argv[0..][0..] \from argz[0 .. len], indirect:len; */
++/*@ assigns argv[0..] \from argz, indirect:argz[0 .. len - 1], indirect:len; */
+ extern void argz_extract (const char *restrict argz, size_t len,
+                           char **restrict argv);
+ 
+@@ -50,10 +55,14 @@ extern void argz_stringify (char *argz, size_t len, int sep);
+ 
+ /*@
+   allocates *argz;
+-  assigns (*argz)[0..], *argz_len \from (*argz)[0..], *argz_len,
+-                                        buf[0..], buf_len;
++  assigns __fc_heap_status \from __fc_heap_status, indirect:*argz_len,
++                                 indirect:buf_len;
++  assigns *argz, (*argz)[0..], *argz_len \from *argz, (*argz)[0..], *argz_len,
++                                                buf[0..], buf_len,
++                                                indirect:__fc_heap_status;
+   assigns \result \from indirect:(*argz)[0..], indirect:*argz_len,
+-                        indirect:buf[0..], indirect:buf_len;
++                        indirect:buf[0..], indirect:buf_len,
++                        indirect:__fc_heap_status;
+ */
+ extern error_t argz_append (char **restrict argz,
+                             size_t *restrict argz_len,
+@@ -61,8 +70,11 @@ extern error_t argz_append (char **restrict argz,
+ 
+ /*@
+   allocates *argz;
+-  assigns (*argz)[0..], *argz_len, \result \from (*argz)[0..], *argz_len,
+-                                                 str[0..];
++  assigns __fc_heap_status \from __fc_heap_status, indirect:*argz_len,
++                                 indirect:str[0..];
++  assigns *argz, (*argz)[0..], *argz_len, \result \from *argz, (*argz)[0..],
++                                                         *argz_len, str[0..],
++                                                         indirect:__fc_heap_status;
+ */
+ extern error_t argz_add (char **restrict argz,
+                          size_t *restrict argz_len,
+@@ -70,7 +82,12 @@ extern error_t argz_add (char **restrict argz,
+ 
+ /*@
+   allocates *argz;
+-  assigns (*argz)[0..], *argz_len, \result \from string[0..], delim;
++  assigns __fc_heap_status \from __fc_heap_status, indirect:*argz_len,
++                                 indirect:string[0..], delim;
++  assigns *argz, (*argz)[0..], *argz_len, \result \from *argz, (*argz)[0..],
++                                                         *argz_len,
++                                                         string[0..], delim,
++                                                         indirect:__fc_heap_status;
+ */
+ extern error_t argz_add_sep (char **restrict argz,
+                              size_t *restrict argz_len,
+@@ -78,7 +95,9 @@ extern error_t argz_add_sep (char **restrict argz,
+ 
+ /*@
+   frees *argz;
+-  assigns (*argz)[0..], *argz_len \from (*argz)[0..], *argz_len, entry[0..];
++  assigns __fc_heap_status \from __fc_heap_status;
++  assigns *argz, (*argz)[0..], *argz_len \from *argz, (*argz)[0..], *argz_len,
++                                                entry[0..];
+ */
+ extern void argz_delete (char **restrict argz,
+                          size_t *restrict argz_len,
+@@ -86,9 +105,13 @@ extern void argz_delete (char **restrict argz,
+ 
+ /*@
+   allocates *argz;
+-  assigns (*argz)[0..], *argz_len, \result \from (*argz)[0..], *argz_len,
+-                                                 before, before[0..],
+-                                                 entry[0..];
++  assigns __fc_heap_status \from __fc_heap_status, indirect:*argz_len,
++                                 indirect:entry[0..];
++  assigns *argz, (*argz)[0..], *argz_len, \result \from *argz, (*argz)[0..],
++                                                         *argz_len, before,
++                                                         before[0..],
++                                                         entry[0..],
++                                                         indirect:__fc_heap_status;
+ */
+ extern error_t argz_insert (char **restrict argz,
+                             size_t *restrict argz_len,
+@@ -97,9 +120,12 @@ extern error_t argz_insert (char **restrict argz,
+ 
+ /*@
+   allocates *argz;
+-  assigns (*argz)[0..], *argz_len, *replace_count, \result
++  assigns __fc_heap_status \from __fc_heap_status, indirect:*argz_len,
++                                 indirect:str[0..], indirect:with[0..];
++  assigns *argz, (*argz)[0..], *argz_len, *replace_count, \result
+   \from
+-      (*argz)[0..], *argz_len, str[0..], with[0..], *replace_count;
++      *argz, (*argz)[0..], *argz_len, str[0..], with[0..], *replace_count,
++      indirect:__fc_heap_status;
+ */
+ extern error_t argz_replace (char **restrict argz,
+                              size_t *restrict argz_len,
+diff --git a/share/libc/ctype.c b/share/libc/ctype.c
+index f127bce..c53f18a 100644
+--- a/share/libc/ctype.c
++++ b/share/libc/ctype.c
+@@ -60,7 +60,7 @@ int isalpha(int c){
+ }
+ 
+ int isblank(int c){
+-  return (ISBLANK(c)||ISSPACE(c));
++  return (ISBLANK(c));
+ }
+ 
+ int iscntrl(int c) {
+diff --git a/share/libc/fenv.c b/share/libc/fenv.c
+index b5e7ceb..5959c71 100644
+--- a/share/libc/fenv.c
++++ b/share/libc/fenv.c
+@@ -21,10 +21,11 @@ int fetestexcept( int excepts )
+ {
+   static volatile int __fc_random_fetestexcept; /* random represent the FPU status word. */
+ 
+-  return (0x00FF & __fc_random_fetestexcept); /* B, C3, TOSP, C2, C1, and C0 don't matter. Mask the selected bits. */
++  return (0x00FF & __fc_random_fetestexcept & excepts); /* B, C3, TOSP, C2, C1, and C0 don't matter. Mask the selected bits. */
+ }
+ 
+ 
++const fenv_t __fc_fe_dfl_env = {0};
+ volatile fenv_t __fc_fenv_state;
+ 
+ 
+@@ -51,7 +52,12 @@ int feholdexcept( fenv_t *envp )
+  */
+ int fesetenv( const fenv_t *envp )
+ {
+-  __fc_fenv_state = *envp;
++  if (envp == FE_DFL_ENV) {
++    fenv_t dfl = {0};
++    __fc_fenv_state = dfl;
++  } else {
++    __fc_fenv_state = *envp;
++  }
+   return 0;
+ }
+ 
+diff --git a/share/libc/fenv.h b/share/libc/fenv.h
+index ae3eaac..6df929e 100644
+--- a/share/libc/fenv.h
++++ b/share/libc/fenv.h
+@@ -75,7 +75,8 @@ typedef struct __fc_fenv_t
+   }
+ fenv_t;
+ 
+-#define FE_DFL_ENV ((const fenv_t *) -1)
++__FC_EXTERN const fenv_t __fc_fe_dfl_env;
++#define FE_DFL_ENV (&__fc_fe_dfl_env)
+ 
+ // From POSIX 1-2017:
+ // - "fexcept_t does not have to be an integer type."
+@@ -113,10 +114,13 @@ extern int fegetround(void);
+ */
+ extern int feholdexcept(fenv_t *envp);
+ 
+-/*@ assigns \result \from indirect:__fc_fenv_state, indirect:excepts; */
++/*@
++  assigns __fc_fenv_state, \result \from __fc_fenv_state, indirect:excepts;
++*/
+ extern int feraiseexcept(int excepts);
+ 
+ /*@
++  requires valid_envp: \valid_read(envp);
+   assigns __fc_fenv_state \from *envp;
+   assigns \result \from indirect:__fc_fenv_state, indirect:*envp;
+ */
+@@ -135,10 +139,14 @@ extern int fesetexceptflag(const fexcept_t *flagp, int excepts);
+ */
+ extern int fesetround(int round);
+ 
+-/*@ assigns \result \from indirect:excepts, __fc_fenv_state; */
++/*@
++  assigns \result \from indirect:excepts, __fc_fenv_state;
++  ensures masked_result: (\result & ~excepts) == 0;
++*/
+ extern int fetestexcept(int excepts);
+ 
+ /*@
++  requires valid_envp: \valid_read(envp);
+   assigns __fc_fenv_state \from __fc_fenv_state, *envp;
+   assigns \result \from indirect:__fc_fenv_state, indirect:*envp;
+ */
+diff --git a/share/libc/float.h b/share/libc/float.h
+index 85f90d3..f72f0d3 100644
+--- a/share/libc/float.h
++++ b/share/libc/float.h
+@@ -23,7 +23,7 @@
+ #define DBL_MANT_DIG		53
+ #define LDBL_MANT_DIG		64
+ #define FLT32_MANT_DIG		24
+-#define FLT64_MANT_DIG		64
++#define FLT64_MANT_DIG		53
+ 
+ #define FLT_DIG			6
+ #define DBL_DIG			15
+@@ -55,16 +55,16 @@
+ #define FLT32_MAX_10_EXP	38
+ #define FLT64_MAX_10_EXP	308
+ 
+-#define FLT_MAX			0x1.fffffep+127
++#define FLT_MAX			0x1.fffffep+127F
+ #define DBL_MAX			0x1.fffffffffffffp+1023
+ #define LDBL_MAX		0x1.fffffffffffffffep+16383L
+-#define FLT32_MAX		0x1.fffffep+127
++#define FLT32_MAX		0x1.fffffep+127F
+ #define FLT64_MAX		0x1.fffffffffffffp+1023
+ 
+-#define FLT_EPSILON		0x1p-23
++#define FLT_EPSILON		0x1p-23F
+ #define DBL_EPSILON		0x1p-52
+ #define LDBL_EPSILON		0x1p-63L
+-#define FLT32_EPSILON		0x1p-23
++#define FLT32_EPSILON		0x1p-23F
+ #define FLT64_EPSILON		0x1p-52
+ 
+ #define FLT_HAS_SUBNORM 1
+@@ -73,16 +73,16 @@
+ #define FLT32_HAS_SUBNORM 1
+ #define FLT64_HAS_SUBNORM 1
+ 
+-#define FLT_MIN			0x1p-126
++#define FLT_MIN			0x1p-126F
+ #define DBL_MIN			0x1p-1022
+ #define LDBL_MIN		0x1p-16382L
+-#define FLT32_MIN		0x1p-126
++#define FLT32_MIN		0x1p-126F
+ #define FLT64_MIN		0x1p-1022
+ 
+-#define FLT_TRUE_MIN 0x1p-149
++#define FLT_TRUE_MIN 0x1p-149F
+ #define DBL_TRUE_MIN 0x1p-1074
+ #define LDBL_TRUE_MIN 0x1p-16445L
+-#define FLT32_TRUE_MIN 0x1p-149
++#define FLT32_TRUE_MIN 0x1p-149F
+ #define FLT64_TRUE_MIN 0x1p-1074
+ 
+ // By default, force IEEE evaluation, but leave
+diff --git a/share/libc/getopt.h b/share/libc/getopt.h
+index 37a4807..3319524 100644
+--- a/share/libc/getopt.h
++++ b/share/libc/getopt.h
+@@ -53,13 +53,16 @@ struct option
+     argv[0 .. argc-1],
+     indirect:argc,
+     indirect:shortopts[0..], indirect:longopts[0..];
++  assigns *longind \from
++    indirect:argc, indirect:argv[0 .. argc-1][0..],
++    indirect:shortopts[0..], indirect:longopts[0..];
+   ensures initialization:result_parsing_done_or_found_option:
+    \result == -1 || // No more options
+    0 < \result < 256 || // Short option or error ('?', ':')
+    (longind != \null ==>
+      \initialized(longind) &&
+      *longind >= 0 &&
+-     \valid(longopts + *longind) &&
++     \valid_read(longopts + *longind) &&
+      (longopts[*longind].flag == \null ?
+         \result == longopts[*longind].val :
+         \result == 0 && *longopts[*longind].flag == longopts[*longind].val));
+@@ -85,6 +88,9 @@ extern int getopt_long (int argc, char *const argv[],
+     argv[0 .. argc-1],
+     indirect:argc,
+     indirect:shortopts[0..], indirect:longopts[0..];
++  assigns *longind \from
++    indirect:argc, indirect:argv[0 .. argc-1][0..],
++    indirect:shortopts[0..], indirect:longopts[0..];
+  */
+ extern int getopt_long_only (int argc, char *const argv[],
+ 			     const char *shortopts,
+diff --git a/share/libc/inttypes.h b/share/libc/inttypes.h
+index 1d861d1..27031f1 100644
+--- a/share/libc/inttypes.h
++++ b/share/libc/inttypes.h
+@@ -249,7 +249,7 @@ extern intmax_t imaxabs(intmax_t c);
+ 
+ /*@
+   requires no_div_by_zero: denom != 0;
+-  requires no_overflow: denom != -1 || (intmax_t)(-numer) != numer;
++  requires no_overflow: !(numer == INTMAX_MIN && denom == -1);
+   assigns \result \from numer, denom ;
+   ensures correct_div: \result.quot == numer / denom;
+   ensures correct_mod: \result.rem == numer % denom;
+@@ -268,14 +268,28 @@ extern imaxdiv_t imaxdiv(intmax_t numer, intmax_t denom);
+   assigns *endptr \from nptr, indirect:nptr[0 .. strlen(nptr)],
+                         indirect:endptr, indirect:base;
+   assigns errno \from indirect:nptr[0 .. strlen(nptr)], indirect:base;
+-  behavior cannot_convert:
++  behavior cannot_convert_null_endptr:
+     assumes
+       no_conversion: str_to_integer(nptr, INTMAX_MIN, INTMAX_MAX, base) == 0;
++    assumes null_endptr: endptr == \null;
+     assigns \result \from indirect:nptr, indirect:nptr[0 .. strlen(nptr)],
+                           indirect:base;
+-    assigns errno \from indirect:nptr[0 .. strlen(nptr)], indirect:base;
++    assigns errno \from errno, indirect:nptr[0 .. strlen(nptr)], indirect:base;
++    ensures result_no_conversion: \result == 0;
++    ensures errno_set: errno == \old(errno) || errno == EINVAL;
++  behavior cannot_convert_nonnull_endptr:
++    assumes
++      no_conversion: str_to_integer(nptr, INTMAX_MIN, INTMAX_MAX, base) == 0;
++    assumes nonnull_endptr: endptr != \null;
++    requires valid_endptr: \valid(endptr);
++    assigns \result \from indirect:nptr, indirect:nptr[0 .. strlen(nptr)],
++                          indirect:base;
++    assigns *endptr \from nptr, indirect:endptr;
++    assigns errno \from errno, indirect:nptr[0 .. strlen(nptr)], indirect:base;
+     ensures result_no_conversion: \result == 0;
+-    ensures errno_set: errno == EINVAL;
++    ensures initialization: \initialized(endptr);
++    ensures endptr_nptr: *endptr == nptr;
++    ensures errno_set: errno == \old(errno) || errno == EINVAL;
+   behavior out_of_range_null_endptr:
+     assumes
+       out_of_range: str_to_integer(nptr, INTMAX_MIN, INTMAX_MAX, base) == 2;
+@@ -333,14 +347,28 @@ extern intmax_t strtoimax(const char * restrict nptr,
+   assigns *endptr \from nptr, indirect:nptr[0 .. strlen(nptr)],
+                         indirect:endptr, indirect:base;
+   assigns errno \from indirect:nptr[0 .. strlen(nptr)], indirect:base;
+-  behavior cannot_convert:
++  behavior cannot_convert_null_endptr:
+     assumes
+       no_conversion: str_to_integer(nptr, 0, UINTMAX_MAX, base) == 0;
++    assumes null_endptr: endptr == \null;
+     assigns \result \from indirect:nptr, indirect:nptr[0 .. strlen(nptr)],
+                           indirect:base;
+-    assigns errno \from indirect:nptr[0 .. strlen(nptr)], indirect:base;
++    assigns errno \from errno, indirect:nptr[0 .. strlen(nptr)], indirect:base;
++    ensures result_no_conversion: \result == 0;
++    ensures errno_set: errno == \old(errno) || errno == EINVAL;
++  behavior cannot_convert_nonnull_endptr:
++    assumes
++      no_conversion: str_to_integer(nptr, 0, UINTMAX_MAX, base) == 0;
++    assumes nonnull_endptr: endptr != \null;
++    requires valid_endptr: \valid(endptr);
++    assigns \result \from indirect:nptr, indirect:nptr[0 .. strlen(nptr)],
++                          indirect:base;
++    assigns *endptr \from nptr, indirect:endptr;
++    assigns errno \from errno, indirect:nptr[0 .. strlen(nptr)], indirect:base;
+     ensures result_no_conversion: \result == 0;
+-    ensures errno_set: errno == EINVAL;
++    ensures initialization: \initialized(endptr);
++    ensures endptr_nptr: *endptr == nptr;
++    ensures errno_set: errno == \old(errno) || errno == EINVAL;
+   behavior out_of_range_null_endptr:
+     assumes
+       out_of_range: str_to_integer(nptr, 0, UINTMAX_MAX, base) == 2;
+@@ -398,14 +426,28 @@ extern uintmax_t strtoumax(const char * restrict nptr,
+   assigns *endptr \from nptr, indirect:nptr[0 .. wcslen(nptr)],
+                         indirect:endptr, indirect:base;
+   assigns errno \from indirect:nptr[0 .. wcslen(nptr)], indirect:base;
+-  behavior cannot_convert:
++  behavior cannot_convert_null_endptr:
+     assumes
+       no_conversion: wcs_to_integer(nptr, INTMAX_MIN, INTMAX_MAX, base) == 0;
++    assumes null_endptr: endptr == \null;
+     assigns \result \from indirect:nptr, indirect:nptr[0 .. wcslen(nptr)],
+                           indirect:base;
+-    assigns errno \from indirect:nptr[0 .. wcslen(nptr)], indirect:base;
++    assigns errno \from errno, indirect:nptr[0 .. wcslen(nptr)], indirect:base;
++    ensures result_no_conversion: \result == 0;
++    ensures errno_set: errno == \old(errno) || errno == EINVAL;
++  behavior cannot_convert_nonnull_endptr:
++    assumes
++      no_conversion: wcs_to_integer(nptr, INTMAX_MIN, INTMAX_MAX, base) == 0;
++    assumes nonnull_endptr: endptr != \null;
++    requires valid_endptr: \valid(endptr);
++    assigns \result \from indirect:nptr, indirect:nptr[0 .. wcslen(nptr)],
++                          indirect:base;
++    assigns *endptr \from nptr, indirect:endptr;
++    assigns errno \from errno, indirect:nptr[0 .. wcslen(nptr)], indirect:base;
+     ensures result_no_conversion: \result == 0;
+-    ensures errno_set: errno == EINVAL;
++    ensures initialization: \initialized(endptr);
++    ensures endptr_nptr: *endptr == nptr;
++    ensures errno_set: errno == \old(errno) || errno == EINVAL;
+   behavior out_of_range_null_endptr:
+     assumes
+       out_of_range: wcs_to_integer(nptr, INTMAX_MIN, INTMAX_MAX, base) == 2;
+@@ -463,14 +505,28 @@ extern intmax_t wcstoimax(const wchar_t * restrict nptr,
+   assigns *endptr \from nptr, indirect:nptr[0 .. wcslen(nptr)],
+                         indirect:endptr, indirect:base;
+   assigns errno \from indirect:nptr[0 .. wcslen(nptr)], indirect:base;
+-  behavior cannot_convert:
++  behavior cannot_convert_null_endptr:
+     assumes
+       no_conversion: wcs_to_integer(nptr, 0, UINTMAX_MAX, base) == 0;
++    assumes null_endptr: endptr == \null;
+     assigns \result \from indirect:nptr, indirect:nptr[0 .. wcslen(nptr)],
+                           indirect:base;
+-    assigns errno \from indirect:nptr[0 .. wcslen(nptr)], indirect:base;
++    assigns errno \from errno, indirect:nptr[0 .. wcslen(nptr)], indirect:base;
++    ensures result_no_conversion: \result == 0;
++    ensures errno_set: errno == \old(errno) || errno == EINVAL;
++  behavior cannot_convert_nonnull_endptr:
++    assumes
++      no_conversion: wcs_to_integer(nptr, 0, UINTMAX_MAX, base) == 0;
++    assumes nonnull_endptr: endptr != \null;
++    requires valid_endptr: \valid(endptr);
++    assigns \result \from indirect:nptr, indirect:nptr[0 .. wcslen(nptr)],
++                          indirect:base;
++    assigns *endptr \from nptr, indirect:endptr;
++    assigns errno \from errno, indirect:nptr[0 .. wcslen(nptr)], indirect:base;
+     ensures result_no_conversion: \result == 0;
+-    ensures errno_set: errno == EINVAL;
++    ensures initialization: \initialized(endptr);
++    ensures endptr_nptr: *endptr == nptr;
++    ensures errno_set: errno == \old(errno) || errno == EINVAL;
+   behavior out_of_range_null_endptr:
+     assumes
+       out_of_range: wcs_to_integer(nptr, 0, UINTMAX_MAX, base) == 2;
+diff --git a/share/libc/math.c b/share/libc/math.c
+index 3ceebf5..fe1c460 100644
+--- a/share/libc/math.c
++++ b/share/libc/math.c
+@@ -47,11 +47,11 @@ int __finite(double d)
+   unsigned short usExp ;
+ 
+   u.d = d ;            /* Initialize for word access */
+-  usExp = (u.w[3] & 0x7F80) ;   /* Isolate the exponent */
+-  usExp >>= 7 ;                 /* Right align */
++  usExp = (u.w[3] & 0x7FF0) ;   /* Isolate the 11-bit exponent */
++  usExp >>= 4 ;                 /* Right align */
+ 
+-  /* A floating point value is invalid, if the exponent is 0xff */
+-  return !(usExp == 0xff) ;
++  /* A floating point value is invalid, if the exponent is 0x7ff */
++  return !(usExp == 0x7ff) ;
+ }
+ 
+ __POP_FC_STDLIB
+diff --git a/share/libc/math.h b/share/libc/math.h
+index ed9d26f..76bc4dd 100644
+--- a/share/libc/math.h
++++ b/share/libc/math.h
+@@ -389,7 +389,7 @@ extern double atan(double x);
+ extern long double atanl(long double x);
+ 
+ /*@
+-  assigns \result \from x, y;
++  assigns errno, \result \from errno, x, y;
+   behavior normal_argument:
+     assumes number_args: !\is_NaN(x) && !\is_NaN(y);
+     ensures finite_result: \is_finite(\result);
+@@ -402,7 +402,7 @@ extern long double atanl(long double x);
+ extern double atan2(double y, double x);
+ 
+ /*@
+-  assigns \result \from x, y;
++  assigns errno, \result \from errno, x, y;
+   behavior normal_argument:
+     assumes number_args: !\is_NaN(x) && !\is_NaN(y);
+     ensures finite_result: \is_finite(\result);
+@@ -415,7 +415,7 @@ extern double atan2(double y, double x);
+ extern float atan2f(float y, float x);
+ 
+ /*@
+-  assigns \result \from x, y;
++  assigns errno, \result \from errno, x, y;
+   behavior normal_argument:
+     assumes number_args: !\is_NaN(x) && !\is_NaN(y);
+     ensures finite_result: \is_finite(\result);
+@@ -814,14 +814,19 @@ extern long double tanhl(long double x);
+ extern double exp(double x);
+ 
+ /*@
+-  assigns errno, \result \from x;
++  assigns errno, \result \from errno, x;
+   behavior normal_argument:
+     assumes finite_arg: \is_finite(x);
+-    assumes domain_arg: x >= -0x1.9fe368p6 && x <= 0x1.62e42ep+6;
++    assumes domain_arg: x >= -0x1.5d589ep+6 && x <= 0x1.62e42ep+6;
+     assigns \result \from x;
+     ensures res_finite: \is_finite(\result);
+     ensures positive_result: \result > 0.;
+     ensures no_error: errno == \old(errno);
++  behavior subnormal_underflow_argument:
++    assumes subnormal_arg: \is_finite(x) && x >= -0x1.9fe368p6 && x < -0x1.5d589ep+6;
++    ensures res_finite: \is_finite(\result);
++    ensures nonneg_result: \result >= 0.;
++    ensures errno_opt: errno == \old(errno) || errno == ERANGE;
+   behavior overflow_argument:
+     assumes overflow_arg: \is_finite(x) && x > 0x1.62e42ep+6;
+     ensures infinite_res: \is_plus_infinity(\result);
+@@ -892,7 +897,9 @@ extern long double expm1l(long double x);
+     assumes finite_arg: \is_finite(x);
+     assumes arg_nonzero: x != 0.0;
+     ensures finite_result: \is_finite(\result);
+-    ensures bounded_result: 0.5 <= \result < 1.0;
++    ensures bounded_result: 0.5 <= \abs(\result) < 1.0;
++    ensures same_sign_pos: x > 0.0 ==> 0.5 <= \result < 1.0;
++    ensures same_sign_neg: x < 0.0 ==> -1.0 < \result <= -0.5;
+     ensures initialization:exp: \initialized(exp);
+   behavior infinite_argument:
+     assumes infinite_arg: \is_plus_infinity(x) || \is_minus_infinity(x);
+@@ -919,7 +926,9 @@ extern double frexp(double x, int *exp);
+     assumes finite_arg: \is_finite(x);
+     assumes arg_nonzero: x != 0.0;
+     ensures finite_result: \is_finite(\result);
+-    ensures bounded_result: 0.5 <= \result < 1.0;
++    ensures bounded_result: 0.5 <= \abs(\result) < 1.0;
++    ensures same_sign_pos: x > 0.0 ==> 0.5 <= \result < 1.0;
++    ensures same_sign_neg: x < 0.0 ==> -1.0 < \result <= -0.5;
+     ensures initialization:exp: \initialized(exp);
+   behavior infinite_argument:
+     assumes infinite_arg: \is_plus_infinity(x) || \is_minus_infinity(x);
+@@ -946,7 +955,9 @@ extern float frexpf(float x, int *exp);
+     assumes finite_arg: \is_finite(x);
+     assumes arg_nonzero: x != 0.0;
+     ensures finite_result: \is_finite(\result);
+-    ensures bounded_result: 0.5 <= \result < 1.0;
++    ensures bounded_result: 0.5 <= \abs(\result) < 1.0;
++    ensures same_sign_pos: x > 0.0 ==> 0.5 <= \result < 1.0;
++    ensures same_sign_neg: x < 0.0 ==> -1.0 < \result <= -0.5;
+     ensures initialization:exp: \initialized(exp);
+   behavior infinite_argument:
+     assumes infinite_arg: \is_plus_infinity(x) || \is_minus_infinity(x);
+@@ -1482,11 +1493,11 @@ extern double pow(double x, double y);
+ /*@
+   assigns errno, \result \from x, y;
+   behavior normal_argument:
+-    assumes finite_logic_res: \is_finite(pow(x, y));
++    assumes finite_logic_res: \is_finite((float)pow((double)x, (double)y));
+     ensures finite_result: \is_finite(\result);
+     ensures errno: errno == ERANGE || errno == \old(errno);
+   behavior overflow_argument:
+-    assumes infinite_logic_res: !\is_finite(pow(x, y));
++    assumes infinite_logic_res: !\is_finite((float)pow((double)x, (double)y));
+     ensures infinite_result: !\is_finite(\result);
+     ensures errno: errno == ERANGE || errno == EDOM || errno == \old(errno);
+   complete behaviors;
+@@ -1507,7 +1518,7 @@ extern long double powl(long double x, long double y);
+     assigns \result \from x;
+     ensures finite_result: \is_finite(\result);
+     ensures positive_result: \result >= -0.;
+-    ensures result_value: \result == sqrt(x);
++    ensures result_value: \result == \round_double(\NearestEven, \sqrt(x));
+     ensures no_error: errno == \old(errno);
+   behavior negative_argument:
+     assumes negative_arg: \is_minus_infinity(x) || (\is_finite(x) && x < -0.);
+@@ -1536,7 +1547,7 @@ extern double sqrt(double x);
+     assigns \result \from x;
+     ensures finite_result: \is_finite(\result);
+     ensures positive_result: \result >= -0.;
+-    ensures result_value: \result == sqrt(x);
++    ensures result_value: \result == \round_float(\NearestEven, \sqrt(x));
+     ensures no_error: errno == \old(errno);
+   behavior negative_argument:
+     assumes negative_arg: \is_minus_infinity(x) || (\is_finite(x) && x < -0.);
+@@ -1948,7 +1959,7 @@ extern long double truncl(long double x);
+     ensures finite_result: \is_finite(\result);
+     ensures no_error: errno == \old(errno);
+   behavior domain_error:
+-    assumes out_of_domain: \is_infinite(x) || y == 0.;
++    assumes out_of_domain: !\is_NaN(x) && !\is_NaN(y) && (\is_infinite(x) || y == 0.);
+     ensures nan_result: \is_NaN(\result);
+     ensures errno_set: errno == EDOM;
+   behavior nan_argument:
+@@ -1969,7 +1980,7 @@ extern double fmod(double x, double y);
+     ensures finite_result: \is_finite(\result);
+     ensures no_error: errno == \old(errno);
+   behavior domain_error:
+-    assumes out_of_domain: \is_infinite(x) || y == 0.;
++    assumes out_of_domain: !\is_NaN(x) && !\is_NaN(y) && (\is_infinite(x) || y == 0.);
+     ensures nan_result: \is_NaN(\result);
+     ensures errno_set: errno == EDOM;
+   behavior nan_argument:
+diff --git a/share/libc/netdb.c b/share/libc/netdb.c
+index 16872eb..2b91e7d 100644
+--- a/share/libc/netdb.c
++++ b/share/libc/netdb.c
+@@ -34,6 +34,7 @@ int getaddrinfo(
+     case 1: return EAI_AGAIN;
+     case 2: return EAI_FAIL;
+     case 3: return EAI_FAMILY;
++    case 4: return EAI_NONAME;
+     case 5: return EAI_SERVICE;
+     case 6: return EAI_SOCKTYPE;
+     case 7: {
+diff --git a/share/libc/netdb.h b/share/libc/netdb.h
+index 4725418..baac3ee 100644
+--- a/share/libc/netdb.h
++++ b/share/libc/netdb.h
+@@ -173,6 +173,7 @@ extern const char *gai_strerror(int errcode);
+       || \result == EAI_FAIL
+       || \result == EAI_FAMILY
+       || \result == EAI_MEMORY
++      || \result == EAI_NONAME
+       || \result == EAI_SERVICE
+       || \result == EAI_SOCKTYPE
+       || \result == EAI_SYSTEM;
+diff --git a/share/libc/pthread.h b/share/libc/pthread.h
+index 56c9bd4..0ac3a9a 100644
+--- a/share/libc/pthread.h
++++ b/share/libc/pthread.h
+@@ -306,12 +306,13 @@ extern int pthread_cond_signal(pthread_cond_t *cond);
+ extern int pthread_cond_timedwait(pthread_cond_t *restrict cond,
+                                   pthread_mutex_t *restrict mutex,
+                                   const struct timespec *restrict abstime);
+-/*@ requires valid_cond: \valid(cond);
+-    requires valid_mutex: \valid(mutex);
+-    assigns \result \from \nothing;
+-    ensures success: \result == 0;
+-  // Note: "never returns an error" comes from the French manpage for pthreads
+-  //       (http://manpagesfr.free.fr/man/man3/pthread_cond_init.3.html)
++/*@
++  requires valid_cond: \valid(cond);
++  requires valid_mutex: \valid(mutex);
++  assigns \result, *cond, *mutex \from *cond, *mutex;
++  ensures success_or_error:
++    \result == 0 || \result == EINVAL || \result == EPERM ||
++    \result == EOWNERDEAD || \result == ENOTRECOVERABLE;
+ */
+ extern int pthread_cond_wait(pthread_cond_t *restrict cond,
+                              pthread_mutex_t *restrict mutex);
+@@ -469,9 +470,9 @@ extern int pthread_mutex_init(pthread_mutex_t *restrict mutex,
+   \result == 0
+   || \result == EAGAIN
+   || \result == EINVAL
+-  || \result == EDEADLK;
+-  // NB: more error codes are specified in POSIX, but they are not
+-  // exported by our version of errno.h
++  || \result == EDEADLK
++  || \result == EOWNERDEAD
++  || \result == ENOTRECOVERABLE;
+  */
+ extern int pthread_mutex_lock(pthread_mutex_t * mutex);
+ 
+@@ -578,10 +579,17 @@ extern int pthread_mutexattr_setrobust(pthread_mutexattr_t *attr,
+ extern int pthread_mutexattr_settype(pthread_mutexattr_t *attr, int type);
+ 
+ /*@
+-  assigns \result, *pthread_once \from *pthread_once, indirect:init_routine;
++  requires valid_once: \valid(once_control);
++  requires valid_routine: \valid_function(init_routine);
+ */
+-extern int pthread_once(pthread_once_t *pthread_once,
+-                        void (*init_routine)(void));
++static inline int pthread_once(pthread_once_t *once_control,
++                               void (*init_routine)(void)) {
++  if (once_control->_fc == 0) {
++    once_control->_fc = 1;
++    init_routine();
++  }
++  return 0;
++}
+ 
+ /*@
+   assigns \result, *rwlock \from *rwlock;
+diff --git a/share/libc/signal.h b/share/libc/signal.h
+index 0773ba4..ffefbc4 100644
+--- a/share/libc/signal.h
++++ b/share/libc/signal.h
+@@ -281,7 +281,7 @@ extern int sigprocmask(int how, const sigset_t * restrict set,
+                        \separated(set, oldset);
+   assigns \result \from indirect:how, indirect:set, indirect:oldset;
+   assigns *oldset \from indirect:how, indirect:oldset;
+-  ensures result_ok_or_error: \result == 0 || \result == -1;
++  ensures result_ok_or_error: \result == 0 || \result == EINVAL || \result == EFAULT;
+   ensures initialization:oldset_initialized:
+     oldset != \null && \result == 0 ==> \initialized(oldset);
+ */
+diff --git a/share/libc/stdatomic.c b/share/libc/stdatomic.c
+index 2948ba8..f2be617 100644
+--- a/share/libc/stdatomic.c
++++ b/share/libc/stdatomic.c
+@@ -80,7 +80,14 @@ _Bool __fc_atomic_compare_exchange_strong(void *object, void *expected,
+                                           unsigned long long desired,
+                                           size_t obj_size) {
+   int r = memcmp(object, expected, obj_size);
+-  if (r == 0) memcpy(object, &desired, obj_size);
++  if (r == 0) {
++    if (obj_size == sizeof(char)) *((volatile atomic_uchar *)object) = (unsigned char)desired;
++    else if (obj_size == sizeof(short)) *((volatile atomic_ushort *)object) = (unsigned short)desired;
++    else if (obj_size == sizeof(int)) *((volatile atomic_uint *)object) = (unsigned int)desired;
++    else if (obj_size == sizeof(long)) *((volatile atomic_ulong *)object) = (unsigned long)desired;
++    else if (obj_size == sizeof(long long)) *((volatile atomic_ullong *)object) = desired;
++    else memcpy(object, &desired, obj_size);
++  }
+   else memcpy(expected, object, obj_size);
+   return r == 0;
+ }
+diff --git a/share/libc/stdatomic.h b/share/libc/stdatomic.h
+index c807fca..b5fa155 100644
+--- a/share/libc/stdatomic.h
++++ b/share/libc/stdatomic.h
+@@ -108,15 +108,20 @@ extern void atomic_signal_fence(memory_order order);
+   assigns \result \from indirect:obj, indirect:obj_size; // in reality, should be '\from typeof(obj)'
+ */
+ _Bool __fc_atomic_is_lock_free(void *obj, size_t obj_size);
+-#define atomic_is_lock_free(obj) __fc_atomic_is_lock_free(obj, sizeof(obj))
++#define atomic_is_lock_free(obj) __fc_atomic_is_lock_free((obj), sizeof(*(obj)))
+ 
+ /*@
+   assigns *((char*)object+(0 .. obj_size-1)) \from desired;
+ */
+ void __fc_atomic_store_marker(void *object, unsigned long long desired,
+                               size_t obj_size);
+-#define atomic_store(obj, value)                                        \
+-  do { __fc_atomic_store_marker(obj, value, sizeof(obj)); *obj = value; \
++#define atomic_store(obj, value)                                          \
++  do {                                                                    \
++    __typeof__(obj) __fc_obj = (obj);                                     \
++    __typeof__(*__fc_obj) __fc_val = (value);                             \
++    __fc_atomic_store_marker(__fc_obj, (unsigned long long)__fc_val,      \
++                             sizeof(*__fc_obj));                          \
++    *__fc_obj = __fc_val;                                                 \
+   } while (0)
+ 
+ /*@
+@@ -124,16 +129,22 @@ void __fc_atomic_store_marker(void *object, unsigned long long desired,
+ */
+ void __fc_atomic_store_explicit_marker(void *object, unsigned long long desired,
+                                        memory_order order, size_t obj_size);
+-#define atomic_store_explicit(obj, value, order)                        \
+-  do { __fc_atomic_store_explicit_marker(obj, value, order, sizeof(obj)); \
+-    *obj = value; }                                                     \
+-  while (0)
++#define atomic_store_explicit(obj, value, order)                          \
++  do {                                                                    \
++    __typeof__(obj) __fc_obj = (obj);                                     \
++    __typeof__(*__fc_obj) __fc_val = (value);                             \
++    __fc_atomic_store_explicit_marker(__fc_obj,                           \
++                                      (unsigned long long)__fc_val,       \
++                                      (order), sizeof(*__fc_obj));        \
++    *__fc_obj = __fc_val;                                                 \
++  } while (0)
+ 
+ /*@
+   assigns \result \from *((char*)object+(0 .. obj_size-1)), indirect:obj_size;
+ */
+ unsigned long long __fc_atomic_load(void *object, size_t obj_size);
+-#define atomic_load(obj) __fc_atomic_load(obj, sizeof(*obj))
++#define atomic_load(obj)                                                  \
++  ((__typeof__(*(obj))) __fc_atomic_load((obj), sizeof(*(obj))))
+ 
+ /*@
+   assigns \result \from *((char*)object+(0 .. obj_size-1)), indirect:order,
+@@ -141,8 +152,9 @@ unsigned long long __fc_atomic_load(void *object, size_t obj_size);
+ */
+ unsigned long long __fc_atomic_load_explicit(void *object, memory_order order,
+                                              size_t obj_size);
+-#define atomic_load_explicit(obj, order)                \
+-  __fc_atomic_load_explicit(obj, order, sizeof(*obj))
++#define atomic_load_explicit(obj, order)                                  \
++  ((__typeof__(*(obj))) __fc_atomic_load_explicit((obj), (order),         \
++                                                  sizeof(*(obj))))
+ 
+ /*@
+   assigns \result, *((char*)object+(0 .. obj_size-1))
+@@ -151,8 +163,9 @@ unsigned long long __fc_atomic_load_explicit(void *object, memory_order order,
+ unsigned long long __fc_atomic_exchange(void *object,
+                                         unsigned long long desired,
+                                         size_t obj_size);
+-#define atomic_exchange(obj, desired)                   \
+-  __fc_atomic_exchange(obj, desired, sizeof(*obj))
++#define atomic_exchange(obj, desired)                                     \
++  ((__typeof__(*(obj))) __fc_atomic_exchange((obj), (desired),            \
++                                             sizeof(*(obj))))
+ 
+ /*@
+   assigns \result, *((char*)object+(0 .. obj_size-1))
+@@ -163,8 +176,10 @@ unsigned long long __fc_atomic_exchange_explicit(void *object,
+                                                  unsigned long long desired,
+                                                  memory_order order,
+                                                  size_t obj_size);
+-#define atomic_exchange_explicit(obj, desired, order)                   \
+-  __fc_atomic_exchange_explicit(obj, desired, order, sizeof(*obj))
++#define atomic_exchange_explicit(obj, desired, order)                     \
++  ((__typeof__(*(obj))) __fc_atomic_exchange_explicit((obj), (desired),   \
++                                                      (order),            \
++                                                      sizeof(*(obj))))
+ 
+ /*@
+   assigns *((char*)object+(0 .. obj_size-1)),
+@@ -350,13 +365,13 @@ unsigned long long __fc_atomic_fetch_and_explicit(void *object,
+ 
+ /*@
+   assigns *object \from *object;
+-  assigns \result \from indirect:object;
++  assigns \result \from *object;
+ */
+ extern _Bool atomic_flag_test_and_set(volatile atomic_flag *object);
+ 
+ /*@
+   assigns *object \from *object, indirect:order;
+-  assigns \result \from indirect:object, indirect:order;
++  assigns \result \from *object, indirect:order;
+ */
+ extern _Bool atomic_flag_test_and_set_explicit(volatile atomic_flag *object,
+                                                memory_order order);
+diff --git a/share/libc/stdio.c b/share/libc/stdio.c
+index 236f02d..716a517 100644
+--- a/share/libc/stdio.c
++++ b/share/libc/stdio.c
+@@ -233,18 +233,19 @@ int __fc_v_scanf(const char * restrict format, va_list arg) {
+   while (*p) {
+     if (*p == '%') {
+       enum length_modifier lm = NONE;
+-      char asterisks = 0;
++      int suppress = 0;
+       p++;
+       if (*p == '%') {
+-        break;
+-      }
+-      // skip field width
+-      while (*p >= '0' && *p <= '9') {
+         p++;
++        continue;
+       }
+-      // special field width
++      // assignment suppression flag
+       if (*p == '*') {
+-        asterisks++;
++        suppress = 1;
++        p++;
++      }
++      // skip field width
++      while (*p >= '0' && *p <= '9') {
+         p++;
+       }
+       // length modifier
+@@ -284,12 +285,9 @@ int __fc_v_scanf(const char * restrict format, va_list arg) {
+         lm = UPPER_L;
+         break;
+       }
+-      // read asterisks
+-      while (asterisks) {
+-        // reading the arguments ensures that initialization errors are detected
+-        int ignored = va_arg(arg, int);
+-        (void)(ignored); // avoid GCC warning about unused variable
+-        asterisks--;
++      if (suppress) {
++        if (*p) p++;
++        continue;
+       }
+       // conversion specifier
+       switch (*p) {
+@@ -374,8 +372,9 @@ int __fc_v_scanf(const char * restrict format, va_list arg) {
+       case 'A':
+         switch (lm) {
+         case NONE:
++          *va_arg(arg, float*) = Frama_C_float_interval(-FLT_MAX, FLT_MAX);
++          break;
+         case L:
+-          // no effect
+           *va_arg(arg, double*) = Frama_C_double_interval(-DBL_MAX, DBL_MAX);
+           break;
+         case UPPER_L:
+diff --git a/share/libc/stdio.h b/share/libc/stdio.h
+index f8e1158..c8429d6 100644
+--- a/share/libc/stdio.h
++++ b/share/libc/stdio.h
+@@ -86,7 +86,7 @@ extern int rename(const char *old_name, const char *new_name);
+     // missing: assigns errno one of 21 different possible values
+   requires valid_olddirfd: olddirfd == AT_FDCWD ||
+                            0 <= olddirfd < __FC_MAX_OPEN_FILES;
+-  requires valid_newdirfd: olddirfd == AT_FDCWD ||
++  requires valid_newdirfd: newdirfd == AT_FDCWD ||
+                            0 <= newdirfd < __FC_MAX_OPEN_FILES;
+   requires valid_old_name: valid_read_string(old_name);
+   requires valid_new_name: valid_read_string(new_name);
+@@ -103,7 +103,7 @@ extern int renameat(int olddirfd, const char *old_name,
+     // missing: specific flags validation
+   requires valid_olddirfd: olddirfd == AT_FDCWD ||
+                            0 <= olddirfd < __FC_MAX_OPEN_FILES;
+-  requires valid_newdirfd: olddirfd == AT_FDCWD ||
++  requires valid_newdirfd: newdirfd == AT_FDCWD ||
+                            0 <= newdirfd < __FC_MAX_OPEN_FILES;
+   requires valid_old_name: valid_read_string(old_name);
+   requires valid_new_name: valid_read_string(new_name);
+@@ -372,7 +372,7 @@ extern int puts(const char *s);
+   requires valid_stream: \valid(stream);
+   assigns *stream \from indirect:c;
+   assigns \result \from indirect:c, indirect:*stream;
+-  ensures result_ok_or_error: \result == c || \result == EOF;
++  ensures result_ok_or_error: \result == (unsigned char)c || \result == EOF;
+ */
+ extern int ungetc(int c, FILE *stream);
+ 
+@@ -400,11 +400,10 @@ extern size_t fwrite(const void * restrict ptr,
+      FILE * restrict stream);
+ 
+ /*@
+-  //missing: assigns errno (EBADF, EOVERFLOW, ESPIPE);
+   requires valid_stream: \valid(stream);
+   requires valid_pos: \valid(pos);
+-  assigns \result, *pos \from indirect:*stream;
+-  ensures initialization:pos: \initialized(pos);
++  assigns \result, *pos, errno \from errno, indirect:*stream;
++  ensures initialization:pos: \result == 0 ==> \initialized(pos);
+  */
+ extern int fgetpos(FILE * restrict stream,
+      fpos_t * restrict pos);
+@@ -413,10 +412,12 @@ extern int fgetpos(FILE * restrict stream,
+   requires valid_stream: \valid(stream);
+   requires whence_enum: whence == SEEK_SET || whence == SEEK_CUR || whence == SEEK_END;
+   assigns *stream \from *stream, indirect:offset, indirect:whence;
+-  assigns \result, errno \from indirect:*stream, indirect:offset,
++  assigns \result, errno \from errno, indirect:*stream, indirect:offset,
+                                     indirect:whence;
+-  ensures errno_set: errno \in {EAGAIN, EBADF, EFBIG, EINTR, EINVAL, EIO,
+-                                     ENOSPC, EOVERFLOW, EPIPE, ESPIPE, ENXIO};
++  ensures success_or_error:
++    (\result == 0 && errno == \old(errno)) ||
++    (\result == -1 && errno \in {EAGAIN, EBADF, EFBIG, EINTR, EINVAL, EIO,
++                                 ENOSPC, EOVERFLOW, EPIPE, ESPIPE, ENXIO});
+ */
+ extern int fseek(FILE *stream, long int offset, int whence);
+ 
+@@ -424,10 +425,12 @@ extern int fseek(FILE *stream, long int offset, int whence);
+   requires valid_stream: \valid(stream);
+   requires whence_enum: whence == SEEK_SET || whence == SEEK_CUR || whence == SEEK_END;
+   assigns *stream \from *stream, indirect:offset, indirect:whence;
+-  assigns \result, errno \from indirect:*stream, indirect:offset,
++  assigns \result, errno \from errno, indirect:*stream, indirect:offset,
+                                     indirect:whence;
+-  ensures errno_set: errno \in {EAGAIN, EBADF, EFBIG, EINTR, EINVAL, EIO,
+-                                     ENOSPC, EOVERFLOW, EPIPE, ESPIPE, ENXIO};
++  ensures success_or_error:
++    (\result == 0 && errno == \old(errno)) ||
++    (\result == -1 && errno \in {EAGAIN, EBADF, EFBIG, EINTR, EINVAL, EIO,
++                                 ENOSPC, EOVERFLOW, EPIPE, ESPIPE, ENXIO});
+ */
+ extern int fseeko(FILE *stream, off_t offset, int whence);
+ 
+@@ -438,26 +441,28 @@ extern int fseeko(FILE *stream, off_t offset, int whence);
+   assigns *stream \from *pos;
+   assigns \result \from indirect:*stream, indirect:*pos;
+   assigns errno \from errno, indirect:*stream, indirect:*pos;
+-  ensures errno_set: errno \in {EAGAIN, EBADF, EFBIG, EINTR, EIO,
+-                                     ENOSPC, EPIPE, ESPIPE, ENXIO};
++  ensures success_or_error:
++    (\result == 0 && errno == \old(errno)) ||
++    (\result == -1 && errno \in {EAGAIN, EBADF, EFBIG, EINTR, EIO,
++                                 ENOSPC, EPIPE, ESPIPE, ENXIO});
+ */
+ extern int fsetpos(FILE *stream, const fpos_t *pos);
+ 
+-/*@ // missing: assigns errno: EBADF, EOVERFLOW, ESPIPE
++/*@
+   requires valid_stream: \valid(stream);
+-  assigns \result, errno \from indirect:*stream ;
++  assigns \result, errno \from errno, indirect:*stream ;
+   ensures success_or_error:
+-    \result == -1 || (\result >= 0 && errno == \old(errno));
+-  ensures errno_set: errno \in {EBADF, EOVERFLOW, ESPIPE};
++    (\result == -1 && errno \in {EBADF, EOVERFLOW, ESPIPE}) ||
++    (\result >= 0 && errno == \old(errno));
+ */
+ extern long int ftell(FILE *stream);
+ 
+-/*@ // missing: assigns errno: EBADF, EOVERFLOW, ESPIPE
++/*@
+   requires valid_stream: \valid(stream);
+-  assigns \result, errno \from indirect:*stream ;
++  assigns \result, errno \from errno, indirect:*stream ;
+   ensures success_or_error:
+-    \result == -1 || (\result >= 0 && errno == \old(errno));
+-  ensures errno_set: errno \in {EBADF, EOVERFLOW, ESPIPE};
++    (\result == -1 && errno \in {EBADF, EOVERFLOW, ESPIPE}) ||
++    (\result >= 0 && errno == \old(errno));
+ */
+ extern off_t ftello(FILE *stream);
+ 
+@@ -510,8 +515,8 @@ extern int ftrylockfile(FILE *stream);
+ extern int ferror(FILE *stream);
+ 
+ /*@
+-  requires valid_string_s: valid_read_string(s);
+-  assigns *__fc_stdout \from errno, s[0..strlen(s)];
++  requires valid_string_s: s == \null || valid_read_string(s);
++  assigns *__fc_stderr \from *__fc_stderr, errno, indirect:s, s[0..];
+  */
+ extern void perror(const char *s);
+ 
+@@ -697,6 +702,18 @@ __FC_EXTERN char __fc_ctermid[L_ctermid];
+ /*@
+   assigns \result \from &__fc_ctermid, s;
+   assigns __fc_ctermid[0..] \from __fc_ctermid[0..];
++  assigns s[0..] \from indirect:s;
++  behavior null_buf:
++    assumes s_null: s == \null;
++    assigns \result \from &__fc_ctermid;
++    assigns __fc_ctermid[0..] \from __fc_ctermid[0..];
++  behavior user_buf:
++    assumes s_non_null: s != \null;
++    requires valid_buf: \valid(s);
++    assigns \result \from s;
++    assigns s[0..] \from \nothing;
++  complete behaviors;
++  disjoint behaviors;
+ */
+ extern char *ctermid(char *s);
+ #endif
+@@ -707,7 +724,19 @@ __FC_EXTERN char __fc_cuserid[9];
+ 
+ /*@
+   assigns \result \from &__fc_cuserid, s;
+-  assigns __fc_cuserid[0..] \from __fc_cuserid[0..];
++  assigns __fc_cuserid[0..8] \from __fc_cuserid[0..8];
++  assigns s[0..8] \from indirect:s;
++  behavior null_buf:
++    assumes s_null: s == \null;
++    assigns \result \from &__fc_cuserid;
++    assigns __fc_cuserid[0..8] \from __fc_cuserid[0..8];
++  behavior user_buf:
++    assumes s_non_null: s != \null;
++    requires valid_buf: \valid(s + (0 .. 8));
++    assigns \result \from s;
++    assigns s[0..8] \from \nothing;
++  complete behaviors;
++  disjoint behaviors;
+ */
+ extern char *cuserid(char *s);
+ 
+diff --git a/share/libc/stdlib.h b/share/libc/stdlib.h
+index 84ad7de..1195db2 100644
+--- a/share/libc/stdlib.h
++++ b/share/libc/stdlib.h
+@@ -86,15 +86,18 @@ extern long long int atoll(const char *nptr);
+   assigns \result \from indirect:nptr, indirect:nptr[0 .. strlen(nptr)];
+   assigns *endptr \from nptr, indirect:nptr[0 .. strlen(nptr)],
+                         indirect:endptr;
++  assigns errno \from errno, indirect:nptr, indirect:nptr[0 .. strlen(nptr)];
+   behavior no_storage:
+     assumes null_endptr: endptr == \null;
+     assigns \result \from indirect:nptr, indirect:nptr[0 .. strlen(nptr)];
++    assigns errno \from errno, indirect:nptr, indirect:nptr[0 .. strlen(nptr)];
+   behavior store_position:
+     assumes nonnull_endptr: endptr != \null;
+     requires valid_endptr: \valid(endptr);
+     assigns \result \from indirect:nptr, indirect:nptr[0 .. strlen(nptr)];
+     assigns *endptr \from nptr, indirect:nptr[0 .. strlen(nptr)],
+                           indirect:endptr;
++    assigns errno \from errno, indirect:nptr, indirect:nptr[0 .. strlen(nptr)];
+     ensures initialization: \initialized(endptr);
+     ensures valid_endptr_content: \valid_read(*endptr);
+     ensures endptr_same_base: \base_addr(*endptr) == \base_addr(nptr);
+@@ -110,14 +113,17 @@ extern double strtod(const char * restrict nptr,
+   assigns \result \from indirect:nptr, indirect:nptr[0 .. strlen(nptr)];
+   assigns *endptr \from nptr, indirect:nptr[0 .. strlen(nptr)],
+                         indirect:endptr;
++  assigns errno \from errno, indirect:nptr, indirect:nptr[0 .. strlen(nptr)];
+   behavior no_storage:
+     assumes null_endptr: endptr == \null;
+     assigns \result \from indirect:nptr, indirect:nptr[0 .. strlen(nptr)];
++    assigns errno \from errno, indirect:nptr, indirect:nptr[0 .. strlen(nptr)];
+   behavior store_position:
+     assumes nonnull_endptr: endptr != \null;
+     requires valid_endptr: \valid(endptr);
+     assigns \result \from indirect:nptr, indirect:nptr[0 .. strlen(nptr)];
+     assigns *endptr \from nptr, indirect:nptr[0 ..], indirect:endptr;
++    assigns errno \from errno, indirect:nptr, indirect:nptr[0 .. strlen(nptr)];
+     ensures initialization: \initialized(endptr);
+     ensures valid_endptr_content: \valid_read(*endptr);
+     ensures endptr_same_base: \base_addr(*endptr) == \base_addr(nptr);
+@@ -133,15 +139,18 @@ extern float strtof(const char * restrict nptr,
+   assigns \result \from indirect:nptr, indirect:nptr[0 .. strlen(nptr)];
+   assigns *endptr \from nptr, indirect:nptr[0 .. strlen(nptr)],
+                         indirect:endptr;
++  assigns errno \from errno, indirect:nptr, indirect:nptr[0 .. strlen(nptr)];
+   behavior no_storage:
+     assumes null_endptr: endptr == \null;
+     assigns \result \from indirect:nptr, indirect:nptr[0 .. strlen(nptr)];
++    assigns errno \from errno, indirect:nptr, indirect:nptr[0 .. strlen(nptr)];
+   behavior store_position:
+     assumes nonnull_endptr: endptr != \null;
+     requires valid_endptr: \valid(endptr);
+     assigns \result \from indirect:nptr, indirect:nptr[0 .. strlen(nptr)];
+     assigns *endptr \from nptr, indirect:nptr[0 .. strlen(nptr)],
+                           indirect:endptr;
++    assigns errno \from errno, indirect:nptr, indirect:nptr[0 .. strlen(nptr)];
+     ensures initialization: \initialized(endptr);
+     ensures valid_endptr_content: \valid_read(*endptr);
+     ensures endptr_same_base: \base_addr(*endptr) == \base_addr(nptr);
+@@ -162,14 +171,28 @@ extern long double strtold(const char * restrict nptr,
+   assigns *endptr \from nptr, indirect:nptr[0 .. strlen(nptr)],
+                         indirect:endptr, indirect:base;
+   assigns errno \from indirect:nptr[0 .. strlen(nptr)], indirect:base;
+-  behavior cannot_convert:
++  behavior cannot_convert_null_endptr:
+     assumes
+       no_conversion: str_to_integer(nptr, LONG_MIN, LONG_MAX, base) == 0;
++    assumes null_endptr: endptr == \null;
+     assigns \result \from indirect:nptr, indirect:nptr[0 .. strlen(nptr)],
+                           indirect:base;
+-    assigns errno \from indirect:nptr[0 .. strlen(nptr)], indirect:base;
++    assigns errno \from errno, indirect:nptr[0 .. strlen(nptr)], indirect:base;
+     ensures result_no_conversion: \result == 0;
+-    ensures errno_set: errno == EINVAL;
++    ensures errno_set: errno == \old(errno) || errno == EINVAL;
++  behavior cannot_convert_nonnull_endptr:
++    assumes
++      no_conversion: str_to_integer(nptr, LONG_MIN, LONG_MAX, base) == 0;
++    assumes nonnull_endptr: endptr != \null;
++    requires valid_endptr: \valid(endptr);
++    assigns \result \from indirect:nptr, indirect:nptr[0 .. strlen(nptr)],
++                          indirect:base;
++    assigns *endptr \from nptr, indirect:endptr;
++    assigns errno \from errno, indirect:nptr[0 .. strlen(nptr)], indirect:base;
++    ensures result_no_conversion: \result == 0;
++    ensures initialization: \initialized(endptr);
++    ensures endptr_nptr: *endptr == nptr;
++    ensures errno_set: errno == \old(errno) || errno == EINVAL;
+   behavior out_of_range_null_endptr:
+     assumes
+       out_of_range: str_to_integer(nptr, LONG_MIN, LONG_MAX, base) == 2;
+@@ -229,14 +252,28 @@ extern long int strtol(
+   assigns *endptr \from nptr, indirect:nptr[0 .. strlen(nptr)],
+                         indirect:endptr, indirect:base;
+   assigns errno \from indirect:nptr[0 .. strlen(nptr)], indirect:base;
+-  behavior cannot_convert:
++  behavior cannot_convert_null_endptr:
+     assumes
+       no_conversion: str_to_integer(nptr, LLONG_MIN, LLONG_MAX, base) == 0;
++    assumes null_endptr: endptr == \null;
+     assigns \result \from indirect:nptr, indirect:nptr[0 .. strlen(nptr)],
+                           indirect:base;
+-    assigns errno \from indirect:nptr[0 .. strlen(nptr)], indirect:base;
++    assigns errno \from errno, indirect:nptr[0 .. strlen(nptr)], indirect:base;
+     ensures result_no_conversion: \result == 0;
+-    ensures errno_set: errno == EINVAL;
++    ensures errno_set: errno == \old(errno) || errno == EINVAL;
++  behavior cannot_convert_nonnull_endptr:
++    assumes
++      no_conversion: str_to_integer(nptr, LLONG_MIN, LLONG_MAX, base) == 0;
++    assumes nonnull_endptr: endptr != \null;
++    requires valid_endptr: \valid(endptr);
++    assigns \result \from indirect:nptr, indirect:nptr[0 .. strlen(nptr)],
++                          indirect:base;
++    assigns *endptr \from nptr, indirect:endptr;
++    assigns errno \from errno, indirect:nptr[0 .. strlen(nptr)], indirect:base;
++    ensures result_no_conversion: \result == 0;
++    ensures initialization: \initialized(endptr);
++    ensures endptr_nptr: *endptr == nptr;
++    ensures errno_set: errno == \old(errno) || errno == EINVAL;
+   behavior out_of_range_null_endptr:
+     assumes
+       out_of_range: str_to_integer(nptr, LLONG_MIN, LLONG_MAX, base) == 2;
+@@ -296,14 +333,28 @@ extern long long int strtoll(
+   assigns *endptr \from nptr, indirect:nptr[0 .. strlen(nptr)],
+                         indirect:endptr, indirect:base;
+   assigns errno \from indirect:nptr[0 .. strlen(nptr)], indirect:base;
+-  behavior cannot_convert:
++  behavior cannot_convert_null_endptr:
+     assumes
+       no_conversion: str_to_integer(nptr, 0, ULONG_MAX, base) == 0;
++    assumes null_endptr: endptr == \null;
+     assigns \result \from indirect:nptr, indirect:nptr[0 .. strlen(nptr)],
+                           indirect:base;
+-    assigns errno \from indirect:nptr[0 .. strlen(nptr)], indirect:base;
++    assigns errno \from errno, indirect:nptr[0 .. strlen(nptr)], indirect:base;
+     ensures result_no_conversion: \result == 0;
+-    ensures errno_set: errno == EINVAL;
++    ensures errno_set: errno == \old(errno) || errno == EINVAL;
++  behavior cannot_convert_nonnull_endptr:
++    assumes
++      no_conversion: str_to_integer(nptr, 0, ULONG_MAX, base) == 0;
++    assumes nonnull_endptr: endptr != \null;
++    requires valid_endptr: \valid(endptr);
++    assigns \result \from indirect:nptr, indirect:nptr[0 .. strlen(nptr)],
++                          indirect:base;
++    assigns *endptr \from nptr, indirect:endptr;
++    assigns errno \from errno, indirect:nptr[0 .. strlen(nptr)], indirect:base;
++    ensures result_no_conversion: \result == 0;
++    ensures initialization: \initialized(endptr);
++    ensures endptr_nptr: *endptr == nptr;
++    ensures errno_set: errno == \old(errno) || errno == EINVAL;
+   behavior out_of_range_null_endptr:
+     assumes
+       out_of_range: str_to_integer(nptr, 0, ULONG_MAX, base) == 2;
+@@ -363,14 +414,28 @@ extern unsigned long int strtoul(
+   assigns *endptr \from nptr, indirect:nptr[0 .. strlen(nptr)],
+                         indirect:endptr, indirect:base;
+   assigns errno \from indirect:nptr[0 .. strlen(nptr)], indirect:base;
+-  behavior cannot_convert:
++  behavior cannot_convert_null_endptr:
+     assumes
+       no_conversion: str_to_integer(nptr, 0, ULLONG_MAX, base) == 0;
++    assumes null_endptr: endptr == \null;
+     assigns \result \from indirect:nptr, indirect:nptr[0 .. strlen(nptr)],
+                           indirect:base;
+-    assigns errno \from indirect:nptr[0 .. strlen(nptr)], indirect:base;
++    assigns errno \from errno, indirect:nptr[0 .. strlen(nptr)], indirect:base;
+     ensures result_no_conversion: \result == 0;
+-    ensures errno_set: errno == EINVAL;
++    ensures errno_set: errno == \old(errno) || errno == EINVAL;
++  behavior cannot_convert_nonnull_endptr:
++    assumes
++      no_conversion: str_to_integer(nptr, 0, ULLONG_MAX, base) == 0;
++    assumes nonnull_endptr: endptr != \null;
++    requires valid_endptr: \valid(endptr);
++    assigns \result \from indirect:nptr, indirect:nptr[0 .. strlen(nptr)],
++                          indirect:base;
++    assigns *endptr \from nptr, indirect:endptr;
++    assigns errno \from errno, indirect:nptr[0 .. strlen(nptr)], indirect:base;
++    ensures result_no_conversion: \result == 0;
++    ensures initialization: \initialized(endptr);
++    ensures endptr_nptr: *endptr == nptr;
++    ensures errno_set: errno == \old(errno) || errno == EINVAL;
+   behavior out_of_range_null_endptr:
+     assumes
+       out_of_range: str_to_integer(nptr, 0, ULLONG_MAX, base) == 2;
+@@ -487,8 +552,8 @@ extern double drand48(void);
+ /*@
+   requires valid_xsubi: \valid(xsubi+(0..2));
+   requires initialization:initialized_xsubi: \initialized(xsubi+(0..2));
+-  assigns __fc_random48_counter[0..2] \from __fc_random48_counter[0..2];
+-  assigns \result \from __fc_random48_counter[0..2];
++  assigns xsubi[0..2] \from xsubi[0..2];
++  assigns \result \from xsubi[0..2];
+   ensures result_range: \is_finite(\result) && 0.0 <= \result < 1.0;
+ */
+ extern double erand48(unsigned short xsubi[3]);
+@@ -504,8 +569,8 @@ extern long int lrand48 (void);
+ /*@
+   requires valid_xsubi: \valid(xsubi+(0..2));
+   requires initialization:initialized_xsubi: \initialized(xsubi+(0..2));
+-  assigns __fc_random48_counter[0..2] \from __fc_random48_counter[0..2];
+-  assigns \result \from __fc_random48_counter[0..2];
++  assigns xsubi[0..2] \from xsubi[0..2];
++  assigns \result \from xsubi[0..2];
+   ensures result_range: 0 <= \result < 2147483648;
+ */
+ extern long int nrand48 (unsigned short xsubi[3]);
+@@ -521,8 +586,8 @@ extern long int mrand48 (void);
+ /*@
+   requires valid_xsubi: \valid(xsubi+(0..2));
+   requires initialization:initialized_xsubi: \initialized(xsubi+(0..2));
+-  assigns __fc_random48_counter[0..2] \from __fc_random48_counter[0..2];
+-  assigns \result \from __fc_random48_counter[0..2];
++  assigns xsubi[0..2] \from xsubi[0..2];
++  assigns \result \from xsubi[0..2];
+   ensures result_range: -2147483648 <= \result < 2147483648;
+ */
+ extern long int jrand48 (unsigned short xsubi[3]);
+@@ -824,8 +889,8 @@ extern int setenv(const char *name, const char *value, int overwrite);
+ 
+ /*@
+   requires valid_name: valid_read_string(name);
+-  assigns \result, __fc_env[0..]
+-    \from __fc_env[0..], indirect:name, indirect:name[0 .. strlen(name)];
++  assigns \result, __fc_env[0..], errno
++    \from errno, __fc_env[0..], indirect:name, indirect:name[0 .. strlen(name)];
+   ensures result_ok_or_error: \result == 0 || \result == -1;
+ */
+ extern int unsetenv(const char *name);
+@@ -1005,16 +1070,21 @@ extern size_t wcstombs(char * restrict s,
+   requires valid_memptr: \valid(memptr);
+   allocates *memptr;
+   assigns __fc_heap_status \from indirect:alignment, size, __fc_heap_status;
++  assigns *memptr \from indirect:alignment, indirect:size,
++                        indirect:__fc_heap_status;
+   assigns \result \from indirect:alignment, indirect:size,
+                         indirect:__fc_heap_status;
+   behavior invalid_alignment:
+     assumes alignment_not_suitable: !is_posix_alignment(alignment);
++    allocates \nothing;
+     assigns \result \from indirect:alignment;
+     ensures result_einval: \result == EINVAL;
+   behavior allocation:
+     assumes alignment_is_suitable: is_posix_alignment(alignment);
+     assumes can_allocate: is_allocable(size);
+     assigns __fc_heap_status \from indirect:alignment, size, __fc_heap_status;
++    assigns *memptr \from indirect:alignment, indirect:size,
++                          indirect:__fc_heap_status;
+     assigns \result \from indirect:alignment, indirect:size,
+                           indirect:__fc_heap_status;
+     ensures allocation: \fresh(*memptr,size);
+@@ -1036,7 +1106,7 @@ extern int posix_memalign(void **memptr, size_t alignment, size_t size);
+   requires valid_template: valid_string(templat);
+   requires template_len: strlen(templat) >= 6;
+   assigns templat[0..] \from \nothing;
+-  assigns \result \from \nothing;
++  assigns \result, errno \from errno;
+   ensures result_error_or_valid_fd: \result == -1 ||
+                                     0 <= \result < __FC_FOPEN_MAX;
+  */
+@@ -1049,7 +1119,7 @@ extern int mkstemp(char *templat);
+   requires valid_template: valid_string(templat);
+   requires template_len: strlen(templat) >= 6;
+   assigns templat[0..] \from \nothing;
+-  assigns \result \from \nothing;
++  assigns \result, errno \from errno;
+   ensures result_error_or_valid_fd: \result == -1 ||
+                                     0 <= \result < __FC_FOPEN_MAX;
+  */
+@@ -1062,7 +1132,7 @@ extern int mkostemp(char *templat, int flags);
+   requires template_len: strlen(templat) >= 6 + suffixlen;
+   requires non_negative_suffixlen: suffixlen >= 0;
+   assigns templat[0..] \from \nothing;
+-  assigns \result \from \nothing;
++  assigns \result, errno \from errno;
+   ensures result_error_or_valid_fd: \result == -1 ||
+                                     0 <= \result < __FC_FOPEN_MAX;
+  */
+@@ -1076,7 +1146,7 @@ extern int mkstemps(char *templat, int suffixlen);
+   requires template_len: strlen(templat) >= 6 + suffixlen;
+   requires non_negative_suffixlen: suffixlen >= 0;
+   assigns templat[0..] \from \nothing;
+-  assigns \result \from \nothing;
++  assigns \result, errno \from errno;
+   ensures result_error_or_valid_fd: \result == -1 ||
+                                     0 <= \result < __FC_FOPEN_MAX;
+  */
+diff --git a/share/libc/string.c b/share/libc/string.c
+index fc18be5..19f05ca 100644
+--- a/share/libc/string.c
++++ b/share/libc/string.c
+@@ -166,7 +166,7 @@ static int char_equal_ignore_case(char c1, char c2)
+   if (c1 >= 'A' && c1 <= 'Z') c1 -= ('A' - 'a');
+   if (c2 >= 'A' && c2 <= 'Z') c2 -= ('A' - 'a');
+   if (c1 == c2) return 0;
+-  else return (int) ((unsigned char)c2 - (unsigned char)c1);
++  else return (int) ((unsigned char)c1 - (unsigned char)c2);
+ }
+ 
+ int strcasecmp(const char *s1, const char *s2)
+diff --git a/share/libc/string.h b/share/libc/string.h
+index a82a6c8..59e124f 100644
+--- a/share/libc/string.h
++++ b/share/libc/string.h
+@@ -78,9 +78,9 @@ extern int memcmp (const void *s1, const void *s2, size_t n);
+   @   assumes char_found: memchr((char*)s,c,n);
+   @   ensures result_valid_read: \valid_read((char*)\result);
+   @   ensures result_same_base: \base_addr(\result) == \base_addr(s);
+-  @   ensures result_char: *(char*)\result == c;
++  @   ensures result_char: *(unsigned char*)\result == (unsigned char)c;
+   @   ensures result_in_str: \forall integer i;
+-  @     0 <= i < n ==> *((unsigned char*)s+i) == c
++  @     0 <= i < n ==> *((unsigned char*)s+i) == (unsigned char)c
+   @     ==> (unsigned char*)\result <= (unsigned char*)s+i;
+   @ behavior not_found:
+   @   assumes char_not_found: !memchr((char*)s,c,n);
+@@ -179,7 +179,7 @@ extern size_t strlen (const char *s);
+ 
+ /*@ requires valid_string_s: valid_read_nstring(s, n);
+   @ assigns \result \from indirect:s[0..n-1], indirect:n;
+-  @ ensures result_bounded: \result == strlen(s) || \result == n;
++  @ ensures result_bounded: \result == strnlen(s, n);
+   @*/
+ extern size_t strnlen (const char *s, size_t n);
+ 
+@@ -404,16 +404,23 @@ extern char *strtok_r(char *restrict s, const char *restrict delim, char **restr
+ 
+ /*@
+   requires valid_stringp: \valid(stringp);
+-  assigns *stringp[0..] \from indirect:delim[0..strlen(delim)], *stringp[0..];
++  assigns *stringp \from \old(*stringp), indirect:(*stringp)[0..],
++                         indirect:delim[0..strlen(delim)];
++  assigns (*stringp)[0..] \from indirect:delim[0..strlen(delim)], (*stringp)[0..];
+   assigns \result \from *stringp;
+   behavior no_stringp:
+     assumes stringp_null: *stringp == \null;
++    assigns \result \from *stringp;
+     ensures result_null: \result == \null;
+   behavior valid_stringp:
+     assumes stringp_not_null: *stringp != \null;
+     requires valid_string_stringp: valid_string(*stringp);
++    ensures result_is_old_stringp: \result == \old(*stringp);
+     ensures valid_result: valid_string(\result) &&
+-                          \base_addr(\result) == \base_addr(*stringp);
++                          \base_addr(\result) == \base_addr(\old(*stringp));
++    ensures updated_stringp:
++      *stringp == \null ||
++      (valid_string(*stringp) && \base_addr(*stringp) == \base_addr(\old(*stringp)));
+ */
+ extern char *strsep (char **stringp, const char *delim);
+ 
+@@ -422,7 +429,8 @@ __FC_EXTERN char __fc_strerror[64];
+ // Note: postcondition "result_nul_terminated" is only a temporary patch,
+ //       to help plug-ins which are currently unable to reduce the post-state
+ //       using only 'result_valid_string'.
+-/*@ assigns \result \from &__fc_strerror, indirect:errnum;
++/*@ assigns __fc_strerror[0..63] \from indirect:errnum;
++  @ assigns \result \from &__fc_strerror, indirect:errnum;
+   @ ensures result_internal_str: \result == &__fc_strerror[0];
+   @ ensures result_nul_terminated: \result[63] == 0;
+   @ ensures result_valid_string: valid_read_string(\result);
+@@ -452,10 +460,10 @@ extern char *strcpy(char *restrict dest, const char *restrict src);
+   @ ensures result_ptr: \result == dest;
+   @ ensures initialization: \initialized(dest+(0 .. n-1));
+   @ behavior complete:
+-  @   assumes src_fits: strlen(src) < n;
++  @   assumes src_fits: 0 <= strlen(src) < n;
+   @   ensures equal_after_copy: strcmp(dest,src) == 0;
+   @ behavior partial:
+-  @   assumes src_too_long: n <= strlen(src);
++  @   assumes src_too_long: strlen(src) < 0 || n <= strlen(src);
+   @   ensures equal_prefix: memcmp{Post,Post}(dest,src,n) == 0;
+   @*/
+ extern char *strncpy(char *restrict dest,
+@@ -631,7 +639,7 @@ extern char *strndup (const char *s, size_t n);
+   assigns \result \from dest, indirect:src[0 .. n-1], indirect:n;
+   ensures initialization: \initialized(dest+(0 .. n-1));
+   behavior src_is_a_string:
+-    assumes src_has_nul: strlen(src) < n;
++    assumes src_has_nul: 0 <= strlen(src) < n;
+     ensures valid_string_dest: valid_read_string(dest);
+     ensures same_contents: strcmp(dest, src) == 0;
+     ensures dest_nul_padded:
+@@ -648,16 +656,19 @@ extern char *stpncpy(char *restrict dest, const char *restrict src, size_t n);
+ 
+ //extern char *strerror_l(int errnum, locale_t locale);
+ 
++#include <errno.h>
++
+ /*@
+   assigns \result \from indirect:errnum, indirect:buflen;
+   assigns strerrbuf[0 .. buflen-1] \from indirect:errnum, indirect:buflen;
+-  //missing: assigns errno (EINVAL, ERANGE)
++  assigns errno \from indirect:errnum, indirect:buflen;
+ */
+ extern int strerror_r(int errnum, char *strerrbuf, size_t buflen);
+ 
+ __FC_EXTERN char __fc_strsignal[64];
+ 
+ /*@ //missing: requires valid_signal(signum); assigns \from 'locale';
++  @ assigns __fc_strsignal[0..63] \from indirect:signum;
+   @ assigns \result \from &__fc_strsignal, indirect:signum;
+   @ ensures result_internal_str: \result == &__fc_strsignal[0];
+   @ ensures result_nul_terminated: \result[63] == 0;
+diff --git a/share/libc/sys/msg.h b/share/libc/sys/msg.h
+index a09b7f1..32e594a 100644
+--- a/share/libc/sys/msg.h
++++ b/share/libc/sys/msg.h
+@@ -45,14 +45,15 @@ extern int msgctl(int msqid, int cmd, struct msqid_ds *buf);
+ extern int msgget(key_t key, int msgflg);
+ 
+ /*@
+-  assigns \result, ((char*)msgp)[0 .. msgsz-1] \from msqid, msgsz, msgtyp,
+-    msgflg;
++  assigns \result, ((char*)msgp)[0 .. sizeof(long) + msgsz - 1]
++    \from msqid, msgsz, msgtyp, msgflg;
+ */
+ extern ssize_t msgrcv(int msqid, void *msgp, size_t msgsz, long msgtyp,
+                       int msgflg);
+ 
+ /*@
+-  assigns \result \from msqid, ((char*)msgp)[0 .. msgsz-1], msgsz, msgflg;
++  assigns \result \from msqid, ((char*)msgp)[0 .. sizeof(long) + msgsz - 1],
++                        msgsz, msgflg;
+ */
+ extern int msgsnd(int msqid, const void *msgp, size_t msgsz, int msgflg);
+ 
+diff --git a/share/libc/sys/resource.h b/share/libc/sys/resource.h
+index ee246d2..55d5dc8 100644
+--- a/share/libc/sys/resource.h
++++ b/share/libc/sys/resource.h
+@@ -67,7 +67,6 @@ extern int getrusage(int who, struct rusage *r_usage);
+ 
+ /*@
+   requires valid_rlp: \valid_read(rlp);
+-  assigns *rlp \from resource;
+   assigns \result \from indirect:resource, indirect:*rlp;
+   ensures result_ok_or_error: \result == 0 || \result == -1;
+ */
+diff --git a/share/libc/sys/sendfile.h b/share/libc/sys/sendfile.h
+index 5716cbb..a77a3ec 100644
+--- a/share/libc/sys/sendfile.h
++++ b/share/libc/sys/sendfile.h
+@@ -28,12 +28,22 @@ __BEGIN_DECLS
+   requires valid_out_fd: 0 <= out_fd < __FC_MAX_OPEN_FILES;
+   requires valid_offset_or_null: offset == \null || \valid(offset);
+   requires initialization:offset: offset == \null || \initialized(offset);
+-  assigns errno, \result, *offset \from indirect:out_fd, indirect:in_fd,
++  assigns errno, \result, *offset \from errno, indirect:out_fd, indirect:in_fd,
+                                         indirect:offset, indirect:count;
+   //missing: assigns "out_fd's state (offset/buffer if file; or socket's state)"
+   //missing: assigns "in_fd's offset, if offset == null"
+   ensures error_or_chars_sent: \result == -1 || 0 <= \result <= count;
+-  ensures initialization:offset: \initialized(offset);
++  ensures initialization:offset: offset != \null ==> \initialized(offset);
++  behavior offset_null:
++    assumes offset_is_null: offset == \null;
++    assigns errno, \result \from errno, indirect:out_fd, indirect:in_fd,
++                                 indirect:count;
++  behavior offset_non_null:
++    assumes offset_is_non_null: offset != \null;
++    assigns errno, \result, *offset \from errno, indirect:out_fd, indirect:in_fd,
++                                          *offset, indirect:count;
++  complete behaviors;
++  disjoint behaviors;
+  */
+ ssize_t sendfile(int out_fd, int in_fd, off_t *offset, size_t count);
+ 
+diff --git a/share/libc/sys/socket.h b/share/libc/sys/socket.h
+index aad242f..45fc152 100644
+--- a/share/libc/sys/socket.h
++++ b/share/libc/sys/socket.h
+@@ -301,7 +301,7 @@ struct linger {
+ 
+ /*@
+   requires valid_sockfd: 0 <= sockfd < __FC_MAX_OPEN_SOCKETS;
+-  assigns  \result, *(((char *)addr)+(0 .. *addrlen-1)), __fc_sockfds[sockfd]
++  assigns  \result, *addrlen, *(((char *)addr)+(0 .. *addrlen-1)), __fc_sockfds[sockfd]
+            \from *addr, *addrlen, __fc_sockfds[sockfd];
+   ensures result_error_or_valid_new_sockfd:
+     \result == -1 || 0 <= \result < __FC_MAX_OPEN_SOCKETS;
+@@ -313,7 +313,11 @@ struct linger {
+     assumes addr_is_not_null: addr != \null;
+     requires valid_addrlen: \valid(addrlen);
+     requires addr_has_room: \valid(((char *)addr)+(0 .. *addrlen-1));
+-    ensures initialization:addr: \initialized(((char *)addr)+(0..*addrlen-1));
++    assigns \result, *addrlen, *(((char *)addr)+(0 .. \old(*addrlen)-1)),
++            __fc_sockfds[sockfd]
++            \from *addr, *addrlen, __fc_sockfds[sockfd];
++    ensures initialization:addr:
++      \result >= 0 ==> \initialized(((char *)addr)+(0 .. \min(*addrlen, \old(*addrlen))-1));
+   disjoint behaviors;
+   // TODO: check what to do when the buffer addr is too small
+  */
+@@ -363,7 +367,6 @@ extern int getpeername(int socket, struct sockaddr *address,
+   assigns \result \from indirect:__fc_sockfds[socket], indirect:socket;
+   assigns ((char*)address)[0 .. (*address_len)-1] \from
+           indirect:__fc_sockfds[socket], indirect:socket;
+-  ensures new_address_len: *address_len <= \old(*address_len);
+   ensures result_ok_or_error: \result == 0 || \result == -1;
+ */
+ extern int getsockname(int socket, struct sockaddr *restrict address,
+@@ -447,8 +450,11 @@ extern int listen(int sockfd, int backlog);
+   assigns  *((char *)buf+(0 .. len-1)), __fc_sockfds[sockfd], \result
+            \from sockfd, len, flags, __fc_sockfds[sockfd];
+   ensures  result_error_or_received_length:
+-           \result == -1 || 0 <= \result <= len;
+-  ensures  initialization: \initialized(((char *)buf+(0 .. \result-1)));
++           \result == -1 || 0 <= \result;
++  ensures  result_bounded_no_trunc:
++           (flags & MSG_TRUNC) == 0 ==> \result <= len;
++  ensures  initialization:
++           \result > 0 ==> \initialized(((char *)buf+(0 .. \min(\result, len)-1)));
+  */
+ extern ssize_t recv(int sockfd, void * buf, size_t len, int flags);
+ 
+@@ -466,11 +472,14 @@ extern ssize_t recv(int sockfd, void * buf, size_t len, int flags);
+   assigns *((char *)addrbuf+(0 .. \old(*addrbuf_len)-1))
+           \from indirect:sockfd, indirect: len,
+                          indirect:flags, __fc_sockfds[sockfd];
+-  ensures result_error_or_received_length: \result == -1 || 0 <= \result <= len;
+-  ensures initialization:buf: \initialized(((char *)buf+(0 .. \result-1)));
++  ensures result_error_or_received_length: \result == -1 || 0 <= \result;
++  ensures result_bounded_no_trunc:
++          (flags & MSG_TRUNC) == 0 ==> \result <= len;
++  ensures initialization:buf:
++          \result > 0 ==> \initialized(((char *)buf+(0 .. \min(\result, len)-1)));
+   ensures initialization:addrbuf:
+-          addrbuf != \null ==>
+-            \initialized(((char *)addrbuf+(0 .. \old(*addrbuf_len)-1)));
++          addrbuf != \null && \result >= 0 ==>
++            \initialized(((char *)addrbuf+(0 .. \min(*addrbuf_len, \old(*addrbuf_len))-1)));
+ */
+ extern ssize_t recvfrom(int sockfd, void *buf, size_t len, int flags,
+                         struct sockaddr *addrbuf, socklen_t *addrbuf_len);
+@@ -493,7 +502,7 @@ extern ssize_t recvfrom(int sockfd, void *buf, size_t len, int flags,
+   @ assigns hdr->msg_flags \from __fc_sockfds[sockfd];
+   @ assigns __fc_sockfds[sockfd] \from __fc_sockfds[sockfd];
+   @ ensures result_error_or_received_length:
+-  @   \result == -1 || 0 <= \result <= hdr->msg_iovlen;
++  @   \result == -1 || 0 <= \result;
+ */
+ extern ssize_t recvmsg(int sockfd, struct msghdr *hdr, int flags);
+ 
+diff --git a/share/libc/sys/stat.h b/share/libc/sys/stat.h
+index 431adb1..13a663c 100644
+--- a/share/libc/sys/stat.h
++++ b/share/libc/sys/stat.h
+@@ -172,8 +172,9 @@ extern mode_t umask(mode_t cmask);
+     \valid_read(times+(0 .. 1)) || times == \null;
+   requires initialized_times_or_null:initialization:
+     \initialized(times+(0 .. 1)) || times == \null;
+-  assigns \result \from indirect:dirfd, indirect:path, indirect:path[0..],
+-                        indirect:times, indirect:times[0..], indirect:flags;
++  assigns \result, errno \from errno, indirect:dirfd, indirect:path,
++                               indirect:path[0..], indirect:times,
++                               indirect:times[0..], indirect:flags;
+   ensures errno_set: errno == \old(errno) ||
+                      errno \in {EACCES, EBADF, EFAULT, EINVAL, ELOOP,
+                                      ENAMETOOLONG, ENOENT, ENOTDIR, EPERM,
+diff --git a/share/libc/sys/time.h b/share/libc/sys/time.h
+index ce2a2db..25da7c0 100644
+--- a/share/libc/sys/time.h
++++ b/share/libc/sys/time.h
+@@ -171,21 +171,21 @@ extern int getitimer(int which, struct itimerval *curr_value);
+     assigns *old_value \from __fc_itimer_real;
+     assigns __fc_itimer_real \from *new_value;
+     ensures result_ok: \result == 0;
+-    ensures initialization:old_value: \initialized(old_value);
++    ensures initialization:old_value: old_value != \null ==> \initialized(old_value);
+   behavior virtual:
+     assumes itimer_virtual_and_valid:
+       which == ITIMER_VIRTUAL && __VALID_ITIMERVAL(new_value);
+     assigns \result \from \nothing;
+     assigns *old_value \from __fc_itimer_virtual;
+     ensures result_ok: \result == 0;
+-    ensures initialization:old_value: \initialized(old_value);
++    ensures initialization:old_value: old_value != \null ==> \initialized(old_value);
+   behavior prof:
+     assumes itimer_prof_and_valid:
+       which == ITIMER_PROF && __VALID_ITIMERVAL(new_value);
+     assigns \result \from \nothing;
+     assigns *old_value \from __fc_itimer_prof;
+     ensures result_ok: \result == 0;
+-    ensures initialization:old_value: \initialized(old_value);
++    ensures initialization:old_value: old_value != \null ==> \initialized(old_value);
+   behavior invalid:
+     assumes invalid_itimer_or_new_value:
+       (which != ITIMER_REAL && which != ITIMER_VIRTUAL && which != ITIMER_PROF)
+diff --git a/share/libc/sys/wait.h b/share/libc/sys/wait.h
+index 46e5013..5212848 100644
+--- a/share/libc/sys/wait.h
++++ b/share/libc/sys/wait.h
+@@ -51,7 +51,7 @@ typedef enum __FC_IDTYPE_T { P_ALL, P_PID, P_PGID } idtype_t;
+   assigns *stat_loc \from \nothing;
+   ensures result_ok_or_error: \result == -1 || \result >= 0;
+   ensures initialization:stat_loc_init_on_success:
+-    \result >= 0 && stat_loc != \null ==> \initialized(stat_loc);
++    \result > 0 && stat_loc != \null ==> \initialized(stat_loc);
+   behavior stat_loc_null:
+     assumes stat_loc_null: stat_loc == \null;
+     assigns \result \from \nothing;
+@@ -75,7 +75,7 @@ extern int waitid(idtype_t idtype, id_t id, siginfo_t *infop, int options);
+   assigns *stat_loc \from indirect:options;
+   ensures result_ok_or_error: \result == -1 || \result >= 0;
+   ensures initialization:stat_loc_init_on_success:
+-    \result >= 0 && stat_loc != \null ==> \initialized(stat_loc);
++    \result > 0 && stat_loc != \null ==> \initialized(stat_loc);
+   behavior stat_loc_null:
+     assumes stat_loc_null: stat_loc == \null;
+     assigns \result \from \nothing;
+diff --git a/share/libc/time.h b/share/libc/time.h
+index 05c7f7b..e3356fa 100644
+--- a/share/libc/time.h
++++ b/share/libc/time.h
+@@ -159,19 +159,18 @@ extern struct tm *localtime(const time_t *timer);
+ 
+ /*@
+   requires valid_tm: \valid(tm);
+-  assigns \result, *tm \from *tm;
+-  ensures result_err_or_valid: \result == -1 || \result >= 0;
++  assigns \result, *tm, errno \from *tm, errno;
+   ensures maybe_error: errno == \old(errno) || errno == EOVERFLOW;
+ */
+ extern time_t timegm(struct tm *tm);
+ 
+ /*@
+-  requires dst_has_room: \valid(s+(0 .. max-1));
++  requires dst_has_room: max == 0 || \valid(s+(0 .. max-1));
+   requires valid_format: valid_read_string(format);
+   requires valid_tm: \valid_read(tm);
+   assigns s[0 .. max-1] \from indirect:max, indirect:format[0..], indirect:*tm;
+   assigns \result \from indirect:max, indirect:format[0..], indirect:*tm;
+-  ensures result_bounded: \result < max;
++  ensures result_bounded: (max == 0 && \result == 0) || (max > 0 && \result < max);
+   ensures result_valid_string: \result > 0 ==> valid_string(s);
+   ensures result_length: \result > 0 ==> s[\result] == 0;
+  */
+@@ -195,25 +194,29 @@ extern int clock_getres(clockid_t clock_id, struct timespec *res);
+ 
+ /*@
+   requires tp: \valid(tp);
+-  assigns \result, *tp, __fc_time \from __fc_time;
++  assigns \result, *tp, __fc_time, errno \from __fc_time, indirect:clk_id, errno;
+   behavior realtime_clock:
+     assumes realtime: clk_id == CLOCK_REALTIME;
++    assigns \result, *tp, __fc_time \from __fc_time;
+     ensures success: \result == 0;
+     ensures initialization: \initialized(tp);
+   behavior monotonic_clock:
+     assumes monotonic: clk_id == CLOCK_MONOTONIC;
+ #ifndef __FC_NO_MONOTONIC_CLOCK
++    assigns \result, *tp, __fc_time \from __fc_time;
+     ensures success: \result == 0;
+     ensures initialization: \initialized(tp);
+ #else
+     // simulates a system without monotonic clock
+-    assigns \result\from clk_id;
+-    ensures result_error: \result == EINVAL;
++    assigns \result, errno \from indirect:clk_id;
++    ensures result_error: \result == -1;
++    ensures errno_set: errno == EINVAL;
+ #endif
+   behavior bad_clock_id:
+     assumes bad_id: clk_id != CLOCK_REALTIME && clk_id != CLOCK_MONOTONIC;
+-    assigns \result \from clk_id;
+-    ensures result_error: \result == EINVAL;
++    assigns \result, errno \from indirect:clk_id;
++    ensures result_error: \result == -1;
++    ensures errno_set: errno == EINVAL;
+ 
+   complete behaviors;
+   disjoint behaviors;
+@@ -293,7 +296,7 @@ extern int clock_settime(clockid_t clock_id, const struct timespec *tp);
+ 
+ /*@
+   assigns \result \from buf;
+-  assigns *buf \from *timep;
++  assigns buf[0 .. 25] \from *timep;
+ */
+ extern char *ctime_r(const time_t *timep, char *buf);
+ 
+@@ -398,7 +401,7 @@ extern int daylight;
+ extern long timezone;
+ extern char *tzname[2];
+ 
+-/*@ assigns tzname[0..1][0..] \from \nothing ;*/
++/*@ assigns daylight, timezone, tzname[0..1], tzname[0..1][0..] \from \nothing; */
+ extern void tzset(void);
+ 
+ __END_DECLS
+diff --git a/share/libc/unistd.c b/share/libc/unistd.c
+index 4c25c3e..4a1f123 100644
+--- a/share/libc/unistd.c
++++ b/share/libc/unistd.c
+@@ -74,7 +74,7 @@ int getopt_long (int argc, char *const argv[],
+   } else {
+     // found long option at index ind
+     int ind = Frama_C_interval(0, INT_MAX);
+-    //@ admit \valid(&longopts[ind]) && longopts[ind].name != 0;
++    //@ admit \valid_read(&longopts[ind]) && longopts[ind].name != 0;
+     const struct option *p = &longopts[ind];
+ 
+     // Move optind forward
+diff --git a/share/libc/unistd.h b/share/libc/unistd.h
+index 6716392..b8c069e 100644
+--- a/share/libc/unistd.h
++++ b/share/libc/unistd.h
+@@ -817,10 +817,10 @@ extern char *crypt(const char *key, const char *salt);
+ 
+ /*@ // missing: may assign errno EBADF, EMFILE
+   requires valid_fildes: 0 <= fildes < __FC_MAX_OPEN_FILES;
+-  assigns __fc_fds[fildes..] \from fildes; // missing: \from 'filesystem'
++  assigns __fc_fds[0 .. __FC_MAX_OPEN_FILES-1] \from fildes; // missing: \from 'filesystem'
+   assigns \result \from fildes;
+   ensures result_valid_fildes_or_error: \result == -1 ||
+-    fildes <= \result < __FC_MAX_OPEN_FILES;
++    0 <= \result < __FC_MAX_OPEN_FILES;
+ */
+ extern int          dup(int fildes);
+ 
+@@ -951,7 +951,7 @@ extern uid_t        geteuid(void);
+ extern gid_t        getgid(void);
+ 
+ /*@
+-  assigns \result \from gidsetsize, grouplist[0..];
++  assigns \result, grouplist[0 .. gidsetsize - 1] \from indirect:gidsetsize;
+ */
+ extern int getgroups(int gidsetsize, gid_t grouplist[]);
+ 
+@@ -1373,8 +1373,9 @@ extern char *optarg;
+ extern int optind, opterr, optopt;
+ 
+ /*@
+-  assigns \result, *optarg, optind, opterr, optopt
+-             \from argc, argv[0..argc-1], optstring[0..];
++  assigns \result, optarg, optind, optopt
++             \from argc, argv[0..argc-1], indirect:argv[0..argc-1][0..],
++                   indirect:optstring[0..], optind;
+  */
+ extern int getopt(int argc, char * const argv[], const char *optstring);
+ 
+diff --git a/share/libc/wchar.c b/share/libc/wchar.c
+index ff3d0e2..3628414 100644
+--- a/share/libc/wchar.c
++++ b/share/libc/wchar.c
+@@ -103,18 +103,19 @@ int __fc_v_wscanf(const wchar_t * restrict format, va_list arg) {
+   while (*p) {
+     if (*p == L'%') {
+       enum length_modifier lm = NONE;
+-      wchar_t asterisks = 0;
++      int suppress = 0;
+       p++;
+       if (*p == L'%') {
+-        break;
+-      }
+-      // skip field width
+-      while (*p >= L'0' && *p <= L'9') {
+         p++;
++        continue;
+       }
+-      // special field width
++      // assignment suppression flag
+       if (*p == L'*') {
+-        asterisks++;
++        suppress = 1;
++        p++;
++      }
++      // skip field width
++      while (*p >= L'0' && *p <= L'9') {
+         p++;
+       }
+       // length modifier
+@@ -154,12 +155,9 @@ int __fc_v_wscanf(const wchar_t * restrict format, va_list arg) {
+         lm = UPPER_L;
+         break;
+       }
+-      // read asterisks
+-      while (asterisks) {
+-        // reading the arguments ensures that initialization errors are detected
+-        int ignored = va_arg(arg, int);
+-        (void)(ignored); // avoid GCC warning about unused variable
+-        asterisks--;
++      if (suppress) {
++        if (*p) p++;
++        continue;
+       }
+       // conversion specifier
+       switch (*p) {
+@@ -244,8 +242,9 @@ int __fc_v_wscanf(const wchar_t * restrict format, va_list arg) {
+       case L'A':
+         switch (lm) {
+         case NONE:
++          *va_arg(arg, float*) = Frama_C_float_interval(-FLT_MAX, FLT_MAX);
++          break;
+         case L:
+-          // no effect
+           *va_arg(arg, double*) = Frama_C_double_interval(-DBL_MAX, DBL_MAX);
+           break;
+         case UPPER_L:
+diff --git a/share/libc/wchar.h b/share/libc/wchar.h
+index 09c64e6..2e6f7d5 100644
+--- a/share/libc/wchar.h
++++ b/share/libc/wchar.h
+@@ -302,14 +302,28 @@ extern size_t mbrtowc(wchar_t *restrict pwc, const char *restrict s, size_t n,
+   assigns *endptr \from nptr, indirect:nptr[0 .. wcslen(nptr)],
+                         indirect:endptr, indirect:base;
+   assigns errno \from indirect:nptr[0 .. wcslen(nptr)], indirect:base;
+-  behavior cannot_convert:
++  behavior cannot_convert_null_endptr:
+     assumes
+       no_conversion: wcs_to_integer(nptr, LONG_MIN, LONG_MAX, base) == 0;
++    assumes null_endptr: endptr == \null;
+     assigns \result \from indirect:nptr, indirect:nptr[0 .. wcslen(nptr)],
+                           indirect:base;
+-    assigns errno \from indirect:nptr[0 .. wcslen(nptr)], indirect:base;
++    assigns errno \from errno, indirect:nptr[0 .. wcslen(nptr)], indirect:base;
++    ensures result_no_conversion: \result == 0;
++    ensures errno_set: errno == \old(errno) || errno == EINVAL;
++  behavior cannot_convert_nonnull_endptr:
++    assumes
++      no_conversion: wcs_to_integer(nptr, LONG_MIN, LONG_MAX, base) == 0;
++    assumes nonnull_endptr: endptr != \null;
++    requires valid_endptr: \valid(endptr);
++    assigns \result \from indirect:nptr, indirect:nptr[0 .. wcslen(nptr)],
++                          indirect:base;
++    assigns *endptr \from nptr, indirect:endptr;
++    assigns errno \from errno, indirect:nptr[0 .. wcslen(nptr)], indirect:base;
+     ensures result_no_conversion: \result == 0;
+-    ensures errno_set: errno == EINVAL;
++    ensures initialization: \initialized(endptr);
++    ensures endptr_nptr: *endptr == nptr;
++    ensures errno_set: errno == \old(errno) || errno == EINVAL;
+   behavior out_of_range_null_endptr:
+     assumes
+       out_of_range: wcs_to_integer(nptr, LONG_MIN, LONG_MAX, base) == 2;
+@@ -367,14 +381,28 @@ long wcstol(const wchar_t *restrict nptr, wchar_t **restrict endptr,
+   assigns *endptr \from nptr, indirect:nptr[0 .. wcslen(nptr)],
+                         indirect:endptr, indirect:base;
+   assigns errno \from indirect:nptr[0 .. wcslen(nptr)], indirect:base;
+-  behavior cannot_convert:
++  behavior cannot_convert_null_endptr:
+     assumes
+       no_conversion: wcs_to_integer(nptr, LLONG_MIN, LLONG_MAX, base) == 0;
++    assumes null_endptr: endptr == \null;
+     assigns \result \from indirect:nptr, indirect:nptr[0 .. wcslen(nptr)],
+                           indirect:base;
+-    assigns errno \from indirect:nptr[0 .. wcslen(nptr)], indirect:base;
++    assigns errno \from errno, indirect:nptr[0 .. wcslen(nptr)], indirect:base;
++    ensures result_no_conversion: \result == 0;
++    ensures errno_set: errno == \old(errno) || errno == EINVAL;
++  behavior cannot_convert_nonnull_endptr:
++    assumes
++      no_conversion: wcs_to_integer(nptr, LLONG_MIN, LLONG_MAX, base) == 0;
++    assumes nonnull_endptr: endptr != \null;
++    requires valid_endptr: \valid(endptr);
++    assigns \result \from indirect:nptr, indirect:nptr[0 .. wcslen(nptr)],
++                          indirect:base;
++    assigns *endptr \from nptr, indirect:endptr;
++    assigns errno \from errno, indirect:nptr[0 .. wcslen(nptr)], indirect:base;
+     ensures result_no_conversion: \result == 0;
+-    ensures errno_set: errno == EINVAL;
++    ensures initialization: \initialized(endptr);
++    ensures endptr_nptr: *endptr == nptr;
++    ensures errno_set: errno == \old(errno) || errno == EINVAL;
+   behavior out_of_range_null_endptr:
+     assumes
+       out_of_range: wcs_to_integer(nptr, LLONG_MIN, LLONG_MAX, base) == 2;
+@@ -432,14 +460,28 @@ long long wcstoll(const wchar_t *restrict nptr,
+   assigns *endptr \from nptr, indirect:nptr[0 .. wcslen(nptr)],
+                         indirect:endptr, indirect:base;
+   assigns errno \from indirect:nptr[0 .. wcslen(nptr)], indirect:base;
+-  behavior cannot_convert:
++  behavior cannot_convert_null_endptr:
+     assumes
+       no_conversion: wcs_to_integer(nptr, 0, ULONG_MAX, base) == 0;
++    assumes null_endptr: endptr == \null;
+     assigns \result \from indirect:nptr, indirect:nptr[0 .. wcslen(nptr)],
+                           indirect:base;
+-    assigns errno \from indirect:nptr[0 .. wcslen(nptr)], indirect:base;
++    assigns errno \from errno, indirect:nptr[0 .. wcslen(nptr)], indirect:base;
++    ensures result_no_conversion: \result == 0;
++    ensures errno_set: errno == \old(errno) || errno == EINVAL;
++  behavior cannot_convert_nonnull_endptr:
++    assumes
++      no_conversion: wcs_to_integer(nptr, 0, ULONG_MAX, base) == 0;
++    assumes nonnull_endptr: endptr != \null;
++    requires valid_endptr: \valid(endptr);
++    assigns \result \from indirect:nptr, indirect:nptr[0 .. wcslen(nptr)],
++                          indirect:base;
++    assigns *endptr \from nptr, indirect:endptr;
++    assigns errno \from errno, indirect:nptr[0 .. wcslen(nptr)], indirect:base;
+     ensures result_no_conversion: \result == 0;
+-    ensures errno_set: errno == EINVAL;
++    ensures initialization: \initialized(endptr);
++    ensures endptr_nptr: *endptr == nptr;
++    ensures errno_set: errno == \old(errno) || errno == EINVAL;
+   behavior out_of_range_null_endptr:
+     assumes
+       out_of_range: wcs_to_integer(nptr, 0, ULONG_MAX, base) == 2;
+@@ -497,14 +539,28 @@ unsigned long wcstoul(const wchar_t *restrict nptr,
+   assigns *endptr \from nptr, indirect:nptr[0 .. wcslen(nptr)],
+                         indirect:endptr, indirect:base;
+   assigns errno \from indirect:nptr[0 .. wcslen(nptr)], indirect:base;
+-  behavior cannot_convert:
++  behavior cannot_convert_null_endptr:
+     assumes
+       no_conversion: wcs_to_integer(nptr, 0, ULLONG_MAX, base) == 0;
++    assumes null_endptr: endptr == \null;
+     assigns \result \from indirect:nptr, indirect:nptr[0 .. wcslen(nptr)],
+                           indirect:base;
+-    assigns errno \from indirect:nptr[0 .. wcslen(nptr)], indirect:base;
++    assigns errno \from errno, indirect:nptr[0 .. wcslen(nptr)], indirect:base;
++    ensures result_no_conversion: \result == 0;
++    ensures errno_set: errno == \old(errno) || errno == EINVAL;
++  behavior cannot_convert_nonnull_endptr:
++    assumes
++      no_conversion: wcs_to_integer(nptr, 0, ULLONG_MAX, base) == 0;
++    assumes nonnull_endptr: endptr != \null;
++    requires valid_endptr: \valid(endptr);
++    assigns \result \from indirect:nptr, indirect:nptr[0 .. wcslen(nptr)],
++                          indirect:base;
++    assigns *endptr \from nptr, indirect:endptr;
++    assigns errno \from errno, indirect:nptr[0 .. wcslen(nptr)], indirect:base;
+     ensures result_no_conversion: \result == 0;
+-    ensures errno_set: errno == EINVAL;
++    ensures initialization: \initialized(endptr);
++    ensures endptr_nptr: *endptr == nptr;
++    ensures errno_set: errno == \old(errno) || errno == EINVAL;
+   behavior out_of_range_null_endptr:
+     assumes
+       out_of_range: wcs_to_integer(nptr, 0, ULLONG_MAX, base) == 2;
+@@ -600,13 +656,15 @@ wint_t ungetwc(wint_t wc, FILE *stream);
+ size_t mbrlen(const char *restrict s, size_t n, mbstate_t *restrict ps);
+ 
+ /*@
+-  assigns \result, dst[0 .. len-1], *ps \from (*src)[0 .. nms-1], *ps;
++  assigns \result, dst[0 .. len-1], *src, *ps, errno
++    \from *src, (*src)[0 .. nms-1], indirect:nms, indirect:len, *ps, errno;
+ */
+ size_t mbsnrtowcs(wchar_t *restrict dst, const char **restrict src, size_t nms,
+                   size_t len, mbstate_t *restrict ps);
+ 
+ /*@
+-  assigns \result, dst[0 .. len-1], *ps \from (*src)[0 .. ], *ps;
++  assigns \result, dst[0 .. len-1], *src, *ps, errno
++    \from *src, (*src)[0 .. ], indirect:len, *ps, errno;
+ */
+ size_t mbsrtowcs(wchar_t *restrict dst, const char **restrict src, size_t len,
+                  mbstate_t *restrict ps);
+@@ -729,15 +787,15 @@ int wcsncasecmp_l(const wchar_t *ws1, const wchar_t *ws2, size_t n,
+ size_t wcsnlen(const wchar_t *ws, size_t maxlen);
+ 
+ /*@
+-  assigns dst[0 .. len-1], *ps \from src[0 .. nwc-1], indirect:nwc,
+-                                     indirect:len, *ps;
++  assigns \result, dst[0 .. len-1], *src, *ps, errno
++    \from *src, (*src)[0 .. nwc-1], indirect:nwc, indirect:len, *ps, errno;
+ */
+ size_t wcsnrtombs(char *restrict dst, const wchar_t **restrict src, size_t nwc,
+                   size_t len, mbstate_t *restrict ps);
+ 
+ /*@
+-  assigns dst[0 .. len-1], *ps \from (*src)[0 .. wcslen(*src)-1], indirect:len,
+-                                     *ps;
++  assigns \result, dst[0 .. len-1], *src, *ps, errno
++    \from *src, (*src)[0 .. wcslen(*src)-1], indirect:len, *ps, errno;
+ */
+ size_t wcsrtombs(char *restrict dst, const wchar_t **restrict src, size_t len,
+                  mbstate_t *restrict ps);
+@@ -746,6 +804,7 @@ size_t wcsrtombs(char *restrict dst, const wchar_t **restrict src, size_t len,
+   assigns \result \from indirect:nptr, indirect:nptr[0 .. wcslen(nptr)];
+   assigns *endptr \from nptr, indirect:nptr[0 .. wcslen(nptr)],
+                               indirect:endptr;
++  assigns errno \from errno, indirect:nptr, indirect:nptr[0 .. wcslen(nptr)];
+ */
+ double wcstod(const wchar_t *restrict nptr, wchar_t **restrict endptr);
+ 
+@@ -753,6 +812,7 @@ double wcstod(const wchar_t *restrict nptr, wchar_t **restrict endptr);
+   assigns \result \from indirect:nptr, indirect:nptr[0 .. wcslen(nptr)];
+   assigns *endptr \from nptr, indirect:nptr[0 .. wcslen(nptr)],
+                               indirect:endptr;
++  assigns errno \from errno, indirect:nptr, indirect:nptr[0 .. wcslen(nptr)];
+ */
+ float wcstof(const wchar_t *restrict nptr, wchar_t **restrict endptr);
+ 
+@@ -774,6 +834,7 @@ wchar_t *wcstok(wchar_t *restrict ws, const wchar_t *restrict delim,
+   assigns \result \from indirect:nptr, indirect:nptr[0 .. wcslen(nptr)];
+   assigns *endptr \from nptr, indirect:nptr[0 .. wcslen(nptr)],
+                               indirect:endptr;
++  assigns errno \from errno, indirect:nptr, indirect:nptr[0 .. wcslen(nptr)];
+ */
+ long double wcstold(const wchar_t *restrict nptr, wchar_t **restrict endptr);
+ 
+@@ -785,12 +846,13 @@ int wcswidth(const wchar_t *pwcs, size_t n);
+ 
+ /*@
+   //missing: assigns \from 'current locale'
+-  assigns \result, *ws1 \from ws2[0 .. n-1], indirect:n;
++  assigns \result, ws1[0 .. n-1] \from ws2[0 .. wcslen(ws2)], indirect:n;
+ */
+ size_t wcsxfrm(wchar_t *restrict ws1, const wchar_t *restrict ws2, size_t n);
+ 
+ /*@
+-  assigns \result, *ws1 \from ws2[0 .. n-1], indirect:n, indirect:locale;
++  assigns \result, ws1[0 .. n-1] \from ws2[0 .. wcslen(ws2)], indirect:n,
++                                       indirect:locale;
+ */
+ size_t wcsxfrm_l(wchar_t *restrict ws1, const wchar_t *restrict ws2, size_t n,
+                  locale_t locale);

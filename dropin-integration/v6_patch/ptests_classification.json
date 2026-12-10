@@ -1,0 +1,378 @@
+{
+  "plugins/e-acsl/tests/format/fprintf.0": {
+    "category": "precision",
+    "reason": "Line-number shift in FRAMAC_SHARE/libc/stdlib.h warnings from strto* behavior fixes (KernelStdlibAux_core #399)."
+  },
+  "plugins/e-acsl/tests/format/printf.0": {
+    "category": "precision",
+    "reason": "Line-number shift in FRAMAC_SHARE/libc/string.h and __fc_string_axiomatic.h warnings from libc contract fixes (KernelStdlibAux_core #398, #401)."
+  },
+  "plugins/e-acsl/tests/libc/file.0": {
+    "category": "precision",
+    "reason": "Line-number shift in FRAMAC_SHARE/libc/__fc_string_axiomatic.h warnings (KernelStdlibAux_core #398)."
+  },
+  "plugins/e-acsl/tests/libc/str.0": {
+    "category": "precision",
+    "reason": "Line-number shift in FRAMAC_SHARE/libc/string.h and __fc_string_axiomatic.h warnings (KernelStdlibAux_core #398, #401)."
+  },
+  "plugins/eva/tests/builtins/linked_list.0": {
+    "category": "precision",
+    "reason": "Line-number shift in FRAMAC_SHARE/libc/stdlib.h malloc postcondition diagnostics (KernelStdlibAux_core #399)."
+  },
+  "plugins/eva/tests/builtins/linked_list.1": {
+    "category": "precision",
+    "reason": "Line-number shift in FRAMAC_SHARE/libc/stdlib.h malloc postcondition diagnostics (KernelStdlibAux_core #399)."
+  },
+  "plugins/eva/tests/builtins/linked_list.2": {
+    "category": "precision",
+    "reason": "Line-number shift in FRAMAC_SHARE/libc/stdlib.h malloc postcondition diagnostics (KernelStdlibAux_core #399)."
+  },
+  "plugins/eva/tests/builtins/memchr.0": {
+    "category": "soundness_fix",
+    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes C99 6.5.15p5 tresult temporary."
+  },
+  "plugins/eva/tests/builtins/memcpy.0": {
+    "category": "soundness_fix",
+    "reason": "FromPdgSlicing_core #315 fix (from/callwise.ml api_callwise_return): reports non-terminating main via per-callsite reachability."
+  },
+  "plugins/eva/tests/builtins/memset.0": {
+    "category": "soundness_fix",
+    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes C99 6.5.15p5 tresult temporary."
+  },
+  "plugins/eva/tests/builtins/strchr.0": {
+    "category": "soundness_fix",
+    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes C99 6.5.15p5 tresult temporary."
+  },
+  "plugins/eva/tests/builtins/strlen.0": {
+    "category": "soundness_fix",
+    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes C99 6.5.15p5 tresult temporary."
+  },
+  "plugins/eva/tests/builtins/strnlen2.0": {
+    "category": "soundness_fix",
+    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes C99 6.5.15p5 tresult temporary."
+  },
+  "plugins/eva/tests/builtins/wcslen.0": {
+    "category": "soundness_fix",
+    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes C99 6.5.15p5 tresult temporary."
+  },
+  "plugins/eva/tests/float/alarms.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #402 fix (cil_printer.ml api_print_lterm): emits explicit (real) coercion cast on integer-to-real TCast in ACSL alarms."
+  },
+  "plugins/eva/tests/float/alarms.1": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #402 fix (cil_printer.ml api_print_lterm): emits explicit (real) coercion cast on integer-to-real TCast in ACSL alarms."
+  },
+  "plugins/eva/tests/float/alarms.2": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #402 fix (cil_printer.ml api_print_lterm): emits explicit (real) coercion cast on integer-to-real TCast in ACSL alarms."
+  },
+  "plugins/eva/tests/float/const.0": {
+    "category": "soundness_fix",
+    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes C99 6.5.15p5 tresult temporary."
+  },
+  "plugins/eva/tests/float/conv.0": {
+    "category": "soundness_fix",
+    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes C99 6.5.15p5 tresult temporary."
+  },
+  "plugins/eva/tests/float/div.0": {
+    "category": "soundness_fix",
+    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes C99 6.5.15p5 tresult temporary."
+  },
+  "plugins/eva/tests/float/math_builtins.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #380/#381 fixes (math.h): sqrt/sqrtf use \\round_double/\\round_float instead of exact real equality, and atan2/expf assign errno."
+  },
+  "plugins/eva/tests/float/parse.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #402 fix (cil_printer.ml api_print_lterm): emits explicit (real) coercion cast on integer-to-real TCast in ACSL alarms."
+  },
+  "plugins/eva/tests/float/sqrt.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #380 fix (math.h): sqrt postcondition uses \\round_double(\\NearestEven, \\sqrt(x)) instead of exact real equality."
+  },
+  "plugins/eva/tests/float/sqrt.1": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #380 fix (math.h): sqrt postcondition uses \\round_double(\\NearestEven, \\sqrt(x)) instead of exact real equality."
+  },
+  "plugins/wp/tests/wp_acsl/terminates_call_options.0": {
+    "category": "precision",
+    "reason": "Line-number shift in FRAMAC_SHARE/libc/stdlib.h warning for div (KernelStdlibAux_core #399)."
+  },
+  "plugins/wp/tests/wp_acsl/terminates_call_options.1": {
+    "category": "precision",
+    "reason": "Line-number shift in FRAMAC_SHARE/libc/stdlib.h warning for div (KernelStdlibAux_core #399)."
+  },
+  "tests/libc/fc_libc.4": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #388 fix (pthread.h): pthread_once no longer fabricates an unsound assigns clause hiding arbitrary init_routine callback side effects."
+  },
+  "tests/libc/float_gcc_builtins.3": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #402 fix (cil_printer.ml api_print_lterm): emits explicit (real) coercion cast in float-to-integer conversion alarms."
+  },
+  "tests/libc/float_gcc_builtins.4": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #402 fix (cil_printer.ml api_print_lterm): emits explicit (real) coercion cast in float-to-integer conversion alarms."
+  },
+  "tests/libc/getopt_h.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #387 fix (getopt.h): replaces contradictory \\valid(longopts + *longind) on const struct option* with \\valid_read and assigns *longind, making case 0 reachable."
+  },
+  "tests/libc/inttypes_h.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #412 fix (variadic/standard.ml api_var_scanf_ensures_init): scanf postcondition guards \\initialized(param0) with \\result <= 0 ||."
+  },
+  "tests/libc/inttypes_h.1": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #412 fix (variadic/standard.ml api_var_scanf_ensures_init): scanf postcondition guards \\initialized(param0) with \\result <= 0 ||."
+  },
+  "tests/libc/inttypes_h.2": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #412 fix (variadic/standard.ml api_var_scanf_ensures_init): scanf postcondition guards \\initialized(param0) with \\result <= 0 ||."
+  },
+  "tests/libc/inttypes_h.3": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #412 fix (variadic/standard.ml api_var_scanf_ensures_init): scanf postcondition guards \\initialized(param0) with \\result <= 0 ||."
+  },
+  "tests/libc/inttypes_h.4": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #412 fix (variadic/standard.ml api_var_scanf_ensures_init): scanf postcondition guards \\initialized(param0) with \\result <= 0 ||."
+  },
+  "tests/libc/inttypes_h.5": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #412 fix (variadic/standard.ml api_var_scanf_ensures_init): scanf postcondition guards \\initialized(param0) with \\result <= 0 ||."
+  },
+  "tests/libc/inttypes_h.6": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #412 fix (variadic/standard.ml api_var_scanf_ensures_init): scanf postcondition guards \\initialized(param0) with \\result <= 0 ||."
+  },
+  "tests/libc/inttypes_h.7": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #412 fix (variadic/standard.ml api_var_scanf_ensures_init): scanf postcondition guards \\initialized(param0) with \\result <= 0 ||."
+  },
+  "tests/libc/inttypes_h2.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #399 fix (inttypes.h): strtoimax/strtoumax/wcstoimax/wcstoumax add cannot_convert_nonnull_endptr behavior and errno handling."
+  },
+  "tests/libc/memchr_off.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #396 fix (__fc_string_axiomatic.h): memchr/memset axioms cast byte values through (unsigned char)."
+  },
+  "tests/libc/netdb_c.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #386 fix (netdb.c): fixes getaddrinfo C stub address initialization and length bounds."
+  },
+  "tests/libc/poll.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #407 fix (stdio.h): perror assigns *__fc_stderr instead of *__fc_stdout."
+  },
+  "tests/libc/pwd_c.0": {
+    "category": "precision",
+    "reason": "Line-number shift in FRAMAC_SHARE/libc/string.h diagnostics after strsep contract update (KernelStdlibAux_core #401)."
+  },
+  "tests/libc/search_h.0": {
+    "category": "precision",
+    "reason": "Line-number shift in FRAMAC_SHARE/libc/string.h diagnostics after strsep contract update (KernelStdlibAux_core #401)."
+  },
+  "tests/libc/socket.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #386 fix (sys/socket.h): accept/recvfrom no longer over-constrain *addrlen <= \\old(*addrlen) when truncated."
+  },
+  "tests/libc/socket.1": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #386 fix (sys/socket.h): accept/recvfrom no longer over-constrain *addrlen <= \\old(*addrlen) when truncated."
+  },
+  "tests/libc/socket_h.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #386 fix (sys/socket.h): recvfrom no longer unconditionally guarantees full addr initialization or *addrlen <= \\old(*addrlen)."
+  },
+  "tests/libc/spawn_h.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #407/#387 fixes (stdio.h/getopt.h): perror assigns *__fc_stderr and getopt_long tracks optarg/longind soundly."
+  },
+  "tests/libc/stdatomic_c.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #384 fix (stdatomic.c): fixes __fc_atomic_compare_exchange_strong double-memcpy defect."
+  },
+  "tests/libc/stdio_h.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #397 fix (stdio.h): fgetpos guards \\initialized(pos) with \\result == 0, exposing unchecked fsetpos initialization alarm."
+  },
+  "tests/libc/stdlib_c_env.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #398/#401 fixes (__fc_string_axiomatic.h/string.h): strnlen/valid_read_nstring axiom updates and line-number shift."
+  },
+  "tests/libc/stdlib_h.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #399 fix (stdlib.h): strtol/strtoll/strtoul/strtoull add cannot_convert_nonnull_endptr behavior and errno handling."
+  },
+  "tests/libc/stdlib_h.1": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #399 fix (stdlib.h): strtol/strtoll/strtoul/strtoull add cannot_convert_nonnull_endptr behavior and errno handling."
+  },
+  "tests/libc/string_c.0": {
+    "category": "precision",
+    "reason": "Line-number shift in FRAMAC_SHARE/libc/string.h postcondition diagnostics after strsep contract update (KernelStdlibAux_core #401)."
+  },
+  "tests/libc/string_c_generic.0": {
+    "category": "precision",
+    "reason": "Line-number shift in FRAMAC_SHARE/libc/string.h postcondition diagnostics after strsep contract update (KernelStdlibAux_core #401)."
+  },
+  "tests/libc/string_h.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #401 fix (string.h): strsep now soundly assigns *stringp (which may become NULL on final token) and drops spurious NULL assigns warning."
+  },
+  "tests/libc/sys_sem_h.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #407 fix (stdio.h): perror assigns *__fc_stderr instead of *__fc_stdout."
+  },
+  "tests/libc/sys_sendfile_h.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #389 fix (sys/sendfile.h): separates offset_null and offset_non_null behaviors, eliminating spurious invalid-location assigns warning."
+  },
+  "tests/libc/sys_wait_h.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #389 fix (sys/wait.h): wait guards *stat_loc initialization on success rather than unconditionally."
+  },
+  "tests/libc/unistd_c.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #387 fix (unistd.c): replaces contradictory \\valid(&longopts[ind]) on const struct option* with \\valid_read, un-deadening getopt_long long-option branch."
+  },
+  "tests/libc/unistd_c.1": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #387 fix (unistd.c): replaces contradictory \\valid(&longopts[ind]) on const struct option* with \\valid_read, un-deadening getopt_long long-option branch."
+  },
+  "tests/libc/unistd_c.2": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #387 fix (unistd.c): replaces contradictory \\valid(&longopts[ind]) on const struct option* with \\valid_read, un-deadening getopt_long long-option branch."
+  },
+  "tests/libc/utmp_h.0": {
+    "category": "precision",
+    "reason": "Line-number shift in FRAMAC_SHARE/libc/string.h diagnostics after strsep contract update (KernelStdlibAux_core #401)."
+  },
+  "tests/libc/vscanf.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #405 fix (stdio.c): fixes __fc_v_scanf C stub return-count and conversion-specifier handling."
+  },
+  "tests/libc/vwscanf.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #405 fix (wchar.c): fixes __fc_v_wscanf C stub return-count and conversion-specifier handling."
+  },
+  "tests/pretty_printing/annotations.0": {
+    "category": "soundness_fix",
+    "reason": "KernelSpec_core #222 fix (v4_patch ghost_cfg.ml): checks ghost function termination on ghost_function containing a while loop."
+  },
+  "tests/pretty_printing/binary_logic_op.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #402 fix (cil_printer.ml api_print_lterm): emits explicit (real) coercion cast in pi / (real)2."
+  },
+  "tests/spec/abrupt.0": {
+    "category": "soundness_fix",
+    "reason": "CilTransform_core #245 fix (cfg.ml simplify_cfg switch default): preserves switch/default semantics on abrupt control flow."
+  },
+  "tests/spec/assigns_array.0": {
+    "category": "precision",
+    "reason": "Parser_core #340 fix (logic_parser.mly api_concat_loop_assigns_alloc): benign behavior-clause print order with identical semantics."
+  },
+  "tests/spec/bts0283.0": {
+    "category": "soundness_fix",
+    "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes C99 6.5.15p5 tresult temporary."
+  },
+  "tests/spec/conversion.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #402 fix (cil_printer.ml api_print_lterm): emits explicit (real) coercion casts on implicit integer-to-real conversions."
+  },
+  "tests/spec/float-acsl.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #402 fix (cil_printer.ml api_print_lterm): parenthesizes unary negation of real coercion cast -((real)f)."
+  },
+  "tests/spec/precedence.0": {
+    "category": "soundness_fix",
+    "reason": "Parser_core #341 fix (logic_parser.mly mk_unary_plus): preserves unary plus as (0 + x) instead of erasing it (fixing sizeof(+c))."
+  },
+  "tests/spec/statement_behavior.0": {
+    "category": "soundness_fix",
+    "reason": "SpecializedPlugins_core #361 fix (v5_patch inout): accurately computes statement-contract operational inputs (x) and sure outputs (five_times)."
+  },
+  "tests/spec/update_acsl.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #409 fix (cil_printer.ml api_needs_lexpr_inner_parens): parenthesizes \\let expressions inside functional updates for clean reparse."
+  },
+  "tests/spec/updater.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #409 fix (cil_printer.ml api_needs_lexpr_inner_parens): parenthesizes \\let expressions inside functional updates for clean reparse."
+  },
+  "tests/syntax/ghost_else_bad.2": {
+    "category": "precision",
+    "reason": "Parser_core #336 fix (clexer.mll deferred one-line newline): same syntax error before or at token else with diagnostic span covering lines 48-49."
+  },
+  "tests/syntax/line_number.0": {
+    "category": "soundness_fix",
+    "reason": "Parser_core #336 fix (logic_preprocess.mll api_pp_emit_oneline): preserves single-line //@ annotations verbatim."
+  },
+  "tests/variadic/erroneous/printf.0": {
+    "category": "precision",
+    "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+  },
+  "tests/variadic/known/printf.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #415 fix (variadic/format_typer.ml api_var_type_int_lm): %zd/%zn expect signed ssize_t and %tu expects unsigned ptrdiff_t."
+  },
+  "tests/variadic/known/printf_garbled_mix.0": {
+    "category": "precision",
+    "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+  },
+  "tests/variadic/known/printf_redefined.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #415 fix (variadic/format_typer.ml api_var_type_int_lm): %zd now expects signed ssize_t (long), eliminating spurious size_t cast warning."
+  },
+  "tests/variadic/known/printf_wrong_arity.0": {
+    "category": "precision",
+    "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+  },
+  "tests/variadic/known/printf_wrong_pointers.0": {
+    "category": "precision",
+    "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+  },
+  "tests/variadic/known/printf_wrong_types.0": {
+    "category": "precision",
+    "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+  },
+  "tests/variadic/known/scanf.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #410/#412 fixes (variadic): scanf uses full buffer assigns *(param + (0 ..)) and return-guarded \\initialized postconditions."
+  },
+  "tests/variadic/known/scanf.1": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #410/#412 fixes (variadic): scanf uses full buffer assigns *(param + (0 ..)) and return-guarded \\initialized postconditions."
+  },
+  "tests/variadic/known/scanf_loop.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #412 fix (variadic/standard.ml api_var_scanf_ensures_init): exposes missing initialization alarm on unchecked scanf return value."
+  },
+  "tests/variadic/known/scanf_wrong.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #410/#412 fixes (variadic): scanf uses full buffer assigns *(param + (0 ..)) and return-guarded \\initialized postconditions."
+  },
+  "tests/variadic/known/snprintf.0": {
+    "category": "precision",
+    "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+  },
+  "tests/variadic/known/stdio_print.0": {
+    "category": "precision",
+    "reason": "Line-number shift in FRAMAC_SHARE/libc/stdio.h variadic declaration log (KernelStdlibAux_core #397)."
+  },
+  "tests/variadic/known/stdio_scan.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #410/#412 fixes (variadic): scanf/fscanf/sscanf use full buffer assigns *(param + (0 ..)) and return-guarded \\initialized postconditions."
+  },
+  "tests/variadic/known/swprintf.0": {
+    "category": "precision",
+    "reason": "Line-number shift in FRAMAC_SHARE/libc/wchar.h and stdio.h variadic declaration logs (KernelStdlibAux_core #397, #403)."
+  },
+  "tests/variadic/known/wchar.0": {
+    "category": "soundness_fix",
+    "reason": "KernelStdlibAux_core #410/#412 fixes (variadic): wscanf/swscanf use full buffer assigns and return-guarded \\initialized postconditions."
+  }
+}

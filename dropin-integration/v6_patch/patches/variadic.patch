@@ -1,0 +1,660 @@
+diff --git a/src/kernel/services/ast_transformations/variadic/format_parser.ml b/src/kernel/services/ast_transformations/variadic/format_parser.ml
+index 9fe5e13..5522614 100644
+--- a/src/kernel/services/ast_transformations/variadic/format_parser.ml
++++ b/src/kernel/services/ast_transformations/variadic/format_parser.ml
+@@ -8,6 +8,7 @@
+ 
+ open Format_types
+ open Format_pprint
++module Ksa = Frama_c_verified_v6_cores.Kernel_stdlib_aux_core_rocq
+ 
+ exception Invalid_format
+ 
+@@ -132,9 +133,13 @@ struct
+   let back (_s,i : t) : unit = decr i
+ 
+   let get (s,i : t) : char =
+-    try let c = Format_string.get_char s !i in incr i; c
+-    with Format_string.OutOfBounds -> '\000'
+-       |  Format_string.NotAscii _ -> '\026'
++    let bs =
++      try [Z.of_int64 (Format_string.get_wchar s !i)]
++      with Format_string.OutOfBounds -> []
++    in
++    let code, adv = Ksa.api_var_buffer_get bs 0 in
++    i := !i + adv;
++    Char.chr (Z.to_int code)
+ 
+   let last (s,i : t) : char =
+     try Format_string.get_char s (!i - 1)
+@@ -154,9 +159,22 @@ struct
+           incr len;
+         done;
+         back b; (* last char has not been matched *)
+-      with _ -> ()
++      with
++      | Invalid_format -> raise Invalid_format
++      | _ -> ()
+     end;
+     Format_string.sub_string s start !len
++
++  let to_bstring_from (s, i : t) : Z.t list =
++    let rec collect idx acc =
++      match Format_string.get_wchar s idx with
++      | w -> collect (idx + 1) (Z.of_int64 w :: acc)
++      | exception Format_string.OutOfBounds -> List.rev acc
++    in
++    collect !i []
++
++  let advance_by (_s, i : t) (n : int) : unit =
++    i := !i + n
+ end
+ 
+ 
+@@ -212,7 +230,14 @@ let parse_precision b =
+   | '.' ->  Buffer.consume b; Some
+       begin match Buffer.peek b with
+         | '*' -> Buffer.consume b; PStar
+-        | '-' | '0'..'9'-> PInt (parse_int b)
++        | '-' | '0'..'9'->
++          let n = parse_int b in
++          (match Ksa.api_var_parse_precision_literal (Z.of_int n) with
++           | Ksa.KOk (Ksa.PInt z) -> PInt (Z.to_int z)
++           | Ksa.KOk _ -> PInt n
++           | Ksa.KErr _ ->
++             warn "Negative precision %d in format." n;
++             raise Invalid_format)
+         | _ -> PInt 0
+       end
+   | _ -> None
+@@ -230,16 +255,30 @@ let parse_lm b =
+   | _        -> Buffer.back b; None
+ 
+ let parse_brackets_interior b =
+-  let first = ref true and circ = ref false in
+-  let matching = function
+-    | ']' when not !first -> false
+-    | '^' when !first && not !circ -> circ := true; true
+-    | '\000' -> warn "Unterminated brackets."; raise Invalid_format
+-    | _ -> first := false; true
++  let bs = Buffer.to_bstring_from b in
++  let z_caret = Z.of_int (Char.code '^') in
++  let z_rbr = Z.of_int (Char.code ']') in
++  let prefix, skip, tail =
++    match bs with
++    | c1 :: c2 :: rest when Z.equal c1 z_caret && Z.equal c2 z_rbr ->
++      [c1; c2], 2, rest
++    | c1 :: rest when Z.equal c1 z_rbr ->
++      [c1], 1, rest
++    | _ -> [], 0, bs
+   in
+-  let s = Buffer.getall matching b in
+-  Buffer.consume b;
+-  s
++  match Ksa.api_var_parse_scanset tail 0 with
++  | Ksa.KOk (inner, next_pos) ->
++    Buffer.advance_by b (skip + next_pos);
++    let full = prefix @ inner in
++    let buf = Stdlib.Buffer.create (List.length full) in
++    List.iter (fun z ->
++      let v = Z.to_int z in
++      Stdlib.Buffer.add_char buf (if v >= 0 && v <= 255 then Char.chr v else '\026'))
++      full;
++    Stdlib.Buffer.contents buf
++  | Ksa.KErr _ ->
++    warn "Unterminated brackets.";
++    raise Invalid_format
+ 
+ let parse_f_cs b =
+   match Buffer.get b with
+diff --git a/src/kernel/services/ast_transformations/variadic/format_typer.ml b/src/kernel/services/ast_transformations/variadic/format_typer.ml
+index 39166d0..40172e4 100644
+--- a/src/kernel/services/ast_transformations/variadic/format_typer.ml
++++ b/src/kernel/services/ast_transformations/variadic/format_typer.ml
+@@ -7,6 +7,7 @@
+ (**************************************************************************)
+ 
+ open Format_types
++module Ksa = Frama_c_verified_v6_cores.Kernel_stdlib_aux_core_rocq
+ 
+ exception Type_not_found of string
+ exception Invalid_specifier
+@@ -25,26 +26,105 @@ let get_typedef ?(find_typedef = Globals.Types.find_type) s =
+   with Not_found ->
+     raise (Type_not_found s)
+ 
++let ksa_lm_of = function
++  | None -> Ksa.LMNone
++  | Some `hh -> Ksa.LMhh
++  | Some `h -> Ksa.LMh
++  | Some `l -> Ksa.LMl
++  | Some `ll -> Ksa.LMll
++  | Some `j -> Ksa.LMj
++  | Some `z -> Ksa.LMz
++  | Some `t -> Ksa.LMt
++  | Some `L -> Ksa.LML
++
++let ksa_int_conv_of = function
++  | `d -> Ksa.SC_d
++  | `i -> Ksa.SC_i
++  | `u -> Ksa.SC_u
++  | `o -> Ksa.SC_o
++  | `x | `b -> Ksa.SC_x
++  | `n -> Ksa.SC_n
++
++let ksa_s_conv_of = function
++  | `d -> Ksa.SC_d
++  | `i -> Ksa.SC_i
++  | `u -> Ksa.SC_u
++  | `o -> Ksa.SC_o
++  | `x | `b -> Ksa.SC_x
++  | `f | `e | `g | `a | `f32 -> Ksa.SC_f
++  | `f64 -> Ksa.SC_f64
++  | `c -> Ksa.SC_c
++  | `s -> Ksa.SC_s
++  | `Brackets _ -> Ksa.SC_brackets []
++  | `p -> Ksa.SC_p
++  | `n -> Ksa.SC_n
++
++let ksa_ikind_to_typ = function
++  | Ksa.CIKBool -> Cil_const.mk_tint Cil_types.IBool
++  | Ksa.CIKChar -> Cil_const.charType
++  | Ksa.CIKSChar -> Cil_const.scharType
++  | Ksa.CIKUChar -> Cil_const.ucharType
++  | Ksa.CIKShort -> Cil_const.shortType
++  | Ksa.CIKUShort -> Cil_const.ushortType
++  | Ksa.CIKInt -> Cil_const.intType
++  | Ksa.CIKUInt -> Cil_const.uintType
++  | Ksa.CIKLong -> Cil_const.longType
++  | Ksa.CIKULong -> Cil_const.ulongType
++  | Ksa.CIKLongLong -> Cil_const.longLongType
++  | Ksa.CIKULongLong -> Cil_const.ulongLongType
++  | Ksa.CIKInt128 -> Cil_const.mk_tint Cil_types.IInt128
++  | Ksa.CIKUInt128 -> Cil_const.mk_tint Cil_types.IUInt128
++
++let signed_ikind = function
++  | Cil_types.IUChar | IChar | ISChar | IBool -> Cil_types.ISChar
++  | IUShort | IShort -> Cil_types.IShort
++  | IUInt | IInt -> Cil_types.IInt
++  | IULong | ILong -> Cil_types.ILong
++  | IULongLong | ILongLong -> Cil_types.ILongLong
++  | IUInt128 | IInt128 -> Cil_types.IInt128
++
++let unsigned_ikind = function
++  | Cil_types.IUChar | IChar | ISChar | IBool -> Cil_types.IUChar
++  | IUShort | IShort -> Cil_types.IUShort
++  | IUInt | IInt -> Cil_types.IUInt
++  | IULong | ILong -> Cil_types.IULong
++  | IULongLong | ILongLong -> Cil_types.IULongLong
++  | IUInt128 | IInt128 -> Cil_types.IUInt128
++
++let signed_size_t ?find_typedef () =
++  try get_typedef ?find_typedef "ssize_t"
++  with Type_not_found _ ->
++    let sz_t = get_typedef ?find_typedef "size_t" in
++    match Ast_types.C.unroll_node sz_t with
++    | Cil_types.TInt ik -> Cil_const.mk_tint (signed_ikind ik)
++    | _ -> sz_t
++
++let unsigned_ptrdiff_t ?find_typedef () =
++  let pt = get_typedef ?find_typedef "ptrdiff_t" in
++  match Ast_types.C.unroll_node pt with
++  | Cil_types.TInt ik -> Cil_const.mk_tint (unsigned_ikind ik)
++  | _ -> pt
++
++let type_int_specifier ?find_typedef lm conv =
++  match Ksa.api_var_type_int_lm (ksa_lm_of lm) (ksa_int_conv_of conv) with
++  | None -> raise Invalid_specifier
++  | Some ik ->
++    match lm, conv with
++    | Some `j, (`d | `i | `n) -> get_typedef ?find_typedef "intmax_t"
++    | Some `j, (`u | `o | `x | `b) -> get_typedef ?find_typedef "uintmax_t"
++    | Some `z, (`d | `i | `n) -> signed_size_t ?find_typedef ()
++    | Some `z, (`u | `o | `x | `b) -> get_typedef ?find_typedef "size_t"
++    | Some `t, (`d | `i | `n) -> get_typedef ?find_typedef "ptrdiff_t"
++    | Some `t, (`u | `o | `x | `b) -> unsigned_ptrdiff_t ?find_typedef ()
++    | _ -> ksa_ikind_to_typ ik
++
+ let ptr = Cil_const.mk_tptr
+ 
+ let type_f_specifier ?find_typedef spec =
+   match spec.f_conversion_specifier, spec.f_length_modifier with
+-  | #signed_specifier, None     -> Cil_const.intType
+-  | #signed_specifier, Some `hh -> Cil_const.scharType
+-  | #signed_specifier, Some `h  -> Cil_const.shortType
+-  | #signed_specifier, Some `l  -> Cil_const.longType
+-  | #signed_specifier, Some `ll -> Cil_const.longLongType
+-  | #signed_specifier, Some `j  -> get_typedef ?find_typedef "intmax_t"
+-  | #signed_specifier, Some `z  -> get_typedef ?find_typedef "size_t"
+-  | #signed_specifier, Some `t  -> get_typedef ?find_typedef "ptrdiff_t"
+-  | #unsigned_specifier, None     -> Cil_const.uintType
+-  | #unsigned_specifier, Some `hh -> Cil_const.ucharType
+-  | #unsigned_specifier, Some `h  -> Cil_const.ushortType
+-  | #unsigned_specifier, Some `l  -> Cil_const.ulongType
+-  | #unsigned_specifier, Some `ll -> Cil_const.ulongLongType
+-  | #unsigned_specifier, Some `j  -> get_typedef ?find_typedef "uintmax_t"
+-  | #unsigned_specifier, Some `z  -> get_typedef ?find_typedef "size_t"
+-  | #unsigned_specifier, Some `t  -> get_typedef ?find_typedef "ptrdiff_t"
++  | (#integer_specifier as c), lm -> type_int_specifier ?find_typedef lm c
++  | `f32, None -> Cil_const.mk_tfloat Cil_types.FFloat32
++  | `f64, None -> Cil_const.mk_tfloat Cil_types.FFloat64
+   | #float_specifier, None    -> Cil_const.doubleType
+   | #float_specifier, Some `l -> Cil_const.doubleType
+   | #float_specifier, Some `L -> Cil_const.longDoubleType
+@@ -53,48 +133,21 @@ let type_f_specifier ?find_typedef spec =
+   | `s, None    -> Cil_const.charPtrType
+   | `s, Some `l -> ptr (get_typedef ?find_typedef "wchar_t")
+   | `p, None    -> Cil_const.voidPtrType
+-  | `n, None     -> ptr Cil_const.intType
+-  | `n, Some `hh -> ptr Cil_const.scharType
+-  | `n, Some `h  -> ptr Cil_const.shortType
+-  | `n, Some `l  -> ptr Cil_const.longType
+-  | `n, Some `ll -> ptr Cil_const.longLongType
+-  | `n, Some `j  -> ptr (get_typedef ?find_typedef "intmax_t")
+-  | `n, Some `z  -> ptr (get_typedef ?find_typedef "size_t")
+-  | `n, Some `t  -> ptr (get_typedef ?find_typedef "ptrdiff_t")
++  | `n, lm -> ptr (type_int_specifier ?find_typedef lm `n)
+   | _, _ -> raise Invalid_specifier
+ 
+ let type_s_specifier ?find_typedef spec =
+   match spec.s_conversion_specifier, spec.s_length_modifier with
+-  | #signed_specifier, None     -> ptr Cil_const.intType
+-  | #signed_specifier, Some `hh -> ptr Cil_const.scharType
+-  | #signed_specifier, Some `h  -> ptr Cil_const.shortType
+-  | #signed_specifier, Some `l  -> ptr Cil_const.longType
+-  | #signed_specifier, Some `ll -> ptr Cil_const.longLongType
+-  | #signed_specifier, Some `j  -> ptr (get_typedef ?find_typedef "intmax_t")
+-  | #signed_specifier, Some `z  -> ptr (get_typedef ?find_typedef "size_t")
+-  | #signed_specifier, Some `t  -> ptr (get_typedef ?find_typedef "ptrdiff_t")
+-  | #unsigned_specifier, None     -> ptr Cil_const.uintType
+-  | #unsigned_specifier, Some `hh -> ptr Cil_const.ucharType
+-  | #unsigned_specifier, Some `h  -> ptr Cil_const.ushortType
+-  | #unsigned_specifier, Some `l  -> ptr Cil_const.ulongType
+-  | #unsigned_specifier, Some `ll -> ptr Cil_const.ulongLongType
+-  | #unsigned_specifier, Some `j  -> ptr (get_typedef ?find_typedef "uintmax_t")
+-  | #unsigned_specifier, Some `z  -> ptr (get_typedef ?find_typedef "size_t")
+-  | #unsigned_specifier, Some `t  -> ptr (get_typedef ?find_typedef "ptrdiff_t")
++  | (#integer_specifier as c), lm -> ptr (type_int_specifier ?find_typedef lm c)
++  | `f32, None -> ptr (Cil_const.mk_tfloat Cil_types.FFloat32)
++  | `f64, None -> ptr (Cil_const.mk_tfloat Cil_types.FFloat64)
+   | #float_specifier, None    -> ptr (Cil_const.floatType)
+   | #float_specifier, Some `l -> ptr (Cil_const.doubleType)
+   | #float_specifier, Some `L -> ptr (Cil_const.longDoubleType)
+   | (`c | `s | `Brackets _), None    -> Cil_const.charPtrType
+   | (`c | `s | `Brackets _), Some `l -> ptr (get_typedef ?find_typedef "wchar_t")
+   | `p, None    -> ptr (Cil_const.voidPtrType)
+-  | `n, None     -> ptr Cil_const.intType
+-  | `n, Some `hh -> ptr Cil_const.scharType
+-  | `n, Some `h  -> ptr Cil_const.shortType
+-  | `n, Some `l  -> ptr Cil_const.longType
+-  | `n, Some `ll -> ptr Cil_const.longLongType
+-  | `n, Some `j  -> ptr (get_typedef ?find_typedef "intmax_t")
+-  | `n, Some `z  -> ptr (get_typedef ?find_typedef "size_t")
+-  | `n, Some `t  -> ptr (get_typedef ?find_typedef "ptrdiff_t")
++  | `n, lm -> ptr (type_int_specifier ?find_typedef lm `n)
+   | _, _ -> raise Invalid_specifier
+ 
+ 
+@@ -124,8 +177,20 @@ let type_s_format ?find_typedef format =
+     match spec with
+     | Char _ -> ()
+     | Specification s ->
+-      let dir = match s.s_conversion_specifier with
+-        | `s -> `ArgOutArray
++      let ksa_spec : Ksa.scanf_spec =
++        {
++          Ksa.ss_suppress = s.s_assignment_suppression;
++          Ksa.ss_width =
++            (match s.s_field_width with
++             | Some (`FWInt w) -> Some (Z.of_int w)
++             | None -> None);
++          Ksa.ss_lm = ksa_lm_of s.s_length_modifier;
++          Ksa.ss_conv = ksa_s_conv_of s.s_conversion_specifier;
++        }
++      in
++      let dir =
++        match Ksa.api_var_scanf_arg_dir ksa_spec with
++        | Ksa.ArgOutArray -> `ArgOutArray
+         | _ -> `ArgOut
+       in
+       if not s.s_assignment_suppression then
+diff --git a/src/kernel/services/ast_transformations/variadic/generic.ml b/src/kernel/services/ast_transformations/variadic/generic.ml
+index 8319d93..941f6c3 100644
+--- a/src/kernel/services/ast_transformations/variadic/generic.ml
++++ b/src/kernel/services/ast_transformations/variadic/generic.ml
+@@ -9,6 +9,7 @@
+ open Cil_types
+ module Typ = Extends.Typ
+ module Build = Cil_builder.Pure
++module Ksa = Frama_c_verified_v6_cores.Kernel_stdlib_aux_core_rocq
+ 
+ 
+ (* Types of variadic parameter and argument *)
+@@ -65,8 +66,25 @@ let translate_va_builtin caller inst =
+       | [{enode=Lval va_list}] -> va_list
+       | _ -> Kernel.abort "Unexpected arguments to va_start"
+     and varg =
+-      try List.last (Cil.getFormalsDecl caller.svar)
+-      with Invalid_argument _ ->
++      let formals = Cil.getFormalsDecl caller.svar in
++      let ksa_formals =
++        List.map (fun (v : varinfo) ->
++          {
++            Ksa.vf_id =
++              if String.equal v.vname vpar_name then Z.of_int 9999
++              else Z.of_int v.vid;
++            Ksa.vf_is_ghost = v.vghost;
++            Ksa.vf_ty = Ksa.VTVoid;
++          })
++          formals
++      in
++      match Ksa.api_var_va_start_find_vpar ksa_formals with
++      | Ksa.KOk _ ->
++        (match List.find_opt (fun v -> not v.vghost && String.equal v.vname vpar_name) formals with
++         | Some v -> v
++         | None ->
++           Kernel.abort "Using va_start macro in a function which is not variadic.")
++      | Ksa.KErr _ ->
+         Kernel.abort "Using va_start macro in a function which is not variadic."
+     in
+     [ Set (va_list, Cil.evar ~loc varg, loc) ]
+diff --git a/src/kernel/services/ast_transformations/variadic/standard.ml b/src/kernel/services/ast_transformations/variadic/standard.ml
+index 59f1750..e3bcec4 100644
+--- a/src/kernel/services/ast_transformations/variadic/standard.ml
++++ b/src/kernel/services/ast_transformations/variadic/standard.ml
+@@ -9,6 +9,7 @@
+ open Cil_types
+ open Va_types
+ module Typ = Extends.Typ
++module Ksa = Frama_c_verified_v6_cores.Kernel_stdlib_aux_core_rocq
+ 
+ let pp_prototype name fmt tparams =
+   Format.fprintf fmt "%s(%a)"
+@@ -389,8 +390,46 @@ let rec static_string env a = match a.enode with
+   | StartOf(Var s, NoOffset) ->
+     (match Environment.find_global_init env s.vname with
+      | None -> None
+-     | Some (StrInit (Str s)) -> Some (Format_string.String s)
+-     | Some (StrInit (Wstr s)) -> Some (Format_string.WString s)
++     | Some (StrInit (Str str)) ->
++       let et = match Ast_types.C.unroll_node s.vtype with
++         | TArray (et, _) | TPtr et -> et
++         | _ -> s.vtype
++       in
++       let is_const =
++         Ast_info.is_string_literal s || Ast_types.C.is_const et
++       in
++       let is_volatile =
++         Ast_types.C.is_volatile et || Ast_types.C.is_volatile s.vtype
++       in
++       let gfv : Ksa.global_format_var =
++         {
++           Ksa.gfv_qual = { Ksa.cq_const = is_const; Ksa.cq_volatile = is_volatile };
++           Ksa.gfv_init = Some [];
++         }
++       in
++       (match Ksa.api_var_static_string gfv with
++        | Some _ -> Some (Format_string.String str)
++        | None -> None)
++     | Some (StrInit (Wstr wstr)) ->
++       let et = match Ast_types.C.unroll_node s.vtype with
++         | TArray (et, _) | TPtr et -> et
++         | _ -> s.vtype
++       in
++       let is_const =
++         Ast_info.is_string_literal s || Ast_types.C.is_const et
++       in
++       let is_volatile =
++         Ast_types.C.is_volatile et || Ast_types.C.is_volatile s.vtype
++       in
++       let gfv : Ksa.global_format_var =
++         {
++           Ksa.gfv_qual = { Ksa.cq_const = is_const; Ksa.cq_volatile = is_volatile };
++           Ksa.gfv_init = Some [];
++         }
++       in
++       (match Ksa.api_var_static_string gfv with
++        | Some _ -> Some (Format_string.WString wstr)
++        | None -> None)
+      | Some (CInit _) | exception Not_found -> None)
+   | CastE (_, e) -> static_string env e
+   | _ -> None
+@@ -510,6 +549,7 @@ let build_specialized_fun ~builder env vf format_fun tvparams =
+     | (`ArgOut | `ArgOutArray) -> add_dest lval
+     | `ArgInOut -> add_source ~indirect lval; add_dest lval
+   in
++  let scanf_out_idx = ref 0 in
+   let add_var ?pos ~indirect (v : Build.var) dir =
+     let ty = Build.cil_typeof v in
+     (* Use the appropriate logical lval *)
+@@ -525,18 +565,39 @@ let build_specialized_fun ~builder env vf format_fun tvparams =
+         Build.(requires (app (valid_read_string ty) [here] [v]))
+ 
+       | `ArgInArray (Some precision) ->
+-        let nterm = match precision with
+-          | PStar ->
+-            let size_arg = List.nth vformals (Option.get pos - 1) in
+-            Build.(cast integer size_arg)
+-          | PInt n ->
+-            Build.of_int n
++        let probe_buf : Ksa.c_str_buf =
++          { Ksa.csb_non_null = false; Ksa.csb_readable_len = Z.zero; Ksa.csb_nul_pos = None }
+         in
+-        Build.(requires (app (valid_read_nstring ty) [here] [(v :> Build.exp) ; nterm]))
++        (match precision with
++         | PStar ->
++           let size_arg = List.nth vformals (Option.get pos - 1) in
++           let nterm = Build.(cast integer size_arg) in
++           let nstr = Build.(app (valid_read_nstring ty) [here] [(v :> Build.exp); nterm]) in
++           if not (Ksa.api_var_printf_s_precond probe_buf (Some (Z.of_int (-1)))) then
++             let str = Build.(app (valid_read_string ty) [here] [v]) in
++             Build.(requires (logand (logor (lt nterm zero) nstr) (logor (ge nterm zero) str)))
++           else
++             Build.(requires nstr)
++         | PInt n ->
++           if n < 0 && not (Ksa.api_var_printf_s_precond probe_buf (Some (Z.of_int n))) then
++             Build.(requires (app (valid_read_string ty) [here] [v]))
++           else
++             Build.(requires (app (valid_read_nstring ty) [here] [(v :> Build.exp); of_int n])))
+ 
+       | `ArgOut ->
+         Build.(requires (valid v));
+-        Build.(ensures (initialized v))
++        if format_fun.f_kind = ScanfLike && not (Ast_types.C.is_void ret_typ) then begin
++          let out_idx = !scanf_out_idx in
++          incr scanf_out_idx;
++          if Ksa.api_var_scanf_ensures_init (Z.of_int out_idx) Z.zero false then
++            Build.(ensures (logor (le (cast integer result) (of_int out_idx)) (initialized v)))
++          else
++            Build.(ensures (initialized v))
++        end else
++          Build.(ensures (initialized v))
++
++      | `ArgOutArray ->
++        if format_fun.f_kind = ScanfLike then incr scanf_out_idx
+ 
+       | _ -> ()
+     with Not_found -> () (* Predicate not found *)
+@@ -626,20 +687,65 @@ let build_specialized_fun ~builder env vf format_fun tvparams =
+ 
+ (* --- Call translation --- *)
+ 
+-let format_of_ikind = function
+-  | IBool -> Some `hh, `u
+-  | IChar -> None, `c
+-  | ISChar -> Some `hh, `d
+-  | IUChar -> Some `hh, `u
+-  | IInt -> None, `d
+-  | IUInt -> None, `u
+-  | IShort -> Some `h, `d
+-  | IUShort -> Some `h, `u
+-  | ILong -> Some `l, `d
+-  | IULong -> Some `l, `u
+-  | ILongLong -> Some `ll, `d
+-  | IULongLong -> Some `ll, `u
+-  | IInt128 | IUInt128 -> Kernel.fatal "128-bit integers not allowed in formats"
++let ksa_ikind_of = function
++  | IBool -> Ksa.CIKBool
++  | IChar -> Ksa.CIKChar
++  | ISChar -> Ksa.CIKSChar
++  | IUChar -> Ksa.CIKUChar
++  | IInt -> Ksa.CIKInt
++  | IUInt -> Ksa.CIKUInt
++  | IShort -> Ksa.CIKShort
++  | IUShort -> Ksa.CIKUShort
++  | ILong -> Ksa.CIKLong
++  | IULong -> Ksa.CIKULong
++  | ILongLong -> Ksa.CIKLongLong
++  | IULongLong -> Ksa.CIKULongLong
++  | IInt128 -> Ksa.CIKInt128
++  | IUInt128 -> Ksa.CIKUInt128
++
++let lm_of_ksa = function
++  | Ksa.LMNone -> None
++  | Ksa.LMhh -> Some `hh
++  | Ksa.LMh -> Some `h
++  | Ksa.LMl -> Some `l
++  | Ksa.LMll -> Some `ll
++  | Ksa.LMj -> Some `j
++  | Ksa.LMz -> Some `z
++  | Ksa.LMt -> Some `t
++  | Ksa.LML -> Some `L
++
++let pconv_of_ksa = function
++  | Ksa.PC_d -> `d
++  | Ksa.PC_i -> `i
++  | Ksa.PC_u -> `u
++  | Ksa.PC_o -> `o
++  | Ksa.PC_x -> `x
++  | Ksa.PC_f -> `f
++  | Ksa.PC_f64 -> `f64
++  | Ksa.PC_c -> `c
++  | Ksa.PC_s -> `s
++  | Ksa.PC_p -> `p
++  | Ksa.PC_n -> `n
++
++let rec ksa_vctype_of t =
++  match Ast_types.C.unroll_node t with
++  | TInt ik | TEnum {ekind = ik} -> Ksa.VTInt (ksa_ikind_of ik)
++  | TFloat (FFloat | FFloat32) -> Ksa.VTFloat Ksa.CFKFloat
++  | TFloat (FDouble | FFloat64) -> Ksa.VTFloat Ksa.CFKDouble
++  | TFloat FLongDouble -> Ksa.VTFloat Ksa.CFKLongDouble
++  | TPtr pt -> Ksa.VTPtr (ksa_vctype_of pt)
++  | _ -> Ksa.VTVoid
++
++let format_of_ikind vf ik =
++  match Ksa.api_var_format_of_ikind (ksa_ikind_of ik) with
++  | Ksa.KOk (lm, conv) ->
++    (match ik with
++     | IBool -> Some `hh, `u
++     | _ -> lm_of_ksa lm, pconv_of_ksa conv)
++  | Ksa.KErr _ ->
++    Kernel.warning ~current:true ~wkey:Kernel.wkey_typing
++      "128-bit integers are not supported in format specifiers; falling back.";
++    raise (Translate_call_exn vf.vf_decl)
+ 
+ let format_of_fkind k = function
+   | FFloat   -> None, `f
+@@ -653,7 +759,7 @@ let format_of_fkind k = function
+ 
+ let rec format_of_type vf k t =
+   match t.tnode with
+-  | TInt ikind | TEnum {ekind = ikind} -> format_of_ikind ikind
++  | TInt ikind | TEnum {ekind = ikind} -> format_of_ikind vf ikind
+   | TFloat fkind -> format_of_fkind k fkind
+   | TPtr _ ->
+     (* technically, we might still want to write/read the actual pointer,
+@@ -710,20 +816,23 @@ let infer_format_from_args vf format_fun args =
+   in
+   let treat_one_arg arg =
+     let t = Cil.typeOf arg in
+-    let t =
+-      match format_fun.f_kind with
+-      | PrintfLike -> t
+-      | ScanfLike ->
+-        if not (Ast_types.C.is_ptr t) then begin
+-          Kernel.warning ~loc:arg.eloc ~wkey:Kernel.wkey_typing
+-            "Expecting pointer as parameter of scanf function. \
+-             Argument %a has type %a"
+-            Cil_printer.pp_exp arg Cil_printer.pp_typ t;
+-          raise (Translate_call_exn vf.vf_decl);
+-        end;
+-        Ast_types.C.direct_pointed t
+-    in
+-    format_of_type vf format_fun.f_kind t
++    match format_fun.f_kind with
++    | PrintfLike -> format_of_type vf PrintfLike t
++    | ScanfLike ->
++      if not (Ast_types.C.is_ptr t) then begin
++        Kernel.warning ~loc:arg.eloc ~wkey:Kernel.wkey_typing
++          "Expecting pointer as parameter of scanf function. \
++           Argument %a has type %a"
++          Cil_printer.pp_exp arg Cil_printer.pp_typ t;
++        raise (Translate_call_exn vf.vf_decl);
++      end;
++      (match Ksa.api_var_infer_scanf_spec (ksa_vctype_of t) with
++       | Ksa.KErr _ -> raise (Translate_call_exn vf.vf_decl)
++       | Ksa.KOk (_, Ksa.ArgOutArray) ->
++         (None, `s)
++       | Ksa.KOk _ ->
++         let pointed = Ast_types.C.direct_pointed t in
++         format_of_type vf ScanfLike pointed)
+   in
+   let format = List.map treat_one_arg args in
+   match format_fun.f_kind with
+diff --git a/src/kernel/services/ast_transformations/variadic/translate.ml b/src/kernel/services/ast_transformations/variadic/translate.ml
+index 13bd640..2ad7a06 100644
+--- a/src/kernel/services/ast_transformations/variadic/translate.ml
++++ b/src/kernel/services/ast_transformations/variadic/translate.ml
+@@ -9,6 +9,7 @@
+ open Cil_types
+ open Va_types
+ module Typ = Extends.Typ
++module Ksa = Frama_c_verified_v6_cores.Kernel_stdlib_aux_core_rocq
+ 
+ (* In place visitor for translation *)
+ 
+@@ -270,14 +271,35 @@ let translate_variadics (file : file) =
+ 
+     method! vexpr exp =
+       begin match exp.enode with
+-        | AddrOf (Var vi, NoOffset)
+-          when Ast_types.C.is_variadic vi.vtype
+-            && Ast_info.is_frama_c_builtin vi ->
+-          Kernel.not_yet_implemented
+-            ~loc:exp.eloc
+-            "Option %s doesn't handle calls to a pointer to the \
+-             variadic builtin %s."
+-            Kernel.VariadicTranslation.name vi.vname
++        | AddrOf (Var vi, NoOffset) when Ast_types.C.is_variadic vi.vtype ->
++          let ksa_cls_opt =
++            match Table.find_opt classification vi with
++            | Some { vf_class = Builtin } -> Some Ksa.VFBuiltin
++            | Some { vf_class = FormatFun _ } -> Some Ksa.VFFormatFun
++            | Some { vf_class = Overload _ } -> Some Ksa.VFOverload
++            | Some { vf_class = Misc } -> Some Ksa.VFMisc
++            | Some { vf_class = Defined | Aggregator _ | Unknown } ->
++              Some Ksa.VFGeneric
++            | Some { vf_class = NoTranslation } | None ->
++              if Ast_info.is_frama_c_builtin vi then Some Ksa.VFBuiltin
++              else None
++          in
++          (match ksa_cls_opt with
++           | Some cls ->
++             (match Ksa.api_var_funptr_compat cls [] Ksa.VTVoid with
++              | Ksa.KErr _ ->
++                let kind_str =
++                  match cls with
++                  | Ksa.VFBuiltin -> "builtin"
++                  | _ -> "function"
++                in
++                Kernel.not_yet_implemented
++                  ~loc:exp.eloc
++                  "Option %s doesn't handle calls to a pointer to the \
++                   variadic %s %s."
++                  Kernel.VariadicTranslation.name kind_str vi.vname
++              | Ksa.KOk _ -> Cil.DoChildren)
++           | None -> Cil.DoChildren)
+         | _ -> Cil.DoChildren
+       end
+   end
