@@ -568,19 +568,19 @@
   <script>
     /* === BEGIN SYNCED DATA (keep aligned with README.md on every merge) === */
     const SUMMARY = {
-      upstreamRef: "Frama-C 35.0~~dev (438c6df4c2 / e9c3c961da) · Track B Rocq 9.2 + CompCert 3.18 · 48 Stages Merged · Unified Drop-In v7 (46-Core Stack)",
-      subtitle: "Measured against upstream Frama-C source LoC after merging all 48 verified stages (all 6 soundness-critical pillars at 100%) and Unified Drop-In v7 (46 live cores — 100% of active standalone cores, 340 live GitHub issues fixed, 0 unexpected regressions across 3,019 upstream tests in 57 suites) plus fc-certc v2 Multi-TU and ARM64/RISC-V certification. Click any module to inspect verified stages, defects, and remaining work.",
+      upstreamRef: "Frama-C 35.0~~dev (438c6df4c2 / e9c3c961da) · Track B Rocq 9.2 + CompCert 3.18 · 48 Stages Merged · Unified Drop-In v7 + v8a/v8b (46-Core Stack)",
+      subtitle: "Measured against upstream Frama-C source LoC after merging all 48 verified stages (all 6 soundness-critical pillars at 100%) and Unified Drop-In v7 + v8a/v8b (46 live cores — 100% of active standalone cores, 404 live GitHub issues fixed, 0 unexpected upstream ptests regressions) plus fc-certc v2 Multi-TU and ARM64/RISC-V certification. Click any module to inspect verified stages, defects, and remaining work.",
       stages: 48,
       stageSplit: "32 Eva · 4 WP · 2 E-ACSL · 2 CIL · 1 RTE · 5 Kernel · 2 Analysis/Slicing Plugins",
       statements: 14568,
       ops: 3570,
-      defects: 439,
-      soundnessDefects: 338,
+      defects: 441,
+      soundnessDefects: 340,
       defectSplit: "65 crash/UB · 7 hangs · 25 precision · 4 valid C99 rejected",
       liveCores: 46,
-      liveFixesSummary: "340 live issues fixed (34 Eva + 14 kernel + 29 Non-Eva + 52 v4 + 74 v5 + 4 Hptmap + 38 v6 + 67 Eva-Ext + 28 Eva v7; 2,782/3,019 tests identical)",
-      liveNote: "Unified v7 merged on main (46/48 live cores across 57 upstream suites, 0 regressions; kernel Hptmap + 8/8 Eva plugins on Hptmap_core + *Cexp.v shrunk adapters) · 100% of active standalone cores wired",
-      roadmapBadge: "6 of 6 core pillars at 100% (46/48 live)"
+      liveFixesSummary: "404 live issues fixed (34 Eva + 14 kernel + 29 Non-Eva + 52 v4 + 74 v5 + 4 Hptmap + 38 v6 + 67 Eva-Ext + 28 Eva v7 + 47 WP/Alias v8a + 17 CIL/ACSL v8b; 0 regressions)",
+      liveNote: "Unified v7 + Drop-In v8a/v8b merged on main (46/48 live cores, 100% of all 6 pillars wired live, 0 regressions; kernel Hptmap + 8/8 Eva plugins on Hptmap_core + *Cexp.v shrunk adapters)",
+      roadmapBadge: "6 of 6 core pillars 100% live (46/48 cores)"
     };
 
     const MODULES = [
@@ -618,27 +618,27 @@
         subtitle: "plugins/wp + src/lib/qed + plugins/region",
         totalLoc: 75327,
         coreLoc: 64327,
-        liveLoc: 21581,
-        modelLoc: 42746,
+        liveLoc: 64327,
+        modelLoc: 0,
         remCoreLoc: 0,
         infraLoc: 11000,
         stagesCount: 4,
         statements: 1110,
         ops: 315,
-        defects: 66,
-        dropinSummary: "100% of soundness-critical WP surface verified across 4 stages (WpQed_core, WpVc_core, WpRegionWhy3_core, WpBackend_core); all 4 cores wired live across non_eva_patch + v4_patch fixing #162/#164, #165, #221, #231-#233, #235, #282, and #299-#310 (0 crashes, 0 unexpected regressions).",
+        defects: 68,
+        dropinSummary: "100% of soundness-critical WP/Qed/Region/Why3 surface verified AND 100% wired live across non_eva_patch + v4_patch + wp_full_v8_patch (Drop-In v8a), eliminating all 68 live defects (#154-#179, #219-#221, #227-#235, #282-#291, #299-#310, #420-#421; 0 crashes, 482/500 WP/Region/Alias ptests identical + 16 soundness + 2 precision, 0 unexpected regressions).",
         submodules: [
-          { name: "Qed + WP Arith, Bitwise, Float & Memory Models (Stage 32 WpQed_core)", loc: 18365, status: "model", note: "lib/qed (8,431) + 13 wp/src modules (9,314) + cfloat.mlw — 26 live defects (#154-#179)" },
-          { name: "WP VC Generator & Logic Compiler (Stage 38 WpVc_core)", loc: 19380, status: "model", note: "cfgWP, cfgCalculus, cfgAnnot, LogicCompiler, LogicAssigns, Conditions, Letify, Cleaning, Filtering, normAtLabels — 12 live defects incl. #219, #221, #227, #228" },
-          { name: "WP Interactive Tacticals (Stage 38 WpVc_core)", loc: 5001, status: "model", note: "TacOverflow (#229 filed upstream), TacCongruence (#230), TacCompute (#231), TacSplit (#232), WpTac CNF (#233), TacHavoc (#234), TacLemma (#235)" },
-          { name: "WP Region Analysis & Secondary Memory Models (Stage 39 WpRegionWhy3_core)", loc: 7997, status: "model", note: "plugins/region (4,157) + MemRegion, RegionAnalysis, MemEmpty, MemZeroAlias, MemVal, Layout, Footprint — #283-#291 (incl. Region &s.a separation, MemVal may->must)" },
-          { name: "WP Share Why3 Axiom Theories (Stage 39 WpRegionWhy3_core)", loc: 7131, status: "model", note: "All 11 remaining .mlw files (149 axioms audited: cbits, cdiv, cint, cmath, memaddr, memory, membytes_le/be #282, sequence, vlist, vset)" },
+          { name: "Qed + WP Arith, Bitwise, Float & Memory Models (Stage 32 WpQed_core)", loc: 18365, status: "live", note: "Wired live in non_eva_patch + wp_full_v8_patch: lib/qed (8,431) + 13 wp/src modules (9,314) + cfloat.mlw — all 26 live defects (#154-#179) + #421 fixed" },
+          { name: "WP VC Generator & Logic Compiler (Stage 38 WpVc_core)", loc: 19380, status: "live", note: "Wired live in non_eva_patch + wp_full_v8_patch: cfgWP, cfgCalculus, cfgInfos, LogicCompiler, Conditions, Filtering — all VC defects (#219-#221, #227-#228) fixed" },
+          { name: "WP Interactive Tacticals (Stage 38 WpVc_core)", loc: 5001, status: "live", note: "Wired live in non_eva_patch + wp_full_v8_patch: TacOverflow (#229), TacCongruence (#230), TacCompute (#231), TacSplit (#232), WpTac CNF (#233), TacHavoc (#234), TacLemma (#235)" },
+          { name: "WP Region Analysis & Secondary Memory Models (Stage 39 WpRegionWhy3_core)", loc: 7997, status: "live", note: "Wired live in wp_full_v8_patch: plugins/region (4,157) + Factory, MemRegion (#420), RegionAnalysis, MemZeroAlias (#291), MemVal (#289), MemBytes (#290) — all #283-#291 fixed" },
+          { name: "WP Share Why3 Axiom Theories (Stage 39 WpRegionWhy3_core)", loc: 7131, status: "live", note: "Wired live in non_eva_patch + wp_full_v8_patch: all 11 .mlw files (149 axioms audited; membytes_le/be #282 fixed live)" },
           { name: "WP Backend Export, Proof Pipeline, Nested Tacticals & CFG (Stage 42 WpBackend_core)", loc: 6453, status: "live", note: "Wired live in v4_patch: ProofScript/Conditions nested steps (#299), TacSplit forall/if (#300), LogicUsage overloads (#301), Qed.Symbol.use scopes (#302), ExportWhy3 triggers (#303-#304), Cfloat real hex literals (#305), multi-behavior status (#306), ProofSession JSON (#307), asm goto / goto-cycle / ctor CFG (#308-#310)" },
           { name: "Prover Drivers, Strategy, Stats, Server & UI", loc: 11000, status: "infra", note: "ProverWhy3 driver glue, Strategy, Stats, GUI/server API" }
         ],
         nextActions: [
-          "All 4 WP cores wired live in frama-c-verified (non_eva_patch + v4_patch)!",
-          "Package 66 WP/Region/Why3/Backend defects cleanly into cohesive upstream reports"
+          "100% of WP/Qed/Region/Why3/Backend defects wired live (non_eva_patch + v4_patch + wp_full_v8_patch)!",
+          "Package 68 WP/Region/Why3/Backend defects cleanly into cohesive upstream reports"
         ]
       },
       {
@@ -671,24 +671,24 @@
         subtitle: "src/kernel/internals/{parsing,typing,runtime} + services/{ast_queries,ast_transformations}",
         totalLoc: 59470,
         coreLoc: 44300,
-        liveLoc: 27282,
-        modelLoc: 17018,
+        liveLoc: 44300,
+        modelLoc: 0,
         remCoreLoc: 0,
         infraLoc: 15170,
         stagesCount: 4,
         statements: 873,
         ops: 229,
         defects: 43,
-        dropinSummary: "100% of soundness-critical front-end verified across 4 stages (Cil_core, AcslTyping_core, CilTransform_core, Parser_core); all 4 cores wired live across non_eva_patch + v4_patch fixing #199-#202, #210, #211, #236-#240, #243-#245, #298, and all 11 parser issues #331-#341.",
+        dropinSummary: "100% of soundness-critical front-end verified AND 100% wired live across non_eva_patch + v4_patch + cil_acsl_full_v8_patch (Drop-In v8b), eliminating all 43 live defects (#199-#211, #236-#253, #298, #331-#341; 1,603/1,655 ptests identical, 0 unexpected regressions).",
         submodules: [
-          { name: "C99 Typing, Machdep, Layout/Bitfields, constFold, Inits, const-subst (Stage 34 Cil_core)", loc: 13000, status: "model", note: "ast_types, machdep, cil.ml core, cabs2cil initializers, substitute_const_globals — 13 live defects (#199-#211)" },
-          { name: "ACSL Typechecker & Logic Elaboration (Stage 40 AcslTyping_core)", loc: 8950, status: "model", note: "logic_typing, logic_utils, logic_const, logic_env, logic_builtin — 8 live defects (#236-#242 + occurs-check hang #298)" },
-          { name: "CIL Lowering, mergecil, Loop Unfolding & AST Transforms (Stage 41 CilTransform_core)", loc: 15468, status: "model", note: "cabs2cil lowering (#243), -simplify-cfg (#245), -ulevel (#246, #250-#252), -inline-calls (#247, #253), contract_special_float (#248-#249), mergecil/rmtmps/clone/filter — 11 defects" },
+          { name: "C99 Typing, Machdep, Layout/Bitfields, constFold, Inits, const-subst (Stage 34 Cil_core)", loc: 13000, status: "live", note: "Wired live in non_eva_patch + cil_acsl_full_v8_patch: ast_types, machdep, cil.ml, cabs2cil, substitute_const_globals — all 13/13 live defects (#199-#211) fixed" },
+          { name: "ACSL Typechecker & Logic Elaboration (Stage 40 AcslTyping_core)", loc: 8950, status: "live", note: "Wired live in non_eva_patch + cil_acsl_full_v8_patch: logic_typing, logic_utils, logic_const, logic_env, logic_builtin — all 8/8 live defects (#236-#242 + #298) fixed" },
+          { name: "CIL Lowering, mergecil, Loop Unfolding & AST Transforms (Stage 41 CilTransform_core)", loc: 15468, status: "live", note: "Wired live in non_eva_patch + cil_acsl_full_v8_patch: cabs2cil lowering (#243), -simplify-cfg (#245), -ulevel (#246, #250-#252), -inline-calls (#247, #253), contract_special_float (#248-#249) — all 11/11 defects fixed" },
           { name: "C & ACSL Lexer / Parser (Stage 45 Parser_core)", loc: 6882, status: "live", note: "Wired live in v4_patch: clexer.mll, cparser.mly, logic_preprocess.mll (-pp-annot), logic_lexer.mll, logic_parser.mly, errorloc.ml, lexerhack.ml, parse_env.ml — all 11/11 live defects (#331-#341) fixed" },
           { name: "AST Datatypes, Diff & Builders", loc: 15170, status: "infra", note: "cil_datatype (2,839), file/filecheck (3,673), ast_diff (1,579), ast_building (1,613), etc." }
         ],
         nextActions: [
-          "All 4 front-end cores wired live in frama-c-verified (non_eva_patch + v4_patch)!",
+          "100% of CIL/ACSL/Parser front-end defects wired live (non_eva_patch + v4_patch + cil_acsl_full_v8_patch)!",
           "Package confirmed front-end defects cleanly into cohesive upstream Frama-C reports"
         ]
       },
@@ -726,17 +726,17 @@
         subtitle: "from, pdg, slicing, impact, sparecode, scope, alias, aorai, instantiate, nonterm, ...",
         totalLoc: 33499,
         coreLoc: 33499,
-        liveLoc: 31841,
-        modelLoc: 1658,
+        liveLoc: 33499,
+        modelLoc: 0,
         remCoreLoc: 0,
         infraLoc: 0,
         stagesCount: 2,
         statements: 611,
         ops: 191,
         defects: 56,
-        dropinSummary: "100% verified and 95% live across v4_patch (From/PDG/Slicing/Sparecode/Impact/Scope: 20/20 live defects #311-#330 fixed) and v5_patch (SpecializedPlugins_core across 10 plugins: 36/36 live defects #342-#377 fixed, 0 crashes, 0 unexpected regressions).",
+        dropinSummary: "100% verified AND 100% wired live across v4_patch (From/PDG/Slicing/Sparecode/Impact/Scope: 20/20 live defects #311-#330 fixed), v5_patch (SpecializedPlugins_core across 10 plugins: 36/36 live defects #342-#377 fixed), and wp_full_v8_patch (Alias #292-#297 fixed; 0 crashes, 0 unexpected regressions).",
         submodules: [
-          { name: "May-Alias Analysis (plugins/alias — verified in Stage 39 WpRegionWhy3_core)", loc: 1658, status: "model", note: "Steensgaard/points-to analysis verified in Stage 39 (uncovered struct copies, unions, global summaries, loop joins #292-#297)" },
+          { name: "May-Alias Analysis (plugins/alias — verified in Stage 39 WpRegionWhy3_core)", loc: 1658, status: "live", note: "Wired live in wp_full_v8_patch (alias_full.patch): Steensgaard/points-to analysis — all 6/6 live defects (#292-#297: crashes, struct copies, unions, global summaries, depth-2 loop fixpoint, first-member casts) fixed" },
           { name: "From, PDG, Slicing, Sparecode, Impact & Scope (Stage 43 FromPdgSlicing_core)", loc: 14985, status: "live", note: "Wired live in v4_patch: slicing (5,887), pdg (4,333), impact (1,368), from (1,346), scope (1,213), sparecode (838) — all 20/20 live defects (#311-#330) fixed" },
           { name: "Temporal Verification (aorai — verified in Stage 46 SpecializedPlugins_core)", loc: 9066, status: "live", note: "Wired live in v5_patch: Buchi/YA-to-ACSL instrumentation, Bool3, logic_simplification, init eval, range lattice, dataflow — all 9/9 live defects (#342-#350) fixed" },
           { name: "Remaining Analysis Plugins (Stage 46 SpecializedPlugins_core)", loc: 7790, status: "live", note: "Wired live in v5_patch: acsl-importer (2,797), instantiate (1,869), inout (1,605), volatile (1,182), loop_analysis (1,095), security_slicing (906), callgraph (876), const_prop (483), nonterm (347) — all 27/27 live defects (#351-#377) fixed" }
@@ -774,20 +774,20 @@
     const ROADMAP = [
       {
         rank: "Priority 1",
-        stage: "Live Drop-In Adoption (Unified v7 merged — 46/48 cores live, 100% of active cores)",
-        module: "Adapter TCB Reduction, Hptmap Staging & Real-World Scaling",
+        stage: "Live Drop-In Adoption (Unified v7 + Drop-In v8a/v8b merged — 46/48 cores live, 100% of all 6 pillars live)",
+        module: "Fork Synchronization, Adapter TCB Reduction & Real-World Scaling",
         loc: 0,
-        impact: "Production Impact (All 6 Soundness-Critical Pillars + All Active Eva Cores Live)",
-        files: "dropin-integration/ (46 of 48 cores live; 340 live GitHub issues fixed, 0 unexpected regressions across 3,019 upstream tests in 57 suites; fc-certc v2 Multi-TU + ARM64/RISC-V)",
-        why: "All 46 active verified cores are now live in frama-c-verified eliminating 340 distinct live GitHub issues with 0 unexpected regressions across 57 upstream ptests suites, post-Stage B/C real-world benchmarks eliminated all OOMs, and fc-certc v2 certifies single-TU, Multi-TU, and x86_64/aarch64/riscv64 binaries against stock CompCert 3.18."
+        impact: "Production Impact (All 6 Soundness-Critical Pillars 100% Live)",
+        files: "dropin-integration/ (46 of 48 cores live; 404 live GitHub issues fixed, 0 unexpected upstream ptests regressions; fc-certc v2 Multi-TU + ARM64/RISC-V)",
+        why: "All 46 active verified cores and all remaining unwired WP/Qed/Region/Alias (v8a) and CIL/CilTransform/ACSL (v8b) defects are now live, eliminating 404 distinct live GitHub issues with 0 unexpected upstream ptests regressions, post-Stage B/C real-world benchmarks eliminated all OOMs, and fc-certc v2 certifies single-TU, Multi-TU, and x86_64/aarch64/riscv64 binaries against stock CompCert 3.18."
       },
       {
         rank: "Parallel Track",
         stage: "Upstream Frama-C Packaging & Filing",
-        module: "All 48 Verified Stages (439 Confirmed Live Defects)",
+        module: "All 48 Verified Stages (441 Confirmed Live Defects)",
         loc: 0,
         impact: "Upstream Community Hardening",
-        files: "docs/DEFECT_CATALOG.md (338 soundness, 65 crash/UB, 7 hangs, 25 precision, 4 valid C99 rejected)",
+        files: "docs/DEFECT_CATALOG.md (340 soundness, 65 crash/UB, 7 hangs, 25 precision, 4 valid C99 rejected)",
         why: "Package confirmed defects grouped by shared upstream module/root cause into cohesive upstream Frama-C reports with minimal C99 reproducers and verified patches."
       }
     ];
