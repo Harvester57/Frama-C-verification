@@ -1,0 +1,14 @@
+{
+  "description": "Forged symbol table mapping two distinct symbols (helper_a and main) to the same positive ID 1, exercising Rocq check_id_bijection.",
+  "global_syms": [
+    {
+      "name": "helper_a",
+      "id": 1
+    },
+    {
+      "name": "main",
+      "id": 1
+    }
+  ],
+  "expected_diagnostic": "CrossTuInterfaceMismatch"
+}

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>fc-certc v2 Assurance Certificate - tlv_parser.c</title>
+<title>fc-certc v3 Assurance Certificate - tlv_parser.c</title>
 <style>
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
          max-width: 1020px; margin: 24px auto; padding: 0 20px; color: #1b2430; background: #f7f9fc; }
@@ -24,82 +24,65 @@
   <div class="card">
     <h1>fc-certc v2 Full-Stack C99 Assurance Certificate</h1>
     <div class="meta">
-      Status: <span class="pill ok">CERTIFIED</span>
+      Status: <span class='pill ok'>CERTIFIED</span>
+      &nbsp;|&nbsp; Driver: <code>v3.0</code>
       &nbsp;|&nbsp; Target: <code>x86_64-linux</code>
       &nbsp;|&nbsp; Machdep: <code>gcc_x86_64</code>
       &nbsp;|&nbsp; TUs: <code>1</code>
-      &nbsp;|&nbsp; Generated: <code>2026-12-10T08:00:38Z</code>
+      &nbsp;|&nbsp; Generated: <code>2026-12-10T20:46:47Z</code>
     </div>
   </div>
-
   <div class="card">
     <h2>1. Traceability Chain (Source to Binary)</h2>
-    <table>
-      <tbody>
-        <tr><th>Source Entry</th><td><code>tlv_parser.c</code></td></tr>
-        <tr><th>Combined Source SHA-256</th><td><code>90e2305853733d7032d1bb2910ddf506c1fe0444204bfae1a298e5a4e6ae86cf</code></td></tr>
-        <tr><th>Preprocessed SHA-256</th><td><code>5a712f7c540bfcc5aa8e828aa2b0a42e7f0ab711bbf74fc7c675fd455e5447ed</code></td></tr>
-        <tr><th>Failed Gate (if any)</th><td><code>none</code></td></tr>
-        <tr><th>Output Binary</th><td><code>02_tlv_packet_parser.ccomp.bin</code></td></tr>
-        <tr><th>Binary SHA-256</th><td><code>c4979fd1a1c0de1880e52c7e840e03d6e62dc3715e6b2be3b945043bb625ee76</code></td></tr>
-        <tr><th>Target ELF Machine</th><td><code>Advanced Micro Devices X86-64</code> (expected <code>EM_X86_64</code>; verified: <code>True</code>)</td></tr>
-        
-      </tbody>
-    </table>
+    <table><tbody>
+      <tr><th>Source Entry</th><td><code>tlv_parser.c</code></td></tr>
+      <tr><th>Combined Source SHA-256</th><td><code>90e2305853733d7032d1bb2910ddf506c1fe0444204bfae1a298e5a4e6ae86cf</code></td></tr>
+      <tr><th>Preprocessed SHA-256</th><td><code>5a712f7c540bfcc5aa8e828aa2b0a42e7f0ab711bbf74fc7c675fd455e5447ed</code></td></tr>
+      <tr><th>Failed Gate (if any)</th><td><code>none</code></td></tr>
+      <tr><th>Output Binary</th><td><code>02_tlv_packet_parser.ccomp.bin</code></td></tr>
+      <tr><th>Binary SHA-256</th><td><code>0e3c9a7dd97a0595633f5f70abbfa1364d4c50064cd33cf505e7c01a2c0bac6d</code></td></tr>
+      <tr><th>Target ELF Machine</th><td><code>Advanced Micro Devices X86-64</code> (expected <code>EM_X86_64</code>; verified: <code>True</code>)</td></tr>
+      
+    </tbody></table>
     
   </div>
-
   <div class="card">
-    <h2>2. Verified Frama-C Gate (38-Core Verified Stack)</h2>
-    <table>
-      <tbody>
-        <tr><th>Analyzer</th><td><code>frama-c-verified</code> (35.0~~dev (Bromine); 38 Rocq-verified cores)</td></tr>
-        <tr><th>WP Enabled</th><td><code>False</code></td></tr>
-        <tr><th>UB &amp; Spec Gate</th><td><span class="pill ok">PASSED</span></td></tr>
-        <tr><th>RTE / Eva Alarms</th><td>0 / 0 Valid</td></tr>
-        <tr><th>ACSL Contracts &amp; Assertions</th><td>2 / 2 Valid</td></tr>
-      </tbody>
-    </table>
+    <h2>2. Verified Frama-C Gate (38-Core Verified Frama-C Stack)</h2>
+    <table><tbody>
+      <tr><th>Analyzer</th><td><code>frama-c-verified</code> (35.0~~dev (Bromine); 38 Rocq-verified cores)</td></tr>
+      <tr><th>WP Enabled</th><td><code>False</code></td></tr>
+      <tr><th>UB &amp; Spec Gate</th><td><span class='pill ok'>PASSED</span></td></tr>
+      <tr><th>RTE / Eva Alarms</th><td>0 / 0 Valid</td></tr>
+      <tr><th>ACSL Contracts &amp; Assertions</th><td>2 / 2 Valid</td></tr>
+    </tbody></table>
     
   </div>
-
   <div class="card">
     <h2>3. Machine-Checked CIL &lt;-&gt; CompCert Clight &amp; Multi-TU Bridge (Rocq 9.2)</h2>
-    <table>
-      <tbody>
-        <tr><th>Rocq Core Module</th><td><code>CilClightBridge_core</code> (The Rocq Prover, version 9.2)</td></tr>
-        <tr><th>Proved Statements</th><td>123 Theorems + 224 Lemmas = 347 (Admitted: 0 | Custom axioms: 0)</td></tr>
-        <tr><th>Print Assumptions Audit</th><td>85 Closed, 15 Stdlib.Reals-only, 23 Stdlib.Reals + CompCert Events</td></tr>
-        <tr><th>Machdep Lockstep</th><td><span class="pill ok">ok</span></td></tr>
-        <tr><th>Composite Layout Check</th><td><span class="pill ok">ok</span> (1 composites)</td></tr>
-        <tr><th>Program Translation Validation</th><td><span class="pill ok">ok</span> </td></tr>
-        
-      </tbody>
-    </table>
+    <table><tbody>
+      <tr><th>Rocq Core Module</th><td><code>CilClightBridge_core</code> (The Rocq Prover, version 9.2)</td></tr>
+      <tr><th>Proved Statements</th><td>149 Theorems + 276 Lemmas = 425 (Admitted: 0 | Custom axioms: 0)</td></tr>
+      <tr><th>Print Assumptions Audit</th><td>104 Closed, 18 Stdlib.Reals-only, 27 Stdlib.Reals + CompCert Events</td></tr>
+      <tr><th>Machdep Lockstep</th><td><span class='pill ok'>ok</span></td></tr>
+      <tr><th>Composite Layout Check</th><td><span class='pill ok'>ok</span> (1 composites)</td></tr>
+      <tr><th>Program Translation Validation</th><td><span class='pill ok'>ok</span> </td></tr>
+      
+    </tbody></table>
     <h3>Per-Function Validation Verdicts</h3>
-    <table>
-      <thead><tr><th>Function</th><th>Verdict</th><th>Diagnostic</th></tr></thead>
-      <tbody><tr><td><code>tlv_next_offset</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>decode_be16</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>decode_le32</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>parse_tlv_stream</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>emit_hex32</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>main</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr></tbody>
-    </table>
+    <table><thead><tr><th>Function</th><th>Verdict</th><th>Diagnostic</th></tr></thead><tbody><tr><td><code>tlv_next_offset</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>decode_be16</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>decode_le32</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>parse_tlv_stream</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>emit_hex32</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr><tr><td><code>main</code></td><td><span class='pill ok'>ok</span></td><td><code>-</code></td></tr></tbody></table>
     <h3>CertifiedEvaChecker Post-Fixpoint Verification (TCB Reduction)</h3>
-    <table>
-      <thead><tr><th>Function</th><th>Status</th><th>CFG Nodes / Note</th></tr></thead>
-      <tbody><tr><td><code>tlv_next_offset</code></td><td><span class='pill ok'>certified</span></td><td>4</td></tr><tr><td><code>decode_be16</code></td><td><span class='pill ok'>certified</span></td><td>6</td></tr><tr><td><code>decode_le32</code></td><td><span class='pill ok'>certified</span></td><td>10</td></tr><tr><td><code>parse_tlv_stream</code></td><td><span class='pill warn'>outside_fragment</span></td><td>non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=517)</td></tr><tr><td><code>emit_hex32</code></td><td><span class='pill ok'>certified</span></td><td>14</td></tr><tr><td><code>main</code></td><td><span class='pill warn'>outside_fragment</span></td><td>unverified callee: parse_tlv_stream</td></tr></tbody>
-    </table>
+    <table><thead><tr><th>Function</th><th>Status</th><th>CFG Nodes / Note</th></tr></thead><tbody><tr><td><code>tlv_next_offset</code></td><td><span class='pill ok'>certified</span></td><td>4</td></tr><tr><td><code>decode_be16</code></td><td><span class='pill ok'>certified</span></td><td>6</td></tr><tr><td><code>decode_le32</code></td><td><span class='pill ok'>certified</span></td><td>10</td></tr><tr><td><code>parse_tlv_stream</code></td><td><span class='pill warn'>outside_fragment</span></td><td>non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=517)</td></tr><tr><td><code>emit_hex32</code></td><td><span class='pill ok'>certified</span></td><td>14</td></tr><tr><td><code>main</code></td><td><span class='pill warn'>outside_fragment</span></td><td>unverified callee: parse_tlv_stream</td></tr></tbody></table>
     <h3>Machine-Checked Bridge Theorems</h3>
     <ul><li><code>MachdepLockstep.check_machdep_x86_64_ok</code></li><li><code>MachdepLockstep.check_machdep_aarch64_ok</code></li><li><code>MachdepLockstep.check_machdep_riscv64_ok</code></li><li><code>MachdepLockstep.check_machdep_char_signed_agree</code></li><li><code>MachdepLockstep.check_machdep_aarch64_char_unsigned_agree</code></li><li><code>MachdepLockstep.check_machdep_riscv64_char_unsigned_agree</code></li><li><code>MachdepLockstep.check_composite_env_sizeof_agree</code></li><li><code>MachdepLockstep.check_composite_env_alignof_agree</code></li><li><code>MachdepLockstep.check_composite_env_field_offset_agree</code></li><li><code>ValidatorSoundness.validate_expr_eval_sound</code></li><li><code>ValidatorSoundness.validate_stmt_core_sound</code></li><li><code>ValidatorSoundness.validate_function_body_sound</code></li><li><code>ValidatorSoundness.full_stack_ub_freedom_handoff</code></li><li><code>MultiTuLink.validate_multi_tu_checks_each_tu</code></li><li><code>MultiTuLink.validate_multi_tu_no_dup_exports</code></li><li><code>MultiTuLink.validate_multi_tu_resolves_imports</code></li><li><code>MultiTuLink.validate_multi_tu_compcert_link_list_sound</code></li><li><code>MultiTuLink.validate_multi_tu_whole_program_ub_freedom</code></li><li><code>CertifiedEvaChecker.check_cfg_fixpoint_inductive</code></li><li><code>CertifiedEvaChecker.check_cfg_fixpoint_no_bounds_alarm</code></li></ul>
   </div>
-
   <div class="card">
     <h2>4. Stock CompCert 3.18 Compilation</h2>
-    <table>
-      <tbody>
-        <tr><th>Compiler</th><td><code>ccomp</code> (coq-compcert.3.18; banner: The CompCert C verified compiler, version 3.17)</td></tr>
-        <tr><th>Flags</th><td><code>-O2</code></td></tr>
-        <tr><th>Compilation Status</th><td><span class="pill ok">COMPILED</span></td></tr>
-        <tr><th>ELF Description</th><td><code>ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=b6845c98bde2b2881c0e4f8ab71e775f06f2272f, for GNU/Linux 3.2.0, not stripped</code></td></tr>
-      </tbody>
-    </table>
+    <table><tbody>
+      <tr><th>Compiler</th><td><code>ccomp</code> (coq-compcert.3.18; banner: The CompCert C verified compiler, version 3.17)</td></tr>
+      <tr><th>Flags</th><td><code>-O2</code></td></tr>
+      <tr><th>Compilation Status</th><td><span class='pill ok'>COMPILED</span></td></tr>
+      <tr><th>ELF Description</th><td><code>ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=b6845c98bde2b2881c0e4f8ab71e775f06f2272f, for GNU/Linux 3.2.0, not stripped</code></td></tr>
+    </tbody></table>
   </div>
 </body>
 </html>

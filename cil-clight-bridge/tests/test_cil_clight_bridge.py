@@ -1,13 +1,14 @@
-"""Host QA test suite for cil-clight-bridge and fc-certc v2.
+"""Host QA test suite for cil-clight-bridge and fc-certc v3.
 
 Validates:
 - rocq_report.json (0 Admitted, 0 unexpected axioms, 0 unsafe OCaml constructs,
   fresh extraction reproducibility, zarith_shim parity with fval-verified,
-  123/123 audited theorems, 14 negative witnesses, 27 exported ops)
+  149/149 audited theorems, 19 negative witnesses, 34 exported ops)
 - certc_report.json (5/5 flagship showcase + 3/3 real-world open-source C modules
   + 2/2 Multi-TU projects + 12/12 3-architecture cross-compilation matrix with
-  ELF header verification and QEMU/cross-GCC bit-exact parity + 22/22 adversarial
-  rejections at exact gate with 0 binaries emitted)
+  ELF header verification and QEMU/cross-GCC bit-exact parity + 25/25 adversarial
+  rejections at exact gate with 0 binaries emitted; strictly higher v3
+  CertifiedEvaChecker coverage across all three suites)
 - Pinned SHA-256 provenance of all real-world sources in showcase/realworld/SOURCES.json
 - All generated JSON and self-contained offline HTML Assurance Certificates
   (single-TU, Multi-TU, aarch64-linux, riscv64-linux)
@@ -79,14 +80,20 @@ def test_rocq_report_integrity() -> None:
     reals_n = int(report["stdlib_reals_only_count"])
     compcert_n = int(report["stdlib_reals_and_compcert_count"])
 
-    assert theorems >= 123
+    assert theorems >= 149
     assert total == theorems + lemmas
     assert checked == theorems
     assert closed_n + reals_n + compcert_n == theorems
-    assert int(report["negative_witness_count"]) >= 14
-    assert int(report["exported_operations_count"]) == 27
+    assert int(report["negative_witness_count"]) >= 19
+    assert int(report["exported_operations_count"]) == 34
+    assert "MultiTuIdExtern.v" in report["theorems_by_file"]
+    assert int(report["theorems_by_file"]["MultiTuIdExtern.v"]) >= 6
     assert "MultiTuLink.v" in report["theorems_by_file"]
-    assert int(report["theorems_by_file"]["MultiTuLink.v"]) >= 6
+    assert int(report["theorems_by_file"]["MultiTuLink.v"]) >= 7
+    assert "CertifiedEvaShiftSound.v" in report["theorems_by_file"]
+    assert int(report["theorems_by_file"]["CertifiedEvaShiftSound.v"]) >= 3
+    assert "CertifiedEvaFlowChecker.v" in report["theorems_by_file"]
+    assert int(report["theorems_by_file"]["CertifiedEvaFlowChecker.v"]) >= 3
     assert int(report["theorems_by_file"]["MachdepLockstep.v"]) >= 25
 
 
@@ -106,6 +113,11 @@ def test_extracted_ocaml_hygiene() -> None:
         "val api_aarch64_compcert_cfg :",
         "val api_riscv64_compcert_cfg :",
         "val api_validate_multi_tu :",
+        "val api_check_id_bijection :",
+        "val api_validate_extern_spec_table :",
+        "val api_validate_multi_tu_checked :",
+        "val api_check_cfg_fixpoint_flow :",
+        "val api_check_cfg_module_flow :",
     ):
         assert required_api in mli_text, f"Missing extracted API {required_api!r}"
 
@@ -178,8 +190,18 @@ def test_certc_report_showcase_realworld_multitu_cross_and_adversarial() -> None
 
     cert_eva = report["certified_eva_summary"]
     assert isinstance(cert_eva, dict)
-    assert int(cert_eva["certified_eva_functions"]) >= 20
+    assert int(cert_eva["certified_eva_functions"]) >= 23
     assert int(cert_eva["total_functions_validated"]) == 30
+
+    rw_cert_eva = report["realworld_certified_eva_summary"]
+    assert isinstance(rw_cert_eva, dict)
+    assert int(rw_cert_eva["certified_eva_functions"]) >= 14
+    assert int(rw_cert_eva["total_functions_validated"]) == 29
+
+    mt_cert_eva = report["multitu_certified_eva_summary"]
+    assert isinstance(mt_cert_eva, dict)
+    assert int(mt_cert_eva["certified_eva_functions"]) >= 19
+    assert int(mt_cert_eva["total_functions_validated"]) == 25
 
     # Real-world open-source C modules (TweetNaCl, musl string, OSCS)
     assert report["realworld_provenance_verified"] is True
@@ -245,12 +267,12 @@ def test_certc_report_showcase_realworld_multitu_cross_and_adversarial() -> None
         assert len(digs) == 1, f"Cross-arch digest drift on {mid}: {digs}"
         assert targets_by_mod[mid] == {"x86_64-linux", "aarch64-linux", "riscv64-linux"}
 
-    # Adversarial suite (>= 21 cases: 6 UB + 10 single-TU bridge + 4 Multi-TU + 2 cross-arch)
-    assert int(report["adversarial_total"]) >= 22
+    # Adversarial suite (>= 25 cases: 6 UB + 11 single-TU bridge + 6 Multi-TU + 2 cross-arch)
+    assert int(report["adversarial_total"]) >= 25
     assert report["adversarial_passed"] == report["adversarial_total"]
     assert int(report["adversarial_ub_gate_passed"]) >= 6
-    assert int(report["adversarial_bridge_gate_passed"]) >= 10
-    assert int(report["adversarial_multitu_gate_passed"]) >= 4
+    assert int(report["adversarial_bridge_gate_passed"]) >= 11
+    assert int(report["adversarial_multitu_gate_passed"]) >= 6
     assert int(report["adversarial_cross_arch_gate_passed"]) >= 2
 
     cases = report["adversarial_cases"]
@@ -260,10 +282,13 @@ def test_certc_report_showcase_realworld_multitu_cross_and_adversarial() -> None
         ("bridge_08_extra_compcert_global", "GlobalInitMismatch"),
         ("bridge_09_extra_compcert_func", "ControlFlowMismatch"),
         ("bridge_10_extra_compcert_struct", "MachdepMismatch"),
+        ("bridge_11_malformed_clight", "ParseClightError"),
         ("multitu_01_extern_signedness", "CrossTuInterfaceMismatch"),
         ("multitu_02_struct_layout", "CrossTuCompositeMismatch"),
         ("multitu_03_dup_strong_symbol", "DuplicateStrongSymbol"),
         ("multitu_04_unresolved_extern", "UnresolvedExtern"),
+        ("multitu_05_extern_contract_mismatch", "CrossTuInterfaceMismatch"),
+        ("multitu_06_forged_id_bijection", "CrossTuInterfaceMismatch"),
         ("cross_01_aarch64_wrong_machdep", "MachdepMismatch"),
         ("cross_02_riscv64_wrong_machdep", "MachdepMismatch"),
     ):
@@ -422,7 +447,10 @@ def test_docs_consistency_and_markdown_links() -> None:
         "ccomp",
         "ccomp-aarch64",
         "ccomp-riscv64",
+        "MultiTuIdExtern.v",
         "MultiTuLink.v",
+        "CertifiedEvaFlowChecker.v",
+        "48-Core",
         "qemu-aarch64",
     ):
         assert required_topic in tcb

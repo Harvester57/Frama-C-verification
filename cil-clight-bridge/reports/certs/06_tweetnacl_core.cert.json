@@ -1,9 +1,11 @@
 {
   "schema_version": "2.0",
+  "fc_certc_version": "3.0",
   "tool": "fc-certc",
+  "parser_strict_fail_closed": true,
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-10T08:00:46Z",
+  "timestamp_utc": "2026-12-10T20:46:55Z",
   "target": "x86_64-linux",
   "machdep": "gcc_x86_64",
   "source": {
@@ -43,22 +45,10 @@
   "rocq_bridge_core": {
     "module": "CilClightBridge_core",
     "rocq_report_present": true,
-    "rocq_report_sha256": "3a2f39fa37fe382630552ec0f96d17e432b0dfa7c621ff7d4fa55dc542426483",
-    "rocq_version": "The Rocq Prover, version 9.2",
-    "ocaml_version": "5.5.2",
-    "status": "passed",
-    "admitted_count": 0,
-    "zero_custom_axioms": true,
-    "theorem_count": 123,
-    "lemma_count": 224,
-    "total_proved_statements": 347,
-    "assumptions_checked": 123,
-    "closed_under_global_context_count": 85,
-    "stdlib_reals_only_count": 15,
-    "stdlib_reals_and_compcert_count": 23,
+    "rocq_report_sha256": "5c677f9c79a0c2904285da311fd2aa95e502811bc70a5ceb566c6ec590668fdb",
     "extracted_sha256": {
-      "extracted/cil_clight_bridge_core_rocq.ml": "f6c7840f166f45129cdb282b5a514ee9914eb486b1eb20b943575c8a49b4f618",
-      "extracted/cil_clight_bridge_core_rocq.mli": "e54dc541815c65f0e213d37e4d80c81cb9abb761561b91b94338d1ac59d212dd"
+      "extracted/cil_clight_bridge_core_rocq.ml": "c1da8f2590d730257c329da394385df58cc11bbd7b8a3208615aca63378c4363",
+      "extracted/cil_clight_bridge_core_rocq.mli": "008ebb27d83462e2a09c659d91e711c2aa363044250ab9bb29f922f6a592c2d7"
     },
     "key_theorems": [
       "MachdepLockstep.check_machdep_x86_64_ok",
@@ -81,7 +71,19 @@
       "MultiTuLink.validate_multi_tu_whole_program_ub_freedom",
       "CertifiedEvaChecker.check_cfg_fixpoint_inductive",
       "CertifiedEvaChecker.check_cfg_fixpoint_no_bounds_alarm"
-    ]
+    ],
+    "rocq_version": "The Rocq Prover, version 9.2",
+    "ocaml_version": "5.5.2",
+    "status": "passed",
+    "admitted_count": 0,
+    "zero_custom_axioms": true,
+    "theorem_count": 149,
+    "lemma_count": 276,
+    "total_proved_statements": 425,
+    "assumptions_checked": 149,
+    "closed_under_global_context_count": 104,
+    "stdlib_reals_only_count": 18,
+    "stdlib_reals_and_compcert_count": 27
   },
   "bridge_validation": {
     "status": "ok",
@@ -164,66 +166,85 @@
       }
     ],
     "certified_eva_enabled": true,
-    "certified_eva_functions": 1,
+    "certified_eva_functions": 9,
     "certified_eva_results": [
       {
         "function": "L32",
-        "status": "outside_fragment",
-        "reason": "non-relational CertifiedEvaChecker check declined (TypeOrSignednessMismatch code=2 detail=513)",
+        "status": "certified",
         "cfg_nodes": 2,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "module_dag_verified": true,
         "eva_vars_exported": 3
       },
       {
         "function": "ld32",
-        "status": "outside_fragment",
-        "reason": "non-relational CertifiedEvaChecker check declined (TypeOrSignednessMismatch code=2 detail=510)",
+        "status": "certified",
         "cfg_nodes": 9,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "module_dag_verified": true,
         "eva_vars_exported": 3
       },
       {
         "function": "dl64",
-        "status": "outside_fragment",
-        "reason": "non-relational CertifiedEvaChecker check declined (TypeOrSignednessMismatch code=2 detail=510)",
+        "status": "certified",
         "cfg_nodes": 11,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "module_dag_verified": true,
         "eva_vars_exported": 3
       },
       {
         "function": "st32",
-        "status": "outside_fragment",
-        "reason": "non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=518)",
+        "status": "certified",
         "cfg_nodes": 9,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "module_dag_verified": true,
         "eva_vars_exported": 3
       },
       {
         "function": "ts64",
-        "status": "outside_fragment",
-        "reason": "non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=518)",
+        "status": "certified",
         "cfg_nodes": 9,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "module_dag_verified": true,
         "eva_vars_exported": 3
       },
       {
         "function": "vn",
-        "status": "outside_fragment",
-        "reason": "non-relational CertifiedEvaChecker check declined (TypeOrSignednessMismatch code=2 detail=510)",
+        "status": "certified",
         "cfg_nodes": 12,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "module_dag_verified": true,
         "eva_vars_exported": 6
       },
       {
         "function": "crypto_verify_16_tweet",
-        "status": "outside_fragment",
-        "reason": "unverified callee: vn",
+        "status": "certified",
+        "cfg_nodes": 3,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "module_dag_verified": true,
         "eva_vars_exported": 3
       },
       {
         "function": "crypto_verify_32_tweet",
-        "status": "outside_fragment",
-        "reason": "unverified callee: vn",
+        "status": "certified",
+        "cfg_nodes": 3,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "module_dag_verified": true,
         "eva_vars_exported": 3
       },
       {
         "function": "core",
         "status": "outside_fragment",
-        "reason": "unverified callee: ld32",
+        "reason": "non-relational CertifiedEvaChecker check declined (ControlFlowMismatch code=9 detail=518)",
+        "cfg_nodes": 124,
         "eva_vars_exported": 14
       },
       {
@@ -267,6 +288,7 @@
         "status": "certified",
         "cfg_nodes": 14,
         "mem_slots": 0,
+        "flow_sensitive_slots": false,
         "module_dag_verified": true,
         "eva_vars_exported": 4
       },
@@ -287,7 +309,7 @@
     ],
     "compiled": true,
     "output_path": "06_tweetnacl_core.ccomp.bin",
-    "binary_sha256": "40b724dcb812eb1c04b510714224c09b00549a0cbf54e2f60a3ff9d604aa536d",
+    "binary_sha256": "c9cdda759dd7394a606f029292f967402233df074439b212fb0f4f18ac3bfdb7",
     "binary_size_bytes": 16576,
     "elf_machine_expected": "EM_X86_64",
     "elf_machine_observed": "Advanced Micro Devices X86-64",

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Offline runner for the fc-certc v2 showcase, real-world corpus, Multi-TU projects,
-3-architecture cross-compilation matrix, and 22-case adversarial suite.
+"""Offline runner for the fc-certc v3 showcase, real-world corpus, Multi-TU projects,
+3-architecture cross-compilation matrix, and 25-case adversarial suite.
 
 Runs strictly offline inside framac-certc:local (--network=none):
   - 5 flagship single-TU C99 modules (x86_64-linux, 4-way oracle parity)
@@ -10,7 +10,7 @@ Runs strictly offline inside framac-certc:local (--network=none):
     riscv64-linux) across 4 modules with ELF verification, QEMU user-mode
     execution, and bit-exact cross-architecture parity against native 4-way
     and cross-GCC oracles
-  - 22 adversarial rejection cases (0 binaries emitted)
+  - 25 adversarial rejection cases (0 binaries emitted)
 Writes cil-clight-bridge/reports/certc_report.json and Assurance Certificates.
 """
 
@@ -18,7 +18,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import pathlib
+import shutil
 import statistics
 import subprocess
 import sys
@@ -300,6 +302,18 @@ ADVERSARIAL_CASES: list[dict[str, Any]] = [
         "wp": False,
     },
     {
+        "id": "bridge_11_malformed_clight",
+        "sources": ["adversarial/bridge_11_malformed_clight/valid.c"],
+        "clight_fixture": "adversarial/bridge_11_malformed_clight/malformed.light.c",
+        "mode": "malformed_clight",
+        "category": "bridge_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "ParseClightError",
+        "target": "x86_64-linux",
+        "machdep": "gcc_x86_64",
+        "wp": False,
+    },
+    {
         "id": "multitu_01_extern_signedness",
         "sources": [
             "adversarial/multitu_01_extern_signedness/tu_def.c",
@@ -349,6 +363,34 @@ ADVERSARIAL_CASES: list[dict[str, Any]] = [
         "expected_diagnostic": "UnresolvedExtern",
         "target": "x86_64-linux",
         "machdep": None,
+        "wp": False,
+    },
+    {
+        "id": "multitu_05_extern_contract_mismatch",
+        "sources": [
+            "adversarial/multitu_05_extern_contract_mismatch/tu_helper.c",
+            "adversarial/multitu_05_extern_contract_mismatch/tu_main.c",
+        ],
+        "category": "multitu_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "CrossTuInterfaceMismatch",
+        "target": "x86_64-linux",
+        "machdep": None,
+        "wp": False,
+    },
+    {
+        "id": "multitu_06_forged_id_bijection",
+        "sources": [
+            "adversarial/multitu_06_forged_id_bijection/tu_a.c",
+            "adversarial/multitu_06_forged_id_bijection/tu_b.c",
+        ],
+        "symbol_table_fixture": "adversarial/multitu_06_forged_id_bijection/forged_id_collision.json",
+        "mode": "forged_id_table",
+        "category": "multitu_gate",
+        "expected_gate": "bridge_gate",
+        "expected_diagnostic": "CrossTuInterfaceMismatch",
+        "target": "x86_64-linux",
+        "machdep": "gcc_x86_64",
         "wp": False,
     },
     {
@@ -682,6 +724,212 @@ def run_cross_arch_entry(
     }
 
 
+def run_adversarial_case(
+    case: dict[str, Any],
+    *,
+    showcase_dir: pathlib.Path,
+    fc_certc_py: pathlib.Path,
+    tools_dir: pathlib.Path,
+    rocq_report: pathlib.Path,
+    tmp: pathlib.Path,
+) -> tuple[bool, dict[str, Any]]:
+    cid = str(case["id"])
+    mode = str(case.get("mode", "fc_certc"))
+    srcs = [showcase_dir / str(s) for s in case["sources"]]
+    out_bin = tmp / f"{cid}.bin"
+    exporter_cmxs = tools_dir / "export_cil_sexp.cmxs"
+    validator_exe = tools_dir / "cil_clight_validator.exe"
+    framac_bin = shutil.which("frama-c-verified") or "frama-c-verified"
+    ccomp_bin = shutil.which("ccomp") or "ccomp"
+
+    actual_gate: str | None = None
+    actual_diag: str | None = None
+    rc = 0
+    stderr = ""
+
+    if mode == "malformed_clight":
+        case_dir = tmp / cid
+        case_dir.mkdir(parents=True, exist_ok=True)
+        cil_json = case_dir / "cil.json"
+        verdict_json = case_dir / "verdict.json"
+        clight_path = showcase_dir / str(case["clight_fixture"])
+        fc_env = os.environ.copy()
+        fc_env["FC_CERTC_EXPORT_JSON"] = str(cil_json)
+        fc_res = subprocess.run(
+            [
+                framac_bin,
+                "-machdep",
+                str(case["machdep"] or "gcc_x86_64"),
+                "-load-module",
+                str(exporter_cmxs),
+                str(srcs[0]),
+            ],
+            cwd=str(case_dir),
+            env=fc_env,
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+        if fc_res.returncode == 0 and cil_json.is_file():
+            res = subprocess.run(
+                [
+                    str(validator_exe),
+                    "--cil",
+                    str(cil_json),
+                    "--clight",
+                    str(clight_path),
+                    "--target",
+                    str(case["target"]),
+                    "--out",
+                    str(verdict_json),
+                ],
+                cwd=str(case_dir),
+                capture_output=True,
+                text=True,
+                timeout=120,
+                check=False,
+            )
+            rc = res.returncode
+            stderr = (res.stderr or res.stdout or "").strip()
+            if rc != 0:
+                actual_gate = "bridge_gate"
+                if verdict_json.is_file():
+                    actual_diag = json.loads(verdict_json.read_text(encoding="utf-8")).get("error_kind")
+                elif "parse_clight:" in stderr:
+                    actual_diag = "ParseClightError"
+                else:
+                    actual_diag = "ControlFlowMismatch"
+        else:
+            rc = fc_res.returncode
+            stderr = (fc_res.stderr or fc_res.stdout or "").strip()
+            actual_gate = "ub_and_spec_gate"
+    elif mode == "forged_id_table":
+        case_dir = tmp / cid
+        case_dir.mkdir(parents=True, exist_ok=True)
+        verdict_json = case_dir / "verdict.json"
+        sym_fixture = showcase_dir / str(case["symbol_table_fixture"])
+        tu_args: list[str] = []
+        prep_ok = True
+        for idx, src in enumerate(srcs):
+            tu_dir = case_dir / f"tu_{idx}"
+            tu_dir.mkdir(parents=True, exist_ok=True)
+            tu_cil = tu_dir / f"{src.stem}.cil.json"
+            fc_env = os.environ.copy()
+            fc_env["FC_CERTC_EXPORT_JSON"] = str(tu_cil)
+            fc_res = subprocess.run(
+                [
+                    framac_bin,
+                    "-machdep",
+                    str(case["machdep"] or "gcc_x86_64"),
+                    "-load-module",
+                    str(exporter_cmxs),
+                    str(src),
+                ],
+                cwd=str(tu_dir),
+                env=fc_env,
+                capture_output=True,
+                text=True,
+                timeout=120,
+                check=False,
+            )
+            dc_res = subprocess.run(
+                [ccomp_bin, "-O2", "-dclight", "-c", str(src), "-o", str(tu_dir / f"{src.stem}.o")],
+                cwd=str(tu_dir),
+                capture_output=True,
+                text=True,
+                timeout=120,
+                check=False,
+            )
+            light_c = tu_dir / f"{src.stem}.light.c"
+            if fc_res.returncode != 0 or dc_res.returncode != 0 or not tu_cil.is_file() or not light_c.is_file():
+                prep_ok = False
+                rc = fc_res.returncode or dc_res.returncode or 1
+                stderr = (fc_res.stderr or dc_res.stderr or "").strip()
+                break
+            tu_args += ["--tu", f"{tu_cil}:{light_c}"]
+        if prep_ok:
+            res = subprocess.run(
+                [
+                    str(validator_exe),
+                    "--multi-tu",
+                    *tu_args,
+                    "--symbol-table",
+                    str(sym_fixture),
+                    "--target",
+                    str(case["target"]),
+                    "--out",
+                    str(verdict_json),
+                ],
+                cwd=str(case_dir),
+                capture_output=True,
+                text=True,
+                timeout=120,
+                check=False,
+            )
+            rc = res.returncode
+            stderr = (res.stderr or res.stdout or "").strip()
+            if rc != 0:
+                actual_gate = "bridge_gate"
+                if verdict_json.is_file():
+                    actual_diag = json.loads(verdict_json.read_text(encoding="utf-8")).get("error_kind")
+    else:
+        cert_json = tmp / f"{cid}.cert.json"
+        cmd = [
+            sys.executable,
+            str(fc_certc_py),
+            "--target",
+            str(case["target"]),
+            "--tools-dir",
+            str(tools_dir),
+            "--rocq-report",
+            str(rocq_report),
+            "-o",
+            str(out_bin),
+            "--cert",
+            str(cert_json),
+        ]
+        if case["machdep"] is not None:
+            cmd += ["--machdep", str(case["machdep"])]
+        if case["wp"]:
+            cmd.append("--wp")
+        cmd.extend(str(s) for s in srcs)
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=120, check=False)
+        rc = res.returncode
+        stderr = res.stderr.strip()
+        cert_data = json.loads(cert_json.read_text(encoding="utf-8")) if cert_json.is_file() else {}
+        actual_gate = cert_data.get("failed_gate")
+        actual_diag = cert_data.get("bridge_validation", {}).get("error_kind")
+
+    no_binary = not out_bin.exists()
+    gate_match = actual_gate == case["expected_gate"]
+    diag_match = case["expected_diagnostic"] is None or actual_diag == case["expected_diagnostic"]
+    case_passed = rc != 0 and no_binary and gate_match and diag_match
+    if not case_passed:
+        print(
+            f"  [FAIL] {cid}: rc={rc} no_bin={no_binary} "
+            f"gate={actual_gate} (exp {case['expected_gate']}) "
+            f"diag={actual_diag} (exp {case['expected_diagnostic']}) "
+            f"stderr={stderr}"
+        )
+    else:
+        print(f"  [REJECTED OK] {cid}: gate={actual_gate} diag={actual_diag or 'ub_alarm'} no_binary=True")
+
+    return case_passed, {
+        "id": cid,
+        "source": str(case["sources"][0]),
+        "sources": list(case["sources"]),
+        "category": str(case["category"]),
+        "expected_gate": case["expected_gate"],
+        "actual_gate": actual_gate,
+        "expected_diagnostic": case["expected_diagnostic"],
+        "actual_diagnostic": actual_diag,
+        "no_binary_produced": no_binary,
+        "exit_code": rc,
+        "passed": case_passed,
+    }
+
+
 def main() -> int:
     showcase_dir = pathlib.Path(__file__).resolve().parent
     root_dir = showcase_dir.parent
@@ -809,65 +1057,17 @@ def main() -> int:
 
         print(f"\n=== Running {len(ADVERSARIAL_CASES)} Adversarial Rejection Cases ===")
         for case in ADVERSARIAL_CASES:
-            cid = str(case["id"])
-            srcs = [showcase_dir / str(s) for s in case["sources"]]
-            out_bin = tmp / f"{cid}.bin"
-            cert_json = tmp / f"{cid}.cert.json"
-
-            cmd = [
-                sys.executable,
-                str(fc_certc_py),
-                "--target",
-                str(case["target"]),
-                "--tools-dir",
-                str(tools_dir),
-                "--rocq-report",
-                str(rocq_report),
-                "-o",
-                str(out_bin),
-                "--cert",
-                str(cert_json),
-            ]
-            if case["machdep"] is not None:
-                cmd += ["--machdep", str(case["machdep"])]
-            if case["wp"]:
-                cmd.append("--wp")
-            cmd.extend(str(s) for s in srcs)
-
-            res = subprocess.run(cmd, capture_output=True, text=True, timeout=120, check=False)
-            cert_data = json.loads(cert_json.read_text(encoding="utf-8")) if cert_json.is_file() else {}
-            no_binary = not out_bin.exists()
-            actual_gate = cert_data.get("failed_gate")
-            actual_diag = cert_data.get("bridge_validation", {}).get("error_kind")
-            gate_match = actual_gate == case["expected_gate"]
-            diag_match = case["expected_diagnostic"] is None or actual_diag == case["expected_diagnostic"]
-            case_passed = res.returncode != 0 and no_binary and gate_match and diag_match
+            case_passed, adv_entry = run_adversarial_case(
+                case,
+                showcase_dir=showcase_dir,
+                fc_certc_py=fc_certc_py,
+                tools_dir=tools_dir,
+                rocq_report=rocq_report,
+                tmp=tmp,
+            )
             if not case_passed:
                 all_ok = False
-                print(
-                    f"  [FAIL] {cid}: rc={res.returncode} no_bin={no_binary} "
-                    f"gate={actual_gate} (exp {case['expected_gate']}) "
-                    f"diag={actual_diag} (exp {case['expected_diagnostic']}) "
-                    f"stderr={res.stderr.strip()}"
-                )
-            else:
-                print(f"  [REJECTED OK] {cid}: gate={actual_gate} diag={actual_diag or 'ub_alarm'} no_binary=True")
-
-            adversarial_results.append(
-                {
-                    "id": cid,
-                    "source": str(case["sources"][0]),
-                    "sources": list(case["sources"]),
-                    "category": str(case["category"]),
-                    "expected_gate": case["expected_gate"],
-                    "actual_gate": actual_gate,
-                    "expected_diagnostic": case["expected_diagnostic"],
-                    "actual_diagnostic": actual_diag,
-                    "no_binary_produced": no_binary,
-                    "exit_code": res.returncode,
-                    "passed": case_passed,
-                }
-            )
+            adversarial_results.append(adv_entry)
 
     total_fns = sum(int(m["functions_validated"]) for m in showcase_results)
     total_cert_eva = sum(int(m["certified_eva_functions"]) for m in showcase_results)

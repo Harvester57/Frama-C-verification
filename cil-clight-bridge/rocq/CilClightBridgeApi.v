@@ -6,7 +6,8 @@
 From Stdlib Require Import ZArith Bool List.
 From CilClightBridge Require Import
   CilBridgeTypes MachdepLockstep CilClightNormalize CilClightValidator
-  MultiTuLink CertifiedEvaDomain CertifiedEvaMemSound CertifiedEvaChecker.
+  MultiTuIdExtern MultiTuLink CertifiedEvaDomain CertifiedEvaMemSound
+  CertifiedEvaChecker CertifiedEvaFlowChecker.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -79,6 +80,29 @@ Definition api_validate_multi_tu (whitelist : list sym_sig) (tus : list tu_unit)
   : validation_result unit :=
   validate_multi_tu whitelist tus.
 
+Definition api_check_id_bijection (err_ctor : Z -> bridge_error)
+  (tbl : list id_binding) : validation_result unit :=
+  check_id_bijection err_ctor tbl.
+
+Definition api_check_tu_id_agreement (err_ctor : Z -> bridge_error)
+  (global_tbl tu_tbl : list id_binding) : validation_result unit :=
+  check_tu_id_agreement err_ctor global_tbl tu_tbl.
+
+Definition api_check_tu_ids_covered (global_syms global_comps : list id_binding)
+  (tus : list tu_unit) : validation_result unit :=
+  check_tu_ids_covered global_syms global_comps tus.
+
+Definition api_validate_extern_spec_table (global_syms : list id_binding)
+  (specs : list extern_spec_entry) : validation_result (list sym_sig) :=
+  validate_extern_spec_table global_syms specs.
+
+Definition api_validate_multi_tu_checked
+  (global_syms global_comps : list id_binding)
+  (tu_sym_tbls tu_comp_tbls : list (list id_binding))
+  (extern_specs : list extern_spec_entry)
+  (tus : list tu_unit) : validation_result unit :=
+  validate_multi_tu_checked global_syms global_comps tu_sym_tbls tu_comp_tbls extern_specs tus.
+
 Definition api_norm_cil_body (ret_ty : btype) (s : cil_stmt) : cil_stmt :=
   norm_cil_body ret_ty s.
 
@@ -102,6 +126,14 @@ Definition api_check_cfg_fixpoint_ext (f : cfg_func) (slots : list mem_slot_inv)
 Definition api_check_cfg_module (entries : list cfg_module_entry)
   : validation_result unit :=
   check_cfg_module entries.
+
+Definition api_check_cfg_fixpoint_flow (f : cfg_func) (init_slots : list flow_slot)
+  (callees : list callee_summary) (inv : flow_inv_map) : validation_result unit :=
+  check_cfg_fixpoint_flow f init_slots callees inv.
+
+Definition api_check_cfg_module_flow (entries : list cfg_flow_module_entry)
+  : validation_result unit :=
+  check_cfg_module_flow entries.
 
 (* API faithfulness theorems (Closed under global context) *)
 
@@ -143,4 +175,29 @@ Theorem api_validate_program_checks_machdep : forall cp kp,
 Proof.
   intros cp kp H. unfold api_validate_program, validate_program in H.
   destruct (check_machdep (cp_machdep cp) (kp_target kp)) as [[]|]; [reflexivity | discriminate].
+Qed.
+
+Theorem api_check_id_bijection_injective : forall err_ctor tbl e1 e2,
+  api_check_id_bijection err_ctor tbl = VOk tt ->
+  In e1 tbl -> In e2 tbl ->
+  ib_id e1 = ib_id e2 -> ib_name e1 = ib_name e2.
+Proof.
+  exact check_id_bijection_injective.
+Qed.
+
+Theorem api_validate_multi_tu_checked_checks_each_tu :
+  forall gsyms gcomps tsyms tcomps especs tus u,
+  api_validate_multi_tu_checked gsyms gcomps tsyms tcomps especs tus = VOk tt ->
+  In u tus ->
+  api_validate_program (tu_cil u) (tu_clight u) = VOk tt.
+Proof.
+  intros gsyms gcomps tsyms tcomps especs tus u Hchk Hin.
+  unfold api_validate_multi_tu_checked, validate_multi_tu_checked, vbind in Hchk.
+  destruct (check_id_bijection CrossTuInterfaceMismatch gsyms) as [[]|]; [|discriminate].
+  destruct (check_id_bijection CrossTuCompositeMismatch gcomps) as [[]|]; [|discriminate].
+  destruct (check_tu_id_tables CrossTuInterfaceMismatch gsyms tsyms tus) as [[]|]; [|discriminate].
+  destruct (check_tu_id_tables CrossTuCompositeMismatch gcomps tcomps tus) as [[]|]; [|discriminate].
+  destruct (check_tu_ids_covered gsyms gcomps tus) as [[]|]; [|discriminate].
+  destruct (validate_extern_spec_table gsyms especs) as [wl|]; [|discriminate].
+  eapply validate_multi_tu_checks_each_tu; eassumption.
 Qed.

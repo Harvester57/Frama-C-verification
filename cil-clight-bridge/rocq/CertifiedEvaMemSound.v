@@ -8,7 +8,7 @@ From compcert.common Require Import Values AST Events Memory Memdata.
 From compcert.cfrontend Require Import Ctypes Cop Clight.
 From CilClightBridge Require Import
   CilBridgeTypes MachdepLockstep ClightEmbedding
-  CertifiedEvaDomain CertifiedEvaBinopSound CertifiedEvaExprSound.
+  CertifiedEvaDomain CertifiedEvaBinopSound CertifiedEvaShiftSound CertifiedEvaExprSound.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -162,7 +162,7 @@ Record callee_summary : Type := mk_callee_summary {
 
 Definition is_supported_mem_btype (t : btype) : bool :=
   match t with
-  | BTint _ _ false | BTlong _ false => true
+  | BTint _ _ false | BTlong _ false | BTfloat BF64 false | BTpointer _ false => true
   | _ => false
   end.
 
@@ -177,6 +177,7 @@ Definition av_of_loaded_btype (t : btype) : abs_val :=
   | BTint BI32 BUnsigned false => AVUInt 0 u32_max
   | BTlong BSigned false => AVI64 i64_min i64_max
   | BTlong BUnsigned false => AVU64 0 u64_max
+  | BTfloat BF64 false => AVFloat64
   | _ => AVTop
   end.
 
@@ -194,26 +195,45 @@ Definition abs_ptr_aligned_ok (av : abs_val) (elem_size elem_align : Z) : bool :
   | _ => false
   end.
 
+Fixpoint ptr_expr_is_aligned (ae : abs_env) (ptr : clight_expr) (al : Z) : bool :=
+  if Z.eqb al 1 then true
+  else
+    match abs_eval_expr ae ptr with
+    | AVBot => true
+    | AVPtr _ ol oh _ =>
+        if Z.eqb ol oh && Z.eqb (Z.modulo ol al) 0 then true
+        else
+          match ptr with
+          | KEBinop op base _ (BTpointer et false) =>
+              (match op with BAdd | BSub => true | _ => false end) &&
+              Z.eqb (Z.modulo (btype_elem_size et) al) 0 &&
+              ptr_expr_is_aligned ae base al
+          | KECast inner (BTpointer _ false) =>
+              ptr_expr_is_aligned ae inner al
+          | _ => false
+          end
+    | AVPtrBound _ _ _ al0 =>
+        if Z.ltb 0 al0 && Z.eqb (Z.modulo al0 al) 0 then true
+        else
+          match ptr with
+          | KEBinop op base _ (BTpointer et false) =>
+              (match op with BAdd | BSub => true | _ => false end) &&
+              Z.eqb (Z.modulo (btype_elem_size et) al) 0 &&
+              ptr_expr_is_aligned ae base al
+          | KECast inner (BTpointer _ false) =>
+              ptr_expr_is_aligned ae inner al
+          | _ => false
+          end
+    | _ => false
+    end.
+
 Definition abs_ptr_expr_aligned_ok (ae : abs_env) (ptr : clight_expr)
   (elem_size elem_align : Z) : bool :=
   if abs_ptr_aligned_ok (abs_eval_expr ae ptr) elem_size elem_align then true
   else
-    match ptr with
-    | KEBinop op base _ (BTpointer et false) =>
-        (match op with BAdd | BSub => true | _ => false end) &&
-        Z.ltb 0 elem_size && Z.ltb 0 elem_align &&
-        Z.eqb (Z.modulo (btype_elem_size et) elem_align) 0 &&
-        abs_ptr_deref_safe (abs_eval_expr ae ptr) elem_size &&
-        match abs_eval_expr ae base with
-        | AVBot => true
-        | AVPtr _ ol0 oh0 _ =>
-            Z.eqb ol0 oh0 && Z.eqb (Z.modulo ol0 elem_align) 0
-        | AVPtrBound _ _ _ al0 =>
-            Z.ltb 0 al0 && Z.eqb (Z.modulo al0 elem_align) 0
-        | _ => false
-        end
-    | _ => false
-    end.
+    Z.ltb 0 elem_size && Z.ltb 0 elem_align &&
+    abs_ptr_deref_safe (abs_eval_expr ae ptr) elem_size &&
+    ptr_expr_is_aligned ae ptr elem_align.
 
 Fixpoint lookup_mem_slot (slots : list mem_slot_inv) (bid off : Z) (ty : btype)
   : option abs_val :=
@@ -249,10 +269,21 @@ Definition slot_preserved_by_store (ptr_av rhs_av : abs_val) (elem_ty : btype)
       if negb (Z.eqb bid (ms_base s)) then true
       else if Z.leb (oh + esz) (ms_off s) || Z.leb (ms_off s + ssz) ol then true
       else
+        let ptr_slot_ok :=
+          match elem_ty, ms_av s with
+          | BTpointer _ false, AVTop => true
+          | BTpointer _ false, AVPtr _ _ _ _ => true
+          | BTpointer _ false, AVPtrBound _ _ _ _ => true
+          | BTpointer _ false, _ => false
+          | _, _ => true
+          end in
         Z.eqb ol oh && Z.eqb ol (ms_off s) &&
         btype_eqb elem_ty (ms_ty s) &&
+        ptr_slot_ok &&
         av_le rhs_av (ms_av s) &&
         av_le rhs_av (av_of_loaded_btype elem_ty)
+  | AVPtrBound ol oh _ _ =>
+      Z.leb (oh + esz) (ms_off s) || Z.leb (ms_off s + ssz) ol
   | _ => false
   end.
 
@@ -293,24 +324,26 @@ Lemma chunk_size_align_eq : forall ty,
   0 < btype_elem_size ty /\ 0 < btype_elem_align ty.
 Proof.
   intros ty Hs.
-  destruct ty as [|sz sg vol|sg vol| | | | | |]; simpl in *; try discriminate;
-    destruct vol; try discriminate;
-    [ destruct sz, sg | destruct sg ];
-    unfold btype_elem_align, btype_elem_size, chunk_of_btype; simpl;
-    try (change Archi.align_int64 with 8); lia.
+  destruct ty as [|sz sg vol|sg vol|fsz vol|et vol| | | |]; simpl in *; try discriminate;
+    try (destruct fsz); destruct vol; try discriminate;
+    [ destruct sz, sg | destruct sg | | ];
+    unfold btype_elem_align, btype_elem_size, chunk_of_btype, AST.Mptr;
+    change Archi.ptr64 with true; simpl;
+    try (change Archi.align_int64 with 8); try (change Archi.align_float64 with 8); lia.
 Qed.
 
 Lemma val_load_result_exact : forall ty mb bs av v,
   is_supported_mem_btype ty = true ->
+  (match ty with BTpointer _ _ => False | _ => True end) ->
   av_le av (av_of_loaded_btype ty) = true ->
   gamma_val mb bs av v ->
   Val.load_result (chunk_of_btype ty) v = v.
 Proof.
-  intros ty mb bs av v Hsup Hle Hg.
+  intros ty mb bs av v Hsup Hnp Hle Hg.
   pose proof (av_le_sound mb bs av (av_of_loaded_btype ty) v Hle Hg) as Hgl.
-  destruct ty as [|sz sg vol|sg vol| | | | | |]; simpl in *; try discriminate;
-    destruct vol; try discriminate;
-    [ destruct sz, sg | destruct sg ]; simpl in *;
+  destruct ty as [|sz sg vol|sg vol|fsz vol|et vol| | | |]; simpl in *; try contradiction; try discriminate;
+    try (destruct fsz); destruct vol; try discriminate;
+    [ destruct sz, sg | destruct sg | destruct Hgl as [f ->]; reflexivity ]; simpl in *;
     destruct Hgl as [n [-> Hn]]; simpl;
     unfold i8_min, i8_max, u8_max, i16_min, i16_max, u16_max in *;
     try reflexivity.
@@ -362,18 +395,71 @@ Definition val_is_nonptr_defined (v : val) : Prop :=
   | _ => True
   end.
 
+Definition val_is_defined_for_btype (ty : btype) (v : val) : Prop :=
+  match ty with
+  | BTpointer _ _ => v <> Vundef
+  | _ => val_is_nonptr_defined v
+  end.
+
+Lemma val_load_result_gamma : forall ty mb bs rhs_av slot_av v,
+  is_supported_mem_btype ty = true ->
+  (match ty, slot_av with
+   | BTpointer _ false, AVTop => True
+   | BTpointer _ false, AVPtr _ _ _ _ => True
+   | BTpointer _ false, AVPtrBound _ _ _ _ => True
+   | BTpointer _ false, _ => False
+   | _, _ => True
+   end) ->
+  av_le rhs_av slot_av = true ->
+  av_le rhs_av (av_of_loaded_btype ty) = true ->
+  gamma_val mb bs rhs_av v ->
+  gamma_val mb bs slot_av (Val.load_result (chunk_of_btype ty) v).
+Proof.
+  intros ty mb bs rhs_av slot_av v Hsup Hps Hle1 Hle2 Hg.
+  destruct ty as [|sz sg vol|sg vol|fsz vol|et vol| | | |]; simpl in Hsup; try discriminate;
+    try (destruct fsz); destruct vol; try discriminate.
+  - rewrite (val_load_result_exact (BTint sz sg false) mb bs rhs_av v eq_refl I Hle2 Hg).
+    eapply av_le_sound; eassumption.
+  - rewrite (val_load_result_exact (BTlong sg false) mb bs rhs_av v eq_refl I Hle2 Hg).
+    eapply av_le_sound; eassumption.
+  - rewrite (val_load_result_exact (BTfloat BF64 false) mb bs rhs_av v eq_refl I Hle2 Hg).
+    eapply av_le_sound; eassumption.
+  - destruct slot_av; simpl in Hps; try contradiction.
+    + destruct rhs_av; simpl in Hle1, Hg; try contradiction; try discriminate.
+      destruct Hg as [ofs [-> Hrest]].
+      change (Val.load_result (chunk_of_btype (BTpointer et false)) (Vptr (fst (mb base_id0)) ofs))
+        with (Vptr (fst (mb base_id0)) ofs).
+      apply (av_le_sound mb bs (AVPtr base_id0 off_lo0 off_hi0 buf_size0)
+               (AVPtr base_id off_lo off_hi buf_size) (Vptr (fst (mb base_id0)) ofs) Hle1).
+      exists ofs; split; [reflexivity | exact Hrest].
+    + destruct rhs_av; simpl in Hle1, Hg; try contradiction; try discriminate.
+      * destruct Hg as [ofs [-> Hrest]].
+        change (Val.load_result (chunk_of_btype (BTpointer et false)) (Vptr (fst (mb base_id)) ofs))
+          with (Vptr (fst (mb base_id)) ofs).
+        apply (av_le_sound mb bs (AVPtr base_id off_lo0 off_hi0 buf_size)
+                 (AVPtrBound off_lo off_hi rem_lo align) (Vptr (fst (mb base_id)) ofs) Hle1).
+        exists ofs; split; [reflexivity | exact Hrest].
+      * destruct Hg as [b [ofs [-> Hrest]]].
+        change (Val.load_result (chunk_of_btype (BTpointer et false)) (Vptr b ofs))
+          with (Vptr b ofs).
+        apply (av_le_sound mb bs (AVPtrBound off_lo0 off_hi0 rem_lo0 align0)
+                 (AVPtrBound off_lo off_hi rem_lo align) (Vptr b ofs) Hle1).
+        exists b, ofs; split; [reflexivity | exact Hrest].
+    + exact I.
+Qed.
+
 Lemma mem_load_typed_bounds : forall ty m b ofs v mb bs,
   is_supported_mem_btype ty = true ->
   Mem.load (chunk_of_btype ty) m b ofs = Some v ->
-  val_is_nonptr_defined v ->
+  val_is_defined_for_btype ty v ->
   gamma_val mb bs (av_of_loaded_btype ty) v.
 Proof.
   intros ty m b ofs v mb bs Hsup Hload Hnu.
   pose proof (Mem.load_type m (chunk_of_btype ty) b ofs v Hload) as Hty.
   pose proof (Mem.load_cast m (chunk_of_btype ty) b ofs v Hload) as Hcst.
-  destruct ty as [|sz sg vol|sg vol| | | | | |]; simpl in *; try discriminate;
-    destruct vol; try discriminate;
-    [ destruct sz, sg | destruct sg ];
+  destruct ty as [|sz sg vol|sg vol|fsz vol|et vol| | | |]; simpl in *; try discriminate;
+    try (destruct fsz); destruct vol; try discriminate;
+    [ destruct sz, sg | destruct sg | destruct v; simpl in *; try contradiction; try discriminate; eexists; reflexivity | exact I ];
     destruct v; simpl in *; try contradiction; try discriminate;
     unfold i8_min, i8_max, u8_max, i16_min, i16_max, u16_max,
            i32_min, i32_max, u32_max, i64_min, i64_max, u64_max in *;
@@ -430,7 +516,7 @@ Lemma abs_ptr_aligned_valid_access : forall mb bs m av ty v,
 Proof.
   intros mb bs m av ty v [Hbsmax Hperm] Hsup Hal Hg.
   pose proof (chunk_size_align_eq ty Hsup) as [Hsz [Halg [Hszp Halgp]]].
-  destruct av as [| | | | |bid ol oh sz|ol oh rem al|]; simpl in *; try contradiction; try discriminate.
+  destruct av as [| | | | |bid ol oh sz|ol oh rem al| |]; simpl in *; try contradiction; try discriminate.
   - (* AVPtr *)
     repeat rewrite andb_true_iff in Hal.
     destruct Hal as [[[[[_ _] Hz] Hoh] Hhi] Hali].
@@ -470,6 +556,220 @@ Proof.
     split; [reflexivity | split; split; assumption].
 Qed.
 
+Lemma ptr_expr_is_aligned_sound : forall ge e le m mb bs ae ptr al b ofs,
+  (forall b0, bs b0 <= u64_max) ->
+  gamma_env mb bs ae le ->
+  0 < al ->
+  abs_expr_ub_free ae ptr = true ->
+  ptr_expr_is_aligned ae ptr al = true ->
+  Clight.eval_expr ge e le m (to_clight_expr ptr) (Vptr b ofs) ->
+  (al | Ptrofs.unsigned ofs).
+Proof.
+  intros ge e le m mb bs ae ptr.
+  induction ptr; intros al b ofs Hbsmax Hge Halp Hub Hal Hev;
+    cbn [ptr_expr_is_aligned] in Hal;
+    (destruct (Z.eqb al 1) eqn:Ea1;
+     [ apply Z.eqb_eq in Ea1; rewrite Ea1; apply Z.divide_1_l |]);
+    pose proof (abs_eval_expr_sound ge e le m mb bs ae _ (Vptr b ofs) Hbsmax Hge Hub Hev) as Hgv;
+    destruct (abs_eval_expr ae _) as [| | | | |bid ol oh sz|ol oh rem al0| |] eqn:Eev;
+      simpl in Hgv, Hal; try contradiction; try discriminate;
+    try (destruct (Z.eqb ol oh && Z.eqb (Z.modulo ol al) 0) eqn:Esing;
+         [ apply andb_true_iff in Esing; destruct Esing as [Eo Hm];
+           apply Z.eqb_eq in Eo; apply Z.eqb_eq in Hm;
+           destruct Hgv as [ofs0 [Heq [_ [_ Hro]]]]; injection Heq as -> ->;
+           replace (Ptrofs.unsigned ofs0) with ol by lia; apply Z.mod_divide; [lia | exact Hm] |]);
+    try (destruct (Z.ltb 0 al0 && Z.eqb (Z.modulo al0 al) 0) eqn:Eal;
+         [ apply andb_true_iff in Eal; destruct Eal as [Hp Hm];
+           apply Z.ltb_lt in Hp; apply Z.eqb_eq in Hm;
+           destruct Hgv as [b0 [ofs0 [Heq [_ [_ [_ [_ Hdiv]]]]]]]; injection Heq as -> ->;
+           eapply Z.divide_trans; [apply Z.mod_divide; [lia | exact Hm] | exact Hdiv] |]);
+    try discriminate.
+  - (* KEBinop AVPtr *)
+    destruct ty as [| | | |et vol| | | |]; try discriminate; destruct vol; try discriminate.
+    repeat rewrite andb_true_iff in Hal; destruct Hal as [[Hop Hmod] Hbase].
+    apply Z.eqb_eq in Hmod.
+    inversion Hev; subst; try (match goal with H : Clight.eval_lvalue _ _ _ _ _ _ _ _ |- _ => inversion H end).
+    lazymatch goal with
+    | Hev1 : Clight.eval_expr _ _ _ _ (to_clight_expr ptr1) ?vp,
+      Hev2 : Clight.eval_expr _ _ _ _ (to_clight_expr ptr2) ?vi,
+      Hsem : Cop.sem_binary_operation _ _ _ _ _ _ _ = Some _ |- _ =>
+        rename Hev1 into Hev_b; rename Hev2 into Hev_i; rename Hsem into Hsem_p
+    end.
+    rewrite !to_clight_expr_typeof in Hsem_p.
+    cbn [abs_expr_ub_free] in Hub; repeat rewrite andb_true_iff in Hub.
+    destruct Hub as [[[[[Ht1 Ht2] Hsm] Hub1] Hub2] Hpa].
+    apply btype_eqb_eq in Ht1; rewrite Ht1 in Hsem_p.
+    pose proof (abs_eval_expr_sound ge e le m mb bs ae ptr1 _ Hbsmax Hge Hub1 Hev_b) as Hgb.
+    pose proof (abs_eval_expr_sound ge e le m mb bs ae ptr2 _ Hbsmax Hge Hub2 Hev_i) as Hgi.
+    pose proof (abs_expr_ub_free_matches_btype ae ptr2 Hub2) as Hmi.
+    assert (Hesz : 0 < btype_elem_size et)
+      by (unfold abs_ptr_arith_ub_free in Hpa; destruct (Z.ltb 0 (btype_elem_size et)) eqn:Ee; [apply Z.ltb_lt; exact Ee | discriminate]).
+    pose proof (ctype_sizeof_elem_eq ge et Hesz) as Heszeq.
+    unfold abs_ptr_arith_ub_free in Hpa; rewrite (proj2 (Z.ltb_lt 0 _) Hesz) in Hpa; simpl in Hpa.
+    destruct (abs_eval_expr ae ptr1) as [| | | | |bid0 ol0 oh0 sz0|ol0 oh0 rem0 al1| |];
+      destruct (abs_eval_expr ae ptr2) as [|l2 h2|l2 h2|l2 h2|l2 h2| | | |];
+      simpl in Hgb, Hgi, Hpa; try contradiction; try discriminate;
+      destruct (clight_typeof ptr2) as [|sz2 sg2 v2f|sg2 v2f| | | | | |]; simpl in Ht2, Hmi; try discriminate;
+      try (destruct sz2, sg2, v2f; simpl in Hmi, Hsm; try contradiction; try discriminate);
+      try (destruct sg2, v2f; simpl in Hmi; try contradiction; try discriminate);
+      destruct op; try discriminate;
+      repeat rewrite andb_true_iff in Hpa;
+      repeat match goal with H : _ /\ _ |- _ => destruct H end;
+      repeat match goal with H : Z.leb _ _ = true |- _ => apply Z.leb_le in H end;
+      repeat match goal with H : Z.ltb _ _ = true |- _ => apply Z.ltb_lt in H end;
+      destruct Hgi as [n [-> Hrn]];
+      try (assert (Hsg_u : Int.signed n = Int.unsigned n)
+             by (unfold Int.signed; destruct (zlt (Int.unsigned n) Int.half_modulus);
+                 [reflexivity | unfold i32_max in Hsm; change Int.half_modulus with 2147483648 in *; lia]));
+      pose proof (mul_pos_bounds l2 _ h2 (btype_elem_size et) Hrn Hesz) as Hmul;
+      lazymatch type of Hgb with
+      | exists _ : ptrofs, _ =>
+          destruct Hgb as [ofs0 [-> [_ [Hbs0 Hro0]]]];
+          pose proof (IHptr1 al (fst (mb bid0)) ofs0 Hbsmax Hge Halp Hub1 Hbase Hev_b) as Hdiv0;
+          cbn [to_ctype to_intsize to_signedness to_attr] in Hsem_p;
+          cbv [Cop.sem_binary_operation to_clight_binop Cop.sem_add Cop.sem_sub
+               Cop.classify_add Cop.classify_sub Ctypes.typeconv Ctypes.remove_attributes
+               Ctypes.change_attributes Cop.sem_add_ptr_int Cop.sem_add_ptr_long Cop.ptrofs_of_int] in Hsem_p;
+          change Archi.ptr64 with true in Hsem_p; cbv beta iota in Hsem_p;
+          rewrite Heszeq in Hsem_p; injection Hsem_p as <- <-;
+          specialize (Hbsmax (fst (mb bid0)));
+          first [ rewrite ptrofs_add_signed_exact by (unfold u64_max in *; lia); exact (proj1 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_sub_signed_exact by (unfold u64_max in *; lia); exact (proj2 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_add_unsigned_exact by (unfold u64_max in *; lia); exact (proj1 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_sub_unsigned_exact by (unfold u64_max in *; lia); exact (proj2 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_add_i64_exact by (unfold u64_max in *; lia); exact (proj1 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_sub_i64_exact by (unfold u64_max in *; lia); exact (proj2 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_add_u64_exact by (unfold u64_max in *; lia); exact (proj1 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_sub_u64_exact by (unfold u64_max in *; lia); exact (proj2 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod)) ]
+      | exists _ : block, _ =>
+          destruct Hgb as [b0 [ofs0 [-> [Hz0 [Hro0 [Hrem0 [Halb0 Hdiv00]]]]]]];
+          pose proof (IHptr1 al b0 ofs0 Hbsmax Hge Halp Hub1 Hbase Hev_b) as Hdiv0;
+          cbn [to_ctype to_intsize to_signedness to_attr] in Hsem_p;
+          cbv [Cop.sem_binary_operation to_clight_binop Cop.sem_add Cop.sem_sub
+               Cop.classify_add Cop.classify_sub Ctypes.typeconv Ctypes.remove_attributes
+               Ctypes.change_attributes Cop.sem_add_ptr_int Cop.sem_add_ptr_long Cop.ptrofs_of_int] in Hsem_p;
+          change Archi.ptr64 with true in Hsem_p; cbv beta iota in Hsem_p;
+          rewrite Heszeq in Hsem_p; injection Hsem_p as <- <-;
+          first [ rewrite ptrofs_add_signed_exact by (unfold u64_max in *; lia); exact (proj1 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_sub_signed_exact by (unfold u64_max in *; lia); exact (proj2 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_add_unsigned_exact by (unfold u64_max in *; lia); exact (proj1 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_sub_unsigned_exact by (unfold u64_max in *; lia); exact (proj2 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_add_i64_exact by (unfold u64_max in *; lia); exact (proj1 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_sub_i64_exact by (unfold u64_max in *; lia); exact (proj2 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_add_u64_exact by (unfold u64_max in *; lia); exact (proj1 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_sub_u64_exact by (unfold u64_max in *; lia); exact (proj2 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod)) ]
+      end.
+  - (* KEBinop AVPtrBound *)
+    destruct ty as [| | | |et vol| | | |]; try discriminate; destruct vol; try discriminate.
+    repeat rewrite andb_true_iff in Hal; destruct Hal as [[Hop Hmod] Hbase].
+    apply Z.eqb_eq in Hmod.
+    inversion Hev; subst; try (match goal with H : Clight.eval_lvalue _ _ _ _ _ _ _ _ |- _ => inversion H end).
+    lazymatch goal with
+    | Hev1 : Clight.eval_expr _ _ _ _ (to_clight_expr ptr1) ?vp,
+      Hev2 : Clight.eval_expr _ _ _ _ (to_clight_expr ptr2) ?vi,
+      Hsem : Cop.sem_binary_operation _ _ _ _ _ _ _ = Some _ |- _ =>
+        rename Hev1 into Hev_b; rename Hev2 into Hev_i; rename Hsem into Hsem_p
+    end.
+    rewrite !to_clight_expr_typeof in Hsem_p.
+    cbn [abs_expr_ub_free] in Hub; repeat rewrite andb_true_iff in Hub.
+    destruct Hub as [[[[[Ht1 Ht2] Hsm] Hub1] Hub2] Hpa].
+    apply btype_eqb_eq in Ht1; rewrite Ht1 in Hsem_p.
+    pose proof (abs_eval_expr_sound ge e le m mb bs ae ptr1 _ Hbsmax Hge Hub1 Hev_b) as Hgb.
+    pose proof (abs_eval_expr_sound ge e le m mb bs ae ptr2 _ Hbsmax Hge Hub2 Hev_i) as Hgi.
+    pose proof (abs_expr_ub_free_matches_btype ae ptr2 Hub2) as Hmi.
+    assert (Hesz : 0 < btype_elem_size et)
+      by (unfold abs_ptr_arith_ub_free in Hpa; destruct (Z.ltb 0 (btype_elem_size et)) eqn:Ee; [apply Z.ltb_lt; exact Ee | discriminate]).
+    pose proof (ctype_sizeof_elem_eq ge et Hesz) as Heszeq.
+    unfold abs_ptr_arith_ub_free in Hpa; rewrite (proj2 (Z.ltb_lt 0 _) Hesz) in Hpa; simpl in Hpa.
+    destruct (abs_eval_expr ae ptr1) as [| | | | |bid0 ol0 oh0 sz0|ol0 oh0 rem0 al1| |];
+      destruct (abs_eval_expr ae ptr2) as [|l2 h2|l2 h2|l2 h2|l2 h2| | | |];
+      simpl in Hgb, Hgi, Hpa; try contradiction; try discriminate;
+      destruct (clight_typeof ptr2) as [|sz2 sg2 v2f|sg2 v2f| | | | | |]; simpl in Ht2, Hmi; try discriminate;
+      try (destruct sz2, sg2, v2f; simpl in Hmi, Hsm; try contradiction; try discriminate);
+      try (destruct sg2, v2f; simpl in Hmi; try contradiction; try discriminate);
+      destruct op; try discriminate;
+      repeat rewrite andb_true_iff in Hpa;
+      repeat match goal with H : _ /\ _ |- _ => destruct H end;
+      repeat match goal with H : Z.leb _ _ = true |- _ => apply Z.leb_le in H end;
+      repeat match goal with H : Z.ltb _ _ = true |- _ => apply Z.ltb_lt in H end;
+      destruct Hgi as [n [-> Hrn]];
+      try (assert (Hsg_u : Int.signed n = Int.unsigned n)
+             by (unfold Int.signed; destruct (zlt (Int.unsigned n) Int.half_modulus);
+                 [reflexivity | unfold i32_max in Hsm; change Int.half_modulus with 2147483648 in *; lia]));
+      pose proof (mul_pos_bounds l2 _ h2 (btype_elem_size et) Hrn Hesz) as Hmul;
+      lazymatch type of Hgb with
+      | exists _ : ptrofs, _ =>
+          destruct Hgb as [ofs0 [-> [_ [Hbs0 Hro0]]]];
+          pose proof (IHptr1 al (fst (mb bid0)) ofs0 Hbsmax Hge Halp Hub1 Hbase Hev_b) as Hdiv0;
+          cbn [to_ctype to_intsize to_signedness to_attr] in Hsem_p;
+          cbv [Cop.sem_binary_operation to_clight_binop Cop.sem_add Cop.sem_sub
+               Cop.classify_add Cop.classify_sub Ctypes.typeconv Ctypes.remove_attributes
+               Ctypes.change_attributes Cop.sem_add_ptr_int Cop.sem_add_ptr_long Cop.ptrofs_of_int] in Hsem_p;
+          change Archi.ptr64 with true in Hsem_p; cbv beta iota in Hsem_p;
+          rewrite Heszeq in Hsem_p; injection Hsem_p as <- <-;
+          specialize (Hbsmax (fst (mb bid0)));
+          first [ rewrite ptrofs_add_signed_exact by (unfold u64_max in *; lia); exact (proj1 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_sub_signed_exact by (unfold u64_max in *; lia); exact (proj2 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_add_unsigned_exact by (unfold u64_max in *; lia); exact (proj1 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_sub_unsigned_exact by (unfold u64_max in *; lia); exact (proj2 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_add_i64_exact by (unfold u64_max in *; lia); exact (proj1 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_sub_i64_exact by (unfold u64_max in *; lia); exact (proj2 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_add_u64_exact by (unfold u64_max in *; lia); exact (proj1 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_sub_u64_exact by (unfold u64_max in *; lia); exact (proj2 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod)) ]
+      | exists _ : block, _ =>
+          destruct Hgb as [b0 [ofs0 [-> [Hz0 [Hro0 [Hrem0 [Halb0 Hdiv00]]]]]]];
+          pose proof (IHptr1 al b0 ofs0 Hbsmax Hge Halp Hub1 Hbase Hev_b) as Hdiv0;
+          cbn [to_ctype to_intsize to_signedness to_attr] in Hsem_p;
+          cbv [Cop.sem_binary_operation to_clight_binop Cop.sem_add Cop.sem_sub
+               Cop.classify_add Cop.classify_sub Ctypes.typeconv Ctypes.remove_attributes
+               Ctypes.change_attributes Cop.sem_add_ptr_int Cop.sem_add_ptr_long Cop.ptrofs_of_int] in Hsem_p;
+          change Archi.ptr64 with true in Hsem_p; cbv beta iota in Hsem_p;
+          rewrite Heszeq in Hsem_p; injection Hsem_p as <- <-;
+          first [ rewrite ptrofs_add_signed_exact by (unfold u64_max in *; lia); exact (proj1 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_sub_signed_exact by (unfold u64_max in *; lia); exact (proj2 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_add_unsigned_exact by (unfold u64_max in *; lia); exact (proj1 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_sub_unsigned_exact by (unfold u64_max in *; lia); exact (proj2 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_add_i64_exact by (unfold u64_max in *; lia); exact (proj1 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_sub_i64_exact by (unfold u64_max in *; lia); exact (proj2 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_add_u64_exact by (unfold u64_max in *; lia); exact (proj1 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod))
+                | rewrite ptrofs_sub_u64_exact by (unfold u64_max in *; lia); exact (proj2 (z_div_add_mul al _ _ _ Halp Hdiv0 Hmod)) ]
+      end.
+  - (* KECast AVPtr *)
+    destruct ty as [| | | |et vol| | | |]; try discriminate; destruct vol; try discriminate.
+    inversion Hev; subst; try (match goal with H : Clight.eval_lvalue _ _ _ _ _ _ _ _ |- _ => inversion H end).
+    lazymatch goal with
+    | Hev1 : Clight.eval_expr _ _ _ _ (to_clight_expr ptr) ?v1,
+      Hsc : Cop.sem_cast _ _ _ _ = Some _ |- _ =>
+        rewrite to_clight_expr_typeof in Hsc;
+        cbn [abs_expr_ub_free] in Hub; apply andb_true_iff in Hub; destruct Hub as [Hub1 Hc];
+        cbn [abs_eval_expr] in Eev; unfold abs_eval_cast in Eev;
+        destruct (abs_eval_expr ae ptr) as [| | | | | | | |]; try discriminate;
+          destruct (clight_typeof ptr) as [|? sg0 v0|sg0 v0| |? pvol| | | |];
+          try (destruct sg0, v0); try (destruct pvol); try discriminate;
+          try (match goal with H : context [if ?b then Some _ else None] |- _ => destruct b; simpl in H; discriminate end);
+          cbn [to_ctype] in Hsc; unfold Cop.sem_cast, Cop.classify_cast in Hsc; simpl in Hsc;
+          destruct v1; try discriminate; injection Hsc as <- <-;
+          eapply IHptr; eassumption
+    end.
+  - (* KECast AVPtrBound *)
+    destruct ty as [| | | |et vol| | | |]; try discriminate; destruct vol; try discriminate.
+    inversion Hev; subst; try (match goal with H : Clight.eval_lvalue _ _ _ _ _ _ _ _ |- _ => inversion H end).
+    lazymatch goal with
+    | Hev1 : Clight.eval_expr _ _ _ _ (to_clight_expr ptr) ?v1,
+      Hsc : Cop.sem_cast _ _ _ _ = Some _ |- _ =>
+        rewrite to_clight_expr_typeof in Hsc;
+        cbn [abs_expr_ub_free] in Hub; apply andb_true_iff in Hub; destruct Hub as [Hub1 Hc];
+        cbn [abs_eval_expr] in Eev; unfold abs_eval_cast in Eev;
+        destruct (abs_eval_expr ae ptr) as [| | | | | | | |]; try discriminate;
+          destruct (clight_typeof ptr) as [|? sg0 v0|sg0 v0| |? pvol| | | |];
+          try (destruct sg0, v0); try (destruct pvol); try discriminate;
+          try (match goal with H : context [if ?b then Some _ else None] |- _ => destruct b; simpl in H; discriminate end);
+          cbn [to_ctype] in Hsc; unfold Cop.sem_cast, Cop.classify_cast in Hsc; simpl in Hsc;
+          destruct v1; try discriminate; injection Hsc as <- <-;
+          eapply IHptr; eassumption
+    end.
+Qed.
+
 Lemma abs_ptr_expr_aligned_valid_access : forall ge e le m mb bs ae ptr ty v,
   mem_bounds_ok bs m ->
   gamma_env mb bs ae le ->
@@ -488,38 +788,14 @@ Proof.
   unfold abs_ptr_expr_aligned_ok in Hal.
   destruct (abs_ptr_aligned_ok (abs_eval_expr ae ptr) (btype_elem_size ty) (btype_elem_align ty)) eqn:Ea.
   - eapply abs_ptr_aligned_valid_access; eauto. split; assumption.
-  - destruct ptr; try discriminate.
-    destruct ty0 as [| | | |et vol| | | |]; try discriminate; destruct vol; try discriminate.
-    repeat rewrite andb_true_iff in Hal.
-    destruct Hal as [[[[[Hop Hszp] Halgp] Hmod] Hdsafe] Hbase].
-    apply Z.ltb_lt in Hszp; apply Z.ltb_lt in Halgp; apply Z.eqb_eq in Hmod.
+  - repeat rewrite andb_true_iff in Hal.
+    destruct Hal as [[[Hszp Halgp] Hdsafe] Halg_e].
+    apply Z.ltb_lt in Hszp; apply Z.ltb_lt in Halgp.
     pose proof (chunk_size_align_eq ty Hsup) as [Hsz_eq [Halg_eq _]].
-    (* Extract concrete pointer & alignment from base +/- idx * esz *)
-    inversion Hev; subst;
-      try (match goal with H : Clight.eval_lvalue _ _ _ _ _ _ _ _ |- _ => inversion H end).
-    lazymatch goal with
-    | Hev1 : Clight.eval_expr _ _ _ _ (to_clight_expr ptr1) ?vp,
-      Hev2 : Clight.eval_expr _ _ _ _ (to_clight_expr ptr2) ?vi,
-      Hsem : Cop.sem_binary_operation _ _ _ _ _ _ _ = Some _ |- _ =>
-        rename Hev1 into Hev_b; rename Hev2 into Hev_i; rename Hsem into Hsem_p
-    end.
-    rewrite !to_clight_expr_typeof in Hsem_p.
-    cbn [abs_expr_ub_free] in Hub.
-    repeat rewrite andb_true_iff in Hub.
-    destruct Hub as [[[[Ht1 Ht2] Hub1] Hub2] Hpa].
-    apply btype_eqb_eq in Ht1. rewrite Ht1 in Hsem_p.
-    pose proof (abs_eval_expr_sound ge e le m mb bs ae ptr1 _ Hbsmax Hge Hub1 Hev_b) as Hgb.
-    pose proof (abs_eval_expr_sound ge e le m mb bs ae ptr2 _ Hbsmax Hge Hub2 Hev_i) as Hgi.
-    pose proof (abs_expr_ub_free_matches_btype ae ptr2 Hub2) as Hmi.
-    assert (Hesz : 0 < btype_elem_size et).
-    { unfold abs_ptr_arith_ub_free in Hpa.
-      destruct (Z.ltb 0 (btype_elem_size et)) eqn:Ee; [apply Z.ltb_lt; exact Ee | discriminate]. }
-    pose proof (ctype_sizeof_elem_eq ge et Hesz) as Heszeq.
-    (* First get valid range from Hdsafe + Hgv *)
     assert (Hrange : exists b ofs,
       v = Vptr b ofs /\ 0 <= Ptrofs.unsigned ofs /\
       Ptrofs.unsigned ofs + size_chunk (chunk_of_btype ty) <= bs b).
-    { destruct (abs_eval_expr ae (KEBinop op ptr1 ptr2 (BTpointer et false))) as [| | | | |bid ol oh sz|ol oh rem al|];
+    { destruct (abs_eval_expr ae ptr) as [| | | | |bid ol oh sz|ol oh rem al| |];
         simpl in *; try contradiction; try discriminate.
       - repeat rewrite andb_true_iff in Hdsafe; destruct Hdsafe as [[[H1 H2] H3] H4].
         apply Z.leb_le in H2; apply Z.leb_le in H3; apply Z.leb_le in H4.
@@ -530,98 +806,16 @@ Proof.
         destruct Hgv as [b [ofs [-> [_ [Hro [Hrem _]]]]]]. exists b, ofs. rewrite Hsz_eq.
         split; [reflexivity | split; lia]. }
     destruct Hrange as [b [ofs [Hv_eq [Hofs0 Hofshi]]]].
-    exists b, ofs.
+    subst v. exists b, ofs.
     assert (Hrpw : Mem.range_perm m b (Ptrofs.unsigned ofs)
-                     (Ptrofs.unsigned ofs + size_chunk (chunk_of_btype ty)) Cur Writable).
-    { unfold Mem.range_perm. intros o Ho. apply Hperm. lia. }
+                     (Ptrofs.unsigned ofs + size_chunk (chunk_of_btype ty)) Cur Writable)
+      by (unfold Mem.range_perm; intros o Ho; apply Hperm; lia).
     assert (Hrpr : Mem.range_perm m b (Ptrofs.unsigned ofs)
-                     (Ptrofs.unsigned ofs + size_chunk (chunk_of_btype ty)) Cur Readable).
-    { unfold Mem.range_perm. intros o Ho. eapply Mem.perm_implies; [apply Hrpw; exact Ho | constructor]. }
-    (* Prove alignment (btype_elem_align ty | Ptrofs.unsigned ofs) *)
-    assert (Hdiv_ofs : (align_chunk (chunk_of_btype ty) | Ptrofs.unsigned ofs)).
-    { rewrite Halg_eq.
-      assert (Hbase_div : exists b0 ofs0,
-        (btype_elem_align ty | Ptrofs.unsigned ofs0) /\
-        match abs_eval_expr ae ptr1 with
-        | AVPtr bid _ _ _ => b0 = fst (mb bid)
-        | _ => True
-        end /\
-        (match op with
-         | BAdd => exists idx, Ptrofs.unsigned ofs = Ptrofs.unsigned ofs0 + idx * btype_elem_size et
-         | BSub => exists idx, Ptrofs.unsigned ofs = Ptrofs.unsigned ofs0 - idx * btype_elem_size et
-         | _ => False
-         end)).
-      { assert (Hity : clight_typeof ptr2 = BTint BI32 BSigned false \/
-                       clight_typeof ptr2 = BTint BI32 BUnsigned false \/
-                       clight_typeof ptr2 = BTlong BSigned false \/
-                       clight_typeof ptr2 = BTlong BUnsigned false).
-        { repeat rewrite orb_true_iff in Ht2.
-          destruct Ht2 as [[[E|E]|E]|E]; apply btype_eqb_eq in E; auto. }
-        unfold abs_ptr_arith_ub_free in Hpa.
-        rewrite (proj2 (Z.ltb_lt 0 _) Hesz) in Hpa; simpl in Hpa.
-        destruct (abs_eval_expr ae ptr1) as [| | | | |bid ol0 oh0 sz0|ol0 oh0 rem0 al0|];
-          simpl in Hbase, Hgb, Hpa; try contradiction; try discriminate;
-          destruct (abs_eval_expr ae ptr2) as [|l2 h2|l2 h2|l2 h2|l2 h2| | |];
-          simpl in Hgi, Hpa; try contradiction; try discriminate;
-          destruct Hity as [Ety | [Ety | [Ety | Ety]]]; rewrite Ety in Hsem_p, Hmi;
-          simpl in Hmi; try contradiction;
-          destruct op; try discriminate;
-          repeat rewrite andb_true_iff in Hpa;
-          repeat match goal with H : _ /\ _ |- _ => destruct H end;
-          repeat match goal with H : Z.leb _ _ = true |- _ => apply Z.leb_le in H end;
-          repeat match goal with H : Z.ltb _ _ = true |- _ => apply Z.ltb_lt in H end;
-          destruct Hgi as [n [-> Hrn]];
-          pose proof (mul_pos_bounds l2 _ h2 (btype_elem_size et) Hrn Hesz) as Hmul;
-          lazymatch type of Hgb with
-          | exists _ : ptrofs, _ =>
-              apply andb_true_iff in Hbase; destruct Hbase as [Hbase_eq Hbase_mod];
-              apply Z.eqb_eq in Hbase_eq; apply Z.eqb_eq in Hbase_mod;
-              destruct Hgb as [ofs0 [-> [_ [Hbs0 Hro0]]]];
-              cbn [to_ctype to_intsize to_signedness to_attr] in Hsem_p;
-              cbv [Cop.sem_binary_operation to_clight_binop Cop.sem_add Cop.sem_sub
-                   Cop.classify_add Cop.classify_sub Ctypes.typeconv Ctypes.remove_attributes
-                   Ctypes.change_attributes Cop.sem_add_ptr_int Cop.sem_add_ptr_long Cop.ptrofs_of_int] in Hsem_p;
-              change Archi.ptr64 with true in Hsem_p; cbv beta iota in Hsem_p;
-              rewrite Heszeq, Hv_eq in Hsem_p; injection Hsem_p as <- <-;
-              specialize (Hbsmax (fst (mb bid)));
-              exists (fst (mb bid)), ofs0; repeat split;
-              [ replace (Ptrofs.unsigned ofs0) with ol0 by lia; apply Z.mod_divide; [lia | exact Hbase_mod]
-              | eexists;
-                first [ rewrite ptrofs_add_signed_exact by (unfold u64_max in *; lia)
-                      | rewrite ptrofs_sub_signed_exact by (unfold u64_max in *; lia)
-                      | rewrite ptrofs_add_unsigned_exact by (unfold u64_max in *; lia)
-                      | rewrite ptrofs_sub_unsigned_exact by (unfold u64_max in *; lia)
-                      | rewrite ptrofs_add_i64_exact by (unfold u64_max in *; lia)
-                      | rewrite ptrofs_sub_i64_exact by (unfold u64_max in *; lia)
-                      | rewrite ptrofs_add_u64_exact by (unfold u64_max in *; lia)
-                      | rewrite ptrofs_sub_u64_exact by (unfold u64_max in *; lia) ]; reflexivity ]
-          | exists _ : block, _ =>
-              apply andb_true_iff in Hbase; destruct Hbase as [Hal0p Hbase_mod];
-              apply Z.ltb_lt in Hal0p; apply Z.eqb_eq in Hbase_mod;
-              destruct Hgb as [b0 [ofs0 [-> [Hz0 [Hro0 [Hrem0 [Halb0 Hdiv0]]]]]]];
-              cbn [to_ctype to_intsize to_signedness to_attr] in Hsem_p;
-              cbv [Cop.sem_binary_operation to_clight_binop Cop.sem_add Cop.sem_sub
-                   Cop.classify_add Cop.classify_sub Ctypes.typeconv Ctypes.remove_attributes
-                   Ctypes.change_attributes Cop.sem_add_ptr_int Cop.sem_add_ptr_long Cop.ptrofs_of_int] in Hsem_p;
-              change Archi.ptr64 with true in Hsem_p; cbv beta iota in Hsem_p;
-              rewrite Heszeq, Hv_eq in Hsem_p; injection Hsem_p as <- <-;
-              exists b0, ofs0; repeat split;
-              [ eapply Z.divide_trans; [apply Z.mod_divide; [lia | exact Hbase_mod] | exact Hdiv0]
-              | eexists;
-                first [ rewrite ptrofs_add_signed_exact by (unfold u64_max in *; lia)
-                      | rewrite ptrofs_sub_signed_exact by (unfold u64_max in *; lia)
-                      | rewrite ptrofs_add_unsigned_exact by (unfold u64_max in *; lia)
-                      | rewrite ptrofs_sub_unsigned_exact by (unfold u64_max in *; lia)
-                      | rewrite ptrofs_add_i64_exact by (unfold u64_max in *; lia)
-                      | rewrite ptrofs_sub_i64_exact by (unfold u64_max in *; lia)
-                      | rewrite ptrofs_add_u64_exact by (unfold u64_max in *; lia)
-                      | rewrite ptrofs_sub_u64_exact by (unfold u64_max in *; lia) ]; reflexivity ]
-          end. }
-      destruct Hbase_div as [b0 [ofs0 [Hdiv0 [_ Hstep]]]].
-      destruct op; try contradiction; destruct Hstep as [idx Heq]; rewrite Heq.
-      - exact (proj1 (z_div_add_mul (btype_elem_align ty) (Ptrofs.unsigned ofs0) idx (btype_elem_size et) Halgp Hdiv0 Hmod)).
-      - exact (proj2 (z_div_add_mul (btype_elem_align ty) (Ptrofs.unsigned ofs0) idx (btype_elem_size et) Halgp Hdiv0 Hmod)). }
-    split; [exact Hv_eq | split; split; assumption].
+                     (Ptrofs.unsigned ofs + size_chunk (chunk_of_btype ty)) Cur Readable)
+      by (unfold Mem.range_perm; intros o Ho; eapply Mem.perm_implies; [apply Hrpw; exact Ho | constructor]).
+    assert (Hdiv : (align_chunk (chunk_of_btype ty) | Ptrofs.unsigned ofs)).
+    { rewrite Halg_eq. eapply ptr_expr_is_aligned_sound; eauto. }
+    split; [reflexivity | split; split; assumption].
 Qed.
 
 Theorem abs_load_valid_access : forall ge e le m mb bs ae ptr ty v,
@@ -691,35 +885,46 @@ Proof.
   unfold slots_preserved_by_store in Hpres.
   rewrite forallb_forall in Hpres. specialize (Hpres s Hin).
   unfold slot_preserved_by_store in Hpres.
-  destruct ptr_av as [| | | | |bid ol oh sz| |]; simpl in *; try contradiction; try discriminate.
-  destruct Hgp as [ofs0 [Heqp [_ [_ Hro]]]]. injection Heqp as -> ->.
-  destruct (negb (Z.eqb bid (ms_base s))) eqn:Ebid.
-  - (* Disjoint base block -> Mem.load_store_other *)
-    apply negb_true_iff, Z.eqb_neq in Ebid.
-    destruct (Hms s Hin) as [v0 [Hld0 Hg0]].
-    exists v0. split; [|exact Hg0].
-    rewrite (Mem.load_store_other _ _ _ _ _ _ Hst); [exact Hld0 |].
-    left. intro Heqb. apply Ebid. apply Hinj. symmetry; exact Heqb.
-  - apply negb_false_iff, Z.eqb_eq in Ebid.
-    destruct (Z.leb (oh + btype_elem_size ty) (ms_off s) || Z.leb (ms_off s + btype_elem_size (ms_ty s)) ol) eqn:Edisj.
-    + (* Disjoint offset range -> Mem.load_store_other *)
+  destruct ptr_av as [| | | | |bid ol oh sz|ol oh rem al| |]; simpl in *; try contradiction; try discriminate.
+  - (* AVPtr *)
+    destruct Hgp as [ofs0 [Heqp [_ [_ Hro]]]]. injection Heqp as -> ->.
+    destruct (negb (Z.eqb bid (ms_base s))) eqn:Ebid.
+    + (* Disjoint base block -> Mem.load_store_other *)
+      apply negb_true_iff, Z.eqb_neq in Ebid.
       destruct (Hms s Hin) as [v0 [Hld0 Hg0]].
       exists v0. split; [|exact Hg0].
-      pose proof (chunk_size_align_eq ty Hsup) as [Hsz1 _].
-      pose proof (chunk_size_align_eq (ms_ty s) (Hssup s Hin)) as [Hsz2 _].
       rewrite (Mem.load_store_other _ _ _ _ _ _ Hst); [exact Hld0 |].
-      apply orb_true_iff in Edisj; destruct Edisj as [E1|E2]; apply Z.leb_le in E1 || apply Z.leb_le in E2;
-        [right; right; rewrite Hsz1; lia | right; left; rewrite Hsz2; lia].
-    + (* Exact matching slot -> Mem.load_store_same *)
-      repeat rewrite andb_true_iff in Hpres.
-      destruct Hpres as [[[[Hoo Hof] Htyeq] Hle1] Hle2].
-      apply Z.eqb_eq in Hoo; apply Z.eqb_eq in Hof; apply btype_eqb_eq in Htyeq.
-      rewrite <- Ebid, <- Htyeq.
-      replace (ms_off s) with (Ptrofs.unsigned ofs0) by lia.
-      exists v_wr. split.
-      * rewrite (Mem.load_store_same _ _ _ _ _ _ Hst). f_equal.
-        eapply val_load_result_exact; eauto.
-      * eapply av_le_sound; eauto.
+      left. intro Heqb. apply Ebid. apply Hinj. symmetry; exact Heqb.
+    + apply negb_false_iff, Z.eqb_eq in Ebid.
+      destruct (Z.leb (oh + btype_elem_size ty) (ms_off s) || Z.leb (ms_off s + btype_elem_size (ms_ty s)) ol) eqn:Edisj.
+      * (* Disjoint offset range -> Mem.load_store_other *)
+        destruct (Hms s Hin) as [v0 [Hld0 Hg0]].
+        exists v0. split; [|exact Hg0].
+        pose proof (chunk_size_align_eq ty Hsup) as [Hsz1 _].
+        pose proof (chunk_size_align_eq (ms_ty s) (Hssup s Hin)) as [Hsz2 _].
+        rewrite (Mem.load_store_other _ _ _ _ _ _ Hst); [exact Hld0 |].
+        apply orb_true_iff in Edisj; destruct Edisj as [E1|E2]; apply Z.leb_le in E1 || apply Z.leb_le in E2;
+          [right; right; rewrite Hsz1; lia | right; left; rewrite Hsz2; lia].
+      * (* Exact matching slot -> Mem.load_store_same *)
+        repeat rewrite andb_true_iff in Hpres.
+        destruct Hpres as [[[[[Hoo Hof] Htyeq] Hps] Hle1] Hle2].
+        apply Z.eqb_eq in Hoo; apply Z.eqb_eq in Hof; apply btype_eqb_eq in Htyeq.
+        rewrite <- Ebid, <- Htyeq.
+        replace (ms_off s) with (Ptrofs.unsigned ofs0) by lia.
+        exists (Val.load_result (chunk_of_btype ty) v_wr). split.
+        -- apply (Mem.load_store_same _ _ _ _ _ _ Hst).
+        -- eapply val_load_result_gamma; [exact Hsup | | exact Hle1 | exact Hle2 | exact Hgr].
+           destruct ty as [| | | |? v0| | | |]; try exact I; destruct v0; try exact I;
+           destruct (ms_av s); simpl in Hps; try discriminate; exact I.
+  - (* AVPtrBound disjoint offset *)
+    destruct Hgp as [b0 [ofs0 [Heqp [_ [Hro _]]]]]. injection Heqp as -> ->.
+    destruct (Hms s Hin) as [v0 [Hld0 Hg0]].
+    exists v0. split; [|exact Hg0].
+    pose proof (chunk_size_align_eq ty Hsup) as [Hsz1 _].
+    pose proof (chunk_size_align_eq (ms_ty s) (Hssup s Hin)) as [Hsz2 _].
+    rewrite (Mem.load_store_other _ _ _ _ _ _ Hst); [exact Hld0 |].
+    apply orb_true_iff in Hpres; destruct Hpres as [E1|E2]; apply Z.leb_le in E1 || apply Z.leb_le in E2;
+      [right; right; rewrite Hsz1; lia | right; left; rewrite Hsz2; lia].
 Qed.
 
 (* ========================================================================= *)
@@ -935,8 +1140,8 @@ Lemma refine_av_cmp_sound_val : forall mb bs op av1 av2 v1 v2 b,
   gamma_val mb bs (refine_av_cmp (flip_cmp_op op') av2 av1) v2.
 Proof.
   intros mb bs op av1 av2 v1 v2 b Hcmp Hg1 Hg2 Hres.
-  destruct av1 as [|l1 h1|l1 h1|l1 h1|l1 h1| | |];
-    destruct av2 as [|l2 h2|l2 h2|l2 h2|l2 h2| | |];
+  destruct av1 as [|l1 h1|l1 h1|l1 h1|l1 h1| | | |];
+    destruct av2 as [|l2 h2|l2 h2|l2 h2|l2 h2| | | |];
     simpl in *; try contradiction; try (split; assumption);
     destruct Hg1 as [n1 [-> Hn1]]; destruct Hg2 as [n2 [-> Hn2]];
     [ pose proof (cmp_holds_val_i32s op n1 n2 Hcmp b Hres) as Hc

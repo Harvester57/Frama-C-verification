@@ -16,6 +16,19 @@ Open Scope Z_scope.
 (* 1. Signed i32 binary operations                                           *)
 (* ========================================================================= *)
 
+Lemma z_rem_nonneg_bounds : forall x y h1 h2,
+  0 <= x <= h1 -> 0 < y <= h2 ->
+  0 <= Z.rem x y <= Z.min h1 (h2 - 1).
+Proof.
+  intros x y h1 h2 [Hx0 Hx1] [Hy0 Hy2].
+  pose proof (Z.rem_nonneg x y ltac:(lia) ltac:(lia)) as Hr0.
+  pose proof (Z.rem_bound_pos x y ltac:(lia) ltac:(lia)) as [_ Hr1].
+  pose proof (Z.quot_rem x y) as Hqr.
+  pose proof (Z.quot_pos x y ltac:(lia) ltac:(lia)) as Hq0.
+  assert (Hle : Z.rem x y <= x) by nia.
+  lia.
+Qed.
+
 Lemma int_signed_add_exact : forall n1 n2,
   i32_min <= Int.signed n1 + Int.signed n2 <= i32_max ->
   Int.signed (Int.add n1 n2) = Int.signed n1 + Int.signed n2.
@@ -123,13 +136,21 @@ Proof.
     rewrite Int.signed_repr by exact Hq_rng. exact Hqb.
   - (* BMod *)
     destruct (Z.ltb 0 l2) eqn:Epos; [|exact I].
-    apply Z.ltb_lt in Epos. simpl.
-    exists (Int.mods n1 n2). split; [reflexivity |].
-    unfold Int.mods.
-    pose proof (z_rem_bounds (Int.signed n1) (Int.signed n2) h2 ltac:(lia)) as Hrb.
-    rewrite Int.signed_repr; [exact Hrb |].
-    unfold i32_min, i32_max in *.
-    change Int.min_signed with (-2147483648). change Int.max_signed with 2147483647. lia.
+    apply Z.ltb_lt in Epos.
+    destruct (Z.leb 0 l1) eqn:El1; simpl.
+    + apply Z.leb_le in El1.
+      exists (Int.mods n1 n2). split; [reflexivity |].
+      unfold Int.mods.
+      pose proof (z_rem_nonneg_bounds (Int.signed n1) (Int.signed n2) h1 h2 ltac:(lia) ltac:(lia)) as Hrb.
+      rewrite Int.signed_repr; [exact Hrb |].
+      unfold i32_min, i32_max in *.
+      change Int.min_signed with (-2147483648). change Int.max_signed with 2147483647. lia.
+    + exists (Int.mods n1 n2). split; [reflexivity |].
+      unfold Int.mods.
+      pose proof (z_rem_bounds (Int.signed n1) (Int.signed n2) h2 ltac:(lia)) as Hrb.
+      rewrite Int.signed_repr; [exact Hrb |].
+      unfold i32_min, i32_max in *.
+      change Int.min_signed with (-2147483648). change Int.max_signed with 2147483647. lia.
   - (* BAnd *)
     destruct (Z.leb 0 l1 && Z.leb 0 l2) eqn:Eb1; simpl.
     + apply andb_true_iff in Eb1; destruct Eb1 as [H1 H2]; apply Z.leb_le in H1; apply Z.leb_le in H2.
@@ -334,13 +355,21 @@ Proof.
     rewrite Int64.signed_repr by exact Hq_rng. exact Hqb.
   - (* BMod *)
     destruct (Z.ltb 0 l2) eqn:Epos; [|exact I].
-    apply Z.ltb_lt in Epos. simpl.
-    exists (Int64.mods n1 n2). split; [reflexivity |].
-    unfold Int64.mods.
-    pose proof (z_rem_bounds (Int64.signed n1) (Int64.signed n2) h2 ltac:(lia)) as Hrb.
-    rewrite Int64.signed_repr; [exact Hrb |].
-    unfold i64_min, i64_max in *.
-    change Int64.min_signed with (-9223372036854775808). change Int64.max_signed with 9223372036854775807. lia.
+    apply Z.ltb_lt in Epos.
+    destruct (Z.leb 0 l1) eqn:El1; simpl.
+    + apply Z.leb_le in El1.
+      exists (Int64.mods n1 n2). split; [reflexivity |].
+      unfold Int64.mods.
+      pose proof (z_rem_nonneg_bounds (Int64.signed n1) (Int64.signed n2) h1 h2 ltac:(lia) ltac:(lia)) as Hrb.
+      rewrite Int64.signed_repr; [exact Hrb |].
+      unfold i64_min, i64_max in *.
+      change Int64.min_signed with (-9223372036854775808). change Int64.max_signed with 9223372036854775807. lia.
+    + exists (Int64.mods n1 n2). split; [reflexivity |].
+      unfold Int64.mods.
+      pose proof (z_rem_bounds (Int64.signed n1) (Int64.signed n2) h2 ltac:(lia)) as Hrb.
+      rewrite Int64.signed_repr; [exact Hrb |].
+      unfold i64_min, i64_max in *.
+      change Int64.min_signed with (-9223372036854775808). change Int64.max_signed with 9223372036854775807. lia.
   - (* BAnd *)
     destruct (Z.leb 0 l1 && Z.leb 0 l2) eqn:Eb1; simpl.
     + apply andb_true_iff in Eb1; destruct Eb1 as [H1 H2]; apply Z.leb_le in H1; apply Z.leb_le in H2.
@@ -619,30 +648,50 @@ Theorem abs_eval_cast_sound : forall src_ty dst_ty av v v' m mb bs,
   gamma_val mb bs (abs_eval_cast src_ty dst_ty av) v'.
 Proof.
   intros src_ty dst_ty av v v' m mb bs Hub Hg Hcast.
-  unfold abs_cast_ub_free in Hub; unfold abs_eval_cast in *; cbv zeta in *.
-  destruct av as [|lo hi|lo hi|lo hi|lo hi| | |]; simpl in *; try contradiction;
-    try (destruct src_ty as [|? sg v0|sg v0| | | | | |]; try (destruct sg, v0); simpl in Hub; discriminate).
+  destruct av as [|lo hi|lo hi|lo hi|lo hi|bid ol oh sz|ol oh rem al| |];
+    [cbn [gamma_val] in Hg; contradiction | | | | | | | |].
   - (* AVInt lo hi *)
-    destruct src_ty as [|ssz ssg svol|lsg lvol| | | | | |];
-      try (destruct lsg, lvol); simpl in *; try discriminate;
-    destruct ssg; simpl in *; try discriminate; destruct svol; simpl in *; try discriminate.
-    destruct (Z.leb lo hi && Z.leb i32_min lo && Z.leb hi i32_max) eqn:Hwf; [|discriminate].
-    repeat rewrite andb_true_iff in Hwf. destruct Hwf as [[Hlh Hlo] Hhi].
-    apply Z.leb_le in Hlh; apply Z.leb_le in Hlo; apply Z.leb_le in Hhi.
-    destruct Hg as [n [-> Hn]].
-    unfold i32_min, i32_max in *.
-    destruct dst_ty as [|dsz dsg dvol|dsg dvol| | | | | |]; simpl in *; try discriminate.
+    destruct src_ty as [|ssz ssg svol|lsg lvol|fsz fvol|pet pvol| | | |];
+      try (destruct lsg, lvol; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (destruct fsz, fvol; destruct dst_ty as [| | |dfsz dvol| | | | |]; try (destruct dfsz, dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (destruct pvol; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
+    destruct ssg; [| destruct svol; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate].
+    destruct svol; [destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate |].
+    destruct dst_ty as [|dsz dsg dvol|dsg dvol|dfsz dvol|det dvol| | | |];
+      try (cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub; cbv zeta in Hub; destruct (Z.leb lo hi && Z.leb i32_min lo && Z.leb hi i32_max); discriminate).
+    3: { destruct dfsz, dvol; cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
+         try (destruct (Z.leb lo hi && Z.leb i32_min lo && Z.leb hi i32_max); discriminate).
+         destruct (Z.leb lo hi && Z.leb i32_min lo && Z.leb hi i32_max); [|discriminate].
+         destruct Hg as [n [-> _]]. destruct ssz; cbn [to_ctype to_intsize to_signedness to_attr to_floatsize] in Hcast;
+         unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast; injection Hcast as <-; eexists; reflexivity. }
+    3: { destruct dvol; cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
+         [destruct (Z.leb lo hi && Z.leb i32_min lo && Z.leb hi i32_max); discriminate
+         | destruct (Z.leb lo hi && Z.leb i32_min lo && Z.leb hi i32_max); exact I]. }
+    all: cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
+         destruct (Z.leb lo hi && Z.leb i32_min lo && Z.leb hi i32_max) eqn:Hwf;
+         try (destruct dsz, dsg, dvol; discriminate);
+         try (destruct dsg, dvol; discriminate);
+         repeat rewrite andb_true_iff in Hwf; destruct Hwf as [[Hlh Hlo] Hhi];
+         apply Z.leb_le in Hlh; apply Z.leb_le in Hlo; apply Z.leb_le in Hhi;
+         destruct Hg as [n [-> Hn]];
+         unfold i32_min, i32_max in Hlo, Hhi.
     + (* BTint dsz dsg dvol *)
-      destruct dsz, dsg, dvol; simpl in *; try discriminate;
+      destruct dsz, dsg, dvol; cbn in Hub; try discriminate;
+      cbn [to_ctype to_intsize to_signedness to_attr] in Hcast;
+      cbn [int_bounds_of_btype];
       rewrite sem_cast_int_to_int in Hcast;
         unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast;
         try (injection Hcast as <-).
       * (* BI8 BSigned *)
-        destruct (Z.leb i8_min lo && Z.leb hi i8_max) eqn:Ef; [|discriminate].
-        apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
-        unfold i8_min, i8_max in *. simpl.
-        exists (Int.sign_ext 8 n). split; [reflexivity |].
-        rewrite int_sign_ext_exact by (change Int.zwordsize with 32; change (2 ^ (8 - 1)) with 128; lia). lia.
+        destruct (Z.leb i8_min lo && Z.leb hi i8_max) eqn:Ef; simpl.
+        -- apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
+           unfold i8_min, i8_max in *. exists (Int.sign_ext 8 n). split; [reflexivity |].
+           rewrite int_sign_ext_exact by (change Int.zwordsize with 32; change (2 ^ (8 - 1)) with 128; lia). lia.
+        -- exists (Int.sign_ext 8 n). split; [reflexivity |].
+           pose proof (Int.sign_ext_range 8 n ltac:(change Int.zwordsize with 32; lia)) as [Hs1 Hs2].
+           rewrite two_p_equiv in Hs1, Hs2 by lia. change (2 ^ (8 - 1)) with 128 in Hs1, Hs2.
+           unfold i8_min, i8_max. lia.
       * (* BI8 BUnsigned *)
         destruct (Z.leb 0 lo && Z.leb hi u8_max) eqn:Ef; simpl.
         -- apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
@@ -653,11 +702,14 @@ Proof.
            pose proof (int_zero_ext_range 8 n ltac:(change Int.zwordsize with 32; lia)).
            unfold u8_max; change (2 ^ 8) with 256 in H; lia.
       * (* BI16 BSigned *)
-        destruct (Z.leb i16_min lo && Z.leb hi i16_max) eqn:Ef; [|discriminate].
-        apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
-        unfold i16_min, i16_max in *. simpl.
-        exists (Int.sign_ext 16 n). split; [reflexivity |].
-        rewrite int_sign_ext_exact by (change Int.zwordsize with 32; change (2 ^ (16 - 1)) with 32768; lia). lia.
+        destruct (Z.leb i16_min lo && Z.leb hi i16_max) eqn:Ef; simpl.
+        -- apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
+           unfold i16_min, i16_max in *. exists (Int.sign_ext 16 n). split; [reflexivity |].
+           rewrite int_sign_ext_exact by (change Int.zwordsize with 32; change (2 ^ (16 - 1)) with 32768; lia). lia.
+        -- exists (Int.sign_ext 16 n). split; [reflexivity |].
+           pose proof (Int.sign_ext_range 16 n ltac:(change Int.zwordsize with 32; lia)) as [Hs1 Hs2].
+           rewrite two_p_equiv in Hs1, Hs2 by lia. change (2 ^ (16 - 1)) with 32768 in Hs1, Hs2.
+           unfold i16_min, i16_max. lia.
       * (* BI16 BUnsigned *)
         destruct (Z.leb 0 lo && Z.leb hi u16_max) eqn:Ef; simpl.
         -- apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
@@ -710,7 +762,9 @@ Proof.
            ++ destruct (Int.eq n Int.zero); simpl; [exists Int.zero | exists Int.one];
               (split; [reflexivity | change (Int.unsigned Int.zero) with 0; change (Int.unsigned Int.one) with 1; lia]).
     + (* BTlong dsg dvol *)
-      destruct dsg, dvol; simpl in *; try discriminate;
+      destruct dsg, dvol; cbn in Hub; try discriminate;
+      cbn [to_ctype to_intsize to_signedness to_attr] in Hcast;
+      cbn [int_bounds_of_btype];
       rewrite sem_cast_int_to_long in Hcast;
         unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast;
         injection Hcast as <-.
@@ -728,27 +782,49 @@ Proof.
            pose proof (Int64.unsigned_range (Int64.repr (Int.signed n))).
            unfold u64_max; change Int64.modulus with 18446744073709551616 in H; lia.
   - (* AVUInt lo hi *)
-    destruct src_ty as [|ssz ssg svol|lsg lvol| | | | | |];
-      try (destruct lsg, lvol); simpl in *; try discriminate;
-    destruct ssg; simpl in *; try discriminate; destruct svol; simpl in *; try discriminate.
-    destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u32_max) eqn:Hwf; [|discriminate].
-    repeat rewrite andb_true_iff in Hwf. destruct Hwf as [[Hz Hlh] Hhi].
-    apply Z.leb_le in Hz; apply Z.leb_le in Hlh; apply Z.leb_le in Hhi.
-    destruct Hg as [n [-> Hn]].
-    unfold u32_max in *.
-    destruct dst_ty as [|dsz dsg dvol|dsg dvol| | | | | |]; simpl in *; try discriminate.
-    + destruct dsz, dsg, dvol; simpl in *; try discriminate;
+    destruct src_ty as [|ssz ssg svol|lsg lvol|fsz fvol|pet pvol| | | |];
+      try (destruct lsg, lvol; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (destruct fsz, fvol; destruct dst_ty as [| | |dfsz dvol| | | | |]; try (destruct dfsz, dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (destruct pvol; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
+    destruct ssg; [destruct svol; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate |].
+    destruct svol; [destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate |].
+    destruct dst_ty as [|dsz dsg dvol|dsg dvol|dfsz dvol|det dvol| | | |];
+      try (cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub; cbv zeta in Hub; destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u32_max); discriminate).
+    3: { destruct dfsz, dvol; cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
+         try (destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u32_max); discriminate).
+         destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u32_max); [|discriminate].
+         destruct Hg as [n [-> _]]. destruct ssz; cbn [to_ctype to_intsize to_signedness to_attr to_floatsize] in Hcast;
+         unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast; injection Hcast as <-; eexists; reflexivity. }
+    3: { destruct dvol; cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
+         [destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u32_max); discriminate
+         | destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u32_max); exact I]. }
+    all: cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
+         destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u32_max) eqn:Hwf;
+         try (destruct dsz, dsg, dvol; discriminate);
+         try (destruct dsg, dvol; discriminate);
+         repeat rewrite andb_true_iff in Hwf; destruct Hwf as [[Hz Hlh] Hhi];
+         apply Z.leb_le in Hz; apply Z.leb_le in Hlh; apply Z.leb_le in Hhi;
+         destruct Hg as [n [-> Hn]];
+         unfold u32_max in Hhi.
+    + destruct dsz, dsg, dvol; cbn in Hub; try discriminate;
+      cbn [to_ctype to_intsize to_signedness to_attr] in Hcast;
+      cbn [int_bounds_of_btype];
       rewrite sem_cast_int_to_int in Hcast;
         unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast;
         try (injection Hcast as <-).
       * (* BI8 BSigned *)
-        destruct (Z.leb i8_min lo && Z.leb hi i8_max) eqn:Ef; [|discriminate].
-        apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
-        unfold i8_min, i8_max in *. simpl.
-        assert (Hsg : Int.signed n = Int.unsigned n)
-          by (unfold Int.signed; destruct (zlt (Int.unsigned n) Int.half_modulus); [reflexivity | change Int.half_modulus with 2147483648 in *; lia]).
-        exists (Int.sign_ext 8 n). split; [reflexivity |].
-        rewrite int_sign_ext_exact by (change Int.zwordsize with 32; change (2 ^ (8 - 1)) with 128; lia). lia.
+        destruct (Z.leb i8_min lo && Z.leb hi i8_max) eqn:Ef; simpl.
+        -- apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
+           unfold i8_min, i8_max in *.
+           assert (Hsg : Int.signed n = Int.unsigned n)
+             by (unfold Int.signed; destruct (zlt (Int.unsigned n) Int.half_modulus); [reflexivity | change Int.half_modulus with 2147483648 in *; lia]).
+           exists (Int.sign_ext 8 n). split; [reflexivity |].
+           rewrite int_sign_ext_exact by (change Int.zwordsize with 32; change (2 ^ (8 - 1)) with 128; lia). lia.
+        -- exists (Int.sign_ext 8 n). split; [reflexivity |].
+           pose proof (Int.sign_ext_range 8 n ltac:(change Int.zwordsize with 32; lia)) as [Hs1 Hs2].
+           rewrite two_p_equiv in Hs1, Hs2 by lia. change (2 ^ (8 - 1)) with 128 in Hs1, Hs2.
+           unfold i8_min, i8_max. lia.
       * (* BI8 BUnsigned *)
         destruct (Z.leb 0 lo && Z.leb hi u8_max) eqn:Ef; simpl.
         -- apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
@@ -758,13 +834,17 @@ Proof.
            pose proof (int_zero_ext_range 8 n ltac:(change Int.zwordsize with 32; lia)).
            unfold u8_max; change (2 ^ 8) with 256 in H; lia.
       * (* BI16 BSigned *)
-        destruct (Z.leb i16_min lo && Z.leb hi i16_max) eqn:Ef; [|discriminate].
-        apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
-        unfold i16_min, i16_max in *. simpl.
-        assert (Hsg : Int.signed n = Int.unsigned n)
-          by (unfold Int.signed; destruct (zlt (Int.unsigned n) Int.half_modulus); [reflexivity | change Int.half_modulus with 2147483648 in *; lia]).
-        exists (Int.sign_ext 16 n). split; [reflexivity |].
-        rewrite int_sign_ext_exact by (change Int.zwordsize with 32; change (2 ^ (16 - 1)) with 32768; lia). lia.
+        destruct (Z.leb i16_min lo && Z.leb hi i16_max) eqn:Ef; simpl.
+        -- apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
+           unfold i16_min, i16_max in *.
+           assert (Hsg : Int.signed n = Int.unsigned n)
+             by (unfold Int.signed; destruct (zlt (Int.unsigned n) Int.half_modulus); [reflexivity | change Int.half_modulus with 2147483648 in *; lia]).
+           exists (Int.sign_ext 16 n). split; [reflexivity |].
+           rewrite int_sign_ext_exact by (change Int.zwordsize with 32; change (2 ^ (16 - 1)) with 32768; lia). lia.
+        -- exists (Int.sign_ext 16 n). split; [reflexivity |].
+           pose proof (Int.sign_ext_range 16 n ltac:(change Int.zwordsize with 32; lia)) as [Hs1 Hs2].
+           rewrite two_p_equiv in Hs1, Hs2 by lia. change (2 ^ (16 - 1)) with 32768 in Hs1, Hs2.
+           unfold i16_min, i16_max. lia.
       * (* BI16 BUnsigned *)
         destruct (Z.leb 0 lo && Z.leb hi u16_max) eqn:Ef; simpl.
         -- apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
@@ -774,12 +854,15 @@ Proof.
            pose proof (int_zero_ext_range 16 n ltac:(change Int.zwordsize with 32; lia)).
            unfold u16_max; change (2 ^ 16) with 65536 in H; lia.
       * (* BI32 BSigned *)
-        destruct (Z.leb i32_min lo && Z.leb hi i32_max) eqn:Ef; [|discriminate].
-        apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
-        unfold i32_min, i32_max in *. simpl.
-        exists n. split; [reflexivity |].
-        unfold Int.signed. destruct (zlt (Int.unsigned n) Int.half_modulus);
-          [lia | change Int.half_modulus with 2147483648 in *; lia].
+        destruct (Z.leb i32_min lo && Z.leb hi i32_max) eqn:Ef; simpl.
+        -- apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
+           unfold i32_min, i32_max in *. exists n. split; [reflexivity |].
+           unfold Int.signed. destruct (zlt (Int.unsigned n) Int.half_modulus);
+             [lia | change Int.half_modulus with 2147483648 in *; lia].
+        -- exists n. split; [reflexivity |].
+           pose proof (Int.signed_range n).
+           unfold i32_min, i32_max; change Int.min_signed with (-2147483648) in H;
+             change Int.max_signed with 2147483647 in H; lia.
       * (* BI32 BUnsigned *)
         replace (Z.leb 0 lo && Z.leb hi u32_max) with true
           by (symmetry; rewrite andb_true_iff, !Z.leb_le; unfold u32_max; lia).
@@ -817,7 +900,9 @@ Proof.
            ++ destruct (Int.eq n Int.zero); simpl; [exists Int.zero | exists Int.one];
               (split; [reflexivity | change (Int.unsigned Int.zero) with 0; change (Int.unsigned Int.one) with 1; lia]).
     + (* BTlong dsg dvol *)
-      destruct dsg, dvol; simpl in *; try discriminate;
+      destruct dsg, dvol; cbn in Hub; try discriminate;
+      cbn [to_ctype to_intsize to_signedness to_attr] in Hcast;
+      cbn [int_bounds_of_btype];
       rewrite sem_cast_int_to_long in Hcast;
         unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast;
         injection Hcast as <-.
@@ -830,25 +915,47 @@ Proof.
         simpl. exists (Int64.repr (Int.unsigned n)). split; [reflexivity |].
         rewrite Int64.unsigned_repr by (change Int64.max_unsigned with 18446744073709551615; lia). lia.
   - (* AVI64 lo hi *)
-    destruct src_ty as [|isz isg ivol|ssg svol| | | | | |];
-      try (destruct isg, ivol); simpl in *; try discriminate;
-    destruct ssg; simpl in *; try discriminate; destruct svol; simpl in *; try discriminate.
-    destruct (Z.leb lo hi && Z.leb i64_min lo && Z.leb hi i64_max) eqn:Hwf; [|discriminate].
-    repeat rewrite andb_true_iff in Hwf. destruct Hwf as [[Hlh Hlo] Hhi].
-    apply Z.leb_le in Hlh; apply Z.leb_le in Hlo; apply Z.leb_le in Hhi.
-    destruct Hg as [n [-> Hn]].
-    unfold i64_min, i64_max in *.
-    destruct dst_ty as [|dsz dsg dvol|dsg dvol| | | | | |]; simpl in *; try discriminate.
-    + destruct dsz, dsg, dvol; simpl in *; try discriminate;
+    destruct src_ty as [|isz isg ivol|ssg svol|fsz fvol|pet pvol| | | |];
+      try (destruct isg, ivol; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (destruct fsz, fvol; destruct dst_ty as [| | |dfsz dvol| | | | |]; try (destruct dfsz, dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (destruct pvol; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
+    destruct ssg; [| destruct svol; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate].
+    destruct svol; [destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate |].
+    destruct dst_ty as [|dsz dsg dvol|dsg dvol|dfsz dvol|det dvol| | | |];
+      try (cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub; cbv zeta in Hub; destruct (Z.leb lo hi && Z.leb i64_min lo && Z.leb hi i64_max); discriminate).
+    3: { destruct dfsz, dvol; cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
+         try (destruct (Z.leb lo hi && Z.leb i64_min lo && Z.leb hi i64_max); discriminate).
+         destruct (Z.leb lo hi && Z.leb i64_min lo && Z.leb hi i64_max); [|discriminate].
+         destruct Hg as [n [-> _]]. cbn [to_ctype to_signedness to_attr to_floatsize] in Hcast;
+         unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast; injection Hcast as <-; eexists; reflexivity. }
+    3: { destruct dvol; cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
+         [destruct (Z.leb lo hi && Z.leb i64_min lo && Z.leb hi i64_max); discriminate
+         | destruct (Z.leb lo hi && Z.leb i64_min lo && Z.leb hi i64_max); exact I]. }
+    all: cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
+         destruct (Z.leb lo hi && Z.leb i64_min lo && Z.leb hi i64_max) eqn:Hwf;
+         try (destruct dsz, dsg, dvol; discriminate);
+         try (destruct dsg, dvol; discriminate);
+         repeat rewrite andb_true_iff in Hwf; destruct Hwf as [[Hlh Hlo] Hhi];
+         apply Z.leb_le in Hlh; apply Z.leb_le in Hlo; apply Z.leb_le in Hhi;
+         destruct Hg as [n [-> Hn]];
+         unfold i64_min, i64_max in Hlo, Hhi.
+    + destruct dsz, dsg, dvol; cbn in Hub; try discriminate;
+      cbn [to_ctype to_intsize to_signedness to_attr] in Hcast;
+      cbn [int_bounds_of_btype];
         unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast;
         try (injection Hcast as <-).
-      * destruct (Z.leb i8_min lo && Z.leb hi i8_max) eqn:Ef; [|discriminate].
-        apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
-        unfold i8_min, i8_max in *. simpl.
-        exists (Int.sign_ext 8 (Int.repr (Int64.unsigned n))). split; [reflexivity |].
-        rewrite int_repr_i64_unsigned_eq_signed, int_sign_ext_exact;
-          rewrite ?Int.signed_repr by (change Int.min_signed with (-2147483648); change Int.max_signed with 2147483647; lia);
-          try (change Int.zwordsize with 32; change (2 ^ (8 - 1)) with 128; lia).
+      * destruct (Z.leb i8_min lo && Z.leb hi i8_max) eqn:Ef; simpl.
+        -- apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
+           unfold i8_min, i8_max in *.
+           exists (Int.sign_ext 8 (Int.repr (Int64.unsigned n))). split; [reflexivity |].
+           rewrite int_repr_i64_unsigned_eq_signed, int_sign_ext_exact;
+             rewrite ?Int.signed_repr by (change Int.min_signed with (-2147483648); change Int.max_signed with 2147483647; lia);
+             try (change Int.zwordsize with 32; change (2 ^ (8 - 1)) with 128; lia).
+        -- exists (Int.sign_ext 8 (Int.repr (Int64.unsigned n))). split; [reflexivity |].
+           pose proof (Int.sign_ext_range 8 (Int.repr (Int64.unsigned n)) ltac:(change Int.zwordsize with 32; lia)) as [Hs1 Hs2].
+           rewrite two_p_equiv in Hs1, Hs2 by lia. change (2 ^ (8 - 1)) with 128 in Hs1, Hs2.
+           unfold i8_min, i8_max. lia.
       * destruct (Z.leb 0 lo && Z.leb hi u8_max) eqn:Ef; simpl.
         -- apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
            unfold u8_max in *. exists (Int.zero_ext 8 (Int.repr (Int64.unsigned n))). split; [reflexivity |].
@@ -858,13 +965,17 @@ Proof.
         -- exists (Int.zero_ext 8 (Int.repr (Int64.unsigned n))). split; [reflexivity |].
            pose proof (int_zero_ext_range 8 (Int.repr (Int64.unsigned n)) ltac:(change Int.zwordsize with 32; lia)).
            unfold u8_max; change (2 ^ 8) with 256 in H; lia.
-      * destruct (Z.leb i16_min lo && Z.leb hi i16_max) eqn:Ef; [|discriminate].
-        apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
-        unfold i16_min, i16_max in *. simpl.
-        exists (Int.sign_ext 16 (Int.repr (Int64.unsigned n))). split; [reflexivity |].
-        rewrite int_repr_i64_unsigned_eq_signed, int_sign_ext_exact;
-          rewrite ?Int.signed_repr by (change Int.min_signed with (-2147483648); change Int.max_signed with 2147483647; lia);
-          try (change Int.zwordsize with 32; change (2 ^ (16 - 1)) with 32768; lia).
+      * destruct (Z.leb i16_min lo && Z.leb hi i16_max) eqn:Ef; simpl.
+        -- apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
+           unfold i16_min, i16_max in *.
+           exists (Int.sign_ext 16 (Int.repr (Int64.unsigned n))). split; [reflexivity |].
+           rewrite int_repr_i64_unsigned_eq_signed, int_sign_ext_exact;
+             rewrite ?Int.signed_repr by (change Int.min_signed with (-2147483648); change Int.max_signed with 2147483647; lia);
+             try (change Int.zwordsize with 32; change (2 ^ (16 - 1)) with 32768; lia).
+        -- exists (Int.sign_ext 16 (Int.repr (Int64.unsigned n))). split; [reflexivity |].
+           pose proof (Int.sign_ext_range 16 (Int.repr (Int64.unsigned n)) ltac:(change Int.zwordsize with 32; lia)) as [Hs1 Hs2].
+           rewrite two_p_equiv in Hs1, Hs2 by lia. change (2 ^ (16 - 1)) with 32768 in Hs1, Hs2.
+           unfold i16_min, i16_max. lia.
       * destruct (Z.leb 0 lo && Z.leb hi u16_max) eqn:Ef; simpl.
         -- apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
            unfold u16_max in *. exists (Int.zero_ext 16 (Int.repr (Int64.unsigned n))). split; [reflexivity |].
@@ -874,11 +985,15 @@ Proof.
         -- exists (Int.zero_ext 16 (Int.repr (Int64.unsigned n))). split; [reflexivity |].
            pose proof (int_zero_ext_range 16 (Int.repr (Int64.unsigned n)) ltac:(change Int.zwordsize with 32; lia)).
            unfold u16_max; change (2 ^ 16) with 65536 in H; lia.
-      * destruct (Z.leb i32_min lo && Z.leb hi i32_max) eqn:Ef; [|discriminate].
-        apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
-        unfold i32_min, i32_max in *. simpl.
-        exists (Int.repr (Int64.unsigned n)). split; [reflexivity |].
-        rewrite int_repr_i64_unsigned_eq_signed, Int.signed_repr by (change Int.min_signed with (-2147483648); change Int.max_signed with 2147483647; lia). lia.
+      * destruct (Z.leb i32_min lo && Z.leb hi i32_max) eqn:Ef; simpl.
+        -- apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
+           unfold i32_min, i32_max in *.
+           exists (Int.repr (Int64.unsigned n)). split; [reflexivity |].
+           rewrite int_repr_i64_unsigned_eq_signed, Int.signed_repr by (change Int.min_signed with (-2147483648); change Int.max_signed with 2147483647; lia). lia.
+        -- exists (Int.repr (Int64.unsigned n)). split; [reflexivity |].
+           pose proof (Int.signed_range (Int.repr (Int64.unsigned n))).
+           unfold i32_min, i32_max; change Int.min_signed with (-2147483648) in H;
+             change Int.max_signed with 2147483647 in H; lia.
       * destruct (Z.leb 0 lo && Z.leb hi u32_max) eqn:Ef; simpl.
         -- apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
            unfold u32_max in *. exists (Int.repr (Int64.unsigned n)). split; [reflexivity |].
@@ -917,7 +1032,9 @@ Proof.
               rewrite Hnz. simpl. exists Int.one. split; [reflexivity | change (Int.unsigned Int.one) with 1; lia].
            ++ destruct (Int64.eq n Int64.zero); simpl; [exists Int.zero | exists Int.one];
               (split; [reflexivity | change (Int.unsigned Int.zero) with 0; change (Int.unsigned Int.one) with 1; lia]).
-    + destruct dsg, dvol; simpl in *; try discriminate;
+    + destruct dsg, dvol; cbn in Hub; try discriminate;
+      cbn [to_ctype to_intsize to_signedness to_attr] in Hcast;
+      cbn [int_bounds_of_btype];
         unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast;
         injection Hcast as <-.
       * replace (Z.leb i64_min lo && Z.leb hi i64_max) with true
@@ -929,24 +1046,46 @@ Proof.
         -- exists n. split; [reflexivity |].
            pose proof (Int64.unsigned_range n). unfold u64_max; change Int64.modulus with 18446744073709551616 in H; lia.
   - (* AVU64 lo hi *)
-    destruct src_ty as [|isz isg ivol|ssg svol| | | | | |];
-      try (destruct isg, ivol); simpl in *; try discriminate;
-    destruct ssg; simpl in *; try discriminate; destruct svol; simpl in *; try discriminate.
-    destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u64_max) eqn:Hwf; [|discriminate].
-    repeat rewrite andb_true_iff in Hwf. destruct Hwf as [[Hz Hlh] Hhi].
-    apply Z.leb_le in Hz; apply Z.leb_le in Hlh; apply Z.leb_le in Hhi.
-    destruct Hg as [n [-> Hn]].
-    unfold u64_max in *.
-    destruct dst_ty as [|dsz dsg dvol|dsg dvol| | | | | |]; simpl in *; try discriminate.
-    + destruct dsz, dsg, dvol; simpl in *; try discriminate;
+    destruct src_ty as [|isz isg ivol|ssg svol|fsz fvol|pet pvol| | | |];
+      try (destruct isg, ivol; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (destruct fsz, fvol; destruct dst_ty as [| | |dfsz dvol| | | | |]; try (destruct dfsz, dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (destruct pvol; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
+    destruct ssg; [destruct svol; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate |].
+    destruct svol; [destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate |].
+    destruct dst_ty as [|dsz dsg dvol|dsg dvol|dfsz dvol|det dvol| | | |];
+      try (cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub; cbv zeta in Hub; destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u64_max); discriminate).
+    3: { destruct dfsz, dvol; cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
+         try (destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u64_max); discriminate).
+         destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u64_max); [|discriminate].
+         destruct Hg as [n [-> _]]. cbn [to_ctype to_signedness to_attr to_floatsize] in Hcast;
+         unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast; injection Hcast as <-; eexists; reflexivity. }
+    3: { destruct dvol; cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
+         [destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u64_max); discriminate
+         | destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u64_max); exact I]. }
+    all: cbn [abs_cast_ub_free abs_eval_cast int_bounds_of_btype] in Hub |- *; cbv zeta in Hub |- *;
+         destruct (Z.leb 0 lo && Z.leb lo hi && Z.leb hi u64_max) eqn:Hwf;
+         try (destruct dsz, dsg, dvol; discriminate);
+         try (destruct dsg, dvol; discriminate);
+         repeat rewrite andb_true_iff in Hwf; destruct Hwf as [[Hz Hlh] Hhi];
+         apply Z.leb_le in Hz; apply Z.leb_le in Hlh; apply Z.leb_le in Hhi;
+         destruct Hg as [n [-> Hn]];
+         unfold u64_max in Hhi.
+    + destruct dsz, dsg, dvol; cbn in Hub; try discriminate;
+      cbn [to_ctype to_intsize to_signedness to_attr] in Hcast;
+      cbn [int_bounds_of_btype];
         unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast;
         try (injection Hcast as <-).
-      * destruct (Z.leb i8_min lo && Z.leb hi i8_max) eqn:Ef; [|discriminate].
-        apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
-        unfold i8_min, i8_max in *. simpl.
-        exists (Int.sign_ext 8 (Int.repr (Int64.unsigned n))). split; [reflexivity |].
-        rewrite int_sign_ext_exact; rewrite ?Int.signed_repr by (change Int.min_signed with (-2147483648); change Int.max_signed with 2147483647; lia);
-          try (change Int.zwordsize with 32; change (2 ^ (8 - 1)) with 128; lia).
+      * destruct (Z.leb i8_min lo && Z.leb hi i8_max) eqn:Ef; simpl.
+        -- apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
+           unfold i8_min, i8_max in *.
+           exists (Int.sign_ext 8 (Int.repr (Int64.unsigned n))). split; [reflexivity |].
+           rewrite int_sign_ext_exact; rewrite ?Int.signed_repr by (change Int.min_signed with (-2147483648); change Int.max_signed with 2147483647; lia);
+             try (change Int.zwordsize with 32; change (2 ^ (8 - 1)) with 128; lia).
+        -- exists (Int.sign_ext 8 (Int.repr (Int64.unsigned n))). split; [reflexivity |].
+           pose proof (Int.sign_ext_range 8 (Int.repr (Int64.unsigned n)) ltac:(change Int.zwordsize with 32; lia)) as [Hs1 Hs2].
+           rewrite two_p_equiv in Hs1, Hs2 by lia. change (2 ^ (8 - 1)) with 128 in Hs1, Hs2.
+           unfold i8_min, i8_max. lia.
       * destruct (Z.leb 0 lo && Z.leb hi u8_max) eqn:Ef; simpl.
         -- apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
            unfold u8_max in *. exists (Int.zero_ext 8 (Int.repr (Int64.unsigned n))). split; [reflexivity |].
@@ -955,12 +1094,16 @@ Proof.
         -- exists (Int.zero_ext 8 (Int.repr (Int64.unsigned n))). split; [reflexivity |].
            pose proof (int_zero_ext_range 8 (Int.repr (Int64.unsigned n)) ltac:(change Int.zwordsize with 32; lia)).
            unfold u8_max; change (2 ^ 8) with 256 in H; lia.
-      * destruct (Z.leb i16_min lo && Z.leb hi i16_max) eqn:Ef; [|discriminate].
-        apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
-        unfold i16_min, i16_max in *. simpl.
-        exists (Int.sign_ext 16 (Int.repr (Int64.unsigned n))). split; [reflexivity |].
-        rewrite int_sign_ext_exact; rewrite ?Int.signed_repr by (change Int.min_signed with (-2147483648); change Int.max_signed with 2147483647; lia);
-          try (change Int.zwordsize with 32; change (2 ^ (16 - 1)) with 32768; lia).
+      * destruct (Z.leb i16_min lo && Z.leb hi i16_max) eqn:Ef; simpl.
+        -- apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
+           unfold i16_min, i16_max in *.
+           exists (Int.sign_ext 16 (Int.repr (Int64.unsigned n))). split; [reflexivity |].
+           rewrite int_sign_ext_exact; rewrite ?Int.signed_repr by (change Int.min_signed with (-2147483648); change Int.max_signed with 2147483647; lia);
+             try (change Int.zwordsize with 32; change (2 ^ (16 - 1)) with 32768; lia).
+        -- exists (Int.sign_ext 16 (Int.repr (Int64.unsigned n))). split; [reflexivity |].
+           pose proof (Int.sign_ext_range 16 (Int.repr (Int64.unsigned n)) ltac:(change Int.zwordsize with 32; lia)) as [Hs1 Hs2].
+           rewrite two_p_equiv in Hs1, Hs2 by lia. change (2 ^ (16 - 1)) with 32768 in Hs1, Hs2.
+           unfold i16_min, i16_max. lia.
       * destruct (Z.leb 0 lo && Z.leb hi u16_max) eqn:Ef; simpl.
         -- apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
            unfold u16_max in *. exists (Int.zero_ext 16 (Int.repr (Int64.unsigned n))). split; [reflexivity |].
@@ -969,11 +1112,15 @@ Proof.
         -- exists (Int.zero_ext 16 (Int.repr (Int64.unsigned n))). split; [reflexivity |].
            pose proof (int_zero_ext_range 16 (Int.repr (Int64.unsigned n)) ltac:(change Int.zwordsize with 32; lia)).
            unfold u16_max; change (2 ^ 16) with 65536 in H; lia.
-      * destruct (Z.leb i32_min lo && Z.leb hi i32_max) eqn:Ef; [|discriminate].
-        apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
-        unfold i32_min, i32_max in *. simpl.
-        exists (Int.repr (Int64.unsigned n)). split; [reflexivity |].
-        rewrite Int.signed_repr by (change Int.min_signed with (-2147483648); change Int.max_signed with 2147483647; lia). lia.
+      * destruct (Z.leb i32_min lo && Z.leb hi i32_max) eqn:Ef; simpl.
+        -- apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
+           unfold i32_min, i32_max in *.
+           exists (Int.repr (Int64.unsigned n)). split; [reflexivity |].
+           rewrite Int.signed_repr by (change Int.min_signed with (-2147483648); change Int.max_signed with 2147483647; lia). lia.
+        -- exists (Int.repr (Int64.unsigned n)). split; [reflexivity |].
+           pose proof (Int.signed_range (Int.repr (Int64.unsigned n))).
+           unfold i32_min, i32_max; change Int.min_signed with (-2147483648) in H;
+             change Int.max_signed with 2147483647 in H; lia.
       * destruct (Z.leb 0 lo && Z.leb hi u32_max) eqn:Ef; simpl.
         -- apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
            unfold u32_max in *. exists (Int.repr (Int64.unsigned n)). split; [reflexivity |].
@@ -1011,17 +1158,76 @@ Proof.
               rewrite Hnz. simpl. exists Int.one. split; [reflexivity | change (Int.unsigned Int.one) with 1; lia].
            ++ destruct (Int64.eq n Int64.zero); simpl; [exists Int.zero | exists Int.one];
               (split; [reflexivity | change (Int.unsigned Int.zero) with 0; change (Int.unsigned Int.one) with 1; lia]).
-    + destruct dsg, dvol; simpl in *; try discriminate;
+    + destruct dsg, dvol; cbn in Hub; try discriminate;
+      cbn [to_ctype to_intsize to_signedness to_attr] in Hcast;
+      cbn [int_bounds_of_btype];
         unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast;
         injection Hcast as <-.
-      * destruct (Z.leb i64_min lo && Z.leb hi i64_max) eqn:Ef; [|discriminate].
-        apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
-        unfold i64_min, i64_max in *. simpl.
-        exists n. split; [reflexivity |].
-        unfold Int64.signed. destruct (zlt (Int64.unsigned n) Int64.half_modulus);
-          [lia | change Int64.half_modulus with 9223372036854775808 in *; lia].
+      * destruct (Z.leb i64_min lo && Z.leb hi i64_max) eqn:Ef; simpl.
+        -- apply andb_true_iff in Ef; destruct Ef as [E1 E2]; apply Z.leb_le in E1; apply Z.leb_le in E2.
+           unfold i64_min, i64_max in *. exists n. split; [reflexivity |].
+           unfold Int64.signed. destruct (zlt (Int64.unsigned n) Int64.half_modulus);
+             [lia | change Int64.half_modulus with 9223372036854775808 in *; lia].
+        -- exists n. split; [reflexivity |].
+           pose proof (Int64.signed_range n).
+           unfold i64_min, i64_max; change Int64.min_signed with (-9223372036854775808) in H;
+             change Int64.max_signed with 9223372036854775807 in H; lia.
       * replace (Z.leb 0 lo && Z.leb hi u64_max) with true
           by (symmetry; rewrite andb_true_iff, !Z.leb_le; unfold u64_max; lia).
         simpl. exists n. split; [reflexivity | lia].
+  - (* AVPtr *)
+    destruct src_ty as [|? sg v0|sg v0|fsz fvol|pet pvol| | | |];
+      try (destruct sg, v0; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (destruct fsz, fvol; destruct dst_ty as [| | |dfsz dvol| | | | |]; try (destruct dfsz, dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
+    destruct pvol; [destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate |].
+    destruct dst_ty as [| | | |det dvol| | | |];
+      try (cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
+    destruct dvol; [cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate |].
+    cbn [abs_eval_cast].
+    destruct Hg as [ofs [-> Hrest]].
+    cbn [to_ctype] in Hcast. unfold Cop.sem_cast, Cop.classify_cast in Hcast.
+    simpl in Hcast. injection Hcast as <-.
+    exists ofs. split; [reflexivity | exact Hrest].
+  - (* AVPtrBound *)
+    destruct src_ty as [|? sg v0|sg v0|fsz fvol|pet pvol| | | |];
+      try (destruct sg, v0; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (destruct fsz, fvol; destruct dst_ty as [| | |dfsz dvol| | | | |]; try (destruct dfsz, dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
+    destruct pvol; [destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate |].
+    destruct dst_ty as [| | | |det dvol| | | |];
+      try (cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
+    destruct dvol; [cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate |].
+    cbn [abs_eval_cast].
+    destruct Hg as [b [ofs [-> Hrest]]].
+    cbn [to_ctype] in Hcast. unfold Cop.sem_cast, Cop.classify_cast in Hcast.
+    simpl in Hcast. injection Hcast as <-.
+    exists b, ofs. split; [reflexivity | exact Hrest].
+  - (* AVFloat64 *)
+    destruct src_ty as [|? sg v0|sg v0|fsz fvol|pet pvol| | | |];
+      try (destruct sg, v0; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (destruct pvol; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
+    destruct fsz, fvol;
+      try (destruct dst_ty as [| | |dfsz dvol| | | | |]; try (destruct dfsz, dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
+    destruct dst_ty as [| | |dfsz dvol| | | | |];
+      try (cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
+    destruct dfsz, dvol;
+      try (cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
+    cbn [abs_eval_cast].
+    destruct Hg as [f ->].
+    cbn [to_ctype to_floatsize to_attr] in Hcast.
+    unfold Cop.sem_cast, Cop.classify_cast in Hcast; simpl in Hcast.
+    injection Hcast as <-. exists f; reflexivity.
+  - (* AVTop *)
+    destruct src_ty as [|? sg v0|sg v0|fsz fvol|pet pvol| | | |];
+      try (destruct sg, v0; destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (destruct fsz, fvol; destruct dst_ty as [| | |dfsz dvol| | | | |]; try (destruct dfsz, dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate);
+      try (cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
+    destruct pvol; [destruct dst_ty as [| | | |det dvol| | | |]; try (destruct dvol); cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate |].
+    destruct dst_ty as [| | | |det dvol| | | |];
+      try (cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate).
+    destruct dvol; [cbn [abs_cast_ub_free abs_eval_cast] in Hub; discriminate |].
+    cbn [abs_eval_cast]. exact I.
 Qed.
 

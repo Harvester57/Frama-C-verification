@@ -1,9 +1,11 @@
 {
   "schema_version": "2.0",
+  "fc_certc_version": "3.0",
   "tool": "fc-certc",
+  "parser_strict_fail_closed": true,
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-10T08:01:06Z",
+  "timestamp_utc": "2026-12-10T20:47:14Z",
   "target": "aarch64-linux",
   "machdep": "aarch64",
   "source": {
@@ -43,22 +45,10 @@
   "rocq_bridge_core": {
     "module": "CilClightBridge_core",
     "rocq_report_present": true,
-    "rocq_report_sha256": "3a2f39fa37fe382630552ec0f96d17e432b0dfa7c621ff7d4fa55dc542426483",
-    "rocq_version": "The Rocq Prover, version 9.2",
-    "ocaml_version": "5.5.2",
-    "status": "passed",
-    "admitted_count": 0,
-    "zero_custom_axioms": true,
-    "theorem_count": 123,
-    "lemma_count": 224,
-    "total_proved_statements": 347,
-    "assumptions_checked": 123,
-    "closed_under_global_context_count": 85,
-    "stdlib_reals_only_count": 15,
-    "stdlib_reals_and_compcert_count": 23,
+    "rocq_report_sha256": "5c677f9c79a0c2904285da311fd2aa95e502811bc70a5ceb566c6ec590668fdb",
     "extracted_sha256": {
-      "extracted/cil_clight_bridge_core_rocq.ml": "f6c7840f166f45129cdb282b5a514ee9914eb486b1eb20b943575c8a49b4f618",
-      "extracted/cil_clight_bridge_core_rocq.mli": "e54dc541815c65f0e213d37e4d80c81cb9abb761561b91b94338d1ac59d212dd"
+      "extracted/cil_clight_bridge_core_rocq.ml": "c1da8f2590d730257c329da394385df58cc11bbd7b8a3208615aca63378c4363",
+      "extracted/cil_clight_bridge_core_rocq.mli": "008ebb27d83462e2a09c659d91e711c2aa363044250ab9bb29f922f6a592c2d7"
     },
     "key_theorems": [
       "MachdepLockstep.check_machdep_x86_64_ok",
@@ -81,7 +71,19 @@
       "MultiTuLink.validate_multi_tu_whole_program_ub_freedom",
       "CertifiedEvaChecker.check_cfg_fixpoint_inductive",
       "CertifiedEvaChecker.check_cfg_fixpoint_no_bounds_alarm"
-    ]
+    ],
+    "rocq_version": "The Rocq Prover, version 9.2",
+    "ocaml_version": "5.5.2",
+    "status": "passed",
+    "admitted_count": 0,
+    "zero_custom_axioms": true,
+    "theorem_count": 149,
+    "lemma_count": 276,
+    "total_proved_statements": 425,
+    "assumptions_checked": 149,
+    "closed_under_global_context_count": 104,
+    "stdlib_reals_only_count": 18,
+    "stdlib_reals_and_compcert_count": 27
   },
   "bridge_validation": {
     "status": "ok",
@@ -116,27 +118,30 @@
       }
     ],
     "certified_eva_enabled": true,
-    "certified_eva_functions": 2,
+    "certified_eva_functions": 3,
     "certified_eva_results": [
       {
         "function": "pwm_microseconds",
         "status": "certified",
         "cfg_nodes": 5,
         "mem_slots": 0,
+        "flow_sensitive_slots": false,
         "module_dag_verified": true,
         "eva_vars_exported": 4
       },
       {
         "function": "clamp_real",
-        "status": "outside_fragment",
-        "reason": "non-relational CertifiedEvaChecker check declined (TypeOrSignednessMismatch code=2 detail=510)",
+        "status": "certified",
         "cfg_nodes": 9,
+        "mem_slots": 0,
+        "flow_sensitive_slots": false,
+        "module_dag_verified": true,
         "eva_vars_exported": 0
       },
       {
         "function": "pid_step",
         "status": "outside_fragment",
-        "reason": "floating-point binary op",
+        "reason": "floating-point cast",
         "eva_vars_exported": 2
       },
       {
@@ -144,13 +149,14 @@
         "status": "certified",
         "cfg_nodes": 14,
         "mem_slots": 0,
+        "flow_sensitive_slots": false,
         "module_dag_verified": true,
         "eva_vars_exported": 4
       },
       {
         "function": "main",
         "status": "outside_fragment",
-        "reason": "floating-point constant outside integer/pointer CertifiedEvaChecker fragment",
+        "reason": "unverified callee: pid_step",
         "eva_vars_exported": 5
       }
     ]
@@ -164,7 +170,7 @@
     ],
     "compiled": true,
     "output_path": "03_flight_pid_controller.aarch64-linux.ccomp.bin",
-    "binary_sha256": "3847bdc065840f3902c60c603d69b8bf8d0d38a4596375cfe30d73af71aab108",
+    "binary_sha256": "fb72eaf185b471e02fcf098182b59a01ee26f1b1bc33e76338c9b7ab5b70af0b",
     "binary_size_bytes": 70696,
     "elf_machine_expected": "EM_AARCH64",
     "elf_machine_observed": "AArch64",
