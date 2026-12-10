@@ -1,0 +1,971 @@
+{
+  "passed": true,
+  "core_count": 46,
+  "v8a_defects_wired": 45,
+  "build_seconds": 50.849,
+  "composition": {
+    "passed": true,
+    "subpatch_count": 4,
+    "total_patched_files": 38,
+    "subpatch_files": {
+      "wp_qed_full": [
+        "plugins/wp/share/why3/frama_c_wp/cfloat.mlw",
+        "plugins/wp/src/Cfloat.ml",
+        "plugins/wp/src/Cint.ml",
+        "plugins/wp/src/Cmath.ml",
+        "plugins/wp/src/CodeSemantics.ml",
+        "plugins/wp/src/MemAddr.ml",
+        "plugins/wp/src/MemLoader.ml",
+        "plugins/wp/src/MemTyped.ml",
+        "plugins/wp/src/MemVar.ml",
+        "plugins/wp/src/cfgWP.ml",
+        "src/lib/qed/dune",
+        "src/lib/qed/term.ml"
+      ],
+      "wp_vc_full": [
+        "plugins/wp/src/Conditions.ml",
+        "plugins/wp/src/Conditions.mli",
+        "plugins/wp/src/Filtering.ml",
+        "plugins/wp/src/LogicCompiler.ml",
+        "plugins/wp/src/TacCongruence.ml",
+        "plugins/wp/src/TacHavoc.ml",
+        "plugins/wp/src/TacOverflow.ml",
+        "plugins/wp/src/cfgCalculus.ml",
+        "plugins/wp/src/cfgInfos.ml",
+        "plugins/wp/src/cfgInfos.mli"
+      ],
+      "wp_region_memval": [
+        "plugins/region/src/annot.ml",
+        "plugins/region/src/code.ml",
+        "plugins/region/src/dune",
+        "plugins/region/src/fields.ml",
+        "plugins/region/src/guards.ml",
+        "plugins/region/src/memory.ml",
+        "plugins/region/src/ranges.ml",
+        "plugins/wp/src/Factory.ml",
+        "plugins/wp/src/MemBytes.ml",
+        "plugins/wp/src/MemRegion.ml",
+        "plugins/wp/src/MemRegion.mli",
+        "plugins/wp/src/MemVal.ml",
+        "plugins/wp/src/MemZeroAlias.ml",
+        "plugins/wp/src/RegionAnalysis.ml"
+      ],
+      "alias_full": [
+        "plugins/alias/src/abstract_state.ml",
+        "plugins/alias/src/dune"
+      ]
+    },
+    "layer_overlaps": {
+      "kernel_patch": [],
+      "engine_patch": [],
+      "non_eva_patch": [
+        "plugins/wp/share/why3/frama_c_wp/cfloat.mlw",
+        "plugins/wp/src/Cfloat.ml",
+        "plugins/wp/src/cfgWP.ml"
+      ],
+      "v4_patch": [
+        "plugins/wp/src/Cfloat.ml",
+        "plugins/wp/src/cfgCalculus.ml",
+        "plugins/wp/src/cfgInfos.ml",
+        "src/lib/qed/dune"
+      ],
+      "v5_patch": [],
+      "hptmap_kernel_patch": [],
+      "v6_patch": [],
+      "eva_ext_patch": [],
+      "eva_core_v7_patch": []
+    },
+    "errors": []
+  },
+  "per_core": {
+    "WpQed_core": {
+      "total": 23,
+      "fixed": 23,
+      "controls_ok": 23
+    },
+    "WpVc_core": {
+      "total": 7,
+      "fixed": 7,
+      "controls_ok": 7
+    },
+    "WpRegionWhy3_core": {
+      "total": 15,
+      "fixed": 15,
+      "controls_ok": 15
+    }
+  },
+  "native_replay": {
+    "total_cases": 45,
+    "reproduced": 45,
+    "controls_passed": 45,
+    "all_passed": true
+  },
+  "patched_replay": {
+    "total_cases": 45,
+    "fixed": 45,
+    "controls_passed": 45,
+    "crashes": 0,
+    "all_passed": true
+  },
+  "non_eva_wp_nonregression": {
+    "total": 9,
+    "passed": 9,
+    "failures": [],
+    "all_passed": true
+  },
+  "v4_wpbackend_nonregression": {
+    "total": 33,
+    "passed": 33,
+    "failures": [],
+    "all_passed": true
+  },
+  "ptests": {
+    "total": 500,
+    "identical": 482,
+    "differing": 18,
+    "soundness_fixes": [
+      {
+        "test": "plugins/alias/tests/basic/loop.0",
+        "reason": "Issue #296 (WpRegionWhy3_core): full-depth is_included loop fixpoint converges soundly without spurious extra iteration."
+      },
+      {
+        "test": "plugins/alias/tests/real_world/example1.0",
+        "reason": "Issue #296 (WpRegionWhy3_core): full-depth is_included loop fixpoint runs an additional iteration to reach the sound depth-2+ fixpoint."
+      },
+      {
+        "test": "plugins/alias/tests/real_world/example2.0",
+        "reason": "Issue #296 (WpRegionWhy3_core): full-depth is_included loop fixpoint runs an additional iteration to reach the sound depth-2+ fixpoint."
+      },
+      {
+        "test": "plugins/region/tests/code/assigns.0",
+        "reason": "Issues #284 and #288 (WpRegionWhy3_core): unseparated formal pointers may alias and assigns \\from \\nothing links address-taken globals."
+      },
+      {
+        "test": "plugins/region/tests/code/garbled.0",
+        "reason": "Issue #284 (WpRegionWhy3_core): unseparated formal pointers p and q may alias."
+      },
+      {
+        "test": "plugins/region/tests/guards/separated.0",
+        "reason": "Issue #284 (WpRegionWhy3_core): caller formals without \\separated precondition may alias, so Guards soundly emits the missing call-site \\separated checks."
+      },
+      {
+        "test": "plugins/wp/tests/wp_acsl/opaque_struct.0",
+        "reason": "Issue #170 (WpQed_core): opaque struct footprint includes distinct sint128/uint128 chunks instead of colliding with f32/f64."
+      },
+      {
+        "test": "plugins/wp/tests/wp_hoare/dispatch_var2.0",
+        "reason": "Issue #174 (WpQed_core): MemVar CREF pointees are no longer hardcoded always initialized (Init_q_0 -> Init_q_1)."
+      },
+      {
+        "test": "plugins/wp/tests/wp_plugin/compound_assigns.1",
+        "reason": "Issues #283, #287, and #420 (WpRegionWhy3_core): MemRegion.frame omits unsound region(local) <= 0 on local pointers and places compound local tmp cleanly in MemRegion."
+      },
+      {
+        "test": "plugins/wp/tests/wp_plugin/compound_assigns.4",
+        "reason": "Issues #283, #287, and #420 (WpRegionWhy3_core): MemRegion.frame omits unsound region(local) <= 0 on local pointers and places compound local tmp cleanly in MemRegion."
+      },
+      {
+        "test": "plugins/wp/tests/wp_tip/split.0",
+        "reason": "Issue #299 (WpBackend_core, v4_patch) and #227 (WpVc_core): sound quantifier/disjunction split and filtering preserves universal scope and complete goal cases."
+      },
+      {
+        "test": "plugins/wp/tests/wp_typed/bug_9.0",
+        "reason": "Issue #177 (WpQed_core): MemTyped Layout.fits rejects incompatible pointee chunks (unsigned int*[1]* -> int** and unsigned char*[1]* -> char**)."
+      },
+      {
+        "test": "plugins/wp/tests/wp_typed/bug_9.1",
+        "reason": "Issue #177 (WpQed_core): MemTyped Layout.fits rejects incompatible pointee chunks (unsigned int*[1]* -> int** and unsigned char*[1]* -> char**)."
+      },
+      {
+        "test": "plugins/wp/tests/wp_typed/cast_fits.0",
+        "reason": "Issues #177 and #421 (WpQed_core): cfgWP.assign/init havocs split-heap memory on rejected incompatible pointer casts instead of retaining stale sconst(Mchar_0)."
+      },
+      {
+        "test": "plugins/wp/tests/wp_typed/cast_fits.1",
+        "reason": "Issues #177 and #421 (WpQed_core): cfgWP.assign/init havocs split-heap memory on rejected incompatible pointer casts instead of retaining stale sconst(Mchar_0)."
+      },
+      {
+        "test": "plugins/wp/tests/wp_typed/loader.0",
+        "reason": "Issues #168 and #169 (WpQed_core): MemLoader requires in-bounds guards before reducing Array_sint32(...)[k] and Array_sint32_d2(...)[i][j]."
+      }
+    ],
+    "precision_diffs": [
+      {
+        "test": "plugins/wp/tests/wp_acsl/terminates_call_options.0",
+        "reason": "Preceding v6_patch share/libc/stdlib.h line-number shift (928 -> 993) in missing-spec diagnostic for div."
+      },
+      {
+        "test": "plugins/wp/tests/wp_acsl/terminates_call_options.1",
+        "reason": "Preceding v6_patch share/libc/stdlib.h line-number shift (928 -> 993) in missing-spec diagnostic for div."
+      }
+    ],
+    "unexpected": [],
+    "by_suite": {
+      "plugins/alias/tests/basic": {
+        "total": 26,
+        "identical": 25,
+        "soundness_fix": 1,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/alias/tests/fixed_bugs": {
+        "total": 16,
+        "identical": 16,
+        "soundness_fix": 0,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/alias/tests/offsets": {
+        "total": 14,
+        "identical": 14,
+        "soundness_fix": 0,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/alias/tests/real_world": {
+        "total": 4,
+        "identical": 2,
+        "soundness_fix": 2,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/region/tests/code": {
+        "total": 11,
+        "identical": 9,
+        "soundness_fix": 2,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/region/tests/datamodels": {
+        "total": 3,
+        "identical": 3,
+        "soundness_fix": 0,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/region/tests/guards": {
+        "total": 19,
+        "identical": 18,
+        "soundness_fix": 1,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/region/tests/region": {
+        "total": 4,
+        "identical": 4,
+        "soundness_fix": 0,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/wp/tests/wp_acsl": {
+        "total": 105,
+        "identical": 102,
+        "soundness_fix": 1,
+        "precision": 2,
+        "unexpected": 0
+      },
+      "plugins/wp/tests/wp_bts": {
+        "total": 46,
+        "identical": 46,
+        "soundness_fix": 0,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/wp/tests/wp_bytes": {
+        "total": 12,
+        "identical": 12,
+        "soundness_fix": 0,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/wp/tests/wp_gallery": {
+        "total": 11,
+        "identical": 11,
+        "soundness_fix": 0,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/wp/tests/wp_hoare": {
+        "total": 20,
+        "identical": 19,
+        "soundness_fix": 1,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/wp/tests/wp_plugin": {
+        "total": 104,
+        "identical": 102,
+        "soundness_fix": 2,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/wp/tests/wp_region": {
+        "total": 7,
+        "identical": 7,
+        "soundness_fix": 0,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/wp/tests/wp_store": {
+        "total": 4,
+        "identical": 4,
+        "soundness_fix": 0,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/wp/tests/wp_tip": {
+        "total": 10,
+        "identical": 9,
+        "soundness_fix": 1,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/wp/tests/wp_typed": {
+        "total": 64,
+        "identical": 59,
+        "soundness_fix": 5,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/wp/tests/wp_usage": {
+        "total": 20,
+        "identical": 20,
+        "soundness_fix": 0,
+        "precision": 0,
+        "unexpected": 0
+      }
+    }
+  },
+  "cases": [
+    {
+      "issue": 154,
+      "id": "qed-154-acst-aset-eq",
+      "core": "WpQed_core",
+      "subpatch": "wp_qed_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "eq_sub=true",
+      "control_detail": "ctrl_eq=false"
+    },
+    {
+      "issue": 155,
+      "id": "qed-155-consequence-or-imply",
+      "core": "WpQed_core",
+      "subpatch": "wp_qed_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "r_or=b_0; r_imp=true",
+      "control_detail": "r_and=b_0"
+    },
+    {
+      "issue": 156,
+      "id": "qed-156-acst-subst-alpha",
+      "core": "WpQed_core",
+      "subpatch": "wp_qed_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "sub_42=[42..]; closed=true",
+      "control_detail": "sub_y=[y_0..]"
+    },
+    {
+      "issue": 159,
+      "id": "qed-159-bittest-neg-k",
+      "core": "WpQed_core",
+      "subpatch": "wp_qed_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "p_sub=(bit_test 2 -1)",
+      "control_detail": "p_pos_sub=true"
+    },
+    {
+      "issue": 163,
+      "id": "qed-163-round-of-real-uncond",
+      "core": "WpQed_core",
+      "subpatch": "wp_qed_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "r=(to_f32 (of_f32 fx_0)); eq_fx=false",
+      "control_detail": "r15=(to_fq32 3/2); real=3/2; ok=true"
+    },
+    {
+      "issue": 179,
+      "id": "qed-179-int-of-addr-trunc",
+      "core": "WpQed_core",
+      "subpatch": "wp_qed_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "ptr_bits=64; rt=0; untrunc=false",
+      "control_detail": "rt_small=42; eq42=true"
+    },
+    {
+      "issue": 157,
+      "id": "qed-157-pow-nonpos",
+      "core": "WpQed_core",
+      "subpatch": "wp_qed_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 proved=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 158,
+      "id": "qed-158-lsl-cmp-nonzero",
+      "core": "WpQed_core",
+      "subpatch": "wp_qed_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 proved=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 160,
+      "id": "qed-160-lsl-cst-neg-shift",
+      "core": "WpQed_core",
+      "subpatch": "wp_qed_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 proved=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 161,
+      "id": "qed-161-shift-overflow-crash",
+      "core": "WpQed_core",
+      "subpatch": "wp_qed_full",
+      "failure_class": "crash",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 crash=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 166,
+      "id": "qed-166-round-rtz-overflow",
+      "core": "WpQed_core",
+      "subpatch": "wp_qed_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 proved=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 167,
+      "id": "qed-167-float-bool-if",
+      "core": "WpQed_core",
+      "subpatch": "wp_qed_full",
+      "failure_class": "crash",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 why3_err=False proved=True",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 168,
+      "id": "qed-168-2d-array-reversal",
+      "core": "WpQed_core",
+      "subpatch": "wp_qed_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 proved=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 169,
+      "id": "qed-169-array-oob-framed",
+      "core": "WpQed_core",
+      "subpatch": "wp_qed_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 all_proved=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 170,
+      "id": "qed-170-chunk-rank-u128-f32",
+      "core": "WpQed_core",
+      "subpatch": "wp_qed_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 why3_err=False proved=True",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 171,
+      "id": "qed-171-addr-range-offset",
+      "core": "WpQed_core",
+      "subpatch": "wp_qed_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 proved=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 172,
+      "id": "qed-172-memvar-2d-range",
+      "core": "WpQed_core",
+      "subpatch": "wp_qed_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 proved=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 173,
+      "id": "qed-173-memvar-loc-lt",
+      "core": "WpQed_core",
+      "subpatch": "wp_qed_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 proved=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 174,
+      "id": "qed-174-cref-always-init",
+      "core": "WpQed_core",
+      "subpatch": "wp_qed_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 all_proved=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 175,
+      "id": "qed-175-memtyped-obj-len",
+      "core": "WpQed_core",
+      "subpatch": "wp_qed_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 proved=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 176,
+      "id": "qed-176-const-local-valid",
+      "core": "WpQed_core",
+      "subpatch": "wp_qed_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 proved=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 177,
+      "id": "qed-177-layout-fits-padding-ptr",
+      "core": "WpQed_core",
+      "subpatch": "wp_qed_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "tail_pad=False ptr_ptr=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 178,
+      "id": "qed-178-typed-cast-pun",
+      "core": "WpQed_core",
+      "subpatch": "wp_qed_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 proved=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 219,
+      "id": "vc-219-guarded-assigns-havoc",
+      "core": "WpVc_core",
+      "subpatch": "wp_vc_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "loop_assert=False asm_assert=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 220,
+      "id": "vc-220-indirect-call-dead-exit",
+      "core": "WpVc_core",
+      "subpatch": "wp_vc_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 proved=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 227,
+      "id": "vc-227-filter-branch-condition",
+      "core": "WpVc_core",
+      "subpatch": "wp_vc_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 proved=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 228,
+      "id": "vc-228-rec-logic-label-perm",
+      "core": "WpVc_core",
+      "subpatch": "wp_vc_full",
+      "failure_class": "crash",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 why3_err=False proved=True",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 229,
+      "id": "vc-229-tac-overflow-lower",
+      "core": "WpVc_core",
+      "subpatch": "wp_vc_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 proved=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 230,
+      "id": "vc-230-tac-congruence-div",
+      "core": "WpVc_core",
+      "subpatch": "wp_vc_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "l_dy=False l_dd=False l_q1=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 234,
+      "id": "vc-234-tac-separated-empty",
+      "core": "WpVc_core",
+      "subpatch": "wp_vc_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 proved=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 283,
+      "id": "reg-283-field-included",
+      "core": "WpRegionWhy3_core",
+      "subpatch": "wp_region_memval",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 proved=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 284,
+      "id": "reg-284-formals-separated",
+      "core": "WpRegionWhy3_core",
+      "subpatch": "wp_region_memval",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 proved=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 285,
+      "id": "reg-285-global-init",
+      "core": "WpRegionWhy3_core",
+      "subpatch": "wp_region_memval",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 proved=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 286,
+      "id": "reg-286-uintptr-roundtrip",
+      "core": "WpRegionWhy3_core",
+      "subpatch": "wp_region_memval",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 proved=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 287,
+      "id": "reg-287-bytecopy-pointer",
+      "core": "WpRegionWhy3_core",
+      "subpatch": "wp_region_memval",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "bytecopy=False contractcopy=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 288,
+      "id": "reg-288-from-nothing",
+      "core": "WpRegionWhy3_core",
+      "subpatch": "wp_region_memval",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 proved=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 289,
+      "id": "reg-289-memval-may-must",
+      "core": "WpRegionWhy3_core",
+      "subpatch": "wp_region_memval",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "sep=False init=False valid_read=False",
+      "control_detail": "exit=0 proved=True"
+    },
+    {
+      "issue": 290,
+      "id": "reg-290-region-crashes",
+      "core": "WpRegionWhy3_core",
+      "subpatch": "wp_region_memval",
+      "failure_class": "crash",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "absaddr=False fam=False incomplete=False",
+      "control_detail": "exit=0"
+    },
+    {
+      "issue": 291,
+      "id": "reg-291-zeroalias-array-crash",
+      "core": "WpRegionWhy3_core",
+      "subpatch": "wp_region_memval",
+      "failure_class": "crash",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "exit=0 crash=False",
+      "control_detail": "exit=0"
+    },
+    {
+      "issue": 292,
+      "id": "alias-292-crashes",
+      "core": "WpRegionWhy3_core",
+      "subpatch": "alias_full",
+      "failure_class": "crash",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "a1=False a1b=False a2=False a4=False",
+      "control_detail": "exit=0"
+    },
+    {
+      "issue": 293,
+      "id": "alias-293-struct-copy",
+      "core": "WpRegionWhy3_core",
+      "subpatch": "alias_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "copy_missing=False init_missing=False",
+      "control_detail": "exit=0 disjoint_ok=True"
+    },
+    {
+      "issue": 294,
+      "id": "alias-294-union-fields",
+      "core": "WpRegionWhy3_core",
+      "subpatch": "alias_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "union_alias_missing=False",
+      "control_detail": "exit=0 disjoint_ok=True"
+    },
+    {
+      "issue": 295,
+      "id": "alias-295-global-summary",
+      "core": "WpRegionWhy3_core",
+      "subpatch": "alias_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "global_alias_missing=False",
+      "control_detail": "exit=0 disjoint_ok=True"
+    },
+    {
+      "issue": 296,
+      "id": "alias-296-loop-fixpoint",
+      "core": "WpRegionWhy3_core",
+      "subpatch": "alias_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "loop_alias_missing=False",
+      "control_detail": "exit=0 disjoint_ok=True"
+    },
+    {
+      "issue": 297,
+      "id": "alias-297-first-member-cast",
+      "core": "WpRegionWhy3_core",
+      "subpatch": "alias_full",
+      "failure_class": "soundness",
+      "phase": "patched",
+      "defect_reproduced": false,
+      "defect_pass": true,
+      "control_pass": true,
+      "crash": false,
+      "defect_detail": "cast_alias_missing=False",
+      "control_detail": "exit=0 disjoint_ok=True"
+    }
+  ]
+}
