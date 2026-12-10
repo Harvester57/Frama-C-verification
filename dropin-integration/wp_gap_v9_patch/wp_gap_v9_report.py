@@ -51,7 +51,18 @@ EXPECTED_ISSUES = [288, 422, 423, 424, 425, 426, 427, 428, 429]
 
 WP5 = ["-no-unicode", "-wp", "-wp-prover", "qed,alt-ergo", "-wp-timeout", "5", "-wp-cache", "none", "-wp-par", "2"]
 WP5Z = ["-no-unicode", "-wp", "-wp-prover", "qed,alt-ergo,z3", "-wp-timeout", "5", "-wp-cache", "none", "-wp-par", "2"]
-WP10 = ["-no-unicode", "-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "10", "-wp-cache", "none", "-wp-par", "2"]
+WP10 = [
+    "-no-unicode",
+    "-wp",
+    "-wp-prover",
+    "qed,alt-ergo,z3,cvc5",
+    "-wp-timeout",
+    "10",
+    "-wp-cache",
+    "none",
+    "-wp-par",
+    "2",
+]
 
 
 def patch_touched_files(patch_path: pathlib.Path) -> set[str]:
@@ -250,13 +261,31 @@ def cmd_replay(root: pathlib.Path, phase: str, out_path: pathlib.Path) -> int:
 
         # 1. #422: MemoryContext.main_separation with nullable_args
         rc, ro, rto = _run(
-            ["frama-c", *WP5Z, "-wp-model", "Caveat", "-wp-no-rte", "-wp-check-memory-model",
-             "bug_caveat_nullable.c", "-then", "-report"],
+            [
+                "frama-c",
+                *WP5Z,
+                "-wp-model",
+                "Caveat",
+                "-wp-no-rte",
+                "-wp-check-memory-model",
+                "bug_caveat_nullable.c",
+                "-then",
+                "-report",
+            ],
             cwd=work,
         )
         cc, co, cto = _run(
-            ["frama-c", *WP5Z, "-wp-model", "Caveat", "-wp-no-rte", "-wp-check-memory-model",
-             "ctl_caveat_nullable.c", "-then", "-report"],
+            [
+                "frama-c",
+                *WP5Z,
+                "-wp-model",
+                "Caveat",
+                "-wp-no-rte",
+                "-wp-check-memory-model",
+                "ctl_caveat_nullable.c",
+                "-then",
+                "-report",
+            ],
             cwd=work,
         )
         st_422 = _prop_status(ro, "Post-condition 'A'")
@@ -317,27 +346,75 @@ def cmd_replay(root: pathlib.Path, phase: str, out_path: pathlib.Path) -> int:
 
         # 4. #425: TacBitrange.land_leq ~positive:false
         rc1, ro1, rto1 = _run(
-            ["frama-c", "-no-unicode", "-wp", "bug_bitrange_zero.c",
-             "-wp-prover", "script,alt-ergo", "-wp-session", "s", "-wp-timeout", "5",
-             "-wp-cache", "none", "-then", "-report"],
+            [
+                "frama-c",
+                "-no-unicode",
+                "-wp",
+                "bug_bitrange_zero.c",
+                "-wp-prover",
+                "script,alt-ergo",
+                "-wp-session",
+                "s",
+                "-wp-timeout",
+                "5",
+                "-wp-cache",
+                "none",
+                "-then",
+                "-report",
+            ],
             cwd=tac_dir,
         )
         rc2, ro2, rto2 = _run(
-            ["frama-c", "-no-unicode", "-wp", "bug_bitrange_neg.c",
-             "-wp-prover", "script,alt-ergo", "-wp-session", "s", "-wp-timeout", "5",
-             "-wp-cache", "none", "-then", "-report"],
+            [
+                "frama-c",
+                "-no-unicode",
+                "-wp",
+                "bug_bitrange_neg.c",
+                "-wp-prover",
+                "script,alt-ergo",
+                "-wp-session",
+                "s",
+                "-wp-timeout",
+                "5",
+                "-wp-cache",
+                "none",
+                "-then",
+                "-report",
+            ],
             cwd=tac_dir,
         )
         cc1, co1, cto1 = _run(
-            ["frama-c", "-no-unicode", "-wp", "ctl_bitrange_zero.c",
-             "-wp-prover", "alt-ergo,z3,cvc5", "-wp-timeout", "5",
-             "-wp-cache", "none", "-then", "-report"],
+            [
+                "frama-c",
+                "-no-unicode",
+                "-wp",
+                "ctl_bitrange_zero.c",
+                "-wp-prover",
+                "alt-ergo,z3,cvc5",
+                "-wp-timeout",
+                "5",
+                "-wp-cache",
+                "none",
+                "-then",
+                "-report",
+            ],
             cwd=tac_dir,
         )
         cc2, co2, cto2 = _run(
-            ["frama-c", "-no-unicode", "-wp", "ctl_bitrange_neg.c",
-             "-wp-prover", "alt-ergo,z3,cvc5", "-wp-timeout", "5",
-             "-wp-cache", "none", "-then", "-report"],
+            [
+                "frama-c",
+                "-no-unicode",
+                "-wp",
+                "ctl_bitrange_neg.c",
+                "-wp-prover",
+                "alt-ergo,z3,cvc5",
+                "-wp-timeout",
+                "5",
+                "-wp-cache",
+                "none",
+                "-then",
+                "-report",
+            ],
             cwd=tac_dir,
         )
         st_425_a = _prop_status(ro1, "Post-condition 'A'")
@@ -345,9 +422,7 @@ def cmd_replay(root: pathlib.Path, phase: str, out_path: pathlib.Path) -> int:
         st_425_ca = _prop_status(co1, "Post-condition 'A'")
         st_425_cb = _prop_status(co2, "Post-condition 'B'")
         repro_425 = (
-            (_is_valid(st_425_a) and _is_valid(st_425_b))
-            if is_native
-            else (_is_valid(st_425_a) or _is_valid(st_425_b))
+            (_is_valid(st_425_a) and _is_valid(st_425_b)) if is_native else (_is_valid(st_425_a) or _is_valid(st_425_b))
         )
         ctrl_425 = (
             cc1 == 0
@@ -364,36 +439,75 @@ def cmd_replay(root: pathlib.Path, phase: str, out_path: pathlib.Path) -> int:
             "soundness",
             defect_reproduced=repro_425,
             control_ok=ctrl_425,
-            crash=(rc1 != 0) or (rc2 != 0) or _has_crash(rc1, ro1) or _has_crash(rc2, ro2) or rto1 or rto2 or cto1 or cto2,
+            crash=(rc1 != 0)
+            or (rc2 != 0)
+            or _has_crash(rc1, ro1)
+            or _has_crash(rc2, ro2)
+            or rto1
+            or rto2
+            or cto1
+            or cto2,
             defect_detail=f"zero_A={st_425_a} neg_B={st_425_b}",
             control_detail=f"ctl_zero_A={st_425_ca} ctl_neg_B={st_425_cb}",
         )
 
         # 5. #426: wpRTE special float status check
         rc1, ro1, rto1 = _run(
-            ["frama-c", "bug_wprte_special_float.c", "-warn-special-float", "none",
-             "-rte", "-rte-float-to-int", "-then", "-no-rte",
-             "-warn-special-float", "non-finite", *WP5, "-wp-rte", "-then", "-print"],
+            [
+                "frama-c",
+                "bug_wprte_special_float.c",
+                "-warn-special-float",
+                "none",
+                "-rte",
+                "-rte-float-to-int",
+                "-then",
+                "-no-rte",
+                "-warn-special-float",
+                "non-finite",
+                *WP5,
+                "-wp-rte",
+                "-then",
+                "-print",
+            ],
             cwd=work,
         )
         rc2, ro2, rto2 = _run(
-            ["frama-c", "-no-unicode", "bug_wprte_special_float.c", "-warn-special-float", "none",
-             "-rte", "-rte-float-to-int", "-then", "-no-rte",
-             "-warn-special-float", "non-finite", "-wp", "-wp-prover", "qed", "-wp-cache", "none"],
+            [
+                "frama-c",
+                "-no-unicode",
+                "bug_wprte_special_float.c",
+                "-warn-special-float",
+                "none",
+                "-rte",
+                "-rte-float-to-int",
+                "-then",
+                "-no-rte",
+                "-warn-special-float",
+                "non-finite",
+                "-wp",
+                "-wp-prover",
+                "qed",
+                "-wp-cache",
+                "none",
+            ],
             cwd=work,
         )
         cc, co, cto = _run(
-            ["frama-c", "ctl_wprte_special_float.c", "-warn-special-float", "non-finite",
-             *WP5, "-wp-rte", "-then", "-print"],
+            [
+                "frama-c",
+                "ctl_wprte_special_float.c",
+                "-warn-special-float",
+                "non-finite",
+                *WP5,
+                "-wp-rte",
+                "-then",
+                "-print",
+            ],
             cwd=work,
         )
         missing_guard_annot = "is_nan_or_infinite" not in ro1
         missing_warn = "Missing RTE guards" not in ro2
-        repro_426 = (
-            (missing_guard_annot and missing_warn)
-            if is_native
-            else (missing_guard_annot or missing_warn)
-        )
+        repro_426 = (missing_guard_annot and missing_warn) if is_native else (missing_guard_annot or missing_warn)
         ctrl_426 = cc == 0 and ("is_nan_or_infinite" in co) and (not _has_crash(cc, co))
         add_case(
             426,
@@ -468,11 +582,7 @@ def cmd_replay(root: pathlib.Path, phase: str, out_path: pathlib.Path) -> int:
         st_429 = _prop_status(ro, "Post-condition 'A'")
         st_429_c = _prop_status(co, "Post-condition 'A'")
         undef_429 = "Builtin my_not undefined with signature (bool)" in ro
-        repro_429 = (
-            (undef_429 and (not _is_valid(st_429)))
-            if is_native
-            else (undef_429 or (not _is_valid(st_429)))
-        )
+        repro_429 = (undef_429 and (not _is_valid(st_429))) if is_native else (undef_429 or (not _is_valid(st_429)))
         ctrl_429 = cc == 0 and _is_valid(st_429_c) and (not _has_crash(cc, co))
         add_case(
             429,
@@ -508,12 +618,7 @@ def cmd_replay(root: pathlib.Path, phase: str, out_path: pathlib.Path) -> int:
 
     defect_pass = sum(1 for c in cases if c["defect_pass"])
     control_pass = sum(1 for c in cases if c["control_pass"])
-    all_passed = (
-        len(cases) == 9
-        and defect_pass == 9
-        and control_pass == 9
-        and (is_native or total_crashes == 0)
-    )
+    all_passed = len(cases) == 9 and defect_pass == 9 and control_pass == 9 and (is_native or total_crashes == 0)
     summary = {
         "phase": phase,
         "total_cases": len(cases),

@@ -139,10 +139,7 @@ def cmd_check_composition(root: pathlib.Path, out_path: pathlib.Path) -> int:
     added_blob = "\n".join(all_added_lines)
 
     # Verify zero forbidden probe/ignore patterns in added patch lines
-    ignore_rocq = [
-        ln for ln in all_added_lines
-        if "ignore" in ln and ("Eva_gap_core_rocq" in ln or "EG.api_" in ln)
-    ]
+    ignore_rocq = [ln for ln in all_added_lines if "ignore" in ln and ("Eva_gap_core_rocq" in ln or "EG.api_" in ln)]
     if ignore_rocq:
         errors.append(f"forbidden ignore call on Rocq output: {ignore_rocq[:3]}")
 
@@ -546,10 +543,7 @@ def cmd_report(root: pathlib.Path, out_dir: pathlib.Path, out_json: pathlib.Path
     )
 
     glue_probe_log = out_dir / "patched/glue_upgrade_probe.log"
-    glue_probe_ok = (
-        glue_probe_log.exists()
-        and "GLUE_UPGRADE_24_OF_24=OK" in glue_probe_log.read_text(encoding="utf-8")
-    )
+    glue_probe_ok = glue_probe_log.exists() and "GLUE_UPGRADE_24_OF_24=OK" in glue_probe_log.read_text(encoding="utf-8")
 
     eight_dom_path = out_dir / "patched/replay_unified.json"
     eight_dom = json.loads(eight_dom_path.read_text(encoding="utf-8")) if eight_dom_path.exists() else None
