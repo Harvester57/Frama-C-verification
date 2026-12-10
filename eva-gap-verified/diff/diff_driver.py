@@ -161,6 +161,12 @@ def cmd_partb(live_dir: Path, out_json: Path) -> int:
     }
     out_json.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"[diff-B] defects={len(defects_out)} reproduced={payload['reproduced_count']} passed={passed}")
+    for d in defects_out:
+        if not (d["reproduced_live"] and d["controls_ok"] and d["exec_ok"]):
+            print(
+                f"[diff-B] FAIL {d['id']} (#{d['github_issue']}): repro={d['reproduced_live']} ctl={d['controls_ok']} exec={d['exec_ok']}"
+            )
+            print(json.dumps(d, indent=2))
     return 0
 
 

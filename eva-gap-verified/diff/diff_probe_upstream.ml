@@ -86,6 +86,22 @@ let run () =
   let s_u = Eva__Alarmset.union s_none s_all in
   check "alarmset_union_unknown" (Eva__Alarmset.find a_dang s_u = Eva__Alarmset.Unknown);
 
+  (* 5. Base.alignof control + Rational decimal parsing + EG-1/EG-4/EG-10 live witness telemetry *)
+  check "base_alignof_int_4" (Base.alignof bx = 4);
+  let r_dec = Rational.of_string "3.5" in
+  check "rational_dec_3_5" (Q.equal r_dec (Q.make (Z.of_int 7) (Z.of_int 2)));
+  let r_hex_buggy = Rational.of_string "0x1.8p+1" in
+  check "eg10_live_hex_zero" (Q.equal r_hex_buggy Q.zero);
+  let r_zexp_buggy = Rational.of_string "0.0e99999999999999999999" in
+  check "eg10_live_zexp_pos_inf" (Q.equal r_zexp_buggy Q.inf);
+  let s_pair = Int_set.inject_list [ Z.one; Z.of_int 2 ] in
+  let sc0 = Int_set.scale Z.zero s_pair in
+  check "eg4_live_scale_zero_dup" (List.length (Int_set.to_list sc0) = 2);
+  let s_hi = Int_set.inject_list [ Z.of_int 100 ] in
+  (match Int_set.complement_under ~min:Z.zero ~max:(Z.of_int 10) s_hi with
+   | `Top (mn, mx, _) -> check "eg4_live_comp_unclamped" (Z.equal mn Z.zero && Z.equal mx (Z.of_int 99))
+   | _ -> check "eg4_live_comp_unclamped" false);
+
   let fails = List.rev !failures in
   let passed = fails = [] in
   let fc_ver =

@@ -83,6 +83,12 @@ echo "[diff-A] 4-way C99 oracle + ASan/UBSan clean and byte-identical ($(wc -l <
 if [[ "${PARTS}" == *B* ]]; then
   rm -rf "${BUILD_DIR}/live"
   cp -r "${SCRIPT_DIR}/live" "${BUILD_DIR}/live"
+  (
+    cd "${BUILD_DIR}/live"
+    ocamlfind ocamlopt -package frama-c.kernel,frama-c-eva.core,zarith -w "${OCAML_WARN}" \
+      -shared eg_api_repro.ml -o eg_api_repro.cmxs \
+      || harness_failure "eg_api_repro.cmxs failed to build"
+  )
   python3 -I "${SCRIPT_DIR}/diff_driver.py" partb "${BUILD_DIR}/live" "${BUILD_DIR}/partb.json" \
     || harness_failure "Part B driver failed"
 fi
