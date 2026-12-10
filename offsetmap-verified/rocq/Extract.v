@@ -3,8 +3,9 @@ From Stdlib Require Import ExtrOcamlBasic.
 From Stdlib Require Import ZArith.
 From Corelib Require BinNums.PosDef BinNums.NatDef.
 From OffsetmapVerified Require Import
-  BitVal IntIntervals TrOffset VOrUninit
+  BitVal IntIntervals TrOffset VOrUninit VOrUninitFlags IntIntervalsExt
   OffsetmapSpec OffsetmapLattice OffsetmapRead OffsetmapWrite OffsetmapSlice OffsetmapApi
+  OffsetmapParam OffsetmapParamOps OffsetmapParamInst
   NegativeWitnesses OffsetmapCompCertBridge.
 
 (** Axiom audit: all 155 core + negative-witness theorems and all 19 discrete
@@ -215,6 +216,104 @@ Print Assumptions OffsetmapCompCertBridge.compcert_undef_loadbytes_sound.
 Print Assumptions OffsetmapCompCertBridge.compcert_fragment_loadbytes_sound.
 Print Assumptions OffsetmapCompCertBridge.compcert_undef_preserved_memcpy_sound.
 Print Assumptions OffsetmapCompCertBridge.compcert_undef_preserved_join_sound.
+Print Assumptions OffsetmapCompCertBridge.compcert_vou_flags_undef_fragment_sound.
+Print Assumptions OffsetmapCompCertBridge.compcert_param_find_slice_fold_sound.
+Print Assumptions OffsetmapCompCertBridge.compcert_param_merge_join_sound.
+Print Assumptions OffsetmapCompCertBridge.compcert_param_widen_node_step_sound.
+Print Assumptions OffsetmapCompCertBridge.compcert_param_weak_update_storebytes_sound.
+
+(* VOrUninitFlags.v (25 theorems) *)
+Print Assumptions VOrUninitFlags.vou_flags_make_accessors.
+Print Assumptions VOrUninitFlags.vou_flags_is_included_refl.
+Print Assumptions VOrUninitFlags.vou_flags_is_included_trans.
+Print Assumptions VOrUninitFlags.vou_flags_is_included_antisym.
+Print Assumptions VOrUninitFlags.vou_flags_is_included_iff.
+Print Assumptions VOrUninitFlags.vou_flags_join_lub.
+Print Assumptions VOrUninitFlags.vou_flags_join_sound.
+Print Assumptions VOrUninitFlags.vou_flags_narrow_glb.
+Print Assumptions VOrUninitFlags.vou_flags_narrow_sound.
+Print Assumptions VOrUninitFlags.vou_flags_link_eq_join.
+Print Assumptions VOrUninitFlags.vou_flags_meet_eq_narrow.
+Print Assumptions VOrUninitFlags.vou_flags_widen_overapprox_join.
+Print Assumptions VOrUninitFlags.vou_flags_widen_sound.
+Print Assumptions VOrUninitFlags.vou_flags_merge_distinct_bits_sound.
+Print Assumptions VOrUninitFlags.vou_flags_reduce_by_initializedness_sound.
+Print Assumptions VOrUninitFlags.vou_flags_reduce_by_danglingness_sound.
+Print Assumptions VOrUninitFlags.vou_flags_remove_indeterminateness_sound.
+Print Assumptions VOrUninitFlags.vou_flags_unspecify_escaping_locals_sound.
+Print Assumptions VOrUninitFlags.vou_flags_proj_is_bottom.
+Print Assumptions VOrUninitFlags.vou_flags_proj_cardinal_zero_or_one.
+Print Assumptions VOrUninitFlags.vou_flags_proj_is_included.
+Print Assumptions VOrUninitFlags.vou_flags_proj_join.
+Print Assumptions VOrUninitFlags.vou_flags_proj_narrow.
+Print Assumptions VOrUninitFlags.vou_flags_proj_widen.
+Print Assumptions VOrUninitFlags.vou_flags_proj_reduce_by_initializedness.
+Print Assumptions VOrUninitFlags.vou_flags_proj_reduce_by_danglingness.
+Print Assumptions VOrUninitFlags.vou_flags_proj_remove_indeterminateness.
+Print Assumptions VOrUninitFlags.vou_flags_proj_extract_bits.
+Print Assumptions VOrUninitFlags.vou_flags_proj_shift_bits.
+Print Assumptions VOrUninitFlags.vou_flags_proj_merge_distinct_bits.
+Print Assumptions VOrUninitFlags.vou_flags_proj_anisotropic_cast.
+
+(* IntIntervalsExt.v (19 theorems) *)
+Print Assumptions IntIntervalsExt.itv_inject_itv_wf.
+Print Assumptions IntIntervalsExt.itv_inject_itv_iff.
+Print Assumptions IntIntervalsExt.itv_link_wf.
+Print Assumptions IntIntervalsExt.itv_link_iff.
+Print Assumptions IntIntervalsExt.itv_meet_wf.
+Print Assumptions IntIntervalsExt.itv_meet_iff.
+Print Assumptions IntIntervalsExt.itv_from_ival_size_ext_wf.
+Print Assumptions IntIntervalsExt.itv_from_ival_size_under_ext_wf.
+Print Assumptions IntIntervalsExt.itv_from_ival_size_ext_sound.
+Print Assumptions IntIntervalsExt.itv_from_ival_size_under_ext_sound.
+Print Assumptions IntIntervalsExt.itv_from_ival_size_ext_set_exact.
+Print Assumptions IntIntervalsExt.itv_from_ival_size_ext_under_incl_over.
+Print Assumptions IntIntervalsExt.trim_by_validity_ext_compat.
+Print Assumptions IntIntervalsExt.trim_by_validity_ext_wf.
+Print Assumptions IntIntervalsExt.trim_by_validity_ext_sound.
+Print Assumptions IntIntervalsExt.trim_by_validity_ext_bounds_preserved.
+Print Assumptions IntIntervalsExt.trim_by_validity_ext_non_overlap_complete.
+Print Assumptions IntIntervalsExt.om_trim_by_validity_ext_sound.
+Print Assumptions IntIntervalsExt.om_trim_by_validity_ext_imprecise_align.
+
+(* OffsetmapParam.v (16 theorems) *)
+Print Assumptions OffsetmapParam.om_realign_bound.
+Print Assumptions OffsetmapParam.om_realign_abs_invariant.
+Print Assumptions OffsetmapParam.om_realign_bit_pos.
+Print Assumptions OffsetmapParam.om_realign_trans.
+Print Assumptions OffsetmapParam.om_realign_self.
+Print Assumptions OffsetmapParam.om_is_above_zero_l.
+Print Assumptions OffsetmapParam.om_is_above_zero_r.
+Print Assumptions OffsetmapParam.om_is_above_adjacent_antisym.
+Print Assumptions OffsetmapParam.om_copy_node_params_spec.
+Print Assumptions OffsetmapParam.om_subspan_params_spec.
+Print Assumptions OffsetmapParam.om_are_mergeable_nodes_sound.
+Print Assumptions OffsetmapParam.om_is_included_node_step_refl.
+Print Assumptions OffsetmapParam.om_is_included_node_step_trans_same_span.
+Print Assumptions OffsetmapParam.om_is_included_node_step_sound.
+Print Assumptions OffsetmapParam.om_extract_and_stitch_sound.
+Print Assumptions OffsetmapParam.om_find_slice_fold_sound.
+
+(* OffsetmapParamOps.v (14 theorems) *)
+Print Assumptions OffsetmapParamOps.om_merge_node_upper_sound.
+Print Assumptions OffsetmapParamOps.om_merge_node_join_sound.
+Print Assumptions OffsetmapParamOps.om_widen_node_step_sound.
+Print Assumptions OffsetmapParamOps.om_merge_node_narrow_reinterpret_sound.
+Print Assumptions OffsetmapParamOps.om_merge_node_narrow_generic_sound.
+Print Assumptions OffsetmapParamOps.om_weak_update_node_step_preserves_old.
+Print Assumptions OffsetmapParamOps.om_weak_update_node_step_covers_write.
+Print Assumptions OffsetmapParamOps.om_update_under_approx_overlap.
+Print Assumptions OffsetmapParamOps.om_update_under_approx_exact_iff.
+Print Assumptions OffsetmapParamOps.om_update_under_approx_false_exact.
+Print Assumptions OffsetmapParamOps.om_copy_slice_plan_sound.
+Print Assumptions OffsetmapParamOps.om_paste_slice_plan_bottom_safe.
+Print Assumptions OffsetmapParamOps.om_paste_slice_plan_invalid_bottom.
+Print Assumptions OffsetmapParamOps.om_paste_slice_plan_sound.
+
+(* OffsetmapParamInst.v (3 theorems) *)
+Print Assumptions OffsetmapParamInst.vou_v_sem_canon_laws.
+Print Assumptions OffsetmapParamInst.refute_buggy_straddling_weak_isotropic_shortcut.
+Print Assumptions OffsetmapParamInst.fixed_weak_update_node_step_straddling_sound.
 
 (** Native OCaml + Zarith extraction directives. *)
 
@@ -396,4 +495,58 @@ Extraction "offsetmap_core_rocq.ml"
   OffsetmapWrite.om_update_under
   OffsetmapWrite.om_update_imprecise_everywhere
   OffsetmapSlice.om_copy_slice
-  OffsetmapSlice.om_paste_slice.
+  OffsetmapSlice.om_paste_slice
+  (* V_Or_Uninitialized flag-only API: 23 operations *)
+  VOrUninitFlags.vou_flags_make
+  VOrUninitFlags.vou_flags_bottom
+  VOrUninitFlags.vou_flags_uninitialized
+  VOrUninitFlags.vou_flags_top
+  VOrUninitFlags.vou_flags_is_initialized
+  VOrUninitFlags.vou_flags_is_noesc
+  VOrUninitFlags.vou_flags_is_indeterminate
+  VOrUninitFlags.vou_flags_is_bottom
+  VOrUninitFlags.vou_flags_cardinal_zero_or_one
+  VOrUninitFlags.vou_flags_is_included
+  VOrUninitFlags.vou_flags_join
+  VOrUninitFlags.vou_flags_narrow
+  VOrUninitFlags.vou_flags_link
+  VOrUninitFlags.vou_flags_meet
+  VOrUninitFlags.vou_flags_widen
+  VOrUninitFlags.vou_flags_reduce_by_initializedness
+  VOrUninitFlags.vou_flags_reduce_by_danglingness
+  VOrUninitFlags.vou_flags_remove_indeterminateness
+  VOrUninitFlags.vou_flags_extract_bits
+  VOrUninitFlags.vou_flags_shift_bits
+  VOrUninitFlags.vou_flags_merge_distinct_bits
+  VOrUninitFlags.vou_flags_anisotropic_cast
+  VOrUninitFlags.vou_flags_unspecify_escaping_locals
+  (* Int_Intervals & Tr_offset extended API: 8 operations *)
+  IntIntervalsExt.ival_in_to_ext
+  IntIntervalsExt.itv_inject_itv
+  IntIntervalsExt.itv_link
+  IntIntervalsExt.itv_meet
+  IntIntervalsExt.itv_from_ival_size_ext
+  IntIntervalsExt.itv_from_ival_size_under_ext
+  IntIntervalsExt.trim_by_validity_ext
+  IntIntervalsExt.om_trim_by_validity_ext
+  (* Parametric Option B Offsetmap.Make slice/node algebra: 20 operations *)
+  OffsetmapParam.om_extract_bits_bounds
+  OffsetmapParam.om_merge_bits_offset
+  OffsetmapParam.om_realign
+  OffsetmapParam.om_is_above
+  OffsetmapParam.om_normalize_rem_modu
+  OffsetmapParam.om_copy_node_params
+  OffsetmapParam.om_subspan_params
+  OffsetmapParam.om_are_mergeable_nodes
+  OffsetmapParam.om_is_included_node_step
+  OffsetmapParam.om_extract_and_stitch_step
+  OffsetmapParam.om_extract_and_stitch
+  OffsetmapParam.om_find_slice_fold
+  OffsetmapParamOps.om_merge_node_generic
+  OffsetmapParamOps.om_merge_node_decision
+  OffsetmapParamOps.om_widen_node_step
+  OffsetmapParamOps.om_weak_update_node_step
+  OffsetmapParamOps.om_tr_offset_approximates
+  OffsetmapParamOps.om_update_under_approx
+  OffsetmapParamOps.om_copy_slice_plan
+  OffsetmapParamOps.om_paste_slice_plan.

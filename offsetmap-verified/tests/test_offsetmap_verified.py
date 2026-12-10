@@ -85,6 +85,63 @@ REQUIRED_OFFSETMAP_OPS: tuple[str, ...] = (
     "om_paste_slice",
 )
 
+WAVE1_OFFSETMAP_OPS: tuple[str, ...] = (
+    # 23 V_Or_Uninitialized flag-only ops
+    "vou_flags_make",
+    "vou_flags_bottom",
+    "vou_flags_uninitialized",
+    "vou_flags_top",
+    "vou_flags_is_initialized",
+    "vou_flags_is_noesc",
+    "vou_flags_is_indeterminate",
+    "vou_flags_is_bottom",
+    "vou_flags_cardinal_zero_or_one",
+    "vou_flags_is_included",
+    "vou_flags_join",
+    "vou_flags_narrow",
+    "vou_flags_link",
+    "vou_flags_meet",
+    "vou_flags_widen",
+    "vou_flags_reduce_by_initializedness",
+    "vou_flags_reduce_by_danglingness",
+    "vou_flags_remove_indeterminateness",
+    "vou_flags_extract_bits",
+    "vou_flags_shift_bits",
+    "vou_flags_merge_distinct_bits",
+    "vou_flags_anisotropic_cast",
+    "vou_flags_unspecify_escaping_locals",
+    # 8 Int_Intervals & Tr_offset extended ops
+    "ival_in_to_ext",
+    "itv_inject_itv",
+    "itv_link",
+    "itv_meet",
+    "itv_from_ival_size_ext",
+    "itv_from_ival_size_under_ext",
+    "trim_by_validity_ext",
+    "om_trim_by_validity_ext",
+    # 20 Parametric Option B Offsetmap.Make slice/node algebra ops
+    "om_extract_bits_bounds",
+    "om_merge_bits_offset",
+    "om_realign",
+    "om_is_above",
+    "om_normalize_rem_modu",
+    "om_copy_node_params",
+    "om_subspan_params",
+    "om_are_mergeable_nodes",
+    "om_is_included_node_step",
+    "om_extract_and_stitch_step",
+    "om_extract_and_stitch",
+    "om_find_slice_fold",
+    "om_merge_node_generic",
+    "om_merge_node_decision",
+    "om_widen_node_step",
+    "om_weak_update_node_step",
+    "om_tr_offset_approximates",
+    "om_update_under_approx",
+    "om_copy_slice_plan",
+    "om_paste_slice_plan",
+)
+
 KNOWN_OFFSETMAP_BUG_IDS: tuple[str, ...] = (
     "bug_paste_slice_bottom",
     "bug_update_under_overlap",
@@ -98,6 +155,7 @@ EXPECTED_NEGATIVE_WITNESSES: tuple[str, ...] = (
     "refute_buggy_update_under_overlap",
     "refute_buggy_v_or_uninit_widen",
     "refute_buggy_update_itv_isotropic",
+    "refute_buggy_straddling_weak_isotropic_shortcut",
 )
 
 EXPECTED_COMPCERT_CHUNKS: list[str] = [
@@ -214,12 +272,17 @@ def test_prototype_layout_and_required_files() -> None:
         "rocq/IntIntervals.v",
         "rocq/TrOffset.v",
         "rocq/VOrUninit.v",
+        "rocq/VOrUninitFlags.v",
+        "rocq/IntIntervalsExt.v",
         "rocq/OffsetmapSpec.v",
         "rocq/OffsetmapLattice.v",
         "rocq/OffsetmapRead.v",
         "rocq/OffsetmapWrite.v",
         "rocq/OffsetmapSlice.v",
         "rocq/OffsetmapApi.v",
+        "rocq/OffsetmapParam.v",
+        "rocq/OffsetmapParamOps.v",
+        "rocq/OffsetmapParamInst.v",
         "rocq/OffsetmapCompCertBridge.v",
         "rocq/NegativeWitnesses.v",
         "rocq/Extract.v",
@@ -280,7 +343,7 @@ def test_diff_probe_defines_all_66_ops_and_known_bugs() -> None:
 def test_rocq_sources_have_no_admitted_or_axioms() -> None:
     rocq_dir = PROTO_ROOT / "rocq"
     v_files = sorted(rocq_dir.glob("*.v"))
-    assert len(v_files) >= 13, "Expected 13 .v files in offsetmap-verified/rocq/"
+    assert len(v_files) >= 18, "Expected at least 18 .v files in offsetmap-verified/rocq/"
 
     forbidden_patterns = (
         r"\bAdmitted\s*\.",
@@ -322,6 +385,15 @@ def test_extracted_ocaml_has_no_obj_magic_or_assert_false() -> None:
 
 
 @pytest.mark.unit
+def test_extracted_mli_exports_all_117_ops() -> None:
+    mli_code = (PROTO_ROOT / "rocq" / "extracted" / "offsetmap_core_rocq.mli").read_text(encoding="utf-8")
+    all_ops = REQUIRED_OFFSETMAP_OPS + WAVE1_OFFSETMAP_OPS
+    assert len(all_ops) == 117
+    missing = [op for op in all_ops if not re.search(rf"\bval\s+{re.escape(op)}\s*:", mli_code)]
+    assert not missing, f"extracted offsetmap_core_rocq.mli missing ops: {missing}"
+
+
+@pytest.mark.unit
 def test_markdown_docs_use_valid_relative_links() -> None:
     link_re = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
     for md_name in ("README.md", "TCB_AUDIT.md"):
@@ -353,16 +425,16 @@ def test_rocq_report_green_when_present() -> None:
     assert rdata["zero_assert_false"] is True
     assert rdata["zero_physical_equality"] is True
     assert rdata["zero_mutable_refs"] is True
-    assert rdata["exported_operations_count"] == len(REQUIRED_OFFSETMAP_OPS)
+    assert rdata["exported_operations_count"] == len(REQUIRED_OFFSETMAP_OPS) + len(WAVE1_OFFSETMAP_OPS)
     assert rdata["ocaml_compile_ok"] is True
     assert rdata["signature_check_ok"] is True
-    assert rdata["assumptions_checked"] >= 181
-    assert rdata["closed_under_global_context_count"] >= 174
+    assert rdata["assumptions_checked"] >= 269
+    assert rdata["closed_under_global_context_count"] >= 262
     assert rdata["stdlib_reals_only_count"] == (
         rdata["assumptions_checked"] - rdata["closed_under_global_context_count"]
     )
-    assert rdata["theorem_count"] >= 181
-    assert rdata["total_proved_statements"] >= 471
+    assert rdata["theorem_count"] >= 269
+    assert rdata["total_proved_statements"] >= 592
     witnesses = rdata["negative_witnesses"]
     for name in EXPECTED_NEGATIVE_WITNESSES:
         assert witnesses.get(name) == "refuted", f"Negative witness {name} was not refuted"
@@ -372,7 +444,7 @@ def test_rocq_report_green_when_present() -> None:
     assert "coq-compcert 3.18" in bridge["upstream_reference"]
     assert bridge["chunks_covered"] == EXPECTED_COMPCERT_CHUNKS
     assert bridge["endiannesses_covered"] == ["little_endian", "big_endian"]
-    assert bridge["bridge_theorem_count"] >= 26
+    assert bridge["bridge_theorem_count"] >= 31
     assert bridge["bridge_lemma_count"] >= 41
     assert bridge["zero_custom_axioms"] is True
 
@@ -433,17 +505,17 @@ def test_docker_rocq_verify(tmp_path: Path) -> None:
     assert rep["zero_assert_false"] is True
     assert rep["zero_physical_equality"] is True
     assert rep["zero_mutable_refs"] is True
-    assert rep["exported_operations_count"] == len(REQUIRED_OFFSETMAP_OPS)
+    assert rep["exported_operations_count"] == len(REQUIRED_OFFSETMAP_OPS) + len(WAVE1_OFFSETMAP_OPS)
     assert rep["ocaml_compile_ok"] is True
     assert rep["signature_check_ok"] is True
-    assert rep["assumptions_checked"] >= 181
-    assert rep["closed_under_global_context_count"] >= 174
+    assert rep["assumptions_checked"] >= 269
+    assert rep["closed_under_global_context_count"] >= 262
     bridge = rep["compcert_bridge"]
     assert bridge["mode"] == "upstream_coq_compcert_3_18_memdata_memory"
     assert "coq-compcert 3.18" in bridge["upstream_reference"]
     assert bridge["chunks_covered"] == EXPECTED_COMPCERT_CHUNKS
     assert bridge["endiannesses_covered"] == ["little_endian", "big_endian"]
-    assert bridge["bridge_theorem_count"] >= 26
+    assert bridge["bridge_theorem_count"] >= 31
     assert bridge["bridge_lemma_count"] >= 41
     assert bridge["zero_custom_axioms"] is True
 

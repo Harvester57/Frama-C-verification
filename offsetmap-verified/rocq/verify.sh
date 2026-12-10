@@ -11,12 +11,17 @@ ROCQ_FILES=(
   IntIntervals.v
   TrOffset.v
   VOrUninit.v
+  VOrUninitFlags.v
+  IntIntervalsExt.v
   OffsetmapSpec.v
   OffsetmapLattice.v
   OffsetmapRead.v
   OffsetmapWrite.v
   OffsetmapSlice.v
   OffsetmapApi.v
+  OffsetmapParam.v
+  OffsetmapParamOps.v
+  OffsetmapParamInst.v
   NegativeWitnesses.v
   OffsetmapCompCertBridge.v
   Extract.v
@@ -215,7 +220,7 @@ for src_s, dst_s in [
 print("  Verified: 0 Obj.magic, 0 assert false, 0 ==, 0 mutable refs in extracted/offsetmap_core_rocq.{ml,mli} (LF).")
 PY
 
-echo "[5/6] Compiling Zarith shim + extracted OCaml + 66-op OFFSETMAP_CORE signature & smoke tests..."
+echo "[5/6] Compiling Zarith shim + extracted OCaml + 117-op OFFSETMAP_CORE signature & smoke tests..."
 cp -f zarith_shim.ml "$TMP_COMPILE/zarith_shim.ml"
 cp -f extracted/offsetmap_core_rocq.ml "$TMP_COMPILE/offsetmap_core_rocq.ml"
 cp -f extracted/offsetmap_core_rocq.mli "$TMP_COMPILE/offsetmap_core_rocq.mli"
@@ -327,6 +332,103 @@ code = """module type OFFSETMAP_CORE = sig
   val om_update_imprecise_everywhere : base_validity -> v_or_uninit -> offsetmap -> offsetmap or_bottom
   val om_copy_slice : Z.t -> Z.t -> offsetmap -> offsetmap or_bottom
   val om_paste_slice : base_validity -> bool -> offsetmap -> Z.t -> ival_in -> offsetmap -> offsetmap or_bottom
+
+  (* 23 V_Or_Uninitialized flag-only ops *)
+  val vou_flags_make : bool -> bool -> v_flags
+  val vou_flags_bottom : v_flags
+  val vou_flags_uninitialized : v_flags
+  val vou_flags_top : v_flags
+  val vou_flags_is_initialized : v_flags -> bool
+  val vou_flags_is_noesc : v_flags -> bool
+  val vou_flags_is_indeterminate : v_flags -> bool
+  val vou_flags_is_bottom : v_flags -> bool -> bool
+  val vou_flags_cardinal_zero_or_one : v_flags -> bool -> bool -> bool
+  val vou_flags_is_included : v_flags -> v_flags -> bool
+  val vou_flags_join : v_flags -> v_flags -> v_flags
+  val vou_flags_narrow : v_flags -> v_flags -> v_flags
+  val vou_flags_link : v_flags -> v_flags -> v_flags
+  val vou_flags_meet : v_flags -> v_flags -> v_flags
+  val vou_flags_widen : v_flags -> v_flags -> v_flags
+  val vou_flags_reduce_by_initializedness : bool -> v_flags -> v_flags
+  val vou_flags_reduce_by_danglingness : bool -> v_flags -> v_flags
+  val vou_flags_remove_indeterminateness : v_flags -> v_flags
+  val vou_flags_extract_bits : v_flags -> v_flags
+  val vou_flags_shift_bits : v_flags -> v_flags
+  val vou_flags_merge_distinct_bits : v_flags -> v_flags -> v_flags
+  val vou_flags_anisotropic_cast : v_flags -> v_flags
+  val vou_flags_unspecify_escaping_locals : bool -> bool -> v_flags -> v_flags * bool
+
+  (* 8 Int_Intervals & Tr_offset extended ops *)
+  type ival_in_ext =
+    | IExtBot
+    | IExtSet of Z.t list
+    | IExtItv of Z.t option * Z.t option * Z.t * Z.t
+  type tr_offset_plan =
+    | TrPlanInvalid
+    | TrPlanExactSet of Z.t list
+    | TrPlanExactInterval of Z.t * Z.t * Z.t
+    | TrPlanImpreciseInterval of Z.t * Z.t * Z.t * Z.t * bool
+    | TrPlanOverlap of Z.t * Z.t
+
+  val ival_in_to_ext : ival_in -> ival_in_ext
+  val itv_inject_itv : Z.t * Z.t -> int_intervals
+  val itv_link : int_intervals -> int_intervals -> int_intervals
+  val itv_meet : int_intervals -> int_intervals -> int_intervals
+  val itv_from_ival_size_ext : Z.t -> ival_in_ext -> Z.t -> int_intervals
+  val itv_from_ival_size_under_ext : Z.t -> ival_in_ext -> Z.t -> int_intervals
+  val trim_by_validity_ext : ival_in_ext -> Z.t -> base_validity -> tr_offset
+  val om_trim_by_validity_ext : Z.t -> ival_in_ext -> Z.t -> base_validity -> tr_offset_plan
+
+  (* 20 Parametric Option B Offsetmap.Make slice/node algebra ops *)
+  type 'v v_ops = {
+    vop_equal : 'v -> 'v -> bool;
+    vop_is_isotropic : 'v -> bool;
+    vop_cardinal_zero_or_one : 'v -> bool;
+    vop_is_included : 'v -> 'v -> bool;
+    vop_join : 'v -> 'v -> 'v;
+    vop_topify : 'v -> 'v;
+    vop_anisotropic_cast : Z.t -> 'v -> 'v;
+    vop_extract_bits : Z.t -> Z.t -> Z.t -> 'v -> 'v;
+    vop_shift_bits : Z.t -> Z.t -> 'v -> 'v;
+    vop_merge_distinct_bits : bool -> 'v -> 'v -> 'v;
+    vop_merge_neutral : 'v;
+  }
+  type merge_mode =
+    | MergeGeneric
+    | MergeJoin
+    | MergeNarrowReinterpret
+  type copy_slice_plan =
+    | CopyBottom
+    | CopyEmpty
+    | CopyOffsets of tr_offset
+  type paste_slice_plan =
+    | PasteBottom
+    | PasteNoop
+    | PasteFastSingleUpdate
+    | PasteExactOffsets of bool * Z.t list
+    | PasteExactStride of bool * Z.t * Z.t * Z.t
+    | PasteApproxFind of bool
+
+  val om_extract_bits_bounds : bool -> Z.t -> Z.t -> Z.t -> Z.t * Z.t
+  val om_merge_bits_offset : bool -> Z.t -> Z.t -> Z.t -> Z.t
+  val om_realign : Z.t -> Z.t -> Z.t -> Z.t -> Z.t
+  val om_is_above : Z.t -> Z.t -> Z.t -> Z.t -> bool
+  val om_normalize_rem_modu : ('v -> bool) -> Z.t -> Z.t -> 'v -> Z.t * Z.t
+  val om_copy_node_params : Z.t -> Z.t -> Z.t -> Z.t -> Z.t -> Z.t -> (Z.t * Z.t) * Z.t
+  val om_subspan_params : Z.t -> Z.t -> Z.t -> Z.t -> (Z.t * Z.t) * Z.t
+  val om_are_mergeable_nodes : ('v -> 'v -> bool) -> ('v -> bool) -> Z.t -> Z.t -> Z.t -> 'v -> Z.t -> Z.t -> Z.t -> 'v -> bool
+  val om_is_included_node_step : ('v -> bool) -> ('v -> 'v -> bool) -> Z.t -> Z.t -> Z.t -> Z.t -> 'v -> Z.t -> Z.t -> Z.t -> Z.t -> 'v -> Z.t -> Z.t -> bool
+  val om_extract_and_stitch_step : 'v v_ops -> bool -> bool -> Z.t -> Z.t -> Z.t -> Z.t -> 'v -> Z.t -> Z.t -> 'v -> Z.t * 'v
+  val om_extract_and_stitch : 'v v_ops -> bool -> bool -> Z.t -> Z.t -> Z.t -> Z.t -> Z.t -> 'v -> Z.t -> 'v -> 'v
+  val om_find_slice_fold : 'v v_ops -> bool -> bool -> Z.t -> Z.t -> ((((Z.t * Z.t) * Z.t) * Z.t) * 'v) list -> 'v
+  val om_merge_node_generic : 'v v_ops -> bool -> (Z.t -> 'v -> 'v -> 'v) -> Z.t -> Z.t -> Z.t -> Z.t -> 'v -> Z.t -> Z.t -> 'v -> (Z.t * Z.t) * 'v
+  val om_merge_node_decision : 'v v_ops -> bool -> merge_mode -> (Z.t -> 'v -> 'v -> 'v) -> Z.t -> Z.t -> Z.t -> Z.t -> 'v -> Z.t -> Z.t -> 'v -> (Z.t * Z.t) * 'v
+  val om_widen_node_step : 'v v_ops -> bool -> (Z.t -> 'v -> 'v -> 'v) -> Z.t -> Z.t -> Z.t -> Z.t -> 'v -> Z.t -> Z.t -> 'v -> (Z.t * Z.t) * 'v
+  val om_weak_update_node_step : 'v v_ops -> bool -> Z.t -> Z.t -> Z.t -> Z.t -> 'v -> Z.t -> Z.t -> Z.t -> Z.t -> 'v -> (((Z.t * Z.t) * Z.t) * Z.t) * 'v
+  val om_tr_offset_approximates : Z.t -> tr_offset -> Z.t -> bool
+  val om_update_under_approx : base_validity -> tr_offset_plan -> bool
+  val om_copy_slice_plan : base_validity -> ival_in_ext -> Z.t -> copy_slice_plan
+  val om_paste_slice_plan : Z.t -> base_validity -> bool -> bool -> Z.t -> ival_in_ext -> paste_slice_plan
 end
 
 module Check : OFFSETMAP_CORE = Offsetmap_core_rocq
@@ -381,7 +483,50 @@ let () =
       | Check.Bottom -> assert false)
    | Check.Bottom -> assert false);
 
-  print_endline "OCaml OFFSETMAP_CORE 66-op signature + smoke check passed."
+  (* 7. Wave 1 V_Or_Uninitialized flag-only smoke tests *)
+  let f_uninit = Check.vou_flags_make false false in
+  let f_init = Check.vou_flags_make true false in
+  let f_w = Check.vou_flags_widen f_uninit f_init in
+  assert (not (Check.vou_flags_is_initialized f_w));
+  assert (Check.vou_flags_is_noesc f_w);
+  assert (Check.vou_flags_is_indeterminate f_w);
+  let (f_esc_strong, use_v_strong) = Check.vou_flags_unspecify_escaping_locals true true f_init in
+  assert (Check.vou_flags_is_initialized f_esc_strong && not (Check.vou_flags_is_noesc f_esc_strong) && use_v_strong);
+  let (f_esc_weak, use_v_weak) = Check.vou_flags_unspecify_escaping_locals false true f_init in
+  assert (Check.vou_flags_is_initialized f_esc_weak && not (Check.vou_flags_is_noesc f_esc_weak) && not use_v_weak);
+
+  (* 8. Wave 1 Int_Intervals IExtSet exact precision on {0; 32; 96} + dynamic plevel *)
+  let small_set = Check.IExtSet [zi 0; zi 32; zi 96] in
+  let itv_over = Check.itv_from_ival_size_ext (zi 200) small_set (zi 8) in
+  let itv_under = Check.itv_from_ival_size_under_ext (zi 200) small_set (zi 8) in
+  assert (itv_over = itv_under);
+  assert (itv_over = Check.IItvList [(zi 0, zi 7); (zi 32, zi 39); (zi 96, zi 103)]);
+
+  (* 9. Wave 1 Parametric Option B: weak update straddling witness + dispatch plans *)
+  let vou_ops : Check.v_or_uninit Check.v_ops = {
+    vop_equal = (fun a b -> a = b);
+    vop_is_isotropic = Check.vou_is_isotropic;
+    vop_cardinal_zero_or_one = Check.vou_cardinal_zero_or_one;
+    vop_is_included = Check.vou_is_included;
+    vop_join = Check.vou_join;
+    vop_topify = Check.vou_topify;
+    vop_anisotropic_cast = Check.vou_anisotropic_cast;
+    vop_extract_bits = (fun s e sz v -> Check.vou_extract_bits true s e sz v);
+    vop_shift_bits = (fun off _sz v -> Check.vou_shift_bits off v);
+    vop_merge_distinct_bits = Check.vou_merge_distinct_bits;
+    vop_merge_neutral = Check.vou_merge_neutral_element;
+  } in
+  let (((no, wm), nr), nm), nv =
+    Check.om_weak_update_node_step vou_ops false (zi 0) (zi 63) (zi 0) (zi 32)
+      Check.vou_zero (zi 24) (zi 15) (zi 0) (zi 16) (Check.vou_singleton (zi (-1)))
+  in
+  assert (Z.equal no (zi 24) && Z.equal wm (zi 39) && Z.equal nr (zi 0) && Z.equal nm (zi 1));
+  assert (nv.Check.vou_val = Check.VTop);
+  assert (Check.om_update_under_approx (Check.VKnown (zi 0, zi 71)) (Check.TrPlanOverlap (zi 0, zi 71)) = true);
+  assert (Check.om_paste_slice_plan (zi 200) (Check.VKnown (zi 0, zi 31)) true false (zi 8) Check.IExtBot = Check.PasteBottom);
+  assert (Check.om_paste_slice_plan (zi 200) Check.VInvalid true false (zi 0) (Check.IExtSet [zi 0]) = Check.PasteBottom);
+
+  print_endline "OCaml OFFSETMAP_CORE 117-op signature + smoke check passed."
 """
 
 pathlib.Path(sys.argv[1]).write_text(code, encoding="utf-8", newline=chr(10))
@@ -439,7 +584,7 @@ report = {
     "zero_assert_false": True,
     "zero_physical_equality": True,
     "zero_mutable_refs": True,
-    "exported_operations_count": 66,
+    "exported_operations_count": 117,
     "assumptions_checked": assump["assumptions_checked"],
     "closed_under_global_context_count": assump["closed_under_global_context_count"],
     "stdlib_reals_only_count": assump["stdlib_reals_only_count"],
@@ -459,6 +604,7 @@ report = {
         "refute_buggy_update_under_overlap": "refuted",
         "refute_buggy_v_or_uninit_widen": "refuted",
         "refute_buggy_update_itv_isotropic": "refuted",
+        "refute_buggy_straddling_weak_isotropic_shortcut": "refuted",
     },
     "compcert_bridge": {
         "mode": "upstream_coq_compcert_3_18_memdata_memory",
