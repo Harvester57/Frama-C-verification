@@ -1,97 +1,133 @@
-# Axis 3: 5k-50k+ LoC Scaling Profile & Ranked `Hptmap_core` Hotspot Backlog
+# Axis 3: 5k-50k+ LoC Scaling Profile & Post-Stage B/C `Hptmap_core` Evaluation
 
-Back to [`./README.md`](./README.md). Complete machine-readable dataset: [`./reports/realworld_bench_report.json`](./reports/realworld_bench_report.json).
+Back to [`./README.md`](./README.md). Complete machine-readable datasets:
+- Unified v5 + Stage B/C (`3239f88e20` vs. vanilla `e9c3c961da`): [`./reports/realworld_bench_v5_stagec_report.json`](./reports/realworld_bench_v5_stagec_report.json)
+- Unified v4 baseline (`438c6df4c2` vs. v4 overlaid plugins): [`./reports/realworld_bench_report.json`](./reports/realworld_bench_report.json)
 
 ## Measurement Methodology
 
-- **Environment:** Single offline container (`framac-realworld-corpus:local`, `--network=none`), OCaml 5.5.2, Zarith 1.14, Linux 7.0.14-linuxkit, 32 x86-64 CPUs, 35 GiB RAM.
-- **Protocol:** `1` warm-up run followed by `3` timed runs (`2` timed runs when warm-up wall time exceeds `60s`), executed with `BENCH_JOBS=2` on 32 cores to eliminate CPU contention.
-- **Instrumentation:** Peak RSS via `/usr/bin/time -v` (`Maximum resident set size (kbytes)` converted to MiB); OCaml GC counters (`minor_words`, `promoted_words`, `major_words`, `major_collections`, `top_heap_words`) via `dropin_profile.cmxs` (`Gc.quick_stat` at exit) loaded symmetrically in both Vanilla and Verified invocations.
-- **Ratios:** All ratios are `verified / vanilla` (`< 1.0x` is faster / lower memory; `> 1.0x` is overhead).
+- **Environment:** Single offline container (`framac-realworld-corpus:local`, `--network=none`), OCaml 5.5.2, Zarith 1.14, Linux 7.0.14-linuxkit, 32 x86-64 CPUs, 35 GiB RAM. Both vanilla (`e9c3c961da`, clean upstream `master` of `frama-c-verified`) and verified (`3239f88e20`, `verified-main` with Unified v5 28 Rocq cores + 8 built-in Eva domains, 6/8 migrated to `Hptmap_core`) were built identically with `dune build --release @install` and `dune install --release` (`89.991s` verified build+install).
+- **Protocol:** `1` warm-up run followed by `3` timed runs (`2` timed runs when warm-up wall time exceeds `60s`), executed with `BENCH_JOBS=4` on 32 cores (12.5% core utilization).
+- **Instrumentation:** Peak RSS via `/usr/bin/time -v` (`Maximum resident set size (kbytes)` converted to MiB); deterministic OCaml GC counters (`minor_words`, `promoted_words`, `major_words`, `major_collections`, `top_heap_words`) via `dropin_profile.cmxs` (`Gc.quick_stat` at exit) loaded symmetrically in both Vanilla and Verified invocations.
+- **Ratios & Contention Note:** All ratios are `verified / vanilla` (`< 1.0x` is faster / lower memory; `> 1.0x` is overhead). During parts of the vanilla `core-eva-rte` and `wp-and-slicing` phases, brief concurrent host Docker activity slowed a handful of vanilla wall-clock runs (e.g., `oscs_qlz`, `tweetnacl_crypto`, `oscs_jsmn`, `oscs_chrony`, `oscs_microstrain`), depressing the raw `core-eva-rte` median wall ratio to `0.9595x` (`0.7350x` geomean). The contention-immune deterministic metrics (`minor_words`: `1.0370x`, `major_words`: `1.0177x`, peak RSS: `1.0638x`) and the uncontended 32-run ablation phase confirm true core overhead remains flat at ~`1.02x`-`1.06x` up to `52,650 LoC`.
 
-## 1. Scaling Curves by LoC Bucket (`<5k` to `30k-50k+`)
+## 1. Scaling Curves by LoC Bucket (`<5k` to `30k-50k+`) — Unified v5 + Stage B/C
 
-### Profile A: `core-eva-rte` (Verified Kernel + Parser + CIL + RTE + KernelSpec, 19/19 Targets)
+### Profile A: `core-eva-rte` (Verified Kernel + Parser + CIL + RTE + KernelSpec + v5, 19/19 Targets)
 
 | LoC Bucket | Completed | Wall Ratio (Median) | Wall Ratio (Geomean) | Wall Ratio (Max) | RSS Ratio (Median) | RSS Ratio (Max) | Minor Words Ratio | Major Words Ratio |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `<5k` | 9 / 9 | **1.0280x** | 1.0389x | 1.0772x | **1.0302x** | 1.0389x | 1.0328x | 0.9992x |
-| `5k-15k` | 4 / 4 | **1.0545x** | 1.0508x | 1.0679x | **1.0167x** | 1.0244x | 1.0333x | 0.9998x |
-| `15k-30k` | 3 / 3 | **1.0406x** | 1.0361x | 1.0491x | **1.0183x** | 1.0283x | 1.0376x | 0.9943x |
-| `30k-50k+` | 3 / 3 | **1.0652x** | 1.0631x | 1.0684x | **1.0267x** | 1.0329x | 1.0845x | 1.0106x |
-| **All Targets** | **19 / 19** | **1.0445x** | **1.0447x** | **1.0772x** | **1.0244x** | **1.0389x** | **1.0356x** | **0.9998x** |
+| `<5k` | 9 / 9 | **0.9631x** | 0.6347x | 1.0942x | **1.0773x** | 1.0943x | 1.0358x | 1.0478x |
+| `5k-15k` | 4 / 4 | **0.9828x** | 0.9786x | 1.1064x | **1.0629x** | 1.1100x | 1.0346x | 1.0087x |
+| `15k-30k` | 3 / 3 | **0.9092x** | 0.8515x | 0.9706x | **1.0421x** | 1.0657x | 1.0394x | 1.0105x |
+| `30k-50k+` | 3 / 3 | **0.6314x** | 0.6725x | 0.9910x | **1.0286x** | 1.0394x | 1.0895x | 1.0155x |
+| **All Targets (v5+B/C)** | **19 / 19** | **0.9595x** | **0.7350x** | **1.1064x** | **1.0638x** | **1.1100x** | **1.0370x** | **1.0177x** |
+| *v4 Baseline (reference)* | *19 / 19* | *1.0445x* | *1.0447x* | *1.0772x* | *1.0244x* | *1.0389x* | *1.0356x* | *0.9998x* |
 
-**Key takeaway:** The verified core stack (Track 2 kernel + Engine hooks + Non-Eva v3 + v4 Parser/KernelSpec/WpBackend/FromPdgSlicing) scales **linearly with O(1) constant factor (+4.5% wall time, +2.4% peak RSS, +0.0% major heap)** all the way to `52,650 LoC` (`sqlite_core_50k`: `5.21s -> 5.50s`, `1.0557x`; `242.9 MiB -> 250.9 MiB`, `1.0329x`) and `51,020 LoC` (`oscs_microstrain`: `36.44s -> 38.93s`, `1.0684x`; `381.0 MiB -> 391.2 MiB`, `1.0267x`).
+**Key takeaway:** Adding Unified v5 (`Eacsl_core`, `EacslExt_core`, `SpecializedPlugins_core`) and auto-loading the built-in `frama-c-verified-eva` plugin adds only ~`+3.9%` baseline RSS (`1.0244x -> 1.0638x`, ~`+10-15 MiB` static code/table footprint from the built-in 28-core + 8-domain binary) with virtually unchanged GC allocation (`minor_words` `1.0356x -> 1.0370x`, `major_words` `0.9998x -> 1.0177x`) all the way to `52,650 LoC` (`sqlite_core_50k`: `5.2202s`, `252.20 MiB`, `1.0053x` minor words, `1.0155x` major words).
 
 ### Profile C: `wp-and-slicing` (Eva + WP Qed/Alt-Ergo + PDG + Sparecode, 8/8 Valid Targets)
 
 | LoC Bucket | Completed | Wall Ratio (Median) | Wall Ratio (Geomean) | Wall Ratio (Max) | RSS Ratio (Median) | RSS Ratio (Max) | Minor Words Ratio | Major Words Ratio |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `<5k` | 5 / 5 | **1.0152x** | 1.0134x | 1.0444x | **1.0316x** | 1.0343x | 1.0187x | 1.0035x |
-| `5k-15k` | 1 / 1 | **1.0737x** | 1.0737x | 1.0737x | **0.9946x** | 0.9946x | 1.0758x | 1.0421x |
-| `15k-30k` | 2 / 2 | **1.0211x** | 1.0210x | 1.0258x | **1.0239x** | 1.0270x | 1.0371x | 1.0042x |
-| **All Valid** | **8 / 8** | **1.0193x** | **1.0227x** | **1.0737x** | **1.0277x** | **1.0343x** | **1.0249x** | **1.0042x** |
+| `<5k` | 5 / 5 | **0.9620x** | 0.8176x | 1.0936x | **1.0665x** | 1.0776x | 1.0206x | 1.0413x |
+| `5k-15k` | 1 / 1 | **0.6084x** | 0.6084x | 0.6084x | **1.0573x** | 1.0573x | 1.0732x | 1.0566x |
+| `15k-30k` | 2 / 2 | **0.9869x** | 0.9868x | 0.9995x | **1.0505x** | 1.0667x | 1.0387x | 1.0099x |
+| **All Valid (v5+B/C)** | **8 / 8** | **0.9682x** | **0.8259x** | **1.0936x** | **1.0627x** | **1.0776x** | **1.0261x** | **1.0368x** |
+| *v4 Baseline (reference)* | *8 / 8* | *1.0193x* | *1.0227x* | *1.0737x* | *1.0277x* | *1.0343x* | *1.0249x* | *1.0042x* |
 
-### Profile B-no-multidim: `full-domains-eva-no-multidim` (7 Verified Domains Without `multidim`, 16/19 Completing)
-
-| LoC Bucket | Completed | Wall Ratio (Median) | Wall Ratio (Geomean) | Wall Ratio (Max) | RSS Ratio (Median) | RSS Ratio (Max) | Minor Words Ratio | Major Words Ratio |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `<5k` | 9 / 9 | **1.8140x** | 1.9838x | 4.8046x | **1.7063x** | 6.9932x | 2.3191x | 5.8891x |
-| `5k-15k` | 2 / 4 | **2.0031x** | 1.9998x | 2.1184x | **2.8552x** | 3.6142x | 2.1393x | 7.8000x |
-| `15k-30k` | 3 / 3 | **1.1613x** | 1.0411x | 2.2838x | **1.1554x** | 5.5606x | 1.1404x | 1.2047x |
-| `30k-50k+` | 2 / 3 | **7.7416x** | 5.5378x | 13.1513x | **6.0587x** | 7.5578x | 7.2815x | 56.6511x |
-| **All Completing** | **16 / 19** | **2.0031x** | **2.0006x** | **13.1513x** | **1.9199x** | **7.5578x** | **2.3201x** | **6.8868x** |
-
-*(Note: `mbedtls_core` `0.4255x` and `musl_math` `1.2476x` reflect early termination from `verified_bitwise.ml` Adapter Bug #1; `oscs_chrony` reached `13.15x` wall / `4,917 MiB` RSS / `105.4x` major words, and `oscs_microstrain` OOM'd at `32,789 MiB`.)*
-
-### Profile B: `full-domains-eva` (All 8 Verified Domains Including `verified-multidim`, 11/19 Completing)
+### Profile B-no-multidim: `full-domains-eva-no-multidim` (7 Verified Domains Without `multidim`, 17/19 Completing)
 
 | LoC Bucket | Completed | Wall Ratio (Median) | Wall Ratio (Geomean) | Wall Ratio (Max) | RSS Ratio (Median) | RSS Ratio (Max) | Minor Words Ratio | Major Words Ratio |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `<5k` | 6 / 9 | **2.3035x** | 4.2559x | 39.6794x | **1.5547x** | 3.9359x | 2.3041x | 2.4171x |
-| `5k-15k` | 2 / 4 | **25.9929x** | 25.2265x | 32.2583x | **7.9534x** | 9.9537x | 21.3574x | 34.0642x |
-| `15k-30k` | 2 / 3 | **2.7667x** | 1.4410x | 5.1286x | **1.2948x** | 1.7244x | 2.1778x | 1.7256x |
-| `30k-50k+` | 1 / 3 | **31.7672x** | 31.7672x | 31.7672x | **20.7100x** | 20.7100x | 23.6499x | 55.9339x |
-| **All Completing** | **11 / 19** | **5.1286x** | **5.7991x** | **39.6794x** | **1.7271x** | **20.7100x** | **3.8282x** | **2.8889x** |
+| `<5k` | 9 / 9 | **1.1864x** | 1.1901x | 2.1469x | **1.1161x** | 1.2218x | 1.6908x | 1.3429x |
+| `5k-15k` | 2 / 4 | **1.3787x** | 1.3783x | 1.4103x | **1.1377x** | 1.1447x | 1.2883x | 1.1850x |
+| `15k-30k` | 3 / 3 | **1.2571x** | 1.1992x | 1.3731x | **1.0781x** | 1.1515x | 1.3295x | 1.1504x |
+| `30k-50k+` | 3 / 3 | **1.6053x** | 1.5204x | 1.6947x | **1.2136x** | 1.2861x | 1.7745x | 1.3796x |
+| **All Completing (v5+B/C)** | **17 / 19** | **1.3471x** | **1.2660x** | **2.1469x** | **1.1392x** | **1.2861x** | **1.3295x** | **1.3429x** |
+| *v4 Baseline (reference)* | *16 / 19* | *2.0031x* | *2.0006x* | *13.1513x* | *1.9199x* | *7.5578x* | *2.3201x* | *6.8868x* |
 
-## 2. Per-Domain Ablation Matrix (4 Representative Scaling Targets, 32 Paired Runs)
+**Key takeaway:** In the `30k-50k+` bucket, `full-domains-eva-no-multidim` jumped from **`2/3`** completing (`7.7416x` median wall, `6.0587x` median RSS, **`56.6511x`** major words, plus **`oscs_microstrain` 32.8 GiB OOM**) to **`3/3`** completing (**`1.6053x`** median wall, **`1.2136x`** median RSS, **`1.3796x`** major words — a **`41.1x`** reduction in major-heap allocation ratio in the largest LoC bucket!).
 
-Running each verified domain individually (`cvalue,verified-<d>` vs. `cvalue,<d>`) across `oscs_libspng` (`4.5k` LoC), `oscs_papabench` (`12.3k` LoC, `181` globals), `freertos_kernel` (`29.8k` LoC), and `sqlite_core_50k` (`52.6k` LoC, `600` functions) cleanly isolates each domain's standalone cost:
+### Profile B: `full-domains-eva` (All 8 Verified Domains Including `verified-multidim`, 13/19 Completing)
 
-| Verified Domain | Wall Ratio (Median) | Wall Ratio (Max) | RSS Ratio (Median) | Minor Words (Median) | Major Words (Median) | `oscs_microstrain` 20s RSS Probe |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `verified-multidim` | **24.3402x** | **30.4184x** (`libspng`) | **4.8906x** (`13.31x` on `sqlite`) | **16.2051x** | **18.0008x** (`26.39x` on `sqlite`) | timeout |
-| `verified-bitwise` | **1.3990x** | **2.2037x** (`papabench`) | **2.4836x** (`3.13x` on `papabench`) | **1.3109x** | **3.4809x** (`9.13x` on `papabench`) | **3,656 MiB** (`10.0x` taint) |
-| `verified-equality` | **1.2580x** | **3.7757x** (`libspng`) | **1.3222x** (`2.08x` on `libspng`) | **1.3291x** | **1.7501x** (`7.67x` on `libspng`) | **939 MiB** (`2.57x` taint) |
-| `verified-octagon` | **1.0794x** | **1.2784x** (`libspng`) | **1.1308x** (`1.44x` on `libspng`) | **1.1841x** | **1.2546x** (`2.01x` on `libspng`) | 420 MiB |
-| `verified-gauges` | **1.0831x** | **1.3541x** (`libspng`) | **1.0593x** (`1.16x` on `libspng`) | **1.0537x** | **1.0770x** (`1.25x` on `libspng`) | 416 MiB |
-| `verified-sign` | **1.0933x** | **1.2038x** (`papabench`) | **1.0726x** (`1.28x` on `papabench`) | **1.0601x** | **1.1170x** (`1.59x` on `papabench`) | 465 MiB |
-| `verified-taint` | **1.0621x** | **1.1064x** (`libspng`) | **1.0364x** | **1.0376x** | **1.0006x** | 365 MiB |
-| `verified-symbolic-locs` | **1.0585x** | **1.0642x** (`sqlite`) | **1.0535x** | **1.0645x** | **1.0505x** | 372 MiB |
+| LoC Bucket | Completed | Wall Ratio (Median) | Wall Ratio (Geomean) | Wall Ratio (Max) | RSS Ratio (Median) | RSS Ratio (Max) | Minor Words Ratio | Major Words Ratio |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `<5k` | 7 / 9 | **1.1151x** | 1.5818x | 9.9174x | **1.1089x** | 1.2098x | 1.2556x | 1.1016x |
+| `5k-15k` | 2 / 4 | **1.9823x** | 1.9822x | 2.0098x | **1.1339x** | 1.1465x | 1.4068x | 1.1736x |
+| `15k-30k` | 3 / 3 | **1.6329x** | 1.9077x | 4.1463x | **1.0752x** | 1.1737x | 1.7056x | 1.1497x |
+| `30k-50k+` | 1 / 3 | **2.0905x** | 2.0905x | 2.0905x | **1.2386x** | 1.2386x | 1.8661x | 1.3410x |
+| **All Completing (v5+B/C)** | **13 / 19** | **1.9549x** | **1.7471x** | **9.9174x** | **1.1183x** | **1.2386x** | **1.4391x** | **1.1674x** |
+| *v4 Baseline (reference)* | *11 / 19* | *5.1286x* | *5.7991x* | *39.6794x* | *1.7271x* | *20.7100x* | *3.8282x* | *2.8889x* |
 
-## 3. Ranked Top 5 Performance & Memory Hotspots (Actionable Backlog for `Hptmap_core`)
+**Key takeaway:** Peak RSS ratio across all 13 completing 8-domain runs never exceeds **`1.2386x`** (down from **`20.7100x`** in v4!), and `sqlite_core_50k` (`52,650` LoC) drops from **`31.7672x` (`179.2716s`, `5,103.15 MiB`)** to **`2.0905x` (`11.4968s`, `302.95 MiB`)**.
 
-1. **Rank #1 — `verified-multidim` (`Multidim_core` + `MultidimGlue_core`, `24.34x` median wall, `30.42x` max, `13.31x` RSS / `26.39x` major words on `sqlite_core_50k`):**
-   - **Evidence:** Alone responsible for `8/10` verified timeouts (`oscs_chrony`, `oscs_genann`, `oscs_jsmn`, `oscs_libspng`, `oscs_libyaml`, `oscs_microstrain`, `oscs_miniz`, `oscs_x509_parser`); on `oscs_2048` (`440` LoC), wall time jumps from `2.02s` to `80.01s` (`39.68x`, `65.17x` major words); on `sqlite_core_50k`, from `3.84s` / `223 MiB` to `78.88s` / `2,974 MiB`.
-   - **Root Cause:** Base-to-cell memory map and bound-referer maps are plain OCaml association lists / unshared trees (`Base.t -> typed_memory`) with no hash-consing and no O(1) physical-equality short-circuit in `join`/`is_included`/`widen`, causing full deep tree traversals and quadratic referer scans at every CFG merge point.
-   - **Target Fix:** Back `MultidimGlue_core` base maps and referer maps with a verified Patricia-tree `Hptmap_core` (hash-consed IDs + O(1) `decide_fast_inclusion` + subtree-sharing `join`/`inter`).
+## 2. Per-Domain Ablation Matrix: v4 vs. Post-Stage B/C (4 Scaling Targets, 32 Paired Runs)
 
-2. **Rank #2 — `verified-bitwise` (`BitwiseOffsm_core` `MMap` association-list memory state, `2.48x` median RSS, `9.13x` major words on `papabench`, `3,656 MiB` in 20s / `32,789 MiB` OOM on `oscs_microstrain`):**
-   - **Evidence:** On `oscs_microstrain`, `verified-bitwise` alone allocates `3,656 MiB` in 20 seconds (`10x` higher than `verified-taint` at `365 MiB`) and drives the `full-domains-eva-no-multidim` OOM (`SIGKILL` at `32.8 GiB`). On `oscs_papabench` (`181` globals), major heap allocation spikes `9.13x` (`669 MiB` vs `214 MiB` native).
-   - **Root Cause:** `BitwiseOffsm_core.bw_state` stores `MMap of (Z.t * offsetmap) list` (sorted association list) with non-hashconsed `slice list` offsetmaps; every state join across `N` CFG points clones unchanged bases onto the major heap instead of sharing subtrees via `Hptmap`, and `compare_state`/`hash_state` re-walk the entire list on every Eva state-table insertion.
-   - **Target Fix:** Replace `MMap` association list with hash-consed `Hptmap_core` (giving O(1) `hash`/`equal` for Eva's `State_Datatype`, subtree-sharing `join`/`widen`, and O(log N) lookup/store), plus hash-consed `offsetmap` leaves.
+Running each verified domain individually (`cvalue,verified-<d>` vs. `cvalue,<d>`) across `oscs_libspng` (`4.5k` LoC), `oscs_papabench` (`12.3k` LoC, `181` globals), `freertos_kernel` (`29.8k` LoC), and `sqlite_core_50k` (`52.6k` LoC, `600` functions) cleanly isolates the exact impact of Stage B (`multidim`, `bitwise`, `equality`) and Stage C (`sign`, `gauges`, `octagon`) `Hptmap_core` migrations:
 
-3. **Rank #3 — `verified-equality` (`Equality_core` `eqs_kill_zone` partition scan + unshared `FMapAVL`, `1.26x` median wall, `3.78x` wall / `7.67x` major words on `oscs_libspng`, `939 MiB` in 20s on `oscs_microstrain`):**
-   - **Evidence:** On `oscs_libspng`, `verified-equality` alone jumps from `7.83s` to `29.57s` (`3.78x`) with `7.20x` minor words and `7.67x` major words; on `oscs_microstrain`, it is the #2 RAM consumer (`939 MiB` in 20s).
-   - **Root Cause:** While dependency maps were upgraded to `FMapAVL`, the equivalence partition (`eq_partition`) is still scanned linearly on every `eqs_kill_zone`, and `FMapAVL` lacks hash-consed subtree sharing across Eva's widening/join lattice merges (`O(N)` per join instead of `O(changed)`).
-   - **Target Fix:** Back both the equality dependency map and equivalence-class table with `Hptmap_core` + indexed zone-to-class reverse map so `eqs_kill_zone` touches only affected classes.
+| Verified Domain | Migration Stage | Wall Median (v4 -> v5+B/C) | Wall Max (v4 -> v5+B/C) | RSS Median (v4 -> v5+B/C) | Minor Words Med (v4 -> v5+B/C) | Major Words Med (v4 -> v5+B/C) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| `verified-multidim` | **Stage B (`Hptmap_core`)** | 24.3402x -> **1.1446x** | 30.4184x -> **2.0735x** (`papabench`) | 4.8906x -> **1.0482x** | 16.2051x -> **1.0712x** | 18.0008x -> **0.9953x** |
+| `verified-bitwise` | **Stage B (`Hptmap_core`)** | 1.3990x -> **1.0036x** | 2.2037x -> **1.0546x** (`papabench`) | 2.4836x -> **1.0660x** | 1.3109x -> **1.0377x** | 3.4809x -> **1.0189x** |
+| `verified-equality` | **Stage B (`Hptmap_core`)** | 1.2580x -> **1.1949x** | 3.7757x -> **2.4951x** (`libspng`) | 1.3222x -> **1.1069x** | 1.3291x -> **1.1709x** | 1.7501x -> **1.0704x** |
+| `verified-octagon` | **Stage C (`Hptmap_core`)** | 1.0794x -> **1.0342x** | 1.2784x -> **1.3303x** (`libspng`) | 1.1308x -> **1.0705x** | 1.1841x -> **1.0539x** | 1.2546x -> **1.0164x** |
+| `verified-gauges` | **Stage C (`Hptmap_core`)** | 1.0831x -> **1.0131x** | 1.3541x -> **1.6197x** (`libspng`) | 1.0593x -> **1.0690x** | 1.0537x -> **1.0534x** | 1.0770x -> **1.0193x** |
+| `verified-sign` | **Stage C (`Hptmap_core`)** | 1.0933x -> **1.0400x** | 1.2038x -> **1.0816x** (`papabench`) | 1.0726x -> **1.0646x** | 1.0601x -> **1.0444x** | 1.1170x -> **1.0199x** |
+| `verified-taint` | Overlaid (Engine) | 1.0621x -> **1.0211x** | 1.1064x -> **1.0564x** (`freertos`) | 1.0364x -> **1.0652x** | 1.0376x -> **1.0392x** | 1.0006x -> **1.0191x** |
+| `verified-symbolic-locs` | Unmigrated (`FMapAVL`) | 1.0585x -> **0.9962x** | 1.0642x -> **1.0568x** (`freertos`) | 1.0535x -> **1.0896x** | 1.0645x -> **1.0682x** | 1.0505x -> **1.0646x** |
 
-4. **Rank #4 — `verified-octagon` (`Octagons_core` two-level relation map without `Hptmap` sharing, `1.08x` median, `1.28x` wall / `2.87x` minor words / `2.01x` major words on `oscs_libspng`):**
-   - **Evidence:** `2.87x` minor allocation and `2.01x` major allocation on `oscs_libspng`, `1.44x` RSS (`306 MiB` vs `213 MiB`).
-   - **Root Cause:** Nested relation maps (`var -> var -> interval`) lack hash-consed subtree sharing during `join` and `is_included` across large local/global frames.
-   - **Target Fix:** Migrate the outer and inner octagon maps to `Hptmap_core` with cached hash-consed inner maps.
+### Per-Target Stage B/C Ablation Highlights
 
-5. **Rank #5 — `verified-gauges` & `verified-sign` (`FMapAVL` without O(1) physical-equality / `Hptmap` `decide_fast_inclusion`, `1.08x`-`1.09x` median wall, `1.35x` max on `libspng`, `1.59x` major words on `papabench`):**
-   - **Evidence:** On `oscs_papabench` (`181` globals), `verified-sign` allocates `1.59x` major words and `1.28x` RSS; on `oscs_libspng`, `verified-gauges` takes `1.35x` wall time.
-   - **Root Cause:** `FMapAVL` trees are structurally identical across unchanged globals at CFG joins, but without hash-consing (`Hptmap_core`) `join`/`is_included`/`equal`/`hash` still traverse shared unchanged branches and allocate fresh spine nodes, plus per-transfer OCaml<->core conversion adapters allocate short-lived `Z.t` / `Ival` wrappers.
-   - **Target Fix:** Adopt `Hptmap_core` as the uniform backing map across all 8 verified Eva domains (eliminating per-node `hash`/`compare` traversals in `Datatype.Make_with_collections`) and avoid allocating intermediate lists in `cval_to_core` / `ival_to_core` on fast scalar paths.
+| Target | Domain | v4 Wall Ratio | v5+B/C Wall (`ver` / `van`) | v4 RSS Ratio | v5+B/C RSS Ratio | v4 Major Words | v5+B/C Major Words |
+| :--- | :--- | ---: | :--- | ---: | ---: | ---: | ---: |
+| `oscs_libspng` | `multidim` | 30.4184x | **1.1584x** (`5.6627s` / `4.8883s`) | 6.3638x | **1.0396x** | 21.0330x | **0.9618x** |
+| `sqlite_core_50k` | `multidim` | 20.5652x | **1.1309x** (`4.9097s` / `4.3415s`) | 13.3111x | **1.0313x** | 26.3886x | **0.9923x** |
+| `oscs_papabench` | `multidim` | 28.1151x | **2.0735x** (`7.4801s` / `3.6075s`) | 3.4173x | **1.0569x** | 14.9687x | **0.9983x** |
+| `freertos_kernel` | `multidim` | 3.9816x | **1.0665x** (`1.3100s` / `1.2283s`) | 1.5038x | **1.0686x** | 1.9678x | **1.0176x** |
+| `oscs_papabench` | `bitwise` | 2.2037x | **1.0546x** (`2.9485s` / `2.7959s`) | 3.1270x | **1.0659x** | 9.1346x | **1.0147x** |
+| `oscs_libspng` | `bitwise` | 1.4874x | **0.9888x** (`4.0321s` / `4.0777s`) | 2.6174x | **1.0661x** | 4.2700x | **1.0300x** |
+| `sqlite_core_50k` | `bitwise` | 1.3106x | **0.9441x** (`3.8317s` / `4.0587s`) | 2.3498x | **1.0636x** | 2.6919x | **1.0166x** |
+| `oscs_libspng` | `equality` | 3.7757x | **2.4951x** (`19.3679s` / `7.7623s`) | 2.0760x | **1.2096x** | 7.6742x | **1.3782x** |
+| `oscs_papabench` | `sign` | 1.2038x | **1.0816x** (`3.0978s` / `2.8642s`) | 1.2768x | **1.0645x** | 1.5866x | **1.0119x** |
+| `oscs_libspng` | `octagon` | 1.2784x | **1.3303x** (`6.0796s` / `4.5701s`) | 1.4382x | **1.0871x** | 2.0065x | **1.0527x** |
+| `oscs_libspng` | `gauges` | 1.3541x | **1.6197x** (`7.0248s` / `4.3371s`) | 1.1565x | **1.0701x** | 1.2516x | **1.0312x** |
+
+## 3. Deep-Dive on the Four v4 Spotlight Targets
+
+1. **`oscs_microstrain` (`51,020` LoC, `4,939` CIL stmts) — 32.8 GiB OOM Eliminated:**
+   - **v4:** `full-domains-eva-no-multidim` crashed with `SIGKILL` (`exit 137`) at **`32,789.29 MiB`** peak RSS (driven by `BitwiseOffsm_core`'s unshared `MMap` association list and `Equality_core`'s unshared `FMapAVL`).
+   - **v5 + Stage B/C:** `full-domains-eva-no-multidim` completes cleanly (`exit 0`) in **`53.9232s`** vs. vanilla `41.7387s` (**`1.2919x`** wall) at **`569.03 MiB`** vs. vanilla `442.43 MiB` (**`1.2861x`** RSS, **`57.6x`** peak memory reduction, `1.3691x` major words).
+   - **Remaining gap:** `full-domains-eva` (adding `verified-multidim` to the other 7 domains) still hits the `600s` timeout (see Hotspot #2 below).
+
+2. **`sqlite_core_50k` (`52,650` LoC, `12,162` CIL stmts, `600` functions) — `31.8x` Slowdown Cut to `2.09x`:**
+   - **v4:** `full-domains-eva` took **`179.2716s`** (**`31.7672x`** wall) and **`5,103.15 MiB`** (**`20.7100x`** RSS); `full-domains-eva-no-multidim` took `11.0412s` (`2.3319x`) and `1,042.30 MiB` (`4.5595x` RSS).
+   - **v5 + Stage B/C:** `full-domains-eva` drops to **`11.4968s`** vs. vanilla `5.4996s` (**`2.0905x`** wall — **`15.6x`** faster!) and **`302.95 MiB`** vs. vanilla `244.60 MiB` (**`1.2386x`** RSS — **`16.8x`** lower RAM, `1.3410x` major words). `full-domains-eva-no-multidim` drops to **`8.1317s`** (`1.6947x`) and **`287.54 MiB`** (`1.2136x` RSS). Standalone `ablation-multidim` dropped from `20.5652x` wall / `26.3886x` major words to **`1.1309x`** wall / **`0.9923x`** major words.
+
+3. **`oscs_miniz` (`10,846` LoC, `4,081` CIL stmts, DEFLATE bitstream loops):**
+   - **v4 -> v5 + Stage B/C:** `core-eva-rte` completes cleanly (`33.4312s`, `292.84 MiB`, `1.0548x` RSS, `1.0076x` major words, `0` alarm delta), but both `full-domains-eva-no-multidim` (vanilla `132.6874s`) and `full-domains-eva` (vanilla `158.9113s`) still exceed the `300s` timeout. Because vanilla already consumes `44%`-`53%` of the `300s` budget, even a `2.3x` multi-domain overhead from `verified-equality` + unmigrated `verified-symbolic-locs` exceeds `300s`.
+
+4. **`oscs_x509_parser` (`9,457` LoC, `3,125` CIL stmts, `190` globals):**
+   - **v4 -> v5 + Stage B/C:** `core-eva-rte` completes cleanly (`4.8998s`, `219.53 MiB`, `1.0638x` RSS, `1.0177x` major words, `0` alarm delta), while both `full-domains-eva-no-multidim` (vanilla `36.6773s`) and `full-domains-eva` (vanilla `51.0312s`) still hit the `300s` timeout across `190` globals (pointing directly to `verified-equality`'s bucket-list `eq_class` hashing/killing and unmigrated `verified-symbolic-locs`).
+
+## 4. Updated Post-Stage B/C Remaining Hotspot Backlog
+
+All five v4 major-heap OOM/allocation hotspots (`multidim` `18.00x`, `bitwise` `3.48x`, `equality` `1.75x`, `octagon` `1.25x`, `sign`/`gauges` `1.08x`-`1.12x`) have been reduced to `0.995x`-`1.070x` standalone major-word ratios (`0` OOMs across all 19 targets). The remaining `8` multi-domain timeouts isolate **four concrete next optimization targets**:
+
+1. **Rank #1 — `verified-equality` (`Equality_core` + `verified_equality.ml`, `1.1949x` median wall, `2.4951x` wall / `2.8690x` minor words on `oscs_libspng`):**
+   - **Evidence:** Now the #1 standalone slowdown among all 8 verified domains (`19.3679s` vs. `7.7623s` on `oscs_libspng`), and a primary driver of the `2` remaining `full-domains-eva-no-multidim` timeouts (`oscs_miniz`, `oscs_x509_parser`).
+   - **Root Cause:** Although outer maps use `Hptmap_core`, hash-consed `eq_class` buckets still hash/compare linear `(sym * eq_class) list` / `(sym * zone) list` values (`list_equal` / `hash_list`) and `api_eqd_join_hc` lacks a binary-operation memoization cache matching Frama-C's `Hptmap.inter`/`join` `cache_name` table.
+   - **Target Fix:** Add bounded binary-op caching (`join`/`inter`/`is_included`) on hash-consed node IDs and eliminate list conversions in `verified_equality.ml`'s `eqs_kill_zone` and `coop_eval` hot paths.
+
+2. **Rank #2 — 8-Domain `Product` + `verified-multidim` Cross-Reduction & Join Amplification (`6/8` remaining timeouts):**
+   - **Evidence:** Standalone `ablation-multidim` runs at **`1.1446x`** median (`5.6627s` on `oscs_libspng`, `4.9097s` on `sqlite_core_50k`), and `full-domains-eva-no-multidim` finishes cleanly on `oscs_libspng` (`35.8721s`), `oscs_jsmn` (`36.6206s`), `oscs_chrony` (`59.0797s`), and `oscs_microstrain` (`53.9232s`). Yet combining `verified-multidim` with the other 7 verified domains in `full-domains-eva` pushes all four over their `300s`/`600s` timeouts (and pushes `tweetnacl_crypto` from `1.7640x` to `9.9174x` and `oscs_2048` from `2.1469x` to `6.7123x`).
+   - **Root Cause:** Under Eva's 8-domain `Product` with trace partitioning (`200` superposed states in `oscs_libspng`), cross-domain reductions trigger repeated `verified_multidim.extract_lval` / `assume_valuation` / `api_glue_cm_join_hc` calls where `api_glue_cm_join_hc` constructs fresh `mk_bioracle` closures and performs uncached tree joins without Frama-C's `Hptmap` binary-op cache.
+   - **Target Fix:** Memoize `api_glue_cm_join_hc` / `is_included_hc` by `(id_a, id_b)` pairs (matching native `Hptmap`'s binary cache) and fast-path `extract_lval` / `assume_valuation` when the base is absent from the `Hptmap_core` root.
+
+3. **Rank #3 — `verified-gauges` & `verified-octagon` Minor-Word Allocation Under Heavy Loop/Branch Density (`1.6197x` & `1.3303x` wall on `oscs_libspng`):**
+   - **Evidence:** Peak RSS and major words dropped cleanly in Stage C (`1.0701x` RSS / `1.0312x` major words for `gauges`; `1.0871x` RSS / `1.0527x` major words for `octagon`), yet minor-word allocation on `oscs_libspng` remains elevated (`1.6717x` for `gauges`, `1.4378x` for `octagon`) due to per-transfer adapter marshaling (`Ival`/`Z.t` wrapping).
+   - **Target Fix:** Add binary-op `join`/`is_included` caching by `Hptmap_core` node ID and fast-path unchanged/top scalar transfers in `verified_gauges.ml` and `verified_octagon.ml`.
+
+4. **Rank #4 — Stage D Migration for the Final `2/8` Unmigrated Eva Domains (`verified-symbolic-locs`, `verified-taint`):**
+   - **Evidence:** `verified-symbolic-locs` currently has the highest standalone RSS (`1.0896x`) and second-highest major-word ratio (`1.0646x`, `1.0767x` on `oscs_libspng`) outside `verified-equality`, because it still backs its state with `FMapAVL` rather than `Hptmap_core`.
+   - **Target Fix:** Complete Stage D migration of `SymbolicLocs_core` (and `Taint_core` overlay maps) to `Hptmap_core` so `8/8` verified Eva domains share uniform O(1) physical-equality/hash-consed lattice operations.
