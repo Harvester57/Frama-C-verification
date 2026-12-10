@@ -1,0 +1,11 @@
+--- a/src/lib/dune
++++ b/src/lib/dune
+@@ -38,7 +38,7 @@
+   (public_name frama-c.fclib)
+   (foreign_stubs (language c) (names c_bindings floating_point))
+   (flags :standard -w -9)
+-  (libraries dynlink ocamlgraph str yojson zarith zip frama-c.fc_internal_z)
++  (libraries dynlink ocamlgraph str yojson zarith zip frama-c.verified_hptmap_kernel frama-c.fc_internal_z)
+   (instrumentation (backend landmarks))
+   (instrumentation (backend bisect_ppx))
+   (inline_tests)
