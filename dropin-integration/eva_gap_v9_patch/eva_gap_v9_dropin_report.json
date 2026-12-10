@@ -1,0 +1,855 @@
+{
+  "passed": true,
+  "layer": "eva_gap_v9_patch",
+  "stage": 50,
+  "core": "EvaGap_core",
+  "core_count": 47,
+  "v9b_cores_added": 1,
+  "build_seconds": 68.292,
+  "composition": {
+    "passed": true,
+    "errors": [],
+    "subpatch_count": 7,
+    "total_touched_files": 29,
+    "subpatch_files": {
+      "lib_reexport": [
+        "src/lib/dune"
+      ],
+      "rational_numerors": [
+        "plugins/eva/src/values/non_integer_arithmetic/IEEE754.ml",
+        "src/lib/arithmetic/rational.ml"
+      ],
+      "abstract_interp": [
+        "src/kernel/services/abstract_interp/addresses.ml",
+        "src/kernel/services/abstract_interp/base.ml",
+        "src/kernel/services/abstract_interp/int_set.ml"
+      ],
+      "eva_domains_engine": [
+        "plugins/eva/src/domains/domain_mode.ml",
+        "plugins/eva/src/domains/inout_domain.ml",
+        "plugins/eva/src/domains/simple_memory.ml",
+        "plugins/eva/src/engine/recursion.ml"
+      ],
+      "mthread_v9": [
+        "plugins/eva/share/eva/mthread.h",
+        "plugins/eva/share/eva/mthread_pthread.c",
+        "plugins/eva/src/domains/mthread/mt_domain.ml",
+        "plugins/eva/src/domains/mthread/mt_register.ml",
+        "plugins/eva/src/engine/transfer_stmt.ml",
+        "plugins/eva/src/mthread/mt_analysis_fixpoint.ml",
+        "plugins/eva/src/mthread/mt_analysis_hooks.ml",
+        "plugins/eva/src/mthread/mt_analysis_hooks.mli",
+        "plugins/eva/src/mthread/mt_main.ml",
+        "plugins/eva/src/utils/eva_ext_mthread.ml"
+      ],
+      "glue_builtins_part": [
+        "plugins/eva/src/domains/cvalue/builtins_malloc.ml",
+        "plugins/eva/src/domains/cvalue/builtins_memory.ml",
+        "plugins/eva/src/engine/iterator.ml",
+        "plugins/eva/src/partitioning/partitioning_parameters.ml",
+        "plugins/eva/src/partitioning/trace_partitioning.ml",
+        "plugins/eva/src/utils/widen_hints_ext.ml"
+      ],
+      "glue_traces_logic": [
+        "plugins/eva/src/domains/traces_domain.ml",
+        "plugins/eva/src/engine/transfer_logic.ml",
+        "plugins/eva/src/legacy/eval_terms.ml"
+      ]
+    },
+    "stage50_symbols_verified": 14,
+    "stage50_symbols_total": 14,
+    "section_3b_upgraded_count": 24,
+    "section_3b_total": 24,
+    "section_3b_remaining_structural_glue": 0,
+    "section_3b_upgraded_issues": [
+      49,
+      55,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      77,
+      78,
+      79,
+      83,
+      87,
+      88,
+      90,
+      94,
+      95,
+      96,
+      100,
+      101,
+      103,
+      124
+    ],
+    "extracted_hygiene": {
+      "EvaGap_core": {
+        "obj_magic": 0,
+        "assert_false": 0,
+        "phys_eq": 0,
+        "mutable_ref": 0,
+        "ml_lines": 6202,
+        "mli_lines": 1540
+      }
+    }
+  },
+  "section_3b_glue_upgrade": {
+    "static_upgraded": 24,
+    "total": 24,
+    "remaining_structural_glue": 0,
+    "dynamic_probe_passed": true
+  },
+  "native_replay": {
+    "total_cases": 10,
+    "reproduced": 10,
+    "controls_passed": 10,
+    "all_passed": true
+  },
+  "patched_replay": {
+    "total_cases": 10,
+    "fixed": 10,
+    "controls_passed": 10,
+    "crashes": 0,
+    "all_passed": true
+  },
+  "ptests": {
+    "total": 958,
+    "identical": 877,
+    "differing": 81,
+    "soundness_fixes": [
+      {
+        "test": "plugins/eva/tests/builtins/allocated.0",
+        "reason": "LogicEvalExt_core #127 fix (eva_ext_logic_eval.ml eval_freeable): weak/possibly-freed heap bases now soundly emit unknown for \\freeable instead of valid."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/malloc-size-zero.0",
+        "reason": "LogicEvalExt_core #127 fix (eva_ext_logic_eval.ml eval_freeable): weak/possibly-freed heap bases now soundly emit unknown for \\freeable instead of valid."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/malloc-size-zero.1",
+        "reason": "LogicEvalExt_core #127 fix (eva_ext_logic_eval.ml eval_freeable): weak/possibly-freed heap bases now soundly emit unknown for \\freeable instead of valid."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/malloc_multiple.0",
+        "reason": "LogicEvalExt_core #127 fix (eva_ext_logic_eval.ml eval_freeable): weak/possibly-freed heap bases now soundly emit unknown for \\freeable instead of valid."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/memchr.0",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/memcpy.0",
+        "reason": "FromPdgSlicing_core #315 fix (from/callwise.ml api_callwise_return): reports non-terminating main via per-callsite reachability."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/memset.0",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/realloc.0",
+        "reason": "LogicEvalExt_core #127 fix (eva_ext_logic_eval.ml eval_freeable): weak/possibly-freed heap bases now soundly emit unknown for \\freeable instead of valid."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/realloc2.0",
+        "reason": "LogicEvalExt_core #127 fix (eva_ext_logic_eval.ml eval_freeable): weak/possibly-freed heap bases now soundly emit unknown for \\freeable instead of valid."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/realloc_imprecise.0",
+        "reason": "LogicEvalExt_core #127 fix (eva_ext_logic_eval.ml eval_freeable): weak/possibly-freed heap bases now soundly emit unknown for \\freeable instead of valid."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/strchr.0",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/strlen.0",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/strnlen2.0",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/wcslen.0",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/float/alarms.0",
+        "reason": "KernelStdlibAux_core #402 fix (v6_patch cil_printer.ml api_print_lterm): emits explicit (real) coercion cast on integer-to-real TCast in ACSL alarms."
+      },
+      {
+        "test": "plugins/eva/tests/float/alarms.1",
+        "reason": "KernelStdlibAux_core #402 fix (v6_patch cil_printer.ml api_print_lterm): emits explicit (real) coercion cast on integer-to-real TCast in ACSL alarms."
+      },
+      {
+        "test": "plugins/eva/tests/float/alarms.2",
+        "reason": "KernelStdlibAux_core #402 fix (v6_patch cil_printer.ml api_print_lterm): emits explicit (real) coercion cast on integer-to-real TCast in ACSL alarms."
+      },
+      {
+        "test": "plugins/eva/tests/float/const.0",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/float/conv.0",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/float/div.0",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/float/math_builtins.0",
+        "reason": "KernelStdlibAux_core #380/#381 fixes (v6_patch math.h): sqrt/sqrtf use \\round_double/\\round_float instead of exact real equality, and atan2/expf assign errno."
+      },
+      {
+        "test": "plugins/eva/tests/float/parse.0",
+        "reason": "KernelStdlibAux_core #402 fix (v6_patch cil_printer.ml api_print_lterm): emits explicit (real) coercion cast on integer-to-real TCast in ACSL alarms."
+      },
+      {
+        "test": "plugins/eva/tests/float/special_floats.0",
+        "reason": "EvaInfra_core #140 fix (eva_ast_builder.ml normalize_condition): preserves IEEE-754 NaN semantics on negated floating-point comparisons instead of inverting order relations."
+      },
+      {
+        "test": "plugins/eva/tests/float/sqrt.0",
+        "reason": "KernelStdlibAux_core #380 fix (v6_patch math.h): sqrt postcondition uses \\round_double(\\NearestEven, \\sqrt(x)) instead of exact real equality."
+      },
+      {
+        "test": "plugins/eva/tests/float/sqrt.1",
+        "reason": "KernelStdlibAux_core #380 fix (v6_patch math.h): sqrt postcondition uses \\round_double(\\NearestEven, \\sqrt(x)) instead of exact real equality."
+      },
+      {
+        "test": "plugins/eva/tests/mthread/ccfg.0",
+        "reason": "Mthread_core #100 fix (eva_ext_mthread.ml keep_shared_base): tracks address-taken stack locals (arr, job_f1, job_f2, event) passed across threads."
+      },
+      {
+        "test": "plugins/eva/tests/mthread/interferences.0",
+        "reason": "Mthread_core #100 fix (eva_ext_mthread.ml keep_shared_base): tracks address-taken stack locals (job1, job2, job3) passed to pthread_create."
+      },
+      {
+        "test": "plugins/eva/tests/mthread/interferences.1",
+        "reason": "Mthread_core #100 fix (eva_ext_mthread.ml keep_shared_base): tracks address-taken stack locals (jobptr1, jobptr2) passed to pthread_create."
+      },
+      {
+        "test": "plugins/eva/tests/mthread/interferences.2",
+        "reason": "Mthread_core #97 fix (interferences.ml / mt_analysis_hooks.ml can_thread_interfere): self-replicated thread fjoblooped now includes self-interference on shared_b."
+      },
+      {
+        "test": "plugins/eva/tests/mthread/memcpy.0",
+        "reason": "Mthread_core #100 fix (eva_ext_mthread.ml keep_shared_base): tracks address-taken stack local x in concurrent access analysis."
+      },
+      {
+        "test": "plugins/eva/tests/mthread/one_var_multiple_threads.0",
+        "reason": "Mthread_core #97 fix (mt_mutexes.ml check_protection): self-replicated thread jobs now reports self read/write protection pairs."
+      },
+      {
+        "test": "plugins/eva/tests/mthread/philo.0",
+        "reason": "Mthread_core #99 fix (mt_shared_vars.ml compute_shared_bases): imprecise concurrent accesses now detect end2 as shared and run fixpoint iteration 2."
+      },
+      {
+        "test": "plugins/eva/tests/mthread/sharedarray.0",
+        "reason": "Mthread_core #99 fix (mt_shared_vars.ml compute_shared_bases): imprecise concurrent accesses now detect t[1..2] and tt[0..25] as shared and run fixpoint iteration 2."
+      },
+      {
+        "test": "plugins/eva/tests/mthread/utf8_names.0",
+        "reason": "Mthread_core #100 fix (eva_ext_mthread.ml keep_shared_base): detects concurrent writes to address-taken stack buffer buf across threads."
+      },
+      {
+        "test": "plugins/eva/tests/numerors/numerors.0",
+        "reason": "Numerors_core #130/#136/#138 fix (IEEE754.ml / numerors_value.ml): sound widening of rounding-error bounds prevents under-approximated absolute/relative errors."
+      },
+      {
+        "test": "plugins/eva/tests/secure_flow/branch7.0",
+        "reason": "FromPdgSlicing_core #329 fix (scope/datascope.ml register_modified_zones): unextended inline asm (__asm__ \"nop\") conservatively marks memory modified so -eva-remove-redundant-alarms does not drop an assertion across it."
+      },
+      {
+        "test": "plugins/eva/tests/secure_flow/loop3.0",
+        "reason": "Inherited from Unified v5 engine_patch (Taint_core #48): merges partitions at closed tainted control scopes so tainted loop assertions emit unknown instead of unsound valid."
+      },
+      {
+        "test": "plugins/eva/tests/secure_flow/loop4.0",
+        "reason": "Inherited from Unified v5 engine_patch (Taint_core #48): merges partitions at closed tainted control scopes on loop iterations."
+      },
+      {
+        "test": "plugins/eva/tests/secure_flow/loop5.0",
+        "reason": "Inherited from Unified v5 engine_patch (Taint_core #48): merges partitions at closed tainted control scopes on loop iterations."
+      },
+      {
+        "test": "plugins/eva/tests/secure_flow/malloc3.0",
+        "reason": "Inherited from Unified v5 engine_patch (Taint_core #48) + LogicEvalExt_core #127: merges tainted control scopes and emits sound unknown/alarm checks."
+      },
+      {
+        "test": "plugins/eva/tests/traces/test4.0",
+        "reason": "Traces_core #74 fix (traces_domain.ml join_loops): joining OpenLoop with UnrollLoop invokes join_path to preserve the unrolled loop-entry epsilon edge (matching TracesGraph.v) instead of silently dropping it; final values and alarms are identical."
+      },
+      {
+        "test": "plugins/eva/tests/traces/test5.0",
+        "reason": "Traces_core #74 fix (traces_domain.ml join_loops): joining OpenLoop with UnrollLoop invokes join_path to preserve the unrolled loop-entry epsilon edge (matching TracesGraph.v) instead of silently dropping it; final values and alarms are identical."
+      },
+      {
+        "test": "plugins/eva/tests/value/absolute_addresses.0",
+        "reason": "FromPdgSlicing_core #314 fix (from/from_compute.ml api_from_bind): volatile absolute-address writes preserve SELF dependency instead of strong-overwriting."
+      },
+      {
+        "test": "plugins/eva/tests/value/alias.5",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/value/annot_valid.0",
+        "reason": "LogicEval_core #92 fix (eval_terms.ml eval_valid_at_label): \\valid(\\at(&x, L)) is now evaluated using the enclosing block scope at label L instead of unsoundly returning invalid."
+      },
+      {
+        "test": "plugins/eva/tests/value/assigns_from.0",
+        "reason": "LogicEvalExt_core #123 fix (function_calls.ml): soundly marks unvalidated \\from direct dependencies unknown when assigns is unknown."
+      },
+      {
+        "test": "plugins/eva/tests/value/behaviors1.0",
+        "reason": "LogicEval_core #93 / LogicEvalExt_core #125 fix (eval_annots.ml): preconditions of possibly-inactive behaviors now emit unknown instead of unsound invalid."
+      },
+      {
+        "test": "plugins/eva/tests/value/cast.0",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/value/deep_conditionals.0",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/value/equality.0",
+        "reason": "EvaGlue_core #198 fix (equality_domain.ml Alarmset.all): stops native equality domain from silently dropping \\initialized(p) alarms in Domain_product.Alarmset.inter."
+      },
+      {
+        "test": "plugins/eva/tests/value/gauges.0",
+        "reason": "KernelStdlibAux_core #402 fix (v6_patch cil_printer.ml api_print_lterm): emits explicit (real) coercion cast in float-to-integer conversion alarm."
+      },
+      {
+        "test": "plugins/eva/tests/value/hierarchical_convergence.0",
+        "reason": "Partitioning_core #68 fix (trace_partitioning.ml reset_store + iterator.ml empty-flow guard): resets store_index with store_partition and avoids wiping converged inner loop stores on empty incoming flow under -eva-hierarchical-convergence."
+      },
+      {
+        "test": "plugins/eva/tests/value/local.0",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/value/loopfun.0",
+        "reason": "EvaInfra_core #149 fix (results.ml Response.consolidated): preserves Top under -eva-no-results so Inout soundly reports ANYTHING(origin:Unknown) instead of unsound empty zones."
+      },
+      {
+        "test": "plugins/eva/tests/value/multi_taint.0",
+        "reason": "EvaGlue_core #198 / DomainProduct_core #104 fix: preserves sound \\initialized(&taint_var) alarm at multi_taint.c:81."
+      },
+      {
+        "test": "plugins/eva/tests/value/no_results.0",
+        "reason": "EvaInfra_core #149 fix (results.ml Response.consolidated): preserves Top under -eva-no-results so Inout soundly reports ANYTHING(origin:Unknown)."
+      },
+      {
+        "test": "plugins/eva/tests/value/offsetmap.0",
+        "reason": "Offsetmap_core #7 fix (offsetmap.ml:1666 new_node_size = Z.succ (write_max -~ new_offset)): weak misaligned 32-bit isotropic writes onto 32-bit nodes in offsetmap.i now topify mixed byte patterns instead of keeping unmixed slices."
+      },
+      {
+        "test": "plugins/eva/tests/value/offsetmap.1",
+        "reason": "Offsetmap_core #7 fix (offsetmap.ml:1666 new_node_size = Z.succ (write_max -~ new_offset)): weak misaligned 32-bit isotropic writes onto 32-bit nodes in offsetmap.i now topify mixed byte patterns instead of keeping unmixed slices."
+      },
+      {
+        "test": "plugins/eva/tests/value/offsetmap.2",
+        "reason": "Offsetmap_core #7 fix (offsetmap.ml:1666 new_node_size = Z.succ (write_max -~ new_offset)): weak misaligned 32-bit isotropic writes onto 32-bit nodes in offsetmap.i now topify mixed byte patterns instead of keeping unmixed slices."
+      },
+      {
+        "test": "plugins/eva/tests/value/overflow_cast_float_int.0",
+        "reason": "Rte_core #194 fix (alarms.ml Float_to_int rounded-float predicate): Eva float_to_int alarm now preserves IEEE-754 floating-point negation (\\neg_double) instead of folding in exact real arithmetic."
+      },
+      {
+        "test": "plugins/eva/tests/value/postcond_leaf.0",
+        "reason": "LogicEvalExt_core #124 fix (eval_annots.ml): postconditions of possibly-inactive behaviors emit unknown and unreachable leaf functions do not emit spurious Alarm status."
+      },
+      {
+        "test": "plugins/eva/tests/value/ptr_relation.1",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/value/ptr_relation.2",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/value/recursion.0",
+        "reason": "FromPdgSlicing_core #313 fix (from/from_compute.ml api_from_recursive): under -eva-unroll-recursive-calls 0 where Eva does not reach recursive base cases, falls back soundly to FROMTOP via api_from_recursive rather than dropping recursive dependencies or falsely claiming NON TERMINATING."
+      },
+      {
+        "test": "plugins/eva/tests/value/recursion.1",
+        "reason": "FromPdgSlicing_core #313 fix (from/from_compute.ml + functionwise.ml api_from_recursive): bounded Kleene fixpoint without premature cycle caching preserves all mutual-recursion writes (even_ptr/odd_ptr on a and b) and adds missed recursive dependencies in precond and binary_search."
+      },
+      {
+        "test": "plugins/eva/tests/value/recursion.2",
+        "reason": "FromPdgSlicing_core #313 fix (from/from_compute.ml + functionwise.ml api_from_recursive): bounded Kleene fixpoint over recursive call cycles instead of premature cache shortcut."
+      },
+      {
+        "test": "plugins/eva/tests/value/small_conditionals.0",
+        "reason": "CilTransform_core #243 fix (cabs2cil.ml conditional assignment tresult conversion): materializes a C99 6.5.15p5 tresult temporary when Cil.need_cast tresult lvt holds, adding only tmp in [inout] Out (internal) with 0 alarm/value/assertion changes."
+      },
+      {
+        "test": "plugins/eva/tests/value/summary.3",
+        "reason": "KernelStdlibAux_core #402 fix (v6_patch cil_printer.ml api_print_lterm): emits explicit (real) coercion cast in float-to-integer conversion alarms."
+      },
+      {
+        "test": "plugins/eva/tests/value/taint.0",
+        "reason": "Inherited from Unified v5 engine_patch (Taint_core #48): merges partitions at closed tainted control scopes and avoids unsound memexec reuse."
+      },
+      {
+        "test": "plugins/eva/tests/value/video_detect.0",
+        "reason": "FromPdgSlicing_core #314 fix (from/from_compute.ml api_from_bind): volatile absolute-address writes preserve SELF dependency and include volatile memory reads in \\result."
+      },
+      {
+        "test": "plugins/eva/tests/value/volatilestruct.0",
+        "reason": "FromPdgSlicing_core #314 fix (from/from_compute.ml api_from_bind): volatile struct-field writes preserve SELF dependency instead of strong-overwriting."
+      },
+      {
+        "test": "plugins/eva/tests/value/volatilestruct.1",
+        "reason": "FromPdgSlicing_core #314 fix (from/from_compute.ml api_from_bind): volatile struct-field writes preserve SELF dependency instead of strong-overwriting."
+      },
+      {
+        "test": "plugins/eva/tests/value/volatilestruct.3",
+        "reason": "FromPdgSlicing_core #314 fix (from/from_compute.ml api_from_bind): volatile struct-field writes preserve SELF dependency instead of strong-overwriting."
+      },
+      {
+        "test": "tests/misc/booleans.0",
+        "reason": "KernelStdlibAux_core #402 fix (v6_patch cil_printer.ml api_print_lterm): parenthesizes (integer)(x != 0) coercion cast cleanly instead of ((integer)x != 0)."
+      }
+    ],
+    "precision_diffs": [
+      {
+        "test": "plugins/eva/tests/builtins/linked_list.0",
+        "reason": "Line-number shift in FRAMAC_SHARE/libc/stdlib.h malloc postcondition diagnostics (KernelStdlibAux_core #399, inherited from v6_patch)."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/linked_list.1",
+        "reason": "Line-number shift in FRAMAC_SHARE/libc/stdlib.h malloc postcondition diagnostics (KernelStdlibAux_core #399, inherited from v6_patch)."
+      },
+      {
+        "test": "plugins/eva/tests/builtins/linked_list.2",
+        "reason": "Line-number shift in FRAMAC_SHARE/libc/stdlib.h malloc postcondition diagnostics (KernelStdlibAux_core #399, inherited from v6_patch)."
+      },
+      {
+        "test": "plugins/eva/tests/value/absolute_addresses.1",
+        "reason": "EvaGap_core #432 fix (addresses.ml Bits.convert_absolute_addresses via api_convert_abs_targets): when every address in a multi-range small set maps into valid absolute ranges, Base.null is cleanly removed, eliminating the three upstream-annotated false alarms at absolute_addresses.c:63,75,82."
+      },
+      {
+        "test": "plugins/eva/tests/value/absolute_addresses.2",
+        "reason": "EvaGap_core #432 fix (addresses.ml Bits.convert_absolute_addresses via api_convert_abs_targets): when every address in a multi-range small set maps into valid absolute ranges, Base.null is cleanly removed, eliminating the three upstream-annotated false alarms at absolute_addresses.c:63,75,82."
+      },
+      {
+        "test": "plugins/eva/tests/value/shift_neg.1",
+        "reason": "EvaGlue_core #217 fix (alarmset.ml): corrects right-shift negative LHS alarm diagnostic text from left shift to right shift."
+      },
+      {
+        "test": "tests/misc/help-messages.8",
+        "reason": "EvaInfra_core / EvaGlue_core (eva_core_v7_patch parameters.ml): updates option help text reference from -eva-equality-call to -eva-equality-through-calls."
+      }
+    ],
+    "unexpected": [],
+    "by_suite": {
+      "plugins/eva/tests/builtins": {
+        "total": 62,
+        "identical": 45,
+        "soundness_fix": 14,
+        "precision": 3,
+        "unexpected": 0
+      },
+      "plugins/eva/tests/float": {
+        "total": 55,
+        "identical": 44,
+        "soundness_fix": 11,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/eva/tests/mthread": {
+        "total": 40,
+        "identical": 31,
+        "soundness_fix": 9,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/eva/tests/numerors": {
+        "total": 2,
+        "identical": 1,
+        "soundness_fix": 1,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/eva/tests/secure_flow": {
+        "total": 76,
+        "identical": 71,
+        "soundness_fix": 5,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/eva/tests/traces": {
+        "total": 5,
+        "identical": 3,
+        "soundness_fix": 2,
+        "precision": 0,
+        "unexpected": 0
+      },
+      "plugins/eva/tests/value": {
+        "total": 554,
+        "identical": 520,
+        "soundness_fix": 31,
+        "precision": 3,
+        "unexpected": 0
+      },
+      "tests/misc": {
+        "total": 164,
+        "identical": 162,
+        "soundness_fix": 1,
+        "precision": 1,
+        "unexpected": 0
+      }
+    }
+  },
+  "eight_domain_simultaneous": {
+    "total": 109,
+    "sound_and_no_crash": 109,
+    "failures": 0
+  },
+  "eva_ext_nonregression": {
+    "total": 67,
+    "fixed": 67,
+    "controls_passed": 67,
+    "crashes": 0,
+    "all_passed": true
+  },
+  "cases": [
+    {
+      "id": "eg1_base_alignof_abs_bits",
+      "defect_id": "EG-1",
+      "issue": 430,
+      "core": "EvaGap_core",
+      "rocq_symbols": [
+        "api_base_alignof_abs"
+      ],
+      "defect_pass": true,
+      "control_pass": true,
+      "defect_runs": [
+        {
+          "file": "eg_api_repro.ml",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "ABS_START_BITS=32776 ABS_START_BYTES=4097 BASE_ALIGNOF=4097 MOD8=1"
+        }
+      ],
+      "control_runs": [
+        {
+          "file": "eg_api_repro.ml",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "INT_ALIGNOF=4"
+        }
+      ]
+    },
+    {
+      "id": "eg2_final_empty_struct_nested_and_union",
+      "defect_id": "EG-2",
+      "issue": 431,
+      "core": "EvaGap_core",
+      "rocq_symbols": [
+        "api_final_empty_struct"
+      ],
+      "defect_pass": true,
+      "control_pass": true,
+      "defect_runs": [
+        {
+          "file": "eg2_nested_empty.c",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "  1 function analyzed (out of 1): 100% coverage.\n  In this function, 6 statements reached (out of 6): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+        },
+        {
+          "file": "eg2_union_empty.c",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 6 statements reached (out of 6): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  1 alarm generated by the analysis:\n       1 invalid memory access\n  1 of them is a sure alarm (invalid status).\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+        }
+      ],
+      "control_runs": [
+        {
+          "file": "eg2_ctrl_inner.c",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  Evaluation of the logical properties reached by the analysis:\n    Assertions        1 valid     0 unknown     0 invalid      1 total\n    Preconditions     0 valid     0 unknown     0 invalid      0 total\n  100% of the logical properties reached have been proven.\n  ----------------------------------------------------------------------------"
+        },
+        {
+          "file": "eg2_ctrl_union_order.c",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "  In this function, 6 statements reached (out of 6): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  1 alarm generated by the analysis:\n       1 invalid memory access\n  1 of them is a sure alarm (invalid status).\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+        }
+      ]
+    },
+    {
+      "id": "eg3_convert_abs_adjacent_oob",
+      "defect_id": "EG-3",
+      "issue": 432,
+      "core": "EvaGap_core",
+      "rocq_symbols": [
+        "api_convert_abs_targets"
+      ],
+      "defect_pass": true,
+      "control_pass": true,
+      "defect_runs": [
+        {
+          "file": "eg3_abs_adjacent.c",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "  __retres IN {42}\n[eva:summary] ====== ANALYSIS SUMMARY ======\n  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 5 statements reached (out of 5): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+        }
+      ],
+      "control_runs": [
+        {
+          "file": "eg3_abs_adjacent.c",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 5 statements reached (out of 5): 100% coverage.\n  ----------------------------------------------------------------------------\n  No errors or warnings raised during the analysis.\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+        }
+      ]
+    },
+    {
+      "id": "eg4_int_set_complement_under_and_scale",
+      "defect_id": "EG-4",
+      "issue": 433,
+      "core": "EvaGap_core",
+      "rocq_symbols": [
+        "api_int_set_complement_under",
+        "api_int_set_scale"
+      ],
+      "defect_pass": true,
+      "control_pass": true,
+      "defect_runs": [
+        {
+          "file": "eg_api_repro.ml",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "COMPLEMENT_UNDER=Top(0..10, mod 1)\nCOMPLEMENT_UNDER_NEG=Top(0..10, mod 1)\nSCALE_ZERO={0} len=1\nMUL_ZERO=Set({0})"
+        }
+      ],
+      "control_runs": [
+        {
+          "file": "eg_api_repro.ml",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "COMPLEMENT_UNDER_CTRL=Set({0; 1; 2; 3; 4})\nSCALE_TWO={2; 4} len=2"
+        }
+      ]
+    },
+    {
+      "id": "eg5_mthread_trylock_and_join",
+      "defect_id": "EG-5",
+      "issue": 434,
+      "core": "EvaGap_core",
+      "rocq_symbols": [
+        "api_pthread_mutex_trylock",
+        "api_pthread_join_ret"
+      ],
+      "defect_pass": true,
+      "control_pass": true,
+      "defect_runs": [
+        {
+          "file": "eg5_trylock.c",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "\n[    -    ] Check (\"/tmp/repo/dropin-integration/eva_gap_v9_patch/reproducers/eg5_trylock.c\", line 24)\n            tried with Eva.\n\n--------------------------------------------------------------------------------\n--- Status Report Summary\n--------------------------------------------------------------------------------\n    23 Completely validated\n    55 Considered valid\n     1 To be validated\n    79 Total\n--------------------------------------------------------------------------------"
+        },
+        {
+          "file": "eg5_join.c",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "--------------------------------------------------------------------------------\n\n[  Valid  ] Check (\"/tmp/repo/dropin-integration/eva_gap_v9_patch/reproducers/eg5_join.c\", line 16)\n            by Eva.\n\n--------------------------------------------------------------------------------\n--- Status Report Summary\n--------------------------------------------------------------------------------\n    24 Completely validated\n    55 Considered valid\n    79 Total\n--------------------------------------------------------------------------------"
+        }
+      ],
+      "control_runs": [
+        {
+          "file": "eg5_ctrl_join.c",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "\n[  Valid  ] Check (\"/tmp/repo/dropin-integration/eva_gap_v9_patch/reproducers/eg5_ctrl_join.c\", line 11)\n            by Eva.\n\n--------------------------------------------------------------------------------\n--- Status Report Summary\n--------------------------------------------------------------------------------\n     1 Completely validated\n     1 Total\n--------------------------------------------------------------------------------"
+        }
+      ]
+    },
+    {
+      "id": "eg6_recursion_check_spec_unknown_requires",
+      "defect_id": "EG-6",
+      "issue": 435,
+      "core": "EvaGap_core",
+      "rocq_symbols": [
+        "api_recursion_check_spec"
+      ],
+      "defect_pass": true,
+      "control_pass": true,
+      "defect_runs": [
+        {
+          "file": "eg6_rec_no_assigns.c",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "\n            by Eva.\n\n--------------------------------------------------------------------------------\n--- Status Report Summary\n--------------------------------------------------------------------------------\n     1 Completely validated\n     2 To be validated\n     2 Dead properties\n     2 Unreachable\n     7 Total\n--------------------------------------------------------------------------------"
+        }
+      ],
+      "control_runs": [
+        {
+          "file": "eg6_ctrl_assigns.c",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "\n--------------------------------------------------------------------------------\n--- Status Report Summary\n--------------------------------------------------------------------------------\n     1 Completely validated\n     2 To be validated\n     2 Dead properties\n     2 Unreachable\n     7 Total\n--------------------------------------------------------------------------------"
+        }
+      ]
+    },
+    {
+      "id": "eg7_inout_domain_volatile_and_overwrite",
+      "defect_id": "EG-7",
+      "issue": 436,
+      "core": "EvaGap_core",
+      "rocq_symbols": [
+        "api_inout_assign",
+        "api_inout_overwrite"
+      ],
+      "defect_pass": true,
+      "control_pass": true,
+      "defect_runs": [
+        {
+          "file": "eg7_inout_volatile.c",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "  ----------------------------------------------------------------------------\n  2 functions analyzed (out of 2): 100% coverage.\n  In these functions, 6 statements reached (out of 6): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+        }
+      ],
+      "control_runs": [
+        {
+          "file": "eg7_ctrl_no_write.c",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "  In these functions, 5 statements reached (out of 5): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+        }
+      ]
+    },
+    {
+      "id": "eg8_simple_memory_remove_top_crash",
+      "defect_id": "EG-8",
+      "issue": 437,
+      "core": "EvaGap_core",
+      "rocq_symbols": [
+        "api_sm_remove"
+      ],
+      "defect_pass": true,
+      "control_pass": true,
+      "defect_runs": [
+        {
+          "file": "eg_api_repro.ml",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "SM_REMOVE_TOP=OK"
+        }
+      ],
+      "control_runs": [
+        {
+          "file": "eg_api_repro.ml",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "SM_ADD_TOP=OK"
+        }
+      ]
+    },
+    {
+      "id": "eg9_domain_mode_missing_pretty_crash",
+      "defect_id": "EG-9",
+      "issue": 438,
+      "core": "EvaGap_core",
+      "rocq_symbols": [
+        "api_domain_mode_pretty"
+      ],
+      "defect_pass": true,
+      "control_pass": true,
+      "defect_runs": [
+        {
+          "file": "eg9_domain_mode_dump.c",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "  ----------------------------------------------------------------------------\n  2 functions analyzed (out of 2): 100% coverage.\n  In these functions, 5 statements reached (out of 5): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+        }
+      ],
+      "control_runs": [
+        {
+          "file": "eg9_domain_mode_dump.c",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "  In these functions, 5 statements reached (out of 5): 100% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+        }
+      ]
+    },
+    {
+      "id": "eg10_rational_of_string_hex_and_zero_exp",
+      "defect_id": "EG-10",
+      "issue": 439,
+      "core": "EvaGap_core",
+      "rocq_symbols": [
+        "api_rational_of_string",
+        "api_numerors_rational_of_string_guard"
+      ],
+      "defect_pass": true,
+      "control_pass": true,
+      "defect_runs": [
+        {
+          "file": "eg10_hex_float.c",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "  ----------------------------------------------------------------------------\n  1 function analyzed (out of 1): 100% coverage.\n  In this function, 6 statements reached (out of 7): 86% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+        },
+        {
+          "file": "eg_api_repro.ml",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "RATIONAL_HEX=3 RATIONAL_ZERO_EXP=0"
+        }
+      ],
+      "control_runs": [
+        {
+          "file": "eg10_ctrl_dec_float.c",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "  In this function, 6 statements reached (out of 7): 86% coverage.\n  ----------------------------------------------------------------------------\n  Some errors and warnings have been raised during the analysis:\n    by the Eva analyzer:      0 errors    1 warning\n    by the Frama-C kernel:    0 errors    0 warnings\n  ----------------------------------------------------------------------------\n  0 alarms generated by the analysis.\n  ----------------------------------------------------------------------------\n  No logical properties have been reached by the analysis.\n  ----------------------------------------------------------------------------"
+        },
+        {
+          "file": "eg_api_repro.ml",
+          "rc": 0,
+          "pass": true,
+          "reasons": [],
+          "tail": "RATIONAL_DEC=3"
+        }
+      ]
+    }
+  ]
+}

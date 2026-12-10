@@ -1,0 +1,268 @@
+diff --git a/plugins/eva/src/domains/domain_mode.ml b/plugins/eva/src/domains/domain_mode.ml
+index c2f7119..89bbc8c 100644
+--- a/plugins/eva/src/domains/domain_mode.ml
++++ b/plugins/eva/src/domains/domain_mode.ml
+@@ -19,6 +19,28 @@ module Mode = struct
+   let all = { current = all_permission; calls = all_permission; }
+   let none = { current = no_permission; calls = no_permission; }
+ 
++  let to_string t =
++    let string_if c b = if b then c else "" in
++    string_if "r" t.current.read ^ string_if "w" t.current.write ^
++    string_if "R" t.calls.read ^ string_if "W" t.calls.write
++
++  let to_core_mode t =
++    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++    if not t.current.read && not t.current.write
++       && not t.calls.read && not t.calls.write
++    then EG.DMDisabled
++    else if t.current.read && t.current.write
++            && t.calls.read && t.calls.write
++    then EG.DMEnabled
++    else
++      let bits =
++        (if t.current.read then 1 else 0)
++        + (if t.current.write then 2 else 0)
++        + (if t.calls.read then 4 else 0)
++        + (if t.calls.write then 8 else 0)
++      in
++      EG.DMRestricted (Z.of_int bits)
++
+   include Datatype.Make_with_collections
+       (struct
+         include Datatype.Serializable_undefined
+@@ -28,6 +50,16 @@ module Mode = struct
+         let compare = Stdlib.compare
+         let equal = Datatype.from_compare
+         let hash = Hashtbl.hash
++        let pretty fmt t =
++          (* EvaGap_core (#438): total verified pretty-printing via
++             api_domain_mode_pretty instead of Datatype.undefined crash. *)
++          let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++          match EG.api_domain_mode_pretty (to_core_mode t) with
++          | EG.PROk tag ->
++            if Z.equal tag Z.zero then Format.pp_print_string fmt "none"
++            else if Z.equal tag Z.one then Format.pp_print_string fmt "all"
++            else Format.pp_print_string fmt (to_string t)
++          | EG.PRAssertFailure -> Format.pp_print_string fmt (to_string t)
+       end)
+ 
+   let check str =
+@@ -47,11 +79,6 @@ module Mode = struct
+         write = String.contains str 'w'; }
+     in
+     { current; calls; }
+-
+-  let to_string t =
+-    let string_if c b = if b then c else "" in
+-    string_if "r" t.current.read ^ string_if "w" t.current.write ^
+-    string_if "R" t.calls.read ^ string_if "W" t.calls.write
+ end
+ 
+ module Function_Mode = struct
+diff --git a/plugins/eva/src/domains/inout_domain.ml b/plugins/eva/src/domains/inout_domain.ml
+index f93bc78..198ac69 100644
+--- a/plugins/eva/src/domains/inout_domain.ml
++++ b/plugins/eva/src/domains/inout_domain.ml
+@@ -161,6 +161,7 @@ module Transfer = struct
+   (* Effects of an assignment [lv = e]. [to_z] converts the lvalues present
+      in [lv] and [e] into locations. *)
+   let effects_assign to_z lv e =
++    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+     let inputs_e = Eva_ast.PreciseDepsOf.zone_of_exp to_z e in
+     let inputs_lv =
+       Eva_ast.PreciseDepsOf.indirect_zone_of_lval to_z lv.Eval.lval
+@@ -170,10 +171,41 @@ module Transfer = struct
+       Precise_locs.enumerate_valid_bits Locations.Write lv.Eval.lloc
+     in
+     let exact_outputs = Precise_locs.cardinal_zero_or_one lv.Eval.lloc in
++    (* EvaGap_core (#436): exclude volatile targets from under_outputs via
++       verified api_inout_assign. *)
++    let base_is_volatile = function
++      | Base.Var (vi, _) | Base.Allocated (vi, _, _) ->
++        Ast_types.C.is_volatile vi.Cil_types.vtype
++      | Base.Absolute { volatile; _ } -> volatile
++      | _ -> false
++    in
++    let is_vol =
++      Ast_types.C.is_volatile lv.Eval.lval.Eva_ast.typ
++      || (match Memory_zone.get_bases outputs with
++          | Base.SetLattice.Top -> true
++          | Base.SetLattice.Set bases ->
++            Base.Hptset.exists base_is_volatile bases)
++    in
++    let loc_id =
++      match Memory_zone.get_bases outputs with
++      | Base.SetLattice.Set bases ->
++        (match Base.Hptset.elements bases with
++         | b :: _ -> Z.of_int (Base.id b)
++         | [] -> Z.zero)
++      | Base.SetLattice.Top -> Z.zero
++    in
++    let empty_st =
++      { EG.io_over_out = []; io_over_in = [];
++        io_under_out = []; io_op_in = [] }
++    in
++    let res_st = EG.api_inout_assign exact_outputs is_vol loc_id empty_st in
++    let under_outputs =
++      if res_st.EG.io_under_out <> [] then outputs else Memory_zone.bottom
++    in
+     {
+       over_outputs = outputs;
+       over_inputs = inputs;
+-      under_outputs = if exact_outputs then outputs else Memory_zone.bottom;
++      under_outputs;
+       operational_inputs = inputs;
+     }
+ 
+@@ -253,9 +285,62 @@ module Domain = struct
+   let extract_expr ~oracle:_ _context _state _expr = top_query
+   let extract_lval ~oracle:_ _context _state _lv _locs = top_query
+ 
+-  let overwrite bases ~on:state ~by:_ =
++  let overwrite bases ~on:state ~by =
++    (* EvaGap_core (#436): propagate over_inputs and operational_inputs from
++       [by] via verified api_inout_overwrite instead of dropping them. *)
++    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+     let zone = Memory_zone.of_bases bases in
+-    { state with over_outputs = Memory_zone.join state.over_outputs zone; }
++    let zone_ids z =
++      match Memory_zone.get_bases z with
++      | Base.SetLattice.Top -> []
++      | Base.SetLattice.Set s ->
++        Base.Hptset.fold (fun b acc -> Z.of_int (Base.id b) :: acc) s []
++        |> List.sort_uniq Z.compare
++    in
++    let full_under_ids =
++      match Memory_zone.get_bases state.under_outputs with
++      | Base.SetLattice.Top -> []
++      | Base.SetLattice.Set s ->
++        Base.Hptset.fold
++          (fun b acc ->
++             let bz = Memory_zone.inject b Int_Intervals.top in
++             if Memory_zone.is_included bz state.under_outputs
++             then Z.of_int (Base.id b) :: acc
++             else acc)
++          s []
++        |> List.sort_uniq Z.compare
++    in
++    let st_core =
++      { EG.io_over_out = zone_ids state.over_outputs;
++        io_over_in = zone_ids state.over_inputs;
++        io_under_out = full_under_ids;
++        io_op_in = zone_ids state.operational_inputs }
++    in
++    let out_ids = zone_ids (Memory_zone.join zone by.over_outputs) in
++    let in_ids = zone_ids (Memory_zone.join by.over_inputs by.operational_inputs) in
++    let res = EG.api_inout_overwrite out_ids in_ids st_core in
++    let keep_bases ids z =
++      if Memory_zone.is_top z then z
++      else
++        let id_set =
++          List.fold_left (fun s z_id -> Z.Set.add z_id s) Z.Set.empty ids
++        in
++        Memory_zone.filter_base (fun b -> Z.Set.mem (Z.of_int (Base.id b)) id_set) z
++    in
++    let over_outputs =
++      Memory_zone.join state.over_outputs (Memory_zone.join zone by.over_outputs)
++    in
++    let over_inputs = Memory_zone.join state.over_inputs by.over_inputs in
++    let operational_inputs =
++      let new_op =
++        if Memory_zone.is_top by.operational_inputs then by.operational_inputs
++        else
++          let diffed = Memory_zone.diff by.operational_inputs state.under_outputs in
++          keep_bases res.EG.io_op_in diffed
++      in
++      Memory_zone.join state.operational_inputs new_op
++    in
++    { over_outputs; over_inputs; under_outputs = state.under_outputs; operational_inputs }
+ end
+ 
+ include Domain
+diff --git a/plugins/eva/src/domains/simple_memory.ml b/plugins/eva/src/domains/simple_memory.ml
+index e8c2925..38692a2 100644
+--- a/plugins/eva/src/domains/simple_memory.ml
++++ b/plugins/eva/src/domains/simple_memory.ml
+@@ -142,8 +142,38 @@ module Make_Memory (Info: sig val name: string end) (Value: Value) = struct
+     List.fold_left remove_variable state vars
+ 
+   let remove loc state =
++    (* EvaGap_core (#437): handle Top locations soundly via verified
++       api_sm_remove instead of raising Abstract_interp.Error_Top. *)
++    let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+     let loc = Precise_locs.imprecise_location loc in
+-    Locations.(Addresses.Bits.fold_bases remove loc.addr state)
++    let tgt =
++      try
++        let bases =
++          Addresses.Bits.fold_bases
++            (fun b acc -> Z.of_int (Base.id b) :: acc)
++            loc.addr []
++        in
++        EG.SMRBases bases
++      with Abstract_interp.Error_Top -> EG.SMRTop
++    in
++    let dummy_cell =
++      { EG.pc_v = EG.cv_bottom; pc_init = true; pc_esc = false }
++    in
++    let sm_before =
++      fold (fun b _ acc -> (Z.of_int (Base.id b), dummy_cell) :: acc) state []
++      |> List.sort (fun (a, _) (b, _) -> Z.compare a b)
++    in
++    match EG.api_sm_remove tgt sm_before with
++    | EG.SMROk [] | EG.SMRErrorTop -> top
++    | EG.SMROk kept ->
++      let kept_ids =
++        List.fold_left (fun s (bid, _) -> Z.Set.add bid s) Z.Set.empty kept
++      in
++      fold
++        (fun b _ acc ->
++           if Z.Set.mem (Z.of_int (Base.id b)) kept_ids then acc
++           else remove b acc)
++        state state
+ 
+   let find loc typ state =
+     let loc = Precise_locs.imprecise_location loc in
+diff --git a/plugins/eva/src/engine/recursion.ml b/plugins/eva/src/engine/recursion.ml
+index 92aad8d..5fffeb8 100644
+--- a/plugins/eva/src/engine/recursion.ml
++++ b/plugins/eva/src/engine/recursion.ml
+@@ -32,7 +32,10 @@ let mark_unknown_requires kinstr kf funspec =
+ 
+ let check_spec kinstr kf =
+   let funspec = Annotations.funspec kf in
+-  if List.for_all (fun b -> b.b_assigns = WritesAny) funspec.spec_behavior
++  let has_assigns =
++    not (List.for_all (fun b -> b.b_assigns = WritesAny) funspec.spec_behavior)
++  in
++  if not has_assigns
+   then
+     Self.warning ~current:true ~wkey:Log_key.warn_missing_assigns ~stacktrace:true
+       "@[Recursive call to %a without assigns clause.@ \
+@@ -42,7 +45,7 @@ let check_spec kinstr kf =
+       Kernel_function.pretty kf
+       Parameters.RecursiveUnroll.name
+       Kernel_function.pretty kf
+-  else
++  else begin
+     let depth = Parameters.RecursiveUnroll.get () in
+     Self.warning ~once:true ~current:true
+       "@[Using specification of function %a@ for recursive calls%s.@ \
+@@ -50,8 +53,14 @@ let check_spec kinstr kf =
+        relies on the written specification.@]"
+       Kernel_function.pretty kf
+       (if depth > 0 then Format.asprintf " of depth %i" depth else "")
+-      Kernel_function.pretty kf;
+-    mark_unknown_requires kinstr kf funspec
++      Kernel_function.pretty kf
++  end;
++  (* EvaGap_core (#435): delegate recursive precondition status decision to
++     verified api_recursion_check_spec regardless of assigns clause presence. *)
++  let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++  match EG.api_recursion_check_spec has_assigns EG.ReqValid with
++  | EG.ReqUnknown | EG.ReqInvalid -> mark_unknown_requires kinstr kf funspec
++  | EG.ReqValid -> ()
+ 
+ (* -------------------------------------------------------------------------- *)
+ 

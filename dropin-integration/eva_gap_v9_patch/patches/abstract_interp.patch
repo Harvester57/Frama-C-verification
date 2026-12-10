@@ -1,0 +1,293 @@
+diff --git a/src/kernel/services/abstract_interp/addresses.ml b/src/kernel/services/abstract_interp/addresses.ml
+index 9a6f7b4..e41aeaf 100644
+--- a/src/kernel/services/abstract_interp/addresses.ml
++++ b/src/kernel/services/abstract_interp/addresses.ml
+@@ -380,25 +380,73 @@ module Bits = struct
+     if Ival.is_bottom ival then
+       loc
+     else
++      (* EvaGap_core (#432): delegate adjacent absolute-range disambiguation
++         to verified api_convert_abs_targets so interior addresses of an
++         adjacent range are never spuriously bound as 1-past-the-end OOB
++         offsets of the preceding range. *)
++      let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
+       let absolute_list = Base.absolute_addresses () in
+-      let f acc (absolute, base) =
+-        let shift = Z.neg absolute.Base.start in
+-        let offset = Ival.add_singleton_int shift ival in
+-        let range = Base.valid_offset Object_pointer base in
+-        let valid_offset = Ival.narrow range offset in
+-        if Ival.is_bottom valid_offset then
+-          acc
+-        else
+-          let acc = add base valid_offset acc in
+-          (* Remove offsets bound to [Null] only if they all correspond to the
+-             [valid_offset] now bound to [base]. Otherwise, keep [Null] offsets.
+-             TODO: we could reduce the [Null] offsets to those that don't
+-             correspond to [valid_offset] to avoid false alarms in rare cases. *)
+-          if Ival.equal offset valid_offset
+-          then add Base.null Ival.bottom acc
+-          else acc
+-      in
+-      List.fold_left f loc absolute_list
++      if absolute_list = [] then loc
++      else
++        let abs_ranges =
++          List.map
++            (fun (abs, base) ->
++               { EG.ar_base = Z.of_int (Base.id base);
++                 ar_start = abs.Base.start;
++                 ar_size = abs.Base.size })
++            absolute_list
++        in
++        let base_of_id bid =
++          let id_int = Z.to_int bid in
++          snd (List.find (fun (_, b) -> Base.id b = id_int) absolute_list)
++        in
++        match Ival.project_small_set ival with
++        | Some zs ->
++          let acc, all_covered =
++            List.fold_left
++              (fun (acc, covered) addr ->
++                 match EG.api_convert_abs_targets abs_ranges addr with
++                 | [] -> acc, false
++                 | targets ->
++                   let acc =
++                     List.fold_left
++                       (fun acc (bid, ofs) ->
++                          let b = base_of_id bid in
++                          let cur = find b acc in
++                          add b (Ival.join cur (Ival.inject_singleton ofs)) acc)
++                       acc targets
++                   in
++                   acc, covered)
++              (loc, true) zs
++          in
++          if all_covered then add Base.null Ival.bottom acc else acc
++        | None ->
++          let f acc (absolute, base) =
++            let shift = Z.neg absolute.Base.start in
++            let offset = Ival.add_singleton_int shift ival in
++            let end_addr = Z.add absolute.Base.start absolute.Base.size in
++            let end_targets = EG.api_convert_abs_targets abs_ranges end_addr in
++            let bid = Z.of_int (Base.id base) in
++            let adjacent_takes_end =
++              Z.gt absolute.Base.size Z.zero
++              && List.exists (fun (b', _) -> not (Z.equal b' bid)) end_targets
++            in
++            let range =
++              if adjacent_takes_end then
++                Ival.inject_range (Some Z.zero) (Some (Z.pred absolute.Base.size))
++              else
++                Base.valid_offset Object_pointer base
++            in
++            let valid_offset = Ival.narrow range offset in
++            if Ival.is_bottom valid_offset then
++              acc
++            else
++              let acc = add base valid_offset acc in
++              if Ival.equal offset valid_offset
++              then add Base.null Ival.bottom acc
++              else acc
++          in
++          List.fold_left f loc absolute_list
+ 
+   (* Converts offsets of absolute ranges into integers bound to Null base. *)
+   let remove_absolute_addresses loc =
+diff --git a/src/kernel/services/abstract_interp/base.ml b/src/kernel/services/abstract_interp/base.ml
+index 50ec355..0194907 100644
+--- a/src/kernel/services/abstract_interp/base.ml
++++ b/src/kernel/services/abstract_interp/base.ml
+@@ -161,7 +161,13 @@ let alignof base =
+   try
+     match base with
+     | Null -> 0 (* Address of null is 0. *)
+-    | Absolute { start } -> Z.to_int_opt start |> Option.value ~default:1
++    | Absolute { start } ->
++      (* EvaGap_core (#430): Absolute.start is stored in bits; delegate byte
++         alignment computation to verified api_base_alignof_abs. *)
++      let al =
++        Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq.api_base_alignof_abs start
++      in
++      Z.to_int_opt al |> Option.value ~default:1
+     | CLogic_Var (_, typ, _) -> Cil.bytesAlignOf typ
+     | Var (vi, _) | Allocated (vi, _, _) -> Cil.bytesAlignOfVarinfo vi
+   with Cil.SizeOfError (msg, _) ->
+@@ -299,26 +305,58 @@ let is_weak = function
+   | Allocated (_, _, Variable { weak }) -> weak
+   | _ -> false
+ 
++(* EvaGap_core (#431): build C-type shape and delegate final_empty_struct
++   recursively (handling nested structs and non-empty unions) to verified
++   api_final_empty_struct. *)
++let ctype_shape_of_typ t =
++  let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++  let rec build seen t =
++    match t.tnode with
++    | TNamed typeinfo -> build seen typeinfo.ttype
++    | TArray (typ, len_opt) ->
++      let count =
++        match len_opt with
++        | None -> Z.one
++        | Some _ ->
++          let bits =
++            try Z.of_int (Cil.bitsSizeOf t)
++            with Cil.SizeOfError _ -> Z.one
++          in
++          if Z.equal bits Z.zero then Z.zero else Z.one
++      in
++      EG.TArrayShape (build seen typ, count)
++    | TComp compinfo ->
++      if List.mem compinfo.ckey seen then EG.TScalar Z.one
++      else
++        let seen' = compinfo.ckey :: seen in
++        let fields =
++          match compinfo.cfields with
++          | None | Some [] -> EG.CTFNil
++          | Some l ->
++            List.fold_right
++              (fun fi acc -> EG.CTFCons (build seen' fi.ftype, acc))
++              l EG.CTFNil
++        in
++        if compinfo.cstruct then EG.TStructShape fields
++        else EG.TUnionShape fields
++    | TVoid | TInt _ | TFloat _ | TPtr _ | TEnum _
++    | TFun _ | TBuiltin_va_list ->
++      let bits =
++        try Z.of_int (Cil.bitsSizeOf t)
++        with Cil.SizeOfError _ -> Z.one
++      in
++      EG.TScalar (if Z.equal bits Z.zero then Z.one else bits)
++  in
++  build [] t
++
+ (* Does a C type end by an empty struct? *)
+-let rec final_empty_struct t =
+-  match t.tnode with
+-  | TArray (typ, _) -> final_empty_struct typ
+-  | TComp compinfo ->
+-    begin
+-      match compinfo.cfields with
+-      | Some [] | None -> true
+-      | Some l ->
+-        let last_field = List.(hd (rev l)) in
+-        try Cil.bitsSizeOf last_field.ftype = 0
+-        with Cil.SizeOfError _ -> false
+-    end
+-  | TNamed typeinfo -> final_empty_struct typeinfo.ttype
+-  | TVoid | TInt _ | TFloat _ | TPtr _ | TEnum _
+-  | TFun _ | TBuiltin_va_list -> false
++let final_empty_struct_typ t =
++  Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq.api_final_empty_struct
++    (ctype_shape_of_typ t)
+ 
+ (* Does a base end by an empty struct? *)
+ let final_empty_struct = function
+-  | Var (vi, _) | Allocated (vi, _, _) -> final_empty_struct vi.vtype
++  | Var (vi, _) | Allocated (vi, _, _) -> final_empty_struct_typ vi.vtype
+   | _ -> false
+ 
+ type access =
+diff --git a/src/kernel/services/abstract_interp/int_set.ml b/src/kernel/services/abstract_interp/int_set.ml
+index b1533ac..74eec3c 100644
+--- a/src/kernel/services/abstract_interp/int_set.ml
++++ b/src/kernel/services/abstract_interp/int_set.ml
+@@ -339,18 +339,6 @@ let apply_bin_1_strict_incr f x (s : Z.t array) =
+   in
+   c 0
+ 
+-let apply_bin_1_strict_decr f x (s : Z.t array) =
+-  let r, l = Array.zero_copy s in
+-  let rec c i =
+-    if i = l
+-    then r
+-    else
+-      let v = f x s.(i) in
+-      r.(l - i - 1) <- v;
+-      c (succ i)
+-  in
+-  c 0
+-
+ let apply2 f (s1 : Z.t array) (s2 : Z.t array) =
+   let ps = ref empty_ps in
+   let l1 = Array.length s1 in
+@@ -592,27 +580,43 @@ let remove s v =
+   else `Value s
+ 
+ let complement_under ~min ~max set =
+-  let l = Array.length set in
+-  let get idx =
+-    if idx < 0 then Z.pred min
+-    else if idx >= l then Z.succ max
+-    else set.(idx)
+-  in
+-  let index = ref (-1) in
+-  let max_delta = ref Z.zero in
+-  for i = 0 to l do
+-    let delta = Z.pred (Z.sub (get i) (get (i-1))) in
+-    if Z.gt delta !max_delta then begin
+-      index := i;
+-      max_delta := delta
+-    end
+-  done;
+-  let b, e = Z.succ (get (!index-1)), Z.pred (get !index) in
+-  let card = Z.succ (Z.sub e b) in
+-  if Z.(leq card zero) then `Bottom
+-  else if Z.leq card (Z.of_int !small_cardinal)
+-  then `Set (Array.init (Z.to_int card) (fun i -> Z.add b (Z.of_int i)))
+-  else `Top (b, e, Z.one)
++  (* EvaGap_core (#433): clamp excluded elements to [min..max] and delegate
++     every candidate complement sub-interval to verified
++     api_int_set_complement_under. *)
++  let module EG = Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq in
++  if Z.gt min max then `Bottom
++  else
++    let elems = Array.to_list set in
++    let clamped = List.filter (fun x -> Z.geq x min && Z.leq x max) elems in
++    let best = ref None in
++    let best_card = ref Z.zero in
++    let consider = function
++      | None -> ()
++      | Some (b, e) ->
++        let card = Z.succ (Z.sub e b) in
++        if Z.gt card !best_card then begin
++          best := Some (b, e);
++          best_card := card
++        end
++    in
++    begin match clamped with
++    | [] -> consider (EG.api_int_set_complement_under min max elems)
++    | _ ->
++      let rec scan cur_lo = function
++        | [] -> consider (EG.api_int_set_complement_under cur_lo max [])
++        | x :: xs ->
++          consider (EG.api_int_set_complement_under cur_lo max [ x ]);
++          scan (Z.succ x) xs
++      in
++      scan min clamped
++    end;
++    match !best with
++    | None -> `Bottom
++    | Some (b, e) ->
++      let card = !best_card in
++      if Z.leq card (Z.of_int !small_cardinal)
++      then `Set (Array.init (Z.to_int card) (fun i -> Z.add b (Z.of_int i)))
++      else `Top (b, e, Z.one)
+ 
+ (* ------------------------------ Arithmetics ------------------------------- *)
+ 
+@@ -645,9 +649,11 @@ let abs s =
+   else map Z.abs s
+ 
+ let scale f s =
+-  if Z.(f >= 0z)
+-  then apply_bin_1_strict_incr Z.mul f s
+-  else apply_bin_1_strict_decr Z.mul f s
++  (* EvaGap_core (#433): delegate scaling (including f = 0 deduplication)
++     to verified api_int_set_scale. *)
++  Array.of_list
++    (Frama_c_verified_eva_gap_cores.Eva_gap_core_rocq.api_int_set_scale f
++       (Array.to_list s))
+ 
+ let mul s1 s2 =
+   match s1, s2 with
