@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Offline real-world benchmark runner, parser, and head-to-head comparator
-for vanilla Frama-C 35.0~~dev vs. Unified Drop-in v4 (frama-c-verified)."""
+for vanilla Frama-C 35.0~~dev vs. frama-c-verified (Unified Drop-in v4 / v5 + Stage B/C)."""
 
 from __future__ import annotations
 
@@ -113,9 +113,18 @@ def build_base_args(target: dict[str, Any], work_dir: str) -> tuple[list[str], s
     return args, cwd
 
 
-def build_load_modules(mode: str, plugin_dir: str, profile: str) -> list[str]:
+def build_load_modules(
+    mode: str,
+    plugin_dir: str,
+    profile: str,
+    builtin_eva_domains: bool = False,
+) -> list[str]:
     pdir = pathlib.Path(plugin_dir)
-    if mode == "verified" and (profile.startswith("full-domains-eva") or profile.startswith("ablation-")):
+    if (
+        mode == "verified"
+        and not builtin_eva_domains
+        and (profile.startswith("full-domains-eva") or profile.startswith("ablation-"))
+    ):
         mods = [str(pdir / name) for name in VERIFIED_PLUGINS_ORDER]
     else:
         mods = [str(pdir / "dropin_profile.cmxs")]
@@ -440,6 +449,7 @@ def execute_pair(
     plugin_dir: str,
     out_dir: pathlib.Path,
     reps_override: int | None,
+    builtin_eva_domains: bool = False,
 ) -> dict[str, Any]:
     tid = str(target["id"])
     timeout_s = int(target.get("timeout_seconds", 300))
@@ -451,7 +461,7 @@ def execute_pair(
         d.mkdir(parents=True, exist_ok=True)
 
     base_args, cwd = build_base_args(target, work_dir)
-    mod_args = build_load_modules(mode, plugin_dir, profile)
+    mod_args = build_load_modules(mode, plugin_dir, profile, builtin_eva_domains=builtin_eva_domains)
     csv_path = csv_dir / f"{tid}__{profile}.csv"
     prof_args = build_profile_args(mode, target, profile, csv_path)
     cmd = ["frama-c", *mod_args, *base_args, *prof_args]
@@ -695,6 +705,7 @@ def cmd_run_phase(args: argparse.Namespace) -> int:
             args.plugin_dir,
             out_dir,
             args.reps,
+            builtin_eva_domains=bool(args.builtin_eva_domains),
         )
         print(
             f"[{args.mode}] {res['target_id']:18s} {prof:28s} "
@@ -739,6 +750,7 @@ def cmd_run_phase(args: argparse.Namespace) -> int:
                 args.plugin_dir,
                 out_dir,
                 ab_reps,
+                builtin_eva_domains=bool(args.builtin_eva_domains),
             )
             print(
                 f"[{args.mode}:ab] {res['target_id']:16s} {prof:24s} "
@@ -1118,22 +1130,26 @@ def cmd_compare(args: argparse.Namespace) -> int:
             "major_words_ratio_median": (round(statistics.median(majs), 4) if majs else None),
         }
 
+    metadata: dict[str, Any] = {
+        "docker_image": manifest["docker_image"],
+        "framac_version": manifest["framac_version"],
+        "framac_commit": args.framac_commit or manifest["framac_commit"],
+        "verified_dropin": args.verified_dropin or manifest["verified_dropin"],
+        "build_seconds": (
+            float(pathlib.Path(args.build_seconds_file).read_text(encoding="utf-8").strip())
+            if args.build_seconds_file and pathlib.Path(args.build_seconds_file).exists()
+            else None
+        ),
+        "target_count": len(corpus_targets),
+        "paired_runs_count": len(paired_results),
+        "skipped_runs_count": len(van_data.get("skipped", [])),
+    }
+    if args.verified_commit:
+        metadata["verified_commit"] = args.verified_commit
+
     report: dict[str, Any] = {
         "schema_version": "1.0",
-        "metadata": {
-            "docker_image": manifest["docker_image"],
-            "framac_version": manifest["framac_version"],
-            "framac_commit": manifest["framac_commit"],
-            "verified_dropin": manifest["verified_dropin"],
-            "build_seconds": (
-                float(pathlib.Path(args.build_seconds_file).read_text(encoding="utf-8").strip())
-                if args.build_seconds_file and pathlib.Path(args.build_seconds_file).exists()
-                else None
-            ),
-            "target_count": len(corpus_targets),
-            "paired_runs_count": len(paired_results),
-            "skipped_runs_count": len(van_data.get("skipped", [])),
-        },
+        "metadata": metadata,
         "corpus": corpus_targets,
         "skipped": van_data.get("skipped", []),
         "results": paired_results,
@@ -1194,6 +1210,7 @@ def main() -> int:
     p_r.add_argument("--targets", nargs="*", default=None)
     p_r.add_argument("--profiles", nargs="*", default=None)
     p_r.add_argument("--with-ablation", action="store_true")
+    p_r.add_argument("--builtin-eva-domains", action="store_true")
 
     p_c = sub.add_parser("compare")
     p_c.add_argument("manifest")
@@ -1202,6 +1219,9 @@ def main() -> int:
     p_c.add_argument("out_json")
     p_c.add_argument("--metrics-json", default=None)
     p_c.add_argument("--build-seconds-file", default=None)
+    p_c.add_argument("--framac-commit", default=None)
+    p_c.add_argument("--verified-commit", default=None)
+    p_c.add_argument("--verified-dropin", default=None)
 
     ns = ap.parse_args()
     if ns.cmd == "metrics":
