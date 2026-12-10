@@ -1,0 +1,3 @@
+(rocq.theory
+ (name WpWhy3FloatMath)
+ (theories Stdlib Flocq))

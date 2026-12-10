@@ -1,0 +1,424 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "library": "WpWhy3FloatMath",
+  "status": "passed",
+  "build_seconds": 22.681,
+  "hygiene": {
+    "files": 5,
+    "admitted_count": 0,
+    "line_counts": {
+      "CmathRealization.v": 312,
+      "FlocqBridge.v": 563,
+      "CfloatRealization.v": 421,
+      "CfloatNegativeWitnesses.v": 255,
+      "AuditAssumptions.v": 93
+    }
+  },
+  "assumptions": {
+    "audited_total": 67,
+    "cmath_total": 31,
+    "cmath_axioms": 12,
+    "cmath_lemmas": 19,
+    "cfloat_total": 20,
+    "cfloat_axioms": 18,
+    "cfloat_lemmas": 2,
+    "flocq_bridge_theorems": 2,
+    "negative_witnesses_and_audit": 14,
+    "closed_count": 5,
+    "reals_axioms_count": 62,
+    "axioms_used": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "allowed_reals_axioms": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ]
+  },
+  "realized_theories": {
+    "cmath.mlw": {
+      "modules": [
+        "Cmath",
+        "IAbs",
+        "RAbs",
+        "Square",
+        "ExpLog",
+        "ArcTrigo"
+      ],
+      "axioms": 12,
+      "lemmas": 19,
+      "total": 31
+    },
+    "cfloat.mlw": {
+      "modules": [
+        "Cfloat"
+      ],
+      "axioms": 18,
+      "lemmas": 2,
+      "total": 20,
+      "soundness_findings": [
+        {
+          "issue": 441,
+          "defect_id": "bug_cfloat_mlw_real_0_is_zero_unguarded",
+          "location": "plugins/wp/share/why3/frama_c_wp/cfloat.mlw:115-116",
+          "summary": "Unproved lemmas real_0_is_zero_f32 and real_0_is_zero_f64 omit is_finite guard, proving (real)NaN != 0 and (real)(+/-inf) != 0 in WP and deriving False under Flocq B2R.",
+          "fix": "Guard with is_finite_f32 f -> / is_finite_f64 f ->"
+        }
+      ]
+    }
+  },
+  "per_item_assumptions": {
+    "CmathRealization.Cmath.abs_def": [],
+    "CmathRealization.Square.sqrt_lin1": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.Square.sqrt_lin0": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.Square.sqrt_0": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.Square.sqrt_1": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.ExpLog.Exp_zero": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.ExpLog.Exp_sum": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.ExpLog.exp_increasing": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.ExpLog.exp_positive": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.ExpLog.exp_inv": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.ExpLog.exp_sum_opposite": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.ExpLog.Log_one": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.ExpLog.Log_mul": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.ExpLog.log_increasing": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.ExpLog.Log_exp": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.ExpLog.Exp_log": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.ExpLog.log2_increasing": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.ExpLog.log10_increasing": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.ExpLog.exp_pos": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.ExpLog.Pow_def": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.ExpLog.Pow_pos": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.ExpLog.Pow_plus": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.ExpLog.Pow_mult": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.ExpLog.Pow_x_zero": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.ExpLog.Pow_x_one": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.ExpLog.Pow_one_y": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.ExpLog.Pow_x_two": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.ExpLog.Pow_half": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.ExpLog.pow_from_int": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.ArcTrigo.Sin_asin": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CmathRealization.ArcTrigo.Cos_acos": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatRealization.Cfloat.to_float_is_finite_32": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatRealization.Cfloat.to_f32_range_round": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatRealization.Cfloat.to_f32_range_finite": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatRealization.Cfloat.to_f32_minus_infinity": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatRealization.Cfloat.to_f32_plus_infinity": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatRealization.Cfloat.to_float_is_finite_64": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatRealization.Cfloat.to_f64_range_round": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatRealization.Cfloat.to_f64_range_finite": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatRealization.Cfloat.to_f64_minus_infinity": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatRealization.Cfloat.to_f64_plus_infinity": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatRealization.Cfloat.is_zero_to_f32_zero": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatRealization.Cfloat.is_zero_to_f64_zero": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatRealization.Cfloat.real_0_is_zero_f32": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatRealization.Cfloat.real_0_is_zero_f64": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatRealization.Cfloat.f32_to_f64": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatRealization.Cfloat.f64_to_f32": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatRealization.Cfloat.positive_f32_sign": [],
+    "CfloatRealization.Cfloat.negative_f32_sign": [],
+    "CfloatRealization.Cfloat.positive_f64_sign": [],
+    "CfloatRealization.Cfloat.negative_f64_sign": [],
+    "FlocqBridge.bf_of_R_correct": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "FlocqBridge.bf_of_R_eq_bf_conv": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatNegativeWitnesses.refute_unguarded_real_0_is_zero_f32_nan": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatNegativeWitnesses.refute_unguarded_real_0_is_zero_f32_pos_inf": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatNegativeWitnesses.refute_unguarded_real_0_is_zero_f32_neg_inf": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatNegativeWitnesses.refute_unguarded_real_0_is_zero_f64_nan": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatNegativeWitnesses.refute_unguarded_real_0_is_zero_f64_pos_inf": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatNegativeWitnesses.refute_unguarded_real_0_is_zero_f64_neg_inf": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatNegativeWitnesses.guarded_real_0_is_zero_f32_sound": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatNegativeWitnesses.guarded_real_0_is_zero_f64_sound": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatNegativeWitnesses.round_float_in_range_spec": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatNegativeWitnesses.round_float_pos_overflow_spec": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatNegativeWitnesses.round_float_neg_overflow_spec": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatNegativeWitnesses.round_double_in_range_spec": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatNegativeWitnesses.round_double_pos_overflow_spec": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ],
+    "CfloatNegativeWitnesses.round_double_neg_overflow_spec": [
+      "ClassicalDedekindReals.sig_forall_dec",
+      "ClassicalDedekindReals.sig_not_dec",
+      "Classical_Prop.classic",
+      "FunctionalExtensionality.functional_extensionality_dep"
+    ]
+  }
+}
