@@ -1,0 +1,266 @@
+{
+  "description": "Live Frama-C 35.0~~dev (Bromine) reproducers and controls for WpGap_core (Stage 49). Run by ../diff_driver.py partb on a scratch copy of this directory. A defect is reproduced_live only if every reproducer AND every control meets its expectation.",
+  "macros": {
+    "@WP10": ["-wp", "-wp-prover", "qed,alt-ergo,z3,cvc5", "-wp-timeout", "10", "-wp-cache", "none", "-wp-par", "2"],
+    "@WP5": ["-wp", "-wp-prover", "qed,alt-ergo", "-wp-timeout", "5", "-wp-cache", "none", "-wp-par", "2"],
+    "@WP5Z": ["-wp", "-wp-prover", "qed,alt-ergo,z3", "-wp-timeout", "5", "-wp-cache", "none", "-wp-par", "2"]
+  },
+  "defects": [
+    {
+      "id": "bug_caveat_nullable_missing_sep",
+      "github_issue": 422,
+      "summary": "MemoryContext.main_separation omits non-nullable separation when nullable_args is non-empty: Caveat -wp-check-memory-model proves aliasing call and false postcondition A",
+      "reproducers": [
+        {
+          "cmd": ["frama-c", "@WP5Z", "-wp-model", "Caveat", "-wp-no-rte", "-wp-check-memory-model", "bug_caveat_nullable.c", "-then", "-report"],
+          "checks": [
+            {"kind": "exit", "expect": 0},
+            {"kind": "status", "prop": "Post-condition 'A'", "expect": "Valid"},
+            {"kind": "contains", "text": "20 Completely validated"}
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": ["frama-c", "@WP5Z", "-wp-model", "Caveat", "-wp-no-rte", "-wp-check-memory-model", "ctl_caveat_nullable.c", "-then", "-report"],
+          "checks": [
+            {"kind": "exit", "expect": 0},
+            {"kind": "contains", "text": "Unknown"}
+          ]
+        }
+      ],
+      "exec": [
+        {"file": "bug_caveat_nullable.c", "checks": [{"kind": "stdout_eq", "text": "g=1\n"}]}
+      ]
+    },
+    {
+      "id": "bug_wp_subset_union",
+      "github_issue": 423,
+      "summary": "Cvalues.subset encodes pointer-set union inclusion as exists-branch inclusion, proving ensures F: \\false Valid by Qed",
+      "reproducers": [
+        {
+          "cmd": ["frama-c", "@WP5", "bug_subset_union.c", "-then", "-report"],
+          "checks": [
+            {"kind": "exit", "expect": 0},
+            {"kind": "status", "prop": "Post-condition 'F'", "expect": "Valid"}
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": ["frama-c", "@WP5", "ctl_subset_union.c", "-then", "-report"],
+          "checks": [
+            {"kind": "exit", "expect": 0},
+            {"kind": "status_not", "prop": "Post-condition 'F'", "expect": "Valid"}
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_wp_pointer_comparable",
+      "github_issue": 424,
+      "summary": "LogicSemantics compiles \\pointer_comparable(a,b) solely as base(a)==base(b), proving \\false from (&x, NULL) and validating OOB (&a[0]+10, &a[0])",
+      "reproducers": [
+        {
+          "cmd": ["frama-c", "@WP5", "bug_ptr_comparable.c", "-then", "-report"],
+          "checks": [
+            {"kind": "exit", "expect": 0},
+            {"kind": "status", "prop": "Post-condition 'F'", "expect": "Valid"},
+            {"kind": "status", "prop": "Post-condition 'OOB'", "expect": "Valid"}
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": ["frama-c", "@WP5", "ctl_ptr_comparable.c", "-then", "-report"],
+          "checks": [
+            {"kind": "exit", "expect": 0},
+            {"kind": "status_not", "prop": "Post-condition 'F'", "expect": "Valid"}
+          ]
+        }
+      ],
+      "exec": [
+        {"file": "bug_ptr_comparable.c", "checks": [{"kind": "stdout_eq", "text": "eq=0\n"}]}
+      ]
+    },
+    {
+      "id": "bug_tac_bitrange_land_any",
+      "github_issue": 425,
+      "summary": "TacBitrange.land_leq (~positive:false) uses F.p_any instead of F.p_all, proving (-1 & 1) <= 0 and (-6 & 0) <= -5 Valid via Wp.bitrange script",
+      "reproducers": [
+        {
+          "cwd": "tactics/tac_bitrange",
+          "cmd": ["frama-c", "-wp", "bug_bitrange_zero.c", "-wp-prover", "script,alt-ergo", "-wp-session", "s", "-wp-timeout", "5", "-wp-cache", "none", "-then", "-report"],
+          "checks": [
+            {"kind": "exit", "expect": 0},
+            {"kind": "status", "prop": "Post-condition 'A'", "expect": "Valid"}
+          ]
+        },
+        {
+          "cwd": "tactics/tac_bitrange",
+          "cmd": ["frama-c", "-wp", "bug_bitrange_neg.c", "-wp-prover", "script,alt-ergo", "-wp-session", "s", "-wp-timeout", "5", "-wp-cache", "none", "-then", "-report"],
+          "checks": [
+            {"kind": "exit", "expect": 0},
+            {"kind": "status", "prop": "Post-condition 'B'", "expect": "Valid"}
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cwd": "tactics/tac_bitrange",
+          "cmd": ["frama-c", "-wp", "ctl_bitrange_zero.c", "-wp-prover", "alt-ergo,z3,cvc5", "-wp-timeout", "5", "-wp-cache", "none", "-then", "-report"],
+          "checks": [
+            {"kind": "exit", "expect": 0},
+            {"kind": "status_not", "prop": "Post-condition 'A'", "expect": "Valid"}
+          ]
+        },
+        {
+          "cwd": "tactics/tac_bitrange",
+          "cmd": ["frama-c", "-wp", "ctl_bitrange_neg.c", "-wp-prover", "alt-ergo,z3,cvc5", "-wp-timeout", "5", "-wp-cache", "none", "-then", "-report"],
+          "checks": [
+            {"kind": "exit", "expect": 0},
+            {"kind": "status_not", "prop": "Post-condition 'B'", "expect": "Valid"}
+          ]
+        }
+      ],
+      "exec": [
+        {"file": "tactics/tac_bitrange/bug_bitrange_zero.c", "checks": [{"kind": "stdout_eq", "text": "r=1 le=0\n"}]},
+        {"file": "tactics/tac_bitrange/bug_bitrange_neg.c", "checks": [{"kind": "stdout_eq", "text": "r=0 le=0\n"}]}
+      ]
+    },
+    {
+      "id": "bug_wprte_special_float_status",
+      "github_issue": 426,
+      "summary": "wpRTE.ml:97 checks RteGen.Generator.Float_to_int.is_computed for special float, silently skipping is_finite RTE guards and Missing RTE guards warnings",
+      "reproducers": [
+        {
+          "cmd": ["frama-c", "bug_wprte_special_float.c", "-warn-special-float", "none", "-rte", "-rte-float-to-int", "-then", "-no-rte", "-warn-special-float", "non-finite", "@WP5", "-wp-rte", "-then", "-print"],
+          "checks": [
+            {"kind": "exit", "expect": 0},
+            {"kind": "absent", "text": "is_nan_or_infinite"}
+          ]
+        },
+        {
+          "cmd": ["frama-c", "bug_wprte_special_float.c", "-warn-special-float", "none", "-rte", "-rte-float-to-int", "-then", "-no-rte", "-warn-special-float", "non-finite", "-wp", "-wp-prover", "qed", "-wp-cache", "none"],
+          "checks": [
+            {"kind": "exit", "expect": 0},
+            {"kind": "absent", "text": "Missing RTE guards"}
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": ["frama-c", "ctl_wprte_special_float.c", "-warn-special-float", "non-finite", "@WP5", "-wp-rte", "-then", "-print"],
+          "checks": [
+            {"kind": "exit", "expect": 0},
+            {"kind": "contains", "text": "is_nan_or_infinite"}
+          ]
+        }
+      ],
+      "exec": [
+        {"file": "bug_wprte_special_float.c", "checks": [{"kind": "stdout_eq", "text": "finite=0\n"}]}
+      ]
+    },
+    {
+      "id": "bug_refusage_param_byaddr",
+      "github_issue": 427,
+      "summary": "RefUsage.param maps ByAddr to E.bot, dropping caller &x when callee spec mentions &p and aborting WP with Address of logic value",
+      "reproducers": [
+        {
+          "cmd": ["frama-c", "bug_refusage_param_byaddr.c", "@WP10"],
+          "checks": [
+            {"kind": "exit_nonzero"},
+            {"kind": "contains", "text": "Address of logic value"}
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": ["frama-c", "ctl_refusage_param_byaddr.c", "@WP10", "-then", "-report"],
+          "checks": [
+            {"kind": "exit", "expect": 0},
+            {"kind": "status_not", "prop": "Assertion 'A'", "expect": "Valid"}
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_why3import_recursive_ddata",
+      "github_issue": 428,
+      "summary": "Why3Import.lt_of_ts registers env.tenv after cli_of_constr, duplicating recursive Ddata types and aborting Frama-C",
+      "reproducers": [
+        {
+          "cmd": ["frama-c", "bug_why3import_rec.c", "@WP5", "-wp-library", "."],
+          "checks": [
+            {"kind": "exit_nonzero"},
+            {"kind": "contains", "text": "already defined"}
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": ["frama-c", "ctl_why3import.c", "@WP5", "-wp-library", ".", "-then", "-report"],
+          "checks": [
+            {"kind": "exit", "expect": 0},
+            {"kind": "status", "prop": "Post-condition 'A'", "expect": "Valid"}
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_driver_boolean_kind",
+      "github_issue": 429,
+      "summary": "driver.ml:61 maps BOOLEAN to LogicBuiltins.A instead of B, breaking external driver lookup for boolean-typed logic functions",
+      "reproducers": [
+        {
+          "cmd": ["frama-c", "bug_drv.c", "@WP5", "-wp-driver", "bug_drv.driver", "-then", "-report"],
+          "checks": [
+            {"kind": "exit", "expect": 0},
+            {"kind": "contains", "text": "Builtin my_not undefined with signature (bool)"},
+            {"kind": "status_not", "prop": "Post-condition 'A'", "expect": "Valid"}
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": ["frama-c", "ctl_drv.c", "@WP5", "-wp-driver", "ctl_drv.driver", "-then", "-report"],
+          "checks": [
+            {"kind": "exit", "expect": 0},
+            {"kind": "status", "prop": "Post-condition 'A'", "expect": "Valid"}
+          ]
+        }
+      ],
+      "exec": []
+    },
+    {
+      "id": "bug_wp_from_nothing_typed",
+      "github_issue": 288,
+      "summary": "Typed root cause of #288: RefUsage/MemVar keeps x in private scalar chunk SVAR x under default Typed, proving assert A: x == 1 Valid; Typed+raw control leaves A unproved",
+      "reproducers": [
+        {
+          "cmd": ["frama-c", "bug_wp_from_nothing_typed.c", "@WP10", "-then", "-report"],
+          "checks": [
+            {"kind": "exit", "expect": 0},
+            {"kind": "status", "prop": "Assertion 'A'", "expect": "Valid"}
+          ]
+        }
+      ],
+      "controls": [
+        {
+          "cmd": ["frama-c", "ctl_wp_from_nothing_typed.c", "@WP10", "-wp-model", "Typed+raw", "-then", "-report"],
+          "checks": [
+            {"kind": "exit", "expect": 0},
+            {"kind": "status_not", "prop": "Assertion 'A'", "expect": "Valid"}
+          ]
+        }
+      ],
+      "exec": [
+        {"file": "bug_wp_from_nothing_typed.c", "checks": [{"kind": "stdout_eq", "text": "x=2\n"}]}
+      ]
+    }
+  ],
+  "rejected_candidates": []
+}
