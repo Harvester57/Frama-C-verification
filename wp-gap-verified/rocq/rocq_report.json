@@ -1,0 +1,674 @@
+{
+  "track": "B",
+  "tool": "rocq",
+  "status": "passed",
+  "gates": [
+    "source_hygiene",
+    "clean_build",
+    "assumption_audit",
+    "extraction_hygiene",
+    "ocaml_compile_and_smoke",
+    "negative_witnesses_and_report"
+  ],
+  "gates_passed": 6,
+  "rocq_version": "The Rocq Prover, version 9.2",
+  "ocaml_version": "5.5.2",
+  "build_time_seconds": 19.978,
+  "wp_gap_build_warning_count": 0,
+  "admitted_count": 0,
+  "section_scoped_declarations": 2,
+  "zero_custom_axioms": true,
+  "zero_compcert_parameters_core": true,
+  "zero_obj_magic": true,
+  "zero_assert_false": true,
+  "zero_physical_equality": true,
+  "zero_mutable_refs": true,
+  "zero_rdefinitions_extracted": true,
+  "zero_classical_extracted": true,
+  "shim_identical_to_fval": true,
+  "shim_sha256": {
+    "zarith_shim.ml": "63301c0e6b33dad6d5ba0b0c0f601241c148974d67da82d17500d6c9a1d18724"
+  },
+  "extraction_identical_to_committed": true,
+  "extracted_sha256": {
+    "extracted/wp_gap_core_rocq.ml": "1dc7b4eaaf79e2247a06bd9c9acd46467a9373b33149356f1424d778602179f3",
+    "extracted/wp_gap_core_rocq.mli": "58237412dafa155b4456d7939d73228cb4d3cbfcb1fe372a65e713e19ccf19e0"
+  },
+  "exported_operations_count": 48,
+  "verified_operations_count": 33,
+  "upstream_operations_count": 15,
+  "assumptions_checked": 172,
+  "closed_under_global_context_count": 159,
+  "stdlib_reals_only_count": 13,
+  "stdlib_reals_and_compcert_count": 0,
+  "allowed_stdlib_reals_axioms": [
+    "ClassicalDedekindReals.sig_forall_dec",
+    "ClassicalDedekindReals.sig_not_dec",
+    "Classical_Prop.classic",
+    "FunctionalExtensionality.functional_extensionality_dep"
+  ],
+  "upstream_compcert_parameters": [
+    "Events.external_functions_sem",
+    "Events.inline_assembly_sem"
+  ],
+  "unexpected_axioms": [],
+  "assumption_file_max_class": {
+    "WgWhy3Math.v": "reals",
+    "WgWhy3MemBytes.v": "closed",
+    "WgSigmaLowering.v": "closed",
+    "WgCompilerLogic.v": "closed",
+    "WgWhy3Import.v": "closed",
+    "WgSequent.v": "closed",
+    "WgTacticalsA.v": "closed",
+    "WgTacticalsB.v": "closed",
+    "WgMemFrontier.v": "closed",
+    "WgCfgFrontier.v": "closed",
+    "NegativeWitnesses.v": "closed",
+    "WpGapApi.v": "closed",
+    "WpGapCompCertBridge.v": "reals_compcert"
+  },
+  "assumption_class_counts_by_file": {
+    "WgWhy3Math.v": {
+      "closed": 2,
+      "reals": 10,
+      "reals_compcert": 0
+    },
+    "WgWhy3MemBytes.v": {
+      "closed": 17,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WgSigmaLowering.v": {
+      "closed": 8,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WgCompilerLogic.v": {
+      "closed": 22,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WgWhy3Import.v": {
+      "closed": 8,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WgSequent.v": {
+      "closed": 2,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WgTacticalsA.v": {
+      "closed": 15,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WgTacticalsB.v": {
+      "closed": 12,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WgMemFrontier.v": {
+      "closed": 16,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WgCfgFrontier.v": {
+      "closed": 6,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "NegativeWitnesses.v": {
+      "closed": 31,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WpGapApi.v": {
+      "closed": 5,
+      "reals": 0,
+      "reals_compcert": 0
+    },
+    "WpGapCompCertBridge.v": {
+      "closed": 15,
+      "reals": 3,
+      "reals_compcert": 0
+    }
+  },
+  "closed_under_global_context_theorems": [
+    "WgWhy3Math.cmath_abs_def",
+    "WgWhy3Math.wg_pow_int_ok_spec",
+    "WgWhy3MemBytes.membytes_value_codec_lemmas",
+    "WgWhy3MemBytes.membytes_value_codec_std_widths",
+    "WgWhy3MemBytes.membytes_init_codec_lemma",
+    "WgWhy3MemBytes.membytes_init_codec_zero_guard",
+    "WgWhy3MemBytes.bread_bwrite_nbits_eq",
+    "WgWhy3MemBytes.bread_nbits_bwrite_seq_sep",
+    "WgWhy3MemBytes.bread_nbits_bwrite_nbits_sep",
+    "WgWhy3MemBytes.membytes_rw_all_endian",
+    "WgWhy3MemBytes.membytes_float_admit_inconsistent",
+    "WgWhy3MemBytes.membytes_float_admit_guarded_consistent",
+    "WgWhy3MemBytes.membytes_pointers_int_range_inconsistent",
+    "WgWhy3MemBytes.membytes_pointers_bounded_consistent",
+    "WgWhy3MemBytes.refusage_fixed_addrof_heap",
+    "WgWhy3MemBytes.refusage_iterate_prop_step_sound",
+    "WgWhy3MemBytes.refusage_288_and_chain_divergence",
+    "WgWhy3MemBytes.refusage_param_fixed_preserves_addrof",
+    "WgWhy3MemBytes.refusage_param_byaddr_bug_witness",
+    "WgSigmaLowering.sigma_havoc_frame",
+    "WgSigmaLowering.sigma_havoc_wf",
+    "WgSigmaLowering.sigma_havoc_any_call_framed",
+    "WgSigmaLowering.sigma_writes_spec",
+    "WgSigmaLowering.sigma_assigned_frame_sound",
+    "WgSigmaLowering.sigma_merge_sound",
+    "WgSigmaLowering.sigma_lowering_sound",
+    "WgSigmaLowering.sigma_lowering_example_valid",
+    "WgCompilerLogic.vset_is_empty_fixed_spec",
+    "WgCompilerLogic.vset_sub_range_fixed_spec",
+    "WgCompilerLogic.vset_map_opp_spec",
+    "WgCompilerLogic.vset_upstream_bugs_witness",
+    "WgCompilerLogic.vlist_rewriters_sound",
+    "WgCompilerLogic.matrix_merge_comm",
+    "WgCompilerLogic.matrix_offset_bounds_and_injective",
+    "WgCompilerLogic.logic_semantics_get_set",
+    "WgCompilerLogic.cvalues_init_value_sound",
+    "WgCompilerLogic.wg_ptr_subset_fixed_spec",
+    "WgCompilerLogic.wp_subset_union_bug_witness",
+    "WgCompilerLogic.wg_ptr_comparable_fixed_spec",
+    "WgCompilerLogic.wp_pointer_comparable_bug_witness",
+    "WgCompilerLogic.logic_assigns_seq_frame_sound",
+    "WgCompilerLogic.memory_context_separation_sound",
+    "WgCompilerLogic.assigns_completeness_sound",
+    "WgCompilerLogic.wprte_missing_fixed_spec",
+    "WgCompilerLogic.wprte_special_float_bug_witness",
+    "WgCompilerLogic.wpreached_is_pred_fixed_sound",
+    "WgCompilerLogic.wpreached_por_bug_witness",
+    "WgCompilerLogic.wpreached_cfg_reach_complete",
+    "WgCompilerLogic.wpreached_dfs_cycle_bug_witness",
+    "WgWhy3Import.definitions_trigger_vars_exact",
+    "WgWhy3Import.driver_fixed_lookup_sound",
+    "WgWhy3Import.driver_boolean_mismatch_witness",
+    "WgWhy3Import.why3import_fixed_preserves_ddata",
+    "WgWhy3Import.why3import_fixed_preserves_range",
+    "WgWhy3Import.why3import_upstream_bugs_witness",
+    "WgWhy3Import.why3import_rec_ddata_fixed_unique",
+    "WgWhy3Import.why3import_rec_ddata_bug_witness",
+    "WgSequent.subst_wform_eval",
+    "WgSequent.rw_wform_eval",
+    "WgTacticalsA.tac_array_sound",
+    "WgTacticalsA.tac_choice_sound",
+    "WgTacticalsA.tac_absurd_goal_sound",
+    "WgTacticalsA.tac_absurd_step_sound",
+    "WgTacticalsA.tac_contrapose_step_sound",
+    "WgTacticalsA.tac_compound_goal_sound",
+    "WgTacticalsA.tac_compound_array2_goal_sound",
+    "WgTacticalsA.tac_filter_sound",
+    "WgTacticalsA.tac_instance_goal_sound",
+    "WgTacticalsA.tac_instance_hyp_sound",
+    "WgTacticalsA.tac_instance_range_sound",
+    "WgTacticalsA.tac_unfold_fun_goal_sound",
+    "WgTacticalsA.tac_unfold_goal_sound",
+    "WgTacticalsA.tac_unfold_step_sound",
+    "WgTacticalsA.tac_unfold_multi_sound",
+    "WgTacticalsB.tac_bitrange_land_leq_sound",
+    "WgTacticalsB.tac_bitrange_leq_land_sound",
+    "WgTacticalsB.tac_bitrange_lor_leq_sound",
+    "WgTacticalsB.tac_bitrange_leq_lor_sound",
+    "WgTacticalsB.tac_bitwised_sound",
+    "WgTacticalsB.tac_normal_form_goal_sound",
+    "WgTacticalsB.tac_normal_form_step_sound",
+    "WgTacticalsB.tac_range_sound",
+    "WgTacticalsB.tac_sequence_sound",
+    "WgTacticalsB.locate_top_step_sound",
+    "WgTacticalsB.ps_replay_sound",
+    "WgTacticalsB.ps_replay_zero_pending",
+    "WgMemFrontier.caveat_context_sep_globals",
+    "WgMemFrontier.caveat_nullable_sep_core",
+    "WgMemFrontier.caveat_heap_sep_core",
+    "WgMemFrontier.check_pairwise_sep_sound",
+    "WgMemFrontier.caveat_main_sep_fixed_sound",
+    "WgMemFrontier.dh_malloc_wf",
+    "WgMemFrontier.dh_malloc_fresh_valid_freeable",
+    "WgMemFrontier.dh_free_wf_and_liveness",
+    "WgMemFrontier.dh_double_free_rejected",
+    "WgMemFrontier.dh_stack_global_not_freeable",
+    "WgMemFrontier.ranges_merge_covers",
+    "WgMemFrontier.rmerge_layout_gcd_divides",
+    "WgMemFrontier.rmerge_layout_nonneg",
+    "WgMemFrontier.radd_field_range_fixed_wf",
+    "WgMemFrontier.rflags_join_ub",
+    "WgMemFrontier.rflags_join_lub",
+    "WgCfgFrontier.goto_cfg_partial_sound",
+    "WgCfgFrontier.goto_cycle_terminates",
+    "WgCfgFrontier.elim_dumb_gotos_sound",
+    "WgCfgFrontier.is_pred_const_fixed_sound",
+    "WgCfgFrontier.compute_reachable_fixed_complete",
+    "WgCfgFrontier.ctor_cfg_init_hyps_sound",
+    "NegativeWitnesses.fixed_caveat_nullable_missing_sep_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_caveat_nullable_missing_sep",
+    "NegativeWitnesses.fixed_wp_subset_union_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_wp_subset_union",
+    "NegativeWitnesses.fixed_wp_pointer_comparable_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_wp_pointer_comparable",
+    "NegativeWitnesses.fixed_tac_bitrange_land_any_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_tac_bitrange_land_any",
+    "NegativeWitnesses.refute_buggy_tac_bitrange_land_any_neg",
+    "NegativeWitnesses.fixed_wprte_special_float_status_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_wprte_special_float_status",
+    "NegativeWitnesses.fixed_refusage_param_byaddr_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_refusage_param_byaddr",
+    "NegativeWitnesses.fixed_why3import_recursive_ddata_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_why3import_recursive_ddata",
+    "NegativeWitnesses.fixed_driver_boolean_kind_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_driver_boolean_kind",
+    "NegativeWitnesses.fixed_wp_from_nothing_typed_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_wp_from_nothing_typed",
+    "NegativeWitnesses.fixed_membytes_float_admit_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_membytes_float_admit",
+    "NegativeWitnesses.refute_buggy_membytes_addr_pigeonhole",
+    "NegativeWitnesses.fixed_membytes_addr_pigeonhole_satisfies_spec",
+    "NegativeWitnesses.fixed_tac_bitwised_63bit_mask_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_tac_bitwised_63bit_mask",
+    "NegativeWitnesses.fixed_vset_is_empty_descr_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_vset_is_empty_descr",
+    "NegativeWitnesses.fixed_wpreached_por_const_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_wpreached_por_const",
+    "NegativeWitnesses.fixed_region_add_field_range_strict_satisfies_spec",
+    "NegativeWitnesses.refute_buggy_region_add_field_range_strict",
+    "WpGapApi.api_encode_decode_uint_spec",
+    "WpGapApi.api_bitrange_land_leq_cond_sound",
+    "WpGapApi.api_bitwised_eq_sound",
+    "WpGapApi.api_heap_malloc_free_roundtrip_sound",
+    "WpGapApi.api_region_merge_size_divides",
+    "WpGapCompCertBridge.bridge_to_uint32_compcert",
+    "WpGapCompCertBridge.bridge_to_uint64_compcert",
+    "WpGapCompCertBridge.bridge_to_sint32_compcert",
+    "WpGapCompCertBridge.bridge_to_sint64_compcert",
+    "WpGapCompCertBridge.bridge_decode_le_raw_compcert",
+    "WpGapCompCertBridge.bridge_encode_uint_bytes_compcert",
+    "WpGapCompCertBridge.bridge_decode_encode_int32_compcert",
+    "WpGapCompCertBridge.bridge_decode_encode_int64_compcert",
+    "WpGapCompCertBridge.bridge_ptr_comparable_compcert_valid",
+    "WpGapCompCertBridge.bridge_bitrange_int32_land",
+    "WpGapCompCertBridge.bridge_bitrange_int32_lor",
+    "WpGapCompCertBridge.bridge_bitwised_int32",
+    "WpGapCompCertBridge.bridge_bitwised_int64",
+    "WpGapCompCertBridge.bridge_malloc_compcert_alloc",
+    "WpGapCompCertBridge.bridge_region_gcd_align_divides"
+  ],
+  "stdlib_reals_only_theorems": [
+    "WgWhy3Math.cmath_square_lemmas",
+    "WgWhy3Math.cmath_sqrt_domain_audit",
+    "WgWhy3Math.cmath_exp_sum_opposite",
+    "WgWhy3Math.cmath_log_base_increasing",
+    "WgWhy3Math.cmath_pow_lemmas",
+    "WgWhy3Math.cmath_pow_from_int",
+    "WgWhy3Math.cmath_pow_from_int_guards_necessary",
+    "WgWhy3Math.cmath_arctrig_lemmas",
+    "WgWhy3Math.cmath_arctrig_domain_necessary",
+    "WgWhy3Math.wg_cmath_guards_sound",
+    "WpGapCompCertBridge.bridge_sigma_chunk_load_store_other",
+    "WpGapCompCertBridge.bridge_caveat_sep_compcert_store",
+    "WpGapCompCertBridge.bridge_free_compcert_free"
+  ],
+  "stdlib_reals_and_compcert_theorems": [],
+  "theorem_count": 172,
+  "lemma_count": 158,
+  "total_proved_statements": 330,
+  "theorems_by_file": {
+    "WgWhy3Math.v": 12,
+    "WgWhy3MemBytes.v": 17,
+    "WgSigmaLowering.v": 8,
+    "WgCompilerLogic.v": 22,
+    "WgWhy3Import.v": 8,
+    "WgSequent.v": 2,
+    "WgTacticalsA.v": 15,
+    "WgTacticalsB.v": 12,
+    "WgMemFrontier.v": 16,
+    "WgCfgFrontier.v": 6,
+    "NegativeWitnesses.v": 31,
+    "WpGapApi.v": 5,
+    "WpGapCompCertBridge.v": 18,
+    "Extract.v": 0
+  },
+  "lemmas_by_file": {
+    "WgWhy3Math.v": 2,
+    "WgWhy3MemBytes.v": 29,
+    "WgSigmaLowering.v": 23,
+    "WgCompilerLogic.v": 11,
+    "WgWhy3Import.v": 8,
+    "WgSequent.v": 24,
+    "WgTacticalsA.v": 9,
+    "WgTacticalsB.v": 39,
+    "WgMemFrontier.v": 4,
+    "WgCfgFrontier.v": 9,
+    "NegativeWitnesses.v": 0,
+    "WpGapApi.v": 0,
+    "WpGapCompCertBridge.v": 0,
+    "Extract.v": 0
+  },
+  "rocq_loc_total": 9463,
+  "rocq_loc_by_file": {
+    "WgWhy3Math.v": 281,
+    "WgWhy3MemBytes.v": 890,
+    "WgSigmaLowering.v": 1199,
+    "WgCompilerLogic.v": 1012,
+    "WgWhy3Import.v": 447,
+    "WgSequent.v": 993,
+    "WgTacticalsA.v": 692,
+    "WgTacticalsB.v": 1199,
+    "WgMemFrontier.v": 712,
+    "WgCfgFrontier.v": 575,
+    "NegativeWitnesses.v": 395,
+    "WpGapApi.v": 381,
+    "WpGapCompCertBridge.v": 304,
+    "Extract.v": 383
+  },
+  "ocaml_loc": {
+    "zarith_shim.ml": 121,
+    "extracted/wp_gap_core_rocq.ml": 1909,
+    "extracted/wp_gap_core_rocq.mli": 534
+  },
+  "negative_witness_classes": {
+    "bug": "defect confirmed on live Frama-C by the differential probe",
+    "design": "design assumption or latent defect, proved on the model only, not shown reachable",
+    "precond": "documented precondition (guard of the source), total answer of the model",
+    "cand": "rejected candidate"
+  },
+  "negative_witness_count": 15,
+  "negative_witness_ids_by_class": {
+    "bug": [
+      "bug_caveat_nullable_missing_sep",
+      "bug_driver_boolean_kind",
+      "bug_refusage_param_byaddr",
+      "bug_tac_bitrange_land_any",
+      "bug_why3import_recursive_ddata",
+      "bug_wp_from_nothing_typed",
+      "bug_wp_pointer_comparable",
+      "bug_wp_subset_union",
+      "bug_wprte_special_float_status"
+    ],
+    "design": [
+      "design_membytes_addr_pigeonhole",
+      "design_membytes_float_admit",
+      "design_region_add_field_range_strict",
+      "design_tac_bitwised_63bit_mask",
+      "design_vset_is_empty_descr"
+    ],
+    "precond": [],
+    "cand": [
+      "cand_wpreached_por_const"
+    ]
+  },
+  "negative_witnesses": [
+    {
+      "id": "bug_caveat_nullable_missing_sep",
+      "stem": "caveat_nullable_missing_sep",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/MemoryContext.ml:284-290",
+      "diff_report_id": "bug_caveat_nullable_missing_sep",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_caveat_nullable_missing_sep"
+      ],
+      "fixed_theorems": [
+        "fixed_caveat_nullable_missing_sep_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_wp_subset_union",
+      "stem": "wp_subset_union",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/Cvalues.ml:969-982",
+      "diff_report_id": "bug_wp_subset_union",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_wp_subset_union"
+      ],
+      "fixed_theorems": [
+        "fixed_wp_subset_union_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_wp_pointer_comparable",
+      "stem": "wp_pointer_comparable",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/LogicSemantics.ml:885-893",
+      "diff_report_id": "bug_wp_pointer_comparable",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_wp_pointer_comparable"
+      ],
+      "fixed_theorems": [
+        "fixed_wp_pointer_comparable_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_tac_bitrange_land_any",
+      "stem": "tac_bitrange_land_any",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/TacBitrange.ml:55,61,65",
+      "diff_report_id": "bug_tac_bitrange_land_any",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_tac_bitrange_land_any",
+        "refute_buggy_tac_bitrange_land_any_neg"
+      ],
+      "fixed_theorems": [
+        "fixed_tac_bitrange_land_any_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_wprte_special_float_status",
+      "stem": "wprte_special_float_status",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/wpRTE.ml:95-97",
+      "diff_report_id": "bug_wprte_special_float_status",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_wprte_special_float_status"
+      ],
+      "fixed_theorems": [
+        "fixed_wprte_special_float_status_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_refusage_param_byaddr",
+      "stem": "refusage_param_byaddr",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/RefUsage.ml:696",
+      "diff_report_id": "bug_refusage_param_byaddr",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_refusage_param_byaddr"
+      ],
+      "fixed_theorems": [
+        "fixed_refusage_param_byaddr_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_why3import_recursive_ddata",
+      "stem": "why3import_recursive_ddata",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/Why3Import.ml:155-169",
+      "diff_report_id": "bug_why3import_recursive_ddata",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_why3import_recursive_ddata"
+      ],
+      "fixed_theorems": [
+        "fixed_why3import_recursive_ddata_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_driver_boolean_kind",
+      "stem": "driver_boolean_kind",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/driver.ml:61",
+      "diff_report_id": "bug_driver_boolean_kind",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_driver_boolean_kind"
+      ],
+      "fixed_theorems": [
+        "fixed_driver_boolean_kind_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "bug_wp_from_nothing_typed",
+      "stem": "wp_from_nothing_typed",
+      "classification": "bug",
+      "upstream_lines": "plugins/wp/src/RefUsage.ml:751-766,plugins/wp/src/Factory.ml:199,plugins/wp/src/MemVar.ml:383",
+      "diff_report_id": "bug_wp_from_nothing_typed",
+      "live_status": "confirmed_live",
+      "refutations": [
+        "refute_buggy_wp_from_nothing_typed"
+      ],
+      "fixed_theorems": [
+        "fixed_wp_from_nothing_typed_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "design_membytes_float_admit",
+      "stem": "membytes_float_admit",
+      "classification": "design",
+      "upstream_lines": "plugins/wp/src/MemBytes.ml:458-486",
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "refutations": [
+        "refute_buggy_membytes_float_admit"
+      ],
+      "fixed_theorems": [
+        "fixed_membytes_float_admit_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "design_membytes_addr_pigeonhole",
+      "stem": "membytes_addr_pigeonhole",
+      "classification": "design",
+      "upstream_lines": "plugins/wp/src/MemBytes.ml:889-897",
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "refutations": [
+        "refute_buggy_membytes_addr_pigeonhole"
+      ],
+      "fixed_theorems": [
+        "fixed_membytes_addr_pigeonhole_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "design_tac_bitwised_63bit_mask",
+      "stem": "tac_bitwised_63bit_mask",
+      "classification": "design",
+      "upstream_lines": "plugins/wp/src/TacBitwised.ml:16",
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "refutations": [
+        "refute_buggy_tac_bitwised_63bit_mask"
+      ],
+      "fixed_theorems": [
+        "fixed_tac_bitwised_63bit_mask_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "design_vset_is_empty_descr",
+      "stem": "vset_is_empty_descr",
+      "classification": "design",
+      "upstream_lines": "plugins/wp/src/Vset.ml:182,plugins/wp/src/Vset.ml:105",
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "refutations": [
+        "refute_buggy_vset_is_empty_descr"
+      ],
+      "fixed_theorems": [
+        "fixed_vset_is_empty_descr_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "cand_wpreached_por_const",
+      "stem": "wpreached_por_const",
+      "classification": "cand",
+      "upstream_lines": "plugins/wp/src/wpReached.ml:60-63",
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "refutations": [
+        "refute_buggy_wpreached_por_const"
+      ],
+      "fixed_theorems": [
+        "fixed_wpreached_por_const_satisfies_spec"
+      ],
+      "companions": []
+    },
+    {
+      "id": "design_region_add_field_range_strict",
+      "stem": "region_add_field_range_strict",
+      "classification": "design",
+      "upstream_lines": "plugins/region/src/memory.ml:500-516",
+      "diff_report_id": null,
+      "live_status": "no_diff_report_entry",
+      "refutations": [
+        "refute_buggy_region_add_field_range_strict"
+      ],
+      "fixed_theorems": [
+        "fixed_region_add_field_range_strict_satisfies_spec"
+      ],
+      "companions": []
+    }
+  ],
+  "diff_report": {
+    "present": true,
+    "path": "../diff/diff_report.json",
+    "status": "passed",
+    "confirmed_live_ids": [
+      "bug_caveat_nullable_missing_sep",
+      "bug_driver_boolean_kind",
+      "bug_refusage_param_byaddr",
+      "bug_tac_bitrange_land_any",
+      "bug_why3import_recursive_ddata",
+      "bug_wp_from_nothing_typed",
+      "bug_wp_pointer_comparable",
+      "bug_wp_subset_union",
+      "bug_wprte_special_float_status"
+    ]
+  },
+  "notes": [],
+  "compcert_bridge": {
+    "mode": "upstream_coq_compcert_3_18_wp_gap",
+    "upstream_reference": "coq-compcert 3.18 (compcert.lib.{Integers,Coqlib}, compcert.common.{AST,Values,Memdata,Memory})",
+    "bridge_theorem_count": 18,
+    "bridge_lemma_count": 0,
+    "closed_count": 15,
+    "stdlib_reals_only_count": 3,
+    "stdlib_reals_and_compcert_count": 0,
+    "compcert_parameter_theorems": [],
+    "zero_custom_axioms": true
+  },
+  "composition": {
+    "sibling_theories": [],
+    "external_libraries": [
+      "Stdlib",
+      "Flocq",
+      "compcert"
+    ]
+  },
+  "ocaml_compile_ok": true,
+  "signature_check_ok": true,
+  "smoke_test_ok": true,
+  "extracted_files": [
+    "extracted/wp_gap_core_rocq.ml",
+    "extracted/wp_gap_core_rocq.mli",
+    "zarith_shim.ml"
+  ]
+}

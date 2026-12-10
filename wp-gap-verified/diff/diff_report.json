@@ -1,0 +1,707 @@
+{
+  "tool": "frama-c -wp (Why3/MemBytes, Sigma/RefUsage/Cvalues/LogicSemantics/wpRTE/Why3Import/driver, Tacticals, Caveat/Region/CFG)",
+  "framac_version": "35.0~~dev (Bromine)",
+  "framac_source_commit": "438c6df4c2, VERSION 35~dev",
+  "image": "framac-dropin-src:local",
+  "network": "none",
+  "seed": 42,
+  "status": "passed",
+  "parts_passed": 5,
+  "parts": {
+    "A": {
+      "passed": true,
+      "description": "C99 oracle (c99_wg_oracle.c) gcc/clang x -O0/-O2 byte-identical, gcc ASan+UBSan clean",
+      "oracle_lines": 2088
+    },
+    "B": {
+      "passed": true,
+      "description": "live Frama-C reproducers and controls (diff/live/manifest.json), C99 exec witnesses",
+      "defects": 9,
+      "rejected_candidates": []
+    },
+    "C": {
+      "passed": true,
+      "description": "seeded C99+ACSL corpus across Areas 1-4: gcc ASan+UBSan ground truth vs extracted model vs live WP",
+      "programs": 40,
+      "sanitizers_clean": 40,
+      "model_ok": 40,
+      "soundness_disagreements": 0,
+      "live_ran": 40,
+      "live_unsound_proofs": 0,
+      "by_family": {
+        "area1_codec": {
+          "total": 10,
+          "san_clean": 10,
+          "model_ok": 10,
+          "live_ran": 10,
+          "sound_dis": 0
+        },
+        "area2_sigma_rte": {
+          "total": 10,
+          "san_clean": 10,
+          "model_ok": 10,
+          "live_ran": 10,
+          "sound_dis": 0
+        },
+        "area3_tac_quant": {
+          "total": 10,
+          "san_clean": 10,
+          "model_ok": 10,
+          "live_ran": 10,
+          "sound_dis": 0
+        },
+        "area4_frontier": {
+          "total": 10,
+          "san_clean": 10,
+          "model_ok": 10,
+          "live_ran": 10,
+          "sound_dis": 0
+        }
+      }
+    },
+    "D": {
+      "description": "in-process probe of live Frama-C WP/Region/Qed OCaml internals against verified spec",
+      "passed": true,
+      "method": "in-process WP/Region/Qed API probe (frama-c-wp.core, frama-c-region.core, qed) via frama-c -load-module diff_probe_upstream.cmxs",
+      "checks_total": 10,
+      "checks_passed": 10,
+      "checks": {
+        "tac_bitrange_land_any_zero": true,
+        "tac_bitrange_land_any_neg": true,
+        "tac_bitrange_positive_safe": true,
+        "qed_cbits_witness_values": true,
+        "vset_is_empty_descr_bug": true,
+        "vset_sub_range_empty_bug": true,
+        "wpreached_por_true_bug": true,
+        "sigma_framing_and_writes": true,
+        "tactical_registry_complete": true,
+        "region_ranges_gcd_and_merge": true
+      },
+      "details": {
+        "qed_cbits_grid_checks": 252,
+        "qed_cbits_folded_checks": 95,
+        "tacticals_resolved": 13,
+        "region_gcd_grid_checks": 576
+      }
+    },
+    "E": {
+      "passed": true,
+      "description": "extracted Wp_gap_core_rocq harness: oracle replay, witnesses, sweeps, mutants",
+      "oracle_lines": 2088,
+      "oracle_disagreements": 0,
+      "witnesses": {
+        "bug_caveat_nullable_missing_sep": true,
+        "bug_wp_subset_union": true,
+        "bug_wp_pointer_comparable": true,
+        "bug_tac_bitrange_land_any": true,
+        "bug_wprte_special_float_status": true,
+        "bug_refusage_param_byaddr": true,
+        "bug_why3import_recursive_ddata": true,
+        "bug_driver_boolean_kind": true,
+        "bug_wp_from_nothing_typed": true
+      },
+      "witness_encodings": {
+        "bug_caveat_nullable_missing_sep": "api_caveat_main_sep vs api_caveat_main_sep_upstream",
+        "bug_wp_subset_union": "api_ptr_subset vs api_ptr_subset_upstream",
+        "bug_wp_pointer_comparable": "api_ptr_comparable vs api_ptr_comparable_upstream",
+        "bug_tac_bitrange_land_any": "api_bitrange_land_leq_cond vs api_bitrange_land_leq_cond_upstream",
+        "bug_wprte_special_float_status": "api_wprte_missing_sf vs api_wprte_missing_sf_upstream",
+        "bug_refusage_param_byaddr": "api_refusage_param_byaddr_ok vs api_refusage_param_byaddr_ok_upstream",
+        "bug_why3import_recursive_ddata": "api_rec_ddata_count vs api_rec_ddata_count_upstream",
+        "bug_driver_boolean_kind": "api_driver_lookup_bool vs api_driver_lookup_bool_upstream",
+        "bug_wp_from_nothing_typed": "api_refusage_288_is_heap vs api_refusage_288_is_heap_upstream"
+      },
+      "sweep_checks": 15200,
+      "sweeps": {
+        "codec_uint_sint": {
+          "checks": 2000,
+          "applied": 2000,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "cmath_guards": {
+          "checks": 1000,
+          "applied": 1000,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "float_guard": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "float_guard_upstream": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 197
+        },
+        "ptr_subset": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "ptr_subset_upstream": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 400
+        },
+        "ptr_comparable": {
+          "checks": 800,
+          "applied": 800,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "ptr_comparable_upstream": {
+          "checks": 800,
+          "applied": 800,
+          "skipped": 0,
+          "refuted": 303
+        },
+        "wprte_missing_sf": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "wprte_missing_sf_upstream": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 102
+        },
+        "rec_ddata": {
+          "checks": 200,
+          "applied": 200,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "rec_ddata_upstream": {
+          "checks": 200,
+          "applied": 200,
+          "skipped": 0,
+          "refuted": 200
+        },
+        "bitrange_land_leq": {
+          "checks": 2000,
+          "applied": 553,
+          "skipped": 1447,
+          "refuted": 0
+        },
+        "bitrange_land_leq_upstream": {
+          "checks": 2000,
+          "applied": 904,
+          "skipped": 1096,
+          "refuted": 294
+        },
+        "bitwised_64bit": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "bitwised_64bit_upstream": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 239
+        },
+        "caveat_main_sep": {
+          "checks": 600,
+          "applied": 600,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "caveat_main_sep_upstream": {
+          "checks": 600,
+          "applied": 600,
+          "skipped": 0,
+          "refuted": 292
+        },
+        "vset_descr": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "vset_descr_upstream": {
+          "checks": 400,
+          "applied": 400,
+          "skipped": 0,
+          "refuted": 84
+        },
+        "region_strict": {
+          "checks": 200,
+          "applied": 200,
+          "skipped": 0,
+          "refuted": 0
+        },
+        "region_strict_upstream": {
+          "checks": 200,
+          "applied": 200,
+          "skipped": 0,
+          "refuted": 200
+        },
+        "frontier_and_tacticals": {
+          "checks": 600,
+          "applied": 600,
+          "skipped": 0,
+          "refuted": 0
+        }
+      },
+      "mutants": {
+        "m01_codec_off_by_one": true,
+        "m02_pow_int_off_by_one": true,
+        "m03_region_gcd_wrong": true,
+        "m04_caveat_drop_non_nullable": true,
+        "m05_subset_exists_branch": true,
+        "m06_ptr_comparable_base_only": true,
+        "m07_bitrange_land_any_zero": true,
+        "m08_bitrange_land_any_neg": true,
+        "m09_wprte_float_to_int_status": true,
+        "m10_refusage_byaddr_bot": true,
+        "m11_why3import_dup_ddata": true,
+        "m12_driver_boolean_kind_a": true,
+        "m13_refusage_288_cval": true,
+        "m14_bitwised_63bit_wrap": true,
+        "m15_float_admit_unguarded": true
+      },
+      "mutants_caught": 15,
+      "mutants_total": 15,
+      "api_calls": {
+        "api_cabs": 1072,
+        "api_pow_int_ok": 1396,
+        "api_pow_int": 1351,
+        "api_sqrt_lin1_ok": 1796,
+        "api_sqrt_lin0_ok": 1000,
+        "api_arctrig_domain_ok": 1000,
+        "api_encode_uint": 2912,
+        "api_decode_uint": 2774,
+        "api_encode_sint": 2000,
+        "api_decode_sint": 2000,
+        "api_encode_init": 2000,
+        "api_float_guard": 400,
+        "api_float_guard_upstream": 400,
+        "api_refusage_288_is_heap": 1,
+        "api_refusage_288_is_heap_upstream": 1,
+        "api_refusage_param_byaddr_ok": 1,
+        "api_refusage_param_byaddr_ok_upstream": 1,
+        "api_ptr_subset": 401,
+        "api_ptr_subset_upstream": 401,
+        "api_ptr_comparable": 802,
+        "api_ptr_comparable_upstream": 802,
+        "api_wprte_missing_sf": 401,
+        "api_wprte_missing_sf_upstream": 401,
+        "api_rec_ddata_count": 201,
+        "api_rec_ddata_count_upstream": 201,
+        "api_driver_lookup_bool": 1,
+        "api_driver_lookup_bool_upstream": 1,
+        "api_vset_descr_is_empty": 400,
+        "api_vset_descr_is_empty_upstream": 400,
+        "api_bitrange_land_leq_cond": 2082,
+        "api_bitrange_land_leq_cond_upstream": 2002,
+        "api_bitwised_mask": 400,
+        "api_bitwised_mask_upstream": 400,
+        "api_bitwised_eq": 2096,
+        "api_bitwised_eq_upstream": 800,
+        "api_tac_range_covers": 704,
+        "api_seq_repeat_len": 400,
+        "api_proofscript_pending": 600,
+        "api_caveat_main_sep": 857,
+        "api_caveat_main_sep_upstream": 601,
+        "api_heap_malloc_free_roundtrip": 728,
+        "api_heap_free_region_allowed": 2400,
+        "api_region_merge_size": 843,
+        "api_region_add_field_range_strict": 200,
+        "api_region_add_field_range_strict_upstream": 200,
+        "api_wpreached_por_false_is_dead": 1200,
+        "api_wpreached_por_false_is_dead_upstream": 600,
+        "api_ctor_retained_globs": 1200
+      },
+      "api_ops_exercised": 48,
+      "api_ops_total": 48,
+      "failures": []
+    }
+  },
+  "live_defects": [
+    {
+      "id": "bug_caveat_nullable_missing_sep",
+      "github_issue": 422,
+      "reproducers": [
+        "frama-c @WP5Z -wp-model Caveat -wp-no-rte -wp-check-memory-model bug_caveat_nullable.c -then -report"
+      ],
+      "controls": [
+        "frama-c @WP5Z -wp-model Caveat -wp-no-rte -wp-check-memory-model ctl_caveat_nullable.c -then -report"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Post-condition 'A'": "Valid"
+            }
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "statuses": {}
+          }
+        ]
+      },
+      "exec_witnesses": [
+        {
+          "file": "bug_caveat_nullable.c",
+          "stdout": {
+            "gcc_asan_ubsan": "g=1\n",
+            "clang_O2": "g=1\n"
+          }
+        }
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_wp_subset_union",
+      "github_issue": 423,
+      "reproducers": [
+        "frama-c @WP5 bug_subset_union.c -then -report"
+      ],
+      "controls": [
+        "frama-c @WP5 ctl_subset_union.c -then -report"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Post-condition 'F'": "Valid"
+            }
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Post-condition 'F'": "-"
+            }
+          }
+        ]
+      },
+      "exec_witnesses": [],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_wp_pointer_comparable",
+      "github_issue": 424,
+      "reproducers": [
+        "frama-c @WP5 bug_ptr_comparable.c -then -report"
+      ],
+      "controls": [
+        "frama-c @WP5 ctl_ptr_comparable.c -then -report"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Post-condition 'F'": "Valid",
+              "Post-condition 'OOB'": "Valid"
+            }
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Post-condition 'F'": "-"
+            }
+          }
+        ]
+      },
+      "exec_witnesses": [
+        {
+          "file": "bug_ptr_comparable.c",
+          "stdout": {
+            "gcc_asan_ubsan": "eq=0\n",
+            "clang_O2": "eq=0\n"
+          }
+        }
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_tac_bitrange_land_any",
+      "github_issue": 425,
+      "reproducers": [
+        "frama-c -wp bug_bitrange_zero.c -wp-prover script,alt-ergo -wp-session s -wp-timeout 5 -wp-cache none -then -report",
+        "frama-c -wp bug_bitrange_neg.c -wp-prover script,alt-ergo -wp-session s -wp-timeout 5 -wp-cache none -then -report"
+      ],
+      "controls": [
+        "frama-c -wp ctl_bitrange_zero.c -wp-prover alt-ergo,z3,cvc5 -wp-timeout 5 -wp-cache none -then -report",
+        "frama-c -wp ctl_bitrange_neg.c -wp-prover alt-ergo,z3,cvc5 -wp-timeout 5 -wp-cache none -then -report"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Post-condition 'A'": "Valid"
+            }
+          },
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Post-condition 'B'": "Valid"
+            }
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Post-condition 'A'": "-"
+            }
+          },
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Post-condition 'B'": "-"
+            }
+          }
+        ]
+      },
+      "exec_witnesses": [
+        {
+          "file": "tactics/tac_bitrange/bug_bitrange_zero.c",
+          "stdout": {
+            "gcc_asan_ubsan": "r=1 le=0\n",
+            "clang_O2": "r=1 le=0\n"
+          }
+        },
+        {
+          "file": "tactics/tac_bitrange/bug_bitrange_neg.c",
+          "stdout": {
+            "gcc_asan_ubsan": "r=0 le=0\n",
+            "clang_O2": "r=0 le=0\n"
+          }
+        }
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_wprte_special_float_status",
+      "github_issue": 426,
+      "reproducers": [
+        "frama-c bug_wprte_special_float.c -warn-special-float none -rte -rte-float-to-int -then -no-rte -warn-special-float non-finite @WP5 -wp-rte -then -print",
+        "frama-c bug_wprte_special_float.c -warn-special-float none -rte -rte-float-to-int -then -no-rte -warn-special-float non-finite -wp -wp-prover qed -wp-cache none"
+      ],
+      "controls": [
+        "frama-c ctl_wprte_special_float.c -warn-special-float non-finite @WP5 -wp-rte -then -print"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "statuses": {}
+          },
+          {
+            "exit_code": 0,
+            "statuses": {}
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "statuses": {}
+          }
+        ]
+      },
+      "exec_witnesses": [
+        {
+          "file": "bug_wprte_special_float.c",
+          "stdout": {
+            "gcc_asan_ubsan": "finite=0\n",
+            "clang_O2": "finite=0\n"
+          }
+        }
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_refusage_param_byaddr",
+      "github_issue": 427,
+      "reproducers": [
+        "frama-c bug_refusage_param_byaddr.c @WP10"
+      ],
+      "controls": [
+        "frama-c ctl_refusage_param_byaddr.c @WP10 -then -report"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 1,
+            "statuses": {}
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Assertion 'A'": "-"
+            }
+          }
+        ]
+      },
+      "exec_witnesses": [],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_why3import_recursive_ddata",
+      "github_issue": 428,
+      "reproducers": [
+        "frama-c bug_why3import_rec.c @WP5 -wp-library ."
+      ],
+      "controls": [
+        "frama-c ctl_why3import.c @WP5 -wp-library . -then -report"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 1,
+            "statuses": {}
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Post-condition 'A'": "Valid"
+            }
+          }
+        ]
+      },
+      "exec_witnesses": [],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_driver_boolean_kind",
+      "github_issue": 429,
+      "reproducers": [
+        "frama-c bug_drv.c @WP5 -wp-driver bug_drv.driver -then -report"
+      ],
+      "controls": [
+        "frama-c ctl_drv.c @WP5 -wp-driver ctl_drv.driver -then -report"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Post-condition 'A'": "-"
+            }
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Post-condition 'A'": "Valid"
+            }
+          }
+        ]
+      },
+      "exec_witnesses": [],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    },
+    {
+      "id": "bug_wp_from_nothing_typed",
+      "github_issue": 288,
+      "reproducers": [
+        "frama-c bug_wp_from_nothing_typed.c @WP10 -then -report"
+      ],
+      "controls": [
+        "frama-c ctl_wp_from_nothing_typed.c @WP10 -wp-model Typed+raw -then -report"
+      ],
+      "observed": {
+        "reproducers": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Assertion 'A'": "Valid"
+            }
+          }
+        ],
+        "controls": [
+          {
+            "exit_code": 0,
+            "statuses": {
+              "Assertion 'A'": "-"
+            }
+          }
+        ]
+      },
+      "exec_witnesses": [
+        {
+          "file": "bug_wp_from_nothing_typed.c",
+          "stdout": {
+            "gcc_asan_ubsan": "x=2\n",
+            "clang_O2": "x=2\n"
+          }
+        }
+      ],
+      "reproduced_live": true,
+      "controls_ok": true,
+      "exec_ok": true,
+      "model_witness_ok": true
+    }
+  ],
+  "summary": {
+    "live_defects": 9,
+    "live_defects_reproduced": 9,
+    "github_issues": [
+      288,
+      422,
+      423,
+      424,
+      425,
+      426,
+      427,
+      428,
+      429
+    ],
+    "oracle_lines": 2088,
+    "seeded_programs": 40,
+    "seeded_soundness_disagreements": 0,
+    "inprocess_checks_passed": 10,
+    "extracted_checks": 15200,
+    "mutants_caught": 15,
+    "api_ops_exercised": 48
+  }
+}
