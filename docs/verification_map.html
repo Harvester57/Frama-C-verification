@@ -568,19 +568,19 @@
   <script>
     /* === BEGIN SYNCED DATA (keep aligned with README.md on every merge) === */
     const SUMMARY = {
-      upstreamRef: "Frama-C 35.0~~dev (438c6df4c2 / e9c3c961da) · Track B Rocq 9.2 + CompCert 3.18 · 49 Stages Merged · Unified Drop-In v7 + v8a/v8b (46-Core Stack)",
-      subtitle: "Measured against upstream Frama-C source LoC after merging all 49 verified stages (including Stage 49 WpGap_core closing remaining WP/Why3/Region/Tactical gaps) and Unified Drop-In v7 + v8a/v8b (46 live cores, 404 live GitHub issues fixed, 0 unexpected upstream ptests regressions) plus fc-certc v2 Multi-TU and ARM64/RISC-V certification. Click any module to inspect verified stages, defects, and remaining work.",
-      stages: 49,
-      stageSplit: "32 Eva · 5 WP · 2 E-ACSL · 2 CIL · 1 RTE · 5 Kernel · 2 Analysis/Slicing Plugins",
-      statements: 14898,
-      ops: 3618,
-      defects: 449,
-      soundnessDefects: 345,
-      defectSplit: "67 crash/UB · 7 hangs · 26 precision · 4 valid C99 rejected",
+      upstreamRef: "Frama-C 35.0~~dev (438c6df4c2 / e9c3c961da) · Track B Rocq 9.2 + CompCert 3.18 · 50 Stages Merged · Unified Drop-In v7 + v8a/v8b (46-Core Stack)",
+      subtitle: "Measured against upstream Frama-C source LoC after merging all 50 verified stages (including Stage 49 WpGap_core and Stage 50 EvaGap_core closing remaining WP/Eva/TCB-glue gaps) and Unified Drop-In v7 + v8a/v8b (46 live cores, 404 live GitHub issues fixed, 0 unexpected upstream ptests regressions) plus fc-certc v2 Multi-TU and ARM64/RISC-V certification. Click any module to inspect verified stages, defects, and remaining work.",
+      stages: 50,
+      stageSplit: "33 Eva · 5 WP · 2 E-ACSL · 2 CIL · 1 RTE · 5 Kernel · 2 Analysis/Slicing Plugins",
+      statements: 15311,
+      ops: 3766,
+      defects: 459,
+      soundnessDefects: 353,
+      defectSplit: "69 crash/UB · 7 hangs · 26 precision · 4 valid C99 rejected",
       liveCores: 46,
       liveFixesSummary: "404 live issues fixed (34 Eva + 14 kernel + 29 Non-Eva + 52 v4 + 74 v5 + 4 Hptmap + 38 v6 + 67 Eva-Ext + 28 Eva v7 + 47 WP/Alias v8a + 17 CIL/ACSL v8b; 0 regressions)",
-      liveNote: "Unified v7 + Drop-In v8a/v8b merged on main (46/49 live cores; Stage 49 WpGap_core #422-#429 verified and ready for drop-in wiring; kernel Hptmap + 8/8 Eva plugins on Hptmap_core + *Cexp.v shrunk adapters)",
-      roadmapBadge: "6 of 6 core pillars 100% live (46/49 cores)"
+      liveNote: "Unified v7 + Drop-In v8a/v8b merged on main (46/50 live cores; Stage 49 WpGap_core #422-#429 and Stage 50 EvaGap_core #430-#439 + 24 Section 3B pure Rocq glue replacements verified and ready for drop-in wiring; kernel Hptmap + 8/8 Eva plugins on Hptmap_core + *Cexp.v shrunk adapters)",
+      roadmapBadge: "6 of 6 core pillars 100% live (46/50 cores)"
     };
 
     const MODULES = [
@@ -594,21 +594,21 @@
         modelLoc: 0,
         remCoreLoc: 0,
         infraLoc: 5854,
-        stagesCount: 32,
-        statements: 10464,
-        ops: 2321,
-        defects: 178,
-        dropinSummary: "Unified v7 merged on main: all 30 active Eva/kernel cores wired live (8/8 Track 1 plugins backed by Hptmap_core + *Cexp.v shrunk adapters + 6 Track 2 kernel cores + Engine taint hooks + 8 eva_ext cores + final 8 eva_core_v7 cores: EvaInfra, ApronGlue, EvaGlue, MemExec, EvalTransfer, DomainProduct, SubdividedEval, Engine). 34/34 Track 1/Engine + 67/67 Eva-Ext + 41/41 Eva v7 cases + 23/23 kernel probes fixed, 109/109 simultaneous 8-domain cases sound, 0 regressions.",
+        stagesCount: 33,
+        statements: 10877,
+        ops: 2469,
+        defects: 188,
+        dropinSummary: "Unified v7 merged on main: 30 active Eva/kernel cores wired live (8/8 Track 1 plugins backed by Hptmap_core + *Cexp.v shrunk adapters + 6 Track 2 kernel cores + Engine taint hooks + 8 eva_ext cores + final 8 eva_core_v7 cores: EvaInfra, ApronGlue, EvaGlue, MemExec, EvalTransfer, DomainProduct, SubdividedEval, Engine; 34/34 Track 1/Engine + 67/67 Eva-Ext + 41/41 Eva v7 cases + 23/23 kernel probes fixed, 109/109 simultaneous 8-domain cases sound, 0 regressions). Newly merged Stage 50 EvaGap_core closes remaining unmodeled Eva regions (#430-#439) and provides pure value-delegated Rocq replacements for all 24 eva_ext_patch Section 3B glue fixes.",
         submodules: [
-          { name: "Values, Intervals & Memory (abstract_interp + lib/arith+fp+zarith + eva/values+locations)", loc: 21638, status: "live", note: "Ival, Fval, Offsetmap, Cvalue, Model, BuiltinsFloat — all 6 Track 2 kernel cores live (23/23 probes sound, 668/671 tests identical + 3 #7 soundness fixes)" },
-          { name: "Abstract Domains (eva/domains)", loc: 20675, status: "live", note: "Octagons, Gauges, Equality (#198 fixed), Multidim(+Glue), Bitwise, Taint, SymbolicLocs, InoutSign, Numerors (live), Traces (live), ApronGlue (live #118-#122) — 8 live Track 1 plugins + Numerors/Traces/ApronGlue/native fixes wired across eva_ext + eva_core_v7" },
-          { name: "Interpreter Engine, Partitioning, Builtins & ACSL Eval", loc: 21184, status: "live", note: "100% of active cores wired live across eva_ext_patch (BuiltinsMem, InitScoping, Partitioning, LogicEval, LogicEvalExt) + eva_core_v7_patch (Engine, MemExec, SubdividedEval, DomainProduct, EvalTransfer, EvaInfra); RichEngine is a proof-only model" },
-          { name: "Concurrency (eva/mthread)", loc: 7038, status: "live", note: "Mthread_core wired live in eva_ext_patch (#95-#103 fixed, 0 regressions)" },
-          { name: "Top-Level Eva Driver, Glue & Adapter Invariants (Stage 36 EvaGlue_core)", loc: 3348, status: "live", note: "Wired live in eva_core_v7_patch: Alarmset, Eval monads, domain product, Equality_domain.coop_eval (#198 native + verified-equality), -eva-precision (#216), shift diagnostic (#217), help text (#218)" },
+          { name: "Values, Intervals & Memory (abstract_interp + lib/arith+fp+zarith + eva/values+locations)", loc: 21638, status: "live", note: "Ival, Fval, Offsetmap, Cvalue, Model, BuiltinsFloat — all 6 Track 2 kernel cores live (23/23 probes sound, 668/671 tests identical + 3 #7 soundness fixes); Stage 50 EvaGap_core adds full Cvalue.V pointer/garbled-mix memory, Int_set (#433), Base.alignof/final_empty_struct (#430-#431), convert_absolute_addresses (#432), Offsm_value product, and field_interval/float fallbacks" },
+          { name: "Abstract Domains (eva/domains)", loc: 20675, status: "live", note: "Octagons, Gauges, Equality (#198 fixed), Multidim(+Glue), Bitwise, Taint, SymbolicLocs, InoutSign, Numerors (live), Traces (live), ApronGlue (live #118-#122) — 8 live Track 1 plugins + Numerors/Traces/ApronGlue/native fixes wired across eva_ext + eva_core_v7; Stage 50 EvaGap_core adds Inout_domain (#436), Simple_memory (#437), Domain_mode (#438), Rational.of_string (#439), and symbolic_locs/equality adapter invariants" },
+          { name: "Interpreter Engine, Partitioning, Builtins & ACSL Eval", loc: 21184, status: "live", note: "100% of prior active cores wired live across eva_ext_patch + eva_core_v7_patch; Stage 50 EvaGap_core adds Recursion.check_spec (#435), partitioning/WTO/unrolling/split-return, and pure Rocq replacements for all 24 Section 3B structural glue fixes; RichEngine is a proof-only model" },
+          { name: "Concurrency (eva/mthread)", loc: 7038, status: "live", note: "Mthread_core wired live in eva_ext_patch (#95-#103 fixed, 0 regressions); Stage 50 EvaGap_core adds mqueue/interrupts/pthread_mutex_trylock/pthread_join (#434) and mt_analysis_fixpoint" },
+          { name: "Top-Level Eva Driver, Glue & Adapter Invariants (Stage 36 EvaGlue_core + Stage 50 EvaGap_core)", loc: 3348, status: "live", note: "Wired live in eva_core_v7_patch: Alarmset, Eval monads, domain product, Equality_domain.coop_eval (#198), -eva-precision (#216), shift diagnostic (#217), help text (#218); Stage 50 EvaGap_core proves symbolic_locs escape completeness, equality key injectivity, and all 24 Section 3B glue replacements" },
           { name: "Server API & Legacy UI/Compat", loc: 5854, status: "infra", note: "eva/src/server_api (2,087) + eva/src/legacy (3,767)" }
         ],
         nextActions: [
-          "All 30 active Eva/kernel cores are wired live in frama-c-verified (46-core stack)!",
+          "Wire Stage 50 EvaGap_core fixes (#430-#439) and 24 Section 3B pure Rocq glue replacements into frama-c-verified",
           "Package confirmed Eva defects for upstream Frama-C filing"
         ]
       },
@@ -774,20 +774,20 @@
     const ROADMAP = [
       {
         rank: "Priority 1",
-        stage: "Live Drop-In Adoption (Unified v7 + Drop-In v8a/v8b merged — 46/49 cores live; Stage 49 WpGap_core #422-#429 ready to wire)",
-        module: "Fork Synchronization, Stage 49 WpGap Wiring & Real-World Scaling",
+        stage: "Live Drop-In Adoption (Unified v7 + Drop-In v8a/v8b merged — 46/50 cores live; Stage 49 WpGap_core #422-#429 & Stage 50 EvaGap_core #430-#439 ready to wire)",
+        module: "Fork Synchronization, Stage 49/50 Gap Wiring & Real-World Scaling",
         loc: 0,
         impact: "Production Impact (All 6 Soundness-Critical Pillars Live + Gap Hardening)",
-        files: "dropin-integration/ (46 of 49 cores live; 404 live GitHub issues fixed, 0 unexpected upstream ptests regressions; fc-certc v2 Multi-TU + ARM64/RISC-V)",
-        why: "All 46 prior active verified cores and all Drop-In v8a/v8b defects are live (404 live GitHub issues fixed, 0 unexpected upstream ptests regressions), and newly merged Stage 49 WpGap_core adds 8 new live WP/Region/Why3/Tactical fixes (#422-#429) ready for drop-in integration."
+        files: "dropin-integration/ (46 of 50 cores live; 404 live GitHub issues fixed, 0 unexpected upstream ptests regressions; fc-certc v2 Multi-TU + ARM64/RISC-V)",
+        why: "All 46 prior active verified cores and all Drop-In v8a/v8b defects are live (404 live GitHub issues fixed, 0 unexpected upstream ptests regressions); newly merged Stage 49 WpGap_core (#422-#429) and Stage 50 EvaGap_core (#430-#439 + 24 Section 3B pure Rocq glue replacements) are ready for drop-in integration."
       },
       {
         rank: "Parallel Track",
         stage: "Upstream Frama-C Packaging & Filing",
-        module: "All 49 Verified Stages (449 Confirmed Live Defects)",
+        module: "All 50 Verified Stages (459 Confirmed Live Defects)",
         loc: 0,
         impact: "Upstream Community Hardening",
-        files: "docs/DEFECT_CATALOG.md (345 soundness, 67 crash/UB, 7 hangs, 26 precision, 4 valid C99 rejected)",
+        files: "docs/DEFECT_CATALOG.md (353 soundness, 69 crash/UB, 7 hangs, 26 precision, 4 valid C99 rejected)",
         why: "Package confirmed defects grouped by shared upstream module/root cause into cohesive upstream Frama-C reports with minimal C99 reproducers and verified patches."
       }
     ];
