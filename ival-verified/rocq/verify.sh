@@ -8,7 +8,7 @@ mkdir -p extracted
 
 echo "[1/5] Checking for forbidden proof holes (Admitted, Axiom, Parameter, Conjecture)..."
 ADMITTED_HITS="$(grep -En '(\bAdmitted\b|^[[:space:]]*(Axiom|Axioms|Parameter|Parameters|Conjecture|Variable)\b)' \
-  IvalSpec.v IvalLattice.v IvalArith.v IvalBackward.v IvalBitwise.v NegativeWitnesses.v IvalCompCertBridge.v Extract.v || true)"
+  IvalSpec.v IvalLattice.v IvalArith.v IvalBackward.v IvalBitwise.v IvalExtended.v IvalReduce.v NegativeWitnesses.v IvalCompCertBridge.v Extract.v || true)"
 if [ -n "$ADMITTED_HITS" ]; then
   echo "ERROR: Found forbidden proof hole or axiom declaration:"
   echo "$ADMITTED_HITS"
@@ -94,6 +94,19 @@ pathlib.Path(sys.argv[1]).write_text(
   val shift_left : itv -> itv -> itv or_bottom
   val shift_right : itv -> itv -> itv or_bottom
   val extract_bits : Z.t -> Z.t -> itv -> itv
+  val wf_bool : itv -> bool
+  val make_or_bottom : Z.t option -> Z.t option -> Z.t -> Z.t -> itv or_bottom
+  val cardinal : itv -> Z.t option
+  val cardinal_zero_or_one : itv -> bool
+  val intersects : itv -> itv -> bool
+  val link : itv -> itv -> itv
+  val add_under : itv -> itv -> itv or_bottom
+  val scale_div : bool -> Z.t -> itv -> itv
+  val scale_div_under : bool -> Z.t -> itv -> itv or_bottom
+  val scale_rem : bool -> Z.t -> itv -> itv
+  val subdivide : itv -> (itv * itv) option
+  val reduce_sign : itv -> bool -> itv or_bottom
+  val reduce_bit : Z.t -> itv -> bool -> itv or_bottom
 end
 
 module Check : IVAL_CORE = Ival_core_rocq
@@ -166,7 +179,78 @@ let () =
   let r_ext = Check.extract_bits (Z.of_int 4) (Z.of_int 7) (Check.inject_singleton (Z.of_int 0xab)) in
   assert (Check.mem (Z.of_int 0xa) r_ext);
   assert (not (Check.mem (Z.of_int 0xb) r_ext));
-  print_endline "OCaml IVAL_CORE 32-op signature + smoke check passed."
+  (* Wave 1 smoke tests: wf_bool, cardinal, intersects, link, add_under,
+     scale_div, scale_div_under, scale_rem, subdivide, reduce_sign, reduce_bit *)
+  let itv_1_10 = Check.inject_range (Some Z.one) (Some (Z.of_int 10)) in
+  assert (Check.wf_bool itv_1_10);
+  assert (not (Check.wf_bool { Check.min = Some (Z.of_int 10); max = Some Z.one; rem = Z.zero; modu = Z.one }));
+  assert (Check.cardinal itv_1_10 = Some (Z.of_int 10));
+  assert (Check.cardinal Check.top = None);
+  assert (Check.cardinal_zero_or_one (Check.inject_singleton (Z.of_int 5)));
+  assert (not (Check.cardinal_zero_or_one itv_1_10));
+  assert (Check.intersects itv_1_10 (Check.inject_range (Some (Z.of_int 10)) (Some (Z.of_int 20))));
+  assert (not (Check.intersects itv_1_10 (Check.inject_range (Some (Z.of_int 11)) (Some (Z.of_int 20)))));
+  (* link bug witness: disjoint [0..10] and [20..30] must not bridge gap *)
+  let lnk_gap = Check.link (Check.inject_range (Some Z.zero) (Some (Z.of_int 10)))
+                           (Check.inject_range (Some (Z.of_int 20)) (Some (Z.of_int 30))) in
+  assert (not (Check.mem (Z.of_int 15) lnk_gap));
+  let lnk_adj = Check.link (Check.inject_range (Some Z.zero) (Some (Z.of_int 10)))
+                           (Check.inject_range (Some (Z.of_int 11)) (Some (Z.of_int 20))) in
+  assert (Check.mem (Z.of_int 15) lnk_adj);
+  (match Check.add_under itv_1_10 itv_1_10 with
+   | Check.Value r ->
+     assert (Check.mem (Z.of_int 2) r);
+     assert (Check.mem (Z.of_int 20) r);
+     assert (not (Check.mem Z.one r))
+   | Check.Bottom -> assert false);
+  let sd_c99 = Check.scale_div false (Z.of_int 2) (Check.inject_range (Some (Z.of_int (-7))) (Some (Z.of_int (-1)))) in
+  assert (Check.mem (Z.of_int (-3)) sd_c99);
+  assert (Check.mem Z.zero sd_c99);
+  let sd_eucl = Check.scale_div true (Z.of_int 2) (Check.inject_range (Some (Z.of_int (-7))) (Some (Z.of_int (-1)))) in
+  assert (Check.mem (Z.of_int (-4)) sd_eucl);
+  assert (not (Check.mem Z.zero sd_eucl));
+  (match Check.make (Some (Z.of_int (-6))) (Some (Z.of_int 6)) Z.zero (Z.of_int 6) with
+   | Check.Value even6 ->
+     (match Check.scale_div_under false (Z.of_int 2) even6 with
+      | Check.Value r ->
+        assert (Check.mem (Z.of_int (-3)) r);
+        assert (Check.mem Z.zero r);
+        assert (Check.mem (Z.of_int 3) r);
+        assert (not (Check.mem Z.one r))
+      | Check.Bottom -> assert false)
+   | Check.Bottom -> assert false);
+  let sr = Check.scale_rem false (Z.of_int 4) (Check.inject_range (Some (Z.of_int (-5))) (Some (Z.of_int (-4)))) in
+  assert (Check.mem (Z.of_int (-1)) sr);
+  assert (Check.mem Z.zero sr);
+  assert (Check.subdivide (Check.inject_singleton (Z.of_int 5)) = None);
+  (match Check.subdivide itv_1_10 with
+   | Some (a, b) ->
+     assert (Check.wf_bool a && Check.wf_bool b);
+     assert (Check.mem (Z.of_int 5) a && not (Check.mem (Z.of_int 6) a));
+     assert (Check.mem (Z.of_int 6) b && not (Check.mem (Z.of_int 5) b))
+   | None -> assert false);
+  (* reduce_sign bug witnesses: [1..10] true -> Bottom, [-10..-1] false -> Bottom,
+     [-10..0] false -> [0..0], [-10..-5] true -> [-10..-5] *)
+  assert (Check.reduce_sign itv_1_10 true = Check.Bottom);
+  assert (Check.reduce_sign (Check.inject_range (Some (Z.of_int (-10))) (Some (Z.of_int (-1)))) false = Check.Bottom);
+  (match Check.reduce_sign (Check.inject_range (Some (Z.of_int (-10))) (Some Z.zero)) false with
+   | Check.Value r ->
+     assert (Check.mem Z.zero r);
+     assert (not (Check.mem (Z.of_int (-1)) r))
+   | Check.Bottom -> assert false);
+  (match Check.reduce_sign (Check.inject_range (Some (Z.of_int (-10))) (Some (Z.of_int (-5)))) true with
+   | Check.Value r ->
+     assert (Check.mem (Z.of_int (-5)) r);
+     assert (not (Check.mem (Z.of_int (-1)) r))
+   | Check.Bottom -> assert false);
+  (match Check.reduce_bit (Z.of_int 2) (Check.inject_range (Some Z.zero) (Some (Z.of_int 15))) true with
+   | Check.Value r ->
+     assert (Check.mem (Z.of_int 4) r);
+     assert (not (Check.mem (Z.of_int 3) r));
+     assert (Check.mem (Z.of_int 15) r)
+   | Check.Bottom -> assert false);
+  assert (Check.reduce_bit (Z.of_int 3) (Check.inject_range (Some Z.zero) (Some (Z.of_int 7))) true = Check.Bottom);
+  print_endline "OCaml IVAL_CORE 45-op signature + smoke check passed."
 """,
     encoding="utf-8",
     newline=chr(10),
@@ -195,6 +279,8 @@ rocq_files = [
     "IvalArith.v",
     "IvalBackward.v",
     "IvalBitwise.v",
+    "IvalExtended.v",
+    "IvalReduce.v",
     "NegativeWitnesses.v",
     "IvalCompCertBridge.v",
     "Extract.v",
@@ -244,6 +330,12 @@ report = {
         "refute_buggy_complement_under": "refuted",
         "refute_buggy_c_rem": "refuted",
         "refute_buggy_backward_mult_int_left": "refuted",
+        "refute_buggy_reduce_sign": "refuted",
+        "refute_buggy_reduce_sign_neg_false": "refuted",
+        "refute_buggy_reduce_sign_zero_false": "refuted",
+        "refute_buggy_reduce_sign_expands": "refuted",
+        "refute_buggy_link": "refuted",
+        "refute_buggy_subdivide": "refuted",
     },
     "compcert_bridge": {
         "mode": "upstream_coq_compcert_3_18_integers",

@@ -3,7 +3,7 @@
 Isolated dual-track formal verification prototype implementing and proving the full Frama-C integer congruence-interval abstract domain (`Int_interval` + core `Ival` backward, bitwise, shift, and bit-extraction transfer functions — **32 exported operations** across Milestone 1 and Milestone 2) with zero modifications to Frama-C itself.
 
 - **Track A (Cameleer + GOSPEL + Why3):** [`./docker/Dockerfile.cameleer`](./docker/Dockerfile.cameleer), [`./cameleer/z_spec.mli`](./cameleer/z_spec.mli), [`./cameleer/ival_core.ml`](./cameleer/ival_core.ml), [`./cameleer/verify.sh`](./cameleer/verify.sh), [`./cameleer/cameleer_report.json`](./cameleer/cameleer_report.json)
-- **Track B (Rocq 9.2 + Upstream CompCert 3.18 Bridge + Zarith Extraction):** [`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq), [`./rocq/IvalSpec.v`](./rocq/IvalSpec.v), [`./rocq/IvalLattice.v`](./rocq/IvalLattice.v), [`./rocq/IvalArith.v`](./rocq/IvalArith.v), [`./rocq/IvalBackward.v`](./rocq/IvalBackward.v), [`./rocq/IvalBitwise.v`](./rocq/IvalBitwise.v), [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v), [`./rocq/IvalCompCertBridge.v`](./rocq/IvalCompCertBridge.v), [`./rocq/Extract.v`](./rocq/Extract.v), [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml), [`./rocq/extracted/ival_core_rocq.ml`](./rocq/extracted/ival_core_rocq.ml), [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json)
+- **Track B (Rocq 9.2 + Upstream CompCert 3.18 Bridge + Zarith Extraction):** [`./docker/Dockerfile.rocq`](./docker/Dockerfile.rocq), [`./rocq/IvalSpec.v`](./rocq/IvalSpec.v), [`./rocq/IvalLattice.v`](./rocq/IvalLattice.v), [`./rocq/IvalArith.v`](./rocq/IvalArith.v), [`./rocq/IvalBackward.v`](./rocq/IvalBackward.v), [`./rocq/IvalBitwise.v`](./rocq/IvalBitwise.v), [`./rocq/IvalExtended.v`](./rocq/IvalExtended.v), [`./rocq/IvalReduce.v`](./rocq/IvalReduce.v), [`./rocq/NegativeWitnesses.v`](./rocq/NegativeWitnesses.v), [`./rocq/IvalCompCertBridge.v`](./rocq/IvalCompCertBridge.v), [`./rocq/Extract.v`](./rocq/Extract.v), [`./rocq/zarith_shim.ml`](./rocq/zarith_shim.ml), [`./rocq/extracted/ival_core_rocq.ml`](./rocq/extracted/ival_core_rocq.ml), [`./rocq/verify.sh`](./rocq/verify.sh), [`./rocq/rocq_report.json`](./rocq/rocq_report.json)
 - **Differential Harness & Real C99 Oracle:** [`./diff/diff_probe.ml`](./diff/diff_probe.ml), [`./diff/c99_oracle.c`](./diff/c99_oracle.c), [`./diff/run_diff.sh`](./diff/run_diff.sh), [`./diff/diff_report.json`](./diff/diff_report.json)
 - **Host & Docker Test Suite:** [`./tests/test_ival_verified.py`](./tests/test_ival_verified.py)
 - **Detailed Head-to-Head Comparison & TCB Audit:** [`./COMPARISON.md`](./COMPARISON.md)
@@ -20,6 +20,7 @@ Both tracks export the exact same pure OCaml + Zarith `IVAL_CORE` signature (zer
 - **Milestone 1 — Forward Arithmetic & Casts (12):** `neg`, `abs`, `add_singleton_int`, `add`, `sub`, `scale`, `mul`, `div` (C99 truncating toward zero), `ediv` (Euclidean, non-negative remainder for all nonzero divisors), `c_rem` (C99 remainder), `complement_under` (under-approximation), `cast` (signed/unsigned two's-complement truncation for `size >= 1`)
 - **Milestone 1 — Comparisons & Backward Operators (3):** `forward_comp`, `backward_comp_left`, `backward_mult_int_left`
 - **Milestone 2 — Bitwise, Shift & Bit-Extraction Operators (8):** `bitwise_signed_not` (`-x - 1`), `bitwise_unsigned_not` (`cast size false (-x - 1)`), `bitwise_and`, `bitwise_or`, `bitwise_xor`, `shift_left` (filters negative shifts, OOM-safe cap), `shift_right` (arithmetic shift right `floor(x / 2^y)`), `extract_bits` (`(x >> start) mod 2^(stop - start + 1)`)
+- **Wave 1 Track B Extensions (13 additional exports, 45 total in `ival_core_rocq.ml{,i}`):** `wf_bool`, `make_or_bottom`, `cardinal`, `cardinal_zero_or_one`, `intersects`, `link` (gap-checked under-approx union), `add_under`, `scale_div`, `scale_div_under`, `scale_rem`, `subdivide`, `reduce_sign`, `reduce_bit`
 
 ---
 
@@ -28,7 +29,7 @@ Both tracks export the exact same pure OCaml + Zarith `IVAL_CORE` signature (zer
 | Verification Layer | Result | Key Metric |
 | :--- | :--- | :--- |
 | **Track A (Cameleer + GOSPEL + Why3)** | PASS | `245/245` goals, `1,643/1,643` split VCs proved (`Alt-Ergo`: 1,146, `CVC5`: 497); `3/3` negative witnesses rejected across Alt-Ergo, CVC5, and Z3; `ocamlopt` clean on OCaml 4.14.5 & 5.5.2 |
-| **Track B (Rocq 9.2 + Upstream CompCert 3.18)** | PASS | `294` proved statements (`127` Theorems + `167` Lemmas), `0` `Admitted`, **`127/127` `Print Assumptions` `Closed under the global context`** (`zero_axioms: true`); `3/3` formal refutations; `59` upstream `coq-compcert 3.18` bridge theorems across 8/16/32/64 bits (arithmetic + casts + bitwise + shifts) |
+| **Track B (Rocq 9.2 + Upstream CompCert 3.18)** | PASS | `367` proved statements (`174` Theorems + `193` Lemmas), `0` `Admitted`, **`174/174` `Print Assumptions` `Closed under the global context`** (`zero_axioms: true`); `9/9` formal refutations; `68` upstream `coq-compcert 3.18` bridge theorems across 8/16/32/64 bits (arithmetic + casts + bitwise + shifts + scale_div/scale_rem + reduce_sign/reduce_bit) |
 | **Differential Probe vs. Live Frama-C 34.0~beta** | PASS | `32` ops, `20,641` cases (`0.490s`): `0` wf/soundness/crash failures on Track A & Track B; `100%` Track A/B parity across all 24 Milestone 1 ops + `bitwise_signed_not`/`bitwise_unsigned_not`/`extract_bits`; Frama-C 34.0~beta fails on `243` cases exclusively across the 3 known upstream bugs |
 | **Real C99 `gcc`/`clang` Ground-Truth Oracle** | PASS | `44,679` concrete C99 executions across `int8_t`..`uint64_t` (arithmetic, casts, comparisons, `&`, `|`, `^`, `~`, `<<`, `>>`, bit extraction); `gcc 14.2.0` (`-O2`/`-O0`) and `clang 19.1.7` (`-O2`/`-O0`) agree bit-for-bit; `110,746` singleton + enclosing-interval checks per track, **`0` failures** on Track A and Track B |
 
@@ -37,6 +38,16 @@ Both tracks export the exact same pure OCaml + Zarith `IVAL_CORE` signature (zer
 1. **`Int_interval.complement_under`** (unclamped bounds): On `complement_under 0 255 {-2}`, Frama-C 34.0~beta returns `[-1..255]` (out-of-range `-1 < 0`). Track A rejects `bug_complement_under.ml`, Track B formally proves `~ sound_complement_under buggy_complement_under`, and both verified implementations return `[0..255]`.
 2. **`Int_interval.c_rem`** (checks only `max2 = 0`): On `c_rem [1..10] [-10..0]`, Frama-C 34.0~beta returns `Bottom` despite `1 % (-3) = 1`. Track A rejects `bug_c_rem.ml`, Track B formally proves `~ sound_c_rem buggy_c_rem`, and both verified implementations return `[0..9]`.
 3. **`Ival.backward_mult_int_left`** (passes `+1` instead of `-1` when `right` straddles `0`): On `backward_mult_int_left right=[-10..10] result=[1..10]`, Frama-C 34.0~beta returns `Some [0..10]`, dropping `x = -1` (`(-1) * (-1) = 1`). Track A rejects `bug_backward_mult.ml`, Track B formally proves `~ sound_backward_mult_int_left buggy_backward_mult_int_left`, and both verified implementations return `Some [-10..10]`.
+
+### Additional Upstream `Int_interval` Defects Caught & Refuted in Wave 1 (Track B)
+
+4. **`Int_interval.reduce_sign`** (`int_interval.ml:788-803`, inverted `all_positives`/`all_negatives` fast-path guards):
+   - On `reduce_sign [1..10] true` (sign bit 1, `x < 0`), returns `` `Value [1..10] `` instead of `` `Bottom `` (`refute_buggy_reduce_sign`).
+   - On `reduce_sign [-10..-1] false` (sign bit 0, `x >= 0`), returns `` `Value [-10..-1] `` instead of `` `Bottom `` (`refute_buggy_reduce_sign_neg_false`).
+   - On `reduce_sign [-10..0] false`, returns `` `Value [-10..0] `` instead of `` `Value [0..0] `` (`refute_buggy_reduce_sign_zero_false`).
+   - On `reduce_sign [-10..-5] true`, expands the interval to `` `Value [-10..-1] `` (and `reduce_sign [5..10] false` expands to `` `Value [0..10] ``), violating subset soundness (`refute_buggy_reduce_sign_expands`).
+5. **`Int_interval.link`** (`int_interval.ml:213-223`, missing gap check in under-approximation of union): On disjoint `t1 = [0..10], 0%1` and `t2 = [20..30], 0%1`, returns `[0..30], 0%1`, fabricating `15` outside `gamma t1 \/ gamma t2` (`refute_buggy_link`). The verified `link` checks `no_gap_bound` in both directions before merging.
+6. **`Int_interval.subdivide`** (`int_interval.ml:779-786`, missing `min < max` check): On singleton `[5..5], 0%1`, produces `([5..5], [6..5])` with inverted bounds `min > max` (`refute_buggy_subdivide`). The verified `subdivide` returns `None` on singletons and unbounded intervals.
 
 ---
 

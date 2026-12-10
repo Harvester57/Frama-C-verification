@@ -47,6 +47,22 @@ REQUIRED_OPS: tuple[str, ...] = (
     "extract_bits",
 )
 
+WAVE1_ROCQ_OPS: tuple[str, ...] = (
+    "wf_bool",
+    "make_or_bottom",
+    "cardinal",
+    "cardinal_zero_or_one",
+    "intersects",
+    "link",
+    "add_under",
+    "scale_div",
+    "scale_div_under",
+    "scale_rem",
+    "subdivide",
+    "reduce_sign",
+    "reduce_bit",
+)
+
 KNOWN_BUG_IDS: tuple[str, ...] = (
     "bug_complement_under",
     "bug_c_rem",
@@ -159,6 +175,8 @@ def test_prototype_layout_and_required_files() -> None:
         "rocq/zarith_shim.ml",
         "rocq/verify.sh",
         "rocq/IvalBitwise.v",
+        "rocq/IvalExtended.v",
+        "rocq/IvalReduce.v",
         "rocq/NegativeWitnesses.v",
         "rocq/IvalCompCertBridge.v",
         "rocq/Extract.v",
@@ -244,6 +262,26 @@ def test_rocq_sources_have_no_admitted_or_axioms() -> None:
 
 
 @pytest.mark.unit
+def test_rocq_extracted_hygiene_and_wave1_exports() -> None:
+    ml_path = PROTO_ROOT / "rocq" / "extracted" / "ival_core_rocq.ml"
+    mli_path = PROTO_ROOT / "rocq" / "extracted" / "ival_core_rocq.mli"
+    assert ml_path.is_file() and mli_path.is_file()
+
+    ml_code = _strip_ocaml_comments(ml_path.read_text(encoding="utf-8"))
+    assert "Obj.magic" not in ml_code, "extracted ival_core_rocq.ml must not contain Obj.magic"
+    assert "assert false" not in ml_code, "extracted ival_core_rocq.ml must not contain assert false"
+    assert "==" not in ml_code, "extracted ival_core_rocq.ml must not use physical equality (==)"
+    assert ":=" not in ml_code, "extracted ival_core_rocq.ml must not use mutable assignment (:=)"
+    assert not re.search(r"\bref\b", ml_code), "extracted ival_core_rocq.ml must not use mutable refs"
+
+    mli_text = mli_path.read_text(encoding="utf-8")
+    for op in REQUIRED_OPS + WAVE1_ROCQ_OPS:
+        assert re.search(rf"\bval\s+{re.escape(op)}\s*:", mli_text), (
+            f"extracted ival_core_rocq.mli missing exported operation: {op}"
+        )
+
+
+@pytest.mark.unit
 def test_markdown_docs_use_valid_relative_links() -> None:
     link_re = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
     for md_name in ("README.md", "COMPARISON.md"):
@@ -318,16 +356,25 @@ def test_track_reports_green_when_present() -> None:
         assert rdata["admitted_count"] == 0
         assert rdata["zero_axioms"] is True
         assert rdata["axiom_check_status"] == "closed_under_global_context"
-        assert rdata["assumptions_checked"] >= 127
-        assert rdata["theorem_count"] >= 127
+        assert rdata["assumptions_checked"] >= 174
+        assert rdata["theorem_count"] >= 174
         assert rdata["ocaml_compile_ok"] is True
         assert rdata["signature_check_ok"] is True
         assert all(v == "refuted" for v in rdata["negative_witnesses"].values())
+        for witness in (
+            "refute_buggy_reduce_sign",
+            "refute_buggy_reduce_sign_neg_false",
+            "refute_buggy_reduce_sign_zero_false",
+            "refute_buggy_reduce_sign_expands",
+            "refute_buggy_link",
+            "refute_buggy_subdivide",
+        ):
+            assert rdata["negative_witnesses"].get(witness) == "refuted"
         bridge = rdata["compcert_bridge"]
         assert bridge["mode"] == "upstream_coq_compcert_3_18_integers"
         assert "coq-compcert 3.18" in bridge["upstream_reference"]
         assert bridge["zero_axioms"] is True
-        assert bridge["bridge_theorem_count"] >= 59
+        assert bridge["bridge_theorem_count"] >= 68
         assert bridge["widths_covered"] == [8, 16, 32, 64]
 
 
