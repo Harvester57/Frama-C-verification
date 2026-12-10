@@ -81,21 +81,33 @@ p = Path(sys.argv[1])
 txt = p.read_text(encoding="utf-8")
 if "frama-c.verified_v6_cores" in txt:
     sys.exit(0)
-# Prefer inserting immediately after the last existing verified core re_export line.
-matches = list(re.finditer(r"^([ \t]*)\(re_export frama-c\.verified_[^\n)]+\)[ \t]*$", txt, flags=re.MULTILINE))
+# Prefer inserting immediately after the last existing verified core re_export form
+# (handles both inline single-line and multi-line (libraries ...) stanzas).
+matches = list(re.finditer(r"\(re_export frama-c\.verified_[^\n)]+\)", txt))
 if matches:
-    m = matches[-1]
-    indent = m.group(1)
-    insert = f"\n{indent}(re_export frama-c.verified_v6_cores)"
-    pos = m.end()
-    new_txt = txt[:pos] + insert + txt[pos:]
+    pos = matches[-1].end()
+    new_txt = txt[:pos] + " (re_export frama-c.verified_v6_cores)" + txt[pos:]
 else:
-    # Fallback: insert inside the (libraries ...) stanza of frama-c.fclib.
-    m2 = re.search(r"(\(libraries\b[^)]*?)(\))", txt, flags=re.DOTALL)
+    # Balanced-paren fallback: insert before the closing ')' of (libraries ...).
+    m2 = re.search(r"\(libraries\b", txt)
     if not m2:
         sys.stderr.write("[v6_patch] cannot locate (libraries ...) stanza in src/lib/dune\n")
         sys.exit(1)
-    new_txt = txt[: m2.start(2)] + " (re_export frama-c.verified_v6_cores)" + txt[m2.start(2) :]
+    depth = 0
+    close_idx = -1
+    for i in range(m2.start(), len(txt)):
+        ch = txt[i]
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth == 0:
+                close_idx = i
+                break
+    if close_idx < 0:
+        sys.stderr.write("[v6_patch] unbalanced (libraries ...) stanza in src/lib/dune\n")
+        sys.exit(1)
+    new_txt = txt[:close_idx] + " (re_export frama-c.verified_v6_cores)" + txt[close_idx:]
 p.write_text(new_txt, encoding="utf-8", newline="\n")
 PY
   echo "[v6_patch] composed frama-c.verified_v6_cores into src/lib/dune (order-independent fallback)"

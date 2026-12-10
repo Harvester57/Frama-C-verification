@@ -164,29 +164,40 @@ def test_v6_subpatch_disjointness_boundaries_and_core_routing() -> None:
 
 @pytest.mark.unit
 def test_v6_lib_reexport_order_independent(tmp_path: Path) -> None:
-    """Verify apply_v6_patch.sh's src/lib/dune fallback composes cleanly when
-    a sibling layer (e.g. hptmap_kernel_patch) was already applied first."""
+    """Verify apply_v6_patch.sh's src/lib/dune fallback composes cleanly on
+    Frama-C's real single-line (libraries ...) stanza when a sibling layer
+    (e.g. hptmap_kernel_patch) was already applied first."""
     script_text = (V6 / "apply_v6_patch.sh").read_text(encoding="utf-8")
     m = re.search(r"<<'PY'\n(.*?)\nPY", script_text, flags=re.DOTALL)
     assert m is not None, "missing embedded Python fallback in apply_v6_patch.sh"
     py_code = m.group(1)
 
-    dune = tmp_path / "dune"
+    # Case 1: Real Frama-C single-line src/lib/dune with hptmap_kernel_patch applied first (Order B)
+    dune = tmp_path / "dune_inline"
     dune.write_text(
         "(library\n"
         "  (public_name frama-c.fclib)\n"
-        "  (libraries\n"
-        "    (re_export frama-c.verified_v4_cores)\n"
-        "    (re_export frama-c.verified_v5_cores)\n"
-        "    (re_export frama-c.verified_hptmap_kernel)))\n",
+        "  (flags :standard -w -9)\n"
+        "  (libraries (re_export frama-c.verified_non_eva_cores) "
+        "(re_export frama-c.verified_v4_cores) "
+        "(re_export frama-c.verified_v5_cores) "
+        "dynlink ocamlgraph str yojson zarith zip "
+        "frama-c.verified_hptmap_kernel frama-c.fc_internal_z))\n",
         encoding="utf-8",
         newline="\n",
     )
     proc = subprocess.run([sys.executable, "-c", py_code, str(dune)], capture_output=True, text=True, check=False)
     assert proc.returncode == 0, proc.stderr
     out = dune.read_text(encoding="utf-8")
-    assert "(re_export frama-c.verified_hptmap_kernel)" in out
-    assert "(re_export frama-c.verified_v6_cores)" in out
+    expected_line = (
+        "  (libraries (re_export frama-c.verified_non_eva_cores) "
+        "(re_export frama-c.verified_v4_cores) "
+        "(re_export frama-c.verified_v5_cores) "
+        "(re_export frama-c.verified_v6_cores) "
+        "dynlink ocamlgraph str yojson zarith zip "
+        "frama-c.verified_hptmap_kernel frama-c.fc_internal_z))"
+    )
+    assert expected_line in out, out
     assert out.count("frama-c.verified_v6_cores") == 1
     assert out.count("(") == out.count(")")
 
@@ -194,6 +205,23 @@ def test_v6_lib_reexport_order_independent(tmp_path: Path) -> None:
     proc2 = subprocess.run([sys.executable, "-c", py_code, str(dune)], capture_output=True, text=True, check=False)
     assert proc2.returncode == 0, proc2.stderr
     assert dune.read_text(encoding="utf-8") == out
+
+    # Case 2: Balanced-paren fallback when no prior verified re_export exists
+    dune_plain = tmp_path / "dune_plain"
+    dune_plain.write_text(
+        "(library\n"
+        "  (public_name frama-c.fclib)\n"
+        "  (libraries (re_export frama-c.other) dynlink frama-c.fc_internal_z))\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    proc3 = subprocess.run(
+        [sys.executable, "-c", py_code, str(dune_plain)], capture_output=True, text=True, check=False
+    )
+    assert proc3.returncode == 0, proc3.stderr
+    out3 = dune_plain.read_text(encoding="utf-8")
+    assert "(re_export frama-c.other) dynlink frama-c.fc_internal_z (re_export frama-c.verified_v6_cores))" in out3
+    assert out3.count("(") == out3.count(")")
 
 
 @pytest.mark.unit
