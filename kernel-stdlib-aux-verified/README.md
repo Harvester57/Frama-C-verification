@@ -21,9 +21,9 @@ differential suite.
 
 ## Results
 
-- **Proofs:** 406 Theorems and 104 Lemmas (510 proved statements across 13 Rocq
-  files, 14,513 LoC), with 0 `Admitted`, 0 section-scoped hypotheses, and 0
-  custom axioms. 380 theorems are strictly closed under the global context; 24
+- **Proofs:** 412 Theorems and 104 Lemmas (516 proved statements across 13 Rocq
+  files, 14,656 LoC), with 0 `Admitted`, 0 section-scoped hypotheses, and 0
+  custom axioms. 386 theorems are strictly closed under the global context; 24
   theorems (11 in [KsaLibcMath.v](./rocq/KsaLibcMath.v) and 13 in
   [KsaCompCertBridge.v](./rocq/KsaCompCertBridge.v)) depend only on
   `Stdlib.Reals` axioms imported via Flocq `B2R`/`Rsqrt`/`exp` and CompCert
@@ -31,7 +31,7 @@ differential suite.
   [KsaCompCertBridge.v](./rocq/KsaCompCertBridge.v) additionally inherit
   upstream CompCert `Events` parameters via `ClightBigstep.exec_stmt` (see
   [TCB_AUDIT.md](./TCB_AUDIT.md)).
-- **Extraction:** 201 exported `api_*` operations (114 verified + 87
+- **Extraction:** 203 exported `api_*` operations (116 verified + 87
   `_upstream` faithful models of defective upstream functions), extracted
   cleanly to
   [kernel_stdlib_aux_core_rocq.ml](./rocq/extracted/kernel_stdlib_aux_core_rocq.ml)
@@ -69,7 +69,7 @@ differential suite.
   - Part E: Extracted `Kernel_stdlib_aux_core_rocq` harness replaying 49 / 49
     oracle lines (0 disagreements), 38 / 38 defect witnesses, 17,400 property
     sweep checks (9,050 verified checks, 0 refutations of verified operations),
-    24 / 24 injected mutants caught (100% kill rate), and 201 / 201 exported
+    24 / 24 injected mutants caught (100% kill rate), and 203 / 203 exported
     `api_*` operations covered (100%).
 
 ## Rocq Development
@@ -77,7 +77,7 @@ differential suite.
 | File | Upstream Counterpart | Theorems | Lemmas | LoC |
 | --- | --- | ---: | ---: | ---: |
 | [KsaBase.v](./rocq/KsaBase.v) | Shared errors, byte ranges, frames, C99 types, contracts, CFG | 13 | 3 | 390 |
-| [KsaVariadic.v](./rocq/KsaVariadic.v) | `variadic/` (`format_parser`, `format_typer`, `standard`, `generic`, `translate`) | 66 | 10 | 1,292 |
+| [KsaVariadic.v](./rocq/KsaVariadic.v) | `variadic/` (`format_parser`, `format_typer`, `standard`, `generic`, `translate`) | 70 | 10 | 1,398 |
 | [KsaAnalysisCore.v](./rocq/KsaAnalysisCore.v) | `destructors.ml`, `undefined_sequence.ml`, `bit_utils.ml` | 12 | 7 | 775 |
 | [KsaAnalysis.v](./rocq/KsaAnalysis.v) | `service_graph.ml`, `exn_flow.ml`, `logic_deps.ml`, `dataflow2`, `dominators`, `filecheck.ml` | 17 | 17 | 1,052 |
 | [KsaPrintingCore.v](./rocq/KsaPrintingCore.v) | `cil_printer.ml` (dangling-else, `TCast` coercion/prec, `If`-goto-next) | 10 | 9 | 1,167 |
@@ -86,10 +86,10 @@ differential suite.
 | [KsaLibcMath.v](./rocq/KsaLibcMath.v) | `share/libc/` (`math`, `float`, `fenv`, `stdatomic`, `__fc_gcc_builtins`) | 52 | 12 | 1,493 |
 | [KsaLibcPosix.v](./rocq/KsaLibcPosix.v) | `share/libc/` (`time`, `socket`, `netdb`, `unistd`, `getopt`, `pthread`, `signal`, `sys/*`) | 69 | 8 | 1,319 |
 | [NegativeWitnesses.v](./rocq/NegativeWitnesses.v) | Closed refutation and fix proofs for all 38 defects (#378-#415) | 76 | 0 | 1,487 |
-| [KsaApi.v](./rocq/KsaApi.v) | Unified 201-operation extracted API (114 verified + 87 `_upstream`) | 24 | 0 | 963 |
+| [KsaApi.v](./rocq/KsaApi.v) | Unified 203-operation extracted API (116 verified + 87 `_upstream`) | 26 | 0 | 992 |
 | [KsaCompCertBridge.v](./rocq/KsaCompCertBridge.v) | CompCert 3.18 (`Integers`, `Floats`, `Memory`, `Ctypes`, `Cop`, `Clight`) & Flocq 4.2.2 | 29 | 7 | 1,125 |
-| [Extract.v](./rocq/Extract.v) | 406 `Print Assumptions` directives + OCaml extraction | 0 | 0 | 797 |
-| **Total** | **232 upstream files across 3 pillars (43,469 LoC)** | **406** | **104** | **14,513** |
+| [Extract.v](./rocq/Extract.v) | 412 `Print Assumptions` directives + OCaml extraction | 0 | 0 | 805 |
+| **Total** | **232 upstream files across 3 pillars (43,469 LoC)** | **412** | **104** | **14,656** |
 
 ## Confirmed Live Defects
 

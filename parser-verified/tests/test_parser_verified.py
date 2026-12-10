@@ -352,11 +352,11 @@ def test_rocq_report_gates_counts_and_hashes() -> None:
 
     total_thms = sum(len(_theorems(v)) for v in V_FILES if v != "Extract.v")
     total_lems = sum(len(_lemmas(v)) for v in V_FILES if v != "Extract.v")
-    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 211
+    assert total_thms == rep["theorem_count"] == rep["assumptions_checked"] == 213
     assert total_lems == rep["lemma_count"] == 53
-    assert rep["total_proved_statements"] == 264
+    assert rep["total_proved_statements"] == 266
     assert rep["unexpected_axioms"] == []
-    assert rep["closed_under_global_context_count"] == 204
+    assert rep["closed_under_global_context_count"] == 206
     assert rep["stdlib_reals_only_count"] == 7
     assert rep["stdlib_reals_and_compcert_count"] == 0
     for t in rep["stdlib_reals_only_theorems"]:

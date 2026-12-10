@@ -6,8 +6,8 @@ From ParserVerified Require
   ParserTypes CLexerCore LexerhackEnv CParserCore LogicPreprocess LogicLexerCore LogicParserCore NegativeWitnesses ParserApi ParserCompCertBridge.
 
 (** ========================================================================= *)
-(** Axiom audit: every top-level Theorem of Parser_core (211 theorems).
-    ParserTypes (1), CLexerCore (13), LexerhackEnv (6), CParserCore (11), LogicPreprocess (16), LogicLexerCore (20), LogicParserCore (35), NegativeWitnesses (68), ParserApi (12), ParserCompCertBridge (29). *)
+(** Axiom audit: every top-level Theorem of Parser_core (213 theorems).
+    ParserTypes (1), CLexerCore (13), LexerhackEnv (6), CParserCore (11), LogicPreprocess (16), LogicLexerCore (22), LogicParserCore (35), NegativeWitnesses (68), ParserApi (12), ParserCompCertBridge (29). *)
 (** ========================================================================= *)
 
 (* ParserTypes (1 theorems) *)
@@ -67,7 +67,8 @@ Print Assumptions LogicPreprocess.pp_strip_line_directive_drops_hash.
 Print Assumptions LogicPreprocess.pp_close_annot_comment_no_splice.
 Print Assumptions LogicPreprocess.pp_close_annot_comment_upstream_splices.
 
-(* LogicLexerCore (20 theorems) *)
+(* LogicLexerCore (22 theorems) *)
+Print Assumptions LogicLexerCore.pop_lex_state_pops_one.
 Print Assumptions LogicLexerCore.lex_acsl_hex_single_char.
 Print Assumptions LogicLexerCore.lex_acsl_hex_no_crash.
 Print Assumptions LogicLexerCore.lex_acsl_hex_041_is_65.
@@ -87,6 +88,7 @@ Print Assumptions LogicLexerCore.lex_acsl_stream_preserves_check_var_in_ternary.
 Print Assumptions LogicLexerCore.lex_acsl_stream_preserves_requires_var_in_expr.
 Print Assumptions LogicLexerCore.lex_acsl_stream_merges_clause_header.
 Print Assumptions LogicLexerCore.lex_acsl_stream_upstream_eats_requires_var.
+Print Assumptions LogicLexerCore.lex_acsl_stream_nested_parens_in_ternary.
 Print Assumptions LogicLexerCore.lex_acsl_stream_upstream_leaks_ternary_state.
 
 (* LogicParserCore (35 theorems) *)

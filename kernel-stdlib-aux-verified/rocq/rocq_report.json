@@ -13,7 +13,7 @@
   "gates_passed": 6,
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 44.805,
+  "build_time_seconds": 45.423,
   "ksa_build_warning_count": 1,
   "admitted_count": 0,
   "section_scoped_declarations": 0,
@@ -31,14 +31,14 @@
   },
   "extraction_identical_to_committed": true,
   "extracted_sha256": {
-    "extracted/kernel_stdlib_aux_core_rocq.ml": "a2f96a4efc4efc45d2dfd537ec87b11cabbb50b6f4a7843b9bcd6d66b377fe5d",
-    "extracted/kernel_stdlib_aux_core_rocq.mli": "f048c4e9c46220932ebc46622f16d62e1564095ba6ded33939177b8beb9e6f5f"
+    "extracted/kernel_stdlib_aux_core_rocq.ml": "31f944fadba3a016b91e652cd72cb7158a7a5a2cd0bb9b6abdd3d747f6fd0f00",
+    "extracted/kernel_stdlib_aux_core_rocq.mli": "1321796881e2c953efaa119442b1bddb928f0ead6e4bc5ee3c2432e6085af051"
   },
-  "exported_operations_count": 201,
-  "verified_operations_count": 114,
+  "exported_operations_count": 203,
+  "verified_operations_count": 116,
   "upstream_operations_count": 87,
-  "assumptions_checked": 406,
-  "closed_under_global_context_count": 380,
+  "assumptions_checked": 412,
+  "closed_under_global_context_count": 386,
   "stdlib_reals_only_count": 24,
   "stdlib_reals_and_compcert_count": 2,
   "allowed_stdlib_reals_axioms": [
@@ -73,7 +73,7 @@
       "reals_compcert": 0
     },
     "KsaVariadic.v": {
-      "closed": 66,
+      "closed": 70,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -118,7 +118,7 @@
       "reals_compcert": 0
     },
     "KsaApi.v": {
-      "closed": 24,
+      "closed": 26,
       "reals": 0,
       "reals_compcert": 0
     },
@@ -172,6 +172,10 @@
     "KsaVariadic.scanf_ensures_init_sound",
     "KsaVariadic.scanf_ensures_init_contract_sound",
     "KsaVariadic.scanf_ensures_init_upstream_unsound",
+    "KsaVariadic.printf_s_precond_plan_sound",
+    "KsaVariadic.scanf_init_plan_sound",
+    "KsaVariadic.scanf_init_plan_pct_n_omits",
+    "KsaVariadic.scanf_init_plan_non_scanf_unconditional",
     "KsaVariadic.buffer_get_strict_progress",
     "KsaVariadic.buffer_get_oob_nul",
     "KsaVariadic.buffer_get_terminates",
@@ -477,6 +481,8 @@
     "KsaApi.api_var_buffer_get_spec",
     "KsaApi.api_var_va_start_find_vpar_spec",
     "KsaApi.api_var_type_int_lm_spec",
+    "KsaApi.api_var_printf_s_precond_plan_spec",
+    "KsaApi.api_var_scanf_init_plan_spec",
     "KsaApi.api_ana_expand_destructors_spec",
     "KsaApi.api_ana_may_overlap_lval_spec",
     "KsaApi.api_ana_find_offset_spec",
@@ -540,12 +546,12 @@
     "KsaCompCertBridge.bridge_undef_seq_clight_bigstep_assign_frame",
     "KsaCompCertBridge.bridge_dangling_else_clight_bigstep"
   ],
-  "theorem_count": 406,
+  "theorem_count": 412,
   "lemma_count": 104,
-  "total_proved_statements": 510,
+  "total_proved_statements": 516,
   "theorems_by_file": {
     "KsaBase.v": 13,
-    "KsaVariadic.v": 66,
+    "KsaVariadic.v": 70,
     "KsaAnalysisCore.v": 12,
     "KsaAnalysis.v": 17,
     "KsaPrintingCore.v": 10,
@@ -554,7 +560,7 @@
     "KsaLibcMath.v": 52,
     "KsaLibcPosix.v": 69,
     "NegativeWitnesses.v": 76,
-    "KsaApi.v": 24,
+    "KsaApi.v": 26,
     "KsaCompCertBridge.v": 29,
     "Extract.v": 0
   },
@@ -573,10 +579,10 @@
     "KsaCompCertBridge.v": 7,
     "Extract.v": 0
   },
-  "rocq_loc_total": 14513,
+  "rocq_loc_total": 14656,
   "rocq_loc_by_file": {
     "KsaBase.v": 390,
-    "KsaVariadic.v": 1292,
+    "KsaVariadic.v": 1398,
     "KsaAnalysisCore.v": 775,
     "KsaAnalysis.v": 1052,
     "KsaPrintingCore.v": 1167,
@@ -585,14 +591,14 @@
     "KsaLibcMath.v": 1493,
     "KsaLibcPosix.v": 1319,
     "NegativeWitnesses.v": 1487,
-    "KsaApi.v": 963,
+    "KsaApi.v": 992,
     "KsaCompCertBridge.v": 1125,
-    "Extract.v": 797
+    "Extract.v": 805
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/kernel_stdlib_aux_core_rocq.ml": 12432,
-    "extracted/kernel_stdlib_aux_core_rocq.mli": 2357
+    "extracted/kernel_stdlib_aux_core_rocq.ml": 12480,
+    "extracted/kernel_stdlib_aux_core_rocq.mli": 2381
   },
   "negative_witness_classes": {
     "bug": "defect confirmed on live Frama-C by the differential probe",

@@ -457,9 +457,17 @@ Qed.
 
 Definition pop_lex_state (st : list acsl_lex_state) : list acsl_lex_state :=
   match st with
-  | _ :: (_ :: _ as tl) => tl
+  | _ :: (h :: t) => h :: t
   | _ => [STNormal]
   end.
+
+Theorem pop_lex_state_pops_one : forall x y rest,
+  pop_lex_state (x :: y :: rest) = y :: rest /\
+  pop_lex_state [x] = [STNormal] /\
+  pop_lex_state [] = [STNormal].
+Proof.
+  intros x y rest. repeat split; reflexivity.
+Qed.
 
 Definition is_expr_continuation (t : acsl_tok) : bool :=
   match t with
@@ -633,6 +641,15 @@ Theorem lex_acsl_stream_upstream_eats_requires_var : forall x,
   [ATokCheckRequires; ATokMinus; ATokIdent x; ATokLt; ATokInt 0; ATokSemi].
 Proof.
   intro x. reflexivity.
+Qed.
+
+Theorem lex_acsl_stream_nested_parens_in_ternary : forall a b c,
+  lex_acsl_stream_with_state
+    [ATokIdent a; ATokQMark; ATokLParen; ATokIdent b; ATokRParen; ATokColon; ATokIdent c; ATokSemi] =
+  ([STNormal],
+   [ATokIdent a; ATokQMark; ATokLParen; ATokIdent b; ATokRParen; ATokColon2; ATokIdent c; ATokSemi]).
+Proof.
+  intros a b c. reflexivity.
 Qed.
 
 Theorem lex_acsl_stream_upstream_leaks_ternary_state : forall a b bhv x,

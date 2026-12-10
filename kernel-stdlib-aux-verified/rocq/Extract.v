@@ -7,10 +7,10 @@ From KernelStdlibAuxVerified Require
   KsaLibcCore KsaLibcMath KsaLibcPosix NegativeWitnesses KsaApi KsaCompCertBridge.
 
 (** ========================================================================= *)
-(** Axiom audit: every top-level Theorem of KernelStdlibAux_core (406 theorems).
-    KsaBase (13), KsaVariadic (66), KsaAnalysisCore (12), KsaAnalysis (17),
+(** Axiom audit: every top-level Theorem of KernelStdlibAux_core (412 theorems).
+    KsaBase (13), KsaVariadic (70), KsaAnalysisCore (12), KsaAnalysis (17),
     KsaPrintingCore (10), KsaPrinting (18), KsaLibcCore (20), KsaLibcMath (52),
-    KsaLibcPosix (69), NegativeWitnesses (76), KsaApi (24), KsaCompCertBridge (29). *)
+    KsaLibcPosix (69), NegativeWitnesses (76), KsaApi (26), KsaCompCertBridge (29). *)
 (** ========================================================================= *)
 
 (* KsaBase (13 theorems) *)
@@ -59,6 +59,10 @@ Print Assumptions KsaVariadic.scanf_ensures_init_b_iff.
 Print Assumptions KsaVariadic.scanf_ensures_init_sound.
 Print Assumptions KsaVariadic.scanf_ensures_init_contract_sound.
 Print Assumptions KsaVariadic.scanf_ensures_init_upstream_unsound.
+Print Assumptions KsaVariadic.printf_s_precond_plan_sound.
+Print Assumptions KsaVariadic.scanf_init_plan_sound.
+Print Assumptions KsaVariadic.scanf_init_plan_pct_n_omits.
+Print Assumptions KsaVariadic.scanf_init_plan_non_scanf_unconditional.
 Print Assumptions KsaVariadic.buffer_get_strict_progress.
 Print Assumptions KsaVariadic.buffer_get_oob_nul.
 Print Assumptions KsaVariadic.buffer_get_terminates.
@@ -393,6 +397,8 @@ Print Assumptions KsaApi.api_var_printf_s_precond_spec.
 Print Assumptions KsaApi.api_var_buffer_get_spec.
 Print Assumptions KsaApi.api_var_va_start_find_vpar_spec.
 Print Assumptions KsaApi.api_var_type_int_lm_spec.
+Print Assumptions KsaApi.api_var_printf_s_precond_plan_spec.
+Print Assumptions KsaApi.api_var_scanf_init_plan_spec.
 Print Assumptions KsaApi.api_ana_expand_destructors_spec.
 Print Assumptions KsaApi.api_ana_may_overlap_lval_spec.
 Print Assumptions KsaApi.api_ana_find_offset_spec.
@@ -592,7 +598,7 @@ Extract Inlined Constant Corelib.BinNums.IntDef.Z.shiftl => "Zarith_shim.z_shift
 Extract Inlined Constant Corelib.BinNums.IntDef.Z.to_pos => "(fun x -> Zarith_shim.z_max Zarith_shim.z_one x)".
 Extract Inlined Constant Init.Nat.add => "(+)".
 
-(* KERNEL_STDLIB_AUX_CORE: 201 operations (114 verified + 87 _upstream). *)
+(* KERNEL_STDLIB_AUX_CORE: 203 operations (116 verified + 87 _upstream). *)
 Extraction "kernel_stdlib_aux_core_rocq.ml"
   KsaApi.api_zone_mem
   KsaApi.api_c_int_in_range
@@ -605,10 +611,12 @@ Extraction "kernel_stdlib_aux_core_rocq.ml"
   KsaApi.api_var_static_string_upstream
   KsaApi.api_var_printf_s_precond
   KsaApi.api_var_printf_s_precond_upstream
+  KsaApi.api_var_printf_s_precond_plan
   KsaApi.api_var_parse_precision_literal
   KsaApi.api_var_parse_precision_literal_upstream
   KsaApi.api_var_scanf_ensures_init
   KsaApi.api_var_scanf_ensures_init_upstream
+  KsaApi.api_var_scanf_init_plan
   KsaApi.api_var_buffer_get
   KsaApi.api_var_buffer_get_upstream
   KsaApi.api_var_parse_scanset

@@ -612,6 +612,68 @@ Theorem api_memexec_extend_bases_spec : forall c_bases logic_written b,
   In b c_bases \/ In b logic_written.
 Proof. exact TaintEngineHooks.memexec_extend_bases_spec. Qed.
 
+Theorem api_ts_filter_memexec_extended_key_agree : forall c_in logic_written cur_in prev_in b p,
+  wf_single cur_in -> wf_single prev_in ->
+  api_ts_filter_memexec (api_memexec_extend_bases c_in logic_written) cur_in =
+  api_ts_filter_memexec (api_memexec_extend_bases c_in logic_written) prev_in ->
+  (In b c_in \/ In b logic_written) ->
+  (gamma_tzone (ts_data cur_in) b p <-> gamma_tzone (ts_data prev_in) b p) /\
+  (gamma_tzone (ts_control cur_in) b p <-> gamma_tzone (ts_control prev_in) b p).
+Proof. exact TaintEngineHooks.ts_filter_memexec_extended_key_agree. Qed.
+
+Theorem api_ts_reuse_extended_key_preserves_partial_taint :
+  forall c_in c_out logic_written cur_in prev_in prev_out b p,
+  wf_single cur_in -> wf_single prev_in -> wf_single prev_out ->
+  api_ts_filter_memexec (api_memexec_extend_bases c_in logic_written) cur_in =
+  api_ts_filter_memexec (api_memexec_extend_bases c_in logic_written) prev_in ->
+  In b logic_written ->
+  (gamma_tzone (ts_data prev_in) b p -> gamma_tzone (ts_data prev_out) b p) ->
+  (gamma_tzone (ts_control prev_in) b p -> gamma_tzone (ts_control prev_out) b p) ->
+  (gamma_tzone (ts_data cur_in) b p ->
+   gamma_tzone (ts_data (api_ts_reuse_memexec (api_memexec_extend_bases c_out logic_written) cur_in prev_out)) b p) /\
+  (gamma_tzone (ts_control cur_in) b p ->
+   gamma_tzone (ts_control (api_ts_reuse_memexec (api_memexec_extend_bases c_out logic_written) cur_in prev_out)) b p).
+Proof. exact TaintEngineHooks.ts_reuse_extended_key_preserves_partial_taint. Qed.
+
+Theorem api_mt_reuse_extended_key_sound :
+  forall Val env ns c_in c_out logic_written cur_in prev_in prev_out
+    (m1_in m2_in m1_out m2_out : base_id -> Z -> Val) cd,
+  wf_multi cur_in -> wf_multi prev_in -> wf_multi prev_out ->
+  api_mt_filter (api_memexec_extend_bases c_in logic_written) cur_in =
+  api_mt_filter (api_memexec_extend_bases c_in logic_written) prev_in ->
+  gamma_multi_rel env ns cur_in m1_in m2_in cd ->
+  (TaintEngineHooks.gamma_multi_rel_on env ns (api_memexec_extend_bases c_in logic_written) prev_in m1_in m2_in cd ->
+   gamma_multi_rel env ns prev_out m1_out m2_out false) ->
+  (forall b p, 0 <= b -> LmapBitwise.in_range env b p ->
+     ~ In b c_out -> ~ In b logic_written ->
+     m1_out b p = m1_in b p /\ m2_out b p = m2_in b p) ->
+  gamma_multi_rel env ns
+    (api_mt_reuse (api_memexec_extend_bases c_out logic_written) cur_in prev_out)
+    m1_out m2_out cd.
+Proof. exact TaintEngineHooks.mt_reuse_extended_key_sound. Qed.
+
+Theorem api_memexec_unextended_key_partial_array_unsound :
+  let env : model_env := fun b =>
+    if b =? 1 then mk_base_info BKGlobal (VKnown 0 63) false
+    else mk_base_info BKGlobal VInvalid false in
+  let prev_in := api_ts_empty in
+  let prev_out := mk_single_taint (api_z_inject 1 (IItvList [(32, 63)])) api_z_bottom api_ss_empty false in
+  let cur_in := mk_single_taint (api_z_inject 1 (IItvList [(0, 31)])) api_z_bottom api_ss_empty false in
+  let reused := api_ts_reuse_memexec (api_memexec_extend_bases [] [1]) cur_in prev_out in
+  let m1 : base_id -> Z -> Z := fun _ _ => 0 in
+  let m2 : base_id -> Z -> Z := fun b p => if (b =? 1) && (p =? 0) then 1 else 0 in
+  api_ts_filter_memexec [] cur_in = api_ts_filter_memexec [] prev_in /\
+  api_zone_memb (ts_data reused) 1 0 = false /\
+  ~ gamma_single_rel env reused m1 m2 false /\
+  api_ts_filter_memexec (api_memexec_extend_bases [] [1]) cur_in <>
+  api_ts_filter_memexec (api_memexec_extend_bases [] [1]) prev_in.
+Proof. exact TaintEngineHooks.memexec_unextended_key_partial_array_unsound. Qed.
+
+Theorem api_partitions_must_merge_conservative_true : forall postdom cur partitions p s,
+  In p partitions -> In s p -> postdom cur s = true ->
+  api_partitions_must_merge postdom cur partitions = true.
+Proof. exact TaintEngineHooks.partitions_must_merge_conservative_true. Qed.
+
 Theorem api_partitions_must_merge_if_scope_closed : forall postdom cur sts st,
   In st sts -> wf_single st ->
   ts_is_in_tainted_scope st = true ->

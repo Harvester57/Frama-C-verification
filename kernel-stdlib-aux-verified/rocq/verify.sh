@@ -511,9 +511,10 @@ api_var_scanf_arg_dir api_var_scanf_arg_dir_upstream
 api_var_type_scanf_format api_var_infer_scanf_spec
 api_var_infer_scanf_spec_upstream api_var_static_string
 api_var_static_string_upstream api_var_printf_s_precond
-api_var_printf_s_precond_upstream api_var_parse_precision_literal
+api_var_printf_s_precond_upstream api_var_printf_s_precond_plan
+api_var_parse_precision_literal
 api_var_parse_precision_literal_upstream api_var_scanf_ensures_init
-api_var_scanf_ensures_init_upstream api_var_buffer_get
+api_var_scanf_ensures_init_upstream api_var_scanf_init_plan api_var_buffer_get
 api_var_buffer_get_upstream api_var_parse_scanset
 api_var_parse_scanset_upstream api_var_parse_scanf_spec
 api_var_format_of_ikind api_var_format_of_ikind_upstream
@@ -632,6 +633,15 @@ let () =
     (match api_var_format_of_ikind CIKInt128 with KErr KErrCrash -> false | _ -> true);
   check "Variadic __int128 upstream crashes"
     (api_var_format_of_ikind_upstream CIKInt128 = KErr KErrCrash);
+  check "Variadic #412 printf_s_precond_plan PStar"
+    (api_var_printf_s_precond_plan PStar =
+       VPlanAnd (VPlanOr (VPlanPrecLtZero, VPlanValidReadNStringDyn),
+                 VPlanOr (VPlanPrecGeZero, VPlanValidReadString)));
+  check "Variadic #412 scanf_init_plan %n omits"
+    (api_var_scanf_init_plan true false true (z 0) = (None, z 0));
+  check "Variadic #412 scanf_init_plan guards result"
+    (api_var_scanf_init_plan true false false (z 0) =
+       (Some (VPlanOr (VPlanResLe (z 0), VPlanInitialized)), z 1));
 
   (* Pillar 2: Analysis (KSA-ANA-02 field faddrof aliasing) *)
   let lv_field = LVar (z 1, false, OField (z 2, true, true, false, ONoOffset)) in

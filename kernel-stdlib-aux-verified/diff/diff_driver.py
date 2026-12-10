@@ -482,7 +482,7 @@ def run(a: argparse.Namespace) -> None:
         and pe["oracle_disagreements"] == 0
         and pe["oracle_lines"] == oracle_lines == 49
         and not uncovered
-        and len(covered) == len(mli_ops) == 201
+        and len(covered) == len(mli_ops) == 203
     )
     parts: dict[str, Any] = {
         "A": {
@@ -515,7 +515,7 @@ def run(a: argparse.Namespace) -> None:
         },
         "E": {
             "passed": e_ok,
-            "description": "extracted Kernel_stdlib_aux_core_rocq harness: 49-line oracle replay, 38 defect witnesses, sweeps, 24 mutants, 201/201 coverage",
+            "description": "extracted Kernel_stdlib_aux_core_rocq harness: 49-line oracle replay, 38 defect witnesses, sweeps, 24 mutants, 203/203 coverage",
             "oracle_lines": pe["oracle_lines"],
             "oracle_disagreements": pe["oracle_disagreements"],
             "witnesses": pe["witnesses"],

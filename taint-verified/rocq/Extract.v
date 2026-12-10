@@ -187,6 +187,10 @@ Print Assumptions TaintEngineHooks.memexec_extend_bases_keeps_logic_written.
 Print Assumptions TaintEngineHooks.memexec_extend_bases_keeps_c_bases.
 Print Assumptions TaintEngineHooks.ts_filter_memexec_extended_keeps_taint.
 Print Assumptions TaintEngineHooks.mt_reuse_extended_sound.
+Print Assumptions TaintEngineHooks.ts_filter_memexec_extended_key_agree.
+Print Assumptions TaintEngineHooks.ts_reuse_extended_key_preserves_partial_taint.
+Print Assumptions TaintEngineHooks.mt_reuse_extended_key_sound.
+Print Assumptions TaintEngineHooks.memexec_unextended_key_partial_array_unsound.
 Print Assumptions TaintEngineHooks.ss_scope_closes_at_false_iff.
 Print Assumptions TaintEngineHooks.ts_scope_kept_if_not_closing.
 Print Assumptions TaintEngineHooks.partitions_must_merge_if_scope_closed.
@@ -194,6 +198,7 @@ Print Assumptions TaintEngineHooks.ts_merge_partitions_wf.
 Print Assumptions TaintEngineHooks.ts_merge_partitions_sound.
 Print Assumptions TaintEngineHooks.ts_partition_merge_assign_sound.
 Print Assumptions TaintEngineHooks.ts_partition_merge_assign_strong_sound.
+Print Assumptions TaintEngineHooks.partitions_must_merge_conservative_true.
 Print Assumptions TaintEngineHooks.ts_slevel_postdom_fixed_is_merge.
 (* TaintCexp.v (31 theorems) *)
 Print Assumptions TaintCexp.ts_eval_deps_hc_eq.
@@ -227,7 +232,7 @@ Print Assumptions TaintCexp.mt_apply_auto_taint_hc_wf.
 Print Assumptions TaintCexp.eval_taint_leaf_sound.
 Print Assumptions TaintCexp.reduce_taint_pred_hc_wf.
 Print Assumptions TaintCexp.tzone_of_map_hc_wf.
-(* TaintApi.v (18 theorems) *)
+(* TaintApi.v (23 theorems) *)
 Print Assumptions TaintApi.api_ts_join_sound.
 Print Assumptions TaintApi.api_ts_is_included_sound.
 Print Assumptions TaintApi.api_mt_is_tainted_sound.
@@ -241,6 +246,11 @@ Print Assumptions TaintApi.api_mt_finalize_recursive_call_sound.
 Print Assumptions TaintApi.api_mt_auto_taint_buf_covers.
 Print Assumptions TaintApi.api_mt_reuse_extended_sound.
 Print Assumptions TaintApi.api_memexec_extend_bases_spec.
+Print Assumptions TaintApi.api_ts_filter_memexec_extended_key_agree.
+Print Assumptions TaintApi.api_ts_reuse_extended_key_preserves_partial_taint.
+Print Assumptions TaintApi.api_mt_reuse_extended_key_sound.
+Print Assumptions TaintApi.api_memexec_unextended_key_partial_array_unsound.
+Print Assumptions TaintApi.api_partitions_must_merge_conservative_true.
 Print Assumptions TaintApi.api_partitions_must_merge_if_scope_closed.
 Print Assumptions TaintApi.api_ts_partition_merge_assign_sound.
 Print Assumptions TaintApi.api_mt_join_hc_eq.
