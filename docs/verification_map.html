@@ -568,8 +568,8 @@
   <script>
     /* === BEGIN SYNCED DATA (keep aligned with README.md on every merge) === */
     const SUMMARY = {
-      upstreamRef: "Frama-C 35.0~~dev (438c6df4c2 / e9c3c961da) · Track B Rocq 9.2 + CompCert 3.18 · 48 Stages Merged · Unified Drop-In v6 + Hptmap + Eva-Ext",
-      subtitle: "Measured against upstream Frama-C source LoC after merging Stages 39-48 (all 6 soundness-critical pillars at 100% + Stage 47 Hptmap_core + Stage 48 KernelStdlibAux_core) and Unified Drop-In v6 + Kernel Hptmap + Eva-Ext (38 live cores, 312 live issues fixed, 0 unexpected regressions across 3,019 upstream tests in 57 suites). Click any module to inspect verified stages, defects, and remaining work.",
+      upstreamRef: "Frama-C 35.0~~dev (438c6df4c2 / e9c3c961da) · Track B Rocq 9.2 + CompCert 3.18 · 48 Stages Merged · Unified Drop-In v7 (46-Core Stack)",
+      subtitle: "Measured against upstream Frama-C source LoC after merging all 48 verified stages (all 6 soundness-critical pillars at 100%) and Unified Drop-In v7 (46 live cores — 100% of active standalone cores, 340 live GitHub issues fixed, 0 unexpected regressions across 3,019 upstream tests in 57 suites) plus fc-certc v2 Multi-TU and ARM64/RISC-V certification. Click any module to inspect verified stages, defects, and remaining work.",
       stages: 48,
       stageSplit: "32 Eva · 4 WP · 2 E-ACSL · 2 CIL · 1 RTE · 5 Kernel · 2 Analysis/Slicing Plugins",
       statements: 14243,
@@ -577,10 +577,10 @@
       defects: 439,
       soundnessDefects: 338,
       defectSplit: "65 crash/UB · 7 hangs · 25 precision · 4 valid C99 rejected",
-      liveCores: 38,
-      liveFixesSummary: "312 live issues fixed (34 Eva + 14 kernel + 29 Non-Eva + 52 v4 + 74 v5 + 4 Hptmap + 38 v6 + 67 Eva-Ext; 2,788/3,019 tests identical)",
-      liveNote: "Unified v6 + Kernel Hptmap + Eva-Ext merged on main (38 live cores across 57 upstream suites, 0 regressions; kernel Hptmap + 6 Eva plugins on Hptmap_core) · 10 standalone prototypes",
-      roadmapBadge: "6 of 6 core pillars at 100% (38/48 live)"
+      liveCores: 46,
+      liveFixesSummary: "340 live issues fixed (34 Eva + 14 kernel + 29 Non-Eva + 52 v4 + 74 v5 + 4 Hptmap + 38 v6 + 67 Eva-Ext + 28 Eva v7; 2,782/3,019 tests identical)",
+      liveNote: "Unified v7 merged on main (46/48 live cores across 57 upstream suites, 0 regressions; kernel Hptmap + 6 Eva plugins on Hptmap_core) · 100% of active standalone cores wired",
+      roadmapBadge: "6 of 6 core pillars at 100% (46/48 live)"
     };
 
     const MODULES = [
@@ -590,25 +590,25 @@
         subtitle: "plugins/eva + kernel/abstract_interp + lib/{arith,fp,zarith}",
         totalLoc: 79737,
         coreLoc: 73883,
-        liveLoc: 52699,
-        modelLoc: 21184,
+        liveLoc: 73883,
+        modelLoc: 0,
         remCoreLoc: 0,
         infraLoc: 5854,
         stagesCount: 32,
         statements: 10139,
         ops: 2221,
         defects: 178,
-        dropinSummary: "Unified v6 + Eva-Ext merged on main: 22 Eva/kernel cores wired live (8 Track 1 plugins, 6 backed by Hptmap_core + 6 Track 2 kernel cores + Engine taint hooks + 8 eva_ext cores: BuiltinsMem, InitScoping, Partitioning, LogicEval, LogicEvalExt, Numerors, Traces, Mthread). 34/34 Track 1/Engine + 67/67 Eva-Ext live issues + 23/23 kernel probes fixed, 109/109 simultaneous 8-domain cases sound, 0 regressions.",
+        dropinSummary: "Unified v7 merged on main: all 30 active Eva/kernel cores wired live (8 Track 1 plugins, 6 backed by Hptmap_core + 6 Track 2 kernel cores + Engine taint hooks + 8 eva_ext cores + final 8 eva_core_v7 cores: EvaInfra, ApronGlue, EvaGlue, MemExec, EvalTransfer, DomainProduct, SubdividedEval, Engine). 34/34 Track 1/Engine + 67/67 Eva-Ext + 41/41 Eva v7 cases + 23/23 kernel probes fixed, 109/109 simultaneous 8-domain cases sound, 0 regressions.",
         submodules: [
           { name: "Values, Intervals & Memory (abstract_interp + lib/arith+fp+zarith + eva/values+locations)", loc: 21638, status: "live", note: "Ival, Fval, Offsetmap, Cvalue, Model, BuiltinsFloat — all 6 Track 2 kernel cores live (23/23 probes sound, 668/671 tests identical + 3 #7 soundness fixes)" },
-          { name: "Abstract Domains (eva/domains)", loc: 20675, status: "live", note: "Octagons, Gauges, Equality (#198 fixed), Multidim(+Glue), Bitwise, Taint, SymbolicLocs, InoutSign, Numerors (live), Traces (live), ApronGlue — 8 live Track 1 plugins + Numerors/Traces wired in eva_ext_patch" },
-          { name: "Interpreter Engine, Partitioning, Builtins & ACSL Eval", loc: 21184, status: "model", note: "BuiltinsMem (#49-#56), InitScoping (#62-#67), Partitioning (#68-#71), LogicEval(+Ext) (#82-#94, #123-#129) + Engine taint hooks wired live; Engine, RichEngine, MemExec, SubdividedEval, DomainProduct, EvalTransfer, EvaInfra standalone" },
+          { name: "Abstract Domains (eva/domains)", loc: 20675, status: "live", note: "Octagons, Gauges, Equality (#198 fixed), Multidim(+Glue), Bitwise, Taint, SymbolicLocs, InoutSign, Numerors (live), Traces (live), ApronGlue (live #118-#122) — 8 live Track 1 plugins + Numerors/Traces/ApronGlue/native fixes wired across eva_ext + eva_core_v7" },
+          { name: "Interpreter Engine, Partitioning, Builtins & ACSL Eval", loc: 21184, status: "live", note: "100% of active cores wired live across eva_ext_patch (BuiltinsMem, InitScoping, Partitioning, LogicEval, LogicEvalExt) + eva_core_v7_patch (Engine, MemExec, SubdividedEval, DomainProduct, EvalTransfer, EvaInfra); RichEngine is a proof-only model" },
           { name: "Concurrency (eva/mthread)", loc: 7038, status: "live", note: "Mthread_core wired live in eva_ext_patch (#95-#103 fixed, 0 regressions)" },
-          { name: "Top-Level Eva Driver, Glue & Adapter Invariants (Stage 36 EvaGlue_core)", loc: 3348, status: "live", note: "Alarmset, Eval monads, domain product, Equality_domain.coop_eval (#198 fixed live in verified-equality), -eva-precision (#216), drop-in adapter invariants" },
+          { name: "Top-Level Eva Driver, Glue & Adapter Invariants (Stage 36 EvaGlue_core)", loc: 3348, status: "live", note: "Wired live in eva_core_v7_patch: Alarmset, Eval monads, domain product, Equality_domain.coop_eval (#198 native + verified-equality), -eva-precision (#216), shift diagnostic (#217), help text (#218)" },
           { name: "Server API & Legacy UI/Compat", loc: 5854, status: "infra", note: "eva/src/server_api (2,087) + eva/src/legacy (3,767)" }
         ],
         nextActions: [
-          "Wire remaining 7 standalone Eva engine/infra cores as needed",
+          "All 30 active Eva/kernel cores are wired live in frama-c-verified (46-core stack)!",
           "Package confirmed Eva defects for upstream Frama-C filing"
         ]
       },
@@ -774,12 +774,12 @@
     const ROADMAP = [
       {
         rank: "Priority 1",
-        stage: "Live Drop-In Adoption (Unified v6 + Hptmap + Eva-Ext merged — 38/48 cores live)",
-        module: "Remaining 10 Standalone Eva Engine/Infra/Apron Cores + Real-World Scaling",
+        stage: "Live Drop-In Adoption (Unified v7 merged — 46/48 cores live, 100% of active cores)",
+        module: "Adapter TCB Reduction, Hptmap Staging & Real-World Scaling",
         loc: 0,
-        impact: "Production Impact (All 6 Soundness-Critical Pillars Live)",
-        files: "dropin-integration/ (38 of 48 cores live; 312 live issues fixed, 0 unexpected regressions across 3,019 upstream tests in 57 suites; kernel Hptmap + 6 Eva plugins on Hptmap_core)",
-        why: "38 of 48 verified cores are now live in frama-c-verified eliminating 312 distinct live GitHub issues with 0 unexpected regressions across 57 upstream ptests suites, and post-Stage B/C real-world benchmarks eliminated all OOMs (oscs_microstrain 32.8 GiB OOM -> 569 MiB, sqlite_core_50k 15.6x faster)."
+        impact: "Production Impact (All 6 Soundness-Critical Pillars + All Active Eva Cores Live)",
+        files: "dropin-integration/ (46 of 48 cores live; 340 live GitHub issues fixed, 0 unexpected regressions across 3,019 upstream tests in 57 suites; fc-certc v2 Multi-TU + ARM64/RISC-V)",
+        why: "All 46 active verified cores are now live in frama-c-verified eliminating 340 distinct live GitHub issues with 0 unexpected regressions across 57 upstream ptests suites, post-Stage B/C real-world benchmarks eliminated all OOMs, and fc-certc v2 certifies single-TU, Multi-TU, and x86_64/aarch64/riscv64 binaries against stock CompCert 3.18."
       },
       {
         rank: "Parallel Track",
