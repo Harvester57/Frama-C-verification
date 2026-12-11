@@ -4,10 +4,11 @@ From Stdlib Require Import ZArith.
 From Corelib Require BinNums.PosDef BinNums.NatDef BinNums.IntDef.
 From Flocq Require Import IEEE754.BinarySingleNaN.
 From IvalVerified Require Import IvalSpec.
-From FvalVerified Require Import FvalFloat FvalSpec.
+From FvalVerified Require Import FvalFloat FvalSpec FvalBits.
 From CvalueVerified Require Import
   CvalTypes IntSet IvalUnified CvalSpec CvalLattice CvalPointerArith
   CvalForwardBackward CvalApi CvalCompCertBridge CvalOffsetmapBridge
+  IntValExt IntValBitwise IvalExt CvalExt CvalApiExt
   NegativeWitnesses.
 
 (** ========================================================================= *)
@@ -485,6 +486,156 @@ Print Assumptions NegativeWitnesses.refute_buggy_backward_binop_float.
 Print Assumptions NegativeWitnesses.fixed_backward_binop_satisfies_spec.
 Print Assumptions NegativeWitnesses.refute_buggy_ival_widen_int_float.
 Print Assumptions NegativeWitnesses.fixed_ival_widen_int_float_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_ival_intersects_bottom.
+Print Assumptions NegativeWitnesses.refute_buggy_ival_intersects_nan_unsound.
+Print Assumptions NegativeWitnesses.refute_buggy_ival_intersects_signed_zeros.
+Print Assumptions NegativeWitnesses.fixed_ival_intersects_satisfies_spec.
+
+(* IntValExt (55 theorems - all discrete) *)
+Print Assumptions IntValExt.is_remove_wf.
+Print Assumptions IntValExt.is_subdivide_spec.
+Print Assumptions IntValExt.join_set_and_itv_wf.
+Print Assumptions IntValExt.join_set_and_itv_sound.
+Print Assumptions IntValExt.iv_join_v2_wf.
+Print Assumptions IntValExt.iv_join_v2_sound.
+Print Assumptions IntValExt.iv_join_int_v2_wf.
+Print Assumptions IntValExt.iv_join_int_v2_sound.
+Print Assumptions IntValExt.iv_diff_if_one_wf.
+Print Assumptions IntValExt.iv_diff_if_one_sound.
+Print Assumptions IntValExt.iv_backward_comp_int_left_full_wf.
+Print Assumptions IntValExt.iv_backward_comp_int_left_full_sound.
+Print Assumptions IntValExt.iv_widen_full_wf.
+Print Assumptions IntValExt.iv_widen_full_sound.
+Print Assumptions IntValExt.iv_cardinal_int_exact.
+Print Assumptions IntValExt.iv_intersects_iff.
+Print Assumptions IntValExt.iv_link_wf.
+Print Assumptions IntValExt.iv_link_sound.
+Print Assumptions IntValExt.iv_add_under_wf.
+Print Assumptions IntValExt.iv_add_under_sound.
+Print Assumptions IntValExt.iv_add_singleton_wf.
+Print Assumptions IntValExt.iv_add_singleton_sound.
+Print Assumptions IntValExt.iv_neg_wf.
+Print Assumptions IntValExt.iv_neg_sound.
+Print Assumptions IntValExt.iv_abs_wf.
+Print Assumptions IntValExt.iv_abs_sound.
+Print Assumptions IntValExt.iv_scale_wf.
+Print Assumptions IntValExt.iv_scale_sound.
+Print Assumptions IntValExt.iv_scale_div_wf.
+Print Assumptions IntValExt.iv_scale_div_sound.
+Print Assumptions IntValExt.iv_scale_div_under_wf.
+Print Assumptions IntValExt.iv_scale_div_under_sound.
+Print Assumptions IntValExt.iv_scale_rem_wf.
+Print Assumptions IntValExt.iv_scale_rem_sound.
+Print Assumptions IntValExt.iv_subdivide_spec.
+Print Assumptions IntValExt.iv_extract_bits_wf.
+Print Assumptions IntValExt.iv_extract_bits_sound.
+Print Assumptions IntValExt.iv_create_all_values_wf.
+Print Assumptions IntValExt.iv_create_all_values_sound.
+Print Assumptions IntValExt.iv_all_values_sound.
+Print Assumptions IntValExt.iv_complement_under_wf.
+Print Assumptions IntValExt.iv_complement_under_sound.
+Print Assumptions IntValExt.iv_add_int_v2_wf.
+Print Assumptions IntValExt.iv_add_int_v2_sound.
+Print Assumptions IntValExt.iv_sub_int_v2_wf.
+Print Assumptions IntValExt.iv_sub_int_v2_sound.
+Print Assumptions IntValExt.iv_mul_v2_wf.
+Print Assumptions IntValExt.iv_mul_v2_sound.
+Print Assumptions IntValExt.iv_div_generic_v2_wf.
+Print Assumptions IntValExt.iv_div_generic_v2_sound.
+Print Assumptions IntValExt.iv_c_rem_v2_wf.
+Print Assumptions IntValExt.iv_c_rem_v2_sound.
+Print Assumptions IntValExt.iv_shift_aux_v2_wf.
+Print Assumptions IntValExt.iv_shift_left_v2_sound.
+Print Assumptions IntValExt.iv_shift_right_v2_sound.
+
+(* IntValBitwise (18 theorems - all discrete, incl. 6 CompCert 3.18 bridges) *)
+Print Assumptions IntValBitwise.compute_modulo_sound.
+Print Assumptions IntValBitwise.compute_bound_sound.
+Print Assumptions IntValBitwise.compute_small_set_wf.
+Print Assumptions IntValBitwise.compute_small_set_sound.
+Print Assumptions IntValBitwise.iv_bitwise_precise_wf.
+Print Assumptions IntValBitwise.iv_bitwise_precise_sound.
+Print Assumptions IntValBitwise.iv_bitwise_and_precise_wf.
+Print Assumptions IntValBitwise.iv_bitwise_and_precise_sound.
+Print Assumptions IntValBitwise.iv_bitwise_or_precise_wf.
+Print Assumptions IntValBitwise.iv_bitwise_or_precise_sound.
+Print Assumptions IntValBitwise.iv_bitwise_xor_precise_wf.
+Print Assumptions IntValBitwise.iv_bitwise_xor_precise_sound.
+Print Assumptions IntValBitwise.compcert_iv_bitwise_and_unsigned_sound.
+Print Assumptions IntValBitwise.compcert_iv_bitwise_and_signed_sound.
+Print Assumptions IntValBitwise.compcert_iv_bitwise_or_unsigned_sound.
+Print Assumptions IntValBitwise.compcert_iv_bitwise_or_signed_sound.
+Print Assumptions IntValBitwise.compcert_iv_bitwise_xor_unsigned_sound.
+Print Assumptions IntValBitwise.compcert_iv_bitwise_xor_signed_sound.
+
+(* IvalExt (19 theorems - all discrete, incl. 4 CompCert 3.18 float-bits bridges) *)
+Print Assumptions IvalExt.ival_narrow_full_wf.
+Print Assumptions IvalExt.ival_narrow_full_sound.
+Print Assumptions IvalExt.ival_intersects_v2_exact.
+Print Assumptions IvalExt.ival_reinterpret_as_int_v2_wf.
+Print Assumptions IvalExt.ival_reinterpret_as_int_v2_sound_int.
+Print Assumptions IvalExt.ival_reinterpret_as_int_v2_sound_f32.
+Print Assumptions IvalExt.ival_reinterpret_as_int_v2_sound_f64.
+Print Assumptions IvalExt.compcert_ival_reinterpret_f32_signed_sound.
+Print Assumptions IvalExt.compcert_ival_reinterpret_f32_unsigned_sound.
+Print Assumptions IvalExt.compcert_ival_reinterpret_f64_signed_sound.
+Print Assumptions IvalExt.compcert_ival_reinterpret_f64_unsigned_sound.
+Print Assumptions IvalExt.ival_extract_bits_v2_wf.
+Print Assumptions IvalExt.ival_extract_bits_v2_sound_int.
+Print Assumptions IvalExt.ival_extract_bits_v2_sound_f32.
+Print Assumptions IvalExt.ival_extract_bits_v2_sound_f64.
+Print Assumptions IvalExt.ival_subdivide_spec.
+Print Assumptions IvalExt.ival_cardinal_zero_or_one_int_iff.
+Print Assumptions IvalExt.ival_cardinal_zero_or_one_f32_iff.
+Print Assumptions IvalExt.ival_cardinal_zero_or_one_f64_iff.
+
+(* CvalExt (36 theorems - all discrete) *)
+Print Assumptions CvalExt.cv_contains_zero_v2_sound_int.
+Print Assumptions CvalExt.cv_contains_zero_v2_sound_oob_ptr.
+Print Assumptions CvalExt.cv_intersects_v2_exact.
+Print Assumptions CvalExt.cv_forward_comp_int_v2_sound_int.
+Print Assumptions CvalExt.cv_forward_comp_int_v2_sound_same_ptr.
+Print Assumptions CvalExt.cv_diff_if_one_wf.
+Print Assumptions CvalExt.cv_diff_if_one_sound_int.
+Print Assumptions CvalExt.cv_diff_if_one_sound_ptr.
+Print Assumptions CvalExt.cv_backward_comp_int_left_v2_wf.
+Print Assumptions CvalExt.cv_backward_comp_int_left_v2_sound_int.
+Print Assumptions CvalExt.cv_cast_int_to_int_v2_wf.
+Print Assumptions CvalExt.cv_cast_int_to_int_v2_sound_int.
+Print Assumptions CvalExt.cv_cast_int_to_int_v2_sound_ptr.
+Print Assumptions CvalExt.cv_reinterpret_as_int_v2_wf.
+Print Assumptions CvalExt.cv_reinterpret_as_int_v2_sound_int.
+Print Assumptions CvalExt.cv_add_untyped_v2_wf.
+Print Assumptions CvalExt.cv_add_untyped_v2_sound_int.
+Print Assumptions CvalExt.cv_add_untyped_v2_sound_ptr_int.
+Print Assumptions CvalExt.cv_add_untyped_under_wf.
+Print Assumptions CvalExt.cv_sub_untyped_pointwise_v2_wf.
+Print Assumptions CvalExt.cv_sub_untyped_pointwise_v2_sound_same_ptr.
+Print Assumptions CvalExt.cv_bitwise_or_v2_wf.
+Print Assumptions CvalExt.cv_bitwise_or_v2_sound_int.
+Print Assumptions CvalExt.cv_bitwise_and_v2_wf.
+Print Assumptions CvalExt.cv_bitwise_and_v2_sound_int.
+Print Assumptions CvalExt.cv_bitwise_xor_v2_wf.
+Print Assumptions CvalExt.cv_bitwise_xor_v2_sound_int.
+Print Assumptions CvalExt.cv_extract_bits_v2_wf.
+Print Assumptions CvalExt.cv_extract_bits_v2_sound_int.
+Print Assumptions CvalExt.cv_shift_bits_v2_wf.
+Print Assumptions CvalExt.cv_shift_bits_v2_sound_int.
+Print Assumptions CvalExt.cv_merge_distinct_bits_v2_wf.
+Print Assumptions CvalExt.cv_merge_distinct_bits_v2_sound_int.
+Print Assumptions CvalExt.cv_all_values_v2_sound.
+Print Assumptions CvalExt.cv_anisotropic_cast_v2_wf.
+Print Assumptions CvalExt.cv_anisotropic_cast_v2_sound_int.
+
+(* CvalApiExt (8 theorems - all discrete) *)
+Print Assumptions CvalApiExt.api_iv_join_v2_sound.
+Print Assumptions CvalApiExt.api_iv_bitwise_and_precise_sound.
+Print Assumptions CvalApiExt.api_iv_bitwise_or_precise_sound.
+Print Assumptions CvalApiExt.api_iv_bitwise_xor_precise_sound.
+Print Assumptions CvalApiExt.api_ival_narrow_full_sound.
+Print Assumptions CvalApiExt.api_ival_intersects_v2_exact.
+Print Assumptions CvalApiExt.api_cv_contains_zero_v2_sound.
+Print Assumptions CvalApiExt.api_cv_intersects_v2_exact.
 
 (** ========================================================================= *)
 (** Native OCaml + Zarith_shim + Float_shim extraction directives             *)
@@ -599,6 +750,12 @@ Extract Inlined Constant Corelib.BinNums.NatDef.N.compare => "Zarith_shim.z_comp
 Extract Inlined Constant Corelib.BinNums.NatDef.N.leb => "Zarith_shim.z_leb".
 Extract Inlined Constant Corelib.BinNums.NatDef.N.pos_div_eucl => "Zarith_shim.z_fdiv_rem".
 Extract Inlined Constant Init.Nat.add => "(+)".
+Extract Inlined Constant Init.Nat.sub => "(fun a b -> let d = a - b in if d < 0 then 0 else d)".
+Extract Inlined Constant Init.Nat.max => "Stdlib.max".
+Extract Inlined Constant Nat.sub => "(fun a b -> let d = a - b in if d < 0 then 0 else d)".
+Extract Inlined Constant Nat.max => "Stdlib.max".
+Extract Inlined Constant Nat.ltb => "(<)".
+Extract Inlined Constant Nat.div => "(fun a b -> if b = 0 then 0 else a / b)".
 Extract Inlined Constant BinPos.Pos.add => "Zarith_shim.z_add".
 Extract Inlined Constant BinPos.Pos.add_carry => "(fun a b -> Zarith_shim.z_succ (Zarith_shim.z_add a b))".
 Extract Inlined Constant BinPos.Pos.mul => "Zarith_shim.z_mul".
@@ -696,6 +853,10 @@ Extract Inlined Constant IvalUnified.flt_floor_to_Z =>
   "(fun _ _ x -> Float_shim.f_trunc_to_Z (Float_shim.f_floor x))".
 Extract Inlined Constant IvalUnified.flt_ceil_to_Z =>
   "(fun _ _ x -> Float_shim.f_trunc_to_Z (Float_shim.f_ceil x))".
+Extract Inlined Constant FvalBits.fb_flt32_to_bits =>
+  "(fun f -> let b = Int32.bits_of_float f in let rec go i acc = if i < 0 then acc else let bit = Int32.logand (Int32.shift_right_logical b i) 1l in go (i - 1) (if bit = 0l then Zarith_shim.z_double acc else Zarith_shim.z_succ_double acc) in go 31 Zarith_shim.z_zero)".
+Extract Inlined Constant FvalBits.fb_flt64_to_bits =>
+  "(fun f -> let b = Int64.bits_of_float f in let rec go i acc = if i < 0 then acc else let bit = Int64.logand (Int64.shift_right_logical b i) 1L in go (i - 1) (if bit = 0L then Zarith_shim.z_double acc else Zarith_shim.z_succ_double acc) in go 63 Zarith_shim.z_zero)".
 
 Extraction "cvalue_core_rocq.ml"
   (* Section 1: Unified Ival operations (43 operations) *)
@@ -806,4 +967,66 @@ Extraction "cvalue_core_rocq.ml"
   CvalApi.api_reinterpret
   CvalApi.api_backward_unop
   CvalApi.api_backward_binop
-  CvalApi.api_backward_cast.
+  CvalApi.api_backward_cast
+  (* Section 4: Wave 2 extended Int_val operations (33 operations) *)
+  CvalApiExt.api_iv_join_v2
+  CvalApiExt.api_iv_join_int_v2
+  CvalApiExt.api_iv_diff_if_one
+  CvalApiExt.api_iv_diff
+  CvalApiExt.api_iv_backward_comp_int_left_full
+  CvalApiExt.api_iv_widen_full
+  CvalApiExt.api_iv_cardinal
+  CvalApiExt.api_iv_intersects
+  CvalApiExt.api_iv_link
+  CvalApiExt.api_iv_add_under
+  CvalApiExt.api_iv_add_singleton
+  CvalApiExt.api_iv_neg
+  CvalApiExt.api_iv_abs
+  CvalApiExt.api_iv_scale
+  CvalApiExt.api_iv_scale_div
+  CvalApiExt.api_iv_scale_div_under
+  CvalApiExt.api_iv_scale_rem
+  CvalApiExt.api_iv_subdivide
+  CvalApiExt.api_iv_extract_bits
+  CvalApiExt.api_iv_create_all_values
+  CvalApiExt.api_iv_all_values
+  CvalApiExt.api_iv_complement_under
+  CvalApiExt.api_iv_add_int_v2
+  CvalApiExt.api_iv_sub_int_v2
+  CvalApiExt.api_iv_mul_v2
+  CvalApiExt.api_iv_div_v2
+  CvalApiExt.api_iv_ediv_v2
+  CvalApiExt.api_iv_c_rem_v2
+  CvalApiExt.api_iv_shift_left_v2
+  CvalApiExt.api_iv_shift_right_v2
+  CvalApiExt.api_iv_bitwise_and_precise
+  CvalApiExt.api_iv_bitwise_or_precise
+  CvalApiExt.api_iv_bitwise_xor_precise
+  (* Section 5: Wave 2 extended Ival operations (7 operations) *)
+  CvalApiExt.api_ival_narrow_full
+  CvalApiExt.api_ival_intersects_v2
+  CvalApiExt.api_ival_reinterpret_as_int_v2
+  CvalApiExt.api_ival_extract_bits_v2
+  CvalApiExt.api_ival_subdivide
+  CvalApiExt.api_ival_cardinal
+  CvalApiExt.api_ival_cardinal_zero_or_one
+  (* Section 6: Wave 2 extended Cvalue.V operations (19 operations) *)
+  CvalApiExt.api_cv_contains_zero_v2
+  CvalApiExt.api_cv_cardinal_zero_or_one_v2
+  CvalApiExt.api_cv_intersects_v2
+  CvalApiExt.api_cv_forward_comp_int_v2
+  CvalApiExt.api_cv_diff_if_one
+  CvalApiExt.api_cv_backward_comp_int_left_v2
+  CvalApiExt.api_cv_cast_int_to_int_v2
+  CvalApiExt.api_cv_reinterpret_as_int_v2
+  CvalApiExt.api_cv_add_untyped_v2
+  CvalApiExt.api_cv_add_untyped_under
+  CvalApiExt.api_cv_sub_untyped_pointwise_v2
+  CvalApiExt.api_cv_bitwise_or_v2
+  CvalApiExt.api_cv_bitwise_and_v2
+  CvalApiExt.api_cv_bitwise_xor_v2
+  CvalApiExt.api_cv_extract_bits_v2
+  CvalApiExt.api_cv_shift_bits_v2
+  CvalApiExt.api_cv_merge_distinct_bits_v2
+  CvalApiExt.api_cv_all_values_v2
+  CvalApiExt.api_cv_anisotropic_cast_v2.

@@ -3,7 +3,7 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 47.974,
+  "build_time_seconds": 61.409,
   "admitted_count": 0,
   "zero_custom_axioms": true,
   "zero_axioms_core": true,
@@ -11,9 +11,9 @@
   "zero_assert_false": true,
   "zero_physical_equality": true,
   "zero_mutable_refs": true,
-  "exported_operations_count": 116,
-  "assumptions_checked": 327,
-  "closed_under_global_context_count": 320,
+  "exported_operations_count": 166,
+  "assumptions_checked": 405,
+  "closed_under_global_context_count": 398,
   "stdlib_reals_only_count": 7,
   "allowed_stdlib_reals_axioms": [
     "ClassicalDedekindReals.sig_forall_dec",
@@ -22,47 +22,56 @@
     "FunctionalExtensionality.functional_extensionality_dep"
   ],
   "unexpected_axioms": [],
-  "theorem_count": 327,
-  "lemma_count": 368,
-  "total_proved_statements": 695,
+  "theorem_count": 405,
+  "lemma_count": 403,
+  "total_proved_statements": 808,
   "theorems_by_file": {
     "ModelTypes.v": 0,
     "MemoryZone.v": 46,
     "LocationsSpec.v": 51,
+    "LocationsExt.v": 24,
     "LmapBitwise.v": 65,
     "LmapModel.v": 67,
-    "ModelApi.v": 39,
-    "ModelCompCertBridge.v": 28,
-    "NegativeWitnesses.v": 31,
+    "LmapParam.v": 23,
+    "LmapBitwiseExt.v": 16,
+    "ModelApi.v": 44,
+    "ModelCompCertBridge.v": 35,
+    "NegativeWitnesses.v": 34,
     "Extract.v": 0
   },
   "lemmas_by_file": {
     "ModelTypes.v": 43,
     "MemoryZone.v": 55,
     "LocationsSpec.v": 77,
+    "LocationsExt.v": 30,
     "LmapBitwise.v": 48,
     "LmapModel.v": 92,
+    "LmapParam.v": 0,
+    "LmapBitwiseExt.v": 4,
     "ModelApi.v": 0,
     "ModelCompCertBridge.v": 26,
-    "NegativeWitnesses.v": 27,
+    "NegativeWitnesses.v": 28,
     "Extract.v": 0
   },
-  "rocq_loc_total": 11766,
+  "rocq_loc_total": 14881,
   "rocq_loc_by_file": {
     "ModelTypes.v": 930,
     "MemoryZone.v": 1344,
     "LocationsSpec.v": 1777,
+    "LocationsExt.v": 1015,
     "LmapBitwise.v": 1916,
     "LmapModel.v": 2447,
-    "ModelApi.v": 496,
-    "ModelCompCertBridge.v": 1176,
-    "NegativeWitnesses.v": 1082,
-    "Extract.v": 598
+    "LmapParam.v": 912,
+    "LmapBitwiseExt.v": 597,
+    "ModelApi.v": 717,
+    "ModelCompCertBridge.v": 1326,
+    "NegativeWitnesses.v": 1164,
+    "Extract.v": 736
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/model_core_rocq.ml": 5373,
-    "extracted/model_core_rocq.mli": 1374
+    "extracted/model_core_rocq.ml": 6775,
+    "extracted/model_core_rocq.mli": 1774
   },
   "negative_witnesses": {
     "bug_memory_zone_of_bases_extra_bit": "refuted",
@@ -75,7 +84,8 @@
     "bug_lmap_bitwise_is_included_fast_path": "refuted",
     "bug_lmap_bitwise_add_binding_loc_exact_imprecise": "refuted",
     "bug_base_offset_for_validity_bitfield_false": "refuted",
-    "bug_lmap_write_empty_base": "refuted"
+    "bug_lmap_write_empty_base": "refuted",
+    "bug_lmap_paste_offsetmap_oob_non_bottom": "refuted"
   },
   "negative_witness_details": {
     "bug_memory_zone_of_bases_extra_bit": {
@@ -178,6 +188,15 @@
       "fixed_theorems": [
         "fixed_lmap_write_empty_base_satisfies_spec"
       ]
+    },
+    "bug_lmap_paste_offsetmap_oob_non_bottom": {
+      "diff_report_id": "bug_lmap_paste_all_invalid_unchanged",
+      "refutations": [
+        "refute_buggy_lmap_paste_offsetmap_oob_non_bottom"
+      ],
+      "fixed_theorems": [
+        "fixed_lmap_paste_offsetmap_oob_non_bottom_satisfies_spec"
+      ]
     }
   },
   "compcert_bridge": {
@@ -198,7 +217,7 @@
       "big_endian",
       "little_endian"
     ],
-    "bridge_theorem_count": 28,
+    "bridge_theorem_count": 35,
     "bridge_lemma_count": 26,
     "zero_custom_axioms": true
   },

@@ -1,15 +1,23 @@
 From Stdlib Require Import ZArith List Bool.
 From Flocq Require Import IEEE754.BinarySingleNaN.
 From FvalVerified Require Import
-  FvalFloat FvalSpec FvalLattice FvalArith FvalBackward FvalCast.
+  FvalFloat FvalSpec FvalLattice FvalArith FvalBackward FvalCast FvalExt FvalBits.
 
 Open Scope Z_scope.
 
-(** Unified extraction API matching the 45-operation [FVAL_CORE] OCaml signature
-    over [fprec = Single | Double].
+(** Unified extraction API matching the extended 54-operation [FVAL_CORE] OCaml
+    signature over [fprec = Single | Double].
     All precision-indexed operations dispatch uniformly through [prec_of] and
     [emax_of] without dependent type casts, ensuring zero [Obj.magic] in
-    extracted OCaml. *)
+    extracted OCaml.
+
+    Explicit scope boundary: [Single] (IEEE-754 binary32) and [Double]
+    (IEEE-754 binary64) are covered exhaustively across all operations
+    (including all 4 [Single]/[Double] pairs in [forward_cast] and
+    [backward_cast]). Frama-C's [Long_Double] (platform-dependent x87/quad)
+    and [Real] (unbounded mathematical reals) precisions are outside the
+    IEEE-754 binary32/binary64 scope and intentionally fall back to native
+    Frama-C at the OCaml adapter boundary. *)
 
 Definition default_prec : Z := prec_of Double.
 Definition default_emax : Z := emax_of Double.
@@ -283,3 +291,46 @@ Proof.
   - exact (backward_cast_d2s_sound v x Hwf Hx).
   - exact (backward_cast_id_sound _ _ v x Hx).
 Qed.
+
+(** ========================================================================= *)
+(** Wave 1 Track 2 closure operations (9 additional operations -> 54 total)   *)
+(** ========================================================================= *)
+
+Definition is_singleton (v : fval default_prec default_emax) : bool :=
+  FvalExt.is_singleton default_prec default_emax v.
+
+Definition has_greater_min_bound
+  (v1 v2 : fval default_prec default_emax) : comparison :=
+  FvalExt.has_greater_min_bound default_prec default_emax v1 v2.
+
+Definition has_smaller_max_bound
+  (v1 v2 : fval default_prec default_emax) : comparison :=
+  FvalExt.has_smaller_max_bound default_prec default_emax v1 v2.
+
+Definition next_float_frama (p : fprec)
+  (x : flt (prec_of p) (emax_of p)) : flt (prec_of p) (emax_of p) :=
+  FvalExt.flt_next_frama (prec_of p) (emax_of p)
+    (prec_of_gt_1 p) (prec_of_lt_emax p) x.
+
+Definition prev_float_frama (p : fprec)
+  (x : flt (prec_of p) (emax_of p)) : flt (prec_of p) (emax_of p) :=
+  FvalExt.flt_prev_frama (prec_of p) (emax_of p)
+    (prec_of_gt_1 p) (prec_of_lt_emax p) x.
+
+Definition widen_hints (p : fprec)
+  (hints : list (flt (prec_of Double) (emax_of Double)))
+  (v1 v2 : fval (prec_of p) (emax_of p)) : fval (prec_of p) (emax_of p) :=
+  FvalExt.widen_hints p hints v1 v2.
+
+Definition subdivide (p : fprec) (v : fval (prec_of p) (emax_of p))
+  : option (fval (prec_of p) (emax_of p) * fval (prec_of p) (emax_of p)) :=
+  FvalExt.fval_subdivide (prec_of p) (emax_of p)
+    (prec_of_gt_1 p) (prec_of_lt_emax p) v.
+
+Definition bits_of_float32_list
+  (v : fval (prec_of Single) (emax_of Single)) : list (Z * Z) :=
+  FvalBits.bits_of_float32_list v.
+
+Definition bits_of_float64_list
+  (v : fval (prec_of Double) (emax_of Double)) : list (Z * Z) :=
+  FvalBits.bits_of_float64_list v.

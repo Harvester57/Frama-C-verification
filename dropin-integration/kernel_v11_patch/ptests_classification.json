@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "layer": "kernel_v11_patch",
+  "baseline": "Layer 15 (50-core unified stack through glue_v10_patch)",
+  "suites_evaluated": [
+    "plugins/eva/tests/value",
+    "plugins/eva/tests/float",
+    "plugins/eva/tests/builtins",
+    "plugins/eva/tests/idct",
+    "tests/misc",
+    "tests/spec",
+    "tests/syntax"
+  ],
+  "total_logs_compared": 3258,
+  "new_crashes": 0,
+  "unexpected_regressions": 0,
+  "classified_diffs": [
+    {
+      "log": "_build/default/plugins/eva/tests/value/result/offsetmap.0.res.log",
+      "category": "sound_precision_improvement",
+      "verified_core": "Offsetmap_core_rocq.om_weak_update_node_step",
+      "summary": "Tightens single-block weak isotropic byte writes in offsetmap.i:90 ([-2147483648..2147483647] -> {0; 1; 256; 257}) and offsetmap.i:104 ([-32768..32767] -> {0; 1; 256; 257}) while preserving all memory-access and pointer-comparison alarms at line 95 and fixing residual #7 straddling weak isotropic writes."
+    },
+    {
+      "log": "_build/default/plugins/eva/tests/value/result/offsetmap.1.res.log",
+      "category": "sound_precision_improvement",
+      "verified_core": "Offsetmap_core_rocq.om_weak_update_node_step",
+      "summary": "Preserves per-block alignment on weak isotropic writes to TT[0..2] instead of collapsing TT[0][8..31]..TT[2][0..7] to [--..--]."
+    },
+    {
+      "log": "_build/default/plugins/eva/tests/value/result/offsetmap.2.res.log",
+      "category": "sound_precision_improvement",
+      "verified_core": "Offsetmap_core_rocq.om_weak_update_node_step",
+      "summary": "Same verified single-block weak isotropic precision improvement as offsetmap.0 under alternate test configuration."
+    },
+    {
+      "log": "_build/default/plugins/eva/tests/float/result/nonlin.1.res.log",
+      "category": "sound_subdivision_midpoint_delta",
+      "verified_core": "Fval_core_rocq.subdivide",
+      "summary": "1-ULP sound lower-bound shift (-0x1.8effffffffff8p1 vs -0x1.8effffffffff7p1) under -eva-subdivide-non-linear because verified Fval_core_rocq.subdiv_avg_candidate rounds midpoint downward (DN) rather than OCaml default round-to-nearest-even (NE); both sub-intervals exhaustively partition the interval."
+    },
+    {
+      "log": "_build/default/plugins/eva/tests/float/result/nonlin.2.res.log",
+      "category": "sound_subdivision_midpoint_delta",
+      "verified_core": "Fval_core_rocq.subdivide",
+      "summary": "Same 1-ULP sound downward-rounded subdivision midpoint shift as nonlin.1."
+    }
+  ]
+}

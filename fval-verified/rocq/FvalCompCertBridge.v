@@ -19,11 +19,11 @@
       undefined-behavior guards against CompCert [Integers.Int] and [Integers.Int64]). *)
 
 From Stdlib Require Import ZArith Lia Bool Eqdep_dec.
-From Flocq Require Import Core.Core IEEE754.BinarySingleNaN.
+From Flocq Require Import Core.Core IEEE754.BinarySingleNaN IEEE754.Bits.
 From Flocq Require IEEE754.Binary.
 From compcert.lib Require Import Integers Floats IEEE754_extra.
 From FvalVerified Require Import
-  FvalFloat FvalSpec FvalLattice FvalArith FvalBackward FvalCast FvalApi.
+  FvalFloat FvalSpec FvalLattice FvalArith FvalBackward FvalCast FvalExt FvalBits FvalApi.
 
 Open Scope Z_scope.
 
@@ -1044,4 +1044,112 @@ Proof.
   apply FvalCast.cast_float_to_int_sound with
     (x := Binary.B2BSN (prec_of Single) (emax_of Single) x);
     try assumption; try (apply prec_of_gt_1); try (apply prec_of_lt_emax); lia.
+Qed.
+
+(** ========================================================================= *)
+(** Part 6: Upstream CompCert 3.18 IEEE-754 bit-level & subdivide bridges     *)
+(**   All theorems in this section are purely discrete (Closed under the      *)
+(**   global context).                                                        *)
+(** ========================================================================= *)
+
+Local Transparent Float32.to_bits Float.to_bits.
+
+Lemma compcert_float32_to_bits_signed_eq : forall (f : float32),
+  Int.signed (Float32.to_bits f) = fb_sbits32 (bits_of_b32 f).
+Proof.
+  intro f.
+  unfold Float32.to_bits, Int.signed, fb_sbits32, bits_of_b32.
+  pose proof (bits_of_binary_float_range 23 8 ltac:(lia) ltac:(lia) f) as Hrg.
+  change (2 ^ (23 + 8 + 1)) with fb32_mod_bits in Hrg.
+  assert (Hmod : Int.modulus = fb32_mod_bits) by reflexivity.
+  assert (Hhalf : Int.half_modulus = fb32_sign_bit) by reflexivity.
+  rewrite Int.unsigned_repr by (unfold Int.max_unsigned; rewrite Hmod; unfold fb32_mod_bits in *; lia).
+  rewrite Hhalf, Hmod.
+  destruct (Coqlib.zlt (bits_of_binary_float 23 8 f) fb32_sign_bit) as [Hlt | Hge];
+  destruct (Z.ltb_spec (bits_of_binary_float 23 8 f) fb32_sign_bit); lia.
+Qed.
+
+Lemma compcert_float_to_bits_signed_eq : forall (f : float),
+  Int64.signed (Float.to_bits f) = fb_sbits64 (bits_of_b64 f).
+Proof.
+  intro f.
+  unfold Float.to_bits, Int64.signed, fb_sbits64, bits_of_b64.
+  pose proof (bits_of_binary_float_range 52 11 ltac:(lia) ltac:(lia) f) as Hrg.
+  change (2 ^ (52 + 11 + 1)) with fb64_mod_bits in Hrg.
+  assert (Hmod : Int64.modulus = fb64_mod_bits) by reflexivity.
+  assert (Hhalf : Int64.half_modulus = fb64_sign_bit) by reflexivity.
+  rewrite Int64.unsigned_repr by (unfold Int64.max_unsigned; rewrite Hmod; unfold fb64_mod_bits in *; lia).
+  rewrite Hhalf, Hmod.
+  destruct (Coqlib.zlt (bits_of_binary_float 52 11 f) fb64_sign_bit) as [Hlt | Hge];
+  destruct (Z.ltb_spec (bits_of_binary_float 52 11 f) fb64_sign_bit); lia.
+Qed.
+
+Theorem compcert_float32_bits_of_float32_list_exact : forall v (f : float32),
+  wf v ->
+  (gamma_cc32 v f <->
+   in_z_ranges (FvalApi.bits_of_float32_list v) (Int.signed (Float32.to_bits f))).
+Proof.
+  intros v f Hwf.
+  rewrite compcert_float32_to_bits_signed_eq.
+  unfold gamma_cc32, FvalApi.bits_of_float32_list.
+  pose proof (bits_of_binary_float_range 23 8 ltac:(lia) ltac:(lia) f) as Hrg.
+  change (2 ^ (23 + 8 + 1)) with fb32_mod_bits in Hrg.
+  pose proof (bits_of_float32_list_sound v (bits_of_b32 f) Hwf Hrg) as Hs.
+  unfold fb_flt32_of_bits, b32_of_bits, bits_of_b32 in Hs.
+  rewrite binary_float_of_bits_of_binary_float in Hs.
+  exact Hs.
+Qed.
+
+Theorem compcert_float32_bits_of_float32_list_sound : forall v (f : float32),
+  wf v ->
+  gamma_cc32 v f ->
+  in_z_ranges (FvalApi.bits_of_float32_list v) (Int.signed (Float32.to_bits f)).
+Proof.
+  intros v f Hwf Hg.
+  apply (proj1 (compcert_float32_bits_of_float32_list_exact v f Hwf)). exact Hg.
+Qed.
+
+Theorem compcert_float_bits_of_float64_list_exact : forall v (f : float),
+  wf v ->
+  (gamma_cc64 v f <->
+   in_z_ranges (FvalApi.bits_of_float64_list v) (Int64.signed (Float.to_bits f))).
+Proof.
+  intros v f Hwf.
+  rewrite compcert_float_to_bits_signed_eq.
+  unfold gamma_cc64, FvalApi.bits_of_float64_list.
+  pose proof (bits_of_binary_float_range 52 11 ltac:(lia) ltac:(lia) f) as Hrg.
+  change (2 ^ (52 + 11 + 1)) with fb64_mod_bits in Hrg.
+  pose proof (bits_of_float64_list_sound v (bits_of_b64 f) Hwf Hrg) as Hs.
+  unfold fb_flt64_of_bits, b64_of_bits, bits_of_b64 in Hs.
+  rewrite binary_float_of_bits_of_binary_float in Hs.
+  exact Hs.
+Qed.
+
+Theorem compcert_float_bits_of_float64_list_sound : forall v (f : float),
+  wf v ->
+  gamma_cc64 v f ->
+  in_z_ranges (FvalApi.bits_of_float64_list v) (Int64.signed (Float.to_bits f)).
+Proof.
+  intros v f Hwf Hg.
+  apply (proj1 (compcert_float_bits_of_float64_list_exact v f Hwf)). exact Hg.
+Qed.
+
+Theorem compcert_float32_subdivide_exact : forall v v1 v2 (f : float32),
+  wf v ->
+  FvalApi.subdivide Single v = Some (v1, v2) ->
+  (gamma_cc32 v f <-> (gamma_cc32 v1 f \/ gamma_cc32 v2 f)).
+Proof.
+  intros v v1 v2 f Hwf Hsub.
+  unfold gamma_cc32, FvalApi.subdivide in *.
+  eapply FvalExt.fval_subdivide_sound; eassumption.
+Qed.
+
+Theorem compcert_float_subdivide_exact : forall v v1 v2 (f : float),
+  wf v ->
+  FvalApi.subdivide Double v = Some (v1, v2) ->
+  (gamma_cc64 v f <-> (gamma_cc64 v1 f \/ gamma_cc64 v2 f)).
+Proof.
+  intros v v1 v2 f Hwf Hsub.
+  unfold gamma_cc64, FvalApi.subdivide in *.
+  eapply FvalExt.fval_subdivide_sound; eassumption.
 Qed.

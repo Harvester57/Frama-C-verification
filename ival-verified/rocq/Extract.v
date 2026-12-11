@@ -3,8 +3,8 @@ From Stdlib Require Import ExtrOcamlBasic.
 From Stdlib Require Import ZArith.
 From Corelib Require BinNums.PosDef BinNums.NatDef.
 From IvalVerified Require Import
-  IvalSpec IvalLattice IvalArith IvalBackward IvalBitwise NegativeWitnesses
-  IvalCompCertBridge.
+  IvalSpec IvalLattice IvalArith IvalBackward IvalBitwise
+  IvalExtended IvalReduce NegativeWitnesses IvalCompCertBridge.
 
 (** Axiom audit: every top-level well-formedness, soundness, and refutation theorem
     must print "Closed under the global context". *)
@@ -76,12 +76,52 @@ Print Assumptions shift_right_sound.
 Print Assumptions extract_bits_wf.
 Print Assumptions extract_bits_sound.
 
+Print Assumptions wf_bool_iff.
+Print Assumptions make_or_bottom_wf.
+Print Assumptions make_or_bottom_sound.
+Print Assumptions cardinal_bounded_exact.
+Print Assumptions cardinal_none_unbounded.
+Print Assumptions cardinal_zero_or_one_spec.
+Print Assumptions cardinal_zero_or_one_iff_cardinal_one.
+Print Assumptions intersects_iff.
+Print Assumptions link_wf.
+Print Assumptions link_sound.
+Print Assumptions add_under_wf.
+Print Assumptions add_under_sound.
+Print Assumptions scale_div_wf.
+Print Assumptions scale_div_sound.
+Print Assumptions scale_div_under_wf.
+Print Assumptions scale_div_under_sound.
+Print Assumptions scale_rem_wf.
+Print Assumptions scale_rem_sound.
+Print Assumptions subdivide_wf.
+Print Assumptions subdivide_cover.
+Print Assumptions subdivide_disjoint.
+Print Assumptions subdivide_none_iff.
+
+Print Assumptions reduce_sign_wf.
+Print Assumptions reduce_sign_exact.
+Print Assumptions reduce_sign_sound.
+Print Assumptions reduce_sign_subset.
+Print Assumptions reduce_bit_wf.
+Print Assumptions reduce_bit_sound.
+Print Assumptions reduce_bit_subset.
+
 Print Assumptions fixed_complement_under_satisfies_spec.
 Print Assumptions fixed_c_rem_satisfies_spec.
 Print Assumptions fixed_backward_mult_int_left_satisfies_spec.
+Print Assumptions fixed_reduce_sign_satisfies_spec.
+Print Assumptions fixed_link_satisfies_spec.
+Print Assumptions fixed_subdivide_satisfies_wf.
 Print Assumptions refute_buggy_complement_under.
 Print Assumptions refute_buggy_c_rem.
 Print Assumptions refute_buggy_backward_mult_int_left.
+Print Assumptions refute_buggy_reduce_sign.
+Print Assumptions refute_buggy_reduce_sign_neg_false.
+Print Assumptions refute_buggy_reduce_sign_zero_false.
+Print Assumptions refute_buggy_reduce_sign_expands.
+Print Assumptions refute_buggy_link.
+Print Assumptions refute_buggy_subdivide.
 
 Print Assumptions compcert_int_unsigned_repr_eq_z_cast.
 Print Assumptions compcert_int_signed_repr_eq_z_cast.
@@ -142,6 +182,15 @@ Print Assumptions c99_int8_bitwise_sound.
 Print Assumptions c99_int16_cast_sound.
 Print Assumptions c99_int16_arith_sound.
 Print Assumptions c99_int16_bitwise_sound.
+Print Assumptions compcert_int_scale_div_signed_sound.
+Print Assumptions compcert_int_scale_div_unsigned_sound.
+Print Assumptions compcert_int_scale_rem_signed_sound.
+Print Assumptions compcert_int_scale_rem_unsigned_sound.
+Print Assumptions compcert_int_reduce_sign_sound.
+Print Assumptions compcert_int_reduce_bit_unsigned_sound.
+Print Assumptions compcert_int_reduce_bit_signed_sound.
+Print Assumptions compcert_int64_scale_div_rem_reduce_sound.
+Print Assumptions compcert_int64_reduce_sign_sound.
 
 (** Native OCaml + Zarith extraction directives. *)
 
@@ -290,4 +339,17 @@ Extraction "ival_core_rocq.ml"
   bitwise_xor
   shift_left
   shift_right
-  extract_bits.
+  extract_bits
+  wf_bool
+  make_or_bottom
+  cardinal
+  cardinal_zero_or_one
+  intersects
+  link
+  add_under
+  scale_div
+  scale_div_under
+  scale_rem
+  subdivide
+  reduce_sign
+  reduce_bit.

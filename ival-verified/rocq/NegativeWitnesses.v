@@ -1,5 +1,5 @@
 From Stdlib Require Import ZArith Lia Bool List.
-From IvalVerified Require Import IvalSpec IvalLattice IvalArith IvalBackward.
+From IvalVerified Require Import IvalSpec IvalLattice IvalArith IvalBackward IvalExtended IvalReduce.
 Open Scope Z_scope.
 
 (** Formal soundness predicates for the three operations with known Frama-C 34.0~beta bugs. *)
@@ -184,4 +184,157 @@ Proof.
   vm_compute in Hsound.
   destruct Hsound as [Hlo _].
   exact (Hlo eq_refl).
+Qed.
+
+(** 4. Frama-C 34.0~beta Int_interval.reduce_sign (inverted all_positives/all_negatives guards). *)
+
+Definition sound_reduce_sign (f : itv -> bool -> or_bottom itv) : Prop :=
+  forall t (b : bool) x,
+    wf t ->
+    ((gamma t x /\ (if b then x < 0 else 0 <= x)) <->
+     match f t b with
+     | Bottom => Logic.False
+     | Value r => gamma r x
+     end).
+
+Theorem fixed_reduce_sign_satisfies_spec :
+  sound_reduce_sign reduce_sign.
+Proof. exact reduce_sign_exact. Qed.
+
+Definition buggy_reduce_sign (t : itv) (b : bool) : or_bottom itv :=
+  let r := t.(rem) in
+  let m := t.(modu) in
+  if b then
+    if all_positives t then Value t
+    else
+      let mx := Some (round_down_to_r (-1) r m) in
+      make_or_bottom t.(min) mx r m
+  else
+    if all_negatives t then Value t
+    else
+      let mn := Some (round_up_to_r 0 r m) in
+      make_or_bottom mn t.(max) r m.
+
+Theorem refute_buggy_reduce_sign :
+  ~ sound_reduce_sign buggy_reduce_sign.
+Proof.
+  intros Hsound.
+  set (t := inject_range (Some 1) (Some 10)).
+  assert (Hwf : wf t) by (apply inject_range_wf; lia).
+  specialize (Hsound t true 1 Hwf).
+  assert (Heq : buggy_reduce_sign t true = Value t) by reflexivity.
+  rewrite Heq in Hsound.
+  assert (Hmem : gamma t 1) by (apply inject_range_sound; unfold bound_le, bound_ge; lia).
+  destruct (proj2 Hsound Hmem) as [_ Hlt].
+  lia.
+Qed.
+
+Theorem refute_buggy_reduce_sign_neg_false :
+  ~ sound_reduce_sign buggy_reduce_sign.
+Proof.
+  intros Hsound.
+  set (t := inject_range (Some (-10)) (Some (-1))).
+  assert (Hwf : wf t) by (apply inject_range_wf; lia).
+  specialize (Hsound t false (-1) Hwf).
+  assert (Heq : buggy_reduce_sign t false = Value t) by reflexivity.
+  rewrite Heq in Hsound.
+  assert (Hmem : gamma t (-1)) by (apply inject_range_sound; unfold bound_le, bound_ge; lia).
+  destruct (proj2 Hsound Hmem) as [_ Hge].
+  lia.
+Qed.
+
+Theorem refute_buggy_reduce_sign_zero_false :
+  ~ sound_reduce_sign buggy_reduce_sign.
+Proof.
+  intros Hsound.
+  set (t := inject_range (Some (-10)) (Some 0)).
+  assert (Hwf : wf t) by (apply inject_range_wf; lia).
+  specialize (Hsound t false (-1) Hwf).
+  assert (Heq : buggy_reduce_sign t false = Value t) by reflexivity.
+  rewrite Heq in Hsound.
+  assert (Hmem : gamma t (-1)) by (apply inject_range_sound; unfold bound_le, bound_ge; lia).
+  destruct (proj2 Hsound Hmem) as [_ Hge].
+  lia.
+Qed.
+
+Theorem refute_buggy_reduce_sign_expands :
+  ~ (forall t (b : bool) r,
+       wf t -> buggy_reduce_sign t b = Value r ->
+       forall x, gamma r x -> gamma t x).
+Proof.
+  intros Hsub.
+  set (t := inject_range (Some (-10)) (Some (-5))).
+  set (r := inject_range (Some (-10)) (Some (-1))).
+  assert (Hwf : wf t) by (apply inject_range_wf; lia).
+  assert (Heq : buggy_reduce_sign t true = Value r) by reflexivity.
+  assert (Hmem : gamma r (-1)) by (apply inject_range_sound; unfold bound_le, bound_ge; lia).
+  specialize (Hsub t true r Hwf Heq (-1) Hmem).
+  apply inject_range_sound in Hsub. unfold bound_le, bound_ge in Hsub. lia.
+Qed.
+
+(** 5. Frama-C 34.0~beta Int_interval.link (missing gap check between disjoint intervals). *)
+
+Definition sound_link (f : itv -> itv -> itv) : Prop :=
+  forall t1 t2,
+    wf t1 -> wf t2 ->
+    forall x, gamma (f t1 t2) x -> gamma t1 x \/ gamma t2 x.
+
+Theorem fixed_link_satisfies_spec :
+  sound_link link.
+Proof. exact link_sound. Qed.
+
+Definition buggy_link (t1 t2 : itv) : itv :=
+  if Z.eqb t1.(rem) t2.(rem) && Z.eqb t1.(modu) t2.(modu) then
+    mk_itv (min_min t1.(min) t2.(min)) (max_max t1.(max) t2.(max)) t1.(rem) t1.(modu)
+  else t1.
+
+Theorem refute_buggy_link :
+  ~ sound_link buggy_link.
+Proof.
+  intros Hsound.
+  set (t1 := inject_range (Some 0) (Some 10)).
+  set (t2 := inject_range (Some 20) (Some 30)).
+  assert (Hwf1 : wf t1) by (apply inject_range_wf; lia).
+  assert (Hwf2 : wf t2) by (apply inject_range_wf; lia).
+  assert (Hmem : gamma (buggy_link t1 t2) 15).
+  { unfold buggy_link, t1, t2, inject_range, min_min, max_max; simpl.
+    unfold gamma, bound_le, bound_ge; simpl.
+    rewrite Z.mod_1_r. repeat split; lia. }
+  destruct (Hsound t1 t2 Hwf1 Hwf2 15 Hmem) as [H1 | H2];
+    apply inject_range_sound in H1 || apply inject_range_sound in H2;
+    unfold bound_le, bound_ge in *; lia.
+Qed.
+
+(** 6. Frama-C 34.0~beta Int_interval.subdivide (produces inverted [max+1..max] on singletons). *)
+
+Definition wf_subdivide_spec (f : itv -> option (itv * itv)) : Prop :=
+  forall t t1 t2, wf t -> f t = Some (t1, t2) -> wf t1 /\ wf t2.
+
+Theorem fixed_subdivide_satisfies_wf :
+  wf_subdivide_spec subdivide.
+Proof. exact subdivide_wf. Qed.
+
+Definition buggy_subdivide (t : itv) : option (itv * itv) :=
+  match t.(min), t.(max) with
+  | Some mn, Some mx =>
+    let mean := ediv_eucl (mn + mx) 2 in
+    let succmean := mean + 1 in
+    let r := t.(rem) in
+    let m := t.(modu) in
+    Some (mk_itv (Some mn) (Some (round_down_to_r mean r m)) r m,
+          mk_itv (Some (round_up_to_r succmean r m)) (Some mx) r m)
+  | _, _ => None
+  end.
+
+Theorem refute_buggy_subdivide :
+  ~ wf_subdivide_spec buggy_subdivide.
+Proof.
+  intros Hwf_spec.
+  set (t := inject_singleton 5).
+  assert (Hwf : wf t) by apply inject_singleton_wf.
+  assert (Heq : buggy_subdivide t =
+                Some (inject_range (Some 5) (Some 5), inject_range (Some 6) (Some 5)))
+    by reflexivity.
+  destruct (Hwf_spec t _ _ Hwf Heq) as [_ [_ [_ [_ [_ Hord]]]]].
+  simpl in Hord. lia.
 Qed.

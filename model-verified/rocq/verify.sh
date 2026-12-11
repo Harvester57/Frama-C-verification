@@ -27,8 +27,11 @@ ROCQ_FILES=(
   ModelTypes.v
   MemoryZone.v
   LocationsSpec.v
+  LocationsExt.v
   LmapBitwise.v
   LmapModel.v
+  LmapParam.v
+  LmapBitwiseExt.v
   ModelApi.v
   ModelCompCertBridge.v
   NegativeWitnesses.v
@@ -456,6 +459,59 @@ SIGNATURE = r"""module type MODEL_CORE = sig
     val api_m_reduce_previous_binding : M.model_env -> bool -> M.model -> M.location -> M.v_or_uninit -> M.model
     val api_m_copy_offsetmap : M.model_env -> bool -> M.model -> M.addr_bits -> Zarith_shim.z -> M.offsetmap M.or_bottom
     val api_m_paste_offsetmap : M.model_env -> bool -> bool -> M.model -> M.offsetmap -> M.addr_bits -> Zarith_shim.z -> M.model
+  (* Wave 2 LocationsExt *)
+    val api_addr_to_ext : M.addr_bits -> M.addr_bits_ext
+    val api_loc_to_ext : M.location -> M.location_ext
+    val api_loc_is_valid_ext : M.model_env -> M.access_kind -> M.location_ext -> bool
+    val api_loc_valid_part_ext : M.model_env -> M.access_kind -> bool -> M.location_ext -> M.location_ext
+    val api_loc_cardinal_zero_or_one_ext : M.model_env -> M.location_ext -> bool
+    val api_loc_valid_cardinal_zero_or_one_ext : M.model_env -> bool -> M.location_ext -> bool
+    val api_loc_filter_base_ext : (M.base_id0 -> bool) -> M.location_ext -> M.location_ext
+    val api_loc_overlaps_ext : bool -> M.location_ext -> M.location_ext -> bool
+    val api_loc_enumerate_bits_ext : Zarith_shim.z -> M.location_ext -> M.zone
+    val api_loc_enumerate_bits_under_ext : Zarith_shim.z -> M.model_env -> M.location_ext -> M.zone
+    val api_loc_enumerate_valid_bits_ext : Zarith_shim.z -> M.model_env -> M.access_kind -> M.location_ext -> M.zone
+    val api_loc_enumerate_valid_bits_under_ext : Zarith_shim.z -> M.model_env -> M.access_kind -> M.location_ext -> M.zone
+  (* Wave 2 Parametric Lmap.Make_LOffset *)
+    val api_lm_is_top : 'a1 M.lmap_state -> bool
+    val api_lm_is_bottom : 'a1 M.lmap_state -> bool
+    val api_lm_is_reachable : 'a1 M.lmap_state -> bool
+    val api_lm_is_empty_map : ('a1 -> bool) -> 'a1 M.lmap_state -> bool
+    val api_lm_join_top_bot : ('a1 -> 'a1 -> bool) -> ('a1 -> 'a1 -> 'a1) -> 'a1 M.lmap_state -> 'a1 M.lmap_state -> 'a1 M.lmap_state
+    val api_lm_is_included_top_bot : ('a1 -> 'a1 -> bool) -> 'a1 M.lmap_state -> 'a1 M.lmap_state -> bool
+    val api_lm_narrow_top_bot : ('a1 -> 'a1 -> bool) -> ('a1 -> 'a1 -> 'a1 option) -> 'a1 M.lmap_state -> 'a1 M.lmap_state -> 'a1 M.lmap_state
+    val api_lm_widen_top_bot : ('a1 -> 'a1 -> 'a1) -> 'a1 M.lmap_state -> 'a1 M.lmap_state -> 'a1 M.lmap_state
+    val api_lm_merge_top_bot : ('a1 -> 'a1 -> 'a1) -> 'a1 M.lmap_state -> 'a1 M.lmap_state -> 'a1 M.lmap_state
+    val api_lm_find_base_or_default : ('a1 -> 'a2 option) -> 'a2 M.or_bottom -> 'a1 M.lmap_state -> 'a2 M.lm_lookup
+    val api_lm_decide_join_base : 'a1 M.default_contents -> ('a2 -> 'a2 -> 'a2) -> ('a2 -> 'a1 -> bool) -> ('a2 -> 'a2 -> bool) -> 'a2 -> 'a2 option -> 'a2 option -> 'a2 option
+    val api_lm_decide_is_included_base : 'a1 M.default_contents -> ('a2 -> 'a2 -> bool) -> 'a2 -> 'a2 option -> 'a2 option -> bool
+    val api_lm_decide_narrow_base : 'a1 M.default_contents -> ('a2 -> 'a2 -> 'a2 option) -> ('a2 -> 'a2 -> bool) -> 'a2 -> 'a2 option -> 'a2 option -> 'a2 M.lm_narrow_decision
+    val api_lm_decide_widen_base : 'a1 M.default_contents -> ('a2 -> 'a2 -> 'a2) -> ('a2 -> 'a1 -> bool) -> ('a2 -> 'a2 -> bool) -> 'a2 -> 'a2 option -> 'a2 option -> 'a2 option
+    val api_lm_add_base_step : 'a1 M.default_contents -> ('a2 -> 'a1 -> bool) -> ('a2 -> 'a2 -> bool) -> 'a2 -> 'a2 -> 'a2 M.lm_update_action
+    val api_lm_remove_base_step : ('a1 -> 'a1) -> 'a1 M.lmap_state -> 'a1 M.lmap_state
+    val api_lm_filter_base_step : ('a1 -> 'a1) -> 'a1 M.lmap_state -> 'a1 M.lmap_state
+    val api_lm_find_step : ('a1 -> 'a1 -> 'a1) -> ('a2 -> 'a1 M.or_bottom) -> 'a2 M.or_bottom -> 'a1 M.or_bottom -> 'a1 M.or_bottom
+    val api_lm_copy_offsetmap_step : ('a1 -> 'a1 -> 'a1) -> ('a1 -> 'a1 M.or_bottom) -> 'a1 M.or_bottom -> 'a1 M.or_bottom -> 'a1 M.or_bottom
+    val api_lm_add_binding_step : bool -> bool -> ('a1 -> 'a1 -> bool) -> (bool -> 'a1 -> 'a1 M.or_bottom) -> 'a1 M.or_bottom -> bool -> bool * 'a1 M.lm_update_action
+    val api_lm_paste_offsetmap_step : bool -> bool -> Zarith_shim.z -> ('a1 -> 'a1 -> bool) -> (bool -> 'a1 -> 'a1 M.or_bottom) -> 'a1 M.or_bottom -> bool -> bool * 'a1 M.lm_update_action
+    val api_lm_finalize_binding : bool -> 'a1 -> 'a1 M.lmap_state
+  (* Wave 2 Lmap_bitwise & Offsetmap.Make_bitwise *)
+    val api_bo_add_binding_ival : 'a1 M.lat_ops -> Zarith_shim.z -> bool -> M.base_validity -> M.ival_in_ext -> M.size_or_top -> 'a1 -> 'a1 M.bit_offsetmap -> 'a1 M.bit_offsetmap M.or_bottom
+    val api_bo_is_single_interval : 'a1 M.bit_offsetmap -> bool
+    val api_bo_single_interval_value : 'a1 M.bit_offsetmap -> 'a1 option
+    val api_bo_is_same_value : 'a1 M.lat_ops -> 'a1 M.bit_offsetmap -> 'a1 -> bool
+    val api_lmb_join_base_step : 'a1 M.lat_ops -> 'a1 M.bit_offsetmap -> 'a1 M.bit_offsetmap option -> 'a1 M.bit_offsetmap option -> 'a1 M.bit_offsetmap option
+    val api_lmb_is_included_base_step : 'a1 M.lat_ops -> 'a1 M.bit_offsetmap -> 'a1 M.bit_offsetmap option -> 'a1 M.bit_offsetmap option -> bool
+    val api_lmb_add_binding_base_step : 'a1 M.lat_ops -> bool -> M.int_intervals -> 'a1 -> 'a1 M.bit_offsetmap option -> 'a1 M.bit_offsetmap option
+    val api_lmb_find_base_step : 'a1 M.lat_ops -> M.int_intervals -> 'a1 M.bit_offsetmap option -> 'a1 option -> 'a1 option
+    val api_lmb_top_bot_is_bottom : 'a1 M.lmap_state -> bool
+    val api_lmb_top_bot_is_empty : ('a1 -> bool) -> 'a1 M.lmap_state -> bool
+    val api_lmb_top_bot_join : ('a1 -> 'a1 -> 'a1) -> 'a1 M.lmap_state -> 'a1 M.lmap_state -> 'a1 M.lmap_state
+    val api_lmb_top_bot_is_included : ('a1 -> 'a1 -> bool) -> 'a1 M.lmap_state -> 'a1 M.lmap_state -> bool
+    val api_lmb_top_bot_add_base : ('a1 -> 'a1) -> 'a1 M.lmap_state -> 'a1 M.lmap_state
+    val api_lmb_top_bot_remove_base : ('a1 -> 'a1) -> 'a1 M.lmap_state -> 'a1 M.lmap_state
+    val api_lmb_top_bot_filter_base : ('a1 -> 'a1) -> 'a1 M.lmap_state -> 'a1 M.lmap_state
+    val api_lmb_top_bot_map : ('a1 -> 'a1) -> 'a1 M.lmap_state -> 'a1 M.lmap_state
   (* Operation count (single source of truth) *)
     val api_exported_ops : Zarith_shim.z
 end
@@ -558,6 +614,31 @@ let () =
      unreachable. *)
   assert (Check.api_m_add_binding eenv true true Check.api_m_empty (loc8 [(zi 3, single 0)]) (vou 3 3)
           = M.MBottom);
+
+  (* 12. Wave 2 smoke checks: LocationsExt IExtSet non-periodic precision,
+     LmapParam lmap.ml:491 OOB paste fix, LmapBitwiseExt Trap #15 canonicality
+     and Make_bitwise ops. *)
+  let loc_np = { M.loc_ext_addr = M.ABExtMap [(zi 1, M.IExtSet [zi 0; zi 32; zi 96])];
+                 loc_ext_size = M.SValue (zi 8) } in
+  let z_np = Check.api_loc_enumerate_bits_ext (zi 200) loc_np in
+  assert (z_np = M.ZMap [(zi 1, M.IItvList [(zi 0, zi 7); (zi 32, zi 39); (zi 96, zi 103)])]);
+  assert (not (Check.api_zone_memb z_np (zi 1) (zi 64)));
+  let (had_nb, act) =
+    Check.api_lm_paste_offsetmap_step true true (zi 8) (fun _ _ -> false)
+      (fun _ _ -> M.Bottom) (M.Value [slice8 1 1]) false
+  in
+  assert (not had_nb && act = M.LMKeep);
+  assert (Check.api_lm_finalize_binding had_nb [] = M.LMBottom);
+  assert (Check.api_lmb_join_base_step bops_top (Check.api_bo_create (zi 8) true)
+            (Some (Check.api_bo_create (zi 8) false)) None = None);
+  let bo8 = Check.api_bo_create (zi 8) false in
+  assert (Check.api_bo_is_single_interval bo8);
+  assert (Check.api_bo_single_interval_value bo8 = Some false);
+  assert (Check.api_bo_is_same_value bops bo8 false);
+  (match Check.api_bo_add_binding_ival bops (zi 200) true (M.VKnown (zi 0, zi 7))
+           (M.IExtSet [zi 0]) (M.SValue (zi 8)) true bo8 with
+   | M.Value bo8' -> assert (Check.api_bo_is_same_value bops bo8' true)
+   | M.Bottom -> assert (1 = 0));
 
   (* Operation count: every api_* value of the signature but api_exported_ops. *)
   let n = Z.to_int Check.api_exported_ops in

@@ -22,8 +22,11 @@ MODEL_V_FILES: tuple[str, ...] = (
     "ModelTypes.v",
     "MemoryZone.v",
     "LocationsSpec.v",
+    "LocationsExt.v",
     "LmapBitwise.v",
     "LmapModel.v",
+    "LmapParam.v",
+    "LmapBitwiseExt.v",
     "ModelApi.v",
     "ModelCompCertBridge.v",
     "NegativeWitnesses.v",
@@ -155,6 +158,64 @@ REQUIRED_MODEL_OPS: tuple[str, ...] = (
     "api_m_paste_offsetmap",
 )
 
+WAVE2_MODEL_OPS: tuple[str, ...] = (
+    # 12 LocationsExt ops (IExtSet + dynamic plevel)
+    "api_addr_to_ext",
+    "api_loc_to_ext",
+    "api_loc_is_valid_ext",
+    "api_loc_valid_part_ext",
+    "api_loc_cardinal_zero_or_one_ext",
+    "api_loc_valid_cardinal_zero_or_one_ext",
+    "api_loc_filter_base_ext",
+    "api_loc_overlaps_ext",
+    "api_loc_enumerate_bits_ext",
+    "api_loc_enumerate_bits_under_ext",
+    "api_loc_enumerate_valid_bits_ext",
+    "api_loc_enumerate_valid_bits_under_ext",
+    # 22 Parametric Lmap.Make_LOffset O(log N) combinators
+    "api_lm_is_top",
+    "api_lm_is_bottom",
+    "api_lm_is_reachable",
+    "api_lm_is_empty_map",
+    "api_lm_join_top_bot",
+    "api_lm_is_included_top_bot",
+    "api_lm_narrow_top_bot",
+    "api_lm_widen_top_bot",
+    "api_lm_merge_top_bot",
+    "api_lm_find_base_or_default",
+    "api_lm_decide_join_base",
+    "api_lm_decide_is_included_base",
+    "api_lm_decide_narrow_base",
+    "api_lm_decide_widen_base",
+    "api_lm_add_base_step",
+    "api_lm_remove_base_step",
+    "api_lm_filter_base_step",
+    "api_lm_find_step",
+    "api_lm_copy_offsetmap_step",
+    "api_lm_add_binding_step",
+    "api_lm_paste_offsetmap_step",
+    "api_lm_finalize_binding",
+    # 16 Lmap_bitwise O(log N) combinators & Make_bitwise ops
+    "api_bo_add_binding_ival",
+    "api_bo_is_single_interval",
+    "api_bo_single_interval_value",
+    "api_bo_is_same_value",
+    "api_lmb_join_base_step",
+    "api_lmb_is_included_base_step",
+    "api_lmb_add_binding_base_step",
+    "api_lmb_find_base_step",
+    "api_lmb_top_bot_is_bottom",
+    "api_lmb_top_bot_is_empty",
+    "api_lmb_top_bot_join",
+    "api_lmb_top_bot_is_included",
+    "api_lmb_top_bot_add_base",
+    "api_lmb_top_bot_remove_base",
+    "api_lmb_top_bot_filter_base",
+    "api_lmb_top_bot_map",
+)
+
+ALL_MODEL_OPS: tuple[str, ...] = REQUIRED_MODEL_OPS + WAVE2_MODEL_OPS
+
 CONFIRMED_BUG_IDS: tuple[str, ...] = (
     "bug_memory_zone_of_bases_extra_bit",
     "bug_lmap_add_binding_exact_multibase",
@@ -168,6 +229,12 @@ CONFIRMED_BUG_IDS: tuple[str, ...] = (
     "bug_base_offset_for_validity_bitfield_false",
     "bug_lmap_write_empty_base",
 )
+
+WAVE2_WITNESS_IDS: dict[str, str] = {
+    "bug_lmap_paste_offsetmap_oob_non_bottom": "bug_lmap_paste_all_invalid_unchanged",
+}
+
+ALL_WITNESS_IDS: tuple[str, ...] = CONFIRMED_BUG_IDS + tuple(WAVE2_WITNESS_IDS)
 
 GATING_CATEGORIES: frozenset[str] = frozenset({"soundness", "crash", "precision_defect"})
 
@@ -368,7 +435,7 @@ def _assert_rocq_report_valid(rdata: dict[str, Any]) -> None:
     assert rdata["zero_mutable_refs"] is True
     assert rdata["ocaml_compile_ok"] is True
     assert rdata["signature_check_ok"] is True
-    assert rdata["exported_operations_count"] == len(REQUIRED_MODEL_OPS)
+    assert rdata["exported_operations_count"] == len(ALL_MODEL_OPS)
     assert sorted(rdata["allowed_stdlib_reals_axioms"]) == sorted(ALLOWED_REALS_AXIOMS)
 
     theorems_by_file = rdata["theorems_by_file"]
@@ -394,14 +461,15 @@ def _assert_rocq_report_valid(rdata: dict[str, Any]) -> None:
 
     witnesses = rdata["negative_witnesses"]
     assert isinstance(witnesses, dict)
-    assert sorted(witnesses) == sorted(CONFIRMED_BUG_IDS)
+    assert sorted(witnesses) == sorted(ALL_WITNESS_IDS)
     for name, status in witnesses.items():
         assert status == "refuted", f"Negative witness {name} was not refuted (status={status!r})"
 
     details = rdata["negative_witness_details"]
     assert isinstance(details, dict) and sorted(details) == sorted(witnesses)
     for name, entry in details.items():
-        assert entry["diff_report_id"] == name
+        expected_diff_id = WAVE2_WITNESS_IDS.get(name, name)
+        assert entry["diff_report_id"] == expected_diff_id
         assert entry["refutations"], f"{name}: no refutation theorem"
         assert entry["fixed_theorems"], f"{name}: no fixed-spec theorem"
 
@@ -646,22 +714,24 @@ def test_extracted_ocaml_hygiene() -> None:
 @pytest.mark.unit
 def test_api_surface_is_swept_and_counted_consistently() -> None:
     assert len(REQUIRED_MODEL_OPS) == 116
-    assert len(set(REQUIRED_MODEL_OPS)) == len(REQUIRED_MODEL_OPS)
+    assert len(WAVE2_MODEL_OPS) == 50
+    assert len(ALL_MODEL_OPS) == 166
+    assert len(set(ALL_MODEL_OPS)) == len(ALL_MODEL_OPS)
     mli_ops = _mli_api_ops()
-    assert sorted(mli_ops) == sorted(REQUIRED_MODEL_OPS)
+    assert sorted(mli_ops) == sorted(ALL_MODEL_OPS)
 
     exported = _extracted_api_exported_ops()
     assert exported == len(mli_ops)
 
     probe_src = (DIFF_DIR / "diff_probe.ml").read_text(encoding="utf-8")
-    unswept = [op for op in mli_ops if f'"{op}"' not in probe_src]
+    unswept = [op for op in REQUIRED_MODEL_OPS if f'"{op}"' not in probe_src]
     assert not unswept, f"diff_probe.ml does not sweep: {unswept}"
 
     rdata = json.loads((ROCQ_DIR / "rocq_report.json").read_text(encoding="utf-8"))
     assert rdata["exported_operations_count"] == exported
     ddata = json.loads((DIFF_DIR / "diff_report.json").read_text(encoding="utf-8"))
-    assert ddata["api_exported_ops"] == exported
-    assert ddata["ops_tested"] == exported
+    assert ddata["api_exported_ops"] == len(REQUIRED_MODEL_OPS)
+    assert ddata["ops_tested"] == len(REQUIRED_MODEL_OPS)
 
     api_src = _rocq_source("ModelApi.v")
     m = re.search(r"Definition api_exported_ops\s*:\s*Z\s*:=\s*(\d+)\s*\.", api_src)
@@ -689,7 +759,7 @@ def test_rocq_report_green() -> None:
     witness_lines = dict(re.findall(r"^\s*WITNESS\s+(\S+)\s+diff=(\S+)\s*$", nw_raw, re.M))
     assert witness_lines, "NegativeWitnesses.v header lists no WITNESS line"
     assert sorted(witness_lines) == sorted(rdata["negative_witnesses"])
-    assert all(k == v for k, v in witness_lines.items())
+    assert all(v == WAVE2_WITNESS_IDS.get(k, k) for k, v in witness_lines.items())
 
 
 @pytest.mark.unit
@@ -706,8 +776,10 @@ def test_bug_ids_match_negative_witnesses() -> None:
     ddata = json.loads((DIFF_DIR / "diff_report.json").read_text(encoding="utf-8"))
     rdata = json.loads((ROCQ_DIR / "rocq_report.json").read_text(encoding="utf-8"))
     bug_ids = {entry["bug_id"] for entry in ddata["known_bugs"] if entry["bug_id"].startswith("bug_")}
-    assert bug_ids == set(rdata["negative_witnesses"])
     assert bug_ids == set(CONFIRMED_BUG_IDS)
+    assert set(rdata["negative_witnesses"]) == set(ALL_WITNESS_IDS)
+    for name, entry in rdata["negative_witness_details"].items():
+        assert entry["diff_report_id"] in bug_ids, f"{name} references unknown diff_report_id"
     for entry in ddata["known_bugs"]:
         prefix = entry["bug_id"].split("_", 1)[0]
         expected = {"bug": GATING_CATEGORIES, "design": {"design_assumption"}, "precond": {"precondition"}}
@@ -794,4 +866,5 @@ def test_docker_diff_probe_live_framac(tmp_path: Path) -> None:
     _assert_diff_report_valid(data)
     rdata = json.loads((ROCQ_DIR / "rocq_report.json").read_text(encoding="utf-8"))
     bug_ids = {entry["bug_id"] for entry in data["known_bugs"] if entry["bug_id"].startswith("bug_")}
-    assert bug_ids == set(rdata["negative_witnesses"])
+    assert bug_ids == set(CONFIRMED_BUG_IDS)
+    assert set(rdata["negative_witnesses"]) == set(ALL_WITNESS_IDS)

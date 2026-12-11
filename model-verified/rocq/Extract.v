@@ -3,7 +3,8 @@ From Stdlib Require Import ExtrOcamlBasic.
 From Stdlib Require Import ZArith.
 From Corelib Require BinNums.PosDef BinNums.NatDef.
 From ModelVerified Require Import
-  ModelTypes MemoryZone LocationsSpec LmapBitwise LmapModel ModelApi.
+  ModelTypes MemoryZone LocationsSpec LocationsExt LmapBitwise LmapBitwiseExt
+  LmapModel LmapParam ModelApi.
 From ModelVerified Require ModelCompCertBridge.
 From ModelVerified Require NegativeWitnesses.
 
@@ -116,6 +117,32 @@ Print Assumptions LocationsSpec.loc_enumerate_valid_bits_sound.
 Print Assumptions LocationsSpec.loc_enumerate_valid_bits_under_wf.
 Print Assumptions LocationsSpec.loc_enumerate_valid_bits_under_sound.
 
+(* LocationsExt.v (24 theorems) *)
+Print Assumptions LocationsExt.addr_to_ext_wf.
+Print Assumptions LocationsExt.addr_to_ext_gamma.
+Print Assumptions LocationsExt.loc_to_ext_wf.
+Print Assumptions LocationsExt.loc_to_ext_gamma.
+Print Assumptions LocationsExt.loc_is_valid_ext_sound.
+Print Assumptions LocationsExt.loc_valid_part_ext_wf.
+Print Assumptions LocationsExt.loc_valid_part_ext_reduce.
+Print Assumptions LocationsExt.loc_valid_part_ext_sound.
+Print Assumptions LocationsExt.loc_cardinal_zero_or_one_ext_sound.
+Print Assumptions LocationsExt.loc_valid_cardinal_zero_or_one_ext_sound.
+Print Assumptions LocationsExt.loc_filter_base_ext_wf.
+Print Assumptions LocationsExt.loc_filter_base_ext_sound.
+Print Assumptions LocationsExt.loc_filter_base_ext_reduce.
+Print Assumptions LocationsExt.loc_overlaps_ext_sound.
+Print Assumptions LocationsExt.loc_enumerate_bits_ext_wf.
+Print Assumptions LocationsExt.loc_enumerate_bits_ext_sound.
+Print Assumptions LocationsExt.loc_enumerate_bits_under_ext_wf.
+Print Assumptions LocationsExt.loc_enumerate_bits_under_ext_sound.
+Print Assumptions LocationsExt.loc_enumerate_valid_bits_ext_wf.
+Print Assumptions LocationsExt.loc_enumerate_valid_bits_ext_sound.
+Print Assumptions LocationsExt.loc_enumerate_valid_bits_under_ext_wf.
+Print Assumptions LocationsExt.loc_enumerate_valid_bits_under_ext_sound.
+Print Assumptions LocationsExt.loc_enumerate_bits_ext_set_exact.
+Print Assumptions LocationsExt.loc_enumerate_bits_ext_nonperiodic_precision.
+
 (* LmapBitwise.v (65 theorems) *)
 Print Assumptions LmapBitwise.bo_create_wf.
 Print Assumptions LmapBitwise.bo_get_create.
@@ -182,6 +209,24 @@ Print Assumptions LmapBitwise.bool_lmb_add_binding_exact_sound.
 Print Assumptions LmapBitwise.bool_lmb_add_binding_loc_weak_sound.
 Print Assumptions LmapBitwise.bool_lmb_add_binding_loc_exact_sound.
 Print Assumptions LmapBitwise.bool_lmb_map_sound.
+
+(* LmapBitwiseExt.v (16 theorems) *)
+Print Assumptions LmapBitwiseExt.bo_is_single_interval_iff.
+Print Assumptions LmapBitwiseExt.bo_single_interval_value_sound.
+Print Assumptions LmapBitwiseExt.bo_is_same_value_sound.
+Print Assumptions LmapBitwiseExt.bo_is_same_value_default_eq.
+Print Assumptions LmapBitwiseExt.bo_is_same_value_create.
+Print Assumptions LmapBitwiseExt.bo_add_binding_ival_wf.
+Print Assumptions LmapBitwiseExt.bo_add_binding_ival_sound.
+Print Assumptions LmapBitwiseExt.bo_add_binding_ival_top_size_sound.
+Print Assumptions LmapBitwiseExt.lmb_join_base_step_wf.
+Print Assumptions LmapBitwiseExt.lmb_join_base_step_sound.
+Print Assumptions LmapBitwiseExt.lmb_join_base_step_canonical_default_not_bottom.
+Print Assumptions LmapBitwiseExt.lmb_is_included_base_step_sound.
+Print Assumptions LmapBitwiseExt.lmb_add_binding_base_step_sound.
+Print Assumptions LmapBitwiseExt.lmb_find_base_step_sound.
+Print Assumptions LmapBitwiseExt.lmb_top_bot_join_sound.
+Print Assumptions LmapBitwiseExt.lmb_top_bot_is_included_sound.
 
 (* LmapModel.v (67 theorems) *)
 Print Assumptions LmapModel.gamma_model_ext.
@@ -252,6 +297,31 @@ Print Assumptions LmapModel.m_paste_offsetmap_wf.
 Print Assumptions LmapModel.m_paste_offsetmap_sound.
 Print Assumptions LmapModel.m_memcpy_sound.
 
+(* LmapParam.v (23 theorems) *)
+Print Assumptions LmapParam.lm_is_top_spec.
+Print Assumptions LmapParam.lm_is_bottom_spec.
+Print Assumptions LmapParam.lm_is_reachable_spec.
+Print Assumptions LmapParam.lm_is_empty_map_spec.
+Print Assumptions LmapParam.lm_join_top_bot_sound.
+Print Assumptions LmapParam.lm_is_included_top_bot_sound.
+Print Assumptions LmapParam.lm_narrow_top_bot_sound.
+Print Assumptions LmapParam.lm_widen_top_bot_sound.
+Print Assumptions LmapParam.lm_merge_top_bot_sound.
+Print Assumptions LmapParam.lm_find_base_or_default_sound.
+Print Assumptions LmapParam.lm_decide_combine_base_sound.
+Print Assumptions LmapParam.lm_decide_join_base_sound.
+Print Assumptions LmapParam.lm_decide_widen_base_sound.
+Print Assumptions LmapParam.lm_decide_is_included_base_sound.
+Print Assumptions LmapParam.lm_decide_narrow_base_sound.
+Print Assumptions LmapParam.lm_add_base_step_sound.
+Print Assumptions LmapParam.lm_find_step_sound.
+Print Assumptions LmapParam.lm_copy_offsetmap_step_sound.
+Print Assumptions LmapParam.lm_add_binding_step_sound.
+Print Assumptions LmapParam.lm_paste_offsetmap_step_sound.
+Print Assumptions LmapParam.lm_paste_offsetmap_step_oob_preserves_bottom.
+Print Assumptions LmapParam.model_lmap_state_join_compat.
+Print Assumptions LmapParam.model_lmap_state_merge_compat.
+
 (* ModelApi.v (39 theorems) *)
 Print Assumptions ModelApi.api_z_join_sound.
 Print Assumptions ModelApi.api_z_is_included_sound.
@@ -292,6 +362,11 @@ Print Assumptions ModelApi.api_lmb_get_unbound.
 Print Assumptions ModelApi.api_lmb_get_cover.
 Print Assumptions ModelApi.api_vou_make_initialized_spec.
 Print Assumptions ModelApi.api_vou_make_initialized_wf.
+Print Assumptions ModelApi.api_loc_is_valid_ext_sound.
+Print Assumptions ModelApi.api_loc_enumerate_bits_ext_sound.
+Print Assumptions ModelApi.api_lm_paste_offsetmap_step_oob_bottom.
+Print Assumptions ModelApi.api_bo_add_binding_ival_sound.
+Print Assumptions ModelApi.api_lmb_join_base_step_sound.
 
 (* ModelCompCertBridge.v (28 theorems against upstream CompCert 3.18; the 7
    Mem.load corollaries compcert_load_*_m_find_sound may depend solely on the
@@ -325,6 +400,13 @@ Print Assumptions ModelCompCertBridge.compcert_loc_is_valid_range_perm.
 Print Assumptions ModelCompCertBridge.compcert_loc_is_valid_valid_access.
 Print Assumptions ModelCompCertBridge.compcert_byte_overlap_loc_overlaps.
 Print Assumptions ModelCompCertBridge.compcert_shared_byte_z_valid_intersects.
+Print Assumptions ModelCompCertBridge.compcert_range_perm_loc_valid_part_ext.
+Print Assumptions ModelCompCertBridge.compcert_loc_is_valid_ext_range_perm.
+Print Assumptions ModelCompCertBridge.compcert_loc_is_valid_ext_valid_access.
+Print Assumptions ModelCompCertBridge.compcert_byte_overlap_loc_overlaps_ext.
+Print Assumptions ModelCompCertBridge.compcert_range_perm_loc_enumerate_valid_bits_ext.
+Print Assumptions ModelCompCertBridge.compcert_storebytes_bo_add_binding_ival_sound.
+Print Assumptions ModelCompCertBridge.compcert_lmap_param_join_sound.
 
 (* NegativeWitnesses.v (31 theorems: refutations of Frama-C 34.0~beta defects
    and the matching fixed-specification theorems) *)
@@ -359,6 +441,9 @@ Print Assumptions NegativeWitnesses.fixed_base_offset_for_validity_bitfield_fals
 Print Assumptions NegativeWitnesses.fixed_base_offset_for_validity_bitfield_false_witness.
 Print Assumptions NegativeWitnesses.refute_buggy_lmap_write_empty_base.
 Print Assumptions NegativeWitnesses.fixed_lmap_write_empty_base_satisfies_spec.
+Print Assumptions NegativeWitnesses.refute_buggy_lmap_paste_offsetmap_oob_non_bottom.
+Print Assumptions NegativeWitnesses.fixed_lmap_paste_offsetmap_oob_non_bottom_satisfies_spec.
+Print Assumptions NegativeWitnesses.fixed_lmap_paste_offsetmap_oob_bottom.
 
 (** ========================================================================= *)
 (** Native OCaml + Zarith_shim extraction directives                          *)
@@ -595,4 +680,57 @@ Extraction "model_core_rocq.ml"
   ModelApi.api_m_reduce_indeterminate_binding
   ModelApi.api_m_reduce_previous_binding
   ModelApi.api_m_copy_offsetmap
-  ModelApi.api_m_paste_offsetmap.
+  ModelApi.api_m_paste_offsetmap
+  (* Wave 2 LocationsExt: 12 operations *)
+  ModelApi.api_addr_to_ext
+  ModelApi.api_loc_to_ext
+  ModelApi.api_loc_is_valid_ext
+  ModelApi.api_loc_valid_part_ext
+  ModelApi.api_loc_cardinal_zero_or_one_ext
+  ModelApi.api_loc_valid_cardinal_zero_or_one_ext
+  ModelApi.api_loc_filter_base_ext
+  ModelApi.api_loc_overlaps_ext
+  ModelApi.api_loc_enumerate_bits_ext
+  ModelApi.api_loc_enumerate_bits_under_ext
+  ModelApi.api_loc_enumerate_valid_bits_ext
+  ModelApi.api_loc_enumerate_valid_bits_under_ext
+  (* Wave 2 Parametric Lmap.Make_LOffset: 22 operations *)
+  ModelApi.api_lm_is_top
+  ModelApi.api_lm_is_bottom
+  ModelApi.api_lm_is_reachable
+  ModelApi.api_lm_is_empty_map
+  ModelApi.api_lm_join_top_bot
+  ModelApi.api_lm_is_included_top_bot
+  ModelApi.api_lm_narrow_top_bot
+  ModelApi.api_lm_widen_top_bot
+  ModelApi.api_lm_merge_top_bot
+  ModelApi.api_lm_find_base_or_default
+  ModelApi.api_lm_decide_join_base
+  ModelApi.api_lm_decide_is_included_base
+  ModelApi.api_lm_decide_narrow_base
+  ModelApi.api_lm_decide_widen_base
+  ModelApi.api_lm_add_base_step
+  ModelApi.api_lm_remove_base_step
+  ModelApi.api_lm_filter_base_step
+  ModelApi.api_lm_find_step
+  ModelApi.api_lm_copy_offsetmap_step
+  ModelApi.api_lm_add_binding_step
+  ModelApi.api_lm_paste_offsetmap_step
+  ModelApi.api_lm_finalize_binding
+  (* Wave 2 Lmap_bitwise & Offsetmap.Make_bitwise: 16 operations *)
+  ModelApi.api_bo_add_binding_ival
+  ModelApi.api_bo_is_single_interval
+  ModelApi.api_bo_single_interval_value
+  ModelApi.api_bo_is_same_value
+  ModelApi.api_lmb_join_base_step
+  ModelApi.api_lmb_is_included_base_step
+  ModelApi.api_lmb_add_binding_base_step
+  ModelApi.api_lmb_find_base_step
+  ModelApi.api_lmb_top_bot_is_bottom
+  ModelApi.api_lmb_top_bot_is_empty
+  ModelApi.api_lmb_top_bot_join
+  ModelApi.api_lmb_top_bot_is_included
+  ModelApi.api_lmb_top_bot_add_base
+  ModelApi.api_lmb_top_bot_remove_base
+  ModelApi.api_lmb_top_bot_filter_base
+  ModelApi.api_lmb_top_bot_map.

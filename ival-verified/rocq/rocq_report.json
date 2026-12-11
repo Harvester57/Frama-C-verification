@@ -3,22 +3,24 @@
   "tool": "rocq",
   "rocq_version": "The Rocq Prover, version 9.2",
   "ocaml_version": "5.5.2",
-  "build_time_seconds": 28.979,
+  "build_time_seconds": 35.431,
   "admitted_count": 0,
   "zero_axioms": true,
   "axiom_check_status": "closed_under_global_context",
-  "assumptions_checked": 127,
-  "theorem_count": 127,
-  "lemma_count": 167,
-  "total_proved_statements": 294,
+  "assumptions_checked": 174,
+  "theorem_count": 174,
+  "lemma_count": 193,
+  "total_proved_statements": 367,
   "theorems_by_file": {
     "IvalSpec.v": 10,
     "IvalLattice.v": 7,
     "IvalArith.v": 24,
     "IvalBackward.v": 5,
     "IvalBitwise.v": 16,
-    "NegativeWitnesses.v": 6,
-    "IvalCompCertBridge.v": 59,
+    "IvalExtended.v": 22,
+    "IvalReduce.v": 7,
+    "NegativeWitnesses.v": 15,
+    "IvalCompCertBridge.v": 68,
     "Extract.v": 0
   },
   "lemmas_by_file": {
@@ -27,30 +29,40 @@
     "IvalArith.v": 35,
     "IvalBackward.v": 10,
     "IvalBitwise.v": 42,
+    "IvalExtended.v": 21,
+    "IvalReduce.v": 5,
     "NegativeWitnesses.v": 0,
     "IvalCompCertBridge.v": 49,
     "Extract.v": 0
   },
-  "rocq_loc_total": 7066,
+  "rocq_loc_total": 9425,
   "rocq_loc_by_file": {
     "IvalSpec.v": 537,
     "IvalLattice.v": 618,
     "IvalArith.v": 1411,
     "IvalBackward.v": 666,
     "IvalBitwise.v": 1829,
-    "NegativeWitnesses.v": 187,
-    "IvalCompCertBridge.v": 1525,
-    "Extract.v": 293
+    "IvalExtended.v": 1369,
+    "IvalReduce.v": 559,
+    "NegativeWitnesses.v": 340,
+    "IvalCompCertBridge.v": 1741,
+    "Extract.v": 355
   },
   "ocaml_loc": {
     "zarith_shim.ml": 121,
-    "extracted/ival_core_rocq.ml": 1728,
-    "extracted/ival_core_rocq.mli": 265
+    "extracted/ival_core_rocq.ml": 2095,
+    "extracted/ival_core_rocq.mli": 311
   },
   "negative_witnesses": {
     "refute_buggy_complement_under": "refuted",
     "refute_buggy_c_rem": "refuted",
-    "refute_buggy_backward_mult_int_left": "refuted"
+    "refute_buggy_backward_mult_int_left": "refuted",
+    "refute_buggy_reduce_sign": "refuted",
+    "refute_buggy_reduce_sign_neg_false": "refuted",
+    "refute_buggy_reduce_sign_zero_false": "refuted",
+    "refute_buggy_reduce_sign_expands": "refuted",
+    "refute_buggy_link": "refuted",
+    "refute_buggy_subdivide": "refuted"
   },
   "compcert_bridge": {
     "mode": "upstream_coq_compcert_3_18_integers",
@@ -61,7 +73,7 @@
       32,
       64
     ],
-    "bridge_theorem_count": 59,
+    "bridge_theorem_count": 68,
     "bridge_lemma_count": 49,
     "zero_axioms": true
   },

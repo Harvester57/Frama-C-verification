@@ -15,8 +15,9 @@ From compcert.lib Require Import Coqlib Maps Integers Zbits.
 From compcert.common Require Import AST Values Memdata Memory.
 From compcert.x86_64 Require Archi.
 From OffsetmapVerified Require Import
-  BitVal TrOffset VOrUninit
-  OffsetmapSpec OffsetmapLattice OffsetmapRead OffsetmapWrite OffsetmapSlice.
+  BitVal TrOffset VOrUninit VOrUninitFlags IntIntervalsExt
+  OffsetmapSpec OffsetmapLattice OffsetmapRead OffsetmapWrite OffsetmapSlice
+  OffsetmapParam OffsetmapParamOps OffsetmapParamInst.
 Import ListNotations.
 Open Scope Z_scope.
 Local Transparent Mem.alloc Mem.load Mem.loadbytes.
@@ -1370,4 +1371,157 @@ Proof.
               Hwj21 Hwiv Hwval Hgj21 Hgo Hva Hofs ltac:(lia) Hj Hundef)
     as [_ Hinit21].
   split; assumption.
+Qed.
+
+(** ========================================================================= *)
+(** Section 8: CompCert 3.18 Bridges for Wave 1 Flag-Only & Parametric Core   *)
+(** ========================================================================= *)
+
+(** 8.1: CompCert [Undef] and [Fragment] preservation through [VOrUninitFlags]. *)
+Theorem compcert_vou_flags_undef_fragment_sound :
+  forall (M : Mem.mem) (b : Values.block) (ofs : Z) (f1 f2 : v_flags) (exact : bool),
+    (ZMap.get ofs (PMap.get b (Mem.mem_contents M)) = Undef ->
+     gamma_flags_bit f1 (mem_of_contents cc_le (PMap.get b (Mem.mem_contents M)) (8 * ofs)) ->
+     gamma_flags_bit (vou_flags_join f1 f2) (mem_of_contents cc_le (PMap.get b (Mem.mem_contents M)) (8 * ofs)) /\
+     gamma_flags_bit (vou_flags_widen f1 f2) (mem_of_contents cc_le (PMap.get b (Mem.mem_contents M)) (8 * ofs)) /\
+     vou_flags_is_initialized (vou_flags_widen f1 f2) = false) /\
+    (forall v q n,
+     ZMap.get ofs (PMap.get b (Mem.mem_contents M)) = Fragment v q n ->
+     let '(f', _) := vou_flags_unspecify_escaping_locals exact true f1 in
+     gamma_flags_bit f' (mem_of_contents cc_le (PMap.get b (Mem.mem_contents M)) (8 * ofs)) /\
+     vou_flags_is_noesc f' = false).
+Proof.
+  intros M b ofs f1 f2 exact.
+  assert (Hdiv : (8 * ofs) / 8 = ofs) by (replace (8 * ofs) with (ofs * 8) by lia; apply Z.div_mul; lia).
+  split.
+  - intros Hundef Hg1.
+    unfold mem_of_contents in *. rewrite Hdiv, Hundef in *. simpl in *.
+    rewrite Hg1. repeat split; reflexivity.
+  - intros v q n Hfrag.
+    unfold mem_of_contents. rewrite Hdiv, Hfrag. simpl.
+    unfold vou_flags_unspecify_escaping_locals, vou_flags_is_noesc; simpl.
+    split; reflexivity.
+Qed.
+
+(** 8.2: Parametric [om_find_slice_fold] soundness directly over upstream CompCert [Mem.mem]. *)
+Theorem compcert_param_find_slice_fold_sound :
+  forall cb (M : Mem.mem) (b : Values.block) (ofs sz : Z)
+         (spans : list (Z * Z * Z * Z * v_or_uninit)),
+    0 < sz ->
+    spans_wf_and_gamma vou_v_sem_canon cc_le spans (mem_of_contents cc_le (PMap.get b (Mem.mem_contents M))) ->
+    spans_partition_from (8 * ofs) (8 * ofs) (8 * ofs + sz - 1) spans ->
+    let res := om_find_slice_fold vou_v_ops cc_le cb (8 * ofs) sz spans in
+    wf_vou res /\
+    (if cb then gamma_v_conflated cc_le sz res (mem_read_slice (mem_of_contents cc_le (PMap.get b (Mem.mem_contents M))) (8 * ofs))
+     else gamma_v cc_le sz res (mem_read_slice (mem_of_contents cc_le (PMap.get b (Mem.mem_contents M))) (8 * ofs))).
+Proof.
+  intros cb M b ofs sz spans Hsz Hwg Hcov.
+  destruct (om_find_slice_fold_sound v_or_uninit vou_v_ops vou_v_sem_canon vou_v_sem_canon_laws
+              cb cc_le (8 * ofs) sz spans (mem_of_contents cc_le (PMap.get b (Mem.mem_contents M)))
+              Hsz Hwg Hcov) as [[Hwf _] Hout].
+  split; [exact Hwf | exact Hout].
+Qed.
+
+(** 8.3: Parametric [om_merge_node_decision] ([MergeJoin]) soundness over upstream CompCert [Mem.mem]. *)
+Theorem compcert_param_merge_join_sound :
+  forall (M : Mem.mem) (b : Values.block)
+         abs_min abs_max rem1 modu1 v1 rem2 modu2 v2 r_out m_out v_out,
+    wf_param_span vou_v_sem_canon abs_min abs_max rem1 modu1 v1 ->
+    wf_param_span vou_v_sem_canon abs_min abs_max rem2 modu2 v2 ->
+    om_merge_node_decision vou_v_ops cc_le MergeJoin (fun _ a b => vou_join a b)
+      abs_min abs_max rem1 modu1 v1 rem2 modu2 v2 = (r_out, m_out, v_out) ->
+    wf_param_span vou_v_sem_canon abs_min abs_max r_out m_out v_out /\
+    ((gamma_param_span vou_v_sem_canon cc_le abs_min abs_max rem1 modu1 v1
+        (mem_of_contents cc_le (PMap.get b (Mem.mem_contents M))) \/
+      gamma_param_span vou_v_sem_canon cc_le abs_min abs_max rem2 modu2 v2
+        (mem_of_contents cc_le (PMap.get b (Mem.mem_contents M)))) ->
+     gamma_param_span vou_v_sem_canon cc_le abs_min abs_max r_out m_out v_out
+       (mem_of_contents cc_le (PMap.get b (Mem.mem_contents M)))).
+Proof.
+  intros M b abs_min abs_max rem1 modu1 v1 rem2 modu2 v2 r_out m_out v_out Hw1 Hw2 Heq.
+  eapply (om_merge_node_join_sound v_or_uninit vou_v_ops vou_v_sem_canon vou_v_sem_canon_laws
+            (fun _ _ _ _ H => H) cc_le); eassumption.
+Qed.
+
+(** 8.4: Parametric [om_widen_node_step] soundness over upstream CompCert [Mem.mem]. *)
+Theorem compcert_param_widen_node_step_sound :
+  forall (M : Mem.mem) (b : Values.block)
+         abs_min abs_max rem1 modu1 v1 rem2 modu2 v2 r_out m_out v_out,
+    wf_param_span vou_v_sem_canon abs_min abs_max rem1 modu1 v1 ->
+    wf_param_span vou_v_sem_canon abs_min abs_max rem2 modu2 v2 ->
+    om_widen_node_step vou_v_ops cc_le (fun _ a b => vou_widen a b)
+      abs_min abs_max rem1 modu1 v1 rem2 modu2 v2 = (r_out, m_out, v_out) ->
+    wf_param_span vou_v_sem_canon abs_min abs_max r_out m_out v_out /\
+    ((gamma_param_span vou_v_sem_canon cc_le abs_min abs_max rem1 modu1 v1
+        (mem_of_contents cc_le (PMap.get b (Mem.mem_contents M))) \/
+      gamma_param_span vou_v_sem_canon cc_le abs_min abs_max rem2 modu2 v2
+        (mem_of_contents cc_le (PMap.get b (Mem.mem_contents M)))) ->
+     gamma_param_span vou_v_sem_canon cc_le abs_min abs_max r_out m_out v_out
+       (mem_of_contents cc_le (PMap.get b (Mem.mem_contents M)))).
+Proof.
+  intros M b abs_min abs_max rem1 modu1 v1 rem2 modu2 v2 r_out m_out v_out Hw1 Hw2 Heq.
+  eapply (om_widen_node_step_sound v_or_uninit vou_v_ops vou_v_sem_canon vou_v_sem_canon_laws
+            (fun _ _ _ _ H => H) cc_le (fun _ a b => vou_widen a b)); try eassumption.
+  - intros _ [fa sa] [fb sb] [Hwa Hca] [Hwb Hcb].
+    split; [apply vou_widen_wf; assumption |].
+    unfold vou_widen.
+    destruct (vou_is_bottom (mk_vou fa sa)); [exact Hcb |].
+    destruct (vou_is_bottom (mk_vou fb sb)); [exact Hca |].
+    simpl.
+    destruct sa as [| | lo1 hi1 r1 m1 |]; destruct sb as [| | lo2 hi2 r2 m2 |]; simpl;
+      try exact I; try exact Hca; try exact Hcb; unfold v_int_widen; apply mk_v_int_canon_part.
+  - intros sz va vb cw [Hwa _] [Hwb _] Hsz _ [Hga | Hgb].
+    + apply vou_widen_sound_l; assumption.
+    + apply vou_widen_sound_r; assumption.
+  - intros va vb [Hwa _] [Hwb _]. apply vou_join_incl_l; assumption.
+Qed.
+
+(** 8.5: Parametric [om_weak_update_node_step] soundness over upstream CompCert [Mem.storebytes]. *)
+Theorem compcert_param_weak_update_storebytes_sound :
+  forall (M M' : Mem.mem) (b : Values.block) (bytes : list memval)
+         (once : bool) offset abs_max rem byte_ofs v
+         node_off node_max r_node m_node v_node no wm new_r new_m new_v,
+    let n := Z.of_nat (length bytes) in
+    let size := 8 * n in
+    0 < n -> offset <= abs_max ->
+    offset <= node_off + node_max -> node_off <= abs_max ->
+    wf_param_span vou_v_sem_canon node_off (node_off + node_max) r_node m_node v_node ->
+    wf_vou_canon v ->
+    gamma_param_span vou_v_sem_canon cc_le node_off (node_off + node_max) r_node m_node v_node
+      (mem_of_contents cc_le (PMap.get b (Mem.mem_contents M))) ->
+    Mem.storebytes M b byte_ofs bytes = Some M' ->
+    gamma_v cc_le size v
+      (mem_read_slice (mem_of_contents cc_le (PMap.get b (Mem.mem_contents M'))) (8 * byte_ofs)) ->
+    (8 * byte_ofs) mod size = (offset + rem) mod size ->
+    (if once then 8 * byte_ofs <= offset /\ abs_max <= 8 * byte_ofs + size - 1
+     else offset <= 8 * byte_ofs /\ 8 * byte_ofs + size - 1 <= abs_max) ->
+    om_weak_update_node_step vou_v_ops once offset abs_max rem size v node_off node_max r_node m_node v_node =
+      (no, wm, new_r, new_m, new_v) ->
+    gamma_param_span vou_v_sem_canon cc_le no wm new_r new_m new_v
+      (mem_of_contents cc_le (PMap.get b (Mem.mem_contents M'))).
+Proof.
+  intros M M' b bytes once offset abs_max rem byte_ofs v
+    node_off node_max r_node m_node v_node no wm new_r new_m new_v
+    n size Hn Hoab Hov1 Hov2 Hwn Hwv Hgn Hstore Hgbytes Hwmod Hwrite Heq.
+  pose proof (Mem.storebytes_mem_contents _ _ _ _ _ Hstore) as Hcont.
+  set (M_old := mem_of_contents cc_le (PMap.get b (Mem.mem_contents M))) in *.
+  set (M_new := mem_of_contents cc_le (PMap.get b (Mem.mem_contents M'))) in *.
+  assert (Hext : forall p, no <= p <= wm ->
+    mem_write_slice M_old (8 * byte_ofs) size (mem_read_slice M_new (8 * byte_ofs)) p = M_new p).
+  { intros p Hp. unfold mem_write_slice, mem_read_slice.
+    destruct ((8 * byte_ofs <=? p) && (p <? 8 * byte_ofs + size)) eqn:Hin.
+    - f_equal. lia.
+    - apply andb_false_iff in Hin.
+      unfold M_old, M_new, mem_of_contents.
+      rewrite Hcont, PMap.gss.
+      f_equal. symmetry. apply Mem.setN_outside.
+      destruct Hin as [Hlt | Hge]; [apply Z.leb_gt in Hlt; left | apply Z.ltb_ge in Hge; right].
+      + assert (p / 8 < byte_ofs) by (pose proof (Z.div_mod p 8 (ltac:(lia))); pose proof (Z.mod_pos_bound p 8 (ltac:(lia))); lia). lia.
+      + assert (byte_ofs + n <= p / 8) by (pose proof (Z.div_mod p 8 (ltac:(lia))); pose proof (Z.mod_pos_bound p 8 (ltac:(lia))); unfold size in Hge; lia).
+        unfold n in *; lia. }
+  eapply gamma_param_span_ext; [exact Hext |].
+  eapply (om_weak_update_node_step_covers_write v_or_uninit vou_v_ops vou_v_sem_canon vou_v_sem_canon_laws
+            cc_le once offset abs_max rem size v node_off node_max r_node m_node v_node
+            no wm new_r new_m new_v M_old (8 * byte_ofs) (mem_read_slice M_new (8 * byte_ofs)));
+    try assumption; unfold size; lia.
 Qed.

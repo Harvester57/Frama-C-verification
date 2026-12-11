@@ -11,7 +11,7 @@
 From Stdlib Require Import ZArith Lia Bool.
 From compcert.lib Require Import Coqlib Integers Zbits.
 From IvalVerified Require Import
-  IvalSpec IvalLattice IvalArith IvalBackward IvalBitwise.
+  IvalSpec IvalLattice IvalArith IvalBackward IvalBitwise IvalExtended IvalReduce.
 Open Scope Z_scope.
 
 (** 16-bit C99 word size instantiated directly via upstream [Integers.Make]. *)
@@ -1522,4 +1522,220 @@ Proof.
     rewrite Short.unsigned_repr by (unfold Short.max_unsigned; rewrite short_modulus_eq; lia).
     apply bitwise_or_sound; assumption.
   - rewrite Hxor. apply bitwise_xor_sound; assumption.
+Qed.
+
+(** ========================================================================= *)
+(** Wave 1 CompCert 3.18 bridges: [scale_div], [scale_rem], [reduce_sign],    *)
+(** [reduce_bit] for 32-bit [Integers.Int] and 64-bit [Integers.Int64].       *)
+(** ========================================================================= *)
+
+Theorem compcert_int_scale_div_signed_sound : forall t (x y : Int.int),
+  wf t ->
+  gamma t (Int.signed x) ->
+  Int.signed y <> 0 ->
+  (Int.signed x <> Int.min_signed \/ Int.signed y <> -1) ->
+  gamma (scale_div false (Int.signed y) t) (Int.signed (Int.divs x y)).
+Proof.
+  intros t x y Hwf Hx Hy Hnoovf.
+  unfold Int.divs.
+  assert (Hrng : Int.min_signed <= Z.quot (Int.signed x) (Int.signed y) <= Int.max_signed).
+  { pose proof (Int.signed_range x) as Hxr.
+    pose proof (Int.signed_range y) as Hyr.
+    change Int.min_signed with (-2147483648) in *.
+    change Int.max_signed with 2147483647 in *.
+    destruct (Z.eq_dec (Int.signed y) (-1)) as [Hy1 | Hyn1].
+    - rewrite Hy1. change (-1) with (Z.opp 1). rewrite Z.quot_opp_r, Z.quot_1_r by lia. lia.
+    - destruct (Z.eq_dec (Int.signed y) 1) as [Hy1' | Hyn1'].
+      + rewrite Hy1', Z.quot_1_r. lia.
+      + assert (Habs : 2 <= Z.abs (Int.signed y)) by lia.
+        pose proof (Z.quot_rem' (Int.signed x) (Int.signed y)) as Hqr.
+        destruct (Z.lt_ge_cases (Int.signed x) 0) as [Hxn | Hxp].
+        * pose proof (Z.rem_bound_pos (- Int.signed x) (Z.abs (Int.signed y)) ltac:(lia) ltac:(lia)) as Hrb.
+          rewrite Z.rem_opp_l in Hrb by lia.
+          assert (Hrem_abs : Z.abs (Z.rem (Int.signed x) (Int.signed y)) < Z.abs (Int.signed y)).
+          { destruct (Z.lt_ge_cases (Int.signed y) 0);
+              [rewrite Z.abs_neq in Hrb by lia; rewrite Z.rem_opp_r in Hrb by lia | rewrite Z.abs_eq in Hrb by lia]; lia. }
+          nia.
+        * pose proof (Z.rem_bound_pos (Int.signed x) (Z.abs (Int.signed y)) Hxp ltac:(lia)) as Hrb.
+          assert (Hrem_abs : Z.abs (Z.rem (Int.signed x) (Int.signed y)) < Z.abs (Int.signed y)).
+          { destruct (Z.lt_ge_cases (Int.signed y) 0);
+              [rewrite Z.abs_neq in Hrb by lia; rewrite Z.rem_opp_r in Hrb by lia | rewrite Z.abs_eq in Hrb by lia]; lia. }
+          nia. }
+  rewrite Int.signed_repr by exact Hrng.
+  exact (scale_div_sound false (Int.signed y) t Hwf Hy (Int.signed x) Hx).
+Qed.
+
+Theorem compcert_int_scale_div_unsigned_sound : forall t (x y : Int.int),
+  wf t ->
+  gamma t (Int.unsigned x) ->
+  Int.unsigned y <> 0 ->
+  gamma (scale_div false (Int.unsigned y) t) (Int.unsigned (Int.divu x y)) /\
+  gamma (scale_div true (Int.unsigned y) t) (Int.unsigned (Int.divu x y)).
+Proof.
+  intros t x y Hwf Hx Hy.
+  unfold Int.divu.
+  pose proof (Int.unsigned_range x) as Hxr.
+  pose proof (Int.unsigned_range y) as Hyr.
+  assert (Hq : 0 <= Int.unsigned x / Int.unsigned y <= Int.max_unsigned).
+  { pose proof (Z.div_pos (Int.unsigned x) (Int.unsigned y) ltac:(lia) ltac:(lia)).
+    pose proof (Z.div_le_upper_bound (Int.unsigned x) (Int.unsigned y) Int.max_unsigned ltac:(lia) ltac:(unfold Int.max_unsigned; nia)).
+    lia. }
+  rewrite Int.unsigned_repr by exact Hq.
+  split.
+  - rewrite <- Z.quot_div_nonneg by lia.
+    exact (scale_div_sound false (Int.unsigned y) t Hwf Hy (Int.unsigned x) Hx).
+  - rewrite <- ediv_eucl_pos by lia.
+    exact (scale_div_sound true (Int.unsigned y) t Hwf Hy (Int.unsigned x) Hx).
+Qed.
+
+Theorem compcert_int_scale_rem_signed_sound : forall t (x y : Int.int),
+  wf t ->
+  gamma t (Int.signed x) ->
+  Int.signed y <> 0 ->
+  (Int.signed x <> Int.min_signed \/ Int.signed y <> -1) ->
+  gamma (scale_rem false (Int.signed y) t) (Int.signed (Int.mods x y)).
+Proof.
+  intros t x y Hwf Hx Hy Hnoovf.
+  unfold Int.mods.
+  pose proof (Int.signed_range x) as Hxr.
+  pose proof (Int.signed_range y) as Hyr.
+  assert (Hrng : Int.min_signed <= Z.rem (Int.signed x) (Int.signed y) <= Int.max_signed).
+  { pose proof (rem_op_bounds_trunc (Int.signed x) (Z.abs (Int.signed y)) ltac:(lia)) as [Hb _].
+    assert (Hreq : Z.rem (Int.signed x) (Z.abs (Int.signed y)) = Z.rem (Int.signed x) (Int.signed y)).
+    { exact (rem_op_abs false (Int.signed x) (Int.signed y) Hy). }
+    rewrite Hreq in Hb.
+    change Int.min_signed with (-2147483648) in *.
+    change Int.max_signed with 2147483647 in *.
+    destruct (Z.eq_dec (Int.signed y) (-2147483648)) as [Hymin | Hynmin].
+    - rewrite Hymin.
+      destruct (Z.eq_dec (Int.signed x) (-2147483648)) as [Hxmin | Hxnmin].
+      + rewrite Hxmin, Z.rem_same by lia. lia.
+      + assert (Hrem : Z.rem (Int.signed x) (-2147483648) = Int.signed x).
+        { apply Z.rem_small_iff; lia. }
+        rewrite Hrem. lia.
+    - lia. }
+  rewrite Int.signed_repr by exact Hrng.
+  exact (scale_rem_sound false (Int.signed y) t Hwf Hy (Int.signed x) Hx).
+Qed.
+
+Theorem compcert_int_scale_rem_unsigned_sound : forall t (x y : Int.int),
+  wf t ->
+  gamma t (Int.unsigned x) ->
+  Int.unsigned y <> 0 ->
+  gamma (scale_rem false (Int.unsigned y) t) (Int.unsigned (Int.modu x y)) /\
+  gamma (scale_rem true (Int.unsigned y) t) (Int.unsigned (Int.modu x y)).
+Proof.
+  intros t x y Hwf Hx Hy.
+  unfold Int.modu.
+  pose proof (Int.unsigned_range x) as Hxr.
+  pose proof (Int.unsigned_range y) as Hyr.
+  pose proof (Z.mod_pos_bound (Int.unsigned x) (Int.unsigned y) ltac:(lia)) as Hmb.
+  rewrite Int.unsigned_repr by (unfold Int.max_unsigned; lia).
+  split.
+  - rewrite <- Z.rem_mod_nonneg by lia.
+    exact (scale_rem_sound false (Int.unsigned y) t Hwf Hy (Int.unsigned x) Hx).
+  - assert (Heq : Z.modulo (Int.unsigned x) (Int.unsigned y) = erem_eucl (Int.unsigned x) (Int.unsigned y)).
+    { unfold erem_eucl. destruct (Z.gtb_spec (Int.unsigned y) 0); [reflexivity | lia]. }
+    rewrite Heq.
+    exact (scale_rem_sound true (Int.unsigned y) t Hwf Hy (Int.unsigned x) Hx).
+Qed.
+
+Theorem compcert_int_reduce_sign_sound : forall t (x : Int.int),
+  wf t ->
+  gamma t (Int.signed x) ->
+  match reduce_sign t (Int.lt x Int.zero) with
+  | Bottom => Logic.False
+  | Value r => gamma r (Int.signed x)
+  end.
+Proof.
+  intros t x Hwf Hx.
+  apply reduce_sign_sound; [exact Hwf | exact Hx |].
+  unfold Int.lt. rewrite Int.signed_zero.
+  destruct (zlt (Int.signed x) 0); lia.
+Qed.
+
+Theorem compcert_int_reduce_bit_unsigned_sound : forall i t (x : Int.int),
+  wf t ->
+  0 <= i < 32 ->
+  gamma t (Int.unsigned x) ->
+  match reduce_bit i t (Int.testbit x i) with
+  | Bottom => Logic.False
+  | Value r => gamma r (Int.unsigned x)
+  end.
+Proof.
+  intros i t x Hwf Hi Hx.
+  apply reduce_bit_sound; [exact Hwf | exact Hx |].
+  unfold Int.testbit. reflexivity.
+Qed.
+
+Theorem compcert_int_reduce_bit_signed_sound : forall i t (x : Int.int),
+  wf t ->
+  0 <= i < 32 ->
+  gamma t (Int.signed x) ->
+  match reduce_bit i t (Int.testbit x i) with
+  | Bottom => Logic.False
+  | Value r => gamma r (Int.signed x)
+  end.
+Proof.
+  intros i t x Hwf Hi Hx.
+  apply reduce_bit_sound; [exact Hwf | exact Hx |].
+  unfold Int.testbit.
+  rewrite Int.bits_signed by (change Int.zwordsize with 32; lia).
+  unfold Int.testbit.
+  destruct (zlt i Int.zwordsize); [reflexivity | change Int.zwordsize with 32 in *; lia].
+Qed.
+
+Theorem compcert_int64_scale_div_rem_reduce_sound : forall t (x y : Int64.int) i,
+  wf t ->
+  0 <= i < 64 ->
+  gamma t (Int64.unsigned x) ->
+  Int64.unsigned y <> 0 ->
+  gamma (scale_div false (Int64.unsigned y) t) (Int64.unsigned (Int64.divu x y)) /\
+  gamma (scale_div true (Int64.unsigned y) t) (Int64.unsigned (Int64.divu x y)) /\
+  gamma (scale_rem false (Int64.unsigned y) t) (Int64.unsigned (Int64.modu x y)) /\
+  gamma (scale_rem true (Int64.unsigned y) t) (Int64.unsigned (Int64.modu x y)) /\
+  (match reduce_bit i t (Int64.testbit x i) with
+   | Bottom => Logic.False
+   | Value r => gamma r (Int64.unsigned x)
+   end).
+Proof.
+  intros t x y i Hwf Hi Hx Hy.
+  pose proof (Int64.unsigned_range x) as Hxr.
+  pose proof (Int64.unsigned_range y) as Hyr.
+  assert (Hdiv : Int64.unsigned (Int64.divu x y) = Int64.unsigned x / Int64.unsigned y).
+  { unfold Int64.divu. apply Int64.unsigned_repr.
+    pose proof (Z.div_pos (Int64.unsigned x) (Int64.unsigned y) ltac:(lia) ltac:(lia)).
+    pose proof (Z.div_le_upper_bound (Int64.unsigned x) (Int64.unsigned y) Int64.max_unsigned ltac:(lia) ltac:(unfold Int64.max_unsigned; nia)).
+    lia. }
+  assert (Hmod : Int64.unsigned (Int64.modu x y) = Z.modulo (Int64.unsigned x) (Int64.unsigned y)).
+  { unfold Int64.modu. apply Int64.unsigned_repr.
+    pose proof (Z.mod_pos_bound (Int64.unsigned x) (Int64.unsigned y) ltac:(lia)).
+    unfold Int64.max_unsigned; lia. }
+  split; [| split; [| split; [| split]]].
+  - rewrite Hdiv, <- Z.quot_div_nonneg by lia.
+    exact (scale_div_sound false (Int64.unsigned y) t Hwf Hy (Int64.unsigned x) Hx).
+  - rewrite Hdiv, <- ediv_eucl_pos by lia.
+    exact (scale_div_sound true (Int64.unsigned y) t Hwf Hy (Int64.unsigned x) Hx).
+  - rewrite Hmod, <- Z.rem_mod_nonneg by lia.
+    exact (scale_rem_sound false (Int64.unsigned y) t Hwf Hy (Int64.unsigned x) Hx).
+  - rewrite Hmod.
+    assert (Heq : Z.modulo (Int64.unsigned x) (Int64.unsigned y) = erem_eucl (Int64.unsigned x) (Int64.unsigned y)).
+    { unfold erem_eucl. destruct (Z.gtb_spec (Int64.unsigned y) 0); [reflexivity | lia]. }
+    rewrite Heq.
+    exact (scale_rem_sound true (Int64.unsigned y) t Hwf Hy (Int64.unsigned x) Hx).
+  - apply reduce_bit_sound; [exact Hwf | exact Hx | reflexivity].
+Qed.
+
+Theorem compcert_int64_reduce_sign_sound : forall t (x : Int64.int),
+  wf t ->
+  gamma t (Int64.signed x) ->
+  match reduce_sign t (Int64.lt x Int64.zero) with
+  | Bottom => Logic.False
+  | Value r => gamma r (Int64.signed x)
+  end.
+Proof.
+  intros t x Hwf Hx.
+  apply reduce_sign_sound; [exact Hwf | exact Hx |].
+  unfold Int64.lt. rewrite Int64.signed_zero.
+  destruct (zlt (Int64.signed x) 0); lia.
 Qed.

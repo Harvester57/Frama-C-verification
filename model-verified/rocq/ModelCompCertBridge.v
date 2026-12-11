@@ -39,12 +39,12 @@ From compcert.lib Require Import Coqlib Maps Integers Zbits.
 From compcert.common Require Import AST Values Memdata Memory.
 From compcert.x86_64 Require Archi.
 From OffsetmapVerified Require Import
-  BitVal IntIntervals TrOffset VOrUninit
+  BitVal IntIntervals TrOffset IntIntervalsExt VOrUninit
   OffsetmapSpec OffsetmapLattice OffsetmapRead OffsetmapWrite OffsetmapSlice
   OffsetmapCompCertBridge.
 From CvalueVerified Require CvalTypes.
 From ModelVerified Require Import ModelTypes.
-From ModelVerified Require MemoryZone LocationsSpec LmapModel.
+From ModelVerified Require MemoryZone LocationsSpec LocationsExt LmapBitwise LmapBitwiseExt LmapModel LmapParam.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -1173,4 +1173,154 @@ Proof.
   unfold valid_access, env_validity in A. unfold MemoryZone.valid_bit.
   destruct (validity_bounds (bi_validity (env b))) as [[lo hi] |]; [| tauto].
   exists lo, hi. split; [reflexivity | lia].
+Qed.
+
+(** ========================================================================= *)
+(** Section 7: Wave 2 CompCert 3.18 bridges (LocationsExt, LmapParam,         *)
+(**            LmapBitwiseExt)                                                *)
+(** ========================================================================= *)
+
+(** [loc_valid_part_ext] keeps every CompCert-permitted byte range, including
+    when offsets are represented as exact [IExtSet] small sets. *)
+Theorem compcert_range_perm_loc_valid_part_ext : forall env M cs ak bf l b ofs n,
+  (ak = AKRead \/ ak = AKWrite) ->
+  match_env env M cs -> 0 < b -> cs_live cs b = true -> 0 < n ->
+  LocationsExt.wf_loc_ext l -> LocationsExt.gamma_loc_ext l b (8 * ofs) ->
+  LocationsExt.loc_ext_size l = SValue (8 * n) ->
+  Mem.range_perm M (Z.to_pos b) ofs (ofs + n) Cur
+    (if LocationsSpec.is_write ak then Writable else Readable) ->
+  LocationsExt.gamma_loc_ext (LocationsExt.loc_valid_part_ext env ak bf l) b (8 * ofs).
+Proof.
+  intros env M cs ak bf l b ofs n Hak He Hb Hl Hn Hwl Hgl Hsz Hp.
+  apply LocationsExt.loc_valid_part_ext_sound; [exact Hwl | exact Hgl | |].
+  - rewrite Hsz. cbn [LocationsSpec.proj_size].
+    destruct (compcert_range_perm_possibly_valid env M cs b ofs n He Hb Hl Hn) as [HR HW].
+    destruct Hak as [E | E]; subst ak; [apply HR | apply HW]; exact Hp.
+  - intros _. rewrite Z.mul_comm. apply Z_mod_mult.
+Qed.
+
+(** A [loc_is_valid_ext] location (including [IExtSet] offsets) implies
+    CompCert [Mem.range_perm] on every designated byte range. *)
+Theorem compcert_loc_is_valid_ext_range_perm : forall env M cs ak l b ofs n,
+  (ak = AKRead \/ ak = AKWrite) ->
+  match_env env M cs -> LocationsExt.wf_loc_ext l ->
+  LocationsExt.loc_is_valid_ext env ak l = true ->
+  LocationsExt.loc_ext_size l = SValue (8 * n) -> 0 < n ->
+  LocationsExt.gamma_loc_ext l b (8 * ofs) -> 0 < b -> cs_live cs b = true ->
+  Mem.range_perm M (Z.to_pos b) ofs (ofs + n) Cur
+    (if LocationsSpec.is_write ak then Writable else Readable).
+Proof.
+  intros env M cs ak l b ofs n Hak He Hwl Hv Hsz Hn Hgl Hb Hl q Hq.
+  pose proof (LocationsExt.loc_is_valid_ext_sound env ak l (8 * n) b (8 * ofs) Hwl Hv Hsz Hgl) as Hs.
+  pose proof (surely_valid_bytes env ak b ofs n q Hak Hn Hs Hq) as Hs8.
+  destruct (He b Hb Hl q) as (_ & _ & C & D).
+  destruct Hak as [E | E]; subst ak; [apply C | apply D]; exact Hs8.
+Qed.
+
+(** A [loc_is_valid_ext] location implies CompCert [Mem.valid_access],
+    guaranteed [Mem.loadbytes], and (for writes) guaranteed [Mem.store]. *)
+Theorem compcert_loc_is_valid_ext_valid_access : forall env M cs ak l b ofs chunk,
+  (ak = AKRead \/ ak = AKWrite) ->
+  match_env env M cs -> LocationsExt.wf_loc_ext l ->
+  LocationsExt.loc_is_valid_ext env ak l = true ->
+  LocationsExt.loc_ext_size l = SValue (size_chunk_bits chunk) ->
+  LocationsExt.gamma_loc_ext l b (8 * ofs) -> 0 < b -> cs_live cs b = true ->
+  (align_chunk chunk | ofs) ->
+  Mem.valid_access M chunk (Z.to_pos b) ofs
+    (if LocationsSpec.is_write ak then Writable else Readable) /\
+  (exists vl, Mem.loadbytes M (Z.to_pos b) ofs (size_chunk chunk) = Some vl) /\
+  (ak = AKWrite -> forall v, exists M', Mem.store chunk M (Z.to_pos b) ofs v = Some M').
+Proof.
+  intros env M cs ak l b ofs chunk Hak He Hwl Hv Hsz Hgl Hb Hl Hal.
+  assert (Hp : Mem.range_perm M (Z.to_pos b) ofs (ofs + size_chunk chunk) Cur
+                 (if LocationsSpec.is_write ak then Writable else Readable))
+    by exact (compcert_loc_is_valid_ext_range_perm env M cs ak l b ofs (size_chunk chunk)
+                Hak He Hwl Hv Hsz ltac:(pose proof (size_chunk_pos chunk); lia) Hgl Hb Hl).
+  assert (HpR : Mem.range_perm M (Z.to_pos b) ofs (ofs + size_chunk chunk) Cur Readable)
+    by (destruct Hak as [E | E]; subst ak; [exact Hp | apply range_perm_w_r; exact Hp]).
+  split; [split; assumption |]. split.
+  - apply Mem.range_perm_loadbytes. exact HpR.
+  - intros E v. subst ak.
+    destruct (Mem.valid_access_store M chunk (Z.to_pos b) ofs v (conj Hp Hal)) as [M' HM'].
+    exists M'. exact HM'.
+Qed.
+
+(** Overlapping CompCert byte ranges make [loc_overlaps_ext] return [true]. *)
+Theorem compcert_byte_overlap_loc_overlaps_ext : forall partial l1 l2 b o1 o2 n1 n2,
+  LocationsExt.wf_loc_ext l1 -> LocationsExt.wf_loc_ext l2 ->
+  LocationsExt.gamma_loc_ext l1 b (8 * o1) -> LocationsExt.gamma_loc_ext l2 b (8 * o2) ->
+  LocationsExt.loc_ext_size l1 = SValue (8 * n1) -> LocationsExt.loc_ext_size l2 = SValue (8 * n2) ->
+  0 < n1 -> 0 < n2 -> o1 < o2 + n2 -> o2 < o1 + n1 ->
+  (partial = true -> o1 <> o2 \/ n1 <> n2) ->
+  LocationsExt.loc_overlaps_ext partial l1 l2 = true.
+Proof.
+  intros partial l1 l2 b o1 o2 n1 n2 Hw1 Hw2 G1 G2 S1 S2 Hn1 Hn2 H12 H21 Hp.
+  apply (LocationsExt.loc_overlaps_ext_sound partial l1 l2 b (8 * o1) (8 * o2) Hw1 Hw2 G1 G2).
+  intros m1 m2 E1 E2.
+  assert (Em1 : m1 = 8 * n1) by congruence. assert (Em2 : m2 = 8 * n2) by congruence.
+  subst m1 m2. split.
+  - exists (8 * Z.max o1 o2). lia.
+  - intros Hpt. destruct (Hp Hpt) as [H | H]; [left | right]; lia.
+Qed.
+
+(** Every bit inside a CompCert-permitted access is enumerated by
+    [loc_enumerate_valid_bits_ext] for any dynamic [plevel]. *)
+Theorem compcert_range_perm_loc_enumerate_valid_bits_ext : forall plevel env M cs ak l b ofs n k,
+  (ak = AKRead \/ ak = AKWrite) ->
+  match_env env M cs -> 0 < b -> cs_live cs b = true -> 0 < n ->
+  LocationsExt.wf_loc_ext l -> LocationsExt.gamma_loc_ext l b (8 * ofs) ->
+  LocationsExt.loc_ext_size l = SValue (8 * n) ->
+  Mem.range_perm M (Z.to_pos b) ofs (ofs + n) Cur
+    (if LocationsSpec.is_write ak then Writable else Readable) ->
+  0 <= k < 8 * n ->
+  gamma_zone (LocationsExt.loc_enumerate_valid_bits_ext plevel env ak l) b (8 * ofs + k).
+Proof.
+  intros plevel env M cs ak l b ofs n k Hak He Hb Hl Hn Hwl Hgl Hsz Hp Hk.
+  apply LocationsExt.loc_enumerate_valid_bits_ext_sound; [exact Hwl | exact Hgl | |].
+  - rewrite Hsz. cbn [LocationsSpec.proj_size].
+    destruct (compcert_range_perm_possibly_valid env M cs b ofs n He Hb Hl Hn) as [HR HW].
+    destruct Hak as [E | E]; subst ak; [apply HR | apply HW]; exact Hp.
+  - rewrite Hsz. exact Hk.
+Qed.
+
+(** CompCert [Mem.storebytes] bridge for [LmapBitwiseExt.bo_add_binding_ival]:
+    a CompCert-permitted byte write at [ofs] of length [n] bytes is soundly
+    approximated by [bo_add_binding_ival] on any [ival_in_ext] containing [8 * ofs]. *)
+Theorem compcert_storebytes_bo_add_binding_ival_sound :
+  forall V (ops : lat_ops V) vle plevel exact env M cs b ofs (bytes : list memval) v
+    (bo : bit_offsetmap V) iv,
+  lat_laws ops vle ->
+  match_env env M cs -> 0 < b -> cs_live cs b = true ->
+  (0 < length bytes)%nat ->
+  Mem.range_perm M (Z.to_pos b) ofs (ofs + Z.of_nat (length bytes)) Cur Writable ->
+  wf_ival_in_ext iv -> gamma_ival_in_ext iv (8 * ofs) ->
+  exists bo',
+    LmapBitwiseExt.bo_add_binding_ival ops plevel exact (env_validity env b)
+      iv (SValue (8 * Z.of_nat (length bytes))) v bo = Value bo' /\
+    forall p w, LmapBitwise.bo_get p bo = Some w ->
+      exists y, LmapBitwise.bo_get p bo' = Some y /\
+        (8 * ofs <= p < 8 * ofs + 8 * Z.of_nat (length bytes) -> vle v y) /\
+        (~ (8 * ofs <= p < 8 * ofs + 8 * Z.of_nat (length bytes)) -> vle w y).
+Proof.
+  intros V ops vle plevel exact env M cs b ofs bytes v bo iv HL He Hb Hl Hlen Hp Hwiv Gv.
+  assert (Hva : valid_access (env_validity env b) (8 * ofs) (8 * Z.of_nat (length bytes))).
+  { eapply range_perm_valid_access; [exact He | exact Hb | exact Hl | lia |].
+    apply range_perm_w_r. exact Hp. }
+  eapply LmapBitwiseExt.bo_add_binding_ival_sound; eassumption.
+Qed.
+
+(** CompCert [Mem.storebytes] bridge for [LmapParam.lm_join_top_bot]:
+    joining two CompCert-matched [Cvalue.Model] states through the parametric
+    [LmapParam] top/bottom wrapper preserves [gamma_model]. *)
+Theorem compcert_lmap_param_join_sound : forall env le M cs st1 st2,
+  wf_model env st1 -> wf_model env st2 ->
+  match_cstate_le le M cs ->
+  (gamma_model env le st1 cs \/ gamma_model env le st2 cs) ->
+  gamma_model env le
+    (LmapParam.lmap_state_to_model
+       (LmapParam.lm_join_top_bot (fun _ _ => false) (LmapModel.mm_combine env om_join)
+          (LmapParam.model_to_lmap_state st1) (LmapParam.model_to_lmap_state st2))) cs.
+Proof.
+  intros env le M cs st1 st2 Hw1 Hw2 _ H.
+  exact (LmapParam.model_lmap_state_join_compat env le st1 st2 cs Hw1 Hw2 H).
 Qed.

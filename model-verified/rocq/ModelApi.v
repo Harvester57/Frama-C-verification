@@ -15,10 +15,12 @@
     more than one of them or shadow [ModelTypes] projections. *)
 
 From Stdlib Require Import ZArith List Bool.
-From OffsetmapVerified Require Import BitVal IntIntervals TrOffset VOrUninit OffsetmapSpec.
+From OffsetmapVerified Require Import BitVal IntIntervals TrOffset IntIntervalsExt
+  VOrUninit OffsetmapSpec.
 From CvalueVerified Require CvalTypes.
 From ModelVerified Require Import ModelTypes.
-From ModelVerified Require MemoryZone LocationsSpec LmapBitwise LmapModel.
+From ModelVerified Require MemoryZone LocationsSpec LocationsExt LmapBitwise LmapBitwiseExt
+  LmapModel LmapParam.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -265,10 +267,180 @@ Definition api_m_paste_offsetmap (env : model_env) (le exact : bool) (st : model
   (from : offsetmap) (dst : addr_bits) (size : Z) : model :=
   LmapModel.m_paste_offsetmap env le exact st from dst size.
 
+(** ========================================================================= *)
+(** Wave 2: LocationsExt with IExtSet + dynamic plevel (12 operations)        *)
+(** ========================================================================= *)
+
+Definition api_addr_to_ext (a : addr_bits) : LocationsExt.addr_bits_ext :=
+  LocationsExt.addr_to_ext a.
+Definition api_loc_to_ext (l : location) : LocationsExt.location_ext :=
+  LocationsExt.loc_to_ext l.
+Definition api_loc_is_valid_ext (env : model_env) (ak : access_kind)
+  (l : LocationsExt.location_ext) : bool :=
+  LocationsExt.loc_is_valid_ext env ak l.
+Definition api_loc_valid_part_ext (env : model_env) (ak : access_kind) (bitfield : bool)
+  (l : LocationsExt.location_ext) : LocationsExt.location_ext :=
+  LocationsExt.loc_valid_part_ext env ak bitfield l.
+Definition api_loc_cardinal_zero_or_one_ext (env : model_env) (l : LocationsExt.location_ext)
+  : bool :=
+  LocationsExt.loc_cardinal_zero_or_one_ext env l.
+Definition api_loc_valid_cardinal_zero_or_one_ext (env : model_env) (for_writing : bool)
+  (l : LocationsExt.location_ext) : bool :=
+  LocationsExt.loc_valid_cardinal_zero_or_one_ext env for_writing l.
+Definition api_loc_filter_base_ext (f : base_id -> bool) (l : LocationsExt.location_ext)
+  : LocationsExt.location_ext :=
+  LocationsExt.loc_filter_base_ext f l.
+Definition api_loc_overlaps_ext (partial : bool) (l1 l2 : LocationsExt.location_ext) : bool :=
+  LocationsExt.loc_overlaps_ext partial l1 l2.
+Definition api_loc_enumerate_bits_ext (plevel : Z) (l : LocationsExt.location_ext) : zone :=
+  LocationsExt.loc_enumerate_bits_ext plevel l.
+Definition api_loc_enumerate_bits_under_ext (plevel : Z) (env : model_env)
+  (l : LocationsExt.location_ext) : zone :=
+  LocationsExt.loc_enumerate_bits_under_ext plevel env l.
+Definition api_loc_enumerate_valid_bits_ext (plevel : Z) (env : model_env) (ak : access_kind)
+  (l : LocationsExt.location_ext) : zone :=
+  LocationsExt.loc_enumerate_valid_bits_ext plevel env ak l.
+Definition api_loc_enumerate_valid_bits_under_ext (plevel : Z) (env : model_env) (ak : access_kind)
+  (l : LocationsExt.location_ext) : zone :=
+  LocationsExt.loc_enumerate_valid_bits_under_ext plevel env ak l.
+
+(** ========================================================================= *)
+(** Wave 2: Parametric Lmap.Make_LOffset O(log N) combinators (22 operations) *)
+(** ========================================================================= *)
+
+Definition api_lm_is_top {M : Type} (st : LmapParam.lmap_state M) : bool :=
+  LmapParam.lm_is_top st.
+Definition api_lm_is_bottom {M : Type} (st : LmapParam.lmap_state M) : bool :=
+  LmapParam.lm_is_bottom st.
+Definition api_lm_is_reachable {M : Type} (st : LmapParam.lmap_state M) : bool :=
+  LmapParam.lm_is_reachable st.
+Definition api_lm_is_empty_map {M : Type} (m_is_empty : M -> bool)
+  (st : LmapParam.lmap_state M) : bool :=
+  LmapParam.lm_is_empty_map m_is_empty st.
+Definition api_lm_join_top_bot {M : Type} (m_equal : M -> M -> bool) (m_join : M -> M -> M)
+  (s1 s2 : LmapParam.lmap_state M) : LmapParam.lmap_state M :=
+  LmapParam.lm_join_top_bot m_equal m_join s1 s2.
+Definition api_lm_is_included_top_bot {M : Type} (m_is_included : M -> M -> bool)
+  (s1 s2 : LmapParam.lmap_state M) : bool :=
+  LmapParam.lm_is_included_top_bot m_is_included s1 s2.
+Definition api_lm_narrow_top_bot {M : Type} (m_equal : M -> M -> bool)
+  (m_narrow : M -> M -> option M) (s1 s2 : LmapParam.lmap_state M) : LmapParam.lmap_state M :=
+  LmapParam.lm_narrow_top_bot m_equal m_narrow s1 s2.
+Definition api_lm_widen_top_bot {M : Type} (m_widen : M -> M -> M)
+  (s1 s2 : LmapParam.lmap_state M) : LmapParam.lmap_state M :=
+  LmapParam.lm_widen_top_bot m_widen s1 s2.
+Definition api_lm_merge_top_bot {M : Type} (m_merge : M -> M -> M)
+  (into t : LmapParam.lmap_state M) : LmapParam.lmap_state M :=
+  LmapParam.lm_merge_top_bot m_merge into t.
+Definition api_lm_find_base_or_default {M OM : Type}
+  (m_find_opt : M -> option OM) (default_om : or_bottom OM)
+  (st : LmapParam.lmap_state M) : LmapParam.lm_lookup OM :=
+  LmapParam.lm_find_base_or_default m_find_opt default_om st.
+Definition api_lm_decide_join_base {V OM : Type}
+  (dc : LmapParam.default_contents V) (om_join : OM -> OM -> OM)
+  (om_is_same_value : OM -> V -> bool) (om_equal : OM -> OM -> bool)
+  (default_om : OM) (o1 o2 : option OM) : option OM :=
+  LmapParam.lm_decide_join_base dc om_join om_is_same_value om_equal default_om o1 o2.
+Definition api_lm_decide_is_included_base {V OM : Type}
+  (dc : LmapParam.default_contents V) (om_is_included : OM -> OM -> bool)
+  (default_om : OM) (o1 o2 : option OM) : bool :=
+  LmapParam.lm_decide_is_included_base dc om_is_included default_om o1 o2.
+Definition api_lm_decide_narrow_base {V OM : Type}
+  (dc : LmapParam.default_contents V) (om_narrow : OM -> OM -> option OM)
+  (om_equal : OM -> OM -> bool) (default_om : OM) (o1 o2 : option OM)
+  : LmapParam.lm_narrow_decision OM :=
+  LmapParam.lm_decide_narrow_base dc om_narrow om_equal default_om o1 o2.
+Definition api_lm_decide_widen_base {V OM : Type}
+  (dc : LmapParam.default_contents V) (om_widen : OM -> OM -> OM)
+  (om_is_same_value : OM -> V -> bool) (om_equal : OM -> OM -> bool)
+  (default_om : OM) (o1 o2 : option OM) : option OM :=
+  LmapParam.lm_decide_widen_base dc om_widen om_is_same_value om_equal default_om o1 o2.
+Definition api_lm_add_base_step {V OM : Type}
+  (dc : LmapParam.default_contents V) (om_is_same_value : OM -> V -> bool)
+  (om_equal : OM -> OM -> bool) (default_om : OM) (om : OM) : LmapParam.lm_update_action OM :=
+  LmapParam.lm_add_base_step dc om_is_same_value om_equal default_om om.
+Definition api_lm_remove_base_step {M : Type} (m_remove : M -> M)
+  (st : LmapParam.lmap_state M) : LmapParam.lmap_state M :=
+  LmapParam.lm_remove_base_step m_remove st.
+Definition api_lm_filter_base_step {M : Type} (m_filter : M -> M)
+  (st : LmapParam.lmap_state M) : LmapParam.lmap_state M :=
+  LmapParam.lm_filter_base_step m_filter st.
+Definition api_lm_find_step {V OM : Type}
+  (v_join : V -> V -> V) (find_om : OM -> or_bottom V)
+  (base_om : or_bottom OM) (acc : or_bottom V) : or_bottom V :=
+  LmapParam.lm_find_step v_join find_om base_om acc.
+Definition api_lm_copy_offsetmap_step {OM : Type}
+  (om_join : OM -> OM -> OM) (copy_slice : OM -> or_bottom OM)
+  (base_om : or_bottom OM) (acc : or_bottom OM) : or_bottom OM :=
+  LmapParam.lm_copy_offsetmap_step om_join copy_slice base_om acc.
+Definition api_lm_add_binding_step {OM : Type}
+  (exact loc_card01 : bool) (om_equal : OM -> OM -> bool)
+  (update_om : bool -> OM -> or_bottom OM) (base_om : or_bottom OM) (had_nb : bool)
+  : bool * LmapParam.lm_update_action OM :=
+  LmapParam.lm_add_binding_step exact loc_card01 om_equal update_om base_om had_nb.
+Definition api_lm_paste_offsetmap_step {OM : Type}
+  (exact loc_card01 : bool) (size : Z) (om_equal : OM -> OM -> bool)
+  (paste_slice : bool -> OM -> or_bottom OM) (base_om : or_bottom OM) (had_nb : bool)
+  : bool * LmapParam.lm_update_action OM :=
+  LmapParam.lm_paste_offsetmap_step exact loc_card01 size om_equal paste_slice base_om had_nb.
+Definition api_lm_finalize_binding {M : Type} (had_nb : bool) (m : M) : LmapParam.lmap_state M :=
+  LmapParam.lm_finalize_binding had_nb m.
+
+(** ========================================================================= *)
+(** Wave 2: Lmap_bitwise O(log N) combinators & Make_bitwise ops (16 ops)     *)
+(** ========================================================================= *)
+
+Definition api_bo_add_binding_ival {V : Type} (ops : lat_ops V) (plevel : Z) (exact : bool)
+  (val : base_validity) (offsets : ival_in_ext) (size : size_or_top) (v : V)
+  (bo : bit_offsetmap V) : or_bottom (bit_offsetmap V) :=
+  LmapBitwiseExt.bo_add_binding_ival ops plevel exact val offsets size v bo.
+Definition api_bo_is_single_interval {V : Type} (bo : bit_offsetmap V) : bool :=
+  LmapBitwiseExt.bo_is_single_interval bo.
+Definition api_bo_single_interval_value {V : Type} (bo : bit_offsetmap V) : option V :=
+  LmapBitwiseExt.bo_single_interval_value bo.
+Definition api_bo_is_same_value {V : Type} (ops : lat_ops V) (bo : bit_offsetmap V) (v : V) : bool :=
+  LmapBitwiseExt.bo_is_same_value ops bo v.
+Definition api_lmb_join_base_step {V : Type} (ops : lat_ops V) (default_bo : bit_offsetmap V)
+  (o1 o2 : option (bit_offsetmap V)) : option (bit_offsetmap V) :=
+  LmapBitwiseExt.lmb_join_base_step ops default_bo o1 o2.
+Definition api_lmb_is_included_base_step {V : Type} (ops : lat_ops V)
+  (default_bo : bit_offsetmap V) (o1 o2 : option (bit_offsetmap V)) : bool :=
+  LmapBitwiseExt.lmb_is_included_base_step ops default_bo o1 o2.
+Definition api_lmb_add_binding_base_step {V : Type} (ops : lat_ops V) (exact : bool)
+  (s : int_intervals) (v : V) (base_bo : option (bit_offsetmap V)) : option (bit_offsetmap V) :=
+  LmapBitwiseExt.lmb_add_binding_base_step ops exact s v base_bo.
+Definition api_lmb_find_base_step {V : Type} (ops : lat_ops V) (s : int_intervals)
+  (base_bo : option (bit_offsetmap V)) (acc : option V) : option V :=
+  LmapBitwiseExt.lmb_find_base_step ops s base_bo acc.
+Definition api_lmb_top_bot_is_bottom {M : Type} (st : LmapParam.lmap_state M) : bool :=
+  LmapBitwiseExt.lmb_top_bot_is_bottom st.
+Definition api_lmb_top_bot_is_empty {M : Type} (m_is_empty : M -> bool)
+  (st : LmapParam.lmap_state M) : bool :=
+  LmapBitwiseExt.lmb_top_bot_is_empty m_is_empty st.
+Definition api_lmb_top_bot_join {M : Type} (m_join : M -> M -> M)
+  (s1 s2 : LmapParam.lmap_state M) : LmapParam.lmap_state M :=
+  LmapBitwiseExt.lmb_top_bot_join m_join s1 s2.
+Definition api_lmb_top_bot_is_included {M : Type} (m_is_included : M -> M -> bool)
+  (s1 s2 : LmapParam.lmap_state M) : bool :=
+  LmapBitwiseExt.lmb_top_bot_is_included m_is_included s1 s2.
+Definition api_lmb_top_bot_add_base {M : Type} (m_add_base : M -> M)
+  (st : LmapParam.lmap_state M) : LmapParam.lmap_state M :=
+  LmapBitwiseExt.lmb_top_bot_add_base m_add_base st.
+Definition api_lmb_top_bot_remove_base {M : Type} (m_remove_base : M -> M)
+  (st : LmapParam.lmap_state M) : LmapParam.lmap_state M :=
+  LmapBitwiseExt.lmb_top_bot_remove_base m_remove_base st.
+Definition api_lmb_top_bot_filter_base {M : Type} (m_filter_base : M -> M)
+  (st : LmapParam.lmap_state M) : LmapParam.lmap_state M :=
+  LmapBitwiseExt.lmb_top_bot_filter_base m_filter_base st.
+Definition api_lmb_top_bot_map {M : Type} (m_map : M -> M)
+  (st : LmapParam.lmap_state M) : LmapParam.lmap_state M :=
+  LmapBitwiseExt.lmb_top_bot_map m_map st.
+
 (** Single source of truth for the number of exported operations:
     23 (zones) + 29 (addresses and locations) + 35 (Lmap_bitwise)
-    + 29 (Lmap / Cvalue.Model). *)
-Definition api_exported_ops : Z := 116.
+    + 29 (Lmap / Cvalue.Model) + 12 (LocationsExt) + 22 (LmapParam)
+    + 16 (LmapBitwiseExt) = 166. *)
+Definition api_exported_ops : Z := 166.
 
 (** ========================================================================= *)
 (** Soundness re-exports (stated over the [api_*] names)                      *)
@@ -494,3 +666,52 @@ Proof. exact LmapModel.vou_make_initialized_eq. Qed.
 Theorem api_vou_make_initialized_wf : forall v,
   wf_vou v -> wf_vou (api_vou_make_initialized v).
 Proof. exact LmapModel.vou_make_initialized_wf. Qed.
+
+(** Wave 2 soundness re-exports. *)
+
+Theorem api_loc_is_valid_ext_sound : forall env ak l n b o,
+  LocationsExt.wf_loc_ext l -> api_loc_is_valid_ext env ak l = true ->
+  LocationsExt.loc_ext_size l = SValue n -> LocationsExt.gamma_loc_ext l b o ->
+  LocationsSpec.surely_valid env ak n b o.
+Proof. exact LocationsExt.loc_is_valid_ext_sound. Qed.
+
+Theorem api_loc_enumerate_bits_ext_sound : forall plevel l b o k,
+  LocationsExt.wf_loc_ext l -> LocationsExt.gamma_loc_ext l b o ->
+  (match LocationsExt.loc_ext_size l with SValue n => 0 <= k < n | STop => True end) ->
+  gamma_zone (api_loc_enumerate_bits_ext plevel l) b (o + k).
+Proof. exact LocationsExt.loc_enumerate_bits_ext_sound. Qed.
+
+Theorem api_lm_paste_offsetmap_step_oob_bottom : forall OM
+  (exact loc_card01 : bool) (size : Z) (om_equal : OM -> OM -> bool)
+  (paste_slice : bool -> OM -> or_bottom OM) (om_dst : OM),
+  0 < size ->
+  paste_slice (exact && loc_card01) om_dst = Bottom ->
+  api_lm_paste_offsetmap_step exact loc_card01 size om_equal paste_slice (Value om_dst) false =
+  (false, LmapParam.LMKeep).
+Proof. exact LmapParam.lm_paste_offsetmap_step_oob_preserves_bottom. Qed.
+
+Theorem api_bo_add_binding_ival_sound : forall V (ops : lat_ops V) vle plevel exact val offsets n v
+  (bo : bit_offsetmap V) o,
+  lat_laws ops vle ->
+  wf_ival_in_ext offsets ->
+  gamma_ival_in_ext offsets o ->
+  valid_access val o n ->
+  exists bo',
+    api_bo_add_binding_ival ops plevel exact val offsets (SValue n) v bo = Value bo' /\
+    forall p w, LmapBitwise.bo_get p bo = Some w ->
+      exists y, LmapBitwise.bo_get p bo' = Some y /\
+        (o <= p < o + n -> vle v y) /\
+        (~ (o <= p < o + n) -> vle w y).
+Proof. exact LmapBitwiseExt.bo_add_binding_ival_sound. Qed.
+
+Theorem api_lmb_join_base_step_sound : forall V (ops : lat_ops V) vle size o1 o2 p x,
+  lat_laws ops vle -> 0 <= size -> 0 <= p < size ->
+  (match o1 with Some b1 => LmapBitwise.wf_bo size b1 | None => True end) ->
+  (match o2 with Some b2 => LmapBitwise.wf_bo size b2 | None => True end) ->
+  (LmapBitwiseExt.opt_bo_get ops size o1 p = Some x \/
+   LmapBitwiseExt.opt_bo_get ops size o2 p = Some x) ->
+  exists y,
+    LmapBitwiseExt.opt_bo_get ops size
+      (api_lmb_join_base_step ops (LmapBitwise.bo_create size (lo_default ops)) o1 o2) p = Some y /\
+    vle x y.
+Proof. exact LmapBitwiseExt.lmb_join_base_step_sound. Qed.
