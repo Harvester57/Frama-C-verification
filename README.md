@@ -9,7 +9,7 @@ Machine-checked formal verification of [Frama-C](https://frama-c.com/) (`34.0~be
 | **Machine-checked statements** | `15,982` (`8,870` Theorems + `7,112` Lemmas; `+ 13` Corollaries) | `0` `Admitted`, `0` custom axioms ([TCB](./docs/TCB_AND_BRIDGES.md)) |
 | **Confirmed live defects** | `462` (`356` soundness, `69` crash/UB, `7` hangs, `26` precision, `4` valid C99 rejected) | [Defect Catalog](./docs/DEFECT_CATALOG.md) |
 | **Live Frama-C integration** | `48` extracted cores wired live across `16` layers, eliminating `437` GitHub issues (`0` regressions) | [Drop-In Integration](./dropin-integration/README.md) · [Verified Fork](https://github.com/Harvester57/Frama-C-verified-fork) |
-| **Upstream regression suites** | `3,040 / 3,313` upstream `ptests` byte-identical across `73` suites (`+221` soundness fixes, `+52` precision) | [Coverage Map](./docs/verification_map.html) |
+| **Upstream regression suites** | `3,041 / 3,313` upstream `ptests` byte-identical across `73` suites (`+218` soundness fixes, `+54` precision) | [Coverage Map](./docs/verification_map.html) |
 
 ---
 
