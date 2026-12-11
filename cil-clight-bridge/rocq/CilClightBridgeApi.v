@@ -10,7 +10,8 @@ From CilClightBridge Require Import
   CertifiedEvaChecker CertifiedEvaFlowChecker
   CertifiedEvaRelState CertifiedEvaRelTransfer
   CertifiedEvaListPool CertifiedEvaListTransfer
-  CertifiedEvaRelChecker CertifiedEvaRelCheckerSound.
+  CertifiedEvaRelChecker CertifiedEvaRelCheckerSound
+  CertifiedEvaLower.
 
 Import ListNotations.
 Open Scope Z_scope.
@@ -147,6 +148,13 @@ Definition api_check_cfg_module_rel (entries : list cfg_rel_module_entry)
   : validation_result unit :=
   check_cfg_module_rel entries.
 
+Definition api_collect_addr_taken_stmt (s : clight_stmt) : list Z :=
+  collect_addr_taken_stmt s.
+
+Definition api_lower_clight_function (cfg : lower_config) (entry_env : abs_env)
+  (kf : clight_function) : validation_result cfg_func :=
+  lower_clight_function cfg entry_env kf.
+
 (* API faithfulness theorems (Closed under global context) *)
 
 Theorem api_check_machdep_x86_64 :
@@ -224,4 +232,23 @@ Proof.
   intros entries e Hchk Hin.
   destruct (check_cfg_module_rel_sound entries Hchk e Hin) as [pref [_ Hfp]].
   exists pref; exact Hfp.
+Qed.
+
+Theorem api_collect_addr_taken_stmt_sound : forall vid s,
+  z_in_list_b vid (api_collect_addr_taken_stmt s) = false ->
+  ~ stmt_has_addrof_var vid s.
+Proof.
+  exact collect_addr_taken_stmt_sound.
+Qed.
+
+Theorem api_lower_clight_function_entry : forall cfg entry_env kf f,
+  api_lower_clight_function cfg entry_env kf = VOk f ->
+  cg_entry f = 0 /\ cg_entry_env f = entry_env.
+Proof.
+  intros cfg entry_env kf f H.
+  unfold api_lower_clight_function, lower_clight_function, vbind in H.
+  destruct (lower_stmt cfg (collect_mem_vars (lc_global_vars cfg) kf) 0 1 None None
+              (kf_body kf) (mk_lower_state 2 (fresh_tmp_base (lc_global_vars cfg) kf) [mk_cfg_node 1 CIReturnVoid]))
+    as [st'|]; [|discriminate].
+  inversion H; subst; split; reflexivity.
 Qed.
