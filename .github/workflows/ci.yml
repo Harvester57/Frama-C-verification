@@ -20,11 +20,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      # This repository uses SHA-256 git objects: actions/checkout needs v6.0.3 or later.
+      - uses: actions/checkout@v7
         with:
           # The root-file guard test compares against main, and the ledger enumerates tracked files.
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
       - name: Install tools
