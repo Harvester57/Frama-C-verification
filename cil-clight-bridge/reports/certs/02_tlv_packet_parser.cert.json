@@ -5,7 +5,7 @@
   "parser_strict_fail_closed": true,
   "status": "certified",
   "failed_gate": null,
-  "timestamp_utc": "2026-12-11T04:32:06Z",
+  "timestamp_utc": "2026-12-11T19:45:38Z",
   "target": "x86_64-linux",
   "machdep": "gcc_x86_64",
   "source": {
@@ -45,7 +45,7 @@
   "rocq_bridge_core": {
     "module": "CilClightBridge_core",
     "rocq_report_present": true,
-    "rocq_report_sha256": "5b90f71febc14cb737b2b59314b5d7aa3ec9fbfd5b365b78b6e38fd0c0dd6ba8",
+    "rocq_report_sha256": "46bcba401644d9b7ec661bbdc719505c2caefcd515d2c6055c5d442c1436dc39",
     "extracted_sha256": {
       "extracted/cil_clight_bridge_core_rocq.ml": "18e70073ea38748f6c63c64ed8509202efe2a91bf0246ef38c8c58f34de1c83d",
       "extracted/cil_clight_bridge_core_rocq.mli": "3df4e5c3afaa6483007a918fb8d525c13482835af9e949a9e565b35c8617034c"
@@ -195,7 +195,7 @@
     ],
     "compiled": true,
     "output_path": "02_tlv_packet_parser.ccomp.bin",
-    "binary_sha256": "b4a2b9231849d987914165e15e5cc6fda75c75ce3a4c4b72a6412c5fd126b4b0",
+    "binary_sha256": "1aba7c2215eeac15d5f9ce36023c7229a2270e1695350e6baa0b8ddf783da6ac",
     "binary_size_bytes": 16224,
     "elf_machine_expected": "EM_X86_64",
     "elf_machine_observed": "Advanced Micro Devices X86-64",

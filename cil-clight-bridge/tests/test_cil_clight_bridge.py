@@ -281,13 +281,13 @@ def test_certc_report_showcase_realworld_multitu_cross_and_adversarial() -> None
         assert len(digs) == 1, f"Cross-arch digest drift on {mid}: {digs}"
         assert targets_by_mod[mid] == {"x86_64-linux", "aarch64-linux", "riscv64-linux"}
 
-    # Adversarial suite (>= 29 cases in legacy report; 35 cases in hardened report)
-    assert int(report["adversarial_total"]) >= 29
-    assert report["adversarial_passed"] == report["adversarial_total"]
-    assert int(report["adversarial_ub_gate_passed"]) >= 10
-    assert int(report["adversarial_bridge_gate_passed"]) >= 11
-    assert int(report["adversarial_multitu_gate_passed"]) >= 6
-    assert int(report["adversarial_cross_arch_gate_passed"]) >= 2
+    # Adversarial suite (35 cases: 10 UB + 17 bridge + 6 Multi-TU + 2 cross-arch)
+    assert int(report["adversarial_total"]) == 35
+    assert report["adversarial_passed"] == 35
+    assert int(report["adversarial_ub_gate_passed"]) == 10
+    assert int(report["adversarial_bridge_gate_passed"]) == 17
+    assert int(report["adversarial_multitu_gate_passed"]) == 6
+    assert int(report["adversarial_cross_arch_gate_passed"]) == 2
 
     cases = report["adversarial_cases"]
     assert isinstance(cases, list)
@@ -319,31 +319,29 @@ def test_certc_report_showcase_realworld_multitu_cross_and_adversarial() -> None
         assert case_map[req_id]["actual_diagnostic"] == req_diag
         assert case_map[req_id]["no_binary_produced"] is True
 
-    if int(report["adversarial_total"]) >= 35:
-        assert int(report["adversarial_bridge_gate_passed"]) >= 17
-        for req_id, req_diag, req_sub in (
-            ("bridge_12_int128", "ExportCilError", "export_cil:"),
-            ("bridge_13_long_double", "ExportCilError", "FLongDouble"),
-            ("bridge_14_strlit_clight", "ParseClightError", "parse_clight:"),
-            ("bridge_15_undeclared_temp_clight", "ParseClightError", "$99"),
-            ("bridge_16_unknown_cil_json_kind", "ValidateGlueError", "validate_glue:"),
-            ("bridge_17_const_cast_truncation", "ImplicitCastMismatch", None),
-        ):
-            assert req_id in case_map, f"Missing hardened adversarial case {req_id}"
-            assert case_map[req_id]["actual_diagnostic"] == req_diag
-            assert case_map[req_id]["no_binary_produced"] is True
-            if req_sub is not None:
-                assert req_sub in str(case_map[req_id].get("error_detail", ""))
+    for req_id, req_diag, req_sub in (
+        ("bridge_12_int128", "ExportCilError", "export_cil:"),
+        ("bridge_13_long_double", "ExportCilError", "FLongDouble"),
+        ("bridge_14_strlit_clight", "ParseClightError", "parse_clight:"),
+        ("bridge_15_undeclared_temp_clight", "ParseClightError", "$99"),
+        ("bridge_16_unknown_cil_json_kind", "ValidateGlueError", "validate_glue:"),
+        ("bridge_17_const_cast_truncation", "ImplicitCastMismatch", None),
+    ):
+        assert req_id in case_map, f"Missing hardened adversarial case {req_id}"
+        assert case_map[req_id]["actual_diagnostic"] == req_diag
+        assert case_map[req_id]["no_binary_produced"] is True
+        if req_sub is not None:
+            assert req_sub in str(case_map[req_id].get("error_detail", ""))
 
-        tmp_pos = report.get("tmp_user_positive_check")
-        assert isinstance(tmp_pos, dict), "Missing tmp_user_positive_check in regenerated certc_report.json"
-        assert tmp_pos["passed"] is True
-        assert tmp_pos["certified"] is True
-        assert tmp_pos["locals_temp_flags"]["tmp_user"] is False
-        assert tmp_pos["locals_temp_flags"]["tmp"] is False
-        assert tmp_pos["body_var_kinds"]["tmp_user"] == ["var"]
-        assert tmp_pos["body_var_kinds"]["tmp"] == ["var"]
-        assert tmp_pos["run_exit_code"] == 0
+    tmp_pos = report.get("tmp_user_positive_check")
+    assert isinstance(tmp_pos, dict), "Missing tmp_user_positive_check in certc_report.json"
+    assert tmp_pos["passed"] is True
+    assert tmp_pos["certified"] is True
+    assert tmp_pos["locals_temp_flags"]["tmp_user"] is False
+    assert tmp_pos["locals_temp_flags"]["tmp"] is False
+    assert tmp_pos["body_var_kinds"]["tmp_user"] == ["var"]
+    assert tmp_pos["body_var_kinds"]["tmp"] == ["var"]
+    assert tmp_pos["run_exit_code"] == 0
 
     for case in cases:
         assert isinstance(case, dict)
@@ -466,10 +464,7 @@ def test_docs_consistency_and_markdown_links() -> None:
         f"`{certc['certified_eva_summary']['certified_eva_functions']}/{certc['certified_eva_summary']['total_functions_validated']}`"
         in readme
     )
-    if int(certc["adversarial_total"]) >= 35:
-        assert f"({certc['adversarial_passed']}/{certc['adversarial_total']} Rejected" in readme
-    else:
-        assert "(35/35 Rejected" in readme
+    assert f"({certc['adversarial_passed']}/{certc['adversarial_total']} Rejected" in readme
     assert f"({certc['showcase_passed']}/{certc['showcase_total']} Certified" in readme
     assert f"({certc['realworld_passed']}/{certc['realworld_total']} Certified" in readme
     assert f"({certc['multitu_passed']}/{certc['multitu_total']} Certified" in readme
