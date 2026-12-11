@@ -28,6 +28,11 @@ ROCQ_FILES=(
   CvalApi.v
   CvalCompCertBridge.v
   CvalOffsetmapBridge.v
+  IntValExt.v
+  IntValBitwise.v
+  IvalExt.v
+  CvalExt.v
+  CvalApiExt.v
   NegativeWitnesses.v
   Extract.v
 )
@@ -229,6 +234,16 @@ ALLOWED_REALS_THMS = {
     "CvalCompCertBridge.compcert_val_intuofsingle_sound",
     "CvalCompCertBridge.compcert_val_singleofint_sound",
     "CvalCompCertBridge.compcert_val_singleofintu_sound",
+    # IvalExt Flocq-backed IEEE-754 float bit-reinterpretation & subdivision theorems
+    "IvalExt.ival_reinterpret_as_int_v2_sound_f32",
+    "IvalExt.ival_reinterpret_as_int_v2_sound_f64",
+    "IvalExt.compcert_ival_reinterpret_f32_signed_sound",
+    "IvalExt.compcert_ival_reinterpret_f32_unsigned_sound",
+    "IvalExt.compcert_ival_reinterpret_f64_signed_sound",
+    "IvalExt.compcert_ival_reinterpret_f64_unsigned_sound",
+    "IvalExt.ival_extract_bits_v2_sound_f32",
+    "IvalExt.ival_extract_bits_v2_sound_f64",
+    "IvalExt.ival_subdivide_spec",
 }
 
 blocks = []
@@ -334,7 +349,7 @@ for src_s, dst_s in [
 print("  Verified: 0 Obj.magic, 0 assert false, 0 ==, 0 mutable refs in extracted/cvalue_core_rocq.{ml,mli} (LF).")
 PY
 
-echo "[5/6] Compiling C99 shim + Zarith/Float shims + extracted OCaml + 106-op CVALUE_CORE signature & smoke tests..."
+echo "[5/6] Compiling C99 shim + Zarith/Float shims + extracted OCaml + 165-op CVALUE_CORE signature & smoke tests..."
 cp -f zarith_shim.ml "$TMP_COMPILE/zarith_shim.ml"
 cp -f float_shim.ml "$TMP_COMPILE/float_shim.ml"
 cp -f float_shim_stubs.c "$TMP_COMPILE/float_shim_stubs.c"
@@ -492,6 +507,71 @@ code = r"""module type CVALUE_CORE = sig
   val api_backward_unop : unop -> ctype -> cval -> cval -> cval option
   val api_backward_binop : binop -> ctype -> cval -> cval -> cval -> (cval * cval) option
   val api_backward_cast : ctype -> ctype -> cval -> cval -> cval option
+
+  (* Section 4: Wave 2 extended Int_val operations (33 operations) *)
+  val api_iv_join_v2 : Z.t -> ival -> ival -> ival option
+  val api_iv_join_int_v2 : Z.t -> ival -> ival -> ival
+  val api_iv_diff_if_one : Z.t -> ival -> ival -> ival
+  val api_iv_diff : Z.t -> ival -> ival -> ival
+  val api_iv_backward_comp_int_left_full : Z.t -> crel -> ival -> ival -> ival
+  val api_iv_widen_full : Z.t -> Z.t option -> Z.t list -> ival -> ival -> ival option
+  val api_iv_cardinal : ival -> Z.t option
+  val api_iv_intersects : ival -> ival -> bool
+  val api_iv_link : Z.t -> ival -> ival -> ival
+  val api_iv_add_under : Z.t -> ival -> ival -> ival
+  val api_iv_add_singleton : Z.t -> Z.t -> ival -> ival
+  val api_iv_neg : Z.t -> ival -> ival
+  val api_iv_abs : Z.t -> ival -> ival
+  val api_iv_scale : Z.t -> Z.t -> ival -> ival
+  val api_iv_scale_div : Z.t -> bool -> Z.t -> ival -> ival
+  val api_iv_scale_div_under : Z.t -> bool -> Z.t -> ival -> ival
+  val api_iv_scale_rem : Z.t -> bool -> Z.t -> ival -> ival
+  val api_iv_subdivide : Z.t -> ival -> (ival * ival) option
+  val api_iv_extract_bits : Z.t -> Z.t -> Z.t -> ival -> ival
+  val api_iv_create_all_values : Z.t -> bool -> Z.t -> ival
+  val api_iv_all_values : Z.t -> Z.t -> ival -> bool
+  val api_iv_complement_under : Z.t -> Z.t -> bool -> ival -> ival
+  val api_iv_add_int_v2 : Z.t -> ival -> ival -> ival
+  val api_iv_sub_int_v2 : Z.t -> ival -> ival -> ival
+  val api_iv_mul_v2 : Z.t -> ival -> ival -> ival
+  val api_iv_div_v2 : Z.t -> ival -> ival -> ival
+  val api_iv_ediv_v2 : Z.t -> ival -> ival -> ival
+  val api_iv_c_rem_v2 : Z.t -> ival -> ival -> ival
+  val api_iv_shift_left_v2 : Z.t -> ival -> ival -> ival
+  val api_iv_shift_right_v2 : Z.t -> ival -> ival -> ival
+  val api_iv_bitwise_and_precise : Z.t -> ival -> ival -> ival
+  val api_iv_bitwise_or_precise : Z.t -> ival -> ival -> ival
+  val api_iv_bitwise_xor_precise : Z.t -> ival -> ival -> ival
+
+  (* Section 5: Wave 2 extended Ival operations (7 operations) *)
+  val api_ival_narrow_full : Z.t -> ival -> ival -> ival
+  val api_ival_intersects_v2 : ival -> ival -> bool
+  val api_ival_reinterpret_as_int_v2 : Z.t -> bool -> Z.t -> ival -> ival
+  val api_ival_extract_bits_v2 : Z.t -> Z.t -> Z.t -> Z.t -> ival -> ival
+  val api_ival_subdivide : Z.t -> ival -> (ival * ival) option
+  val api_ival_cardinal : ival -> Z.t option
+  val api_ival_cardinal_zero_or_one : ival -> bool
+
+  (* Section 6: Wave 2 extended Cvalue.V operations (19 operations) *)
+  val api_cv_contains_zero_v2 : (base_id -> ival -> bool) -> cval -> bool
+  val api_cv_cardinal_zero_or_one_v2 : cval -> bool
+  val api_cv_intersects_v2 : cval -> cval -> bool
+  val api_cv_forward_comp_int_v2 : bool -> crel -> cval -> cval -> ctruth
+  val api_cv_diff_if_one : Z.t -> cval -> cval -> cval
+  val api_cv_backward_comp_int_left_v2 : Z.t -> crel -> cval -> cval -> cval
+  val api_cv_cast_int_to_int_v2 : Z.t -> origin -> Z.t -> Z.t -> bool -> cval -> cval
+  val api_cv_reinterpret_as_int_v2 : Z.t -> origin -> Z.t -> Z.t -> bool -> cval -> cval
+  val api_cv_add_untyped_v2 : Z.t -> origin -> Z.t -> cval -> cval -> cval
+  val api_cv_add_untyped_under : Z.t -> Z.t -> cval -> cval -> cval
+  val api_cv_sub_untyped_pointwise_v2 : Z.t -> cval -> cval -> ival
+  val api_cv_bitwise_or_v2 : Z.t -> origin -> cval -> cval -> cval
+  val api_cv_bitwise_and_v2 : Z.t -> origin -> cval -> cval -> cval
+  val api_cv_bitwise_xor_v2 : Z.t -> origin -> cval -> cval -> cval
+  val api_cv_extract_bits_v2 : Z.t -> origin -> bool -> Z.t -> Z.t -> Z.t -> Z.t -> cval -> bool * cval
+  val api_cv_shift_bits_v2 : Z.t -> origin -> Z.t -> Z.t -> cval -> cval
+  val api_cv_merge_distinct_bits_v2 : Z.t -> origin -> bool -> cval -> cval -> cval
+  val api_cv_all_values_v2 : Z.t -> Z.t -> cval -> bool
+  val api_cv_anisotropic_cast_v2 : Z.t -> Z.t -> cval -> cval
 end
 
 module Check : CVALUE_CORE = Cvalue_core_rocq
@@ -544,7 +624,54 @@ let () =
   let iv08 = Check.api_iv_inject_range (Some (zi 0)) (Some (zi 8)) in
   assert (Check.api_iv_widen [] iv08 iv_one_f32 = None);
 
-  print_endline "OCaml CVALUE_CORE 106-op signature + smoke check passed."
+  (* 10. Bug 10 fixed (Trap #4): Ival.intersects on Bottom, NaN, and -0.0/+0.0 *)
+  let iv_nan_f32 = Check.api_iv_inject_float32 Check.FNaN in
+  let iv_pos_zero_f32 = Check.api_iv_inject_float32 (Check.FItv (0.0, 0.0, false)) in
+  assert (not (Check.api_ival_intersects_v2 Check.api_iv_bottom Check.api_iv_bottom));
+  assert (Check.api_ival_intersects_v2 iv_nan_f32 iv_nan_f32);
+  assert (not (Check.api_ival_intersects_v2 iv_neg_zero_f32 iv_pos_zero_f32));
+
+  (* 11. Wave 2 Trap #6: congruence-preserving Set U Itv join *)
+  let sc = zi 8 in
+  let ev2_10 = Check.api_iv_inject_interval (Some (zi 2)) (Some (zi 20)) (zi 0) (zi 2) in
+  (match Check.api_iv_join_v2 sc Check.api_iv_zero ev2_10 with
+   | Some (Check.ITop t) ->
+       assert (t.Check.min = Some (zi 0) && t.Check.max = Some (zi 20) &&
+               t.Check.rem = zi 0 && t.Check.modu = zi 2)
+   | _ -> assert false);
+
+  (* 12. Wave 2 Trap #7: diff_if_one Itv->Set demotion when cardinal = sc + 1 *)
+  let d4 = Check.api_iv_diff_if_one sc iv08 (Check.api_iv_inject_singleton (zi 4)) in
+  assert (d4 = Check.ISet (List.map zi [0; 1; 2; 3; 5; 6; 7; 8]));
+  let ne4 = Check.api_iv_backward_comp_int_left_full sc Check.CNe iv08 (Check.api_iv_inject_singleton (zi 4)) in
+  assert (ne4 = d4);
+
+  (* 13. Wave 2 Trap #8: precise bit-by-bit Int_val bitwise ops *)
+  let ev0_20 = Check.api_iv_inject_interval (Some (zi 0)) (Some (zi 20)) (zi 0) (zi 2) in
+  let bw_and = Check.api_iv_bitwise_and_precise sc ev0_20 (Check.api_iv_inject_singleton (zi 3)) in
+  assert (bw_and = Check.ISet [zi 0; zi 2]);
+
+  (* 14. Wave 2 Trap #9: ival_narrow_full on ill-typed Float /\ non-zero Int -> Top *)
+  assert (Check.api_ival_narrow_full sc iv_one_f32 (Check.api_iv_inject_singleton (zi 5)) = Check.api_iv_top);
+  assert (Check.api_ival_narrow_full sc Check.api_iv_zero iv_pos_zero_f32 = Check.api_iv_zero);
+  assert (Check.api_iv_is_bottom (Check.api_ival_narrow_full sc Check.api_iv_zero iv_neg_zero_f32));
+
+  (* 15. Wave 2 float bit reinterpretation via FvalBits *)
+  let f1_bits = Check.api_ival_reinterpret_as_int_v2 sc true (zi 32) iv_one_f32 in
+  assert (f1_bits = Check.ISet [zi 0x3f800000]);
+
+  (* 16. Wave 2 Trap #14 & Cvalue.V upgrades *)
+  let ptr_b1 = Check.api_cv_inject_ptr (zi 1) (Check.api_iv_inject_singleton (zi 16)) in
+  assert (not (Check.api_cv_contains_zero_v2 (fun _ _ -> true) ptr_b1));
+  assert (Check.api_cv_contains_zero_v2 (fun b _ -> not (Z.equal b (zi 1))) ptr_b1);
+  assert (Check.api_cv_bitwise_or_v2 sc (zi 0) Check.api_cv_singleton_zero ptr_b1 = ptr_b1);
+  let (g_full, ex_full) = Check.api_cv_extract_bits_v2 sc (zi 0) true (zi 0) (zi 63) (zi 64) (zi 64) ptr_b1 in
+  assert (not g_full && ex_full = ptr_b1);
+  assert (Check.api_cv_all_values_v2 sc (zi 0) Check.api_cv_bottom);
+  let m_nc = Check.api_cv_merge_distinct_bits_v2 sc (zi 7) false Check.api_cv_bottom ptr_b1 in
+  assert (m_nc = Check.CVTop (Check.BSFin [zi 1], zi 7));
+
+  print_endline "OCaml CVALUE_CORE 165-op signature + smoke check passed."
 """
 
 pathlib.Path(sys.argv[1]).write_text(code, encoding="utf-8", newline=chr(10))
@@ -607,7 +734,7 @@ report = {
     "zero_assert_false": True,
     "zero_physical_equality": True,
     "zero_mutable_refs": True,
-    "exported_operations_count": 106,
+    "exported_operations_count": 165,
     "assumptions_checked": assump["assumptions_checked"],
     "closed_under_global_context_count": assump["closed_under_global_context_count"],
     "stdlib_reals_only_count": assump["stdlib_reals_only_count"],
@@ -631,6 +758,9 @@ report = {
         "refute_buggy_forward_binop_int_float": "refuted",
         "refute_buggy_backward_binop_float": "refuted",
         "refute_buggy_ival_widen_int_float": "refuted",
+        "refute_buggy_ival_intersects_bottom": "refuted",
+        "refute_buggy_ival_intersects_nan_unsound": "refuted",
+        "refute_buggy_ival_intersects_signed_zeros": "refuted",
     },
     "compcert_bridge": {
         "mode": "upstream_coq_compcert_3_18_values",
