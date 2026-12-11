@@ -568,19 +568,19 @@
   <script>
     /* === BEGIN SYNCED DATA (keep aligned with README.md on every merge) === */
     const SUMMARY = {
-      upstreamRef: "Frama-C 35.0~~dev (438c6df4c2 / e9c3c961da) · Track B Rocq 9.2 + CompCert 3.18 · 50 Stages Merged · Unified Drop-In v10b (15-Layer Stack)",
-      subtitle: "Measured against upstream Frama-C source LoC after merging all 50 verified stages and wiring Drop-In v9a/v9b + v10/v10b (48 active cores live across 15 layers, 433 live GitHub issues + bug_stale_status_after_tuning_revert + 2 Cvalue forward/backward defects fixed, 24/24 Section 3B + 13/13 non_eva structural glue fixes upgraded to live Rocq, 0 unexpected upstream ptests regressions) plus fc-certc v4 Multi-TU, unified relational/list-pool CertifiedEvaRelChecker (84/84, 100%), and ARM64/RISC-V certification. Click any module to inspect verified stages, defects, and remaining work.",
+      upstreamRef: "Frama-C 35.0~~dev (438c6df4c2 / e9c3c961da) · Track B Rocq 9.2 + CompCert 3.18 · 50 Stages Merged · Unified Drop-In v11 (16-Layer Stack)",
+      subtitle: "Measured against upstream Frama-C source LoC after merging all 50 verified stages and wiring Drop-In v9a/v9b + v10/v10b + Layer 16 kernel_v11_patch (48 active cores live across 16 layers, Track 2 abstract_interp/ expanded 72 -> 297 verified ops at 0.833x median, 437 live GitHub issues + bug_stale_status_after_tuning_revert + 2 Cvalue forward/backward defects fixed, 24/24 Section 3B + 13/13 non_eva structural glue fixes upgraded to live Rocq, 0 unexpected upstream ptests regressions) plus fc-certc v4 Multi-TU, unified relational/list-pool CertifiedEvaRelChecker (84/84, 100%), and ARM64/RISC-V certification. Click any module to inspect verified stages, defects, and remaining work.",
       stages: 50,
       stageSplit: "33 Eva · 5 WP · 2 E-ACSL · 2 CIL · 1 RTE · 5 Kernel · 2 Analysis/Slicing Plugins",
-      statements: 15362,
-      ops: 3773,
-      defects: 459,
-      soundnessDefects: 353,
+      statements: 15982,
+      ops: 3955,
+      defects: 462,
+      soundnessDefects: 356,
       defectSplit: "69 crash/UB · 7 hangs · 26 precision · 4 valid C99 rejected",
       liveCores: 48,
-      liveFixesSummary: "433 live GitHub issues (+ stale_status + 2 Cvalue fwd/bwd) fixed (34 Eva + 14 kernel + 29 Non-Eva + 52 v4 + 74 v5 + 4 Hptmap + 38 v6 + 67 Eva-Ext + 28 Eva v7 + 47 WP/Alias v8a + 17 CIL/ACSL v8b + 8 WP Gap v9a + 10 Eva Gap v9b + 10 Eva Tail v10 + #180 in Glue v10b; 24/24 Section 3B + 13/13 non_eva glue upgraded to live Rocq; 0 regressions)",
-      liveNote: "Unified Drop-In v9a/v9b + v10/v10b merged on main (48/50 live cores across 15 layers — 100% of active standalone Frama-C cores live, only RichEngine_core and superseded Multidim_core are proof-only; Stage 49 WpGap_core, Stage 50 EvaGap_core + 24/24 Section 3B upgrades, Eva Tail v10, and Glue Upgrade v10b upgrading all 13/13 non_eva structural fixes + fixing #180 and stale_status live with 0 unexpected ptests regressions)",
-      roadmapBadge: "6 of 6 core pillars 100% live (48/50 cores)"
+      liveFixesSummary: "437 live GitHub issues (+ stale_status + 2 Cvalue fwd/bwd) fixed (34 Eva + 14 kernel + 29 Non-Eva + 52 v4 + 74 v5 + 4 Hptmap + 38 v6 + 67 Eva-Ext + 28 Eva v7 + 47 WP/Alias v8a + 17 CIL/ACSL v8b + 8 WP Gap v9a + 10 Eva Gap v9b + 10 Eva Tail v10 + #180 in Glue v10b + 4 Track 2 Kernel v11 #440/#442/#443/#444; 24/24 Section 3B + 13/13 non_eva glue upgraded to live Rocq; 0 regressions)",
+      liveNote: "Unified Drop-In v9a/v9b + v10/v10b + Layer 16 kernel_v11_patch merged on main (48/50 live cores across 16 layers — 100% of active standalone Frama-C cores live, Track 2 abstract_interp/ wired 72 -> 297 ops at 0.833x median with 30/30 live probes and 3,258/3,258 ptests with 0 unexpected regressions)",
+      roadmapBadge: "6 of 6 core pillars 100% live (48/50 cores, 16 layers)"
     };
 
     const MODULES = [
@@ -595,12 +595,12 @@
         remCoreLoc: 0,
         infraLoc: 5854,
         stagesCount: 33,
-        statements: 10920,
-        ops: 2474,
-        defects: 188,
-        dropinSummary: "Unified Drop-In v9b + v10 merged on main: 31 active Eva/kernel cores wired live (8/8 Track 1 plugins backed by Hptmap_core + *Cexp.v shrunk adapters + 6 Track 2 kernel cores + Engine taint hooks + 8 eva_ext cores + 8 eva_core_v7 cores + Stage 50 EvaGap_core + native eva_tail_v10 wiring for BuiltinsFloat/Cvalue/InoutSign/BitwiseOffsm; 34/34 Track 1/Engine + 67/67 Eva-Ext + 41/41 Eva v7 + 10/10 Stage 50 #430-#439 + 12/12 Eva Tail v10 #35-#37/#39-#40/#107/#110/#114-#116/Cvalue fwd+bwd + 23/23 kernel probes fixed, 24/24 Section 3B structural glue fixes upgraded to live Eva_gap_core_rocq.api_glue_fix_* calls, 715/794 Eva ptests identical + 73 soundness + 6 precision, 0 unexpected regressions).",
+        statements: 11540,
+        ops: 2656,
+        defects: 191,
+        dropinSummary: "Unified Drop-In v9b + v10 + Layer 16 kernel_v11_patch merged on main: 31 active Eva/kernel cores wired live, including Layer 16 Track 2 abstract_interp/ closure (72 -> 297 verified ops across all 10 files, 30/30 live probes, fixing #440/#442/#443/#444 + residual #7 at 0.833x median, 3,258/3,258 ptests with 0 unexpected regressions).",
         submodules: [
-          { name: "Values, Intervals & Memory (abstract_interp + lib/arith+fp+zarith + eva/values+locations)", loc: 21638, status: "live", note: "Ival, Fval, Offsetmap, Cvalue (incl. v10 Cvalue_forward.assume_pointer & Cvalue_backward.backward_binop), Model, BuiltinsFloat (#107/#110 live in v10) + Stage 50 EvaGap_core + native Offsm_value (#35-#37/#39 live in v10) wired live" },
+          { name: "Values, Intervals & Memory (abstract_interp + lib/arith+fp+zarith + eva/values+locations)", loc: 21638, status: "live", note: "Ival, Fval, Offsetmap, Cvalue, Model, BuiltinsFloat + Stage 50 EvaGap_core + Layer 16 kernel_v11_patch (72 -> 297 verified abstract_interp/ ops, #440/#442/#443/#444 + residual #7 fixed at 0.833x median)" },
           { name: "Abstract Domains (eva/domains)", loc: 20675, status: "live", note: "Octagons, Gauges, Equality (#198 fixed), Multidim(+Glue), Bitwise (native Offsm_domain #40 live in v10), Taint, SymbolicLocs, InoutSign (native Inout_domain #114-#116 live in v10), Numerors (live), Traces (live), ApronGlue (live #118-#122) + Stage 50 EvaGap_core wired live (#436-#439)" },
           { name: "Interpreter Engine, Partitioning, Builtins & ACSL Eval", loc: 21184, status: "live", note: "100% of active cores wired live across eva_ext_patch + eva_core_v7_patch + eva_gap_v9_patch (Recursion.check_spec #435 + all 24/24 Section 3B structural glue fixes upgraded to live Eva_gap_core_rocq.api_glue_fix_* calls); RichEngine is a proof-only model" },
           { name: "Concurrency (eva/mthread)", loc: 7038, status: "live", note: "Mthread_core + Stage 50 EvaGap_core wired live across eva_ext_patch + eva_gap_v9_patch (#95-#103 + #434 pthread_mutex_trylock/pthread_join fixed, 0 regressions)" },
@@ -774,20 +774,20 @@
     const ROADMAP = [
       {
         rank: "Priority 1",
-        stage: "Live Drop-In Adoption (Unified Drop-In v9a/v9b + v10/v10b merged — 48/50 cores live across 15 layers)",
+        stage: "Live Drop-In Adoption (Unified Drop-In v9a/v9b + v10/v10b + Layer 16 kernel_v11_patch merged — 48/50 cores live across 16 layers)",
         module: "Fork Synchronization & Upstream Defect Packaging",
         loc: 0,
-        impact: "Production Impact (All 6 Soundness-Critical Pillars 100% Live + 0 Residual Structural Glue)",
-        files: "dropin-integration/ (48 of 50 cores live across 15 layers; 433 live GitHub issues + bug_stale_status_after_tuning_revert + 2 Cvalue fwd/bwd fixed, 24/24 Section 3B + 13/13 non_eva glue upgraded to live Rocq, 0 unexpected upstream ptests regressions; fc-certc v4 Multi-TU + 84/84 CertifiedEvaRelChecker + ARM64/RISC-V)",
-        why: "All 48 active verified cores (including Stage 49 WpGap_core, Stage 50 EvaGap_core + 24/24 Section 3B upgrades, Drop-In v10 native Eva tail wiring, and Drop-In v10b Glue Upgrade eliminating all 13/13 non_eva structural glue + fixing #180 and stale_status) are live with 0 crashes and 0 unexpected ptests regressions."
+        impact: "Production Impact (All 6 Soundness-Critical Pillars 100% Live + Track 2 Closure + 0 Residual Structural Glue)",
+        files: "dropin-integration/ (48 of 50 cores live across 16 layers; 437 live GitHub issues + bug_stale_status_after_tuning_revert + 2 Cvalue fwd/bwd fixed, Track 2 abstract_interp/ expanded 72 -> 297 verified ops at 0.833x median, 0 unexpected upstream ptests regressions; fc-certc v4 Multi-TU + 84/84 CertifiedEvaRelChecker + ARM64/RISC-V)",
+        why: "All 48 active verified cores (including Layer 16 kernel_v11_patch closing all 10 Track 2 abstract_interp/ files with 297 verified ops and fixing #440/#442/#443/#444 + residual #7) are live with 0 crashes and 0 unexpected ptests regressions."
       },
       {
         rank: "Parallel Track",
         stage: "Upstream Frama-C Packaging & Filing",
-        module: "All 50 Verified Stages (459 Confirmed Live Defects)",
+        module: "All 50 Verified Stages (462 Confirmed Live Defects)",
         loc: 0,
         impact: "Upstream Community Hardening",
-        files: "docs/DEFECT_CATALOG.md (353 soundness, 69 crash/UB, 7 hangs, 26 precision, 4 valid C99 rejected)",
+        files: "docs/DEFECT_CATALOG.md (356 soundness, 69 crash/UB, 7 hangs, 26 precision, 4 valid C99 rejected)",
         why: "Package confirmed defects grouped by shared upstream module/root cause into cohesive upstream Frama-C reports with minimal C99 reproducers and verified patches."
       }
     ];
