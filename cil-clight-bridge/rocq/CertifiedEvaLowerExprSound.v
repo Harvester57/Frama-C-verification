@@ -88,6 +88,54 @@ Definition mem_loads_defined (m : mem) : Prop :=
     Mem.load (chunk_of_btype ty) m b ofs = Some v ->
     val_is_defined_for_btype ty v.
 
+Fixpoint expr_loads_defined (ge : Clight.genv) (e : Clight.env) (le : Clight.temp_env)
+  (m : mem) (mem_vars : list Z) (ex : clight_expr) : Prop :=
+  match ex with
+  | KEConstInt _ _ | KEConstLong _ _ | KEConstFloat32 _ _ | KEConstFloat64 _ _
+  | KETemp _ _ | KESizeof _ _ | KEAlignof _ _ => True
+  | KEVar vid ty =>
+      is_mem_var mem_vars vid = true ->
+      is_supported_mem_btype ty = true ->
+      forall b v,
+        Clight.eval_lvalue ge e le m (to_clight_expr (KEVar vid ty)) b Ptrofs.zero Ctypes.Full ->
+        Mem.load (chunk_of_btype ty) m b 0 = Some v ->
+        val_is_defined_for_btype ty v
+  | KEAddrof inner _ => lval_loads_defined ge e le m mem_vars inner
+  | KEDeref pe elem_ty =>
+      expr_loads_defined ge e le m mem_vars pe /\
+      (is_supported_mem_btype elem_ty = true ->
+       forall b ofs v,
+         Clight.eval_expr ge e le m (to_clight_expr pe) (Vptr b ofs) ->
+         Mem.load (chunk_of_btype elem_ty) m b (Ptrofs.unsigned ofs) = Some v ->
+         val_is_defined_for_btype elem_ty v)
+  | KEField base fid fty =>
+      lval_loads_defined ge e le m mem_vars base /\
+      (is_supported_mem_btype fty = true ->
+       forall b ofs v,
+         Clight.eval_lvalue ge e le m (to_clight_expr (KEField base fid fty)) b ofs Ctypes.Full ->
+         Mem.load (chunk_of_btype fty) m b (Ptrofs.unsigned ofs) = Some v ->
+         val_is_defined_for_btype fty v)
+  | KEUnop _ a _ | KECast a _ => expr_loads_defined ge e le m mem_vars a
+  | KEBinop _ a b _ =>
+      expr_loads_defined ge e le m mem_vars a /\ expr_loads_defined ge e le m mem_vars b
+  end
+with lval_loads_defined (ge : Clight.genv) (e : Clight.env) (le : Clight.temp_env)
+  (m : mem) (mem_vars : list Z) (lv : clight_expr) : Prop :=
+  match lv with
+  | KEDeref pe _ => expr_loads_defined ge e le m mem_vars pe
+  | KEField base _ _ => lval_loads_defined ge e le m mem_vars base
+  | _ => True
+  end.
+
+Lemma mem_loads_defined_to_expr_lval : forall ge e le m mem_vars ex,
+  mem_loads_defined m ->
+  expr_loads_defined ge e le m mem_vars ex /\
+  lval_loads_defined ge e le m mem_vars ex.
+Proof.
+  intros ge e le m mem_vars ex Hdef; induction ex; simpl; repeat split;
+    try exact I; try tauto; intros; eapply Hdef; eassumption.
+Qed.
+
 Fixpoint cfg_expr_pure (bound : Z) (e : clight_expr) : Prop :=
   match e with
   | KEConstInt _ _ | KEConstLong _ _ | KEConstFloat32 _ _ | KEConstFloat64 _ _ => True
@@ -705,14 +753,13 @@ Qed.
 Lemma emit_loads_single_step : forall fe ge e f start_pc dst ptr_e elem_ty st_em after_pc st_em' le_cfg m b ofs v,
   emit_loads start_pc [(dst, ptr_e, elem_ty)] st_em = (after_pc, st_em') ->
   cfg_nodes_subset (ls_nodes st_em') (cg_nodes f) ->
-  is_supported_mem_btype elem_ty = true ->
-  mem_loads_defined m ->
+  val_is_defined_for_btype elem_ty v ->
   Clight.eval_expr ge e le_cfg m (to_clight_expr ptr_e) (Vptr b ofs) ->
   Mem.load (chunk_of_btype elem_ty) m b (Ptrofs.unsigned ofs) = Some v ->
   cfg_step fe ge e f (start_pc, le_cfg, m) (after_pc, Maps.PTree.set (pos_of_z dst) v le_cfg, m).
 Proof.
   intros fe ge e f start_pc dst ptr_e elem_ty st_em after_pc st_em' le_cfg m b ofs v
-    Hem Hsub Hsup Hdef Hptr Hload.
+    Hem Hsub Hdef Hptr Hload.
   cbn [emit_loads] in Hem.
   destruct (alloc_pc st_em) as [nxt st1] eqn:Ea.
   inversion Hem; subst; clear Hem.
@@ -720,7 +767,7 @@ Proof.
   - apply Hsub. left; reflexivity.
   - exact Hptr.
   - exact Hload.
-  - eapply Hdef; eassumption.
+  - exact Hdef.
 Qed.
 
 Lemma lval_eval_expr_to_lvalue : forall cfg mem_vars base st0 base_ptr base_ty loads st1 ge e le m v,
@@ -748,7 +795,7 @@ Lemma lower_expr_lval_sound : forall fe ge e f cfg mem_vars max_id ex,
   (forall st0 ke loads st1 start_pc st_em after_pc st_em' le_cl le_cfg m v,
      2 * max_id + 2 <= ls_next_tmp st0 ->
      lower_env_rel ge e mem_vars max_id le_cl le_cfg m ->
-     mem_loads_defined m ->
+     expr_loads_defined ge e le_cl m mem_vars ex ->
      lower_expr cfg mem_vars ex st0 = VOk (ke, loads, st1) ->
      emit_loads start_pc loads st_em = (after_pc, st_em') ->
      cfg_nodes_subset (ls_nodes st_em') (cg_nodes f) ->
@@ -762,7 +809,7 @@ Lemma lower_expr_lval_sound : forall fe ge e f cfg mem_vars max_id ex,
   (forall st0 addr_e ty loads st1 start_pc st_em after_pc st_em' le_cl le_cfg m b ofs bf,
      2 * max_id + 2 <= ls_next_tmp st0 ->
      lower_env_rel ge e mem_vars max_id le_cl le_cfg m ->
-     mem_loads_defined m ->
+     lval_loads_defined ge e le_cl m mem_vars ex ->
      lower_lval_addr cfg mem_vars ex st0 = VOk (addr_e, ty, loads, st1) ->
      emit_loads start_pc loads st_em = (after_pc, st_em') ->
      cfg_nodes_subset (ls_nodes st_em') (cg_nodes f) ->
@@ -853,7 +900,7 @@ Proof.
                     exists le_cfg'; split5;
                       [ eapply CReach_step; [apply CReach_refl |];
                         eapply emit_loads_single_step;
-                          [exact Hem | exact Hsub | reflexivity | exact Hdef | apply Clight.eval_Etempvar; exact Hpt | exact Hvar_ld]
+                          [exact Hem | exact Hsub | eapply Hdef; [exact Hmv | reflexivity | exact Hvar_lv | change (Ptrofs.unsigned Ptrofs.zero) with 0 in Hvar_ld; exact Hvar_ld] | apply Clight.eval_Etempvar; exact Hpt | exact Hvar_ld]
                       | apply cfg_env_agree_below_set; lia
                       | eapply lower_env_rel_agree_below; [exact Htmp | apply cfg_env_agree_below_set; lia | exact Hrel']
                       | simpl; lia
@@ -926,15 +973,16 @@ Proof.
     end.
     pose proof (deref_loc_supported_load ty m loc ofs v Hsup Hder_dl) as Hld.
     destruct (IHex Hmax) as [IHe _].
+    destruct Hdef as [Hdef1 Hdef2].
     destruct (IHe st0 kptr loads1 st1' start_pc st_em mid_pc st_mid le_cl le_cfg m (Vptr loc ofs)
-                Htmp Hrel Hdef El1 Hem1 Hsub1 ltac:(assumption))
+                Htmp Hrel Hdef1 El1 Hem1 Hsub1 ltac:(assumption))
       as [le_cfg1 [Hr1 [Hag1 [Hrel1 [Hp1 Hev1]]]]].
     pose proof (lower_expr_mono _ _ _ _ _ _ _ El1) as [_ [Hnt01 _]].
     pose proof (max_id_expr_nonneg ex) as Hmax0.
     set (le_cfg2 := Maps.PTree.set (pos_of_z (ls_next_tmp st1')) v le_cfg1).
     exists le_cfg2; split5.
     + eapply CReach_step; [exact Hr1 |].
-      eapply emit_loads_single_step; [exact Hem | exact Hsub | exact Hsup | exact Hdef | exact Hev1 | exact Hld].
+      eapply emit_loads_single_step; [exact Hem | exact Hsub | eapply Hdef2; [exact Hsup | eassumption | exact Hld] | exact Hev1 | exact Hld].
     + eapply cfg_env_agree_below_trans; [exact Hag1 | apply cfg_env_agree_below_set; lia].
     + eapply lower_env_rel_agree_below with (bound := ls_next_tmp st1');
         [lia | apply cfg_env_agree_below_set; lia | exact Hrel1].
@@ -1031,13 +1079,14 @@ Proof.
         rewrite !to_clight_expr_typeof in Hsem;
         destruct (IHex1 ltac:(lia)) as [IH1 _];
         destruct (IHex2 ltac:(lia)) as [IH2 _];
+        destruct Hdef as [Hdef1 Hdef2];
         destruct (IH1 st0 ka loads1 st1' start_pc st_em mid_pc st_mid le_cl le_cfg m v1
-                    Htmp Hrel Hdef El1 Hem1 Hsub1 Hev1)
+                    Htmp Hrel Hdef1 El1 Hem1 Hsub1 Hev1)
           as [le_cfg1 [Hr1 [Hag1 [Hrel1 [Hp1 Hev1']]]]];
         pose proof (lower_expr_mono _ _ _ _ _ _ _ El1) as [_ [Hnt01 _]];
         pose proof (lower_expr_mono _ _ _ _ _ _ _ El2) as [_ [Hnt12 _]];
         destruct (IH2 st1' kb loads2 st1 mid_pc st_mid after_pc st_em' le_cl le_cfg1 m v2
-                    ltac:(lia) Hrel1 Hdef El2 Hem Hsub Hev2)
+                    ltac:(lia) Hrel1 Hdef2 El2 Hem Hsub Hev2)
           as [le_cfg2 [Hr2 [Hag2 [Hrel2 [Hp2 Hev2']]]]];
         exists le_cfg2; split5;
           [ eapply cfg_reachable_trans; [exact Hr1 | exact Hr2]
@@ -1132,6 +1181,7 @@ Proof.
     destruct (lval_eval_expr_to_lvalue _ _ _ _ _ _ _ _ _ _ _ _ _ Elv Hf_evb)
       as [b0 [ofs0' [bf0 [Hblv Hbdl]]]].
     destruct (IHex Hmax) as [_ IHlv].
+    destruct Hdef as [Hdef1 Hdef2].
     destruct ty; simpl in Hvol_f; (try subst vol); cbn [is_supported_mem_btype] in Hlo; cbn iota in Hlo;
       try discriminate.
     all: try now (destruct (alloc_tmp st1') as [t st2] eqn:Ea; apply alloc_tmp_mono in Ea; destruct Ea as [Ht_eq [Hnt_eq _]];
@@ -1141,7 +1191,7 @@ Proof.
                   pose proof (emit_loads_mono mid_pc _ st_mid after_pc st_em' Hem) as Hext_m;
                   pose proof (ls_extends_nodes_subset st_mid st_em' (cg_nodes f) Hext_m Hsub) as Hsub1;
                   destruct (IHlv st0 base_ptr _ loads1 st1' start_pc st_em mid_pc st_mid le_cl le_cfg m b0 ofs0' bf0
-                              Htmp Hrel Hdef Elv Hem1 Hsub1 Hblv)
+                              Htmp Hrel Hdef1 Elv Hem1 Hsub1 Hblv)
                     as [Hbf0 [le_cfg1 [Hr1 [Hag1 [Hrel1 [Hp1 Hev1]]]]]];
                   subst bf0; rewrite Hbase_ty in Hbdl; inversion Hbdl; subst;
                     cbn [to_ctype Ctypes.access_mode] in *; (try discriminate);
@@ -1156,7 +1206,7 @@ Proof.
                   exists le_cfg2; split5;
                     [ eapply CReach_step; [exact Hr1 |];
                       eapply emit_loads_single_step;
-                        [exact Hem | exact Hsub | reflexivity | exact Hdef | exact Hev_addr | exact Hf_ld]
+                        [exact Hem | exact Hsub | eapply Hdef2; [reflexivity | exact Hf_lv | exact Hf_ld] | exact Hev_addr | exact Hf_ld]
                     | eapply cfg_env_agree_below_trans; [exact Hag1 | apply cfg_env_agree_below_set; lia]
                     | eapply lower_env_rel_agree_below with (bound := ls_next_tmp st1');
                         [lia | apply cfg_env_agree_below_set; lia | exact Hrel1]
@@ -1165,7 +1215,7 @@ Proof.
     (* BTarray field *)
     inversion Hlo; subst ke loads st1; clear Hlo.
     destruct (IHlv st0 base_ptr _ loads1 st1' start_pc st_em after_pc st_em' le_cl le_cfg m b0 ofs0' bf0
-                Htmp Hrel Hdef Elv Hem Hsub Hblv)
+                Htmp Hrel Hdef1 Elv Hem Hsub Hblv)
       as [Hbf0 [le_cfg1 [Hr1 [Hag1 [Hrel1 [Hp1 Hev1]]]]]].
     subst bf0; rewrite Hbase_ty in Hbdl; inversion Hbdl; subst;
       cbn [to_ctype Ctypes.access_mode] in *; try discriminate.
@@ -1252,7 +1302,7 @@ Theorem lower_lval_addr_sound : forall fe ge e f cfg mem_vars max_id lv
   max_id_expr lv <= max_id ->
   2 * max_id + 2 <= ls_next_tmp st0 ->
   lower_env_rel ge e mem_vars max_id le_cl le_cfg m ->
-  mem_loads_defined m ->
+  lval_loads_defined ge e le_cl m mem_vars lv ->
   lower_lval_addr cfg mem_vars lv st0 = VOk (addr_e, ty, loads, st1) ->
   emit_loads start_pc loads st_em = (after_pc, st_em') ->
   cfg_nodes_subset (ls_nodes st_em') (cg_nodes f) ->
@@ -1279,7 +1329,7 @@ Theorem lower_expr_sound : forall fe ge e f cfg mem_vars max_id ex
   max_id_expr ex <= max_id ->
   2 * max_id + 2 <= ls_next_tmp st0 ->
   lower_env_rel ge e mem_vars max_id le_cl le_cfg m ->
-  mem_loads_defined m ->
+  expr_loads_defined ge e le_cl m mem_vars ex ->
   lower_expr cfg mem_vars ex st0 = VOk (ke, loads, st1) ->
   emit_loads start_pc loads st_em = (after_pc, st_em') ->
   cfg_nodes_subset (ls_nodes st_em') (cg_nodes f) ->
