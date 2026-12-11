@@ -34,19 +34,21 @@ For each feature worktree (`git worktree list`), verify before merging:
 
 ## 3. Integrate Root Configuration and `README.md`
 
-1. Add `<domain>/tests` to `testpaths` in root `pyproject.toml`.
+1. Add `<domain>/tests` to **both** `testpaths` and `[tool.ruff].src` in root `pyproject.toml`.
 2. Update **all** synchronized sections of root `README.md` in one pass so counts never drift:
    - **Opening paragraph**: stage count and concise grouped list of verified domains.
    - **Aggregate totals paragraph**: total exported operations (verified + `_upstream` models) and total machine-checked Rocq statements (Theorems + Lemmas).
    - **Domain overview table**: add the new stage row with explicit `./` relative links.
    - **Concrete Payoff Already Demonstrated**: update total defect counts (soundness / crashes / precision) and breakdown table.
+   - For companion case studies, bridges, or benchmarks (non-`*-verified/` directories), add a bullet under `Live Integration, Compiler Bridge & Benchmarks` and update the `Quick Start` test path list instead of altering the 50-stage counts or `docs/verification_map.html`.
 3. Keep the opening and summary paragraphs concise and readable (avoid run-on enumerations).
 4. Synchronize `docs/verification_map.html` (the `SUMMARY`, `MODULES`, and `ROADMAP` blocks inside `/* === BEGIN SYNCED DATA === */`) with the updated `README.md` stage count, operations, statements, defects, live drop-in counts, and remaining soundness-critical LoC.
 
 ## 4. Final Verification Gate
 
-1. Run root `pytest` on `main` and confirm all suites pass.
-2. Check `git status` to ensure zero `.lia.cache`/`.nia.cache`/`.nra.cache` or scratch artifacts were staged.
+1. Commit the root `pyproject.toml` / `README.md` synchronization changes on `main` **before** running root `pytest` (`dropin-integration/tests/test_dropin_integration.py::test_root_files_untouched_on_feature_branch` diffs the working tree against `merge-base(HEAD, main)` and fails if root files have uncommitted edits).
+2. Run root `pytest -n auto`, `ruff check`, `ruff format --check`, and `mypy` on `main` and confirm all suites pass (note: `wp-why3-proofcheck/tests` requires `MYPYPATH=wp-why3-proofcheck` when type-checking all test dirs together).
+3. Check `git status` to ensure zero `.lia.cache`/`.nia.cache`/`.nra.cache` or scratch artifacts were staged.
 
 ## 5. Synchronize Verified Frama-C Fork (`../frama-c-verified`)
 
