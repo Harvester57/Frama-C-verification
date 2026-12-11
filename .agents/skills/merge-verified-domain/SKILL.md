@@ -35,14 +35,10 @@ For each feature worktree (`git worktree list`), verify before merging:
 ## 3. Integrate Root Configuration and `README.md`
 
 1. Add `<domain>/tests` to **both** `testpaths` and `[tool.ruff].src` in root `pyproject.toml`.
-2. Update **all** synchronized sections of root `README.md` in one pass so counts never drift:
-   - **Opening paragraph**: stage count and concise grouped list of verified domains.
-   - **Aggregate totals paragraph**: total exported operations (verified + `_upstream` models) and total machine-checked Rocq statements (Theorems + Lemmas).
-   - **Domain overview table**: add the new stage row with explicit `./` relative links.
-   - **Concrete Payoff Already Demonstrated**: update total defect counts (soundness / crashes / precision) and breakdown table.
-   - For companion case studies, bridges, or benchmarks (non-`*-verified/` directories), add a bullet under `Live Integration, Compiler Bridge & Benchmarks` and update the `Quick Start` test path list instead of altering the 50-stage counts or `docs/verification_map.html`.
-3. Keep the opening and summary paragraphs concise and readable (avoid run-on enumerations).
-4. Synchronize `docs/verification_map.html` (the `SUMMARY`, `MODULES`, and `ROADMAP` blocks inside `/* === BEGIN SYNCED DATA === */`) with the updated `README.md` stage count, operations, statements, defects, live drop-in counts, and remaining soundness-critical LoC.
+2. Register a new `*-verified/` stage in `ledger/stages.toml` (number, core, directory, pillar, scope, links). Do **not** type counts anywhere: the generated blocks of root `README.md` and `docs/DEFECT_CATALOG.md` (between `<!-- BEGIN GENERATED: ... -->` and `<!-- END GENERATED: ... -->`) are never edited by hand.
+3. After **every** merge into `main` (stages, companions, patches, or catalog edits alike), run `python tools/ledger/build_ledger.py`, then `python tools/ledger/render_docs.py`, and commit the regenerated `ledger/` files and documents on `main`. Both commands must pass with `--check` afterwards. The freshness check is enforced on `main` and `align/*` branches only, because feature branches may not edit root files.
+4. For companion case studies, bridges, or benchmarks (non-`*-verified/` directories), add a bullet under `Live Integration, Compiler Bridge & Benchmarks` and update the `Quick Start` test path list. A figure written in such a bullet must be reproducible from a file committed in that directory.
+5. Do not describe an operation as "wired live", a defect as "confirmed", or an issue as "eliminated" unless the ledger computes it (`AGENTS.md`, Section 7). `docs/verification_map.html` is hand-maintained until it is regenerated from the ledger; do not add new "live" or "100%" statuses to it.
 
 ## 4. Final Verification Gate
 

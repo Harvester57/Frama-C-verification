@@ -1,0 +1,112 @@
+{
+ "core": "WpGap_core",
+ "differences_from_self_report": [
+  "Theorem statements 171 vs self-reported theorem_count 172"
+ ],
+ "dir": "wp-gap-verified",
+ "number": 49,
+ "operations": {
+  "interface": [
+   "wp-gap-verified/rocq/extracted/wp_gap_core_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 48,
+  "roots_not_in_interface": [],
+  "source": [
+   "wp-gap-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "api_cabs",
+   "api_pow_int_ok",
+   "api_pow_int",
+   "api_sqrt_lin1_ok",
+   "api_sqrt_lin0_ok",
+   "api_arctrig_domain_ok",
+   "api_encode_uint",
+   "api_decode_uint",
+   "api_encode_sint",
+   "api_decode_sint",
+   "api_encode_init",
+   "api_float_guard",
+   "api_refusage_288_is_heap",
+   "api_refusage_param_byaddr_ok",
+   "api_ptr_subset",
+   "api_ptr_comparable",
+   "api_wprte_missing_sf",
+   "api_rec_ddata_count",
+   "api_driver_lookup_bool",
+   "api_vset_descr_is_empty",
+   "api_bitrange_land_leq_cond",
+   "api_bitwised_mask",
+   "api_bitwised_eq",
+   "api_tac_range_covers",
+   "api_seq_repeat_len",
+   "api_proofscript_pending",
+   "api_caveat_main_sep",
+   "api_heap_malloc_free_roundtrip",
+   "api_heap_free_region_allowed",
+   "api_region_merge_size",
+   "api_region_add_field_range_strict",
+   "api_wpreached_por_false_is_dead",
+   "api_ctor_retained_globs"
+  ],
+  "target": [
+   "wp_gap_core_rocq.ml"
+  ],
+  "upstream_model_roots": 15,
+  "upstream_models": [
+   "api_float_guard_upstream",
+   "api_refusage_288_is_heap_upstream",
+   "api_refusage_param_byaddr_ok_upstream",
+   "api_ptr_subset_upstream",
+   "api_ptr_comparable_upstream",
+   "api_wprte_missing_sf_upstream",
+   "api_rec_ddata_count_upstream",
+   "api_driver_lookup_bool_upstream",
+   "api_vset_descr_is_empty_upstream",
+   "api_bitrange_land_leq_cond_upstream",
+   "api_bitwised_mask_upstream",
+   "api_bitwised_eq_upstream",
+   "api_caveat_main_sep_upstream",
+   "api_region_add_field_range_strict_upstream",
+   "api_wpreached_por_false_is_dead_upstream"
+  ]
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "closed_under_global_context_count": 159,
+  "exported_operations_count": 48,
+  "lemma_count": 158,
+  "path": "wp-gap-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert_count": 0,
+  "stdlib_reals_only_count": 13,
+  "theorem_count": 172,
+  "upstream_operations_count": 15,
+  "verified_operations_count": 33
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Corollary": 1,
+   "Lemma": 158,
+   "Theorem": 171
+  },
+  "ended_by": {
+   "Qed": 330
+  },
+  "files": 14,
+  "lines": 9463,
+  "no_quantifier_or_binder": 44,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 0,
+   "Variable": 2
+  },
+  "total": 330
+ }
+}

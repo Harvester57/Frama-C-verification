@@ -1,0 +1,136 @@
+{
+ "core": "FromPdgSlicing_core",
+ "differences_from_self_report": [],
+ "dir": "from-pdg-slicing-verified",
+ "number": 43,
+ "operations": {
+  "interface": [
+   "from-pdg-slicing-verified/rocq/extracted/from_pdg_slicing_core_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 75,
+  "roots_not_in_interface": [],
+  "source": [
+   "from-pdg-slicing-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "api_eval_expr",
+   "api_exec_stmt",
+   "api_from_stmt",
+   "api_from_dep_zone",
+   "api_from_array_init",
+   "api_from_prototype",
+   "api_from_compose",
+   "api_from_substitute",
+   "api_from_bind",
+   "api_from_recursive",
+   "api_callwise_indirect_merge",
+   "api_callwise_return",
+   "api_cfg_preds",
+   "api_pdom_compute",
+   "api_ctrl_dpd",
+   "api_pdg_state_merge",
+   "api_pdg_write_range",
+   "api_pdg_backward_slice",
+   "api_pdg_forward_impact",
+   "api_pdg_call_ctrl_edges",
+   "api_pdg_spec_ret_deps",
+   "api_pdg_nodes_at_stmt",
+   "api_pdg_sig_merge",
+   "api_mark_make",
+   "api_mark_is_data",
+   "api_mark_is_addr",
+   "api_mark_merge",
+   "api_mark_minus",
+   "api_slice_stmt",
+   "api_needed_vars",
+   "api_prune_call_params",
+   "api_prune_globals",
+   "api_sparecode_annot_visible",
+   "api_slicing_propagate_inimpl",
+   "api_slice_rd_zone",
+   "api_postcond_visible",
+   "api_impact_filter",
+   "api_impact_add_todo",
+   "api_impact_downward_inimpl",
+   "api_impact_call_out",
+   "api_impact_outputs",
+   "api_datascope_transfer",
+   "api_datascope_rm_asserts",
+   "api_zones_compound_init",
+   "api_zones_process_call",
+   "api_zones_combine",
+   "api_defs_ascend"
+  ],
+  "target": [
+   "from_pdg_slicing_core_rocq.ml"
+  ],
+  "upstream_model_roots": 28,
+  "upstream_models": [
+   "api_from_array_init_upstream",
+   "api_from_prototype_upstream",
+   "api_from_recursive_upstream",
+   "api_from_bind_upstream",
+   "api_callwise_indirect_merge_upstream",
+   "api_callwise_return_upstream",
+   "api_cfg_preds_upstream",
+   "api_pdg_init_upstream",
+   "api_pdg_call_ctrl_edges_upstream",
+   "api_pdg_spec_ret_deps_upstream",
+   "api_pdg_nodes_at_stmt_upstream",
+   "api_pdg_sig_merge_upstream",
+   "api_prune_call_params_upstream",
+   "api_sparecode_annot_visible_upstream",
+   "api_slicing_propagate_inimpl_upstream",
+   "api_slice_rd_zone_upstream",
+   "api_postcond_visible_upstream",
+   "api_mark_is_data_upstream",
+   "api_mark_is_addr_upstream",
+   "api_impact_filter_upstream",
+   "api_impact_downward_inimpl_upstream",
+   "api_impact_add_todo_upstream",
+   "api_impact_call_out_upstream",
+   "api_datascope_rm_asserts_upstream",
+   "api_datascope_bw_transfer_upstream",
+   "api_zones_compound_init_upstream",
+   "api_zones_process_call_upstream",
+   "api_zones_combine_upstream"
+  ]
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "closed_under_global_context_count": 83,
+  "exported_operations_count": 75,
+  "lemma_count": 108,
+  "path": "from-pdg-slicing-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert_count": 3,
+  "stdlib_reals_only_count": 1,
+  "theorem_count": 87,
+  "upstream_operations_count": 28,
+  "verified_operations_count": 47
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Lemma": 108,
+   "Theorem": 87
+  },
+  "ended_by": {
+   "Qed": 195
+  },
+  "files": 10,
+  "lines": 6606,
+  "no_quantifier_or_binder": 0,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 0,
+   "Variable": 0
+  },
+  "total": 195
+ }
+}

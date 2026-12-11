@@ -1,0 +1,118 @@
+{
+ "core": "LogicEvalExt_core",
+ "differences_from_self_report": [],
+ "dir": "logic-eval-ext-verified",
+ "number": 29,
+ "operations": {
+  "interface": [
+   "logic-eval-ext-verified/rocq/extracted/logic_eval_ext_core_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 59,
+  "roots_not_in_interface": [],
+  "source": [
+   "logic-eval-ext-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "api_is_finite",
+   "api_is_infinite",
+   "api_is_nan",
+   "api_is_plus_infinity",
+   "api_is_minus_infinity",
+   "api_reduce_is_finite",
+   "api_reduce_is_nan",
+   "api_q",
+   "api_r_range",
+   "api_r_mem",
+   "api_r_add",
+   "api_r_sub",
+   "api_r_neg",
+   "api_r_scale",
+   "api_r_divc",
+   "api_r_min",
+   "api_r_max",
+   "api_r_abs",
+   "api_r_cmp",
+   "api_qmin",
+   "api_qmax",
+   "api_qabs",
+   "api_qle",
+   "api_qeq",
+   "api_ceval",
+   "api_aeval",
+   "api_extremum",
+   "api_cmax",
+   "api_itv_single",
+   "api_itv_range",
+   "api_itv_mem",
+   "api_freeable",
+   "api_allocable",
+   "api_fresh",
+   "api_initialized",
+   "api_dangling",
+   "api_reduce_initialized",
+   "api_reduce_dangling",
+   "api_apply_frees",
+   "api_under",
+   "api_aeval_at",
+   "api_ceval_at",
+   "api_le_at",
+   "api_havoc",
+   "api_active_behaviors",
+   "api_behavior_clause",
+   "api_for_behavior",
+   "api_use_spec_post",
+   "api_check_from",
+   "api_result_after_from",
+   "api_st_implies",
+   "api_st_not"
+  ],
+  "target": [
+   "logic_eval_ext_core_rocq.ml"
+  ],
+  "upstream_model_roots": 7,
+  "upstream_models": [
+   "api_extremum_upstream",
+   "api_freeable_upstream",
+   "api_under_upstream",
+   "api_per_behavior_upstream",
+   "api_for_behavior_upstream",
+   "api_use_spec_post_upstream",
+   "api_check_from_upstream"
+  ]
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "closed_under_global_context_count": 81,
+  "exported_operations_count": 59,
+  "lemma_count": 50,
+  "path": "logic-eval-ext-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert_count": 3,
+  "stdlib_reals_only_count": 0,
+  "theorem_count": 84
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Lemma": 50,
+   "Theorem": 84
+  },
+  "ended_by": {
+   "Qed": 134
+  },
+  "files": 10,
+  "lines": 2933,
+  "no_quantifier_or_binder": 40,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 0,
+   "Variable": 0
+  },
+  "total": 134
+ }
+}

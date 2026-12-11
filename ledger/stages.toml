@@ -1,0 +1,402 @@
+# Stage registry: names the verified stages. It carries no measurement; every figure published
+# for a stage is computed by tools/ledger/build_ledger.py from the stage's own files.
+
+[[stage]]
+number = 1
+core = "Ival_core"
+dir = "ival-verified"
+pillar = "Eva Value, Memory, Initialization, and Builtins"
+scope = "Integer congruence intervals (`Int_interval`, Track A & B)"
+links = "[README](./ival-verified/README.md) · [Comparison](./ival-verified/COMPARISON.md)"
+
+[[stage]]
+number = 2
+core = "Fval_core"
+dir = "fval-verified"
+pillar = "Eva Value, Memory, Initialization, and Builtins"
+scope = "IEEE-754 `binary32`/`binary64` intervals (`Float_interval`)"
+links = "[README](./fval-verified/README.md) · [TCB](./fval-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 3
+core = "Offsetmap_core"
+dir = "offsetmap-verified"
+pillar = "Eva Value, Memory, Initialization, and Builtins"
+scope = "Bit-level periodic memory slices (`V_Offsetmap`, LE & BE)"
+links = "[README](./offsetmap-verified/README.md) · [TCB](./offsetmap-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 4
+core = "Cvalue_core"
+dir = "cvalue-verified"
+pillar = "Eva Value, Memory, Initialization, and Builtins"
+scope = "Unified `Ival`, `Cvalue.V`, forward/backward transfer"
+links = "[README](./cvalue-verified/README.md) · [TCB](./cvalue-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 5
+core = "Octagons_core"
+dir = "octagons-verified"
+pillar = "Eva Relational, Symbolic, Array, Taint, Trace, Concurrency, and Apron Domains"
+scope = "Relational octagons (`Hptmap_core`) over `Ival` and `binary64`"
+links = "[README](./octagons-verified/README.md) · [TCB](./octagons-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 6
+core = "Model_core"
+dir = "model-verified"
+pillar = "Eva Value, Memory, Initialization, and Builtins"
+scope = "Whole-program `Memory_zone`, `Locations`, `Lmap`, `Cvalue.Model`"
+links = "[README](./model-verified/README.md) · [TCB](./model-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 7
+core = "Engine_core"
+dir = "engine-verified"
+pillar = "Eva Interpreter, Partitioning, Interprocedural, ACSL, and Infrastructure"
+scope = "`Alarmset`, evaluation, transfer, and loop fixpoint solver"
+links = "[README](./engine-verified/README.md) · [TCB](./engine-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 8
+core = "Gauges_core"
+dir = "gauges-verified"
+pillar = "Eva Relational, Symbolic, Array, Taint, Trace, Concurrency, and Apron Domains"
+scope = "Affine loop-counter gauges domain (`Hptmap_core`)"
+links = "[README](./gauges-verified/README.md) · [TCB](./gauges-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 9
+core = "RichEngine_core"
+dir = "rich-engine-verified"
+pillar = "Eva Interpreter, Partitioning, Interprocedural, ACSL, and Infrastructure"
+scope = "Proof-only interpreter/bridge model (pointers, floats, calls)"
+links = "[README](./rich-engine-verified/README.md) · [TCB](./rich-engine-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 10
+core = "Equality_core"
+dir = "equality-verified"
+pillar = "Eva Relational, Symbolic, Array, Taint, Trace, Concurrency, and Apron Domains"
+scope = "Symbolic expression equality (`Hptmap_core` reverse index + recursion)"
+links = "[README](./equality-verified/README.md) · [TCB](./equality-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 11
+core = "Multidim_core"
+dir = "multidim-verified"
+pillar = "Eva Relational, Symbolic, Array, Taint, Trace, Concurrency, and Apron Domains"
+scope = "Multidimensional array & structure segmentations"
+links = "[README](./multidim-verified/README.md) · [TCB](./multidim-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 12
+core = "MemExec_core"
+dir = "memexec-verified"
+pillar = "Eva Interpreter, Partitioning, Interprocedural, ACSL, and Infrastructure"
+scope = "Interprocedural call cache (`mem_exec.ml`) and recursion"
+links = "[README](./memexec-verified/README.md) · [TCB](./memexec-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 13
+core = "MultidimGlue_core"
+dir = "multidim-glue-verified"
+pillar = "Eva Relational, Symbolic, Array, Taint, Trace, Concurrency, and Apron Domains"
+scope = "`Hptmap_core` multi-base `multidim` glue & bounds invariants"
+links = "[README](./multidim-glue-verified/README.md) · [TCB](./multidim-glue-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 14
+core = "BitwiseOffsm_core"
+dir = "bitwise-offsm-verified"
+pillar = "Eva Value, Memory, Initialization, and Builtins"
+scope = "`Hptmap_core` bit-level offsetmap domain (`bitwise`)"
+links = "[README](./bitwise-offsm-verified/README.md) · [TCB](./bitwise-offsm-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 15
+core = "SubdividedEval_core"
+dir = "subdivided-eval-verified"
+pillar = "Eva Interpreter, Partitioning, Interprocedural, ACSL, and Infrastructure"
+scope = "Non-linear expression subdivision and enumeration guards"
+links = "[README](./subdivided-eval-verified/README.md) · [TCB](./subdivided-eval-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 16
+core = "Taint_core"
+dir = "taint-verified"
+pillar = "Eva Relational, Symbolic, Array, Taint, Trace, Concurrency, and Apron Domains"
+scope = "`Hptmap_core` data/control taint domain & engine hooks"
+links = "[README](./taint-verified/README.md) · [TCB](./taint-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 17
+core = "BuiltinsMem_core"
+dir = "builtins-mem-verified"
+pillar = "Eva Value, Memory, Initialization, and Builtins"
+scope = "`memcpy`/`memmove`/`memset`, string search, `malloc`/`free`"
+links = "[README](./builtins-mem-verified/README.md) · [TCB](./builtins-mem-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 18
+core = "SymbolicLocs_core"
+dir = "symbolic-locs-verified"
+pillar = "Eva Relational, Symbolic, Array, Taint, Trace, Concurrency, and Apron Domains"
+scope = "`Hptmap_core` symbolic locations domain (`symbolic-locations`)"
+links = "[README](./symbolic-locs-verified/README.md) · [TCB](./symbolic-locs-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 19
+core = "LogicEval_core"
+dir = "logic-eval-verified"
+pillar = "Eva Interpreter, Partitioning, Interprocedural, ACSL, and Infrastructure"
+scope = "ACSL term/predicate evaluation and specification transfer"
+links = "[README](./logic-eval-verified/README.md) · [TCB](./logic-eval-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 20
+core = "InitScoping_core"
+dir = "init-scoping-verified"
+pillar = "Eva Value, Memory, Initialization, and Builtins"
+scope = "Global/`-lib-entry` initialization and escaping-local scoping"
+links = "[README](./init-scoping-verified/README.md) · [TCB](./init-scoping-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 21
+core = "Partitioning_core"
+dir = "partitioning-verified"
+pillar = "Eva Interpreter, Partitioning, Interprocedural, ACSL, and Infrastructure"
+scope = "State partitioning (`slevel`), loop unrolling, `split-return`, WTO"
+links = "[README](./partitioning-verified/README.md) · [TCB](./partitioning-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 22
+core = "Traces_core"
+dir = "traces-verified"
+pillar = "Eva Relational, Symbolic, Array, Taint, Trace, Concurrency, and Apron Domains"
+scope = "Trace graph & loop-stack domain (`traces`)"
+links = "[README](./traces-verified/README.md) · [TCB](./traces-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 23
+core = "Mthread_core"
+dir = "mthread-verified"
+pillar = "Eva Relational, Symbolic, Array, Taint, Trace, Concurrency, and Apron Domains"
+scope = "Concurrent `-mthread` interference engine and domain"
+links = "[README](./mthread-verified/README.md) · [TCB](./mthread-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 24
+core = "DomainProduct_core"
+dir = "domain-product-verified"
+pillar = "Eva Interpreter, Partitioning, Interprocedural, ACSL, and Infrastructure"
+scope = "Reduced domain/value product, `Restrict`, `Domain_mode`"
+links = "[README](./domain-product-verified/README.md) · [TCB](./domain-product-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 25
+core = "BuiltinsFloat_core"
+dir = "builtins-float-verified"
+pillar = "Eva Value, Memory, Initialization, and Builtins"
+scope = "Float/transcendental/split/watch builtins, `IEEE754.ml`"
+links = "[README](./builtins-float-verified/README.md) · [TCB](./builtins-float-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 26
+core = "EvalTransfer_core"
+dir = "eval-transfer-verified"
+pillar = "Eva Interpreter, Partitioning, Interprocedural, ACSL, and Infrastructure"
+scope = "`Valuation`-cached forward/backward evaluator & stmt transfer"
+links = "[README](./eval-transfer-verified/README.md) · [TCB](./eval-transfer-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 27
+core = "InoutSign_core"
+dir = "inout-sign-verified"
+pillar = "Eva Value, Memory, Initialization, and Builtins"
+scope = "`Sign` (`Hptmap_core`), `Simple_memory`, `Inout`, `Hcexprs`"
+links = "[README](./inout-sign-verified/README.md) · [TCB](./inout-sign-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 28
+core = "ApronGlue_core"
+dir = "apron-glue-verified"
+pillar = "Eva Relational, Symbolic, Array, Taint, Trace, Concurrency, and Apron Domains"
+scope = "Apron numerical glue, `Locations_product`, `Context_product`"
+links = "[README](./apron-glue-verified/README.md) · [TCB](./apron-glue-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 29
+core = "LogicEvalExt_core"
+dir = "logic-eval-ext-verified"
+pillar = "Eva Interpreter, Partitioning, Interprocedural, ACSL, and Infrastructure"
+scope = "Extended ACSL floats, lifetimes, labels, per-behavior specs"
+links = "[README](./logic-eval-ext-verified/README.md) · [TCB](./logic-eval-ext-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 30
+core = "Numerors_core"
+dir = "numerors-verified"
+pillar = "Eva Value, Memory, Initialization, and Builtins"
+scope = "Floating-point rounding-error domain (`numerors`)"
+links = "[README](./numerors-verified/README.md) · [TCB](./numerors-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 31
+core = "EvaInfra_core"
+dir = "eva-infra-verified"
+pillar = "Eva Interpreter, Partitioning, Interprocedural, ACSL, and Infrastructure"
+scope = "AST/CFG automata, `Eval_typ`, `Widen`, queries, dispatch"
+links = "[README](./eva-infra-verified/README.md) · [TCB](./eva-infra-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 32
+core = "WpQed_core"
+dir = "wp-qed-verified"
+pillar = "WP, E-ACSL, CIL Front End, RTE, Dependence/Slicing, and Kernel Services"
+scope = "Qed core, WP arith/bitwise/float (`cfloat.mlw`), `Typed` memory"
+links = "[README](./wp-qed-verified/README.md) · [TCB](./wp-qed-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 33
+core = "Eacsl_core"
+dir = "eacsl-verified"
+pillar = "WP, E-ACSL, CIL Front End, RTE, Dependence/Slicing, and Kernel Services"
+scope = "E-ACSL typing, RAC translation, segment memory, float literals"
+links = "[README](./eacsl-verified/README.md) · [TCB](./eacsl-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 34
+core = "Cil_core"
+dir = "cil-verified"
+pillar = "WP, E-ACSL, CIL Front End, RTE, Dependence/Slicing, and Kernel Services"
+scope = "CIL front end: C99 typing, layout/bit-fields, const folding"
+links = "[README](./cil-verified/README.md) · [TCB](./cil-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 35
+core = "Rte_core"
+dir = "rte-verified"
+pillar = "WP, E-ACSL, CIL Front End, RTE, Dependence/Slicing, and Kernel Services"
+scope = "RTE alarm generation, `Alarms` predicates, trivial-alarm elision"
+links = "[README](./rte-verified/README.md) · [TCB](./rte-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 36
+core = "EvaGlue_core"
+dir = "eva-glue-verified"
+pillar = "Eva Interpreter, Partitioning, Interprocedural, ACSL, and Infrastructure"
+scope = "Eva top-level glue, `Eval` monads, `-eva-precision`, adapter invariants"
+links = "[README](./eva-glue-verified/README.md) · [TCB](./eva-glue-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 37
+core = "KernelSpec_core"
+dir = "kernel-spec-verified"
+pillar = "WP, E-ACSL, CIL Front End, RTE, Dependence/Slicing, and Kernel Services"
+scope = "Property status/`-report`, ghost non-interference, `Reduc`"
+links = "[README](./kernel-spec-verified/README.md) · [TCB](./kernel-spec-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 38
+core = "WpVc_core"
+dir = "wp-vc-verified"
+pillar = "WP, E-ACSL, CIL Front End, RTE, Dependence/Slicing, and Kernel Services"
+scope = "WP CFG calculus, `\\at` labels, `assigns` frames, tacticals"
+links = "[README](./wp-vc-verified/README.md) · [TCB](./wp-vc-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 39
+core = "WpRegionWhy3_core"
+dir = "wp-region-why3-verified"
+pillar = "WP, E-ACSL, CIL Front End, RTE, Dependence/Slicing, and Kernel Services"
+scope = "WP Why3 theories (149 axioms), `-region`, `-alias` analyses"
+links = "[README](./wp-region-why3-verified/README.md) · [TCB](./wp-region-why3-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 40
+core = "AcslTyping_core"
+dir = "acsl-typing-verified"
+pillar = "WP, E-ACSL, CIL Front End, RTE, Dependence/Slicing, and Kernel Services"
+scope = "Kernel ACSL typechecker & logic elaboration"
+links = "[README](./acsl-typing-verified/README.md) · [TCB](./acsl-typing-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 41
+core = "CilTransform_core"
+dir = "cil-transform-verified"
+pillar = "WP, E-ACSL, CIL Front End, RTE, Dependence/Slicing, and Kernel Services"
+scope = "`cabs2cil`, `-ulevel`, `-simplify-cfg`, `oneret`, `-inline-calls`"
+links = "[README](./cil-transform-verified/README.md) · [TCB](./cil-transform-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 42
+core = "WpBackend_core"
+dir = "wp-backend-verified"
+pillar = "WP, E-ACSL, CIL Front End, RTE, Dependence/Slicing, and Kernel Services"
+scope = "WP nested-sequent tacticals, Why3 export, sessions, CFG facts"
+links = "[README](./wp-backend-verified/README.md) · [TCB](./wp-backend-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 43
+core = "FromPdgSlicing_core"
+dir = "from-pdg-slicing-verified"
+pillar = "WP, E-ACSL, CIL Front End, RTE, Dependence/Slicing, and Kernel Services"
+scope = "`From`, `Pdg`, `Slicing`, `Sparecode`, `Impact`, and `Scope`"
+links = "[README](./from-pdg-slicing-verified/README.md) · [TCB](./from-pdg-slicing-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 44
+core = "EacslExt_core"
+dir = "eacsl-ext-verified"
+pillar = "WP, E-ACSL, CIL Front End, RTE, Dependence/Slicing, and Kernel Services"
+scope = "Extended E-ACSL contracts, labels, temporal validity, C runtimes"
+links = "[README](./eacsl-ext-verified/README.md) · [TCB](./eacsl-ext-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 45
+core = "Parser_core"
+dir = "parser-verified"
+pillar = "WP, E-ACSL, CIL Front End, RTE, Dependence/Slicing, and Kernel Services"
+scope = "C & ACSL lexers, parsers, `-pp-annot`, `lexerhack`"
+links = "[README](./parser-verified/README.md) · [TCB](./parser-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 46
+core = "SpecializedPlugins_core"
+dir = "specialized-plugins-verified"
+pillar = "WP, E-ACSL, CIL Front End, RTE, Dependence/Slicing, and Kernel Services"
+scope = "`Aorai`, `ACSL-Importer`, `Instantiate`, `Inout`, `Volatile`, `Loop`, `SecSlicing`, `Callgraph`, `ConstProp`, `Nonterm`"
+links = "[README](./specialized-plugins-verified/README.md) · [TCB](./specialized-plugins-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 47
+core = "Hptmap_core"
+dir = "hptmap-verified"
+pillar = "WP, E-ACSL, CIL Front End, RTE, Dependence/Slicing, and Kernel Services"
+scope = "Canonical Patricia tree maps/sets (`Hptmap`/`Hptset`) with `O(1)` sharing"
+links = "[README](./hptmap-verified/README.md) · [TCB](./hptmap-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 48
+core = "KernelStdlibAux_core"
+dir = "kernel-stdlib-aux-verified"
+pillar = "WP, E-ACSL, CIL Front End, RTE, Dependence/Slicing, and Kernel Services"
+scope = "Kernel `variadic/`, `analysis/`, `cil_printer`, and `share/libc/`"
+links = "[README](./kernel-stdlib-aux-verified/README.md) · [TCB](./kernel-stdlib-aux-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 49
+core = "WpGap_core"
+dir = "wp-gap-verified"
+pillar = "WP, E-ACSL, CIL Front End, RTE, Dependence/Slicing, and Kernel Services"
+scope = "Remaining WP/Why3/Region/tactical/`Sigma`/`Caveat` frontiers"
+links = "[README](./wp-gap-verified/README.md) · [TCB](./wp-gap-verified/TCB_AUDIT.md)"
+
+[[stage]]
+number = 50
+core = "EvaGap_core"
+dir = "eva-gap-verified"
+pillar = "Eva Interpreter, Partitioning, Interprocedural, ACSL, and Infrastructure"
+scope = "Remaining Eva/kernel/`Mthread`/WTO gaps & 24 pure glue replacements"
+links = "[README](./eva-gap-verified/README.md) · [TCB](./eva-gap-verified/TCB_AUDIT.md)"

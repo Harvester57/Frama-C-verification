@@ -4,7 +4,8 @@
 
 - Whenever formal verification or differential testing in this repository uncovers a confirmed Frama-C defect (soundness bug, crash, or precision defect), **immediately open a GitHub issue** on `Harvester57/Frama-C-verification` (using `gh issue create`) without asking first, for ease of tracking.
   - Check existing GitHub issues first to avoid duplicates.
-  - Apply appropriate labels (`bug`, `soundness` for soundness bugs, and one of `upstream-pending`, `upstream-drafted`, or `upstream-filed`).
+  - Apply the labels `bug`, `unconfirmed`, and one of `upstream-pending`, `upstream-drafted`, or `upstream-filed` (create the `unconfirmed` label first if it does not exist). Do **not** apply `soundness` or any other severity label: until the defect ledger of [`./docs/ALIGNMENT_PLAN.md`](./docs/ALIGNMENT_PLAN.md) Phase 3 is on `main`, severity is not assigned by hand.
+  - A defect is **confirmed** only when its reproducer has been executed on stock Frama-C and its control case passes. State in the issue which evidence exists: a C file and command line run on stock Frama-C, an OCaml probe calling the function directly, or a Rocq proof only.
   - Include the domain, defect identifier, failure class, upstream file/line references, concrete witness/reproducer, observed Frama-C behavior vs. verified behavior, Rocq negative-witness theorem(s), and upstream tracking status/links.
   - Once a bug is packaged or filed upstream on GitLab, update its GitHub issue labels and link the upstream package/MR/issue.
 - Do **not** create ad-hoc upstream bug report files inside `Frama-C-Verification`.
@@ -26,6 +27,7 @@
 
 - Standardize all verified domains on Track B (`rocq-core.9.2.0`, `coq-core.9.2.0`, `rocq-stdlib.9.2.0`, `coq-flocq.4.2.2`, `coq-compcert.3.18`, `OCaml 5.5.2`, `zarith.1.14`) with identical Dockerfile `RUN` layers before `LABEL` for Docker layer-cache sharing.
 - Link C99 semantics bridges directly to upstream `coq-compcert.3.18` modules (`compcert.lib.*`, `compcert.common.*`) with zero manual CompCert mirrors.
+- Never edit by hand the text between `<!-- BEGIN GENERATED: ... -->` and `<!-- END GENERATED: ... -->` in `README.md` or `docs/DEFECT_CATALOG.md`. Run `python tools/ledger/build_ledger.py`, then `python tools/ledger/render_docs.py`, and keep `--check` of both passing. A figure enters a generated block only when a file committed in this repository reproduces it; register new stages in `ledger/stages.toml`.
 - Enforce across every verified domain: zero `Admitted`, zero custom axioms (`Print Assumptions` audited in `verify.sh`), zero `Obj.magic` / `assert false` / `==` / mutable references in extracted OCaml, zero `.lia.cache`/`.nia.cache`/`.nra.cache` files in the repo, LF line endings, explicit `./` or `../` Markdown relative links, and zero emojis.
 
 ## 4. Context & Token Hygiene
@@ -39,6 +41,7 @@
 
 - Develop every new domain or isolated stage on a dedicated branch (`feat/<domain>-verified`) inside a sibling git worktree (`../Frama-C-Verification-<slug>`) branched from `main`.
 - Maintain strict zero file overlap on feature worktree branches: do **not** edit any sibling `*-verified/` directory, root `README.md`, or root `pyproject.toml` on a feature branch; perform root integration only on `main` when merging.
+- Alignment work ([`./docs/ALIGNMENT_PLAN.md`](./docs/ALIGNMENT_PLAN.md)) uses `align/<phase>` branches. They may make mechanical cross-stage edits, but only while no feature branch is open.
 - When drafting handoff prompts for **Claude/Opus**, do **not** use `/swarm` (unsupported by Opus); instruct it to create and work inside its own git worktree directly. Reserve `/swarm` for Antigravity sessions.
 
 ## 6. Verified Frama-C Fork Synchronization (`../frama-c-verified`)
@@ -52,3 +55,9 @@
   4. Update `frama-c-verified/README.md` if integrated core counts, built-in Eva domains, patched files, or eliminated live issues changed.
   5. Commit and push `verified-main` to `origin` and verify `Verified Fork CI` (including the `:official` and `:verified`/`:latest` GHCR Docker builds) passes.
 - To advance the fork's clean `master` branch to a newer upstream Frama-C commit without pulling CEA's deleted 2014 301 MB historical blob (which GitHub rejects), always run `python verified/scripts/sync_upstream_master.py --push` inside `frama-c-verified` (and check `.github/workflows/upstream-reassess.yml` for automated 3-way merge and assessment results).
+
+## 7. Alignment Freeze
+
+- The owner approved [`./docs/ALIGNMENT_PLAN.md`](./docs/ALIGNMENT_PLAN.md) on 2026-12-11. Until the owner lifts this freeze (planned once the exit gate of its Phase 2 is met on `main`), do **not** start a new verified stage, case study, bridge, or drop-in layer.
+- The branches open on that date (`feat/p384-case-study`, `feat/verified-clight-cfg-lowering`, `fix/cil-clight-glue-hardening`) may finish and merge under the existing rules.
+- Do not describe an operation as "wired live", a defect as "confirmed", or an issue as "eliminated" in any document unless the ledger under `ledger/` computes it.

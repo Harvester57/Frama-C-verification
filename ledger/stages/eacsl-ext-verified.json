@@ -1,0 +1,133 @@
+{
+ "core": "EacslExt_core",
+ "differences_from_self_report": [],
+ "dir": "eacsl-ext-verified",
+ "number": 44,
+ "operations": {
+  "interface": [
+   "eacsl-ext-verified/rocq/extracted/eacsl_ext_core_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 72,
+  "roots_not_in_interface": [],
+  "source": [
+   "eacsl-ext-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "api_contract_get_assumes",
+   "api_contract_set_assumes",
+   "api_partial_count_behaviors",
+   "api_check_complete",
+   "api_check_disjoint",
+   "api_eval_contract_pre",
+   "api_eval_contract_post",
+   "api_at_eval",
+   "api_at_multivar_ok",
+   "api_at_gmp_old",
+   "api_continue_delete_vars",
+   "api_call_init",
+   "api_logic_fn_eval",
+   "api_inductive_invert",
+   "api_half_odd_spec",
+   "api_inductive_ctor",
+   "api_normalize_prog_has_numof",
+   "api_array_cmp_safe",
+   "api_interlang_if_eq",
+   "api_relevance_back_iter",
+   "api_mtrack_rec",
+   "api_mtrack_seed_contract",
+   "api_global_mark_ro",
+   "api_rte_array_cmp",
+   "api_temporal_uaf_reuse",
+   "api_temporal_one_past_end",
+   "api_temporal_vla_init",
+   "api_temporal_fp_call",
+   "api_pt_lookup",
+   "api_pt_find",
+   "api_bt_valid",
+   "api_bt_valid_read",
+   "api_bt_initialized",
+   "api_bt_safeloc_valid",
+   "api_freeable_safeloc",
+   "api_bt_separated",
+   "api_bt_block_length",
+   "api_bt_offset",
+   "api_object_pointer",
+   "api_libc_memcpy_init",
+   "api_libc_strncat_src_ok",
+   "api_stdio_argno",
+   "api_string_memcmp_ok"
+  ],
+  "target": [
+   "eacsl_ext_core_rocq.ml"
+  ],
+  "upstream_model_roots": 29,
+  "upstream_models": [
+   "api_partial_count_behaviors_upstream",
+   "api_at_eval_upstream",
+   "api_at_multivar_ok_upstream",
+   "api_at_gmp_old_upstream",
+   "api_continue_delete_vars_upstream",
+   "api_call_init_upstream",
+   "api_logic_fn_eval_upstream",
+   "api_inductive_invert_upstream",
+   "api_half_odd_upstream",
+   "api_inductive_ctor_upstream",
+   "api_normalize_prog_has_numof_upstream",
+   "api_array_cmp_safe_upstream",
+   "api_interlang_if_eq_upstream",
+   "api_mtrack_rec_upstream",
+   "api_mtrack_seed_contract_upstream",
+   "api_global_mark_ro_upstream",
+   "api_rte_array_cmp_upstream",
+   "api_temporal_one_past_end_upstream",
+   "api_temporal_vla_init_upstream",
+   "api_temporal_fp_call_upstream",
+   "api_pt_lookup_upstream",
+   "api_bt_initialized_upstream",
+   "api_bt_safeloc_valid_upstream",
+   "api_freeable_safeloc_upstream",
+   "api_object_pointer_upstream",
+   "api_libc_memcpy_init_upstream",
+   "api_libc_strncat_src_ok_upstream",
+   "api_stdio_argno_upstream",
+   "api_string_memcmp_ok_upstream"
+  ]
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "closed_under_global_context_count": 124,
+  "exported_operations_count": 72,
+  "lemma_count": 15,
+  "path": "eacsl-ext-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert_count": 2,
+  "stdlib_reals_only_count": 5,
+  "theorem_count": 131,
+  "upstream_operations_count": 29,
+  "verified_operations_count": 43
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Lemma": 15,
+   "Theorem": 131
+  },
+  "ended_by": {
+   "Qed": 146
+  },
+  "files": 8,
+  "lines": 3350,
+  "no_quantifier_or_binder": 64,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 0,
+   "Variable": 0
+  },
+  "total": 146
+ }
+}

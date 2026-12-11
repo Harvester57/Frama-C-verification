@@ -1,0 +1,107 @@
+{
+ "core": "Rte_core",
+ "differences_from_self_report": [],
+ "dir": "rte-verified",
+ "number": 35,
+ "operations": {
+  "interface": [
+   "rte-verified/rocq/extracted/rte_core_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 45,
+  "roots_not_in_interface": [],
+  "source": [
+   "rte-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "api_flags_default",
+   "api_flags_all",
+   "api_with_trivial",
+   "api_rte_exp",
+   "api_rte_instr",
+   "api_crash_instr",
+   "api_alarm_code",
+   "api_codes",
+   "api_f2i",
+   "api_cast_node",
+   "api_lval_assertion",
+   "api_shl_exceeds",
+   "api_cfold",
+   "api_create_pred",
+   "api_holds",
+   "api_eval",
+   "api_exec_instr",
+   "api_store",
+   "api_typeof",
+   "api_sizeof",
+   "api_ub_enabled",
+   "api_ik_min",
+   "api_ik_max",
+   "api_wrap",
+   "api_f64_of_bits",
+   "api_f32_of_bits",
+   "api_bits_of_f64",
+   "api_bits_of_f32",
+   "api_zofb64",
+   "api_zofb32",
+   "api_f64_to_Q",
+   "api_f64_add",
+   "api_f32_add",
+   "api_annotate",
+   "api_exec"
+  ],
+  "target": [
+   "rte_core_rocq.ml"
+  ],
+  "upstream_model_roots": 10,
+  "upstream_models": [
+   "api_rte_exp_upstream",
+   "api_rte_instr_upstream",
+   "api_crash_instr_upstream",
+   "api_f2i_upstream",
+   "api_cast_node_upstream",
+   "api_lval_assertion_upstream",
+   "api_shl_exceeds_upstream",
+   "api_create_pred_upstream",
+   "api_holds_upstream",
+   "api_annotate_upstream"
+  ]
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "closed_under_global_context_count": 19,
+  "exported_operations_count": 45,
+  "lemma_count": 192,
+  "path": "rte-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert_count": 4,
+  "stdlib_reals_only_count": 57,
+  "theorem_count": 80,
+  "upstream_operations_count": 10,
+  "verified_operations_count": 35
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Corollary": 1,
+   "Lemma": 192,
+   "Theorem": 80
+  },
+  "ended_by": {
+   "Qed": 273
+  },
+  "files": 14,
+  "lines": 6286,
+  "no_quantifier_or_binder": 18,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 3,
+   "Variable": 4
+  },
+  "total": 273
+ }
+}

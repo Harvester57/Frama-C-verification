@@ -1,0 +1,108 @@
+{
+ "core": "Cil_core",
+ "differences_from_self_report": [],
+ "dir": "cil-verified",
+ "number": 34,
+ "operations": {
+  "interface": [
+   "cil-verified/rocq/extracted/cil_core_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 47,
+  "roots_not_in_interface": [],
+  "source": [
+   "cil-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "api_ik_size",
+   "api_ik_align",
+   "api_ik_signed",
+   "api_ik_min",
+   "api_ik_max",
+   "api_rank",
+   "api_conv_ik",
+   "api_in_ik",
+   "api_integer_promotion",
+   "api_usual_arith_conv",
+   "api_literal_type",
+   "api_need_cast",
+   "api_conv_at",
+   "api_ternary_type",
+   "api_eval_unop",
+   "api_eval_binop",
+   "api_eval",
+   "api_const_fold",
+   "api_const_value",
+   "api_long_to_single_bits",
+   "api_long_to_double_bits",
+   "api_hex_single_bits",
+   "api_hex_double_bits",
+   "api_bool_of_double_bits",
+   "api_double_to_int",
+   "api_struct_size",
+   "api_struct_align",
+   "api_field_offsets",
+   "api_union_size",
+   "api_scalar_fd",
+   "api_initialize",
+   "api_get_at",
+   "api_eval_r",
+   "api_subst",
+   "api_sizeof_array",
+   "api_cond_const"
+  ],
+  "target": [
+   "cil_core_rocq.ml"
+  ],
+  "upstream_model_roots": 11,
+  "upstream_models": [
+   "api_arith_conv_upstream",
+   "api_need_cast_upstream",
+   "api_const_fold_upstream",
+   "api_long_to_single_bits_upstream",
+   "api_hex_single_bits_upstream",
+   "api_initialize_upstream",
+   "api_subst_upstream",
+   "api_sizeof_array_upstream",
+   "api_cond_const_upstream",
+   "api_struct_size_upstream",
+   "api_field_offsets_upstream"
+  ]
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "closed_under_global_context_count": 86,
+  "exported_operations_count": 47,
+  "lemma_count": 109,
+  "path": "cil-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert_count": 3,
+  "stdlib_reals_only_count": 32,
+  "theorem_count": 121,
+  "upstream_operations_count": 11,
+  "verified_operations_count": 36
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Lemma": 109,
+   "Theorem": 121
+  },
+  "ended_by": {
+   "Qed": 230
+  },
+  "files": 9,
+  "lines": 4647,
+  "no_quantifier_or_binder": 56,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 0,
+   "Variable": 0
+  },
+  "total": 230
+ }
+}

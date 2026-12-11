@@ -1,0 +1,158 @@
+{
+ "catalog": {
+  "cited_issues_missing_from_snapshot": [],
+  "distinct_issues_cited": 411,
+  "other_labels_sample": [
+   "Printed code",
+   "x) << 1) <= ((1"
+  ],
+  "path": "docs/DEFECT_CATALOG.md",
+  "rows": 461,
+  "rows_by_catalog_label": {
+   "crash_or_undefined_behaviour": 68,
+   "non_termination": 7,
+   "other_label": 3,
+   "precision_or_functional": 24,
+   "rejects_valid_code": 4,
+   "soundness": 355
+  },
+  "rows_by_core": {
+   "AcslTyping_core": 8,
+   "ApronGlue_core": 5,
+   "BitwiseOffsm_core": 7,
+   "BuiltinsFloat_core": 5,
+   "BuiltinsMem_core": 8,
+   "CilTransform_core": 11,
+   "Cil_core": 13,
+   "Cvalue_core": 10,
+   "DomainProduct_core": 2,
+   "EacslExt_core": 28,
+   "Eacsl_core": 10,
+   "Engine_core": 2,
+   "Equality_core": 4,
+   "EvaGap_core": 10,
+   "EvaGlue_core": 4,
+   "EvaInfra_core": 14,
+   "EvalTransfer_core": 3,
+   "FromPdgSlicing_core": 20,
+   "Fval_core": 4,
+   "Gauges_core": 2,
+   "Hptmap_core": 4,
+   "InitScoping_core": 6,
+   "InoutSign_core": 4,
+   "Ival_core": 4,
+   "KernelSpec_core": 9,
+   "KernelStdlibAux_core": 38,
+   "LogicEvalExt_core": 7,
+   "LogicEval_core": 13,
+   "MemExec_core": 3,
+   "Model_core": 11,
+   "Mthread_core": 9,
+   "Multidim_core": 10,
+   "Numerors_core": 10,
+   "Octagons_core": 3,
+   "Offsetmap_core": 4,
+   "Parser_core": 11,
+   "Partitioning_core": 4,
+   "Rte_core": 6,
+   "SpecializedPlugins_core": 36,
+   "SubdividedEval_core": 1,
+   "SymbolicLocs_core": 5,
+   "Taint_core": 6,
+   "Traces_core": 10,
+   "WpBackend_core": 12,
+   "WpGap_core": 8,
+   "WpQed_core": 26,
+   "WpRegionWhy3_core": 16,
+   "WpVc_core": 12
+  },
+  "rows_citing_an_issue": 411,
+  "rows_citing_no_issue": 50,
+  "rows_outside_stage_cores": 3,
+  "snapshot_issues_cited_by_no_row": 33
+ },
+ "github_issues": {
+  "by_label": {
+   "bug": 444,
+   "soundness": 357,
+   "upstream-drafted": 357,
+   "upstream-filed": 87
+  },
+  "by_state": {
+   "open": 444
+  },
+  "issues": 444,
+  "path": "ledger/snapshots/github_issues.json",
+  "present": true,
+  "snapshot_date": "2026-12-11"
+ },
+ "integration": {
+  "issues_fixed": "not recomputable: no machine-readable list ties an issue to its fix",
+  "patch_files": 71,
+  "patch_layers": 16,
+  "upstream_test_suites": "not recomputable: no committed aggregate of the per-layer comparison reports"
+ },
+ "operations": {
+  "liveness_class": {
+   "unmeasured": 4021
+  },
+  "roots": 4021,
+  "roots_not_in_interface": 0,
+  "rule": "identifiers named in each stage's `Extraction \"...\"` command (rocq/Extract.v)",
+  "self_reported_exported_operations": {
+   "stages_reporting": 45,
+   "sum": 3612
+  },
+  "stages_without_extraction_command": [],
+  "upstream_model_roots": 545
+ },
+ "stages": 50,
+ "stages_differing_from_self_report": [
+  "apron-glue-verified",
+  "bitwise-offsm-verified",
+  "builtins-float-verified",
+  "builtins-mem-verified",
+  "domain-product-verified",
+  "engine-verified",
+  "eva-glue-verified",
+  "eval-transfer-verified",
+  "fval-verified",
+  "hptmap-verified",
+  "init-scoping-verified",
+  "ival-verified",
+  "memexec-verified",
+  "model-verified",
+  "multidim-glue-verified",
+  "numerors-verified",
+  "partitioning-verified",
+  "rich-engine-verified",
+  "specialized-plugins-verified",
+  "subdivided-eval-verified",
+  "wp-gap-verified"
+ ],
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Corollary": 35,
+   "Example": 12,
+   "Lemma": 7112,
+   "Remark": 1,
+   "Theorem": 8848
+  },
+  "files": 506,
+  "lines": 392136,
+  "no_quantifier_or_binder": 1735,
+  "scope": "tracked .v files under the stage directories",
+  "section_assumptions": {
+   "Context": 7,
+   "Hypothesis": 21,
+   "Variable": 67
+  },
+  "total": 16008
+ }
+}

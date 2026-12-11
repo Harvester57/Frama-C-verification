@@ -1,0 +1,89 @@
+{
+ "core": "EvalTransfer_core",
+ "differences_from_self_report": [
+  "extraction roots 29 vs self-reported exported_operations_count 28"
+ ],
+ "dir": "eval-transfer-verified",
+ "number": 26,
+ "operations": {
+  "interface": [
+   "eval-transfer-verified/rocq/extracted/eval_transfer_core_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 29,
+  "roots_not_in_interface": [],
+  "source": [
+   "eval-transfer-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "et_env",
+   "et_state",
+   "et_cell_range",
+   "et_cell_const",
+   "et_top_cell",
+   "et_cell",
+   "et_mem_member",
+   "et_obs_cell",
+   "et_is_bottom",
+   "et_alarm_code",
+   "et_eval",
+   "et_eval_member",
+   "et_valuation",
+   "et_record",
+   "et_reduce_valuation",
+   "et_assume",
+   "et_assume_alarms",
+   "et_assign",
+   "et_assign_alarms",
+   "et_copy_struct",
+   "et_copy_struct_alarms",
+   "et_switch_cases",
+   "et_switch_default",
+   "et_case_conv",
+   "et_havoc_callee",
+   "et_call",
+   "et_exec",
+   "reductness_code",
+   "et_exported_ops"
+  ],
+  "target": [
+   "eval_transfer_core_rocq.ml"
+  ],
+  "upstream_model_roots": 0,
+  "upstream_models": []
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "closed_under_global_context_count": 30,
+  "exported_operations_count": 28,
+  "lemma_count": 148,
+  "path": "eval-transfer-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert_count": 0,
+  "stdlib_reals_only_count": 10,
+  "theorem_count": 40
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Lemma": 148,
+   "Theorem": 40
+  },
+  "ended_by": {
+   "Qed": 188
+  },
+  "files": 8,
+  "lines": 4694,
+  "no_quantifier_or_binder": 15,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 0,
+   "Variable": 0
+  },
+  "total": 188
+ }
+}

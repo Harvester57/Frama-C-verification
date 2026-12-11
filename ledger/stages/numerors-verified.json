@@ -1,0 +1,111 @@
+{
+ "core": "Numerors_core",
+ "differences_from_self_report": [
+  "extraction roots 51 vs self-reported exported_operations_count 50"
+ ],
+ "dir": "numerors-verified",
+ "number": 30,
+ "operations": {
+  "interface": [
+   "numerors-verified/rocq/extracted/numerors_core_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 51,
+  "roots_not_in_interface": [],
+  "source": [
+   "numerors-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "api_itv_singleton",
+   "api_itv_top",
+   "api_itv_join",
+   "api_itv_is_included",
+   "api_itv_narrow",
+   "api_itv_neg",
+   "api_itv_add",
+   "api_itv_sub",
+   "api_itv_mul",
+   "api_itv_div",
+   "api_itv_sqrt",
+   "api_itv_backward_le",
+   "api_itv_backward_ge",
+   "api_itv_abs_bounds",
+   "api_qsqrt_lo",
+   "api_qsqrt_hi",
+   "api_qlog2_floor",
+   "api_elementary_abs",
+   "api_linear_exact",
+   "api_pow2_of",
+   "api_normal_range",
+   "api_value_add",
+   "api_value_sub",
+   "api_value_mul",
+   "api_value_div",
+   "api_value_neg",
+   "api_value_sqrt",
+   "api_value_cast",
+   "api_value_int_cast",
+   "api_value_double_interval",
+   "api_value_constant",
+   "api_value_backward_le",
+   "api_value_backward_eq",
+   "api_value_join",
+   "api_value_is_included",
+   "api_value_narrow",
+   "api_value_widen",
+   "api_value_make",
+   "api_env_assign",
+   "api_env_remove",
+   "api_env_join",
+   "api_env_is_included",
+   "api_env_find",
+   "api_linear_exact_master",
+   "api_exported_ops"
+  ],
+  "target": [
+   "numerors_core_rocq.ml"
+  ],
+  "upstream_model_roots": 6,
+  "upstream_models": [
+   "api_elementary_upstream",
+   "api_mul_exact_upstream",
+   "api_backward_gt_false_upstream",
+   "api_backward_ne_false_upstream",
+   "api_int_cast_upstream",
+   "api_double_interval_upstream"
+  ]
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "closed_under_global_context_count": 2,
+  "exported_operations_count": 50,
+  "lemma_count": 114,
+  "path": "numerors-verified/rocq/rocq_report.json",
+  "stdlib_reals_only_count": 87,
+  "theorem_count": 89
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Lemma": 114,
+   "Theorem": 89
+  },
+  "ended_by": {
+   "Qed": 203
+  },
+  "files": 11,
+  "lines": 3318,
+  "no_quantifier_or_binder": 51,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 0,
+   "Variable": 0
+  },
+  "total": 203
+ }
+}

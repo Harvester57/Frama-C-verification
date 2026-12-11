@@ -1,0 +1,123 @@
+{
+ "core": "LogicEval_core",
+ "differences_from_self_report": [],
+ "dir": "logic-eval-verified",
+ "number": 19,
+ "operations": {
+  "interface": [
+   "logic-eval-verified/rocq/extracted/logic_eval_core_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 64,
+  "roots_not_in_interface": [],
+  "source": [
+   "logic-eval-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "api_itv_single",
+   "api_itv_range",
+   "api_itv_mem",
+   "api_itv_bounds",
+   "api_aval_int",
+   "api_aval_ptr",
+   "api_cell_val",
+   "api_cell_uninit",
+   "api_state_empty",
+   "api_state_set",
+   "api_state_find",
+   "api_base_valid",
+   "api_base_invalid",
+   "api_env_make",
+   "api_env_here",
+   "api_cenv_make",
+   "api_etype",
+   "api_eval_term",
+   "api_eval_pred",
+   "api_concrete_term",
+   "api_concrete_pred",
+   "api_valid",
+   "api_separated",
+   "api_initialized",
+   "api_concrete_valid",
+   "api_concrete_separated",
+   "api_reduce",
+   "api_annot",
+   "api_locs_zone",
+   "api_in_zone",
+   "api_call",
+   "api_complete",
+   "api_disjoint",
+   "api_reduce_nexists",
+   "api_bottom_to_option",
+   "api_reduce_aligned",
+   "api_set_make",
+   "api_subset",
+   "api_comprehension",
+   "api_set_separated",
+   "api_reduce_not_initialized",
+   "api_cast_bool",
+   "api_int_only_res_type",
+   "api_block_length_etype",
+   "api_cast_f2i",
+   "api_narrow_by_real",
+   "api_num_add_int",
+   "api_valid_const",
+   "api_valid_at",
+   "api_behavior_clause"
+  ],
+  "target": [
+   "logic_eval_core_rocq.ml"
+  ],
+  "upstream_model_roots": 14,
+  "upstream_models": [
+   "api_eval_term_upstream",
+   "api_eval_pred_upstream",
+   "api_reduce_nexists_upstream",
+   "api_reduce_aligned_upstream",
+   "api_subset_upstream",
+   "api_comprehension_upstream",
+   "api_reduce_not_initialized_upstream",
+   "api_cast_bool_upstream",
+   "api_block_length_etype_upstream",
+   "api_cast_f2i_upstream",
+   "api_narrow_by_real_upstream",
+   "api_valid_const_upstream",
+   "api_valid_at_upstream",
+   "api_behavior_clause_upstream"
+  ]
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "closed_under_global_context_count": 143,
+  "exported_operations_count": 64,
+  "lemma_count": 69,
+  "path": "logic-eval-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert_count": 4,
+  "stdlib_reals_only_count": 4,
+  "theorem_count": 151
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Lemma": 69,
+   "Theorem": 151
+  },
+  "ended_by": {
+   "Qed": 220
+  },
+  "files": 9,
+  "lines": 4803,
+  "no_quantifier_or_binder": 73,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 0,
+   "Variable": 0
+  },
+  "total": 220
+ }
+}

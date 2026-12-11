@@ -1,0 +1,95 @@
+{
+ "core": "KernelSpec_core",
+ "differences_from_self_report": [],
+ "dir": "kernel-spec-verified",
+ "number": 37,
+ "operations": {
+  "interface": [
+   "kernel-spec-verified/rocq/extracted/kernel_spec_core_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 34,
+  "roots_not_in_interface": [],
+  "source": [
+   "kernel-spec-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "api_local_status",
+   "api_reduce",
+   "api_merge",
+   "api_consolidate",
+   "api_dump",
+   "api_classify",
+   "api_rsev",
+   "api_proxy",
+   "api_ghost_check",
+   "api_ghost_exec",
+   "api_ghost_erase",
+   "api_ghost_eval",
+   "api_ghost_agree_on",
+   "api_infer_assigns",
+   "api_populate_assigns",
+   "api_populate_allocates",
+   "api_covers",
+   "api_asm_assigns",
+   "api_asm_covers",
+   "api_value2acsl",
+   "api_eval_pred",
+   "api_in_gamma",
+   "api_ext_bits",
+   "api_q12"
+  ],
+  "target": [
+   "kernel_spec_core_rocq.ml"
+  ],
+  "upstream_model_roots": 10,
+  "upstream_models": [
+   "api_merge_upstream",
+   "api_consolidate_upstream",
+   "api_classify_upstream",
+   "api_proxy_upstream",
+   "api_ghost_check_upstream",
+   "api_infer_assigns_upstream",
+   "api_populate_assigns_upstream",
+   "api_populate_allocates_upstream",
+   "api_asm_assigns_upstream",
+   "api_value2acsl_upstream"
+  ]
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "closed_under_global_context_count": 47,
+  "exported_operations_count": 34,
+  "lemma_count": 62,
+  "path": "kernel-spec-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert_count": 2,
+  "stdlib_reals_only_count": 24,
+  "theorem_count": 73,
+  "upstream_operations_count": 10,
+  "verified_operations_count": 24
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Lemma": 62,
+   "Theorem": 73
+  },
+  "ended_by": {
+   "Qed": 135
+  },
+  "files": 9,
+  "lines": 3117,
+  "no_quantifier_or_binder": 36,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 4,
+   "Variable": 12
+  },
+  "total": 135
+ }
+}

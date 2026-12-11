@@ -1,0 +1,108 @@
+{
+ "core": "WpBackend_core",
+ "differences_from_self_report": [],
+ "dir": "wp-backend-verified",
+ "number": 42,
+ "operations": {
+  "interface": [
+   "wp-backend-verified/rocq/extracted/wp_backend_core_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 47,
+  "roots_not_in_interface": [],
+  "source": [
+   "wp-backend-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "api_refutes",
+   "api_local_check",
+   "api_tac_rewrite",
+   "api_tac_absurd",
+   "api_tac_contrapose",
+   "api_tac_split_forall_if",
+   "api_tac_bitwised",
+   "api_tac_shift",
+   "api_tac_modmask",
+   "api_tac_bittest",
+   "api_tac_array",
+   "api_tac_cut",
+   "api_tac_clear",
+   "api_tac_choice",
+   "api_tac_split_branch",
+   "api_tac_absurd_goal",
+   "api_defs",
+   "api_why3_name",
+   "api_export_call",
+   "api_import",
+   "api_export_triggers",
+   "api_parse_literal",
+   "api_status",
+   "api_load_script",
+   "api_parse_json",
+   "api_dead",
+   "api_terminates",
+   "api_init_hyp",
+   "api_run_ctors",
+   "api_cache_get",
+   "api_assigns_ok",
+   "api_exec_writes"
+  ],
+  "target": [
+   "wp_backend_core_rocq.ml"
+  ],
+  "upstream_model_roots": 15,
+  "upstream_models": [
+   "api_tac_rewrite_upstream",
+   "api_tac_absurd_upstream",
+   "api_tac_contrapose_upstream",
+   "api_tac_split_forall_if_upstream",
+   "api_tac_bitwised_upstream",
+   "api_why3_name_upstream",
+   "api_export_call_upstream",
+   "api_import_upstream",
+   "api_export_triggers_upstream",
+   "api_parse_literal_upstream",
+   "api_status_upstream",
+   "api_load_script_upstream",
+   "api_dead_upstream",
+   "api_terminates_upstream",
+   "api_init_hyp_upstream"
+  ]
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "closed_under_global_context_count": 275,
+  "exported_operations_count": 47,
+  "lemma_count": 143,
+  "path": "wp-backend-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert_count": 3,
+  "stdlib_reals_only_count": 3,
+  "theorem_count": 138,
+  "upstream_operations_count": 15,
+  "verified_operations_count": 32
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Lemma": 143,
+   "Theorem": 138
+  },
+  "ended_by": {
+   "Qed": 281
+  },
+  "files": 11,
+  "lines": 5661,
+  "no_quantifier_or_binder": 45,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 0,
+   "Variable": 0
+  },
+  "total": 281
+ }
+}

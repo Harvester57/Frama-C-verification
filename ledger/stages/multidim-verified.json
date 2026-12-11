@@ -1,0 +1,122 @@
+{
+ "core": "Multidim_core",
+ "differences_from_self_report": [],
+ "dir": "multidim-verified",
+ "number": 11,
+ "operations": {
+  "interface": [
+   "multidim-verified/rocq/extracted/multidim_core_rocq.mli"
+  ],
+  "liveness_class": "unmeasured",
+  "roots": 63,
+  "roots_not_in_interface": [],
+  "source": [
+   "multidim-verified/rocq/Extract.v"
+  ],
+  "stage_operations": [
+   "api_bit_join",
+   "api_bit_is_included",
+   "api_bit_eqb",
+   "api_mv_top",
+   "api_mv_of_int",
+   "api_mv_of_itv",
+   "api_mv_of_bit",
+   "api_mv_to_bit",
+   "api_mv_to_integer",
+   "api_mv_is_initialized",
+   "api_mv_join",
+   "api_mv_widen",
+   "api_mv_is_included",
+   "api_mv_narrow",
+   "api_typ_eqb",
+   "api_typ_size",
+   "api_are_typ_compatible",
+   "api_ao_eqb",
+   "api_ao_append",
+   "api_ao_add_index",
+   "api_ao_is_singleton",
+   "api_ao_references",
+   "api_ao_of_var_address",
+   "api_ao_of_ival",
+   "api_path_bit_offset",
+   "api_b_cmp",
+   "api_b_lt",
+   "api_b_le",
+   "api_b_eq",
+   "api_b_to_integer",
+   "api_b_lower_bound",
+   "api_b_upper_bound",
+   "api_mb_succ",
+   "api_mb_pred",
+   "api_mb_incr",
+   "api_seg_single",
+   "api_seg_raw",
+   "api_seg_hull",
+   "api_seg_remove_empty",
+   "api_seg_aging",
+   "api_st_read",
+   "api_st_raw",
+   "api_mk_cfg",
+   "api_raw",
+   "api_of_raw",
+   "api_of_value",
+   "api_to_value",
+   "api_top",
+   "api_zero",
+   "api_is_top",
+   "api_get",
+   "api_extract",
+   "api_weak_erase",
+   "api_erase",
+   "api_set",
+   "api_overwrite",
+   "api_reinforce",
+   "api_is_included",
+   "api_join",
+   "api_widen",
+   "api_smash",
+   "api_incr_bound",
+   "api_segmentation_hint"
+  ],
+  "target": [
+   "multidim_core_rocq.ml"
+  ],
+  "upstream_model_roots": 0,
+  "upstream_models": []
+ },
+ "self_report": {
+  "admitted_count": 0,
+  "closed_under_global_context_count": 95,
+  "exported_operations_count": 63,
+  "lemma_count": 267,
+  "path": "multidim-verified/rocq/rocq_report.json",
+  "stdlib_reals_and_compcert_count": 5,
+  "stdlib_reals_only_count": 24,
+  "theorem_count": 124
+ },
+ "statements": {
+  "admitted": 0,
+  "axiom_like": {
+   "Axiom": 0,
+   "Conjecture": 0,
+   "Parameter": 0
+  },
+  "by_kind": {
+   "Example": 9,
+   "Lemma": 267,
+   "Theorem": 124
+  },
+  "ended_by": {
+   "Qed": 400
+  },
+  "files": 9,
+  "lines": 9698,
+  "no_quantifier_or_binder": 35,
+  "section_assumptions": {
+   "Context": 0,
+   "Hypothesis": 0,
+   "Variable": 0
+  },
+  "total": 400
+ }
+}
