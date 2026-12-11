@@ -20,6 +20,7 @@ Machine-checked formal verification of [Frama-C](https://frama-c.com/) (`34.0~be
 - **CompCert `3.18` Translation Validator (`fc-certc` v4)** ([`./cil-clight-bridge/README.md`](./cil-clight-bridge/README.md)): Connects `frama-c-verified` to stock CompCert `3.18` (`x86_64`, `aarch64`, `riscv64`) via `CilClightBridge_core` (`662` proved statements, `36` exported ops, verified cross-TU ID bijection & audited typed extern-spec table, unified relational/list-pool `CertifiedEvaRelChecker` certifying `84/84` (100%) functions across flagship, real-world, and Multi-TU suites, strict fail-closed `parse_clight.ml`), with `29/29` fail-closed adversarial rejections.
 - **Proof-Checked WP / Why3 Certification (`wp-why3-proofcheck`)** ([`./wp-why3-proofcheck/README.md`](./wp-why3-proofcheck/README.md)): Mechanically realizes all `12/12` `frama_c_wp/*.mlw` Why3 background theories in Rocq `9.2` (`1,102/1,102` Why3 obligations across `1,280` audited theorems, `0` `Admitted`, `0` custom axioms, uncovering live soundness defect `#441` in `cfloat.mlw`), enforces a fail-closed SHA-256 + AST drift gate, and certifies `19/19` WP benchmarks (`108/108` emitted VCs: `88/108` direct Rocq `9.2` replay with zero SMT trust + `20/108` CVC5 ALF/CPC & Z3 proof-DAG checked; `7/7` fail-closed adversarial rejections).
 - **Real-World C Benchmark** ([`./realworld-benchmark/README.md`](./realworld-benchmark/README.md)): Offline comparison of vanilla vs. verified Frama-C across **19 open-source C codebases** (`270k` LoC). Canonical `Hptmap_core` trees eliminated all OOMs (`oscs_microstrain`: `32.8 GiB` OOM -> `569 MiB`), sped up `sqlite_core_50k` by `15.6x`, and brought `full-domains-eva` median overhead to `1.95x` (`1.12x` RSS) with `0` soundness regressions.
+- **Verified AES-128 Case Study (`aes128-case-study`)** ([`./aes128-case-study/README.md`](./aes128-case-study/README.md)): Replicates and extends TrustInSoft's AES-128 case study from the exact same pinned NSA Foundation `spark-v1.0` commit (`502c5b39`, 502-file manifest) across 41 pointer-/heap-/loop-free C99 functions (encryption, decryption, and branchless constant-time algebraic S-Box/InvSBox): `34/34` Rocq `9.2` theorems `Closed under the global context` ($\mathrm{GF}(2^8)$ field laws, MDS invertibility, exhaustive 256-entry S-Box equivalence, and $2^{256}$ universal encrypt/decrypt invertibility), `726/726` JSON (`744/744` total) Frama-C WP + RTE goals `Valid` on both our verified fork (with `12/12` canonical proved `.mlw` theories) and upstream Frama-C, `7/7` adversarial mutants rejected, `7/7` CompCert `3.18` + GCC/Clang 3-architecture KAT builds bit-identical (`814d3058`), and `3/3` `fc-certc` Assurance Certificates (`x86_64`, `aarch64`, `riscv64`; `16/16` `CertifiedEvaChecker` functions) completed offline in `177.8s`.
 
 ---
 
@@ -168,12 +169,12 @@ Full per-stage axiom counts, CompCert bridges, and caveats live in [`./docs/TCB_
 
 ### 1. Host Unit Tests & Linters
 
-Validates all checked-in proof/diff reports, Rocq/OCaml source hygiene, LF line endings, and Markdown relative links across all 50 stages, `dropin-integration`, `cil-clight-bridge`, `wp-why3-proofcheck`, and `realworld-benchmark`:
+Validates all checked-in proof/diff reports, Rocq/OCaml source hygiene, LF line endings, and Markdown relative links across all 50 stages, `dropin-integration`, `cil-clight-bridge`, `wp-why3-proofcheck`, `realworld-benchmark`, and `aes128-case-study`:
 
 ```powershell
 $env:PYTHONIOENCODING = "utf-8"
 python -m pytest -n auto
-$tests = (Resolve-Path "*-verified/tests","dropin-integration/tests","cil-clight-bridge/tests","wp-why3-proofcheck/tests","realworld-benchmark/tests").Path
+$tests = (Resolve-Path "*-verified/tests","dropin-integration/tests","cil-clight-bridge/tests","wp-why3-proofcheck/tests","realworld-benchmark/tests","aes128-case-study/tests").Path
 python -m ruff check $tests
 python -m ruff format --check $tests
 python -m mypy $tests
